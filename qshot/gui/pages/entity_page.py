@@ -735,7 +735,8 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 					print 'ERROR: self.clear_subtabs', err
 			self.widget.signal_set_window_title.emit('CLEAR') # todo: not if subtab
 
-			if self.detailsTabActive() and self.isMainTab():
+			if self.detailsTabActive() and self.isMainTab()\
+			   and hasattr(self.tab_details, 'clear'):
 				self.tab_details.clear()
 				self.tab_details.clearGrid()
 

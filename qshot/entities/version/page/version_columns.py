@@ -90,9 +90,12 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 		    ('_html_summary_frames','Frames',     'str',    False,    {'html': True}),
 
 
-		    ('source_in',      'In',              'int',    True,     {'hidden': False}),
-		    ('source_out',     'Out',             'int',    True,     {'hidden': False}),
-		    ('length',         '',                'int',    False,    {'hidden': True}),
+		    ('source_in',      'In',              'int',    True,     {'hidden': False,
+		                                                               'cellClass': qgrid.IntCell}),
+		    ('source_out',     'Out',             'int',    True,     {'hidden': False,
+		                                                               'cellClass': qgrid.IntCell}),
+		    ('length',         '',                'int',    False,    {'hidden': True,
+		                                                               'cellClass': qgrid.IntCell}),
 		    ('rotate',         '',                'int',    True,     {'hidden': True}),
 
 		    ('oldest',         'Oldest frame',     'datetime', False, {'hidden': False}),

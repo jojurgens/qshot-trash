@@ -348,11 +348,21 @@ def applyScheme(gui, dark=True, style='Plastique'):
 ##		print '\nApply scheme', round(time.time()-tm, 3)
 		tm = time.time()
 		if CUSTOM_STYLESHEETS:
-			tm = time.time()
+			##tm = time.time()
+			##import qshot.ui.icons_gui.gui_qrc
+			##print '\nImport QRC', round(time.time()-tm, 3)
 			import qshot.configg.colors.dark
+			##print 'Import Stylesheet', round(time.time()-tm, 3)
 			stylesheet = qshot.configg.colors.dark.default_stylesheet()
-			QtGui.QApplication.instance().setStyleSheet(stylesheet)
-			print '\nApply Stylesheet', round(time.time()-tm, 3)
+			##print '\Build Stylesheet', round(time.time()-tm, 3)
+
+			tm = time.time()
+			gui.setStyleSheet(stylesheet)
+			print 'Apply Stylesheet to widget', round(time.time()-tm, 3)
+
+##			tm = time.time()
+##			QtGui.QApplication.instance().setStyleSheet(stylesheet)
+##			print 'Apply Stylesheet to QApplication', round(time.time()-tm, 3)
 
 	return colorScheme
 

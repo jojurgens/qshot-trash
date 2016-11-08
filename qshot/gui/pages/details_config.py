@@ -17,12 +17,13 @@ def getPageConfig(projectname, refresh=False):
 		reload(pageConfig)
 	return pageConfig
 
+HOTKEYS = False
 
 CONFIG = {
     'shot_group': {
         'hotkey': 'Alt+G',
         'name': 'Shot Group',
-        'help': u'Collection of shots with the same setup.',
+        'help': u'Collection of shots with the same setup',
     },
     'tagstr': {
         'hotkey': 'Alt+T',
@@ -32,7 +33,7 @@ CONFIG = {
     'f_sm_passes':{
         'hotkey': 'Alt+S',
         'name': 'Layers to shoot',
-        'help': u'Required layers - Anim and Cleanup are default on <i>all</i> shots<br>so adding them here isn\'t necessary.',
+        'help': u'Required layers - Anim and Cleanup are default on <i>all</i> shots <br>so adding them here isn\'t necessary.',
     },
     'f_sm_anim':{
         'hotkey': 'Alt+A',
@@ -42,27 +43,27 @@ CONFIG = {
     'f_sm_camera':{
         'hotkey': 'Alt+C',
         'name': 'Camera/Light comments',
-        'help': 'General photography<br>and lighting comments',
+        'help': 'General photography <br>and lighting comments',
     },
     'f_sm_moco':{
         'hotkey': 'Alt+M',
         'name': 'Camera Move Comments',
-        'help': u'Camera moves',
+        'help': u'Camera move info',
     },
     'f_sm_notes':{
         'hotkey': 'Alt+N',
         'name': 'Notes',
-        'help': ('General comments)'),
+        'help': 'General comments',
     },
     'f_sm_prop_anim':{
         'hotkey': 'Alt+O',
         'name': 'Animated Prop list',
-        'help': u'General props',
+        'help': u'Assign props to shot',
     },
     'f_sm_puppet':{
         'hotkey': 'Alt+P',
         'name': 'Puppet list',
-        'help': 'List of puppets and puppet properties.',
+        'help': 'Assign puppets to shot',
     },
     'f_sm_rig':{
         'hotkey': 'Alt+R',
@@ -76,7 +77,7 @@ CONFIG = {
     },
     'f_location':{
         'name': 'Location',
-        'help': 'What set to use',
+        'help': 'Which set to use',
     },
     'f_sm_vfx':{
         'hotkey': 'Alt+V',
@@ -85,43 +86,43 @@ CONFIG = {
     },
     'f_time_of_day':{
         'hotkey': 'Alt+D',
-        'help': 'Time of day',
+        'help': 'Time of day. Selecft from the menu or type a new value',
     },
     'f_title':{
         'hotkey': 'Alt+I',
         'help': '',
     },
     'gridCombo':{
-        'help': ('Select shot to display, out of the list of<br>'
+        'help': ('Select shot to display, out of the list of <br>'
                  'shots that match the current filters'),
         'offset_y': 20
     },
     'pushButton':{
-        'help': ('Duplicate the current<br>'
-                 'shot, including all data<br>'
+        'help': ('Duplicate the current <br>'
+                 'shot, including all data <br>'
                  '(except notes)'),
         'offset_x': -80,
         'offset_y': 15
     },
     'pushButton_5':{
-        'help': 'Copy/Paste all data (except notes)<br>from one shot to another',
+        'help': 'Copy/Paste all data (except notes) <br>from one shot to another',
         'offset_x': -20,
         'offset_y': 20
     },
     'tearOff_2':{
-        'help': 'Show <br>movie in<br>separate<br>window',
+        'help': 'Show <br>movie in <br>separate <br>window',
         'offset_x': -40,
         'offset_y': 20
     },
     'thumbnailContainer':{
-        'help': ('Filmstrip thumbnail. Drag mouse horizontally to<br>'
+        'help': ('Filmstrip thumbnail. Drag mouse horizontally to <br>'
                  '"scrub" the shot. Click to see the Quicktime'),
         'offset_x': 20,
         'offset_y': 30
     },
 
     'comboBox_4': {
-        'help': u'Rv and Quicktime<br>playback settings',
+        'help': u'Rv and Quicktime <br>playback settings',
         'offset_x': -33,
         'offset_y': 15
     },
@@ -182,7 +183,7 @@ def get_puppets(projectname, assets=None, newStyle=False):
 	if newStyle:
 		return [x for x in assets if x['type'].lower()=='char']
 	else:
-		return [(x['code'],x['shortname']) for x in assets if x['type'].lower()=='char']
+		return [x['code'] for x in assets if x['type'].lower()=='char']
 
 def get_props(projectname, assets=None, newStyle=False):
 	if projectname and not assets:

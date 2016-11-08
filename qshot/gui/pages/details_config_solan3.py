@@ -13,10 +13,10 @@ PROPS    = get_props('solan3', assets=ASSETS)
 PROPS2   = get_props('solan3', assets=ASSETS, newStyle=True)
 
 
-import qshot.config as CONFIG
+from qshot.config import SOLAN3_PUPPET_COUNT
 pu1,pu2 = [],[]
 for x in PUPPETS2:
-	if x['shortname'] in CONFIG.SOLAN3_PUPPET_COUNT:
+	if x['shortname'] in SOLAN3_PUPPET_COUNT:
 		pu1.append(x)
 	else:
 		pu2.append(x)
