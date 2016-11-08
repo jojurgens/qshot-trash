@@ -135,8 +135,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('Shot>cut_duration',       'Shot Length',      'int',      False,  {'hidden': K4, 'columnGroup': 'Shot'}),
 
 		    ('head',                    'Head In',          'int',      False,  {'hidden': True,  'columnGroup': 'Editorial', 'private': K4}),
-		    ('cut_in',                  'Shot In',          'int',      False,  {'hidden': True,  'columnGroup': 'Editorial'}),
-		    ('cut_out',                 'Shot Out',         'int',      False,  {'hidden': True,  'columnGroup': 'Editorial'}),
+		    ('cut_in',                  'Shot In',          'int',      False,  {'hidden': True,  'columnGroup': 'Editorial', 'cellClass': qgrid.IntCell}),
+		    ('cut_out',                 'Shot Out',         'int',      False,  {'hidden': True,  'columnGroup': 'Editorial', 'cellClass': qgrid.IntCell}),
 		    ('cut_in_tc',               'TC In',            'str',      False,  {'hidden': False, 'columnGroup': 'Editorial', 'private': not K4}),
 		    ('cut_out_tc',              'TC Out',           'str',      False,  {'hidden': False, 'columnGroup': 'Editorial', 'private': not K4}),
 		    ('tail',                    'Tail Out',         'int',      False,  {'hidden': True,  'columnGroup': 'Editorial', 'private': K4}),
