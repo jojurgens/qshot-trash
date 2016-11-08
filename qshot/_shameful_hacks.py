@@ -202,10 +202,16 @@ def doGroupColSummary(columnNames, ROWDATA):
 	# this is too hard. assets are lazy
 	if sourcedata['entity_type']=='Shot' and sourcedata['projectname']=='solan3':
 		result = dict((x,0) for x in CONFIG.SOLAN3_PUPPET_COUNT)
-		for k in result.keys():
+		for k in CONFIG.SOLAN3_PUPPET_COUNT:
 			result[k] = len([k for row in ROWDATA if row[k].value])
 			if not result[k]:
 				result[k] = ''
+
+		sum_columns = ['anim_days','sched_setup_time']
+		result.update(dict((x,0) for x in sum_columns))
+		for k in sum_columns:
+			result[k] = round(sum([row[k].value for row in ROWDATA if row[k].value]),1)
+
 	elif 'bid_days' in columnNames:
 		for k in ('bid_days','days_adjust','worked','remaining'):
 			result[k] = sum([x[k].value for x in ROWDATA if x[k ].value])

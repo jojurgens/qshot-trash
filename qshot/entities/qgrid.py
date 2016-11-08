@@ -1,3 +1,4 @@
+from __future__ import division
 import time
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qgrid.data
@@ -344,3 +345,14 @@ class PathColumn(qshot.qgrid.columns.Column):
 
 	def save(self):
 		pass
+
+
+class AnimDaysCell(qshot.qgrid.data.Cell):
+
+	def set_data(self):
+		tm = time.time()
+		rowdata = self._rowSourceData
+		self.value = (rowdata['cut_duration'] / 24) / rowdata['sec_per_day']
+		self.value_display = self.value_grouping = '%s d' % round(self.value, 1)
+		self.value_sort = self.value
+		self._cellTime = time.time()-tm

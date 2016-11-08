@@ -452,7 +452,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		SCHEDULE_COLS = [
 
 			('dialogue',       'Dialogue Norwegian',
-		                                   'str',      True,    {'hidden': not SM,
+		                                   'str',       True,   {'hidden': not SM,
 		                                                         'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
 		                                                         #'html': True,
 		                                                         #'htmlPrepend': '<font-color=red>',
@@ -460,18 +460,30 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'wordwrap': True}),
 
 			('dialogue_english','Dialogue English',
-		                                   'str',      True,    {'hidden': not SM,
+		                                   'str',       True,   {'hidden': not SM,
 		                                                         'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
 		                                                         'wordwrap': True}),
-		    ('has_dialogue',  'Dialogue',   'bool',  True,   {'hidden': True,
-		                                                      'private': not SM,
-		                                                      'columnGroup': 'Editorial'}),
+		    ('has_dialogue',  'Dialogue',   'bool',     True,   {'hidden': True,
+		                                                         'private': not SM,
+		                                                         'columnGroup': 'Editorial'}),
+
+		    ('sec_per_day',      'Sec/Day', 'float',    True,   {'private': not SM,
+		                                                         'hidden': True,
+		                                                         'columnGroup': 'Schedule'}),
+
+		    ('anim_days',        '',        'float',    False,  {'private': not SM,
+		                                                         'cellClass': qgrid.AnimDaysCell,
+		                                                         'columnGroup': 'Schedule'}),
+
+		    ('sched_setup_time', 'Setup Time','float',  True,   {'private': not SM,
+		                                                         'columnGroup': 'Schedule'}),
 
 		    ('sched_unit',      'Unit',     'int',      True,    {'hidden': not SM,
 		                                                          'private': not SM,
 		                                                          'tooltip': ('The unit that the shot is supposed to be shot in. This is set '
 		                                                                      'by Hugo in the TinyBoard Schedule editor'),
 		                                                          'columnGroup': 'Schedule'}),
+
 		    ('sched_date',    'Sceduled Start', 'datetime', True,    {'wordwrap': False,
 		                                                              'cellClass':prdate.TaskDateCell2,
 		                                                              'tooltip': ('The date that the shot is supposed to start shooting. '

@@ -637,6 +637,8 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	vfx_deflicker      = sq.Column(sq.Boolean, default=False)
 	vfx_5k             = sq.Column(sq.Boolean, default=False)
 
+	sec_per_day        = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled seconds per day'})
+	sched_setup_time   = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled setup time'})
 	sched_unit         = sq.Column(sq.Integer,  info={'name': 'Scheduled unit'})
 	sched_date         = sq.Column(sq.DateTime, info={'name': 'Scheduled date'})
 	sched_anim         = sq.Column(sq.String(32), default='', info={'name': 'Scheduled anmator'})
