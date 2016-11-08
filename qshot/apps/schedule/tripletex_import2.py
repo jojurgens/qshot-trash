@@ -320,6 +320,7 @@ class TripletexReader(object):
 				task_summaries.setdefault(task_entry.id, {'total_hours':0,
 				                                          'current_values': currrent_values,
 				                                          'id': task_entry.id,
+				                                          'link_type': task_entry.link_type,
 				                                          'days':[],
 				                                          'text': [],
 				                                          'users':{},
@@ -359,6 +360,7 @@ class TripletexReader(object):
 			                        text        = tasksum_data['text'],
 			                        code        = tasksum_data['_task_timelogs'][0]['code'],
 			                        id          = task_id,
+			                        link_type   = tasksum_data['link_type'],
 			                        total_hours = tasksum_data['total_hours'],
 			                        users       = tasksum_data['users'],
 			                        days        = sorted(tasksum_data['days'],
@@ -754,7 +756,7 @@ class TaskList(UserList):
 	def __init__(self, data):
 		self.data = data
 
-	def _repr_html_(self):
+	def _repr_html_(self, return_data=False):
 		columns = ['<br>Task Name', 'Qshot<br>id', '<br>Users', 'Total<br>Hours',
 		           'Current<br>Worked', 'Update<br>Worked', 'Current<br>Remaining', 'Change']
 		rows = []
@@ -774,10 +776,21 @@ class TaskList(UserList):
 			             task['current_values']['remaining'],
 			             change])
 		rows = sorted(rows, key=lambda x: x[0])
+		if return_data:
+			return columns, rows
+
 		import jinja2
 		html = jinja2.Environment().from_string(qshot._ipython.LIST_TABLE_TEMPLATE)
 		html = html.render(headers=columns, rows=rows)
 		return html
+
+	def write_csv(self):#, order_by='code'):
+		headers, rows = self._repr_html_(return_data=True)
+		text = [u'\t'.join(headers)]
+		for row in rows:
+			text.append(u'\t'.join(map(unicode, row)))
+		print u'\n'.join(text)
+		text
 
 	def changes(self):
 		tasks = []
@@ -788,6 +801,16 @@ class TaskList(UserList):
 			if change:
 				tasks.append(task)
 		return TaskList(tasks)
+
+	def asset_tasks(self):
+		tasks = [x for x in self if x.link_type=='Asset']
+		return TaskList(tasks)
+
+	def shot_tasks(self):
+		tasks = [x for x in self if x.link_type=='Sequence']
+		return TaskList(tasks)
+
+
 
 
 def set_seq_length():
@@ -1074,8 +1097,13 @@ def set_default_remaining_days():
 	m.Task.commit()
 
 
-##if __name__=='__main__':
-##	set_default_remaining_days()
+if __name__=='__main__':
+	reader = TripletexReader('elias', CSV_DIR + '/tripletex_Elias.csv')
+	shot_tasks = reader.tasks.shot_tasks()
+	asset_tasks = reader.tasks.asset_tasks()
+	shot_tasks.write_csv()
+	asset_tasks.write_csv()
+	asset_tasks
 
 RAW_INPUT = True
 def main():
