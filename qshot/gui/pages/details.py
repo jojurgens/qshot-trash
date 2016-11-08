@@ -626,6 +626,11 @@ class _FormBase(object):
 		self._setupCompleters()
 		self._fill_combos()
 
+		for name, widget in self.gui.__dict__.items():
+			if hasattr(widget, 'setStatusTip'):
+				help = self._getHelpText(name, True)
+				widget.setStatusTip(help)
+
 	def __repr__(self):
 		rpr = super(_FormBase, self).__repr__()
 		try:
@@ -897,20 +902,12 @@ class _FormBase(object):
 		if force or self.gui.helpButton.isChecked():
 			self._popup_messages_showing = True
 			for name, widget in self.gui.__dict__.items():
-				config = self.pconfig.CONFIG.get(name, {})
-				hotkey = config.get('hotkey')
-				help   = config.get('help')
+				help = self._getHelpText(name)
 
-				if hotkey and help:
-					help = '<b>%s</b><br>%s' % (hotkey, help)
-				elif hotkey:
-					help = '<b>%s</b>' %hotkey
-				elif not help:
-					continue
 				containerWidget = self.gui.widget
 				rect = widget.rect()
-				x = rect.x() + 5 + config.get('offset_x', 0)
-				y = rect.y() + 5 + config.get('offset_y', 0)
+				x = rect.x() + 5 + self.pconfig.CONFIG.get('offset_x', 0)
+				y = rect.y() + 5 + self.pconfig.CONFIG.get('offset_y', 0)
 				point = widget.mapToGlobal(QtCore.QPoint(x,y))
 				point = containerWidget.mapFromGlobal(point)
 
@@ -922,6 +919,24 @@ class _FormBase(object):
 			self._popup_messages_showing = False
 			for pop in self._popup_messages:
 				pop.hide()
+
+	def _getHelpText(self, name, stripHtml=True):
+		config = self.pconfig.CONFIG.get(name, {})
+		hotkey = config.get('hotkey')
+		help   = config.get('help')
+		if self.pconfig.HOTKEYS:
+			if hotkey and help:
+				help = '<b>%s</b><br>%s' % (hotkey, help)
+			elif hotkey:
+				help = '<b>%s</b>' %hotkey
+		if not help:
+			return ''
+		if stripHtml:
+			import re
+			p = re.compile(r'<.*?>')
+			return p.sub(' ', help).replace('  ',' ')
+		return help
+
 
 class Form(_FormBase):
 	__critical = register_logger(_LOGNAME+'.Form').critical
@@ -964,6 +979,7 @@ class Form(_FormBase):
 
 		self.gui.button_cameraAttachment.hide()
 		self.gui.quicktimeSettingsButton.setIcon(qicons2.apps.quicktime_grey.getQIcon())
+		self.gui.quicktimeSettingsButton.hide()
 
 		if UI3:
 			self.gui.shitScroll.hide()
