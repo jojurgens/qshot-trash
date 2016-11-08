@@ -656,8 +656,6 @@ class Controller(QtCore.QObject):
 		# 2014-08-16 grouping
 		if not hasattr(self, '_grouping'):
 			self._grouping = self.savedSettings.get('group', self.args.get('groupBy'))
-			if self._grouping:
-				print 'SAVED GROUPING', self._name, self._grouping
 		grouping = self._grouping
 		if grouping:
 			if isinstance(grouping, basestring):
@@ -811,10 +809,6 @@ class Controller(QtCore.QObject):
 			qsettings.setValue('columnOrder',    [c['name'] for c in self.gridView.getColumnOrder()])
 			qsettings.setValue('sort',           self.MODEL.modelSortConfig)
 			qsettings.setValue('group',          self.MODEL.modelGroupBy)
-			if not self.MODEL.modelGroupBy and self.gridConfig['grouping_NEW_CONFIG']:
-				print 'CUNT CUCKOO'
-			elif self.MODEL.modelGroupBy:
-				print 'SAVE GROUP',self._name, self.MODEL.modelGroupBy
 			try:
 				slected = [x.sourcedata['id'] for x in self.VIEW.getSelected()]
 				if all([isinstance(x, (int,long)) for x in slected]):

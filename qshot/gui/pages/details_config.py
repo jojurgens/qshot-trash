@@ -58,12 +58,12 @@ CONFIG = {
     'f_sm_prop_anim':{
         'hotkey': 'Alt+O',
         'name': 'Animated Prop list',
-        'help': u'General props',
+        'help': u'Assign props to shot',
     },
     'f_sm_puppet':{
         'hotkey': 'Alt+P',
         'name': 'Puppet list',
-        'help': 'List of puppets and puppet properties.',
+        'help': 'Assign puppets to shot',
     },
     'f_sm_rig':{
         'hotkey': 'Alt+R',

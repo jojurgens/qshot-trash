@@ -146,15 +146,18 @@ def _obfuscate_ShotDetails__connect_editSignal_to_setDirty(self, DADDY):
 	for name, widget in self.widgets().items():
 		if 'thumbnail' in name:
 			continue
-		hotkey = self.pconfig.CONFIG.get(name,self.pconfig.CONFIG.get('f_'+name, {})).get('hotkey')
 
-		if hotkey:
-			def focusBunny(widget):
-				widget.setFocus()
-			action = QtGui.QAction(DADDY)
-			action.setShortcut(hotkey)
-			action.triggered[bool].connect(lambda x, w=widget: focusBunny(w)) # pyobfuscate
-			DADDY.addAction(action)
+		if self.pconfig.HOTKEYS:
+			hotkey = self.pconfig.CONFIG.get(name,
+			                self.pconfig.CONFIG.get('f_'+name, {})).get('hotkey')
+
+			if hotkey:
+				def focusBunny(widget):
+					widget.setFocus()
+				action = QtGui.QAction(DADDY)
+				action.setShortcut(hotkey)
+				action.triggered[bool].connect(lambda x, w=widget: focusBunny(w)) # pyobfuscate
+				DADDY.addAction(action)
 
 		if isinstance(widget, details_widgets.ComboBox):
 			# The ComboBox custom widgets emits signals for changes to lineEdit as well.
@@ -196,7 +199,7 @@ def doGroupColSummary(columnNames, ROWDATA):
 	if len(ROWDATA) < 2:
 		return {}
 	sourcedata = ROWDATA[0]['id']._rowSourceData
-	# this is too hard. aassets are lazy
+	# this is too hard. assets are lazy
 	if sourcedata['entity_type']=='Shot' and sourcedata['projectname']=='solan3':
 		result = dict((x,0) for x in CONFIG.SOLAN3_PUPPET_COUNT)
 		for k in result.keys():
