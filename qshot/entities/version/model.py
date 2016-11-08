@@ -180,6 +180,30 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 			self.seqname = ''
 		return value
 
+	@sq.orm.validates('source_in')
+	def _validate_source_in(self, key, value):
+		self._set_duration(source_in=value)
+		return value
+
+	@sq.orm.validates('source_out')
+	def _validate_source_out(self, key, value):
+		self._set_duration(source_out=value)
+		return value
+
+	def _set_duration(self, source_in=None, source_out=None):
+		source_in  = source_in  or self.source_in
+		source_out = source_out or self.source_out
+
+		if source_in is not None and source_out is not None:
+			if (source_in, source_out) == (0,0):
+				duration = 0
+			else:
+				duration = source_out - source_in + 1
+			if self.length != duration:
+				self.length = duration
+		else:
+			self.length = None
+
 
 	@classmethod
 	def find(cls, *filters, **kwargs):
