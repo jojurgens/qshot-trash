@@ -151,7 +151,7 @@ class GridLoader(object):
 			import qshot.configg.step_status_config as cnf
 			if self.projectname in cnf.NO_TASKS:
 				return None
-			grouping, sorting = self.CONTROLLER.grouping(), "self.CONTROLLER.sorting()"
+			grouping, sorting = self.CONTROLLER.savedSettings.grouping(), "self.CONTROLLER.sorting()"
 			if grouping and any([c.startswith('task') for c in grouping['columns']]):
 				return True
 			return False
@@ -230,6 +230,7 @@ class GridLoader(object):
 					    'inject %i tasks' % len(tasks), tm, time_build=time_build)
 					self.__info(message)
 
+				self.CONTROLLER.refreshGrouping()
 				QtGui.QApplication.processEvents()
 
 				if LOAD_LOGGING:
@@ -264,7 +265,7 @@ class GridLoader(object):
 					#dict((x['id'], x['code']) for x in data if x['type']=='set')
 					if self.projectname=='solan3':
 						for sn in CONFIG.SOLAN3_PUPPET_COUNT:
-							puppets[sn][id] = sn if sn in shortnames else ''
+							puppets[sn][id] = sn in shortnames
 							#puppets[sn][id] = sn in shortnames
 
 				if self.projectname=='solan3':
@@ -281,7 +282,7 @@ class GridLoader(object):
 			def inject_shot_count_callback(data):
 				for col, values in data.items():
 					if col in self.CONTROLLER.COLUMNS.getColumnNames():
-						self.inject_column('shotcount_seq_'+col, values)
+						self.inject_column(col, values)
 				self.CONTROLLER.signal_delayedLoad.emit('shot_count', data)
 			assets = read.asset_fetch_shotcount(entity_list, inject_shot_count_callback)
 

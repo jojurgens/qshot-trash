@@ -236,9 +236,9 @@ class ViewManager(object):
 				self.toolbar.columnVisButton.setEnabled(True)
 				self.toolbar.groupingButton.setEnabled(True)
 
-			if self.controller.grouping():
-				self.controller.setGroupingNEW(self.controller.grouping(),
-				                               'ViewManager.setLayout')
+			grouping = self.controller.savedSettings.grouping()
+			if grouping:
+				self.controller.setGroupingNEW(grouping, 'ViewManager.setLayout')
 ##				self.controller.MODEL.setGrouping(self.controller.grouping())
 ##				self.controller.MODEL.clear(emitLayoutChanged=False)
 ##				self.controller.MODEL.modelGroupBy = self.controller.grouping()

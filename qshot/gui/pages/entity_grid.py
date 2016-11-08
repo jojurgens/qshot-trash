@@ -235,7 +235,7 @@ class Grid(entity_grid_inject.GridInject,
 			import qshot.configg.step_status_config as cnf
 			if self.projectname in cnf.NO_TASKS:
 				return None
-			grouping, sorting = self.CONTROLLER.grouping(), "self.CONTROLLER.sorting()"
+			grouping, sorting = self.CONTROLLER.savedSettings.grouping(), "self.CONTROLLER.sorting()"
 			if grouping and any([c.startswith('task') for c in grouping['columns']]):
 				return True
 			return False
@@ -314,6 +314,7 @@ class Grid(entity_grid_inject.GridInject,
 					    'inject %i tasks' % len(tasks), tm, time_build=time_build)
 					self.__info(message)
 
+				self.CONTROLLER.refreshGrouping()
 				QtGui.QApplication.processEvents()
 
 				if LOAD_LOGGING:
@@ -348,7 +349,7 @@ class Grid(entity_grid_inject.GridInject,
 					#dict((x['id'], x['code']) for x in data if x['type']=='set')
 					if self.projectname=='solan3':
 						for sn in CONFIG.SOLAN3_PUPPET_COUNT:
-							puppets[sn][id] = sn if sn in shortnames else ''
+							puppets[sn][id] = sn in shortnames
 							#puppets[sn][id] = sn in shortnames
 
 				if self.projectname=='solan3':

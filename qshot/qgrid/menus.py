@@ -191,7 +191,7 @@ class ViewMenu(BaseMenu):
 						           lambda x: self.emit_signal('setGrouping',
 						                                      clicked_column_name))
 
-			if self.gridConfig['grouping_NEW_CONFIG']:
+			if self.VIEW.CONTROLLER.savedSettings.grouping():
 				makeAction(self, 'Turn off Grouping', lambda: self.sig_setGroupingOff.emit())
 				makeAction(self, 'Expand All',        lambda: self.sig_expandGroups.emit())
 				makeAction(self, 'Collapse All',      lambda: self.sig_collapseGroups.emit())
@@ -413,7 +413,7 @@ class GroupingMenu(BaseMenu):
 		self._debug('')
 		for act in self.actions.values():
 			act.setChecked(False)
-		grouping = self.VIEW.CONTROLLER.grouping()
+		grouping = self.VIEW.CONTROLLER.savedSettings.grouping()
 		if grouping: # needs reworking for multigrouping
 			for colname in grouping['columns']:
 				if colname in self.actions:
@@ -482,7 +482,6 @@ class ViewContextMenu(QtGui.QMenu):
 
 	def setup_menu(self):
 		self._debug('')
-
 		makeAction(self, 'Reload Data',
 		           lambda: self.signal__reload_data.emit(),
 		           qicons.actions.refresh)

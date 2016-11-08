@@ -18,7 +18,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'auto_load': True,
 	        'has_sidebar': True,
 	        'has_subtabs': False,
-	    }
+	        'gridConfig': {
+	            'defaultGrouping': 'location'
+	        }},
 	}
 	def __init__(self, *args,**kwargs):
 		super(Page, self).__init__(*args,**kwargs)
