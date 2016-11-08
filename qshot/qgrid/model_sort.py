@@ -5,6 +5,7 @@ from qshot.lib.dicts import sdict
 import qshot.loggers
 import qshot.config_tasks as config_tasks
 import qshot._shameful_hacks as shame
+import qshot._compat as compat
 
 GROUPING_REFACTOR = False
 
@@ -160,7 +161,7 @@ if 1:
 			            'cut_duration': frames,
 			            'seconds': seconds,
 			        }
-			groupColSummary.update(shame.doGroupColSummary(columnNames, ROWDATA))
+			groupColSummary.update(compat.model_doGroupColSummary(columnNames, ROWDATA))
 			groupCellData = {
 		            'isGroupingRow': True,
 			        'groupColSummary': groupColSummary,

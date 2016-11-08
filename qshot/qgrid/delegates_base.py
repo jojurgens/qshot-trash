@@ -14,6 +14,7 @@ import datetime as dt
 import qshot
 import qshot.config as qsconfig
 import qshot.configg.gui as guiConfig
+import qshot._compat as compat
 
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.color import Color2
@@ -798,26 +799,9 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 			dl = self._doc.documentLayout()
 			self._doc.documentLayout().draw(painter, ctx)
 
-
 			#-------------------------------------------------------------------
-			# groupColSummary
-			view = self.parent()
-			header = view.header()
-			item = index.internalPointer()
-			scrollOffset = view.horizontalScrollBar().value()
-
-			for col, sumValue in item.itemData[0]['groupColSummary'].items():
-				colNum = view.CONTROLLER.COLUMNS.getColNum(col, errors='ignore')
-				if colNum is not None:
-					offset_x = header.sectionViewportPosition(colNum)-16+scrollOffset
-					rect = QtCore.QRect(offset_x, 5,
-						                header.sectionSize(colNum)-3, 20)
-
-					pen = QtGui.QPen(QtGui.QColor('grey')) # light if light theme
-					pen.setWidthF(0.6)
-					painter.setPen(pen)
-					# text = '%ix%i %i' % (rect.x(),rect.y(),rect.width())
-					painter.drawText(rect, Qt.AlignRight | Qt.AlignTop, str(sumValue)) # col[0] + '.' +
+			compat.delegate_paintGroupSummary(self, index, painter)
+			#-------------------------------------------------------------------
 
 			painter.restore()
 

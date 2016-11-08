@@ -191,25 +191,6 @@ def _obfuscate_ShotDetails__connect_editSignal_to_setDirty(self, DADDY):
 
 
 
-def doGroupColSummary(columnNames, ROWDATA):
-	result = {}
-	if len(ROWDATA) < 2:
-		return {}
-	sourcedata = ROWDATA[0]['id']._rowSourceData
-	# this is too hard. aassets are lazy
-	if sourcedata['entity_type']=='Shot' and sourcedata['projectname']=='solan3':
-		result = dict((x,0) for x in CONFIG.SOLAN3_PUPPET_COUNT)
-		for k in result.keys():
-			result[k] = len([k for row in ROWDATA if row[k].value])
-			if not result[k]:
-				result[k] = ''
-	elif 'bid_days' in columnNames:
-		for k in ('bid_days','days_adjust','worked','remaining'):
-			result[k] = sum([x[k].value for x in ROWDATA if x[k ].value])
-			result[k] = round(result[k], 1)
-	return result
-
-
 def SmSidebar__getClearableComboFilters(self, entries):
 	_DEBUG(unicode(entries))
 	entries_cleaned = []

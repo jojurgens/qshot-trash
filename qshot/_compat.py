@@ -2,6 +2,7 @@ import time
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.lib.helpers as h
+import qshot.config as CONFIG
 
 class SavedSettings(object):
 	_log = lambda *x: x
@@ -209,3 +210,48 @@ def setGroupingNEW(self, grouping_NEW_CONFIG, caller):
 		self.model().setGrouping(grouping['columns'][0], caller='')
 		self.gridView.setGrouping(grouping['columns'][0], secretArgument=2383823)
 		self._grouping = grouping
+
+
+
+
+
+def model_doGroupColSummary(columnNames, ROWDATA):
+	result = {}
+	if len(ROWDATA) < 2:
+		return {}
+	sourcedata = ROWDATA[0]['id']._rowSourceData
+	# this is too hard. aassets are lazy
+	if sourcedata['entity_type']=='Shot' and sourcedata['projectname']=='solan3':
+		result = dict((x,0) for x in CONFIG.SOLAN3_PUPPET_COUNT)
+		for k in result.keys():
+			result[k] = len([k for row in ROWDATA if row[k].value])
+			if not result[k]:
+				result[k] = ''
+	elif 'bid_days' in columnNames:
+		for k in ('bid_days','days_adjust','worked','remaining'):
+			result[k] = sum([x[k].value for x in ROWDATA if x[k ].value])
+			result[k] = round(result[k], 1)
+	return result
+
+
+def delegate_paintGroupSummary(self, index, painter):
+	view = self.parent()
+	header = view.header()
+	item = index.internalPointer()
+	scrollOffset = view.horizontalScrollBar().value()
+
+	for col, sumValue in item.itemData[0]['groupColSummary'].items():
+		colNum = view.CONTROLLER.COLUMNS.getColNum(col, errors='ignore')
+		if colNum is not None:
+			offset_x = header.sectionViewportPosition(colNum)-16+scrollOffset
+			rect = QtCore.QRect(offset_x, 5,
+		                        header.sectionSize(colNum)-3, 20)
+
+			pen = QtGui.QPen(QtGui.QColor('grey')) # light if light theme
+			pen.setWidthF(0.6)
+			painter.setPen(pen)
+			# text = '%ix%i %i' % (rect.x(),rect.y(),rect.width())
+			if view.CONTROLLER.COLUMNS.get(col).columnGroup=='Puppets':
+				painter.drawText(rect, Qt.AlignCenter | Qt.AlignTop, str(sumValue))
+			else:
+				painter.drawText(rect, Qt.AlignRight | Qt.AlignTop, str(sumValue))

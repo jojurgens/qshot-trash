@@ -6,7 +6,7 @@ import qshot.config as QCONFIG
 import qshot.configg.gui as guiConfig
 import config as qgrid_config
 import qshot.lib.helpers as h
-import qshot._compat
+import qshot._compat as compat
 import view as _view
 import view_manager
 import model as _model
@@ -213,7 +213,7 @@ class Controller(QtCore.QObject):
 				'prettyBlue': prettyBlue,
 			}
 		}
-		self.savedSettings = qshot._compat.SavedSettings(self)
+		self.savedSettings = compat.SavedSettings(self)
 		self._initialLoadDone = False
 
 		self.args = {
@@ -678,8 +678,8 @@ class Controller(QtCore.QObject):
 		self.setGroupingNEW(grouping, 'refreshGrouping')
 
 
-	def setGroupingNEW(self, grouping_NEW_CONFIG, caller):
-		return qshot._compat.setGroupingNEW(self, grouping_NEW_CONFIG, caller)
+	def setGroupingNEW(self, grouping_NEW_CONFIG, caller=''):
+		return compat.setGroupingNEW(self, grouping_NEW_CONFIG, caller)
 
 
 	def __settings(self):pass
