@@ -29,8 +29,8 @@ class Grid(entity_grid_inject.GridInject):
 	             app_id_REFACTOR_2015 = None,
 	             parent_widget = None,
 	             modules = None,
-	             gridConfig = None
-	             ):
+	             gridConfig = None,
+	             subtabNameHack = None):
 		self._DADDY = DADDY # never accessed?
 		self.APP = MEGA
 		self._pageGui = DADDY
@@ -49,6 +49,7 @@ class Grid(entity_grid_inject.GridInject):
 		self.ENTITY_LIST2 = []
 		self.RECEIVED = []
 		self._selected_rows = None
+		self._subtabNameHack = subtabNameHack
 
 		if page_type in qshot.LOADER2: # ['Sequence', 'Version']
 			self.LOADER = entity_grid_load2.GridLoader(self, self.APP, project)
@@ -87,12 +88,13 @@ class Grid(entity_grid_inject.GridInject):
 		                        junior=self.gridConfig.get('junior', False))
 
 		self.CONTROLLER = qgrid_controller.Controller(
-		                        name = '%s/%s' % (self._name, self.projectname),
-		                        app_id_REFACTOR_2015 = self._app_id_REFACTOR_2015,
-		                        parent = self._parent_widget,
-		                        classes = self.modules,
-		                        columnConfig = colConfig.columns,
-		                        **self.gridConfig)
+		                                name = '%s/%s' % (self._name, self.projectname),
+		                                app_id_REFACTOR_2015 = self._app_id_REFACTOR_2015,
+		                                parent = self._parent_widget,
+		                                classes = self.modules,
+		                                columnConfig = colConfig.columns,
+		                                subtabNameHack = self._subtabNameHack,
+		                                **self.gridConfig)
 		self._views = self.CONTROLLER.viewManager
 
 		self.CONTROLLER.signal_modelDataEdited.connect(

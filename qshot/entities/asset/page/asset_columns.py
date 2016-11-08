@@ -144,9 +144,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 	def getColumnsData(self):
 		projectname, gridConfig = self.projectname, self.gridConfig
-		SM = projectname=='hakkebakke'
-		SM_ODD = projectname in ('hakkebakke','odd')
-
+		SM = projectname in ('hakkebakke','solan3')
+		SM_ODD = projectname in ('hakkebakke','odd','solan3')
+		SHOW_SHOTCOUNT = SM and not gridConfig.get('subtabNameHack')
 		columns = [
 			('hack',          '.',         'str',      False, {'width':15, 'hidden':True, 'private':True}),
 			ThumbnailColumn(gridConfig=gridConfig),
@@ -181,7 +181,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			#('track_shots',   'Track Shots','bool', True,  {'hidden': not SM}),
 
 		    tagEditor2.Column(),
-		    ('shot_count',  'Shot Count',  'int', False,  {'hidden':not SM_ODD}),
+		    ('shot_count',  'Shot Count',  'int', False,  {'hidden':not SHOW_SHOTCOUNT}),
 
 ##		    ('subtype', 'SubType', 'str',  True, {
 ##		        'cellDelegateClass': qgrid_delegates.CompleterDelegate,
@@ -204,10 +204,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		            'listWidth': 300
 		        },
 		        'hidden': True
-		    }),
-
-		]
-
+		    })]
 
 		if projectname=='solan3':
 			import qconfig.naming as nam
@@ -219,6 +216,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 				                 'cellClass':  AssetSeqCountCell,
 				                 'textColor': Color2([188,188,188]),
 				                 'saveWidth': False,
+				                 'hidden': not SHOW_SHOTCOUNT,
 				                 'width':      20}))
 
 
@@ -318,6 +316,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		return tips
 
 
-class AssetSeqCountCell(qshot.qgrid.data.Cell):
+class AssetSeqCountCell(qgrid_data.Cell):
 	def get_tooltip(self):
 		return self._column.code

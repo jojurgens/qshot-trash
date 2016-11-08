@@ -71,6 +71,16 @@ class GridLoader(object):
 		                 select_rows = select_rows)
 
 		# timing
+		# SEQ TASKS 2.6.5
+		"""
+			if self.page_type == 'Sequence':
+				seq_has_tasks = self.APP.dbconfig.get_projects_with('sequence_has_tasks', True)
+				if self.projectname in seq_has_tasks: # dbconfig
+					# bug 8986: Sequence task query is very slow if the sequences have no tasks! 2014-05-02
+					entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])#, 'versions'
+				else:
+					entity_list2 = self.GET_FUCKSHIT(filters)
+		"""
 		CONFIG.debug['load_time_total'] = time.time()
 
 		if self.pageType in ('Asset', 'Shot', 'Sequence'):
@@ -165,7 +175,7 @@ class GridLoader(object):
 
 		#-----------------------------------------------------------------------
 
-		if INSTALOAD_TASKS or self._instaLoadTasks():
+		if INSTALOAD_TASKS or self._instaLoadTasks() not in (None, True): # 2.6.5
 			TITS.tm = time.time()
 			self._log.debug('fetch tasks right away; sorting by '+\
 			                self.parent.model().modelSortConfig['name'].split(':')[-1])
@@ -220,7 +230,7 @@ class GridLoader(object):
 				                                  TITS=TITS)
 			TITS.tm = time.time()
 
-			if not INSTALOAD_TASKS and not self._instaLoadTasks():
+			if not INSTALOAD_TASKS and self._instaLoadTasks() is False: # 2.6.5
 				tasks = read._fetch_linked_tasks(entity_type, entity_list, # fastgrid dont copy entity_list
 				                                 caller='Grid._loadProgressively')
 
@@ -231,6 +241,7 @@ class GridLoader(object):
 
 				# inject tasks
 				self.parent.inject_column('tasks', tasks['tasks_by_entity'])
+				self.DADDY.CONTROLLER.refreshGrouping()
 
 				if PRINT_TIMING_OH_YEAH:
 					TITS.prnt('bgLoad injected tasks', self.pageType,
@@ -270,8 +281,7 @@ class GridLoader(object):
 			def inject_assets_callback(data):
 				self.parent.inject_column('assets', data)
 				locations = {}
-				puppets = dict((x,{}) for x in ('So','SoSu','Lu','LuSu','Re',
-						                        'Vi','ViSu','Wid','Plo','Em'))
+				puppets = dict((x,{}) for x in CONFIG.SOLAN3_PUPPET_COUNT)
 				for id, shotassets in data.items():
 					sets = [x for x in shotassets if x['type'].lower()=='set']
 					shortnames = [x['shortname'] for x in shotassets if x['shortname']]
@@ -281,14 +291,15 @@ class GridLoader(object):
 					#	location['id'] =
 					#dict((x['id'], x['code']) for x in data if x['type']=='set')
 					if self.projectname=='solan3':
-						for sn in ('So','SoSu','Lu','LuSu','Re','Vi','ViSu','Wid','Plo','Em'):
-							puppets[sn][id] = sn if sn in shortnames else ''
+						for sn in CONFIG.SOLAN3_PUPPET_COUNT:
+							puppets[sn][id] = sn in shortnames
 
 				if self.projectname=='solan3':
 					for sn, values in puppets.items():
 						self.parent.inject_column(sn, values)
 
 				self.parent.inject_column('set', locations)
+				self.parent.CONTROLLER.refreshGrouping()
 				self.parent.CONTROLLER.signal_delayedLoad.emit('assets', data)
 
 			assets = read.shot_fetch_assets(entity_list, inject_assets_callback)
@@ -297,7 +308,7 @@ class GridLoader(object):
 			def callback(data):
 				for col, values in data.items():
 					if col in self.parent.CONTROLLER.COLUMNS.getColumnNames():
-						self.parent.inject_column(col, data)
+						self.parent.inject_column(col, data[col])
 				self.parent.CONTROLLER.signal_delayedLoad.emit('shot_count', data)
 			assets = read.asset_fetch_shotcount(entity_list, callback)
 
@@ -307,6 +318,11 @@ class GridLoader(object):
 		Tasks are USUALLY loaded after main entity data, but if user is
 		sorting or grouping by a task column, we need it right away"""
 		#grouping, sorting = self.parent.CONTROLLER.grouping(), "parent.CONTROLLER.sorting()"
+
+		import qshot.configg.step_status_config as cnf
+		if self.projectname in cnf.NO_TASKS:
+			return None
+
 		grouping = self.parent.CONTROLLER._grouping
 		if grouping:
 			if isinstance(grouping, basestring):

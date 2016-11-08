@@ -750,6 +750,13 @@ class Controller(QtCore.QObject):
 			return []
 
 
+	def refreshGrouping(self): # 2016-11
+		return
+		grouping = self.savedSettings.grouping()
+		if not grouping:
+			return
+		self.setGroupingNEW(grouping, 'refreshGrouping')
+
 	def _set_default_or_saved_grouping(self):
 		"""BUG: data is set in different ways when doing initial construction and
 		updating later, so silly grouping shit has to happen in two places"""

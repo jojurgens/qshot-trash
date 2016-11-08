@@ -24,6 +24,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	        'has_subtabs': True,
 	        'config overrides hello': __file__,
 	        'gridConfig': {
+	            'defaultGrouping': 'link',
 	            'thumbnailRatio': 1.77777777
 	        }
 	    }

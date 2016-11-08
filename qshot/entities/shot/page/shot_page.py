@@ -31,7 +31,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	        'has_details': False,
 	        'has_subtabs': True,
 	        'config overrides hello': __file__,
-	        'sidebar_width': 280
+	        'sidebar_width': 280,
+	        'gridConfig': {
+	            'thumbnailRatio': 1.77777777,
+	            'defaultGrouping': 'seqname'
+	        }
 	    }
 	}
 	__log = register_logger(_LOGNAME+'.Page')
@@ -84,10 +88,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			except:
 				step = 'date'
 
-		if step=='date' and self.projectname=='hakkebakke':
-			msg = ("Don't use 'date' as playback step on Hakkebakke.\nOnly 'step' can be trusted for "
-			       "anything rendered before September 13")
-			QtGui.QMessageBox.information(self.widget, 'Warning', msg, QtGui.QMessageBox.Ok)
+##		if step=='date' and self.projectname=='hakkebakke':
+##			msg = ("Don't use 'date' as playback step on Hakkebakke.\nOnly 'step' can be trusted for "
+##			       "anything rendered before September 13")
+##			QtGui.QMessageBox.information(self.widget, 'Warning', msg, QtGui.QMessageBox.Ok)
 
 		if self.projectname == 'hakkebakke_pilot':
 			step = 'comp'

@@ -70,10 +70,10 @@ str_lower = to_text_string.lower
 ##
 if FONTAWESOME:
     try:
-        print 'main imports', round(time.time()-_tm, 3)
+        ##print 'main imports', round(time.time()-_tm, 3)
         _tm = time.time()
         import qshot.lib.spyder.icon_manager as ima
-        print 'Import icon_manager', round(time.time()-_tm, 3)
+        ##print 'Import icon_manager', round(time.time()-_tm, 3)
     except:
         FONTAWESOME = False
 if not FONTAWESOME:

@@ -787,6 +787,7 @@ class Message(QtGui.QDialog):
 
 def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, column=''):
 	import qshot.api.db as db # lazy import
+	import qshot.qgrid2.controller as qgrid_controller
 	if standalone:
 		qapp = QtGui.QApplication([])
 	if qshot.QGRID1:
@@ -859,12 +860,12 @@ def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, col
 	histWindow = HistoryWindow(mainWindow)
 
 
-	grid = Controller(histWindow,
-		              lazy = False,
-		              name = 'qshot_eventlog2',
-		              #app_id = ['qshot', 'eventlog2'],
-		              columnConfig = columns,
-		              data = data)
+	grid = qgrid_controller.Controller(histWindow,
+	                                   lazy = False,
+	                                   name = 'qshot_eventlog2',
+	                                   #app_id = ['qshot', 'eventlog2'],
+	                                   columnConfig = columns,
+	                                   data = data)
 	histWindow.setCentralWidget(grid.VIEW)
 
 	import weakref

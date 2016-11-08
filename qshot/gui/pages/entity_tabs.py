@@ -584,7 +584,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		self.content.HACKSHIT_EntityTabWidget_Page = self.HACKSHIT_EntityTabWidget_Page
 		self.content.HACKSHIT_EntityTabWidget = self.HACKSHIT_EntityTabWidget
 		self.content.HACKSHIT_EntityTab = self
-		self.content.build()
+		self.content.build(subtabNameHack=True)
 
 	def load(self, parent_page_data):
 		# VERSION TAB REFACTOR THIS, MAN!
@@ -1157,6 +1157,7 @@ class LinkedTasksTab(EntityTab):
 		self.__debug('')
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/LinkedTasksTab'
 		self.__debug(self._WIDGETNAMEX)
+
 		super(LinkedTasksTab, self).__init__(parent, 'Task', config_page,
 				                             initialView='gridView', sortBy='SORT_FIELD')
 
@@ -1230,6 +1231,9 @@ class LinkedTasksTab(EntityTab):
 ##			self.content.GRID._afterLoad(result, caller='LinkedTasksTab.load')
 ##		else:
 		self.content.GRID.LOADER._afterLoad(result, caller='LinkedTasksTab.load')
+
+	def __reload(self): # 2.6.5
+		self.load(self._last_loaded_data)
 
 
 class TabBar(QtGui.QTabBar):

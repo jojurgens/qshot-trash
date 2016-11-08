@@ -398,7 +398,7 @@ class EntityPage(object):
 		return self._NAME
 
 
-	def build(self):
+	def build(self, subtabNameHack=False):
 		guiClass = self._config_overrides.get('classes',{}).get('gui')\
 		    or entity_page_gui.EntityPage_Gui
 		self.GUI = guiClass(self, MEGA=self.APP)
@@ -1166,7 +1166,7 @@ class EntityPage(object):
 			# this messes up with load - initial load is always a pain
 			# todo: autoload yeah no
 			tm = ttm()
-			self.build()
+			self.build(subtabNameHack=False)
 
 			_loggers.timing('Build', '%s %s' % (self.projectname,
 			                                    self.config_page['page_type']), tm)
