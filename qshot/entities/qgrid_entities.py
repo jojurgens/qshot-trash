@@ -406,7 +406,6 @@ class IntCell(qgrid_data.Cell):
 			self.value_display = self.value_grouping = str(self.value)
 		self._cellTime = time.time()-tm
 		return self.value_display
-	setGridDatax = set_data
 
 
 
