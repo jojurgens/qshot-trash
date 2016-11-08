@@ -1,3 +1,4 @@
+from __future__ import division
 import time
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
@@ -244,7 +245,12 @@ class StatusContextMenu(qshot.gui.menus.ViewContextMenu):
 	def add_items_first(self):
 		pass
 	def add_items_last(self):
-		pass
+		self.addSeparator()
+		self.makeAction('Show History FUCK YEAH',
+		                self.SHOW_HISTORY_FUCK_YEAH)
+		columnName = self.first.columnConfig.nicename
+		self.makeAction('Show History (%s)' % columnName,
+		                self.SHOW_HISTORY_FUCK_YEAH_column)
 
 	def add_items(self):
 		self.__debug('')
@@ -384,6 +390,26 @@ CurrentStepColumn._defaults['cellContextMenu'] = CurrentContextMenu
 
 # ==============================================================================
 
+class IntCell(qgrid_data.Cell):
+	_lazy = True
+	def setCellData(self):
+		tm = time.time()
+		#import locale
+		#locale.setlocale(locale.LC_ALL, 'en_US')
+		self.value = self._rowSourceData.get(self._columnConfig.code)
+		self.value_sort = str(self.value)
+		if self.value is None:
+			self.value_display = ''
+		elif self.value > 9999:
+			self.value_display = self.value_grouping = "{:,}".format(self.value).replace(',',' ')
+		else:
+			self.value_display = self.value_grouping = str(self.value)
+		self._cellTime = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data
+
+
+
 class HideZeroCell(qgrid_data.Cell):
 	"""Dont't display anything if value is zero or less"""
 
@@ -517,3 +543,14 @@ class PathColumn(qgrid_columns.Column):
 
 	def save(self):
 		pass
+
+
+class AnimDaysCell(qgrid_data.Cell):
+
+	def set_data(self):
+		tm = time.time()
+		rowdata = self._rowSourceData
+		self.value = (rowdata['cut_duration'] / 24) / rowdata['sec_per_day']
+		self.value_display = self.value_grouping = '%s d' % round(self.value, 1)
+		self.value_sort = self.value
+		self._cellTime = time.time()-tm
