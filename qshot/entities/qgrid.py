@@ -323,21 +323,19 @@ class SecondsCell(qgrid_data.Cell):
 
 
 
-class FrameNumberCell(qgrid_data.Cell): # downported from 3.0
+class FrameNumberCell(IntCell): # downported from 3.0
 	def __init__(self, *args, **kwargs):
 		super(FrameNumberCell, self).__init__(*args, **kwargs)
 
-	def setCellData(self):
+	def set_data(self):
 		tm = time.time()
 		rowdata = self._rowSourceData
 		self.value = rowdata[self.colName]
 		if self._columnConfig.showTimeCode:
 			from qshot.lib.edl import f2t
 			self.value_display = f2t(self.value)
-		elif self.value is None:
-			self.value_display = ''
 		else:
-			self.value_display = str(self.value)
+			super(FrameNumberCell, self).set_data()
 		self._cellTime = time.time()-tm
 
 
@@ -349,7 +347,7 @@ class FrameNumberDelegate(qgrid_delegates.BaseDelegate): # downported from 3.0
 
 
 class FrameNumberColumn(qgrid_columns.Column): # downported from 3.0
-	showTimeCode = True
+	showTimeCode = False
 	_defaults = {
 	    'datatype': 'int',
 	    #'name': 'current_step',
@@ -377,6 +375,7 @@ class FrameNumberColumn(qgrid_columns.Column): # downported from 3.0
 		           actionGroup = actionGroup,
 		           checkable = True,
 		           checked = self.showTimeCode)
+		headerMenu.addSeparator()
 
 	def toggleTimecodeDisplay(self, headerMenu, state):
 		self.__class__.showTimeCode = state

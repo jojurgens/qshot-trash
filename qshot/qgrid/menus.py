@@ -117,6 +117,8 @@ class ViewMenu(BaseMenu):
 		columnConfig = clicked_column_name and self.COLUMNS[clicked_column_name] or {}
 		icons = _view_IcOnS
 
+		columnConfig._customHeaderActions(self)
+
 		if hasattr(self.VIEW, 'groupBy'):
 			is_grouped = self.VIEW.groupBy not in ('', None)
 		else:

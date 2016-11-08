@@ -237,6 +237,9 @@ class Column(DictMixin):
 	def _get_nicename(self, name): # not touched
 		return ' '.join([x.capitalize() for x in name.split('_')])
 
+	def _customHeaderActions(self, headerMenu):
+		pass
+
 
 
 class ColumnList(DictMixin):
