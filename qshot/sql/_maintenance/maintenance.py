@@ -834,9 +834,11 @@ def find_dupe_tasks():
 
 	# Delete dupes
 	ids = []
-	for x, y in dupes:
-		ids.append(y.id)
-	recs = m.Task.find(m.Task.id.in_(ids))
+	for bunch in dupes:
+		for t in bunch[1:]:
+			print t.code, t.sequence_id, t.shot_id, t.link_type, t.status, t.usernames
+			ids.append(t.id)
+	raw_input(recs = m.Task.find(m.Task.id.in_(ids)))
 	import qshot.api.retire as ret
 	for rec in recs:
 		ret.retire_task(rec)
