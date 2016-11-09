@@ -287,6 +287,7 @@ class TripletexReader(object):
 				            " WHERE projectname='%s'"
 				            " AND retired=0"
 		                    " AND link_type IN ('Asset','Sequence')"
+		                    " AND code = 'q003.0_anim'"
 		                    " AND step!='stbrd_1'"
 				            " ORDER BY code")
 				           % (projectname))
@@ -441,6 +442,14 @@ class TripletexReader(object):
 			print '*'*100
 			return True
 		return False
+
+	@property
+	def shot_tasks(self):
+		return self.tasks.shot_tasks()
+
+	@property
+	def asset_tasks(self):
+		return self.tasks.shot_tasks()
 
 
 class TimeLogEntry(sdict):
@@ -823,7 +832,6 @@ def set_seq_length():
 			seq.cut_duration = seq_length
 	m.Sequence.commit()
 
-
 def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_input_=False, print_changes=True):
 	"""
 	Extract the relevant Tripletex entry for each shot's sequence. Each entry shows all
@@ -1099,8 +1107,8 @@ def set_default_remaining_days():
 
 if __name__=='__main__':
 	reader = TripletexReader('elias', CSV_DIR + '/tripletex_Elias.csv')
-	shot_tasks = reader.tasks.shot_tasks()
-	asset_tasks = reader.tasks.asset_tasks()
+	shot_tasks = reader.shot_tasks
+	asset_tasks = reader.asset_tasks()
 	shot_tasks.write_csv()
 	asset_tasks.write_csv()
 	asset_tasks
