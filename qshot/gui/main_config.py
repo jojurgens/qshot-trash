@@ -413,7 +413,7 @@ class GuiConfig(object):
 			return grids
 		grids = getGrids(self._parent)
 		for grid in grids:
-			grid.CONTROLLER.settingsSave()
+			grid.CONTROLLER.savedSettings.save()
 
 
 	def restore(self):

@@ -31,22 +31,24 @@ if __name__=='__main__':
 	grid = Controller(None,
 		              lazy = False,
 		              name = 'asdfasf-2.4',
-	                  #grouping_NEW_COFIG = 'a',
+	                  #grouping2016 = 'a',
+	                  #defaultGrouping = 'b',
+	                  sort2016 = 'c',
 		              app_id_REFACTOR_2015 = ['asdsddasd', 'daas'],
 		              columnConfig = [{'code': 'id', 'nicename':'id'},
 	                                  {'code': 'a', 'nicename':'Type'},
 	                                  {'code': 'b', 'nicename':'Name'},
-	                                  {'code': 'c', 'nicename':'Status'}],
-		              data = DATA)
+	                                  {'code': 'c', 'nicename':'Status'}])
+	grid.load(DATA)
 
 	import _ModelTest as m
 	# ModelTest doesnt work w grouping
 ##	m.ModelTest(grid.model())
 	grid.gridView.move(1000,100)
-	grid.gridView.resize(250,380)
+	grid.gridView.resize(350,380)
 	grid.gridView.show()
 	import qshot.qt.darkscheme
 	qshot.qt.darkscheme.applyScheme(grid.gridView)
 
-	grid.VIEW.closeEvent = lambda x: grid.settingsSave()
+	grid.VIEW.closeEvent = lambda x: grid.savedSettings.save()
 	app.exec_()

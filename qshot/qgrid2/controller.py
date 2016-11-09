@@ -8,6 +8,7 @@ import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 
 import qshot
+import qshot._compat as compat
 import qshot.config as QCONFIG
 import qshot.configg.gui as _guiConfig
 
@@ -112,7 +113,8 @@ class Controller(QtCore.QObject):
 	def __init__(self,
 		         parent = None,
 		         classes = None,
-		         name='',
+		         name = '',
+	             subtabNameHack = None,
 		         app_id = None,
 	             app_id_REFACTOR_2015 = None,
 	             MEGA = None,
@@ -121,8 +123,8 @@ class Controller(QtCore.QObject):
 	             config_page = None,
 
 		         # view arguments
-		         sortBy  = qshot.NULL,
-		         groupBy = qshot.NULL,
+		         ##sortBy  = qshot.NULL,
+		         ##groupBy = qshot.NULL,
 
 		         # viewManager configs
 		         initialView = '',
@@ -132,9 +134,14 @@ class Controller(QtCore.QObject):
 		         acceptDropXXX = False,
 		         enableDragXXX =  False,
 	             enableGrouping = True,
-	             grouping_NEW_CONFIG = None,
+
+	             ##grouping_NEW_CONFIG = None,
+	             grouping2016 = None,
 	             overrideSavedGrouping = False, # grouping branch only
-		         thumbnailRatio = 1,
+	             defaultGrouping = None,
+
+	             sort2016 = None,
+	             defaultSorting = None,
 
 		         alternatingRowColors = _qgrid_config.delegate_defaults['alternatingRowColors'],
 		         highlightSelectedRow = _qgrid_config.delegate_defaults['highlightSelectedRow'],
@@ -159,6 +166,7 @@ class Controller(QtCore.QObject):
 		         colors = None, # not implemented
 	             dark = True,
 	             focusShit = True,
+		         thumbnailRatio = 1,
 
 		         lazy = False,
 
@@ -204,6 +212,10 @@ class Controller(QtCore.QObject):
 			app_id_REFACTOR_2015
 		self._app_id_REFACTOR_2015 = app_id_REFACTOR_2015
 		self._name = name
+		self._subtabNameHack = subtabNameHack
+		self.gridView = None
+		self.boxView = None
+
 		self._widgets = {'viewButtons': None,
 		                 'toolBar': None}
 
@@ -214,11 +226,17 @@ class Controller(QtCore.QObject):
 			'hasCards':   True,
 ##			'hasBoxes':   True,
 			'enableGrouping':  enableGrouping,
-		    'grouping_NEW_CONFIG': grouping_NEW_CONFIG,      # NOT grouping branch
-		    'grouping2': grouping_NEW_CONFIG,                # grouping branch only
+		    ##'grouping_NEW_CONFIG': grouping_NEW_CONFIG,      # NOT grouping branch
+		    ##'grouping2': grouping_NEW_CONFIG,                # grouping branch only
 		    'overrideSavedGrouping': overrideSavedGrouping,  # grouping branch only
-			'sortable':   False,
-			'editable':   None,
+
+		    'grouping2016': grouping2016,
+		    'defaultGrouping': defaultGrouping,
+		    'sort2016': sort2016,
+		    'defaultSorting': defaultSorting,
+
+			#'sortable':   False,
+			#'editable':   None,
 		    'config_page':config_page,
 		    'focusShit':  focusShit,
 
@@ -242,12 +260,13 @@ class Controller(QtCore.QObject):
 		        'prettyBlue': prettyBlue,
 			}
 		}
-		self.savedSettings = self.getSavedSettings()
+		self.savedSettings = compat.SavedSettings(self, sort2016, grouping2016,
+		                                          defaultGrouping, defaultSorting)
 		self._initialLoadDone = False
 
 		self.args = {
-			'sortBy': sortBy,
-			'groupBy': groupBy,
+			##'sortBy': sortBy,
+			##'groupBy': groupBy,
 			'initialView': initialView,
 			'junior': junior
 		}
@@ -295,7 +314,15 @@ class Controller(QtCore.QObject):
 
 		# BUG: data is set in different ways when doing initial construction and
 		# updating later, so silly grouping shit has to happen in two places
-		self._set_default_or_saved_grouping()
+
+
+
+
+
+		self.setGroupingNEW()
+
+
+
 
 		# Apply column widths, order etc from saved settings (resorts to defaults if not saved)
 		# Todo: move to Columns?
@@ -320,19 +347,20 @@ class Controller(QtCore.QObject):
 
 	def _setupModel(self, sortBy='', groupBy='', caller=''):
 		self.__debug('')
-		if sortBy or groupBy:
-			print DeprecationWarning('sortBy, groupBy')
+		##if sortBy or groupBy:
+		##	print DeprecationWarning('sortBy, groupBy')
 		caller += 'Cntr._setupModel > '
 
 		model = self._classes['Model'](
-			controller = self,
-			data = self.DATA,
-			columns = self.COLUMNS,
-			sortConfig = self.getSort(),
-			darkScheme = True, # fix!
-		    caller = caller,
-		    GROUPING_2015 = self.grouping(),
-		    objectName = self._name
+			                  controller = self,
+		                      data = self.DATA,
+		                      columns = self.COLUMNS,
+		                      savedSettings = self.savedSettings,
+		                      sortConfig = self.getSort(),
+		                      darkScheme = True, # fix!
+		                      caller = caller,
+		                      GROUPING_2015 = self.grouping(),
+		                      objectName = self._name
 		)
 
 		model.DATA_EDITED.connect(lambda *x:
@@ -412,7 +440,7 @@ class Controller(QtCore.QObject):
 			controller = self,
 			model = self.MODEL,
 			sortBy = self.getSort(),
-			groupBy = self.grouping(),
+			groupBy = self.savedSettings.grouping(),
 			gridConfig = self.gridConfig, # merge
 		    objectName = self._name,
 		    MEGA = self.APP
@@ -469,7 +497,7 @@ class Controller(QtCore.QObject):
 			for view in self.viewManager.views():
 				view.signal_command_view.connect(lambda *x: self.signal_command_view.emit(*x))
 
-		if not self.grouping():
+		if not self.savedSettings.grouping():
 			vm.gridView.hideColumn(' ')
 
 
@@ -590,7 +618,7 @@ class Controller(QtCore.QObject):
 		self.views.updateViews(self.MODEL)#, modelGroupBy)#, groupBy, sortBy, sortBy_default, sort, **kwargs)
 
 		# dev branch: self.doGroupingShit()
-		self._set_default_or_saved_grouping()
+		self.setGroupingNEW()
 ##		else:
 ##			# SORTING FIXME 2014-10-24
 ####			modelGroupBy = self.MODEL.modelGroupBy
@@ -708,13 +736,14 @@ class Controller(QtCore.QObject):
 			        'num':  self.COLUMNS.get('SORT_FIELD')['num'],
 			        'direction':Qt.AscendingOrder}
 
-		if self.savedSettings.get('sort'):
-			return self.savedSettings['sort']
+		if self.savedSettings.sort2016:
+			return self.savedSettings.sort2016
 
-		elif self._initialArguments['sortBy']:
-			return {'name': self._initialArguments['sortBy'],
-			        'num':  self.COLUMNS.get(self._initialArguments['sortBy'])['num'],
-			        'direction':Qt.AscendingOrder}
+##		elif self._initialArguments['sortBy']:
+##			raise Exception('sortBy')
+##			#return {'name': self._initialArguments['sortBy'],
+##			#        'num':  self.COLUMNS.get(self._initialArguments['sortBy'])['num'],
+##			#        'direction':Qt.AscendingOrder}
 		else:
 			for sortKey in ('code', 'name', 'Name'):
 				if sortKey in self.COLUMNS.getColumnNames():
@@ -728,6 +757,10 @@ class Controller(QtCore.QObject):
 		        'direction':Qt.AscendingOrder}
 
 	def grouping(self):
+		return self.savedSettings.grouping()
+
+	"""
+	def __grouping(self):
 		if not hasattr(self, '_grouping'):
 			self._grouping = self.savedSettings.get('group', self.args.get('groupBy'))
 		if self._grouping:
@@ -735,7 +768,7 @@ class Controller(QtCore.QObject):
 				self._grouping = self._groupingConfig(self._grouping)
 		return self._grouping
 
-	def _groupingConfig(self, colname):
+	def __groupingConfig(self, colname):
 		# 2.5 - changed grouping config style. list of dicts
 		# eg {'column': 'task.anim', 'sort': 'asc', 'key': 'status'}
 		if isinstance(colname, basestring):
@@ -743,36 +776,36 @@ class Controller(QtCore.QObject):
 		else:
 			return colname
 
-	def groupColumns(self):
+	def __groupColumns(self):
 		if self.grouping():
 			return self.grouping()['columns']
 		else:
 			return []
-
+	"""
 
 	def refreshGrouping(self): # 2016-11
-		return
 		grouping = self.savedSettings.grouping()
 		if not grouping:
 			return
 		self.setGroupingNEW(grouping, 'refreshGrouping')
 
-	def _set_default_or_saved_grouping(self):
-		"""BUG: data is set in different ways when doing initial construction and
-		updating later, so silly grouping shit has to happen in two places"""
-		if self.gridConfig['grouping2'] \
-		   and (not self.savedSettings['grouping2']
-		        or self.gridConfig['overrideSavedGrouping']):
-			# is this ever reached?
-			self.setGroupingNEW(self.gridConfig['grouping2'])
-		elif self.savedSettings.get('grouping2'):
-			self.setGroupingNEW(self.savedSettings['grouping2'])
+##	def _set_default_or_saved_grouping(self):
+##		self.setGroupingNEW()
+##		#"""BUG: data is set in different ways when doing initial construction and
+##		#updating later, so silly grouping shit has to happen in two places"""
+##		#if self.gridConfig['grouping2'] \
+##		#   and (not self.savedSettings['grouping2']
+##		#        or self.gridConfig['overrideSavedGrouping']):
+##		#	# is this ever reached?
+##		#	self.setGroupingNEW(self.gridConfig['grouping2'])
+##		#elif self.savedSettings.get('grouping2'):
+##		#	self.setGroupingNEW(self.savedSettings['grouping2'])
 
 
 	def setTaskGrouping(self, step, what):
 		self.setGroupingNEW('task:%s/%s'%(step, what))
 
-	def setMultiGrouping(self, level, thing):
+	def _setMultiGrouping(self, level, thing):
 		currentGrouping = self._grouping
 		if not self._grouping:
 			self._grouping = []
@@ -787,8 +820,8 @@ class Controller(QtCore.QObject):
 		self.setGroupingNEW(self._grouping)
 
 
-
-	def setGroupingNEW(self, grouping, caller=''):
+	def setGroupingNEW(self, grouping=None, caller=''):
+		return compat.setGroupingNEW(self, grouping, caller)
 		self.__debug(str(grouping))
 		caller += 'Ctr.setGroupingNEW > '
 
@@ -796,8 +829,9 @@ class Controller(QtCore.QObject):
 			# 2014-08-16 grouping: This may be called by viewManager during build,
 			# at which point view doesnt exist yet
 			return
-		if self.viewManager.currentViewType in ('cardView', 'boxView'):
-			return
+		if hasattr(self, 'viewManager'):
+			if self.viewManager.currentViewType in ('cardView', 'boxView'):
+				raise Exception('booga booger')
 
 		if grouping == 'turnOffMotherFucker':
 			self.gridConfig['grouping2'] = None
@@ -855,7 +889,7 @@ class Controller(QtCore.QObject):
 	def __settings(self):pass
 
 
-	def _qsettings(self):
+	def __qsettings(self):
 		if self._app_id_REFACTOR_2015:
 			settings = QtCore.QSettings(*self._app_id_REFACTOR_2015) #qshot.__id__: ('qshot', '2.3.1b')
 		else:
@@ -865,7 +899,7 @@ class Controller(QtCore.QObject):
 		return settings
 
 
-	def getSavedSettings(self):
+	def __getSavedSettings(self):
 		tm = time.time()
 		if self._name=='TaskNotes/bolla': # incompatibility w 2.4
 			settings = {}
@@ -892,6 +926,21 @@ class Controller(QtCore.QObject):
 		return settings
 
 
+
+
+	def __settingsRestore(self): #  # deprecate? - well, some guis may need it?
+		'''Triggered by _qgrid_menus.MenuView.restoreDefaults'''
+		self.__debug('')
+##		print 'settings keys:', map(str, self._qsettings().allKeys())
+		self._qsettings().clear()
+		self._RESTORED_DEFAULTS = True
+
+		QtGui.QMessageBox.information(self.views.centralwidget,
+		                              'Restored grid defaults',
+		                              'Restart Qshot to see changes',
+		                              QtGui.QMessageBox.Ok)
+
+
 	def settingsApply(self, *x): # not sure if and when this is used
 		self.__debug('')
 
@@ -903,7 +952,7 @@ class Controller(QtCore.QObject):
 		self.gridView.setColumnWidths()
 
 
-	def settingsSave(self): # move to qtlib_window
+	def __settingsSave(self): # move to qtlib_window
 		self.__debug('write settings to views:'+self._name)
 
 		if hasattr(self, '_RESTORED_DEFAULTS'):
@@ -944,19 +993,6 @@ class Controller(QtCore.QObject):
 				print 'Saving grid selection failed:', repr(err)
 		#qsettings.setValue('grouping_NEW_CONFIG', self.gridConfig['grouping_NEW_CONFIG'])
 		qsettings.endGroup()
-
-
-	def settingsRestore(self): #  # deprecate? - well, some guis may need it?
-		'''Triggered by _qgrid_menus.MenuView.restoreDefaults'''
-		self.__debug('')
-##		print 'settings keys:', map(str, self._qsettings().allKeys())
-		self._qsettings().clear()
-		self._RESTORED_DEFAULTS = True
-
-		QtGui.QMessageBox.information(self.views.centralwidget,
-		                              'Restored grid defaults',
-		                              'Restart Qshot to see changes',
-		                              QtGui.QMessageBox.Ok)
 
 
 	def __misc_qgrid(): pass

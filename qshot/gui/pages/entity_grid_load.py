@@ -323,15 +323,12 @@ class GridLoader(object):
 		if self.projectname in cnf.NO_TASKS:
 			return None
 
-		grouping = self.parent.CONTROLLER._grouping
+		grouping = self.parent.CONTROLLER.grouping()
 		if grouping:
 			if isinstance(grouping, basestring):
 				return grouping.startswith('task')
 			else:
-				if self.parent.CONTROLLER.__version__ == 1:
-					return any([c.startswith('task') for c in grouping['columns']])
-				else:
-					return any([c['column'].startswith('task') for c in grouping])
+				return any([c['column'].startswith('task') for c in grouping])
 		return False
 
 	def _loadProgressively__versions(self, entity_list, inject, TITS):

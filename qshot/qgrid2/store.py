@@ -20,7 +20,7 @@ class DepracationCheck(Exception):
 	"""If this is raised, it means something is still in use"""
 
 class RowStore(object):
-	def __init__(self, items, displayData, columns):
+	def __init__(self, items, displayData, columns, savedSettings):
 		"""
 		:param items: I think this is supposed to be used when initing child
 		              stores - probably not implemented yet.
@@ -31,6 +31,7 @@ class RowStore(object):
 		#self.rootItem = rootItem
 		self.columns = columns
 		self.columnNames = self.columns.getColumnNames()
+		self.savedSettings = savedSettings
 
 		if items:
 			self.items = items
@@ -228,7 +229,7 @@ class GroupedRowsStore(RowStore):
 	pass
 
 class SimpleStore(object):
-	def __init__(self, displayData, rootItem, columns, lazy=False):
+	def __init__(self, displayData, rootItem, columns, savedSettings, lazy=False):
 		"""
 		:param displayData: ``data.DisplayData`` instance
 		:param rootItem: ``model.RootItem``
@@ -240,6 +241,7 @@ class SimpleStore(object):
 		self.rootItem = rootItem
 		self.COLUMNS = columns
 		self.mainStore = None
+		self.savedSettings = savedSettings
 		#self.rows = {}
 
 		if displayData and not lazy:
@@ -260,7 +262,7 @@ class SimpleStore(object):
 
 
 class GroupingStore(object):
-	def __init__(self, displayData, rootItem, modelGroupBy2, columns, lazy=False):
+	def __init__(self, displayData, rootItem, modelGroupBy2, columns, savedSettings, lazy=False):
 		"""
 		:param displayData: ``data.DisplayData`` instance
 		:param rootItem: ``model.RootItem``
@@ -273,6 +275,7 @@ class GroupingStore(object):
 		self.modelGroupBy2 = modelGroupBy2
 		self.COLUMNS = columns
 		self.mainStore = None
+		self.savedSettings = savedSettings
 		self.rows = {}
 
 		if displayData and not lazy:
@@ -280,7 +283,7 @@ class GroupingStore(object):
 
 
 	def load(self):
-		self.mainStore = MainRowStore(None, self.DATA, self.COLUMNS)
+		self.mainStore = MainRowStore(None, self.DATA, self.COLUMNS, self.savedSettings)
 
 		if not self.modelGroupBy2:
 			if qshot.STORE_REFACTOR:
@@ -370,7 +373,8 @@ class GroupingStore(object):
 ##				groupItem.appendChild(c)# = groupEntry['children'].values()
 
 			if qshot.STORE_REFACTOR:
-				store_hack = GroupedRowsStore(groupEntry['children'].values(), None, self.COLUMNS)
+				store_hack = GroupedRowsStore(groupEntry['children'].values(), None,
+				                              self.COLUMNS, self.savedSettings)
 				self.flatGroupList.storeBangers.append(store_hack)
 				groupItem.setStore(store_hack)
 			else:

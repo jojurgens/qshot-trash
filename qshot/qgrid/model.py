@@ -346,7 +346,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 				if isinstance(cell, basestring):
 					return cell
 			_timing('data', tm) if TIMING else None
-			
+
 			# The actual text that will be shown in the field
 			if cell._columnConfig.code=='thumbnail':
 				# rollbar

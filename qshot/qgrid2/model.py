@@ -586,6 +586,7 @@ class TreeModel(_TreeModelCore):
 		         controller,
 		         data,
 		         columns,
+	             savedSettings = None,
 		         groupConfig='',
 		         sortConfig='',
 	             GROUPING_2015 = None,
@@ -610,6 +611,7 @@ class TreeModel(_TreeModelCore):
 		self._running_modelTest = False
 		self.GROUPING_2015 = GROUPING_2015
 		self.ORIG_ROWS_NO_GROUP = None
+		self.savedSettings = savedSettings
 
 		self.setObjectName(objectName+'-Model' or str(self))
 		qtdb.monitor_qobject_lifetime(self, self.objectName())
@@ -658,6 +660,8 @@ class TreeModel(_TreeModelCore):
 		self.clear(emitLayoutChanged=False)
 
 		self.modelGroupBy2 = grouping
+		assert self.savedSettings.grouping() == grouping
+		assert self.savedSettings.grouping() is grouping
 		self.setupModelData()
 # DONT SORT
 ##- 		sort = self.modelSortConfig
@@ -672,9 +676,9 @@ class TreeModel(_TreeModelCore):
 		self.__debug('')
 		caller += 'Mod.setupModelData > '
 		import store
-		reload(store)
 		self.store = store.GroupingStore(self.DATA, self.rootItem,
-	                                     self.modelGroupBy2, self.COLUMNS)
+	                                     self.modelGroupBy2, self.COLUMNS,
+		                                 self.savedSettings)
 
 		if self.modelSortConfig:
 			try:
