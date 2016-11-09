@@ -33,13 +33,12 @@ def go_baby(projects, steps=None, shotnames=None,
 	found_versions = []
 	if do_scan:
 		for projectname in projects:
+			#project = resolve('Project', projectname)
 			for step in steps:
 				PRINT('\n\n'+('-'*80))
 				# dont use resolve; it fires separate queries for each entry
-##				shots = resolve('Shot', shotnames, project=project,
-##				                joinedload=['versions'])
 				shotquery = m.Shot.query(joinedload=['versions','sequence'])\
-			                      .filter(m.Shot.projectname==projectname)
+			        .filter(m.Shot.projectname==projectname)
 				if shotnames:
 					shotquery = shotquery.filter(m.Shot.code.in_(shotnames))
 				shots = shotquery.all()
@@ -55,11 +54,6 @@ def go_baby(projects, steps=None, shotnames=None,
 
 	PRINT('.'*100)
 	PRINT('FINISHED SCANNING IN %i SECONDS' % (time.time()-tm))
-
-
-
-# knutsen comp q005.0_s001.0
-# hakkebakke comp q005.0_s001.0
 
 
 def scan_versions_command(entities, steps=None, projectname='', execute=True, debug=False):

@@ -93,7 +93,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 ##		    ('Shot>sched_unit',         'Unit',             'int',      False,  {'hidden': True,  'columnGroup': 'Shot', 'tooltip':shot_tip}),
 ##		    ('Shot>sched_date',         'Shoot Date',       'str',      False,  {'hidden': True,  'columnGroup': 'Shot', 'tooltip':shot_tip}),
 		    ('Shot>shoot_week',         'Week Shoot',       'int',      False,  {'hidden': False, 'columnGroup': 'Shot', 'tooltip':shot_tip, 'private': K4}),
-		    ('Shot>comp_week',          'Week Comp',        'int',      False,  {'hidden': True,  'columnGroup': 'Shot', 'tooltip':shot_tip, 'private': K4}),
+##		    ('Shot>comp_week',          'Week Comp',        'int',      False,  {'hidden': True,  'columnGroup': 'Shot', 'tooltip':shot_tip, 'private': K4}),
 		    ('Shot>location',           'Location',         'str',      False,  {'hidden': True,  'columnGroup': 'Shot', 'tooltip':shot_tip, 'private': K4}),
 ##		    ('Shot>time_of_day',        'Time of Day',      'str',      False,  {'hidden': True,  'columnGroup': 'Shot', 'tooltip':shot_tip}),
 		    ('Shot>tagstr',             'Tags',             'str',      False,  {'hidden': True,  'columnGroup': 'Shot', 'tooltip':shot_tip}),
@@ -110,7 +110,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('Shot>vfx_cg',             'Cg',               'bool',     False,  {'hidden': True,  'columnGroup': 'Shot/Vfx', 'tooltip':shot_tip, 'private':K4}),
 		    ('Shot>vfx_roto',           'Roto',             'bool',     False,  {'hidden': True,  'columnGroup': 'Shot/Vfx', 'tooltip':shot_tip, 'private':K4}),
 
-		    ('name',                    '',                 'str',      True,   {'hidden': not K4,
+		    ('name',                    '',                 'str',      True,   {'hidden': False,
 		                                                                         'html': True,
 		                                                                         'cellClass': version_cell.TakeCodeCell,
 		                                                                         'cellDelegateClass':qgrid_delegates.HtmlDelegate,
@@ -142,8 +142,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('Shot>cut_duration',       'Shot Length',      'int',      False,  {'hidden': K4, 'columnGroup': 'Shot'}),
 
 		    ('head',                    'Head In',          'int',      False,  {'hidden': True,  'columnGroup': 'Editorial', 'private': K4}),
-		    ('cut_in',                  'Shot In',          'int',      False,  {'hidden': True,  'columnGroup': 'Editorial'}),
-		    ('cut_out',                 'Shot Out',         'int',      False,  {'hidden': True,  'columnGroup': 'Editorial'}),
+		    ('cut_in',                  'Shot In',          'int',      False,  {'hidden': True,  'columnGroup': 'Editorial', 'cellClass': qgrid_entities.IntCell}),
+		    ('cut_out',                 'Shot Out',         'int',      False,  {'hidden': True,  'columnGroup': 'Editorial', 'cellClass': qgrid_entities.IntCell}),
 		    ('cut_in_tc',               'TC In',            'str',      False,  {'hidden': False, 'columnGroup': 'Editorial', 'private': not K4}),
 		    ('cut_out_tc',              'TC Out',           'str',      False,  {'hidden': False, 'columnGroup': 'Editorial', 'private': not K4}),
 		    ('tail',                    'Tail Out',         'int',      False,  {'hidden': True,  'columnGroup': 'Editorial', 'private': K4}),

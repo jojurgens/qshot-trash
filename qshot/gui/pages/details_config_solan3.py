@@ -13,7 +13,16 @@ PROPS    = get_props('solan3', assets=ASSETS)
 PROPS2   = get_props('solan3', assets=ASSETS, newStyle=True)
 
 
+from qshot.config import SOLAN3_PUPPET_COUNT
+pu1,pu2 = [],[]
+for x in PUPPETS2:
+	if x['shortname'] in SOLAN3_PUPPET_COUNT:
+		pu1.append(x)
+	else:
+		pu2.append(x)
+	PUPPETS2 = pu1 + [{'code': '', 'id': None, 'shortname': '', 'type': ''}] + pu2
 
+del(x, pu1,pu2)
 
 NOTE = '''Dept: Anim
 Dept: Art

@@ -62,6 +62,13 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	                                  info={'no_events': True, 'eval': 'dict'}))
 	missing_frameranges = sq.Column(sq.String(1000))
 
+
+	_duplicate = {
+	    'exclude': ['id','created_at','created_by_id','created_by_str',
+	                'updated_at','updated_by_id','updated_by_str',],
+	    'merge': [],
+	    'anytrue': []}
+
 	__debug = qshot.loggers.register_logger('qshot.entities.version.model.Version').debug
 
 
@@ -126,7 +133,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 ##		_qpath.Path(path).parent.str.split(':/')[-1]
 
 
-	@sq.orm.validates('shots')
+	@sq.orm.validates('shots') # huh?
 	def _validate_shots(self, key, value):
 		if not self.project and value:
 			if isinstance(value, Shot):
@@ -134,6 +141,47 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 			else:
 				self.project = value[0].project
 		return value
+
+	@sq.orm.validates('shot')
+	def _validate_shot(self, key, value):
+		if value:
+			self.shotname = value.code
+		else:
+			self.shotname = ''
+		return value
+
+	@sq.orm.validates('sequence')
+	def _validate_sequence(self, key, value):
+		if value:
+			self.seqname = value.code
+		else:
+			self.seqname = ''
+		return value
+
+	@sq.orm.validates('source_in')
+	def _validate_source_in(self, key, value):
+		self._set_duration(source_in=value)
+		return value
+
+	@sq.orm.validates('source_out')
+	def _validate_source_out(self, key, value):
+		self._set_duration(source_out=value)
+		return value
+
+	def _set_duration(self, source_in=None, source_out=None):
+		source_in  = source_in  or self.source_in
+		source_out = source_out or self.source_out
+
+		if source_in is not None and source_out is not None:
+			if (source_in, source_out) == (0,0):
+				duration = 0
+			else:
+				duration = source_out - source_in + 1
+			if self.length != duration:
+				self.length = duration
+		else:
+			self.length = None
+
 
 	@classmethod
 	def find(cls, *filters, **kwargs):

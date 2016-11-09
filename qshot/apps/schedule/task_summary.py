@@ -51,8 +51,8 @@ def task_summary(task, webpage=False):
 	else:
 		data['status_changed_str'] = ''
 
-
-	data['duration_str'] = data['duration_str'] or ''
+	# 48471 deprecate Task.duration/duration_str
+	data['duration_str'] = data.get('duration_str') or ''
 	data.update(delegates_scratch.TAGS)
 
 	data['status_icon'] = qicons.getStatusIcon(data['status'], webpage)

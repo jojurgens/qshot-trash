@@ -15,7 +15,6 @@ MATTEPAINT  = get_mattepaints('elias')
 
 TEXTSEARCH_COLUMNS = [
     ['Title',       'title'],
-    ['Screenplay',  'screenplay'],
     ['Description', 'description'],
     ['Location',    'location'],
     ['Time of Day', 'time_of_day']

@@ -247,11 +247,11 @@ def wing():
 
 
 def moviedrop(startfile=True):
-	import qshot.apps.export_movie.gui as gui
+	import qshot.apps.export_movie.gui as export_movie_gui
 	if startfile:
-		_os.startfile(gui.__file__)
+		_os.startfile(export_movie_gui.__file__)
 	else:
-		gui.main()
+		export_movie_gui.main()
 
 
 def log(level, text):
@@ -334,11 +334,6 @@ _get_page_module = get_page_module
 
 if __name__=='__main__':
 	get_page_module('Asset', 'entity_tabs', 'hakkebakke')
-
-
-# 2.6 merge
-#	if ' ' in _USERNAME:
-#		_USERNAME = _USERNAME.split(' ')[0]
 
 import qshot.loggers as _loggers
 class Command(object):

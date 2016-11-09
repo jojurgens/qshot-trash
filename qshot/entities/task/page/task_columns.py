@@ -55,6 +55,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		            {'cellClass':task_cell.TaskLinkCell,
 		             'cellDelegateClass': qgrid_entities.IconTextDelegate
 		             }),
+		    ('asset_type',   'Asset Type',   'str',      False  , {'hidden': True}),
+
+			('asset_id',            '',          'id',       False,   {'hidden': True}),
+			('shot_id',            '',          'id',       False,   {'hidden': True}),
+			#('sequence_id',            '',          'id',       False,   {'hidden': True}),
 
 		    ('seq_asstype',    'Sequence',          'str',        False,
 		            {'cellClass':task_cell.TaskLinkSeqAssTypeCell, 'hidden':True}),
@@ -68,7 +73,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 		    ('priority',     '',                'int',     True  , {}),
 		    ('custom_task',  '',                'bool',     True  , {'hidden':True}),
-		    ('bid_days',   'Days Default',    'float',   True  , {'tip': TIP}),
+		    ('bid_days',     'Bid Days',        'float',   True  , {'tip': TIP}),
+		    ('days_adjust',  'Days Adjust',     'float',   True  , {'tip': TIP}),
 
 ##		    ('duration',   'Estimated Days',   'float',      True,
 ##		     {'cellContextMenu': task_menu.TaskDateMenu,

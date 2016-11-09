@@ -338,6 +338,9 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 			    ('Render Output',        'output_render',   '', shotSelected),
 			    ('Comp Output ',         'output_comp',     '', shotSelected)
 		    ])
+			if slected[0]['projectname']=='elias': # dbconfig
+				actions.insert(len(actions)-2,
+				               ('Water Output','output_water_dir','',shotSelected))
 
 		for name, key, path, enable in actions:
 			if not name:
@@ -523,5 +526,6 @@ def _projectpaths_from_selected(entity):
 	projectpaths = projectpaths.ProjectPaths(entity['projectname'],
                                                   entity['seqname'],
 	                                              entity['code'],
-                                                  shotdir=entity['path_root'])
+	                                              #shotdir=entity['path_root']# 39265 custom_shotdir - deprecated in sql.model)
+	                                              )
 	return 	projectpaths

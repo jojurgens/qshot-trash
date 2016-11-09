@@ -652,6 +652,8 @@ class ToolBar(QtGui.QToolBar):
 			                ('Comp Output','output_comp'),
 			                ('Editorial','editorial_sequence'),
 						  ]
+			if projectname=='elias': # dbconfig
+				names_codes.insert(5, ('Water','output_water_dir'))
 
 		return names_codes
 

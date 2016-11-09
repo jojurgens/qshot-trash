@@ -40,7 +40,7 @@ def doIt(ui, py):
 	icondir = parentdir + '/icons/'
 	icondir = icondir.replace('\\','/')
 	icondir = icondir.replace('qshot-dev','qshot')
-	command = ('%s "%s" --execute --debug --indent 0 --output "%s"' % (PYUIC, ui, py))
+	command = ('c:\python27\python.exe "%s" "%s" --execute --debug --indent 0 --output "%s"' % (PYUIC, ui, py))
 	print command
 	os.system(command)
 

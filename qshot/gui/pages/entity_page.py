@@ -951,6 +951,7 @@ class EntityPage(object):
 		if hasattr(menu, 'signal_set_task_value'):
 			menu.signal_set_task_value.connect(
 			    lambda *x: self.set_task_value(*x))
+			# BUG: set_task_multiple_values() takes self, column, step, entities, values
 			menu.signal_set_task_multiple_values.connect(
 			    lambda *x: self.set_task_multiple_values(*x))
 
@@ -984,7 +985,7 @@ class EntityPage(object):
 		MainWindow.on_view_selection_changed_DATA"""
 		self.__log.debug('_on_grid_selection_changed_DATA start')
 		sourceRows = [r.sourcedata for r in items if r.sourcedata]
-		if not sourceRows:
+		if not sourceRows and hasattr(self, 'PARENT_DETAILS_PAGE'):
 			self.PARENT_DETAILS_PAGE.clear()
 			return
 ##		if self.GUI.details and self.GUI.details.isVisible()\

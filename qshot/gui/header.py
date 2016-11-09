@@ -380,11 +380,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 				widget.offset = event.pos()
 
 		def _mouseMoveEvent(widget, event, parentWindow):
-			if self._parent._unMaximisedSize:
-				# window is maximized; cancel move for now
-				#event.ignore()
-				self._parent.toggleMaximize(restorePosition=False)
-				return
 			if widget.moving:
 				offset = widget.offset
 				if not noChrome: ## blahhhrgggj

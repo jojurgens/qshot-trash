@@ -18,6 +18,7 @@ def getPageConfig(projectname, refresh=False):
 	return pageConfig
 
 
+HOTKEYS = False
 CONFIG = {
     'shot_group': {
         'hotkey': 'Alt+G',
@@ -177,7 +178,7 @@ def get_animators(projectname):
 # ------------------------------------------------------------------------------
 
 def get_assets(projectname):
-	assets = db.execute(("SELECT id, code, type FROM Asset "
+	assets = db.execute(("SELECT id, code, shortname, type FROM Asset "
 		                   "WHERE projectname='%s' AND retired=0 "
 		                   "AND track_shots=1 "
 	                       "ORDER BY code") % projectname,

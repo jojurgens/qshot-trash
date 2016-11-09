@@ -5,6 +5,6 @@ delegate_defaults = {'alternatingRowColors': True,
                      'showGridLines': True,
                      'showHorizontalLines': True,
                      'showVerticalLines': True,
-                     'minimumColumnWidth': 30,
+                     'minimumColumnWidth': 20,
                      'minimumRowHeight': 20,
                      'cardWidth': 200}

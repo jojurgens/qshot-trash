@@ -108,14 +108,12 @@ class PathStr(_base):
 	def __new__(class_, *args, **kwargs):
 		backslash = kwargs.pop("backslash", None)
 		initial_args = args
-		#if kwargs and RAISE_ON_UNKOWN_ARGS:
-		#	raise TypeError("PathStr() got an unexpected keyword argument '%s'" % kwargs.keys()[0])
 
+		# If no args, return an empty PathStr(), NOT PathStr('.')
+		# We only return PathStr('.') if user explicitely called with '.'
 		if args==('.',):
 			return _base.__new__(class_, '.')
-
-		# 2014: If no args, return an empty PathStr(), NOT PathStr('.')
-		if args in [(), ('',), (None,), ([],)]:
+		elif args in [(), ('',), (None,), ([],)]:
 			return _base.__new__(class_, '')
 
 		args = list(args)
@@ -128,17 +126,21 @@ class PathStr(_base):
 			elif isinstance(arg, class_):
 				args[i] = _base(arg)
 			elif not isinstance(arg, (basestring, int, long, float)):
-				m = "Arguments must be str, unicode, int, long, float or %s"
-				raise TypeError(m % class_.__name__)
+				if str(type(arg)) == "<type 'scandir.DirEntry'>":
+					args[i] = arg.path
+				else:
+					m = "Arguments must be str, unicode, int, long, float or %s"
+					raise TypeError(m % class_.__name__)
 			elif isinstance(arg, (int, long, float)):
 				args[i] = _base(arg)
 			elif isinstance(arg, list):
 				args[i] = os_path.join(*arg)
 
 		# normalize path
+		# Todo: Speedtest this
 		newpath = os_path.join(*args)
 
-		# backslashes - the worst idea in computing history (next to case sensitivuty, but that's just my opinion)
+		# backslashes - the worst idea in computer history (next to case sensitivity, but that's just my opinion)
 		if backslash is None and class_.BACKSLASH is False:
 			# if any part of the original path contains backslashes
 			if any(['\\' in x for x in args]):
@@ -179,13 +181,14 @@ class PathStr(_base):
 				else:
 					newpath += '/'
 		except:
-			# maybe last arg isnt string
+			# maybe last arg isn't a string
 			pass
 
 		return _base.__new__(class_, newpath)
 
 	def __init__(self, *args, **kwargs):
-		#_base.__init__(self, newpath)
+		if args and str(type(args[0])) == "<type 'scandir.DirEntry'>":
+			self._scandir = args[0]
 		if kwargs:
 			self.__dict__.update(kwargs)
 

@@ -353,11 +353,23 @@ def applyScheme(gui, dark=True, style=look['style'],
 		if applyNewStyleSheet_yesReally\
 		   and qshot.SCHEME!='light':
 			tm = time.time()
+			##tm = time.time()
+			##import qshot.ui.icons_gui.gui_qrc
+			##print '\nImport QRC', round(time.time()-tm, 3)
 			import qshot.configg.colors.dark
+
 			stylesheet = qshot.configg.colors.dark.default_stylesheet()
-			if stylesheet:
-				QtGui.QApplication.instance().setStyleSheet(stylesheet)
-			LOG.debug('Applied stylesheet in %s seconds' % round(time.time()-tm, 3))
+			##print '\Build Stylesheet', round(time.time()-tm, 3)
+
+			tm = time.time()
+			gui.setStyleSheet(stylesheet)
+			print 'Apply Stylesheet to widget', round(time.time()-tm, 3)
+			LOG.debug('Applied stylesheet to widget in %s seconds' % round(time.time()-tm, 3))
+
+##			tm = time.time()
+##			QtGui.QApplication.instance().setStyleSheet(stylesheet)
+##			print 'Apply Stylesheet to QApplication', round(time.time()-tm, 3)
+
 
 		if style:
 			# Apply style. Default is Plastique. This should not be done in Maya

@@ -131,6 +131,7 @@ class WebView(QtWebKit.QWebView):
 		           bgcolor = #414141
 		           autoplay={auto_play}></embed>
 		    </body></html>""".format(**args)
+			html = 'xxx'
 			self._currentMovie = movie_path # wheres this supposed to be set?
 			self.WEBVIEW.setHtml(html)
 			self.WEBVIEW.show()
@@ -159,9 +160,9 @@ class WebView(QtWebKit.QWebView):
 				if Path(comp_path).exists():
 					movie_path = comp_path
 
-			elif rows and self.projectname=='hakkebakke':
-				movie_path = 'N:/hakkebakke/editorial/sequences/%s/shots/animatic/%s_animatic.mov' % (rows[0]['seqname'], rows[0]['code'])
-				comp_path = 'N:/hakkebakke/editorial/sequences/%s/shots/comp/%s_comp.mov' % (rows[0]['seqname'], rows[0]['code'])
+			elif rows and self.projectname in ('hakkebakke','solan3'):
+				movie_path = 'N:/%s/editorial/sequences/%s/shots/animatic/%s_animatic.mov' % (self.projectname, rows[0]['seqname'], rows[0]['code'])
+				comp_path = 'N:/%s/editorial/sequences/%s/shots/comp/%s_comp.mov' % (self.projectname, rows[0]['seqname'], rows[0]['code'])
 
 			elif rows and self.projectname=='odd':
 				import qshot.projectpaths.projectpaths as projectpaths

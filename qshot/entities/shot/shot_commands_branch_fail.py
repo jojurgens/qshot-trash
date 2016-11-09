@@ -11,7 +11,7 @@ def exportMovieWindow(shots, widget):
 			raise Exception(text)
 
 	from copy import deepcopy
-	import qshot.apps.export_movie.gui as export
+	import qshot.apps.export_movie.gui as export_movie_gui
 	cutlist = []
 	missing = []
 	for shot in shots:
@@ -77,7 +77,7 @@ def exportMovieWindow(shots, widget):
 	            project_root = shot['project']['path_root'],
 	            dark=True)
 
-	gui = export.ExportMovieWindow(**ARGS)
+	gui = export_movie_gui.ExportMovieWindow(**ARGS)
 	gui.show()
 	return gui
 

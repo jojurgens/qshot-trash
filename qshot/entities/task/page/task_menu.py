@@ -201,8 +201,10 @@ class _TaskSummaryMenu_base(object):
 					tasks = [t for t in self.data['tasks'] if t['step']==step]
 				except:
 					print 'fastgrid entity not dict error'
-					tasks = [t for t in self.data._tasks if t['step']==step]
-
+					if self.data._tasks:
+						tasks = [t for t in self.data._tasks if t['step']==step]
+					else:
+						tasks = []
 				if tasks:
 					#	start_date, due_date = tasks[0]['start_date'], tasks[0]['due_date'],
 					data = dict((str(k),v) for k, v in tasks[0].items())
@@ -471,10 +473,13 @@ class _TaskMenu_DateUi(QtGui.QWidget):
 	signal_set_task_multiple_values = QtCore.pyqtSignal(dict)
 
 	def __init__(self, parent, progress=None, duration=None, worked=None,
-	             start_date=None, due_date=None, **swallow):
+	             start_date=None, due_date=None, bid_days=None, days_adjust=None,
+	             **swallow):
 		super(_TaskMenu_DateUi, self).__init__(parent)
 		self.changed = {}
 		self.build(self)
+		self._initialValues = {'start_date':start_date, 'due_date':due_date,
+		                       'bid_days':bid_days, 'days_adjust': days_adjust}
 
 		def GOGOHGO(key, value):
 			self.changed[key, value]
@@ -504,6 +509,9 @@ class _TaskMenu_DateUi(QtGui.QWidget):
 		self.f_start_date.setDate(start_date)
 		self.f_due_date.setDate(due_date)
 
+		self.f_bid_days.setValue(bid_days or 0)
+		self.f_days_adjust.setValue(days_adjust or 0)
+
 ##		self.f_start_date.dateChanged.connect(
 ##		    lambda: self._on_set_value('start_date', self.f_start_date.date()))
 ##
@@ -526,6 +534,12 @@ class _TaskMenu_DateUi(QtGui.QWidget):
 			values['start_date'] = self.f_start_date.date().toPyDate()
 		if self.deadlineLabel.isChecked():
 			values['due_date'] = self.f_due_date.date().toPyDate()
+
+		if self._initialValues['bid_days'] != self.f_bid_days.value():
+			values['bid_days'] = self.f_bid_days.value()
+		if self._initialValues['days_adjust'] != self.f_days_adjust.value():
+			values['days_adjust'] = self.f_days_adjust.value()
+
 		return values
 
 	def save(self):
@@ -631,6 +645,14 @@ class _TaskMenu_DateUi(QtGui.QWidget):
 				self.checkBox.setChecked(state)
 				self.setStyleSheet(['color:grey',''][state])
 
+		for label, colName in [('Bid Days','bid_days'),
+		                       ('Adjust Days','days_adjust')]:
+			qlabel = QtGui.QLabel(label, self)
+			qwidget = QtGui.QDoubleSpinBox(self)
+			qwidget.setSingleStep(0.1)
+			setattr(self, colName+'_label', qlabel)
+			setattr(self, 'f_'+colName, qwidget)
+
 		self.startDateLabel = QtGui.QCheckBox(Form)
 		self.f_start_date = DateEdit(Form, self.startDateLabel)
 		self.startDateLabel.clicked.connect(lambda x: self.f_start_date.setEnabled(x))
@@ -641,13 +663,17 @@ class _TaskMenu_DateUi(QtGui.QWidget):
 		self.deadlineLabel.clicked.connect(lambda x: self.f_due_date.setEnabled(x))
 		self.f_due_date.setEnabled(False)
 
-		self.formLayout.setWidget(2, QtGui.QFormLayout.LabelRole, self.startDateLabel)
-		self.formLayout.setWidget(2, QtGui.QFormLayout.FieldRole, self.f_start_date)
-		self.formLayout.setWidget(3, QtGui.QFormLayout.LabelRole, self.deadlineLabel)
-		self.formLayout.setWidget(3, QtGui.QFormLayout.FieldRole, self.f_due_date)
+		self.formLayout.setWidget(2, QtGui.QFormLayout.LabelRole, self.bid_days_label)
+		self.formLayout.setWidget(2, QtGui.QFormLayout.FieldRole, self.f_bid_days)
+		self.formLayout.setWidget(3, QtGui.QFormLayout.LabelRole, self.days_adjust_label)
+		self.formLayout.setWidget(3, QtGui.QFormLayout.FieldRole, self.f_days_adjust)
+		self.formLayout.setWidget(4, QtGui.QFormLayout.LabelRole, self.startDateLabel)
+		self.formLayout.setWidget(4, QtGui.QFormLayout.FieldRole, self.f_start_date)
+		self.formLayout.setWidget(4, QtGui.QFormLayout.LabelRole, self.startDateLabel)
+		self.formLayout.setWidget(4, QtGui.QFormLayout.FieldRole, self.f_start_date)
+		self.formLayout.setWidget(5, QtGui.QFormLayout.LabelRole, self.deadlineLabel)
+		self.formLayout.setWidget(5, QtGui.QFormLayout.FieldRole, self.f_due_date)
 		self.verticalLayout.addLayout(self.formLayout)
-
-
 
 		self.button_save = QtGui.QPushButton(Form)
 		self.button_save.setText('Save')

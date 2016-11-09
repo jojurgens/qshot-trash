@@ -81,11 +81,15 @@ def dragFile(entity_type, what, entities, mimeData):
 	import datetime
 	from qshot import Path
 	i = 0
-	thumbnails = []
+	files = []
 	if isinstance(entities, dict):
 		entities = [entities]
 	passes = []
 	for entity in entities:
+		if entity_type=='movieDrop':
+			files.append(entity['_files'][0])
+			continue
+
 		if entity_type in ('Shot', 'Version', 'Take'):
 			if entity_type in ('Shot', 'Take'):
 				version = entity.get('version_latest')
@@ -97,12 +101,12 @@ def dragFile(entity_type, what, entities, mimeData):
 
 		if what == 'imageSequence_firstFrame':
 			if version['path_proxy']:
-				thumbnails.append(version['path_proxy'] % version['source_in'])
+				files.append(version['path_proxy'] % version['source_in'])
 		elif what == 'imageSequence_parentFolder':
 			if version['path_proxy']:
 				parent = Path(version['path_proxy']).parent
 				if parent.exists():
-					thumbnails.append(parent.str)
+					files.append(parent.str)
 		elif what.startswith('thumbnail'):
 			#version = entity['version_latest']
 			if 'thumbnail' not in version:
@@ -114,9 +118,10 @@ def dragFile(entity_type, what, entities, mimeData):
 				return
 			thm = version['thumbnail']
 			size = int(what.split('_')[1])
-			thumbnails.append(thm['thumbnail_path'] % size)
+			files.append(thm['thumbnail_path'] % size)
 		else:
 			raise Exception('sdksdjksjjskdjskdjs')
+	mimeData.setUrls(map(QtCore.QUrl.fromLocalFile, files))
 
 
 
@@ -136,7 +141,6 @@ def dragFile(entity_type, what, entities, mimeData):
 
 
 
-	mimeData.setUrls(map(QtCore.QUrl.fromLocalFile, thumbnails))
 
 
 from qshot.gui.main_config import DRAGDROP_HACK_USJA_BUSJA as dragOptions

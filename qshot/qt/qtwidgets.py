@@ -62,7 +62,7 @@ class _Base(object):
 			self.setFixedSize(*fixedSize)
 
 		if APP:
-			print 'ADD APP WIDGET', self, self.objectName()
+##			print 'ADD APP WIDGET', self, self.objectName()
 			APP.THINGS[objectName] = self
 
 		if DRAW_OBJECTNAME:

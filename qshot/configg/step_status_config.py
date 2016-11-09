@@ -109,7 +109,8 @@ CONFIG = _(
     playable_steps = ['animatic', 'animatic1', 'animatic2', 'animatic3',
                       'layout','block','anim','sim','light','render',CLEAN,
                       'denoise', 'fx', VFX,'comp','plate','mocap',
-                      'shoot', 'clean','slap', 'offline', 'color2d'],
+                      'shoot', 'clean','slap', 'offline', 'color2d',
+                      'water'],
 
     playable_steps_2 = _( # @049231
         knutsen = ('layout', 'block', 'anim', 'sim',  'render', 'comp')),
@@ -251,6 +252,11 @@ CONFIG = _(
             ),
         ),
 
+        solan3 = _(
+            steps = _(
+                Asset = ('design', ),
+                Shot = ('animatic', 'xsheet'),)),
+
         knutsen = _(
             steps = _(Asset = ('design', 'model', 'proxy', 'texture', 'shading',
                                'rig', 'sim', 'setdress'),
@@ -337,8 +343,9 @@ CONFIG = _(
     ) # end tasks
 )
 
-NO_TASKS = ['assetlib','assetlib_demo', 'knutsen_animatic', 'mayarig',
-            'solan2_animatic2', 'solan2_animatic3', 'solan2_animatic4',]
+NO_TASKS = ['assetlib','assetlib_demo', 'knutsen_animatic', 'mayarigs',
+            'solan2_animatic2', 'solan2_animatic3', 'solan2_animatic4',
+            'qvisten_assets','qvisten_characters']
 for prj in NO_TASKS:
 	CONFIG['tasks'][prj] = {'steps': {'Asset': False, 'Shot': False}}
 del(prj, _TASK_STATUS_SOLAN, _pelle2_task_statuses_2, _STATUS_DEFAULT)
@@ -437,6 +444,7 @@ def get_step_icon(step):
 	    'comp':   qicons2.tasks.comp_12,
 	    'cleanup':qicons2.tasks.cleanup_12,
 	    'clean':  qicons2.tasks.cleanup_12,
+	    'water':  qicons2.qshot.water,
 
 	    # asset
 	    'design':   qicons2.qshot.design,

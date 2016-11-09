@@ -186,7 +186,7 @@ class ButtonMenu(QtGui.QMenu):
 		# gonna clean up how this gets the status/type values
 		if what=='step':
 			if page_type in ('Note', 'Task'):
-				print 'BUTTONS DISABLED ON NOTE PAGE'
+##				print 'BUTTONS DISABLED ON NOTE PAGE'
 				return
 			# this so ugly - almost same as NOTEEDIT_setup_step_menus
 			# clean up later, and get rid of projectname argument

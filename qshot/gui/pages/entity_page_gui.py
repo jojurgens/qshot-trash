@@ -789,6 +789,7 @@ class EntityPage_Gui(object):
 		return not self.config_page['is_subtab']
 
 	def isFormTab(self):
+		# fuck, this is wrongs
 		return self.config_page['is_subtab']
 
 	def hasMainTabs(self):

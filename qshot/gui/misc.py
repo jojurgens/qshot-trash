@@ -395,6 +395,14 @@ class DebugMenu(QtGui.QMenu):
 		submenu.setTitle('Debug')
 		submenu.setTearOffEnabled(True)
 		self.DARKERSTYLE = True
+
+
+		qth.makeAction(submenu, 'Run Database Maintenance',
+		               lambda *x: parent.signal_command.emit('run_database_maintenance',
+		                                                     {'caller': 'shot toolbar'}),
+		               qicons.icons.medicine)
+		submenu.addSeparator()
+
 		qth.makeAction(submenu, 'Page Test',
 		               lambda: runPageTest(parent.parent()))
 
@@ -459,7 +467,11 @@ class DebugMenu(QtGui.QMenu):
 		               lambda *x: self.raiseException(),
 		               qicons.icons.firebug)
 
-		qth.makeAction(submenu, 'Send RollBar Message',
+		qth.makeAction(submenu, 'Rollbar: Report Exception',
+		               lambda *x: self.reportException(),
+		               qicons.icons.firebug)
+
+		qth.makeAction(submenu, 'RollBar: Send Message',
 		               lambda *x: self.APP.report_message('hello', test=True),
 		               qicons.icons.firebug)
 
@@ -488,8 +500,8 @@ class DebugMenu(QtGui.QMenu):
 	                lambda x: parent.resize_window(1366,738))
 		qth.makeAction(submenu, 'Resize 1680x1000',
 		               lambda x: parent.resize_window(1680,1000))
-		qth.makeAction(submenu, 'Resize 1920x1200',
-		               lambda x: parent.resize_window(1920, 1100))
+		qth.makeAction(submenu, 'Resize 1920x1160',
+		               lambda x: parent.resize_window(1920, 1160))
 
 		submenu.addSeparator()
 		qth.makeAction(submenu, 'Set Gui Colors',

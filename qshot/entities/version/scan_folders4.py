@@ -107,8 +107,13 @@ def extract_layer_name(projectname, step, shotname, path, versiondir):
 		return 'main'
 
 	if versiondir.startswith('custom'):
+		layer = versiondir.split('-v')[0] # breakpoint 2016-10-25
+		# pretty sure we have abug, should be elif below
+	if step=='water'\
+	   or versiondir.startswith('fx_') \
+	   or versiondir.startswith('fix_'):
 		layer = versiondir.split('-v')[0]
-	if versiondir.startswith('main-custom'):
+	elif versiondir.startswith('main-custom'):
 		layer = versiondir.split('main-')[1].split('-v')[0]
 	elif 'fog'in versiondir.lower():
 		layer = 'fog'
@@ -138,10 +143,6 @@ def extract_layer_name(projectname, step, shotname, path, versiondir):
 		layer = 'Info_graphics_2'
 	elif 'info_graphics' in versiondir.lower():
 		layer = 'Info_graphics'
-	elif versiondir.startswith('fx_'):
-		layer = versiondir.split('-v')[0]
-	elif versiondir.startswith('fix_'):
-		layer = versiondir.split('-v')[0]
 	elif versiondir.startswith('main-fix_'):
 		layer = versiondir.split('main-')[1].split('-v')[0]
 	elif '-v'in versiondir:
@@ -296,13 +297,19 @@ class SearchShotFolder(object):
 	                          get_dates=True,
 	                          get_size=True):
 
-		# find children of the main render folder. This ought to be the versions
-		#renderdir, render_subdirs = self.find_versiondirs()+
-		renderdir = self.get_renderdir()
-		if not renderdir:
-			return None
-		render_subdirs = renderdir.dirs() # where exactly do we do name matching - maybe have project hooks
-
+		# Find children of the main render folder. This ought to be the versions
+		if self.step=='water' and self.projectname=='elias':
+			shithack = Path(r'N:\elias\output\water\{0}\shots\{1}'
+			                .format(self.seqname, self.shotname))
+			if shithack.exists():
+				render_subdirs = Path(shithack).dirs('preview*')
+			else:
+				render_subdirs = []
+		else:
+			renderdir = self.get_renderdir()
+			if not renderdir:
+				return None
+			render_subdirs = renderdir.dirs() # where exactly do we do name matching - maybe have project hooks
 		args = locals().copy()
 		del(args['self'])
 
@@ -656,6 +663,11 @@ def save_versions(projectdir,
 			db_version.__NEW__ = False
 			db_versions_updated.append(db_version)
 
+			# hackety fuck - still fixin water
+			if step=='water':
+				db_version.name, db_version.code, db_version.layer = \
+				    CODE(v.metadata['projectname'], 'water', v.metadata['shotname'], v.path_base)
+
 		version_args = dict(days         = len(v.dates['days']),
 		                    source_out   = v.end, # clean up!
 		                    #equal_length = v.equal_length,
@@ -687,7 +699,8 @@ def save_versions(projectdir,
 			   and v.dates['newest'].date() in (dt.date(2016, 9, 26), dt.date(2016, 9, 27)):
 				if '#6:Wrong Date' not in version_args['_errors']:
 					version_args['_errors'].append('#6:Wrong Date')
-			elif db_version.newest and str(v.dates['newest']).split('.')[0] != str(db_version.newest):
+			elif not db_version.newest \
+			     or v.dates['newest'] != db_version.newest:
 				db_version.newest = v.dates['newest']
 				UPDATES.append(('newest', v.dates['newest']))
 				#pr int str(v.dates['newest']).split('.')[0] , str(db_version.newest)
@@ -698,9 +711,10 @@ def save_versions(projectdir,
 			   and v.dates['oldest'].date() in (dt.date(2016, 9, 26), dt.date(2016, 9, 27)):
 				if '#6:Wrong Date' not in version_args['_errors']:
 					version_args['_errors'].append('#6:Wrong Date')
-			elif str(v.dates['oldest']).split('.')[0] != str(db_version.oldest):
+			elif not db_version.oldest \
+			     or v.dates['oldest'] != db_version.oldest:
 				db_version.oldest = v.dates['oldest']
-				str(v.dates['oldest']).split('.')[0] , str(db_version.oldest)
+				#str(v.dates['oldest']).split('.')[0] , str(db_version.oldest)
 				UPDATES.append(('oldest', v.dates['oldest']))
 
 		if 'solan2' not in v.path_base:
@@ -757,6 +771,19 @@ def save_versions(projectdir,
 def set_master(versions, step, take=None, commit=False):
 	if step=='color2d':
 		return # project specific hack - odd
+	if step=='water': # project specific hack - elias
+		layers_high = sorted([v for v in versions if v.layer=='preview_high'])
+		layers_low  = sorted([v for v in versions if v.layer=='preview_low'])
+		for v in layers_high:
+			v.master = False
+		for v in layers_low:
+			v.master = False
+		if layers_high:
+			layers_high[-1].master = True
+		elif layers_low:
+			layers_low[-1].master = True
+		return
+
 	shot_ids = [v.shot_id for v in versions]
 	shot_ids = [v.shot_id for v in versions if v.shot_id is not None]
 	if len(set(shot_ids)) > 1:
@@ -827,6 +854,8 @@ def set_master(versions, step, take=None, commit=False):
 				PRINT('Failed to set version.master to Take.main (%s)' % take.main, flush=True)
 			#if 'anim1' in versions[0].code or step=='comp':
 			#	versions[0].master = True
+		elif v.step=='sim':
+			versions[0].master = None
 		else:
 			if not versions[0].master:
 				versions[0].master = True # hnggggh, takes

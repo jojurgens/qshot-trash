@@ -51,6 +51,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	                    icon = qicons2.actions.kill,
 		                actionName = 'version_purge_files')
 		self.addSeparator()
+
+		self.makeAction("Duplicate Version",
+	                    lambda *x: self.duplicateVersion(),
+	                    icon = qicons2.shotgun.Version,
+				        actionName = 'version_duplicate')
+
 ##		self.makeAction('Rvio: Exr to jpg',
 ##		                lambda *x: self.rvio_command('exr_to_jpg'),
 ##		                icon = qicons2.apps.rv)
@@ -88,6 +94,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			clipboard = QtGui.QApplication.clipboard()
 			clipboard.setText(command)
 
+	def duplicateVersion(self):
+		self.dupeDialog = DuplicateVersionDialog(self)
+		self.dupeDialog.show()
 
 
 ##	def move(self, *x):
@@ -112,7 +121,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 ##
 			#import os
 			#os.system(purgepy + ' ' + ' '.join(map(str, ids)))
-		vact.purge(self, self.selectedEntities())
+#		vact.purge(self, self.selectedEntities())
 ##			commands = []
 ##			bat = Path('R:/purgatory/history/purge_versions.bat')
 ##			bat = bat.append_date(now=True)
@@ -147,6 +156,39 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def parent_is_subtab(self):
 		page = self.parent_page()
 		return page.config_page['is_subtab']
+
+
+class DuplicateVersionDialog(QtGui.QDialog):
+	def __init__(self, parent):
+		super(DuplicateVersionDialog, self).__init__(parent)
+		lay = QtGui.QVBoxLayout(self)
+		self.setLayout(lay)
+
+		self.label = QtGui.QLabel('Enter the database id for the shot you want '
+	                              'to link this version to', self)
+		self.idBox = QtGui.QSpinBox(self)
+		self.idBox.setMaximum(999999)
+		lay.addWidget(self.label)
+		lay.addWidget(self.idBox)
+
+		self.buttonBox = QtGui.QDialogButtonBox(self)
+		#self.buttonBox.setOrientation(Qt.Vertical)
+		self.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Ok |  QtGui.QDialogButtonBox.Cancel)
+		self.buttonBox.accepted.connect(self.accept)
+		self.buttonBox.rejected.connect(self.reject)
+		lay.addWidget(self.buttonBox)
+
+	def accept(self):
+		shotID = self.idBox.value()
+		if not shotID:
+			QtGui.QMessageBox.critical(self, 'Buuuaaargggh',
+		                               'Enter the database id, you bozo',
+		                               QtGui.QMessageBox.Ok)
+		else:
+			import qshot.api.version as version
+			version.duplicate_version(self.parent().selectedEntities()[0], shotID)
+			super(DuplicateVersionDialog, self).accept()
+
 
 
 def rv_compare(widget, what):

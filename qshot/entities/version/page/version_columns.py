@@ -95,9 +95,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 		    ('_html_summary_frames','Frames',     'str',    False,    {'html': True}),
 
 
-		    ('source_in',      'In',              'int',    True,     {'hidden': False}),
-		    ('source_out',     'Out',             'int',    True,     {'hidden': False}),
-		    ('length',         '',                'int',    False,    {'hidden': True}),
+		    ('source_in',      'In',              'int',    True,     {'hidden': False,
+		                                                               'cellClass': qgrid_entities.IntCell}),
+		    ('source_out',     'Out',             'int',    True,     {'hidden': False,
+		                                                               'cellClass': qgrid_entities.IntCell}),
+		    ('length',         '',                'int',    False,    {'hidden': True,
+		                                                               'cellClass': qgrid_entities.IntCell}),
 		    ('rotate',         '',                'int',    True,     {'hidden': True}),
 
 		    ('oldest',         'Oldest frame',     'datetime', False, {'hidden': False}),
@@ -249,11 +252,19 @@ def RenderSummaryCell_setDATA(self):
 	self.value_display = str(time2)
 	return text
 
-
+# slate: A056 take: C016 date: 160331 R10R
+# A056C016_160331_R10R
 def TAKE_CODE_setDATA(self):
-	data = self._rowSourceData
-	tokens = data['code'].split('_')
-	if len(tokens)==4:
+	code = self._rowSourceData['code']
+	tokens = code.split('_')
+	if self._rowSourceData['projectname'] == 'knerten4':
+		text = ('<font color=grey><font color=lightblue>{slate}</font>'
+				'<font color=#3c6> {take}</font> '
+			    '<font color=#cf6>{date}</font> {whatev}').format(slate=code[:4],
+		                                                         take=code[4:8],
+		                                                         date=code[9:15],
+		                                                         whatev=code[16:])
+	elif len(tokens)==4:
 		seq, shot, layer, take = tokens
 		text = ('<font color=grey><font color=lightblue>{seq}_<b>{shot}</b></font>_'
 			    '<font color=#3c6>{layer}</font>_'
@@ -264,11 +275,13 @@ def TAKE_CODE_setDATA(self):
 			if tokens[0][0]+tokens[0][4] + tokens[1][0]+tokens[1][4]==u'q.s.':
 				text = ('<font color=lightblue>{0}_<b>{1}</b></font><font color=#cf6>_{2}</font>'
 				        .format(tokens[0], tokens[1], '_'.join(tokens[2:])))
+			else:
+				text = code
 		except:
-			text = data['code']
+			text = code
 
 	self.value_display = text
-	self.value_sort = data['code']
+	self.value_sort = code
 	return text
 
 

@@ -265,9 +265,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			if code=='sm_puppet_count':
 				datatype = 'int'
 
-			hidden = code not in ('sm_puppet','sm_puppet_count',)
+			#hidden = code not in ('sm_puppet','sm_puppet_count',)
 			self._columns_config.append([code, name, datatype, True,
-			                             {'hidden': hidden,
+			                             {'hidden': True,
 			                              'wordwrap': False,
 			                              'columnGroup': ['Breakdown', 'Vfx']['vfx' in code],
 			                              'lineBreaks': code.startswith('sm_'),
@@ -276,7 +276,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 	def __add_sm_columns(self, SM, SOLAN2):
 		"""Add columns that are only used on stop motion projects"""
-		for char in ('Re','So','SoSu','Lu','LuSu','Vi','ViSu','Wid','Plo','Em'):
+		for char in CONFIG.SOLAN3_PUPPET_COUNT:
 			self._columns_config.append([char, char, 'bool', False,
 			                             {'columnGroup': 'Puppets',
 			                              'cellDelegateClass': AssetCheckBoxDelegate,

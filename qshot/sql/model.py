@@ -271,7 +271,7 @@ class Asset(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 	_path_meta     = sq.Column(sq.VARCHAR(2048), doc='Decrepating')
 	animatable     = sq.Column(sq.String(256), default=False)
-	track_shots    = sq.Column(sq.Boolean, default=True)
+	track_shots    = _DEFERRED(sq.Column(sq.Boolean, default=True))
 
 	def ppaths(self):
 		from qshot import Path
@@ -593,7 +593,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	time_of_day  = sq.Column(sq.String(64), default='')
 	location     = sq.Column(sq.String(64), default='')
 	has_dialogue = sq.Column(sq.Boolean, default=0)
-	screenplay   = sq.Column(sq.Unicode(9999), default=u'')
+	screenplay   = _DEFERRED(sq.Column(sq.Unicode(9999), default=u''))
 
 	cut_duration = sq.Column(sq.Integer, default=0)
 	cut_in       = sq.Column(sq.Integer, default=0)
@@ -606,11 +606,15 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	edit_in      = sq.Column(sq.Integer, default=0)
 	edit_out     = sq.Column(sq.Integer, default=0)
 	cut_data     = _DEFERRED(sq.Column(sq.PickleType))
-	fps          = sq.Column(sq.Integer, default=0)
+	fps          = _DEFERRED(sq.Column(sq.Integer, default=0))
 	rotate       = sq.Column(sq.Integer, default=0)
 	audio        = sq.Column(sq.String(256), nullable=True)
 	audio_offset = sq.Column(sq.Integer, default=0)
-	path_root    = sq.Column(sq.Unicode(256), nullable=True) # only in use on knerten, but expected by shot_menu.setup_path_actions
+
+	# path_root: 39265 custom_shotdir - deprecated in sql.model
+	# only in use on knerten, but expected by shot_menu.setup_path_actions
+	# but some gui code still expects it
+	path_root    = sq.Column(sq.Unicode(256), nullable=True)
 	#_thumbnail = sq.Column(sq.VARCHAR(1500))
 
 	sm_passes          = sq.Column(sq.Unicode(1111),  default=u'', info={'name': 'Layers to shoot'})
@@ -618,8 +622,8 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	sm_anim            = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Animation notes'})
 	sm_set             = sq.Column(sq.Unicode(512),  default=u'', info={'name': 'Set notes'})
 	sm_prop_anim       = sq.Column(sq.Unicode(256),  default=u'')
-	sm_prop_special    = sq.Column(sq.Unicode(256),  default=u'')
-	sm_puppet          = sq.Column(sq.Unicode(256),  default=u'')
+	#sm_prop_special    = sq.Column(sq.Unicode(256),  default=u'')
+	#sm_puppet          = sq.Column(sq.Unicode(256),  default=u'')
 	sm_puppet_count    = sq.Column(sq.Integer,       default=0)
 	sm_rig             = sq.Column(sq.Unicode(1600), default=u'', info={'name': 'Rig notes'})
 	sm_camera          = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Camera notes'})
@@ -647,7 +651,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	shoot_started      = sq.Column(sq.DateTime)
 	shoot_finished     = sq.Column(sq.DateTime)
 	shoot_week         = sq.Column(sq.Integer)
-	comp_week          = sq.Column(sq.Integer)
+	comp_week          = _DEFERRED(sq.Column(sq.Integer))
 	audio_created      = _DEFERRED(sq.Column(sq.Date))
 	xsheet_created     = _DEFERRED(sq.Column(sq.Date))
 	xsheet_audio_offset= _DEFERRED(sq.Column(sq.Integer))
@@ -1156,16 +1160,19 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	usernames   = sq.Column(sq.Unicode(128), default=u'')
 	start_date  = sq.Column(sq.DateTime, nullable=True)
 	due_date    = sq.Column(sq.DateTime, nullable=True)
-	duration    = sq.Column(sq.Float, nullable=True)
-	priority    = sq.Column(sq.Integer, default=0)
 	bid_days    = sq.Column(sq.Float, nullable=True)
 	days_adjust = sq.Column(sq.Float, nullable=True)
-	remaining   = sq.Column(sq.Float, nullable=True)
-	duration_str=sq.Column(sq.String(32))
 	worked      = sq.Column(sq.Float, nullable=True)
+	remaining   = sq.Column(sq.Float, nullable=True)
+	priority    = sq.Column(sq.Integer, default=0)
 	link_type   = sq.Column(sq.String(32), default='')
+	asset_type  = sq.Column(sq.String(32), default='')
 	custom_task = sq.Column(sq.Boolean, default=0)
 	master_task = sq.Column(sq.Boolean)
+	
+	duration    = _DEFERRED(sq.Column(sq.Float, nullable=True))
+	duration_str= _DEFERRED(sq.Column(sq.String(32)))
+	
 	_thumbnail  = sq.Column(sq.VARCHAR(1500), info={'no_events': True})
 	_note_count = sq.Column(sq.Integer, nullable=True, info={'no_events': True})
 	_metadata   = sq.Column(sq.VARCHAR(9000), info={'no_events': True})

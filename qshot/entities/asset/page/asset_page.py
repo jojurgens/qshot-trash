@@ -13,6 +13,9 @@ class Page(EntityPage):
 	        'has_sidebar': True,
 	        'sidebar_width': 280,
 	        'has_subtabs': True,
+	        'gridConfig': {
+	            'defaultGrouping': 'type'
+	        }
 	        #'main_area_tabs': 'current' not in __file__,
 	        #'gridConfig': {
 	        #    'enableDrag': True,

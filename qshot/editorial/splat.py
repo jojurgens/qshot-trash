@@ -17,10 +17,12 @@ from qshot.sql.model import Project, Sequence, Shot, Version, Activity
 
 
 DONT_COPY_COLUMNS = ['id','sg','code','project_id', 'projectname', 'retired',
-                'sm_puppet_count', 'sm_puppet',
-                'created_at', 'created_by_id','created_by_str',
-                'updated_at','updated_by_id','updated_by_str']
+                     'sm_puppet_count',
+                     'created_at', 'created_by_id','created_by_str',
+                     'updated_at','updated_by_id','updated_by_str']
 
+# todo: still some bugs with Version out etc
+# update thumbnail?
 def split_shot(project, shot,
                second_shot_startframe=1897,
                second_shot_name='', versions=None, commit=True):
@@ -32,17 +34,25 @@ def split_shot(project, shot,
 		versions = resolve('Version', versions, project)
 	else:
 		versions = shot.versions
-	#version = shot.versions[0]
-	#sequence = shot.sequence
+
+	if len(versions) > 50:
+		raise Exception('Too many versions. Maybe try using database id instead of version name')
+
 	shot_columns = shot.columns(relationships=False)
 	version_columns = versions[0].columns(relationships=False)
 
+	# todo: compensate for play_in/play_out?
 	new_shot = Shot(code = second_shot_name or shot.code+'-DUPE',
 	                assets = shot.assets,
 	                sequence = shot.sequence,
 	                project = project,
 	                cut_in = second_shot_startframe,
-	                edit_in = second_shot_startframe)
+	                edit_in = second_shot_startframe,
+	                cut_out = shot.cut_out,
+	                edit_out = shot.edit_out)
+	shot.cut_out = second_shot_startframe - 1
+	shot.edit_out = second_shot_startframe - 1
+
 	print new_shot
 	for k in ('project','sequence','assets','cut_in','edit_in','cut_duration'):
 		try:
@@ -53,13 +63,15 @@ def split_shot(project, shot,
 	for code in sorted(shot_columns.keys()):
 		column = shot_columns[code]
 		if code in DONT_COPY_COLUMNS\
-		   or code in ['title','cut_in','edit_in',
+		   or code in ['title','cut_in','edit_in','cut_out','edit_out',
+		               'play_in','play_out',
 		               'cut_duration']:
 			continue
 		value = getattr(shot, code)
 		if value not in (None, ''):
 			print '    ',code.ljust(20), value
 			setattr(new_shot, code, value)
+
 
 	new_versions = []
 	for version in versions:
@@ -81,15 +93,17 @@ def split_shot(project, shot,
 				setattr(new_version, code, value)
 		new_version.source_in = second_shot_startframe
 		new_version.shot = new_shot
+		version.source_out = second_shot_startframe - 1
+
 ##		print '    ','source_in'.ljust(20), new_version.source_in
 ##		print '    ','length'.ljust(20), new_version.length
 ##		print '    ','shot'.ljust(20), new_version.shot
 
 	versions = versions + new_versions
 
-	shot.cut_out = second_shot_startframe - 1
-	shot.edit_out = second_shot_startframe - 1
-	version.source_out = second_shot_startframe - 1
+##	shot.cut_out = second_shot_startframe - 1
+##	shot.edit_out = second_shot_startframe - 1
+##	version.source_out = second_shot_startframe - 1
 
 ##	for new_version in new_versions:
 ##		new_version.source_in = second_shot_startframe
@@ -124,16 +138,16 @@ def split_shot(project, shot,
 	if commit:
 		Shot.commit()
 
-##if __name__=='__main__':
-##	split_shot('hakkebakke', 'q014.7_s059.0',
-##	           second_shot_startframe = 176,
-##	           second_shot_name = 'q014.7_s060.0',
-##	           versions = ['q014.7_s059.0_animatic1_v004'])
-
+##shots = Shot.find(Shot.projectname=='hakkebakke',
+##                  Shot.seqname=='q018.0')
+##for s in shots:
+##	if '_s' not in s.code:
+##		s.code = s.code.replace('_','_s')
+##		print s.code
+##Shot.commit()
 
 if __name__=='__main__':
-	# FIX: version length
-	split_shot('hakkebakke', 'q014.7_s063.0',
-	           second_shot_startframe = 716,
-	           second_shot_name = 'q014.7_s063.3',
-	           versions = ['q014.7_s063.0_animatic1_v004'])
+	split_shot('solan3', 'q014.0_s019.3',
+	           second_shot_startframe = 54457,
+	           second_shot_name = 'q014.0_s019.5',
+	           versions = [54249])

@@ -24,7 +24,7 @@ _LOGNAME = qshot.loggers.get_logname(__file__)
 TIMING = qshot.loggers.TIMING_DELEGATES['task_summary']
 THIS_WEEK = timedate.get_days_in_week()
 NEXT_WEEK = timedate.get_days_in_week(offset=1)
-DURATION_STR = True
+DURATION_STR = True # 48471 deprecate Task.duration/duration_str
 DONT_CREATE_IF_NO_TASK = False
 
 TASK_DISPLAY = {
@@ -202,6 +202,10 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 
 	def get_sort_value(self, what, default=''):
 		tm = time.time()
+		_DEBUG = {'ID': self._rowSourceData.get('ID'),
+		          'colName': self.colName,
+		          'value': self.value,
+		          'value_display': self.__dict__.get('value_display', '<NOT SET>')}
 		if not self.cockValue:
 			return default
 
@@ -268,6 +272,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		status = task.get('status')
 
 		if PAINT_DATES or entity_type=='Asset':
+			# 48471 deprecate Task.duration/duration_str
 			if DURATION_STR:
 				duration = task.get('duration_str')
 			else:
@@ -391,8 +396,9 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 				self._paint_dates(painter, option, index, r,
 				                  task.get('step'), duration, status, due, cell)
 		elif PAINT_DAYS_REMAINING\
-		     and (status not in ('wtg','omt','') \
+		     and (status not in ('wtg','omt','',None) \
 		          or task['projectname']=='olsenbanden_2016'):
+			# DRAW DAYS REMAINING
 			self._paint_days_remaining(painter, option, task, r)
 
 		tm1 = time.time()
@@ -467,6 +473,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 	def _paint_id_on_empty_tasks(self, task, painter, cell, r):
 		if CONFIG.IS_DEV:
 			has_data = False
+			# 48471 deprecate Task.duration/duration_str
 			for k in ('duration_str', 'start_date', 'due_date',
 			          'usernames', 'status', 'worked'):
 				if task.get(k):
@@ -491,7 +498,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			if 'worked' not in task:
 				value,what = '666', 'fuck'
 			elif task['worked']:
-				value = str(task['worked'])
+				value = '{0:.1f}'.format(task['worked'])
 				what = 'worked'
 				if task['bid_days']:
 					what += ' of %s' % round(task['bid_days'],1)
@@ -521,6 +528,8 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 	def _paint_dates(self, painter, option, index, r, step, duration, status, due, data=None):
 		tm = time.time()
 		#text = ''
+
+	# 48471 deprecate Task.duration/duration_str
 	##	if not DURATION_STR:
 	##		if duration:
 	##			if duration < 1:
@@ -540,6 +549,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		else:
 			date, date_pretty = '', ''
 
+	# 48471 deprecate Task.duration/duration_str
 	##	if DURATION_STR:
 	##		if duration:
 	##			#text = '%sd' % round(data.cockValue['duration'], 1)

@@ -175,6 +175,8 @@ if 1:
 	             projectpaths=None, change_shot=True, step='', caller=''):
 		if projectpaths:
 			raise Exception('projectpaths fuck you')
+		if projectname=='solan3':
+			return
 		if projectname in ('solan2','hakkebakke'):
 			path = set_shot_solan2(self, what, data, projectname, seqname, shotname,
 			                       projectpaths, change_shot, step, caller)
@@ -369,7 +371,8 @@ class GetShotPath(object):
 	        'seqname': self.seqname,
 	        'shotname': self.shotname,
 	        'projectdir': data[0]['project']['path_root'],
-	        'shotdir': data[0]['path_root']}
+	        #'custom_shotdir': data[0].get('path_root') # 39265 custom_shotdir - deprecated in sql.model)
+		}
 		prpaths = qshot.projectpaths.ProjectPaths(**_prpaths_args)
 
 		if step:# and not self.what:

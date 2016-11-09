@@ -162,15 +162,18 @@ def _obfuscate_ShotDetails__connect_editSignal_to_setDirty(self, DADDY):
 	for name, widget in self.widgets().items():
 		if 'thumbnail' in name:
 			continue
-		hotkey = self.pconfig.CONFIG.get(name,self.pconfig.CONFIG.get('f_'+name, {})).get('hotkey')
 
-		if hotkey:
-			def focusBunny(widget):
-				widget.setFocus()
-			action = QtGui.QAction(DADDY)
-			action.setShortcut(hotkey)
-			action.triggered[bool].connect(lambda x, w=widget: focusBunny(w)) # pyobfuscate
-			DADDY.addAction(action)
+		if self.pconfig.HOTKEYS:
+			hotkey = self.pconfig.CONFIG.get(name,
+			                self.pconfig.CONFIG.get('f_'+name, {})).get('hotkey')
+
+			if hotkey:
+				def focusBunny(widget):
+					widget.setFocus()
+				action = QtGui.QAction(DADDY)
+				action.setShortcut(hotkey)
+				action.triggered[bool].connect(lambda x, w=widget: focusBunny(w)) # pyobfuscate
+				DADDY.addAction(action)
 
 		if isinstance(widget, details_widgets.ComboBox):
 			# The ComboBox custom widgets emits signals for changes to lineEdit as well.
