@@ -55,6 +55,8 @@ def get_tokens_unprocessed(self, text, stack=('root',)):
                 if type(action) is _TokenType:
                     yield pos, action, m.group()
                 else:
+                    if action is None:
+                        continue
                     for item in action(self, m):
                         yield item
                 pos = m.end()

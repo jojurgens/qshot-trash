@@ -60,7 +60,9 @@ class Grid(entity_grid_inject.GridInject,
 
 
 	def add_view(self):
-		self.__debug('')
+		tm = time.time()
+		parentName = getattr(self.DADDY, '_NAME', str(self.DADDY))
+		self.__debug('Start adding Qgrid to %s' % parentName)
 		columnconfig_module = qshot._get_page_module(self.page_type,
 				                                     self.projectname, 'columns')
 		if CONFIG.IS_DEV:
@@ -103,6 +105,7 @@ class Grid(entity_grid_inject.GridInject,
 		if CONFIG.TASK_TOTAL:
 			self.CONTROLLER.signal_reload_no_limit_for_fucks_sake.connect(
 			    lambda *x: self.reload(limit=0))
+		self.__debug('Added Qgrid to %s in %s' % (parentName, round(time.time()-tm, 3)))
 
 	def __load(): pass
 

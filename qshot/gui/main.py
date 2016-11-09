@@ -76,7 +76,8 @@ class QshotWindow(qtwindow.MainWindow):
 	windowIcon = qicons.film.clapper_blue
 	_windowTitle = 'Qshot %s' % qshot.__detailed_version__.replace('_', ' ')
 
-	__debug = register_logger(_LOGNAME+'.QshotWindow').debug
+	_log = register_logger(_LOGNAME+'.QshotWindow')
+	__debug = _log.debug
 
 	# Signals that are connected to and fired from children - ONLY used by the
 	# Project page. Will be deprecated
@@ -273,25 +274,31 @@ class QshotWindow(qtwindow.MainWindow):
 
 
 	def show(self):
-		self.__debug('')
 		if hasattr(self, 'DATABASE_ERROR'):
 			return
 		if self._shown:
 			# avoid multiple calls during startup
 			return
-		# stylesheet errora
-		self.centralWidget().setStyleSheet(CONFIG.look['stylesheets']['tooltip'])
-		self.__debug('call super show')
+		self.__debug('showing MainWindow')
+
+##		tm = time.time()
+##		# stylesheet errora
+##		self.__debug('MainWindow.centralWidget.setStyleSheet')
+##		self.centralWidget().setStyleSheet(CONFIG.look['stylesheets']['tooltip'])
+##		self.__debug('call super show')
+##		print 'MainWindow.centralWidget.setStyleSheet',round(time.time()-tm, 3)
 
 		if hasattr(self.config_global, 'OVERRIDE_offset_window'):
 			from random import randint
 			self.move(self.pos().x() + randint(1, 200),
 			          self.pos().y() + randint(1, 100))
+			self.__debug('OVERRIDE_offset_window hack')
 			#delattr(self.config_global, 'OVERRIDE_offset_window')
 		self.showNormal()
 		self._shown = True # deprecate?
 
 		print 'Started Qshot in %s seconds' % round(time.time()-TOTAL_TIME,1)
+		self._log.info('Started Qshot in %s seconds' % round(time.time()-TOTAL_TIME,1))
 		print '-'*80
 
 		if self.gui._note_count[1]:
