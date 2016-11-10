@@ -834,8 +834,15 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 					pen = QtGui.QPen(QtGui.QColor('grey')) # light if light theme
 					pen.setWidthF(0.6)
 					painter.setPen(pen)
+					colConfig = self.parent().CONTROLLER.COLUMNS.get(colNum)
+					if colConfig['datatype'] == 'bool':
+						align = Qt.AlignCenter | Qt.AlignTop
+					elif colConfig['datatype'] in ('int', 'float'):
+						align = Qt.AlignRight | Qt.AlignTop
+					else:
+						align = Qt.AlignLeft | Qt.AlignTop
 					# text = '%ix%i %i' % (rect.x(),rect.y(),rect.width())
-					painter.drawText(rect, Qt.AlignRight | Qt.AlignTop, str(sumValue)) # col[0] + '.' +
+					painter.drawText(rect, align, str(sumValue)) # col[0] + '.' +
 
 			painter.restore()
 
