@@ -403,6 +403,9 @@ def execute(statement,
      * INSERT: Last row id
      * UPDATE: Number of rows affected
 	 """
+	# todo: Passing connection not working, we dont get cursor
+	# test with c:\qvisten_pipeline\qshot-dev\qshot\sql\_maintenance\maintenance_2_6_x.py
+	reuse_connection = connection is not None
 	def EXECUTE(cursor, x):
 		tm = time.time()
 		if SQLITE:
@@ -416,7 +419,6 @@ def execute(statement,
 			result = cursor.execute(x)
 			timing['execute'] = time.time() - tm
 			return cursor
-
 	if timing is not None:
 		timing['execute'] = {}
 		timing = timing['execute']
@@ -449,7 +451,7 @@ def execute(statement,
 	operation = _get_operation(statement, _kdowbfpo2bfol) # select, update, insert etc
 
 	tm = time.time()
-	if not SQLITE:
+	if not SQLITE:# and not reuse_connection:
 		cursor = EXECUTE(cursor, "SET NAMES 'utf8'")
 
 	timing['start'] = time.time() - tm
