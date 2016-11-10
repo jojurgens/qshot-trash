@@ -68,7 +68,7 @@ class Engine(object):
 		self._applications = []
 
 		if errorlogger=='rollbar':
-			self._add_errorlogger(attach=True)
+			self.add_errorlogger(attach=True, swallow_stdout=False)
 		else:
 			self.errorlogger = None
 
@@ -98,10 +98,10 @@ class Engine(object):
 		import qshot.lib.debug
 		qshot.lib.debug.reload_scripts()
 
-	def _add_errorlogger(self, attach=False):
-		self.errorlogger = ErrorLogger()
+	def add_errorlogger(self, logger, attach, swallow_stdout, **kwargs):
+		self.errorlogger = ErrorLogger(**kwargs)
 		if attach:
-			self.errorlogger.attach_rollbar(swallow_stdout=True)
+			self.errorlogger.attach_rollbar(swallow_stdout=swallow_stdout)
 
 
 	def _swallow_stdout(self):
@@ -577,7 +577,7 @@ class Application(object):
 		args = locals().copy()
 		del(args['self'])
 		if not self.engine.errorlogger:
-			self.engine._add_errorlogger(attach=True)
+			self.engine.add_errorlogger('rollbar', attach=True)
 		if isinstance(exc_info[1], basestring):
 			# How to extract traceback object? Might actually be really hard
 			raise exc_info[0](exc_info[1])
@@ -590,7 +590,7 @@ class Application(object):
 		args = locals().copy()
 		del(args['self'])
 		if not self.engine.errorlogger:
-			self.engine._add_errorlogger('rollbar')
+			self.engine.add_errorlogger('rollbar', attach=False)
 		if args.pop('test'):
 			args.update({'extra_data': {'extra_data':123},
 			            'payload_data': {'payload_data':123}})
@@ -1197,6 +1197,9 @@ class ErrorLogger(object):
 	_original_sys_stdout = None
 	_original_sys_stderr = None
 
+	def __init__(self):
+		pass
+
 	def _get_rollbar(cls):
 		if cls._rollbar is None:
 			cls.init_rollbar()
@@ -1292,6 +1295,8 @@ class ErrorLogger(object):
 				extra_data.pop(k,'')
 			extra_data['qshot_version'] = extra_data.pop('qshot_version_details')
 			extra_data['started'] = extra_data['started'].strftime('%Y-%m-%d %H.%M.%S')
+		#import qshot.lib.debug
+		#qshot.lib.debug.wing()
 		self.rollbar.report_exc_info(exc_info, extra_data=extra_data)
 
 
