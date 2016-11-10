@@ -639,6 +639,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 	sec_per_day        = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled seconds per day'})
 	sched_setup_time   = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled setup time'})
+	sched_light_time   = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled lighting time'})
 	sched_unit         = sq.Column(sq.Integer,  info={'name': 'Scheduled unit'})
 	sched_date         = sq.Column(sq.DateTime, info={'name': 'Scheduled date'})
 	sched_anim         = sq.Column(sq.String(32), default='', info={'name': 'Scheduled anmator'})
