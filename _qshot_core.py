@@ -1282,7 +1282,7 @@ class ErrorLogger(object):
 			return
 		if print_:
 			print '-'*100
-			print 'FAIL'
+			print 'ROLLBAR EXCEPTION'
 			print exc_info
 			print '-'*100
 
