@@ -77,14 +77,16 @@ COMMANDS2 = [
 ##	##	#cleanup_files() # skip this
 
 if __name__=='__main__':
-	run_maintenance = r'c:\python27\python.exe ' + os.path.dirname(__file__) + '\\run_maintenance.py '
-	for cmd in COMMANDS:
-		pycmd = '{run_maintenance} "{cmd}"'.format(**locals())
-		print ('-' * 80), '\n', cmd.upper(), '\n', pycmd
-		os.system(pycmd)
-
-	for prj in ('elias','solan3'):
-		for cmd in PROJECT_COMMANDS:
-			pycmd = '{run_maintenance} "{cmd}" "{prj}"'.format(**locals())
-			print ('-' * 80), '\n', cmd.upper(), prj, '\n', pycmd
+	while 1:
+		run_maintenance = r'c:\python27\python.exe ' + os.path.dirname(__file__) + '\\run_maintenance.py '
+		for cmd in COMMANDS:
+			pycmd = '{run_maintenance} "{cmd}"'.format(**locals())
+			print ('-' * 80), '\n', cmd.upper(), '\n', pycmd
 			os.system(pycmd)
+
+		for prj in ('elias','solan3'):
+			for cmd in PROJECT_COMMANDS:
+				pycmd = '{run_maintenance} "{cmd}" "{prj}"'.format(**locals())
+				print ('-' * 80), '\n', cmd.upper(), prj, '\n', pycmd
+				os.system(pycmd)
+		time.sleep(600)

@@ -73,71 +73,66 @@ COMMANDS = [
 if __name__=='__main__':
 	print sys.argv
 	tm = None
+	TM = time.time()
 	what = sys.argv[1:]
+
+	PROJECTNAME = what[1] if len(what)>1 else ''
+	SKIP_PROJECTS = None if PROJECTNAME else ['solan2','hakkebakke','knutsen']
+
 	qshot.LoggedInUser.set_user('qclean(%s)' % what[0])
+
+
+	APP = maint.MaintenanceApp()
 
 	if what!=['all']:
 		now = dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 		LOG('\n%s - %s'  % (now, ' '.join(what)))
-##
-##	if 'task_set_thumbnail_shot' in what or what==['all']: # q092.0_s005.5
-##		#LOG('task_set_thumbnail_shot')
-##		projectname = ''
-##		if len(what)==2:
-##			projectname = what[1]
-##		maint.task_set_thumbnail_shot(projectname, events=False, printt=True)#['rulletrappen', 'solan2', 'hakkebakke_pilot']
 
 	if 'find_dupe_tasks' in what or what==['all']:
 		LOG('find_dupe_tasks')
-		maint.find_dupe_tasks()
+		APP.find_dupe_tasks()
 
 	if 'cleanup_projectname' in what or what==['all']:
 		LOG('cleanup_projectname')
-		maint.cleanup_projectname(events=True)
+		APP.cleanup_projectname()
 
 	if 'task_set_note_count' in what or what==['all']:
 		LOG('task_set_note_count')
-		maint.task_set_note_count(events=True)
+		APP.task_set_note_count()
 
 	# heavy!
 	if 'cleanup_task_users' in what or what==['all']: # ok
 		LOG('cleanup_task_users')
-		maint.cleanup_task_users(events=True, print_=True)
+		APP.cleanup_task_users(projectname=PROJECTNAME)
 
 	if 'update_sequence_summaries' in what:# or what==['all']:
-		projectname = what[1]
-		LOG('update_sequence_summaries: '+projectname)
-		maint.update_sequence_summaries(projectname, events=True)
+		LOG('update_sequence_summaries: '+PROJECTNAME)
+		APP.update_sequence_summaries(projectname=PROJECTNAME)
 
 	# one project at a time motafuckas
 	if 'note_set_thumbnail' in what:# or what==['all']:
 		LOG('note_set_thumbnail')
-		projectname = what[1] if len(what)>1 else None
-		if projectname:
-			maint.note_set_thumbnail(projectname=projectname, events=False)
-		else:
-			maint.note_set_thumbnail(skip_projects=['solan2','knutsen'], events=False)
+		APP.note_set_thumbnail(projectname=PROJECTNAME, skip_projects=SKIP_PROJECTS)
 
 	if 'note_set_links' in what or what==['all']:
 		LOG('note_set_links')
-		projectname = what[1] if len(what)>1 else None
-		if projectname:
-			maint.note_set_links(projectname=projectname, events=False)
-		else:
-			maint.note_set_links(skip_projects=['elias','hakkebakke'], events=False)
+		APP.note_set_links(projectname=PROJECTNAME, skip_projects=SKIP_PROJECTS)
 
-	TM = time.time()
 	if 'task_set_thumbnail_asset' in what or what==['all']:
 		LOG('task_set_thumbnail_asset')
-		maint.task_set_thumbnail_asset(events=False)
+		APP.task_set_thumbnail_asset(projectname=PROJECTNAME)
 
 	if 'task_set_thumbnail_shot' in what or what==['all']:
 		LOG('task_set_thumbnail_asset')
-		maint.task_set_thumbnail_asset(events=False)
+		APP.task_set_thumbnail_shot(projectname=PROJECTNAME)
 
 	if 'version_set_shotseqname' in what or what==['all']:
 		LOG('version_set_shotseqname')
-		maint.version_set_shotseqname(events=False)
+		APP.version_set_shotseqname(projectname=PROJECTNAME)
+
+	if ('set_seq_tasks' in what or what==['all']) and PROJECTNAME:
+		LOG('set_seq_tasks')
+		APP.set_seq_tasks.run(PROJECTNAME)
 
 	#if 'cleanup_files' in what or what==['all']:
 	#	LOG('cleanup_files')
@@ -168,13 +163,6 @@ if __name__=='__main__':
 ##		maint.solan_set_master()
 
 
-	if 'set_seq_tasks' in what:# or what==['all']:
-		import qshot.sql._maintenance.set_seq_tasks2 as set_seq_tasks2
-		projectname = what[1]
-		if projectname=='solan3':
-			print 'No seq tasks on solan3 yet'
-		#LOG('set_seq_tasks: '+projectname)
-		set_seq_tasks2.run(projectname)
 
 ##	if 'refresh_takes_in_progress' in what:
 ##		import qshot.apps.sm_footage.refresh_take_data as refresh

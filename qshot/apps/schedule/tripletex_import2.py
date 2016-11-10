@@ -129,7 +129,8 @@ COMMENT       = 'kommentar'
 EMPLOYEE_ID   = 'ansattnummer'
 DEFAULT_STEPS = ['anim','light','comp']
 HOURS_DAY     = 7.5
-SEC_PER_DAY = {'layout': 40}
+SEC_PER_DAY = {'layout': 40,
+               'anim': 5}
 #CSV_DIR       = 'C:/qvisten_pipeline/qshot-dev/qshot/apps/schedule/_testfiles'
 CSV_DIR       = 'S:/Schedule'
 RAW_INPUT     = 'qshot-dev' not in __file__

@@ -1,5 +1,5 @@
-#!/usr/bin/python
 # -*- coding: utf-8-*-
+from __future__ import division
 import os,sys
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -8,67 +8,10 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
 # ------------------------------------------------------------------------------
-"""
-UPDATE Activity SET `group`='tripletex' WHERE CODE LIKE 'tripletex%';
-UPDATE Activity SET `group`='set_solan_main_takes' WHERE CODE LIKE 'set_solan_main_takes%';
-UPDATE Activity SET `group`='purge_version' WHERE CODE LIKE 'purged_version%';
-UPDATE Activity SET `group`='quicktime' WHERE CODE LIKE 'quicktime_%';
-UPDATE Activity SET `group`='update_sequence_tasks' WHERE CODE LIKE 'update_sequence_tasks%';
-UPDATE Activity SET `group`='update_bid_days' WHERE CODE LIKE 'update_bid_days_%';
-UPDATE Activity SET `group`='purge_version' WHERE CODE LIKE 'version_already_purged%';
-UPDATE Activity SET `text`='' WHERE `text` IS NULL;
-UPDATE Activity SET `description`='' WHERE `description` IS NULL;
-SELECT COUNT(`group`), `group` FROM Activity GROUP BY `group`
-
-
-SELECT *  FROM EventLog WHERE attribute_name='_thumbnail';
-DELETE FROM EventLog WHERE attribute_name='_metadata';
-DELETE FROM EventLog WHERE attribute_name='projectname';
-DELETE FROM EventLog WHERE attribute_name='_path_meta';
-DELETE FROM EventLog WHERE entity_type='Version' AND attribute_name IN ('size','age_difference','_filetypes');
-
-
-
-"""
-
-
-
-##from qshot import Path
-##import datetime
-##import qshot.api as api
-##import qshot.reader2 as read
-##seqs = fancyfind('Sequence', project=['solan2'],
-##                 joinedload=['shots'])
-##for seq in seqs.records:
-##	read.add_master_version_to_shot(seq.shots, 'date',
-##	                                inject=True, inject_thumbnail=False)
-##	shot_thumbnails = []
-##	for s in seq.shots:
-##		if s.version_latest:
-##			if s.version_latest['_thumbnail']:
-##				shot_thumbnails.append(eval(s.version_latest['_thumbnail']))
-##		if len(shot_thumbnails)<3:
-##			continue
-##
-##		thumbdir, thumbfile, sizes = thumbnail.thumbnail_path('Sequence',seq.id,[320])
-##		#filmstrip_path = (thumbdir+'/'+thumbfile.format('jpg')).replace('//','/')
-##		filmstrip_path  = Path(thumbdir, thumbfile).parent
-##		filmstrip_path = '%s/%s_filmstrip_%s.jpg' % (filmstrip_path, seq.code, '%i')
-##		Path(filmstrip_path).parent.mkdir()
-##
-##		sourcefiles = [t['thumbnail_path'] % 320 for t in shot_thumbnails]
-##		strip = filmDEPERACTE#Dstrip.filmstrip_montage('', 320, 180, sourcefiles, filmstrip_path)
-##		thumb_enty = seq.thumbnail
-##		thumb_enty['filmstrip_frames'] = len(sourcefiles)
-##		thumb_enty['filmstrip_gapsize'] = None
-##		thumb_enty['filmstrip_path'] = filmstrip_path
-##		del(thumb_enty['filmstrip'],thumb_enty['thumbnail'])
-##		seq._thumbnail = str(thumb_enty)
-##
-##		seq.commit()
 
 import time
 import datetime
+import qshot
 from qshot import Path
 import qshot.api as api
 import qshot.api.db as db
@@ -91,6 +34,66 @@ _SKIP_PROJECTS2 = ''.join(["'%s',"%x for x in SKIP_PROJECTS])[:-1]
 SKIP_PROJECT_IDS = [e['id'] for e in db.execute('SELECT id FROM project WHERE code IN (%s)' % _SKIP_PROJECTS2)]
 _TIMING = {}
 
+
+_DEBUG_RAISE_ON_ALL = True
+class MaintenanceError(Exception):
+	pass
+
+import _qshot_core
+class MaintenanceApp(_qshot_core.Application):
+	__id__ = qshot.__id__[0], qshot.__id__[1]+'-MaintenanceApp'
+	def __init__(self, errorlogging=True, *args, **kwargs):
+		super(MaintenanceApp, self).__init__(errorlogger = '',
+		                                     *args, **kwargs)
+		if errorlogging:
+			self.engine.add_errorlogger('rollbar', attach=True,
+			                            swallow_stdout=False)
+
+	def _args(self, _locals):
+		_locals = _locals.copy()
+		del(_locals['self'])
+		return _locals
+
+	def find_dupe_tasks(self):
+		return find_dupe_tasks()
+
+	def cleanup_projectname(self, events=True):
+		return cleanup_projectname(events=events)
+
+	def task_set_note_count(self, events=False):
+		return task_set_note_count(events=events)
+
+	def cleanup_task_users(self, projectname='', events=True, print_=True):
+		return cleanup_task_users(**self._args(locals()))
+
+	def update_sequence_summaries(self, projectname, events=True):
+		return update_sequence_summaries(**self._args(locals()))
+
+	def note_set_thumbnail(self, projectname='', skip_projects=None, events=False):
+		return note_set_thumbnail(**self._args(locals()))
+
+	def note_set_links(self, projectname='', skip_projects=None, events=True):
+		return note_set_links(**self._args(locals()))
+
+	def task_set_thumbnail_asset(self, projectname='', events=False):
+		return task_set_thumbnail_asset(**self._args(locals()))
+
+	def task_set_thumbnail_shot(self, projectname='', events=False):
+		return task_set_thumbnail_shot(events=events)
+
+	def version_set_shotseqname(self, projectname, events=True):
+		return version_set_shotseqname(projectname, events=events)
+
+	def set_seq_tasks(self, projectname):
+		import qshot.sql._maintenance.set_seq_tasks2 as set_seq_tasks2
+		if projectname=='solan3':
+			print 'No seq tasks on solan3 yet'
+			return
+		#LOG('set_seq_tasks: '+projectname)
+		set_seq_tasks2.run(projectname)
+
+
+
 def timing(func):
 	def wrapper(*args, **kwargs):
 		name = str(func).split(' ')[1]
@@ -101,32 +104,39 @@ def timing(func):
 		return result
 	return wrapper
 
+
 @timing
 def cleanup_task_users(projectname='', commit=True, events=False, print_=False):
+	"""This makes a really big and heavy query, oh man"""
+	API_TEST = False
 	qshot.sql.events.NO_EVENTS2 = not events
 	tm = time.time()
 	if projectname:
 		tasks = m.Task.find(m.Task.projectname==projectname,
 				            #m.Task.usernames != '',
 				            joinedload=['users'])
-		task2  = api.find('Task', [['projectname','is',projectname]])
+		if API_TEST:
+			task2  = api.find('Task', [['projectname','is',projectname]])
 	else:
 		tasks = m.Task.find(m._not(m.Task.projectname.in_(SKIP_PROJECTS)),
 				            #m.Task.usernames != None,
 				            #m.Task.usernames != '',
 				            joinedload=['users'])
-		task2  = api.find('Task', [['projectname','is_not',SKIP_PROJECTS]])
+		if API_TEST:
+			task2  = api.find('Task', [['projectname','is_not',SKIP_PROJECTS]])
 ##	print 'Found %i tasks in %s seconds' % (len(tasks), round(time.time()-tm, 3))
 
-	task2._fetch_many_to_many('User')
+	if API_TEST:
+		task2._fetch_many_to_many('User')
 	users = m.User.find(precommit=False)
 	users = dict((usr.shortname.lower(), usr) for usr in users)
 
-	users2 = api.find('User')
+	if API_TEST:
+		users2 = api.find('User')
 
-	assert len(task2) == len(tasks)
-	assert len(users2) == len(users)
-	usrs = task2.users
+		assert len(task2) == len(tasks)
+		assert len(users2) == len(users)
+		usrs = task2.users
 	def prent(x):
 		if print_:
 			print x
@@ -190,6 +200,8 @@ def cleanup_task_users(projectname='', commit=True, events=False, print_=False):
 		print 'No Changes'
 
 	qshot.sql.events.NO_EVENTS2 = False
+	if _DEBUG_RAISE_ON_ALL:
+		raise MaintenanceError('cleanup_task_users')
 
 
 @timing
@@ -228,6 +240,9 @@ def cleanup_projectname(events=False, commit=True):
 
 	for table in m._PROJECTABLE:
 		clean(table)
+
+	if _DEBUG_RAISE_ON_ALL:
+		raise MaintenanceError('cleanup_projectname')
 
 
 
@@ -290,8 +305,11 @@ def task_set_note_count(tasks=None, prnt=True, commit=True, events=False, precom
 			print 'Comitted in %i seconds' % (time.time()-TM)
 
 	qshot.sql.events.NO_EVENTS2 = False
+	if _DEBUG_RAISE_ON_ALL:
+		raise MaintenanceError('task_set_note_count')
 
 
+@timing
 def _project_tasks_query(projectname, precommit=True):
 	projects_query = ('SELECT Project.project_type, Project.name, Project.code, Project.id,'
 		              '\nCOUNT(Task.id) AS task_count, Project.status'
@@ -342,9 +360,12 @@ def task_set_thumbnail_asset(projectname='', commit=True, events=False):
 	if commit:
 		_commit()
 	qshot.sql.events.NO_EVENTS2 = False
+	if _DEBUG_RAISE_ON_ALL:
+		raise MaintenanceError('task_set_thumbnail_asset')
 
 
 # HEAVY!
+@timing
 def task_set_thumbnail_shot(projectname = '',
                             skip_projects = None,
                             declarative = False,
@@ -480,6 +501,8 @@ def task_set_thumbnail_shot(projectname = '',
 			   return_records = return_records,
 			   commit = True)
 
+	if _DEBUG_RAISE_ON_ALL:
+		raise MaintenanceError('task_set_thumbnail_shot')
 	return CHANGES
 
 
@@ -510,8 +533,10 @@ def note_set_thumbnail(notes=None,
 	if commit:
 		_commit()
 	qshot.sql.events.NO_EVENTS2 = False
+	if _DEBUG_RAISE_ON_ALL:
+		raise MaintenanceError('note_set_thumbnail')
 
-@timing
+
 def __cleanup_files(projectname, commit=True, events=False):
 	qshot.sql.events.NO_EVENTS2 = not events
 
@@ -660,6 +685,9 @@ def note_set_links(projectname='', skip_projects=None,
 		_commit()
 	qshot.sql.events.NO_EVENTS2 = False
 
+	if _DEBUG_RAISE_ON_ALL:
+		raise MaintenanceError('note_set_links')
+
 
 
 def _link_note_to_task(linked_type, note, print_=True): # move to api?
@@ -713,7 +741,7 @@ def update_sequence_summaries(projectname, commit=True, events=False):
 				print 'Change frame_count on %s/%s from %s to %s' \
 					  % (seq.projectname, seq.code, seq.cut_duration, framecount)
 				seq.cut_duration = framecount
-				seq.seconds = str(int(framecount/24))
+				seq.seconds = str(framecount // 24)
 
 		shot_count = len(seq.shots)
 		if seq.shot_count != shot_count:
@@ -726,7 +754,47 @@ def update_sequence_summaries(projectname, commit=True, events=False):
 		_commit()
 	qshot.sql.events.NO_EVENTS2 = False
 
+	if _DEBUG_RAISE_ON_ALL:
+		raise MaintenanceError('update_sequence_summaries')
 
+def __set_seqtask_biddays():
+	from qshot.sql.model import Task
+	import qshot.apps.schedule.tripletex_import2 as trip
+	tasks = Task.find(Task.link_type=='Sequence',
+		              Task.projectname=='elias',
+		              Task.step.in_(['layout','anim']),
+		              joinedload=['sequence'])
+
+	def _update_shots(seqtask, bid_days):
+		shottasks = Task.find(Task.shot_id.in_([x.id for x in seqtask.sequence.shots]),
+		                      Task.step==t.step)
+		for st in shottasks:
+			if round(bid_days,3) != round(st.bid_days,3):
+				print '   ',st, st.bid_days, '>', bid_days
+				st.bid_days = bid_days
+
+	for t in tasks:
+		bid_days = t.sequence.cut_duration / 24 / trip.SEC_PER_DAY[t.step]
+		if t.bid_days:
+			if round(bid_days,3) != round(t.bid_days,3):
+				print t.code, t.bid_days, '>', bid_days
+				t.bid_days = bid_days
+				_update_shots(t, bid_days)
+				#print 'UPDATE Task SET bid_days=%s WHERE id=%i;' % (bid_days, t.id)
+				#t.bid_days = bid_days
+
+		else:
+			if t.bid_days != bid_days:
+				print t.code, t.bid_days, '>', bid_days
+				t.bid_days = bid_days
+				_update_shots(t, bid_days)
+
+	#trip.set_seq_length()
+	Task.commit()
+
+
+if __name__=='__main__':
+	set_seqtask_biddays()
 @timing
 def __shot_set_thumbnail_from_version(projectnames=None, commit=False, events=False):
 	qshot.sql.events.NO_EVENTS2 = not events
@@ -773,6 +841,7 @@ def __shot_set_thumbnail_from_version(projectnames=None, commit=False, events=Fa
 	qshot.sql.events.NO_EVENTS2 = False
 
 
+
 @timing
 def version_set_shotseqname(projectname, events=False):
 	qshot.sql.events.NO_EVENTS2 = not events
@@ -799,6 +868,9 @@ def version_set_shotseqname(projectname, events=False):
 
 	m.Shot.commit()
 	qshot.sql.events.NO_EVENTS2 = False
+
+	if _DEBUG_RAISE_ON_ALL:
+		raise MaintenanceError('version_set_shotseqname')
 
 
 
@@ -829,9 +901,12 @@ def find_dupe_tasks():
 				key = (t['projectname'], t['code'], t['step'])
 				dupe_ids.setdefault(key, [])
 				dupe_ids[key].append(t)
+		raise MaintenanceError('%i duplicate tasks' % len(dupe_ids))
 	else:
 		print 'Found no dupe tasks'
-
+	if _DEBUG_RAISE_ON_ALL:
+		raise MaintenanceError('find_dupe_tasks')
+	return
 	# Delete dupes
 	ids = []
 	for bunch in dupes:
@@ -994,6 +1069,6 @@ if __name__=='__main__':
 	#	note_set_links('elias') # slow
 	#	version_set_shotseqname(prj) # fuck slow
 
-	cleanup_projectname() # fast
+	cleanup_task_users('olsenbanden_2016') # fast
 	#task_set_note_count() # slow but important
 	##	#cleanup_files() # skip this
