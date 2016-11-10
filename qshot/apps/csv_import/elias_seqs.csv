@@ -1,0 +1,94 @@
+sequence	Scene Name	Characters	Location	Water Behaviour	Time of Day	Mood
+q001.0	Titles		lunvik, lunvik_finlandet, lunvik_innlandet, lunvik_landsend		Kveld	
+q002.0	Party preparations	helinor, duppe, elias_lunvik, sjarke, traale, krana, klaeb, klure, kjapp, lilleblink, hurtigruten, storeblink	lunvik, lunvik_finlandet, lunvik_innlandet, lunvik_landsend	water_calm	Kveld	Grå vindfull overskyet dag
+q003.0	S.O.S.	hurtigruten, storeblink, elias_lunvik, gaapaa, klaeb, klure	storeblink_oy	water_rough	Kveld	Blåser opp, bygg opp 
+q006.0	Brave Little Rescue	elias_lunvik, vaaghals	storegap_ext	Massive storm Bigger at see smaller at storegap	Kveld	Storm at sea, dark, scary
+q007.0	Våghals is Saved	elias_lunvik, vaaghals	storegap_ext	water_rough	Kveld	Stormy
+q008.0	Approaching Lunvik	elias_lunvik, vaaghals, kjapp, duppe, klure	lunvik	water_calm	Natt	Sky clearing Moon starting to reflect in water
+q009.0	Good night Lunvik	elias_lunvik, vaaghals, kjapp, duppe, goliat	lunvik	water_calm	Natt	Moonlit calm
+q010.0	Good morning Lunvik	klaeb, klure, krana, elias_lunvik, kjapp, duppe, lilleblink, krabbe	lunvik	water_calm	Morgen, soloppgang	low Clouds dispersing after storm, clean crisp
+q012.0	A special Invite	goliat, elias_lunvik, kruse, traale, haakon, duppe, kjapp	lunvik_verft	calm	Dag	
+q012.5	Travel to the City	traale, elias_lunvik, kruse, kjapp, duppe	hav	calm	Dag	Clear/ few clouds
+q013.0	Arriving the city	elias_lunvik, traale, kruse, duppe, kjapp, boyvind, jentebaater, hurtigruten, klure, klaeb, containerskip, marcus, martinus, 	storehavn_overview	calm	Kveld	Yellow glow of city/lights from buildings 
+q014.0	The Award Ceremony	gaapaa, elias_lunvik, stella, hurtigruten, haakon, duppe, kjapp, kruse, traale, jentebaater, 	storehavn_overview	calm	Kveld	
+q014.2	Love at first Sight	stella, elias_lunvik, duppe, kjapp, traale, kruse, hurtigruten	storehavn_overview	calm	Kveld	
+q014.4	The Job Offer	hurtigruten, elias_lunvik, jentebaater, boyvind	storehavn_overview	calm	Kveld	
+q014.6	The Chat with Kruse	kruse, elias_lunvik, hurtigruten, traale	storehavn_overview, storehavn_overview	calm	kveld	
+q014.8	What about Brasil?	elias_lunvik, traale, jentebaat_brasil	storehavn_overview	calm	kveld	matte painting needed for Brazil
+q015.0	The temptation	elias_lunvik, stella, berit, racer, recer, bajas, traale, duppe, kjapp	storehavn_overview	calm	Kveld	
+q016.0	Ravi Rap	elias_lunvik, stella, berit, racer, recer, bajas, traale, Kæb, klure	Storehavn	calm	Natt	Midnight blue/purple
+q016.8	Hungover much?	elias_lunvik, klaeb, klure, duppe, kjapp	storehavn_overview	calm	Morgen	Clear day - moring clouds same light as seq010
+q021.0	Gåpå is banished	elias_lunvik, hurtigruten, gaapaa	storehavn_overview	calm	Dag	day - higher sun
+q022.0	The Job brief	elias_lunvik, hurtigruten, arbeidsbaater, kran_leif_juster, boyvind, gaffeltruck1, klure, kula, grabben, vaaghals, containerskip, spanskebaater	storehavn_overview	calm	Dag	
+q023.0	Elias gets pimped	elias_city, hurtigruten, boyvind	storehavn_overview	calm	Dag	
+q024.2	Helping da kids	elias_city, barnehagebaater, barnehagetante, cabincruiser	storehavn_overview	calm	Dag	
+q024.4	Saving the girl	containerskip, jentebaater, elias_city	storehavn_overview	calm	Dag	
+q024.6	Angry Forklifts	gaffeltruck1, elias_city	storehavn_overview	calm	Dag	
+q024.8	Elias wants rest	elias_city, boyvind	storehavn_overview	calm	Dag	
+q025.0	Helping Torre 	elias_city, Torre, arbeidsbaater, fiskebaat, kran_leif_juster, cabincruiser, spanskebaater	storehavn_overview		Dag	
+q026.0	Smelly Elias	elias_city, boyvind, stella, klaeb, klure	storehavn_overview	calm	Kveld	low sun - same as seq013
+q027.0	Cheeky "water-snakes"	elias_city, stella, vannslanger	storehavn_overview	calm	Kveld	
+q028.0	Da party	elias_city, stella, racer, recer, berit, bajas, klaeb, klure	Hvor i kanalen	calm	Kveld	
+q029.0	The one with the drowning	elias_city, stella, racer, recer, berit, bajas, kula, grabben, vaaghals, klaeb, klure	Våghals kanal	calm	Kveld	
+q029.5	Busted	klaeb, klure, stella, elias_city, racer, recer, berit, haakon	Storehavn Kanal		Kveld	
+q030.0	The Hairdryer	klaeb, klure, hurtigruten, stella, vaaghals, kula, Græbben	kaiplassen, storehavn verftet	calm	Morgen	Moring - a few moody clouds to represent Hurtigrutens mood
+q031.0	Come play with me	elias_city, stella	kaiplassen	calm	Dag	
+q032.0	Love Love Love	elias_city, stella, klaeb, klure, boyvind	various		Dag	
+q033.0	Haakon the party pooper	Haakon, elias_city, stella	Storehavn		Dag	
+q034.0	You're FIRED	hurtigruten, elias_city, torre	blokkskjaer	calm	Dag	
+q035.0	Det går opp og ned	elias_city, boyvind, containerskip	storehavn_overview	calm	Kveld	storm clouds gathering
+q037.0	Alone in the rain	elias_city	Åpent hav	calm	Kveld	Rain and depressive
+q038.0	Congrats, not...	elias_city, storeblink, tralle	storeblink_oys øy		Kveld	Rain and depressive grey (light on storeblink)
+q039.0	Not welcome	krana, elias_city, duppe, kjapp, gaapaa, lilleblink, sjarke	lunvik, lunvik_finlandet, lunvik_innlandet, lunvik_landsend		Kveld	Gray day just finished raining
+q040.0	Never forget your friends	storeblink, tralle, elias_city	storeblink_oys øy		Natt	splatters of clouds after the rain
+q041.0	Husvær i Blåsvær	elias_city, helinor	blaasvaer		Natt	
+q042.0	Timelapse	elias_city, helinor, hurtigruten, traale	blaasvaer		Dag, Natt, Dag	
+q042.5	Pull yourself together Elias! 	elias_city, helinor	blaasvaer		Dag	clea - few rain clouds from the  previous shot so it hooks up 
+q043	Driving past Storeblink	elias_city, storeblink, tralle	storeblink_oys øy		Dag	
+q048.0	Where did Våghals go?	elias_city, vaaghals	storegap_ext ext	rough	Dag	More moody lighting in and saround storgaps high points
+q048.2	Våghals is up to no Good	elias_city, vaaghals, lille_grave, vesle_boret	storegap_ext int	Rough	Cave	Light by gas lamps
+q048.4	The Narrow Escape	elias_city, vaaghals	storegap_ext ext		Dag	More moody lighting in and saround storgaps high points
+q047.0	Storeblink Explains Norwegium	storeblink, tralle, elias_city	storeblink_oys øy	Calm	Dag	Clear
+q050.0	Våghals' Plan is Revealed	elias_city, vaaghals, kula, grabben, torre	storegap_ext Int	Calm	Dag	Clear
+q051.0	Escaaaape!	elias_city, vaaghals, kula, torre, stella	Våghals kanal	Calm	Dag	
+q060.0	Heading for trouble	elias_city, stella, vesle_boret, lille_grave	storegap_ext Ext		Dag	More moody lighting in and saround storgaps high points
+q061.0	The one with a Bat	elias_city, stella	storegap_ext Int		Cave	
+q062.0	Getting help	elias_city, stella	EXT storegap		early Kveld	
+q063.0	Not convinced	klaeb, klure, Hurtigrutea, stella, elias_city	kaiplassen		Kveld	
+q064.0	On way for help	elias_city, stella, storeblink, tralle	storegap_ext		Dag	More moody lighting in and saround storgaps high points
+q065.0	Asking in Lunvik for Help	elias_city, stella, krana, kjapp, duppe, sjarke, traale, lilleblink	lunvik, lunvik_finlandet, lunvik_innlandet, lunvik_landsend	Calm	Dag	Clear - few clouds
+q066.0	Holding up Våghals	vaaghals, berit, racer, recer	open sea		Dag	
+q067.0	Team Elias!	elias_city, stella, kjapp, duppe	open sea		Dag	
+q068.0	Duppe is ready!	elias_city, stella, kjapp, vesle_boret, lille_grave	storegap_ext Int		Cave	
+q069.0	Duppe borer	duppe	storegap_ext Int		Cave	
+q070.0	Elias looks on...	elias_city, stella, kjapp, vesle_boret, lille_grave	storegap_ext Int		Cave	
+q071.0	Våghals is Loosing it	vaaghals, berit, racer, recer	open sea		Dag	Clear - few clouds
+q072.0	Duppe on screen	elias_city, stella	storegap_ext Int		Cave	
+q073.0	Duppe borer #2	duppe	storegap_ext Int		Cave	
+q074.0	Elias has a plan	duppe	storegap_ext Int		Cave	
+q075.0	Fishy!	vaaghals, helinor, klaeb, klure	hav (storegap_ext bg)		Dag	More moody lighting in and around storgaps high points
+q076.0	The Green Arrow	kula, grabben, hurtigruten	Storehavn wide, Våghals lageret		Dag	Clear
+q077.0	I Hate Herring	vaaghals, helinor, klaeb, klure, grabben, kula	Open sea, Våghals covered in seagull shit		Dag	Clear - few clouds
+q080.2	Duppe at it Again	duppe	storegap_ext Ext		CAVE	
+q080.4	The Cave is Falling Apart	elias_city, stella, vesle_boret, lille_grave	storegap_ext Int		Cave	
+q081.0	Mean Machines	kula, grabben, vaaghals, helinor, 	storegap_ext Ext		Dag	More moody lighting in and around storgaps high points
+q082.0	Elias gets Stella and Kjapp out	elias_city, stella, kjapp, duppe, vesle_boret, lille_grave	storegap_int grottegang		Cave	
+q083.0	Stella and Kjapp are Out	kula, grabben, kjapp, stella, vaaghals	storegap_ext Ext		Dag	More moody lighting in and around storgaps high points
+q084.0	No more Chains	elias_city, vesle_boret, lille_grave, duppe	storegap_int gruverommet		Cave	
+q085.0	Help Arrives	berit, racer, recer, gaapaa, helinor	storegap_ext Ext		Tildilg Kveld	Sun setting, low sun
+q086.0	Get out of here you fools	elias_city,vesle_boret, lille_grave, kjapp, duppe	Int gruverommet		Cave	
+q087.0	Duppe, Vesle Boret and Lille Grave are out	kula, grabben, vaaghals, helinor, racer, recer, gaapaa, traale, stella, kjapp, vesle_boret, lille_grave, duppe	storegap_ext Ext		Tidlig Kveld	Sun setting, low sun
+q088.0	Go Elias!	elias_city	int gruverommet		Cave	
+q089.0	Will he make it?	kjapp, duppe, stella, racer, recer, berit, gaapaa	storegap_ext Ext		Kveld	
+q090.0	The Race for Life	elias_city	INT storegap grottegang		Cave	
+q090.5	A Close One	vaaghals, stella, kjapp, duppe berit, racer	storegap_ext Ext		Kveld	
+q091.0	No way out	elias_city	storegap_ext Int		Cave	
+q091.5	Can You Hear Me?	stella, duppe, berit, racer	storegap_ext Ext		Kveld	
+q092.0	Yes Hello	elias_city	storegap_ext Int		CAVE	
+q092.2	Våghals creats an opening	stella, kjapp, duppe, helinor, racer, berit, vaaghals, kula, grabben	storegap_ext Ext		Kveld	
+q092.4	Elias is Going for it	vaaghals, elias_city	storegap_ext Int		Cave	
+q092.6	The Escape	vaaghals, elias_city, duppe, kjapp, stella, gaapaa, kula, grabben, racer, recer, helinor	storegap_ext Int		Cave	
+q092.8	The fall of Evil	vaaghals, elias_city, duppe, kjapp, stella, gaapaa, kula, grabben, racer, recer, helinor	storegap_ext Ext		Natt	
+q094.0	Party!	klaeb, klure, krana, hurtigruten, racer, recer, stella, elias_lunvik, sjarke, berit, duppe, kjapp, kruse, gaapaa, jentebaater, kula, grabben, vaaghals, bajas, traale, helinor	EXT LUNVIK		Dag / Tidlig Kveld	Clear evening
+q095.0	The Moral	elias_lunvik, stella, storeblink, tralle	storeblink_oys øy		Natt	
+q097.0	The End	elias_lunvik, stella, storeblink, tralle, traale	storeblink_oys øy		NAtt	

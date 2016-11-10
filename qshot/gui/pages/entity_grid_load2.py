@@ -198,7 +198,7 @@ class GridLoader(entity_grid_load.GridLoader):
 		                                     'emit_selection_changed': emit_selection_changed,
 		                                     'load_secret': load_secret,
 		                                     'inject': inject,
-		                                     'grouping': self.parent.CONTROLLER._grouping,
+		                                     'grouping': self.parent.CONTROLLER.grouping(),
 		                                     'limit': limit})
 		if not self.loader._running:
 			self.loader.start()
