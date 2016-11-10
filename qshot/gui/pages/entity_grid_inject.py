@@ -128,6 +128,7 @@ class GridInject(object):
 						log_inject = False
 
 			# look for any new tasks
+			log_inject = True
 			displayed_tasks = [t['id'] for t in e['tasks']]
 			for t in saved_tasks.values():
 ##				if t['link_type']=='Shot':
@@ -137,7 +138,8 @@ class GridInject(object):
 					entity[0]['tasks'].append(t)
 					row = self.data().find_one('id', entity[0]['id'])
 					cell = row['task:'+step]
-					cell.cell(t, self.model())
+					cell.cellInject(t, self.model(), highlight=highlight,
+					                log_inject=log_inject)
 
 
 	def inject_update_records(self, colname, records, update_others=True, highlight=False):

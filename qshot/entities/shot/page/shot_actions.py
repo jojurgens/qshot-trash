@@ -422,13 +422,14 @@ def open_version_folders(parent, versions): # 58ej31 - this function exists in t
 def _action_open_version_folders(parent, versions,
                                  label='Open Version Folder', max_folders=10):
 	enabled = False
-	if len(versions) <= max_folders:
-		for v in versions:
-			if Path(v['path_root'], v['path_base']).parent.exists():
-				enabled = True
-				break
-	if len(versions)>1 and label=='Open Version Folder':
-		label += 's'
+	if versions not in (["deferred_load"],'deferred_load',[],None):
+		if len(versions) <= max_folders:
+			for v in versions:
+				if Path(v['path_root'], v['path_base']).parent.exists():
+					enabled = True
+					break
+		if len(versions)>1 and label=='Open Version Folder':
+			label += 's'
 
 	qth.makeAction(parent, label,
 	               lambda: open_version_folders(parent, versions),
