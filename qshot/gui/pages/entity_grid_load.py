@@ -262,12 +262,12 @@ class GridLoader(object):
 					#else:
 					#	location['id'] =
 					#dict((x['id'], x['code']) for x in data if x['type']=='set')
-					if self.projectname=='solan3':
+					if self.projectname.startswith('solan'):
 						for sn in CONFIG.SOLAN3_PUPPET_COUNT:
 							puppets[sn][id] = sn if sn in shortnames else ''
 							#puppets[sn][id] = sn in shortnames
 
-				if self.projectname=='solan3':
+				if self.projectname.startswith('solan'):
 					for sn, values in puppets.items():
 						self.inject_column(sn, values)
 
@@ -277,7 +277,8 @@ class GridLoader(object):
 				self.CONTROLLER.signal_delayedLoad.emit('assets', data)
 			assets = read.shot_fetch_assets(entity_list, inject_assets_callback)
 
-		if entity_type=='Asset' and self.projectname in ('solan2', 'solan3', 'hakkebakke', 'odd'): # 2.5
+		if entity_type=='Asset' \
+		   and self.projectname in ('solan2', 'solan3', 'hakkebakke', 'odd'): # 2.5
 			def inject_shot_count_callback(data):
 				for col, values in data.items():
 					if col in self.CONTROLLER.COLUMNS.getColumnNames():
