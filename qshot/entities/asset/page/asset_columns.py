@@ -170,7 +170,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			#('track_shots',   'Track Shots','bool', True,  {'hidden': not SM}),
 
 		    tagEditor2.Column(),
-		    ('shot_count',  'Shot Count',  'int', False,  {'hidden':not SM_ODD}),
+
+		    ('shot_count',
+		     'Seq Count' if projectname in ('elias','knutsen') else 'Shot Count',
+		     'str', False,
+		     {'align':'right',
+		      'hidden':projectname not in ('elias','solan','solan1','solan2','solan3','knutsen','odd')}),
 
 ##		    ('subtype', 'SubType', 'str',  True, {
 ##		        'cellDelegateClass': qshot.qgrid.delegates.CompleterDelegate,

@@ -278,13 +278,14 @@ class GridLoader(object):
 			assets = read.shot_fetch_assets(entity_list, inject_assets_callback)
 
 		if entity_type=='Asset' \
-		   and self.projectname in ('solan2', 'solan3', 'hakkebakke', 'odd'): # 2.5
+		   and self.projectname in ('elias','solan','solan1','solan2','solan3','knutsen','odd'):
 			def inject_shot_count_callback(data):
 				for col, values in data.items():
 					if col in self.CONTROLLER.COLUMNS.getColumnNames():
 						self.inject_column(col, values)
+				# eh...
 				self.CONTROLLER.signal_delayedLoad.emit('shot_count', data)
-			assets = read.asset_fetch_shotcount(entity_list, inject_shot_count_callback)
+			assets = read.asset_fetch_shotcount(self.projectname, entity_list, inject_shot_count_callback)
 
 
 
