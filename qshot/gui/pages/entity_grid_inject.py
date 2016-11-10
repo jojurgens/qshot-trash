@@ -171,6 +171,10 @@ class GridInject(object):
 				# cut_in/out>cut_length)
 				# Note that we're only highlighting the cell that was explictely
 				# altered; not those that may be updated automatically.
+				if colname=='sec_per_day':
+					if row.get('anim_days'):
+						row.get('anim_days').clear()
+
 				for c in self.columns().getColumnNames():
 					if c in entity and c in record\
 					   and entity[c] != record[c]:

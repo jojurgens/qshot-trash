@@ -356,3 +356,7 @@ class AnimDaysCell(qshot.qgrid.data.Cell):
 		self.value_display = self.value_grouping = '%s d' % round(self.value, 1)
 		self.value_sort = self.value
 		self._cellTime = time.time()-tm
+
+	def clear(self):
+		for k in ('value','value_display','value_sort'):
+			self.__dict__.pop(k,None)
