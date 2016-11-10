@@ -58,7 +58,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 
 			('code',          'Name',      'str',      SM,  {'wordwrap': False,
-		                                                     #'cellDelegateClass': qgrid.EntityCodeDelegate,
+		                                                     'cellDelegateClass': qgrid.EntityCodeDelegate,
 		                                                     'multiEdit': False,
 		                                                     'font': {'bold': True},
 		                                                     'columnGroup': 'Main'}),
@@ -93,34 +93,10 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('location',       'Location',       'str',      True,    {'hidden': not SM,
 		                                                               'multiEdit': True}),
 
-##			('assets',         '',          'str',      DEV,     {'hidden': not DEV,
-##		                                                          'private':  not DEV,
-##		                                                          'cellClass': Assapassa,
-##		                                                          'wordwrap': True,
-##		                                                          'columnGroup': 'Main'}),
-
-
-##		    ('tagstr',        'Tags',     'tags',      True,   {'hidden': True,
-##		                                                        'private': not SM,
-##		                                                        'cellClass': qshot.qgrid.columns.TAGGY_CELL,
-##		                                                        #'lineBreaks': True,
-##		                                                        'width':100,
-##		                                                        'tooltip': 'Use tags to identify and search for shots more easily. Separate each tag with a comma.',
-##		                                                        'showTooltip': True}),
-
-
-
-
-##			('sm_match',  'Cut/Frames match',       'str',      False,  {'hidden': not SM,'private': not SM,
-##		                                                                 'cellDelegateClass': shot_cell.FuckYouRasmusDelegate,
-##		                                                                 'columnGroup': 'Solan Animatic Merge'}),
-
 
 ##			('priority',       '',         'int',      edit   , {'hidden': projectname!='STOPMOTION_animatic2',
-##		                                                         'private': projectname!='STOPMOTION_animatic2',
-##				                                                 'width':50,
-##		                                                         'showTooltip': True,
 ##				                                                 'cellDelegateClass': PriorityColorDelegate}),
+
 		    ('cut_duration',  'Frames',    'int',      True,   {'align': 'right',
 		                                                         'columnGroup': 'Editorial'}),
 			('seconds',       'Seconds',   'str',      False,   {'hidden': True,
@@ -273,7 +249,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			self._columns_config.extend(xversion_columns)
 
 		if SM:
-			self.add_sm_columns(SM, SOLAN2)
+			self.add_sm_columns(SM, SOLAN2, projectname)
 		elif projectname == 'odd':
 			self.add_odd_columns(SM, SOLAN2)
 		elif 'knutsen' in projectname:
@@ -387,13 +363,13 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			                                  'width': 50}])
 
 
-	def add_sm_columns(self, SM, SOLAN2): #
+	def add_sm_columns(self, SM, SOLAN2, projectname): #
 		for char in CONFIG.SOLAN3_PUPPET_COUNT:
 			self._columns_config.append([char, char, 'bool', False,
 			                             {'columnGroup': 'Puppets',
 			                              'cellDelegateClass': AssetCheckBoxDelegate,
 			                              'width': 30}])
-
+		S12H = projectname in ('solan','solan2','hakkebakke')
 		for code in (
 		    'sm_puppet_count',
 		    'sm_anim',
@@ -423,12 +399,9 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 				    'sm_passes': 'Extra Layers'}.get(code, name)
 
 				datatype = ['str','bool'][code.startswith('vfx_')]
-				if code=='sm_puppet_count':
-					datatype = 'int'
-
 				cellClass = [None, ListOfThings][code in
 			                    ['sm_prop_anim', 'sm_puppet']]
-				hidden = code not in ['sm_puppet_count',]
+
 				self._columns_config.append([code, name, datatype, True,
 			                                 {'private': not SM,
 			                                  'hidden': True,
@@ -439,6 +412,10 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			                                  'showTooltip': code.startswith('sm_'),
 			                                  'cellClass': cellClass,
 			                                  'width': 50}])
+				if code=='sm_puppet_count':
+					self._columns_config[-1][3] = 'int'
+					self._columns_config[-1][-1]['columnGroup'] \
+					        = 'Puppets' if projectname!='hakkebakke' else ''
 ##		self._columns_config.extend([
 ##	        ('sm_breakdown_status',  'BD Status',   'str',      True,   {'hidden': True,
 ##	                                                                     'private': not SM,
@@ -452,7 +429,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		SCHEDULE_COLS = [
 
 			('dialogue',       'Dialogue Norwegian',
-		                                   'str',       True,   {'hidden': not SM,
+		                                   'str',       True,   {'hidden': not S12H,
 		                                                         'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
 		                                                         #'html': True,
 		                                                         #'htmlPrepend': '<font-color=red>',
@@ -460,7 +437,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'wordwrap': True}),
 
 			('dialogue_english','Dialogue English',
-		                                   'str',       True,   {'hidden': not SM,
+		                                   'str',       True,   {'hidden': not S12H,
 		                                                         'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
 		                                                         'wordwrap': True}),
 		    ('has_dialogue',  'Dialogue',   'bool',     True,   {'hidden': True,
@@ -469,17 +446,20 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 		    ('sec_per_day',      'Sec/Day', 'float',    True,   {'private': not SM,
 		                                                         'hidden': True,
-		                                                         'columnGroup': 'Schedule'}),
+		                                                         'columnGroup': 'Schedule Estimate'}),
 
 		    ('anim_days',        '',        'float',    False,  {'private': not SM,
 		                                                         'cellClass': qgrid.AnimDaysCell,
-		                                                         'columnGroup': 'Schedule'}),
+		                                                         'columnGroup': 'Schedule Estimate'}),
 
 		    ('sched_setup_time', 'Setup Time','float',  True,   {'private': not SM,
-		                                                         'columnGroup': 'Schedule'}),
+		                                                         'columnGroup': 'Schedule Estimate'}),
 
-		    ('sched_unit',      'Unit',     'int',      True,    {'hidden': not SM,
-		                                                          'private': not SM,
+		    ('sched_light_time', 'Light Time','float',  True,   {'private': not SM,
+		                                                         'columnGroup': 'Schedule Estimate'}),
+
+		    ('sched_unit',      'Unit',     'int',      True,    {'hidden': not S12H,
+		                                                          'private': not S12H,
 		                                                          'tooltip': ('The unit that the shot is supposed to be shot in. This is set '
 		                                                                      'by Hugo in the TinyBoard Schedule editor'),
 		                                                          'columnGroup': 'Schedule'}),
@@ -490,12 +470,12 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                                          'This is set by Hugo in the Schedule editor. '
 		                                                                          "This may be different from the <i>Shoot Started</i>, "
 		                                                                          'which is set automatically when the first frame is taken'),
-		                                                              'hidden': not SM,
-		                                                              'private': not SM,
+		                                                              'hidden': not S12H,
+		                                                              'private': not S12H,
 		                                                              'columnGroup': 'Schedule',
 		                                                              'width':80}),
 		    ('shoot_week',      'Week Shoot',     'int',      True, {'hidden': True,
-		                                                             'private': not SM,
+		                                                             'private': not S12H,
 		                                                             'tooltip': ('The week that the shoot was finished. This is used to '
 		                                                                         'figure out the weekly output, so it is very important '
 		                                                                         'that this value is correct. The week number is set '
@@ -514,7 +494,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                                        'automatically by Qshot, and should not be confused with <i>Scheduled Start</i>, '
 		                                                                        'which is set by Hugo'),
 		                                                            'cellClass':prdate.TaskDateCell2,
-		                                                            'hidden': True, 'private': not SM,
+		                                                            'hidden': True, 'private': not S12H,
 		                                                            'columnGroup': 'Schedule',
 		                                                            'width':80}),
 ##		    ('shoot_approved',  '',  'datetime',  True,    {'wordwrap': True,
@@ -525,11 +505,11 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('shoot_finished',  '',              'datetime', True, {'wordwrap': True,
 		                                                            'tooltip': ('The time the <b>last</b> frame was taken the shot.'),
 		                                                            'cellClass':prdate.TaskDateCell2,
-		                                                            'hidden': True, 'private': not SM,
+		                                                            'hidden': True, 'private': not S12H,
 		                                                            'columnGroup': 'Schedule',
 		                                                            'width':80}),
 		    ('sched_anim',  'Animator',     'str',      True,    {'hidden': True,
-		                                                          'private': not SM,
+		                                                          'private': not S12H,
 		                                                          'columnGroup': 'Schedule'}),
 ##			('shotgroup_id',              'Group Id',        'str',       False,   {'columnGroup': 'Schedule',
 ##		                                                                            'hidden': True,'private': not SM}),
