@@ -352,9 +352,13 @@ class AnimDaysCell(qshot.qgrid.data.Cell):
 	def set_data(self):
 		tm = time.time()
 		rowdata = self._rowSourceData
-		self.value = (rowdata['cut_duration'] / 24) / rowdata['sec_per_day']
-		self.value_display = self.value_grouping = '%s d' % round(self.value, 1)
-		self.value_sort = self.value
+		if rowdata['cut_duration'] and rowdata['sec_per_day']:
+			self.value = (rowdata['cut_duration'] / 24) / rowdata['sec_per_day']
+			self.value_display = self.value_grouping = '%s d' % round(self.value, 1)
+			self.value_sort = self.value
+		else:
+			self.value_display = self.value_grouping = self.value = self.value_sort = ''
+
 		self._cellTime = time.time()-tm
 
 	def clear(self):

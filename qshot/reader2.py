@@ -906,12 +906,12 @@ WHERE Shot.retired = 0
 	for x in result:
 		assets.setdefault(x['Shot.id'], [])
 		assets[x['Shot.id']].append({
-		    'entity_type': 'Asset',
-		    'hello': 'w30ejke309',
-		    'id': x['Asset.id'],
-		    'code': x['Asset.code'],
-		    'shortname': x['Asset.shortname'],
-		    'type': x['Asset.type']})
+		                   'entity_type': 'Asset',
+		                   'hello': 'w30ejke309',
+		                   'id': x['Asset.id'],
+		                   'code': x['Asset.code'],
+		                   'shortname': x['Asset.shortname'],
+		                   'type': x['Asset.type']})
 	print './----/-/-/-/-   Shot>Asset threaded query', round(time.time()-tm, 3)
 
 	callback(assets)

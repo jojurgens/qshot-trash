@@ -680,10 +680,12 @@ class Controller(QtCore.QObject):
 
 
 	def refreshGrouping(self): # 2016-11
-		if not self.gridConfig['grouping_NEW_CONFIG']:
+		grouping = self.gridConfig['grouping_NEW_CONFIG']
+		if not grouping:
+			grouping = self.MODEL.modelGroupBy
+		if not grouping:
 			return
-		self.setGroupingNEW(self.gridConfig['grouping_NEW_CONFIG'],
-		                    'refreshGrouping')
+		self.setGroupingNEW(grouping, 'refreshGrouping')
 
 
 	def setGroupingNEW(self, grouping_NEW_CONFIG, caller=''):
