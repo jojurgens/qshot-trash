@@ -906,39 +906,128 @@ WHERE Shot.retired = 0
 	for x in result:
 		assets.setdefault(x['Shot.id'], [])
 		assets[x['Shot.id']].append({
-		    'entity_type': 'Asset',
-		    'hello': 'w30ejke309',
-		    'id': x['Asset.id'],
-		    'code': x['Asset.code'],
-		    'shortname': x['Asset.shortname'],
-		    'type': x['Asset.type']})
+		                   'entity_type': 'Asset',
+		                   'hello': 'w30ejke309',
+		                   'id': x['Asset.id'],
+		                   'code': x['Asset.code'],
+		                   'shortname': x['Asset.shortname'],
+		                   'type': x['Asset.type']})
 	print './----/-/-/-/-   Shot>Asset threaded query', round(time.time()-tm, 3)
 
 	callback(assets)
 
 
 
-def asset_fetch_shotcount(assets, callback):
+def asset_fetch_shotcount(projectname, assets, callback):
 	ids = ','.join([str(x['id']) for x in assets])
 	tm = time.time()
-
-	query = """
-	SELECT x_Shot_Asset.Asset_id, COUNT(Shot.id) AS shot_count, Shot.seqname AS seqname
-	 FROM Shot, x_Shot_Asset
-	WHERE x_Shot_Asset.Asset_id IN (%s)
-	AND Shot.id = x_Shot_Asset.Shot_id
-	GROUP BY x_Shot_Asset.Asset_id, Shot.seqname""" % ids
+	if projectname in ('knutsen','elias'): # dbconfig
+		query = """
+		SELECT x_Sequence_Asset.Asset_id, COUNT(Sequence.id) AS shot_count,
+		       Sequence.code AS seqname, Sequence.cut_duration
+		 FROM Sequence, x_Sequence_Asset
+		WHERE x_Sequence_Asset.Asset_id IN (%s)
+		AND Sequence.id = x_Sequence_Asset.Sequence_id
+		GROUP BY x_Sequence_Asset.Asset_id, Sequence.code""" % ids
+	else:
+		query = """
+		SELECT x_Shot_Asset.Asset_id,
+		Shot.seqname AS seqname, Shot.cut_duration
+		 FROM Shot, x_Shot_Asset
+		WHERE x_Shot_Asset.Asset_id IN (%s)
+		AND Shot.id = x_Shot_Asset.Shot_id
+		GROUP BY x_Shot_Asset.Asset_id, Shot.id""" % ids
 
 	query_result = sqh.execute(query)#, inject={'entitytype': 'Asset'})
-	shotcounts = dict((x['Asset_id'],0) for x in query_result)
+	#shotcounts = dict((x['Asset_id'],0) for x in query_result)
 	#result = dict((ass['id'],{'shot_count':0}) for ass in assets)
-	result = {'shot_count': dict((ass['id'],0) for ass in assets)}
+	result = {'shot_count': dict((ass['id'],0) for ass in assets),
+	          'frames':     dict((ass['id'],0) for ass in assets),}
 
 	for row in query_result:
 		id = row['Asset_id']
-		result['shot_count'][id] += row['shot_count']
-		result.setdefault(row['seqname'], {})
-		result[row['seqname']][id] = row['shot_count']
+		result['shot_count'][id] += 1
+		#print result['frames'][id], '+', row['cut_duration'],'=',result['frames'][id] + row['cut_duration']
+		result['frames'][id]     += row['cut_duration']
+
+		if projectname not in ('knutsen','elias'):
+			result.setdefault(row['seqname'], {})
+			result[row['seqname']].setdefault(id, 0)
+			result[row['seqname']][id] += 1
+
+	result['text'] = {}
+	typ = 'seq' if projectname in ('elias','knutsen') else 'shot'
+	for id, shotcount in result['shot_count'].items():
+		if result['frames'][id] > 3600:
+			length = '{0:.1f} min'.format((float(result['frames'][id]) / 24) / 60)
+		else:
+			length = '{0:01d} sec'.format(result['frames'][id] / 24)
+
+		result['text'][id] = '%i %s%s\n%s' % (shotcount, typ,
+		                                      '' if shotcount==1 else 's',
+		                                      length)
+
+	result['shot_count_data'] = result['shot_count']
+	result['shot_count'] = result['text']
+
 	print './----/-/-/-/-   Asset>shotcount threaded query', round(time.time()-tm, 3)
 
 	callback(result)
+
+
+# gives wrong shit on shots; smaller query
+##def asset_fetch_shotcount(projectname, assets, callback):
+##	ids = ','.join([str(x['id']) for x in assets])
+##	tm = time.time()
+##	if projectname in ('knutsen','elias'): # dbconfig
+##		query = """
+##		SELECT x_Sequence_Asset.Asset_id, COUNT(Sequence.id) AS shot_count,
+##		       Sequence.code AS seqname, Sequence.cut_duration
+##		 FROM Sequence, x_Sequence_Asset
+##		WHERE x_Sequence_Asset.Asset_id IN (%s)
+##		AND Sequence.id = x_Sequence_Asset.Sequence_id
+##		GROUP BY x_Sequence_Asset.Asset_id, Sequence.code""" % ids
+##	else:
+##		query = """
+##		SELECT x_Shot_Asset.Asset_id, COUNT(Shot.id) AS shot_count,
+##		Shot.seqname AS seqname, Shot.cut_duration
+##		 FROM Shot, x_Shot_Asset
+##		WHERE x_Shot_Asset.Asset_id IN (%s)
+##		AND Shot.id = x_Shot_Asset.Shot_id
+##		GROUP BY x_Shot_Asset.Asset_id, Shot.id""" % ids
+##
+##	query_result = sqh.execute(query)#, inject={'entitytype': 'Asset'})
+##	#shotcounts = dict((x['Asset_id'],0) for x in query_result)
+##	#result = dict((ass['id'],{'shot_count':0}) for ass in assets)
+##	result = {'shot_count': dict((ass['id'],0) for ass in assets),
+##	          'frames':     dict((ass['id'],0) for ass in assets),}
+##
+##	for row in query_result:
+##		id = row['Asset_id']
+##		result['shot_count'][id] += row['shot_count']
+##		print result['frames'][id], '+', row['cut_duration'],'=',result['frames'][id] += row['cut_duration']
+##		result['frames'][id]     += row['cut_duration']
+##
+##		if projectname not in ('knutsen','elias'):
+##			result.setdefault(row['seqname'], {})
+##			result[row['seqname']].setdefault(id, 0)
+##			result[row['seqname']][id] += 1
+##
+##	result['text'] = {}
+##	typ = 'seq' if projectname in ('elias','knutsen') else 'shot'
+##	for id, shotcount in result['shot_count'].items():
+##		if result['frames'][id] > 3600:
+##			length = '{0:.1f} min'.format((float(result['frames'][id]) / 24) / 60)
+##		else:
+##			length = '{0:01d} sec'.format(result['frames'][id] / 24)
+##
+##		result['text'][id] = '%i %s%s\n%s' % (shotcount, typ,
+##		                                      's' if shotcount==1 else '',
+##		                                      length)
+##
+##	result['shot_count_data'] = result['shot_count']
+##	result['shot_count'] = result['text']
+##
+##	print './----/-/-/-/-   Asset>shotcount threaded query', round(time.time()-tm, 3)
+##
+##	callback(result)

@@ -128,8 +128,8 @@ class GridInject(object):
 						log_inject = False
 
 			# look for any new tasks
+			log_inject = True
 			displayed_tasks = [t['id'] for t in e['tasks']]
-			inject_grid = True
 			for t in saved_tasks.values():
 ##				if t['link_type']=='Shot':
 				primary_key = t['link_type'].lower()+'_id'
@@ -138,8 +138,8 @@ class GridInject(object):
 					entity[0]['tasks'].append(t)
 					row = self.data().find_one('id', entity[0]['id'])
 					cell = row['task:'+step]
-					cell.cellInject(t, self.model(), None, inject_grid)
-					inject_grid = False
+					cell.cellInject(t, self.model(), highlight=highlight,
+					                log_inject=log_inject)
 
 
 	def inject_update_records(self, colname, records, update_others=True, highlight=False):
@@ -173,6 +173,10 @@ class GridInject(object):
 				# cut_in/out>cut_length)
 				# Note that we're only highlighting the cell that was explictely
 				# altered; not those that may be updated automatically.
+				if colname=='sec_per_day':
+					if row.get('anim_days'):
+						row.get('anim_days').clear()
+
 				for c in self.columns().getColumnNames():
 					if c in entity and c in record\
 					   and entity[c] != record[c]:

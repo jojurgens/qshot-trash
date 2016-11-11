@@ -249,7 +249,7 @@ class EntityTabWidget(TearOffableTabWidget):
 	def setGeometry(self, *x):
 		super(EntityTabWidget, self).setGeometry(*x)
 
-	has_asset_shot = [u'big_buck_bunny', u'dmt', u'knerten_02', u'knutsen',
+	has_asset_shot = [u'big_buck_bunny', u'dmt', u'knerten_02', u'knutsen','elias',
                       u'pombar_2010_watermonster', u'solan', u'solan2', u'solan3',
 	                  'odd', u'solan2_animatic35', u'test_project', 'hakkebakke',
 	                  'hakkebakke_purgatory','elias']
@@ -283,7 +283,7 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		# Shot/Asset
 		if page_type == 'Shot':
-			if self.config_page['projectname'] == 'knutsen':
+			if self.config_page['projectname'] in ('knutsen','elias'):
 				self.tabs['Asset'] = LinkedAssetsTab(self, 'Sequence', self.config_page)
 				ADD_TAB(self.tabs['Asset'], qicons2.shotgun.Asset.getQIcon(), 'Assets')
 			elif self.config_page['projectname'] in self.has_asset_shot:
@@ -305,7 +305,7 @@ class EntityTabWidget(TearOffableTabWidget):
 		# Sequence > Shot
 		# Sequence > Asset
 		if page_type == 'Sequence':
-			if self.config_page['projectname'] == 'knutsen':
+			if self.config_page['projectname'] in ('knutsen','elias'):
 				self.tabs['Asset'] = LinkedAssetsTab(self, 'Sequence', self.config_page)
 				if 'qshot-dev' in __file__:
 					self.tabs['Asset'].setToolTip('LinkedAssetsTab')
@@ -778,7 +778,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			app_id      = parent_page_config['app_id'],
 			config_global = parent_page_config['config_global'],
 			initialView = initialView,
-			widget_name = self._WIDGETNAMEX + '/page',
+			widget_name = self._WIDGETNAMEX + '/subtab_page',
 			config_page = config_page,
 			is_subtab = True
 		)
@@ -897,7 +897,7 @@ class Linked_Asset_to_Seqs_Tab(EntityTab):
 		# VERSION TAB REFACTOR THIS, MAN!
 		import qshot.sql.helpers as sqh
 		ids = map(str, [x['id'] for x in data])
-		if data[0]['projectname']=='knutsen': # if track_assets_on=='Sequence'
+		if data[0]['projectname'] in ('knutsen','elias'): # if track_assets_on=='Sequence'
 			SHITTY_HACK = """
 			    SELECT Asset.id AS asset_id,
 			           Asset.code AS asset_code,
@@ -944,8 +944,8 @@ class SeqTab_Linked_Assets(EntityTab):
 		# VERSION TAB REFACTOR THIS, MAN!
 		import qshot.sql.helpers as sqh
 		ids = map(str, [x['id'] for x in data])
-		if data[0]['projectname']=='knutsen': # if track_assets_on=='Sequence'
-			raise Exception('not on knutsen')
+		if data[0]['projectname'] not in ('knutsen','elias'): # if track_assets_on=='Sequence'
+			raise Exception('not on knutsen/elias')
 
 		SHITTY_HACK	= """
 	        SELECT Asset.id AS asset_id,
@@ -965,6 +965,7 @@ class SeqTab_Linked_Assets(EntityTab):
 		    'conditions': [['id', 'is', [d['asset_id'] for d in SHITTY_HACK_result]]],
 		    'operator': 'and'}}
 		self.content.load(filters, clear=False, caller='Linked_Asset_to_Seqs')
+
 
 class Linked_Asset_to_Shots_Tab(EntityTab):
 	_widget_namex = 'Linked_Asset_to_Shots'

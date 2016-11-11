@@ -542,6 +542,24 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 ##			        'rowSelectedDark': self._CACHED_COLORS['rowSelectedDark'].hsvChange(-10, 0, 0),
 					'rowHover':        color.hsvChange(0, 15, -10)
 				})
+		elif data._columnConfig.columnGroup == 'Schedule Estimate':
+			#if 'Shot>sm_schedule' not in self._CACHED_COLORS:
+			color = Color2((49, 66, 55))
+			self._CACHED_COLORS.update({
+				    'Shot>Schedule Estimate': True,
+					'rowLight':        color,
+					'rowDark':         color.hsvChange(0, 0, -5),
+					'rowHover':        color.hsvChange(0, 15, -10)
+				})
+		elif data._columnConfig.columnGroup == 'Puppets':
+			color = Color2((68, 59, 54))
+			self._CACHED_COLORS.update({
+				    'Shot>Puppets': True,
+					'rowLight':        color,
+					'rowDark':         color.hsvChange(0, 0, -5),
+					'rowHover':        color.hsvChange(0, 15, -10)
+				})
+				
 		elif columnCode.startswith('sched_')\
 		   or columnCode.startswith('shoot_')\
 		   or data._columnConfig.columnGroup == 'Qshot Cut Data':

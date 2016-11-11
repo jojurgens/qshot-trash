@@ -229,5 +229,5 @@ def _set_frame(widget, tooltip=''):
 # 2 Qt.ClickFocus
 view_focus = 0
 
-SOLAN3_PUPPET_COUNT = ('So','SoSu','Lu','LuSu','Re',
-                       'Vi','ViSu','Wid','Plo','Em')
+SOLAN3_PUPPET_COUNT = ['So','SoSu','Lu','LuSu','Re',
+                       'Vi','ViSu','Wid','Plo','Em']
