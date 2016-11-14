@@ -216,7 +216,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 				_columns_config.append((q, str(seqnum),  'int', False,
 				                        {'columnGroup':'Sequences',
 				                         'cellClass':  AssetSeqCountCell,
-				                         'textColor': Color2([188,188,188]),
+				                         'textColor': Color2([160,160,160]),
 				                         'saveWidth': False,
 				                         'width':      20}))
 
