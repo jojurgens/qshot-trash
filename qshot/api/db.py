@@ -27,7 +27,9 @@ def batch_update(entity_type,
                  activity = None,
                  declarative = True,
                  events = None,
-                 callback = None):
+                 callback = None,
+                 commit_for_real = None,
+                 batch_update_activity = None):
 	if not changes:
 		print 'batch_update %s: No changes to save' % entity_type
 		return
@@ -40,13 +42,20 @@ def batch_update(entity_type,
 		result = _update_raw(entity_type, changes)
 	#result = {'changed': changes}
 
+	if batch_update_activity:
+		activity = batch_update_activity # hack hack hack
+
 	if result['changed'] and activity:
 		import activity as api_activity
 		activity = activity.copy()
 		activity.setdefault('data',{})
 		activity['data']['changes'] = sorted(result['changed'].values(),
 		                                     key=lambda x: (x['entity_type'],x['code']))
-		api_activity.create(activity)
+		activity_record = api_activity.create(activity, commit=False)
+
+	if commit_for_real: # hack hack hack
+		import qshot.sql.model as m
+		m.commit()
 
 	if callback:
 		callback(entity_type=entity_type,  changes=changes,
@@ -67,7 +76,9 @@ def batch_update2(changes,
                   activity = '',
                   declarative = True,
                   events = None,
-                  callback = None):
+                  callback = None,
+                  commit_for_real = None,
+                  batch_update_activity = None):
 	"""
 	Same as ``batch_update()``, but doesn't require an entity_type argument.
 
@@ -106,7 +117,8 @@ def batch_update2(changes,
 	result = {'changed': [], 'unchanged': []}
 	for entity_type, entity_changes in changes_by_type.items():
 		enttype_result = batch_update(entity_type, entity_changes,
-		                              activity, declarative, events, callback)
+		                              activity, declarative, events, callback,
+		                              commit_for_real, batch_update_activity)
 		result['changed'].extend(enttype_result['changed'])
 		result['unchanged'].extend(enttype_result['unchanged'])
 	return result
