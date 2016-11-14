@@ -194,7 +194,7 @@ def _obfuscate_ShotDetails__connect_editSignal_to_setDirty(self, DADDY):
 
 
 
-def doGroupColSummary(columnNames, ROWDATA):
+def doGroupColSummary(columnNames, ROWDATA, columnList=None):
 	result = {}
 	if len(ROWDATA) < 2:
 		return {}
@@ -213,7 +213,25 @@ def doGroupColSummary(columnNames, ROWDATA):
 		for k in sum_columns:
 			result[k] = round(sum([row[k].value for row in ROWDATA if row[k].value]),1)
 
-	if sourcedata['entity_type']=='Shot'\
+##	elif sourcedata['entity_type']=='Asset':# and sourcedata['projectname'].startswith('solan'):
+##		shot_count = 0
+##		for row in ROWDATA:
+##			if row.shot_count.value:
+##				shot_count += int(row.shot_count.value.split(' ')[0])
+##		if shot_count:
+##			result['shot_count'] = str(shot_count)
+##
+####		if sourcedata['projectname'].startswith('solan3'):
+####			seqColumns = [x.code for x in columnList if x.columnGroup=='Sequences']
+####			#result = dict((x,0) for x in CONFIG.SOLAN3_PUPPET_COUNT)
+####			for k in seqColumns:
+####				result[k] = len([k for row in ROWDATA if row[k].value])
+####				if not result[k]:
+####					result[k] = ''
+####		if result:
+####			result
+
+	elif sourcedata['entity_type']=='Shot'\
 	   and sourcedata['project']['technique']=='Stop Motion' \
 	   and sourcedata.get('assets') not in (None,'deferred_assets'):
 		#assets = dict((x['type'].lower(),[]) for x in sourcedata['assets'])

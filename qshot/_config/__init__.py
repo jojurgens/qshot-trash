@@ -174,19 +174,21 @@ if not IS_DEV:
 
 # ------------------------------------------------------------------------------
 
-default_project =  {'type': 'Feature Film',
-                    'name': 'Hakkebakkeskogen',
-                    'code': 'hakkebakke',
-                    'project_type': 'Feature',
-                    'technique': 'Stop Motion',
-                    'hello238': 938983,
-                    'status': 'ip',
-                    'id': 958}
+default_project =  {
+        'code': 'solan3',
+        'id': 1000,
+        'name': 'Solan og Ludvig 3',
+        'technique': 'Stop Motion',
+        'project_type': 'Feature Film',
+        'status': 'Active',
+        'config': {},
+        'hello238': 'qshot.config.default_projects'}
+
 no_project = {'code': 'HACK SHIT',
               'id': -1,
               'technique': 'HACK SHIT',
               'config': {},
-              'hello238': 'qshot.config.default_projects'}
+              'hello238': 'qshot._config.__init__'}
 
 default_page = 'Help'
 

@@ -351,7 +351,7 @@ class EntityTabWidget(TearOffableTabWidget):
 				if 'qshot-dev' in __file__:
 					self.tabs['Linked_Asset_to_Seqs'].setToolTip('Linked_Asset_to_Seqs_Tab')
 
-				if self.config_page['projectname'] != 'knutsen':
+				if self.config_page['projectname'] not in ('knutsen', 'elias'):
 					self.tabs['Linked_Asset_to_Shots'] =  Linked_Asset_to_Shots_Tab(self, self.config_page)
 					ADD_TAB(self.tabs['Linked_Asset_to_Shots'], qicons2.shotgun.Shot.getQIcon(), 'Shots')
 				if 'qshot-dev' in __file__:
@@ -778,7 +778,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			app_id      = parent_page_config['app_id'],
 			config_global = parent_page_config['config_global'],
 			initialView = initialView,
-			widget_name = self._WIDGETNAMEX + '/subtab_page',
+			widget_name = self._WIDGETNAMEX + '/page',
 			config_page = config_page,
 			is_subtab = True
 		)
@@ -945,7 +945,8 @@ class SeqTab_Linked_Assets(EntityTab):
 		import qshot.sql.helpers as sqh
 		ids = map(str, [x['id'] for x in data])
 		if data[0]['projectname'] not in ('knutsen','elias'): # if track_assets_on=='Sequence'
-			raise Exception('not on knutsen/elias')
+			warnings.warn('knutsen/elias dont have asset/shot')
+			return
 
 		SHITTY_HACK	= """
 	        SELECT Asset.id AS asset_id,

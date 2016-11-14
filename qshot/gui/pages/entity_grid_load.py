@@ -284,6 +284,7 @@ class GridLoader(object):
 					if col in self.CONTROLLER.COLUMNS.getColumnNames():
 						self.inject_column(col, values)
 				# eh...
+				self.CONTROLLER.refreshGrouping()
 				self.CONTROLLER.signal_delayedLoad.emit('shot_count', data)
 			assets = read.asset_fetch_shotcount(self.projectname, entity_list, inject_shot_count_callback)
 

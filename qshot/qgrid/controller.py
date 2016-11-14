@@ -760,7 +760,12 @@ class Controller(QtCore.QObject):
 				if c in settings['columnsVisible']:
 					settings['columnsVisible'].pop(settings['columnsVisible'].index(c))
 					settings['columnsHidden'].append(c)
+
 		#if self._name=='elias-Shot/elias'
+		if not settings.get('version')=='2.6.6'\
+		   and 'sm_notes' in settings['columnsHidden']:
+			settings['columnsVisible'].append('sm_notes')
+			settings['columnsHidden'].pop(settings['columnsVisible'].index('sm_notes'))
 
 		settings['columnsWidth']    = settings.get('columnsWidth', {})
 		settings['grouping_NEW_CONFIG'] = settings.get('grouping_NEW_CONFIG')
@@ -826,6 +831,8 @@ class Controller(QtCore.QObject):
 		if self._name in ('HACK SHIT-Note/HACK SHIT','hakkebakke-Version/hakkebakke')\
 		   or '-Cut/' in self._name:
 			qsettings.setValue('2.6.3 hack', 'fuck you')
+
+		qsettings.setValue('version', '2.6.6')
 		qsettings.endGroup()
 
 
