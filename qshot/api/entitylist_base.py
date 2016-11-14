@@ -13,6 +13,7 @@ from qshot.sql.schema import SCHEMA as _SCHEMA
 import qshot.sql.util.introspect as _introspect
 
 import db as _db
+from qshot import sdict as _sdict
 from find import find as _find
 from find import find_one as _find_one
 import cache as _api_cache
@@ -402,6 +403,19 @@ class Entity(_basebase):
 	def copy_data(self):
 		return self.__dict__.copy()
 
+	def extract(self):
+		data = self.__dict__.copy()
+		for k,v in data.items():
+			if isinstance(data, (Entity, EntityList)):
+				data[k] = v.extract()
+		for k in ('NAME',
+		          '_KoLuMnS',
+		          '_UnKn0Wn_bOogErs',
+		          '__tablename__',
+		          '_overrides'):
+			data.pop(k,None)
+		return _sdict(data)
+
 	def update_data(self, data):
 		"""Similar to ``dict.update``"""
 		self.__dict__.update(data)
@@ -745,6 +759,9 @@ class EntityList(_List_BaseClass, _basebase):
 		if self._raw is None:
 			raw = self._iter_or_len_or_fuck()
 		return self._raw
+
+	def extract(self):
+		return [x.extract() for x in self]
 
 	def _iter_or_len_or_fuck(self, force=False):
 		if self._raw is None:
