@@ -237,9 +237,9 @@ class ViewManager(object):
 				self.toolbar.columnVisButton.setEnabled(True)
 				self.toolbar.groupingButton.setEnabled(True)
 
-			if self.controller.grouping():
-				self.controller.setGroupingNEW(self.controller.grouping(),
-				                               'ViewManager.setLayout')
+			grouping = self.controller.savedSettings.grouping()
+			if grouping:
+				self.controller.setGroupingNEW(grouping, 'ViewManager.setLayout')
 ##				self.controller.MODEL.setGrouping(self.controller.grouping())
 ##				self.controller.MODEL.clear(emitLayoutChanged=False)
 ##				self.controller.MODEL.modelGroupBy = self.controller.grouping()
@@ -353,7 +353,7 @@ class ViewManager(object):
 		"""Select rows by index or row number"""
 		self.currentView.selectRows(*args, **kwargs)
 
-
+	@qshot.catch_errors
 	def selectRowsById(self, ids, emit_selection_changed=False,
 	                   highlight=0, highlightColor=None, limit=666):
 		self.selectRowsByKey('id', ids, emit_selection_changed,
@@ -391,8 +391,7 @@ class ViewManager(object):
 					                   duration=highlight, blockSignals=True)
 
 		view.clearSelection(blockSignals=True)
-		
-		if limit is None or indexes <= limit:
+		if limit is None or len(indexes) <= limit:
 			view.selectRows(indexes, blockSignals=blockSignals)
 
 

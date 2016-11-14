@@ -5,6 +5,7 @@ from qshot.lib.dicts import sdict
 import qshot.loggers
 import qshot.config_tasks as config_tasks
 import qshot._shameful_hacks as shame
+import qshot._compat as compat
 
 GROUPING_REFACTOR = False
 FASTGRID = True

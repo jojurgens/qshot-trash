@@ -16,7 +16,7 @@ class FileBrowser(object):
 		if not root:
 			import qshot.projectpaths.assetpath as asspath
 			root = asspath.assetdir(d['project'], d, step)
-			
+
 		elif root and ':' not in root:
 			root = Path(data['project']['path_root'], root)
 
@@ -36,7 +36,7 @@ class FileBrowser(object):
 			return (root+'/'+what+dev)
 
 
-
+'''
 class __TaskCommands(object):
 	"""A bunch of commands used by Qshot's task context menus.
 	These will all be refactored oh so nicely."""
@@ -289,6 +289,7 @@ class __TaskCommands(object):
 				print 'Qshot referenced %s' % path
 				print command
 				print '-' * 80
+'''
 
 def validate_path(path, strict=True, callback=None):
 	if strict:

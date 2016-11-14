@@ -270,12 +270,13 @@ class QshotWindow(qtwindow.MainWindow):
 			from random import randint
 			self.move(self.pos().x() + randint(1, 200),
 			          self.pos().y() + randint(1, 100))
+			self._log.debug('OVERRIDE_offset_window hack')
 			#delattr(self.config_global, 'OVERRIDE_offset_window')
 
 
 	def _afterShow(self):
 		msg = 'Started Qshot in %s seconds' % round(time.time()-TOTAL_TIME,1)
-		self._log.info('')
+		self._log.info(msg)
 		print msg,'\n', ('-'*80)
 		if hasattr(self, 'BUILDING_WINDOW'):
 			del(self.BUILDING_WINDOW)
@@ -542,6 +543,10 @@ class QshotWindow(qtwindow.MainWindow):
 				imgViewer._restoreMainWindow()
 				event.ignore()
 				return
+
+		if self.isMaximized():
+			self.showNormal()
+			self.hide()
 
 		self.settingsWrite()
 		if 'python' not in qshot.EXECUTABLE:

@@ -1,7 +1,8 @@
 import qshot
 from qshot import Path
 import qshot.lib.helpers as h
-
+import qshot.config as CONFIG
+import qshot.loggers as _loggers
 import qshot.loggers as _loggers
 _logger = _loggers.register_logger('shame')
 _DEBUG = _logger.debug
@@ -208,17 +209,47 @@ def _obfuscate_ShotDetails__connect_editSignal_to_setDirty(self, DADDY):
 	                           scratch.save(DADDY, w, 'has_dialogue', v))
 
 
+
+
 def doGroupColSummary(columnNames, ROWDATA):
 	result = {}
-	if len(ROWDATA)==1:
+	if len(ROWDATA) < 2:
 		return {}
-	if 'bid_days' in columnNames:
+	sourcedata = ROWDATA[0]
+	# this is too hard. assets are lazy
+	if sourcedata['entity_type']=='Shot'\
+	   and sourcedata['projectname'].startswith('solan')\
+	   and 'SoSu' in ROWDATA:
+		result = dict((x,0) for x in CONFIG.SOLAN3_PUPPET_COUNT)
+		for k in CONFIG.SOLAN3_PUPPET_COUNT:
+			result[k] = len([k for row in ROWDATA if row[k].value])
+			if not result[k]:
+				result[k] = ''
+		if result:
+			result
+		sum_columns = ['anim_days','sched_setup_time','sched_light_time']
+		result.update(dict((x,0) for x in sum_columns))
+		for k in sum_columns:
+			result[k] = round(sum([row[k].value for row in ROWDATA if row[k].value]),1)
+
+	if sourcedata['entity_type']=='Shot'\
+	   and sourcedata['project']['technique']=='Stop Motion' \
+	   and sourcedata.get('assets') not in (None,'deferred_assets'):
+		#assets = dict((x['type'].lower(),[]) for x in sourcedata['assets'])
+		assets_by_type = {}
+		for row in ROWDATA:
+			for x in row['assets'].value:
+				assets_by_type.setdefault(x['type'].lower(),[])
+				assets_by_type[x['type'].lower()].append(x['code'])
+		if any([x for x in assets_by_type.values()]):
+			result['assets'] = '%i pup, %i prp, %i set' % (len(set(assets_by_type.get('char',[]))),
+		                                                   len(set(assets_by_type.get('prop', []))),
+		                                                   len(set(assets_by_type.get('set', []))))
+
+	elif 'bid_days' in columnNames:
 		for k in ('bid_days','days_adjust','worked','remaining'):
-			try:
-				result[k] = sum([x[k].value for x in ROWDATA if x[k ].value])
-				result[k] = round(result[k], 1)
-			except:
-				result[k] = 'lazy!'
+			result[k] = sum([x[k].value for x in ROWDATA if x[k ].value])
+			result[k] = round(result[k], 1)
 	return result
 
 

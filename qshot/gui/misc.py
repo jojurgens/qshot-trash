@@ -385,7 +385,6 @@ def show_junior(window):
 
 
 
-
 class DebugMenu(QtGui.QMenu):
 	def __init__(self, parent, MEGA):
 		super(DebugMenu, self).__init__(parent)
@@ -515,6 +514,9 @@ class DebugMenu(QtGui.QMenu):
 
 	def raiseException(self):
 		raise OverflowError('Oh my GODD!')
+
+	def reportException(self):
+		self.APP.report_exception((qshot.FUCK_THIS_SHIT, 'ljhljkhlkjhlujhuih'))
 
 	def showStackTrace(self):
 		try:

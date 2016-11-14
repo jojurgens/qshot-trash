@@ -59,6 +59,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                             'private':  not DEV,
 		                                                             'columnGroup': 'Main'}),
 		    ('shotgroup_id',      '',           'id',       True,   {'hidden': True,
+		                                                             'multiEdit': True,
 		                                                             'private': SM,}),
 		    ('scenename',         'Scene',      'str',      True,   {'hidden': not _MAYA,
 		                                                             'wordwrap': WORDWRAP,
@@ -67,6 +68,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 
 		    ('code',              'Name',       'str',     True,  	{'wordwrap': False,
+		                                                     		#'cellDelegateClass': qgrid_entities.EntityCodeDelegate,
 		                                                          	'multiEdit': False,
 		                                                          	'font': {'bold': True},
 		                                                          	'columnGroup': 'Main'}),
@@ -188,9 +190,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 		# project overrides
 		if SM:
-			self.__add_sm_columns(SM, SOLAN2)
+			self._add_sm_columns(SM, SOLAN2, projectname)
 		elif projectname == 'odd':
-			self.__add_odd_columns(SM, SOLAN2)
+			self._add_odd_columns(SM, SOLAN2)
 
 		return self._columns_config
 
@@ -234,7 +236,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 					columns_by_name[code]['cellContextMenu'] = contextmenus[code]
 
 
-	def __add_odd_columns(self, SM, SOLAN):
+	def _add_odd_columns(self, SM, SOLAN):
 		for code in ('sm_anim',
 		             'sm_set',
 		             'sm_rig',
@@ -274,7 +276,14 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			                              'width': 50}])
 
 
-	def __add_sm_columns(self, SM, SOLAN2):
+	def _add_sm_columns(self, SM, SOLAN2, projectname): #
+		for char in CONFIG.SOLAN3_PUPPET_COUNT:
+			self._columns_config.append([char, char, 'bool', False,
+			                             {'columnGroup': 'Puppets',
+			                              'cellDelegateClass': AssetCheckBoxDelegate,
+			                              'width': 30}])
+		S12H = projectname in ('solan','solan2','hakkebakke')
+
 		"""Add columns that are only used on stop motion projects"""
 		for char in CONFIG.SOLAN3_PUPPET_COUNT:
 			self._columns_config.append([char, char, 'bool', False,
@@ -308,11 +317,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			    'sm_passes': 'Extra Layers'}.get(code, name)
 
 			datatype = ['str','bool'][code.startswith('vfx_')]
-			if code=='sm_puppet_count':
-				datatype = 'int'
 
-			cellClass = [None, ListOfThings][code in
-			                                 ('sm_prop_anim', 'sm_prop_special', 'sm_puppet')]
+			##cellClass = [None, ListOfThings][code in
+			##                                 ('sm_prop_anim', 'sm_prop_special', 'sm_puppet')]
+
 			self._columns_config.append([code, name, datatype, True,
 			                             {'private': not SM,
 			                              'hidden': True,
@@ -321,21 +329,27 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			                              #'cellContextMenu': contextmenus.get(code),
 			                              'lineBreaks': code.startswith('sm_'),
 			                              'showTooltip': code.startswith('sm_'),
-			                              'cellClass': cellClass,
+			                              ##'cellClass': cellClass,
 			                              'width': 50}])
+
+			if code=='sm_puppet_count':
+				self._columns_config[-1][3] = 'int'
+				self._columns_config[-1][-1]['columnGroup'] \
+				        = 'Puppets' if projectname!='hakkebakke' else ''
+
 		schedule_cols = [
-		    ('dialogue',        'Dialogue Norwegian',   'str',      True,       {'hidden': not SM,
+		    ('dialogue',        'Dialogue Norwegian',   'str',      True,       {'hidden': not S12H,
 		                                                                         'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
 		                                                                         'wordwrap': True}),
-		    ('dialogue_english','Dialogue English',     'str',      True,       {'hidden': not SM,
+		    ('dialogue_english','Dialogue English',     'str',      True,       {'hidden': not S12H,
 		                                                                         'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
 		                                                                         'wordwrap': True}),
 		    ('has_dialogue',  'Dialogue',   'bool',  True,   {'hidden': True,
                                                   'private': not SM,
                                                   'columnGroup': 'Editorial'}),
 
-		    ('sched_unit',      'Unit',                 'int',      True,       {'hidden': not SM,
-		                                                                         'private': not SM,
+		    ('sched_unit',      'Unit',                 'int',      True,       {'hidden': not S12H,
+		                                                                         'private': not S12H,
 		                                                                         'tooltip': ('The unit that the shot is supposed to be shot in. This is set '
 		                                                                                     'by Hugo in the TinyBoard Schedule editor'),
 		                                                                         'columnGroup': 'Schedule'}),
@@ -345,12 +359,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                                                     'This is set by Hugo in the Schedule editor. '
 		                                                                                     "This may be different from the <i>Shoot Started</i>, "
 		                                                                                     'which is set automatically when the first frame is taken'),
-		                                                                         'hidden': not SM,
-		                                                                         'private': not SM,
+		                                                                         'hidden': not S12H,
+		                                                                         'private': not S12H,
 		                                                                         'columnGroup': 'Schedule',
 		                                                                         'width':80}),
 		    ('shoot_week',      'Week Shoot',           'int',      True,       {'hidden': True,
-		                                                                         'private': not SM,
+		                                                                         'private': not S12H,
 		                                                                         'tooltip': ('The week that the shoot was finished. This is used to '
 		                                                                                     'figure out the weekly output, so it is very important '
 		                                                                                     'that this value is correct. The week number is set '
@@ -369,7 +383,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                                                     'automatically by Qshot, and should not be confused with <i>Scheduled Start</i>, '
 		                                                                                     'which is set by Hugo'),
 		                                                                         'cellClass': prdate.TaskDateCell2,
-		                                                                         'hidden': True, 'private': not SM,
+		                                                                         'hidden': True, 'private': not S12H,
 		                                                                         'columnGroup': 'Schedule',
 		                                                                         'width':80}),
 ##		    ('shoot_approved',  '',  'datetime',  True,    {'wordwrap': True,
@@ -380,11 +394,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ('shoot_finished',  '',                     'datetime', True,       {'wordwrap': True,
 		                                                                         'tooltip': ('The time the <b>last</b> frame was taken the shot.'),
 		                                                                         'cellClass': prdate.TaskDateCell2,
-		                                                                         'hidden': True, 'private': not SM,
+		                                                                         'hidden': True, 'private': not S12H,
 		                                                                         'columnGroup': 'Schedule',
 		                                                                         'width':80}),
 		    ('sched_anim',      'Animator',             'str',      True,       {'hidden': True,
-		                                                                         'private': not SM,
+		                                                                         'private': not S12H,
 		                                                                         'columnGroup': 'Schedule'}),
 ##			('shotgroup_id',              'Group Id',        'str',       False,   {'columnGroup': 'Schedule',
 ##		                                                                            'hidden': True,'private': not SM}),
@@ -398,7 +412,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 ##		    VersionInfoColumn('image_sequence_info', 'Ver Info', hidden=True),
 ##		    version_columns.VersionCountColumn('version_count', 'Count'),
 
-		    ('sm_notes',    'Breakdown Notes',          'str',      True,    {'private': not SM,
+		    ('sm_notes',    'Breakdown Notes',          'str',      True,    {'private': not S12H,
 		                                                                   'hidden': True,
 		                                                                   'showTooltip': True,
 		                                                                   'wordwrap': True,

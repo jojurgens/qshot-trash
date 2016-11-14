@@ -1,7 +1,6 @@
-__version__ = '2.6.0d'
+__version__ = '2.6.4e'
 
 import os, sys, time
-print sys.executable
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
@@ -18,6 +17,7 @@ import qshot.icons2 as qicons
 import qshot.apps.qtray.launcher as launcher
 #-------------------------------------------------------------------------------
 
+_VERSION_THREAD_SLEEP = 1
 
 class Menu(object):
 	def loadGui(self):
@@ -176,11 +176,14 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 		message = ('You are using the beta version of QTray.'
 		           ' You should always use the release version (green icon),'
 		           ' unless you have been told otherwise')
+		username = os.getenv('USERNAME','')
+		#if username == 'alexander':
+		#	self.showMessage('Jag bruker inte pipeline',
+		#	                 'Click this message or your computer will explode', icon, 100)
 		if 'qshot-dev' in __file__.lower():
 			self.showMessage('Annoying message', message, icon, 100)
 		elif 'beta' in __file__:
 			self.showMessage('Annoying message', message, icon, 100)
-
 
 		self.menu = QtGui.QMenu()
 		self.setContextMenu(self.menu)
@@ -234,7 +237,6 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 		doubleClick: 2
 		rightClick: 1
 		'''
-		#print 'on_sysTray_activated', activationReason
 		if activationReason in (2,3):
 			self.loadLauncher()
 		elif activationReason==2:
@@ -294,7 +296,7 @@ class VersionCheckThread(QtCore.QThread):
 			if __version__ != current_version:
 				self.showUpdateWarning.emit()
 				break
-			time.sleep(600)
+			time.sleep(_VERSION_THREAD_SLEEP)
 
 def main():
 	qapp = QtGui.QApplication(sys.argv)

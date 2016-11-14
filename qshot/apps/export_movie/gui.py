@@ -25,6 +25,7 @@ import qshot.gui.toolbar3 as tb2
 from qshot.qt.window import MainWindow
 import qshot.icons2 as qicons
 import qshot.programs.rv.rv as rv
+import qshot.lib.debug
 from qshot.lib.qpath import Path
 import qshot.lib.image as image
 import qshot.apps.export_movie.ui.export_movie_ui as ui
@@ -67,12 +68,28 @@ RV_DEFAULTS = {
     'codec': 'avc1'
 }
 
+{' ': 0,
+ 'audio': 0,
+ 'audio_offset_frames': 0,
+ 'audio_offset_seconds': 0,
+ 'cut_duration': 40,
+ 'cut_in': 0,
+ 'cut_out': 0,
+ 'image_info': 91,
+ 'image_sequence': 240,
+ 'movie_exists': 0,
+ 'name': 160,
+ 'output_dir': 236,
+ 'output_name': 179,
+ 'seconds': 0,
+ 'status': 0,
+ 'thumbnail': 82}
 
 COLUMNS = [
-    { 'name': 'thumbnail',     'datatype': 'image','width':  50},
-    { 'name': 'name',          'datatype': 'text', 'width':  160},
+    { 'name': 'thumbnail',     'datatype': 'image','width':  87},
+    { 'name': 'name',          'datatype': 'text', 'width': 150},
     { 'name': 'cut_duration',  'datatype': 'int',  'width':  40},
-    { 'name': 'image_sequence','datatype': 'text', 'width': 250},
+    { 'name': 'image_sequence','datatype': 'text', 'width': 240},
     { 'name': 'output_dir',    'datatype': 'text', 'width': 160, 'editable': True},
     { 'name': 'output_name',   'datatype': 'text', 'width': 100, 'editable': True},
     { 'name': 'movie_exists',  'datatype': 'bool', 'width':  50, 'editable': False},
@@ -114,7 +131,7 @@ del(c)
 class ExportMovieWindow(MainWindow):
 
 	_app_id = ('qScripts','asdfasdf%s' % qshot.__version__)
-	windowIcon = qicons.icons.monkey128
+	windowIcon = qicons.Icon(qicons._ROOT,'launcher/QuickTime.png')
 	#windowIcon = Path(__file__).parent / 'ui/buggy_icon.png'
 
 	__logname = 'apps.export_movie.gui.ExportMovieWindow'
@@ -156,6 +173,7 @@ class ExportMovieWindow(MainWindow):
 
 	def __init__(self, parent = None,
 		         projectname = 'PROJECT',
+	             MEGA = None,
 		         #seqname = 'SEQ',
 		         #step = 'STEP',
 		         shots = None,
@@ -174,6 +192,13 @@ class ExportMovieWindow(MainWindow):
 	             output = '', # default custom same parent common dailies
 		         **kwargs):
 		set_windows_app_id('MovieDrop')
+		if MEGA:
+			self.APP = MEGA
+		elif parent:
+			self.APP = parent.APP
+		else:
+			raise qshot.ArgumentError('app')
+
 		self.DICT = self.__dict__
 		self.config_global = config_global or {}
 		self.config_global['playback'] = {
@@ -203,7 +228,7 @@ class ExportMovieWindow(MainWindow):
 			self.__debug('CLEAR_LOGVIEW!')
 
 		self.__debug('')
-		self.resize(QtCore.QSize(1300, 800))
+		self.resize(QtCore.QSize(1400, 800))
 		#self.junior = junior
 		#self.splashscreen = splashscreen
 		self.standalone = standalone
@@ -251,8 +276,8 @@ class ExportMovieWindow(MainWindow):
 		#self.view_layout = self.CONTROLLER.views.setupLayout(None)
 		#self.layout_views.addLayout(self.view_layout)
 
-		self.toolbar = ToolBar(self.gui.centralwidget,
-		                       self,
+		self.toolbar = ToolBar(self,
+		                       MEGA = self.APP,
 		                       config_global = self.config_global,
 		                       config_page = self.config_page,
 		                       view_controller=self.CONTROLLER)
@@ -273,7 +298,7 @@ class ExportMovieWindow(MainWindow):
 
 		self.gui.sequence_pathWidget_daddy.children()[0].addWidget(self.sequence_pathWidget)
 
-		self.getData_updateView_WTF()
+		self.load()
 		self.setWindowTitle()
 
 		if self.standalone:
@@ -312,7 +337,8 @@ class ExportMovieWindow(MainWindow):
 			for name in  ['groupBox_outputSeqShot', 'groupBox_sequenceOutput']:
 				getattr(self.gui, name).hide()
 			for k in self.CONTROLLER.COLUMNS.getColumnNames():
-				if k not in ('thumbnail', 'name', 'image_sequence', 'output_dir', 'output_name'):
+				if k not in ('thumbnail', 'name', 'cut_duration', 'image_sequence',
+				             'output_dir', 'output_name', 'image_info'):
 					self.CONTROLLER.gridView.hideColumn(k)
 
 		if self.getValue('single_file'):
@@ -336,12 +362,13 @@ class ExportMovieWindow(MainWindow):
 		for field in ('single_file', 'individual_files',
 				      'output_common', 'output_default', 'output_custom',
 				      'output_same', 'output_parent', 'output_dailies'):
-			self.getWidget(field).clicked[bool].connect(self.getData_updateView_WTF)
+			self.getWidget(field).clicked[bool].connect(self.load)
 
 		#self.getWidget('single_file').setDisabled(True)
 
-		self.gui.field_prefix.textEdited.connect(self.getData_updateView_WTF)
-		self.gui.field_subdir.textEdited.connect(self.getData_updateView_WTF)
+		self.gui.field_prefix.textEdited.connect(self.load)
+		self.gui.field_subdir.textEdited.connect(self.load)
+		self.gui.field_prefix_parentdir.clicked.connect(self.load)
 
 		#self.views().connect('receivedDropShit', self.onReceivedDrop)
 		self.CONTROLLER.viewManager.connect('receivedDropShit', self.onReceivedDrop)
@@ -355,11 +382,12 @@ class ExportMovieWindow(MainWindow):
 		self.gui.field_use_proxy.clicked[bool].connect(self.rescan)
 		self.gui.field_scan_fullres.clicked[bool].connect(self.rescan)
 		self.gui.field_scan_proxy.clicked[bool].connect(self.rescan)
-		self.gui.sequence_refresh.clicked[bool].connect(self.getData_updateView_WTF)
+		self.gui.field_scan_movies.clicked[bool].connect(self.rescan)
+		self.gui.sequence_refresh.clicked[bool].connect(self.load)
 
 		#self.gui.button_slate_overlay.clicked[bool].connect(self.show_overlay_dialog)
 
-		self.custom_pathWidget.lineEdit.textChanged.connect(self.getData_updateView_WTF)
+		self.custom_pathWidget.lineEdit.textChanged.connect(self.load)
 
 		#self.gui.action_settings_restore.triggered.connect(self.settings_restore)
 		self.toolbar.tb_play_pressed.connect(self.play)
@@ -378,10 +406,6 @@ class ExportMovieWindow(MainWindow):
 		self.CONTROLLER.signal_selectionChanged_DATA.connect(self.on_selectionChanged)
 
 		self.initHotkeys()
-
-
-##		if BUGGY:
-##			self.gui.pushButton.clicked[bool].connect(self.show_explanation)
 
 
 	def startfile(self, what):
@@ -433,15 +457,15 @@ class ExportMovieWindow(MainWindow):
 ##		else:
 ##			self.play(True)
 
-	def keyPressEvent(self, event):
-		self.__debug('')
-		#(event.type()==QEvent.KeyPress) and (event.key()==Qt.Key_Tab):
-		keyPress = QtCore.QEvent.KeyPress
-		if event.type() == keyPress and event.key() in (Qt.Key_Enter, Qt.Key_Return):
-			self.RUN()
-		#if event.type() == keyPress and event.key() == Qt.Key_Space:
-		#	self.play()
-		super(self.__class__, self).keyPressEvent(event)
+##	def keyPressEvent(self, event):
+##		self.__debug('')
+##		#(event.type()==QEvent.KeyPress) and (event.key()==Qt.Key_Tab):
+##		keyPress = QtCore.QEvent.KeyPress
+##		if event.type() == keyPress and event.key() in (Qt.Key_Enter, Qt.Key_Return):
+##			self.RUN()
+##		#if event.type() == keyPress and event.key() == Qt.Key_Space:
+##		#	self.play()
+##		super(self.__class__, self).keyPressEvent(event)
 
 	def initHotkeys(self):
 		hotkey_actions = (
@@ -480,11 +504,11 @@ class ExportMovieWindow(MainWindow):
 		#	filetypes.extend(['mov','mp4', 'm4v', 'avi', 'mpg', 'mpeg'])
 
 		self.imseq_parser = imseq.GetImSeqs(files,
-		                        filetypes = filetypes,
-		                        movies = self.getValue('scan_movies'),
-		                        use_proxy = self.getValue('use_proxy'),
-		                        find_proxy = self.getValue('scan_all'),
-		                        minimum_length=self.getValue('minimum_length'))
+		                                    filetypes = filetypes,
+		                                    movies = self.getValue('scan_movies'),
+		                                    use_proxy = self.getValue('use_proxy'),
+		                                    find_proxy = self.getValue('scan_all'),
+		                                    minimum_length=self.getValue('minimum_length'))
 
 		self.setCursor(Qt.BusyCursor)
 
@@ -576,7 +600,7 @@ class ExportMovieWindow(MainWindow):
 					'path': imseq['thumbnail'],
 					'sizes': [(imseq_info[1]['width'], imseq_info[1]['height'])]}}
 
-		self.getData_updateView_WTF()
+		self.load()
 
 		self.model().layoutChanged.emit()
 
@@ -587,12 +611,12 @@ class ExportMovieWindow(MainWindow):
 
 		QtGui.QApplication.processEvents()
 
-##		#self.getData_updateView_WTF(updateView=False)
+##		#self.load(updateView=False)
 ##		rows = [row for row in self.current_jobs if row['name']==shotname]
 ##		self.imseq_info_hack[str(shotname)]  = imseq_info
 ##		#for row in rows:
 ##		#	row['imseq_info'] = imseq_info
-##		self.getData_updateView_WTF(updateView=True)
+##		self.load(updateView=True)
 ##		#self.CONTROLLER.MODEL.layoutChanged.emit()
 
 	#---------------------------------------------------------------------------
@@ -618,6 +642,7 @@ class ExportMovieWindow(MainWindow):
 		        output_common    = self.getValue('output_common'),
 		        output_dailies   = self.getValue('output_dailies'),
 		        prefix           = self.getValue('prefix'),
+		        prefix_parentdir = self.getValue('prefix_parentdir'),
 		        #export_movie     = True,#self.getValue('export_movie'),
 		        #export_audio     = False,#self.getValue('export_audio'),
 		        #audio_gaps       = self.getValue('audio_gaps'),
@@ -671,7 +696,7 @@ class ExportMovieWindow(MainWindow):
 
 		return shots
 
-	def getData_updateView_WTF(self, *x, **kwargs):
+	def load(self, *x, **kwargs):
 		self.__debug('')
 		if not self.shots:
 			return
@@ -716,6 +741,7 @@ class ExportMovieWindow(MainWindow):
 						path[k] = path[k].replace('_v006','')
 						path[k] = path[k].replace('_v007','')
 			self.shots[i].update(path)
+			self.shots[i]['movieDrop'] = True
 			self.shots[i]['movie_exists'] = path['_full_path'].exists()
 			self.shots[i]['entity_type'] = 'Shot' # delegates expect this
 			self.shots[i]['faen i fitta'] = True # delegates expect this
@@ -1052,6 +1078,7 @@ class ExportMovieWindow(MainWindow):
 			#data = [],
 			dark = DARK,
 			acceptDropXXX = True,
+		    enableDragXXX = True,
 	        thumbnailRatio = 1.77777777,
 			classes = {
 				'view': View,
@@ -1225,6 +1252,10 @@ class ToolBar(tb2.ToolBar):
 		self.open_sourcedir = QtGui.QPushButton('Open Source')
 		self.open_outputdir = QtGui.QPushButton('Open Output')
 		self.open_movie = QtGui.QPushButton('Open Movie')
+		if 'qshot-dev' in __file__:
+			self.addWidget(qshot.lib.debug.build_reload_button(self))
+			self.addWidget(qshot.lib.debug.build_wing_button(self))
+
 
 ##		self.play_button.setIcon(qicons.film.play_darktheme.getQIcon())
 ##		self.play_selected_button.setIcon(qicons.film.play_smallArrow_darktheme.getQIcon())
@@ -1415,9 +1446,10 @@ class DisplayData(qgrid_data.DisplayData):
 
 		return row
 
-def main(splashscreen=None):
+def main(splashscreen=None, MEGA=None):
 	ExportMovieWindow.launch(standalone=True,
 	                         dark=True,
+	                         MEGA = MEGA,
 	                         splashscreen=splashscreen)
 
 ##def motif():
@@ -1473,5 +1505,11 @@ def main(splashscreen=None):
 
 
 if __name__=='__main__':
+	import _qshot_core
+	import qshot
+	class BoffaBoffa(_qshot_core.Application):
+		__id__ = ('qScripts','asdfasdf%s' % qshot.__version__)
+	APP = BoffaBoffa()
 	ExportMovieWindow.launch(standalone=True,
-	                         dark=True)
+	                         dark=True,
+	                         MEGA = APP)

@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>274</width>
-    <height>531</height>
+    <width>272</width>
+    <height>533</height>
    </rect>
   </property>
   <property name="palette">
@@ -459,7 +459,7 @@
         <number>3</number>
        </property>
        <item>
-        <widget class="FilmStripButton" name="logoButton">
+        <widget class="QPushButton" name="logoButton">
          <property name="minimumSize">
           <size>
            <width>41</width>
@@ -995,7 +995,7 @@ QPushButton::menu-indicator {
          <item>
           <layout class="QVBoxLayout" name="verticalLayout_12">
            <item>
-            <widget class="QPushButton" name="b_qtake">
+            <widget class="QPushButton" name="b_qwiki">
              <property name="minimumSize">
               <size>
                <width>70</width>
@@ -1026,7 +1026,7 @@ QPushButton::pressed {
              </property>
              <property name="icon">
               <iconset>
-               <normaloff>../../../../icons/launcher/camera.png</normaloff>../../../../icons/launcher/camera.png</iconset>
+               <normaloff>../../../../icons/logos/wiki.png</normaloff>../../../../icons/logos/wiki.png</iconset>
              </property>
              <property name="iconSize">
               <size>
@@ -1040,24 +1040,25 @@ QPushButton::pressed {
             </widget>
            </item>
            <item>
-            <widget class="QLabel" name="label_12">
-             <property name="minimumSize">
-              <size>
-               <width>0</width>
-               <height>18</height>
-              </size>
-             </property>
+            <widget class="QPushButton" name="l_qwiki">
              <property name="maximumSize">
               <size>
-               <width>16777215</width>
+               <width>65</width>
                <height>18</height>
               </size>
              </property>
-             <property name="text">
-              <string>Qtake</string>
+             <property name="styleSheet">
+              <string notr="true">QPushButton{
+    color:white;
+ }QPushButton::pressed {
+    border: 1px transparent;
+ }</string>
              </property>
-             <property name="alignment">
-              <set>Qt::AlignCenter</set>
+             <property name="text">
+              <string>QWiki</string>
+             </property>
+             <property name="flat">
+              <bool>true</bool>
              </property>
             </widget>
            </item>
@@ -1329,7 +1330,7 @@ QPushButton::pressed {
          <item>
           <layout class="QVBoxLayout" name="verticalLayout_4">
            <item>
-            <widget class="QPushButton" name="b_rv">
+            <widget class="QPushButton" name="b_houdini">
              <property name="minimumSize">
               <size>
                <width>70</width>
@@ -1360,7 +1361,7 @@ QPushButton::pressed {
              </property>
              <property name="icon">
               <iconset>
-               <normaloff>../../../../icons/logos/rv-127x111.png</normaloff>../../../../icons/logos/rv-127x111.png</iconset>
+               <normaloff>../../../../icons/logos/houdini.png</normaloff>../../../../icons/logos/houdini.png</iconset>
              </property>
              <property name="iconSize">
               <size>
@@ -1374,10 +1375,10 @@ QPushButton::pressed {
             </widget>
            </item>
            <item>
-            <widget class="QPushButton" name="ll_nuk_3">
+            <widget class="QPushButton" name="l_houdini">
              <property name="maximumSize">
               <size>
-               <width>16777215</width>
+               <width>65</width>
                <height>18</height>
               </size>
              </property>
@@ -1389,7 +1390,7 @@ QPushButton::pressed {
  }</string>
              </property>
              <property name="text">
-              <string>Rv</string>
+              <string>Houdini</string>
              </property>
              <property name="flat">
               <bool>true</bool>
@@ -1509,6 +1510,97 @@ QPushButton::pressed {
             <number>0</number>
            </property>
            <item>
+            <widget class="QPushButton" name="b_rv">
+             <property name="minimumSize">
+              <size>
+               <width>70</width>
+               <height>70</height>
+              </size>
+             </property>
+             <property name="maximumSize">
+              <size>
+               <width>70</width>
+               <height>70</height>
+              </size>
+             </property>
+             <property name="styleSheet">
+              <string notr="true">QPushButton {
+   padding: 5px;
+}
+QPushButton::hover {
+   border: 1px solid lightBlue;
+   background-color:rgb(76,76,76)
+}
+QPushButton::pressed {
+   border: 1px solid lightBlue;
+   background-color:rgb(90,90,90)
+}</string>
+             </property>
+             <property name="text">
+              <string/>
+             </property>
+             <property name="icon">
+              <iconset>
+               <normaloff>../../../../icons/logos/rv-127x111.png</normaloff>../../../../icons/logos/rv-127x111.png</iconset>
+             </property>
+             <property name="iconSize">
+              <size>
+               <width>64</width>
+               <height>64</height>
+              </size>
+             </property>
+             <property name="flat">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="ll_nuk_3">
+             <property name="maximumSize">
+              <size>
+               <width>16777215</width>
+               <height>18</height>
+              </size>
+             </property>
+             <property name="styleSheet">
+              <string notr="true">QPushButton{
+    color:white;
+ }QPushButton::pressed {
+    border: 1px transparent;
+ }</string>
+             </property>
+             <property name="text">
+              <string>Rv</string>
+             </property>
+             <property name="flat">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="l_qube2">
+             <property name="maximumSize">
+              <size>
+               <width>16777215</width>
+               <height>13</height>
+              </size>
+             </property>
+             <property name="styleSheet">
+              <string notr="true">color:gray</string>
+             </property>
+             <property name="text">
+              <string/>
+             </property>
+             <property name="alignment">
+              <set>Qt::AlignCenter</set>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <layout class="QVBoxLayout" name="verticalLayout_6">
+           <item>
             <widget class="QPushButton" name="b_qube">
              <property name="minimumSize">
               <size>
@@ -1583,28 +1675,22 @@ QPushButton::pressed {
             </widget>
            </item>
            <item>
-            <widget class="QLabel" name="l_qube2">
+            <widget class="QLabel" name="label_4">
              <property name="maximumSize">
               <size>
                <width>16777215</width>
-               <height>13</height>
+               <height>9</height>
               </size>
-             </property>
-             <property name="styleSheet">
-              <string notr="true">color:gray</string>
              </property>
              <property name="text">
               <string/>
-             </property>
-             <property name="alignment">
-              <set>Qt::AlignCenter</set>
              </property>
             </widget>
            </item>
           </layout>
          </item>
          <item>
-          <layout class="QVBoxLayout" name="verticalLayout_6">
+          <layout class="QVBoxLayout" name="verticalLayout_11">
            <item>
             <widget class="QPushButton" name="b_qubelocker">
              <property name="minimumSize">
@@ -1674,91 +1760,6 @@ QPushButton::pressed {
             </widget>
            </item>
            <item>
-            <widget class="QLabel" name="label_4">
-             <property name="maximumSize">
-              <size>
-               <width>16777215</width>
-               <height>9</height>
-              </size>
-             </property>
-             <property name="text">
-              <string/>
-             </property>
-            </widget>
-           </item>
-          </layout>
-         </item>
-         <item>
-          <layout class="QVBoxLayout" name="verticalLayout_11">
-           <item>
-            <widget class="QPushButton" name="b_qwiki">
-             <property name="minimumSize">
-              <size>
-               <width>70</width>
-               <height>70</height>
-              </size>
-             </property>
-             <property name="maximumSize">
-              <size>
-               <width>70</width>
-               <height>70</height>
-              </size>
-             </property>
-             <property name="styleSheet">
-              <string notr="true">QPushButton {
-   padding: 5px;
-}
-QPushButton::hover {
-   border: 1px solid lightBlue;
-   background-color:rgb(76,76,76)
-}
-QPushButton::pressed {
-   border: 1px solid lightBlue;
-   background-color:rgb(90,90,90)
-}</string>
-             </property>
-             <property name="text">
-              <string/>
-             </property>
-             <property name="icon">
-              <iconset>
-               <normaloff>../../../../icons/logos/wiki.png</normaloff>../../../../icons/logos/wiki.png</iconset>
-             </property>
-             <property name="iconSize">
-              <size>
-               <width>64</width>
-               <height>64</height>
-              </size>
-             </property>
-             <property name="flat">
-              <bool>true</bool>
-             </property>
-            </widget>
-           </item>
-           <item>
-            <widget class="QPushButton" name="l_qwiki">
-             <property name="maximumSize">
-              <size>
-               <width>65</width>
-               <height>18</height>
-              </size>
-             </property>
-             <property name="styleSheet">
-              <string notr="true">QPushButton{
-    color:white;
- }QPushButton::pressed {
-    border: 1px transparent;
- }</string>
-             </property>
-             <property name="text">
-              <string>Qwiki</string>
-             </property>
-             <property name="flat">
-              <bool>true</bool>
-             </property>
-            </widget>
-           </item>
-           <item>
             <widget class="QLabel" name="l_qwiki2_2">
              <property name="maximumSize">
               <size>
@@ -1794,13 +1795,6 @@ QPushButton::pressed {
    </layout>
   </widget>
  </widget>
- <customwidgets>
-  <customwidget>
-   <class>FilmStripButton</class>
-   <extends>QPushButton</extends>
-   <header>qshot.qt.widgets.filmstrip</header>
-  </customwidget>
- </customwidgets>
  <resources/>
  <connections>
   <connection>

@@ -16,6 +16,11 @@ class SwallowStdOut:
 
 
 if __name__=='__main__':
+	import _qshot_core
+	import qshot
+	class BoffaBoffa(_qshot_core.Application):
+		__id__ = ('qScripts','asdfasdf%s' % qshot.__version__)
+	APP = BoffaBoffa()
 
 	SPLASH = None
 ##	if not any([x.lower() in sys.executable.lower() for x in ('maya','nuke','hiero')]):
@@ -46,5 +51,5 @@ if __name__=='__main__':
 	except:
 		pass
 
-	gui.main(SPLASH)
+	gui.main(SPLASH, MEGA=APP)
 	#gui.motif()

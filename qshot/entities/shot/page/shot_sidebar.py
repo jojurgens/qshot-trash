@@ -323,6 +323,7 @@ class _Box_SmShotData(sidebar_box2.Box_FilterRows):
 		self.widgets.append(self.textSearch)
 
 		def onChangeSearchColumn(*x):
+			self.__debug('')
 			if self.textSearch.text():
 				self.onChanged()
 		self.textSearchColumns.currentIndexChanged.connect(onChangeSearchColumn)

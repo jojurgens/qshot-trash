@@ -55,6 +55,7 @@ class Huds(object):
 		    'hud_bottom_right': self.get_bottom_right(),
 		    'positions': self.get_positions() # not in use, i think
 		}
+		self
 
 	def compile(self, name, values):
 		properties = [

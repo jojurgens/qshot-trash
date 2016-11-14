@@ -899,8 +899,17 @@ class HtmlBoxDelegate(_FilmStripMixin):
 ##				img = img['thumbnail']['path']
 ##			else:
 		img = img['thumbnail_path']
-		if '%' in img:
-			img = img % self.getThumbnailSize(self.imageWidth)
+
+
+		try:
+			if '%' in img:
+				img = img % self.getThumbnailSize(self.imageWidth)
+		except TypeError:
+			# This seems to happen right after loading data - thumbnail string
+			# hasnt been decoded yet. Just ignore for now
+			##print 'Thumbnail not decoded yet'
+			##img = "C:/qvisten_pipeline/qshot/icons/BigBuckBunny_640.png"
+			return
 
 ##			fontColor, backgroundColor = self.getColors(painter, option, index, data,
 ##			painter.fillRect(option.rect, backgroundColor)

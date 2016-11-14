@@ -154,6 +154,15 @@ if 1:
 	def Box_SmShotData__getCondition(self, caller='?'):
 		import qshot.qt.qthelpers as qth
 		import qshot.api.query_condition as query_condition
+
+		print """entries, puppet_count = self._getClearableComboFilters()
+		if entries \
+	       and caller not in ('has_filters','save_settings>setToolTip'):
+			# should have and/or toggle here
+			entries = m2m_query_hack(entries, self._project_id)
+		if puppet_count:
+			entries.append(puppet_count)"""
+
 		guiValues = self.getGuiValues()
 		entries = []
 		for k in ('sm_prop_anim','sm_puppet','location'):

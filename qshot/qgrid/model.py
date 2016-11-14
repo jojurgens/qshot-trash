@@ -353,7 +353,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 				wtf_columnConfig =  cell._columnConfig.__dict__
 				wtf_id = data._rowSourceData.get("ID")
 				wtf_data = data._rowSourceData
-				raise Exception('Model.data() trying to get thumbnail value')
+					print Exception('Model.data() trying to get thumbnail value')
 
 			return cell.value_display
 

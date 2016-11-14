@@ -645,6 +645,7 @@ class _FormBase(object):
 				help = self._getHelpText(name, True)
 				widget.setStatusTip(help)
 
+
 	def __repr__(self):
 		rpr = super(_FormBase, self).__repr__()
 		try:
@@ -934,6 +935,7 @@ class _FormBase(object):
 			for pop in self._popup_messages:
 				pop.hide()
 
+
 	def _getHelpText(self, name, stripHtml=True):
 		config = self.pconfig.CONFIG.get(name, {})
 		hotkey = config.get('hotkey')
@@ -950,6 +952,7 @@ class _FormBase(object):
 			p = re.compile(r'<.*?>')
 			return p.sub(' ', help).replace('  ',' ')
 		return help
+
 
 
 class Form(_FormBase):

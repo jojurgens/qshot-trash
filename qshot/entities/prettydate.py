@@ -245,9 +245,8 @@ def NEW_DATE_FORMATTER_2016(date, date_format='%b %d', today=None):
 	datestring = date.strftime('%Y-%m-%d')
 	datetimestr = date.strftime('%Y-%m-%d %H.%M.%S')
 	today = today or dt.datetime.now().date()
-	ddate = date.date()
-	time_ago = ''
 
+	time_ago = ''
 	if ddate == today:
 		datestring = datetimestr
 		time_ago = 'Today'

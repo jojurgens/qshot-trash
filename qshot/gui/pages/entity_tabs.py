@@ -1012,7 +1012,7 @@ class SeqList_on_AssPage(EntityTab):
 	def load(self, data):
 		# VERSION TAB REFACTOR THIS, MAN!
 		ids = map(str, [x['id'] for x in data])
-		if data[0]['projectname']=='knutsen': # if track_assets_on=='Sequence'
+		if data[0]['projectname'] in ('knutsen','elias'): # if track_assets_on=='Sequence'
 			SHITTY_HACK = """
 			    SELECT Asset.id AS asset_id,
 			           Asset.code AS asset_code,
@@ -1060,8 +1060,9 @@ class SeqTab_Linked_Assets(EntityTab):
 
 	def load(self, data):
 		# VERSION TAB REFACTOR THIS, MAN!
-		if data[0]['projectname']=='knutsen': # if track_assets_on=='Sequence'
-			raise Exception('not on knutsen')
+		if data[0]['projectname'] in ('knutsen','elias'): # if track_assets_on=='Sequence'
+			raise Exception('not on knutsen/elias')
+
 		ids = map(str, [x['id'] for x in data])
 		SHITTY_HACK	= """
 	        SELECT Asset.id AS asset_id,
@@ -1157,13 +1158,14 @@ class LinkedTasksTab(EntityTab):
 		self.__debug('')
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/LinkedTasksTab'
 		self.__debug(self._WIDGETNAMEX)
-
+		self._last_loaded_data = None # 2.6.6
 		super(LinkedTasksTab, self).__init__(parent, 'Task', config_page,
 				                             initialView='gridView', sortBy='SORT_FIELD')
 
 	def load(self, data):
 		# todo: move these queries to reader, and use new style api.find
 		self.__debug(self._WIDGETNAMEX)
+		self._last_loaded_data = data # 2.6.6
 		from qshot.sql.model import Task, _or
 
 		ids = [e['id'] for e in data]
@@ -1463,7 +1465,7 @@ class ProjectUsersTab(_base):
 
 		# build the BASIC version of the user page. This is so hacky that it hurts
 		self.content = ProjectUserTabGui(self, **kwargs)
-		self.content.build()
+		self.content.build(subtabNameHack=True)
 
 		layout = QtGui.QVBoxLayout(self)
 		self.setLayout(layout)

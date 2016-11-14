@@ -249,13 +249,6 @@ class EntityPage_Gui(object):
 ##		                               self.config_page['name']+'/sidePanel/splitter_center')
 ##		return tabWidget
 
-	"""
-	2.5:
-		if self.projectname =='elias'\
-		   and self.page_type=='Shot':
-			SCRATCH.addScreenplayTab(self, TAB)
-	"""
-
 
 	def _buildSidePanel(self):
 		self.__log.debug('')
@@ -285,7 +278,7 @@ class EntityPage_Gui(object):
 
 
 	#@qshot.catch_errors # window load will die if initial page fails
-	def build(self):
+	def build(self, subtabNameHack=''):
 		tm = ttm()
 		self.__log.info('Build %sPage' % self.page_type)
 
@@ -294,7 +287,7 @@ class EntityPage_Gui(object):
 		self.main_layoutX.setSpacing(0)
 
 		# add qgrid views
-		self._add_view()
+		self._add_view(subtabNameHack)
 
 		self._build_pagelayout()
 		self.page_layout_widget = self.page_layout
@@ -645,7 +638,7 @@ class EntityPage_Gui(object):
 		return toolbar
 
 
-	def _add_view(self):
+	def _add_view(self, subtabNameHack=None):
 		self.__log.debug('')
 		module = self._get_module(self.projectname, 'grid', entity_grid)
 
@@ -661,6 +654,8 @@ class EntityPage_Gui(object):
 		            modules        = self.config_page['classes2'],
 		            gridConfig     = self.config_page['gridConfig']
 		            )
+		args['gridConfig']['subtabNameHack'] = subtabNameHack
+
 		self.grid = self.GRID = module.Grid(**args)
 		self.GRID.add_view()
 		self.gridLoader = self.GRID.LOADER

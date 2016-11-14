@@ -143,55 +143,55 @@ def openAssetFolders(self, paths=None):
 
 
 def create_assetfiles_folders(rootdir, files_create, force_svn_add=False): # move to asset_commands
-	svn_add = []
 	for entry in files_create:
 		print entry.create()
-		#if row.sourcedata['step'] != 'design':
-		if force_svn_add \
-		   or entry.split('.')[-1] in ('ma','mb', 'xgen','yaml', 'py'):
-			svn_add.append(entry)
+	rootdir.startfile()
+##		#if row.sourcedata['step'] != 'design':
+##		if force_svn_add \
+##		   or entry.split('.')[-1] in ('ma','mb', 'xgen','yaml', 'py'):
+##			svn_add.append(entry)
 
-	if svn_add:
-		#if 'XX' in __file__:
-		rootdir.startfile()
-		try:
-			revision = add_to_svn(svn_add)
-		except ImportError as err:
-			raise ImportError, ('Failed to load Subversion extension. '
-			                    'Please add and commit manually'), sys.exc_info()[2]
-		except Exception as err:
-			raise type(err), ('Adding files to Subversion failed. '
-			                  'Please add and commit manually'), sys.exc_info()[2]
-
-##		else:
-##			import qshot.programs.subversion as qsvn
-##			svnpath = Path(qsvn.__file__).parent / 'svn.py'
-##			#start "" "P:/kongsberg_ics/asset/test/testtt/model"
-##			#C:\qvisten_pipeline\qshot\qshot\programs\subversion\svn.py "Qshot add" P:/kongsberg_ics/asset/test/testtt/model/dev/testtt_model.ma P:/kongsberg_ics/asset/test/testtt/model/testtt_model.mb
-##			#svn = qshot.ROOT +  r"/packages/qsvn/svn.py"
-##			cmd = 'start "" "%s"\n' % rootdir
-##			cmd += '%s "Qshot add" %s' % (Path(qsvn.__file__).parent / 'svn.py', ' '.join(svn_add))
+##	if svn_add:
+##		#if 'XX' in __file__:
+##		rootdir.startfile()
+##		try:
+##			revision = add_to_svn(svn_add)
+##		except ImportError as err:
+##			raise ImportError, ('Failed to load Subversion extension. '
+##			                    'Please add and commit manually'), sys.exc_info()[2]
+##		except Exception as err:
+##			raise type(err), ('Adding files to Subversion failed. '
+##			                  'Please add and commit manually'), sys.exc_info()[2]
 ##
-##			try:
-##				clipboard = QtGui.QApplication.clipboard()
-##				clipboard.setText(cmd)
-##			except:
-##				pass
-##
-##			bat = Path().tempfile(suffix='.bat').write(cmd)
-##			print bat
-##			print cmd
-##			bat.startfile()
-	else:
-		rootdir.startfile()
+####		else:
+####			import qshot.programs.subversion as qsvn
+####			svnpath = Path(qsvn.__file__).parent / 'svn.py'
+####			#start "" "P:/kongsberg_ics/asset/test/testtt/model"
+####			#C:\qvisten_pipeline\qshot\qshot\programs\subversion\svn.py "Qshot add" P:/kongsberg_ics/asset/test/testtt/model/dev/testtt_model.ma P:/kongsberg_ics/asset/test/testtt/model/testtt_model.mb
+####			#svn = qshot.ROOT +  r"/packages/qsvn/svn.py"
+####			cmd = 'start "" "%s"\n' % rootdir
+####			cmd += '%s "Qshot add" %s' % (Path(qsvn.__file__).parent / 'svn.py', ' '.join(svn_add))
+####
+####			try:
+####				clipboard = QtGui.QApplication.clipboard()
+####				clipboard.setText(cmd)
+####			except:
+####				pass
+####
+####			bat = Path().tempfile(suffix='.bat').write(cmd)
+####			print bat
+####			print cmd
+####			bat.startfile()
+##	else:
+##		rootdir.startfile()
 
 
 
-def add_to_svn(svn_add):
-	import qshot.programs.subversion.svn as svn
-	client = svn.Client()
-	client.add_commit(svn_add, 'Qshot')
-	return client.commit(svn_add, 'Qshot')
+##def add_to_svn(svn_add):
+##	import qshot.programs.subversion.svn as svn
+##	client = svn.Client()
+##	client.add_commit(svn_add, 'Qshot')
+##	return client.commit(svn_add, 'Qshot')
 
 
 def create_assetfiles(widget, rows, create_rootdir=False, error_callback=None):

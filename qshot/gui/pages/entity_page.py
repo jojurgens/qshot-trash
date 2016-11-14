@@ -433,6 +433,10 @@ class EntityPage(object):
 
 
 	def sourceDataX(self, grid=None):
+		if not self.ENTITY_LIST2:
+			assert not self.GRID.ENTITY_LIST2
+			assert not self.CONTROLLER.DATA
+			return None
 		id_grid = id(self.ENTITY_LIST2)
 		id_page = id(self.GRID.ENTITY_LIST2)
 		id_cont = id(self.CONTROLLER.DATA.sourceData)
@@ -1222,7 +1226,7 @@ class EntityPage(object):
 		self._loadlog('EntityPage._initialLoad')
 		if self.page_type==qshot.ASSETFILE \
 		   and 'qshot.gui.main_pages.PageManager' in str(self.widget.parent()):
-			print 'Gallery load - ugliest hack of the week'
+			warnings.warn('Gallery load - ugliest hack of the week')
 			self.loadManager.megaLoad(None, projectname=self.projectname,
 			                          caller='_initialLoad()',
 			                          load_secret='sdojwsdjs1')
@@ -1397,7 +1401,7 @@ class EntityPage(object):
 					self.GUI.subTabParent().reloadGrid()
 
 			else:
-				self.GRID.inject_update_records(key, changed_records)
+				self.GRID.inject_update_records(key, changed_records, highlight=True)
 
 
 		elif what == 'create_xsheet':

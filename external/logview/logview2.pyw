@@ -261,8 +261,6 @@ class LoggerModel(QtCore.QAbstractItemModel):
 
 
 
-
-
 class LogRecordModel(QtCore.QAbstractTableModel):
 	"""Model for the main log output view"""
 	# jj: use different color schemes for dark and standard gui
@@ -278,7 +276,8 @@ class LogRecordModel(QtCore.QAbstractTableModel):
 		logging.DEBUG:   ROW_COLORS['debug'],
 		logging.WARNING: ROW_COLORS['warning'],
 		#logging.ERROR: QtGui.QColor(255, 192, 192),
-		logging.CRITICAL: ROW_COLORS['critical']
+		logging.CRITICAL: ROW_COLORS['critical'],
+		'yellow': ROW_COLORS['warning'][DARK],
 	}
 	# /jj
 
@@ -325,7 +324,13 @@ class LogRecordModel(QtCore.QAbstractTableModel):
 ##					logger.exception('Error')
 
 			elif role == Qt.BackgroundColorRole:
-				result = self.background_map.get(record.levelno)
+				viscols = [c for c in self._columns if c.visible]
+				col = viscols[index.column()]
+				v = getattr(record, col.name)
+				if col.name=='time_passed' and v > 0.1:
+					result = self.background_map['yellow']
+				else:					
+					result = self.background_map.get(record.levelno)
 
 			elif role == Qt.TextColorRole:
 				# buynch of hacky jj color stuff

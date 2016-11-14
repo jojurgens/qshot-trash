@@ -97,20 +97,25 @@ def update(tasks,
            artist     = NULL,
            code       = NULL,
            bid_days   = NULL,
-           duration   = NULL,
+           days_adjust= NULL,
+           duration   = NULL,  # 48471 deprecate Task.duration/duration_str
+           duration_str = NULL,# 48471 deprecate Task.duration/duration_str
            progress   = NULL,
            worked     = NULL,
            start_date = NULL,
            due_date   = NULL,
 
            custom_task= False,
-           duration_str = NULL,
            user_records = None,
            commit = True,
            **values):
 	'''Helper function for updating multiple tasks with the same values at once.'''
 	if duration_str is not NULL:
 		raise qshot.ArgumentError('Deprecated argument: duration_str')
+
+	if not isinstance(status, basestring) and status not in (NULL, None,-1, qshot.NULL):
+		# 2.6.4 bug
+		raise TypeError('status')
 
 	tm = time.time()
 	if not isinstance(tasks, (list, tuple)):

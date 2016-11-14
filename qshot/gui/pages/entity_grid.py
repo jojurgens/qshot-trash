@@ -75,7 +75,9 @@ class Grid(entity_grid_inject.GridInject):
 		self.LOADER._afterLoad(*args, **kwargs) # temp rerouting
 
 	def add_view(self):
-		self.__debug('')
+		tm = time.time()
+		parentName = getattr(self._DADDY, '_NAME', str(self._DADDY))
+		self.__debug('Start adding Qgrid to %s' % parentName)
 		if 'columns' in self.modules and callable(self.modules['columns']):
 			columnClass = self.modules['columns']
 		else:
@@ -93,7 +95,7 @@ class Grid(entity_grid_inject.GridInject):
 		                                parent = self._parent_widget,
 		                                classes = self.modules,
 		                                columnConfig = colConfig.columns,
-		                                subtabNameHack = self._subtabNameHack,
+		                                #subtabNameHack = self._subtabNameHack,
 		                                **self.gridConfig)
 		self._views = self.CONTROLLER.viewManager
 

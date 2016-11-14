@@ -271,10 +271,7 @@ class GuiConfig(object):
 			if hasattr(self._parent, 'project'):
 				SAVE['initial_project'] = (self._parent.project['code']
 				                           if self._parent.project else '')
-
-			if self._parent._unMaximisedSize:
-				self._parent.hide()
-				self._parent.toggleMaximize()
+ 
 		SAVE['main_window']['geometry'] = self._parent.saveGeometry()
 		SAVE['main_window']['state'] = self._parent.saveState(1)
 

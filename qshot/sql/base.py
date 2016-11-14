@@ -764,7 +764,6 @@ class Base(object):
 		return value
 
 
-
 class EntityBase(Base):
 	_auto_set_code = True
 	_force_project = False
@@ -835,6 +834,7 @@ class EntityBase(Base):
 	@property
 	def thumbnail(self):
 		return extract_thumbnail(self._thumbnail)
+
 
 import qshot.config as qconfig
 def extract_thumbnail(thumbnail_string, force=False):

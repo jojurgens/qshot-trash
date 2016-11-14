@@ -279,8 +279,8 @@ class QCodeEdit(QtGui.QPlainTextEdit):
         self.__fileEncoding = encoding
         try:
             self.setPlainText(content)
-        except:
-            pass
+        except Exception as err:
+            self.setPlainText(repr(err))
         self.dirty = False
 
     @QtCore.Slot()

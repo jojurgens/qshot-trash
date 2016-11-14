@@ -349,7 +349,7 @@
                 <bool>true</bool>
                </property>
                <attribute name="buttonGroup">
-                <string>buttonGroup_2</string>
+                <string notr="true">buttonGroup_2</string>
                </attribute>
               </widget>
              </item>
@@ -362,7 +362,7 @@
                 <bool>false</bool>
                </property>
                <attribute name="buttonGroup">
-                <string>buttonGroup_2</string>
+                <string notr="true">buttonGroup_2</string>
                </attribute>
               </widget>
              </item>
@@ -553,6 +553,13 @@
                 </layout>
                </item>
               </layout>
+             </item>
+             <item>
+              <widget class="QCheckBox" name="prefix_dirname">
+               <property name="text">
+                <string>Add Parent Folder's Name  to File Name</string>
+               </property>
+              </widget>
              </item>
              <item>
               <widget class="QWidget" name="widget_outputDir" native="true">

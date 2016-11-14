@@ -64,13 +64,20 @@ class GridLoader(object):
 		else:
 			self._current_filters = filters
 
+		# 2.6.6
+		"""# why the hell did this suddenly happen 2016-01-13
+		if isinstance(filters, dict):
+			filters.pop('uid', None)
+		if filters  and filters == {'custom_search_filter': False, 'text_search': u''}:
+			self.DADDY.clear()
+			return
+		"""
 		# Save current row selection and clear grid and subtabs
 		self._beforeLoad(clear=clear,
 		                 maintain_selection = maintain_selection,
 		                 clear_subtabs = clear_subtabs,
 		                 select_rows = select_rows)
 
-		# timing
 		# SEQ TASKS 2.6.5
 		"""
 			if self.page_type == 'Sequence':
@@ -94,6 +101,14 @@ class GridLoader(object):
 			                        caller = caller,
 			                        load_secret = load_secret,
 			                        loadObject = loadObject)
+
+			# 2.6.6
+			"""
+				seq_has_tasks = self.APP.dbconfig.get_projects_with('sequence_has_tasks', True)
+				if self.projectname in seq_has_tasks: # dbconfig
+					# bug 8986: Sequence task query is very slow if the sequences have no tasks! 2014-05-02
+					entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])#, 'versions'
+			"""
 
 		else:
 			TITS = _TM()
@@ -290,11 +305,11 @@ class GridLoader(object):
 					#else:
 					#	location['id'] =
 					#dict((x['id'], x['code']) for x in data if x['type']=='set')
-					if self.projectname=='solan3':
+					if self.projectname.startswith('solan'):
 						for sn in CONFIG.SOLAN3_PUPPET_COUNT:
 							puppets[sn][id] = sn in shortnames
 
-				if self.projectname=='solan3':
+				if self.projectname.startswith('solan'):
 					for sn, values in puppets.items():
 						self.parent.inject_column(sn, values)
 
@@ -304,13 +319,14 @@ class GridLoader(object):
 
 			assets = read.shot_fetch_assets(entity_list, inject_assets_callback)
 
-		if entity_type=='Asset' and self.projectname in ('solan2', 'solan3', 'hakkebakke'):
-			def callback(data):
+		if entity_type=='Asset' \
+		   and self.projectname in ('elias','solan','solan1','solan2','solan3','knutsen','odd'):
+			def inject_shot_count_callback(data):
 				for col, values in data.items():
 					if col in self.parent.CONTROLLER.COLUMNS.getColumnNames():
 						self.parent.inject_column(col, data[col])
 				self.parent.CONTROLLER.signal_delayedLoad.emit('shot_count', data)
-			assets = read.asset_fetch_shotcount(entity_list, callback)
+			assets = read.asset_fetch_shotcount(self.projectname, entity_list, inject_shot_count_callback)
 
 
 	def _instaLoadTasks(self):
@@ -545,6 +561,9 @@ class GridLoader(object):
 					print 'data mismatch after clear'
 			else:
 				grid.CONTROLLER.clear()
+				#2.6.6# 2016 this so goddamn buggy. poor coding from 2014
+				# self.DADDY.ENTITY_LIST2 is property method
+				##self.ENTITY_LIST2 = grid.CONTROLLER.DATA.sourceData
 			return
 
 		tm = time.time()

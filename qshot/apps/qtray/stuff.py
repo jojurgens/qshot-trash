@@ -122,25 +122,26 @@ def rv(x32, revolver=False):
 
 
 def adobe_cc(parent):
-	PASSWORD = 'kn4o9skn4o9s' # now, that's security for you
-	from qshot.qt import QtGui
-	dlg = QtGui.QDialog(parent)
-	w = QtGui.QWidget()
-	lb = QtGui.QLabel('Log in with it@qvisten.no\nPassword:')
-	l = QtGui.QVBoxLayout(w)
-	dlg.setLayout(l)
-	t = QtGui.QLineEdit(PASSWORD)
-	b = QtGui.QPushButton('Copy')
-	def copyPassword(*x):
-		clip = QtGui.QApplication.clipboard()
-		clip.setText(PASSWORD)
-		dlg.close()
-	b.clicked.connect(copyPassword)
-	l.addWidget(lb)
-	l.addWidget(t)
-	l.addWidget(b)
-	dlg.show()
-	return dlg
+	import webbrowser
+	webbrowser.open_new_tab('http://qwiki/index.php?title=Adobe_CC')
+##	PASSWORD = 'kn4o9skn4o9s' # now, that's security for you
+##	from qshot.qt import QtGui
+##	dlg = QtGui.QDialog(parent)
+##	w = QtGui.QWidget()
+##	lb = QtGui.QLabel('Log in with software@qvisten.no\nPassword:')
+##	l = QtGui.QVBoxLayout(w)
+##	dlg.setLayout(l)
+##	t = QtGui.QLineEdit(PASSWORD)
+##	b = QtGui.QPushButton('Copy')
+##	def copyPassword(*x):
+##		clip = QtGui.QApplication.clipboard()
+##		clip.setText(PASSWORD)
+##		dlg.close()
+##	b.clicked.connect(copyPassword)
+##	l.addWidget(lb)
+##	l.addWidget(t)
+##	l.addWidget(b)
+##	dlg.exec_()
 
 
 def kill_all_rvs(*x):

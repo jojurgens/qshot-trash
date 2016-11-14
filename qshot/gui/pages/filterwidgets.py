@@ -137,6 +137,7 @@ class ClearableComboWidget(QtGui.QWidget):
 		self._labelText = labelText
 		self._checkableCombo = checkableCombo
 
+		# 2.6.6 self._checkableCombo = labelText in ('Puppet','Prop')#,'Animator','Unit','Shoot Week')
 		self._debug2("ClearableComboWidget '%s'" % labelText)
 		objectName = 'ClearableComboWidget(%s)' % labelText
 		self.setObjectName(objectName)

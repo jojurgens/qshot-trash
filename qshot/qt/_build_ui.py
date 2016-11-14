@@ -94,7 +94,6 @@ class ''' + script[1]
 
 			code.append(line)
 	code = '\n'.join(code)
-	code = code.replace('../S:/pipeline/qScripts/qScripts_jj2/qscripts/packages/', '../../../')
 
 	FILE = open(py, 'w')
 	FILE.write(code)

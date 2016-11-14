@@ -193,7 +193,8 @@ def setGroupingNEW(self, grouping_NEW_CONFIG, caller):
 
 	if hasattr(self, 'viewManager'):
 		if self.viewManager.currentViewType in ('cardView', 'boxView'):
-			raise Exception('booga booger')
+			#raise Exception('booga booger')
+			return
 
 	if grouping_NEW_CONFIG == 'turnOffMotherFucker':
 		self.savedSettings._setGrouingBooba(False)#'grouping2016'] = None

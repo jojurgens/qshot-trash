@@ -30,7 +30,7 @@ class GridInject(object):
 			row  = rows_by_id[int(ID['id'])]
 			cell = row.rowGet(key)
 			if cell:
-				cell.inject(value, self.model())
+				cell.cellInject(value, self.model(), False, False)
 
 
 ##	def __INJECT_NEW_PROJECT_LALALA(self, new):
@@ -118,6 +118,7 @@ class GridInject(object):
 			else:
 				rows_by_id     = dict((int(e['id']['value']),e) for e in grid.data())
 
+			log_inject = True
 			for ID, key, value in changed:
 				if not isinstance(ID, (int, long)):
 					ID = ID['id']
@@ -134,7 +135,8 @@ class GridInject(object):
 				row  = rows_by_id[int(ID)]
 				cell = row.rowGet(key)
 				if cell:
-					cell.inject(value, self.model())
+					cell.cellInject(value, self.model(), False, log_inject)
+					log_inject = False
 
 		if detailsTabGrid:
 			# goddamn cheap bugfix for loading thumbnails in secondary grid
@@ -170,7 +172,7 @@ class GridInject(object):
 		# Make dict TaskEnity's, keyed by id
 		saved_tasks = dict((t['id'], t) for t in saved_tasks)
 
-		# Inject values into existing tasks
+		log_inject = True
 		for e in self.CONTROLLER.sourceData():
 			entity_tasks = e['tasks']
 
@@ -191,16 +193,16 @@ class GridInject(object):
 					if cell.__class__.__name__ == 'PlaceHolderCell': # fastgrid
 						raise TypeError('PlaceHolderCell')
 
-					# Inject the updated task into grid cells for tasks that already exist
-					# What if they're lazy (PlaceHolderCell)
-					cell.inject(t, self.model(), highlight=False)
+					# Inject the updated task into grid, and highlight if
+					# more than one is being updated
+					cell.cellInject(t, self.model(), highlight=highlight,
+					                log_inject=log_inject)
+					del(saved_tasks[t['id']])
+					log_inject = False
 
-					if len(saved_tasks)>1:
-						# If updating more than one row, color highlight the cells
-						cell.highlightCell(self.model(), duration=0.5, blockSignals=True)
-					del(saved_tasks[t['id']], t, row, cell, )
 
 			# look for any new tasks
+			log_inject = True
 			displayed_tasks = [t['id'] for t in e['tasks']]
 
 			for t in saved_tasks.values():
@@ -214,7 +216,9 @@ class GridInject(object):
 					# Get cells eagerly - which shouldnt be necessary, but
 					# too much hassle otherwise
 					cell = row.rowGetCell('task:'+step, eager=True)
-					cell.inject(t, self.model())
+					cell.cellInject(t, self.model(), highlight=highlight,
+					                log_inject=log_inject)
+					log_inject = False
 
 		# hakke hack - also update date column - don't remember why
 		if key.startswith('str'):
@@ -237,6 +241,7 @@ class GridInject(object):
 			qshot.PRINT('WARNING 8751: Controller data mismatch', dev=True)
 			self.__log.warn('8751: Controller data mismatch')
 
+		log_inject = True
 		for record in records:
 			if isinstance(sourceData, list):
 				entity = [e for e in sourceData if e['id']==record['id']][0]
@@ -251,7 +256,9 @@ class GridInject(object):
 				entity[colname] = record[colname]
 				cell = row.rowGet(colname)
 				if cell:
-					cell.inject(record[colname], self.model(), highlight=highlight)
+					cell.cellInject(record[colname], self.model(), highlight, log_inject)
+					log_inject = False
+
 
 				if update_others:
 					# Look for any other cells that may have changed and update those.
@@ -260,22 +267,27 @@ class GridInject(object):
 					# cut_in/out>cut_length)
 					# Note that we're only highlighting the cell that was explictely
 					# altered; not those that may be updated automatically.
+					if colname=='sec_per_day':
+						if row.get('anim_days'):
+							row.get('anim_days').clear()
 					for c in self.columns().getColumnNames():
 						if c in entity and c in record\
 						   and entity[c] != record[c]:
 							cell = row.rowGet(c)
 							if cell and cell._columnConfig.datatype in ('thumbnail','filmstrip'):
 								continue
-							cell.inject(record[c], self.model(), False)
+							cell.cellInject(record[c], self.model(), highlight, log_inject)
 							entity[c] = record[c]
+
 
 ##		if colname == 'tagstr':
 ##			txt = [x[colname] for x in records]
 ##			text = u', '.join(txt)
 ##			self.show_info_pXopup(text, closable=True)
 
-	def _inject_versiondata(self, row, version):
-		self.__log.debug('_inject_versiondata')
+	def _inject_versiondata(self, row, version, log_inject=False):
+		if log_inject:
+			self.__log.debug('_inject_versiondata')
 		try:
 			if version:
 				for k, cell in row.items():
@@ -325,6 +337,7 @@ class GridInject(object):
 
 		rows_by_id = dict((row.rowGetCellValue('id'), row) for row in self.data())
 
+		log_inject = True
 		for ent in self.ENTITY_LIST2:
 			CODE, id =  ent['code'], ent['id']
 			assert not isinstance(ent, dict)
@@ -396,13 +409,31 @@ class GridInject(object):
 			   and ent['entity_type'] != 'Take':
 				# grouping trouble #4934
 				version = data.get(id, [])
-				cell.inject(version)
+				cell.cellInject(value, self.model(), highlight, log_inject)
 				if CONFIG.VERSIONS_IN_SHOTLIST:
-					self._inject_versiondata(row, version)
+					self._inject_versiondata(row, version, log_inject=log_inject)
 			elif ent['entity_type'] == 'Take':
 				# THIS IS BROKEN - or is it?
-				cell.inject_take_shitbang(data.get(id, []))
+				cell.inject_take_shitbang(data.get(ID, []), log_inject=log_inject)
 
+			# Normally logging only the first call to inject methods
+			log_inject = False
+
+		""" 2.6.6
+				if key=='tasks':
+				# inject the task values into each task cell. The display_value
+				# will only be set when requested by a delegate, but we need to
+				# set the value, in order for the sorting and grouping to work
+				row['tasks'] = value
+				for task in row['tasks']:
+					taskcell = row.get('task:'+task['step'])
+					if taskcell:
+						if log_inject:
+							self.__debug('inject task')
+						taskcell.set_data(task)
+			else:
+				cell.cellInject(value, self.model(), highlight, log_inject)
+		"""
 		self._emit_layoutChanged()
 		self.CONTROLLER.signal_injectedColumn.emit(key, data)
 

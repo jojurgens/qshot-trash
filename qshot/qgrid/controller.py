@@ -10,6 +10,7 @@ import qshot.config as QCONFIG
 import qshot.configg.gui as _guiConfig
 
 import config as _qgrid_config
+import qshot._compat as compat
 import view as _qgrid_view
 import view_manager as _view_manager
 import model as _qgrid_model
@@ -120,9 +121,10 @@ class Controller(QtCore.QObject):
 		         parent = None,
 		         classes = None,
 		         name='',
+		         subtabNameHack = None,
 		         app_id = None,
 	             app_id_REFACTOR_2015 = None,
-	             MEGA = None,
+		         MEGA = None,
 		         data = None,
 		         columnConfig = None,
 	             config_page = None,
@@ -139,7 +141,8 @@ class Controller(QtCore.QObject):
 		         acceptDropXXX = False,
 		         enableDragXXX =  False,
 	             enableGrouping = True,
-	             grouping_NEW_CONFIG = None,
+		         grouping_NEW_CONFIG = None,
+		         defaultGrouping = None,
 		         thumbnailRatio = 1,
 
 		         alternatingRowColors = _qgrid_config.delegate_defaults['alternatingRowColors'],
@@ -151,8 +154,8 @@ class Controller(QtCore.QObject):
 		         maximumRowHeight     = None,
 		         rowHeight            = None,#_qgrid_config.delegate_defaults['minimumRowHeight'],
 		         cardWidth            = _qgrid_config.delegate_defaults['cardWidth'],
-	             prettyBlue           = False,
-	             #forceRowHeight       = None,
+		         prettyBlue           = False,
+		         #forceRowHeight       = None,
 
 		         # grid delegate
 		         showHorizontalLines  = _qgrid_config.delegate_defaults['showHorizontalLines'],
@@ -163,19 +166,18 @@ class Controller(QtCore.QObject):
 		         showBottomBorder     = True,
 
 		         colors = None, # not implemented
-	             dark = True,
+		         dark = True,
 	             focusShit = True,
 
 		         lazy = False,
 
-	             # SWALLOW
+		         # SWALLOW
 	             columnWidth_overrideShitbang = qshot.NULL,
 	             alwaysHideColumns = qshot.NULL,
 	             overrides = qshot.NULL,
 		         fiskeFett = qshot.NULL,
-
-
-	             **swallow
+		         # compat
+		         focusShit = False
 		         ):
 		self.__debug('')
 ##		#if app_id            not in ('', None, qshot.NULL): raise qshot.ArgumentError('app_id')
@@ -210,6 +212,9 @@ class Controller(QtCore.QObject):
 			app_id_REFACTOR_2015
 		self._app_id_REFACTOR_2015 = app_id_REFACTOR_2015
 		self._name = name
+		self._subtabNameHack = subtabNameHack
+		self.gridView = None
+		self.boxView = None
 		self._widgets = {'viewButtons': None,
 		                 'toolBar': None}
 
@@ -220,7 +225,8 @@ class Controller(QtCore.QObject):
 			'hasCards':   True,
 ##			'hasBoxes':   True,
 			'enableGrouping':  enableGrouping,
-		    'grouping_NEW_CONFIG': grouping_NEW_CONFIG,
+			'grouping2016': grouping_NEW_CONFIG,
+			'defaultGrouping': defaultGrouping,
 			'sortable':   False,
 			'editable':   None,
 		    'config_page':config_page,
@@ -237,16 +243,16 @@ class Controller(QtCore.QObject):
 				'showVerticalLines': showVerticalLines,
 				'minimumColumnWidth': minimumColumnWidth,
 				'minimumRowHeight': minimumRowHeight,
-		        'maximumRowHeight': maximumRowHeight,
+				'maximumRowHeight': maximumRowHeight,
 				'rowHeight': rowHeight or minimumRowHeight,
 				'showGridLines': showGridLines,
 				'showColumnBorders': showColumnBorders,
 				'showTree': showTree,
 				'showBottomBorder': showBottomBorder,
-		        'prettyBlue': prettyBlue,
+				'prettyBlue': prettyBlue,
 			}
 		}
-		self.savedSettings = self.getSavedSettings()
+		self.savedSettings = compat.SavedSettings(self)
 		self._initialLoadDone = False
 
 		self.args = {
@@ -291,6 +297,10 @@ class Controller(QtCore.QObject):
 		self.__debug('')
 		tm = time.time()
 
+		self.gridView = None
+		self.boxView = None
+		self.cardView = None
+
 		self._setupViews(self.parent())
 
 		self.gridView = self.views.gridView
@@ -317,8 +327,8 @@ class Controller(QtCore.QObject):
 
 	def _initColumns(self, columnConfig):
 		self.COLUMNS = self._classes['Columns'](columnConfig, None,
-		                                        self.savedSettings.get('columnOrder'),
-		                                        gridConfig = self.gridConfig)
+				                                self.savedSettings.get('columnOrder'),
+				                                gridConfig = self.gridConfig)
 		isinstance(self.COLUMNS, _qgrid_columns.ColumnList) # wing ide
 
 
@@ -340,15 +350,15 @@ class Controller(QtCore.QObject):
 		)
 
 		model.DATA_EDITED.connect(lambda *x:
-		                          self.emitSignal('Model.DATA_EDITED > Controller.signal_modelDataEdited',
-		                                          self.signal_modelDataEdited, *x))
+				                  self.emitSignal('Model.DATA_EDITED > Controller.signal_modelDataEdited',
+				                                  self.signal_modelDataEdited, *x))
 
 		model.beforeSort.connect(self.beforeSort)
 		model.afterSort.connect(self.afterSort)
 
 		model.DATA_SORTED.connect(lambda *x:
-		                          self.emitSignal('model.DATA_SORTED > Controller.signal_modelSorted',
-		                                          self.signal_modelSorted, *x)) # does nothing
+				                  self.emitSignal('model.DATA_SORTED > Controller.signal_modelSorted',
+				                                  self.signal_modelSorted, *x)) # does nothing
 		if QCONFIG.debugging.modelTest:
 			import _ModelTest
 			_ModelTest.installModelTest(model)
@@ -357,7 +367,7 @@ class Controller(QtCore.QObject):
 
 	def beforeSort(self, numcol, order, initialSort):
 		self._rowSelectionBeforeSort = [x.sourcedata['id'] \
-		                                for x in self.VIEW.getSelected()]
+				                        for x in self.VIEW.getSelected()]
 
 	def afterSort(self, numcol, order, initialSort):
 		self.viewManager.selectRowsById(self._rowSelectionBeforeSort)
@@ -403,7 +413,7 @@ class Controller(QtCore.QObject):
 
 	def selectedData(self):
 		return [x._sourceData_
-		        for x in self.viewManager.currentView.getSelectedItems()]
+				for x in self.viewManager.currentView.getSelectedItems()]
 
 	def __views(): pass
 
@@ -416,7 +426,7 @@ class Controller(QtCore.QObject):
 			controller = self,
 			model = self.MODEL,
 			sortBy = self.getSort(),
-			groupBy = self.grouping(),
+			groupBy = self.savedSettings.grouping(),
 			gridConfig = self.gridConfig, # merge
 		    objectName = self._name
 		)
@@ -430,41 +440,41 @@ class Controller(QtCore.QObject):
 		for view in self.viewManager.views():
 			if QCONFIG.EMIT_DATA:
 				view.signal_selectionChanged_DATA.connect(
-				    lambda *x: self.emitSignal('1250 selectionChanged',
-				                               self.signal_selectionChanged_DATA, *x))
+					lambda *x: self.emitSignal('1250 selectionChanged',
+								               self.signal_selectionChanged_DATA, *x))
 				view.signal_afterSelectionChanged_DATA.connect(
-				    lambda *x: self.emitSignal('1251 afterSelectionChanged',
-				                               self.signal_afterSelectionChanged_DATA, *x))
+					lambda *x: self.emitSignal('1251 afterSelectionChanged',
+								               self.signal_afterSelectionChanged_DATA, *x))
 			if QCONFIG.EMIT_INDEXES:
 				view.signal_selectionChanged_INDEXES.connect(
-				    lambda *x: self.emitSignal('1252 selectionChanged_INDEXES',
-				                               self.signal_selectionChanged_INDEXES, *x))
+					lambda *x: self.emitSignal('1252 selectionChanged_INDEXES',
+								               self.signal_selectionChanged_INDEXES, *x))
 				view.signal_afterSelectionChanged_INDEXES.connect(
-				    lambda *x: self.emitSignal('1253 afterSelectionChanged_INDEXES',
-				                               self.signal_selectionChanged_INDEXES, *x))
+					lambda *x: self.emitSignal('1253 afterSelectionChanged_INDEXES',
+								               self.signal_selectionChanged_INDEXES, *x))
 			if QCONFIG.EMIT_VIEW:
 				view.signal_selectionChanged_VIEW.connect(
-				    lambda *x: self.emitSignal('1254 selectionChanged_VIEW',
-				                               self.signal_selectionChanged_VIEW, *x))
+					lambda *x: self.emitSignal('1254 selectionChanged_VIEW',
+								               self.signal_selectionChanged_VIEW, *x))
 				view.signal_afterSelectionChanged_VIEW.connect(
-				    lambda *x: self.emitSignal('1255 afterSelectionChanged_VIEW',
-				                               self.signal_selectionChanged_VIEW, *x))
+					lambda *x: self.emitSignal('1255 afterSelectionChanged_VIEW',
+								               self.signal_selectionChanged_VIEW, *x))
 
 			view.signal_afterSelectionChanged_delayed.connect(
-			    lambda *x: self.emitSignal('1256 afterSelectionChanged_delayed',
-			                               self.signal_afterSelectionChanged_delayed, *x))
+				lambda *x: self.emitSignal('1256 afterSelectionChanged_delayed',
+						                   self.signal_afterSelectionChanged_delayed, *x))
 
 		vm = self.viewManager
 		vm.gridView.restoreDefaults.connect(lambda *x: self.settingsRestore(*x)) # deprecate? - well, some guis may need it?
 		vm.gridView.signal_setGrouping.connect(
-		    lambda *x: self.setGroupingNEW(caller='gridView.signal', *x))
+			lambda *x: self.setGroupingNEW(caller='gridView.signal', *x))
 		vm.gridView.sig_setTaskGrouping.connect(lambda *x: self.setTaskGrouping(*x))
 		vm.gridView.doubleClicked.connect(
-		    lambda x: self.emitSignal('0225 doubleClicked',
-		                              self.signal_doubleClick, vm.gridView, x))
+			lambda x: self.emitSignal('0225 doubleClicked',
+				                      self.signal_doubleClick, vm.gridView, x))
 		vm.boxView.doubleClicked.connect(
-		    lambda x: self.emitSignal('0226 doubleClicked',
-		                              self.signal_doubleClick, vm.boxView, x))
+			lambda x: self.emitSignal('0226 doubleClicked',
+				                      self.signal_doubleClick, vm.boxView, x))
 
 		self.mainLayout = self.views.mainLayout
 
@@ -472,7 +482,7 @@ class Controller(QtCore.QObject):
 			for view in self.viewManager.views():
 				view.signal_command_view.connect(lambda *x: self.signal_command_view.emit(*x))
 
-		if not self.grouping():
+		if not self.savedSettings.grouping():
 			vm.gridView.hideColumn(' ')
 
 
@@ -582,6 +592,11 @@ class Controller(QtCore.QObject):
 		self.__debug('Controller.updateView > self.views.updateViews(self.MODEL)')
 		self.views.updateViews(self.MODEL)#, modelGroupBy)#, groupBy, sortBy, sortBy_default, sort, **kwargs)
 
+
+		if QCONFIG.VIEW_GROUPING:
+			grouping = self.savedSettings.grouping()
+			if grouping:
+				self.setGroupingNEW(grouping)
 		self.doGroupingShit()
 # onDisplayDataBuilt
 ##		else:
@@ -694,230 +709,81 @@ class Controller(QtCore.QObject):
 	def __grouping__sorting(): pass
 
 	def getSort(self):
+		if 'SORT_FIELD' in self.COLUMNS:
+			self
 		if hasattr(self, 'MODEL'):
 			return self.MODEL.modelSortConfig
 
 		if 'SORT_FIELD' in self.COLUMNS: # AHCK
 			return {'name': 'SORT_FIELD',
-			        'num':  self.COLUMNS.get('SORT_FIELD')['num'],
-			        'direction':Qt.AscendingOrder}
+					'num':  self.COLUMNS.get('SORT_FIELD')['num'],
+					'direction':Qt.AscendingOrder}
 
-		if self.savedSettings.get('sort'):
-			return self.savedSettings['sort']
+		if self.savedSettings.get('sort2016'):
+			return self.savedSettings['sort2016']
 
 		elif self._initialArguments['sortBy']:
 			return {'name': self._initialArguments['sortBy'],
-			        'num':  self.COLUMNS.get(self._initialArguments['sortBy'])['num'],
-			        'direction':Qt.AscendingOrder}
+					'num':  self.COLUMNS.get(self._initialArguments['sortBy'])['num'],
+					'direction':Qt.AscendingOrder}
 		else:
 			for sortKey in ('code', 'name', 'Name'):
 				if sortKey in self.COLUMNS.getColumnNames():
 					colnum = self.COLUMNS.get(sortKey)['num']
 					self.__debug('do initial model sort by %s/%i' % (sortKey,colnum))
 					return  {'name': sortKey,
-					         'num': self.COLUMNS.get(sortKey)['num'],
-					         'direction':Qt.AscendingOrder}
+							 'num': self.COLUMNS.get(sortKey)['num'],
+							 'direction':Qt.AscendingOrder}
 		return {'name':None,
-		        'num': 0,
-		        'direction':Qt.AscendingOrder}
+				'num': 0,
+				'direction':Qt.AscendingOrder}
 
 	def grouping(self):
-		# 2014-08-16 grouping
-		if not hasattr(self, '_grouping'):
-			self._grouping = self.savedSettings.get('group', self.args.get('groupBy'))
-		grouping = self._grouping
-		if grouping:
-			if isinstance(grouping, basestring):
-				grouping = {
-				    'columns': [grouping],
-				    'sortGroups': [['a','asc']],
-				    'sortRows': [['a','asc'], ['b','desc']]
-				}
-			self._grouping = grouping
-		return self._grouping
-
-	def grouping2015(self):
-		# 2014-08-16 grouping
-		if not hasattr(self, '_grouping'):
-			self._grouping = self.savedSettings.get('group', self.args.get('groupBy'))
-		if self._grouping:
-			if isinstance(self._grouping, basestring):
-				self._grouping = [{'code': self._grouping,
-				                   'sortGroupOrder': 'asc',
-				                   'sortRows': ('code', 'asc')}]
-		return self._grouping
-
-	def groupColumns(self):
-		if self.grouping():
-			return self.grouping()['columns']
-		else:
-			return []
-
-
-	def doGroupingShit(self):
-		"""BUG: data is set in different ways when doing initial construction and
-		updating later, so silly grouping shit has to happen in two places"""
-		if self.gridConfig['grouping_NEW_CONFIG']:
-			# is this ever reached?
-			self.setGroupingNEW(self.gridConfig['grouping_NEW_CONFIG'])
-		elif self.savedSettings.get('grouping_NEW_CONFIG'):
-			self.setGroupingNEW(self.savedSettings['grouping_NEW_CONFIG'])
-
+		return self.savedSettings.grouping()
 
 	def setTaskGrouping(self, step, what):
 		self.setGroupingNEW('task:%s/%s'%(step, what))
 
 
+	def refreshGrouping(self): # 2016-11
+		grouping = self.savedSettings.grouping()
+		if not grouping:
+			grouping = self.MODEL.modelGroupBy
+		if not grouping:
+			return
+		self.setGroupingNEW(grouping, 'refreshGrouping')
+
+
 	def setGroupingNEW(self, grouping_NEW_CONFIG, caller=''):
-		self.__debug(str(grouping_NEW_CONFIG))
-		caller += 'Ctr.setGroupingNEW > '
-
-		if not hasattr(self, 'gridView'):
-			# 2014-08-16 grouping: This may be called by viewManager during build,
-			# at which point view doesnt exist yet
-			return
-		if self.viewManager.currentViewType in ('cardView', 'boxView'):
-			return
-
-		if grouping_NEW_CONFIG == 'turnOffMotherFucker':
-			self.gridConfig['grouping_NEW_CONFIG'] = None
-			self.savedSettings['grouping_NEW_CONFIG'] = None
-			self._grouping = None
-			self.model().setGrouping(None)
-			self.gridView.setGroupingOff2(secretArgument=2383823)
-			self.updateView(self.sourceData(), emit_layout_changed=False)
-
-		elif not grouping_NEW_CONFIG and self.model().modelGroupBy: # huh
-			self.gridConfig['grouping_NEW_CONFIG'] = grouping_NEW_CONFIG
-
-			self.model().setGrouping(None)
-			self.gridView.setGroupingOff2(secretArgument=2383823)
-			self.updateView(self.sourceData(), emit_layout_changed=False)
-
-		elif grouping_NEW_CONFIG:
-			if isinstance(grouping_NEW_CONFIG, basestring):
-				grouping_NEW_CONFIG = {
-					'columns': [grouping_NEW_CONFIG],
-					'sortGroups': [['a','asc']],
-					'sortRows': [['a','asc'], ['b','desc']]
-				}
-				self.gridConfig['grouping_NEW_CONFIG'] = grouping_NEW_CONFIG
-
-			self.model().setGrouping(grouping_NEW_CONFIG['columns'][0], caller='')
-			self.gridView.setGrouping(grouping_NEW_CONFIG['columns'][0], secretArgument=2383823)
-			self._grouping = grouping_NEW_CONFIG
+		return compat.setGroupingNEW(self, grouping_NEW_CONFIG, caller)
 
 
 	def __settings(self):pass
 
-
-	def _qsettings(self):
-		if self._app_id_REFACTOR_2015:
-			settings = QtCore.QSettings(*self._app_id_REFACTOR_2015) #qshot.__id__: ('qshot', '2.3.1b')
-		else:
-			print '_app_id_REFACTOR_2015 missing'
-			settings = QtCore.QSettings(*qshot.__id__)# eg ('qshot', '2.3.1b')
-		settings.beginGroup('views:'+self._name)
-		return settings
-
-
-	def getSavedSettings(self):
-		tm = time.time()
-		if self._name=='TaskNotes/bolla': # incompatibility w 2.4
-			settings = {}
-		else:
-			qsettings = self._qsettings()
-			settings = dict((k, qsettings.value(k)) for k in qsettings.allKeys())
-
-		# set defaults if first load
-		settings['columnsHidden']   = settings.get('columnsHidden', [])
-		settings['columnsVisible']  = settings.get('columnsVisible', [])
-
-		if self.APP.page().projectname=='solan3' \
-		   and not settings.get('2.6.3 hide columns hack'):
-			for c in ('dialogue','dialogue_english', 'sched_unit', 'sched_date',
-			          'task:xsheet','play_out','play_in'):
-				if c in settings['columnsVisible']:
-					settings['columnsVisible'].pop(settings['columnsVisible'].index(c))
-					settings['columnsHidden'].append(c)
-			
-		settings['columnsWidth']    = settings.get('columnsWidth', {})
-		settings['grouping_NEW_CONFIG'] = settings.get('grouping_NEW_CONFIG')
-		self.__warn('Read settings in %s seconds' % round(time.time()-tm, 3))
-		return settings
+	@property
+	def name(self):
+		name = 'views:'+self._name
+		if self._subtabNameHack:
+			name += '-subtab'
+		return name
 
 
 	def settingsApply(self, *x): # not sure if and when this is used
 		self.__debug('')
 
 		self.COLUMNS.setColumnsVisibility(self.savedSettings['columnsHidden'],
-		                                  self.savedSettings['columnsVisible'])
+				                          self.savedSettings['columnsVisible'])
 		self.gridView._columnHideHack()
 
 		self.COLUMNS.setColumnsWidth(self.savedSettings['columnsWidth'])
 		self.gridView.setColumnWidths()
 
 
-	def settingsSave(self): # move to qtlib_window
-		self.__debug('write settings to views:'+self._name)
+	def settingsSave(self):
+		self.savedSettings.save()
 
-		if hasattr(self, '_RESTORED_DEFAULTS'):
-			# The user has just restored defaults, so don't write the
-			# current settings over again.
-			self.__debug('Cancel settingsSave')
-			return
-
-		qsettings = self._qsettings()
-
-		if _HEADER_STATE:
-			qsettings.setValue('headerState', self.gridView.header().saveState())
-		else:
-			columnsWidth_current = self.gridView.getColumnWidths().items()
-			columnsWidth_current = dict((k,v) for k,v in columnsWidth_current if v>0)
-			columnsWidth_saved = self.savedSettings.get('columnsWidth', {})
-			columnsWidth_saved.update(columnsWidth_current)
-			for col in self.COLUMNS:
-				if col.saveWidthMinimum \
-				   and columnsWidth_saved.get(col.code, 9999)<col.saveWidthMinimum:
-					columnsWidth_saved[col.code] = col.saveWidthMinimum
-				if not col.saveWidth:
-					columnsWidth_saved.pop(col.code,None)
-
-			qsettings.setValue('currentView',    self.viewManager.currentViewType),
-			qsettings.setValue('columnsWidth',   columnsWidth_saved)
-			qsettings.setValue('columnsHidden',  [c['name'] for c in self.COLUMNS.getHidden()])
-			qsettings.setValue('columnsVisible', [c['name'] for c in self.COLUMNS.getVisible()])
-			qsettings.setValue('columnOrder',    [c['name'] for c in self.gridView.getColumnOrder()])
-			qsettings.setValue('sort',           self.MODEL.modelSortConfig)
-			qsettings.setValue('group',          self.MODEL.modelGroupBy)
-			try:
-				slected = [x.sourcedata['id'] for x in self.VIEW.getSelected()]
-				if all([isinstance(x, (int,long)) for x in slected]):
-					slected = map(int, slected)
-					qsettings.setValue('selected', slected)
-			except Exception as err:
-				print 'Saving grid selection failed:', repr(err)
-
-		qsettings.setValue('grouping_NEW_CONFIG', self.gridConfig['grouping_NEW_CONFIG'])
-		if self._name=='HACK SHIT-Note/HACK SHIT':
-			qsettings.setValue('2.6.2 hack', 'fuck you')
-		qsettings.endGroup()
-
-
-	def settingsRestore(self): #  # deprecate? - well, some guis may need it?
-		'''Triggered by menus.MenuView.restoreDefaults'''
-		self.__debug('')
-##		print 'settings keys:', map(str, self._qsettings().allKeys())
-		self._qsettings().clear()
-		self._RESTORED_DEFAULTS = True
-
-		QtGui.QMessageBox.information(self.views.centralwidget,
-		                              'Restored grid defaults',
-		                              'Restart Qshot to see changes',
-		                              QtGui.QMessageBox.Ok)
-##		if hasattr(self, 'MODEL'):
-##			return self.MODEL.modelGroupBy
-##		return self.savedSettings.get('group', self.args.get('groupBy'))
+	def settingsRestore(self):
+		self.savedSettings.restore()
 
 
 	def __misc_qgrid(): pass
@@ -1016,8 +882,8 @@ class Controller(QtCore.QObject):
 		columns = []
 		for c in columnConfigs:
 			if c.datatype in ('filmstrip','task')\
-		       or c.code in ('version_latest','Summary','Project/Entity','Auth/Date')\
-		       or '_html_summary_' in c.code:
+			   or c.code in ('version_latest','Summary','Project/Entity','Auth/Date')\
+			   or '_html_summary_' in c.code:
 				continue
 			else:
 				columns.append(c)
@@ -1029,15 +895,15 @@ class Controller(QtCore.QObject):
 		if entity_type=='Note':
 			headers, codes = [], []
 			force_columns = [('id','id'),
-		                     ('linked_entity_type', 'Ent.Type'),
-		                     ('link_code', 'Entity'),
-		                     ('author','Author'),
-		                     ('created_at', 'Date'),
-		                     ('step','Step'),
-		                     ('type','Type'),
-		                     ('subject','Subject'),
-		                     ('content', 'Content'),
-		                     ('closed', 'Closed')]
+						     ('linked_entity_type', 'Ent.Type'),
+						     ('link_code', 'Entity'),
+						     ('author','Author'),
+						     ('created_at', 'Date'),
+						     ('step','Step'),
+						     ('type','Type'),
+						     ('subject','Subject'),
+						     ('content', 'Content'),
+						     ('closed', 'Closed')]
 			for c, h in force_columns:
 				codes.append(c)
 				headers.append(h)
@@ -1045,19 +911,19 @@ class Controller(QtCore.QObject):
 		elif entity_type=='Task':
 			headers, codes = [], []
 			force_columns = [('id','id'),
-		                     #('link_code', 'Entity'),
-		                     ('step', 'Step'),
-		                     ('code', 'Name'),
-		                     ('usernames', 'Artist'),
-		                     ('status', 'Status'),
-		                     ('bid_days','Default Days'),
-		                     #('duration','Estimated Days'),
-		                     ('worked', 'Worked Days'),
-		                     ('remaining', 'Remaining Days'),
-		                     ('start_date', 'Start Date'),
-		                     ('due_date', 'Deadline'),
-		                     ('projectname', 'Project'),
-		                     ('link_type', 'Ent.Type'),]
+						     #('link_code', 'Entity'),
+						     ('step', 'Step'),
+						     ('code', 'Name'),
+						     ('usernames', 'Artist'),
+						     ('status', 'Status'),
+						     ('bid_days','Default Days'),
+						     #('duration','Estimated Days'),
+						     ('worked', 'Worked Days'),
+						     ('remaining', 'Remaining Days'),
+						     ('start_date', 'Start Date'),
+						     ('due_date', 'Deadline'),
+						     ('projectname', 'Project'),
+						     ('link_type', 'Ent.Type'),]
 			for c, h in force_columns:
 				codes.append(c)
 				headers.append(h)

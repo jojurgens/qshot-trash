@@ -134,8 +134,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		else:
 			self.details.clear()
 
-		super(Page, self)._afterSelectionChanged_DATA(view, rows,
-		                                              thisSuckerIsCalledByDetailsTab)
+##		super(Page, self)._after_grid_selection_changed_DATA(view, rows,
+##		                                              thisSuckerIsCalledByDetailsTab)
 
 
 	def _startfile(self, what):

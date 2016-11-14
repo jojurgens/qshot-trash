@@ -14,6 +14,7 @@ import time
 import qshot
 import qshot.config as qsconfig
 import qshot.configg.gui as qshot_guiconfig
+import qshot._compat as compat
 
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.color import Color2
@@ -347,6 +348,10 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 ##		if not cell:
 ##			painter.drawText(option.rect, Qt.AlignLeft | Qt.AlignTop,
 ##			                        'Fuck you 389378')
+		if not data['isGroupingRow']:
+			_debug_id = data._rowSourceData.get('ID')
+		else:
+			_debug_id =  'isGroupingRow'
 ##			return
 
 		if item.isGroupingRow: # This must be at beginning of all sizeHint methods
@@ -527,6 +532,24 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 ##			        'rowSelectedDark': self._CACHED_COLORS['rowSelectedDark'].hsvChange(-10, 0, 0),
 					'rowHover':        color.hsvChange(0, 15, -10)
 				})
+		elif data._columnConfig.columnGroup == 'Schedule Estimate':
+			#if 'Shot>sm_schedule' not in self._CACHED_COLORS:
+			color = Color2((49, 66, 55))
+			self._CACHED_COLORS.update({
+				    'Shot>Schedule Estimate': True,
+					'rowLight':        color,
+					'rowDark':         color.hsvChange(0, 0, -5),
+					'rowHover':        color.hsvChange(0, 15, -10)
+				})
+		elif data._columnConfig.columnGroup == 'Puppets':
+			color = Color2((68, 59, 54))
+			self._CACHED_COLORS.update({
+				    'Shot>Puppets': True,
+					'rowLight':        color,
+					'rowDark':         color.hsvChange(0, 0, -5),
+					'rowHover':        color.hsvChange(0, 15, -10)
+				})
+				
 		elif columnCode.startswith('sched_')\
 		   or columnCode.startswith('shoot_')\
 		   or cell._columnConfig.columnGroup == 'Qshot Cut Data':
@@ -782,22 +805,9 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 			dl = self._doc.documentLayout()
 			self._doc.documentLayout().draw(painter, ctx)
 
-
 			#-------------------------------------------------------------------
-			# groupColSummary
-			view = self.parent()
-			header = view.header()
-			item = index.internalPointer()
-			for col, sumValue in item.itemData[0]['groupColSummary'].items():
-				colNum = view.CONTROLLER.COLUMNS.getColNum(col, errors='ignore')
-				if colNum is not None:
-					rect = QtCore.QRect(header.sectionViewportPosition(colNum)-16, 5,
-						                header.sectionSize(colNum), 20)
-
-					pen = QtGui.QPen(QtGui.QColor('grey')) # light if light theme
-					pen.setWidthF(0.6)
-					painter.setPen(pen)
-					painter.drawText(rect, Qt.AlignRight | Qt.AlignTop, str(sumValue)) # col[0] + '.' +
+			compat.delegate_paintGroupSummary(self, index, painter)
+			#-------------------------------------------------------------------
 
 			painter.restore()
 

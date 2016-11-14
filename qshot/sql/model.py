@@ -165,12 +165,35 @@ class Project(_b.EntityBase, DeclarativeBase):
 		return value
 
 	@sq.orm.validates('fps')
-	def _validate_fps(self, key, value): return self._validate_int(key, value)
+	def _validate_fps(self, key, value):
+		return self._validate_int(key, value, set_zero_to_none=True)
 	@sq.orm.validates('size')
-	def _validate_size(self, key, value): return self._validate_int(key, value)
+	def _validate_size(self, key, value):
+		return self._validate_int(key, value, set_zero_to_none=True)
 	@sq.orm.validates('year')
 	def _validate_year(self, key, value):
-		return self._validate_int(key, value)
+		return self._validate_int(key, value, set_zero_to_none=True)
+
+
+	@sq.orm.validates('code')
+	def _validate_code(self, key, value):
+		"""Update ``projectname`` value on all entitities that are linked to this project"""
+		from qshot.sql.schema import SCHEMA
+		import qshot.sql.events as ev
+		events = ev.NO_EVENTS2
+		ev.NO_EVENTS2 = True
+		projectschema = SCHEMA['Project']
+		for key, data in SCHEMA['Project'].items():
+			if key in ('created_by','updated_by'):
+				continue
+			if data['type']=='RelationshipProperty':
+				entities = getattr(self, key)
+				if entities and hasattr(entities[0], 'projectname'):
+					[setattr(x, 'projectname', value) for x in entities]
+					print 'Update projectname on %i %ss' \
+					      % (len(entities), entities[0].entity_type.lower())
+		ev.NO_EVENTS2 = events
+		return value
 
 # ==============================================================================
 
@@ -367,7 +390,11 @@ class Asset(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 	@sq.orm.validates('type')
 	def _validate_type(self, key, value):
-		return value.lower().capitalize()
+		value = value.capitalize()
+		for t in self.tasks:
+			# will this fire a commit?
+			t.asset_type = value
+		return value
 
 
 	@sq.orm.validates('path_root')
@@ -490,11 +517,9 @@ class Computer(_b.EntityBase, DeclarativeBase):
 class Sequence(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	"""Sequences are made up of shots, and (optionally) scenes.
 
-	The Sequence table has only a limited number of unique attributes, including
-	``screenplay`` and ``title``.
-
+	The Sequence table has only a limited number of unique attributes.
 	It also has a number of attributes that *can* be set on a sequence basis,
-	but where it may be preferable to set them on each individdual shot. These
+	but where it may be preferable to set them on each individual shot. These
 	include ``time_of_day``, ``location``, and ``status``.
 
 	Finally, each sequence has several summary attributes that are set automatically
@@ -578,7 +603,7 @@ Scene.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Sequence.id')))
 class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Shot')
 
-	projectname = sq.Column(sq.String(64), nullable=True, info={'abcde':1234})
+	#projectname = sq.Column(sq.String(64), nullable=True)
 	seqname     = sq.Column(sq.String(64), nullable=True)
 	scenename   = sq.Column(sq.String(256),nullable=True)
 	shortname   = sq.Column(sq.String(16), nullable=True)
@@ -630,6 +655,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	sm_moco            = sq.Column(sq.Unicode(1111), default=u'', info={'name': 'Moco'})
 	sm_vfx             = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Vfx notes'})
 	sm_mattepaint      = sq.Column(sq.Unicode(256),  default=u'')
+
 	vfx_chromakey      = sq.Column(sq.Boolean, default=False)
 	vfx_mattepainting  = sq.Column(sq.Boolean, default=False)
 	vfx_backdrop       = sq.Column(sq.Boolean, default=False)
@@ -643,6 +669,9 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	vfx_deflicker      = sq.Column(sq.Boolean, default=False)
 	vfx_5k             = sq.Column(sq.Boolean, default=False)
 
+	sec_per_day        = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled seconds per day'})
+	sched_setup_time   = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled setup time'})
+	sched_light_time   = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled lighting time'})
 	sched_unit         = sq.Column(sq.Integer,  info={'name': 'Scheduled unit'})
 	sched_date         = sq.Column(sq.DateTime, info={'name': 'Scheduled date'})
 	sched_anim         = sq.Column(sq.String(32), default='', info={'name': 'Scheduled anmator'})
@@ -663,7 +692,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	    'exclude': ['_thumbnail','code','created_at','created_by_id','created_by_str',
 	                'cut_duration','cut_in','cut_order','cut_out', 'edit_in','edit_out',
 	                'id','project_id','projectname','retired','shortname','seqname',
-	                'sequence_id','sm_prop_anim','sm_prop_special','sm_puppet','sm_puppet_count',
+	                'sequence_id','sm_puppet_count',
 	                'title','updated_at','updated_by_id','updated_by_str',
 	                'xsheet_audio_offset','xsheet_created'],
 	    'merge': ['description','dialogue','dialogue_english','has_dialogue','location',
@@ -729,6 +758,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		if isinstance(value, (int,long)) and value < 0:
 			value = None
 		return value
+
 
 	@property
 	def seconds(self):
@@ -1181,7 +1211,10 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	@property
 	def note_count(self):
 		if self._note_count:
-			return eval(self._note_count)
+			try:
+				return eval(self._note_count)
+			except:
+				return{}
 		else:
 			return {}
 
@@ -1194,16 +1227,13 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 			self.link_type = entity_type
 		return value
 
-	@sq.orm.validates('duration', 'bid_days', 'worked')
-	def _validate_worked(self, key, value):
-		if isinstance(value, basestring) and ',' in value:
-			return value.replace(',','.')
-		return value
-
-	@sq.orm.validates('worked')
-	def _validate_worked(self, key, value):
-		if isinstance(value, basestring) and ',' in value:
-			return value.replace(',','.')
+	@sq.orm.validates('bid_days', 'days_adjust', 'worked')
+	def _set_days(self, key, value):
+		value = self._validate_float(value)
+		bid_days    = value if key=='bid_days'    else (self.bid_days or 0)
+		days_adjust = value if key=='days_adjust' else (self.days_adjust or 0)
+		worked      = value if key=='worked'      else (self.worked or 0)
+		self.remaining = (bid_days + days_adjust) - worked
 		return value
 
 	@sq.orm.validates('step')
@@ -1233,6 +1263,11 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		if (value or self.status)\
 		   and value != self.status:
 			self.status_changed = dt.datetime.now()
+		return value
+
+	@sq.orm.validates('asset')
+	def validate_asset(self, key, value):
+		self.asset_type = value.type if value else ''
 		return value
 
 
@@ -1703,7 +1738,6 @@ TABLE_IDS = {
     'PublishEvent':  26
 }
 
-_PROJECTABLE = [t for t in TABLES.values() if issubclass(t, _b.ProjectLink_mixin)]
 ##_TABLES_WITH_NOTES = [Asset,
 ##                      Sequence,
 ##                      Scene,

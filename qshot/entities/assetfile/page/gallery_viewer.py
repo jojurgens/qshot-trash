@@ -67,6 +67,9 @@ class MainWindow(imageviewer.MainWindow):
 		#prinxt(num, self.imagePath(num))
 		self.toolbar.setCheckedStatusButton(self.currentEntity['status'])
 		name = os.path.basename(self.imagePath(num))
+		if self.currentEntity['link_code']:
+			name = u'%s: %s' % (self.currentEntity['link_code'], name)
+
 		#self.setWindowTitle(name)
 		if self._qshotWindow:
 			self._qshotWindow.setStatusTip(name)
@@ -77,9 +80,11 @@ class MainWindow(imageviewer.MainWindow):
 		super(MainWindow, self).hideEvent(event)
 		if self._qshotWindow:
 			self._qshotWindow.setWindowTitle(self._qshotWindow._windowTitle)
+			page = qshot._get_app_from_parent(self).page()
 			if self._STATUS_CHANGED:
-				app = qshot._get_app_from_parent(self)
-				app.page().reloadGrid()
+				page.reloadGrid()
+			page.GRID.select_rows_by_id([self.currentEntity['id']],
+			                            emit_selection_changed=True)
 			self._STATUS_CHANGED = []
 
 	def openFile(self, rv=False):
@@ -98,7 +103,7 @@ class MainWindow(imageviewer.MainWindow):
 
 class ToolBar(imageviewer.ToolBar):
 	signal_setStatus = QtCore.Signal(str, int)
-#	signal_set_task_value = QtCore.Signal(dict)
+	signal_set_task_value = QtCore.Signal(dict)
 
 	def build(self):
 		self.setMaximumHeight(30)
@@ -178,7 +183,12 @@ if imageviewer.PARENT_TO_MAIN_WINDOW:
 		qshotWindow = app.window
 		import time;tm = time.time()
 		print('make new ImageViewer')
+
+
 		qshotWindow._imageViewers['gallery'] = None
+
+
+
 		if not qshotWindow._imageViewers['gallery']:
 			imageViewer = MainWindow(qshotWindow, images,
 			                         startAt = startAt,
@@ -187,8 +197,9 @@ if imageviewer.PARENT_TO_MAIN_WINDOW:
 			                         launchNewOnDoubleClick=launchNewOnDoubleClick)
 			imageViewer._attachToMainWindow()
 			qshotWindow._imageViewers['gallery'] = imageViewer
-#			imageViewer.signal_command.connect(
-#			    lambda *x: qshotWindow._command_delegator(*x))
+			imageViewer.toolbar._taskMenu.signal_set_task_value.connect(
+			    lambda x: parent.setTaskStatus(**x))
+
 			print('------------------------IMAGEVIEWER', round(time.time()-tm, 3))
 		else:
 			imageViewer = qshotWindow._imageViewers['gallery']

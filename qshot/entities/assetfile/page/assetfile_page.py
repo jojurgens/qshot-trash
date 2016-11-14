@@ -170,6 +170,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		if entities==qshot.NULL:
 			raise Exception('qshot.NULL')
 
+
+
 		entities2 =	entities # stupid debugging
 
 		entities = self.loadManager.load(**args)

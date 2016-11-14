@@ -124,6 +124,8 @@ class ViewMenu(BaseMenu):
 		columnConfig = clicked_column_name and self.COLUMNS[clicked_column_name] or {}
 		icons = _view_IcOnS
 
+		columnConfig._customHeaderActions(self)
+
 		if hasattr(self.VIEW, 'groupBy'):
 			is_grouped = self.VIEW.groupBy not in ('', None)
 		else:
@@ -500,7 +502,7 @@ class GroupingMenu(BaseMenu):
 		self._debug('')
 		for act in self.actions.values():
 			act.setChecked(False)
-		grouping = self.VIEW.CONTROLLER.grouping()
+		grouping = self.VIEW.CONTROLLER.savedSettings.grouping()
 		if grouping: # needs reworking for multigrouping
 			for colname in grouping['columns']:
 				if colname in self.actions:

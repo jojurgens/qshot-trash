@@ -185,6 +185,8 @@ class Cell(DictMixin):
 		if key in ('value', 'value_display'):
 			self.setCellData()
 			if 'value_display' not in self.__dict__:
+				if self.value == 'deferred_load':
+					return ''
 				self.set_data()
 				raise Exception("self.set_data() did not set the 'value_display' attribute")
 			if key == 'value_display':

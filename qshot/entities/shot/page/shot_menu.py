@@ -524,8 +524,8 @@ class SmFolderButtonMenu(FolderButtonMenu):
 def _projectpaths_from_selected(entity):
 	import qshot.projectpaths.projectpaths as projectpaths
 	projectpaths = projectpaths.ProjectPaths(entity['projectname'],
-                                                  entity['seqname'],
-	                                              entity['code'],
-	                                              #shotdir=entity['path_root']# 39265 custom_shotdir - deprecated in sql.model)
-	                                              )
+	                                         entity['seqname'],
+	                                         entity['code'],
+	                                         #shotdir=entity['path_root']# 39265 custom_shotdir - deprecated in sql.model)
+	                                         )
 	return 	projectpaths

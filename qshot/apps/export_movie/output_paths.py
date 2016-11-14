@@ -1,12 +1,14 @@
 import os
 from qshot.lib.qpath import Path
+from qshot.lib.helpers import str_safe
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = 'mov.output_paths'
 
 import qshot.projectpaths.projectpaths as prp
 import qshot.projectpaths._deprecated
 
-def output_name(prefix, name, ext=''):
+def get_output_name(prefix, item, ext=''):
+	name = item['imseq_name']
 	for x in ('.','_','-'):
 		i = 0
 		while name.endswith(x) and i < 10:
@@ -15,8 +17,8 @@ def output_name(prefix, name, ext=''):
 		while name.startswith(x) and i < 10:
 			name = name[:-1]
 			i += 1
-
 	return prefix + name + ext
+
 
 class OutputPaths(object):
 	__debug = register_logger(_LOGNAME+'.OutputPaths').debug
@@ -33,6 +35,7 @@ class OutputPaths(object):
 	             output_common     = None,
 	             output_dailies    = None,
 	             prefix            = None,
+	             prefix_parentdir = None,
 	             export_movie      = None,
 	             export_audio      = None,
 	             audio_gaps        = None,
@@ -65,7 +68,7 @@ class OutputPaths(object):
 				self.output_parent = True
 
 ##		self.paths = prp.GetImageSequence(self.projectname)
-		if self.projectname != 'PROJECT':		
+		if self.projectname != 'PROJECT':
 			self.paths = prp.ProjectPaths(self.projectname)
 
 		for s in self.shots:
@@ -96,22 +99,27 @@ class OutputPaths(object):
 	def set_imseq_name(self):
 		self.__debug('')
 		for s in self.shots:
-			imseq = s['image_sequence'].split('.%')[0].split('%')[0]
-##			if '#' in imseq:
-##				imseq = Path(imseq.split('#')[0])
-##			elif '#' in imseq:
-##				imseq = Path(imseq.split('#')[0])
-##			else:
-##				imseq = Path(imseq).splitnum()[0]
-##				#s['imseq_name'] Path(imseq).stem
-			#else:
-			s['imseq_name'] = os.path.basename(imseq).replace('-beauty','')
-			#if self.prefix_parentdir:
-			#s['imseq_name'] = imseq.stem.replace('-beauty','')
+			imseq = s['image_sequence']
+			if imseq.ext[1:].lower() in ('mov','mp4','m4v','avi'):
+				name = imseq.stem
+			elif '.%' in s['image_sequence']:
+				name = s['image_sequence'].name.split('.%')[0].split('%')[0]
+			elif '#' in s['image_sequence']:
+				name = s['image_sequence'].name.split('#')[0]
+				#name = s['image_sequence']
+			else:
+				name = imseq.splitnum()[0].name
+				if name.endswith('.'):
+					name = name[:-1]
 
 			# qshot specific
-			if s.get('step') and s['step'] not in s['imseq_name']:
-				s['imseq_name'] += '_' + s['step']
+			if s.get('step') and s['step'] not in name:
+				name += '_' + s['step']
+
+			if self.prefix_parentdir:
+				name = imseq.parent.name + '_' + name
+
+			s['imseq_name'] = name.replace('-beauty','')
 
 
 	def set_audio_paths(self):
@@ -192,7 +200,7 @@ class OutputPaths(object):
 			imseq_parent = self.output_same and Path(imseq).parent or Path(imseq).parent.parent
 			self.data.append({
 		        'output_dir': imseq_parent + self.subdir,
-		        'output_name': output_name(self.prefix, s['imseq_name'], '.mov')
+		        'output_name': get_output_name(self.prefix, s, '.mov')
 		        })
 
 	def _set_common_path(self):
@@ -209,7 +217,7 @@ class OutputPaths(object):
 
 			self.data.append({
 		        'output_dir': common_path + self.subdir,
-		        'output_name': output_name(self.prefix, s['imseq_name'], '.mov')
+		        'output_name': get_output_name(self.prefix, s, '.mov')
 		        })
 
 	def _set_dailies_path(self):
@@ -218,7 +226,7 @@ class OutputPaths(object):
 			name = s.get('name', s['imseq_name'])
 			self.data.append({
 		        'output_dir': dailies + self.subdir,
-		        'output_name': output_name(self.prefix, name, '.mov')
+		        'output_name': get_output_name(self.prefix, s, '.mov')
 		        })
 
 	def _set_custom_path(self):
@@ -226,7 +234,7 @@ class OutputPaths(object):
 			name = s.get('name', s['imseq_name'])
 			self.data.append({
 		        'output_dir': self.output_custom_path or 'Custom output path not set',
-		        'output_name': output_name(self.prefix, name, '.mov')
+		        'output_name': get_output_name(self.prefix, s, '.mov')
 		        })
 
 

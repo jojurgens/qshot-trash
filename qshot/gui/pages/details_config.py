@@ -48,7 +48,7 @@ CONFIG = {
     'f_sm_moco':{
         'hotkey': 'Alt+M',
         'name': 'Camera Move Comments',
-        'help': u'Camera moves',
+        'help': u'Camera move info',
     },
     'f_sm_notes':{
         'hotkey': 'Alt+N',
@@ -58,17 +58,12 @@ CONFIG = {
     'f_sm_prop_anim':{
         'hotkey': 'Alt+O',
         'name': 'Animated Prop list',
-        'help': u'General props',
-    },
-    'f_sm_prop_special':{
-        'hotkey': 'Alt+L',
-        'name': 'Special Prop list',
-        'help': 'Expensive props',
+        'help': u'Assign props to shot',
     },
     'f_sm_puppet':{
         'hotkey': 'Alt+P',
         'name': 'Puppet list',
-        'help': 'List of puppets and puppet properties.',
+        'help': 'Assign puppets to shot',
     },
     'f_sm_rig':{
         'hotkey': 'Alt+R',
@@ -82,7 +77,7 @@ CONFIG = {
     },
     'f_location':{
         'name': 'Location',
-        'help': 'What set to use',
+        'help': 'Which set to use',
     },
     'f_sm_vfx':{
         'hotkey': 'Alt+V',
@@ -249,16 +244,16 @@ MOCO = [w for w in MOCO if w]
 PASSES = ['foreground', 'background', 'checkerboard']
 
 TEXTSEARCH_COLUMNS = [
-    ['Title',     'title'],
-    ['Notes',     'sm_notes'],
-    ['Animation', 'sm_anim'],
-    ['Layers',    'sm_passes'],
-    ['Set Comments', 'sm_set'],
-    ['Puppets',   'sm_puppet'],
-    ['Rig',       'sm_rig'],
-    ['Props',     'sm_prop_anim'],
-    ['Camera',    'sm_camera'],
-    ['Camera Move','sm_moco']
+    ['Title',         'title'],
+    ['Notes',         'sm_notes'],
+    ['Animation',     'sm_anim'],
+    ['Layers',        'sm_passes'],
+    ['Set Comments',  'sm_set'],
+    ['Location',      'location'],
+    ['Camera',        'sm_camera'],
+    ['Camera Move',   'sm_moco'],
+    ['Dialogue Norw', 'dialogue'],
+    ['Dialogue Eng',  'dialogue_english']
 ]
 
 

@@ -232,13 +232,9 @@ class TaskStatusMenu(QtGui.QMenu):
 
 	def setStatus(self, step, status):
 		ent = self._selected
-		app = qshot._get_app_from_parent(self)
-		entity = {'entity_type': ent['link_type'],
-		          'id': ent[ent['link_type'].lower()+'_id']}
-		self.signal_set_task_value.emit({'link_type': ent['link_type'],
-		                                'link_id': ent[ent['link_type'].lower()+'_id'],
-		                                'step': step,
-		                                'status': status.code})
+		self.signal_set_task_value.emit({'step': step,
+		                                 'status': status,
+		                                 'entity': self._selected})
 
 def view(self):
 	debug('')

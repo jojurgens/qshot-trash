@@ -37,6 +37,7 @@ import qshot.qt.darkscheme
 import qshot.qt.tank.debug as qtdb
 
 import delegates
+import columns as _columns
 import menus as qgrid_menus
 
 CHECKBOX_BETA = False
@@ -292,6 +293,10 @@ class DragDropMixin(QtCore.QObject):
 			if sourcedata['entity_type'] == 'Note':
 				mimeData.setData('note_id', sourcedata['id'])
 				mimeData.setText("  ### Please drop this note on a shot ###")
+
+			elif sourcedata.get('movieDrop'):
+				mimeData.setData('movieDrop', str('true'))
+				view_drag_drop.dragFile('movieDrop', {}, slected, mimeData)
 
 			elif sourcedata['entity_type'] == 'Shot':
 				mimeData.setData('shot_id', str(sourcedata['id']))
@@ -1301,6 +1306,7 @@ class ViewBase(DragDropMixin):
 		    'ERRLOG:entities': [x.get('ID') for x in self.CONTROLLER.sourceData()],
 		    'ERRLOG:selected': [x.get('ID') for x in self.CONTROLLER.selectedData()],
 		    'ERRLOG:grouping': self.CONTROLLER.grouping()}
+		return errlog
 
 _CUSTOM_HEADER = False
 _DOUBLE_HEADER = False
@@ -1771,11 +1777,13 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 
 	def columns(self):
-		return self.CONTROLLER.COLUMNS
+		x = self.CONTROLLER.COLUMNS
+		isinstance(x, _columns.ColumnList)
+		return x
 
 
 	def data(self):
-		return self.CONTROLLER.COLUMNS
+		return self.CONTROLLER.COLUMNS # huh
 
 
 	def __columns(): pass
