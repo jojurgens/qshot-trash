@@ -436,6 +436,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 			('dialogue',       'Dialogue Norwegian',
 		                                   'str',       True,   {'hidden': not S12H,
+		                                                         'private': not S12H,
 		                                                         'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
 		                                                         #'html': True,
 		                                                         #'htmlPrepend': '<font-color=red>',
@@ -444,6 +445,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 			('dialogue_english','Dialogue English',
 		                                   'str',       True,   {'hidden': not S12H,
+		                                                         'private': not S12H,
 		                                                         'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
 		                                                         'wordwrap': True}),
 		    ('has_dialogue',  'Dialogue',   'bool',     True,   {'hidden': True,
@@ -455,17 +457,20 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'columnGroup': 'Schedule Estimate'}),
 
 		    ('anim_days',        '',        'float',    False,  {'private': not SM,
+		                                                         'hidden': False,
 		                                                         'cellClass': qgrid.AnimDaysCell,
 		                                                         'columnGroup': 'Schedule Estimate'}),
 
 		    ('sched_setup_time', 'Setup Time','float',  True,   {'private': not SM,
+		                                                         'hidden': True,
 		                                                         'columnGroup': 'Schedule Estimate'}),
 
 		    ('sched_light_time', 'Light Time','float',  True,   {'private': not SM,
+		                                                         'hidden': True,
 		                                                         'columnGroup': 'Schedule Estimate'}),
 
-		    ('sched_unit',      'Unit',     'int',      True,    {'hidden': not S12H,
-		                                                          'private': not S12H,
+		    ('sched_unit',      'Unit',     'int',      True,    {'private': not S12H,
+		                                                          'hidden': True,
 		                                                          'tooltip': ('The unit that the shot is supposed to be shot in. This is set '
 		                                                                      'by Hugo in the TinyBoard Schedule editor'),
 		                                                          'columnGroup': 'Schedule'}),
@@ -490,7 +495,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                                         'edit it manually.'),
 		                                                             'cellClass': qgrid.HideZeroCell,
 		                                                             'columnGroup': 'Schedule'}),
-##		    ('comp_week',       'Week Comp',     'int',      True, {'hidden': True,
+# temp disable
+###		    ('comp_week',       'Week Comp',     'int',      True, {'hidden': True,
 ##		                                                            'private': not SM,
 ##		                                                            'tooltip': ('The week that the comp was finished. This must be set manually'),
 ##		                                                            'cellClass': qgrid.HideZeroCell,
@@ -532,7 +538,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    #version_columns.VersionCountColumn('version_count', 'Count'),
 
 			('sm_notes',    'Breakdown Notes','str',   True,    {'private': not SM,
-		                                                         'hidden': True,
+		                                                         'hidden': not SM,
 		                                                         'showTooltip': True,
 		                                                         'wordwrap': True,
 		                                                         'lineBreaks': True})]
