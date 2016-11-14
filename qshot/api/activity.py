@@ -126,9 +126,9 @@ UPDATE activity SET `group`='take_created' WHERE `name` LIKE 'Created Take%'
 
 """
 
-def create(data):
+def create(data, commit=None):
 	if not isinstance(data, dict):
-		raise TypeError('Activuity data must be dict')
+		raise TypeError('Activity data must be dict')
 	if 'group' not in data or not data['group']:
 		raise qshot.ArgumentError("Activity's group not specified")
 
@@ -145,9 +145,12 @@ def create(data):
 
 	entry = ACTIONS.get(data['group'])
 	if not entry:
-		warnings.warn('Unknown data type: '+data['group'])
+		warnings.warn('Unknown activity type: '+data['group'])
 	activity = Activity(code, **data)
 	activity.add_to_session(commit=True)
+	if commit:
+		activity.commit()
+	return activity
 
 
 def shot_created(projectname=''):
