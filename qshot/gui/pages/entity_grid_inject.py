@@ -132,11 +132,18 @@ class GridInject(object):
 					row_sourceData['_thumbnail'] = value
 				else:
 					row_sourceData[key] = value
+
 				row  = rows_by_id[int(ID)]
-				cell = row.rowGet(key)
+				cell = row.rowGetCell(key)
 				if cell:
-					cell.cellInject(value, self.model(), False, log_inject)
-					log_inject = False
+					if cell._columnConfig.code=='PLACEHOLDER':
+						row.rowSetStillLazyValueHack(ID, key, value)
+					else:
+						if cell.cellInject is None:
+							print cell, 'cellInject is None'
+						else:
+							cell.cellInject(value, self.model(), False, log_inject)
+							log_inject = False
 
 		if detailsTabGrid:
 			# goddamn cheap bugfix for loading thumbnails in secondary grid
