@@ -78,5 +78,5 @@ class ''' + script[1]
 
 
 """
-"C:\Python27\Lib\site-packages\PyQt4\pyrcc4.exe" -o "C:\Users\joju\Documents\_SYNC\qscripts_jj2\qscripts\packages\qshot\qshot_1_6_5\qshot\gui\ui\qshot2_rc.py" "C:\Users\joju\Documents\_SYNC\qscripts_jj2\qscripts\packages\qshot\qshot_1_6_5\qshot\gui\ui\qshot2.qrc"
+"C:\Python2x\Lib\site-packages\PyQt4\pyrcc4.exe" -o "C:\Users\joju\Documents\_SYNC\qscripts_jj2\qscripts\packages\qshot\qshot_1_6_5\qshot\gui\ui\qshot2_rc.py" "C:\Users\joju\Documents\_SYNC\qscripts_jj2\qscripts\packages\qshot\qshot_1_6_5\qshot\gui\ui\qshot2.qrc"
 """

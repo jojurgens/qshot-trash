@@ -128,24 +128,24 @@ A070C009_160409_R10R	15:48:19:23	15:49:16:24	1	24B	409		næ lillebror som klatre
 """
 B024C016_160316_R4OS HN├å 2sk Elma og Filip i det Lillebror faller ned bak dem
 A041C001_160316_R10R HTOT Lillebror sjekker glitter og lener seg bak - faller ut
-A036C015_160315_R10R N├å Far i dialog med Naboen 
+A036C015_160315_R10R N├å Far i dialog med Naboen
 A032C007_160314_R10R HTOT/ TOT front hele gjengen. scenene igjennom
-B024C014_160316_R4OS N├å 2sk Elma og Filip er rett ved kyss i det glitteret forsvinner bak dem. Elma h├©rer lyd. 
-A036C016_160315_R10R N├å Far i dialog med Naboen 
+B024C014_160316_R4OS N├å 2sk Elma og Filip er rett ved kyss i det glitteret forsvinner bak dem. Elma h├©rer lyd.
+A036C016_160315_R10R N├å Far i dialog med Naboen
 A032C005_160314_R10R HTOT/ TOT front hele gjengen. scenene igjennom
 A035C014_160315_R10R HN├å/N├å Far og Lillebror i det Mor g├Ñr. Far h├©rer "eg kjem med Juletre"
 A032C010_160314_R10R HTOT/ TOT front hele gjengen. scenene igjennom
 A032C006_160314_R10R HTOT/ TOT front hele gjengen. scenene igjennom
-B024C013_160316_R4OS N├å 2sk Elma og Filip er rett ved kyss i det glitteret forsvinner bak dem. Elma h├©rer lyd. 
-B024C012_160316_R4OS N├å 2sk Elma og Filip er rett ved kyss i det glitteret forsvinner bak dem. Elma h├©rer lyd. 
+B024C013_160316_R4OS N├å 2sk Elma og Filip er rett ved kyss i det glitteret forsvinner bak dem. Elma h├©rer lyd.
+B024C012_160316_R4OS N├å 2sk Elma og Filip er rett ved kyss i det glitteret forsvinner bak dem. Elma h├©rer lyd.
 A032C008_160314_R10R HTOT/ TOT front hele gjengen. scenene igjennom
-B024C008_160316_R4OS HN├å 2sk Filip og Elma i sofaen. "vil du ha en pute?" glitter daler ned bak dem. 
-B024C009_160316_R4OS HN├å 2sk Filip og Elma i sofaen. "vil du ha en pute?" glitter daler ned bak dem. 
+B024C008_160316_R4OS HN├å 2sk Filip og Elma i sofaen. "vil du ha en pute?" glitter daler ned bak dem.
+B024C009_160316_R4OS HN├å 2sk Filip og Elma i sofaen. "vil du ha en pute?" glitter daler ned bak dem.
 A035C015_160315_R10R HN├å/N├å Far og Lillebror i det Mor g├Ñr. Far h├©rer "eg kjem med Juletre"
 A032C009_160314_R10R HTOT/ TOT front hele gjengen. scenene igjennom
-B024C010_160316_R4OS HN├å 2sk Filip og Elma i sofaen. "vil du ha en pute?" glitter daler ned bak dem. 
-B024C015_160316_R4OS N├å 2sk Elma og Filip er rett ved kyss i det glitteret forsvinner bak dem. Elma h├©rer lyd. 
-B024C011_160316_R4OS N├å 2sk Elma og Filip er rett ved kyss i det glitteret forsvinner bak dem. Elma h├©rer lyd. 
+B024C010_160316_R4OS HN├å 2sk Filip og Elma i sofaen. "vil du ha en pute?" glitter daler ned bak dem.
+B024C015_160316_R4OS N├å 2sk Elma og Filip er rett ved kyss i det glitteret forsvinner bak dem. Elma h├©rer lyd.
+B024C011_160316_R4OS N├å 2sk Elma og Filip er rett ved kyss i det glitteret forsvinner bak dem. Elma h├©rer lyd.
 UPDATES
 """
 
@@ -199,7 +199,7 @@ def create_seqs(matches):
 	prj.commit()
 
 if __name__=='__main__':
-	path = r'c:\qvisten_pipeline\qshot-dev\qshot\apps\csv_import\knerten_takes.csv'
+	path = r'C:\qvisten_pipeline\qshot-dev\qshot\projects\knerten4\knerten_takes.csv'
 	csvtakes_raw = unicode_csv_reader(path, inject_linenumber=True)
 	csvtakes = {}
 	for i, line in enumerate(csvtakes_raw):
@@ -210,7 +210,7 @@ if __name__=='__main__':
 
 
 	import qshot.api as api
-	cache = Path(r'c:\qvisten_pipeline\qshot-dev\qshot\apps\csv_import\knerten_takes.pcl')
+	cache = Path(r'C:\qvisten_pipeline\qshot-dev\qshot\projects\knerten4\knerten_takes.pcl')
 	if cache.exists():
 		dbtakes = cache.read(pickle=True)
 	else:
@@ -236,26 +236,29 @@ if __name__=='__main__':
 	print len(matches), 'matches'
 
 	#UPDATES = []
-	
+
 	from qshot.sql.model import Take
 	new_takes = []
 	for entry in orphans_csv.values():
 		tags = [x.strip() for x in entry['Tags'].split(',') if x]
+		if entry['Circled'] == '1' and 'circled' not in [x.lower() for x in tags]:
+			tags.append('circled')
+		tags = '#'.join(tags).strip()
 		lens= entry['Lens']
 		if lens and not lens.endswith('Summicron') and not lens.endswith('mm'):
 			lens += 'mm'
-		take_data = dict(code        = entry['Tape'],
+		take_data = dict(code        = entry['Scene'] + ' - ' + entry['Tape'],
 		                 name        = entry['Tape'],
-		                 seqname     = entry['Scene'],
+		                 seqname     = '000_ALL_TAKES',
 		                 sequence_id = 2982,
 		                 projectname = 'knerten4',
 		                 project_id  = 1002,
 		                 shotname    = entry['Shot'],
 		                 comment     = entry['Shot Notes'],
 		                 description = entry['Take Notes'],
-		                 tagstr      = '#'.join(tags).strip(),
+		                 tagstr      = tags,
 		                 lens        = lens,
-		                 status      = 'ip',
+		                 status      = 'ip' if 'vfx' in tags.lower() else 'rej',
 		                 cut_in_tc  = entry['Start'],
 		                 cut_out_tc = entry['End']
 		                 )
@@ -266,10 +269,10 @@ if __name__=='__main__':
 		new_takes.append([take_data, take_record])
 
 	for t,t2 in new_takes:
-		print t['code'],t['seqname'], t['tagstr'], '    ',t['description']
+		print t['code'],t['seqname'], t['tagstr'], '    ',t['status']
 
-	import qshot.api.activity as api_activity	
-	act = api_activity.create({'group':'knerten4_takes',
+	import qshot.api.activity as api_activity
+	act = api_activity.create({'group':'knerten4_takes_ALE_import',
 	                           'projectname': 'knerten4',
 	                           'data': [x[0] for x in new_takes],
 	                           'text': 'Create bunch of new takes from from ALE (2016-11-04)',
@@ -277,109 +280,109 @@ if __name__=='__main__':
 	for t1, t2 in new_takes:
 		t2.add_to_session()
 	Take.commit()
-	act = api_activity.create({'group':'knerten4_takes',
+	act = api_activity.create({'group':'knerten4_takes_ALE_import',
 	                           'projectname': 'knerten4',
 	                           'data': [(x[1].id, x[0]) for x in new_takes],
 	                           'text': 'Create bunch of new takes from from ALE (2016-11-04) (after commit)',
 	                           'project_id': 1002})
-	
-	db_seqs = api.find('Sequence', projectname='knerten4').to_dict()
-	missing_seqs = []
-	for code,(takecsv,takedb) in matches.items():
-		if takecsv['Scene'] not in db_seqs:
-			missing_seqs.append(takecsv['Scene'])
-	print sorted(set(missing_seqs))
-	from qshot.sql.model import Project, Sequence
-	prj = Project.find_one(Project.code=='knerten4')
-	for piss in sorted(set(missing_seqs)):
-		seq = Sequence(piss, project=prj, status='rdy')
-		seq.add_to_session()
-		print seq
-	prj.commit()
 
-##		if takecsv['Scene'] != takedb.seqname:
-##			print 'Scene:', code, takecsv['Scene'], '---', takedb.seqname, takedb.sequence_id
-##		
-##		if takecsv['End'] != takedb.cut_out_tc:
-##			print 'end', code, takecsv['End'], '---', takedb['cut_out_tc']
-
-	api.batch_update2(UPDATES,
-	                  batch_update_activity={'group':'knerten4_takes_ALE_import',
-	                                         'projectname': 'knerten4',
-	                                         'text': 'Import description (take comments) column from ALE (2016-11-04)',
-	                                         'project_id': takedb.project_id},
-	                  commit_for_real = True)
-		#if takecsv['Tags']:
-		#	tags = takecsv['Tags'].split(',')
-		#	tags = [x.strip() for x in tags if x.strip()]
-		#	tags = '#'.join(tags).strip()
-		#	if tags != takedb['tagstr']:
-		#		print 'tags:', code, takecsv['Tags'], '---', takedb['tagstr']
-		#
-		#if takecsv['Start'] != takedb.cut_in_tc:
-		#	print 'start:', code, takecsv['Start'], '---', takedb['cut_in_tc']
-		#
-		#if takecsv['End'] != takedb.cut_out_tc:
-		#	print 'end', code, takecsv['End'], '---', takedb['cut_out_tc']
-
-
-
-	map_csv_to_qs = {'Time of Day':   'time_of_day',
-		             'Mood':          'mood',
-		             'sequence':      'code',
-		             'Water Behaviour':'water',
-		             'Scene Name':     'title',
-		             'Location':       '[ignore]',
-		             'Characters':     'assets'
-		             }
-	map_qs_to_csv = dict((v,k) for k,v in map_csv_to_qs.items())
-	merge_column = ['sequence', map_csv_to_qs['sequence']]
-
-	#seqs = map_rows('Sequence', seqs, mapping)
-	seqs = dict((x[merge_column[0]], x) for x in seqs)
-
-	if ASSETS:
-		seq_assets = {}
-		for key, entry in seqs.items():
-			entry['Characters'] = entry['Characters'].strip().replace(',',' ').replace('  ',' ')
-			assetnames = [x.strip().lower() for x in entry['Characters'].split(' ') if x.strip()]
-			print key, assetnames
-			seq_assets[key] = sorted(set(assetnames))
-
-
-	from qshot.sql.model import Sequence, Asset
-	dbseqs = Sequence.find(Sequence.projectname=='elias')
-
-	if ASSETS:
-		dbassets = Asset.find(Asset.projectname=='elias', Asset.type=='char')
-		dbassets = dict((x.code.lower(),x) for x in dbassets)
-		unknown_assets = []
-		for dbseq in dbseqs:
-			merge_value = dbseq[merge_column[1]]
-			asset_records = []#seq_assets[merge_value]
-			if merge_value in seq_assets:
-				for assname in seq_assets[merge_value]:
-					if assname in dbassets:
-						asset_records.append(dbassets[assname])
-					else:
-						print 'MISSING', dbseq.code, assname
-						unknown_assets.append((dbseq.code, assname))
-				print dbseq, seq_assets[merge_value]
-				print asset_records
-				dbseq.assets = asset_records
-		Asset.commit()
-		if unknown_assets:
-			print '\nWARNING: Unknown assets in list:'
-			print '\n'.join('{0}: {1}'.format(*x) for x in  unknown_assets)
-	else:
-		for dbseq in dbseqs:
-			merge_value = dbseq[merge_column[1]]
-			if merge_value in seqs:
-				import_entry = seqs[merge_value]
-				for qs_key in ('title',): # 'time_of_day','mood','water',
-					csv_key = map_qs_to_csv[qs_key]
-					if qs_key in Sequence.columns():
-						csv_value = import_entry[csv_key]
-						print import_entry[merge_column[0]], dbseq, qs_key, csv_value
-						dbseq[qs_key] = csv_value
-		Sequence.commit()
+##	db_seqs = api.find('Sequence', projectname='knerten4').to_dict()
+##	missing_seqs = []
+##	for code,(takecsv,takedb) in matches.items():
+##		if takecsv['Scene'] not in db_seqs:
+##			missing_seqs.append(takecsv['Scene'])
+##	print sorted(set(missing_seqs))
+##	from qshot.sql.model import Project, Sequence
+##	prj = Project.find_one(Project.code=='knerten4')
+##	for piss in sorted(set(missing_seqs)):
+##		seq = Sequence(piss, project=prj, status='rdy')
+##		seq.add_to_session()
+##		print seq
+##	prj.commit()
+##
+####		if takecsv['Scene'] != takedb.seqname:
+####			print 'Scene:', code, takecsv['Scene'], '---', takedb.seqname, takedb.sequence_id
+####
+####		if takecsv['End'] != takedb.cut_out_tc:
+####			print 'end', code, takecsv['End'], '---', takedb['cut_out_tc']
+##
+##	api.batch_update2(UPDATES,
+##	                  batch_update_activity={'group':'knerten4_takes_ALE_import',
+##	                                         'projectname': 'knerten4',
+##	                                         'text': 'Import description (take comments) column from ALE (2016-11-04)',
+##	                                         'project_id': takedb.project_id},
+##	                  commit_for_real = True)
+##		#if takecsv['Tags']:
+##		#	tags = takecsv['Tags'].split(',')
+##		#	tags = [x.strip() for x in tags if x.strip()]
+##		#	tags = '#'.join(tags).strip()
+##		#	if tags != takedb['tagstr']:
+##		#		print 'tags:', code, takecsv['Tags'], '---', takedb['tagstr']
+##		#
+##		#if takecsv['Start'] != takedb.cut_in_tc:
+##		#	print 'start:', code, takecsv['Start'], '---', takedb['cut_in_tc']
+##		#
+##		#if takecsv['End'] != takedb.cut_out_tc:
+##		#	print 'end', code, takecsv['End'], '---', takedb['cut_out_tc']
+##
+##
+##
+##	map_csv_to_qs = {'Time of Day':   'time_of_day',
+##		             'Mood':          'mood',
+##		             'sequence':      'code',
+##		             'Water Behaviour':'water',
+##		             'Scene Name':     'title',
+##		             'Location':       '[ignore]',
+##		             'Characters':     'assets'
+##		             }
+##	map_qs_to_csv = dict((v,k) for k,v in map_csv_to_qs.items())
+##	merge_column = ['sequence', map_csv_to_qs['sequence']]
+##
+##	#seqs = map_rows('Sequence', seqs, mapping)
+##	seqs = dict((x[merge_column[0]], x) for x in seqs)
+##
+##	if ASSETS:
+##		seq_assets = {}
+##		for key, entry in seqs.items():
+##			entry['Characters'] = entry['Characters'].strip().replace(',',' ').replace('  ',' ')
+##			assetnames = [x.strip().lower() for x in entry['Characters'].split(' ') if x.strip()]
+##			print key, assetnames
+##			seq_assets[key] = sorted(set(assetnames))
+##
+##
+##	from qshot.sql.model import Sequence, Asset
+##	dbseqs = Sequence.find(Sequence.projectname=='elias')
+##
+##	if ASSETS:
+##		dbassets = Asset.find(Asset.projectname=='elias', Asset.type=='char')
+##		dbassets = dict((x.code.lower(),x) for x in dbassets)
+##		unknown_assets = []
+##		for dbseq in dbseqs:
+##			merge_value = dbseq[merge_column[1]]
+##			asset_records = []#seq_assets[merge_value]
+##			if merge_value in seq_assets:
+##				for assname in seq_assets[merge_value]:
+##					if assname in dbassets:
+##						asset_records.append(dbassets[assname])
+##					else:
+##						print 'MISSING', dbseq.code, assname
+##						unknown_assets.append((dbseq.code, assname))
+##				print dbseq, seq_assets[merge_value]
+##				print asset_records
+##				dbseq.assets = asset_records
+##		Asset.commit()
+##		if unknown_assets:
+##			print '\nWARNING: Unknown assets in list:'
+##			print '\n'.join('{0}: {1}'.format(*x) for x in  unknown_assets)
+##	else:
+##		for dbseq in dbseqs:
+##			merge_value = dbseq[merge_column[1]]
+##			if merge_value in seqs:
+##				import_entry = seqs[merge_value]
+##				for qs_key in ('title',): # 'time_of_day','mood','water',
+##					csv_key = map_qs_to_csv[qs_key]
+##					if qs_key in Sequence.columns():
+##						csv_value = import_entry[csv_key]
+##						print import_entry[merge_column[0]], dbseq, qs_key, csv_value
+##						dbseq[qs_key] = csv_value
+##		Sequence.commit()
