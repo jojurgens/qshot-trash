@@ -13,7 +13,7 @@ import entity_grid_inject
 _LOGNAME = get_logname(__file__)
 LOAD_LOGGING = False
 LOAD_LOGGING = True
-
+PRINT_TIMING_OH_YEAH = LOAD_LOGGING
 
 class GridLoader(object):
 	__debug = loggers.register_logger(_LOGNAME+'.LoadGrid').debug
@@ -34,10 +34,17 @@ class GridLoader(object):
 	         caller = '',
 	         select_rows = None,
 	         emit_selection_changed = False,
+	         load_secret = '',
 	         LOAD_ID = None,
-	         limit = CONFIG.TASK_TOTAL):
-		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, caller))
+	         limit = CONFIG.TASK_TOTAL,
+	         loadObject=None):
+		self._loadlog("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		#print("#45454 %s.load() - caller: %s" % (self.__class__.__name__, caller))
+		caller += 'Grid.load >'
+		if load_secret:
+			load_secret # 3.0 only
+		if loadObject:
+			loadObject # 3.0 only
 		if SPLASH.VISIBLE:
 			SPLASH.showMessage('Loading data', True)
 		self.LOAD_ID = LOAD_ID or time.time() # eh...
@@ -59,7 +66,7 @@ class GridLoader(object):
 ##			                    lambda: setattr(self, '_current _filters', None))
 
 		if filters == self._current_filters and not force:
-			self.__debug('filters havent changed- abort load')
+			self._loadlog('filters havent changed- abort load')
 			print ('filters havent changed- abort load')
 			return
 		else:
@@ -72,31 +79,33 @@ class GridLoader(object):
 			self.DADDY.clear()
 			return
 
-		self._before_load(clear=clear,
+		self._beforeLoad(clear=clear,
 		                  maintain_selection=maintain_selection,
 		                  clear_subtabs=clear_subtabs,
-		                  new_rows=select_rows)
-		self.current_load_id = time.time()
+		                  select_rows=select_rows)
 
 		if CONFIG.debug['print_query_timing']:
 			print ('-'*80) + '# 8787'
 			CONFIG.debug['load_time_total'] = time.time()
 
-		if self.page_type == 'Shot':
+		if filters in (None, qshot.NO_VALUE, qshot.NULL):
+			warnings.warn('load: filters=qshot.NO_VALUE')
+			raise qshot.FilterError('load: filters=qshot.NO_VALUE')
+			return
+
+		if self.pageType in ('Asset', 'Shot', 'Sequence'):
 			if not filters\
 			   or (sorted(filters.keys()) == ['text_search', 'uid'] and not filters['text_search'])\
 			   or filters.keys() == ['uid']:
-				#self.CONTROLLER.clear()
+				self.CONTROLLER.clear()
 				return
-			self._loadProgressively(self.page_type, filters,
-			                         emit_selection_changed=emit_selection_changed)
-		elif self.page_type == 'Asset':
-			self._loadProgressively(self.page_type, filters,
+
+			self._loadProgressively(self.pageType, filters,
 			                         emit_selection_changed=emit_selection_changed)
 
 		else:
 			tm = time.time()
-			if self.page_type == 'Sequence':
+			if self.pageType == 'Sequence':
 				seq_has_tasks = self.APP.dbconfig.get_projects_with('sequence_has_tasks', True)
 				if self.projectname in seq_has_tasks: # dbconfig
 					# bug 8986: Sequence task query is very slow if the sequences have no tasks! 2014-05-02
@@ -104,28 +113,31 @@ class GridLoader(object):
 				else:
 					entity_list2 = self.GET_FUCKSHIT(filters)
 
-##			elif self.page_type == 'Asset':
+##			elif self.pageType == 'Asset':
 ##				entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])
 
 			else:
 				entity_list2 = self.GET_FUCKSHIT(filters, limit=limit)#, 'versions'
-			if entity_list2 == 'FUCK OFF':
+
+			if entity_list2 == 'FUCK OFF': # take hack
+				warnings.warn("breakpoint 2015-07-06 - entity_list2 == 'FUCK OFF'")
 				return
 
 			tm, xx = self._print_timing('Grid.load: fetched %i %ss'
-			                            % (len(entity_list2), self.page_type.lower()), tm)
+			                            % (len(entity_list2), self.pageType.lower()), tm)
 
 			# Load search results in grid
 			self._afterLoad(entity_list2,
 			                     caller='Grid.load',
 		                         emit_selection_changed=emit_selection_changed)
 			self._print_timing('Grid.load: loaded %i %ss'
-			                       % (len(entity_list2), self.page_type.lower()), tm)
+			                       % (len(entity_list2), self.pageType.lower()), tm)
 
 
 	def _loadProgressively(self, entity_type, filters, emit_selection_changed=False):
 		self.__debug("LOAD PROGRESSIVE")
 		CONFIG.LOAD_SETTINGS['extract_thumbs'] = 0
+		tiime = {'assets':0}
 		tm = TM = time.time()
 		time_load = 0
 		time_build = 0
@@ -145,18 +157,24 @@ class GridLoader(object):
 			    % len(entity_list), tm, time_load=time_load)
 			self.__info(message)
 
-		# Tasks are USUALLY loaded after main entity data, but if user is
-		# sorting or grouping by a task column, we need it right away
-		def instaLoadTasks():
-			import qshot.configg.step_status_config as cnf
-			if self.projectname in cnf.NO_TASKS:
-				return None
-			grouping, sorting = self.CONTROLLER.savedSettings.grouping(), "self.CONTROLLER.sorting()"
-			if grouping and any([c.startswith('task') for c in grouping['columns']]):
-				return True
-			return False
+		# 3.0
+		"""
+		#-----------------------------------------------------------------------
 
-		if instaLoadTasks() is True: # end 2.3 > 2.4
+		# INSTA-LOAD VERSIONS
+		# InstaLoad versions number of entities are less than whatever (default 100).
+		# If it's more, we'll load the main entity data into the
+		# grid first
+		if self._instaLoadVersions(entity_type, entity_list):
+			self._loadProgressively__versions(entity_list, inject=False, TITS=TITS)
+			TITS.tm = time.time()
+
+		#-----------------------------------------------------------------------
+		"""
+
+		if self._instaLoadTasks() is True: # end 2.3 > 2.4
+			# Tasks are USUALLY loaded after main entity data, but if user is
+			# sorting or grouping by a task column, we need it right away
 			msg = ('fetch tasks right away; sorting by '+\
 			       self.model().modelSortConfig['name'].split(':')[-1])
 			self.__debug(msg)
@@ -177,6 +195,7 @@ class GridLoader(object):
 			self.DADDY.clear()
 			return
 
+		tm_afterLoad = time.time()
 		self._afterLoad(entity_list, caller='Grid._loadProgressively',
 		                     emit_selection_changed=emit_selection_changed)
 
@@ -184,39 +203,18 @@ class GridLoader(object):
 			tm, time_build, message = self._print_timing2(
 			    'build %i rows' % len(entity_list), tm, time_build=time_build)
 			self.__info(message)
+			tm_afterLoad = time.time()-tm_afterLoad
 
 		# Load tasks and versions AFTER loading shots (unless sorting or
 		# grouping by a task column), to speed up the initial load.
 		# This is real dirty and must be refactored
-		if entity_list:
-			if entity_type=='Shot':
+		if 1:#entity_list:
+			if entity_type=='Shot': # and not self._instaLoadVersions
 				# add versions
-				versions = read.add_master_version_to_shot(entity_list, self.DADDY.step)
+				time_load, time_build = self._loadProgressively__versions2(
+				    entity_list, tm, time_load, time_build)
 
-				if LOAD_LOGGING:
-					tm, time_load, message = self._print_timing2(
-					    'fetch %i versions'  % len(versions), tm, time_load=time_load)
-					self.__info(message)
-
-				if self.projectname=='knutsen'\
-				  and all([x is None for x in versions.values()]):
-					versions # bug 387
-
-				self.inject_column('version_latest', versions)
-
-				thumbnails = []
-				for shot_id, v in versions.items():
-					if v and v['_thumbnail']:
-						thumbnails.append([shot_id, 'thumbnail', v['_thumbnail']])
-
-				self.inject2(thumbnails)
-				QtGui.QApplication.processEvents()
-				if LOAD_LOGGING:
-					tm, time_build, message = self._print_timing2(
-					    'inject %i versions'  % len(versions), tm, time_build=time_build)
-					self.__info(message)
-
-			if instaLoadTasks() not in (None, True):
+			if self._instaLoadTasks() not in (None, True):
 				tm = time.time()
 				tasks = read._fetch_linked_tasks(entity_type, entity_list[:])
 
@@ -241,55 +239,113 @@ class GridLoader(object):
 			if CONFIG.debug['reload_reader']:
 				reload(read)#
 
-			if LOAD_LOGGING:
-				print '      load', time_load
-				print '     build', time_build
-				print 'thumbnails', CONFIG.LOAD_SETTINGS['extract_thumbs']
-				print entity_type+' TOTAL', time.time()-TM
-
 		if CONFIG.debug['print_query_timing']:
 			print ('-'*80) + '# 8788','\n'
 
+		tm_shots_assets = time.time()
 		if entity_type=='Shot' and self.projectname != 'knutsen': # 2.5
-			def inject_assets_callback(data):
-				self.inject_column('assets', data)
-				locations = {}
-				puppets = dict((x,{}) for x in CONFIG.SOLAN3_PUPPET_COUNT)
-				for id, shotassets in data.items():
-					sets = [x for x in shotassets if x['type'].lower()=='set']
-					shortnames = [x['shortname'] for x in shotassets if x['shortname']]
-					if sets:
-						locations[id] = sets[0]['code']
-					#else:
-					#	location['id'] =
-					#dict((x['id'], x['code']) for x in data if x['type']=='set')
-					if self.projectname.startswith('solan'):
-						for sn in CONFIG.SOLAN3_PUPPET_COUNT:
-							puppets[sn][id] = sn in shortnames
-							#puppets[sn][id] = sn in shortnames
-
-				if self.projectname.startswith('solan'):
-					for sn, values in puppets.items():
-						self.inject_column(sn, values)
-
-				self.inject_column('set', locations)
-
-				self.CONTROLLER.refreshGrouping()
-				self.CONTROLLER.signal_delayedLoad.emit('assets', data)
-			assets = read.shot_fetch_assets(entity_list, inject_assets_callback)
+			assets = read.shot_fetch_assets(entity_list, self.inject_assets_callback)
 
 		if entity_type=='Asset' \
 		   and self.projectname in ('elias','solan','solan1','solan2','solan3','knutsen','odd'):
-			def inject_shot_count_callback(data):
-				for col, values in data.items():
-					if col in self.CONTROLLER.COLUMNS.getColumnNames():
-						self.inject_column(col, values)
-				# eh...
-				self.CONTROLLER.refreshGrouping()
-				self.CONTROLLER.signal_delayedLoad.emit('shot_count', data)
-			assets = read.asset_fetch_shotcount(self.projectname, entity_list, inject_shot_count_callback)
+			assets = read.asset_fetch_shotcount(self.projectname, entity_list,
+			                                self.inject_shot_count_callback)
+
+		if LOAD_LOGGING:
+			print '-'*80
+			print 'loadProgressive   instaTasks', self._instaLoadTasks()
+			print 'loadProgressive instaVersion', self._instaLoadVersions(entity_list)
+			print 'loadProgressive         load', time_load
+			print 'loadProgressive        build', time_build
+			print 'loadProgressive    afterLoad', tm_afterLoad
+			print 'loadProgressive assets/shots', time.time() - tm_shots_assets
+			print 'loadProgressive   thumbnails', CONFIG.LOAD_SETTINGS['extract_thumbs']
+			print 'loadProgressive '+entity_type+' TOTAL', time.time()-TM
+
+	def _instaLoadTasks(self):
+		"""	Get tasks right away if sorting or grouping by tasks
+		Tasks are USUALLY loaded after main entity data, but if user is
+		sorting or grouping by a task column, we need it right away"""
+		#grouping, sorting = self.parent.CONTROLLER.grouping(), "parent.CONTROLLER.sorting()"
+		import qshot.configg.step_status_config as cnf
+		if self.projectname in cnf.NO_TASKS:
+			return None
+
+		grouping = self.DADDY.CONTROLLER.grouping()
+		grouping, sorting = self.CONTROLLER.savedSettings.grouping(), "self.CONTROLLER.sorting()"
+		if grouping and any([c.startswith('task') for c in grouping['columns']]):
+			return True
+		return False
+
+	def  _instaLoadVersions(self, entity_list):
+		FANCY_FASTLOAD_VERSIONS = 50
+		if (self.pageType=='Shot' and FANCY_FASTLOAD_VERSIONS \
+		    and len(entity_list) <= FANCY_FASTLOAD_VERSIONS):
+			return True
+		return False
+
+	def _loadProgressively__versions2(self, entity_list, tm, time_load, time_build):
+		versions = read.add_master_version_to_shot(entity_list, self.DADDY.step)
+
+		if LOAD_LOGGING:
+			tm, time_load, message = self._print_timing2(
+		        'fetch %i versions'  % len(versions), tm, time_load=time_load)
+			self.__info(message)
+
+		if self.projectname=='knutsen'\
+	      and all([x is None for x in versions.values()]):
+			versions # bug 387
+
+		self.inject_column('version_latest', versions)
+
+		thumbnails = []
+		for shot_id, v in versions.items():
+			if v and v['_thumbnail']:
+				thumbnails.append([shot_id, 'thumbnail', v['_thumbnail']])
+
+		self.inject2(thumbnails)
+		QtGui.QApplication.processEvents()
+		if LOAD_LOGGING:
+			tm, time_build, message = self._print_timing2(
+		        'inject %i versions'  % len(versions), tm, time_build=time_build)
+			self.__info(message)
+		return time_load, time_build
 
 
+	def inject_assets_callback(self, data):
+		self._loadlog('')
+		self.inject_column('assets', data)
+		locations = {}
+		puppets = dict((x,{}) for x in CONFIG.SOLAN3_PUPPET_COUNT)
+		for id, shotassets in data.items():
+			sets = [x for x in shotassets if x['type'].lower()=='set']
+			shortnames = [x['shortname'] for x in shotassets if x['shortname']]
+			if sets:
+				locations[id] = sets[0]['code']
+			#else:
+			#	location['id'] =
+			#dict((x['id'], x['code']) for x in data if x['type']=='set')
+			if self.projectname.startswith('solan'):
+				for sn in CONFIG.SOLAN3_PUPPET_COUNT:
+					puppets[sn][id] = sn in shortnames
+					#puppets[sn][id] = sn in shortnames
+
+		if self.projectname.startswith('solan'):
+			for sn, values in puppets.items():
+				self.inject_column(sn, values)
+
+		self.inject_column('set', locations)
+
+		self.CONTROLLER.refreshGrouping()
+		self.CONTROLLER.signal_delayedLoad.emit('assets', data)
+
+	def inject_shot_count_callback(self, data):
+		for col, values in data.items():
+			if col in self.CONTROLLER.COLUMNS.getColumnNames():
+				self.inject_column(col, values)
+		# eh...
+		self.CONTROLLER.refreshGrouping()
+		self.CONTROLLER.signal_delayedLoad.emit('shot_count', data)
 
 	def GET_FUCKSHIT(self, filters, joinedload=None, limit=CONFIG.TASK_TOTAL, caller=''):
 		import qshot.reader2
@@ -298,7 +354,7 @@ class GridLoader(object):
 			projectname = 'Qvisten Assets'
 		#if projectname == 'Qvisten':
 		#	projectname = 'All'
-		if self.page_type=='Take':
+		if self.pageType=='Take':
 			import qshot.scratch as scratch
 			if CONFIG.debug['reload_take_find']:
 				reload(scratch)#
@@ -307,7 +363,7 @@ class GridLoader(object):
 		                       load_id = self.LOAD_ID)
 			return 'FUCK OFF'
 
-		return qshot.reader2.GET_FUCKSHIT(self.page_type,
+		return qshot.reader2.GET_FUCKSHIT(self.pageType,
 		                                  projectname,
 		                                  filters,
 		                                  joinedload,
@@ -361,14 +417,14 @@ class GridLoader(object):
 			self.view2().setCursor(Qt.ArrowCursor)
 
 
-	def _before_load(self, clear=True, maintain_selection=False,
-	                 new_rows=None, clear_subtabs=True):
+	def _beforeLoad(self, clear=True, maintain_selection=False,
+	                 select_rows=None, clear_subtabs=True):
 		self.__debug('')
 		if hasattr(self.DADDY, 'disable_toolbar'):
 			self.DADDY.disable_toolbar()
 
-		if new_rows:
-			self._selected_rows = new_rows
+		if select_rows:
+			self._selected_rows = select_rows
 		elif maintain_selection:
 			self._selected_rows = [x.treeItemx.get('id')['value']\
 						          for x in self.view2().getSelected()\
@@ -486,7 +542,7 @@ class GridLoader(object):
 		self.__debug('Grid._afterLoad > processEvents done')
 
 		tm,xx,message = self._print_timing2('5 - Grid._afterLoad - LOADED %s %s'\
-		                                    %(len(entitylist), self.page_type.lower()), tm)
+		                                    %(len(entitylist), self.pageType.lower()), tm)
 		self.__info(message)
 
 		if SPLASH.VISIBLE:
