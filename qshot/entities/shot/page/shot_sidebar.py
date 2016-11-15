@@ -29,6 +29,7 @@ import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 import qshot._shameful_hacks as shame
 
+
 # Shot S:\pipeline\qscripts\qshot\qshot_2_3_6\qshot\gui
 class SideBar(sidebar.SideBar):
 	page_type = 'Shot'
@@ -392,8 +393,8 @@ class Box_FilterRows(sidebar_box2.Box):
 		return combo
 
 
-	def _buildComboWidget(self, code, label, operator, data):
-		comboWidget = ClearableComboWidget(self, label, data,
+	def _buildComboWidget(self, code, label, operator, data, checkable=False):
+		comboWidget = ClearableComboWidget(self, label, data, checkable,
 				                           comboWidth=135,
 				                           operator=operator,
 				                           objectName=code)
@@ -522,14 +523,14 @@ class Box_SmShoot(Box_FilterRows):
 		weeks = [str(i) for i in range(1, 15)]
 		weeks.append('666')
 		entries = [
-			['sched_anim',  'Animator',     ['is','is_not'], self.dconfig.ANIMATORS],
-			['sched_unit',  'Unit',         ['is','is_not'], [str(i) for i in range(1, 12)]],
-			['shoot_week',  'Shoot Week',   ['is','is_not'], [str(i) for i in range(1, 41)]],
+			['sched_anim',  'Animator',     ['is','is_not'], self.dconfig.ANIMATORS,         False],
+			['sched_unit',  'Unit',         ['is','is_not'], [str(i) for i in range(1, 12)], False],
+			['shoot_week',  'Shoot Week',   ['is','is_not'], [str(i) for i in range(1, 41)], False],
 ##			['comp_week',   'Comp Week',    ['is','is_not'], [str(i) for i in range(8, 20)]],
 ##			['xsheet_audio_offset',  'XsheetOffset',         ['is','is_not'], ['0','10']]
 		]
 		if 'qshot-dev' in __file__:
-			entries.append(['rotate', 'Rotate', ['is','is_not'], ['0','180']])
+			entries.append(['rotate', 'Rotate', ['is','is_not'], ['0','180'], False],)
 		return self._add_any_none_to_entries(entries)
 
 
@@ -569,16 +570,17 @@ class Box_SmShotData(Box_FilterRows):
 
 	def entries(self):
 		"""Config for what combos to show in box"""
-		if self._projectname=='elias':
+		if self._projectname=='elias':			
 			entries =  [
-				['sm_puppet',      'Chars',      ['contains','not_contains'], self.dconfig.PUPPETS2]]
+				['sm_puppet',      'Chars',       ['contains','not_contains'],     self.dconfig.PUPPETS2, True]]
 		else:
+			#    code              label          operator                         values                 checkable
 			entries =  [
-				['location',       'Set',         ['is','is_not'],                 self.dconfig.SETS2],
-				['sm_puppet',      'Puppet',      ['contains','not_contains'],     self.dconfig.PUPPETS2],
-				['sm_puppet_not',  'Not Puppet',  ['not_contains','not_contains'], self.dconfig.PUPPETS2],
-				['sm_prop_anim',   'Prop',        ['contains','not_contains'],     self.dconfig.PROPS2],
-				['sm_puppet_count','Pup. Count',  ['is','is_not'],             map(str, range(0,15))],
+				['location',       'Set',         ['is','is_not'],                 self.dconfig.SETS2,    False],
+				['sm_puppet',      'Puppet',      ['contains','not_contains'],     self.dconfig.PUPPETS2, True],
+				['sm_puppet_not',  'Not Puppet',  ['not_contains','not_contains'], self.dconfig.PUPPETS2, True],
+				['sm_prop_anim',   'Prop',        ['contains','not_contains'],     self.dconfig.PROPS2,   True],
+				['sm_puppet_count','Pup. Count',  ['is','is_not'],                 map(str, range(0,15)), False],
 			]
 			#['time_of_day',    'Time of Day', ['is','is_not'],             self.dconfig.TIME_OF_DAY]]
 		return entries # self._add_any_none_to_entries(entries)
