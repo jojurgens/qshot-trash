@@ -376,6 +376,7 @@ def relational_clause(entity_type, shot_query, condition):
 
 def shotdata_get_filters(self, caller):
 	import qshot.qt.qthelpers as qth
+	import qshot.config as CONFIG
 	if 1:
 		entries, puppet_count = self._getClearableComboFilters()
 		if entries \
@@ -395,8 +396,13 @@ def shotdata_get_filters(self, caller):
 			else:
 				entries.append([code, 'contains', searchText])
 
-		if qth.getComboValue(self.f_tagstr):
-			entries.append(['tagstr', 'contains', qth.getComboValue(self.f_tagstr)])
+		if CONFIG.CHECKABLE_TAGCOMBO:
+			TAGS_2016 = self._getTAGS_clearableComboFilters(self.TAGS_2016)
+			if TAGS_2016:
+				entries.append(TAGS_2016)
+		elif qth.getComboValue(self.f_tagstr):
+				entries.append(['tagstr', 'contains', qth.getComboValue(self.f_tagstr)])
+
 		if entries:
 			filters = {
 				'operator': 'all',

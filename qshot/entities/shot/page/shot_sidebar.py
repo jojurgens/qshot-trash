@@ -355,6 +355,41 @@ class Box_FilterRows(sidebar_box2.Box):
 				entries.append([k, operator, value])
 		return entries
 
+	if CONFIG.CHECKABLE_TAGCOMBO:
+		def _getTAGS_clearableComboFilters(self, widget):
+			from qshot.qt.qthelpers import getValue
+
+			values = {}
+			k = 'tagstr'
+			if 1:#for k in [x[0] for x in self.entries()]:
+				#widget = getattr(self, 'f_'+k)
+				operator = 'is'
+				if hasattr(widget, 'operator'):
+					operator = widget.operator
+				else:
+					operator = 'is'
+				value = widget.getValue()
+				if not value:
+					return []
+				value = [x.code for x in value]
+	##			# hugo 2.5.3
+	##			if isinstance(value, list) \
+	##			   and all([isinstance(v, filterwidgets.Bobby) for v in value]):
+	##				value = [v.code for v in value]
+				if value=='yes':
+					value = True
+				elif value == 'no':
+					value = False
+				values[k] = [operator, value]
+
+			entries = []
+			url = []
+
+			for k, (operator, value) in values.items():
+				if value not in ('',None):
+					entries.append([k, operator, value])
+			return entries[0] # bug hack boom
+
 
 	def get_filters(self, caller='?'):
 		entries = self._getClearableComboFilters()
@@ -630,7 +665,9 @@ class Box_SmShotData(Box_FilterRows):
 
 
 	def _build_tags_field(self, api_cache, project_id):
-		tags = api_cache.Tags.get('Shot', project_id)
+		import qshot.api.cache as api_cache
+		tags = api_cache.Tags.get('Shot', self._project_id)
+
 		self.f_tagstr = self._build_comboBox(tags)
 		row = self._add_label_widget_pair('Tags', self.f_tagstr, True)
 		icon = QtGui.QPushButton('')
@@ -645,6 +682,11 @@ class Box_SmShotData(Box_FilterRows):
 		if APP:
 			APP.register_widget('Shot', project_id,
 			                    'tagCombo', row.widget)
+		
+		if CONFIG.CHECKABLE_TAGCOMBO:
+			tags = [{'code': t, 'id': t} for t in tags]
+			self.TAGS_2016 = self._buildComboWidget('tagstr', 'Tits', ['is','is_not'],
+			                                             tags, checkable=True)
 
 	@qshot.catch_errors
 	def save_settings(self):
