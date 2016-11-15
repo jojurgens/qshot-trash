@@ -88,6 +88,12 @@ class Row(DictMixin):
 			return self.LAZY[0]['rowSourceData'][key]
 		return cell.value
 
+	def rowSetStillLazyValueHack(self, key, eager=False):
+		cell = self.rowGetCell(key, eager)
+		if not cell:
+			return self.LAZY[0]['rowSourceData'][key]
+		return cell.value
+
 	_hackColumnWarning = False
 	def _replacePlaceHolderCell(self, colname, caller=''):
 		#print '_replacePlaceHolderCell', colname

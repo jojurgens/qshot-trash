@@ -547,7 +547,7 @@ WHERE Shot.retired = 0
 		                   'code': x['Asset.code'],
 		                   'shortname': x['Asset.shortname'],
 		                   'type': x['Asset.type']})
-	print './----/-/-/-/-   Shot>Asset threaded query', round(time.time()-tm, 3)
+	#print './----/-/-/-/-   Shot>Asset threaded query', round(time.time()-tm, 3)
 
 	callback(assets)
 
@@ -666,7 +666,7 @@ def asset_fetch_shotcount(projectname, assets, callback):
 ##	print './----/-/-/-/-   Asset>shotcount threaded query', round(time.time()-tm, 3)
 ##
 ##	callback(result)
-		
+
 
 
 

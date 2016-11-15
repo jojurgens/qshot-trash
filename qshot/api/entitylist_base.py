@@ -288,7 +288,7 @@ class Entity(_basebase):
 		   and key not in meta['extra_shitbang'] \
 		   and not key.startswith('Version>')\
 		   and key not in ('_fuckers','PATH','_path','_inject_debug_data',
-		                   'thumbnail', '_thumbnail', 'source_path'):
+		                   'thumbnail', '_thumbnail', 'source_path', 'set'):
 			print 'Entity.__setattr__', key
 		self.__dict__[key] = value
 

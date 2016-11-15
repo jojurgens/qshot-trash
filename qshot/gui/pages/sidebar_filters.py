@@ -155,7 +155,8 @@ if 1:
 		import qshot.qt.qthelpers as qth
 		import qshot.api.query_condition as query_condition
 
-		print """entries, puppet_count = self._getClearableComboFilters()
+		# 2.6.5
+		"""entries, puppet_count = self._getClearableComboFilters()
 		if entries \
 	       and caller not in ('has_filters','save_settings>setToolTip'):
 			# should have and/or toggle here

@@ -58,7 +58,7 @@ class GridLoader(object):
 	         loadObject=None):
 		self._loadlog("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		#print("%s.load() - caller: %s" % (self.__class__.__name__, caller))
-		caller += 'Grid.load > '
+		caller += 'Grid.load >'
 		if load_secret:
 			load_secret # 3.0 only
 		if loadObject:
@@ -157,7 +157,7 @@ class GridLoader(object):
 			                emit_selection_changed=emit_selection_changed)
 
 			msg = TITS.prnt('load 2', self.pageType, 'Grid.load: loaded %i %ss'
-			                     % (len(entity_list2), self.pageType.lower()))
+			                % (len(entity_list2), self.pageType.lower()))
 			self._loadlog(msg)
 
 
@@ -177,11 +177,11 @@ class GridLoader(object):
 
 		caller += 'Grid._loadProgressively > '
 		entity_list_obj = self.GET_FUCKSHIT(filters,
-		                                caller = caller,
-		                                load_secret =  load_secret,
-		                                query_name = ('q::GridLoader._loadProgressively %s'\
-		                                              % self.pageType),
-		                                reader_call_balooba = 'loadprog %s ' % entity_type)
+		                                    caller = caller,
+		                                    load_secret =  load_secret,
+		                                    query_name = ('q::GridLoader._loadProgressively %s'\
+		                                                  % self.pageType),
+		                                    reader_call_balooba = 'loadprog %s ' % entity_type)
 		entity_list = extract_entitylist(entity_list_obj)
 
 		if PRINT_TIMING_OH_YEAH:
@@ -249,12 +249,12 @@ class GridLoader(object):
 		self.repaint()
 
 		if PROCESS_EVENTS:
-		QtGui.QApplication.processEvents()
+			QtGui.QApplication.processEvents()
 			print '^     _afterLoad process'+'Events', round(time.time()-tm, 3)
 
 		if PRINT_TIMING_OH_YEAH:
 			TITS.prnt('bgLoad build', self.pageType,
-			          '*build %i rows' % len(entity_list), time_build=True)
+		              '*build %i rows' % len(entity_list), time_build=True)
 			self._loadlog(TITS.message)
 
 		#-----------------------------------------------------------------------
@@ -285,7 +285,7 @@ class GridLoader(object):
 
 				if PRINT_TIMING_OH_YEAH:
 					TITS.prnt('bgLoad injected tasks', self.pageType,
-						      'TASKS: inject %i tasks' % tasks['count'], time_build=True)
+					          'TASKS: inject %i tasks' % tasks['count'], time_build=True)
 					self._loadlog(TITS.message)
 
 			if PRINT_TIMING_OH_YEAH:
@@ -346,7 +346,7 @@ class GridLoader(object):
 			return
 
 		TITS.prnt('bgLoad versions', self.pageType, 'fetch %i versions' \
-	              % len(versions), time_load=True)
+		          % len(versions), time_load=True)
 		self._loadlog(TITS.message)
 
 		if inject:
@@ -358,7 +358,7 @@ class GridLoader(object):
 
 			parent.inject_column('version_latest', versions)
 			if PRINT_TIMING_OH_YEAH:
-					TITS.prnt('bgLoad versions inject 1', self.pageType,
+				TITS.prnt('bgLoad versions inject 1', self.pageType,
 				          'inject %i versions'  % len(versions), time_build=True)
 		else:
 			#isnta loading raise Exception('okay, gottit')
@@ -378,10 +378,10 @@ class GridLoader(object):
 				else:
 					shots_by_id[shot_id]['_thumbnail'] = 'no damn version'
 
-				if PRINT_TIMING_OH_YEAH:
-					TITS.prnt('bgLoad versions inject 2', self.pageType,
+			if PRINT_TIMING_OH_YEAH:
+				TITS.prnt('bgLoad versions inject 2', self.pageType,
 			              'inject %i versions'  % len(versions), time_build=True)
-					self._loadlog(TITS.message)
+				self._loadlog(TITS.message)
 
 
 	def inject_assets_callback(self, data):
@@ -511,8 +511,8 @@ class GridLoader(object):
 			grid._selected_rows = select_rows
 		elif maintain_selection:
 			grid._selected_rows = [x.treeItemx.getRowCellValue('id')\
-			                         for x in grid.view().getSelected()\
-			                         if not x.treeItemx.isGroupingRow]
+			                       for x in grid.view().getSelected()\
+			                       if not x.treeItemx.isGroupingRow]
 		else:
 			grid._selected_rows = []
 
@@ -601,8 +601,8 @@ class GridLoader(object):
 		h = grid.CONTROLLER.VIEW.header()
 		h.setStyleSheet('')
 		grid.CONTROLLER.load(entitylist,
-		                       emit_layout_changed = True,
-		                       inject = inject)
+		                     emit_layout_changed = True,
+		                     inject = inject)
 		self._loadlog('Grid._afterLoad > CONTROLLER.updateView DONE')
 
 		if self.entityList is not grid.CONTROLLER.sourceData():
