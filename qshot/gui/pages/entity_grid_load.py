@@ -53,15 +53,16 @@ class GridLoader(object):
 	         emit_selection_changed = False,
 	         load_secret = '',
 	         MEGALOAD = None,
+	         LOAD_ID = None,
 	         limit = None,
 	         loadObject=None):
 		self._loadlog("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		#print("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		caller += 'Grid.load > '
 		if load_secret:
-			load_secret
+			load_secret # 3.0 only
 		if loadObject:
-			loadObject
+			loadObject # 3.0 only
 
 		if SPLASH.VISIBLE:
 			SPLASH.showMessage('Loading data', True)
@@ -69,18 +70,21 @@ class GridLoader(object):
 		if filters == self._current_filters and not force:
 			# todo: make sure we're passing `force` when doing reload from gui
 			self._loadlog('filters havent changed- abort load')
+			print ('filters havent changed- abort load')
 			return # breakpoint 2015-05-31
 		else:
 			self._current_filters = filters
 
 		# 2.6.6
-		"""# why the hell did this suddenly happen 2016-01-13
-		if isinstance(filters, dict):
-			filters.pop('uid', None)
-		if filters  and filters == {'custom_search_filter': False, 'text_search': u''}:
+		# why the hell did this suddenly happen 2016-01-13
+		##if isinstance(filters, dict):
+		##	warnings.warn("FilterError('uid')")
+		if filters  and filters == {'custom_search_filter': False,
+		                            'text_search': u''}:
+			raise qshot.FilterError('self.DADDY.clear')
 			self.DADDY.clear()
 			return
-		"""
+
 		# Save current row selection and clear grid and subtabs
 		self._beforeLoad(clear=clear,
 		                 maintain_selection = maintain_selection,
@@ -103,14 +107,16 @@ class GridLoader(object):
 			warnings.warn('load: filters=qshot.NO_VALUE')
 			raise qshot.FilterError('load: filters=qshot.NO_VALUE')
 			return
+
 		if self.pageType in ('Asset', 'Shot', 'Sequence'):
-			if filters not in (None, qshot.NO_VALUE)\
-			   and (sorted(filters.keys()) == ['text_search', 'uid'] \
-			        and not filters['text_search']\
-			        or filters.keys() == ['uid']):
+			if not filters\
+			   or (sorted(filters.keys()) == ['text_search', 'uid'] and not filters['text_search'])\
+			   or filters.keys() == ['uid']:
+				self.CONTROLLER.clear()
 				return
 			self._loadProgressively(self.pageType, filters,
 			                        emit_selection_changed = emit_selection_changed,
+			                        # 3.0:
 			                        caller = caller,
 			                        load_secret = load_secret,
 			                        loadObject = loadObject)
@@ -126,6 +132,7 @@ class GridLoader(object):
 		else:
 			TITS = _TM()
 			entity_list = self.GET_FUCKSHIT(filters,
+			                                # 3.0:
 			                                limit = limit,
 			                                loadObject = loadObject,
 			                                load_secret = load_secret,
@@ -195,16 +202,13 @@ class GridLoader(object):
 		# InstaLoad versions number of entities are less than whatever (default 100).
 		# If it's more, we'll load the main entity data into the
 		# grid first
-		if INSTALOAD_VERSIONS \
-		   or (entity_type=='Shot' and CONFIG.FANCY_FASTLOAD_VERSIONS \
-		       and len(entity_list) <= CONFIG.FANCY_FASTLOAD_VERSIONS):
-			INSTALOAD_VERSIONS = True
+		if self._instaLoadVersions(entity_list):
 			self._loadProgressively__versions(entity_list, inject=False, TITS=TITS)
 			TITS.tm = time.time()
 
 		#-----------------------------------------------------------------------
 
-		if INSTALOAD_TASKS or self._instaLoadTasks() not in (None, True): # 2.6.5
+		if self._instaLoadTasks() not in (None, True): # 2.6.5
 			TITS.tm = time.time()
 			self._log.debug('fetch tasks right away; sorting by '+\
 			                self.parent.model().modelSortConfig['name'].split(':')[-1])
@@ -258,14 +262,14 @@ class GridLoader(object):
 
 		# Do it AFTER loading shots (unless sorting or grouping by a task column),
 		# to speed up the initial load. This is real dirty and must be refactored
-		if entity_list: # redundant
-			if entity_type=='Shot' and not INSTALOAD_VERSIONS:
+		if 1:#entity_list: # redundant
+			if entity_type=='Shot' and not self._instaLoadVersions(entity_list):
 				self._loadProgressively__versions(entity_list, inject=True,
 				                                  TITS=TITS)
 				self.repaint()
 			TITS.tm = time.time()
 
-			if not INSTALOAD_TASKS and self._instaLoadTasks() is False: # 2.6.5
+			if self._instaLoadTasks() is False: # 2.6.5
 				tasks = read._fetch_linked_tasks(entity_type, entity_list, # fastgrid dont copy entity_list
 				                                 caller='Grid._loadProgressively')
 
@@ -289,64 +293,15 @@ class GridLoader(object):
 				print '     build {0:.2f}'.format(TITS.build)
 				print 'thumbnails', round(CONFIG.LOAD_SETTINGS['extract_thumbs'], 3)
 				print entity_type+' TOTAL {0:.2f}'.format(time.time()-TITS.total)
-				#import pprint
-				#pprint.pprint(qshot.loggers.TIMING['qgrid.data'])
+##				import pprint
+##				pprint.pprint(qshot.loggers.TIMING['qgrid.data'])
 				print ('-'*80) + '# 8788','\n'
 
-				# # koj30 = '%s time load: ' % entity_type
-				# # self._loadlog(koj30+'load: %s' % time_load)
-				# # self._loadlog(koj30+'build: %s' % time_build)
-				# # self._loadlog(koj30+'thumbnails: %s' % round(CONFIG.LOAD_SETTINGS['extract_thumbs'], 3))
-				# # self._loadlog(koj30+'TOTAL: %s' % round(time.time()-TM, 3))
-
-		if entity_type=='Shot' and self.projectname != 'knutsen': # 2.5
-			##def callback(data):
-			##	self.parent.inject_column('assets', data)
-			##	locations = {}
-			##	for id, shotassets in data.items():
-			##		sets = [x for x in shotassets if x['type'].lower()=='set']
-			##		if sets:
-			##			locations[id] = sets[0]['code']
-			##		#else:
-			##		#	location['id'] =
-			##		#dict((x['id'], x['code']) for x in data if x['type']=='set')
-			##	self.parent.inject_column('location', locations)
-			##	self.parent.CONTROLLER.signal_delayedLoad.emit('assets', data)
-			##assets = read.shot_fetch_assets(entity_list, callback)
-
-			def inject_assets_callback(data):
-				self.parent.inject_column('assets', data)
-				locations = {}
-				puppets = dict((x,{}) for x in CONFIG.SOLAN3_PUPPET_COUNT)
-				for id, shotassets in data.items():
-					sets = [x for x in shotassets if x['type'].lower()=='set']
-					shortnames = [x['shortname'] for x in shotassets if x['shortname']]
-					if sets:
-						locations[id] = sets[0]['code']
-					#else:
-					#	location['id'] =
-					#dict((x['id'], x['code']) for x in data if x['type']=='set')
-					if self.projectname.startswith('solan'):
-						for sn in CONFIG.SOLAN3_PUPPET_COUNT:
-							puppets[sn][id] = sn in shortnames
-
-				if self.projectname.startswith('solan'):
-					for sn, values in puppets.items():
-						self.parent.inject_column(sn, values)
-
-				self.parent.inject_column('set', locations)
-				self.parent.CONTROLLER.refreshGrouping()
-				self.parent.CONTROLLER.signal_delayedLoad.emit('assets', data)
-
-			assets = read.shot_fetch_assets(entity_list, inject_assets_callback)
+		if entity_type=='Shot' and self.projectname != 'knutsen': # dbconfig
+			assets = read.shot_fetch_assets(entity_list, self.inject_assets_callback)
 
 		if entity_type=='Asset' \
 		   and self.projectname in ('elias','solan','solan1','solan2','solan3','knutsen','odd'):
-			def inject_shot_count_callback(data):
-				for col, values in data.items():
-					if col in self.parent.CONTROLLER.COLUMNS.getColumnNames():
-						self.parent.inject_column(col, data[col])
-				self.parent.CONTROLLER.signal_delayedLoad.emit('shot_count', data)
 			assets = read.asset_fetch_shotcount(self.projectname, entity_list, inject_shot_count_callback)
 
 
@@ -361,11 +316,18 @@ class GridLoader(object):
 			return None
 
 		grouping = self.parent.CONTROLLER.grouping()
+		#sorting = self.parent.CONTROLLER.sorting()
 		if grouping:
 			if isinstance(grouping, basestring):
 				return grouping.startswith('task')
 			else:
 				return any([c['column'].startswith('task') for c in grouping])
+		return False
+
+	def  _instaLoadVersions(self, entity_list):
+		if (self.pageType=='Shot' and CONFIG.FANCY_FASTLOAD_VERSIONS \
+		    and len(entity_list) <= CONFIG.FANCY_FASTLOAD_VERSIONS):
+			return True
 		return False
 
 	def _loadProgressively__versions(self, entity_list, inject, TITS):
@@ -397,7 +359,7 @@ class GridLoader(object):
 			parent.inject_column('version_latest', versions)
 			if PRINT_TIMING_OH_YEAH:
 					TITS.prnt('bgLoad versions inject 1', self.pageType,
-				          'inject %i versions #gfe1'  % len(versions), time_build=True)
+				          'inject %i versions'  % len(versions), time_build=True)
 		else:
 			#isnta loading raise Exception('okay, gottit')
 			shots_by_id = dict((e['id'],e) for e in entity_list)
@@ -418,8 +380,42 @@ class GridLoader(object):
 
 				if PRINT_TIMING_OH_YEAH:
 					TITS.prnt('bgLoad versions inject 2', self.pageType,
-			              'inject %i versions #trg2'  % len(versions), time_build=True)
+			              'inject %i versions'  % len(versions), time_build=True)
 					self._loadlog(TITS.message)
+
+
+	def inject_assets_callback(self, data):
+		self._loadlog('')
+		self.parent.inject_column('assets', data)
+		locations = {}
+		puppets = dict((x,{}) for x in CONFIG.SOLAN3_PUPPET_COUNT)
+		for id, shotassets in data.items():
+			sets = [x for x in shotassets if x['type'].lower()=='set']
+			shortnames = [x['shortname'] for x in shotassets if x['shortname']]
+			if sets:
+				locations[id] = sets[0]['code']
+			#else:
+			#	location['id'] =
+			#dict((x['id'], x['code']) for x in data if x['type']=='set')
+			if self.projectname.startswith('solan'):
+				for sn in CONFIG.SOLAN3_PUPPET_COUNT:
+					puppets[sn][id] = sn in shortnames
+
+		if self.projectname.startswith('solan'):
+			for sn, values in puppets.items():
+				self.parent.inject_column(sn, values)
+
+		self.parent.inject_column('set', locations)
+		self.parent.CONTROLLER.refreshGrouping()
+		self.parent.CONTROLLER.signal_delayedLoad.emit('assets', data)
+
+
+	def inject_shot_count_callback(self, data):
+		self._loadlog('')
+		for col, values in data.items():
+			if col in self.parent.CONTROLLER.COLUMNS.getColumnNames():
+				self.parent.inject_column(col, data[col])
+		self.parent.CONTROLLER.signal_delayedLoad.emit('shot_count', data)
 
 
 	def GET_FUCKSHIT(self, filters, limit=CONFIG.TASK_TOTAL, query_name = '',
@@ -726,6 +722,7 @@ class _TM(object):
 
 	def prnt(self, what, page_type, text, bugfix='',
 	         time_build=None, time_load=None):
+
 		if bugfix:
 			raise Exception('BUGFIX %s'%bugfix)
 		args = locals().copy()
