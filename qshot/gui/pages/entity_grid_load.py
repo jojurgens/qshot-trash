@@ -1,4 +1,6 @@
 import time
+import traceback
+import pprint
 import qshot
 import qshot.application
 from qshot.qt import QtGui, QtCore, Qt
@@ -13,7 +15,14 @@ _LOGNAME = loggers.get_logname(__file__)
 
 LOAD_LOGGING = True
 PRINT_TIMING_OH_YEAH = CONFIG.debug['print_query_timing']
-PRINT_TIMING_OH_YEAH = False
+PRINT_TIMING_OH_YEAH = True
+
+def _prettyprent(data):
+	data = pprint.pformat(data).split('\n')
+	data = ' >   ' + '\n >   '.join(data)
+	print data
+
+PROCESS_EVENTS = False
 
 class GridLoader(object):
 	"""Handles all communication between grid and api"""
@@ -90,6 +99,10 @@ class GridLoader(object):
 		"""
 		CONFIG.debug['load_time_total'] = time.time()
 
+		if filters in (None, qshot.NO_VALUE, qshot.NULL):
+			warnings.warn('load: filters=qshot.NO_VALUE')
+			raise qshot.FilterError('load: filters=qshot.NO_VALUE')
+			return
 		if self.pageType in ('Asset', 'Shot', 'Sequence'):
 			if filters not in (None, qshot.NO_VALUE)\
 			   and (sorted(filters.keys()) == ['text_search', 'uid'] \
@@ -120,7 +133,7 @@ class GridLoader(object):
 			entity_list2 = extract_entitylist(entity_list)
 
 			if entity_list2 == 'FUCK OFF': # take hack
-				print qshot.FUCK_THIS_SHIT("breakpoint 2015-07-06 - entity_list2 == 'FUCK OFF'")
+				warnings.warn("breakpoint 2015-07-06 - entity_list2 == 'FUCK OFF'")
 				return
 
 			if loadObject:
@@ -156,16 +169,17 @@ class GridLoader(object):
 		CONFIG.LOAD_SETTINGS['extract_thumbs'] = 0
 
 		caller += 'Grid._loadProgressively > '
-
-		entity_list = self.GET_FUCKSHIT(filters,
+		entity_list_obj = self.GET_FUCKSHIT(filters,
 		                                caller = caller,
 		                                load_secret =  load_secret,
 		                                query_name = ('q::GridLoader._loadProgressively %s'\
 		                                              % self.pageType),
 		                                reader_call_balooba = 'loadprog %s ' % entity_type)
-		entity_list = extract_entitylist(entity_list)
+		entity_list = extract_entitylist(entity_list_obj)
 
 		if PRINT_TIMING_OH_YEAH:
+##			entity_list_obj.print_query()
+##			_prettyprent(entity_list_obj._timing)
 			TITS.prnt('bgLoad 1', self.pageType,
 			          '*_loadProgressively-1: %i %sss' % (len(entity_list),entity_type.lower()),
 			          time_load=True)
@@ -227,7 +241,9 @@ class GridLoader(object):
 		# main data loaded - fill grid
 		self._afterLoad(entity_list, caller='Grid._loadProgressively',
 		                emit_selection_changed=emit_selection_changed)
+		if PROCESS_EVENTS:
 		QtGui.QApplication.processEvents()
+			print '^     _afterLoad process'+'Events', round(time.time()-tm, 3)
 
 		if PRINT_TIMING_OH_YEAH:
 			TITS.prnt('bgLoad build', self.pageType,
@@ -268,8 +284,8 @@ class GridLoader(object):
 				print '     build {0:.2f}'.format(TITS.build)
 				print 'thumbnails', round(CONFIG.LOAD_SETTINGS['extract_thumbs'], 3)
 				print entity_type+' TOTAL {0:.2f}'.format(time.time()-TITS.total)
-				import pprint
-				pprint.pprint(qshot.loggers.TIMING['qgrid.data'])
+				#import pprint
+				#pprint.pprint(qshot.loggers.TIMING['qgrid.data'])
 				print ('-'*80) + '# 8788','\n'
 
 				# # koj30 = '%s time load: ' % entity_type
@@ -376,7 +392,7 @@ class GridLoader(object):
 			parent.inject_column('version_latest', versions)
 			if PRINT_TIMING_OH_YEAH:
 					TITS.prnt('bgLoad versions inject 1', self.pageType,
-					          'inject %i versions'  % len(versions), time_build=True)
+				          'inject %i versions #gfe1'  % len(versions), time_build=True)
 		else:
 			#isnta loading raise Exception('okay, gottit')
 			shots_by_id = dict((e['id'],e) for e in entity_list)
@@ -397,7 +413,7 @@ class GridLoader(object):
 
 				if PRINT_TIMING_OH_YEAH:
 					TITS.prnt('bgLoad versions inject 2', self.pageType,
-					          'inject %i versions'  % len(versions), time_build=True)
+			              'inject %i versions #trg2'  % len(versions), time_build=True)
 					self._loadlog(TITS.message)
 
 
@@ -620,13 +636,9 @@ class GridLoader(object):
 		                %(len(entitylist), self.pageType.lower()), tm)
 			#print '\n' * 10
 
-		def _processEvents():
-			#if PRINT_TIMING_OH_YEAH:
-			#	print 'data_loaded process'+'Events <start>'
-			QtGui.QApplication.processEvents() # ?
-			if PRINT_TIMING_OH_YEAH:
-				print '^     data_loaded process'+'Events', round(time.time()-tm, 3)
-		_processEvents()
+		if PROCESS_EVENTS:
+			QtGui.QApplication.processEvents()
+			print '^     _afterLoad process'+'Events', round(time.time()-tm, 3)
 
 
 		tm,xx,message = PRTIME('afterLoad', self.pageType,
@@ -722,7 +734,7 @@ class _TM(object):
 		timed1 = '{0:>5}'.format(round(time.time()-self.tm,3))
 		message = '    '+page_type+' load:  %s - %s' % (timed1, text)
 		if PRINT_TIMING_OH_YEAH: # PRINT_TIMING_OH_YEAH:
-			print '^',message
+			print traceback.extract_stack()[-2][1], message
 		loggers.TIMING_LOAD.append(message)
 
 		self.tm = time.time()
