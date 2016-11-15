@@ -241,6 +241,9 @@ class GridLoader(object):
 		# main data loaded - fill grid
 		self._afterLoad(entity_list, caller='Grid._loadProgressively',
 		                emit_selection_changed=emit_selection_changed)
+
+		self.repaint()
+
 		if PROCESS_EVENTS:
 		QtGui.QApplication.processEvents()
 			print '^     _afterLoad process'+'Events', round(time.time()-tm, 3)
@@ -259,6 +262,7 @@ class GridLoader(object):
 			if entity_type=='Shot' and not INSTALOAD_VERSIONS:
 				self._loadProgressively__versions(entity_list, inject=True,
 				                                  TITS=TITS)
+				self.repaint()
 			TITS.tm = time.time()
 
 			if not INSTALOAD_TASKS and self._instaLoadTasks() is False: # 2.6.5
@@ -273,6 +277,7 @@ class GridLoader(object):
 				# inject tasks
 				self.parent.inject_column('tasks', tasks['tasks_by_entity'])
 				self.DADDY.CONTROLLER.refreshGrouping()
+				self.repaint()
 
 				if PRINT_TIMING_OH_YEAH:
 					TITS.prnt('bgLoad injected tasks', self.pageType,
@@ -699,6 +704,10 @@ class GridLoader(object):
 
 	def _debug_info(self):
 		return {'ERRLOG': 'not implemented'}
+
+	def repaint(self):
+		#print ('\n' + ('+' * 100)) * 15
+		self.parent.view2().repaint()
 
 def extract_entitylist(entitylist):
 	if qshot.QGRID_ENTITY: # fastgrid
