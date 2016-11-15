@@ -583,7 +583,7 @@ class Parser(object):
 			if EDIT not in self.wtf:
 				self.wtf.append(EDIT)
 
-		if line.startswith('* FROM CLIP NAME:'):
+		if 'FROM CLIP NAME:' in line:
 			if EDIT.clip_name:
 				error()
 				return True

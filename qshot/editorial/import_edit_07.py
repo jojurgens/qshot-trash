@@ -56,6 +56,7 @@ class ImportSequence(object):
 	             custom_edit_name = False,
 	             cut_range = None,
 	             path_movie = '',
+	             enforce_start_on_zero = True,
 	             **swallow):
 		for k in ('projectname','seqname'):
 			if k in swallow:
@@ -84,7 +85,8 @@ class ImportSequence(object):
 		                       path_overrides=self.path_overrides)
 
 		self.cuts = edl.EditList(self.paths['edl'])
-		if self.cuts[0].edit_in.frame > 0:
+		if self.cuts[0].edit_in.frame > 0 \
+		   and enforce_start_on_zero:
 			raise Exception('WARNING: The sequence starts on %i, not 0' % self.cuts[0].edit_in.frame)
 
 	def execute(self,
@@ -177,9 +179,12 @@ class ImportSequence(object):
 		# TODO: Check if names are correct already
 		seqname = seqname or self._seqname
 		names = []
-		for i, cut in enumerate(cuts):
-			num = i + 1
-			cut.CODE = '{seqname}_s{num:03d}.0'.format(**locals())
+		for i, cut in enumerate(cuts):			
+			if self._projectname=='knerten4':
+				cut.CODE = '%s %s %s' % (cut.lines[0].split(' ')[0], cut.reel, cut.clip_name)
+			else:	
+				num = i + 1
+				cut.CODE = '{seqname}_s{num:03d}.0'.format(**locals())
 			names.append(cut.CODE)
 		return names
 
@@ -702,19 +707,24 @@ def _extract_shotdata(shots, strip_thumbnails=False):
 	return pickleshots
 
 
+
 if __name__=='__main__':
+	SEQNAME = '000_movie'
+	ARGS = {
+		'project':          'knerten4',
+		'sequence':         SEQNAME,
+		'import_dir':       r'N:\knerten4\editorial\qshot_import\q000.0_movie',
+		'enforce_start_on_zero': False, 
+		# path override arguments are only needed when import folder contains more than one
+		# file of that type. If only file exists, Qshot finds it automatically
+		'path_movie':      'KNERTEN_09_20161027 til QVISTEN m TC.mp4', # eg SEQNAME+'_animatic1_v001.mov',
+		'path_audio':      '',
+	}
 
-	audio_export = ExportAudio('elias', 'q023.0', shots=None,
-	                       import_dir = r'N:\elias\editorial\qshot_import\q023.0_animatic1_v001',
-	                       path_edl = 'q023.0_animatic1_v002.edl',
-	                       version = 2)
-	audio_export.execute(dry_run=False)
-
-##	importer = ImportSequence('elias', 'q041.0',
-##	                          r'N:\elias\editorial\qshot_import\q041.0_animatic1_v001')
-##	importer.analyze()
-##	importer.paths._repr_html_()
-##	importer.execute(dry_run=False)
+	importer = ImportSequence(**ARGS)
+	importer.analyze()
+	importer.paths._repr_html_()
+	#importer.execute(dry_run=False)
 
 
 ##if __name__=='__main__':
