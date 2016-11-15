@@ -56,11 +56,13 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		K4 = projectname == 'knerten4'
 		shot_tip = ('This columns shows read-only data from the shot that each '
 		            'take is linked to. Go to the Shot page to edit it.')
-		colnames = {'length':  'Length' if K4 else 'Xsheet Length',
-		            'comment': 'Take Comments' if K4 else 'Comments',
-		            'descr':   'Take Comments' if K4 else 'Description',
-		            'comment': 'Shot Comments' if K4 else 'Comments',
-		            }
+		colnames = {
+		    'code': 'Code' if K4 else 'Name',
+		    'length':  'Length' if K4 else 'Xsheet Length',
+		    'descr':   'Take Comments' if K4 else 'Description',
+		    'comment': 'Shot Comments' if K4 else 'Comments',
+		    }
+
 
 		self._columns_config = [
 		    #('hack',          '.',         'str',         False, {'width':15, 'hidden':True, 'private':True}),
@@ -103,11 +105,12 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('Shot>vfx_roto',           'Roto',             'bool',     False,  {'hidden': True,  'columnGroup': 'Shot/Vfx', 'tooltip':shot_tip, 'private':K4}),
 
 ##		    ('name',                    '',                 'str',      True,   {'hidden': not K4,
+##		                                                                         'private': not K4,
 ##		                                                                         'html': True,
 ##		                                                                         'cellClass': version_column.TakeCodeCell,
 ##		                                                                         'cellDelegateClass':qshot.qgrid.delegates.HtmlDelegate,
 ##		                                                                        }),
-		    ('code',                    'Name',             'str',      False,  {'hidden': False,
+		    ('code',                    '',                 'str',      False,  {'hidden': False,
 		                                                                         'html': True,
 		                                                                         'cellClass': version_column.TakeCodeCell,
 		                                                                         'cellDelegateClass':qshot.qgrid.delegates.HtmlDelegate,
@@ -143,17 +146,17 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##		    ('audio',                   '',                 'str',      True,   {'hidden': True,  'columnGroup': 'Editorial'}),
 ##		    ('audio_offset',            '',                 'float',    True,   {'hidden': True,  'columnGroup': 'Editorial'}),
 
-		    ('animator',                'Animator',         'str',      True,   {'hidden': False, 'private': K4}),
-		    ('lighting_camera',         'DOP',              'str',      True,   {'hidden': False, 'private': K4}),
-		    ('camera_assistant',        'Cam Asst',         'str',      True,   {'hidden': False, 'private': K4}),
+		    ('animator',                'Animator',         'str',      True,   {'hidden': K4, 'private': K4}),
+		    ('lighting_camera',         'DOP',              'str',      True,   {'hidden': K4, 'private': K4}),
+		    ('camera_assistant',        'Cam Asst',         'str',      True,   {'hidden': K4, 'private': K4}),
 
 		    ('camera',                  '',                 'str',      True,   {'columnGroup': 'Camera'}),
 		    ('lens',                    '',                 'str',      True,   {'columnGroup': 'Camera', 'align':'right'}),
 		    ('iso',                     '',                 'int',      True,   {'columnGroup': 'Camera', 'align':'right', 'hidden':True, 'private': K4}),
-		    ('aperture',                '',                 'str',      True,   {'columnGroup': 'Camera', 'align':'right'}),
-		    ('shutter',                 '',                 'str',      True,   {'columnGroup': 'Camera', 'align':'right'}),
+		    ('aperture',                '',                 'str',      True,   {'columnGroup': 'Camera', 'align':'right', 'hidden':True, 'private': K4}),
+		    ('shutter',                 '',                 'str',      True,   {'columnGroup': 'Camera', 'align':'right', 'hidden':True, 'private': K4}),
 ##		    ('aspect',                  '',                 'str',      True,   {'columnGroup': 'Camera', 'align':'right', 'hidden':True}),
-		    ('rotate',                  '',                 'int',      True,   {'columnGroup': 'Camera', 'align':'right', 'hidden':True}),
+		    ('rotate',                  '',                 'int',      True,   {'columnGroup': 'Camera', 'align':'right', 'hidden':True, 'private': K4}),
 ##		    ('image_quality',           '',                 'str',      True,   {'columnGroup': 'Camera', 'hidden':True}),
 
 		    ('local_shoot',             '',                 'bool',     True,   {'hidden':True,  'private': K4}),

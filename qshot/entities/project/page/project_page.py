@@ -38,7 +38,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self.___BUILT = False
 		super(Page, self).__init__(*args, **kwargs)
 
-	def build(self): # signal?
+	def build(self, subtabNameHack=None): # signal?
 		super(Page, self).build()
 		self.__debug('')
 		if self.___BUILT:

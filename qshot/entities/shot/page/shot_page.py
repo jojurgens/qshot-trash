@@ -49,6 +49,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		self.seqname = ''
 		self.sequences = []
 		self.step = None
+		self.pageType = self.page_type
 		super(Page, self).__init__(parent, projectname=projectname, **kwargs)
 
 
