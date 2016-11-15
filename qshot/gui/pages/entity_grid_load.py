@@ -1,4 +1,5 @@
 import time
+import warnings
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth

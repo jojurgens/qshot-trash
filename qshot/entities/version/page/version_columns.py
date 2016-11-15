@@ -250,15 +250,26 @@ def RenderSummaryCell_setDATA(self):
 # slate: A056 take: C016 date: 160331 R10R
 # A056C016_160331_R10R
 def TAKE_CODE_setDATA(self):
-	code = self._rowSourceData['code']
+	key = self._columnConfig.code
+	code = self._rowSourceData[key]
 	tokens = code.split('_')
 	if self._rowSourceData['projectname'] == 'knerten4':
-		text = ('<font color=grey><font color=lightblue>{slate}</font>'
-				'<font color=#3c6> {take}</font> '
-			    '<font color=#cf6>{date}</font> {whatev}').format(slate=code[:4],
-		                                                         take=code[4:8],
-		                                                         date=code[9:15],
-		                                                         whatev=code[16:])
+		if ' - ' in code and self._rowSourceData['status'] in('ip','rej'):
+			seq, code = code.split(' - ')
+			text = ('<font color=grey>seq {seq} - <font color=lightblue>{slate}</font>'
+				    '<font color=#3c6> {take}</font> '
+				    '<font color=#cf6>{date}</font> {whatev}').format(seq=seq,
+			                                                          slate=code[:4],
+			                                                          take=code[4:8],
+			                                                          date=code[9:15],
+			                                                          whatev=code[16:])
+		else:
+			text = ('<font color=grey><font color=lightblue>{slate}</font>'
+				    '<font color=#3c6> {take}</font> '
+				    '<font color=#cf6>{date}</font> {whatev}').format(slate=code[:4],
+				                                                     take=code[4:8],
+				                                                     date=code[9:15],
+				                                                     whatev=code[16:])
 	elif len(tokens)==4:
 		seq, shot, layer, take = tokens
 		text = ('<font color=grey><font color=lightblue>{seq}_<b>{shot}</b></font>_'
