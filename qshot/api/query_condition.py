@@ -252,30 +252,68 @@ def date(field, comparison, value):
 		raise NotImplementedError('fancy date find')
 
 
+##def tag_hack(field, comparison, value):
+##	if comparison not in ('is','is_not'):
+##		raise FilterError('comparision must be is/is_not')
+##	x = '%'
+##	if isinstance(value, basestring):
+##		value = [value]
+##	if comparison=='is':
+##		if len(value)==1:
+##			v = value[0]
+##			return m.OR(field==v,
+##				         field.like(u'%#{0}#%'.format(v)),
+##				         field.like(u'%#{0}'.format(v)),
+##				         field.like(u'{0}#%'.format(v)))
+##		else:
+##			clauses = []
+##			for v in value:
+##				clauses.extend([field==v,
+##					           field.like('%#{0}#%'.format(v)),
+##					           field.like('%#{0}'.format(v)),
+##					           field.like('{0}#%'.format(v))])		
+##				return m.OR(*clauses)
+##	else:
+##		clauses = []
+##		for v in value:
+##			clauses.extend([field==v,
+##			                field.like('%#{0}#%'.format(v)),
+##			                field.like('%#{0}'.format(v)),
+##			                field.like('{0}#%'.format(v))])	
+##			return m.AND(*clauses)
+##
+####        # find all pairs of users with the same name
+####        user_alias = aliased(User)
+####        session.query(User, user_alias).\\
+####                        join((user_alias, User.id > user_alias.id)).\\
+####                        filter(User.name==user_alias.name)
+
+
 def tag_hack(field, comparison, value):
+	if comparison not in ('is','is_not'):
+		raise FilterError('comparision must be is/is_not')
+	eq     = field.__eq__ if comparison=='is' else field.__ne__
+	like   = field.like   if comparison=='is' else field.notlike
+	and_or = m.OR         if comparison=='is' else m.AND
+
 	x = '%'
 	if isinstance(value, basestring):
 		value = [value]
 	if len(value)==1:
 		v = value[0]
-		return m.OR(field==v,
-		             field.like(u'%#{0}#%'.format(v)),
-		             field.like(u'%#{0}'.format(v)),
-		             field.like(u'{0}#%'.format(v)))
+		return and_or(eq(v),
+		              like(u'%#{0}#%'.format(v)),
+		              like(u'%#{0}'.format(v)),
+		              like(u'{0}#%'.format(v)))
 	else:
 		clauses = []
 		for v in value:
-			clauses.extend([field==v,
-			               field.like('%#{0}#%'.format(v)),
-			               field.like('%#{0}'.format(v)),
-			               field.like('{0}#%'.format(v))])
-	return m.OR(*clauses)
+			clauses.extend([eq(v),
+			                like('%#{0}#%'.format(v)),
+			                like('%#{0}'.format(v)),
+			                like('{0}#%'.format(v))])
+	return and_or(*clauses)
 
-##        # find all pairs of users with the same name
-##        user_alias = aliased(User)
-##        session.query(User, user_alias).\\
-##                        join((user_alias, User.id > user_alias.id)).\\
-##                        filter(User.name==user_alias.name)
 
 def relational_clause(entity_type, shot_query, condition):
 	from sqlalchemy.orm import aliased

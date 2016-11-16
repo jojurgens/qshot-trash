@@ -9,4 +9,4 @@ import qshot.configg.gui as gui
 import qshot.configg.colors.dark as style
 
 
-CHECKABLE_TAGCOMBO = False
+CHECKABLE_TAGCOMBO = True
