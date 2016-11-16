@@ -275,7 +275,7 @@ class Entity(_basebase):
 ##			    'custom_columns': getattr(self, '_custom_columns', [])}
 
 
-
+			
 	def __setattr__(self, key, value):
 		"""Monitor what attrs are set on object very strictly. This has no real
 		purpose - it's just to track which attrs are set until the api design
@@ -389,6 +389,9 @@ class Entity(_basebase):
 			return False
 		return self.entity_type == other.entity_type\
 		       and self.id == other.id
+
+	def keys(self):
+		return self._KoLuMnS
 
 	def items(self):
 		"""Dict-like method. Yields key and value"""
@@ -846,8 +849,8 @@ class EntityList(_List_BaseClass, _basebase):
 
 	def _add_some_shit_and_make_nice(self, map_to_entity=True):
 		len(self)
-		self._timing['make nice'] = time.time()
-		#for row in self._raw:
+##		self._timing['add projectcache/init entities'] = time.time()
+##		for row in self._raw:
 		for row in self._raw:
 			row['entity_type'] = self.entity_type
 		if self._raw:
@@ -872,10 +875,14 @@ class EntityList(_List_BaseClass, _basebase):
 ##				pass
 
 		tm = time.time()
+		ENTITIES = False
 		if self.__entity_class__ and map_to_entity:
 			for i, x in enumerate(self._raw):
-				if not isinstance(x, self.__entity_class__):
-					self._raw[i] = self.__entity_class__(x)
+				if _qshot.QGRID_ENTITY:
+					if not isinstance(x, self.__entity_class__):					
+						self._raw[i] = self.__entity_class__(x)
+##				else:
+##					x['_KoLuMnS'] = x.keys()
 		self._timing['init entities'] = round(time.time()-tm, 3)
 
 		tm = time.time()
@@ -893,8 +900,9 @@ class EntityList(_List_BaseClass, _basebase):
 				# This dict *may* be incomplete, if multiple members have same code
 				# no worries; it's only used for debug (haha)
 				self._by_code_[x['code']] = x
-		self._timing['pissfuck'] = round(time.time()-tm)
-		self._timing['make nice'] = round(time.time()-self._timing['make nice'], 3)
+
+##		self._timing['add projectcache/init entities'] = \
+##		    round(time.time()-self._timing['add projectcache/init entities'], 3)
 
 
 	def _inject_data(self, data, raw=True, make_nice=True):

@@ -331,7 +331,8 @@ def find_shots(conditions = None,
 	shotlist = api.find('Shot', **args)
 
 	for entity in shotlist:
-		entity.update_data({
+		func = entity.update_data if qshot.QGRID_ENTITY else entity.update
+		func({
 			'hello':     'reader_new.find_shots(92921)',
 			'hello-defer':     'reader_new.find_shots(98989899)',
 			'tasks':     'deferred_load',

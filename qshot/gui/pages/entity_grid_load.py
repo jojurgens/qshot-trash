@@ -1,6 +1,8 @@
 import time
 import traceback
 import pprint
+import warnings
+
 import qshot
 import qshot.application
 from qshot.qt import QtGui, QtCore, Qt
@@ -186,7 +188,7 @@ class GridLoader(object):
 
 		if PRINT_TIMING_OH_YEAH:
 ##			entity_list_obj.print_query()
-##			_prettyprent(entity_list_obj._timing)
+			_prettyprent(entity_list_obj._timing)
 			TITS.prnt('bgLoad 1', self.pageType,
 			          '*_loadProgressively-1: %i %sss' % (len(entity_list),entity_type.lower()),
 			          time_load=True)
@@ -217,7 +219,11 @@ class GridLoader(object):
 			if qshot.QGRID2:
 				relerr = False
 				for e in entity_list:
-					e.set_relationship_attr('tasks', tasks.get(e['id']), [])
+					if qshot.QGRID_ENTITY:
+						e.set_relationship_attr('tasks', tasks.get(e['id']), [])
+					else:
+						e['tasks'] = tasks.get(e['id'], [])
+						
 
 ##					try:
 ##						e['_tasks'] =  tasks.get(e['id'])
@@ -367,8 +373,13 @@ class GridLoader(object):
 				shots_by_id[shot_id]['version_latest'] = version
 
 				if CONFIG.VERSIONS_IN_SHOTLIST:
-					for c in version._KoLuMnS:
-						shots_by_id[shot_id]['Version>'+c] = version[c]
+					if qshot.QGRID_ENTITY:
+						for c in version._KoLuMnS:
+							shots_by_id[shot_id]['Version>'+c] = version[c]
+						else:
+							for c in version.keys():
+								shots_by_id[shot_id]['Version>'+c] = version[c]
+							
 
 				if version:
 					if version['_thumbnail']:
@@ -549,8 +560,8 @@ class GridLoader(object):
 		self._loadlog(message)
 ##		if inject:
 ##			raise Exception('inject')
-		""" Temp hack while we decide whether to use api.Entity or just dicts for data"""
-		entitylist = extract_entitylist(entitylist)
+##		""" Temp hack while we decide whether to use api.Entity or just dicts for data"""
+##		entitylist = extract_entitylist(entitylist)
 
 		if not entitylist:
 			if inject:
@@ -706,6 +717,7 @@ class GridLoader(object):
 		self.parent.view2().repaint()
 
 def extract_entitylist(entitylist):
+	return entitylist
 	if qshot.QGRID_ENTITY: # fastgrid
 		return entitylist
 	if 'entitylist' in str(type(entitylist)):

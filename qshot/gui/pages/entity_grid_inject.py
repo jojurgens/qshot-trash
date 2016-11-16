@@ -347,7 +347,10 @@ class GridInject(object):
 		log_inject = True
 		for ent in self.ENTITY_LIST2:
 			CODE, id =  ent['code'], ent['id']
-			assert not isinstance(ent, dict)
+			if qshot.QGRID_ENTITY:
+				assert not isinstance(ent, dict)
+			else:
+				assert isinstance(ent, dict)
 
 			if id not in data.keys():
 ##				warnings.warn(u"Nothing to inject for '%s' on %s %s/%s"
@@ -382,18 +385,24 @@ class GridInject(object):
 						raise Exception(k)
 
 			sourcedata = row._rowSourceData
-			assert sourcedata['id'] == ent.id
+			assert sourcedata['id'] == ent['id']
 			assert sourcedata is ent
-			assert ent.id in data
+			assert ent['id'] in data
 
 			if key=='tasks':
 				for task in inject_data:
-					ent.set_relationship_attr(key, inject_data, use_list=False)
+					if qshot.QGRID_ENTITY:
+						ent.set_relationship_attr(key, inject_data, use_list=False)
+					else:
+						ent[key] = inject_data
 				continue
 			elif key=='assets':
 				# only inject into entity, not cell
 				# Need inject into cell, not really
-				ent.set_relationship_attr(key, inject_data, use_list=False)
+				if qshot.QGRID_ENTITY:
+					ent.set_relationship_attr(key, inject_data, use_list=False)
+				else:
+					ent[key] = inject_data
 				continue
 
 			else:
@@ -403,7 +412,7 @@ class GridInject(object):
 					#assert sourcedata is ent
 					#print 'Placeholder cell for %s on %s' % (key,ent)
 					# just inject into source entity
-					if ent.id in data:
+					if ent['id'] in data:
 						# stupid relation temp hac - this is done in a very difficult way in
 						# order to debug shit properly
 						if cell:
