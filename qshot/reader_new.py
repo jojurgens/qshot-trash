@@ -54,11 +54,15 @@ LOAD_COLUMNS = {
                  'Version.length',
 
                  # some more, to make Shots work and all. Fix later
-
                  'Version.project_id', # could inject it, but fuckit
                  'Version.path_root',
                  'Version.path_base',
-                 'Version._filetypes'
+                 'Version._filetypes',
+
+                 # The following is needed for Rv playback only. Should inject later
+                 'Version.source_in',
+                 'Version.source_out', 
+                 #'Version.path_proxy',
                  ]
     }
 }
