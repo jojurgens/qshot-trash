@@ -29,6 +29,7 @@ import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 import qshot._shameful_hacks as shame
 
+
 # Shot S:\pipeline\qscripts\qshot\qshot_2_3_6\qshot\gui
 class SideBar(sidebar.SideBar):
 	page_type = 'Shot'
@@ -354,6 +355,41 @@ class Box_FilterRows(sidebar_box2.Box):
 				entries.append([k, operator, value])
 		return entries
 
+	if CONFIG.CHECKABLE_TAGCOMBO:
+		def _getTAGS_clearableComboFilters(self, widget):
+			from qshot.qt.qthelpers import getValue
+
+			values = {}
+			k = 'tagstr'
+			if 1:#for k in [x[0] for x in self.entries()]:
+				#widget = getattr(self, 'f_'+k)
+				operator = 'is'
+				if hasattr(widget, 'operator'):
+					operator = widget.operator
+				else:
+					operator = 'is'
+				value = widget.getValue()
+				if not value:
+					return []
+				value = [x.code for x in value]
+	##			# hugo 2.5.3
+	##			if isinstance(value, list) \
+	##			   and all([isinstance(v, filterwidgets.Bobby) for v in value]):
+	##				value = [v.code for v in value]
+				if value=='yes':
+					value = True
+				elif value == 'no':
+					value = False
+				values[k] = [operator, value]
+
+			entries = []
+			url = []
+
+			for k, (operator, value) in values.items():
+				if value not in ('',None):
+					entries.append([k, operator, value])
+			return entries[0] # bug hack boom
+
 
 	def get_filters(self, caller='?'):
 		entries = self._getClearableComboFilters()
@@ -392,8 +428,8 @@ class Box_FilterRows(sidebar_box2.Box):
 		return combo
 
 
-	def _buildComboWidget(self, code, label, operator, data):
-		comboWidget = ClearableComboWidget(self, label, data,
+	def _buildComboWidget(self, code, label, operator, data, checkable=False):
+		comboWidget = ClearableComboWidget(self, label, data, checkable,
 				                           comboWidth=135,
 				                           operator=operator,
 				                           objectName=code)
@@ -522,14 +558,14 @@ class Box_SmShoot(Box_FilterRows):
 		weeks = [str(i) for i in range(1, 15)]
 		weeks.append('666')
 		entries = [
-			['sched_anim',  'Animator',     ['is','is_not'], self.dconfig.ANIMATORS],
-			['sched_unit',  'Unit',         ['is','is_not'], [str(i) for i in range(1, 12)]],
-			['shoot_week',  'Shoot Week',   ['is','is_not'], [str(i) for i in range(1, 41)]],
+			['sched_anim',  'Animator',     ['is','is_not'], self.dconfig.ANIMATORS,         False],
+			['sched_unit',  'Unit',         ['is','is_not'], [str(i) for i in range(1, 12)], False],
+			['shoot_week',  'Shoot Week',   ['is','is_not'], [str(i) for i in range(1, 41)], False],
 ##			['comp_week',   'Comp Week',    ['is','is_not'], [str(i) for i in range(8, 20)]],
 ##			['xsheet_audio_offset',  'XsheetOffset',         ['is','is_not'], ['0','10']]
 		]
 		if 'qshot-dev' in __file__:
-			entries.append(['rotate', 'Rotate', ['is','is_not'], ['0','180']])
+			entries.append(['rotate', 'Rotate', ['is','is_not'], ['0','180'], False],)
 		return self._add_any_none_to_entries(entries)
 
 
@@ -564,21 +600,21 @@ class Box_SmShotData(Box_FilterRows):
 		# Misc search combos
 		for entry in self.entries():
 			comboWidget = self._buildComboWidget(*entry)
-			comboWidget.combo.view().setMinimumWidth(200)
 
 
 	def entries(self):
 		"""Config for what combos to show in box"""
-		if self._projectname=='elias':
+		if self._projectname=='elias':			
 			entries =  [
-				['sm_puppet',      'Chars',      ['contains','not_contains'], self.dconfig.PUPPETS2]]
+				['sm_puppet',      'Chars',       ['contains','not_contains'],     self.dconfig.PUPPETS2, True]]
 		else:
+			#    code              label          operator                         values                 checkable
 			entries =  [
-				['location',       'Set',         ['is','is_not'],                 self.dconfig.SETS2],
-				['sm_puppet',      'Puppet',      ['contains','not_contains'],     self.dconfig.PUPPETS2],
-				['sm_puppet_not',  'Not Puppet',  ['not_contains','not_contains'], self.dconfig.PUPPETS2],
-				['sm_prop_anim',   'Prop',        ['contains','not_contains'],     self.dconfig.PROPS2],
-				['sm_puppet_count','Pup. Count',  ['is','is_not'],             map(str, range(0,15))],
+				['location',       'Set',         ['is','is_not'],                 self.dconfig.SETS2,    False],
+				['sm_puppet',      'Puppet',      ['contains','not_contains'],     self.dconfig.PUPPETS2, True],
+				['sm_puppet_not',  'Not Puppet',  ['not_contains','not_contains'], self.dconfig.PUPPETS2, True],
+				['sm_prop_anim',   'Prop',        ['contains','not_contains'],     self.dconfig.PROPS2,   True],
+				['sm_puppet_count','Pup. Count',  ['is','is_not'],                 map(str, range(0,15)), False],
 			]
 			#['time_of_day',    'Time of Day', ['is','is_not'],             self.dconfig.TIME_OF_DAY]]
 		return entries # self._add_any_none_to_entries(entries)
@@ -627,22 +663,35 @@ class Box_SmShotData(Box_FilterRows):
 		self.textSearchCombo.setToolTip(tip)
 
 
-	def _build_tags_field(self, api_cache, project_id):
-		tags = api_cache.Tags.get('Shot', project_id)
-		self.f_tagstr = self._build_comboBox(tags)
-		row = self._add_label_widget_pair('Tags', self.f_tagstr, True)
-		icon = QtGui.QPushButton('')
-		icon.setFlat(True)
-		icon.setIcon(qicons2.qshot.Tag.getQIcon())
-		icon.setMaximumWidth(16)
-		row.layout().insertWidget(0, icon)
-		row.label.setMinimumWidth(50)
-		row.label.setMaximumWidth(50)
-
-		APP = qshot._get_app_from_parent(self.parent())
-		if APP:
-			APP.register_widget('Shot', project_id,
-			                    'tagCombo', row.widget)
+	def _build_tags_field(self, api_cache, project_id):	
+		import qshot.api.cache as api_cache
+		tags = api_cache.Tags.get('Shot', self._project_id)	
+		if CONFIG.CHECKABLE_TAGCOMBO:
+			tags = [{'code': t, 'id': t} for t in tags]
+			self.TAGS_2016 = self._buildComboWidget('tagstr', 'Tags', ['is','is_not'],
+			                                             tags, checkable=True)
+			icon = QtGui.QPushButton(self)
+			icon.setFlat(True)
+			icon.setIcon(qicons2.qshot.Tag.getQIcon())
+			icon.setMaximumWidth(16)
+			self._noLeaks.append(icon)
+			self.TAGS_2016.mainLayout.insertWidget(0, icon)
+			self.TAGS_2016.label.setFixedSize(50,15)
+		else:	
+			self.f_tagstr = self._build_comboBox(tags)
+			row = self._add_label_widget_pair('Tags', self.f_tagstr, True)
+			icon = QtGui.QPushButton('')
+			icon.setFlat(True)
+			icon.setIcon(qicons2.qshot.Tag.getQIcon())
+			icon.setMaximumWidth(16)
+			row.layout().insertWidget(0, icon)
+			row.label.setMinimumWidth(50)
+			row.label.setMaximumWidth(50)
+	
+			APP = qshot._get_app_from_parent(self.parent())
+			if APP:
+				APP.register_widget('Shot', project_id,
+					                'tagCombo', row.widget)
 
 	@qshot.catch_errors
 	def save_settings(self):

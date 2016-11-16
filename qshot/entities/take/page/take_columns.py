@@ -57,7 +57,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		shot_tip = ('This columns shows read-only data from the shot that each '
 		            'take is linked to. Go to the Shot page to edit it.')
 		colnames = {
-		    'code': 'Code' if K4 else 'Name',
+		    'code':    'Code' if K4 else 'Name',
 		    'length':  'Length' if K4 else 'Xsheet Length',
 		    'descr':   'Take Comments' if K4 else 'Description',
 		    'comment': 'Shot Comments' if K4 else 'Comments',
@@ -182,8 +182,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 		self.args = {
 		    'gridConfig': gridConfig or {},
-		    'no_grouping': ['projectname', 'seqname', 'code', 'name',
-		                    'cut_in', 'cut_out', 'edit_in', 'edit_out'],
+		    'no_grouping': ['projectname', 
+		                    'cut_in', 'cut_out', 'edit_in', 'edit_out'], # 'seqname', 'code', 'name'
 		    'defaultColumnWidths': {'comment': 306, 'layer': 50, 'code': 158, 'updated_at': 50, 'length_xsheet': 50, 'version_latest': 230, 'load_id': 50, 'load_id:version': 32,
 		                            'aspect': 31, 'image_quality': 81, 'id': 31, 'exposure_num': 27, ' ': 0, 'length_full': 69, 'updated_by_str': 50, 'length_real': 70, 'camera': 36,
 		                            'aperture': 28, 'thumbnail': 50, 'status': 50, 'description': 167, 'lens': 42, 'camera_assistant': 57, 'created_by_str': 50, 'name': 130,

@@ -126,10 +126,18 @@ class SideBar(shot_sidebar.SideBar):
 		                           ['status', 'is_not', ['planned']]])]
 
 		sequences = self.boxes['seqlist'].content.selected_entities()
-		sequences = [x['code'] for x in sequences]
-		if sequences:
-			condition_groups.append(
-			    make_condition([['seqname', 'is', sequences]]))
+		if self._projectname=='knerten4':
+			# dbconfig: Use seqname or seq id? Some errors exist in solan1/2
+			sequences = [x['id'] for x in sequences]
+			if sequences:
+				condition_groups.append(
+					make_condition([['sequence_id', 'is', sequences]]))
+		else:
+			sequences = [x['code'] for x in sequences]
+			if sequences:
+				condition_groups.append(
+					make_condition([['seqname', 'is', sequences]]))
+			
 
 		statuses = self.boxes['status'].get_selected()
 		if statuses:

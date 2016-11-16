@@ -253,23 +253,29 @@ def date(field, comparison, value):
 
 
 def tag_hack(field, comparison, value):
+	if comparison not in ('is','is_not'):
+		raise FilterError('comparision must be is/is_not')
+	eq     = field.__eq__ if comparison=='is' else field.__ne__
+	like   = field.like   if comparison=='is' else field.notlike
+	and_or = m.OR         if comparison=='is' else m.AND
+
 	x = '%'
 	if isinstance(value, basestring):
 		value = [value]
 	if len(value)==1:
 		v = value[0]
-		return m.OR(field==v,
-		             field.like(u'%#{0}#%'.format(v)),
-		             field.like(u'%#{0}'.format(v)),
-		             field.like(u'{0}#%'.format(v)))
+		return and_or(eq(v),
+		              like(u'%#{0}#%'.format(v)),
+		              like(u'%#{0}'.format(v)),
+		              like(u'{0}#%'.format(v)))
 	else:
 		clauses = []
 		for v in value:
-			clauses.extend([field==v,
-			               field.like('%#{0}#%'.format(v)),
-			               field.like('%#{0}'.format(v)),
-			               field.like('{0}#%'.format(v))])
-	return m.OR(*clauses)
+			clauses.extend([eq(v),
+			                like('%#{0}#%'.format(v)),
+			                like('%#{0}'.format(v)),
+			                like('{0}#%'.format(v))])
+	return and_or(*clauses)
 
 ##        # find all pairs of users with the same name
 ##        user_alias = aliased(User)
@@ -376,6 +382,7 @@ def relational_clause(entity_type, shot_query, condition):
 
 def shotdata_get_filters(self, caller):
 	import qshot.qt.qthelpers as qth
+	import qshot.config as CONFIG
 	if 1:
 		entries, puppet_count = self._getClearableComboFilters()
 		if entries \
@@ -395,8 +402,13 @@ def shotdata_get_filters(self, caller):
 			else:
 				entries.append([code, 'contains', searchText])
 
-		if qth.getComboValue(self.f_tagstr):
-			entries.append(['tagstr', 'contains', qth.getComboValue(self.f_tagstr)])
+		if CONFIG.CHECKABLE_TAGCOMBO:
+			TAGS_2016 = self._getTAGS_clearableComboFilters(self.TAGS_2016)
+			if TAGS_2016:
+				entries.append(TAGS_2016)
+		elif qth.getComboValue(self.f_tagstr):
+				entries.append(['tagstr', 'contains', qth.getComboValue(self.f_tagstr)])
+
 		if entries:
 			filters = {
 				'operator': 'all',
