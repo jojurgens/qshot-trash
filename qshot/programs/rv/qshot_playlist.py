@@ -162,8 +162,10 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 
 				# Goddamn amateur hour HACK on Elias animatic.
 				# This has to be done in a better way. Seriously!
+				# dbconfig 2016
+				# Source mov may have different frame numbers than cut_in/out
 				if version['step'] == 'animatic' \
-				   and version['project']['code'] == 'elias':
+				   and version['project']['code'] in ('elias','knerten4'):
 					no_fucking_handles = True
 					audio = ''
 					audio_offset = 0

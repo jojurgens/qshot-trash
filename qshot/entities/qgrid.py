@@ -333,8 +333,9 @@ class FrameNumberCell(IntCell): # downported from 3.0
 		rowdata = self._rowSourceData
 		self.value = rowdata[self.colName]
 		if self._columnConfig.showTimeCode:
+			fps = rowdata['project']['fps'] or 24
 			from qshot.lib.edl import f2t
-			self.value_display = f2t(self.value)
+			self.value_display = f2t(self.value, fps)
 		else:
 			super(FrameNumberCell, self).set_data()
 		self._cellTime = time.time()-tm
