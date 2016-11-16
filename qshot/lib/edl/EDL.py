@@ -76,7 +76,7 @@ from timecode import TimeCode, _MINUS_ONE, _PLUS_ONE
 SKIP_BLACK = True
 
 class _globalSettings(object):
-	'''Stop littering the namespace'''
+	'''Stop littering the global namespace'''
 	def __init__(self):
 		enum  = 0
 		self.TRANSITION_UNKNOWN = enum
@@ -404,7 +404,7 @@ class Parser(object):
 		self._edl_lines = None
 		self.skip_black = skip_black
 		self.text = text and text.strip() or ''
-		self.fps = FPS
+		self.fps = fps
 		self.header = {}
 		self.edits_m2 = []
 		self.wtf = []
@@ -461,7 +461,7 @@ class Parser(object):
 		return line.strip().split(' ')[1] =='BL'
 
 	def is_blip(self, line):
-		line = ' '.join(line.split()).strip()
+		line = ' '.join(line.split()).strip() # what the hell kind of coding is this?
 		return 'Bars and Tone' in line
 
 	def main(self):
