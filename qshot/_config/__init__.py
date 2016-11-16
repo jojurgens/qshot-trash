@@ -162,7 +162,6 @@ debug = {
     'reload_query_condition': False,
     'reload_dragon_create': False,
     'reload_grid_menus':   False,
-    'reload_take_find':    False,
     'reload_paint_thumbnail': False,
 
     'load_time_total':     False,

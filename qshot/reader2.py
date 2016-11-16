@@ -672,19 +672,16 @@ def asset_fetch_shotcount(projectname, assets, callback):
 
 def load_takes(self, projectname, filters, step, load_id):
 	tm = time.time()
-	import qshot.api.find as api
+	import qshot.api as api
 	SHIT = {}
 	if isinstance(filters, dict) and 'fancyfilters' in filters:
 		# hmm, ShotDetails fancyfilters are wrongly formatted
 		filters['fancyfilters'].append(['status','is_not', 'planned'])
-	if QCONFIG.debug['reload_take_find']:
-		reload(api)
 
-##	result_takes = api.find('Take', filters,
-##	                        load_id = load_id,
-##	                        return_new = True)
-
-	result_takes = api.fancyfind('Take', filters, load_id = load_id)
+	result_takes = api.find('Take', filters, load_id = load_id)
+	if not result_takes:
+		self.parent.CONTROLLER.clear()
+		return
 
 	for take in result_takes.data:
 		#for s in t['shots']:
@@ -705,9 +702,9 @@ def load_takes(self, projectname, filters, step, load_id):
 						take['Shot>'+k] = take['shots'][0][k]
 
 	__tm_load_shot = time.time()
-	self._afterLoad(result_takes.data,
-		                 emit_selection_changed=False,
-		                 caller='TATATATTATATA.load_takes')
+	self._afterLoad(result_takes,
+	                emit_selection_changed=False,
+	                caller='TATATATTATATA.load_takes')
 	__tm_load_shot = time.time()-tm
 
 	from qshot.sql.model import Version
@@ -717,11 +714,11 @@ def load_takes(self, projectname, filters, step, load_id):
 		       'Version.missing_frameranges', 'Version.size', 'Version.length']
 
 	# todo 2.4 - fetching both shoot and denoise here
-	result_versions = api.fancyfind('Version',
-		                            fancyfilters = [['take_id', 'is',  [x['id'] for x in result_takes.data]],
-	                                                ['step', 'is', ['shoot','denoise']]],
-		                            load_id = load_id,
-		                            column_names = columns)
+	result_versions = api.find('Version',
+	                           fancyfilters = [['take_id', 'is',  [x['id'] for x in result_takes]],
+	                                           ['step', 'is', ['shoot','denoise']]],
+	                           load_id = load_id,
+	                           columns = columns)
 
 	versions = {}
 	for v in result_versions.data:
@@ -731,7 +728,7 @@ def load_takes(self, projectname, filters, step, load_id):
 		take_versions = sorted(take_versions, key=lambda x: x['newest'])
 		versions[take_id] = take_versions[-1]
 
-	self.inject_column('version_latest', versions, load_id=load_id)
+	self.parent.inject_column('version_latest', versions, load_id=load_id)
 
 	# inject version thumbnails
 	__tm_inject = time.time()
@@ -739,7 +736,7 @@ def load_takes(self, projectname, filters, step, load_id):
 	for take_id, v in versions.items():
 		if v and v['_thumbnail']:
 			thumbnails.append([take_id, 'thumbnail', v['_thumbnail']])
-	self.inject2(thumbnails, load_id=load_id)
+	self.parent.inject2(thumbnails, load_id=load_id)
 	__tm_inject = time.time()-__tm_inject
 
 ##	__tm_processEvents = time.time()
