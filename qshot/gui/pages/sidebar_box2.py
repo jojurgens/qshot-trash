@@ -16,6 +16,7 @@ class Box(QtGui.QFrame):
 		self.dirty = False
 		self.what = what
 		self.widgets = []
+		self._noLeaks = []
 
 		if height:
 			self.setMinimumHeight(height)
@@ -51,6 +52,8 @@ class Box(QtGui.QFrame):
 				widget.blockSignals(True)
 				widget.setCurrentIndex(0)
 				widget.blockSignals(False)
+			elif hasattr(widget, 'clearSelection'):
+				widget.clearSelection(blockSignals=True)
 			elif hasattr(widget, 'setValue'):
 				widget.setValue(None, blockSignals=True)
 			else:
