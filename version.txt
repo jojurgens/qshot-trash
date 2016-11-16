@@ -1,5 +1,5 @@
-2.6.4
-2.6.4
+3.0-beta20x
+3.0-beta20x
 doc:3.0-beta17x
 released:2016-11-07
 
@@ -22,12 +22,12 @@ released:2016-11-07
 
 **API/SQL**
 * Duplicate_version() - duplicate gui
-* Project._validate_code() - 
+* Project._validate_code() -
   Update ``projectname`` value on all entitities linked to project being changed
 * SQL added User.ms_project_name
 * Days adjust works - model & Gui
 * SQL Task:
-  Added Task.days_adjust/asset_type; 
+  Added Task.days_adjust/asset_type;
   Asset.type>Task.asset_type validator
  'set remaining days' validators
   deprecate Task.duration/duration_str
@@ -43,8 +43,8 @@ released:2016-11-07
 * QPATH - store scandir.DirEntry on Path object
 * Copy entity_grid.py > entity_grid_load.py
 * Fix loading Asset Library page; dont load tasks on NO_TASKS projects
-* SQL deprecate/defer columns sm_prop_special, sm_puppet, sm_cheese, 
-* comp_week, cut_data, screenplay etc 
+* SQL deprecate/defer columns sm_prop_special, sm_puppet, sm_cheese,
+* comp_week, cut_data, screenplay etc
 * Removed Elias Shots screenPlay tab
 
 
@@ -73,7 +73,7 @@ released:2016-11-07
 **2.6.4b**
   * QGRID: Maybe fixed bug on VersionSummaryCell.__getattr__ when still deferred load
   * MOVIEDROP - lots of fixes. Works now. Improve file names
-  * Qgrid - Dont raise TypeError when date columns have datatype 'str'. 
+  * Qgrid - Dont raise TypeError when date columns have datatype 'str'.
    (Once again, Alvaro has to discover stupid bugs)
   * CutPage fixes
   * Paint days remaining when no status
@@ -228,7 +228,7 @@ Move all of Sm QuickFilters to single file - also refactored in 3.0 branch
   - qshot.config.debug['sql_ignore_error_and_reconnect']
   - UnitTest cleaning, SqLite stupidity
   - MASTER Hakkebakke file date error - only play by step and sort by name, not newest
-  - GIGA REFACTOR inject_column() lazy load Tasks, Versions, Assets - 
+  - GIGA REFACTOR inject_column() lazy load Tasks, Versions, Assets -
     fixed initially displayed task cells remaining empty
   - QGRID cachedColors
   - 3.0: Beautiful csv import w Activity (Task bid days)
