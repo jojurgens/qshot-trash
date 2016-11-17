@@ -248,8 +248,16 @@ class ImportSequence(object):
 		self.all_shots.append(SHOT)
 		return SHOT
 
+
 	def _apply_cutdata_to_shot(self, shot, cut, dry_run):
 		# not sure if cut_in/out should be same
+		if self._projectname=='knerten4':
+			change_values = {
+				'cut_in':   cut.source_in.frame,
+				'cut_out':  cut.source_out.frame-1,
+				'edit_in':  cut.edit_in.frame,
+				'edit_out': cut.edit_out.frame-1}
+		else:
 		change_values = {
 			'cut_in':   cut.edit_in.frame,
 			'cut_out':  cut.edit_out.frame-1,
@@ -290,6 +298,14 @@ class ImportSequence(object):
 		print '-' * 80
 		print 'Created all thumbnails in %s sec' % round(time.time()-tm_total, 1)
 
+
+
+from qshot.lib.edl import t2f, f2t
+#assert f2t(900130, 25) == '10:00:05:05'
+EDL_START = 900130
+#movie_start = t2f('09:59:55:00', 25)
+MOVIE_START = 899874
+VERSION_OFFSET = (EDL_START - MOVIE_START) + 2
 
 def create_version(app, project, sequence, shot, cut, paths, dry_run, changes):
 	# todo: Check if version exists
@@ -334,6 +350,13 @@ def create_version(app, project, sequence, shot, cut, paths, dry_run, changes):
 	                                     'user':                qshot.LoggedInUser.name,
 	                                     'qshot_version':       qshot.__detailed_version__})
 	                    )
+
+	# knerten movie tc hack
+	source_in  = version_args['source_in'] - MOVIE_START
+	source_out = version_args['source_out'] - MOVIE_START
+	#print version_code, '%i - %i = %i' % (version_args['source_in'], MOVIE_START, source_in)
+	version_args['source_in'] = source_in
+	version_args['source_out'] = source_out
 
 	changes['version'] = {}
 	for k, v in version_args.items():
@@ -836,6 +859,7 @@ if __name__=='__main__':
 		'sequence':         SEQNAME,
 		'import_dir':       r'N:\knerten4\editorial\qshot_import\q000.0_movie',
 		'enforce_start_on_zero': False,
+	    'fps':              25,
 		# path override arguments are only needed when import folder contains more than one
 		# file of that type. If only file exists, Qshot finds it automatically
 		'path_movie':      'KNERTEN_09_20161027_TC_spor1.mp4', # eg SEQNAME+'_animatic1_v001.mov',
