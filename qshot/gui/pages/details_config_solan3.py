@@ -44,6 +44,3 @@ Type: Question
 
 
 LUT = ['Interior', 'Exterior', 'Storm', 'Night']# 2.37 pushCrop
-
-MATTEPAINT = get_mattepaints('solan2')
-
