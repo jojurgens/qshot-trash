@@ -67,6 +67,8 @@ class SideBar(sidebar.SideBar):
 			scratch.elias_boxes(self, boxes) # easier merge to 3.0
 		elif self.config_page['projectname']=='knutsen':
 			boxes.knutsen_box = ('knutsen_box', 'Knutsen')
+		elif self.config_page['projectname']=='knerten4':
+			scratch.knerten_boxes(self, boxes) # easier merge to 3.0
 
 		boxes.tasks = ('tasks', 'Tasks')
 
