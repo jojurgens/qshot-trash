@@ -150,12 +150,6 @@ class ImportSequence(object):
 			self.create_thumbnails()
 
 
-	def analyze(self):
-		"""Pretty print a html list of changes that will be made"""
-		project, sequence, shots = self._get_database_records(auto_create=False, print_=False)
-		return self.APP.get_changepreview(self, project, sequence, shots)
-
-
 	def _get_database_records(self, auto_create=False, print_=True):
 		if not self.sequence:
 			self.project = Project.find_one(Project.code==self._projectname)
@@ -503,7 +497,16 @@ class ChangeList(object):
 		    'paths':         importer.paths.serialize(),
 		    'cutlist':       importer.cuts.serialize()
 		})
-		self
+
+	def _repr_html_(self):
+		imp = self.importer
+		html = '<h3>Created %i shots</h3>' % len(imp.new_shots)
+		html += qshot._ipython.entitylist(('code','id','project_id','sequence_id','cut_duration'),
+		                                  imp.new_shots)
+		html += '<h3>Created %i versions</h3>' % len(imp.new_versions)
+		html += qshot._ipython.entitylist(('code','id','shot_id','path_base'),
+		                                  imp.new_versions)
+		return html
 
 
 	def save_pickle(self, f=''):
@@ -557,18 +560,8 @@ class ChangeList(object):
 			activity.commit()
 		self.activity = activity
 
-	def _repr_html_(self):
-		imp = self.importer
-		html = '<h3>Created %i shots</h3>' % len(imp.new_shots)
-		html += qshot._ipython.entitylist(('code','id','project_id','sequence_id','cut_duration'),
-		                                  imp.new_shots)
-		html += '<h3>Created %i versions</h3>' % len(imp.new_versions)
-		html += qshot._ipython.entitylist(('code','id','shot_id','path_base'),
-		                                  imp.new_versions)
-		return html
 
-
-class ChangePreview(sdict):
+class _ChangePreview(sdict):
 	_repr_html_ = qshot._ipython.import_animatic__ImportSequence
 
 	def __init__(self, app, importer, project, sequence, shots):
@@ -618,6 +611,8 @@ class ChangePreview(sdict):
 			self.edit_changes = None
 
 	def make_table(self, changes):
+		class Changes(object):
+			def _repr_html_(self):
 		change_table = []
 		columns = ['shot','edit_in','edit_out','cut_in','cut_out','length']
 		for shotname, change in changes.items():
@@ -636,6 +631,7 @@ class ChangePreview(sdict):
 		html = jinja2.Environment().from_string(qshot._ipython.LIST_TABLE_TEMPLATE)
 		html = html.render(headers=columns, rows=change_table)
 		return html
+		return Changes()
 
 
 class ExportAudio(object):
@@ -756,12 +752,8 @@ class App(object):
 		return self.editpaths
 
 	def get_changelist(self, *args, **kwargs):
-		self.changelist = ChangeList(self, *args, **kwargs)
-		return self.changelist
-
-	def get_changepreview(self, *args, **kwargs):
-		self.changepreview = ChangePreview(self, *args, **kwargs)
-		return self.changepreview
+		self._changelist = ChangeList(self, *args, **kwargs)
+		return self._changelist
 
 	def export_audio(self, *args, **kwargs):
 		self.audio_exporter = ExportAudio(self, *args, **kwargs)
@@ -798,6 +790,29 @@ class App(object):
 			shot.title = '%s %s' % (cut.reel, cut.clip_name)
 		shot.description = '\n'.join(cut.lines)
 
+	# IPython pretty print methods
+
+	def _get_changepreview(self):
+		imp = self.importer
+		project, sequence, shots = imp._get_database_records(auto_create=False, print_=False)
+		self._changepreview = _ChangePreview(self, imp, project, sequence, shots)
+		return self._changepreview
+
+	def show_shots(self):
+		"""Pretty print a html list of changes that will be made"""
+		##project, sequence, shots = \
+		##    self.importer._get_database_records(auto_create=False, print_=False)
+		return self._get_changepreview()
+
+	def show_changes(self):
+		"""Pretty print a html list of changes that will be made"""
+		##project, sequence, shots = \
+		##    self.importer._get_database_records(auto_create=False, print_=False)
+		return self._get_changepreview().edit_changes
+
+	def show_cuts(self):
+		return self.importer.cuts
+
 
 
 
@@ -828,6 +843,7 @@ if __name__=='__main__':
 	}
 	app = App()
 	importer = app.import_sequence(**ARGS)
-	importer.analyze()
-	importer.paths._repr_html_()
+	#app.show_changes()
+	#importer.analyze()
+	#importer.paths._repr_html_()
 	importer.execute(dry_run=False, create_thumbnails=False)
