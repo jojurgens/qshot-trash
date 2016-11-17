@@ -165,54 +165,63 @@ class HtmlDelegate(BaseDelegate):
 	                     '\n'.join(LINES))
 		self.__timing4(tmm, TM)
 
+	_qTextDoumentsCount = 0
 
 	def __paintText_Qdoc(self, painter, option, cell, fontColor, text):
-		"""Use a QTextDocument for draing text, rather than calculating wordwrap manually"""
+		"""Use a QTextDocument for drawing text, rather than calculating wordwrap manually"""
 		TMD = time.time()
 		rect = option.rect
 		width, height = rect.width(), rect.height()
-		if hasattr(self, 'textDocument_class'):
-			self._doc = self.textDocument_class()
-		else:
-			self._doc = QtGui.QTextDocument(self)
 
-		self._doc.setDefaultFont(option.font)
+		doc = QtGui.QTextDocument(self)
+		self._qTextDoumentsCount += 1
+		print '__paintText_Qdoc', cell._columnConfig.code, self._qTextDoumentsCount
+
+		doc.setDefaultFont(option.font)
 
 		option.displayAlignment = Qt.AlignTop
 
 		if not self.columnSingle['wordwrap']:
-			self._doc.setTextWidth(999)
+			doc.setTextWidth(999)
 		elif height < self._minimumWrapHeight:
-			self._doc.setTextWidth(999)
+			doc.setTextWidth(999)
 		else:
-			self._doc.setTextWidth(width)
+			doc.setTextWidth(width)
 
 		if cell.get('textColor'):
 			raise Exception('Cannot use textColor with html and wordwrap')
 
 		if 'dialogue' in self.columnSingle['code']:
 			text = '<span style="color:rgb(245,240,197)">'+text+'</span>'
-			self._doc.setHtml(text)
+			doc.setHtml(text)
 		elif self.columnSingle['html']:
-			self._doc.setHtml(text)
+			doc.setHtml(text)
 		else:
-			self._doc.setPlainText(text)
+			doc.setPlainText(text)
 
-		ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
-		painter.save()
-		painter.translate(option.rect.topLeft())#, option.rect.top());
-		painter.setClipRect(option.rect.translated(-option.rect.topLeft()))
-		dl = self._doc.documentLayout()
-		self._doc.documentLayout().draw(painter, ctx)
+		MEMLEAK = 1
+		if MEMLEAK == 1:
+			ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
+			painter.save()
+			painter.translate(option.rect.topLeft())#, option.rect.top());
+			painter.setClipRect(option.rect.translated(-option.rect.topLeft()))
+			dl = doc.documentLayout()
+			doc.documentLayout().draw(painter, ctx)
+		else:
+			painter.save()
+			painter.translate(option.rect.topLeft())#, option.rect.top());
+			doc.drawContents(painter, QtCore.QRectF(option.rect.translated(-option.rect.topLeft())))
 
 		painter.restore()
+
 		if TIMING:
 			TMD =  time.time() - TMD
 			TIMING['HtmlDelegate'][self.columnSingle['code']+'-DOC'] += TMD
 			TIMING['HtmlDelegate-DOC-total'] += TMD
 
-
-
+		# QTextDocument leaks memory like crazy.
+		# Deleting the object appears to help - we'll see how it goes
+		#doc.deleteLater()
 
 
 	def __timing0_a(self, cell):
