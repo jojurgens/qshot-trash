@@ -199,6 +199,10 @@ def doGroupColSummary(columnNames, ROWDATA, columnList=None):
 	if len(ROWDATA) < 2:
 		return {}
 	sourcedata = ROWDATA[0]['id']._rowSourceData
+	if 'projectname' not in sourcedata:
+		# TaskStatus is missing expected columns
+		return {}
+
 	# this is too hard. assets are lazy
 	if sourcedata['entity_type']=='Shot' and sourcedata['projectname'].startswith('solan'):
 		result = dict((x,0) for x in CONFIG.SOLAN3_PUPPET_COUNT)

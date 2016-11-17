@@ -467,7 +467,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'hidden': True,
 		                                                         'columnGroup': 'Schedule Estimate'}),
 
-		    ('sched_unit',      'Unit',     'int',      True,    {'private': not S12H,
+		    ('sched_unit',      'Unit',     'int',      True,    {'private': not SM,
 		                                                          'hidden': True,
 		                                                          'tooltip': ('The unit that the shot is supposed to be shot in. This is set '
 		                                                                      'by Hugo in the TinyBoard Schedule editor'),
@@ -480,11 +480,11 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                                          "This may be different from the <i>Shoot Started</i>, "
 		                                                                          'which is set automatically when the first frame is taken'),
 		                                                              'hidden': not S12H,
-		                                                              'private': not S12H,
+		                                                              'private': not SM,
 		                                                              'columnGroup': 'Schedule',
 		                                                              'width':80}),
 		    ('shoot_week',      'Week Shoot',     'int',      True, {'hidden': True,
-		                                                             'private': not S12H,
+		                                                             'private': not SM,
 		                                                             'tooltip': ('The week that the shoot was finished. This is used to '
 		                                                                         'figure out the weekly output, so it is very important '
 		                                                                         'that this value is correct. The week number is set '
