@@ -290,15 +290,16 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		self.do_that_thing()
 		self.setToolTip()
 
-		if SM:# and 'jj' in __file__:
+		if SM:
 			import qshot.gui.pages.details_widgets as det
 			contextmenus = {
 	            'sm_mattepaint':   det.AssetContextMenu ,
-	            #'location':        det.AssetContextMenu ,
+	            'sm_passes':       det.AssetContextMenu ,
 	            'time_of_day':     det.AssetContextMenu ,
-			    'sm_breakdown_status': det.AssetContextMenu,
+			    #'sm_breakdown_status': det.AssetContextMenu,
 			    'lut':             det.AssetContextMenu,
 	            #'sm_prop_anim':    det.AssetContextMenu,
+	            'location':        det.AssetContextMenu ,
 	        }
 
 			for code, col in self.columns_by_name.items():
