@@ -617,6 +617,7 @@ class Box_SmShotData(Box_FilterRows):
 				['sm_puppet_not',  'Not Puppet',  ['not_contains','not_contains'], self.dconfig.PUPPETS2, True],
 				['sm_prop_anim',   'Prop',        ['contains','not_contains'],     self.dconfig.PROPS2,   True],
 				['sm_puppet_count','Pup. Count',  ['is','is_not'],                 map(str, range(0,15)), False],
+				['sm_passes',      'Layers',      ['contains','not_contains'],     self.dconfig.LAYERS, False],
 			]
 			#['time_of_day',    'Time of Day', ['is','is_not'],             self.dconfig.TIME_OF_DAY]]
 		return entries # self._add_any_none_to_entries(entries)

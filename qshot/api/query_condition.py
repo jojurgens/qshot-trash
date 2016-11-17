@@ -416,13 +416,14 @@ def shotdata_get_filters(self, caller):
 	import qshot.qt.qthelpers as qth
 	import qshot.config as CONFIG
 	if 1:
-		entries, puppet_count = self._getClearableComboFilters()
-		if entries \
+		entries = []
+		asset_entries, other_filters = self._getClearableComboFilters()
+		if asset_entries \
 		   and caller not in ('has_filters','save_settings>setToolTip'):
 			# should have and/or toggle here
-			entries = m2m_query_hack(entries, self._project_id)
-		if puppet_count:
-			entries.append(puppet_count)
+			entries = m2m_query_hack(asset_entries, self._project_id)
+		if other_filters:
+			entries.extend(other_filters)
 
 		searchText = self.textSearch.text()
 		if searchText:
