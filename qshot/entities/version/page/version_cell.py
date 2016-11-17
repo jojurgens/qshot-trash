@@ -138,6 +138,7 @@ class VersionSummaryCell(qgrid_data.Cell):
 		# todo: Default version sorting is by date - add more sort options, like Tasks used to have
 		self.value_sort = str(VERSION['newest'])
 		summary_html, summary_data = self.get_version_summary()
+		#self.value_display = str(round(time.time()-tm, 4)) + ' !@! ' + summary_html
 		self.value_display = summary_html
 
 		self.set_color()

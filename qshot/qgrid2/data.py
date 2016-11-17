@@ -233,9 +233,12 @@ class Cell(DictMixin):
 					return ''
 				return self.value
 		elif key == 'value_display':
+			#tm = time.time()
 			self.setCellData()
 			self.requestRefreshCallback()
 			if 'value_display' in self.__dict__:
+				#self.value_display = '%s|%s' % (round(time.time()-tm, 3),
+				#                                self.value_display)
 				return self.value_display
 			else:
 				if self.value == 'deferred_load':

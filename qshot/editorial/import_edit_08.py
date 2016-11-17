@@ -1,11 +1,11 @@
-# ------------------------------------------------------------------------------
-# set sys.path
 import os,sys,imp,time
 import datetime as dt
 from random import randint
 import pprint
 import warnings
 
+# ------------------------------------------------------------------------------
+# set sys.path
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
@@ -45,17 +45,31 @@ PATH_VERSION = 2
 
 class ImportSequence(object):
 	"""
-	**`project`**:             The project's name. This must match the `Project.code` property on an existing Qshot project.
-	**`sequence`**:            Either the name of an existing sequence, or the new sequence that we want to create.
-	**`animatic_version`**:    By default *animatic1*
-	**`edit_version`**:        The version number used by the edl and corresponding movie
-	**`custom_edit_name`**:    Specify the edit's version name, if it's not simply ``[sequence]_animatic[n]_v00[n]``
+	**`project`**:
+	The project's name or id. This must match the `Project.code` property on
+	an existing Qshot project.
+
+	**`sequence`**:
+	Either the name or id of an existing sequence, or the new sequence that we want to create.
+
+	**`animatic_version`**:
+	By default *animatic1*
+
+	**`edit_version`**:
+	The version number used by the edl and corresponding movie
+
+	**`custom_edit_name`**:
+	Specify the edit's version name, if it's not simply ``{sequence}_animatic{n}_v00{n}``
+
+	**`enforce_start_on_zero`**
+	If True, raise an exception if edl does not start on 00:00:00:00
 	"""
 	_repr_html_ = qshot._ipython.import_animatic__ImportSequence
 
 	def __init__(self, app, project='', sequence='', import_dir = '',
 	             custom_edit_name = False,
 	             cut_range = None,
+	             fps = 25,
 	             path_movie = '',
 	             enforce_start_on_zero = True,
 	             **swallow):
@@ -83,16 +97,25 @@ class ImportSequence(object):
 		self.sequence = None
 		self.result = None
 		self.shots = []
+		self.fps = fps
 		self.path_overrides = {'mov': path_movie}
 
 		self.paths = self.APP.get_editpaths(project, sequence, import_dir,
 		                                    custom_edit_name=custom_edit_name,
 		                                    path_overrides=self.path_overrides)
 
-		self.cuts = edl.EditList(self.paths['edl'])
-		if self.cuts[0].edit_in.frame > 0 \
+		self.cuts = self.read_edl(fps, enforce_start_on_zero, cut_range)
+
+	def read_edl(self, fps, enforce_start_on_zero, cut_range=None):
+		cuts = edl.EditList(self.paths['edl'], fps=fps)
+		if cut_range:
+			assert len(cut_range)==2
+			assert isinstance(cut_range, (list,tuple))
+			cuts = cuts[cut_range[0]:cut_range[1]]
+		if cuts[0].edit_in.frame > 0 \
 		   and enforce_start_on_zero:
-			raise Exception('WARNING: The sequence starts on %i, not 0' % self.cuts[0].edit_in.frame)
+			raise Exception('WARNING: The sequence starts on %i, not 0' % cuts[0].edit_in.frame)
+		return cuts
 
 	def execute(self,
 	            overwrite_data = True,
@@ -155,10 +178,10 @@ class ImportSequence(object):
 			self.project = Project.find_one(Project.code==self._projectname)
 
 			sequences = Sequence.find(Sequence.project==self.project,
-				                      Sequence.code==self._seqname)
+			                          Sequence.code==self._seqname)
 			if sequences:
-				if print_:
-					print 'Use existing sequence %s' % sequences[0]
+##				if print_:
+##					print 'Use existing sequence %s' % sequences[0]
 				self.sequence = sequences[0]
 				self.shots = Shot.find(Shot.sequence==self.sequence)
 				self.shots = dict((s.code,s) for s in self.shots)
@@ -225,8 +248,9 @@ class ImportSequence(object):
 		SHOT = self.shots.get(code)
 		self.changes.setdefault(code, {})
 		if SHOT:
-			print 'Use existing shot %s' % SHOT
+##			print 'Use existing shot %s' % SHOT
 			self.changes[code]['create_shot'] = False
+			self.APP.set_shot_data(cut, SHOT)
 		else:
 			self.changes[code]['create_shot'] = True
 			SHOT = Shot()
@@ -239,7 +263,7 @@ class ImportSequence(object):
 ##				SHOT.description = '\n'.join(cut.lines)
 				SHOT.add_to_session()
 			self.new_shots.append(SHOT)
-			#msg = ('<font color=blue>  Create <b>%s</b> (%s frames)</font><br>' % (SHOT.code, SHOT.cut_duration))
+##			#msg = ('<font color=blue>  Create <b>%s</b> (%s frames)</font><br>' % (SHOT.code, SHOT.cut_duration))
 			print 'Create %s' % SHOT
 
 		if not SHOT.id or overwrite_data:
@@ -258,12 +282,11 @@ class ImportSequence(object):
 				'edit_in':  cut.edit_in.frame,
 				'edit_out': cut.edit_out.frame-1}
 		else:
-		change_values = {
-			'cut_in':   cut.edit_in.frame,
-			'cut_out':  cut.edit_out.frame-1,
-			'edit_in':  cut.edit_in.frame,
-			'edit_out': cut.edit_out.frame-1,
-		}
+			change_values = {
+				'cut_in':   cut.edit_in.frame,
+				'cut_out':  cut.edit_out.frame-1,
+				'edit_in':  cut.edit_in.frame,
+				'edit_out': cut.edit_out.frame-1}
 		changed = {}
 		changed['length'] =  [shot.cut_duration]
 
@@ -279,6 +302,7 @@ class ImportSequence(object):
 			changed = {}
 		else:
 			changed['length'].append(shot.cut_out-shot.cut_in+1)
+##		print shot['code'], changed
 		return changed
 
 
@@ -332,7 +356,7 @@ def create_version(app, project, sequence, shot, cut, paths, dry_run, changes):
 		if PRINT_CREATE_VERSION:
 			print 'Create', version
 	else:
-		print 'Use existing version', version
+##		print 'Use existing version', version
 		changes['create_version'] = False
 
 	filetype = Path(paths['movie']).ext
@@ -397,7 +421,7 @@ class EditPaths(sdict):
 	_repr_html_ = qshot._ipython.import_animatic__ImportSequence
 
 	def __init__(self, app, projectname, seqname, import_dir,
-                 custom_edit_name = False,
+	             custom_edit_name = False,
 	             path_overrides = None,
 	             version = 1):
 		if custom_edit_name and version:
@@ -588,13 +612,12 @@ class _ChangePreview(sdict):
 	_repr_html_ = qshot._ipython.import_animatic__ImportSequence
 
 	def __init__(self, app, importer, project, sequence, shots):
-
 		self.APP = app
 		self._importer = importer
 		isinstance(app, App)
 		isinstance(importer, ImportSequence)
 		imp = importer
-		cuts = edl.EditList(imp.paths['edl'])
+		cuts = imp.cuts#edl.EditList(imp.paths['edl'])
 		#if self.cut_range:
 		#	cuts = cuts[self.cut_range[0]:self.cut_range[1]]
 
@@ -618,9 +641,9 @@ class _ChangePreview(sdict):
 				create_shots.append(c)
 		self.create_shots = edl.EditList(create_shots)._repr_html_()
 
-		self.edit_changes(shots, cuts)
+		self.get_edit_changes(shots, cuts)
 
-	def edit_changes(self, shots, cuts):
+	def get_edit_changes(self, shots, cuts):
 		changes = {}
 		for c in cuts:
 			if c.CODE in shots:
@@ -636,24 +659,24 @@ class _ChangePreview(sdict):
 	def make_table(self, changes):
 		class Changes(object):
 			def _repr_html_(self):
-		change_table = []
-		columns = ['shot','edit_in','edit_out','cut_in','cut_out','length']
-		for shotname, change in changes.items():
-			entry = [shotname]
-			for key in columns[1:]:
-				if key not in change:
-					entry.append('')
-				elif change[key][0] != change[key][1]:
-					#entry.append(('%i <span class="glyphicon glyphicon-arrow-right"></span> %i' % (change[key][0], change[key][1])))
-					entry.append(('%i > %i' % (change[key][0], change[key][1])))
-				else:
-					entry.append('<font color=grey>unchanged: %s</font>'% change[key][0])
-			change_table.append(entry)
+				change_table = []
+				columns = ['shot','edit_in','edit_out','cut_in','cut_out','length']
+				for shotname, change in changes.items():
+					entry = [shotname]
+					for key in columns[1:]:
+						if key not in change:
+							entry.append('')
+						elif change[key][0] != change[key][1]:
+							#entry.append(('%i <span class="glyphicon glyphicon-arrow-right"></span> %i' % (change[key][0], change[key][1])))
+							entry.append(('%i > %i' % (change[key][0], change[key][1])))
+						else:
+							entry.append('<font color=grey>unchanged: %s</font>'% change[key][0])
+					change_table.append(entry)
 
-		import jinja2
-		html = jinja2.Environment().from_string(qshot._ipython.LIST_TABLE_TEMPLATE)
-		html = html.render(headers=columns, rows=change_table)
-		return html
+				import jinja2
+				html = jinja2.Environment().from_string(qshot._ipython.LIST_TABLE_TEMPLATE)
+				html = html.render(headers=columns, rows=change_table)
+				return html
 		return Changes()
 
 
@@ -755,7 +778,7 @@ class ExportAudio(object):
 		def _repr_html_(self):
 			import jinja2
 			headers = ['id','shotname','start','end','fps','offset_sec',
-		               'result','result_message','audio_shot']
+			           'result','result_message','audio_shot']
 
 			#data = data or self.result
 			data = [[row[k] for k in headers] for row in self.data]
@@ -855,15 +878,16 @@ def _extract_shotdata(shots, strip_thumbnails=False):
 if __name__=='__main__':
 	SEQNAME = '000_movie'
 	ARGS = {
-		'project':          'knerten4',
-		'sequence':         SEQNAME,
-		'import_dir':       r'N:\knerten4\editorial\qshot_import\q000.0_movie',
-		'enforce_start_on_zero': False,
+	    'project':          'knerten4',
+	    'sequence':         SEQNAME,
+	    'import_dir':       r'N:\knerten4\editorial\qshot_import\q000.0_movie',
+	    'enforce_start_on_zero': False,
 	    'fps':              25,
-		# path override arguments are only needed when import folder contains more than one
-		# file of that type. If only file exists, Qshot finds it automatically
-		'path_movie':      'KNERTEN_09_20161027_TC_spor1.mp4', # eg SEQNAME+'_animatic1_v001.mov',
-		'path_audio':      '',
+	    # path override arguments are only needed when import folder contains more than one
+	    # file of that type. If only file exists, Qshot finds it automatically
+	    'path_movie':      'KNERTEN_09_20161027_TC_spor1.mp4', # eg SEQNAME+'_animatic1_v001.mov',
+	    'path_audio':      '',
+	    #'cut_range':       [0,20]
 	}
 	app = App()
 	importer = app.import_sequence(**ARGS)
