@@ -193,6 +193,7 @@ import qshot.ui.icons.qrc
 def SummaryCell_setDATA(self):
 	#def tr(k, v):
 	#	return '<tr><td><b>%s:</b></td><td>%s</td></tr>' % (k, v)
+	tm = time.time()
 	data = self._rowSourceData.copy_data()
 	data.update({'date':'?', 'ext': '?', 'age': '?'})
 	if data['file_modified']:
@@ -216,7 +217,7 @@ def SummaryCell_setDATA(self):
 	text += ('{f}Date:{ff} {date} ({age})<br>'
 	         '{f}Added By:{ff} {created_by_str}<br>').format(**data)
 	self.value = data['code']
-	self.value_display = text
+	self.value_display = str(round(time.time()-tm, 3)) + ' !321 ' + text
 	self.value_sort = '{type}{name}'.format(**data)
 	return text
 
