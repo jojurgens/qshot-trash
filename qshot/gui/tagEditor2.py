@@ -397,34 +397,20 @@ class Delegate(qgrid_delegates.HtmlDelegate):
 
 
 
-def application_refreshTagWidgets(APP, colname, rowdata, values):
+def application_refreshTagWidgets(APP, colname, rowdata, values): # 2.6.5 tags
 	"""Called by main App. Refreshes tag cache and updates all relevant widgets."""
-	def _refreshTagCombo(combo, values):
-		combo.blockSignals(True)
-		currValue = qth.getComboValue(combo)
-		combo.clear()
-		combo.addItem('')
-		for x in values:
-			combo.addItem(x)
-		qth.setComboValue(combo, currValue, True)
-		combo.blockSignals(False)
-
-	#if index:
-	#	rowdata = index.internalPointer()._sourceData_
-
 	etype = rowdata['entity_type']
 	pid = rowdata['project_id']
 	if etype=='Shot':
+		# Refresh the tag cache if any new values inserted
+		cache = APP.cache.update_and_get_and_stuff('tags', {'entity_type': etype,
+		                                                       'project_id': pid,
+		                                                       'values': values})
+		tags = cache.get(etype, pid)
+		
 		combos = APP.THINGS['tagCombo'][(etype, pid)]
-
-		# eeehh... tag cache is already updated? Deal w later
-		##	if any([x not in cached_tags for x in values]):
-		##		cached_tags = self.cache.tags.get_tags(etype, pid, refresh=True)
-		##		assert all([x in cached_tags for x in values])
-
-		cached_tags = APP.cache.tags.get(etype, pid, refresh=True)
 		for combo in APP.THINGS['tagCombo'][(etype, pid)]:
-			_refreshTagCombo(combo, cached_tags)
+			combo.setComboData(tags)
 
 	elif etype=='Asset':
 		listWidgets = APP.THINGS['tagListWidget'][(etype, pid)]

@@ -99,7 +99,7 @@ class CheckBoxCombo(QComboBox):
 		QtGui.QApplication.setEffectEnabled(Qt.UI_AnimateCombo, False)
 
 		self.children = []
-		self.DATA = items
+		self.DATA = [] # 2.6.5 tags
 		self.selected = []
 		self.texts = []
 		self.orig_data = None
@@ -198,6 +198,10 @@ class CheckBoxCombo(QComboBox):
 			#        if not hasattr(item.DATA, 'silly_billy')]
 		return [item.DATA for item in items]
 
+	def clear(self): # 2.6.5 tags
+		super(CheckBoxCombo, self).clear()
+		self.DATA = []
+		self.children = []
 
 	def addItems(self, data):
 		self.__debug2('')
@@ -205,9 +209,9 @@ class CheckBoxCombo(QComboBox):
 		if not self.orig_data:
 			self.orig_data = data
 
-		if data is not self.DATA:
-			raise Exception('clap face')
-
+##		if data is not self.DATA:
+##			raise Exception('clap face')
+		
 		item = QtGui.QStandardItem('')
 		item.setFlags(Qt.ItemIsEnabled)
 		item.DATA = None
@@ -215,7 +219,7 @@ class CheckBoxCombo(QComboBox):
 		self.children.append(item)
 		self.model().appendRow(item)
 
-		for row in self.DATA[1:]:
+		for row in data: # 2.6.5 tags
 			if not row:
 				item = QtGui.QStandardItem('')
 				self.children.append(item)

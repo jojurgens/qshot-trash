@@ -123,7 +123,7 @@ class Tags(object):
 				tags.extend(t['tagstr'].split(CONFIG.tag_separator))
 
 		class_._tags.setdefault(entity_type, {})
-		class_._tags[entity_type][project_id] = sorted(set(tags))
+		class_._tags[entity_type][project_id] = sorted(set(tags), key=lambda x: x.lower())
 
 		TIMING_QUERY.append('20ak3 Tags %s' % round(time.time()-tm, 3))
 ##		print 'tag query: %s sec' % round(time.time()-tm, 3)
@@ -133,6 +133,20 @@ class Tags(object):
 	def add(class_, entity_type, project_id, tags):
 		class_._tags[entity_type][project_id].extend(tags)
 		class_._tags[entity_type][project_id] = sorted(set(class_._tags[project_id]))
+		return class_._tags[entity_type][project_id]
+
+	@classmethod
+	def insert(class_, entity_type, project_id, values): # 2.6.5 tags
+		class_._tags.setdefault(entity_type, {})
+		class_._tags[entity_type].setdefault(project_id, [])
+		tags = class_._tags[entity_type][project_id]
+		inserted = False
+		for v in values:
+			if v not in tags:
+				tags.append(v)
+				inserted = True
+		if inserted:
+			class_._tags[entity_type][project_id] = sorted(set(tags), key=lambda x: x.lower()) # 2.6.5 tags
 		return class_._tags[entity_type][project_id]
 
 	@classmethod

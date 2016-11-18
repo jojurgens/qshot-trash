@@ -672,7 +672,7 @@ class Box_SmShotData(Box_FilterRows):
 		if CONFIG.CHECKABLE_TAGCOMBO:
 			tags = [{'code': t, 'id': t} for t in tags]
 			self.TAGS_2016 = self._buildComboWidget('tagstr', 'Tags', ['is','is_not'],
-			                                             tags, checkable=True)
+			                                        tags, checkable=True)
 			icon = QtGui.QPushButton(self)
 			icon.setFlat(True)
 			icon.setIcon(qicons2.qshot.Tag.getQIcon())
@@ -680,6 +680,11 @@ class Box_SmShotData(Box_FilterRows):
 			self._noLeaks.append(icon)
 			self.TAGS_2016.mainLayout.insertWidget(0, icon)
 			self.TAGS_2016.label.setFixedSize(50,15)
+	
+			APP = qshot._get_app_from_parent(self.parent()) # 2.6.5 tags
+			if APP:
+				APP.register_widget('Shot', project_id,
+					                'tagCombo', self.TAGS_2016)
 		else:	
 			self.f_tagstr = self._build_comboBox(tags)
 			row = self._add_label_widget_pair('Tags', self.f_tagstr, True)
