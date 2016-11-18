@@ -70,13 +70,13 @@ class ToolBar(ToolBar):
 				                               flat=True, fixedSize=(20,20),
 				                               parentLayout=lay)
 
-	def add_view_buttons(self):
-		super(ToolBar, self).add_view_buttons()
-
-		from qshot.qt.widgets.busySpinner import Busy_Indicator_Widget
-		self._busySpinnner = Busy_Indicator_Widget(self)
-		#self._busySpinnner.hide()
-		self.mainLayout.addWidget(self._busySpinnner)
+##	def add_view_buttons(self):
+##		super(ToolBar, self).add_view_buttons()
+##
+##		from qshot.qt.widgets.busySpinner import Busy_Indicator_Widget
+##		self._busySpinnner = Busy_Indicator_Widget(self)
+##		#self._busySpinnner.hide()
+##		self.mainLayout.addWidget(self._busySpinnner)
 
 	def saveSnapshot(self):
 		import qshot.apps.published.actions as ac

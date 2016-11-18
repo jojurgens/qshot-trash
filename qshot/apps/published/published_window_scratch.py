@@ -95,7 +95,11 @@ if 1:
 def _set_actions_enable(self, sourceData):
 	enable = enabled_actions(sourceData, self.context)
 	for k,v in self._toolBar._actions.items():
-		v.setEnabled(k in enable)
+		if k=='integrator_save_snapshot'\
+		   and hasattr(self, 'SAVING_SNAPSHOT_DONT_ENABLE_BUTTON'):
+			v.setEnabled(False)
+		else:
+			v.setEnabled(k in enable)
 
 
 def enabled_actions(entity, context):

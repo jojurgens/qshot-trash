@@ -85,6 +85,11 @@ class ToolBar(QtGui.QToolBar):
 				           tooltip = _tooltip('integrator_publish',
 				                              'Publish currently open file'))
 
+		from qshot.qt.widgets.busySpinner import Busy_Indicator_Widget
+		self._busySpinnner = Busy_Indicator_Widget(self)
+		self._busySpinnner.hide()
+		self.addWidget(self._busySpinnner)
+
 ##		actions['integrator_save_as'] = \
 ##		    qth.makeAction(self, 'Save As',
 ##		                   lambda: emit('integrator_save_as'),

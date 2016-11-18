@@ -122,14 +122,25 @@ class PublishApp(_qshot_core.Application):
 	def __slots(self): pass
 
 	def _something_happened(self, operation, data):
+		window = self.window
 		if operation!='log':
 			self._log.debug(operation)
 
-		if operation=='zipping file':
-			self.window.fileList.toolBar._busySpinnner.show()
-		if operation=='zip done':
-			self.window.fileList.toolBar._busySpinnner.hide()
-			self.window.fileList.toolBar._busySpinnner.setVisible(False)
+		if operation=='integrator_save_snapshot-START':
+			window._toolBar._busySpinnner.show()
+			window._toolBar._actions['integrator_save_snapshot'].setDisabled(True)
+			# damnit, cant get that stupid spinner widget to show
+			##from qshot.qt import QtGui
+			##QtGui.QApplication.processEvents()
+			window.SAVING_SNAPSHOT_DONT_ENABLE_BUTTON = True
+			 
+			
+
+		if operation=='integrator_save_snapshot':
+			window._toolBar._busySpinnner.hide()
+			window._toolBar._busySpinnner.setVisible(False)
+			window._toolBar._actions['integrator_save_snapshot'].setDisabled(False)
+			del(window.SAVING_SNAPSHOT_DONT_ENABLE_BUTTON)
 
 
 		# hackbang because of silly scratch module
