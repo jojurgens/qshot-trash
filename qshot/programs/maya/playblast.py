@@ -151,7 +151,7 @@ class PlayBlast(object):
 		self.__log.info('Playblast.run()')
 		currentSelection = m.ls(sl=1) # restore selection after blasting
 		currentTimeRange = (p.playbackOptions(q=True, ast=True), p.playbackOptions(q=True, aet=True),
-				            p.playbackOptions(q=True, min=True), p.playbackOptions(q=True, min=True))
+				            p.playbackOptions(q=True, min=True), p.playbackOptions(q=True, max=True))
 
 		if PUBLISH:
 			self.publish = publish.MayaPublish()
@@ -176,7 +176,8 @@ class PlayBlast(object):
 		p.mel.evalDeferred('progressWindow -ep')
 
 		for i, shot in enumerate(self.shots):
-			seqname = self.seqname # seqname = 'q018.0'
+			 # blast a single shot. This should be refactored to separate method
+			seqname = self.seqname
 
 			version, filepath = self.get_shot_output_path(shot)
 			camera = shot['currentCamera']
@@ -185,7 +186,7 @@ class PlayBlast(object):
 			end = int(shot['endFrame'])
 
 			if self.TEST: # test hack: only blast couple of frames
-				#start = (end - ((end-start + 1)/2))
+##				start = (end - ((end-start + 1)/2))
 				end = start
 
 			shotName = shot['shotName']
@@ -250,11 +251,7 @@ class PlayBlast(object):
 		print message
 		p.mel.trace(message)
 
-		m.select(currentSelection)
-		p.playbackOptions(ast=currentTimeRange[0],
-				          aet=currentTimeRange[1],
-				          min=currentTimeRange[1],
-				          max=currentTimeRange[1])
+		self._restoreAfterBlast(currentSelection, currentTimeRange)
 		return self
 
 
@@ -435,16 +432,19 @@ class PlayBlast(object):
 		         c = lambda x, w=godamn: self._cancelBlast(w))
 		p.showWindow()
 
-		# Restore selection and timeRange from before blasting
-		if selection:
-			m.select(selection)
-		if timeRange:
-			p.playbackOptions(ast=timeRange[0],
-				              aet=timeRange[1],
-				              min=timeRange[1],
-				              max=timeRange[1])
-
+		self._restoreAfterBlast(selection, timeRange)
 		return self
+
+	def _restoreAfterBlast(self, selection, timeRange):
+		try:
+			# Restore selection and timeRange from before blasting
+			if selection:
+				m.select(selection)
+			if timeRange:
+				p.playbackOptions(ast=timeRange[0], aet=timeRange[1],
+					              min=timeRange[2], max=timeRange[3])
+		except:
+			pass
 
 
 	def _restartBlast(self, remaining_shots, window):
