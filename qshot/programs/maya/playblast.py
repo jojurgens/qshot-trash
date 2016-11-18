@@ -233,9 +233,9 @@ class PlayBlast(object):
 
 				rvpush(self.rvpush_tag, i, blasted, start, end)#, audio, audioOffset)
 
-			if self.config['movie']:
-				self.submitQube(self.projectname, shot, seqname, shotName,
-					            start, end, self.step, version, blasted)
+##			if self.config['movie']:
+##				self.submitQube(self.projectname, shot, seqname, shotName,
+##					            start, end, self.step, version, blasted)
 
 			if self.config['updateQshot']:
 				self.updateQshot(self.projectname, shotName)
@@ -364,6 +364,8 @@ class PlayBlast(object):
 
 	@qshot.catch_errors
 	def submitQube(self, projectname, shot, seqname, shotName, start, end, step, version, blasted):
+		# This wasnt supposeed to be called, and it fails in any case
+		return
 		print ("PlayBlast.submitQube('{projectname}', SHOT, '{seqname}', '{shotName}', "
 		       "{start}, {end}, '{step}', '{version}', '{blasted}')").format(**locals())
 
