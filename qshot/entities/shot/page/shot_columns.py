@@ -260,11 +260,21 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			                                 {'hidden': False,
 			                                  'multiEdit': False,
 			                                  'cellDelegateClass': shot_cell.FuckYouMaipoDelegate}))
+
 ##				('sm_anm_source',   'Animatic Source',  'int',      False,  {'hidden': False,
 ##				                                                             'cellDelegateClass': shot_cell.FuckYouShortcutDelegate,
 ##				                                                             'columnGroup': 'Solan Breakdown'})])
+		else:
+			index = [i for i,x in enumerate(self._columns_config) 
+			         if isinstance(x, (list, tuple)) and x[0] == 'audio_offset']
+			index = index[0] + 1
+			self._columns_config.insert(index, ('sec_per_day', 'Sec/Day', 'float', True,
+			                                    {'hidden': True, 'columnGroup': 'Schedule Estimate'}))
+			self._columns_config.insert(index+1, ('anim_days', '', 'float', False,
+			                                      {'hidden': True,
+			                                       'cellClass': qgrid.AnimDaysCell,
+			                                       'columnGroup': 'Schedule Estimate'}))
 
-		# 'sm_prop_anim'
 		self.args = {
 	                'gridConfig': gridConfig or {},
 	                'no_grouping': ['id','project_id', 'sequence_id',
@@ -450,12 +460,10 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'private': not SM,
 		                                                         'columnGroup': 'Editorial'}),
 
-		    ('sec_per_day',      'Sec/Day', 'float',    True,   {'private': not SM,
-		                                                         'hidden': True,
+		    ('sec_per_day',      'Sec/Day', 'float',    True,   {'hidden': True,
 		                                                         'columnGroup': 'Schedule Estimate'}),
 
-		    ('anim_days',        '',        'float',    False,  {'private': not SM,
-		                                                         'hidden': False,
+		    ('anim_days',        '',        'float',    False,  {'hidden': False,
 		                                                         'cellClass': qgrid.AnimDaysCell,
 		                                                         'columnGroup': 'Schedule Estimate'}),
 

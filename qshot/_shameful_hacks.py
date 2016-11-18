@@ -212,10 +212,13 @@ def doGroupColSummary(columnNames, ROWDATA, columnList=None):
 				result[k] = ''
 		if result:
 			result
+
+	if sourcedata['entity_type']=='Shot':
 		sum_columns = ['anim_days','sched_setup_time','sched_light_time']
 		result.update(dict((x,0) for x in sum_columns))
 		for k in sum_columns:
-			result[k] = round(sum([row[k].value for row in ROWDATA if row[k].value]),1)
+			if k in ROWDATA[0]:
+				result[k] = round(sum([row[k].value for row in ROWDATA if row[k].value]),1)
 
 ##	elif sourcedata['entity_type']=='Asset':# and sourcedata['projectname'].startswith('solan'):
 ##		shot_count = 0
