@@ -18,6 +18,8 @@ _LOGNAME = _loggers.get_logname(__file__)
 MAYA = 'maya' in sys.executable
 
 FILE_NOT_REGISTERED = 'FILE_NOT_REGISTERED'
+SNAPSHOT_SAVE_FIRST = True
+ZIP_SUBPROCESS = True
 
 def CRASH(x):
 	pass # print x
@@ -532,7 +534,7 @@ class SnapShotCommand(_SnapShot_Register_base):
 		return super(SnapShotCommand, self).execute(filepath, context)
 
 
-	def _do_it(self, message, thumbnail_path, save_file):
+	def _do_it(self, message, thumbnail_path, save_file=SNAPSHOT_SAVE_FIRST):
 		self.__log.debug('%s - %s' % (message, thumbnail_path))
 		"""
 		Save the file, copy it to the snapshot folder, zip it and delete the copy.
@@ -588,18 +590,45 @@ class SnapShotCommand(_SnapShot_Register_base):
 		tm = time.time()
 		zip_command = r'"C:\Program Files\7-Zip\7z.exe" a -t7z {0}.7z {0}'.format(self.snapshot_dir)
 		#print zip_command
-		os.system(zip_command)
-		if self.snapshot_compressed.exists():
-			self.snapshot_file.remove()
-			try:
-				self.snapshot_dir.rmdir()
-			except:
-				pass
-		print ('Zipped file in %s seconds. Before: %s mb, after %s mb' \
-		       % (round(time.time()-tm, 3), round(self.filepath.size_kb()/1024, 2),
-		          round(self.snapshot_compressed.size_kb()/1024, 2)))
-		self.__log.debug('compressed file: %s' % self.snapshot_file)
-		self.logEntry('compressed file', filepath=self.snapshot_file)
+		if ZIP_SUBPROCESS:
+			self._manager.something_happened.emit('zipping file',
+					                              {'zip_command': zip_command,
+					                               'snapsthoT_dir': self.snapshot_dir})
+			QtGui.QApplication.processEvents()
+
+			# QProcess object for external qapp
+			self.process = QtCore.QProcess(self)
+
+			def handleOutput(*x):
+				print 'handleOutput', x
+			def handleError(*x):
+				print 'handleError', x
+			def whenDOne(*x):
+				self._manager.something_happened.emit('zip done', {})
+
+				if self.snapshot_compressed.exists():
+					self.snapshot_file.remove()
+					try:
+						self.snapshot_dir.rmdir()
+					except:
+						pass
+				msg('Zipped file in %s seconds. Before: %s mb, after %s mb' \
+					   % (round(time.time()-tm, 3), round(self.filepath.size_kb()/1024, 2),
+						  round(self.snapshot_compressed.size_kb()/1024, 2)))
+				self.__log.debug('compressed file: %s' % self.snapshot_file)
+				self.logEntry('compressed file', filepath=self.snapshot_file)
+
+			self.process.readyRead.connect(handleOutput)
+			self.process.readyReadStandardError.connect(handleError)
+			self.process.finished.connect(whenDOne)
+
+			self.process.start(r"C:\Program Files\7-Zip\7z.exe",
+			                  ['a',
+			                   '-t7z',
+			                   self.snapshot_dir+'.7z',
+			                   self.snapshot_dir])
+		else:
+			os.system(zip_command)
 
 
 class SaveAsCommand(_SnapShot_Register_base):

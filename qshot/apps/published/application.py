@@ -124,6 +124,14 @@ class PublishApp(_qshot_core.Application):
 	def _something_happened(self, operation, data):
 		if operation!='log':
 			self._log.debug(operation)
+
+		if operation=='zipping file':
+			self.window.fileList.toolBar._busySpinnner.show()
+		if operation=='zip done':
+			self.window.fileList.toolBar._busySpinnner.hide()
+			self.window.fileList.toolBar._busySpinnner.setVisible(False)
+
+
 		# hackbang because of silly scratch module
 		if operation == 'log':
 			self.window.logEntry(data.pop('operation'), data)
