@@ -371,6 +371,9 @@ class ExplorerWidget(QtGui.QWidget):
 		return self.nearest_parent
 
 	def chdir(self, path, showHideWidgets=True, go_up_to_existing_parent=None):
+		if self.toolbar.adress_field.hasFocus()\
+		   and not os.path.exists(path):
+			return
 		if not path:
 			self.__debug('CHDIR abort - no path')
 			return False

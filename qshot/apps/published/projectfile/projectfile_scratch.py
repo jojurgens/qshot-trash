@@ -16,7 +16,9 @@ LOG = _loggers.register_logger(_LOGNAME)
 
 
 def _clean_path(path, path_root):
-	path = path.replace('\\', '/').replace(path_root, '')
+	path_root = path_root.replace('\\','/')
+	path = path.replace('\\','/')
+	path = path.replace(path_root, '')
 	if path.startswith('/'):
 		return path[1:]
 	return path
@@ -46,6 +48,9 @@ def load(self, entities, loadWhat, filters):
 		base_path = _clean_path(f['code'], path_root)
 		if base_path not in db_files_by_entity.get(f['entity']['id'], {}):
 			#f['id'] = f['code']
+			f['link_code'] = f['entity']['code']
+			f['assetname'] = f['entity']['code']
+			f['link_type'] = 'Asset'
 			files2.append(f)
 
 
@@ -67,7 +72,8 @@ def load(self, entities, loadWhat, filters):
 		#tasks_w_step = [t for t in entity['tasks'] if t['step']==f['step']]
 		f['project'] =  entity['project']
 		f['full_path'] = f['code']
-		if f['project']['path_root'] not in f['full_path']:
+		if f['project']['path_root'].replace('\\','/') not in f['full_path'].replace('\\','/'):
+			# todo normpath
 			f['full_path'] = f['project']['path_root'] + '/' + f['full_path']
 
 		f['context_data'] = {
@@ -83,7 +89,7 @@ def load(self, entities, loadWhat, filters):
 
 	"""HACKY CODE ALERT 2"""
 
-	# TODO: Check file exists/date in thread if not filtering by fil exists/published
+	# TODO: Check file exists/date in thread if not filtering by file exists/published
 
 	for f in files:
 		f['code'] = '%s/%04d' % (f['entity']['code'].lower(),

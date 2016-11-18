@@ -165,7 +165,6 @@ class CommandManager(QtCore.QObject):
 		if operation.startswith('register'):
 			result =  self.register_file(filepath, context, operation)
 			command = None
-
 		else:
 			filepath = filepath or context.filepath
 			command = self._commands[operation]
@@ -195,23 +194,28 @@ class CommandManager(QtCore.QObject):
 
 
 	def integrator_create_file(self, filepath, context):
+		# If trying to open a file that does not exist...
+		# OpenCommand.execute() > self._manager.integrator_create_file(path, context)
 		created_scene = self._execute_command('integrator_create_file',
 		                                      filepath, context)
 		if created_scene:
 			self.register_file(filepath, context, 'register_default_file')
 
 
-	def register_file(self, filepath, context, operation='register_default_file'): # register_default_file register_existing_file
-		filepath = filepath or context.filepath
-		command = self._commands[operation]
-		return command.execute(filepath, context, operation)
+	def on_shit_created(self, filepath, context):
+		# Called when CreateCommand.shit_created is emitted, after that class has created a file
 
-
-	def on_shit_created(self, filepath, context): # Called when CreateCommand.shit_created is emitted, after that class has created a file
+		# `something_happened` refreshes the gui
 		self.something_happened.emit('create_default_file',
 		                             {'filepath':filepath,
 		                              'context':context})
 		self.register_file(filepath, context, 'register_default_file')
+
+
+	def register_file(self, filepath, context, operation='register_default_file'):
+		filepath = filepath or context.filepath
+		command = self._commands[operation]
+		return command.execute(filepath, context, operation)
 
 
 
@@ -310,6 +314,8 @@ class CreateCommand(Command):
 	shit_created = QtCore.Signal(str, object) # filepath, context
 
 	def execute(self, filepath, context):
+		# If trying to open a file that does not exist...
+		# OpenCommand.execute() > self._manager.integrator_create_file(path, context)
 		self.__log.info('%s - %s' % (filepath, context))
 		filepath = Path(filepath)
 		if filepath.exists():
@@ -464,7 +470,7 @@ class RegisterCommand(_SnapShot_Register_base):
 		self.APP.setBusyCursor()
 
 		CRASH('reload %s'%publish_scratch)
-		reload(publish_scratch)
+##		reload(publish_scratch)
 
 		wf_record, pub_record = \
 			publish_scratch.register_new_workfile(self.filepath, self.context,

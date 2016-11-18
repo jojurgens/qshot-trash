@@ -273,7 +273,7 @@ class SceneOperation(object):
 		# copy default ma or nk file, depending on extension
 		if filepath.ext in ('.ma','.mb'):
 			if NUKE or RV:
-				raise IntegratorError('What exactly do you want to accomplish with this?')
+				raise IntegratorError('`integrator_create_file` only works with Maya')
 
 			self._log.debug("# python/maya: create_maya_scene(filepath, context)")
 			success = create_maya_scene(filepath, context)

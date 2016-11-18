@@ -39,7 +39,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	def load(self, parentEntities, context, selectFirstRow=True,
 	         emit_selection_changed=True):
 		self._loadArguments_hack = (parentEntities, context)
-		reload(projectfile_scratch)
+
 		filters = self.toolBar.getFilters()
 		# filter hack @9e4901
 		files = projectfile_scratch.load(self, parentEntities, context,
