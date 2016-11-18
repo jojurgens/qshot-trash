@@ -543,7 +543,11 @@ class SnapShotCommand(_SnapShot_Register_base):
 
 		# Do a save of the file, then copy it to snapshot folder
 		self.logEntry('accept SaveSnapShotDialog')
-		self.APP.setBusyCursor()
+		#self.APP.setBusyCursor() # QtCore.QTimer.singleShot(100, lambda: grab())
+		self._manager.something_happened.emit('integrator_save_snapshot-START',
+	                                          {'context': self.context,
+		                                       'filepath': self.context.filepath})
+		QtGui.QApplication.processEvents()
 
 		if save_file and MAYA:
 			p.mel.eval('file -save')
@@ -558,19 +562,13 @@ class SnapShotCommand(_SnapShot_Register_base):
 		scene.copy(self.snapshot_file)
 		self.logEntry('copied file', filepath=self.snapshot_file)
 
+		self._message = message
+		self._thumbnail_path = thumbnail_path
 		self._compress()
-		self.register(message, thumbnail_path)
-		self.APP.setArrowCursor()
-
-		self._manager.something_happened.emit('integrator_save_snapshot',
-		                                      {'context': self.context,
-		                                       'filepath': self.snapshot_compressed})
 
 
 	def register(self, message, thumbnail_path):
 		self.__log.debug('%s - %s' % (message, thumbnail_path))
-		CRASH('reload %s'%publish_scratch)
-		reload(publish_scratch)
 
 		pub_record = \
 			publish_scratch.register_snapshot(self.context.filepath,
@@ -584,43 +582,25 @@ class SnapShotCommand(_SnapShot_Register_base):
 		return self.result
 
 
-	def _compress(self):
+	def _compress(self, qt_thread=ZIP_SUBPROCESS):
 		self.__log.debug('')
 		import os, time
 		tm = time.time()
 		zip_command = r'"C:\Program Files\7-Zip\7z.exe" a -t7z {0}.7z {0}'.format(self.snapshot_dir)
 		#print zip_command
-		if ZIP_SUBPROCESS:
-			self._manager.something_happened.emit('zipping file',
-					                              {'zip_command': zip_command,
-					                               'snapsthoT_dir': self.snapshot_dir})
-			QtGui.QApplication.processEvents()
+		self._time = time.time()
 
+		def handleOutput(*x):
+			print 'handleOutput', x
+		def handleError(*x):
+			print 'handleError', x
+
+		if qt_thread:
 			# QProcess object for external qapp
 			self.process = QtCore.QProcess(self)
-
-			def handleOutput(*x):
-				print 'handleOutput', x
-			def handleError(*x):
-				print 'handleError', x
-			def whenDOne(*x):
-				self._manager.something_happened.emit('zip done', {})
-
-				if self.snapshot_compressed.exists():
-					self.snapshot_file.remove()
-					try:
-						self.snapshot_dir.rmdir()
-					except:
-						pass
-				msg('Zipped file in %s seconds. Before: %s mb, after %s mb' \
-					   % (round(time.time()-tm, 3), round(self.filepath.size_kb()/1024, 2),
-						  round(self.snapshot_compressed.size_kb()/1024, 2)))
-				self.__log.debug('compressed file: %s' % self.snapshot_file)
-				self.logEntry('compressed file', filepath=self.snapshot_file)
-
 			self.process.readyRead.connect(handleOutput)
 			self.process.readyReadStandardError.connect(handleError)
-			self.process.finished.connect(whenDOne)
+			self.process.finished.connect(self._onFinishSave)
 
 			self.process.start(r"C:\Program Files\7-Zip\7z.exe",
 			                  ['a',
@@ -629,6 +609,31 @@ class SnapShotCommand(_SnapShot_Register_base):
 			                   self.snapshot_dir])
 		else:
 			os.system(zip_command)
+			self._onFinishSave()
+
+
+	def _onFinishSave(self):
+		self._manager.something_happened.emit('zip done', {})
+
+		if self.snapshot_compressed.exists():
+			self.snapshot_file.remove()
+			try:
+				self.snapshot_dir.rmdir()
+			except:
+				pass
+		msg = ('Zipped file in %s seconds. Before: %s mb, after %s mb' \
+               % (round(time.time()-self._time, 3), 
+		          round(self.filepath.size_kb()/1024, 2),
+                  round(self.snapshot_compressed.size_kb()/1024, 2)))
+		self.__log.debug('compressed file: %s' % self.snapshot_file)
+		self.logEntry(msg, filepath=self.snapshot_file)
+
+		self.register(self._message, self._thumbnail_path)
+		self.APP.setArrowCursor()
+		
+		self._manager.something_happened.emit('integrator_save_snapshot',
+	                                          {'context': self.context,
+	                                           'filepath': self.snapshot_compressed})
 
 
 class SaveAsCommand(_SnapShot_Register_base):
