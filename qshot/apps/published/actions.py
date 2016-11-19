@@ -1,5 +1,5 @@
 from __future__ import division
-import sys
+import os, sys, time
 import fnmatch
 import weakref
 import datetime as dt
@@ -348,8 +348,10 @@ class _SnapShot_Register_base(Command):
 
 		if operation == 'register_default_file':
 			return self._do_it('', '')
-		else:
+		elif MAYA:
 			self._show_thumbnail_dialog()
+		else:
+			self._do_it('', '')
 
 		# CommandManager expects to get the result back from execute() and will
 		# emit signals depending on the result. But since we're using a dialog
@@ -361,12 +363,12 @@ class _SnapShot_Register_base(Command):
 
 	def _show_thumbnail_dialog(self):
 		self.__log.debug('')
-		if not MAYA:
-			self._do_it('', '')
-			# dev branch:
-			#self._do_it('', 'S:/pipeline/qshot_storage2/animando/placeholders/maya_default_thumbnail_16.9')
+##		if not MAYA:
+##			self._do_it('', '')
+##			# dev branch:
+##			#self._do_it('', 'S:/pipeline/qshot_storage2/animando/placeholders/maya_default_thumbnail_16.9')
 
-		else:
+		if 1:
 			# TODO: should only show thumbnail dialog if registering curently open file
 			if not self.APP.THINGS['screenGrabDialog']:
 				import snapshot_widget
@@ -640,9 +642,9 @@ class SaveAsCommand(_SnapShot_Register_base):
 	__log = _loggers.register_logger(_LOGNAME+'.SaveAsCommand')
 	_screengrabWindowTitle = 'Save As'
 
-
 	def _do_it(self, message, thumbnail_path, save_file):
 		self.APP.show_info('Not implemented', 'Save As')
+
 
 class ImportCommand(Command):
 	__log = _loggers.register_logger(_LOGNAME+'.ImportCommand')
@@ -653,6 +655,7 @@ class ImportCommand(Command):
 		                                       filepath, context, self._options)
 		return self.result
 		#self.shit_created.emit(filepath, context)
+
 
 class ReferenceCommand(Command):
 	__log = _loggers.register_logger(_LOGNAME+'.ReferenceCommand')
@@ -673,10 +676,7 @@ class LaunchFile(Command):
 	def execute(self, filepath, context):
 		self.__log.info('%s - %s' % (filepath, context))
 		# todo: Start with correct environment
-		if Path(r'G:\ProgramFiles\Autodesk\Maya2016\bin\maya.exe').exists():
-			maya = r'G:\ProgramFiles\Autodesk\Maya2016\bin\maya.exe'
-		else:
-			maya = r'C:\Program Files\Autodesk\Maya2016\bin\maya.exe'
+		maya = r'C:\Program Files\Autodesk\Maya2016\bin\maya.exe'
 
 		import subprocess
 		subprocess.Popen('%s %s' % (maya, filepath))

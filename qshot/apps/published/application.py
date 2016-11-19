@@ -83,9 +83,11 @@ class PublishApp(_qshot_core.Application):
 	def execute_command(self, operation, args=None):
 		self._log.info(operation)
 		self.window.logEntry('execute '+operation, args)
+
 		if operation == 'integrator_publish':
 			self.show_qpublish()
 			return
+
 		if operation in self._commands._commands\
 		   or operation.startswith('register'):
 			if not self.context:
@@ -94,6 +96,7 @@ class PublishApp(_qshot_core.Application):
 			return super(PublishApp, self).execute_command(operation,
 			                                               {'filepath': self.context.filepath,
 			                                                'context': self.context})
+
 		if operation in ('integrator_open_file', 'integrator_import_file',
 		                 'integrator_reference_file', 'integrator_reference_workfile',
 		                 'integrator_reference_pubfile', 'integrator_reference_default',

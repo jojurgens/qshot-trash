@@ -450,6 +450,11 @@ if __name__=='__main__':
 	qapp, _splashscreen = application._show_splashscreen()
 	app = application.PublishApp()
 	app.show()
+
+##	window = app.window
+##	window.sidebar.projectButton.setProject('elias')
+##	bar.assetList.load(self.APP.project.get('code'))
+
 	if _splashscreen:
 		_splashscreen.hide()
 		_splashscreen.deleteLater()
