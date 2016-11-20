@@ -4,7 +4,6 @@ from qshot import Path
 import qshot.sql.model as m
 MAYA = 'maya' in sys.executable.lower() or 'qshot-dev' in __file__
 
-
 def setExplorerWidgetPath(panel, context, itemData):
 	if not itemData:
 		panel.hide_widgets()
@@ -24,6 +23,7 @@ def setExplorerWidgetPath(panel, context, itemData):
 		panel.show_widgets()
 
 if 1:
+	import actions
 	def _onFileListClicked(self, view, itemData):
 		self._log.debug('')
 		publishPage, panel = None, None
@@ -45,7 +45,7 @@ if 1:
 		sourceData = itemData[0]['sourcedata']
 		self.APP.set_context(**sourceData['context_data'])
 
-		_set_actions_enable(self, sourceData)
+		actions._set_actions_enable(self, sourceData)
 
 		if sourceData['id'] is None \
 		   or isinstance(sourceData['id'], basestring):
@@ -91,58 +91,6 @@ if 1:
 		if publishPage:
 			publishPage.GRID._afterLoad(files2, emit_selection_changed=True,
 			                            caller='FileStructure Page.load')
-
-def _set_actions_enable(self, sourceData):
-	enable = enabled_actions(sourceData, self.context)
-	for k,v in self._toolBar._actions.items():
-		if k=='integrator_save_snapshot'\
-		   and hasattr(self, 'SAVING_SNAPSHOT_DONT_ENABLE_BUTTON'):
-			v.setEnabled(False)
-		else:
-			v.setEnabled(k in enable)
-
-
-def enabled_actions(entity, context):
-	enabled = ['open_parent']
-	current_selected = is_loaded_in_hostapp(context.filepath)
-	current_referenced = is_referenced_in_hostapp(context.filepath)
-
-	if not entity['id'] and entity['dev']['exists']:
-		if not MAYA or current_selected:
-			enabled.append('register')
-	else:
-		enabled.append('integrator_create_thumbnail')
-
-	if entity['dev']['exists']:
-		if current_selected:
-			enabled.extend(['integrator_launch_file',
-			                'integrator_publish',
-			                'integrator_save_snapshot',])
-		elif current_referenced:
-			enabled.extend(['integrator_launch_file',
-			                'integrator_unreference_file',])
-		else:
-			if MAYA:
-				enabled.extend(['integrator_import_file',
-				                'integrator_reference_file',
-				                'integrator_reference_default',
-				                'integrator_reference_workfile',
-				                'integrator_reference_pubfile',
-				                'integrator_open_file',
-				                'integrator_save_as'])
-			enabled.append('integrator_launch_file')
-	elif entity['pub']['exists']:
-			if MAYA:
-				enabled.extend(['integrator_import_file',
-				                'integrator_reference_file',
-				                'integrator_reference_default',
-				                'integrator_reference_pubfile',
-				                'integrator_open_file',
-				                'integrator_save_as'])
-				enabled.append('integrator_create_file')
-	return enabled
-
-
 
 def is_loaded_in_hostapp(filepath):
 	import __main__
