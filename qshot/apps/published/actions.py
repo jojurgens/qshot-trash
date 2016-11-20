@@ -81,6 +81,21 @@ _ACTIONS = {
                                      'tooltip': _tooltip('integrator_reference_pubfile',
                                                          'Create reference')},
 
+    'integrator_unload_reference': {'label': 'Unload Reference',
+                                     'icon': qicons.qshot.maya3_reference_remove,
+                                     'tooltip': _tooltip('integrator_unload_reference',
+                                                         'Unload Reference')},
+
+    'integrator_load_reference': {'label': 'Load Reference',
+                                  'icon': qicons.qshot.maya3_reference,
+                                  'tooltip': _tooltip('integrator_load_reference',
+                                                      'Unload Reference')},
+
+    'integrator_remove_reference': {'label': 'Remove Reference',
+                                     'icon': qicons.qshot.maya3_reference_remove,
+                                     'tooltip': _tooltip('integrator_remove_reference',
+                                                         'Remove Reference')},
+
     'register_existing_file': {'label': 'Register',
                                #'menulabel':'Register in database',
                                'icon': qicons.actions.database_add,
@@ -144,6 +159,12 @@ class CommandManager(QtCore.QObject):
 		                                                operation='integrator_reference_pubfile')
 		self._reference_default      = ReferenceCommand(widget, self, self.APP, self._integrator,
 		                                                operation='integrator_reference_default')
+		self._unload_reference   = ReferenceCommand(widget, self, self.APP, self._integrator,
+		                                            operation='integrator_unload_reference')
+		self._load_reference     = ReferenceCommand(widget, self, self.APP, self._integrator,
+		                                            operation='integrator_load_reference')
+		self._remove_reference   = RemoveReferenceCommand(widget, self, self.APP, self._integrator,
+		                                                  operation='integrator_remove_reference')
 
 		self._commands = {
 			'integrator_open_file':          self._open_file,
@@ -158,6 +179,9 @@ class CommandManager(QtCore.QObject):
 		    'integrator_reference_default':  self._reference_default,
 		    'integrator_reference_workfile': self._reference_workfile,
 		    'integrator_reference_pubfile':  self._reference_pubfile,
+		    'integrator_load_reference':     self._load_reference,
+		    'integrator_unload_reference':   self._unload_reference,
+		    'integrator_remove_reference':   self._remove_reference,
 		}
 
 		self._create_file.shit_created.connect(
@@ -659,11 +683,23 @@ class ImportCommand(Command):
 
 class ReferenceCommand(Command):
 	__log = _loggers.register_logger(_LOGNAME+'.ReferenceCommand')
-	#shit_created = QtCore.Signal(str, object) # filepath, context
 
+
+##	def execute(self, filepath, context):
+##		self.__log.info('%s - %s' % (filepath, context))
+##		self.result = self._integrator.execute(self._options['operation'],
+##		                                       filepath, context, self._options)
+##		return self.result
+
+
+class RemoveReferenceCommand(Command):
+	__log = _loggers.register_logger(_LOGNAME+'.ReferenceCommand')
 
 	def execute(self, filepath, context):
 		self.__log.info('%s - %s' % (filepath, context))
+		if self.APP.show_question(
+			('Are you sure you want to remove the reference to %s. '
+			 'This can not be undone') % Path(filepath).name):
 		self.result = self._integrator.execute(self._options['operation'],
 		                                       filepath, context, self._options)
 		return self.result

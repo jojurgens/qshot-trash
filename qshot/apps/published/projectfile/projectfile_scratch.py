@@ -8,7 +8,8 @@ from qshot import Path
 import qshot.api as api
 from qshot._config.step import STEPS3
 from qshot.sql.model import ProjectFile as Prf
-from qshot.apps.published.published_window_scratch import is_loaded_in_hostapp
+from qshot.apps.published.published_window_scratch \
+     import is_loaded_in_hostapp, is_referenced_in_hostapp, reference_is_loaded
 
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
@@ -266,9 +267,16 @@ def _get_display_data(data):
 
 	data['file_icon'] = _getFileIcon(data)
 
-	if is_loaded_in_hostapp(data['code']):
+	if is_loaded_in_hostapp(data['full_path']):
 		data['name_color'] = 'yellow'
 		data['file_loaded'] = '<font color=grey> (Loaded)</font>'
+	elif is_referenced_in_hostapp(data['full_path']):
+		if reference_is_loaded(data['full_path']):
+			data['name_color'] = '#FFF5A0'
+			data['file_loaded'] = '<font color=grey> (Referenced)</font>'
+		else:
+			data['name_color'] = '#E1C36E'
+			data['file_loaded'] = '<font color=grey> (Unloaded reference)</font>'
 	else:
 		data['name_color'] = 'lightblue'
 		data['file_loaded'] = ''

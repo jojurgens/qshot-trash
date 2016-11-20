@@ -25,6 +25,7 @@ elif qshot.EXECUTABLE == 'rv':
 else:
 	PYTHON = True
 from qshot import Path
+import published_window_scratch
 
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
@@ -118,6 +119,15 @@ class SceneOperation(object):
 		elif operation == 'integrator_create_file':
 			return self.integrator_create_file(filepath, context)
 
+		elif operation == 'integrator_load_reference':
+			return self.integrator_load_reference(filepath, context)
+
+		elif operation == 'integrator_unload_reference':
+			return self.integrator_unload_reference(filepath, context)
+
+		elif operation == 'integrator_remove_reference':
+			return self.integrator_remove_reference(filepath, context)
+
 		elif operation == 'integrator_import_file':
 			return self.integrator_import_file(filepath, context)
 
@@ -187,6 +197,29 @@ class SceneOperation(object):
 		return True
 
 
+	def _get_reference(self, filepath):
+		references = published_window_scratch._get_references(to_dict=True)
+		if filepath.lower() not in references:
+			raise IntegratorError('%s is not referenced into current scene')
+		return references[filepath.lower()]
+
+	def integrator_remove_reference(self, filepath, context):
+		reference = self._get_reference(filepath)
+		self._log.info('integrator_remove_reference: %s' % reference)
+		reference.remove()
+		return True
+
+	def integrator_unload_reference(self, filepath, context):
+		reference = self._get_reference(filepath)
+		self._log.info('integrator_unload_reference: %s' % reference)
+		reference.unload()
+		return True
+
+	def integrator_load_reference(self, filepath, context):
+		reference = self._get_reference(filepath)
+		self._log.info('integrator_load_reference: %s' % reference)
+		reference.load()
+		return True
 
 	def integrator_reference_file(self, filepath, context, operation='integrator_reference_default'):
 		# G:\ProgramFiles\Autodesk\Maya2016\Python\Lib\site-packages\pymel\core\system.py

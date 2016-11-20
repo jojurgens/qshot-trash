@@ -152,10 +152,20 @@ class PublishApp(_qshot_core.Application):
 			return
 		self.window.logEntry(operation, data)
 		if operation in ('integrator_create_file',
+		                 'integrator_open_file',
 		                 'register_workfile',
 		                 'register_existing_file',
 		                 'integrator_save_snapshot',
-		                 'integrator_create_thumbnail'):
+		                 'integrator_create_thumbnail',
+		                 'integrator_reference_file',
+		                 'integrator_reference_workfile',
+		                 'integrator_reference_default',
+		                 'integrator_reference_pubfile',
+		                 'integrator_unload_reference',
+		                 'integrator_load_reference',
+		                 'integrator_remove_reference',
+		                 '',
+		                 ''):
 			# may get two reloads on integrator_create_file/register_workfile
 			self.window.fileList.reloadGrid(highlight=1000)
 
