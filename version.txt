@@ -1,10 +1,29 @@
-3.0-beta16f
-3.0-beta16f
+3.0-beta16h
+3.0-beta16h
 doc:3.0-beta11
 released:2025-xx-xx
 
 3.0-beta16
 ------------------------------
+3.0 beta 16 b-h
+* TRIPLETEX set_default_remaining_days()
+* TRIPLETEX: Cleaning, fixing seqs
+* NEW 3.0_stable branch - PUBLISH 3.0-beta16g
+* Batch Rvio submit - full path to Python, pyCmdRange
+* Nuke render submit - pass -m 8 (threads)
+* Hakke renders - omit SM, not HQ
+* Qube submit gui license
+* 3.0_beta Hakkebakke file date error - only play by step and sort by name, not newest
+* SM: Fixed rotate/turn in submit denoise (load_take_denoise)
+* api.movie._sync_movies_versions() doesn't really make sense on Hakkebakke, because reasons
+* Setup Maya scene tweaks (fileInfo/qshot node)
+* Tripletex asset naming (char set prop)
+  And fixed api.movie VideoInfo
+* updated TruckerTexas for Georg's new asset naming
+
+
+
+
 DING DANG DONG
 
 Sync with 2.6.1n

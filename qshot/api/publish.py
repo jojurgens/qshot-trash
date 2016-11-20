@@ -45,6 +45,7 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 		# is C:/myProject, N:/mahMoovi or similar
 		path = Path(workfile)
 		path_base = resolve_path.chop_project(workfile, project.path_root)
+		path_base = path_base.replace('\\','/')
 
 		if  kwargs.get('force_create_new_record'):
 			# Note: ONLY use `force_create_new_record` when testing, or when you are
@@ -64,8 +65,8 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 			# more or less immediately after it has been created, and all publishes are
 			# done from that one file.
 			workfile = ProjectFile.find(ProjectFile.path_base==path_base,
-				                        ProjectFile.project_id==project.id,
-				                        precommit=False)
+			                            ProjectFile.project_id==project.id,
+			                            precommit=False)
 
 		if workfile:
 			workfile = workfile[0] # huh, why list? Must be wrongness
@@ -75,10 +76,10 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 			entity  = api.resolve(entity_type, entity, project, precommit=False)
 
 			# Try to extract version number from file name
-			# Justan ugly temp hack this
+			# Just an ugly temp hack
 			try:
 				version_number = int(path.stem.split('-v')[1].split('_v')[0].split('.v')[0]\
-					                 .split('_')[0].split('-')[0])
+				                     .split('_')[0].split('-')[0])
 			except:
 				version_number = None
 
@@ -196,19 +197,19 @@ def register_publish(workfile, release_files, public_files, snapshot_file='',
 		thumbnail = str(thumbnail)
 
 	pub = PublishEvent(path.name,
-		               name       = name,
-		               step       = step or workfile.step,
-		               link_type  = workfile.link_type, # gabba gabba
-		               link_code  = workfile.assets[0].code, # gabba gabba
-		               project    = workfile.project,
-		               assets     = workfile.assets, # gabba gabba,
-		               release    = release_files not in (None, []),
-		               public     = public_files not in (None, []),
+	                   name       = name,
+	                   step       = step or workfile.step,
+	                   link_type  = workfile.link_type, # gabba gabba
+	                   link_code  = workfile.assets[0].code, # gabba gabba
+	                   project    = workfile.project,
+	                   assets     = workfile.assets, # gabba gabba,
+	                   release    = release_files not in (None, []),
+	                   public     = public_files not in (None, []),
 	                   snapshot   = snapshot,
 	                   snapshot_file = snapshot_file or '',
-		               message    = message,
+	                   message    = message,
 	                   data       = data,
-		               _thumbnail = thumbnail)
+	                   _thumbnail = thumbnail)
 	pub.files = [workfile]
 
 	for x in [release_files, public_files]:

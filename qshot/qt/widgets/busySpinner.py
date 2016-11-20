@@ -251,7 +251,6 @@ class Busy_Indicator_Widget(QWidget):
         #self.timer.start(300)
 
     def startAnimation(self):
-
         if not self.timer_id:
             #prinxt 'starting timer'
             self.angle = 0
@@ -259,11 +258,21 @@ class Busy_Indicator_Widget(QWidget):
 
 
     def stopAnimation(self):
-
         if self.timer_id:
             self.killTimer(self.timer_id)
             self.timer_id = None
             self.update()
+# qload: Stupid spinner wont show when hidden by default
+##    def show(self):
+##        super(Busy_Indicator_Widget, self).setVisible(True)
+##        if self.timer_id:
+##            self.killTimer(self.timer_id)
+##            self.timer_id = None
+##        self.startAnimation()
+##
+##    def hide(self):
+##        super(Busy_Indicator_Widget, self).setVisible(False)
+##        self.stopAnimation()
 
 
     def timerEvent(self,event):
@@ -276,8 +285,6 @@ class Busy_Indicator_Widget(QWidget):
         return QSize(20,20);
 
     def paintEvent(self,event):
-
-
         painter = QPainter()
         painter.begin(self)
 
@@ -390,7 +397,7 @@ class Spinner(busySpinner.Busy_Indicator_Widget):
 ##		self._label.setText(str(count))
 """
 if __name__=='__main__':
-    from qtlib.window2 import launch
+    from qshot.qt.launch import launch
     launch(Busy_QEdit, startAnimation=True, gradient=False, dark=True, sysexit=False)
     launch(Busy_Indicator_Widget, startAnimation=True, dark=True, sysexit=False)
 ##    qapp = QApplication([])

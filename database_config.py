@@ -51,7 +51,7 @@ else:
 		# =================================================
 
 	# Jo's home machine
-	if os.getenv('USERDOMAIN', '').lower() == 'knu2t': # joju at home
+	if os.getenv('USERDOMAIN', '').lower() == 'knut': # joju at home
 		mysql_hostname = 'localhost'
 		mysql_user = 'root'
 		mysql_password = 'a'

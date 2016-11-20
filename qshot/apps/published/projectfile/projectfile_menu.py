@@ -6,6 +6,7 @@ import qshot.gui.menus
 import qshot.icons2 as qicons
 import qshot.lib.spyder.icon_manager as ima
 from qshot.apps.published.actions import _ACTIONS
+from qshot.apps.published.published_window_scratch import is_referenced_in_hostapp, reference_is_loaded
 MAYA = 'maya' in sys.executable or 'qshot-dev' in __file__
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
@@ -56,20 +57,29 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		#if MAYA:
 		dev_exists = data['dev']['exists']
 		pub_exists = data['pub']['exists']
-		for name, enabled, label in (
+		open_reference_import = [
 	        ['integrator_open_file',          dev_exists, ''],
 	        ['integrator_import_file',        not is_current_file and pub_exists, ''],
 	        #['integrator_reference_file',    not is_current_file],
 	        ['integrator_reference_default',  not is_current_file and pub_exists,  'Reference rig.mb'],
 	        ['integrator_reference_workfile', not is_current_file and dev_exists, ''],
 	        ['integrator_reference_pubfile',  not is_current_file and pub_exists, 'Reference Public File (mb)'],
-	        ['','','']):
+	        ['','','']]
+		if is_referenced_in_hostapp(data['full_path']):
+			if reference_is_loaded(data['full_path']):
+				open_reference_import.append(['integrator_unload_reference', True, 'Unload Reference'])
+			else:
+				open_reference_import.append(['integrator_load_reference', True, 'Load Reference'])
+			open_reference_import.append(['integrator_remove_reference', True, 'Remove Reference'])
+
+		open_reference_import.append(['','',''])
+
+		for name, enabled, label in open_reference_import:
 			if not name:
 				self.addSeparator()
 			else:
 				self.createAction(name, enabled, label)
-			self.addSeparator()
-
+		self.addSeparator()
 
 		qth.makeAction(self, 'Open Parent Folder',
 	                   lambda: self.signal_command.emit('open_parent', {}),
@@ -78,8 +88,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 
 		self.createAction('integrator_save_snapshot', self.single and file_exists)
-		if MAYA:
-			self.createAction('integrator_save_as', self.single and not is_current_file)
+##		if MAYA:
+##			self.createAction('integrator_save_as', self.single and not is_current_file)
 		self.addSeparator()
 
 		qth.makeAction(self, 'Copy Folder Path',

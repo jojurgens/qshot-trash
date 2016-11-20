@@ -3,6 +3,7 @@ import sys, os
 import qshot
 from qshot import Path
 from qshot.qt import QtGui,QtCore,Qt
+import qshot.icons2 as qicons
 import qshot.qt.projexui
 import projexui.widgets.xtreewidget.xtreewidget as xtree
 import qshot.config_tasks as cnf_tasks
@@ -169,6 +170,19 @@ class AssetTocWidget(xtree.XTreeWidget):
 		if not assets_sorted:
 			return []
 
+		if qshot.USERNAME in ('jo','joju'):
+			for k in ('Favorites', 'Recent', 'References'):
+				assetItem = QtGui.QTreeWidgetItem(widget)
+				assetItem.setIcon(0, {'Favorites': qicons.icons.heart.QIcon,
+				                      'Recent': qicons.icons.history.QIcon,
+				                      'References': qicons.qshot.maya3_reference.QIcon}[k])
+				assetItem.setIcon(1, {'Favorites': qicons.icons.heart.QIcon,
+				                      'Recent': qicons.icons.history.QIcon,
+				                      'References': qicons.qshot.maya3_reference.QIcon}[k])
+				widget.setFirstItemColumnSpanned(assetItem, True)
+				assetItem.setData(0, Qt.DisplayRole, k)
+				assetItem.setData(1, Qt.DisplayRole, k)
+
 		for asstype in sorted(assets_sorted.keys()):
 			assets = assets_sorted[asstype]
 			typeItem = QtGui.QTreeWidgetItem(widget, [asstype])
@@ -241,6 +255,10 @@ class QCustomDelegate (QtGui.QItemDelegate):
 			if QtGui.PYSIDE:
 				# Strange bug - tuple is transformed to list
 				key = tuple(key)
+			if key in ('Favorites','Recent','References'):
+				#painter.drawText(x+5, y+10, key)
+				return
+
 
 			data = self.parent().lazyAssModelHack[key]
 			# Set status icon on each asset representing the status each asset has.

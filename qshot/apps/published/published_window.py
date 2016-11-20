@@ -302,7 +302,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		filepath = data['code']
 
 		self.APP.execute_command('integrator_open_file')
-		self.fileList.reloadGrid()
+		#self.fileList.reloadGrid()
 		self._log.debug('_onFileListDoubleClick done')
 
 
@@ -461,6 +461,11 @@ if __name__=='__main__':
 	qapp, _splashscreen = application._show_splashscreen()
 	app = application.PublishApp()
 	app.show()
+
+##	window = app.window
+##	window.sidebar.projectButton.setProject('elias')
+##	bar.assetList.load(self.APP.project.get('code'))
+
 	if _splashscreen:
 		_splashscreen.hide()
 		_splashscreen.deleteLater()

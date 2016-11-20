@@ -83,9 +83,11 @@ class PublishApp(_qshot_core.Application):
 	def execute_command(self, operation, args=None):
 		self._log.info(operation)
 		self.window.logEntry('execute '+operation, args)
+
 		if operation == 'integrator_publish':
 			self.show_qpublish()
 			return
+
 		if operation in self._commands._commands\
 		   or operation.startswith('register'):
 			if not self.context:
@@ -94,6 +96,7 @@ class PublishApp(_qshot_core.Application):
 			return super(PublishApp, self).execute_command(operation,
 			                                               {'filepath': self.context.filepath,
 			                                                'context': self.context})
+
 		if operation in ('integrator_open_file', 'integrator_import_file',
 		                 'integrator_reference_file', 'integrator_reference_workfile',
 		                 'integrator_reference_pubfile', 'integrator_reference_default',
@@ -102,9 +105,6 @@ class PublishApp(_qshot_core.Application):
 			# This should have been picked up elsewhere, so if thiis signal;
 			# made it all the way here, something is wrong
 			raise FloatingPointError('sdjskjdksjkdjskjd')
-
-		print 'reload',publish_scratch
-		reload(publish_scratch)
 		publish_scratch.APP_execute_command(self, operation, args, _qshot_core.Application)
 
 
@@ -122,18 +122,47 @@ class PublishApp(_qshot_core.Application):
 	def __slots(self): pass
 
 	def _something_happened(self, operation, data):
+		window = self.window
 		if operation!='log':
 			self._log.debug(operation)
+
+		if operation=='integrator_save_snapshot-START':
+			window._toolBar._busySpinnner.show()
+			window._toolBar._actions['integrator_save_snapshot'].setDisabled(True)
+			# damnit, cant get that stupid spinner widget to show
+			##from qshot.qt import QtGui
+			##QtGui.QApplication.processEvents()
+			window.SAVING_SNAPSHOT_DONT_ENABLE_BUTTON = True
+
+
+
+		if operation=='integrator_save_snapshot':
+			window._toolBar._busySpinnner.hide()
+			window._toolBar._busySpinnner.setVisible(False)
+			window._toolBar._actions['integrator_save_snapshot'].setDisabled(False)
+			del(window.SAVING_SNAPSHOT_DONT_ENABLE_BUTTON)
+
+
 		# hackbang because of silly scratch module
 		if operation == 'log':
 			self.window.logEntry(data.pop('operation'), data)
 			return
 		self.window.logEntry(operation, data)
 		if operation in ('integrator_create_file',
+		                 'integrator_open_file',
 		                 'register_workfile',
 		                 'register_existing_file',
 		                 'integrator_save_snapshot',
-		                 'integrator_create_thumbnail'):
+		                 'integrator_create_thumbnail',
+		                 'integrator_reference_file',
+		                 'integrator_reference_workfile',
+		                 'integrator_reference_default',
+		                 'integrator_reference_pubfile',
+		                 'integrator_unload_reference',
+		                 'integrator_load_reference',
+		                 'integrator_remove_reference',
+		                 '',
+		                 ''):
 			# may get two reloads on integrator_create_file/register_workfile
 			self.window.fileList.reloadGrid(highlight=1000)
 

@@ -213,7 +213,7 @@ class Application(object):
 
 
 	def _execute_with_catch(self, func, *args, **kwargs):
-		if 'qshot-devX' in __file__:
+		if 'qshot-dev' in __file__:
 			func(*args, **kwargs)
 		else:
 			try:
