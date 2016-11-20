@@ -158,6 +158,7 @@ def is_loaded_in_hostapp(filepath):
 	return filepath.equal(currentScene)
 
 
+
 def _get_references(to_dict=False):
 	if 'maya' in sys.executable.lower():
 		import pymel.all as p

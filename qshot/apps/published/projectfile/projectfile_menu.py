@@ -79,8 +79,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				self.addSeparator()
 			else:
 				self.createAction(name, enabled, label)
-			self.addSeparator()
-
+		self.addSeparator()
 
 		qth.makeAction(self, 'Open Parent Folder',
 	                   lambda: self.signal_command.emit('open_parent', {}),
@@ -89,8 +88,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 
 		self.createAction('integrator_save_snapshot', self.single and file_exists)
-		if MAYA:
-			self.createAction('integrator_save_as', self.single and not is_current_file)
+##		if MAYA:
+##			self.createAction('integrator_save_as', self.single and not is_current_file)
 		self.addSeparator()
 
 		qth.makeAction(self, 'Copy Folder Path',

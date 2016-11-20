@@ -105,9 +105,6 @@ class PublishApp(_qshot_core.Application):
 			# This should have been picked up elsewhere, so if thiis signal;
 			# made it all the way here, something is wrong
 			raise FloatingPointError('sdjskjdksjkdjskjd')
-
-		print 'reload',publish_scratch
-		reload(publish_scratch)
 		publish_scratch.APP_execute_command(self, operation, args, _qshot_core.Application)
 
 
@@ -136,8 +133,8 @@ class PublishApp(_qshot_core.Application):
 			##from qshot.qt import QtGui
 			##QtGui.QApplication.processEvents()
 			window.SAVING_SNAPSHOT_DONT_ENABLE_BUTTON = True
-			 
-			
+
+
 
 		if operation=='integrator_save_snapshot':
 			window._toolBar._busySpinnner.hide()

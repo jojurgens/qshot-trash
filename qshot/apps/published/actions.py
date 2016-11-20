@@ -116,12 +116,12 @@ _ACTIONS = {
                            'tooltip': _tooltip('integrator_publish',
                                               'Publish currently open file')},
 
-    'integrator_save_as': {'label': 'Save to',
-                           #'menulabel':'Save Current As',
-                           'icon': qicons.actions.save_as,
-                           'shortcut': 'Ctrl+Shift+S',
-                           'tooltip': _tooltip('integrator_save_as',
-                                              'Save current file as the default workfile for selected task')},
+##    'integrator_save_as': {'label': 'Save to',
+##                           #'menulabel':'Save Current As',
+##                           'icon': qicons.actions.save_as,
+##                           'shortcut': 'Ctrl+Shift+S',
+##                           'tooltip': _tooltip('integrator_save_as',
+##                                              'Save current file as the default workfile for selected task')},
 }
 
 
@@ -143,22 +143,22 @@ class CommandManager(QtCore.QObject):
 	def __init__(self, widget, APP):
 		super(CommandManager, self).__init__(widget)
 		self.APP = APP
-		self._integrator     = integrator.SceneOperation()
-		self._open_file      = OpenCommand(     widget, self, self.APP, self._integrator)
-		self._create_file    = CreateCommand(   widget, self, self.APP, self._integrator)
-		self._save_snapshot  = SnapShotCommand( widget, self, self.APP, self._integrator)
-		self._save_as        = SaveAsCommand(   widget, self, self.APP, self._integrator)
-		self._register_file  = RegisterCommand( widget, self, self.APP, None)
-		self._launch_file    = LaunchFile(      widget, self, self.APP, None)
-		self._import_file    = ImportCommand(   widget, self, self.APP, self._integrator)
-		self._reference_file         = ReferenceCommand(widget, self, self.APP, self._integrator,
-		                                                operation='integrator_reference_file')
-		self._reference_workfile     = ReferenceCommand(widget, self, self.APP, self._integrator,
-		                                                operation='integrator_reference_workfile')
-		self._reference_pubfile      = ReferenceCommand(widget, self, self.APP, self._integrator,
-		                                                operation='integrator_reference_pubfile')
-		self._reference_default      = ReferenceCommand(widget, self, self.APP, self._integrator,
-		                                                operation='integrator_reference_default')
+		self._integrator         = integrator.SceneOperation()
+		self._open_file          = OpenCommand(     widget, self, self.APP, self._integrator)
+		self._create_file        = CreateCommand(   widget, self, self.APP, self._integrator)
+		self._save_snapshot      = SnapShotCommand( widget, self, self.APP, self._integrator)
+		self._save_as            = SaveAsCommand(   widget, self, self.APP, self._integrator)
+		self._register_file      = RegisterCommand( widget, self, self.APP, None)
+		self._launch_file        = LaunchFile(      widget, self, self.APP, None)
+		self._import_file        = ImportCommand(   widget, self, self.APP, self._integrator)
+		self._reference_file     = ReferenceCommand(widget, self, self.APP, self._integrator,
+		                                            operation='integrator_reference_file')
+		self._reference_workfile = ReferenceCommand(widget, self, self.APP, self._integrator,
+		                                            operation='integrator_reference_workfile')
+		self._reference_pubfile  = ReferenceCommand(widget, self, self.APP, self._integrator,
+		                                            operation='integrator_reference_pubfile')
+		self._reference_default  = ReferenceCommand(widget, self, self.APP, self._integrator,
+		                                            operation='integrator_reference_default')
 		self._unload_reference   = ReferenceCommand(widget, self, self.APP, self._integrator,
 		                                            operation='integrator_unload_reference')
 		self._load_reference     = ReferenceCommand(widget, self, self.APP, self._integrator,
@@ -187,6 +187,7 @@ class CommandManager(QtCore.QObject):
 		self._create_file.shit_created.connect(
 			lambda *x: self.on_shit_created(*x))
 
+
 	def _execute_command(self, operation, filepath, context):
 		if operation.startswith('register'):
 			result =  self.register_file(filepath, context, operation)
@@ -198,12 +199,23 @@ class CommandManager(QtCore.QObject):
 
 		# todo: Command should have signal that is connected to
 		# CommandManager.something_happened.emit; dont use result from execute method
-		if result is False:
-			return
-		elif result:
+		#if result is False:
+		joju_hack = (qshot.USERNAME in ('jo','joju')\
+		             and operation=='integrator_open_file')
+		if result:
+			if joju_hack:
+				import __main__
+				__main__.CURRENT_FILE = filepath
 			self.something_happened.emit(operation, {'filepath':filepath,
-						                             'context':context,
-						                             'command': command})
+			                                         'context':context,
+			                                         'command': command})
+
+			return
+		elif result is False:
+			return
+##			self.something_happened.emit(operation, {'filepath':filepath,
+##						                             'context':context,
+##						                             'command': command})
 		else:
 			raise ValueError('%s excute method returned None' % self._commands[operation])
 
@@ -268,6 +280,12 @@ class Command(QtCore.QObject):
 	def raise_exception(self, err):
 		self.__log.error(repr(err))
 		raise type(err), err, sys.exc_info()[2]
+
+	def execute(self, filepath, context):
+		self.__log.info('%s - %s' % (filepath, context))
+		self.result = self._integrator.execute(self._options['operation'],
+		                                       filepath, context, self._options)
+		return self.result
 
 
 
@@ -648,7 +666,7 @@ class SnapShotCommand(_SnapShot_Register_base):
 			except:
 				pass
 		msg = ('Zipped file in %s seconds. Before: %s mb, after %s mb' \
-               % (round(time.time()-self._time, 3), 
+               % (round(time.time()-self._time, 3),
 		          round(self.filepath.size_kb()/1024, 2),
                   round(self.snapshot_compressed.size_kb()/1024, 2)))
 		self.__log.debug('compressed file: %s' % self.snapshot_file)
@@ -656,7 +674,7 @@ class SnapShotCommand(_SnapShot_Register_base):
 
 		self.register(self._message, self._thumbnail_path)
 		self.APP.setArrowCursor()
-		
+
 		self._manager.something_happened.emit('integrator_save_snapshot',
 	                                          {'context': self.context,
 	                                           'filepath': self.snapshot_compressed})
@@ -673,12 +691,11 @@ class SaveAsCommand(_SnapShot_Register_base):
 class ImportCommand(Command):
 	__log = _loggers.register_logger(_LOGNAME+'.ImportCommand')
 
-	def execute(self, filepath, context):
-		self.__log.info('%s - %s' % (filepath, context))
-		self.result = self._integrator.execute('integrator_import_file',
-		                                       filepath, context, self._options)
-		return self.result
-		#self.shit_created.emit(filepath, context)
+##	def execute(self, filepath, context):
+##		self.__log.info('%s - %s' % (filepath, context))
+##		self.result = self._integrator.execute('integrator_import_file',
+##		                                       filepath, context, self._options)
+##		return self.result
 
 
 class ReferenceCommand(Command):
@@ -700,11 +717,10 @@ class RemoveReferenceCommand(Command):
 		if self.APP.show_question(
 			('Are you sure you want to remove the reference to %s. '
 			 'This can not be undone') % Path(filepath).name):
-		self.result = self._integrator.execute(self._options['operation'],
-		                                       filepath, context, self._options)
-		return self.result
-		#self.shit_created.emit(filepath, context)
-
+			self.result = self._integrator.execute(self._options['operation'],
+				                                   filepath, context, self._options)
+			return self.result
+		return False
 
 class LaunchFile(Command):
 	__log = _loggers.register_logger(_LOGNAME+'.LaunchFile')
