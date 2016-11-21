@@ -395,7 +395,8 @@ class _SnapShot_Register_base(Command):
 		elif MAYA:
 			self._show_thumbnail_dialog()
 		else:
-			self._do_it('', '')
+			self._show_thumbnail_dialog()
+			#self._do_it('', '')
 
 		# CommandManager expects to get the result back from execute() and will
 		# emit signals depending on the result. But since we're using a dialog

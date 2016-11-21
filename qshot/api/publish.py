@@ -255,12 +255,20 @@ def get_fucking_filedata(path): # @faen3812
 			filedata['size_bytes'] = size
 			filedata['size_mb']    = size / 1024 / 1024
 			filedata['age'] = h.time_ago(filedata['modified'])
+
 			if filedata['modified'].year < dt.datetime.now().year:
 				filedata['modified_str'] = filedata['modified'].strftime('%b %d, %Y')
 				filedata['modified_str_short'] = filedata['modified'].strftime('%b %d, %Y')
 			else:
 				filedata['modified_str'] = filedata['modified'].strftime('%b %d, %H:%M')
 				filedata['modified_str_short'] = filedata['modified'].strftime('%b %d')
+
+			if filedata['created'].year < dt.datetime.now().year:
+				filedata['created_str'] = filedata['created'].strftime('%b %d, %Y')
+				filedata['created_str_short'] = filedata['created'].strftime('%b %d, %Y')
+			else:
+				filedata['created_str'] = filedata['created'].strftime('%b %d, %H:%M')
+				filedata['created_str_short'] = filedata['created'].strftime('%b %d')
 		else:
 			filedata['exists'] = False
 			for k in ['created','modified','modified_str','last_seen',

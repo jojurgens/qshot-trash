@@ -21,6 +21,7 @@ def summaryCell_setCelldata(self):
 	self.value = data
 	self.value_display = _html(data, filedata, False)
 	return self.value_display
+ 
 
 
 def _html(data, filedata, card):
