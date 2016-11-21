@@ -4,7 +4,6 @@ from qshot import Path
 import qshot.sql.model as m
 MAYA = 'maya' in sys.executable.lower() or 'qshot-dev' in __file__
 
-
 def setExplorerWidgetPath(panel, context, itemData):
 	if not itemData:
 		panel.hide_widgets()
@@ -22,7 +21,6 @@ def setExplorerWidgetPath(panel, context, itemData):
 		panel.do_set_folder_refactoring(parent, select_file,
 		                                warning_text=warning)
 		panel.show_widgets()
-
 if 1:
 	import actions
 	def _onFileListClicked(self, view, itemData):

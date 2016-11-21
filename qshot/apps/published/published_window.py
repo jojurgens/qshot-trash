@@ -74,6 +74,7 @@ import qshot.qt.tank.debug as qtdb
 import projectfile.projectfile_page as projectfile_page
 import sidebar
 import toolbar
+import paths
 import published_window_scratch as winscratch
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
@@ -310,7 +311,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		winscratch._onFileListClicked(self, view, itemData)
 		if self.panelVisible('explorer'):
 			panel = self.getPanel('explorer')
-			winscratch.setExplorerWidgetPath(panel, self.context, itemData)
+			paths.setExplorerWidgetPath(panel, self.context, itemData)
 
 
 	def _onPublishEventSelected(self, view, rowdata):
