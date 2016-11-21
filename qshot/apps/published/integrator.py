@@ -11,6 +11,7 @@
 import os
 import fnmatch
 import qshot
+import lib
 
 MAYA, NUKE, RV, PYTHON = False, False, False, False
 if qshot.EXECUTABLE == 'maya':
@@ -198,7 +199,7 @@ class SceneOperation(object):
 
 
 	def _get_reference(self, filepath):
-		references = published_window_scratch._get_references(to_dict=True)
+		references = lib._get_references(to_dict=True)
 		if filepath.lower() not in references:
 			raise IntegratorError('%s is not referenced into current scene')
 		return references[filepath.lower()]

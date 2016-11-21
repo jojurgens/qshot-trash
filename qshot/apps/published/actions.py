@@ -12,6 +12,7 @@ from qshot.qt import QtCore, QtGui, Qt, mayaWindow
 import qshot.icons2 as qicons
 import integrator
 import context
+import lib
 import qshot.loggers as _loggers
 import publish_scratch
 _LOGNAME = _loggers.get_logname(__file__)
@@ -748,8 +749,8 @@ def _set_actions_enable(self, sourceData):
 
 def enabled_actions(entity, context):
 	enabled = ['open_parent']
-	current_selected = is_loaded_in_hostapp(context.filepath)
-	current_referenced = is_referenced_in_hostapp(context.filepath)
+	current_selected = lib.is_loaded_in_hostapp(context.filepath)
+	current_referenced = lib.is_referenced_in_hostapp(context.filepath)
 
 	if not entity['id'] and entity['dev']['exists']:
 		if not MAYA or current_selected:

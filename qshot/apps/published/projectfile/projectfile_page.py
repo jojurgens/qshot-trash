@@ -55,7 +55,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		if selectFirstRow and not self.GRID.CONTROLLER.selectedItems():
 			self.GRID.view().selectRows(0)
 
-
 	def reloadGrid(self, highlight=None, caller='', busyCursor='NOT IMPLEMENTED'):
 		if not isinstance(caller, basestring):
 			raise TypeError('caller')
@@ -67,7 +66,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self.CONTROLLER.viewManager\
 	        .selectRowsByKey('code', selectedCodes,
 	                         blockSignals=False, highlight=highlight)
-
 
 	def _command_delegator(self, what, args):
 		# cheap hack, should use signals and fanciness
