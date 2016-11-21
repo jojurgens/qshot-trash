@@ -532,7 +532,6 @@ class Emailer(object):
 
 	def sendMail(self):
 		import qshot.api.mail as mail
-		reload(mail)
 
 		self._sendingMail(True)
 		self._restoreTimer = QtCore.QTimer.singleShot(5000, lambda: self._sendingMail(False))
