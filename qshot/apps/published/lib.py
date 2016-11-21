@@ -1,18 +1,21 @@
 import sys
+import __main__
 from qshot import Path
 
-def is_loaded_in_hostapp(filepath):
-	import __main__
-	filepath = Path(filepath)
+def is_loaded_in_hostapp(projectfile):
 	if __main__.__dict__.get('CURRENT_FILE'):
-		return filepath.equal(__main__.CURRENT_FILE)
-
-	if 'maya' in sys.executable.lower():
+		currentScene = __main__.CURRENT_FILE
+	elif 'maya' in sys.executable.lower():
 		import pymel.all as p
 		currentScene = p.sceneName()
 	else:
-		currentScene = ''# r"S:\pipeline\test_projects\qshot_test_project\asset\char\bartek\rig\dev\bartek_rig.ma"
-	return filepath.equal(currentScene)
+		return False
+
+	filepath_dev = Path(projectfile['dev_path'])
+	filepath_pub = Path(projectfile['pub_path'])
+	
+	return filepath_dev.equal(currentScene) \
+	       or filepath_pub.equal(currentScene) 
 
 
 
@@ -37,9 +40,10 @@ def _get_references(to_dict=False):
 	return references
 
 
-def is_referenced_in_hostapp(filepath):
+def is_referenced_in_hostapp(projectfile):
 	import __main__
-	filepath = Path(filepath)
+	filepath_dev = Path(projectfile['dev_path'])
+	filepath_pub = Path(projectfile['pub_path'])
 	#if __main__.__dict__.get('CURRENT_FILE'):
 	#	return filepath.equal(__main__.CURRENT_FILE)
 	references = _get_references()
@@ -52,16 +56,25 @@ def is_referenced_in_hostapp(filepath):
 ##		references = [u'S:/pipeline/test_projects/qshot_test_project/asset/char/bartek/shapes/dev/bartek_shapes.ma',
 ##		              u'S:/pipeline/test_projects/qshot_test_project/asset/char/bartek/rig/dev/bartek_rig.ma',
 ##		              u'S:/pipeline/test_projects/qshot_test_project/asset/char/bartek/look/dev/bartek_look.ma']
-	return any([filepath.equal(ref.path) for ref in references])
+	return any([
+	    any([filepath_dev.equal(unicode(ref)) for ref in references]),
+	    any([filepath_pub.equal(unicode(ref)) for ref in references])])
 
 ##	return filepath.equal(currentScene)
 
-def reference_is_loaded(filepath):
+def reference_is_loaded(projectfile):
+	filepath_dev = Path(projectfile['dev_path']).lower()
+	filepath_pub = Path(projectfile['pub_path']).lower()
 	references =  _get_references(to_dict=True)
-	if filepath.lower() not in references:
+
+	# todo: if BOTH ma and mb are loaded, we might get the wrong result	
+	if filepath_dev in references:
+		return references[filepath_dev].isLoaded()
+	elif filepath_pub in references:
+		return references[filepath_pub].isLoaded()
+	else:
 		print 'WARNING: %s is not referenced' % filepath
 		return None
-	return references[filepath.lower()].isLoaded()
 
 
 

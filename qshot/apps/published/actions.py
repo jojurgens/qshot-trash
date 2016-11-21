@@ -202,7 +202,8 @@ class CommandManager(QtCore.QObject):
 		# CommandManager.something_happened.emit; dont use result from execute method
 		#if result is False:
 		joju_hack = (qshot.USERNAME in ('jo','joju')\
-		             and operation=='integrator_open_file')
+		             and operation=='integrator_open_file'\
+		             and not MAYA)
 		if result:
 			if joju_hack:
 				import __main__
@@ -748,8 +749,8 @@ def _set_actions_enable(self, sourceData):
 
 def enabled_actions(entity, context):
 	enabled = ['open_parent']
-	current_selected = lib.is_loaded_in_hostapp(context.filepath)
-	current_referenced = lib.is_referenced_in_hostapp(context.filepath)
+	current_selected = lib.is_loaded_in_hostapp(entity)
+	current_referenced = lib.is_referenced_in_hostapp(entity)
 
 	if not entity['id'] and entity['dev']['exists']:
 		if not MAYA or current_selected:
