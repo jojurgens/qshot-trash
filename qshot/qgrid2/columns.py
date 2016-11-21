@@ -58,6 +58,10 @@ class ColumnConfig(object):
 				entry = self._create_column_entry(code, name, datatype, defaultWidths,
 				                                  editable, widthOverrides, **config)
 				if config:
+					# deprecating this
+					for k,v in config.items():	
+						if entry[k] != v:
+							raise Exception('sdkjskjdksjdkjskd')
 					entry.update(config)
 
 				if entry['width'] == 0 and entry['code'] not in ('hack',' ') and not entry['private']:
@@ -338,7 +342,8 @@ class Column(DictMixin):
 	    'showMenuOnDoubleClick': False,
 	    'draggable': False,
 
-	    'font': {}
+	    'font': {},
+	    'setters': {'tooltip': None}
 	}
 	_defaults = {}
 	def __init__(self,
