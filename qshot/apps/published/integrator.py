@@ -26,7 +26,6 @@ elif qshot.EXECUTABLE == 'rv':
 else:
 	PYTHON = True
 from qshot import Path
-import published_window_scratch
 
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)

@@ -12,6 +12,7 @@ from qshot.loggers import register_logger, get_logname
 import qshot.gui.widgets.projectmenu as projectmenu
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
 import qshot.lib.debug as qsdebug
+import load
 
 CACHE = Path(Path(__file__).parent, '/_cache/pickle_%s_%s.pcl')
 def WITH(x):
@@ -158,62 +159,7 @@ class AssetTocWidget(xtree.XTreeWidget):
 
 	def load(self, projectname):
 		self._log.info("AssetTocWidget.load('%s')" % projectname)
-
-		# hackety hock - we set task/asset id on each item, then we'll use
-		# these two dicts to get hold of actual entity data
-		self.lazyAssModelHack = {}
-
-		self.projectname = projectname
-		widget = self
-		widget.clear()
-		assets_sorted = fetch_assets_tasks(projectname)
-		if not assets_sorted:
-			return []
-
-		if qshot.USERNAME in ('jo','joju'):
-			for k in ('Favorites', 'Recent', 'References'):
-				assetItem = QtGui.QTreeWidgetItem(widget)
-				assetItem.setIcon(0, {'Favorites': qicons.icons.heart.QIcon,
-				                      'Recent': qicons.icons.history.QIcon,
-				                      'References': qicons.qshot.maya3_reference.QIcon}[k])
-				assetItem.setIcon(1, {'Favorites': qicons.icons.heart.QIcon,
-				                      'Recent': qicons.icons.history.QIcon,
-				                      'References': qicons.qshot.maya3_reference.QIcon}[k])
-				widget.setFirstItemColumnSpanned(assetItem, True)
-				assetItem.setData(0, Qt.DisplayRole, k)
-				assetItem.setData(1, Qt.DisplayRole, k)
-
-		for asstype in sorted(assets_sorted.keys()):
-			assets = assets_sorted[asstype]
-			typeItem = QtGui.QTreeWidgetItem(widget, [asstype])
-			#typeItem.setData(0, 0, {'type': 'asset_category', 'data': asstype})
-			#	assetItem.setData(1, Qt.DisplayRole, ass['code'])
-			#	assetItem.setData(1, Qt.EditRole, ass)
-			widget.setFirstItemColumnSpanned(typeItem, True)
-
-			for ass in assets:
-				stupidHack = ('Asset',ass['id'],ass['code'])
-				assetItem = QtGui.QTreeWidgetItem(typeItem)
-				#assetItem.setData(0, Qt.DisplayRole, "Qt.DisplayRole")
-				#assetItem.setData(0, Qt.EditRole,    "Qt.EditRole")
-
-				assetItem.setData(1, Qt.DisplayRole, ass['code'])
-				assetItem.setData(1, Qt.EditRole, stupidHack)
-				self.lazyAssModelHack[stupidHack] = ass
-				#assetItem.setData(0, 0, {'type': 'Asset', 'data': ass})
-# task submenu disabled for now
-##				for task in ass['_tasks']:
-##					#name = '%s-%i (%s/%s)' % (task['code'], task['id'],task['usernames'],task['status'])
-##					#name = task['step'].capitalize()
-##					key = ('Task',task['id'])
-##					self.lazyAssModelHack[key] = task
-##
-##					taskItem = QtGui.QTreeWidgetItem(assetItem)
-##					taskItem.setData(1, Qt.DisplayRole, task['step'].capitalize())
-##					taskItem.setData(1, Qt.EditRole, key)
-
-		widget.expandToDepth(0)
-		return assets
+		return load.load_assetlist(self, projectname)
 
 	def selectionChanged(self, *selection):
 		items = self.selectedItems()
@@ -293,82 +239,6 @@ class QCustomDelegate (QtGui.QItemDelegate):
 				offset = 100
 				if data['status_icon']:
 					painter.drawPixmap(x+offset, y, data['status_icon'].QPixmap)
-
-USE_CACHE = None
-def fetch_assets_tasks(projectname):
-	# caching assets, used when developing gui
-	if USE_CACHE:
-		cache = Path(r'c:\qvisten_pipeline\qshot-dev\qshot\qt\projexui\assets_pickle_%s.pcl' % projectname)
-		try:
-			assets_sorted = cache.read(pickle=True)
-			return assets_sorted
-		except:
-			pass
-
-	import qshot.api.find as find
-
-	tm = tm_total = time.time()
-	assets = find('Asset', project=projectname,
-	              query_name='fetch_assets_tasks')
-	assets.execute()
-	##print 'published.sidebar: Fetch %i assets: %s sec' % (len(assets), round(time.time()-tm, 3))
-	tm = time.time()
-	tasks = assets.fetch_tasks()
-	##print 'published.sidebar: Fetch %i tasks: %s sec' % (len(tasks), round(time.time()-tm, 3))
-	##print 'published.sidebar: Fetched Assets/Tasks in %s sec' % round(time.time()-tm_total, 3)
-
-	assets_sorted = dict((x.type, []) for x in assets)
-	for x in assets:
-		assets_sorted[x.type].append(x)
-
-	if USE_CACHE is not False:
-		cache = Path(r'c:\qvisten_pipeline\qshot-dev\qshot\qt\projexui\assets_pickle_%s.pcl' % projectname)
-		cache.write(assets_sorted, pickle=True)
-	return assets_sorted
-##
-##	# add pixmaps to task entity data (hackety splot)
-##	for typ, assets in assets_sorted.items():
-##		for ass in assets:
-##			for task in ass._tasks:
-##				# move this to task entity
-##
-##				task['step_icon'] = cnf_tasks.get_step_icon(task['step'])
-##				try:
-##					task['step_icon'].QPixmap
-##				except:
-##					task['step_icon']
-##
-##				name, icon, weight = cnf_tasks.get_status_name_icon_weight(task['status'])
-##				task['status_icon'] = icon
-##
-####		# Use dicts with only main data, instead of complete entities
-####		#
-####		for typ in sorted(assets_sorted):
-####			assets = sorted(assets_sorted[typ], key=lambda x: x.code.lower())
-####			assets_sorted[typ] = assets
-####			asstasks = []
-####			for i, asset in enumerate(assets):
-####				assetdata = dict((k,asset[k]) for k in ('id','code','type','entity_type', 'project'))
-####				assetdata['tasks'] = []
-####				for task in asset.tasks:
-####					taskdata = dict((k,task[k]) for k in ('id','code','step','status',
-####										                  'usernames','link_type', 'entity_type'))
-####					assetdata['tasks'].append(taskdata)
-####				assetdata['tasks'] = cnf_tasks.sort_tasks_by_step(assetdata['tasks'])
-####				assets[i] = assetdata
-####
-##	for assets1 in assets_sorted.values():
-##		for ass in assets1:
-##			for task in ass['tasks']:
-##				task['step_icon'] = cnf_tasks.get_step_icon(task['step'])
-##				try:
-##					task['step_icon'].QPixmap
-##				except:
-##					task['step_icon']
-##
-##				name, icon, weight = cnf_tasks.get_status_name_icon_weight(task['status'])
-##				task['status_icon'] = icon
-##	return assets_sorted
 
 if __name__=='__main__':
 	class App:

@@ -70,12 +70,14 @@ import qshot.qt.window
 import qshot.qt.qtwidgets as qtw
 import qshot.gui.misc
 import qshot.qt.tank.debug as qtdb
+import qshot.ui.icons.qrc
+import qshot.ui.icons_gui.gui_qrc
 
 import projectfile.projectfile_page as projectfile_page
+import load
 import sidebar
 import toolbar
 import paths
-import published_window_scratch as winscratch
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 ##print 'TIME imports',round(time.time()-TIME_TOTAL, 3)
@@ -308,7 +310,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 
 	def _onFileListClicked(self, view, itemData):
-		winscratch._onFileListClicked(self, view, itemData)
+		load._onFileListClicked(self, view, itemData)
 		if self.panelVisible('explorer'):
 			panel = self.getPanel('explorer')
 			paths.setExplorerWidgetPath(panel, self.context, itemData)
