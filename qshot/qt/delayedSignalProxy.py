@@ -97,7 +97,7 @@ class SignalProxy(QtCore.QObject):
             self.sigDelayed.disconnect(self.slot)
         except:
             pass
-
+DelayedSignal = SignalProxy
 
 
 #def proxyConnect(source, signal, slot, delay=0.3):

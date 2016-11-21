@@ -1,3 +1,7 @@
+__all__ = ['addWidgetToolTips', 'createSpacer', 'findTopParent', 'getComboValue', 
+           'getValue', 'makeAction', 'makeBrush', 'makeColor', 'setComboValue',
+           'setTextColor', 'setTip', 'setValue', 'setValue2', 'setWidgetBackground', 
+           'showMessageBox']
 from qshot.qt import QtCore, QtGui
 import qshot.help
 

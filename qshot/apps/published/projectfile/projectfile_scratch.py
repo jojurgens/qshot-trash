@@ -8,21 +8,12 @@ from qshot import Path
 import qshot.api as api
 from qshot._config.step import STEPS3
 from qshot.sql.model import ProjectFile as Prf
-from qshot.apps.published.published_window_scratch \
-     import is_loaded_in_hostapp, is_referenced_in_hostapp, reference_is_loaded
+import qshot.apps.published.lib as lib
 
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 LOG = _loggers.register_logger(_LOGNAME)
 
-
-def _clean_path(path, path_root):
-	path_root = path_root.replace('\\','/')
-	path = path.replace('\\','/')
-	path = path.replace(path_root, '')
-	if path.startswith('/'):
-		return path[1:]
-	return path
 
 def load(self, entities, loadWhat, filters):
 	filters = filters or {}
@@ -31,7 +22,7 @@ def load(self, entities, loadWhat, filters):
 	for f in db_files:
 		db_files_by_entity.setdefault(f['asset_id'], {})
 		path_root = f['entity'].project.path_root
-		path_base = _clean_path(f['path_base'], path_root)
+		path_base = lib.clean_path(f['path_base'], path_root)
 		db_files_by_entity[f['asset_id']][path_base] = f
 	files = db_files
 
@@ -46,7 +37,7 @@ def load(self, entities, loadWhat, filters):
 		if 'step' in filters and f['step'] != filters['step']:
 			continue
 		path_root = f['entity'].project.path_root
-		base_path = _clean_path(f['code'], path_root)
+		base_path = lib.clean_path(f['code'], path_root)
 		if base_path not in db_files_by_entity.get(f['entity']['id'], {}):
 			#f['id'] = f['code']
 			f['link_code'] = f['entity']['code']
@@ -267,11 +258,11 @@ def _get_display_data(data):
 
 	data['file_icon'] = _getFileIcon(data)
 
-	if is_loaded_in_hostapp(data['full_path']):
+	if lib.is_loaded_in_hostapp(data['full_path']):
 		data['name_color'] = 'yellow'
 		data['file_loaded'] = '<font color=grey> (Loaded)</font>'
-	elif is_referenced_in_hostapp(data['full_path']):
-		if reference_is_loaded(data['full_path']):
+	elif lib.is_referenced_in_hostapp(data['full_path']):
+		if lib.reference_is_loaded(data['full_path']):
 			data['name_color'] = '#FFF5A0'
 			data['file_loaded'] = '<font color=grey> (Referenced)</font>'
 		else:
