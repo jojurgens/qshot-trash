@@ -1,0 +1,135 @@
+from qshot import Path
+import qshot.api as api
+from qshot.sql.model import ProjectFile as Prf
+from qshot.sql.model import Asset
+
+def get_projectfiles2(entities, loadWhat, filters, multi_select):
+	""" Get all database records for projectfiles linked to given assets"""
+	filters = filters or {}
+	entities_by_id = dict((int(x.id),x) for x in entities)
+	query = Prf.query(Prf,
+	                  Asset.code.label('asset_path_root'),
+	                  Asset.code.label('asset_path_base'),
+	                  Asset.code.label('assetname'),
+	                  Asset.id.label('asset_id'))\
+	    .join((Asset, Prf.assets))\
+	    .filter(Prf.assets.any(id=entities_by_id.keys()))
+
+	# filter hack @9e4901
+	if 'step' in filters:
+		query = query.filter(Prf.step==filters['step'])
+	querystr = api.format_query(query)
+	querystr = querystr.replace('`Asset`.id = [','`Asset`.id IN (')\
+	    .replace(']))',')))')
+	#.join((Department, Group.departments)).filter(Department.name == 'R&D')
+
+	# execute the query
+	all_files = api.db.execute(querystr)
+	print 'Result: %i files\n' % len(all_files)
+	entities = dict((x.id,x) for x in entities)
+	for f in all_files:
+		f['HORE'] = 'siduejhde39'
+		f['entity'] = entities[f['asset_id']]
+		f['entity_type'] = 'ProjectFile'
+
+		# fuck me, what a hack - faen3812
+		# set file_exists, file_created, etc for dev file
+		f['dev'] = api.publish.get_fucking_filedata(f['code'])
+
+		# same for published file
+		mb = f['code'].replace('/dev/','/').replace('.ma','.mb')
+		f['pub'] = api.publish.get_fucking_filedata(mb)
+
+		# HACK HACK HACK @faen3812
+		# This shit is done on default (none existing) paths as well
+	return all_files
+
+
+def get_default_paths(entities):
+	"""Same as ``Context.get_default_paths()``"""
+	paths = []
+	for entity in entities:
+		if entity.entity_type=='Asset':
+			import qshot.projectpaths.assetpath as asspth
+			entity_paths = asspth.get_all(entity.project, entity,
+			                              flatten=True, qshot_gui_hack=True)
+			for x in entity_paths:
+				if x['master']:
+					x['entity'] = entity
+					paths.append(x)
+		else:
+			raise NotImplementedError(entity.entity_type)
+	return paths
+
+
+##def _get_latest_files(files):
+##	filedict = {}
+##	for f in files:
+##		key = f['name'].split('-v')[0]
+##		filedict.setdefault(key, [])
+##		filedict[key].append(f)
+##	ffiles = [f[-1] for f in filedict.values()]
+##	return ffiles
+
+# Check file exists/date in thread
+"""
+from qshot.qt import QtGui,QtCore,Qt,NoCrashThread
+class _ScanFilesThread(NoCrashThread):
+	scannedFiles = QtCore.Signal(list)
+
+	def __init__(self, parent, files):
+		super(_ScanFilesThread, self).__init__(parent)
+		self._files = files
+
+	def run(self):
+		result = []
+		for f in self._files:
+			result.append((f, Path(f['full_path']).exists()))
+		self.scannedFiles.emit(result)
+		del(self._files)
+
+
+
+def scan_files(widget, context, filepaths):
+	def found_files_callback(files):
+		changes = []
+		for f, exists in files:
+			if f['file_exists'] != exists:
+				widget
+
+	scanner = _ScanFilesThread(widget, filepaths)
+	scanner.scannedFiles.connect(found_files_callback)
+	scanner.start(secretArgument=939202)
+	"""
+
+
+def size_pretty(path, size=None):
+	'''Returns file size formatted as ``14kb``, ``2mb``, etc.'''
+	size = size and size or os_path.getsize(path)
+	suffixes = [("bytes",2**10), ("kb",2**20), ("mb",2**30), ("gb",2**40), ("tb",2**50)]
+	for suf, lim in suffixes:
+		if size > lim:
+			continue
+		else:
+			value = round(size/float(lim/2**10),1)
+			if suf in ('bytes','kb') or value > 100:
+				value = int(value)
+			return '%s %s' % (value, suf)
+
+def setExplorerWidgetPath(panel, context, itemData):
+	if not itemData:
+		panel.hide_widgets()
+	else:
+		path = Path(context.filepath)
+		requested = parent = path.parent
+		select_file = path
+		warning = ''
+		if not parent.exists() and parent.endswith('/dev'):
+			parent = parent.parent
+			select_file = path.replace('/dev/','/').replace('.ma','.mb')
+			if not parent.exists():
+				warning = 'Showing nearest existing parent folder'
+
+		panel.do_set_folder_refactoring(parent, select_file,
+		                                warning_text=warning)
+		panel.show_widgets()
