@@ -1,0 +1,303 @@
+import os, sys, time
+import qshot
+from qshot import Path
+from qshot.qt import QtGui, QtCore, Qt
+import qshot.icons2 as qicons
+from qshot._config.step import STEPS3
+import qshot.apps.published.lib as lib
+import qshot.apps.published.paths as paths
+import qshot.sql.model as m
+
+import qshot.loggers as _loggers
+_LOGNAME = _loggers.get_logname(__file__)
+LOG = _loggers.register_logger(_LOGNAME)
+
+
+def load_filelist(self, entities, loadWhat, filters):
+	filters = filters or {}
+	db_files = paths.get_projectfiles2(entities, loadWhat, filters, multi_select=True)
+	db_files_by_entity = {}
+	for f in db_files:
+		db_files_by_entity.setdefault(f['asset_id'], {})
+		path_root = f['entity'].project.path_root
+		path_base = lib.clean_path(f['path_base'], path_root)
+		db_files_by_entity[f['asset_id']][path_base] = f
+	files = db_files
+
+	dict((f['path_base'],f) for f in db_files)
+
+	# Can't use context.get_default_paths(), since we may have multiple
+	# entities selected
+	files2 = files[:]
+	del(files)
+	default_paths = paths.get_default_paths(entities)
+	for f in default_paths:
+		if 'step' in filters and f['step'] != filters['step']:
+			continue
+		path_root = f['entity'].project.path_root
+		base_path = lib.clean_path(f['code'], path_root)
+		if base_path not in db_files_by_entity.get(f['entity']['id'], {}):
+			#f['id'] = f['code']
+			f['link_code'] = f['entity']['code']
+			f['assetname'] = f['entity']['code']
+			f['link_type'] = 'Asset'
+			files2.append(f)
+
+
+	"""HACKY CODE ALERT 1"""
+	# Add entity to each file instance
+	# Gonna do some fancy context stuff with this
+	# This is just soooo hacky
+	files3 = []
+	for f in files2:
+		if filters.get('published'):
+			if not f['pub']['exists']:
+				continue
+		if filters.get('exists'):
+			if not f['dev']['exists'] and not f['pub']['exists']:
+				continue
+
+		entity = f['entity']
+		f['step'] = STEPS3['Asset'][f['step']]
+		#tasks_w_step = [t for t in entity['tasks'] if t['step']==f['step']]
+		f['project'] =  entity['project']
+		f['full_path'] = f['code']
+		if f['project']['path_root'].replace('\\','/') not in f['full_path'].replace('\\','/'):
+			# todo normpath
+			f['full_path'] = f['project']['path_root'] + '/' + f['full_path']
+
+		f['context_data'] = {
+		    'filepath': f['code'],
+		    'entity': entity,
+		    'step': {'code': f['step'], 'name': f['step'].capitalize()},
+		    'project': entity['project']
+		}
+		files3.append(f)
+	del(files2)
+	files = files3
+	del(files3)
+
+	"""HACKY CODE ALERT 2"""
+
+	# TODO: Check file exists/date in thread if not filtering by file exists/published
+
+	for f in files:
+		f['code'] = '%s/%04d' % (f['entity']['code'].lower(),
+		                         f['step'].weight)
+	files = sorted(files,key=lambda x: x['code'])
+
+	for f in files:
+		for k,v in f['dev'].items():
+			f['dev_'+k] = v
+		for k,v in f['pub'].items():
+			f['pub_'+k] = v
+		for k in ('type','path_root','path_ref'):
+			f['asset_'+k] = f['entity'][k]
+
+	return files
+
+if 1:
+	import actions
+	def _onFileListClicked(self, view, itemData):
+		self._log.debug('')
+		publishPage, panel = None, None
+
+		if self.panelVisible('publishEvents'):
+			panel = self.getTab('publishEvents')
+			publishPage = panel.content
+			panel.clear()
+
+			if not itemData:
+				panel.clear()
+
+		if not itemData:
+			self.APP.clear_context()
+			for widget in self._toolBar._actions.values():
+				widget.setEnabled(False)
+			return
+
+		sourceData = itemData[0]['sourcedata']
+		self.APP.set_context(**sourceData['context_data'])
+
+		actions._set_actions_enable(self, sourceData)
+
+		if sourceData['id'] is None \
+		   or isinstance(sourceData['id'], basestring):
+			# imaginary file that doesnt actually exist yet, and so won't have any PublishEvents
+##			for k,v in self._toolBar._actions.items():
+##				v.setEnabled(k in enable)
+##				#v.setEnabled(k in ('open_parent', 'integrator_create_file'))
+			return
+##		else:
+##			for k,v in self._toolBar._actions.items():
+##				v.setEnabled(k != 'integrator_create_file')
+
+		# quickfix with SqlAlchemy
+		# projfile_id = projectfile.sourcedata['id']
+		projectfile_db = m.ProjectFile.find_one(m.ProjectFile.id==sourceData['id'])
+
+		# Get ALL the PublishEvents on given file. This is completely stupid,
+		# since normally we only want the LATEST event, but fuckit
+		publishevents = projectfile_db.publish_events
+
+		# infinite recurse on extract() - fuck it
+		publishevents = [x.__dict__.copy() for x in publishevents]
+		for x in publishevents:
+			x['entity_type'] = 'PublishEvent'
+
+		#-----------------------------------------------------------------------
+		""" HACKY CODE ALERT - PublishEvents sorting"""
+		# `code` column is replaced with a number counting from newest record and down
+		# worst hack of the week, to get sorting to work
+		shatapp = dict((x['created_at'], x) for x in publishevents)
+		dates = sorted(shatapp.keys())
+		#dates.reverse()
+		files2 = []
+		for i, d in enumerate(dates):
+			x = shatapp[d]
+			x['_CODE'] = x['code']
+			x['code'] = i
+			files2.append(x)
+		files2.reverse()
+		#publishevents =
+		#-----------------------------------------------------------------------
+
+		if publishPage:
+			publishPage.GRID._afterLoad(files2, emit_selection_changed=True,
+			                            caller='FileStructure Page.load')
+
+
+	def load_assetlist(self, projectname):
+		self._log.info("AssetTocWidget.load('%s')" % projectname)
+
+		# hackety hock - we set task/asset id on each item, then we'll use
+		# these two dicts to get hold of actual entity data
+		self.lazyAssModelHack = {}
+
+		self.projectname = projectname
+		widget = self
+		widget.clear()
+		assets_sorted = fetch_assets_tasks(projectname)
+		if not assets_sorted:
+			return []
+
+		if qshot.USERNAME in ('jo','joju'):
+			for k in ('Favorites', 'Recent', 'References'):
+				assetItem = QtGui.QTreeWidgetItem(widget)
+				assetItem.setIcon(0, {'Favorites': qicons.icons.heart.QIcon,
+				                      'Recent': qicons.icons.history.QIcon,
+				                      'References': qicons.qshot.maya3_reference.QIcon}[k])
+				assetItem.setIcon(1, {'Favorites': qicons.icons.heart.QIcon,
+				                      'Recent': qicons.icons.history.QIcon,
+				                      'References': qicons.qshot.maya3_reference.QIcon}[k])
+				widget.setFirstItemColumnSpanned(assetItem, True)
+				assetItem.setData(0, Qt.DisplayRole, k)
+				assetItem.setData(1, Qt.DisplayRole, k)
+
+		for asstype in sorted(assets_sorted.keys()):
+			assets = assets_sorted[asstype]
+			typeItem = QtGui.QTreeWidgetItem(widget, [asstype])
+			#typeItem.setData(0, 0, {'type': 'asset_category', 'data': asstype})
+			#	assetItem.setData(1, Qt.DisplayRole, ass['code'])
+			#	assetItem.setData(1, Qt.EditRole, ass)
+			widget.setFirstItemColumnSpanned(typeItem, True)
+
+			for ass in assets:
+				stupidHack = ('Asset',ass['id'],ass['code'])
+				assetItem = QtGui.QTreeWidgetItem(typeItem)
+				#assetItem.setData(0, Qt.DisplayRole, "Qt.DisplayRole")
+				#assetItem.setData(0, Qt.EditRole,    "Qt.EditRole")
+
+				assetItem.setData(1, Qt.DisplayRole, ass['code'])
+				assetItem.setData(1, Qt.EditRole, stupidHack)
+				self.lazyAssModelHack[stupidHack] = ass
+				#assetItem.setData(0, 0, {'type': 'Asset', 'data': ass})
+# task submenu disabled for now
+##				for task in ass['_tasks']:
+##					#name = '%s-%i (%s/%s)' % (task['code'], task['id'],task['usernames'],task['status'])
+##					#name = task['step'].capitalize()
+##					key = ('Task',task['id'])
+##					self.lazyAssModelHack[key] = task
+##
+##					taskItem = QtGui.QTreeWidgetItem(assetItem)
+##					taskItem.setData(1, Qt.DisplayRole, task['step'].capitalize())
+##					taskItem.setData(1, Qt.EditRole, key)
+
+		widget.expandToDepth(0)
+		return assets
+
+USE_CACHE = None
+def fetch_assets_tasks(projectname):
+	# caching assets, used when developing gui
+	if USE_CACHE:
+		cache = Path(r'c:\qvisten_pipeline\qshot-dev\qshot\qt\projexui\assets_pickle_%s.pcl' % projectname)
+		try:
+			assets_sorted = cache.read(pickle=True)
+			return assets_sorted
+		except:
+			pass
+
+	import qshot.api.find as find
+
+	tm = tm_total = time.time()
+	assets = find('Asset', project=projectname,
+	              query_name='fetch_assets_tasks')
+	assets.execute()
+	##print 'published.sidebar: Fetch %i assets: %s sec' % (len(assets), round(time.time()-tm, 3))
+	tm = time.time()
+	tasks = assets.fetch_tasks()
+	##print 'published.sidebar: Fetch %i tasks: %s sec' % (len(tasks), round(time.time()-tm, 3))
+	##print 'published.sidebar: Fetched Assets/Tasks in %s sec' % round(time.time()-tm_total, 3)
+
+	assets_sorted = dict((x.type, []) for x in assets)
+	for x in assets:
+		assets_sorted[x.type].append(x)
+
+	if USE_CACHE is not False:
+		cache = Path(r'c:\qvisten_pipeline\qshot-dev\qshot\qt\projexui\assets_pickle_%s.pcl' % projectname)
+		cache.write(assets_sorted, pickle=True)
+	return assets_sorted
+##
+##	# add pixmaps to task entity data (hackety splot)
+##	for typ, assets in assets_sorted.items():
+##		for ass in assets:
+##			for task in ass._tasks:
+##				# move this to task entity
+##
+##				task['step_icon'] = cnf_tasks.get_step_icon(task['step'])
+##				try:
+##					task['step_icon'].QPixmap
+##				except:
+##					task['step_icon']
+##
+##				name, icon, weight = cnf_tasks.get_status_name_icon_weight(task['status'])
+##				task['status_icon'] = icon
+##
+####		# Use dicts with only main data, instead of complete entities
+####		#
+####		for typ in sorted(assets_sorted):
+####			assets = sorted(assets_sorted[typ], key=lambda x: x.code.lower())
+####			assets_sorted[typ] = assets
+####			asstasks = []
+####			for i, asset in enumerate(assets):
+####				assetdata = dict((k,asset[k]) for k in ('id','code','type','entity_type', 'project'))
+####				assetdata['tasks'] = []
+####				for task in asset.tasks:
+####					taskdata = dict((k,task[k]) for k in ('id','code','step','status',
+####										                  'usernames','link_type', 'entity_type'))
+####					assetdata['tasks'].append(taskdata)
+####				assetdata['tasks'] = cnf_tasks.sort_tasks_by_step(assetdata['tasks'])
+####				assets[i] = assetdata
+####
+##	for assets1 in assets_sorted.values():
+##		for ass in assets1:
+##			for task in ass['tasks']:
+##				task['step_icon'] = cnf_tasks.get_step_icon(task['step'])
+##				try:
+##					task['step_icon'].QPixmap
+##				except:
+##					task['step_icon']
+##
+##				name, icon, weight = cnf_tasks.get_status_name_icon_weight(task['status'])
+##				task['status_icon'] = icon
+##	return assets_sorted
