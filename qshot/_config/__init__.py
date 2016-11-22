@@ -60,7 +60,7 @@ TAB_NAVIGATION = True
 SHOW_DUPE_BUTTON = True
 
 # page emits page_selected
-CRASH_BANG_BOOM = _socket.gethostname().lower() in ('knut','stasjon70','stasjon7')
+CRASH_BANG_BOOM = _socket.gethostname().lower() in ('knut','stasjon70','stasjon75')
 
 SHOW_GRID_FOCUS = False
 SINGLECLICK_CHECKBOX = _socket.gethostname().lower() in ('knut','stasjon75','sm01')

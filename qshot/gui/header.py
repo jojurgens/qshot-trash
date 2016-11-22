@@ -826,3 +826,9 @@ def setup_fullscreen_button(window):
 	                        clicked = lambda *x: APP.restart(exit=False, pyw=True),
 	                        APP = window.APP)
 	return button
+
+
+def showUpgradedMessage(window):
+	window.gui.restartWarningWidget.show()
+	#window.gui.restartButton.connect(window.restart)
+

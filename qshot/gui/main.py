@@ -224,6 +224,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		self.setup_pages()
 		self.gui.verticalLayout.addWidget(self.pages)
+		self.gui.restartWarningWidget.hide()
 
 		#-----------------------------------------------------------------------
 		self.restoreWindowSettings()
@@ -321,6 +322,17 @@ class QshotWindow(qtwindow.MainWindow):
 		QtCore.QTimer.singleShot(3000, lambda: self.setCursor(Qt.ArrowCursor))
 		self.signal_window_shown.emit()
 
+		# setup upgrade checking thread
+		self._checkVersionThread = VersionCheckThread(self)
+		def showUpdateMessage():
+			if hasattr(self, 'RESTARTWARNING_SHOWN'):
+				return
+			self.RESTARTWARNING_SHOWN = True
+			import qshot.gui.header as header
+			header.showUpgradedMessage(self)
+
+		self._checkVersionThread.showUpdateWarning.connect(showUpdateMessage)
+		self._checkVersionThread.start()
 
 	def restart(self):
 		self.APP.restart(self)
@@ -671,11 +683,13 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def showEvent(self, event):
 		super(QshotWindow, self).showEvent(event)
-		# silly hack shit
-		width, height = self.width(), self.height()
-		self.resize(width, height-1)
-		qshot._update_session_info('result', 'started')
-		qshot.startup.check_drive_mapping(self)
+		if not self._shown:
+			# silly hack shit
+			width, height = self.width(), self.height()
+			self.resize(width, height-1)
+			qshot._update_session_info('result', 'started')
+			qshot.startup.check_drive_mapping(self)
+
 
 	def closeEvent(self, event):
 		self.__debug('')
@@ -990,6 +1004,35 @@ class QshotWindow(qtwindow.MainWindow):
 ##				print 'PASTE', QtGui.QApplication.clipboard().text()
 ##				return True
 ##		return QtGui.QMainWindow.eventFilter(obj, e)
+
+
+
+_VERSION_THREAD_SLEEP = 1
+class VersionCheckThread(QtCore.QThread):
+	showUpdateWarning = QtCore.Signal()
+	def __init__(self, parent):
+		super(VersionCheckThread, self).__init__(parent)
+		self.versionFile = ''
+		self.machines = []
+		self._version_check = self.getVersion()
+		self._version_on_startup = self._version_check
+
+	def getVersion(self):
+		import _qshot_core
+		files = Path(qshot.ROOT_PACKAGE).files('version_*')
+		if files:
+			self.machines = [f.strip().lower() for f in files[0].read().split('\n') if f]
+			return files[0].stem
+
+
+	def run(self):
+		while 1:
+			self._version_check = self.getVersion()
+			if self._version_check and self._version_check != self._version_on_startup:
+				print "FUCKADIDDLEBOOM"
+				self.showUpdateWarning.emit()
+			time.sleep(_VERSION_THREAD_SLEEP)
+
 
 
 _INSTANCE = None
