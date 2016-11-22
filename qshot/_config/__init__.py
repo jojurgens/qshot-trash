@@ -58,9 +58,12 @@ MENU_TOP_LEVEL_SELECTION_ACTIONS = False
 MENU_SHOW_RV_ACTIONS = True
 TAB_NAVIGATION = True
 SHOW_DUPE_BUTTON = True
-CRASH_BANG_BOOM = _socket.gethostname().lower() in ('knut','stasjon70','stasjon50')
+
+# page emits page_selected
+CRASH_BANG_BOOM = _socket.gethostname().lower() in ('knut','stasjon70','stasjon7')
+
 SHOW_GRID_FOCUS = False
-SINGLECLICK_CHECKBOX = False
+SINGLECLICK_CHECKBOX = _socket.gethostname().lower() in ('knut','stasjon75','sm01')
 
 # debug and beta settings
 RAISE_ON_THUMBNAIL_FAIL = False
