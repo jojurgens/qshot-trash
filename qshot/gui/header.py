@@ -23,6 +23,7 @@ SHOW_RESTARTBUTT = extra_header_shit
 SHOW_SAVEBUTT = extra_header_shit
 SHOW_DB_WARNING = True
 NOTE_COUNT_THREAD = True
+SHOW_WMI_MEMORY = 'qshot-dev' in __file__
 
 class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 	signal_command = QtCore.Signal(str, object)
@@ -582,7 +583,6 @@ class StatusBarContents(object):
 		                     'satan')
 
 
-
 	def build(self):
 		class LabelWithMenu(QtGui.QLabel):
 			def contextMenuEvent(self, event):
@@ -630,15 +630,15 @@ class StatusBarContents(object):
 		self.statusbar.setSizeGripEnabled(False)
 		self.statusbar.setStyleSheet('border: 0px')
 
-		if not os.getenv('USERNAME') in ('jo','joju'):
+		if not SHOW_WMI_MEMORY:
 			self.memory_thingy.hide()
 		self.qshot_version.hide()
 
 
+	@qshot.swallow
 	def set_info(self, info='', page=None, caller=None):#, selected=None):
-		tm = time.time()
 		if self.memory_thingy.isVisible():
-			self._set_memory_info(tm)
+			self._setMemoryInfo()
 		if info == 'CLEAR':
 			# bug ENTITY_LIST2 isntcleared when grid is cleared
 			self.info_thingy.setText('')
@@ -650,6 +650,61 @@ class StatusBarContents(object):
 				return
 			info = page.get_info()
 		self.info_thingy.setText(info+'  ')
+
+	_wmi_inited = False
+	@qshot.swallow
+	def _setMemoryInfo(self):
+		tm = time.time()
+		try:
+			from wmi import WMI
+			w = WMI('.')
+			query =  w.query(("SELECT WorkingSet FROM Win32_PerfRawData_PerfProc_Process "
+		                      "WHERE IDProcess=%d" % os.getpid()))
+			result = int(query[0].WorkingSet) / 1024.0 / 1024.0
+
+			if result > 1800:
+				if not hasattr(self, 'MEMORY_WARNING'):
+					self.show_message('My head is gonna explode',
+				                      'qShot is running out of memory. Please restart')
+					self.MEMORY_WARNING = True
+
+			result = str(round(result, 2))
+			self.memory_thingy.setText(
+		        '<font color=grey>Memory: %s mb (%s)</font>' % (result, round(time.time()-tm, 4)))
+			#if not 'jxj' in __file__:
+			#	self.memory_thingy.hide()
+			if not self._wmi_inited:
+				print 'wmi:', round(time.time()-tm, 4)
+				self.__class__._wmi_inited = True
+		except Exception as err:
+			self.memory_thingy.setText(str(err))
+
+
+# WMI Mmemory info QThread - seems this won't work, gui just hangs
+"""
+def _setupMemoryThread(self, parent):
+	if not self.memoryInfoThread:
+		self.memoryInfoThread = MemoryInfoThread(parent)
+		self.memoryInfoThread.run()
+		self.memoryInfoThread.got_data.connect(lambda x: self._setMemoryInfo(x))
+class MemoryInfoThread(QtCore.QThread):
+	got_data = QtCore.pyqtSignal(int)
+	sleep = 10
+	def run(self):
+		try:
+			from wmi import WMI
+			w = WMI('.')
+			w.query(("SELECT WorkingSet FROM Win32_PerfRawData_PerfProc_Process "
+			         "WHERE IDProcess=%d" % os.getpid()))
+		except:
+			return
+		while 1:
+			query =  w.query(("SELECT WorkingSet FROM Win32_PerfRawData_PerfProc_Process "
+			                  "WHERE IDProcess=%d" % os.getpid()))
+			result = int(query[0].WorkingSet) / 1024.0 / 1024.0
+			self.got_data.emit(result)
+			time.sleep(self.sleep)
+"""
 
 
 class NoteCountThread(QtCore.QThread):
@@ -682,101 +737,6 @@ class Linkmenu(QtGui.QMenu):
 		#self.addAction(ac1)
 		#self.addAction(ac2)
 
-# GODDAMN BIZARRO BUTTFUCKER
-"""
-class StatusBarContents(object):
-	def __init__(self, daddy, statusbar):
-		self.daddy = daddy
-		self.statusbar = statusbar
-		self.infoText = ''
-
-		def painEvent(event):
-			slef = self.statusbar
-			QtGui.QStatusBar.paintEvent(slef, event)
-			r = slef.rect()
-			painter = QtGui.QPainter(slef)
-			fontColor = QtGui.QColor(222,222,222)
-			painter.setPen(fontColor.toRgb())
-			painter.drawText(r.x() + r.width()-250,
-			                 r.y() + 5,
-			                 250,
-			                 20,
-			                 Qt.AlignRight | Qt.AlignTop,
-			                 self.infoText+'  ')
-		self.statusbar.paintEvent = painEvent
-
-		self.build()
-
-	def build(self):
-		self.memory_thingy = QtGui.QLabel('faen')
-		self.memory_thingy.setStyleSheet('border: 0px solid transparent; padding:2px; margin-right:5px')
-		self.memory_thingy.setAlignment(Qt.AlignRight)
-		#self.memory_thingy.setMinimumWidth(1)
-		#self.memory_thingy.setMaximumWidth(1)
-
-		self.qshot_version = QtGui.QLabel('')
-		self.qshot_version.setStyleSheet('border: 0px solid yellow; padding:2px')
-
-		versionstr = 'qshot %s' % (qshot.__version_string__)
-		self.qshot_version.setMinimumWidth(80)
-		self.qshot_version.setMaximumWidth(80)
-
-		if CONFIG.IS_DEV:
-			import datetime
-			versionstr = 'qshot %s - %s' % (qshot.__version_string__,
-			                    str(datetime.datetime.now()).split(' ')[1].split('.')[0])
-			self.qshot_version.setMinimumWidth(111)
-			self.qshot_version.setMaximumWidth(111)
-
-		self.qshot_version.setText(versionstr)
-
-		self.statusbar.addPermanentWidget(self.qshot_version)
-		self.statusbar.addPermanentWidget(self.memory_thingy)
-		self.statusbar.setSizeGripEnabled(True)
-
-		self.memory_thingy.hide()
-		self.qshot_version.hide()
-
-
-	def set_info(self, info='', page=None, caller=None):#, selected=None):
-		tm = time.time()
-		if self.memory_thingy.isVisible():
-			self._set_memory_info(tm)
-
-		if not info:
-			page = page or self.daddy.current_page() # calling owner class is for cowards
-			if not page or not hasattr(page, 'get_info'):
-				return
-			info = page.get_info()
-		self.infoText = info
-		self.statusbar.repaint()
-
-##	def _set_memory_info(self, tm):
-##		try:
-##			from wmi import WMI
-##			w = WMI('.')
-##			query =  w.query(("SELECT WorkingSet FROM Win32_PerfRawData_PerfProc_Process "
-##		                      "WHERE IDProcess=%d" % os.getpid()))
-##			result = int(query[0].WorkingSet) / 1024.0 / 1024.0
-##
-##			if result > 1800:
-##				if not hasattr(self, 'MEMORY_WARNING'):
-##					self.show_message('My head is gonna explode',
-##				                      'qShot is running out of memory. Please restart')
-##					self.MEMORY_WARNING = True
-##
-##			result = str(round(result, 2))
-##			self.memory_thingy.setText(
-##		        '<font color=grey>Memory: %s mb (%s)</font>' % (result, round(time.time()-tm, 4)))
-##			#if not 'jxj' in __file__:
-##			#	self.memory_thingy.hide()
-##			#prinxt 'wmi:', round(time.time()-tm, 4)
-##		except Exception as err:
-##			self.memory_thingy.setText(str(err))
-"""
-
-
-
 
 def setup_restart_button(parent, APP):
 	clicked = lambda *x: APP.restart(exit=True, pyw='qshot-dev' not in __file__)
@@ -789,6 +749,7 @@ def setup_restart_button(parent, APP):
 	                        clicked = clicked,
 	                        APP = APP)
 	return button
+
 
 def setup_new_qshot_button(parent, APP):
 	button = qtw.PushButton(parent, flat = True,
