@@ -375,14 +375,15 @@ def checBox_view_mouseReleaseEvent(self, event, indexes):
 	#print '\ncbRect',cbRect
 	#print 'cursorLocalPos',cursorLocalPos
 	if hovering:
-		print 'CLICKED CHECKBOX'
 		item = indexAt.internalPointer()
 		cell = item.itemData[indexAt.column()]
-		self.CONTROLLER.signal_command.emit(u'save_multiple_sep2014',
-		                                    {'after_save_NEW_callback': None,
-		                                     'entities': [(cell._rowSourceData['entity_type'],
-		                                                   cell._rowSourceData['id'])],
-		                                     'tm': tm,
-		                                     'key': cell.colName,
-		                                     'highlight': False,
-		                                     'value': not cell.value})
+		if cell._columnConfig.datatype=='bool':
+			print 'CLICKED CHECKBOX'
+			self.CONTROLLER.signal_command.emit(u'save_multiple_sep2014',
+				                                {'after_save_NEW_callback': None,
+				                                 'entities': [(cell._rowSourceData['entity_type'],
+				                                               cell._rowSourceData['id'])],
+				                                 'tm': tm,
+				                                 'key': cell.colName,
+				                                 'highlight': False,
+				                                 'value': not cell.value})
