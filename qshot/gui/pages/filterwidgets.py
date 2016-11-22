@@ -120,7 +120,8 @@ class ClearableComboWidget(QtGui.QWidget):
 	             labelText = '',
 	             comboValues=None,
 	             labelWidth = LABEL_WIDTH,
-	             comboWidth = None,
+	             comboWidth = 135,
+	             comboViewWidth = 200,
 	             showClearButton=True,
 	             showOperatorButton=True,
 	             firstEmpty = True,
@@ -137,9 +138,9 @@ class ClearableComboWidget(QtGui.QWidget):
 		self._labelText = labelText
 		self._checkableCombo = checkableCombo
 
-		# 2.6.6 self._checkableCombo = labelText in ('Puppet','Prop')#,'Animator','Unit','Shoot Week')
-		self._debug2("ClearableComboWidget '%s'" % labelText)
+
 		objectName = 'ClearableComboWidget(%s)' % labelText
+		self._debug2(objectName)
 		self.setObjectName(objectName)
 		self.is_not = False
 		self._operators = operator or ['is','is_not']
@@ -162,7 +163,10 @@ class ClearableComboWidget(QtGui.QWidget):
 		# task assignee combo
 		self.combo = self._buildComboBox(comboValues, comboWidth, firstEmpty)
 		self.combo.setObjectName('%s-QCombo' % objectName)
-		self.combo.WIDTH = comboWidth
+		self.combo.WIDTH = comboWidth + 15
+		self.combo.setFixedWidth(self.combo.WIDTH)
+		if comboViewWidth:
+			self.combo.view().setMinimumWidth(200)
 		layout.addWidget(self.combo)
 
 		self.clearButton = qtw.PushButton(
@@ -222,22 +226,29 @@ class ClearableComboWidget(QtGui.QWidget):
 		combo.currentIndexChanged.connect(lambda *x: self.setClearButtonVisibility())
 		return combo
 	"""
+
+	def setComboData(self, comboValues): # 2.6.5 tags
+		data = map(checkBoxCombo.Bobby, comboValues)
+		self.combo.clear()
+		self.combo.addItems(data)
+
 	def _buildComboBox(self, comboValues, comboWidth, firstEmpty):
 		objname = self.objectName()
 		count = len(comboValues)
 		if self._checkableCombo:
-			combo = checkBoxCombo.setup(self, comboValues)
+			self.combo = combo = checkBoxCombo.setup(self, comboValues)
 			combo.checkStateChanged.connect(
 			    lambda entries: self.setClearButtonVisibility(state=len(entries)>0))
 			combo.finishedEditing.connect(
 			    lambda entries: self.onChanged())
+			self.setComboData(comboValues)
 		else:
 			# Build a regular QComboBox
-			class Combo(QtGui.QComboBox):
-				def __repr__(self):
-					return super(ClearableComboWidget, self).__repr__() + ' - ' + self.objectName()
+			##class Combo(QtGui.QComboBox):
+			##	def __repr__(self):
+			##		return super(ClearableComboWidget, self).__repr__() + ' - ' + self.objectName()
 
-			combo = QtGui.QComboBox(self)
+			self.combo = combo = QtGui.QComboBox(self)
 			combo.setFocusPolicy(Qt.NoFocus)
 	##		combo.setSizeAdjustPolicy(QtGui.QComboBox.AdjustToContentsOnFirstShow)
 			if comboValues:
@@ -327,20 +338,21 @@ class ClearableComboWidget(QtGui.QWidget):
 		value = qth.getComboValue(self.combo)
 		return value not in (None, [], '')
 
-	def onChanged(self, i=None):
+	def onChanged(self, i=None, blockSignals=False):
 		self._debug2('')
 		if i is None:
 			i = self.combo.currentIndex()
 		self.setClearButtonVisibility()
-		self.currentIndexChanged.emit(i)
+		if not blockSignals:
+			self.currentIndexChanged.emit(i)
 
-	def clearSelection(self):
+	def clearSelection(self, blockSignals=False):
 		if self._checkableCombo:
 			self.combo.setValues([], True)
 		else:
 			qth.setComboValue(self.combo, 0, True)
 		self.setClearButtonVisibility(False)
-		self.onChanged()
+		self.onChanged(None, blockSignals)
 
 	def setOperator(self, state, blockSignals=False, setChecked=False):
 		self._debug2('')
@@ -359,14 +371,18 @@ class ClearableComboWidget(QtGui.QWidget):
 		if state is None:
 			state = self.isActive()
 		if state:
-			if not self.combo.WIDTH:
-				self.combo.WIDTH = self.combo.width()
-			self.combo.setMinimumWidth(self.combo.WIDTH-17)
-			self.combo.setMaximumWidth(self.combo.WIDTH-17)
+			self.clearButton.setEnabled(True)
+			self.clearButton.setText('x')
+			#if not self.combo.WIDTH:
+			#	self.combo.WIDTH = self.combo.width()
+			self.combo.setMinimumWidth(self.combo.WIDTH-15)
+			#self.combo.setMaximumWidth(self.combo.WIDTH-17)
 			self.clearButton.show()
 		else:
+			self.clearButton.setEnabled(False)
+			self.clearButton.setText('')
 			self.combo.setMinimumWidth(self.combo.WIDTH)
-			self.combo.setMaximumWidth(self.combo.WIDTH)
+			#self.combo.setMaximumWidth(self.combo.WIDTH)
 			self.clearButton.hide()
 
 	def enterEvent(self, event):

@@ -284,6 +284,8 @@ class TripleTexLabel(QtGui.QPushButton):
 				trip = db.execute("SELECT * FROM Activity"
 					              " WHERE `code` LIKE 'tripletex_update_task%'"
 				                  " ORDER BY id DESC LIMIT 1")
+				if not trip:
+					return
 				import cPickle
 				data = cPickle.loads(trip[0]['data'])
 				changes = []
@@ -291,7 +293,7 @@ class TripleTexLabel(QtGui.QPushButton):
 					splat = line.split(':')
 					changes.append('<b>%s:</b> %s' % (splat[0],splat[1]))
 				text = ('%s<br>Saved %s<br><br>Last changes imported from Tripletex:<br>%s' \
-				        % (data['source'], data['source_date'], '<br>'.join(changes)))
+			            % (data['source'], data['source_date'], '<br>'.join(changes)))
 				date = h.time_ago(trip[0]['created_at'], show_hours_today=True)
 
 				self.got_date.emit('Synced '+date, text)

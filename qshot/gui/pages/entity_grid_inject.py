@@ -263,9 +263,9 @@ class GridInject(object):
 				entity[colname] = record[colname]
 				cell = row.rowGet(colname)
 				if cell:
-					cell.cellInject(record[colname], self.model(), highlight, log_inject)
+					cell.cellInject(record[colname], self.model(),
+					                highlight, log_inject)
 					log_inject = False
-
 
 				if update_others:
 					# Look for any other cells that may have changed and update those.
@@ -285,6 +285,9 @@ class GridInject(object):
 								continue
 							cell.cellInject(record[c], self.model(), highlight, log_inject)
 							entity[c] = record[c]
+
+		if not highlight: # 2.6.5
+			self.model().layoutChanged.emit()
 
 
 ##		if colname == 'tagstr':

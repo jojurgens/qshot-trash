@@ -5,10 +5,12 @@ tm = time.time()
 import qshot as _qshot__init__
 from qshot.lib.dicts import sdict as _sdict
 from qshot.lib.qpath import Path
-_ROOT = Path(__file__).up(2) + '/icons/'
+_QSHOT_ROOT = Path(__file__).up(2)
+_ROOT = _QSHOT_ROOT + '/icons/'
 if not _os.path.exists(_ROOT):
 	_ROOT = Path(__file__).up(3) + '/icons/' # cxfreeze
-	
+
+
 class Icon(Path):
 	__cached_pixmaps__ = {}
 	__cached_icons__ = {}
@@ -118,7 +120,7 @@ film    = _Icons(ICONS + 'icons/film/')
 nuke    = _Icons(ICONS + 'nuke/')
 #maya    = _Icons(ICONS + 'maya/')
 qvisten = _Icons(ICONS + 'icons/qvisten')
-
+gui_checkboxes = _Icons(_QSHOT_ROOT + r'\qshot\ui\icons_gui\checkBox')
 
 # ------------------------------------------------------------------------------
 

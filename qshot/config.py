@@ -10,7 +10,8 @@ use_view_under_mouse = False
 
 import qshot.configg.gui as gui
 import qshot.configg.colors.dark as style
-qt_thumbnail_config
+
 
 ASSTOOL_TEST = True
 MULTI_GROUPING = False
+CHECKABLE_TAGCOMBO = False

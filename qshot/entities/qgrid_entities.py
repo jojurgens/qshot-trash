@@ -468,7 +468,8 @@ class FrameNumberCell(qgrid_data.Cell):
 		self.value = rowdata[self.colName]
 		if self._columnConfig.showTimeCode:
 			from qshot.lib.edl import f2t
-			self.value_display = f2t(self.value)
+			fps = rowdata['project']['fps'] or 24
+			self.value_display = f2t(self.value, fps)
 		elif self.value is None:
 			self.value_display = ''
 		else:

@@ -86,6 +86,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('set',       'Set',       'str',      False,    {'hidden': not SM  and projectname not in ('elias','dbconfig'),
 		                                                      'textColor': Color2(look.colors.asset.set2) if SM else None}),
 			('location',       'Location',       'str',      True,    {'hidden': not SM,
+		                                                               'private': SM,
 		                                                               'multiEdit': True}),
 		    ('cut_duration',      'Frames',     'int',     True,    {'align': 'right',
 		                                                            'columnGroup': 'Editorial'}),
@@ -193,6 +194,16 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			self._add_sm_columns(SM, SOLAN2, projectname)
 		elif projectname == 'odd':
 			self._add_odd_columns(SM, SOLAN2)
+		else:
+			index = [i for i,x in enumerate(self._columns_config)
+			         if isinstance(x, (list, tuple)) and x[0] == 'audio_offset']
+			index = index[0] + 1
+			self._columns_config.insert(index, ('sec_per_day', 'Sec/Day', 'float', True,
+			                                    {'hidden': True, 'columnGroup': 'Schedule Estimate'}))
+			self._columns_config.insert(index+1, ('anim_days', '', 'float', False,
+			                                      {'hidden': True,
+			                                       'cellClass': qgrid_entities.AnimDaysCell,
+			                                       'columnGroup': 'Schedule Estimate'}))
 
 		return self._columns_config
 
@@ -204,12 +215,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			import qshot.gui.pages.details_widgets as det
 			contextmenus = {
 			    'sm_mattepaint':   det.AssetContextMenu ,
-			    #'location':        det.AssetContextMenu ,
+	            'sm_passes':       det.AssetContextMenu ,
 			    'time_of_day':     det.AssetContextMenu ,
-			    'sm_breakdown_status': det.AssetContextMenu,
+			    #'sm_breakdown_status': det.AssetContextMenu,
 			    #'lut':             det.AssetContextMenu,
 			    #'sm_prop_anim':    det.AssetContextMenu,
-			    #'sm_prop_special': det.AssetContextMenu
+	            'location':        det.AssetContextMenu ,
 			}
 
 			for code, col in columns_by_name.items():
@@ -339,14 +350,31 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 		schedule_cols = [
 		    ('dialogue',        'Dialogue Norwegian',   'str',      True,       {'hidden': not S12H,
+		                                                         				 'private': not S12H,
 		                                                                         'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
 		                                                                         'wordwrap': True}),
 		    ('dialogue_english','Dialogue English',     'str',      True,       {'hidden': not S12H,
+		                                                         				 'private': not S12H,
 		                                                                         'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
 		                                                                         'wordwrap': True}),
 		    ('has_dialogue',  'Dialogue',   'bool',  True,   {'hidden': True,
                                                   'private': not SM,
                                                   'columnGroup': 'Editorial'}),
+
+		    ('sec_per_day',      'Sec/Day', 'float',    True,   {'hidden': True,
+		                                                         'columnGroup': 'Schedule Estimate'}),
+
+		    ('anim_days',        '',        'float',    False,  {'hidden': False,
+		                                                         'cellClass': qgrid_entities.AnimDaysCell,
+		                                                         'columnGroup': 'Schedule Estimate'}),
+
+		    ('sched_setup_time', 'Setup Time','float',  True,   {'private': not SM,
+		                                                         'hidden': True,
+		                                                         'columnGroup': 'Schedule Estimate'}),
+
+		    ('sched_light_time', 'Light Time','float',  True,   {'private': not SM,
+		                                                         'hidden': True,
+		                                                         'columnGroup': 'Schedule Estimate'}),
 
 		    ('sched_unit',      'Unit',                 'int',      True,       {'hidden': not S12H,
 		                                                                         'private': not S12H,
@@ -413,7 +441,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 ##		    version_columns.VersionCountColumn('version_count', 'Count'),
 
 		    ('sm_notes',    'Breakdown Notes',          'str',      True,    {'private': not S12H,
-		                                                                   'hidden': True,
+		                                                                   'hidden': not SM,
 		                                                                   'showTooltip': True,
 		                                                                   'wordwrap': True,
 		                                                                   'lineBreaks': True})]
@@ -468,6 +496,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			if self.projectname=='hakkebakke' \
 			   and step not in ('shoot','editorial','comp','cleanup'):
 				# todo: dbconfig for which task steps to show/hide by default:
+				task_column.hidden = True
+			if self.projectname=='solan3':
 				task_column.hidden = True
 			self._columns_config.insert(i, task_column)
 

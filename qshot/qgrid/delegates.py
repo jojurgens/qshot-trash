@@ -22,6 +22,7 @@ from qshot.qt.color import Color2
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.configg.gui as guiConfig
+import qshot._shameful_hacks as shame
 
 from _import_modules import *
 import qshot.config as qshot_config
@@ -525,25 +526,21 @@ class ImageDelegate(BaseDelegate):
 			self.paintText(painter, option, index, cell, None, '#-21')
 # /end fastgrid-----------------------------------------------------------------
 
-	def _paintIcon(self, pth, option, painter):
-		pixmap = QtGui.QPixmap(pth)
-		# TODO: icon rezize
 
-# JUST ALIGN TOP AND BE DONE WITH IT 2014-09-13
-##		# align middle
-##		# painter.drawPixmap((option.rect.width() - pixmap.rect().width()) / 2 + option.rect.x(),
-##		#                   (option.rect.height() - pixmap.rect().height()) / 2 + option.rect.y(), pixmap)
-##		if self.columnSingle.get('valign') in ('top',None):
-		offsetTop = self.columnSingle.get('offsetTop', 3)
-		offsetLeft = self.columnSingle.get('offsetLeft', 3)
-		left = (option.rect.width() - pixmap.rect().width()) / 2 + option.rect.x() + offsetLeft
-		top = option.rect.y() + offsetTop
+	def _paintIcon(self, pixmap, option, painter):# 2.6.5 gridCheckBox
+		if isinstance(pixmap, basestring):
+			pixmap = QtGui.QPixmap(pixmap)
 
-##		else:
-##			# valign center
-##			left = (option.rect.width() - pixmap.rect().width()) / 2 + option.rect.x()
-##			top  = (option.rect.height() - pixmap.rect().height()) / 2 + option.rect.y()
+		# Aligned center
+		##left = (option.rect.width() - pixmap.rect().width()) / 2 + option.rect.x()
+		##top  = (option.rect.height() - pixmap.rect().height()) / 2 + option.rect.y()
+
+		# Aligned top/middle
+		left = ((option.rect.width() - pixmap.rect().width())
+		        / 2 + option.rect.x() + self.columnSingle.get('offsetLeft', 3))
+		top = option.rect.y() + self.columnSingle.get('offsetTop', 3)
 		painter.drawPixmap(left, top, pixmap)
+
 
 
 	def sizeHint(self, option, index):
@@ -1140,24 +1137,37 @@ class HtmlBoxDelegate(_FilmStripMixin):
 		                    self.totalHeight + addHeight)
 
 
-
+#import qshot.ui.icons_gui.gui_qrc
 
 class CheckBoxDelegate(ImageDelegate):
-	iconOn  = qicons.gui.checkbox_dark_on
-	iconOff = qicons.gui.checkbox_dark_off
+	#iconOn  = qicons.gui.cb_checked
+	#iconOff = qicons.gui.cb_unchecked
+	if CONFIG.SINGLECLICK_CHECKBOX: # 2.6.5 gridCheckBox
+		#iconOn  = QtGui.QPixmap(':/icons/checkBox/checked.png')
+		iconOn  = qicons.gui_checkboxes.checked.QPixmap
+		iconOff = qicons.gui_checkboxes.unchecked.QPixmap
+		iconHoverOn  = qicons.gui_checkboxes.checked_hover.QPixmap
+		iconHoverOff = qicons.gui_checkboxes.unchecked_hover.QPixmap
+	else:
+		iconOn  = qicons.gui.checkbox_dark_on
+		iconOff = qicons.gui.checkbox_dark_off
 
-	def paint(self, painter, option, index):
-		cell = self.getData(index, True)
-		icon = self.iconOff
-		if cell.value:
-			icon = cell._columnConfig.get('iconOn', self.iconOn)
-		else:
-			icon = cell._columnConfig.get('iconOff', self.iconOff)
-		super(CheckBoxDelegate, self).paint(painter, option, index, icon)
+	if CONFIG.SINGLECLICK_CHECKBOX: # 2.6.5 gridCheckBox
+		def paint(self, painter, option, index):
+			shame.checkBoxDelegatePaint(self, painter, option, index, CheckBoxDelegate)
+	else:
+		def paint(self, painter, option, index):
+			data = index.internalPointer().itemData[index.column()]
+			icon = self.iconOff
+			if data['value']:
+				icon = data._columnConfig.get('iconOn', self.iconOn)
+			else:
+				icon = data._columnConfig.get('iconOff', self.iconOff)
+			super(CheckBoxDelegate, self).paint(painter, option, index, data, icon)
 
 	def sizeHint(self, option, index):
-		cell = index.internalPointer().itemData[index.column()]
-		if cell['isGroupingRow']: # This must be at beginning of all sizeHint methods
+		data = index.internalPointer().itemData[index.column()]
+		if data['isGroupingRow']: # This must be at beginning of all sizeHint methods
 			return self.sizeHint_groupRow(option, index)
 
 		return QtCore.QSize(1, 20)

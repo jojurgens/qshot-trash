@@ -1011,7 +1011,10 @@ class EntityPage(object):
 			# if details loading loads more data from db
 			# should do this in _after_grid_selection_changed() if details loading loads more data from db
 			self.__log.debug('load form')
-			self.PARENT_DETAILS_PAGE.load(sourceRows[0]) # breakpoint 2016-05-02
+			if not hasattr(self, 'PARENT_DETAILS_PAGE'):
+				warnings.warn('Page.GUI.isFormTab > PARENT_DETAILS_PAGE not set')
+			else:
+				self.PARENT_DETAILS_PAGE.load(sourceRows[0]) # breakpoint 2016-05-02
 
 		if self.toolBar:
 			self.toolBar.gridSelectionChanged(sourceRows)
@@ -1344,6 +1347,8 @@ class EntityPage(object):
 
 	def _command_delegator(self, what, args):
 		self.__log.debug(what)
+		if 'tm' in args:
+			print '_command_delegator',round(time.time()-args['tm'], 3), 'sec:', what, args
 		if what in ('jump_to', 'jump_to2'):
 			self.widget.signal_command.emit(what, args)
 
@@ -1395,13 +1400,18 @@ class EntityPage(object):
 			from qshot.sql.save import set_multi_value
 			changed_records = set_multi_value(entities[0][0],
 			                                  [e[1] for e in entities], key, args['value'])
+			if 'tm' in args:
+				print '_command_delegator SAVE',round(time.time()-args['tm'], 3), 'sec:'
 			if self.page_type == 'Take' and key=='main':
 				self.reloadGrid('saved Take.main')
 				if self.GUI.subTabParent():
 					self.GUI.subTabParent().reloadGrid()
 
 			else:
-				self.GRID.inject_update_records(key, changed_records, highlight=True)
+				self.GRID.inject_update_records(key, changed_records,
+				                                highlight=args.get('highlight',True))
+				if 'tm' in args:
+					print '_command_delegator inject',round(time.time()-args['tm'], 3), 'sec'
 
 
 		elif what == 'create_xsheet':

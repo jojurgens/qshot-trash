@@ -204,6 +204,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		self.pages = qshot.gui.main_pages.PageManager(self.gui.centralwidget, self.APP)
 		self.gui.verticalLayout.addWidget(self.pages)
+		self.gui.restartWarningWidget.hide()
 
 
 	def _setup_page_signals(self):
@@ -258,7 +259,9 @@ class QshotWindow(qtwindow.MainWindow):
 		if hasattr(self, 'DATABASE_ERROR'):
 			return
 		self._beforeShow()
+		self._shown =  False
 		self.showNormal()
+		self._shown = True # 2.6.5
 		self._afterShow()
 
 
@@ -288,6 +291,7 @@ class QshotWindow(qtwindow.MainWindow):
 		#QtGui.QApplication.processEvents() # ok (crash?)
 		self.gui._afterShow()
 
+		# 2.6.5: def on_window_shown():
 		page = self.currentPage()
 		if hasattr(page, '_initialLoad'):
 			# Page._initialLoad() is always called after a page has been build.
@@ -296,6 +300,10 @@ class QshotWindow(qtwindow.MainWindow):
 			page._initialLoad()
 			self.setCursor(Qt.ArrowCursor)
 			page._internal['initialLoadDone'] = True
+		# 2.6.5: self.signal_window_shown.connect(on_window_shown)
+
+		import qshot.gui.header as header # avoid circular
+		header._setupRestartWarning(self)
 
 
 	def restart(self):
@@ -528,11 +536,12 @@ class QshotWindow(qtwindow.MainWindow):
 	def showEvent(self, event):
 		self._log.debug('')
 		super(QshotWindow, self).showEvent(event)
-		# silly hack shit
-		width, height = self.width(), self.height()
-		self.resize(width, height-1)
-		qshot.startup._update_session_info('result', 'started')
-		qshot.startup.check_drive_mapping(self)
+		if not self._shown:
+			# silly hack shit
+			width, height = self.width(), self.height()
+			self.resize(width, height-1)
+			qshot.startup._update_session_info('result', 'started')
+			qshot.startup.check_drive_mapping(self)
 
 
 	def closeEvent(self, event):

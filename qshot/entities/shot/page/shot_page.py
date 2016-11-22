@@ -43,6 +43,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	def __init__(self, parent, projectname, **kwargs):
 		self.__log.info('%s.__init__()' % self.__class__.__name__)
 		self.step = None
+		self.pageType = self.page_type
 		super(Page, self).__init__(parent, projectname=projectname, **kwargs)
 
 

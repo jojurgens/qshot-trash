@@ -17,7 +17,7 @@ _LOGNAME = loggers.get_logname(__file__)
 
 LOAD_LOGGING = True
 PRINT_TIMING_OH_YEAH = CONFIG.debug['print_query_timing']
-PRINT_TIMING_OH_YEAH = True
+PRINT_TIMING_OH_YEAH = False
 
 def _prettyprent(data):
 	data = pprint.pformat(data).split('\n')
@@ -223,7 +223,7 @@ class GridLoader(object):
 						e.set_relationship_attr('tasks', tasks.get(e['id']), [])
 					else:
 						e['tasks'] = tasks.get(e['id'], [])
-						
+
 
 ##					try:
 ##						e['_tasks'] =  tasks.get(e['id'])
@@ -309,6 +309,18 @@ class GridLoader(object):
 		if entity_type=='Asset' \
 		   and self.projectname in ('elias','solan','solan1','solan2','solan3','knutsen','odd'):
 			assets = read.asset_fetch_shotcount(self.projectname, entity_list, inject_shot_count_callback)
+		# 2.6.5
+		"""if LOAD_LOGGING:
+			print '-'*80
+			print 'loadProgressive   instaTasks', self._instaLoadTasks()
+			print 'loadProgressive instaVersion', self._instaLoadVersions(entity_list)
+			print 'loadProgressive         load', time_load
+			print 'loadProgressive        build', time_build
+			print 'loadProgressive    afterLoad', tm_afterLoad
+			print 'loadProgressive assets/shots', time.time() - tm_shots_assets
+			print 'loadProgressive   thumbnails', CONFIG.LOAD_SETTINGS['extract_thumbs']
+			print 'loadProgressive '+entity_type+' TOTAL', time.time()-TM
+		"""
 
 
 	def _instaLoadTasks(self):
@@ -379,7 +391,7 @@ class GridLoader(object):
 						else:
 							for c in version.keys():
 								shots_by_id[shot_id]['Version>'+c] = version[c]
-							
+
 
 				if version:
 					if version['_thumbnail']:
@@ -426,6 +438,8 @@ class GridLoader(object):
 		for col, values in data.items():
 			if col in self.parent.CONTROLLER.COLUMNS.getColumnNames():
 				self.parent.inject_column(col, data[col])
+		# eh...
+		self.CONTROLLER.refreshGrouping()
 		self.parent.CONTROLLER.signal_delayedLoad.emit('shot_count', data)
 
 

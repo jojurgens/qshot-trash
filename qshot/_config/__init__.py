@@ -54,7 +54,12 @@ MENU_SHOW_RV_COMMANDS = False
 MENU_TOP_LEVEL_SELECTION_ACTIONS = False
 MENU_SHOW_RV_ACTIONS = True
 TAB_NAVIGATION = True
+
+# page emits page_selected
+CRASH_BANG_BOOM = _socket.gethostname().lower() in ('knut','stasjon70','stasjon75')
+
 SHOW_GRID_FOCUS = False
+SINGLECLICK_CHECKBOX = _socket.gethostname().lower() in ('knut','stasjon75','sm01')
 
 # debug and beta settings
 RAISE_ON_THUMBNAIL_FAIL = False
@@ -178,7 +183,24 @@ if not IS_DEV and not IS_BETA:
 		debug[k] = False
 
 # ------------------------------------------------------------------------------
+# 2.6.5
+"""
+default_project =  {
+        'code': 'solan3',
+        'id': 1000,
+        'name': 'Solan og Ludvig 3',
+        'technique': 'Stop Motion',
+        'project_type': 'Feature Film',
+        'status': 'Active',
+        'config': {},
+        'hello238': 'qshot.config.default_projects'}
 
+no_project = {'code': 'HACK SHIT',
+              'id': -1,
+              'technique': 'HACK SHIT',
+              'config': {},
+              'hello238': 'qshot._config.__init__'}
+"""
 default_page = 'Help'
 
 fps = 24

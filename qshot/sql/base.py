@@ -744,7 +744,7 @@ class Base(object):
 		return data
 
 
-	def _validate_int(self, key, set_zero_to_none=False):
+	def _validate_int(self, value, set_zero_to_none=False):
 		if not value:
 			if set_zero_to_none:
 				return None

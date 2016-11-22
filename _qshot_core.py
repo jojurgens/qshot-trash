@@ -993,6 +993,16 @@ class Cache(object):
 			self._things['tags'] = api_cache.Tags
 		return self._things['tags']
 
+	def update_and_get_and_stuff(self, what, insert_values=None): # 2.6.5 tags
+		if what=='tags':
+			if not self._things['tags'] or insert_values:
+				import qshot.api.cache as api_cache
+				self._things['tags'] = api_cache.Tags
+				if insert_values:
+					api_cache.Tags.insert(**insert_values)					
+			return self._things['tags']
+
+
 	def get(self, what):
 		return self.tags
 

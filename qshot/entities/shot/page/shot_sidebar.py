@@ -41,6 +41,7 @@ _LOGNAME = loggers.get_logname(__file__)
 import qshot._shameful_hacks as shame
 
 
+
 class SideBar(sidebar.SideBar):
 	page_type = 'Shot'
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Shot)')
@@ -78,6 +79,8 @@ class SideBar(sidebar.SideBar):
 			scratch.elias_boxes(self, boxes) # easier merge to 3.0
 		elif self.config_page['projectname']=='knutsen':
 			boxes.knutsen_box = ('knutsen_box', 'Knutsen')
+		elif self.config_page['projectname']=='knerten4':
+			scratch.knerten_boxes(self, boxes) # easier merge to 3.0
 
 		boxes.tasks = ('tasks', 'Tasks')
 
@@ -182,6 +185,45 @@ class SideBar(sidebar.SideBar):
 
 
 
+# 2.6.5
+"""
+
+
+	if CONFIG.CHECKABLE_TAGCOMBO:
+		def _getTAGS_clearableComboFilters(self, widget):
+			from qshot.qt.qthelpers import getValue
+
+			values = {}
+			k = 'tagstr'
+			if 1:#for k in [x[0] for x in self.entries()]:
+				#widget = getattr(self, 'f_'+k)
+				operator = 'is'
+				if hasattr(widget, 'operator'):
+					operator = widget.operator
+				else:
+					operator = 'is'
+				value = widget.getValue()
+				if not value:
+					return []
+				value = [x.code for x in value]
+	##			# hugo 2.5.3
+	##			if isinstance(value, list) \
+	##			   and all([isinstance(v, filterwidgets.Bobby) for v in value]):
+	##				value = [v.code for v in value]
+				if value=='yes':
+					value = True
+				elif value == 'no':
+					value = False
+				values[k] = [operator, value]
+
+			entries = []
+			url = []
+
+			for k, (operator, value) in values.items():
+				if value not in ('',None):
+					entries.append([k, operator, value])
+			return entries[0] # bug hack boom
+"""
 class _Box_Knutsen(sidebar_box2.Box_FilterRows):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar._Box_Knutsen')
 	what = 'Knutsen TAGS'
@@ -245,10 +287,10 @@ class _Box_SmShoot(sidebar_box2.Box_FilterRows):
 			return hlp.COLUMNS.get(key, '')
 		animators = [x for x in self.dconfig.ANIMATORS if x]
 		entries = [
-		    self._addRow('sched_anim',  'Animator',    animators),
-		    self._addRow('sched_unit',  'Unit',        [str(i) for i in range(1, 12)]),
-		    self._addRow('shoot_week',  'Shoot Week',  [str(i) for i in range(1, 41)]),
-		    self._addRow('rotate',      'Rotate',   ['0','180']),
+		    self._addRow('sched_anim',  'Animator',    animators, False),
+		    self._addRow('sched_unit',  'Unit',        [str(i) for i in range(1, 12)], False),
+		    self._addRow('shoot_week',  'Shoot Week',  [str(i) for i in range(1, 41)], False),
+		    self._addRow('rotate',      'Rotate',   ['0','180'], False),
 
 ##		    self._addRow('sched_date', 'Scheduled',
 ##		                 widgetType='date',  tip=tip('sched_date'),
@@ -305,6 +347,26 @@ class _Box_SmShotData(sidebar_box2.Box_FilterRows):
 		# Misc search combos
 		super(_Box_SmShotData, self).build()
 
+	# 2.6.5
+	"""
+
+	def entries(self):
+		if self._projectname=='elias':
+			entries =  [
+				['sm_puppet',      'Chars',       ['contains','not_contains'],     self.dconfig.PUPPETS2, True]]
+		else:
+			#    code              label          operator                         values                 checkable
+			entries =  [
+				['location',       'Set',         ['is','is_not'],                 self.dconfig.SETS2,    False],
+				['sm_puppet',      'Puppet',      ['contains','not_contains'],     self.dconfig.PUPPETS2, True],
+				['sm_puppet_not',  'Not Puppet',  ['not_contains','not_contains'], self.dconfig.PUPPETS2, True],
+				['sm_prop_anim',   'Prop',        ['contains','not_contains'],     self.dconfig.PROPS2,   True],
+				['sm_puppet_count','Pup. Count',  ['is','is_not'],                 map(str, range(0,15)), False],
+				['sm_passes',      'Layers',      ['contains','not_contains'],     self.dconfig.LAYERS, False],
+			]
+			#['time_of_day',    'Time of Day', ['is','is_not'],             self.dconfig.TIME_OF_DAY]]
+		return entries # self._add_any_none_to_entries(entries)
+	"""
 
 	def _buildTextSearchWidget(self):
 		self.textSearchColumns = q.QComboBox()
@@ -337,20 +399,39 @@ class _Box_SmShotData(sidebar_box2.Box_FilterRows):
 
 
 	def _buildTagsRow(self, api_cache, project_id):
+		import qshot.api.cache as api_cache
 		tags = api_cache.Tags.get('Shot', project_id)
-		self.f_tagstr = self._buildComboBox(tags)
-		row = self._add_label_widget_pair('Tags', self.f_tagstr, True)
-		icon = q.QPushButton('')
-		icon.setFlat(True)
-		icon.setIcon(qicons2.qshot.Tag.getQIcon())
-		icon.setMaximumWidth(16)
-		row.layout().insertWidget(0, icon)
-		row.label.setMinimumWidth(50)
-		row.label.setMaximumWidth(50)
+		if CONFIG.CHECKABLE_TAGCOMBO:
+			tags = [{'code': t, 'id': t} for t in tags]
+			self.TAGS_2016 = self._buildComboWidget('tagstr', 'Tags', ['is','is_not'],
+			                                        tags, checkable=True)
+			icon = QtGui.QPushButton(self)
+			icon.setFlat(True)
+			icon.setIcon(qicons2.qshot.Tag.getQIcon())
+			icon.setMaximumWidth(16)
+			self._noLeaks.append(icon)
+			self.TAGS_2016.mainLayout.insertWidget(0, icon)
+			self.TAGS_2016.label.setFixedSize(50,15)
 
-		APP = qshot._get_app_from_parent(self.parent())
-		APP.register_widget('Shot', project_id,
-		                    'tagCombo', row.widget)
+			APP = qshot._get_app_from_parent(self.parent()) # 2.6.5 tags
+			if APP:
+				APP.register_widget('Shot', project_id,
+					                'tagCombo', self.TAGS_2016)
+		else:
+			self.f_tagstr = self._buildComboBox(tags)
+			row = self._add_label_widget_pair('Tags', self.f_tagstr, True)
+			icon = q.QPushButton('')
+			icon.setFlat(True)
+			icon.setIcon(qicons2.qshot.Tag.getQIcon())
+			icon.setMaximumWidth(16)
+			row.layout().insertWidget(0, icon)
+			row.label.setMinimumWidth(50)
+			row.label.setMaximumWidth(50)
+
+			APP = qshot._get_app_from_parent(self.parent())
+			if APP:
+				APP.register_widget('Shot', project_id,
+					                'tagCombo', row.widget)
 
 	def __load_and_filters(): pass
 

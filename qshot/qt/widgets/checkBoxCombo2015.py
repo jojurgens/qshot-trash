@@ -100,7 +100,7 @@ class CheckBoxCombo(QComboBox):
 		QtGui.QApplication.setEffectEnabled(Qt.UI_AnimateCombo, False)
 
 		self.children = []
-		self.DATA = items
+		self.DATA = [] # 2.6.5 tags
 		self.selected = []
 		self.texts = []
 		self.orig_data = None
@@ -150,10 +150,6 @@ class CheckBoxCombo(QComboBox):
 			self.view().clicked.connect(
 			    lambda QModelIndex: self.onClicked(QModelIndex, 'self.view.clicked'))
 
-			def fisk(mid):
-				print 'CURRENT INDEX CHANGED', mid
-			self.currentIndexChanged.connect(fisk)
-
 ##			self.view().clicked.connect(
 ##			    lambda QModelIndex: self.onClicked(QModelIndex, 'self.view.clicked'))
 		self.view().hideView.connect(self.onViewHide)
@@ -200,13 +196,19 @@ class CheckBoxCombo(QComboBox):
 		return [item.DATA for item in items]
 	checkedData = getCheckedData
 
+	def clear(self): # 2.6.5 tags
+		super(CheckBoxCombo, self).clear()
+		self.DATA = []
+		self.children = []
 
 	def addItems(self, data):
 		self.__debug2('')
 		#self.ModelChildren = self.model().childItems
 		if not self.orig_data:
 			self.orig_data = data
-		self.DATA = data
+
+##		if data is not self.DATA:
+##			raise Exception('clap face')
 
 		item = QtGui.QStandardItem('')
 		item.setFlags(Qt.ItemIsEnabled)
@@ -215,8 +217,7 @@ class CheckBoxCombo(QComboBox):
 		self.children.append(item)
 		self.model().appendRow(item)
 
-		defaultChecked = []
-		for row in self.DATA[1:]:
+		for row in data: # 2.6.5 tags
 			if not row:
 				item = QtGui.QStandardItem('')
 				self.children.append(item)

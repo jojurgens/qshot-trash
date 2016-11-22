@@ -453,24 +453,32 @@ if __name__=='__main__':
 	d2 = _date(field, 'is', dt)
 	d
 
+
 def tag_hack(field, comparison, value):
-	if not isinstance(value, (list,tuple)):
-		value = [value]
+	if comparison not in ('is','is_not'):
+		raise FilterError('comparision must be is/is_not')
+	eq     = field.__eq__ if comparison=='is' else field.__ne__
+	like   = field.like   if comparison=='is' else field.notlike
+	and_or = m.OR         if comparison=='is' else m.AND
+
 	x = '%'
+	if isinstance(value, basestring):
+		value = [value]
 	if len(value)==1:
 		v = value[0]
-		return m.OR(field==v,
-		            field.like(u'%#{0}#%'.format(v)),
-		            field.like(u'%#{0}'.format(v)),
-		            field.like(u'{0}#%'.format(v)))
+		return and_or(eq(v),
+		              like(u'%#{0}#%'.format(v)),
+		              like(u'%#{0}'.format(v)),
+		              like(u'{0}#%'.format(v)))
 	else:
 		clauses = []
 		for v in value:
-			clauses.extend([field==v,
-			                field.like(u'%#{0}#%'.format(v)),
-			                field.like(u'%#{0}'.format(v)),
-			                field.like(u'{0}#%'.format(v))])
-	return m.OR(*clauses)
+			clauses.extend([eq(v),
+			                like('%#{0}#%'.format(v)),
+			                like('%#{0}'.format(v)),
+			                like('{0}#%'.format(v))])
+	return and_or(*clauses)
+
 
 ##def clean_condition(conditions):
 ##	if not conditions:

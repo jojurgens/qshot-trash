@@ -562,7 +562,7 @@ def AssetContextMenu(*args, **kwargs):
 
 			if code=='location':
 				#for entry in [x for x in self.pconfig.assets if x['type'].lower()=='set']:
-				for entry in self.pconfig.SETS:
+				for entry in self.pconfig.LOCATIONS:
 					callback = lambda x, value=entry:\
 					    self.save_MULTI_SHITBANG('location', value)
 					self.makeAction(entry, callback)
@@ -580,16 +580,22 @@ def AssetContextMenu(*args, **kwargs):
 					    self.save_MULTI_SHITBANG('lut', value)
 					self.makeAction(entry, callback)
 
-			if code =='sm_breakdown_status':
-				for value in qshot.KNUTSEN_FIX_SHOT:
-					callback = lambda x, value=value: \
-					    self.save_MULTI_SHITBANG('sm_breakdown_status', value)
-					self.makeAction(value, callback)
+##			if code =='sm_breakdown_status':
+##				for value in qshot.KNUTSEN_FIX_SHOT:
+##					callback = lambda x, value=value: \
+##					    self.save_MULTI_SHITBANG('sm_breakdown_status', value)
+##					self.makeAction(value, callback)
 
 			if code =='sm_mattepaint':
 				for entry in self.pconfig.MATTEPAINT:
 					callback = lambda x, value=entry: \
 					    self.save_MULTI_SHITBANG('sm_mattepaint', value)
+					self.makeAction(entry, callback)
+
+			if code =='sm_passes':
+				for entry in self.pconfig.LAYERS:
+					callback = lambda x, value=entry: \
+					    self.save_MULTI_SHITBANG('sm_passes', value)
 					self.makeAction(entry, callback)
 
 			self.addSeparator()
@@ -630,6 +636,7 @@ class EditMenu(QtGui.QMenu):
 			qth.makeAction(self, 'Paste Set',     lambda x: self.command('paste_set'), pasteIcon)
 		else:
 			qth.makeAction(self, 'Paste Chars', lambda x: self.command('paste_char'), pasteIcon)
+			qth.makeAction(self, 'Paste Set',     lambda x: self.command('paste_set'), pasteIcon)
 		qth.makeAction(self, 'Paste Props',   lambda x: self.command('paste_prop'), pasteIcon)
 		self.addSeparator()
 		qth.makeAction(self, 'Clear Assets',  lambda x: self.command('clear_assets'), qicons.actions.clear_small)

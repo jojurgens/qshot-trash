@@ -1,4 +1,5 @@
 import os, sys, time
+import warnings
 
 import qshot
 from qshot.qt import QtCore, QtGui, Qt, __version__, NoCrashThread
@@ -17,8 +18,8 @@ import qshot.apps.qtray._launcher
 from qshot import Path
 import _qshot_core
 
-extra_header_shit = 'qshot-dev' in __file__ or qshot.USERNAME in ('jo','joju')
-
+extra_header_shit = 'qshot-dev' in __file__ #or qshot.USERNAME in ('jo','joju')
+SHOW_WMI_MEMORY = False # 'qshot-dev' in __file__
 _OPTIONS = {
     'button_duplicate':  False,
     'button_reload':     extra_header_shit,
@@ -56,9 +57,12 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		if self._shown:
 			raise Exception('Header._afterShow called twice')
 		self._shown = True
-		self.noteCountLabel.setup(self.APP)
-		if _OPTIONS['note_count_thread']:
-			self.noteCountLabel.noteCountThread.start()
+		try:
+			self.noteCountLabel.setup(self.APP)
+			if _OPTIONS['note_count_thread']:
+				self.noteCountLabel.noteCountThread.start()
+		except:
+			warnings.warn('NoteCountLabel fail')
 
 	def setActive(self, state):
 		self._active = state
@@ -566,7 +570,8 @@ class StatusBarContents(object):
 		self.statusbar.setSizeGripEnabled(False)
 		self.statusbar.setStyleSheet('border: 0px')
 
-		#self.memoryLabel.hide()
+		if not SHOW_WMI_MEMORY:
+			self.memoryLabel.hide()
 
 	@qshot.swallow
 	def set_info(self, info='', page=None, caller=None):#, selected=None):
@@ -585,7 +590,10 @@ class StatusBarContents(object):
 			info = page.get_info()
 		self.infoLabel.setText(info+'  ')
 
-	def _setMemoryInfo(self, tm):
+	_wmi_inited = False
+	@qshot.swallow
+	def _setMemoryInfo(self):
+		tm = time.time()
 		try:
 			from wmi import WMI
 			w = WMI('.')
@@ -600,11 +608,63 @@ class StatusBarContents(object):
 					self.MEMORY_WARNING = True
 
 			result = str(round(result, 2))
-			self.memoryLabel.setText(
+			self.memory_thingy.setText(
 		        '<font color=grey>Memory: %s mb (%s)</font>' % (result, round(time.time()-tm, 4)))
-			##qshot.PRINT('wmi: %s' % round(time.time()-tm, 4), dev=True)
+			#if not 'jxj' in __file__:
+			#	self.memory_thingy.hide()
+			if not self._wmi_inited:
+				print 'wmi:', round(time.time()-tm, 4)
+				self.__class__._wmi_inited = True
 		except Exception as err:
-			self.memoryLabel.setText(str(err))
+			self.memory_thingy.setText(str(err))
+
+
+# WMI Mmemory info QThread - seems this won't work, gui just hangs
+"""
+def _setupMemoryThread(self, parent):
+	if not self.memoryInfoThread:
+		self.memoryInfoThread = MemoryInfoThread(parent)
+		self.memoryInfoThread.run()
+		self.memoryInfoThread.got_data.connect(lambda x: self._setMemoryInfo(x))
+class MemoryInfoThread(QtCore.QThread):
+	got_data = QtCore.pyqtSignal(int)
+	sleep = 10
+	def run(self):
+		try:
+			from wmi import WMI
+			w = WMI('.')
+			w.query(("SELECT WorkingSet FROM Win32_PerfRawData_PerfProc_Process "
+			         "WHERE IDProcess=%d" % os.getpid()))
+		except:
+			return
+		while 1:
+			query =  w.query(("SELECT WorkingSet FROM Win32_PerfRawData_PerfProc_Process "
+			                  "WHERE IDProcess=%d" % os.getpid()))
+			result = int(query[0].WorkingSet) / 1024.0 / 1024.0
+			self.got_data.emit(result)
+			time.sleep(self.sleep)
+"""
+
+##	def _setMemoryInfo2(self, tm):
+##		try:
+##			from wmi import WMI
+##			w = WMI('.')
+##			query =  w.query(("SELECT WorkingSet FROM Win32_PerfRawData_PerfProc_Process "
+##		                      "WHERE IDProcess=%d" % os.getpid()))
+##			result = int(query[0].WorkingSet) / 1024.0 / 1024.0
+##
+##			if result > 1800:
+##				if not hasattr(self, 'MEMORY_WARNING'):
+##					self.show_message('My head is gonna explode',
+##				                      'qShot is running out of memory. Please restart')
+##					self.MEMORY_WARNING = True
+##
+##			result = str(round(result, 2))
+##			self.memoryLabel.setText(
+##		        '<font color=grey>Memory: %s mb (%s)</font>' % (result, round(time.time()-tm, 4)))
+##			##qshot.PRINT('wmi: %s' % round(time.time()-tm, 4), dev=True)
+##		except Exception as err:
+##			self.memoryLabel.setText(str(err))
 
 
 
@@ -860,26 +920,44 @@ def setup_new_qshot_button(parent, APP):
 	                        APP = APP)
 	return button
 
-def setup_fullscreen_button(window):
-	def command(*x):
-		if not getattr(window, 'FULLSCREEN', False):
-			window.showFullScreen()
-			button.setToolTip('Show in FullScreen')
-			button.setStatusTip('Show in FullScreen')
-			button.setIcon(qicons.actions.fullscreen_exit.getQIcon())
-			window.FULLSCREEN = True
-		else:
-			window.showNormal()
-			button.setToolTip('Return from FullScreen')
-			button.setStatusTip('Return from FullScreen')
-			button.setIcon(qicons.actions.fullscreen.getQIcon())
-			window.FULLSCREEN = False
 
-	button = qtw.PushButton(window, flat = True,
-                            fixedSize = (30, 16),
-                            objectName = window.objectName()+'/fullscreen_button',
-                            icon = qicons.actions.fullscreen.getQIcon(),
-                            tip = 'Show in FullScreen',
-                            clicked = command,
-                            APP = window.APP)
-	return button
+def _setupRestartWarning(window):
+	class VersionCheckThread(QtCore.QThread):
+		showUpdateWarning = QtCore.Signal()
+		def __init__(window, parent):
+			super(VersionCheckThread, window).__init__(parent)
+			window.versionFile = ''
+			window.machines = []
+			window._version_check = window.getVersion()
+			window._version_on_startup = window._version_check
+
+		def getVersion(window):
+			import _qshot_core
+			files = Path(qshot.ROOT_PACKAGE).files('version_*')
+			if files:
+				window.machines = [f.strip().lower() for f in files[0].read().split('\n') if f]
+				return files[0].stem
+
+
+		def run(window):
+			while 1:
+				window._version_check = window.getVersion()
+				if window._version_check and window._version_check != window._version_on_startup:
+					print "FUCKADIDDLEBOOM"
+					window.showUpdateWarning.emit()
+					break
+				time.sleep(600)
+	# --------------------------------------------------------------------------
+	def showUpdateMessage():
+		if hasattr(window, 'RESTARTWARNING_SHOWN'):
+			return
+		window.RESTARTWARNING_SHOWN = True
+
+		gui = window.gui
+		gui.restartWarningWidget.show()
+		gui.restartButton.clicked.connect(lambda *x: window.restart())
+		gui.restartDismissButton.clicked.connect(lambda *x: gui.restartWarningWidget.hide())
+	# --------------------------------------------------------------------------
+	window._checkVersionThread = VersionCheckThread(window)
+	window._checkVersionThread.showUpdateWarning.connect(showUpdateMessage)
+	window._checkVersionThread.start()

@@ -35,6 +35,7 @@ class Box2(q.QFrame):
 ##		#self.name = name
 		self.widgets = []
 		self.dwidgets = {}
+		self._noLeaks = [] # 2.6.5
 		self.config_page = config_page
 
 		if height:
@@ -98,6 +99,8 @@ class Box2(q.QFrame):
 				widget.blockSignals(True)
 				widget.setCurrentIndex(0)
 				widget.blockSignals(False)
+			elif hasattr(widget, 'clearSelection'):
+				widget.clearSelection(blockSignals=True)
 			elif hasattr(widget, 'setValue'):
 				widget.setValue(None, blockSignals=True)
 			else:

@@ -33,6 +33,7 @@ from _import_modules import *
 import _import_modules as CONFIG
 import qshot.config as qshotConfig
 from qshot.lib.dicts import sdict
+import qshot._shameful_hacks as shame
 import qshot.qt.darkscheme
 import qshot.qt.tank.debug as qtdb
 
@@ -202,11 +203,21 @@ class DragDropMixin(QtCore.QObject):
 		else:
 			self._super_mouseMoveEvent(event)
 			indexAt = self.indexAt(event.pos())
-			if not indexAt:
+			if not indexAt and 'qshot-dev' in __file_original__:
+				# event.pos OR cursor pos - isnt that completely pointless
+				raise Exception("indexAt = self.indexAt(self.cursor().pos())")
+			elif not indexAt:
 				indexAt = self.indexAt(self.cursor().pos())
 			if not indexAt:
 				return
+
 			itemAt = indexAt.internalPointer()
+			dataAt = itemAt and itemAt.itemData[indexAt.column()] or None # 2.6.5 gridCheckBox
+			if dataAt and not isinstance(dataAt, dict):
+				if dataAt._columnConfig.datatype=='bool': # 2.6.5 gridCheckBox
+					# Todo: Having to emit dataChanged constantly while hovering
+					# checkbox columns - otherwise, cell may not refresh when mouse leaves hover area
+					self.model().dataChanged.emit(indexAt, indexAt)
 
 ##			def restoreCursor():
 ##				if hasattr(self, '_currentCursor'):
@@ -888,6 +899,19 @@ class ViewBase(DragDropMixin):
 
 		def focusOutEvent(self, event):
 			self.setStyleSheet('{focused}{noFocus}'.format(**self._styleSheets))
+	else:
+		def focusInEvent(self, event):
+			if 'qshot-dev' in __file__:
+				self.setStyleSheet('{focused}{header}'.format(**self._styleSheets))
+			# 0: Not focused, 1: focused, 2: set after first mousePress
+			self._focused = 1
+
+		def focusOutEvent(self, event):
+			if 'qshot-dev' in __file__:
+				self.setStyleSheet('{focused}{noFocus}'.format(**self._styleSheets))
+			# 0: Not focused, 1: focused, 2: set after first mousePress
+			self._focused = 0
+
 
 	def _emitDelayedSignal(self):
 		self.__debug('')
@@ -906,6 +930,16 @@ class ViewBase(DragDropMixin):
 	def _mouseReleaseEvent(self, event): # knut 14 apr removed
 		indexes = self.getSelectedIndexes()
 		selected = [idx.row() for idx in indexes]
+
+		# 2.6.5 gridCheckBox
+		# possible bug: What happens if releasing a drop
+		if qshotConfig.SINGLECLICK_CHECKBOX and self._focused==2:
+			# Don't activate checkBoxes if this is after the first click that focuses the grid
+			shame.checBox_view_mouseReleaseEvent(self, event, indexes)
+
+		# 0: Not focused, 1: focused, 2: set after first mousePress
+		self._focused = 2
+
 		#print selected != self._selectedRowsOnMouseDown, selected, self._selectedRowsOnMouseDown
 		#print selected != self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT, selected, self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT
 		if selected == self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT:
@@ -922,6 +956,7 @@ class ViewBase(DragDropMixin):
 
 		if hasattr(self, 'stopDrag'): # if inheriting DragDrop_mixin
 			self.stopDrag()
+
 		self._super_mouseReleaseEvent(event)
 	"""
 	knut 14 apr removed

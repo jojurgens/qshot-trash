@@ -207,10 +207,30 @@ def get_sets(projectname, assets=None, newStyle=False):
 
 def get_mattepaints(projectname):
 	query = ("SELECT sm_mattepaint FROM shot WHERE projectname = '%s'"
-	         "GROUP BY sm_mattepaint ORDER BY sm_mattepaint" % projectname)
-	result = db.execute(query,
-	                    query_name = 'q::%s details_config.get_mattepaints #899dw4' % projectname)
-	return [x['sm_mattepaint'] for x in result if x['sm_mattepaint']]
+	         " AND sm_mattepaint IS NOT NULL and sm_mattepaint!='' AND seqname!='q666.0'"
+	         " GROUP BY sm_mattepaint ORDER BY sm_mattepaint" \
+		                      % projectname)
+	return [x['sm_mattepaint'].strip() for x in db.execute(query) if x['sm_mattepaint']]
+
+def get_layers(projectname):
+	query = ("SELECT sm_passes FROM shot WHERE projectname='%s'"
+	         " AND sm_passes IS NOT NULL and sm_passes!='' AND seqname!='q666.0'"
+	         " GROUP BY sm_passes") % projectname
+	result = []
+	for x in db.execute(query):
+		#for y in x.split('\n'):
+		result.extend([y for y in x['sm_passes'].split('\n')])
+	result = [x.strip() for x in result if x.strip()]
+	result = sorted(set(result), key=lambda x: x.lower())
+	return result
+
+
+def get_locations(projectname):
+	query = ("SELECT location FROM shot WHERE projectname='%s'"
+	         " AND location IS NOT NULL and location!='' AND seqname!='q666.0'"
+	         " GROUP BY location ORDER BY location") % projectname
+	return [x['location'].strip() for x in db.execute(query) if x['location']]
+
 
 LUT = ['Interior', 'Exterior', 'Night']
 MOCO = '''
@@ -242,6 +262,8 @@ zoom'''.split('\n')
 MOCO = [w for w in MOCO if w]
 
 PASSES = ['foreground', 'background', 'checkerboard']
+LAYERS = []
+LOCATIONS = []
 
 TEXTSEARCH_COLUMNS = [
     ['Title',         'title'],

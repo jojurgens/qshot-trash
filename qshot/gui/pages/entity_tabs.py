@@ -540,7 +540,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			app_id      = parent_page_config['app_id'],
 			config_global = parent_page_config['config_global'],
 			initialView = initialView,
-			pageObjectName = self._WIDGETNAMEX + '/page',
+			widget_name = self._WIDGETNAMEX + '/subtab_page',
 			config_page = config_page,
 			is_subtab = True
 		)
@@ -1061,7 +1061,8 @@ class SeqTab_Linked_Assets(EntityTab):
 	def load(self, data):
 		# VERSION TAB REFACTOR THIS, MAN!
 		if data[0]['projectname'] in ('knutsen','elias'): # if track_assets_on=='Sequence'
-			raise Exception('not on knutsen/elias')
+			warnings.warn('knutsen/elias dont have asset/shot')
+			return
 
 		ids = map(str, [x['id'] for x in data])
 		SHITTY_HACK	= """

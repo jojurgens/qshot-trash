@@ -1187,8 +1187,8 @@ class Form(_FormBase):
 		This fires off ``save``."""
 		key = widget.objectName()[2:]
 		self.__debug(key)
-		if key in ('sm_puppet', 'sm_prop_anim'):
-			print 'FOCUS LOST ON TAG WIDGET'
+##		if key in ('sm_puppet', 'sm_prop_anim'):
+##			print 'FOCUS LOST ON TAG WIDGET'
 
 		if widget._defaultValue in (None, '') and value in (None,''):
 			return

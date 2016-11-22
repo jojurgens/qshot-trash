@@ -159,7 +159,8 @@ class CreateThumbnailFilmstrip(object):
 			# ------------------------------------------------------------------
 			self.frames = self._do_create_filmstrip(self.frames, self.path,
 			                                        self.rotate, self.entry,
-			                                        self.path_filmstrip)
+			                                        self.path_filmstrip,
+			                                        self.entity.project.fps)
 
 		if self.create_thumbnail and self.frames:
 			# ------------------------------------------------------------------
@@ -255,7 +256,7 @@ class CreateThumbnailFilmstrip(object):
 			source = self.frames[int(len(self.frames)/2)]
 			num = int(Path(source).splitnum()[1])
 			path = self.path % mov if '%' in self.path else self.path
-			extract = extract_movie_frames(path, [num], '720:-1')
+			extract = extract_movie_frames(path, [num], '720:-1', self.entity.project.fps)
 			source = extract[0][0]
 		else:
 			source = self.get_thumbnail_sourceframe(self.frames)
@@ -330,11 +331,11 @@ class CreateThumbnailFilmstrip(object):
 
 
 
-	def _do_create_filmstrip(self, frames, path, rotate, entry, path_filmstrip):
+	def _do_create_filmstrip(self, frames, path, rotate, entry, path_filmstrip, fps):
 		self.targetdir.mkdir()
 		if self.is_movie:
 			path = self.path % mov if '%' in self.path else self.path
-			self.frames = extract_movie_frames(path, self.frames, '320:-1')
+			self.frames = extract_movie_frames(path, self.frames, '320:-1', fps)
 			self.frames = [f[0] for f in self.frames]
 		for w, h in ((320,180),):#(512,288),):#, (720,480)):
 			self.montage_result = filmstrip_montage(self.entry, w, h,
@@ -438,9 +439,10 @@ def filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 	return path_filmstrip
 
 
-def extract_movie_frames(movie, frames, scale='', whole_shitbang=False):
+def extract_movie_frames(movie, frames, scale='', fps=24, whole_shitbang=False):
 	FFMPEG = r"C:\qvisten_pipeline\programfiles\video\ffmpeg\ffmpeg-2015-08-13-win64-static\bin\ffmpeg.exe"
 	# ffmpeg -i file.mp4 -r 1/5 filename%03d.jpg
+	fps = fps or 24
 	name = Path(movie).stem
 	fname = str(time.time())
 	out = Path('c:/qvisten_pipeline/thumbnail_temp').mkdir()
@@ -455,14 +457,14 @@ def extract_movie_frames(movie, frames, scale='', whole_shitbang=False):
 		vfilters = ''
 
 	# png: 2.54, jpg: 4.743, bmp: 6.636
-	from qshot.lib.edl import f2t
+##	from qshot.lib.edl import f2t
 	TM = time.time()
 
 	for i, num in enumerate(frames):
 		tm = time.time() # -accurate_seek
-		timefloat = num / 24.0
-		if not whole_shitbang:
-			timecode = '-ss ' + f2t(num)
+		timefloat = num / float(fps)
+##		if not whole_shitbang:
+##			timecode = '-ss ' + f2t(num)
 		outfile = '{out}/{fname}.{num:05d}.png'.format(**locals())
 		command = '{FFMPEG}  -ss {timefloat}   -i {movie}  -vframes 1  {vfilters} {outfile}'.format(**locals())
 
