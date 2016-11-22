@@ -187,6 +187,9 @@ class GridInject(object):
 						entity[c] = record[c]
 			log_inject = False
 
+		if not highlight:
+			self.model().layoutChanged.emit()
+
 
 ##		if colname == 'tagstr':
 ##			txt = [x[colname] for x in records]
