@@ -21,7 +21,7 @@ def summaryCell_setCelldata(self):
 	self.value = data
 	self.value_display = _html(data, filedata, False)
 	return self.value_display
- 
+
 
 
 def _html(data, filedata, card):
@@ -65,10 +65,10 @@ def _get_display_data(data):
 		data['file_loaded'] = '<font color=grey> (Loaded)</font>'
 	elif lib.is_referenced_in_hostapp(data):
 		if lib.reference_is_loaded(data):
-			data['name_color'] = '#FFF5A0'
+			data['name_color'] = '#42e349'
 			data['file_loaded'] = '<font color=grey> (Referenced)</font>'
 		else:
-			data['name_color'] = '#E1C36E'
+			data['name_color'] = '#50a254'
 			data['file_loaded'] = '<font color=grey> (Unloaded reference)</font>'
 	else:
 		data['name_color'] = 'lightblue'
@@ -97,15 +97,15 @@ def _get_display_data(data):
 
 	if data['pub']['modified'] and data['dev']['modified'] \
 	   and (data['pub']['modified'] > data['dev']['modified']) \
-	   and (data['pub']['modified'] - data['dev']['modified']).seconds > 600: 
+	   and (data['pub']['modified'] - data['dev']['modified']).seconds > 600:
 		# print data['pub']['modified'],'\n',data['dev']['modified']
-		time_diff = h.time_pretty(data['pub']['modified'] - data['dev']['modified']).split(',')[0]	
+		time_diff = h.time_pretty(data['pub']['modified'] - data['dev']['modified']).split(',')[0]
 
 		data['disaster'] = (' <img src=":/status/rej">'
 		                    ' <font color=yellow> Published file is %s newer'
 		                   ' than dev file </font>') % time_diff
 		data['disaster'] += ('<br><b>dev:</b> %s<br><b>pub:</b> %s' \
-		                     % (data['dev']['modified'].strftime('%Y-%m-%d %H.%M.%S'), 
+		                     % (data['dev']['modified'].strftime('%Y-%m-%d %H.%M.%S'),
 		                        data['pub']['modified'].strftime('%Y-%m-%d %H.%M.%S')))
 	else:
 		data['disaster'] = ''

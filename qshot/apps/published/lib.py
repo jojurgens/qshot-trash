@@ -13,9 +13,9 @@ def is_loaded_in_hostapp(projectfile):
 
 	filepath_dev = Path(projectfile['dev_path'])
 	filepath_pub = Path(projectfile['pub_path'])
-	
+
 	return filepath_dev.equal(currentScene) \
-	       or filepath_pub.equal(currentScene) 
+	       or filepath_pub.equal(currentScene)
 
 
 
@@ -57,8 +57,8 @@ def is_referenced_in_hostapp(projectfile):
 ##		              u'S:/pipeline/test_projects/qshot_test_project/asset/char/bartek/rig/dev/bartek_rig.ma',
 ##		              u'S:/pipeline/test_projects/qshot_test_project/asset/char/bartek/look/dev/bartek_look.ma']
 	return any([
-	    any([filepath_dev.equal(unicode(ref)) for ref in references]),
-	    any([filepath_pub.equal(unicode(ref)) for ref in references])])
+	    any([filepath_dev.equal(unicode(ref).split('{')[0]) for ref in references]),
+	    any([filepath_pub.equal(unicode(ref).split('{')[0]) for ref in references])])
 
 ##	return filepath.equal(currentScene)
 
@@ -67,7 +67,7 @@ def reference_is_loaded(projectfile):
 	filepath_pub = Path(projectfile['pub_path']).lower()
 	references =  _get_references(to_dict=True)
 
-	# todo: if BOTH ma and mb are loaded, we might get the wrong result	
+	# todo: if BOTH ma and mb are loaded, we might get the wrong result
 	if filepath_dev in references:
 		return references[filepath_dev].isLoaded()
 	elif filepath_pub in references:

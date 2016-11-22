@@ -83,12 +83,12 @@ _ACTIONS = {
                                                          'Create reference')},
 
     'integrator_unload_reference': {'label': 'Unload Reference',
-                                     'icon': qicons.qshot.maya3_reference_remove,
+                                     'icon': qicons.qshot.maya3_reference_unload,
                                      'tooltip': _tooltip('integrator_unload_reference',
                                                          'Unload Reference')},
 
     'integrator_load_reference': {'label': 'Load Reference',
-                                  'icon': qicons.qshot.maya3_reference,
+                                  'icon': qicons.qshot.maya3_reference_unload,
                                   'tooltip': _tooltip('integrator_load_reference',
                                                       'Unload Reference')},
 
@@ -202,8 +202,7 @@ class CommandManager(QtCore.QObject):
 		# CommandManager.something_happened.emit; dont use result from execute method
 		#if result is False:
 		joju_hack = (qshot.USERNAME in ('jo','joju')\
-		             and operation=='integrator_open_file'\
-		             and not MAYA)
+		             and operation=='integrator_open_file')
 		if result:
 			if joju_hack:
 				import __main__
@@ -395,8 +394,7 @@ class _SnapShot_Register_base(Command):
 		elif MAYA:
 			self._show_thumbnail_dialog()
 		else:
-			self._show_thumbnail_dialog()
-			#self._do_it('', '')
+			self._do_it('', '')
 
 		# CommandManager expects to get the result back from execute() and will
 		# emit signals depending on the result. But since we're using a dialog
