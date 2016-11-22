@@ -255,7 +255,7 @@ CONFIG = _(
         solan3 = _(
             steps = _(
                 Asset = ('design', ),
-                Shot = ('animatic', 'xsheet'),)),
+                Shot = ('animatic', 'xsheet', 'shoot', 'editorial', 'denoise', 'cleanup', 'vfx', 'comp', 'textless'),)),
 
         knutsen = _(
             steps = _(Asset = ('design', 'model', 'proxy', 'texture', 'shading',
