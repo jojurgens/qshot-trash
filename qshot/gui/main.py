@@ -225,7 +225,6 @@ class QshotWindow(qtwindow.MainWindow):
 		self.setup_pages()
 		self.gui.verticalLayout.addWidget(self.pages)
 		self.gui.restartWarningWidget.hide()
-
 		#-----------------------------------------------------------------------
 		self.restoreWindowSettings()
 
@@ -317,22 +316,16 @@ class QshotWindow(qtwindow.MainWindow):
 				page._initialLoad()
 				self.setCursor(Qt.ArrowCursor)
 				page._initial_load_done = True
+
 		self.signal_window_shown.connect(on_window_shown)
+
 		self.setCursor(Qt.BusyCursor)
 		QtCore.QTimer.singleShot(3000, lambda: self.setCursor(Qt.ArrowCursor))
 		self.signal_window_shown.emit()
 
-		# setup upgrade checking thread
-		self._checkVersionThread = VersionCheckThread(self)
-		def showUpdateMessage():
-			if hasattr(self, 'RESTARTWARNING_SHOWN'):
-				return
-			self.RESTARTWARNING_SHOWN = True
-			import qshot.gui.header as header
-			header.showUpgradedMessage(self)
+		import qshot.gui.header as header # avoid circular
+		header._setupRestartWarning(self)
 
-		self._checkVersionThread.showUpdateWarning.connect(showUpdateMessage)
-		self._checkVersionThread.start()
 
 	def restart(self):
 		self.APP.restart(self)
@@ -1007,31 +1000,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 
 
-_VERSION_THREAD_SLEEP = 1
-class VersionCheckThread(QtCore.QThread):
-	showUpdateWarning = QtCore.Signal()
-	def __init__(self, parent):
-		super(VersionCheckThread, self).__init__(parent)
-		self.versionFile = ''
-		self.machines = []
-		self._version_check = self.getVersion()
-		self._version_on_startup = self._version_check
 
-	def getVersion(self):
-		import _qshot_core
-		files = Path(qshot.ROOT_PACKAGE).files('version_*')
-		if files:
-			self.machines = [f.strip().lower() for f in files[0].read().split('\n') if f]
-			return files[0].stem
-
-
-	def run(self):
-		while 1:
-			self._version_check = self.getVersion()
-			if self._version_check and self._version_check != self._version_on_startup:
-				print "FUCKADIDDLEBOOM"
-				self.showUpdateWarning.emit()
-			time.sleep(_VERSION_THREAD_SLEEP)
 
 
 

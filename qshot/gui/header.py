@@ -292,6 +292,9 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			newButtn = setup_new_qshot_button(self.parent(), self.APP)
 			buttonLayout.addWidget(newButtn)
 
+			fullScreenButton = setup_fullscreen_button(self.parent())
+			buttonLayout.addWidget(fullScreenButton)
+
 
 		bugButton = QtGui.QPushButton()
 		bugButton.setIcon(qicons.icons.bug.getQIcon())
@@ -667,6 +670,7 @@ class NoteCountThread(QtCore.QThread):
 			self.got_count.emit(all_notes, new_notes)
 			time.sleep(60)
 
+
 class Linkmenu(QtGui.QMenu):
 	copyLink = QtCore.Signal()
 	pasteLink = QtCore.Signal()
@@ -805,30 +809,63 @@ def setup_new_qshot_button(parent, APP):
 
 def setup_fullscreen_button(window):
 	def command(*x):
-		if not window.FULLSCREEN:
+		if not window.isFullScreen():
 			window.showFullScreen()
 			button.setToolTip('Show in FullScreen')
 			button.setStatusTip('Show in FullScreen')
 			button.setIcon(qicons.actions.fullscreen_exit.getQIcon())
-			window.FULLSCREEN = True
 		else:
 			window.showNormal()
 			button.setToolTip('Return from FullScreen')
 			button.setStatusTip('Return from FullScreen')
 			button.setIcon(qicons.actions.fullscreen.getQIcon())
-			window.FULLSCREEN = False
 
-	button = qtw.PushButton(parent, flat = True,
+	button = qtw.PushButton(window, flat = True,
 	                        fixedSize = (30, 16),
 	                        objectName = window.objectName()+'/fullscreen_button',
 	                        icon = qicons.actions.fullscreen.getQIcon(),
 	                        tip = 'Show in FullScreen',
-	                        clicked = lambda *x: APP.restart(exit=False, pyw=True),
-	                        APP = window.APP)
+	                        clicked = lambda *x: command(),)
 	return button
 
 
-def showUpgradedMessage(window):
-	window.gui.restartWarningWidget.show()
-	#window.gui.restartButton.connect(window.restart)
+def _setupRestartWarning(window):
+	class VersionCheckThread(QtCore.QThread):
+		showUpdateWarning = QtCore.Signal()
+		def __init__(window, parent):
+			super(VersionCheckThread, window).__init__(parent)
+			window.versionFile = ''
+			window.machines = []
+			window._version_check = window.getVersion()
+			window._version_on_startup = window._version_check
 
+		def getVersion(window):
+			import _qshot_core
+			files = Path(qshot.ROOT_PACKAGE).files('version_*')
+			if files:
+				window.machines = [f.strip().lower() for f in files[0].read().split('\n') if f]
+				return files[0].stem
+
+
+		def run(window):
+			while 1:
+				window._version_check = window.getVersion()
+				if window._version_check and window._version_check != window._version_on_startup:
+					print "FUCKADIDDLEBOOM"
+					window.showUpdateWarning.emit()
+					break
+				time.sleep(600)
+	# --------------------------------------------------------------------------
+	def showUpdateMessage():
+		if hasattr(window, 'RESTARTWARNING_SHOWN'):
+			return
+		window.RESTARTWARNING_SHOWN = True
+
+		gui = window.gui
+		gui.restartWarningWidget.show()
+		gui.restartButton.clicked.connect(lambda *x: window.restart())
+		gui.restartDismissButton.clicked.connect(lambda *x: gui.restartWarningWidget.hide())
+	# --------------------------------------------------------------------------
+	window._checkVersionThread = VersionCheckThread(window)
+	window._checkVersionThread.showUpdateWarning.connect(showUpdateMessage)
+	window._checkVersionThread.start()
