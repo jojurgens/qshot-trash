@@ -224,7 +224,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		self.setup_pages()
 		self.gui.verticalLayout.addWidget(self.pages)
-
+		self.gui.restartWarningWidget.hide()
 		#-----------------------------------------------------------------------
 		self.restoreWindowSettings()
 
@@ -316,10 +316,15 @@ class QshotWindow(qtwindow.MainWindow):
 				page._initialLoad()
 				self.setCursor(Qt.ArrowCursor)
 				page._initial_load_done = True
+
 		self.signal_window_shown.connect(on_window_shown)
+
 		self.setCursor(Qt.BusyCursor)
 		QtCore.QTimer.singleShot(3000, lambda: self.setCursor(Qt.ArrowCursor))
 		self.signal_window_shown.emit()
+
+		import qshot.gui.header as header # avoid circular
+		header._setupRestartWarning(self)
 
 
 	def restart(self):
@@ -671,11 +676,13 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def showEvent(self, event):
 		super(QshotWindow, self).showEvent(event)
-		# silly hack shit
-		width, height = self.width(), self.height()
-		self.resize(width, height-1)
-		qshot._update_session_info('result', 'started')
-		qshot.startup.check_drive_mapping(self)
+		if not self._shown:
+			# silly hack shit
+			width, height = self.width(), self.height()
+			self.resize(width, height-1)
+			qshot._update_session_info('result', 'started')
+			qshot.startup.check_drive_mapping(self)
+
 
 	def closeEvent(self, event):
 		self.__debug('')
@@ -990,6 +997,11 @@ class QshotWindow(qtwindow.MainWindow):
 ##				print 'PASTE', QtGui.QApplication.clipboard().text()
 ##				return True
 ##		return QtGui.QMainWindow.eventFilter(obj, e)
+
+
+
+
+
 
 
 _INSTANCE = None

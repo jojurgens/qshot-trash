@@ -34,6 +34,9 @@ def odd_boxes(self, boxes):
 def elias_boxes(self, boxes):
 	boxes.sm_misc = ('sm_misc', 'Shot Data')
 
+def knerten_boxes(self, boxes):
+	boxes.sm_misc = ('sm_misc', 'Shot Data')
+
 # deperecated:
 
 

@@ -67,6 +67,8 @@ class SideBar(sidebar.SideBar):
 			scratch.elias_boxes(self, boxes) # easier merge to 3.0
 		elif self.config_page['projectname']=='knutsen':
 			boxes.knutsen_box = ('knutsen_box', 'Knutsen')
+		elif self.config_page['projectname']=='knerten4':
+			scratch.knerten_boxes(self, boxes) # easier merge to 3.0
 
 		boxes.tasks = ('tasks', 'Tasks')
 
@@ -615,6 +617,7 @@ class Box_SmShotData(Box_FilterRows):
 				['sm_puppet_not',  'Not Puppet',  ['not_contains','not_contains'], self.dconfig.PUPPETS2, True],
 				['sm_prop_anim',   'Prop',        ['contains','not_contains'],     self.dconfig.PROPS2,   True],
 				['sm_puppet_count','Pup. Count',  ['is','is_not'],                 map(str, range(0,15)), False],
+				['sm_passes',      'Layers',      ['contains','not_contains'],     self.dconfig.LAYERS, False],
 			]
 			#['time_of_day',    'Time of Day', ['is','is_not'],             self.dconfig.TIME_OF_DAY]]
 		return entries # self._add_any_none_to_entries(entries)
@@ -669,7 +672,7 @@ class Box_SmShotData(Box_FilterRows):
 		if CONFIG.CHECKABLE_TAGCOMBO:
 			tags = [{'code': t, 'id': t} for t in tags]
 			self.TAGS_2016 = self._buildComboWidget('tagstr', 'Tags', ['is','is_not'],
-			                                             tags, checkable=True)
+			                                        tags, checkable=True)
 			icon = QtGui.QPushButton(self)
 			icon.setFlat(True)
 			icon.setIcon(qicons2.qshot.Tag.getQIcon())
@@ -677,6 +680,11 @@ class Box_SmShotData(Box_FilterRows):
 			self._noLeaks.append(icon)
 			self.TAGS_2016.mainLayout.insertWidget(0, icon)
 			self.TAGS_2016.label.setFixedSize(50,15)
+	
+			APP = qshot._get_app_from_parent(self.parent()) # 2.6.5 tags
+			if APP:
+				APP.register_widget('Shot', project_id,
+					                'tagCombo', self.TAGS_2016)
 		else:	
 			self.f_tagstr = self._build_comboBox(tags)
 			row = self._add_label_widget_pair('Tags', self.f_tagstr, True)

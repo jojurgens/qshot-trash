@@ -142,7 +142,7 @@ class ClearableComboWidget(QtGui.QWidget):
 		layout.addWidget(self.label)
 
 		# task assignee combo
-		self.combo = self._build_comboBox(comboValues, comboWidth, firstEmpty)
+		self._build_comboBox(comboValues, comboWidth, firstEmpty)
 		self.combo.setObjectName('%s-QCombo' % objectName)
 		self.combo.WIDTH = comboWidth + 15
 		if comboViewWidth:			
@@ -176,28 +176,33 @@ class ClearableComboWidget(QtGui.QWidget):
 	def __repr__(self):
 		return '%s-%s' % (super(ClearableComboWidget, self).__repr__(), self._objectName)
 
+	def setComboData(self, comboValues): # 2.6.5 tags
+		data = map(Bobby, comboValues)
+		self.combo.clear()
+		self.combo.addItems(data)	
 
-	def _build_comboBox(self, comboValues, comboWidth, firstEmpty):
+
+	def _build_comboBox(self, comboValues, comboWidth, firstEmpty): # 2.6.5 tags
 		objname = self.objectName()
 		count = len(comboValues)
 		if self._checkableCombo:
 			# Build a CheckBoxCombo
-			data = map(Bobby, comboValues)
-			combo = cb.CheckBoxCombo(self, data)#, completion=True)
+			#data = map(Bobby, comboValues)
+			self.combo = combo = cb.CheckBoxCombo(self, None)#, completion=True)
 			lineEdit = cb.MyMagicLineEdit(combo)
 			combo.setLineEdit(lineEdit)
 			combo.checkStateChanged.connect(
 			    lambda entries: self.setClearButtonVisibility(state=len(entries)>0))
 			combo.finishedEditing.connect(
 			    lambda entries: self.onChanged())
-
+			self.setComboData(comboValues)
 		else:
 			# Build a regular QComboBox
 			class Combo(QtGui.QComboBox):
 				def __repr__(self):
 					return super(ClearableComboWidget, self).__repr__() + ' - ' + self.objectName()
 
-			combo = QtGui.QComboBox(self)
+			self.combo = combo = QtGui.QComboBox(self)
 			combo.setFocusPolicy(Qt.NoFocus)
 	##		combo.setSizeAdjustPolicy(QtGui.QComboBox.AdjustToContentsOnFirstShow)
 			if comboValues:

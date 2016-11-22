@@ -24,7 +24,6 @@ import qshot.icons2 as qicons
 import qshot.ui.icons_gui.gui_qrc
 from qshot.apps.sm_schedule.schedule_board._schedule_board_ui import Ui_MainWindow
 
-import qshot.apps.sm_schedule.schedule_weeks_hakkebakke as chedule_weeks
 STATUSES = config_tasks.STATUSES
 
 
@@ -77,8 +76,19 @@ class ScheduleBoard(Qg.QMainWindow):
 	signal_loadShot = Qc.Signal(list)    # @2qr2-2
 	signal_shotUpdated = Qc.Signal(dict) # @2qr2-2
 
-	def __init__(self, parent=None, setFixedWidth=True):
+	def __init__(self, parent=None, setFixedWidth=True, projectname='hakkebakke'):
 		super(ScheduleBoard, self).__init__(parent)
+		self._projectname = projectname
+		
+		if projectname=='hakkebakke':
+			import qshot.apps.sm_schedule.schedule_weeks_hakkebakke as chedule_weeks
+		elif projectname=='solan2':
+			import qshot.apps.sm_schedule.schedule_weeks_solan2 as chedule_weeks
+		else:
+			import qshot.apps.sm_schedule.schedule_weeks_solan3 as chedule_weeks
+
+		self._week_module = chedule_weeks
+
 		self.thumbnails = False
 		self._shown = False
 		self.DICT = self.__dict__
@@ -107,7 +117,7 @@ class ScheduleBoard(Qg.QMainWindow):
 
 		toolbar = self._buildToolbar()
 
-		dayLabels = DayLabelRow(self, self.config)
+		dayLabels = DayLabelRow(self, self.config, self._week_module)
 		self.gui.verticalLayout.insertWidget(0, dayLabels)
 
 		self.commentBox = CommentBox(self)
@@ -119,12 +129,12 @@ class ScheduleBoard(Qg.QMainWindow):
 
 		layout = self.gui.shitWidget.layout()
 		layout.setSpacing(0)
-		self.unitColumn = UnitColumn(self, self.html, self.config)
+		self.unitColumn = UnitColumn(self, self.html, self.config, self._week_module)
 		layout.insertWidget(2, self.unitColumn)
 		self.dayColumns = {}
 
-		for day in chedule_weeks.WEEKDAYS:
-			dayColumn = DayColumn(self, day, self.html, self.config)
+		for day in self._week_module.WEEKDAYS:
+			dayColumn = DayColumn(self, day, self.html, self.config, self._week_module)
 			layout.addWidget(dayColumn)
 			layout.addWidget(Separator(dark=False))
 			self.dayColumns[day] = dayColumn
@@ -148,7 +158,7 @@ class ScheduleBoard(Qg.QMainWindow):
 		self.boxes_by_unit = {}
 
 		self.unit_horizontal_rows = {}
-		for x in chedule_weeks.UNITS:
+		for x in self._week_module.UNITS:
 			self.unit_horizontal_rows[x] = \
 			    UnitHorizontalRow(self, self.unitColumn.labels[x], self.config)
 
@@ -164,11 +174,10 @@ class ScheduleBoard(Qg.QMainWindow):
 				unitBox.boxes_by_day = self.boxes_by_day
 				unitBox.boxes_by_unit = self.boxes_by_unit
 		DICT = self.__dict__
-		chedule_weeks
 
 	def _buildToolbar(self):
 		self.gui.weekCombo = Qg.QComboBox()
-		for week in chedule_weeks.WEEKS:
+		for week in self._week_module.WEEKS:
 			self.gui.weekCombo.addItem('Week %i'%week)
 		self.gui.weekCombo.currentIndexChanged[str].connect(self.setWeek)
 
@@ -228,13 +237,12 @@ class ScheduleBoard(Qg.QMainWindow):
 		self.html[0] = '<h3>%s</h3>'%week
 		self.currentWeek = week
 		self.commentBox.setWeek(week)
-		tm = time.time()
-		if self.gui.fuckFast.isChecked():
-			shots = chedule_weeks.get_shots_by_week(week)
-		else:
-			shots = chedule_weeks.get_shots_by_week_OLD()
+
+		if self._projectname=='solan2':
+			shots = self._week_module.get_shots_by_week()
 			shots = shots[week]
-		print 'FASTFUCK', round(time.time()-tm, 3)
+		else:
+			shots = self._week_module.get_shots_by_week(week)
 
 		self.setValues(shots)
 		for row in self.unit_horizontal_rows.values():
@@ -260,7 +268,7 @@ class ScheduleBoard(Qg.QMainWindow):
 		self.setCursor(Qt.BusyCursor)
 		Qg.QApplication.processEvents()
 		shot = Shot.find_one(Shot.id==shot_id)
-		date = chedule_weeks.days_by_week[self.currentWeek][day_name]
+		date = self._week_module.days_by_week[self.currentWeek][day_name]
 		shot.sched_date = date['date']
 		shot.sched_unit = unit
 		shot.commit()
@@ -335,7 +343,7 @@ class ScheduleBoard(Qg.QMainWindow):
 
 
 class UnitColumn(QWidget):
-	def __init__(self, parent, html, config):
+	def __init__(self, parent, html, config, _week_module):
 		super(UnitColumn, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.html = html
@@ -349,7 +357,7 @@ class UnitColumn(QWidget):
 		self.labels = {}
 
 		self.html.append(HTML_DAY % 'Units')
-		for unit in chedule_weeks.UNITS:
+		for unit in _week_module.UNITS:
 			self.html.append([])
 			self.labels[unit] = UnitLabel(self, unit, self.html[-1], self.config)
 			layout.addWidget(self.labels[unit])
@@ -426,7 +434,7 @@ class UnitLabel(QWidget):
 """
 
 class DayLabelRow(Qg.QFrame):
-	def __init__(self, parent, config):
+	def __init__(self, parent, config, _week_module):
 		super(DayLabelRow, self).__init__(parent)
 		layot = Qg.QHBoxLayout()
 		self.config = config
@@ -436,7 +444,7 @@ class DayLabelRow(Qg.QFrame):
 		self.setMaximumHeight(30)
 		layot.addItem(Qg.QSpacerItem(50, 1, Qg.QSizePolicy.Fixed))
 
-		for day in chedule_weeks.WEEKDAYS:
+		for day in _week_module.WEEKDAYS:
 			label = QLabel('  '+day)
 			font = Qg.QFont()
 			font.setBold(True)
@@ -448,7 +456,7 @@ class DayLabelRow(Qg.QFrame):
 			layot.addWidget(label)
 
 class DayColumn(Qg.QWidget):
-	def __init__(self, parent, day, html, config):
+	def __init__(self, parent, day, html, config, _week_module):
 		super(DayColumn, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.html = html
@@ -475,7 +483,7 @@ class DayColumn(Qg.QWidget):
 		self.units = {}
 
 		self.html.append(HTML_DAY % day)
-		for unit in chedule_weeks.UNITS:
+		for unit in _week_module.UNITS:
 			self.html.append([])
 			box = UnitBox(self, day, unit, self.html[-1], self.config)
 			layout.addWidget(box)
@@ -1015,13 +1023,13 @@ class CommentBox(Qg.QWidget):
 		self.cancelButton.hide()
 
 def main(parent=None, standalone=False, showImmediately=False,
-         show=True, defaultWidth=900, defaultHeight=1000):
-	#shot = chedule_weeks.get_shots_by_week()
+         show=True, defaultWidth=900, defaultHeight=1000, projectname=''):
+	#shot = self._week_module.get_shots_by_week()
 	import qshot.icons2 as qicons2
 	if standalone:
 		app = Qg.QApplication([])
 
-	widget = ScheduleBoard(parent)
+	widget = ScheduleBoard(parent, projectname=projectname)
 	widget.setWindowTitle('Schedule Board')
 	widget.setWindowIcon(qicons2.view.calendar_color.getQIcon())
 	if defaultWidth:
@@ -1031,8 +1039,8 @@ def main(parent=None, standalone=False, showImmediately=False,
 
 	from qshot.qt.darkscheme import applyScheme
 	applyScheme(widget)
-	if chedule_weeks.CURRENT_WEEK:
-		widget.setWeek('Week %i' % chedule_weeks.CURRENT_WEEK)
+	if widget._week_module.CURRENT_WEEK:
+		widget.setWeek('Week %i' % widget._week_module.CURRENT_WEEK)
 	else:
 		widget.setWeek('Week 1')
 	#widget.setWindowIcon(qicons2.launcher.calendar.getQIcon())
@@ -1043,4 +1051,4 @@ def main(parent=None, standalone=False, showImmediately=False,
 	return widget
 
 if __name__=='__main__':
-	main(None, True)
+	main(None, True, projectname='solan3')

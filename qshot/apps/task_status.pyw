@@ -787,9 +787,9 @@ class StatusWindow(MainWindow):
 			return window
 
 		lazyWidget = _LazyWidget(self.tabWidget, lambda: callback())
-		self.tabs.append([' Hakke ScheduleBoard ', 'ScheduleBoard',
+		self.tabs.append([' Solan ScheduleBoard ', 'ScheduleBoard',
 		                  'hakkebakke', lazyWidget])
-		self.tabWidget.addTab(lazyWidget, 'Hakke ScheduleBoard')
+		self.tabWidget.addTab(lazyWidget, 'Solan TinyBoard')
 
 
 	def selectTab(self, entity_type, projectname, force=False):

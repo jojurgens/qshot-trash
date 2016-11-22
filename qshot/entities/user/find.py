@@ -13,9 +13,15 @@ class CachedQueries(object):
 		if not self.__shared_state__:
 			self.get_users()
 
-	def get_users(self):
+	def get_users(self, extra_columns=None):
 		#tm = time.time()
-		query = "SELECT id, name, active, location, shortname, email, assign_tasks FROM User ORDER BY code"
+		if extra_columns:
+			extra_columns =  ', ' +  ','.join(extra_columns)
+		else:
+			extra_columns = ''
+
+		query = ("SELECT id, name, active, location, shortname, email, assign_tasks %s"
+		         " FROM User ORDER BY code") % extra_columns
 		users = db.execute(query,
 		                   query_name = 'q::user.find.CachedQueries')
 

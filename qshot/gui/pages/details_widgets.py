@@ -566,7 +566,7 @@ def AssetContextMenu(*args, **kwargs):
 
 			if code=='location':
 				#for entry in [x for x in self.pconfig.assets if x['type'].lower()=='set']:
-				for entry in self.pconfig.SETS:
+				for entry in self.pconfig.LOCATIONS:
 					callback = lambda x, value=entry:\
 					    self.save_MULTI_SHITBANG('location', value)
 					self.makeAction(entry, callback)
@@ -584,16 +584,22 @@ def AssetContextMenu(*args, **kwargs):
 					    self.save_MULTI_SHITBANG('lut', value)
 					self.makeAction(entry, callback)
 
-			if code =='sm_breakdown_status':
-				for value in qshot.KNUTSEN_FIX_SHOT:
-					callback = lambda x, value=value: \
-					    self.save_MULTI_SHITBANG('sm_breakdown_status', value)
-					self.makeAction(value, callback)
+##			if code =='sm_breakdown_status':
+##				for value in qshot.KNUTSEN_FIX_SHOT:
+##					callback = lambda x, value=value: \
+##					    self.save_MULTI_SHITBANG('sm_breakdown_status', value)
+##					self.makeAction(value, callback)
 
 			if code =='sm_mattepaint':
 				for entry in self.pconfig.MATTEPAINT:
 					callback = lambda x, value=entry: \
 					    self.save_MULTI_SHITBANG('sm_mattepaint', value)
+					self.makeAction(entry, callback)
+
+			if code =='sm_passes':
+				for entry in self.pconfig.LAYERS:
+					callback = lambda x, value=entry: \
+					    self.save_MULTI_SHITBANG('sm_passes', value)
 					self.makeAction(entry, callback)
 
 			self.addSeparator()

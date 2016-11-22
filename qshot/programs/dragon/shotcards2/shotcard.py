@@ -90,7 +90,8 @@ def do_shot(s):
 	props = ['<div id=prop>%s</div>' % (x['shortname'] or x['code'])
 	         for x in s['assets']  if 'prop' in x['type'].lower()]
 	sets =  [x for x in s['assets'] if x['type'].lower()=='set']
-	extra_layers = s['sm_passes'].split('\n') if s['sm_passes'] else ''
+	extra_layers = s['sm_passes'].strip().split('\n') if s['sm_passes'] else ''
+	extra_layers = [x for x in extra_layers if x]
 
 
 	shot = {

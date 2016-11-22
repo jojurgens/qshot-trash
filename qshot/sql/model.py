@@ -133,13 +133,13 @@ class Project(_b.EntityBase, DeclarativeBase):
 
 	@sq.orm.validates('fps')
 	def _validate_fps(self, key, value):
-		return self._validate_int(key, value, set_zero_to_none=True)
+		return self._validate_int(value, set_zero_to_none=True)
 	@sq.orm.validates('size')
 	def _validate_size(self, key, value):
-		return self._validate_int(key, value, set_zero_to_none=True)
+		return self._validate_int(value, set_zero_to_none=True)
 	@sq.orm.validates('year')
 	def _validate_year(self, key, value):
-		return self._validate_int(key, value, set_zero_to_none=True)
+		return self._validate_int(value, set_zero_to_none=True)
 
 
 	@sq.orm.validates('code')

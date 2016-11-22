@@ -90,7 +90,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 			('set',       'Set',       'str',      False,    {'hidden': not SM  and projectname not in ('elias','dbconfig'),
 		                                                      'textColor': Color2(look.colors.asset.set2) if SM else None}),
-			('location',       'Location',       'str',      True,    {'hidden': not SM,
+			('location',       'Location',       'str',      True,    {'hidden': SM,
+		                                                               'private': SM,
 		                                                               'multiEdit': True}),
 
 
@@ -263,18 +264,28 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			                                 {'hidden': False,
 			                                  'multiEdit': False,
 			                                  'cellDelegateClass': shot_cell.FuckYouMaipoDelegate}))
+
 ##				('sm_anm_source',   'Animatic Source',  'int',      False,  {'hidden': False,
 ##				                                                             'cellDelegateClass': shot_cell.FuckYouShortcutDelegate,
 ##				                                                             'columnGroup': 'Solan Breakdown'})])
+		else:
+			index = [i for i,x in enumerate(self._columns_config)
+			         if isinstance(x, (list, tuple)) and x[0] == 'audio_offset']
+			index = index[0] + 1
+			self._columns_config.insert(index, ('sec_per_day', 'Sec/Day', 'float', True,
+			                                    {'hidden': True, 'columnGroup': 'Schedule Estimate'}))
+			self._columns_config.insert(index+1, ('anim_days', '', 'float', False,
+			                                      {'hidden': True,
+			                                       'cellClass': qgrid.AnimDaysCell,
+			                                       'columnGroup': 'Schedule Estimate'}))
 
-		# 'sm_prop_anim'
 		self.args = {
 	                'gridConfig': gridConfig or {},
 	                'no_grouping': ['id','project_id', 'sequence_id',
 		                #'seconds','cut_in', 'cut_out', 'edit_in', 'edit_out',
 		                'shortname',
-		                'sm_notes', 'sm_passes', 'sm_anim', 'sm_camera', 'sm_moco', 'sm_notes',
-		                 'sm_rig', 'sm_vfx',
+		                #'sm_notes', 'sm_passes', 'sm_anim', 'sm_camera', 'sm_moco', 'sm_notes',
+		                # 'sm_rig', 'sm_vfx',
 		                'version_latest'],
 
 	                'defaultColumnWidths':  {'edit_in': 42, 'code': 88, 'task:cleanup': 27, 'cut_duration': 47, 'sm_prop_anim': 50, 'sched_anim': 50, 'task:convert': 25, 'updated_at': 10, 'version_latest': 206, 'edit_out': 50, 'shoot_started': 80,
@@ -293,15 +304,16 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		self.do_that_thing()
 		self.setToolTip()
 
-		if SM:# and 'jj' in __file__:
+		if SM:
 			import qshot.gui.pages.details_widgets as det
 			contextmenus = {
 	            'sm_mattepaint':   det.AssetContextMenu ,
-	            #'location':        det.AssetContextMenu ,
+	            'sm_passes':       det.AssetContextMenu ,
 	            'time_of_day':     det.AssetContextMenu ,
-			    'sm_breakdown_status': det.AssetContextMenu,
+			    #'sm_breakdown_status': det.AssetContextMenu,
 			    'lut':             det.AssetContextMenu,
 	            #'sm_prop_anim':    det.AssetContextMenu,
+	            'location':        det.AssetContextMenu ,
 	        }
 
 			for code, col in self.columns_by_name.items():
@@ -452,12 +464,10 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'private': not SM,
 		                                                         'columnGroup': 'Editorial'}),
 
-		    ('sec_per_day',      'Sec/Day', 'float',    True,   {'private': not SM,
-		                                                         'hidden': True,
+		    ('sec_per_day',      'Sec/Day', 'float',    True,   {'hidden': True,
 		                                                         'columnGroup': 'Schedule Estimate'}),
 
-		    ('anim_days',        '',        'float',    False,  {'private': not SM,
-		                                                         'hidden': False,
+		    ('anim_days',        '',        'float',    False,  {'hidden': False,
 		                                                         'cellClass': qgrid.AnimDaysCell,
 		                                                         'columnGroup': 'Schedule Estimate'}),
 
@@ -469,7 +479,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'hidden': True,
 		                                                         'columnGroup': 'Schedule Estimate'}),
 
-		    ('sched_unit',      'Unit',     'int',      True,    {'private': not S12H,
+		    ('sched_unit',      'Unit',     'int',      True,    {'private': not SM,
 		                                                          'hidden': True,
 		                                                          'tooltip': ('The unit that the shot is supposed to be shot in. This is set '
 		                                                                      'by Hugo in the TinyBoard Schedule editor'),
@@ -482,11 +492,11 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                                          "This may be different from the <i>Shoot Started</i>, "
 		                                                                          'which is set automatically when the first frame is taken'),
 		                                                              'hidden': not S12H,
-		                                                              'private': not S12H,
+		                                                              'private': not SM,
 		                                                              'columnGroup': 'Schedule',
 		                                                              'width':80}),
 		    ('shoot_week',      'Week Shoot',     'int',      True, {'hidden': True,
-		                                                             'private': not S12H,
+		                                                             'private': not SM,
 		                                                             'tooltip': ('The week that the shoot was finished. This is used to '
 		                                                                         'figure out the weekly output, so it is very important '
 		                                                                         'that this value is correct. The week number is set '
@@ -574,6 +584,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			#if self.projectname=='knutsen' and step not in ('layout','block','anim', 'light'):
 			#	task_column.hidden = True
 			if self.projectname=='hakkebakke' and step not in ('shoot','editorial','comp','cleanup'):
+				task_column.hidden = True
+			if self.projectname=='solan3':
 				task_column.hidden = True
 			#if self.projectname in ('STOPMOTION_animatic35', ':# and step not in ('anim', 'light'):
 			#	task_column.hidden = True

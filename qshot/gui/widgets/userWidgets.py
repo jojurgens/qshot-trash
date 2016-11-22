@@ -9,16 +9,30 @@ class UserCompleter(QtGui.QCompleter):
 		self.setCaseSensitivity(Qt.CaseInsensitive)
 		self.popup().setMinimumWidth(150)
 
-
 class UserTagWidget(Editor):
 	def __init__(self, parent):
 		super(UserTagWidget, self).__init__(parent)
+		self._users = False
 
-		self._users = user_find.CachedQueries()
-		self._users = dict((usr['shortname'], usr)
-		                   for usr in self._users.active if usr['email'])
-		completer = UserCompleter(sorted(self._users.keys()), self)
-		super(Editor, self).setCompleter(completer)
+	def enterEvent(self, event):
+		if not self._users:
+			user_cache = user_find.CachedQueries()
+
+			if any(['email_private' not in usr for usr in user_cache.active]):
+				user_cache.clear()
+				user_cache.get_users(extra_columns=['email_private'])
+
+			self._users = {}
+			for usr in user_cache.active:
+				if not usr['email']:
+					usr['email'] = usr['email_private']
+				if usr['email']:
+					self._users[usr['shortname']] = usr
+
+			completer = UserCompleter(sorted(self._users.keys()), self)
+
+			super(Editor, self).setCompleter(completer)
+		super(Editor, self).enterEvent(event)
 
 	def getValue(self):
 		usernames = self.tags()
