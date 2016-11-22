@@ -14,12 +14,10 @@ import qshot._shameful_hacks as shame
 import qshot.gui.widgets.loginWidget as loginWidget
 import qshot.gui.widgets.projectmenu as projectmenu
 from qshot._config._default_projects import default_projects
-##import qshot.gui.misc as misc
 from qshot.gui.main import *
 import _qshot_core
 
-extra_header_shit = 'qshot-dev' in __file__ or os.getenv('USERNAME') in ('jo','joju')
-SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
+extra_header_shit = 'qshot-dev' in __file__ #or os.getenv('USERNAME') in ('jo','joju')
 SHOW_RELOADBUTT = extra_header_shit
 SHOW_RESTARTBUTT = extra_header_shit
 SHOW_SAVEBUTT = extra_header_shit
@@ -114,6 +112,10 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self.button_open_projectdir.setIcon(qicons2.folder_open.getQIcon())
 		self.button_open_projectdir.clicked[bool].connect(self._open_projectdir)
 		self._setup_header_contextmenus()
+
+	def showEvent(self, event):
+		self.statusBar
+		_setupMemoryThread
 
 	def _setup_header_contextmenus(self):
 		class ProjectMenuHackbang(projectmenu.ProjectMenu):
@@ -291,10 +293,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		if CONFIG.SHOW_DUPE_BUTTON:
 			newButtn = setup_new_qshot_button(self.parent(), self.APP)
 			buttonLayout.addWidget(newButtn)
-
-			fullScreenButton = setup_fullscreen_button(self.parent())
-			buttonLayout.addWidget(fullScreenButton)
-
 
 		bugButton = QtGui.QPushButton()
 		bugButton.setIcon(qicons.icons.bug.getQIcon())
@@ -557,13 +555,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			self.logoButton.setIcon(qicons.qvisten.kongsberg.getQIcon())
 		else:
 			self.logoButton.setIcon(qicons.qvisten.cow_big.getQIcon())
-		if SOLAN_KNUTSEN_HEADERCOLOR:
-			if project['code'] == 'solan2':
-				self.subTopBar.setStyleSheet('background-color: rgb(36,75,49);')
-			elif project['code'] == 'knutsen':
-				self.subTopBar.setStyleSheet('background-color: rgb(43,43,143);')
-			else:
-				self.subTopBar.setStyleSheet(CONFIG.look['stylesheets']['header_subBar'])
 
 ##	def mousePressEvent(self, event): # doesnt work with Qlaunch hiding
 ##		super(QshotWindow, self).mousePressEvent(event)
@@ -590,8 +581,9 @@ class StatusBarContents(object):
 		                     Qt.AlignLeft | Qt.AlignTop,
 		                     'satan')
 
-	def build(self):
 
+
+	def build(self):
 		class LabelWithMenu(QtGui.QLabel):
 			def contextMenuEvent(self, event):
 				import qshot.qt.qthelpers as qth
@@ -638,7 +630,8 @@ class StatusBarContents(object):
 		self.statusbar.setSizeGripEnabled(False)
 		self.statusbar.setStyleSheet('border: 0px')
 
-		self.memory_thingy.hide()
+		if not os.getenv('USERNAME') in ('jo','joju'):
+			self.memory_thingy.hide()
 		self.qshot_version.hide()
 
 
@@ -805,27 +798,6 @@ def setup_new_qshot_button(parent, APP):
 	                        tip = 'Start new Qshot',
 	                        clicked = lambda *x: APP.restart(exit=False, pyw=True),
 	                        APP = APP)
-	return button
-
-def setup_fullscreen_button(window):
-	def command(*x):
-		if not window.isFullScreen():
-			window.showFullScreen()
-			button.setToolTip('Show in FullScreen')
-			button.setStatusTip('Show in FullScreen')
-			button.setIcon(qicons.actions.fullscreen_exit.getQIcon())
-		else:
-			window.showNormal()
-			button.setToolTip('Return from FullScreen')
-			button.setStatusTip('Return from FullScreen')
-			button.setIcon(qicons.actions.fullscreen.getQIcon())
-
-	button = qtw.PushButton(window, flat = True,
-	                        fixedSize = (30, 16),
-	                        objectName = window.objectName()+'/fullscreen_button',
-	                        icon = qicons.actions.fullscreen.getQIcon(),
-	                        tip = 'Show in FullScreen',
-	                        clicked = lambda *x: command(),)
 	return button
 
 
