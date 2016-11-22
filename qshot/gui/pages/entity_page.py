@@ -1362,7 +1362,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 					self.subTabParent().reloadGrid()
 
 			else:
-				print 'inject'
 				self.GRID.inject_update_records(key, changed_records,
 				                                highlight=args.get('highlight',True))
 				if 'tm' in args:

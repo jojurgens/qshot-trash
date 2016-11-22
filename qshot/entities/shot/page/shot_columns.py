@@ -90,7 +90,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 			('set',       'Set',       'str',      False,    {'hidden': not SM  and projectname not in ('elias','dbconfig'),
 		                                                      'textColor': Color2(look.colors.asset.set2) if SM else None}),
-			('location',       'Location',       'str',      True,    {'hidden': not SM,
+			('location',       'Location',       'str',      True,    {'hidden': SM,
+		                                                               'private': SM,
 		                                                               'multiEdit': True}),
 
 
@@ -265,7 +266,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##				                                                             'cellDelegateClass': shot_cell.FuckYouShortcutDelegate,
 ##				                                                             'columnGroup': 'Solan Breakdown'})])
 		else:
-			index = [i for i,x in enumerate(self._columns_config) 
+			index = [i for i,x in enumerate(self._columns_config)
 			         if isinstance(x, (list, tuple)) and x[0] == 'audio_offset']
 			index = index[0] + 1
 			self._columns_config.insert(index, ('sec_per_day', 'Sec/Day', 'float', True,
@@ -280,8 +281,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 	                'no_grouping': ['id','project_id', 'sequence_id',
 		                #'seconds','cut_in', 'cut_out', 'edit_in', 'edit_out',
 		                'shortname',
-		                'sm_notes', 'sm_passes', 'sm_anim', 'sm_camera', 'sm_moco', 'sm_notes',
-		                 'sm_rig', 'sm_vfx',
+		                #'sm_notes', 'sm_passes', 'sm_anim', 'sm_camera', 'sm_moco', 'sm_notes',
+		                # 'sm_rig', 'sm_vfx',
 		                'version_latest'],
 
 	                'defaultColumnWidths':  {'edit_in': 42, 'code': 88, 'task:cleanup': 27, 'cut_duration': 47, 'sm_prop_anim': 50, 'sched_anim': 50, 'task:convert': 25, 'updated_at': 10, 'version_latest': 206, 'edit_out': 50, 'shoot_started': 80,
@@ -580,6 +581,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			#if self.projectname=='knutsen' and step not in ('layout','block','anim', 'light'):
 			#	task_column.hidden = True
 			if self.projectname=='hakkebakke' and step not in ('shoot','editorial','comp','cleanup'):
+				task_column.hidden = True
+			if self.projectname=='solan3':
 				task_column.hidden = True
 			#if self.projectname in ('STOPMOTION_animatic35', ':# and step not in ('anim', 'light'):
 			#	task_column.hidden = True
