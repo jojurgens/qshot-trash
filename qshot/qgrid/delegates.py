@@ -22,6 +22,7 @@ import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.config as CONFIG
 import qshot.configg.gui as guiConfig
+import qshot._shameful_hacks as shame
 
 from _import_modules import *
 from delegates_base import BaseDelegate, GridDelegate
@@ -809,17 +810,29 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 
 
 class CheckBoxDelegate(ImageDelegate):
-	iconOn  = qicons.gui.checkbox_dark_on
-	iconOff = qicons.gui.checkbox_dark_off
+	iconOn  = qicons.gui.cb_checked
+	iconOff = qicons.gui.cb_unchecked
+	if 'qshot-dev' in __file__: # 2.6.5 gridCheckBox
+		iconOn  = qicons.gui.cb_checked
+		iconOff = qicons.gui.cb_unchecked
+		iconHoverOn  = qicons.gui.cb_checked_hover
+		iconHoverOff = qicons.gui.cb_unchecked_hover
+	else:
+		iconOn  = qicons.gui.checkbox_dark_on
+		iconOff = qicons.gui.checkbox_dark_off
 
-	def paint(self, painter, option, index):
-		data = index.internalPointer().itemData[index.column()]
-		icon = self.iconOff
-		if data['value']:
-			icon = data._columnConfig.get('iconOn', self.iconOn)
-		else:
-			icon = data._columnConfig.get('iconOff', self.iconOff)
-		super(CheckBoxDelegate, self).paint(painter, option, index, data, icon)
+	if 'qshot-dev' in __file__: # 2.6.5 gridCheckBox
+		def paint(self, painter, option, index):
+			shame.checkBoxDelegatePaint(self, painter, option, index, CheckBoxDelegate)
+	else:
+		def paint(self, painter, option, index):
+			data = index.internalPointer().itemData[index.column()]
+			icon = self.iconOff
+			if data['value']:
+				icon = data._columnConfig.get('iconOn', self.iconOn)
+			else:
+				icon = data._columnConfig.get('iconOff', self.iconOff)
+			super(CheckBoxDelegate, self).paint(painter, option, index, data, icon)
 
 	def sizeHint(self, option, index):
 		data = index.internalPointer().itemData[index.column()]

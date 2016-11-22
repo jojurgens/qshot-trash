@@ -1,4 +1,6 @@
+import time
 import qshot
+from qshot.qt import QtGui,QtCore,Qt
 import qshot.sql.model as m
 from qshot import Path
 import qshot.lib.helpers as h
@@ -139,7 +141,6 @@ def _obfuscate_ShotDetails__connect_valueChanged_to_save(widget, name, DADDY):
 
 
 def _obfuscate_ShotDetails__connect_editSignal_to_setDirty(self, DADDY):
-	from qshot.qt import QtGui,QtCore,Qt
 	import qshot.gui.pages.details_widgets as details_widgets
 	import qshot.gui.pages.details_scratch as scratch
 	import qshot.gui.tagEditor2 as tagEditor2
@@ -292,3 +293,96 @@ def SmSidebar__getClearableComboFilters(self, entries):
 			entries_cleaned.append(['assets', 'not_contains', sorted(set(assets_not_contains))])
 	#print '\n'.join(map(str, entries_cleaned))
 	return entries_cleaned, other_filters
+
+
+_CHECKBOX_DEBUG = False
+
+def checkBoxRect(view, rect): # 2.6.5 gridCheckBox
+	cursorLocalPos = view.mapFromGlobal(QtGui.QCursor.pos())
+	cursorLocalPos = QtCore.QPoint(cursorLocalPos.x(),
+	                               cursorLocalPos.y() - view.header().height())
+	#else:
+	#	cursorLocalPos = self.parent().mapFromGlobal(QtGui.QCursor.pos())
+	middle = rect.width() / 2
+	checkBoxRect = QtCore.QRect(rect.x() + middle - 7, rect.y(), 18, 18)
+	return checkBoxRect, cursorLocalPos, checkBoxRect.contains(cursorLocalPos)
+
+
+
+def checkBoxDelegatePaint(self, painter, option, index, CheckBoxDelegate): # 2.6.5 gridCheckBox
+	data = index.internalPointer().itemData[index.column()]
+	icon = self.iconOff
+	view = self.parent()
+	cbRect, cursorLocalPos, hovering = None, None, None
+	if (option.state & QtGui.QStyle.State_MouseOver):
+		underCursor = view.underCursor['index']
+		if (view.underCursor['index'].row(),
+		    view.underCursor['index'].column()) == (index.row(),index.column()):
+			cbRect, cursorLocalPos, hovering = checkBoxRect(view, option.rect)
+##		#cursorLocalPos = self.parent().mapFromGlobal(QtGui.QCursor.pos())
+##		#cursorLocalPos = QtCore.QPoint(cursorLocalPos.x(),
+##		#                               cursorLocalPos.y() - self.parent().header().height())
+####		##visualRect = self.parent().visualRect(index)
+##		#hovering = cbRect.contains(cursorLocalPos)
+##
+####			#pos = event.pos()
+####			#visualRect = self.parent().visualRect(index)
+####			#localPos = cursorLocalPos.x() - self.parent().visualRect(index).x()
+####			rect = option.rect
+####			middle = rect.width() / 2
+####			cbRect = QtCore.QRect(rect.x() + middle - 10, 0,
+####		                                rect.width() - middle + 10, 50)
+####			if cbRect.contains(cursorLocalPos):
+####				print 'cbRect', QtGui.QCursor.pos().x(), mouseLocalX
+####				underCursorTest = True
+####			print 'localPos cursorLocalPos',cursorLocalPos
+####			print 'localPos cbRect',cbRect
+####			print
+##	#mouseLocalX = self.parent().mapFromGlobal(QtGui.QCursor.pos()).x()
+##	#print 'mus2', QtGui.QCursor.pos().x(), mouseLocalX
+
+	if data['value']:
+		if hovering:
+			icon = data._columnConfig.get('iconHoverOn', self.iconHoverOn)
+		else:
+			icon = data._columnConfig.get('iconOn', self.iconOn)
+	else:
+		if hovering:
+			icon = data._columnConfig.get('iconHoverOn', self.iconHoverOff)
+		else:
+			icon = data._columnConfig.get('iconOff', self.iconOff)
+
+	super(CheckBoxDelegate, self).paint(painter, option, index, data, icon)
+
+	if hovering and _CHECKBOX_DEBUG:
+		painter.drawRect(cbRect)
+		pen = QtGui.QPen(QtGui.QColor('white'))
+		painter.setPen(pen)
+
+		text = '%s  - %s/%s' % (hovering, index.row(), index.column())
+		text += '\ncursorLocalPos:   x:%s y:%s ' % (cursorLocalPos.x(),cursorLocalPos.y())
+		text += '\nrect:   x:%s y:%s w:%s h:%s' % (option.rect.x(),option.rect.y(),option.rect.width(),option.rect.height())
+		text += '\ncbrect: x:%s y:%s w:%s h:%s' % (cbRect.x(),cbRect.y(),
+		                                   cbRect.width(),cbRect.height())
+
+		painter.drawText(option.rect, Qt.AlignLeft|Qt.AlignBottom, text)
+
+
+def checBox_view_mouseReleaseEvent(self, event, indexes):
+	tm = time.time()
+	indexAt = self.indexAt(event.pos())
+	cbRect, cursorLocalPos, hovering = checkBoxRect(self, self.visualRect(indexAt))
+	#print '\ncbRect',cbRect
+	#print 'cursorLocalPos',cursorLocalPos
+	if hovering:
+		print 'CLICKED CHECKBOX'
+		item = indexAt.internalPointer()
+		cell = item.itemData[indexAt.column()]
+		self.CONTROLLER.signal_command.emit(u'save_multiple_sep2014',
+		                                    {'after_save_NEW_callback': None,
+		                                     'entities': [(cell._rowSourceData['entity_type'],
+		                                                   cell._rowSourceData['id'])],
+		                                     'tm': tm,
+		                                     'key': cell.colName,
+		                                     'highlight': False,
+		                                     'value': not cell.value})
