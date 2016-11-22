@@ -326,25 +326,21 @@ class ImageDelegate(BaseDelegate):
 			reload(scratch)#
 		scratch._paintImage(self, painter, option, index, data, pth)
 
-	def _paintIcon(self, pth, option, painter):
-		pixmap = QtGui.QPixmap(pth)
-		# TODO: icon rezize
 
-# JUST ALIGN TOP AND BE DONE WITH IT 2014-09-13
-##		# align middle
-##		# painter.drawPixmap((option.rect.width() - pixmap.rect().width()) / 2 + option.rect.x(),
-##		#                   (option.rect.height() - pixmap.rect().height()) / 2 + option.rect.y(), pixmap)
-##		if self.columnSingle.get('valign') in ('top',None):
-		offsetTop = self.columnSingle.get('offsetTop', 3)
-		offsetLeft = self.columnSingle.get('offsetLeft', 3)
-		left = (option.rect.width() - pixmap.rect().width()) / 2 + option.rect.x() + offsetLeft
-		top = option.rect.y() + offsetTop
+	def _paintIcon(self, pixmap, option, painter):# 2.6.5 gridCheckBox
+		if isinstance(pixmap, basestring):
+			pixmap = QtGui.QPixmap(pixmap)
 
-##		else:
-##			# valign center
-##			left = (option.rect.width() - pixmap.rect().width()) / 2 + option.rect.x()
-##			top  = (option.rect.height() - pixmap.rect().height()) / 2 + option.rect.y()
+		# Aligned center
+		##left = (option.rect.width() - pixmap.rect().width()) / 2 + option.rect.x()
+		##top  = (option.rect.height() - pixmap.rect().height()) / 2 + option.rect.y()
+
+		# Aligned top/middle
+		left = ((option.rect.width() - pixmap.rect().width())
+		        / 2 + option.rect.x() + self.columnSingle.get('offsetLeft', 3))
+		top = option.rect.y() + self.columnSingle.get('offsetTop', 3)
 		painter.drawPixmap(left, top, pixmap)
+
 
 
 	def sizeHint(self, option, index):
@@ -807,21 +803,22 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 		                    self.totalHeight + addHeight)
 
 
-
+#import qshot.ui.icons_gui.gui_qrc
 
 class CheckBoxDelegate(ImageDelegate):
-	iconOn  = qicons.gui.cb_checked
-	iconOff = qicons.gui.cb_unchecked
-	if 'qshot-dev' in __file__: # 2.6.5 gridCheckBox
-		iconOn  = qicons.gui.cb_checked
-		iconOff = qicons.gui.cb_unchecked
-		iconHoverOn  = qicons.gui.cb_checked_hover
-		iconHoverOff = qicons.gui.cb_unchecked_hover
+	#iconOn  = qicons.gui.cb_checked
+	#iconOff = qicons.gui.cb_unchecked
+	if CONFIG.SINGLECLICK_CHECKBOX: # 2.6.5 gridCheckBox
+		#iconOn  = QtGui.QPixmap(':/icons/checkBox/checked.png')
+		iconOn  = qicons.gui_checkboxes.checked.QPixmap
+		iconOff = qicons.gui_checkboxes.unchecked.QPixmap
+		iconHoverOn  = qicons.gui_checkboxes.checked_hover.QPixmap
+		iconHoverOff = qicons.gui_checkboxes.unchecked_hover.QPixmap
 	else:
 		iconOn  = qicons.gui.checkbox_dark_on
 		iconOff = qicons.gui.checkbox_dark_off
 
-	if 'qshot-dev' in __file__: # 2.6.5 gridCheckBox
+	if CONFIG.SINGLECLICK_CHECKBOX: # 2.6.5 gridCheckBox
 		def paint(self, painter, option, index):
 			shame.checkBoxDelegatePaint(self, painter, option, index, CheckBoxDelegate)
 	else:

@@ -60,6 +60,7 @@ TAB_NAVIGATION = True
 SHOW_DUPE_BUTTON = True
 CRASH_BANG_BOOM = _socket.gethostname().lower() in ('knut','stasjon70','stasjon50')
 SHOW_GRID_FOCUS = False
+SINGLECLICK_CHECKBOX = False
 
 # debug and beta settings
 RAISE_ON_THUMBNAIL_FAIL = False

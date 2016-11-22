@@ -136,7 +136,6 @@ class DragDropMixin(QtCore.QObject):
 	def _mousePressEvent(self, event):
 		'''Start drag and drop operation.'''
 		# # PySide fix: slots are overridden on QTreeView/QListView classes, which call this
-
 		indexAt = self.indexAt(event.pos())
 		itemAt = indexAt.internalPointer()
 		selectedIndexes = self.getSelectedIndexes('DragDropMixin._mousePressEvent')
@@ -204,28 +203,29 @@ class DragDropMixin(QtCore.QObject):
 
 			itemAt = indexAt.internalPointer()
 			dataAt = itemAt and itemAt.itemData[indexAt.column()] or None # 2.6.5 gridCheckBox
+			if dataAt and not isinstance(dataAt, dict):
+				if dataAt._columnConfig.datatype=='bool': # 2.6.5 gridCheckBox
+					# Todo: Having to emit dataChanged constantly while hovering
+					# checkbox columns - otherwise, cell may not refresh when mouse leaves hover area
+					self.model().dataChanged.emit(indexAt, indexAt)
 
-			if dataAt and dataAt._columnConfig.datatype=='bool': # 2.6.5 gridCheckBox
-				# Todo: Having to emit dataChanged constantly while hovering
-				# checkbox columns - otherwise, cell may not refresh when mouse leaves hover area
-				self.model().dataChanged.emit(indexAt, indexAt)
-
-			if self.isDraggable(event, indexAt, itemAt):
-				if self.isInDragArea(indexAt):
-					self.setCursor(Qt.OpenHandCursor)
+				if self.isDraggable(event, indexAt, itemAt):
+					# If currently selected cell can be dragged
+					if self.isInDragArea(indexAt):
+						self.setCursor(Qt.OpenHandCursor)
+					else:
+						self.setCursor(Qt.ArrowCursor) # todo: restore whichever cursor was showing
 				else:
 					self.setCursor(Qt.ArrowCursor) # todo: restore whichever cursor was showing
-			else:
-				self.setCursor(Qt.ArrowCursor) # todo: restore whichever cursor was showing
 
-			self.underCursor['index'] = indexAt
-			self.underCursor['data'] = dataAt
-##			print (indexAt.row(),indexAt.column())
+				self.underCursor['index'] = indexAt
+				self.underCursor['data'] = dataAt
+	##			print (indexAt.row(),indexAt.column())
 
-			# Emit dataChanged, so that the filmstrip updates (perhaps we can use repaint?)
-			if dataAt.__class__.__name__=='FilmStripCell'\
-			   or isinstance(self, ListView):
-				self.model().dataChanged.emit(indexAt, indexAt)
+				# Emit dataChanged, so that the filmstrip updates (perhaps we can use repaint?)
+				if dataAt.__class__.__name__=='FilmStripCell'\
+			       or isinstance(self, ListView):
+					self.model().dataChanged.emit(indexAt, indexAt)
 
 		if self.resizingColumns:
 			self._updateThumbnailSize()
@@ -838,6 +838,19 @@ class ViewBase(DragDropMixin):
 
 		def focusOutEvent(self, event):
 			self.setStyleSheet('{focused}{noFocus}'.format(**self._styleSheets))
+	else:
+		def focusInEvent(self, event):
+			if 'qshot-dev' in __file__:
+				self.setStyleSheet('{focused}{header}'.format(**self._styleSheets))
+			# 0: Not focused, 1: focused, 2: set after first mousePress
+			self._focused = 1
+
+		def focusOutEvent(self, event):
+			if 'qshot-dev' in __file__:
+				self.setStyleSheet('{focused}{noFocus}'.format(**self._styleSheets))
+			# 0: Not focused, 1: focused, 2: set after first mousePress
+			self._focused = 0
+
 
 	def _emitDelayedSignal(self):
 		self.__debug('')
@@ -865,7 +878,12 @@ class ViewBase(DragDropMixin):
 
 		# 2.6.5 gridCheckBox
 		# possible bug: What happens if releasing a drop
-		shame.checBox_view_mouseReleaseEvent(self, event, indexes)
+		if qshotConfig.SINGLECLICK_CHECKBOX and self._focused==2:
+			# Don't activate checkBoxes if this is after the first click that focuses the grid
+			shame.checBox_view_mouseReleaseEvent(self, event, indexes)
+
+		# 0: Not focused, 1: focused, 2: set after first mousePress
+		self._focused = 2
 
 		#print selected != self.selectedRowsOnMouseDown, selected, self.selectedRowsOnMouseDown
 		#print selected != self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT, selected, self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT
