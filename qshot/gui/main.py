@@ -253,7 +253,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 	# Calling _afterShow() will initiate loading of pages. This may fail, but
 	# we still want to actually show the window, so raise afterwards
-	@qshot.swallow
+	@qshot.catch_errors
 	def show(self):
 		self._log.debug('')
 		if hasattr(self, 'DATABASE_ERROR'):
@@ -261,7 +261,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self._beforeShow()
 		self._shown =  False
 		self.showNormal()
-		self._shown = True # 2.6.5
+		self._shown = True # 2.6.5x
 		self._afterShow()
 
 

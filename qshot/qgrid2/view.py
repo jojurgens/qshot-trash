@@ -33,6 +33,7 @@ import qshot.config as qshotConfig
 from qshot.lib.dicts import sdict
 import qshot.qt.darkscheme
 import qshot.qt.tank.debug as qtdb
+import qshot._shameful_hacks as shame
 
 import menus
 import delegates

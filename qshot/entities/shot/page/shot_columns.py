@@ -38,8 +38,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		SM = 'solan' in projectname or 'hakkebakke' in projectname
 
 		self._columns_config = [
-#		    ('cut_duration',      'Frames',     'int',     True,    {'align': 'right',
-		    ('hack',              '.',          'str',     False,   {'width':15, 'hidden':True, 'private':True}),
+		    (' ',                  '.',          'str',     False,   {'width':15, 'hidden':True, 'private':True}),
 		    FilmStripColumn(gridConfig=gridConfig, width=128),
 
 		    ('id',                'Database Id','int',      False,  {'hidden': True,
@@ -214,19 +213,17 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			columns_by_name  = self.columns_by_name
 			import qshot.gui.pages.details_widgets as det
 			contextmenus = {
-			    'sm_mattepaint':   det.AssetContextMenu ,
-	            'sm_passes':       det.AssetContextMenu ,
-			    'time_of_day':     det.AssetContextMenu ,
-			    #'sm_breakdown_status': det.AssetContextMenu,
-			    #'lut':             det.AssetContextMenu,
-			    #'sm_prop_anim':    det.AssetContextMenu,
-	            'location':        det.AssetContextMenu ,
+			    'sm_mattepaint':   det.AssetContextMenu,
+	            'sm_passes':       det.AssetContextMenu,
+			    'time_of_day':     det.AssetContextMenu,
+	            'location':        det.AssetContextMenu,
 			}
 
 			for code, col in columns_by_name.items():
 				if not columns_by_name[code].get('cellContextMenu')\
 				   and contextmenus.get(code):
 					columns_by_name[code]['cellContextMenu'] = contextmenus[code]
+
 			columns_by_name['dialogue']['textColor'] = Color2((245,240,197))
 			columns_by_name['dialogue_english']['textColor'] = Color2((245,240,197))
 
@@ -287,12 +284,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			                              'width': 50}])
 
 
-	def _add_sm_columns(self, SM, SOLAN2, projectname): #
-		for char in CONFIG.SOLAN3_PUPPET_COUNT:
-			self._columns_config.append([char, char, 'bool', False,
-			                             {'columnGroup': 'Puppets',
-			                              'cellDelegateClass': AssetCheckBoxDelegate,
-			                              'width': 30}])
+	def _add_sm_columns(self, SM, SOLAN2, projectname):
 		S12H = projectname in ('solan','solan2','hakkebakke')
 
 		"""Add columns that are only used on stop motion projects"""
@@ -328,10 +320,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			    'sm_passes': 'Extra Layers'}.get(code, name)
 
 			datatype = ['str','bool'][code.startswith('vfx_')]
-
-			##cellClass = [None, ListOfThings][code in
-			##                                 ('sm_prop_anim', 'sm_prop_special', 'sm_puppet')]
-
 			self._columns_config.append([code, name, datatype, True,
 			                             {'private': not SM,
 			                              'hidden': True,
@@ -636,40 +624,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 ##					col['tooltip'] = cnf.CONFIG['f_'+code].get('help', '')
 
 
-
-
-
-
-class ListOfThings(qgrid_data.Cell):
-
-	def setCellData(self):
-		tm = time.time()
-		super(ListOfThings, self).setCellData()
-
-		#self.value = self._rowSourceData.get(self._columnConfig.code)
-		#self.value = sourcedata
-		if self.value:
-			#self.value_sort = str(self.value)
-			self.value_display = ', '.join([x.strip() for x in self.value.split('\n') if x])
-			self.value_edit = self.value_display +', '
-		else:
-			#self.value_sort = 'zzzzzz'
-			self.value_edit = self.value_display = ''
-
-		self.value_edit = self.value_display
-		self._cellTime = time.time()-tm
-
-	def validate(self, value):
-		if value:
-			value = '\n'.join([x.strip() for x in value.split(',') if x])
-		return True, value, ''
-
-
 class AssetCheckBoxDelegate(qgrid_delegates.CheckBoxDelegate):
 	iconOn  = qicons.gui.checkbox_12_grey
 	iconOff = qicons.gui.transparent
-
-
 
 if __name__=='__main__':
 	from qshot.qt import QtGui

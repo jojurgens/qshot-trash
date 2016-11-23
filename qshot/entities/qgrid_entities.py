@@ -554,3 +554,30 @@ class AnimDaysCell(qgrid_data.Cell):
 		self.value_display = self.value_grouping = '%s d' % round(self.value, 1)
 		self.value_sort = self.value
 		self._cellTime = time.time()-tm
+
+
+
+
+class __ListOfThings(qgrid_data.Cell):
+
+	def setCellData(self):
+		tm = time.time()
+		super(ListOfThings, self).setCellData()
+
+		#self.value = self._rowSourceData.get(self._columnConfig.code)
+		#self.value = sourcedata
+		if self.value:
+			#self.value_sort = str(self.value)
+			self.value_display = ', '.join([x.strip() for x in self.value.split('\n') if x])
+			self.value_edit = self.value_display +', '
+		else:
+			#self.value_sort = 'zzzzzz'
+			self.value_edit = self.value_display = ''
+
+		self.value_edit = self.value_display
+		self._cellTime = time.time()-tm
+
+	def validate(self, value):
+		if value:
+			value = '\n'.join([x.strip() for x in value.split(',') if x])
+		return True, value, ''

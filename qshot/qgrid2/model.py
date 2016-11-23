@@ -625,12 +625,9 @@ class TreeModel(_TreeModelCore):
 
 
 	def _initModel(self, columns, data, caller=''):
-		'''Rebuilds the model (self.rootItem and its children) when grouping changes
-		and buncha other stuff'''
+		'''Rebuilds the model (self.rootItem and its children) when the grouping changes'''
 		self.__debug('')
 		caller += 'Mod._initModel > '
-# self rows deprecated 9383983
-##-		self.rows = sdict()
 
 		self.DATA = data
 		self.COLUMNS = columns
@@ -717,7 +714,8 @@ class TreeModel(_TreeModelCore):
 			self.beforeSort.emit(numcol, order, _initial_sort)
 
 		if len(self.COLUMNS) <= numcol:
-			raise Exception('Cannot sort by column %i; column count is %s' % (numcol, len(self.COLUMNS)))
+			raise Exception('Cannot sort by column %i; column count is %s'\
+			                % (numcol, len(self.COLUMNS)))
 			numcol = 0
 
 		column = self.COLUMNS.get(numcol)
