@@ -296,7 +296,7 @@ class TripletexReader(object):
 ##				task_id = task_entry.id
 				currrent_values = {'worked': task_entry._curent_value_worked,
 				                   'remaining': task_entry._curent_value_remaining}
-				task_summaries.setdefault(task_entry.id, {'total_hours':0,
+				task_summaries.setdefault(task_entry.id, {'total_task_hours':0,
 				                                          'current_values': currrent_values,
 				                                          'id': task_entry.id,
 				                                          'link_type': task_entry.link_type,
@@ -314,7 +314,7 @@ class TripletexReader(object):
 			for task_timelog in tasksum_data['_task_timelogs']:
 				username = task_timelog._user['shortname']
 				tasksum_data['users'].setdefault(username, {'days': [],
-								                            'total_hours': 0,
+								                            'total_user_hours': 0,
 								                            'text':[]})
 				row_data = {'step':  task_timelog.step,
 							'user':  username,
@@ -326,10 +326,10 @@ class TripletexReader(object):
 				                              round(task_timelog.hours, ROUND)))}
 
 				tasksum_data['users'][username]['days'].append(row_data)
-				tasksum_data['users'][username]['total_hours'] += task_timelog.hours
+				tasksum_data['users'][username]['total_user_hours'] += task_timelog.hours
 				tasksum_data['days'].append(row_data)
 				tasksum_data['text'].append(row_data['text'])
-				tasksum_data['total_hours'] += task_timelog.hours
+				tasksum_data['total_task_hours'] += task_timelog.hours
 				del(task_timelog, username, row_data)
 			del(task_id, tasksum_data)
 
@@ -341,7 +341,7 @@ class TripletexReader(object):
 			                        code        = tasksum_data['_task_timelogs'][0]['code'],
 			                        id          = task_id,
 			                        link_type   = tasksum_data['link_type'],
-			                        total_hours = tasksum_data['total_hours'],
+			                        total_task_hours = tasksum_data['total_task_hours'],
 			                        users       = tasksum_data['users'],
 			                        days        = sorted(tasksum_data['days'],
 			                                             key=lambda x: x['date']),
@@ -371,7 +371,7 @@ class TripletexReader(object):
 		tasks_all = dict((x['id'],x) for x in self._tasks_by_name.values())
 		for tid, data in task_summaries.items(): # tid = task_summaries.keys()[0]; data = task_summaries[tid]
 			task = tasks_all.get(tid)
-			print task['code'], '-', round(data['summary']['total_hours'],0), 'h'
+			print task['code'], '-', round(data['summary']['total_task_hours'],0), 'h'
 			print '\t' + '\n\t'.join(data['summary']['text'])
 
 
@@ -756,7 +756,7 @@ class TaskData(sdict):
 			user_entry = {
 				'user':        username,
 				'actual_days': len(user_data['days']),
-				'days':        round(user_data['total_hours'] / HOURS_DAY, ROUND),
+				'days':        round(user_data['total_user_hours'] / HOURS_DAY, ROUND),
 				'start':       user_data['days'][0]['date'],
 				'end':         user_data['days'][-1]['date']
 			}
@@ -788,17 +788,17 @@ class TaskList(UserList):
 		rows = []
 		for task in self:
 ##			current_worked_days = task['current_values']['worked']
-			total_hours         = task['total_hours']
-			total_days          = round(total_hours / HOURS_DAY, ROUND)
-			change              = task['current_values']['worked'] != total_days
-##			change = round(current_worked_days * HOURS_DAY, ROUND) != round(total_hours, ROUND)
-##			change = round(current_worked_days * HOURS_DAY, ROUND) != round(total_hours, ROUND)
+			total_task_hours    = task['total_task_hours']
+			total_task_days     = round(total_task_hours / HOURS_DAY, ROUND)
+			change              = task['current_values']['worked'] != total_task_days
+##			change = round(current_worked_days * HOURS_DAY, ROUND) != round(total_task_hours, ROUND)
+##			change = round(current_worked_days * HOURS_DAY, ROUND) != round(total_task_hours, ROUND)
 			rows.append([task['code'],
 			             task['id'],
 			             ', '.join(task.users.keys()),
-			             round(total_hours, ROUND),
+			             round(total_task_hours, ROUND),
 			             task['current_values']['worked'],
-			             round(total_hours / HOURS_DAY, ROUND),
+			             round(total_task_hours / HOURS_DAY, ROUND),
 			             task['current_values']['remaining'],
 			             change])
 		rows = sorted(rows, key=lambda x: x[0])
@@ -821,9 +821,9 @@ class TaskList(UserList):
 	def changes(self):
 		tasks = []
 		for task in self:
-			total_hours         = task['total_hours']
-			total_days          = round(total_hours / HOURS_DAY, ROUND)
-			change              = task['current_values']['worked'] != total_days
+			total_task_hours    = task['total_task_hours']
+			total_task_days     = round(total_task_hours / HOURS_DAY, ROUND)
+			change              = task['current_values']['worked'] != total_task_days
 			if change:
 				tasks.append(task)
 		return TaskList(tasks)
@@ -942,9 +942,12 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='',
 			                      '__code': dbtask.code,
 						          'id': dbtask.id} # deprecate
 
-			# total_hours is the sum of all timelog entries per task
+
+			# `total_task_hours` is the sum of all `TimeLogEntry` instances per task,
 			# which gives us the total number of days worked on it
-			worked = round(txtask['total_hours'] / HOURS_DAY, ROUND)
+			worked = round(taskdata['total_task_hours'] / HOURS_DAY, ROUND)
+
+
 
 			if worked != dbtask.worked:
 ##				updates_text.append("{0:<20} Change 'worked' from {1} to {2}"\
