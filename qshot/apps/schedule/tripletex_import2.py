@@ -237,16 +237,18 @@ class TripletexReader(object):
 				# Ignore rows with no comment
 				self.logentries_ignored.append(row)
 			elif not any([row[NAME].lower().startswith(x) for x in NAME_CAN_START_WITH]):
-				# Ignore rows where the nActivity name doesnt start with ('asset','sequence','seq','shot','char:','prop:','set:')
+				# Ignore rows where the Activity name doesnt start with ('asset','sequence','seq','shot','char:','prop:','set:')
 				self.logentries_ignored.append(row)
 				del(row)
 			else:
+				# --------------------------------------------------------------
 				# Extract `TimeLogEntry` a by reading the comment.
 				# Each `TimeLogEntry` represents one TripleTask, and may contain
 				# entries for multiple entities:
 				logentry = TimeLogEntry(self._import_steps, self._tasks_by_name,
 								        self._entities,
 								        self._users, row, i+2)
+				# --------------------------------------------------------------
 				del(row)
 				if not logentry._step:
 					# Row that may match a qshot task, but not with one of
@@ -259,7 +261,7 @@ class TripletexReader(object):
 				del(logentry)
 
 		for logentry in self.logentries_resolved:
-			# split `TimeLogEntry` into separate task entries
+			# Split `TimeLogEntry` into separate task entries
 			logentry._task_entries = []
 			for task in logentry._tasks:
 				task_data = task.copy()
@@ -305,7 +307,8 @@ class TripletexReader(object):
 				                                          })
 
 				task_summaries[task_entry.id]['_task_timelogs'].append(task_entry)
-		del(task_timelog, task_entry)
+				del(task_entry, currrent_values)
+			del(task_timelog)
 
 		for task_id, tasksum_data in task_summaries.items():
 			for task_timelog in tasksum_data['_task_timelogs']:
@@ -344,6 +347,7 @@ class TripletexReader(object):
 			                                             key=lambda x: x['date']),
 			                        current_values = tasksum_data['current_values'])
 			tasks.append(task_summary)
+			del(task_id, tasksum_data, task_summary)
 		return tasks
 
 
@@ -430,19 +434,21 @@ class TripletexReader(object):
 
 
 
-def _get_tasks_from_db(entity_type_DEPRECATED, projectname): # bad mofo hack
+def _get_tasks_from_db(entity_type_DEPRECATED, projectname):
 	import qshot.api.db as db
-	tasks = db.execute(("SELECT id,code,step,link_type,"
-                        " worked AS _curent_value_worked,"
-                        " remaining AS _curent_value_remaining"
-                        " FROM Task"
-                        " WHERE projectname='%s'"
-                        " AND retired=0"
-                        " AND link_type IN ('Asset','Sequence')"
-                        " AND code = 'q003.0_anim'"
-                        " AND step!='stbrd_1'"
-                        " ORDER BY code")
-                       % (projectname))
+	querystr = ("SELECT id,code,step,link_type,"
+		        " worked AS _curent_value_worked,"
+		        " remaining AS _curent_value_remaining"
+		        " FROM Task"
+		        " WHERE projectname='%s'"
+		        " AND retired=0"
+		        " AND link_type IN ('Asset','Sequence')"
+		        " AND step!='stbrd_1'"
+		        " ORDER BY code") % projectname
+	if 'qshot-dev' in __file__:
+		querystr = querystr.replace('retired=0', "retired=0 AND task.code='q008.0_anim'")
+	tasks = db.execute(querystr)
+
 	task_linked_entities = []
 	for t in tasks:
 		task_linked_entities.append('_'.join(t['code'].split('_')[:-1]))
@@ -843,7 +849,8 @@ def set_seq_length():
 			seq.cut_duration = seq_length
 	m.Sequence.commit()
 
-def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_input_=False, print_changes=True):
+def update_db_tasks(entity_type, task_entries, commit=False, csv_path='',
+                    raw_input_=False, print_changes=True):
 	"""
 	Extract the relevant Tripletex entry for each shot's sequence. Each entry shows all
 	the hours worked and all the artists for each step on the sequence, and is
@@ -854,9 +861,15 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 	while the actual tasks are on a shot by shot basis. We should support both
 	sequence based and shot-based workflows at some point in the future
 	"""
-	if not commit:
+	options = {'commit': commit, 'csv_path': csv_path,
+	           'raw_input': raw_input_, 'print_changes': print_changes}
+	del(commit, csv_path, raw_input_, print_changes)
+
+	if not options['commit']:
 		import warnings
 		warnings.warn('commit is False, so no changes will be applied')
+
+	#---------------------------------------------------------------------------
 
 	UPDATES = {}
 	BATCH_UPDATES = {}
@@ -886,12 +899,14 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 ##			assert isinstance(steps, (list,tuple)), TypeError('steps should be list')
 
 ##	changes = {}
-##	# Fetch shots and tasks from database.
 ##	shots = api.find('Shot', project=projectname)
 ##	isinstance(shots, api.ShotList)
 ##	shots.fetch_tasks()
 
+	#---------------------------------------------------------------------------
+
 	task_ids = [x['id'] for x in task_entries]
+	# `task_entries` is dict of `TaskData` entries, keyed by dbtask id
 	task_entries = dict((x['id'],x) for x in task_entries)
 
 	if entity_type=='Asset':
@@ -926,15 +941,14 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 			UPDATES[dbtask.id] = {'entity_type': 'Task',
 			                      '__code': dbtask.code,
 						          'id': dbtask.id} # deprecate
-##			tasksum = task['metadata']
 
 			# total_hours is the sum of all timelog entries per task
 			# which gives us the total number of days worked on it
 			worked = round(txtask['total_hours'] / HOURS_DAY, ROUND)
 
 			if worked != dbtask.worked:
-				updates_text.append("{0:<20} Change 'worked' from {1} to {2}"\
-								    .format(dbtask.code+':', dbtask.worked, worked))
+##				updates_text.append("{0:<20} Change 'worked' from {1} to {2}"\
+##								    .format(dbtask.code+':', dbtask.worked, worked))
 				UPDATES[dbtask.id]['worked'] = worked # deprecate
 				ADD_BATCH(dbtask, 'worked', worked)
 				dbtask.worked = worked
@@ -954,7 +968,7 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 				bid_days = seq.cut_duration / 24 / SEC_PER_DAY.get(dbtask.step, 'anim')
 ##				updates_text.append("{0:<20} Set 'bid_days' to {1}" \
 ##			                        .format(dbtask.code+':', remaining))
-##				GODDAMN_PRINTING(updates_text[-1])
+##				_stupidprint(updates_text[-1])
 				if not dbtask.bid_days or round(dbtask.bid_days, 4) != round(bid_days, 4):
 					ADD_BATCH(dbtask, 'bid_days', bid_days)
 ##				dbtask.bid_days = bid_days
@@ -975,9 +989,8 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 				if round(dbtask.remaining, ROUND) != remaining:
 ##					updates_text.append("{0:<20} Change 'remaining' from {1} to {2}" \
 ##										.format(dbtask.code+':', dbtask.remaining, remaining))
-##					#GODDAMN_PRINTING('<Task %s>.remaining = %s' % (dbtask.code, )
-##					GODDAMN_PRINTING(updates_text[-1])
-					ADD_BATCH(dbtask, 'remaining', remaining)
+##					#_stupidprint('<Task %s>.remaining = %s' % (dbtask.code, )
+##					_stupidprint(updates_text[-1])
 					UPDATES[dbtask.id]['remaining'] = remaining # deprecate
 
 			metadata = {'total_hours': txtask['total_hours'],
@@ -1007,17 +1020,22 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 					print 'Wrong task name: %s - should be %s' % (dbtask.code,task_code)
 				changes[task_code] = step_changes
 
+
+
 	UPDATES = [x for x in UPDATES.values() if len(x)>2] # deprecate
+
 
 	updates_text = []
 	for key in sorted(BATCH_UPDATES.keys()):
 		for x in BATCH_UPDATES[key]['__text']:
 			updates_text.append(x)
 
+
 	if not updates_text:
 		print '\n' + '-'*80
 		print 'No changes to save on asset or sequence tasks'
-		if raw_input_ and not entity_type:
+		if options['raw_input'] and not entity_type:
+
 			copy_seq_to_shot('elias') # HACK
 			raw_input('Press Enter to quit')
 			sys.exit(0)
@@ -1045,10 +1063,11 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 				                  text = ('Exported from Tripletex %s - %i changes.'
 				                          % (date.strftime('%Y-%m-%d %H.%M.%S'),
 				                             len(updates_text))),
-				                  data = {'source': csv_path,
+				                  data = {'source': options['csv_path'],
 				                          'source_date': date,
 				                          'changes': updates_text})
 			activity.add_to_session()
+
 
 ##		result = db.batch_update2(UPDATES)
 		print '\n' + '-'*80
