@@ -158,6 +158,7 @@ class Cell(DictMixin):
 	_required_keys = ('backgroundColor','foregroundColor')
 	_pixmaps = {}
 	_setCellDataRefactor = False
+	__debug = register_logger(_LOGNAME+'.Cell').debug
 
 	def __init__(self,
 		         rowNum,
@@ -302,8 +303,9 @@ class Cell(DictMixin):
 		return thumbnail
 
 
-	def inject(self, value, model=None, highlight=False):
-		#self.__debug('')
+	def cellInject(self, value, model, highlight, log_inject):
+		if log_inject:
+			self.__debug('')
 		self.value = value
 		try:
 			self.setCellData(value) # if is task, hack clean up
