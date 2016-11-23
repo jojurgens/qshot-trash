@@ -1,3 +1,4 @@
+import sys
 import qshot
 from qshot.qt import QtGui,QtCore,Qt
 import qshot.qt.qthelpers as qth
@@ -15,8 +16,14 @@ class NukeActions(QtCore.QObject):
 		self.cleanup_files = None
 		self.parent_menu_entity_type = parent_menu_entity_type
 		self.DICT = self.__dict__
+		self.ERRORS = []
 
 	def build(self):
+		if not getattr(self, 'paths', None):
+			qth.makeAction(self.menu, 'Nuke Menu Error f0321', enabled=False)
+			self.ERRORS.append('missing self.paths')
+			return
+
 		if qshot.EXECUTABLE == 'nuke':
 			self.nukeCommands()
 		self.createOrLaunchComp()
@@ -33,6 +40,7 @@ class NukeActions(QtCore.QObject):
 		self.menu.addSeparator()
 
 
+	@qshot.swallow
 	def refresh(self, entity):
 		if entity['entity_type']=='Cut': # CutPage hack 38292
 			entity = entity['shot']
@@ -48,12 +56,7 @@ class NukeActions(QtCore.QObject):
 				entity = table.find_one(table.id==entity['id'], joinedload=['shot'])
 				self.shot = entity.shot.extract()
 
-		try:
-			self.paths = take_paths.get_paths(**self.shot)
-		except Exception as err:
-			qth.makeAction(self.menu,
-			               "Error 38382: "+repr(err), enabled=False)
-			return
+		self.paths = take_paths.get_paths(**self.shot)
 
 		self.comp_files, self.cleanup_files = [], []
 		self.comp_dir_exists = self.paths['comp_dir'].exists()
@@ -61,6 +64,7 @@ class NukeActions(QtCore.QObject):
 		if self.comp_dir_exists: # 2016-02-15 - fix stupid old Solan hack - from now on comp files MUST be named comp
 			self.comp_files    = self.paths['comp_dir'].files('*_comp*.nk')
 			self.cleanup_files = self.paths['comp_dir'].files('*_cleanup*.nk')
+
 
 	def createOrLaunchComp(self):
 		label = 'Launch Nuke Comp'
@@ -181,7 +185,13 @@ class NukeActions(QtCore.QObject):
 ##	                            QtGui.QMessageBox.No)
 ##		if reply==QtGui.QMessageBox.No:
 ##			return
-		nukefile = create_nuke_files(step, self.shot, **args)
+		try:
+			nukefile = create_nuke_files(step, self.shot, **args)
+		except Exception as err:
+			QtGui.QMessageBox.create(self, 'Error', repr(err),
+			                         QtGui.QMessageBox.Ok)
+			raise type(err), err, sys.exc_info()[2]
+
 		launch_nukefile(nukefile, nuke_version=args['nuke_version'],
 		                nukeX=args['nukeX'], assist=args['assist'])
 
@@ -276,5 +286,6 @@ def buildMenu(parent, shot, subMenu=False):
 	else:
 		nukeMenu = parent
 	nukeMenu._nukeActions = NukeActions(nukeMenu, 'Shot')
-	nukeMenu._nukeActions.refresh(shot)
-	nukeMenu._nukeActions.build()
+	if not nukeMenu._nukeActions.ERRORS:
+		nukeMenu._nukeActions.refresh(shot)
+		nukeMenu._nukeActions.build()
