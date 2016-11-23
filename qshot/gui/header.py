@@ -799,6 +799,8 @@ def _setupRestartWarning(window):
 		gui.restartButton.clicked.connect(lambda *x: window.restart())
 		gui.restartDismissButton.clicked.connect(lambda *x: gui.restartWarningWidget.hide())
 	# --------------------------------------------------------------------------
+
+	# disable VersionCheckThread until tomorrow
 	window._checkVersionThread = VersionCheckThread(window)
-	window._checkVersionThread.showUpdateWarning.connect(showUpdateMessage)
-	window._checkVersionThread.start()
+##	window._checkVersionThread.showUpdateWarning.connect(showUpdateMessage)
+##	window._checkVersionThread.start()
