@@ -329,14 +329,13 @@ def checkBoxRect(view, rect): # 2.6.5 gridCheckBox
 
 
 def checkBoxDelegatePaint(self, painter, option, index, CheckBoxDelegate): # 2.6.5 gridCheckBox
-	data = index.internalPointer().itemData[index.column()]
-	icon = self.iconOff
+	item, cell = self.getData(index)
 	view = self.parent()
 	cbRect, cursorLocalPos, hovering = None, None, None
 	if (option.state & QtGui.QStyle.State_MouseOver):
-		underCursor = view.underCursor['index']
-		if (view.underCursor['index'].row(),
-		    view.underCursor['index'].column()) == (index.row(),index.column()):
+		underCursor = view._underCursor['index']
+		if (view._underCursor['index'].row(),
+		    view._underCursor['index'].column()) == (index.row(),index.column()):
 			cbRect, cursorLocalPos, hovering = checkBoxRect(view, option.rect)
 ##		#cursorLocalPos = self.parent().mapFromGlobal(QtGui.QCursor.pos())
 ##		#cursorLocalPos = QtCore.QPoint(cursorLocalPos.x(),
@@ -360,18 +359,19 @@ def checkBoxDelegatePaint(self, painter, option, index, CheckBoxDelegate): # 2.6
 ##	#mouseLocalX = self.parent().mapFromGlobal(QtGui.QCursor.pos()).x()
 ##	#print 'mus2', QtGui.QCursor.pos().x(), mouseLocalX
 
-	if data['value']:
+	icon = self.iconOff
+	if cell['value']:
 		if hovering:
-			icon = data._columnConfig.get('iconHoverOn', self.iconHoverOn)
+			icon = cell._columnConfig.get('iconHoverOn', self.iconHoverOn)
 		else:
-			icon = data._columnConfig.get('iconOn', self.iconOn)
+			icon = cell._columnConfig.get('iconOn', self.iconOn)
 	else:
 		if hovering:
-			icon = data._columnConfig.get('iconHoverOn', self.iconHoverOff)
+			icon = cell._columnConfig.get('iconHoverOn', self.iconHoverOff)
 		else:
-			icon = data._columnConfig.get('iconOff', self.iconOff)
+			icon = cell._columnConfig.get('iconOff', self.iconOff)
 
-	super(CheckBoxDelegate, self).paint(painter, option, index, data, icon)
+	super(CheckBoxDelegate, self)._paintIcon(icon, option, painter)
 
 	if hovering and _CHECKBOX_DEBUG:
 		painter.drawRect(cbRect)

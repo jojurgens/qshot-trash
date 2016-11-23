@@ -199,17 +199,29 @@ class _DragDropMixin(QtCore.QObject):
 		else:
 			self._super_mouseMoveEvent(event)
 			indexAt = self.indexAt(event.pos())
-			if not indexAt:
+			if not indexAt and 'qshot-dev' in __file_original__:
+				# event.pos OR cursor pos - isnt that completely pointless
+				raise Exception("indexAt = self.indexAt(self.cursor().pos())")
+			elif not indexAt:
 				indexAt = self.indexAt(self.cursor().pos())
 			if not indexAt:
 				return
+
 			itemAt = indexAt.internalPointer()
+			dataAt = itemAt.getRowCell(indexAt.column())
+
+			if dataAt and not isinstance(dataAt, dict):
+				if dataAt._columnConfig.datatype=='bool': # 2.6.5 gridCheckBox
+					# Todo: Having to emit dataChanged constantly while hovering
+					# checkbox columns - otherwise, cell may not refresh when mouse leaves hover area
+					self.model().dataChanged.emit(indexAt, indexAt)
 
 			# deprecated in dev branch
 			#def restoreCursor():
 			#	if hasattr(self, '_currentCursor'):
 			#		if self.cursor() != self._currentCursor:
 			#			self.setCursor(self._currentCursor)
+
 			if self.isDraggable(event, indexAt, itemAt):
 				if self.isInDragArea(indexAt):
 					self._currentCursor = self.cursor()
@@ -225,7 +237,6 @@ class _DragDropMixin(QtCore.QObject):
 				self._underCursor['index'] = indexAt
 				self._underCursor['data'] = None
 			else:
-				dataAt = itemAt.getRowCell(indexAt.column())
 				# Emit dataChanged, so that the filmstrip updates (perhaps we can use repaint?)
 				if dataAt.__class__.__name__=='FilmStripCell':
 					self.model().dataChanged.emit(indexAt, indexAt)
@@ -876,6 +887,14 @@ class _ViewBase(_DragDropMixin):
 	def _mouseReleaseEvent(self, event): # knut 14 apr removed
 		indexes = self.getSelectedIndexes()
 		selected = [idx.row() for idx in indexes]
+		# 2.6.5 gridCheckBox
+		# possible bug: What happens if releasing a drop
+		if qshotConfig.SINGLECLICK_CHECKBOX and self._focused==2:
+			# Don't activate checkBoxes if this is after the first click that focuses the grid
+			shame.checBox_view_mouseReleaseEvent(self, event, indexes)
+
+		# 0: Not focused, 1: focused, 2: set after first mousePress
+		self._focused = 2
 ##		print selected != self._selectedRowsOnMouseDown, selected, self._selectedRowsOnMouseDown
 ##		print selected != self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT, selected, self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT
 		if selected == self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT:
@@ -893,6 +912,16 @@ class _ViewBase(_DragDropMixin):
 		if hasattr(self, 'stopDrag'): # if inheriting DragDrop_mixin
 			self.stopDrag()
 		self._super_mouseReleaseEvent(event)
+	"""
+	knut 14 apr removed
+	def _setDragState(self, mouseDown=-1, indexAt=-1, isDragging=-1):
+		if mouseDown != -1:
+			self._drag['mouseDown'] = mouseDown
+		if indexAt != -1:
+			self._drag['indexAt'] = indexAt
+		if isDragging != -1:
+			self._drag['isDragging'] = isDragging
+	"""
 
 
 	def eventFilter(self, widget, event):
@@ -1282,7 +1311,7 @@ class _TreeViewHeader(QtGui.QHeaderView):
 		indexAt = self.logicalIndexAt(event.pos())
 		if SIGNALS:
 			self.signal_clickedSection.emit(indexAt,
-				                   self.model().headerData(indexAt, Qt.Horizontal))
+			                                self.model().headerData(indexAt, Qt.Horizontal))
 
 	if _CUSTOM_HEADER:
 		def paintSection(self, painter, rect, logicalIndex):

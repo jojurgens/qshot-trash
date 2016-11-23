@@ -28,6 +28,7 @@ from qshot.qt.color import Color2
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.configg.gui as guiConfig
+import qshot._shameful_hacks as shame
 
 from _import_modules import *
 from delegates_base import BaseDelegate, GridDelegate
@@ -175,7 +176,7 @@ class HtmlDelegate(BaseDelegate):
 
 		doc = QtGui.QTextDocument(self)
 		self._qTextDoumentsCount += 1
-		if self._qTextDoumentsCount % 100 == 0:
+		if self._qTextDoumentsCount % 1000 == 0:
 			print '__paintText_Qdoc', cell._columnConfig.code, self._qTextDoumentsCount
 
 		doc.setDefaultFont(option.font)

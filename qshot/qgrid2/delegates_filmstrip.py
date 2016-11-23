@@ -626,24 +626,19 @@ class ImageDelegate(BaseDelegate):
 			self.paintText(painter, option, index, cell, None, '#-21')
 		# /end fastgrid-----------------------------------------------------------------
 
-	def _paintIcon(self, pth, option, painter):
-		pixmap = QtGui.QPixmap(pth)
-		# TODO: icon rezize
 
-# JUST ALIGN TOP AND BE DONE WITH IT 2014-09-13
-##		# align middle
-##		# painter.drawPixmap((option.rect.width() - pixmap.rect().width()) / 2 + option.rect.x(),
-##		#                   (option.rect.height() - pixmap.rect().height()) / 2 + option.rect.y(), pixmap)
-##		if self.columnSingle.get('valign') in ('top',None):
-		offsetTop = self.columnSingle.get('offsetTop', 3)
-		offsetLeft = self.columnSingle.get('offsetLeft', 3)
-		left = (option.rect.width() - pixmap.rect().width()) / 2 + option.rect.x() + offsetLeft
-		top = option.rect.y() + offsetTop
+	def _paintIcon(self, pixmap, option, painter):# 2.6.5 gridCheckBox
+		if isinstance(pixmap, basestring):
+			pixmap = QtGui.QPixmap(pixmap)
 
-##		else:
-##			# valign center
-##			left = (option.rect.width() - pixmap.rect().width()) / 2 + option.rect.x()
-##			top  = (option.rect.height() - pixmap.rect().height()) / 2 + option.rect.y()
+		# Aligned center
+		##left = (option.rect.width() - pixmap.rect().width()) / 2 + option.rect.x()
+		##top  = (option.rect.height() - pixmap.rect().height()) / 2 + option.rect.y()
+
+		# Aligned top/middle
+		left = ((option.rect.width() - pixmap.rect().width())
+		        / 2 + option.rect.x() + self.columnSingle.get('offsetLeft', 3))
+		top = option.rect.y() + self.columnSingle.get('offsetTop', 3)
 		painter.drawPixmap(left, top, pixmap)
 
 
