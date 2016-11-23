@@ -109,6 +109,7 @@ TIMING_DELEGATES = {
         'paint_days_remaining': 0,
         'paint_dates': 0,
         'paint-1a':0,
+        'paint-1b setCellData': 0,
         'paint-1b':0,
         'paint-1c':0,
         'paint-2 paintBackground':0,

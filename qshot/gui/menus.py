@@ -115,7 +115,7 @@ class ViewContextMenu(QtGui.QMenu):
 			if self.first.sourcedata['entity_type'] in ('Asset', 'User', 'Shot', 'Take'):
 				self.makeAction('Edit Tags...', # show tag edit gui
 				                lambda *x: self.show_multi_edit_gui('tags', 'tagstr'),
-				                icon=qicons2.qshot.Tag)
+				                icon = qicons2.qshot.Tag)
 		elif conf.datatype == 'bool' and conf.editable:
 			import qshot.ui.icons_gui.gui_qrc
 			self.makeAction('Check',# % conf.nicename,

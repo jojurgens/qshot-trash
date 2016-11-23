@@ -139,11 +139,6 @@ class CheckBoxCombo(QComboBox):
 			self.view().clicked.connect(
 			    lambda QModelIndex: self.onClicked(QModelIndex, 'self.view.clicked'))
 
-			def fisk(mid):
-				print 'CURRENT INDEX CHANGED', mid
-			self.currentIndexChanged.connect(fisk)
-
-
 		self.view().tabKeyPressed.connect(self.onTabKeyPressed)
 		self.view().enterKeyPressed.connect(self.onEnterKey)
 		self.view().hideView.connect(self.onViewHide)

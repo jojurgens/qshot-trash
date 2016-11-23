@@ -173,12 +173,14 @@ def get_paths(projectname = '',
 	args['hostname'] = hostname
 	args['shotname'] = shotname
 
-# qvisten naming convention
+	# qvisten naming convention
 	# - todo: setting for whether to split shotname
 	args['seq-name']       = seqname.replace('.','-')
 	args['seqname']        = seqname.replace('-','.')
 
-	if shotname: # failwhale if shot named wrong
+	# Get the shot's shortname. This will fail if the shot is named incorrectly.
+	# Perhapos we should allow that and just skip the shortname then?
+	if shotname:
 		args['shot_shortname'] = shotname.replace('.','-').split('_')[1]
 		args['scene_name']     = '{seq-name}_{shot_shortname}'.format(**args)
 	else:

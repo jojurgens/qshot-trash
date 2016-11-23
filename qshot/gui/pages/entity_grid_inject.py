@@ -277,6 +277,7 @@ class GridInject(object):
 					if colname=='sec_per_day':
 						if row.get('anim_days'):
 							row.get('anim_days').clear()
+
 					for c in self.columns().getColumnNames():
 						if c in entity and c in record\
 						   and entity[c] != record[c]:

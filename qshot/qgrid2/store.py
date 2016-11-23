@@ -429,7 +429,9 @@ class GroupingStore(object):
 				'seconds': seconds,
 			}
 			entitiesInGroup = [x.itemRowSourceData for x in childItems]
-			groupColSummary.update(shame.doGroupColSummary(columnNames, entitiesInGroup))
+			groupSummaryData = shame.doGroupColSummary(columnNames, entitiesInGroup)
+			if groupSummaryData:
+				groupColSummary.update(shame.doGroupColSummary(columnNames, entitiesInGroup))
 
 			groupCellData = {
 				'isGroupingRow': True,

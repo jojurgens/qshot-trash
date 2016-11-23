@@ -275,7 +275,7 @@ class Entity(_basebase):
 ##			    'custom_columns': getattr(self, '_custom_columns', [])}
 
 
-			
+
 	def __setattr__(self, key, value):
 		"""Monitor what attrs are set on object very strictly. This has no real
 		purpose - it's just to track which attrs are set until the api design
@@ -288,7 +288,9 @@ class Entity(_basebase):
 		   and key not in meta['extra_shitbang'] \
 		   and not key.startswith('Version>')\
 		   and key not in ('_fuckers','PATH','_path','_inject_debug_data',
-		                   'thumbnail', '_thumbnail', 'source_path', 'set'):
+		                   'thumbnail', '_thumbnail', 'source_path', 'set')\
+		   and key not in ['So','SoSu','Lu','LuSu','Re',
+		                   'Vi','ViSu','Wid','Plo','Em']:
 			print 'Entity.__setattr__', key
 		self.__dict__[key] = value
 
@@ -379,7 +381,10 @@ class Entity(_basebase):
 		#schema = self._schema
 		#keys = sorted(self.__dict__.keys())
 		for k in self._KoLuMnS:
-			yield (k, self.__dict__[k])
+			if k not in self.__dict__:
+				warnings.warn('key in _KoLuMnS but not in dict: %s' % k)
+			else:
+				yield (k, self.__dict__[k])
 
 	def __eq__(self, other):
 		"""Entity instances are considered to be equal if they are of same type and
@@ -879,7 +884,7 @@ class EntityList(_List_BaseClass, _basebase):
 		if self.__entity_class__ and map_to_entity:
 			for i, x in enumerate(self._raw):
 				if _qshot.QGRID_ENTITY:
-					if not isinstance(x, self.__entity_class__):					
+					if not isinstance(x, self.__entity_class__):
 						self._raw[i] = self.__entity_class__(x)
 ##				else:
 ##					x['_KoLuMnS'] = x.keys()
