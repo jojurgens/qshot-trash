@@ -873,29 +873,11 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='',
 
 	UPDATES = {}
 	BATCH_UPDATES = {}
+	ADD_BATCH_ENTRY = _add_batch_entry
 	updates_text = []
 	def GODDAMN_PRINTING(x):
 		print x
 
-	def ADD_BATCH(entity, column, value):
-		# Just set value straight away on entity
-		# We might want to use db.batch_update() later after the NEXT refactor
-		BATCH_UPDATES.setdefault((entity.entity_type, entity.id),
-	                             {'entity_type': entity.entity_type,
-	                              'id': entity.id,
-	                              '__record': entity,
-	                              '__entity_code': entity.code,
-	                              '__old_values':{},
-	                              '__text': []})
-		entry = BATCH_UPDATES[(entity.entity_type, entity.id)]
-		entry[column] = value
-		if column != '_metadata':
-			entry['__old_values'][column] = getattr(entity, column)
-			entry['__text'].append("{code:<20} Change '{column}' from {old} to {new}"\
-		                           .format(code = entity.code+':',
-		                                   column = column,
-		                                   old = getattr(entity, column),
-		                                   new = value))
 ##			assert isinstance(steps, (list,tuple)), TypeError('steps should be list')
 
 ##	changes = {}
@@ -953,8 +935,10 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='',
 ##				updates_text.append("{0:<20} Change 'worked' from {1} to {2}"\
 ##								    .format(dbtask.code+':', dbtask.worked, worked))
 				UPDATES[dbtask.id]['worked'] = worked # deprecate
-				ADD_BATCH(dbtask, 'worked', worked)
-				dbtask.worked = worked
+				ADD_BATCH_ENTRY(dbtask, 'worked', worked)
+				dbtask.worked = worked # shouldnt set this on task now
+
+
 
 ##			# On tasks that have no worked days, we should still have bid_days
 ##			# (initial/default number of days alotted to task).
@@ -972,9 +956,13 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='',
 ##				updates_text.append("{0:<20} Set 'bid_days' to {1}" \
 ##			                        .format(dbtask.code+':', remaining))
 ##				_stupidprint(updates_text[-1])
+
+
 				if not dbtask.bid_days or round(dbtask.bid_days, 4) != round(bid_days, 4):
-					ADD_BATCH(dbtask, 'bid_days', bid_days)
+					ADD_BATCH_ENTRY(dbtask, 'bid_days', bid_days)
 ##				dbtask.bid_days = bid_days
+
+
 			else:
 				bid_days = dbtask.bid_days
 
@@ -989,17 +977,22 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='',
 				# it will be marked as such in the gui
 				remaining = round((bid_days + days_adjust - worked), ROUND)
 
+
+
 				if round(dbtask.remaining, ROUND) != remaining:
 ##					updates_text.append("{0:<20} Change 'remaining' from {1} to {2}" \
 ##										.format(dbtask.code+':', dbtask.remaining, remaining))
 ##					#_stupidprint('<Task %s>.remaining = %s' % (dbtask.code, )
 ##					_stupidprint(updates_text[-1])
+					ADD_BATCH_ENTRY(dbtask, 'remaining', remaining)
 					UPDATES[dbtask.id]['remaining'] = remaining # deprecate
 
-			metadata = {'total_hours': txtask['total_hours'],
-						'days': txtask['days'],
-						'summary': txtask['summary']}
-			ADD_BATCH(dbtask, '_metadata', str(metadata))
+
+
+			metadata = {'total_hours': taskdata['total_task_hours'],
+						'days': taskdata['days'],
+						'summary': taskdata['summary']}
+			ADD_BATCH_ENTRY(dbtask, '_metadata', str(metadata))
 			dbtask._metadata = str(metadata)
 
 		else:
@@ -1086,6 +1079,32 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='',
 	else:
 		result = None
 	return BATCH_UPDATES
+
+
+def _add_batch_entry(entity, column, value):
+	# Just set value straight away on entity
+	# We might want to use db.batch_update() later after the NEXT refactor
+	BATCH_UPDATES.setdefault((entity.entity_type, entity.id),
+                             {'entity_type': entity.entity_type,
+                              'id': entity.id,
+                              '__record': entity,
+                              '__entity_code': entity.code,
+                              '__old_values':{},
+                              '__text': []})
+
+
+	entry = BATCH_UPDATES[(entity.entity_type, entity.id)]
+	entry[column] = value
+	if column != '_metadata':
+		entry['__old_values'][column] = getattr(entity, column)
+		entry['__text'].append("{code:<20} Change '{column}' from {old} to {new}"\
+	                           .format(code = entity.code+':',
+	                                   column = column,
+	                                   old = getattr(entity, column),
+	                                   new = value))
+
+
+#def update_sec_per_day(projectname):
 
 
 def copy_seq_to_shot(projectname, commit=True):
