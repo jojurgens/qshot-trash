@@ -588,13 +588,23 @@ class StatusBarContents(object):
 			def contextMenuEvent(self, event):
 				import qshot.qt.qthelpers as qth
 				menu = QtGui.QMenu(self)
-				action = qth.makeAction(menu, 'Move window', self.move_window)
+				action = qth.makeAction(menu, 'Copy', self.copyText)
+				action = qth.makeAction(menu, 'Move window', self.moveWindow)
 				menu.exec_(event.globalPos())
 
-			def move_window(self, *x):
+			def moveWindow(self, *x):
 				window = self.parent().parent()
 				window.move(50,50)
 				window.resize(666,666)
+
+			def copyText(self, *x):
+				text = self.text()
+				if '/' in text:
+					tokens = text.split('/')
+					tokens2 = tokens[1].split(' ')
+					text = tokens[0] + ' ' + ' '.join(tokens2[1:])
+				clipboard = QtGui.QApplication.clipboard()
+				clipboard.setText(text)
 
 
 		self.info_thingy = LabelWithMenu(self.daddy)
@@ -787,7 +797,7 @@ def _setupRestartWarning(window):
 					print "FUCKADIDDLEBOOM"
 					window.showUpdateWarning.emit()
 					break
-				time.sleep(600)
+				time.sleep(1)
 	# --------------------------------------------------------------------------
 	def showUpdateMessage():
 		if hasattr(window, 'RESTARTWARNING_SHOWN'):
@@ -802,5 +812,5 @@ def _setupRestartWarning(window):
 
 	# disable VersionCheckThread until tomorrow
 	window._checkVersionThread = VersionCheckThread(window)
-##	window._checkVersionThread.showUpdateWarning.connect(showUpdateMessage)
-##	window._checkVersionThread.start()
+	window._checkVersionThread.showUpdateWarning.connect(showUpdateMessage)
+	window._checkVersionThread.start()
