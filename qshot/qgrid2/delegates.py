@@ -175,7 +175,8 @@ class HtmlDelegate(BaseDelegate):
 
 		doc = QtGui.QTextDocument(self)
 		self._qTextDoumentsCount += 1
-		print '__paintText_Qdoc', cell._columnConfig.code, self._qTextDoumentsCount
+		if self._qTextDoumentsCount % 100 == 0:
+			print '__paintText_Qdoc', cell._columnConfig.code, self._qTextDoumentsCount
 
 		doc.setDefaultFont(option.font)
 
@@ -429,20 +430,33 @@ if BACKGROUND_IMAGE_LOAD:
 
 
 class CheckBoxDelegate(ImageDelegate):
-	iconOn  = qicons.gui.checkbox_dark_on
-	iconOff = qicons.gui.checkbox_dark_off
+	#iconOn  = qicons.gui.cb_checked
+	#iconOff = qicons.gui.cb_unchecked
+	if CONFIG.SINGLECLICK_CHECKBOX: # 2.6.5 gridCheckBox
+		#iconOn  = QtGui.QPixmap(':/icons/checkBox/checked.png')
+		iconOn  = qicons.gui_checkboxes.checked.QPixmap
+		iconOff = qicons.gui_checkboxes.unchecked.QPixmap
+		iconHoverOn  = qicons.gui_checkboxes.checked_hover.QPixmap
+		iconHoverOff = qicons.gui_checkboxes.unchecked_hover.QPixmap
+	else:
+		iconOn  = qicons.gui.checkbox_dark_on
+		iconOff = qicons.gui.checkbox_dark_off
 
-	def paint(self, painter, option, index):
-		item, cell = self.getData(index)
-		if item.isGroupingRow:
-			return self.paintGroupRow(painter, option, index, cell)
+	if CONFIG.SINGLECLICK_CHECKBOX: # 2.6.5 gridCheckBox
+		def paint(self, painter, option, index):
+			shame.checkBoxDelegatePaint(self, painter, option, index, CheckBoxDelegate)
+	else:
+		def paint(self, painter, option, index):
+			item, cell = self.getData(index)
+			if item.isGroupingRow:
+				return self.paintGroupRow(painter, option, index, cell)
 
-		icon = self.iconOff
-		if cell.value:
-			icon = cell._columnConfig.get('iconOn', self.iconOn)
-		else:
-			icon = cell._columnConfig.get('iconOff', self.iconOff)
-		super(CheckBoxDelegate, self).paint(painter, option, index, icon)
+			icon = self.iconOff
+			if cell.value:
+				icon = cell._columnConfig.get('iconOn', self.iconOn)
+			else:
+				icon = cell._columnConfig.get('iconOff', self.iconOff)
+			super(CheckBoxDelegate, self).paint(painter, option, index, icon)
 
 	def sizeHint(self, option, index):
 		item = index.internalPointer()
