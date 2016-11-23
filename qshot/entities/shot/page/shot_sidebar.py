@@ -606,7 +606,7 @@ class Box_SmShotData(Box_FilterRows):
 
 	def entries(self):
 		"""Config for what combos to show in box"""
-		if self._projectname=='elias':			
+		if self._projectname=='elias':
 			entries =  [
 				['sm_puppet',      'Chars',       ['contains','not_contains'],     self.dconfig.PUPPETS2, True]]
 		else:
@@ -666,9 +666,9 @@ class Box_SmShotData(Box_FilterRows):
 		self.textSearchCombo.setToolTip(tip)
 
 
-	def _build_tags_field(self, api_cache, project_id):	
+	def _build_tags_field(self, api_cache, project_id):
 		import qshot.api.cache as api_cache
-		tags = api_cache.Tags.get('Shot', self._project_id)	
+		tags = api_cache.Tags.get('Shot', self._project_id)
 		if CONFIG.CHECKABLE_TAGCOMBO:
 			tags = [{'code': t, 'id': t} for t in tags]
 			self.TAGS_2016 = self._buildComboWidget('tagstr', 'Tags', ['is','is_not'],
@@ -680,12 +680,12 @@ class Box_SmShotData(Box_FilterRows):
 			self._noLeaks.append(icon)
 			self.TAGS_2016.mainLayout.insertWidget(0, icon)
 			self.TAGS_2016.label.setFixedSize(50,15)
-	
+
 			APP = qshot._get_app_from_parent(self.parent()) # 2.6.5 tags
 			if APP:
 				APP.register_widget('Shot', project_id,
 					                'tagCombo', self.TAGS_2016)
-		else:	
+		else:
 			self.f_tagstr = self._build_comboBox(tags)
 			row = self._add_label_widget_pair('Tags', self.f_tagstr, True)
 			icon = QtGui.QPushButton('')
@@ -695,7 +695,7 @@ class Box_SmShotData(Box_FilterRows):
 			row.layout().insertWidget(0, icon)
 			row.label.setMinimumWidth(50)
 			row.label.setMaximumWidth(50)
-	
+
 			APP = qshot._get_app_from_parent(self.parent())
 			if APP:
 				APP.register_widget('Shot', project_id,

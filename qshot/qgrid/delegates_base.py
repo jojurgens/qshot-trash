@@ -231,7 +231,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			                                        readOnly = not self.editable)
 		else:
 			self.eeditor = editors.TextLineEditor(parent,
-			                                        readOnly = not self.editable)
+			                                      readOnly = not self.editable)
 
 			horizontalAlign = QtCore.Qt.AlignLeft
 			if self.columnSingle['datatype'] in ('float', 'int') \

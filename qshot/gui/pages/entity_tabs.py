@@ -6,7 +6,7 @@ __all__ = [ 'AssetfileTab' , 'EntityTab' , 'EntityTabWidget' , 'ExploreTab' ,
             'ProjectUsersTab' , 'Qt' , 'SeqTab_Linked_Assets' , 'ShotCardTab' , 'TabBar' ,
             'TearOffableTabWidget' , 'TornOffPanelWindow' ]
 
-import os, time
+import os, time, warnings
 # ------------------------------------------------------------------------------
 # set sys.path
 import imp
