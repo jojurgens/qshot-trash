@@ -469,6 +469,18 @@ def _get_users():
 	return users
 
 
+def _get_shots(projectname='elias'):
+	import qshot.sql.helpers as sqh
+	shotdata = sqh.execute(("SELECT code,sequence_id,sec_per_day,cut_duration"
+	                        " FROM Shot"
+	                        " WHERE projectname='%s' AND retired=0"
+	                        " ORDER BY code") % projectname)
+	shots = dict((x['sequence_id'], []) for x in shotdata)
+	for x in shotdata:
+		shots[x['sequence_id']].append(x)
+	return shots
+
+
 class TimeLogEntry(sdict):
 	"""
 	The original TripleTex entries (TripleTasks) look like this:
@@ -906,6 +918,11 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='',
 			                   joinedload=['shot','asset'],
 			                   precommit=False)
 
+	if any([x.sequence_id for x in db_tasks]):
+		shots = _get_shots()
+	del(task_ids,x)
+
+	#---------------------------------------------------------------------------
 
 ##		# Do separate query to fetch shots with tasks, to avoid a million subquerys
 ##		# Todo 1: Use Sqlalchemy eagerload through Task.sequence.shots
@@ -1035,22 +1052,24 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='',
 			copy_seq_to_shot('elias') # HACK
 			raw_input('Press Enter to quit')
 			sys.exit(0)
-		elif print_changes:
+
+		elif options['print_changes']:
 			print 'No changes to save'
 			return False
 	else:
-		if updates_text and print_changes: # metadata gets written no matter what, even if it hasnt changes
-			print 'CHANGES:' if commit else 'PREVIEW:'
+		if updates_text and options['print_changes']:
+			# Glitch: Metadata gets written no matter what, even if it doesn't have any changes
+			print 'CHANGES:' if options['commit'] else 'PREVIEW:'
 			print '\n'.join(updates_text)
 
-		if raw_input_ and not entity_type and updates_text:
+		if options['raw_input'] and not entity_type and updates_text:
 			print '\n' + '-'*80
 			raw_input('\nPress Enter to submit changes to database')
 
 
-	if BATCH_UPDATES and commit:
+	if BATCH_UPDATES and options['commit']:
 		if updates_text:
-			date = Path(csv_path).modified().datetime
+			date = Path(options['csv_path']).modified().datetime
 			activity = m.Activity(code = 'tripletex_update_task_'+date.strftime('%Y-%m-%d_%H.%M.%S'),
 				                  name = 'Tripletex update task',
 				                  group= 'tripletex_update',
