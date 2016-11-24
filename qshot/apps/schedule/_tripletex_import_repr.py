@@ -67,7 +67,7 @@ class ReaderRowsPreview(object):
 	  | ``min_date``  | str        | For example ``'2016-05-35'``                                    |
 	  | ``max_date``  | str        | For example ``'2016-05-35'``                                    |
 	"""
-	columns = ['line', 'uke',  'dato', 'date_pretty', '_user', '_step', 'total_hours', '_task', 'task_hours', '_wordstring']
+	columns = ['line', 'uke',  'dato', 'date_pretty', '_user', '_step', 'total_task_hours', '_task', 'task_hours', '_wordstring']
 	headers = ['Csv<br>Line', '<br>Week', '<br>Date', 'Date<br>Pretty', '<br>User',  '<br>Step', 'Total<br>Hours',   '<br>Task', 'Task<br>Hours', '<br>Tripletex Comment']
 
 	def __init__(self, data, order_by='date_newest', **filters):
@@ -150,7 +150,7 @@ class ReaderRowsPreview(object):
 					if k=='date_pretty':
 						date = dt.datetime.strptime(task['date'], '%Y-%m-%d')
 						entry.append(date.strftime('%a, %B %d'))
-					elif k=='total_hours':
+					elif k=='total_task_hours':
 						entry.append(round(total_hours, ROUND))
 					elif k=='task_hours':
 						entry.append(round(task_hours, ROUND))
@@ -220,7 +220,7 @@ def TaskData_repr(self):
 	from tripletex_import2 import ROUND
 	return "<_TaskData({code}:{id}) {usernames} - {num_days} days/{total_hours} hours at {address}>"\
            .format(code=self.code, id=self.id,
-                   total_hours = round(self.total_hours, ROUND),
+                   total_hours = round(self.total_task_hours, ROUND),
                    num_days = len(self.days),
                    usernames = ', '.join(self.users.keys()),
                    address = hex(id(self)).upper().replace('X', 'x'))
@@ -230,7 +230,7 @@ def TaskData_repr_html(self):
 	from tripletex_import2 import ROUND
 	text = ('<b>{code}</b> ({id}) - <br>{usernames} - {num_days} days/{total_hours} hours')\
         .format(code=self.code, id=self.id,
-                total_hours = round(self.total_hours, ROUND),
+                total_hours = round(self.total_task_hours, ROUND),
                 num_days = len(self.days),
                 usernames= ', '.join(self.users.keys()))
 	columns = ['date', 'user', 'hours', 'user_total', 'task_total']
@@ -241,7 +241,7 @@ def TaskData_repr_html(self):
 	                 day['user'],
 	                 round(day['hours'], ROUND),
 	                 round(user_entry['total_hours'], ROUND),
-	                 round(self.total_hours, ROUND)])
+	                 round(self.total_task_hours, ROUND)])
 
 	import jinja2
 	table = jinja2.Environment().from_string(qshot._ipython.LIST_TABLE_TEMPLATE)

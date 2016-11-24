@@ -172,7 +172,7 @@ import qshot.api.db as db
 import qshot.sql.model as m
 import qshot._ipython
 import qshot.config_tasks as config_tasks
-import _tripletex_import_repr
+import _tripletex_import_repr as tx_repr
 
 print r"""
   .-.     .-.     .-.     .-.     .-.     .-.     .-.     .-.     .-.     .-.
@@ -388,7 +388,7 @@ class TripletexReader(object):
 
 
 	def _repr_html_(self):
-		return _tripletex_import_repr.repr_tripletext_reader(self)
+		return tx_repr.repr_tripletext_reader(self)
 
 
 	def rows(self, order_by='date_newest',
@@ -405,7 +405,7 @@ class TripletexReader(object):
 			y,w,dow = dt.datetime.now().isocalendar() # DOW = day of week
 			filters['week'] = w
 
-		return _tripletex_import_repr.ReaderRowsPreview(self.logentries_resolved, **filters)
+		return tx_repr.ReaderRowsPreview(self.logentries_resolved, **filters)
 
 	def _warnings(self):
 		warns = []
@@ -800,10 +800,10 @@ class TaskData(sdict):
 ##		self.data = dict((k,v) for k,v in self.__dict__.items())
 
 	def __repr__(self):
-		return _tripletex_import_repr.TaskData_repr(self)
+		return tx_repr.TaskData_repr(self)
 
 	def _repr_html_(self):
-		return _tripletex_import_repr.TaskData_repr_html(self)
+		return tx_repr.TaskData_repr_html(self)
 
 
 class TaskList(UserList):
@@ -1118,7 +1118,7 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='',
 		m.Task.commit()
 	else:
 		result = None
-	return BATCH_UPDATES
+	#return BATCH_UPDATES
 
 
 def _add_batch_entry(entity, column, value, BATCH_UPDATES):
