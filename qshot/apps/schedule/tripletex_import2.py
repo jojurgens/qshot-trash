@@ -115,9 +115,11 @@ for row in reader:
     print '\t'.join(row)
 """
 # ------------------------------------------------------------------------------
-# CHANGE THE FOLLOWING IF TRIPLETEX CSV FORMAT CHANGES, AND HOPE FOR THE BEST
-# (this tells Python how to interpret the csv text)
-# Please read https://docs.python.org/2/library/csv.html#csv-fmt-params
+"""
+CHANGE THE FOLLOWING IF TRIPLETEX CSV FORMAT CHANGES, AND HOPE FOR THE BEST
+(this tells Python how to interpret the csv text)
+Please read https://docs.python.org/2/library/csv.html#csv-fmt-params
+"""
 csv.register_dialect('Tripletex', delimiter=';', quotechar='"')
 
 # tripletex column names. These may change at any point without warning!
@@ -131,7 +133,6 @@ DEFAULT_STEPS = ['anim','light','comp']
 HOURS_DAY     = 7.5
 SEC_PER_DAY = {'layout': 40,
                'anim': 5}
-#CSV_DIR       = 'C:/qvisten_pipeline/qshot-dev/qshot/apps/schedule/_testfiles'
 CSV_DIR       = 'S:/Schedule'
 RAW_INPUT     = 'qshot-dev' not in __file__
 ROUND = 2
@@ -174,8 +175,9 @@ import qshot.config_tasks as config_tasks
 import _tripletex_import_repr
 
 # ------------------------------------------------------------------------------
-# Check for duplicate tasks. Old Qshot bug
+
 if __name__=='__main__':
+	# Check for duplicate tasks. Old Qshot bug
 	check_dupes = db.execute(("SELECT COUNT(code), code, projectname FROM  task"
                               " WHERE projectname in ('elias','odd')"
                               " AND LINK_TYPE='Shot'"
@@ -201,14 +203,21 @@ class TripletexReader(object):
 		self._projectname = projectname
 		self._import_steps = steps or config_tasks.get_steps_all()
 		self._steps_in_csv = None
+
+		(self.logentries_resolved,
+		 self.logentries_unresolved,
+		 self.logentries_no_step,
+		 self.logentries_ignored,
+		 self._task_timelogs) = [], [], [], [], []
+
 		if not lazy:
 			self.read()
 
 
 	def read(self):
-		self._users = self._get_users()
+		self._users = _get_users()
 		(self._tasks_by_name, self._steps_in_csv, self._entities) = \
-			self._get_tasks_from_db('Shot', projectname=self._projectname)
+			_get_tasks_from_db('Shot', projectname=self._projectname)
 
 		with open(self._csv_path, 'rt') as f:
 			reader = csv.reader(f, dialect='Tripletex')
@@ -219,12 +228,6 @@ class TripletexReader(object):
 		self._rows = [dict(zip(headers, [x for x in row]))
 				      for row in raw_rows[1:] if row]
 		del(x, row, headers)
-
-		(self.logentries_resolved,
-		 self.logentries_unresolved,
-		 self.logentries_no_step,
-		 self.logentries_ignored,
-		 self._task_timelogs) = [], [], [], [], []
 
 		for i, row in enumerate(self._rows):
 			if [row[USER], row[DATE]] in IGNORE\
@@ -276,40 +279,6 @@ class TripletexReader(object):
 
 		tasks = self._make_summary()
 		self.tasks = TaskList(tasks)
-
-
-	def _get_tasks_from_db(self, entity_type_DEPRECATED, projectname): # bad mofo hack
-		import qshot.api.db as db
-		tasks = db.execute(("SELECT id,code,step,link_type,"
-		                    " worked AS _curent_value_worked,"
-		                    " remaining AS _curent_value_remaining"
-		                    " FROM Task"
-				            " WHERE projectname='%s'"
-				            " AND retired=0"
-		                    " AND link_type IN ('Asset','Sequence')"
-		                    " AND code = 'q003.0_anim'"
-		                    " AND step!='stbrd_1'"
-				            " ORDER BY code")
-				           % (projectname))
-		task_linked_entities = []
-		for t in tasks:
-			task_linked_entities.append('_'.join(t['code'].split('_')[:-1]))
-		task_linked_entities = sorted(set(task_linked_entities))
-		steps = list(set([x['step'] for x in tasks]))
-		tasks_by_name = dict((x['code'],x) for x in tasks)
-		#tasks_by_id   = dict((x['id'],x) for x in tasks)
-		return tasks_by_name, steps, task_linked_entities
-
-
-	def _get_users(self):
-		import qshot.sql.helpers as sqh
-		users = sqh.execute(("SELECT id,code,shortname,employee_id FROM User"
-				             " WHERE employee_id IS NOT NULL"
-				             " AND retired=0"
-				             " ORDER BY code"))
-		users = dict((x['employee_id'], x) for x in users)
-		return users
-
 
 	def _make_summary(self):
 		task_summaries = {}
@@ -452,6 +421,53 @@ class TripletexReader(object):
 		return self.tasks.shot_tasks()
 
 
+def _get_tasks_from_db(entity_type_DEPRECATED, projectname): # bad mofo hack
+	import qshot.api.db as db
+	querystr = ("SELECT id,code,step,link_type,"
+		        " worked AS _curent_value_worked,"
+		        " remaining AS _curent_value_remaining"
+		        " FROM Task"
+		        " WHERE projectname='%s'"
+		        " AND retired=0"
+		        " AND link_type IN ('Asset','Sequence')"
+		        " AND step!='stbrd_1'"
+		        " ORDER BY code") % projectname
+	#if 'qshot-dev' in __file__:
+	#	querystr = querystr.replace('retired=0', "retired=0 AND task.code='q008.0_anim'")
+	tasks = db.execute(querystr)
+
+	task_linked_entities = []
+	for t in tasks:
+		task_linked_entities.append('_'.join(t['code'].split('_')[:-1]))
+	task_linked_entities = sorted(set(task_linked_entities))
+	steps = list(set([x['step'] for x in tasks]))
+	tasks_by_name = dict((x['code'],x) for x in tasks)
+	##tasks_by_id   = dict((x['id'],x) for x in tasks)
+	return tasks_by_name, steps, task_linked_entities
+
+
+def _get_users():
+	import qshot.sql.helpers as sqh
+	users = sqh.execute(("SELECT id,code,shortname,employee_id FROM User"
+			             " WHERE employee_id IS NOT NULL"
+			             " AND retired=0"
+			             " ORDER BY code"))
+	users = dict((x['employee_id'], x) for x in users)
+	return users
+
+
+def _get_shots(projectname='elias'):
+	import qshot.sql.helpers as sqh
+	shotdata = sqh.execute(("SELECT code,sequence_id,sec_per_day,cut_duration"
+	                        " FROM Shot"
+	                        " WHERE projectname='%s' AND retired=0"
+	                        " ORDER BY code") % projectname)
+	shots = dict((x['sequence_id'], []) for x in shotdata)
+	for x in shotdata:
+		shots[x['sequence_id']].append(x)
+	return shots
+
+
 class TimeLogEntry(sdict):
 	"""
 	The original TripleTex entries (TripleTasks) look like this:
@@ -546,8 +562,8 @@ class TimeLogEntry(sdict):
 				else:
 					comment.append(chunk+',')
 
-		# Split comment by comma, look for entries with or without hours specified
-		# For example seq1,seq2 -  seq1:1, seq2:3 - and so on
+		# Split comment by comma, then look for entries with or without hours specified
+		# For example 'seq1,seq2' - or 'seq1:1, seq2:3' - and so on
 		entities_hours = {}
 		words = re.sub(' +',' ',''.join(comment).replace(',',' '))
 		words = [x.strip() for x in words.split(' ') if x]
@@ -558,29 +574,33 @@ class TimeLogEntry(sdict):
 			if ':' in w:
 				splat = [x.strip() for x in w.lower().split(':')]
 				if len(splat)==2:
+					# hours specified in comment - eg 'seq1:1, seq2:3'
 					entity, hours = splat
 				else:
 					print '*'*80
 					print 'WARNING'
-					print u"    Failed to parse comment entry '%s' in line %s. The comment will be ignored." % (x, self._row_number)
+					print (u"    Failed to parse comment entry '%s' in line %s."
+					       " The comment will be ignored.") % (x, self._row_number)
 					print '   ',self[NAME], '-', self[USER], '-', self[DATE]
 					print "    User comment: '%s'",self[COMMENT].strip()
-					#print '   ',splat
 					entity, hours = w, None
-					self._warnings.append(u"Failed to parse comment entry '%s' in line %s" % (x, self._row_number))
+					self._warnings.append(u"Failed to parse comment entry '%s' in line %s"
+					                      % (x, self._row_number))
 					print '*'*80
 			else:
+				# single entity mentioned in comment
 				entity, hours = w, None
 			if entity.endswith(self._step):
 				entity = entity.replace('_'+self._step, '')
 			if entity in task_linked_entities:
+				# Entity mentioned in comments found in list of db task entities
 				entities_hours[entity] = hours
 				self._words_resolved.append(w)
 			else:##if entity.lower() != self._step:
 				self._words_unresolved.append(w)
 				self._entities_unresolved.append(entity)
 
-		# Hhack to highlight unresolved words in Ipython table
+		# Hack to highlight unresolved words in Ipython table
 		self._wordstring = self._highlight_comment_words()
 
 		# Hook up tasks
@@ -793,13 +813,13 @@ class TaskList(UserList):
 		html = html.render(headers=columns, rows=rows)
 		return html
 
-	def write_csv(self):#, order_by='code'):
+	def write_csv(self, path=''):##, order_by='code'):
 		headers, rows = self._repr_html_(return_data=True)
 		text = [u'\t'.join(headers)]
 		for row in rows:
 			text.append(u'\t'.join(map(unicode, row)))
 		print u'\n'.join(text)
-		text
+		Path(path).write(u'\n'.join(text))
 
 	def changes(self):
 		tasks = []
@@ -832,7 +852,8 @@ def set_seq_length():
 			seq.cut_duration = seq_length
 	m.Sequence.commit()
 
-def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_input_=False, print_changes=True):
+def update_db_tasks(entity_type, task_entries, commit=False, csv_path='',
+                    raw_input_=False, print_changes=True):
 	"""
 	Extract the relevant Tripletex entry for each shot's sequence. Each entry shows all
 	the hours worked and all the artists for each step on the sequence, and is
@@ -843,35 +864,38 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 	while the actual tasks are on a shot by shot basis. We should support both
 	sequence based and shot-based workflows at some point in the future
 	"""
-	if not commit:
+	options = {'commit': commit, 'csv_path': csv_path,
+	           'raw_input': raw_input_, 'print_changes': print_changes}
+	del(commit, csv_path, raw_input_, print_changes)
+	if not options['commit']:
 		import warnings
 		warnings.warn('commit is False, so no changes will be applied')
 
 	UPDATES = {}
 	BATCH_UPDATES = {}
 	updates_text = []
-	def GODDAMN_PRINTING(x):
+	def _stupidprint(x):
 		print x
 
 	def ADD_BATCH(entity, column, value):
 		# just set value straight away on entity
 		# We might want to use db.batch_update() later after the NEXT refactor
 		BATCH_UPDATES.setdefault((entity.entity_type, entity.id),
-	                             {'entity_type': entity.entity_type,
-	                              'id': entity.id,
-	                              '__record': entity,
-	                              '__entity_code': entity.code,
-	                              '__old_values':{},
-	                              '__text': []})
+		                         {'entity_type': entity.entity_type,
+		                          'id': entity.id,
+		                          '__record': entity,
+		                          '__entity_code': entity.code,
+		                          '__old_values':{},
+		                          '__text': []})
 		entry = BATCH_UPDATES[(entity.entity_type, entity.id)]
 		entry[column] = value
 		if column != '_metadata':
 			entry['__old_values'][column] = getattr(entity, column)
 			entry['__text'].append("{code:<20} Change '{column}' from {old} to {new}"\
-		                           .format(code = entity.code+':',
-		                                   column = column,
-		                                   old = getattr(entity, column),
-		                                   new = value))
+			                       .format(code = entity.code+':',
+			                               column = column,
+			                               old = getattr(entity, column),
+			                               new = value))
 			# assert isinstance(steps, (list,tuple)), TypeError('steps should be list')
 
 ##	changes = {}
@@ -886,17 +910,21 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 	if entity_type=='Asset':
 		db_tasks = m.Task.find(m.Task.id.in_(task_ids),
 		                       m.Task.asset_id != None,
-			                   joinedload=['asset'],
-			                   precommit=False)
+		                       joinedload=['asset'],
+		                       precommit=False)
 	elif entity_type=='Sequence':
 		db_tasks = m.Task.find(m.Task.id.in_(task_ids),
 		                       m.Task.sequence_id != None,
-			                   joinedload=['shot'],
-			                   precommit=False)
+		                       joinedload=['shot'],
+		                       precommit=False)
 	else:
 		db_tasks = m.Task.find(m.Task.id.in_(task_ids),
-			                   joinedload=['shot','asset'],
-			                   precommit=False)
+		                       joinedload=['shot','asset'],
+		                       precommit=False)
+
+#	if any([x.sequence_id for x in db_tasks]):
+#		shots = _get_shots()
+#	del(task_ids,x)
 
 
 ##		# Do separate query to fetch shots with tasks, to avoid a million subquerys
@@ -909,21 +937,21 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 ##		#dict((x.id, x) for x in m.Task.find(m.Task.id.in_(task_ids)))
 
 	for dbtask in db_tasks: # ttask = tripletex_data.tasks[0]
-		txtask = task_entries.get(dbtask.id)
-		if txtask:
-##			GODDAMN_PRINTING(txtask)
+		taskdata = task_entries.get(dbtask.id)
+		if taskdata:
+##			_stupidprint(taskdata)
 			UPDATES[dbtask.id] = {'entity_type': 'Task',
 			                      '__code': dbtask.code,
-						          'id': dbtask.id} # deprecate
+			                      'id': dbtask.id} # deprecate
 ##			tasksum = task['metadata']
 
 			# total_hours is the sum of all timelog entries per task
 			# which gives us the total number of days worked on it
-			worked = round(txtask['total_hours'] / HOURS_DAY, ROUND)
+			worked = round(taskdata['total_hours'] / HOURS_DAY, ROUND)
 
 			if worked != dbtask.worked:
 				updates_text.append("{0:<20} Change 'worked' from {1} to {2}"\
-								    .format(dbtask.code+':', dbtask.worked, worked))
+				                    .format(dbtask.code+':', dbtask.worked, worked))
 				UPDATES[dbtask.id]['worked'] = worked # deprecate
 				ADD_BATCH(dbtask, 'worked', worked)
 				dbtask.worked = worked
@@ -943,7 +971,7 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 				bid_days = seq.cut_duration / 24 / SEC_PER_DAY.get(dbtask.step, 'anim')
 ##				updates_text.append("{0:<20} Set 'bid_days' to {1}" \
 ##			                        .format(dbtask.code+':', remaining))
-##				GODDAMN_PRINTING(updates_text[-1])
+##				_stupidprint(updates_text[-1])
 				if not dbtask.bid_days or round(dbtask.bid_days, 4) != round(bid_days, 4):
 					ADD_BATCH(dbtask, 'bid_days', bid_days)
 ##				dbtask.bid_days = bid_days
@@ -964,14 +992,14 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 				if round(dbtask.remaining, ROUND) != remaining:
 ##					updates_text.append("{0:<20} Change 'remaining' from {1} to {2}" \
 ##										.format(dbtask.code+':', dbtask.remaining, remaining))
-##					#GODDAMN_PRINTING('<Task %s>.remaining = %s' % (dbtask.code, )
-##					GODDAMN_PRINTING(updates_text[-1])
+##					#_stupidprint('<Task %s>.remaining = %s' % (dbtask.code, )
+##					_stupidprint(updates_text[-1])
 					ADD_BATCH(dbtask, 'remaining', remaining)
 					UPDATES[dbtask.id]['remaining'] = remaining # deprecate
 
-			metadata = {'total_hours': txtask['total_hours'],
-						'days': txtask['days'],
-						'summary': txtask['summary']}
+			metadata = {'total_hours': taskdata['total_hours'],
+			            'days': taskdata['days'],
+			            'summary': taskdata['summary']}
 			ADD_BATCH(dbtask, '_metadata', str(metadata))
 			dbtask._metadata = str(metadata)
 
@@ -987,8 +1015,8 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 			   and dbtask.status not in ('fin','omt'):
 				step_changes.append('Copy bid_days to remaining (%s)' % (bid_days + days_adjust))
 				UPDATES.append({'entity_type': 'Task',
-								'id': dbtask.id,
-								'remaining': bid_days + days_adjust}) # deprecate
+				                'id': dbtask.id,
+				                'remaining': bid_days + days_adjust}) # deprecate
 
 			if step_changes:
 				task_code = dbtask.code[:6]+'_'+dbtask.step
@@ -1003,40 +1031,41 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 		for x in BATCH_UPDATES[key]['__text']:
 			updates_text.append(x)
 
+
 	if not updates_text:
 		print '\n' + '-'*80
 		print 'No changes to save on asset or sequence tasks'
-		if raw_input_ and not entity_type:
+		if options['raw_input'] and not entity_type:
 			copy_seq_to_shot('elias') # HACK
 			raw_input('Press Enter to quit')
 			sys.exit(0)
-		elif print_changes:
+		elif options['print_changes']:
 			print 'No changes to save'
 			return False
 	else:
-		if updates_text and print_changes: # metadata gets written no matter what, even if it hasnt changes
-			print 'CHANGES:' if commit else 'PREVIEW:'
-			print '\n'.join(updates_text)
+		if updates_text and options['print_changes']: # metadata gets written no matter what, even if it hasnt changes
+			print 'CHANGES:' if options['commit'] else 'PREVIEW:'
+			print '\n'.join(sorted(updates_text))
 
-		if raw_input_ and not entity_type and updates_text:
+		if options['raw_input'] and not entity_type and updates_text:
 			print '\n' + '-'*80
 			raw_input('\nPress Enter to submit changes to database')
 
 
-	if BATCH_UPDATES and commit:
+	if BATCH_UPDATES and options['commit']:
 		if updates_text:
-			date = Path(csv_path).modified().datetime
+			date = Path(options['csv_path']).modified().datetime
 			activity = m.Activity(code = 'tripletex_update_task_'+date.strftime('%Y-%m-%d_%H.%M.%S'),
-				                  name = 'Tripletex update task',
-				                  group= 'tripletex_update',
-				                  project_id = db_tasks[0].project_id,
-				                  projectname = db_tasks[0].projectname,
-				                  text = ('Exported from Tripletex %s - %i changes.'
-				                          % (date.strftime('%Y-%m-%d %H.%M.%S'),
-				                             len(updates_text))),
-				                  data = {'source': csv_path,
-				                          'source_date': date,
-				                          'changes': updates_text})
+			                      name = 'Tripletex update task',
+			                      group= 'tripletex_update',
+			                      project_id = db_tasks[0].project_id,
+			                      projectname = db_tasks[0].projectname,
+			                      text = ('Exported from Tripletex %s - %i changes.'
+			                              % (date.strftime('%Y-%m-%d %H.%M.%S'),
+			                                 len(updates_text))),
+			                      data = {'source': options['csv_path'],
+			                              'source_date': date,
+			                              'changes': updates_text})
 			activity.add_to_session()
 
 ##		result = db.batch_update2(UPDATES)
@@ -1048,6 +1077,7 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 					setattr(entry['__record'], k, v)
 					if entry['entity_type'] == 'Task' and k!='_metadata':
 						print 'UPDATE Task SET `%s` = "%s" WHERE id=%s;' % (k, v, entry['id'])
+
 
 		m.Task.commit()
 	else:
@@ -1105,13 +1135,13 @@ def set_default_remaining_days():
 	m.Task.commit()
 
 
-if __name__=='__main__':
-	reader = TripletexReader('elias', CSV_DIR + '/tripletex_Elias.csv')
-	shot_tasks = reader.shot_tasks
-	asset_tasks = reader.asset_tasks()
-	shot_tasks.write_csv()
-	asset_tasks.write_csv()
-	asset_tasks
+##if __name__=='__main__':
+##	reader = TripletexReader('elias', CSV_DIR + '/tripletex_Elias.csv')
+##	shot_tasks = reader.shot_tasks
+##	asset_tasks = reader.asset_tasks()
+##	shot_tasks.write_csv()
+##	asset_tasks.write_csv()
+##	asset_tasks
 
 RAW_INPUT = True
 def main():
