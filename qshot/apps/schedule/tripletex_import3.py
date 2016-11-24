@@ -1,36 +1,6 @@
 # -*- coding: utf-8-*-
 
 """
-lunvik_verft_model:  Change 'worked' from 1.93 to 2.67
-vesle_boret_rig:     Change 'worked' from None to 0.4
-storehavn_innerhavna_texture: Change 'worked' from 2.13 to 2.87
-storehavn_innerhavna_look: Change 'worked' from 0.4 to 0.67
-boyvind_shapes:      Change 'worked' from 0.87 to 0.94
-storehavn_innerhavna_setdress: Change 'worked' from 2.19 to 2.33
-q008.0_anim:         Change 'worked' from 1.07 to 4.83
-q009.0_anim:         Change 'worked' from 7.58 to 7.64
-q036.0_layout:       Change 'bid_days' from 1.75521 to 1.59479166667
-q036.0_layout:       Change 'remaining' from 0.685208 to 0.52
-rubbish_bin_texture: Change 'worked' from None to 0.13
-q016.4_layout:       Change 'bid_days' from 0.0 to 0.0
-q030.0_anim:         Change 'worked' from 6.61 to 7.66
-q034.0_anim:         Change 'worked' from 8.33 to 9.33
-q036.0_anim:         Change 'bid_days' from 14.0417 to 12.7583333333
-q036.0_anim:         Change 'remaining' from 11.4417 to 10.16
-q039.0_anim:         Change 'worked' from 9.36 to 10.41
-q078.0_layout:       Change 'bid_days' from 0.105208 to 0.0
-q079.0_layout:       Change 'bid_days' from 0.102083 to 0.0
-q080.0_layout:       Change 'bid_days' from 0.282292 to 0.0
-q088.0_layout:       Change 'bid_days' from 0.0833333 to 0.0
-skip_texture:        Change 'worked' from None to 0.32
-mooring_pole_texture: Change 'worked' from None to 0.13
-bottle_rum_texture:  Change 'worked' from None to 0.06
-paper_crumpled_texture: Change 'worked' from None to 0.06
-q051.0_anim:         Change 'worked' from 10.23 to 11.09
-cardboard_box_rubbish_texture: Change 'worked' from None to 0.13
-fuelpump_kaiplassen_texture: Change 'worked' from None to 0.32
-
-
 Read a csv exported from the Tripletex time logging system, and exctract
 task, user and hours from it.
 
@@ -204,6 +174,15 @@ import qshot._ipython
 import qshot.config_tasks as config_tasks
 import _tripletex_import_repr
 
+print r"""
+  .-.     .-.     .-.     .-.     .-.     .-.     .-.     .-.     .-.     .-.
+Truck\erTexas\TripleT\ruckers\Trucker\Tripler\TrupleT\runkTri\ppTrapp\Tresko \
+'     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `
+"""
+print 'Qshot', qshot.__version__
+print __file__
+print '\n<*><*><*><*><*><*><*><*><*><*><*><*><*><*><*><*><*><*><*><*><*><*><*><*><*><*>\n'
+
 # ------------------------------------------------------------------------------
 
 if __name__=='__main__':
@@ -318,6 +297,9 @@ class TripletexReader(object):
 		self._warnings()
 		tasks = self._make_summary()
 		self.tasks = TaskList(tasks)
+		print 'Parsed %i lines in TruckerTexas csv' % (len(raw_rows)-1)
+		print "Identified %i relevant Trucker entries\n" % len(self.logentries_resolved)
+		self
 
 	def _make_summary(self):
 		task_summaries = {}
@@ -472,7 +454,7 @@ def _get_tasks_from_db(entity_type_DEPRECATED, projectname):
 		        " FROM Task"
 		        " WHERE projectname='%s'"
 		        " AND retired=0"
-		        " AND link_type = 'Sequence'"
+		        " AND link_type IN ('Sequence','Asset')"
 		        " AND step!='stbrd_1'"
 		        " ORDER BY code") % projectname
 ##	if 'qshot-dev' in __file__:
@@ -486,6 +468,8 @@ def _get_tasks_from_db(entity_type_DEPRECATED, projectname):
 	steps = list(set([x['step'] for x in tasks]))
 	tasks_by_name = dict((x['code'],x) for x in tasks)
 	##tasks_by_id   = dict((x['id'],x) for x in tasks)
+	print 'Fetched %i tasks from QShot, for %i entities' \
+	      % (len(tasks), len(task_linked_entities))
 	return tasks_by_name, steps, task_linked_entities
 
 
@@ -1102,7 +1086,7 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='',
 		if updates_text and options['raw_input'] \
 		   and options['raw_input'] and not options['entity_type']:
 			print '\n' + '-'*80
-			raw_input('\nPress Enter to submit changes to database')
+			raw_input('\nPress Enter to submit changes to the database')
 
 	if BATCH_UPDATES and options['commit']:
 		if updates_text:
@@ -1168,7 +1152,7 @@ def _add_batch_entry(entity, column, value, BATCH_UPDATES):
 
 
 def copy_seq_to_shot(projectname, commit=True):
-	print 'Updating shots'
+	print 'Updating shots...'
 	if not commit:
 		import warnings
 		warnings.warn('commit is False, so no changes will be applied')
@@ -1184,19 +1168,33 @@ def copy_seq_to_shot(projectname, commit=True):
 	for shottask in shot_tasks: # shottask = shot_task[0]
 		seqtasks = [x for x in shottask._shot._sequence._tasks
 		            if x.step==shottask.step and x.master_task is not False]
-		if len(seqtasks)==1\
-			and (shottask['worked'] != seqtasks[0].worked\
-		         or shottask['bid_days'] != seqtasks[0].bid_days\
-##		         or shottask['days_adjust'] != seqtasks[0].days_adjust\
-		         or shottask['worked'] != seqtasks[0].worked\
-		         or shottask['remaining'] != seqtasks[0].remaining):
-			UPDATES.append({'entity_type': 'Task',
-			                'id':        shottask.id,
-			                'bid_days':  seqtasks[0].bid_days,
-##			                'days_adjust':  seqtasks[0].days_adjust,
-			                '_metadata':  seqtasks[0]._metadata,
-			                'worked':    seqtasks[0].worked,
-			                'remaining': seqtasks[0].remaining})
+
+		if len(seqtasks)==1:
+			shotchange = {}
+			for k in ('bid_days', 'days_adjust', 'worked', 'remaining'):
+				if shottask[k] in ('',None,0) and seqtasks[0][k]in ('',None,0):
+					continue
+				if shottask[k] != seqtasks[0][k]:
+					shotchange[k] = seqtasks[0][k]
+					#print shottask, k+':', shottask[k], '>', seqtasks[0][k]
+			if shotchange:
+				shotchange.update({'entity_type': 'Task',
+				                   'id':        shottask.id,
+				                   '_metadata':  seqtasks[0]._metadata})
+				UPDATES.append(shotchange)
+
+
+####		         or shottask['bid_days'] != seqtasks[0].bid_days\
+######		         or shottask['days_adjust'] != seqtasks[0].days_adjust\
+####		         or shottask['worked'] != seqtasks[0].worked\
+####		         or shottask['remaining'] != seqtasks[0].remaining):
+##			UPDATES.append({'entity_type': 'Task',
+##			                'id':        shottask.id,
+##			                'bid_days':  seqtasks[0].bid_days,
+####			                'days_adjust':  seqtasks[0].days_adjust,
+##			                '_metadata':  seqtasks[0]._metadata,
+##			                'worked':    seqtasks[0].worked,
+##			                'remaining': seqtasks[0].remaining})
 	if not UPDATES:
 		print 'No changes to shot tasks'
 	elif commit and UPDATES:
