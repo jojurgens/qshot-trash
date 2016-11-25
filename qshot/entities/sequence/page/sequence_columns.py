@@ -22,7 +22,9 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 		    qgrid.StatusColumn(gridConfig = gridConfig),
 			('code',          'Name',      'str',  EDIT,   {'wordwrap': True,
-		                                                    'delegate': 'shot'}),
+		                                                    'delegate': 'shot',
+		                                                    #'cellDelegateClass': SeqColorDelegate
+															}),
 
 			('old_name',     ['Old Name','Sec per Day'][projectname=='knutsen'],
 		     'str',  True, {'visible': projectname=='solan2',
@@ -158,3 +160,23 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 	#def set_colors(self, *x, **xx):
 	#	pass
+
+
+import qshot.qgrid.delegates
+from qshot.qt import QtGui
+class SeqColorDelegate(qshot.qgrid.delegates.BaseDelegate):
+	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
+		data = data or index.internalPointer().itemData[index.column()]
+		import qshot.qt.color3 as color3
+		import qshot.gui.pages.details_config_solan3 as config_solan3
+		#reload(config_solan3)
+
+		seqname = data.value
+		if seqname in config_solan3.SEQ_COLORS:
+			colorName = config_solan3.SEQ_COLORS[seqname]
+			backgroundColor = color3.Color2(color3.namedColors[colorName]).qbrush
+			fontColor =  QtGui.QColor(22,22,22)
+
+			return fontColor, backgroundColor
+		else:
+			return super(SeqColorDelegate, self).getColors(painter, option, index, data)
