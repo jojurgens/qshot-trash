@@ -805,6 +805,12 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 				return os.path.join(self.project.path_root, self.audio)
 		return None
 
+	@property
+	def anim_days(self):
+		if self.cut_duration and self.sec_per_day:
+			return (self.cut_duration / 24) / self.sec_per_day
+		return 0
+
 class Shotgroup(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Shotgroup')
 	name = sq.Column(sq.String(256))
