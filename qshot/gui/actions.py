@@ -85,3 +85,9 @@ def makeCommandButton(parent, text, callback, icon=None, toolTip='', flat=True):
 	if parent and hasattr(parent, 'addWidget'):
 		parent.addWidget(b)
 	return b
+
+
+def showCarlosWindow(parent):
+	import qshot.projects.solan3.CarlosThumbnails as carlos
+	parent._carlosWindow = carlos.CarlosWindow(parent, None)
+	parent._carlosWindow.show()

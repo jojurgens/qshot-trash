@@ -1,6 +1,7 @@
 import datetime as dt
 from qshot.qt import QtGui,QtCore,Qt
-import qshot.carlospaint as carlospaint
+import qshot.icons2 as qicons
+#import qshot.carlospaint as carlospaint
 from qshot import Path
 import time
 
@@ -206,6 +207,7 @@ def paintImage(self, paintEvent, shot):
 
 class CarlosWindow(QtGui.QMainWindow):
 	def __init__(self, parent, shots):
+
 		super(CarlosWindow, self).__init__(parent)
 
 		self.setWindowTitle("Carlos' Window")
@@ -225,27 +227,33 @@ class CarlosWindow(QtGui.QMainWindow):
 			shots = get_shots()
 			self.setCursor(Qt.ArrowCursor)
 
-		pixWidget = PixMapWithText(self, shots)
-		slid = QtGui.QSlider(Qt.Horizontal, self)
-		slid.setRange(0, len(shots)-1)
-		slid.sliderMoved.connect(lambda i: pixWidget.setShot(i))
+		self.pixWidget = PixMapWithText(self, shots)
+		self.slider = QtGui.QSlider(Qt.Horizontal, self)
+		self.slider.setRange(0, len(shots)-1)
+		self.slider.sliderMoved.connect(lambda i: self.pixWidget.setShot(i))
 
 		centralWidget = QtGui.QWidget(self)
 		self.setCentralWidget(centralWidget)
 		lay = QtGui.QVBoxLayout(centralWidget)
-		lay.addWidget(pixWidget)
-		lay.addWidget(slid)
+		lay.addWidget(self.pixWidget)
+		lay.addWidget(self.slider)
 		centralWidget.setLayout(lay)
 
 	def refreshCache(self, *x):
 		CACHE.remove()
-		Path(__file__).startfile()
-		QtGui.qApp.quit()
+		self.setCursor(Qt.BusyCursor)
+		self.setEnabled(False)
+		QtGui.QApplication.processEvents()
+		self.pixWidget.shots = get_shots()
+		self.setEnabled(True)
+		self.setCursor(Qt.ArrowCursor)
+		#Path(__file__).startfile()
+		#QtGui.qApp.quit()
 
 
 
 if __name__=='__main__':
-	import qshot.icons2 as qicons
 	app = QtGui.QApplication([])
 	widget = CarlosWindow(None, None)
+	widget.show()
 	app.exec_()

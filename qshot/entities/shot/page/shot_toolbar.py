@@ -104,6 +104,10 @@ class ToolBar(tb3.ToolBar,
 					                                  projectname='hakkebakke'),
 						           qicons.view.calendar.getQIcon())
 
+					qth.makeAction(self, "Carlos' Window",
+						           lambda: actions.showCarlosWindow(window),
+						           qicons.icons.very_happy.getQIcon())
+
 ##					qth.makeAction(self, 'Schedule Board',
 ##						           lambda: shot_actions.showScheduleBoard(window),
 ##						           qicons.view.calendar.getQIcon())
