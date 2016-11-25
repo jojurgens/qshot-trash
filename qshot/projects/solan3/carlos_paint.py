@@ -33,15 +33,23 @@ ANGEL_COLORS = {
     'Cloudy Day': '#669999',
     'Space': '#996633',
     }
+
+
+
+LINE1_Y = 190
+LINE2_Y = LINE1_Y + 25
+LINE2_H = 50
+RECT_HEIGHT = 60
+TOTAL_HEIGHT = LINE1_Y + LINE2_Y + LINE2_H
+
+
 def todColor(tod):
-	if tod in ANGEL_COLORS:
-		return QtGui.QColor(ANGEL_COLORS[tod])
+	if tod in config_solan3.ANGEL_COLORS:
+		return QtGui.QColor(config_solan3.ANGEL_COLORS[tod])
 	print tod
 	return QtGui.QColor('white')
 
-
-
-def paintImage(self, paintEvent, shot, saveImage=False):
+def paintImage(self, paintEvent, shot, saveImage=1):
 	if shot['thumbnail']:
 		pth = shot['thumbnail']['thumbnail_path'] % 320
 	else:
@@ -60,23 +68,21 @@ def paintImage(self, paintEvent, shot, saveImage=False):
 ##		    QtCore.QRect(0,180,320,666), Qt.AlignLeft|Qt.AlignTop, 'kuk')
 ##		painter.end()
 
-	img = QtGui.QImage(320, 250, QtGui.QImage.Format_ARGB32_Premultiplied)
+	img = QtGui.QImage(320, TOTAL_HEIGHT, QtGui.QImage.Format_ARGB32_Premultiplied)
 	painter = QtGui.QPainter()
 	painter.begin(img)
+	painter.setClipRect(QtCore.QRect(0,0,320,TOTAL_HEIGHT))
 	painter.setRenderHint( painter.Antialiasing )
 	painter.drawPixmap(0, 0, pixmap)
 
 	# white rect under image
 	painter.setPen(QtGui.QPen('white'))
-	painter.fillRect(0,180,320,75, QtGui.QColor('white'))
+	painter.fillRect(0,180,320,RECT_HEIGHT, QtGui.QColor('white'))
 
 	font = QtGui.QFont('Arial')
 	font.setPointSize(11)
 	font.setBold(True)
 	painter.setFont(font)
-
-	LINE1_Y = 190
-	LINE2_Y = LINE1_Y + 25
 
 
 	# TOD COLOR STRIPE
@@ -111,17 +117,19 @@ def paintImage(self, paintEvent, shot, saveImage=False):
 	else:
 		assets = '     - ' + ','.join(shot['chars'])
 	painter.drawText(
-	    QtCore.QRect(10,LINE2_Y,260,50), Qt.AlignLeft|Qt.AlignTop, assets)
+	    QtCore.QRect(10,LINE2_Y,260,LINE2_H), Qt.AlignLeft|Qt.AlignTop, assets)
 
 	# SHOTGROUPS
 	if shot['shotgroup_id']:
 		text = '%s/%s' % (shot['shotgroup_id'], len(shot['shotgroup_members']))
 		painter.drawText(
-		    QtCore.QRect(0,LINE2_Y,310,100), Qt.AlignRight|Qt.AlignTop, text)
+		    QtCore.QRect(0,LINE2_Y,310,LINE2_H), Qt.AlignRight|Qt.AlignTop, text)
+
+	painter.fillRect(0,TOTAL_HEIGHT-1,320,1, QtGui.QColor('red'))
 
 
 	painter.end()
-	if saveImage:
+	if 1:#saveImage:
 		pth = r'C:/qvisten_pipeline/qshot_thumbnail/' + shot['code']+'.png'
 		img.save(pth)
 	painter.begin(self)
