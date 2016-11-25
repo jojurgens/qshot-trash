@@ -1,0 +1,133 @@
+import datetime
+import datetime as dt
+import time
+from qshot.qt import QtGui,QtCore,Qt
+import qshot.icons2 as qicons
+from qshot import Path
+import qshot.qt.color3 as color3
+import qshot.gui.pages.details_config_solan3 as config_solan3
+
+CACHE = Path(__file__).parent / 'shot_cache.pcl'
+
+def seqColor(seq):
+	colorName = config_solan3.SEQ_COLORS.get(seq)
+	if colorName:
+		return color3.Color2(color3.namedColors[colorName]).qcolor
+	else:
+		return QtGui.QColor('black')
+	return color
+
+ANGEL_COLORS = {
+    'Blue Dawn': '#666633',
+    'Day': '#ffff00',
+    'Low Sun': '#ff0000',
+    'Morning': '#ff33cc',
+    'Night': '#0033cc',
+    'Afternoon': '#66ff33',
+    'Before Sunrise': '#006600',
+    'Soft Sunrise': '#ff9933',
+    'Sunrise': '#ff6600',
+    'Soft sunset': '#cc99ff',
+    'Sunset': '#6600cc',
+    'After Sunset': '#00ccff',
+    'Cloudy Day': '#669999',
+    'Space': '#996633',
+    }
+def todColor(tod):
+	if tod in ANGEL_COLORS:
+		return QtGui.QColor(ANGEL_COLORS[tod])
+	print tod
+	return QtGui.QColor('white')
+
+
+
+def paintImage(self, paintEvent, shot, saveImage=False):
+	if shot['thumbnail']:
+		pth = shot['thumbnail']['thumbnail_path'] % 320
+	else:
+		pth = ''
+
+	pixmap = QtGui.QPixmap(pth)
+##		rect = paintEvent.rect()
+##		imageRect = QtCore.QRectF(0,0,320,180)
+##
+##		painter = QtGui.QPainter()
+##
+##		#painter.begin( self )
+##		painter.drawPixmap(0, 0, pixmap)
+##
+##		painter.drawText(
+##		    QtCore.QRect(0,180,320,666), Qt.AlignLeft|Qt.AlignTop, 'kuk')
+##		painter.end()
+
+	img = QtGui.QImage(320, 250, QtGui.QImage.Format_ARGB32_Premultiplied)
+	painter = QtGui.QPainter()
+	painter.begin(img)
+	painter.setRenderHint( painter.Antialiasing )
+	painter.drawPixmap(0, 0, pixmap)
+
+	# white rect under image
+	painter.setPen(QtGui.QPen('white'))
+	painter.fillRect(0,180,320,75, QtGui.QColor('white'))
+
+	font = QtGui.QFont('Arial')
+	font.setPointSize(11)
+	font.setBold(True)
+	painter.setFont(font)
+
+	LINE1_Y = 190
+	LINE2_Y = LINE1_Y + 25
+
+
+	# TOD COLOR STRIPE
+	painter.fillRect(0,180,320,5, todColor(shot['tod']))
+
+	# SHOTNAME
+	painter.setPen(QtGui.QPen(seqColor(shot['seqname'])))
+	painter.drawText(
+	    QtCore.QRect(10,LINE1_Y,320,17), Qt.AlignLeft|Qt.AlignBottom, shot['code'])
+
+	font.setBold(False)
+	font.setPointSize(9)
+	painter.setFont(font)
+	painter.setPen(QtGui.QPen(QtGui.QColor('grey')))
+
+	# MOCO
+	painter.drawText(
+	    QtCore.QRect(120,LINE1_Y,320,17), Qt.AlignLeft|Qt.AlignBottom, shot['moco'])
+
+	# FRAMES/DAYS
+	painter.setPen(QtGui.QPen(QtGui.QColor('black')))
+	painter.drawText(
+	    QtCore.QRect(0,LINE1_Y,310,17), Qt.AlignRight|Qt.AlignBottom, '%i fr - %sd' \
+	    % (shot['frames'],shot['days_total']))
+
+	# ASSETS
+	painter.setPen(QtGui.QPen(QtGui.QColor('black')))
+	font.setPointSize(9)
+	painter.setFont(font)
+	if shot['sets']:
+		assets = shot['sets'][0] + ' - ' + ','.join(shot['chars'])
+	else:
+		assets = '     - ' + ','.join(shot['chars'])
+	painter.drawText(
+	    QtCore.QRect(10,LINE2_Y,260,50), Qt.AlignLeft|Qt.AlignTop, assets)
+
+	# SHOTGROUPS
+	if shot['shotgroup_id']:
+		text = '%s/%s' % (shot['shotgroup_id'], len(shot['shotgroup_members']))
+		painter.drawText(
+		    QtCore.QRect(0,LINE2_Y,310,100), Qt.AlignRight|Qt.AlignTop, text)
+
+
+	painter.end()
+	if saveImage:
+		pth = r'C:/qvisten_pipeline/qshot_thumbnail/' + shot['code']+'.png'
+		img.save(pth)
+	painter.begin(self)
+	pixmap = QtGui.QPixmap(img)
+	painter.drawPixmap(0, 0, pixmap)
+	painter.end()
+
+
+

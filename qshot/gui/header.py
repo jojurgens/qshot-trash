@@ -797,7 +797,7 @@ def _setupRestartWarning(window):
 					print "FUCKADIDDLEBOOM"
 					window.showUpdateWarning.emit()
 					break
-				time.sleep(1)
+				time.sleep(600)
 	# --------------------------------------------------------------------------
 	def showUpdateMessage():
 		if hasattr(window, 'RESTARTWARNING_SHOWN'):

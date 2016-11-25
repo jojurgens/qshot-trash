@@ -22,9 +22,13 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 		    qgrid.StatusColumn(gridConfig = gridConfig),
 			('code',          'Name',      'str',  EDIT,   {'wordwrap': True,
-		                                                    'delegate': 'shot',
-		                                                    #'cellDelegateClass': SeqColorDelegate
+		                                                    'delegate': 'shot'
+##		                                                    'cellDelegateClass': SeqColorDelegate,
 															}),
+##			('seq2',          'Name2',      'str',  EDIT,   {'wordwrap': True,
+##		                                                    'delegate': 'shot',
+##		                                                    'cellDelegateClass': SeqColorDelegate_BoldAgainstWhite
+##															}),
 
 			('old_name',     ['Old Name','Sec per Day'][projectname=='knutsen'],
 		     'str',  True, {'visible': projectname=='solan2',
@@ -163,7 +167,8 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 
 import qshot.qgrid.delegates
-from qshot.qt import QtGui
+from qshot.qt import QtGui, Qt
+
 class SeqColorDelegate(qshot.qgrid.delegates.BaseDelegate):
 	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
 		data = data or index.internalPointer().itemData[index.column()]
@@ -180,3 +185,49 @@ class SeqColorDelegate(qshot.qgrid.delegates.BaseDelegate):
 			return fontColor, backgroundColor
 		else:
 			return super(SeqColorDelegate, self).getColors(painter, option, index, data)
+
+
+
+class SeqColorDelegate_BoldAgainstWhite(qshot.qgrid.delegates.BaseDelegate):
+
+	def paint(self, painter, option, index):
+		painter.save()
+
+		data = index.internalPointer().itemData[index.column()]
+		value = data._rowSourceData['code']
+
+		if data['isGroupingRow']:
+			return self.paintGroupRow(painter, option, index, data)
+
+		self.paintBackground(painter, option, index)
+
+		font = QtGui.QFont()
+		font.setBold(True)
+		font.setPointSize(12)
+		painter.setFont(font)
+
+		import qshot.qt.color3 as color3
+		import qshot.gui.pages.details_config_solan3 as config_solan3
+		#reload(config_solan3)
+
+		if value in config_solan3.SEQ_COLORS:
+			colorName = config_solan3.SEQ_COLORS[value]
+			fontColor =  color3.Color2(color3.namedColors[colorName]).qcolor
+		else:
+			fontColor =  QtGui.QColor('grey')
+
+		backgroundColor = QtGui.QColor('white')
+		painter.setPen(fontColor.toRgb())
+
+		r = option.rect
+
+		painter.drawText(r.x()+3,
+			             r.y() + 2,
+			             r.width() - 6,
+			             r.height() - 2,
+			             Qt.AlignLeft | Qt.AlignTop,
+			             value)
+		painter.restore()
+
+	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
+		return QtGui.QColor('red'),QtGui.QColor('white')

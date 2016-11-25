@@ -502,6 +502,8 @@ class FolderButtonMenu(FolderMenu):
 			shotSelected = False
 			slected = sorted(self.APP.page().ENTITY_LIST2,
 			                 key=lambda x: x['code'])
+			if not slected:
+				return
 		self.projectpaths = _projectpaths_from_selected(slected[0])
 		self.setup_folder_actions(slected, shotSelected)
 
