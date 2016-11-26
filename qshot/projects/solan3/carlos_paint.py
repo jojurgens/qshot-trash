@@ -37,10 +37,11 @@ ANGEL_COLORS = {
 
 
 LINE1_Y = 190
-LINE2_Y = LINE1_Y + 25
-LINE2_H = 50
+LINE1_H = 25
+LINE2_Y = LINE1_Y + LINE1_H
+LINE2_H = 23
 RECT_HEIGHT = 60
-TOTAL_HEIGHT = LINE1_Y + LINE2_Y + LINE2_H
+TOTAL_HEIGHT = LINE1_Y + LINE1_H + LINE2_H
 
 
 def todColor(tod):
@@ -129,7 +130,7 @@ def paintImage(self, paintEvent, shot, saveImage=1):
 
 
 	painter.end()
-	if 1:#saveImage:
+	if saveImage:
 		pth = r'C:/qvisten_pipeline/qshot_thumbnail/' + shot['code']+'.png'
 		img.save(pth)
 	painter.begin(self)

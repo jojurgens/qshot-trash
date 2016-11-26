@@ -1,5 +1,5 @@
 2.6.5
-2.6.5-beta25d
+2.6.5-beta26
 doc:2.6
 released:2016-11-07
 version_check:2.6.5-beta25
@@ -23,12 +23,12 @@ version_check:2.6.5-beta25
 
 **API/SQL**
 * Duplicate_version() - duplicate gui
-* Project._validate_code() - 
+* Project._validate_code() -
   Update ``projectname`` value on all entitities linked to project being changed
 * SQL added User.ms_project_name
 * Days adjust works - model & Gui
 * SQL Task:
-  Added Task.days_adjust/asset_type; 
+  Added Task.days_adjust/asset_type;
   Asset.type>Task.asset_type validator
  'set remaining days' validators
   deprecate Task.duration/duration_str
@@ -44,8 +44,8 @@ version_check:2.6.5-beta25
 * QPATH - store scandir.DirEntry on Path object
 * Copy entity_grid.py > entity_grid_load.py
 * Fix loading Asset Library page; dont load tasks on NO_TASKS projects
-* SQL deprecate/defer columns sm_prop_special, sm_puppet, sm_cheese, 
-* comp_week, cut_data, screenplay etc 
+* SQL deprecate/defer columns sm_prop_special, sm_puppet, sm_cheese,
+* comp_week, cut_data, screenplay etc
 * Removed Elias Shots screenPlay tab
 
 
@@ -74,7 +74,7 @@ version_check:2.6.5-beta25
 **2.6.4b**
   * QGRID: Maybe fixed bug on VersionSummaryCell.__getattr__ when still deferred load
   * MOVIEDROP - lots of fixes. Works now. Improve file names
-  * Qgrid - Dont raise TypeError when date columns have datatype 'str'. 
+  * Qgrid - Dont raise TypeError when date columns have datatype 'str'.
    (Once again, Alvaro has to discover stupid bugs)
   * CutPage fixes
   * Paint days remaining when no status
