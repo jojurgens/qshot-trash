@@ -16,6 +16,7 @@ import qshot.gui.titsEditor as titsEditor
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 from qshot.qt.color import Color2
 from qshot.configg.gui import look
+import qshot.entities.qgrid_cells as qgrid_cells
 
 DEV = os.getenv('USERNAME', os.getenv('USER')).lower() in ('carl','hugo','jo','joju')
 
@@ -190,6 +191,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'showTooltip': True}),
 ##		    ('int_ext',        'Int Ext',  'str',      True,    {'hidden': True}),
 			('time_of_day',    'Time of Day','str',    True   , {'hidden': not SM and projectname not in ('elias','dbconfig'),
+		                                                         'cellDelegateClass': qgrid_cells.TimeOfDayDelegate,
 		                                                         'wordwrap':  False,
 		                                                         'multiEdit': True}),
 		    version_columns.VersionColumn('version_latest',
@@ -382,7 +384,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		for char in CONFIG.SOLAN3_PUPPET_COUNT:
 			self._columns_config.append([char, char, 'bool', False,
 			                             {'columnGroup': 'Puppets',
-			                              'cellDelegateClass': AssetCheckBoxDelegate,
+			                              'cellDelegateClass': qgrid_cells.AssetCheckBoxDelegate,
 			                              'width': 30}])
 		S12H = projectname in ('solan','solan2','hakkebakke')
 		for code in (
@@ -750,28 +752,9 @@ class ListOfThings(qshot.qgrid.data.Cell):
 			value = '\n'.join([x.strip() for x in value.split(',') if x])
 		return True, value, ''
 
-import qshot.qgrid.delegates
-##class AssetCheckBoxDelegate(qshot.qgrid.delegates.CheckBoxDelegate):
-##	_icons = {}
-##
-##	def paint(self, painter, option, index):
-##		data = index.internalPointer().itemData[index.column()]
-##		step = (data._rowSourceData['step'] \
-##		        if data._rowSourceData['master'] else 'none')
-##		if step not in self._icons:
-##			self._icons[step] = _get_master_icon(step)
-##
-##		# DONT Call CheckboxDelegate.paint, call that class' parent's paint method
-##		qshot.qgrid.delegates.ImageDelegate.paint(self, painter, option, index,
-##		                                          data, self._icons[step] )
-
-
-class AssetCheckBoxDelegate(qshot.qgrid.delegates.CheckBoxDelegate):
-	iconOn  = qicons.gui.checkbox_12_grey
-	iconOff = qicons.gui.transparent
-
 if __name__=='__main__':
 	from qshot.qt import QtGui
 	app = QtGui.QApplication([])
 	cols = ColumnConfig()
 	print [c['code'] for c in cols.columns_by_name]
+

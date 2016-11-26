@@ -9,9 +9,6 @@ class AssetCheckBoxDelegate(qgrid_delegates.CheckBoxDelegate):
 	iconOff = qicons.gui.transparent
 
 
-
-
-
 class TimeOfDayDelegate(qgrid_delegates.BaseDelegate):
 
 	def getColors(self, painter, option, index, cell=None, alternatingRowColors=-1, hover=-1):
@@ -84,9 +81,6 @@ class TimeOfDayDelegate(qgrid_delegates.BaseDelegate):
 		painter.restore()
 
 
-
-
-
 class _SeqColorDelegate(qshot.qgrid.delegates.BaseDelegate):
 
 	def paint(self, painter, option, index, data=None):
@@ -109,7 +103,6 @@ class _SeqColorDelegate(qshot.qgrid.delegates.BaseDelegate):
 		data = data or index.internalPointer().itemData[index.column()]
 		import qshot.qt.color3 as color3
 		import qshot.gui.pages.details_config_solan3 as config_solan3
-		#reload(config_solan3)
 
 		seqname = data.value
 		if seqname in config_solan3.SEQ_COLORS:
@@ -143,7 +136,6 @@ class _SeqColorDelegate_BoldAgainstWhite(qshot.qgrid.delegates.BaseDelegate):
 
 		import qshot.qt.color3 as color3
 		import qshot.gui.pages.details_config_solan3 as config_solan3
-		#reload(config_solan3)
 
 		if value in config_solan3.SEQ_COLORS:
 			colorName = config_solan3.SEQ_COLORS[value]
@@ -164,5 +156,5 @@ class _SeqColorDelegate_BoldAgainstWhite(qshot.qgrid.delegates.BaseDelegate):
 		                 value)
 		painter.restore()
 
-	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
+	def getColors(self, *args, **kwargs):
 		return QtGui.QColor('red'),QtGui.QColor('white')

@@ -6,9 +6,9 @@ from qshot.qgrid.columns import Column
 import qshot.entities.qgrid as qgrid
 from qshot.entities.task.page.task_summary import TaskSummaryColumn
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
+import qshot.entities.qgrid_cells as qgrid_cells
 
 
-import qshot.icons2 as qicons
 IS_DEV = False
 class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
@@ -25,40 +25,15 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		                                                    'delegate': 'shot'
 ##		                                                    'cellDelegateClass': SeqColorDelegate,
 															}),
-##			('seq2',          'Name2',      'str',  EDIT,   {'wordwrap': True,
-##		                                                    'delegate': 'shot',
-##		                                                    'cellDelegateClass': SeqColorDelegate_BoldAgainstWhite
-##															}),
 
-			('old_name',     ['Old Name','Sec per Day'][projectname=='knutsen'],
-		     'str',  True, {'visible': projectname=='solan2',
-		                    'private': projectname not in ('solan2','knutsen')}),
-
-		    #('old_code',      'Old Name','str',    True   , {'private': projectname not in ('solan2','solan2_animatic2','knutsen')}),
 			('title',         '',          'str',  EDIT,   {'wordwrap': True,
 		                                                    'delegate': 'shot'}),
-
-
-
-##		    ('animatic_2',     'Anmtc 2',  'str',      True   , {'wordwrap': True,
-##		                                                         'lineBreaks': True,
-##		                                                         'showTooltip': True,
-##				                                                 'hidden': not SOLAN}),
-##
-##		    ('animatic_3',     'Anmtc 3',  'str',      True   , {'wordwrap': True,
-##		                                                         'lineBreaks': True,
-##		                                                         'showTooltip': True,
-##				                                                 'hidden': not SOLAN}),
-
-	    	#('description',    '',         'str',      EDIT,  {'showTooltip': True}),
 
 			('cut_duration',   'Frames',    'int',  False, {}),
 			('seconds',        '',          'int',  False, {}),
 			('audio',          '',          'str',  True,  {'wordwrap': True, 'hidden': True}),
 			('seq_grouping',   '',          'str',  True,  {'hidden': True}),
 
-##			('movie_date',     '',          'int',  False, {'wordwrap': True,
-##		                                                    'hidden': 'solan2_animatic' not in projectname}),
 ##			('asset_count',    '',          'int',  False, {'hidden': True}),
 			('shot_count',     '',          'int',  False, {}),
 
@@ -71,14 +46,11 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('description',   '',          'str',  EDIT,   {'wordwrap': True,
 		                                                    'lineBreaks': True,
 		                                                    'showTooltip': True}),
+##			('color1',          '',      'str',  False,   {'cellDelegateClass': qgrid_cells._SeqColorDelegate,}),
+##			('color2',          '',      'str',  False,   {'cellDelegateClass': qgrid_cells._SeqColorDelegate_BoldAgainstWhite,}),
 
 ##			('path_root',      '',          'str',  True,  {'wordwrap': True,
 ##		                                                    'hidden': False}),
-##			('screenplay',     '',          'str',  True,  {'hidden': False,
-##		                                                    'showTooltip':True,
-##		                                                    'lineBreaks': True}),
-			#('path_thumbnail','',          'str',  False, {'wordwrap': True, 'hidden': not IS_DEV, 'private':True}),
-			#('path_thumbnail_source','',   'str',  False, {'wordwrap': True, 'hidden': not IS_DEV, 'private':True}),
 		]
 		steps = config_tasks.get_steps('Sequence', projectname)
 		#i = len(_columns_config)
@@ -100,7 +72,6 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			                         headerIcon = headerIcon)
 			_columns_config.insert(i+y, task_column)
 
-
 		tooltips = {}
 		no_grouping = ['code', 'thumbnail','id','hack','path_ref','path_thumbnail','path_thumbnail_source',]
 		columns_width = {' ': 0,
@@ -112,7 +83,6 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		                 'hack': 0,
 		                 'id': 31,
 		                 'location': 123,
-		                 'movie_date': 71,
 		                 'old_name': 50,
 		                 'seconds': 36,
 		                 'shot_count': 49,
@@ -155,79 +125,6 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 				self.columns.append(entry)
 
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
-		#self.set_colors()
-		#self.set_tool_tip()
-		1
 
 	def get_nicename(self, name): # not touched
 		return ' '.join([x.capitalize() for x in name.split('_')])
-
-	#def set_colors(self, *x, **xx):
-	#	pass
-
-
-import qshot.qgrid.delegates
-from qshot.qt import QtGui, Qt
-
-class SeqColorDelegate(qshot.qgrid.delegates.BaseDelegate):
-	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
-		data = data or index.internalPointer().itemData[index.column()]
-		import qshot.qt.color3 as color3
-		import qshot.gui.pages.details_config_solan3 as config_solan3
-		#reload(config_solan3)
-
-		seqname = data.value
-		if seqname in config_solan3.SEQ_COLORS:
-			colorName = config_solan3.SEQ_COLORS[seqname]
-			backgroundColor = color3.Color2(color3.namedColors[colorName]).qbrush
-			fontColor =  QtGui.QColor(22,22,22)
-
-			return fontColor, backgroundColor
-		else:
-			return super(SeqColorDelegate, self).getColors(painter, option, index, data)
-
-
-
-class SeqColorDelegate_BoldAgainstWhite(qshot.qgrid.delegates.BaseDelegate):
-
-	def paint(self, painter, option, index):
-		painter.save()
-
-		data = index.internalPointer().itemData[index.column()]
-		value = data._rowSourceData['code']
-
-		if data['isGroupingRow']:
-			return self.paintGroupRow(painter, option, index, data)
-
-		self.paintBackground(painter, option, index)
-
-		font = QtGui.QFont()
-		font.setBold(True)
-		font.setPointSize(12)
-		painter.setFont(font)
-
-		import qshot.qt.color3 as color3
-		import qshot.gui.pages.details_config_solan3 as config_solan3
-		#reload(config_solan3)
-
-		if value in config_solan3.SEQ_COLORS:
-			colorName = config_solan3.SEQ_COLORS[value]
-			fontColor =  color3.Color2(color3.namedColors[colorName]).qcolor
-		else:
-			fontColor =  QtGui.QColor('grey')
-
-		backgroundColor = QtGui.QColor('white')
-		painter.setPen(fontColor.toRgb())
-
-		r = option.rect
-
-		painter.drawText(r.x()+3,
-			             r.y() + 2,
-			             r.width() - 6,
-			             r.height() - 2,
-			             Qt.AlignLeft | Qt.AlignTop,
-			             value)
-		painter.restore()
-
-	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
-		return QtGui.QColor('red'),QtGui.QColor('white')
