@@ -135,8 +135,6 @@ class DragDropMixin(QtCore.QObject):
 		'''Start drag and drop operation.'''
 		# # PySide fix: slots are overridden on QTreeView/QListView classes, which call this
 
-		self.mousePressed.emit(event)
-
 		indexAt = self.indexAt(event.pos())
 		itemAt = indexAt.internalPointer()
 		selectedIndexes = self.getSelectedIndexes('DragDropMixin._mousePressEvent')
@@ -178,6 +176,10 @@ class DragDropMixin(QtCore.QObject):
 			if item and item.columnConfig(indexAt)\
 			   and item.columnConfig(indexAt).singleClick:
 				self.edit(indexAt)
+
+		# Emit mousePressed *after* super().mousePressEvent has been called
+		# This is used by Note grid's status menu
+		self.mousePressed.emit(event)
 
 
 	def _mouseMoveEvent(self, event):

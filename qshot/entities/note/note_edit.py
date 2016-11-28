@@ -25,8 +25,9 @@ import qshot.entities.note.notepanel_vis as vis
 import qshot.entities.note.note_sidepanel__refactor as note_sidepanel__refactor
 import qshot.entities.note._base_classes as _base_classes
 
-from qshot.loggers import get_logname, register_logger
-_LOGNAME = get_logname(__file__)
+from qshot.loggers import register_logger
+import qshot.entities.note.__init__ as note_init
+_LOGNAME = note_init.get_log_name(__file__)
 
 
 def _hideEvent_(class_, slef, event):
@@ -712,7 +713,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		for i, note_data in enumerate(current_notes):
 			if note_data['id'] == note.id:
 				current_notes[i] = note.extract()
-				self._note_values = current_notes[i]
+				self.NoteApp.context.set_current_note(current_notes[i])
 				break
 		else:
 			raise Exception('skjskdjskjd')

@@ -247,12 +247,17 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 
 		rect = option.rect
 		x,y,w,r,b = rect.x(), rect.y(), rect.width(), rect.right(), rect.bottom()
+		# paint menu rect
+		#painter.fillRect(0,y+5,20,18, QtGui.QColor('yellow'))
+
 		x += 3 + self.extraSpaceLeft
 		y += 3
 		if self.extraSpace and not self.compact:
 			y += (self.extraSpace / 2)
 
 		align = Qt.AlignLeft|Qt.AlignTop
+
+
 
 		# paint step icon
 		step = self._paintStepIcon(painter, rowdata, y, x)
@@ -274,10 +279,10 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 		painter.drawText(rightTextStart, y,
 		                 rightTextOffset-2, 20,
 		                 Qt.AlignRight|Qt.AlignTop, rowdata['author'])
-		if not rowdata['closed']:
-			painter.restore()
 
-		if rowdata['closed']:
+
+
+		if not rowdata['closed']:
 			painter.restore()
 
 	def _paintStepIcon(self, painter, rowdata, y, x):

@@ -15,6 +15,10 @@ from qshot.entities.note.page.note_cell import _ICONS2
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
+##import qshot.entities.note.__init__ as note_init
+##_LOGNAME = note_init.get_log_name(__file__)
+##from qshot.loggers import register_logger
+
 import qshot.config as CONFIG
 DELETE_ATTACHMENT_BUTTON = True
 REMOVE_ANNOTATION = True
@@ -380,6 +384,16 @@ class ThumbnailButton(QtGui.QPushButton):
 		super(ThumbnailButton, self).setIcon(pixmap)
 		if self.imageViewer:
 			self.imageViewer.setImage(self.THUMBNAIL[-1]['thumbnail_path'])
+	"""
+
+	def setIcon(self, pixmap):
+		self._log.debug('')
+		super(ThumbnailButton, self).setIcon(pixmap)
+		import qshot.qt.imageviewer as imageviewer
+		if not imageviewer.PARENT_TO_MAIN_WINDOW and self.imageViewer:
+			self.imageViewer.setImage(self.THUMBNAIL[-1]['thumbnail_path'])
+
+	"""
 
 	@qshot.swallow
 	def setToolTip(self, attached):

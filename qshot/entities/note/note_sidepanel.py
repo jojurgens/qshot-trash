@@ -11,6 +11,11 @@ import qshot.api.note as api_note
 import qshot.config as CONFIG
 import qshot.configg.gui as qgui
 import qshot.entities.note.note_edit as note_edit
+
+from qshot.loggers import register_logger
+import qshot.entities.note.__init__ as note_init
+_LOGNAME = note_init.get_log_name(__file__)
+LOG = register_logger(_LOGNAME).debug
 import qshot.entities.note.note_widgets as note_widgets
 import qshot.gui.pages.entity_grid as grid
 import qshot.icons2 as qicons
@@ -209,8 +214,7 @@ class NoteWidget(note_widgets._NoteWidget):
 	def openNote(self): # 2.5/3.0 sync 2015-09-03
 		self._log.debug('')
 		self.setUpdatesEnabled(False)
-		note = self.box._note_values
-		self.NoteApp.open_note(note)
+		note = self.NoteApp.open_note()
 		self.reloadNotes(note['id'], 'NoteWidget.openNote')
 		self.signal_note_opened.emit([note['id']], 'NoteWidget.openNote')
 		self.setUpdatesEnabled(True)

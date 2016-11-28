@@ -6,13 +6,15 @@ import qshot.application
 from qshot import Path
 import qshot.entities.note.__init__ as _note
 import qshot.entities.note.note_sidepanel as note_sidepanel
-from qshot.loggers import get_logname, register_logger
-_LOGNAME = get_logname(__file__)
+
+from qshot.loggers import register_logger
+import qshot.entities.note.__init__ as note_init
+_LOGNAME = note_init.get_log_name(__file__)
 
 
 """
 ToDo: Close Note - shouldnt just reload context. Wont work well in NotePage
-Show/hide closed - shhoud just filyter grid
+Show/hide closed - should just filter grid
 Context always return all notes for now, filter out closed in gui
 """
 class NoteContext(_qshot_core.Context):
@@ -177,26 +179,30 @@ class NoteApplication(_qshot_core.Application):
 		return notes
 
 
-	def open_note(self, note):
+	def open_note(self):
 		from qshot.sql.model import Note
+		note = self.context.current_note
 		note_id = note['id'] # rollbar
-		note = Note.find_one(Note.id==note_id)
+
+		note = self.find_one(note_id)
 		note.closed = False
 		note.commit()
+
 		self.set_context(self.context.entity, note.extract())
-		return note#.extract()
+		return self.context.current_note
 
 
 	def close_note(self, note=None):
 		from qshot.sql.model import Note
-		if not note:
-			note = self.context.current_note
+		note = self.context.current_note
 		note_id = note['id'] # rollbar
-		note = Note.find_one(Note.id==note_id)
+
+		note = self.find_one(note_id)
 		note.closed = True
 		note.commit()
+
 		self.set_context(self.context.entity, note.extract())
-		return note
+		return self.context.current_note
 
 
 	def create_note(self, data, callback=None, error_callback=None):

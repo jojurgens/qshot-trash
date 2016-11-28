@@ -56,7 +56,7 @@ class NewNoteBox(QtGui.QFrame):
 		f_subject = self.f_subject
 
 		context = self.notePanel.context
-		enable = enable or (context and context.entity is not None)
+		enable = enable or (context is not None and context.entity is not None)
 
 		self.f_subject.setText('')
 		self.f_subject._currentValue = ''
