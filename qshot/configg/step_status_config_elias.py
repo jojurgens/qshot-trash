@@ -45,6 +45,7 @@ ELIAS_PIPELINE_STEPS = _(
                           'block',
                           'anim',
                           'water',
+                          'cache_anim',
                           'vfx',
                           'light',
                           'render',

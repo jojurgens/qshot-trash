@@ -935,7 +935,7 @@ def scan_shot(project,
 		callback_after(shot, db_versions)
 
 	if create_thumbnails or refresh_thumbnail:
-		# todo: this needs some cleanimg. Only refresh if outdated
+		# todo: this needs some cleaning. Only refresh if outdated
 		import qshot.gui.thumbnail.filmstrip as filmstrip
 		filmstrip.do_filmstrip_lalala(project,
 				                      refresh=refresh_thumbnail,
@@ -958,6 +958,7 @@ if __name__=='__main__':
 	#scan_shot('rulletrappen', 'render', 'q003.0_s001.0', None, True, True)
 	# scan_shot('solan2', 'q009.0_s020.0', 'resize')
 	# olsenbanden_2016 comp 'q004.0_s005.0
+	# elias "q009.0_s001.0,q009.0_s002.0,q009.0_s003.0,q009.0_s004.0,q009.0_s005.0,q009.0_s006.0,q009.0_s007.0,q009.0_s008.0" 'cache_anim
 	PRINT('scan_shot start', flush=True)
 	scan_shot(*sys.argv[1:])
 	#  C:/Python2x/python.exe "c:/qvisten_pipeline/qshot-dev/qshot/entities/version/scan_folders_command_4.py"

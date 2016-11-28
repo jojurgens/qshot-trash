@@ -112,7 +112,6 @@ tpl['compfile']  = Entry('self.compdir/SHOT_comp_VERSION.nk', 'shot')
 tpl['platedir']  = Entry('self.shotdir/plate', 'shot')
 
 
-tpl['output_water_dir'] = Entry('self.output/water/SEQ/shots/SHOT', 'shot')
 
 
 tpl['comp_template_project'] = Entry('self.footage/templates/%(projectname)s_comp_template.nk', 'comp')
@@ -130,11 +129,13 @@ tpl['audiodir']       = Entry('self.editorial / sequences / SEQ / audio', ('sequ
 tpl['audio_sequence'] = Entry('self.audiodir / SEQ_v%02d.wav', ('sequence', 'editorial'))
 tpl['audio_shot']     = Entry('self.audiodir / shots / SHOT_h%s_t%s.wav', ('shot', 'editorial'))
 
-tpl['output_layout']           = Entry('self.shotdir / output_layout', 'render')
-tpl['output_block']            = Entry('self.shotdir / output_block', 'render')
-tpl['output_anim']             = Entry('self.shotdir / output_anim', 'render')
-tpl['output_render']           = Entry('self.shotdir / output_render', 'render')
-tpl['output_comp']             = Entry('self.shotdir / output_comp', 'render')
+tpl['output_layout']      = Entry('self.shotdir / output_layout', 'render')
+tpl['output_block']       = Entry('self.shotdir / output_block', 'render')
+tpl['output_anim']        = Entry('self.shotdir / output_anim', 'render')
+tpl['output_render']      = Entry('self.shotdir / output_render', 'render')
+tpl['output_comp']        = Entry('self.shotdir / output_comp', 'render')
+tpl['output_cache_anim']  = Entry('self.shotdir / output_cache_anim', 'render')
+tpl['output_water_dir']   = Entry('self.output/water/SEQ/shots/SHOT', 'shot')
 
 tpl['image_sequence_animatic'] = Entry('self.editorial / animatic / image_sequence / SEQ / SEQ_animatic[sep][framenum].[imformat_blast]', 'render')
 

@@ -343,6 +343,8 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 			if slected[0]['projectname']=='elias': # dbconfig
 				actions.insert(len(actions)-2,
 				               ('Water Output','output_water_dir','',shotSelected))
+				actions.insert(len(actions)-2,
+				               ('Anim Cache','output_cache_anim','',shotSelected))
 
 
 		for name, key, path, enable in actions:

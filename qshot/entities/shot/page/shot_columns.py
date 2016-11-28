@@ -565,7 +565,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		     if isinstance(x, (list, tuple)) and x[0]==insert_after][0]
 
 		for y, step in enumerate(steps):
-			if step in ('animatic','resize','denoise','offline'):
+			if step in ('animatic','resize','denoise','offline','cache_anim'):
 				continue
 			i += 1
 			width = 66
