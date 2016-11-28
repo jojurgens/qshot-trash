@@ -637,6 +637,12 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	vfx_deflicker      = sq.Column(sq.Boolean, default=False)
 	vfx_5k             = sq.Column(sq.Boolean, default=False)
 
+##	vfx_fire_smoke     = sq.Column(sq.Boolean, default=False)
+##	vfx_ui             = sq.Column(sq.Boolean, default=False)
+##	vfx_3d_rocket      = sq.Column(sq.Boolean, default=False)
+##	vfx_fishbowl       = sq.Column(sq.Boolean, default=False)
+
+
 	sec_per_day        = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled seconds per day'})
 	sched_setup_time   = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled setup time'})
 	sched_light_time   = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled lighting time'})

@@ -126,7 +126,7 @@ def paintImage(self, paintEvent, shot, saveImage=1):
 		painter.drawText(
 		    QtCore.QRect(0,LINE2_Y,310,LINE2_H), Qt.AlignRight|Qt.AlignTop, text)
 
-	painter.fillRect(0,TOTAL_HEIGHT-1,320,1, QtGui.QColor('red'))
+	#painter.fillRect(0,TOTAL_HEIGHT-1,320,1, QtGui.QColor('red'))
 
 
 	painter.end()

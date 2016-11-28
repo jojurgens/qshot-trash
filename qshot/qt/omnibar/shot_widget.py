@@ -1,4 +1,7 @@
 from qshot.qt import QtGui, Qt, QtCore
+if __name__=='__main__':
+	# Must construct a QApplication before a QPaintDevice
+	qapp = QtGui.QApplication([])
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 import qshot.ui.shotcollection_ui as ui
 import qshot.qt.omnibar.omnibar_shots as omshots
@@ -337,7 +340,7 @@ class ShotGroupDialog(QtGui.QDialog, ui.Ui_Dialog):
 def main(parent=None, standalone=False, projectname='', detailsFormCheapHack=None):
 	##         preSelectCollection=None, preSelectShot=''):
 	if standalone:
-		qapp = QtGui.QApplication([])
+		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 		qapp.dark = True
 
 	gui = ShotGroupDialog(parent,
