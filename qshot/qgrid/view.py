@@ -871,7 +871,8 @@ class ViewBase(DragDropMixin):
 
 		# 2.6.5 gridCheckBox
 		# possible bug: What happens if releasing a drop
-		if qshotConfig.SINGLECLICK_CHECKBOX and self._focused==2:
+		if qshotConfig.SINGLECLICK_CHECKBOX and self._focused==2\
+		   and isinstance(self, TreeView):
 			# Don't activate checkBoxes if this is after the first click that focuses the grid
 			shame.checBox_view_mouseReleaseEvent(self, event, indexes)
 
