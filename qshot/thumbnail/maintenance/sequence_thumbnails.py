@@ -64,9 +64,6 @@ def go_baby(projectname):
 
 
 if __name__=='__main__':
+	go_baby('knerten4')
 	go_baby('elias')
-	go_baby('odd')
-	go_baby('olsenbanden_2016')
-	go_baby('hakkebakke')
-	go_baby('solan3')
 	print 'Done'

@@ -288,7 +288,8 @@ class Entity(_basebase):
 		   and key not in meta['extra_shitbang'] \
 		   and not key.startswith('Version>')\
 		   and key not in ('_fuckers','PATH','_path','_inject_debug_data',
-		                   'thumbnail', '_thumbnail', 'source_path', 'set')\
+		                   'thumbnail', '_thumbnail', 'source_path', 'set',
+		                   '_thumbnail_decoded')\
 		   and key not in ['So','SoSu','Lu','LuSu','Re',
 		                   'Vi','ViSu','Wid','Plo','Em']:
 			print 'Entity.__setattr__', key
@@ -317,39 +318,6 @@ class Entity(_basebase):
 	def _setattr(self, key, value):
 		self.__dict__[key] = value
 		self._KoLuMnS[key] = 'setattr'
-
-	def set_relationship_attr(self, key, value, use_list=False):#, inject_hack_shit=False):
-		if key.startswith('_'):
-			warnings.warn('Entity.set_relationship_attr() - key shouldnt start with underscore')
-			key = key[1:]
-
-		if use_list:
-			if not value:
-				elist = []
-			else:
-				import qshot.api as api
-				entitylist_class, entity_class = api.ENTITY_TYPES[value[0]['entity_type']]
-				if not isinstance(value, entitylist_class):
-					for i, ent in enumerate(value):
-						# some kind of import prioblem here that makes isinstance fail
-						##if not isinstance(ent, entity_class):
-						if ent.__class__.__name__ != entity_class.__name__:
-							value[i] = entity_class(ent)
-				elist = value[0].__entitylist_class__()
-				elist._inject_data(value)
-			self.__dict__['_'+key] = elist
-			self._KoLuMnS[key] = 'set_relationship_attr'
-			return elist
-		else:
-##			# fastgrid
-##			if inject_hack_shit:# @ent_or_dict
-##				self.__dict__['_'+key] = value
-##				# /fastgrid
-##			else:
-##				self.__dict__['_'+key] = value
-			self.__dict__['_'+key] = value
-			self._KoLuMnS[key] = 'set_relationship_attr'
-			return value
 
 	__setitem__ = __setattr__
 
@@ -480,6 +448,61 @@ class Entity(_basebase):
 			for oth in other_side:
 				oth.set_relationship_attr(backref_attribute, self)              # Version.take = self
 		return other_side
+
+	_UPDATES = []
+	def set(self, key, value, commit=False):
+		self._UPDATES.setdefault((self.entity_type, self.id), {})
+		self._UPDATES[(self.entity_type, self.id)][key] = value
+
+	def commit(self, events=None,
+	           callback = None,
+	           commit_for_real = True,
+	           batch_update_activity = None):
+		changes = []
+		for (etype, id), values in self._UPDATES.items():
+			for k, v in values:
+				changes.append({'entity_type': etype,
+				             'id': id,
+				             k: v})
+		result = _db.batch_update2(changes, events=events,
+		                           callback=callback,
+		                           commit_for_real=commit_for_real,
+		                           batch_update_activity=batch_update_activity)
+		return result
+
+
+	def set_relationship_attr(self, key, value, use_list=False):#, inject_hack_shit=False):
+		if key.startswith('_'):
+			warnings.warn('Entity.set_relationship_attr() - key shouldnt start with underscore')
+			key = key[1:]
+
+		if use_list:
+			if not value:
+				elist = []
+			else:
+				import qshot.api as api
+				entitylist_class, entity_class = api.ENTITY_TYPES[value[0]['entity_type']]
+				if not isinstance(value, entitylist_class):
+					for i, ent in enumerate(value):
+						# some kind of import prioblem here that makes isinstance fail
+						##if not isinstance(ent, entity_class):
+						if ent.__class__.__name__ != entity_class.__name__:
+							value[i] = entity_class(ent)
+				elist = value[0].__entitylist_class__()
+				elist._inject_data(value)
+			self.__dict__['_'+key] = elist
+			self._KoLuMnS[key] = 'set_relationship_attr'
+			return elist
+		else:
+##			# fastgrid
+##			if inject_hack_shit:# @ent_or_dict
+##				self.__dict__['_'+key] = value
+##				# /fastgrid
+##			else:
+##				self.__dict__['_'+key] = value
+			self.__dict__['_'+key] = value
+			self._KoLuMnS[key] = 'set_relationship_attr'
+			return value
 
 	@property
 	def thumbnail(self):

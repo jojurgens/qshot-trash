@@ -115,13 +115,13 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('name',                    '',                 'str',      True,   {'hidden': not K4,
 		                                                                         'private': not K4,
 		                                                                         'html': True,
-		                                                                         'cellClass': version_column.TakeCodeCell,
-		                                                                         'cellDelegateClass':qshot.qgrid.delegates.HtmlDelegate,
+		                                                                         'cellClass': version_cell.TakeCodeCell,
+		                                                                         'cellDelegateClass':qgrid_delegates.HtmlDelegate,
 		                                                                        }),
 		    ('code',                    '',                 'str',      False,  {'hidden': False,
 		                                                                         'html': True,
-		                                                                         'cellClass': version_column.TakeCodeCell,
-		                                                                         'cellDelegateClass':qshot.qgrid.delegates.HtmlDelegate,
+		                                                                         'cellClass': version_cell.TakeCodeCell,
+		                                                                         'cellDelegateClass':qgrid_delegates.HtmlDelegate,
 		                                                                        }),
 
 		    ('main',                    'Main Take',        'bool',     True,   {'cellDelegateClass':  VersionMasterDelegate,
@@ -188,7 +188,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 		self.args = {
 		    'gridConfig': gridConfig or {},
-		    'no_grouping': ['projectname', 
+		    'no_grouping': ['projectname',
 		                    'cut_in', 'cut_out', 'edit_in', 'edit_out'], # 'seqname', 'code', 'name'
 		    'defaultColumnWidths': {'comment': 306, 'layer': 50, 'code': 158, 'updated_at': 50, 'length_xsheet': 50, 'version_latest': 230, 'load_id': 50, 'load_id:version': 32,
 		                            'aspect': 31, 'image_quality': 81, 'id': 31, 'exposure_num': 27, ' ': 0, 'length_full': 69, 'updated_by_str': 50, 'length_real': 70, 'camera': 36,

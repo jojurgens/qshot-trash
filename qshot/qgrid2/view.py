@@ -209,44 +209,45 @@ class _DragDropMixin(QtCore.QObject):
 				return
 
 			itemAt = indexAt.internalPointer()
-			dataAt = itemAt.getRowCell(indexAt.column())
-
-			if dataAt and not isinstance(dataAt, dict):
-				if dataAt._columnConfig.datatype=='bool': # 2.6.5 gridCheckBox
-					# Todo: Having to emit dataChanged constantly while hovering
-					# checkbox columns - otherwise, cell may not refresh when mouse leaves hover area
-					self.model().dataChanged.emit(indexAt, indexAt)
-
-			# deprecated in dev branch
-			#def restoreCursor():
-			#	if hasattr(self, '_currentCursor'):
-			#		if self.cursor() != self._currentCursor:
-			#			self.setCursor(self._currentCursor)
-
-			if self.isDraggable(event, indexAt, itemAt):
-				if self.isInDragArea(indexAt):
-					self._currentCursor = self.cursor()
-					self.setCursor(Qt.OpenHandCursor)
+			if itemAt:
+				dataAt = itemAt.getRowCell(indexAt.column())
+	
+				if dataAt and not isinstance(dataAt, dict):
+					if dataAt._columnConfig.datatype=='bool': # 2.6.5 gridCheckBox
+						# Todo: Having to emit dataChanged constantly while hovering
+						# checkbox columns - otherwise, cell may not refresh when mouse leaves hover area
+						self.model().dataChanged.emit(indexAt, indexAt)
+	
+				# deprecated in dev branch
+				#def restoreCursor():
+				#	if hasattr(self, '_currentCursor'):
+				#		if self.cursor() != self._currentCursor:
+				#			self.setCursor(self._currentCursor)
+	
+				if self.isDraggable(event, indexAt, itemAt):
+					if self.isInDragArea(indexAt):
+						self._currentCursor = self.cursor()
+						self.setCursor(Qt.OpenHandCursor)
+					else:
+						#restoreCursor() # group branch
+						self.setCursor(Qt.ArrowCursor)
 				else:
 					#restoreCursor() # group branch
 					self.setCursor(Qt.ArrowCursor)
-			else:
-				#restoreCursor() # group branch
-				self.setCursor(Qt.ArrowCursor)
-
-			if not itemAt or itemAt.isGroupingRow:
-				self._underCursor['index'] = indexAt
-				self._underCursor['data'] = None
-			else:
-				# Emit dataChanged, so that the filmstrip updates (perhaps we can use repaint?)
-				if dataAt.__class__.__name__=='FilmStripCell':
-					self.model().dataChanged.emit(indexAt, indexAt)
-				self._underCursor['index'] = indexAt
-				self._underCursor['data'] = dataAt
-
-				# Emit dataChanged, so that the filmstrip updates (perhaps we can use repaint?)
-				if SIGNALS:
-					self.model().dataChanged.emit(indexAt, indexAt)
+	
+				if not itemAt or itemAt.isGroupingRow:
+					self._underCursor['index'] = indexAt
+					self._underCursor['data'] = None
+				else:
+					# Emit dataChanged, so that the filmstrip updates (perhaps we can use repaint?)
+					if dataAt.__class__.__name__=='FilmStripCell':
+						self.model().dataChanged.emit(indexAt, indexAt)
+					self._underCursor['index'] = indexAt
+					self._underCursor['data'] = dataAt
+	
+					# Emit dataChanged, so that the filmstrip updates (perhaps we can use repaint?)
+					if SIGNALS:
+						self.model().dataChanged.emit(indexAt, indexAt)
 
 		if self._resizingColumns:
 			self._updateThumbnailSize()
