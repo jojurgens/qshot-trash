@@ -38,12 +38,22 @@ PROJECT_ROOT_HACKBANG = {
     'solan3': 'N:/elias',
     'knerten4': 'N:/knerten4'
 }
-PRINT_CREATE_VERSION = True
+PRINT_CREATE_VERSION = False
+PRINT_CREATE_SHOT = False
 PRINT_PATHS = False
 PATH_VERSION = 2
 
 
-class ImportSequence(object):
+def timing(func):
+	def wrapper(*args, **kwargs):
+		name = str(func).split(' ')[1]
+		tm = time.time()
+		result = func(*args, **kwargs)
+		print '%s: %s seconds' % (name, round(time.time()-tm, 3))
+		return result
+	return wrapper
+
+class Importer(object):
 	"""
 	**`project`**:
 	The project's name or id. This must match the `Project.code` property on
@@ -64,13 +74,16 @@ class ImportSequence(object):
 	**`enforce_start_on_zero`**
 	If True, raise an exception if edl does not start on 00:00:00:00
 	"""
+	# IMPORTANT: Some of the functionality in this class will be moved to the
+	# App. We currently call App's methods - wventually this class will just
+	# be fed the data it needs from the app.
 	_repr_html_ = qshot._ipython.import_animatic__ImportSequence
 
-	def __init__(self, app, project='', sequence='', import_dir = '',
+	def __init__(self, app, project='', sequence='', cuts=None,
 	             custom_edit_name = False,
 	             cut_range = None,
 	             fps = 25,
-	             path_movie = '',
+	             paths = None,
 	             enforce_start_on_zero = True,
 	             **swallow):
 
@@ -81,10 +94,12 @@ class ImportSequence(object):
 		for k in ('self', 'project', 'sequence', 'app'):
 			del(self.__dict__[k])
 		self.APP = app
-		isinstance(app, App)
+		isinstance(app, ImportEdlApp)
 
 		self._projectname = project
 		self._seqname = sequence
+		self._paths = paths
+		self.cuts = cuts
 
 		self.new_shots = []
 		self.all_shots = []
@@ -98,24 +113,6 @@ class ImportSequence(object):
 		self.result = None
 		self.shots = []
 		self.fps = fps
-		self.path_overrides = {'mov': path_movie}
-
-		self.paths = self.APP.get_editpaths(project, sequence, import_dir,
-		                                    custom_edit_name=custom_edit_name,
-		                                    path_overrides=self.path_overrides)
-
-		self.cuts = self.read_edl(fps, enforce_start_on_zero, cut_range)
-
-	def read_edl(self, fps, enforce_start_on_zero, cut_range=None):
-		cuts = edl.EditList(self.paths['edl'], fps=fps)
-		if cut_range:
-			assert len(cut_range)==2
-			assert isinstance(cut_range, (list,tuple))
-			cuts = cuts[cut_range[0]:cut_range[1]]
-		if cuts[0].edit_in.frame > 0 \
-		   and enforce_start_on_zero:
-			raise Exception('WARNING: The sequence starts on %i, not 0' % cuts[0].edit_in.frame)
-		return cuts
 
 	def execute(self,
 	            overwrite_data = True,
@@ -125,12 +122,13 @@ class ImportSequence(object):
 		self.dry_run = dry_run
 		if self.dry_run:
 			Project.session.DONT_EVEN_THINK_ABOUT_IT = True
+			warnings.warn('dry_run is True, so no changes will be applied')
 
 		self.project, self.sequence, self.shots = self._get_database_records(auto_create=True)
 		if not self.dry_run:
-			self.sequence.audio = self.paths.audio
+			self.sequence.audio = self._paths.audio
 
-		shots_before_changes_applied = _extract_shotdata(self.shots)
+		self._shots_before_changes_applied = _extract_shotdata(self.shots)
 
 		if auto_name_shots:
 			# Auto rename shots in cutlist according to Qvisten standard - {seqname}_s001.0 etc
@@ -146,7 +144,7 @@ class ImportSequence(object):
 			shot = self._create_or_update_shot(cut, overwrite_data)
 			version = create_version(self.APP,
 			                         self.project, self.sequence, shot,
-			                         cut, self.paths, self.dry_run,
+			                         cut, self._paths, self.dry_run,
 			                         self.changes[shot.code])
 			if not version.id:
 				self.new_versions.append(version)
@@ -165,7 +163,7 @@ class ImportSequence(object):
 		# The ``result`` object can be html-printed in IPython
 		if not self.dry_run:
 			self.result = self.APP.get_changelist(self, dry_run = self.dry_run,
-			                                      shots_before = shots_before_changes_applied)
+			                                      shots_before = self._shots_before_changes_applied)
 			self.result.save_activity()
 			self.result.save_pickle()
 
@@ -264,7 +262,8 @@ class ImportSequence(object):
 				SHOT.add_to_session()
 			self.new_shots.append(SHOT)
 ##			#msg = ('<font color=blue>  Create <b>%s</b> (%s frames)</font><br>' % (SHOT.code, SHOT.cut_duration))
-			print 'Create %s' % SHOT
+			if PRINT_CREATE_SHOT:
+				print 'Create %s' % SHOT
 
 		if not SHOT.id or overwrite_data:
 			update_data = self._apply_cutdata_to_shot(SHOT, cut, self.dry_run)
@@ -423,14 +422,15 @@ class EditPaths(sdict):
 	def __init__(self, app, projectname, seqname, import_dir,
 	             custom_edit_name = False,
 	             path_overrides = None,
-	             version = 1):
+	             version = 1,
+	             **swallow):
 		if custom_edit_name and version:
 			raise qshot.ArgumentError('Cannot pass both `custom_edit_name` and `version`')
 		self.path_overrides = path_overrides = (path_overrides or {})
 		self.version = version
 
 		self.APP = app
-		isinstance(app, App)
+		isinstance(app, ImportEdlApp)
 
 		#self._args = locals().copy()
 		#self._args.pop('self')
@@ -456,8 +456,8 @@ class EditPaths(sdict):
 				raise OSError('Cannot find %s' % ext)
 			elif ext == 'mov' and len(f) > 1:
 				print("ERROR\nToo many mov files in %s.\n"
-				      "Please specify `path_movie` when calling `ImportSequence`.\n"
-				      "For example `ImportSequence(path_movie='my_snazzy.movie')\n"+('-'*80)) % import_dir
+				      "Please specify `path_movie` when calling `Importer`.\n"
+				      "For example `Importer(path_movie='my_snazzy.movie')\n"+('-'*80)) % import_dir
 				raise Exception('Too many mov files in folder %s`' % import_dir)
 			elif ext != 'prproj' and len(f) > 1:
 				raise Exception('Too many %s files' % ext)
@@ -531,7 +531,7 @@ class ChangeList(object):
 		self.dry_run = dry_run
 		self.data = data
 		self.APP = app
-		isinstance(app, App)
+		isinstance(app, ImportEdlApp)
 
 		self.data.update({
 		    'qshot_version': qshot.__detailed_version__,
@@ -614,8 +614,8 @@ class _ChangePreview(sdict):
 	def __init__(self, app, importer, project, sequence, shots):
 		self.APP = app
 		self._importer = importer
-		isinstance(app, App)
-		isinstance(importer, ImportSequence)
+		isinstance(app, ImportEdlApp)
+		isinstance(importer, Importer)
 		imp = importer
 		cuts = imp.cuts#edl.EditList(imp.paths['edl'])
 		#if self.cut_range:
@@ -684,7 +684,7 @@ class ExportAudio(object):
 	def __init__(self, app, project, sequence, shots, import_dir, custom_edit_name=False,
 	             path_movie='', path_audio='', path_edl='', version = None):
 		self.APP = app
-		isinstance(app, App)
+		isinstance(app, ImportEdlApp)
 
 		self.result = None
 		if isinstance(project, basestring):
@@ -788,15 +788,55 @@ class ExportAudio(object):
 			return html
 
 
-class App(object):
-	def import_sequence(self, *args, **kwargs):
-		self.importer = ImportSequence(self, *args, **kwargs)
+class ImportEdlApp(object):
+	def __init__(self, project='', sequence='', import_dir = '',
+	             custom_edit_name = False,
+	             cut_range = None,
+	             fps = 25,
+	             path_movie = '',
+	             path_edl = '',
+	             enforce_start_on_zero = True):
+		self.args = locals().copy(); del(self.args['self'])
+
+		self.project = project
+		self.sequence = sequence
+		self.args['path_overrides'] = {'mov': path_movie,
+		                               'edl': path_edl}
+
+		self.paths = self.get_editpaths()
+		self.cuts = self.read_edl(fps, enforce_start_on_zero)
+
+	@timing
+	def import_sequence(self):
+		"""Init the ``Importer``. Override this method to use a custom version."""
+		self.importer = Importer(self, paths=self.paths, cuts=self.cuts, **self.args)
 		return self.importer
 
-	def get_editpaths(self, *args, **kwargs):
-		self.editpaths = EditPaths(self, *args, **kwargs)
-		return self.editpaths
 
+	@timing
+	def get_editpaths(self):
+		"""Init ``EditPaths``. Override this method to use a custom version."""
+		paths = EditPaths(self, self.project, self.sequence,
+		                  import_dir = self.args['import_dir'],
+		                  custom_edit_name = self.args['custom_edit_name'],
+		                  path_overrides = self.args['path_overrides'])
+		return paths
+
+
+	@timing
+	def read_edl(self, fps, enforce_start_on_zero, cut_range=None):
+		self.cuts = cuts = edl.EditList(self.paths['edl'], fps=fps)
+		if cut_range:
+			assert len(cut_range)==2
+			assert isinstance(cut_range, (list,tuple))
+			cuts = cuts[cut_range[0]:cut_range[1]]
+		if cuts[0].edit_in.frame > 0 \
+		   and enforce_start_on_zero:
+			raise Exception('WARNING: The sequence starts on %i, not 0' % cuts[0].edit_in.frame)
+		return cuts
+
+
+	@timing
 	def get_changelist(self, *args, **kwargs):
 		self._changelist = ChangeList(self, *args, **kwargs)
 		return self._changelist
@@ -809,19 +849,11 @@ class App(object):
 		return create_version(self, *args, **kwargs)
 
 	def get_shotname_from_cut(self, cut, seqname, num): # plugin/hook
-		imp = self.importer
-		if imp._projectname=='knerten4':
-			name = '%s %s %s' % (cut.lines[0].split(' ')[0], cut.reel, cut.clip_name)
-		else:
-			name = '{seqname}_s{num:03d}.0'.format(seqname=seqname, num=num)
+		name = '{seqname}_s{num:03d}.0'.format(seqname=seqname, num=num)
 		return name
 
 	def get_versionname(self, project, sequence, shot, cut, paths, movie):
-		if project.code=='knerten4':
-			name = '%s_%s' % (shot['code'].split(' ')[0],
-			                  movie.stem.replace('KNERTEN_TC_spor1','')) # goddamn hack whore
-		else:
-			name = '%s_%s' % (shot['code'], movie.stem[7:]) # goddamn hack whore
+		name = '%s_%s' % (shot['code'], movie.stem[7:]) # goddamn hack whore
 		return name
 
 	def set_shot_data(self, cut, shot): # plugin/hook
@@ -832,8 +864,6 @@ class App(object):
 		shot.status = 'rdy'
 		shot.project  = imp.project
 		shot.sequence = imp.sequence
-		if imp._projectname=='knerten4':
-			shot.title = '%s %s' % (cut.reel, cut.clip_name)
 		shot.description = '\n'.join(cut.lines)
 
 	# IPython pretty print methods
@@ -844,12 +874,14 @@ class App(object):
 		self._changepreview = _ChangePreview(self, imp, project, sequence, shots)
 		return self._changepreview
 
+	@timing
 	def show_shots(self):
 		"""Pretty print a html list of changes that will be made"""
 		##project, sequence, shots = \
 		##    self.importer._get_database_records(auto_create=False, print_=False)
 		return self._get_changepreview()
 
+	@timing
 	def show_changes(self):
 		"""Pretty print a html list of changes that will be made"""
 		##project, sequence, shots = \
@@ -857,9 +889,22 @@ class App(object):
 		return self._get_changepreview().edit_changes
 
 	def show_cuts(self):
-		return self.importer.cuts
+		return self.cuts
 
 
+class KnertenImportApp(ImportEdlApp):
+	def get_shotname_from_cut(self, cut, seqname, num): # plugin/hook
+		imp = self.importer
+		shotnum = cut.lines[0].split(' ')[0][2:]
+		name = '%s %s %s' % (shotnum, cut.reel, cut.clip_name or '')
+		return name.strip().replace('.MOV','')
+
+	def get_versionname(self, project, sequence, shot, cut, paths, movie):
+		return shot['code'] + '_picturelock'
+
+	def set_shot_data(self, cut, shot): # plugin/hook
+		super(KnertenImportApp, self).set_shot_data(cut, shot)
+		shot.title = '%s %s' % (cut.reel, cut.clip_name)
 
 
 def _extract_shotdata(shots, strip_thumbnails=False):
@@ -885,13 +930,16 @@ if __name__=='__main__':
 	    'fps':              25,
 	    # path override arguments are only needed when import folder contains more than one
 	    # file of that type. If only file exists, Qshot finds it automatically
-	    'path_movie':      'KNERTEN_09_20161027_TC_spor1.mp4', # eg SEQNAME+'_animatic1_v001.mov',
-	    'path_audio':      '',
+	    'path_movie':      'KNERTEN_PICTURELOCK_20161118.mp4', # eg SEQNAME+'_animatic1_v001.mov',
+	    'path_edl':        'KNERTEN_PICTURELOCK_20161118  v2_spor1.edl',
 	    #'cut_range':       [0,20]
 	}
-	app = App()
-	importer = app.import_sequence(**ARGS)
+	app = KnertenImportApp(**ARGS)
+	importer = app.import_sequence()
 	#app.show_changes()
 	#importer.analyze()
 	#importer.paths._repr_html_()
-	importer.execute(dry_run=False, create_thumbnails=False)
+	importer.execute(dry_run=True, create_thumbnails=False)
+"""
+"C:\qvisten_pipeline\programfiles\video\ffmpeg\ffmpeg\bin\ffmpeg.exe" -i "N:\knerten4\editorial\qshot_import\q000.0_movie\KNERTEN_PICTURELOCK_20161118.mp4"  -vf scale=320:-1  N:\knerten4\editorial\qshot_import\q000.0_movie\img\knark_%07d.jpg
+"""
