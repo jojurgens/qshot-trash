@@ -94,7 +94,7 @@ class GridLoader(object):
 			raise qshot.FilterError('load: filters=qshot.NO_VALUE')
 			return
 
-		if self.pageType in ('Asset', 'Shot', 'Sequence'):
+		if self.pageType in ('Asset', 'Shot'): # , 'Sequence'
 			if not filters\
 			   or (sorted(filters.keys()) == ['text_search', 'uid'] and not filters['text_search'])\
 			   or filters.keys() == ['uid']:

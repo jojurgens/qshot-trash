@@ -1169,7 +1169,8 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 		if self.config_page['auto_load'] \
 		   or self.config_page.get('auto_load123') is True \
-		   or (self.config_page.get('auto_load_if_filters') is True\
+		   or (getattr(self, 'sidebar', None)\
+		       and self.config_page.get('auto_load_if_filters') is True\
 		       and self.sidebar.has_filters()):# or self.page_type=='Sequence': # SEQUENCE HACK 2014 1 28
 			self.load(None, caller='_initialLoad()')
 			self.config_page['auto_load'] = -1 # deprecate?
