@@ -7,7 +7,7 @@ from qshot.lib.helpers import str_safe
 # of data quickly
 SESSION = FUCK_THIS(scoped=False)
 
-class UniqueNameError(BaseException):
+class UniqueNameError(Exception):
 	pass
 
 ##class CreateEntity(object):

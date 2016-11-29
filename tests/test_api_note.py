@@ -14,6 +14,8 @@ import qshot.sql.events as events
 events.NO_EVENTS2 = True
 import qshot.sql.model_sqlite as m
 import qshot.api as api
+import qshot.api.task as api_task
+import qshot.api.note as api_note
 from qshot.lib.helpers import assert_raises, run_test
 
 
@@ -100,10 +102,9 @@ class test_Api_Note(unittest.TestCase):
 		              subject='laidi dai', assets=assets,
 		              error_message='Notes can be only be linked to one asset')
 
-##		assert_raises('FindNothing', api_note.create,
-##		              subject='laidi dai', assets=999,
-##		              error_message='Found no records matching clause Asset.id==999')
-
+		assert_raises('FindNothing', api_note.create,
+		              subject='laidi dai', assets=999,
+		              error_message='Found no records matching clause Asset.id==999')
 ##
 ##		m.s
 ##		note1.add_to_session()

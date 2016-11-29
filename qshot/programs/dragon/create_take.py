@@ -182,7 +182,7 @@ def create_take_db(arg1, seqname='', shotname='',
 		assert(source.isfile())
 	else:
 		result = write_take_xml(paths['xml'], **args)
-		if isinstance(result, (BaseException, Exception)):
+		if isinstance(result, Exception):
 			return
 
 	# Run scan_scene right away after creating folders, in order to create the

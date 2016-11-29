@@ -136,7 +136,7 @@ def create_take_db(arg1, seqname='', shotname='',
 		assert(source.isfile())
 	else:
 		result = create_xsheets(paths['xml'], **args)
-		if isinstance(result, BaseException):
+		if isinstance(result, Exception):
 			return
 
 	# Run scan_scene right away after creating folders, in order to create the

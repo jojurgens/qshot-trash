@@ -93,15 +93,15 @@ _LOG = _logger.debug
 _CRITICAL = _logger.critical
 _RESOLVE_DECLARATIVE = True
 
-class UniqueNameError(BaseException):
+class UniqueNameError(Exception):
 	pass
-class FindOneError(BaseException):
+class FindOneError(Exception):
 	pass
-class FindNothing(BaseException):
+class FindNothing(Exception):
 	pass
-##class IntegrityError(BaseException):
+##class IntegrityError(Exception):
 ##	pass
-##class QueryError(BaseException):
+##class QueryError(Exception):
 ##	pass
 
 def _auto_session(func):

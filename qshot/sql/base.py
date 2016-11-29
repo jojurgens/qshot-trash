@@ -50,7 +50,7 @@ SHOTS = [s.extract() for s in SHOTS]
 """
 
 
-class RequiredFieldMissing(BaseException):
+class RequiredFieldMissing(Exception):
 	"""Raised when attempting to commit a record with required values not set
 	(usually ``project`` and ``code``)."""
 	pass

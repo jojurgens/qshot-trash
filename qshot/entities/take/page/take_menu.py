@@ -260,8 +260,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				self.signal__reload_data.emit()
 ##			except Exception as err:
 ##				errors.append((t.sourcedata['code'], unicode(err)))
-##			except BaseException as err:
-##				errors.append((t.sourcedata['code'], unicode(err)))
 
 		if errors:
 			error_text = '\n\n'.join(['<b>%s</b><br>%s' % (x[0], repr(x[1]))
@@ -346,8 +344,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 					results[take.code] = changed
 				self.signal__reload_data.emit()
 			except Exception as err:
-				errors.append((t.sourcedata['code'], unicode(err)))
-			except BaseException as err:
 				errors.append((t.sourcedata['code'], unicode(err)))
 
 		if errors:

@@ -3,7 +3,7 @@ import qshot
 from qshot.lib.dicts import sdict
 class UserError(Exception):
 	pass
-class DatabaseError(BaseException):
+class DatabaseError(Exception):
 	pass
 
 
