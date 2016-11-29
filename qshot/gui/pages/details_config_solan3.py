@@ -43,4 +43,49 @@ Type: Question
 '''.split('\n')
 
 
-LUT = ['Interior', 'Exterior', 'Storm', 'Night']# 2.37 pushCrop
+LUT = ['Interior', 'Exterior', 'Storm', 'Night']
+
+ANGEL_COLORS = {
+    'Blue Dawn':      '#666633',
+    'Day':            '#ffff00',
+    'Low Sun':        '#ff0000',
+    'Morning':        '#ff33cc',
+    'Night':          '#0033cc',
+    'Afternoon':      '#66ff33',
+    'Before Sunrise': '#006600',
+    'Soft Sunrise':   '#ff9933',
+    'Sunrise':        '#ff6600',
+    'Soft sunset':    '#cc99ff',
+    'Sunset':         '#6600cc',
+    'After Sunset':   '#00ccff',
+    'Cloudy Day':     '#669999',
+    'Space':          '#996633',
+}
+
+
+
+SEQ_COLORS = {
+	'q001.0': 'sandy_brown'  ,
+    'q003.0': 'emerald_green'       ,
+    'q004.0': 'flesh_ochre' ,
+    'q005.0': 'peacock'       ,
+    'q006.0': 'coral'          ,
+    'q007.0': 'forest_green' ,
+    'q008.0': 'orchid_medium'       ,
+    'q009.0': 'warm_grey'        ,
+    'q010.0': 'cobalt'       ,
+    'q011.0': 'permanent_red_violet'     ,
+    'q012.0': 'cornflower',
+    'q013.0': 'raw_sienna'           ,
+    'q014.0': 'purple_medium'     ,
+    'q015.0': 'raspberry'       ,
+    'q016.0': 'steel_blue'   ,
+    'q017.0': 'english_red'     ,
+    'q018.0': 'magenta'     ,
+    'q019.0': 'manganese_blue'          ,
+    'q020.0': 'royal_blue'       ,
+    'q021.0': 'goldenrod_dark'     ,
+    'q022.0': 'tomato'     ,
+    'q024.0': 'violet_red'  ,
+    'q025.0': 'dark_orange'     ,
+    'q026.0': 'slate_blue_light',}

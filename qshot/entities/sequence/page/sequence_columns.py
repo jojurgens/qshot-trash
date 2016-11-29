@@ -6,9 +6,9 @@ from qshot.qgrid.columns import Column
 import qshot.entities.qgrid as qgrid
 from qshot.entities.task.page.task_summary import TaskSummaryColumn
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
+import qshot.entities.qgrid_cells as qgrid_cells
 
 
-import qshot.icons2 as qicons
 IS_DEV = False
 class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
@@ -22,37 +22,18 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 		    qgrid.StatusColumn(gridConfig = gridConfig),
 			('code',          'Name',      'str',  EDIT,   {'wordwrap': True,
-		                                                    'delegate': 'shot'}),
+		                                                    'delegate': 'shot'
+##		                                                    'cellDelegateClass': SeqColorDelegate,
+															}),
 
-			('old_name',     ['Old Name','Sec per Day'][projectname=='knutsen'],
-		     'str',  True, {'visible': projectname=='solan2',
-		                    'private': projectname not in ('solan2','knutsen')}),
-
-		    #('old_code',      'Old Name','str',    True   , {'private': projectname not in ('solan2','solan2_animatic2','knutsen')}),
 			('title',         '',          'str',  EDIT,   {'wordwrap': True,
 		                                                    'delegate': 'shot'}),
-
-
-
-##		    ('animatic_2',     'Anmtc 2',  'str',      True   , {'wordwrap': True,
-##		                                                         'lineBreaks': True,
-##		                                                         'showTooltip': True,
-##				                                                 'hidden': not SOLAN}),
-##
-##		    ('animatic_3',     'Anmtc 3',  'str',      True   , {'wordwrap': True,
-##		                                                         'lineBreaks': True,
-##		                                                         'showTooltip': True,
-##				                                                 'hidden': not SOLAN}),
-
-	    	#('description',    '',         'str',      EDIT,  {'showTooltip': True}),
 
 			('cut_duration',   'Frames',    'int',  False, {}),
 			('seconds',        '',          'int',  False, {}),
 			('audio',          '',          'str',  True,  {'wordwrap': True, 'hidden': True}),
 			('seq_grouping',   '',          'str',  True,  {'hidden': True}),
 
-##			('movie_date',     '',          'int',  False, {'wordwrap': True,
-##		                                                    'hidden': 'solan2_animatic' not in projectname}),
 ##			('asset_count',    '',          'int',  False, {'hidden': True}),
 			('shot_count',     '',          'int',  False, {}),
 
@@ -65,14 +46,11 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('description',   '',          'str',  EDIT,   {'wordwrap': True,
 		                                                    'lineBreaks': True,
 		                                                    'showTooltip': True}),
+##			('color1',          '',      'str',  False,   {'cellDelegateClass': qgrid_cells._SeqColorDelegate,}),
+##			('color2',          '',      'str',  False,   {'cellDelegateClass': qgrid_cells._SeqColorDelegate_BoldAgainstWhite,}),
 
 ##			('path_root',      '',          'str',  True,  {'wordwrap': True,
 ##		                                                    'hidden': False}),
-##			('screenplay',     '',          'str',  True,  {'hidden': False,
-##		                                                    'showTooltip':True,
-##		                                                    'lineBreaks': True}),
-			#('path_thumbnail','',          'str',  False, {'wordwrap': True, 'hidden': not IS_DEV, 'private':True}),
-			#('path_thumbnail_source','',   'str',  False, {'wordwrap': True, 'hidden': not IS_DEV, 'private':True}),
 		]
 		steps = config_tasks.get_steps('Sequence', projectname)
 		#i = len(_columns_config)
@@ -94,7 +72,6 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			                         headerIcon = headerIcon)
 			_columns_config.insert(i+y, task_column)
 
-
 		tooltips = {}
 		no_grouping = ['code', 'thumbnail','id','hack','path_ref','path_thumbnail','path_thumbnail_source',]
 		columns_width = {' ': 0,
@@ -106,7 +83,6 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		                 'hack': 0,
 		                 'id': 31,
 		                 'location': 123,
-		                 'movie_date': 71,
 		                 'old_name': 50,
 		                 'seconds': 36,
 		                 'shot_count': 49,
@@ -149,12 +125,6 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 				self.columns.append(entry)
 
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
-		#self.set_colors()
-		#self.set_tool_tip()
-		1
 
 	def get_nicename(self, name): # not touched
 		return ' '.join([x.capitalize() for x in name.split('_')])
-
-	#def set_colors(self, *x, **xx):
-	#	pass

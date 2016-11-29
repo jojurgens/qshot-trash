@@ -232,7 +232,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			                                        readOnly = not self.editable)
 		else:
 			self.eeditor = editors.TextLineEditor(parent,
-			                                        readOnly = not self.editable)
+			                                      readOnly = not self.editable)
 
 			horizontalAlign = QtCore.Qt.AlignLeft
 			if self.columnSingle['datatype'] in ('float', 'int') \
@@ -630,6 +630,14 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 			fontColor = data['textColor'].qcolor
 		elif 'Shot>' in data._columnConfig.code:
 			fontColor = self._CACHED_COLORS['textDimmed']
+##		elif data._columnConfig.code == 'time_of_day'\
+##		     and data._rowSourceData['projectname']=='solan3':
+##			#solan3 time of day color
+##			import qshot.gui.pages.details_config_solan3 as solan3
+##			if data.value in solan3.ANGEL_COLORS:
+##				fontColor = QtGui.QColor(solan3.ANGEL_COLORS[data.value])
+##			else:
+##				fontColor = self._CACHED_COLORS['fontColor']
 		else:
 			fontColor = self._CACHED_COLORS['fontColor']
 

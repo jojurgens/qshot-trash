@@ -90,36 +90,40 @@ class IconTextDelegate(qgrid_delegates.BaseDelegate):
 
 class EntityCodeDelegate(qgrid_delegates.BaseDelegate):
 	def paint(self, painter, option, index):
-		import qshot.entities.qgrid
-		qshot.entities.qgrid.paint(self, painter, option, index)
+##		import qshot.entities.qgrid
+##		qshot.entities.qgrid.paint(self, painter, option, index)
+##
+##def paint(self, painter, option, index):
+##	if 1:
+		painter.save()
 
-def paint(self, painter, option, index):
-	painter.save()
+		data = index.internalPointer().itemData[index.column()]
+		value = data['value']
 
-	data = index.internalPointer().itemData[index.column()]
-	value = data['value']
+		if data['isGroupingRow']:
+			return self.paintGroupRow(painter, option, index, data)
 
-	if data['isGroupingRow']:
-		return self.paintGroupRow(painter, option, index, data)
+		self.paintBackground(painter, option, index)
 
-	self.paintBackground(painter, option, index)
+		font = QtGui.QFont()
+		font.setBold(True)
+		painter.setFont(font)
 
-	font = QtGui.QFont()
-	font.setBold(True)
-	painter.setFont(font)
+		fontColor = QtGui.QColor(*COLORS['text'][1])
+		#fontColor = QtGui.QColor(235,235,235)
+		painter.setPen(fontColor.toRgb())
 
-	fontColor = QtGui.QColor(*COLORS['text'][1])
-	#fontColor = QtGui.QColor(235,235,235)
-	painter.setPen(fontColor.toRgb())
+		r = option.rect
 
-	r = option.rect
+		painter.drawText(r.x()+3,
+			             r.y() + 2,
+			             r.width() - 6,
+			             r.height() - 2,
+			             Qt.AlignLeft | Qt.AlignTop,
+			             data['value_display'])
 
-	painter.drawText(r.x()+3,
-	                 r.y() + 2,
-	                 r.width() - 6,
-	                 r.height() - 2,
-	                 Qt.AlignLeft | Qt.AlignTop,
-	                 data['value_display'])
+		painter.restore()
+		self.drawGrid(painter, option, index)
 
 
 
@@ -140,11 +144,6 @@ def paint(self, painter, option, index):
 ##		                   option.rect.y()+23, note_icon)
 ##
 ##		note_count
-
-
-
-	painter.restore()
-	self.drawGrid(painter, option, index)
 
 
 # ==============================================================================

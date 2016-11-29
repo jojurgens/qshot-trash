@@ -311,7 +311,7 @@ def add_master_version_to_shot(entities, step='date', inject=False,
 	elif step not in ('date','status','step', '', None):
 		query = query.filter(m.Version.step==step)
 	else:
-		query = query.filter(m.Version.step!='water')
+		query = query.filter(m.Version.step.notin_(['water','cache_anim']))
 
 ##	raw = sqh.execute(sqh.format_query(versions))
 ##	if PRINT:

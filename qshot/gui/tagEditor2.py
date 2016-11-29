@@ -197,7 +197,7 @@ def showTagDialog(menu, entities, column, caller):
 	"""Multi edit dialog, available when right clicking multiple rows in grid"""
 
 	def editorCallback(menu, operation, tags, entities):
-		print operation, tags, len(entities)
+		#print operation, tags, len(entities)
 		import qshot.api._base as api
 		tags = [t.strip() for t in tags]
 
@@ -407,7 +407,7 @@ def application_refreshTagWidgets(APP, colname, rowdata, values): # 2.6.5 tags
 		                                                       'project_id': pid,
 		                                                       'values': values})
 		tags = cache.get(etype, pid)
-		
+
 		combos = APP.THINGS['tagCombo'][(etype, pid)]
 		for combo in APP.THINGS['tagCombo'][(etype, pid)]:
 			combo.setComboData(tags)

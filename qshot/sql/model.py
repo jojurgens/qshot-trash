@@ -513,10 +513,10 @@ class Sequence(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	description = sq.Column(sq.Unicode(4000), nullable=True)
 	projectname = sq.Column(sq.Unicode(64), nullable=True)
 	status      = sq.Column(sq.String(16), nullable=True)
-	old_name    = sq.Column(sq.String(32), nullable=True)
+	old_name    = sq.Column(sq.String(32), nullable=True) # deprecate
 
 	location    = sq.Column(sq.String(64), nullable=True)
-	int_ext     = sq.Column(sq.String(12), nullable=True)
+	int_ext     = sq.Column(sq.String(12), nullable=True) # deprecate
 	char_names  = sq.Column(sq.String(888), nullable=True)
 	#screenplay  = sq.Column(sq.Unicode(6666), nullable=True)
 
@@ -527,7 +527,7 @@ class Sequence(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 	audio          = sq.Column(sq.String(256), default='')
 	seq_grouping   = sq.Column(sq.String(256), default='') # hakkebakke
-	path_root      = sq.Column(sq.Unicode(256), nullable=True) # defer
+	path_root      = sq.Column(sq.Unicode(256), nullable=True) # deprecate
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 
 	@sq.orm.validates('audio', 'path_root')
@@ -636,6 +636,12 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	vfx_comp           = sq.Column(sq.Boolean, default=False)
 	vfx_deflicker      = sq.Column(sq.Boolean, default=False)
 	vfx_5k             = sq.Column(sq.Boolean, default=False)
+
+##	vfx_fire_smoke     = sq.Column(sq.Boolean, default=False)
+##	vfx_ui             = sq.Column(sq.Boolean, default=False)
+##	vfx_3d_rocket      = sq.Column(sq.Boolean, default=False)
+##	vfx_fishbowl       = sq.Column(sq.Boolean, default=False)
+
 
 	sec_per_day        = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled seconds per day'})
 	sched_setup_time   = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled setup time'})
@@ -805,12 +811,17 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 				return os.path.join(self.project.path_root, self.audio)
 		return None
 
+	@property
+	def anim_days(self):
+		if self.cut_duration and self.sec_per_day:
+			return (self.cut_duration / 24) / self.sec_per_day
+		return 0
+
 class Shotgroup(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Shotgroup')
 	name = sq.Column(sq.String(256))
 	count = sq.Column(sq.Integer)
 	shotnames = sq.Column(sq.String(256))
-
 
 sqh.setup_one_to_many(Shotgroup,  Shot)
 

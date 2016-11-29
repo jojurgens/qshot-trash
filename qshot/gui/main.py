@@ -328,7 +328,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 
 	def restart(self):
-		self.APP.restart(self)
+		self.APP.restart()
 
 
 	def __slots(self): pass
