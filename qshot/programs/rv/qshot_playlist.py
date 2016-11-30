@@ -160,12 +160,13 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 							audio_offset = version['audio_offset']
 
 
-				# Goddamn amateur hour HACK on Elias animatic.
-				# This has to be done in a better way. Seriously!
-				# dbconfig 2016
-				# Source mov may have different frame numbers than cut_in/out
-				if version['step'] == 'animatic' \
-				   and version['project']['code'] in ('elias','knerten4'):
+				# Knerten4/Elias etc - Goddamn amateur HACK. With some versions we want to use the version frame numbers, 
+				# not the shot frame numbers. This is sometimes the case with animatics, for example
+				# Todo: dbconfig
+				if (version['step'] == 'animatic' \
+				   and version['project']['code'] in ('elias','knerten4'))\
+				   or (version['step'] == 'shoot' \
+				       and version['project']['code'] == 'knerten4'):
 					no_fucking_handles = True
 					audio = ''
 					audio_offset = 0
@@ -178,8 +179,9 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 					print 'hakkebakke animatic rvio hack'
 					source = '{path_root}/{path_base}'.format(**version.__dict__)%'mov'
 
-				elif version['step'] == 'shoot':
-					# another filthy solan hack
+				elif version['step'] == 'shoot'\
+				     and version['project']['technique'] == 'Stop Motion':
+					# Another filthy SM hack
 					import qshot.programs.dragon.paths as tpaths
 					#if BETA:
 					#	resolve_version_paths(version, 'proxy') # 2.4
