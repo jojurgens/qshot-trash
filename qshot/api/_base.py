@@ -1,9 +1,13 @@
 __all__ = ['DEFAULT_PROJECT_COLUMNS', 'RETURN_TYPE', '_ASSETLIB_IGNORE',
            '_ASSETLIB_CHAR_IGNORE', '_auto_session',
 
-           'FindNothing', 'FindOneError', 'Keywords', 'UniqueNameError', 'check_unique_code',
+           'Keywords', 'check_unique_code',
            'merge_parents_children', 'resolve', 'resolve_columns', 'resolve_entities',
-           'resolve_entity', 'resolve_one', 'resolve_table', 'resolve_user']
+           'resolve_entity', 'resolve_one', 'resolve_table', 'resolve_user',
+
+           'FilterError', 'DatabaseError', 'UniqueNameError', 'QueryError',
+           'SchemaError', 'QueryRefactorError', 'FindOneError', 'NothingFoundError'
+	]
 
 
 RETURN_TYPE = 2
@@ -93,16 +97,27 @@ _LOG = _logger.debug
 _CRITICAL = _logger.critical
 _RESOLVE_DECLARATIVE = True
 
-class UniqueNameError(Exception):
+
+
+# The following also exist in qshot.api._base, and we should eventually
+# always import them from there:
+class FilterError(qshot.QshotError):
 	pass
-class FindOneError(Exception):
+class DatabaseError(qshot.QshotError):
 	pass
-class FindNothing(Exception):
+class UniqueNameError(qshot.QshotError):
 	pass
-##class IntegrityError(Exception):
-##	pass
-##class QueryError(Exception):
-##	pass
+class QueryError(qshot.QshotError):
+	pass
+class SchemaError(qshot.QshotError):
+	pass
+class QueryRefactorError(qshot.QshotError):
+	pass
+class FindOneError(qshot.QshotError):
+	pass
+class NothingFoundError(qshot.QshotError):
+	pass
+
 
 def _auto_session(func):
 	def wrapper(*args, **kwargs):
@@ -347,7 +362,7 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 		elif isinstance(pattern, dict):
 			if pattern.get('entity_type') not in (None, entity_type):
 				raise ValueError("pattern['entity_type'] != entity_type")
-			# handle FindNothing, FindOneError
+			# handle NothingFoundError, FindOneError
 			ent = _find_one(table, table.id, pattern['id'], project_id,
 			                errors, joinedload, precommit, declarative, connection)
 			resolved.append(ent )
@@ -399,7 +414,7 @@ def _find_one(table, key, value, project_id=None,
 			                                     equals, project_id)
 		if len(result) == 0:
 			if errors=='strict':
-				raise FindNothing('Found no records matching clause ' + clauses)
+				raise NothingFoundError('Found no records matching clause ' + clauses)
 			elif errors=='warn':
 				print ('Found no records matching clause ' + clauses)
 			return None

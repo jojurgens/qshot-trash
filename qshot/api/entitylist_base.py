@@ -10,7 +10,6 @@ from qshot.sql import TABLES_JOIN as _TABLES_JOIN
 import qshot.sql.model as m
 import qshot.sql.helpers as _sqh
 from qshot.sql.schema import SCHEMA as _SCHEMA
-import qshot.sql.util.introspect as _introspect
 
 import db as _db
 from qshot import sdict as _sdict
@@ -51,6 +50,8 @@ class _basebase(object):
 		set automatically to ``{link_type}s`` when not specified by user. For
 		example, when calling ``ShotEntity._fetch_one_to_many('Task')``,
 		it is set to ``tasks``."""
+		import qshot.sql.util.introspect as _introspect # avoid circular dependency
+
 		# TODO: Merge this with Entity.fetch_children()
 		assert isinstance(link_type, str), TypeError('link_type')
 		assert filters_not_implemented is None, TypeError('filters_not_implemented')
@@ -1142,7 +1143,7 @@ class EntityList(_List_BaseClass, _basebase):
 			func = getattr(self, 'fetch_'+key)
 			data = func()
 			if hasattr(self, '_'+key):
-				raise qshot.QueryRefactor('_'+key)
+				raise qshot.QueryRefactorError('_'+key)
 			setattr(self, '_'+key, func())
 		return getattr(self, '_'+key)
 

@@ -1,3 +1,4 @@
+import time
 import qshot
 import qshot.icons2 as qicons
 import qshot.config as CONFIG

@@ -1,14 +1,12 @@
 from threading import Thread
 from model import FUCK_THIS, User
+from qshot.api import UniqueNameError
 from qshot.lib.helpers import str_safe
 
 # This module uses is own session, so as not to interfere with the gui session.
 # Otherwise, we'll get lits of obscure session errors when submittting a lot
 # of data quickly
 SESSION = FUCK_THIS(scoped=False)
-
-class UniqueNameError(Exception):
-	pass
 
 ##class CreateEntity(object):
 ##	def __init__(self, session=None):

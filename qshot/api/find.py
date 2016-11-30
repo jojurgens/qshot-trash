@@ -3,8 +3,9 @@ __all__ = ['find', 'find_one', 'repr_']
 import time
 import datetime as _dt
 import qshot as _qshot
-from qshot import ArgumentError, QueryError, FilterError, FindOneError
 import qshot
+from qshot import ArgumentError
+from _base import FilterError, FindOneError, QueryError, QueryRefactorError
 import qshot.config as _CONFIG
 import qshot.config_tasks as _config_tasks
 import qshot.sql.model as m
@@ -70,16 +71,16 @@ def find(entity_type,
 	tm = time.time()
 	for x in ('group_by','linked','column_names'):
 		if x in kwargs:
-			raise qshot.QueryRefactor(x)
+			raise QueryRefactorError(x)
 
 	# The first argument to ``find`` can be, filter, condition, an SqlAlchemy
 	# binary expression, etc - so figure out what it is, and set the other
 	# filter arguments accordingly.
 	if isinstance(magic, dict):
 		if 'linked' in magic:
-			raise qshot.QueryRefactor('linked')
+			raise QueryRefactorError('linked')
 		if qq_linked and 'qq_linked' in magic:
-			raise qshot.QueryRefactor('linked')
+			raise QueryRefactorError('linked')
 
 		# sometimes first argument is a dict with {'qq_linked':..., 'conditions':...}
 		qq_linked = qq_linked or magic.pop('qq_linked', None)

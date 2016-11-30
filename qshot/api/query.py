@@ -7,7 +7,7 @@ from datetime import date, timedelta
 from copy import deepcopy
 
 import qshot
-from qshot import ArgumentError, QueryError, FilterError
+from qshot import ArgumentError
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 __debug = register_logger(_LOGNAME).debug
@@ -21,6 +21,7 @@ from qshot.sql.model import AND, OR, NOT
 from qshot.sql.schema import SCHEMA
 import _base as api_base
 import scratch as api_scratch
+from _base import QueryError, FilterError, QueryRefactorError
 from qshot.sql.session import SESSION
 from qshot.config import default_projects as _default_projects
 PRINT = False
@@ -497,7 +498,7 @@ class QuerySet(object):
 		mainly to defer/undefer extra columns, but this requires that project is
 		specified when calling find/Query. This is obviously a godawfuk hack and
 		will most definitively be improved."""
-		if not project and qshot.QueryRefactor\
+		if not project and QueryRefactorError\
 	       and entity_type not in ('Project','Note','Task',qshot.ASSETFILE)\
 	       and 'project_id' in CLS.columns()\
 	       and query_name not in ('q::add_master_version_to_shot',
@@ -509,7 +510,7 @@ class QuerySet(object):
 	                              'q::reader2.load_takes>versions',
 		                          ):
 			#if 'qshot-dev' in __file__:
-			#	raise qshot.QueryRefactor('project is None')
+			#	raise qshot.QueryRefactorError('project is None')
 			#else:
 			if qshot.WARNINGS['api']:
 				print 'Warning: Project not specified in query'
@@ -627,9 +628,9 @@ def _debug_query_arguments_stupidity(kwargs, secret_argument, query_name,
                                      entity_type, conditions, fancyfilters, columns):
 	for x in ('linked', 'column_names', 'group_by'):
 			if x in kwargs:
-				raise qshot.QueryRefactor(x)
+				raise QueryRefactorError(x)
 	if secret_argument != 'this comes from find.do_query':
-		raise qshot.QueryRefactor('QuerySet')
+		raise QueryRefactorError('QuerySet')
 
 	# query_name is used for debug and refactor, to identify all usae of this class
 	if not any([query_name.startswith(x) for x in ('q::GridLoader._loadProgressively',

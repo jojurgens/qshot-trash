@@ -1,10 +1,6 @@
 import time, os
 import qshot
 from qshot.lib.dicts import sdict
-class UserError(Exception):
-	pass
-class DatabaseError(Exception):
-	pass
 
 
 print_calls = {

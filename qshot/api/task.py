@@ -50,7 +50,7 @@ def create(entity,
 		entity = base.resolve_one(entity['entity_type'], entity)
 
 		if entity.entity_type not in ('Asset', 'Shot'):
-			raise base.IntegrityError('Tasks can only be linked to shots or assets (for now)')
+			raise base.SchemaError('Tasks can only be linked to shots or assets (for now)')
 
 		for x,y in [('status',status), ('artist',artist),('code',code)]:
 			if y in (-1,'',None):

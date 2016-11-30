@@ -95,7 +95,14 @@ class QshotError(Exception):
 	pass
 class ArgumentError(QshotError):
 	pass
-class ResolveError(QshotError):
+class UserError(QshotError):
+	pass
+class FUCK_THIS_SHIT(QshotError):
+	pass
+
+# The following also exist in qshot.api._base, and we should eventually
+# always import them from there:
+class FindOneError(QshotError):
 	pass
 class FilterError(QshotError):
 	pass
@@ -103,17 +110,13 @@ class DatabaseError(QshotError):
 	pass
 class UniqueNameError(QshotError):
 	pass
-class UserError(QshotError):
-	pass
 class QueryError(QshotError):
 	pass
 class SchemaError(QshotError):
 	pass
-class FindOneError(QshotError):
+class NothingFoundError(QshotError):
 	pass
-class FUCK_THIS_SHIT(QshotError):
-	pass
-class QueryRefactor(QshotError):
+class QueryRefactorError(QshotError):
 	pass
 
 

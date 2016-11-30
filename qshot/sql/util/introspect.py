@@ -3,7 +3,7 @@ import qshot.sql.model as m
 from sqlalchemy import inspect
 import sqlalchemy.sql.schema
 from sqlalchemy.orm import class_mapper, ColumnProperty, RelationshipProperty
-from qshot import SchemaError
+from qshot.api import SchemaError
 
 
 def get_column_metadata(class_, colname, detailed=True):

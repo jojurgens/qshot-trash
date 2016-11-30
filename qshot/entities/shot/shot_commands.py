@@ -81,18 +81,18 @@ def exportMovieWindow(shots, widget):
 
 def move_to_sequence(project, sequence, shots, error_callback = None):
 	FAIL = []
-	from qshot.api._base import resolve, FindNothing
+	from qshot.api._base import resolve, NothingFoundError
 
 	try:
 		project = resolve('Project', project)
-	except FindNothing:
+	except NothingFoundError:
 		FAIL.append('No matching project found')
 	except Exception as err:
 		FAIL.append('Obscure error message 9186:\n'+repr(err))
 
 	try:
 		sequence = resolve('Sequence', sequence, project)
-	except FindNothing:
+	except NothingFoundError:
 		FAIL.append('No matching sequence found')
 	except Exception as err:
 		FAIL.append('Obscure error message 9187:\n'+repr(err))
@@ -123,7 +123,7 @@ def move_to_sequence(project, sequence, shots, error_callback = None):
 
 def rename_shots(shots, parentWidgetFucker):
 	from qshot.qt import QtGui
-	from qshot.api._base import resolve, FindNothing
+	from qshot.api._base import resolve, NothingFoundError
 
 	seq = resolve('Sequence', shots[0]['sequence_id'])
 	shots = resolve('Shot', shots)

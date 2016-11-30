@@ -62,7 +62,7 @@ sep = '_'
 class ArgumentError(Exception):
 	pass
 
-class ResolveError(Exception):
+class ResolvePathError(Exception):
 	pass
 
 
@@ -90,7 +90,7 @@ class Name(unicode):
 		if assetname:
 			return assetname, 'Asset'
 		else:
-			raise ResolveError("Could not resolve path '%s'" % path)
+			raise ResolvePathError("Could not resolve path '%s'" % path)
 
 	@property
 	def entity_type(self):
