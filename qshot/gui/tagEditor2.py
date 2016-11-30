@@ -201,7 +201,7 @@ def showTagDialog(menu, entities, column, caller):
 		import qshot.api._base as api
 		tags = [t.strip() for t in tags]
 
-		entities = api.resolve(entities[0]['entity_type'], entities)
+		entities = api.resolve_entities2(entities[0]['entity_type'], entities)
 		taglist = []
 		for e in entities:
 			tagstr = e.tagstr or ''
