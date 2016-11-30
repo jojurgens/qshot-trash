@@ -68,7 +68,7 @@ def _debug_raise(message):
 	#raise DeprecationWarning(message)
 	warnings.warn(message)
 
-@_timing
+#@_timing
 def CODE(projectname, step, shotname, path):
 	path = unicode(path.replace('\\','/'))
 	if step=='[step]':
@@ -182,7 +182,8 @@ class SearchShotFolder(object):
 	             renderdir='',
 	             path_template='',
 	             subdirs=False,
-	             metadata = None,):
+	             metadata = None,
+	             search_subdirs = True):
 		self.step          = step
 		self.shot          = shot
 		self.shotname      = shot.code
@@ -190,10 +191,13 @@ class SearchShotFolder(object):
 		self.projectname   = shot.project.code
 		self.seqname       = shot.seqname
 		self.versions      = []
-		self.renderdir     = ''
-		self.path_template = ''
+		if (renderdir or path_template) and 'knerten4' not in renderdir:
+			raise Exception('renderdir/path_template')
+		self.renderdir     = renderdir
+		self.path_template = path_template
 		self.subdirs       = subdirs
 		self.metadata_qube = metadata
+		self.search_subdirs = search_subdirs
 
 		self.metadata = {'projectname':   self.projectname,
 		                 'seqname':       self.seqname,
@@ -249,25 +253,29 @@ class SearchShotFolder(object):
 	                          minimum_length = 1, # project config
 	                          get_dates=True,
 	                          get_size=True):
-
-		# Find children of the main render folder. This ought to be the versions
-		if self.step=='water' and self.projectname=='elias':
-			shithack = Path(r'N:\elias\output\water\{0}\shots\{1}'
-			                .format(self.seqname, self.shotname))
-			if shithack.exists():
-				render_subdirs = Path(shithack).dirs('preview*')
-			else:
-				render_subdirs = []
-		else:
-			renderdir = self.get_renderdir()
-			if not renderdir:
+		if not self.search_subdirs: # knerten4
+			render_subdirs = self.get_renderdir()
+			if not render_subdirs:
 				return None
-			render_subdirs = renderdir.dirs() # where exactly do we do name matching - maybe have project hooks
+		else:
+			# Find children of the main render folder. This ought to be the versions
+			if self.step=='water' and self.projectname=='elias':
+				shithack = Path(r'N:\elias\output\water\{0}\shots\{1}'
+					            .format(self.seqname, self.shotname))
+				if shithack.exists():
+					render_subdirs = Path(shithack).dirs('preview*')
+				else:
+					render_subdirs = []
+			else:
+				renderdir = self.get_renderdir()
+				if not renderdir:
+					return None
+				render_subdirs = renderdir.dirs() # where exactly do we do name matching - maybe have project hooks
 		args = locals().copy()
 		del(args['self'])
 
-		self.versions, self.files = find_versions_on_disk(self.step,
-		                                                  metadata=self.metadata, **args)
+		self.versions, self.files = \
+		    find_versions_on_disk(self.step, metadata=self.metadata, **args)
 		return self.versions
 
 
