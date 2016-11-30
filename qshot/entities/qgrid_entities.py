@@ -95,7 +95,7 @@ class IconTextDelegate(qgrid_delegates.BaseDelegate):
 ####		import qshot.enti ties.qgrid
 ####		qshot.entit ies.q grid.paint(self, painter, option, index)
 ##
-##def paint(self, painter, option, index):
+###def paint(self, painter, option, index):
 ##	painter.save()
 ##	item = index.internalPointer()
 ##	data = item.itemData[index.column()]

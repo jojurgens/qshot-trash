@@ -176,7 +176,8 @@ if 1:
 			            'cut_duration': frames,
 			            'seconds': seconds,
 			        }
-			groupColSummary.update(shame.doGroupColSummary(columnNames, ROWDATA, self.COLUMNS))
+			summaryData = shame.doGroupColSummary(columnNames, ROWDATA, self.COLUMNS)
+			groupColSummary.update(summaryData)
 			groupCellData = {
 		            'isGroupingRow': True,
 			        'groupColSummary': groupColSummary,

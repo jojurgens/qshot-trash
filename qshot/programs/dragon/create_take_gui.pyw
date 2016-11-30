@@ -1229,6 +1229,14 @@ class AngryBobby(QtGui.QDialog):
 		self.gui.buttonBox.rejected.connect(lambda *x: self.onClicked('Cancel'))
 		self.gui.buttonBox.accepted.connect(lambda *x: self.onClicked('OK'))
 
+	def update(self, title, message, more_text):
+		self.setWindowTitle(title)
+		self.gui.message.setText(message)
+		if more_text:
+			self.gui.plainTextEdit.setPlainText(more_text)
+		else:
+			self.gui.plainTextEdit.setPlainText('')
+
 	def onClicked(self, what):
 		#self.clicked.emit(what)
 		#print what, self.resultCodes[what]

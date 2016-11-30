@@ -477,7 +477,8 @@ class Application(object):
 			self.THINGS['stacktrace_window'] = dlg
 
 		dlg = self.THINGS['stacktrace_window']
-		dlg.update(exception.__class__.__name__, unicode(exception), '\n'.join(stack))
+		dlg.update(exception.__class__.__name__,
+		           unicode(exception), '\n'.join(stack))
 		dlg.show()
 
 		self.raise_exception(exception)
@@ -999,7 +1000,7 @@ class Cache(object):
 				import qshot.api.cache as api_cache
 				self._things['tags'] = api_cache.Tags
 				if insert_values:
-					api_cache.Tags.insert(**insert_values)					
+					api_cache.Tags.insert(**insert_values)
 			return self._things['tags']
 
 

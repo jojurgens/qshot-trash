@@ -233,7 +233,7 @@ class CreateThumbnailFilmstrip(object):
 			# oh lord, that old bug
 			# Extract this to function
 			if self.is_movie:
-				frames = range(ent.source_in, ent.source_out+1)[0::gapsize]
+				frames = range(ent.source_in, ent.source_out)[0::gapsize] # PLUS ONE????
 				framenums = frames
 				#for i in range(ent.source_in, ent.source_out+1)[0::gapsize]:
 				#	frames.append((i, (self.path % ('%04d' % i))))
@@ -521,8 +521,12 @@ def create_version_thumbnails(versions,
 	# make sure this function takes same arguments as CreateThumbnailFilmstrip()
 	args = locals().copy()
 	args.pop('versions')
-
-	versions = api.resolve('Version', versions)
+	# goddamn resolve is totally incompetent
+	try:
+		ids = [x['id'] for x in versions]
+		versions = m.Version.find(m.Version.id.in_(ids))
+	except:
+		versions = api.resolve('Version', versions)
 	shitamaboob = []
 	for v in versions:
 		shitamaboob.append(CreateThumbnailFilmstrip(v, lazy=False, **args))

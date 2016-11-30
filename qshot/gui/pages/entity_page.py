@@ -1236,6 +1236,9 @@ class EntityPage(object):
 
 		if force or self.config_page['auto_load'] \
 		   or self.config_page.get('auto_load123') is True:
+		   # 2.6.6
+		   ##or (getattr(self, 'sidebar', None)\
+		   ##    and self.config_page.get('auto_load_if_filters') is True\
 			self.loadManager.megaLoad(None, caller='_initialLoad()',
 			                          load_secret='sdojwsdjs2')
 			self.config_page['auto_load'] = -1 # deprecate?

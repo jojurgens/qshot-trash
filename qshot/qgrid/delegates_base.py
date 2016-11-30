@@ -532,7 +532,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 ##			        'rowSelectedDark': self._CACHED_COLORS['rowSelectedDark'].hsvChange(-10, 0, 0),
 					'rowHover':        color.hsvChange(0, 15, -10)
 				})
-		elif data._columnConfig.columnGroup == 'Schedule Estimate':
+		elif cell._columnConfig.columnGroup == 'Schedule Estimate':
 			#if 'Shot>sm_schedule' not in self._CACHED_COLORS:
 			color = Color2((68, 59, 54))
 			self._CACHED_COLORS.update({

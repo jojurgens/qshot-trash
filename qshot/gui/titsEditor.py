@@ -1,8 +1,9 @@
 # -*- coding: utf-8-*-
 
-import time
+import time, warnings
 import qshot
 from qshot.qt import Qt, QtGui as qg, QtCore as qc
+from qshot.qt import Qt, QtGui, QtCore
 import qshot.sql.model as m
 import qshot.api.db as db
 import qshot.api.cache as api_cache
@@ -288,13 +289,33 @@ def afterDelegateSetValue(view, tags):
 		view.topLevelWidget().current_page().sidebar.boxes['tags'].load(currentTags)
 
 
-##class Delegate(qgrid_delegates.BaseDelegate):
+# 2.6.5 read only delegate for assets
+##class __Delegate(qshot.qgrid.delegates.HtmlDelegate):
+##	def __init__(self, *args, **kwargs):
+##		super(Delegate, self).__init__(*args, **kwargs)
+##		self
+##
 ##	def createEditor(self, parent, option, index):
-##		import qshot.qgrid.editors
-##		self.eeditor = qshot.qgrid.editors.TagEditor(parent, index.internalPointer())
+##		import qshot.qgrid.editors as editors
+##		self.eeditor = editors.TextLineEditor(parent, readOnly=True)
+##
+##		horizontalAlign = Qt.AlignLeft
+##		if self.columnSingle['datatype'] in ('float', 'int') \
+##	       or self.columnSingle.get('align')=='right':
+##			horizontalAlign = QtCore.Qt.AlignRight
+##
+##		self.eeditor.setAlignment(
+##	        Qt.AlignLeft|Qt.AlignTop|Qt.AlignTrailing)
 ##		return self.eeditor
 ##
+##	def setEditorData(self, editor, index):
+##		value = index.model().data(index, Qt.EditRole)
+##		value = [x['code'] for x in value]
+##		editor.setValue(', '.join(value))
+##
+##
 ##	def setModelData(self, editor, model, index):
+##		return
 ##		#super(TagDelegate, self).setModelData(editor, model, index)
 ##		qshot.qgrid.delegates_base.EditDelegate_mixin.setModelData(self, editor, model, index)
 ##		import qshot.api.cache as api_cache
@@ -302,4 +323,3 @@ def afterDelegateSetValue(view, tags):
 ##		tags = api_cache.Tags.get(item.sourceData_JUST_ONE()['entity_type'],
 ##		                          item.sourceData_JUST_ONE()['project_id'],
 ##		                          refresh=True)
-##		print tags

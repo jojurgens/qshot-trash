@@ -543,12 +543,22 @@ class StatusBarContents(object):
 
 	def build(self):
 		class MoveWindowMenu(QtGui.QMenu):
-			"""Header kept being forced outside the screen on Sylvia's tiny computer, so did this"""
 			def __init__(self, parent):
 				super(MoveWindowMenu, self).__init__(parent)
-				qth.makeAction(self, 'Move window', self.move_window)
+				qth.makeAction(self, 'Move window', self.moveWindow)
+				qth.makeAction(self, 'Move window', self.moveWindow)
 
-			def move_window(self, *x):
+			def copyText(self, *x):
+				text = self.text()
+				if '/' in text:
+					tokens = text.split('/')
+					tokens2 = tokens[1].split(' ')
+					text = tokens[0] + ' ' + ' '.join(tokens2[1:])
+				clipboard = QtGui.QApplication.clipboard()
+				clipboard.setText(text)
+
+			def moveWindow(self, *x):
+				"""Header kept being forced outside the screen on Sylvia's tiny computer, so did this"""
 				self.parent().move(50,50)
 				self.parent().resize(666,666)
 
@@ -958,6 +968,8 @@ def _setupRestartWarning(window):
 		gui.restartButton.clicked.connect(lambda *x: window.restart())
 		gui.restartDismissButton.clicked.connect(lambda *x: gui.restartWarningWidget.hide())
 	# --------------------------------------------------------------------------
+
+	# disable VersionCheckThread until tomorrow
 	window._checkVersionThread = VersionCheckThread(window)
 	window._checkVersionThread.showUpdateWarning.connect(showUpdateMessage)
 	window._checkVersionThread.start()

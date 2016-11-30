@@ -218,6 +218,7 @@ def _shot_query(ignore, projectname):
 	result = execute_query(query  % projectname)
 	return query, result, all_records
 
+
 def _asset_query(ignore, ignore_types, projectname):
 	query = """SELECT Asset.id, Asset.type, Asset.code, Task.step, Task.status
 	           FROM Asset
@@ -245,7 +246,6 @@ def _asset_query(ignore, ignore_types, projectname):
 	                             "AND projectname='%s' ")% projectname)
 	result = execute_query(query  % projectname)
 	return query, result, all_records
-
 
 
 

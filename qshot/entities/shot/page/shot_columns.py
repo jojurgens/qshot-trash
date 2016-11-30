@@ -10,6 +10,7 @@ import qshot.entities.task.page.task_cell as task_cell
 import qshot.entities.task.page.task_summary as task_summary
 import qshot.entities.shot.page.shot_cell as shot_cell
 import qshot.entities.qgrid_entities as qgrid_entities
+import qshot.entities.qgrid_cells as qgrid_cells
 import qshot.entities.prettydate as prdate
 import qshot.gui.tagEditor2 as tagEditor
 import qshot.gui.titsEditor as titsEditor
@@ -152,6 +153,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                             'width':50,
 		                                                             'showTooltip': True}),
 		    ('time_of_day',       'Time of Day','str',     True,    {'hidden': not SM and projectname not in ('elias','dbconfig'),
+		                                                         	 'cellDelegateClass': qgrid_cells.TimeOfDayDelegate,
 		                                                             'wordwrap':  False,
 		                                                             'multiEdit': True}),
 		    version_columns.VersionColumn('version_latest',
@@ -291,7 +293,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		for char in CONFIG.SOLAN3_PUPPET_COUNT:
 			self._columns_config.append([char, char, 'bool', False,
 			                             {'columnGroup': 'Puppets',
-			                              'cellDelegateClass': AssetCheckBoxDelegate,
+			                              'cellDelegateClass': qgrid_cells.AssetCheckBoxDelegate,
 			                              'width': 30}])
 		for code in ('sm_puppet_count',
 		             'sm_anim',
@@ -471,7 +473,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		     if isinstance(x, (list, tuple)) and x[0]==insert_after][0]
 
 		for y, step in enumerate(steps):
-			if step in ('animatic','resize','denoise','offline'):
+			if step in ('animatic','resize','denoise','offline','cache_anim'):
 				continue
 			i += 1
 			width = 66
@@ -622,11 +624,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 ##			for code, col in self.columns_by_name.items():
 ##				if 'f_'+code in cnf.CONFIG:
 ##					col['tooltip'] = cnf.CONFIG['f_'+code].get('help', '')
-
-
-class AssetCheckBoxDelegate(qgrid_delegates.CheckBoxDelegate):
-	iconOn  = qicons.gui.checkbox_12_grey
-	iconOff = qicons.gui.transparent
 
 if __name__=='__main__':
 	from qshot.qt import QtGui

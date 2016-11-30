@@ -213,6 +213,10 @@ class QshotApp(_qshot_core.Application):
 	#---------------------------------------------------------------------------
 	def __api(self): pass
 
+	@property
+	def projectname(self):
+		return self.page().projectname
+
 	def get_entity_type(self, entities):
 		if not entities:
 			raise qshot.ArgumentError('No entities specified')
@@ -260,7 +264,7 @@ class QshotApp(_qshot_core.Application):
 	def page(self):
 		return self.window.page()
 
-	def selectedEntities(self, page):
+	def selectedEntities(self, page=None):
 		if not page:
 			page = self.window.page()
 		return page.selectedEntities()

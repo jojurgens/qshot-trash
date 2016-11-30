@@ -217,13 +217,13 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			for q in [u'q001.0', u'q003.0', u'q004.0', u'q005.0', u'q006.0', u'q007.0', u'q008.0', u'q009.0', u'q010.0', u'q011.0', u'q012.0', u'q013.0', u'q014.0', u'q015.0', u'q016.0', u'q017.0', u'q018.0', u'q019.0', u'q020.0', u'q021.0', u'q022.0', u'q024.0', u'q025.0', u'q026.0']:
 				seqnum = nam._seqshot_num('Sequence',q, False)
 				from qshot.qt.color import Color2
-				_columns_config.append(('shotcount_seq_'+q, str(seqnum),  'int', False,
-				                        {'columnGroup':'Sequences',
-				                         'cellClass':  AssetSeqCountCell,
-				                         'textColor': Color2([160,160,160]),
-				                         'saveWidth': False,
-				                         'hidden': not SHOW_SHOTCOUNT,
-				                         'width':      20}))
+				columns.append(('shotcount_seq_'+q, str(seqnum),  'int', False,
+				                {'columnGroup':'Sequences',
+				                 'cellClass':  AssetSeqCountCell,
+				                 'textColor': Color2([160,160,160]),
+				                 'saveWidth': False,
+				                 'hidden': not SHOW_SHOTCOUNT,
+				                 'width':      20}))
 
 
 

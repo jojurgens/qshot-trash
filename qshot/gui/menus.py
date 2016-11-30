@@ -236,7 +236,7 @@ class ViewContextMenu(QtGui.QMenu):
 
 		if self.entity_type in ('Project', 'User', 'Asset', 'Shot', 'Sequence',
 		                        'Note', 'Task', 'Version'):
-			self.exportMenu = ExportMenuController(self, self.entity_type, 'contextMenu')
+			self.exportMenu = ExportMenuController(self, self.entity_type, 'contextMenu', self.APP)
 			self.exportMenu.signal_command.connect(
 			    lambda *x: self.signal_command.emit(*x))
 			self.addMenu(self.exportMenu.menu)
@@ -1249,8 +1249,10 @@ class ExportMenuController(QtCore.QObject):
 	signal_command = QtCore.Signal(str, dict)
 
 	# hosts the copy menu, which acts slightly differently in context menus and toolbar menus
-	def __init__(self, parent, entity_type, where):
+	def __init__(self, parent, entity_type, where, MEGA):
 		super(ExportMenuController, self).__init__(parent)
+		self.DICT = self.__dict__
+		self.APP = MEGA
 		self.where = where
 		self.entity_type = entity_type
 		self.makeActions()
@@ -1258,6 +1260,7 @@ class ExportMenuController(QtCore.QObject):
 		self.menu.signal_command.connect(lambda *x: self.signal_command.emit(*x))
 
 	def makeActions(self):
+		# This is crappy - here we list all actions, but then ``ExportMenu`` decides which actions to add
 		entity_name = self.entity_type.capitalize()
 		entity_plural = self.entity_type + 's'
 		import qshot.entities.shot.page.shot_actions as shot_actions
@@ -1297,11 +1300,31 @@ class ExportMenuController(QtCore.QObject):
 			    'icon':     qicons.logos.MicrosoftExcel,
 			    'tooltip':  ('Export visible data to an Excel spreadsheet')},
 			}
+		#if self.entity_type=='Shot' and self.APP.projectname=='solan3':
+		# This shouldnt be visible in toolbar menu - only selected?
+		self.actions['carlos_window'] = {
+	        'label':    'Export Annotated Thumbnails',
+	        'callback': lambda: self.exportAnnotatedThumbnails(),
+	        'icon':     qicons.fileicons.image,
+	        'tooltip':  ("Carlos' Pretty Window")}
 
 
 	def exportExcel(self):
 		self.signal_command.emit('export_excel', {})#{'headers': headers, 'data': data})
 		self.showPopupMessage(' Exported Excel file to C:/qvisten_pipeline ')
+
+
+	def exportAnnotatedThumbnails(self):
+		self.APP.setBusyCursor()
+		shots = self.APP.selectedEntities(None)
+##		if 'assets' not in shots[0]:
+##			QtGui.QMessageBox.warning(self, 'Not so fast',
+##			                          'Please wait until assets have loaded',
+##			                          QtGui.QMessageBox.Ok)
+		import qshot.projects.solan3.carlos_thumbnails as carlos
+		reload(carlos)
+		carlos._showInQshot(self.APP.window, shots)
+		self.APP.setArrowCursor()
 
 
 	def showPopupMessage(self, message):
@@ -1320,6 +1343,7 @@ class ExportMenu(QtGui.QMenu):
 
 	def __init__(self, parent, entity_type, actions):
 		super(ExportMenu, self).__init__(parent)
+		self.DICT = self.__dict__
 		self.useSelectedRows = False
 
 		self.setTitle('Export')
@@ -1336,3 +1360,7 @@ class ExportMenu(QtGui.QMenu):
 		if entity_type	in ('Shot', 'Asset', 'Sequence'):
 			makeAction(self, **actions['export_entitylist_webpage'])
 			makeAction(self, **actions['export_entity_gallery_webpage'])
+
+		if 'carlos_window' in actions:
+			self.addSeparator()
+			makeAction(self, **actions['carlos_window'])

@@ -110,7 +110,7 @@ class GridLoader(object):
 			raise qshot.FilterError('load: filters=qshot.NO_VALUE')
 			return
 
-		if self.pageType in ('Asset', 'Shot', 'Sequence'):
+		if self.pageType in ('Asset', 'Shot'): # , 'Sequence'
 			if not filters\
 			   or (sorted(filters.keys()) == ['text_search', 'uid'] and not filters['text_search'])\
 			   or filters.keys() == ['uid']:
@@ -304,11 +304,12 @@ class GridLoader(object):
 				print ('-'*80) + '# 8788','\n'
 
 		if entity_type=='Shot' and self.projectname != 'knutsen': # dbconfig
-			assets = read.shot_fetch_assets(entity_list, self.inject_assets_callback)
+			assets = read.shot_fetch_assets(entity_list, self.injectAssets_callback)
 
 		if entity_type=='Asset' \
 		   and self.projectname in ('elias','solan','solan1','solan2','solan3','knutsen','odd'):
-			assets = read.asset_fetch_shotcount(self.projectname, entity_list, inject_shot_count_callback)
+			assets = read.asset_fetch_shotcount(self.projectname, entity_list,
+			                                    self._injectShotCount_callback)
 		# 2.6.5
 		"""if LOAD_LOGGING:
 			print '-'*80
@@ -407,7 +408,7 @@ class GridLoader(object):
 				self._loadlog(TITS.message)
 
 
-	def inject_assets_callback(self, data):
+	def injectAssets_callback(self, data):
 		self._loadlog('')
 		self.parent.inject_column('assets', data)
 		locations = {}
@@ -433,13 +434,13 @@ class GridLoader(object):
 		self.parent.CONTROLLER.signal_delayedLoad.emit('assets', data)
 
 
-	def inject_shot_count_callback(self, data):
+	def _injectShotCount_callback(self, data):
 		self._loadlog('')
 		for col, values in data.items():
 			if col in self.parent.CONTROLLER.COLUMNS.getColumnNames():
 				self.parent.inject_column(col, data[col])
 		# eh...
-		self.CONTROLLER.refreshGrouping()
+		self.parent.CONTROLLER.refreshGrouping()
 		self.parent.CONTROLLER.signal_delayedLoad.emit('shot_count', data)
 
 

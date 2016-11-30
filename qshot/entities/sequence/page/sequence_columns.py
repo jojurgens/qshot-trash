@@ -4,6 +4,7 @@ import qshot
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.entities.qgrid_entities as qgrid_entities
+import qshot.entities.qgrid_cells as qgrid_cells
 import qshot.entities.task.page.task_summary as task_summary
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 if qshot.QGRID1:
@@ -27,6 +28,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    qgrid_entities.StatusColumn(width=20, gridConfig = gridConfig),
 
 			('code',          'Name',      'str',  EDIT,   {'wordwrap': True,
+##		                                                    'cellDelegateClass': SeqColorDelegate,
 		                                                    'delegate': 'shot'}),
 
 			('old_name',     ['Old Name','Sec per Day'][projectname=='knutsen'],
@@ -43,18 +45,13 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('seconds',        '',          'int',  False, {}),
 			('audio',          '',          'str',  True,  {'wordwrap': True, 'hidden': True}),
 			('seq_grouping',   '',          'str',  True,  {'hidden': True}),
-
-##			('movie_date',     '',          'int',  False, {'wordwrap': True,
-##		                                                    'hidden': 'solan2_animatic' not in projectname}),
+			
 ##			('asset_count',    '',          'int',  False, {'hidden': True}),
 			('shot_count',     '',          'int',  False, {}),
 
 			('location',       '',         'str',      True   , {'wordwrap': True, 'hidden': KNUTSEN}),
 ##		    ('int_ext',        'Int/Ext',  'str',      True   , {}),
 		    ('time_of_day',    '',         'str',      True   , {'hidden': KNUTSEN}),
-		    ('water',          '',         'str',      True   , {'hidden': 'elias' not in projectname,
-		                                                         'private':'elias' not in projectname,}),
-		    ('mood',           '',         'str',      True   , {'hidden': 'elias' not in projectname}),
 		    ('char_names',    ['Chars','Puppets'][projectname=='solan2'],
 		                                   'str',      False  , {'hidden': 'solan2' not in projectname}),
 
@@ -124,7 +121,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                 'hack': 0,
 		                 'id': 31,
 		                 'location': 123,
-		                 'movie_date': 71,
 		                 'old_name': 50,
 		                 'seconds': 36,
 		                 'shot_count': 49,

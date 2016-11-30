@@ -893,24 +893,17 @@ class ViewBase(DragDropMixin):
 ##			self.flickCharm = flick.FlickCharm()
 ##			self.flickCharm.activateOn(self)
 
-	if qshotConfig.SHOW_GRID_FOCUS:
-		def focusInEvent(self, event):
+	def focusInEvent(self, event):
+		if qshotConfig.SHOW_GRID_FOCUS or 'qshot-dev' in __file__:
 			self.setStyleSheet('{focused}{header}'.format(**self._styleSheets))
+		# 0: Not focused, 1: focused, 2: set after first mousePress
+		self._focused = 1
 
-		def focusOutEvent(self, event):
+	def focusOutEvent(self, event):
+		if qshotConfig.SHOW_GRID_FOCUS or 'qshot-dev' in __file__:
 			self.setStyleSheet('{focused}{noFocus}'.format(**self._styleSheets))
-	else:
-		def focusInEvent(self, event):
-			if 'qshot-dev' in __file__:
-				self.setStyleSheet('{focused}{header}'.format(**self._styleSheets))
-			# 0: Not focused, 1: focused, 2: set after first mousePress
-			self._focused = 1
-
-		def focusOutEvent(self, event):
-			if 'qshot-dev' in __file__:
-				self.setStyleSheet('{focused}{noFocus}'.format(**self._styleSheets))
-			# 0: Not focused, 1: focused, 2: set after first mousePress
-			self._focused = 0
+		# 0: Not focused, 1: focused, 2: set after first mousePress
+		self._focused = 0
 
 
 	def _emitDelayedSignal(self):
@@ -933,7 +926,8 @@ class ViewBase(DragDropMixin):
 
 		# 2.6.5 gridCheckBox
 		# possible bug: What happens if releasing a drop
-		if qshotConfig.SINGLECLICK_CHECKBOX and self._focused==2:
+		if qshotConfig.SINGLECLICK_CHECKBOX and self._focused==2\
+		   and isinstance(self, TreeView):
 			# Don't activate checkBoxes if this is after the first click that focuses the grid
 			shame.checBox_view_mouseReleaseEvent(self, event, indexes)
 
