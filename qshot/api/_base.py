@@ -55,6 +55,8 @@ class IntegrityError(BaseException):
 	pass
 class QueryError(BaseException):
 	pass
+class NothingFoundError(BaseException):
+	pass
 
 def _auto_session(func):
 	def wrapper(*args, **kwargs):

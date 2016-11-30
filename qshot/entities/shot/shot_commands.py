@@ -81,18 +81,18 @@ def exportMovieWindow(shots, widget):
 
 def move_to_sequence(project, sequence, shots, error_callback = None):
 	FAIL = []
-	from qshot.api._base import resolve, FindNothing
+	from qshot.api._base import resolve, NothingFoundError
 
 	try:
 		project = resolve('Project', project)
-	except FindNothing:
+	except NothingFoundError:
 		FAIL.append('No matching project found')
 	except Exception as err:
 		FAIL.append('Obscure error message 9186:\n'+repr(err))
 
 	try:
 		sequence = resolve('Sequence', sequence, project)
-	except FindNothing:
+	except NothingFoundError:
 		FAIL.append('No matching sequence found')
 	except Exception as err:
 		FAIL.append('Obscure error message 9187:\n'+repr(err))
@@ -123,7 +123,7 @@ def move_to_sequence(project, sequence, shots, error_callback = None):
 
 def rename_shots(shots, parentWidgetFucker):
 	from qshot.qt import QtGui
-	from qshot.api._base import resolve, FindNothing
+	from qshot.api._base import resolve, NothingFoundError
 
 	seq = resolve('Sequence', shots[0]['sequence_id'])
 	shots = resolve('Shot', shots)
@@ -162,3 +162,35 @@ def set_sequence_prefix(shots):
 		s.code = newname
 	s.commit()
 
+
+
+
+
+# 3.0 only - is this in use?
+def rotate_shots(shots):
+	import qshot.api._base as api
+	import qshot.api.thumbnail2 as api_thumbnail2
+	shots = api.resolve('Shot', shots, joinedload=['versions','takes'])
+
+	versions = []
+	rotate = 180
+	if shots[0].rotate not in (0, None):
+		rotate = 0
+	for s in shots:
+		s.rotate = rotate
+		for t in s.takes:
+			t.rotate = rotate
+			for v in t.versions:
+				if v.step in ('shoot', 'resize'):
+					v.rotate = rotate
+					versions.append(v)
+					try:
+						from qshot import Path
+						thumbfiles = Path(v.thumbnail['thumbnail_path']).parent.files()
+						for f in thumbfiles:
+							f.remove(errors='warn')
+					except:
+						pass
+
+	api_thumbnail2.refresh_thumbnails_command('Version', versions, rotate=rotate)
+	shots[0].commit()

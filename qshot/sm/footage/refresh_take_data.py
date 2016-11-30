@@ -74,24 +74,56 @@ def refresh_takes(projectname, in_progress=True):
 				                  refresh_thumbnail = 'maybe',
 				                  thumbnail_subprocess = False,
 				                  housekeeping = True)
-			try:
+
+			if 'qshot-dev' in __file__:
 				do_it()
-			except Exception as err:
-				from qshot.lib.error_handling import stacktrace
-				trace = stacktrace(err)
-				print '\n'.join(trace)
-				print repr(err)
-				#do_it()
+			else:
+				try:
+					do_it()
+				except Exception as err:
+					from qshot.lib.error_handling import stacktrace
+					trace = stacktrace(err)
+					print '\n'.join(trace)
+					print repr(err)
+					#do_it()
 	s.commit()
 
 
+
+def refresh_SPECIFIC_takes_2016(take_ids): # 3.0 only
+	takes = m.Take.find(m.Take.id.in_(take_ids),
+	                    joinedload=['shots'])
+	for t in takes:
+		if not t.shots:
+			print 'ORPHAN', t
+			continue
+		if t.status in ('Planned','planned',None,''):
+			continue
+		print '   Take: ',t
+
+		def do_it():
+			import qshot.programs.dragon.scan_scene as scan
+			scan.scan_takedir(None,
+		                      database_records = {'project': t.project,
+		                                          'shot': t.shots[0],
+		                                          'take': t},
+		                      refresh_thumbnail = 'maybe',
+		                      thumbnail_subprocess = False,
+		                      housekeeping = True)
+		do_it()
+	m.Take.commit()
 if __name__=='__main__':
 	import qshot,time
+	qshot.attach_rollbar(swallow_stdout=False)
 	tm = time.time()
-	qshot.LoggedInUser.set_user('qshot(refresh_takes) 9257')
-
-	projectname = sys.argv[1]
-	in_progress = sys.argv[2] in ('1','True')
+	qshot.LoggedInUser.set_user('qshot(refresh_takes) 9258')
+	if len(sys.argv)==1:
+		print ('Warning: not enough arguments, using defaults')
+		projectname = 'solan3'
+		in_progress = True
+	else:
+		projectname = sys.argv[1]
+		in_progress = sys.argv[2] in ('1','True')
 	refresh_takes(projectname, in_progress)
 	TM = int(time.time()-tm)
 	if TM < 120:
