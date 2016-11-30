@@ -1,5 +1,5 @@
 2.6.5
-2.6.5-beta27
+2.6.5-beta28
 doc:2.6
 released:2016-11-07
 version_check:2.6.5-beta25
@@ -8,7 +8,6 @@ version_check:2.6.5-beta25
 
 2.6.5
 ========
-
 
 * Singleclick checkboxes
 * Funky CarlosWindow - annotated thumbnails
@@ -89,7 +88,8 @@ version_check:2.6.5-beta25
 * Shot.assets group summary
 * SQL added Shot.sched_light_time
 * Shot columns: Hide lots of columns (schedule etc) on Solan3
-
+* Knerten playback hack
+* Compare version dates by string, not datetime
 
 3.0-beta18
 ------------------------------

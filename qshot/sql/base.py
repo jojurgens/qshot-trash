@@ -731,10 +731,13 @@ class EntityBase(Base):
 	__str__ = __repr__
 
 	def _set_id(self):
+		columns = self.columns()
 		self.ID = {'type': self.__tablename__, 'id': self.id}
-		if 'code' in self.columns():
+		if 'code' in columns:
 			self.ID['code'] = self.code
-		elif 'name' in self.columns():
+		if 'projectname' in columns:
+			self.ID['projectname'] = self.projectname
+		elif 'name' in columns:
 			self.ID['name'] = self.name
 
 ##	@property

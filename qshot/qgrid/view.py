@@ -1160,11 +1160,14 @@ class ViewBase(DragDropMixin):
 			return
 
 		first = selected[0]
-		# debug use only:
+
+		# roolbar debug use only:
 		try:
 			# misc debug data to use with tracebacks
-			_SELECTED = [x.sourcedata.get('ID', x.sourcedata.get('code')) for x in selected]
-			_CONTROLLER_NAME = self.CONTROLLER._name
+			_LOG_DEBUG_controller_name = self.CONTROLLER._name
+			if 'ID' in first['sourcedata']:
+				_LOG_DEBUG_selected_ID = first['sourcedata']['ID']
+				_LOG_DEBUG_selected = [x.sourcedata.get('ID', x.sourcedata.get('code')) for x in selected]
 		except:
 			pass
 
@@ -1185,9 +1188,7 @@ class ViewBase(DragDropMixin):
 				# 2015-08-24 oh yeah it does!
 				# https://rollbar.com/flipthefrog/Qshot/items/327/
 				# set some dbug vars so we can know where we are in Rollbar
-				errmess = repr(err)
-				selected_ID = selected[0]['sourcedata']['ID']
-				selected_data = selected[0]['sourcedata']['ID']
+				_LOG_DEBUG_errmess = repr(err)
 				menu_class = first.columnConfig.cellContextMenu
 				menu = menu_class(self, self.APP_HACK)
 
