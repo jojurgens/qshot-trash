@@ -68,82 +68,11 @@ class ToolBar(tb3.ToolBar,
 		if 'qshot-dev' in __file__:
 			self.toolbutton.setStyleSheet(self._buttonMenuStyle)
 
-		class Menu(QtGui.QMenu):
-			def __init__(self, parent):
-				super(Menu, self).__init__(parent)
-				window = self.parent().parent().topLevelWidget()
-
-				if STOP_MOTION:
-					qth.makeAction(self, 'Qtake...',
-				               lambda *x: parent.signal_command.emit('show_qtake__selected_shot',
-				                                                     {'caller': 'shot toolbar'}),
-				               qicons.film.camera_negative)
-					self.addSeparator()
-	##				qth.makeAction(self, 'Open Shot Folder',
-	##				               lambda *x: parent.signal_open_dir.emit(),
-	##				               qicons.actions.nounproject_folder_open.getQIcon())
-				qth.makeAction(self, 'Create Shots',
-				               lambda *x: parent.signal_create.emit(),
-				               qicons.actions.new.getQIcon())
-
-##				#if os.getenv('USERNAME') in ('jo','joju', 'carl','hugo','martin.a','angel'): # user permissions
-##				qth.makeAction(self, 'Move Shots',
-##			                   lambda *x: parent.signal_command.emit('move_shots', {}),
-##			                   qicons.view.stack_123.getQIcon())
-##				qth.makeAction(self, 'Rename Shots',
-##			                   lambda *x: parent.signal_command.emit('rename_shots', {}),
-##			                   qicons.view.stack_123.getQIcon())
-
-				if STOP_MOTION:
-					self.addSeparator()
-					mainWindow = parent.config_global.mainwindow_instance
-
-					qth.makeAction(self, 'Show Schedule/Status',
-						           lambda: actions.showScheduleWindow(
-					                                  window, entity_type='Weekly',
-					                                  projectname='hakkebakke'),
-						           qicons.view.calendar.getQIcon())
-
-					qth.makeAction(self, "Carlos' Window",
-						           lambda: actions.showCarlosWindow(window),
-						           qicons.icons.very_happy.getQIcon())
-
-##					qth.makeAction(self, 'Schedule Board',
-##						           lambda: shot_actions.showScheduleBoard(window),
-##						           qicons.view.calendar.getQIcon())
-##					actions._showTaskStatusAction(self, 'menu',
-##					                                 'Shot', 'hakkebakke',
-##					                                 text='Task Status',
-##					                                 mainWindow=mainWindow)
-##					actions._showTaskStatusAction(self, 'menu',
-##					                                 'Weekly', 'hakkebakke',
-##					                                 text='Weekly Output',
-##					                                 mainWindow=mainWindow)
-
-				self.addExportMenu()
-
-
-			def addExportMenu(self):
-				import qshot.gui.menus as menus
-				tb = self.parent()
-				self.exportMenu	= \
-				    menus.ExportMenuController(self, tb.config_page['page_type'],
-				                               'toolbar', tb.APP)
-				def dang(*x):
-					tb.signal_command.emit(*x)
-				self.exportMenu.signal_command.connect(
-					lambda *x: dang(*x))
-				self.addMenu(self.exportMenu.menu)
-				#self.addSeparator()
-				#for ac in self.exportMenu.actions:
-				#	self.addAction(ac)
-
-		self.toolbutton.setMenu(Menu(self))
+		self.toolbutton.setMenu(EntityCommandsMenu(self, STOP_MOTION))
 
 		if STOP_MOTION and self.config_page['page_type'] == 'Shot':
 			self._add_open_dir_button()
-
-
+			
 
 	def addExportMenu(self):
 		import qshot.gui.menus as menus
@@ -155,6 +84,7 @@ class ToolBar(tb3.ToolBar,
 		self.addSeparator()
 		for ac in self.exportMenu.actions:
 			self.addAction(ac)
+			
 
 	def add_items(self):
 		self.__debug('')
@@ -226,3 +156,74 @@ class ToolBar(tb3.ToolBar,
 				self.stepCombo.setValue(step, blockSignals)
 			except:
 				self.__debug('stepCombo error')
+				
+
+class EntityCommandsMenu(QtGui.QMenu):
+	def __init__(self, parent, STOP_MOTION):
+		super(EntityCommandsMenu, self).__init__(parent)
+		window = self.parent().parent().topLevelWidget()
+
+		if STOP_MOTION:
+			qth.makeAction(self, 'Qtake...',
+				       lambda *x: parent.signal_command.emit('show_qtake__selected_shot',
+				                                             {'caller': 'shot toolbar'}),
+				       qicons.film.camera_negative)
+			self.addSeparator()
+			##qth.makeAction(self, 'Open Shot Folder',
+			##               lambda *x: parent.signal_open_dir.emit(),
+			##               qicons.actions.nounproject_folder_open.getQIcon())
+		qth.makeAction(self, 'Create Shots',
+		               lambda *x: parent.signal_create.emit(),
+		               qicons.actions.new.getQIcon())
+
+		###if os.getenv('USERNAME') in ('jo','joju', 'carl','hugo','martin.a','angel'): # user permissions
+		##qth.makeAction(self, 'Move Shots',
+		##               lambda *x: parent.signal_command.emit('move_shots', {}),
+		##               qicons.view.stack_123.getQIcon())
+		##qth.makeAction(self, 'Rename Shots',
+		##               lambda *x: parent.signal_command.emit('rename_shots', {}),
+		##               qicons.view.stack_123.getQIcon())
+
+		if STOP_MOTION:
+			self.addSeparator()
+			mainWindow = parent.config_global.mainwindow_instance
+
+			qth.makeAction(self, 'Show Schedule/Status',
+	                       lambda: actions.showScheduleWindow(
+	                                          window, entity_type='Weekly',
+	                                          projectname='hakkebakke'),
+	                       qicons.view.calendar.getQIcon())
+
+			qth.makeAction(self, "Carlos' Window",
+	                       lambda: actions.showCarlosWindow(window),
+	                       qicons.icons.very_happy.getQIcon())
+
+			##qth.makeAction(self, 'Schedule Board',
+			##	           lambda: shot_actions.showScheduleBoard(window),
+			##	           qicons.view.calendar.getQIcon())
+			##actions._showTaskStatusAction(self, 'menu',
+			##                                 'Shot', 'hakkebakke',
+			##                                 text='Task Status',
+			##                                 mainWindow=mainWindow)
+			##actions._showTaskStatusAction(self, 'menu',
+			##                                 'Weekly', 'hakkebakke',
+			##                                 text='Weekly Output',
+			##                                 mainWindow=mainWindow)
+
+		self.addExportMenu()
+
+
+	def addExportMenu(self):
+		import qshot.gui.menus as menus
+		tb = self.parent()
+		self.exportMenu	= \
+            menus.ExportMenuController(self, tb.config_page['page_type'],
+                                       'toolbar', tb.APP)
+		def dang(*x):
+			tb.signal_command.emit(*x)
+		self.exportMenu.signal_command.connect(
+            lambda *x: dang(*x))
+		self.addMenu(self.exportMenu.menu)
+		#self.addSeparator()
+		#for ac in self.exportMenu.actions:
+		#	self.addAction(ac)
