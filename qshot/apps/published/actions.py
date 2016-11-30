@@ -40,7 +40,9 @@ _ACTIONS = {
                                'icon': qicons.qshot.maya_launch_20,
                                'shortcut': 'Ctrl+L',
                                'tooltip': _tooltip('integrator_launch_file',
-                                                  'Open file in new Maya')},
+                                                  "Open file in new Maya. On Elias, the correct"
+                                                  " bat startup' file will be used. On all other"
+                                                  " projects, vanilla Maya 2016 is used")},
 
     'integrator_create_file': {'label': 'Create',
                                'icon': qicons.qshot.maya_create,
@@ -69,7 +71,7 @@ _ACTIONS = {
     'integrator_reference_workfile': {'label': 'Reference WorkFile (ma)',
                                       'icon': qicons.qshot.maya3_reference,
                                       'tooltip': _tooltip('integrator_reference_workfile',
-                                                          'Create reference')},
+                                                          'Create reference to the master dev file.')},
 
     'integrator_reference_default': {'label': 'Reference',
                                       'icon': qicons.qshot.maya3_reference,
@@ -80,7 +82,7 @@ _ACTIONS = {
     'integrator_reference_pubfile': {'label': 'Reference PubFile (mb)',
                                      'icon': qicons.qshot.maya3_reference,
                                      'tooltip': _tooltip('integrator_reference_pubfile',
-                                                         'Create reference')},
+                                                         'Create reference to the published mb file (if it exists)')},
 
     'integrator_unload_reference': {'label': 'Unload Reference',
                                      'icon': qicons.qshot.maya3_reference_unload,
@@ -723,17 +725,15 @@ class RemoveReferenceCommand(Command):
 			return self.result
 		return False
 
+
 class LaunchFile(Command):
 	__log = _loggers.register_logger(_LOGNAME+'.LaunchFile')
 
 	def execute(self, filepath, context):
+		import publish_scratch
+		reload(publish_scratch)
 		self.__log.info('%s - %s' % (filepath, context))
-		# todo: Start with correct environment
-		maya = r'C:\Program Files\Autodesk\Maya2016\bin\maya.exe'
-
-		import subprocess
-		subprocess.Popen('%s %s' % (maya, filepath))
-		return ('%s %s' % (maya, filepath))
+		return publish_scratch.launch_maya(filepath, context)
 
 
 def _set_actions_enable(self, sourceData):

@@ -62,7 +62,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	        #['integrator_reference_file',    not is_current_file],
 	        ['integrator_reference_default',  not is_current_file and pub_exists,  'Reference rig.mb'],
 	        ['integrator_reference_workfile', not is_current_file and dev_exists, ''],
-	        ['integrator_reference_pubfile',  not is_current_file and pub_exists, 'Reference Public File (mb)'],
+	        ['integrator_reference_pubfile',  not is_current_file and pub_exists, 'Reference Published File (mb)'],
 	        ['','','']]
 		if lib.is_referenced_in_hostapp(data):
 			if lib.reference_is_loaded(data):
