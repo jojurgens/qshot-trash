@@ -166,7 +166,7 @@ def set_sequence_prefix(shots):
 
 
 
-
+# 3.0 only - is this in use?
 def rotate_shots(shots):
 	import qshot.api._base as api
 	import qshot.api.thumbnail2 as api_thumbnail2
