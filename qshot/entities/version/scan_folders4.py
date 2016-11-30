@@ -653,10 +653,10 @@ def save_versions(projectdir,
 				if '#6:Wrong Date' not in version_args['_errors']:
 					version_args['_errors'].append('#6:Wrong Date')
 			elif not db_version.newest \
-			     or v.dates['newest'] != db_version.newest:
+			     or (v.dates['newest'].strftime('%Y-%m-%d %H.%M.%S')\
+			         != db_version.newest.strftime('%Y-%m-%d %H.%M.%S')):
 				db_version.newest = v.dates['newest']
 				UPDATES.append(('newest', v.dates['newest']))
-				#pr int str(v.dates['newest']).split('.')[0] , str(db_version.newest)
 
 		if v.dates['oldest']: # str(v.dates['oldest']).split('.')[0], str(db_version.oldest)
 			if not db_version.__NEW__\
@@ -665,7 +665,9 @@ def save_versions(projectdir,
 				if '#6:Wrong Date' not in version_args['_errors']:
 					version_args['_errors'].append('#6:Wrong Date')
 			elif not db_version.oldest \
-			     or v.dates['oldest'] != db_version.oldest:
+			     or (v.dates['oldest'].strftime('%Y-%m-%d %H.%M.%S')\
+			         != db_version.oldest.strftime('%Y-%m-%d %H.%M.%S')):
+				UPDATES.append(('oldest', v.dates['oldest']))
 				db_version.oldest = v.dates['oldest']
 				#str(v.dates['oldest']).split('.')[0] , str(db_version.oldest)
 				UPDATES.append(('oldest', v.dates['oldest']))
