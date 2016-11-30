@@ -70,20 +70,30 @@ def _debug_raise(message):
 
 #@_timing
 def CODE(projectname, step, shotname, path):
+	"""
+	Big and messy function that figures out the name, code and layer for given
+	version. This contains a lot of obsolete code from Knutsen, and needs a
+	big cleanup as soon as possible"""
 	path = unicode(path.replace('\\','/'))
 	if step=='[step]':
 		path = path.split('.%')[0].split('_%')[0].split('%')[0]
 		code = Path(path).name
 		return code, code, ''
 
-##	if projectname=='rulletrappen':
-##		return CODE2(projectname, step, shotname, path)
+	if projectname=='knerten4' and step=='shoot': # temp knerten4 takes hack
+		tokens = path.split('/')
+		name = '{2}_{4}'.format(*tokens)
+		return name, name, 'master'
+
 	path = Path(path)
 	#version, rendername = path.parent.stem, path.stem
 	versiondir = path.split('/')[-2]
 
 	# projectconfig NEW LAYER NAME STYLE
-	if projectname == 'hakkebakke':
+	if projectname=='knerten4' and step=='shoot': # temp knerten4 takes hack
+		layer = 'master'
+		code = name
+	elif projectname == 'hakkebakke':
 		# old school layer naming - pre-knutsen
 		layer = 'main'
 		if '_' in versiondir: # todo 2015-11-30: split '-v00'
@@ -101,6 +111,10 @@ def CODE(projectname, step, shotname, path):
 
 @_timing
 def extract_layer_name(projectname, step, shotname, path, versiondir):
+	"""
+	Big and messy function that figures out the layer name for given version -
+	usually by parsing the name of the parent folder. This contains a lot of
+	obsolete code from Knutsen, and needs a big cleanup as soon as possible"""
 	if step not in ('render','color2d') and versiondir.startswith('v') and len(versiondir)==4:
 		# comp only has v00x as folder name
 		# playblasts do too, but apperaently that's set elsewhere as well
@@ -108,7 +122,7 @@ def extract_layer_name(projectname, step, shotname, path, versiondir):
 
 	if versiondir.startswith('custom'):
 		layer = versiondir.split('-v')[0] # breakpoint 2016-10-25
-		# pretty sure we have abug, should be elif below
+		# pretty sure we have a bug here - should be elif below
 	if step=='water'\
 	   or versiondir.startswith('fx_') \
 	   or versiondir.startswith('fix_'):
@@ -565,6 +579,7 @@ def save_versions(projectdir,
 	# pr int '\n'.join(v.path_full for v in versions_on_disk)
 	args = locals().copy()
 
+
 ##	PRINT(u'save_versions(**'+unicode(locals())+')',
 ##          error_text='save_versions(**UNICODE ERROR)',
 ##          flush=True)
@@ -878,7 +893,10 @@ def scan_shot(project,
               callback_before=None,
               callback_after=None,
               metadata = None,
-              ):
+
+              # only tested with knerten4 takes
+              renderdir = r'',
+              search_subdirs = True):
 	"""Search a single shot for new versions of given step (anim, render, comp) etc"""
 	printdata = locals().copy()
 	for k in ('project', 'shot'):
@@ -893,7 +911,8 @@ def scan_shot(project,
 
 	# Resolve name strings, id ints, dicts to db_records, or use given db_record
 	project = api.resolve('Project', project)
-	shot = api.resolve('Shot', shot, project=project, joinedload=['versions'])
+	shot = api.resolve('Shot', shot,
+	                   project=project, joinedload=['versions'])
 	if not project:
 		project = shot.project
 
@@ -903,7 +922,9 @@ def scan_shot(project,
 		callback_before(shot)
 
 	# do the scan
-	scanner = SearchShotFolder(step, shot, metadata=metadata)
+	scanner = SearchShotFolder(step, shot, metadata=metadata,
+	                           renderdir = renderdir,
+	                           search_subdirs = False)
 	versions_on_disk = scanner.find_versions_on_disk()
 
 	if not versions_on_disk:
@@ -912,22 +933,6 @@ def scan_shot(project,
 
 	if len(versions_on_disk)>1:
 		MORE_THAN_ONE.append((shot, versions_on_disk))
-##		print 'MORE THAN ONE', shot
-
-	##	for v in versions_on_disk:
-	##		v._SHOT_OBJ = shot
-	##		v.step = step
-	"""
-	code = None,
-					  name = None,
-					  layer = None,
-					  step = None,
-					  project = None,
-					  sequence = None,
-					  shot = None,
-					  take = None,
-					  commit = True)
-	"""
 
 	# save versions on current shot
 	db_versions_new, db_versions_updated = \
@@ -943,14 +948,10 @@ def scan_shot(project,
 		callback_after(shot, db_versions)
 
 	if create_thumbnails or refresh_thumbnail:
-		# todo: this needs some cleaning. Only refresh if outdated
-		import qshot.gui.thumbnail.filmstrip as filmstrip
-		filmstrip.do_filmstrip_lalala(project,
-				                      refresh=refresh_thumbnail,
-				                      versions=db_versions,
-				                      print_=True)
+		import qshot.thumbnail_party as thumbnail_party
+		thumbnail_party.create_filmstrip(db_versions,
+		                                 refresh=refresh_thumbnail)
 	return db_versions_new + db_versions_updated
-
 
 def _VERSION_DROP_HACK_(shot, dropped):
 	pyfile = Path(__file__).parent / 'drop_version.py'
@@ -958,8 +959,6 @@ def _VERSION_DROP_HACK_(shot, dropped):
 	#files = [
 	cmd = '%s %s %s' % (pyfile, shot, files)
 	Path().tempfile(suffix='.bat').write(cmd).startfile()
-
-
 
 if __name__=='__main__':
 	# sys.argv hakkebakke  'q001.0_s003.0' comp
