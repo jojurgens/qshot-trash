@@ -193,9 +193,9 @@ def init(database  = database_config.DATABASE,
 
 	if event_logging:
 		#sqlalchemy.event.listen(mapper, 'before_insert', before_insert)
-		import qshot.sql.events
-		sqlalchemy.event.listen(session, 'after_commit',
-		                        qshot.sql.events.after_commit)
+		import qshot.sql.events as events
+		events._install_event(session, 'after_commit', events.after_commit)
+		events._install_event(session, 'before_flush', None)
 
 	try:
 		session._CONNECTION_ID = session.execute('SELECT CONNECTION_ID()').fetchall()[0][0]

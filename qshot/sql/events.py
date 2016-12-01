@@ -774,6 +774,8 @@ def set_count_notes(target):
 ##	import qshot.sql.maintenance as maintenance # avoid circular import
 ##	maintenance.note_set_thumbnail(target, commit=False)
 
+
+def _install_event(target, event_name, fn):
 	"""Define events for object attributes.
 
     Listeners have the option to return a possibly modified version
@@ -795,11 +797,29 @@ def set_count_notes(target):
 	http://docs.sqlalchemy.org/en/latest/orm/events.html#mapper-events
 	http://docs.sqlalchemy.org/en/latest/orm/events.html#session-events
 	"""
+	sqlalchemy.orm.events.AttributeEvents # wing shortcut
+	sqlalchemy.orm.events.SessionEvents.before_flush # wing shortcut
+
+	if event_name=='before_flush':
+		before_flush(target)
+	else:
+		sqlalchemy.event.listen(target, event_name, fn)
+
+
+def _install_table_events(TABLES):
+	for cls in (TABLES.values()):
+		for k in cls.__table__._columns._data.keys():
+			col = getattr(cls, k)
+			if not hasattr(col, 'info') or col.info.get('no_events') is not True:
+				_install_event(col, 'set', set_)
+
 import __main__
 if not getattr(__main__, 'CREATING_DATABASE', False):
-	sqlalchemy.event.listen(sqlalchemy.orm.mapper, 'before_insert', before_insert)
-	#sqlalchemy.event.listen(sqlalchemy.orm.mapper, 'before_insert', before_insert)
-	sqlalchemy.event.listen(sqlalchemy.orm.mapper, 'before_update', before_update)"""
+	_install_event(sqlalchemy.orm.mapper, 'before_insert', before_insert)
+	_install_event(sqlalchemy.orm.mapper, 'before_update', before_update)
+
+
+"""
 
 SELECT * FROM eventlog WHERE description LIKE "%'created_by_str'%";
 SELECT * FROM eventlog WHERE description LIKE "%'path_thumbnail'%";

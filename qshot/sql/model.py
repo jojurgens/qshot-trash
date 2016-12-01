@@ -1764,16 +1764,7 @@ TABLE_IDS = {
 # ------------------------------------------------------------------------------
 
 def __events(): pass
-
-def _install_events():
-	for cls in (TABLES.values()):
-		for k in cls.__table__._columns._data.keys():
-			col = getattr(cls, k)
-			if not hasattr(col, 'info') or col.info.get('no_events') is not True:
-				sqlalchemy.event.listen(col, 'set', _events.set,
-				                        retval=True, active_history=False, propagate=True)
-
-_install_events()
+_events._install_table_events(TABLES)
 
 _PROJECTABLE = [t for t in TABLES.values() if issubclass(t, _b.ProjectLink_mixin)]
 
