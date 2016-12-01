@@ -75,6 +75,9 @@ $(document).ready(function() {
     $('#showmenu3').click(function() {
             $('.menu3').slideToggle("fast");
     });
+    $('#showmenu4').click(function() {
+            $('.menu3').slideToggle("fast");
+    });
 });
 </script>
 </head>
@@ -125,7 +128,7 @@ FISK FJERT KUK
   -->
  
 <h1>Qshot 2.6.5</h1>
-<strong>November 32</strong><br>
+<strong>December 1</strong><br>
 <br>
 <br>
 <table width="796">
@@ -207,6 +210,148 @@ FISK FJERT KUK
   <li>Removed Screenplay tab from Elias</li>
   <li>Edit checkBoxes with a single click, instead of right clicking</li>
 </ul>
+
+<div id="showmenu4" width=999>
+  <i><img src="../icons/shotgun/status/icon_dlvr.png" width="14" height="14"> 
+    Show complete list of changes</i></div>
+	<div class="menu3" style="display: none;">
+		<pre style="background-color:rgb(51,51,51); font-size:11px" >
+2.6.5
+========
+
+* Singleclick checkboxes
+* Funky CarlosWindow - annotated thumbnails
+* TinyBoard works with Solan 3 - updated weeks schedule
+* Restart warning when new version
+* GroupColSummary (frames, seconds, biddays, etc)
+* Completely removed Quicktime support
+* Added Water/AnimCache scan/playback
+* Hacky add water to Exdplorer, FolderMenu
+
+**Solan 3**
+* Export_breakdown_shotlist
+* Shot>Asset assignment columns (So Lu Re etc)
+* AssetPage shot count per seq columns
+* 'Not Puppet' filter
+* Multi add to ShotCollection
+
+**API/SQL**
+* Duplicate_version() - duplicate gui
+* Project._validate_code() -
+  Update ``projectname`` value on all entitities linked to project being changed
+* SQL added User.ms_project_name
+* Days adjust works - model & Gui
+* SQL Task:
+  Added Task.days_adjust/asset_type;
+  Asset.type>Task.asset_type validator
+ 'set remaining days' validators
+  deprecate Task.duration/duration_str
+
+**Fixes**
+* Make Asset column copyable
+* Knerten takes playback hack
+* Tags
+  Fix update of cached tags; refresh tag combo; CheckBoxCombo.clear()
+  Use clearable checkBoCombo for tags; api support is/is_not
+* Statusbar copy text
+* WMI memory display
+* Show Sec per Day/Anim Days on Elias
+* Cheap filter by layers/sm_passes hack
+* ContextMenus on Solan layers (sm_passes); fix mattepaint list
+
+**Bugfixes**
+* Repair Rv overlay
+* Fixed TagEditor in thumbnail view
+* qshot_command mostly works
+* Ignore HtmlBox thumbnail not decoded bug
+* Shot sidebar tagCombo width
+* Shotcards: dont count empty lines as layers
+* Fix search for Solan sets
+* Use project's fps when extracting filmstrip from movie
+* SQL: Stupid _validate_int was totally wrong
+* QGRID: Group summary alignment
+* Deprecate Controller.signal_load_called
+* `_current_filters` may not be set on page if it's a subtab (reloading takes).
+* Scan folders: compare newest/oldest as strings, not dates (hack)
+
+**Behind the scenes**
+* QPATH - store scandir.DirEntry on Path object
+* Copy entity_grid.py > entity_grid_load.py
+* Fix loading Asset Library page; dont load tasks on NO_TASKS projects
+* SQL deprecate/defer columns sm_prop_special, sm_puppet, sm_cheese,
+* comp_week, cut_data, screenplay etc
+* Removed Elias Shots screenPlay tab
+* Deleted some old projects scripts from hakkebakke, knutsen, rulletrappen
+* SQL: Shot.anim_days property
+       Auto update anim_days when changing sec_per_day
+* Downported Qshot 3.0 color.py to 2.6.5
+* SQL: Added sec_per_day, sched_setup_time - Anim Days column and auto calculation
+* gui header: Deprecate SOLAN_KNUTSEN_HEADERCOLOR, setup_fullscreen_button()
+* grid inject - if not highlight: self.model().layoutChanged.emit()
+* Solan 3 task steps
+* command_delegator: Takes `tm` argument for printing; 
+                     optional `highlight`=false when injecting
+* Note email - lazy init userlist for completer
+* api UserCache query takes extra_columns argument (email etc)
+* Knarken 
+  ShotData filter box (hack)
+  take page: filter by sequence id
+* Enabled Paste Set on Solan ShotForm
+* Asset.shot_count also show seconds/minutes (same as beta 18)
+* Switch from entity_grid.py to entity_grid_load.py for load methods
+* Shot.assets group summary
+* SQL added Shot.sched_light_time
+* Shot columns: Hide lots of columns (schedule etc) on Solan3
+* Knerten playback hack
+* Compare version dates by string, not datetime
+* FilmStrip: Not +1 on mov (???), fetch versions by id, dont use stupid resolve
+* Moved some scan_folders commands (not in use) to scan_folders_tools.py
+
+
+3.0-beta18
+------------------------------
+
+* Tripletex: 
+  New tripletex_import3.py
+  Update IPython script for new TruckerTexer
+  Bruker verdiene i sec_per_day
+  tripletex_import2 - some cleaning; compat with tripletex_import3
+  Added _get_shots()
+  Moved/renamed _add_batch_entry()
+  Renamed total_hours to total_task_hours/total_user_hours
+  Added apps.schedule.tools - Shitty export csv/excel of seq tasks, 
+                              added shot_tasks/asset_tasks() methods
+    Tripletex dump CSV, TaskList.shot_tasks(), asset_tasks()
+  days_adjust, cleaning
+  Manually merge Task model updates; _validate_float()
+  anim bid days/sec per day
+
+QLoad beta 4 
+  Fixing register db
+  tooltip setter (ProjectFile thumbnail tooltip)
+  Show warning when pub file is newer
+  lib.is_loaded_in_hostapp(), is_referenced_in_hostapp(), reference_is_loaded()
+    takes whole ProjectFile entity, checks both dev and pub. Moved to lib.py
+  Moved load methods to load.py
+  added paths.py - moved get_projectfiles2(), get_default_paths(), 
+                   get_default_paths(), size_pretty(), setExplorerWidgetPath()
+
+  Reference commands (load/unload/remove)
+  Deleted old ProjectFile load functions
+  Snapshot refactor - QProcess
+  Stupid busySpinner not showing
+  Doing threaded zip snapshot, w spinner
+  Cleaning, fix backslash issues
+
+PlayBlast
+  Disable submit Qube movie. Wasn't supposeed to be called, and it fails in any case
+  Restore playback range after blasting
+
+</pre>
+</div>
+
+<!-- ------------------------------------------------------------------------ -->
+ <p></p>
 <h1>Qshot 2.6.4</h1>
 <p><strong>September 29</strong></p>
 <h3><a id="versionscanning2"></a>MovieDrop Repairs</h3>
@@ -305,9 +450,8 @@ To locate a note in Qshot, copy the id number that will be included in each mail
 <div id="showmenu3" width=999>
   <i><img src="../icons/shotgun/status/icon_dlvr.png" width="14" height="14"> 
     Show complete list of changes</i></div>
-<div class="menu3" style="display: none;">
-
-<pre style="background-color:rgb(51,51,51); font-size:11px" >
+	<div class="menu3" style="display: none;">
+		<pre style="background-color:rgb(51,51,51); font-size:11px" >
 
 * ACTIVITY panel - still testing; hidden from most users
 * SmCuts tab for Elias audio.
