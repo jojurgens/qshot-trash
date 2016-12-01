@@ -2,29 +2,6 @@
 Manages communication between the qShot gui and the api.
 All requests should go through here
 """
-
-"""
-SELECT Shot.id AS shot_id,
-       COUNT(Asset_1.id) AS asset_count,
-       Asset_1.id AS Asset_1_id,
-       Asset_1.code AS Asset_1_code
-FROM Shot
-LEFT OUTER JOIN (x_Shot_Asset AS x_Shot_Asset_1
-                 JOIN Asset AS Asset_1 ON Asset_1.id = x_Shot_Asset_1.Asset_id) ON Shot.id = x_Shot_Asset_1.Shot_id
-WHERE Shot.retired = 0
-  AND Shot.id IN (22003, 22002)
-  AND Asset_1.type = 'char'
-GROUP BY Shot.id
-"""
-# ------------------------------------------------------------------------------
-import os,sys
-if __name__=='__main__':
-	import imp; x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-	del(x,imp)
-# ------------------------------------------------------------------------------
-
 import time
 import qshot
 import qshot.api as api
@@ -163,7 +140,6 @@ def add_master_version_to_shot(entities, step,
 					print 'ERROR *(#*#*(EJHNDHEDHG'
 
 	# ho ho hum; make sure we only got ONE version per entity
-
 	import qshot.entities.version.summary as summary
 	versions = map(summary.get_version_summary2, versions)
 
@@ -197,52 +173,6 @@ def add_master_version_to_shot(entities, step,
 	if prnt:
 		print '* Linked versions query', round(time.time()-tm, 3)
 	return versions
-
-def __speedtest_debug_version_query(fancyfind_args):
-	column_names = ['Version.id',
-		            'Version.shot_id',
-		            'Version.code',
-		            'Version.step',
-		            'Version.status',
-		            'Version.newest',
-		            'Version.oldest',
-		            'Version._thumbnail',
-		            'Version.missing_frameranges',
-		            'Version.size',
-		            'Version.length']
-
-	# test same with specified column names
-	fancyquery2 = api.find('Version',
-		                   column_names = column_names,
-		                   **fancyfind_args)
-	tm_columns = time.time()
-	versions = fancyquery2.execute(query_name = 'q::add_master_version_to_shot')
-	tm_columns =  time.time()-tm_columns
-
-
-	# test same with specified column names
-	fancyquery4 = api.find('Version',
-		                   column_names = ['Version.shot_id','Version._thumbnail'],
-		                   **fancyfind_args)
-	tm_two = time.time()
-	versions = fancyquery4.execute('versions')
-	tm_two =  time.time()-tm_two
-
-	tm_all1 = time.time()
-	fancyquery = api.find('Version',  **fancyfind_args)
-	fancyquery.execute(query_name = 'q::add_master_version_to_shot')
-	tm_all1 = time.time()-tm_all1
-
-	tm_all2 = time.time()
-	fancyquery = api.find('Version',  **fancyfind_args)
-	fancyquery.execute(query_name = 'q::add_master_version_to_shot')
-	tm_all2 = time.time()-tm_all2
-
-	versions = fancyquery.data
-
-	print 'VERSION QUERY columns/two, all 1/2: %s/%s, %s/%s' \
-		  % (round(tm_columns, 4), round(tm_two, 4),
-		     round(tm_all1, 4), round(tm_all2, 4))
 
 
 def READ_find_versions(project=None, sequences=None, linked=None, text_search='',
@@ -396,21 +326,5 @@ def find_tasks(filters, limit=None, query_name=''):
 	from qshot import Path
 	tasks = result.execute()
 	print 'find_tasks: execute', round(time.time()-tm, 3)
-	tm = time.time()
-# fastgrid disabled
-##	for task in tasks:
-##		task.__dict__['_thumbnail_'] = task.__dict__.pop('_thumbnail')
-##		record['entity_type'] = 'Task'
-##
-##		for k,v in record.items():
-##			kk = k[1:]
-##			if kk == 'thumbnail':
-##				defer = CONFIG.LOAD_SETTINGS['task_thumbnails']['defer']
-##				if CONFIG.LOAD_SETTINGS['tasks']\
-##				   and (defer == 'all' or defer <= len(raw_result)):
-##					record[kk] = 'deferred'
-##				else:
-##					record[kk] = base.extract_thumbnail(v)
-##	print 'find_tasks: extract', round(time.time()-tm, 3)
 
 	return result
