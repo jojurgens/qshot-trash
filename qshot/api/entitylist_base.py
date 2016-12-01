@@ -230,10 +230,13 @@ class Entity(_basebase):
 		self.__dict__['_UnKn0Wn_bOogErs'] = []
 
 		# self.NAME is just a helper property
-		if hasattr(self, 'projectname'):
-			self.__dict__['NAME'] = '%s (%s/%s)' % (self.projectname, self.code, self.id)
-		else:
-			self.__dict__['NAME'] = '%s %s/%s' % (self.entity_type, self.code, self.id)
+		try:
+			if hasattr(self, 'projectname'):
+				self.__dict__['NAME'] = '%s (%s/%s)' % (self.projectname, self.code, self.id)
+			elif 'code' in data and 'id' in data:
+				self.__dict__['NAME'] = '%s %s/%s' % (self.entity_type, self.code, self.id)
+		except:
+			pass
 
 		# Compatibility hack so we dont have to check if something is an Entity
 		# or SqlAlchemy record all the time:

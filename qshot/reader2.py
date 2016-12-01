@@ -195,10 +195,11 @@ def get_dbconfig(filters, loadObject):
 		                               query=query, data=data)
 	return data
 
+
 def get_seqnames(project, title=True, status=True, task_status='',
                  order_by='code', caller='', show_omit=False):
-	# onl used by EntityPage.get_sequences()
-	#query = "SELECT id, code, title, status, FROM Sequence WHERE projectname=='%s' "
+	# only used by SeqListWidget.fetchSequences()
+	##query = "SELECT id, code, title, status, FROM Sequence WHERE projectname=='%s' "
 	if isinstance(project, basestring):
 		project = api.resolve(project)
 	projectname = project['code']
@@ -275,7 +276,6 @@ def _fetch_linked_tasks(link_type,
 	                  '_loadProgressively (instaLoadTasks)'):
 		caller # breakpoint 2015-04-27
 
-	# hopefully works w api 2: dont fail on nonezero
 	if entity_list\
 	   and (isinstance(entity_list[0], dict)\
 	        or 'Entity' in unicode(entity_list[0])):
@@ -352,9 +352,12 @@ def _fetch_linked_tasks(link_type,
 		    'projectname':  parent_entity['projectname'],
 		    'project':      parent_entity['project'],
 		    'link_type':    link_type,
+		    'entity':       parent_entity,
+		    #'link_id':      parent_entity['id'],
 		    link_type.lower()+'name': parent_entity['code'], # shotname, seqname, assetname etc
-		    '------891st34---'+link_type.lower(): parent_entity # shot, sequence, asset, etc
+		    #'------891st34---'+link_type.lower(): parent_entity # shot, sequence, asset, etc
 		})
+
 		tasks_by_entity.setdefault(parent_entity['id'], [])
 		tasks_by_entity[parent_entity['id']].append(t)
 
@@ -383,8 +386,6 @@ def _fetch_more_taskdata(task_id):
 	         'start_date, due_date, duration_str, duration, worked, remaining '
 	         'FROM `Task` WHERE id = %i ' % task_id)
 	return db.execute(query)[0]
-
-
 
 
 def count_notes(task_ids): # not in use

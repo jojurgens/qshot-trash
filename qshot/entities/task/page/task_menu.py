@@ -244,16 +244,17 @@ class _TaskSummaryMenu_base(object):
 
 		entities = []
 		for item in self.selectedItems:
-			ent = item.itemRowSourceData
-			if '_tasks' in ent:
-				tasks_by_step = dict((t['step'], t) for t in ent['_tasks'])
-			else:
-				tasks_by_step = {}
+			if not item.isGroupingRow:
+				ent = item.itemRowSourceData
+				if '_tasks' in ent:
+					tasks_by_step = dict((t['step'], t) for t in ent['_tasks'])
+				else:
+					tasks_by_step = {}
 
-			if self.step in tasks_by_step:
-				entities.append(('Task', tasks_by_step[self.step]['id']))
-			else:
-				entities.append((ent['entity_type'], ent['id']))
+				if self.step in tasks_by_step:
+					entities.append(('Task', tasks_by_step[self.step]['id']))
+				else:
+					entities.append((ent['entity_type'], ent['id']))
 
 		args = {'entities':entities,
 		        'step': self.step,

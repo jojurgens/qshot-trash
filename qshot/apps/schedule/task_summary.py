@@ -28,7 +28,6 @@ def task_summary(task, webpage=False):
 		else:
 			task['metadata'] = None
 
-
 	data = task.copy()
 
 	if data['start_date']:
@@ -53,7 +52,10 @@ def task_summary(task, webpage=False):
 
 	# 48471 deprecate Task.duration/duration_str
 	data['duration_str'] = data.get('duration_str') or ''
-	data.update(delegates_scratch.TAGS)
+	try:
+		data.update_data(delegates_scratch.TAGS)
+	except:
+		data.update(delegates_scratch.TAGS)
 
 	data['status_icon'] = qicons.getStatusIcon(data['status'], webpage)
 	data['status_name'] = STATUSES.get(data['status']).name

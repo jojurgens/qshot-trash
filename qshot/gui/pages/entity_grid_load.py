@@ -208,9 +208,10 @@ class GridLoader(object):
 			self._loadProgressively__versions(entity_list, inject=False, TITS=TITS)
 			TITS.tm = time.time()
 
-		#-----------------------------------------------------------------------
-
-		if self._instaLoadTasks() not in (None, True): # 2.6.5
+		#-------------------	----------------------------------------------------
+		_DEBUG_INSTALOADED_TASKS = False
+		if self._instaLoadTasks():
+			_DEBUG_INSTALOADED_TASKS = True
 			TITS.tm = time.time()
 			self._log.debug('fetch tasks right away; sorting by '+\
 			                self.parent.model().modelSortConfig['name'].split(':')[-1])
@@ -275,7 +276,9 @@ class GridLoader(object):
 				self.repaint()
 			TITS.tm = time.time()
 
-			if self._instaLoadTasks() is False: # 2.6.5
+			if not self._instaLoadTasks():
+				if _DEBUG_INSTALOADED_TASKS:
+					raise Exception('_DEBUG_INSTALOADED_TASKS')
 				tasks = read._fetch_linked_tasks(entity_type, entity_list, # fastgrid dont copy entity_list
 				                                 caller='Grid._loadProgressively')
 

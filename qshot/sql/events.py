@@ -182,12 +182,12 @@ def before_insert(mapper, connection, target):
 	if target.__tablename__=='Task':
 		# todo: need this on all not_null columns
 		if target.usernames is None:
-			if RAISE_HELL:
-				raise qshot.FUCK_THIS_SHIT("target.usernames = ''")
+			##if RAISE_HELL:
+			##	raise qshot.FUCK_THIS_SHIT("target.usernames = ''")
 			target.usernames = ''
 		if target.status is None:
-			if RAISE_HELL:
-				raise qshot.FUCK_THIS_SHIT("target.status = ''")
+			##if RAISE_HELL:
+			##	raise qshot.FUCK_THIS_SHIT("target.status = ''")
 			target.status = ''
 
 	if not NO_EVENTS2:
