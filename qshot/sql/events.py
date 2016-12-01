@@ -49,7 +49,7 @@ from events_record import EventLog
 NO_EVENTS2 = os.getenv('QSHOT_SQLITE') is not None
 PRINT_EVENTS = False
 COUNT_NOTES = False
-
+RAISE_HELL = True
 
 
 def get_user():
@@ -166,8 +166,12 @@ def before_insert(mapper, connection, target):
 	if target.__tablename__=='Task':
 		# todo: need this on all not_null columns
 		if target.usernames is None:
+			if RAISE_HELL:
+				raise qshot.FUCK_THIS_SHIT("target.usernames = ''")
 			target.usernames = ''
 		if target.status is None:
+			if RAISE_HELL:
+				raise qshot.FUCK_THIS_SHIT("target.status = ''")
 			target.status = ''
 
 	if not NO_EVENTS2:
@@ -204,7 +208,8 @@ def set(target, new_value, old_value, initiator):
 	import qshot.sql.model as m
 
 	if isinstance(initiator, str):
-		key = initiator
+		if RAISE_HELL:
+			raise TypeError('key = initiator')
 	else:
 		key = initiator.key
 	if (key=='_render_passes' and new_value is None):
@@ -236,18 +241,21 @@ def set(target, new_value, old_value, initiator):
 		if target.__tablename__=='Task':
 			if key in ('usernames', 'status'):
 				new_value = ''
-# how insanely stupid 2015-02-01
-##			else:
-##				new_value = None
-##		else:
-##			new_value = None
+			if RAISE_HELL:
+				raise qshot.FUCK_THIS_SHIT('bah')
 
 	if old_value.__class__.__name__== 'symbol': # huh?
 		old_value = None
 
 	if isinstance(old_value, str): #
+		# ahem - is this something we want?
+		if RAISE_HELL:
+			qshot.FUCK_THIS_SHIT('isinstance(old_value, str)')
 		old_value = unicode(old_value, 'latin1')
+
 	if isinstance(new_value, str):
+		if RAISE_HELL:
+			qshot.FUCK_THIS_SHIT('isinstance(new_value, str)')
 		new_value = unicode(new_value, 'latin1')
 
 	if COUNT_NOTES:
