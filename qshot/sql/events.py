@@ -1,8 +1,17 @@
 """
+See http://docs.sqlalchemy.org/en/latest/orm/events.html for details about SqlAlchemy events.
+
+Event listener arguments:
+
+** active_history ** when you're using an event such as before_flush() to check on
+attributes.get_history() so that you can see that a new "version" needs to be
+inserted into a version table, you need the old value of the attribute in
+order to compare. see the versioned_history example.
+
 Events are installed in three places:
 
   * *session.py* - 'after_commit' listener on main session, set by ``init()``.
-  * *model.py* - 'set' listener on each table class. Added at end of script.
+  * *model.py* - 'set' listener on each table class. Added at the end of the module.
   * *events.py* - 'before_insert' listener added to sqlalchemy.mapper,
                   at the end of this script.
 
@@ -10,11 +19,11 @@ Events are installed in three places:
 
   TODO:
 
-  * only save project_id
-  * save project_id for tasks
-  * new/old value: str value not in quotes
-  * screw old/new value fields - we need datatypes
-  * use pickle for meta (faster than eval, less searchable)
+  * Only save project_id
+  * Save project_id for tasks
+  * New/old value: str value not in quotes
+  * Screw old/new value fields - we need datatypes
+  * Use pickle for meta (faster than eval, less searchable)
 
   Maybe use formatted string for text: less space; allows html formatting.
   ::
@@ -26,42 +35,8 @@ Events are installed in three places:
   * Nah, less work to search, and readable directly in database.
   * Deal with it later when we have a million database records.
   * Edit 2015-01-12: Now we have almost 4 million records. Still haven't dealt with it
+  * Edit 2016-11-30: 8 million
 """
-
-"""
-
-SELECT * FROM eventlog WHERE description LIKE "%'created_by_str'%";
-SELECT * FROM eventlog WHERE description LIKE "%'path_thumbnail'%";
-SELECT * FROM eventlog WHERE description LIKE "%'updated_by_str'%";
-SELECT * FROM eventlog WHERE description LIKE "%'updated_at'%";
-SELECT * FROM eventlog WHERE description LIKE "%'created_at'%";
-SELECT * FROM eventlog WHERE description LIKE "%'retired' ON %s '%s' FROM NONE TO 0%";
-SELECT * FROM eventlog WHERE description LIKE "%'comment' on Task 'solan/%";
-SELECT * FROM eventlog WHERE description LIKE "%on Media%";
-
-
-DELETE FROM EventLog WHERE attribute_name='_thumbnail';
-DELETE FROM EventLog WHERE attribute_name='_metadata';
-DELETE FROM EventLog WHERE attribute_name='projectname';
-DELETE FROM EventLog WHERE attribute_name='_path_meta';
-DELETE FROM EventLog WHERE entity_type='Version' AND attribute_name IN ('size','age_difference','_filetypes');
-/*
-audio_offset
-length_real
-*/
-SELECT entity_type, COUNT(attribute_name), attribute_name FROM EventLog GROUP BY entity_type, attribute_name ORDER BY entity_type, COUNT(attribute_name) DESC
-
-SELECT entity_type, COUNT(entity_type), attribute_name, COUNT(attribute_name)
-FROM eventlog GROUP BY entity_type,attribute_name ORDER BY entity_type,attribute_name
-
-DELETE FROM eventlog WHERE attribute_name='_thumbnail';
-DELETE FROM eventlog WHERE  USER = 'qshot(refresh_takes) 9257';
-DELETE FROM eventlog WHERE old_value IS NULL AND new_value = "''"
-
-"""
-
-# SELECT USER, entity_type, projectname, entity_name FROM eventlog WHERE created_at > '2013-12-01' GROUP BY entity_id, USER, entity_type, projectname, entity_name
-
 
 import os, time
 import datetime as dt
@@ -91,8 +66,18 @@ def _is_admin(username):
 
 
 def before_update(mapper, connection, target):
-	""" set the updated_at  """
+	"""
+	Receive an object instance before an UPDATE statement is emitted
+	corresponding to that instance.
 
+	.. warning::
+
+	   We may want to use ``before_flush`` instead of this event, read the SqlAlchemy docs
+
+	http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.MapperEvents.before_update
+	"""
+
+	# object_session(instance).is_modified(instance, include_collections=False)
 	if hasattr(target, 'created_by_str'):
 		username, user = get_user()
 		if not _is_admin(username):
@@ -117,16 +102,19 @@ def before_insert(mapper, connection, target):
 	Receive an object instance before an INSERT statement is emitted
 	corresponding to that instance.
 
-	This event is used to modify local, non-object related attributes on the
-	instance before an INSERT occurs, as well as to emit additional SQL
-	statements on the given connection.
+	``before_insert`` is called when committing a newly created record is
+	called, but *before* the database commit happens. The id on the target will
+	not have been set yet. All validators have already been called.
 
-	The event is often called for a batch of objects of the same class before
-	their INSERT statements are emitted at once in a later step. In the
-	extremely rare case that this is not desirable, the mapper() can be
-	configured with batch=False, which will cause batches of instances to be
-	broken up into individual (and more poorly performing) event->persist->event
-	steps.
+	If ``code`` is not set on the target, ``RequiredFieldMissing`` is raised.
+
+	If ``project_id`` is not set on the target, and a project is required,
+	``RequiredFieldMissing`` is raised.
+
+	If all checks pass, and ``NO_EVENTS2`` is ``False``, an ``EventLog`` is created.
+
+
+	http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.MapperEvents.before_insert
 	"""
 
 	if isinstance(target, EventLog):
@@ -163,10 +151,13 @@ def before_insert(mapper, connection, target):
 
 	columnnames = target.__table__.columns
 
+	# If ``code`` is not set on the target, ``RequiredFieldMissing`` is raised.
 	if 'code' in columnnames and not target.code:
 		# make config option?: and getattr(conf, '_require_code', True)
 		print RequiredFieldMissing("%s: 'code' not set" % target)
 
+	# If ``project_id`` is not set on the target, and a project is required,
+	# ``RequiredFieldMissing`` is raised.
 	if 'project_id' in columnnames and not target.__tablename__=='Project'\
 	   and not target.project_id\
 	   and target._force_project:
@@ -184,6 +175,32 @@ def before_insert(mapper, connection, target):
 
 
 def set(target, new_value, old_value, initiator):
+	"""
+	Receive a scalar set event.
+
+	:param target: the object instance receiving the event.
+	:param new_value: the value being set.
+	:param old_value: the previous value being replaced.
+	:param initiator: An instance of :class:`.attributes.Event`. In the current
+	implementation, we only use ``initiator.key``, which represents the column name.
+
+	Returns the given value, or a new effective value.
+
+	----------------------------------------------------------------------------
+
+	shot = Shot('test')
+	# > ``set()`` is called here
+	shot.add_to_session()
+	shot.commit()
+
+	# In the above example, the following values will be passed to ``set``
+	* **target** = (``Shot(code='None', id=None``)
+	* **new_value** = *'test'*
+	* **old_value** = ``None``
+	* **initiator** - ``initiator.key`` = *'code'*
+
+	http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.AttributeEvents.set
+	"""
 	import qshot.sql.model as m
 
 	if isinstance(initiator, str):
@@ -269,6 +286,19 @@ def __set_puppet_count(shot):
 		shot.sm_puppet_count = count
 
 def append(target, value, initiator):
+	"""Receive a collection append event.
+
+	:param target: the object instance receiving the event.
+	:param new_value: the value being set.
+	:param old_value: the previous value being replaced.
+	:param initiator: An instance of :class:`.attributes.Event`. In the current
+	implementation, we only use ``initiator.key``, which represents the column name.
+
+	Returns the given value, or a new effective value.
+
+	http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.AttributeEvents.append
+	"""
+
 	if NO_EVENTS2:
 		return
 
@@ -307,10 +337,16 @@ def _set_ids_names(event, entity):
 
 def after_commit(session):
 	"""
-	Execute after a commit has occurred.
+	Execute after a commit has occurred. Note that this may not be per-flush
+	if a longer running transaction is ongoing.
 
-	Note that this may not be per-flush if a longer running transaction is ongoing.
+	Installed by session.py
 
+	For newly created records, we modify the existing EventLog entry's text
+	so that we get the correct record id and code - this won't be set properly
+	until the new record has been committed. We then commit the EventLog entries.
+
+	http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.SessionEvents.after_commit
 	"""
 	if NO_EVENTS2:
 		return
@@ -464,6 +500,15 @@ def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, met
 from sqlalchemy.orm import AttributeExtension
 
 class ChildrenAttributeExtension(AttributeExtension):
+	"""
+    .. warning::
+
+       :class:`.AttributeExtension` is deprecated.   Please
+       refer to :func:`.event.listen` as well as
+       :class:`.AttributeEvents`.
+
+	Created by ``qshot.sql.helpers.setup_one_to_many``.
+    """
 	active_history = True
 
 	def append(self, state, child, initiator):
@@ -601,6 +646,15 @@ class ChildrenAttributeExtension(AttributeExtension):
 
 
 class AttributeExtension_ManyToMany(AttributeExtension):
+	"""
+    .. warning::
+
+       :class:`.AttributeExtension` is deprecated.   Please
+       refer to :func:`.event.listen` as well as
+       :class:`.AttributeEvents`.
+
+	Created by ``qshot.sql.helpers.setup_one_to_many``.
+    """
 	active_history = False
 
 	def append(self, state, child, initiator):
@@ -712,8 +766,61 @@ def set_count_notes(target):
 ##	import qshot.sql.maintenance as maintenance # avoid circular import
 ##	maintenance.note_set_thumbnail(target, commit=False)
 
+	"""Define events for object attributes.
+
+    Listeners have the option to return a possibly modified version
+    of the value, when the ``retval=True`` flag is passed
+    to :func:`~.event.listen`::
+
+        def validate_phone(target, value, oldvalue, initiator):
+            "Strip non-numeric characters from a phone number"
+            return re.sub(r'(?![0-9])', '', value)
+
+        # setup listener on UserContact.phone attribute, instructing
+        # it to use the return value
+        listen(UserContact.phone, 'set', validate_phone, retval=True)
+
+    A validation function like the above can also raise an exception
+    such as :exc:`ValueError` to halt the operation.
+
+	http://docs.sqlalchemy.org/en/latest/orm/events.html#attribute-events
+	http://docs.sqlalchemy.org/en/latest/orm/events.html#mapper-events
+	http://docs.sqlalchemy.org/en/latest/orm/events.html#session-events
+	"""
 import __main__
 if not getattr(__main__, 'CREATING_DATABASE', False):
 	sqlalchemy.event.listen(sqlalchemy.orm.mapper, 'before_insert', before_insert)
 	#sqlalchemy.event.listen(sqlalchemy.orm.mapper, 'before_insert', before_insert)
-	sqlalchemy.event.listen(sqlalchemy.orm.mapper, 'before_update', before_update)
+	sqlalchemy.event.listen(sqlalchemy.orm.mapper, 'before_update', before_update)"""
+
+SELECT * FROM eventlog WHERE description LIKE "%'created_by_str'%";
+SELECT * FROM eventlog WHERE description LIKE "%'path_thumbnail'%";
+SELECT * FROM eventlog WHERE description LIKE "%'updated_by_str'%";
+SELECT * FROM eventlog WHERE description LIKE "%'updated_at'%";
+SELECT * FROM eventlog WHERE description LIKE "%'created_at'%";
+SELECT * FROM eventlog WHERE description LIKE "%'retired' ON %s '%s' FROM NONE TO 0%";
+SELECT * FROM eventlog WHERE description LIKE "%'comment' on Task 'solan/%";
+SELECT * FROM eventlog WHERE description LIKE "%on Media%";
+
+
+DELETE FROM EventLog WHERE attribute_name='_thumbnail';
+DELETE FROM EventLog WHERE attribute_name='_metadata';
+DELETE FROM EventLog WHERE attribute_name='projectname';
+DELETE FROM EventLog WHERE attribute_name='_path_meta';
+DELETE FROM EventLog WHERE entity_type='Version' AND attribute_name IN ('size','age_difference','_filetypes');
+/*
+audio_offset
+length_real
+*/
+SELECT entity_type, COUNT(attribute_name), attribute_name FROM EventLog GROUP BY entity_type, attribute_name ORDER BY entity_type, COUNT(attribute_name) DESC
+
+SELECT entity_type, COUNT(entity_type), attribute_name, COUNT(attribute_name)
+FROM eventlog GROUP BY entity_type,attribute_name ORDER BY entity_type,attribute_name
+
+DELETE FROM eventlog WHERE attribute_name='_thumbnail';
+DELETE FROM eventlog WHERE  USER = 'qshot(refresh_takes) 9257';
+DELETE FROM eventlog WHERE old_value IS NULL AND new_value = "''"
+
+"""
+
+# SELECT USER, entity_type, projectname, entity_name FROM eventlog WHERE created_at > '2013-12-01' GROUP BY entity_id, USER, entity_type, projectname, entity_name
