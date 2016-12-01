@@ -23,8 +23,6 @@ Indices and tables
 * :ref:`search`
 
 
-
-
 .wy-nav-side {
 	position: fixed;
 	top: 0;
