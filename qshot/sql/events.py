@@ -311,56 +311,6 @@ def __set_puppet_count(shot):
 	if count != shot.sm_puppet_count:
 		shot.sm_puppet_count = count
 
-def append(target, value, initiator):
-	"""Receive a collection append event.
-
-	:param target: the object instance receiving the event.
-	:param new_value: the value being set.
-	:param old_value: the previous value being replaced.
-	:param initiator: An instance of :class:`.attributes.Event`. In the current
-	implementation, we only use ``initiator.key``, which represents the column name.
-
-	Returns the given value, or a new effective value.
-
-	http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.AttributeEvents.append
-	"""
-
-	if NO_EVENTS2:
-		return
-
-	if isinstance(old_value, str): #
-		old_value = unicode(old_value, 'latin1')
-	if isinstance(new_value, str):
-		new_value = unicode(new_value, 'latin1')
-
-	if old_value == new_value:
-		return
-
-	if isinstance(initiator, str):
-		key = initiator
-	else:
-		key = initiator.key
-
-	if key in ('id','sg'):
-		return
-
-	event = eventlog_entry(target, key, 'update', old_value, new_value)
-
-
-
-def _set_ids_names(event, entity):
-##	try:
-##		print '_set_ids_names', entity, event.description
-##	except:
-##		pass
-	event.entity_id   = entity.id
-	event.entity_name = entity.code
-	if hasattr(entity, 'projectname'):
-		event.projectname = entity.projectname
-	if hasattr(entity, 'project_id'):
-		event.project_id = entity.project_id
-
-
 def after_commit(session):
 	"""
 	Execute after a commit has occurred. Note that this may not be per-flush
@@ -783,6 +733,22 @@ class AttributeExtension_ManyToMany(AttributeExtension):
 		event2.add_to_session()
 		return child
 
+
+
+_APPEND_EVENT = False
+def _append(target, value, initiator):
+	"""Receive a collection append event.
+
+	This event is not in use, but it's included here as a reminder that we are
+	currently using ``ChildrenAttributeExtension`` and ``AttributeExtension``,
+	which apperantly are deprecated. I just couldn't get this to work, so leave
+	it for a sunny day.
+
+	http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.AttributeEvents.append
+	"""
+	target
+
+
 def set_count_notes(target):
 	import qshot.sql.maintenance as maintenance # avoid circular import
 	maintenance.task_set_note_count(tasks=[target], commit=False, precommit=False)
@@ -830,6 +796,8 @@ def _install_table_events(TABLES):
 			col = getattr(cls, k)
 			if not hasattr(col, 'info') or col.info.get('no_events') is not True:
 				_install_event(col, 'set', set_)
+				if _APPEND_EVENT:
+					_install_event(col, 'append', _append)
 
 import __main__
 if not getattr(__main__, 'CREATING_DATABASE', False):
