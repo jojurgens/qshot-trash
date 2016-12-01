@@ -3,40 +3,40 @@ See http://docs.sqlalchemy.org/en/latest/orm/events.html for details about SqlAl
 
 Event listener arguments:
 
-** active_history ** when you're using an event such as before_flush() to check on
-attributes.get_history() so that you can see that a new "version" needs to be
-inserted into a version table, you need the old value of the attribute in
-order to compare. see the versioned_history example.
+The following events are used:
 
-Events are installed in three places:
+ * ``after_commit`` and ``before_flush`` - installed by ``session.init()``
+ * ``before_insert`` and ``before_update`` - installed at the end of this module.
+ * ``set`` - installed at the end of ``model``
 
-  * *session.py* - 'after_commit' listener on main session, set by ``init()``.
-  * *model.py* - 'set' listener on each table class. Added at the end of the module.
-  * *events.py* - 'before_insert' listener added to sqlalchemy.mapper,
-                  at the end of this script.
+ ``before_flush`` is curently not in use.
+
+ Aditionally, ``ChildrenAttributeExtension`` is added by ``qshot.sql.helpers.setup_one_to_many()``,
+ and ``AttributeExtension_ManyToMany`` by ``qshot.sql.helpers.setup_one_to_many``.
 
 .. note::
 
   TODO:
 
-  * Only save project_id
-  * Save project_id for tasks
-  * New/old value: str value not in quotes
-  * Screw old/new value fields - we need datatypes
-  * Use pickle for meta (faster than eval, less searchable)
+   * Only save project_id
+   * Save project_id for tasks
+   * New/old value: str value not in quotes
+   * Screw old/new value fields - we need datatypes
+   * Use pickle for meta (faster than eval, less searchable)
 
-  Maybe use formatted string for text: less space; allows html formatting.
-  ::
+Maybe use formatted string for text: less space; allows html formatting.
+::
 
-    ``joju changed 'project_id' on Task 'unittest_8504_seq01_s000_light' from None to 8``
-	{username} {event_type} on {entity_type} {code} from {old_value} to {new_value}
+  ``joju changed 'project_id' on Task 'unittest_8504_seq01_s000_light' from None to 8``
+  {username} {event_type} on {entity_type} {code} from {old_value} to {new_value}
 
-  * Actually, then we don't need description at all
-  * Nah, less work to search, and readable directly in database.
-  * Deal with it later when we have a million database records.
-  * Edit 2015-01-12: Now we have almost 4 million records. Still haven't dealt with it
-  * Edit 2016-11-30: 8 million
+* Actually, then we don't need description at all
+* Nah, less work to search, and readable directly in database.
+* Deal with it later when we have a million database records.
+* Edit 2015-01-12: Now we have almost 4 million records. Still haven't dealt with it
+* Edit 2016-11-30: 8 million
 """
+
 
 import os, time
 import datetime as dt
@@ -53,10 +53,6 @@ RAISE_HELL = True
 
 
 def get_user():
-##	if EventLog.session._shotgun_sync:
-##		user = 'shotgun_sync (%s %s)' % (qshot.__version__, qshot.__qscripts_version__)
-##		username = 'shotgun_sync'
-##	else:
 	username = user = qshot.LoggedInUser.name
 	return username, user
 
@@ -129,7 +125,8 @@ def before_insert(mapper, connection, target):
 	If ``project_id`` is not set on the target, and a project is required,
 	``RequiredFieldMissing`` is raised.
 
-	If all checks pass, and ``NO_EVENTS2`` is ``False``, an ``EventLog`` is created.
+	If all checks pass - and ``NO_EVENTS2`` is ``False`` - an ``EventLog``
+	entry is created.
 
 
 	http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.MapperEvents.before_insert
@@ -148,7 +145,7 @@ def before_insert(mapper, connection, target):
 
 	if hasattr(target, '__TASK__CHANGED_NOTES__'):
 		set_count_notes(target)
-
+	"""
 ##		d = target.__dict__
 ##		if isinstance(target.description, list):
 ##			if len(target.description)==1:
@@ -166,6 +163,7 @@ def before_insert(mapper, connection, target):
 ####			                             for e in target.old_value])
 ##
 ##		return
+	"""
 
 	columnnames = target.__table__.columns
 
@@ -177,7 +175,7 @@ def before_insert(mapper, connection, target):
 	# If ``project_id`` is not set on the target, and a project is required,
 	# ``RequiredFieldMissing`` is raised.
 	if 'project_id' in columnnames and not target.__tablename__=='Project'\
-	   and not target.project_id\
+	   and not target.project \
 	   and target._force_project:
 		raise RequiredFieldMissing("%s: 'project' not set" % target)
 
@@ -196,7 +194,7 @@ def before_insert(mapper, connection, target):
 		event = eventlog_entry(target, None, 'create', None, None)
 
 
-def set(target, new_value, old_value, initiator):
+def set_(target, new_value, old_value, initiator):
 	"""
 	Receive a scalar set event.
 
@@ -223,6 +221,7 @@ def set(target, new_value, old_value, initiator):
 
 	http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.AttributeEvents.set
 	"""
+	creating_new_record = target.id is None
 	import qshot.sql.model as m
 
 	if isinstance(initiator, str):
@@ -234,8 +233,26 @@ def set(target, new_value, old_value, initiator):
 		# Solan2 render passes bug 38386
 		key
 
+
+##	from sqlalchemy import inspect
+##	hist = inspect(target).attrs.code.history
+
+
+	if COUNT_NOTES:
+		# Do this regardless of whether NO_EVENTS2 is True
+		# Todo: Check if this actually has any effect when events are off
+		if target.__tablename__ == 'Note'\
+		   and key in ('closed','type'):
+			for t in target.tasks:
+				target.__BEFORE_UPDATE__ = (set_count_notes, [t])
+
+	if not NO_EVENTS2:
+		return new_value
+
 	columnn_property = sq.orm.class_mapper(target.__class__).get_property(key)
 	if columnn_property.columns[0].type.__class__.__name__ == 'PickleType':
+		# Dont save event entries for pickletype.
+		# TODO: Do save, but maybe not the value?
 		return new_value
 
 ##	if isinstance(target, m.Task):
@@ -244,18 +261,21 @@ def set(target, new_value, old_value, initiator):
 ##		elif key=='shot_id':
 ##			target.link_type = (None,'Shot')[new_value is not None]
 
-	# dont store events for boring attributes
+	# Don't store events for auditing attributes
 	# deprecate: this is already set on columns
 	if key in ('created_by', 'created_at', 'created_by_str', 'id',
 	           'updated_by', 'updated_by_str', 'updated_at'): # retired
+		if RAISE_HELL:
+			raise qshot.FUCK_THIS_SHIT('auditing attributes')
+		return new_value
+	#return new_value
+
+	# Skip certain default values when creating new booobers
+	if creating_new_record and key == 'retired':
 		return new_value
 
-	if key == 'retired':
-		if old_value is None and new_value==0:
-			# dont store events when just setting defaults
-			return new_value
-
-	if new_value in (None, ''):
+	if new_value is None:
+		# why are we doing this.
 		if target.__tablename__=='Task':
 			if key in ('usernames', 'status'):
 				new_value = ''
@@ -276,19 +296,14 @@ def set(target, new_value, old_value, initiator):
 			qshot.FUCK_THIS_SHIT('isinstance(new_value, str)')
 		new_value = unicode(new_value, 'latin1')
 
-	if COUNT_NOTES:
-		if target.__tablename__ == 'Note'\
-		   and key in ('closed','type'):
-			for t in target.tasks:
-				target.__BEFORE_UPDATE__ = (set_count_notes, [t])
-
 ##		import qshot.sql.maintenance as maintenance
 ##		if target.tasks:
 ##			#maintenance.task_set_note_count(target.tasks, commit=False)
 
-	if old_value == new_value: # todo: possible mismatches with datetime may register a new event even if that is not the case
+	if old_value == new_value:
 		# dont generate event when value hasnt changed
 		# todo: set obj.changed
+		# todo: possible mismatches with datetime may register a new event even if the value hasn't changed
 		return new_value
 
 
@@ -305,18 +320,10 @@ def set(target, new_value, old_value, initiator):
 
 	return new_value
 
-
-def __set_puppet_count(shot):
-	count = len([x for x in shot.assets if x.type.lower()=='char'])
-	if count != shot.sm_puppet_count:
-		shot.sm_puppet_count = count
-
 def after_commit(session):
 	"""
 	Execute after a commit has occurred. Note that this may not be per-flush
 	if a longer running transaction is ongoing.
-
-	Installed by session.py
 
 	For newly created records, we modify the existing EventLog entry's text
 	so that we get the correct record id and code - this won't be set properly
@@ -324,23 +331,32 @@ def after_commit(session):
 
 	http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.SessionEvents.after_commit
 	"""
+	def _set_ids_names(event, entity):
+		#try:
+		#	print '_set_ids_names', entity, event.description
+		#except:
+		#	pass
+		event.entity_id   = entity.id
+		event.entity_name = entity.code
+		if hasattr(entity, 'projectname'):
+			event.projectname = entity.projectname
+		if hasattr(entity, 'project_id'):
+			event.project_id = entity.project_id
+
 	if NO_EVENTS2:
 		return
 
 	pending_events = {}
-	for typ in ('create', 'update', 'set_one2many', 'append_many2many', 'remove_many2many'):
-		pending_events[typ] = [e for e in EventLog.session.new if e.event_type==typ]
-##		: [e for e in EventLog.session.new if e.event_type=='create'],
-##	                  'update': [e for e in EventLog.session.new if e.event_type=='update'],
-##	                  'set_one2many' [e for e in EventLog.session.new if e.event_type=='update']:
-##	                  'append_many2many': [e for e in EventLog.session.new if e.event_type=='update']}
+	# ``Session.new``: The set of all instances marked as 'new' within this ``Session``.
+	new_instances = [e for e in EventLog.session.new]
+	_dirty = EventLog.session.dirty
 
-
-	new = EventLog.session.new # The set of all instances marked as 'new' within this ``Session``.
-	dirty = EventLog.session.dirty
+	for event_type in ('create', 'update', 'set_one2many',
+	                   'append_many2many', 'remove_many2many'):
+		pending_events[event_type] = [e for e in new_instances
+		                              if e.event_type==event_type]
 
 	for event in pending_events['create']:
-		#code = entity.code or '(no code)'
 		if event.ENTITY.code:
 			event.description = event.description.replace('ENTITY_NAME',
 			                                              event.ENTITY.code)
@@ -460,7 +476,6 @@ def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, met
 		old_value = old_value,
 		new_value = new_value,
 		meta = unicode(meta),
-##		from_shotgun = EventLog.session._shotgun_sync
 	)
 
 	event =  EventLog(**args)
@@ -641,7 +656,6 @@ class AttributeExtension_ManyToMany(AttributeExtension):
 
 	def remove(self, state, child, initiator):
 		parent = state.obj()
-		#prinxt 'remove %s.%s = %s' % (child, initiator.key, parent)
 		return self.make_event('remove', state, child, None, initiator)
 
 	def make_event(self, what, state, child, oldchild, initiator):
@@ -659,8 +673,7 @@ class AttributeExtension_ManyToMany(AttributeExtension):
 			parent.__TASK__CHANGED_NOTES__ = True
 		elif parent.__tablename__=='Note'\
 			and key in ('tasks', 'shots', 'assets'):
-			key
-
+			key # nothing here yet
 
 ##		if child.__tablename__=='Note' and key=='notes':
 ##			child.linked_entity_type = parent.__tablename__
@@ -670,8 +683,6 @@ class AttributeExtension_ManyToMany(AttributeExtension):
 ##		elif parent.__tablename__=='Task' and child.__tablename__=='Note' \
 ##		     and key=='tasks':
 ##			parent.__TASK__CHANGED_NOTES__ = True
-
-
 
 ##		old_value_parent = [e for e in getattr(parent, back_populates)]
 ##		old_value_child = [e for e in getattr(child, key)]
@@ -721,10 +732,8 @@ class AttributeExtension_ManyToMany(AttributeExtension):
 		event2.CHILD_ENTITY = child
 		event2.hello = 'wde21'
 
-		#event2.ENTITY = parent
-		#EventLog.session.EVENTS['update']['e2: '+description[0] % locals()] = (child, event2)
-
-
+##		#event2.ENTITY = parent
+##		#EventLog.session.EVENTS['update']['e2: '+description[0] % locals()] = (child, event2)
 ##		event2.PARENT_ENTITY = parent
 ##		event2.CHILD_ENTITY = child
 ##		event2.hello = '2r21d'
@@ -741,7 +750,7 @@ def _append(target, value, initiator):
 
 	This event is not in use, but it's included here as a reminder that we are
 	currently using ``ChildrenAttributeExtension`` and ``AttributeExtension``,
-	which apperantly are deprecated. I just couldn't get this to work, so leave
+	which appearantly are deprecated. I just couldn't get this to work, so leave
 	it for a sunny day.
 
 	http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.AttributeEvents.append
@@ -757,6 +766,12 @@ def set_count_notes(target):
 ##def set_note_thumbnail(target):
 ##	import qshot.sql.maintenance as maintenance # avoid circular import
 ##	maintenance.note_set_thumbnail(target, commit=False)
+
+
+def __set_puppet_count(shot):
+	count = len([x for x in shot.assets if x.type.lower()=='char'])
+	if count != shot.sm_puppet_count:
+		shot.sm_puppet_count = count
 
 
 def _install_event(target, event_name, fn):
@@ -838,3 +853,4 @@ DELETE FROM eventlog WHERE old_value IS NULL AND new_value = "''"
 """
 
 # SELECT USER, entity_type, projectname, entity_name FROM eventlog WHERE created_at > '2013-12-01' GROUP BY entity_id, USER, entity_type, projectname, entity_name
+
