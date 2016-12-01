@@ -121,9 +121,6 @@ class EventLog(DeclarativeBase):
 			import qshot.sql.session
 			cls._SESSION = qshot.sql.session.EVENTLOG_SESSION
 
-##		if not hasattr(cls._SESSION, '_shotgun_sync'):
-##			cls._SESSION._shotgun_sync = False
-
 		#if config.PRINT_SESSION_ID:
 		#	prinxt 'get', str(cls._SESSION).split(' ')[-1][:-1]
 		return cls._SESSION

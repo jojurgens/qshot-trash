@@ -56,7 +56,7 @@ def refresh_takes(projectname, in_progress=True):
 ##	if in_progress == 2:
 ##		shots = api.find('Shot', projectname=projectname) # code='q019.0_s001.0',
 ##	else:
-##		shots = api.find('Shot', qq_linked=LINKED_ARGS) 
+##		shots = api.find('Shot', qq_linked=LINKED_ARGS)
 	shot_query = api.QuerySet('Shot',
 	                          projectname = 'hakkebakke',
 	                          qq_linked = LINKED_ARGS,
@@ -83,19 +83,23 @@ def refresh_takes(projectname, in_progress=True):
 				                  refresh_thumbnail = 'maybe',
 				                  thumbnail_subprocess = False,
 				                  housekeeping = True)
-			#try:
-			do_it()
-##			except Exception as err:
-##				from qshot.lib.error_handling import stacktrace
-##				trace = stacktrace(err)
-##				print '\n'.join(trace)
-##				print repr(err)
-##				#do_it()
+
+			if 'qshot-dev' in __file__:
+				do_it()
+			else:
+				try:
+					do_it()
+				except Exception as err:
+					from qshot.lib.error_handling import stacktrace
+					trace = stacktrace(err)
+					print '\n'.join(trace)
+					print repr(err)
+					#do_it()
 	s.commit()
 
 
 
-def refresh_SPECIFIC_takes_2016(take_ids):
+def refresh_SPECIFIC_takes_2016(take_ids): # 3.0 only
 	takes = m.Take.find(m.Take.id.in_(take_ids),
 	                    joinedload=['shots'])
 	for t in takes:
@@ -127,7 +131,7 @@ if __name__=='__main__':
 	qshot.LoggedInUser.set_user('qshot(refresh_takes) 9258')
 	if len(sys.argv)==1:
 		print ('Warning: not enough arguments, using defaults')
-		projectname = 'hakkebakke'
+		projectname = 'solan3'
 		in_progress = True
 	else:
 		projectname = sys.argv[1]

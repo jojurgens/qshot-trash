@@ -205,9 +205,9 @@ def submit_denoise(takes, five_k=False, force=False):
 				except:
 					status = 'something wrong'
 				errors.append('Skipped %s - The take status is %s.' % (take['code'], status))
-				print(errors[-1])
+				print(errors[-1]) # 3.0 error catching, not tested in 2.6.6
 				continue
-			if 'Shoot Status' not in take:
+			if 'Shoot Status' not in take:# 3.0 error catching
 				errors.append(("Could not access shoot task status on %s - "
 				               "I'll just assume you know what youre doing.") % take['code'])
 				print(errors[-1])

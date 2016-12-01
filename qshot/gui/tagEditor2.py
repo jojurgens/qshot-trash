@@ -391,7 +391,10 @@ class Delegate(qgrid_delegates.HtmlDelegate):
 ##				self.fitteBANG
 ##			self.fitteBANG = value
 			self.eeditor.clear()
-			self.eeditor.setTags(value.split('#'))
+			if isinstance(value, (list,tuple)):
+				self.eeditor.setTags([x['code'] for x in value])
+			else:
+				self.eeditor.setTags(value.split('#'))
 			# Always create an item so we dont type into the first tag, and typing works right away
 		self.editItem = self.eeditor.createItem()
 		self.eeditor.setCurrentItem(self.editItem)

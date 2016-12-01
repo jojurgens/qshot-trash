@@ -6,23 +6,6 @@ __all__ = ['NOT', 'OR', 'TABLES', 'TASKABLE_ENTITIES', 'Version', 'DeclarativeBa
            'PublishEvent', 'Recipient', 'Reply', 'Retired', 'Scene', 'Sequence', 'Shot',
            'Shotgroup', 'Take', 'Task', 'User',  'commit']
 
-
-"""
-UPDATE Project SET path_root = '' WHERE path_root IS  NULL;
-SELECT * FROM Project WHERE path_root LIKE '%/';
-
-UPDATE Activity SET `group` = 'version_purge'  WHERE CODE LIKE '%purged_version%' OR CODE LIKE '%version_already_purged%';
-UPDATE Activity SET `group` = 'xsheet_create'  WHERE CODE LIKE '%Created Xsheet%';
-UPDATE Activity SET `group` = 'audio_create'   WHERE CODE LIKE '%Exported audio%';
-UPDATE Activity SET `group` = 'version_move'   WHERE CODE LIKE '%moved_version%';
-UPDATE Activity SET `group` = 'shot_create'    WHERE CODE LIKE '%Created Shot%';
-UPDATE Activity SET `group` = 'version_create' WHERE CODE LIKE '%Created version%';
-UPDATE Activity SET `group` = 'take_create'    WHERE CODE LIKE '%Created Take%';
-UPDATE Activity SET `group` = 'editorial_change_shot_length' WHERE CODE LIKE 'Changed length%';
-UPDATE Activity SET `group` = 'schedule_week'  WHERE CODE LIKE '%schedule_week%';
-UPDATE Activity SET `group` = 'sequence_tasks_update'  WHERE CODE LIKE 'update_sequence_tasks%';
-"""
-
 # ------------------------------------------------------------------------------
 import os, time, sys
 import datetime
@@ -265,6 +248,7 @@ class Asset(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	such as *char, prop, set, vehicle* and *setdress*.
 	"""
 	__tablename__ =  cap('Asset')
+	_force_project = True
 
 	shortname   = sq.Column(sq.String(16), nullable=True)
 	type        = sq.Column(sq.Unicode(256), default=u'',
@@ -540,6 +524,7 @@ class Sequence(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	``Assetfile``, ``Task``
 	"""
 	__tablename__ =  cap('Sequence')
+	_force_project = True
 
 	title       = sq.Column(sq.Unicode(256), nullable=True)
 	description = sq.Column(sq.Unicode(4000), nullable=True)
@@ -602,6 +587,7 @@ Scene.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Sequence.id')))
 
 class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Shot')
+	_force_project = True
 
 	#projectname = sq.Column(sq.String(64), nullable=True)
 	seqname     = sq.Column(sq.String(64), nullable=True)
@@ -764,7 +750,6 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		if isinstance(value, (int,long)) and value < 0:
 			value = None
 		return value
-
 
 	@property
 	def seconds(self):
@@ -1210,10 +1195,10 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	asset_type  = sq.Column(sq.String(32), default='')
 	custom_task = sq.Column(sq.Boolean, default=0)
 	master_task = sq.Column(sq.Boolean)
-	
+
 	duration    = _DEFERRED(sq.Column(sq.Float, nullable=True))
 	duration_str= _DEFERRED(sq.Column(sq.String(32)))
-	
+
 	_thumbnail  = sq.Column(sq.VARCHAR(1500), info={'no_events': True})
 	_note_count = sq.Column(sq.Integer, nullable=True, info={'no_events': True})
 	_metadata   = sq.Column(sq.VARCHAR(9000), info={'no_events': True})
@@ -1776,4 +1761,17 @@ UPDATE Task SET link_type='Sequence'  WHERE link_type ='' AND sequence_id IS NOT
 UPDATE Task SET link_type=''  WHERE link_type IS NULL
 
 
+UPDATE Project SET path_root = '' WHERE path_root IS  NULL;
+SELECT * FROM Project WHERE path_root LIKE '%/';
+
+UPDATE Activity SET `group` = 'version_purge'  WHERE CODE LIKE '%purged_version%' OR CODE LIKE '%version_already_purged%';
+UPDATE Activity SET `group` = 'xsheet_create'  WHERE CODE LIKE '%Created Xsheet%';
+UPDATE Activity SET `group` = 'audio_create'   WHERE CODE LIKE '%Exported audio%';
+UPDATE Activity SET `group` = 'version_move'   WHERE CODE LIKE '%moved_version%';
+UPDATE Activity SET `group` = 'shot_create'    WHERE CODE LIKE '%Created Shot%';
+UPDATE Activity SET `group` = 'version_create' WHERE CODE LIKE '%Created version%';
+UPDATE Activity SET `group` = 'take_create'    WHERE CODE LIKE '%Created Take%';
+UPDATE Activity SET `group` = 'editorial_change_shot_length' WHERE CODE LIKE 'Changed length%';
+UPDATE Activity SET `group` = 'schedule_week'  WHERE CODE LIKE '%schedule_week%';
+UPDATE Activity SET `group` = 'sequence_tasks_update'  WHERE CODE LIKE 'update_sequence_tasks%';
 """

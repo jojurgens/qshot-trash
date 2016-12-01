@@ -614,10 +614,8 @@ class Base(object):
 		return cls.query_include_retired(**kwargs).filter(*filters).one()
 
 	@classmethod
-	def find_fields(cls, fields, filters, order_by=None, return_query=False): # NOT IN MUCH USE!
-		"""Returns a list of dict with column names/values from records matching filters.
-
-		::
+	def find_columns(cls, fields, filters, order_by=None, return_query=False): # NOT IN MUCH USE!
+		"""Returns a list of dicts with column names/values from records matching filters.::
 
 			>>> Q = Sequence
 			>>> Q.find_columns(Q.code,
@@ -657,7 +655,6 @@ class Base(object):
 				  % (len(result), round(time.time()-tm, 4)))
 
 		return result
-	find_columns = find_fields
 
 	def __bah(): pass
 
@@ -871,17 +868,17 @@ def extract_thumbnail(thumbnail_string, force=False):
 
 class ProjectLink_mixin(object):
 	'''
-	All entity classes that are linked to projects inherit this class.
+	All SqlAlchemy entity classes that are linked to projects inherit this class.
 
-	Adds a ``project_key`` sq.ForeignKey column to the entity in question, and a
+	Adds a ``project_key`` ``sq.ForeignKey`` column to the entity in question, and a
 	``project`` property that allows us to access the related project.
 
-	A corresponding sq.backref field is created on the Project class. For example,
-	``Shot`` will have an attribute named ``project``, and the Project class
-	will get a corresponding ``shots`` attribute.
+	A corresponding ``sq.backref`` field is created on the Project class. For
+	example, ``Shot`` will have an attribute named ``project``, and the Project
+	class will get a corresponding ``shots`` attribute.
 
-	Note that neither the ``project`` attribute or the sq.backref ``shots`` (or similar)
-	exist in the database. They are created magically by SqlAlchemy.
+	Note that neither the ``project`` attribute or the ``sq.backref`` ``shots``
+	(or similar) exist in the database. They are created magically by SqlAlchemy.
 
 	Additionally, each entity type will have a ``projectname`` attribute, which
 	is set automatically when an entity is linked to a project. This is mainly
@@ -929,17 +926,17 @@ class ProjectLink_mixin(object):
 
 class SequenceLink_mixin(object):
 	'''
-	All entity classes that are linked to sequences (Shot, Version, Take) inherit this class.
+	All SqlAlchemy entity classes that are linked to sequences (Shot, Version, Take) inherit this class.
 
 	Adds a ``sequence_key`` sq.ForeignKey column to the entity in question, and a
 	``sequence`` property that allows us to access the related sequence.
 
 	A corresponding sq.backref field is created on the Sequence class. For example,
-	``Shot`` will have an attribute named ``sequence``, and the Sequence class
+	Shot will have an attribute named ``sequence``, and the Sequence class
 	will get a corresponding ``shots`` attribute.
 
-	Note that neither the ``sequence`` attribute or the sq.backref ``shots`` (or similar)
-	exist in the database. They are created magically by SqlAlchemy.
+	Note that neither the ``sequence`` attribute or the ``sq.backref`` ``shots``
+	(or similar) exist in the database. They are created magically by SqlAlchemy.
 
 	Additionally, each entity type will have a ``seqname`` attribute, which
 	is set automatically when an entity is linked to a sequence. This is mainly
