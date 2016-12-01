@@ -97,6 +97,24 @@ def before_update(mapper, connection, target):
 		target.updated_at = dt.datetime.now()
 
 
+def before_flush(session):
+	"""Execute before flush process has started.
+
+	:param session: The target :class:`.Session`.
+	:param flush_context: Internal :class:`.UOWTransaction` object
+	 which handles the details of the flush.
+	:param instances: Usually ``None``, this is the collection of
+	 objects which can be passed to the :meth:`.Session.flush` method
+	 (note this usage is deprecated).
+
+	http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.SessionEvents.before_flush
+	"""
+	@sqlalchemy.event.listens_for(session, 'before_flush')
+	def _flushed_away(session, flush_context, instances):
+		session
+
+
+
 def before_insert(mapper, connection, target):
 	"""
 	Receive an object instance before an INSERT statement is emitted
