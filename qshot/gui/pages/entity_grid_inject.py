@@ -179,58 +179,96 @@ class GridInject(object):
 		# Make dict TaskEnity's, keyed by id
 		saved_tasks = dict((t['id'], t) for t in saved_tasks)
 
-		log_inject = True
-		for e in self.CONTROLLER.sourceData():
-			entity_tasks = e['tasks']
-
-			if entity_tasks=='deferred_load':
-				print "entity.tasks=='deferred_load'" # breakpoint 2016-06-15
-				entity_tasks = e['_tasks']
-
-			for t in entity_tasks:
-				if t['id'] in saved_tasks:
-					if key=='artist':
-						t['usernames'] = saved_tasks[t['id']]['usernames']
-					else:
-						t[key] = value
-
-					row = self.data().find_one('id', e['id'])
-					cell = row.rowGetCell('task:'+step)
-
-					if cell.__class__.__name__ == 'PlaceHolderCell': # fastgrid
-						raise TypeError('PlaceHolderCell')
-
-					# Inject the updated task into grid, and highlight if
-					# more than one is being updated
-					cell.cellInject(t, self.model(), highlight=highlight,
-					                log_inject=log_inject)
-					del(saved_tasks[t['id']])
-					log_inject = False
-
-
-			# look for any new tasks
+		# ----------------------------------------------------------------------
+		def update_existing_tasks():
 			log_inject = True
-			displayed_tasks = [t['id'] for t in e['tasks']]
+			for e in self.CONTROLLER.sourceData():
+				entity_tasks = e['tasks']
+				if e['tasks']!='deferred_load':
+					raise Exception('not deferred_load')
+				#if entity_tasks!='deferred_load':
+				#	print "entity.tasks=='deferred_load'" # breakpoint 2016-06-15
+				entity_tasks = e.get('_tasks')
+				if entity_tasks:
+					# update the tasks that already exist on entity
+					for t in entity_tasks:
+						if t['id'] in saved_tasks:
+							if key=='artist':
+								t['usernames'] = saved_tasks[t['id']]['usernames']
+							else:
+								t[key] = value
 
+							row = self.data().find_one('id', e['id'])
+							cell = row.rowGetCell('task:'+step)
+
+							if cell.__class__.__name__ == 'PlaceHolderCell': # fastgrid
+								raise TypeError('PlaceHolderCell')
+
+							# Inject the updated task into grid, and highlight if
+							# more than one is being updated
+							cell.cellInject(t, self.model(),
+								            highlight=len(saved_tasks)>1,
+								            log_inject=log_inject)
+							del(saved_tasks[t['id']])
+							log_inject = False
+
+		# ----------------------------------------------------------------------
+
+		def inject_new_tasks():
+			log_inject = True
+
+			tasks_by_entity = {}
+			entities_by_id = dict((x['id'],x) for x in self.ENTITY_LIST2)
 			for t in saved_tasks.values():
-				primary_key = t['link_type'].lower()+'_id'
-				entity = [e for e in self.ENTITY_LIST2 if e['id'] == t[primary_key]]
+				# saved_tasks entries are complete TaskEntity instances,
+				# not just the reader data
+				# todo: treat same way as tasks fetched by reader
+				link_column = t['link_type'].lower()+'_id'
+				parent_id = t[link_column]
+				tasks_by_entity.setdefault(parent_id, [])
+				##tasks_by_entity[parent_id].append({'task': t,
+				##                                   'entity': entities_by_id[parent_id]})
+				tasks_by_entity[parent_id].append(t)
 
-				if entity:
-					entity[0]['tasks'].append(t)
-					row = self.data().find_one('id', entity[0]['id'])
+			log_inject = True
+			for parent_id, tasks in tasks_by_entity.items():
+				parent = entities_by_id[parent_id]
+				if parent:
+					#if '_tasks' in parent:
+					parent_tasks = dict((t['id'],t) for t in parent.get('_tasks',[]))
+					for t in tasks:
+						parent_tasks[t['id']] = t
+						parent['_tasks'] = parent_tasks
+						#else:
+						parent['_tasks'] = tasks
+						row = self.data().find_one('id', parent['id'])
+						cell = row.rowGetCell('task:'+step, eager=True)
+						cell.cellInject(t, self.model(),
+							            highlight=len(saved_tasks)>1,
+							            log_inject=log_inject)
+						log_inject = False
+##						#parent_tasks = dict((t['id'],t) for t in parent['_tasks'])
+##						#pare
 
-					# Get cells eagerly - which shouldnt be necessary, but
-					# too much hassle otherwise
-					cell = row.rowGetCell('task:'+step, eager=True)
-					cell.cellInject(t, self.model(), highlight=highlight,
-					                log_inject=log_inject)
-					log_inject = False
+##			for t in saved_tasks.values():
+##				primary_key = t['link_type'].lower()+'_id'
+##				entity = [e for e in self.ENTITY_LIST2 if e['id'] == t[primary_key]]
+##				if entity:
+##					entity[0]['tasks'].append(t)
+##					row = self.data().find_one('id', entity[0]['id'])
+##
+##					# Get cells eagerly - which shouldnt be necessary, but
+##					# too much hassle otherwise
+##					cell = row.rowGetCell('task:'+step, eager=True)
+##					cell.cellInject(t, self.model(), highlight=highlight,
+##					                log_inject=log_inject)
+##					log_inject = False
+
+		update_existing_tasks()
+		inject_new_tasks()
 
 		# hakke hack - also update date column - don't remember why
 		if key.startswith('str'):
-			#date = 'datetime'+key[-1]
-			#hakke_date_hack.append(t[date]
 			self.inject_update_records('datetime'+key[-1], saved_tasks)
 
 
