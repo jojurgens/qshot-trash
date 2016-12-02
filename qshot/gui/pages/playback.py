@@ -814,6 +814,7 @@ def export_quicktime_command(entity_type, entities, playback_settings, error_cal
 class _HandlesDialog(QtGui.QDialog):
 	def __init__(self, parent):
 		super(_HandlesDialog, self).__init__(parent)
+		self.setWindowTitle("Handles")
 
 		config_page, config_global = parent.config_page, parent.config_global
 		prj = config_page['projectname']
@@ -832,6 +833,7 @@ class _HandlesDialog(QtGui.QDialog):
 		self.framesBeforeSpinBox.setMinimum(-1000)
 		self.framesBeforeSpinBox.setMaximum(1000)
 		self.framesBeforeSpinBox.setValue(handles[0])
+		self.framesBeforeLabel.setText("Frames Before (head)")
 
 		self.formLayout.setWidget(0, QtGui.QFormLayout.FieldRole, self.framesBeforeSpinBox)
 		self.framesAfterLabel = QtGui.QLabel(self)
@@ -841,6 +843,7 @@ class _HandlesDialog(QtGui.QDialog):
 		self.framesAfterSpinBox.setMinimum(-1000)
 		self.framesAfterSpinBox.setMaximum(1000)
 		self.framesAfterSpinBox.setValue(handles[1])
+		self.framesAfterLabel.setText("Frames After (tail)")
 
 		self.formLayout.setWidget(1, QtGui.QFormLayout.FieldRole, self.framesAfterSpinBox)
 		self.verticalLayout.addLayout(self.formLayout)
@@ -853,15 +856,6 @@ class _HandlesDialog(QtGui.QDialog):
 
 		self.verticalLayout.addWidget(self.buttonBox)
 
-		#QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL(_fromUtf8("accepted()")), self.accept)
-		#QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL(_fromUtf8("rejected()")), self.reject)
-		#QtCore.QMetaObject.connectSlotsByName(self)
-##		self.accepted.connect(self.accept)
-##		self.rejected.connect(self.reject)
-		self.setWindowTitle("Handles")
-		self.framesBeforeLabel.setText("Frames Before (head)")
-		self.framesAfterLabel.setText("Frames After (tail)")
-
 	def accept(self):
 		config_page, config_global = self.parent().config_page, self.parent().config_global
 		prj = config_page['projectname']
@@ -871,9 +865,6 @@ class _HandlesDialog(QtGui.QDialog):
 		                                          self.framesAfterSpinBox.value())
 		print handle_length_setting
 		super(_HandlesDialog, self).accept()
-
-##	def reject(self):
-##		self.close()
 
 
 if __name__=='__main__':
