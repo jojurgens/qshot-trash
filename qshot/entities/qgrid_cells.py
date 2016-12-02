@@ -39,13 +39,13 @@ class TimeOfDayDelegate(qgrid_delegates.BaseDelegate):
 		cell = self.getData(index, True)
 		if cell['isGroupingRow']:
 			return self.paintGroupRow(painter, option, index, cell)
-		
+
 		r = option.rect
 		fontColor, backgroundColor = self.getColors(painter, option, index, cell)
 
 		WHAT = 'blocks'
 		if not cell.value:
-			self.paintBackground(painter, option, index)
+			self.paintBackground(painter, option, index, cell)
 
 		elif WHAT in ('fontColor','bg'):
 			if WHAT=='fontColor':

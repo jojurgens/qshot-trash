@@ -3,8 +3,7 @@ import re
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 
-
-# 2.2.7-hotfix
+# wrong: 0010 B025R4OS 2* - % on both sides
 
 
 def text_search(self, entity_type, text, hacky_args=None):
@@ -47,7 +46,7 @@ def text_search(self, entity_type, text, hacky_args=None):
 		return self.query
 
 	if any([text.startswith(x+':') for x in ('id','cut_duration','cut_in','cut_out',
-	                                         'edit_in','edit_out')]):
+	                                         'edit_in','edit_out','source_in','source_out')]):
 		# just some hacky searching of specific columns
 		key = text.split(':')[0]
 		value = int(text.split(':')[1].strip())
@@ -55,6 +54,7 @@ def text_search(self, entity_type, text, hacky_args=None):
 		return self.query
 
 	q = self.query
+
 	if entity_type == 'Shot':
 		import qshot.api as api
 		wildcard_text = api.shot.shot_searchstring(text)

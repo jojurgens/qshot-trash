@@ -150,7 +150,7 @@ def find_asset(projectname, assetname, data_only=True):
 	asset = api.find('Asset', projectname=projectname, code=assetname)
 
 	if data_only:
-		return asset.execute2(True).raw
+		return asset.execute(True)
 	else:
 		return asset.records[0]
 

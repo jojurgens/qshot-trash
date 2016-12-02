@@ -4,8 +4,9 @@ __all__ = ['DateQuery', '_any_or_none', 'date', 'do_condition', '_is_m2o', 'like
            'tag_hack', 'get_days_in_week']
 
 
-import qshot
 import datetime as dt
+import warnings
+import qshot
 import sqlalchemy
 from sqlalchemy.sql.expression import BooleanClauseList
 from qshot import ArgumentError
@@ -457,7 +458,10 @@ if __name__=='__main__':
 
 def tag_hack(field, comparison, value):
 	if comparison not in ('is','is_not'):
-		raise FilterError('comparision must be is/is_not')
+		warnings.warn('comparision must be is/is_not')
+	if comparison=='contains':
+		comparison = 'is'
+
 	eq     = field.__eq__ if comparison=='is' else field.__ne__
 	like   = field.like   if comparison=='is' else field.notlike
 	and_or = m.OR         if comparison=='is' else m.AND

@@ -96,10 +96,13 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 		    ('_html_summary_frames','Frames',     'str',    False,    {'html': True}),
 
 
-		    ('source_in',      'In',              'int',    True,     {'hidden': False,
-		                                                               'cellClass': qgrid_entities.IntCell}),
-		    ('source_out',     'Out',             'int',    True,     {'hidden': False,
-		                                                               'cellClass': qgrid_entities.IntCell}),
+##		    ('source_in',      'In',              'int',    True,     {'hidden': False,
+##		                                                               'cellClass': qgrid_entities.IntCell}),
+##		    ('source_out',     'Out',             'int',    True,     {'hidden': False,
+##		                                                               'cellClass': qgrid_entities.IntCell}),
+		    qgrid_entities.FrameNumberColumn('source_in', name='In', editable=True),
+		    qgrid_entities.FrameNumberColumn('source_out', name='Out', editable=True),
+
 		    ('length',         '',                'int',    False,    {'hidden': True,
 		                                                               'cellClass': qgrid_entities.IntCell}),
 		    ('rotate',         '',                'int',    True,     {'hidden': True}),

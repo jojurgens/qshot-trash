@@ -257,9 +257,9 @@ class _ShotNameMatch(object):
 		splat = searchtext.strip().split(' ')
 
 		if not splat:
-			print ValueError('Parse error - cleaned search text is empty')
+			print ValueError('api.shot._ShotNameMatch: Parse error - cleaned search text is empty')
 		elif len(splat)>2:
-			print ValueError('Too many spaces in search text')
+			print ValueError('api.shot._ShotNameMatch: Too many spaces in search text')
 
 		if splat[0].startswith('q'):
 			if len(splat)==1:

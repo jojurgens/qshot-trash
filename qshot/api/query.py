@@ -241,7 +241,7 @@ class QuerySet(object):
 		if PRINT or print_query:
 			print ('-'*80) + '# 03ldkd'
 			print __file__.replace('.pyc','.py') + ' # e30e4j'
-			self.print_query(self.query)
+			self.print_query()
 			print '-'*80
 
 		if fancyfilters and fancyfilters_unsullied == fancyfilters \
@@ -690,7 +690,7 @@ COLUMNS = {
     'Version.source_in':    m.Version.source_in,
     'Version.source_out':   m.Version.source_out,
     'Version.rotate':       m.Version.rotate,
-    'Version.movie_path':   m.Version.movie_path
+    'Version.movie_path':   m.Version.movie_path,
 }
 
 ##if __name__=='__main__':
