@@ -294,12 +294,8 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 
 ##		self._actions_overlay()
 		self.addSeparator()
-
-		if parent.project['code'] in ('knutsen', 'solan', 'solan2',
-		                              'hakkebakke',
-		                              'amnesty_international',): # dbconfig
-			self._actions_handles(parent)
-			self.addSeparator()
+		self._actions_handles(parent)
+		self.addSeparator()
 
 
 		# quicktime_in_rv
@@ -321,20 +317,27 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 	                   lambda *x: self.set_playback_range('cuts', projectname),
 	                   actionGroup = actionGroup_range,
 	                   checkable = True,
-	                   checked = self.get_playback_range(projectname)=='cuts')
+	                   checked = self.get_playback_range(projectname)=='cuts',
+		               tooltip = ("Play the frame range that is specified by the"
+		                          " shot's Cut In/Cut Out values"))
 
 		qth.makeAction(self, 'Play Whole Range',
 	                   lambda *x: self.set_playback_range('all', projectname),
 	                   actionGroup = actionGroup_range,
 	                   checkable = True,
-	                   checked = self.get_playback_range(projectname)=='all')
+	                   checked = self.get_playback_range(projectname)=='all',
+		               tooltip = ("Play all frames (as specified by the version's"
+		                          " Source In/Source Out values. This may not work correctly with audio"))
 
 		if projectname not in ('solan2','solan3','hakkebakke'):
 			qth.makeAction(self, 'Play With Handles',
 				           lambda *x: self.set_playback_range('handles', projectname),
 				           actionGroup = actionGroup_range,
 				           checkable = True,
-				           checked = self.get_playback_range(projectname)=='handles')
+				           checked = self.get_playback_range(projectname)=='handles',
+			               tooltip = ("Play the shot's frame range plus extra frames"
+			                         " before and after. The handle length is set by"
+			                         " the 'Set Handle Length' command below"))
 
 			qth.makeAction(self, 'Set Handle Length...',
 				           self.set_handles,
@@ -493,12 +496,8 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 			self.config_global['playback']['audio_offset'] = int(text)
 
 	def set_handles(self):
-		text, ok = QtGui.QInputDialog.getText(self, 'Handles Length',
-			                                  'Enter number of frames:')
-		if ok:
-			playback = self.config_global['playback']\
-				['handle_length'][self.config_page['projectname']]
-			playback['default'] = (int(text),int(text))
+		self._handlesDialog = _HandlesDialog(self)
+		self._handlesDialog.show()
 
 	def set_playback_range(self, what, projectname):
 		playback_range = self.config_global['playback']['playback_range']
@@ -809,6 +808,71 @@ def export_quicktime_command(entity_type, entities, playback_settings, error_cal
 		for i, cmd in enumerate(commands):
 			Path(sessionfilepath, 'movie_%05d.bat' % i).write(cmd)
 			sessionfilepath
+
+class _HandlesDialog(QtGui.QDialog):
+	def __init__(self, parent):
+		super(_HandlesDialog, self).__init__(parent)
+
+		config_page, config_global = parent.config_page, parent.config_global
+		prj = config_page['projectname']
+		handle_length_setting = config_global['playback']['handle_length']
+		handles = handle_length_setting.get(prj, {}).get('default',(0,0))
+
+		self.resize(174, 105)
+		self.verticalLayout = QtGui.QVBoxLayout(self)
+
+		self.formLayout = QtGui.QFormLayout()
+
+		self.framesBeforeLabel = QtGui.QLabel(self)
+
+		self.formLayout.setWidget(0, QtGui.QFormLayout.LabelRole, self.framesBeforeLabel)
+		self.framesBeforeSpinBox = QtGui.QSpinBox(self)
+		self.framesBeforeSpinBox.setMinimum(-1000)
+		self.framesBeforeSpinBox.setMaximum(1000)
+		self.framesBeforeSpinBox.setValue(handles[0])
+
+		self.formLayout.setWidget(0, QtGui.QFormLayout.FieldRole, self.framesBeforeSpinBox)
+		self.framesAfterLabel = QtGui.QLabel(self)
+
+		self.formLayout.setWidget(1, QtGui.QFormLayout.LabelRole, self.framesAfterLabel)
+		self.framesAfterSpinBox = QtGui.QSpinBox(self)
+		self.framesAfterSpinBox.setMinimum(-1000)
+		self.framesAfterSpinBox.setMaximum(1000)
+		self.framesAfterSpinBox.setValue(handles[1])
+
+		self.formLayout.setWidget(1, QtGui.QFormLayout.FieldRole, self.framesAfterSpinBox)
+		self.verticalLayout.addLayout(self.formLayout)
+
+		self.buttonBox = QtGui.QDialogButtonBox(self)
+		self.buttonBox.setOrientation(QtCore.Qt.Horizontal)
+		self.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Cancel|QtGui.QDialogButtonBox.Ok)
+		self.buttonBox.accepted.connect(self.accept)
+		self.buttonBox.rejected.connect(self.reject)
+
+		self.verticalLayout.addWidget(self.buttonBox)
+
+		#QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL(_fromUtf8("accepted()")), self.accept)
+		#QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL(_fromUtf8("rejected()")), self.reject)
+		#QtCore.QMetaObject.connectSlotsByName(self)
+##		self.accepted.connect(self.accept)
+##		self.rejected.connect(self.reject)
+		self.setWindowTitle("Handles")
+		self.framesBeforeLabel.setText("Frames Before (head)")
+		self.framesAfterLabel.setText("Frames After (tail)")
+
+	def accept(self):
+		config_page, config_global = self.parent().config_page, self.parent().config_global
+		prj = config_page['projectname']
+		handle_length_setting = config_global['playback']['handle_length']
+		handle_length_setting.setdefault(prj, {})
+		handle_length_setting[prj]['default'] =  (self.framesBeforeSpinBox.value(),
+		                                          self.framesAfterSpinBox.value())
+		print handle_length_setting
+		super(_HandlesDialog, self).accept()
+
+##	def reject(self):
+##		self.close()
+
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
