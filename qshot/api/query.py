@@ -69,11 +69,11 @@ class QuerySet(object):
 		                                 entity_type, conditions, fancyfilters, columns)
 
 		if columns:
-			if not isinstance(columns, (list, tuple)):
-				columns = [columns]
-			for i,c in enumerate(columns):
-				if isinstance(c, basestring):
-					columns[i] = COLUMNS[c]
+			# User provided list of columns to return. These must all belong to the
+			# same table (for the time being, anyway). This argument should be a
+			# list of column name string - either ['id','code'],
+			# or ['Table.id','Table.code'] or a mix of the two
+			colums = sqh.get_columns(entity_type, columns, COLUMNS)
 		else:
 			columns = []
 

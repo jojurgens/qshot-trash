@@ -634,6 +634,32 @@ def equals_or_in(entity_type, key, value, joinedload, extract):
 	return records
 
 
+def get_columns(table_name, columns, OLD_COLUMNS_CRAPSHIT):
+	"""
+	Returns a list of SqlAlchemy ``InstrumentedAttribute`` instances.
+	Input can be list of column names - either in the form
+	``['Table.id','Table.code']`` or just ``['id','code']`` - or a mix of the two.
+
+	When the table name is included in the column string, the ``table_name``
+	argument is simply ignored, so it is safe to get columns from different
+	tables simultaneously.
+	"""
+	import model as m
+	if not isinstance(columns, (list, tuple)):
+		columns = [columns]
+	for i,c in enumerate(columns):
+		if isinstance(c, basestring):
+			if 'Version.' in c and c in OLD_COLUMNS_CRAPSHIT:
+				columns[i] = OLD_COLUMNS_CRAPSHIT[c]
+			elif '.' in c:
+				table = m.TABLES[c.split('.')[0]]
+				columns[i] = getattr(table, c.split('.')[1])
+			else:
+				if not table_name:
+					raise qshot.ArgumentError('table_name not specified')
+				table = m.TABLES[table_name]
+				columns[i] = getattr(table, c)
+
 '''
 OpenStack:
 def index_exists(migrate_engine, table_name, index_name):
