@@ -304,7 +304,7 @@ def _sync_movies_versions(projectname, step=qshot.NO_VALUE):
 	def sync_movies_versions(projectname, step=qshot.NO_VALUE):
 	    tm = time.time()
 	    versions = api.find('Version', shotname='q001.0_s001.0',
-	                        projectname=projectname, step='comp').execute2()
+	                        projectname=projectname, step='comp').execute()
 	    print 'Found %i versions in %i sec' % (len(versions), round(time.time()-tm, 3))
 	    tm = time.time()
 	    movies   = api.find('Movie', shotname='q001.0_s001.0',
@@ -321,7 +321,7 @@ def _sync_movies_versions(projectname, step=qshot.NO_VALUE):
 	        mov.shotname, versions_by_shot[mov.shotname]
 	"""
 	tm = time.time()
-	versions = api.find('Version', projectname=projectname, step=step).execute2()
+	versions = api.find('Version', projectname=projectname, step=step).execute()
 	print 'Found %i versions in %i sec' % (len(versions), round(time.time()-tm, 3))
 	tm = time.time()
 	movies   = api.find('Movie',   projectname=projectname, step=movie_step)

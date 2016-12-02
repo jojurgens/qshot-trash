@@ -846,13 +846,13 @@ class EntityList(_List_BaseClass, _basebase):
 
 		By default, a new connection is opened and closed for each query.
 		You can save a small amount of time (usually less than a tenth of a second)
-		by reusing the same database connection.
+		by passing a previosly used connection. If ``connection`` isn't None, it
+		will not be closed, and you have to close it yourself (CHECK THIS)
 
-		Also by default, the QueryResult is expired imediately once the data has
-		been fetched. This means that no references to the connection or the
-		``QuerySet`` is kept on the ``QueryResult`` object.
+		If ``expire`` is True, no references to the connection or the
+		``QuerySet`` is kept on the returned ``EntityList`` instance.
 
-		This method uses MySQLdb unless an SqlALchemy ``session`` object is passed.
+		This method uses MySQLdb unless an SqlALchemy ``session`` instance is passed.
 		"""
 		self._errorcheck(expire)
 		self._querystring = _sqh.format_query(self._queryset.query, pretty=False)
@@ -870,13 +870,13 @@ class EntityList(_List_BaseClass, _basebase):
 		return self
 
 
-	def execute2(self, connection_or_expire=True):
-		print 'EXECUTE2'
-		if connection_or_expire not in (None,True,False):
-			self.execute(connection=connection_or_expire)
-		else:
-			self.execute(expire=connection_or_expire)
-		return self
+##	def execute2(self, connection_or_expire=True):
+##		"""Same as ``execute()`` but auto expires queries"""
+##		if connection_or_expire not in (None,True,False):
+##			self.execute(connection=connection_or_expire)
+##		else:
+##			self.execute(expire=connection_or_expire)
+##		return self
 
 
 	def _add_some_shit_and_make_nice(self, map_to_entity=True):
