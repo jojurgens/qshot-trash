@@ -68,30 +68,40 @@ import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.sql.events
 
-def version_cleanup_seqid():
+def _version_cleanup_seqid():
+	# not important
 	qshot.sql.events.NO_EVENTS = True
 	versions = m.Version.find(m.Version.sequence_id==None)
 	for v in versions:
 		if v.shot is not None:
+			print v, v.shot.sequence
 			v.sequence_id = v.shot.sequence_id
 	m.Version.commit()
 	qshot.sql.events.NO_EVENTS = False
+##if __name__=='__main__':
+##	version_cleanup_seqid()
 
-
-def __version_cleanup_name():
+def version_cleanup_name():
 	qshot.sql.events.NO_EVENTS = True
 	import qshot.sql.model as m
-	import qshot.entities.version.scan_folders2 as skank
-	versions = m.Version.find()
+	import qshot.entities.version.scan_folders4 as skank
+	#versions = m.Version.find()
+	versions = api.find('Version',
+	                    projectname='olsenbanden_2016',
+	                    columns=['id','code','name','projectname','step','shot_id'])
+	api.entitylist.version_fetch_shots(versions, columns=['id','code'])#columns=['id','code'])
 	for v in versions:
 		if v.projectname in ('pelle2','solan'):
 			continue
-		name, code = skank.CODE(v.projectname, v['step'],
+		name, code = skank.CODE(v['projectname'], v['step'],
 	                            v['shot']['code'], v['path_base'])
-		v.name = name
+		if v.name != name:
+			print v.projectname, v.name,'>', name
 		v.code = code
 	m.Version.commit()
 	qshot.sql.events.NO_EVENTS = False
+if __name__=='__main__':
+	version_cleanup_name()
 
 def __rulletrappen_version_cleanup_name():
 	qshot.sql.events.NO_EVENTS = True

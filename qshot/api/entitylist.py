@@ -447,10 +447,9 @@ class VersionList(EntityList):
 ##		for v in self._raw:
 ##			# temp
 ##			v['PATH'] = vmodel.pathXX(v)
-
-
 	def _fetch(self, link_type, return_class,
-	           relation_column='', connection=None):
+	           relation_column='', connection=None,
+	           ):
 		if self.data == []:
 			return []
 		relation_column = relation_column or link_type.lower()+'_id' # shot_id
@@ -466,7 +465,54 @@ class VersionList(EntityList):
 		entitylist = return_class()._inject_data(other_side)
 		return entitylist
 
+	def _fetch2(self, link_type, **kwargs):
+		if not isinstance(link_type, basestring):
+			raise TypeError('link_type')
+		relation_column = kwargs.get('relation_column', link_type.lower()+'_id') # shot_id
+
+		if any ([relation_column not in x for x in self]):
+			raise qshot.UserError('Not all versions in list contain %s' % relation_column)
+
+		#this_side_versions = dict((x[relation_column],x) for x in self)
+		ids = map(str, [x[relation_column] for x in self if x[relation_column]])
+
+		filters = kwargs.pop('filters',[])
+		filters.append([relation_column,'is',ids])
+		other_side = _api.find(link_type, filters, **kwargs)
+		return other_side
+
+
+	def fetch_shots2(self, *args, **kwargs):
+		"""
+
+		Refactoring fetch_shots() - this version takes the same arguments as
+		api.find() does.
+
+		Fetch the shots that are linked to versions in list. To fetch everything,
+		simply use `VersionList.shots` or `VersionEntity.shots` - this method is
+		only necessary if filters and columns and shit.
+		"""
+		other_side = self._fetch2('Shot', *args, **kwargs)
+		#if kwargs.get('columns',None):
+		#	if '
+
+		orphans = [x for x in self._raw if not x['shot_id']]
+		if orphans:
+			print 'WARNING: Orphan Version:', [x['id'] for x in orphans]
+
+		# Merge versions and shot, so that each version has a shot entry.
+		# DO NOT do the same on the shot side, since we can't be certain that we
+		# have all versions
+		_base.merge_parents_children(other_side, None,
+		                             self, 'shot', 'shot_id')
+		return other_side
+
+
+
 	def fetch_shots(self, connection=None):
+		# fetch the shots that are linked to versions in list. To fetch everything,
+		# simply use `VersionList.shots` or `VersionEntity.shots` - this method
+		# is only necessary if filters and columsn and shit
 		other_side = self._fetch('Shot', ShotList)
 
 		orphans = [x for x in self._raw if not x['shot_id']]
@@ -479,6 +525,7 @@ class VersionList(EntityList):
 		_base.merge_parents_children(other_side, None,
 		                                 self, 'shot', 'shot_id')
 		return other_side
+
 
 	def fetch_movies(self, connection=None):
 		ids = [x['id'] for x in self._raw]
@@ -519,6 +566,63 @@ class VersionList(EntityList):
 ##		shotlist = ShotList()
 ##		shotlist._raw = other_side
 ##		return shotlist
+
+
+
+
+def fetch_linked(entities, *args, **kwargs):
+	#if any([not isinstance(x, (EntityList, Entity, dict))
+	link_type = entities[0]['entity_type'] # assert all same
+
+	# The relation column is or example Version.shot_id when fetching shots on versions
+	relation_column = kwargs.get('relation_column', link_type.lower()+'_id')
+
+	if any([relation_column not in x for x in entities]):
+		raise qshot.UserError('Not all entities in list contain %s' % relation_column)
+
+	#this_side_versions = dict((x[relation_column],x) for x in self)
+	ids = map(str, [x[relation_column] for x in entities if x[relation_column]])
+
+	filters = kwargs.pop('filters',[])
+	filters.append([relation_column,'is',ids])
+	other_side = _api.find(link_type, filters, **kwargs)
+	return other_side
+
+
+def fetch_shots(entities, *args, **kwargs):
+	"""
+
+	Refactoring fetch_shots() - this version takes the same arguments as
+	api.find() does.
+
+	Fetch the shots that are linked to versions in list. To fetch everything,
+	simply use `VersionList.shots` or `VersionEntity.shots` - this method is
+	only necessary if filters and columns and shit.
+	"""
+	link_type = entities[0]['entity_type'].capitalize() # assert all same
+	table = _api.m.TABLES.get('link_type')
+	if not table:
+		raise Exception('Unknown entity type: %s' % link_type)
+
+	# The relation column is or example Version.shot_id when fetching shots on versions
+	relation_column = kwargs.get('relation_column', link_type.lower()+'_id')
+	if not hasattr(table, relation_column):
+		raise qshot.SchemaError("%s has no column named %s" % (link_type, relation_column))
+
+	other_side = fetch_linked('Shot', *args, **kwargs)
+	#if kwargs.get('columns',None):
+	#	if '
+
+	orphans = [x for x in self._raw if not x['shot_id']]
+	if orphans:
+		print 'WARNING: Orphan Version:', [x['id'] for x in orphans]
+
+	# Merge versions and shot, so that each version has a shot entry.
+	# DO NOT do the same on the shot side, since we can't be certain that we
+	# have all versions
+	_base.merge_parents_children(other_side, None,
+                                 self, 'shot', 'shot_id')
+	return other_side
 
 
 class TakeEntity(Entity):
