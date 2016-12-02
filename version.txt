@@ -1,6 +1,6 @@
 2.6.5
-2.6.5b
-doc:2.6
+2.6.5c
+doc:2.6.5c
 released:2016-11-07
 version_check:2.6.5-beta25
 

@@ -318,16 +318,17 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 	                   actionGroup = actionGroup_range,
 	                   checkable = True,
 	                   checked = self.get_playback_range(projectname)=='cuts',
-		               tooltip = ("Play the frame range that is specified by the"
-		                          " shot's Cut In/Cut Out values"))
+		               tooltip = ("Plays the shot's exact frame range - as set in"
+		                         " the shots's Cut In/Out fields"))
 
 		qth.makeAction(self, 'Play Whole Range',
 	                   lambda *x: self.set_playback_range('all', projectname),
 	                   actionGroup = actionGroup_range,
 	                   checkable = True,
 	                   checked = self.get_playback_range(projectname)=='all',
-		               tooltip = ("Play all frames (as specified by the version's"
-		                          " Source In/Source Out values. This may not work correctly with audio"))
+		               tooltip = ("Play all frames that exist on disk for the"
+		                          " currently loaded version (specified by"
+		                          " the version's Source In/Source Out values)."))
 
 		if projectname not in ('solan2','solan3','hakkebakke'):
 			qth.makeAction(self, 'Play With Handles',
@@ -335,9 +336,9 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 				           actionGroup = actionGroup_range,
 				           checkable = True,
 				           checked = self.get_playback_range(projectname)=='handles',
-			               tooltip = ("Play the shot's frame range plus extra frames"
-			                         " before and after. The handle length is set by"
-			                         " the 'Set Handle Length' command below"))
+			               tooltip = ("Play the shot's frame range plus a custom number of frames"
+			                          " before and after (if they exist). The handle length is set"
+			                          " by the 'Set Handle Length' command below."))
 
 			qth.makeAction(self, 'Set Handle Length...',
 				           self.set_handles,
@@ -808,6 +809,7 @@ def export_quicktime_command(entity_type, entities, playback_settings, error_cal
 		for i, cmd in enumerate(commands):
 			Path(sessionfilepath, 'movie_%05d.bat' % i).write(cmd)
 			sessionfilepath
+
 
 class _HandlesDialog(QtGui.QDialog):
 	def __init__(self, parent):

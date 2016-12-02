@@ -284,7 +284,8 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		#-----------------------------------------------------------------------
 
 		cell = item.data(colNum)
-		_LOG_DEBUG_data = cell._rowSourceData.get('ID') # rollbar
+		_LOG_DEBUG_data = getattr(cell, '_rowSourceData', {}) # rollbar
+		_LOG_DEBUG_ID = _LOG_DEBUG_data.get('ID') # rollbar
 
 		if not cell:
 			if role == Qt.DisplayRole:
@@ -315,8 +316,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 				if colConfig['code']=='thumbnail':
 					# rollbar
 					_LOG_DEBUG_columnConfig =  colConfig.__dict__
-					_LOG_DEBUG_id           = cell._rowSourceData.get("ID")
-					_LOG_DEBUG_data         = cell._rowSourceData
+					_LOG_DEBUG_data         = getattr(cell, '_rowSourceData', {})
 					print Exception('Model.data() trying to get thumbnail value')
 			return cell['value_display']
 
