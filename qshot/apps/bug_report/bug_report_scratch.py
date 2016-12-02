@@ -9,6 +9,7 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot import Path
 
+SHOW_POPUP = False
 if 1:
 	def send(self):
 		self.setCursor(Qt.BusyCursor)
@@ -82,7 +83,9 @@ if 1:
 		print 'ATTACH DONE'
 		self.setCursor(QtCore.Qt.ArrowCursor)
 
-		show_info_popup(self, 'Submitted bug report')
+		if SHOW_POPUP:
+			show_info_popup(self, 'Submitted bug report')
+			QtGui.QApplication.processEvents()
 
 		self.signal_saved_report.emit(note.id)
 
@@ -108,8 +111,14 @@ if 1:
 		}
 
 		self.send_mail_thread = SendMailThread(self, **mail)
-		self.send_mail_thread.mailSent.connect(
-		    lambda: show_info_popup2(self, 'Sent email'))
+		if SHOW_POPUP:
+			self.send_mail_thread.mailSent.connect(
+				lambda: show_info_popup2(self, 'Sent email'))
+		else:
+			def showMessage():
+					QtGui.QMessageBox.information(self, 'Happy Bongo', "Bug report email sent",
+						                          QtGui.QMessageBox.Ok)
+			self.send_mail_thread.mailSent.connect(showMessage)
 		self.send_mail_thread.run()
 
 
