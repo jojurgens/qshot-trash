@@ -33,38 +33,41 @@ class Test_Functions(unittest.TestCase):
 	def test_extract_frameranges(self):
 		frames = ['/movie/frame.%04d.exr'%i for i in (1,2,3,6,7,10,11,12)]
 		frameranges = imq.extract_frameranges(frames)
-		assert frameranges == {'existing_frameranges': [[1, 2, 3], [6, 7], [10, 11, 12]],
-			                   'existing_frameranges_str': '1-3, 6-7, 10-12',
-			                   'existing_frames': [1, 2, 3, 6, 7, 10, 11, 12],
-			                   'missing_frameranges': [[4, 5], [8, 9]],
-			                   'missing_frameranges_str': '4-5, 8-9',
-			                   'missing_frames': [4, 5, 8, 9],
-			                   'overshoot_frameranges': [],
-			                   'overshoot_frameranges_str': '',
-			                   'overshoot_frames': []}
+		for what, expect in {'existing': [1, 2, 3, 6, 7, 10, 11, 12],
+		                     'existing_ranges': [[1, 2, 3], [6, 7], [10, 11, 12]],
+		                     'existing_ranges_str': '1-3, 6-7, 10-12',
+		                     'missing': [4, 5, 8, 9],
+		                     'missing_ranges': [[4, 5], [8, 9]],
+		                     'missing_ranges_str': '4-5, 8-9',
+		                     'overshoot': [],
+		                     'overshoot_ranges': [],
+		                     'overshoot_ranges_str': ''}.items():
+			assert frameranges[what] == expect, (what, expect, frameranges[what])
 
 		#frames = ['/movie/frame.%04d.exr'%i for i in (3,4,5,6,7)]
 		frameranges = imq.extract_frameranges((3,4,5,6,7))
-		assert {'existing_frameranges': [[3, 4, 5, 6, 7]],
-			    'existing_frameranges_str': '3-7',
-			    'existing_frames': [3, 4, 5, 6, 7],
-			    'missing_frameranges': [],
-			    'missing_frameranges_str': '',
-			    'missing_frames': [],
-			    'overshoot_frameranges': [],
-			    'overshoot_frameranges_str': '',
-			    'overshoot_frames': []}
+		for what, expect in {'existing': [3, 4, 5, 6, 7],
+		                     'existing_ranges': [[3, 4, 5, 6, 7]],
+		                     'existing_ranges_str': '3-7',
+		                     'missing': [],
+		                     'missing_ranges': [],
+		                     'missing_ranges_str': '',
+		                     'overshoot': [],
+		                     'overshoot_ranges': [],
+		                     'overshoot_ranges_str': ''}.items():
+			assert frameranges[what] == expect, (what, expect, frameranges[what])
 
 		frameranges = imq.extract_frameranges((3,4,5,6,7,11,12), start=5, end=15)
-		assert frameranges == {'existing_frameranges': [[5, 6, 7], [11, 12]],
-		                       'existing_frameranges_str': '5-7, 11-12',
-		                       'existing_frames': [5, 6, 7, 11, 12],
-		                       'missing_frameranges': [[8, 9, 10], [13, 14, 15]],
-		                       'missing_frameranges_str': '8-10, 13-15',
-		                       'missing_frames': [8, 9, 10, 13, 14, 15],
-		                       'overshoot_frameranges': [[3, 4]],
-		                       'overshoot_frameranges_str': '3-4',
-		                       'overshoot_frames': [3, 4]}
+		for what, expect in {'existing': [5, 6, 7, 11, 12],
+		                     'existing_ranges': [[5, 6, 7], [11, 12]],
+		                     'existing_ranges_str': '5-7, 11-12',
+		                     'missing': [8, 9, 10, 13, 14, 15],
+		                     'missing_ranges': [[8, 9, 10], [13, 14, 15]],
+		                     'missing_ranges_str': '8-10, 13-15',
+		                     'overshoot': [3, 4],
+		                     'overshoot_ranges': [[3, 4]],
+		                     'overshoot_ranges_str': '3-4'}.items():
+			assert frameranges[what] == expect, (what, expect, frameranges[what])
 
 	def test_extract_sequence(self):
 		files = ['c/x.%02d.exr'%i for i in range(100)]
@@ -108,16 +111,17 @@ class Test_Imseq(unittest.TestCase):
 		imseq = Imseq(files)
 
 		assert len(imseq.files) == 94
-		assert imseq.frameranges == {
-			'existing_frameranges': [range(0,10), range(15,22), range(23,100)],
-			'existing_frameranges_str': '0-9, 15-21, 23-99',
-			'existing_frames': range(0,10) + range(15,22) + range(23,100),
-			'missing_frameranges': [[10, 11, 12, 13, 14], [22]],
-			'missing_frameranges_str': '10-14, 22',
-			'missing_frames': [10, 11, 12, 13, 14, 22],
-			'overshoot_frameranges': [],
-			'overshoot_frameranges_str': '',
-			'overshoot_frames': []}
+		for what, expect in {
+			'existing_ranges': [range(0,10), range(15,22), range(23,100)],
+			'existing_ranges_str': '0-9, 15-21, 23-99',
+			'existing': range(0,10) + range(15,22) + range(23,100),
+			'missing_ranges': [[10, 11, 12, 13, 14], [22]],
+			'missing_ranges_str': '10-14, 22',
+			'missing': [10, 11, 12, 13, 14, 22],
+			'overshoot_ranges': [],
+			'overshoot_ranges_str': '',
+			'overshoot': []}.items():
+			assert imseq.frameranges[what] == expect, (what, expect, frameranges[what])
 
 
 class Test_Docs(unittest.TestCase):

@@ -12,7 +12,7 @@ import _base as base
 Note = m.Note
 from qshot import Path
 import qshot.lib.helpers as h
-	
+
 
 LOG = base.register_logger(base.get_logname(__file__))
 LOG.debug = LOG.debug
@@ -113,7 +113,7 @@ def create(
 	   and not linked['assets'] and not linked['shots']:
 		# try to figure out shot or asset based on what the task is linked to
 		if len(tasks)==1:
-			task_parent = tasks[0].get_linked()
+			task_parent = tasks[0].entity
 			if task_parent and task_parent.entity_type=='Shot':
 				linked['shots'] = [task_parent]
 			elif task_parent and task_parent.entity_type=='Asset':

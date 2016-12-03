@@ -20,7 +20,7 @@ class test_Api_bbb_Task(unittest.TestCase):
 		                              ['link_type', 'is', 'Shot'],
 		                              #['usernames', 'is', [u'Frode']]
 		                              ]})
-		assert query1._queryset.query.one().code == '08_a-team_019_comp'
+		assert '08_a-team_019_comp' in [x.code for x in query1._queryset.query]
 
 	def test_conditions_2(self):
 		query2 = find('Task',

@@ -14,7 +14,7 @@ class test_Helpers(unittest.TestCase):
 	def test_str_safe(self):
 		assert h.str_safe('abc') == 'abc'
 		assert h.str_safe('abc def') == 'abc_def'
-		assert h.str_safe('abc, def') == 'abc__def'
+		assert h.str_safe('abc, def') == 'abc_def'
 		assert h.str_safe(u'Elkjøp').lower() == 'elkjop'
 		assert h.str_safe(u'Elkjøp', scandinavian=False).lower() == 'elkjop'
 		assert h.str_safe(u'Elkjøp', scandinavian=True).lower() == 'elkjoep'

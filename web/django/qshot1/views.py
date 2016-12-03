@@ -174,7 +174,7 @@ def _get_thumbnail(entity):
         etype = entity.__class__.__name__
         if etype=='Project':
             projectname = entity.code
-        if etype=='User':
+        elif etype=='User':
             projectname = 'xxx'
         else:
             projectname = entity.projectname

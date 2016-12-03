@@ -102,35 +102,10 @@ class test_Api_Note(unittest.TestCase):
 		              subject='laidi dai', assets=assets,
 		              error_message='Notes can be only be linked to one asset')
 
-		assert_raises('FindNothing', api_note.create,
+		assert_raises('NothingFoundError', api_note.create,
 		              subject='laidi dai', assets=999,
 		              error_message='Found no records matching clause Asset.id==999')
-##
-##		m.s
-##		note1.add_to_session()
-##		note1.commit()
-##
-##		for x in (project, ass, task, note1):
-##			assert x['id'] is not None
-##
-##
-		assert note1.code == 'laidi_dai', "note1.code"
-##		assert note1.tasks == [], 'note1.tasks'
-##		assert note1.assets == [ass], 'note1.assets'
-##		assert note1.project == [project], 'note1.project'
-		note2 = api_note.create(subject=u'svikk plaink æ ø å', tasks=task)
-##
-##		assert note2.assets == [ass], 'note2.assets == [ass]'
-##		assert note2.linked_entity_type == 'Asset', "note2.linked_entity_type == 'Asset'"
-##		assert note2.link_code == 'ass', "note2.link_code"
-		assert note2.code == 'svikk_plaink_e_o_a', "note2.code"
-##		assert note2.tasks == [task], "note2.tasks"
-##		assert ass.notes == [note1, note2]
-##
-##		assert note1.assets             == note2.assets             == [ass],   'note.assets == [ass]'
-##		assert note1.linked_entity_type == note1.linked_entity_type == 'Asset', "note.linked_entity_type == 'Asset'"
-##		assert note1.link_code          == note2.link_code          == 'ass',   "note.link_code == 'ass'"
-##		assert note1.project            == note2.project            == project, "note.project == project"
+
 
 	def __test_add_multiple_linked(self):
 		project = m.Project('p')

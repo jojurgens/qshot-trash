@@ -120,6 +120,7 @@ class NothingFoundError(qshot.QshotError):
 
 
 def _auto_session(func):
+	"""Currently not in use, except by api.project.create()"""
 	def wrapper(*args, **kwargs):
 		if _config.PRINT_SESSION_ID:
 			print '\n',func.__name__

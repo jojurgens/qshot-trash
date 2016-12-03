@@ -3,23 +3,9 @@ root = os.path.dirname(__file__)
 import test_api_asset
 
 sys.path.insert(0, root)
-import test_api_base
-import test_api_note
-import test_api_query
-import test_api_retire
 
-sys.path.insert(0, root)
-import test_api_task
-#import test_bbb_task
-import test_qpath
-#import test_sql_model__events
-import test_sql_model__shotgroup
-import test_sql_model__note
-import test_sql_model__task
-import qshot.api.query_condition_test as query_condition_test
-#import test_sql_model__version
-#import _test_api_shot_collection
-
+def run(module):
+	module.run()
 
 COVERAGE = 1
 if __name__=='__main__':
@@ -31,20 +17,24 @@ if __name__=='__main__':
 		cov_dir = str(cov_dir)
 		cov = coverage.coverage()
 		cov.start()
-	test_api_asset.run()
-	test_api_base.run()
-	test_api_note.run()
-	test_api_retire.run()
-	test_api_task.run()
-	#test_bbb_task.run()
-	test_qpath.run()
-	#test_sql_model__events.run()
-	test_sql_model__shotgroup.run()
-	test_sql_model__note.run()
-	test_sql_model__task.run()
-	#test_sql_model__version.run()
-	#_test_api_shot_collection.run()
-	query_condition_test.run()
+
+	import test_api as m;                  run(m)
+	import test_api_asset as m;            run(m)
+	import test_api_base as m;             run(m)
+	import test_api_conditions as m;       run(m)
+	#import test_api_entitylist as m;       run(m)
+	import test_api_fetch as m;            run(m)
+	import test_api_note as m;             run(m)
+	import test_api_query as m;            run(m)
+	import test_api_task as m;             run(m)
+	import test_lib_helpers as m;          run(m)
+	#import test_linked_task_grouping as m; run(m)
+	import test_qpath as m;                run(m)
+	import test_qpath_imseq as m;          run(m)
+	import test_sql_model__note as m;      run(m)
+	import test_sql_model__query as m;     run(m)
+	import test_sql_model__shotgroup as m; run(m)
+	import test_sql_model__task as m;      run(m)
 
 	if COVERAGE:
 		cov.stop()
