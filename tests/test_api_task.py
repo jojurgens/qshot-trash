@@ -5,14 +5,95 @@ os.environ['RUNNING_UNITTEST'] = 'True'
 os.environ['QSHOT_SQLITE'] = 'True'
 
 import unittest, time
+import qshot
 import qshot.api as api
+import qshot.api.task as api_task
 import qshot.sql.model_sqlite as m
 import qshot.sql.base as base
 import qshot.api._base as api_base
 import qshot.api.retire as retire
 from qshot.lib.helpers import assert_raises, run_test
 
+
 PROJECTNAME = 'PLOINK'
+
+class TestApi_CreateTask(unittest.TestCase):
+
+	def create(self, entity, **kwargs):
+		return api.task.create(entity, add_to_session=False, commit=False, **kwargs)
+
+	def test_input(self):
+		# require entity if pipeline task
+		assert_raises(qshot.ArgumentError, self.create, entity=None)
+
+		# entity must be shot or asset
+		user = m.User('bobby')
+		assert_raises(api.SchemaError, self.create, entity=user)
+
+		# no step
+		ass = m.Asset('billy')
+		self.create(ass, code='xx', pipeline_task=False)
+
+		assert_raises(qshot.ArgumentError, self.create, ass, step=None,
+		              error_message='step is empty')
+
+		assert_raises(api.SchemaError, self.create, ass, step='x',
+		              none_existing_column=123,
+		              error_message = "Task has no column named 'none_existing_column'")
+
+		assert_raises(TypeError, self.create, ass, step='x', status = 123)
+
+
+	def test_auto_set_code(self):
+		ass = m.Asset('billy')
+		task = self.create(ass, step='model')
+		assert task.code == 'billy_model'
+
+		assert_raises(qshot.ArgumentError, self.create, ass,
+		              error_message='step is empty')
+
+		assert_raises(qshot.ArgumentError, self.create, ass,
+		              pipeline_task=False,
+		              error_message='code missing')
+
+		task = self.create(ass, code='boom boom badilla', pipeline_task=False)
+		assert task.code == 'boom boom badilla'
+
+
+	def test_resolve(self):
+		prj = m.Project('prjx')
+		ass1 = m.Asset('billy', project=prj)
+		ass1.add_to_session()
+		ass1.commit()
+
+		# This will fail if not commited yet
+		task = self.create(ass1.extract(), project='prjx', step='foo')
+		task.commit()
+		task.entity is ass1
+		task.project is prj
+
+		task = self.create(ass1, step='x', status={'code':'foo'})
+		assert task.status == 'foo'
+		task = self.create(ass1, step={'code':'foo'})
+
+		assert_raises(TypeError, self.create, task, step=123)
+		assert_raises(TypeError, api_task.update, task, status=123)
+		assert_raises(TypeError, self.create, task, step=123)
+
+
+	def test_update_task(self):
+		task = self.create(m.Asset('billy'), project=m.Project('prj'), step='step')
+
+		for k,v in {'entity':'foo', 'project':'bar',
+				    'step':'foobar','pipeline_task': 'barfoo'}.items():
+			assert_raises(qshot.ArgumentError, api_task.update,
+		              task, error_message='%s can only be set when creating a new task'%k,
+			          **{k:v})
+
+
+
+
+
 
 class _MakeLotsOfStuff(object):
 
@@ -34,7 +115,7 @@ class _MakeLotsOfStuff(object):
 		for record in self.tasks.values():
 			record.add_to_session()
 		self.project.commit()
-		print 'setup database', round(time.time()-tm, 3)
+		##print 'setup database', round(time.time()-tm, 3)
 		return self
 
 	def setup_seqs_shots(self, project):
@@ -98,7 +179,7 @@ def _setUp(slef):
 	for k in ('project','seqs','shots','assets','users','tasks'):
 		setattr(slef, k, getattr(create, k))
 
-class test_Api_Task__old_test(unittest.TestCase):
+class TestApi_task__old_test(unittest.TestCase):
 	def setUp(self):
 		_setUp(self)
 
@@ -156,7 +237,7 @@ class test_Api_Task__old_test(unittest.TestCase):
 		assert anim_frank[0].id is self.tasks['s1_anim'].id
 
 
-class test_Api_Shots_filtered_by_tasks(unittest.TestCase):
+class TestApi_shots_filtered_by_tasks(unittest.TestCase):
 	def setUp(self):
 		_setUp(self)
 
@@ -239,18 +320,22 @@ def run(coverage=False):
 		cov_dir = Path(__file__).parent / 'coverage/test_data'
 		cov_dir.mkdir()
 		cov_dir = str(cov_dir)
-		cov = coverage.coverage()
+		cov = coverage.coverage(
+		    #source=[r'C:\qvisten_pipeline\qshot-dev\qshot'],
+		    omit = ['*deprecate*','*sqlalchemy*']
+		)
 		cov.start()
 
 	#doctest.testmod(m=qpath, verbose=False)
 
-	run_test(test_Api_Task__old_test)
-	run_test(test_Api_Shots_filtered_by_tasks)
+	run_test(TestApi_CreateTask)
+	run_test(TestApi_task__old_test)
+	run_test(TestApi_shots_filtered_by_tasks)
 
 	if coverage:
 		cov.stop()
 		cov.html_report(directory=cov_dir)
-		Path(cov_dir).startfile()
+		Path(r"C:/qvisten_pipeline/qshot-dev/tests/coverage/test_data/index.html").startfile()
 
 
 

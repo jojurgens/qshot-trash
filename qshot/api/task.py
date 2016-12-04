@@ -166,14 +166,9 @@ def update(tasks,
 					setattr(task, key, value)
 					updated.append(task)
 
-		if status and not isinstance(status, basestring):
-			# status can be passed as string, dict or Entity
-			status = status['code']
-
 		for k, v in kw.items():
 			set_value(task, k, v)
 
-		# may 19
 		def set_date(task, key, value):
 			# todo: move to model
 			# If given value is string, we need to convert it to datetime in order
@@ -193,13 +188,11 @@ def update(tasks,
 		set_date(task, 'due_date', due_date)
 
 	if commit:
-		Task.session.commit() # RAISE DATABASE HERE
+		Task.session.commit()
 
 		message = 'Saved %i task%s in %s seconds\n' \
 		    % (len(set(updated)), ('','s')[len(updated)>1], time.time()-tm)
 		LOG.info(message)
-		print message
-
 	return list(set(updated))
 
 def _check_input_arguments(args):
