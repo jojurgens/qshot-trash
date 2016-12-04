@@ -2,6 +2,7 @@ __all__ = ['create', 'update', 'create_or_update', 'create_if',
            'get_users_per_step', 'get_user_task_count_by_step', 'find']
 import time
 import datetime as dt
+import warnings
 import qshot
 from qshot import NULL
 import qshot.config as CONFIG
@@ -11,6 +12,7 @@ import qshot.sql.model as m
 from sqlalchemy.sql.expression import _BinaryExpression
 import db as db
 import find as api_find
+import _base
 import query as api_query
 import entitylist as api_entitylist
 import qshot.config_tasks as config_tasks
@@ -19,73 +21,85 @@ Task = m.Task
 ENTITY_TYPE = 'Task'
 TABLE = m.Task
 SET_TASK_DURATION = False
+AUTO_ADD_TO_SESSION = True
+AUTO_COMMIT = True
 
 from qshot.loggers import register_logger, get_logname, TIMING_QUERY
 LOG = register_logger(get_logname(__file__))
 
-# 3.0
 def create(entity,
-           step       = '',
+           step       = NULL,
            status     = NULL,
            artist     = NULL,
            code       = NULL,
            bid_days   = NULL,
            duration   = NULL,
-           progress   = NULL,
+           #progress   = NULL,
            worked     = NULL,
            start_date = NULL,
            due_date   = NULL,
            project    = NULL,
            pipeline_task = True,
+           add_to_session = True,
            commit =  True,
-           **kwargs):
-	LOG.info('create task')## {entity.entity_type}, {entity.id} - {status}, ')
-	if pipeline_task:
-		if not entity:
-			raise qshot.ArgumentError('pipeline_task must specify entity')
+           **kw):
+	LOG.info('create task')
 
-		if not isinstance(entity, (m.DeclarativeBase, dict)):
-			raise TypeError('yeah, i know. improve this')
+	# Cleanup/check input arguments
+	kw.update(locals())
+	kw = dict((k,v) for k,v in kw.items() if v!=NULL \
+	          and k not in ('entity','commit','kw','pipeline_task', 'add_to_session'))
+	_check_input_arguments(kw)
 
-		entity = base.resolve_one(entity['entity_type'], entity)
+	if pipeline_task and not entity:
+		raise qshot.ArgumentError("Must specify entity when 'pipeline_task ' is True")
 
-		if entity.entity_type not in ('Asset', 'Shot'):
-			raise base.SchemaError('Tasks can only be linked to shots or assets (for now)')
+	# Resolve entities
+	entity = base.resolve_one(entity['entity_type'], entity)
 
-		for x,y in [('status',status), ('artist',artist),('code',code)]:
-			if y in (-1,'',None):
-				raise qshot.ArgumentError('%s=%s' % (x,y))
+	if entity['entity_type'] not in ('Asset', 'Shot'):
+		raise base.SchemaError('Tasks can only be linked to shots or assets (for now)')
+
 
 	if not pipeline_task:
-		if project:
-			project = base.resolve_one('Project', project)
-		else:
-			project = None
+		if kw.get('project'):
+			kw['project'] = base.resolve_one('Project', kw['project'])
 	else:
-		project = entity.project
+		kw['project'] = entity.project
+		if step in (-1,'',None, NULL, qshot.NO_VALUE):
+			raise qshot.ArgumentError('step is empty')
 
-	if code in (-1,'',None, NULL):
-		# todo: Should just raise if creating new task and equivalent task
-		# already exist for given entity/step?
+	# Auto-set code unless it's been passed
+	if kw.get('code') in (-1,'',None, NULL):
+		# TODO: Should just raise if creating new task and equivalent task
+		# already exist for given entity/kw['step']?
 		if pipeline_task:
-			# auto set code on pipeline tasks
-			code = entity.code+'_'+step.lower()
+			# Code can be set automatically on default pipeline tasks
+			kw['code'] = entity.code+'_'+kw['step'].lower()
 		else:
-			raise qshot.ArgumentError('Task.code missing')
+			raise qshot.ArgumentError('code missing')
 
-	task = Task(code = code,
-	            project = project,
-	            step = step)
+	#---------------------------------------------------------------------------
 
+	# Create the task
+	task = Task(code = kw.pop('code'),
+	            project = kw.pop('project', None),
+	            step = kw.pop('step', ''))
+
+	# Hook up to entity
 	if pipeline_task:
 		task[entity.entity_type.lower()] = entity
 	else:
-		task.link_type = kwargs.pop('link_type')
+		task.link_type = kw.pop('link_type', '')
 
-	update(task, status, artist, code, bid_days, duration, progress,
-	       worked, start_date, due_date, commit=False)
+	# Set any other data on it
+	update(task, commit=False, **kw)
 
-	task.add_to_session()
+	#---------------------------------------------------------------------------
+
+	# Add/commit
+	if add_to_session or commit:
+		task.add_to_session()
 	if commit:
 		task.commit()
 	return task
@@ -98,35 +112,30 @@ def update(tasks,
            code       = NULL,
            bid_days   = NULL,
            days_adjust= NULL,
-           duration   = NULL,  # 48471 deprecate Task.duration/duration_str
-           duration_str = NULL,# 48471 deprecate Task.duration/duration_str
-           progress   = NULL,
+           #progress   = NULL,
            worked     = NULL,
            start_date = NULL,
            due_date   = NULL,
 
            custom_task= False,
-           user_records = None,
+           #user_records = None,
            commit = True,
-           **values):
-	'''Helper function for updating multiple tasks with the same values at once.'''
-	if duration_str is not NULL:
-		raise qshot.ArgumentError('Deprecated argument: duration_str')
+           **kw):
+	'''Helper function for updating multiple tasks with the same kw at once.'''
+	kw.update(dict((k,v) for k,v in locals().items()
+	                   if k not in ('commit','kw','tasks','artist')))
+	kw = dict((k,v) for k,v in kw.items() if v!=NULL)
+	for k in ('entity','step','pipeline_task','project'):
+		if k in kw:
+			raise qshot.ArgumentError('%s can only be set when creating a new task' % k)
 
-	if not isinstance(status, basestring) and status not in (NULL, None,-1, qshot.NULL):
-		# 2.6.4 bug
-		raise TypeError('status')
+	_check_input_arguments(kw)
 
+	# resolve task entity
 	tm = time.time()
 	if not isinstance(tasks, (list, tuple)):
 		tasks = [tasks]
 	tasks = base.resolve_entities('Task', tasks)
-	if values:
-		columns = m.Task.columns()
-		if any([x for x in values if x not in columns]):
-			message = ('Unknown column(s): '+\
-			           ', '.join([x for x in values if x not in columns]))
-			raise KeyError(message)
 
 	updated = []
 	for task in tasks:
@@ -149,8 +158,9 @@ def update(tasks,
 
 		def set_value(task, key, value):
 			if value is not NULL:
-				if not hasattr(task, key):
-					raise AttributeError("Table 'Task' has no column '%s'"%key)
+				if key=='progress':
+					warnings.warn('Task.progress column not in use')
+					return
 				LOG.debug(u'%s.%s = %s' % (task, key, value))
 				if task[key] != value:
 					setattr(task, key, value)
@@ -160,9 +170,7 @@ def update(tasks,
 			# status can be passed as string, dict or Entity
 			status = status['code']
 
-		values.update({'status': status, 'duration': duration, 'bid_days': bid_days,
-		               'worked': worked,'progress': progress,'custom_task': custom_task})
-		for k, v in values.items():
+		for k, v in kw.items():
 			set_value(task, k, v)
 
 		# may 19
@@ -184,12 +192,6 @@ def update(tasks,
 		set_date(task, 'start_date', start_date)
 		set_date(task, 'due_date', due_date)
 
-		if SET_TASK_DURATION:
-			if start_date not in (None,-1) or due_date not in (None,-1) :
-				if task.start_date not in (None,-1) and task.due_date not in (None,-1) :
-					# todo: move to model
-					__set_task_duration(task, False)
-
 	if commit:
 		Task.session.commit() # RAISE DATABASE HERE
 
@@ -200,32 +202,53 @@ def update(tasks,
 
 	return list(set(updated))
 
-# SATAN
-if SET_TASK_DURATION:
-	def __set_task_duration(task, commit=True):
-		import qshot.lib.helpers as h
-		import datetime as dt
+def _check_input_arguments(args):
+	for k in ['code','status','artist','code']:
+		if k in args:
+			assert args[k] not in (-1,'',None, qshot.NO_VALUE)
 
-		# probably redundant; model already asserts that all dates are datetime, not date
-		if isinstance(task.start_date, dt.date):
-			task.start_date = dt.datetime.combine(task.start_date, dt.datetime.min.time())
-		if isinstance(task.due_date, dt.date):
-			task.due_date = dt.datetime.combine(task.start_date, dt.datetime.min.time())
+	columns = m.Task.columns()
+	errors = [x for x in args.keys() if x not in columns and x != 'artist']
+	if errors:
+		raise _base.SchemaError("Task has no column%s named '%s'" \
+		                        % (['','s'][len(errors)>1], ', '.join(errors)))
 
-		if task.start_date > task.due_date:
-			return
-		if task.start_date == task.due_date:
-			duration = '1d'
-		else:
-			duration = h.time_pretty(task.due_date-task.start_date,
-			                         shortnames=True, h=False, m=False, s=False)
-		task.duration_str = duration
+	for k in ('step','status'):
+		if k in args and args[k] not in (NULL,'',None)\
+		   and not isinstance(args[k], basestring):
+			try:
+				args[k] = args[k]['code']
+			except:
+				raise TypeError(k)
 
-		if commit:
-			task.commit()
+	for k in ('duration_str','duration'):
+		if k in args:
+			raise qshot.ArgumentError("'Deprecated argument: '%s'" % k)
 
 
-#def create(link, step, status='wtg'
+##if SET_TASK_DURATION:
+##	def __set_task_duration(task, commit=True):
+##		import qshot.lib.helpers as h
+##		import datetime as dt
+##
+##		# probably redundant; model already asserts that all dates are datetime, not date
+##		if isinstance(task.start_date, dt.date):
+##			task.start_date = dt.datetime.combine(task.start_date, dt.datetime.min.time())
+##		if isinstance(task.due_date, dt.date):
+##			task.due_date = dt.datetime.combine(task.start_date, dt.datetime.min.time())
+##
+##		if task.start_date > task.due_date:
+##			return
+##		if task.start_date == task.due_date:
+##			duration = '1d'
+##		else:
+##			duration = h.time_pretty(task.due_date-task.start_date,
+##			                         shortnames=True, h=False, m=False, s=False)
+##		task.duration_str = duration
+##
+##		if commit:
+##			task.commit()
+
 
 def create_or_update(step, entities, return_entities=False, **kwargs):
 	'''
