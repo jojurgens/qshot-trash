@@ -67,6 +67,7 @@ if 1:
 		               env['hostname'],
 		               str(dt.datetime.now()).split('.')[0]))
 
+		tm = time.time()
 		note = api_note.create(
 		                subject = 'Qshot: ' + what,
 		                content = '\n'.join(text),
@@ -76,11 +77,13 @@ if 1:
 		                ticket = True
 		)
 		note.commit()
-		print 'COMMIT DONE'
+		print 'Created ticket in database in %s seconds' % round(time.time()-tm, 3)
 
 		if screengrab_file:
+			tm = time.time()
 			api_note.attach_image(note, screengrab_file)
-		print 'ATTACH DONE'
+		print 'Attached image in %s seconds' % round(time.time()-tm, 3)
+
 		self.setCursor(QtCore.Qt.ArrowCursor)
 
 		if SHOW_POPUP:
@@ -110,7 +113,9 @@ if 1:
 		    'note_id':     note.id
 		}
 
-		self.send_mail_thread = SendMailThread(self, **mail)
+		self.send_mail_thread = SendMailThread(self,
+		                                       connection=self._gmailConnection,
+		                                       **mail)
 		if SHOW_POPUP:
 			self.send_mail_thread.mailSent.connect(
 				lambda: show_info_popup2(self, 'Sent email'))
@@ -173,18 +178,28 @@ class SendMailThread(QtCore.QThread):
 	             subject = '',
 	             text = '',
 	             data = None,
-	             note_id = None):
+	             note_id = None,
+	             connection = None):
 		super(SendMailThread, self).__init__(parent)
 		self.__dict__.update(locals())
 		del(self.self)
 		self.running = False
+		self.connection = connection
 
 	def run(self):
-		from qshot.lib.gmail import GMail, Message
+		TM = tm = time.time()
+		print 'Running SendMailThread'
 		from email.mime.text import MIMEText
+		from qshot.lib.gmail import GMail, Message
+		print 'Imported modules in %s seconds' % round(time.time()-tm, 3)
+		tm = time.time()
 		self.running = True
 
-		gmail = GMail('Qshot <qshotmail@gmail.com>','Qvisten123')
+		if not self.connection:
+			self.connection = _connectToGmail()
+			print 'Connected to Gmail in %s seconds' % round(time.time()-tm, 3)
+
+		tm = time.time()
 		text = MIMEText(self.data, 'plain')
 
 		self.sendingMail.emit()
@@ -194,7 +209,27 @@ class SendMailThread(QtCore.QThread):
 			              html = self.text,
 			              attachments = self.attachments,
 			              sender = 'Qshot <qshotmail@gmail.com>')
-		gmail.send(message)
+		self.connection.send(message)
 		self.done = True
+		print 'Sent mail in %s seconds' % round(time.time()-tm, 3)
+		print 'Total: %s seconds' % round(time.time()-TM, 3)
+
 		self.mailSent.emit()
 		self.running = False
+
+
+
+class ConnectToGmailThread(QtCore.QThread):
+	connected = QtCore.Signal(object)
+
+	def run(self):
+		tm = time.time()
+		connection = _connectToGmail()
+		print 'Connected to Gmail in %s seconds' % round(time.time()-tm, 3)
+		self.connected.emit(connection)
+
+def _connectToGmail():
+	from qshot.lib.gmail import GMail, Message
+	gmail = GMail('Qshot <qshotmail@gmail.com>','Qvisten123')
+	gmail.connect()
+	return gmail
