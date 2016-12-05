@@ -24,7 +24,7 @@ import scratch as api_scratch
 from _base import QueryError, FilterError, QueryRefactorError
 from qshot.sql.session import SESSION
 from qshot.config import default_projects as _default_projects
-PRINT = False
+PRINT = True
 
 RAISE_DEBUG_HACK = False
 def RAISE_DEBUG(x):
@@ -61,6 +61,9 @@ class QuerySet(object):
 
 	             query_magic = None,
 	             **kwargs):
+		_print_locals = dict((k,v) for k,v in locals().items() if k!='self')
+		self.__print_at_beginning(**_print_locals)
+		#-----------------------------------------------------------------------
 		CLS = self.table = m.TABLES[entity_type]
 		self._query_name = query_name or caller
 		query_magic = query_magic or {}
@@ -142,7 +145,6 @@ class QuerySet(object):
 		                       lazyload = lazyload,
 		                       precommit = precommit)
 		# **********************************************************************
-
 
 		# ADD STUFF TO QUERY
 		if custom_filters: # this shoulda be done with conditions
@@ -238,15 +240,12 @@ class QuerySet(object):
 		else:
 			self.order_by(CLS.code)
 
-		if PRINT or print_query:
-			print ('-'*80) + '# 03ldkd'
-			print __file__.replace('.pyc','.py') + ' # e30e4j'
-			self.print_query()
-			print '-'*80
-
 		if fancyfilters and fancyfilters_unsullied == fancyfilters \
 		   and qshot.WARNINGS['api']:
 			print 'api.QuerySet fail, fancyfilters_unsullied == fancyfilters'
+
+		self.__print_at_end()
+
 
 	def __iter__(self):
 		for record in self.query:
@@ -515,6 +514,23 @@ class QuerySet(object):
 			if qshot.WARNINGS['api']:
 				print 'Warning: Project not specified in query'
 
+
+	def __print_at_beginning(self, **kw):
+		if PRINT or print_query or CONFIG2.print_calls['api.query/args'] or kw['query_name']=='q::GridLoader.load Task':
+			print '=' * 80
+			print '# qshot.api.QuerySet - query_name:', kw['query_name']
+			kw.update(kw.pop('kwargs'))
+			prnt = dict((k,v) for k,v in kw.items() if v is not None)
+			print 'QuerySet(**%s)' %  pprint.pformat(prnt)
+
+	def __print_at_end(self):
+		if PRINT or self._args['print_query']\
+	       or CONFIG2.print_calls['api.query/args'] \
+	       or self._args['query_name']=='q::GridLoader.load Task':
+			print ('-'*80) + '# 03ldkd'
+			print __file__.replace('.pyc','.py') + ' # e30e4j'
+			self.print_query()
+			print '-'*80
 
 
 def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
