@@ -103,7 +103,7 @@ class Window(QtGui.QMainWindow):
 				         config_page = {'hideSidePanelFuckYouVeryMuch': True,
 		                                'project': no_project,
 		                                'projectname': no_project['code']},
-				         gridConfig = {})#'grouping_NEW_CONFIG': 'type'})
+				         gridConfig = {})
 		self.page.build()
 		#self.applyColorScheme()
 		scheme.applyScheme(self)

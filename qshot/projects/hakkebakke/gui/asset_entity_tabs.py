@@ -21,8 +21,8 @@ class LinkedTasksTab(LinkedTasksTab):
         args = self.args
         # silly hack - forcing grouping on parent_step should be passed in a much
         # better way. But just testing import mechanism anyway
-        self.args['config_page']['gridConfig']['grouping_NEW_CONFIG'] = 'parent_step'
-        self.args['config_page']['gridConfig']['squad diddley'] = 'digga digga dooh'
+        #self.args['config_page']['gridConfig']['grouping_NEW_CONFIG'] = 'parent_step'
+        #self.args['config_page']['gridConfig']['squad diddley'] = 'digga digga dooh'
         self.content = self.page_module.Page(self, **self.args)
 
         self.content.HACKSHIT_EntityTabWidget_Page = self.HACKSHIT_EntityTabWidget_Page

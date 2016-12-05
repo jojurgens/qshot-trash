@@ -111,7 +111,8 @@ class ConfigWindow(QtGui.QMainWindow):
 		                 MEGA = self.APP,
 		                 app_id = self._app_id,
 		                 config_global = self.config_global,
-		                 gridConfig = {'grouping_NEW_CONFIG': 'category'})
+		                 gridConfig = {'defaultGrouping': 'category'}
+		                 )
 		self.page.build()
 ##		self.applyColorScheme()
 		self.setCentralWidget(self.page.widget)

@@ -53,7 +53,7 @@ class HakkeWindow(QtGui.QMainWindow):
 				         app_id = self._app_id,
 				         config_global = self.config_global,
 				         config_page = {'hideSidePanelFuckYouVeryMuch': True},
-				         gridConfig = {'grouping_NEW_CONFIG': 'link'})
+				         gridConfig = {'defaultGrouping': 'link'})
 		self.page.build()
 		#self.applyColorScheme()
 		scheme.applyScheme(self)

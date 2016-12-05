@@ -144,7 +144,7 @@ class Controller(QtCore.QObject):
 		         acceptDropXXX = False,
 		         enableDragXXX =  False,
 	             enableGrouping = True,
-		         grouping_NEW_CONFIG = None,
+		         #grouping2017 = None,# grouping 2017
 		         defaultGrouping = None,
 		         thumbnailRatio = 1,
 
@@ -228,7 +228,7 @@ class Controller(QtCore.QObject):
 			'hasCards':   True,
 ##			'hasBoxes':   True,
 			'enableGrouping':  enableGrouping,
-			'grouping2016': grouping_NEW_CONFIG,
+			#'grouping2016': grouping_NEW_CONFIG,
 			'defaultGrouping': defaultGrouping,
 			'sortable':   False,
 			'editable':   None,
@@ -348,7 +348,7 @@ class Controller(QtCore.QObject):
 			sortConfig = self.getSort(),
 			darkScheme = True, # fix!
 		    caller = caller,
-		    GROUPING_2015 = self.grouping(),
+			GROUPING_2015 = self.savedSettings.grouping() # whats this shit
 		    objectName = self._name
 		)
 
@@ -751,14 +751,14 @@ class Controller(QtCore.QObject):
 	def refreshGrouping(self): # 2016-11
 		grouping = self.savedSettings.grouping()
 		if not grouping:
-			grouping = self.MODEL.modelGroupBy
-		if not grouping:
+			if self.MODEL.modelGroupBy:# grouping 2017
+				raise Exception('modelGroupBy')
 			return
 		self.setGroupingNEW(grouping, 'refreshGrouping')
 
 
-	def setGroupingNEW(self, grouping_NEW_CONFIG, caller=''):
-		return compat.setGroupingNEW(self, grouping_NEW_CONFIG, caller)
+	def setGroupingNEW(self, grouping2017, caller=''):# grouping 2017
+		return compat.setGroupingNEW(self, grouping2017, caller)
 
 
 	def __settings(self):pass

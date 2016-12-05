@@ -7,50 +7,56 @@ import qshot.config as CONFIG
 class SavedSettings(object):
 	_log = lambda *x: x
 
-	def __init__(self, parent, sort2016, grouping2016,
-	             defaultGrouping, defaultSorting):
+	#def __init__(self, parent, sort2016, grouping2016,
+	#             defaultGrouping, defaultSorting):
+	def __init__(self, parent):
 		self.DADDY = parent
-		for k in ('columnOrder','columnsHidden','columnsHidden',
-		          'columnsVisible',
-		          'currentView'):
-			setattr(self, k, None)
-		for k in ('columnsWidth',):
-			setattr(self, k, {})
-		for k in ('selected',):
-			setattr(self, k, [])
+		for k, default in (['columnOrder',    None],
+		                   ['columnsHidden',  None],
+		                   ['columnsHidden',  None],
+		                   ['columnsVisible', None],
+		                   ['currentView',    None],
+		                   ['grouping2017',   None],
+		                   ['defaultGrouping',None],
+		                   ['defaultSorting',None],
+		                   ['sort2016',       None],
+		                   ['columnsWidth',   {}],
+		                   ['selected',       []],
+		                   ['appliedDefaultGrouping', 0]):
+			setattr(self, k, default)
 
-		self.appliedDefaultGrouping = 0
-		self.sort2016 = sort2016
-		self.grouping2016 = grouping2016
-		self.defaultGrouping = defaultGrouping
-		self.defaultSorting = defaultSorting
+##		self.appliedDefaultGrouping = 0
+##		self.sort2016 = sort2016
+##		self.grouping2016 = grouping2016
+##		self.defaultGrouping = defaultGrouping
+##		self.defaultSorting = defaultSorting
 
 		settings = self.savedSettings()
 		self.__dict__.update(settings)
 
-		if not self.grouping2016 \
-		   and self.defaultGrouping\
-		   and not self.appliedDefaultGrouping:
-			self.grouping2016 = self.defaultGrouping
-		self.appliedDefaultGrouping = 1
-
-		if self.grouping2016 \
-		   and isinstance(self.grouping2016, basestring):
-			self.grouping2016 = [{'column': self.grouping2016,
-				                  'sortGroups': [['x','asc']],
-				                  'sortRows': [['x','asc'], ['y','desc']]}]
-
-		if not self.sort2016 \
-		   and self.defaultSorting\
-		   and not self.appliedDefaultGrouping:
-			self.sort2016 = self.defaultSorting
-
-		if self.sort2016 \
-		   and isinstance(self.sort2016, basestring):
-			self.sort2016 = [{'direction': 0,
-			                  'name': self.sort2016}]
-
-		#self._log('Read settings in %s seconds' % round(time.time()-tm, 3))
+##		if not self.grouping2016 \
+##		   and self.defaultGrouping\
+##		   and not self.appliedDefaultGrouping:
+##			self.grouping2016 = self.defaultGrouping
+##		self.appliedDefaultGrouping = 1
+##
+##		if self.grouping2016 \
+##		   and isinstance(self.grouping2016, basestring):
+##			self.grouping2016 = [{'column': self.grouping2016,
+##				                  'sortGroups': [['x','asc']],
+##				                  'sortRows': [['x','asc'], ['y','desc']]}]
+##
+##		if not self.sort2016 \
+##		   and self.defaultSorting\
+##		   and not self.appliedDefaultGrouping:
+##			self.sort2016 = self.defaultSorting
+##
+##		if self.sort2016 \
+##		   and isinstance(self.sort2016, basestring):
+##			self.sort2016 = [{'direction': 0,
+##			                  'name': self.sort2016}]
+##
+##		#self._log('Read settings in %s seconds' % round(time.time()-tm, 3))
 
 
 	def __getitem__(self, key):
@@ -64,16 +70,14 @@ class SavedSettings(object):
 				raise KeyError(key)
 		return self.__dict__[key]
 
-
 	def qsettings(self):
 		if self.DADDY._app_id_REFACTOR_2015:
-			settings = QtCore.QSettings(*self.DADDY._app_id_REFACTOR_2015) #qshot.__id__: ('qshot', '2.3.1b')
+			settings = QtCore.QSettings(*self.DADDY._app_id_REFACTOR_2015)
 		else:
 			print '_app_id_REFACTOR_2015 missing'
-			settings = QtCore.QSettings(*qshot.__id__)# eg ('qshot', '2.3.1b')
+			settings = QtCore.QSettings(*qshot.__id__)
 		settings.beginGroup('views:'+self.DADDY._name)
 		return settings
-
 
 	def savedSettings(self):
 		tm = time.time()
@@ -81,17 +85,33 @@ class SavedSettings(object):
 			settings = {}
 		else:
 			qsettings = self.qsettings()
-			settings = dict((k, qsettings.value(k)) for k in qsettings.allKeys())
+			settings = dict((k, qsettings.value(k))
+			                for k in qsettings.allKeys()
+			                if k not in ['grouping2016','grouping_NEW_CONFIG', 'group'])
 
 		settings['columnsHidden']   = h.list_unique(settings.get('columnsHidden', []))
 		settings['columnsVisible']  = h.list_unique(settings.get('columnsVisible', []))
 
-		if not settings.get('columnsWidth'):
-			settings['columnsWidth'] = {}
 
-		#return {}
+
+# grouping2017 -----------------------------------------------------------------
+		settings.setdefault('columnsWidth', {})# grouping2017
+		settings.setdefault('grouping2017', {})# grouping2017
+
+		if not settings.get('grouping2017') \
+		   and self.DADDY.gridConfig['defaultGrouping']\
+		   and not settings.get('appliedDefaultGrouping'):
+			settings['grouping2017'] = self.DADDY.gridConfig['defaultGrouping']
+		settings['appliedDefaultGrouping'] = 1
+
+		if settings['grouping2017'] \
+		   and isinstance(settings['grouping2017'], basestring):
+			settings['grouping2017'] = _makeGroupingConfig(self, settings['grouping2017'])
+# /end grouping2017 ------------------------------------------------------------
+
+		self._log('Read settings in %s seconds' % round(time.time()-tm, 3))
+
 		return settings
-
 
 	def restore(self): #  # deprecate? - well, some guis may need it?
 		'''Triggered by _qgrid_menus.MenuView.restoreDefaults'''
@@ -105,12 +125,35 @@ class SavedSettings(object):
 		                              'Restart Qshot to see changes',
 		                              QtGui.QMessageBox.Ok)
 
+# grouping2017 -----------------------------------------------------------------
 	def grouping(self):
-		# 2014-08-16 grouping
-		if hasattr(self, '_groupingDictBadaBim'):
-			return self._groupingDictBadaBim
-		grouping = self.get('grouping2016')
-		#grouping = self._setGrouingBooba(grouping)
+		return self.get('grouping2017', [])
+
+
+	def _setGrouping2017(self, grouping2017, caller=''):
+		if isinstance(grouping2017, basestring):
+			if caller in ('gridView.signal','toolbar.menu.sig_setGrouping'):
+				grouping2017 = _makeGroupingConfig(self, grouping2017)
+			else:
+				raise TypeError('grouping2017')
+		elif isinstance(grouping2017, dict):
+			raise TypeError('grouping2017')
+
+		self.grouping2017 = grouping2017
+		return grouping2017
+
+
+	def clearGrouping(self):
+		self.grouping2017 = None
+
+# /end grouping2017 ------------------------------------------------------------
+
+##	def grouping(self):
+##		# 2014-08-16 grouping
+##		if hasattr(self, '_groupingDictBadaBim'):
+##			return self._groupingDictBadaBim
+##		grouping = self.get('grouping2016')
+##		#grouping = self._setGrouingBooba(grouping)
 ##		if not grouping:
 ##			grouping = self.DADDY.gridConfig['grouping2016']
 ##			if not grouping and not self.appliedDefaultGrouping:
@@ -120,21 +163,15 @@ class SavedSettings(object):
 ##			self._setGrouingBooba(grouping)
 ##		if not grouping:
 ##			grouping = self._setGrouingBooba(self.DADDY.args.get('grouping2016'))
-		return grouping
-
-
-	def _setGrouingBooba(self, grouping):
-		grouping = grouping or None
-		if grouping and isinstance(grouping, basestring):
-			grouping = [{'column': grouping,
-			             'sortGroups': [['x','asc']],
-			             'sortRows': [['x','asc'], ['y','desc']]}]
-		self._groupingDictBadaBim = grouping
-		return grouping
-
-
-	def clearGrouping(self):
-		self.grouping2016 = None
+##		return grouping
+##	def _setGrouingBooba(self, grouping):
+##		grouping = grouping or None
+##		if grouping and isinstance(grouping, basestring):
+##			grouping = [{'column': grouping,
+##			             'sortGroups': [['x','asc']],
+##			             'sortRows': [['x','asc'], ['y','desc']]}]
+##		self._groupingDictBadaBim = grouping
+##		return grouping
 
 	def save(self): # move to qtlib_window
 		#self._log('write settings to views:'+self.DADDY._name)
@@ -149,11 +186,12 @@ class SavedSettings(object):
 
 		#if SAVE_HEADER_STATE:
 		#	qsettings.setValue('headerState', self.DADDY.gridView.header().saveState())
-		#else:
+
 		columnsWidth_current = self.DADDY.gridView.getColumnWidths().items()
 		columnsWidth_current = dict((k,v) for k,v in columnsWidth_current if v>0)
 		columnsWidth_saved = self.columnsWidth
 		columnsWidth_saved.update(columnsWidth_current)
+
 		for col in self.DADDY.COLUMNS:
 			if col.saveWidthMinimum \
 		       and columnsWidth_saved.get(col.code, 9999)<col.saveWidthMinimum:
@@ -167,55 +205,52 @@ class SavedSettings(object):
 		qsettings.setValue('columnsVisible', [c['name'] for c in self.DADDY.COLUMNS.getVisible()])
 		qsettings.setValue('columnOrder',    [c['name'] for c in self.DADDY.gridView.getColumnOrder()])
 		qsettings.setValue('sort2016',       self.DADDY.MODEL.modelSortConfig)
-		qsettings.setValue('grouping2016',   self.grouping())
+		qsettings.setValue('grouping2017',   self.grouping())
 		qsettings.setValue('appliedDefaultGrouping', 1)
 
-		try:
-			slected = map(int, [x.sourcedata['id'] \
-			                    for x in self.DADDY.VIEW.getSelected()])
-			qsettings.setValue('selected',       slected)
-		except Exception as err:
-			print 'Saving grid selection failed:', repr(err)
+		# try:
+		slected = map(int, [x.sourcedata['id'] \
+		                    for x in self.DADDY.VIEW.getSelected()])
+		qsettings.setValue('selected', slected)
 
 		qsettings.endGroup()
 
 
-
-def setGroupingNEW(self, grouping_NEW_CONFIG, caller):
-	grouping_NEW_CONFIG = grouping_NEW_CONFIG or self.savedSettings.grouping()
-	caller += 'Ctr.setGroupingNEW > '
-
+# grouping2017 -----------------------------------------------------------------
+def setGroupingNEW(self, grouping2017, caller):
+	#caller += 'Ctr.setGroupingNEW > '
 	if not self.gridView:
+		# This may be called by viewManager while gui is being built, at which point
+		# view doesnt exist yet
 		return
-		# 2014-08-16 grouping: This may be called by viewManager during build,
-		# at which point view doesnt exist yet
-		raise Exception('fuck you')
+	if self.viewManager.currentViewType in ('cardView', 'boxView'):
+		return
 
-	if hasattr(self, 'viewManager'):
-		if self.viewManager.currentViewType in ('cardView', 'boxView'):
-			#raise Exception('booga booger')
-			return
-
-	if grouping_NEW_CONFIG == 'turnOffMotherFucker':
-		self.savedSettings._setGrouingBooba(False)#'grouping2016'] = None
+	if grouping2017 == 'turnOffMotherFucker':
+		self.savedSettings._setGrouping2017(False)
 		self.model().setGrouping(None)
 		self.gridView.setGroupingOff2(secretArgument=2383823)
 		self.updateView(self.sourceData(), emit_layout_changed=False)
 
-##	elif not grouping_NEW_CONFIG and self.model().modelGroupBy: # huh
-##		raise Exception('shitbag')
-##		##self.gridConfig['grouping_NEW_CONFIG'] = grouping_NEW_CONFIG
-##		##
-##		##self.model().setGrouping(None)
-##		##self.gridView.setGroupingOff2(secretArgument=2383823)
-##		##self.updateView(self.sourceData(), emit_layout_changed=False)
+	elif not grouping2017 and self.model().GROUPING_2015: # huh
+		raise Exception('shitbag')
 
-	elif grouping_NEW_CONFIG:
-		grouping = self.savedSettings._setGrouingBooba(grouping_NEW_CONFIG)
-		self.model().setGrouping(grouping, caller='')
-		self.gridView.setGrouping(grouping[0]['column'], secretArgument=2383823)
-		self._grouping = grouping
+	elif grouping2017:
+		grouping2017 = self.savedSettings._setGrouping2017(grouping2017, caller)
+		self.model().setGrouping(grouping2017, caller='')
+		self.gridView.setGrouping(grouping2017, secretArgument=2383823)
 
+
+def _makeGroupingConfig(self, grouping2017):
+	if isinstance(grouping2017, (list,tuple)):
+		return grouping2017
+	elif isinstance(grouping2017, basestring):
+		return [{'column': grouping2017,
+		         'groupSort': [],
+		         'rowSort': []}]
+	else:
+		raise TypeError('grouping2017')
+# end grouping2017 -------------------------------------------------------------
 
 
 

@@ -1096,7 +1096,7 @@ if __name__=='__main__':
 	grid = Controller(None,
 	                  lazy = False,
 	                  name = 'asdfasf',
-	                  #grouping_NEW_CONFIG = 'a',
+##	                  defaultGrouping = 'a',
 	                  app_id_REFACTOR_2015 = ['asdsdda2sd', 'dsaas'],
 	                  columnConfig = [{'code': 'id', 'private':True},
 	                                  {'code': 'type', 'nicename':'Type'},

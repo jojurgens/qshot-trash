@@ -476,8 +476,8 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		         page_type,
 		         parent_page_config,
 		         initialView = 'boxView',
+	             defaultGrouping = None, # grouping2017
 		         sortBy = '',
-		         grouping_NEW_CONFIG = '',
 	             MEGA = None,
 		         #config_page = None,
 		         toolbar_module = None):
@@ -496,7 +496,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		if page_type != self._widget_namex:
 			print qshot.ArgumentError('page_type != self._widget_namex > %s %s' % (page_type, self._widget_namex))
 			# initialView != 'boxView' or toolbar_module
-		if grouping_NEW_CONFIG and page_type!='FileStructure':
+		if defaultGrouping and page_type!='FileStructure':
 			raise qshot.ArgumentError('bla bla bla')
 		tm = time.time()
 		super(EntityTab, self).__init__(parent)
@@ -526,7 +526,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			'main_area_tabs': False,
 			'gridConfig':{
 				'sortBy': sortBy,
-				'grouping_NEW_CONFIG': grouping_NEW_CONFIG,
+				'defaultGrouping': defaultGrouping, # grouping2017
 		        'columnOverrides': {'widthOverride': {'thumbnail': 30}}
 		    }
 		}

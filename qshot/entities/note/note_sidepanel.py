@@ -654,7 +654,7 @@ class NoteGrid(grid.Grid):
 ##		#if activeRows:
 ##		# this will emit the signal that will then clear the grid
 ##		# when grouping is on. Obscure shit
-		isGrouping = view.CONTROLLER.gridConfig['grouping_NEW_CONFIG'] is not None
+		isGrouping = view.CONTROLLER.gridConfig['defaultGrouping'] is not None
 		view.selectRows([rows[-1]], blockSignals=isGrouping)
 		return rows[-1]
 

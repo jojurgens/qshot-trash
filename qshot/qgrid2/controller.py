@@ -136,7 +136,7 @@ class Controller(QtCore.QObject):
 	             enableGrouping = True,
 
 	             ##grouping_NEW_CONFIG = None,
-	             grouping2016 = None,
+		         #grouping2017 = None,# grouping 2017
 	             overrideSavedGrouping = False, # grouping branch only
 	             defaultGrouping = None,
 
@@ -230,7 +230,7 @@ class Controller(QtCore.QObject):
 		    ##'grouping2': grouping_NEW_CONFIG,                # grouping branch only
 		    'overrideSavedGrouping': overrideSavedGrouping,  # grouping branch only
 
-		    'grouping2016': grouping2016,
+		    #'grouping2016': grouping2016,
 		    'defaultGrouping': defaultGrouping,
 		    'sort2016': sort2016,
 		    'defaultSorting': defaultSorting,
@@ -260,8 +260,7 @@ class Controller(QtCore.QObject):
 		        'prettyBlue': prettyBlue,
 			}
 		}
-		self.savedSettings = compat.SavedSettings(self, sort2016, grouping2016,
-		                                          defaultGrouping, defaultSorting)
+		self.savedSettings = compat.SavedSettings(self)
 		self._initialLoadDone = False
 
 		self.args = {
@@ -786,6 +785,8 @@ class Controller(QtCore.QObject):
 	def refreshGrouping(self): # 2016-11
 		grouping = self.savedSettings.grouping()
 		if not grouping:
+			if self.MODEL.GROUPING_2015:# grouping 2017
+				raise Exception('GROUPING_2015')
 			return
 		self.setGroupingNEW(grouping, 'refreshGrouping')
 
@@ -820,8 +821,13 @@ class Controller(QtCore.QObject):
 		self.setGroupingNEW(self._grouping)
 
 
-	def setGroupingNEW(self, grouping=None, caller=''):
-		return compat.setGroupingNEW(self, grouping, caller)
+	def setGroupingNEW(self, grouping2017=None, caller=''):# grouping 2017
+		if not grouping2017:
+			grouping2017 = self.savedSettings.grouping()
+		return compat.setGroupingNEW(self, grouping2017, caller)
+
+
+	def __setGrouping____deprecated(self, grouping=None, caller=''):
 		self.__debug(str(grouping))
 		caller += 'Ctr.setGroupingNEW > '
 

@@ -797,8 +797,6 @@ class EntityBase(Base):
 		super(EntityBase, self).init_on_load()
 		self._set_id()
 
-	__str__ = __repr__
-
 	def _set_id(self):
 		columns = self.columns()
 		self.ID = {'type': self.__tablename__, 'id': self.id}
