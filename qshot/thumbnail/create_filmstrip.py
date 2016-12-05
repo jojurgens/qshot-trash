@@ -135,7 +135,7 @@ class CreateThumbnailFilmstrip(object):
 			    'thumbnail_sourceframe':  None,
 			    'thumbnail_sizes':   ','.join(map(str, [64, 128, 240, 320, 512, 720])),
 			    'thumbnail_created_at': datetime.datetime.now(),
-			    't-rev': '2.5-b4'})
+			    't-rev': qshot.__detailed_version__})
 			#'thumbnail_source_date':
 			#'thumbnail_source_modified': None,
 
@@ -147,7 +147,7 @@ class CreateThumbnailFilmstrip(object):
 			    'filmstrip_gapsize': self.gapsize,
 			    'filmstrip_framenums': self.framenums,
 			    'filmstrip_created_at': datetime.datetime.now(),
-			    'f-rev': '2.5-b4'})
+			    'f-rev': qshot.__detailed_version__})
 
 		if not lazy:
 			self.main()
@@ -339,9 +339,9 @@ class CreateThumbnailFilmstrip(object):
 			self.frames = [f[0] for f in self.frames]
 		for w, h in ((320,180),):#(512,288),):#, (720,480)):
 			self.montage_result = filmstrip_montage(self.entry, w, h,
-			                                         self.frames,
-			                                         self.path_filmstrip,
-			                                         rotate=self.rotate)
+			                                        self.frames,
+			                                        self.path_filmstrip,
+			                                        rotate=self.rotate)
 			if not Path(self.montage_result).exists():
 				time.sleep(1)
 				LOG.debug('filmstrip - try again') # what the hell is this good for?

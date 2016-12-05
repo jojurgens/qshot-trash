@@ -1233,11 +1233,14 @@ class ViewBase(DragDropMixin):
 			return
 
 		first = selected[0]
-		# debug use only:
+
+		# roolbar debug use only:
 		try:
 			# misc debug data to use with tracebacks
-			_SELECTED = [x.sourcedata.get('ID', x.sourcedata.get('code')) for x in selected]
-			_CONTROLLER_NAME = self.CONTROLLER._name
+			_LOG_DEBUG_controller_name = self.CONTROLLER._name
+			if 'ID' in first['sourcedata']:
+				_LOG_DEBUG_selected_ID = first['sourcedata']['ID']
+				_LOG_DEBUG_selected = [x.sourcedata.get('ID', x.sourcedata.get('code')) for x in selected]
 		except:
 			pass
 

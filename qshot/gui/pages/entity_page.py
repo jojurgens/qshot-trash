@@ -580,6 +580,8 @@ class EntityPage(object):
 		raise Exception('DONT CALL THIS METHOD')
 
 	def reloadGrid (self, *args, **kwargs):
+		# 2.6.6 Grid reload BUG: `_current_filters` may not be set on page if it's a subtab.
+		# It is also set on GridLoader. This caused Take subtab to load ALL takes ever!
 		self.loadManager.reloadGrid(*args, **kwargs)
 
 	def loadGrid(self, *args, **kwargs):

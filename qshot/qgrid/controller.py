@@ -63,7 +63,10 @@ class Controller(QtCore.QObject):
 ##	__signal = lambda *x: x
 ##	__error  = lambda *x: x
 
-##	signal_load_called = QtCore.pyqtSignal(object, dict)
+	# Not in use anywhere:
+	signal_load_called = QtCore.pyqtSignal(object, dict)
+
+
 	signal_reload_no_limit_for_fucks_sake = QtCore.pyqtSignal()
 
 	if qshot.SIGCMD_FROM_VIEW:

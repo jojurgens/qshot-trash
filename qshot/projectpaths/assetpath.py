@@ -498,12 +498,12 @@ class AssetLook(AssetStepDir):
 			KeyError('_master #3738')
 		return self._apply_dict(files)
 
-	#@property
+	@property
 	def master(self):
 		f = MayaScene(u'{root}/look/dev/{code}_look.ma'.format(**self.__dict__))
 		return self._apply_dict(f)
 
-	#@property
+	@property
 	def published(self):
 		f = MayaScene(u'{root}/look/{code}_materials.ma'.format(**self.__dict__))
 		return self._apply_dict(f)

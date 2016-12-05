@@ -101,6 +101,7 @@ class ToolBar(tb3.ToolBar,
 		self.addSeparator()
 		for ac in self.exportMenu.actions:
 			self.addAction(ac)
+			
 
 	def add_items(self):
 		self.__debug('')

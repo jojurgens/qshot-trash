@@ -69,6 +69,14 @@ class GridLoader(object):
 		if SPLASH.VISIBLE:
 			SPLASH.showMessage('Loading data', True)
 
+		if filters in (None, qshot.NO_VALUE, qshot.NULL):
+			filters = {}
+			if self.DADDY.isSubTab() and self.DADDY.page_type=='Take':
+				# Grid reload BUG: `_current_filters` may not be set on page if it's a subtab.
+				# It is also set on GridLoader. This caused Take subtab to load ALL takes ever created!
+				raise Exception('Take subtab filter hack')
+				filters = self._current_filters
+
 		if filters == self._current_filters and not force:
 			# todo: make sure we're passing `force` when doing reload from gui
 			self._loadlog('filters havent changed- abort load')

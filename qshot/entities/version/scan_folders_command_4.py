@@ -129,17 +129,16 @@ def scan_versions_command(entities, steps=None, projectname='', execute=True, de
 			                 args['projectname'], args['steps'], args['shotnames']])
 		return commands
 
-# ['odd', 'anim,layout,light,vfx,comp,color2d,block', 'q001.0_s001.0']
-# odd anim,layout,light,vfx,comp,color2d,block q001.0_s001.0
+
 if __name__=='__main__':
-##	if 'qshot-2dev' in __file__:
-##		try:
-##			import qshot.gui.misc as misc
-##			misc.wingDebug()
-##		except:
-##			pass
-##	else:
-##		qshot.attach_rollbar(swallow_stdout=False)
+	if 'qshot-dev' in __file__:
+		try:
+			import qshot.lib.debug as debug
+			debug.wing()
+		except:
+			pass
+	#else:
+	#	qshot.attach_rollbar(swallow_stdout=False)
 
 	tm = time.time()
 	metadata = None

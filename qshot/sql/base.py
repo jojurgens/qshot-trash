@@ -795,16 +795,23 @@ class EntityBase(Base):
 	@sq.orm.reconstructor
 	def init_on_load(self):
 		super(EntityBase, self).init_on_load()
+		self._set_id()
+
+	__str__ = __repr__
+
+	def _set_id(self):
+		columns = self.columns()
 		self.ID = {'type': self.__tablename__, 'id': self.id}
-		if 'code' in self.columns():
+		if 'code' in columns:
 			self.ID['code'] = self.code
-		elif 'name' in self.columns():
+		if 'projectname' in columns:
+			self.ID['projectname'] = self.projectname
+		elif 'name' in columns:
 			self.ID['name'] = self.name
 
 	def __repr__(self):
 		return u"%s(code='%s', id=%s)"\
 	           % (self.__class__.__name__, self.code, self.id)
-
 	__str__ = __repr__
 
 ##	@property

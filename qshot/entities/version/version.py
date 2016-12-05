@@ -152,7 +152,8 @@ class FileSystemVersion(object):
 ##		#MUST_HAVE_PROXY = True
 ##		#ONE_IMSEQ_PER_TYPE = True
 
-		if not HAKKEBAKKE and step=='shoot':
+		if not HAKKEBAKKE and step=='shoot'\
+		   and 'knerten4/footage/takes' not in self.path_base:
 			version_numbers = extract_version_number(self.path_full, False)
 			if not isinstance(version_numbers, int):
 				if not version_numbers:

@@ -20,6 +20,7 @@ import qshot.icons2 as qicons
 import qshot
 #import qshot.api.note as api_note
 import qshot.apps.bug_report.ui.bug_report_ui as bug_report_ui
+import qshot.apps.bug_report.bug_report_scratch as bug_report_scratch
 
 ##if os.getenv('USERDOMAIN', os.getenv('DOMAIN', '')).lower() != 'qvisten':
 ##	import database_config
@@ -42,8 +43,17 @@ class MainWindow(qshot.qt.window.MainWindow, bug_report_ui.Ui_MainWindow):
 		self.built = False
 		self.popup = None
 		self.popup2	= None
+		self._gmailConnection = None
 		self.setWindowIcon(qicons.icons.bug.getQIcon())
 		self.raise_()
+		self.connectToGmail()
+
+	def connectToGmail(self):
+		self._gmailConnectionThread = bug_report_scratch.ConnectToGmailThread(self)
+		def onConnected(connection):
+			self._gmailConnection = connection
+		self._gmailConnectionThread.connected.connect(onConnected)
+		self._gmailConnectionThread.start()
 
 
 	def setupUi(self, parent):
@@ -56,13 +66,13 @@ class MainWindow(qshot.qt.window.MainWindow, bug_report_ui.Ui_MainWindow):
 		self.setValue(self.field_subject, subject)
 
 	def send(self):
-		import qshot.apps.bug_report.bug_report_scratch as bug_report_scratch
 		reload(bug_report_scratch)
 		bug_report_scratch.send(self)
 
 
 	def closeEvent(self, event):
 		self.settingsWrite()
+		self._gmailConnection.close()
 
 
 

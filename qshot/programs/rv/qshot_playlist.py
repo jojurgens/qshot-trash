@@ -26,16 +26,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			print 'force date as playback step with sequence'
 			STEP = 'date'#self.step
 
-		if BETA:
-			entities = api.find('Shot', sequence_id=[e['id'] for e in entities])
-			entities._SHITFUCK_ITER_HACK = True
-			entities.execute(True, 'get_playlist_from_shotlist')
-			entities.fetch_master_versions(STEP)
-		else:
-			entities = qshot.reader2.get_shots_in_sequences(
-			                                 entities, versions=True, step=STEP)
-			# 2.5.2 add tasks
-			qshot.reader2._fetch_linked_tasks('Shot', entities, inject=True)
+		entities = _fetch_version_data(entities, STEP, qshot)
 
 	# --------------------------------------------------------------------------
 	if any([e['entity_type']=='Take' for e in entities]):
@@ -161,12 +152,13 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 							audio_offset = version['audio_offset']
 
 
-				# Goddamn amateur hour HACK on Elias animatic.
-				# This has to be done in a better way. Seriously!
-				# dbconfig 2016
-				# Source mov may have different frame numbers than cut_in/out
-				if version['step'] == 'animatic' \
-				   and version['project']['code'] in ('elias','knerten4'):
+				# Knerten4/Elias etc - Goddamn amateur HACK. With some versions we want to use the version frame numbers,
+				# not the shot frame numbers. This is sometimes the case with animatics, for example
+				# Todo: dbconfig
+				if (version['step'] == 'animatic' \
+				   and version['project']['code'] in ('elias','knerten4'))\
+				   or (version['step'] == 'shoot' \
+				       and version['project']['code'] == 'knerten4'):
 					no_fucking_handles = True
 					audio = ''
 					audio_offset = 0
@@ -179,8 +171,9 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 					print 'hakkebakke animatic rvio hack'
 					source = '{path_root}/{path_base}'.format(**version.__dict__)%'mov'
 
-				elif version['step'] == 'shoot':
-					# another filthy solan hack
+				elif version['step'] == 'shoot'\
+				     and version['project']['technique'] == 'Stop Motion':
+					# Another filthy SM hack
 					import qshot.programs.dragon.paths as tpaths
 					#if BETA:
 					#	resolve_version_paths(version, 'proxy') # 2.4
@@ -306,6 +299,23 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 
 	return OPTIONS, playback_shots
 
+def _fetch_version_data(entities, STEP, qshot):
+	"""
+	Only parts of the version data are loaded on the shot page, so in order
+	to be able to play everything, we need to fetch more from the database
+	first."""
+	if BETA:
+		entities = api.find('Shot', sequence_id=[e['id'] for e in entities])
+		entities._SHITFUCK_ITER_HACK = True
+		entities.execute(True, 'get_playlist_from_shotlist')
+		entities.fetch_master_versions(STEP)
+	else:
+		entities = qshot.reader2.get_shots_in_sequences(
+		                                 entities, versions=True, step=STEP)
+		# 2.5.2 add tasks
+		qshot.reader2._fetch_linked_tasks('Shot', entities, inject=True)
+	return entities
+
 
 def _set_fps(cut, rv_options):
 	if 'fps' in cut:
@@ -366,16 +376,14 @@ def _set_handles(shot, version, options,
 		audio_offset -= head
 
 	elif play_range == 'handles':
-		handles_project = options['handle_length'].get(projectname,
-		                                               options['handle_length']['default'])
-		#if handles_project:
-		handles = handles_project.get(version['step'],
-		                              handles_project.get('default'))
-		handles = handles[0]
+		if projectname in options['handle_length']:
+			handles = options['handle_length'][projectname]['default']
+		else:
+			handles = options['handle_length']['default']
 
 		audio_offset -= cut_in - version['source_in'] # i THINK this works
-		cut_in -= handles
-		cut_out += handles
+		cut_in -= handles[0]
+		cut_out += handles[1]
 
 	elif cut_in and version['source_in']:
 		audio_offset -= (cut_in - version['source_in'])
