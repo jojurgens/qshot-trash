@@ -197,7 +197,7 @@ class _AssetPathBase(Path):
 		imseqs = imseq.extract_sequences(files)
 		return imseqs
 
-	def _handle_error(self, exception_type, message, level=''):	
+	def _handle_error(self, exception_type, message, level=''):
 		level = level or self.error_level
 		if level == 'strict':
 			raise exception_type(message)
@@ -213,7 +213,7 @@ class _AssetPathBase(Path):
 
 
 class AssetPath(_AssetPathBase):
-	is_dir, is_file = True, False	
+	is_dir, is_file = True, False
 	is_master, is_public = False, False
 	def __getattr__(self, key):
 		if key=='dev':
@@ -347,7 +347,7 @@ class Image(Path):
 	is_dir, is_file = False, True
 	is_master, is_public = False, False
 	pass
-	
+
 
 class MayaScene(_MayaScene):
 	is_dir, is_file = False, True
@@ -383,7 +383,7 @@ class MayaScene(_MayaScene):
 			pass
 		return self
 
-def _handle_error(self, exception_type, message, level=''):	
+def _handle_error(self, exception_type, message, level=''):
 	level = level or self.error_level
 	if level == 'strict':
 		raise exception_type(message)
@@ -506,12 +506,12 @@ class AssetLook(AssetStepDir):
 			KeyError('_master #3738')
 		return self._apply_dict(files)
 
-	#@property
+	@property
 	def master(self):
 		f = MayaScene('{root}/look/dev/{code}_look.ma'.format(**self.__dict__))
 		return self._apply_dict(f)
 
-	#@property
+	@property
 	def published(self):
 		f = MayaScene('{root}/look/{code}_materials.ma'.format(**self.__dict__))
 		return self._apply_dict(f)
@@ -596,7 +596,7 @@ def assetdir(project, asset, step='', db=True):
 	return path
 
 def get_all(project, asset, steps=None, flatten=True, qshot_gui_hack=False):
-	# Very hacky. 	
+	# Very hacky.
 	#``flatten`` arg will be removed; page.load() is using it
 	steps = steps or ['design','model','look','rig']
 	assdir = assetdir(project, asset)
@@ -613,7 +613,7 @@ def get_all(project, asset, steps=None, flatten=True, qshot_gui_hack=False):
 	    'rig.dirs':      assdir.rig.default_dirs(),
 	    'rig.files':     assdir.rig.default_files()
 	}
-	    
+
 	if flatten:
 		flat = []
 		for x in paths.values():
@@ -645,7 +645,7 @@ def get_all(project, asset, steps=None, flatten=True, qshot_gui_hack=False):
 				    'obj': f})
 				if f.isfile:
 					data[-1]['file_type'] = f.ext[1:]
-					
+
 			return data
 		return flat
 	else:
@@ -660,15 +660,15 @@ def get_all(project, asset, steps=None, flatten=True, qshot_gui_hack=False):
 	return paths
 
 
-def create_default_files(project, entities, steps, create_dirs='NA', 
+def create_default_files(project, entities, steps, create_dirs='NA',
                          create_master_files='NA', create_public_files='NA'):
 	result = {'exists': [],
 	          'created': []}
 	for entity in entities:
 		paths = get_all(project, entity, steps, flatten=False)
-		for step in steps:		
+		for step in steps:
 			for f in paths[step]:
-				if f.exists():					
+				if f.exists():
 					result['exists'].append(f)
 				else:
 					f.create()

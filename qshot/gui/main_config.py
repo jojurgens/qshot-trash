@@ -122,14 +122,6 @@ class Config(DictMixin):
 			settings['last_version_used'] = qshot.__version__.split(' ')[0]
 
 
-
-
-
-		settings.pop('initial_page', None)
-
-
-
-
 		settings.pop('gridDefaults', None)
 		settings.pop('restore_defaults', None)
 

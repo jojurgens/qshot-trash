@@ -50,7 +50,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			warnings.warn(repr(err))
 			tm = time.time()
 			rollbar = qshot.get_rollbar()
-			rollbar.report_message('NotePage sig_note_filters_changed2', 'warning',
+			rollbar.report_message('warning: self.toolBar.sig_note_filters_changed.connect failed',
+			                       'warning',
 				                   payload_data = {'PAYLOAD': 123,'PAYLOAD2':3939},
 				                   extra_data = self._debug_info(detailed=True))
 			print 'RULLEBAR', round(time.time()-tm, 3)
