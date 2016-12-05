@@ -268,7 +268,8 @@ class GridLoader(object):
 			print 'loadProgressive '+entity_type+' TOTAL', time.time()-TM
 
 	def _instaLoadTasks(self):
-		"""	Get tasks right away if sorting or grouping by tasks
+		"""
+		Get tasks right away if sorting or grouping by tasks
 		Tasks are USUALLY loaded after main entity data, but if user is
 		sorting or grouping by a task column, we need it right away"""
 		#grouping, sorting = self.parent.CONTROLLER.grouping(), "parent.CONTROLLER.sorting()"
@@ -276,9 +277,9 @@ class GridLoader(object):
 		if self.projectname in cnf.NO_TASKS:
 			return None
 
-		grouping = self.DADDY.CONTROLLER.grouping()
-		grouping, sorting = self.CONTROLLER.savedSettings.grouping(), "self.CONTROLLER.sorting()"
-		if grouping and any([c.startswith('task') for c in grouping['columns']]):
+		# grouping 2017
+		grouping = self.DADDY.CONTROLLER.savedSettings.grouping()
+		if grouping and any([c['column'].startswith('task') for c in grouping]):
 			return True
 		return False
 
@@ -357,8 +358,6 @@ class GridLoader(object):
 		projectname = self.projectname
 		if projectname == 'Qvisten':
 			projectname = 'Qvisten Assets'
-		#if projectname == 'Qvisten':
-		#	projectname = 'All'
 		if self.pageType=='Take':
 			import qshot.scratch as scratch
 			if CONFIG.debug['reload_take_find']:

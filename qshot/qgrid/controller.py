@@ -110,7 +110,7 @@ class Controller(QtCore.QObject):
 		         acceptDropXXX = False,
 		         enableDragXXX =  False,
 		         enableGrouping = QCONFIG.VIEW_GROUPING,
-		         grouping_NEW_CONFIG = None,
+		         #grouping2017 = None,# grouping 2017
 		         defaultGrouping = None,
 		         thumbnailRatio = 1,
 
@@ -191,7 +191,7 @@ class Controller(QtCore.QObject):
 			'hasCards':   True,
 			'hasBoxes':   True,
 			'enableGrouping':  enableGrouping,
-			'grouping2016': grouping_NEW_CONFIG,
+			#'grouping2016': grouping_NEW_CONFIG,# grouping 2017
 			'defaultGrouping': defaultGrouping,
 			'sortable':   False,
 			'editable':   None,
@@ -514,9 +514,6 @@ class Controller(QtCore.QObject):
 
 		self.DATA = self._setupData(data, inject=inject, **DEPRECATE_KWARGS)
 
-##		if data is not self.DATA.sourceData:
-##			print 'WARNING 9856: Controller data mismatch'
-
 		self.__debug('Controller.updateView > self.refreshModel(**%s)'%DEPRECATE_KWARGS)
 		self.refreshModel(caller=caller, **DEPRECATE_KWARGS)
 
@@ -677,14 +674,14 @@ class Controller(QtCore.QObject):
 	def refreshGrouping(self): # 2016-11
 		grouping = self.savedSettings.grouping()
 		if not grouping:
-			grouping = self.MODEL.modelGroupBy
-		if not grouping:
+			if self.MODEL.modelGroupBy:# grouping 2017
+				raise Exception('modelGroupBy')
 			return
 		self.setGroupingNEW(grouping, 'refreshGrouping')
 
 
-	def setGroupingNEW(self, grouping_NEW_CONFIG, caller=''):
-		return compat.setGroupingNEW(self, grouping_NEW_CONFIG, caller)
+	def setGroupingNEW(self, grouping2017, caller=''):# grouping 2017
+		return compat.setGroupingNEW(self, grouping2017, caller)
 
 
 	def __settings(self):pass

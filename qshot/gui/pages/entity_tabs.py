@@ -722,8 +722,8 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		         page_type,
 		         parent_page_config,
 		         initialView = 'boxView',
+	             defaultGrouping = None, # grouping2017
 		         sortBy = '',
-		         grouping_NEW_CONFIG = '',
 	             MEGA = None,
 		         toolbar_module = None):
 		# DEBUG 2016-02-20: all the derrived classes only pass parent, page_type,
@@ -763,7 +763,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			'main_area_tabs': False,
 			'gridConfig':{
 				'sortBy': sortBy,
-				'grouping_NEW_CONFIG': grouping_NEW_CONFIG,
+				'defaultGrouping': defaultGrouping, # grouping2017
 				'columnWidth_overrideShitbang': {
 				    'thumbnail': 50
 				}}

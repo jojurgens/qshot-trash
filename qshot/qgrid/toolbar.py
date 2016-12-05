@@ -52,7 +52,9 @@ class ViewButtonsController(QtCore.QObject):
 			                          viewController.gridView)
 			butts['setGrouping'].setMenu(menu)
 
-			menu.sig_setGrouping.connect(    lambda colName: viewController.setGroupingNEW(colName))
+			# grouping 2017
+			menu.sig_setGrouping.connect(
+			    lambda colName: viewController.setGroupingNEW(colName, caller='toolbar.menu.sig_setGrouping'))
 			menu.sig_setTaskGrouping.connect(lambda step, what: viewController.setTaskGrouping(step, what))
 			menu.sig_setGroupingOff.connect( lambda *x: viewController.setGroupingNEW('turnOffMotherFucker'))
 			menu.sig_expandGroups.connect(   lambda *x: viewController.gridView.expandGroups(*x))

@@ -416,10 +416,10 @@ class GroupingMenu(BaseMenu):
 		for act in self.actions.values():
 			act.setChecked(False)
 		grouping = self.VIEW.CONTROLLER.savedSettings.grouping()
-		if grouping: # needs reworking for multigrouping
-			for colname in grouping['columns']:
-				if colname in self.actions:
-					self.actions[colname].setChecked(True)
+		if grouping:
+			for entry in grouping: # grouping2017
+				if entry['column'] in self.actions:
+					self.actions[entry['column']].setChecked(True)
 
 
 def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,

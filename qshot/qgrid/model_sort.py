@@ -39,12 +39,9 @@ if 1:
 				self.modelGroupBy = None
 
 		if self.modelGroupBy:
-			# 2014-08-16 grouping
 			if isinstance(self.modelGroupBy, basestring):
-				#print 'WARNING: Model.sort - deprecated config style'
-				GROUP_COLNAME = self.modelGroupBy # deprecated config style
-			else:
-				GROUP_COLNAME = self.modelGroupBy['columns'][0]
+				raise TypeError("isinstance(self.modelGroupBy, basestring)") # grouping2017
+			GROUP_COLNAME = self.modelGroupBy[0]['column'] # grouping2017
 
 			for i, row in enumerate(self.DATA):
 ##				try: print 'a', i, row.code.value, '-', row.cut_duration.value
@@ -115,9 +112,8 @@ if 1:
 	def setupModelData_addGroupRow(self, groupValue, groupSortValue, count,
 	                               columnNames, parents, ROWDATA):
 		if isinstance(self.modelGroupBy, basestring):
-			GROUP_COLNAME = self.modelGroupBy
-		else:
-			GROUP_COLNAME = self.modelGroupBy['columns'][0]
+			raise TypeError("isinstance(self.modelGroupBy, basestring)")  # grouping2017
+		GROUP_COLNAME = self.modelGroupBy[0]['column'] # grouping2017
 
 		frames_seconds, frames, seconds = _groupHeader_calculateLength(columnNames, ROWDATA) # groupColSummary
 
