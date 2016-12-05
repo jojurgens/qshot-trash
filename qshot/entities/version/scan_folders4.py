@@ -690,8 +690,8 @@ def save_versions(projectdir,
 			elif not db_version.oldest \
 			     or (v.dates['oldest'].strftime('%Y-%m-%d %H.%M.%S')\
 			         != db_version.oldest.strftime('%Y-%m-%d %H.%M.%S')):
-				UPDATES.append(('oldest', v.dates['oldest']))
 				db_version.oldest = v.dates['oldest']
+				UPDATES.append(('oldest', v.dates['oldest']))
 
 		if 'solan2' not in v.path_base:
 			if v.render_passes:

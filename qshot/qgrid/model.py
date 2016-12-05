@@ -283,9 +283,11 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			item = self.rootItem
 		#-----------------------------------------------------------------------
 
-		data = item.data(colNum)
+		cell = item.data(colNum)
+		_LOG_DEBUG_data = getattr(cell, '_rowSourceData', {}) # rollbar
+		_LOG_DEBUG_ID = _LOG_DEBUG_data.get('ID') # rollbar
 
-		if not data:
+		if not cell:
 			if role == Qt.DisplayRole:
 				return '...'
 			if role == Qt.EditRole:
@@ -297,31 +299,30 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			if guiConfig.fancy_tooltip2:
 				self.areaTip.showItemTip(self.VIEW, index)
 			elif guiConfig.fancy_tooltip2:
-				if data._columnConfig['showTooltip']:
-					return data['tooltip']
-			elif data['tooltip']:
-				return data['tooltip']
+				if cell._columnConfig['showTooltip']:
+					return cell['tooltip']
+			elif cell['tooltip']:
+				return cell['tooltip']
 			else:
 				return ''
 
 		if role == Qt.DisplayRole:
 			# The actual text that will be shown in the field
 			try:
-				colConfig = data._columnConfig
+				colConfig = cell._columnConfig
 			except:
 				colConfig = None
 			if colConfig:
 				if colConfig['code']=='thumbnail':
 					# rollbar
-					wtf_columnConfig =  colConfig.__dict__
-					wtf_id = data._rowSourceData.get("ID")
-					wtf_data = data._rowSourceData
+					_LOG_DEBUG_columnConfig =  colConfig.__dict__
+					_LOG_DEBUG_data         = getattr(cell, '_rowSourceData', {})
 					print Exception('Model.data() trying to get thumbnail value')
-			return data['value_display']
+			return cell['value_display']
 
 		if role == Qt.EditRole:
 			# The data to show when editing the field
-			return data.get('value_edit', data.get('value'))
+			return cell.get('value_edit', cell.get('value'))
 
 		return None
 

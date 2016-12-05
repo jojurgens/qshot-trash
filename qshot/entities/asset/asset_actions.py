@@ -412,6 +412,8 @@ def taskmenu_asset_commands__doThatShit(self, operation, selectedRows=None):
 
 	if operation == 'open':
 		masterfile = asspath.master
+		if not isinstance(masterfile, basestring):
+			print masterfile # https://rollbar.com/Svinehuset/Qshot/items/1855/
 		if not masterfile.exists():
 			QtGui.QMessageBox.critical(self.parent(),
 			                'Error' + ['',' d231'][CONFIG.LOCATE],

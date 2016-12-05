@@ -554,7 +554,8 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	def load(self, filters=None, clear=True, force=False, inject=None,
 	         maintain_selection=True, caller='EntityPage', **kwargs):
 		self.__log.critical("%s.load() - caller: %s" % (self.__class__.__name__, caller))
-		self.CONTROLLER.signal_load_called.emit(self, filters or {})
+		# Not in use anywhere:
+		## self.CONTROLLER.signal_load_called.emit(self, filters or {})
 		self._current_filters = filters
 		if hasattr(self, 'step'):
 			self.GRID.STEPSTEPSTEP = self.step
@@ -568,6 +569,8 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		self.widget.setCursor(Qt.ArrowCursor)
 
 	def reloadGrid(self, *args, **kwargs):
+		# Grid reload BUG: `_current_filters` may not be set on page if it's a subtab.
+		# It is also set on GridLoader. This caused Take subtab to load ALL takes ever!
 		self.load(self._current_filters, force=True)
 
 	def _onDataLoaded(self, sourceData):

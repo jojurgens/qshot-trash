@@ -1,5 +1,4 @@
-import time
-import warnings
+import time, warnings
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
@@ -50,8 +49,13 @@ class GridLoader(object):
 			SPLASH.showMessage('Loading data', True)
 		self.LOAD_ID = LOAD_ID or time.time() # eh...
 
-		if filters in (None, qshot.NO_VALUE):
+		if filters in (None, qshot.NO_VALUE, qshot.NULL):
 			filters = {}
+			if self.DADDY.isSubTab() and self.DADDY.page_type=='Take':
+				# Grid reload BUG: `_current_filters` may not be set on page if it's a subtab.
+				# It is also set on GridLoader. This caused Take subtab to load ALL takes ever created!
+				warnings.warn('Take subtab filter hack')
+				filters = self._current_filters
 
 ##		if self.auto_load and not filters:
 ##			# hack to ensure that this is only touched once, even if the changed

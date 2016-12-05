@@ -8,14 +8,13 @@ released:2016-11-07
 2.6.5
 ========
 
-
 * Singleclick checkboxes
 * Funky CarlosWindow - annotated thumbnails
 * TinyBoard works with Solan 3 - updated weeks schedule
 * Restart warning when new version
 * GroupColSummary (frames, seconds, biddays, etc)
 * Completely removed Quicktime support
-* WATER scan/playback
+* Added Water/AnimCache scan/playback
 * Hacky add water to Exdplorer, FolderMenu
 
 **Solan 3**
@@ -39,6 +38,7 @@ released:2016-11-07
 
 **Fixes**
 * Make Asset column copyable
+* Knerten takes playback hack
 * Tags
   Fix update of cached tags; refresh tag combo; CheckBoxCombo.clear()
   Use clearable checkBoCombo for tags; api support is/is_not
@@ -59,6 +59,9 @@ released:2016-11-07
 * Use project's fps when extracting filmstrip from movie
 * SQL: Stupid _validate_int was totally wrong
 * QGRID: Group summary alignment
+* Deprecate Controller.signal_load_called
+* `_current_filters` may not be set on page if it's a subtab (reloading takes).
+* Scan folders: compare newest/oldest as strings, not dates (hack)
 
 **Behind the scenes**
 * QPATH - store scandir.DirEntry on Path object
@@ -88,6 +91,10 @@ released:2016-11-07
 * Shot.assets group summary
 * SQL added Shot.sched_light_time
 * Shot columns: Hide lots of columns (schedule etc) on Solan3
+* Knerten playback hack
+* Compare version dates by string, not datetime
+* FilmStrip: Not +1 on mov (???), fetch versions by id, dont use stupid resolve
+* Moved some scan_folders commands (not in use) to scan_folders_tools.py
 
 
 3.0-beta18
@@ -101,11 +108,9 @@ released:2016-11-07
   Added _get_shots()
   Moved/renamed _add_batch_entry()
   Renamed total_hours to total_task_hours/total_user_hours
-
   Added apps.schedule.tools - Shitty export csv/excel of seq tasks, 
                               added shot_tasks/asset_tasks() methods
-  
-  Tripletex dump CSV, TaskList.shot_tasks(), asset_tasks()
+    Tripletex dump CSV, TaskList.shot_tasks(), asset_tasks()
   days_adjust, cleaning
   Manually merge Task model updates; _validate_float()
   anim bid days/sec per day

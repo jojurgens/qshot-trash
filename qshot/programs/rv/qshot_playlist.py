@@ -151,8 +151,8 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 							audio_offset = version['audio_offset']
 
 
-				# Goddamn amateur HACK - with some versions we want to use the version frame numbers, not the shot frame numbers.
-				# This is sometimes the case with animatics, for example
+				# Knerten4/Elias etc - Goddamn amateur HACK. With some versions we want to use the version frame numbers,
+				# not the shot frame numbers. This is sometimes the case with animatics, for example
 				# Todo: dbconfig
 				if (version['step'] == 'animatic' \
 				   and version['project']['code'] in ('elias','knerten4'))\
@@ -372,16 +372,14 @@ def _set_handles(shot, version, options,
 		audio_offset -= head
 
 	elif play_range == 'handles':
-		handles_project = options['handle_length'].get(projectname,
-		                                               options['handle_length']['default'])
-		#if handles_project:
-		handles = handles_project.get(version['step'],
-		                              handles_project.get('default'))
-		handles = handles[0]
+		if projectname in options['handle_length']:
+			handles = options['handle_length'][projectname]['default']
+		else:
+			handles = options['handle_length']['default']
 
 		audio_offset -= cut_in - version['source_in'] # i THINK this works
-		cut_in -= handles
-		cut_out += handles
+		cut_in -= handles[0]
+		cut_out += handles[1]
 
 	elif cut_in and version['source_in']:
 		audio_offset -= (cut_in - version['source_in'])
