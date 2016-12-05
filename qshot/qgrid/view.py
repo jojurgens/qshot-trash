@@ -34,6 +34,7 @@ import _import_modules as CONFIG
 import qshot.config as qshotConfig
 from qshot.lib.dicts import sdict
 import qshot._shameful_hacks as shame
+import qshot._compat as compat
 import delegates
 from model import TreeModel
 import columns as _columns
@@ -1481,6 +1482,9 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		self.viewport().setMouseTracking(True) # delegate hover?
 		#self.setAttribute(Qt.WA_AlwaysShowToolTips)
 
+		self.collapsed.connect(self.onCollapse)
+		self.expanded.connect(self.onExpand)
+
 ##		self.setStyleSheet('QTreeView{show-decoration-selected: 0}')
 ##		self.setStyleSheet('QTreeView{outline: 0}')
 ##
@@ -1507,6 +1511,13 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 ##		        }
 ##		        """)
 
+	def onCollapse(self, index):
+		reload(compat)
+		compat.grid_onCollapse(self, index)
+
+	def onExpand(self, index):
+		reload(compat)
+		compat.grid_onExpand(self, index)
 
 	def setDefaults(self):
 		self.__debug('')
