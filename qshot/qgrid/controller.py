@@ -272,7 +272,7 @@ class Controller(QtCore.QObject):
 			self.MODEL.VIEW = self.gridView
 
 ##		# todo: data is set in different ways when doing initial construction and
-##		# updating later, so silly grouping shit has to happen in tow places
+##		# updating later, so silly grouping shit has to happen in two places
 ##		if QCONFIG.VIEW_GROUPING:
 ##			grouping = self.savedSettings.grouping()
 ##			if grouping:
@@ -336,7 +336,7 @@ class Controller(QtCore.QObject):
 			sortConfig = self.getSort(),
 			darkScheme = True, # fix!
 			caller = caller,
-			GROUPING_2015 = self.savedSettings.grouping()
+			GROUPING_2015 = self.savedSettings.grouping() # whats this shit
 		)
 
 		model.DATA_EDITED.connect(lambda *x:

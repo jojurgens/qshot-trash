@@ -9,16 +9,21 @@ class SavedSettings(object):
 
 	def __init__(self, parent):
 		self.DADDY = parent
-		for k in ('columnOrder','columnsHidden','columnsHidden',
-		          'columnsVisible', 'sort',
-		          'grouping2017','sort2016', 'currentView'):
-			setattr(self, k, None)
-		for k in ('columnsWidth',):
-			setattr(self, k, {})
-		for k in ('selected',):
-			setattr(self, k, [])
-		self.appliedDefaultGrouping = 0
-		self.savedSettings()
+		for k, default in (['columnOrder',    None],
+		                   ['columnsHidden',  None],
+		                   ['columnsHidden',  None],
+		                   ['columnsVisible', None],
+		                   ['currentView',    None],
+		                   ['grouping2017',   None],
+		                   ['defaultGrouping',None],
+		                   ['defaultSorting',None],
+		                   ['sort2016',       None],
+		                   ['columnsWidth',   {}],
+		                   ['selected',       []],
+		                   ['appliedDefaultGrouping', 0]):
+			setattr(self, k, default)
+		settings = self.savedSettings()
+		self.__dict__.update(settings)
 
 
 	def __getitem__(self, key):
@@ -51,7 +56,7 @@ class SavedSettings(object):
 		settings['columnsHidden']   = h.list_unique(settings.get('columnsHidden', []))
 		settings['columnsVisible']  = h.list_unique(settings.get('columnsVisible', []))
 
-		# grouping2017 ---------------------------------------------------------
+# grouping2017 -----------------------------------------------------------------
 		settings.setdefault('columnsWidth', {})# grouping2017
 		settings.setdefault('grouping2017', {})# grouping2017
 
@@ -64,10 +69,9 @@ class SavedSettings(object):
 		if settings['grouping2017'] \
 		   and isinstance(settings['grouping2017'], basestring):
 			settings['grouping2017'] = _makeGroupingConfig(self, settings['grouping2017'])
-		# /end grouping2017 ----------------------------------------------------
+# /end grouping2017 ------------------------------------------------------------
 
 		self._log('Read settings in %s seconds' % round(time.time()-tm, 3))
-		self.__dict__.update(settings)
 		return settings
 
 
@@ -83,7 +87,7 @@ class SavedSettings(object):
 		                              'Restart Qshot to see changes',
 		                              QtGui.QMessageBox.Ok)
 
-	# grouping2017 -------------------------------------------------------------
+# grouping2017 -----------------------------------------------------------------
 	def grouping(self):
 		return self.get('grouping2017', [])
 
@@ -103,7 +107,7 @@ class SavedSettings(object):
 
 	def clearGrouping(self):
 		self.grouping2017 = None
-	# /end grouping2017 --------------------------------------------------------
+# /end grouping2017 ------------------------------------------------------------
 
 	def save(self): # move to qtlib_window
 		self._log('write settings to views:'+self.DADDY.name)
@@ -121,8 +125,9 @@ class SavedSettings(object):
 
 		columnsWidth_current = self.DADDY.gridView.getColumnWidths().items()
 		columnsWidth_current = dict((k,v) for k,v in columnsWidth_current if v>0)
-		columnsWidth_saved = self.DADDY.savedSettings.get('columnsWidth', {})
+		columnsWidth_saved = self.columnsWidth
 		columnsWidth_saved.update(columnsWidth_current)
+
 		for col in self.DADDY.COLUMNS:
 			if col.saveWidthMinimum \
 		       and columnsWidth_saved.get(col.code, 9999)<col.saveWidthMinimum:
@@ -153,7 +158,7 @@ class SavedSettings(object):
 def setGroupingNEW(self, grouping2017, caller):
 	#caller += 'Ctr.setGroupingNEW > '
 	if not self.gridView:
-		# This may be called by viewManager during build, at which point
+		# This may be called by viewManager while gui is being built, at which point
 		# view doesnt exist yet
 		return
 	if self.viewManager.currentViewType in ('cardView', 'boxView'):
@@ -184,6 +189,8 @@ def _makeGroupingConfig(self, grouping2017):
 	else:
 		raise TypeError('grouping2017')
 # end grouping2017 -------------------------------------------------------------
+
+
 
 def doGroupColSummary(columnNames, ROWDATA, columnList=None):
 	result = {}
