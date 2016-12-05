@@ -85,13 +85,6 @@ class GridLoader(object):
 		                            'text_search': u''}:
 			raise qshot.FilterError('self.DADDY.clear')
 			self.DADDY.clear()
-			return
-
-		# Save current row selection and clear grid and subtabs
-		self._beforeLoad(clear=clear,
-		                 maintain_selection = maintain_selection,
-		                 clear_subtabs = clear_subtabs,
-		                 select_rows = select_rows)
 
 		# SEQ TASKS 2.6.5
 		"""
@@ -103,12 +96,25 @@ class GridLoader(object):
 				else:
 					entity_list2 = self.GET_FUCKSHIT(filters)
 		"""
+		# 2.6.6
+		"""
+			seq_has_tasks = self.APP.dbconfig.get_projects_with('sequence_has_tasks', True)
+			if self.projectname in seq_has_tasks: # dbconfig
+				# bug 8986: Sequence task query is very slow if the sequences have no tasks! 2014-05-02
+				entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])#, 'versions'
+		"""
+
+
+		# Save current row selection and clear grid and subtabs
+		self._beforeLoad(clear=clear,
+		                 maintain_selection = maintain_selection,
+		                 clear_subtabs = clear_subtabs,
+		                 select_rows = select_rows)
 		CONFIG.debug['load_time_total'] = time.time()
 
 		if filters in (None, qshot.NO_VALUE, qshot.NULL):
 			warnings.warn('load: filters=qshot.NO_VALUE')
 			raise qshot.FilterError('load: filters=qshot.NO_VALUE')
-			return
 
 		if self.pageType in ('Asset', 'Shot'): # , 'Sequence'
 			if not filters\
@@ -122,15 +128,6 @@ class GridLoader(object):
 			                        caller = caller,
 			                        load_secret = load_secret,
 			                        loadObject = loadObject)
-
-			# 2.6.6
-			"""
-				seq_has_tasks = self.APP.dbconfig.get_projects_with('sequence_has_tasks', True)
-				if self.projectname in seq_has_tasks: # dbconfig
-					# bug 8986: Sequence task query is very slow if the sequences have no tasks! 2014-05-02
-					entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])#, 'versions'
-			"""
-
 		else:
 			TITS = _TM()
 			entity_list = self.GET_FUCKSHIT(filters,

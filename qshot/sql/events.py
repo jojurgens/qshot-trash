@@ -47,9 +47,10 @@ from base import DeclarativeBase, RequiredFieldMissing
 from events_record import EventLog
 
 NO_EVENTS2 = os.getenv('QSHOT_SQLITE') is not None
-PRINT_EVENTS = False
-COUNT_NOTES = False
-RAISE_HELL = True
+_PRINT_EVENTS = False
+_COUNT_NOTES = False
+_RAISE_HELL = True
+_FORCE_PROJECT = False
 
 
 def get_user():
@@ -82,7 +83,7 @@ def before_update(mapper, connection, target):
 	if hasattr(target, '__TASK__CHANGED_NOTES__'):
 		set_count_notes(target)
 
-	if COUNT_NOTES:
+	if _COUNT_NOTES:
 		if hasattr(target, '__BEFORE_UPDATE__'):
 			#for func, args in target.__BEFORE_UPDATE__:
 			func, args = target.__BEFORE_UPDATE__
@@ -176,17 +177,17 @@ def before_insert(mapper, connection, target):
 	# ``RequiredFieldMissing`` is raised.
 	if 'project_id' in columnnames and not target.__tablename__=='Project'\
 	   and not target.project \
-	   and target._force_project:
+	   and target._force_project and _FORCE_PROJECT:
 		raise RequiredFieldMissing("%s: 'project' not set" % target)
 
 	if target.__tablename__=='Task':
 		# todo: need this on all not_null columns
 		if target.usernames is None:
-			##if RAISE_HELL:
+			##if _RAISE_HELL:
 			##	raise qshot.FUCK_THIS_SHIT("target.usernames = ''")
 			target.usernames = ''
 		if target.status is None:
-			##if RAISE_HELL:
+			##if _RAISE_HELL:
 			##	raise qshot.FUCK_THIS_SHIT("target.status = ''")
 			target.status = ''
 
@@ -225,7 +226,7 @@ def set_(target, new_value, old_value, initiator):
 	import qshot.sql.model as m
 
 	if isinstance(initiator, str):
-		if RAISE_HELL:
+		if _RAISE_HELL:
 			raise TypeError('key = initiator')
 	else:
 		key = initiator.key
@@ -238,7 +239,7 @@ def set_(target, new_value, old_value, initiator):
 ##	hist = inspect(target).attrs.code.history
 
 
-	if COUNT_NOTES:
+	if _COUNT_NOTES:
 		# Do this regardless of whether NO_EVENTS2 is True
 		# Todo: Check if this actually has any effect when events are off
 		if target.__tablename__ == 'Note'\
@@ -262,13 +263,13 @@ def set_(target, new_value, old_value, initiator):
 ##			target.link_type = (None,'Shot')[new_value is not None]
 
 	# Don't store events for auditing attributes
-	# deprecate: this is already set on columns
+	# TODO: Why is set_() called on these? They alread have no_events=True
 	if key in ('created_by', 'created_at', 'created_by_str', 'id',
 	           'updated_by', 'updated_by_str', 'updated_at'): # retired
-		if RAISE_HELL:
+		if _RAISE_HELL:
 			raise qshot.FUCK_THIS_SHIT('auditing attributes')
+		##print 'no events on', target, key
 		return new_value
-	#return new_value
 
 	# Skip certain default values when creating new booobers
 	if creating_new_record and key == 'retired':
@@ -279,20 +280,20 @@ def set_(target, new_value, old_value, initiator):
 		if target.__tablename__=='Task':
 			if key in ('usernames', 'status'):
 				new_value = ''
-			if RAISE_HELL:
-				raise qshot.FUCK_THIS_SHIT('bah')
+			##if _RAISE_HELL:
+			##	raise qshot.FUCK_THIS_SHIT('bah')
 
 	if old_value.__class__.__name__== 'symbol': # huh?
 		old_value = None
 
 	if isinstance(old_value, str): #
 		# ahem - is this something we want?
-		if RAISE_HELL:
+		if _RAISE_HELL:
 			qshot.FUCK_THIS_SHIT('isinstance(old_value, str)')
 		old_value = unicode(old_value, 'latin1')
 
 	if isinstance(new_value, str):
-		if RAISE_HELL:
+		if _RAISE_HELL:
 			qshot.FUCK_THIS_SHIT('isinstance(new_value, str)')
 		new_value = unicode(new_value, 'latin1')
 
@@ -309,7 +310,7 @@ def set_(target, new_value, old_value, initiator):
 
 	if not NO_EVENTS2:
 		event = eventlog_entry(target, key, 'update', old_value, new_value)
-		if PRINT_EVENTS:
+		if _PRINT_EVENTS:
 			try:
 				print event.description
 			except:
@@ -813,6 +814,8 @@ def _install_table_events(TABLES):
 				_install_event(col, 'set', set_)
 				if _APPEND_EVENT:
 					_install_event(col, 'append', _append)
+##			else:
+##				print 'No events on %s.%s' % (cls,k)
 
 import __main__
 if not getattr(__main__, 'CREATING_DATABASE', False):

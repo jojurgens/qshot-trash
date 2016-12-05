@@ -1094,10 +1094,11 @@ class EntityList(_List_BaseClass, _basebase):
 		if isinstance(query, bool) or isinstance(expire, basestring):
 			raise TypeError('expire/query')
 
-		if self._queryset.args['joinedload']==_qshot.NO_VALUE:
-			self._queryset.args['joinedload'] = False # breakpoint
+		joinedload = self._queryset.args.get('joinedload')
+		if joinedload==_qshot.NO_VALUE:
+			raise Exception("self._queryset.args['joinedload'] = _qshot.NO_VALUE")
 
-		if self._queryset.args['joinedload']:
+		if joinedload:
 			raise QueryError('Queries that have joinedload can only be executed through SqlALchemy')
 
 	# silly helper methods

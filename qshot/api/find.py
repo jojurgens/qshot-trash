@@ -159,8 +159,6 @@ def _return_entitylist(entity_type, queryset,
 
 	import entitylist as entitylist # avoid circular import
 	queryresult_class = entitylist._get_class(entity_type)
-	if load_id:
-		load_id
 	result = queryresult_class(queryset, initial_args, columns,
 	                           load_id, extract_thumbnails)
 	return result

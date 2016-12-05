@@ -64,6 +64,7 @@ class QuerySet(object):
 		_print_locals = dict((k,v) for k,v in locals().items() if k!='self')
 		self.__print_at_beginning(**_print_locals)
 		#-----------------------------------------------------------------------
+
 		CLS = self.table = m.TABLES[entity_type]
 		self._query_name = query_name or caller
 		query_magic = query_magic or {}
@@ -85,14 +86,11 @@ class QuerySet(object):
 			# hacky StopMotion arguments, for example - so deepcopy it to preserve the original
 			conditions = deepcopy(conditions)
 
-		self.args = locals().copy()
+		self.args = dict((k,v) for k,v in locals().items() if v is not None)
 		self.args['include_ids'] = []
 		del(self.args['self'])
 		self._result, self._rows, self._size_total, self._size = None, None, None, None
 		self.entity_type = entity_type
-
-		if PRINT or CONFIG2.print_calls['api.query/args']:
-			print 'query.QuerySet(**%s)' % pprint.pformat(self.args)
 
 		# FANCYFILTERS TO CONDITIONS -------------------------------------------
 		joins, joins2 = [], []
