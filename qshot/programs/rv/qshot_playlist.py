@@ -172,7 +172,10 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 					audio_offset = 0
 					cut_in = version['source_in']
 					cut_out = version['source_out']
-
+				elif version['project']['code']=='solan':
+					# solan framerange may also be set by set_handles()
+					cut_in = version['source_in']
+					cut_out = version['source_out']
 
 				if BETA and version['step'] == 'animatic' and version['project']['code'] == 'hakkebakke':
 					# whats this good for?
@@ -197,21 +200,11 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 				else:
 					source = version['path_proxy']
 
-				if e['projectname']=='solan':
-					# PROJECT OVERRIDE
-					cut_in, cut_out = version['source_in'],version['source_out']
-					source = str(source).replace('\\','/')\
-					    .replace('N:/solan', 'C:/QVISTEN/SOLAN')\
-					    .replace('n:/solan', 'R:/featUre/SOlAn')
-
-##				if cut_in == -1 or cut_out == -1: # TODO: where the hell is cut_in set to -1?
-##					cut_in, cut_out = None, None # breakpoint
-
 				if audio_offset is None:
 					audio_offset = 0
 				audio_offset += OPTIONS['audio_offset']
 
-				if 'HANDLES' and not no_fucking_handles:
+				if not no_fucking_handles:
 					handles = 0
 					import qshot.scratch as scratch
 					reload(scratch)
@@ -221,12 +214,18 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 					else:
 						listlength = len(entities)
 
+					if version['project']['code']!='solan':
+						# Todor's bug 2016-12-06:
+						# We're passing the original entity.cut_in/out
+						# to set_handles(), not what has been decided above.
+						# Let's only fix this for Solan for now
+						cut_in, cut_out = e['cut_in'], e['cut_out']
 					cut_in, cut_out, audio_offset = \
-					    _set_handles(e, version, OPTIONS,
-					                 e['cut_in'], e['cut_out'],
-					                 e['play_in'], e['play_out'],
-					                 audio_offset,
-					                 single_cut = listlength==1)
+				        _set_handles(e, version, OPTIONS,
+				                     cut_in, cut_out,
+				                     e['play_in'], e['play_out'],
+				                     audio_offset,
+				                     single_cut = listlength==1)
 
 				rotate = version.get('rotate', 0)
 				playback_shots.append({
