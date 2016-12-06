@@ -31,16 +31,16 @@ def batch_update(entity_type,
                  commit_for_real = None,
                  batch_update_activity = None):
 	if not changes:
-		print 'batch_update %s: No changes to save' % entity_type
+		warnings.warn('batch_update %s: No changes to save' % entity_type)
 		return
 	if not declarative and events:
 		raise qshot.ArgumentError('events cannot be used when declarative is False')
 
 	if declarative:
-		result = _update_declarative(entity_type, changes, events, True)
+		result = _update_declarative(entity_type, changes, events)
 	else:
 		result = _update_raw(entity_type, changes)
-	#result = {'changed': changes}
+
 
 	if batch_update_activity:
 		activity = batch_update_activity # hack hack hack
@@ -54,8 +54,11 @@ def batch_update(entity_type,
 		activity_record = api_activity.create(activity, commit=False)
 
 	if commit_for_real: # hack hack hack
+		if not declarative:
+			raise qshot.ArgumentError('commit_for_real and not declarative')
+
 		import qshot.sql.model as m
-		m.commit()
+		m.commit(events=events)
 
 	if callback:
 		callback(entity_type=entity_type,  changes=changes,
@@ -149,14 +152,20 @@ def _update_raw(entity_type, changes):
 	execute_update(statements)
 	return statement
 
-def _update_declarative(entity_type, changes, events, commit):
+def _update_declarative(entity_type, changes, events, commit=False):
 	"""Perform given changes, using qshot.sql.model."""
 	# Todo: Option to pass actual SqlAlchemy records, when we've already fetched those fron the original script
 	kwargs = locals().copy()
-	del(entity_type, changes, events, commit)
-	import _base as api
+	del(entity_type, changes)
+
 	import qshot.sql.model as m
-	import qshot.sql.events
+
+	if events in (True, False):
+		#	raise TypeError('events')
+		import qshot.sql.events
+		current_event_state = qshot.sql.events.NO_EVENTS2
+		qshot.sql.events.NO_EVENTS2 = not events
+
 	table = m.TABLES[kwargs['entity_type']]
 
 	ids = sorted(set([x['id'] for x in kwargs['changes']]))
@@ -186,7 +195,10 @@ def _update_declarative(entity_type, changes, events, commit):
 				result['unchanged'].append({'record': record,
 				                            'column': colname, 'value': value})
 				continue
+
+			# set value on record
 			setattr(record, colname, value)
+
 			result['changed'].setdefault(record.id, {'code': record.code,
 			                                         'id':   record.id,
 			                                         'entity_type': kwargs['entity_type']})
@@ -204,6 +216,10 @@ def _update_declarative(entity_type, changes, events, commit):
 ##		# DO COMMIT
 ##		table.commit()
 ##		qshot.sql.events.NO_EVENTS2 = current_events_setting
+
+	qshot.sql.events.NO_EVENTS2 = current_event_state
+	if commit:
+		m.commit()
 	return result
 
 
