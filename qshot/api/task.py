@@ -146,15 +146,16 @@ def update(tasks,
 				task.users = [artist_record] # fires off a lot of queries!
 				task.usernames = artist_record.shortname
 				updated.append(task)
-		else:
-			if task.users != []:
-				task.users = []
-				task.usernames = ''
-				updated.append(task)
+		elif artist is None and task.users != []:
+			# Careful young Skywalker. If user passes artist=None,
+			# the Task user will be removed. Shoud maybe have a better solution
+			# than just trusting that artist=NULL
+			task.users = []
+			task.usernames = ''
+			updated.append(task)
 ##			LOG.debug(u'%s.users = [%s]'  % (task.__repr__(),
 ##			                u','.join([usr.__repr__() for usr in artist_record])))
 
-			updated.append(task)
 
 		def set_value(task, key, value):
 			if value is not NULL:
@@ -163,6 +164,7 @@ def update(tasks,
 					return
 				LOG.debug(u'%s.%s = %s' % (task, key, value))
 				if task[key] != value:
+					print 'Update %s > %s = %s' % (task, key, value)
 					setattr(task, key, value)
 					updated.append(task)
 
