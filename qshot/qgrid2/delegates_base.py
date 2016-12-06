@@ -674,6 +674,7 @@ class BaseDelegate(GridDelegate):
 			darkRect = QtCore.QRect(x, y+10, w, h-10)
 			painter.fillRect(darkRect, self.cachedColors('groupRowBackground'))
 
+			# why are we using a QTextDocument for something this basic?
 			self._doc = QtGui.QTextDocument(self) # resuse?
 			self._doc.setTextWidth(w)
 
@@ -681,6 +682,7 @@ class BaseDelegate(GridDelegate):
 			option.displayAlignment = Qt.AlignTop
 
 			text = model.data(index, QtCore.Qt.DisplayRole)
+			text += ': ' + str(index.internalPointer()).split(' ')[-1][:-1]
 			self._doc.setHtml(text)
 
 			pen = QtGui.QPen(self.cachedColors('groupRowLine')) # light if light theme

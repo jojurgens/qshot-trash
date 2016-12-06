@@ -195,21 +195,20 @@ class TreeItem(object):
 	def childCount(self): # qt unchanged
 		return len(self.childItems)
 
-
 	def childNumber(self): # qt unchanged  # not touched
 		"""
-		Returns the index number of ``self`` in parent item's list of children"""
+		Returns the index number of current item (``self``) in parent item's list of children.
+
+		There's a has a big bad bug here with GroupItems
+		"""
 		if self.parentItem != None:
-			if 0:#FASTGRID:
+			try:
 				return self.parentItem.childItems.index(self)
-			else:
-				parentChildren = self.parentItem.childItems
-				if parentChildren:
-					"""
-					for  c in parentChildren:
-						print c.groupKey
-						print 'self:',self.groupKey"""
-					return parentChildren.index(self)
+			except ValueError:
+				print 'parent',self.parentItem
+				print 'parent.children',self.parentItem.childItems
+				print 'self:',self
+				return 0
 		return 0
 
 
@@ -657,8 +656,8 @@ class TreeModel(_TreeModelCore):
 		self.clear(emitLayoutChanged=False)
 
 		self.modelGroupBy2 = grouping
-		assert self.savedSettings.grouping() == grouping
-		assert self.savedSettings.grouping() is grouping
+		if self.savedSettings.grouping() and grouping:
+			assert self.savedSettings.grouping() == grouping
 		self.setupModelData()
 # DONT SORT
 ##- 		sort = self.modelSortConfig
