@@ -5,6 +5,8 @@ __all__ = ['Base', 'EntityBase', 'ProjectLink_mixin', 'RequiredFieldMissing',
 
 import time
 import datetime as dt
+import warnings
+
 import qshot
 import qshot.config
 from qshot.sql import whore
@@ -334,8 +336,15 @@ class Base(object):
 
 	@classmethod
 	def commit(cls, auto_reconnect=True, quiet=False,
-	           catch_errors=qshot.config.CATCH_SQL_COMMIT_ERRORS):
+	           catch_errors=qshot.config.CATCH_SQL_COMMIT_ERRORS,
+	           events = None):
 		'''Shortcut to ``session.commit``.'''
+		if events is not None:
+			# todo> Make sure no events are saved, delete those that have been created?
+			import qshot.sql.events
+			current_event_state = qshot.sql.events.NO_EVENTS2
+			qshot.sql.events.NO_EVENTS2 = not events
+
 		if hasattr(cls.session, 'DONT_EVEN_THINK_ABOUT_IT'):
 			return
 
@@ -353,6 +362,9 @@ class Base(object):
 				if auto_reconnect:
 					cls._replace_sessions('commit', err)
 			# no point actually committing, since it's a new session
+
+		if events is not None:
+			qshot.sql.events.NO_EVENTS2 = current_event_state
 
 
 	def add_to_session(self, commit=False):
@@ -479,7 +491,7 @@ class Base(object):
 				cls.commit(quiet=True)
 
 				if time.time()-tm > 1:
-					print 'SESSION COMMIT TAKING TOO LONG', round(time.time()-tm, 4)
+					print 'Session precommit taking too long', round(time.time()-tm, 4)
 			else:
 				# Ensure that connection hasn't timed out - this isn't covered
 				# by session.is_active
