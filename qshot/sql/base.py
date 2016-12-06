@@ -795,17 +795,7 @@ class EntityBase(Base):
 	@sq.orm.reconstructor
 	def init_on_load(self):
 		super(EntityBase, self).init_on_load()
-		self._set_id()
-
-	def _set_id(self):
-		columns = self.columns()
-		self.ID = {'type': self.__tablename__, 'id': self.id}
-		if 'code' in columns:
-			self.ID['code'] = self.code
-		if 'projectname' in columns:
-			self.ID['projectname'] = self.projectname
-		elif 'name' in columns:
-			self.ID['name'] = self.name
+		self.ID = _set_id(self.__tablename__, self.__dict__)
 
 	def __repr__(self):
 		return u"%s(code='%s', id=%s)"\
@@ -836,6 +826,17 @@ class EntityBase(Base):
 	@property
 	def thumbnail(self):
 		return extract_thumbnail(self._thumbnail)
+
+
+def _set_id(entity_type, data):
+	ID = {'type': entity_type, 'id': data['id']}
+	if 'code' in data:
+		ID['code'] = data['code']
+	if 'projectname' in data:
+		ID['projectname'] = data['projectname']
+	elif 'name' in data:
+		ID['name'] = data['name']
+	return ID
 
 
 import qshot.config as qconfig
