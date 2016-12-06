@@ -227,7 +227,7 @@ def set_(target, new_value, old_value, initiator):
 
 	if isinstance(initiator, str):
 		if _RAISE_HELL:
-			raise TypeError('key = initiator')
+			raise TypeError('initiator')
 	else:
 		key = initiator.key
 	if (key=='_render_passes' and new_value is None):
@@ -247,20 +247,11 @@ def set_(target, new_value, old_value, initiator):
 			for t in target.tasks:
 				target.__BEFORE_UPDATE__ = (set_count_notes, [t])
 
-	if not NO_EVENTS2:
-		return new_value
+	# --------------------------------------------------------------------------
+	# Check if we need, and/or are supposed to, ceate an Event record. Return if not
 
-	columnn_property = sq.orm.class_mapper(target.__class__).get_property(key)
-	if columnn_property.columns[0].type.__class__.__name__ == 'PickleType':
-		# Dont save event entries for pickletype.
-		# TODO: Do save, but maybe not the value?
+	if NO_EVENTS2:
 		return new_value
-
-##	if isinstance(target, m.Task):
-##		if key=='asset_id':
-##			target.link_type = (None,'Asset')[new_value is not None]
-##		elif key=='shot_id':
-##			target.link_type = (None,'Shot')[new_value is not None]
 
 	# Don't store events for auditing attributes
 	# TODO: Why is set_() called on these? They alread have no_events=True
@@ -272,8 +263,22 @@ def set_(target, new_value, old_value, initiator):
 		return new_value
 
 	# Skip certain default values when creating new booobers
+	# Isnt this rdeuntant - infp=no_events:true
 	if creating_new_record and key == 'retired':
 		return new_value
+
+	# --------------------------------------------------------------------------
+	columnn_property = sq.orm.class_mapper(target.__class__).get_property(key)
+	if columnn_property.columns[0].type.__class__.__name__ == 'PickleType':
+		# Dont save event entries for pickletype.
+		# TODO: Do save, but maybe not the value?
+		return new_value
+
+##	if isinstance(target, m.Task):
+##		if key=='asset_id':
+##			target.link_type = (None,'Asset')[new_value is not None]
+##		elif key=='shot_id':
+##			target.link_type = (None,'Shot')[new_value is not None]
 
 	if new_value is None:
 		# why are we doing this.
@@ -308,16 +313,15 @@ def set_(target, new_value, old_value, initiator):
 		return new_value
 
 
-	if not NO_EVENTS2:
-		event = eventlog_entry(target, key, 'update', old_value, new_value)
-		if _PRINT_EVENTS:
+	event = eventlog_entry(target, key, 'update', old_value, new_value)
+	if _PRINT_EVENTS:
+		try:
+			print event.description
+		except:
 			try:
-				print event.description
+				print event.description.encode('utf8')
 			except:
-				try:
-					print event.description.encode('utf8')
-				except:
-					pass
+				pass
 
 	return new_value
 
