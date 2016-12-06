@@ -271,7 +271,7 @@ class GuiConfig(object):
 			if hasattr(self._parent, 'project'):
 				SAVE['initial_project'] = (self._parent.project['code']
 				                           if self._parent.project else '')
- 
+
 		SAVE['main_window']['geometry'] = self._parent.saveGeometry()
 		SAVE['main_window']['state'] = self._parent.saveState(1)
 
@@ -314,11 +314,7 @@ class GuiConfig(object):
 
 		# save task filter settings
 		# sidebars are saved differently, on a per box basis, on Shot, Version pages
-##		task_page = self._parent.pages.pages['MyTasks']
-##		if task_page:
-##			page_settings['Task']['filters'] \
-##			    = task_page.sidebar._save_gui_settings_on_close_balooba_haha()
-##			page_settings['Task']['filters']['saved_by_main'] = True
+		# Fix this another day, man
 		qsettings.setValue('pages', page_settings)
 
 

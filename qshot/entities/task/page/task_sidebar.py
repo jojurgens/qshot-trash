@@ -226,27 +226,6 @@ class SideBar(sidebar.SideBar):
 		self.mainLayout.insertWidget(0, self.show_what)
 
 	def __filters(): pass
-	# merge june conflict
-	"""
-		def __set_saved_filters(self, gui_values):
-		self._debug('')
-		import pprint
-		print pprint.pformat(gui_values)
-		self.show_what.set_show_type(gui_values, blockSignals=True)
-
-
-	def clear_filters(self, *x):
-		self._debug('')
-		for name, box in self.boxes.items():
-			box.clearSelection(blockSignals=True)
-		self.SEARCH_FIELD_UGLY_HACK.blockSignals(True)
-		self.SEARCH_FIELD_UGLY_HACK.setText('')
-		task_sidebar_scratch.on_searchfield_textChanged(
-		    self, self.SEARCH_FIELD_UGLY_HACK, '', set_clear_filters_button=False)
-		self.SEARCH_FIELD_UGLY_HACK.blockSignals(False)
-
-		self.FILTERS_CHANGED('clear_filters', True)
-	"""
 
 	def FILTERS_CHANGED(self, caller='', resize_boxes_after_load=False):#, changed_what):
 		self._debug('caller:'+caller)
@@ -352,15 +331,6 @@ class SideBar(sidebar.SideBar):
 		    lambda text: self._on_searchField_textChanged(text))
 
 
-##	def _save_gui_settings_on_close_balooba_haha(self):
-##		self._debug('')
-##		gui_values = self.get_gui_values(self)
-##
-##		# Only save selected projects; get_gui_values() will return *all* projects
-##		# in list if nothing is selected
-##		gui_values['project'] = self.boxes['project2'].get_selected_text()
-##		return gui_values
-
 	def _getSavedGuiSettings(self):
 		self._debug('')
 		return {}
@@ -369,6 +339,7 @@ class SideBar(sidebar.SideBar):
 		cf['work_only'] = True
 		cf['helloe-_getSavedGuiSettings'] = 2982982
 		return cf
+
 
 	def _setClearButtonVisibility(self, filters=None, force_on=False):
 		self._debug('')
@@ -403,23 +374,6 @@ class SideBar(sidebar.SideBar):
 		if accordion.showClearButton() != state:
 			accordion.setShowClearButton(state)
 			accordion.repaint()
-"""
-class ShowWhatBoxes(QtGui.QFrame):
-		#self.label = QtGui.QLabel('Show:')
-		#self.label.setMaximumWidth(50)
-
-		hbox.addWidget(self.label)
-	        ('show_all', 'All', 40),
-	        ('show_asset', 'Assets', 60),
-	        ('show_shot', 'Shots', 50)]:
-	        ('show_other', 'Other', 50)]:
-			if label=='All' and CONFIG.IS_DEV:
-		layout.setSpacing(10)
-		#layout.addWidget(self.label)
-		self.show_other.blockSignals(blockSignals)
-			self.show_shot.setChecked(True)
-		elif gui_values.get('other_only'):
-"""
 
 
 def _demo(sidebar_class, **kwargs):

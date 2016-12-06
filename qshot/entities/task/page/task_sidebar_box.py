@@ -88,17 +88,6 @@ class TaskFilterBox(QtGui.QFrame):
 		if not lazy:
 			self.build()
 
-
-##	def build(self):
-##		#super(FilterBox, self).build()
-##		#self.grid = FAEN_I_HELVETE(self.values)
-##		self.listWidget = ListWidget(self, self.what, self.values, show_count=self.show_count)
-##		self.listWidget.signal_selection_changed.connect(
-##		    lambda: self.signal_boxfilters_changed.emit())
-##
-##		self.mainLayout.addWidget(self.listWidget)
-##		self.mainLayout.setContentsMargins(5,15,5,5)
-
 	def build(self):
 		self._debug2('')
 		self.mainLayout = QtGui.QVBoxLayout(self)
@@ -217,10 +206,6 @@ class TaskFilterBox(QtGui.QFrame):
 		indexes = []
 		view = self.grid.VIEW
 		indexes = view.getIndexes()
-##		if all([isinstance(id, (int,long)) for id in ids]):
-##			codes = [x.internalPointer().get('id')['value'] for x in indexes]
-##		else:
-##			codes = [x.internalPointer().get('id')['value'] for x in indexes]
 		select_indexes = []
 
 		key = 'id'
@@ -557,7 +542,7 @@ class DateBox2(DateBox):
 		reload(task_sidebar_scratch)
 		return task_sidebar_scratch.get_filters(self)
 
-##
+# May 2016
 ##		combo_value = qth.getValue(self.gui.comboBox)
 ##		if combo_value=='':
 ##			qth.setValue(self.gui.comboBox, 'On Selected Date') # hack
