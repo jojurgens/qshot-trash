@@ -400,11 +400,21 @@ class Entity(_basebase):
 		"""Similar to ``dict.update``"""
 		self.__dict__.update(data)
 
-	def get(self, key, default=None):
-		# oh man, this is cheap and ugly hack
+	def get(self, key, default=_qshot.NULL):
+		# todo: move most of this up to __getattr__
 		if key == 'tasks' and 'tasks' not in self.__dict__:# and hasattr(self, 'tasks') and callable(self.tasks):
 			key = '_tasks'
-		return self.__dict__.get(key, default)
+		if key=='ID':
+			from qshot.sql.base import _set_id
+			# hmmm... isnt this set somewhere else already?
+			self.__dict__['ID'] = _set_id(self.entity_type, self.__dict__)
+			return self.ID
+		#return self.__dict__.get(key, default)
+		if hasattr(self, key):
+			return getattr(self, key)
+		if default != _qshot.NULL:
+			return default
+		raise KeyError(key)
 
 
 	def _get_parent(self, parent_type, use_cache=True, caller=''):
@@ -453,25 +463,32 @@ class Entity(_basebase):
 				oth.set_relationship_attr(backref_attribute, self)              # Version.take = self
 		return other_side
 
-	_UPDATES = []
+	_UPDATES = {}
 	def set(self, key, value, commit=False):
-		self._UPDATES.setdefault((self.entity_type, self.id), {})
-		self._UPDATES[(self.entity_type, self.id)][key] = value
+		entity_key = (self.entity_type, self.id)
+		self._UPDATES.setdefault(entity_key, {'entity_type': self.entity_type,
+		                                      'id': self.id,})
+		self._UPDATES[entity_key][key] = value
 
 	def commit(self, events=None,
 	           callback = None,
 	           commit_for_real = True,
 	           batch_update_activity = None):
-		changes = []
-		for (etype, id), values in self._UPDATES.items():
-			for k, v in values:
-				changes.append({'entity_type': etype,
-				             'id': id,
-				             k: v})
-		result = _db.batch_update2(changes, events=events,
-		                           callback=callback,
-		                           commit_for_real=commit_for_real,
-		                           batch_update_activity=batch_update_activity)
+##		changes = []
+##		for (etype, id), values in self._UPDATES.items():
+##			for k, v in values:
+##				changes.append({'entity_type': etype,
+##				                'id': id,
+##				                k: v})
+		if not self._UPDATES:
+			print('No changes to save')
+			return {}
+		result = _db.batch_update2(self._UPDATES.values(),
+		                           events = events,
+		                           callback = callback,
+		                           commit_for_real = commit_for_real,
+		                           batch_update_activity = batch_update_activity)
+		self._UPDATES.clear()
 		return result
 
 
