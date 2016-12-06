@@ -1,4 +1,4 @@
-import os, sys, time
+import os, sys, time, datetime
 
 """
 maintenace.py:
@@ -15,7 +15,7 @@ version_set_shotseqname
 __find_dupe_tasks
 """
 COMMANDS = [
-    #'refresh_takes_in_progress',
+    'refresh_takes_in_progress',
     'find_dupe_tasks',
     'cleanup_projectname', # fast
     'task_set_note_count', # slow but important
@@ -80,13 +80,15 @@ if __name__=='__main__':
 	while 1:
 		run_maintenance = r'c:\python27\python.exe ' + os.path.dirname(__file__) + '\\run_maintenance.py '
 		for cmd in COMMANDS:
+			now = datetime.datetime.now().strftime('%Y-%m-%d %H.%M.%S')
 			pycmd = '{run_maintenance} "{cmd}"'.format(**locals())
-			print ('-' * 80), '\n', cmd.upper(), '\n', pycmd
+			print ('-' * 80), '\n', now, '\n', cmd.upper(), '\n', pycmd
 			os.system(pycmd)
 
 		for prj in ('elias','solan3'):
 			for cmd in PROJECT_COMMANDS:
+				now = datetime.datetime.now().strftime('%Y-%m-%d %H.%M.%S')
 				pycmd = '{run_maintenance} "{cmd}" "{prj}"'.format(**locals())
-				print ('-' * 80), '\n', cmd.upper(), prj, '\n', pycmd
+				print ('-' * 80), '\n', now, '\n',cmd.upper(), prj, '\n', pycmd
 				os.system(pycmd)
 		time.sleep(600)
