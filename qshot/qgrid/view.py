@@ -34,6 +34,7 @@ import _import_modules as CONFIG
 import qshot.config as qshotConfig
 from qshot.lib.dicts import sdict
 import qshot._shameful_hacks as shame
+import qshot._compat as compat
 import qshot.qt.darkscheme
 import qshot.qt.tank.debug as qtdb
 

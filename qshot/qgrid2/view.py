@@ -1477,6 +1477,17 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
 		self.setRootIsDecorated(False)
 
+		self.collapsed.connect(self.onCollapse)
+		self.expanded.connect(self.onExpand)
+
+	def onCollapse(self, index):
+		reload(compat)
+		compat.grid_onCollapse(self, index)
+
+	def onExpand(self, index):
+		reload(compat)
+		compat.grid_onExpand(self, index)
+
 	# GRID SETTINGS
 	def setGlobalGridOption(self, what, value):
 		settings = self.APP_HACK.global_config.savedQsettings.get('qgrid',{})
