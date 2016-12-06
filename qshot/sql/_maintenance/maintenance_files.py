@@ -17,6 +17,7 @@ from qshot import Path
 import qshot.sql.helpers as sqh
 import qshot.sql.model as m
 import qshot.sql.events
+import qshot.api as api
 
 ##SKIP_PROJECTS = SELECT COUNT(projectname), projectname FROM task GROUP BY projectname
 SKIP_PROJECTS = ()

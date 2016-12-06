@@ -132,7 +132,7 @@ if __name__=='__main__':
 
 	if ('set_seq_tasks' in what or what==['all']) and PROJECTNAME:
 		LOG('set_seq_tasks')
-		APP.set_seq_tasks.run(PROJECTNAME)
+		APP.set_seq_tasks(PROJECTNAME)
 
 	#if 'cleanup_files' in what or what==['all']:
 	#	LOG('cleanup_files')

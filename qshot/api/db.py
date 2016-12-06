@@ -95,7 +95,11 @@ def batch_update2(changes,
 	    'id': 221,
 		'cut_in': 22}]
 
-	or ``[entity_type, id, key, value]``
+	or simply a list of ``[entity_type, id, key, value]`` -
+	for example: ::
+
+	  [['Asset', 671, 'code', 'bunny'],
+	   ['Asset', 672, 'code', 'squirrel'],
 	"""
 	changes_by_type = {}
 	for entry in changes:

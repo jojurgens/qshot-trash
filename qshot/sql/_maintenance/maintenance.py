@@ -35,7 +35,7 @@ SKIP_PROJECT_IDS = [e['id'] for e in db.execute('SELECT id FROM project WHERE co
 _TIMING = {}
 
 
-_DEBUG_RAISE_ON_ALL = True
+_DEBUG_RAISE_ON_ALL = False
 class MaintenanceError(Exception):
 	pass
 

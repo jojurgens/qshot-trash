@@ -125,7 +125,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 		    ('audio',          '',                'str',    True,     {'wordwrap': True, 'hidden': True}),
 		    ('path_root',      '',                'str',    True,     {'wordwrap': True, 'hidden': True}),
 		    ('path_base',      '',                'str',    True,     {'wordwrap': True, 'hidden': True}),
-		    ('movie_path',     'Movie',      'str',    True,     {'wordwrap': True,
+		    ('movie_path',     'Movie',           'str',    True,     {'wordwrap': True,
+		                                                               'hidden': True}),
+		    ('_thumbnail',     'Thumbnail Text', 'str',    True,     {'wordwrap': True,
 		                                                               'hidden': True})]
 
 		columns_width = {'_html_summary_dates': 108,

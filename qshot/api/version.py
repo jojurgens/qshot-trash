@@ -14,6 +14,7 @@ def get_path(version, fullres=False,
 	# todo: misc overriding project root location though env vars
 	if not version['project']:
 		raise Exception('missing project')
+
 	project_root = version['project']['path_root']
 	if version['path_root'] and version['projectname']=='solan2' \
 	   and 'animatic' in version['path_root']:
@@ -23,7 +24,7 @@ def get_path(version, fullres=False,
 	if version['path_root'] and version['project']['technique']=='Stop Motion' \
 	   and version.path_base and (version.path_base.startswith('//')
 	                              or version.path_base.startswith('\\\\')):
-		# local_shooting HACK - oh man, how ugly
+		# Ugly stop motion hack  HACK - oh man, how ugly
 		project_root = ''
 
 	if not version.path_base:
