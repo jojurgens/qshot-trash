@@ -16,7 +16,7 @@ accordion.AccordionWidget.NoDragDrop = True
 import qshot
 import qshot.config as CONFIG
 import qshot.gui.taskfilters as taskfilters
-#import qshot.entities.task.page.task_sidebar_box as task_sidebar_box
+
 if qshot.QGRID1:
 	import qshot.qgrid.methods as qgrid_methods
 else:
@@ -128,8 +128,6 @@ class SideBar(stateful.StatefulScrollArea):
 		"""Show clear button in accordion header if box has any active filters."""
 		for code, box in self.boxes.items():
 			state = box.hasFilters()
-##			print'box.hasFilters():', box.objectName(), state
-			state = box.hasFilters()
 			self.accordions[code].setShowClearButton(state, repaint=True)
 
 	def _set_box_height(self, caller=None):
@@ -145,13 +143,10 @@ class SideBar(stateful.StatefulScrollArea):
 
 
 	def get_standard_filters(self, caller=''):
-##		if not isinstance(caller, basestring):
-##			raise TypeError('caller')
+		assert isinstance(caller, basestring), TypeError('caller')
 ##		self.__critical('%s-SideBar.get_filters() - called from %s' \
 ##		                % (self.config_page['page_type'], caller))
-##
-##		ID = int(time.time())
-##		self.LOAD_IDS.append(time.time())
+
 		filters = {'custom_search_filter': False}
 
 		if hasattr(self, 'customSearch')\
@@ -213,30 +208,6 @@ class SideBar(stateful.StatefulScrollArea):
 		self.refreshClearButtons()
 
 	def __settings(): pass
-	# june merge conflict
-	"""
-		def _set_box_height(self, caller=None):
-		self._debug3('_set_box_height start - called from %s'%caller)
-		for box in self.boxes.values():
-			if hasattr(box, 'set_height'):
-			if isinstance(box, task_sidebar_box.TaskFilterBox): # november 2016
-				box.set_height()
-		self._debug3('_set_box_height end')
-
-
-	#@qshot.catch_errors
-	def refreshClearButtons(self):
-		self._debug2('')
-		for code, box in self.boxes.items():
-			try:
-				if hasattr(box, 'hasFilters'):
-					state = box.hasFilters() # use dirty
-					self.accordions[code].setShowClearButton(state, repaint=True)
-				else:
-					print 'no hasFilters(): %s:' % box
-			except:
-				print 'refreshClearButtons error'
-	"""
 
 	@qshot.catch_errors
 	def applySidebarSettings(self):
@@ -425,30 +396,26 @@ class FilterBox(Box):
 
 	def __init__(self, parent,
 	             what = '',
-	             name = '', # deprecate
+	             #name = '', # deprecate
 	             values = None,
 	             height = None,
 	             show_count = False,
 	             objectName = '',
 	             setHeightFromItemCount = False,
 	             **swallow):
+		self.DICT = self.__dict__
 		assert parent is not None
-		if name and not objectName:
-			print 'FilterBox: Got name, not objectName argument'
-			objectName = name
-		#self._column = column
-		assert isinstance(what, basestring)
-		#self.DATA = self.__dict__
+		for k in ('what','name','objectName'):
+			assert isinstance(locals()[k], str), TypeError(k)
+		if swallow:
+			raise Exception('swallow')
+		super(FilterBox, self).__init__(parent, objectName=objectName)
+
 		self.values = values
 		self.dirty = False
 		self.what = what
 		self.show_count = show_count
-##		if name:
-##			# deprecating
-##			name
-####		self._NAME = objectName
-####		self.setObjectName(objectName)
-		super(FilterBox, self).__init__(parent, objectName=objectName)
+
 		if setHeightFromItemCount:
 			self.listWidget.setMinimumHeight(len(values)*16)
 			self.listWidget.setMaximumHeight(len(values)*16)
@@ -456,10 +423,7 @@ class FilterBox(Box):
 			self.setMinimumHeight(height)
 			self.setMaximumHeight(height)
 
-		try:
 			self.listWidget.signal_selectionChanged.connect(self.set_box_dirty)
-		except:
-			print 'LALALALALALALALAL'
 
 
 	# same as Box2

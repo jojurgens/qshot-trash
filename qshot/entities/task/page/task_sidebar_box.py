@@ -9,11 +9,12 @@ import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
 import qshot.qt.qthelpers as qth
+import qshot.qt.qtwidgets as qtw
 import qshot.sql.model as m
 import qshot.ui.sidebar_task_date_ui as sidebar_task_date_ui
 import qshot.ui.sidebar_version_date_ui as sidebar_version_date_ui
-from qshot.entities.task.page import kUSERS, kPROJECTS, HIDE_STEPS, NOT_WORK_STATUSES
 from qshot.qt.widgets.separator import Separator
+from qshot.entities.task.page import kUSERS, kPROJECTS, HIDE_STEPS, NOT_WORK_STATUSES
 
 if qshot.QGRID1:
 	from qshot.qgrid.controller import Controller
@@ -28,6 +29,7 @@ from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
 
+def __box_baseClass(): pass
 class TaskFilterBox(QtGui.QFrame):
 	#signal_filterBoxNEW_changed = QtCore.pyqtSignal(str)
 	#signal_filterBoxNEW__isDirty = QtCore.pyqtSignal(bool)
@@ -239,24 +241,27 @@ class TaskFilterBox(QtGui.QFrame):
 		self.signal_box_is_dirty.emit(self.dirty)
 
 
+	_minimumHeight = 30
+	_maximumHeight = 220
 	def set_height(self):
 		self._debug('')
-		row_height = 21
+		row_height = 22
 		box_chrome = 25
 		if self.what=='status2':
 			box_chrome = 50
 		grid_height = (len(self.records)*row_height)
-		if grid_height < 20:
-			grid_height = 20
-		if grid_height > 220:
-			grid_height = 220
+		if grid_height < self._minimumHeight:
+			grid_height = self._minimumHeight
+		if grid_height > self._maximumHeight:
+			grid_height = self._maximumHeight
 
 		self.hide()
-		self.setMinimumHeight(grid_height+box_chrome)
-		self.setMaximumHeight(grid_height+box_chrome)
+		extra_height = 20 if self._show_reload_button else 0
+		self.setMinimumHeight(grid_height + box_chrome + extra_height)
+		self.setMaximumHeight(grid_height + box_chrome + extra_height)
 		self.show()
-		self.setToolTip('TaskFilterBox (%i*%i)+%i = %i' \
-		                % (row_height, len(self.records), box_chrome, grid_height+box_chrome))
+##		self.setToolTip('TaskFilterBox (%i*%i)+%i = %i' \
+##		                % (row_height, len(self.records), box_chrome, grid_height+box_chrome))
 
 
 # ******************************************************************************

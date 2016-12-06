@@ -13,16 +13,16 @@ startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
-import qshot.config as CONFIG
-RELOAD = False#CONFIG.IS_DEV
-if RELOAD:
-	print 'RELOADING TASK_SIDEBAR'
 from qshot.qt import QtGui, QtCore, Qt
+if __name__=='__main__':
+	_qapp = QtGui.QApplication([])
+
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
 
 import qshot.icons2 as qicons
+import qshot.config as CONFIG
 from qshot import odict
 import qshot.config_tasks as config_tasks
 import qshot.sql.model as m
@@ -266,8 +266,6 @@ class SideBar(sidebar.SideBar):
 		if filters:
 			# okay, so this has filters and the we get completely different way below
 			file
-		if not isinstance(caller, basestring):
-			raise TypeError('caller')
 		self._info('%s-SideBar.get_filters() - called from: %s' \
 		             % (self.config_page['page_type'], caller))
 
