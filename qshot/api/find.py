@@ -132,7 +132,7 @@ def find(entity_type,
 
 	QUERY_ARGS = {}
 	for k in ('conditions', 'precommit', 'text_search', 'sequences','fancyfilters',
-	          'columns', 'column_names', 'group_by', 'order_by', 'caller', 'query_name',
+	          'columns', 'column_names', 'qq_group_by', 'order_by', 'caller', 'query_name',
 	          'project', 'joinedload', 'expressions', 'qq_linked', 'custom_filters',
 	          'goddamn_linked_task_cocksucker'):
 		if k in ARGS:
