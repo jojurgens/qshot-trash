@@ -37,7 +37,7 @@ class CachedQueries(object):
 	def get_active_projects(self, refresh=False):
 		if not self.active_projects or refresh:
 			query = (('SELECT id, name, code, project_type, status, technique FROM %s '
-			          'WHERE  status="active" '
+			          'WHERE  status="active" AND retired=0'
 			          ' ORDER BY name') % whore('Project'))
 			query = qshot.hooks.projectcache_query_clauses(query)
 			self.active_projects = sqh.execute(query, print_query=_PRINT_QUERY_TIMING,
@@ -52,7 +52,8 @@ class CachedQueries(object):
 			WHERE code IN ('pelle1','pelle2','solan','solan2','knutsen','kurt',
 			              'kutoppen','knerten_02', 'rulletrappen', 'hakkebakke_pilot',
 			              'kongsberg','kongsberg_uae', 'kongsberg_dc', 'kongsberg_ics',
-			              'hakkebakke_purgatory', 'knerten_03')
+			              'hakkebakke_purgatory', 'knerten_03', 'hakkebakke','odd')
+			       AND retired=0
 			ORDER BY Name''' % whore('Project')
 			query = qshot.hooks.projectcache_query_clauses(query)
 
