@@ -8,7 +8,7 @@ import warnings
 from qshot.qt import Qt
 from qshot.lib.dicts import sdict
 import qshot.loggers
-import qshot._shameful_hacks as shame
+import qshot._compat as compat
 import qshot.config_tasks as config_tasks
 import qshot.config as qsconfig
 import model as qgrid_model
@@ -429,10 +429,7 @@ class GroupingStore(object):
 				'seconds': seconds,
 			}
 			entitiesInGroup = [x.itemRowSourceData for x in childItems]
-			groupSummaryData = shame.doGroupColSummary(columnNames, entitiesInGroup)
-			if groupSummaryData:
-				groupColSummary.update(shame.doGroupColSummary(columnNames, entitiesInGroup))
-
+			groupSummaryData = compat.doGroupColSummary(columnNames, entitiesInGroup)
 			groupCellData = {
 				'isGroupingRow': True,
 			    'groupColSummary': groupColSummary,
