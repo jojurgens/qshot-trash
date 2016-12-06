@@ -705,6 +705,7 @@ class EntityPage(object):
 
 	def set_task_value(self, args):
 		"""Usually called from taskmenu"""
+		# Todo: Move this to app, merge with set_task_multiple_values()
 		self.__log.debug('')
 		import qshot.api.task as api_task # lazy import
 		self.widget.setCursor(Qt.BusyCursor)
@@ -725,14 +726,15 @@ class EntityPage(object):
 		self.widget.setCursor(Qt.ArrowCursor)
 
 
-	def set_task_multiple_values(self, column, step, entities, values):
+	def set_task_multiple_values(self, step, entities, values, **swallow):
+		# Todo: Move this to app, merge with set_task_value()
 		self.widget.setCursor(Qt.BusyCursor)
 		import qshot.api.task as api_task # lazy import
 		assert isinstance(values, dict)
 
 		for k, v in values.items():
 			values[str(k)] = v
-		api_task.create_or_update(column, step, entities, **values)
+		api_task.create_or_update(step, entities, **values)
 
 		self.reloadGrid('set_task_multiple_values', busyCursor=False)
 		self.widget.setCursor(Qt.ArrowCursor)
@@ -957,9 +959,8 @@ class EntityPage(object):
 		if hasattr(menu, 'signal_set_task_value'):
 			menu.signal_set_task_value.connect(
 			    lambda *x: self.set_task_value(*x))
-			# BUG: set_task_multiple_values() takes self, column, step, entities, values
 			menu.signal_set_task_multiple_values.connect(
-			    lambda *x: self.set_task_multiple_values(*x))
+					lambda x: self.set_task_multiple_values(**x))
 
 		if hasattr(menu, 'signal__reload_data'):
 			menu.signal__reload_data.connect(

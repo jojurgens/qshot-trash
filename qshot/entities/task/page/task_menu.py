@@ -257,9 +257,11 @@ class _TaskSummaryMenu_base(object):
 					entities.append((ent['entity_type'], ent['id']))
 
 		args = {'entities':entities,
+		        #'column': self.columnConfig,
 		        'step': self.step,
-		        'key': key, # need this for backward comp with grid.inject_task
-		        'value': value, # need this for backward comp with grid.inject_task
+		        'hello': '_TaskSummaryMenu_base.emit_signal() #484012',
+		        'key': key,     # need this for backward comp with grid.inject_task?
+		        'value': value, # need this for backward comp with grid.inject_task?
 		        'values': {key: value}}
 
 		if multiple:
