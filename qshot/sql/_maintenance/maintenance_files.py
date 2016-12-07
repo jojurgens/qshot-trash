@@ -17,6 +17,7 @@ from qshot import Path
 import qshot.sql.helpers as sqh
 import qshot.sql.model as m
 import qshot.sql.events
+import qshot.api as api
 
 ##SKIP_PROJECTS = SELECT COUNT(projectname), projectname FROM task GROUP BY projectname
 SKIP_PROJECTS = ()
@@ -78,5 +79,32 @@ def cleanup_project_paths():
 					pr['path_'+key+'_exists'] = False
 	m.Project.commit()
 
+
+def check_version_exists(projectname, **kwargs):
+	versions = api.find('Version', projectname=projectname)
+	v = versions[0]
+	v.path()
+
+def thumbsuckers(projectname, **kwargs):
+	def equals(a,b):
+		if a in (None,'',{}) and b in (None,'',{}):
+			return True
+		return a == b
+	shots = api.find('Shot', projectname='solan3')
+	shots.fetch_master_versions()
+	for s in shots:
+		if not s.version_latest:
+			print 'no version:', s
+			continue
+		s_thumb = s.thumbnail
+		v_thumb = s.version_latest.get('thumbnail', {})
+		same = equals(s_thumb.get('thumbnail_path'),
+		              v_thumb.get('thumbnail_path'))
+		if not same:
+			print ('\ns:', s.code, s_thumb.get('thumbnail_path'),
+			       '\nv:', s.version_latest.code, v_thumb.get('thumbnail_path'))
+			s.set('_thumbnail', str(v_thumb))
+	s.commit(events=False)
+
 if __name__=='__main__':
-	cleanup_project_paths()
+	thumbsuckers('olsenbanden_2016').a

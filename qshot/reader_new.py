@@ -164,8 +164,12 @@ def add_master_version_to_shot(entities, step,
 					else:
 						s['thumbnail'] = {}
 		else:
-			s['version_latest'] = {}
-			s['thumbnail'] = None
+			if inject:
+				# todo: Maybe should have empty version placeholder here
+				# at least dict is better than None, so that shot.version_latest.get('key') wont fail
+				s['version_latest'] = {}
+				if inject_thumbnail:
+					s['thumbnail'] = {}
 
 	if all([x is None for x in versions_by_shot_id.values()]):# breakpoint
 		print Exception('all versions are None') # bug 38721 breakpoint
