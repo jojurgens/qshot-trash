@@ -1,45 +1,8 @@
 qshot.api
 =========
 
-
-.. automodule:: qshot.api.__init__
-    :members:
-
-**Modules:**
-
-.. toctree::
-   :maxdepth: 1
-
-   ../modules/qshot.api.activity
-   ../modules/qshot.api.asset
-   ../modules/qshot.api.cache
-   ../modules/qshot.api.config
-   ../modules/qshot.api.cut
-   ../modules/qshot.api.db
-   ../modules/qshot.api.entitylist
-   ../modules/qshot.api.entitylist_base
-   ../modules/qshot.api.find
-   ../modules/qshot.api.gallery
-   ../modules/qshot.api.movie
-   ../modules/qshot.api.note
-   ../modules/qshot.api.playlist
-   ../modules/qshot.api.project
-   ../modules/qshot.api.query
-   ../modules/qshot.api.query_condition
-   ../modules/qshot.api.query_helpers
-   ../modules/qshot.api.requests
-   ../modules/qshot.api.retire
-   ../modules/qshot.api.scratch
-   ../modules/qshot.api.sequence
-   ../modules/qshot.api.shot
-   ../modules/qshot.api.shotgroup
-   ../modules/qshot.api.take
-   ../modules/qshot.api.take2
-   ../modules/qshot.api.task
-   ../modules/qshot.api.thumbnail
-   ../modules/qshot.api.user
-   ../modules/qshot.api.version
-   ../modules/qshot.api.web_api
+.. contents::
+    :local:
 
 
 activity
@@ -77,16 +40,6 @@ config
 
 
 .. automodule:: qshot.api.config
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-cut
----
-
-
-.. automodule:: qshot.api.cut
     :members:
     :undoc-members:
     :show-inheritance:
@@ -137,6 +90,16 @@ gallery
 
 
 .. automodule:: qshot.api.gallery
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+mail
+-----
+
+
+.. automodule:: qshot.api.mail
     :members:
     :undoc-members:
     :show-inheritance:
@@ -230,17 +193,7 @@ retire
     :members:
     :undoc-members:
     :show-inheritance:
-
-
-scratch
--------
-
-
-.. automodule:: qshot.api.scratch
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
+    
 
 sequence
 --------
@@ -330,14 +283,3 @@ version
     :members:
     :undoc-members:
     :show-inheritance:
-
-
-web_api
--------
-
-
-.. automodule:: qshot.api.web_api
-    :members:
-    :undoc-members:
-    :show-inheritance:
-

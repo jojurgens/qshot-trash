@@ -8,7 +8,7 @@ qshot.lib.qpath
 **Modules:**
 
 .. toctree::
-   :maxdepth: 1
+   :maxdepth: 2
 
    ../modules/qshot.lib.qpath.fastwalk
    ../modules/qshot.lib.qpath.imseq

@@ -6,13 +6,37 @@ import qshot
 
 #import CLOUD
 import sphinx_rtd_theme
-# fokkin worthless: scrolls agogo
-html_theme = 'sphinx_rtd_theme' # sphinx_rtd_theme
+#html_theme = 'sphinx_rtd_theme'  
 ##if html_theme=='cloud':
 ##	html_theme_options = { "sidebar_localtoc_title": "Contents" }
-html_theme_options = {
-    'sticky_navigation': True
-}
+
+import alabaster
+
+html_theme_path = [alabaster.get_path()]
+extensions = ['alabaster']
+html_theme = 'alabaster'
+
+if html_theme=='sphinx_rtd_theme':
+	html_theme_options = {
+		'sticky_navigation': True}
+elif html_theme=='alabaster':
+	# http://alabaster.readthedocs.io/en/latest/customization.html
+	html_sidebars = {
+	    '**': [
+	        'about.html',
+	        'navigation.html',
+	        'relations.html',
+	        'searchbox.html',
+	        'donate.html',
+	    ]
+	}
+	html_theme_options = {
+	    #'github_user': 'jojurgens',
+	    #'github_repo': 'qshot',
+	    #'description': 'The pipeline that ate Tokyo',
+	    'sidebar_collapse': True,
+	    'fixed_sidebar': True
+	}
 
 # -*- coding: utf-8 -*-
 #
@@ -44,8 +68,8 @@ needs_sphinx = '1.1'
 # coming with Sphinx (named 'sphinx.ext.*') or your custom ones.
 extensions = [
     'sphinx.ext.autodoc',
-    'sphinx.ext.intersphinx',
-    'sphinx.ext.todo',
+    #'sphinx.ext.intersphinx',
+    #'sphinx.ext.todo',
     #'sphinx.ext.viewcode'
 ]
 """
@@ -101,7 +125,7 @@ exclude_patterns = ['_build']
 
 # If true, the current module name will be prepended to all description
 # unit titles (such as .. function::).
-#add_module_names = True
+add_module_names = True
 
 # If true, sectionauthor and moduleauthor directives will be shown in the
 # output. They are ignored by default.

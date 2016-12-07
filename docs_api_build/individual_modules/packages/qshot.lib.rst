@@ -8,7 +8,7 @@ qshot.lib
 **Modules:**
 
 .. toctree::
-   :maxdepth: 1
+   :maxdepth: 2
 
    ../modules/qshot.lib.dicts
    ../modules/qshot.lib.error_handling

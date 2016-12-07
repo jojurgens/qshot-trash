@@ -1,9 +1,9 @@
-Titorials
+Sphinx Sux Balls
 ========================
 
 
 .. toctree::
-   :maxdepth: 1
+   :maxdepth: 2
 
    api.rst
    sql.rst

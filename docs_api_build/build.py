@@ -1,7 +1,7 @@
 import os, sys, time
 from sphinx import main
-#sys.path.append(r'C:\Python26\Lib\site-packages\sphinx-1.2.2-py2.6.egg\sphinx')
-#sys.path.append(r'C:\Python27\Lib\site-packages\sphinx\themes')
+
+# http://www.sphinx-doc.org/en/1.5/theming.html
 
 print sys.version
 
