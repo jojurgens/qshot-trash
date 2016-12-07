@@ -35,10 +35,6 @@ elif HOSTNAME=='desktop-jbst71s' or _socket.gethostbyname(HOSTNAME).split('.')[1
 else:
 	LOCATION = 'oslo'
 
-if USERNAME in ('frode',):#'jo','joju'):
-	# Frode was fired for stealing cookies, and got a new job at animando
-	LOCATION = 'animando'
-
 opd = _os.path.dirname
 
 # ==============================================================================
@@ -46,7 +42,7 @@ opd = _os.path.dirname
 # enable beta features
 BETA_26 = {
     'note_email':    False,
-    'projectfiles':  USERNAME in ('Xjo','Xjoju'),#,'raymond','frode'),
+    'projectfiles':  False, #USERNAME in ('jo','joju','raymond','frode'),
     'sql_published': False, #USERNAME in ('jo','joju','raymond','frode'),
     'copy_paste':    USERNAME in ('Xjo','joju'),
     'copy_paste_hotkeys': USERNAME in ('Xjo','joju'),
