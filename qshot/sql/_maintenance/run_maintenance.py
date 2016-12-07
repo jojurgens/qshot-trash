@@ -134,6 +134,13 @@ if __name__=='__main__':
 		LOG('set_seq_tasks')
 		APP.set_seq_tasks(PROJECTNAME)
 
+	if ('set_shot_thumbnail' in what or what==['all']):# and PROJECTNAME:
+		LOG('set_seq_tasks')
+		import maintenance_files
+		maintenance_files.set_shot_thumbnail('elias')
+
+		
+
 	#if 'cleanup_files' in what or what==['all']:
 	#	LOG('cleanup_files')
 	#	maint.cleanup_files('knutsen', events=True)
