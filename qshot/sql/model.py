@@ -47,8 +47,8 @@ _DEFERRED = sq.deferred
 
 # ------------------------------------------------------------------------------
 
-def commit():
-	_b.EntityBase.commit()
+def commit(events=None):
+	_b.EntityBase.commit(events)
 
 
 class Project(_b.EntityBase, DeclarativeBase):
@@ -626,7 +626,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	# only in use on knerten, but expected by shot_menu.setup_path_actions
 	# but some gui code still expects it
 	path_root    = sq.Column(sq.Unicode(256))
-	#_thumbnail = sq.Column(sq.VARCHAR(1500))
+	_thumbnail = sq.Column(sq.VARCHAR(1500))
 
 	sm_passes          = sq.Column(sq.Unicode(1111),  default=u'', info={'name': 'Layers to shoot'})
 	sm_notes           = sq.Column(sq.Unicode(6666), default=u'')

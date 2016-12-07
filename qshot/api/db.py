@@ -188,7 +188,7 @@ def _update_declarative(entity_type, changes, events, commit=False):
 			if colname in ('id','entity_type') or colname.startswith('__'):
 				continue
 			elif not hasattr(record, colname):
-				raise KeyError('%s is not a column on %s' % colname, kwargs['entity_type'])
+				raise KeyError('%s is not a column on %s' % (colname, kwargs['entity_type']))
 
 			value_orig = getattr(record, colname)
 			if value == value_orig: # Todo 2015-03-24: improve datetime (tz, date vs datetime vs string)

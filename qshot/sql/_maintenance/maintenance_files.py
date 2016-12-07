@@ -107,4 +107,4 @@ def set_shot_thumbnail(projectname, **kwargs):
 	s.commit(events=False)
 
 if __name__=='__main__':
-	set_shot_thumbnail('olsenbanden_2016')
+	check_version_exists('olsenbanden_2016')
