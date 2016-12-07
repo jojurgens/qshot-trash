@@ -7,7 +7,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
-import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
+import qshot.entities.task.page.task_sidebar_scratch as sb_scratch
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
 import qshot.sql.model as m
@@ -30,6 +30,10 @@ _LOGNAME = get_logname(__file__)
 
 
 def __box_baseClass(): pass
+
+##import qshot.qgrid2.delegates as qgrid_delegates
+##class DiddleDaddle(qgrid_delegates.BaseDelegate):
+
 class TaskFilterBox(QtGui.QFrame):
 	#signal_filterBoxNEW_changed = QtCore.pyqtSignal(str)
 	#signal_filterBoxNEW__isDirty = QtCore.pyqtSignal(bool)
@@ -64,6 +68,7 @@ class TaskFilterBox(QtGui.QFrame):
 		        'datatype': 'int',
 		        'width': 22
 		    }]
+	_show_reload_button = True
 
 
 	def __init__(self, parent, what, lazy=False, height=None, _debug_printing=False,
@@ -125,15 +130,29 @@ class TaskFilterBox(QtGui.QFrame):
 		self.mainLayout.addWidget(self.grid.VIEW)
 		self.mainLayout.setContentsMargins(5,15,5,5)
 
+		if self._show_reload_button:
+			# 2016-12-task_sidebar
+			def reload():
+				# this is just a hack
+				sidebar = self.parent().parent().parent().parent().parent()
+				taskSidebarGuiValues = getGuiValues(sidebar, 'boxReload')
+				self.load(taskSidebarGuiValues)
+
+			self._reloadButton = qtw.PushButton(self, 'Reload',
+			                                    clicked=reload,
+			                                    parentLayout=self.mainLayout)
+
 		CONFIG._set_tooltip(self, '1736a - sidebar.TaskFilterBox')
 		CONFIG._set_tooltip(self.grid.VIEW, '1736b - sidebar.TaskFilterBox.grid')
 
 
-	def load(self, gui_values):
+	def load(self, taskSidebarGuiValues):
 		"""If any rows are currently selected, make sure that theyre still shown
 		after applying filters, even if no matches"""
 		self._debug('')
 		current_selection = self.get_selected()
+		self.gui_values = taskSidebarGuiValues.copy()
+
 		if len(current_selection)>2:
 			self.get_selected_text()
 
@@ -141,7 +160,7 @@ class TaskFilterBox(QtGui.QFrame):
 		                                  parent_sidebar = self.parent(),
 		                                  parent_box = self,
 		                                  _debug_printing = self._debug_printing)
-		self.records = self.querybuilder.FIND(gui_values)
+		self.records = self.querybuilder.FIND(taskSidebarGuiValues)
 
 		records_by_id = dict((x['id'], x) for x in self.records)
 		self.previous_selection_by_id = dict((x.sourcedata['id'], x.sourcedata) \
@@ -242,24 +261,11 @@ class TaskFilterBox(QtGui.QFrame):
 
 
 	_minimumHeight = 30
-	_maximumHeight = 220
+	_maximumHeight = 250
 	def set_height(self):
-		self._debug('')
-		row_height = 22
-		box_chrome = 25
-		if self.what=='status2':
-			box_chrome = 50
-		grid_height = (len(self.records)*row_height)
-		if grid_height < self._minimumHeight:
-			grid_height = self._minimumHeight
-		if grid_height > self._maximumHeight:
-			grid_height = self._maximumHeight
-
-		self.hide()
-		extra_height = 20 if self._show_reload_button else 0
-		self.setMinimumHeight(grid_height + box_chrome + extra_height)
-		self.setMaximumHeight(grid_height + box_chrome + extra_height)
-		self.show()
+		#reload(sb_scratch)
+		# 2016-12-task_sidebar
+		sb_scratch.box_setHeight(self)
 ##		self.setToolTip('TaskFilterBox (%i*%i)+%i = %i' \
 ##		                % (row_height, len(self.records), box_chrome, grid_height+box_chrome))
 
@@ -425,7 +431,6 @@ class ProjectBox(TaskFilterBox):
 		super(ProjectBox, self).load(gui_values)
 
 
-
 class StepBox(TaskFilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('taskbox.StepBox')
 
@@ -543,9 +548,7 @@ class DateBox2(DateBox):
 
 
 	def getCondition(self, caller='?'):
-		import task_sidebar_scratch
-		reload(task_sidebar_scratch)
-		return task_sidebar_scratch.get_filters(self)
+		return sb_scratch.get_filters(self)
 
 # May 2016
 ##		combo_value = qth.getValue(self.gui.comboBox)
@@ -573,7 +576,7 @@ class DateBox2(DateBox):
 ##				values['custom'] = custom
 ##			else:
 ##				values['date'] = date
-		return values
+##		return values
 
 
 
@@ -594,26 +597,39 @@ class BuildBoxQuery(object):
 		self._debug_printing = _debug_printing
 
 
-	def FIND(self, gui_values):
+	def FIND(self, taskSidebarGuiValues):
 		self._debug('');
-		_WHAT = self.what
-		gui_values = gui_values.copy()
-		gui_values.pop(self.what,'')
-		self.filters = get_filters(self, 'BuildBoxQuery (%s)'%self.what, **gui_values)
+		#reload(sb_scratch)
+		#return sb_scratch.BuildBoxQuery_FIND(self, taskSidebarGuiValues)
+		what = self.what
+		taskSidebarGuiValues = taskSidebarGuiValues.copy()
+		taskSidebarGuiValues.pop(what,'')
 
-		if self.what=='status':
+		# 2016-12-task_sidebar
+		"""TODO 2016-12-06: BuildBoxQuery should just get the filters, not guiValues and then
+		calling getSidebarFilters. SideBar is already doing that. Or does it need
+		to do it, in order to NOT have filters for the box that is calling. Or no
+		the box simply isnt reloading, I think"""
+		self.filters = getSidebarFilters(taskSidebarGuiValues,
+		                                 'BuildBoxQuery (%s)' % what)
+
+		if what=='status':
 			columns = [m.func.count(m.Task.status), m.Task.status]
+
 			qq_group_by = m.Task.status
-		elif self.what==kUSERS:
+		elif what==kUSERS:
 			columns = [m.func.count(m.Task.usernames), m.Task.usernames]
+
 			qq_group_by = m.Task.usernames
-		elif self.what in (kPROJECTS, 'project'):
+
+		elif what in (kPROJECTS, 'project'):
 			columns = [m.func.count(m.Task.projectname), m.Task.projectname]
 			qq_group_by = m.Task.projectname
-		elif self.what.startswith('step'):
+
+		elif what.startswith('step'):
 			columns = [m.func.count(m.Task.step), m.Task.step]
 			qq_group_by = m.Task.step
-			if self.what == 'step_asset':
+			if what == 'step_asset':
 				self.filters['conditions']['conditions'].append(
 				    ['link_type', 'is', 'Asset'])
 			else:
@@ -622,10 +638,11 @@ class BuildBoxQuery(object):
 
 		args = dict(conditions = self.filters['conditions'],
 		            columns = columns,
-		            qq_group_by = qq_group_by,
+		            qq_group_by = [qq_group_by],
 		            dates = self.filters.get('dates'),
 		            text_search = self.filters['text_search'],
-		            query_name = 'q::task.sidebar.BuildBoxQuery')
+		            query_name = ('q::task.sidebar.BuildBoxQuery (%s)' \
+		                          % self.parent_box.__class__.__name__))
 		# this included exclude_omitted = False
 		# why would we do that?
 
@@ -640,8 +657,7 @@ class BuildBoxQuery(object):
 		import os, pprint
 		if qshot.USERNAME in ('jo','joju'):
 			import pprint
-			import qshot.sql.helpers as sqh
-			tip = ('<pre>%s\n\n%s</pre>' \
+			tip = ('qshot.entities.task.page.task_sidebar_box.BuildBoxQuery\n<pre>%s\n\n%s</pre>' \
 			       % (query_result._querystring,
 			          pprint.pformat(self.filters['conditions'])))
 			self.parent_box.setToolTip(tip)
@@ -786,27 +802,32 @@ class BuildBoxQuery(object):
 
 
 
-
-
 def __misc(): pass
 
 
 def restrict_to_active_projects():
 	projects = [p['code'] for p in PROJECTCACHE.get_active_projects_with_tasks()]
-	return projects
 
 
-def get_gui_values(self):
-	#DEBUG('')
+def getGuiValues(self, caller=''):
+	self._debug2('')
+	assert isinstance(caller, str)
+	#import qshot.entities.task.page.sb_scratch as scratch
+	#return sb_scratch.SideBar__get_gui_values(self, caller='')
+
+	if caller not in ('hasFilters', '_fillBoxesAfterBuild', 'taskSideBar.filtersChanged',
+                      'BuildBoxQuery_get_filters', 'load/EntityPage.getPageFilters'):
+		print Exception('SideBar__get_gui_values - unknown caller')
+
 	users      = self.boxes[kUSERS].get_selected_text()
 	status     = self.boxes['status2'].get_selected_text()
 	status = [st.split('-')[-1] for st in status]
 	step_asset = [x.sourcedata['code']
-	              for x in self.boxes['step_asset'].get_selected()]
+                  for x in self.boxes['step_asset'].get_selected()]
 	step_shot = [x.sourcedata['code']
-	              for x in self.boxes['step_shot'].get_selected()]
+                  for x in self.boxes['step_shot'].get_selected()]
 	projects   = [x.sourcedata['code']
-	              for x in self.boxes['project2'].get_selected()]
+                  for x in self.boxes['project2'].get_selected()]
 	my_tasks_only = self.show_what.show_my_tasks.isChecked()
 
 	default_projects = projects == []
@@ -822,28 +843,37 @@ def get_gui_values(self):
 	dates = self.boxes['date'].get_filters('get_gui_values')
 
 	result = {kPROJECTS: projects,
-	          'default_projects': default_projects,
-	          kUSERS: users,
-	          'status': status,
-	          'text_search': '',
-	          'step_shot': step_shot,
-	          'step_asset': step_asset,
-	          'dates': dates,
-	          'my_tasks': my_tasks_only,
-	          'work_only': self.boxes['status2'].work_only.isChecked(),
-	          'asset_only': self.show_what.show_asset.isChecked(),
-	          'other_only': self.show_what.show_other.isChecked(),
-	          'shot_only': self.show_what.show_shot.isChecked(),
-	          }
+              'default_projects': default_projects,
+              kUSERS: users,
+              'status': status,
+              'text_search': '',
+              'step_shot': step_shot,
+              'step_asset': step_asset,
+              'dates': dates,
+              'my_tasks': my_tasks_only,
+              'work_only': self.boxes['status2'].work_only.isChecked(),
+              'asset_only': self.show_what.show_asset.isChecked(),
+              'other_only': self.show_what.show_other.isChecked(),
+              'shot_only': self.show_what.show_shot.isChecked(),
+              }
 	if hasattr(self, 'SEARCH_FIELD_UGLY_HACK'):
 		# initial call to this method happens BEFORE search field is added
 		result['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
 	return result
 
-
-def get_filters(self, caller, **gui_values):
-	gui_values = gui_values or get_gui_values(self)
-	f = gui_values.copy()
+def getSidebarFilters(taskSidebarGuiValues, caller):
+	# 2016-12-task_sidebar
+	"""TODO 2016-12-06: BuildBoxQuery should just get the filters, not guiValues and then
+	calling getSidebarFilters. SideBar is already doing that. Or does it need
+	to do it, in order to NOT have filters for the box that is calling. Or no
+	the box simply isnt reloading, I think"""
+	if not taskSidebarGuiValues:
+		raise qshot.ArgumentError('taskSidebarGuiValues')
+##		gui_values = SideBar__get_gui_values(self.parent_sidebar, caller='BuildBoxQuery_get_filters')
+##	else:
+##		gui_values = taskSidebarGuiValues#SideBar__get_gui_values(self)
+	gui_values = taskSidebarGuiValues
+	f = taskSidebarGuiValues.copy()
 
 	f[kPROJECTS]     = gui_values.get(kPROJECTS)
 	f['status']      = gui_values.get('status')

@@ -8,6 +8,60 @@ import qshot.api.cache as api_cache
 ROW_HEIGHT = 17
 RAW_TASK_QUERY = True
 
+"""
+from qshot.entities.task.page import kUSERS, kPROJECTS, HIDE_STEPS, NOT_WORK_STATUSES
+import qshot.api as api
+
+
+# self = qshot/entities/task/page/task_sidebar.SideBar
+def SideBar__getGuiValues(self, caller=''):
+	pass
+
+
+# self = qshot.entities.task.page.task_sidebar_box.BuildBoxQuery
+def BuildBoxQuery_get_filters(self, taskSidebarGuiValues, caller):
+	pass
+
+
+
+if 1:
+	def BuildBoxQuery_FIND(self, taskSidebarGuiValues):
+		pass
+"""
+
+# 2016-12-task_sidebar
+def box_setHeight(self):
+	self._debug('')
+	row_height = 22
+	box_chrome = 25
+	if self.what=='status2':
+		box_chrome = 50
+	rowCunt = len(self.records)
+	grid_height = (rowCunt*row_height)
+	#grid_height = self.grid.VIEW.viewport().sizeHint().height()
+	self._minimumHeight = 35
+	if grid_height < self._minimumHeight:
+		grid_height = self._minimumHeight
+	if grid_height > self._maximumHeight:
+		grid_height = self._maximumHeight
+
+	self.hide()
+	extra_height = 20 if self._show_reload_button else 0
+	if rowCunt == 2: extra_height += 12
+	if rowCunt == 3: extra_height += 5
+	if rowCunt == 4: extra_height += 10
+	if rowCunt == 5: extra_height += 10
+	if rowCunt == 6: extra_height += 10
+	if rowCunt == 7: extra_height += 5
+
+	self.setMinimumHeight(grid_height + box_chrome + extra_height)
+	self.setMaximumHeight(grid_height + box_chrome + extra_height)
+	self.show()
+	self.setToolTip('TaskFilterBox (%i*%i)+%i = %i; grid_height=%s' \
+	                % (row_height, len(self.records), box_chrome,
+	                   grid_height+box_chrome, grid_height ))
+
+
 if 1:
 	def get_filters(self, caller='?'):
 		if not self.gui.enable_filters.isChecked():

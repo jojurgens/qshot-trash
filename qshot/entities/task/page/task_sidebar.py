@@ -56,7 +56,7 @@ _BLUE_BUTTON_CSS = """
 		    color: white;
 		 }"""
 
-class _GuiMixin(object):
+class _GuiMixin(object): # this ain't no implementish
 	"""Gui building related methods - just to make the main SideBar class cleaner"""
 
 class SideBar(sidebar.SideBar):
@@ -99,13 +99,19 @@ class SideBar(sidebar.SideBar):
 					self._debug("finished load on box '%s'" % k)
 
 		else:
-			gui_values = self.get_gui_values()
-			self._debug('using gui values')
+			# 2016-12-task_sidebar
+			taskSidebarGuiValues = self.getGuiValues(caller='_fillBoxesAfterBuild')
+
+			# This is initial load, so we dont expect anything to be selected.
+			# We might be deprecating passing of gui_values. but need to test first
+			for k,v in taskSidebarGuiValues.items():
+				if k not in ('default_projects', 'work_only', 'my_tasks'):
+					assert not v
 
 			for k, box in self.boxes.items():
 				if isinstance(box, taskbox.TaskFilterBox):
 					self._debug("call load on box '%s'" % k)
-					box.load(gui_values)
+					box.load(taskSidebarGuiValues)
 					self._debug("finished load on box '%s'" % k)
 		self._set_box_height('build')
 		self._debug('task-SideBar.build done')
@@ -239,8 +245,7 @@ class SideBar(sidebar.SideBar):
 			self.loading = False
 		QtCore.QTimer.singleShot(1000, self_loading_false)
 
-		gui_values = self.get_gui_values(True)
-		filters = self.getSidebarFilters('TaskSideBar.FILTERS_CHANGED')
+		filters = self.getSidebarFilters(caller='taskSideBar.filtersChanged') #'TaskSideBar.FILTERS_CHANGED')
 
 		self._setClearButtonVisibility(filters)
 
@@ -251,30 +256,29 @@ class SideBar(sidebar.SideBar):
 		# Emit sidebar_filters_changed. This initiates main grid loading
 		self._emit_filters_changed()
 
-		# update the filter boxes
-		self._loadFilterBoxes(caller, gui_values)
+		# Update the filter boxes
+		taskSidebarGuiValues = self.getGuiValues(caller='FILTERS_CHANGED')
+		self._loadFilterBoxes(caller, taskSidebarGuiValues)
 
 		self.loading = False
 		if resize_boxes_after_load:
 			self._set_box_height()
 
+	def getGuiValues(self, caller=''):
+		self._debug2('')
+		return taskbox.getGuiValues(self, caller)
 
-	def getSidebarFilters(self, caller='?', **gui_values):
+
+	def getSidebarFilters(self, caller):
 		filters = self.get_standard_filters(caller)
 		if filters.get('custom_search_filter', None):
 			return filters
-		if filters:
-			# okay, so this has filters and the we get completely different way below
-			file
+
 		self._info('%s-SideBar.get_filters() - called from: %s' \
 		             % (self.config_page['page_type'], caller))
 
-		filth = taskbox.get_filters(self, caller, **gui_values)
-		return filth
-
-	def get_gui_values(self, prnt=False):
-		self._debug2('')
-		return taskbox.get_gui_values(self)
+		taskSidebarGuiValues = self.getGuiValues()
+		return taskbox.getSidebarFilters(taskSidebarGuiValues, caller)
 
 
 	def has_filters(self):
@@ -286,7 +290,8 @@ class SideBar(sidebar.SideBar):
 
 	def _loadFilterBoxes(self, caller, gui_values):
 		"""Update contents of filterboxes after selection has been changed in one
-		of them. This will update all boxes *except* the one that was changed."""
+		of them. This will update all boxes *except* the one that was changed, so
+		that the content of that one remains the same"""
 		# giga TODO: Use thread
 		tm = time.time()
 		for k in self.boxes.keys():
