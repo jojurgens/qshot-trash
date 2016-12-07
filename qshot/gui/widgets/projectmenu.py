@@ -92,7 +92,7 @@ class ProjectMenu(QtGui.QMenu):
 		else:
 			self._project = project
 
-		name = self._project['name']
+		name = self._project['name'] or self._project['code']
 		name = _HACK_NAME_OVERRIDES.get(name, name).replace('&','&&')
 
 		self.button.setText(name+' ')

@@ -423,7 +423,7 @@ class FilterBox(Box):
 			self.setMinimumHeight(height)
 			self.setMaximumHeight(height)
 
-			self.listWidget.signal_selectionChanged.connect(self.set_box_dirty)
+		self.listWidget.signal_selectionChanged.connect(self.set_box_dirty)
 
 
 	# same as Box2

@@ -24,7 +24,7 @@ import scratch as api_scratch
 from _base import QueryError, FilterError, QueryRefactorError
 from qshot.sql.session import SESSION
 from qshot.config import default_projects as _default_projects
-PRINT = True
+PRINT = False
 
 RAISE_DEBUG_HACK = False
 def RAISE_DEBUG(x):
@@ -62,7 +62,7 @@ class QuerySet(object):
 	             query_magic = None,
 	             **kwargs):
 		_print_locals = dict((k,v) for k,v in locals().items() if k!='self')
-		self.__print_at_beginning(**_print_locals)
+		self.__print_at_beginning(**_print_locals)#print_query=print_query,
 		#-----------------------------------------------------------------------
 
 		CLS = self.table = m.TABLES[entity_type]
@@ -131,8 +131,6 @@ class QuerySet(object):
 		# depending on which project is passed, add or remove columns from result
 		defer, undefer = self._defer_hack(entity_type,
 		                                  query_magic.get('project', project))
-
-
 
 		# **********************************************************************
 		# DO INITIAL QUERY
@@ -514,17 +512,18 @@ class QuerySet(object):
 
 
 	def __print_at_beginning(self, **kw):
-		if PRINT or print_query or CONFIG2.print_calls['api.query/args'] or kw['query_name']=='q::GridLoader.load Task':
+		if PRINT or kw['print_query'] or CONFIG2.print_calls['api.query/args']:
 			print '=' * 80
 			print '# qshot.api.QuerySet - query_name:', kw['query_name']
 			kw.update(kw.pop('kwargs'))
-			prnt = dict((k,v) for k,v in kw.items() if v is not None)
+			#prnt = dict((k,v) for k,v in kw.items() if v is not None)
+			prnt = kw['conditions']
 			print 'QuerySet(**%s)' %  pprint.pformat(prnt)
 
 	def __print_at_end(self):
-		if PRINT or self._args['print_query']\
-	       or CONFIG2.print_calls['api.query/args'] \
-	       or self._args['query_name']=='q::GridLoader.load Task':
+		if PRINT or self.args['print_query']\
+	       or CONFIG2.print_calls['api.query/args']:
+			#or self._args['query_name']=='q::GridLoader.load Task':
 			print ('-'*80) + '# 03ldkd'
 			print __file__.replace('.pyc','.py') + ' # e30e4j'
 			self.print_query()

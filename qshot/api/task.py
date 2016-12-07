@@ -43,6 +43,48 @@ def create(entity,
            add_to_session = True,
            commit =  True,
            **kw):
+	"""
+    Create a new task.
+
+    :param entity entity: The entity (shot, asset, sequence) that this task will be linked to.
+    :param entity project: (optional) The project that the task will be linked to. If not given, the project is taken from the passed entity.
+    :param entity artist: The artist that the task will be assigned to.
+    :param str code: The name of the task. Not required for default pipeline tasks.
+    :param str step: The task's pipeline step. Not required for custom tasks.
+    :param bool pipeline_task: The task is a standard pipeline task. Default true.
+    :param bool add_to_session: Automatically add the task to the current ``SqlAlchemy`` session. Default True.
+    :param bool commit: Commit the new task to the database immediately. Default True.
+
+    * While more than one user can be assigned to a task, this is not supported in the Qshot gui yet.
+    * When code isn't given, this is set to the entity's code + step - for example ``bobby_model``.
+    * Custom tasks must be linked to an entity, but do not require to have a step.
+
+    Full example: ::
+
+      >>> import qshot.sql.model_sqlite as m
+      ... import qshot.api as api
+      ...
+      ... project = m.Project('my_movie')
+      ... user = m.User('bobby')
+      ... asset = m.Asset('thing', type='Prop', project=project)
+      ... task = api.task.create(asset, step='model', artist=user)
+      ...
+      >>> task
+      Task(code='thing_model', id=79927)
+      >>> project
+      Project(name='None', code='my_movie', id=1186)
+      >>> project.tasks
+      [Task(code='thing_model', id=79927)]
+      >>> asset.tasks
+      [Task(code='thing_model', id=79927)]
+      ...
+      >>> api_asset = api.find_one('Asset', id=asset.id)
+      >>> api_asset
+      <AssetEntity thing (my_movie/7464)>
+      >>> api_asset.tasks[0]
+      <TaskEntity thing_model (my_movie/79927)>
+	"""
+
 	LOG.info('create task')
 
 	# Cleanup/check input arguments
@@ -121,9 +163,11 @@ def update(tasks,
            #user_records = None,
            commit = True,
            **kw):
-	'''Helper function for updating multiple tasks with the same kw at once.'''
+	"""
+	Helper function for updating multiple tasks with the same values at once.
+	"""
 	kw.update(dict((k,v) for k,v in locals().items()
-	                   if k not in ('commit','kw','tasks','artist')))
+	               if k not in ('commit','kw','tasks','artist')))
 	kw = dict((k,v) for k,v in kw.items() if v!=NULL)
 	for k in ('entity','step','pipeline_task','project'):
 		if k in kw:
@@ -197,6 +241,7 @@ def update(tasks,
 		LOG.info(message)
 	return list(set(updated))
 
+
 def _check_input_arguments(args):
 	for k in ['code','status','artist','code']:
 		if k in args:
@@ -246,20 +291,21 @@ def _check_input_arguments(args):
 
 
 def create_or_update(step, entities, return_entities=False, **kwargs):
-	'''
-	Given a list of entities (Asset, Shot, etc) and/or Tasks for a single step,
-	updates those that are tasks with given values. For those entities that are
-	*not* tasks, creates NEW tasks with given values. The passed values are
-	set on all tasks. ::
+	"""
+    Given a list of entities (Asset, Shot, etc) and/or Tasks for a single step,
+    updates those that are tasks with given values. For those entities that are
+    *not* tasks, creates NEW tasks with given values. The passed values are
+    set on all tasks. ::
 
-	  create_or_update('design', [('Task', 53581L)],
-					   **{'key': 'status',
-					      'step': 'edit',
-						  'value': 'ip',
-						  'values': {'status': 'ip'}})
+      create_or_update('design', [('Task', 53581L)],
+                       **{'key': 'status',
+                          'step': 'edit',
+                          'value': 'ip',
+                          'values': {'status': 'ip'}})
 
-	This does not check if entities already have tasks of given step; it
-	assumes that the caller has figured that out already.'''
+    This does not check if entities already have tasks of given step; it
+    assumes that the caller has figured that out already.
+"""
 
 	# separate the tasks from assets/shots
 	# todo: check that production entities are of same type, or handle both
@@ -317,7 +363,10 @@ def create_or_update(step, entities, return_entities=False, **kwargs):
 		return result
 
 def create_if(entity, step, **kwargs):
-	'''refactored create_or_update(). Less lame'''
+	"""
+	Refactor of create_or_update(). Less lame
+
+	"""
 	entity = base.resolve(entity['entity_type'], entity)
 	existing_tasks = [t for t in entity.tasks if t.step==step]
 	if existing_tasks:
@@ -354,12 +403,13 @@ def __get_tasks_by_status(project,
 
 def get_users_per_step(entity_type='', projectname='', step='', count=True,
                        thumbnail=False, scoped_session=False):
-	"""Helper function to get all users with tasks on given step on given project.
+	"""
+    Helper function to get all users with tasks on given step on given project.
 
     For example, ``get_users_per_step('Asset', 'knutsen', 'model')`` will produce the
     following query ::
 
-        SELECT User.id AS "id", User.name AS "name", User.shortname AS "shortname",
+      SELECT User.id AS "id", User.name AS "name", User.shortname AS "shortname",
               User.active AS "active", COUNT(User.id) AS "task_count"
         FROM (SELECT Task.id AS `Task_id`  FROM Task
             WHERE Task.retired = 0
@@ -372,15 +422,14 @@ def get_users_per_step(entity_type='', projectname='', step='', count=True,
         GROUP BY User.id
         ORDER BY User.name
 
-	...and return a dict looking something like this:
+    ...and return a dict looking something like this: ::
 
-        # result:
-        ['active': 1,
-         'entity_type': 'Asset',
-         'id': 826,
-         'name': u'Chuckie Banana',
-         'shortname': u'Chuckie',
-         'task_count': 10}]
+      ['active': 1,
+       'entity_type': 'Asset',
+       'id': 826,
+       'name': u'Chuckie Banana',
+       'shortname': u'Chuckie',
+       'task_count': 10}]
 
 	"""
 	#if not CONFIG.debug['load_asset_sidebar']:
@@ -397,11 +446,11 @@ def get_users_per_step(entity_type='', projectname='', step='', count=True,
 	                  'thumbnail': ('User.path_thumbnail AS "path_thumbnail", '
 	                                if thumbnail else '')}
 	##('', 'User.path_thumbnail AS "path_thumbnail", ')[thumbnail])]
-	query = ['''
+	query = ["""
 		SELECT	User.id AS "id", User.name AS "name", User.shortname AS "shortname",
 		{count}{thumbnail} User.active AS "active"
 		FROM (SELECT Task.id AS `Task_id`  FROM Task
-	    	WHERE Task.retired = 0'''.format(**format_strings)]
+	    	WHERE Task.retired = 0""".format(**format_strings)]
 
 	if entity_type:
 		query.append("\t\tAND Task.link_type='%s'"%entity_type)
@@ -410,11 +459,11 @@ def get_users_per_step(entity_type='', projectname='', step='', count=True,
 	if step:
 		query.append("\t\tAND Task.step='%s'"%step)
 
-	query.append(''') AS anon_1
+	query.append(""") AS anon_1
 		INNER JOIN `x_Task_User` AS `x_Task_User_1` ON anon_1.`Task_id` = `x_Task_User_1`.`Task_id`
 		INNER JOIN USER ON User.id = `x_Task_User_1`.`User_id`
 		GROUP BY User.id
-		ORDER BY User.name /* 8798 */''')
+		ORDER BY User.name /* 8798 */""")
 
 	query = '\n'.join(query)
 	result = db.execute(query,
@@ -429,8 +478,8 @@ def get_users_per_step(entity_type='', projectname='', step='', count=True,
 
 def get_user_task_count_by_step(entity_type, projectname,
                                 print_timing=False, scoped_session=False):
-	'''Calls ``get_users_per_step`` for each task step on given ``entity_type``
-	in given ``project``.'''
+	"""Calls ``get_users_per_step`` for each task step on given ``entity_type``
+	in given ``project``."""
 	#_debug('%s, %s' % (entity_type, projectname))
 	import qshot.config_tasks as cfg
 	users = {}
@@ -497,9 +546,9 @@ def find_shots_by_task(entity_type, shot_query, task_filters):
 ##                 artist=-1, status='wtg',
 ##                 duration=-1, start_date=-1, due_date=-1,
 ##                 user_records = None):
-##	'''Helper function for creating multiple task with specified ``step``
+##	"""Helper function for creating multiple task with specified ``step``
 ##	- one for each entity listed in ``entities``. Sets assignees, status etc
-##	if specified'''
+##	if specified"""
 ##	entities = _create_tasks_check_entities(entities)
 ##	# todo: check if tasks esxist for given step before creating new ones
 ##	tasks = []
