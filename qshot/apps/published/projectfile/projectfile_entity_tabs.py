@@ -107,7 +107,6 @@ class LogTab(EntityTab):
 				self._lay = QtGui.QHBoxLayout(self)
 				self.setLayout(self._lay)
 
-
 				self.grid = Controller(self,
 						          lazy = False,
 						          name = 'asdfasf',

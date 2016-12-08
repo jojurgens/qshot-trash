@@ -645,40 +645,40 @@ def get_all(project, asset, steps=None, flatten=True, qshot_gui_hack=False):
 			else:
 				flat.append(x)
 		# HACK HACK HACK - this all must be reorganized
-		if qshot_gui_hack:
-			data = []
-			for i, f in enumerate(flat):
-				f_exists = f.exists()
-				if f_exists:
-					f_date = f.modified().str
-				else:
-					f_date = ''
-				data.append({
-				    'entity_type': 'ProjectFile',
-				    'code':        f.str,
-				    'name':        f.stem,
-				    'id':          None,
-				    'step':        f.step,
-				    'master':      '.ma' in f, # hacketi
-				    'public':      '.mb' in f, # hop
-				    #'exists':      f_exists,
-				    'category':    'Master' if f.is_master else ('Public' if f.is_public else ''),
-				    'type':        'File' if f.isfile else ('Folder' if f.isdir else ''),
-				    #'file_exists': f_exists,
-				    #'date':        f_date,
-				    #'file_type':   '',
-				    'obj':         f})
-				if f.isfile:
-					# fuck me, what a hack - faen3812
-					# set file_exists, file_created, etc for dev file
-					#data[-1]['file_type'] = f.ext[1:]
-					data[-1]['dev'] = qshot.api.publish.get_fucking_filedata(f)
-
-					# same for published file
-					f = f.replace('/dev/','/').replace('.ma','.mb')
-					data[-1]['pub'] = qshot.api.publish.get_fucking_filedata(f)
-
-			return data
+		##if qshot_gui_hack:
+		##	data = []
+		##	for i, f in enumerate(flat):
+		##		f_exists = f.exists()
+		##		if f_exists:
+		##			f_date = f.modified().str
+		##		else:
+		##			f_date = ''
+		##		data.append({
+		##		    'entity_type': 'ProjectFile',
+		##		    'code':        f.str,
+		##		    'name':        f.stem,
+		##		    'id':          None,
+		##		    'step':        f.step,
+		##		    'master':      '.ma' in f, # hacketi
+		##		    'public':      '.mb' in f, # hop
+		##		    #'exists':      f_exists,
+		##		    'category':    'Master' if f.is_master else ('Public' if f.is_public else ''),
+		##		    'type':        'File' if f.isfile else ('Folder' if f.isdir else ''),
+		##		    #'file_exists': f_exists,
+		##		    #'date':        f_date,
+		##		    #'file_type':   '',
+		##		    'obj':         f})
+		##		if f.isfile:
+		##			# fuck me, what a hack - faen3812
+		##			# set file_exists, file_created, etc for dev file
+		##			#data[-1]['file_type'] = f.ext[1:]
+		##			data[-1]['dev'] = qshot.api.publish.get_fucking_filedata(f)
+        ##
+		##			# same for published file
+		##			f = f.replace('/dev/','/').replace('.ma','.mb')
+		##			data[-1]['pub'] = qshot.api.publish.get_fucking_filedata(f)
+        ##
+		##	return data
 		return flat
 	else:
 		# haaaaaack

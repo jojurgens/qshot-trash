@@ -11,6 +11,7 @@
 import os
 import fnmatch
 import qshot
+import lib
 
 MAYA, NUKE, RV, PYTHON = False, False, False, False
 if qshot.EXECUTABLE == 'maya':
@@ -118,6 +119,15 @@ class SceneOperation(object):
 		elif operation == 'integrator_create_file':
 			return self.integrator_create_file(filepath, context)
 
+		elif operation == 'integrator_load_reference':
+			return self.integrator_load_reference(filepath, context)
+
+		elif operation == 'integrator_unload_reference':
+			return self.integrator_unload_reference(filepath, context)
+
+		elif operation == 'integrator_remove_reference':
+			return self.integrator_remove_reference(filepath, context)
+
 		elif operation == 'integrator_import_file':
 			return self.integrator_import_file(filepath, context)
 
@@ -187,6 +197,33 @@ class SceneOperation(object):
 		return True
 
 
+	def _get_reference(self, filepath):
+		references = lib._get_references(to_dict=True)
+		if filepath.lower() not in references:
+			# cocksucker hack ma/mb
+			filepath2 = filepath.lower().replace('/dev/','/').replace('.ma','.mb')
+			if filepath2 in references:
+				return references[filepath2.lower()]
+			raise IntegratorError('%s is not referenced into current scene')
+		return references[filepath.lower()]
+
+	def integrator_remove_reference(self, filepath, context):
+		reference = self._get_reference(filepath)
+		self._log.info('integrator_remove_reference: %s' % reference)
+		reference.remove()
+		return True
+
+	def integrator_unload_reference(self, filepath, context):
+		reference = self._get_reference(filepath)
+		self._log.info('integrator_unload_reference: %s' % reference)
+		reference.unload()
+		return True
+
+	def integrator_load_reference(self, filepath, context):
+		reference = self._get_reference(filepath)
+		self._log.info('integrator_load_reference: %s' % reference)
+		reference.load()
+		return True
 
 	def integrator_reference_file(self, filepath, context, operation='integrator_reference_default'):
 		# G:\ProgramFiles\Autodesk\Maya2016\Python\Lib\site-packages\pymel\core\system.py
@@ -273,7 +310,7 @@ class SceneOperation(object):
 		# copy default ma or nk file, depending on extension
 		if filepath.ext in ('.ma','.mb'):
 			if NUKE or RV:
-				raise IntegratorError('What exactly do you want to accomplish with this?')
+				raise IntegratorError('`integrator_create_file` only works with Maya')
 
 			self._log.debug("# python/maya: create_maya_scene(filepath, context)")
 			success = create_maya_scene(filepath, context)

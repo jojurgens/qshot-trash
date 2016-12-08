@@ -70,14 +70,17 @@ import qshot.qt.window
 import qshot.qt.qtwidgets as qtw
 import qshot.gui.misc
 import qshot.qt.tank.debug as qtdb
+import qshot.ui.icons.qrc
+import qshot.ui.icons_gui.gui_qrc
 
 import projectfile.projectfile_page as projectfile_page
+import load
 import sidebar
 import toolbar
-import published_window_scratch as winscratch
+import paths
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
-print 'TIME imports',round(time.time()-TIME_TOTAL, 3)
+##print 'TIME imports',round(time.time()-TIME_TOTAL, 3)
 
 
 class PublishedWindow(qshot.qt.window.MainWindow):
@@ -97,8 +100,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 		self.page_type = 'Asset'
 		self.currentEntity = None
-
-		version = '%s (qshot %s)' % (__version__, qshot.__version__)
+		version = '%s (qshot %s)' % (__version__, qshot.__detailed_version__)
 		if self.APP.engine.database_config['mysql_test_database']:
 			self.setWindowTitle('QLoad 2 - TEST DATABASE - ' + version)
 		else:
@@ -144,8 +146,9 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		    self._onFileListDoubleClick)
 		layout.addWidget(self.fileList.widget)
 
-##		self.contextLabel = qtw.EllideLabel('Context:', self, maximumHeight=20)
-##		self.fileList.GUI.page_layout.mainContentLayout.addWidget(self.contextLabel)
+		if 'qshot-dev' in __file__:
+			self.contextLabel = qtw.EllideLabel('Context:', self, maximumHeight=20)
+			self.fileList.GUI.page_layout.mainContentLayout.addWidget(self.contextLabel)
 
 		self.fileList.GRID.CONTROLLER.\
 		    signal_afterSelectionChanged_DATA.connect(lambda *x: self._onFileListClicked(*x))
@@ -238,6 +241,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 				self._toolBar.launcher.hide()
 		super(PublishedWindow, self).keyPressEvent(event)
 
+
 	def _onAssetListSelectionChanged(self, entities):
 		"""
 		Called when selection is changed in the sidebar's Asset list. Clears or
@@ -255,6 +259,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 				self.loadFileList(entities)
 		else:
 			self.fileList.clear()
+
 
 	def _onAssetListClicked(self, widget, item, column):
 		"""
@@ -282,6 +287,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		else:
 			self.fileList.clear()
 
+
 	def _onFileListFiltersChanged(self):
 		self._log.debug('')
 		# filter hack @9e4901
@@ -299,16 +305,15 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		filepath = data['code']
 
 		self.APP.execute_command('integrator_open_file')
-		self.fileList.reloadGrid()
+		#self.fileList.reloadGrid()
 		self._log.debug('_onFileListDoubleClick done')
 
 
 	def _onFileListClicked(self, view, itemData):
-		reload(winscratch)
-		winscratch._onFileListClicked(self, view, itemData)
+		load._onFileListClicked(self, view, itemData)
 		if self.panelVisible('explorer'):
 			panel = self.getPanel('explorer')
-			winscratch.setExplorerWidgetPath(panel, self.context, itemData)
+			paths.setExplorerWidgetPath(panel, self.context, itemData)
 
 
 	def _onPublishEventSelected(self, view, rowdata):
@@ -319,6 +324,13 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		#self.logEntry('set_context', {'filepath': self.context.filepath,
 		#                              'context': self.context})
 		#print self.context
+		if 'qshot-dev' in __file__ and self.context.filepath:
+			import qshot.context
+			#reload(qshot.context)
+			tm = time.time()
+			context = qshot.context.context_from_path(self.context.filepath)
+			print round(time.time()-tm, 3), '\n',context
+
 		if hasattr(self, 'contextLabel'):
 			if self.context:
 				self.contextLabel.setText(self.context.info(html=False))
@@ -452,6 +464,11 @@ if __name__=='__main__':
 	qapp, _splashscreen = application._show_splashscreen()
 	app = application.PublishApp()
 	app.show()
+
+##	window = app.window
+##	window.sidebar.projectButton.setProject('elias')
+##	bar.assetList.load(self.APP.project.get('code'))
+
 	if _splashscreen:
 		_splashscreen.hide()
 		_splashscreen.deleteLater()

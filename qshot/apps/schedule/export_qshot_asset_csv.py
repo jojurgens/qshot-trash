@@ -29,11 +29,12 @@ STATUS = {
     'tchk':	'99%',
     'fin':	100}
 
-PROJECTNAME = 'odd'
+PROJECTNAME = 'elias'
 PROJECT_ID = '009' # Qvisten project id, not database id!
 CUSTOM_FIELDS = False
 SHOW_SHOTS = True
 CATEGORY = False
+TEST_API_SQA = False
 
 # change usernames that are different in Qshot and Windows -
 # Qshot name first, then Windows name
@@ -60,25 +61,26 @@ class TaskList(object):
 		self.TEXT = []
 
 		if entity_type=='Asset':
-			#api3_assets = find('Asset', projectname='odd')
+			#api3_assets = find('Asset', projectname='elias')
 			#api3_assets.fetch_shots()
 			# Fetch all tasks with assets
 			#qshot 3 api version
 			api3_tasks = api.find('Task', [['project_id','is',self.project['id']],
 			                               ['asset_id', 'is_not','$NULL']])
 			api3_assets = api3_tasks.fetch_assets()
-			api3_assets.fetch_shots()
+			#shots_we_dont_need_this = api3_assets.fetch_shots()
 
-			tasks = Task.find(Task.projectname==PROJECTNAME,
-				              Task.asset_id != None,
-				              joinedload=['asset'],
-				              order_by=[Task.code])
-
-			API_TASKS = dict((t['id'], t) for t in api3_tasks)
-			SQL_TASKS = dict((t['id'], t) for t in tasks)
-			for id, task in API_TASKS.items():
-				sqltask = SQL_TASKS[id]
-				assert task['asset']['id'] == sqltask.__dict__['asset'].id
+			if TEST_API_SQA:
+				sqa_tasks = Task.find(Task.projectname==PROJECTNAME,
+					              Task.asset_id != None,
+					              joinedload=['asset'],
+					              order_by=[Task.code])
+				API_TASKS = dict((t['id'], t) for t in api3_tasks)
+				SQL_TASKS = dict((t['id'], t) for t in sqa_tasks)
+				for id, task in API_TASKS.items():
+					sqltask = SQL_TASKS[id]
+					assert task['asset']['id'] == sqltask.__dict__['asset'].id
+				del(sqa_tasks)
 ##		else:
 ##			tasks = Task.find(Task.projectname==PROJECTNAME,
 ##				              Task.shot_id != None,
@@ -88,92 +90,107 @@ class TaskList(object):
 		#print '\t'.join('Name Task Status Artist Duration'.split(' '))
 		#self.TEXT.append('\t'.join('Name Task Status Artist Duration'.split(' ')))
 		rows = sdict()
-		for t in tasks:
-			if t.step in ('fur','sim') and t.asset.type.lower() != 'char':
-				# todo: dbconfig exclusion rules
-				continue
-			if t.asset.type.lower() in ('set','sets','delete'):
-				continue
-			if t.usernames:
-				username = users[t.usernames].name
-				for qs, win in REPLACE_USERNAMES.items():
-					if t.usernames==qs:
-						username = qs
-			else:
-				username = ''
+		LIMIT_STEP_TO_TYPE = {
+		    'fur': ['char','char_subasset'],
+		    'shapes': ['char','char_subasset'],
+		    'setdress': ['set'],
+		}
+		EXCLUDE_STEPS_FROM_TYPE = {
+		    'water': ['shapes','setdres']
+		}
 
-			#PROJECT_ID  = str(t.project.PROJECT_ID)
-			#entity_type = t.link_type
-			if entity_type=='Asset':
-				if t.asset.retired:
+		for t in api3_tasks:
+			if t.step.lower() in LIMIT_STEP_TO_TYPE\
+			   and t.asset.type.lower() not in LIMIT_STEP_TO_TYPE[t.step.lower()]:
+				print 'SKIP 1', t.code
+				continue
+
+			elif t.asset.type.lower() in EXCLUDE_STEPS_FROM_TYPE \
+				and t.step.lower() in EXCLUDE_STEPS_FROM_TYPE[t.asset.type.lower()]:
+					print 'SKIP 2', t.code
 					continue
-				category    = t.asset.type.split(' ')[0]
-				entity      = t.asset.code
-##			else:
-##				category    = t.shot.seqname
-##				entity      = t.shot.code
 
-			task        ='%s-%s' % (PROJECT_ID, t.code)
-			status      = t.status or ''
-			duration    = t.duration or ''
-			if duration:
-				#duration = '%s hrs' % (duration*7.5)
-				duration = '%s days' % duration
-			if status in ('wtg','-1'):
-				status = ''
-			status_int = STATUS.get(status, 0)
+			else:
+				if t.usernames:
+					username = users[t.usernames].name
+					for qs, win in REPLACE_USERNAMES.items():
+						if t.usernames==qs:
+							username = qs
+				else:
+					username = ''
 
-			#prinxt '\t'.join([t.asset.code, t.code, status, username, str(duration)])
-			rows.setdefault(PROJECT_ID, {'Asset':sdict(),
-			                             'Shot': sdict()})
-##			if CATEGORY or self.entity_type=='Shot':
-##				rows[PROJECT_ID][self.entity_type].setdefault(category, sdict())
-##				rows[PROJECT_ID][self.entity_type][category].setdefault(entity, [])
-##			else:
-			rows[PROJECT_ID][self.entity_type].setdefault(entity, [])
+##				PROJECT_ID  = str(t.project.PROJECT_ID)
+##				entity_type = t.link_type
+				if entity_type=='Asset':
+					if t.asset.retired:
+						continue
+					category    = t.asset.type.split(' ')[0]
+					entity      = t.asset.code
+##				else:
+##					category    = t.shot.seqname
+##					entity      = t.shot.code
 
-			entry = {
-				'project':     t.project,
-				'project_code':t.project.code,
-				'project_id':  PROJECT_ID,
-				'entity_type': self.entity_type,
-				'task':       '%s-%s' % (PROJECT_ID, t.code),
-				'weight':      self.steps[t.step].weight,
-				'step':        t.step,
-				'status':      str(status_int),
-				'status_text': status,
-				'start_date':  t.start_date,
-			    'due_date':    t.due_date,
-				'due_date':    t.due_date,
-				'status_text': status,
-			    'duration':    duration,
-			    'bid_days':    t.bid_days or '',
-				'usernames':   username,
-				'entity_type': 'Asset',
-			    'task_id':     t.id
-			}
-			if entity_type=='Asset':
-				entry.update({
-				    'key': (PROJECT_ID, entity_type, category, entity),
-				    'entity': t.asset,
-				    'entity_code': t.asset.code,
-				    'asset_type': t.asset.type.split(' ')[0]
-				})
-##			else:
-##				entry.update({
-##				    'key': (PROJECT_ID, entity_type, t.shot.seqname, entity),
-##				    'entity': t.shot,
-##				    'entity_code': t.shot.code,
-##				    'category': t.shot.seqname
-##				})
+				task        ='%s-%s' % (PROJECT_ID, t.code)
+				status      = t.status or ''
+				duration    = t.duration or ''
+				if duration:
+##					duration = '%s hrs' % (duration*7.5)
+					duration = '%s days' % duration
+				if status in ('wtg','-1'):
+					status = ''
+				status_int = STATUS.get(status, 0)
 
+##				prinxt '\t'.join([t.asset.code, t.code, status, username, str(duration)])
+				rows.setdefault(PROJECT_ID, {'Asset':sdict(),
+					                         'Shot': sdict()})
+##				if CATEGORY or self.entity_type=='Shot':
+##					rows[PROJECT_ID][self.entity_type].setdefault(category, sdict())
+##					rows[PROJECT_ID][self.entity_type][category].setdefault(entity, [])
+##				else:
+				rows[PROJECT_ID][self.entity_type].setdefault(entity, [])
 
-##			if CATEGORY or self.entity_type=='Shot':
-##				rows[PROJECT_ID][entity_type][category][entity].append(entry)
-##			else:
-			rows[PROJECT_ID][entity_type][entity].append(entry)
+				entry = {
+					'project':     t.project,
+					'project_code':t.project.code,
+					'project_id':  PROJECT_ID,
+					'entity_type': self.entity_type,
+					'task':       '%s-%s' % (PROJECT_ID, t.code),
+					'weight':      self.steps[t.step].weight,
+					'step':        t.step,
+					'status':      str(status_int),
+					'status_text': status,
+					'start_date':  t.start_date,
+					'due_date':    t.due_date,
+					'due_date':    t.due_date,
+					'status_text': status,
+					'duration':    duration,
+					'bid_days':    t.bid_days or '',
+					'usernames':   username,
+					'entity_type': 'Asset',
+					'task_id':     t.id
+				}
+				if entity_type=='Asset':
+					entry.update({
+						'key': (PROJECT_ID, entity_type, category, entity),
+						'entity': t.asset,
+						'entity_code': t.asset.code,
+						'asset_type': t.asset.type.split(' ')[0]
+					})
+##				else:
+##					entry.update({
+##					    'key': (PROJECT_ID, entity_type, t.shot.seqname, entity),
+##					    'entity': t.shot,
+##					    'entity_code': t.shot.code,
+##					    'category': t.shot.seqname
+##					})
+##
+##
+##				if CATEGORY or self.entity_type=='Shot':
+##					rows[PROJECT_ID][entity_type][category][entity].append(entry)
+##				else:
+				rows[PROJECT_ID][entity_type][entity].append(entry)
 
-		self.tasks = rows
+##self.tasks = rows
 
 		#for category, entities in self.iter_categories():
 		for entity_code, tasks in self.iter_entities():
@@ -316,7 +333,7 @@ class TaskList(object):
 		import socket, os
 ##		path = Path(r'S:\pipeline\resources\msproject\csv\qshot_asset_%s_%s.csv'\
 ##		            % (USERNAME, socket.gethostname().lower()))
-		path = Path(r'S:\pipeline\resources\msproject\csv\odd_qshot_asset.csv')
+		path = Path(r'S:\pipeline\resources\msproject\csv\%s_qshot_asset3.csv' % PROJECTNAME)
 		#path = path.append_date(now=True)
 		path.write('\n'.join(self.TEXT))
 		print path

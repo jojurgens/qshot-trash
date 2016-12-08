@@ -281,6 +281,7 @@ def submit_from_nuke(nukefile = '',
 		'prototype': 'cmdrange',
 		'env':       env,
 		'package' : {
+	        '-m':             8, # important, otherwise whole job will just run on one core
 		    'executable':     nuke_exe,
 		    'cmdline':        cmdline,
 		    'simpleCmdType':  'Nuke (cmdline)',
@@ -312,9 +313,11 @@ def submit_from_nuke(nukefile = '',
 		qube_args.update({'priority':     qrender_config2.get_setting(jobtype, 'priority', **qube_args)})
 		qube_args.update({'groups':       'nuke'}) # qrender_config2.get_setting(jobtype, 'groups', **qube_args)
 		qube_args.update({'omitgroups':   _omitgroups})
+		qube_args.update({'omitgroups':   _omitgroups})
 		qube_args.update({'reservations': qrender_config2.get_setting(jobtype, 'reservations', **qube_args)})
 	if gui_license:
 		qube_args['reservations'] = qube_args['reservations'].replace('nuke_r','nuke_i')
+	qube_args['omithosts'] = 'sm01,sm05,sm06'
 
 	for k,v in qube_args.items():
 		if isinstance(v, unicode):

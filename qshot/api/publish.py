@@ -50,6 +50,7 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 		# is C:/myProject, N:/mahMoovi or similar
 		path = Path(workfile)
 		path_base = resolve_path.chop_project(workfile, project.path_root)
+		path_base = path_base.replace('\\','/')
 
 		if  kwargs.get('force_create_new_record'):
 			# Note: ONLY use `force_create_new_record` when testing, or when you are
@@ -69,8 +70,8 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 			# more or less immediately after it has been created, and all publishes are
 			# done from that one file.
 			workfile = ProjectFile.find(ProjectFile.path_base==path_base,
-				                        ProjectFile.project_id==project.id,
-				                        precommit=False)
+			                            ProjectFile.project_id==project.id,
+			                            precommit=False)
 
 		if workfile:
 			workfile = workfile[0] # huh, why list? Must be wrongness
@@ -80,10 +81,10 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 			entity  = resolve(entity_type, entity, project, precommit=False)
 
 			# Try to extract version number from file name
-			# Justan ugly temp hack this
+			# Just an ugly temp hack
 			try:
 				version_number = int(path.stem.split('-v')[1].split('_v')[0].split('.v')[0]\
-					                 .split('_')[0].split('-')[0])
+				                     .split('_')[0].split('-')[0])
 			except:
 				version_number = None
 
@@ -201,19 +202,19 @@ def register_publish(workfile, release_files, public_files, snapshot_file='',
 		thumbnail = str(thumbnail)
 
 	pub = PublishEvent(path.name,
-		               name       = name,
-		               step       = step or workfile.step,
-		               link_type  = workfile.link_type, # gabba gabba
-		               link_code  = workfile.assets[0].code, # gabba gabba
-		               project    = workfile.project,
-		               assets     = workfile.assets, # gabba gabba,
-		               release    = release_files not in (None, []),
-		               public     = public_files not in (None, []),
+	                   name       = name,
+	                   step       = step or workfile.step,
+	                   link_type  = workfile.link_type, # gabba gabba
+	                   link_code  = workfile.assets[0].code, # gabba gabba
+	                   project    = workfile.project,
+	                   assets     = workfile.assets, # gabba gabba,
+	                   release    = release_files not in (None, []),
+	                   public     = public_files not in (None, []),
 	                   snapshot   = snapshot,
 	                   snapshot_file = snapshot_file or '',
-		               message    = message,
+	                   message    = message,
 	                   data       = data,
-		               _thumbnail = thumbnail)
+	                   _thumbnail = thumbnail)
 	pub.files = [workfile]
 
 	for x in [release_files, public_files]:
@@ -259,7 +260,20 @@ def get_fucking_filedata(path): # @faen3812
 			filedata['size_bytes'] = size
 			filedata['size_mb']    = size / 1024 / 1024
 			filedata['age'] = h.time_ago(filedata['modified'])
-			filedata['modified_str'] = filedata['modified'].strftime('%Y-%m-%d, %H:%M')
+
+			if filedata['modified'].year < dt.datetime.now().year:
+				filedata['modified_str'] = filedata['modified'].strftime('%b %d, %Y')
+				filedata['modified_str_short'] = filedata['modified'].strftime('%b %d, %Y')
+			else:
+				filedata['modified_str'] = filedata['modified'].strftime('%b %d, %H:%M')
+				filedata['modified_str_short'] = filedata['modified'].strftime('%b %d')
+
+			if filedata['created'].year < dt.datetime.now().year:
+				filedata['created_str'] = filedata['created'].strftime('%b %d, %Y')
+				filedata['created_str_short'] = filedata['created'].strftime('%b %d, %Y')
+			else:
+				filedata['created_str'] = filedata['created'].strftime('%b %d, %H:%M')
+				filedata['created_str_short'] = filedata['created'].strftime('%b %d')
 		else:
 			filedata['exists'] = False
 			for k in ['created','modified','modified_str','last_seen',

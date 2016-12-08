@@ -3,6 +3,7 @@
 doc:3.0-beta17x
 released:2016-11-07
 
+
 ==================================================
 
 2.6.5
@@ -99,7 +100,7 @@ released:2016-11-07
 
 3.0-beta18
 ------------------------------
-
+3.0 beta 16 b-h
 * Tripletex: 
   New tripletex_import3.py
   Update IPython script for new TruckerTexer
@@ -114,8 +115,8 @@ released:2016-11-07
   days_adjust, cleaning
   Manually merge Task model updates; _validate_float()
   anim bid days/sec per day
-
-
+* TRIPLETEX set_default_remaining_days()
+* TRIPLETEX: Cleaning, fixing seqs
 QLoad beta 4 
   Fixing register db
   tooltip setter (ProjectFile thumbnail tooltip)
@@ -125,18 +126,18 @@ QLoad beta 4
   Moved load methods to load.py
   added paths.py - moved get_projectfiles2(), get_default_paths(), 
                    get_default_paths(), size_pretty(), setExplorerWidgetPath()
-
+* NEW 3.0_stable branch - PUBLISH 3.0-beta16g
   Reference commands (load/unload/remove)
   Deleted old ProjectFile load functions
   Snapshot refactor - QProcess
   Stupid busySpinner not showing
   Doing threaded zip snapshot, w spinner
   Cleaning, fix backslash issues
-
+* Batch Rvio submit - full path to Python, pyCmdRange
 PlayBlast
   Disable submit Qube movie. Wasn't supposeed to be called, and it fails in any case
   Restore playback range after blasting
-
+* Nuke render submit - pass -m 8 (threads)
 
 2.6.4
 =====
@@ -189,12 +190,11 @@ PlayBlast
   * timedate.time_ago() - show 'long ago' dates as months, years
   * status.get_all_statuses()
   * Downported set_seq_tasks2 from 3.0
-  * SQL validate int - set 0 to None
   * Deleted MAIN.pyw
   * Implemented qshot_core.ErrorLogger - RollBar class
   * CheckBoxCombo - mega refactor and cleanup taskBox status combo
   * SQL: Fixed EventLog bugs with _set_ids_names() on set_one2many, append_many2many, remove_many2many
-
+* Qube submit gui license
 
 **2.6.3 b-f**
 * SQL set Version._errors hack
@@ -203,10 +203,9 @@ PlayBlast
 * Hakke scan folders detect date errors
 * Swallow thumbnail errors
 * Improve/repair Jump to ShotList comand - just use custom search
-* Hakkebakke file date error - only play by step and sort by name, not newest
 * rotate90 denoise takes
 * Take version scanning had died
-
+* SM: Fixed rotate/turn in submit denoise (load_take_denoise)
 
 --------------------------------------------------------------------------------
 
@@ -223,7 +222,6 @@ Hakke scan - better error detection, cleaning
 fixpaths - set_project_root() completely change to relative paths everywhere
 Search/replace path on Assetfiles; relative paths on projects, lots of fixing
 SCAN VERSIONS - SCANDIR REFACTOR - giganormous upgrade - TEN TIME FASTER
-Hakke footage scan - removed imseq.group_ranges(), range_str() - only use the one in qlib helpers
 Hakke footage scan - improving Version errors; show in gui
 Doing Gallery FileBrowser - not released
 Embed ImageViewer in MainWindow
@@ -254,7 +252,6 @@ Move all of Sm QuickFilters to single file - also refactored in 3.0 branch
   - Ugly errors when getting m2m by using relational table
     if one side is retired but connection not broken, and THEN another error when
     running set_sm_animator_dop() on solan2
-  - fetch_one_to_many() - cleanup and careful unittest
   - Moved Entity._is_one_to_many() to sql.util.introspect
   - Query.do_condition - doing m2m filters
   - query: Pass `query_magic` argument *like if we want to apply project specific
@@ -430,9 +427,8 @@ MERGE 3.0 BETA BRANCH (QLoad) into 3.0 beta 17
 2.6.2
 
 2.6.2c
-* Restore animatic as step on Elias
 * Hide Playlist header button
-
+  And fixed api.movie VideoInfo
 2.6.2b
 * Funky asset path replace gui
 * FolderMenu for stop motion
@@ -456,7 +452,6 @@ MERGE 3.0 BETA BRANCH (QLoad) into 3.0 beta 17
 * Excellent new FolderMenu & FolderButtonMenu
 * Explorer Panel:
     Go to parent when requested path does not exist; improved contextmenu; etc
-    chdir() always go to nearest parent
     Hide sidePanel tabs - only show FileInfo
     Downport App.showPopupThing() - used by ExplorerWidget
     bugfix shot folder loading - commercials seq/shot based anim dir
@@ -464,7 +459,7 @@ MERGE 3.0 BETA BRANCH (QLoad) into 3.0 beta 17
   - Only read first 1000 lines (much faster)
   - extract more camera data (aspectRatio, focalLength)
 * TripleTex label in toolbar
-
+DING DANG DONG
 * Hotfixes:
     - Tripletex commands in Tools menu, QLaunch
     - Config2 get_projects_with() - seq_has_tasks

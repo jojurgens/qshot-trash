@@ -226,13 +226,17 @@ class Application(object):
 
 
 	def set_context(self, entity, project=None, task=None, version=None,
-	                step='', filepath='', **swallow):
+	                step='', path='', **swallow):
 		self._log.debug('set_context %s' % entity)
+		if not path and 'filepath' in swallow:
+			warnings.warn('set_context() passed filepath instead of path')
+			path = swallow['filepath']
 		#self.logEntry('set_context')
 		if entity is None:
 			self.context = None
 		else:
-			self.context = Context(entity, project, task, version, step, filepath)
+			from qshot.context import Context
+			self.context = Context(entity, project, task, version, step, path)
 
 		if self.window:
 			self.window.context = self.context
@@ -289,7 +293,7 @@ class Application(object):
 
 
 	def _execute_with_catch(self, func, *args, **kwargs):
-		if 'qshot-devX' in __file__:
+		if 'qshot-dev' in __file__:
 			func(*args, **kwargs)
 		else:
 			try:
@@ -370,6 +374,8 @@ class Application(object):
 		return style
 
 	def exec_(self, exit_on_close=True, dark_scheme=True, plastique=True, splashscreen=None):
+		if MAYA:
+			raise RuntimeError('Cannot call QApplication.exec_() in Maya')
 		qapp = self.qapplication()
 		if not self.window:
 			self.build_gui()
@@ -819,8 +825,32 @@ class ApiConnector(object):
 class Commands(object):
 	_commands = {}
 
+# this is from 3.0 beta:
 
-class Context(object):
+##	tm = time.time()
+##	import qshot.projectpaths.resolve_path2 as resolve
+##	from qshot.api import find, find_one
+##
+##	if not resolve.is_asset(path):
+##		#_handle_error(errors, 'this aint no asset, man')
+##		return None
+##
+##	asset = resolve.asset(path)
+##	project = resolve.project(path)
+##
+##	entity = find_one('Asset', projectname=project, code=asset)
+####	step = resolve.asset_step(path, project, errors='warn')
+####	if step:
+####		tasks  = find('Task', asset_id=entity.id, step=step)
+####	else:
+####		tasks = None
+##
+##	print 'RESOLVED',caller, round(time.time()-tm, 3), step, entity, tasks
+##	return entity
+
+#-------------------------------------------------------------------------------------------
+
+class __Context(object): # moved elsewhere in 3.0 beta
 	def __init__(self, entity, project=None, task=None, version=None, step='', filepath=''):
 		from qshot import Path
 
@@ -1148,15 +1178,14 @@ def show_splashscreen(filename='qshot_2.6.5.jpg'):
 
 def _show_splashscreen(filename):
 	QtCore, QtGui, Qt, qapp = _init_qt()
-
-	#print 'Import Qt', round(time.time()-tm, 3)
 	SPLASH = None
-	#qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
-	splash_pix_path = '%s/splashscreens/%s' % (os.path.dirname(__file__), filename)
+	splash_pix_path = r'%s\splashscreens\%s' % (os.path.dirname(__file__), filename)
+	print os.path.exists(splash_pix_path), splash_pix_path
+
 	splash_pix = QtGui.QPixmap(splash_pix_path)
 	SPLASH = QtGui.QSplashScreen(splash_pix)
-	#print 'SHOW SPLASH'
 	SPLASH.show()
+
 	QtGui.QApplication.processEvents()
 	return SPLASH
 
@@ -1342,9 +1371,3 @@ if __name__=='__main__':
 ##	                  'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')
 ##	context2 = eval("Context(['Project', u'elias', 1001], ['Asset', u'big_blinky', 6632], [], [], 'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')")
 ##	assert context.__repr__() == context2.__repr__()
-if __name__=='__main__':
-	import qshot_main
-	import _qshot_core as core
-	QtCore, QtGui, Qt, qapp = core._init_qt()
-	qshot_main.qshot_main()
-	sys.exit(qapp.exec_())

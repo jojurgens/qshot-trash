@@ -1249,6 +1249,11 @@ class ExplorerTreeWidget(DirView):
         self.on_selection_changed.emit(paths)
         super(ExplorerTreeWidget, self).selectionChanged(selection_old, selection_new)
 
+        if 'qshot-dev' in __file__:
+			# cheap debug hack boom
+			import _qshot_core
+			_qshot_core.entity_from_path(paths[0], caller='Explorer')
+
     def getSelectedItems(self): # rename
         #self.__debug('')
         return [index.internalPointer() for index in self.selectionModel().selectedRows()]

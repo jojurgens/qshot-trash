@@ -142,8 +142,8 @@ def submit_shot(s, version, take, SUBMITTING_CLEANUP_HACK_COCKSUCKER=False):
 
 
         'priority':  1,
-        'groups':    'sm',
-        'omitgroups':'hq',
+        'groups':    'hq',
+        'omitgroups':'sm',
         'omithosts':'sm01',
 
 

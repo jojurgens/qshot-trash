@@ -27,19 +27,61 @@ class PublishFileDelegate(qgrid_delegates.BaseDelegate):
 
 		return fontColor, backgroundColor
 
+
+
 class PublishFileSummaryCell(qgrid_data.Cell):
 	def setCellData(self):
-		reload(projectfile_scratch)
 		return projectfile_scratch.summaryCell_setCelldata(self)
 
+
+
+##class PublishFileThumbnailCell(qshot.gui.datatypes.thumbnail.FilmStripCell):
+##	def get_tooltip(self):
+##		import kuksuger
+##		reload(kuksuger)
+##		return kuksuger.pisspunk(self)
+##
+##class ToolTippableCellHack(qgrid_data.Cell):
+##	def get_tooltip(self):
+##		import kuksuger
+##		reload(kuksuger)
+##		return kuksuger.pisspunk(self)
+
+
+def tooltip_setter(model, cell):
+	data = cell._rowSourceData
+	entry = """
+
+<b>{path}</b>
+<br>Created: {created_str}
+<br>Modfied: {modified_str}
+<br>Size: {size_mb} mb
+"""
+	text = ''
+	if cell.colName==' ':
+		if data['dev']['exists']:
+			text = entry.format(**data['dev'])
+		elif data['pub']['exists']:
+			text = entry.format(**data['pub'])
+	else:
+		if data['dev']['exists']:
+			text = '<h4>Dev:</h4>' + entry.format(**data['dev'])
+		if data['pub']['exists']:
+			text += '<h4>Pub:</h4>' + entry.format(**data['pub'])
+	return text
+
+
+_SETTERS = {'tooltip': tooltip_setter}
 
 class ColumnConfig(fstruct_columns.ColumnConfig):
 
 	def getConfig(self, **x):
 		columnConfig = [
-			('hack',           '.',      'str',   False,  {'width':15, 'hidden':True, 'private':True}),
+			(' ',           '.',      'str',   False,  {'width':15, 'hidden':True, 'private':True,
+		                                                 'setters': _SETTERS}),
 			('id',             '',       'id',    False,  {'width':15, 'hidden': not 'qshot-2dev' in __file__}),
-		    qshot.gui.datatypes.thumbnail.FilmStripColumn(width=128),
+		    qshot.gui.datatypes.thumbnail.FilmStripColumn(setters=_SETTERS,
+		                                                  width=128),
 			('summary',        '',       'str',   False,  {'width':350,
 		                                                   'html': True,
 		                                                   'wordwrap': True,

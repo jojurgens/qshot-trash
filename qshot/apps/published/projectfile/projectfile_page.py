@@ -4,11 +4,13 @@ import qshot.gui.pages.entity_page
 import projectfile_scratch as scratch
 from qshot.config import default_projects
 
+import qshot.apps.published.load as load
 import projectfile_columns
 import projectfile_entity_tabs
 import projectfile_menu
 import projectfile_toolbar
 import projectfile_scratch
+import qshot.apps.published.load as load
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'PublishFile'
@@ -39,11 +41,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	def load(self, parentEntities, context, selectFirstRow=True,
 	         emit_selection_changed=True):
 		self._loadArguments_hack = (parentEntities, context)
-		reload(projectfile_scratch)
+
 		filters = self.toolBar.getFilters()
 		# filter hack @9e4901
-		files = projectfile_scratch.load(self, parentEntities, context,
-		                                 filters=filters)
+		files = load.load_filelist(self, parentEntities, context,
+		                           filters=filters)
 
 		#self.GRID.LOADER._beforeLoad(maintain_selection=True)
 		self.GRID.LOADER._afterLoad(files,

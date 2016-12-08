@@ -223,6 +223,26 @@ def create_thumbnail(publish_record, workfile, context, thumbnail):
 	workfile.commit()
 	return thumbnail
 
+
+def launch_maya(filepath, context):
+	# Cheap hack - Elias only> Use the correct startup bat
+	startfile = r'C:\Program Files\Autodesk\Maya2016\bin\maya.exe'
+	if 'elias' in filepath:
+		if MAYA:
+			import apps.maya
+			if 'qscripts_beta' in str(apps.maya):
+				startfile = r"N:\elias\maya2016_elias_beta.bat"
+			else:
+				startfile = r"N:\elias\maya2016_elias.bat"
+		else:
+			startfile = r"N:\elias\maya2016_elias.bat"
+
+	# todo: Start with correct environment
+
+	import subprocess
+	subprocess.Popen('%s %s' % (startfile, filepath))
+	return ('%s %s' % (startfile, filepath))
+
 if __name__=='__main__':
 	from _qshot_core import Context
 	context = Context(['Project', u'elias', 1001],

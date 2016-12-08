@@ -157,6 +157,12 @@ class ProcessWidget(QtGui.QWidget):
 
 # ------------------------------------------------------------------------------
 		# DO IT!
+		# for example:
+		# C:\qvisten_pipeline\programfiles\video\ffmpeg\ffmpeg\bin\ffmpeg.exe
+		# ['-y', '-ss', '0', '-t', '10', '-i',
+		#  'C:\\qvisten_pipeline\\programfiles\\video\\ffmpeg\\ffmpeg\\bin\\faen.mp3',
+		#  'C:\\qvisten_pipeline\\programfiles\\video\\ffmpeg\\ffmpeg\\bin\\faen_0000.wav' ]
+
 		self.process.start(self._executable, command)
 		# DID IT
 # ------------------------------------------------------------------------------
