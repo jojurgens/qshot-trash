@@ -206,9 +206,6 @@ class Application(object):
 				app.saveSettings(window=True)
 			widget.closeEvent = lambda ev: widgetCloseEvent(self, ev)
 
-
-
-
 	@property
 	def dbconfig(self):
 		import qshot.api.config2 as api_config2
@@ -218,12 +215,6 @@ class Application(object):
 ##			import qshot.api.config2 as api_config2
 ##			self._dbconfig = api_config2.Config2()
 ##		return self._dbconfig
-
-
-	def _install_commands(self):
-		"""Implement in subclass"""
-		self._commands = Commands()
-
 
 	def set_context(self, entity, project=None, task=None, version=None,
 	                step='', path='', **swallow):
@@ -243,11 +234,19 @@ class Application(object):
 			self.window._onContextChanged()
 		return self.context
 
-
 	def clear_context(self):
 		self._log.debug('')
 		self.context = None
 
+	def context_from_path(self, path, caller='', errors='strict'):
+		# maybe all this context stuff belongs in qshot.__init__
+		import qshot.context
+		return qshot.context.context_from_path(path, caller=caller, errors=errors)
+
+	def entity_from_path(self, path, errors='strict', caller=''):
+		# maybe all this context stuff belongs in qshot.__init__
+		import qshot.context
+		return qshot.context(path, caller=caller, errors=errors)
 
 	def set_project(self, project):
 		self._log.info(str(project))
@@ -257,6 +256,11 @@ class Application(object):
 		self.set_context(project, project)
 		self.saveSettings()
 
+	def __commands(self): pass
+
+	def _install_commands(self):
+		"""Implement in subclass"""
+		self._commands = Commands()
 
 	def execute_command(self, operation, args=None):
 		# Very hacky way of extracting debug info from window/pages
@@ -291,7 +295,6 @@ class Application(object):
 		else:
 			self._execute_with_catch(self.engine.execute_command, operation, args, self)
 
-
 	def _execute_with_catch(self, func, *args, **kwargs):
 		if 'qshot-dev' in __file__:
 			func(*args, **kwargs)
@@ -308,7 +311,6 @@ class Application(object):
 				else:
 					self.show_error(unicode(err), err_name)
 					self.raise_exception(err)
-
 
 	def raise_exception(self, err):
 		#self.__log.error(repr(err))
@@ -1008,6 +1010,16 @@ class __Context(object): # moved elsewhere in 3.0 beta
 		else:
 			raise NotImplementedError(self.entity_type)
 		return paths
+
+def context_from_path(path, caller='', errors='strict'):
+	# maybe all this context stuff belongs in qshot.__init__
+	import qshot.context
+	return qshot.context.context_from_path(path, caller=caller, errors=errors)
+
+def entity_from_path(path, errors='strict', caller=''):
+	# maybe all this context stuff belongs in qshot.__init__
+	import qshot.context
+	return qshot.context(path, caller=caller, errors=errors)
 
 
 class Cache(object):

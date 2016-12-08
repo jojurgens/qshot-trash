@@ -17,7 +17,6 @@ class Context(object):
 
 		self.entity_type = entity['entity_type']
 		self.entity = entity
-		self._paths = None
 
 		if project:
 			self.project = project
@@ -74,7 +73,6 @@ class Context(object):
 		text += "\n        path = '%s')" % self.filepath
 		return text
 
-
 ##		for k in 'entity': ['Asset', u'brasi', 6639],
 ## 'project': ['Project', u'elias', 1001],
 ## 'step': '',
@@ -111,7 +109,6 @@ class Context(object):
 ##			                  	                          self.task['status'])
 ##		text += ')'
 ##		return text
-
 	def to_entity(self, entity_type):
 		from qshot.api import find_one, Entity
 		if entity_type == 'all':
@@ -139,7 +136,6 @@ class Context(object):
 			else:
 				setattr(self, entity_type.lower(), entity)
 			return entity
-
 	@property
 	def paths(self):
 		if self._paths:
@@ -185,7 +181,6 @@ class Context(object):
 			for x in ('<b>','</b>'):
 				text = text.replace(x, '')
 		return text
-
 
 	def get_default_paths(self, what='master', steps=None):
 		#self._log.debug('')
@@ -267,11 +262,11 @@ def context_from_path(path, caller='', errors='strict'):
 if __name__=='__main__':
 	context = Context(['Asset', u'storeblink', 6632],
 	                  ['Project', u'elias', 1001],
-	                  step='look', 
+	                  step='look',
 	                  path='N:/elias/asset/char/storeblink/look/dev/big_blinky_look.ma')
 	context2 = eval("Context( ['Asset', u'storeblink', 6632], ['Project', u'elias', 1001], [], [], 'look', 'N:/elias/asset/char/storeblink/look/dev/big_blinky_look.ma')")
 	context3 = eval(str(context))
-	assert context.__repr__() == context2.__repr__()		
+	assert context.__repr__() == context2.__repr__()
 	context3
 
 	context.to_entity('Asset')
