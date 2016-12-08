@@ -33,7 +33,6 @@ except:
 
 QTRAY_ICONS = HERE + '/icons/'
 USERNAME = os.environ.get('USERNAME', os.environ.get('USER')).lower()
-DEV_USERS = ('jo','steven','raymond','frode','alexander','carl')
 _is_dev = 'jj' in __file__
 
 

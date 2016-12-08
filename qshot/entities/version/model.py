@@ -47,8 +47,8 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	oldest    = sq.Column(sq.DateTime)
 	newest    = sq.Column(sq.DateTime)
 	days      = sq.Column(sq.Integer)
-	age_difference= sq.Column(sq.Integer)
-	size      = sq.Column(sq.Integer)
+	age_difference= sq.Column(sq.Integer) # defer
+	size      = sq.Column(sq.Integer)# defer
 
 	equal_length = sq.deferred(sq.Column(sq.Boolean))
 	overshoot    = sq.deferred(sq.Column(sq.Boolean))
@@ -222,27 +222,31 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 
 			# 2016-02-18 - this needs fixing other places too im sure
 			# If fullres is True but now exr/dpx exists, OBVIOUSLY we will return the lowres
+			BOING = 0
 			if fullres:
 				if 'dpx' in self._filetypes:
-					result = path[:-2]+'dpx'
+					result = path[:-2]+'dpx'; BOING=1
 				elif 'exr' in self._filetypes:
-					result = path[:-2]+'exr'
+					result = path[:-2]+'exr'; BOING=2
 				elif 'tif' in self._filetypes:
-					result = path[:-2]+'tif'
+					result = path[:-2]+'tif'; BOING=3
 				else:
 					result = path # error!
 			elif 'jpg' in self._filetypes:
-				result = path[:-2]+'jpg'
+				result = path[:-2]+'jpg'; BOING=4
 			elif 'jpeg' in self._filetypes:
-				result = path[:-2]+'jpeg'
+				result = path[:-2]+'jpeg'; BOING=5
 			elif 'png' in self._filetypes:
-				result = path[:-2]+'png'
+				result = path[:-2]+'png'; BOING=6
 			elif self._filetypes:
 				# couldnt find any proxy image format; just use whatever is there
 				# todo: what if there are several fullres formats - exr AND dpx
-				result = path[:-2]+self.filetypes[0]
+				result = path[:-2] + self.filetypes[0]; BOING=7
 			else:
-				result = ''
+				result = ''; BOING=8
+
+			if not result.startswith('\\'):
+				result = result.replace('\\','/')
 
 			if splitroot:
 				return project_root, result

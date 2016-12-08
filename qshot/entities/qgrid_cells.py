@@ -18,8 +18,8 @@ class TimeOfDayDelegate(qgrid_delegates.BaseDelegate):
 		if rowdata['projectname']=='solan3':
 			#solan3 time of day color
 			import qshot.gui.pages.details_config_solan3 as solan3
-			if cell.value in solan3.ANGEL_COLORS:
-				fontColor = QtGui.QColor(solan3.ANGEL_COLORS[cell.value])
+			if cell.value and cell.value.lower() in solan3.ANGEL_COLORS:
+				fontColor = QtGui.QColor(solan3.ANGEL_COLORS[cell.value.lower()])
 			else:
 				fontColor = self._CACHED_COLORS['fontColor']
 
