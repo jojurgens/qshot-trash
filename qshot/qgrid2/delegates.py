@@ -431,17 +431,19 @@ if BACKGROUND_IMAGE_LOAD:
 
 
 class CheckBoxDelegate(ImageDelegate):
-	#iconOn  = qicons.gui.cb_checked
-	#iconOff = qicons.gui.cb_unchecked
-	if CONFIG.SINGLECLICK_CHECKBOX: # 2.6.5 gridCheckBox
-		#iconOn  = QtGui.QPixmap(':/icons/checkBox/checked.png')
-		iconOn  = qicons.gui_checkboxes.checked.QPixmap
-		iconOff = qicons.gui_checkboxes.unchecked.QPixmap
-		iconHoverOn  = qicons.gui_checkboxes.checked_hover.QPixmap
-		iconHoverOff = qicons.gui_checkboxes.unchecked_hover.QPixmap
-	else:
-		iconOn  = qicons.gui.checkbox_dark_on
-		iconOff = qicons.gui.checkbox_dark_off
+	def __init__(self, *args, **kwargs):
+		super(CheckBoxDelegate, self).__init__(*args, **kwargs)
+		if CONFIG.SINGLECLICK_CHECKBOX: # 2.6.5 gridCheckBox
+			#iconOn  = qicons.gui.cb_checked
+			#iconOff = qicons.gui.cb_unchecked
+			#iconOn  = QtGui.QPixmap(':/icons/checkBox/checked.png')
+			self.iconOn  = qicons.gui_checkboxes.checked.QPixmap
+			self.iconOff = qicons.gui_checkboxes.unchecked.QPixmap
+			self.iconHoverOn  = qicons.gui_checkboxes.checked_hover.QPixmap
+			self.iconHoverOff = qicons.gui_checkboxes.unchecked_hover.QPixmap
+		else:
+			self.iconOn  = qicons.gui.checkbox_dark_on
+			self.iconOff = qicons.gui.checkbox_dark_off
 
 	if CONFIG.SINGLECLICK_CHECKBOX: # 2.6.5 gridCheckBox
 		def paint(self, painter, option, index):

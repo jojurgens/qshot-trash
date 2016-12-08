@@ -16,7 +16,7 @@ import qshot.lib.helpers
 if qshot.QGRID1:
 	from qshot.qgrid.controller import Controller
 else:
-	from qshot.qgrid.controller import Controller
+	from qshot.qgrid2.controller import Controller
 
 """ EVENTS
 

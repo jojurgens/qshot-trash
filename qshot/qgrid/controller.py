@@ -179,8 +179,6 @@ class Controller(QtCore.QObject):
 	             alwaysHideColumns = qshot.NULL,
 	             overrides = qshot.NULL,
 		         fiskeFett = qshot.NULL,
-		         # compat
-		         focusShit = False
 		         ):
 		self.__debug('')
 ##		#if app_id            not in ('', None, qshot.NULL): raise qshot.ArgumentError('app_id')
@@ -348,7 +346,7 @@ class Controller(QtCore.QObject):
 			sortConfig = self.getSort(),
 			darkScheme = True, # fix!
 		    caller = caller,
-			GROUPING_2015 = self.savedSettings.grouping() # whats this shit
+			GROUPING_2015 = self.savedSettings.grouping(), # whats this shit
 		    objectName = self._name
 		)
 

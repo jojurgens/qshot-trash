@@ -5,7 +5,7 @@ import win32com.client
 
 
 # Lookup Qshot column names to corresponding internal Project column name
-COLUMNS = {
+COLUMN_MAPPING = {
     'step': 'Text4',
     'entity_id': 'Text1',
     'task_id': 'WBS'
@@ -164,11 +164,11 @@ class MsTask(object):
 
 	@property
 	def task_id(self): # qshot specific
-		return self._get_cached_attr(COLUMNS['task_id'], int)
+		return self._get_cached_attr(COLUMN_MAPPING['task_id'], int)
 
 	@property
 	def step(self): # qshot specific
-		step = self._get_cached_attr(COLUMNS['step'])
+		step = self._get_cached_attr(COLUMN_MAPPING['step'])
 		if step in STEPS:
 			step = STEPS[step]
 		self._step = step
@@ -178,7 +178,7 @@ class MsTask(object):
 	def entity(self): # qshot specific
 		data = {'entity_type': self.entity_type,
 		        'code':        self.Name,
-		        'id':          self._get_cached_attr(COLUMNS['entity_id'], int)}
+		        'id':          self._get_cached_attr(COLUMN_MAPPING['entity_id'], int)}
 		self._entity = data
 		return data
 

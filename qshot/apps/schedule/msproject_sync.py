@@ -103,6 +103,12 @@ class TaskList(object):
 
 
 	def main(self):
+		"""
+		* Call ``get_ms_tasks()`` to get tasks from MsProject
+		* Call ``get_db_records()`` to get database records for tasks and users from qshot
+		* Call ``match_tasks()`` to find matches between the two, orphan Qshot tasks and orphan Ms tasks
+
+		This method is called automatically by ``__init__`` unless ``lazy`` is False"""
 		if not self._app:
 			self.connect()
 

@@ -27,6 +27,7 @@ if DATA_THREAD:
 	_base_class = QtCore.QThread
 else:
 	_base_class = QtCore.QObject
+
 class DataLoader(_base_class):
 	data_inited = QtCore.Signal(object, object)
 

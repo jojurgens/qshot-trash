@@ -217,6 +217,7 @@ class CheckBoxCombo(QComboBox):
 		self.children.append(item)
 		self.model().appendRow(item)
 
+		defaultChecked = []
 		for row in data: # 2.6.5 tags
 			if not row:
 				item = QtGui.QStandardItem('')
