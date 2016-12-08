@@ -36,10 +36,10 @@ class ChangeList(QtGui.QMainWindow):
 	def __init__(self, parent, standalone=True, lazy=False):
 		super(ChangeList, self).__init__(parent)
 		set_windows_app_id('MsProjectSync')
+		self.setWindowIcon(qicons.launcher.gantt.getQIcon())
 
 		self.DICT = self.__dict__
 		self.setWindowTitle(u'ProjectSync %s' % __version__)
-		self.setWindowIcon(qicons.launcher.gantt.getQIcon())
 		self.resize(1200, 900)
 
 		self.build()
@@ -278,7 +278,7 @@ class ChangeList(QtGui.QMainWindow):
 		                       columnConfig = columns)
 		def signal_command(what, x):
 			if what=='sync_to_project':
-				self.save(direction='qs_to_ms', selectedOnly=True)
+				self.save(direction='qs_to_ms', **x)
 		self.grid.signal_command_view.connect(signal_command)
 
 	def load(self, *x):
@@ -383,8 +383,14 @@ class ChangeList(QtGui.QMainWindow):
 
 	def save(self, direction, selectedOnly=False):
 		if direction == 'qs_to_ms':
-			message = ('This will update the currently open Microsoft Project '
-			           'file with values from Qshot. Are you sure you want to continue?')
+			if selectedOnly:
+				message = ('This will update the currently open Microsoft Project\n'
+					       ' file with values from Qshot for the selected rows.\n\n'
+				           ' Are you sure you want to continue?')
+			else:
+				message = ('This will update the currently open Microsoft Project\n'
+					       ' file with values from Qshot for all visible rows.\n\n'
+				           ' Are you sure you want to continue?')
 		else:
 			message = ('This will update Qshot with values from the currently open '
 			           'Microsoft Project. Changes can NOT be undone. Are you sure you want to continue?')
@@ -405,14 +411,24 @@ class ChangeList(QtGui.QMainWindow):
 
 		#message = 'Updated %i tasks in %i seconds' % (len(result), tm)
 
-		QtGui.QMessageBox.information(self, "Happy Monkey",  result,
-		                              QtGui.QMessageBox.Ok)
+		#QtGui.QMessageBox.information(self, "Happy Monkey",  result,
+		#                              QtGui.QMessageBox.Ok)
+		# self.load()
+
+		msgBox = QtGui.QMessageBox(self)
+		msgBox.setText('Fuck yeah, man!')
+		msgBox.addButton(QtGui.QPushButton('Awesome'), QtGui.QMessageBox.RejectRole)
+		msgBox.addButton(QtGui.QPushButton('Nice'), QtGui.QMessageBox.NoRole)
+		msgBox.addButton(QtGui.QPushButton('Qshot Rulez'), QtGui.QMessageBox.YesRole)
+		msgBox.addButton(QtGui.QPushButton("Nice going, daddy'o"), QtGui.QMessageBox.AcceptRole)
+		#msgBox.addButton(QtGui.QPushButton('Ok'), QtGui.QMessageBox.RejectRole)
+		import pprint
+		msgBox.setDetailedText(pprint.pformat(result))
+		ret = msgBox.exec_()
 
 	def show(self):
 		super(ChangeList, self).show()
 		self.raise_()
-
-#class FilterCombo(checkBoxCombo2015.CheckBoxCombo)
 
 
 def main(parent=None, standalone=True):
@@ -433,9 +449,15 @@ import qshot.gui.menus
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items_first(self):
-		self.makeAction('Sync to Project',# % conf.nicename,
-		                lambda *x: self.signal_command.emit('sync_to_project', {}),
+		self.makeAction('Sync to Project (all)',# % conf.nicename,
+		                lambda *x: self.signal_command.emit('sync_to_project', {'selectedOnly':False}),
 		                icon = qicons.logos.MicrosoftProject.QIcon)
+		self.makeAction('Sync to Project (selected)',# % conf.nicename,
+		                lambda *x: self.signal_command.emit('sync_to_project', {'selectedOnly':True}),
+		                icon = qicons.logos.MicrosoftProject.QIcon)
+
+	def add_items_last(self):
+		pass
 
 
 if __name__=='__main__':

@@ -162,7 +162,7 @@ class TaskList(object):
 
 		message = 'Found %i Ms tasks in %s seconds' % (len(ms_tasks), round(time.time()-tm, 1))
 		self.log(1, message)
-		self.get_all_shitfuckers(ms_tasks)
+##		self.get_all_shitfuckers(ms_tasks)
 		return ms_tasks
 
 ##	def get_all_shitfuckers(self, tasks):
@@ -510,6 +510,9 @@ class MsToQshot(TaskList):
 			if ms_key in ('ActualWork', 'RemainingWork', 'Work'):
 				ms_value = self.days_to_minutes(ms_value)
 			setattr(ms_task.obj, ms_key, ms_value)
+
+		return changes_by_task
+
 			#pikk = ms_task.obj.ActualWork
 			#ms_task.obj.__setattr__('ActualWork', 3600)
 			#getattr(ms_task, entry[ms_key], qs_value)
