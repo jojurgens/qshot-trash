@@ -570,6 +570,23 @@ def find_versions(project=None, sequences=None, linked=None, text_search='',
 
 	versions = version.find(extract=True, **locals())
 
+
+	import qshot.projectpaths.version_path as vpath
+	reload(vpath)
+	for v in versions:
+		new_path = vpath.get_path(v, fullres=True, splitroot=False, compatibility = True)
+		v['path_2'] = new_path.replace('\\','/')
+
+##		if result2 != result:
+##			rollbar = qshot.get_rollbar()
+##			data = {'id': self.ID,
+##				    'old_path': result,
+##				    'new_path': result2}
+##			#rollbar.report_message('warning: Version path mismatch',
+##			#	                   'warning',
+##			#	                   payload_data = data,
+##			#	                   extra_data = data)
+
 	if CONFIG.IS_DEV:
 		versions = map(summary.get_version_summary2, versions)
 	else:

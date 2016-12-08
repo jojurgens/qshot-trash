@@ -347,7 +347,7 @@ class ExplorerWidget(QtGui.QWidget):
 		                                  show_warning, show_create_dir, warning_text)
 
 	def _go_up_to_existing_parent(self, dirpath):
-		print 'do_set_folder_refactoring', dirpath
+		print '_go_up_to_existing_parent', dirpath
 		self.requested_path = dirpath = Path(dirpath)
 		self.requested_path_exists = True
 		self.nearest_parent = ''

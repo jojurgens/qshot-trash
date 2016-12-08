@@ -2,6 +2,7 @@
 Figure out which folder to load, based on grid selection and selected link
 button (if any). This is a horrible, disgusting mess that needs to be
 completely rewritten."""
+import os
 from qshot import Path
 
 import qshot.config as CONFIG
@@ -47,8 +48,11 @@ if 1:
 			# why the hell do we call with LIST of selected shots?
 			# aw yeah, cause we still want sequence
 			if entity_type=='Shot':
-				set_shot(self, what, data, **kwargs)
-				self.show_widgets()
+				set_thing = set_shot(self, what, data, **kwargs)
+				#self.show_widgets()
+			elif entity_type=='Version':
+				# Version supports common prefix.Should do this on all types
+				set_thing = set_version(self, what, data)
 			else:
 				self.hide_widgets()
 			return
@@ -152,12 +156,16 @@ if 1:
 
 	def set_version(self, what, data):
 		DEBUG(what)
-		path = data[0]['path_base']
-		if ':' not in path:
-			path = '%s/%s' % (data[0]['path_root'], data[0]['path_base'])
-			path = Path(path).parent
-			#if path.exists():
-			return self.chdir(path, showHideWidgets=False,
+		import qshot.projectpaths.version_path as vp
+		if len(data)>1:
+			paths = [vp.get_path(x) for x in data]
+			path = Path(os.path.commonprefix(paths))
+			if path not in paths[0] and path+ '/' not in paths[0] and path.parent in paths[0]:
+				path = path.parent
+		else:
+			path = vp.get_path(data[0])
+		path = path.parent
+		return self.chdir(path, showHideWidgets=False,
 		                  go_up_to_existing_parent=True)
 
 	def set_movie(self, what, data):# 2.4 only
