@@ -1,7 +1,24 @@
-3.0-beta16h
-3.0-beta16h
+3.0-beta18c
+3.0-beta18c
 doc:3.0-beta11
 released:2025-xx-xx
+
+beta 18 b was:
+Revision: 392df88854185d3f5b26e4d747bceb2bd95ad8e3
+Date: 2016-11-24 17.22.16
+Tripletex: Update IPython script for new TruckerTexer
+
+
+----
+Modified: qshot/apps/schedule/_tripletex_import_repr.py
+Added: qshot/apps/schedule/_tripletex_import_repr_t2.py
+Modified: qshot/apps/schedule/tripletex_import.ipynb
+Modified: qshot/apps/schedule/tripletex_import2.py
+Modified: qshot/apps/schedule/tripletex_import3.py
+Modified: qshot/sql/model.py
+
+
+
 
 3.0-beta16
 ------------------------------

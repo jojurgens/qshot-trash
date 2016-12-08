@@ -100,7 +100,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 		self.page_type = 'Asset'
 		self.currentEntity = None
-		version = '%s (qshot %s)' % (__version__, qshot.__version__)
+		version = '%s (qshot %s)' % (__version__, qshot.__detailed_version__)
 		if self.APP.engine.database_config['mysql_test_database']:
 			self.setWindowTitle('QLoad 2 - TEST DATABASE - ' + version)
 		else:

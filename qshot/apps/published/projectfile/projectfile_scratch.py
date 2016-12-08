@@ -14,7 +14,6 @@ LOG = _loggers.register_logger(_LOGNAME)
 
 
 
-
 import qshot.lib.helpers as h
 def summaryCell_setCelldata(self):
 	data = self._rowSourceData.copy()
@@ -24,6 +23,7 @@ def summaryCell_setCelldata(self):
 	return self.value_display
 
 
+
 def _html(data, filedata, card):
 	data['card'] = '<br>' if card else ''
 ##	data['full_path'] = data['full_path'].replace('/','\\')
@@ -31,7 +31,7 @@ def _html(data, filedata, card):
 		data['warnings'] = '<br>' + data['warnings'].replace(' - Dev','Dev')\
 		                                            .replace(' - Pub','Pub')
 	if filedata['exists']:
-		text = (u'{step_icon} <font color={name_color}><b>{name}</b></font>{warnings}'
+		text = (u'{step_icon} <font color={name_color}><b>{name}</b></font>{disaster}{warnings}'
 		        u' {version}{icon_ip}{file_loaded}'
 		        u'<br><b>{artist}</b>{file_size_pretty} - {faen3812[modified_str]} {card}({faen3812[age]})<br>'
 		        u'<!--{file_icon}--> <font color=#B4B4B4>{full_path}</font><br>').format(**data)
@@ -60,15 +60,15 @@ def _get_display_data(data):
 
 	data['file_icon'] = _getFileIcon(data)
 
-	if lib.is_loaded_in_hostapp(data['full_path']):
+	if lib.is_loaded_in_hostapp(data):
 		data['name_color'] = 'yellow'
 		data['file_loaded'] = '<font color=grey> (Loaded)</font>'
-	elif lib.is_referenced_in_hostapp(data['full_path']):
-		if lib.reference_is_loaded(data['full_path']):
-			data['name_color'] = '#FFF5A0'
+	elif lib.is_referenced_in_hostapp(data):
+		if lib.reference_is_loaded(data):
+			data['name_color'] = '#42e349'
 			data['file_loaded'] = '<font color=grey> (Referenced)</font>'
 		else:
-			data['name_color'] = '#E1C36E'
+			data['name_color'] = '#50a254'
 			data['file_loaded'] = '<font color=grey> (Unloaded reference)</font>'
 	else:
 		data['name_color'] = 'lightblue'
@@ -95,8 +95,23 @@ def _get_display_data(data):
 		else:
 			data['file_size_pretty'] = ''
 
-	return data, filedata
+	if data['pub']['modified'] and data['dev']['modified'] \
+	   and (data['pub']['modified'] > data['dev']['modified']) \
+	   and (data['pub']['modified'] - data['dev']['modified']).seconds > 600:
+		# print data['pub']['modified'],'\n',data['dev']['modified']
+		time_diff = h.time_pretty(data['pub']['modified'] - data['dev']['modified']).split(',')[0]
 
+		data['disaster'] = (' <img src=":/status/rej">'
+		                    ' <font color=yellow> Published file is %s newer'
+		                   ' than dev file </font>') % time_diff
+		data['disaster'] += ('<br><b>dev:</b> %s<br><b>pub:</b> %s' \
+		                     % (data['dev']['modified'].strftime('%Y-%m-%d %H.%M.%S'),
+		                        data['pub']['modified'].strftime('%Y-%m-%d %H.%M.%S')))
+	else:
+		data['disaster'] = ''
+
+
+	return data, filedata
 
 def _get_card_html(data):
 	data, filedata = _get_display_data(data)

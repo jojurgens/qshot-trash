@@ -32,7 +32,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		emit = self.signal_command.emit
 
 		file_exists = Path(data['full_path']).exists()
-		is_current_file = lib.is_loaded_in_hostapp(data['full_path'])
+		is_current_file = lib.is_loaded_in_hostapp(data)
 
 		if conf.code=='thumbnail':
 			qth.makeAction(self, 'Update Thumbnail',
@@ -62,10 +62,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	        #['integrator_reference_file',    not is_current_file],
 	        ['integrator_reference_default',  not is_current_file and pub_exists,  'Reference rig.mb'],
 	        ['integrator_reference_workfile', not is_current_file and dev_exists, ''],
-	        ['integrator_reference_pubfile',  not is_current_file and pub_exists, 'Reference Public File (mb)'],
+	        ['integrator_reference_pubfile',  not is_current_file and pub_exists, 'Reference Published File (mb)'],
 	        ['','','']]
-		if lib.is_referenced_in_hostapp(data['full_path']):
-			if lib.reference_is_loaded(data['full_path']):
+		if lib.is_referenced_in_hostapp(data):
+			if lib.reference_is_loaded(data):
 				open_reference_import.append(['integrator_unload_reference', True, 'Unload Reference'])
 			else:
 				open_reference_import.append(['integrator_load_reference', True, 'Load Reference'])

@@ -200,6 +200,10 @@ class SceneOperation(object):
 	def _get_reference(self, filepath):
 		references = lib._get_references(to_dict=True)
 		if filepath.lower() not in references:
+			# cocksucker hack ma/mb
+			filepath2 = filepath.lower().replace('/dev/','/').replace('.ma','.mb')
+			if filepath2 in references:
+				return references[filepath2.lower()]
 			raise IntegratorError('%s is not referenced into current scene')
 		return references[filepath.lower()]
 
