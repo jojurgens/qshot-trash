@@ -95,8 +95,8 @@ LOCATION = [
 
 del(ICONS, FOLDER)
 
-class Fitte(sidebar.FilterBox):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('Fitte')
+class ProjectFilterBox(sidebar.FilterBox):
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('ProjectFilterBox')
 
 # Asset
 class SideBar(sidebar.SideBar):
@@ -107,29 +107,34 @@ class SideBar(sidebar.SideBar):
 
 		ADD = self.accordion_widget.addItem
 
-		self.boxes['status'] = Fitte(self, 'status',
-		                             self._WIDGETNAMEX+'/box/status',
-		                             STATUS, 130)
+		self.boxes['status'] = ProjectFilterBox(self, what = 'status',
+		                                        objectName = self._WIDGETNAMEX+'/box/status',
+		                                        values = STATUS,
+		                                        height = 130)
 		self.accordions['status'] = ADD('status', 'Status', self.boxes['status'], False)
 
-		self.boxes['project_type'] = Fitte(self, 'project_type',
-		                                   self._WIDGETNAMEX+'/box/project_type',
-		                                TYPE, 210)
+		self.boxes['project_type'] = ProjectFilterBox(self, what = 'project_type',
+		                                              objectName = self._WIDGETNAMEX+'/box/project_type',
+		                                              values = TYPE,
+		                                              height = 210)
 		self.accordions['project_type'] = ADD('project_type', 'Type', self.boxes['project_type'], False)
 
-		self.boxes['technique'] = Fitte(self, 'technique',
-		                                self._WIDGETNAMEX+'/box/technique',
-		                                TECHNIQUE, 120)
+		self.boxes['technique'] = ProjectFilterBox(self, what = 'technique',
+		                                           objectName = self._WIDGETNAMEX+'/box/technique',
+		                                           values = TECHNIQUE,
+		                                           height = 120)
 		self.accordions['technique'] = ADD('technique', 'Technique', self.boxes['technique'], False)
 
-		self.boxes['year'] = Fitte(self, 'year',
-		                           self._WIDGETNAMEX+'/box/year',
-		                           YEAR, 100)
+		self.boxes['year'] = ProjectFilterBox(self, what = 'year',
+		                                      objectName = self._WIDGETNAMEX+'/box/year',
+		                                      values = YEAR,
+		                                      height = 100)
 		self.accordions['year'] = ADD('year', 'Year', self.boxes['year'], False)
 
-		self.boxes['location'] = Fitte(self, 'location',
-		                               self._WIDGETNAMEX+'/box/location',
-		                               LOCATION, 140)
+		self.boxes['location'] = ProjectFilterBox(self, what = 'location',
+		                                          objectName = self._WIDGETNAMEX+'/box/location',
+		                                          values = LOCATION,
+		                                          height = 140)
 		self.accordions['location'] = ADD('location', 'Location', self.boxes['location'], False)
 
 		for name in self.boxes.keys():

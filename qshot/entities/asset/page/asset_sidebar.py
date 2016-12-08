@@ -23,14 +23,16 @@ class SideBar(sidebar.SideBar):
 
 		assetTypes = getdata('type', self._projectname)
 		assetTypes = [a['value'] for a in assetTypes if a['value']]
-		self.boxes['assetType2'] = sidebar.FilterBox(self, 'assetType2',
-				                                     self._WIDGETNAMEX+'/box/assetType2',
-				                                     assetTypes, 140)
+		self.boxes['assetType2'] = sidebar.FilterBox(self, what = 'assetType2',
+				                                     objectName = self._WIDGETNAMEX+'/box/assetType2',
+				                                     values = assetTypes,
+		                                             height = 140)
 
 		tags = getdata('tags', self._projectname)
-		self.boxes['tags'] = sidebar.TagFilterBox(self, 'tagstr',
-		                                          self._WIDGETNAMEX+'/box/tags',
-		                                          tags, 140)
+		self.boxes['tags'] = sidebar.TagFilterBox(self, what = 'tagstr',
+		                                          objectName = self._WIDGETNAMEX+'/box/tags',
+		                                          values = tags,
+		                                          height = 140)
 
 		APP = qshot._get_app_from_parent(self.parent())
 		APP.register_widget('Asset', self.config_page['project']['id'],
@@ -38,9 +40,10 @@ class SideBar(sidebar.SideBar):
 
 		subtypes = getdata('subtype', self._projectname)
 		subtypes = [a['value'] for a in subtypes if a['value']]
-		self.boxes['asset_subtype'] = sidebar.FilterBox(self, 'assetType2',
-				                                        self._WIDGETNAMEX+'/box/asset_subtype',
-				                                        subtypes, 140)
+		self.boxes['asset_subtype'] = sidebar.FilterBox(self, what = 'assetType2',
+				                                        objectName = self._WIDGETNAMEX+'/box/asset_subtype',
+				                                        values = subtypes,
+		                                                height = 140)
 
 		self.boxes['taskfilters'] = \
 			sidebar.Box_TaskFilters(self, 'Asset', self._projectname,
