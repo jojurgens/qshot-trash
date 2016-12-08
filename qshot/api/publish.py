@@ -1,10 +1,15 @@
 import datetime as dt
 import qshot
 from qshot import Path
-import _all as api
 import qshot.sql.model as m
 from qshot.sql.model import PublishEvent, ProjectFile, Project
 import qshot.projectpaths.resolve_path as resolve_path
+
+if qshot.API_ORGANIZE:
+	from .. entitylist import EntityList
+	from .. _base import resolve, resolve_one
+else:
+	from entitylist import EntityList
 
 def register_workfile(entity_type='', project='', entity='', category='', step='',
                       workfile='',  data=None, thumbnail='', parent_file=None,
@@ -23,7 +28,7 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 	                              ('workfile',workfile)) if y in ('',None)]
 	if missing_args:
 		raise qshot.ArgumentError('Missing required argument: %s' % ', '.join(missing_args))
-	if not isinstance(entity, (list,set,tuple, api.EntityList)):
+	if not isinstance(entity, (list,set,tuple, EntityList)):
 		entity = [entity]
 	assert isinstance(entity_type, (type(None), basestring)), TypeError('entity_type')
 	#assert api.is_resolveable(project), TypeError('project')
@@ -71,8 +76,8 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 			workfile = workfile[0] # huh, why list? Must be wrongness
 		else:
 			# No record exists - create it
-			project = api.resolve('Project', project, precommit=False)
-			entity  = api.resolve(entity_type, entity, project, precommit=False)
+			project = resolve('Project', project, precommit=False)
+			entity  = resolve(entity_type, entity, project, precommit=False)
 
 			# Try to extract version number from file name
 			# Justan ugly temp hack this
@@ -82,7 +87,7 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 			except:
 				version_number = None
 
-			project_record = api.resolve_one('Project', project, precommit=False)
+			project_record = resolve_one('Project', project, precommit=False)
 			kwargs.update({'code':       str(path),
 			               'path_base':  path_base,
 			               'file_name':  path.split('/')[-1],
@@ -155,13 +160,13 @@ def register_publish(workfile, release_files, public_files, snapshot_file='',
 		print("register_workfile(<{workfile}>)".format(**locals()))
 
 	# expects user to pass path_base; need to handle full paths:
-	workfile  = api.resolve('ProjectFile', workfile, precommit=False)
+	workfile  = resolve('ProjectFile', workfile, precommit=False)
 
 	def check_args(what, data):
 		if data:
-			if not isinstance(data, (list, set, tuple, api.EntityList)):
-				raise TypeError(what+' must be list, set, tuple or api.EntityList')
-			return api.resolve('ProjectFile', data, precommit=False)
+			if not isinstance(data, (list, set, tuple, EntityList)):
+				raise TypeError(what+' must be list, set, tuple or EntityList')
+			return resolve('ProjectFile', data, precommit=False)
 		else:
 			return []
 
@@ -178,7 +183,7 @@ def register_publish(workfile, release_files, public_files, snapshot_file='',
 ##	for f in release_files:
 ##		f.published = True
 ##	if public_files:
-##		if not isinstance(public_files, (list, api.EntityList)):
+##		if not isinstance(public_files, (list, EntityList)):
 ##			public_files = [public_files]
 ##		for f in release_files:
 ##			f.published = True

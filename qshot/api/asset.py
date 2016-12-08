@@ -5,11 +5,16 @@ import time
 import qshot
 import qshot.config as CONFIG
 import qshot.sql.model as m
-import db as db
-import _base as base
 Note = m.Note
 
-_logger = base.register_logger(base.get_logname(__file__))
+if qshot.API_ORGANIZE:
+	from .. import db
+	from .. import _base
+else:
+	import db
+	import _base
+
+_logger = _base.register_logger(_base.get_logname(__file__))
 DEBUG = _logger.debug
 CRITICAL = _logger.critical
 
@@ -44,7 +49,7 @@ def create(code    = '',
 
 	if not code:
 		raise ValueError('Code field is empty')
-	project = base.resolve('Project', project)
+	project = _base.resolve('Project', project)
 	args['project'] = project
 
 	if assert_unique:
@@ -55,7 +60,7 @@ def create(code    = '',
 		assets_w_same_code = db.execute(
 		    "SELECT id, code from Asset where code='%s' and project_id=%s" % (code, project.id))
 		if assets_w_same_code:
-			raise base.UniqueNameError("An Asset named '%s' already exists on project '%s'"
+			raise _base.UniqueNameError("An Asset named '%s' already exists on project '%s'"
 			                           % (code, project.code))
 
 	ARGS = {}
@@ -98,7 +103,7 @@ def batch_create(project, xassets, assert_unique = True,
 		dupes = set([x for x in asset_codes if asset_codes.count(x) > 1])
 		error_callback('Duplicate asset names: %s' % dupes)
 
-	project = base.resolve('Project', project)
+	project = _base.resolve('Project', project)
 	querystr = ("SELECT code FROM Asset where project_id=%i AND retired=0 AND code IN ('%s')"
 	            % (project.id, "','".join(asset_codes)))
 	dupes = db.execute(querystr)

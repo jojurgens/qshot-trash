@@ -1,6 +1,12 @@
 import qshot
 import qshot.sql.model as m #import Project, Shot, Take, Activity
-import _all as api
+
+if qshot.API_ORGANIZE:
+	from .. import _base as base
+	from .. find import find
+else:
+	import _base as base
+	from find import find
 
 def get_code(shotname, layer, takenum=1, exposure=1, **swallow):
 	return '%s_%s_t%s' % (shotname, layer, takenum)#, exposure)
@@ -9,8 +15,8 @@ def get_code(shotname, layer, takenum=1, exposure=1, **swallow):
 def create_if(project, shot, code, commit=True, data=None):
 	"""Create a single take if it doesn't exist. If it does, just return it."""
 
-	project = api.resolve('Project', project)
-	take = api.resolve('Take', code, project, errors='ignore')
+	project = base.resolve('Project', project)
+	take = base.resolve('Take', code, project, errors='ignore')
 	created = False
 	if not take:
 		take = m.Take(code, project)
@@ -110,7 +116,7 @@ def update(take,
            _thumbnail   = qshot.NULL,
            # xml          = qshot.NULL,
            commit = True):
-	take = api.resolve('Take', take)
+	take = base.resolve('Take', take)
 	if status != qshot.NULL:
 		status
 	#print '\n\nUPDATE TAKE', take
@@ -144,8 +150,8 @@ def get_master_version(take):
 
 
 if __name__=='__main__':
-	versions = api.find('Version', projectname='hakkebakke', shotname='q008.7_s062.0')
-	takes = api.find('Take', projectname='hakkebakke', shotname='q008.7_s062.0')
+	versions = find('Version', projectname='hakkebakke', shotname='q008.7_s062.0')
+	takes = find('Take', projectname='hakkebakke', shotname='q008.7_s062.0')
 	takes[0].master_version()
 	takes
 ##if __name__=='__main__':

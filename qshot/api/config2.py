@@ -2,7 +2,7 @@ __all__ = ['Config2']
 
 import os, time
 import qshot
-import db as db
+import db
 import _base as api_base
 import qshot.sql.model as m
 import qshot._config as CONFIG

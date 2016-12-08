@@ -467,7 +467,7 @@ def _find_one(table, key, value, project_id=None,
 			query = query.filter(table.project_id==project_id)
 		result = query.all()
 	else:
-		import db as db
+		import db
 		connection = connection or db.ConnectionWrapper()
 		querystr = "SELECT * FROM %s WHERE %s='%s'" % (table.__tablename__, key, value)
 		if project_id:

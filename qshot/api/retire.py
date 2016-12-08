@@ -16,11 +16,15 @@ if __name__=='__main__':
 
 # todo 2015-09-04: Ensure no fuckups in the future if children can be linked to multiple things
 import qshot
-from _base import resolve_entity, resolve_entities
 from qshot.sql.model import *
 import qshot.sql.model as m
 from qshot.sql.model import Retired
 from qshot.lib.helpers import unicode_hack
+
+if qshot.API_ORGANIZE:
+	from .. _base import resolve_entity, resolve_entities
+else:
+	from _base import resolve_entity, resolve_entities
 
 __all__ =['purge_shot', 'retire', 'retire_asset', 'retire_message',
           'retire_note', 'retire_sequence', 'retire_shot', 'retire_take',

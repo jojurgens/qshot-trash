@@ -1,7 +1,9 @@
 __all__ = ['select', 'set_value']
 
+import qshot
 import qshot.sql.model as m
-import db as db
+
+import db
 import _base
 execute = db.execute
 

@@ -9,6 +9,7 @@ SIGCMD_FROM_VIEW = True # 2015-11-28
 COMMAND_HISTORY = []
 SCHEME = 'darkest'
 STORE_REFACTOR = True
+API_ORGANIZE = False
 import os as _os
 import sys as _sys
 

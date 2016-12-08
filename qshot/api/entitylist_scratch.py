@@ -1,7 +1,7 @@
 from entitylist import *
 from find import find as _find
 from qshot.sql.model import TABLES_JOIN
-import db as db
+import db
 
 if 1:
 

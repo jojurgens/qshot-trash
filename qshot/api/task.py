@@ -7,16 +7,25 @@ import qshot
 from qshot import NULL
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
-import _base as base
 import qshot.sql.model as m
 from sqlalchemy.sql.expression import _BinaryExpression
-import db as db
-import find as api_find
-import _base
-import query as api_query
-import entitylist as api_entitylist
 import qshot.config_tasks as config_tasks
 Task = m.Task
+
+if qshot.API_ORGANIZE:
+	from .. import _base as base
+	from .. import db as db
+	from .. import find as api_find
+	from .. import _base
+	from .. import query as api_query
+	from .. import entitylist as api_entitylist
+else:
+	import _base as base
+	import db as db
+	import find as api_find
+	import _base
+	import query as api_query
+	import entitylist as api_entitylist
 
 ENTITY_TYPE = 'Task'
 TABLE = m.Task

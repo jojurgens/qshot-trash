@@ -9,8 +9,9 @@ import database_config
 import qshot.sql.model_sqlite as m
 import qshot.sql.base as base
 import qshot.sql.events as events
+import qshot.api as api
+api_asset = api.asset
 import qshot.api._base as api_base
-import qshot.api.asset as api_asset
 from qshot.lib.helpers import assert_raises, run_test
 
 class test_Api_Asset(unittest.TestCase):

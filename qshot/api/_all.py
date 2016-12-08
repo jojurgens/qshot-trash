@@ -64,25 +64,44 @@ import requests
 #from requests import *
 #tm = _print_time('requests', tm)
 
-import activity
-import asset
-import cache
 import config2
-import gallery
-import movie
-import note
-import playlist
-import project
-import retire
-import publish
-import requests
-import sequence
-import shot
-import shotgroup
-import take
-import task
-import user
-import version
+if 0:
+	import entities.activity  as activity
+	import entities.asset     as asset
+	import entities.cache     as cache
+	import entities.gallery   as gallery
+	import entities.movie     as movie
+	import entities.note      as note
+	import entities.playlist  as playlist
+	import entities.project   as project
+	import util.retire        as retire
+	import entities.publish   as publish
+	import entities.sequence  as sequence
+	import entities.shot      as shot
+	import entities.shotgroup as shotgroup
+	import entities.take      as take
+	import entities.task      as task
+	import entities.user      as user
+	import entities.version   as version
+else:
+	import activity
+	import asset
+	import cache
+	import gallery
+	import movie
+	import note
+	import playlist
+	import project
+	import retire
+	import publish
+	import sequence
+	import shot
+	import shotgroup
+	import take
+	import task
+	import user
+	import version
+
 #_print_time('REST OF THE SHIT', tm)
 
 # print 'Imported api in %s seconds' % round(time.time()-_TM_TOTAL, 3)

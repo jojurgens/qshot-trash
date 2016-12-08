@@ -7,11 +7,16 @@ import sys
 import qshot
 import qshot.config as CONFIG
 import qshot.sql.model as m
-import _all as api
-import _base as base
 Note = m.Note
 from qshot import Path
 import qshot.lib.helpers as h
+
+if qshot.API_ORGANIZE:
+	from .. import db
+	from .. import _base as base
+else:
+	import db
+	import _base as base
 
 
 LOG = base.register_logger(base.get_logname(__file__))

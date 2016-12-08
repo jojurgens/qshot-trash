@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
 
-__all__ = ['apply_audio', 'create', 'find', 'get_next_shotnumber', 'linked_master_versions',
+__all__ = ['apply_audio', 'create', 'get_next_shotnumber', 'linked_master_versions',
            'linked_tasks', 'linked_versions', 'shot_searchstring', 'test_clean_searchtext',
            'test_split_seq_shot', 'test_wildcard_text']
 
@@ -8,11 +8,17 @@ import time
 import qshot
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
-import _all as api
 import qshot.sql.model as m
 from sqlalchemy.sql.expression import _BinaryExpression
 import qshot.sql.helpers as sqh
 import qshot.config_tasks as config_tasks
+
+if qshot.API_ORGANIZE:
+	from .. import _base as base
+	from .. import db
+else:
+	import _base as base
+	import db
 
 ENTITY_TYPE = 'Shot'
 TABLE = m.Shot
@@ -44,8 +50,8 @@ def create(code        = '',
 
 	if not code:
 		raise ValueError('Code field is empty')
-	project = api.resolve_entity('Project', project)
-	sequence = api.resolve_entity('Sequence', sequence, project)
+	project = base.resolve_entity('Project', project)
+	sequence = base.resolve_entity('Sequence', sequence, project)
 	args['project'] = project
 	args['sequence'] = sequence
 
@@ -54,10 +60,10 @@ def create(code        = '',
 			# project must be comitted in order to check uniqueness. Probably stupid
 			raise Exception('Cannot check uniqueness of asset name when no project '
 			                'specified, or project hasn\'t been comitted yet')
-		assets_w_same_code = api.db.execute(
+		assets_w_same_code = db.execute(
 		    "SELECT id, code from Shot where code='%s' and project_id=%s" % (code, project.id))
 		if assets_w_same_code:
-			raise api.UniqueNameError("A Shot named '%s' already exists in project '%s'"
+			raise base.UniqueNameError("A Shot named '%s' already exists in project '%s'"
 			                          % (code, project.code))
 
 	ARGS = {}
@@ -113,7 +119,7 @@ def linked_tasks(shots): # not in use yet
 
 
 def linked_versions(shots): # not in use yet
-	versions = api.find('Version',
+	versions = find('Version',
 	                    ['shot_id', 'is', [s['id'] for s in self.shit]])
 	versions_by_shot = {}
 	for v in versions.shit:
@@ -137,7 +143,7 @@ def linked_master_versions(shots, step='date',
 
 def apply_audio(shots, audiopath):
 	#raise NotImplementedError('audio')
-	shots = api.resolve('Shot', shots)
+	shots = base.resolve('Shot', shots)
 
 	audio_initial_offset = shots[0].edit_in
 	for s in shots:
@@ -149,8 +155,8 @@ def apply_audio(shots, audiopath):
 def _merge_shots(shots, code, version):
 	from qshot.sql.schema import SCHEMA
 	import itertools
-	shots = api.resolve('Shot', shots)
-	version = api.resolve('Version', version)
+	shots = base.resolve('Shot', shots)
+	version = base.resolve('Version', version)
 	first, last = shots[0], shots[-1]
 
 	#version = sorted(shots[inherit_version_index].versions, key=lambda x: x.mewest)

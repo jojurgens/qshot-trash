@@ -12,19 +12,25 @@ if __name__=='__main__':
 import datetime as dt
 NOW = dt.datetime.now()
 import qshot
-import db
 from qshot import Path
 from qshot.sql.model import Shot, Movie, Sequence, Version, or_
-import _all as api
 from qshot.programs.dragon.paths import get_paths
+
+if qshot.API_ORGANIZE:
+	from .. import db
+	from .. import _base
+	from .. find import find, find_one
+else:
+	import db
+	import _all as api
+	from _all import find, find_one
 
 
 
 def create_or_update(entity, step='', moviefile='', is_master=False, commit=True):
 	if not moviefile:
 		raise ValueError('not step or not moviefile')
-	import qshot.api as api # avoid circular
-	entity = api.resolve(entity['entity_type'], entity, precommit=False) # SLOW SLOW SLOW
+	entity = _base.resolve(entity['entity_type'], entity, precommit=False) # SLOW SLOW SLOW
 	moviefile = Path(moviefile).fslash
 	movie = None
 	result = ''
@@ -150,10 +156,10 @@ def scan_movies(projectname, master_only=None):
 	master_only = master_only or projectname != 'knutsen'
 	# todo: join along path; shot.movies
 	print 'Fetching %s shots from database' % projectname
-	seqs = api.find('Sequence', project=projectname)#, code='q001.0')
+	seqs = find('Sequence', project=projectname)#, code='q001.0')
 
 	# hack until we have join along path
-	project = api.find_one('Project', code=projectname)
+	project = find_one('Project', code=projectname)
 	steps = project.get_steps('Shot', True)
 	shots = seqs.fetch_shots()
 	versions = shots.fetch_versions()
@@ -177,7 +183,7 @@ def scan_movies(projectname, master_only=None):
 	shot_ids = [x[0].id for x in MOVIES]
 
 	# FUCK ME ON RESOLVE - does query for every goddamn id in list
-	#db_shots = api.resolve('Shot', shot_ids, joinedload=['versions'])
+	#db_shots = _base.resolve('Shot', shot_ids, joinedload=['versions'])
 	db_shots = Shot.find(Shot.id.in_(shot_ids), joinedload=['versions','movies'])
 	db_shots = dict((s.id, s) for s in db_shots)
 	tm = time.time()
@@ -303,11 +309,11 @@ def _sync_movies_versions(projectname, step=qshot.NO_VALUE):
 	_DECLARATIVE = True
 	def sync_movies_versions(projectname, step=qshot.NO_VALUE):
 	    tm = time.time()
-	    versions = api.find('Version', shotname='q001.0_s001.0',
+	    versions = find('Version', shotname='q001.0_s001.0',
 	                        projectname=projectname, step='comp').execute()
 	    print 'Found %i versions in %i sec' % (len(versions), round(time.time()-tm, 3))
 	    tm = time.time()
-	    movies   = api.find('Movie', shotname='q001.0_s001.0',
+	    movies   = find('Movie', shotname='q001.0_s001.0',
 	                        projectname=projectname, step='comp')
 	    print 'Found %i movies in %i sec' % (len(versions), round(time.time()-tm, 3))
 
@@ -321,10 +327,10 @@ def _sync_movies_versions(projectname, step=qshot.NO_VALUE):
 	        mov.shotname, versions_by_shot[mov.shotname]
 	"""
 	tm = time.time()
-	versions = api.find('Version', projectname=projectname, step=step).execute()
+	versions = find('Version', projectname=projectname, step=step).execute()
 	print 'Found %i versions in %i sec' % (len(versions), round(time.time()-tm, 3))
 	tm = time.time()
-	movies   = api.find('Movie',   projectname=projectname, step=movie_step)
+	movies   = find('Movie',   projectname=projectname, step=movie_step)
 	print 'Found %i movies in %i sec' % (len(versions), round(time.time()-tm, 3))
 
 	moviedict = dict((x['code'], x) for x in movies)
@@ -380,10 +386,8 @@ def _sync_movies_versions(projectname, step=qshot.NO_VALUE):
 
 
 def _copy_info_lalala():
-	import _all as api
-
 	updates = []
-	movies = api.find('Movie')#, seqname='q002.0', projectname='solan2')
+	movies = find('Movie')#, seqname='q002.0', projectname='solan2')
 	for mm in movies:
 		info = mm.info
 		if info:
@@ -408,7 +412,7 @@ def _copy_info_lalala():
 ##					print 'PRINT ERROR'
 
 
-	api.db.batch_update('Movie', updates,
+	db.batch_update('Movie', updates,
 	                    declarative=False,
 	                    callback=activity,
 	                    events=False)
@@ -440,7 +444,7 @@ if __name__=='__main__':
 			                                Movie.info_date==None,
 			                                Movie.info_date < Movie.file_date),
 			                            Movie.projectname==projectname).all()
-##			movs2 = api.find('Movie', [['info', 'is', None],
+##			movs2 = find('Movie', [['info', 'is', None],
 ##			                           ['info_date', 'smaller', Movie.file_date],
 ##			                           )
 ##	else:

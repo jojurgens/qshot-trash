@@ -14,11 +14,11 @@ if __name__=='__main__':
 import qshot
 import qshot.icons2 as qicons
 from qshot import sdict, Path
-from find import find
 from qshot.sql.model import Activity
 from qshot.sql.helpers import execute
 import qshot.sql.events
 from cache import ProjectCache
+from qshot.api.find import find
 
 from qshot.config_tasks import STATUSES, get_steps_all
 STEPS = get_steps_all()

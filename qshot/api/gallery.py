@@ -13,12 +13,18 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 import os, time
 import qshot
-from _base import resolve
 from qshot.sql.model import Assetfile as AF
 from qshot._shameful_hacks import is_local
 import qshot._shameful_hacks as shame
 from qshot import Path
-import _all as api
+
+if qshot.API_ORGANIZE:
+	from .. import db
+	from .. _base import resolve
+else:
+	import _all as api
+	from _base import resolve
+
 
 def _log(level, text, verbosity, start_time=0):
 	if level <= verbosity:
@@ -141,7 +147,7 @@ def create(entity, dropped,
 			# When gallery items are dropped on tasks, we only know the id of the asset/shot.
 			# this needs to be refactored anyway, so that we can link to the task as well.
 			# We could use the Task.link_code property, I guess, but we're not actually passing the whole task
-			entity_db = api.db.execute('SELECT code FROM {entity_type} WHERE id={id}'\
+			entity_db = db.execute('SELECT code FROM {entity_type} WHERE id={id}'\
 			                          .format(**entity))
 			entity['code'] = entity_db[0]['code']
 		else:

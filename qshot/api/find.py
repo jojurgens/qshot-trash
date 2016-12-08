@@ -10,10 +10,14 @@ import qshot.config as _CONFIG
 import qshot.config_tasks as _config_tasks
 import qshot.sql.model as m
 from qshot.sql.model import _or, _not, _and
-import db as db
+import db
 import query as _api_query
 from sqlalchemy.sql.expression import _BinaryExpression
-import cache as api_cache
+try:
+	import cache as api_cache
+except:
+	import entities.cache as api_cache
+
 
 import qshot.loggers as _loggers
 __debug    = _loggers.register_logger(_loggers.get_logname(__file__)).debug

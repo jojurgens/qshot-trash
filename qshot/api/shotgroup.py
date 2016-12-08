@@ -1,17 +1,22 @@
 """Exlusive collections of entities. Each entity can belong to ONE group"""
 import qshot
-import db as db
 import qshot.sql.model as m
-import _base as api
 from qshot.sql.helpers import print_query
 import qconfig.naming as qnaming
 from qconfig.naming import shotnum
+
+if qshot.API_ORGANIZE:
+	from .. import _base as base
+	from .. import db
+else:
+	import _base as base
+	import db
 
 def create(first, *others):
 	'''Add all ``others`` shot to the same collections as ``first``.
 	Create a new group if it doesn't have one.'''
 	all_shots = [first] + list(others)
-	all_shots = api.resolve('Shot', all_shots)
+	all_shots = base.resolve('Shot', all_shots)
 	first, others = all_shots[0], all_shots[1:]
 
 	#group = first.shot_group
@@ -40,7 +45,7 @@ def get_name(id):
 
 def find_one(shot, project=None, join_shots=True, join_versions=False, precommit=True):
 	from sqlalchemy.orm import joinedload
-	shot = api.resolve('Shot', shot, project=project)
+	shot = base.resolve('Shot', shot, project=project)
 	#if not shot['shotgroup_id']:
 	#	return None
 	# multiple - implement later
@@ -97,8 +102,8 @@ def update_name(group, commit=True):
 
 
 ##def add_entity(group, shot, commit=True):
-##	group = api.resolve('Shotgroup', group)
-##	shot = api.resolve('Shot', shot)
+##	group = base.resolve('Shotgroup', group)
+##	shot = base.resolve('Shot', shot)
 ##	shot.shotgroup = group
 ##
 ##	if shot not in group.shots:
@@ -109,8 +114,8 @@ def update_name(group, commit=True):
 ##	return group
 
 def add_entity(group, shot, commit=True):
-	group = api.resolve('Shotgroup', group)
-	shot = api.resolve('Shot', shot)
+	group = base.resolve('Shotgroup', group)
+	shot = base.resolve('Shot', shot)
 	shot.shotgroup = group
 
 	if commit:
@@ -123,7 +128,7 @@ def add_entity(group, shot, commit=True):
 def remove_entities(group, shots, commit=True):
 	if not isinstance(shots, (list, tuple)):
 		shots = [shots]
-	group = api.resolve('Shotgroup', group)
+	group = base.resolve('Shotgroup', group)
 	for s in shots:
 		for i, x in enumerate(group.shots):
 			if x.id == s['id']:

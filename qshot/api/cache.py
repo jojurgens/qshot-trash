@@ -6,8 +6,8 @@ import qshot.config as CONFIG
 from qshot.loggers import TIMING_QUERY
 from qshot.lib.dicts import BasicDict
 import qshot.sql.helpers as sqh
-import _base as _base
-import db as db
+from qshot.api import _base
+from qshot.api import db
 
 class CachedEntity(BasicDict):
 	def __init__(self, *args, **kwargs):

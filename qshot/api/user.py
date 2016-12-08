@@ -1,9 +1,12 @@
 # -*- coding: utf-8-*-
-
+import qshot
 import qshot.lib.helpers as _h
-from _base import m as _m
-from _base import UniqueNameError
+import qshot.sql.model as _m
 User = _m.User
+if qshot.API_ORGANIZE:
+	from .. _base import UniqueNameError
+else:
+	from _base import UniqueNameError
 
 ##def create_user(firstname, lastname='', code='', assert_unique=True, commit=True, **kwargs):
 ##	name = kwargs.pop('name', '%s %s' % (firstname, lastname))

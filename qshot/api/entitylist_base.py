@@ -15,8 +15,11 @@ import db as _db
 from qshot import sdict as _sdict
 from find import find as _find
 from find import find_one as _find_one
-import cache as _api_cache
 import qshot.config_tasks as config_tasks
+try:
+	import cache as _api_cache
+except:
+	import entities.cache as _api_cache
 
 _DEFAULT_EXPIRE = False
 _AUTO_EXECUTE = True
@@ -414,6 +417,9 @@ class Entity(_basebase):
 			return getattr(self, key)
 		if default != _qshot.NULL:
 			return default
+		if key=='note_count':
+			warnings.warn('Missing note_count')
+			return None
 		raise KeyError(key)
 
 

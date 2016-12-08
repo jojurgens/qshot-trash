@@ -1,8 +1,13 @@
 import qshot
-import db as db
-from _base import _auto_session, m, UniqueNameError
 import qshot.sql.helpers as sqh
 import qshot.config as CONFIG
+
+if qshot.API_ORGANIZE:
+	from .. import db
+	from .. _base import _auto_session, m, UniqueNameError
+else:
+	import db
+	from _base import _auto_session, m, UniqueNameError
 
 @_auto_session
 def create(code='', name='', commit=True, **kwargs):
