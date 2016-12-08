@@ -396,7 +396,6 @@ class FilterBox(Box):
 
 	def __init__(self, parent,
 	             what = '',
-	             #name = '', # deprecate
 	             values = None,
 	             height = None,
 	             show_count = False,
@@ -405,16 +404,17 @@ class FilterBox(Box):
 	             **swallow):
 		self.DICT = self.__dict__
 		assert parent is not None
-		for k in ('what','name','objectName'):
-			assert isinstance(locals()[k], str), TypeError(k)
+		for k in ('what','objectName'):
+			assert isinstance(locals()[k], basestring), TypeError(k)
 		if swallow:
 			raise Exception('swallow')
-		super(FilterBox, self).__init__(parent, objectName=objectName)
 
 		self.values = values
 		self.dirty = False
 		self.what = what
 		self.show_count = show_count
+
+		super(FilterBox, self).__init__(parent, objectName=objectName)
 
 		if setHeightFromItemCount:
 			self.listWidget.setMinimumHeight(len(values)*16)
@@ -486,16 +486,17 @@ class FilterBox(Box):
 	def showEvent(self, event):
 		self._debug('')
 		self._built = True
-		# PySide keeps doing this silly thing:
-		# TypeError: 'PySide.QtGui.QWidget.showEvent' called with wrong argument types:
-		# 	PySide.QtGui.QWidget.showEvent(PySide.QtGui.QResizeEvent)
-		# 	Supported signatures:
-		# 	PySide.QtGui.QWidget.showEvent(PySide.QtGui.QShowEvent)
-		# Probably doesnt matter
-		try:
-			super(FilterBox, self).showEvent(event)
-		except TypeError as err:
-			print repr(err)
+		super(FilterBox, self).showEvent(event)
+##		# PySide keeps doing this silly thing:
+##		# TypeError: 'PySide.QtGui.QWidget.showEvent' called with wrong argument types:
+##		# 	PySide.QtGui.QWidget.showEvent(PySide.QtGui.QResizeEvent)
+##		# 	Supported signatures:
+##		# 	PySide.QtGui.QWidget.showEvent(PySide.QtGui.QShowEvent)
+##		# Probably doesnt matter
+##		try:
+##			super(FilterBox, self).showEvent(event)
+##		except TypeError as err:
+##			print repr(err)
 
 	def hideEvent(self, event):
 		self._debug('')
