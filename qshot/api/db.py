@@ -30,6 +30,28 @@ def batch_update(entity_type,
                  callback = None,
                  commit_for_real = None,
                  batch_update_activity = None):
+	"""
+	Makes database updates to any number of entities of the same type.
+
+	Changing relational columns has not been tested, and probably won't work.
+
+	``commit_for_real`` and ``batch_update_activity`` are temporary argument
+	names (for debug purposes).
+
+
+	  batch_update('Shot', [{'entity_type': 'Shot', 'id': 1,
+	                         'description': 'New description 1'},
+							 {'entity_type': 'Shot', 'id': 2,
+							  'description': 'New description 2'}],
+					activity = {'group':'update_desciption',
+								'projectname': 'my_movie',
+								'text': 'Updated descriptions on My Movie',
+								'project_id': 123},
+					events = False,
+					callback = <function after_descriptions_canged at 0x02EFA470>,
+					commit_for_real = True)
+		"""
+
 	if not changes:
 		warnings.warn('batch_update %s: No changes to save' % entity_type)
 		return
@@ -151,6 +173,7 @@ def _update_raw(entity_type, changes):
 			statements.append(statement)
 	execute_update(statements)
 	return statement
+
 
 def _update_declarative(entity_type, changes, events, commit=False):
 	"""Perform given changes, using qshot.sql.model."""

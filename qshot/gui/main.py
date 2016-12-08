@@ -1,5 +1,4 @@
 # -*- coding: utf-
-# 3.0
 """
 In that Empire, the Art of Cartography attained such Perfection that the map
 of a single Province occupied the entirety of a City, and the map of the

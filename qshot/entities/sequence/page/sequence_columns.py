@@ -31,7 +31,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 ##		                                                    'cellDelegateClass': SeqColorDelegate,
 		                                                    'delegate': 'shot'}),
 
-			('old_name',     ['Old Name','Sec per Day'][projectname=='knutsen'],
 		     'str',  True, {'visible': projectname=='solan2',
 		                     'private': projectname not in ('solan2','knutsen')}),
 
@@ -45,7 +44,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('seconds',        '',          'int',  False, {}),
 			('audio',          '',          'str',  True,  {'wordwrap': True, 'hidden': True}),
 			('seq_grouping',   '',          'str',  True,  {'hidden': True}),
-			
+
 ##			('asset_count',    '',          'int',  False, {'hidden': True}),
 			('shot_count',     '',          'int',  False, {}),
 
@@ -76,7 +75,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                            'id': 31,
 		                            'location': 123,
 		                            'movie_date': 71,
-		                            'old_name': 50,
 		                            'seconds': 36,
 		                            'shot_count': 49,
 		                            'status': 80,
@@ -121,7 +119,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                 'hack': 0,
 		                 'id': 31,
 		                 'location': 123,
-		                 'old_name': 50,
 		                 'seconds': 36,
 		                 'shot_count': 49,
 		                 'status': 80,
