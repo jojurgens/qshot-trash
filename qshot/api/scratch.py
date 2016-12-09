@@ -70,7 +70,7 @@ def text_search(self, entity_type, text, hacky_args=None):
 		else:
 			self.query = self.query.filter(self.table.code.in_(values))
 		return self.query
-			
+
 	if 'qshot://' in text:
 		projectname, entity_type, values = \
 		    text.strip().replace('qshot://','').split('/')
@@ -114,8 +114,8 @@ def text_search(self, entity_type, text, hacky_args=None):
 				q = q.filter(m.Shot.id.in_(map(int,tokens)))
 			else:
 				q = q.filter(m.or_(m.Shot.code.in_(tokens),
-				                   m.or_(m.Shot.title.like(text),
-				                         m.Shot.description.like(text))))
+				                   m.or_(m.Shot.title.like('%'+text+'%'),
+				                         m.Shot.description.like('%'+text+'%'))))
 		#print 'TEXT SEARCH:'
 		#sqh.print_query(q)
 		#print
@@ -162,8 +162,8 @@ def text_search(self, entity_type, text, hacky_args=None):
 
 			clauses = [m.Asset.code.like(text_wc),
 			           m.Asset.description.like(text_wc)]
-			
-			if ' ' in text:	
+
+			if ' ' in text:
 				clauses.append(m.Asset.code.in_(text.replace('  ',' ').split(' ')))
 			q = q.filter(m.or_(*clauses))
 
