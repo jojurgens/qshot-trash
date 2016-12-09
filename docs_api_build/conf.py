@@ -5,7 +5,7 @@ sys.path.insert(0, '../..')
 import qshot
 
 #import CLOUD
-import sphinx_rtd_theme
+#import sphinx_rtd_theme
 #html_theme = 'sphinx_rtd_theme'  
 ##if html_theme=='cloud':
 ##	html_theme_options = { "sidebar_localtoc_title": "Contents" }

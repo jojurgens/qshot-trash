@@ -56,7 +56,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 		    ('age_difference',  '',             'str',      False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
 		    ('_id_passes',      '',             'str',      False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
 		    ('days',            '',             'int',      False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
-		    ('age',            '',              'str',      False,  {'hidden': True}),,
+		    ('age',            '',              'str',      False,  {'hidden': True}),
 		    ('missing_frameranges', 'Missing',  'str',      DEV,    {'hidden': True,
 		                                                             'private': 'qshot-dev' not in __file__,
 		                                                             'columnGroup': 'Files'}),
@@ -132,6 +132,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 		    ('path_base',      '',                'str',    True,     {'wordwrap': True, 'hidden': True}),
 		    ('movie_path',     'Movie',           'str',    True,     {'wordwrap': True,
 		                                                               'hidden': True}),
+		]
 
 		columns_width = {'_html_summary_dates': 108,
 		                 '_html_summary_frames': 115,

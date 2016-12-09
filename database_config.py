@@ -19,7 +19,7 @@ else:
 
 	# Select MySQL server
 	db_name = 'qshot4'
-	mysql_test_database = True
+	mysql_test_database = False
 
 	TEST_DB = os.getenv('QSHOT_TEST_DATABASE', False)
 	#TEST_DB = _hostname == 'stasjon70'

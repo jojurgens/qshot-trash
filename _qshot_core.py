@@ -461,6 +461,18 @@ class Application(object):
 
 		box(self.window, title, message, QMessageBox.Ok)
 
+##		msgBox = QtGui.QMessageBox(self)
+##		msgBox.setText('Fuck yeah, man!')
+##		msgBox.addButton(QtGui.QPushButton('Awesome'), QtGui.QMessageBox.RejectRole)
+##		msgBox.addButton(QtGui.QPushButton('Nice'), QtGui.QMessageBox.NoRole)
+##		msgBox.addButton(QtGui.QPushButton('Qshot Rulez'), QtGui.QMessageBox.YesRole)
+##		msgBox.addButton(QtGui.QPushButton("Nice going, daddy'o"), QtGui.QMessageBox.AcceptRole)
+##		#msgBox.addButton(QtGui.QPushButton('Ok'), QtGui.QMessageBox.RejectRole)
+##		import pprint
+##		msgBox.setDetailedText(pprint.pformat(result))
+##		ret = msgBox.exec_()
+
+
 	def show_info(self, message, title=''):
 		self._show_messagebox('info', message, title)
 
