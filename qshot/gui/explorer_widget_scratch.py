@@ -4,6 +4,7 @@ button (if any). This is a horrible, disgusting mess that needs to be
 completely rewritten."""
 
 import os
+import warnings
 import qshot
 from qshot import Path
 import qshot.config as CONFIG
@@ -26,7 +27,11 @@ if 1:
 			if what in ('',None,'root'):
 				# Hm, if dev is True, then step isn't passed properly here,
 				# so we need to check the gui. Nor sure why; fix later
-				what = self.toolbar.buttonGroup.checkedAction()
+				if hasattr(self.toolbar, 'buttonGroup'):
+					what = self.toolbar.buttonGroup.checkedAction()
+				else:
+					warnings.warn('Explorer toolbar hasno buttonGroup')
+
 				if what:
 					what = what.text().lower()
 				else:

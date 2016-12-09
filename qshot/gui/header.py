@@ -19,7 +19,7 @@ from qshot import Path
 import _qshot_core
 
 extra_header_shit = 'qshot-dev' in __file__ #or qshot.USERNAME in ('jo','joju')
-SHOW_WMI_MEMORY = False # 'qshot-dev' in __file__
+SHOW_WMI_MEMORY = False # wmi hangs qshot
 _OPTIONS = {
     'button_duplicate':  False,
     'button_reload':     extra_header_shit,
@@ -587,7 +587,7 @@ class StatusBarContents(object):
 	def set_info(self, info='', page=None, caller=None):#, selected=None):
 		tm = time.time()
 		if self.memoryLabel.isVisible():
-			self._setMemoryInfo(tm)
+			self._setMemoryInfo()
 		if info == 'CLEAR':
 			# bug ENTITY_LIST2 isntcleared when grid is cleared
 			self.infoLabel.setText('')

@@ -1040,7 +1040,7 @@ class Controller(QtCore.QObject):
 		wtf = {}
 		fail = []
 		timing = dict((k, [0,0])
-		              for k in self.DATA.data[0].keys()
+		              for k in self.DATA.columnNames
 		              if not k.startswith('_'))
 		for row in data:
 			row
