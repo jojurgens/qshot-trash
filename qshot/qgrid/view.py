@@ -259,7 +259,7 @@ class DragDropMixin(QtCore.QObject):
 	def _startDragging(self, event):
 		from qshot.gui.main_config import DRAGDROP_HACK_USJA_BUSJA as dragOptions
 		from qshot import Path
-		import view_drag_drop
+		import qshot._compat.qgrid_dragdrop
 		DRAG_ACTION = None
 		indexAt = self._drag['indexAt']
 
@@ -313,15 +313,15 @@ class DragDropMixin(QtCore.QObject):
 			elif sourcedata['entity_type'] == 'Shot':
 				mimeData.setData('shot_id', str(sourcedata['id']))
 				if dragOptions['Shot']=='nukeReadNode':
-					view_drag_drop.drag_to_nuke('Shot', slected, mimeData)
+					qshot._compat.qgrid_dragdrop.qgrid_drag_to_nuke('Shot', slected, mimeData)
 				else:
 					view_drag_drop.dragFile('Shot', dragOptions['Shot'], slected, mimeData)
 					DRAG_ACTION = Qt.CopyAction
 
 			elif sourcedata['entity_type'] in ('Take', 'Version'):
 				if dragOptions['Shot']=='nukeReadNode':
-					view_drag_drop.drag_to_nuke(sourcedata['entity_type'],
-					                            sourcedata, mimeData)
+					qshot._compat.qgrid_dragdrop.qgrid_drag_to_nuke(sourcedata['entity_type'],
+					                                                sourcedata, mimeData)
 				else:
 					view_drag_drop.dragFile(sourcedata['entity_type'],
 					                        dragOptions['Shot'], slected, mimeData)
@@ -1145,7 +1145,7 @@ class ViewBase(DragDropMixin):
 			self.TIMER_GET_SELECTED_whatthefuck[what] += (tm2-tm)
 			self.TIMER_GET_SELECTED_whatthefuck_single[what] = (tm2-tm)
 			return tm2
-			
+
 		tm = time.time()
 		indexes = self.selectionModel().selectedRows()
 		tm = timeit('indexes', tm)
@@ -1166,7 +1166,7 @@ class ViewBase(DragDropMixin):
 			# this fails if grouping, i think
 			columnConfig = item.columnConfig(colnum, caller='View.getSelected')
 			tm = timeit('columnConfig', tm)
-			
+
 			rownum = index.row()
 			tm = timeit('rownum', tm)
 
