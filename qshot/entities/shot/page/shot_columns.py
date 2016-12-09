@@ -36,8 +36,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			FilmStripColumn(gridConfig=gridConfig, width=128),
 
 			('id',            'Database Id',   'int',       False,   {'hidden': True,
-		                                                             'texColor': 'red',
-		                                                             'columnGroup': 'Main'}),
+		                                                              'texColor': 'red',
+		                                                              'columnGroup': 'Main'}),
 
 
 			('projectname',    'Project',   'str',     False,   {'hidden': True,
@@ -570,6 +570,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			i += 1
 			width = 66
 			if (self.projectname=='knutsen' and step=='block')\
+			   or (self.projectname=='knerten4' and step in ['animatic', 'editorial', 'shoot',])\
 			   or step in ('xsheet','convert','editorial'):
 				width = 25
 

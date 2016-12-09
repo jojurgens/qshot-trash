@@ -21,8 +21,8 @@ K4_PIPELINE_STEPS = _(
     steps = _(Asset    = ['design',
                           'model',
                           'rig'],
-              Shot     = ['track','setup', 'block','anim','light','comp',],
-              Sequence = ['track','setup', 'block','anim','light','comp',]
+              Shot     = ['animatic', 'editorial', 'shoot', 'track', 'setup', 'block','anim','light','comp',],
+              Sequence = ['shoot', 'track', 'setup', 'block','anim','light','comp',]
               ),
     status = _(Task = K4_TASK_STATUS)
     )
