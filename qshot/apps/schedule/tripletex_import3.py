@@ -895,7 +895,6 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='',
 	del(commit, csv_path, raw_input_, print_changes, entity_type)
 
 	if not options['commit']:
-		import warnings
 		warnings.warn('commit is False, so no changes will be applied')
 
 	#---------------------------------------------------------------------------
@@ -1003,7 +1002,7 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='',
 				remaining = round((bid_days + days_adjust - worked), ROUND)
 				# ((dbtask.bid_days,bid_days), (dbtask.days_adjust,days_adjust), (dbtask.worked,worked))
 
-				if remaining != round(dbtask.remaining, ROUND):
+				if remaining != round(dbtask.remaining or 0, ROUND):
 					ADD_BATCH_ENTRY(dbtask, 'remaining', remaining, BATCH_UPDATES)
 				del(remaining)
 			del(days_adjust, worked)
@@ -1029,7 +1028,7 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='',
 			# tasks that were finished before we started logging hours on each
 			# seq/step in Tripletex
 			# breakpoint 2016-11-23
-			if round(dbtask.remaining, ROUND) != bid_days \
+			if round(dbtask.remaining or 0, ROUND) != bid_days \
 			   and dbtask.status not in ('fin','omt'):
 				step_changes.append('Copy bid_days to remaining (%s)' % (bid_days + days_adjust))
 				UPDATES.append({'entity_type': 'Task',
@@ -1154,7 +1153,6 @@ def _add_batch_entry(entity, column, value, BATCH_UPDATES):
 def copy_seq_to_shot(projectname, commit=True):
 	print 'Updating shots...'
 	if not commit:
-		import warnings
 		warnings.warn('commit is False, so no changes will be applied')
 
 	seqs = api.find('Sequence', projectname=projectname)
@@ -1182,7 +1180,6 @@ def copy_seq_to_shot(projectname, commit=True):
 				                   'id':        shottask.id,
 				                   '_metadata':  seqtasks[0]._metadata})
 				UPDATES.append(shotchange)
-
 
 ####		         or shottask['bid_days'] != seqtasks[0].bid_days\
 ######		         or shottask['days_adjust'] != seqtasks[0].days_adjust\
