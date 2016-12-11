@@ -142,11 +142,12 @@ class Grid(entity_grid_inject.GridInject,
 ##			else:
 ##				raise RuntimeError('nothing has changed: %s=%s' % (column['code'], value))
 
-			if not self.APP.validate(self.page_type, column_code, rowdata, value):
-				# Just reload whole grid, so updated value is removed.
-				# Of course this should be done in a better way
-				self.reload()
-				return
+		# Always call App.validator when setting values, although its only used on Asset.code now.
+		if not self.APP.validate(self.page_type, column_code, rowdata, value):
+			# Just reload whole grid, so updated value is removed.
+			# Of course this should be done in a better way
+			self.reload()
+			return
 
 		self.APP.setBusyCursor(2000)
 
