@@ -10,9 +10,16 @@ if 1:
 		if self.page_type == 'Version'\
 		   and hasattr(self, 'SUBTAB_PARENT_ENTITIES_HACK'):
 			import qshot.entities.version.scan_folders4 as scan
-			reload(scan)
-			for thing in scan._VERSION_DROP_HACK_(self.SUBTAB_PARENT_ENTITIES_HACK[0]['id'],
-			                                      dropped):
+			entity = self.SUBTAB_PARENT_ENTITIES_HACK[0]
+			folders = []
+			dropped = map(Path, dropped)
+			for x in dropped:
+				if x.isfile():
+					folders.append(x.parent)
+				else:
+					folders.append(x)
+			for x in folders:
+				scan._VERSION_DROP_HACK_(entity, x)
 				self.reloadGrid('Version _on_received_drop')
 			return
 
