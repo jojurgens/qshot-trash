@@ -534,7 +534,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		data = data or index.internalPointer().itemData[index.column()]
 		columnCode = data._columnConfig['code']
 
-
+		# This code makes absolutely no fucking sense
 		if 'yet_another_color_config' in data._columnConfig:
 			# how many ways is this done now?
 			color = data._columnConfig['yet_another_color_config']
@@ -581,16 +581,18 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 				})
 
 		elif data._columnConfig.columnGroup in ('Editorial', 'Reel Cut Data'):
-			if 'Shot>editorial' not in self._CACHED_COLORS:
-				color = Color2((72,63,77))
-				self._CACHED_COLORS.update({
-				    'Shot>editorial': True,
-					'rowLight':        color,
-##			        'rowSelected':     color.hsvChange(0, 15, 0),
-##			        'rowSelectedDark': color.hsvChange(0, 15, 10),
-					'rowDark':         color.hsvChange(0, 0, -5),
-					'rowHover':        color.hsvChange(0, 15, -10)
-				})
+			colName = data._columnConfig.code
+			if 'perColumnConfig2016' not in self._CACHED_COLORS:
+				if colName not in self._CACHED_COLORS['perColumnConfig2016']:
+					bgColor = data._columnConfig.backgroundColor2016
+					color = Color2(bgColor['dark'])
+					colorConfig = {
+					    'Shot>editorial': True,
+					    'rowLight':        color,
+					    'rowDark':         color.hsvChange(0, 0, -5),
+					    'rowHover':        color.hsvChange(0, 15, -10)}
+					self._CACHED_COLORS['perColumnConfig2016'][colName] = colorConfig
+					self._CACHED_COLORS.update(colorConfig)
 
 		elif data._columnConfig.columnGroup == 'Version'\
 		     or data._columnConfig.code=='version_latest'\
@@ -622,9 +624,6 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 					'rowDark':         color.hsvChange(0, 0, -5),
 					'rowDark':         color.hsvChange(0, 0, -5),
 					'rowHover':        color.hsvChange(0, 15, -10)
-##			        'rowSelected':     color.hsvChange(0, 15, 0),
-##	##		        'rowSelectedDark': color.hsvChange(0, 15, 10),
-##			        'rowHover':        color.hsvChange(0, 15, -10),
 				})
 
 
@@ -635,14 +634,6 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 			fontColor = data['textColor'].qcolor
 		elif 'Shot>' in data._columnConfig.code:
 			fontColor = self._CACHED_COLORS['textDimmed']
-##		elif data._columnConfig.code == 'time_of_day'\
-##		     and data._rowSourceData['projectname']=='solan3':
-##			#solan3 time of day color
-##			import qshot.gui.pages.details_config_solan3 as solan3
-##			if data.value in solan3.ANGEL_COLORS:
-##				fontColor = QtGui.QColor(solan3.ANGEL_COLORS[data.value])
-##			else:
-##				fontColor = self._CACHED_COLORS['fontColor']
 		else:
 			fontColor = self._CACHED_COLORS['fontColor']
 

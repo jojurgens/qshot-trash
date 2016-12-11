@@ -35,7 +35,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('hack',          '.',         'str',      False,   {'width':15, 'hidden':True, 'private':True}),
 			FilmStripColumn(gridConfig=gridConfig, width=128),
 
-			('id',            'id',         'int',       False,   {'hidden': True,
+			('id',            'Database Id',   'int',       False,   {'hidden': True,
 		                                                             'texColor': 'red',
 		                                                             'columnGroup': 'Main'}),
 
@@ -610,44 +610,40 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 
 	def set_colors(self):
-		return
 		# background colors
-		named = self.columns_by_name
-		for cn in 'cut_in cut_out audio audio_offset audio_in audio_out'.split(' '):
+		named = self.columns_by_name # cut_in cut_out
+		for colData in self.columns:
+			if colData.get('columnGroup') == 'Editorial':
+				colData['backgroundColor2016'] = {'dark': (72,63,77)}
+
+		# deprecated: All colors (row bag/hover - dark/light)
+		# [(228,242,225), (72,63,77)],
+		# [(219,237,216), (44,32,45)])
+
+		for cn in 'edit_in edit_out edit_in_tc edit_out_tc'.split(' '):
 			if cn in named:
-				named[cn]['backgroundColor'] =  (
-					[(228, 228, 240), (36,42,51)],
-					# dark row > windows theme / maya theme
-					[(222, 222, 240), (31,37,44)])
+				named[cn]['textColor'] = Color2('lightBlue')
+		for cn in 'cut_in cut_out cut_in_tc cut_out_tc'.split(' '):
+			if cn in named:
+				named[cn]['textColor'] = Color2('lightGreen')
 
-		if 'edit_in' in named:
-			for cn in ('edit_in', 'edit_out'):
-				named[cn]['backgroundColor'] = (
-					[(242, 227, 225), (36,50,38)],
-					[(237, 219, 216), (33,45,32)])
-
-		for cn in ('cut_duration', 'seconds'):
-			named[cn]['backgroundColor'] = (
-				[(228,242,225), (50,36,48)],
-				[(219,237,216), (44,32,45)])
-
-		colors = {
-			'layout': (84, 123, 100),
-			'block':  (76, 106, 73),
-			'anim':   (62, 98, 59),
-			'light':  (110, 80, 107),
-			'cleanup':(110, 80, 107),
-			'clean':(110, 80, 107),
-			'render': (110, 80, 107),
-			'vfx':    (53, 67, 95),
-			'fx':     (53, 67, 95),
-			'comp':   (81, 75, 107)
-		}
-
-		for c in self.columns:
-			if c.get('step') in colors:
-				color = colors[c['step']]
-				c['backgroundColor'] =  ([color,color],[color,color])
+##		colors = {
+##			'layout': (84, 123, 100),
+##			'block':  (76, 106, 73),
+##			'anim':   (62, 98, 59),
+##			'light':  (110, 80, 107),
+##			'cleanup':(110, 80, 107),
+##			'clean':(110, 80, 107),
+##			'render': (110, 80, 107),
+##			'vfx':    (53, 67, 95),
+##			'fx':     (53, 67, 95),
+##			'comp':   (81, 75, 107)
+##		}
+##
+##		for c in self.columns:
+##			if c.get('step') in colors:
+##				color = colors[c['step']]
+##				c['backgroundColor'] =  ([color,color],[color,color])
 
 
 		# ------------------------------------------------------------------------------
