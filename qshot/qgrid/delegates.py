@@ -34,7 +34,11 @@ class HtmlDelegate(BaseDelegate):
 	def __init__(self, *args, **kwargs):
 		super(HtmlDelegate, self).__init__(*args, **kwargs)
 
+	calls = 0
 	def paintText(self, painter, option, index, fontColor, data, text):
+		self.__class__.calls += 1
+##		if self.calls % 1000 == 0:
+##			print 'HtmlDelegate.paintText' % self.calls
 		rect = option.rect
 		width, height = rect.width(), rect.height()
 		if hasattr(self, 'textDocument_class'):

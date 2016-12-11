@@ -241,8 +241,8 @@ class ViewMenu(BaseMenu):
 
 
 	def showDragnDropOptions(self, *x):
-		import qshot._compat.qgrid_dragdrop as dragdrop
-		dlg = dragdrop.DragDropDialog(self)
+		import view_drag_drop
+		dlg = view_drag_drop.DragDropDialog(self)
 		dlg.show()
 
 

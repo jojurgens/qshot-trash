@@ -36,7 +36,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		self.__debug('')
 
-
 		_columns_config = [
 		    # code            name            type          edit      config
 

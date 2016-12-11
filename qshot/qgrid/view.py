@@ -238,7 +238,7 @@ class DragDropMixin(QtCore.QObject):
 	def _startDragging(self, event):
 		from qshot.gui.main_config import DRAGDROP_HACK_USJA_BUSJA as dragOptions
 		from qshot import Path
-		import qshot._compat.qgrid_dragdrop as dragdrop
+		import view_drag_drop
 		DRAG_ACTION = None
 		indexAt = self._drag['indexAt']
 
@@ -292,9 +292,9 @@ class DragDropMixin(QtCore.QObject):
 			elif sourcedata['entity_type'] == 'Shot':
 				mimeData.setData('shot_id', str(sourcedata['id']))
 				if dragOptions['Shot']=='nukeReadNode':
-					dragdrop.qgrid_drag_to_nuke('Shot', slected, mimeData)
+					view_drag_drop.drag_to_nuke('Shot', slected, mimeData)
 				else:
-					qgrid_dragFile('Shot', dragOptions['Shot'], slected, mimeData)
+					view_drag_drop.dragFile('Shot', dragOptions['Shot'], slected, mimeData)
 					DRAG_ACTION = Qt.CopyAction
 
 			elif sourcedata['entity_type'] in ('Take', 'Version'):
@@ -302,8 +302,8 @@ class DragDropMixin(QtCore.QObject):
 					view_drag_drop.drag_to_nuke(sourcedata['entity_type'],
 					                            sourcedata, mimeData)
 				else:
-					qgrid_dragFile(sourcedata['entity_type'],
-					               dragOptions['Shot'], slected, mimeData)
+					view_drag_drop.dragFile(sourcedata['entity_type'],
+					                        dragOptions['Shot'], slected, mimeData)
 
 			elif sourcedata['entity_type'] == 'Movie':
 				paths = [os.path.normpath(x['path_base']) for x in slected]

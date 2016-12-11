@@ -439,6 +439,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		"""Paint unicode text into the cell. Usually called by ``paint()``."""
 		if TIMING:
 			tm = time.time()
+		print 'paint'
 
 		dark = True
 		rect = option.rect
@@ -583,16 +584,15 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		elif data._columnConfig.columnGroup in ('Editorial', 'Reel Cut Data'):
 			colName = data._columnConfig.code
 			if 'perColumnConfig2016' not in self._CACHED_COLORS:
-				if colName not in self._CACHED_COLORS['perColumnConfig2016']:
-					bgColor = data._columnConfig.backgroundColor2016
-					color = Color2(bgColor['dark'])
-					colorConfig = {
-					    'Shot>editorial': True,
-					    'rowLight':        color,
-					    'rowDark':         color.hsvChange(0, 0, -5),
-					    'rowHover':        color.hsvChange(0, 15, -10)}
-					self._CACHED_COLORS['perColumnConfig2016'][colName] = colorConfig
-					self._CACHED_COLORS.update(colorConfig)
+				bgColor = data._columnConfig.backgroundColor2016
+				color = Color2(bgColor['dark'])
+				colorConfig = {
+			        'Shot>editorial': True,
+			        'rowLight':        color,
+			        'rowDark':         color.hsvChange(0, 0, -5),
+			        'rowHover':        color.hsvChange(0, 15, -10)}
+				self._CACHED_COLORS['perColumnConfig2016'] = colorConfig
+				self._CACHED_COLORS.update(colorConfig)
 
 		elif data._columnConfig.columnGroup == 'Version'\
 		     or data._columnConfig.code=='version_latest'\
