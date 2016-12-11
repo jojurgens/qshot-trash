@@ -83,7 +83,7 @@ def CODE(projectname, step, shotname, path):
 	if projectname=='knerten4' and step=='shoot': # temp knerten4 takes hack
 		tokens = path.split('/')
 		name = '{2}_{4}'.format(*tokens)
-		return name, name, 'master'
+		return name, name, 'master' if 'master' in path else 'extra_plates'
 
 	path = Path(path)
 	#version, rendername = path.parent.stem, path.stem
