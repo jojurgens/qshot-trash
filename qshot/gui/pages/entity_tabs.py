@@ -99,8 +99,8 @@ class LazyWidget(__LazyWidgetBase):
 			layout.addWidget(self.child_widget)
 
 			print '\n\nBUILT LAZY TAB', self.child_widget.__class__.__name__, round(time.time()-tm, 3)
-			loggers.TIMING['subTabs'].setdefault(self._whatsThisShit[0], [])
-			loggers.TIMING['subTabs'][self._whatsThisShit[0]].append(time.time()-tm)
+			loggers.MAIN_TIMING['subTabs'].setdefault(self._whatsThisShit[0], [])
+			loggers.MAIN_TIMING['subTabs'][self._whatsThisShit[0]].append(time.time()-tm)
 
 			self.signal_lazyWidgetBuilt.emit(self._whatsThisShit[0], self._whatsThisShit[1],
 						                     self, self.child_widget)

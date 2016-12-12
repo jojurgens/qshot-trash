@@ -34,7 +34,7 @@ class FilmStripColumn(qgrid_columns.Column):
 ##		super(FilmStripColumn, self).__init__(*args, **kwargs)
 
 ThumbnailColumn = FilmStripColumn
-TIMING = qshot.loggers.TIMING['FilmStripCell']
+TIMING = qshot.loggers.MAIN_TIMING['FilmStripCell']
 
 
 class FilmStripCell(qgrid_data.Cell):

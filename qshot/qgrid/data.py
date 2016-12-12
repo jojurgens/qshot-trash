@@ -90,8 +90,8 @@ class Row(DictMixin):
                          controller = c['controller'])
 		self[c['key']] = cell
 
-##		qshot.loggers.TIMING['qgrid.data']['delayed init Cell'] += time.time()-tm
-##		qshot.loggers.TIMING['qgrid.data']['delayed cellCount'] += 1
+##		qshot.loggers.MAIN_TIMING['qgrid.data']['delayed init Cell'] += time.time()-tm
+##		qshot.loggers.MAIN_TIMING['qgrid.data']['delayed cellCount'] += 1
 		return cell
 
 
@@ -105,7 +105,7 @@ class GroupingRow(DictMixin):
 
 # /end fastgrid------------------------------------------------------------------
 
-TIMING = qshot.loggers.TIMING['qgrid.data']
+TIMING = qshot.loggers.MAIN_TIMING['qgrid.data']
 
 class Cell(DictMixin):
 	__debug = register_logger(_LOGNAME+'.Cell').debug
@@ -530,8 +530,8 @@ class DisplayData(QtCore.QObject):
 				                    sourceData = self.sourceData,
 				                    controller = self.controller)
 
-			qshot.loggers.TIMING['qgrid.data']['initial init Cell'] += time.time()-tm
-			qshot.loggers.TIMING['qgrid.data']['initial cellCount'] += 1
+			qshot.loggers.MAIN_TIMING['qgrid.data']['initial init Cell'] += time.time()-tm
+			qshot.loggers.MAIN_TIMING['qgrid.data']['initial cellCount'] += 1
 
 		if isinstance(rowdata, dict):
 			for v in rowdata.values():

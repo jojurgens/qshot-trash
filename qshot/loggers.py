@@ -44,7 +44,7 @@ CUSTOM_LEVELS = {'debugv': 9,
                  'nag': 8,
                  'insane': 1}
 
-TIMING = {
+MAIN_TIMING = {
     'startup': [],
     'build': [],
     'query': [],
@@ -76,8 +76,19 @@ TIMING = {
 TIMING_QUERY = []
 TIMING_QUERY2 = []
 TIMING_LOAD = []
+
 TIMING_DELEGATES = {
-    'filmstrip_timing': True,
+    'filmstrip_timing': False,
+    'HtmlDelegate_timing': True,
+
+    'HtmlDelegate': {
+        'calls': 0,
+        'doc-total': 0,
+        'doc-calls': 0,
+        'wrap-total': 0,
+        'wrap-calls': 0,
+        'getWrapText': 0,
+    },
     'filmstrip': {
         'calls_paintFilmStrip': 0,
         'total': 0,
@@ -141,15 +152,15 @@ def _time_load(text, tm, print_=False):
 	now = time.time()
 	tm = now-tm
 	if tm > 0.001:
-		TIMING['startup'].append((text, round(tm, 4)))
+		MAIN_TIMING['startup'].append((text, round(tm, 4)))
 	if print_:
 		print text, round(tm, 4)
 	return now
 
 def timing(what, text, tm): # 2.4 only
 	tm = time.time()-tm
-	TIMING.setdefault(what, [])
-	TIMING[what].append((text, tm))
+	MAIN_TIMING.setdefault(what, [])
+	MAIN_TIMING[what].append((text, tm))
 	message = ' --- {0:>5}: {1:<10} - {2} s'.format(round(tm, 3), what, text)
 	_log_time(message)
 	return time.time()
@@ -160,8 +171,8 @@ def print_timing(what, page_type, text, tm, bugfix='',
 		bugfix
 
 	time_passed = time.time()-tm
-	TIMING['load'].setdefault(what, 0.0)
-	TIMING['load'][what] = TIMING['load'][what] + time_passed
+	MAIN_TIMING['load'].setdefault(what, 0.0)
+	MAIN_TIMING['load'][what] = MAIN_TIMING['load'][what] + time_passed
 	time_passed = round(time_passed)
 
 	if time_build is not None:
@@ -235,7 +246,7 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 	if self.name=='startup':
 		if msg.endswith(' 0.0'):
 			return
-		TIMING['startup'].append(msg)
+		MAIN_TIMING['startup'].append(msg)
 
 	import logging, logging.handlers
 	if INCLUDE:
@@ -453,7 +464,7 @@ if LOGGING or ALWAYS_CREATE_LOGGERS:
 
 def showTimingInfo(parent):
 	from qshot.qt import QtGui,Qt,QtCore
-	from qshot.qgrid.delegates_filmstrip import TIMING, TIMING_PIXMAPS
+	from qshot.qgrid.delegates_filmstrip import MAIN_TIMING, TIMING_PIXMAPS
 
 	pixmaps = []
 	for k in sorted(TIMING_PIXMAPS):
@@ -475,7 +486,7 @@ def showTimingInfo(parent):
 
 	dialog.resize(1800, 900)
 	import copy
-	timing = copy.deepcopy(TIMING)
+	timing = copy.deepcopy(MAIN_TIMING)
 	fuckyou = _delegate_timing(TIMING_DELEGATES)
 
 	timing_query = copy.deepcopy(TIMING_QUERY2)

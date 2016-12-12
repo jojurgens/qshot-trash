@@ -308,7 +308,7 @@ class GridLoader(object):
 				print 'thumbnails', round(CONFIG.LOAD_SETTINGS['extract_thumbs'], 3)
 				print entity_type+' TOTAL {0:.2f}'.format(time.time()-TITS.total)
 ##				import pprint
-##				pprint.pprint(qshot.loggers.TIMING['qgrid.data'])
+##				pprint.pprint(loggers.MAIN_TIMING['qgrid.data'])
 				print ('-'*80) + '# 8788','\n'
 
 		if entity_type=='Shot' and self.projectname != 'knutsen': # dbconfig
@@ -418,6 +418,7 @@ class GridLoader(object):
 
 	def injectAssets_callback(self, data):
 		self._loadlog('')
+		#data = dict((k, {'assets': v}) fgor k,v in data
 		self.parent.inject_column('assets', data)
 		locations = {}
 		puppets = dict((x,{}) for x in CONFIG.SOLAN3_PUPPET_COUNT)
@@ -764,8 +765,8 @@ class _TM(object):
 		del(args['self'])
 
 		time_passed = time.time()-self.tm
-		loggers.TIMING['load'].setdefault(what, 0.0)
-		loggers.TIMING['load'][what] = loggers.TIMING['load'][what] + time_passed
+		loggers.MAIN_TIMING['load'].setdefault(what, 0.0)
+		loggers.MAIN_TIMING['load'][what] = loggers.MAIN_TIMING['load'][what] + time_passed
 
 		if time_build:
 			self.build += time_passed

@@ -29,18 +29,12 @@ import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.configg.gui as guiConfig
 import qshot._shameful_hacks as shame
+import qshot.loggers
 
 from _import_modules import *
 from delegates_base import BaseDelegate, GridDelegate
 from delegates_filmstrip import FilmStripDelegate, ImageDelegate, HtmlBoxDelegate
 
-TIMING = {
-    'HtmlDelegate-total': 0,
-    'HtmlDelegate-DOC-total': 0,
-    'HtmlDelegate': {},
-    'HtmlDelegate-calls': 0
-}
-TIMING = None
 WORDWRAP = True
 REUSE = True
 
@@ -48,6 +42,7 @@ class HtmlDelegate(BaseDelegate):
 	'''Handles drawing html *and* word wrapped plain text'''
 	_minimumWrapHeight = 30
 	_manualWordWrap = WORDWRAP
+	__timing = qshot.loggers.TIMING_DELEGATES['HtmlDelegate']
 ##	def __init__(self, *args, **kwargs):
 ##		super(HtmlDelegate, self).__init__(*args, **kwargs)
 
@@ -59,17 +54,24 @@ class HtmlDelegate(BaseDelegate):
 		self._margin_right = 2
 		self._horizontal_align = Qt.AlignLeft
 		self._vertical_align = Qt.AlignTop
+		self._wrappedTextCache = {}
+		self._timing = qshot.loggers.TIMING_DELEGATES['HtmlDelegate'] \
+		    if qshot.loggers.TIMING_DELEGATES['HtmlDelegate_timing']\
+		    else None
 
 	def paintText(self, painter, option, index, cell, fontColor, text):
-		self.__timing0_a(cell)
-
+		if not self.columnSingle.code=='code':
+			self
 		if self._manualWordWrap and not self.columnSingle['html']:
 			self.__paintText_wordWrap(painter, option, index, cell, fontColor, text)
 		else:
 			self.__paintText_Qdoc(painter, option, cell, fontColor, text)
 
-		self.__timing0_b()
-
+		if self._timing:
+			if self._timing['calls'] % 500 == 0:
+				pprint.pprint(self._timing)
+				print '__paintText_Qdoc', cell._columnConfig.code, self._qTextDoumentsCount
+			self._timing['calls'] += 1
 
 	def __paintText_wordWrap(self, painter, option, index, cell, fontColor, text):
 		"""
@@ -82,7 +84,9 @@ class HtmlDelegate(BaseDelegate):
 			  Allow breaking anywhere when only one word on line (Qt default)
 			  Consider supporting som kind of word wrap library?
 		"""
-		TM, tmm = self.__timing1()
+		if self._timing:
+			tm_total = time.time()
+		colName = cell._columnConfig.code
 		rect = option.rect
 
 		painter.setPen(fontColor.toRgb())
@@ -95,7 +99,30 @@ class HtmlDelegate(BaseDelegate):
 		rectWidth = rect.width() - self._margin_left - self._margin_right
 		rectHeight = rect.height()
 
-		tmm = self.__timing2(tmm)
+		wrappedText = self._wrapText(rectHeight, text, metrics, rectWidth, cell)
+
+		textRect = QtCore.QRect(rect.x() + self._margin_left,
+		                        rect.y() + 2,
+		                        rectWidth,
+		                        rectHeight) # rectHeight not -10, because the row might not be high enough for this
+
+		painter.drawText(rect.x() + self._margin_left,
+		                        rect.y() + 2,
+		                        rectWidth,
+		                        rectHeight,
+	                     self._vertical_align | self._horizontal_align,
+	                     wrappedText)
+		if self._timing:
+			self._timing['wrap-total'] += time.time() - tm_total
+
+	def _wrapText(self, rectHeight, text, metrics, rectWidth, cell):
+		tm = time.time()
+		data = cell._rowSourceData
+		if not data:
+			return ''
+		key = (data['entity_type'],data['id'],rectWidth)
+		if key in self._wrappedTextCache:
+			return self._wrappedTextCache[key]
 
 		maxLines = rectHeight / self._lineHeight
 		wordWidths = []
@@ -150,34 +177,22 @@ class HtmlDelegate(BaseDelegate):
 				currentLine = [word]
 				currentLineWidth = wordWidth
 		LINES.append(''.join(currentLine))
-
-		tmm = self.__timing3(tmm)
-
-		textRect = QtCore.QRect(rect.x() + self._margin_left,
-		                        rect.y() + 2,
-		                        rectWidth,
-		                        rectHeight) # rectHeight not -10, because the row might not be high enough for this
-
-		painter.drawText(rect.x() + self._margin_left,
-		                        rect.y() + 2,
-		                        rectWidth,
-		                        rectHeight,
-	                     self._vertical_align | self._horizontal_align,
-	                     '\n'.join(LINES))
-		self.__timing4(tmm, TM)
+		if self._timing:
+			self._timing['getWrapText'] += time.time() - tm
+		result = '\n'.join(LINES)
+		self._wrappedTextCache[key] = result
+		return result
 
 	_qTextDoumentsCount = 0
 
 	def __paintText_Qdoc(self, painter, option, cell, fontColor, text):
 		"""Use a QTextDocument for drawing text, rather than calculating wordwrap manually"""
-		TMD = time.time()
+		tm = time.time()
 		rect = option.rect
 		width, height = rect.width(), rect.height()
 
 		doc = QtGui.QTextDocument(self)
 		self._qTextDoumentsCount += 1
-		if self._qTextDoumentsCount % 1000 == 0:
-			print '__paintText_Qdoc', cell._columnConfig.code, self._qTextDoumentsCount
 
 		doc.setDefaultFont(option.font)
 
@@ -216,70 +231,13 @@ class HtmlDelegate(BaseDelegate):
 
 		painter.restore()
 
-		if TIMING:
-			TMD =  time.time() - TMD
-			TIMING['HtmlDelegate'][self.columnSingle['code']+'-DOC'] += TMD
-			TIMING['HtmlDelegate-DOC-total'] += TMD
+		if self._timing:
+			self._timing['doc-total'] += time.time() - tm
+			self._timing['doc-calls'] += 1
 
 		# QTextDocument leaks memory like crazy.
 		# Deleting the object appears to help - we'll see how it goes
-		#doc.deleteLater()
-
-
-	def __timing0_a(self, cell):
-			if TIMING:
-				TM = time.time()
-				colName = cell._columnConfig.code
-				TIMING['HtmlDelegate'].setdefault(colName, 0)
-##			TIMING['HtmlDelegate'].setdefault(colName+'-setup', 0)
-##			TIMING['HtmlDelegate'].setdefault(colName+'-wrap', 0)
-##			TIMING['HtmlDelegate'].setdefault(colName+'-paint', 0)
-				TIMING['HtmlDelegate'].setdefault(colName+'-DOC', 0)
-	def __timing0_b(self):
-		if TIMING:
-			if TIMING['HtmlDelegate-calls'] % 1000 == 0:
-				text = ('\n\nHtmlDelegate %i calls; '
-			            '\nWRAP total: %s'
-			            '\nDOC  total: %s') % (TIMING['HtmlDelegate-calls'],
-			                                   round(TIMING['HtmlDelegate-total'], 4),
-			                                   round(TIMING['HtmlDelegate-DOC-total'], 4))
-				for k in sorted(TIMING['HtmlDelegate']):
-					text += '\n%s%s' % (k.ljust(23, '.'),
-				                        round(TIMING['HtmlDelegate'][k], 4))
-					if 'DOC' in k:
-						text += '\n'
-				#text += '%sDOC: %s'
-				print text
-	def __timing1(self):
-		if TIMING:
-			TM = time.time()
-			if colName+'-setup' in TIMING['HtmlDelegate']:
-				tmm = time.time()
-			return TM, tmm
-		return None, None
-	def __timing2(self, tmm):
-		if TIMING:
-			if colName+'-setup' in TIMING['HtmlDelegate']:
-				TIMING['HtmlDelegate'][colName+'-setup'] += time.time() - tmm
-			if colName+'-wrap' in TIMING['HtmlDelegate']:
-				tmm = time.time()
-		return tmm
-	def __timing3(self, tmm):
-		if TIMING:
-			if colName+'-wrap' in TIMING['HtmlDelegate']:
-				TIMING['HtmlDelegate'][colName+'-wrap'] += time.time() - tmm
-			if colName+'-paint' in TIMING['HtmlDelegate']:
-				tmm = time.time()
-		return tmm
-	def __timing4(self, tmm, TM):
-		if TIMING:
-			if colName+'-paint' in TIMING['HtmlDelegate']:
-				TIMING['HtmlDelegate'][colName+'-paint'] += time.time() - tmm
-
-			TM = time.time() - TM
-			TIMING['HtmlDelegate-total'] += TM
-			TIMING['HtmlDelegate-calls'] += 1
-			TIMING['HtmlDelegate'][colName] += TM
+		doc.deleteLater()
 
 	def createEditor(self, parent, option, index):
 		# BaseDelegate's createEditor isn't called by PySide for some reason
