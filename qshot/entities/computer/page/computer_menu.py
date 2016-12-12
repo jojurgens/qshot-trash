@@ -15,14 +15,23 @@ import qshot.gui.menus
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	__debug = register_logger(_LOGNAME+'.ViewContextMenu').debug
 	def add_items(self):
+		self.addSeparator()
+		self.makeAction("Open SpiceWorks web page",
+		                self.openWebPage,
+		                icon = qicons.icons.publish)
 
-		self.makeAction("Execute Command",
-		                lambda x: executeCommand(self),
-		                icon = qicons.icons.command_prompt_16)
+##		self.makeAction("Execute Command",
+##		                lambda x: __executeCommand(self),
+##		                icon = qicons.icons.command_prompt_16)
+##
+##		self.makeAction("Execute listdir",
+##		                lambda x: __executeListdir(self),
+##		                icon = qicons.icons.command_prompt_16)
 
-		self.makeAction("Execute listdir",
-		                lambda x: executeListdir(self),
-		                icon = qicons.icons.command_prompt_16)
+	def openWebPage(self):
+		url = 'http://helpdesk:9675/inventory/groups/devices/%s' \
+		    % self.first.sourcedata['spiceworks_id']
+		self.load_url(url)
 
 
 class Example(QtGui.QDialog):
@@ -51,7 +60,7 @@ class Example(QtGui.QDialog):
 		self.close()
 
 
-def executeCommand(self):
+def __executeCommand(self):
 	names = [x['code'] for x in self.selectedEntities()]
 	self.dialog = Example(self.parent())
 	self.dialog.show()
@@ -65,20 +74,20 @@ def executeCommand(self):
 ##	import multiprocessing as mp
 ##	import time
 ##
-##	def foo_pool(x):
+##	def __foo_pool(x):
 ##		time.sleep(2)
 ##		return x*x
 ##
 ##	result_list = []
 ##	def log_result(result):
-##		# This is called whenever foo_pool(i) returns a result.
+##		# This is called whenever __foo_pool(i) returns a result.
 ##		# result_list is modified only by the main process, not the pool workers.
 ##		result_list.append(result)
 ##
 ##	def apply_async_with_callback():
 ##		pool = mp.Pool()
 ##		for i in range(10):
-##			pool.apply_async(foo_pool, args = (i, ), callback = log_result)
+##			pool.apply_async(__foo_pool, args = (i, ), callback = log_result)
 ##		pool.close()
 ##		pool.join()
 ##		print(result_list)
@@ -89,11 +98,11 @@ def executeCommand(self):
 import subprocess
 from multiprocessing import Pool
 
-class PythonPoolThread(QtCore.QThread):
+class __PythonPoolThread(QtCore.QThread):
 	didThing = QtCore.pyqtSignal(tuple)
 
 	def __init__(self, parent, names):
-		super(PythonPoolThread, self).__init__(parent)
+		super(__PythonPoolThread, self).__init__(parent)
 		self.names = names[:]
 
 	def callback(self, result):
@@ -102,14 +111,14 @@ class PythonPoolThread(QtCore.QThread):
 	def run(self):
 		pool = Pool(processes=10)
 		for name in self.names:
-			pool.apply_async(foo_pool, args = (name, ),# callback = callback)
+			pool.apply_async(__foo_pool, args = (name, ),# callback = callback)
 				             callback = self.callback)
 
 		pool.close()
 		pool.join()
 
 
-def foo_pool(name):
+def __foo_pool(name):
 	try:
 		process = subprocess.Popen(r'"C:\qvisten_pipeline\qshot-dev\qshot\entities\computer\scripts\listdirs.py" '+name, shell=True)
 		result = 'comunicate',name,':', process.communicate()
@@ -123,11 +132,11 @@ def foo_pool(name):
 		#print 'FAIL', repr(err)
 	#return name
 
-def executeListdir(self):
+def __executeListdir(self):
 	def callback(result):
 		print 'QTHREAD', result
 	names = [x['code'] for x in self.selectedEntities()]
-	self.thread = PythonPoolThread(self, names)
+	self.thread = __PythonPoolThread(self, names)
 	self.thread.didThing.connect(callback)
 	self.thread.run()
 ##	def callback(result):
@@ -138,7 +147,7 @@ def executeListdir(self):
 ##
 ##	pool = Pool(processes=10)
 ##	for name in names:
-##		pool.apply_async(foo_pool, args = (name, ),# callback = callback)
+##		pool.apply_async(__foo_pool, args = (name, ),# callback = callback)
 ##		                 callback = lambda n=name: callback(n))
 ##
 ##	pool.close()

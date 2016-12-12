@@ -69,6 +69,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	    }
 	}
 
+	def _setPageId(self, projectname=None):
+		self._pageId = 'ComPuuter'
+
 
 class Window(QtGui.QMainWindow):
 	def __init__(self, app):
@@ -158,6 +161,7 @@ class QMachinesApp(_qshot_core.Application):
 	__id__ = ('qScripts','QMachines')
 
 	name = 'QMachines'
+	PAGES_COMPLETE = {}
 
 	def build_gui(self):
 		self.window = Window(self)

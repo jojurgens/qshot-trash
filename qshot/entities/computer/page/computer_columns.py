@@ -25,10 +25,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('primary_owner_name',    'Owner',         'str',      EDIT,   {}),
 			('comments',              '',              'str',      True,   {}),
 
-			('qshot',                  '',              'str',      True,   {}),
-			('qshot_beta',             'Qshot\nBeta',   'str',      True,   {}),
-			('qshot_64',               '',              'str',      True,   {}),
-
 ##			('qload',                  'qLoad',          'str',     False,   {'hidden':True}),
 ##
 ##			('qcache',                 'qCache',         'str',     False,   {'hidden':True}),
@@ -44,6 +40,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('processor_type',         'CPU type',       'str',     EDIT,   {}),
 			('raw_model',              '',               'str',     EDIT,   {}),
 			('human_readable_memory',  'RAM',            'int',     EDIT,   {}),
+
+			('qshot',                  '',              'str',      True,   {}),
+			('qshot_beta',             'Qshot\nBeta',   'str',      True,   {}),
+			('qshot_64',               '',              'str',      True,   {}),
+			('python_benchmark',       'Python\nBenchmark','str',      False,  {}),
 		]
 		return columns
 
