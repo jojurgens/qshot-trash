@@ -251,9 +251,9 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		if cell.isGroupingRow:
 			return self.paintGroupRow(painter, option, index, cell)
 		TIMING['paint-1a'] += time.time()-tm1
+		tm1 = time.time()
 
 		task = cell.cockValue
-
 		if not task:
 			self.paintEmptyCell(painter, option, index, cell, r)
 			return

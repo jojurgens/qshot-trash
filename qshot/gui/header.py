@@ -244,6 +244,21 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			debugButton = button(qicons.icons.firebug_16.QIcon, 'Debug', None)
 			debugButton.setMenu(misc.DebugMenu(self.toolMenu, self.APP))
 
+			def printTiming():
+				import qshot.loggers, pprint
+				print 'LONGEST QUERIES:'
+				queries = sorted(qshot.loggers.TIMING_QUERY2)#, key=lambda x:x[0])
+				pprint.pprint(queries[-3:])
+
+				print '\nMAIN_TIMING:'
+				pprint.pprint(qshot.loggers.MAIN_TIMING)
+
+				print '\nTIMING_DELEGATES:'
+				pprint.pprint(qshot.loggers.TIMING_DELEGATES)
+
+			timingButton = button(qicons.qshot.shot_retime.QIcon, 'Timing', printTiming)
+			debugButton.setMenu(misc.DebugMenu(self.toolMenu, self.APP))
+
 		if _OPTIONS['button_reconnect']:
 			def dbErrorCommand():
 				from qshot.sql.model import Shot

@@ -433,7 +433,7 @@ class GridInject(object):
 			"""
 			if cell and cell not in ('deferred_load', 'deferred_asset')\
 			   and cell.__class__.__name__ != 'PlaceHolder':
-				print 'CLEAR CELL', str(cell).split(' ')[-1][:-1], cell.value
+				#print 'CLEAR CELL', str(cell).split(' ')[-1][:-1], cell.value
 				for k in ('value','value_display','value_sort','value_edit'):
 					cell.__dict__.pop(k, None)
 				for k in cell.__dict__.keys():
