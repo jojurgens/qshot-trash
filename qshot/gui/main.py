@@ -573,8 +573,8 @@ class QshotWindow(qtwindow.MainWindow):
 
 	@qshot.catch_errors
 	def settingsWrite(self):
-		'''Overrides ``qshot.qt.window.MainWindow.settingsWrite()``. QSettings are handled
-		by ``Config``'''
+		'''Overrides ``qshot.qt.window.MainWindow.settingsWrite()``.
+		QSettings are handled by ``GuiConfig``'''
 		self._log.debug('')
 		self.config_global.save()
 

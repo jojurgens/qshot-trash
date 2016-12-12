@@ -260,7 +260,10 @@ def checkBoxRect(view, rect): # 2.6.5 gridCheckBox
 
 
 
+from qshot.qgrid2.delegates_base import TIMING
 def checkBoxDelegatePaint(self, painter, option, index, CheckBoxDelegate): # 2.6.5 gridCheckBox
+	if TIMING:
+		tm = time.time()
 	item, cell = self.getData(index)
 	view = self.parent()
 	cbRect, cursorLocalPos, hovering = None, None, None
@@ -317,6 +320,10 @@ def checkBoxDelegatePaint(self, painter, option, index, CheckBoxDelegate): # 2.6
 		                                   cbRect.width(),cbRect.height())
 
 		painter.drawText(option.rect, Qt.AlignLeft|Qt.AlignBottom, text)
+	if TIMING:
+		TIMING['checkBoxDelegatePaint'][1] += time.time()-tm
+		TIMING['checkBoxDelegatePaint'][0] += 1
+
 
 
 def checBox_view_mouseReleaseEvent(self, event, indexes):

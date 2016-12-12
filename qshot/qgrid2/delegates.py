@@ -211,8 +211,10 @@ class HtmlDelegate(BaseDelegate):
 			raise Exception('Cannot use textColor with html and wordwrap')
 
 		if self.columnSingle['html']:
+			text = '<div style="background-color:grey">%s</span>' % text or 'piss'
 			doc.setHtml(text)
 		else:
+			print 'FUCK YOU'
 			doc.setPlainText(text)
 
 		MEMLEAK = 1
@@ -402,21 +404,8 @@ class CheckBoxDelegate(ImageDelegate):
 			self.iconOn  = qicons.gui.checkbox_dark_on
 			self.iconOff = qicons.gui.checkbox_dark_off
 
-	if CONFIG.SINGLECLICK_CHECKBOX: # 2.6.5 gridCheckBox
-		def paint(self, painter, option, index):
-			shame.checkBoxDelegatePaint(self, painter, option, index, CheckBoxDelegate)
-	else:
-		def paint(self, painter, option, index):
-			item, cell = self.getData(index)
-			if item.isGroupingRow:
-				return self.paintGroupRow(painter, option, index, cell)
-
-			icon = self.iconOff
-			if cell.value:
-				icon = cell._columnConfig.get('iconOn', self.iconOn)
-			else:
-				icon = cell._columnConfig.get('iconOff', self.iconOff)
-			super(CheckBoxDelegate, self).paint(painter, option, index, icon)
+	def paint(self, painter, option, index):
+		shame.checkBoxDelegatePaint(self, painter, option, index, CheckBoxDelegate)
 
 	def sizeHint(self, option, index):
 		item = index.internalPointer()

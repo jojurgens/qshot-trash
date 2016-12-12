@@ -68,7 +68,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 
 		    ('code',              'Name',       'str',     True,  	{'wordwrap': False,
-		                                                               'html': True,
+		                                                            'html': False,
 		                                                     		#'cellDelegateClass': qgrid_entities.EntityCodeDelegate,
 		                                                          	'multiEdit': False,
 		                                                          	'font': {'bold': True},

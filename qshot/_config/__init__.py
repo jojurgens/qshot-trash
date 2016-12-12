@@ -59,7 +59,7 @@ TAB_NAVIGATION = True
 CRASH_BANG_BOOM = _socket.gethostname().lower() in ('knut','stasjon70','stasjon75')
 
 SHOW_GRID_FOCUS = False
-SINGLECLICK_CHECKBOX = _socket.gethostname().lower() in ('knut','stasjon75','sm01')
+SINGLECLICK_CHECKBOX = True
 
 # debug and beta settings
 RAISE_ON_THUMBNAIL_FAIL = False
