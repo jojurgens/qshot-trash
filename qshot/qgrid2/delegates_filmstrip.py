@@ -12,8 +12,8 @@ import qshot.config as QCONFIG
 import qshot.icons2 as qicons
 from qshot.config_tasks import STATUSES
 import qshot.loggers
-from delegates_base import BaseDelegate, GridDelegate
-
+from delegates_base import BaseDelegate, GridDelegate 
+from delegates_base import TIMING as DELEGATE_TIMING 
 
 
 """
@@ -628,6 +628,8 @@ class ImageDelegate(BaseDelegate):
 
 
 	def _paintIcon(self, pixmap, option, painter):# 2.6.5 gridCheckBox
+		if DELEGATE_TIMING:
+			tm = time.time()
 		if isinstance(pixmap, basestring):
 			pixmap = QtGui.QPixmap(pixmap)
 
@@ -640,6 +642,10 @@ class ImageDelegate(BaseDelegate):
 		        / 2 + option.rect.x() + self.columnSingle.get('offsetLeft', 3))
 		top = option.rect.y() + self.columnSingle.get('offsetTop', 3)
 		painter.drawPixmap(left, top, pixmap)
+		if DELEGATE_TIMING:
+			DELEGATE_TIMING['paintIcon'][1] += time.time()-tm
+			DELEGATE_TIMING['paintIcon'][0] += 1
+			
 
 
 	def sizeHint(self, option, index):

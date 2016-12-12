@@ -673,12 +673,20 @@ def printTiming(app):
 	timing_base = TIMING_DELEGATES.pop('base')
 	pprint.pprint(TIMING_DELEGATES)
 
+	#---------------------------------------------------------------------------
+	EAGER = False
+	print 'Cell.setCellData(eager=%s)' % EAGER
+	tm = time.time()
 	view = app.page().CONTROLLER.VIEW
 	items = view.getItems()
 	cells = []
 	for item in items:
 		# force calculating all cells
-		cells.extend([item.getRowCell(k, eager=True) for k in item.DATA.columnNames])
+		if item.DATA:
+			cells.extend([item.getRowCell(k, eager=True) for k in item.DATA.columnNames])
+	if EAGER:
+		print 'Got %i cells eagerly: %s sec' % (len(cells), round(time.time()-tm, 3))
+
 	cellTimes = {}
 	for c in cells:
 		if c._cellTime:
@@ -695,14 +703,159 @@ def printTiming(app):
 			timed = round(timed, 3)
 			print '{classname:>20} {colname:>20}: {calls:>6} {timed:>6}'.format(**locals())
 
+	#---------------------------------------------------------------------------
+	print 'TIMING_DELEGATES'
 	timing_base_text = []
 	print '----------------------------------------'
 	print '                       time  calls   avg'
 	for k in sorted(timing_base):
-		data = {'k': k.replace('BaseDelegate.',''),
-		        'calls': timing_base[k][0],
-		        'time':  round(timing_base[k][1], 3),
-		        'avg': 0}
-		if timing_base[k][0] and timing_base[k][1]:
-			data['avg'] = round(timing_base[k][1] / timing_base[k][0], 3)
-		print '{k:>20}  {time:>5} {calls:>6} {avg:>5}'.format(**data)
+		if k not in ('FAEN I HELVETE', 'punkShit'):
+			data = {'k': k.replace('BaseDelegate.',''),
+				    'calls': timing_base[k][0],
+				    'time':  round(timing_base[k][1], 3),
+				    'avg': 0}
+			if timing_base[k][0] and timing_base[k][1]:
+				data['avg'] = round(timing_base[k][1] / timing_base[k][0], 3)
+			print '{k:>20}  {time:>5} {calls:>6} {avg:>5}'.format(**data)
+
+	#---------------------------------------------------------------------------
+
+	print '\n_getColorsPissHack'
+	import qshot.lib.prettytable as pt
+	headers = ['col', 'time', 'calls', 'avg']
+	table = pt.PrettyTable(headers)
+	table.sortby = 'time'
+	table.reversesort = True
+	for k in headers:
+		table.align[k] = 'r'
+
+	skip = 0
+	minimum = 0.049
+	for colname, (calls,timed) in timing_base['FAEN I HELVETE'].items():
+		if timed > minimum:
+			table.add_row([colname, round(timed,3), calls, round(timed/calls,3)])
+		else:
+			skip += 1
+	print table
+	print 'Skipped %i entries with value below %s' % (skip, minimum)
+
+	print '\nvanilla colors'
+
+	import qshot.lib.prettytable as pt
+	headers = ['col', 'time', 'calls', 'avg']
+	table = pt.PrettyTable(headers)
+	table.sortby = 'time'
+	table.reversesort = True
+	for k in headers:
+		table.align[k] = 'r'
+
+	skip = 0
+	minimum = 0
+	for colname, (calls,timed) in timing_base['punkShit'].items():
+		if timed > minimum:
+			table.add_row([colname, round(timed,3), calls, round(timed/calls,3)])
+		else:
+			skip += 1
+	print table
+	if skip:
+		print 'Skipped %i entries with value below %s' % (skip, minimum)
+
+	#---------------------------------------------------------------------------
+
+
+"""
+TIMING_DELEGATES:
+{'HtmlDelegate': {'calls': 26299,
+                  'doc-calls': 7514,
+                  'doc-total': 1.9160029888153076,
+                  'getWrapText': 0.4810023307800293,
+                  'wrap-calls': 18785,
+                  'wrap-total': 2.147001028060913},
+ 'HtmlDelegate_timing': True,
+ 'filmstrip': {'A': 0,
+               'B': 0,
+               'C': 0,
+               'D': 0,
+               'E': 0,
+               'calls_paintFilmStrip': 0,
+               'drawPixmap': 0,
+               'get_thumbnail_size': 0,
+               'init_pixmap': 0,
+               'init_pixmap_count': 0,
+               'pixmap_width': 0,
+               'scale': 0,
+               'total': 0},
+ 'filmstrip2': {'index>item>data': [], 'index>item>data2': []},
+ 'filmstrip_pixmaps': {'init_pixmap': 0,
+                       'init_pixmap_count': 0,
+                       'scale_1': 0,
+                       'scale_2': 0,
+                       'scale_count': 0},
+ 'filmstrip_timing': False,
+ 'task_summary': {'paint-1a': 0.6329958438873291,
+                  'paint-1b': 0,
+                  'paint-1b setCellData': 0.38100361824035645,
+                  'paint-1c': 0.003000020980834961,
+                  'paint-2 paintBackground': 3.602006196975708,
+                  'paint-3': 0.29999780654907227,
+                  'paint-4': 0.21500182151794434,
+                  'paint-5': 0.28499674797058105,
+                  'paint-6': 0.6969993114471436,
+                  'paint-7': 0.06800270080566406,
+                  'paint-8 grid': 0.9830019474029541,
+                  'paint-9 notesIcon': 0.0409998893737793,
+                  'paint_dates': 0,
+                  'paint_days_remaining': 0.43000149726867676,
+                  'paint_total': 7.570005655288696}}
+Cell.setCellData(eager=True)
+Got 78570 cells eagerly: 0.266 sec
+       FilmStripCell            thumbnail:    519  0.525
+          StatusCell               status:     46  0.046
+     FrameNumberCell              edit_in:     39  0.039
+     TaskSummaryCell       task:editorial:     37  0.037
+     FrameNumberCell               cut_in:     35  0.035
+     FrameNumberCell             edit_out:     30   0.03
+     TaskSummaryCell          task:layout:     29  0.029
+     TaskSummaryCell            task:anim:     28  0.028
+     TaskSummaryCell      task:cache_anim:     26  0.028
+     TaskSummaryCell             task:vfx:     26  0.026
+     FrameNumberCell              cut_out:     26  0.026
+     TaskSummaryCell           task:light:     24  0.024
+     TaskSummaryCell           task:block:     20   0.02
+     TaskSummaryCell            task:comp:     20   0.02
+     TaskSummaryCell          task:render:     19  0.019
+     TaskSummaryCell           task:water:     15  0.015
+                Cell           created_at:     12  0.012
+TIMING_DELEGATES
+----------------------------------------
+                       time  calls   avg
+           getColors  5.763 172861   0.0
+  getColors-pissHack  2.359 172861   0.0
+     getColors-total  9.521 172938   0.0
+               paint  30.601 127777   0.0
+     paintBackground    0.0      0     0
+           paintText  7.426 101478   0.0
+            __init__  0.022      0     0
+            drawGrid  6.923 183702   0.0
+
+_getColorsPissHack
++-----------------+-------+-------+-----+
+|             col |  time | calls | avg |
++-----------------+-------+-------+-----+
+|       task:comp | 0.109 |  3757 | 0.0 |
+|  task:editorial | 0.099 |  3757 | 0.0 |
+|      task:block | 0.092 |  3757 | 0.0 |
+|      task:light | 0.086 |  3757 | 0.0 |
+|        task:vfx | 0.085 |  3757 | 0.0 |
+|     task:layout | 0.083 |  3757 | 0.0 |
+|      task:water | 0.082 |  3757 | 0.0 |
+|     task:render | 0.081 |  3757 | 0.0 |
+| task:cache_anim | 0.071 |  3757 | 0.0 |
+|       task:anim | 0.058 |  3757 | 0.0 |
+|     sec_per_day | 0.054 |  3757 | 0.0 |
+|           audio | 0.053 |  3757 | 0.0 |
+|              id |  0.05 |  3757 | 0.0 |
+|             set | 0.049 |  3774 | 0.0 |
++-----------------+-------+-------+-----+
+Skipped 32 entries with value below 0.049
+"""

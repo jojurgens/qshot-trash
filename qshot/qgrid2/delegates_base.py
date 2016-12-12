@@ -27,15 +27,28 @@ _LOGNAME = loggers.get_logname(__file__)
 import qshot.configg.gui as config_gui
 
 
-TIMING = {
-        '__init__': [0, 0],
-        'drawGrid': [0, 0],
-        'BaseDelegate.paint': [0, 0],
-        'BaseDelegate.paintText': [0, 0],
-        'BaseDelegate.paintBackground': [0, 0],
-        'BaseDelegate.getColors-refactor': [0, 0],
-        'BaseDelegate.getColors': [0, 0]
-    }
+TIMING = {'FAEN I HELVETE': {},
+          '__init__': [0, 0],
+          'drawGrid': [0, 0],
+          'BaseDelegate.paint': [0, 0],
+          'BaseDelegate.paintText': [0, 0],
+          'BaseDelegate.paintBackground': [0, 0],
+          'BaseDelegate.getColors-total': [0, 0],
+          'BaseDelegate.getColors': [0, 0],
+          'BaseDelegate.getColors-pissHack': [0, 0],
+          'checkBoxDelegatePaint': [0,0],
+          'paintIcon': [0,0],
+          'punkShit': {
+			'highlightSelectedRow': [0,0],
+			'HtmlBoxDelegate-QColor-hover': [0,0],
+			'HtmlBoxDelegate-QColor-default': [0,0],
+			'hover': [0,0],
+			'backgroundColor': [0,0],
+			'default backgroundColor': [0,0],
+			'option.state': [0,0],
+		    'ASSTOOL_TEST': [0,0],
+		    'mouseHovering': [0,0]
+		}}
 loggers.TIMING_DELEGATES['base'] = TIMING
 
 class GridDelegate(QtGui.QStyledItemDelegate):
@@ -63,8 +76,8 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		if TIMING:
 			tm = time.time()
 		if TIMING:
-			TIMING['BaseDelegate.getColors-refactor'][0] += 1
-			TIMING['BaseDelegate.getColors-refactor'][1] += time.time()-tm
+			TIMING['BaseDelegate.getColors-total'][0] += 1
+			TIMING['BaseDelegate.getColors-total'][1] += time.time()-tm
 
 		QtGui.QStyledItemDelegate.__init__(self, parent)
 		self.DICT = self.__dict__
@@ -521,6 +534,9 @@ class BaseDelegate(GridDelegate):
 		fontColor, backgroundColor = self.getColors(painter, option, index, cell)
 		painter.fillRect(option.rect, backgroundColor)
 		self.drawGrid(painter, option, index, drawTopGridLine)
+		if TIMING:
+			TIMING['BaseDelegate.paintBackground'][0] += 1
+			TIMING['BaseDelegate.paintBackground'][1] += time.time()-tm
 
 
 	def getColors(self, painter, option, index, cell):
@@ -543,7 +559,7 @@ class BaseDelegate(GridDelegate):
 		TODO: Callables, rules
 		'''
 		if TIMING:
-			tm = time.time()
+			tm_total = time.time()
 
 		self.__colorWhere = 0
 		columnCode = cell._columnConfig['code']
@@ -645,8 +661,10 @@ class BaseDelegate(GridDelegate):
 				self.__colorWhere = 11
 
 		if TIMING:
-			TIMING['BaseDelegate.getColors-refactor'][0] += 1
-			TIMING['BaseDelegate.getColors-refactor'][1] += time.time()-tm
+			TIMING['BaseDelegate.getColors'][0] += 1
+			TIMING['BaseDelegate.getColors'][1] += time.time()-tm1
+			TIMING['BaseDelegate.getColors-total'][1] += time.time()-tm_total
+			TIMING['BaseDelegate.getColors-total'][0] += 1
 
 		if qsconfig.ASSTOOL_TEST:
 			view = self.parent()
