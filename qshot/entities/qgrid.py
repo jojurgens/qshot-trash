@@ -345,35 +345,16 @@ class TimeCodeCell(IntCell): # downported from 3.0
 class TimeCodeDelegate(qgrid_delegates.BaseDelegate): # downported from 3.0
 	def createEditor(self, parent, option, index):
 		item = index.internalPointer()
-		if self.columnSingle.showTimeCode:
-			self.eeditor = qgrid_editors.TextLineEditor(parent,
+		self.eeditor = qgrid_editors.TextLineEditor(parent,
 						                                readOnly = not self.editable)
-			self.eeditor.setAlignment(
-			    QtCore.Qt.AlignLeft|QtCore.Qt.AlignTop|QtCore.Qt.AlignTrailing)
-		else:
-			self.eeditor = QtGui.QSpinBox(parent)
-			self.eeditor.setButtonSymbols(QtGui.QAbstractSpinBox.NoButtons)
-			self.eeditor.setMinimum(-9999999)
-			self.eeditor.setMaximum( 9999999)
-			self.eeditor.setAlignment(
-			    QtCore.Qt.AlignRight|QtCore.Qt.AlignTop|QtCore.Qt.AlignTrailing)
-		#horizontalAlign = QtCore.Qt.AlignLeft
-		#if not self.columnSingle.showTimeCode:
-		#	horizontalAlign = QtCore.Qt.AlignRight
-	#
-		#self.eeditor.setAlignment(
-	#    horizontalAlign|QtCore.Qt.AlignTop|QtCore.Qt.AlignTrailing)
-	#
+		self.eeditor.setAlignment(
+		    QtCore.Qt.AlignLeft|QtCore.Qt.AlignTop|QtCore.Qt.AlignTrailing)
 		self.parent().isEditing = True # must be included in all createEditor methods
 		return self.eeditor
 
 	def setEditorData(self, editor, index):
 		cell = index.internalPointer().getCell(index.column())
-		if self.columnSingle.showTimeCode:
-			value = cell.value_display
-		else:
-			value = cell.value
-
+		value = cell.value_display
 		if value is None: # original db field is NULL
 			value = ''
 		editor.setValue(value)

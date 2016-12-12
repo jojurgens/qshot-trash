@@ -7,6 +7,7 @@ import qshot.entities.version.column as version_cell
 import qshot.entities.version.page.version_cell as version_cell2
 import qshot.entities.qgrid as qgrid
 import qshot.qgrid.delegates as qgrid_delegates
+from qshot.qt.color import Color2
 import qshot.configg.layers as cnf_layers
 import qshot.qgrid.columns
 from qshot import Path
@@ -40,17 +41,15 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 		    # code            name            type          edit      config
 
 		    FilmStripColumn(gridConfig=gridConfig, width=320),
-		    ('id',              'id',           'id',       False,  {'hidden': True}),
-		    ('shot_id',         '',             'id',       True,   {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
-		    ('sequence_id',     '',             'id',       True,   {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
+		    ('id',              '',             'id',       False,  {'hidden': True, 'textColor': Color2('grey'), 'columnGroup':'Auditing'}),
+		    ('shot_id',         '',             'id',       True,   {'hidden': True, 'textColor': Color2('grey'), 'columnGroup':'Auditing'}),
+		    ('sequence_id',     '',             'id',       True,   {'hidden': True, 'textColor': Color2('grey'), 'columnGroup':'Auditing'}),
+		    ('project_id',      '',             'id',       True,   {'hidden': True, 'textColor': Color2('grey'), 'columnGroup':'Auditing'}),
 		    ('current',         '',             'bool',     False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
 		    ('_thumbnail',      '',             'str',      False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
 		    ('age_difference',  '',             'str',      False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
 		    ('_id_passes',      '',             'str',      False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
 		    ('days',            '',             'int',      False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
-		    ('missing_frameranges', 'Missing',  'str',      DEV,    {'hidden': True,
-		                                                             'private': 'qshot-dev' not in __file__,
-		                                                             'columnGroup': 'Files'}),
 
 		    ('master',          '',             'bool',     True,   { 'cellDelegateClass':  VersionMasterDelegate,
 		                                                              'width': 22,
@@ -84,10 +83,10 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 		        'cellDelegateClass': qgrid_delegates.HtmlDelegate,
 		    	}),
 
-		    ('comment',        '',                'str',    True,     {'wordwrap': True,
+		    ('comment',         '',                'str',    True,     {'wordwrap': True,
 					                                                   'hidden': False,
 					                                                   'lineBreaks': True}),
-		    ('errors',         'Errors',          'str',    DEV,      {'hidden': False,
+		    ('errors',          'Errors',          'str',    DEV,      {'hidden': False,
 		                                                               'wordwrap': True,
 		                                                               'cellClass': version_cell2.VersionErrorCell,
 		                                                               'columnGroup': 'Files'}),
@@ -95,12 +94,15 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 		    ('_html_summary_dates', 'Dates',      'str',    False,    {'html': True}),
 		    ('_html_summary_frames','Frames',     'str',    False,    {'html': True}),
 
-		    qgrid.FrameNumberColumn('source_in',   editable=True),#, columnGroup='Editorial'
-		    qgrid.FrameNumberColumn('source_out',  editable=True),
+		    ('source_in',       '',              'int',     True,    {'cellClass': qgrid.IntCell}),
+		    ('source_out',      '',              'int',     True,    {'cellClass': qgrid.IntCell}),
+		    qgrid.TimeCodeColumn('source_in_tc',   editable=False),
+		    qgrid.TimeCodeColumn('source_out_tc',  editable=False),
 
-		    ('length',         '',                'int',    False,    {'hidden': True,
+
+		    ('length',          '',                'int',    False,    {'hidden': True,
 		                                                               'cellClass': qgrid.IntCell}),
-		    ('rotate',         '',                'int',    True,     {'hidden': True}),
+		    ('rotate',          '',                'int',    True,     {'hidden': True}),
 
 		    ('oldest',         'Oldest frame',     'datetime', False, {'hidden': False, 'columnGroup': 'Files'}),
 		    ('newest',         'Newest frame',     'datetime', False, {'hidden': False, 'columnGroup': 'Files'}),
@@ -110,6 +112,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 		                                                               'columnGroup': 'Files'}),
 		    ('_render_passes', 'Render Passes',   'str',    False,    {'hidden': True, 'columnGroup': 'Files'}),
 		    ('_filetypes',     'File Types',      'str',    False,    {'hidden': True, 'columnGroup': 'Files'}),
+		    ('missing_frameranges', 'Missing',  'str',      DEV,    {'hidden': True, 'private': not DEV, 'columnGroup': 'Files'}),
 		    #('equal_length',  'Equal Length',    'str',    False,    {'hidden': True}),
 		    #('overshoot',     'Overshoot',       'str',    False,    {'hidden': True}),
 		    ('audio_offset',   '',                'int',    True,     {'wordwrap': True, 'hidden': True}),
@@ -146,8 +149,10 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 		                 'path_root': 67,
 		                 'shotname': 87,
 		                 'size': 70,
-		                 'source_in': 0,
-		                 'source_out': 0,
+		                 'source_in': 50,
+		                 'source_out': 50,
+		                 'source_in_tc': 65,
+		                 'source_out_tc': 65,
 		                 'status': 43,
 		                 'step': 43,
 		                 #'updated_at': 70,
@@ -179,7 +184,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 				if not isinstance(entry, Column):
 					raise TypeError(str(entry))
 				self.columns.append(entry)
-				entry.width = columns_width[entry.code]
+				entry.width = columns_width.get(entry.code, 0)
 
 		self._add_auditing_columns(None, {}, {})
 		self.columns_by_name = dict([(c['code'], c) for c in self.columns])
