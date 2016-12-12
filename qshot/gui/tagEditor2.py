@@ -275,7 +275,7 @@ class Column(qgrid_columns.Column):
 				'cellDelegateClass': Delegate,
 				'editable': True,
 				'singleClick': False,
-				'html': True,
+				'html': False,
 				'wordwrap': True,
 				'width': 80,
 				'ASSET_COLUMN_HACK': False,

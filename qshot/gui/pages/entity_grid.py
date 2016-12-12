@@ -189,7 +189,7 @@ class Grid(entity_grid_inject.GridInject):
 
 	def _emit_layoutChanged(self):
 		self.__debug('')
-		self.model().layoutChanged.emit()
+		self.CONTROLLER.model().layoutChanged.emit()
 
 
 	def views(self): return self.CONTROLLER.views

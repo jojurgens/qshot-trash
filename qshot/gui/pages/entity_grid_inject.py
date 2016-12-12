@@ -7,6 +7,8 @@ from qshot.qt import QtGui, QtCore, Qt
 from qshot.loggers import get_logname, register_logger
 import qshot.config as CONFIG
 
+import qshot.qgrid2.data as qgrid_data
+
 
 class GridInject(object):
 	__log = register_logger(get_logname(__file__)+'.GridInject')
@@ -123,7 +125,8 @@ class GridInject(object):
 				if not isinstance(ID, (int, long)):
 					ID = ID['id']
 				if ID not in entities_by_id:
-					# this PROBABLY failed because grid has loaded new data, so this call is obsolete
+					# this PROBABLY failed because grid has loaded new data,
+					# so this call is obsolete
 					print 'Grid.inject2: obsolete data'
 					return
 				row_sourceData = entities_by_id[ID]
@@ -328,11 +331,12 @@ class GridInject(object):
 		if not highlight: # 2.6.5
 			self.model().layoutChanged.emit()
 
-
+		"""
 ##		if colname == 'tagstr':
 ##			txt = [x[colname] for x in records]
 ##			text = u', '.join(txt)
-##			self.show_info_pXopup(text, closable=True)
+##			self.show_info_pXopup(text, closable=True)"""
+
 
 	def _inject_versiondata(self, row, version, log_inject=False):
 		if log_inject:
@@ -345,7 +349,7 @@ class GridInject(object):
 						cell.inject(version[k])
 		except:
 			pass
-
+		"""
 ##	def get_shackalalcka(self, id):
 ##		rows_by_id     = dict((int(ent['id']['value']), ent) for ent in self.data())
 ##		if id not in data.keys():
@@ -354,6 +358,7 @@ class GridInject(object):
 ##			#ent[key]= data.get(ent['id'], [])
 ##			row     = rows_by_id[ent['id']]
 ##			cell    = row.rowGet(key)
+		"""
 
 
 	def inject_column(self, key, data, load_id=None, highlight=False):
@@ -383,7 +388,6 @@ class GridInject(object):
 ##		if key not in ('version_latest', 'tasks', 'assets', 'shot_count', 'location')\
 ##		   and not key.startswith('q'):
 ##			raise Exception('kaboohm')
-
 		rows_by_id = dict((row.rowGetCellValue('id'), row) for row in self.data())
 
 		log_inject = True
@@ -406,9 +410,18 @@ class GridInject(object):
 				# breakpoint 2016-04-22
 				continue
 
+			# The column data that we're injecting - for example a list of assets if injecting into Shot.assets
 			inject_data = data.get(id, [])
+
+			# The QGrid row we'll be injecting into
 			row   = rows_by_id[id]
-			cell  = row.rowGetCell(key, None)
+			assert isinstance(row, qgrid_data.Row)
+
+			# The row's cell. This has to be eager loaded for now - which sucks.
+			# We use the rowGetCellEager() method, in order to make it easier to find all usess easier
+			cell  = row.rowGetCell(key, eager=False,
+			                       caller="inject_column('%s')" % key,
+			                       _thisShouldntHaveToBeEager=True)
 
 			"""
 			Delete cell's values, which will force QGrid to run setData again
@@ -420,12 +433,13 @@ class GridInject(object):
 			"""
 			if cell and cell not in ('deferred_load', 'deferred_asset')\
 			   and cell.__class__.__name__ != 'PlaceHolder':
+				print 'CLEAR CELL', str(cell).split(' ')[-1][:-1], cell.value
 				for k in ('value','value_display','value_sort','value_edit'):
 					cell.__dict__.pop(k, None)
 				for k in cell.__dict__.keys():
 					if k.startswith('value_'):
 						raise Exception(k)
-
+			# ent is from self.ENTITY_LIST2. This should be the same as row._rowSourceData, so just checkin'
 			sourcedata = row._rowSourceData
 			assert sourcedata['id'] == ent['id']
 			assert sourcedata is ent
@@ -494,6 +508,10 @@ class GridInject(object):
 		"""
 		self._emit_layoutChanged()
 		self.CONTROLLER.signal_injectedColumn.emit(key, data)
+
+	def _emit_layoutChanged(self):
+		self.__debug('')
+		self.CONTROLLER.model().layoutChanged.emit()
 
 
 	def _debug_info(self):

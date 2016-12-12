@@ -12,8 +12,9 @@ from qshot.qt.color import Color2 # temp backw compatible hack
 from _import_modules import *
 import _import_modules as CONFIG
 
-import qshot.loggers
+import qshot.loggers as loggers
 from qshot.loggers import get_logname, register_logger
+TIMING = loggers.MAIN_TIMING['qgrid.data']
 _LOGNAME = get_logname(__file__)
 LAZY_TUPLES = False
 
@@ -63,7 +64,11 @@ class Row(DictMixin):
 			raise KeyError(key)
 		return self.__dict__.get(key, default)
 
-	def rowGetCell(self, key, eager=False, caller=''):
+	def rowGetCell(self, key, eager=False, caller='',
+	               _thisShouldntHaveToBeEager=False):
+		# _thisShouldntHaveToBeEager is a hack to help us find the uses of this
+		# method that will be refactored when we dont want to eager load cells when
+		# injecting lazily loaded data
 		if isinstance(self, GroupingRow):
 			raise TypeError('GroupingRow') # bug 392021
 		if isinstance(key, QtCore.QModelIndex):
@@ -148,7 +153,6 @@ class GroupingRow(Row):
 
 # /end fastgrid------------------------------------------------------------------
 
-TIMING = qshot.loggers.TIMING['qgrid.data']
 
 class Cell(DictMixin):
 	_lazySetData = False
@@ -530,7 +534,7 @@ class DisplayData(QtCore.QObject):
 		#if SPEEDY_GONZALES:
 		TM = ROWTIME = time.time()
 		row = Row(row, self.columns) # fastgrid
-		qshot.loggers.TIMING['qgrid.data']['Row init'] += time.time()-ROWTIME
+		TIMING['Row init'] += time.time()-ROWTIME
 		self.ROWTIME += time.time()-ROWTIME
 
 		for i, cn in enumerate(self.columnNames): # blahhhrggh, refactor this, bitch
@@ -551,8 +555,8 @@ class DisplayData(QtCore.QObject):
 		                            'gridConfig': self.gridConfig,
 		                            'sourceData':  self.sourceData,
 		                            'controller': self.controller}
-			qshot.loggers.TIMING['qgrid.data']['row lazy cell count'] += 1
-			qshot.loggers.TIMING['qgrid.data']['row set lazy columns'] += time.time()-CELLTIME
+			TIMING['row lazy cell count'] += 1
+			TIMING['row set lazy columns'] += time.time()-CELLTIME
 			self.CELLTIME += time.time()-CELLTIME
 
 			row.LAZY.append(row._lazyColumns[cn])

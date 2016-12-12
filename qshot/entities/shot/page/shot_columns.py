@@ -68,6 +68,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 
 		    ('code',              'Name',       'str',     True,  	{'wordwrap': False,
+		                                                               'html': True,
 		                                                     		#'cellDelegateClass': qgrid_entities.EntityCodeDelegate,
 		                                                          	'multiEdit': False,
 		                                                          	'font': {'bold': True},
@@ -81,6 +82,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    tagEditor.Column(),
 		    tagEditor.Column(code='assets',
 		                     nicename='Assets',
+		                     html = True,
 		                     cellClass = tagEditor.AssetListCell),
 
 			('set',       'Set',       'str',      False,    {'hidden': not SM  and projectname not in ('elias','dbconfig'),
