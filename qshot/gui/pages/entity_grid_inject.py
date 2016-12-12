@@ -202,14 +202,12 @@ class GridInject(object):
 		#qshot.scratch._inject_versiondata(self, row, version)
 		if log_inject:
 			self.__debug('_inject_versiondata')
-		try:
-			if version:
-				for k, cell in row.items():
-					if k.startswith('Version>'):
-						k = k.split('>')[1]
-						cell.inject(version[k])
-		except:
-			pass
+		#try:
+		if version:
+			for k, cell in row.items():
+				if k.startswith('Version>'):
+					k = k.split('>')[1]
+					cell.cellInject(version[k], None, None, log_inject)
 
 ##	def get_shackalalcka(self, id):
 ##		rows_by_id     = dict((int(ent['id']['value']), ent) for ent in self.data())

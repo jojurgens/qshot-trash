@@ -229,24 +229,29 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		]
 		if CONFIG.VERSIONS_IN_SHOTLIST:
 			import qshot.entities.version.page.version_cell as version_cell2
+			grey = Color2('#BAA793')
 			xversion_columns = [
-			    ('Version>name',           'Ver Name',              'int',    False,    {}),
-			    #('Version>source_in',      'Ver In',              'int',    False,    {}),
-			    #('Version>source_out',     'Ver Out',             'int',    False,    {}),
-			    ('Version>step',           'Ver Step',           'str',    False,    {}),
-			    ('Version>length',         'Ver Length',         'int',    False,    {}),
+			    ('Version>id',             'Ver Id',              'int',    False,    {'textColor':grey}),
+			    ('Version>name',           'Ver Name',              'int',    False,    {'textColor':grey}),
+			    ('Version>source_in',      'Ver In',                'int',    False,    {'textColor':grey}),
+			    ('Version>source_out',     'Ver Out',               'int',    False,    {'textColor':grey}),
+			    ('Version>step',           'Ver Step',              'str',    False,    {'textColor':grey}),
+			    ('Version>length',         'Ver Length',            'int',    False,    {'textColor':grey}),
 
-			    ('Version>oldest',         'Ver Oldest Frame',     'datetime', False, {}),
-			    ('Version>newest',         'Ver Newest Frame',     'datetime', False, {}),
-			    ('Version>age',            'Ver Age',              'str',      False, {}),
+			    ('Version>oldest',         'Ver Oldest Frame',      'datetime', False, {'textColor':grey}),
+			    ('Version>newest',         'Ver Newest Frame',      'datetime', False, {'textColor':grey}),
+			    #('Version>age',            'Ver Age',              'str',      False, {'textColor':grey}),
 			    #('Version>size',           'Ver Size',             'int',      False, {'cellClass': version_cell2.VersionSizeCell}),
-			    #('Version>audio_offset',   'Ver Audio Offset',     'int',      False, {}),
+			    #('Version>audio_offset',   'Ver Audio Offset',     'int',      False, {'textColor':grey}),
 			    #('Version>audio',          'Ver Audio',            'str',      False, {'wordwrap': True}),
 			    #('Version>path_root',      'Ver Path Root',        'str',      False, {'wordwrap': True}),
-			    #('Version>path_base',      'Ver Path',             'str',      False, {'wordwrap': True,
-			    #                                                                       'showTooltip': True}),
-			    ('Version>movie_path',     'Ver Movie',            'str',     False, {'wordwrap': True,
-			                                                                          'hidden': False})
+			    ('Version>path_base',      'Ver Path',             'str',      False, {'textColor':grey,
+			                                                                           'showTooltip': True}),
+			    #('Version>path_proxy',      'Ver Path Proxy',             'str',      False, {'textColor':grey,
+			    #                                                                              'wordwrap': True,
+			    #                                                                              'showTooltip': True}),
+			    #('Version>movie_path',     'Ver Movie',            'str',     False, {'textColor':grey,
+			    #                                                                      'hidden': False})
 			    ]
 			for col in xversion_columns:
 				col[4]['hidden'] = True
