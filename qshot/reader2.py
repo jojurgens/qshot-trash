@@ -278,7 +278,7 @@ def add_master_version_to_shot(entities, step='date', inject=False,
 			print 'qshot.reader - step what the fuck 2', step
 			return {}
 
-	PRINT = False
+	PRINT = True
 	tm = time.time()
 	if FLUSH:
 		SESSION.flush()
@@ -320,7 +320,10 @@ def add_master_version_to_shot(entities, step='date', inject=False,
 	if PRINT:
 		sqh.print_query(query)
 	tmq = time.time()
-	if execute_db:
+
+	# goddamn refactor, fuck you
+	FUCK_YOU = True
+	if FUCK_YOU:
 		query_str = sqh.format_query(query)
 		versions = sqh.execute(query_str)
 	else:
@@ -328,6 +331,35 @@ def add_master_version_to_shot(entities, step='date', inject=False,
 	tmq = round(time.time()-tmq, 4)
 	if PRINT:
 		print 'VERSION QUERY  ',tmq
+
+	# Okay, let's just refactor this bitch
+##	if not FUCK_YOU:
+##		tm_raw = time.time()
+##		query_str = sqh.format_query(query)
+##		versions_raw = sqh.execute(query_str)
+##
+##		if PRINT:
+##			print 'VERSION RAW QUERY 1 -',round(time.time()-tm_raw, 4)
+##
+##		tm_piss = time.time()
+##		ids = [v['id'] for v in versions]
+##		if PRINT:
+##			print 'VERSION RAW QUERY 2a -',round(time.time()-tm_piss, 4)
+##		tm_piss = time.time()
+##		for v in versions_raw:
+##			if v['id'] not in ids:
+##				raise Exception('raw query 1 fuck you')
+##		if PRINT:
+##			print 'VERSION RAW QUERY 2b -',round(time.time()-tm_piss, 4)
+##
+##		tm_piss = time.time()
+##		ids = [v['id'] for v in versions_raw]
+##		for v in versions:
+##			if v['id'] not in ids:
+##				raise Exception('raw query 2 fuck you')
+##		if PRINT:
+##			print 'VERSION RAW QUERY 3 -',round(time.time()-tm_piss, 4)
+##			print 'VERSION RAW QUERY 4 -',round(time.time()-tm_raw, 4)
 
 	if not step:
 		step = 'date'
@@ -372,14 +404,13 @@ def add_master_version_to_shot(entities, step='date', inject=False,
 				except:
 					print 'ERROR *(#*#*(EJHNDHEDHG'
 
-	if not execute_db:
+	if not FUCK_YOU:
 		versions = [v.extract(extract_thumbnails=False) for v in versions]
 	else:
 		# Add Version.errors list entry
 		import qshot.entities.version.model as vmodel
 		for v in versions:
 			v['errors'] = vmodel._extract_error_list(v)
-
 
 
 ##		elif step == 'status':
@@ -432,7 +463,7 @@ def add_master_version_to_shot(entities, step='date', inject=False,
 	if FLUSH:
 		SESSION.close()
 	if all([x is None for x in versions_by_shot_id.values()]):
-		versions # bug 38721
+		raise Exception('bug 38721')
 	return versions
 
 
