@@ -327,6 +327,8 @@ class AssetListCell(qgrid_data.Cell):
 		if not self.value or self.value=='deferred_assets':
 			self.value = self._rowSourceData.get('_assets', 'deferred_assets')
 		if self.value=='deferred_assets':
+##			print 'ASS', 'deferred_assets'
+			self.value_display = 'fuck'
 			return 'deferred_assets'
 		names = []
 		for x in self.value:
@@ -345,8 +347,9 @@ class AssetListCell(qgrid_data.Cell):
 			else:
 				text = '<font color=lightgrey>%s</font>' % text
 			names.append(text)
-		#self.value_display = '<font color=lightgrey>,</font> '.join(names)
+##		self.value_display = '<font color=lightgrey>,</font> '.join(names)
 		self.value_display = ', '.join(names)
+##		print 'ASS', [x['code'] for x in self.value]
 
 	def get_tooltip(self):
 		assets = sorted(self.value, key=lambda x: (x['type'], x['code'].lower()))

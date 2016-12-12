@@ -355,12 +355,12 @@ class BaseDelegate(GridDelegate):
 		if item.isGroupingRow:
 			return self.paintGroupRow(painter, option, index, cell)
 
-		# Very annoying bug: Qt keeps hammering paint() as long as assets isnt set
-		# Figure this out some other time - already spent waaaay too much time on this
-		if cell.value_display in ('deferred', 'deferred_assets'):
-			#super(BaseDelegate, self).paint(painter, option, index)
-			#return
-			item, cell = self.getData(index)
+##		# Very annoying bug: Qt keeps hammering paint() as long as assets isnt set
+##		# Figure this out some other time - already spent waaaay too much time on this
+##		if cell.value_display in ('deferred', 'deferred_assets'):
+##			#super(BaseDelegate, self).paint(painter, option, index)
+##			#return
+##			item, cell = self.getData(index)
 
 		if TIMING:
 			tm = time.time()

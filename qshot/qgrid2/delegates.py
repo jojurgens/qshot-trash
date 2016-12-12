@@ -113,6 +113,7 @@ class HtmlDelegate(BaseDelegate):
 	                     self._vertical_align | self._horizontal_align,
 	                     wrappedText)
 		if self._timing:
+			self._timing['wrap-calls'] += 1
 			self._timing['wrap-total'] += time.time() - tm_total
 
 	def _wrapText(self, rectHeight, text, metrics, rectWidth, cell):
@@ -208,13 +209,13 @@ class HtmlDelegate(BaseDelegate):
 		if cell.get('textColor'):
 			raise Exception('Cannot use textColor with html and wordwrap')
 
-		if 'dialogue' in self.columnSingle['code']:
-			text = '<span style="color:rgb(245,240,197)">'+text+'</span>'
-			doc.setHtml(text)
-		elif self.columnSingle['html']:
-			doc.setHtml(text)
-		else:
-			doc.setPlainText(text)
+##		if 'dialogue' in self.columnSingle['code']:
+##			text = '<span style="color:rgb(245,240,197)">'+text+'</span>'
+##			doc.setHtml(text)
+##		elif self.columnSingle['html']:
+##			doc.setHtml(text)
+##		else:
+		doc.setPlainText(text)
 
 		MEMLEAK = 1
 		if MEMLEAK == 1:
