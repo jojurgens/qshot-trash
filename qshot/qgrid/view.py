@@ -238,7 +238,7 @@ class DragDropMixin(QtCore.QObject):
 	def _startDragging(self, event):
 		from qshot.gui.main_config import DRAGDROP_HACK_USJA_BUSJA as dragOptions
 		from qshot import Path
-		import view_drag_drop
+		import qshot._compat.qgrid_dragdrop as qgrid_dragdrop
 		DRAG_ACTION = None
 		indexAt = self._drag['indexAt']
 
@@ -261,7 +261,7 @@ class DragDropMixin(QtCore.QObject):
 			pixmap = self._getDragImage(slected, indexAt)
 			mimeData = QtCore.QMimeData()
 
-			# set pickled row data. This is used when
+			# set pickled row data. This is used when (huh? 2016-12)
 			sourcedata = indexAt.internalPointer().sourceData()
 			sourcedata = sourcedata.copy()
 
@@ -287,22 +287,23 @@ class DragDropMixin(QtCore.QObject):
 
 			elif sourcedata.get('movieDrop'):
 				mimeData.setData('movieDrop', str('true'))
-				view_drag_drop.dragFile('movieDrop', {}, slected, mimeData)
+				qgrid_dragdrop.qgrid_dragFile('movieDrop', {}, slected, mimeData)
 
 			elif sourcedata['entity_type'] == 'Shot':
 				mimeData.setData('shot_id', str(sourcedata['id']))
 				if dragOptions['Shot']=='nukeReadNode':
-					view_drag_drop.drag_to_nuke('Shot', slected, mimeData)
+					qgrid_dragdrop.qgrid_drag_to_nuke('Shot', slected, mimeData)
 				else:
-					view_drag_drop.dragFile('Shot', dragOptions['Shot'], slected, mimeData)
+					qgrid_dragdrop.qgrid_dragFile('Shot', dragOptions['Shot'],
+					                              slected, mimeData)
 					DRAG_ACTION = Qt.CopyAction
 
 			elif sourcedata['entity_type'] in ('Take', 'Version'):
 				if dragOptions['Shot']=='nukeReadNode':
-					view_drag_drop.drag_to_nuke(sourcedata['entity_type'],
-					                            sourcedata, mimeData)
+					qgrid_dragdrop.qgrid_drag_to_nuke(sourcedata['entity_type'],
+					                                  sourcedata, mimeData)
 				else:
-					view_drag_drop.dragFile(sourcedata['entity_type'],
+					qgrid_dragdrop.qgrid_dragFile(sourcedata['entity_type'],
 					                        dragOptions['Shot'], slected, mimeData)
 
 			elif sourcedata['entity_type'] == 'Movie':

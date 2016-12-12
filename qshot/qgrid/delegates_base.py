@@ -439,7 +439,6 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		"""Paint unicode text into the cell. Usually called by ``paint()``."""
 		if TIMING:
 			tm = time.time()
-		print 'paint'
 
 		dark = True
 		rect = option.rect

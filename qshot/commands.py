@@ -8,7 +8,8 @@ def open_dir(entity_type, entity, projectpaths=None, callback=None):
 	if entity_type == 'Shot':
 		path = get_shotdir(entity, projectpaths)
 	if entity_type == 'Version':
-		path = get_versiondir(entity)
+		import qshot.projectpaths.version_path as vpath
+		path = vpath.get_path(entity).parent
 	if not path.exists():
 		if callback:
 			return callback(entity_type, entity, projectpaths, path, False)
@@ -31,8 +32,8 @@ def get_shotdir(shot, projectpaths=None):
 		return projectpaths.get('shotdir')
 
 
-def get_versiondir(version, *x, **xx):
-	return Path(version['path_root'], version['path_base']).parent
+##def get_versiondir(version, *x, **xx):
+##	return Path(version['path_root'], version['path_base']).parent
 
 
 def export_webpage(what, entities):

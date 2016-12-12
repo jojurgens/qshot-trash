@@ -486,7 +486,6 @@ class DisplayData(QtCore.QObject):
 			                    requestRefreshCallback = self.requestRefreshCallback,
 			                    sourceData = self.sourceData,
 			                    controller = self.controller)
-			row
 
 		for v in rowdata.values():
 			if isinstance(v, Cell):
