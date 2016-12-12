@@ -470,7 +470,7 @@ class Entity(_basebase):
 		return other_side
 
 	_UPDATES = {}
-	def set(self, key, value, commit=False):
+	def setattr(self, key, value, commit=False):
 		entity_key = (self.entity_type, self.id)
 		self._UPDATES.setdefault(entity_key, {'entity_type': self.entity_type,
 		                                      'id': self.id,})
