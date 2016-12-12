@@ -154,7 +154,6 @@ class QshotWindow(qtwindow.MainWindow):
 		# show tooltips when hovering, even if window doesn't have focus
 		self.setAttribute(Qt.WA_AlwaysShowToolTips)
 
-
 		# make sure database connection works. If not, an error message will be
 		# shown, and the mainWindow won't be built
 		if qshot.QT_VERSION != 'PyQt5':

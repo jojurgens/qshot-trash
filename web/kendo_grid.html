@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Kendo UI Snippet</title>
+
+    <link rel="stylesheet" href="http://kendo.cdn.telerik.com/2015.2.805/styles/kendo.common.min.css">
+    <link rel="stylesheet" href="http://kendo.cdn.telerik.com/2015.2.805/styles/kendo.rtl.min.css">
+    <link rel="stylesheet" href="http://kendo.cdn.telerik.com/2015.2.805/styles/kendo.default.min.css">
+    <link rel="stylesheet" href="http://kendo.cdn.telerik.com/2015.2.805/styles/kendo.dataviz.min.css">
+    <link rel="stylesheet" href="http://kendo.cdn.telerik.com/2015.2.805/styles/kendo.dataviz.default.min.css">
+    <link rel="stylesheet" href="http://kendo.cdn.telerik.com/2015.2.805/styles/kendo.mobile.all.min.css">
+
+    <script src="http://code.jquery.com/jquery-1.9.1.min.js"></script>
+    <script src="http://kendo.cdn.telerik.com/2015.2.805/js/kendo.all.min.js"></script>
+  <style>
+     .k-grid td {
+       padding: 1px;
+       margin:1px;
+       font-size:12px;
+       font-family:arial;
+       background: rgb(250,250,250);
+       line-height: 2em;
+    }
+    .k-grid .k-alt td {
+       background: rgb(230,230,230);
+    }
+    .k-grouping-row td, td.k-group-cell td, .k-resize-handle-inner {
+      background-color: rgb(180,180,180);
+    }
+    .k-input {background:pink; padding:1px; line-height:222px; height:77px}
+    
+    /*Batch Edit Mode*/
+  .k-edit-cell input
+  {
+      width: 100%;
+      height: 100%;
+       padding:0px;
+  }
+ 
+  /*InLine Edit Mode*/
+  .k-grid-edit-row input
+  {
+      width: 100%;
+      height: 100%;
+       padding:0px;
+  }
+    
+    
+     </style>
+</head>
+<body>
+  <div id="grid"></div> 
+  <script>
+    DATA = [
+      {subtype: 'Main', code: 'alfred', type: 'Char', id: 4216, tags: 'Char, Animal'} ,
+      {subtype: 'SubAsset', code: 'alfred_props', type: 'Char SubAsset', id: 4592, tags: 'Animal'} ,
+      {subtype: 'Main', code: 'amanda', type: 'Char', id: 4217, tags: 'Char, Female'} ,
+      {subtype: 'tunnel_home', code: 'balloon', type: 'Prop', id: 4902, tags: 'Leisure'} ,
+      {subtype: 'tunnel_home', code: 'beer_can', type: 'Prop', id: 4852, tags: 'Bottle'} ,
+      {subtype: 'tunnel_home', code: 'beetroot', type: 'Prop', id: 4898, tags: 'Food'} ,
+      {subtype: 'bergen_hill', code: 'bench_table', type: 'Prop', id: 4849, tags: 'Outdoors'} ,
+      {subtype: 'Minor', code: 'bergenser', type: 'Char', id: 4219, tags: 'Char, Male'} ,
+      {subtype: 'Minor', code: 'bergenser_female', type: 'Char', id: 4805, tags: 'Char, Female'} ,
+      {subtype: 'SubAsset', code: 'bergenser_props', type: 'Char SubAsset', id: 4596, tags: 'Male'} ,
+      {subtype: 'scenery', code: 'bergen_hill', type: 'Set', id: 4277, tags: 'Scenery'} ,
+      {subtype: 'SubAsset', code: 'bergen_square_props', type: 'Set SubAsset', id: 4610, tags: 'KILL'} ,
+      {subtype: 'tunnel_home', code: 'bicycle_horn', type: 'Prop', id: 4841, tags: 'Bike'} ,
+      {subtype: 'tunnel_home', code: 'big_clock', type: 'Prop', id: 4879, tags: 'Clock'} ,
+      {subtype: 'tunnel_home', code: 'bottle', type: 'Prop', id: 4859, tags: 'Bottle'} ,
+      {subtype: 'castle_lab', code: 'cage', type: 'Prop', id: 4676, tags: 'Cage'} ,
+      {subtype: 'dum og deilig', code: 'carrot', type: 'Prop', id: 4854, tags: 'Food'} ,
+      {subtype: 'castle_int', code: 'castle_lab', type: 'Set', id: 4267, tags: 'Castle'} ,
+      {subtype: 'SubAsset', code: 'castle_lab_props', type: 'Set SubAsset', id: 4607, tags: 'Lab'} ,
+      {subtype: 'castle_int', code: 'castle_rat_prison', type: 'Set', id: 4270, tags: 'Castle'} ,
+      {subtype: 'castle_int', code: 'castle_stairs', type: 'Set', id: 4268, tags: 'Castle'} ,
+      {subtype: 'SubAsset', code: 'castle_stairs_props', type: 'Set SubAsset', id: 4608, tags: ''} ,
+      {subtype: 'Architecture', code: 'castle_top', type: 'Set', id: 4965, tags: 'Castle'} ,
+      {subtype: 'Household', code: 'coffee_cup', type: 'Prop', id: 5030, tags: 'Household, Kitchenware'} ,
+      {subtype: 'Clothes', code: 'curtains_sim', type: 'Prop', id: 4972, tags: 'Curtains'} ,
+      {subtype: 'castle_lab', code: 'debris', type: 'Prop', id: 4889, tags: 'Debris'} ,
+      {subtype: 'castle_lab', code: 'dentist_drill', type: 'Prop', id: 4882, tags: 'Dentist'} ,
+      {subtype: 'dum og deilig', code: 'disco_floor', type: 'Prop', id: 4846, tags: ''} ,
+      {subtype: 'sewage_rat_colony', code: 'dynamite_box', type: 'Prop', id: 4832, tags: ''} ,
+      {subtype: 'Main', code: 'felle', type: 'Char', id: 4221, tags: 'Char, Male'} ,
+      {subtype: 'SubAsset', code: 'felle_props', type: 'Char SubAsset', id: 4591, tags: 'Male'} ,
+      {subtype: 'bergen_square', code: 'fish_barrel', type: 'Prop', id: 4836, tags: 'Barrel'} ,
+      {subtype: 'Kanal', code: 'fish_bergen', type: 'Prop', id: 4938, tags: 'Animal, Fish'} ,
+      {subtype: 'bergen_square', code: 'fish_box', type: 'Prop', id: 4835, tags: ''} ,
+      {subtype: 'tunnel_home', code: 'fork', type: 'Prop', id: 4903, tags: 'Kitchenware'} ,
+      {subtype: 'castle_lab', code: 'gasmask_gen', type: 'Prop', id: 4797, tags: ''} ,
+      {subtype: 'tunnel_home', code: 'goose_liver_and_majo', type: 'Prop', id: 4900, tags: 'Food, Kitchenware'} ,
+      {subtype: 'Main', code: 'grevling', type: 'Char', id: 4222, tags: 'Animal, Char'} ,
+      {subtype: 'SubAsset', code: 'grevling_props', type: 'Char SubAsset', id: 4588, tags: 'Animal'} ,
+      {subtype: 'Minor', code: 'gris', type: 'Char', id: 4223, tags: 'Animal, Char'} ,
+      {subtype: 'tunnel_home', code: 'guitar', type: 'Prop', id: 4856, tags: 'Music'} ,
+      {subtype: 'q006', code: 'gummi_gevaer', type: 'Prop', id: 4724, tags: 'Weapon'} ,
+      {subtype: 'Food', code: 'halspastil', type: 'Prop', id: 5029, tags: 'Food'} ,
+      {subtype: 'dum og deilig', code: 'ham_leg', type: 'Prop', id: 4848, tags: 'Food'} ,
+      {subtype: 'bergen_hill', code: 'harmonica', type: 'Prop', id: 4827, tags: 'Music'} ,
+      {subtype: 'castle_ext', code: 'harpoon', type: 'Prop', id: 4824, tags: 'Weapon'} ,
+      {subtype: 'q006', code: 'headtorch_grevlingen', type: 'Prop', id: 4723, tags: ''} ,
+      {subtype: 'q006', code: 'headtorch_knutsen', type: 'Prop', id: 4721, tags: ''} ,
+      {subtype: 'q006', code: 'headtorch_ludvigsen', type: 'Prop', id: 4722, tags: ''} ,
+      {subtype: 'Main', code: 'helga', type: 'Char', id: 4224, tags: 'Char, Female'} ,
+      {subtype: 'SubAsset', code: 'helga_props', type: 'Char SubAsset', id: 4593, tags: ''} ,
+      {subtype: 'hvaltivoli', code: 'hvaltivoli_kanal', type: 'Set', id: 4263, tags: 'Hvaltivoli'} ,
+      {subtype: 'SubAsset', code: 'hvaltivoli_kanal_props', type: 'Set SubAsset', id: 4606, tags: ''} ,
+      {subtype: 'hvaltivoli', code: 'hvaltivoli_kjeften', type: 'Set', id: 4265, tags: 'Hvaltivoli'} ,
+      {subtype: 'Fish', code: 'jellyfish_bulb', type: 'Char', id: 4810, tags: 'Fish, Char'} ,
+      {subtype: 'Fish', code: 'jellyfish_skull', type: 'Char', id: 4812, tags: 'Fish, Char'} ,
+      {subtype: 'Main', code: 'jendor', type: 'Char', id: 4225, tags: 'Char, Animal'} ,
+      {subtype: 'SubAsset', code: 'jendor_props', type: 'Char SubAsset', id: 4594, tags: 'Animal'} ,
+      {subtype: 'tunnel_home', code: 'kazoo', type: 'Prop', id: 4826, tags: 'Music'} ,
+      {subtype: 'tunnel_home', code: 'kings_crown', type: 'Prop', id: 4799, tags: ''} ,
+      {subtype: 'Kanal', code: 'kjeftflyndre', type: 'Char', id: 4814, tags: 'Fish, Animal, Char'} ,
+      {subtype: 'tunnel_home', code: 'knife', type: 'Prop', id: 4875, tags: 'Kitchenware'} ,
+      {subtype: 'Main', code: 'knutsen', type: 'Char', id: 3940, tags: 'Char, Male'} ,
+      {subtype: 'SubAsset', code: 'knutsen_props', type: 'Char SubAsset', id: 4586, tags: 'Male'} ,
+      {subtype: 'Clothes', code: 'knutsen_shoe', type: 'Prop', id: 5017, tags: 'Clothes, Shoes'} ,
+      {subtype: 'castle_lab', code: 'lab_switch', type: 'Prop', id: 4838, tags: 'Machine'} ,
+      {subtype: 'Environment', code: 'landscape_flat_track1', type: 'Tracks', id: 4976, tags: 'Train tracks'} ,
+      {subtype: 'Environment', code: 'landscape_flat_track2', type: 'Tracks', id: 4977, tags: 'Train tracks'} ,
+      {subtype: 'Environment', code: 'landscape_flat_track3', type: 'Tracks', id: 4978, tags: 'Train tracks'} ,
+      {subtype: 'Environment', code: 'landscape_flat_track4', type: 'Tracks', id: 4979, tags: 'Train tracks'} ,
+      {subtype: 'Environment', code: 'landscape_flat_track_L', type: 'Tracks', id: 4974, tags: 'Train tracks'} ,
+      {subtype: 'Environment', code: 'landscape_flat_track_R', type: 'Tracks', id: 4975, tags: 'Train tracks'} ,
+      {subtype: 'Environment', code: 'landscape_plundge_track', type: 'Tracks', id: 4980, tags: 'Train tracks'} ,
+      {subtype: 'tunnel_home', code: 'leek', type: 'Prop', id: 4839, tags: 'Food'} ,
+      {subtype: 'Tool', code: 'lever', type: 'Prop', id: 5045, tags: ''} ,
+      {subtype: 've te Bergen', code: 'lighter', type: 'Prop', id: 4891, tags: 'Accessory'} ,
+      {subtype: 'Main', code: 'ludvigsen', type: 'Char', id: 4215, tags: 'Char, Male'} ,
+      {subtype: 'Clothes', code: 'ludvigsen_hat', type: 'Prop', id: 5006, tags: 'Clothes'} ,
+      {subtype: 'Misc', code: 'ludvigsen_head', type: 'Char', id: 4991, tags: 'Char, Male'} ,
+      {subtype: 'SubAsset', code: 'ludvigsen_props', type: 'Char SubAsset', id: 4587, tags: 'Male'} ,
+      {subtype: 'tunnel_home', code: 'magazine_pile', type: 'Prop', id: 4796, tags: ''} ,
+      {subtype: 'Exterior', code: 'manhole_cover', type: 'Prop', id: 4932, tags: 'Exterior'} ,
+      {subtype: 'dum og deilig', code: 'microphone', type: 'Prop', id: 4847, tags: 'Electronics'} ,
+      {subtype: 'sewage_rat_colony', code: 'motorboat', type: 'Vehicle', id: 4258, tags: 'Boat'} ,
+      {subtype: 'Fish', code: 'octopus', type: 'Char', id: 4250, tags: 'Fish, Char'} ,
+      {subtype: 'tunnel_home', code: 'onion', type: 'Prop', id: 4899, tags: 'Food'} ,
+      {subtype: 'Machine', code: 'passenger_train_large', type: 'Vehicle', id: 4807, tags: 'Trains'} ,
+      {subtype: 'castle_ext', code: 'paymachine', type: 'Prop', id: 4726, tags: 'Machine'} ,
+      {subtype: 'Main', code: 'pizzatrynet', type: 'Char', id: 3946, tags: 'Char, Male'} ,
+      {subtype: 'SubAsset', code: 'pizzatrynet_props', type: 'Char SubAsset', id: 4589, tags: 'Male'} ,
+      {subtype: 'tunnel_home', code: 'plate', type: 'Prop', id: 4906, tags: 'Kitchenware'} ,
+      {subtype: 'hvaltivoli_kjeften', code: 'playing_cards', type: 'Prop', id: 4830, tags: 'Leisure'} ,
+      {subtype: 'q006', code: 'potty', type: 'Prop', id: 4804, tags: 'Toilet'} ,
+      {subtype: 'Main', code: 'rasputin', type: 'Char', id: 4227, tags: 'Char, Male'} ,
+      {subtype: 'castle_stairs', code: 'rasputin_bust', type: 'Prop', id: 4809, tags: 'Statue'} ,
+      {subtype: 'castle_lab', code: 'rasputin_lift', type: 'Vehicle', id: 4855, tags: ''} ,
+      {subtype: 'Misc', code: 'rasputin_poo', type: 'Char', id: 4823, tags: 'Toilet, Char'} ,
+      {subtype: 'Misc', code: 'rasputin_statue', type: 'Char', id: 4808, tags: 'Statue, Char'} ,
+      {subtype: 'sewage', code: 'rat_fishingrod', type: 'Prop', id: 4798, tags: 'Sewage'} ,
+      {subtype: 'sewage_rat_colony', code: 'rat_knife', type: 'Prop', id: 4909, tags: ''} ,
+      {subtype: 'castle_lab', code: 'rat_trap', type: 'Prop', id: 4828, tags: 'Tool'} ,
+      {subtype: 'Fish', code: 'resirkvesen', type: 'Char', id: 5135, tags: 'Fish, Char'} ,
+      {subtype: 'tunnel_home', code: 'rocket', type: 'Prop', id: 4850, tags: 'Fireworks'} ,
+      {subtype: 'Main', code: 'roret', type: 'Char', id: 3951, tags: 'Char, Male'} ,
+      {subtype: 'SubAsset', code: 'roret_props', type: 'Char SubAsset', id: 4590, tags: 'Male'} ,
+      {subtype: 'Minor', code: 'rotte', type: 'Char', id: 4228, tags: 'Animal, Char'} ,
+      {subtype: 'SubAsset', code: 'rotte_props', type: 'Char SubAsset', id: 4595, tags: 'Animal'} ,
+      {subtype: 'sewage_rat_colony', code: 'rowboat', type: 'Vehicle', id: 4257, tags: 'Boat'} ,
+      {subtype: 'Exterior', code: 'rubbish_bin_2', type: 'SetDress', id: 4966, tags: 'City'} ,
+      {subtype: 'castle_lab', code: 'sack', type: 'Prop', id: 4255, tags: ''} ,
+      {subtype: 'tunnel_home', code: 'saw', type: 'Prop', id: 4833, tags: 'Tool'} ,
+      {subtype: 'scenery', code: 'scenery', type: 'Set', id: 4236, tags: 'Scenery'} ,
+      {subtype: 'Nature', code: 'seaweed_bladderwrack', type: 'SetDress', id: 4934, tags: 'Nature'} ,
+      {subtype: 'castle_lab', code: 'serum_canon', type: 'Prop', id: 4254, tags: 'Machine'} ,
+      {subtype: 'castle_lab', code: 'serum_tank', type: 'Prop', id: 4782, tags: 'Machine'} ,
+      {subtype: 'tunnel_home', code: 'serving_tray', type: 'Prop', id: 4904, tags: 'Kitchenware'} ,
+      {subtype: 'sewage', code: 'sewage_rat_colony', type: 'Set', id: 4273, tags: 'Sewage'} ,
+      {subtype: 'SubAsset', code: 'sewage_rat_colony_props', type: 'Set SubAsset', id: 4609, tags: ''} ,
+      {subtype: 'Kanal', code: 'shark', type: 'Char', id: 4252, tags: 'Fish, Animal, Char'} ,
+      {subtype: 'scenery', code: 'side_track', type: 'Set', id: 4262, tags: 'Scenery'} ,
+      {subtype: 'Environment', code: 'side_track_tracks', type: 'Tracks', id: 4987, tags: 'Train tracks'} ,
+      {subtype: 'q001', code: 'sign_amanda', type: 'Prop', id: 4858, tags: 'Sign'} ,
+      {subtype: 'Minor', code: 'skjelettet', type: 'Char', id: 4229, tags: 'Char'} ,
+      {subtype: 'borg_ext', code: 'spaceship_ext', type: 'Vehicle', id: 4600, tags: ''} ,
+      {subtype: 'dum og deilig', code: 'speakers', type: 'Prop', id: 4844, tags: 'Electronics'} ,
+      {subtype: 'Misc', code: 'speakertube', type: 'Char', id: 5023, tags: 'Char'} ,
+      {subtype: 'Main', code: 'spokelse', type: 'Char', id: 4230, tags: 'Char'} ,
+      {subtype: 'dum og deilig', code: 'stage_light', type: 'Prop', id: 4845, tags: 'Lights'} ,
+      {subtype: 'Weapon', code: 'tank', type: 'Vehicle', id: 5027, tags: 'Weapon'} ,
+      {subtype: 'castle_ext', code: 'telescope', type: 'Prop', id: 4725, tags: 'Tool'} ,
+      {subtype: 'castle_lab', code: 'test_tube', type: 'Prop', id: 4888, tags: ''} ,
+      {subtype: 'castle_lab', code: 'toilet', type: 'Prop', id: 4806, tags: 'Toilet'} ,
+      {subtype: 'tunnel_home', code: 'toilet_brush', type: 'Prop', id: 4840, tags: 'Toilet'} ,
+      {subtype: 'tunnel_home', code: 'toothbrush', type: 'Prop', id: 4800, tags: 'Dentist'} ,
+      {subtype: 'castle_lab', code: 'torture_device', type: 'Prop', id: 4253, tags: 'Machine'} ,
+      {subtype: 'q015.5', code: 'train_schedule', type: 'Prop', id: 4783, tags: ''} ,
+      {subtype: 'Trees', code: 'tree_pineA', type: 'SetDress', id: 4883, tags: 'Trees'} ,
+      {subtype: 'Trees', code: 'tree_pineB', type: 'SetDress', id: 4884, tags: 'Trees'} ,
+      {subtype: 'Trees', code: 'tree_pineC', type: 'SetDress', id: 4885, tags: 'Trees'} ,
+      {subtype: 'Trees', code: 'tree_turd', type: 'SetDress', id: 4886, tags: 'Trees'} ,
+      {subtype: 'Trees', code: 'tree_yarn', type: 'SetDress', id: 4887, tags: 'Trees'} ,
+      {subtype: 'q001', code: 'tunnel_curtains', type: 'SetDress', id: 4801, tags: ''} ,
+      {subtype: 'q15.0', code: 'tunnel_end', type: 'SetDress', id: 4781, tags: ''} ,
+      {subtype: 'SubAsset', code: 'tunnel_home_props', type: 'Set SubAsset', id: 4605, tags: ''} ,
+      {subtype: 'Architecture', code: 'tunnel_home_tracks', type: 'Tracks', id: 5042, tags: 'Train tracks'} ,
+      {subtype: 'Accessory', code: 'umbrella', type: 'SetDress', id: 4935, tags: 'Accessory, Umbrella'} ,
+      {subtype: 'Accessory', code: 'umbrella_broken', type: 'SetDress', id: 4936, tags: 'Accessory, Umbrella'} ,
+      {subtype: 'Accessory', code: 'umbrella_broken_2', type: 'SetDress', id: 4967, tags: 'Accessory, Umbrella'} ,
+      {subtype: 'dum og deilig', code: 'violin_bow', type: 'Prop', id: 4842, tags: 'Music'} ,
+      {subtype: 'castle_lab', code: 'walkie_talkie', type: 'Prop', id: 4881, tags: 'Electronics'} ,
+      {subtype: 'tunnel_home', code: 'wine_glass', type: 'Prop', id: 4905, tags: 'Kitchenware, Glass'} ,
+      {subtype: 'dum og deilig', code: 'xylophone_stick', type: 'Prop', id: 4843, tags: 'Music'} ,
+      {subtype: 'Kanal', code: 'zombie_fish', type: 'Char', id: 5011, tags: 'Fish, Animal, Char'} ,
+      {subtype: 'Fish', code: 'zombie_hand', type: 'Char', id: 5010, tags: 'Fish, Char'} , 
+      ]
+    
+    var dataSource = new kendo.data.DataSource({
+      data: DATA,
+      group: [
+        { field: "type" },
+        { field: "subtype" },
+      ]
+    });
+    $("#grid").kendoGrid({
+      dataSource: dataSource,
+      editable: true,
+      sortable: true,
+      reorderable: true,
+      groupable: true,
+      resizable: true,
+      filterable: true,
+      columnMenu: true,
+      height: 666,
+      filterable: {extra: false,},
+      columns: [ {title: "piss", width: 160, filterable: false,
+                  template: "#=type#/#=subtype#/#=code#",
+                  sortable: true,
+                  locked: true,},
+                {field: "type",    title: 'Type', width: 100, filterable: { cell: {showOperators: false}}},
+                {field: "subtype", title: 'SubType', width: 100, filterable: { cell: {showOperators: true}}},
+                {field: "code",    title: 'Name', width: 200, filterable: { cell: {operator: "contains"}}},
+                {field: "tags",    title: 'Tags', width: 200, filterable: { cell: {operator: "contains"}}},
+                {field: "id",      title: 'Id', width: 66, filterable: { cell: {operator: "gte"}}}
+               ],
+    });
+  </script>
+</body>
+</html>
