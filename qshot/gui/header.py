@@ -245,16 +245,9 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			debugButton.setMenu(misc.DebugMenu(self.toolMenu, self.APP))
 
 			def printTiming():
-				import qshot.loggers, pprint
-				print 'LONGEST QUERIES:'
-				queries = sorted(qshot.loggers.TIMING_QUERY2)#, key=lambda x:x[0])
-				pprint.pprint(queries[-3:])
-
-				print '\nMAIN_TIMING:'
-				pprint.pprint(qshot.loggers.MAIN_TIMING)
-
-				print '\nTIMING_DELEGATES:'
-				pprint.pprint(qshot.loggers.TIMING_DELEGATES)
+				import qshot.scratch
+				#reload(qshot.scratch)
+				qshot.scratch.printTiming(self.APP)
 
 			timingButton = button(qicons.qshot.shot_retime.QIcon, 'Timing', printTiming)
 			debugButton.setMenu(misc.DebugMenu(self.toolMenu, self.APP))

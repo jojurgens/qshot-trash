@@ -655,3 +655,54 @@ def setHalfBitch(window, corner):
 
 
 
+
+
+def printTiming(app):
+	import qshot.loggers, pprint
+##	print 'LONGEST QUERIES:'
+##	queries = sorted(qshot.loggers.TIMING_QUERY2)#, key=lambda x:x[0])
+##	pprint.pprint(queries[-3:])
+##
+##	print '\nMAIN_TIMING:'
+##	pprint.pprint(qshot.loggers.MAIN_TIMING)
+
+	print '\nTIMING_DELEGATES:'
+	TIMING_DELEGATES = qshot.loggers.TIMING_DELEGATES.copy()
+	#[TIMING_DELEGATES.pop(k) for k in ('HtmlDelegate_timing','filmstrip',
+	#                                   'filmstrip2','filmstrip_pixmaps','filmstrip_timing')]
+	timing_base = TIMING_DELEGATES.pop('base')
+	pprint.pprint(TIMING_DELEGATES)
+
+	view = app.page().CONTROLLER.VIEW
+	items = view.getItems()
+	cells = []
+	for item in items:
+		# force calculating all cells
+		cells.extend([item.getRowCell(k, eager=True) for k in item.DATA.columnNames])
+	cellTimes = {}
+	for c in cells:
+		if c._cellTime:
+			key = (c.__class__.__name__, c.colName)
+			cellTimes.setdefault(key, [0,0])
+			cellTimes[key][0] += 1
+			cellTimes[key][1] += c._cellTime
+	cellTimes = [(k,v) for k,v in cellTimes.items()]
+	cellTimes = sorted(cellTimes, key=lambda x: x[1][1])
+	cellTimes.reverse()
+	#pprint.pprint(cellTimes)
+	for (classname, colname), (calls, timed) in cellTimes:
+		if timed > 0.01:
+			timed = round(timed, 3)
+			print '{classname:>20} {colname:>20}: {calls:>6} {timed:>6}'.format(**locals())
+
+	timing_base_text = []
+	print '----------------------------------------'
+	print '                       time  calls   avg'
+	for k in sorted(timing_base):
+		data = {'k': k.replace('BaseDelegate.',''),
+		        'calls': timing_base[k][0],
+		        'time':  round(timing_base[k][1], 3),
+		        'avg': 0}
+		if timing_base[k][0] and timing_base[k][1]:
+			data['avg'] = round(timing_base[k][1] / timing_base[k][0], 3)
+		print '{k:>20}  {time:>5} {calls:>6} {avg:>5}'.format(**data)
