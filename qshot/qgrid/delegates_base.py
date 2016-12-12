@@ -520,97 +520,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		self.__colorWhere = 0
 		columnCode = cell._columnConfig['code']
 
-		if 'yet_another_color_config' in cell._columnConfig:
-			# how many ways is this done now?
-			color = cell._columnConfig['yet_another_color_config']
-			if color and columnCode not in self._CACHED_COLORS:
-				self._CACHED_COLORS.update({
-				    columnCode: True,
-					'rowLightRefactor':        color,
-					'rowDarkRefactor':         color.hsvChange(0, 0, -5),
-##			        'rowSelected':     self._CACHED_COLORS['rowSelected'].hsvChange(10, 0, 0),
-##			        'rowSelectedDark': self._CACHED_COLORS['rowSelectedDark'].hsvChange(-10, 0, 0),
-					'rowHover':        color.hsvChange(0, 15, -10)
-				})
-		elif cell._columnConfig.columnGroup == 'Schedule Estimate':
-			#if 'Shot>sm_schedule' not in self._CACHED_COLORS:
-			color = Color2((68, 59, 54))
-			self._CACHED_COLORS.update({
-				    'Shot>Schedule Estimate': True,
-					'rowLight':        color,
-					'rowDark':         color.hsvChange(0, 0, -5),
-					'rowHover':        color.hsvChange(0, 15, -10)
-				})
-##		elif data._columnConfig.columnGroup in ('Puppets','Sequences'):
-##			color = Color2((68, 59, 54))
-##			self._CACHED_COLORS.update({
-##				    'Shot>Puppets': True,
-##					'rowLight':        color,
-##					'rowDark':         color.hsvChange(0, 0, -5),
-##					'rowHover':        color.hsvChange(0, 15, -10)
-##				})
-
-		elif columnCode.startswith('sched_')\
-		   or columnCode.startswith('shoot_')\
-		   or cell._columnConfig.columnGroup == 'Qshot Cut Data':
-			_solan = Color2((69, 67, 100))
-			#or columnCode == 'comp_week'\
-			if 'Shot>sm_schedule' not in self._CACHED_COLORS:
-				self._CACHED_COLORS.update({
-				    'Shot>sm_schedule': True,
-					'rowLight':        _solan,
-					'rowDark':         _solan.hsvChange(0, 0, -5),
-##			        'rowSelected':     self._CACHED_COLORS['rowSelected'].hsvChange(10, 0, 0),
-##			        'rowSelectedDark': self._CACHED_COLORS['rowSelectedDark'].hsvChange(-10, 0, 0),
-					'rowHover':        _solan.hsvChange(0, 15, -10)
-				})
-
-		elif cell._columnConfig.columnGroup in ('Editorial', 'Reel Cut Data'):
-			if 'Shot>editorial' not in self._CACHED_COLORS:
-				color = Color2((72,63,77))
-				self._CACHED_COLORS.update({
-				    'Shot>editorial': True,
-					'rowLight':        color,
-##			        'rowSelected':     color.hsvChange(0, 15, 0),
-##			        'rowSelectedDark': color.hsvChange(0, 15, 10),
-					'rowDark':         color.hsvChange(0, 0, -5),
-					'rowHover':        color.hsvChange(0, 15, -10)
-				})
-
-		elif cell._columnConfig.columnGroup == 'Version'\
-		     or cell._columnConfig.code=='version_latest'\
-		     and qsconfig.VERSIONS_IN_SHOTLIST:
-			if 'Shot>Version' not in self._CACHED_COLORS:
-				color = Color2((48,64,63))
-				color = Color2((56,64,63))
-				color = Color2((54,62,67))
-				self._CACHED_COLORS.update({
-				    'Shot>editorial': True,
-					'rowLight':        color,
-##			        'rowSelected':     color.hsvChange(0, 15, 0),
-##			        'rowSelectedDark': color.hsvChange(0, 15, 10),
-					'rowDark':         color.hsvChange(0, 0, -5),
-					'rowHover':        color.hsvChange(0, 15, -10)
-				})
-
-		elif cell._columnConfig.datatype == 'task':
-			if 'task' not in self._CACHED_COLORS:
-				import qshot.configg.gui
-				colorConfig = qshot.configg.gui.look['colors']['taskSummary']['gridBackground']
-
-##				color = Color2((69,92,67))
-##				color = Color2((54,64,53))
-				color = Color2(colorConfig)
-
-				self._CACHED_COLORS.update({
-					'rowLight':        color,
-					'rowDark':         color.hsvChange(0, 0, -5),
-					'rowDark':         color.hsvChange(0, 0, -5),
-					'rowHover':        color.hsvChange(0, 15, -10)
-##			        'rowSelected':     color.hsvChange(0, 15, 0),
-##	##		        'rowSelectedDark': color.hsvChange(0, 15, 10),
-##			        'rowHover':        color.hsvChange(0, 15, -10),
-				})
+		self._getColorsPissHack(cell, columnCode)
 
 
 		if columnCode in ('xsheet_created','audio_created')\
@@ -664,6 +574,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 			self.__colorWhere = 2
 
 		elif HOVER:
+			# hover
 			# todo: id HtmlBoxDelegate
 			if 'HtmlBoxDelegate' in str(self):
 				backgroundColor = QtGui.QBrush(QtGui.QColor(60, 60, 60))
@@ -720,6 +631,100 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 						return fontColor, backgroundColor
 
 		return fontColor, backgroundColor.qbrush
+
+	def _getColorsPissHack(self, cell, columnCode):
+			# This code makes absolutely no fucking sense
+			if 'yet_another_color_config' in cell._columnConfig:
+				# how many ways is this done now?
+				color = cell._columnConfig['yet_another_color_config']
+				if color and columnCode not in self._CACHED_COLORS:
+					self._CACHED_COLORS.update({
+					    columnCode: True,
+						'rowLightRefactor':        color,
+						'rowDarkRefactor':         color.hsvChange(0, 0, -5),
+##			        'rowSelected':     self._CACHED_COLORS['rowSelected'].hsvChange(10, 0, 0),
+##			        'rowSelectedDark': self._CACHED_COLORS['rowSelectedDark'].hsvChange(-10, 0, 0),
+						'rowHover':        color.hsvChange(0, 15, -10)
+					})
+			elif cell._columnConfig.columnGroup == 'Schedule Estimate':
+				#if 'Shot>sm_schedule' not in self._CACHED_COLORS:
+				color = Color2((68, 59, 54))
+				self._CACHED_COLORS.update({
+					    'Shot>Schedule Estimate': True,
+						'rowLight':        color,
+						'rowDark':         color.hsvChange(0, 0, -5),
+						'rowHover':        color.hsvChange(0, 15, -10)
+					})
+##		elif cell._columnConfig.columnGroup in ('Puppets','Sequences'):
+##			color = Color2((68, 59, 54))
+##			self._CACHED_COLORS.update({
+##				    'Shot>Puppets': True,
+##					'rowLight':        color,
+##					'rowDark':         color.hsvChange(0, 0, -5),
+##					'rowHover':        color.hsvChange(0, 15, -10)
+##				})
+
+			elif columnCode.startswith('sched_')\
+			   or columnCode.startswith('shoot_')\
+			   or cell._columnConfig.columnGroup == 'Qshot Cut Data':
+				_solan = Color2((69, 67, 100))
+				#or columnCode == 'comp_week'\
+				if 'Shot>sm_schedule' not in self._CACHED_COLORS:
+					self._CACHED_COLORS.update({
+					    'Shot>sm_schedule': True,
+						'rowLight':        _solan,
+						'rowDark':         _solan.hsvChange(0, 0, -5),
+##			        'rowSelected':     self._CACHED_COLORS['rowSelected'].hsvChange(10, 0, 0),
+##			        'rowSelectedDark': self._CACHED_COLORS['rowSelectedDark'].hsvChange(-10, 0, 0),
+						'rowHover':        _solan.hsvChange(0, 15, -10)
+					})
+
+			elif cell._columnConfig.columnGroup in ('Editorial', 'Reel Cut Data'):
+				if 'Shot>editorial' not in self._CACHED_COLORS:
+					color = Color2((72,63,77))
+					self._CACHED_COLORS.update({
+					    'Shot>editorial': True,
+						'rowLight':        color,
+##			        'rowSelected':     color.hsvChange(0, 15, 0),
+##			        'rowSelectedDark': color.hsvChange(0, 15, 10),
+						'rowDark':         color.hsvChange(0, 0, -5),
+						'rowHover':        color.hsvChange(0, 15, -10)
+					})
+
+			elif cell._columnConfig.columnGroup == 'Version'\
+			     or cell._columnConfig.code=='version_latest'\
+			     and qsconfig.VERSIONS_IN_SHOTLIST:
+				if 'Shot>Version' not in self._CACHED_COLORS:
+					color = Color2((48,64,63))
+					color = Color2((56,64,63))
+					color = Color2((54,62,67))
+					self._CACHED_COLORS.update({
+					    'Shot>editorial': True,
+						'rowLight':        color,
+##			        'rowSelected':     color.hsvChange(0, 15, 0),
+##			        'rowSelectedDark': color.hsvChange(0, 15, 10),
+						'rowDark':         color.hsvChange(0, 0, -5),
+						'rowHover':        color.hsvChange(0, 15, -10)
+					})
+
+			elif cell._columnConfig.datatype == 'task':
+				if 'task' not in self._CACHED_COLORS:
+					import qshot.configg.gui
+					colorConfig = qshot.configg.gui.look['colors']['taskSummary']['gridBackground']
+
+##				color = Color2((69,92,67))
+##				color = Color2((54,64,53))
+					color = Color2(colorConfig)
+
+					self._CACHED_COLORS.update({
+						'rowLight':        color,
+						'rowDark':         color.hsvChange(0, 0, -5),
+						'rowDark':         color.hsvChange(0, 0, -5),
+						'rowHover':        color.hsvChange(0, 15, -10)
+##			        'rowSelected':     color.hsvChange(0, 15, 0),
+##	##		        'rowSelectedDark': color.hsvChange(0, 15, 10),
+##			        'rowHover':        color.hsvChange(0, 15, -10),
+					})
 
 # not in use yet
 ##	def isHovered(self, option, data):
