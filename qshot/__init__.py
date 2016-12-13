@@ -66,8 +66,9 @@ from qshot.startup import (LoggedInUser, get_environment, setup_ipython,
                            USERNAME, HOSTNAME, EXECUTABLE, STANDALONE,
                            _SESSION, ROOT, ROOT_PACKAGE, ROOT_EXTERNAL,
                            NO_SPLASHSCREEN, DEV, LOCATION, setup_ipython)
-rootdir = ROOT
+#rootdir = ROOT
 _startup.startup()
+del(_startup)
 
 
 # Some kind of issue with sys.paths being set in Maya. Enforce qshot root folder
@@ -115,8 +116,7 @@ if 'python' not in EXECUTABLE:
 	__id_previous__ = ['qshot-'+EXECUTABLE, __previous_version__]
 
 __qscripts_version__ = 'release'
-_pth = __file__.lower()
-if 'qshot-dev' in _pth:
+if 'qshot-dev' in __file__.lower():
 	__qscripts_version__ = 'dev'
 
 #-------------------------------------------------------------------------------
@@ -294,30 +294,24 @@ def wing():
 
 
 def moviedrop(startfile=True):
+	import os
 	import qshot.apps.export_movie.gui as export_movie_gui
 	if startfile:
-		_os.startfile(export_movie_gui.__file__)
+		os.startfile(export_movie_gui.__file__)
 	else:
 		export_movie_gui.main()
 
 
-def log(level, text):
-	print '[qshot %i]' % level, text
-
-
-# api functions
-def _find(wat, *args, **kwargs):
-	import qshot.api
-	if wat=='find':
-		return qshot.api.find(*args, **kwargs)
-	else:
-		return qshot.api.find_one(*args, **kwargs)
+##def log(level, text):
+##	print '[qshot %i]' % level, text
 
 def find(*args, **kwargs):
-	return _find('find', *args, **kwargs)
+	import qshot.api
+	return qshot.api.find(*args, **kwargs)
 
 def find_one(*args, **kwargs):
-	return _find('find_one', *args, **kwargs)
+	import qshot.api
+	return qshot.api.find_one(*args, **kwargs)
 
 def _color_scheme():
 	import qshot.configg.gui as gnfgui
@@ -330,6 +324,7 @@ def __SESSION():pass
 ##	return get_page_module(page_type, projectname, what,
 
 def get_page_module(page_type, projectname, what, default=None, modules=None):
+	import os
 	if modules and what in modules:
 		return modules[what]
 	import imp
@@ -360,7 +355,7 @@ def get_page_module(page_type, projectname, what, default=None, modules=None):
 
 	if module_name in MODULES:
 		module = MODULES[module_name]
-	elif _os.path.exists(module_path):
+	elif os.path.exists(module_path):
 		module = imp.load_module(module_name,
 		                         *imp.find_module(page_type+'_'+what, [shitdir]))
 		MODULES[module_name] = module
@@ -369,10 +364,6 @@ def get_page_module(page_type, projectname, what, default=None, modules=None):
 	return module
 _get_page_module = get_page_module
 
-
-
-if __name__=='__main__':
-	get_page_module('Asset', 'entity_tabs', 'hakkebakke')
 
 import qshot.loggers as _loggers
 class Command(object):
@@ -594,6 +585,17 @@ def PRINT(text, error_text='', flush=False, what='', dev=False):
 			print('Print error: ' + repr(err))
 
 
-##if __name__=='__main__':
-##	print get_environment()['text']
-##	find('Asset', projectname='knutsen', code='amanda')
+if __name__=='__main__':
+	print round(_time.time()-_tm, 3)
+	#print get_environment()['text']
+	#find('Asset', projectname='knutsen', code='amanda')
+del(_tm,_time, _os)
+
+"""
+import qshot
+things = []
+for k in sorted(dir(qshot)):
+    if not k.startswith('__'):
+	    things.append('%s %s' % (str(type(getattr(qshot,k))).rjust(20), k))
+print '\n'.join(things)
+"""
