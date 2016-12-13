@@ -510,9 +510,8 @@ class EntityPage(object):
 				self.CONTROLLER.signal_selectionChanged_INDEXES.connect(
 					lambda *x: self.widget.signal_view_selection_changed_INDEXES.emit(self, *x))
 
-			if qshot.SIGCMD_FROM_VIEW:
-				self.CONTROLLER.signal_command_view.connect(
-					lambda *x: self._command_delegator(*x))
+			self.CONTROLLER.signal_command_view.connect(
+		        lambda *x: self._command_delegator(*x))
 
 			self.CONTROLLER.signal_doubleClick.connect(self.widget.signal_view_doubleclicked)
 
@@ -982,8 +981,8 @@ class EntityPage(object):
 		if hasattr(self, '_mixin__on_show_contextmenu'):
 			self._mixin__on_show_contextmenu(menu)
 
-		if not qshot.SIGCMD_FROM_VIEW and hasattr(menu, 'signal_command'):
-			menu.signal_command.connect(lambda *x: self._command_delegator(*x))
+##		if not qshot.SIGCMD_FROM_VIEW and hasattr(menu, 'signal_command'):
+##			menu.signal_command.connect(lambda *x: self._command_delegator(*x))
 
 
 	def _on_grid_selection_changed_DATA(self, view, items):
