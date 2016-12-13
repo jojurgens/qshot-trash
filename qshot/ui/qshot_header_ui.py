@@ -1775,7 +1775,7 @@ class Ui_MainWindow(object):
 		self.pageLinkSep_Movie.setText(_translate("MainWindow", "|", None))
 		self.pageLink_Movie.setText(_translate("MainWindow", "Movies", None))
 		self.projectButton.setText(_translate("MainWindow", "Knutsen og Ludvigsen", None))
-		self.restartLabel.setText(_translate("MainWindow", "Qshot has been updated   ", None))
+		self.restartLabel.setText(_translate("MainWindow", "Qshot has been updated (bugfixes)  ", None))
 		self.restartButton.setText(_translate("MainWindow", "Restart", None))
 		self.restartDismissButton.setText(_translate("MainWindow", "x", None))
 		self.actionPlay_All.setText(_translate("MainWindow", "Play All", None))
