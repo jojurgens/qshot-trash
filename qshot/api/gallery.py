@@ -18,7 +18,7 @@ from qshot._shameful_hacks import is_local
 import qshot._shameful_hacks as shame
 from qshot import Path
 
-if qshot.API_ORGANIZE:
+if qshot._API_ORGANIZE:
 	from .. import db
 	from .. _base import resolve
 else:

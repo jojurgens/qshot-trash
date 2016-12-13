@@ -7,7 +7,7 @@ import qshot.sql.events as events
 import qshot.sql.config as config
 from qshot.lib.helpers import assert_raises
 
-if qshot.API_ORGANIZE:
+if qshot._API_ORGANIZE:
 	from .. import db
 	from .. import _base as base
 else:

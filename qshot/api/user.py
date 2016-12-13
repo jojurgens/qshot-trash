@@ -3,7 +3,7 @@ import qshot
 import qshot.lib.helpers as _h
 import qshot.sql.model as _m
 User = _m.User
-if qshot.API_ORGANIZE:
+if qshot._API_ORGANIZE:
 	from .. _base import UniqueNameError
 else:
 	from _base import UniqueNameError

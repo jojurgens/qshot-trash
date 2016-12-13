@@ -11,7 +11,7 @@ Note = m.Note
 from qshot import Path
 import qshot.lib.helpers as h
 
-if qshot.API_ORGANIZE:
+if qshot._API_ORGANIZE:
 	from .. import db
 	from .. import _base as base
 else:

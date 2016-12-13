@@ -16,7 +16,7 @@ from qshot import Path
 from qshot.sql.model import Shot, Movie, Sequence, Version, or_
 from qshot.programs.dragon.paths import get_paths
 
-if qshot.API_ORGANIZE:
+if qshot._API_ORGANIZE:
 	from .. import db
 	from .. import _base
 	from .. find import find, find_one

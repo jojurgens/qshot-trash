@@ -2,7 +2,7 @@ import qshot
 import qshot.sql.helpers as sqh
 import qshot.config as CONFIG
 
-if qshot.API_ORGANIZE:
+if qshot._API_ORGANIZE:
 	from .. import db
 	from .. _base import _auto_session, m, UniqueNameError
 else:

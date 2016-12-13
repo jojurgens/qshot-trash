@@ -5,7 +5,7 @@ import qshot.sql.model as m
 from qshot.sql.model import PublishEvent, ProjectFile, Project
 import qshot.projectpaths.resolve_path as resolve_path
 
-if qshot.API_ORGANIZE:
+if qshot._API_ORGANIZE:
 	from .. entitylist import EntityList
 	from .. _base import resolve, resolve_one
 else:
