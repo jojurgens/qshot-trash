@@ -271,8 +271,8 @@ class Column(qgrid_columns.Column):
 		return {'datatype': 'tags',
 				'code': 'tagstr',
 				'nicename': 'Tags',
-				'cellClass': Cell,
-				'cellDelegateClass': Delegate,
+				'cellClass': TagCell,
+				'cellDelegateClass': TagDelegate,
 				'editable': True,
 				'singleClick': False,
 				'html': False,
@@ -300,7 +300,7 @@ class Column(qgrid_columns.Column):
 
 
 
-class Cell(qgrid_data.Cell):
+class TagCell(qgrid_data.Cell):
 	"""Dont't display anything if value is zero or less"""
 	_lazy = False
 
@@ -366,17 +366,17 @@ class AssetListCell(qgrid_data.Cell):
 
 
 
-class Delegate(qgrid_delegates.HtmlDelegate):
+class TagDelegate(qgrid_delegates.HtmlDelegate):
 	_cachedTags = {}
 	#_completerClass = DictionaryCompleter
 	_editorClass = Editor2
 
-	def __init__(self, parent, *args, **kwargs):
-		super(Delegate, self).__init__(parent, *args, **kwargs)
-##		self.after_delegate_setvalue = kwargs.get('after_delegate_setvalue')
-##
-####		self.fitteBANG = None
-####		return
+##	def __init__(self, parent, *args, **kwargs):
+##		super(TagDelegate, self).__init__(parent, *args, **kwargs)
+####		self.after_delegate_setvalue = kwargs.get('after_delegate_setvalue')
+####
+######		self.fitteBANG = None
+######		return
 
 	def createEditor(self, parent, option, index):
 		import qshot.scratch

@@ -675,7 +675,13 @@ def printTiming(app):
 
 	#---------------------------------------------------------------------------
 	cellTimes = _print_cell_setdata(app)
+	pprint.pprint(qshot.loggers.MAIN_TIMING['FilmStripCell'])
 
+	time_per_cell = {}
+	for k, v in qshot.loggers.MAIN_TIMING['cells'].items():
+		#k = k.split('.')[-1][:-2]
+		time_per_cell[k] = v
+	_print_table('CELLS', time_per_cell)
 	_print_table('qgrid.data', qshot.loggers.MAIN_TIMING['qgrid.data'])
 
 ##	cellTimes = sorted(cellTimes, key=lambda x: x[1][1])

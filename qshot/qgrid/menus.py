@@ -73,7 +73,7 @@ class ViewMenu(BaseMenu):
 	__logname = 'qgrid.menus.ViewMenu'
 	_debug = qshot.loggers.register_logger(__logname).debug
 
-	TIMING = qshot.loggers.TIMING['menu']
+	TIMING = qshot.loggers.MAIN_TIMING['menu']
 
 	def __init__(self, parent, APP_HACK, view, columns, gridConfig=None,
 				 tearOff=True, itemAt=None):

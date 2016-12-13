@@ -56,6 +56,8 @@ MAIN_TIMING = {
         'extract': 0,
         'print': False
     },
+    'cells': {},
+
     'qgrid.data': {
         'Row init': [0,0],
         'init Cell': [0,0],

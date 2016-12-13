@@ -268,7 +268,7 @@ class ViewContextMenu(QtGui.QMenu):
 				TASK_MENU = TaskMenuInAnotherMenu_boom_boom(self)
 				self.addSeparator()
 
-		url = self.first.sourcedata.get('url')
+		url = self.first.sourcedata.get('url', '')
 
 		if url:
 			self.makeAction('Load Web Page',

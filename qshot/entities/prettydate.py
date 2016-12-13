@@ -1,13 +1,10 @@
 import time
 import datetime as dt
 import qshot.icons2 as qicons
-import qshot.qgrid.data
+import qshot.qgrid2.data as qgrid_data
 import qshot.lib.timedate as timedate
 
-
-
-
-class MovieDateCell(qshot.qgrid.data.Cell): # based on TaskDateCell - from movie_columns - used by Movie.date_friendly
+class MovieDateCell(qgrid_data.Cell): # based on TaskDateCell - from movie_columns - used by Movie.date_friendly
 	_lazy = True
 
 	def setCellData(self):
@@ -25,7 +22,7 @@ class MovieDateCell(qshot.qgrid.data.Cell): # based on TaskDateCell - from movie
 
 
 
-class MovieDateFriendlyCell(qshot.qgrid.data.Cell): # based on TaskDateCell - from movie_columns - Movie.used by date_exact
+class MovieDateFriendlyCell(qgrid_data.Cell): # based on TaskDateCell - from movie_columns - Movie.used by date_exact
 	_lazy = True
 
 	def setCellData(self):
@@ -52,7 +49,7 @@ class MovieDateFriendlyCell(qshot.qgrid.data.Cell): # based on TaskDateCell - fr
 
 
 
-class TaskDateCell(qshot.qgrid.data.Cell):
+class TaskDateCell(qgrid_data.Cell):
 
 	def setCellData(self):
 		tm = time.time()
@@ -67,7 +64,7 @@ class TaskDateCell(qshot.qgrid.data.Cell):
 
 
 
-class TaskDateCell2(qshot.qgrid.data.Cell): # used by Shot.sched_date
+class TaskDateCell2(qgrid_data.Cell): # used by Shot.sched_date
 	_lazy = True
 
 ##	def setCellData(self):

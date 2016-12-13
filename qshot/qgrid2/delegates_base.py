@@ -38,6 +38,7 @@ TIMING = {'FAEN I HELVETE': {},
           'BaseDelegate.getColors-pissHack': [0, 0],
           'checkBoxDelegatePaint': [0,0],
           'paintIcon': [0,0],
+
           'punkShit': {
 			'highlightSelectedRow': [0,0],
 			'HtmlBoxDelegate-QColor-hover': [0,0],
@@ -369,8 +370,8 @@ class BaseDelegate(GridDelegate):
 		item, cell = self.getData(index)
 		if QtGui.QCursor.pos().x() > 2600:
 			# Goddamn bug: paint keeps getting called even when it shouldnt.
-			# Print all calls when cursor is OUTSIDE window - normally there 
-			# shouldnt be any, so if wee keep seeing a gazillion prints here, 
+			# Print all calls when cursor is OUTSIDE window - normally there
+			# shouldnt be any, so if wee keep seeing a gazillion prints here,
 			# it means something fishy is going on.
 			print 'paint', cell.colName, QtGui.QCursor.pos().x(), (self.parent().topLevelWidget().width()
 						                                           - self.parent().topLevelWidget().pos().x())
@@ -610,7 +611,7 @@ class BaseDelegate(GridDelegate):
 ##		TIMING['punkShit']['mouseHovering'][1] += time.time()-tm1
 ##		TIMING['punkShit']['mouseHovering'][0] += 1
 ##		tm1 = time.time()
-		
+
 		if TIMING:
 			tm1 = time.time()
 		HOVER = self.delegateConfig['hoverRows']\
@@ -719,7 +720,7 @@ class BaseDelegate(GridDelegate):
 ##			#	if HIHIHIJHIHIHI:
 ##			#		if columnCode.startswith('task:'):
 ##			#			backgroundColor = QtGui.QBrush(QtGui.QColor(28, 130, 123))
-##			#			return fontColor, backgroundColor	
+##			#			return fontColor, backgroundColor
 ##			self.__class__.__name__ != 'HtmlBoxDelegate'
 ##			TIMING['punkShit']['ASSTOOL_TEST'][1] += time.time()-tm1
 ##			TIMING['punkShit']['ASSTOOL_TEST'][0] += 1
