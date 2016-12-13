@@ -63,10 +63,8 @@ class Engine(object):
 	__version__ = __detailed_version__
 
 	def __init__(self, errorlogger=''):
-		import database_config
-		self.database_config = database_config.get_config()
 		self._applications = []
-
+		self._database_config = None
 		if errorlogger=='rollbar':
 			self.add_errorlogger(attach=True, swallow_stdout=False)
 		else:
@@ -76,6 +74,13 @@ class Engine(object):
 		# 'Bad File Descriptor' errors
 		if 'pythonw' in sys.executable:
 			self._swallow_stdout()
+
+	@property
+	def database_config(self):
+		if not self._database_config:
+			import database_config
+			self._database_config = database_config.get_config()
+		return self._database_config
 
 	def execute_command(self, operation, args, app):
 		if hasattr(self, operation):
@@ -163,6 +168,7 @@ class Application(object):
 	def __init__(self, app=None, widget=None, projectname='',
 				 engine=None, errorlogger='',
 	             save_settings_on_close=False):
+		tm = time.time()
 		if not self.__id__:
 			raise Exception('Application.__id__ not set')
 
@@ -178,12 +184,19 @@ class Application(object):
 			self._parent_app = None
 			self.engine = Engine(errorlogger=errorlogger)
 		self.engine._applications.append(self)
+		self._default_project = projectname
+
+		# Stupid dict that Qshot gui needs. Dont remember
+		self.PAGES_COMPLETE = {}
+
+		print '[Application] 1', round(time.time()-tm, 3)
 
 		if MAYA and not widget:
 			from qshot.qt import mayaWindow
 			self._parent_widget = mayaWindow()
 		else:
 			self._parent_widget = widget
+		print '[Application] 2', round(time.time()-tm, 3)
 
 		self.THINGS = {'popupThing':None}
 		self.PAGES = {}
@@ -193,18 +206,23 @@ class Application(object):
 		self._styled_widgets = {}
 		self._connected_widgets = []
 		self._dbconfig = None
+		print '[Application] 3', round(time.time()-tm, 3)
 
 		self.api = ApiConnector(self)
-		self.project = self._startup_get_project(projectname)
+		# Let's see what happens if we delay this
+		#self.project = self._startup_get_project(projectname)
+		print '[Application] 4', round(time.time()-tm, 3)
 
 		self.context = None
 		self.cache = Cache(self)
 		self._install_commands()
+		print '[Application] 5', round(time.time()-tm, 3)
 
 		if save_settings_on_close: # note branch
 			def widgetCloseEvent(app, event):
 				app.saveSettings(window=True)
 			widget.closeEvent = lambda ev: widgetCloseEvent(self, ev)
+		print '[Application] finished init', round(time.time()-tm, 3)
 
 	@property
 	def dbconfig(self):
@@ -660,7 +678,7 @@ class Application(object):
 			if hasattr(self.window, 'saveState'):
 				values['state'] = self.window.saveState(1)
 
-		qsettings.setValue('main_window', values)
+			qsettings.setValue('main_window', values)
 		try:
 			if getattr(self, 'project', None):
 				qsettings.setValue('app', {'projectname': self.project['code']})
@@ -681,27 +699,33 @@ class Application(object):
 		except Exception as err:
 			warnings.warn(repr(err))
 
-
-
-	def _startup_get_project(self, projectname):
-		from qshot.qt import QtCore
-		qsettings = QtCore.QSettings(*self.__id__)
-		if not projectname:
-			if qsettings.value('app'):
-				try:
-					projectname = qsettings.value('app')['projectname']
-				except TypeError: # PySide QVariant
-					projectname = ''
-
-		self.project = None
-		if isinstance(projectname, basestring):
-			self.project = {'code': projectname}
-		elif projectname:
-			self.project = projectname
+	@property
+	def project(self): # move to qshot.app
+		if isinstance(self._default_project, basestring):
+			projectname = self._default_project
+			self._default_project = None
 		else:
-			self.project = {'code': 'knutsen'}
-			##	self.project = None
-		return self.project
+			projectname = None
+
+		if not self._default_project:
+			#def _startup_get_project(self, projectname):
+			from qshot.qt import QtCore
+			qsettings = QtCore.QSettings(*self.__id__)
+			if not projectname:
+				if qsettings.value('app'):
+					try:
+						projectname = qsettings.value('app')['projectname']
+					except TypeError: # PySide QVariant
+						projectname = ''
+
+			if isinstance(projectname, basestring):
+				self._default_project = {'code': projectname}
+			elif projectname:
+				self._default_project = projectname
+			else:
+				self._default_project = {'code': 'knutsen'}
+				##	self.project = None
+		return self._default_project
 
 	def restart(self):
 		pass
