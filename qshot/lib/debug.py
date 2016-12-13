@@ -127,6 +127,15 @@ def list_callable(filename, public_only=False, print_names=False, all_string=Fal
 	return result
 
 
+def pprintTooltip(widget, data, hello):
+	import pprint
+	try:
+		widget.setToolTip('<pre>%s\n%s</pre>' % (pprint.pformat(data), hello))
+	except Exception as err:
+		widget.setToolTip('_set_pprintTooltip error: %s>' % repr(err))
+
+
+
 ##IMPORTS = []
 ##import inspect
 ##def _track_imports():

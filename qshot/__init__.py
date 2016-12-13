@@ -324,14 +324,6 @@ def _color_scheme():
 	import qshot.configg.gui as gnfgui
 	return gnfgui.SCHEME
 
-def _pprintTooltip(widget, data, hello):
-	import pprint
-	try:
-		widget.setToolTip('<pre>%s\n%s</pre>' % (pprint.pformat(data), hello))
-	except Exception as err:
-		widget.setToolTip('_set_pprintTooltip error: %s>' % repr(err))
-
-
 
 def __SESSION():pass
 
