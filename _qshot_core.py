@@ -2,7 +2,6 @@
 import os, sys, time
 import UserDict
 import inspect
-import database_config
 import UserDict
 import warnings
 
@@ -64,6 +63,7 @@ class Engine(object):
 	__version__ = __detailed_version__
 
 	def __init__(self, errorlogger=''):
+		import database_config
 		self.database_config = database_config.get_config()
 		self._applications = []
 
