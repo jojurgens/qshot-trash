@@ -26,6 +26,8 @@ import qshot.configg.gui as guiconfig
 import qshot.qt.qtwidgets as qtw
 import qshot.qt.widgets.pathWidget2 as pathWidget2
 from qshot.apps.history import TaskHistory
+import qshot.lib.debug
+import qshot.programs.msproject as msproject
 import msproject_sync
 if qshot.QGRID1:
 	from qshot.qgrid.controller import Controller
@@ -234,23 +236,36 @@ class ChangeList(QtGui.QMainWindow):
 		project, entity_type = what.split(' ')
 
 		reload(msproject_sync)
-		self.tasklist = msproject_sync.MsToQshot(entity_type, project, lazy=True)
+		if not qshot.DEV:
+			self.tasklist = self.APP.load(entity_type, project, lazy=True)
+		else:
+			msg = ''
+			try:
+				self.tasklist = self.APP.load(entity_type, project, lazy=True)
+			except msproject.ConnectionError:
+				msg = 'Could not connect to Microsoft Project. Are you sure the program is running?'
+				QtGui.QMessageBox.critical(self, 'Error',
+					            ('Could not connect to Microsoft Project. Are you sure the program is running?'),
+					            QtGui.QMessageBox.Ok)
+				return
+			except msproject.ActiveDocumentError:
+				msg = ('Could not find any active Project document. Usually, this'
+				       ' means that either no document is loaded in Project, or a'
+				       ' dialog box is currently open in it.\n\n'
+				       'Please make sure that you have loaded am mpp file, and that'
+				       ' Project isnt busy doing something else')
+			except Exception as err:
+				qshot.lib.debug.show_stacktrace(self, err, raise_exception=False)
+				return
 
-		try:
-			self.tasklist.connect()
-		except AttributeError:
-			QtGui.QMessageBox.critical(self, 'Error',
-		                    ('Could not connect to Microsoft Project. '
-		                     'It may not be running, no project is loaded '
-		                     'in it,  or a dialog box is open in it. '
-		                     'Please fix, then restart this window'),
-		                    QtGui.QMessageBox.Ok)
-			return
-		except Exception as err:
-			QtGui.QMessageBox.critical(self, 'Error',
-		                    ('Something didn\'t work when trying to connect to MsProject:\n%s - %s' % (err.__class__.__name__,err)),
-		                    QtGui.QMessageBox.Ok)
-			return
+			if msg:
+				QtGui.QMessageBox.critical(self, 'Error', msg, QtGui.QMessageBox.Ok)
+
+##		except Exception as err:
+##			QtGui.QMessageBox.critical(self, 'Error',
+##		                    ('Something didn\'t work when trying to connect to MsProject:\n%s - %s' % (err.__class__.__name__,err)),
+##		                    QtGui.QMessageBox.Ok)
+##			return
 
 		#if 'qshot-dev' in __file__:
 		self.tasklist.main()
@@ -260,6 +275,7 @@ class ChangeList(QtGui.QMainWindow):
 		for change in self.tasklist.changes:
 			#row = change.__s
 			data.append(change)
+		ret
 ##			if row['qs_key']=='users' and not isinstance(row['new_value'], basestring):
 ##				if row['old_value']:
 ##					row['old_value'] = row['old_value'][0]['name']

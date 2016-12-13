@@ -11,9 +11,12 @@ if __name__=='__main__':
 	del(x,imp)
 # ------------------------------------------------------------------------------
 
-import qshot
-qshot.NO_SPLASHSCREEN = True
+_tm = time.time()
 import _qshot_core
+print 'Import _qshot_core', round(time.time()-_tm, 3); _tm = time.time()
+import qshot
+print 'Import qshot', round(time.time()-_tm, 3); _tm = time.time()
+qshot.NO_SPLASHSCREEN = True
 
 def _show_splashscreen():
 	x,y,z, qapp = _qshot_core._init_qt()
@@ -24,8 +27,9 @@ def _show_splashscreen():
 if __name__=='__main__':
 	qapp, _splashscreen = _show_splashscreen()
 
-import msproject_sync_gui
+_tm = time.time()
 import qshot.loggers as loggers
+print 'Import qshot.loggers', round(time.time()-_tm, 3)
 
 # ------------------------------------------------------------------------------
 
@@ -36,26 +40,38 @@ class MsSyncApp(_qshot_core.Application):
 	__version__ = qshot.__id__
 	_log = loggers.register_logger(_LOGNAME+'.APP')
 
-
-	def __init__(self, *args, **kwargs):
+	def __init__(self, test=False, *args, **kwargs):
+		_tm = time.time()
 		super(MsSyncApp, self).__init__(*args, **kwargs)
-		self.THINGS.update({'screenGrabDialog': []})
+		self._test = test
+		print 'Init app', round(time.time()-_tm, 3)
 
+	def load(self, entity_type, project, lazy=True):
+		import msproject_sync
+		self.tasklist = msproject_sync.MsToQshot(entity_type, project, lazy=True)
+		self.tasklist.connect()
+
+		#if 'qshot-dev' in __file__:
+		self.tasklist.main()
+		self.tasklist.diff()
+
+		data = []
+		for change in self.tasklist.changes:
+			#row = change.__s
+			data.append(change)
 
 	def build_gui(self):
 		self._log.debug('')
+		import msproject_sync_gui
 		self.window = msproject_sync_gui.ChangeList(self._parent_widget, self)
 		self.window._closed.connect(self.shutdown)
 		self.window.signal_command.connect(self.execute_command)
 
-
 	def _install_commands(self):
 		pass
 
-
 	def set_project(self, project):
 		pass
-
 
 	def execute_command(self, operation, args=None):
 		if operation == 'sync_to_project':
@@ -63,12 +79,10 @@ class MsSyncApp(_qshot_core.Application):
 		if 'callback' in args:
 			args['callback'](result)
 
-
 	def sync_to_project(self, filteredRows):
 		tasklist = self.window.tasklist
 		result = tasklist.sync_to_project(filteredRowsHack=filteredRows)
 		return result
-
 
 	def __slots(self): pass
 
@@ -77,7 +91,6 @@ class MsSyncApp(_qshot_core.Application):
 		if operation == 'log':
 			self.window.logEntry(data.pop('operation'), data)
 			return
-
 
 	def restart(self, **swallow):
 		self._log.debug('')
@@ -97,4 +110,10 @@ if __name__=='__main__':
 		_splashscreen.hide()
 		_splashscreen.deleteLater()
 	print 'Showed Publish window in %s seconds' % round(time.time()-_TM, 3)
+	_tm = time.time()
+	import qshot.api
+	print 'Import api: %s' % round(time.time()-_tm, 3); _tm = time.time()
+	qshot.api.find('Project', code='pelle2')
+	print 'Find stuff: %s seconds' % round(time.time()-_tm, 3)
 	app.exec_()
+	print 'Total balooba: %s seconds' % round(time.time()-_TM, 3)

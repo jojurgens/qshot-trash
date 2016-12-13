@@ -223,17 +223,28 @@ class MsTask(object):
 ##		self.obj.Priority = value
 
 
+class ConnectionError(Exception):
+	pass
+class ActiveDocumentError(Exception):
+	pass
+
 def connect(verbosity=3, start_time=None):
 	_log('', 1, 'Connect to MsProject', verbosity, start_time, -2)
 	try:
 		application = win32com.client.Dispatch('MSProject.Application')
-	except:
-		raise RuntimeError('Coul not connect to Project application')
+	except Exception as err:
+		raise ConnectionError('Could not connect to Project application - ' + repr(err))
 	try:
 		project = application.ActiveProject
-	except:
-		raise RuntimeError('Could not find active project document')
-	_log('', 1, 'Connected to MsProject', verbosity, start_time, -2)
+	except Exception as err:
+		msg = ('\nCould not find any active Project document. Usually, this'
+		       '\nmeans that either no document is loaded in Project, or a'
+		       '\ndialog box is currently open in it.'
+		       '\nPlease make sure that you have loaded am mpp file, and that'
+		       '\nProject isnt busy doing something else')
+		print msg
+		raise ActiveDocumentError('Could not find any active Project document - ' + repr(err))
+	#_log('', 1, 'Connected to MsProject', verbosity, start_time, -2)
 	return application, project
 
 
