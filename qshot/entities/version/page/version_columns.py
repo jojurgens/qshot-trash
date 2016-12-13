@@ -49,7 +49,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 		    ('age_difference',  '',             'str',      False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
 		    ('_id_passes',      '',             'str',      False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
 		    ('days',            '',             'int',      False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
-		    ('days',            '',             'bool',     False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
 		    ('missing_frameranges', 'Missing',  'str',      DEV,    {'hidden': True,
 		                                                             'private': 'qshot-dev' not in __file__,
 		                                                             'columnGroup': 'Files'}),
