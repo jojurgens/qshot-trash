@@ -1,0 +1,1 @@
+default_app_config = 'qshot1.apps.Qshot1Config'
