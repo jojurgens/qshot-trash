@@ -40,7 +40,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                              'columnGroup': 'Main'}),
 
 
-			('projectname',    'Project',   'str',     False,   {'hidden': True,
+			('projectname',    'Project',   'str',     DEV,     {'hidden': True,
 		                                                         'columnGroup': 'Main',
 		                                                         'private': 'qshot-dev' not in __file__}),
 			('seqname',        'Sequence',  'str',     SM,      {'hidden': True,
