@@ -41,7 +41,7 @@ def pretty_date(date, date_format='%B %d'):
 
 FAEN_ERROR = {1:0}
 def getCardHtml(self, data, doc=None):
-	data = qshot.copy_data(data)
+	data = qshot.compatibility.copy_data(data)
 	data['imageWidth'] = 0#self.imageWidth > 100 and self.imageWidth or 100
 	data['tdWidth'] = data['imageWidth'] + 1
 	data['box_width'] = 290
