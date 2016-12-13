@@ -38,6 +38,8 @@ HISTORY_TAB = False
 
 class ChangeList(QtGui.QMainWindow):
 	_closed = QtCore.Signal()
+	signal_command = QtCore.Signal(str, object)
+
 	def __init__(self, parent, app, standalone=True, lazy=False):
 		super(ChangeList, self).__init__(parent)
 		self.APP = app
@@ -53,8 +55,6 @@ class ChangeList(QtGui.QMainWindow):
 		if standalone:
 			import qshot.qt.darkscheme
 			qshot.qt.darkscheme.applyScheme(self)
-
-		self.show()
 
 		if not lazy:
 			self.setCursor(Qt.BusyCursor)
@@ -350,8 +350,10 @@ class ChangeList(QtGui.QMainWindow):
 			filteredRows = self.grid.selectedData()
 		else:
 			filteredRows = self.filteredRows()
-		result = self.tasklist.sync_to_project(filteredRowsHack=filteredRows)
-		tm = time.time()-tm
+		self.signal_command.emit('sync_to_project', {'filteredRows':filteredRows,
+		                                             'callback': self._syncCallback})
+		#result = self.tasklist.sync_to_project(filteredRowsHack=filteredRows)
+		#tm = time.time()-tm
 
 		#message = 'Updated %i tasks in %i seconds' % (len(result), tm)
 
@@ -359,6 +361,11 @@ class ChangeList(QtGui.QMainWindow):
 		#                              QtGui.QMessageBox.Ok)
 		# self.load()
 
+	def show(self):
+		super(ChangeList, self).show()
+		self.raise_()
+
+	def _syncCallback(self, result):
 		msgBox = QtGui.QMessageBox(self)
 		msgBox.setText('Fuck yeah, man!')
 		msgBox.addButton(QtGui.QPushButton('Awesome'), QtGui.QMessageBox.RejectRole)
@@ -369,10 +376,6 @@ class ChangeList(QtGui.QMainWindow):
 		import pprint
 		msgBox.setDetailedText(pprint.pformat(result))
 		ret = msgBox.exec_()
-
-	def show(self):
-		super(ChangeList, self).show()
-		self.raise_()
 
 
 
