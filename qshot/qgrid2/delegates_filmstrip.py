@@ -12,8 +12,8 @@ import qshot.config as QCONFIG
 import qshot.icons2 as qicons
 from qshot.config_tasks import STATUSES
 import qshot.loggers
-from delegates_base import BaseDelegate, GridDelegate 
-from delegates_base import TIMING as DELEGATE_TIMING 
+from delegates_base import BaseDelegate, GridDelegate
+from delegates_base import TIMING as DELEGATE_TIMING
 
 
 """
@@ -522,7 +522,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 		addHeight, addWidth = 0, 0
 		cardWidth = self.delegateConfig['cardWidth']
 
-		projectname = item.itemRowSourceData.get('projectname')# fastgrid
+		projectname = item.itemRowSourceData.get('projectname', '')# fastgrid
 		entity_type = item.itemRowSourceData.get('entity_type')# fastgrid
 
 		if entity_type=='Version':
@@ -645,7 +645,6 @@ class ImageDelegate(BaseDelegate):
 		if DELEGATE_TIMING:
 			DELEGATE_TIMING['paintIcon'][1] += time.time()-tm
 			DELEGATE_TIMING['paintIcon'][0] += 1
-			
 
 
 	def sizeHint(self, option, index):
@@ -730,8 +729,8 @@ if 1:
 	def _getPixmap(self, index, path_template, thumbOrigWidth):
 		if TCNF['testImage']:
 			return  QtGui.QImage(TEST_IMAGE) # haaa haaa haaa - see above
-		if ___t:
-			tm = ttime()
+##		if ___t:
+##			tm = ttime()
 
 		# path template is, for example, u'...thumbnails/Version/30361/shot_thumbnail_%i.jpg'
 		key = (path_template, thumbOrigWidth)
@@ -793,7 +792,7 @@ if 1:
 		                showQuicktimeIcon=False):
 		_times = {}
 ##		if ___t:
-##			tm_total = ttime()
+##			_times['total'] = ttime()
 ##			_times['tm_ix_in_dt'] = ttime()
 ##			TIMING['calls_paintFilmStrip'] += 1
 
@@ -809,12 +808,13 @@ if 1:
 			item, cell, rowSourceData, filmstrip, thumbnail = _getData(index)
 			VIEW_TYPE = self.parent().CONTROLLER.viewManager.currentViewType # ugly
 			self.viewType = VIEW_TYPE
-
+			"""
 ##			if ___t and _TIMING2:
 ##				_TIMING2['index>item>data'].append(ttime()-_times['tm_ix_in_dt'])
-##		"""else: # huh
+##		""else: # huh
 ##				VIEW_TYPE = None
-##				entity_type = None"""
+##				entity_type = None" "
+			"""
 
 		is_filmstrip = filmstrip.get('path') and self.isUnderCursor(index)
 		is_thumbnail = not is_filmstrip
@@ -883,6 +883,7 @@ if 1:
 		except:
 			# UGLY UGLY UGLY - none standard aspect ratios hack
 			origFactor = finalFactor = 1
+
 ##		if ___t:
 ##			TIMING['B'] += ttime()-_times['tm_b']
 ##			_times['tm_scale'] = ttime()
@@ -897,10 +898,9 @@ if 1:
 			pixmap = _scalePixmap(pixmap, thumbnail, is_thumbnail, origFactor, finalFactor,
 				                  scaleFactor, thumbOrigWidth, rectWidth, imageHeight,
 				                  thumbOrigHeight)
-
-
 ##		if ___t:
 ##			TIMING['scale'] += ttime()-_times['tm_scale']
+
 		painter.save()
 
 		x,y,w,h = RECT.x(), RECT.y(), RECT.width(), RECT.height()
@@ -1001,7 +1001,7 @@ if 1:
 
 ##		if ___t:
 ##			TIMING['C'] += ttime() - _times['tm_c']
-##			TIMING['total'] += ttime() - tm_total
+##			TIMING['total'] += ttime() - _times['total']
 
 
 	def _getData(index):

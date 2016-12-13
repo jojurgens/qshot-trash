@@ -659,22 +659,35 @@ def setHalfBitch(window, corner):
 
 def printTiming(app):
 	import qshot.loggers, pprint
-##	print 'LONGEST QUERIES:'
-##	queries = sorted(qshot.loggers.TIMING_QUERY2)#, key=lambda x:x[0])
-##	pprint.pprint(queries[-3:])
-##
+####	print 'LONGEST QUERIES:'
+####	queries = sorted(qshot.loggers.TIMING_QUERY2)#, key=lambda x:x[0])
+####	pprint.pprint(queries[-3:])
+####
 ##	print '\nMAIN_TIMING:'
 ##	pprint.pprint(qshot.loggers.MAIN_TIMING)
-
-	print '\nTIMING_DELEGATES:'
-	TIMING_DELEGATES = qshot.loggers.TIMING_DELEGATES.copy()
-	#[TIMING_DELEGATES.pop(k) for k in ('HtmlDelegate_timing','filmstrip',
-	#                                   'filmstrip2','filmstrip_pixmaps','filmstrip_timing')]
-	timing_base = TIMING_DELEGATES.pop('base')
-	pprint.pprint(TIMING_DELEGATES)
+##
+##	print '\nTIMING_DELEGATES:'
+####	TIMING_DELEGATES = qshot.loggers.TIMING_DELEGATES.copy()
+####	#[TIMING_DELEGATES.pop(k) for k in ('HtmlDelegate_timing','filmstrip',
+####	#                                   'filmstrip2','filmstrip_pixmaps','filmstrip_timing')]
+####	timing_base = TIMING_DELEGATES.pop('base')
+####	pprint.pprint(TIMING_DELEGATES)
 
 	#---------------------------------------------------------------------------
-	EAGER = False
+	cellTimes = _print_cell_setdata(app)
+
+	_print_table('qgrid.data', qshot.loggers.MAIN_TIMING['qgrid.data'])
+
+##	cellTimes = sorted(cellTimes, key=lambda x: x[1][1])
+##	cellTimes.reverse()
+	#pprint.pprint(cellTimes)
+	#---------------------------------------------------------------------------
+	#_print_table('delegates timing', timing_base['punkShit'])
+	#_print_table('getColorsPissHack colors', timing_base['punkShit'])
+	#_print_table('vanilla colors', timing_base['punkShit'])
+
+def _print_cell_setdata(app):
+	EAGER = True
 	print 'Cell.setCellData(eager=%s)' % EAGER
 	tm = time.time()
 	view = app.page().CONTROLLER.VIEW
@@ -683,64 +696,28 @@ def printTiming(app):
 	for item in items:
 		# force calculating all cells
 		if item.DATA:
-			cells.extend([item.getRowCell(k, eager=True) for k in item.DATA.columnNames])
+			rowCells = [item.getRowCell(k, eager=EAGER) for k in item.DATA.columnNames]
+			cells.extend([c for c in rowCells if c])
 	if EAGER:
 		print 'Got %i cells eagerly: %s sec' % (len(cells), round(time.time()-tm, 3))
 
 	cellTimes = {}
 	for c in cells:
-		if c._cellTime:
+		if c ._cellTime:
 			key = (c.__class__.__name__, c.colName)
 			cellTimes.setdefault(key, [0,0])
 			cellTimes[key][0] += 1
 			cellTimes[key][1] += c._cellTime
 	cellTimes = [(k,v) for k,v in cellTimes.items()]
-	cellTimes = sorted(cellTimes, key=lambda x: x[1][1])
-	cellTimes.reverse()
-	#pprint.pprint(cellTimes)
+
 	for (classname, colname), (calls, timed) in cellTimes:
 		if timed > 0.01:
 			timed = round(timed, 3)
 			print '{classname:>20} {colname:>20}: {calls:>6} {timed:>6}'.format(**locals())
 
-	#---------------------------------------------------------------------------
-	print 'TIMING_DELEGATES'
-	timing_base_text = []
-	print '----------------------------------------'
-	print '                       time  calls   avg'
-	for k in sorted(timing_base):
-		if k not in ('FAEN I HELVETE', 'punkShit'):
-			data = {'k': k.replace('BaseDelegate.',''),
-				    'calls': timing_base[k][0],
-				    'time':  round(timing_base[k][1], 3),
-				    'avg': 0}
-			if timing_base[k][0] and timing_base[k][1]:
-				data['avg'] = round(timing_base[k][1] / timing_base[k][0], 3)
-			print '{k:>20}  {time:>5} {calls:>6} {avg:>5}'.format(**data)
 
-	#---------------------------------------------------------------------------
 
-	print '\n_getColorsPissHack'
-	import qshot.lib.prettytable as pt
-	headers = ['col', 'time', 'calls', 'avg']
-	table = pt.PrettyTable(headers)
-	table.sortby = 'time'
-	table.reversesort = True
-	for k in headers:
-		table.align[k] = 'r'
-
-	skip = 0
-	minimum = 0.049
-	for colname, (calls,timed) in timing_base['FAEN I HELVETE'].items():
-		if timed > minimum:
-			table.add_row([colname, round(timed,3), calls, round(timed/calls,3)])
-		else:
-			skip += 1
-	print table
-	print 'Skipped %i entries with value below %s' % (skip, minimum)
-
-	print '\nvanilla colors'
-
+def _print_table(label, data, show_calls=True, minimum=0.049):
 	import qshot.lib.prettytable as pt
 	headers = ['col', 'time', 'calls', 'avg']
 	table = pt.PrettyTable(headers)
@@ -751,14 +728,23 @@ def printTiming(app):
 
 	skip = 0
 	minimum = 0
-	for colname, (calls,timed) in timing_base['punkShit'].items():
+	table_has_rows = False
+	for colname, (calls,timed) in data.items():
 		if timed > minimum:
-			table.add_row([colname, round(timed,3), calls, round(timed/calls,3)])
+			avg = ''
+			if timed and calls:
+				avg = round(timed/calls,3)
+			table.add_row([colname, round(timed,3), calls, avg])
+			table_has_rows = True
 		else:
 			skip += 1
-	print table
-	if skip:
-		print 'Skipped %i entries with value below %s' % (skip, minimum)
+
+	if table_has_rows:
+		print '=' * 100
+		print '\n' + label
+		print table
+		if skip:
+			print 'Skipped %i entries with value below %s' % (skip, minimum)
 
 	#---------------------------------------------------------------------------
 

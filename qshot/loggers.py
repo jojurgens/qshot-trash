@@ -57,13 +57,18 @@ MAIN_TIMING = {
         'print': False
     },
     'qgrid.data': {
-        'Row init': 0,
-        'init Cell': 0, # 3.0
-        'row set lazy columns': 0,
-        'row lazy cell count': 0,
-        'initial cellCount': 0,
-        'delayed cellCount': 0,
-        'row total': 0
+        'Row init': [0,0],
+        'init Cell': [0,0],
+        'Data.setRowData TUPLE': [-1,0],
+        'Data.setRowData TUPLE 2': [-1,0],
+        'Data.setRowData': [0,0],
+        'Data.setRowData STUPID': [-1,0],
+        'row lazy cell count': [0, 0],
+        'initial cellCount': [0,0],
+        'delayed cellCount': [0,0],
+        'row total': [0,0],
+        'setCellData': [0,0],
+        'replacePlaceHolderCell': [0,0],
     },
     'menu': {
 	    'init': 0,
