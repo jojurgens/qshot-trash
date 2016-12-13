@@ -1,5 +1,5 @@
 2.6.5
-2.6.5h
+2.6.5i
 doc:2.6.5c
 released:2016-11-07
 version_check:2.6.5-beta25
@@ -10,6 +10,8 @@ version_check:2.6.5-beta25
 ========
 
 **Hotfixes:*
+* AssetContextMenu set empty string, not NULL when clearing
+* Angel's bug on Carlos' window
 * Fixed open Version folder commands
 * Angel's width fix
 * API tetxsearch - dont forget % in LIKE queries
