@@ -32,7 +32,7 @@ SYNC_COLUMNS = [
     ('to_ms',    'bid/adjust',   'Work',        'Work',   'bid'),
 
     ('to_ms',    'status',     'Text6',        'Status',        'status'),
-    #('both',     'priority',   'Priority',     'Priority',      'prio'),
+    ('both',     'priority',   'Priority',     'Priority',      'prio'),
     ('to_ms',    'usernames',  'ResourceNames',  'ResourceNames', 'user'), # qShot Name
 
     #('to_ms',    'asset_id',   'Text1'), # Asset-ID
@@ -476,7 +476,11 @@ class MsToQshot(TaskList):
 	def sync_to_project(self, columns=None, filteredRowsHack=None):
 		tm = time.time()
 		import qshot.api as api
-		print 'GO_BABY_GO'
+		print r"""
+  .-.     .-.     .-.     .-.     .-.     .-.     .-.     .-.     .-.     .-.
+Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing  \
+'     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `
+"""
 		columns = columns or [x[1] for x in SYNC_COLUMNS]
 		taskchanges = odict()
 		TASKS = []
@@ -497,12 +501,8 @@ class MsToQshot(TaskList):
 			changes_by_task['all'].append(
 		        '{qshot_task_name} - {qs_key}: {ms_value_old} > {ms_value}'.format(**entry))
 			changes_by_task[entry['qs_key']].append(changes_by_task['all'][-1])
-		#print '\n'.join(changes_by_task)
-		for direction, qs_key, ms_key, x, xx in SYNC_COLUMNS:
-			print '\n', '-' * 80
-			print '{qs_key} / {ms_key}'.format(qs_key=qs_key, ms_key=ms_key)
-			print '\n'.join(changes_by_task[qs_key])
-		print '\n'.join(changes_by_task['all'])
+
+		self._print_changes(changes_by_task)
 
 		for i, entry in enumerate(filteredRowsHack):
 			ms_task, ms_key, ms_value = entry['ms_task'], entry['ms_key'], entry['ms_value']
@@ -586,6 +586,18 @@ class MsToQshot(TaskList):
 		Task.commit()
 		return 'Updated %i values on %i tasks' \
 		       % (len(self.changes), len(taskchanges))
+
+	def _print_changes(self, changes_by_task):
+		for direction, qs_key, ms_key, x, xx in SYNC_COLUMNS:
+			if changes_by_task[qs_key]:
+				print '\n', '-' * 80
+				print '{qs_key} / {ms_key}'.format(qs_key=qs_key, ms_key=ms_key)
+				print '\n'.join(changes_by_task[qs_key])
+
+		print '\n', '=' * 80
+		print '\nALL CHANGES:'
+		print '\n'.join(changes_by_task['all'])
+		print '\n', '=' * 80
 
 
 class ChangeEntry(sdict):

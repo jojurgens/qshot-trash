@@ -1,6 +1,10 @@
 # -*- coding: utf-8-*-
 import time, os, sys
 
+# http://stackoverflow.com/questions/3398852/using-python-remove-html-tags-formatting-from-a-string
+import re
+_strip_html = p = re.compile(r'<.*?>')
+
 # ------------------------------------------------------------------------------
 # set sys.path
 import imp
@@ -33,8 +37,10 @@ else:
 HISTORY_TAB = False
 
 class ChangeList(QtGui.QMainWindow):
-	def __init__(self, parent, standalone=True, lazy=False):
+	_closed = QtCore.Signal()
+	def __init__(self, parent, app, standalone=True, lazy=False):
 		super(ChangeList, self).__init__(parent)
+		self.APP = app
 		set_windows_app_id('MsProjectSync')
 		self.setWindowIcon(qicons.launcher.gantt.getQIcon())
 
@@ -65,39 +71,48 @@ class ChangeList(QtGui.QMainWindow):
 		self._add_grid()
 		lay.addWidget(self.grid.gridView)
 
-		self.filterBar = self._build_filterBar(widget)
+		#toolbar = self.addToolbar("Foo")
+		#statusBar = QtGui.QStatusBar()
+		#toolbar.addWidget(statusBar)
+
+		self.statusBar = QtGui.QStatusBar(self)
+		self.setStatusBar(self.statusBar)
+
+		self.toolbar = ToolBar(self)
+		self.toolbar.load.connect(lambda: self.load())
+		self.toolbar.loadFilteredRows.connect(lambda: self.loadFilteredRows())
 
 
-		butt1 = QtGui.QPushButton(' Update Ms Project')
-		self._guiStuff['button_qs_to_ms'] = butt1
-		butt1.setFixedWidth(150)
-		butt1.setMinimumHeight(35)
-		butt1.setStyleSheet(guiconfig.blueButton)
-		butt1.setIcon(qicons.logos.MicrosoftProject.QIcon)
-		butt1.clicked.connect(lambda: self.save('qs_to_ms'))
-
-
-		butt2 = QtGui.QPushButton(' Update Qshot')
-		self._guiStuff['button_ms_to_qs'] = butt2
-		butt2.setFixedWidth(150)
-		butt2.setMinimumHeight(40)
-		butt2.setStyleSheet(guiconfig.blueButton)
-		butt2.setIcon(qicons.launcher.film_clapper_black.QIcon)
-		butt2.clicked.connect(lambda: self.save('ms_to_qs'))
-		butt2.setEnabled(False)
-
-		self._guiStuff['buttonLayout'] = lay2 = QtGui.QHBoxLayout()
-		lay2.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
-		                               QtGui.QSizePolicy.Minimum))
-
-		import qshot.lib.debug as debug
-		wingButton = debug.build_wing_button(self)
-		reloadButton = debug.build_reload_button(self)
-
-		lay2.addWidget(wingButton)
-		lay2.addWidget(reloadButton)
-		lay2.addWidget(butt1)
-		lay2.addWidget(butt2)
+##		butt1 = QtGui.QPushButton(' Update Ms Project')
+##		self._guiStuff['button_qs_to_ms'] = butt1
+##		butt1.setFixedWidth(150)
+##		butt1.setMinimumHeight(35)
+##		butt1.setStyleSheet(guiconfig.blueButton)
+##		butt1.setIcon(qicons.logos.MicrosoftProject.QIcon)
+##		butt1.clicked.connect(lambda: self.save('qs_to_ms'))
+##
+##
+##		butt2 = QtGui.QPushButton(' Update Qshot')
+##		self._guiStuff['button_ms_to_qs'] = butt2
+##		butt2.setFixedWidth(150)
+##		butt2.setMinimumHeight(40)
+##		butt2.setStyleSheet(guiconfig.blueButton)
+##		butt2.setIcon(qicons.launcher.film_clapper_black.QIcon)
+##		butt2.clicked.connect(lambda: self.save('ms_to_qs'))
+##		butt2.setEnabled(False)
+##
+##		self._guiStuff['buttonLayout'] = lay2 = QtGui.QHBoxLayout()
+##		lay2.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+##		                               QtGui.QSizePolicy.Minimum))
+##
+##		import qshot.lib.debug as debug
+##		wingButton = debug.build_wing_button(self)
+##		reloadButton = debug.build_reload_button(self)
+##
+##		lay2.addWidget(wingButton)
+##		lay2.addWidget(reloadButton)
+##		lay2.addWidget(butt1)
+##		lay2.addWidget(butt2)
 
 
 ##		font = QtGui.QFont()
@@ -105,7 +120,7 @@ class ChangeList(QtGui.QMainWindow):
 ##		font.setWeight(50)
 ##		font.setBold(True)
 
-		lay.addWidget(self.filterBar)
+		lay.addWidget(self.toolbar)
 
 		if HISTORY_TAB:
 			self.taskHistory = TaskHistory(self)
@@ -137,7 +152,7 @@ class ChangeList(QtGui.QMainWindow):
 		else:
 			lay.addWidget(self.grid.gridView)
 
-		lay.addLayout(lay2)
+		#lay.addLayout(lay2)
 
 
 	def update_taskhistory(self, view, rows):
@@ -149,77 +164,6 @@ class ChangeList(QtGui.QMainWindow):
 				self.taskHistory.load(task_id=task.id)
 			else:
 				self.taskHistory.grid.clear()
-
-
-	def _build_filterBar(self, parent):
-
-		def _add_checkbox(label, checked=True):
-			cb = QtGui.QCheckBox(label+'  ')
-			cb.clicked.connect(self._loadFilteredRows)
-			cb.setChecked(checked)
-			return cb
-
-		groupBox = QtGui.QWidget(parent)
-		#groupBox.setTitle('Filters')
-		layout = QtGui.QHBoxLayout(groupBox)
-
-		self.whatCombo = QtGui.QComboBox(groupBox)
-		self.whatCombo.addItem('elias Asset')
-		self.whatCombo.addItem('')
-		self.whatCombo.addItem('knutsen Shot')
-		self.whatCombo.addItem('knutsen Asset')
-		self.whatCombo.addItem('aukrust_maaneferd Asset')
-		self.whatCombo.addItem('aukrust_maaneferd Shot')
-		layout.addWidget(QtGui.QLabel('What: '))
-		layout.addWidget(self.whatCombo)
-		self.whatCombo.currentIndexChanged.connect(self.load)
-
-		self.reloadButton = qtw.PushButton(self,
-		                                   icon=ima.icon('reload'),
-		                                   flat=True,
-		                                   clicked=self.load,
-		                                   fixedSize=None)
-		layout.addWidget(self.reloadButton)
-
-		layout.addWidget(QtGui.QLabel('    Show: '))
-		checkBoxData = [{'code':x[1],
-		                 'name': x[3],
-		                 'checked': True,
-		                 'shorttext': x[4]}
-		                for x in msproject_sync.SYNC_COLUMNS]
-		self._filterCombo_setData_afterShow = checkBoxData
-		self.filterCombo = checkBoxCombo2015.setup(self, None)
-		self.filterCombo.setMinimumWidth(220)
-		#QtGui.QApplication.pr
-		checkBoxData = map(checkBoxCombo2015.Bobby, checkBoxData)
-		self.filterCombo.addItems(checkBoxData)
-		self.filterCombo.checkStateChanged.connect(lambda *x: self._loadFilteredRows())
-		layout.addWidget(self.filterCombo)
-
-##		self.filterBoxes = {}
-##		for direction, qs_key, ms_key, label, shortname in msproject_sync.SYNC_COLUMNS:
-##			cb = self.filterBoxes[qs_key] = _add_checkbox(label)
-##			layout.addWidget(cb)
-
-		self.f_text = QtGui.QLineEdit()
-		self.f_text.setPlaceholderText('Search...')
-		self.b_search = QtGui.QPushButton('Search')
-		self.b_search.setToolTip('Search task name/values')
-		self.b_search.clicked.connect(self._loadFilteredRows)
-		self.f_text.hide()
-		self.b_search.hide()
-		layout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
-		                                 QtGui.QSizePolicy.Minimum))
-
-		layout.addWidget(self.f_text)
-		layout.addWidget(self.b_search)
-
-		import database_config
-		if database_config.mysql_test_database:
-			label = QtGui.QLabel('  Using test database')
-			label.setStyleSheet('color: orange')
-			layout.addWidget(label)
-		return groupBox
 
 
 	def _add_grid(self):
@@ -282,7 +226,7 @@ class ChangeList(QtGui.QMainWindow):
 		self.grid.signal_command_view.connect(signal_command)
 
 	def load(self, *x):
-		what = self.whatCombo.currentText()
+		what = self.toolbar.whatCombo.currentText()
 		if not what:
 			self.grid.clear()
 			return
@@ -355,8 +299,8 @@ class ChangeList(QtGui.QMainWindow):
 		self.grid.updateView(rows)
 
 	def filteredRows(self):
-		columns = [x.code for x in self.filterCombo.checkedData()]
-		text = self.f_text.text()
+		columns = [x.code for x in self.toolbar.filterCombo.checkedData()]
+		text = self.toolbar.f_text.text()
 
 		filtered = []
 		for row in self.data:
@@ -431,6 +375,150 @@ class ChangeList(QtGui.QMainWindow):
 		self.raise_()
 
 
+
+class ToolBar(QtGui.QWidget):
+	load = QtCore.Signal()
+	loadFilteredRows = QtCore.Signal()
+
+	def __init__(self, parent):
+		super(ToolBar, self).__init__(parent)
+		self._parent = parent
+		self._guiStuff = {}
+		self.build()
+
+	def build(self):
+		layout = QtGui.QHBoxLayout(self)
+		self._guiStuff['mainLayout'] = layout
+
+		self.whatCombo = QtGui.QComboBox(self)
+		self.whatCombo.addItem('elias Asset')
+		self.whatCombo.addItem('')
+		self.whatCombo.addItem('knutsen Shot')
+		self.whatCombo.addItem('knutsen Asset')
+		self.whatCombo.addItem('aukrust_maaneferd Asset')
+		self.whatCombo.addItem('aukrust_maaneferd Shot')
+		setTip(self.whatCombo, _TIPS.setWhatCombo)
+
+		layout.addWidget(QtGui.QLabel('What: '))
+		layout.addWidget(self.whatCombo)
+		self.whatCombo.currentIndexChanged.connect(self.load)
+
+		self.reloadButton = qtw.PushButton(self,
+		                                   icon=ima.icon('reload'),
+		                                   flat=True,
+		                                   clicked=self.load,
+		                                   fixedSize=None)
+		setTip(self.reloadButton, _TIPS.reload)
+		layout.addWidget(self.reloadButton)
+
+		layout.addWidget(QtGui.QLabel('    Show: '))
+		checkBoxData = [{'code':x[1],
+		                 'name': x[3],
+		                 'checked': True,
+		                 'shorttext': x[4]}
+		                for x in msproject_sync.SYNC_COLUMNS]
+		self._filterCombo_setData_afterShow = checkBoxData
+		self.filterCombo = checkBoxCombo2015.setup(self, None)
+		self.filterCombo.setMinimumWidth(220)
+		#QtGui.QApplication.pr
+		checkBoxData = map(checkBoxCombo2015.Bobby, checkBoxData)
+		self.filterCombo.addItems(checkBoxData)
+		self.filterCombo.checkStateChanged.connect(lambda *x: self._loadFilteredRows.emit())
+		layout.addWidget(self.filterCombo)
+		setTip(self.filterCombo, _TIPS.filterCombo)
+
+		layout.addItem(QtGui.QSpacerItem(10, 1, QtGui.QSizePolicy.Fixed,
+		                               QtGui.QSizePolicy.Minimum))
+
+##		self.filterBoxes = {}
+##		for direction, qs_key, ms_key, label, shortname in msproject_sync.SYNC_COLUMNS:
+##			cb = self.filterBoxes[qs_key] = _add_checkbox(label)
+##			layout.addWidget(cb)
+
+		self.f_text = QtGui.QLineEdit()
+		self.f_text.setFixedWidth(150)
+		self.f_text.setPlaceholderText('Filter Visible Rows')
+		self.b_search = QtGui.QPushButton('Filter')
+		self.b_search.setFixedWidth(50)
+		self.b_search.setToolTip('Search task name/values')
+		self.b_search.clicked.connect(self.loadFilteredRows)
+		self.f_text.setEnabled(False)
+		self.b_search.setEnabled(False)
+		layout.addWidget(self.f_text)
+		layout.addWidget(self.b_search)
+
+		layout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+		                                 QtGui.QSizePolicy.Minimum))
+
+
+
+		butt1 = QtGui.QPushButton(' Update Ms Project')
+		setTip(butt1, _TIPS.sync_to_ms)
+		butt1.setFixedWidth(150)
+		butt1.setMinimumHeight(35)
+		butt1.setStyleSheet(guiconfig.blueButton)
+		butt1.setIcon(qicons.logos.MicrosoftProject.QIcon)
+		butt1.clicked.connect(lambda: self.save('qs_to_ms'))
+		self._guiStuff['button_qs_to_ms'] = butt1
+
+
+		butt2 = QtGui.QPushButton(' Update Qshot')
+		setTip(butt2, _TIPS.sync_to_qs)
+		butt2.setFixedWidth(150)
+		butt2.setMinimumHeight(40)
+		butt2.setStyleSheet(guiconfig.blueButton)
+		butt2.setIcon(qicons.launcher.film_clapper_black.QIcon)
+		butt2.clicked.connect(lambda: self.save('ms_to_qs'))
+		butt2.setEnabled(False)
+		self._guiStuff['button_ms_to_qs'] = butt2
+
+		#self._guiStuff['buttonLayout'] = layout = QtGui.QHBoxLayout()
+		layout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+		                               QtGui.QSizePolicy.Minimum))
+
+		if qshot.DEV:
+			import qshot.lib.debug as debug
+			wingButton = debug.build_wing_button(self)
+			reloadButton = debug.build_reload_button(self)
+			layout.addWidget(wingButton)
+			layout.addWidget(reloadButton)
+
+		layout.addWidget(butt1)
+		layout.addWidget(butt2)
+			#layout.addLayout(;la)
+
+
+
+		import database_config
+		if database_config.mysql_test_database:
+			label = QtGui.QLabel('  Using test database')
+			label.setStyleSheet('color: orange')
+			layout.addWidget(label)
+
+##	def _add_checkbox(self, label, checked=True):
+##		cb = QtGui.QCheckBox(label+'  ')
+##		cb.clicked.connect(self._loadFilteredRows)
+##		cb.setChecked(checked)
+##		return cb
+
+class _TIPS:
+	sync_to_ms   = ("Sync all visible rows <i>from</i> Qshot <i>to</i> Ms Project.\n"
+	                "To only sync specific rows, right click them.")
+	sync_to_qs   = ("Sync all visible rows <i>from</i> Ms Project <i>to</i> Qshot.\n"
+	                "To only sync specific rows, right click them.")
+	setWhatCombo = 'This is completely useless. Syncing currently only works with Elias'
+	reload       = 'Reload data from MsProject'
+	filterCombo  = 'Limit which columns are shown. Only selected columns will be synced'
+	filterCombo  = 'Limit which columns are shown. Only selected columns will be synced'
+
+
+def setTip(widget, text):
+	widget.setToolTip(text)
+	#text = text.replace('<i>','').replace('</i>','')
+	text = _strip_html.sub('', text)
+	widget.setStatusTip(text)
+
+
 def main(parent=None, standalone=True):
 	if standalone:
 		qapp = QtGui.QApplication([])
@@ -449,11 +537,11 @@ import qshot.gui.menus
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items_first(self):
-		self.makeAction('Sync to Project (all)',# % conf.nicename,
-		                lambda *x: self.signal_command.emit('sync_to_project', {'selectedOnly':False}),
-		                icon = qicons.logos.MicrosoftProject.QIcon)
 		self.makeAction('Sync to Project (selected)',# % conf.nicename,
 		                lambda *x: self.signal_command.emit('sync_to_project', {'selectedOnly':True}),
+		                icon = qicons.logos.MicrosoftProject.QIcon)
+		self.makeAction('Sync to Project (all)',# % conf.nicename,
+		                lambda *x: self.signal_command.emit('sync_to_project', {'selectedOnly':False}),
 		                icon = qicons.logos.MicrosoftProject.QIcon)
 
 	def add_items_last(self):
