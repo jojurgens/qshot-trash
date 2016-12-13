@@ -338,7 +338,6 @@ class ConfigMenu(QtGui.QMenu):
 		self.__debug('')
 		self.signal_save_settings.emit()
 
-
 	def resize_window(self, width, height):
 		self.parent().resize(width, height)
 
@@ -478,6 +477,15 @@ class DebugMenu(QtGui.QMenu):
 		               lambda x: parent.resize_window(1680,1000))
 		qth.makeAction(submenu, 'Resize 1920x1200',
 		               lambda x: parent.resize_window(1920,1160))
+
+
+		def angelsQuickFix():
+			import qshot.gui.pages.details_scratch
+			reload(qshot.gui.pages.details_scratch)
+			self.x = qshot.gui.pages.details_scratch.AngelsQuickFix(parent.mainWindow())
+
+		qth.makeAction(submenu, "Angel's WidthFix",
+	                   lambda x: angelsQuickFix())
 
 		submenu.addSeparator()
 		qth.makeAction(submenu, 'Set Gui Colors',
