@@ -245,11 +245,18 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 	def paint(self, painter, option, index):
 		'''Paints an icon on the left of the text'''
+
 		r = option.rect
 		tm = tm1 = time.time()
 		cell = self.getData(index, True)
 		if cell.isGroupingRow:
 			return self.paintGroupRow(painter, option, index, cell)
+
+		if 'tasks' in CONFIG.DONT_PAINT_WHILE_MOUSE_DOWN\
+		   and QtGui.QApplication.instance().mouseButtons() == Qt.LeftButton:
+			self.paintEmptyCell(painter, option, index, cell, r)
+			return
+
 		TIMING['paint-1a'] += time.time()-tm1
 		tm1 = time.time()
 
@@ -420,6 +427,58 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 		tm1 = time.time()
 		TIMING['paint_total'] += time.time()-tm
+
+	def paintBackground(self, painter, option, index, cell, drawTopGridLine=False):
+		"""this is bitch slow for some reason so a simplified version here.
+		Doesnt seem to make much difference."""
+		#fontColor, backgroundColor = self.getColors(painter, option, index, cell)
+		COLORS = self._cachedColors
+
+		HOVER = self.delegateConfig['hoverRows']\
+			and (option.state & QtGui.QStyle.State_MouseOver)
+		SELECTED = option.state & QtGui.QStyle.State_Selected
+
+		if SELECTED:
+			if index.row() % 2==0:
+				backgroundColor = COLORS['rowSelectedDark']
+				if HOVER:
+					backgroundColor = COLORS['rowSelectedDark_hover']
+			else:
+				backgroundColor = COLORS['rowSelected']
+				if HOVER:
+					backgroundColor = COLORS['rowSelected_hover']
+
+		elif HOVER:
+			if index.row() % 2==0:
+				backgroundColor = COLORS['rowHover']
+			else:
+				backgroundColor = COLORS['rowHover']
+		else:
+			if index.row()%2==0:
+				# dark/light are wrong!
+				backgroundColor = COLORS['rowDarkRefactor']
+				self.__colorWhere = 9
+			else:
+				# no alternating colors in boxView
+				backgroundColor = COLORS['rowLightRefactor']
+				self.__colorWhere = 10
+
+		painter.fillRect(option.rect, backgroundColor.qcolor)
+		self.drawGrid(painter, option, index, drawTopGridLine)
+
+		"""
++-------------------------+-------+-------+-----+
+|                     col |  time | calls | avg |
++-------------------------+-------+-------+-----+
+|             paint_total | 2.055 |    -1 |     |
+| paint-2 paintBackground | 0.629 |    -1 |     |
+
+|             paint_total | 1.754 |    -1 |     |
+| paint-2 paintBackground | 0.415 |    -1 |     |
++-------------------------+-------+-------+-----+
+		"""
+
+
 
 	def paintEmptyCell(self, painter, option, index, cell, r):
 		super(TaskSummaryDelegate, self).paintEmptyCell(painter, option, index, cell)

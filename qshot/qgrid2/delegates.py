@@ -65,6 +65,9 @@ class HtmlDelegate(BaseDelegate):
 		if self._manualWordWrap and not self.columnSingle['html']:
 			self.__paintText_wordWrap(painter, option, index, cell, fontColor, text)
 		else:
+			if CONFIG.DONT_PAINT_WHILE_MOUSE_DOWN\
+			   and QtGui.QApplication.instance().mouseButtons() == Qt.LeftButton:
+				return
 			self.__paintText_Qdoc(painter, option, cell, fontColor, text)
 
 		if self._timing:

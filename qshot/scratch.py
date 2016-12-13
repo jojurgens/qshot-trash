@@ -657,6 +657,8 @@ def setHalfBitch(window, corner):
 
 
 
+EAGER = True
+
 def printTiming(app):
 	import qshot.loggers, pprint
 ####	print 'LONGEST QUERIES:'
@@ -667,15 +669,16 @@ def printTiming(app):
 ##	pprint.pprint(qshot.loggers.MAIN_TIMING)
 ##
 ##	print '\nTIMING_DELEGATES:'
-####	TIMING_DELEGATES = qshot.loggers.TIMING_DELEGATES.copy()
-####	#[TIMING_DELEGATES.pop(k) for k in ('HtmlDelegate_timing','filmstrip',
-####	#                                   'filmstrip2','filmstrip_pixmaps','filmstrip_timing')]
-####	timing_base = TIMING_DELEGATES.pop('base')
+	TIMING_DELEGATES = qshot.loggers.TIMING_DELEGATES.copy()
+	[TIMING_DELEGATES.pop(k) for k in ('HtmlDelegate_timing','filmstrip',
+	                                  'filmstrip2','filmstrip_pixmaps',
+	                                  'filmstrip_timing')]
+	timing_base = TIMING_DELEGATES.pop('base')
 ####	pprint.pprint(TIMING_DELEGATES)
 
 	#---------------------------------------------------------------------------
 	cellTimes = _print_cell_setdata(app)
-	pprint.pprint(qshot.loggers.MAIN_TIMING['FilmStripCell'])
+##	pprint.pprint(qshot.loggers.MAIN_TIMING['FilmStripCell'])
 
 	time_per_cell = {}
 	for k, v in qshot.loggers.MAIN_TIMING['cells'].items():
@@ -684,16 +687,14 @@ def printTiming(app):
 	_print_table('CELLS', time_per_cell)
 	_print_table('qgrid.data', qshot.loggers.MAIN_TIMING['qgrid.data'])
 
-##	cellTimes = sorted(cellTimes, key=lambda x: x[1][1])
-##	cellTimes.reverse()
-	#pprint.pprint(cellTimes)
+	pprint.pprint(cellTimes)
 	#---------------------------------------------------------------------------
-	#_print_table('delegates timing', timing_base['punkShit'])
-	#_print_table('getColorsPissHack colors', timing_base['punkShit'])
-	#_print_table('vanilla colors', timing_base['punkShit'])
+	_print_table('delegates timing', timing_base['punkShit'])
+	_print_table('getColorsPissHack colors', timing_base['punkShit'])
+	_print_table('vanilla colors', timing_base['FAEN I HELVETE'])
+	_print_table('task_summary colors', TIMING_DELEGATES['task_summary'], show_calls=False)
 
 def _print_cell_setdata(app):
-	EAGER = True
 	print 'Cell.setCellData(eager=%s)' % EAGER
 	tm = time.time()
 	view = app.page().CONTROLLER.VIEW
@@ -735,10 +736,14 @@ def _print_table(label, data, show_calls=True, minimum=0.049):
 	skip = 0
 	minimum = 0
 	table_has_rows = False
-	for colname, (calls,timed) in data.items():
+	for colname, x in data.items():
+		if show_calls:
+			(calls,timed) = x
+		else:
+			(calls,timed) = -1, x
 		if timed > minimum:
 			avg = ''
-			if timed and calls:
+			if show_calls and timed and calls:
 				avg = round(timed/calls,3)
 			table.add_row([colname, round(timed,3), calls, avg])
 			table_has_rows = True

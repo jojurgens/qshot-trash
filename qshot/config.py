@@ -15,3 +15,5 @@ import qshot.configg.colors.dark as style
 ASSTOOL_TEST = True
 MULTI_GROUPING = False
 CHECKABLE_TAGCOMBO = False
+
+DONT_PAINT_WHILE_MOUSE_DOWN = ['tasks', 'doc']
