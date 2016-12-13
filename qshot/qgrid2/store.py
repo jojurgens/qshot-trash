@@ -12,6 +12,7 @@ import qshot._compat as compat
 import qshot.config_tasks as config_tasks
 import qshot.config as qsconfig
 import model as qgrid_model
+STORE_REFACTOR = qgrid_model.STORE_REFACTOR
 
 SKIP_QSHOT_CRAP = True
 FASTFUCK = False
@@ -217,7 +218,7 @@ class RowStore(object):
 		#-----------------------------------------------------------------------
 		# Overwrite the args['parent']'s existing childItems with the sorted list
 		#args['parent'].childItems = self # refactor hack
-		if qshot.STORE_REFACTOR:
+		if STORE_REFACTOR:
 			self.items = sortedList # refactor
 		else:
 			args['parent'].childItems = sortedList
@@ -286,7 +287,7 @@ class GroupingStore(object):
 		self.mainStore = MainRowStore(None, self.DATA, self.COLUMNS, self.savedSettings)
 
 		if not self.modelGroupBy2:
-			if qshot.STORE_REFACTOR:
+			if STORE_REFACTOR:
 				self.rootItem.setStore(self.mainStore)
 			else:
 				for i, item in enumerate(self.mainStore.items):
@@ -318,7 +319,7 @@ class GroupingStore(object):
 
 
 ##	def setupNoGrouping(self):
-##		if qshot.STORE_REFACTOR:
+##		if STORE_REFACTOR:
 ##			for item in self.mainStore.items:
 ##				item.parentItem = self.rootItem
 ##			for i, item in enumerate(self.mainStore.items):
@@ -372,7 +373,7 @@ class GroupingStore(object):
 ##			for c in children_sorted: # sort here?
 ##				groupItem.appendChild(c)# = groupEntry['children'].values()
 
-			if qshot.STORE_REFACTOR:
+			if STORE_REFACTOR:
 				store_hack = GroupedRowsStore(groupEntry['children'].values(), None,
 				                              self.COLUMNS, self.savedSettings)
 				self.flatGroupList.storeBangers.append(store_hack)
@@ -382,7 +383,7 @@ class GroupingStore(object):
 
 			for c in groupItem.childItems: # store_hack.items
 				c.groupLevel = groupItem.groupLevel + 1
-				if not qshot.STORE_REFACTOR:
+				if not STORE_REFACTOR:
 					c.setParent(groupItem)
 
 	def setupModelData_addGroupRow(self,

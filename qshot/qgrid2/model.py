@@ -30,6 +30,8 @@ SIGNALS = True
 OLD_GROUPING = False
 FASTGRID = True
 FASTGRID_WINS = True
+STORE_REFACTOR = True
+
 if qshot._PYSIDE_CRASH:
 	_____________________KEEP_ALIVE__XxX__FUCK_YOU___________ = []
 
@@ -108,13 +110,13 @@ class TreeItem(object):
 		isinstance(self.rowObject, qgrid_data.Row)
 		self.isGroupingRow = isGroupingRow
 
-		if qshot.STORE_REFACTOR:
+		if STORE_REFACTOR:
 			self._store = None
 		else:
 			self.childItems = []
 
 
-	if qshot.STORE_REFACTOR:
+	if STORE_REFACTOR:
 		@property
 		def childItems(self):
 			if self._store:
@@ -215,7 +217,7 @@ class TreeItem(object):
 	def columnCount(self): # qt unchanged
 		return len(self.itemData)
 
-	if not qshot.STORE_REFACTOR:
+	if not STORE_REFACTOR:
 		# 2016 - FastGrid branch has insertChildren method here
 		def insertItem(self, item, parent=None, position=None):
 			# 2016-01-02 - we DONT use standard TreeItem.insertChildren method
@@ -357,7 +359,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 ##-			if cell['_columnConfig']['showTooltip']:
 ##-				return cell['tooltip']
 			if cell._columnConfig.setters['tooltip']:
-				return cell._columnConfig.setters['tooltip'](self, cell)				
+				return cell._columnConfig.setters['tooltip'](self, cell)
 			elif cell['tooltip']:
 				return cell['tooltip']
 			else:
@@ -519,7 +521,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			return QtCore.QModelIndex()
 
 		parentItem = childItem.parent()
-		if qshot.STORE_REFACTOR and not parentItem:
+		if STORE_REFACTOR and not parentItem:
 			parentItem # store refactor
 		if parentItem == self.rootItem:
 			# make sure that a top level index has a parent that is an invalid
@@ -642,7 +644,7 @@ class TreeModel(_TreeModelCore):
 	def clear(self, emitLayoutChanged=True):
 		# this probably doesnt solve the crash problem
 		self.removeRows(0, self.rowCount())
-		if qshot.STORE_REFACTOR:
+		if STORE_REFACTOR:
 			if self.rootItem._store:
 				self.rootItem._store.clear()
 		else:
