@@ -64,7 +64,7 @@ class NoteEngineSomething(object):
 			# fottland request 2014-09-18 - show ALL notes when selecting a task
 			import qshot.api.note as api_note
 			find_by_ent = api_note.find_notes_by_linked_entity
-			if qshot.QSHOT_3:
+			if qshot._QSHOT_3:
 				notes = find_by_ent(linked_entity['entity_type'], linked_entity,
 				                    caller=caller, replies=replies)
 			else:
@@ -75,7 +75,7 @@ class NoteEngineSomething(object):
 ##			notes = [linked_entity]
 ##
 ##		else:
-##			if qshot.QSHOT_3:
+##			if qshot._QSHOT_3:
 ##				notes = self._find_qshot3(link_type, linked_entity,
 ##				                          caller = 'NoteWidget.load_notes',
 ##				                          replies = replies)
@@ -83,7 +83,7 @@ class NoteEngineSomething(object):
 ##				notes = self._find_qshot2(link_type, linked_entity,
 ##				                          'NoteWidget.load_notes')
 
-		if not qshot.QSHOT_3 and notes and not isinstance(notes[0], dict):
+		if not qshot._QSHOT_3 and notes and not isinstance(notes[0], dict):
 			raise TypeError('notes should be dict')
 		return notes
 
@@ -439,7 +439,7 @@ class NoteWidget(note_widgets._NoteWidget):
 				        'fiskeFett': 3242342,
 				        'junior': True}
 				    )
-		if qshot.QSHOT_3:
+		if qshot._QSHOT_3:
 			args['app_id_REFACTOR_2015'] = qshot.__id__
 		else:
 			args['app_id'] = qshot.__id__

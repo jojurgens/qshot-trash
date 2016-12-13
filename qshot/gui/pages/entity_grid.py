@@ -51,8 +51,6 @@ class Grid(entity_grid_inject.GridInject):
 		self._selected_rows = None
 		self._subtabNameHack = subtabNameHack
 
-##		if page_type in qshot.LOADER2: # ['Sequence', 'Version']
-##			self.LOADER = entity_grid_load2.GridLoader(self, self.APP, project)
 		self.LOADER = entity_grid_load1.GridLoader(self, self.APP, project)
 		self.LOADER.parent = self
 		self.LOADER.pageType = self.page_type

@@ -44,13 +44,14 @@
                     ▄        █▓░            ░  █ /QST'13 ▄
                              █▓░░     ▄▄    ░░ █▄        ▄
 """
-
-QSHOT_3 = True
+import time as _time
+_tm = _time.time()
+_QSHOT_3 = True
 QGRID1 = False
 QGRID2 = not QGRID1
-LOADER2 = ['Sequence','Version']
 QGRID_ENTITY = True
-COMMAND_HISTORY = []
+#SIGCMD_FROM_VIEW = True # 2015-11-28
+#COMMAND_HISTORY = []
 SCHEME = 'darkest'
 API_ORGANIZE = False
 import os as _os

@@ -1,5 +1,5 @@
 import qshot
-qshot.QGRID1 = 1
+qshot.QGRID1  = 1
 if qshot.QGRID1:
 	import qshot.qgrid.columns as qgrid_columns
 else:

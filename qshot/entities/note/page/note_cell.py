@@ -9,7 +9,7 @@ import qshot.lib.helpers as h
 import qshot.icons2 as qicons
 import qshot.qgrid.data
 import qshot.config_tasks as config_tasks
-if qshot.QSHOT_3:
+if qshot._QSHOT_3:
 	import qshot.entities.qgrid_entities as qgrid_entities
 else:
 	import qshot.entities.qgrid as qgrid_entities
@@ -239,7 +239,7 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 		if item.isGroupingRow: # This must be at beginning of all paint methods, if they call super
 			return self.paintGroupRow(painter, option, index)
 
-		if qshot.QSHOT_3:
+		if qshot._QSHOT_3:
 			cell = item.getRowCell(index.column(), eager=True)
 		else:
 			cell = item.itemData[index.column()]

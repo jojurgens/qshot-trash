@@ -1,5 +1,5 @@
 import qshot
-qshot.QGRID1 = False
+qshot.QGRID1  = False
 from qshot.entities.shot.page.shot_toolbar import *
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
 if qshot.QGRID1:

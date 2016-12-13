@@ -38,7 +38,7 @@ class NoteApplication(_qshot_core.Application):
 			# fottland request 2014-09-18
 			# show ALL notes when selecting a task
 			find_by_ent = api_note.find_notes_by_linked_entity
-			if qshot.QSHOT_3:
+			if qshot._QSHOT_3:
 				notes = find_by_ent(link_type, linked_entity, caller=caller)
 			else:
 				notes = find_by_ent(link_type, linked_entity, caller=caller, extract=True)
@@ -48,7 +48,7 @@ class NoteApplication(_qshot_core.Application):
 ##			notes = [linked_entity]
 ##
 ##		else:
-##			if qshot.QSHOT_3:
+##			if qshot._QSHOT_3:
 ##				notes = self._find_qshot3(link_type, linked_entity,
 ##				                          caller = 'NoteWidget.load_notes',
 ##				                          replies = replies)
@@ -56,7 +56,7 @@ class NoteApplication(_qshot_core.Application):
 ##				notes = self._find_qshot2(link_type, linked_entity,
 ##				                          'NoteWidget.load_notes')
 
-		if not qshot.QSHOT_3 and notes and not isinstance(notes[0], dict):
+		if not qshot._QSHOT_3 and notes and not isinstance(notes[0], dict):
 			raise TypeError('notes should be dict')
 		return notes
 
