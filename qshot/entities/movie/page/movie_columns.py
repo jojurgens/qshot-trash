@@ -22,7 +22,7 @@ class FileSizeCell(qgrid_data.Cell):
 			self.value_display = ''
 
 		self._cellTime = time.time()-tm
- 
+
 
 class ColumnConfig(qgrid_columns.ColumnConfig):
 

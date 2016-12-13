@@ -50,15 +50,15 @@ class Page(EntityPage):
 		self.gui.tabWidget.addTab(self.detailsTabHack, 'Project Details')
 
 		self.gui.webView.page().mainFrame().setScrollBarPolicy(
-		    QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOff)
+			QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOff)
 		self.gui.webView.page().mainFrame().setScrollBarPolicy(
-		    QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff)
+			QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff)
 		self.load_image()
 
 		self.gui.button_change_picture.clicked[bool].connect(
-		    lambda *x: self.set_picture())
+			lambda *x: self.set_picture())
 		self.gui.pushButton.clicked[bool].connect(
-		    lambda *x: self.cmd_open_dir(*x))
+			lambda *x: self.cmd_open_dir(*x))
 
 		self._set_projectdata()
 		self._add_view_HACKSCHMACK()
@@ -75,8 +75,8 @@ class Page(EntityPage):
 			Path(self.project['path_root']).startfile()
 		else:
 			qth.showMessageBox(self.widget, ("Could not find folder %s. \n"
-						        "It may have been archived, or some monkey with a Wacom\n"
-						        "has dragged it into another project folder.") % self.project['path_root'])
+						                     "It may have been archived, or some monkey with a Wacom\n"
+						                     "has dragged it into another project folder.") % self.project['path_root'])
 
 
 	def load_image(self, cache=True):
@@ -134,19 +134,19 @@ class Page(EntityPage):
 		self._WIDGETNAMEX = config_page['name']
 
 		self.content = page.Page(self.widget,
-		                         project     = config_page['project'],
-		                         projectname = config_page['projectname'],
-		                         app_id      = config_page['app_id'],
-		                         initialView = 'boxView',
-		                         pageObjectName  = config_page['name']+'/assetfileHACKSCHMACK',
-		                         #hide_toolbar = False,
-		                         subtab = True,
-		                         config_global = self.config_global,
-		                         config_page = {
-		                             'has_sidebar': False,
-		                             'has_details': False,
-		                             'has_subtabs': False
-		                         })
+				                 project     = config_page['project'],
+				                 projectname = config_page['projectname'],
+				                 app_id      = config_page['app_id'],
+				                 initialView = 'boxView',
+				                 pageObjectName  = config_page['name']+'/assetfileHACKSCHMACK',
+				                 #hide_toolbar = False,
+				                 subtab = True,
+				                 config_global = self.config_global,
+				                 config_page = {
+				                     'has_sidebar': False,
+				                     'has_details': False,
+				                     'has_subtabs': False
+				                 })
 		self.content.build()
 		self.content.toolBar.view_buttons.viewSlider_thumbnails.setMaximum(320)
 
@@ -171,14 +171,14 @@ class Page(EntityPage):
 
 	def set_picture(self):
 		filename = QtGui.QFileDialog.getOpenFileName(self.widget,
-		                                             'Select Image',
-		                                             self._filebrowser_startdir)
+				                                     'Select Image',
+				                                     self._filebrowser_startdir)
 		if not filename:
 			return
 		filename = Path(filename)
 		self._filebrowser_startdir = filename.parent
 		target = (qshot.storage('project_banners') /
-		          self.config_page['projectname']+filename.ext)
+				  self.config_page['projectname']+filename.ext)
 		filename.copy(target, overwrite=True)
 		self.load_image(cache=False)
 
@@ -200,9 +200,10 @@ class Page(EntityPage):
     <tr><td><b>Fps:</b>                </td><td>{fps}</td></tr>
     <tr><td><b>Resolution:</b>         </td><td>{resolution}</td></tr>
 </table>'''.format(**self.project))
-    #<tr><td><b>Description:</b>        </td><td>{description}</td></tr>
-    #<tr><td><b>Project Id:</b></td>    <td>{project_id}</td></tr>
-    #<tr><td><b>Tags:</b></td>          <td>{tag_str}</td></tr>
+
+	#<tr><td><b>Description:</b>        </td><td>{description}</td></tr>
+	#<tr><td><b>Project Id:</b></td>    <td>{project_id}</td></tr>
+	#<tr><td><b>Tags:</b></td>          <td>{tag_str}</td></tr>
 
 	def _after_page_selected(self, *args, **kwargs):
 		pass

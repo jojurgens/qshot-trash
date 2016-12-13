@@ -5,6 +5,7 @@ import qshot
 import qshot.qt.qthelpers as qth
 import qshot.qt.QtGui as q
 import qshot.api.query_condition as query_condition
+import qshot.lib.debug
 
 if 1:
 
@@ -66,7 +67,7 @@ if 1:
 			return {}
 		#query_condition.clean_condition(filters['conditions'])
 
-		qshot._pprintTooltip(self, filters, 'k920')
+		qshot.lib.debug.pprintTooltip(self, filters, 'k920')
 
 		if linked_tasks:
 			return filters

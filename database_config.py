@@ -90,28 +90,29 @@ else:
 
 
 
-def force_qvisten():
-	global mysql_hostname, mysql_user, mysql_password, mysql_port, mysql_test_database, mysql_url
-	mysql_hostname = '80.241.87.189'
-	mysql_user = 'Qvisten'
-	mysql_password = 'Dnab3XwygY0OlIkc6oKNcof56cRnmY'
-	mysql_port = 3307
-	mysql_test_database = False
+##def force_qvisten():
+##	global mysql_hostname, mysql_user, mysql_password, mysql_port, mysql_test_database, mysql_url
+##	mysql_hostname = '80.241.87.189'
+##	mysql_user = 'Qvisten'
+##	mysql_password = 'Dnab3XwygY0OlIkc6oKNcof56cRnmY'
+##	mysql_port = 3307
+##	mysql_test_database = False
+##
+##	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
+##                 '@%(mysql_hostname)s:%(mysql_port)s/%(db_name)s') % globals()
 
-	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
-                 '@%(mysql_hostname)s:%(mysql_port)s/%(db_name)s') % globals()
-
-def force_debug_db():
-	global mysql_hostname, mysql_user, mysql_password, mysql_port, mysql_test_database, mysql_url
-	mysql_hostname = 'stasjon70'
-	mysql_user = 'root'
-	mysql_password = 'a'
-	mysql_port = 3307
-	mysql_test_database = True
-
-	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
-                 '@%(mysql_hostname)s:%(mysql_port)s/%(db_name)s') % globals()
-	print 'USING TEST DATABASE', mysql_url
+# Ohnly used by C:\qvisten_pipeline\qshot-dev\tests\_tst_sql_model__events.py
+##def force_debug_db():
+##	global mysql_hostname, mysql_user, mysql_password, mysql_port, mysql_test_database, mysql_url
+##	mysql_hostname = 'stasjon70'
+##	mysql_user = 'root'
+##	mysql_password = 'a'
+##	mysql_port = 3307
+##	mysql_test_database = True
+##
+##	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
+##                 '@%(mysql_hostname)s:%(mysql_port)s/%(db_name)s') % globals()
+##	print 'USING TEST DATABASE', mysql_url
 
 def get_config():
 	return {
@@ -130,5 +131,5 @@ def get_config():
 # avoid annoying decrepation warning from MySqlDb in Python 2.6
 import warnings as _war
 _war.filterwarnings('ignore', '.*the sets module is deprecated.*',
-                        DeprecationWarning, 'MySQLdb')
+                    DeprecationWarning, 'MySQLdb')
 

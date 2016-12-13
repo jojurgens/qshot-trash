@@ -7,6 +7,7 @@ import qshot.config as CONFIG
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.lineEdit as qtline
+import qshot.lib.debug
 import sidebar_widgets as sbwidgets
 import filterwidgets
 
@@ -142,7 +143,7 @@ class Box2(q.QFrame):
 		guiValues = self.getGuiValues()
 		qsettings = self.qsettings()
 		qsettings.setValue('box2:'+self.objectName(), guiValues)
-		qshot._pprintTooltip(self, guiValues, 's203')
+		qshot.lib.debug.pprintTooltip(self, guiValues, 's203')
 		return qsettings, guiValues
 
 

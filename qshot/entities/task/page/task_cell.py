@@ -32,7 +32,7 @@ class StatusCell(qgrid_data.Cell):
 
 	_listOfShit = dict((st.code, st) \
 	                 for st in qshot.config_tasks.get_statuses('Task', '',  ''))
-					 
+
 	#2.6.6
 	_listOfShit_266 = dict((st.code, st) \
 	                 for st in qshot.config_tasks.get_all_statuses())

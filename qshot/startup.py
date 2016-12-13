@@ -18,7 +18,9 @@ __all__ = ['USERNAME',
 
 USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
 
-DEV = USERNAME in ('jo','joju') # just enable various debug shit, not features
+DEV   = USERNAME in ('jo','joju') # Just enable various debug functionality, not features
+BETA  = 'qshot-dev' in __file__   # Enable unstable features
+ALPHA = 'qshot-dev' in __file__   # Enable bleeding edge features
 
 STANDALONE = True
 NO_SPLASHSCREEN = False

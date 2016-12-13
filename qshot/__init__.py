@@ -62,10 +62,11 @@ import sys as _sys
 def __QSHOT_VERSION(): pass
 
 import qshot.startup as _startup
-from qshot.startup import (LoggedInUser, get_environment, setup_ipython,
+from qshot.startup import (LoggedInUser, get_environment,
                            USERNAME, HOSTNAME, EXECUTABLE, STANDALONE,
                            _SESSION, ROOT, ROOT_PACKAGE, ROOT_EXTERNAL,
-                           NO_SPLASHSCREEN, DEV, LOCATION, setup_ipython)
+                           NO_SPLASHSCREEN, DEV, BETA, ALPHA, LOCATION,
+                           setup_ipython)
 #rootdir = ROOT
 _startup.startup()
 del(_startup)
@@ -348,7 +349,7 @@ def get_page_module(page_type, projectname, what, default=None, modules=None):
 		MODULES['%s-%s' % (projectname, module_name)] = module
 		return module
 	module = None
-	shitdir = rootdir + '/entities/{page_type}/page'.format(**locals()).lower()
+	shitdir = ROOT + '/entities/{page_type}/page'.format(**locals()).lower()
 	module_path = '%s/%s_%s.py' % (shitdir, page_type, what)
 	module_name = shitdir.split('qshot')[-1]#.replace('/','-').replace('\\','-')
 	module_name = 'qshot%s/%s_%s' % (module_name, page_type, what)
