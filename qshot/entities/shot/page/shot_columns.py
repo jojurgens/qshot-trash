@@ -65,17 +65,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                      'font': {'bold': True},
 		                                                      'columnGroup': 'Main'}),
 
-# Only used on Solan 2, probably deprecate
-##			('shortname',     'Short Name', 'str',      True, {'cellDelegateClass': shot_cell.ShortNameDelegate,
-##		                                                       'hidden': True,
-##		                                                       'multiEdit': False,
-##		                                                       'private': not SOLAN2,
-##		                                                       'columnGroup': 'Main'}),
-##			('_color',        'Color', 'str',      True,     {'cellDelegateClass': shot_cell.ShortNameDelegate,
-##		                                                      'hidden': True,
-##		                                                      'private': 'qshot-dev' not in __file__,
-##		                                                      'columnGroup': 'Main'}),
-
 			('title',          '',         'str',      True,    {'hidden': not SM and projectname not in ('kongsberg_uae','odd','elias','dbconfig'),
 		                                                         'wordwrap': WORDWRAP,
 		                                                         'multiEdit': True,
@@ -101,6 +90,10 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'align': 'right',
 		                                                         'cellClass': qgrid.SecondsCell,
 		                                                         'columnGroup': 'Editorial'}),
+		    ('edit_summary',  'Edit Summary','str',    False,  {'cellClass': qgrid.EditSummaryCell,
+		                                                        'cellDelegateClass': qgrid.EditSummaryDelegate,
+		                                                        'hidden': True,
+		                                                        'columnGroup': 'Editorial'}),
 
 		    ('cut_in',        '',           'int',     True,    {'hidden': not _MAYA,
 		                                                         'cellClass': qgrid.IntCell,
@@ -108,15 +101,15 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('cut_out',       '',           'int',     True,    {'hidden': not _MAYA,
 		                                                         'cellClass': qgrid.IntCell,
 		                                                         'columnGroup': 'Editorial'}),
+		    qgrid.TimeCodeColumn('cut_in_tc',   editable=False, columnGroup='Editorial', hidden=not _MAYA),
+		    qgrid.TimeCodeColumn('cut_out_tc',  editable=False, columnGroup='Editorial', hidden=not _MAYA),
+
 		    ('edit_in',       '',           'int',     True,    {'hidden': not _MAYA,
 		                                                         'cellClass': qgrid.IntCell,
 		                                                         'columnGroup': 'Editorial'}),
 		    ('edit_out',      '',           'int',     True,    {'hidden': not _MAYA,
 		                                                         'cellClass': qgrid.IntCell,
 		                                                         'columnGroup': 'Editorial'}),
-
-		    qgrid.TimeCodeColumn('cut_in_tc',   editable=False, columnGroup='Editorial', hidden=not _MAYA),
-		    qgrid.TimeCodeColumn('cut_out_tc',  editable=False, columnGroup='Editorial', hidden=not _MAYA),
 		    qgrid.TimeCodeColumn('edit_in_tc',  editable=False, columnGroup='Editorial', hidden=not _MAYA),
 		    qgrid.TimeCodeColumn('edit_out_tc', editable=False, columnGroup='Editorial', hidden=not _MAYA),
 
@@ -598,22 +591,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 
 	def set_colors(self):
-		# background colors
-		named = self.columns_by_name # cut_in cut_out
-		for colData in self.columns:
-			if colData.get('columnGroup') == 'Editorial':
-				colData['backgroundColor2016'] = {'dark': (72,63,77)}
-
-		# deprecated: All colors (row bag/hover - dark/light)
-		# [(228,242,225), (72,63,77)],
-		# [(219,237,216), (44,32,45)])
-
-		for cn in 'edit_in edit_out edit_in_tc edit_out_tc'.split(' '):
-			if cn in named:
-				named[cn]['textColor'] = Color2('lightBlue')
-		for cn in 'cut_in cut_out cut_in_tc cut_out_tc'.split(' '):
-			if cn in named:
-				named[cn]['textColor'] = Color2('lightGreen')
+		import qshot._compat.qgrid_compat as compat
+		compat.setColumnColors(self)
 
 ##		colors = {
 ##			'layout': (84, 123, 100),

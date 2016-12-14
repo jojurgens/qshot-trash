@@ -94,14 +94,15 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 		    ('_html_summary_dates', 'Dates',      'str',    False,    {'html': True}),
 		    ('_html_summary_frames','Frames',     'str',    False,    {'html': True}),
 
-		    ('source_in',       '',              'int',     True,    {'cellClass': qgrid.IntCell}),
-		    ('source_out',      '',              'int',     True,    {'cellClass': qgrid.IntCell}),
-		    qgrid.TimeCodeColumn('source_in_tc',   editable=False),
-		    qgrid.TimeCodeColumn('source_out_tc',  editable=False),
+		    ('source_in',       '',              'int',     True,    {'cellClass': qgrid.IntCell, 'columnGroup': 'Editorial'}),
+		    ('source_out',      '',              'int',     True,    {'cellClass': qgrid.IntCell, 'columnGroup': 'Editorial'}),
+		    qgrid.TimeCodeColumn('source_in_tc',   editable=False, columnGroup = 'Editorial'),
+		    qgrid.TimeCodeColumn('source_out_tc',  editable=False, columnGroup = 'Editorial'),
 
 
 		    ('length',          '',                'int',    False,    {'hidden': True,
-		                                                               'cellClass': qgrid.IntCell}),
+		                                                               'cellClass': qgrid.IntCell,
+		                                                               'columnGroup': 'Editorial'}),
 		    ('rotate',          '',                'int',    True,     {'hidden': True}),
 
 		    ('oldest',         'Oldest frame',     'datetime', False, {'hidden': False, 'columnGroup': 'Files'}),
@@ -188,9 +189,15 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 
 		self._add_auditing_columns(None, {}, {})
 		self.columns_by_name = dict([(c['code'], c) for c in self.columns])
+		self.set_colors()
 
 	def get_nicename(self, name): # not touched
 		return ' '.join([x.capitalize() for x in name.split('_')])
+
+	def set_colors(self):
+		import qshot._compat.qgrid_compat as compat
+		compat.setColumnColors(self)
+
 
 import qshot.lib.helpers as h
 import qshot.ui.icons.qrc
