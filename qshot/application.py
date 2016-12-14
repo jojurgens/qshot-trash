@@ -27,7 +27,6 @@ class QshotApp(_qshot_core.Application):
 		                    'tagCombo': {},
 		                    'tagListWidget': {}})
 		self.APPS = {'BatchGuiApp':[]}
-		self.PAGES_COMPLETE = {}
 
 		# WingIDE helpers
 		import qshot.gui.main

@@ -1,68 +1,73 @@
 import time, os, sys
 RETURN_TYPE = 2
 LAZY_EXECUTE = True
-_TM_TOTAL = time.time()
 
-def _print_time(x, tm):
-	print '{0:<5} ({1:<5}): {2}'.format(str(round(time.time()-tm,3)).rjust(5),
-	                                    round(time.time()-_TM_TOTAL,3),
-	                                    x)
-	return time.time()
+__prnt__ = False
+if __prnt__:
+	tm_TOTAL = time.time()
+	def _print_time(x, tm):
+		print '{0:<5} ({1:<5}): {2}'.format(str(round(time.time()-tm,3)).rjust(5),
+			                                round(time.time()-tm_TOTAL,3),
+			                                x)
+		return time.time()
 
-tm = time.time()
+	tm = time.time()
 
 import database_config as db
 import MySQLdb
-#tm = _print_time('MySQLdb', tm)
+if __prnt__: tm = _print_time('MySQLdb', tm)
+
 import sqlalchemy
-#tm = _print_time('sqlalchemy', tm)
+if __prnt__: tm = _print_time('sqlalchemy', tm)
+
 import qshot.sql._sqlalchemy_imports as sqa
-#tm = _print_time('sqlalchemy all', tm)
+if __prnt__: tm = _print_time('sqlalchemy all', tm)
 del(sqlalchemy, sqa, MySQLdb)
 
 
-##import qshot.sql.session as _session
-###tm = _print_time('sql.session', tm)
-##
-##import qshot.sql.events as events
-###tm = _print_time('sql.events', tm)
+import qshot.sql.session as _session
+if __prnt__: tm = _print_time('sql.session', tm)
 
-##import qshot.sql.base as _base
-###tm = _print_time('sql.base', tm)
+import qshot.sql.events as events
+if __prnt__: tm = _print_time('sql.events', tm)
+
+if __prnt__: import qshot.sql.base as _base
+if __prnt__: tm = _print_time('sql.base', tm)
+
 import qshot.sql.model as m
 import qshot.sql.model as model
 from qshot.sql.helpers import print_query, format_query
-#tm = _print_time('sql.model', tm)
+if __prnt__: tm = _print_time('sql.model', tm)
 
 from _base import *
-#tm = _print_time('_base', tm)
+if __prnt__: tm = _print_time('api._base', tm)
 
 import db
 from db import *
-#tm = _print_time('db', tm)
+if __prnt__: tm = _print_time('db', tm)
 
 from query import *
 import query
-#tm = _print_time('query', tm)
+if __prnt__: tm = _print_time('query', tm)
 
 import query_condition
-#tm = _print_time('query_condition', tm)
+if __prnt__: tm = _print_time('query_condition', tm)
 
 import qshot.config_tasks as _config_tasks
-#tm = _print_time('qshot.config_tasks', tm)
+if __prnt__: tm = _print_time('qshot.config_tasks', tm)
 
 
 from find import *
-#tm = _print_time('find', tm)
+if __prnt__: tm = _print_time('find', tm)
 
 from entitylist_base import Entity, EntityList
 import entitylist
 from entitylist import *
-#tm = _print_time('entitylist', tm)
+if __prnt__: tm = _print_time('entitylist', tm)
 
 import requests
 #from requests import *
-#tm = _print_time('requests', tm)
+if __prnt__: tm = _print_time('requests', tm)
 
 import config2
 if 0:
@@ -102,12 +107,11 @@ else:
 	import user
 	import version
 
-#_print_time('REST OF THE SHIT', tm)
+if __prnt__: _print_time('REST OF THE SHIT', tm)
+if __prnt__: print 'Imported api in %s seconds' % round(time.time()-tm_TOTAL, 3)
 
-# print 'Imported api in %s seconds' % round(time.time()-_TM_TOTAL, 3)
-
-os = sys = time = x = AND = OR = NOT = DELETES = api_cache = 0
-del(os, sys, time, x, AND, OR, NOT, DELETES, api_cache, tm, query_condition)
+os = sys = time = x = AND = OR = NOT = DELETES = api_cache = tm = __prnt__ = 0
+del(os, sys, time, x, AND, OR, NOT, DELETES, api_cache, tm, query_condition, __prnt__)
 
 
 ##if __name__=='__main__':

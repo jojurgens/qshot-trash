@@ -183,7 +183,7 @@ def _update_declarative(entity_type, changes, events, commit=False):
 
 	import qshot.sql.model as m
 
-	if events in (True, False):
+	if events is not None:
 		#	raise TypeError('events')
 		import qshot.sql.events
 		current_event_state = qshot.sql.events.NO_EVENTS2
@@ -240,7 +240,8 @@ def _update_declarative(entity_type, changes, events, commit=False):
 ##		table.commit()
 ##		qshot.sql.events.NO_EVENTS2 = current_events_setting
 
-	qshot.sql.events.NO_EVENTS2 = current_event_state
+	if events is not None:
+		qshot.sql.events.NO_EVENTS2 = current_event_state
 	if commit:
 		m.commit()
 	return result

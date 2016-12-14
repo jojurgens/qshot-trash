@@ -71,11 +71,11 @@ for s in SHOTS:
 		q['thumbnail_path'] = q['thumbnail']['thumbnail_path']
 	q['thumbnail_path'] = q['thumbnail_path'].replace('//','/').replace('S:/pipeline/qshot_storage','static/storage')
 
-@app.route('/')
+@flaskapp.route('/')
 def index():
 	return render_template("index.html", seqs=SEQS)
 
-@app.route('/query')
+@flaskapp.route('/query')
 def query():
 	return jsonify({
 	    'project': PROJECT,
@@ -92,7 +92,7 @@ def query():
 {% endfor %}
 """
 
-@app.route('/shot/<code>')
+@flaskapp.route('/shot/<code>')
 def shot(code):
 	return render_template("shot.html", shot=SHOTS[code])
 
