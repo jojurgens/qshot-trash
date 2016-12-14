@@ -21,33 +21,6 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 
-SYNC_COLUMNS = [
-    # direction  qshot         ms key         label    shortlabel
-    #('both',     'bid_days',   'Number1',      'Bid Days',      'bid'),
-    ('both',     'days_adjust','Number2',      'Days Adjust',   'adjust'),
-
-    ('to_ms',    'worked',     'ActualWork',   'Actual Work',   'actual'),
-    ('to_ms',    'remaining',  'RemainingWork','Remaining',     'remain'),
-    #('to_ms',    'bid_days',   'Work',         'Actual Work',   'actual'),
-    ('to_ms',    'bid/adjust',   'Work',        'Work',   'bid'),
-
-    ('to_ms',    'status',     'Text6',        'Status',        'status'),
-    ('both',     'priority',   'Priority',     'Priority',      'prio'),
-    ('to_ms',    'usernames',  'ResourceNames',  'ResourceNames', 'user'), # qShot Name
-
-    #('to_ms',    'asset_id',   'Text1'), # Asset-ID
-    #('to_ms',    'id',         'WBS'),
-    #('to_ms',    (link_code)     'Name'),
-    #('to_ms',    asset_type     'Type'),
-    #('to_ms',    'step',       'Step'),
-]
-SKIP_EMPTY = True
-
-VERBOSITY = 1
-SKIP_INACTIVE = True
-SAVEPOINTS = r'S:\pipeline\qscripts\savepoints'
-KNUTSEN = False
-
 import time
 import datetime as dt
 from qshot import Path, sdict, odict, LoggedInUser
@@ -60,6 +33,7 @@ LoggedInUser.set_user('MsProject')
 ##users_by_shortname = users.to_dict('shortname')
 
 import qshot.programs.msproject as msproject
+import qshot.apps.schedule.msproject_sync_config as appconfig
 
 # ------------------------------------------------------------------------------
 
@@ -135,7 +109,7 @@ class TaskList(object):
 ##			self.orphans_ms_by_step.setdefault(task.step, [])
 ##			self.orphans_ms_by_step[task.step].append(code)
 
-	def get_ms_tasks(self, filtered=True, skip_inactive=SKIP_INACTIVE):
+	def get_ms_tasks(self, filtered=True, skip_inactive=appconfig.SKIP_INACTIVE):
 
 		tm = time.time()
 		self.log(1, 'Find Ms tasks')
@@ -258,8 +232,8 @@ class MsToQshot(TaskList):
 	def diff(self):
 
 		self.changes = []
-		self._different = dict((x[1],{}) for x in SYNC_COLUMNS)
-		self._same = dict((x[1],{}) for x in SYNC_COLUMNS)
+		self._different = dict((x[1],{}) for x in appconfig.SYNC_COLUMNS)
+		self._same = dict((x[1],{}) for x in appconfig.SYNC_COLUMNS)
 
 		if self.entity_type == 'Shot':
 			for ms_task in self.ms_tasks.values():
@@ -280,7 +254,7 @@ class MsToQshot(TaskList):
 				# task_id = self.matches.keys()[0]; ms_task, qs_task =self.matches[task_id]
 				SOME_FUCKED_UP_EVENTS_BUG = [
 					qs_task.start_date, qs_task.due_date, qs_task.usernames]
-				for direction, qs_key, ms_key, x, xx in SYNC_COLUMNS:
+				for direction, qs_key, ms_key, x, xx in appconfig.SYNC_COLUMNS:
 					self._do_attr(direction, ms_task, ms_key,       qs_task, qs_key)
 ##				self._do_attr('ms>db', ms_task, 'Priority',       qs_task, 'priority')Asset-ID
 ##
@@ -340,9 +314,9 @@ class MsToQshot(TaskList):
 ##		if ms_value == '':
 ##			ms_value = None
 
-		if qs_value in (None, '') and SKIP_EMPTY:
+		if qs_value in (None, '') and appconfig.SKIP_EMPTY:
 			return
-		if qs_key=='prority' and qs_value == 0 and SKIP_EMPTY:
+		if qs_key=='prority' and qs_value == 0 and appconfig.SKIP_EMPTY:
 			return
 
 		if qs_value == ms_value\
@@ -417,7 +391,7 @@ class MsToQshot(TaskList):
 				return 1
 
 			if not qs_value:
-				if SKIP_EMPTY and ms_value != '':
+				if appconfig.SKIP_EMPTY and ms_value != '':
 					return ''
 				else:
 					return 2
@@ -467,13 +441,13 @@ class MsToQshot(TaskList):
 Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing  \
 '     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `
 """
-		columns = columns or [x[1] for x in SYNC_COLUMNS]
+		columns = columns or [x[1] for x in appconfig.SYNC_COLUMNS]
 		taskchanges = odict()
 		TASKS = []
 		self.savepoint()
 		daterstr = dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')
 
-		changes_by_task = dict((x[1], []) for x in SYNC_COLUMNS)
+		changes_by_task = dict((x[1], []) for x in appconfig.SYNC_COLUMNS)
 		changes_by_task['all'] = []
 		for entry in filteredRowsHack:
 			#if entry['qs_key'] not in columns:
@@ -574,7 +548,7 @@ Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing  \
 		       % (len(self.changes), len(taskchanges))
 
 	def _print_changes(self, changes_by_task):
-		for direction, qs_key, ms_key, x, xx in SYNC_COLUMNS:
+		for direction, qs_key, ms_key, x, xx in appconfig.SYNC_COLUMNS:
 			if changes_by_task[qs_key]:
 				print '\n', '-' * 80
 				print '{qs_key} / {ms_key}'.format(qs_key=qs_key, ms_key=ms_key)
@@ -631,7 +605,7 @@ if __name__=='__main__':
 	start_time = time.time()
 	msproject._log(2, 'Start', 3, start_time)
 	tasks = MsToQshot('Asset', 'elias',
-	                  verbosity=VERBOSITY,
+	                  verbosity=appconfig.VERBOSITY,
 	                  start_time=start_time)
 
 ##	# need to actually get data from MsProject in order to pickle shit

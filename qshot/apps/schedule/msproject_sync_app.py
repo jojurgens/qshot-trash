@@ -15,8 +15,8 @@ _tm = time.time()
 import _qshot_core
 print 'Import _qshot_core', round(time.time()-_tm, 3); _tm = time.time()
 import qshot
-print 'Import qshot', round(time.time()-_tm, 3); _tm = time.time()
 qshot.NO_SPLASHSCREEN = True
+print 'Import qshot', round(time.time()-_tm, 3); _tm = time.time()
 
 def _show_splashscreen():
 	x,y,z, qapp = _qshot_core._init_qt()
@@ -27,6 +27,7 @@ def _show_splashscreen():
 if __name__=='__main__':
 	qapp, _splashscreen = _show_splashscreen()
 
+import msproject_sync_config as appconfig
 _tm = time.time()
 import qshot.loggers as loggers
 print 'Import qshot.loggers', round(time.time()-_tm, 3)
@@ -47,6 +48,7 @@ class MsSyncApp(_qshot_core.Application):
 		self._users = {}
 		print 'Init app', round(time.time()-_tm, 3)
 
+	#@appconfig.cache
 	def get_qshot_users(self, what='users', refresh=False):
 		import qshot.api as api
 		#from qshot.api._base import resolve_entity
@@ -58,6 +60,7 @@ class MsSyncApp(_qshot_core.Application):
 		return self._users[what]
 
 
+	#@appconfig.cache
 	def get_qshot_tasks(self, entity_type, projectname):
 		tm = time.time()
 		#self.log(1, 'Find Qshot tasks')
@@ -73,9 +76,10 @@ class MsSyncApp(_qshot_core.Application):
 		#self.log(1, message)
 		return db_users, db_tasks
 
+	#@appconfig.cache
 	def load(self, entity_type, project, lazy=True):
 		import msproject_sync
-		self.tasklist = msproject_sync.MsToQshot(entity_type, project, lazy=True)
+		self.tasklist = msproject_sync.MsToQshot(entity_type, project, lazy=True, MEGA=self)
 		self.tasklist.connect()
 
 		#if 'qshot-dev' in __file__:

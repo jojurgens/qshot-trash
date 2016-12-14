@@ -28,6 +28,7 @@ import qshot.qt.widgets.pathWidget2 as pathWidget2
 import qshot.lib.debug
 import qshot.programs.msproject as msproject
 import msproject_sync
+import msproject_sync_config as appconfig
 if qshot.QGRID1:
 	from qshot.qgrid.controller import Controller
 else:
@@ -35,7 +36,6 @@ else:
 
 #TESTFILE = ['', (r"C:\Users\joju\Downloads\18.feb_Knutsen.csv")]['jxj' in __file__]
 
-HISTORY_TAB = False
 
 class ChangeList(QtGui.QMainWindow):
 	_closed = QtCore.Signal()
@@ -91,7 +91,7 @@ class ChangeList(QtGui.QMainWindow):
 		self.grid.signal_command_view.connect(signal_command)
 		self.toolbar.signal_command.connect(signal_command)
 
-		if HISTORY_TAB:
+		if appconfig.HISTORY_TAB:
 			from qshot.apps.history import TaskHistory
 			self.taskHistory = TaskHistory(self)
 			self.taskHistory.setSizePolicy(QtGui.QSizePolicy.Expanding,
@@ -396,7 +396,7 @@ class ToolBar(QtGui.QWidget):
 		                 'name': x[3],
 		                 'checked': True,
 		                 'shorttext': x[4]}
-		                for x in msproject_sync.SYNC_COLUMNS]
+		                for x in msproject_sync.appconfig.SYNC_COLUMNS]
 		self._filterCombo_setData_afterShow = checkBoxData
 		self.filterCombo = checkBoxCombo2015.setup(self, None)
 		self.filterCombo.setMinimumWidth(220)

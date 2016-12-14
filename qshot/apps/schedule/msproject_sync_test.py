@@ -44,13 +44,13 @@ class Test_TaskList(msproject_sync.TaskList):
 Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing  \
 '     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `
 """
-		columns = columns or [x[1] for x in SYNC_COLUMNS]
+		columns = columns or [x[1] for x in appconfig.SYNC_COLUMNS]
 		taskchanges = odict()
 		TASKS = []
 		self.savepoint()
 		daterstr = dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')
 
-		changes_by_task = dict((x[1], []) for x in SYNC_COLUMNS)
+		changes_by_task = dict((x[1], []) for x in appconfig.SYNC_COLUMNS)
 		changes_by_task['all'] = []
 		for entry in filteredRowsHack:
 			#if entry['qs_key'] not in columns:
