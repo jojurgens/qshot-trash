@@ -44,7 +44,34 @@ class MsSyncApp(_qshot_core.Application):
 		_tm = time.time()
 		super(MsSyncApp, self).__init__(*args, **kwargs)
 		self._test = test
+		self._users = {}
 		print 'Init app', round(time.time()-_tm, 3)
+
+	def get_qshot_users(self, what='users', refresh=False):
+		import qshot.api as api
+		#from qshot.api._base import resolve_entity
+		if not self._users or refresh:
+			self._users = {
+			    'users': api.find('User', [['ms_project_name','is_not','']])}
+			self._users['by_ms_name'] = self._users['users'].to_dict('ms_project_name')
+			self._users['by_shortname'] = self._users['users'].to_dict('shortname')
+		return self._users[what]
+
+
+	def get_qshot_tasks(self, entity_type, projectname):
+		tm = time.time()
+		#self.log(1, 'Find Qshot tasks')
+		from qshot.sql.model import Task, User
+		task_ids = self.tasklist.ms_tasks.keys()
+		db_tasks = Task.find(Task.id.in_(task_ids),
+		                     joinedload = ['users'],#,'asset'],
+		                     precommit = False)
+		db_tasks = dict((t.id, t) for t in db_tasks)
+		db_tasks = qshot.sdict(db_tasks)
+		db_users = [] # dict((usr.name, usr) for usr in User.find(precommit=False))
+		message = 'Found %i Qshot tasks/%i users in %s seconds' % (len(db_tasks), len(db_users), round(time.time()-tm, 1))
+		#self.log(1, message)
+		return db_users, db_tasks
 
 	def load(self, entity_type, project, lazy=True):
 		import msproject_sync
@@ -66,7 +93,6 @@ class MsSyncApp(_qshot_core.Application):
 			"""
 		return changes
 
-
 	def build_gui(self):
 		self._log.debug('')
 		import qshot.apps.schedule.msproject_sync_gui as gui
@@ -80,15 +106,10 @@ class MsSyncApp(_qshot_core.Application):
 	def set_project(self, project):
 		pass
 
-	def execute_command(self, operation, args=None):
-		if operation == 'sync_to_project':
-			result = self.sync_to_project(args['filteredRows'])
-		if 'callback' in args:
-			args['callback'](result)
-
-	def sync_to_project(self, filteredRows):
-		tasklist = self.window.tasklist
-		result = tasklist.sync_to_project(filteredRowsHack=filteredRows)
+	def sync_to_project(self, filteredRows=None, callback=None):
+		result = self.tasklist.sync_to_project(filteredRowsHack=filteredRows)
+		if callback:
+			callback(result)
 		return result
 
 	def __slots(self): pass

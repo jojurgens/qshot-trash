@@ -25,7 +25,6 @@ import qshot.qt.widgets.checkBoxCombo2015 as checkBoxCombo2015
 import qshot.configg.gui as guiconfig
 import qshot.qt.qtwidgets as qtw
 import qshot.qt.widgets.pathWidget2 as pathWidget2
-from qshot.apps.history import TaskHistory
 import qshot.lib.debug
 import qshot.programs.msproject as msproject
 import msproject_sync
@@ -41,6 +40,7 @@ HISTORY_TAB = False
 class ChangeList(QtGui.QMainWindow):
 	_closed = QtCore.Signal()
 	signal_command = QtCore.Signal(str, object)
+	showMessages = True
 
 	def __init__(self, parent, app, standalone=True, lazy=False):
 		super(ChangeList, self).__init__(parent)
@@ -83,48 +83,16 @@ class ChangeList(QtGui.QMainWindow):
 		self.toolbar = ToolBar(self)
 		self.toolbar.load.connect(lambda: self.load())
 		self.toolbar.loadFilteredRows.connect(lambda: self.loadFilteredRows())
-
-
-##		butt1 = QtGui.QPushButton(' Update Ms Project')
-##		self._guiStuff['button_qs_to_ms'] = butt1
-##		butt1.setFixedWidth(150)
-##		butt1.setMinimumHeight(35)
-##		butt1.setStyleSheet(guiconfig.blueButton)
-##		butt1.setIcon(qicons.logos.MicrosoftProject.QIcon)
-##		butt1.clicked.connect(lambda: self.save('qs_to_ms'))
-##
-##
-##		butt2 = QtGui.QPushButton(' Update Qshot')
-##		self._guiStuff['button_ms_to_qs'] = butt2
-##		butt2.setFixedWidth(150)
-##		butt2.setMinimumHeight(40)
-##		butt2.setStyleSheet(guiconfig.blueButton)
-##		butt2.setIcon(qicons.launcher.film_clapper_black.QIcon)
-##		butt2.clicked.connect(lambda: self.save('ms_to_qs'))
-##		butt2.setEnabled(False)
-##
-##		self._guiStuff['buttonLayout'] = lay2 = QtGui.QHBoxLayout()
-##		lay2.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
-##		                               QtGui.QSizePolicy.Minimum))
-##
-##		import qshot.lib.debug as debug
-##		wingButton = debug.build_wing_button(self)
-##		reloadButton = debug.build_reload_button(self)
-##
-##		lay2.addWidget(wingButton)
-##		lay2.addWidget(reloadButton)
-##		lay2.addWidget(butt1)
-##		lay2.addWidget(butt2)
-
-
-##		font = QtGui.QFont()
-##		font.setPointSize(12)
-##		font.setWeight(50)
-##		font.setBold(True)
-
 		lay.addWidget(self.toolbar)
 
+		def signal_command(what, x):
+			if what=='sync_to_project':
+				self._sync_command(what, x)
+		self.grid.signal_command_view.connect(signal_command)
+		self.toolbar.signal_command.connect(signal_command)
+
 		if HISTORY_TAB:
+			from qshot.apps.history import TaskHistory
 			self.taskHistory = TaskHistory(self)
 			self.taskHistory.setSizePolicy(QtGui.QSizePolicy.Expanding,
 				                           QtGui.QSizePolicy.Expanding)
@@ -222,10 +190,6 @@ class ChangeList(QtGui.QMainWindow):
 		                       name = 'qshot_eventlog',
 		                       app_id = ['qshot', 'eventlog'],
 		                       columnConfig = columns)
-		def signal_command(what, x):
-			if what=='sync_to_project':
-				self.save(direction='qs_to_ms', **x)
-		self.grid.signal_command_view.connect(signal_command)
 
 	def load(self, *x):
 		what = self.toolbar.whatCombo.currentText()
@@ -235,8 +199,7 @@ class ChangeList(QtGui.QMainWindow):
 
 		project, entity_type = what.split(' ')
 
-		reload(msproject_sync)
-		if not qshot.DEV:
+		if qshot.DEV:
 			data = self.APP.load(entity_type, project, lazy=True)
 		else:
 			msg = ''
@@ -341,8 +304,11 @@ class ChangeList(QtGui.QMainWindow):
 		super(ChangeList, self).keyPressEvent(event)
 
 
-	def save(self, direction, selectedOnly=False):
-		if direction == 'qs_to_ms':
+	def _sync_command(self, direction, selectedOnly=False):
+		if direction == 'sync_to_qshot':
+			raise NotImplementedError('sync_to_qshot')
+
+		if direction == 'sync_to_project':
 			if selectedOnly:
 				message = ('This will update the currently open Microsoft Project\n'
 					       ' file with values from Qshot for the selected rows.\n\n'
@@ -355,31 +321,21 @@ class ChangeList(QtGui.QMainWindow):
 			message = ('This will update Qshot with values from the currently open '
 			           'Microsoft Project. Changes can NOT be undone. Are you sure you want to continue?')
 
-		reply = QtGui.QMessageBox.question(self, 'You sure about this?', message,
+		if self.showMessages:
+			reply = QtGui.QMessageBox.question(self, 'You sure about this?', message,
 	                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 	                        QtGui.QMessageBox.Yes)
-		if reply==QtGui.QMessageBox.No:
-			return
+			if reply==QtGui.QMessageBox.No:
+				return
 
 		tm = time.time()
 		if selectedOnly:
 			filteredRows = self.grid.selectedData()
 		else:
 			filteredRows = self.filteredRows()
-		self.signal_command.emit('sync_to_project', {'filteredRows':filteredRows,
-		                                             'callback': self._syncCallback})
-		#result = self.tasklist.sync_to_project(filteredRowsHack=filteredRows)
-		#tm = time.time()-tm
 
-		#message = 'Updated %i tasks in %i seconds' % (len(result), tm)
-
-		#QtGui.QMessageBox.information(self, "Happy Monkey",  result,
-		#                              QtGui.QMessageBox.Ok)
-		# self.load()
-
-	def show(self):
-		super(ChangeList, self).show()
-		self.raise_()
+		self.signal_command.emit(direction, {'filteredRows':filteredRows,
+		                                     'callback': self._syncCallback})
 
 	def _syncCallback(self, result):
 		msgBox = QtGui.QMessageBox(self)
@@ -393,11 +349,16 @@ class ChangeList(QtGui.QMainWindow):
 		msgBox.setDetailedText(pprint.pformat(result))
 		ret = msgBox.exec_()
 
+	def show(self):
+		super(ChangeList, self).show()
+		self.raise_()
+
 
 
 class ToolBar(QtGui.QWidget):
 	load = QtCore.Signal()
 	loadFilteredRows = QtCore.Signal()
+	signal_command = QtCore.Signal(str, object)
 
 	def __init__(self, parent):
 		super(ToolBar, self).__init__(parent)
@@ -449,27 +410,21 @@ class ToolBar(QtGui.QWidget):
 		layout.addItem(QtGui.QSpacerItem(10, 1, QtGui.QSizePolicy.Fixed,
 		                               QtGui.QSizePolicy.Minimum))
 
-##		self.filterBoxes = {}
-##		for direction, qs_key, ms_key, label, shortname in msproject_sync.SYNC_COLUMNS:
-##			cb = self.filterBoxes[qs_key] = _add_checkbox(label)
-##			layout.addWidget(cb)
-
 		self.f_text = QtGui.QLineEdit()
 		self.f_text.setFixedWidth(150)
 		self.f_text.setPlaceholderText('Filter Visible Rows')
+		self.f_text.setEnabled(False)
+		layout.addWidget(self.f_text)
+
 		self.b_search = QtGui.QPushButton('Filter')
 		self.b_search.setFixedWidth(50)
 		self.b_search.setToolTip('Search task name/values')
 		self.b_search.clicked.connect(self.loadFilteredRows)
-		self.f_text.setEnabled(False)
 		self.b_search.setEnabled(False)
-		layout.addWidget(self.f_text)
 		layout.addWidget(self.b_search)
 
 		layout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 		                                 QtGui.QSizePolicy.Minimum))
-
-
 
 		butt1 = QtGui.QPushButton(' Update Ms Project')
 		setTip(butt1, _TIPS.sync_to_ms)
@@ -477,7 +432,8 @@ class ToolBar(QtGui.QWidget):
 		butt1.setMinimumHeight(35)
 		butt1.setStyleSheet(guiconfig.blueButton)
 		butt1.setIcon(qicons.logos.MicrosoftProject.QIcon)
-		butt1.clicked.connect(lambda: self.save('qs_to_ms'))
+		butt1.clicked.connect(lambda: self.signal_command.emit('sync_to_project',
+		                                                       {'selectedOnly':False}))
 		self._guiStuff['button_qs_to_ms'] = butt1
 
 
@@ -504,9 +460,6 @@ class ToolBar(QtGui.QWidget):
 
 		layout.addWidget(butt1)
 		layout.addWidget(butt2)
-			#layout.addLayout(;la)
-
-
 
 		import database_config
 		if database_config.mysql_test_database:
@@ -514,11 +467,6 @@ class ToolBar(QtGui.QWidget):
 			label.setStyleSheet('color: orange')
 			layout.addWidget(label)
 
-##	def _add_checkbox(self, label, checked=True):
-##		cb = QtGui.QCheckBox(label+'  ')
-##		cb.clicked.connect(self._loadFilteredRows)
-##		cb.setChecked(checked)
-##		return cb
 
 class _TIPS:
 	sync_to_ms   = ("Sync all visible rows <i>from</i> Qshot <i>to</i> Ms Project.\n"

@@ -1,26 +1,26 @@
-### -*- coding: utf-8-*-
-##"""
-##**Project VBA reference:**
-##https://msdn.microsoft.com/en-us/library/office/ee861523.aspx
-##
-##**Application**
-##https://msdn.microsoft.com/en-us/library/office/ff865152.aspx
-##
-##**Task**:
-##https://msdn.microsoft.com/en-us/library/office/ff866495.aspx
-##"""
-##from __future__ import division
-### ------------------------------------------------------------------------------
-### set sys.path
-##import os,sys,imp
-##x = os.path.dirname(__file__)
-##while os.path.basename(x) != 'qshot':
-##	x = os.path.dirname(x)
-##startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-##startup.startup()
-##del(imp, startup)
-### ------------------------------------------------------------------------------
-##
+# -*- coding: utf-8-*-
+"""
+**Project VBA reference:**
+https://msdn.microsoft.com/en-us/library/office/ee861523.aspx
+
+**Application**
+https://msdn.microsoft.com/en-us/library/office/ff865152.aspx
+
+**Task**:
+https://msdn.microsoft.com/en-us/library/office/ff866495.aspx
+"""
+from __future__ import division
+# ------------------------------------------------------------------------------
+# set sys.path
+import os,sys,imp
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+startup.startup()
+del(imp, startup)
+# ------------------------------------------------------------------------------
+
 SYNC_COLUMNS = [
     # direction  qshot         ms key         label    shortlabel
     #('both',     'bid_days',   'Number1',      'Bid Days',      'bid'),
@@ -41,622 +41,608 @@ SYNC_COLUMNS = [
     #('to_ms',    asset_type     'Type'),
     #('to_ms',    'step',       'Step'),
 ]
-##SKIP_EMPTY = True
-##
-##VERBOSITY = 1
-##SKIP_INACTIVE = True
-##SAVEPOINTS = r'S:\pipeline\qscripts\savepoints'
-##KNUTSEN = False
-##
-##import time
-##import datetime as dt
-##from qshot import Path, sdict, odict, LoggedInUser
-##LoggedInUser.set_user('MsProject')
-##
-##import qshot.api as api
-##from qshot.api._base import resolve_entity
-##import qshot.programs.msproject as msproject
-##
-### ------------------------------------------------------------------------------
-##
-##from qshot.sql.model import Task, User
-####import qshot.sql.events
-####qshot.sql.events.NO_EVENTS = False
-##
-##def query_callback(statement_str, statement, parameters, result):
-##	statement_str
-##
-####import qshot.sql.session
-####qshot.sql.session.ECHO = True
-####QUERIES = qshot.sql.session.QUERIES
-####qshot.sql.session.QUERY_CALLBACK = query_callback
-##
-### ------------------------------------------------------------------------------
-####TEXT_FIELDS = {
-####    'QshotName': 'Text26'
-####}
-##
-###def _get_users():
+SKIP_EMPTY = True
+
+VERBOSITY = 1
+SKIP_INACTIVE = True
+SAVEPOINTS = r'S:\pipeline\qscripts\savepoints'
+KNUTSEN = False
+
+import time
+import datetime as dt
+from qshot import Path, sdict, odict, LoggedInUser
+LoggedInUser.set_user('MsProject')
+
+###import qshot.api as api
+###from qshot.api._base import resolve_entity
 ##users = api.find('User', [['ms_project_name','is_not','']])
 ##users_by_ms_name = users.to_dict('ms_project_name')
 ##users_by_shortname = users.to_dict('shortname')
+
+import qshot.programs.msproject as msproject
+
+# ------------------------------------------------------------------------------
+
+##import qshot.sql.events
+##qshot.sql.events.NO_EVENTS = False
+
+def query_callback(statement_str, statement, parameters, result):
+	statement_str
+
+##import qshot.sql.session
+##qshot.sql.session.ECHO = True
+##QUERIES = qshot.sql.session.QUERIES
+##qshot.sql.session.QUERY_CALLBACK = query_callback
+
+# ------------------------------------------------------------------------------
+##TEXT_FIELDS = {
+##    'QshotName': 'Text26'
+##}
+
+#def _get_users():
+
+class TaskList(object):
+	"""Fetches tasks from MsProject and Qshot and matches them"""
+	def __init__(self, entity_type, projectname, lazy=False, date_format=None,
+	             verbosity=1, start_time=None, MEGA=None):
+		self.entity_type = entity_type
+		self.projectname = projectname
+		self.APP = MEGA
+		self.date_format = date_format
+		self.verbosity = 5
+		self.start_time = start_time
+		self._app = None
+		self._ms_project_file = None
+
+		if not lazy:
+			self.connect()
+			self.main()
+
+
+	def connect(self):
+		self._app, self._ms_project_file = msproject.connect(self.verbosity, self.start_time)
+
+
+	def main(self):
+		"""
+		* Call ``get_ms_tasks()`` to get tasks from MsProject
+		* Call ``get_qshot_tasks()`` to get database records for tasks and users from qshot
+		* Call ``match_tasks()`` to find matches between the two, orphan Qshot tasks and orphan Ms tasks
+
+		This method is called automatically by ``__init__`` unless ``lazy`` is False"""
+		if not self._app:
+			self.connect()
+
+		# get tasks from MsProject
+		self.ms_tasks = self.get_ms_tasks()
+
+		# get database records for tasks and users from qshot
+		self.db_users, self.db_tasks = self.APP.get_qshot_tasks(self.entity_type, self.projectname)
+
+		# match up with task records
+		self.matches, self.orphans_ms, self.orphans_db = self.match_tasks()
+		self
+##		# not in use yet
+##		self.orphans_db_by_step = {}
+##		self.orphans_ms_by_step = {}
+##		self.orphans_db_xomt = dict((t.code, t) for t in self.orphans_db.values() if t.status!='omt')
+##		self.orphans_db_xomt_usr = dict(((t.code,t.usernames), t) for t in self.orphans_db.values() if t.status!='omt')
+##		for code, task in self.orphans_db.items():
+##			self.orphans_db_by_step.setdefault(task.step, [])
+##			if task.status!='omt':# or task.asset.type==1:
+##				self.orphans_db_by_step[task.step].append(task.code)
+##		for code, task in self.orphans_ms.items():
+##			self.orphans_ms_by_step.setdefault(task.step, [])
+##			self.orphans_ms_by_step[task.step].append(code)
+
+	def get_ms_tasks(self, filtered=True, skip_inactive=SKIP_INACTIVE):
+
+		tm = time.time()
+		self.log(1, 'Find Ms tasks')
+		ms_tasks = {}
+		if filtered:
+			# Project loop through filtered tasks
+			# http://answers.microsoft.com/en-us/msoffice/forum/msoffice_project-mso_winother/project-loop-through-filtered-tasks/a364cd55-0b16-4f8c-bc1a-9b6192c96179
+			skip_inactive = False
+			self._app.SelectAll()
+			tasks = [x for x in self._app.ActiveSelection.Tasks]
+		else:
+			tasks = self._ms_project_file.Tasks
+		#print [(t.Name, t.Text3, t.ResourceNames) for t in tasks]
+		ROW_RANGE = (200, 300)
+		ROW_RANGE = None
+		for i,obj in enumerate(tasks):
+			# t is a COMObject/CDispatch object
+			if ROW_RANGE and i < ROW_RANGE[0]+1:
+				continue
+			if ROW_RANGE and i > ROW_RANGE[1]-2:
+				ROW_RANGE
+				break
+			if not obj:
+				print 'task is None'
+				continue
+			if skip_inactive and not obj.Active:
+				continue
+
+			mstask = msproject.MsTask(obj)
+			ms_tasks[mstask.task_id] = mstask
+
+		message = 'Found %i Ms tasks in %s seconds' % (len(ms_tasks), round(time.time()-tm, 1))
+		self.log(1, message)
+##		self.get_all_shitfuckers(ms_tasks)
+		return ms_tasks
+
+##	def get_all_shitfuckers(self, tasks):
+##		for t in tasks.values():
+##			name = t.obj.Name + '_' + t.obj.Text4
+##			for c in COLUMNS:
+##				print name, c, ' - ', getattr(t.obj, c)
+
+
+
+	def log(self, level, message):
+		msproject._log('', 1, message, self.verbosity, self.start_time, -4)
+
+
+	def match_tasks(self):
+		self.log(2, 'match_tasks')
+		UPDATES = []
+		orphans_ms = {}
+		orphans_db = {}
+		matches = {}
+		tm = time.time()
+
+		i = 0
+
+		for i, (task_id, ms_task) in enumerate(self.ms_tasks.items()):
+			if self.entity_type=='Shot':
+				#raise NotImplementedError('shot')
+				if '(' in ms_task.entity:
+					shotnames = []
+					##print id(shotnames)
+					shotnames = resolve_shot_range(ms_task.entity, None, shotnames)
+					##print id(shotnames)
+
+					db_tasks = []
+					ms_task.SEQUENCE_SHOT_TASKS = []
+					for t in self.db_tasks.values():
+						task_shotname = t.code[:13]
+						if task_shotname in shotnames and t.step==ms_task.step:
+							#print '#', ms_task.entity,  t.code
+							db_tasks.append(t)
+					ms_task.SEQUENCE_SHOT_TASKS = sorted(db_tasks, key=lambda x: x['code'])
+					for qs_task in db_tasks:
+						qs_task.ms_tasks = ms_task
+						matches[qs_task.code] = (ms_task, qs_task)
+
+				else:
+					# get all shot tasks for current sequence
+					db_tasks = []
+					for t in self.db_tasks.values():
+						if t.code.startswith(ms_task.entity) and t.step==ms_task.step:
+							db_tasks.append(t)
+					ms_task.SEQUENCE_SHOT_TASKS = sorted(db_tasks, key=lambda x: x['code'])
+					for qs_task in db_tasks:
+						qs_task.ms_tasks = ms_task
+						matches[qs_task.code] = (ms_task, qs_task)
+			else:
+				#if '5003s' in ms_task.Name:
+				#	print '    skip shot', ms_task.Name
+				#	continue
+				qs_task = self.db_tasks.get(task_id)
+
+				if qs_task:
+					ms_task.qs_task = qs_task
+					qs_task.ms_task = ms_task
+					matches[task_id] = (ms_task, qs_task)
+				else:
+					ms_task.qs_task = None
+					orphans_ms[task_id] = ms_task
+
+			for t in self.db_tasks.values():
+				if not hasattr(t, 'ms_task'):
+					orphans_db[t.code] = t
+
+			if i%10 == 0:
+				self.log(3, 'Matched %i of %i Ms tasks' % (i, len(self.ms_tasks)))
+
+		message = 'Found %i matches, %s ms orphans, %i db orphans in %s seconds'\
+		    % (len(matches), len(orphans_ms), len(orphans_db), round(time.time()-tm, 1))
+
+		self.log(2, message)
+		return matches, orphans_ms, orphans_db
+
+
+
+class MsToQshot(TaskList):
+	def diff(self):
+
+		self.changes = []
+		self._different = dict((x[1],{}) for x in SYNC_COLUMNS)
+		self._same = dict((x[1],{}) for x in SYNC_COLUMNS)
+
+		if self.entity_type == 'Shot':
+			for ms_task in self.ms_tasks.values():
+				if not hasattr(ms_task, 'SEQUENCE_SHOT_TASKS'):
+					continue
+				for qs_task in ms_task.SEQUENCE_SHOT_TASKS:
+					#print ms_task.code, ms_task.ResourceNames, '---', qs_task.code, qs_task.usernames, qs_task.step
+
+					SOME_FUCKED_UP_EVENTS_BUG = [
+						qs_task.start_date, qs_task.due_date, qs_task.usernames]
+					self._do_attr('ms>db', ms_task, 'Start',          qs_task, 'start_date')
+					self._do_attr('ms>db', ms_task, 'Finish',         qs_task, 'due_date')
+					self._do_attr('ms>db', ms_task, 'ResourceNames',  qs_task, 'users')
+					self._do_attr('ms>db', ms_task, 'Work',           qs_task, 'duration')
+
+		else:
+			for task_id, (ms_task, qs_task) in self.matches.items():
+				# task_id = self.matches.keys()[0]; ms_task, qs_task =self.matches[task_id]
+				SOME_FUCKED_UP_EVENTS_BUG = [
+					qs_task.start_date, qs_task.due_date, qs_task.usernames]
+				for direction, qs_key, ms_key, x, xx in SYNC_COLUMNS:
+					self._do_attr(direction, ms_task, ms_key,       qs_task, qs_key)
+##				self._do_attr('ms>db', ms_task, 'Priority',       qs_task, 'priority')Asset-ID
 ##
-##class TaskList(object):
-##	"""Fetches tasks from MsProject and Qshot and matches them"""
-##	def __init__(self, entity_type, projectname, lazy=False, date_format=None,
-##	             verbosity=1, start_time=None):
-##		self.entity_type = entity_type
-##		self.projectname = projectname
-##		self.date_format = date_format
-##		self.verbosity = 5
-##		self.start_time = start_time
-##		self._app = None
-##		self._ms_project_file = None
-##
-##		if not lazy:
-##			self.connect()
-##			self.main()
-##
-##
-##	def connect(self):
-##		self._app, self._ms_project_file = msproject.connect(self.verbosity, self.start_time)
-##
-##
-##	def main(self):
-##		"""
-##		* Call ``get_ms_tasks()`` to get tasks from MsProject
-##		* Call ``get_db_records()`` to get database records for tasks and users from qshot
-##		* Call ``match_tasks()`` to find matches between the two, orphan Qshot tasks and orphan Ms tasks
-##
-##		This method is called automatically by ``__init__`` unless ``lazy`` is False"""
-##		if not self._app:
-##			self.connect()
-##
-##		# get tasks from MsProject
-##		self.ms_tasks = self.get_ms_tasks()
-##
-##		# get database records for tasks and users from qshot
-##		self.db_users, self.db_tasks = self.get_db_records(self.entity_type, self.projectname)
-##
-##		# match up with task records
-##		self.matches, self.orphans_ms, self.orphans_db = self.match_tasks()
-##		self
-####		# not in use yet
-####		self.orphans_db_by_step = {}
-####		self.orphans_ms_by_step = {}
-####		self.orphans_db_xomt = dict((t.code, t) for t in self.orphans_db.values() if t.status!='omt')
-####		self.orphans_db_xomt_usr = dict(((t.code,t.usernames), t) for t in self.orphans_db.values() if t.status!='omt')
-####		for code, task in self.orphans_db.items():
-####			self.orphans_db_by_step.setdefault(task.step, [])
-####			if task.status!='omt':# or task.asset.type==1:
-####				self.orphans_db_by_step[task.step].append(task.code)
-####		for code, task in self.orphans_ms.items():
-####			self.orphans_ms_by_step.setdefault(task.step, [])
-####			self.orphans_ms_by_step[task.step].append(code)
-##
-##	def get_ms_tasks(self, filtered=True, skip_inactive=SKIP_INACTIVE):
-##
-##		tm = time.time()
-##		self.log(1, 'Find Ms tasks')
-##		ms_tasks = {}
-##		if filtered:
-##			# Project loop through filtered tasks
-##			# http://answers.microsoft.com/en-us/msoffice/forum/msoffice_project-mso_winother/project-loop-through-filtered-tasks/a364cd55-0b16-4f8c-bc1a-9b6192c96179
-##			skip_inactive = False
-##			self._app.SelectAll()
-##			tasks = [x for x in self._app.ActiveSelection.Tasks]
-##		else:
-##			tasks = self._ms_project_file.Tasks
-##		#print [(t.Name, t.Text3, t.ResourceNames) for t in tasks]
-##		ROW_RANGE = (200, 300)
-##		ROW_RANGE = None
-##		for i,obj in enumerate(tasks):
-##			# t is a COMObject/CDispatch object
-##			if ROW_RANGE and i < ROW_RANGE[0]+1:
-##				continue
-##			if ROW_RANGE and i > ROW_RANGE[1]-2:
-##				ROW_RANGE
-##				break
-##			if not obj:
-##				print 'task is None'
-##				continue
-##			if skip_inactive and not obj.Active:
-##				continue
-##
-##			mstask = msproject.MsTask(obj)
-##			ms_tasks[mstask.task_id] = mstask
-##
-##		message = 'Found %i Ms tasks in %s seconds' % (len(ms_tasks), round(time.time()-tm, 1))
-##		self.log(1, message)
-####		self.get_all_shitfuckers(ms_tasks)
-##		return ms_tasks
-##
-####	def get_all_shitfuckers(self, tasks):
-####		for t in tasks.values():
-####			name = t.obj.Name + '_' + t.obj.Text4
-####			for c in COLUMNS:
-####				print name, c, ' - ', getattr(t.obj, c)
-##
-##
-##
-##	def log(self, level, message):
-##		msproject._log('', 1, message, self.verbosity, self.start_time, -4)
-##
-##
-##	def get_db_records(self, entity_type, projectname):
-##		tm = time.time()
-##		self.log(1, 'Find Qshot tasks')
-##		task_ids = self.ms_tasks.keys()
-##		db_tasks = Task.find(Task.id.in_(task_ids),
-##		                     joinedload = ['users'],#,'asset'],
-##		                     precommit = False)
-##		db_tasks = dict((t.id, t) for t in db_tasks)
-##		db_tasks = sdict(db_tasks)
-##		db_users = [] # dict((usr.name, usr) for usr in User.find(precommit=False))
-##		message = 'Found %i Qshot tasks/%i users in %s seconds' % (len(db_tasks), len(db_users), round(time.time()-tm, 1))
-##		self.log(1, message)
-##		return db_users, db_tasks
-##
-##
-##	def match_tasks(self):
-##		self.log(2, 'match_tasks')
-##		UPDATES = []
-##		orphans_ms = {}
-##		orphans_db = {}
-##		matches = {}
-##		tm = time.time()
-##
-##		i = 0
-##
-##		for i, (task_id, ms_task) in enumerate(self.ms_tasks.items()):
-##			if self.entity_type=='Shot':
-##				#raise NotImplementedError('shot')
-##				if '(' in ms_task.entity:
-##					shotnames = []
-##					##print id(shotnames)
-##					shotnames = resolve_shot_range(ms_task.entity, None, shotnames)
-##					##print id(shotnames)
-##
-##					db_tasks = []
-##					ms_task.SEQUENCE_SHOT_TASKS = []
-##					for t in self.db_tasks.values():
-##						task_shotname = t.code[:13]
-##						if task_shotname in shotnames and t.step==ms_task.step:
-##							#print '#', ms_task.entity,  t.code
-##							db_tasks.append(t)
-##					ms_task.SEQUENCE_SHOT_TASKS = sorted(db_tasks, key=lambda x: x['code'])
-##					for qs_task in db_tasks:
-##						qs_task.ms_tasks = ms_task
-##						matches[qs_task.code] = (ms_task, qs_task)
-##
-##				else:
-##					# get all shot tasks for current sequence
-##					db_tasks = []
-##					for t in self.db_tasks.values():
-##						if t.code.startswith(ms_task.entity) and t.step==ms_task.step:
-##							db_tasks.append(t)
-##					ms_task.SEQUENCE_SHOT_TASKS = sorted(db_tasks, key=lambda x: x['code'])
-##					for qs_task in db_tasks:
-##						qs_task.ms_tasks = ms_task
-##						matches[qs_task.code] = (ms_task, qs_task)
-##			else:
-##				#if '5003s' in ms_task.Name:
-##				#	print '    skip shot', ms_task.Name
-##				#	continue
-##				qs_task = self.db_tasks.get(task_id)
-##
-##				if qs_task:
-##					ms_task.qs_task = qs_task
-##					qs_task.ms_task = ms_task
-##					matches[task_id] = (ms_task, qs_task)
-##				else:
-##					ms_task.qs_task = None
-##					orphans_ms[task_id] = ms_task
-##
-##			for t in self.db_tasks.values():
-##				if not hasattr(t, 'ms_task'):
-##					orphans_db[t.code] = t
+##				self._do_attr('ms>db', ms_task, 'Start',          qs_task, 'start_date')
+##				self._do_attr('ms>db', ms_task, 'Finish',         qs_task, 'due_date')
+##				self._do_attr('ms>db', ms_task, 'ResourceNames',  qs_task, 'users')
+##				self._do_attr('ms>db', ms_task, 'Work',           qs_task, 'duration')
+
+				### set duration
+				##start = dt.datetime.strptime(ms_task['Start'], DATE_FORMAT)
+				##end   = dt.datetime.strptime(ms_task['End'], DATE_FORMAT)
+				##duration =  (end - start).seconds / 60.0 / 60.0
+				##prinxt ms_task['Title'], ms_task['Effort'], duration
+				##
+				##if duration != qs_task.duration:
+				##	self.changes.append({'qs_task': qs_task,
+				##                    'omni_ms_task': ms_task,
+				##                    'direction': 'ms>db',
+				##                    'ms_task_name': ms_task['Title'],
+				##                    'ms_key': 'Effort',
+				##                    'qs_key': 'duration',
+				##                    'old_value': qs_task.duration,
+				##                    'new_value': duration
+				##                    })
+		self.changes = sorted(self.changes, key=lambda x: x['qshot_task_name'])
+		for i, change in enumerate(self.changes):
+			change[i] = i
+##		for c in self.changes:
+##			print c['ms_task'].code, c['qs_task'].code
+
+
+	def _do_attr(self, direction, ms_task, ms_key, qs_task, qs_key):
+		direction = 'to_ms'
+		STRIP_IF_OTHER_SIDE_EMPTY = True
+
+		if qs_key == 'users':
+			raise Exception("qs_key == 'users'")
+
+		if qs_key=='bid/adjust':
+			bid = qs_task.bid_days or 0
+			adj = qs_task.days_adjust or 0
+			qs_value = bid + adj
+		else:
+			qs_value = qs_task[qs_key]#
+
+		#if ms_key=='Work':
+		#	ms_value = ms_task.work_days
+		#else:
+		ms_value     = ms_task[ms_key]
+		ms_value_old = ms_value
+
+
+		if ms_value in (0, '') and qs_value==None:
+			#self._same[qs_key][qs_task.code] = (ms_value, qs_value)
+			return
+
+##		if ms_value == '':
+##			ms_value = None
+
+		if qs_value in (None, '') and SKIP_EMPTY:
+			return
+		if qs_key=='prority' and qs_value == 0 and SKIP_EMPTY:
+			return
+
+		if qs_value == ms_value\
+		   or (ms_value=='' and qs_value==None)\
+		   or (ms_value==None and qs_value==''):
+			self._same[qs_key][qs_task.code] = (ms_value, qs_value)
+			return
+
+		# compare dates regardless of timezone haaaaack
+		if isinstance(qs_value, dt.datetime) or isinstance(ms_value, dt.datetime):
+			if isinstance(qs_value, dt.datetime):
+				qs_value = qs_value.strftime('%Y-%m-%d %H:%M:%S')
+
+			if isinstance(ms_value, dt.datetime):
+				ms_value = ms_value.strftime('%Y-%m-%d %H:%M:%S')
+
+		elif qs_key == 'usernames':
+			if ms_value=='False':
+				ms_value = ''
+			user = self._sync_users(direction, ms_value, qs_task, qs_value)
+			if isinstance(user, int):
+				return
+			else:
+				ms_value = user
+		else:
+			ms_value = qs_value
+
+
+##		# hackadoodledey
+##		if ms_value==u'Morten Øverlie':
+##			raise Exception('Morten Overlie')
+##		if ms_value==u'Øyvind Tangseth':
+##			raise Exception('Oyvind Tangseth')
+
+		if ms_value	== ms_value_old:
+			return
+
+		if ms_key in ('ActualWork', 'RemainingWork', 'Work')\
+		   and ms_value_old == self.days_to_minutes(ms_value):
+			return
+
+
+		self._different[qs_key][qs_task.code] = (ms_value, qs_value)
+		change =  {'atttribute': '%s %s > %s' % (ms_task.Name,ms_key,qs_key),
+		           'entity_type': 'MsSyncEntry',
+		           'ms_task_name': ms_task.Name,
+		           'ms_task_id': ms_task.task_id,
+		           'qshot_task_name': qs_task.code,
+		           'qshot_task_id': qs_task.id,
+	               'direction':     direction,
+		           'step':          qs_task.step,
+		           'qs_task':       qs_task,
+	               'ms_task':       ms_task,
+	               'ms_key':        ms_key,
+	               'qs_key':        qs_key,
+		           'qs_value':      qs_value,
+		           'ms_value':      ms_value,
+		           'ms_value_old':  ms_value_old,
+		           'comment':   ''}
+
+		if ms_key in ('ActualWork', 'RemainingWork', 'Work'):
+			change['ms_value_old'] = round(ms_value_old / 60 / 7.5, 2)
+
+		change = ChangeEntry(**change)
+		self.changes.append(change)
+
+
+	def _sync_users(self, direction, ms_value, qs_task, qs_value):
+		if direction=='to_ms':
+			if ',' in ms_value:
+				print("ERROR: Multiple users not supported ('%s' on task '%s')" % (ms_value, qs_task.code))
+				return 1
+
+			if not qs_value:
+				if SKIP_EMPTY and ms_value != '':
+					return ''
+				else:
+					return 2
+			else:
+				db_user = self.APP.get_qshot_users('by_shortname')
+
+				if db_user:
+					if ms_value == db_user.ms_project_name:
+						return 3
+					else:
+						return db_user.ms_project_name
+				else:
+					print 'MISSING USER', ms_value
+					return 4
+
+
+	def savepoint(self):
+		try:
+			pickleable = []
+			for change in self.changes:
+				entry = change.copy()
+				del(entry['comment'])
+				entry['qs_task'] = entry['qs_task'].id
+				entry['ms_task'] = entry['ms_task'].get('Guid')
+				pickleable.append(entry)
+			import pprint
+			fullname = Path(self._ms_project_file.FullName)
+			modified = fullname.modified().format('%Y-%m-%d_%H.%M.%S')
+			savepoint = Path(fullname.parent, 'savepoints',
+			                 fullname.stem + '_' + modified + '.py')
+			savepoint.write('import datetime\n\nTASKS = '+pprint.pformat(pickleable))
+			print savepoint
+		except Exception as err:
+			print 'SAVEPOINT ERROR', err
+
+	def days_to_minutes(self, days):
+		if not days:
+			return 0
+		return days * 60 * 7.5
+
+
+	def sync_to_project(self, columns=None, filteredRowsHack=None):
+		tm = time.time()
+		import qshot.api as api
+		print r"""
+  .-.     .-.     .-.     .-.     .-.     .-.     .-.     .-.     .-.     .-.
+Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing  \
+'     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `
+"""
+		columns = columns or [x[1] for x in SYNC_COLUMNS]
+		taskchanges = odict()
+		TASKS = []
+		self.savepoint()
+		daterstr = dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')
+
+		changes_by_task = dict((x[1], []) for x in SYNC_COLUMNS)
+		changes_by_task['all'] = []
+		for entry in filteredRowsHack:
+			#if entry['qs_key'] not in columns:
+			#	continue
+##			entry2 = entry.copy()
+##			if entry2['ms_key'] in ('ActualWork', 'RemainingWork', 'Work'):
+##				entry2['ms_value_old'] = round(entry2['ms_value_old'] / 60 / 7.5, 2)
+##				#if entry2['ms_value'] is not None:
+##				#	entry2['ms_value'] = round(entry2['ms_value'] / 60 / 7.5, 2)
+##				#entry['ms_value_old'] = self.days_to_minutes(entry['ms_value_old'])
+			changes_by_task['all'].append(
+		        '{qshot_task_name} - {qs_key}: {ms_value_old} > {ms_value}'.format(**entry))
+			changes_by_task[entry['qs_key']].append(changes_by_task['all'][-1])
+
+		self._print_changes(changes_by_task)
+
+		for i, entry in enumerate(filteredRowsHack):
+			ms_task, ms_key, ms_value = entry['ms_task'], entry['ms_key'], entry['ms_value']
+			if ms_key=='Work':
+##				ms_value = entry['qs_task'].bid_days + entry['qs_task'].days_adjust
+				ms_task.obj.Text10 = 'work:'+str(ms_value)
+			if ms_key=='RemainingWork':
+				ms_task.obj.Text11 = 'remaining:'+str(ms_value)
+##			if ms_key == 'ResourceNames':
+##				qs_value
+			if ms_key in ('ActualWork', 'RemainingWork', 'Work'):
+				ms_value = self.days_to_minutes(ms_value)
+			setattr(ms_task.obj, ms_key, ms_value)
+
+		return changes_by_task
+
+			#pikk = ms_task.obj.ActualWork
+			#ms_task.obj.__setattr__('ActualWork', 3600)
+			#getattr(ms_task, entry[ms_key], qs_value)
+##			#for entry in task:
+##			if entry['ms_key'] == 'Act':
+##				ms_task.Work = entry['qs_value']
+##				ms_task.obj.Text11 = daterstr
+##				ms_task.obj.Text10 = text
 ##
 ##			if i%10 == 0:
-##				self.log(3, 'Matched %i of %i Ms tasks' % (i, len(self.ms_tasks)))
+##				self.log(3, 'Matched %i of %i properties' % (i+1, len(self.changes)))
 ##
-##		message = 'Found %i matches, %s ms orphans, %i db orphans in %s seconds'\
-##		    % (len(matches), len(orphans_ms), len(orphans_db), round(time.time()-tm, 1))
-##
-##		self.log(2, message)
-##		return matches, orphans_ms, orphans_db
-##
-##
-##
-##class MsToQshot(TaskList):
-##	def diff(self):
-##
-##		self.changes = []
-##		self._different = dict((x[1],{}) for x in SYNC_COLUMNS)
-##		self._same = dict((x[1],{}) for x in SYNC_COLUMNS)
-##
-##		if self.entity_type == 'Shot':
-##			for ms_task in self.ms_tasks.values():
-##				if not hasattr(ms_task, 'SEQUENCE_SHOT_TASKS'):
-##					continue
-##				for qs_task in ms_task.SEQUENCE_SHOT_TASKS:
-##					#print ms_task.code, ms_task.ResourceNames, '---', qs_task.code, qs_task.usernames, qs_task.step
-##
-##					SOME_FUCKED_UP_EVENTS_BUG = [
-##						qs_task.start_date, qs_task.due_date, qs_task.usernames]
-##					self._do_attr('ms>db', ms_task, 'Start',          qs_task, 'start_date')
-##					self._do_attr('ms>db', ms_task, 'Finish',         qs_task, 'due_date')
-##					self._do_attr('ms>db', ms_task, 'ResourceNames',  qs_task, 'users')
-##					self._do_attr('ms>db', ms_task, 'Work',           qs_task, 'duration')
-##
-##		else:
-##			for task_id, (ms_task, qs_task) in self.matches.items():
-##				# task_id = self.matches.keys()[0]; ms_task, qs_task =self.matches[task_id]
-##				SOME_FUCKED_UP_EVENTS_BUG = [
-##					qs_task.start_date, qs_task.due_date, qs_task.usernames]
-##				for direction, qs_key, ms_key, x, xx in SYNC_COLUMNS:
-##					self._do_attr(direction, ms_task, ms_key,       qs_task, qs_key)
-####				self._do_attr('ms>db', ms_task, 'Priority',       qs_task, 'priority')Asset-ID
+####				key = entry['qs_key']
+####				value = entry['new_value']
+####				if key=='users':
+####					key = 'artist'
+####					if not value:
+####						value = []
+####					else:
+####						value = value
 ####
-####				self._do_attr('ms>db', ms_task, 'Start',          qs_task, 'start_date')
-####				self._do_attr('ms>db', ms_task, 'Finish',         qs_task, 'due_date')
-####				self._do_attr('ms>db', ms_task, 'ResourceNames',  qs_task, 'users')
-####				self._do_attr('ms>db', ms_task, 'Work',           qs_task, 'duration')
-##
-##				### set duration
-##				##start = dt.datetime.strptime(ms_task['Start'], DATE_FORMAT)
-##				##end   = dt.datetime.strptime(ms_task['End'], DATE_FORMAT)
-##				##duration =  (end - start).seconds / 60.0 / 60.0
-##				##prinxt ms_task['Title'], ms_task['Effort'], duration
-##				##
-##				##if duration != qs_task.duration:
-##				##	self.changes.append({'qs_task': qs_task,
-##				##                    'omni_ms_task': ms_task,
-##				##                    'direction': 'ms>db',
-##				##                    'ms_task_name': ms_task['Title'],
-##				##                    'ms_key': 'Effort',
-##				##                    'qs_key': 'duration',
-##				##                    'old_value': qs_task.duration,
-##				##                    'new_value': duration
-##				##                    })
-##		self.changes = sorted(self.changes, key=lambda x: x['qshot_task_name'])
-##		for i, change in enumerate(self.changes):
-##			change[i] = i
-####		for c in self.changes:
-####			print c['ms_task'].code, c['qs_task'].code
-##
-##
-##	def _do_attr(self, direction, ms_task, ms_key, qs_task, qs_key):
-##		direction = 'to_ms'
-##		STRIP_IF_OTHER_SIDE_EMPTY = True
-##
-##		if qs_key == 'users':
-##			raise Exception("qs_key == 'users'")
-##
-##		if qs_key=='bid/adjust':
-##			bid = qs_task.bid_days or 0
-##			adj = qs_task.days_adjust or 0
-##			qs_value = bid + adj
-##		else:
-##			qs_value = qs_task[qs_key]#
-##
-##		#if ms_key=='Work':
-##		#	ms_value = ms_task.work_days
-##		#else:
-##		ms_value     = ms_task[ms_key]
-##		ms_value_old = ms_value
-##
-##
-##		if ms_value in (0, '') and qs_value==None:
-##			#self._same[qs_key][qs_task.code] = (ms_value, qs_value)
-##			return
-##
-####		if ms_value == '':
-####			ms_value = None
-##
-##		if qs_value in (None, '') and SKIP_EMPTY:
-##			return
-##		if qs_key=='prority' and qs_value == 0 and SKIP_EMPTY:
-##			return
-##
-##		if qs_value == ms_value\
-##		   or (ms_value=='' and qs_value==None)\
-##		   or (ms_value==None and qs_value==''):
-##			self._same[qs_key][qs_task.code] = (ms_value, qs_value)
-##			return
-##
-##		# compare dates regardless of timezone haaaaack
-##		if isinstance(qs_value, dt.datetime) or isinstance(ms_value, dt.datetime):
-##			if isinstance(qs_value, dt.datetime):
-##				qs_value = qs_value.strftime('%Y-%m-%d %H:%M:%S')
-##
-##			if isinstance(ms_value, dt.datetime):
-##				ms_value = ms_value.strftime('%Y-%m-%d %H:%M:%S')
-##
-##		elif qs_key == 'usernames':
-##			if ms_value=='False':
-##				ms_value = ''
-##			user = self._sync_users(direction, ms_value, qs_task, qs_value)
-##			if isinstance(user, int):
-##				return
-##			else:
-##				ms_value = user
-##		else:
-##			ms_value = qs_value
-##
-##
-####		# hackadoodledey
-####		if ms_value==u'Morten Øverlie':
-####			raise Exception('Morten Overlie')
-####		if ms_value==u'Øyvind Tangseth':
-####			raise Exception('Oyvind Tangseth')
-##
-##		if ms_value	== ms_value_old:
-##			return
-##
-##		if ms_key in ('ActualWork', 'RemainingWork', 'Work')\
-##		   and ms_value_old == self.days_to_minutes(ms_value):
-##			return
-##
-##
-##		self._different[qs_key][qs_task.code] = (ms_value, qs_value)
-##		change =  {'atttribute': '%s %s > %s' % (ms_task.Name,ms_key,qs_key),
-##		           'entity_type': 'MsSyncEntry',
-##		           'ms_task_name': ms_task.Name,
-##		           'ms_task_id': ms_task.task_id,
-##		           'qshot_task_name': qs_task.code,
-##		           'qshot_task_id': qs_task.id,
-##	               'direction':     direction,
-##		           'step':          qs_task.step,
-##		           'qs_task':       qs_task,
-##	               'ms_task':       ms_task,
-##	               'ms_key':        ms_key,
-##	               'qs_key':        qs_key,
-##		           'qs_value':      qs_value,
-##		           'ms_value':      ms_value,
-##		           'ms_value_old':  ms_value_old,
-##		           'comment':   ''}
-##
-##		if ms_key in ('ActualWork', 'RemainingWork', 'Work'):
-##			change['ms_value_old'] = round(ms_value_old / 60 / 7.5, 2)
-##
-##		change = ChangeEntry(**change)
-##		self.changes.append(change)
-##
-##
-##	def _sync_users(self, direction, ms_value, qs_task, qs_value):
-##		if direction=='to_ms':
-##			if ',' in ms_value:
-##				print("ERROR: Multiple users not supported ('%s' on task '%s')" % (ms_value, qs_task.code))
-##				return 1
-##
-##			if not qs_value:
-##				if SKIP_EMPTY and ms_value != '':
-##					return ''
-##				else:
-##					return 2
-##			else:
-##				db_user = users_by_shortname.get(qs_value)
-##
-##				if db_user:
-##					if ms_value == db_user.ms_project_name:
-##						return 3
-##					else:
-##						return db_user.ms_project_name
-##				else:
-##					print 'MISSING USER', ms_value
-##					return 4
-##
-##
-##	def savepoint(self):
-##		try:
-##			pickleable = []
-##			for change in self.changes:
-##				entry = change.copy()
-##				del(entry['comment'])
-##				entry['qs_task'] = entry['qs_task'].id
-##				entry['ms_task'] = entry['ms_task'].get('Guid')
-##				pickleable.append(entry)
-##			import pprint
-##			fullname = Path(self._ms_project_file.FullName)
-##			modified = fullname.modified().format('%Y-%m-%d_%H.%M.%S')
-##			savepoint = Path(fullname.parent, 'savepoints',
-##			                 fullname.stem + '_' + modified + '.py')
-##			savepoint.write('import datetime\n\nTASKS = '+pprint.pformat(pickleable))
-##			print savepoint
-##		except Exception as err:
-##			print 'SAVEPOINT ERROR', err
-##
-##	def days_to_minutes(self, days):
-##		if not days:
-##			return 0
-##		return days * 60 * 7.5
-##
-##
-##	def sync_to_project(self, columns=None, filteredRowsHack=None):
-##		tm = time.time()
-##		import qshot.api as api
-##		print r"""
-##  .-.     .-.     .-.     .-.     .-.     .-.     .-.     .-.     .-.     .-.
-##Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing  \
-##'     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `
-##"""
-##		columns = columns or [x[1] for x in SYNC_COLUMNS]
-##		taskchanges = odict()
-##		TASKS = []
-##		self.savepoint()
-##		daterstr = dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')
-##
-##		changes_by_task = dict((x[1], []) for x in SYNC_COLUMNS)
-##		changes_by_task['all'] = []
-##		for entry in filteredRowsHack:
-##			#if entry['qs_key'] not in columns:
-##			#	continue
-####			entry2 = entry.copy()
-####			if entry2['ms_key'] in ('ActualWork', 'RemainingWork', 'Work'):
-####				entry2['ms_value_old'] = round(entry2['ms_value_old'] / 60 / 7.5, 2)
-####				#if entry2['ms_value'] is not None:
-####				#	entry2['ms_value'] = round(entry2['ms_value'] / 60 / 7.5, 2)
-####				#entry['ms_value_old'] = self.days_to_minutes(entry['ms_value_old'])
-##			changes_by_task['all'].append(
-##		        '{qshot_task_name} - {qs_key}: {ms_value_old} > {ms_value}'.format(**entry))
-##			changes_by_task[entry['qs_key']].append(changes_by_task['all'][-1])
-##
-##		self._print_changes(changes_by_task)
-##
-##		for i, entry in enumerate(filteredRowsHack):
-##			ms_task, ms_key, ms_value = entry['ms_task'], entry['ms_key'], entry['ms_value']
-##			if ms_key=='Work':
-####				ms_value = entry['qs_task'].bid_days + entry['qs_task'].days_adjust
-##				ms_task.obj.Text10 = 'work:'+str(ms_value)
-##			if ms_key=='RemainingWork':
-##				ms_task.obj.Text11 = 'remaining:'+str(ms_value)
-####			if ms_key == 'ResourceNames':
-####				qs_value
-##			if ms_key in ('ActualWork', 'RemainingWork', 'Work'):
-##				ms_value = self.days_to_minutes(ms_value)
-##			setattr(ms_task.obj, ms_key, ms_value)
-##
-##		return changes_by_task
-##
-##			#pikk = ms_task.obj.ActualWork
-##			#ms_task.obj.__setattr__('ActualWork', 3600)
-##			#getattr(ms_task, entry[ms_key], qs_value)
-####			#for entry in task:
-####			if entry['ms_key'] == 'Act':
-####				ms_task.Work = entry['qs_value']
-####				ms_task.obj.Text11 = daterstr
-####				ms_task.obj.Text10 = text
+####				changeset[key] = value
+####			TASKS.append((entry['qs_task'], changeset))
+####		for task, changes in TASKS:
+####			api.task.update(task,  user_records=self.db_users.values(), commit=False, **changes)
 ####
-####			if i%10 == 0:
-####				self.log(3, 'Matched %i of %i properties' % (i+1, len(self.changes)))
-####
-######				key = entry['qs_key']
-######				value = entry['new_value']
-######				if key=='users':
-######					key = 'artist'
-######					if not value:
-######						value = []
-######					else:
-######						value = value
-######
-######				changeset[key] = value
-######			TASKS.append((entry['qs_task'], changeset))
-######		for task, changes in TASKS:
-######			api.task.update(task,  user_records=self.db_users.values(), commit=False, **changes)
-######
-######		Task.commit()
-######		return 'Updated %i values on %i tasks' \
-######		       % (len(self.changes), len(taskchanges))
+####		Task.commit()
+####		return 'Updated %i values on %i tasks' \
+####		       % (len(self.changes), len(taskchanges))
+
+
+	def sync_to_qshot(self):
+		tm = time.time()
+		import qshot.api as api
+		print 'GO_BABY_GO'
+		taskchanges = odict()
+		TASKS = []
+		self.savepoint()
+
+##		if self.entity_type=='Shot':
+##			# not sue waht all tat assset saving stuff is good for
+##			return
+
+		for entry in self.changes:
+			taskchanges.setdefault(entry['qshot_task_name'], [])
+			taskchanges[entry['qshot_task_name']].append(entry)
+
+		for task in taskchanges.values():
+			changeset = {}
+			for entry in task:
+				key = entry['qs_key']
+				value = entry['new_value']
+				if key=='users':
+					key = 'artist'
+					if not value:
+						value = []
+					else:
+						value = value
+
+				changeset[key] = value
+			TASKS.append((entry['qs_task'], changeset))
+		for task, changes in TASKS:
+			api.task.update(task,  user_records=self.db_users.values(), commit=False, **changes)
+
+		Task.commit()
+		return 'Updated %i values on %i tasks' \
+		       % (len(self.changes), len(taskchanges))
+
+	def _print_changes(self, changes_by_task):
+		for direction, qs_key, ms_key, x, xx in SYNC_COLUMNS:
+			if changes_by_task[qs_key]:
+				print '\n', '-' * 80
+				print '{qs_key} / {ms_key}'.format(qs_key=qs_key, ms_key=ms_key)
+				print '\n'.join(changes_by_task[qs_key])
+
+		print '\n', '=' * 80
+		print '\nALL CHANGES:'
+		print '\n'.join(changes_by_task['all'])
+		print '\n', '=' * 80
+
+
+class ChangeEntry(sdict):
+	pass
+
+def resolve_shot_range(text, seqname=None, shotnames=None):
+	seqname = seqname or text.split('(')[0]
+	if '(' in text:
+		shotstring = text.split('(')[1].split(')')[0].strip()
+	else:
+		shotstring = text
+	if ',' in shotstring:
+		chunks = shotstring.split(',')
+		for x in chunks:
+			shotnames = resolve_shot_range(x, seqname, shotnames)
+	elif '-' in shotstring:
+		first, last = map(int, shotstring.split('-'))
+		names = ['%s_s%03d.0' % (seqname, i) for i in range(first, last+1)]
+		shotnames.extend(names)
+	else:
+		try:
+			shotnames.append('%s_s%03d.0' % (seqname, int(shotstring)))
+		except ValueError:
+			x, y = shotstring.split('.')
+			shotnames.append('%s_s%03d.%s' % (seqname, int(x), y))
+	return shotnames
+
+##from qshot.sql.model import Task
+##tasks = Task.find(Task.projectname=='knutsen')
+##for t in tasks:
+##	if t.estimate_str != t.duration_str and t.status not in ('wtg','rdy'):
+##		print t.code, t.status, t.estimate_str, '>', t.duration_str
 ##
-##
-##	def sync_to_qshot(self):
-##		tm = time.time()
-##		import qshot.api as api
-##		print 'GO_BABY_GO'
-##		taskchanges = odict()
-##		TASKS = []
-##		self.savepoint()
-##
-####		if self.entity_type=='Shot':
-####			# not sue waht all tat assset saving stuff is good for
-####			return
-##
-##		for entry in self.changes:
-##			taskchanges.setdefault(entry['qshot_task_name'], [])
-##			taskchanges[entry['qshot_task_name']].append(entry)
-##
-##		for task in taskchanges.values():
-##			changeset = {}
-##			for entry in task:
-##				key = entry['qs_key']
-##				value = entry['new_value']
-##				if key=='users':
-##					key = 'artist'
-##					if not value:
-##						value = []
-##					else:
-##						value = value
-##
-##				changeset[key] = value
-##			TASKS.append((entry['qs_task'], changeset))
-##		for task, changes in TASKS:
-##			api.task.update(task,  user_records=self.db_users.values(), commit=False, **changes)
-##
-##		Task.commit()
-##		return 'Updated %i values on %i tasks' \
-##		       % (len(self.changes), len(taskchanges))
-##
-##	def _print_changes(self, changes_by_task):
-##		for direction, qs_key, ms_key, x, xx in SYNC_COLUMNS:
-##			if changes_by_task[qs_key]:
-##				print '\n', '-' * 80
-##				print '{qs_key} / {ms_key}'.format(qs_key=qs_key, ms_key=ms_key)
-##				print '\n'.join(changes_by_task[qs_key])
-##
-##		print '\n', '=' * 80
-##		print '\nALL CHANGES:'
-##		print '\n'.join(changes_by_task['all'])
-##		print '\n', '=' * 80
-##
-##
-##class ChangeEntry(sdict):
-##	pass
-##
-##def resolve_shot_range(text, seqname=None, shotnames=None):
-##	seqname = seqname or text.split('(')[0]
-##	if '(' in text:
-##		shotstring = text.split('(')[1].split(')')[0].strip()
-##	else:
-##		shotstring = text
-##	if ',' in shotstring:
-##		chunks = shotstring.split(',')
-##		for x in chunks:
-##			shotnames = resolve_shot_range(x, seqname, shotnames)
-##	elif '-' in shotstring:
-##		first, last = map(int, shotstring.split('-'))
-##		names = ['%s_s%03d.0' % (seqname, i) for i in range(first, last+1)]
-##		shotnames.extend(names)
-##	else:
-##		try:
-##			shotnames.append('%s_s%03d.0' % (seqname, int(shotstring)))
-##		except ValueError:
-##			x, y = shotstring.split('.')
-##			shotnames.append('%s_s%03d.%s' % (seqname, int(x), y))
-##	return shotnames
-##
-####from qshot.sql.model import Task
-####tasks = Task.find(Task.projectname=='knutsen')
-####for t in tasks:
-####	if t.estimate_str != t.duration_str and t.status not in ('wtg','rdy'):
-####		print t.code, t.status, t.estimate_str, '>', t.duration_str
-####
-####Task.commit()
-####{'date_format': None,
-#### 'entity_type': u'Asset',
-#### 'lazy': True,
-#### 'projectname': u'elias',
-#### 'self': <msproject_sync.MsToQshot object at 0x059AA4F0>,
-#### 'start_time': None,
-#### 'verbosity': 1}
-##
-##if __name__=='__main__':
-##	#tasks = MsToQshot('Asset', 'aukrust_maaneferd')
-##	start_time = time.time()
-##	msproject._log(2, 'Start', 3, start_time)
-##	tasks = MsToQshot('Asset', 'elias',
-##	                  verbosity=VERBOSITY,
-##	                  start_time=start_time)
-##
-####	# need to actually get data from MsProject in order to pickle shit
-####	for t in tasks.ms_tasks.values():
-####		data = (t.Active, t.Name, t.Start, t.Finish, t.ResourceNames,
-####		       t.entity, t.step, t.task)
-####	from qshot import Path
-####	pickle = Path(r'c:\qvisten_pipeline\qshot-dev\qshot\apps\schedule\msproject_sync.pcl')
-####	pickle.write(tasks.ms_tasks, pickle=True)
-####	tits = pickle.read(pickle=True)
-##	tasks.diff()
-##	tasks
-##	if 1:
-##		tasks.sync_to_project()
+##Task.commit()
+##{'date_format': None,
+## 'entity_type': u'Asset',
+## 'lazy': True,
+## 'projectname': u'elias',
+## 'self': <msproject_sync.MsToQshot object at 0x059AA4F0>,
+## 'start_time': None,
+## 'verbosity': 1}
+
+if __name__=='__main__':
+	#tasks = MsToQshot('Asset', 'aukrust_maaneferd')
+	start_time = time.time()
+	msproject._log(2, 'Start', 3, start_time)
+	tasks = MsToQshot('Asset', 'elias',
+	                  verbosity=VERBOSITY,
+	                  start_time=start_time)
+
+##	# need to actually get data from MsProject in order to pickle shit
+##	for t in tasks.ms_tasks.values():
+##		data = (t.Active, t.Name, t.Start, t.Finish, t.ResourceNames,
+##		       t.entity, t.step, t.task)
+##	from qshot import Path
+##	pickle = Path(r'c:\qvisten_pipeline\qshot-dev\qshot\apps\schedule\msproject_sync.pcl')
+##	pickle.write(tasks.ms_tasks, pickle=True)
+##	tits = pickle.read(pickle=True)
+	tasks.diff()
+	tasks
+	if 1:
+		tasks.sync_to_project()
