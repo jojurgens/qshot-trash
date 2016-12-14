@@ -55,15 +55,22 @@ class MsSyncApp(_qshot_core.Application):
 		self.tasklist.main()
 		self.tasklist.diff()
 
-		data = []
+		changes = []
 		for change in self.tasklist.changes:
 			#row = change.__s
-			data.append(change)
+			changes.append(change)
+		"""
+		data = [x.__dict__ for x in changes]
+		for x in data:
+			del(x['qs_task'], x['ms_task'])
+			"""
+		return changes
+
 
 	def build_gui(self):
 		self._log.debug('')
-		import msproject_sync_gui
-		self.window = msproject_sync_gui.ChangeList(self._parent_widget, self)
+		import qshot.apps.schedule.msproject_sync_gui as gui
+		self.window = gui.ChangeList(self._parent_widget, self)
 		self.window._closed.connect(self.shutdown)
 		self.window.signal_command.connect(self.execute_command)
 

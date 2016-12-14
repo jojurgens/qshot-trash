@@ -237,11 +237,11 @@ class ChangeList(QtGui.QMainWindow):
 
 		reload(msproject_sync)
 		if not qshot.DEV:
-			self.tasklist = self.APP.load(entity_type, project, lazy=True)
+			data = self.APP.load(entity_type, project, lazy=True)
 		else:
 			msg = ''
 			try:
-				self.tasklist = self.APP.load(entity_type, project, lazy=True)
+				data = self.APP.load(entity_type, project, lazy=True)
 			except msproject.ConnectionError:
 				msg = 'Could not connect to Microsoft Project. Are you sure the program is running?'
 				QtGui.QMessageBox.critical(self, 'Error',
@@ -267,24 +267,24 @@ class ChangeList(QtGui.QMainWindow):
 ##		                    QtGui.QMessageBox.Ok)
 ##			return
 
-		#if 'qshot-dev' in __file__:
-		self.tasklist.main()
-		self.tasklist.diff()
-
-		data = []
-		for change in self.tasklist.changes:
-			#row = change.__s
-			data.append(change)
-		ret
-##			if row['qs_key']=='users' and not isinstance(row['new_value'], basestring):
-##				if row['old_value']:
-##					row['old_value'] = row['old_value'][0]['name']
-##				else:
-##					row['old_value'] = ''
-##				if row['new_value']:
-##					row['new_value'] = row['new_value'][0]['name']
-##				else:
-##					row['new_value'] = ''
+##		#if 'qshot-dev' in __file__:
+##		self.tasklist.main()
+##		self.tasklist.diff()
+##
+##		data = []
+##		for change in self.tasklist.changes:
+##			#row = change.__s
+##			data.append(change)
+##		ret
+####			if row['qs_key']=='users' and not isinstance(row['new_value'], basestring):
+####				if row['old_value']:
+####					row['old_value'] = row['old_value'][0]['name']
+####				else:
+####					row['old_value'] = ''
+####				if row['new_value']:
+####					row['new_value'] = row['new_value'][0]['name']
+####				else:
+####					row['new_value'] = ''
 
 		if not data:
 			self.grid.clear()
