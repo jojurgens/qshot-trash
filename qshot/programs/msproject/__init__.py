@@ -15,6 +15,15 @@ COLUMN_MAPPING = {
 DATE_FORMAT = '%Y-%m-%d %H:%M'
 #DATE_FORMAT2 = '%Y-%m-%d'
 
+class _Pickled_CDispatch(object):
+	def __init__(self, data):
+		self.__dict__ = data
+		self.__dict__['changes'] = {}
+
+	def __setattribute__(self, key, value):
+		self.changes[key] = value
+		self.__dict__[key] = value
+
 class MsTask(object):
 	_date_format = '%m/%d/%y %H:%M:%S' # 2014-2-5 9:00:00 AM # USE REPR!
 	def __init__(self, task, date_format=DATE_FORMAT):
@@ -26,11 +35,15 @@ class MsTask(object):
 
 	def __getstate__(self):
 		data = self.__dict__.copy()
-		del(data['obj'])
+		data['_PICKLED'] = True
+		data['obj'] = self.obj._pickleable
+		if 'qs_task' in data:
+			data['qs_task'] = self.qs_task.extract()
+			data['qs_task']['ms_task'] = data
 		return data
 
 	def __setstate__(self, memo):
-		#obj = self.__class__(self, task=None, entity_type=None)
+		memo['obj'] = _Pickled_CDispatch(memo['obj'])
 		self.__dict__.update(memo)
 
 
@@ -38,6 +51,9 @@ class MsTask(object):
 		attr = '_'+key.lower()
 		if not hasattr(self, attr):
 			value = getattr(self.obj, key)
+			self.obj.__dict__.setdefault('_pickleable', {})
+			self.obj._pickleable[key] = value
+
 			if datatype:
 				value = datatype(value)
 			elif 'PyTime' in repr(value):

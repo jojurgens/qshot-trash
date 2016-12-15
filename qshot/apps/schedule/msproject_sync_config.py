@@ -19,17 +19,45 @@ SYNC_COLUMNS = [
     #('to_ms',    asset_type     'Type'),
     #('to_ms',    'step',       'Step'),
 ]
-SKIP_EMPTY = True
+USE_CACHE = True
+if USE_CACHE:
+	print 'WARNING: Using cached data, not MsProject'
 
+SKIP_EMPTY = True
 VERBOSITY = 1
 SKIP_INACTIVE = True
 SAVEPOINTS = r'S:\pipeline\qscripts\savepoints'
 HISTORY_TAB = False
 SHOW_QUESTIONS = not qshot.DEV
 
+# Path(Path(__file__).parent, 'piss.pcl').write(changes, pickle=True)
 def cache(func):
 	def wrapper(*args, **kw):
-		class_functionName = args[0].__class__.__name__ + '.' + func.func_name
+		if USE_CACHE:
+			from qshot import Path
+			class_functionName = args[0].__class__.__name__ + '-' + func.func_name
+			cache = Path(Path(__file__).parent, 'ms_project_cache/%s.pcl')
+			#if cache.exists():
+			#	data = cache.read(pickle=True)
+			#	return data
+		# Either execute the function because caching is off, or becase no cache exists yet
 		res = func(*args, **kw)
+		if USE_CACHE:
+			cache.write(res, pickle=True)
 		return res
 	return wrapper
+
+def save_cache(name, data):
+	from qshot import Path
+	cache = Path(Path(__file__).parent, 'ms_project_cache/%s.pcl' % name)
+	cache.write(data, pickle=True)
+	reread = cache.read(pickle=True)
+	return cache
+
+def read_cache(name):
+	from qshot import Path
+	cache = Path(Path(__file__).parent, 'ms_project_cache/%s.pcl' % name)
+	if cache.exists():
+		data = cache.read(pickle=True)
+		return data
+	return False

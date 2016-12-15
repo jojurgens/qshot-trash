@@ -119,10 +119,15 @@ class TaskList(object):
 ##			self.orphans_ms_by_step.setdefault(task.step, [])
 ##			self.orphans_ms_by_step[task.step].append(code)
 
+	#@appconfig.cache
 	def get_ms_tasks(self, filtered=True, skip_inactive=appconfig.SKIP_INACTIVE):
-
 		tm = time.time()
 		self.log(1, 'Find Ms tasks')
+		if appconfig.USE_CACHE:
+			data = appconfig.read_cache('ms_tasks')
+			if data is not False:
+				return data
+
 		ms_tasks = {}
 		if filtered:
 			# Project loop through filtered tasks
@@ -292,6 +297,10 @@ class MsToQshot(TaskList):
 		self.changes = sorted(self.changes, key=lambda x: x['qshot_task_name'])
 		for i, change in enumerate(self.changes):
 			change[i] = i
+
+		if appconfig.USE_CACHE \
+		   and not any([hasattr(x, '_PICKLED') for x in self.ms_tasks.values()]):
+			appconfig.save_cache('ms_tasks', self.ms_tasks)
 ##		for c in self.changes:
 ##			print c['ms_task'].code, c['qs_task'].code
 

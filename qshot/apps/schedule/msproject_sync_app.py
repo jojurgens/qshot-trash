@@ -80,25 +80,14 @@ class MsSyncApp(_qshot_core.Application):
 		#self.log(1, message)
 		return db_users, db_tasks
 
-	#@appconfig.cache
 	def load(self, entity_type, project, lazy=True):
 		import msproject_sync
 		self.tasklist = ms_sync.MsToQshot(entity_type, project, lazy=True, MEGA=self)
 		self.tasklist.connect()
 
-		#if 'qshot-dev' in __file__:
 		self.tasklist.main()
 		self.tasklist.diff()
-
-		changes = []
-		for change in self.tasklist.changes:
-			#row = change.__s
-			changes.append(change)
-		"""
-		data = [x.__dict__ for x in changes]
-		for x in data:
-			del(x['qs_task'], x['ms_task'])
-			"""
+		changes = [x for x in self.tasklist.changes]
 		return changes
 
 	def build_gui(self):
