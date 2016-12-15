@@ -30,28 +30,38 @@ class SideBar(shot_sidebar.SideBar):
 		boxes['seqlist'] = self._addBoxEntry('seqlist', 'Sequence', seqlist_height,
 		                                     sidebar_seqlist.Box_SeqList)
 
+		# ----------------------------------------------------------------------
+
 		# LAYERS
 		if self._projectname!='knerten4':
 			values = [(x,None) for x in ['anim1','anim2','clean1','bg1','fg1']]
 			boxes['layer'] = self._addBoxEntry('layer', 'Layer', 100, Box_Layer,
 				                               values = values)
 
+		# ----------------------------------------------------------------------
+
 		# STATUS
 		values = cnf_tasks.get_statuses('Take', 'solan2')
 		values = [(st.name, st.icon) for st in values]
 		boxes['status'] = self._addBoxEntry('status', 'Status', 150, Box_Status,
 		                                    values = values)
+
+		# ----------------------------------------------------------------------
+
 		#SHOOT
 		if self._projectname!='knerten4':
 			boxes['shoot'] = self._addBoxEntry('shoot', 'Shoot', None, Box_Shoot)
 		boxes['camera'] = self._addBoxEntry('camera', 'Camera', None, Box_Camera)
 
+		# ----------------------------------------------------------------------
+
 		# TAGS
-		#if self._projectname=='knerten4':
 		tags = getdata('tags', self._projectname)
 		boxes['tags'] = self._addBoxEntry('tags', 'Tags', 220,
-	                                         sidebar.FilterBox,
-	                                         values=tags)
+		                                  sidebar.FilterBox,
+		                                  values=tags)
+
+		# ----------------------------------------------------------------------
 
 		box_order = self._settings.get('box_order', [])# or boxes.keys()
 		if len(box_order) != len(boxes):
