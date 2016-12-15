@@ -49,7 +49,7 @@ EMPLOYEE_ID   = 'ansattnummer'
 DEFAULT_STEPS = ['anim','light','comp']
 HOURS_DAY     = 7.5
 SEC_PER_DAY = {'layout': 40,
-               'anim': 5}
+               'anim': 5.3}
 CSV_DIR       = 'S:/Schedule'
 RAW_INPUT     = 'qshot-dev' not in __file__
 ROUND = 2
@@ -1154,16 +1154,71 @@ def copy_seq_to_shot(projectname, commit=True):
 		return result
 	return UPDATES
 
+def update_bid_days(projectname, seqs=None, shots=None, tasks=None, commit=True):
+	tm = time.time()
+
+	#if not seqs:
+	#	seqs = api.find('Sequence', projectname=projectname)
+	#	shots = seqs.shots
+	#	seq_tasks = seqs.tasks
+	#	shot_tasks = shots.tasks
+	#for seq in
+	seqs = m.Sequence.find(m.Sequence.projectname=='elias',
+	                       m.Sequence.status!='omt')
+	shot_ids = []
+	for i, seq in enumerate(seqs):
+		shot_ids.extend([s.id for s in seq.shots])
+	#                       joinedload=['tasks','shots'])
+	print ('SQL: Found %i sequences with %i shots in %s sec' \
+	       % (len(seqs), len(shot_ids), round(time.time()-tm, 3)))
+	set_seq_length(seqs)
+
+	#shottasks = m.Task.find(m.Task.projectname=='elias', m.Task.shot_id!=None, precommit=False)
+	changes = []
+	for i, seq in enumerate(seqs):
+		seqchanges = False
+		ttm = time.time()
+		anim_tasks = m.Task.find(m.Task.sequence_id==seq.id, m.Task.step=='anim')
+
+		#print 'Seq %i of %i: %s - %s sec' % (i+1, len(seqs), seq.code, round(time.time()-ttm, 3))
+		if anim_tasks:
+			try:
+				shot_bid_days = [(s.cut_duration / 24) / s.sec_per_day
+				                 for s in seq.shots]
+				bid_days = sum(shot_bid_days)
+				if round(bid_days, ROUND) != round(anim_tasks[0].bid_days, ROUND):
+					seqchanges = True
+					print 'Change bid days on %s from %s to %s' % (seq, anim_tasks[0].bid_days, bid_days)
+					anim_tasks[0].bid_days = bid_days
+					changes.append(seq)
+			except Exception as err:
+				if seq.code not in ('q501.0','q504.0','q505.0','q901.0',
+				                    'q902.0','q903.0','xAnimatic 1'):
+					print 'Error on %s: %s' % (seq.code, err)
+
+	if changes:
+		print '\nUpdating %i sequence tasks' % len(changes)
+		print 'Now updating shots'
+		m.commit()
+	else:
+		print '\nFound no changes on sequence tasks, but checking shots in any case'
+
+	#_copy_seq_to_shot
+	print 'Ran update_bid_days in % sec' % round(time.time()-tm, 3)
 
 
-def set_default_remaining_days():
+if __name__=='__main__':
+	update_bid_days('elias')
+
+def _set_default_remaining_days():
 	tasks = m.Task.find(m.Task.projectname=='elias',
 	                    m.Task.remaining==None,
 	                    m.Task.bid_days!=None)
 	for t in tasks:
 		print 'set remaining', t, t.bid_days
 		t.remaining = t.bid_days
-	m.Task.commit()
+	#m.Task.commit()
+raw_input('ssdklskd')
 
 
 ##if __name__=='__main__':
