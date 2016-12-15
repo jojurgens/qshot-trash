@@ -384,18 +384,19 @@ class ColumnsMenu(BaseMenu):
 		menu.addAction(action2)
 		menu.addSeparator()
 		#try:
-		if colgroup=='Editorial' and 'cut_in_tc' in self.columns:
+		if colgroup=='Editorial' and 'cut_in' in self.columns:
 			fnumbers = ['cut_in','cut_out','edit_in','edit_out']
 			tcodes = [x+'_tc' for x in fnumbers]
 			ac = makeAction(menu, 'Show Frame Numbers',
 		                    lambda x: emit('show', fnumbers))
 			ac = makeAction(menu, 'Hide Frame Numbers',
 		                    lambda x: emit('hide', fnumbers))
-			menu.addSeparator()
-			ac = makeAction(menu, 'Show TimeCodes',
-		                    lambda x: emit('show', tcodes))
-			ac = makeAction(menu, 'Hide TimeCodes',
-		                    lambda x: emit('hide', tcodes))
+			if not self.columns.get('cut_in_tc', {}).get('private'):
+				menu.addSeparator()
+				ac = makeAction(menu, 'Show TimeCodes',
+					            lambda x: emit('show', tcodes))
+				ac = makeAction(menu, 'Hide TimeCodes',
+					            lambda x: emit('hide', tcodes))
 			menu.addSeparator()
 		#except:
 		#	pass
