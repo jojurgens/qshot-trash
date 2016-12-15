@@ -123,7 +123,7 @@ if __name__=='__main__':
 _SEQUENCE = '' # in case we want to test on just one sequence
 
 
-class TripletexReader(object):
+class TruckerTexas(object):
 	def __init__(self, projectname, path, steps=None, lazy=False):
 		self._csv_path = path
 		self._projectname = projectname
@@ -167,10 +167,10 @@ class TripletexReader(object):
 				self.logentries_ignored.append(row)
 			else:
 				# --------------------------------------------------------------
-				# Extract `TimeLogEntry` a by reading the comment.
-				# Each `TimeLogEntry` represents one TripleTask, and may contain
+				# Extract `TripleRow` a by reading the comment.
+				# Each `TripleRow` represents one TripleTask, and may contain
 				# entries for multiple entities:
-				logentry = TimeLogEntry(self._import_steps, self._tasks_by_name,
+				logentry = TripleRow(self._import_steps, self._tasks_by_name,
 								        self._entities,
 								        self._users, row, i+2)
 				# --------------------------------------------------------------
@@ -187,7 +187,7 @@ class TripletexReader(object):
 			del(row)
 
 		for logentry in self.logentries_resolved:
-			# Split `TimeLogEntry` into separate task entries
+			# Split `TripleRow` into separate task entries
 			logentry._task_entries = []
 			for task in logentry._tasks:
 				task_data = task.copy()
@@ -213,7 +213,7 @@ class TripletexReader(object):
 
 		self._warnings()
 		tasks = self._make_summary()
-		self.tasks = TaskList(tasks)
+		self.tasks = TaskSummaryList(tasks)
 		print 'Parsed %i lines in TruckerTexas csv' % (len(raw_rows)-1)
 		print "Identified %i relevant Trucker entries\n" % len(self.logentries_resolved)
 		self
@@ -262,10 +262,10 @@ class TripletexReader(object):
 				del(task_timelog, username, row_data)
 			del(task_id, tasksum_data)
 
-		tasks = []
+		summaries = []
 		for task_id, tasksum_data in task_summaries.items():
-##			task = self._tasks_by_id.get(task_id)
-			task_summary = TaskData(reader=self,
+			##task = self._tasks_by_id.get(task_id)
+			task_summary = TaskSummary(reader=self,
 			                        text        = tasksum_data['text'],
 			                        code        = tasksum_data['_task_timelogs'][0]['code'],
 			                        id          = task_id,
@@ -275,9 +275,9 @@ class TripletexReader(object):
 			                        days        = sorted(tasksum_data['days'],
 			                                             key=lambda x: x['date']),
 			                        current_values = tasksum_data['current_values'])
-			tasks.append(task_summary)
+			summaries.append(task_summary)
 			del(task_id, tasksum_data, task_summary)
-		return tasks
+		return summaries
 
 
 	def print_logentries(self):
@@ -412,7 +412,7 @@ def _get_shots(projectname='elias'):
 	return shots
 
 
-class TimeLogEntry(sdict):
+class TripleRow(sdict):
 	"""
 	The ``TripleRow`` class takes a single csv row and extracts all
 	relevant information from it.
@@ -471,7 +471,7 @@ class TimeLogEntry(sdict):
 		self
 
 	def __repr__(self):
-		return "<TimeLogEntry({tasks} - {user}, {date}) at {address}>"\
+		return "<TripleRow({tasks} - {user}, {date}) at {address}>"\
 			   .format(tasks    = ','.join([x['code'] for x in self._tasks]),
 				       user     = self._user['shortname'],
 				       date     = self.data[DATE],
@@ -689,7 +689,8 @@ class TaskWithTimeLog(sdict):
 		super(TaskWithTimeLog, self).__init__(*args, **kwargs)
 
 
-class TaskData(sdict):
+class TaskSummary(sdict):
+	"""
 	Summary of all TripleRow entries for ONE task. Instanced by ``TruckerTexas._make_summary()``. ::
 
 	  <_TaskData(fiskebaat_look:63510) Jonas, Ola.Haldor - 2 days/7.91 hours at 0x743C3B0>
@@ -715,10 +716,10 @@ class TaskData(sdict):
 	"""
 
 	def __init__(self, *args, **kwargs):
-		super(TaskData, self).__init__(*args, **kwargs)
+		super(TaskSummary, self).__init__(*args, **kwargs)
 		self.summary = []
 		for username, user_data in self.users.items():
-			# should combine this with loop above
+			# Why is this done here and not by TruckerTexas._make_summary()?
 			user_entry = {
 				'user':        username,
 				'actual_days': len(user_data['days']),
@@ -738,16 +739,17 @@ class TaskData(sdict):
 ##		self.data = dict((k,v) for k,v in self.__dict__.items())
 
 	def __repr__(self):
+		# eg <_TaskData(herring_model:62262) Henrik, Ola.Haldor - 4 days/5.86 hours at 0x779C870>
 		return tx_repr.TaskData_repr(self)
 
 	def _repr_html_(self):
 		return tx_repr.TaskData_repr_html(self)
 
 
-class TaskList(UserList):
+class TaskSummaryList(UserList):
+	"""List of ``TaskSummary`` entries. This is mainly used for IPython printing."""
 	def __init__(self, data):
 		self.data = data
-
 	def _repr_html_(self, return_data=False):
 		columns = ['<br>Task Name', 'Qshot<br>id', '<br>Users', 'Total<br>Hours',
 		           'Current<br>Worked', 'Update<br>Worked', 'Current<br>Remaining', 'Change']
@@ -792,15 +794,16 @@ class TaskList(UserList):
 			change              = task['current_values']['worked'] != total_task_days
 			if change:
 				tasks.append(task)
-		return TaskList(tasks)
+		return TaskSummaryList(tasks)
 
 	def asset_tasks(self):
 		tasks = [x for x in self if x.link_type=='Asset']
-		return TaskList(tasks)
+		return TaskSummaryList(tasks)
 
 	def shot_tasks(self):
 		tasks = [x for x in self if x.link_type=='Sequence']
-		return TaskList(tasks)
+		return TaskSummaryList(tasks)
+
 
 def set_seq_length():
 	changes = False
@@ -849,7 +852,7 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='',
 	#---------------------------------------------------------------------------
 
 	task_ids = [x['id'] for x in task_entries]
-	# `task_entries` is dict of `TaskData` entries, keyed by dbtask id
+	# `task_entries` is dict of `TaskSummary` entries, keyed by dbtask id
 	task_entries = dict((x['id'],x) for x in task_entries)
 
 	if options['entity_type']=='Asset':
@@ -875,11 +878,11 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='',
 
 
 	for i, dbtask in enumerate(db_tasks):
-		# `taskdata` is a `TaskData` instance, which contains
+		# `taskdata` is a `TaskSummary` instance, which contains
 		# all log entries for one task, and the `total_task_hours` value
 		taskdata = task_entries.get(dbtask.id)
 		if taskdata:
-			# `total_task_hours` is the sum of all `TimeLogEntry` instances per task,
+			# `total_task_hours` is the sum of all `TripleRow` instances per task,
 			# which gives us the total number of days worked on it
 			worked = round(taskdata['total_task_hours'] / HOURS_DAY, ROUND)
 
@@ -1151,7 +1154,7 @@ def set_default_remaining_days():
 
 
 ##if __name__=='__main__':
-##	reader = TripletexReader('elias', CSV_DIR + '/tripletex_Elias.csv')
+##	reader = TruckerTexas('elias', CSV_DIR + '/tripletex_Elias.csv')
 ##	shot_tasks = reader.shot_tasks
 ##	asset_tasks = reader.asset_tasks()
 ##	shot_tasks.write_csv()
@@ -1161,7 +1164,7 @@ def set_default_remaining_days():
 RAW_INPUT = True
 def main():
 	set_seq_length()
-	reader = TripletexReader('elias', CSV_DIR + '/tripletex_Elias.csv')
+	reader = TruckerTexas('elias', CSV_DIR + '/tripletex_Elias.csv')
 
 	updates = update_db_tasks('', reader.tasks,
                               commit = True,
