@@ -4,92 +4,9 @@
 Read a csv exported from the Tripletex time logging system, and exctract
 task, user and hours from it.
 
-The original TripleTex entries (TripleTasks) look like this:
+See c:\qvisten_pipeline\qshot-dev\docs_api_build\text\truckertexas.rst for more
 
-...............   ..........  .......   ........................................
-Aktivitet navn    ansatt      timer     kommentar
-===============   ==========  =======   ========================================
-SEQ: 01 Layout    Frode       7.5       q001.0
-SEQ: 01 Layout    Frode       5         q001.0,q002.0
-SEQ: 03 Anim      Frode       5.6       q002.0
-SEQ: 03 Anim      Frode       7         q001.0,q002.0,q003.0
-===============   ==========  =======   ========================================
-
-We use the names of Tripletex tasks to figure out which rows should be matched
-to Qshot tasks. The naming is *'{entity_type} {weight} {step}'* - for example
-*'ASSET 01 model'* or *'SEQ: 03 anim'*. The artist then enters the name of the
-asset or sequence worked on in the Tripletex task's comment field.
-
-Those TripleTasks that are resolved, and whose step is included in the
-``step`` argument, are added to ``TripletexReader.logentries_resolved``.
-Each of these are instances of ``TimeLogEntry``. ::
-
-    >>> reader = TripletexReader('elias', 'S:/schedule/tripletex_elias.csv',
-        ...                          steps=['layout','block','anim'])
-    ...
-    >>> reader.logentries_resolved
-    [<TimeLogEntry(layout:q002.0 - Frode, 2016-05-26)>,
-         <TimeLogEntry(layout:q001.0,q002.0 - Frode, 2016-05-26)>,
-         <TimeLogEntry(anim:q002.0 - Frode, 2016-05-26)>,
-         <TimeLogEntry(anim:q001.0,q002.0,q003.0 - Frode, 2016-05-26)>]
-
-Each ``TimeLogEntry`` represents one TripleTask, and may contain entries for multiple entities:
-
-  >>> reader.logentries_resolved[3].__dict__
-  {'_critical_errors': [],
-   '_entities': ['q002.0', 'q003.0'],
-   '_entities_unresolved': ['q004.0'],
-   '_entity_type': 'Sequence',
-   '_hours': 3.75,
-   '_step': 'anim',
-   '_task_entries': [<TaskWithTimeLog>, <TaskWithTimeLog>],
-   '_tasks': [{'code':u u'q002.0_anim', 'id': 65260L, 'link_type': u'Sequence', 'step': u'anim'},
-              {'code':u u'q003.0_anim', 'id': 65261L, 'link_type': u'Sequence', 'step': u'anim'}],
-   '_user': {'employee_id': 16,
-             'id': 45,
-             'shortname': 'Frode'},
-   'aktivitet navn': 'SEQUENCE: 02 Anim',
-   'ansatt': 'Frode Mohrsen',
-   'ansattnummer': 16,
-   'dato': '2016-05-26',
-   'kommentar': 'q002.0,q003.0,q004.0',
-   'timer': 7.5,
-   'uke': 21,
-   ...}
-
-
-For each ``TimeLogEntry``, we create one or more ``TaskWithTimeLog`` instances.
-Each ``TaskWithTimeLog`` represents one Qshot task. Again, each ``TimeLogEntry``
-may contain multiple entities, so if a ``TimeLogEntry`` for the step *model*
-refers to three assets, we create three separate ``TaskWithTimeLog`` instances.
-
-Since the artists usually work on one task for several days, there will be
-multiple ``TaskWithTimeLog`` instances per task, one for each day. The last step is to sum up the complete number of hours worked on each task. This is set on ``TripletexReader.tasks``, where each entry contains the data that will be saved to one task in Qshot. It looks more or less like this: ::
-
-    {'code': u'q003.0_anim',
-     'id': 65261L,
-     'link_type': u'Sequence',
-     'step': u'anim',
-     'metadata': {'days': [{'date': '2016-05-26',
-                            'hours': 3.75,
-                            'text': '2016-05-26 - Frode: 3.8 hours',
-                            'user': u'Frode'}],
-                  'summary': [{'actual_days': 1,
-                               'days': 0.5,
-                               'end': '2016-05-26',
-                               'start': '2016-05-26',
-                               'user': u'Frode'}],
-                  'text': ['2016-05-26 - Frode: 3.8 hours'],
-                  'total_hours': 3.75,
-                  'users': {u'Frode': {'days': [{'date': '2016-05-26',
-                                                 'hours': 3.75,
-                                                 'text': '2016-05-26 - Frode: 3.8 hours',
-                                                 'user': u'Frode'}],
-                                       'text': [],
-                                       'total_hours': 3.75}}}
-
-
-Okay, I'm bored now. This is enough for today. Come back some other time and see if I've written more
+file:///C:/qvisten_pipeline/qshot-dev/docs_api_BUILT/text/truckertexas.html
 
 """
 
@@ -497,30 +414,19 @@ def _get_shots(projectname='elias'):
 
 class TimeLogEntry(sdict):
 	"""
-	The original TripleTex entries (TripleTasks) look like this:
+	The ``TripleRow`` class takes a single csv row and extracts all
+	relevant information from it.
 
-	...............   ..........  .......   ........................................
-	Aktivitet navn    ansatt      timer     kommentar
-	===============   ==========  =======   ========================================
-	SEQ: 01 Layout    Frode       7.5       q001.0
-	SEQ: 01 Layout    Frode       5         q001.0,q002.0
-	SEQ: 03 Anim      Frode       5.6       q002.0
-	SEQ: 03 Anim      Frode       7         q001.0,q002.0,q003.0
-	===============   ==========  =======   ========================================
+	Since each row may contain hours logged on multiple tasks, a
+	``TripleRow`` may contain task entries for the same step, but for
+	several different tasks on multiple entities:
 
-	We use the names of Tripletex tasks to figure out which rows should be matched
-	to Qshot tasks. The naming is *'{entity_type} {weight} {step}'* - for example
-	*'ASSET 01 model'* or *'SEQ: 03 anim'*. The artist then enters the name of the
-	asset or sequence worked on in the Tripletex task's comment field.
-
-	Each ``TimeLogEntry`` represents one TripleTask, and may contain entries for
-	multiple entities:
 
 	  {'_entities': ['q002.0', 'q003.0'],
 	   '_entity_type': 'Sequence',
 	   '_hours': 3.75,
 	   '_step': 'anim',
-	   '_task_entries': [<TaskWithTimeLog>, <TaskWithTimeLog>], # added by TripletexReader
+	   '_task_entries': [<TaskWithTimeLog>, <TaskWithTimeLog>], # added by TruckerTexas
 	   '_tasks': [{'code':u u'q002.0_anim', 'id': 65260L, 'link_type': u'Sequence', 'step': u'anim'},
 				  {'code':u u'q003.0_anim', 'id': 65261L, 'link_type': u'Sequence', 'step': u'anim'}],
 	   '_user': {'employee_id': 16, 'id': 45, 'shortname': 'Frode'},
@@ -531,7 +437,11 @@ class TimeLogEntry(sdict):
 	   'kommentar': 'q002.0,q003.0,q004.0',
 	   'timer': 7.5
 	   ...}
-	   """
+
+	Those TripleTasks that are resolved, and whose step is included in the
+	``step`` argument, are added to ``TruckerTexas.logentries_resolved``.
+	Each of these are instances of ``TripleRow``. ::
+	"""
 
 	def __init__(self, import_steps, tasks_all, task_linked_entities, users, data, row_number):
 		self._critical_errors = []
@@ -745,24 +655,23 @@ class TimeLogEntry(sdict):
 
 
 class TaskWithTimeLog(sdict):
-	"""Wraps a ``TimeLogEntry``, with additional Qshot specific info.
-
-	For each ``TimeLogEntry``, we create *any number of* ``TaskWithTimeLog`` instances.
-	Each ``TaskWithTimeLog`` represents one Qshot task. Again, each ``TimeLogEntry``
-	may contain multiple entities, so if a ``TimeLogEntry`` for the step *model*
-	refers to three assets, we create three separate ``TaskWithTimeLog`` instances.
+	"""
+	For each ``TripleRow``, we create *any number of* ``TaskWithTimeLog``
+	instances. Each ``TaskWithTimeLog`` represents one Qshot task. Again, each
+	``TripleRow`` may contain multiple entities, so if a ``TripleRow``
+	for the step *model* refers to three assets, we create three separate
+	``TaskWithTimeLog`` instances.
 
 	Since the artists usually work on one task for several days, there will be
-	multiple ``TaskWithTimeLog`` instances per task, one for each day.
+	multiple ``TaskWithTimeLog`` instances per task - one for each day. ::
 
-	Todo: this is probably what we'll use for Sql records
 
 	  {'_critical_errors': [],
 	   '_curent_value_remaining': None,
 	   '_curent_value_worked': 1.13,
-	   '_timelog_entry': <TimeLogEntry(duppe_look - Steven, 2016-09-07) at 0x6039870>,
+	   '_timelog_entry': <TripleRow(bunny_model - Steven, 2016-09-07) at 0x6039870>,
 	   '_user': {'code': u'Steven_Elvesaeter', 'employee_id': 9L, 'id': 249, 'shortname': u'Steven'},
-	   'code': u'duppe_look',
+	   'code': u'bunny_model',
 	   'date': '2016-09-07',
 	   'entity': 'duppe',
 	   'entity_type': 'Asset',
@@ -770,12 +679,41 @@ class TaskWithTimeLog(sdict):
 	   'id': 61994L,
 	   'link_type': u'Asset',
 	   'step': 'look'}
+
+	Instances of this class are created by ``TruckerTexas.read()``. This is
+	done to each member of ``TruckerTexas.logentries_resolved``.
+
+	**Todo: this is probably what we'll use for Sql records.**
 	"""
 	def __init__(self, *args, **kwargs):
 		super(TaskWithTimeLog, self).__init__(*args, **kwargs)
 
 
 class TaskData(sdict):
+	Summary of all TripleRow entries for ONE task. Instanced by ``TruckerTexas._make_summary()``. ::
+
+	  <_TaskData(fiskebaat_look:63510) Jonas, Ola.Haldor - 2 days/7.91 hours at 0x743C3B0>
+
+  	  {'code': 'fiskebaat_look',
+	   'current_values': {'remaining': -0.06, 'worked': 1.06},
+	   'days': [{'date': '2016-09-09', 'hours': 7.5,  'step': 'look', 'text': '2016-09-09 - Jonas: 7.5 hours', 'user': 'Jonas'},
+	            {'date': '2016-12-12', 'hours': 0.41, 'step': 'look', 'text': '2016-12-12 - Ola.Haldor: 0.41 hours', 'user': 'Ola.Haldor'}],
+	   'id': 63510L,
+	   'link_type': 'Asset',
+	   'reader': <__main__.TruckerTexas object at 0x05CF3930>,
+	   'summary': [{'actual_days': 1, 'days': 1.0,  'end': '2016-09-09', 'start': '2016-09-09', 'user': 'Jonas'},
+	               {'actual_days': 1, 'days': 0.06, 'end': '2016-12-12', 'start': '2016-12-12', 'user': 'Ola.Haldor'}],
+	   'text': ['2016-12-12 - Ola.Haldor: 0.41 hours',
+	            '2016-09-09 - Jonas: 7.5 hours'],
+	   'total_task_hours': 7.9133,
+	   'users': {'Jonas': {'days': [{'date': '2016-09-09', 'hours': 7.5,  'step': 'look', 'text': '2016-09-09 - Jonas: 7.5 hours', 'user': 'Jonas'}],
+	                       'text': [],
+	                       'total_user_hours': 7.5},
+	             'Ola.Haldor': {'days': [{'actual_days': 1, 'days': 0.06, 'end': '2016-12-12', 'start': '2016-12-12', 'user': 'Ola.Haldor'}],
+	                            'text': [],
+	                            'total_user_hours': 0.41}}}
+	"""
+
 	def __init__(self, *args, **kwargs):
 		super(TaskData, self).__init__(*args, **kwargs)
 		self.summary = []
@@ -881,9 +819,9 @@ def set_seq_length():
 def update_db_tasks(entity_type, task_entries, commit=False, csv_path='',
                     raw_input_=False, print_changes=True):
 	"""
-	Extract the relevant Tripletex entry for each shot's sequence. Each entry shows all
-	the hours worked and all the artists for each step on the sequence, and is
-	formatted like this:
+	Takes a ``TaskSummaryList`` containing ``TaskSummary`` instances.
+	Each ``TaskSummary`` represents all TripleRow entries for ONE task. It shows all
+	the hours worked and all the artists for each step on the sequence.
 
 	Note that we will set the *same* values for each step's task on all shots
 	in the sequence - since we're tracking work on a sequence by sequence basis,
