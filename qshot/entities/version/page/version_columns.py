@@ -10,6 +10,7 @@ import qshot.qgrid.delegates as qgrid_delegates
 from qshot.qt.color import Color2
 import qshot.configg.layers as cnf_layers
 import qshot.qgrid.columns
+import qshot.gui.tagEditor2 as tagEditor
 from qshot import Path
 
 import qshot.loggers
@@ -87,17 +88,17 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 					                                                   'hidden': False,
 					                                                   'lineBreaks': True}),
 		    ('errors',          'Errors',          'str',    DEV,      {'hidden': False,
-		                                                               'wordwrap': True,
-		                                                               'cellClass': version_cell2.VersionErrorCell,
-		                                                               'columnGroup': 'Files'}),
+		                                                                'wordwrap': True,
+		                                                                'cellClass': version_cell2.VersionErrorCell,
+		                                                                'columnGroup': 'Files'}),
 
 		    ('_html_summary_dates', 'Dates',      'str',    False,    {'html': True}),
 		    ('_html_summary_frames','Frames',     'str',    False,    {'html': True}),
 
 		    ('source_in',       '',              'int',     True,    {'cellClass': qgrid.IntCell, 'columnGroup': 'Editorial'}),
 		    ('source_out',      '',              'int',     True,    {'cellClass': qgrid.IntCell, 'columnGroup': 'Editorial'}),
-		    qgrid.TimeCodeColumn('source_in_tc',   editable=False, columnGroup = 'Editorial'),
-		    qgrid.TimeCodeColumn('source_out_tc',  editable=False, columnGroup = 'Editorial'),
+		    qgrid.TimeCodeColumn('source_in_tc',  editable=False, hidden=True, columnGroup = 'Editorial'),
+		    qgrid.TimeCodeColumn('source_out_tc', editable=False, hidden=True, columnGroup = 'Editorial'),
 
 
 		    ('length',          '',                'int',    False,    {'hidden': True,
@@ -118,7 +119,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 		    #('overshoot',     'Overshoot',       'str',    False,    {'hidden': True}),
 		    ('audio_offset',   '',                'int',    True,     {'wordwrap': True, 'hidden': True}),
 		    ('audio',          '',                'str',    True,     {'wordwrap': True, 'hidden': True}),
-
+		    tagEditor.Column(),
 		    ('path_root',      '',                'str',    True,     {'wordwrap': False, 'hidden': True,  'columnGroup': 'Paths', 'showTooltip': True}),
 		    ('path_base',      '',                'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Paths', 'showTooltip': True}),
 		    ('path_fullres',   '',                'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Paths', 'showTooltip': True}),

@@ -63,6 +63,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	#MOVIE_DATE = sq.Column(sq.DateTime) # DEPRECATE!
 
 	comment    = sq.Column(sq.VARCHAR(2048))
+	tagstr     = sq.Column(sq.Unicode(512), default=u'')
 
 	#_path           = sq.Column(sq.VARCHAR(256))
 	_filetypes      = sq.Column(sq.String(32),  info={'join': ','})
