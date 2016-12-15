@@ -44,6 +44,9 @@
                     ▄        █▓░            ░  █ /QST'13 ▄
                              █▓░░     ▄▄    ░░ █▄        ▄
 """
+
+# "C:\Python27\python.exe" "C:\Python27\Tools\Scripts\2to3.py" -x import -x imports -x imports2 -x basestring -x callable -x map -x unicode -x zip  --no-diffs 	--output-dir "C:\qvisten_pipeline\qshot-PY3\qshot" -W -n "C:\qvisten_pipeline\qshot-PY3\qshot-2"
+
 import time as _time
 _tm = _time.time()
 _QSHOT_3 = True

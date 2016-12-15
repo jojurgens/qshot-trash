@@ -33,8 +33,8 @@ LoggedInUser.set_user('MsProject')
 ##users_by_shortname = users.to_dict('shortname')
 
 import qshot.programs.msproject as msproject
-import qshot.apps.schedule.msproject_sync_config as appconfig
-
+if 'schedule' in __file__:
+	import msproject_sync_config as appconfig
 # ------------------------------------------------------------------------------
 
 ##import qshot.sql.events
@@ -62,11 +62,21 @@ class TaskList(object):
 		self.entity_type = entity_type
 		self.projectname = projectname
 		self.APP = MEGA
+		if 'schedule' in __file__:
+			import msproject_sync_app as ms_app
+		else:
+			import app
+		isinstance(self.APP, ms_app.MsSyncApp)
 		self.date_format = date_format
 		self.verbosity = 5
 		self.start_time = start_time
 		self._app = None
 		self._ms_project_file = None
+
+		self._users = {
+		    'users': self.APP.get_qshot_users(),
+		    'by_shortname': self.APP.get_qshot_users('by_shortname'),
+		    'by_ms_name': self.APP.get_qshot_users('by_ms_name')}
 
 		if not lazy:
 			self.connect()
@@ -396,7 +406,7 @@ class MsToQshot(TaskList):
 				else:
 					return 2
 			else:
-				db_user = self.APP.get_qshot_users('by_shortname')
+				db_user = self._users['by_shortname'].get(qs_value)
 
 				if db_user:
 					if ms_value == db_user.ms_project_name:
@@ -432,10 +442,10 @@ class MsToQshot(TaskList):
 			return 0
 		return days * 60 * 7.5
 
-
-	def sync_to_project(self, columns=None, filteredRowsHack=None):
+	def sync_to_project(self, columns=None, changes=None):
 		tm = time.time()
 		import qshot.api as api
+		changes = changes or self.changes
 		print r"""
   .-.     .-.     .-.     .-.     .-.     .-.     .-.     .-.     .-.     .-.
 Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing  \
@@ -449,7 +459,7 @@ Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing  \
 
 		changes_by_task = dict((x[1], []) for x in appconfig.SYNC_COLUMNS)
 		changes_by_task['all'] = []
-		for entry in filteredRowsHack:
+		for entry in changes:
 			#if entry['qs_key'] not in columns:
 			#	continue
 ##			entry2 = entry.copy()
@@ -464,7 +474,7 @@ Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing  \
 
 		self._print_changes(changes_by_task)
 
-		for i, entry in enumerate(filteredRowsHack):
+		for i, entry in enumerate(changes):
 			ms_task, ms_key, ms_value = entry['ms_task'], entry['ms_key'], entry['ms_value']
 			if ms_key=='Work':
 ##				ms_value = entry['qs_task'].bid_days + entry['qs_task'].days_adjust
@@ -596,7 +606,7 @@ def resolve_shot_range(text, seqname=None, shotnames=None):
 ## 'entity_type': u'Asset',
 ## 'lazy': True,
 ## 'projectname': u'elias',
-## 'self': <msproject_sync.MsToQshot object at 0x059AA4F0>,
+## 'self': <ms_sync.MsToQshot object at 0x059AA4F0>,
 ## 'start_time': None,
 ## 'verbosity': 1}
 
@@ -613,7 +623,7 @@ if __name__=='__main__':
 ##		data = (t.Active, t.Name, t.Start, t.Finish, t.ResourceNames,
 ##		       t.entity, t.step, t.task)
 ##	from qshot import Path
-##	pickle = Path(r'c:\qvisten_pipeline\qshot-dev\qshot\apps\schedule\msproject_sync.pcl')
+##	pickle = Path(r'c:\qvisten_pipeline\qshot-dev\qshot\apps\schedule\ms_sync.pcl')
 ##	pickle.write(tasks.ms_tasks, pickle=True)
 ##	tits = pickle.read(pickle=True)
 	tasks.diff()

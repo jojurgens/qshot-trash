@@ -27,10 +27,14 @@ def _show_splashscreen():
 if __name__=='__main__':
 	qapp, _splashscreen = _show_splashscreen()
 
-import msproject_sync_config as appconfig
 _tm = time.time()
 import qshot.loggers as loggers
 print 'Import qshot.loggers', round(time.time()-_tm, 3)
+
+if 'schedule' in __file__:
+	import msproject_sync as ms_sync
+	import msproject_sync_config as appconfig
+	import msproject_sync_gui as ms_gui
 
 # ------------------------------------------------------------------------------
 
@@ -79,7 +83,7 @@ class MsSyncApp(_qshot_core.Application):
 	#@appconfig.cache
 	def load(self, entity_type, project, lazy=True):
 		import msproject_sync
-		self.tasklist = msproject_sync.MsToQshot(entity_type, project, lazy=True, MEGA=self)
+		self.tasklist = ms_sync.MsToQshot(entity_type, project, lazy=True, MEGA=self)
 		self.tasklist.connect()
 
 		#if 'qshot-dev' in __file__:
@@ -99,8 +103,7 @@ class MsSyncApp(_qshot_core.Application):
 
 	def build_gui(self):
 		self._log.debug('')
-		import qshot.apps.schedule.msproject_sync_gui as gui
-		self.window = gui.ChangeList(self._parent_widget, self)
+		self.window = ms_gui.ChangeList(self._parent_widget, self)
 		self.window._closed.connect(self.shutdown)
 		self.window.signal_command.connect(self.execute_command)
 
@@ -110,8 +113,8 @@ class MsSyncApp(_qshot_core.Application):
 	def set_project(self, project):
 		pass
 
-	def sync_to_project(self, filteredRows=None, callback=None):
-		result = self.tasklist.sync_to_project(filteredRowsHack=filteredRows)
+	def sync_to_project(self, changes=None, callback=None):
+		result = self.tasklist.sync_to_project(changes=changes)
 		if callback:
 			callback(result)
 		return result

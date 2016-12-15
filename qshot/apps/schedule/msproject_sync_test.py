@@ -9,13 +9,12 @@ if __name__=='__main__':
 		return qapp, _splashscreen
 	qapp, _splashscreen = _show_splashscreen()
 
-import msproject_sync_app
-import msproject_sync_gui
-import msproject_sync
+if 'schedule' in __file__:
+	import msproject_sync as ms_sync
+	import msproject_sync_app as ms_app
+	import msproject_sync_config as appconfig
 
-
-
-class Test_MsSyncApp(msproject_sync_app.MsSyncApp):
+class Test_MsSyncApp(ms_app.MsSyncApp):
 	def build_gui(self):
 		self.window = Test_ChangeList(self._parent_widget, self)
 		self.window._closed.connect(self.shutdown)
@@ -28,12 +27,16 @@ class Test_MsSyncApp(msproject_sync_app.MsSyncApp):
 		return self.tasklist
 
 
-class Test_TaskList(msproject_sync.TaskList):
+class Test_TaskList(ms_sync.TaskList):
+	def __init__(self, *args, **kwargs):
+		super(Test_TaskList, self).__init__(*args, **kwargs)
+		self.changes = CHANGES
+
 	def connect(self):
 		self._app, self._ms_project_file = None, None
 
 	def get_ms_tasks(self, filtered=True, skip_inactive=None):
-		self.ms_tasks = dict((t.ms_task_id, t) for t in MS_TASKS) # eh?
+		self.ms_tasks = dict((t.ms_task_id, t) for t in CHANGES) # eh?
 		return self.ms_tasks
 
 	def sync_to_project(self, columns=None, filteredRowsHack=None):
@@ -111,7 +114,7 @@ Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing  \
 ####		Task.commit()
 ####		return 'Updated %i values on %i tasks' \
 ####		       % (len(self.changes), len(taskchanges))
-class Test_ChangeList(msproject_sync_gui.ChangeList):
+class Test_ChangeList(ms_gui.ChangeList):
 	showMessages = False
 
 
@@ -122,11 +125,11 @@ class Test_ChangeList(msproject_sync_gui.ChangeList):
 ##	@property
 ##	def ActiveSelection(self):
 ##		class Tits:
-##			Tasks = MS_TASKS
+##			Tasks = CHANGES
 ##		return Tits
 
 
-MS_TASKS = [qshot.sdict(**{'atttribute': u'anchor_rusty Priority > priority',
+CHANGES = [qshot.sdict(**{'atttribute': u'anchor_rusty Priority > priority',
                            'comment': '',
                            'direction': 'to_ms',
                            'entity_type': 'MsSyncEntry',

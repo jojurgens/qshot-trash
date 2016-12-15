@@ -26,13 +26,16 @@ import qshot.configg.gui as guiconfig
 import qshot.qt.qtwidgets as qtw
 import qshot.qt.widgets.pathWidget2 as pathWidget2
 import qshot.lib.debug
-import qshot.programs.msproject as msproject
-import msproject_sync
-import msproject_sync_config as appconfig
+
 if qshot.QGRID1:
 	from qshot.qgrid.controller import Controller
 else:
 	from qshot.qgrid2.controller import Controller
+
+import qshot.programs.msproject as msproject
+if 'schedule' in __file__:
+	import msproject_sync as ms_sync
+	import msproject_sync_config as appconfig
 
 #TESTFILE = ['', (r"C:\Users\joju\Downloads\18.feb_Knutsen.csv")]['jxj' in __file__]
 
@@ -82,7 +85,7 @@ class ChangeList(QtGui.QMainWindow):
 
 		self.toolbar = ToolBar(self)
 		self.toolbar.load.connect(lambda: self.load())
-		self.toolbar.loadFilteredRows.connect(lambda: self.loadFilteredRows())
+		self.toolbar.loadFilteredRows.connect(lambda: self._loadFilteredRows())
 		lay.addWidget(self.toolbar)
 
 		def signal_command(what, x):
@@ -321,7 +324,7 @@ class ChangeList(QtGui.QMainWindow):
 			message = ('This will update Qshot with values from the currently open '
 			           'Microsoft Project. Changes can NOT be undone. Are you sure you want to continue?')
 
-		if self.showMessages:
+		if appconfig.SHOW_QUESTIONS:
 			reply = QtGui.QMessageBox.question(self, 'You sure about this?', message,
 	                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 	                        QtGui.QMessageBox.Yes)
@@ -330,11 +333,11 @@ class ChangeList(QtGui.QMainWindow):
 
 		tm = time.time()
 		if selectedOnly:
-			filteredRows = self.grid.selectedData()
+			changes = self.grid.selectedData()
 		else:
-			filteredRows = self.filteredRows()
+			changes = self.filteredRows()
 
-		self.signal_command.emit(direction, {'filteredRows':filteredRows,
+		self.signal_command.emit(direction, {'changes': changes,
 		                                     'callback': self._syncCallback})
 
 	def _syncCallback(self, result):
@@ -396,14 +399,14 @@ class ToolBar(QtGui.QWidget):
 		                 'name': x[3],
 		                 'checked': True,
 		                 'shorttext': x[4]}
-		                for x in msproject_sync.appconfig.SYNC_COLUMNS]
+		                for x in ms_sync.appconfig.SYNC_COLUMNS]
 		self._filterCombo_setData_afterShow = checkBoxData
 		self.filterCombo = checkBoxCombo2015.setup(self, None)
 		self.filterCombo.setMinimumWidth(220)
 		#QtGui.QApplication.pr
 		checkBoxData = map(checkBoxCombo2015.Bobby, checkBoxData)
 		self.filterCombo.addItems(checkBoxData)
-		self.filterCombo.checkStateChanged.connect(lambda *x: self._loadFilteredRows.emit())
+		self.filterCombo.checkStateChanged.connect(self.loadFilteredRows)
 		layout.addWidget(self.filterCombo)
 		setTip(self.filterCombo, _TIPS.filterCombo)
 

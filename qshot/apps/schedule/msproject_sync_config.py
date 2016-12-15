@@ -1,3 +1,4 @@
+import qshot
 SYNC_COLUMNS = [
     # direction  qshot         ms key         label    shortlabel
     #('both',     'bid_days',   'Number1',      'Bid Days',      'bid'),
@@ -24,6 +25,7 @@ VERBOSITY = 1
 SKIP_INACTIVE = True
 SAVEPOINTS = r'S:\pipeline\qscripts\savepoints'
 HISTORY_TAB = False
+SHOW_QUESTIONS = not qshot.DEV
 
 def cache(func):
 	def wrapper(*args, **kw):

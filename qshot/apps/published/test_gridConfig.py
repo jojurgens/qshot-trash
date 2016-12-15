@@ -17,8 +17,8 @@ import qshot.gui.widgets.projectmenu as projectmenu
 import qshot.qt.widgets.stateful as stateful
 import qshot.qt.window
 import qshot.qt.projexui.xtreewidget as xtreewidget
-import qshot.entities.publishevent.page.publishevent_page as publishevent_page
-import qshot.entities.publishfile.page.publishfile_page as publishfile_page
+#import qshot.entities.publishevent.page.publishevent_page as publishevent_page
+#import qshot.entities.publishfile.page.publishfile_page as publishfile_page
 
 
 class ConfigTestWindow(qshot.qt.window.MainWindow):
@@ -29,7 +29,7 @@ class ConfigTestWindow(qshot.qt.window.MainWindow):
 		                                      _refactor_restoreSettings = True,
 		                                      app_id=self.__id__)
 
-		self.config_global = main_config.Config(self, app_id=self.__id__)
+		self.config_global = main_config.GuiConfig(self, app_id=self.__id__)
 		self.config_page = pageConfig or {}
 		self.gridConfig = gridConfig or {}
 		self.config_page = {
@@ -49,7 +49,7 @@ class ConfigTestWindow(qshot.qt.window.MainWindow):
 		self.setCentralWidget(self.widget)
 		layout = QtGui.QHBoxLayout(self.widget)
 
-		from qshot.entities.publishfile.page.publishfile_page import Page
+		from qshot.apps.published.projectfile.projectfile_page import Page
 		page = Page(self.widget,
 		            {'code': 'HappyProject', 'id': 0},
 		            app_id = self.__id__,
