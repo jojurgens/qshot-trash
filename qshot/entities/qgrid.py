@@ -307,7 +307,6 @@ class HideZeroCell(qgrid_data.Cell):
 # ------------------------------------------------------------------------------
 
 
-
 class SecondsCell(qgrid_data.Cell):
 
 	def setCellData(self):
@@ -320,8 +319,6 @@ class SecondsCell(qgrid_data.Cell):
 		else:
 			self.value_sort = 'zzzzzz'
 		self._cellTime = time.time()-tm
-
-
 
 
 class TimeCodeCell(IntCell): # downported from 3.0
@@ -341,12 +338,11 @@ class TimeCodeCell(IntCell): # downported from 3.0
 		self._cellTime = time.time()-tm
 
 
-
 class TimeCodeDelegate(qgrid_delegates.BaseDelegate): # downported from 3.0
 	def createEditor(self, parent, option, index):
 		item = index.internalPointer()
 		self.eeditor = qgrid_editors.TextLineEditor(parent,
-						                                readOnly = not self.editable)
+		                                            readOnly = not self.editable)
 		self.eeditor.setAlignment(
 		    QtCore.Qt.AlignLeft|QtCore.Qt.AlignTop|QtCore.Qt.AlignTrailing)
 		self.parent().isEditing = True # must be included in all createEditor methods
@@ -401,6 +397,111 @@ class TimeCodeColumn(qgrid_columns.Column): # downported from 3.0
 		v = headerMenu.parent().parent()
 		v.showPopupMessage('Reload for changes to take effect')
 FrameNumberColumn = TimeCodeColumn
+
+
+
+class EditSummaryCell(qgrid_data.Cell): 
+	def set_data(self):
+		tm = time.time()
+		data = self._rowSourceData
+		self.value_grouping = '%s fr' % data['cut_duration']
+		self.value_sort = data['edit_in']
+		
+##		self.value = dict(
+##		    cut    = '%s - %s' % (data['cut_in'].value_display,
+##		                          data['cut_out'].value_display),
+##		    cut_tc = '%s - %s' % (data['cut_in_tc'].value_display,
+##		                          data['cut_out_tc'].value_display),
+##		    edit   = '%s - %s' % (data['edit_in'].value_display,
+##		                          data['edit_out'].value_display),
+##		    edit_tc= '%s - %s' % (data['edit_in_tc'].value_display,
+##		                          data['edit_out_tc'].value_display),
+##		    lenght = '%s fr - %s' % (data['cut_duration'].value_display,
+##		                             data['seconds'].value_display))
+##		self.value_edit = (
+##		    '%s - %s' % (data['cut_in'].value_display,
+##					     data['cut_out'].value_display) +\
+##		    '\n%s - %s' % (data['cut_in_tc'].value_display,
+##					       data['cut_out_tc'].value_display) +\
+##		    '\n%s - %s' % (data['edit_in'].value_display,
+##					       data['edit_out'].value_display) +\
+##		    '\n%s - %s' % (data['edit_in_tc'].value_display,
+##					       data['edit_out_tc'].value_display) +\
+##		    '\n%s fr - %s' % (data['cut_duration'].value_display,
+##		                             data['seconds'].value_display))
+
+class EditSummaryDelegate(qgrid_delegates.BaseDelegate):
+	def __init__(self, *args, **kwargs):
+		super(EditSummaryDelegate, self).__init__(*args, **kwargs)
+		self._pens = {
+		    'orange': QtGui.QPen(QtGui.QColor('orange')),
+		    'green':QtGui.QPen(QtGui.QColor('#99ff99')),
+		    'blue':QtGui.QPen(QtGui.QColor('lightBlue'))}
+	
+	def paint(self, painter, option, index):
+		r = option.rect
+		item   = index.internalPointer()
+		cell   = item.itemData[index.column()]
+		data   = item.itemDataDict
+		cut    = '%s - %s' % (data['cut_in'].value_display,
+		                      data['cut_out'].value_display)
+		cut_tc = '%s - %s' % (data['cut_in_tc'].value_display,
+		                      data['cut_out_tc'].value_display)
+		edit   = '%s - %s' % (data['edit_in'].value_display,
+		                      data['edit_out'].value_display)
+		edit_tc= '%s - %s' % (data['edit_in_tc'].value_display,
+		                      data['edit_out_tc'].value_display)
+		lenght = '%s fr - %s' % (data['cut_duration'].value_display,
+		                         data['seconds'].value_display)
+		
+		self.paintBackground(painter, option, index, cell)		
+		
+		x, y, h = r.x()+3, r.y()+2, r.height()
+		w = r.width()-7
+		lineHeight = 20		
+		heightOffset = 0
+		align = Qt.AlignRight | Qt.AlignTop
+
+		painter.setPen(self._pens['green'])
+		painter.drawText(x, y+heightOffset, w, lineHeight, align, cut)
+
+		if h > heightOffset + 27:
+			heightOffset += 20
+			painter.setPen(self._pens['blue'])
+			painter.drawText(x, y+heightOffset, w, lineHeight, align, edit)
+
+		if h > heightOffset + 27:
+			heightOffset += 20
+			painter.setPen(self._pens['orange'])
+			painter.drawText(x, y+heightOffset, w, lineHeight, align, lenght)
+
+		if h > heightOffset + 32:
+			heightOffset += 25
+			painter.setPen(self._pens['green'])
+			painter.drawText(x, y+heightOffset, w, lineHeight, align, cut_tc)
+
+			if h > heightOffset + 27:
+				heightOffset += 20
+				painter.setPen(self._pens['blue'])
+				painter.drawText(x, y+heightOffset, w, lineHeight, align, edit_tc)
+
+		painter.setPen(self._pens['green'])
+
+
+	def setEditorData(self, editor, index):
+		data = index.internalPointer().itemDataDict		
+		value = (
+		    'Cut: %s - %s'   % (data['cut_in'].value_display,
+		                   data['cut_out'].value_display) +\
+		    '\nEdit: %s - %s' % (data['edit_in'].value_display,
+					       data['edit_out'].value_display) +\
+		    '\nCut TC: %s - %s' % (data['cut_in_tc'].value_display,
+					       data['cut_out_tc'].value_display) +\
+		    '\nEdit TC: %s - %s' % (data['edit_in_tc'].value_display,
+		                           data['edit_out_tc'].value_display) +\
+		    '\n%s fr - %s' % (data['cut_duration'].value_display,
+		                             data['seconds'].value_display))
+		editor.setValue(value)
 
 
 class PathColumn(qgrid_columns.Column):
