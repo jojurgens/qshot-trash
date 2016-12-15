@@ -12,7 +12,7 @@ file:///C:/qvisten_pipeline/qshot-dev/docs_api_BUILT/text/truckertexas.html
 
 from __future__ import division
 
-import os,sys
+import os, sys, time
 import datetime as dt
 import csv
 import re
@@ -152,7 +152,7 @@ class TruckerTexas(object):
 	def read(self):
 		self._users = _get_users()
 		(self._tasks_by_name, self._steps_in_csv, self._entities) = \
-			_get_tasks_from_db('Shot', projectname=self._projectname)
+			_get_tasks_from_db(self._entity_types, projectname=self._projectname)
 
 		with open(self._csv_path, 'rt') as f:
 			reader = csv.reader(f, dialect='Tripletex')
@@ -181,8 +181,8 @@ class TruckerTexas(object):
 				# Each `TripleRow` represents one TripleTask, and may contain
 				# entries for multiple entities:
 				logentry = TripleRow(self._import_steps, self._tasks_by_name,
-								        self._entities,
-								        self._users, row, i+2)
+				                     self._entities,
+				                     self._users, row, i+2)
 				# --------------------------------------------------------------
 
 				if not logentry._step:
@@ -206,8 +206,8 @@ class TruckerTexas(object):
 				                  '_critical_errors': logentry._critical_errors,
 				                  '_timelog_entry': logentry,
 				                  '_user': logentry._user,
-				                  '_curent_value_remaining': task['_curent_value_remaining'],
-				                  '_curent_value_remaining': task['_curent_value_remaining']})
+				                  '_current_value_remaining': task['_current_value_remaining'],
+				                  '_current_value_remaining': task['_current_value_remaining']})
 				ttimelog = TaskWithTimeLog(task_data)
 				self._task_timelogs.append(ttimelog)
 				logentry._task_entries.append(ttimelog)
@@ -234,7 +234,7 @@ class TruckerTexas(object):
 			for task_entry in task_timelog._task_entries:
 ##				task_id = task_entry.id
 				currrent_values = {'worked': task_entry._curent_value_worked,
-				                   'remaining': task_entry._curent_value_remaining}
+				                   'remaining': task_entry._current_value_remaining}
 				task_summaries.setdefault(task_entry.id, {'total_task_hours':0,
 				                                          'current_values': currrent_values,
 				                                          'id': task_entry.id,
@@ -680,7 +680,7 @@ class TaskWithTimeLog(sdict):
 
 
 	  {'_critical_errors': [],
-	   '_curent_value_remaining': None,
+	   '_current_value_remaining': None,
 	   '_curent_value_worked': 1.13,
 	   '_timelog_entry': <TripleRow(bunny_model - Steven, 2016-09-07) at 0x6039870>,
 	   '_user': {'code': u'Steven_Elvesaeter', 'employee_id': 9L, 'id': 249, 'shortname': u'Steven'},
@@ -818,9 +818,11 @@ class TaskSummaryList(UserList):
 		return TaskSummaryList(tasks)
 
 
-def set_seq_length():
+def set_seq_length(seqs=None):
 	changes = False
-	seqs = m.Sequence.find(m.Sequence.projectname=='elias', joinedload=['shots'])
+	if not seqs:
+		seqs = m.Sequence.find(m.Sequence.projectname=='elias',
+			                   joinedload=['shots'])
 	for seq in seqs:
 		seq_length = sum([s.cut_duration for s in seq.shots
 			              if s.cut_duration and not s.retired])
@@ -832,7 +834,7 @@ def set_seq_length():
 		m.Sequence.commit()
 
 
-def update_db_tasks(entity_type, task_entries, commit=False, csv_path='',
+def update_db_tasks(entity_type, task_summaries, commit=False, csv_path='',
                     raw_input_=False, print_changes=True):
 	"""
 	Takes a ``TaskSummaryList`` containing ``TaskSummary`` instances.
@@ -864,9 +866,9 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='',
 
 	#---------------------------------------------------------------------------
 
-	task_ids = [x['id'] for x in task_entries]
-	# `task_entries` is dict of `TaskSummary` entries, keyed by dbtask id
-	task_entries = dict((x['id'],x) for x in task_entries)
+	task_ids = [x['id'] for x in task_summaries]
+	# `task_summaries` is dict of `TaskSummary` entries, keyed by dbtask id
+	task_summaries = dict((x['id'],x) for x in task_summaries)
 
 	if options['entity_type']=='Asset':
 		db_tasks = m.Task.find(m.Task.id.in_(task_ids),
@@ -891,13 +893,13 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='',
 
 
 	for i, dbtask in enumerate(db_tasks):
-		# `taskdata` is a `TaskSummary` instance, which contains
+		# `tasksummary` is a `TaskSummary` instance, which contains
 		# all log entries for one task, and the `total_task_hours` value
-		taskdata = task_entries.get(dbtask.id)
-		if taskdata:
+		tasksummary = task_summaries.get(dbtask.id)
+		if tasksummary:
 			# `total_task_hours` is the sum of all `TripleRow` instances per task,
 			# which gives us the total number of days worked on it
-			worked = round(taskdata['total_task_hours'] / HOURS_DAY, ROUND)
+			worked = round(tasksummary['total_task_hours'] / HOURS_DAY, ROUND)
 
 			if worked != dbtask.worked:
 				ADD_BATCH_ENTRY(dbtask, 'worked', worked, BATCH_UPDATES)
@@ -912,6 +914,8 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='',
 ##				continue
 
 			if dbtask.link_type=='Sequence':
+				if dbtask.status=='omt':
+					continue # fix this
 				# Just set seq bid_days right away if needed and fuck all,
 				# since seq length may have changed since last time
 				seq = dbtask.sequence
@@ -927,8 +931,9 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='',
 								             for x in seq_shots]
 							bid_days = sum(shot_bid_days)
 						else:
-							warnings.warn('sec_per_day not set on all shots.'
+							warnings.warn('`sec_per_day` not set on all shots.'
 							              ' Using default to calculate anim bid_days')
+							print ('`sec_per_day` not set on all shots in sequence %s' % seq.code)
 							bid_days = seq.cut_duration / 24 / SEC_PER_DAY['anim']
 					else:
 						# No shots on sequence. Skipping.
@@ -936,8 +941,9 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='',
 					del(seq, x, seq_shots)
 
 				bid_days = round(bid_days, ROUND)
-				if not dbtask.bid_days \
-				   or round(dbtask.bid_days, ROUND) != bid_days:
+				if (not dbtask.bid_days \
+				    or round(dbtask.bid_days, ROUND) != bid_days)\
+					and not (dbtask.bid_days==0 and bid_days==0):
 					ADD_BATCH_ENTRY(dbtask, 'bid_days', bid_days, BATCH_UPDATES)
 
 			else:
@@ -961,15 +967,15 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='',
 				del(remaining)
 			del(days_adjust, worked)
 
-			metadata = {'total_hours': taskdata['total_task_hours'],
-			            'days': taskdata['days'],
-			            'summary': taskdata['summary']}
+			metadata = {'total_hours': tasksummary['total_task_hours'],
+			            'days': tasksummary['days'],
+			            'summary': tasksummary['summary']}
 			if dbtask._metadata:
 				if eval(dbtask._metadata) != metadata:
 					ADD_BATCH_ENTRY(dbtask, '_metadata', str(metadata), BATCH_UPDATES)
 			else:
 				ADD_BATCH_ENTRY(dbtask, '_metadata', str(metadata), BATCH_UPDATES)
-			del(taskdata, metadata)
+			del(tasksummary, metadata)
 
 		else:
 			# Not sure if this is actually reached.
