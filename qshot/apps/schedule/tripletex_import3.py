@@ -124,11 +124,21 @@ _SEQUENCE = '' # in case we want to test on just one sequence
 
 
 class TruckerTexas(object):
-	def __init__(self, projectname, path, steps=None, lazy=False):
+	def __init__(self, projectname, path, steps=None, lazy=False, entity_types=None):
 		self._csv_path = path
 		self._projectname = projectname
 		self._import_steps = steps or config_tasks.get_steps_all()
 		self._steps_in_csv = None
+
+		if entity_types:
+			if isinstance(entity_types, basestring):
+				entity_types = [entity_types]
+			if any([x not in ('Sequence','Asset') for x in entity_types]):
+				raise qshot.ArgumentError("entity_types can only be 'Sequence' and/or 'Asset'")
+			self._entity_types = entity_types
+		else:
+			self._entity_types = ('Sequence','Asset')
+
 		(self.logentries_resolved,
 		 self.logentries_unresolved,
 		 self.logentries_no_step,
@@ -363,17 +373,20 @@ class TruckerTexas(object):
 
 
 
-def _get_tasks_from_db(entity_type_DEPRECATED, projectname):
+def _get_tasks_from_db(entity_types, projectname):
+	assert isinstance(entity_types, (list, tuple)), TypeError('entity_types')
+	link_type = "= '%s'"%entity_types[0] if len(entity_types)==1 \
+	    else "IN ('Sequence','Asset')"
 	import qshot.api.db as db
 	querystr = ("SELECT id,code,step,link_type,"
 		        " worked AS _curent_value_worked,"
-		        " remaining AS _curent_value_remaining"
+		        " remaining AS _current_value_remaining"
 		        " FROM Task"
 		        " WHERE projectname='%s'"
 		        " AND retired=0"
-		        " AND link_type IN ('Sequence','Asset')"
+		        " AND link_type %s"
 		        " AND step!='stbrd_1'"
-		        " ORDER BY code") % projectname
+		        " ORDER BY code") % (projectname, link_type)
 ##	if 'qshot-dev' in __file__:
 ##		querystr = querystr.replace('retired=0', "retired=0 AND task.code='q008.0_anim'")
 	tasks = db.execute(querystr)
@@ -385,7 +398,7 @@ def _get_tasks_from_db(entity_type_DEPRECATED, projectname):
 	steps = list(set([x['step'] for x in tasks]))
 	tasks_by_name = dict((x['code'],x) for x in tasks)
 	##tasks_by_id   = dict((x['id'],x) for x in tasks)
-	print 'Fetched %i tasks from QShot, for %i entities' \
+	print 'Fetched %i tasks from Qshot, for %i entities' \
 	      % (len(tasks), len(task_linked_entities))
 	return tasks_by_name, steps, task_linked_entities
 
@@ -1164,7 +1177,11 @@ def set_default_remaining_days():
 RAW_INPUT = True
 def main():
 	set_seq_length()
-	reader = TruckerTexas('elias', CSV_DIR + '/tripletex_Elias.csv')
+	kwargs = {}
+	if 'qshot-dev' in __file__:
+		kwargs['entity_types'] = 'Sequence'
+
+	reader = TruckerTexas('elias', CSV_DIR + '/tripletex_Elias.csv', **kwargs)
 
 	updates = update_db_tasks('', reader.tasks,
                               commit = True,
