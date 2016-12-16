@@ -368,7 +368,8 @@ class BaseDelegate(GridDelegate):
 
 	def paint(self, painter, option, index):
 		item, cell = self.getData(index)
-		if QtGui.QCursor.pos().x() > 2600:
+		if cell is not None \
+		   and QtGui.QCursor.pos().x() > 2600:
 			# Goddamn bug: paint keeps getting called even when it shouldnt.
 			# Print all calls when cursor is OUTSIDE window - normally there
 			# shouldnt be any, so if wee keep seeing a gazillion prints here,

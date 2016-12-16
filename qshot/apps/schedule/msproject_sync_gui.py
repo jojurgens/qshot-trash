@@ -349,7 +349,7 @@ class ChangeList(QtGui.QMainWindow):
 		msgBox.addButton(QtGui.QPushButton("Nice going, daddy'o"), QtGui.QMessageBox.AcceptRole)
 		#msgBox.addButton(QtGui.QPushButton('Ok'), QtGui.QMessageBox.RejectRole)
 		import pprint
-		msgBox.setDetailedText(pprint.pformat(result))
+		msgBox.setDetailedText('\n'.join(result['result_text']))
 		ret = msgBox.exec_()
 
 	def show(self):
@@ -489,19 +489,6 @@ def setTip(widget, text):
 	widget.setStatusTip(text)
 
 
-def main(parent=None, standalone=True):
-	if standalone:
-		qapp = QtGui.QApplication([])
-		qapp.dark = True
-
-	#omni = OmniDump()
-
-	gui = ChangeList(parent, standalone)
-
-	if standalone:
-		qapp.exec_()
-	else:
-		return gui
 
 import qshot.gui.menus
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
@@ -516,7 +503,3 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items_last(self):
 		pass
-
-
-if __name__=='__main__':
-	main()

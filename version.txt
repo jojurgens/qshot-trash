@@ -1,5 +1,5 @@
-3.0-beta20x
-3.0-beta20x
+3.0-beta20a
+3.0-beta20a
 doc:3.0-beta17x
 released:2016-11-07
 

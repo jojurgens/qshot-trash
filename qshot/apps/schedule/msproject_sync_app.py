@@ -105,7 +105,9 @@ class MsSyncApp(_qshot_core.Application):
 	def sync_to_project(self, changes=None, callback=None):
 		result = self.tasklist.sync_to_project(changes=changes)
 		if callback:
-			callback(result)
+			callback({'tasklist': self.tasklist,
+			          'result': result,
+			          'result_text': self.tasklist._changes_text})
 		return result
 
 	def __slots(self): pass
@@ -127,7 +129,7 @@ class MsSyncApp(_qshot_core.Application):
 		sys.exit(0)
 
 
-if __name__=='__main__':
+def main():
 	app = MsSyncApp()
 	app.show()
 	if _splashscreen:
@@ -141,3 +143,6 @@ if __name__=='__main__':
 	print 'Find stuff: %s seconds' % round(time.time()-_tm, 3)
 	app.exec_()
 	print 'Total balooba: %s seconds' % round(time.time()-_TM, 3)
+
+if __name__=='__main__':
+	main()

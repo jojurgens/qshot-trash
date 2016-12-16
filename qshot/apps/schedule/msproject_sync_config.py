@@ -19,7 +19,7 @@ SYNC_COLUMNS = [
     #('to_ms',    asset_type     'Type'),
     #('to_ms',    'step',       'Step'),
 ]
-USE_CACHE = True
+USE_CACHE = False
 if USE_CACHE:
 	print 'WARNING: Using cached data, not MsProject'
 

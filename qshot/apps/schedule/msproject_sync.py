@@ -10,6 +10,9 @@ https://msdn.microsoft.com/en-us/library/office/ff865152.aspx
 https://msdn.microsoft.com/en-us/library/office/ff866495.aspx
 """
 from __future__ import division
+import time
+import datetime as dt
+import warnings
 # ------------------------------------------------------------------------------
 # set sys.path
 import os,sys,imp
@@ -18,11 +21,9 @@ while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
 startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 startup.startup()
-del(imp, startup)
+del(os, sys, imp, startup)
 # ------------------------------------------------------------------------------
 
-import time
-import datetime as dt
 from qshot import Path, sdict, odict, LoggedInUser
 LoggedInUser.set_user('MsProject')
 
@@ -295,8 +296,8 @@ class MsToQshot(TaskList):
 				##                    'new_value': duration
 				##                    })
 		self.changes = sorted(self.changes, key=lambda x: x['qshot_task_name'])
-		for i, change in enumerate(self.changes):
-			change[i] = i
+##		for i, change in enumerate(self.changes):
+##			change['i'] = i
 
 		if appconfig.USE_CACHE \
 		   and not any([hasattr(x, '_PICKLED') for x in self.ms_tasks.values()]):
@@ -474,10 +475,10 @@ class MsToQshot(TaskList):
 Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing  \
 '     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `
 """
-		columns = columns or [x[1] for x in appconfig.SYNC_COLUMNS]
+		columns = columns or [x[1] for x in appconfig.SYNC_COLUMNS] # default: ['days_adjust', 'worked', 'remaining', 'bid/adjust', 'status', 'priority', 'usernames']
 		taskchanges = odict()
 		TASKS = []
-		self.savepoint()
+		self.savepoint() # Save  a pickle of current ms tasks
 		daterstr = dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')
 
 		changes_by_task = dict((x[1], []) for x in appconfig.SYNC_COLUMNS)
@@ -497,6 +498,15 @@ Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing  \
 
 		self._print_changes(changes_by_task)
 
+# enough unit testing now. do more later
+##		self._MS_CHANGES = {} # used by unittest
+##		def setattr(ms_task, key, value):
+##			qs_id = ms_task.qshot_task_id
+##			self._MS_CHANGES.setdefault(qs_id, {'_ms_task': ms_task})
+##			self._MS_CHANGES[qs_id][key] = value
+##			setattr(ms_task.obj, key, value)
+
+		self._changes_text = []
 		for i, entry in enumerate(changes):
 			ms_task, ms_key, ms_value = entry['ms_task'], entry['ms_key'], entry['ms_value']
 			if ms_key=='Work':
@@ -508,6 +518,8 @@ Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing  \
 ##				qs_value
 			if ms_key in ('ActualWork', 'RemainingWork', 'Work'):
 				ms_value = self.days_to_minutes(ms_value)
+			self._changes_text.append("%s - %s = '%s'" % (ms_task.qs_task.code, ms_key, ms_value))
+			print self._changes_text[-1]
 			setattr(ms_task.obj, ms_key, ms_value)
 
 		return changes_by_task

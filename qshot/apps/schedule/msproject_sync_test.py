@@ -217,6 +217,7 @@ CHANGES = [qshot.sdict(**{'atttribute': u'anchor_rusty Priority > priority',
                            'step': u'texture'})]
 
 if __name__=='__main__':
+	ms_app
 	app = Test_MsSyncApp()
 	app.show()
 	if _splashscreen:
