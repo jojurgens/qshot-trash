@@ -1,6 +1,9 @@
 # -*- coding: utf-8-*-
+"""::
+    .-.     .-.     .-.     .-.     .-.     .-.     .-.     .-.     .-.     .-.
+  Truck\erTexas\TripleT\ruckers\Trucker\Tripler\TrupleT\runkTri\ppTrapp\Tresko \
+  '     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `
 
-"""
 Read a csv exported from the Tripletex time logging system, and exctract
 task, user and hours from it.
 
@@ -11,27 +14,7 @@ file:///C:/qvisten_pipeline/qshot-dev/docs_api_BUILT/text/truckertexas.html
 """
 
 from __future__ import division
-
-import os, sys, time
-import datetime as dt
 import csv
-import re
-from UserList import UserList
-import warnings
-warnings.simplefilter('ignore', UnicodeWarning)
-
-
-TEST = """
-f = StringIO.StringIO(scsv)
-reader = csv.reader(f, delimiter=',')
-for row in reader:
-    print '\t'.join(row)
-
-reader = csv.reader(scsv.split('\n'), delimiter=',')
-for row in reader:
-    print '\t'.join(row)
-"""
-# ------------------------------------------------------------------------------
 """
 CHANGE THE FOLLOWING IF TRIPLETEX CSV FORMAT CHANGES, AND HOPE FOR THE BEST
 (this tells Python how to interpret the csv text)
@@ -39,6 +22,7 @@ Please read https://docs.python.org/2/library/csv.html#csv-fmt-params
 """
 csv.register_dialect('Tripletex', delimiter=';', quotechar='"')
 
+# ------------------------------------------------------------------------------
 # tripletex column names. These may change at any point without warning!
 NAME          = 'aktivitet navn'
 USER          = 'ansatt'
@@ -73,15 +57,22 @@ if RAW_INPUT:
 	print 'Running Tripletex Sync'
 	print '-'*80
 
+
 #-------------------------------------------------------------------------------
+import os, sys, time
+import datetime as dt
+import re
+from UserList import UserList
+import warnings
+warnings.simplefilter('ignore', UnicodeWarning)
+# ------------------------------------------------------------------------------
 
 if __name__=='__main__':
-	print __file__
+	# Add qshot to sys.path
 	import imp; x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
-# ------------------------------------------------------------------------------
 
 from qshot import Path, sdict
 import qshot.api as api
@@ -91,14 +82,8 @@ import qshot._ipython
 import qshot.config_tasks as config_tasks
 import _tripletex_import_repr as tx_repr
 
-print r"""
-  .-.     .-.     .-.     .-.     .-.     .-.     .-.     .-.     .-.     .-.
-Truck\erTexas\TripleT\ruckers\Trucker\Tripler\TrupleT\runkTri\ppTrapp\Tresko \
-'     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `
-"""
 print 'Qshot', qshot.__version__
 print __file__
-print '\n<*><*><*><*><*><*><*><*><*><*><*><*><*><*><*><*><*><*><*><*><*><*><*><*><*><*>\n'
 
 # ------------------------------------------------------------------------------
 
@@ -124,11 +109,13 @@ _SEQUENCE = '' # in case we want to test on just one sequence
 
 
 class TruckerTexas(object):
-	def __init__(self, projectname, path, steps=None, lazy=False, entity_types=None):
+	def __init__(self, projectname, path, steps=None, lazy=False,
+	             entity_types=None, task_query_filters=None):
 		self._csv_path = path
 		self._projectname = projectname
 		self._import_steps = steps or config_tasks.get_steps_all()
 		self._steps_in_csv = None
+		self._task_query_filters = task_query_filters
 
 		if entity_types:
 			if isinstance(entity_types, basestring):
@@ -151,8 +138,10 @@ class TruckerTexas(object):
 
 	def read(self):
 		self._users = _get_users()
-		(self._tasks_by_name, self._steps_in_csv, self._entities) = \
-			_get_tasks_from_db(self._entity_types, projectname=self._projectname)
+		task_query = _get_tasks_from_db(self._entity_types,
+		                                projectname=self._projectname,
+		                                filters = self._task_query_filters)
+		(self._tasks_by_name, self._steps_in_csv, self._entities) = task_query
 
 		with open(self._csv_path, 'rt') as f:
 			reader = csv.reader(f, dialect='Tripletex')
@@ -373,10 +362,14 @@ class TruckerTexas(object):
 
 
 
-def _get_tasks_from_db(entity_types, projectname):
+def _get_tasks_from_db(entity_types, projectname, filters=''):
 	assert isinstance(entity_types, (list, tuple)), TypeError('entity_types')
 	link_type = "= '%s'"%entity_types[0] if len(entity_types)==1 \
 	    else "IN ('Sequence','Asset')"
+	if filters:
+		filters = ' AND %s ' % filters
+	else:
+		filters = ''
 	import qshot.api.db as db
 	querystr = ("SELECT id,code,step,link_type,"
 		        " worked AS _curent_value_worked,"
@@ -385,10 +378,11 @@ def _get_tasks_from_db(entity_types, projectname):
 		        " WHERE projectname='%s'"
 		        " AND retired=0"
 		        " AND link_type %s"
+	            "%s"
 		        " AND step!='stbrd_1'"
-		        " ORDER BY code") % (projectname, link_type)
-##	if 'qshot-dev' in __file__:
-##		querystr = querystr.replace('retired=0', "retired=0 AND task.code='q008.0_anim'")
+		        " ORDER BY code") % (projectname, link_type, filters)
+	if entity_types or filters:
+		print querystr
 	tasks = db.execute(querystr)
 
 	task_linked_entities = []
@@ -397,7 +391,7 @@ def _get_tasks_from_db(entity_types, projectname):
 	task_linked_entities = sorted(set(task_linked_entities))
 	steps = list(set([x['step'] for x in tasks]))
 	tasks_by_name = dict((x['code'],x) for x in tasks)
-	##tasks_by_id   = dict((x['id'],x) for x in tasks)
+
 	print 'Fetched %i tasks from Qshot, for %i entities' \
 	      % (len(tasks), len(task_linked_entities))
 	return tasks_by_name, steps, task_linked_entities
@@ -1115,10 +1109,18 @@ def copy_seq_to_shot(projectname, commit=True):
 	if not commit:
 		warnings.warn('commit is False, so no changes will be applied')
 
+	tm = time.time()
 	seqs = api.find('Sequence', projectname=projectname)
 	shots = seqs.shots
 	seq_tasks = seqs.tasks
+	print ('API: Found %i sequences with %i shots in %s sec' \
+	       % (len(seqs), len(shots), round(time.time()-tm, 3)))
+
+	tm = time.time()
 	shot_tasks = shots.tasks
+	print ('API: Found %i shot-tasks in %s sec' \
+	       % (len(shot_tasks), round(time.time()-tm, 3)))
+
 ##	# todo:
 ##	Shot.tasks > find_matching_task('Sequence')
 ##	Seq.tasks > find_matching_task('Shot')
@@ -1134,7 +1136,7 @@ def copy_seq_to_shot(projectname, commit=True):
 					continue
 				if shottask[k] != seqtasks[0][k]:
 					shotchange[k] = seqtasks[0][k]
-					#print shottask, k+':', shottask[k], '>', seqtasks[0][k]
+					#print 'Update',shottask, k+':', shottask[k], '>', seqtasks[0][k]
 			if shotchange:
 				shotchange.update({'entity_type': 'Task',
 				                   'id':        shottask.id,
@@ -1160,7 +1162,7 @@ def copy_seq_to_shot(projectname, commit=True):
 		return result
 	return UPDATES
 
-def update_bid_days(projectname, seqs=None, shots=None, tasks=None, commit=True):
+def update_bid_days(projectname='elias', commit=True):
 	tm = time.time()
 
 	#if not seqs:
@@ -1169,7 +1171,7 @@ def update_bid_days(projectname, seqs=None, shots=None, tasks=None, commit=True)
 	#	seq_tasks = seqs.tasks
 	#	shot_tasks = shots.tasks
 	#for seq in
-	seqs = m.Sequence.find(m.Sequence.projectname=='elias',
+	seqs = m.Sequence.find(m.Sequence.projectname==projectname,
 	                       m.Sequence.status!='omt')
 	shot_ids = []
 	for i, seq in enumerate(seqs):
@@ -1209,12 +1211,11 @@ def update_bid_days(projectname, seqs=None, shots=None, tasks=None, commit=True)
 	else:
 		print '\nFound no changes on sequence tasks, but checking shots in any case'
 
-	#_copy_seq_to_shot
-	print 'Ran update_bid_days in % sec' % round(time.time()-tm, 3)
+	copy_seq_to_shot('elias', commit=True)
+
+	print '\nFinished update_bid_days in %s sec' % round(time.time()-tm, 3)
 
 
-if __name__=='__main__':
-	update_bid_days('elias')
 
 def _set_default_remaining_days():
 	tasks = m.Task.find(m.Task.projectname=='elias',
@@ -1224,7 +1225,7 @@ def _set_default_remaining_days():
 		print 'set remaining', t, t.bid_days
 		t.remaining = t.bid_days
 	#m.Task.commit()
-raw_input('ssdklskd')
+
 
 
 ##if __name__=='__main__':
@@ -1239,13 +1240,19 @@ RAW_INPUT = True
 def main():
 	set_seq_length()
 	kwargs = {}
-	if 'qshot-dev' in __file__:
-		kwargs['entity_types'] = 'Sequence'
+	#if 'qshot-dev' in __file__:
+	#	kwargs['entity_types'] = 'Sequence'
+	#	kwargs['task_query_filters'] = "(code LIKE 'q008.0_%anim')"# OR code LIKE 'q014.4')"
 
 	reader = TruckerTexas('elias', CSV_DIR + '/tripletex_Elias.csv', **kwargs)
 
+	if 'qshot-dev' in __file__:
+		reader.rows()
+		reader.tasks.changes()
+
+
 	updates = update_db_tasks('', reader.tasks,
-                              commit = True,
+                              commit = 'qshot-dev' not in __file__,
                               csv_path = reader._csv_path,
                               raw_input_= RAW_INPUT,
                               print_changes = True)
