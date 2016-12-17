@@ -30,8 +30,11 @@ SAVEPOINTS = r'S:\pipeline\qscripts\savepoints'
 HISTORY_TAB = False
 SHOW_QUESTIONS = not qshot.DEV
 
+import os
+_splashscreen = os.path.dirname(__file__) + '/resources/splashscreen.jpg'
+
 # Path(Path(__file__).parent, 'piss.pcl').write(changes, pickle=True)
-def cache(func):
+def _cache(func):
 	def wrapper(*args, **kw):
 		if USE_CACHE:
 			from qshot import Path
@@ -47,14 +50,14 @@ def cache(func):
 		return res
 	return wrapper
 
-def save_cache(name, data):
+def _save_cache(name, data):
 	from qshot import Path
 	cache = Path(Path(__file__).parent, 'ms_project_cache/%s.pcl' % name)
 	cache.write(data, pickle=True)
 	reread = cache.read(pickle=True)
 	return cache
 
-def read_cache(name):
+def _read_cache(name):
 	from qshot import Path
 	cache = Path(Path(__file__).parent, 'ms_project_cache/%s.pcl' % name)
 	if cache.exists():

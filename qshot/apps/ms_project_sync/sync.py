@@ -10,6 +10,8 @@ https://msdn.microsoft.com/en-us/library/office/ff865152.aspx
 https://msdn.microsoft.com/en-us/library/office/ff866495.aspx
 """
 from __future__ import division
+__all__ = ['TaskList', 'MsToQshot', '_ChangeEntry']
+
 import time
 import datetime as dt
 import warnings
@@ -34,15 +36,14 @@ LoggedInUser.set_user('MsProject')
 ##users_by_shortname = users.to_dict('shortname')
 
 import qshot.programs.msproject as msproject
-if 'schedule' in __file__:
-	import msproject_sync_config as appconfig
+import config as appconfig
 # ------------------------------------------------------------------------------
 
 ##import qshot.sql.events
 ##qshot.sql.events.NO_EVENTS = False
 
-def query_callback(statement_str, statement, parameters, result):
-	statement_str
+##def query_callback(statement_str, statement, parameters, result):
+##	statement_str
 
 ##import qshot.sql.session
 ##qshot.sql.session.ECHO = True
@@ -63,10 +64,7 @@ class TaskList(object):
 		self.entity_type = entity_type
 		self.projectname = projectname
 		self.APP = MEGA
-		if 'schedule' in __file__:
-			import msproject_sync_app as ms_app
-		else:
-			import app
+		import app as ms_app
 		isinstance(self.APP, ms_app.MsSyncApp)
 		self.date_format = date_format
 		self.verbosity = 5
@@ -125,7 +123,7 @@ class TaskList(object):
 		tm = time.time()
 		self.log(1, 'Find Ms tasks')
 		if appconfig.USE_CACHE:
-			data = appconfig.read_cache('ms_tasks')
+			data = appconfig._read_cache('ms_tasks')
 			if data is not False:
 				return data
 
@@ -190,7 +188,7 @@ class TaskList(object):
 				if '(' in ms_task.entity:
 					shotnames = []
 					##print id(shotnames)
-					shotnames = resolve_shot_range(ms_task.entity, None, shotnames)
+					shotnames = _resolve_shot_range(ms_task.entity, None, shotnames)
 					##print id(shotnames)
 
 					db_tasks = []
@@ -301,7 +299,7 @@ class MsToQshot(TaskList):
 
 		if appconfig.USE_CACHE \
 		   and not any([hasattr(x, '_PICKLED') for x in self.ms_tasks.values()]):
-			appconfig.save_cache('ms_tasks', self.ms_tasks)
+			appconfig._save_cache('ms_tasks', self.ms_tasks)
 ##		for c in self.changes:
 ##			print c['ms_task'].code, c['qs_task'].code
 
@@ -400,7 +398,7 @@ class MsToQshot(TaskList):
 		if ms_key in ('ActualWork', 'RemainingWork', 'Work'):
 			change['ms_value_old'] = round(ms_value_old / 60 / 7.5, 2)
 
-		change = ChangeEntry(**change)
+		change = _ChangeEntry(**change)
 		self.changes.append(change)
 
 
@@ -605,10 +603,10 @@ Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing  \
 		print '\n', '=' * 80
 
 
-class ChangeEntry(sdict):
+class _ChangeEntry(sdict):
 	pass
 
-def resolve_shot_range(text, seqname=None, shotnames=None):
+def _resolve_shot_range(text, seqname=None, shotnames=None):
 	seqname = seqname or text.split('(')[0]
 	if '(' in text:
 		shotstring = text.split('(')[1].split(')')[0].strip()
@@ -617,7 +615,7 @@ def resolve_shot_range(text, seqname=None, shotnames=None):
 	if ',' in shotstring:
 		chunks = shotstring.split(',')
 		for x in chunks:
-			shotnames = resolve_shot_range(x, seqname, shotnames)
+			shotnames = _resolve_shot_range(x, seqname, shotnames)
 	elif '-' in shotstring:
 		first, last = map(int, shotstring.split('-'))
 		names = ['%s_s%03d.0' % (seqname, i) for i in range(first, last+1)]

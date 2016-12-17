@@ -1,4 +1,6 @@
 # -*- coding: utf-8-*-
+__all__ = ['MsSyncApp', 'show_gui']
+
 import os,sys,time
 import datetime as dt
 import weakref
@@ -18,10 +20,11 @@ import qshot
 qshot.NO_SPLASHSCREEN = True
 print 'Import qshot', round(time.time()-_tm, 3); _tm = time.time()
 
+import config as appconfig
 def _show_splashscreen():
 	x,y,z, qapp = _qshot_core._init_qt()
 	del(x,y,z)
-	_splashscreen  = _qshot_core._show_splashscreen('schedule.jpg')
+	_splashscreen  = _qshot_core._show_splashscreen(appconfig._splashscreen)
 	return qapp, _splashscreen
 
 if __name__=='__main__':
@@ -31,10 +34,9 @@ _tm = time.time()
 import qshot.loggers as loggers
 print 'Import qshot.loggers', round(time.time()-_tm, 3)
 
-if 'schedule' in __file__:
-	import msproject_sync as ms_sync
-	import msproject_sync_config as appconfig
-	import msproject_sync_gui as ms_gui
+import sync as ms_sync
+import config as appconfig
+import gui as ms_gui
 
 # ------------------------------------------------------------------------------
 
@@ -81,7 +83,6 @@ class MsSyncApp(_qshot_core.Application):
 		return db_users, db_tasks
 
 	def load(self, entity_type, project, lazy=True):
-		import msproject_sync
 		self.tasklist = ms_sync.MsToQshot(entity_type, project, lazy=True, MEGA=self)
 		self.tasklist.connect()
 
@@ -129,7 +130,7 @@ class MsSyncApp(_qshot_core.Application):
 		sys.exit(0)
 
 
-def main():
+def show_gui(_splashscreen=None):
 	app = MsSyncApp()
 	app.show()
 	if _splashscreen:
@@ -145,4 +146,4 @@ def main():
 	print 'Total balooba: %s seconds' % round(time.time()-_TM, 3)
 
 if __name__=='__main__':
-	main()
+	show_gui(_splashscreen)

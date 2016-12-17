@@ -33,9 +33,8 @@ else:
 	from qshot.qgrid2.controller import Controller
 
 import qshot.programs.msproject as msproject
-if 'schedule' in __file__:
-	import msproject_sync as ms_sync
-	import msproject_sync_config as appconfig
+import sync as ms_sync
+import config as appconfig
 
 #TESTFILE = ['', (r"C:\Users\joju\Downloads\18.feb_Knutsen.csv")]['jxj' in __file__]
 

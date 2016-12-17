@@ -54,7 +54,7 @@ class Test_TaskList(ms_sync.MsToQshot):
 		self._app, self._ms_project_file = None, None
 
 	def get_ms_tasks(self, filtered=True, skip_inactive=None):
-		data = appconfig.read_cache('ms_tasks')
+		data = appconfig._read_cache('ms_tasks')
 		if data is False:
 			print 'No cache found. Run the app the normal way to generate one first'
 			raise RuntimeError('No cache found')
