@@ -193,18 +193,8 @@ def update(tasks,
 	updated = []
 	for task in tasks:
 		# resolve and set user
-		if artist:
-			artist_record = base.resolve('User', artist)
-			if task.users != [artist_record]:
-				task.users = [artist_record] # fires off a lot of queries!
-				task.usernames = artist_record.shortname
-				updated.append(task)
-		elif artist is None and task.users != []:
-			# Careful young Skywalker. If user passes artist=None,
-			# the Task user will be removed. Shoud maybe have a better solution
-			# than just trusting that artist=NULL
-			task.users = []
-			task.usernames = ''
+		user = _set_task_user(artist, task)
+		if user is not None:
 			updated.append(task)
 ##			LOG.debug(u'%s.users = [%s]'  % (task.__repr__(),
 ##			                u','.join([usr.__repr__() for usr in artist_record])))
@@ -249,6 +239,24 @@ def update(tasks,
 		    % (len(set(updated)), ('','s')[len(updated)>1], time.time()-tm)
 		LOG.info(message)
 	return list(set(updated))
+
+def _set_task_user(artist, task):
+	if artist:
+		artist_record = base.resolve('User', artist)
+		if task.users != [artist_record]:
+			task.users = [artist_record] # fires off a lot of queries!
+			task.usernames = artist_record.shortname
+			#updated.append(task)
+			return [artist_record]
+	elif artist is None and task.users != []:
+		# Careful young Skywalker. If user passes artist=None,
+		# the Task user will be removed. Shoud maybe have a better solution
+		# than just trusting that artist=NULL
+		task.users = []
+		task.usernames = ''
+		#updated.append(task)
+		return []
+	return None
 
 
 def _check_input_arguments(args):
