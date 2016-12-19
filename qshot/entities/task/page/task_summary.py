@@ -22,7 +22,12 @@ import qshot.entities.prettydate as prdate
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
-TIMING = qshot.loggers.TIMING_DELEGATES['task_summary']
+import qshot._timing
+if qshot._timing._time_task_summary_delegate:
+	_TIMING = qshot.loggers.TIMING_DELEGATES['task_summary']
+else:
+	_TIMING = False
+
 THIS_WEEK = timedate.get_days_in_week()
 NEXT_WEEK = timedate.get_days_in_week(offset=1)
 DURATION_STR = True # 48471 deprecate Task.duration/duration_str
@@ -153,7 +158,8 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 		raise Exception('faen')
 
 	def setCellData(self):
-		tm = time.time()
+		if _TIMING:
+			tm = time.time()
 		if '_tasks' not in self._rowSourceData\
 		   or not self._rowSourceData['_tasks']:
 			for k in ('value_display', 'value_edit', 'value_sort'):
@@ -168,8 +174,9 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 			self.cockValue = None
 			self.cockValue_display = ''
 			self.value_sort = 'zzzzzz'
-			self._cellTime = time.time()-tm
-			self.__class__._cellTimeTotal +=  time.time()-tm
+			if _TIMING:
+				self._cellTime = time.time()-tm
+				self.__class__._cellTimeTotal +=  time.time()-tm
 			return
 
 		self.cockValue = task
@@ -183,19 +190,21 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 		else:
 			self.pixmap = None
 
-		tm = time.time()-tm
-		self._cellTime = tm
-		self.__class__._cellTimeTotal +=  tm
+		if _TIMING:
+			tm = time.time()-tm
+			self._cellTime = tm
+			self.__class__._cellTimeTotal +=  tm
 		return self.cockValue
 
 
 	def set_tooltip(self, task):
 		if not task:
 			return ''
-		import qshot.apps.schedule.task_summary as summary
-		tip = summary.task_summary(task)
-		tip += '<pre>%s</pre>' % pprint.pformat(TIMING)
-		return tip
+		if _TIMING:
+			import qshot.apps.schedule.task_summary as summary
+			tip = summary.task_summary(task)
+			tip += '<pre>%s</pre>' % pprint.pformat(_TIMING)
+			return tip
 
 
 	def get_tooltip(self):
@@ -205,7 +214,8 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 
 
 	def get_sort_value(self, what, default=''):
-		tm = time.time()
+##		if _TIMING:
+##			tm = time.time()
 		_DEBUG = {'ID': self._rowSourceData.get('ID'),
 				  'colName': self.colName,
 				  'value': self.value,
@@ -247,7 +257,8 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		'''Paints an icon on the left of the text'''
 
 		r = option.rect
-		tm = tm1 = time.time()
+		if _TIMING:
+			tm_total = tm1 = time.time()
 		cell = self.getData(index, True)
 		if cell.isGroupingRow:
 			return self.paintGroupRow(painter, option, index, cell)
@@ -257,8 +268,9 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			self.paintEmptyCell(painter, option, index, cell, r)
 			return
 
-		TIMING['paint-1a'] += time.time()-tm1
-		tm1 = time.time()
+		if _TIMING:
+			_TIMING['paint-1a'] += time.time()-tm1
+			tm1 = time.time()
 
 		task = cell.cockValue
 		if not task:
@@ -266,16 +278,18 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			return
 
 		entity_type = cell._rowSourceData['entity_type']
-		TIMING['paint-1b setCellData'] += time.time()-tm1
-		tm1 = time.time()
+		if _TIMING:
+			_TIMING['paint-1b setCellData'] += time.time()-tm1
+			tm1 = time.time()
 
-		TIMING['paint-1c'] += time.time()-tm1
-		tm1 = time.time()
+			_TIMING['paint-1c'] += time.time()-tm1
+			tm1 = time.time()
 
 		self.paintBackground(painter, option, index, cell)
 
-		TIMING['paint-2 paintBackground'] += time.time()-tm1
-		tm1 = time.time()
+		if _TIMING:
+			_TIMING['paint-2 paintBackground'] += time.time()-tm1
+			tm1 = time.time()
 
 		if self._paint_id_on_empty_tasks(task, painter, cell, r):
 			return
@@ -295,8 +309,9 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			else:
 				show_time_range = show_dates(status, task.get('start_date'), due)
 
-		TIMING['paint-3'] += time.time()-tm1
-		tm1 = time.time()
+		if _TIMING:
+			_TIMING['paint-3'] += time.time()-tm1
+			tm1 = time.time()
 
 		# BUG #37371 Task display options are broken (show_all_tasks etc)
 		"""
@@ -319,8 +334,9 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 		self._paintStatusIcon(cell, r, option, painter)
 
-		TIMING['paint-3'] += time.time()-tm1
-		tm1 = time.time()
+		if _TIMING:
+			_TIMING['paint-3'] += time.time()-tm1
+			tm1 = time.time()
 
 		painter.setPen(self.cachedColors('fontColor'))
 		name_offset = 18
@@ -328,8 +344,10 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		bold = False
 		scheme = 'default'
 
-		TIMING['paint-4'] += time.time()-tm1
-		tm1 = time.time()
+		if _TIMING:
+			_TIMING['paint-4'] += time.time()-tm1
+			tm1 = time.time()
+
 		grey = self.cachedColors('grey')
 		if r.width() > 30:
 			if status in ('fin','omt'):
@@ -354,8 +372,9 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 					bold = True
 					painter.setPen(self.cachedColors('font_QColor'))
 
-			TIMING['paint-5'] += time.time()-tm1
-			tm1 = time.time()
+			if _TIMING:
+				_TIMING['paint-5'] += time.time()-tm1
+				tm1 = time.time()
 
 			has_notes = True if task['note_count'] else False
 			if cell.cockValue['step'] == 'shoot'\
@@ -390,13 +409,15 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 								 Qt.AlignLeft | Qt.AlignTop,
 								 cell.cockValue['usernames'])
 
-			TIMING['paint-6'] += time.time()-tm1
-			tm1 = time.time()
+			if _TIMING:
+				_TIMING['paint-6'] += time.time()-tm1
+				tm1 = time.time()
 
 		if bold: # restore none-bold font
 			font = QtGui.QFont()
 			painter.setFont(font)
-		TIMING['paint-7'] += time.time()-tm1
+		if _TIMING:
+			_TIMING['paint-7'] += time.time()-tm1
 
 		# draw the date
 		#if (due or duration) and status not in ('fin','omt'):
@@ -413,20 +434,24 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			# DRAW DAYS REMAINING
 			self._paint_days_remaining(painter, option, task, r)
 
-		tm1 = time.time()
+		if _TIMING:
+			tm1 = time.time()
 
 		#painter.restore()
 		self.drawGrid(painter, option, index)
-		TIMING['paint-8 grid'] += time.time()-tm1
-		tm1 = time.time()
+		if _TIMING:
+			_TIMING['paint-8 grid'] += time.time()-tm1
+			tm1 = time.time()
 		#return True
 
 		if task['note_count']:
 			self._paint_notes_icon(task, r, notes_new_line, option, painter)
-		TIMING['paint-9 notesIcon'] += time.time()-tm1
+		if _TIMING:
+			_TIMING['paint-9 notesIcon'] += time.time()-tm1
 
 		tm1 = time.time()
-		TIMING['paint_total'] += time.time()-tm
+		if _TIMING:
+			_TIMING['paint_total'] += time.time()-tm_total
 
 	def paintBackground(self, painter, option, index, cell, drawTopGridLine=False):
 		"""this is bitch slow for some reason so a simplified version here.
@@ -556,7 +581,8 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 
 	def _paint_days_remaining(self, painter, option, task, r):
-		tm = time.time()
+		if _TIMING:
+			tm = time.time()
 		fontColor = QtGui.QColor(150,150,150)
 		if task['status'] == 'fin':
 			if 'worked' not in task:
@@ -586,11 +612,13 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 		painter.drawText(r.x()+4, r.y() + 18, r.width() - 1, r.height() - 2,
 				         Qt.AlignLeft | Qt.AlignTop, '%sd %s'%(value,what))
-		TIMING['paint_days_remaining'] += time.time()-tm
+		if _TIMING:
+			_TIMING['paint_days_remaining'] += time.time()-tm
 
 
 	def _paint_dates(self, painter, option, index, r, step, duration, status, due, data=None):
-		tm = time.time()
+		if _TIMING:
+			tm = time.time()
 		#text = ''
 
 	# 48471 deprecate Task.duration/duration_str
@@ -693,7 +721,8 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		painter.drawText(r.x()+2, r.y() + (line_height*2), r.width() - 1, r.height() - 2,
 				         Qt.AlignLeft | Qt.AlignTop, date_pretty)
 
-		TIMING['paint_dates'] += time.time()-tm
+		if _TIMING:
+			_TIMING['paint_dates'] += time.time()-tm
 		#sourcedata = data.sourceData
 
 	##	if data.cockValue['link_type'] == 'Sequence':

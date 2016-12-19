@@ -1,8 +1,12 @@
 import time
 import traceback
 import pprint
+
+_time_entity_grid_load = False
 _print_entity_grid_load = False
+_time_qgrid_build_rows = False
 _print_qgrid_build_rows = True
+_time_task_summary_delegate = False
 
 MAIN_TIMING = {
     'startup': [],

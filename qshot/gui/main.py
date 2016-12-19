@@ -1021,33 +1021,28 @@ def main():
 	app = QshotGuiApp()
 	app.exec_()
 
+
+ROLLBAR = False
 if __name__=='__main__':
+	if len(sys.argv) > 1:
+		if 'profile' in sys.argv[1] or 'snake' in sys.argv[1]:
+			import cProfile
+			cProfile.run("main()", filename=r"C:\qvisten_pipeline\qshot-dev\profile.prof")
+			os.system(r"C:\Python27\Scripts\snakeviz.exe C:\qvisten_pipeline\qshot-dev\profile.prof")
+		elif 'coverage' in sys.argv:
+			from qshot import Path
+			import coverage
+			cov_dir = Path(__file__).parent / 'coverage/test_data'
+			cov_dir.mkdir()
+			cov_dir = str(cov_dir)
+			cov = coverage.coverage()
+			cov.start()
+
 	main()
 
-
-
-
-##ROLLBAR = False
-##if __name__=='__main__':
-####	if 'profile' in sys.argv[1] or 'snake' in sys.argv[1]:
-####		import cProfile
-####		cProfile.run("main('cProfile')", filename=r"C:\qvisten_pipeline\qshot-dev\profile.txt")
-####		os.system(r"C:\Python27\Scripts\runsnake.exe C:\qvisten_pipeline\qshot-dev\profile.txt")
-####	else:
-##	if 'coverage' in sys.argv:
-##		from qshot import Path
-##		import coverage
-##		cov_dir = Path(__file__).parent / 'coverage/test_data'
-##		cov_dir.mkdir()
-##		cov_dir = str(cov_dir)
-##		cov = coverage.coverage()
-##		cov.start()
-##
-##	main(*sys.argv)
-##
-##	if 'coverage' in sys.argv:
-##		print 'Writing coverage report'
-##		cov.stop()
-##		cov.html_report(directory=cov_dir)
-##		print cov_dir
-##		Path(cov_dir).startfile()
+	if 'coverage' in sys.argv:
+		print 'Writing coverage report'
+		cov.stop()
+		cov.html_report(directory=cov_dir)
+		print cov_dir
+		Path(cov_dir).startfile()

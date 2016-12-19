@@ -13,12 +13,17 @@ from qshot.gui.splashscreen import SPLASH
 
 import qshot.loggers as loggers
 import qshot._timing as _timing
-PRTIME= _timing.print_timing
 _LOGNAME = loggers.get_logname(__file__)
 
-LOAD_LOGGING = True
-___PRINT_TIMING___ = _timing._print_entity_grid_load
-_TM = _timing._EntityPage_load_TM
+if _timing._time_entity_grid_load:
+	_TIMING = True
+	_PRINT_TIMING = _timing._print_entity_grid_load
+	_TIMING = _timing._EntityPage_load_TM
+	PRTIME = _timing.print_timing
+else:
+	_TIMING = None
+	_PRINT_TIMING = False
+	del(_timing)
 
 PROCESS_EVENTS = False
 
@@ -133,7 +138,8 @@ class GridLoader(object):
 			                        load_secret = load_secret,
 			                        loadObject = loadObject)
 		else:
-			TITS = _TM()
+			if _TIMING:
+				TITS = _TIMING()
 			entity_list = self.GET_FUCKSHIT(filters,
 			                                # 3.0:
 			                                limit = limit,
@@ -167,9 +173,12 @@ class GridLoader(object):
 	def _loadProgressively(self, entity_type, filters, emit_selection_changed=False,
 	                       caller='', loadObject=None, load_secret=''):
 		self._log.debug("LOAD PROGRESSIVE")
-		if ___PRINT_TIMING___:
+		if _PRINT_TIMING:
 			print("\n_loadProgressively('%s', %s)" % (entity_type, filters))
-		TITS = _TM()
+		if _TIMING:
+			TITS = _TIMING()
+		else:
+			TITS = None
 
 		import qshot.reader2 as read # lazy import - but why?
 
@@ -183,9 +192,8 @@ class GridLoader(object):
 		                                                  % self.pageType),
 		                                    reader_call_balooba = 'loadprog %s ' % entity_type)
 		entity_list = extract_entitylist(entity_list_obj)
-		print 'GOT SHIT', round(time.time()-tm, 3),'\n'
 
-		if ___PRINT_TIMING___:
+		if _PRINT_TIMING:
 			##entity_list_obj.print_query(), '#3xs2921'
 			##print '3xs2921'
 			qshot._timing._prettyprint_formattted(entity_list_obj._timing)
@@ -194,8 +202,9 @@ class GridLoader(object):
 			          time_load=True)
 			self._loadlog(TITS.message)
 		else:
-			print 'TIMING: init %i entities: %s #28938'\
+			print '[TIMING]: init %i entities: %s #28938-b'\
 			      % (len(entity_list), entity_list_obj._timing['init entities'])
+			print '[TIMING] db request', round(time.time()-tm, 3),' #28938-a'
 
 		if not entity_list:
 			self.DADDY.clear()
@@ -208,13 +217,16 @@ class GridLoader(object):
 		# grid first
 		if self._instaLoadVersions(entity_list):
 			self._loadProgressively__versions(entity_list, inject=False, TITS=TITS)
-			TITS.tm = time.time()
+			if _TIMING:
+				TITS.tm = time.time()
 
 		#-------------------	----------------------------------------------------
 		_DEBUG_INSTALOADED_TASKS = False
 		if self._instaLoadTasks():
 			_DEBUG_INSTALOADED_TASKS = True
-			TITS.tm = time.time()
+			if _TIMING:
+				TITS.tm = time.time()
+
 			self._log.debug('fetch tasks right away; sorting by '+\
 			                self.parent.model().modelSortConfig['name'].split(':')[-1])
 			tasks = read._fetch_linked_tasks(entity_type, entity_list,
@@ -239,7 +251,7 @@ class GridLoader(object):
 				for e in entity_list:
 					e['tasks'] =  tasks.get(e['id'])
 
-				if ___PRINT_TIMING___:
+				if _PRINT_TIMING:
 					TITS.prnt('bgLoad instaTasks', self.pageType,
 					          '*_loadProgressively-2: %i tasks' % len(entity_list), time_load=True)
 					self._loadlog(TITS.message)
@@ -252,18 +264,22 @@ class GridLoader(object):
 
 		#-----------------------------------------------------------------------
 		# main data loaded - fill grid
+		if not _PRINT_TIMING:
+			tm = time.time()
 		self._afterLoad(entity_list, caller='Grid._loadProgressively',
 		                emit_selection_changed=emit_selection_changed)
-		if ___PRINT_TIMING___:
+		if _PRINT_TIMING:
 			_timing._print_table('qgrid.data: %s #93493483', _timing.MAIN_TIMING['qgrid.data'])
-
+		else:
+			print '[TIMING]: init %i rows: %s #28938-c'\
+			      % (len(entity_list), round(time.time()-tm, 3))
 		self.repaint()
 
 		if PROCESS_EVENTS:
 			QtGui.QApplication.processEvents()
 			print '^     _afterLoad process'+'Events', round(time.time()-tm, 3)
 
-		if ___PRINT_TIMING___:
+		if _PRINT_TIMING:
 			TITS.prnt('bgLoad build', self.pageType,
 		              '*build %i rows #6598' % len(entity_list), time_build=True)
 			self._loadlog(TITS.message)
@@ -278,7 +294,8 @@ class GridLoader(object):
 				self._loadProgressively__versions(entity_list, inject=True,
 				                                  TITS=TITS)
 				self.repaint()
-			TITS.tm = time.time()
+			if _TIMING:
+				TITS.tm = time.time()
 
 			if not self._instaLoadTasks():
 				if _DEBUG_INSTALOADED_TASKS:
@@ -286,7 +303,7 @@ class GridLoader(object):
 				tasks = read._fetch_linked_tasks(entity_type, entity_list, # fastgrid dont copy entity_list
 				                                 caller='Grid._loadProgressively')
 
-				if ___PRINT_TIMING___:
+				if _PRINT_TIMING:
 					TITS.prnt('bgLoad lazyTasks (%s)'%caller, self.pageType,
 					          'TASKS: find %i tasks' % tasks['count'],
 					          time_load=True)
@@ -296,12 +313,12 @@ class GridLoader(object):
 				self.DADDY.CONTROLLER.refreshGrouping()
 				self.repaint()
 
-				if ___PRINT_TIMING___:
+				if _PRINT_TIMING:
 					TITS.prnt('bgLoad injected tasks', self.pageType,
 					          'TASKS: inject %i tasks' % tasks['count'], time_build=True)
 					self._loadlog(TITS.message)
 
-			if ___PRINT_TIMING___:
+			if _PRINT_TIMING:
 				print '      load {0:.2f}'.format(TITS.load)
 				print '     build {0:.2f}'.format(TITS.build)
 				print 'thumbnails', round(CONFIG.LOAD_SETTINGS['extract_thumbs'], 3)
@@ -360,9 +377,10 @@ class GridLoader(object):
 		if not versions:
 			return
 
-		TITS.prnt('bgLoad versions', self.pageType, 'fetch %i versions' \
-		          % len(versions), time_load=True)
-		self._loadlog(TITS.message)
+		if _PRINT_TIMING:
+			TITS.prnt('bgLoad versions', self.pageType, 'fetch %i versions' \
+			          % len(versions), time_load=True)
+			self._loadlog(TITS.message)
 
 		if inject:
 			thumbnails = []
@@ -372,7 +390,7 @@ class GridLoader(object):
 			parent.inject2(thumbnails)
 
 			parent.inject_column('version_latest', versions)
-			if ___PRINT_TIMING___:
+			if _PRINT_TIMING:
 				TITS.prnt('bgLoad versions inject 1', self.pageType,
 				          'inject %i versions'  % len(versions), time_build=True)
 		else:
@@ -398,7 +416,7 @@ class GridLoader(object):
 				else:
 					shots_by_id[shot_id]['_thumbnail'] = 'no damn version'
 
-			if ___PRINT_TIMING___:
+			if _PRINT_TIMING:
 				TITS.prnt('bgLoad versions inject 2', self.pageType,
 			              'inject %i versions'  % len(versions), time_build=True)
 				self._loadlog(TITS.message)
@@ -611,8 +629,9 @@ class GridLoader(object):
 			self.entityList.extend(entitylist)
 		else:
 			grid.ENTITY_LIST2 = entitylist
-		tm, xx, message = PRTIME('update entList', self.pageType,
-		                         'Grid._afterLoad - update entity_list', tm)
+		if _TIMING:
+			tm, xx, message = PRTIME('update entList', self.pageType,
+			                         'Grid._afterLoad - update entity_list', tm)
 		self._loadlog(message)
 
 		# ======================================================================
@@ -646,8 +665,9 @@ class GridLoader(object):
 			grid.select_rows_by_id(selectRows, emit_selection_changed,
 			                       highlight, highlightColor)
 			grid._selected_rows = None
-			tm,xx,message = PRTIME('select rows', self.pageType,
-			                       '4 - Grid._afterLoad - select_rows_by_id', tm)
+			if _TIMING:
+				tm,xx,message = PRTIME('select rows', self.pageType,
+				                       '4 - Grid._afterLoad - select_rows_by_id', tm)
 			self._loadlog(message)
 
 		grid.view2().setCursor(Qt.ArrowCursor)
@@ -655,9 +675,10 @@ class GridLoader(object):
 
 		#if PROCESS_EVENTS:
 
-		tm,x,x = PRTIME('afterLoad', self.pageType,
-		                '5A - Grid._afterLoad - LOADED %s %s'\
-		                %(len(entitylist), self.pageType.lower()), tm)
+		if _TIMING:
+			tm,x,x = PRTIME('afterLoad', self.pageType,
+			                '5A - Grid._afterLoad - LOADED %s %s'\
+			                %(len(entitylist), self.pageType.lower()), tm)
 			#print '\n' * 10
 
 		if PROCESS_EVENTS:
@@ -665,8 +686,9 @@ class GridLoader(object):
 			print '^     _afterLoad process'+'Events', round(time.time()-tm, 3)
 
 
-		tm,xx,message = PRTIME('afterLoad', self.pageType,
-		                       '5B - Grid._afterLoad - process'+'Events', tm)
+		if _TIMING:
+			tm,xx,message = PRTIME('afterLoad', self.pageType,
+			                       '5B - Grid._afterLoad - process'+'Events', tm)
 		self._loadlog(message)
 
 		if SPLASH.VISIBLE:
@@ -687,7 +709,7 @@ class GridLoader(object):
 		timed2 = '{0:>5}'.format(round(time.time() - CONFIG.debug['load_time_total'],3))
 		#self._log.info('%s / %s - %s' % (timed1, timed2, text))
 		message = self.pageType+' load - time this/total:  %s / %s - %s' % (timed1, timed2, text)
-		if ___PRINT_TIMING___:
+		if _PRINT_TIMING:
 			print message
 		loggers.TIMING_LOAD.append(message)
 
