@@ -153,7 +153,11 @@ class TaskList(object):
 				continue
 
 			mstask = msproject.MsTask(obj)
-			ms_tasks[mstask.task_id] = mstask
+			wbs = mstask.task_id
+			if wbs in ms_tasks:
+				raise RuntimeError('More than row has WBS value %i' % wbs)
+			ms_tasks[wbs] = mstask
+			mstask.id = wbs
 
 		message = 'Found %i Ms tasks in %s seconds' % (len(ms_tasks), round(time.time()-tm, 1))
 		self.log(1, message)
@@ -269,13 +273,7 @@ class MsToQshot(TaskList):
 				SOME_FUCKED_UP_EVENTS_BUG = [
 					qs_task.start_date, qs_task.due_date, qs_task.usernames]
 				for direction, qs_key, ms_key, x, xx in appconfig.SYNC_COLUMNS:
-					self._do_attr(direction, ms_task, ms_key,       qs_task, qs_key)
-##				self._do_attr('ms>db', ms_task, 'Priority',       qs_task, 'priority')Asset-ID
-##
-##				self._do_attr('ms>db', ms_task, 'Start',          qs_task, 'start_date')
-##				self._do_attr('ms>db', ms_task, 'Finish',         qs_task, 'due_date')
-##				self._do_attr('ms>db', ms_task, 'ResourceNames',  qs_task, 'users')
-##				self._do_attr('ms>db', ms_task, 'Work',           qs_task, 'duration')
+					self._do_attr(direction, ms_task, ms_key, qs_task, qs_key)
 
 				### set duration
 				##start = dt.datetime.strptime(ms_task['Start'], DATE_FORMAT)
@@ -336,7 +334,6 @@ class MsToQshot(TaskList):
 			return
 		if qs_key=='prority' and qs_value == 0 and appconfig.SKIP_EMPTY:
 			return
-
 		if qs_value == ms_value\
 		   or (ms_value=='' and qs_value==None)\
 		   or (ms_value==None and qs_value==''):
@@ -481,20 +478,20 @@ Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing  \
 
 		changes_by_task = dict((x[1], []) for x in appconfig.SYNC_COLUMNS)
 		changes_by_task['all'] = []
-		for entry in changes:
-			#if entry['qs_key'] not in columns:
-			#	continue
-##			entry2 = entry.copy()
-##			if entry2['ms_key'] in ('ActualWork', 'RemainingWork', 'Work'):
-##				entry2['ms_value_old'] = round(entry2['ms_value_old'] / 60 / 7.5, 2)
-##				#if entry2['ms_value'] is not None:
-##				#	entry2['ms_value'] = round(entry2['ms_value'] / 60 / 7.5, 2)
-##				#entry['ms_value_old'] = self.days_to_minutes(entry['ms_value_old'])
-			changes_by_task['all'].append(
-		        '{qshot_task_name} - {qs_key}: {ms_value_old} > {ms_value}'.format(**entry))
-			changes_by_task[entry['qs_key']].append(changes_by_task['all'][-1])
-
-		self._print_changes(changes_by_task)
+##		for entry in changes:
+##			#if entry['qs_key'] not in columns:
+##			#	continue
+####			entry2 = entry.copy()
+####			if entry2['ms_key'] in ('ActualWork', 'RemainingWork', 'Work'):
+####				entry2['ms_value_old'] = round(entry2['ms_value_old'] / 60 / 7.5, 2)
+####				#if entry2['ms_value'] is not None:
+####				#	entry2['ms_value'] = round(entry2['ms_value'] / 60 / 7.5, 2)
+####				#entry['ms_value_old'] = self.days_to_minutes(entry['ms_value_old'])
+##			changes_by_task['all'].append(
+##		        u'{qshot_task_name} - {qs_key}/{ms_key}: {ms_value_old} > {ms_value}'.format(**entry))
+##			changes_by_task[entry['qs_key']].append(changes_by_task['all'][-1])
+##
+##		self._print_changes(changes_by_task)
 
 # enough unit testing now. do more later
 ##		self._MS_CHANGES = {} # used by unittest
@@ -599,7 +596,8 @@ Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing  \
 
 		print '\n', '=' * 80
 		print '\nALL CHANGES:'
-		print '\n'.join(changes_by_task['all'])
+		for entry in changes_by_task['all']:
+			print '\n'.join(changes_by_task['all'])
 		print '\n', '=' * 80
 
 

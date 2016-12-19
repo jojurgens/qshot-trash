@@ -1270,6 +1270,12 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		self.asset_type = value.type if value else ''
 		return value
 
+	#@sq.orm.validates('users')
+	#def validate_users(self, key, value):
+	#	#self.asset_type = value.type if value else ''
+	#	self.usernames = ','.join([x.shortname for x in value])
+	#	return value
+
 	def get_linked(self, link_type=''):
 		raise DeprecationWarning('replaced by Task.entity')
 

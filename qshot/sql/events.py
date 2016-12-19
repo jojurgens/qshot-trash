@@ -175,8 +175,11 @@ def before_insert(mapper, connection, target):
 
 	# If ``project_id`` is not set on the target, and a project is required,
 	# ``RequiredFieldMissing`` is raised.
-	if 'project_id' in columnnames and not target.__tablename__=='Project'\
-	   and not target.project \
+##	if 'project_id' in columnnames and not target.__tablename__=='Project'\
+##	   and not target.project \
+##	   and target._force_project and _FORCE_PROJECT:
+##		raise RequiredFieldMissing("%s: 'project' not set" % target)
+	if target._force_project and _FORCE_PROJECT and not target.project \
 	   and target._force_project and _FORCE_PROJECT:
 		raise RequiredFieldMissing("%s: 'project' not set" % target)
 

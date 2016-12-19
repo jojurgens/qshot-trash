@@ -274,27 +274,11 @@ class _TaskSummaryMenu_base(object):
 
 	def _add_statuses(self, show_clear=True):
 		statuses = qshot.config_tasks.get_statuses('Task', self.projectname, self.step)
-		for status in statuses:
-			key = 'status'
-			# shitty hackbang to make this work w asset custom approvals on hakke
-			mapTo = self.columnConfig.get('mapTo', None)
-			if mapTo:
-				key = mapTo
-			elif self.first.sourcedata.get('pivotGridMappingHackBang'):
-				def saveHackBang(status):
-					import qshot.entities.hakketasks.page.hakketasks_read as read
-					reload(read);print 'reload setApproval'
-					read.setApproval(self, self.selectedEntities(),
-					                             self.columnConfig.code, status)
 
-				qth.makeAction(self.parent_menu,
-			                   status.name,
-			                   lambda x, code=status.code: saveHackBang(code),
-			                   status.icon)
-				continue
+		for status in statuses:
 			qth.makeAction(self.parent_menu,
 		                   status.name,
-		                   lambda x, code=status.code: self.emit_signal(key, code),
+		                   lambda x, code=status.code: self.emit_signal('status', code),
 		                   status.icon)
 
 		if show_clear:

@@ -59,10 +59,10 @@ class MsSyncApp(_qshot_core.Application):
 		import qshot.api as api
 		#from qshot.api._base import resolve_entity
 		if not self._users or refresh:
-			self._users = {
-			    'users': api.find('User', [['ms_project_name','is_not','']])}
-			self._users['by_ms_name'] = self._users['users'].to_dict('ms_project_name')
-			self._users['by_shortname'] = self._users['users'].to_dict('shortname')
+			users = api.find('User', [['ms_project_name','is_not','']])
+			self._users = {'users': users,
+			               'by_ms_name': dict((x.ms_project_name.lower(), x) for x in users),
+			               'by_shortname': dict((x.shortname.lower(), x) for x in users)}
 		return self._users[what]
 
 
@@ -82,6 +82,7 @@ class MsSyncApp(_qshot_core.Application):
 		#self.log(1, message)
 		return db_users, db_tasks
 
+
 	def load(self, entity_type, project, lazy=True):
 		self.tasklist = ms_sync.MsToQshot(entity_type, project, lazy=True, MEGA=self)
 		self.tasklist.connect()
@@ -91,17 +92,21 @@ class MsSyncApp(_qshot_core.Application):
 		changes = [x for x in self.tasklist.changes]
 		return changes
 
+
 	def build_gui(self):
 		self._log.debug('')
 		self.window = ms_gui.ChangeList(self._parent_widget, self)
 		self.window._closed.connect(self.shutdown)
 		self.window.signal_command.connect(self.execute_command)
 
+
 	def _install_commands(self):
 		pass
 
+
 	def set_project(self, project):
 		pass
+
 
 	def sync_to_project(self, changes=None, callback=None):
 		result = self.tasklist.sync_to_project(changes=changes)
@@ -118,6 +123,7 @@ class MsSyncApp(_qshot_core.Application):
 		if operation == 'log':
 			self.window.logEntry(data.pop('operation'), data)
 			return
+
 
 	def restart(self, **swallow):
 		self._log.debug('')

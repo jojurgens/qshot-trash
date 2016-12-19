@@ -154,7 +154,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('projectname',   'Project',   'str',      False, {'wordwrap': True, 'hidden': projectname != 'All'}),
 
 			('code',          'Name',       'str',      True,  {'cellClass': AssetCell,
-		                                                        'html':True,
+		                                                        'html':False,
 		                                                        'wordwrap': True}),
 			('shortname',     'Short Name', 'str',      True,  {'hidden':not SM}),
 		    #                                                    'cellDelegateClass': EntityCodeDelegate}),
