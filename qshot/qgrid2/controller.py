@@ -11,6 +11,7 @@ import qshot
 import qshot._compat as compat
 import qshot.config as QCONFIG
 import qshot.configg.gui as _guiConfig
+import qshot._timing
 
 import config as _qgrid_config
 import view as _qgrid_view
@@ -1034,47 +1035,29 @@ class Controller(QtCore.QObject):
 		return self._toolBar
 
 	def _debugarooni(self):
-		data = self.DATA.data
 		wtf = {}
 		fail = []
-		timing = dict((k, [0,0])
+		timing = dict((k, [0,0, None])
 		              for k in self.DATA.columnNames
 		              if not k.startswith('_'))
-		for row in data:
-			row
-			for k, cell in row.items():
-				if isinstance(cell, qgrid_data.Cell):
-					if hasattr(cell, '_cellTime') and cell._cellTime:
-						try:
-							timing[cell.colName][0] += cell._cellTime
-							timing[cell.colName][1] += 1
-						except:
-							fail.append(cell.colName)
+		for i, row in enumerate(self.DATA.rows):
+			for k, cell in row.__dict__.items():
+				if isinstance(cell, _qgrid_data.Cell):
+					if cell._cellTime is not None:
+						timing[cell.colName][0] += cell._cellTime
+						timing[cell.colName][1] += 1
+						timing[cell.colName][2] = cell.__class__.__name__
 				elif not isinstance(cell, (basestring,int,float,bool)):
 					wtf.setdefault(k, 0)
 					wtf[k] += 1
 		timing = sorted([(v, k) for k,v in timing.items() if v])
 		timing.reverse()
 		for v,k in timing:
-			if v[1] > 0.001:
-				print '{0:>20} {1:.2f} {2}'.format(k,v[0],v[1]), v[0]
+			#if v[1] > 0.001:
+			print '{0:>20} {1:.2f} {2} - {3}'.format(k,v[0],v[1],v[2])
 		#print wtf
 		if fail:
 			print 'fail:', ' '.join(sorted(set(fail)))
-
-		import qshot.gui.datatypes.thumbnail as thm
-		print 'THUMBNAIL:'
-		for k, v in _loggers.TIMING['FilmStripCell'].items():
-			print k.ljust(12,'.')+str(v)
-		print '\nRows:'
-		print 'rowdata.copy',         _loggers.TIMING['qgrid.data']['rowdata.copy']
-		print 'initial init Cell   ', _loggers.TIMING['qgrid.data']['initial init Cell']
-		print 'delayed init Cell   ', _loggers.TIMING['qgrid.data']['delayed init Cell']
-
-		print 'initial cellCount   ', _loggers.TIMING['qgrid.data']['initial cellCount']
-		print 'delayed cellCount   ', _loggers.TIMING['qgrid.data']['delayed cellCount']
-		print 'row total   ',         _loggers.TIMING['qgrid.data']['row total']
-
 
 
 	def copyData(self, visibleOnly=True, selectedOnly=False, setClipboard=False):

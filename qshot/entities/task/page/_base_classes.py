@@ -5,7 +5,6 @@ class _base_TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 	def __init__(self, *args, **kwargs):
 		super(_base_TaskSummaryCell, self).__init__(*args, **kwargs)
 		tasks = self._rowSourceData.get('tasks')
-		self._cellTime = 0
 		if not tasks:
 			return
 

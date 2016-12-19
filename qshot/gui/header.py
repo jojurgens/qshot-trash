@@ -245,9 +245,9 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			debugButton.setMenu(misc.DebugMenu(self.toolMenu, self.APP))
 
 			def printTiming():
-				import qshot.scratch
+				import qshot._timing
 				#reload(qshot.scratch)
-				qshot.scratch.printTiming(self.APP)
+				qshot._timing.printTiming2016(self.APP)
 
 			timingButton = button(qicons.qshot.shot_retime.QIcon, 'Timing', printTiming)
 			debugButton.setMenu(misc.DebugMenu(self.toolMenu, self.APP))

@@ -71,7 +71,7 @@ class HtmlDelegate(BaseDelegate):
 			self.__paintText_Qdoc(painter, option, cell, fontColor, text)
 
 		if self._timing:
-			if self._timing['calls'] % 10000 == 0:
+			if self._timing['calls'] and self._timing['calls'] % 10000 == 0:
 				print '__paintText_Qdoc', cell._columnConfig.code, self._qTextDoumentsCount
 				pprint.pprint(self._timing)
 				print '__paintText_Qdoc', cell._columnConfig.code, self._qTextDoumentsCount

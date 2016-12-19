@@ -14,9 +14,11 @@ import _import_modules as CONFIG
 
 import qshot.loggers as loggers
 from qshot.loggers import get_logname, register_logger
+import qshot._timing
 QGD_TIMING = loggers.MAIN_TIMING['qgrid.data']
+
 _LOGNAME = get_logname(__file__)
-LAZY_TUPLES = False
+LAZY_TUPLES = True
 
 # fastgrid----------------------------------------------------------------------
 class Row(DictMixin):
@@ -66,7 +68,7 @@ class Row(DictMixin):
 		return self.__dict__.get(key, default)
 
 	def rowGetCell(self, key, eager=False, caller='',
-	               _thisShouldntHaveToBeEager=False):
+		           _thisShouldntHaveToBeEager=False):
 		# _thisShouldntHaveToBeEager is a hack to help us find the uses of this
 		# method that will be refactored when we dont want to eager load cells when
 		# injecting lazily loaded data
@@ -110,12 +112,12 @@ class Row(DictMixin):
 		#c = row.LAZY[colNum]
 		cellClass = c['class']
 		cell = cellClass(c['rowNum'], c['key'], c['rowSourceData'],
-                         c['columnConfig'],
-                         gridConfig = c['gridConfig'],
-                         requestRefreshCallback = c['requestRefreshCallback'],
-                         sourceData = c['sourceData'],
-                         controller = c['controller'],
-		                 secretArgument = 'gobSchmackBanana')
+				         c['columnConfig'],
+				         gridConfig = c['gridConfig'],
+				         requestRefreshCallback = c['requestRefreshCallback'],
+				         sourceData = c['sourceData'],
+				         controller = c['controller'],
+				         secretArgument = 'gobSchmackBanana')
 		cell.secret
 		self[c['key']] = cell
 		QGD_TIMING['replacePlaceHolderCell'][0] += 1
@@ -165,7 +167,6 @@ class Cell(DictMixin):
 
 	_required_keys = ('backgroundColor','foregroundColor')
 	_pixmaps = {}
-	_setCellDataRefactor = False
 	__debug = register_logger(_LOGNAME+'.Cell').debug
 
 	def __init__(self,
@@ -177,15 +178,17 @@ class Cell(DictMixin):
 		         gridConfig = None,
 		         sourceData = None,
 		         controller = None,
-	             secretArgument = None):
+		         secretArgument = None):
+		QGD_TIMING['all cells init'].setdefault(columnConfig.code, [0,0])
+		tm = time.time()
 		self.requestRefreshCallback = requestRefreshCallback
 		self.gridConfig = gridConfig
+		self._secret = 383829
 ##		self.controller = controller
 ##		if not controller:
 ##			controller
 		self.sourceData = sourceData
 		self.colName = key
-		self._cellTime = None
 
 		for k in self._inherit_from_columnConfig:
 			self.__dict__[k] = columnConfig.__dict__.get(key)
@@ -198,17 +201,22 @@ class Cell(DictMixin):
 		self._rowSourceData = rowSourceData
 		self.highlighted = False
 
-		if not self._setCellDataRefactor:
-			self.value = rowSourceData.get(key,
-			                               CONFIG.missing_celldata_placeholder)
+		self.value = rowSourceData.get(key,
+	                                   CONFIG.missing_celldata_placeholder)
 
-			if not self._lazySetData or self._setDataForSorting:
-				self.setCellData()
+		tm = time.time()-tm
+		QGD_TIMING['init Cell'][0] += 1
+		QGD_TIMING['init Cell'][1] += tm
+		QGD_TIMING['all cells init'][columnConfig.code][0] += 1
+		QGD_TIMING['all cells init'][columnConfig.code][1] += tm
+
+		if not self._lazySetData or self._setDataForSorting:
+			self.setCellData()
 
 	def __repr__(self):
 		return "<%s('%s') at %s>" % (self.__class__.__name__,
-		                           self._columnConfig['code'],
-		                           str(hex(id(self)).upper().replace('X', 'x'))[0:-1])
+				                     self._columnConfig['code'],
+				                     str(hex(id(self)).upper().replace('X', 'x'))[0:-1])
 
 	@property
 	def _column(self):
@@ -232,6 +240,8 @@ class Cell(DictMixin):
 
 
 	def __getattr__(self, key):
+		assert '_secret' in self.__dict__
+
 		if key == 'cockValue':
 			faenihelvete = self.setCellData()
 			if faenihelvete:
@@ -282,8 +292,8 @@ class Cell(DictMixin):
 			self.value_display = unicode(self.value)
 
 		self._cellTime = time.time()-tm
-		QGD_TIMING['setCellData'][1] += self._cellTime
-		QGD_TIMING['setCellData'][0] += 1
+		QGD_TIMING['Cell.setCellData'][1] += self._cellTime
+		QGD_TIMING['Cell.setCellData'][0] += 1
 
 
 	def cachedPixmap(self, image):
@@ -295,23 +305,23 @@ class Cell(DictMixin):
 		rowData = self._rowSourceData
 		if rowData.get('entity_type') == 'ProjectFile':
 			thumbnail = {'date': '2016-04-26 17:12:24',
-		                 'fit': '16:9',
-		                 'origin': 'bofaa_boffa.png',
-		                 'path': 'S:/pipeline/qshot_storage2/animando/misc/placeholders/maya_default_thumbnail_16.9.jpg',
-		                 'sizes': [(320, 180)],
-		                 'source': 'S:/pipeline/qshot_storage2/animando/misc/placeholders/maya_default_thumbnail_1680.png',
-		                 'source_date': '2016-04-26 17:12:19',
-		                 'source_dimensions': (1679, 944),
-		                 'source_filesize': 126.8}
+						 'fit': '16:9',
+						 'origin': 'bofaa_boffa.png',
+						 'path': 'S:/pipeline/qshot_storage2/animando/misc/placeholders/maya_default_thumbnail_16.9.jpg',
+						 'sizes': [(320, 180)],
+						 'source': 'S:/pipeline/qshot_storage2/animando/misc/placeholders/maya_default_thumbnail_1680.png',
+						 'source_date': '2016-04-26 17:12:19',
+						 'source_dimensions': (1679, 944),
+						 'source_filesize': 126.8}
 
 			if not rowData['dev_exists'] and not rowData['pub_exists']:
 				thumbnail = {'imageHeight': 135,
-			                 'path': 'S:/pipeline/qshot_storage2/animando/misc/placeholders/x.png',
-			                 'sizes': [64, 128, 240, 320, 512, 720]}
+							 'path': 'S:/pipeline/qshot_storage2/animando/misc/placeholders/x.png',
+							 'sizes': [64, 128, 240, 320, 512, 720]}
 		else:
 			thumbnail = {'imageHeight': 135,
-		                 'path': qicons.gui.transparent,
-		                 'sizes': [64, 128, 240, 320, 512, 720]}
+						 'path': qicons.gui.transparent,
+						 'sizes': [64, 128, 240, 320, 512, 720]}
 		return thumbnail
 
 
@@ -334,7 +344,7 @@ class Cell(DictMixin):
 	highlight_color = (93,129,75)
 
 	def highlightCell(self, model, color=None,
-	                  duration=1000, blockSignals=False):
+		              duration=1000, blockSignals=False):
 		#self.foregroundColor = Color2((71,127,83))
 		# self.highlight_color = (99,64,75)
 		#color = color or (99,64,75)
@@ -375,6 +385,7 @@ qgrid.data
 |               row total |   0.8 |   1011 |  0.001 |
 
 """
+
 class DisplayData(QtCore.QObject):
 	'''Convert list of keys/values to list of dicts for each entry,
 	containing all required formatting info etc.
@@ -402,18 +413,21 @@ class DisplayData(QtCore.QObject):
 	def __init__(self, data, columns, controller, requestRefreshCallback=None,
 		         gridConfig=None, **kwargs):
 		super(DisplayData, self).__init__(None)
-		#self.__debug('DisplayData')
-##		self.QGD_TIMING = {
-##			'setText': 0,
-##			'setAlign': 0,
-##			'setIcon': 0,
-##			'checkPath': 0,
-##			'setTextColor': 0,
-##			'setbackgroundColor': 0,
-##			'setTooltip': 0,
-##			'timecodes': []
-##		}
-		self.DIE = False
+		self._timing = QGD_TIMING
+		self._timing.update({
+			'Row init': [0,0],
+			'init Cell': [0,0],
+			'Data.setRowData TUPLE': [-1,0],
+			'Data.setRowData TUPLE 2': [-1,0],
+			'Data.setRowData': [0,0],
+			'Data.setRowData STUPID': [-1,0],
+			'row lazy cell count': [0, 0],
+			'initial cellCount': [0,0],
+			'delayed cellCount': [0,0],
+			'row total': [0,0],
+			'setCellData': [0,0],
+			'replacePlaceHolderCell': [0,0],
+		})
 		self.DICT = self.__dict__
 		self.controller = controller
 		self.requestRefreshCallback = requestRefreshCallback
@@ -438,22 +452,21 @@ class DisplayData(QtCore.QObject):
 		self.TUPLETIME = 0
 
 		for i, row in enumerate(sourceData):
-			if self.DIE:
-				return
 			self.rows.append(self.setRowData(i, row))
-
-##		if LAZY_TUPLES:
-##			print 'SIZE:', sum([sys.getsizeof(x._lazyColumns) for x in self.rows])
-##			print 'ROW TIME', self.ROWTIME
-##			print 'CELL TIME', self.CELLTIME
-##			print 'TUPLE TIME', self.TUPLETIME
-##			print 'UGLY WAY', self.ROWTIME + self.CELLTIME
-##			print 'NEW WAY ', self.ROWTIME + self.TUPLETIME
+		qshot._timing._print_table('qgrid Displaydata', QGD_TIMING)
+		#if LAZY_TUPLES:
+		#	print 'MEMORY:   ', sum([sys.getsizeof(x._lazyColumns) for x in self.rows])
+		#	print 'ROW TIME  ', QGD_TIMING['Row init']
+		#	print 'CELL TIME ', self.CELLTIME
+		#	print 'TUPLE TIME', self.TUPLETIME
+		#	print 'UGLY WAY  ', self.ROWTIME + self.CELLTIME
+		#	print 'NEW WAY   ', self.ROWTIME + QGD_TIMING['Data.setRowData TUPLE 2'][1]
+		qshot._timing._print_table('qgrid init cells', QGD_TIMING['all cells init'])
 
 		if qshotConfig.debug['print_load_time']:
 			print '$     ADD %i ROWS/%i CELLS in %s seconds' % (self.length,
-			                                                    self.CELL_COUNT,
-			                                                    round(self.ROW_TIME,3))
+						                                        self.CELL_COUNT,
+						                                        round(self.ROW_TIME,3))
 
 	def clear(self):
 		self.rows = []
@@ -547,18 +560,19 @@ class DisplayData(QtCore.QObject):
 ##		row['  copy of orig rowdata'] = {'rowdata': id(rowdata), 'row': id(row)}
 ##		rowdata['  ORIGINAL rowdata'] = {'rowdata': id(rowdata), 'row': id(row)}
 		#if SPEEDY_GONZALES:
-		TM = ROWTIME = time.time()
+		TM = tm = time.time()
 		row = Row(row, self.columns)
-		QGD_TIMING['Row init'][1] += time.time()-ROWTIME
-		QGD_TIMING['Row init'][0] += 1
-		self.ROWTIME += time.time()-ROWTIME
+		#QGD_TIMING['Row init'][1] += time.time()-tm
+		#QGD_TIMING['Row init'][0] += 1
 
 		FASTER_SET_SHIT = {'rowSourceData': rowdata,
-		                   'requestRefreshCallback': self.requestRefreshCallback,
-		                   'gridConfig': self.gridConfig,
-		                   'sourceData':  self.sourceData,
-		                   'controller': self.controller
-		                   }
+				           'requestRefreshCallback': self.requestRefreshCallback,
+				           'gridConfig': self.gridConfig,
+				           'sourceData':  self.sourceData,
+				           'controller': self.controller
+				           }
+		
+		CELLTIME = time.time()
 		for i, cn in enumerate(self.columnNames): # blahhhrggh, refactor this, bitch
 			# get column config (directly from Column class __dict__,
 			# to avoid a *lot* of calls to Columns.__getitems__
@@ -566,41 +580,41 @@ class DisplayData(QtCore.QObject):
 			cellClass = columnConfig.cellClass or Cell
 
 			row.__dict__[cn] = PLACEHOLDER
-			CELLTIME = time.time()
 			row._lazyColumns[cn] = {'class': cellClass,
-		                            'rowNum': i,
-		                            'key': cn,
-		                            'rowSourceData': rowdata, # not a copy
-		                            #'_columnConfig': columnConfig,
-		                            'columnConfig': columnConfig,
-		                            'requestRefreshCallback': self.requestRefreshCallback,
-		                            'gridConfig': self.gridConfig,
-		                            'sourceData':  self.sourceData,
-		                            'controller': self.controller
-			                        }
+						            'rowNum': i,
+						            'key': cn,
+						            'rowSourceData': rowdata, # not a copy
+						            #'_columnConfig': columnConfig,
+						            'columnConfig': columnConfig,
+						            'requestRefreshCallback': self.requestRefreshCallback,
+						            'gridConfig': self.gridConfig,
+						            'sourceData':  self.sourceData,
+						            'controller': self.controller
+						            }
 
-			QGD_TIMING['row lazy cell count'][0] += 1
-			QGD_TIMING['Data.setRowData'][0] += 1
-			QGD_TIMING['Data.setRowData'][1] += time.time()-CELLTIME
+			#QGD_TIMING['row lazy cell count'][0] += 1
+			#QGD_TIMING['row lazy cell count'][1] += 1
 			row.LAZY.append(row._lazyColumns[cn])
 
-			self.CELLTIME += time.time()-CELLTIME
-##			tmtup = time.time()
-##			row._lazyColumnsTuple = (cellClass, i, cn, rowdata, columnConfig,
-##			                         columnConfig, self.requestRefreshCallback,
-##			                         self.gridConfig, self.sourceData, self.controller)
-##			QGD_TIMING['Data.setRowData TUPLE'][1] += time.time()-tmtup
-##
-##			tmtup = time.time()
-##			row._lazyColumnsTuple = (cellClass, i, cn, columnConfig, FASTER_SET_SHIT)
-##			QGD_TIMING['Data.setRowData TUPLE 2'][1] += time.time()-tmtup
-##
-##
-####			if LAZY_TUPLES:
-####				TUPLETIME = time.time()
-####				pikken = (i, cn)
-####				self.TUPLETIME += time.time()-TUPLETIME
+			QGD_TIMING['Data.setRowData'][0] += 1
+			#QGD_TIMING['Data.setRowData'][1] += time.time()-CELLTIME
+			#self.CELLTIME += time.time()-CELLTIME
 
+
+			#tmtup = time.time()
+			#row._lazyColumnsTuple = (cellClass, i, cn, rowdata, columnConfig,
+			#			             columnConfig, self.requestRefreshCallback,
+			#			             self.gridConfig, self.sourceData, self.controller)
+			#QGD_TIMING['Data.setRowData TUPLE'][1] += time.time()-tmtup
+            #
+			#tmtup = time.time()
+			#row._lazyColumnsTuple = (cellClass, i, cn, columnConfig, FASTER_SET_SHIT)
+			#QGD_TIMING['Data.setRowData TUPLE 2'][1] += time.time()-tmtup
+			#self.TUPLETIME = '%s/%s' % (QGD_TIMING['Data.setRowData TUPLE'][1],
+			#                            QGD_TIMING['Data.setRowData TUPLE 2'][1])
+
+		QGD_TIMING['Data.setRowData'][1] += time.time()-CELLTIME
+# Some old bugtest. Cant remember ever having seen this error
 ##		tm = time.time()
 ##		if isinstance(rowdata, dict):
 ##			for v in rowdata.values():
@@ -649,10 +663,10 @@ class PlaceHolderCell(Cell):
 	class ColumnConfig(sdict):
 		def __init__(self):
 			self.__dict__ = {'yet_another_color_config': None,
-			                 'code': 'PLACEHOLDER',
-			                 'columnGroup': 'PLACEHOLDER',
-                             'draggable': False,
-			                 'datatype': 'PLACEHOLDER'}
+						     'code': 'PLACEHOLDER',
+						     'columnGroup': 'PLACEHOLDER',
+						     'draggable': False,
+						     'datatype': 'PLACEHOLDER'}
 
 	def __init__(self):
 		self._columnConfig = self.ColumnConfig()
@@ -664,6 +678,7 @@ class PlaceHolderCell(Cell):
 PLACEHOLDER = PlaceHolderCell()
 PLACEHOLDER.__dict__.update({'class': None,
                              'rowNum': 0,
+                             '_secret': 383829,
                              'key': 'cn',
                              'rowSourceData': {},
                              '_rowSourceData': {},
