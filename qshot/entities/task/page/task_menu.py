@@ -274,14 +274,6 @@ class _TaskSummaryMenu_base(object):
 
 	def _add_statuses(self, show_clear=True):
 		statuses = qshot.config_tasks.get_statuses('Task', self.projectname, self.step)
-		if self.first.sourcedata.get('pivotGridMappingHackBang')\
-		   or self.columnConfig.code.startswith('str'):
-			# hakke assets hack bohahaha
-			stats = dict((st.code, st) for st in statuses)
-			stats2 = []
-			for k in ('wtg','rev','rej','apr','omt'):
-				stats2.append(stats[k])
-				statuses = stats2
 		for status in statuses:
 			key = 'status'
 			# shitty hackbang to make this work w asset custom approvals on hakke
