@@ -132,12 +132,17 @@ def create(data, commit=None):
 	if 'group' not in data or not data['group']:
 		raise qshot.ArgumentError("Activity's group not specified")
 
-	user = qshot.LoggedInUser.user
-	if user:
-		data['created_by_str'] = user.shortname
-		data['created_by_id'] = user.id
+	if qshot.LoggedInUser._USERNAME=='MsProject':
+		# todo: api user
+		data['created_by_str'] = 'MsProject'
+		data['created_by_id'] = None
 	else:
-		data['created_by_str'], data['created_by_id'] = '', None
+		user = qshot.LoggedInUser.user
+		if user:
+			data['created_by_str'] = user.shortname
+			data['created_by_id'] = user.id
+		else:
+			data['created_by_str'], data['created_by_id'] = '', None
 
 	#count = len(set([x['id'] for x in changes]))
 	#s = ['','s'][len(count)>1]
