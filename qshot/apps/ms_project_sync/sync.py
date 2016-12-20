@@ -367,12 +367,18 @@ class MsToQshot(TaskList):
 ##			raise Exception('Oyvind Tangseth')
 
 		if ms_value	== ms_value_old:
+			self._same[qs_key][qs_task.code] = (ms_value, qs_value)
 			return
 
 		if ms_key in ('ActualWork', 'RemainingWork', 'Work')\
 		   and ms_value_old == self.days_to_minutes(ms_value):
+			self._same[qs_key][qs_task.code] = (ms_value, qs_value)
 			return
 
+		if isinstance(ms_value, float) and isinstance(qs_value, float)\
+		   and round(ms_value, 2) == round(qs_value, 2):
+			self._same[qs_key][qs_task.code] = (ms_value, qs_value)
+			return
 
 		self._different[qs_key][qs_task.code] = (ms_value, qs_value)
 		change =  {'atttribute': '%s %s > %s' % (ms_task.Name,ms_key,qs_key),
@@ -411,7 +417,7 @@ class MsToQshot(TaskList):
 				else:
 					return 2
 			else:
-				db_user = self._users['by_shortname'].get(qs_value)
+				db_user = self._users['by_shortname'].get(qs_value.lower())
 
 				if db_user:
 					if ms_value == db_user.ms_project_name:
@@ -419,7 +425,8 @@ class MsToQshot(TaskList):
 					else:
 						return db_user.ms_project_name
 				else:
-					print 'MISSING USER', ms_value
+					print ("Found no match for Qshot user '{usernames}' on task '{code}' {id}" \
+					       .format(**qs_task.__dict__))
 					return 4
 
 
@@ -504,16 +511,24 @@ Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing  \
 		self._changes_text = []
 		for i, entry in enumerate(changes):
 			ms_task, ms_key, ms_value = entry['ms_task'], entry['ms_key'], entry['ms_value']
-			if ms_key=='Work':
-##				ms_value = entry['qs_task'].bid_days + entry['qs_task'].days_adjust
-				ms_task.obj.Text10 = 'work:'+str(ms_value)
-			if ms_key=='RemainingWork':
-				ms_task.obj.Text11 = 'remaining:'+str(ms_value)
-##			if ms_key == 'ResourceNames':
-##				qs_value
+			#if ms_key=='Work':
+			#	ms_value = entry['qs_task'].bid_days + entry['qs_task'].days_adjust
+			#	ms_task.obj.Text10 = 'work:'+str(ms_value)
+			#if ms_key=='RemainingWork':
+			#	ms_task.obj.Text11 = 'remaining:'+str(ms_value)
+			#if ms_key == 'ResourceNames':
+			#	qs_value
 			if ms_key in ('ActualWork', 'RemainingWork', 'Work'):
 				ms_value = self.days_to_minutes(ms_value)
-			self._changes_text.append("%s - %s = '%s'" % (ms_task.qs_task.code, ms_key, ms_value))
+				ms_value_old = self.days_to_minutes(entry['ms_value_old'])
+			else:
+				ms_value_old = entry['ms_value_old']
+
+			self._changes_text.append("set ms value: {0:<30} {1:<25} = {2} > {3}" \
+			                          .format('%s/%s' % (entry['qshot_task_id'], entry['qshot_task_name']),
+			                                  '%s/%s' % (entry['qs_key'], ms_key),
+			                                  ms_value_old,
+			                                  ms_value))
 			print self._changes_text[-1]
 			setattr(ms_task.obj, ms_key, ms_value)
 
@@ -550,13 +565,58 @@ Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing  \
 ####		       % (len(self.changes), len(taskchanges))
 
 
-	def sync_to_qshot(self):
+	def sync_to_qshot(self, changes):
 		tm = time.time()
 		import qshot.api as api
+		changes = changes or self.changes
 		print 'GO_BABY_GO'
-		taskchanges = odict()
-		TASKS = []
 		self.savepoint()
+		changes = [x for x in changes if x['qs_key'] in ('priority','')]
+
+		taskchanges = odict()
+		UPDATES = {}
+		self._changes_text = []
+		attrs = []
+
+		for entry in changes:
+			if entry['qs_key'] not in ('priority',''):
+				continue
+			UPDATES.setdefault(entry['qshot_task_id'],
+			                   {'entity_type': 'Task',
+			                    'id': entry['qshot_task_id'],
+			                    '__code': entry['qshot_task_name']})
+
+			update_entry = UPDATES[entry['qshot_task_id']]
+			update_entry[entry['qs_key']] = entry['ms_value_old']
+
+			self._changes_text.append("set qs value: {0:<30} {1:<25} = {2} (was {3})" \
+			                          .format('%s/%s' % (entry['qshot_task_id'], entry['qshot_task_name']),
+			                                  '%s > %s' % (entry['ms_key'], entry['qs_key']),
+			                                  entry['ms_value_old'],
+			                                  entry['qs_value'],))
+			attrs.append(entry['qs_key'])
+			print self._changes_text[-1]
+			# set attr directly on Task record for now?
+		attrs = len(set(attrs))
+		api.batch_update2(UPDATES.values(),
+		                  batch_update_activity={'group':'sync_msproject_to_qshot',
+		                                         'projectname': 'elias',
+		                                         'text': ('Sync %i attribute%s/%i values on %i tasks from Ms Project to Qshot'
+		                                                  % (attrs, ('s' if attrs>1 else ''), len(changes), len(UPDATES))),
+		                                         'project_id': changes[0]['qs_task'].project_id},
+		                  commit_for_real = True)
+		import pprint
+		pprint.pprint(UPDATES)
+		return
+
+
+
+		api.batch_update2(UPDATES,
+	                  batch_update_activity={'group':'knerten4_takes_ALE_import',
+	                                         'projectname': 'knerten4',
+	                                         'text': 'Import data from ALE (2016-11-04)',
+	                                         'project_id': takedb.project_id},
+	                  commit_for_real = True)
 
 ##		if self.entity_type=='Shot':
 ##			# not sue waht all tat assset saving stuff is good for

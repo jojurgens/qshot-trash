@@ -11,7 +11,7 @@ SYNC_COLUMNS = [
 
     ('to_ms',    'status',     'Text6',        'Status',        'status'),
     ('both',     'priority',   'Priority',     'Priority',      'prio'),
-    ('to_ms',    'usernames',  'ResourceNames',  'ResourceNames', 'user'), # qShot Name
+    ('both',     'usernames',  'ResourceNames',  'ResourceNames', 'user'), # qShot Name
 
     #('to_ms',    'asset_id',   'Text1'), # Asset-ID
     #('to_ms',    'id',         'WBS'),
@@ -19,6 +19,7 @@ SYNC_COLUMNS = [
     #('to_ms',    asset_type     'Type'),
     #('to_ms',    'step',       'Step'),
 ]
+
 USE_CACHE = False
 if USE_CACHE:
 	print 'WARNING: Using cached data, not MsProject'

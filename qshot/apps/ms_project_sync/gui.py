@@ -87,11 +87,13 @@ class ChangeList(QtGui.QMainWindow):
 		self.toolbar.loadFilteredRows.connect(lambda: self._loadFilteredRows())
 		lay.addWidget(self.toolbar)
 
-		def signal_command(what, x):
-			if what=='sync_to_project':
-				self._sync_command(what, x)
-		self.grid.signal_command_view.connect(signal_command)
-		self.toolbar.signal_command.connect(signal_command)
+		# Sync commands emitted from toolbar buttons
+		self.toolbar.signal_command.connect(
+		    lambda *x: self._sync_command(*x))
+
+		# Sync commands emitted from context menu
+		self.grid.signal_command_view.connect(
+		    lambda *x: self._sync_command.emit(*x))
 
 		if appconfig.HISTORY_TAB:
 			from qshot.apps.history import TaskHistory
@@ -307,9 +309,6 @@ class ChangeList(QtGui.QMainWindow):
 
 
 	def _sync_command(self, direction, selectedOnly=False):
-		if direction == 'sync_to_qshot':
-			raise NotImplementedError('sync_to_qshot')
-
 		if direction == 'sync_to_project':
 			if selectedOnly:
 				message = ('This will update the currently open Microsoft Project\n'
@@ -342,15 +341,35 @@ class ChangeList(QtGui.QMainWindow):
 	def _syncCallback(self, result):
 		msgBox = QtGui.QMessageBox(self)
 		msgBox.setText('Fuck yeah, man!')
-		msgBox.addButton(QtGui.QPushButton('Awesome'), QtGui.QMessageBox.RejectRole)
-		msgBox.addButton(QtGui.QPushButton('Nice'), QtGui.QMessageBox.NoRole)
-		msgBox.addButton(QtGui.QPushButton('Qshot Rulez'), QtGui.QMessageBox.YesRole)
-		msgBox.addButton(QtGui.QPushButton("Nice going, daddy'o"), QtGui.QMessageBox.AcceptRole)
-		#msgBox.addButton(QtGui.QPushButton('Ok'), QtGui.QMessageBox.RejectRole)
+		msgBox.addButton(QtGui.QPushButton('       Awesome        '), QtGui.QMessageBox.RejectRole|QtGui.QMessageBox.AcceptRole)
+		#msgBox.addButton(QtGui.QPushButton('Nice'), QtGui.QMessageBox.NoRole)
+		msgBox.addButton(QtGui.QPushButton('        Qshot Rulez        '), QtGui.QMessageBox.YesRole)
+		#msgBox.addButton(QtGui.QPushButton("Nice going, daddy'o"), QtGui.QMessageBox.AcceptRole)
+		#msgBox.addButton(QtGui.QPushButton('Ok'), QtGui.QMessageBox.RejectRole|QtGui.QMessageBox.AcceptRole)
 		import pprint
 		msgBox.setDetailedText('\n'.join(result['result_text']))
 		ret = msgBox.exec_()
+	"""
+app.py,  line 2
+  __all__ = ['MsSyncApp', 'show_gui']
+app.py,  line 149, in show_gui
+  def show_gui(_splashscreen=None):
+_qshot_core.py,  line 396, in exec_
+  def exec_(self, exit_on_close=True, dark_scheme=True, plastique=True, splashscreen=None):
+gui.py,  line 449, in <lambda>
+  {'selectedOnly':True}))
+gui.py,  line 338, in _sync_command
+  'callback': self._syncCallback})
 
+_qshot_core.py,  line 300, in execute_command
+  func(**args)
+
+app.py,  line 125, in sync_to_qshot
+  'result_text': self.tasklist._changes_text})
+gui.py,  line 341, in _syncCallback
+  msgBox = QtGui.QMessageBox(self)
+
+"""
 	def show(self):
 		super(ChangeList, self).show()
 		self.raise_()
@@ -394,23 +413,25 @@ class ToolBar(QtGui.QWidget):
 		layout.addWidget(self.reloadButton)
 
 		layout.addWidget(QtGui.QLabel('    Show: '))
+		self.filterCombo = checkBoxCombo2015.setup(self, None)
+		self.filterCombo.setMinimumWidth(220)
+		self.filterCombo.checkStateChanged.connect(self.loadFilteredRows)
+		layout.addWidget(self.filterCombo)
+		setTip(self.filterCombo, _TIPS.filterCombo)
+		#QtGui.QApplication.pr
+
 		checkBoxData = [{'code':x[1],
 		                 'name': x[3],
 		                 'checked': True,
 		                 'shorttext': x[4]}
 		                for x in ms_sync.appconfig.SYNC_COLUMNS]
 		self._filterCombo_setData_afterShow = checkBoxData
-		self.filterCombo = checkBoxCombo2015.setup(self, None)
-		self.filterCombo.setMinimumWidth(220)
-		#QtGui.QApplication.pr
 		checkBoxData = map(checkBoxCombo2015.Bobby, checkBoxData)
 		self.filterCombo.addItems(checkBoxData)
-		self.filterCombo.checkStateChanged.connect(self.loadFilteredRows)
-		layout.addWidget(self.filterCombo)
-		setTip(self.filterCombo, _TIPS.filterCombo)
 
 		layout.addItem(QtGui.QSpacerItem(10, 1, QtGui.QSizePolicy.Fixed,
 		                               QtGui.QSizePolicy.Minimum))
+
 
 		self.f_text = QtGui.QLineEdit()
 		self.f_text.setFixedWidth(150)
@@ -445,8 +466,9 @@ class ToolBar(QtGui.QWidget):
 		butt2.setMinimumHeight(40)
 		butt2.setStyleSheet(guiconfig.blueButton)
 		butt2.setIcon(qicons.launcher.film_clapper_black.QIcon)
-		butt2.clicked.connect(lambda: self.save('ms_to_qs'))
-		butt2.setEnabled(False)
+		butt2.clicked.connect(lambda: self.signal_command.emit('sync_to_qshot',
+		                                                       {'selectedOnly':True}))
+		#butt2.setEnabled(False)
 		self._guiStuff['button_ms_to_qs'] = butt2
 
 		#self._guiStuff['buttonLayout'] = layout = QtGui.QHBoxLayout()
@@ -499,6 +521,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.makeAction('Sync to Project (all)',# % conf.nicename,
 		                lambda *x: self.signal_command.emit('sync_to_project', {'selectedOnly':False}),
 		                icon = qicons.logos.MicrosoftProject.QIcon)
+		self.addSeparator()
+		self.makeAction('Sync to Qshot (selected)',# % conf.nicename,
+		                lambda *x: self.signal_command.emit('sync_to_qshot', {'selectedOnly':True}),
+		                icon = qicons.film.clapper_blue.QIcon)
+		self.makeAction('Sync to Qshot (all)',# % conf.nicename,
+		                lambda *x: self.signal_command.emit('sync_to_qshot', {'selectedOnly':False}),
+		                icon = qicons.film.clapper_blue.QIcon)
 
 	def add_items_last(self):
 		pass

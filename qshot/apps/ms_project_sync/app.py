@@ -74,7 +74,7 @@ class MsSyncApp(_qshot_core.Application):
 		task_ids = self.tasklist.ms_tasks.keys()
 		db_tasks = Task.find(Task.id.in_(task_ids),
 		                     joinedload = ['users'],#,'asset'],
-		                     precommit = False)
+		                     precommit = True)
 		db_tasks = dict((t.id, t) for t in db_tasks)
 		db_tasks = qshot.sdict(db_tasks)
 		db_users = [] # dict((usr.name, usr) for usr in User.find(precommit=False))
@@ -97,7 +97,7 @@ class MsSyncApp(_qshot_core.Application):
 		self._log.debug('')
 		self.window = ms_gui.ChangeList(self._parent_widget, self)
 		self.window._closed.connect(self.shutdown)
-		self.window.signal_command.connect(self.execute_command)
+		self.window.signal_command.connect(lambda *x: self.execute_command(*x))
 
 
 	def _install_commands(self):
@@ -115,6 +115,16 @@ class MsSyncApp(_qshot_core.Application):
 			          'result': result,
 			          'result_text': self.tasklist._changes_text})
 		return result
+
+
+	def sync_to_qshot(self, changes=None, callback=None):
+		result = self.tasklist.sync_to_qshot(changes=changes)
+		if callback:
+			callback({'tasklist': self.tasklist,
+			          'result': result,
+			          'result_text': self.tasklist._changes_text})
+		return result
+
 
 	def __slots(self): pass
 
