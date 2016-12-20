@@ -1176,6 +1176,10 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 	def __init__(self, *args, **kwargs):
 		super(Task, self).__init__(*args, **kwargs)
+		if 'users' not in kwargs:
+			# Looks like default value isnt being set
+			self.usernames = ''
+			self._usernames_debug = 'before_insert 0'
 
 
 	code = sq.Column(sq.Unicode(2048))
@@ -1249,6 +1253,25 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 			value = value.lower()
 		return value
 
+	def _set_usernames(self, caller):# test 938328
+		# Validators on list-like attributes are called once per item in list,
+		# so can't use that for auto-setting username
+		_usernames_debug = caller + ' NONE'
+		if self.users==[] and self.usernames != '':
+			self.usernames = ''
+			_usernames_debug = caller+' 2'
+		elif self.users:
+			self.usernames = ','.join([x.shortname for x in self.users])
+			_usernames_debug = caller+' 3'
+		if self.usernames is None:
+			# todo: need this on all not_null columns
+			self.usernames = ''
+			_usernames_debug = caller+' 1'
+
+		if hasattr(self, '_usernames_debug'):
+			self._usernames_debug = _usernames_debug
+
+
 	@property
 	def entity(self):
 		if self.link_type == 'stupid_tasknote_hack':
@@ -1270,11 +1293,11 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		self.asset_type = value.type if value else ''
 		return value
 
-	#@sq.orm.validates('users')
-	#def validate_users(self, key, value):
-	#	#self.asset_type = value.type if value else ''
-	#	self.usernames = ','.join([x.shortname for x in value])
-	#	return value
+	# Validators on list-like attributes are called once per item in list, so can't
+	# use this for auto-setting username
+	##def validate_users(self, key, value):
+	##	#self.usernames = ','.join([x.shortname for x in value])
+	##	return value
 
 	def get_linked(self, link_type=''):
 		raise DeprecationWarning('replaced by Task.entity')

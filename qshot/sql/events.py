@@ -80,6 +80,9 @@ def before_update(mapper, connection, target):
 		if not _is_admin(username):
 			target.updated_by_str = username
 
+	if target.__tablename__=='Task':
+		target._set_usernames('before_update')
+
 	if hasattr(target, '__TASK__CHANGED_NOTES__'):
 		set_count_notes(target)
 
@@ -184,11 +187,24 @@ def before_insert(mapper, connection, target):
 		raise RequiredFieldMissing("%s: 'project' not set" % target)
 
 	if target.__tablename__=='Task':
-		# todo: need this on all not_null columns
-		if target.usernames is None:
-			##if _RAISE_HELL:
-			##	raise qshot.FUCK_THIS_SHIT("target.usernames = ''")
-			target.usernames = ''
+		target._set_usernames('before_insert')
+##		# todo: need this on all not_null columns
+##		if target.usernames is None:
+##			target.usernames = ''
+##			target._usernames_debug = 'before_insert 1'
+##		elif target.users==[] and target.usernames != '': # test 938328
+##			##if _RAISE_HELL:
+##			##	raise qshot.FUCK_THIS_SHIT("target.usernames = ''")
+##			target.usernames = ''
+##			target._usernames_debug = 'before_insert 2'
+##		elif target.users:
+##			target.usernames = ','.join([x.shortname for x in target.users])
+##			target._usernames_debug = 'before_insert 3'
+
+##		if target.usernames is None:
+##			##if _RAISE_HELL:
+##			##	raise qshot.FUCK_THIS_SHIT("target.usernames = ''")
+##			target.usernames = ''
 		if target.status is None:
 			##if _RAISE_HELL:
 			##	raise qshot.FUCK_THIS_SHIT("target.status = ''")

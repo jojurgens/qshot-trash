@@ -57,8 +57,8 @@ def project_seq_shots(commit=True, num_shots=5):
 
 def create_users(data, commit=False):
 	if 'users' not in data:
-		usr1 = m.User('Frank', shortname='frank')
-		usr2 = m.User('Ollie', shortname='ollie')
+		usr1 = m.User('Frank', firstname='Frank', lastname='Thomas', shortname='frank')
+		usr2 = m.User('Ollie', firstname='Ollie', lastname='Johnston', shortname='ollie')
 		usr1.add_to_session()
 		usr2.add_to_session()
 		data['users'] = {'frank': usr1,

@@ -233,7 +233,8 @@ def setup_many_to_many(First, Second,
 
 
 def setup_one_to_many(One, Many, print_=False, backref='', one_attr='', many_attr=''):
-	"""Set up a one to many relationship.
+	"""
+	Set up a one to many relationship.
 
 	For example: ::
 
@@ -256,8 +257,10 @@ def setup_one_to_many(One, Many, print_=False, backref='', one_attr='', many_att
 	Aditionally, Sequence will have a *shots* attribute, and Shot will have a
 	*sequence* attribute. These are 'virtual' attributes that do not exist on
 	the tables themself - SqlAlchemy does the join queries required automatically
-	when accessing shots on a Sequence or sequence on a Shot."""
-
+	when accessing shots on a Sequence or sequence on a Shot.
+	"""
+	# todo: Check import sqlalchemy.util.langhelpers.public_factory
+	# c:\Python27\Lib\site-packages\sqlalchemy\util\langhelpers.py
 	from sqlalchemy import Column, Integer, ForeignKey
 	from sqlalchemy.orm import relationship, backref
 	import qshot.sql.events as _events

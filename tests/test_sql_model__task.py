@@ -1,9 +1,13 @@
-import os
+import os, warnings
 os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
 
 import unittest
-import qshot.sql.model_sqlite as m
+import _setup_testdata
+if os.getenv('QSHOT_SQLITE'):
+	import qshot.sql.model_sqlite as m
+else:
+	import qshot.sql.model as m
 from qshot.lib.helpers import assert_raises, run_test
 
 class test_Model_Task(unittest.TestCase):
@@ -12,51 +16,90 @@ class test_Model_Task(unittest.TestCase):
 		# Task.link_type isnt set until commit
 		asset = m.Asset('ass1')
 		shot = m.Shot('shot')
-		task = m.Task('task1', step='x', asset=asset)
+		TASK = m.Task('task1', step='x', asset=asset)
 
-		assert task.link_type is None
-		task.add_to_session(commit=True)
-		assert task.link_type == 'Asset'
+		assert TASK.link_type is None
+		TASK.add_to_session(commit=True)
+		assert TASK.link_type == 'Asset'
 
-		task.asset = None
-		assert task.link_type == 'Asset'
-		task.commit()
-		assert task.link_type == ''
+		TASK.asset = None
+		assert TASK.link_type == 'Asset'
+		TASK.commit()
+		assert TASK.link_type == ''
 
-		task.shot = shot
-		assert task.link_type == ''
-		task.commit()
-		assert task.link_type == 'Shot'
+		TASK.shot = shot
+		assert TASK.link_type == ''
+		TASK.commit()
+		assert TASK.link_type == 'Shot'
 
-		task.sequence = m.Sequence('seq')
-		assert task.link_type == 'Shot'
-		task.commit()
-		assert task.link_type == 'Sequence'
-
-
+		TASK.sequence = m.Sequence('seq')
+		assert TASK.link_type == 'Shot'
+		TASK.commit()
+		assert TASK.link_type == 'Sequence'
 
 	def test_entity(self):
 		asset = m.Asset('ass1')
 		shot = m.Shot('shot')
-		task = m.Task('task1', step='x', asset=asset)
-		task.add_to_session()
+		TASK = m.Task('task1', step='x', asset=asset)
+		TASK.add_to_session()
 		shot.add_to_session()
 
-		assert task.entity is None
-		task.commit()
-		assert task.entity is asset
+		assert TASK.entity is None
+		TASK.commit()
+		assert TASK.entity is asset
 
-		task.shot = shot
-		task.commit()
-		assert task.entity is shot
-
+		TASK.shot = shot
+		TASK.commit()
+		assert TASK.entity is shot
 
 	def test_validator_notnull(self): # stupid test
-		tsk = m.Task('s1_anim', step='anim')
-		tsk.add_to_session()
-		tsk.commit()
-		assert tsk.usernames == ''
-		assert tsk.status == ''
+		TASK = m.Task('s1_anim', step='anim')
+		TASK.add_to_session()
+		TASK.commit()
+		assert TASK.usernames == ''
+		assert TASK.status == ''
+
+	def test_validator_user(self):
+		#if os.getenv('QSHOT_SQLITE'):
+		#	warnings.warn('test_validator_user cannot run when using sqlite')
+		users = _setup_testdata.create_users({}, commit=False)
+		users = users['users'].values()
+
+		# Add user to new uncommitted task. Task.usernames will be set by
+		# events.before_insert()
+		TASK = m.Task('s1_anim', step='anim')#, users=users.values())
+		TASK._usernames_debug = None
+
+		assert TASK.users == []
+		assert TASK.usernames == ''
+		assert TASK._usernames_debug is None
+		#TASK.add_to_session()
+		#TASK.commit()
+		del(TASK)
+
+		TASK2 = m.Task('s1_anim', step='anim')#, users=users.values())
+		TASK._usernames_debug = None
+
+		TASK2.users = users
+		assert TASK2.usernames == ''
+		TASK2.commit()
+		assert TASK2.usernames == 'frank,ollie'
+		assert TASK2._usernames_debug == 'before_insert 3'
+
+		TASK2.users = []
+		TASK2.commit()
+		assert TASK2.usernames == ''
+		assert TASK2._usernames_debug == 'before_update 2'
+
+
+		TASK3 = m.Task('s1_anim', step='anim',  users=users)
+		TASK3._usernames_debug = None
+
+		assert TASK3.users == users
+		assert TASK3.usernames is None # huh
+		TASK3.commit()
+		assert TASK3.usernames == 'frank,ollie'
+		assert TASK3._usernames_debug == 'before_insert 3'
 
 
 def run():
