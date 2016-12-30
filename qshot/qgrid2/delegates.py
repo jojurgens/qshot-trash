@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-__all__ = ['CheckBoxDelegate', 'ComboDelegate', 'CompleterDelegate', 'DateDelegate',
+__all__ = ['CheckBoxDelegate', 'ComboDelegate', 'CompleterDelegate',
            'FilmStripDelegate', 'HtmlBoxDelegate', 'HtmlDelegate', 'ImageDelegate',
            'PixmapThread', 'ProgressBarDelegate', 'SpinBoxDelegate', 'show_message']
 
@@ -310,33 +310,6 @@ class SpinBoxDelegate(BaseDelegate):
 
 	def updateEditorGeometry(self, editor, option, index):
 		editor.setGeometry(option.rect)
-
-
-# ------------------------------------------------------------------------------
-# ------------------------------------------------------------------------------
-
-
-class DateDelegate(BaseDelegate):
-	def createEditor(self, parent, option, index):
-		"""
-		:param option: use an option with version 5 to indicate the widget
-		will be put onto a form
-		"""
-		if index.internalPointer().isGroupingRow:
-			return
-
-		import camelot_editors
-		self.eeditor = camelot_editors.DateEditor(parent)
-		self.eeditor.editingFinished.connect(self.commitAndCloseEditor) # camelot specific. do we need this?
-
-		self.parent().isEditing = True # must be included in all createEditor methods
-		return self.eeditor
-
-	def setModelData(self, editor, model, index):
-		if CONFIG.PRINT_SETTING_DATA:
-			print '\n$edit: setModelData (date)'
-		value = editor.get_value()
-		model.setData(index, value, QtCore.Qt.EditRole)
 
 
 
@@ -709,7 +682,6 @@ def show_message(widget, text, timeout=2000):
 DELEGATES = {
     'HtmlBoxDelegate': HtmlBoxDelegate,
     'SpinBoxDelegate':  SpinBoxDelegate,
-    'DateDelegate': DateDelegate,
     'ImageDelegate': ImageDelegate,
     'FilmStripDelegate': FilmStripDelegate,
     'HtmlBoxDelegate': HtmlBoxDelegate,
