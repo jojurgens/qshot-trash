@@ -124,9 +124,14 @@ class Row(DictMixin):
 				         secretArgument = 'gobSchmackBanana')
 		cell.secret
 		self[c['key']] = cell
-		if _TIMING:
-			_TIMING['replacePlaceHolderCell'][0] += 1
-			_TIMING['replacePlaceHolderCell'][1] += time.time()-tm
+##		if _TIMING:
+##			_TIMING['replacePlaceHolderCell'][0] += 1
+##			_TIMING['replacePlaceHolderCell'][1] += time.time()-tm
+##			if _TIMING['replacePlaceHolderCell'][0] % 100 == 0:
+##				print 'replacePlaceHolderCell: %s/%s, %i/%s' % (_TIMING['replacePlaceHolderCell'][0],
+##				                                                round(_TIMING['replacePlaceHolderCell'][1], 4),
+##				                                                _TIMING['replacePlaceHolderCell calls'][0],
+##				                                                round(_TIMING['replacePlaceHolderCell calls'][1], 4))
 
 
 		# 2016-09-23 this failed, and doesnt seem to serve any purpose
@@ -463,21 +468,19 @@ class DisplayData(QtCore.QObject):
 
 		for i, row in enumerate(sourceData):
 			self.rows.append(self.setRowData(i, row))
-		if _TIMING:
-			qshot._timing._print_table('qgrid Displaydata', _TIMING)
-			#if LAZY_TUPLES:
-			#	print 'MEMORY:   ', sum([sys.getsizeof(x._lazyColumns) for x in self.rows])
-			#	print 'ROW TIME  ', _TIMING['Row init']
-			#	print 'CELL TIME ', self.CELLTIME
-			#	print 'TUPLE TIME', self.TUPLETIME
-			#	print 'UGLY WAY  ', self.ROWTIME + self.CELLTIME
-			#	print 'NEW WAY   ', self.ROWTIME + _TIMING['Data.setRowData TUPLE 2'][1]
-			qshot._timing._print_table('qgrid init cells', _TIMING['all cells init'])
+##		if _TIMING:
+##			qshot._timing._print_table('qgrid Displaydata', _TIMING)
+##			#if LAZY_TUPLES:
+##			#	print 'MEMORY:   ', sum([sys.getsizeof(x._lazyColumns) for x in self.rows])
+##			#	print 'ROW TIME  ', _TIMING['Row init']
+##			#	print 'CELL TIME ', self.CELLTIME
+##			#	print 'TUPLE TIME', self.TUPLETIME
+##			#	print 'UGLY WAY  ', self.ROWTIME + self.CELLTIME
+##			#	print 'NEW WAY   ', self.ROWTIME + _TIMING['Data.setRowData TUPLE 2'][1]
+##			qshot._timing._print_table('qgrid init cells', _TIMING['all cells init'])
 
-		if qshotConfig.debug['print_load_time']:
-			print '$     ADD %i ROWS/%i CELLS in %s seconds' % (self.length,
-						                                        self.CELL_COUNT,
-						                                        round(self.ROW_TIME,3))
+		if 1 or qshotConfig.debug['print_load_time']:
+			print '$     ADD %i ROWS in %s seconds' % (self.length, round(self.ROW_TIME,3))
 
 	def clear(self):
 		self.rows = []
@@ -604,31 +607,28 @@ class DisplayData(QtCore.QObject):
 						            'sourceData':  self.sourceData,
 						            'controller': self.controller
 						            }
-
-			#_TIMING['row lazy cell count'][0] += 1
-			#_TIMING['row lazy cell count'][1] += 1
 			row.LAZY.append(row._lazyColumns[cn])
 
-			if _TIMING:
-				_TIMING['Data.setRowData'][0] += 1
-				#_TIMING['Data.setRowData'][1] += time.time()-CELLTIME
-				#self.CELLTIME += time.time()-CELLTIME
-
-
-				#tmtup = time.time()
-				#row._lazyColumnsTuple = (cellClass, i, cn, rowdata, columnConfig,
-				#			             columnConfig, self.requestRefreshCallback,
-				#			             self.gridConfig, self.sourceData, self.controller)
-				#_TIMING['Data.setRowData TUPLE'][1] += time.time()-tmtup
-		#
-				#tmtup = time.time()
-				#row._lazyColumnsTuple = (cellClass, i, cn, columnConfig, FASTER_SET_SHIT)
-				#_TIMING['Data.setRowData TUPLE 2'][1] += time.time()-tmtup
-				#self.TUPLETIME = '%s/%s' % (_TIMING['Data.setRowData TUPLE'][1],
-				#                            _TIMING['Data.setRowData TUPLE 2'][1])
+##			if _TIMING:
+##				_TIMING['Data.setRowData'][0] += 1
+##				#_TIMING['Data.setRowData'][1] += time.time()-tm
+##
+##
+##				#tmtup = time.time()
+##				#row._lazyColumnsTuple = (cellClass, i, cn, rowdata, columnConfig,
+##				#			             columnConfig, self.requestRefreshCallback,
+##				#			             self.gridConfig, self.sourceData, self.controller)
+##				#_TIMING['Data.setRowData TUPLE'][1] += time.time()-tmtup
+##		#
+##				#tmtup = time.time()
+##				#row._lazyColumnsTuple = (cellClass, i, cn, columnConfig, FASTER_SET_SHIT)
+##				#_TIMING['Data.setRowData TUPLE 2'][1] += time.time()-tmtup
+##				#self.TUPLETIME = '%s/%s' % (_TIMING['Data.setRowData TUPLE'][1],
+##				#                            _TIMING['Data.setRowData TUPLE 2'][1])
 
 		if _TIMING:
-			_TIMING['Data.setRowData'][1] += time.time()-CELLTIME
+			_TIMING['Data.setRowData'][0] += 1
+			_TIMING['Data.setRowData'][1] += time.time()-tm
 
 			self.ROW_TIME += time.time()-TM
 			_TIMING['row total'][0] += 1

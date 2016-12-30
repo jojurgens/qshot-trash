@@ -371,17 +371,26 @@ class BaseDelegate(GridDelegate):
 	def getData(self, index, cellOnly=False):
 		"""Similar to ``data = data or index.internalPointer().itemData[index.column()]``,
 		but also replaces placeHolder cells."""
-		if TIMING:
+		#if TIMING:
 			tm = time.time()
 		item = index.internalPointer()
 		if item.isGroupingRow:
 			return item if cellOnly else (item, None)
 
 		cell = item.getRowCell(index.column(), eager=True)
+		cell.value_display
 		result = cell if cellOnly else (item, cell)
+
+		tm = time.time()-tm
 		if TIMING:
 			TIMING['BaseDelegate.getData'][0] += 1
-			TIMING['BaseDelegate.getData'][1] += time.time()-tm
+			TIMING['BaseDelegate.getData'][1] += tm
+		#if qshot._timing.OPTIONS['time_qgrid_build_rows']:
+		t = qshot._timing.MAIN_TIMING['qgrid.data.setData']
+		t[0] += 1
+		t[1] += tm
+		if t[0] % 1000 == 0:
+			print 'getData', t[0], round(t[1], 3)
 		return result
 
 # /end fastgrid-----------------------------------------------------------------

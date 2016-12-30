@@ -2,14 +2,14 @@ import time
 import traceback
 import pprint
 
+
 OPTIONS = {
-    'time_entity_grid_load': False,
-    'print_entity_grid_load':  False,
-    'time_qgrid_build_rows':  False,
-    #_print_qgrid_build_rows = False
-    'time_task_summary_delegate':  False,
-    'time_qgrid_delegates':  False,
-    'filmstrip_timing': False
+    'time_entity_grid_load':      False,
+    'print_entity_grid_load':     False,
+    'time_qgrid_build_rows':      True,
+    'time_task_summary_delegate': False,
+    'time_qgrid_delegates':       False,
+    'filmstrip_timing':           False
 }
 
 MAIN_TIMING = {
@@ -26,9 +26,11 @@ MAIN_TIMING = {
     },
     'cells': {},
 
+    'qgrid.data.setData': [0,0],
     'qgrid.data': {
         'Row init': [0,0],
         'init Cell': [0,0],
+        'replacePlaceHolderCell calls': [0,0],
         'Data.setRowData TUPLE': [-1,0],
         'Data.setRowData TUPLE 2': [-1,0],
         'Data.setRowData': [0,0],
@@ -501,14 +503,118 @@ _getColorsPissHack
 Skipped 32 entries with value below 0.049
 """
 
+def showTimingInfoDialog(parent):
+	from qshot.qt import QtGui,Qt,QtCore
+	#from qshot.qgrid.delegates_filmstrip import MAIN_TIMING, TIMING_PIXMAPS
+	#TIMING_PIXMAPS = TIMING_DELEGATES['filmstrip_pixmaps']
+	TIMING_PIXMAPS = TIMING_DELEGATES['filmstrip_pixmaps']
+	pixmaps = []
+	for k in sorted(TIMING_PIXMAPS):
+		tm = str(round(TIMING_PIXMAPS[k], 4)).rjust(5)
+		pixmaps.append('%s - %s' % (tm, k))
+
+	dialog = QtGui.QDialog(parent)
+	lay = QtGui.QHBoxLayout()
+	dialog.setLayout(lay)
+	textWidgets = []
+	for i in range(4):
+		text = QtGui.QPlainTextEdit()
+		text.setTabStopWidth(4)
+		text.setFrameShape(QtGui.QFrame.NoFrame)
+		text.setReadOnly(True)
+		text.setStyleSheet('font: 9pt "courier";')
+		lay.addWidget(text)
+		textWidgets.append(text)
+
+	dialog.resize(1800, 900)
+	import copy
+	timing = copy.deepcopy(MAIN_TIMING)
+	fuckyou = __delegate_timing(TIMING_DELEGATES)
+
+	timing_query = copy.deepcopy(TIMING_QUERY2)
+	for i, entry in enumerate(timing_query):
+		details = []
+		for k in ('connect', 'start', 'execute', 'fetchall', 'close'):
+			if k in entry[2]:
+				try:
+					#if isinstance(entry[2], dict):
+					v = entry[2][k]
+					if v >= 0.001:
+						details.append('{0:}:{1}'.format(k, round(v,3)))
+				except:
+					pass
+##		timing_query[i] = '\n%s - %s\n%s' % (round(entry[0],3),
+##	                                         entry[1].strip(),
+##	                                         '\n'.join(details))
+		timing_query[i] = '%s - %s' % (round(entry[0],3),
+	                                         entry[1].strip())
+
+	textWidgets[0].setPlainText(fuckyou)
+	textWidgets[1].setPlainText('\n'.join(TIMING_LOAD))
+	textWidgets[2].setPlainText('\n'.join(timing_query))
+	textWidgets[3].setPlainText('\n'.join(pixmaps))
+
+	textWidgets[0].setMinimumWidth(600)
+	textWidgets[3].setMaximumWidth(150)
+
+	dialog.show()
+	return dialog
+
+def __delegate_timing(data):
+	import pprint
+	data  = data.copy()
+	del(data['filmstrip2'])
+	lines = []
+	for category, entries in data.items():
+		if isinstance(entries, dict):
+			for k,v in entries.items():
+				if isinstance(v, float):
+					entries[k] = round(v, 3)
+		elif isinstance(entries, list):
+			for i, entry in enumerate(entries):
+				if isinstance(entry, tuple):
+					entry = entries[i] = list(entry)
+				if isinstance(entry, list) and isinstance(entry[1], float):
+					entry[1] = round(entry[1], 3)
+
+	fuckyou = pprint.pformat(data)
+	fuckyou = fuckyou.replace("',", ":")\
+                    .replace("['", "")\
+                    .replace("['", "")\
+                    .replace("[u'", '')\
+                    .replace("['", ' ')\
+                    .replace("[':", ':')\
+                    .replace("[", ' ')\
+                    .replace("{", " ")\
+                    .replace("'", " ")\
+                    .replace(" :", ": ")\
+                    .replace("],", "")\
+                    .replace("]", "")\
+                    .replace("[", "")\
+                    .replace("}", "")
+	return fuckyou
+
 if __name__=='__main__':
+	class Puck(object):
+		def x(self):
+			self.a()
+			return self
+		def a(self):
+			self.b()
+		def b(self):
+			self.c()
+		def c(self):
+			pass
 	def a():
 		return b()
 	def b():
 		return c()
 	def c():
-		pass
+		fikk = Puck()
+		return fikk.x()
+
 	tm = time.time()
+	tits = {}
 	for i in range(100000):
-		a()
+		tits[i] = a()
 	print round(time.time()-tm, 5)

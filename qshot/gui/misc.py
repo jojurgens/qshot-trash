@@ -538,8 +538,8 @@ class DebugMenu(QtGui.QMenu):
 
 
 	def showTimingInfo(self):
-		import qshot.loggers as loggers
-		loggers.showTimingInfo(self)
+		import qshot._timing
+		qshot._timing.showTimingInfoDialog(self)
 
 
 	def showPaletteEditor(self, *x):
