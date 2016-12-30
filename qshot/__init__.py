@@ -197,20 +197,8 @@ def swallow(func):
 
 
 def get_rollbar():
-	global ROLLBAR
-	if ROLLBAR:
-		import rollbar
-		return rollbar
-	else:
-		environment = get_environment()
-		version = __detailed_version__
-
-		if ROOT_EXTERNAL not in _sys.path:
-			_sys.path.append(ROOT_EXTERNAL)
-		import rollbar
-		rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', version)
-		ROLLBAR = True
-	return rollbar
+	import _qshot_core
+	return _qshot_core.ErrorLogger.rollbar
 
 #-------------------------------------------------------------------------------
 
