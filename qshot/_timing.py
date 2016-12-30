@@ -2,11 +2,15 @@ import time
 import traceback
 import pprint
 
-_time_entity_grid_load = False
-_print_entity_grid_load = False
-_time_qgrid_build_rows = False
-_print_qgrid_build_rows = True
-_time_task_summary_delegate = False
+OPTIONS = {
+    'time_entity_grid_load': False,
+    'print_entity_grid_load':  False,
+    'time_qgrid_build_rows':  False,
+    #_print_qgrid_build_rows = False
+    'time_task_summary_delegate':  False,
+    'time_qgrid_delegates':  False,
+    'filmstrip_timing': False
+}
 
 MAIN_TIMING = {
     'startup': [],
@@ -53,6 +57,33 @@ TIMING_DELEGATES = {
     'filmstrip_timing': False,
     'HtmlDelegate_timing': True,
 
+    'delegates': {#'getColorPissPerColumn': {},
+             '__init__': [0, 0],
+             'drawGrid': [0, 0],
+             'view.paintEvent': [0, 0],
+             'BaseDelegate.paint': [0, 0],
+             'BaseDelegate.paint - option.state': [0,0],
+             'BaseDelegate.drawGrid': [0, 0],
+             'BaseDelegate.getData': [0, 0],
+             'BaseDelegate.paintText': [0, 0],
+             'BaseDelegate.paintBackground': [0, 0],
+             'BaseDelegate.getColors-total': [0, 0],
+             'BaseDelegate.getColors': [0, 0],
+             'BaseDelegate.getColors-pissHack': [0, 0],
+             'checkBoxDelegatePaint': [0,0],
+             'paintIcon': [0,0],
+
+             'getColors': {
+               'highlightSelectedRow': [0,0],
+               'HtmlBoxDelegate-QColor-hover': [0,0],
+               'HtmlBoxDelegate-QColor-default': [0,0],
+               'hover': [0,0],
+               'backgroundColor': [0,0],
+               'default backgroundColor': [0,0],
+               'option.state': [0,0],
+               'ASSTOOL_TEST': [0,0],
+               'mouseHovering': [0,0]
+           }},
     'HtmlDelegate': {
         'calls': 0,
         'doc-total': 0,
@@ -187,7 +218,7 @@ class _EntityPage_load_TM(object):
 
 		timed1 = '{0:>5}'.format(round(time.time()-self.tm,3))
 		message = '    '+page_type+' load:  %s - %s' % (timed1, text)
-		if _print_entity_grid_load:
+		if OPTIONS['print_entity_grid_load']:
 			print traceback.extract_stack()[-2][1], message
 		TIMING_LOAD.append(message)
 
@@ -232,8 +263,8 @@ if LOAD_LOGGING:
 
 EAGER = True
 
-def printTiming2016(app):
-	# caklkled by printTiming button in header
+def printTiming2016(app, do_print=True):
+	# called by printTiming button in header
 	import qshot.loggers, pprint
 ####	print 'LONGEST QUERIES:'
 ####	queries = sorted(qshot.loggers.TIMING_QUERY2)#, key=lambda x:x[0])
@@ -243,43 +274,49 @@ def printTiming2016(app):
 ##	pprint.pprint(qshot.loggers.MAIN_TIMING)
 ##
 ##	print '\nTIMING_DELEGATES:'
+	result = {}
 	TIMING_DELEGATES = qshot.loggers.TIMING_DELEGATES.copy()
 	[TIMING_DELEGATES.pop(k) for k in ('HtmlDelegate_timing','filmstrip',
 	                                  'filmstrip2','filmstrip_pixmaps',
 	                                  'filmstrip_timing')]
-	timing_base = TIMING_DELEGATES.pop('base')
-####	pprint.pprint(TIMING_DELEGATES)
+	timing_base = TIMING_DELEGATES.pop('delegates').copy()
+	#pprint.pprint(TIMING_DELEGATES)
 
-	#---------------------------------------------------------------------------
+##	#---------------------------------------------------------------------------
 	cellTimes = _print_cell_setdata(app)
-##	pprint.pprint(qshot.loggers.MAIN_TIMING['FilmStripCell'])
-
-	time_per_cell = {}
-	for k, v in qshot.loggers.MAIN_TIMING['cells'].items():
-		#k = k.split('.')[-1][:-2]
-		time_per_cell[k] = v
-	_print_table('CELLS', time_per_cell)
-	_print_table('qgrid.data', qshot.loggers.MAIN_TIMING['qgrid.data'])
-	_print_table('qgrid.data all cells init', qshot.loggers.MAIN_TIMING['qgrid.data']['all cells init'])
-
-	pprint.pprint(cellTimes)
+	pprint.pprint(qshot.loggers.MAIN_TIMING['FilmStripCell'])
+##
+##	time_per_cell = {}
+##	for k, v in qshot.loggers.MAIN_TIMING['cells'].items():
+##		#k = k.split('.')[-1][:-2]
+##		time_per_cell[k] = v
+##	_print_table('CELLS', time_per_cell)
+	qgrid_data = qshot.loggers.MAIN_TIMING['qgrid.data']
+	result['qgrid_data'] = _print_table('qgrid.data', qgrid_data, do_print=do_print)
+##	_print_table('qgrid.data all cells init', qshot.loggers.MAIN_TIMING['qgrid.data']['all cells init'])
+##
+##	pprint.pprint(cellTimes)
 	#---------------------------------------------------------------------------
-	#_print_table('delegates timing', timing_base['punkShit'])
-	#_print_table('getColorsPissHack colors', timing_base['punkShit'])
-	#_print_table('vanilla colors', timing_base['FAEN I HELVETE'])
-	#_print_table('task_summary colors', TIMING_DELEGATES['task_summary'], show_calls=False)
-
+	colors = timing_base.pop('getColors')
+	result['delegates_colors'] = _print_table('delegates colors', colors, do_print=do_print)
+	result['delegates_timing'] = _print_table('delegates timing', timing_base, do_print=do_print)
+	#_print_table('vanilla colors, per column', timing_base['getColorPissPerColumn'])
+	result['task_summary'] = _print_table('task_summary colors', TIMING_DELEGATES['task_summary'],
+	                                      show_calls=False, do_print=do_print)
+	return result
 
 def _print_cell_setdata(app):
 	print 'Cell.setCellData(eager=%s)' % EAGER
 	tm = time.time()
-	view = app.page().CONTROLLER.VIEW
-	items = view.getItems()
+	controller = app.page().CONTROLLER
+	view = controller.VIEW
+	items = controller.VIEW.getItems()
 	cells = []
+	columns = [x.code for x in controller.COLUMNS.getVisible()]
 	for item in items:
 		# force calculating all cells init
 		if item.DATA:
-			rowCells = [item.getRowCell(k, eager=EAGER) for k in item.DATA.columnNames]
+			rowCells = [item.getRowCell(k, eager=EAGER) for k in columns]
 			cells.extend([c for c in rowCells if c])
 	if EAGER:
 		print 'Got %i cells eagerly: %s sec' % (len(cells), round(time.time()-tm, 3))
@@ -299,7 +336,7 @@ def _print_cell_setdata(app):
 			print '{classname:>20} {colname:>20}: {calls:>6} {timed:>6}'.format(**locals())
 
 
-def _print_table(label, data, show_calls=True, minimum=0.049):
+def _print_table(label, data, show_calls=True, minimum=0.049, do_print=True):
 	import qshot.lib.prettytable as pt
 	headers = ['col', 'time', 'calls', 'avg']
 	table = pt.PrettyTable(headers)
@@ -312,28 +349,29 @@ def _print_table(label, data, show_calls=True, minimum=0.049):
 	minimum = 0
 	table_has_rows = False
 	for colname, x in data.items():
-		if colname=='all cells init':
-			continue
-		if show_calls:
-			(calls,timed) = x
-		else:
-			(calls,timed) = -1, x
-		if timed > minimum:
-			avg = ''
-			if show_calls and timed and calls:
-				avg = round(timed/calls,3)
-			table.add_row([colname, round(timed,3), calls, avg])
-			table_has_rows = True
-		else:
-			skip += 1
+		if isinstance(x, list) and len(x)==2:
+			if colname=='all cells init':
+				continue
+			if show_calls:
+				(calls,timed) = x
+			else:
+				(calls,timed) = -1, x
+			if timed > minimum:
+				avg = ''
+				if show_calls and timed and calls:
+					avg = round((timed*1000) / float(calls),4)
+				table.add_row([colname, round(timed,3), calls, avg])
+				table_has_rows = True
+			else:
+				skip += 1
 
-	if table_has_rows:
+	if do_print and table_has_rows:
 		print '=' * 100
 		print '\n' + label
 		print table
 		#if skip:
 		#	print 'Skipped %i entries with value below %s' % (skip, minimum)
-
+	return table
 	#---------------------------------------------------------------------------
 
 def _prettyprint_formattted(data):
@@ -462,3 +500,15 @@ _getColorsPissHack
 +-----------------+-------+-------+-----+
 Skipped 32 entries with value below 0.049
 """
+
+if __name__=='__main__':
+	def a():
+		return b()
+	def b():
+		return c()
+	def c():
+		pass
+	tm = time.time()
+	for i in range(100000):
+		a()
+	print round(time.time()-tm, 5)

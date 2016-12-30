@@ -42,9 +42,9 @@ class HtmlDelegate(BaseDelegate):
 	'''Handles drawing html *and* word wrapped plain text'''
 	_minimumWrapHeight = 30
 	_manualWordWrap = WORDWRAP
-	__timing = qshot.loggers.TIMING_DELEGATES['HtmlDelegate']
-##	def __init__(self, *args, **kwargs):
-##		super(HtmlDelegate, self).__init__(*args, **kwargs)
+	_timing = (qshot.loggers.TIMING_DELEGATES['HtmlDelegate'] \
+	           if qshot.loggers.TIMING_DELEGATES['HtmlDelegate_timing']\
+	           else None)
 
 	def __init__(self, *args, **kwargs):
 		super(HtmlDelegate, self).__init__(*args, **kwargs)
@@ -55,9 +55,6 @@ class HtmlDelegate(BaseDelegate):
 		self._horizontal_align = Qt.AlignLeft
 		self._vertical_align = Qt.AlignTop
 		self._wrappedTextCache = {}
-		self._timing = qshot.loggers.TIMING_DELEGATES['HtmlDelegate'] \
-		    if qshot.loggers.TIMING_DELEGATES['HtmlDelegate_timing']\
-		    else None
 
 	def paintText(self, painter, option, index, cell, fontColor, text):
 		if not self.columnSingle.code=='code':

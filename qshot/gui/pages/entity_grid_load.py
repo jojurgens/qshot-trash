@@ -15,9 +15,9 @@ import qshot.loggers as loggers
 import qshot._timing as _timing
 _LOGNAME = loggers.get_logname(__file__)
 
-if _timing._time_entity_grid_load:
+if _timing.OPTIONS['time_entity_grid_load']:
 	_TIMING = True
-	_PRINT_TIMING = _timing._print_entity_grid_load
+	_PRINT_TIMING = _timing.OPTIONS['print_entity_grid_load']
 	_TIMING = _timing._EntityPage_load_TM
 	PRTIME = _timing.print_timing
 else:

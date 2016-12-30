@@ -20,17 +20,24 @@ import qshot.icons2 as qicons2
 
 from _import_modules import *
 import editors as qgrid_editors
+from config import DELEGATE_DRAW_GRID
 
 import qshot.loggers as loggers
+import qshot._timing
 _LOGNAME = loggers.get_logname(__file__)
 
 import qshot.configg.gui as config_gui
 
 
-TIMING = {'FAEN I HELVETE': {},
+DISABLE_SHIT = False
+TIMING = {#'getColorPissPerColumn': {},
           '__init__': [0, 0],
           'drawGrid': [0, 0],
+          'view.paintEvent': [0, 0],
           'BaseDelegate.paint': [0, 0],
+          'BaseDelegate.paint - option.state': [0,0],
+          'BaseDelegate.drawGrid': [0, 0],
+          'BaseDelegate.getData': [0, 0],
           'BaseDelegate.paintText': [0, 0],
           'BaseDelegate.paintBackground': [0, 0],
           'BaseDelegate.getColors-total': [0, 0],
@@ -39,7 +46,7 @@ TIMING = {'FAEN I HELVETE': {},
           'checkBoxDelegatePaint': [0,0],
           'paintIcon': [0,0],
 
-          'punkShit': {
+          'getColors': {
 			'highlightSelectedRow': [0,0],
 			'HtmlBoxDelegate-QColor-hover': [0,0],
 			'HtmlBoxDelegate-QColor-default': [0,0],
@@ -50,7 +57,11 @@ TIMING = {'FAEN I HELVETE': {},
 		    'ASSTOOL_TEST': [0,0],
 		    'mouseHovering': [0,0]
 		}}
-loggers.TIMING_DELEGATES['base'] = TIMING
+
+if qshot._timing.OPTIONS['time_qgrid_delegates']:
+	TIMING = qshot._timing.TIMING_DELEGATES['delegates']
+else:
+	TIMING = False
 
 class GridDelegate(QtGui.QStyledItemDelegate):
 	'''
@@ -360,12 +371,18 @@ class BaseDelegate(GridDelegate):
 	def getData(self, index, cellOnly=False):
 		"""Similar to ``data = data or index.internalPointer().itemData[index.column()]``,
 		but also replaces placeHolder cells."""
+		if TIMING:
+			tm = time.time()
 		item = index.internalPointer()
 		if item.isGroupingRow:
 			return item if cellOnly else (item, None)
 
 		cell = item.getRowCell(index.column(), eager=True)
-		return cell if cellOnly else (item, cell)
+		result = cell if cellOnly else (item, cell)
+		if TIMING:
+			TIMING['BaseDelegate.getData'][0] += 1
+			TIMING['BaseDelegate.getData'][1] += time.time()-tm
+		return result
 
 # /end fastgrid-----------------------------------------------------------------
 
@@ -395,6 +412,9 @@ class BaseDelegate(GridDelegate):
 
 		# Avoid ugly stipled selection border
 		option.state &= ~QtGui.QStyle.State_HasFocus
+		if TIMING:
+			TIMING['BaseDelegate.paint - option.state'][0] += 1
+			TIMING['BaseDelegate.paint - option.state'][1] += time.time()-tm
 
 		if item.isGroupingRow: # This must be at beginning of all sizeHint methods
 			return self.paintGroupRow(painter, option, index, cell)
@@ -612,8 +632,8 @@ class BaseDelegate(GridDelegate):
 ##		viewRect = self._viewport.rect()
 ##		mousePos = self._parent.mapFromGlobal(QtGui.QCursor().pos())
 ##		mouseHovering = viewRect.contains(mousePos)
-##		TIMING['punkShit']['mouseHovering'][1] += time.time()-tm1
-##		TIMING['punkShit']['mouseHovering'][0] += 1
+##		TIMING['getColors']['mouseHovering'][1] += time.time()-tm1
+##		TIMING['getColors']['mouseHovering'][0] += 1
 ##		tm1 = time.time()
 
 		if TIMING:
@@ -623,8 +643,8 @@ class BaseDelegate(GridDelegate):
 		#	and not (isinstance(cell.value, dict) and 'filmstrip' in cell.value)
 		SELECTED = option.state & QtGui.QStyle.State_Selected
 		if TIMING:
-			TIMING['punkShit']['option.state'][1] += time.time()-tm1
-			TIMING['punkShit']['option.state'][0] += 1
+			TIMING['getColors']['option.state'][1] += time.time()-tm1
+			TIMING['getColors']['option.state'][0] += 1
 			tm1 = time.time()
 
 		#if cell.foregroundColor:
@@ -650,8 +670,8 @@ class BaseDelegate(GridDelegate):
 
 			self.__colorWhere = 2
 			if TIMING:
-				TIMING['punkShit']['highlightSelectedRow'][0] += 1
-				TIMING['punkShit']['highlightSelectedRow'][1] += time.time()-tm1
+				TIMING['getColors']['highlightSelectedRow'][0] += 1
+				TIMING['getColors']['highlightSelectedRow'][1] += time.time()-tm1
 
 
 		elif HOVER:
@@ -659,8 +679,8 @@ class BaseDelegate(GridDelegate):
 ##			if 1:#'HtmlBoxDelegate' in str(self):
 ##				backgroundColor = COLORS['rowHover']
 ##				if TIMING:
-##					TIMING['punkShit']['HtmlBoxDelegate-QColor-hover'][1] += time.time()-tm1
-##					TIMING['punkShit']['HtmlBoxDelegate-QColor-hover'][0] += 1
+##					TIMING['getColors']['HtmlBoxDelegate-QColor-hover'][1] += time.time()-tm1
+##					TIMING['getColors']['HtmlBoxDelegate-QColor-hover'][0] += 1
 ##				return fontColor, backgroundColor
 ##			else:
 			if index.row() % 2==0:
@@ -669,8 +689,8 @@ class BaseDelegate(GridDelegate):
 				backgroundColor = COLORS['rowHover']
 			self.__colorWhere = 8
 			if TIMING:
-				TIMING['punkShit']['hover'][1] += time.time()-tm1
-				TIMING['punkShit']['hover'][0] += 1
+				TIMING['getColors']['hover'][1] += time.time()-tm1
+				TIMING['getColors']['hover'][0] += 1
 
 		#elif cell['backgroundColor']:
 		#	# user specified color
@@ -686,8 +706,8 @@ class BaseDelegate(GridDelegate):
 		#		# odd row; increase brightness
 		#		color = color.alternateRow
 		#		self.__colorWhere = 6
-		#	TIMING['punkShit']['cell.backgroundColor'][0] += 1
-		#	TIMING['punkShit']['cell.backgroundColor'][1] += time.time()-tm1
+		#	TIMING['getColors']['cell.backgroundColor'][0] += 1
+		#	TIMING['getColors']['cell.backgroundColor'][1] += time.time()-tm1
 
 		else:
 			# default colors
@@ -703,8 +723,8 @@ class BaseDelegate(GridDelegate):
 					backgroundColor = COLORS['rowLightRefactor']
 					self.__colorWhere = 10
 				if TIMING:
-					TIMING['punkShit']['default backgroundColor'][1] += time.time()-tm1
-					TIMING['punkShit']['default backgroundColor'][0] += 1
+					TIMING['getColors']['default backgroundColor'][1] += time.time()-tm1
+					TIMING['getColors']['default backgroundColor'][0] += 1
 			else:
 				backgroundColor = COLORS['rowLightRefactor']
 				self.__colorWhere = 11
@@ -726,8 +746,8 @@ class BaseDelegate(GridDelegate):
 ##			#			backgroundColor = QtGui.QBrush(QtGui.QColor(28, 130, 123))
 ##			#			return fontColor, backgroundColor
 ##			self.__class__.__name__ != 'HtmlBoxDelegate'
-##			TIMING['punkShit']['ASSTOOL_TEST'][1] += time.time()-tm1
-##			TIMING['punkShit']['ASSTOOL_TEST'][0] += 1
+##			TIMING['getColors']['ASSTOOL_TEST'][1] += time.time()-tm1
+##			TIMING['getColors']['ASSTOOL_TEST'][0] += 1
 
 
 		return fontColor, backgroundColor.qbrush
@@ -801,9 +821,9 @@ class BaseDelegate(GridDelegate):
 				})
 		if TIMING:
 			tm = time.time()-tm
-			TIMING['FAEN I HELVETE'].setdefault(columnCode, [0,0])
-			TIMING['FAEN I HELVETE'][columnCode][0] += 1
-			TIMING['FAEN I HELVETE'][columnCode][1] += tm
+			#TIMING['getColorPissPerColumn'].setdefault(columnCode, [0,0])
+			#TIMING['getColorPissPerColumn'][columnCode][0] += 1
+			#TIMING['getColorPissPerColumn'][columnCode][1] += tm
 
 			TIMING['BaseDelegate.getColors-pissHack'][0] += 1
 			TIMING['BaseDelegate.getColors-pissHack'][1] += tm

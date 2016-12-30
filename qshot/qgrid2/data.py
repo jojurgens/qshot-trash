@@ -15,7 +15,8 @@ import _import_modules as CONFIG
 import qshot.loggers as loggers
 from qshot.loggers import get_logname, register_logger
 import qshot._timing
-if qshot._timing._time_qgrid_build_rows:
+
+if qshot._timing.OPTIONS['time_qgrid_build_rows']:
 	_TIMING = qshot._timing.MAIN_TIMING['qgrid.data']
 else:
 	_TIMING = None

@@ -23,7 +23,7 @@ import qshot.entities.prettydate as prdate
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
 import qshot._timing
-if qshot._timing._time_task_summary_delegate:
+if qshot._timing.OPTIONS['time_task_summary_delegate']:
 	_TIMING = qshot.loggers.TIMING_DELEGATES['task_summary']
 else:
 	_TIMING = False
@@ -437,8 +437,8 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		if _TIMING:
 			tm1 = time.time()
 
-		#painter.restore()
 		self.drawGrid(painter, option, index)
+
 		if _TIMING:
 			_TIMING['paint-8 grid'] += time.time()-tm1
 			tm1 = time.time()
@@ -490,18 +490,6 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 		painter.fillRect(option.rect, backgroundColor.qcolor)
 		self.drawGrid(painter, option, index, drawTopGridLine)
-
-		"""
-+-------------------------+-------+-------+-----+
-|                     col |  time | calls | avg |
-+-------------------------+-------+-------+-----+
-|             paint_total | 2.055 |    -1 |     |
-| paint-2 paintBackground | 0.629 |    -1 |     |
-
-|             paint_total | 1.754 |    -1 |     |
-| paint-2 paintBackground | 0.415 |    -1 |     |
-+-------------------------+-------+-------+-----+
-		"""
 
 
 

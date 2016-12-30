@@ -12,6 +12,7 @@ import qshot.config as QCONFIG
 import qshot.icons2 as qicons
 from qshot.config_tasks import STATUSES
 import qshot.loggers
+import qshot._timing
 from delegates_base import BaseDelegate, GridDelegate
 from delegates_base import TIMING as DELEGATE_TIMING
 
@@ -673,11 +674,12 @@ DRAW_FILMSTRIP_DATA = False
 
 import qshot.scratch
 SOLAN = False
-TIMING         = qshot.loggers.TIMING_DELEGATES['filmstrip']
-_TIMING2       = qshot.loggers.TIMING_DELEGATES['filmstrip2']
-TIMING_PIXMAPS = qshot.loggers.TIMING_DELEGATES['filmstrip_pixmaps']
-___t           = qshot.loggers.TIMING_DELEGATES['filmstrip_timing']
-___t = False
+
+___t           = qshot._timing.OPTIONS['filmstrip_timing']
+if ___t:
+	TIMING         = qshot._timing.TIMING_DELEGATES['filmstrip']
+	_TIMING2       = qshot._timing.TIMING_DELEGATES['filmstrip2']
+	TIMING_PIXMAPS = qshot._timing.TIMING_DELEGATES['filmstrip_pixmaps']
 
 QIMAGE = QCONFIG.THUMBNAIL_QIMAGE
 QtImageClass = [QtGui.QPixmap, QtGui.QImage][QIMAGE]
