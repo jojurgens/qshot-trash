@@ -85,8 +85,9 @@ class Row(DictMixin):
 		if key=='tasks' and 'tasks' not in self.__dict__:
 			#print "key=='tasks' and 'tasks' not in self.__dict__"
 			return None
+
 		cell = self.__dict__[key]
-		if isinstance(cell, PlaceHolderCell):
+		if cell.__class__.__name__=='PlaceHolderCell':
 			if eager:
 				cell = self._replacePlaceHolderCell(key, caller+'Row.rowGetCell.')
 			else:
@@ -150,10 +151,6 @@ class Row(DictMixin):
 		##	self[cell._columnConfig.num] = None
 		return cell
 
-if qshotConfig.MULTI_GROUPING:
-	__GroupingRow__inherits = Row
-else:
-	__GroupingRow__inherits = DictMixin
 
 class GroupingRow(Row):
 	def __init__(self, data):
@@ -462,7 +459,6 @@ class DisplayData(QtCore.QObject):
 			sourceData = self.sourceData._raw # api.QueryResult - hacky bananaman
 		self._dataLength = len(sourceData)
 
-		self.ROWTIME = 0
 		self.CELLTIME = 0
 		self.TUPLETIME = 0
 
@@ -564,7 +560,6 @@ class DisplayData(QtCore.QObject):
 ##		return rowdata
 
 	ROW_TIME = 0
-	CELL_COUNT = 0
 
 	def setRowData(self, i, rowdata):
 
@@ -580,15 +575,16 @@ class DisplayData(QtCore.QObject):
 		#_TIMING['Row init'][1] += time.time()-tm
 		#_TIMING['Row init'][0] += 1
 
-		FASTER_SET_SHIT = {'rowSourceData': rowdata,
-				           'requestRefreshCallback': self.requestRefreshCallback,
-				           'gridConfig': self.gridConfig,
-				           'sourceData':  self.sourceData,
-				           'controller': self.controller
-				           }
+##		FASTER_SET_SHIT = {'rowSourceData': rowdata,
+##				           'requestRefreshCallback': self.requestRefreshCallback,
+##				           'gridConfig': self.gridConfig,
+##				           'sourceData':  self.sourceData,
+##				           'controller': self.controller
+##				           }
 
 		if _TIMING:
-			CELLTIME = time.time()
+			tm = time.time()
+
 		for i, cn in enumerate(self.columnNames): # blahhhrggh, refactor this, bitch
 			# get column config (directly from Column class __dict__,
 			# to avoid a *lot* of calls to Columns.__getitems__
@@ -633,6 +629,7 @@ class DisplayData(QtCore.QObject):
 			self.ROW_TIME += time.time()-TM
 			_TIMING['row total'][0] += 1
 			_TIMING['row total'][1] += time.time()-TM
+
 		return row
 # Some old bugtest. Cant remember ever having seen this error
 ##		tm = time.time()
@@ -674,6 +671,7 @@ class DisplayData(QtCore.QObject):
 
 # fastgrid----------------------------------------------------------------------
 class PlaceHolderCell(Cell):
+
 	from qshot import sdict
 	class ColumnConfig(sdict):
 		def __init__(self):

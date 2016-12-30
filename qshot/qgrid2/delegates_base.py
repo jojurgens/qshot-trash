@@ -372,7 +372,7 @@ class BaseDelegate(GridDelegate):
 		"""Similar to ``data = data or index.internalPointer().itemData[index.column()]``,
 		but also replaces placeHolder cells."""
 		#if TIMING:
-			tm = time.time()
+		tm = time.time()
 		item = index.internalPointer()
 		if item.isGroupingRow:
 			return item if cellOnly else (item, None)
@@ -401,8 +401,8 @@ class BaseDelegate(GridDelegate):
 		   and QtGui.QCursor.pos().x() > 2600:
 			# Goddamn bug: paint keeps getting called even when it shouldnt.
 			# Print all calls when cursor is OUTSIDE window - normally there
-			# shouldnt be any, so if wee keep seeing a gazillion prints here,
-			# it means something fishy is going on.
+			# shouldnt be any, so if we keep seeing a gazillion prints here,
+			# it means something fishy is still going on.
 			print 'paint', cell.colName, QtGui.QCursor.pos().x(), (self.parent().topLevelWidget().width()
 						                                           - self.parent().topLevelWidget().pos().x())
 
@@ -431,73 +431,27 @@ class BaseDelegate(GridDelegate):
 		fontColor, backgroundColor = self.getColors(painter, option, index, cell)
 		painter.fillRect(option.rect, backgroundColor)
 
-		self.paintText(painter, option, index, cell, fontColor, cell.value_display)
-		self.drawGrid(painter, option, index) # blur
-		#option.state &= ~QtGui.QStyle.State_HasFocus # fuck you, qt
 		if TIMING:
 			TIMING['BaseDelegate.paint'][0] += 1
 			TIMING['BaseDelegate.paint'][1] += time.time()-tm
 
+		self.paintText(painter, option, index, cell, fontColor, cell.value_display)
+		self.drawGrid(painter, option, index)
 
-	'''
-
-##		option.state &= ~QtGui.QStyle.State_HasFocus
-##		style = QtGui.QApplication.style()
-##		style.drawControl( QtGui.QStyle.CE_ItemViewItem, option, painter)
-	# https://github.com/hlamer/qutepart/blob/master/qutepart/htmldelegate.py
-	def paint(self, painter, option, index):
-		"""QStyledItemDelegate.paint implementation
-		"""
-		QStyle = QtGui.QStyle
-		option.state &= ~QStyle.State_HasFocus  # never draw focus rect
-
-		options = QtGui.QStyleOptionViewItemV4(option)
-		self.initStyleOption(options,index)
-
-		style = QtGui.QApplication.style() if options.widget is None else options.widget.style()
-
-		doc = QtGui.QTextDocument(self)
-		doc.setDocumentMargin(1)
-		doc.setHtml(options.text)
-		if options.widget is not None:
-			doc.setDefaultFont(options.widget.font())
-		#  bad long (multiline) strings processing doc.setTextWidth(options.rect.width())
-
-		options.text = ""
-		style.drawControl(QtGui.QStyle.CE_ItemViewItem, options, painter);
-
-		ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
-
-		# Highlighting text if item is selected
-		if option.state & QtGui.QStyle.State_Selected:
-			ctx.palette.setColor(QtGui.QPalette.Text,
-			                     option.palette.color(QtGui.QPalette.Active, QtGui.QPalette.HighlightedText))
-
-		textRect = style.subElementRect(QtGui.QStyle.SE_ItemViewItemText, options)
-		painter.save()
-		painter.translate(textRect.topLeft())
-		"""Original example contained line
-			painter.setClipRect(textRect.translated(-textRect.topLeft()))
-		but text is drawn clipped with it on kubuntu 12.04
-		"""
-		doc.documentLayout().draw(painter, ctx)
-
-		painter.restore()
-	'''
-	def paintEmptyCell(self, painter, option, index, cell):
-		fontColor, backgroundColor = self.getColors(painter, option, index, cell)
-		painter.fillRect(option.rect, backgroundColor)
-# fastgrid removed self.drawGrid
-##		except
-##		import qshot.lib.helpers as h
-##		self.drawGrid(painter, option, index)
-##		painter.setPen(QtGui.QColor(111,111,111).toRgb())
-##		painter.drawText(r.x() + 5,
-##                         r.y() + 2,
-##                         r.width(),
-##                         r.height(),
-##                         Qt.AlignLeft | Qt.AlignTop,
-##                         h.address(cell))
+##	def paintEmptyCell(self, painter, option, index, cell):
+##		fontColor, backgroundColor = self.getColors(painter, option, index, cell)
+##		painter.fillRect(option.rect, backgroundColor)
+### fastgrid removed self.drawGrid
+####		except
+####		import qshot.lib.helpers as h
+####		self.drawGrid(painter, option, index)
+####		painter.setPen(QtGui.QColor(111,111,111).toRgb())
+####		painter.drawText(r.x() + 5,
+####                         r.y() + 2,
+####                         r.width(),
+####                         r.height(),
+####                         Qt.AlignLeft | Qt.AlignTop,
+####                         h.address(cell))
 
 
 	def paintText(self, painter, option, index, cell, fontColor, text,
@@ -512,45 +466,39 @@ class BaseDelegate(GridDelegate):
 		rect = option.rect
 		height = rect.height()
 
-		painter.save()
-		if cell.textColor:
-			# this is kinda sucky and should be cleaned up a bit
-			painter.setPen(fontColor)
-		elif fontColor:
-			painter.setPen(fontColor.toRgb())
-		else:
-			painter.setPen(self.cachedColors('font_QColor'))
+		FONT_FUCK = False
+		if not FONT_FUCK:
+			painter.save()
+			if cell.textColor:
+				# this is kinda sucky and should be cleaned up a bit
+				painter.setPen(fontColor)
+			elif fontColor:
+				painter.setPen(fontColor.toRgb())
+			else:
+				painter.setPen(self.cachedColors('font_QColor'))
 
-		#if cell._rowSourceData.get('entity_type')=='Note'\
-		#   and cell._columnConfig['code']=='subject':
-		if self.columnSingle['font']:
-			font = self.columnSingle['font']
-			qfont = painter.font()
-			if font.get('bold'):
-				qfont.setBold(True)
-			painter.setFont(qfont)
+			#if cell._rowSourceData.get('entity_type')=='Note'\
+			#   and cell._columnConfig['code']=='subject':
+			if self.columnSingle['font']:
+				font = self.columnSingle['font']
+				qfont = painter.font()
+				if font.get('bold'):
+					qfont.setBold(True)
+				painter.setFont(qfont)
 
 		if vertical_align==Qt.AlignVCenter and not (height > 2 * self._height):
 			vertical_align = Qt.AlignTop
-
-		# todo what the hell is up with cell['align']?
 
 		if self.columnSingle['align']=='right' and horizontal_align is None:
 			horizontal_align = Qt.AlignRight
 		elif horizontal_align is None:
 			horizontal_align = Qt.AlignLeft
 
-		self._minimumWrapHeight = 28
-		if height < self._minimumWrapHeight and text:
-			text = text.split('\n')[0]
+		# split text if row height too low - what th hell
+		##self._minimumWrapHeight = 28
+		##if height < self._minimumWrapHeight and text:
+		##	text = 'ANAL 383823 ' + text.split('\n')[0]
 
-##		if cell.get('iconXXX'):
-##			pixmap = QtGui.QPixmap(cell['iconXXX'])
-##
-##			painter.drawPixmap(option.rect.x()+5,
-##			                   (height - pixmap.rect().height()) / 2 + option.rect.y(), pixmap)
-##
-##			margin_left += pixmap.rect().width() + 10
 
 		painter.drawText(rect.x() + 2 + margin_left,
 				         rect.y() + 2,
@@ -558,18 +506,22 @@ class BaseDelegate(GridDelegate):
 				         height - 4, # not -10, because the row might not be high enough for this
 				         vertical_align | horizontal_align,
 				         text)
-		painter.restore()
+		if not FONT_FUCK:
+			painter.restore()
 		if TIMING:
 			TIMING['BaseDelegate.paintText'][0] += 1
 			TIMING['BaseDelegate.paintText'][1] += time.time()-tm
 
 
 	def paintBackground(self, painter, option, index, cell, drawTopGridLine=False):
+
 		fontColor, backgroundColor = self.getColors(painter, option, index, cell)
+		#backgroundColor = QtGui.QColor('pink')
 		if TIMING:
 			tm = time.time()
 		painter.fillRect(option.rect, backgroundColor)
 		self.drawGrid(painter, option, index, drawTopGridLine)
+
 		if TIMING:
 			TIMING['BaseDelegate.paintBackground'][0] += 1
 			TIMING['BaseDelegate.paintBackground'][1] += time.time()-tm
@@ -599,6 +551,8 @@ class BaseDelegate(GridDelegate):
 		if not self._cachedColors or self.gridColors2016['colors_updated_by_gui']:
 			self.cachedColors()
 		COLORS = self._cachedColors
+		if DISABLE_SHIT:
+			return COLORS['fontColor'], COLORS['rowLightRefactor'].qbrush
 
 		self.__colorWhere = 0
 		columnCode = cell._columnConfig['code']

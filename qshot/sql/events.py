@@ -11,8 +11,8 @@ The following events are used:
 
  ``before_flush`` is curently not in use.
 
- Aditionally, ``ChildrenAttributeExtension`` is added by ``qshot.sql.helpers.setup_one_to_many()``,
- and ``AttributeExtension_ManyToMany`` by ``qshot.sql.helpers.setup_one_to_many``.
+ Additionally, ``ChildrenAttributeExtension`` is added by ``qshot.sql.helpers.setup_one_to_many()``,
+ and ``AttributeExtension_ManyToMany`` is SUPPOSED to be added by  by ``qshot.sql.helpers.setup_many_to_many``.
 
 .. note::
 
@@ -149,7 +149,8 @@ def before_insert(mapper, connection, target):
 
 	if hasattr(target, '__TASK__CHANGED_NOTES__'):
 		set_count_notes(target)
-	"""
+
+# Apr 29, 2014
 ##		d = target.__dict__
 ##		if isinstance(target.description, list):
 ##			if len(target.description)==1:
@@ -167,7 +168,6 @@ def before_insert(mapper, connection, target):
 ####			                             for e in target.old_value])
 ##
 ##		return
-	"""
 
 	columnnames = target.__table__.columns
 
@@ -178,6 +178,7 @@ def before_insert(mapper, connection, target):
 
 	# If ``project_id`` is not set on the target, and a project is required,
 	# ``RequiredFieldMissing`` is raised.
+# 2016-12-20:
 ##	if 'project_id' in columnnames and not target.__tablename__=='Project'\
 ##	   and not target.project \
 ##	   and target._force_project and _FORCE_PROJECT:
@@ -281,8 +282,8 @@ def set_(target, new_value, old_value, initiator):
 		##print 'no events on', target, key
 		return new_value
 
-	# Skip certain default values when creating new booobers
-	# Isnt this rdeuntant - infp=no_events:true
+	# Skip certain default values when creating new EvbentLog records
+	# TODO: Isn't this reduntant - info=no_events:true
 	if creating_new_record and key == 'retired':
 		return new_value
 
@@ -293,6 +294,7 @@ def set_(target, new_value, old_value, initiator):
 		# TODO: Do save, but maybe not the value?
 		return new_value
 
+# Apr 29, 2014
 ##	if isinstance(target, m.Task):
 ##		if key=='asset_id':
 ##			target.link_type = (None,'Asset')[new_value is not None]
@@ -321,14 +323,15 @@ def set_(target, new_value, old_value, initiator):
 			qshot.FUCK_THIS_SHIT('isinstance(new_value, str)')
 		new_value = unicode(new_value, 'latin1')
 
+# Apr 29, 2014
 ##		import qshot.sql.maintenance as maintenance
 ##		if target.tasks:
 ##			#maintenance.task_set_note_count(target.tasks, commit=False)
 
 	if old_value == new_value:
-		# dont generate event when value hasnt changed
-		# todo: set obj.changed
-		# todo: possible mismatches with datetime may register a new event even if the value hasn't changed
+		# Apr 29, 2014 - dont generate event when value hasnt changed
+		# Apr 29, 2014 - todo: set obj.changed
+		# todo 2016-12: possible mismatches with datetime may register a new event even if the value hasn't changed
 		return new_value
 
 
@@ -396,10 +399,11 @@ def after_commit(session):
 			# 2014-03-30 changed events on remove o2m
 			event.description = event.description \
 				% {'parent': event.PARENT_ENTITY, 'child': event.OLD_CHILD}
-			#print event.description
+			#print event.description # Apr 29, 2014
 			if not event.ENTITY:
-				# extra trouble with shot.scene = None - but only on Shot side
-				#print 'old child is entity (%s)' % event.OLD_CHILD
+				# Apr 29, 2014:
+				# Extra trouble with shot.scene = None - but only on Shot side
+				# print 'old child is entity (%s)' % event.OLD_CHILD
 				event.ENTITY = event.OLD_CHILD
 		else:
 			event.description = event.description \
@@ -418,14 +422,15 @@ def after_commit(session):
 		# 2.6.3 _set_ids_names(event, event.ENTITY)
 		_set_ids_names(event, event.CHILD_ENTITY) # breakpoint 2016-08
 
+	# Apr 29, 2014
 	#events['previous_commits'] = {'update': events['update'],
 	#	                          'create': events['create']}
 	#events['update'] = {}
 	#events['create'] = []
 	EventLog.commit()
 
+# Aug 13, 2016
 """
-
 def _set_ids_names(event, entity):
 	event.entity_id   = entity.id
 	event.entity_name = entity.code
@@ -434,6 +439,7 @@ def _set_ids_names(event, entity):
 	if hasattr(entity, 'project_id'):
 		event.project_id = entity.project_id
 """
+# Apr 29, 2014
 ##def eventlog_entry(entity, attribute_name, event_type, old_value,  new_value, meta=None):
 ##	#entity = entity.__tablename__
 ##	entity_type = entity.__tablename__
@@ -450,6 +456,7 @@ def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, met
 	eventlog_key = unicode('%(event_type)s %(entity)s.%(attribute_name)s: %(old_value)s > %(new_value)s' \
 		                   % locals())
 	# todo: only save latest edit when doing multiple on one attr
+# Apr 29, 2014
 ##	if eventlog_key in EventLog.session.EVENTS['update']:
 ##		return
 
@@ -487,7 +494,7 @@ def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, met
 
 	args = dict(
 		created_at = dt.datetime.now(),
-		#created_by = 'qshot %s %s' % (qshot.__version_string__, qshot.__qscripts_version__),
+	    # Apr 29, 2014 - created_by = 'qshot %s %s' % (qshot.__version_string__, qshot.__qscripts_version__),
 		user = user,
 		description = description,
 		event_type = event_type,
@@ -564,9 +571,10 @@ class ChildrenAttributeExtension(AttributeExtension):
 			description2 = (u"%(username)s linked %%(child)s.%(back_populates)s "
 						    "to %%(parent)s.%(key)s") % locals() #  - old child: %(oldchild)s
 			hello.append(2)
+
+		# Apr 29, 2014
 		#prinxt description
 		args1 = dict(
-
 			created_at = dt.datetime.now(),
 			#created_by = 'qshot %s %s' % (qshot.__version_string__, qshot.__qscripts_version__),
 			user = user,
@@ -591,6 +599,7 @@ class ChildrenAttributeExtension(AttributeExtension):
 			else:
 				# this is turning into more trouble than it's worth, man
 				tablename = 'WHATEVER'
+# Apr 29, 2014
 ##			if 'Scene' in str(oldchild):
 ##				hello.append(3)
 ##			else:
@@ -605,12 +614,12 @@ class ChildrenAttributeExtension(AttributeExtension):
 			hello.append(5)
 
 		args2.update({
-		    #'ENTITY': child,
-			#'entity_id': child.id,
+		    #'ENTITY': child, # Apr 29, 2014
+			#'entity_id': child.id,# Apr 29, 2014
 			'entity_type': tablename,
-			#'entity_name': child.code,
+			#'entity_name': child.code,# Apr 29, 2014
 			'description': description2,
-			#'projectname': getattr(child, 'projectname', None),
+			#'projectname': getattr(child, 'projectname', None),# Apr 29, 2014
 			'attribute_name': key
 		})
 
@@ -629,7 +638,7 @@ class ChildrenAttributeExtension(AttributeExtension):
 		event2.OLD_CHILD = oldchild
 		event2.HELLO = hello
 
-
+		# Apr 29, 2014
 		"""
 		event1.ENTITY = parent
 		event1.PARENT_ENTITY = parent
@@ -699,6 +708,7 @@ class AttributeExtension_ManyToMany(AttributeExtension):
 			and key in ('tasks', 'shots', 'assets'):
 			key # nothing here yet
 
+# Apr 29, 2014
 ##		if child.__tablename__=='Note' and key=='notes':
 ##			child.linked_entity_type = parent.__tablename__
 ##		if child.__tablename__=='Note' and key=='tasks':
@@ -734,8 +744,8 @@ class AttributeExtension_ManyToMany(AttributeExtension):
 			#entity_id = child,
 			attribute_name = key
 		)
-
-		#EventLog.session.EVENTS['update']['e1: '+description[0] % locals()] = (child, event1)
+# Apr 29, 2014
+##		EventLog.session.EVENTS['update']['e1: '+description[0] % locals()] = (child, event1)
 ##		prinxt description[0] % description[1]
 
 		args2 = args1.copy()
@@ -756,6 +766,7 @@ class AttributeExtension_ManyToMany(AttributeExtension):
 		event2.CHILD_ENTITY = child
 		event2.hello = 'wde21'
 
+# Apr 29, 2014
 ##		#event2.ENTITY = parent
 ##		#EventLog.session.EVENTS['update']['e2: '+description[0] % locals()] = (child, event2)
 ##		event2.PARENT_ENTITY = parent
@@ -787,6 +798,7 @@ def set_count_notes(target):
 	maintenance.task_set_note_count(tasks=[target], commit=False, precommit=False)
 	del(target.__TASK__CHANGED_NOTES__)
 
+# Apr 29, 2014
 ##def set_note_thumbnail(target):
 ##	import qshot.sql.maintenance as maintenance # avoid circular import
 ##	maintenance.note_set_thumbnail(target, commit=False)
@@ -837,8 +849,6 @@ def _install_table_events(TABLES):
 				_install_event(col, 'set', set_)
 				if _APPEND_EVENT:
 					_install_event(col, 'append', _append)
-##			else:
-##				print 'No events on %s.%s' % (cls,k)
 
 import __main__
 if not getattr(__main__, 'CREATING_DATABASE', False):

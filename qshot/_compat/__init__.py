@@ -1,4 +1,5 @@
 import time
+import warnings
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.lib.helpers as h
@@ -218,6 +219,10 @@ class SavedSettings(object):
 
 # grouping2017 -----------------------------------------------------------------
 def setGroupingNEW(self, grouping2017, caller):
+	if grouping2017 == [{'column': u'false', 'groupSort': [], 'rowSort': []}]:
+		# some bug with preference saving
+		warnings.warn('Saved grouping has wrongness in it')
+		return
 	#caller += 'Ctr.setGroupingNEW > '
 	if not self.gridView:
 		# This may be called by viewManager while gui is being built, at which point

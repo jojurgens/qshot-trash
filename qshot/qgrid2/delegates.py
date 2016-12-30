@@ -56,7 +56,8 @@ class HtmlDelegate(BaseDelegate):
 		self._vertical_align = Qt.AlignTop
 		self._wrappedTextCache = {}
 
-	def paintText(self, painter, option, index, cell, fontColor, text):
+
+	def __paintText(self, painter, option, index, cell, fontColor, text):
 		if not self.columnSingle.code=='code':
 			self
 		if self._manualWordWrap and not self.columnSingle['html']:
@@ -73,6 +74,7 @@ class HtmlDelegate(BaseDelegate):
 				pprint.pprint(self._timing)
 				print '__paintText_Qdoc', cell._columnConfig.code, self._qTextDoumentsCount
 			self._timing['calls'] += 1
+
 
 	def __paintText_wordWrap(self, painter, option, index, cell, fontColor, text):
 		"""
