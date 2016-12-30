@@ -37,10 +37,11 @@ import qshot._shameful_hacks as shame
 
 import menus
 import delegates
-from config import SIGNALS, CLICK, DOUBLECLICK, DELEGATES, CONTEXT_SIGNALS
+from config import SIGNALS, CLICK, DOUBLECLICK, DELEGATES, CONTEXT_SIGNALS, DELEGATE_DRAW_GRID
 from model import TreeModel
 import columns
 import methods
+import scratch
 
 CHECKBOX_BETA = False
 KEYPRESS = True
@@ -103,8 +104,6 @@ class _GroupingMixin(object):
 		'''Span all top level entries (grouping rows).'''
 		self.__debug('')
 		if qshotConfig.MULTI_GROUPING:
-			import scratch
-			reload(scratch)
 			scratch.VIEW_spanAll(self)
 		else:
 			row_count = self.model().rowCount(QtCore.QModelIndex())
@@ -1475,6 +1474,23 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 
 		self.collapsed.connect(self.onCollapse)
 		self.expanded.connect(self.onExpand)
+
+		if not DELEGATE_DRAW_GRID:
+			self._paintEventTest = {'yellowPen': QtGui.QPen(QtGui.QColor('yellow')),
+				                    'color': QtGui.QColor('grey'),
+				                    'greyPen': QtGui.QPen(QtGui.QColor(47,47,47)),
+			                        'courier': QtGui.QFont('courier'),
+			                        'timing': ''}
+			self._paintEventTest['greyPen'].setWidthF(0.8)
+
+
+	if not DELEGATE_DRAW_GRID:
+		def paintEvent(self, event):
+			if event.type() == QtCore.QEvent.Paint:
+				scratch.treeViewPaintEvent(self, event, TreeView)
+				#scratch.treeViewPaintDebug(self, event, TreeView)
+			else:
+				super(TreeView, self).paintEvent(event)
 
 	def onCollapse(self, index):
 		reload(compat)

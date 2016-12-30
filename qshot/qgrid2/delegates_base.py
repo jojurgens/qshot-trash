@@ -62,6 +62,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 	__debug = loggers.register_logger(_LOGNAME+'GridDelegate').debug
 	_pixmapCache = QtGui.QPixmapCache
 	_cachedColors = {}
+	_DELEGATE_DRAW_GRID = DELEGATE_DRAW_GRID
 
 	def __init__(self, parent,
 		         columnSingle = None,
@@ -180,9 +181,11 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 
 	def drawGrid(self, painter, option, index, drawTopGridLine=False, drawBottomLine=False):
 		""" draw grid lines for this item """
-		if QtGui.qt5:
+		if not DELEGATE_DRAW_GRID:
 			return
-		if not self.delegateConfig['showGridLines']:
+		if not self._parent.CONTROLLER.grouping():
+			return
+		if DISABLE_SHIT or QtGui.qt5 or not self.delegateConfig['showGridLines']:
 			return
 		if TIMING:
 			tm = time.time()
