@@ -15,50 +15,7 @@ import qshot.loggers
 import qshot._timing
 from delegates_base import BaseDelegate, GridDelegate
 from delegates_base import TIMING as DELEGATE_TIMING
-
-
-"""
-_paintFilmStrip timing
-	ITERS = 1000
-	tm = ttime()
-	for i in range(ITERS):
-			x = index.internalPointer().itemData[index.column()]
-			#index.model().data(index, Qt.DisplayRole)
-	print round(ttime()-tm, 3), 'index.internalPointer().itemData[index.column()]'
-	# 0.051
-
-	tm = ttime()
-	for i in range(ITERS):
-		self.getData(index, True)
-	print round(ttime()-tm, 3), 'self.getData()'
-
-	tm = ttime()
-	for i in range(ITERS):
-		index.model().data(index, Qt.DisplayRole)
-	print round(ttime()-tm, 3), 'index.model().data(index, Qt.DisplayRole)'
-
-	tm = ttime()
-	for i in range(ITERS):
-		index.column()
-	print round(ttime()-tm, 3), 'index.column()'
-
-	tm = ttime()
-	for i in range(ITERS):
-		self.getData(index, False)
-	print round(ttime()-tm, 3), 'self.getData()'
-
-	tm = ttime()
-	for i in range(ITERS):
-			self.getData(index, True)
-	print round(ttime()-tm, 3), 'self.getData()'
-
-	0.001 index.internalPointer().itemData[index.column()]
-	0.001 self.getData()
-	0.008 index.model().data(index, Qt.DisplayRole)
-	0.0 index.column()
-	0.016 self.getData() # all
-	0.001 self.getData()
-"""
+REFACTOR2019 = qshot.REFACTOR2019
 
 class _PixmapThread(QtCore.QThread):
 	PENDING = []
@@ -1035,6 +992,7 @@ if 1:
 		return item, cell, rowSourceData, filmstrip, thumbnail
 
 
+
 	def _scalePixmap(pixmap, thumbnail, is_thumbnail, origFactor, finalFactor, scaleFactor,
 		             thumbOrigWidth, rectWidth, imageHeight, thumbOrigHeight):
 
@@ -1487,3 +1445,46 @@ def _paintWhat(self, what, width):
 	       width < MINIMUM_WIDTH]):
 		return False
 	return True
+
+"""
+_paintFilmStrip timing
+	ITERS = 1000
+	tm = ttime()
+	for i in range(ITERS):
+			x = index.internalPointer().itemData[index.column()]
+			#index.model().data(index, Qt.DisplayRole)
+	print round(ttime()-tm, 3), 'index.internalPointer().itemData[index.column()]'
+	# 0.051
+
+	tm = ttime()
+	for i in range(ITERS):
+		self.getData(index, True)
+	print round(ttime()-tm, 3), 'self.getData()'
+
+	tm = ttime()
+	for i in range(ITERS):
+		index.model().data(index, Qt.DisplayRole)
+	print round(ttime()-tm, 3), 'index.model().data(index, Qt.DisplayRole)'
+
+	tm = ttime()
+	for i in range(ITERS):
+		index.column()
+	print round(ttime()-tm, 3), 'index.column()'
+
+	tm = ttime()
+	for i in range(ITERS):
+		self.getData(index, False)
+	print round(ttime()-tm, 3), 'self.getData()'
+
+	tm = ttime()
+	for i in range(ITERS):
+			self.getData(index, True)
+	print round(ttime()-tm, 3), 'self.getData()'
+
+	0.001 index.internalPointer().itemData[index.column()]
+	0.001 self.getData()
+	0.008 index.model().data(index, Qt.DisplayRole)
+	0.0 index.column()
+	0.016 self.getData() # all
+	0.001 self.getData()
+"""

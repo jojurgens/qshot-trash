@@ -403,18 +403,12 @@ class BaseDelegate(GridDelegate):
 			# Print all calls when cursor is OUTSIDE window - normally there
 			# shouldnt be any, so if we keep seeing a gazillion prints here,
 			# it means something fishy is still going on.
-			print 'paint', cell.colName, QtGui.QCursor.pos().x(), (self.parent().topLevelWidget().width()
+			print 'paint', colConfig.code, QtGui.QCursor.pos().x(),\
+			      (self.parent().topLevelWidget().width()
 						                                           - self.parent().topLevelWidget().pos().x())
 
 		if item.isGroupingRow:
-			return self.paintGroupRow(painter, option, index, cell)
-
-##		# Very annoying bug: Qt keeps hammering paint() as long as assets isnt set
-##		# Figure this out some other time - already spent waaaay too much time on this
-##		if cell.value_display in ('deferred', 'deferred_assets'):
-##			#super(BaseDelegate, self).paint(painter, option, index)
-##			#return
-##			item, cell = self.getData(index)
+			return self.paintGroupRow(painter, option, index)
 
 		if TIMING:
 			tm = time.time()
@@ -428,7 +422,7 @@ class BaseDelegate(GridDelegate):
 		if item.isGroupingRow: # This must be at beginning of all sizeHint methods
 			return self.paintGroupRow(painter, option, index, cell)
 
-		fontColor, backgroundColor = self.getColors(painter, option, index, cell)
+		fontColor, backgroundColor = self.getColors2019(painter, option, index, colConfig)
 		painter.fillRect(option.rect, backgroundColor)
 
 		if TIMING:
@@ -466,10 +460,10 @@ class BaseDelegate(GridDelegate):
 		rect = option.rect
 		height = rect.height()
 
-		FONT_FUCK = False
-		if not FONT_FUCK:
+		DONT_SET_FONT = False # temp disable font seting for timing purposes
+		if not DONT_SET_FONT:
 			painter.save()
-			if cell.textColor:
+			if columnConfig.textColor:
 				# this is kinda sucky and should be cleaned up a bit
 				painter.setPen(fontColor)
 			elif fontColor:
@@ -494,19 +488,13 @@ class BaseDelegate(GridDelegate):
 		elif horizontal_align is None:
 			horizontal_align = Qt.AlignLeft
 
-		# split text if row height too low - what th hell
-		##self._minimumWrapHeight = 28
-		##if height < self._minimumWrapHeight and text:
-		##	text = 'ANAL 383823 ' + text.split('\n')[0]
-
-
 		painter.drawText(rect.x() + 2 + margin_left,
 				         rect.y() + 2,
 				         rect.width() - 4 - (margin_left + margin_right),
 				         height - 4, # not -10, because the row might not be high enough for this
 				         vertical_align | horizontal_align,
-				         text)
-		if not FONT_FUCK:
+				         value_display)
+		if not DONT_SET_FONT:
 			painter.restore()
 		if TIMING:
 			TIMING['BaseDelegate.paintText'][0] += 1
@@ -514,9 +502,8 @@ class BaseDelegate(GridDelegate):
 
 
 	def paintBackground(self, painter, option, index, cell, drawTopGridLine=False):
-
 		fontColor, backgroundColor = self.getColors(painter, option, index, cell)
-		#backgroundColor = QtGui.QColor('pink')
+
 		if TIMING:
 			tm = time.time()
 		painter.fillRect(option.rect, backgroundColor)
@@ -527,7 +514,7 @@ class BaseDelegate(GridDelegate):
 			TIMING['BaseDelegate.paintBackground'][1] += time.time()-tm
 
 
-	def getColors(self, painter, option, index, cell):
+	def getColors2019(self, painter, option, index, columnConfig):
 		'''Get background color and text color.
 
 		Returns the appropiate row colors for alternating, selected and hovered
@@ -555,20 +542,19 @@ class BaseDelegate(GridDelegate):
 			return COLORS['fontColor'], COLORS['rowLightRefactor'].qbrush
 
 		self.__colorWhere = 0
-		columnCode = cell._columnConfig['code']
 
-		self._getColorsPissHack(cell, columnCode, COLORS)
+		self._getColors2019_uglyHackCode(columnConfig, COLORS)
 
 
 		fontColor = COLORS['fontColor']
 		#fontColor = COLORS['fontColor']
 		#DISABLE_FUCKERS
-		#if columnCode in ('xsheet_created','audio_created')\
+		#if columnConfig.code in ('xsheet_created','audio_created')\
 	#   and cell.value and cell.value > dt.date(2015, 3, 1):
 		#	fontColor = QtGui.QColor(246,255,0) # temp hack 2015-04-30
 		#elif cell.get('textColor'):
 		#	fontColor = cell['textColor'].qcolor
-		#elif 'Shot>' in cell._columnConfig.code:
+		#elif 'Shot>' in columnConfig.code:
 		#	fontColor = COLORS['textDimmed']
 		#else:
 		#	fontColor = COLORS['fontColor']
@@ -579,7 +565,7 @@ class BaseDelegate(GridDelegate):
 		#	if cell._rowSourceData['closed']:
 		#		# closed notes textColor hack
 		#		fontColor = QtGui.QColor(133,133,133)
-		#	elif cell._columnConfig['code']=='subject':
+		#	elif columnConfig['code']=='subject':
 		#		fontColor = QtGui.QColor(240,240,240)
 	#
 		#if isinstance(cell, dict):
@@ -614,7 +600,7 @@ class BaseDelegate(GridDelegate):
 		#	raise Exception("return fontColor, cell.foregroundColor.qbrush")
 
 		# selected
-		#elif self.delegateConfig.get('verticalHighlight') == columnCode:
+		#elif self.delegateConfig.get('verticalHighlight') == columnConfig.code:
 		#	backgroundColor = COLORS['rowVerticalSelect']#.qbrush
 	#
 		#	if index.row()%2==0:
@@ -705,7 +691,7 @@ class BaseDelegate(GridDelegate):
 ##			#	HIHIHIJHIHIHI = self.parent().ACTIVE_ITEM == [index.row(), index.column()]
 ##	#
 ##			#	if HIHIHIJHIHIHI:
-##			#		if columnCode.startswith('task:'):
+##			#		if columnConfig.code.startswith('task:'):
 ##			#			backgroundColor = QtGui.QBrush(QtGui.QColor(28, 130, 123))
 ##			#			return fontColor, backgroundColor
 ##			self.__class__.__name__ != 'HtmlBoxDelegate'
@@ -716,24 +702,26 @@ class BaseDelegate(GridDelegate):
 		return fontColor, backgroundColor.qbrush
 
 
-	def _getColorsPissHack(self, cell, columnCode, COLORS):
+	def _getColors2019_uglyHackCode(self, columnConfig, COLORS):
 		if TIMING:
 			tm = time.time()
-		if 'yet_another_color_config' in cell._columnConfig:
+
+		colName = columnConfig.code
+		if 'yet_another_color_config' in columnConfig:
 			# how many ways is this done now?
-			color = cell._columnConfig['yet_another_color_config']
-			if color and columnCode not in COLORS:
+			color = columnConfig['yet_another_color_config']
+			if color and colName not in COLORS:
 				COLORS.update({
-					columnCode: True,
+					colName: True,
 					'rowLightRefactor':        color,
 					'rowDarkRefactor':         color.hsvChange(0, 0, -5),
 					'rowHover':        color.hsvChange(0, 15, -10)
 				})
 		elif 'Shot>sm_schedule' not in COLORS \
-			 and (columnCode.startswith('sched_')\
-				  or columnCode.startswith('shoot_')\
-				  or columnCode == 'comp_week'\
-				  or cell._columnConfig.columnGroup == 'Qshot Cut Data'):
+			 and (colName.startswith('sched_')\
+				  or colName.startswith('shoot_')\
+				  or colName == 'comp_week'\
+				  or columnConfig.columnGroup == 'Qshot Cut Data'):
 			_solan = Color2((69, 67, 100))
 			COLORS.update({
 				'Shot>sm_schedule': True,
@@ -742,7 +730,7 @@ class BaseDelegate(GridDelegate):
 				'rowHover':        _solan.hsvChange(0, 15, -10)
 			})
 
-		elif cell._columnConfig.columnGroup in ('Editorial', 'Reel Cut Data'):
+		elif columnConfig.columnGroup in ('Editorial', 'Reel Cut Data'):
 			if 'Shot>editorial' not in COLORS:
 				color = Color2((72,63,77))
 				COLORS.update({
@@ -753,8 +741,8 @@ class BaseDelegate(GridDelegate):
 				})
 
 		elif 'Shot>Version' not in COLORS \
-			 and (cell._columnConfig.columnGroup == 'Version'\
-				  or cell._columnConfig.code=='version_latest'\
+			 and (columnConfig.columnGroup == 'Version'\
+				  or columnConfig.code=='version_latest'\
 				  and qsconfig.VERSIONS_IN_SHOTLIST):
 			if 'Shot>Version' not in COLORS:
 ##				color = Color2((48,64,63))
@@ -767,7 +755,7 @@ class BaseDelegate(GridDelegate):
 					'rowHover':     color.hsvChange(0, 15, -10)
 				})
 
-		elif cell._columnConfig.datatype == 'task':
+		elif columnConfig.datatype == 'task':
 			if 'task' not in COLORS:
 				import qshot.configg.gui
 				colorConfig = qshot.configg.gui.look['colors']['taskSummary']['gridBackground']
@@ -784,9 +772,9 @@ class BaseDelegate(GridDelegate):
 				})
 		if TIMING:
 			tm = time.time()-tm
-			#TIMING['getColorPissPerColumn'].setdefault(columnCode, [0,0])
-			#TIMING['getColorPissPerColumn'][columnCode][0] += 1
-			#TIMING['getColorPissPerColumn'][columnCode][1] += tm
+			#TIMING['getColorPissPerColumn'].setdefault(colName, [0,0])
+			#TIMING['getColorPissPerColumn'][colName][0] += 1
+			#TIMING['getColorPissPerColumn'][colName][1] += tm
 
 			TIMING['BaseDelegate.getColors-pissHack'][0] += 1
 			TIMING['BaseDelegate.getColors-pissHack'][1] += tm
@@ -801,7 +789,7 @@ class BaseDelegate(GridDelegate):
 	_groupRow_textOffset_top = 10
 	_groupRow_height = 35
 
-	def paintGroupRow(self, painter, option, index, cell):
+	def paintGroupRow(self, painter, option, index):
 		""" painter(painter: QPainter, option QStyleOptionViewItem,
 		            index: QModelIndex) -> None
 		Repaint the top-level item to have a button-look style

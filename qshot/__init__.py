@@ -171,7 +171,7 @@ class QueryRefactorError(QshotError):
 
 _DIE_ON_ALL = 'qshot-dev' in __file__
 def catch_errors(func):
-	def wrapper(*args, **kw):
+	def catch_errors_wrapper(*args, **kw):
 		try:
 			res = func(*args, **kw)
 		except Exception as e:
@@ -180,12 +180,12 @@ def catch_errors(func):
 				raise type(e), e, _sys.exc_info()[2]
 			return
 		return res
-	return wrapper
+	return catch_errors_wrapper
 
 _DIE_ON_ALL2 = 'qshot-dev' in __file__
 _DIE_ON_ALL2 = False
 def swallow(func):
-	def wrapper(*args, **kw):
+	def swallow_wrapper(*args, **kw):
 		if _DIE_ON_ALL2:
 			return func(*args, **kw)
 		try:
@@ -193,7 +193,7 @@ def swallow(func):
 		except Exception as err:
 			return
 		return res
-	return wrapper
+	return swallow_wrapper
 
 
 def get_rollbar():
