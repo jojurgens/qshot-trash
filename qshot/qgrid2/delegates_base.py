@@ -27,7 +27,7 @@ import qshot._timing
 _LOGNAME = loggers.get_logname(__file__)
 
 import qshot.configg.gui as config_gui
-
+REFACTOR2019 = qshot.REFACTOR2019
 
 DISABLE_SHIT = False
 TIMING = {#'getColorPissPerColumn': {},
@@ -368,18 +368,23 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 
 
 class BaseDelegate(GridDelegate):
-	def getData(self, index, cellOnly=False):
+	# REFACTOR2019 - this is the old method:
+	def getData(self, index, cellOnly=False, refac=False):
 		"""Similar to ``data = data or index.internalPointer().itemData[index.column()]``,
 		but also replaces placeHolder cells."""
 		#if TIMING:
 		tm = time.time()
 		item = index.internalPointer()
 		if item.isGroupingRow:
+			if refac:
+				return item, None, None, None, None
 			return item if cellOnly else (item, None)
 
 		cell = item.getRowCell(index.column(), eager=True)
-		cell.value_display
 		result = cell if cellOnly else (item, cell)
+		if refac:
+			result = (item, cell._columnConfig, cell._rowSourceData,
+		              cell.value, cell.value_display)
 
 		tm = time.time()-tm
 		if TIMING:
@@ -393,11 +398,51 @@ class BaseDelegate(GridDelegate):
 			print 'getData', t[0], round(t[1], 3)
 		return result
 
-# /end fastgrid-----------------------------------------------------------------
+	# REFACTOR2019 - this is the NEW method - does not need Cell
+	def getCellData2019(self, index):
+##		tm = time.time()
+		item = index.internalPointer()
+		if item.isGroupingRow:
+			return item, None, None, None, 'item.isGroupingRow#344984'
+
+		rowObject = item.rowObject
+		rowData = rowObject._rowSourceData
+		colConfig = rowObject.LAZY[index.column()]['columnConfig']
+
+		if colConfig.code in rowData:
+			value = rowData[colConfig.code]
+		else:
+			value = 'fucketi2019'
+
+		if value is None:
+			value_display = ''
+		elif colConfig.datatype != 'str':
+			value_display = str(value)
+		else:
+			value_display = value
+
+##		tm = time.time()-tm
+##		if TIMING:
+##			TIMING['BaseDelegate.getData'][0] += 1
+##			TIMING['BaseDelegate.getData'][1] += tm
+
+##		t = qshot._timing.MAIN_TIMING['qgrid.data.setData']
+##		t[0] += 1
+##		t[1] += tm
+##		if t[0] % 1000 == 0:
+##			print 'getData', t[0], round(t[1], 3)
+		return item, colConfig, item.itemRowSourceData, value, value_display
+
 
 	def paint(self, painter, option, index):
-		item, cell = self.getData(index)
-		if cell is not None \
+		if REFACTOR2019:
+			item, colConfig, rowSourceData, value, value_display \
+			    = self.getCellData2019(index)
+		else:
+			item, colConfig, rowSourceData, value, value_display \
+			    = self.getData(index, refac=True)
+
+		if colConfig is not None \
 		   and QtGui.QCursor.pos().x() > 2600:
 			# Goddamn bug: paint keeps getting called even when it shouldnt.
 			# Print all calls when cursor is OUTSIDE window - normally there
@@ -405,7 +450,7 @@ class BaseDelegate(GridDelegate):
 			# it means something fishy is still going on.
 			print 'paint', colConfig.code, QtGui.QCursor.pos().x(),\
 			      (self.parent().topLevelWidget().width()
-						                                           - self.parent().topLevelWidget().pos().x())
+			       - self.parent().topLevelWidget().pos().x())
 
 		if item.isGroupingRow:
 			return self.paintGroupRow(painter, option, index)
@@ -429,7 +474,8 @@ class BaseDelegate(GridDelegate):
 			TIMING['BaseDelegate.paint'][0] += 1
 			TIMING['BaseDelegate.paint'][1] += time.time()-tm
 
-		self.paintText(painter, option, index, cell, fontColor, cell.value_display)
+		self.paintText2019(painter, option, index, colConfig, rowSourceData,
+		                   value, value_display, fontColor)
 		self.drawGrid(painter, option, index)
 
 ##	def paintEmptyCell(self, painter, option, index, cell):
@@ -448,9 +494,11 @@ class BaseDelegate(GridDelegate):
 ####                         h.address(cell))
 
 
-	def paintText(self, painter, option, index, cell, fontColor, text,
-		          margin_left=0, margin_right=0,
-		          horizontal_align=None, vertical_align=Qt.AlignTop):
+	def paintText2019(self, painter, option, index,
+	                  columnConfig, rowSourceData, value, value_display,
+	                  fontColor, margin_left=0, margin_right=0,
+	                  horizontal_align=None, vertical_align=Qt.AlignTop,
+	                  refactor2016=None):
 		"""Paint unicode text into the cell. Usually called by ``paint()``."""
 		#print 'p'
 		if TIMING:

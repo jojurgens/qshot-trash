@@ -189,15 +189,22 @@ class FilmStripDelegate(_FilmStripMixin):
 	_guiType = 'QStyledItemDelegate'
 
 	def paint(self, painter, option, index):
-		item, cell = self.getData(index)
+		# todo 2016-12-31: getData called by _paintFilmStrip as well
+		if REFACTOR2019:
+			item, colConfig, rowSourceData, value, value_display = self.getCellData2019(index)
+		else:
+			item, colConfig, rowSourceData, value, value_display = self.getData(index, refac=True)
+
 		if item.isGroupingRow:
 			return self.paintGroupRow(painter, option, index, cell)
 
-		fontColor, backgroundColor = self.getColors(painter, option, index, cell)
+		fontColor, backgroundColor = \
+		    self.getColors2019(painter, option, index, colConfig)
 		painter.fillRect(option.rect, backgroundColor)
 
 		# draw image etc
-		self._paintFilmStrip(painter, option, index)
+		#self._paintFilmStrip(painter, option, index)
+		_paintFilmStrip(self, painter, option, index)
 		self.drawGrid(painter, option, index,
 		              drawTopGridLine=False, drawBottomLine=True)
 
@@ -748,6 +755,8 @@ if 1:
 		                filmstrip=None,
 		                parentIsWidget=False,
 		                showQuicktimeIcon=False):
+		if entity_type:
+			raise Exception('entity_type shouldnt be passed here')
 		_times = {}
 ##		if ___t:
 ##			_times['total'] = ttime()
@@ -758,14 +767,11 @@ if 1:
 			VIEW_TYPE = None
 			rowSourceData = {'entity_type': entity_type}
 		else:
-			if entity_type:
-				raise Exception('entity_type shouldnt be passed here')
-			# Get item and cell from index, and the thumbnail entry from the
-			# original sourcedata. If no thumbnail specified, or deferred load,
-			# return transparent.png
-			item, cell, rowSourceData, filmstrip, thumbnail = _getData(index)
+			item, colConfig, rowSourceData, filmstrip, thumbnail = _getData(self, index)
+
 			VIEW_TYPE = self.parent().CONTROLLER.viewManager.currentViewType # ugly
 			self.viewType = VIEW_TYPE
+
 			"""
 ##			if ___t and _TIMING2:
 ##				_TIMING2['index>item>data'].append(ttime()-_times['tm_ix_in_dt'])
@@ -804,6 +810,7 @@ if 1:
 ##				TIMING['A'] += ttime() - _times['tm_a']
 		else:
 			pixmap = None
+			return
 		#-----------------------------------------------------------------------
 
 ##		if ___t:
@@ -961,34 +968,86 @@ if 1:
 ##			TIMING['C'] += ttime() - _times['tm_c']
 ##			TIMING['total'] += ttime() - _times['total']
 
+	if REFACTOR2019:
+		import qshot.sql.base as sql_base
+		THUMBNAIL_TIMING = qshot._timing.MAIN_TIMING['FilmStripCell']
+		def _getData(self, index):
+			"""
+			Get item and cell from index, and the thumbnail entry from the original
+			sourcedata. If no thumbnail specified, or deferred load, return
+			transparent.png"""
+			tm = ttime()
 
-	def _getData(index):
-		"""
-		Get item and cell from index, and the thumbnail entry from the original
-		sourcedata. If no thumbnail specified, or deferred load, return
-		transparent.png"""
-		tm = ttime()
-		if not index.isValid():
-			return None, None, None,None,None
-		item = index.internalPointer()
-		cell = item.getRowCell('thumbnail', eager=True,
-				               caller='filmstrip._getData.')
-		rowSourceData = cell._rowSourceData
+			item = index.internalPointer()
+			rowObject = item.rowObject
+			rowSourceData = rowObject._rowSourceData
+			colConfig = rowObject.LAZY[index.column()]['columnConfig']
 
-		if cell.value == 'deferred':
-			# todo: this should all have been handled by cell data class, but screw that
-			cell.setCellData()
+			if THUMBNAIL_TIMING:
+				tm = time.time()
+				THUMBNAIL_TIMING['count'] += 1
+				THUMBNAIL_TIMING['calls'] += 1
 
-		if not cell.value or cell.value=='deferred':
-			filmstrip = {}
-			thumbnail = cell.placeHolderThumbnail()
-		else:
-			filmstrip = cell.value.get('filmstrip', {})
-			thumbnail = cell.value.get('thumbnail', {})
+			if '_thumbnail' in rowSourceData:
+				# Qshot hack
+				value = rowSourceData.get('_thumbnail')
+			else:
+				value = rowSourceData['thumbnail']
 
-##		if _TIMING2:
-##			_TIMING2['index>item>data2'].append(ttime()-tm)
-		return item, cell, rowSourceData, filmstrip, thumbnail
+			if not value:
+				return {}
+			else:
+				if THUMBNAIL_TIMING:
+					tmx = time.time()
+				thumbnailData = sql_base.extract_thumbnail(value, force=True)
+
+				if THUMBNAIL_TIMING:
+					THUMBNAIL_TIMING['extract'] += time.time()-tmx
+
+			#self.friendly_sort_hack()
+
+			if THUMBNAIL_TIMING:
+				THUMBNAIL_TIMING['all'] += time.time()-tm
+##				if THUMBNAIL_TIMING['count'] % 1000 == 0:
+##					print 'THUMB CALLS:  ',round(THUMBNAIL_TIMING['calls'], 3)
+##					print 'THUMB EXTRACT:',round(THUMBNAIL_TIMING['extract'], 3)
+##					print 'THUMB ALL:    ',round(THUMBNAIL_TIMING['all'], 3)
+##					print
+##					THUMBNAIL_TIMING['count'] = 0
+			self._cellTime = time.time()-tm
+
+			return (item, colConfig, rowSourceData,
+			        thumbnailData['filmstrip'], thumbnailData['thumbnail'])
+
+	else:
+		# old style, using Cell.setData
+		def _getData(self, index):
+			"""
+			Get item and cell from index, and the thumbnail entry from the original
+			sourcedata. If no thumbnail specified, or deferred load, return
+			transparent.png"""
+			tm = ttime()
+			if not index.isValid():
+				return None, None, None,None,None
+			item = index.internalPointer()
+			cell = item.getRowCell('thumbnail', eager=True,
+				                   caller='filmstrip._getData.')
+			rowSourceData = cell._rowSourceData
+
+			if cell.value == 'deferred':
+				# todo: this should all have been handled by cell data class, but screw that
+				cell.setCellData()
+
+			if not cell.value or cell.value=='deferred':
+				filmstrip = {}
+				thumbnail = cell.placeHolderThumbnail()
+			else:
+				filmstrip = cell.value.get('filmstrip', {})
+				thumbnail = cell.value.get('thumbnail', {})
+
+	##		if _TIMING2:
+	##			_TIMING2['index>item>data2'].append(ttime()-tm)
+			return item, cell, rowSourceData, filmstrip, thumbnail
 
 
 
@@ -1444,6 +1503,7 @@ def _paintWhat(self, what, width):
 	       width < MINIMUM_WIDTH]):
 		return False
 	return True
+
 
 """
 _paintFilmStrip timing
