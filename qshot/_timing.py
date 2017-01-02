@@ -285,8 +285,9 @@ def printTiming2016(app, do_print=True):
 	#pprint.pprint(TIMING_DELEGATES)
 
 ##	#---------------------------------------------------------------------------
-	cellTimes = _print_cell_setdata(app)
-	pprint.pprint(qshot.loggers.MAIN_TIMING['FilmStripCell'])
+	# Eager set cells
+	#cellTimes = _print_cell_setdata(app)
+	#pprint.pprint(qshot.loggers.MAIN_TIMING['FilmStripCell'])
 ##
 ##	time_per_cell = {}
 ##	for k, v in qshot.loggers.MAIN_TIMING['cells'].items():

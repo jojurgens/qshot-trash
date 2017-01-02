@@ -507,8 +507,6 @@ class HtmlBoxDelegate(_FilmStripMixin):
 		dl.draw(painter, ctx)
 		painter.restore()
 
-##	def _tip(self, k, v):
-##		return '<tr><td><b>%s:</b></td><td>%s</td></tr>' % (k, v)
 
 	ADD_WIDTH_FUCKER = 0
 	def sizeHint(self, option, index):
@@ -817,8 +815,8 @@ if 1:
 ##				entity_type = None" "
 			"""
 
-		is_filmstrip = filmstrip.get('path') and self.isUnderCursor(index)
-		is_thumbnail = not is_filmstrip
+		is_filmstrip = filmstrip and filmstrip['path'] and self.isUnderCursor(index)
+		is_thumbnail = thumbnail and not is_filmstrip
 
 		#-----------------------------------------------------------------------
 ##		if ___t:
@@ -839,7 +837,7 @@ if 1:
 				is_filmstrip = False
 				is_thumbnail = True
 
-		elif is_thumbnail and thumbnail:
+		elif is_thumbnail:
 			pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight =\
 				_get_thumbnail_ShizeSHIT(self, index, RECT, thumbnail)
 
@@ -1032,7 +1030,7 @@ if 1:
 				value = rowSourceData['thumbnail']
 
 			if not value:
-				return {}
+				return (item, colConfig, rowSourceData, None, None)
 			else:
 				if THUMBNAIL_TIMING:
 					tmx = time.time()

@@ -108,8 +108,8 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		self.dark = 'dark' in qshot._color_scheme()
 
 		if self._DELEGATE_DRAW_GRID:
-		self._gridPen = QtGui.QPen(Qt.SolidLine)
-		self._gridPen.setColor(self.cachedColors('gridLines').qcolor)
+			self._gridPen = QtGui.QPen(Qt.SolidLine)
+			self._gridPen.setColor(self.cachedColors('gridLines').qcolor)
 
 		#self.destroyed.connect(self.aboutToBeDestroyed)
 		self.closeEditor.connect(self._onCloseEditor) # Prevent crashes due to "delete loops - huh?
@@ -144,7 +144,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 	#gridColors2016 = {}
 	def cachedColors(self, color=''):
 		#if self.gridColors2016:
-			gridColors = self.gridColors2016
+		gridColors = self.gridColors2016
 		#else:
 		#	gridColors = config_gui.look['colors']['grid']
 
@@ -153,22 +153,22 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			#reload(config_gui)
 			gridColors = config_gui.look['colors']['grid']
 			self.__class__._cachedColors.update({
-				'rowSelected':     Color2(gridColors['rowSelected']),
-				#'rowHover':        Color2(gridColors['rowHover']),
-				'rowHover':        Color2(gridColors['rowDark']).hsvChange(200, 0, 10),
-				'fontColor':       Color2(gridColors['text']).qcolor.toRgb(),
+				'rowSelected':        Color2(gridColors['rowSelected']),
+				#'rowHover':          Color2(gridColors['rowHover']),
+				'rowHover':           Color2(gridColors['rowDark']).hsvChange(200, 0, 10),
+				'fontColor':          Color2(gridColors['text']).qcolor.toRgb(),
 				#'font_QColor':       QtGui.QColor(255,0,255),
 				#'textDimmed':        QtGui.QColor(175,175,175),
 
-				'rowLightRefactor': Color2(gridColors['rowLight']),
+				'rowLightRefactor':   Color2(gridColors['rowLight']),
 
 				'groupRowBackground': Color2(gridColors['groupRowBackground']).qcolor,
-				'groupRowLine': Color2(gridColors['groupRowLine']).qcolor,
+				'groupRowLine':       Color2(gridColors['groupRowLine']).qcolor,
 
-				'rowDarkRefactor':  Color2(gridColors['rowDark']),
+				'rowDarkRefactor':    Color2(gridColors['rowDark']),
 
-				'note:rowLight': Color2(gridColors['rowLight']),
-				'note:rowDark':  Color2(gridColors['rowDark']),
+				'note:rowLight':      Color2(gridColors['rowLight']),
+				'note:rowDark':       Color2(gridColors['rowDark']),
 
 				'gridLines':        Color2(gridColors['gridLines']),
 				#'textDimmed':       QtGui.QColor(175,175,175),
