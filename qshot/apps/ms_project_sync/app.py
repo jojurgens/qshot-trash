@@ -114,19 +114,15 @@ class MsSyncApp(_qshot_core.Application):
 	def sync_to_project(self, changes=None, callback=None):
 		result = self.tasklist.sync_to_project(changes=changes)
 		if callback:
-			callback({'tasklist': self.tasklist,
-			          'result': result,
-			          'result_text': self.tasklist._changes_text})
+			callback(self.tasklist._messages)
 		return result
 
 
 	def sync_to_qshot(self, changes=None, callback=None):
-		result = self.tasklist.sync_to_qshot(changes=changes)
+		self.tasklist.sync_to_qshot(changes=changes)
 		if callback:
-			callback({'tasklist': self.tasklist,
-			          'result': result,
-			          'result_text': self.tasklist._changes_text})
-		return result
+			callback(self.tasklist._messages)
+		return self.tasklist._messages
 
 
 	def __slots(self): pass

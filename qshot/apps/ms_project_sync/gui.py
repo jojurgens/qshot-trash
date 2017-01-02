@@ -339,37 +339,36 @@ class ChangeList(QtGui.QMainWindow):
 		                                     'callback': self._syncCallback})
 
 	def _syncCallback(self, result):
-		msgBox = QtGui.QMessageBox(self)
-		msgBox.setText('Fuck yeah, man!')
-		msgBox.addButton(QtGui.QPushButton('       Awesome        '), QtGui.QMessageBox.RejectRole|QtGui.QMessageBox.AcceptRole)
+		#msgBox = QtGui.QMessageBox(self)
+		#msgBox.setText('Fuck yeah, man!')
+		#msgBox.addButton(QtGui.QPushButton('Awesome'), QtGui.QMessageBox.RejectRole)
 		#msgBox.addButton(QtGui.QPushButton('Nice'), QtGui.QMessageBox.NoRole)
-		msgBox.addButton(QtGui.QPushButton('        Qshot Rulez        '), QtGui.QMessageBox.YesRole)
+		#msgBox.addButton(QtGui.QPushButton('Qshot Rulez'), QtGui.QMessageBox.YesRole)
 		#msgBox.addButton(QtGui.QPushButton("Nice going, daddy'o"), QtGui.QMessageBox.AcceptRole)
-		#msgBox.addButton(QtGui.QPushButton('Ok'), QtGui.QMessageBox.RejectRole|QtGui.QMessageBox.AcceptRole)
+		##msgBox.addButton(QtGui.QPushButton('Ok'), QtGui.QMessageBox.RejectRole)
+		#import pprint
+		#msgBox.setDetailedText(pprint.pformat(result))
+		#ret = msgBox.exec_()
+		import qshot.qt.window as qtwin
 		import pprint
-		msgBox.setDetailedText('\n'.join(result['result_text']))
-		ret = msgBox.exec_()
-	"""
-app.py,  line 2
-  __all__ = ['MsSyncApp', 'show_gui']
-app.py,  line 149, in show_gui
-  def show_gui(_splashscreen=None):
-_qshot_core.py,  line 396, in exec_
-  def exec_(self, exit_on_close=True, dark_scheme=True, plastique=True, splashscreen=None):
-gui.py,  line 449, in <lambda>
-  {'selectedOnly':True}))
-gui.py,  line 338, in _sync_command
-  'callback': self._syncCallback})
+		result = result.copy()
+		message = result.pop('message')
+		result_text = '\n'.join(result.pop('change_entries',[]))
+		result_text += '\n\n' + pprint.pformat(result)
+		win = qtwin.MessageDialog(self,
+			                      title = 'Qshot Rulez',
+			                      message = message,
+			                      height = 200,
+		                          width = 600,
+		                          text = result_text,
+			                      showOk = True,
+			                      showCancel = False,
+			                      offerRestart = False,
+		                          showDetails = True)
+		win.show()
+		win.resize(700, 400)
 
-_qshot_core.py,  line 300, in execute_command
-  func(**args)
 
-app.py,  line 125, in sync_to_qshot
-  'result_text': self.tasklist._changes_text})
-gui.py,  line 341, in _syncCallback
-  msgBox = QtGui.QMessageBox(self)
-
-"""
 	def show(self):
 		super(ChangeList, self).show()
 		self.raise_()

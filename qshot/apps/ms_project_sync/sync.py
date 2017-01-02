@@ -491,6 +491,15 @@ class MsToQshot(TaskList):
 Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing  \
 '     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `
 """
+
+		self._messages = {'change_entries': [],
+		                  'message': '',
+		                  #'activity': None,
+		                  #'updates': UPDATES,
+		                  'result': None
+		                  }
+		change_entries = self._messages['change_entries']
+
 		columns = columns or [x[1] for x in appconfig.SYNC_COLUMNS] # default: ['days_adjust', 'worked', 'remaining', 'bid/adjust', 'status', 'priority', 'usernames']
 		taskchanges = odict()
 		TASKS = []
@@ -522,7 +531,8 @@ Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing  \
 ##			self._MS_CHANGES[qs_id][key] = value
 ##			setattr(ms_task.obj, key, value)
 
-		self._changes_text = []
+
+		count_changes = {'tasks':{}}
 		for i, entry in enumerate(changes):
 			ms_task, ms_key, ms_value = entry['ms_task'], entry['ms_key'], entry['ms_value']
 			#if ms_key=='Work':
@@ -538,14 +548,23 @@ Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing  \
 			else:
 				ms_value_old = entry['ms_value_old']
 
-			self._changes_text.append("set ms value: {0:<30} {1:<25} = {2} > {3}" \
-			                          .format('%s/%s' % (entry['qshot_task_id'], entry['qshot_task_name']),
-			                                  '%s/%s' % (entry['qs_key'], ms_key),
-			                                  ms_value_old,
-			                                  ms_value))
-			print self._changes_text[-1]
+			change_entries.append("set ms value: {0:<30} {1:<25} = {2} (was {3})" \
+			                      .format('%s/%s' % (entry['qshot_task_id'], entry['qshot_task_name']),
+			                              '%s/%s' % (entry['qs_key'], ms_key),
+			                              ms_value, ms_value_old))
+			count_changes.setdefault(ms_key, 0)
+			count_changes[ms_key] += 1
+			count_changes['tasks'][entry['qshot_task_id']] = None
+
+			print change_entries[-1]
 			setattr(ms_task.obj, ms_key, ms_value)
 
+		self._messages['count_tasks'] = len(count_changes.pop('tasks'))
+		self._messages['count_attrs'] = len(count_changes.keys())
+		self._messages['count_values'] = sum(count_changes.values())
+		self._messages['message'] = ('Synced {count_attrs} attributes/{count_values}'
+		                             ' values on {count_tasks} tasks from Qshot to Ms Project')\
+		                             .format(**self._messages)
 		return changes_by_task
 
 			#pikk = ms_task.obj.ActualWork
@@ -589,7 +608,12 @@ Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing  \
 
 		taskchanges = odict()
 		UPDATES = {}
-		self._changes_text = []
+		self._messages = {'change_entries': [],
+		                  'message': '',
+		                  'activity': None,
+		                  'updates': UPDATES,
+		                  'result': None}
+		change_entries = self._messages['change_entries']
 		attrs = []
 
 		for entry in changes:
@@ -603,63 +627,65 @@ Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing  \
 			update_entry = UPDATES[entry['qshot_task_id']]
 			update_entry[entry['qs_key']] = entry['ms_value_old']
 
-			self._changes_text.append("set qs value: {0:<30} {1:<25} = {2} (was {3})" \
-			                          .format('%s/%s' % (entry['qshot_task_id'], entry['qshot_task_name']),
-			                                  '%s > %s' % (entry['ms_key'], entry['qs_key']),
-			                                  entry['ms_value_old'],
-			                                  entry['qs_value'],))
+			change_entries.append("set qs value: {0:<30} {1:<25} = {2} (was {3})" \
+			                      .format('%s/%s' % (entry['qshot_task_id'], entry['qshot_task_name']),
+			                              '%s > %s' % (entry['ms_key'], entry['qs_key']),
+			                              entry['ms_value_old'],
+			                              entry['qs_value'],))
 			attrs.append(entry['qs_key'])
-			print self._changes_text[-1]
+			print change_entries[-1]
 			# set attr directly on Task record for now?
 		attrs = len(set(attrs))
-		api.batch_update2(UPDATES.values(),
-		                  batch_update_activity={'group':'sync_msproject_to_qshot',
-		                                         'projectname': 'elias',
-		                                         'text': ('Sync %i attribute%s/%i values on %i tasks from Ms Project to Qshot'
-		                                                  % (attrs, ('s' if attrs>1 else ''), len(changes), len(UPDATES))),
-		                                         'project_id': changes[0]['qs_task'].project_id},
-		                  commit_for_real = True)
-		import pprint
-		pprint.pprint(UPDATES)
-		return
+		self._messages['message'] = ('Synced %i attribute%s/%i values on %i tasks from Ms Project to Qshot'
+		                             % (attrs, ('s' if attrs>1 else ''), len(changes), len(UPDATES)))
+		if UPDATES:
+			result = api.batch_update2(UPDATES.values(),
+			                           batch_update_activity={'group':'sync_msproject_to_qshot',
+			                                                  'projectname': 'elias',
+			                                                  'text': self._messages['message'],
+			                                                  'project_id': changes[0]['qs_task'].project_id},
+			                           commit_for_real = True)
+			import pprint
+			pprint.pprint(UPDATES)
+			self._messages['result'] = result
+		else:
+			print 'No changes'
 
-
-
-		api.batch_update2(UPDATES,
-	                  batch_update_activity={'group':'knerten4_takes_ALE_import',
-	                                         'projectname': 'knerten4',
-	                                         'text': 'Import data from ALE (2016-11-04)',
-	                                         'project_id': takedb.project_id},
-	                  commit_for_real = True)
-
-##		if self.entity_type=='Shot':
-##			# not sue waht all tat assset saving stuff is good for
-##			return
-
-		for entry in self.changes:
-			taskchanges.setdefault(entry['qshot_task_name'], [])
-			taskchanges[entry['qshot_task_name']].append(entry)
-
-		for task in taskchanges.values():
-			changeset = {}
-			for entry in task:
-				key = entry['qs_key']
-				value = entry['new_value']
-				if key=='users':
-					key = 'artist'
-					if not value:
-						value = []
-					else:
-						value = value
-
-				changeset[key] = value
-			TASKS.append((entry['qs_task'], changeset))
-		for task, changes in TASKS:
-			api.task.update(task,  user_records=self.db_users.values(), commit=False, **changes)
-
-		Task.commit()
-		return 'Updated %i values on %i tasks' \
-		       % (len(self.changes), len(taskchanges))
+##		api.batch_update2(UPDATES,
+##	                  batch_update_activity={'group':'knerten4_takes_ALE_import',
+##	                                         'projectname': 'knerten4',
+##	                                         'text': 'Import data from ALE (2016-11-04)',
+##	                                         'project_id': takedb.project_id},
+##	                  commit_for_real = True)
+##
+####		if self.entity_type=='Shot':
+####			# not sue waht all tat assset saving stuff is good for
+####			return
+##
+##		for entry in self.changes:
+##			taskchanges.setdefault(entry['qshot_task_name'], [])
+##			taskchanges[entry['qshot_task_name']].append(entry)
+##
+##		for task in taskchanges.values():
+##			changeset = {}
+##			for entry in task:
+##				key = entry['qs_key']
+##				value = entry['new_value']
+##				if key=='users':
+##					key = 'artist'
+##					if not value:
+##						value = []
+##					else:
+##						value = value
+##
+##				changeset[key] = value
+##			TASKS.append((entry['qs_task'], changeset))
+##		for task, changes in TASKS:
+##			api.task.update(task,  user_records=self.db_users.values(), commit=False, **changes)
+##
+##		Task.commit()
+##		return 'Updated %i values on %i tasks' \
+##		       % (len(self.changes), len(taskchanges))
 
 	def _print_changes(self, changes_by_task):
 		for direction, qs_key, ms_key, x, xx in appconfig.SYNC_COLUMNS:
