@@ -106,13 +106,12 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		self._transparent_png = qicons2.gui.transparent.getQPixmap()
 		self.dark = 'dark' in qshot._color_scheme()
 
+		if self._DELEGATE_DRAW_GRID:
 		self._gridPen = QtGui.QPen(Qt.SolidLine)
 		self._gridPen.setColor(self.cachedColors('gridLines').qcolor)
 
 		#self.destroyed.connect(self.aboutToBeDestroyed)
 		self.closeEditor.connect(self._onCloseEditor) # Prevent crashes due to "delete loops - huh?
-
-		self._gridPen = QtGui.QPen(Qt.SolidLine)
 
 		if TIMING:
 			TIMING['__init__'][1] += time.time()-tm

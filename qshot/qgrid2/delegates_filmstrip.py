@@ -260,6 +260,7 @@ thumbnail_sizes = [
 
 class HtmlBoxDelegate(_FilmStripMixin):
 	FISKEFEST = False
+	_DELEGATE_DRAW_GRID = False
 	_guiType = 'QStyledItemDelegate'
 	pixmaps = {}
 	cellcolor = '3c3c3c'
@@ -324,7 +325,8 @@ class HtmlBoxDelegate(_FilmStripMixin):
 	}
 
 	def paint(self, painter, option, index):
-		item, cell = self.getData(index)
+		item, colConfig, rowSourceData, filmstrip, thumbnail = _getData(self, index)
+
 		if item.isGroupingRow:
 			return self.paintGroupRow(painter, option, index, cell)
 
@@ -347,7 +349,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 ##		if '%' in img:
 ##			img = img % self.getThumbnailSize(self.imageWidth)
 
-		self.paintBackground(painter, option, index, cell)
+		self.paintBackground(painter, option, index, colConfig)
 
 		self._TIMING['total'] += ttime()-tm_total
 		tm_paint = ttime()
@@ -365,19 +367,53 @@ class HtmlBoxDelegate(_FilmStripMixin):
 			print '  total+paint', round(self._TIMING['total+paint'], 3)
 
 
-	def paintBackground(self, painter, option, index, cell,
+	def cachedColors(self, color=''):
+		QColor, QBrush = QtGui.QColor, QtGui.QBrush
+		rowColor = self.gridColors2016['rowLight'][0]
+		colors = {'fontColor':              QColor(*self.gridColors2016['text'] ),
+		          'boxBorder':              QColor(20,20,20),
+		          'boxBorderHover':         QColor(20,20,20),
+		          'boxBorderSelected':      QColor('lightblue'),
+		          'boxBorderSelectedHover': QColor('lightblue'),
+
+		          'rowLightRefactor':       QBrush(QColor(rowColor,rowColor,rowColor)),
+		          'rowHover':               QBrush(QColor(rowColor+10,rowColor+10,rowColor+10)),
+		          'rowSelected':            QBrush(QColor(rowColor+30,rowColor+30,rowColor+30)),
+		          'rowSelected_hover':      QBrush(QColor(rowColor+35,rowColor+35,rowColor+35)),
+		          }
+		self._cachedColors = colors
+		return colors
+
+
+	def paintBackground(self, painter, option, index, colConfig,
 	                    drawTopGridLine=False, drawBottomLine=False,
 	                    gridColor = None, hoverColor = None):
-		#painter.save()
-		if TIMING:
-			tm = ttime()
-		fontColor, backgroundColor = self.getColors(painter, option, index, cell)
-		painter.setBrush(backgroundColor)
-##		if self.isUnderCursor(index):
-##			gridColor = QtGui.QColor('lightBlue')
-		gridColor = QtGui.QColor(40,40,40)
-		pen = QtGui.QPen(gridColor)
-		pen.setWidthF(0.8)
+
+		if not self._cachedColors or self.gridColors2016['colors_updated_by_gui']:
+			self.cachedColors()
+		COLORS = self._cachedColors
+
+		HOVER = self.delegateConfig['hoverRows']\
+			and (option.state & QtGui.QStyle.State_MouseOver)
+		SELECTED = option.state & QtGui.QStyle.State_Selected
+
+		if SELECTED and self.delegateConfig['highlightSelectedRow']:
+			backgroundColor = 'rowSelected'
+			borderColor = 'boxBorderSelected'
+			if HOVER:
+				backgroundColor = 'rowSelected_hover'
+				borderColor = 'boxBorderSelectedHover'
+		elif HOVER:
+			backgroundColor = 'rowHover'
+			borderColor = 'boxBorderHover'
+		else:
+			backgroundColor = 'rowLightRefactor'
+			borderColor = 'boxBorder'
+
+		painter.setBrush(COLORS[backgroundColor])
+
+		pen = QtGui.QPen(COLORS[borderColor])
+		pen.setWidthF(0.5)
 		painter.setPen(pen)
 		painter.setRenderHints(QtGui.QPainter.Antialiasing, True)
 		painter.drawRoundedRect(option.rect, 5.0, 5.0)
