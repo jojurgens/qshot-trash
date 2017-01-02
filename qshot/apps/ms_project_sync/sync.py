@@ -302,107 +302,121 @@ class MsToQshot(TaskList):
 ##			print c['ms_task'].code, c['qs_task'].code
 
 
-	def _do_attr(self, direction, ms_task, ms_key, qs_task, qs_key):
-		direction = 'to_ms'
-		STRIP_IF_OTHER_SIDE_EMPTY = True
+	def _do_attr(self, direction, ms_task, ms_key, qs_task, qs_key, error_callback):
+		def do_it():
+			direction = 'to_ms'
+			STRIP_IF_OTHER_SIDE_EMPTY = True
 
-		if qs_key == 'users':
-			raise Exception("qs_key == 'users'")
+			if qs_key == 'users':
+				raise Exception("qs_key == 'users'")
 
-		if qs_key=='bid/adjust':
-			bid = qs_task.bid_days or 0
-			adj = qs_task.days_adjust or 0
-			qs_value = bid + adj
-		else:
-			qs_value = qs_task[qs_key]#
-
-		#if ms_key=='Work':
-		#	ms_value = ms_task.work_days
-		#else:
-		ms_value     = ms_task[ms_key]
-		ms_value_old = ms_value
-
-
-		if ms_value in (0, '') and qs_value==None:
-			#self._same[qs_key][qs_task.code] = (ms_value, qs_value)
-			return
-
-##		if ms_value == '':
-##			ms_value = None
-
-		if qs_value in (None, '') and appconfig.SKIP_EMPTY:
-			return
-		if qs_key=='prority' and qs_value == 0 and appconfig.SKIP_EMPTY:
-			return
-		if qs_value == ms_value\
-		   or (ms_value=='' and qs_value==None)\
-		   or (ms_value==None and qs_value==''):
-			self._same[qs_key][qs_task.code] = (ms_value, qs_value)
-			return
-
-		# compare dates regardless of timezone haaaaack
-		if isinstance(qs_value, dt.datetime) or isinstance(ms_value, dt.datetime):
-			if isinstance(qs_value, dt.datetime):
-				qs_value = qs_value.strftime('%Y-%m-%d %H:%M:%S')
-
-			if isinstance(ms_value, dt.datetime):
-				ms_value = ms_value.strftime('%Y-%m-%d %H:%M:%S')
-
-		elif qs_key == 'usernames':
-			if ms_value=='False':
-				ms_value = ''
-			user = self._sync_users(direction, ms_value, qs_task, qs_value)
-			if isinstance(user, int):
-				return
+			if qs_key=='bid/adjust':
+				bid = qs_task.bid_days or 0
+				adj = qs_task.days_adjust or 0
+				qs_value = bid + adj
 			else:
-				ms_value = user
-		else:
-			ms_value = qs_value
+				qs_value = qs_task[qs_key]#
+
+			#if ms_key=='Work':
+			#	ms_value = ms_task.work_days
+			#else:
+			ms_value     = ms_task[ms_key]
+			ms_value_old = ms_value
 
 
-##		# hackadoodledey
-##		if ms_value==u'Morten Øverlie':
-##			raise Exception('Morten Overlie')
-##		if ms_value==u'Øyvind Tangseth':
-##			raise Exception('Oyvind Tangseth')
+			if ms_value in (0, '') and qs_value==None:
+				#self._same[qs_key][qs_task.code] = (ms_value, qs_value)
+				return
 
-		if ms_value	== ms_value_old:
-			self._same[qs_key][qs_task.code] = (ms_value, qs_value)
-			return
+	##		if ms_value == '':
+	##			ms_value = None
 
-		if ms_key in ('ActualWork', 'RemainingWork', 'Work')\
-		   and ms_value_old == self.days_to_minutes(ms_value):
-			self._same[qs_key][qs_task.code] = (ms_value, qs_value)
-			return
+			if qs_value in (None, '') and appconfig.SKIP_EMPTY:
+				return
+			if qs_key=='prority' and qs_value == 0 and appconfig.SKIP_EMPTY:
+				return
+			if qs_value == ms_value\
+			   or (ms_value=='' and qs_value==None)\
+			   or (ms_value==None and qs_value==''):
+				self._same[qs_key][qs_task.code] = (ms_value, qs_value)
+				return
 
-		if isinstance(ms_value, float) and isinstance(qs_value, float)\
-		   and round(ms_value, 2) == round(qs_value, 2):
-			self._same[qs_key][qs_task.code] = (ms_value, qs_value)
-			return
+			# compare dates regardless of timezone haaaaack
+			if isinstance(qs_value, dt.datetime) or isinstance(ms_value, dt.datetime):
+				if isinstance(qs_value, dt.datetime):
+					qs_value = qs_value.strftime('%Y-%m-%d %H:%M:%S')
 
-		self._different[qs_key][qs_task.code] = (ms_value, qs_value)
-		change =  {'atttribute': '%s %s > %s' % (ms_task.Name,ms_key,qs_key),
-		           'entity_type': 'MsSyncEntry',
-		           'ms_task_name': ms_task.Name,
-		           'ms_task_id': ms_task.task_id,
-		           'qshot_task_name': qs_task.code,
-		           'qshot_task_id': qs_task.id,
-	               'direction':     direction,
-		           'step':          qs_task.step,
-		           'qs_task':       qs_task,
-	               'ms_task':       ms_task,
-	               'ms_key':        ms_key,
-	               'qs_key':        qs_key,
-		           'qs_value':      qs_value,
-		           'ms_value':      ms_value,
-		           'ms_value_old':  ms_value_old,
-		           'comment':   ''}
+				if isinstance(ms_value, dt.datetime):
+					ms_value = ms_value.strftime('%Y-%m-%d %H:%M:%S')
 
-		if ms_key in ('ActualWork', 'RemainingWork', 'Work'):
-			change['ms_value_old'] = round(ms_value_old / 60 / 7.5, 2)
+			elif qs_key == 'usernames':
+				if ms_value=='False':
+					ms_value = ''
+				user = self._sync_users(direction, ms_value, qs_task, qs_value)
+				if isinstance(user, int):
+					return
+				else:
+					ms_value = user
+			else:
+				ms_value = qs_value
 
-		change = _ChangeEntry(**change)
-		self.changes.append(change)
+
+	##		# hackadoodledey
+	##		if ms_value==u'Morten Øverlie':
+	##			raise Exception('Morten Overlie')
+	##		if ms_value==u'Øyvind Tangseth':
+	##			raise Exception('Oyvind Tangseth')
+
+			if ms_value	== ms_value_old:
+				self._same[qs_key][qs_task.code] = (ms_value, qs_value)
+				return
+
+			if ms_key in ('ActualWork', 'RemainingWork', 'Work')\
+			   and ms_value_old == self.days_to_minutes(ms_value):
+				self._same[qs_key][qs_task.code] = (ms_value, qs_value)
+				return
+
+			if isinstance(ms_value, float) and isinstance(qs_value, float)\
+			   and round(ms_value, 2) == round(qs_value, 2):
+				self._same[qs_key][qs_task.code] = (ms_value, qs_value)
+				return
+
+			self._different[qs_key][qs_task.code] = (ms_value, qs_value)
+			change =  {'atttribute': '%s %s > %s' % (ms_task.Name,ms_key,qs_key),
+				       'entity_type': 'MsSyncEntry',
+				       'ms_task_name': ms_task.Name,
+				       'ms_task_id': ms_task.task_id,
+				       'qshot_task_name': qs_task.code,
+				       'qshot_task_id': qs_task.id,
+				       'direction':     direction,
+				       'step':          qs_task.step,
+				       'qs_task':       qs_task,
+				       'ms_task':       ms_task,
+				       'ms_key':        ms_key,
+				       'qs_key':        qs_key,
+				       'qs_value':      qs_value,
+				       'ms_value':      ms_value,
+				       'ms_value_old':  ms_value_old,
+				       'comment':   ''}
+
+			if ms_key in ('ActualWork', 'RemainingWork', 'Work'):
+				change['ms_value_old'] = round(ms_value_old / 60 / 7.5, 2)
+
+			change = _ChangeEntry(**change)
+			self.changes.append(change)
+		try:
+			do_it()
+		except Exception as err:
+			message = "Something went wrong while parsing attribute %s/%s on task '%s' (%s):\n\n%s"\
+		        % (ms_key, qs_key, qs_task['code'], qs_task['id'], repr(err))
+			print message
+			if error_callback:
+				error_callback(message, err)
+				return False
+			else:
+				raise err
+		return True
+
 
 
 	def _sync_users(self, direction, ms_value, qs_task, qs_value):

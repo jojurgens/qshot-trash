@@ -88,9 +88,12 @@ class MsSyncApp(_qshot_core.Application):
 		self.tasklist.connect()
 
 		self.tasklist.main()
-		self.tasklist.diff()
+		self.tasklist.diff(error_callback=self._on_fail)
 		changes = [x for x in self.tasklist.changes]
 		return changes
+
+	def _on_fail(self, message, error):
+		self.show_error(message, title='Goddamnit')
 
 
 	def build_gui(self):
