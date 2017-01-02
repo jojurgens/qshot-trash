@@ -106,6 +106,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		self.hoverImage = QtGui.QPixmap(r'S:\pipeline\qscripts\qscripts_jj\qscripts\packages\gui\resources\icons\help.jpg')
 		self._transparent_png = qicons2.gui.transparent.getQPixmap()
 		self.dark = 'dark' in qshot._color_scheme()
+		self.cachedColors()
 
 		if self._DELEGATE_DRAW_GRID:
 			self._gridPen = QtGui.QPen(Qt.SolidLine)
@@ -172,7 +173,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 
 				'gridLines':        Color2(gridColors['gridLines']),
 				#'textDimmed':       QtGui.QColor(175,175,175),
-				#'veryDimmed':       QtGui.QColor(140,140,140)
+				'veryDimmed':       QtGui.QColor(140,140,140)
 
 			})
 			# hard coded hack to use lighter hover and selection colors if light gui
@@ -604,8 +605,7 @@ class BaseDelegate(GridDelegate):
 		'''
 		if TIMING:
 			tm_total = time.time()
-		if not self._cachedColors or  not self._cachedColors2\
-		   or self.gridColors2016['colors_updated_by_gui']:
+		if self.gridColors2016['colors_updated_by_gui']:
 			self.cachedColors()
 		COLORS = self._cachedColors
 		COLORS2 = self._cachedColors2

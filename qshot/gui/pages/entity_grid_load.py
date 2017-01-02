@@ -156,18 +156,20 @@ class GridLoader(object):
 				loadObject.grid_got_thing('gridLoader.load',
 				                          gridLoader=self, entity_list2=entity_list2)
 
-			msg = TITS.prnt('load 1', self.pageType, 'Grid.load: fetched %i %ss'\
+			if _TIMING:
+				msg = TITS.prnt('load 1', self.pageType, 'Grid.load: fetched %i %ss'\
 			                % (len(entity_list2), self.pageType.lower()), time_load=True)
-			self._loadlog(msg)
+				self._loadlog(msg)
 
 			# Load search results in grid
 			self._afterLoad(entity_list2,
 			                caller='Grid.load',
 			                emit_selection_changed=emit_selection_changed)
 
-			msg = TITS.prnt('load 2', self.pageType, 'Grid.load: loaded %i %ss'
+			if _TIMING:
+				msg = TITS.prnt('load 2', self.pageType, 'Grid.load: loaded %i %ss'
 			                % (len(entity_list2), self.pageType.lower()))
-			self._loadlog(msg)
+				self._loadlog(msg)
 
 
 	def _loadProgressively(self, entity_type, filters, emit_selection_changed=False,
