@@ -290,6 +290,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 		self.thumbnailSizes = thumbnail_sizes[:]
 		self.thumbnailSizes.reverse()
 		self.editable = False
+		self._cachedColorsHtmlBox = None
 
 		transparent = qicons.gui.transparent
 		self._icons = {'status':      {None: transparent, '':transparent},
@@ -381,7 +382,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 		          'rowSelected':            QBrush(QColor(rowColor+30,rowColor+30,rowColor+30)),
 		          'rowSelected_hover':      QBrush(QColor(rowColor+35,rowColor+35,rowColor+35)),
 		          }
-		self._cachedColors = colors
+		self._cachedColorsHtmlBox = colors
 		return colors
 
 
@@ -389,9 +390,9 @@ class HtmlBoxDelegate(_FilmStripMixin):
 	                    drawTopGridLine=False, drawBottomLine=False,
 	                    gridColor = None, hoverColor = None):
 
-		if not self._cachedColors or self.gridColors2016['colors_updated_by_gui']:
+		if not self._cachedColorsHtmlBox or self.gridColors2016['colors_updated_by_gui']:
 			self.cachedColors()
-		COLORS = self._cachedColors
+		COLORS = self._cachedColorsHtmlBox
 
 		HOVER = self.delegateConfig['hoverRows']\
 			and (option.state & QtGui.QStyle.State_MouseOver)
@@ -1496,7 +1497,7 @@ if 1:
 
 	def _thumbBox_paintText(self, painter, option, index, imageHeight, borderX1, borderX2):
 		rect = option.rect
-		painter.setPen(self.cachedColors('fontColor'))
+		painter.setPen(self._cachedColors['fontColor'])
 
 		if rect.height()<60:
 			return

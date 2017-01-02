@@ -73,6 +73,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 	__debug = loggers.register_logger(_LOGNAME+'GridDelegate').debug
 	_pixmapCache = QtGui.QPixmapCache
 	_cachedColors = {}
+	_cachedColors2 = {}
 	_DELEGATE_DRAW_GRID = DELEGATE_DRAW_GRID
 
 	def __init__(self, parent,
@@ -139,12 +140,13 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		              'rowSelected': '#394a68',
 		              'rowSelectedBlue': (1, 1, 1),
 		              'text': (220, 220, 220)}
+
 	#gridColors2016 = {}
 	def cachedColors(self, color=''):
-		if self.gridColors2016:
+		#if self.gridColors2016:
 			gridColors = self.gridColors2016
-		else:
-			gridColors = config_gui.look['colors']['grid']
+		#else:
+		#	gridColors = config_gui.look['colors']['grid']
 
 		#self.__class__._cachedColors = {}
 		if not self._cachedColors or gridColors['colors_updated_by_gui']:
@@ -155,8 +157,8 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 				#'rowHover':        Color2(gridColors['rowHover']),
 				'rowHover':        Color2(gridColors['rowDark']).hsvChange(200, 0, 10),
 				'fontColor':       Color2(gridColors['text']).qcolor.toRgb(),
-				'font_QColor':     QtGui.QColor(255,0,255),
-				'textDimmed':      QtGui.QColor(175,175,175),
+				#'font_QColor':       QtGui.QColor(255,0,255),
+				#'textDimmed':        QtGui.QColor(175,175,175),
 
 				'rowLightRefactor': Color2(gridColors['rowLight']),
 
@@ -169,8 +171,9 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 				'note:rowDark':  Color2(gridColors['rowDark']),
 
 				'gridLines':        Color2(gridColors['gridLines']),
-				'textDimmed':       QtGui.QColor(175,175,175),
-				'veryDimmed':       QtGui.QColor(140,140,140)
+				#'textDimmed':       QtGui.QColor(175,175,175),
+				#'veryDimmed':       QtGui.QColor(140,140,140)
+
 			})
 			# hard coded hack to use lighter hover and selection colors if light gui
 			if gridColors['rowDark'][0] > 150 or gridColors['rowDark'][0] > 150:
@@ -182,6 +185,25 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			self._cachedColors['rowSelectedDark_hover'] = self._cachedColors['rowSelectedDark'].hsvChange(0, 10, 23)
 			self._cachedColors['rowVerticalSelect']     = self._cachedColors['rowSelected'].hsvChange(0, 20, 0)
 			self._cachedColors['rowVerticalSelectDark'] = self._cachedColors['rowSelected'].hsvChange(0, 20, 10)
+
+			cached2 = {}
+			for k, v in self._cachedColors.items():
+				print k,v
+				if isinstance(v, Color2):
+					cached2[k] = {
+						'color': v,
+						'rgb': v.rgb,
+						'qbrush': v.qbrush,
+						'qcolor': v.qcolor}
+				elif isinstance(v, QtGui.QColor):
+					rgb = v.red(), v.green(), v.blue()
+					cached2[k] = {
+						'color':  Color2(rgb),
+						'rgb':    rgb,
+						'qbrush': QtGui.QBrush(v),
+						'qcolor': v}
+
+			self.__class__._cachedColors2 = cached2
 
 		if color:
 			return self._cachedColors[color]
@@ -582,9 +604,11 @@ class BaseDelegate(GridDelegate):
 		'''
 		if TIMING:
 			tm_total = time.time()
-		if not self._cachedColors or self.gridColors2016['colors_updated_by_gui']:
+		if not self._cachedColors or  not self._cachedColors2\
+		   or self.gridColors2016['colors_updated_by_gui']:
 			self.cachedColors()
 		COLORS = self._cachedColors
+		COLORS2 = self._cachedColors2
 		if DISABLE_SHIT:
 			return COLORS['fontColor'], COLORS['rowLightRefactor'].qbrush
 
