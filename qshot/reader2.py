@@ -462,8 +462,10 @@ def add_master_version_to_shot(entities, step='date', inject=False,
 
 	if FLUSH:
 		SESSION.close()
-	if all([x is None for x in versions_by_shot_id.values()]):
-		raise Exception('bug 38721')
+
+	# Stupid man:
+	##if all([x is None for x in versions_by_shot_id.values()]):
+	##	raise Exception('bug 38721')
 	return versions
 
 

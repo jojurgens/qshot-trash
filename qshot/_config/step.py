@@ -139,6 +139,18 @@ class Steps3(Steps):
 		return getattr(self, key)
 
 	def get(self, entity_type, projectcode=-1, playable=False):
+
+		def _map_steps(steps, self, entity_type):
+			steps_cleaned = []
+			for code in steps:
+				st = self[entity_type].get(code)
+				if st:
+					steps_cleaned.append(st)
+				else:
+					unknown_step = Step(code)
+					steps_cleaned.append(unknown_step)
+			return steps_cleaned
+
 		if isinstance(entity_type, bool):
 			raise TypeError('entity_type')
 		if isinstance(projectcode, bool):
@@ -150,6 +162,14 @@ class Steps3(Steps):
 		if entity_type not in ('Shot','Sequence','Asset','Take', 'Shoot Status'): # dbconfig
 			print qshot.ArgumentError('entity type %s does not have pipeline steps' % entity_type)
 			return []
+
+
+		if playable and projectcode=='knerten4':
+			# refactoring so that we can have playable steps completely separate from pipeline steps
+			playable_steps = CONFIG.playable_steps_2[projectcode]
+			steps = _map_steps(playable_steps, self, entity_type)
+			return steps
+
 		if projectcode:
 			steps = CONFIG.tasks.get(projectcode, {}).get('steps',{}).get(entity_type)
 
@@ -158,15 +178,7 @@ class Steps3(Steps):
 			if not steps:
 				steps = CONFIG.tasks['default'].get('steps', {}).get(entity_type, [])
 
-			steps_cleaned = []
-			for code in steps:
-				st = self[entity_type].get(code)
-				if st:
-					steps_cleaned.append(st)
-				else:
-					unknown_step = Step(code)
-					steps_cleaned.append(unknown_step)
-			steps = steps_cleaned
+			steps = _map_steps(steps, self, entity_type)
 
 		else:
 			if not entity_type:
