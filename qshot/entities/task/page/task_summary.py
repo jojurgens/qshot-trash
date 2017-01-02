@@ -32,6 +32,7 @@ THIS_WEEK = timedate.get_days_in_week()
 NEXT_WEEK = timedate.get_days_in_week(offset=1)
 DURATION_STR = True # 48471 deprecate Task.duration/duration_str
 DONT_CREATE_IF_NO_TASK = False
+REFACTOR2019 = qshot.REFACTOR2019
 
 TASK_DISPLAY = {
     'show_all_tasks': False,
@@ -247,6 +248,100 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 			raise KeyError('TaskSummaryCell.get_sort_value(%s)' % what)
 
 
+if REFACTOR2019:
+	STATUS_ICONS = config_tasks.STATUSES._icons
+	#PIXMAPS = {}
+
+	def getCellData2019(index):
+		if _TIMING:
+			tm = time.time()
+
+		item = index.internalPointer()
+		rowObject = item.rowObject
+		rowData = rowObject._rowSourceData
+		colConfig = rowObject.LAZY[index.column()]['columnConfig']
+		#if '_delegate_task_data' not in rowData:
+		#	rowData.__dict__['_delegate_task_data']
+
+		if '_tasks' not in rowData\
+		   or not rowData['_tasks']:
+			return item, colConfig, rowData, None, None
+		#	for k in ('value_display', 'value_edit', 'value_sort'):
+		#		if k in self.__dict__:
+		#			print Exception('TaskSummary.setCellData, you cock')
+		#	return
+		#else:
+		##if '_delegate_task_data' not in rowData:
+		##	rowData.__dict__['_delegate_task_data']
+		tasks = dict((x['step'],x) for x in rowData['_tasks'])
+		task = tasks.get(colConfig.step)
+
+		if not task:
+			#if _TIMING:
+			#	self._cellTime = time.time()-tm
+			#	self.__class__._cellTimeTotal +=  time.time()-tm
+			return item, colConfig, rowData, None, None
+
+		if '_ICON_PIXMAP' not in task:
+			if task['status'] == 'wtg': # dbconfig
+				task['_ICON_PIXMAP'] = None
+			elif task['status']:
+				status_icon = STATUS_ICONS.get(task['status']).QIcon
+				task['_ICON_PIXMAP'] = status_icon
+			else:
+				task['_ICON_PIXMAP'] = None
+
+		##if _TIMING:
+		##	tm = time.time()-tm
+		##	self._cellTime = tm
+		##	self.__class__._cellTimeTotal +=  tm
+		###return self.cockValue
+		return item, colConfig, rowData, task, None
+
+
+	def getTooltip2019(self, task):
+		if not task:
+			return ''
+		if _TIMING:
+			import qshot.apps.schedule.task_summary as summary
+			tip = summary.task_summary(task)
+			tip += '<pre>%s</pre>' % pprint.pformat(_TIMING)
+			return tip
+
+
+	def getSortValue2019(self, what, default=''):
+##		if _TIMING:
+##			tm = time.time()
+		_DEBUG = {'ID': self._rowSourceData.get('ID'),
+				  'colName': self.colName,
+				  'value': self.value,
+				  'value_display': self.__dict__.get('value_display', '<NOT SET>')}
+		if not self.cockValue:
+			return default
+
+		if what=='assignees':
+			what = 'usernames'
+			print self._rowSourceData['code'], self.cockValue['usernames'], '#03kd'
+			if self.cockValue['usernames']:
+				return self.cockValue['usernames']#[0]['name']
+			return default
+
+		elif what=='status':
+			# 2.6.4
+			status = self.value['status']
+			if status in ('',None,'wtg'):
+				return default
+			else:
+				return '%02d' % config_tasks.STATUSES[status].weight
+			# 3.0
+			#if self.cockValue['status']:
+			#	return '%02d' % config_tasks.STATUSES[self.cockValue['status']].weight
+	#
+			#else:
+			#	return '666' # show last
+		else:
+			raise KeyError('TaskSummaryCell.get_sort_value(%s)' % what)
+
 class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryDelegate').debug
 
@@ -259,25 +354,33 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		r = option.rect
 		if _TIMING:
 			tm_total = tm1 = time.time()
-		cell = self.getData(index, True)
-		if cell.isGroupingRow:
-			return self.paintGroupRow(painter, option, index, cell)
+
+		if REFACTOR2019:
+			item, colConfig, rowSourceData, task, x \
+			    = getCellData2019(index)
+		else:
+			item, colConfig, rowSourceData, xa, xx \
+			    = self.getData(index, refac=True)
+			cell = item.getRowCell(index.column(), eager=True)
+			task = cell.cockValue
+
+		if item.isGroupingRow:
+			return self.paintGroupRow(painter, option, index, None)
 
 		if 'tasks' in CONFIG.DONT_PAINT_WHILE_MOUSE_DOWN\
 		   and QtGui.QApplication.instance().mouseButtons() == Qt.LeftButton:
-			self.paintEmptyCell(painter, option, index, cell, r)
+			self.paintEmptyCell(painter, option, index, colConfig, r)
 			return
 
 		if _TIMING:
 			_TIMING['paint-1a'] += time.time()-tm1
 			tm1 = time.time()
 
-		task = cell.cockValue
 		if not task:
-			self.paintEmptyCell(painter, option, index, cell, r)
+			self.paintEmptyCell(painter, option, index, colConfig, r)
 			return
 
-		entity_type = cell._rowSourceData['entity_type']
+		entity_type = rowSourceData['entity_type']
 		if _TIMING:
 			_TIMING['paint-1b setCellData'] += time.time()-tm1
 			tm1 = time.time()
@@ -285,13 +388,13 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			_TIMING['paint-1c'] += time.time()-tm1
 			tm1 = time.time()
 
-		self.paintBackground(painter, option, index, cell)
+		self.paintBackground(painter, option, index)
 
 		if _TIMING:
 			_TIMING['paint-2 paintBackground'] += time.time()-tm1
 			tm1 = time.time()
 
-		if self._paint_id_on_empty_tasks(task, painter, cell, r):
+		if self._paint_id_on_empty_tasks(task, painter, r):
 			return
 
 		due = task.get('due_date')
@@ -332,7 +435,8 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 ##					return
 		"""
 
-		self._paintStatusIcon(cell, r, option, painter)
+		if not REFACTOR2019:
+			self._paintStatusIcon(cell, r, option, painter)
 
 		if _TIMING:
 			_TIMING['paint-3'] += time.time()-tm1
@@ -377,10 +481,10 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 				tm1 = time.time()
 
 			has_notes = True if task['note_count'] else False
-			if cell.cockValue['step'] == 'shoot'\
-			   and cell.cockValue['usernames']\
+			if task['step'] == 'shoot'\
+			   and task['usernames']\
 			   and r.height() > 30:
-				splat = cell.cockValue['usernames'].split(', ')
+				splat = task['usernames'].split(', ')
 				painter.drawText(r.x() + name_offset,
 								 r.y() + 2,
 								 r.width() - [2,30][has_notes],
@@ -400,14 +504,14 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 								 r.width() - 30,
 								 r.height() - 2,
 								 Qt.AlignLeft | Qt.AlignTop,
-								 cell.cockValue['usernames'])
+								 task['usernames'])
 			else:
 				painter.drawText(r.x() + name_offset,
 								 r.y() + 2,
 								 r.width() - 6,
 								 r.height() - 2,
 								 Qt.AlignLeft | Qt.AlignTop,
-								 cell.cockValue['usernames'])
+								 task['usernames'])
 
 			if _TIMING:
 				_TIMING['paint-6'] += time.time()-tm1
@@ -453,7 +557,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		if _TIMING:
 			_TIMING['paint_total'] += time.time()-tm_total
 
-	def paintBackground(self, painter, option, index, cell, drawTopGridLine=False):
+	def paintBackground(self, painter, option, index, *x):
 		"""this is bitch slow for some reason so a simplified version here.
 		Doesnt seem to make much difference."""
 		#fontColor, backgroundColor = self.getColors(painter, option, index, cell)
@@ -489,12 +593,13 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 				self.__colorWhere = 10
 
 		painter.fillRect(option.rect, backgroundColor.qcolor)
-		self.drawGrid(painter, option, index, drawTopGridLine)
+		self.drawGrid(painter, option, index)
 
 
 
-	def paintEmptyCell(self, painter, option, index, cell, r):
-		super(TaskSummaryDelegate, self).paintEmptyCell(painter, option, index, cell)
+	def paintEmptyCell(self, painter, option, index, columnConfig, r):
+		fontColor, backgroundColor = self.getColors2019(painter, option, index, columnConfig)
+		painter.fillRect(option.rect, backgroundColor)
 		if PAINT_EMPTY and \
 		   (CONFIG.IS_DEV or qshot.USERNAME in ('jo','joju','georg')):
 			painter.setPen(self.cachedColors('sillyGeorg'))
@@ -547,7 +652,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 								 Qt.AlignLeft | Qt.AlignTop,
 								 '2/'+str(task['note_count'])+' notes')
 
-	def _paint_id_on_empty_tasks(self, task, painter, cell, r):
+	def _paint_id_on_empty_tasks(self, task, painter, r):
 		if CONFIG.IS_DEV:
 			has_data = False
 			# 48471 deprecate Task.duration/duration_str

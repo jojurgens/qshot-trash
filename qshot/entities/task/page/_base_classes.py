@@ -21,6 +21,6 @@ class _base_TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 
 
 
-class _base_TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
-	def _super_paintEmptyCell(self, *args):
-		super(_base_TaskSummaryDelegate, self).paintEmptyCell(*args)
+##class _base_TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
+##	def _super_paintEmptyCell(self, *args):
+##		super(_base_TaskSummaryDelegate, self).paintEmptyCell(*args)
