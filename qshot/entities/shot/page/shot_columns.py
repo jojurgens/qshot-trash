@@ -68,11 +68,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 
 		    ('code',              'Name',       'str',     True,  	{'wordwrap': False,
-		                                                            'html': False,
-		                                                     		#'cellDelegateClass': qgrid_entities.EntityCodeDelegate,
-		                                                          	'multiEdit': False,
-		                                                          	'font': {'bold': True},
-		                                                          	'columnGroup': 'Main'}),
+		                                                             'html': False,
+		                                                             #'cellDelegateClass': qgrid_entities.EntityCodeDelegate,
+		                                                             'multiEdit': False,
+		                                                             'fontConfig': {'bold': True},
+		                                                             'columnGroup': 'Main'}),
 		    ('title',             '',           'str',     True,    {'hidden': not SM and projectname not in ('kongsberg_uae','odd','elias','dbconfig'),
 		                                                             'wordwrap': WORDWRAP,
 		                                                             'multiEdit': True,

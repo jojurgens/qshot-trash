@@ -543,17 +543,22 @@ class BaseDelegate(GridDelegate):
 
 			#if cell._rowSourceData.get('entity_type')=='Note'\
 			#   and cell._columnConfig['code']=='subject':
-			if self.columnSingle['font']:
-				font = self.columnSingle['font']
-				qfont = painter.font()
-				if font.get('bold'):
-					qfont.setBold(True)
-				painter.setFont(qfont)
+			if columnConfig['fontConfig']:
+				fontConfig = columnConfig['fontConfig']
+				if 'qfont' in fontConfig:
+					painter.setFont(fontConfig['qfont'])
+				elif fontConfig.get('bold'):
+					qfont = painter.font()
+					if fontConfig.get('bold'):
+						qfont.setBold(True)
+					painter.setFont(qfont)
+				else:
+					raise Exception('unknown font congfig option')
 
 		if vertical_align==Qt.AlignVCenter and not (height > 2 * self._height):
 			vertical_align = Qt.AlignTop
 
-		if self.columnSingle['align']=='right' and horizontal_align is None:
+		if columnConfig['align']=='right' and horizontal_align is None:
 			horizontal_align = Qt.AlignRight
 		elif horizontal_align is None:
 			horizontal_align = Qt.AlignLeft
@@ -617,7 +622,12 @@ class BaseDelegate(GridDelegate):
 		self._getColors2019_uglyHackCode(columnConfig, COLORS)
 
 
-		fontColor = COLORS['fontColor']
+		if columnConfig.textColor:
+			if 'textColor_qcolor' not in columnConfig:
+				columnConfig.textColor_qcolor = columnConfig.textColor.qcolor
+			fontColor = columnConfig.textColor_qcolor
+		else:
+			fontColor = COLORS['fontColor']
 		#fontColor = COLORS['fontColor']
 		#DISABLE_FUCKERS
 		#if columnConfig.code in ('xsheet_created','audio_created')\

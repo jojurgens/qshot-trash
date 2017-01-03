@@ -346,7 +346,7 @@ class Column(DictMixin):
 	    'showMenuOnDoubleClick': False,
 	    'draggable': False,
 
-	    'font': {},
+	    'fontConfig': {},
 	    'setters': {'tooltip': None}
 	}
 	_defaults = {}

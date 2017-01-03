@@ -186,6 +186,7 @@ class ChangeList(QtGui.QMainWindow):
 				columns[-1]['textColor'] = namedColors.lawn_green
 			elif code.startswith('ms'):
 				columns[-1]['textColor'] = namedColors.viridian_light
+		columns[-1]['fontConfig'] = {'qfont': QtGui.QFont('courier')}
 
 		self.grid = Controller(None,
 		                       classes = {
