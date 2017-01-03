@@ -156,7 +156,41 @@ class Steps3(_Steps):
 			return getattr(self, 'Shot')
 		return getattr(self, key)
 
+
+	def _map_steps(self, steps, entity_type):
+		#2.6.6:
+		##steps_cleaned = []
+		##for code in steps:
+		##	st = self[entity_type].get(code)
+		##	if st:
+		##		steps_cleaned.append(st)
+		##	else:
+		##		unknown_step = Step(code)
+		##		steps_cleaned.append(unknown_step)
+		##return steps_cleaned
+		# 3.0 manual:
+		steps_cleaned = []
+		for entry in steps:
+			if isinstance(entry, dict):
+				code = entry['code']
+				step_instance = self[entity_type].get(code)
+				if step_instance:
+					steps_cleaned.append(step_instance)
+				else:
+					unknown_step = Step(entry)
+					steps_cleaned.append(unknown_step)
+			else:
+				code = entry
+				st = self[entity_type].get(code)
+				if st:
+					steps_cleaned.append(st)
+				else:
+					unknown_step = Step(code)
+					steps_cleaned.append(unknown_step)
+		return steps_cleaned
+
 	def get(self, entity_type, projectcode=None, playable=False, step=''):
+
 		if isinstance(entity_type, bool):
 			raise TypeError('entity_type')
 		if isinstance(projectcode, bool):
@@ -171,6 +205,14 @@ class Steps3(_Steps):
 		                       'Playlist'): # dbconfig
 			print qshot.ArgumentError('entity type %s does not have pipeline steps' % entity_type)
 			return []
+
+
+		if playable and projectcode=='knerten4': # manual merge 2.6.6
+			# refactoring so that we can have playable steps completely separate from pipeline steps
+			playable_steps = CONFIG.playable_steps_2[projectcode]
+			steps = _map_steps(playable_steps, self, entity_type)
+			return steps
+
 		if projectcode:
 			steps = CONFIG.tasks.get(projectcode, {}).get('steps',{}).get(entity_type)
 
@@ -182,27 +224,9 @@ class Steps3(_Steps):
 ##			if projectcode == 'hakkebakke' and entity_type=='Asset':
 ##				return self.get_NEW_steps(entity_type, steps, playable)
 
-			steps_cleaned = []
-			for entry in steps:
-				if isinstance(entry, dict):
-					code = entry['code']
-					step_instance = self[entity_type].get(code)
-					if step_instance:
-						steps_cleaned.append(step_instance)
-					else:
-						unknown_step = Step(entry)
-						steps_cleaned.append(unknown_step)
-				else:
-					code = entry
-					st = self[entity_type].get(code)
-					if st:
-						steps_cleaned.append(st)
-					else:
-						unknown_step = Step(code)
-						steps_cleaned.append(unknown_step)
-			steps = steps_cleaned
+			steps = self._map_steps(steps, entity_type)
 
-		else:
+		else: # if not projectcode
 			if not entity_type:
 				print 'ERROR: Steps3 called with entity_type None'
 				return []
