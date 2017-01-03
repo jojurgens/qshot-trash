@@ -31,10 +31,10 @@ class IconTextDelegate(qgrid_delegates.BaseDelegate):
 ##			painter.setFont(font)
 		item, cell = self.getData(index)
 		if item.isGroupingRow:
-			return self.paintGroupRow(painter, option, index, cell)
+			return self.paintGroupRow(painter, option, index)
 
 		painter.save()
-		self.paintBackground(painter, option, index, cell)
+		self.paintBackground(painter, option, index, cell._columnConfig)
 
 		if cell.get('pixmap'):
 			painter.drawPixmap((option.rect.left() + 2),
@@ -45,7 +45,7 @@ class IconTextDelegate(qgrid_delegates.BaseDelegate):
 			# closed notes textColor hack
 			fontColor = QtGui.QColor(188,188,188)
 		else:
-			fontColor, bacgr = self.getColors(painter, option, index, cell)
+			fontColor, bacgr = self.getColors2019(painter, option, index, cell._columnConfig)
 			#fontColor = QtGui.QColor(*COLORS['text'][1])
 		painter.setPen(fontColor.toRgb())
 
@@ -106,7 +106,7 @@ class IconTextDelegate(qgrid_delegates.BaseDelegate):
 ##	value = data['value']
 ##
 ##	if data['isGroupingRow']:
-##		return self.paintGroupRow(painter, option, index, data)
+##		return self.paintGroupRow(painter, option, index)
 ##
 ##	self.paintBackground(painter, option, index, cell)
 ##

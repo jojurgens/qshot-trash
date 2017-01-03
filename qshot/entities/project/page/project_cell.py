@@ -88,10 +88,10 @@ class ProjectDelegate(qgrid_delegates.BaseDelegate):
 		'''Paints an icon on the left``'''
 		item, cell = self.getData(index)
 		if item.isGroupingRow:
-			return self.paintGroupRow(painter, option, index, cell)
+			return self.paintGroupRow(painter, option, index)
 
 		painter.save() # fastgrid
-		self.paintBackground(painter, option, index, cell)
+		self.paintBackground(painter, option, index, cell._columnConfig)
 
 		if cell.get('pixmap'):
 			painter.drawPixmap((option.rect.left() + 2),

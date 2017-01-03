@@ -38,14 +38,14 @@ class TimeOfDayDelegate(qgrid_delegates.BaseDelegate):
 
 		cell = self.getData(index, True)
 		if cell['isGroupingRow']:
-			return self.paintGroupRow(painter, option, index, cell)
+			return self.paintGroupRow(painter, option, index)
 
 		r = option.rect
-		fontColor, backgroundColor = self.getColors(painter, option, index, cell)
+		fontColor, backgroundColor = self.getColors2019(painter, option, index, cell._columnConfig)
 
 		WHAT = 'blocks'
 		if not cell.value:
-			self.paintBackground(painter, option, index, cell)
+			self.paintBackground(painter, option, index, cell._columnConfig)
 
 		elif WHAT in ('fontColor','bg'):
 			if WHAT=='fontColor':
@@ -66,7 +66,7 @@ class TimeOfDayDelegate(qgrid_delegates.BaseDelegate):
 			                 cell.value)
 
 		elif cell.value:
-			self.paintBackground(painter, option, index, cell)
+			self.paintBackground(painter, option, index, cell._columnConfig)
 
 			painter.fillRect(r.x()+1, r.y()+4, 10, 10, fontColor)
 			painter.setPen(QtGui.QColor(222,222,222).toRgb())
@@ -87,11 +87,11 @@ class _SeqColorDelegate(qshot.qgrid.delegates.BaseDelegate):
 		item = index.internalPointer()
 		data = data or index.internalPointer().itemData[index.column()]
 		if item.isGroupingRow: # This must be at beginning of all sizeHint methods
-			return self.paintGroupRow(painter, option, index, data)
+			return self.paintGroupRow(painter, option, index)
 		self.paintBackground(painter, option, index)
 
 		value = data._rowSourceData['code']
-		fontColor, backgroundColor = self.getColors(painter, option, index, data)
+		fontColor, backgroundColor = self.getColors2019(painter, option, index, cell._columnConfig)
 
 		self.paintText(painter, option, index, fontColor, data, value)
 		self.drawGrid(painter, option, index) # blur
@@ -124,7 +124,7 @@ class _SeqColorDelegate_BoldAgainstWhite(qshot.qgrid.delegates.BaseDelegate):
 		value = data._rowSourceData['code']
 
 		if data['isGroupingRow']:
-			return self.paintGroupRow(painter, option, index, data)
+			return self.paintGroupRow(painter, option, index)
 
 		self.paintBackground(painter, option, index)
 

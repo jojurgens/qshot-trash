@@ -93,7 +93,7 @@ class StatusDelegate(qgrid_delegates_base.BaseDelegate):
 		cell = self.getData(index, True)
 
 		if data['isGroupingRow']:
-			return self.paintGroupRow(painter, option, index, data)
+			return self.paintGroupRow(painter, option, index)
 		self.paintBackground(painter, option, index)
 		if data['pixmap']:
 			painter.drawPixmap((option.rect.width() - data['pixmap'].rect().width()) / 2 + option.rect.x(),

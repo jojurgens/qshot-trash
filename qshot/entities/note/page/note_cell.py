@@ -245,7 +245,7 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 			cell = item.itemData[index.column()]
 		rowdata = item._sourceData_
 
-		self.paintBackground(painter, option, index, cell)
+		self.paintBackground(painter, option, index, cell._columnConfig)
 
 		rect = option.rect
 		x,y,w,r,b = rect.x(), rect.y(), rect.width(), rect.right(), rect.bottom()

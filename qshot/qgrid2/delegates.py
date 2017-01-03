@@ -409,12 +409,12 @@ class ProgressBarDelegate(BaseDelegate):
 	def paint(self, painter, option, index):
 		item, cell = self.getData(index)
 		if item.isGroupingRow:
-			return self.paintGroupRow(painter, option, index, cell)
+			return self.paintGroupRow(painter, option, index)
 
 		r = option.rect
 
 		painter.save();
-		fontColor, backgroundColor = self.getColors(painter, option, index, cell)
+		fontColor, backgroundColor = self.getColors2019(painter, option, index, cell._columnConfig)
 		painter.fillRect(option.rect, backgroundColor)
 		painter.restore()
 

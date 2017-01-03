@@ -196,7 +196,7 @@ class FilmStripDelegate(_FilmStripMixin):
 			item, colConfig, rowSourceData, value, value_display = self.getData(index, refac=True)
 
 		if item.isGroupingRow:
-			return self.paintGroupRow(painter, option, index, cell)
+			return self.paintGroupRow(painter, option, index)
 
 		fontColor, backgroundColor = \
 		    self.getColors2019(painter, option, index, colConfig)
@@ -329,7 +329,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 		item, colConfig, rowSourceData, filmstrip, thumbnail = _getData(self, index)
 
 		if item.isGroupingRow:
-			return self.paintGroupRow(painter, option, index, cell)
+			return self.paintGroupRow(painter, option, index)
 
 		self._TIMING['calls'] += 1
 		tm_total = ttime()
@@ -601,9 +601,9 @@ class ImageDelegate(BaseDelegate):
 		'''Derived from ``camelot.view.controls.delegates.imagedelegate``'''
 		item, cell = self.getData(index)
 		if item.isGroupingRow:
-			return self.paintGroupRow(painter, option, index, cell)
+			return self.paintGroupRow(painter, option, index)
 
-		self.paintBackground(painter, option, index, cell)
+		self.paintBackground(painter, option, index, cell._columnConfig)
 
 		if not pth:
 			pth = cell['value'] or self._transparent_png

@@ -365,7 +365,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			task = cell.cockValue
 
 		if item.isGroupingRow:
-			return self.paintGroupRow(painter, option, index, None)
+			return self.paintGroupRow(painter, option, index)
 
 		if 'tasks' in CONFIG.DONT_PAINT_WHILE_MOUSE_DOWN\
 		   and QtGui.QApplication.instance().mouseButtons() == Qt.LeftButton:

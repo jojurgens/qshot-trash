@@ -221,7 +221,7 @@ class TaskLinkDelegate(qgrid_entities.IconTextDelegate):
 		super(TaskLinkDelegate, self).paint(painter, option, index)
 		item, cell = self.getData(index)
 		if item.isGroupingRow:
-			return self.paintGroupRow(painter, option, index, cell)
+			return self.paintGroupRow(painter, option, index)
 
 		rowData = cell._rowSourceData
 
@@ -254,7 +254,7 @@ class TaskCodeDelegate(qgrid_entities.IconTextDelegate):
 		super(TaskCodeDelegate, self).paint(painter, option, index)
 		item, cell = self.getData(index)
 		if item.isGroupingRow:
-			return self.paintGroupRow(painter, option, index, cell)
+			return self.paintGroupRow(painter, option, index)
 
 		note_count = cell._rowSourceData['note_count'] # task.lazy: .get('note_count')
 		if note_count:
@@ -283,7 +283,7 @@ class TaskNoteCountDelegate(qgrid_delegates.BaseDelegate):
 		super(TaskNoteCountDelegate, self).paint(painter, option, index)
 		item, cell = self.getData(index)
 		if item.isGroupingRow:
-			return self.paintGroupRow(painter, option, index, cell)
+			return self.paintGroupRow(painter, option, index)
 
 
 		note_count = cell._rowSourceData.get('note_count')

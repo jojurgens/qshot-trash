@@ -490,7 +490,7 @@ class BaseDelegate(GridDelegate):
 			TIMING['BaseDelegate.paint - option.state'][1] += time.time()-tm
 
 		if item.isGroupingRow: # This must be at beginning of all sizeHint methods
-			return self.paintGroupRow(painter, option, index, cell)
+			return self.paintGroupRow(painter, option, index)
 
 		fontColor, backgroundColor = self.getColors2019(painter, option, index, colConfig)
 		painter.fillRect(option.rect, backgroundColor)
@@ -580,7 +580,7 @@ class BaseDelegate(GridDelegate):
 
 
 	def paintBackground(self, painter, option, index, cell, drawTopGridLine=False):
-		fontColor, backgroundColor = self.getColors(painter, option, index, cell)
+		fontColor, backgroundColor = self.getColors2019(painter, option, index, cell)
 
 		if TIMING:
 			tm = time.time()
