@@ -59,7 +59,7 @@ class ColumnConfig(object):
 				                                  editable, widthOverrides, **config)
 				if config:
 					# deprecating this
-					for k,v in config.items():	
+					for k,v in config.items():
 						if entry[k] != v:
 							raise Exception('sdkjskjdksjdkjskd')
 					entry.update(config)

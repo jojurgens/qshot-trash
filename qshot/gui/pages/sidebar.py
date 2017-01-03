@@ -407,7 +407,7 @@ class FilterBox(Box):
 		for k in ('what','objectName'):
 			assert isinstance(locals()[k], basestring), TypeError(k)
 		if swallow:
-			raise Exception('swallow')
+			warnings.warn('FilterBox args: %s' % swallow)
 
 		self.values = values
 		self.dirty = False

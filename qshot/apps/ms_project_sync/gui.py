@@ -47,6 +47,8 @@ class ChangeList(QtGui.QMainWindow):
 	def __init__(self, parent, app, standalone=True, lazy=False):
 		super(ChangeList, self).__init__(parent)
 		self.APP = app
+		import app as ms_app
+		isinstance(self.APP, ms_app.MsSyncApp)
 		set_windows_app_id('MsProjectSync')
 		self.setWindowIcon(qicons.launcher.gantt.getQIcon())
 
@@ -89,17 +91,17 @@ class ChangeList(QtGui.QMainWindow):
 
 		# Sync commands emitted from toolbar buttons
 		self.toolbar.signal_command.connect(
-		    lambda *x: self._sync_command(*x))
+			lambda *x: self._sync_command(*x))
 
 		# Sync commands emitted from context menu
 		self.grid.signal_command_view.connect(
-		    lambda *x: self._sync_command.emit(*x))
+			lambda *x: self._sync_command(*x))
 
 		if appconfig.HISTORY_TAB:
 			from qshot.apps.history import TaskHistory
 			self.taskHistory = TaskHistory(self)
 			self.taskHistory.setSizePolicy(QtGui.QSizePolicy.Expanding,
-				                           QtGui.QSizePolicy.Expanding)
+						                   QtGui.QSizePolicy.Expanding)
 
 			mainArea = QtGui.QSplitter(QtCore.Qt.Horizontal)
 			mainArea.addWidget(self.grid.gridView)
@@ -143,42 +145,48 @@ class ChangeList(QtGui.QMainWindow):
 	def _add_grid(self):
 		columns = []
 		column_widths = {' ': 0,
-		                 'comment': 155,
-		                 'ms_key': 101,
-		                 'ms_task_name': 163,
-		                 'ms_value': 100,
-		                 'ms_value_old': 100,
-		                 'qs_key': 63,
-		                 'qs_value': 100,
-		                 'qshot_task_name': 163,
-		                 'step': 50}
+				         'attribute': 76,
+				         'id': 63,
+				         'ms_key': 104,
+				         'ms_task_name': 142,
+				         'ms_value_display': 113,
+				         'ms_value_old_display': 141,
+				         'qs_key': 75,
+				         'messages': 153,
+				         'qs_value_display': 73,
+				         'qshot_task_name': 163,
+				         'step': 58}
 
 		for code, name, typ, editable, hidden in [
-	        ('id',              '', 'str', False, True),
-	        ('attribute',       '', 'str', False, True),
-	        #('direction',      '', 'str', False),
-	        ('ms_task_name',    '', 'str', False, False),
-	        ('qshot_task_name', '', 'str', False, False),
-	        ('step',            '', 'str', False, False),
-	        ('ms_key',          '', 'str', False, False),
-	        ('qs_key',          '', 'str', False, False),
-	        ('qs_value',        '', 'str', True,  False),
-	        ('ms_value_old',    '', 'str', False, False),
-	        ('ms_value',        'Ms Value New',
-		                            'str', True,  False),
-	        #('comment',         '', 'str', False, False)
-	        ]:
+			('id',                   '',             'int', False, True),
+			('attribute',            '',             'str', False, True),
+			#('direction',           '',             'str', False),
+			('step',                 '',             'str', False, False),
+
+			('qshot_task_id',        '',             'int', False, False),
+			('qshot_task_name',      '',             'str', False, False),
+			('qs_key',               '',             'str', False, False),
+
+			('ms_task_name',         '',             'str', False, False),
+			('ms_key',               '',             'str', False, False),
+
+			('qs_value_display',     'Qs Value',     'str', False,  False),
+			('ms_value_old_display', 'Ms Value',     'str', False, False),
+			('ms_value_display',     'Ms Value New', 'str', False,  True),
+			('messages',             'Messages',     'str', False,  False),
+			#('comment',         '', 'str', False, False)
+			]:
 			if not name:
 				name = '' + ' '.join([x.capitalize() for x in code.split('_')])
 			columns.append({
-		        'code': code,
-		        'nicename': name,
-		        'name': name,
-		        'datatype': typ,
-		        'hidden': hidden,
-		        'editable': editable,
-		        'width': column_widths.get(code, 50)
-		    })
+				'code': code,
+				'nicename': name,
+				'name': name,
+				'datatype': typ,
+				'hidden': hidden,
+				'editable': editable,
+				'width': column_widths.get(code, 50)
+			})
 			from qshot.qt.color import namedColors
 			if code.startswith('qs'):
 				columns[-1]['textColor'] = namedColors.sky_blue_light
@@ -189,12 +197,12 @@ class ChangeList(QtGui.QMainWindow):
 		columns[-1]['fontConfig'] = {'qfont': QtGui.QFont('courier')}
 
 		self.grid = Controller(None,
-		                       classes = {
-		                           'GridContextMenuX': ViewContextMenu,},
-		                       lazy = False,
-		                       name = 'qshot_eventlog',
-		                       app_id = ['qshot', 'eventlog'],
-		                       columnConfig = columns)
+				               classes = {
+				                   'GridContextMenuX': ViewContextMenu,},
+				               lazy = False,
+				               name = 'qshot_eventlog',
+				               app_id = ['qshot', 'eventlog'],
+				               columnConfig = columns)
 
 	def load(self, *x):
 		what = self.toolbar.whatCombo.currentText()
@@ -213,15 +221,15 @@ class ChangeList(QtGui.QMainWindow):
 			except msproject.ConnectionError:
 				msg = 'Could not connect to Microsoft Project. Are you sure the program is running?'
 				QtGui.QMessageBox.critical(self, 'Error',
-					            ('Could not connect to Microsoft Project. Are you sure the program is running?'),
-					            QtGui.QMessageBox.Ok)
+								           ('Could not connect to Microsoft Project. Are you sure the program is running?'),
+								           QtGui.QMessageBox.Ok)
 				return
 			except msproject.ActiveDocumentError:
 				msg = ('Could not find any active Project document. Usually, this'
-				       ' means that either no document is loaded in Project, or a'
-				       ' dialog box is currently open in it.\n\n'
-				       'Please make sure that you have loaded am mpp file, and that'
-				       ' Project isnt busy doing something else')
+					   ' means that either no document is loaded in Project, or a'
+					   ' dialog box is currently open in it.\n\n'
+					   'Please make sure that you have loaded am mpp file, and that'
+					   ' Project isnt busy doing something else')
 			except Exception as err:
 				qshot.lib.debug.show_stacktrace(self, err, raise_exception=False)
 				return
@@ -257,10 +265,10 @@ class ChangeList(QtGui.QMainWindow):
 		if not data:
 			self.grid.clear()
 			message = QtGui.QMessageBox.information(self.centralwidget, 'Nope, sorry',
-			                              ("No changes found..."
-			                               "\nor the correct document isn't open in MsProject..."
-			                               "\nor something else."),
-			                              QtGui.QMessageBox.Ok)
+						                            ("No changes found..."
+						                             "\nor the correct document isn't open in MsProject..."
+						                             "\nor something else."),
+						                            QtGui.QMessageBox.Ok)
 			#message.button(QtGui.QMessageBox.Ok).setButtonText('Whatever')
 			return
 
@@ -293,7 +301,7 @@ class ChangeList(QtGui.QMainWindow):
 				text = expand_shotname(text.replace('*','%'))
 				text = text.replace('%','*')
 				if not any([fnmatch.fnmatch(str(row[x]), '*'+text.lower()+'*') \
-					        for x in ('qshot_task_name','ms_value','qs_value')]):
+							for x in ('qshot_task_name','ms_value','qs_value')]):
 					continue
 
 			if row['qs_key'] not in columns:
@@ -345,7 +353,6 @@ class ChangeList(QtGui.QMainWindow):
 				syncable_columns = [x[1] for x in appconfig.SYNC_COLUMNS
 								    if x[0] in ('both','to_qs')]
 
-			#columns = [x for x in self.toolbar.filterCombo.checkedData()]
 			syncable_columns_in_changelist = [x for x in syncable_columns if x in change_columns]
 			if direction=='sync_to_project':
 				syncable_columns_in_changelist = \
@@ -373,8 +380,8 @@ class ChangeList(QtGui.QMainWindow):
 
 		tm = time.time()
 
-		#self.signal_command.emit(direction, {'changes': changes,
-		#                                     'callback': self._syncCallback})
+		self.signal_command.emit(direction, {'changes': changes,
+		                                     'callback': self._syncCallback})
 
 	def _syncCallback(self, result):
 		#msgBox = QtGui.QMessageBox(self)
@@ -394,15 +401,15 @@ class ChangeList(QtGui.QMainWindow):
 		result_text = '\n'.join(result.pop('change_entries',[]))
 		result_text += '\n\n' + pprint.pformat(result)
 		win = qtwin.MessageDialog(self,
-			                      title = 'Qshot Rulez',
-			                      message = message,
-			                      height = 200,
-		                          width = 600,
-		                          text = result_text,
-			                      showOk = True,
-			                      showCancel = False,
-			                      offerRestart = False,
-		                          showDetails = True)
+				                  title = 'Qshot Rulez',
+				                  message = message,
+				                  height = 200,
+				                  width = 600,
+				                  text = result_text,
+				                  showOk = True,
+				                  showCancel = False,
+				                  offerRestart = False,
+				                  showDetails = True)
 		win.show()
 		win.resize(700, 400)
 
@@ -442,10 +449,10 @@ class ToolBar(QtGui.QWidget):
 		self.whatCombo.currentIndexChanged.connect(self.load)
 
 		self.reloadButton = qtw.PushButton(self,
-		                                   icon=ima.icon('reload'),
-		                                   flat=True,
-		                                   clicked=self.load,
-		                                   fixedSize=None)
+				                           icon=ima.icon('reload'),
+				                           flat=True,
+				                           clicked=self.load,
+				                           fixedSize=None)
 		setTip(self.reloadButton, _TIPS.reload)
 		layout.addWidget(self.reloadButton)
 
@@ -458,16 +465,16 @@ class ToolBar(QtGui.QWidget):
 		#QtGui.QApplication.pr
 
 		checkBoxData = [{'code':x[1],
-		                 'name': x[3],
-		                 'checked': True,
-		                 'shorttext': x[4]}
-		                for x in ms_sync.appconfig.SYNC_COLUMNS]
+				         'name': x[3],
+				         'checked': True,
+				         'shorttext': x[4]}
+				        for x in ms_sync.appconfig.SYNC_COLUMNS]
 		self._filterCombo_setData_afterShow = checkBoxData
 		checkBoxData = map(checkBoxCombo2015.Bobby, checkBoxData)
 		self.filterCombo.addItems(checkBoxData)
 
 		layout.addItem(QtGui.QSpacerItem(10, 1, QtGui.QSizePolicy.Fixed,
-		                               QtGui.QSizePolicy.Minimum))
+				                         QtGui.QSizePolicy.Minimum))
 
 
 		self.f_text = QtGui.QLineEdit()
@@ -484,7 +491,7 @@ class ToolBar(QtGui.QWidget):
 		layout.addWidget(self.b_search)
 
 		layout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
-		                                 QtGui.QSizePolicy.Minimum))
+				                         QtGui.QSizePolicy.Minimum))
 
 		butt1 = QtGui.QPushButton(' Update Ms Project')
 		setTip(butt1, _TIPS.sync_to_ms)
@@ -493,7 +500,7 @@ class ToolBar(QtGui.QWidget):
 		butt1.setStyleSheet(guiconfig.blueButton)
 		butt1.setIcon(qicons.logos.MicrosoftProject.QIcon)
 		butt1.clicked.connect(lambda: self.signal_command.emit('sync_to_project',
-		                                                       {'selectedOnly':False}))
+				                                               {'selectedOnly':False}))
 		self._guiStuff['button_qs_to_ms'] = butt1
 
 
@@ -504,13 +511,13 @@ class ToolBar(QtGui.QWidget):
 		butt2.setStyleSheet(guiconfig.blueButton)
 		butt2.setIcon(qicons.launcher.film_clapper_black.QIcon)
 		butt2.clicked.connect(lambda: self.signal_command.emit('sync_to_qshot',
-		                                                       {'selectedOnly':True}))
+				                                               {'selectedOnly':False}))
 		#butt2.setEnabled(False)
 		self._guiStuff['button_ms_to_qs'] = butt2
 
 		#self._guiStuff['buttonLayout'] = layout = QtGui.QHBoxLayout()
 		layout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
-		                               QtGui.QSizePolicy.Minimum))
+				                         QtGui.QSizePolicy.Minimum))
 
 		if qshot.DEV:
 			import qshot.lib.debug as debug
@@ -531,9 +538,9 @@ class ToolBar(QtGui.QWidget):
 
 class _TIPS:
 	sync_to_ms   = ("Sync all visible rows <i>from</i> Qshot <i>to</i> Ms Project.\n"
-	                "To only sync specific rows, right click them.")
+		            "To only sync specific rows, right click them.")
 	sync_to_qs   = ("Sync all visible rows <i>from</i> Ms Project <i>to</i> Qshot.\n"
-	                "To only sync specific rows, right click them.")
+		            "To only sync specific rows, right click them.")
 	setWhatCombo = 'This is completely useless. Syncing currently only works with Elias'
 	reload       = 'Reload data from MsProject'
 	filterCombo  = 'Limit which columns are shown. Only selected columns will be synced'
@@ -553,18 +560,18 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items_first(self):
 		self.makeAction('Sync to Project (selected)',# % conf.nicename,
-		                lambda *x: self.signal_command.emit('sync_to_project', {'selectedOnly':True}),
-		                icon = qicons.logos.MicrosoftProject.QIcon)
+				        lambda *x: self.signal_command.emit('sync_to_project', {'selectedOnly':True}),
+				        icon = qicons.logos.MicrosoftProject.QIcon)
 		self.makeAction('Sync to Project (all)',# % conf.nicename,
-		                lambda *x: self.signal_command.emit('sync_to_project', {'selectedOnly':False}),
-		                icon = qicons.logos.MicrosoftProject.QIcon)
+				        lambda *x: self.signal_command.emit('sync_to_project', {'selectedOnly':False}),
+				        icon = qicons.logos.MicrosoftProject.QIcon)
 		self.addSeparator()
 		self.makeAction('Sync to Qshot (selected)',# % conf.nicename,
-		                lambda *x: self.signal_command.emit('sync_to_qshot', {'selectedOnly':True}),
-		                icon = qicons.film.clapper_blue.QIcon)
+				        lambda *x: self.signal_command.emit('sync_to_qshot', {'selectedOnly':True}),
+				        icon = qicons.film.clapper_blue.QIcon)
 		self.makeAction('Sync to Qshot (all)',# % conf.nicename,
-		                lambda *x: self.signal_command.emit('sync_to_qshot', {'selectedOnly':False}),
-		                icon = qicons.film.clapper_blue.QIcon)
+				        lambda *x: self.signal_command.emit('sync_to_qshot', {'selectedOnly':False}),
+				        icon = qicons.film.clapper_blue.QIcon)
 
 	def add_items_last(self):
 		pass

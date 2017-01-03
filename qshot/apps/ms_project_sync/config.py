@@ -36,7 +36,7 @@ VERBOSITY = 1
 SKIP_INACTIVE = True
 SAVEPOINTS = r'S:\pipeline\qscripts\savepoints'
 HISTORY_TAB = False
-SHOW_QUESTIONS = True#not qshot.DEV
+SHOW_QUESTIONS = not qshot.DEV
 
 import os
 _splashscreen = os.path.dirname(__file__) + '/resources/splashscreen.jpg'

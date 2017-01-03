@@ -410,6 +410,9 @@ class BaseDelegate(GridDelegate):
 
 		tm = time.time()-tm
 		if TIMING:
+			colName = cell._columnConfig.code
+			TIMING['BaseDelegate.getData attrs'].setdefault(colName, 0)
+			TIMING['BaseDelegate.getData attrs'][colName] += 1
 			TIMING['BaseDelegate.getData'][0] += 1
 			TIMING['BaseDelegate.getData'][1] += tm
 		#if qshot._timing.OPTIONS['time_qgrid_build_rows']:

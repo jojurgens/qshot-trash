@@ -67,6 +67,7 @@ TIMING_DELEGATES = {
              'BaseDelegate.paint - option.state': [0,0],
              'BaseDelegate.drawGrid': [0, 0],
              'BaseDelegate.getData': [0, 0],
+             'BaseDelegate.getData attrs': {},
              'BaseDelegate.paintText': [0, 0],
              'BaseDelegate.paintBackground': [0, 0],
              'BaseDelegate.getColors-total': [0, 0],

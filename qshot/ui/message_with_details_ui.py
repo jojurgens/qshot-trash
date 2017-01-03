@@ -49,8 +49,12 @@ class Ui_Form(object):
 		self.verticalLayout_2.addWidget(self.message2)
 		self.horizontalLayout_4.addLayout(self.verticalLayout_2)
 		self.verticalLayout.addLayout(self.horizontalLayout_4)
+
 		self.plainTextEdit = QtGui.QPlainTextEdit(Form)
 		self.plainTextEdit.setObjectName(_fromUtf8("plainTextEdit"))
+		
+		font = QtGui.QFont('Courier')
+		self.plainTextEdit.setFont(font)
 
 		self.verticalLayout.addWidget(self.plainTextEdit)
 		self.horizontalLayout = QtGui.QHBoxLayout()

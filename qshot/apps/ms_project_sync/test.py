@@ -17,11 +17,11 @@ if __name__=='__main__':
 		return qapp, _splashscreen
 	qapp, _splashscreen = _show_splashscreen()
 
-if 'schedule' in __file__:
-	import msproject_sync as ms_sync
-	import msproject_sync_app as ms_app
-	import msproject_sync_gui as ms_gui
-	import msproject_sync_config as appconfig
+import sync as ms_sync
+import app as ms_app
+import gui as ms_gui
+import config as appconfig
+
 
 class Test_MsSyncApp(ms_app.MsSyncApp):
 	def build_gui(self):
@@ -30,7 +30,6 @@ class Test_MsSyncApp(ms_app.MsSyncApp):
 		self.window.signal_command.connect(self.execute_command)
 
 	def load(self, entity_type, project, lazy=True):
-		import msproject_sync
 		self.tasklist = Test_TaskList('Asset', 'elias', MEGA=self, lazy=True)
 		self.tasklist.connect()
 

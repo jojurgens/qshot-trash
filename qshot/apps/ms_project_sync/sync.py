@@ -247,7 +247,7 @@ class TaskList(object):
 
 
 class MsToQshot(TaskList):
-	def diff(self):
+	def diff(self, error_callback=None):
 
 		self.changes = []
 		self._different = dict((x[1],{}) for x in appconfig.SYNC_COLUMNS)
@@ -268,12 +268,19 @@ class MsToQshot(TaskList):
 					self._do_attr('ms>db', ms_task, 'Work',           qs_task, 'duration')
 
 		else:
+			break_ = False
 			for task_id, (ms_task, qs_task) in self.matches.items():
+				if break_:
+					break
 				# task_id = self.matches.keys()[0]; ms_task, qs_task =self.matches[task_id]
 				SOME_FUCKED_UP_EVENTS_BUG = [
 					qs_task.start_date, qs_task.due_date, qs_task.usernames]
 				for direction, qs_key, ms_key, x, xx in appconfig.SYNC_COLUMNS:
-					self._do_attr(direction, ms_task, ms_key, qs_task, qs_key)
+					did_it = self._do_attr(direction, ms_task, ms_key,
+					                       qs_task, qs_key, error_callback)
+					if not did_it:
+						break_ = True
+						break
 
 				### set duration
 				##start = dt.datetime.strptime(ms_task['Start'], DATE_FORMAT)
@@ -294,6 +301,12 @@ class MsToQshot(TaskList):
 		self.changes = sorted(self.changes, key=lambda x: x['qshot_task_name'])
 ##		for i, change in enumerate(self.changes):
 ##			change['i'] = i
+
+		# some extra debug stuff
+		for c in self.changes:
+			c['messages'] = ('' if (c['qs_value'] == c['ms_value']
+			                              or c['qs_key']=='usernames')
+			                       else 'FUCK')
 
 		if appconfig.USE_CACHE \
 		   and not any([hasattr(x, '_PICKLED') for x in self.ms_tasks.values()]):
@@ -482,6 +495,7 @@ class MsToQshot(TaskList):
 			return 0
 		return days * 60 * 7.5
 
+
 	def sync_to_project(self, columns=None, changes=None):
 		tm = time.time()
 		import qshot.api as api
@@ -548,15 +562,18 @@ Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing  \
 			else:
 				ms_value_old = entry['ms_value_old']
 
-			change_entries.append("set ms value: {0:<30} {1:<25} = {2} (was {3})" \
+			change_entries.append(u"set ms value: {0:<30} {1:<25} = {2} (was {3})" \
 			                      .format('%s/%s' % (entry['qshot_task_id'], entry['qshot_task_name']),
 			                              '%s/%s' % (entry['qs_key'], ms_key),
-			                              ms_value, ms_value_old))
+			                              ms_value or 'None', ms_value_old or 'None'))
 			count_changes.setdefault(ms_key, 0)
 			count_changes[ms_key] += 1
 			count_changes['tasks'][entry['qshot_task_id']] = None
-
-			print change_entries[-1]
+			entry['messages'] = change_entries[-1]
+			try:
+				print change_entries[-1]
+			except:
+				pass
 			setattr(ms_task.obj, ms_key, ms_value)
 
 		self._messages['count_tasks'] = len(count_changes.pop('tasks'))
@@ -604,7 +621,7 @@ Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing  \
 		changes = changes or self.changes
 		print 'GO_BABY_GO'
 		self.savepoint()
-		changes = [x for x in changes if x['qs_key'] in ('priority','')]
+		changes = [x for x in changes if x['qs_key'] in ('priority','usernames')]
 
 		taskchanges = odict()
 		UPDATES = {}
@@ -617,8 +634,8 @@ Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing  \
 		attrs = []
 
 		for entry in changes:
-			if entry['qs_key'] not in ('priority',''):
-				continue
+			#if entry['qs_key'] not in ('priority','usernames'):
+			#	continue
 			UPDATES.setdefault(entry['qshot_task_id'],
 			                   {'entity_type': 'Task',
 			                    'id': entry['qshot_task_id'],
@@ -634,6 +651,7 @@ Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing  \
 			                              entry['qs_value'],))
 			attrs.append(entry['qs_key'])
 			print change_entries[-1]
+			entry['messages'] = change_entries[-1]
 			# set attr directly on Task record for now?
 		attrs = len(set(attrs))
 		self._messages['message'] = ('Synced %i attribute%s/%i values on %i tasks from Ms Project to Qshot'
@@ -702,7 +720,16 @@ Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing  \
 
 
 class _ChangeEntry(sdict):
-	pass
+	def __init__(self, *args, **kwargs):
+		super(_ChangeEntry, self).__init__(*args, **kwargs)
+		for k in ('qs_value', 'ms_value', 'ms_value_old'):
+			v = self[k]
+			if v is None:
+				self[k+'_display'] = ''
+			elif isinstance(v, basestring):
+				self[k+'_display'] = v
+			else:
+				self[k+'_display'] = str(v)
 
 def _resolve_shot_range(text, seqname=None, shotnames=None):
 	seqname = seqname or text.split('(')[0]
