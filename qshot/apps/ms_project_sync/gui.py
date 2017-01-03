@@ -310,34 +310,71 @@ class ChangeList(QtGui.QMainWindow):
 
 
 	def _sync_command(self, direction, selectedOnly=False):
-		if direction == 'sync_to_project':
-			if selectedOnly:
-				message = ('This will update the currently open Microsoft Project\n'
-					       ' file with values from Qshot for the selected rows.\n\n'
-				           ' Are you sure you want to continue?')
-			else:
-				message = ('This will update the currently open Microsoft Project\n'
-					       ' file with values from Qshot for all visible rows.\n\n'
-				           ' Are you sure you want to continue?')
-		else:
-			message = ('This will update Qshot with values from the currently open '
-			           'Microsoft Project. Changes can NOT be undone. Are you sure you want to continue?')
-
-		if appconfig.SHOW_QUESTIONS:
-			reply = QtGui.QMessageBox.question(self, 'You sure about this?', message,
-	                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-	                        QtGui.QMessageBox.Yes)
-			if reply==QtGui.QMessageBox.No:
-				return
-
-		tm = time.time()
+		if isinstance(selectedOnly, dict):
+			selectedOnly = selectedOnly['selectedOnly'] # hack boooooh
 		if selectedOnly:
 			changes = self.grid.selectedData()
 		else:
 			changes = self.filteredRows()
+		change_columns = sorted(set([x['qs_key'] for x in changes]))
 
-		self.signal_command.emit(direction, {'changes': changes,
-		                                     'callback': self._syncCallback})
+		if appconfig.SHOW_QUESTIONS:
+			if direction == 'sync_to_project':
+				if selectedOnly:
+					message = ('This will update the currently open Microsoft Project'
+							   ' file with values from Qshot for the selected rows.\n\n')
+				else:
+					message = ('This will update the currently open Microsoft Project'
+							   ' file with values from Qshot for all visible rows.\n\n')
+			else:
+				if selectedOnly:
+					message = ('This will update Qshot with values for the selected'
+					           ' rows from the currently open Microsoft Project file.'
+					           ' Changes can NOT be undone.\n\n')
+				else:
+					message = ('This will update Qshot with values from the currently open '
+						       'Microsoft Project file. Changes can NOT be undone.\n\n')
+
+			message += ('The following columns will be updated: %s\n\n'
+			            'Are you sure you want to continue?')
+
+			if direction == 'sync_to_project':
+				syncable_columns = [x[1] for x in appconfig.SYNC_COLUMNS
+								    if x[0] in ('both','to_ms')]
+			else:
+				syncable_columns = [x[1] for x in appconfig.SYNC_COLUMNS
+								    if x[0] in ('both','to_qs')]
+
+			#columns = [x for x in self.toolbar.filterCombo.checkedData()]
+			syncable_columns_in_changelist = [x for x in syncable_columns if x in change_columns]
+			if direction=='sync_to_project':
+				syncable_columns_in_changelist = \
+				    appconfig.map_column_names('sync_to_project', syncable_columns_in_changelist)
+
+			if not syncable_columns_in_changelist:
+				direction = 'Qshot to Project' if direction == 'sync_to_project' else 'Project to Qshot'
+				syncable_column_names = appconfig.map_column_names('sync_to_project', syncable_columns)
+				message = ('No syncable columns selected.\nFor syncing from {0}, these are: {1}'\
+						   .format(direction, ', '.join(syncable_column_names)))
+				self.APP.show_warning(message, title='Nothing to do here')
+				return
+
+		if appconfig.SHOW_QUESTIONS:
+			#columns = [x.name for x in self.toolbar.filterCombo.checkedData()\
+			#           if x.code in syncable_columns]
+			message = message % ', '.join(syncable_columns_in_changelist)
+
+			reply = QtGui.QMessageBox.question(self, 'You sure about this?', message,
+						                       QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+						                       QtGui.QMessageBox.Yes)
+			if reply==QtGui.QMessageBox.No:
+				return
+
+
+		tm = time.time()
+
+		#self.signal_command.emit(direction, {'changes': changes,
+		#                                     'callback': self._syncCallback})
 
 	def _syncCallback(self, result):
 		#msgBox = QtGui.QMessageBox(self)
