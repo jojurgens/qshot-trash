@@ -36,7 +36,7 @@ PROJECT_ROOT_HACKBANG = {
     'hakkebakke': 'N:/hakkebakke',
     'olsenbanden_2016': 'P:/olsenbanden_2016',
     'elias': 'N:/elias',
-    'solan3': 'N:/elias',
+    'solan3': 'N:/solan3',
     'knerten4': 'N:/knerten4'
 }
 PRINT_CREATE_VERSION = False
@@ -174,23 +174,29 @@ class Importer(object):
 		for i, cut in enumerate(self.cuts):
 			# Create shots in db if they dont exist; update existing ones with data from edl
 			shot = self._create_or_update_shot(cut, overwrite_data)
-			# # # version = create_version(self.APP,
-			# # #                          self.project, self.sequence, shot,
-			# # #                          cut, self._paths, self.dry_run,
-			# # #                          self.changes[shot.code])
-			# # # if not version.id:
-			# # # 	self.new_versions.append(version)
+			version = create_version(self.APP,
+			                         self.project, self.sequence, shot,
+			                         cut, self._paths, self.dry_run,
+			                         self.changes[shot.code])
+			if not version.id:
+				self.new_versions.append(version)
 
 ##		for i, v in enumerate(self.new_versions):
 ##			v.code = 'animatic3'
 ##			v.name = 'animatic3'
 
 		#print '\n'.join(sorted(self.messages.values()))
+
+		# piss fuck mess
+		for s in self.new_shots:
+			s.status = 'tchk'
 		if not dry_run:
 			Project.commit() # print [x for x in s.dirty]
 		else:
 			print 'dry_run is True. Nothing changed'
 
+		for c in self.changes.values():
+			c['version']['id'] = c['version'].pop('record').id
 		self.activities = self.save_activity()
 
 		# Save an Activity record to db, and pickle files.
@@ -211,61 +217,93 @@ class Importer(object):
 		shots = dict((s.code,s) for s in self.all_shots)
 		seq = self.sequence
 		activities = []
+		#  'audio': self.APP.paths.audio,
+
 		data = {
 		    'edl': self.APP.paths.edl,
 		    'mov': self.APP.paths.movie,
-		    'canges': self.changes,
-		    'text': '\n'.join(LOG_TEXT)}
+		    'changes': self.changes,
+		    'log': '\n'.join(LOG_TEXT)}
 
 		updated = [x for x in self.changes.values() if len(x)>1]
-		shots_created, shots_deleted = '',''
+		shots_created, shots_deleted, create_versions = '','', ''
 		if self.new_shots:
-			shots_created = ', created %i shots' % len(self.new_shots))
+			shots_created = ', created %i shots' % len(self.new_shots)
 		if self.shots_deleted:
-			shots_deleted = ', removed %i shots' % len(self.shots_deleted))
+			shots_deleted = ', removed %i shots' % len(self.shots_deleted)
+			for shot in self.shots_deleted:
+				# fickit
+				self.changes[shot.code] = {'remove': True}
+		if self.new_versions:
+			create_versions = ', created %i versions' % len(self.new_versions)
 
-		text = "Updated %s shots%s%s - from '%s'" % (len(updated)-len(self.new_shots),
+		# mess mess mess
+		for shotname, change in self.changes.items():
+			change['shot_id'] = shots.get(shotname).id
+			if 'version' in change:
+				change['version_id'] = change['version']['id']
+				del(change['version'])
+
+		text = "Updated %s shots%s%s%s - using '%s'" % (len(updated)-len(self.new_shots),
 		                                             shots_created,
 		                                             shots_deleted,
+		                                             create_versions,
 		                                             self.APP.paths.edl)
 
-		seq_activity = Activity(code = ("Imported sequence '%s' into project '%s'"
+		seq_activity = dict(code = ("Imported sequence '%s' into project '%s'"
 		                                % (seq.code, shot.projectname)),
-		                        name          = 'Import Shots',
-		                        project_id    = shot.project_id,
-		                        projectname   = shot.projectname,
-		                        entity_type   = 'Sequence',
-		                        entity_code   = seq.code,
-		                        entity_id     = seq.id,
-		                        sequence_id   = seq.id,
-		                        sequence_code = seq.code,
-		                        text          = text,
-		                        data          = self.data)
+		                    name          = 'Import Editorial',
+		                    project_id    = seq.project_id,
+		                    projectname   = seq.projectname,
+		                    entity_type   = 'Sequence',
+		                    entity_code   = seq.code,
+		                    entity_id     = seq.id,
+		                    sequence_id   = seq.id,
+		                    sequence_code = seq.code,
+		                    text          = text,
+		                    data          = data)
+		seq_activity = Activity(**seq_activity)
 		activities.append(seq_activity)
+		if not self.dry_run:
+			seq_activity.add_to_session()
+			seq_activity.commit()
 
-		for shotname, changes in self.changes:
+		for shotname, changes in self.changes.items():
 			if len(changes) > 1:
 				data = {
+				    'sequence_activity': seq_activity.id,
 					'edl': self.APP.paths.edl,
 					'mov': self.APP.paths.movie,
-					'canges': self.changes[shotname],
-					'text': '\n'.join([x for x in LOG_TEXT if shotname in x])}
+					'changes': self.changes[shotname],
+					'log': '\n'.join([x for x in LOG_TEXT if shotname in x])}
 				shot = shots[shotname]
-				shot_activity = Activity(code = ("Imported sequence '%s' into project '%s'"
+				#print changes
+				text2 = ''
+				if changes.get('create_shot'):
+					text2 = 'Import edl - Create new shot'
+				elif 'remove' in changes:
+					text2 = 'Import edl - Remove shot'
+				elif 'length' in changes and changes['length'][0] != changes['length'][1]:
+					text2 = 'Import edl - Change shot length'
+				else:
+					text2 = 'Import edl'
+				print '%s -- %s' % (text2, text)
+				text2 = '%s\n%s' % (text2, text)
+
+				shot_activity = dict(code = ("Imported sequence '%s' into project '%s'"
 				                                 % (seq.code, shot.projectname)),
-				                         name          = 'Import Shots',
-				                         project_id    = shot.project_id,
-				                         projectname   = shot.projectname,
-				                         entity_type   = 'Shot',
-				                         entity_code   = shot.code,
-				                         entity_id     = shot.id,
-				                         shot_id       = shot.id,
-				                         shotname      = shot.code,
-				                         shot_code      = shot.code,
-				                         text = ("Imported %i shots from %s"
-				                                 % (len(self.data['new_shots']),
-				                                    self.data['paths']['edl'])),
-				                         data = self.data)
+				                     name          = 'Import Editorial',
+				                     project_id    = shot.project_id,
+				                     projectname   = shot.projectname,
+				                     entity_type   = 'Shot',
+				                     entity_code   = shot.code,
+				                     entity_id     = shot.id,
+				                     shot_id       = shot.id,
+				                     shotname      = shot.code,
+				                     shot_code     = shot.code,
+				                     text          = text2,
+				                     data          = data)
+				shot_activity = Activity(**shot_activity)
 				activities.append(shot_activity)
 
 		if not self.dry_run:
@@ -349,6 +387,8 @@ class Importer(object):
 				if not self.dry_run:
 					s.status = 'omt'
 				self.shots_deleted.append(s)
+				self.all_shots.append(s) # blehhrgg
+				_log('Remove shot '+s.code)
 				msg = ('<font color=red>  Remove <b>%s</b><br>' % (s.code))
 				self.messages[s.code] = msg
 				x['targetlist_orphans'][s.code] =  s
@@ -393,9 +433,10 @@ class Importer(object):
 			changes = self._apply_cutdata_to_shot(shot, cut)
 			self.changes[code].update(changes)
 
+		if not shot.description and not self.dry_run:
+			shot.description = '\n'.join(cut.lines)
+
 		if len(self.changes[code]) > 1:
-			if not shot.description and not self.dry_run:
-				_shot.description = '\n'.join(cut.lines)
 			changes['cut_text'] = '\n'.join(cut.lines)
 		else:
 			_log('No changes on ' + shot.code)
@@ -484,15 +525,15 @@ def create_version(app, project, sequence, shot, cut, paths, dry_run, changes):
 		                  newest = paths['date_movie'],
 		                  master = True)
 		changes['create_version'] = True
-		if PRINT_CREATE_VERSION:
-			print 'Create', version
+		_log('Create version '+version_code)
 	else:
 ##		print 'Use existing version', version
 		changes['create_version'] = False
+		_log('Update version '+version_code)
 
 	filetype = Path(paths['movie']).ext
 	version_args = dict(code          = version_code,
-	                    name          = 'KNERTEN_09_20161027_TC_spor1.mp4', # knerten4 hack - or maybe always source movie
+	                    name          = 'animatic4_v001', # knerten4 hack - or maybe always source movie
 	                    source_in     = cut.edit_in.frame,
 	                    source_out    = cut.edit_out.frame-1,
 	                    length        = cut.edit_length,
@@ -507,18 +548,20 @@ def create_version(app, project, sequence, shot, cut, paths, dry_run, changes):
 	                    )
 
 	# knerten movie tc hack
-	source_in  = version_args['source_in'] - MOVIE_START
-	source_out = version_args['source_out'] - MOVIE_START
-	#print version_code, '%i - %i = %i' % (version_args['source_in'], MOVIE_START, source_in)
-	version_args['source_in'] = source_in
-	version_args['source_out'] = source_out
+##	source_in  = version_args['source_in']  #- MOVIE_START
+##	source_out = version_args['source_out'] #- MOVIE_START
+##	#print version_code, '%i - %i = %i' % (version_args['source_in'], MOVIE_START, source_in)
+##	version_args['source_in'] = source_in
+##	version_args['source_out'] = source_out
 
-	changes['version'] = {}
+	changes['version'] = {'record': version}
 	for k, v in version_args.items():
 		current_value = getattr(version, k)
 		if current_value != v:
-			changes['version'][k] = [current_value, v]
-			setattr(version, k, v)
+			#if k not in ('_metadata', 'id',
+			changes['version'][k] = (current_value, v)
+			if not dry_run:
+				setattr(version, k, v)
 
 	if not dry_run and not version.id:
 		version.add_to_session()
@@ -1125,7 +1168,7 @@ if __name__=='__main__':
 	#app.show_changes()
 	#importer.analyze()
 	#importer.paths._repr_html_()
-	importer.execute(dry_run=True,
+	importer.execute(dry_run=False,
 	                 auto_name_shots=False,
 	                 create_thumbnails=False)
 """
