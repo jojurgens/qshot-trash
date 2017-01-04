@@ -184,3 +184,22 @@ def _take_sidebar__get_stuff(column, projectname):
 		for t, ids in tags.items():
 			values.append({'count': len(ids), 'value': t})
 		return sorted([x['value'] for x in values], key=lambda x: x.lower())
+
+
+def _sidebar_get_stuff(entity_type, column, projectname): # todo: merge w above
+	query = ('SELECT tagstr, id FROM %s '
+             'WHERE projectname="%s" AND retired = 0 '
+             'GROUP BY `tagstr`') % (entity_type, projectname)
+	tagstrs = db.execute(query)
+	tags = {}
+	for entry in tagstrs:
+		if entry['tagstr']:
+			tgs = entry['tagstr'].split('#')
+			#if tgs:
+			for t in [x.strip() for x in entry['tagstr'].split('#') if x]:
+				tags.setdefault(t, [])
+				tags[t].append(entry['id'])
+	values = []
+	for t, ids in tags.items():
+		values.append({'count': len(ids), 'value': t})
+	return sorted([x['value'] for x in values], key=lambda x: x.lower())

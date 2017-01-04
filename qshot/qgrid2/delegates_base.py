@@ -306,17 +306,20 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			self.eeditor = qgrid_editors.TextLineEditor(parent,
 						                                readOnly = not self.editable)
 
-			horizontalAlign = QtCore.Qt.AlignLeft
-			if self.columnSingle['datatype'] in ('float', 'int') \
-			   or self.columnSingle.get('align')=='right':
-				horizontalAlign = QtCore.Qt.AlignRight
-
-			self.eeditor.setAlignment(
-				horizontalAlign|QtCore.Qt.AlignTop|QtCore.Qt.AlignTrailing)
-
+		self._setEditorAlignment()
 		self.parent().isEditing = True # must be included in all createEditor methods
 		print 'EDIT:',round(time.time()-tm, 3)
 		return self.eeditor
+
+	def _setEditorAlignment(self):
+		horizontalAlign = QtCore.Qt.AlignLeft
+		if self.columnSingle['datatype'] in ('float', 'int') \
+	       or self.columnSingle.get('align')=='right':
+			horizontalAlign = QtCore.Qt.AlignRight
+
+		self.eeditor.setAlignment(
+	        horizontalAlign|QtCore.Qt.AlignTop|QtCore.Qt.AlignTrailing)
+
 	"""
 		#if getattr(option, 'version')option.version != 5:
 		#	self.eeditor.setAutoFillBackground(True)

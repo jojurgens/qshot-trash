@@ -31,12 +31,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 ##		                                                    'cellDelegateClass': SeqColorDelegate,
 		                                                    'delegate': 'shot'}),
 
-		     'str',  True, {'visible': projectname=='solan2',
-		                     'private': projectname not in ('solan2','knutsen')}),
-
-		    #('old_code',      'Old Name','str',    True   , {'private': projectname not in ('solan2','solan2_animatic2','knutsen')}),
-			('title',         '',          'str',  EDIT,   {'wordwrap': True,
-		                                                    'delegate': 'shot'}),
+			('title',         '',          'str',  EDIT,   {}),
 
 		    qgrid_entities.CurrentStepColumn(width=100, gridConfig=gridConfig),
 

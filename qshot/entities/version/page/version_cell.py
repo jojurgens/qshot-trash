@@ -348,7 +348,7 @@ class VersionErrorCell(qgrid_data.Cell):
 		self.value = data and data or ''
 		self.value_display = ''
 		if self.value:
-			self.value_display = ', '.join(self.value)
+			self.value_display = self.value_edit = ', '.join(self.value)
 		self.value_sort = self.value_display
 
 		self._time = time.time()-tm

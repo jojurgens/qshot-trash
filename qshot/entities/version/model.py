@@ -54,6 +54,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	overshoot    = sq.deferred(sq.Column(sq.Boolean))
 
 	comment    = sq.Column(sq.VARCHAR(2048))
+	tagstr     = sq.Column(sq.Unicode(512), default=u'')
 	_filetypes      = sq.Column(sq.String(32),  info={'join':   ',', 'no_events': True})
 	_id_passes      = sq.Column(sq.VARCHAR(512), info={'join':  ',', 'no_events': True})
 	_render_passes  = sq.Column(sq.VARCHAR(512), info={'join':  ',', 'no_events': True})

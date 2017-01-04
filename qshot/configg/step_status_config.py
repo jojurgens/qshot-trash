@@ -114,8 +114,9 @@ CONFIG = _(
                       'water','cache_anim'],
 
     playable_steps_2 = _( # @049231
-        knutsen = ('layout', 'block', 'anim', 'sim',  'render', 'comp')),
-
+        knutsen = ('layout', 'block', 'anim', 'sim',  'render', 'comp'),
+        knerten4 = conf_k4.K4_PIPELINE_STEPS.steps.Shot_playable,
+    ),
     page = _(
         default = 'Shot',
     ),

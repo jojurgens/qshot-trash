@@ -263,10 +263,12 @@ class SpinBoxDelegate(BaseDelegate):
 		self.editable = kwargs['editable']
 
 	def createEditor(self, parent, option, index):
-		if not self.editable:
-			return
 		if index.internalPointer().isGroupingRow:
 			return
+
+		if not self.editable:
+			# Create a none-editable text editor so that user can copy the contents
+			return super(SpinBoxDelegate, self).createEditor(parent, option, index)
 
 		self.editor = QtGui.QSpinBox(parent)
 		self.editor.setCursor(QtCore.Qt.SizeVerCursor)
