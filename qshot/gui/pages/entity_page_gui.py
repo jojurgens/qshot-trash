@@ -124,8 +124,9 @@ class EntityPage_Gui(object):
 	def __BUILD():pass
 
 	def _build_pagelayout(self):
-		"""Build a whole lot of subtabs and right sidebar stuf. This will all be
-		cleaned up and moved to the relevant entity classes and so on"""
+		"""Build a whole lot of subtabs and right sidebar stuff. This will all be
+		cleaned up and moved to the relevant entity classes and so on - as soon as
+		Qshot 4 is out the door"""
 		self.__log.debug('')
 		import qshot.gui.pages.page_layout as page_layout
 		self.page_layout = page_layout.PageLayout(self.widget,
@@ -138,6 +139,12 @@ class EntityPage_Gui(object):
 		    = None, None, None, None, None
 
 		config = self.config_page
+		has_activity = False
+		if (self.projectname =='solan3' and self.page_type in ('Shot','Sequence'))\
+		   or (qshot.LoggedInUser._USERNAME.lower() in ('jo','arnfinn','raymond')\
+		       and self.page_type in ('Shot','PIKK')):
+			has_activity = True
+
 		pg = self.page_layout
 
 		if config['has_subtabs']:# and CONFIG.debug['build_subtabs']:
@@ -158,7 +165,8 @@ class EntityPage_Gui(object):
 		if not hasattr(self, 'HACKSHIT_EntityTab')\
 		   and (config['has_details'] \
 		        or config.get('has_notes') \
-		        or config.get('has_movie')):
+		        or config.get('has_movie')\
+		        or has_activity):
 			layout, TAB = self._hacky_sidebar_right_tabs(pg)
 			self.sidebar_right_tabwidget = TAB
 		else:
@@ -200,14 +208,9 @@ class EntityPage_Gui(object):
 ##		   and 'qshot-dev' in __file__:
 ##			SCRATCH.addDragonframeTab(self, TAB)
 
-##		if self.projectname =='hakkebakke'\
-##		   and self.page_type=='Shot':
-
-
-
-
-# ACTIVITY TAB
-##		SCRATCH.addActivityTab(self, TAB)
+		# ACTIVITY TAB
+		if has_activity:
+			SCRATCH.addActivityTab(self, TAB)
 
 		if self.projectname =='odd'\
 		   and self.page_type=='Asset'\
