@@ -189,7 +189,7 @@ class Importer(object):
 
 		# piss fuck mess
 		for s in self.new_shots:
-			s.status = 'tchk'
+			s.status = 'rdy'
 		if not dry_run:
 			Project.commit() # print [x for x in s.dirty]
 		else:
@@ -385,7 +385,7 @@ class Importer(object):
 			if not hasattr(s, 'CUT') and s.status != 'omt':
 				_log('Orphan shot: %s' % name)
 				if not self.dry_run:
-					s.status = 'omt'
+					s.status = 'hld'
 				self.shots_deleted.append(s)
 				self.all_shots.append(s) # blehhrgg
 				_log('Remove shot '+s.code)

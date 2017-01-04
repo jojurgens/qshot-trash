@@ -182,10 +182,9 @@ def _update_declarative(entity_type, changes, events, commit=False):
 	del(entity_type, changes)
 
 	import qshot.sql.model as m
+	import qshot.sql.events
 
 	if events is not None:
-		#	raise TypeError('events')
-		import qshot.sql.events
 		current_event_state = qshot.sql.events.NO_EVENTS2
 		qshot.sql.events.NO_EVENTS2 = not events
 
