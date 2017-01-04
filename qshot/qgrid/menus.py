@@ -252,8 +252,8 @@ class ViewMenu(BaseMenu):
 
 
 	def showDragnDropOptions(self, *x):
-		import view_drag_drop
-		dlg = view_drag_drop.DragDropDialog(self)
+		import qshot._compat.qgrid_dragdrop as qgrid_dragdrop
+		dlg = qgrid_dragdrop.DragDropDialog(self)
 		dlg.show()
 
 
@@ -332,23 +332,9 @@ class ColumnsMenu(BaseMenu):
 		self.aboutToShow.connect(self.onShow)
 		columns = self.columns.getColumns(hidden=True)
 		members = []
-
-		def showHideAll(menu):
-			action1 = QtGui.QAction(menu)
-			action2 = QtGui.QAction(menu)
-			action1.setText('Show All')
-			action2.setText('Hide All')
-			action1.triggered[bool].connect(
-	            lambda x, m=menu._MEMBERS: self.sig_showHideMultipleColumns.emit('show', m))
-			action2.triggered[bool].connect(
-	            lambda x, m=menu._MEMBERS: self.sig_showHideMultipleColumns.emit('hide', m))
-			menu.addAction(action1)
-			menu.addAction(action2)
-			menu.addSeparator()
-
 		self._MEMBERS = []
-		showHideAll(self)
-		FITTENAG = []
+		self.showHideAllMenu(self)
+
 		for col in columns:
 			if col.get('private') or col['code']==' ':
 				continue
@@ -365,7 +351,7 @@ class ColumnsMenu(BaseMenu):
 					menu.setTearOffEnabled(True)
 					self.addAction(menu.menuAction())
 					self.columnGroupMenus[colgroup] = menu
-					showHideAll(menu)
+					self.showHideAllMenu(menu, colgroup)
 
 				menu = self.columnGroupMenus[colgroup]
 			else:
@@ -403,6 +389,40 @@ class ColumnsMenu(BaseMenu):
 		visible = [c['code'] for c in self.columns.getVisible()]
 		for name, action in self.actions.items():
 			action.setChecked(name in visible)
+
+
+	def showHideAllMenu(self, menu, colgroup=''):
+		def emit(what, columns):
+			print what, columns
+			self.sig_showHideMultipleColumns.emit(what, columns)
+		action1 = QtGui.QAction(menu)
+		action2 = QtGui.QAction(menu)
+		action1.setText('Show All')
+		action2.setText('Hide All')
+		action1.triggered[bool].connect(
+	        lambda x, m=menu._MEMBERS: emit('show', m))
+		action2.triggered[bool].connect(
+	        lambda x, m=menu._MEMBERS: emit('hide', m))
+		menu.addAction(action1)
+		menu.addAction(action2)
+		menu.addSeparator()
+		#try:
+		if colgroup=='Editorial' and 'cut_in' in self.columns:
+			fnumbers = ['cut_in','cut_out','edit_in','edit_out']
+			tcodes = [x+'_tc' for x in fnumbers]
+			ac = makeAction(menu, 'Show Frame Numbers',
+		                    lambda x: emit('show', fnumbers))
+			ac = makeAction(menu, 'Hide Frame Numbers',
+		                    lambda x: emit('hide', fnumbers))
+			if not self.columns.get('cut_in_tc', {}).get('private'):
+				menu.addSeparator()
+				ac = makeAction(menu, 'Show TimeCodes',
+					            lambda x: emit('show', tcodes))
+				ac = makeAction(menu, 'Hide TimeCodes',
+					            lambda x: emit('hide', tcodes))
+			menu.addSeparator()
+		#except:
+		#	pass
 
 
 class GroupingMenu(BaseMenu):

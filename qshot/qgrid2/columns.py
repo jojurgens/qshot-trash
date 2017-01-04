@@ -391,6 +391,11 @@ class Column(DictMixin):
 				self.textColor = Color2(self.textColor)
 
 
+	def __repr__(self):
+		return "<%s('%s') at %s>" % (self.__class__.__name__,
+				                     self.code,
+				                     str(hex(id(self)).upper().replace('X', 'x'))[0:-1])
+
 
 	def _get_nicename(self, name): # not touched
 		return ' '.join([x.capitalize() for x in name.split('_')])
@@ -604,7 +609,7 @@ class ColumnList(DictMixin):
 		return [(i, c['name'], c.get('width')) for i, c in enumerate(self._columns_)]
 
 
-	def get(self, x):#, default=-1):
+	def get(self, x, default=qshot.NULL):#, default=-1):
 		self.__debug('')
 		if isinstance(x, QtCore.QModelIndex):
 			num = x.column() # fastgrid
@@ -619,7 +624,7 @@ class ColumnList(DictMixin):
 				else:
 					return default
 		else:
-			if default:
+			if default != qshot.NULL:
 				return default
 			raise TypeError('Expected column number (int) or name (string), got %s'\
 						    % str(type(x)).split("'")[1].split("'")[0])

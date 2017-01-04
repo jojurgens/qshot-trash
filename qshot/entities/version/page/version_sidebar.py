@@ -138,9 +138,23 @@ class SideBar(shot_sidebar.SideBar):
 		accordions['tasks'].setTitle('Shot Tasks')
 
 
+		# ----------------------------------------------------------------------
+
+		# TAGS
+		import qshot.api.requests as requests
+		tags = requests._sidebar_get_stuff('Version', 'tagstr',
+		                                   self.config_page['project']['code'])
+		self.boxes['tags'] = sidebar.FilterBox(self, 'tagstr',
+		                                       self._WIDGETNAMEX+'/box/tags',
+		                                       tags,
+		                                       setHeightFromItemCount=True)
+		self.accordions['tags'] = ADD('tags', 'Tags', self.boxes['tags'], False)
+
 	def _after_build(self):
 		super(SideBar, self)._after_build()
 
+		if not self.boxes['tags'].has_filters():
+			self.accordions['tags'].setCollapsed(True)
 		if not self.boxes['status'].has_filters():
 			self.accordions['status'].setCollapsed(True)
 		if not self.boxes['tasks'].has_filters():
@@ -149,6 +163,15 @@ class SideBar(shot_sidebar.SideBar):
 			self.accordions['dates'].setCollapsed(True)
 			self.accordions['filetypes'].setCollapsed(True)
 
+# 2.6.6
+"""
+
+		if 'tags' in self.boxes:
+			tags = self.boxes['tags'].listWidget.selectedItems()
+			tags = [x.text() for x in tags]
+			if tags:
+				filters['conditions']['conditions'].append(['tagstr', 'is', tags])
+"""
 """
 2.6.3
 

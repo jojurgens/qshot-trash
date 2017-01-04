@@ -121,9 +121,7 @@ class Row(DictMixin):
 				         gridConfig = c['gridConfig'],
 				         requestRefreshCallback = c['requestRefreshCallback'],
 				         sourceData = c['sourceData'],
-				         controller = c['controller'],
-				         secretArgument = 'gobSchmackBanana')
-		cell.secret
+				         controller = c['controller'])
 		self[c['key']] = cell
 ##		if _TIMING:
 ##			_TIMING['replacePlaceHolderCell'][0] += 1

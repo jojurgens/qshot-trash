@@ -8,7 +8,9 @@ from qshot.entities.version.page.version_cell import VersionErrorsColumn, Entity
 import qshot.entities.version.page.version_cell as version_cell
 import qshot.entities.version.page.version_cell as version_cell2
 import qshot.qgrid2.delegates as qgrid_delegates
+from qshot.qt.color import Color2
 import qshot.configg.layers as cnf_layers
+import qshot.gui.tagEditor2 as tagEditor
 from qshot import Path
 if qshot.QGRID1:
 	import qshot.qgrid.columns as qgrid_columns
@@ -43,23 +45,19 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		self.__debug('')
 
-
 		_columns_config = [
 		    # code            name            type          edit      config
 
 		    FilmStripColumn(gridConfig=gridConfig, width=320),
-		    ('id',              'id',           'id',       False,  {'hidden': True}),
-		    ('shot_id',         '',             'id',       True,   {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
-		    ('sequence_id',     '',             'id',       True,   {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
+		    ('id',              '',             'id',       False,  {'hidden': True, 'textColor': Color2('grey'), 'columnGroup':'Auditing'}),
+		    ('shot_id',         '',             'id',       True,   {'hidden': True, 'textColor': Color2('grey'), 'columnGroup':'Auditing'}),
+		    ('sequence_id',     '',             'id',       True,   {'hidden': True, 'textColor': Color2('grey'), 'columnGroup':'Auditing'}),
+		    ('project_id',      '',             'id',       True,   {'hidden': True, 'textColor': Color2('grey'), 'columnGroup':'Auditing'}),
 		    ('current',         '',             'bool',     False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
 		    ('_thumbnail',      '',             'str',      False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
 		    ('age_difference',  '',             'str',      False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
 		    ('_id_passes',      '',             'str',      False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
 		    ('days',            '',             'int',      False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
-		    ('age',            '',              'str',      False,  {'hidden': True}),
-		    ('missing_frameranges', 'Missing',  'str',      DEV,    {'hidden': True,
-		                                                             'private': 'qshot-dev' not in __file__,
-		                                                             'columnGroup': 'Files'}),
 
 		    ('master',          '',             'bool',     True,   { 'cellDelegateClass':  VersionMasterDelegate,
 		                                                              'width': 22,
@@ -93,28 +91,27 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 		        'cellDelegateClass': qgrid_delegates.HtmlDelegate,
 		    	}),
 
-		    ('comment',        '',                'str',    True,     {'wordwrap': True,
+		    ('comment',         '',                'str',    True,     {'wordwrap': True,
 					                                                   'hidden': False,
 					                                                   'lineBreaks': True}),
-		    ('errors',         'Errors',          'str',    DEV,      {'hidden': False,
-		                                                               'wordwrap': True,
-		                                                               'cellClass': version_cell2.VersionErrorCell,
-		                                                               'columnGroup': 'Files'}),
+		    ('errors',          'Errors',          'str',    DEV,      {'hidden': False,
+		                                                                'wordwrap': True,
+		                                                                'cellClass': version_cell2.VersionErrorCell,
+		                                                                'columnGroup': 'Files'}),
 
 		    ('_html_summary_dates', 'Dates',      'str',    False,    {'html': True}),
 		    ('_html_summary_frames','Frames',     'str',    False,    {'html': True}),
 
+		    ('source_in',       '',              'int',     True,    {'cellClass': qgrid_entities.IntCell, 'columnGroup': 'Editorial'}),
+		    ('source_out',      '',              'int',     True,    {'cellClass': qgrid_entities.IntCell, 'columnGroup': 'Editorial'}),
+		    qgrid_entities.TimeCodeColumn('source_in_tc',  editable=False, hidden=True, columnGroup = 'Editorial'),
+		    qgrid_entities.TimeCodeColumn('source_out_tc', editable=False, hidden=True, columnGroup = 'Editorial'),
 
-##		    ('source_in',      'In',              'int',    True,     {'hidden': False,
-##		                                                               'cellClass': qgrid_entities.IntCell}),
-##		    ('source_out',     'Out',             'int',    True,     {'hidden': False,
-##		                                                               'cellClass': qgrid_entities.IntCell}),
-		    qgrid_entities.FrameNumberColumn('source_in', name='In', editable=True),
-		    qgrid_entities.FrameNumberColumn('source_out', name='Out', editable=True),
 
-		    ('length',         '',                'int',    False,    {'hidden': True,
-		                                                               'cellClass': qgrid_entities.IntCell}),
-		    ('rotate',         '',                'int',    True,     {'hidden': True}),
+		    ('length',          '',                'int',    False,    {'hidden': True,
+		                                                               'cellClass': qgrid_entities.IntCell,
+		                                                               'columnGroup': 'Editorial'}),
+		    ('rotate',          '',                'int',    True,     {'hidden': True}),
 
 		    ('oldest',         'Oldest frame',     'datetime', False, {'hidden': False, 'columnGroup': 'Files'}),
 		    ('newest',         'Newest frame',     'datetime', False, {'hidden': False, 'columnGroup': 'Files'}),
@@ -124,14 +121,19 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 		                                                               'columnGroup': 'Files'}),
 		    ('_render_passes', 'Render Passes',   'str',    False,    {'hidden': True, 'columnGroup': 'Files'}),
 		    ('_filetypes',     'File Types',      'str',    False,    {'hidden': True, 'columnGroup': 'Files'}),
+		    ('missing_frameranges', 'Missing',  'str',      DEV,    {'hidden': True, 'private': not DEV, 'columnGroup': 'Files'}),
 		    #('equal_length',  'Equal Length',    'str',    False,    {'hidden': True}),
 		    #('overshoot',     'Overshoot',       'str',    False,    {'hidden': True}),
 		    ('audio_offset',   '',                'int',    True,     {'wordwrap': True, 'hidden': True}),
 		    ('audio',          '',                'str',    True,     {'wordwrap': True, 'hidden': True}),
-		    ('path_root',      '',                'str',    True,     {'wordwrap': True, 'hidden': True}),
-		    ('path_base',      '',                'str',    True,     {'wordwrap': True, 'hidden': True}),
-		    ('movie_path',     'Movie',           'str',    True,     {'wordwrap': True,
-		                                                               'hidden': True}),
+		    tagEditor.Column(),
+		    ('path_root',      '',                'str',    True,     {'wordwrap': False, 'hidden': True,  'columnGroup': 'Paths', 'showTooltip': True}),
+		    ('path_base',      '',                'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Paths', 'showTooltip': True}),
+		    ('path_fullres',   '',                'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Paths', 'showTooltip': True}),
+		    ('path_proxy',     '',                'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Paths', 'showTooltip': True}),
+		    ('path_2',         '',                'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Paths', 'showTooltip': True,
+		                                                               'cellDelegateClass': PathTestDelegate}),
+		    ('movie_path',     '',                'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Paths', 'showTooltip': True}),
 		]
 
 		columns_width = {'_html_summary_dates': 108,
@@ -156,8 +158,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 		                 'path_root': 67,
 		                 'shotname': 87,
 		                 'size': 70,
-		                 'source_in': 0,
-		                 'source_out': 0,
+		                 'source_in': 50,
+		                 'source_out': 50,
+		                 'source_in_tc': 65,
+		                 'source_out_tc': 65,
 		                 'status': 43,
 		                 'step': 43,
 		                 #'updated_at': 70,
@@ -190,13 +194,19 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 				if not isinstance(entry, qgrid_columns.Column):
 					raise TypeError(str(entry))
 				self.columns.append(entry)
-				entry.width = columns_width[entry.code]
+				entry.width = columns_width.get(entry.code, 0)
 
 		self._add_auditing_columns(None, {}, {})
 		self.columns_by_name = dict([(c['code'], c) for c in self.columns])
+		self.set_colors()
 
 	def get_nicename(self, name): # not touched
 		return ' '.join([x.capitalize() for x in name.split('_')])
+
+	def set_colors(self):
+		import qshot._compat.qgrid_compat as compat
+		compat.setColumnColors(self)
+
 
 import qshot.lib.helpers as h
 import qshot.ui.icons.qrc
