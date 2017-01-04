@@ -3,6 +3,7 @@ import datetime as dt
 from random import randint
 import pprint
 import warnings
+import traceback
 
 # ------------------------------------------------------------------------------
 # set sys.path
@@ -53,6 +54,34 @@ def timing(func):
 		return result
 	return wrapper
 
+LOG_TEXT = []
+def _log(text, level=None, prefix='', verbosity=0, start_time=None, spaces=0):
+	#if (level, text, verbosity, start_time) == (None,'',None,None):
+	#	text = prefix
+	#	prefix = ''
+	if not text:
+		print
+		return
+	level = level or 0
+	verbosity = verbosity or 0
+
+	tb = traceback.extract_stack()
+	line = tb[-2][1]
+	prefix = ('[%s] ' % prefix) if prefix else tb[-2][2]
+
+	if level <= verbosity:
+		if spaces:
+			spaces = ' '*spaces
+		else:
+			spaces = ''
+		if start_time:
+			LOG_TEXT.append(spaces + '{0}{1:>3}  {2:>5}: {3}'\
+			                .format(prefix, line, round(time.time()-start_time, 2), text))
+		else:
+			LOG_TEXT.append(spaces + '%s %s: %s' % (prefix, line, text))
+	print LOG_TEXT[-1]
+
+
 class Importer(object):
 	"""
 	**`project`**:
@@ -102,6 +131,7 @@ class Importer(object):
 
 		self.new_shots = []
 		self.all_shots = []
+		self.shots_deleted = []
 		self.new_versions = []
 		self.all_versions = []
 		self.changes = {}
@@ -144,12 +174,12 @@ class Importer(object):
 		for i, cut in enumerate(self.cuts):
 			# Create shots in db if they dont exist; update existing ones with data from edl
 			shot = self._create_or_update_shot(cut, overwrite_data)
-			version = create_version(self.APP,
-			                         self.project, self.sequence, shot,
-			                         cut, self._paths, self.dry_run,
-			                         self.changes[shot.code])
-			if not version.id:
-				self.new_versions.append(version)
+			# # # version = create_version(self.APP,
+			# # #                          self.project, self.sequence, shot,
+			# # #                          cut, self._paths, self.dry_run,
+			# # #                          self.changes[shot.code])
+			# # # if not version.id:
+			# # # 	self.new_versions.append(version)
 
 ##		for i, v in enumerate(self.new_versions):
 ##			v.code = 'animatic3'
@@ -161,34 +191,108 @@ class Importer(object):
 		else:
 			print 'dry_run is True. Nothing changed'
 
+		self.activities = self.save_activity()
+
 		# Save an Activity record to db, and pickle files.
-		# The ``result`` object can be html-printed in IPython
-		if not self.dry_run:
-			self.result = self.APP.get_changelist(self, dry_run = self.dry_run,
-			                                      shots_before = self._shots_before_changes_applied)
-			self.result.save_activity()
-			self.result.save_pickle()
+##		# The ``result`` object can be html-printed in IPython
+##		if not self.dry_run:
+##			self.result = self.APP.get_changelist(self, dry_run = self.dry_run,
+##			                                      shots_before = self._shots_before_changes_applied)
+##			self.result.save_activity()
+##			self.result.save_pickle()
+
 
 		if not dry_run and create_thumbnails:
 			self.create_thumbnails()
 
 
+	def save_activity(self):
+		#shot = self.importer.all_shots[0]
+		shots = dict((s.code,s) for s in self.all_shots)
+		seq = self.sequence
+		activities = []
+		data = {
+		    'edl': self.APP.paths.edl,
+		    'mov': self.APP.paths.movie,
+		    'canges': self.changes,
+		    'text': '\n'.join(LOG_TEXT)}
+
+		updated = [x for x in self.changes.values() if len(x)>1]
+		shots_created, shots_deleted = '',''
+		if self.new_shots:
+			shots_created = ', created %i shots' % len(self.new_shots))
+		if self.shots_deleted:
+			shots_deleted = ', removed %i shots' % len(self.shots_deleted))
+
+		text = "Updated %s shots%s%s - from '%s'" % (len(updated)-len(self.new_shots),
+		                                             shots_created,
+		                                             shots_deleted,
+		                                             self.APP.paths.edl)
+
+		seq_activity = Activity(code = ("Imported sequence '%s' into project '%s'"
+		                                % (seq.code, shot.projectname)),
+		                        name          = 'Import Shots',
+		                        project_id    = shot.project_id,
+		                        projectname   = shot.projectname,
+		                        entity_type   = 'Sequence',
+		                        entity_code   = seq.code,
+		                        entity_id     = seq.id,
+		                        sequence_id   = seq.id,
+		                        sequence_code = seq.code,
+		                        text          = text,
+		                        data          = self.data)
+		activities.append(seq_activity)
+
+		for shotname, changes in self.changes:
+			if len(changes) > 1:
+				data = {
+					'edl': self.APP.paths.edl,
+					'mov': self.APP.paths.movie,
+					'canges': self.changes[shotname],
+					'text': '\n'.join([x for x in LOG_TEXT if shotname in x])}
+				shot = shots[shotname]
+				shot_activity = Activity(code = ("Imported sequence '%s' into project '%s'"
+				                                 % (seq.code, shot.projectname)),
+				                         name          = 'Import Shots',
+				                         project_id    = shot.project_id,
+				                         projectname   = shot.projectname,
+				                         entity_type   = 'Shot',
+				                         entity_code   = shot.code,
+				                         entity_id     = shot.id,
+				                         shot_id       = shot.id,
+				                         shotname      = shot.code,
+				                         shot_code      = shot.code,
+				                         text = ("Imported %i shots from %s"
+				                                 % (len(self.data['new_shots']),
+				                                    self.data['paths']['edl'])),
+				                         data = self.data)
+				activities.append(shot_activity)
+
+		if not self.dry_run:
+			for ac in activities:
+				ac.add_to_session()
+			Activity.commit()
+		return activities
+
 	def _get_database_records(self, auto_create=False, print_=True):
 		if not self.sequence:
-			self.project = Project.find_one(Project.code==self._projectname)
+			self.project = Project.find_one(Project.code==self._projectname,
+			                                precommit=False)
 
 			sequences = Sequence.find(Sequence.project==self.project,
-			                          Sequence.code==self._seqname)
+			                          Sequence.code==self._seqname,
+			                          precommit=False)
 			if sequences:
 ##				if print_:
 ##					print 'Use existing sequence %s' % sequences[0]
 				self.sequence = sequences[0]
-				self.shots = Shot.find(Shot.sequence==self.sequence)
+				self.shots = Shot.find(Shot.sequence==self.sequence, precommit=False)
 				self.shots = dict((s.code,s) for s in self.shots)
 			else:
 				self.shots = {}
 				if auto_create:
-					self.sequence = Sequence(code=self._seqname, project=self.project)
+					self.sequence = Sequence(code=self._seqname,
+					                        project=self.project, precommit=False)
 					if not self.dry_run:
 						self.sequence.add_to_session()
 					if print_:
@@ -225,20 +329,26 @@ class Importer(object):
 		     'targetlist_orphans': {},
 		     'matches': {}}
 
-		for name, cut in cuts_by_name.items():
+		for name in sorted(cuts_by_name.keys()):
+			cut = cuts_by_name[name]
 			if name in self.shots.keys():
+				_log('Shot exists: %s' % name)
 				cut.CODE = name
 				self.shots[name].CUT = cut # not needed
 				cut.NEW = False
 				x['matches'][name] = {'cut': cut, 'shot': self.shots[name]}
 			else:
+				_log('Orphan cut: %s' % name)
 				x['sourcelist_orphans'][name] = cut
 				cut.CODE = name
 				cut.NEW = True
 
 		for s in self.shots.values():
 			if not hasattr(s, 'CUT') and s.status != 'omt':
-				s.status = 'omt'
+				_log('Orphan shot: %s' % name)
+				if not self.dry_run:
+					s.status = 'omt'
+				self.shots_deleted.append(s)
 				msg = ('<font color=red>  Remove <b>%s</b><br>' % (s.code))
 				self.messages[s.code] = msg
 				x['targetlist_orphans'][s.code] =  s
@@ -247,39 +357,53 @@ class Importer(object):
 
 	def _create_or_update_shot(self, cut, overwrite_data):
 		"""Create shots in db if they dont exist; update existing ones with data from edl"""
-		code = cut.CODE#clip_name[:13]
-##		print code, cut.edit_in.frame, cut.edit_out.frame
-
-		SHOT = self.shots.get(code)
+		code = cut.CODE
+		_log('')
+		shot = self.shots.get(code)
 		self.changes.setdefault(code, {})
-		if SHOT:
-##			print 'Use existing shot %s' % SHOT
+		if shot:
+##			print 'Use existing shot %s' % shot
+			_log(code + ' - updating existing shot')
 			self.changes[code]['create_shot'] = False
-			self.APP.set_shot_data(cut, SHOT)
+			# set_shot_data() is located on APP, not Importer. Kind'a stupid, but it
+			# makes overriding the method easier. We should probably move it back to
+			# Importer class, or have a separate data setter class. Also,
+			# _apply_cutdata_to_shot is still on Importer, so theres no rhyme or
+			# reason to this at all
+			changes = self.APP.set_shot_data(cut, shot, self.dry_run)
+			self.changes[code].update(changes)
 		else:
 			self.changes[code]['create_shot'] = True
-			SHOT = Shot()
-			self.APP.set_shot_data(cut, SHOT)
+			shot = Shot()
+			_log(code + ' - CREATE SHOT')
+			self.APP.set_shot_data(cut, shot)
 			if not self.dry_run:
-##				SHOT.project  = self.project
-##				SHOT.sequence = self.sequence
+##				shot.project  = self.project
+##				shot.sequence = self.sequence
 ##				if self._projectname=='knerten4':
-##					SHOT.title = '%s %s' % (cut.reel, cut.clip_name)
-##				SHOT.description = '\n'.join(cut.lines)
-				SHOT.add_to_session()
-			self.new_shots.append(SHOT)
-##			#msg = ('<font color=blue>  Create <b>%s</b> (%s frames)</font><br>' % (SHOT.code, SHOT.cut_duration))
+##					shot.title = '%s %s' % (cut.reel, cut.clip_name)
+##				shot.description = '\n'.join(cut.lines)
+				shot.add_to_session()
+			self.new_shots.append(shot)
+##			#msg = ('<font color=blue>  Create <b>%s</b> (%s frames)</font><br>' % (shot.code, shot.cut_duration))
 			if PRINT_CREATE_SHOT:
-				print 'Create %s' % SHOT
+				print 'Create %s' % shot
 
-		if not SHOT.id or overwrite_data:
-			update_data = self._apply_cutdata_to_shot(SHOT, cut, self.dry_run)
-			self.changes[code]['shot'] = update_data
-		self.all_shots.append(SHOT)
-		return SHOT
+		if not shot.id or overwrite_data:
+			changes = self._apply_cutdata_to_shot(shot, cut)
+			self.changes[code].update(changes)
+
+		if len(self.changes[code]) > 1:
+			if not shot.description and not self.dry_run:
+				_shot.description = '\n'.join(cut.lines)
+			changes['cut_text'] = '\n'.join(cut.lines)
+		else:
+			_log('No changes on ' + shot.code)
+		self.all_shots.append(shot)
+		return shot
 
 
-	def _apply_cutdata_to_shot(self, shot, cut, dry_run):
+	def _apply_cutdata_to_shot(self, shot, cut):
 		# not sure if cut_in/out should be same
 		if self._projectname=='knerten4':
 			change_values = {
@@ -293,23 +417,24 @@ class Importer(object):
 				'cut_out':  cut.edit_out.frame-1,
 				'edit_in':  cut.edit_in.frame,
 				'edit_out': cut.edit_out.frame-1}
-		changed = {}
-		changed['length'] =  [shot.cut_duration]
 
-		for k, new_value in change_values.items():
-			old_value = getattr(shot, k)
-			if old_value != new_value:
-				changed[k] = [old_value, new_value]
-				if not dry_run or shot.id is None:
-##					print('setattr',shot, k, new_value)
-					setattr(shot, k, new_value)
+		changes = {}
+		length = shot.cut_duration
+		#changed['length'] =  [shot.cut_duration]
 
-		if len(changed) == 1:
-			changed = {}
-		else:
-			changed['length'].append(shot.cut_out-shot.cut_in+1)
+		for key, new_value in change_values.items():
+			_update_attr(shot, key, new_value, self.dry_run, changes)
+##			old_value = getattr(shot, k)
+##			if old_value != new_value:
+##				changed[k] = [old_value, new_value]
+####				if not dry_run or shot.id is None:
+####				print('setattr',shot, k, new_value)
+##				setattr(shot, k, new_value)
+
+		if changes and not self.dry_run:
+			changes['length'] = (length, shot.cut_out-shot.cut_in+1)
 ##		print shot['code'], changed
-		return changed
+		return changes
 
 
 	def create_thumbnails(self, overwrite=False):
@@ -633,7 +758,7 @@ class ChangeList(object):
 		if not self.dry_run:
 			activity.add_to_session()
 			activity.commit()
-		self.activity = activity
+		self.activities = activity
 
 
 class _ChangePreview(sdict):
@@ -670,6 +795,8 @@ class _ChangePreview(sdict):
 		self.create_shots = edl.EditList(create_shots)._repr_html_()
 
 		self.get_edit_changes(shots, cuts)
+		self
+
 
 	def get_edit_changes(self, shots, cuts):
 		changes = {}
@@ -887,15 +1014,19 @@ class ImportEdlApp(object):
 		name = '%s_%s' % (shot['code'], movie.stem[7:]) # goddamn hack whore
 		return name
 
-	def set_shot_data(self, cut, shot): # plugin/hook
+	def set_shot_data(self, cut, shot, dry_run=False): # plugin/hook
+		# set_shot_data() is located on APP, not Importer. Kind'a stupid, but it
+		# makes overriding the method easier. We should probably move it back to
+		# Importer class, or have a separate data setter class. Also,
+		# _apply_cutdata_to_shot is still on Importer, so theres no rhyme or
+		# reason to this at all
+		changes = {}
 		imp = self.importer
-		#SHOT = Shot()
-		#if not imp.dry_run:
-		shot.code = cut.CODE
-		shot.status = 'rdy'
-		shot.project  = imp.project
-		shot.sequence = imp.sequence
-		shot.description = '\n'.join(cut.lines)
+		_update_attr(shot, 'code', cut.CODE, dry_run, changes)
+		#_update_attr(shot, 'status', 'rdy', changes)
+		_update_attr(shot, 'project', imp.project, dry_run, changes)
+		_update_attr(shot, 'sequence', imp.sequence, dry_run, changes)
+		return changes
 
 	# IPython pretty print methods
 
@@ -923,6 +1054,23 @@ class ImportEdlApp(object):
 		return self.cuts
 
 
+def _update_attr(entity, key, value, dry_run=False, changes=None):
+	"""
+	Esto es tán rematadamente erroneo. Alguien ha debido estar borracho
+	mientras editaba la animática"""
+	assert dry_run	in (None, True, False, 0, 1), TypeError('dry_run')
+	old_value = getattr(entity, key)
+	if old_value != value:
+		if not dry_run:
+			setattr(entity, key, value)
+		if changes is not None:
+			assert isinstance(changes, dict)
+			changes[key] = (old_value, value)
+			_log('%s - %s = %s > %s' % (entity.code, key, old_value, value), spaces=4)
+		return True
+	return False
+
+
 class KnertenImportApp(ImportEdlApp):
 	def get_shotname_from_cut(self, cut, seqname, num): # plugin/hook
 		imp = self.importer
@@ -939,18 +1087,10 @@ class KnertenImportApp(ImportEdlApp):
 
 
 class SolanImportApp(ImportEdlApp):
-	def get_shotname_from_cut(self, cut, seqname, num): # plugin/hook
-		imp = self.importer
-		shotnum = cut.lines[0].split(' ')[0][2:]
-		name = '%s %s %s' % (shotnum, cut.reel, cut.clip_name or '')
-		return name.strip().replace('.MOV','')
-
-	def get_versionname(self, project, sequence, shot, cut, paths, movie):
-		return shot['code'] + '_picturelock'
-
-	def set_shot_data(self, cut, shot): # plugin/hook
-		super(SolanImportApp, self).set_shot_data(cut, shot)
-		shot.title = '%s %s' % (cut.reel, cut.clip_name)
+	#def get_shotname_from_cut(self, cut, seqname, num): # plugin/hook
+	#def get_versionname(self, project, sequence, shot, cut, paths, movie):
+	#def set_shot_data(self, cut, shot): # plugin/hook
+	pass
 
 
 def _extract_shotdata(shots, strip_thumbnails=False):
@@ -982,7 +1122,7 @@ if __name__=='__main__':
 	}
 	app = SolanImportApp(**ARGS)
 	importer = app.import_sequence()
-	app.show_changes()
+	#app.show_changes()
 	#importer.analyze()
 	#importer.paths._repr_html_()
 	importer.execute(dry_run=True,
