@@ -158,6 +158,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		qshot.gui.misc.scan_versions(self.selected)
 
 
+	@qshot.catch_errors
 	def setup_path_actions(self):
 		self.__debug('')
 		d = self.first['sourcedata']

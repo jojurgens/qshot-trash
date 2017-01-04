@@ -8,6 +8,7 @@ def open_dir(entity_type, entity, projectpaths=None, callback=None):
 	if entity_type == 'Shot':
 		path = get_shotdir(entity, projectpaths)
 	if entity_type == 'Version':
+		# 33893s - merge with C:\qvisten_pipeline\qshot-dev\qshot\entities\shot\page\shot_actions.py
 		import qshot.projectpaths.version_path as vpath
 		path = vpath.get_path(entity).parent
 	if not path.exists():
@@ -30,10 +31,6 @@ def get_shotdir(shot, projectpaths=None):
 	else:
 		projectpaths = prp.ProjectPaths(shot['projectname'], shot['seqname'], shot['code'])
 		return projectpaths.get('shotdir')
-
-
-##def get_versiondir(version, *x, **xx):
-##	return Path(version['path_root'], version['path_base']).parent
 
 
 def export_webpage(what, entities):

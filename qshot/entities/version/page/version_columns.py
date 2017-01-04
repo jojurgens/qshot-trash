@@ -114,7 +114,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 		                                                               'columnGroup': 'Files'}),
 		    ('_render_passes', 'Render Passes',   'str',    False,    {'hidden': True, 'columnGroup': 'Files'}),
 		    ('_filetypes',     'File Types',      'str',    False,    {'hidden': True, 'columnGroup': 'Files'}),
-		    ('missing_frameranges', 'Missing',  'str',      DEV,    {'hidden': True, 'private': not DEV, 'columnGroup': 'Files'}),
+		    ('missing_frameranges', 'Missing',    'str',    DEV,      {'hidden': True, 'private': not DEV, 'columnGroup': 'Files'}),
 		    #('equal_length',  'Equal Length',    'str',    False,    {'hidden': True}),
 		    #('overshoot',     'Overshoot',       'str',    False,    {'hidden': True}),
 		    ('audio_offset',   '',                'int',    True,     {'wordwrap': True, 'hidden': True}),

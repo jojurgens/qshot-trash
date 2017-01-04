@@ -41,7 +41,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                           'columnGroup': 'Auditing'}),
 
 
-			('projectname',    'Project',   'str',      False,  {'hidden': True,
+			('projectname',    'Project',   'str',     DEV,     {'hidden': True,
 		                                                         'columnGroup': 'Main',
 		                                                         'private': 'qshot-dev' not in __file__}),
 		    ('seqname',        'Sequence',  'str',      DEV,    {'hidden': True,
@@ -569,6 +569,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			i += 1
 			width = 66
 			if (self.projectname=='knutsen' and step=='block')\
+			   or (self.projectname=='knerten4' and step in ['animatic', 'editorial', 'shoot',])\
 			   or step in ('xsheet','convert','editorial'):
 				width = 25
 
