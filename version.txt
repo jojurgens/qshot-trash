@@ -9,6 +9,10 @@ released:2016-11-07
 ========
 
 **Hotfixes:*
+* Add cache_anim to Elias seq tasks
+* Broke the goddamn task cells - task.get('link_type') == 'Sequence'
+* Unicode print error
+* Solan seq editorial status
 * AssetContextMenu set empty string, not NULL when clearing
 * Angel's bug on Carlos' window
 * Fixed open Version folder commands

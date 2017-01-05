@@ -33,6 +33,7 @@ class Config(DictMixin):
             'format':          'proxy',
             'play_audio':      True,
             'rvpush':          'set',
+            'skip_omit':       False,
 	        'audio_offset':     0,
 	        'take_version':     '1k',
 	        'matte':            (None,None),
@@ -211,6 +212,8 @@ class Config(DictMixin):
 		self.playback.setdefault('play_audio', True)
 		self.playback.pop('audio', None)
 		self.playback['quicktime'].setdefault('play_audio', True)
+		self.playback['play_with'] = 'rv'
+
 
 
 	def save(self):
