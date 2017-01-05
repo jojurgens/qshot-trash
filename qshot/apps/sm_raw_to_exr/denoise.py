@@ -243,7 +243,7 @@ def _get_frameranges(take, paths):
 
 
 def submit(take, nuke=True, rvio=True, qshot=True, exposures=None, five_k=False):
-	take = _qshot._entity_dict(take)
+	take = _qshot.compatibility.entity_dict(take)
 	if not exposures:
 		if take['exposures']:
 			exposures = [x+1 for x in range(take['exposures'])]

@@ -242,7 +242,7 @@ def submit_denoise(takes, five_k=False, force=False):
 def open_shot_folder(parent, takes):
 	from qshot import Path
 	from qshot.qt import QtGui
-	take = qshot._entity_dict(takes[0])
+	take = qshot.compatibility.entity_dict(takes[0])
 	paths = dragpaths.get_paths(**take)
 
 	path = Path(paths['shot_dir'])

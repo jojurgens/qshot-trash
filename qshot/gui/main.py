@@ -935,7 +935,7 @@ class PageLoader(object):
 
 	def reloadPage(self):
 		self._log.debug('')
-		self.w.pages.currentPage().GRID.reload()
+		self.w.pages.currentPage().reloadGrid()
 
 
 	def setDirtyPage(self, page_type, projectname):

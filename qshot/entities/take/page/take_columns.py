@@ -144,7 +144,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('length_xsheet',           colnames['length'], 'int',      DEV,    {'columnGroup': 'Editorial'}),
 
 		    ('length_real',             'Files on Disk',    'int',      DEV,    {'columnGroup': 'Editorial', 'private': K4}),
-		    ('Shot>cut_duration',       'Shot Length',      'int',      False,  {'hidden': K4, , 'columnGroup': 'Editorial'}),
+		    ('Shot>cut_duration',       'Shot Length',      'int',      False,  {'hidden': K4,  'columnGroup': 'Editorial'}),
 
 		    ('head',                    'Head In',          'int',      False,  {'hidden': True,  'columnGroup': 'Editorial', 'private': K4}),
 		    ('cut_in',                  'Shot In',          'int',      False,  {'hidden': not K4,    'columnGroup': 'Editorial', 'cellClass': qgrid_entities.IntCell}),

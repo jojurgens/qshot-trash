@@ -525,7 +525,8 @@ def CurrentStepDelegate__paint(self, painter, option, index):
 	self.paintBackground(painter, option, index, cell._columnConfig)
 
 	DRAW_CENTERED = True
-
+	rect = option.rect
+	x, y, w, h = rect.x(), rect.y(), rect.width(), rect.height()
 	if step:
 		draw_progress_bar(painter, step, progress, x, y+16, w, 2)
 

@@ -302,7 +302,7 @@ def set_take_main(take):
 
 def _resolve_things(takedata, vrb, st):
 	# Get project and shot from database
-	takedata = qshot._entity_dict(takedata)
+	takedata = qshot.compatibility.entity_dict(takedata)
 	try:
 		import qshot.sql.model as m
 		project = takedata.project

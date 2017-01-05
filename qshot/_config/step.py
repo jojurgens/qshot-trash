@@ -131,10 +131,11 @@ class Steps3(_Steps):
 		self['Asset'] = odict()
 		self['Shot'] = odict()
 		self['Sequence'] = odict()
+		self['Take'] = odict()
 		self['_all'] = odict()
 		#self['Take'] = odict()
 
-		for entity_type in ('Asset', 'Sequence', 'Shot'):#, 'Take'):
+		for entity_type in ('Asset', 'Sequence', 'Shot', 'Take'):#, 'Take'):
 			# Set the sort order on all steps, so that they'll sort chronologically.
 			# # this depends on how they're listed in CONFIG.tasks['all']['steps']['Shot'] etc
 			# Todo: How to handle project specific steps
@@ -181,7 +182,7 @@ class Steps3(_Steps):
 					steps_cleaned.append(unknown_step)
 			else:
 				code = entry
-				st = self[entity_type].get(code)
+				st = self[entity_type].get(code, None)
 				if st:
 					steps_cleaned.append(st)
 				else:
