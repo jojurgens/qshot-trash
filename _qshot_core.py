@@ -1227,8 +1227,11 @@ def show_splashscreen(filename='qshot_2.6.5.jpg'):
 def _show_splashscreen(filename):
 	QtCore, QtGui, Qt, qapp = _init_qt()
 	SPLASH = None
-	splash_pix_path = r'%s\splashscreens\%s' % (os.path.dirname(__file__), filename)
-	print os.path.exists(splash_pix_path), splash_pix_path
+	if '\\' in filename	or '/' not in filename:
+		splash_pix_path = filename
+	else:
+		splash_pix_path = r'%s\splashscreens\%s' % (os.path.dirname(__file__), filename)
+	#print os.path.exists(splash_pix_path), splash_pix_path
 
 	splash_pix = QtGui.QPixmap(splash_pix_path)
 	SPLASH = QtGui.QSplashScreen(splash_pix)

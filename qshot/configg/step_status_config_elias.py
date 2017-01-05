@@ -40,7 +40,7 @@ ELIAS_PIPELINE_STEPS = _(
                           'setdress',
                           'rig'),
               Shot     = ('animatic',
-                          'editorial',                          
+                          'editorial',
                           'layout',
                           'block',
                           'anim',
