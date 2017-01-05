@@ -360,9 +360,19 @@ class Importer(object):
 
 
 	def _match_cuts_to_shots(self):# match_by='code'):
-		cuts_by_name = dict((x.clip_name[:13],x) for x in self.cuts)
-		if len(cuts_by_name) != len(self.cuts):
-			raise Exception('duplicate names in edl')
+		cuts_by_name = {}
+		dupes = []
+		for c in self.cuts:
+			name = c.clip_name[:13]
+			#cuts_by_names.setdefault(name,[])
+			if name in cuts_by_name:
+				dupes.append(name)
+			else:
+				cuts_by_name[name] = c
+
+		if dupes:
+			raise Exception('Duplicate names in edl: %s' % ', '.join(dupes))
+
 		x = {'sourcelist_orphans': {},
 		     'targetlist_orphans': {},
 		     'matches': {}}
@@ -507,6 +517,7 @@ def create_version(app, project, sequence, shot, cut, paths, dry_run, changes):
 	# todo: Check if version exists
 	movie = Path(paths['movie'])
 	version_code = app.get_versionname(project, sequence, shot, cut, paths, movie)
+	version_code.replace('_v001','')
 	#version_code = '%s_%s' % (shot['code'], movie.stem[7:]) # goddamn hack whore
 	version = None
 	if shot.versions:
@@ -520,7 +531,7 @@ def create_version(app, project, sequence, shot, cut, paths, dry_run, changes):
 		                  project = project,
 		                  sequence = sequence,
 		                  shot = shot,
-		                  layer = 'movie',
+		                  layer = 'animatic4',
 		                  oldest = paths['date_movie'],
 		                  newest = paths['date_movie'],
 		                  master = True)
@@ -533,7 +544,7 @@ def create_version(app, project, sequence, shot, cut, paths, dry_run, changes):
 
 	filetype = Path(paths['movie']).ext
 	version_args = dict(code          = version_code,
-	                    name          = 'animatic4_v001', # knerten4 hack - or maybe always source movie
+	                    name          = 'animatic4', # knerten4 hack - or maybe always source movie
 	                    source_in     = cut.edit_in.frame,
 	                    source_out    = cut.edit_out.frame-1,
 	                    length        = cut.edit_length,
@@ -1150,7 +1161,7 @@ def _extract_shotdata(shots, strip_thumbnails=False):
 	return pickleshots
 
 if __name__=='__main__':
-	SEQNAME = 'q001.0'
+	SEQNAME = 'q011.0'
 	ARGS = {
 	    'project':          'solan3',
 	    'sequence':         SEQNAME,
