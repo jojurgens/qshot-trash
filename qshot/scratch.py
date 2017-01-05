@@ -618,23 +618,24 @@ def load_takes(self, projectname, filters, step, load_id):
 
 	result_takes = api.fancyfind('Take', filters, load_id = load_id)
 
-	for take in result_takes.data:
-		#for s in t['shots']:
-		take['_thumbnail'] = 'deferred'
-		#take['version_latest'] = 'deferred_load'
-		if take.get('shots'):
-			shoot_task = [t for t in take['shots'][0]['tasks'] \
-						  if t['step'] == 'shoot']
-			if shoot_task:
-				take['Shoot Status'] = shoot_task[0]['status']
-				for k in ('id seqname title tagstr '
-						  'shoot_week location cut_duration '
-						  'sm_camera sm_moco sm_mattepaint sm_vfx '
-						  'vfx_chromakey vfx_mattepainting vfx_setextension '
-						  'vfx_rigremoval vfx_tracking vfx_cg vfx_roto '
-						  'vfx_prep vfx_comp').split(' '):
-					if k in take['shots'][0]:
-						take['Shot>'+k] = take['shots'][0][k]
+	if projectname != 'knerten4': # hack to show custom thumbnails
+		for take in result_takes.data:
+			#for s in t['shots']:
+			take['_thumbnail'] = 'deferred'
+			#take['version_latest'] = 'deferred_load'
+			if take.get('shots'):
+				shoot_task = [t for t in take['shots'][0]['tasks'] \
+					          if t['step'] == 'shoot']
+				if shoot_task:
+					take['Shoot Status'] = shoot_task[0]['status']
+					for k in ('id seqname title tagstr '
+						      'shoot_week location cut_duration '
+						      'sm_camera sm_moco sm_mattepaint sm_vfx '
+						      'vfx_chromakey vfx_mattepainting vfx_setextension '
+						      'vfx_rigremoval vfx_tracking vfx_cg vfx_roto '
+						      'vfx_prep vfx_comp').split(' '):
+						if k in take['shots'][0]:
+							take['Shot>'+k] = take['shots'][0][k]
 
 	__tm_load_shot = time.time()
 	self._afterLoad(result_takes.data,
