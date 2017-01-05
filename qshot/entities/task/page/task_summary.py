@@ -113,7 +113,7 @@ class TaskSummaryCell(_base_classes._base_TaskSummaryCell):
 
 		if task['status'] == 'wtg': # dbconfig
 			# This is so stupid and should be configgable
-			if task['link_type'] == 'Sequence':
+			if task.get('link_type') == 'Sequence':
 				status_icon = self.get_icon(task['status'],
 					                        iconOnly_ohButWhy__bugfix_blahhrgg=True)
 				self.PIXMAP(status_icon)
