@@ -61,11 +61,9 @@ class GridLoader(object):
 	         loadObject=None):
 		self._loadlog("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		#print("%s.load() - caller: %s" % (self.__class__.__name__, caller))
-		caller += 'Grid.load >'
-		if load_secret:
-			load_secret # 3.0 only
-		if loadObject:
-			loadObject # 3.0 only
+		caller += 'Grid.load >' # deprecate
+		if load_secret: load_secret # 3.0 only - deprecate
+		if loadObject: loadObject # 3.0 only - deprecate
 
 		if SPLASH.VISIBLE:
 			SPLASH.showMessage('Loading data', True)
@@ -86,33 +84,14 @@ class GridLoader(object):
 		else:
 			self._current_filters = filters
 
-		# 2.6.6
-		# why the hell did this suddenly happen 2016-01-13
-		##if isinstance(filters, dict):
-		##	warnings.warn("FilterError('uid')")
+##		# 2.6.6
+##		# why the hell did this suddenly happen 2016-01-13
+##		if isinstance(filters, dict):
+##			warnings.warn("FilterError('uid')")
 		if filters  and filters == {'custom_search_filter': False,
 		                            'text_search': u''}:
 			raise qshot.FilterError('self.DADDY.clear')
-			self.DADDY.clear()
-
-		# SEQ TASKS 2.6.5
-		"""
-			if self.page_type == 'Sequence':
-				seq_has_tasks = self.APP.dbconfig.get_projects_with('sequence_has_tasks', True)
-				if self.projectname in seq_has_tasks: # dbconfig
-					# bug 8986: Sequence task query is very slow if the sequences have no tasks! 2014-05-02
-					entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])#, 'versions'
-				else:
-					entity_list2 = self.GET_FUCKSHIT(filters)
-		"""
-		# 2.6.6
-		"""
-			seq_has_tasks = self.APP.dbconfig.get_projects_with('sequence_has_tasks', True)
-			if self.projectname in seq_has_tasks: # dbconfig
-				# bug 8986: Sequence task query is very slow if the sequences have no tasks! 2014-05-02
-				entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])#, 'versions'
-		"""
-
+##			self.DADDY.clear()
 
 		# Save current row selection and clear grid and subtabs
 		self._beforeLoad(clear=clear,
@@ -125,12 +104,16 @@ class GridLoader(object):
 			warnings.warn('load: filters=qshot.NO_VALUE')
 			raise qshot.FilterError('load: filters=qshot.NO_VALUE')
 
-		if self.pageType in ('Asset', 'Shot'): # , 'Sequence'
-			if not filters\
-			   or (sorted(filters.keys()) == ['text_search', 'uid'] and not filters['text_search'])\
-			   or filters.keys() == ['uid']:
-				self.CONTROLLER.clear()
+		if self.pageType in ('Asset', 'Shot', 'Sequence'): # , 'Sequence'
+			if self.pageType in ('Asset', 'Shot')\
+			   and (not filters\
+			        or (sorted(filters.keys()) == ['text_search', 'uid'] and not filters['text_search'])\
+			        or filters.keys() == ['uid']):
+				# No filters, so clear grid and subtabs. Sequence page doesnt
+				# currently have filters, so only if page is Asset/Shot
+				self.DADDY.clear()
 				return
+
 			self._loadProgressively(self.pageType, filters,
 			                        emit_selection_changed = emit_selection_changed,
 			                        # 3.0:
@@ -344,7 +327,7 @@ class GridLoader(object):
 		Tasks are USUALLY loaded after main entity data, but if user is
 		sorting or grouping by a task column, we need it right away"""
 		#grouping, sorting = self.parent.CONTROLLER.grouping(), "parent.CONTROLLER.sorting()"
-
+		# seq_has_tasks = self.APP.dbconfig.get_projects_with('sequence_has_tasks', True)
 		import qshot.configg.step_status_config as cnf
 		if self.projectname in cnf.NO_TASKS:
 			return None
