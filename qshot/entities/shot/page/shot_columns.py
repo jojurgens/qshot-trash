@@ -30,7 +30,9 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		self.projectname = projectname
 		SOLAN2  = projectname == 'solan2'
 		SM = 'solan' in projectname or 'hakkebakke' in projectname
-
+		_audit_column = {'hidden': True,
+		                 'textColor': Color2('grey'),
+		                 'columnGroup': 'Auditing'}
 		self._columns_config = [
 			('hack',          '.',         'str',      False,   {'width':15, 'hidden':True, 'private':True}),
 			FilmStripColumn(gridConfig=gridConfig, width=128),
@@ -41,17 +43,12 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                           'columnGroup': 'Auditing'}),
 
 
-			('projectname',    'Project',   'str',     DEV,     {'hidden': True,
-		                                                         'columnGroup': 'Main',
-		                                                         'private': 'qshot-dev' not in __file__}),
+			('projectname',    'Project',   'str',     DEV,     _audit_column),
+			('sequence_id',    '',          'int',      DEV,    _audit_column),
+			('project_id',     '',          'int',      DEV,    _audit_column),
+		    ('_thumbnail',     'Thumbnail Text','str',  True,   _audit_column),
 		    ('seqname',        'Sequence',  'str',      DEV,    {'hidden': True,
 		                                                         'columnGroup': 'Main'}),
-			('sequence_id',    '',          'int',      DEV,    {'hidden': True,
-		                                                         'textColor': Color2('grey'),
-				                                                 'columnGroup': 'Auditing'}),
-			('project_id',     '',          'int',      DEV,    {'hidden': True,
-				                                                 'textColor': Color2('grey'),
-				                                                 'columnGroup': 'Auditing'}),
 		    ('shotgroup_id',   '',          'id',       True,   {'hidden': True}),
 			('scenename',      'Scene',     'str',      True,   {'hidden': not _MAYA,
 		                                                         'wordwrap': WORDWRAP,
@@ -59,11 +56,11 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'columnGroup': 'Main'}),
 
 
-			('code',          'Name',      'str',       SM,  {'wordwrap': False,
-		                                                      'cellDelegateClass': qgrid.EntityCodeDelegate,
-		                                                      'multiEdit': False,
-		                                                      'font': {'bold': True},
-		                                                      'columnGroup': 'Main'}),
+			('code',          'Name',      'str',       SM,    {'wordwrap': False,
+		                                                        'cellDelegateClass': qgrid.EntityCodeDelegate,
+		                                                        'multiEdit': False,
+		                                                        'font': {'bold': True},
+		                                                        'columnGroup': 'Main'}),
 
 			('title',          '',         'str',      True,    {'hidden': not SM and projectname not in ('kongsberg_uae','odd','elias','dbconfig'),
 		                                                         'wordwrap': WORDWRAP,
@@ -79,11 +76,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('location',       'Location',       'str',      True,    {'hidden': SM,
 		                                                               'private': SM,
 		                                                               'multiEdit': True}),
-
-
-##			('priority',       '',         'int',      edit   , {'hidden': projectname!='STOPMOTION_animatic2',
-##				                                                 'cellDelegateClass': PriorityColorDelegate}),
-
 		    ('cut_duration',  'Frames',    'int',      True,    {'align': 'right',
 		                                                         'columnGroup': 'Editorial'}),
 			('seconds',       'Seconds',   'str',      False,   {'hidden': True,
@@ -125,16 +117,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##		                                                         'cellDelegateClass': shot_cell.PlayInOutDelegate,
 		                                                         'columnGroup': 'Editorial',
 		                                                         'private': not SM}),
-##			('cut_order',     '',           'int',     True   , {'hidden': True,
-##		                                                         'columnGroup': 'Editorial'}),
-
-# Only used on Solan 2, probably deprecate
-##			('cut_data',       '',          'str',     True,    {'hidden': True,
-##		                                                         'private': not SOLAN2,
-##		                                                         'html': True,
-##		                                                         'wordwrap': True,
-##		                                                         'cellClass': shot_cell.CutDataCell,
-##		                                                         'columnGroup': 'Editorial'}),
 		    ('rotate',        '',              'int',  True,    {'hidden': True,
 		                                                         'private': not SM,
 		                                                         'cellClass': qgrid.HideZeroCell,
@@ -142,9 +124,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('splitscreen',   '',              'str',  True,    {'hidden': True,
 		                                                         'private': not SOLAN2,
 		                                                         'columnGroup': 'Editorial'}),
-##			('fps',           '',          'int',      False,   {'align': 'right',
-##		                                                         'hidden': True,
-##		                                                         'columnGroup': 'Editorial'}),
 		    ('audio',         '',         'str',       True,    {'wordwrap': 1,
 		                                                         'hidden':True,
 		                                                         'showTooltip': True,
@@ -152,36 +131,11 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('audio_offset',  '',         'int',       True,    {'hidden':True,
 		                                                         'columnGroup': 'Editorial'}),
 
-# Only used on Solan 2, probably deprecate
-##		    ('xsheet_audio_offset','',    'int',       True,    {'hidden':True,
-##		                                                         'columnGroup': 'Editorial'}),
-##
-##		    ('xsheet_created', '',        'datetime',  True,    {'wordwrap': False,
-##		                                                         #'cellClass':prdate.TaskDateCell2,
-##		                                                         'tooltip': ('Goddamn cocksucker'),
-##		                                                         'hidden': True,
-##		                                                         'private': not SM,
-##		                                                         'columnGroup': 'Editorial',
-##		                                                         'width':80}),
-##		    ('audio_created',  '',        'datetime', True,     {'wordwrap': False,
-##		                                                         #'cellClass':prdate.TaskDateCell2,
-##		                                                         'tooltip': ('Goddamn cocksucker'),
-##		                                                         'hidden': True,
-##		                                                         'private': not SM,
-##		                                                         'columnGroup': 'Editorial',
-##		                                                         'width':80}),
-
-##			('screenplay',      '',         'str',     edit,    {'private': projectname != 'elias',
-##		                                                         'width':250,
-##		                                                         'lineBreaks': True,
-##		                                                         'showTooltip': True}),
-
 		    ('description',    '',         'str',      edit   , {'hidden': projectname not in ('bug_buck_bunny','sintel',
 		                                                                                       'knerten_02','dmt','elias','dbconfig'),
 		                                                         'lineBreaks': True,
 		                                                         'width':50,
 		                                                         'showTooltip': True}),
-##		    ('int_ext',        'Int Ext',  'str',      True,    {'hidden': True}),
 			('time_of_day',    'Time of Day','str',    True   , {'hidden': not SM and projectname not in ('elias','dbconfig'),
 		                                                         'cellDelegateClass': qgrid_cells.TimeOfDayDelegate,
 		                                                         'wordwrap':  False,
@@ -189,37 +143,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    version_columns.VersionColumn('version_latest',
 		                                  'Latest Version',
 		                                  gridConfig=gridConfig),
-
-##		    # project specific: solan2
-##		    qgrid.StatusColumn(code='sm_crop',
-##		                       nicename='Offline',
-##		                       gridConfig=gridConfig,
-##		                       columnGroup='Offline',
-##		                       hidden = not SOLAN2,
-##		                       progressBar=False),
-
-##		    ('lut',           '',              'str',   True,   {'hidden':  not SM,
-##		                                                         'private': not SM,
-##		                                                         'columnGroup': 'Vfx'}),
-##		    ('sm_anim2',     'Anim 2',         'bool',  True,   {'hidden':  True,
-##		                                                         'private': not SOLAN2,
-##		                                                         'columnGroup': 'Offline'}),
-##		    ('sm_take_count','Take Count',     'int',   True,   {'hidden':  True,
-##		                                                         'private': not SOLAN2,
-##		                                                         'columnGroup': 'Offline'}),
-##		    ('sm_exposures',  'Exposures',     'int',  True,    {'hidden':  True,
-##		                                                         'private': not SOLAN2,
-##		                                                         'columnGroup': 'Offline'}),
-
-
-			#('Version>movie_path',  'Movie',   'bool', False, {'hidden': True,
-		    #                                                   'columnGroup': 'Ver data'}),
-
-
-		    #('ignore',  '',  'bool',  True,    {'hidden':True,
-		    #                                   'columnGroup': 'Editorial'}),
-##		    version_columns.VersionErrorsColumn('version_errors',  'Render Errors', hidden=True, gridConfig=gridConfig),
-		]
+			]
 		if CONFIG.VERSIONS_IN_SHOTLIST:
 			import qshot.entities.version.page.version_cell as version_cell2
 			grey = Color2('#BAA793')
@@ -740,3 +664,64 @@ if __name__=='__main__':
 	cols = ColumnConfig()
 	print [c['code'] for c in cols.columns_by_name]
 
+
+##			('priority',       '',         'int',      edit   , {'hidden': projectname!='STOPMOTION_animatic2',
+##				                                                 'cellDelegateClass': PriorityColorDelegate}),
+##			('fps',           '',          'int',      False,   {'align': 'right',
+##		                                                         'hidden': True,
+##		                                                         'columnGroup': 'Editorial'}),
+##		    ('int_ext',        'Int Ext',  'str',      True,    {'hidden': True}),
+
+##			('cut_order',     '',           'int',     True   , {'hidden': True,
+##		                                                         'columnGroup': 'Editorial'}),
+
+# Only used on Solan 2, probably deprecate
+##			('cut_data',       '',          'str',     True,    {'hidden': True,
+##		                                                         'private': not SOLAN2,
+##		                                                         'html': True,
+##		                                                         'wordwrap': True,
+##		                                                         'cellClass': shot_cell.CutDataCell,
+##		                                                         'columnGroup': 'Editorial'}),
+
+# Only used on Solan 2, probably deprecate
+##		    ('xsheet_audio_offset','',    'int',       True,    {'hidden':True,
+##		                                                         'columnGroup': 'Editorial'}),
+##
+##		    ('xsheet_created', '',        'datetime',  True,    {'wordwrap': False,
+##		                                                         #'cellClass':prdate.TaskDateCell2,
+##		                                                         'tooltip': ('Goddamn cocksucker'),
+##		                                                         'hidden': True,
+##		                                                         'private': not SM,
+##		                                                         'columnGroup': 'Editorial',
+##		                                                         'width':80}),
+##		    ('audio_created',  '',        'datetime', True,     {'wordwrap': False,
+##		                                                         #'cellClass':prdate.TaskDateCell2,
+##		                                                         'tooltip': ('Goddamn cocksucker'),
+##		                                                         'hidden': True,
+##		                                                         'private': not SM,
+##		                                                         'columnGroup': 'Editorial',
+##		                                                         'width':80}),
+
+##			('screenplay',      '',         'str',     edit,    {'private': projectname != 'elias',
+##		                                                         'width':250,
+##		                                                         'lineBreaks': True,
+##		                                                         'showTooltip': True}),
+
+##		    ('lut',           '',              'str',   True,   {'hidden':  not SM,
+##		                                                         'private': not SM,
+##		                                                         'columnGroup': 'Vfx'}),
+##		    ('sm_take_count','Take Count',     'int',   True,   {'hidden':  True,
+##		                                                         'private': not SOLAN2,
+##		                                                         'columnGroup': 'Offline'}),
+##		    ('sm_exposures',  'Exposures',     'int',  True,    {'hidden':  True,
+##		                                                         'private': not SOLAN2,
+##		                                                         'columnGroup': 'Offline'}),
+
+
+			#('Version>movie_path',  'Movie',   'bool', False, {'hidden': True,
+		    #                                                   'columnGroup': 'Ver data'}),
+
+
+		    #('ignore',  '',  'bool',  True,    {'hidden':True,
+		    #                                   'columnGroup': 'Editorial'}),
+##		    version_columns.VersionErrorsColumn('version_errors',  'Render Errors', hidden=True, gridConfig=gridConfig),

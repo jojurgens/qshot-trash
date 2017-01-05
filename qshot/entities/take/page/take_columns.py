@@ -9,6 +9,7 @@ import qshot.entities.qgrid as qgrid
 import qshot.entities.prettydate as prdate
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 from qshot.entities.version.column import VersionErrorsColumn, EntityCell, VersionMasterDelegate
+from qshot.qt.color import Color2
 import qshot.gui.tagEditor2 as tagEditor
 
 import qshot.entities.version.column as version_column
@@ -16,7 +17,6 @@ import qshot.entities.task.page.task_cell as task_cell
 import qshot.qgrid.delegates
 
 
-from qshot.qt.color import Color2
 class TakeColorDelegate(qshot.qgrid.delegates.BaseDelegate):
 	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
 		data = data or index.internalPointer().itemData[index.column()]
@@ -62,13 +62,20 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    'descr':   'Take Comments' if K4 else 'Description',
 		    'comment': 'Shot Comments' if K4 else 'Comments',
 		    }
-
+		_audit_column = {'hidden': True,
+		                 'textColor': Color2('grey'),
+		                 'columnGroup': 'Auditing'}
 
 		self._columns_config = [
 		    #('hack',          '.',         'str',         False, {'width':15, 'hidden':True, 'private':True}),
 		    FilmStripColumn(gridConfig=gridConfig, width=128),
 		    ('id',            '',         'id',          False, {'hidden': True}),
-		    ('sg',            'Shotgun Id',  'id',          False, {'hidden': True}),
+		    #('sg',            'Shotgun Id',  'id',          False, {'hidden': True}),
+
+			('projectname',    'Project',   'str',      DEV, _audit_column),
+			('sequence_id',    '',          'int',      DEV, _audit_column),
+			('project_id',     '',          'int',      DEV, _audit_column),
+		    ('_thumbnail',     'Thumbnail Text','str',  True,  _audit_column),
 
 		    qgrid.StatusColumn(name='Shoot Status',
 		                       nicename='Shoot Status',
