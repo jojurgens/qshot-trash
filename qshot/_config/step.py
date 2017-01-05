@@ -118,7 +118,7 @@ class Steps3(Steps):
 		self['_all'] = odict()
 		#self['Take'] = odict()
 
-		for entity_type in ('Asset', 'Sequence', 'Shot'):#, 'Take'):
+		for entity_type in ('Asset', 'Sequence', 'Shot'):
 			# Set the sort order on all steps, so that they'll sort chronologically.
 			# # this depends on how they're listed in CONFIG.tasks['all']['steps']['Shot'] etc
 			# Todo: How to handle project specific steps
@@ -164,7 +164,7 @@ class Steps3(Steps):
 			return []
 
 
-		if playable and projectcode=='knerten4':
+		if playable and projectcode=='knerten4' and entity_type=='Shot':
 			# refactoring so that we can have playable steps completely separate from pipeline steps
 			playable_steps = CONFIG.playable_steps_2[projectcode]
 			steps = _map_steps(playable_steps, self, entity_type)
@@ -186,7 +186,7 @@ class Steps3(Steps):
 				return []
 			steps = self[entity_type].values()
 
-		if playable:
+		if playable and entity_type=='Shot':
 			if projectcode in CONFIG.playable_steps_2:
 				return [s for s in steps if s.code in CONFIG.playable_steps_2[projectcode]]
 			return [s for s in steps if s.code in CONFIG.playable_steps]
