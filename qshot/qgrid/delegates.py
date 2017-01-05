@@ -352,7 +352,8 @@ class SpinBoxDelegate(BaseDelegate):
 
 	def createEditor(self, parent, option, index):
 		if not self.editable:
-			return
+			# Create a none-editable text editor so that user can copy the contents
+			return super(SpinBoxDelegate, self).createEditor(parent, option, index)
 		if index.internalPointer().isGroupingRow:
 			return
 

@@ -9,6 +9,31 @@ released:2016-11-07
 2.6.5
 ========
 
+**Hotfixes:*
+* Add cache_anim to Elias seq tasks
+* Broke the goddamn task cells - task.get('link_type') == 'Sequence'
+* Unicode print error
+* Solan seq editorial status
+* AssetContextMenu set empty string, not NULL when clearing
+* Angel's bug on Carlos' window
+* Fixed open Version folder commands
+* Angel's width fix
+* API tetxsearch - dont forget % in LIKE queries
+* Angel colors, time of day filter
+* Version paths
+  - Qgrid: added path_2 column; columnGroups, lots of private columns
+  - Explorer use refactored version path; show common ancestor on multiple selection
+  - reader inject refactored version path (projectpaths.version_path.get_path())
+  - Downported api.version.get_path() to projectpaths/version_path.py
+* Frode still works at Qvisten
+* Old projects in ProjectMenu (solan odd hakkebakke)
+* Todor's Solan playback bug (user version in/out)
+* BugReport: Connect to Gmail in thread, show QDialog, not popup
+* Playback whole range/handles on ALL projects; separate head/tail
+* Show cache_anim task
+
+--------------------------------------------------------------------------------
+
 * Singleclick checkboxes
 * Funky CarlosWindow - annotated thumbnails
 * TinyBoard works with Solan 3 - updated weeks schedule

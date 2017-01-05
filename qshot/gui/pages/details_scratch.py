@@ -525,3 +525,16 @@ def setFontSize(self, x=''):
 		if size:
 			self.gui.mainFrame_left.setStyleSheet('font-size:%ipx' % size)
 		cnf['panelFontSize'][self.projectname] = size
+
+
+def AngelsQuickFix(mainWidnow):
+	text, ok = QtGui.QInputDialog.getText(mainWidnow, 'Ayudar a los pobres y humildes emigran gallego',
+                                          'Enter desired width. Default is 650.                                                                        .')
+	if ok:
+		w = int(text)
+		p = mainWidnow.page()
+		p.tab_details.gui.mainFrame_left.setFixedWidth(w)
+		if w < 650:
+			p.tab_details.gui.left_scrollArea.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOn)
+		else:
+			p.tab_details.gui.left_scrollArea.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)

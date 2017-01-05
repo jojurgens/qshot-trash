@@ -426,8 +426,10 @@ class Controller(QtCore.QObject):
 		return self.viewManager.currentView.getSelectedItems()
 
 	def selectedData(self):
+		# doesnt work w grouping
 		return [x._sourceData_
-		        for x in self.viewManager.currentView.getSelectedItems()]
+		        for x in self.viewManager.currentView.getSelectedItems()
+		        if not x.isGroupingRow]
 
 	def __views(): pass
 

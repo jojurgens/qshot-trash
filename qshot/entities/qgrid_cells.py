@@ -1,7 +1,7 @@
 import qshot
 from qshot.qt import QtGui, Qt
 import qshot.icons2 as qicons
-import qshot.qgrid.delegates as qgrid_delegates
+import qshot.qgrid2.delegates as qgrid_delegates
 
 
 class AssetCheckBoxDelegate(qgrid_delegates.CheckBoxDelegate):
@@ -80,7 +80,7 @@ class TimeOfDayDelegate(qgrid_delegates.BaseDelegate):
 		painter.restore()
 
 
-class _SeqColorDelegate(qshot.qgrid.delegates.BaseDelegate):
+class _SeqColorDelegate(qgrid_delegates.BaseDelegate):
 
 	def paint(self, painter, option, index, data=None):
 		option.state &= ~QtGui.QStyle.State_HasFocus # fuck you, qt
@@ -115,7 +115,7 @@ class _SeqColorDelegate(qshot.qgrid.delegates.BaseDelegate):
 
 
 
-class _SeqColorDelegate_BoldAgainstWhite(qshot.qgrid.delegates.BaseDelegate):
+class _SeqColorDelegate_BoldAgainstWhite(qgrid_delegates.BaseDelegate):
 
 	def paint(self, painter, option, index):
 		painter.save()

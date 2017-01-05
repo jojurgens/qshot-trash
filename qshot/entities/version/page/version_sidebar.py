@@ -163,17 +163,15 @@ class SideBar(shot_sidebar.SideBar):
 			self.accordions['dates'].setCollapsed(True)
 			self.accordions['filetypes'].setCollapsed(True)
 
-# 2.6.6
-"""
+	# 2.6.6
+	"""
 
 		if 'tags' in self.boxes:
 			tags = self.boxes['tags'].listWidget.selectedItems()
 			tags = [x.text() for x in tags]
 			if tags:
 				filters['conditions']['conditions'].append(['tagstr', 'is', tags])
-"""
-"""
-2.6.3
+
 
 	def get_filters(self, caller='?'):
 		filters = super(SideBar, self).get_filters(caller)
@@ -221,38 +219,64 @@ class SideBar(shot_sidebar.SideBar):
 		if not filters['conditions']['conditions']:
 			filters.pop('conditions')
 		return filters
-"""
-##	def getSidebarFilters(self, caller='?'):
-##		filters = super(SideBar, self).get_standard_filters(caller)
-##		if filters.get('custom_search_filter', None):
-##			return filters
-##		filters['conditions'] = super(SideBar, self).getSidebarFilters(caller)
-##
-##		steps = self.boxes['step'].listWidget.selectedItems()
-##		# needs to be lowercased; shown capitalized in gui
-##		if steps:
-##			filters['step'] = [x.text().lower() for x in steps]
-##
-##		if 'layer' in self.boxes:
-##			layers = [x.text() \
-##			          for x in self.boxes['layer'].listWidget.selectedItems()]
-##			if layers:
-##				filters['layer'] = layers
-##
-##		if 'status' in self.boxes:
-##			statuses = [cnf_tasks.STATUSES.get(x.text()).code \
-##			            for x in self.boxes['status'].listWidget.selectedItems()]
-##			statuses
-##			#23796 OMT OMIT
-##			for i, st in enumerate(statuses):
-##				if st == 'Omit':
-##					statuses[i] = 'omt'
-##			if statuses:
-##				filters['status'] = statuses
-##			elif not statuses and hasattr(self.boxes['status'], 'hidePurgedCheckbox')\
-##			   and self.boxes['status'].hidePurgedCheckbox.isChecked():
-##				filters['status'] = 'NOT PURGED'
-##
+	"""
+	def get_filters(self, caller='?'):
+		filters = super(SideBar, self).get_filters(caller)
+		if filters.get('custom_search_filter', None):
+			return filters
+
+		filters['conditions'] = {'operator':'all', 'conditions': []}
+
+		steps = self.boxes['step'].listWidget.selectedItems()
+		# needs to be lowercased; shown capitalized in gui
+		filters['step'] = [x.text().lower() for x in steps]
+
+		# todo 3.0: Should get filters automatically when adding new boxes, not have
+		# to add it manually here. At least for standard boxes, or just make sure
+		# that all boxes have the same way of gettting filters
+
+		if 'tags' in self.boxes:
+			tags = self.boxes['tags'].listWidget.selectedItems()
+			tags = [x.text() for x in tags]
+			if tags:
+				filters['conditions']['conditions'].append(['tagstr', 'is', tags])
+
+		if 'layer' in self.boxes:
+			filters['layer'] = [x.text() \
+			            for x in self.boxes['layer'].listWidget.selectedItems()]
+
+		if 'status' in self.boxes:
+			statuses = [cnf_tasks.STATUSES.get(x.text()).code \
+			            for x in self.boxes['status'].listWidget.selectedItems()]
+			statuses
+			#23796 OMT OMIT
+			for i, st in enumerate(statuses):
+				if st == 'Omit':
+					statuses[i] = 'omt'
+			if statuses:
+				filters['status'] = statuses
+			elif not statuses and hasattr(self.boxes['status'], 'hidePurgedCheckbox')\
+			   and self.boxes['status'].hidePurgedCheckbox.isChecked():
+				filters['status'] = 'NOT PURGED'
+
+		# dates
+		dates = self.boxes['dates'].get_filters()
+		if dates:
+			filters['conditions']['conditions'].append(dates)
+
+		# filetypes
+		filetypes = self.boxes['filetypes'].get_filters()
+		if filetypes:
+			filters['conditions']['conditions'].append(filetypes)
+
+		errors = self.boxes['errors'].get_filters()
+		if errors:
+			filters['conditions']['conditions'].append(errors)
+
+		if not filters['conditions']['conditions']:
+			filters.pop('conditions')
+		return filters
+
 """
 		if NEW_BOXES:
 			dates = self.boxes['dates'].get_filters()

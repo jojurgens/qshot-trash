@@ -155,8 +155,8 @@ def set_sequence_prefix(shots):
 		newname = s.sequence.code + s.code[6:]
 		if newname in seqshots and s.code != newname:
 			return 'This will result in duplicate shot names (%s). Please fix manually' % newname
-		if s.seqname != s.sequence.code:
-			seqname
+		##if s.seqname != s.sequence.code:
+		##	s.seqname
 	for s in shots:
 		newname = s.sequence.code + s.code[6:]
 		s.code = newname

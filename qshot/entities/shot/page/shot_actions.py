@@ -401,24 +401,30 @@ def copy_shit(menu):
 ##			menu.signal_command.emit('shoot_finished', menu.first.sourcedata)
 
 
-def open_version_folders(parent, versions): # 58ej31 - this function exists in two places
+def open_version_folders(parent, versions):
+	# 58ej31 - this function exists in two places
+	# 33893s - merge with C:\qvisten_pipeline\qshot-dev\qshot\commands.py
 	if len(versions)>10 and parent:
 		parent.signal_show_message.emit('warn', 'Too many folders selected',
-	                                  'Can\'t open more than 10 folders at a time')
+		                                'Can\'t open more than 10 folders at a time')
 		return
-
+	import qshot.commands
 	missing = []
+
+	def callback(entity_type, entity, projectpaths, path, exists):
+		if not exists:
+			missing.append(path)
+
 	for version in versions:
-		pth = Path(version['path_root'],
-	               version['path_base']).parent
-		if pth.exists():
-			pth.startfile()
-		else:
-			missing.append(pth)
+		qshot.commands.open_dir('Version', version, callback=callback)
+
 	if missing:
-		QtGui.QMessageBox.warning(parent, 'Not found',
-		                          'Could not find\n' + '\n'.join(missing),
-		                          QtGui.QMessageBox.Ok)
+		if parent:
+			QtGui.QMessageBox.warning(parent, 'Not found',
+				                      'Could not find\n' + '\n'.join(missing),
+				                      QtGui.QMessageBox.Ok)
+		else:
+			raise OSError('Could not find' + ', '.join(missing))
 
 def _action_open_version_folders(parent, versions,
                                  label='Open Version Folder', max_folders=10):

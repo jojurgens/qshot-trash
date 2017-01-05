@@ -234,18 +234,23 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			                                        readOnly = not self.editable)
 		else:
 			self.eeditor = qgrid_editors.TextLineEditor(parent,
-			                                        readOnly = not self.editable)
-
-			horizontalAlign = QtCore.Qt.AlignLeft
-			if self.columnSingle['datatype'] in ('float', 'int') \
-			   or self.columnSingle.get('align')=='right':
-				horizontalAlign = QtCore.Qt.AlignRight
-
-			self.eeditor.setAlignment(
-				horizontalAlign|QtCore.Qt.AlignTop|QtCore.Qt.AlignTrailing)
-
+			                                      readOnly = not self.editable)
+			self._setEditorAlignment()
 		self.parent().isEditing = True # must be included in all createEditor methods
 		return self.eeditor
+
+	def _setEditorAlignment(self):
+		horizontalAlign = QtCore.Qt.AlignLeft
+		if self.columnSingle['datatype'] in ('float', 'int'):
+			# pointless, we use SpinBoxDelegate for this - no wait, not for floats yet!
+			horizontalAlign = QtCore.Qt.AlignRight
+		elif self.columnSingle.get('align')=='right':
+			horizontalAlign = QtCore.Qt.AlignRight
+
+		self.eeditor.setAlignment(
+	        horizontalAlign|QtCore.Qt.AlignTop|QtCore.Qt.AlignTrailing)
+
+
 	"""
 		#if getattr(option, 'version')option.version != 5:
 		#	self.eeditor.setAutoFillBackground(True)
@@ -520,8 +525,8 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		self.__colorWhere = 0
 		columnCode = cell._columnConfig['code']
 
-		self._getColorsPissHack(cell, columnCode)
 
+		self._getColorsPissHack(cell, columnCode)
 
 		if columnCode in ('xsheet_created','audio_created')\
 		   and cell.value and cell.value > dt.date(2015, 3, 1):

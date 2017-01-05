@@ -600,7 +600,7 @@ def AssetContextMenu(*args, **kwargs):
 
 			self.addSeparator()
 			self.makeAction('Clear', callback = \
-			                lambda *x: self.save_MULTI_SHITBANG(code, None))
+			                lambda *x: self.save_MULTI_SHITBANG(code, ''))
 			self.addSeparator()
 
 		def add_items_first(self):

@@ -238,6 +238,15 @@ class QshotApp(_qshot_core.Application):
 			if not self.show_question(message):
 				self.page().reloadGrid()
 				return False
+
+##		if column.endswith('_id') or column in ('seqname','shotname','projectname'):
+##			message = ("Are you absolutely sure that you want to change the value"
+##			           " of '%s'? Please only do this if you know what you're doing."
+##			           " Otherwise, you may make Qshot explode") % column
+##			if not self.show_question(message):
+##				self.page().reloadGrid()
+##				return False
+
 		return True
 
 

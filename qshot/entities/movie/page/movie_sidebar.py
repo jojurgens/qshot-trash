@@ -27,9 +27,10 @@ class SideBar(shot_sidebar.SideBar):
 		else:
 			steps3 = [(st.name, st.icon) for st in steps3]
 
-		self.boxes['step'] = Box_Step(self, 'step',
-		                              self._WIDGETNAMEX+'/box/step',
-		                              steps3, 24*len(steps3))
+		self.boxes['step'] = Box_Step(self, what = 'step',
+		                              objectName = self._WIDGETNAMEX+'/box/step',
+		                              values = steps3,
+		                              setHeightFromItemCount = True)
 		self.accordions['step'] = ADD('step', 'Step', self.boxes['step'], False)
 
 
@@ -37,9 +38,11 @@ class SideBar(shot_sidebar.SideBar):
 		statuses = cnf_tasks.get_statuses('Movie', '')
 		statuses = [(st.name, st.icon) for st in statuses]
 
-		self.boxes['status'] = Box_Status(self, 'status',
-		                                  self._WIDGETNAMEX+'/box/status',
-		                                  statuses, 90)
+		self.boxes['status'] = Box_Status(self, what = 'status',
+		                                objectName = self._WIDGETNAMEX+'/box/status',
+		                                values = statuses,
+		                                setHeightFromItemCount = True) # height = 90
+
 		self.accordions['status'] = ADD('status', 'Status', self.boxes['status'], False)
 
 ##		for name in ('step','status'):#, 'status'):

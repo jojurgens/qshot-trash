@@ -123,6 +123,7 @@ class Grid(entity_grid_inject.GridInject):
 			return
 		self.RECEIVED.append(bugfixwhore)
 
+		# Always call App.validator when setting values, although its only used on Asset.code now.
 		if not self.APP.validate(self.page_type, column, value, rowdata):
 			# Just reload whole grid, so updated value is removed.
 			# Of course this should be done in a  better way

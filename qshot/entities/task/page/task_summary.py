@@ -184,7 +184,12 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 		self.cockValue_display = task['code']
 
 		if task['status'] == 'wtg': # dbconfig
-			self.pixmap = None
+			# This is so stupid and should be configgable
+			if task.get('link_type') == 'Sequence':
+				status_icon = self.getStatusIcon(task['status'])
+				self.pixmap = self.PIXMAP(status_icon)
+			else:
+				self.pixmap = None
 		elif task['status']:
 			status_icon = self.getStatusIcon(task['status'])
 			self.pixmap = self.PIXMAP(status_icon)

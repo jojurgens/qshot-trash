@@ -431,7 +431,7 @@ first hld; rest wtg
 """
 import qshot.config_tasks as config_tasks
 def calculate_shot_status(shot):
-	if not shot.get('tasks') or shot['tasks'] == 'deferred_load':
+	if not shot.get('tasks', None) or shot['tasks'] == 'deferred_load':
 		return None, None, None
 	sts = dict((t['step'],t['status']) for t in shot['tasks'])
 

@@ -12,6 +12,7 @@ import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.entities.prettydate as prdate
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 from qshot.entities.version.page.version_cell import VersionErrorsColumn, EntityCell, VersionMasterDelegate
+import qshot.gui.tagEditor as tagEditor
 import qshot.entities.version.page.version_cell as version_cell
 import qshot.entities.task.page.task_cell as task_cell
 if qshot.QGRID1:
@@ -23,7 +24,7 @@ else:
 
 class TakeColorDelegate(qgrid_delegates.BaseDelegate):
 	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
-		item, cell = c2ell or index.internalPointer().itemData[index.column()]
+		item, cell = cell or index.internalPointer().itemData[index.column()]
 		fontColor, backgroundColor = \
 		    super(TakeColorDelegate, self).getColors(painter, option, index, cell)
 
@@ -143,13 +144,13 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('length_xsheet',           colnames['length'], 'int',      DEV,    {'columnGroup': 'Editorial'}),
 
 		    ('length_real',             'Files on Disk',    'int',      DEV,    {'columnGroup': 'Editorial', 'private': K4}),
-		    ('Shot>cut_duration',       'Shot Length',      'int',      False,  {'hidden': K4, 'columnGroup': 'Shot'}),
+		    ('Shot>cut_duration',       'Shot Length',      'int',      False,  {'hidden': K4, , 'columnGroup': 'Editorial'}),
 
 		    ('head',                    'Head In',          'int',      False,  {'hidden': True,  'columnGroup': 'Editorial', 'private': K4}),
-		    ('cut_in',                  'Shot In',          'int',      False,  {'hidden': True,  'columnGroup': 'Editorial', 'cellClass': qgrid_entities.IntCell}),
-		    ('cut_out',                 'Shot Out',         'int',      False,  {'hidden': True,  'columnGroup': 'Editorial', 'cellClass': qgrid_entities.IntCell}),
-		    ('cut_in_tc',               'TC In',            'str',      False,  {'hidden': False, 'columnGroup': 'Editorial', 'private': not K4}),
-		    ('cut_out_tc',              'TC Out',           'str',      False,  {'hidden': False, 'columnGroup': 'Editorial', 'private': not K4}),
+		    ('cut_in',                  'Shot In',          'int',      False,  {'hidden': not K4,    'columnGroup': 'Editorial', 'cellClass': qgrid_entities.IntCell}),
+		    ('cut_out',                 'Shot Out',         'int',      False,  {'hidden': not K4,    'columnGroup': 'Editorial', 'cellClass': qgrid_entities.IntCell}),
+		    ('cut_in_tc',               'TC In',            'str',      False,  {'hidden': not K4,   'columnGroup': 'Editorial', 'private': not K4}),
+		    ('cut_out_tc',              'TC Out',           'str',      False,  {'hidden': not K4,   'columnGroup': 'Editorial', 'private': not K4}),
 		    ('tail',                    'Tail Out',         'int',      False,  {'hidden': True,  'columnGroup': 'Editorial', 'private': K4}),
 ##		    ('audio',                   '',                 'str',      True,   {'hidden': True,  'columnGroup': 'Editorial'}),
 ##		    ('audio_offset',            '',                 'float',    True,   {'hidden': True,  'columnGroup': 'Editorial'}),
@@ -217,3 +218,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			                                         'thumbnail': 49,})
 
 		self.do_that_thing()
+		self.set_colors()
+
+
+	def set_colors(self):
+		import qshot._compat.qgrid_compat as compat
+		compat.setColumnColors(self)

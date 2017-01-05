@@ -10,9 +10,24 @@ if 1:
 		if self.page_type == 'Version'\
 		   and hasattr(self, 'SUBTAB_PARENT_ENTITIES_HACK'):
 			import qshot.entities.version.scan_folders4 as scan
+			# 3.0:
 			for thing in scan._VERSION_DROP_HACK_(self.SUBTAB_PARENT_ENTITIES_HACK[0]['id'],
 						                          dropped):
 				self.reloadGrid('Version _on_received_drop')
+			
+			# 2.6.6:
+			"""entity = self.SUBTAB_PARENT_ENTITIES_HACK[0]
+			folders = []
+			dropped = map(Path, dropped)
+			for x in dropped:
+				if x.isfile():
+					folders.append(x.parent)
+				else:
+					folders.append(x)
+			for x in folders:
+				scan._VERSION_DROP_HACK_(entity, x)
+				self.reloadGrid('Version _on_received_drop')
+			"""
 			return
 
 		#self.__log.debug('')
@@ -30,22 +45,25 @@ if 1:
 			import qshot.gui.actions as actions
 			if actions.DragDropToAsset(self, id, dropped).execute():
 				return
-##			if any([dropped[0].endswith(x) for x in ('.ma','.mb','.blend','.obj','.ztl')]):
-##				from qshot.sql.model import Asset
-##				ass = Asset.find_one(Asset.id==id)
-##				ass.path_ref = Path(dropped[0]).name
-##				if not ass.path_root:
-##					ass.path_root = Path(dropped[0]).parent
-##				Asset.commit()
-##				self.reloadGrid('_on_received_drop')
-##				return
-##			elif Path(dropped[0]).isdir():
-##				from qshot.sql.model import Asset
-##				ass = Asset.find_one(Asset.id==id)
-##				ass.path_root = Path(dropped[0])
-##				Asset.commit()
-##				self.reloadGrid('_on_received_drop')
-##				return
+			# 2.6.6:
+			"""
+			if any([dropped[0].endswith(x) for x in ('.ma','.mb','.blend','.obj','.ztl')]):
+				from qshot.sql.model import Asset
+				ass = Asset.find_one(Asset.id==id)
+				ass.path_ref = Path(dropped[0]).name
+				if not ass.path_root:
+					ass.path_root = Path(dropped[0]).parent
+				Asset.commit()
+				self.reloadGrid(caller='_on_received_drop')
+				return
+			elif Path(dropped[0]).isdir():
+				from qshot.sql.model import Asset
+				ass = Asset.find_one(Asset.id==id)
+				ass.path_root = Path(dropped[0])
+				Asset.commit()
+				self.reloadGrid(caller='_on_received_drop')
+				return
+			"""
 
 		if any([Path(f).filetype!='image' for f in dropped]):
 			if self.page_type in ('Sequence', 'Shot', 'Asset'):
@@ -64,6 +82,7 @@ if 1:
 			else:
 				self.show_error('Images only, thank you')
 				return
+
 		# all types support thumbnail, yes?
 		if self.page_type in ('Asset','User','AssetFile'):
 			w,h, fit = 320, 320, 'square'
@@ -238,3 +257,111 @@ def qgrid_drag_to_nuke(entity_type, sourcedata, mimeData):
 		print entry
 
 	mimeData.setText('\n'.join(nuke_readNode_text))
+
+
+# Not sure if this is needed (from 2.6.6)
+from qshot.qt import QtCore, QtGui
+import qshot.icons2 as qicons
+def qgrid_dragFile(entity_type, what, entities, mimeData):
+	import datetime
+	from qshot import Path
+	i = 0
+	files = []
+	if isinstance(entities, dict):
+		entities = [entities]
+	passes = []
+	for entity in entities:
+		if entity_type=='movieDrop':
+			files.append(entity['_files'][0])
+			continue
+
+		if entity_type in ('Shot', 'Version', 'Take'):
+			if entity_type in ('Shot', 'Take'):
+				version = entity.get('version_latest')
+			else:
+				version = entity
+
+		if not version:
+			return
+
+		if what == 'imageSequence_firstFrame':
+			if version['path_proxy']:
+				files.append(version['path_proxy'] % version['source_in'])
+		elif what == 'imageSequence_parentFolder':
+			if version['path_proxy']:
+				parent = Path(version['path_proxy']).parent
+				if parent.exists():
+					files.append(parent.str)
+		elif what.startswith('thumbnail'):
+			#version = entity['version_latest']
+			if 'thumbnail' not in version:
+				try:
+					version['thumbnail'] = eval(version['_thumbnail'])
+				except:
+					return
+			if not version['thumbnail']:
+				return
+			thm = version['thumbnail']
+			size = int(what.split('_')[1])
+			files.append(thm['thumbnail_path'] % size)
+		else:
+			raise Exception('sdksdjksjjskdjskdjs')
+	mimeData.setUrls(map(QtCore.QUrl.fromLocalFile, files))
+
+
+
+##	if entity_type=='Shot':
+##		version = sourcedata['version_latest']
+##		if not version:
+##			return
+##		if 'thumbnail' not in version:
+##			try:
+##				version['thumbnail'] = eval(version['_thumbnail'])
+##			except:
+##				return
+##		thm = version['thumbnail']
+##		thumbnails.append(thm['thumbnail_path'] % 240)
+##	else:
+##		raise Exception('sdksdjksjjskdjskdjs')
+
+
+
+
+
+from qshot.gui.main_config import DRAGDROP_HACK_USJA_BUSJA as dragOptions
+class DragDropDialog(QtGui.QDialog):
+	def __init__(self, parent):
+		super(DragDropDialog, self).__init__(parent)
+		self.setWindowTitle("Drag'n Drop")
+		self.setWindowIcon(qicons.icons.hand.QIcon)
+		import qshot.ui.dragDropOptions_ui as ui
+		self.gui = ui.Ui_Dialog()
+		self.gui.setupUi(self)
+
+	def showEvent(self, event):
+		for ent in ('Shot',):
+			for x in ('nukeReadNode', 'thumbnail_240', 'thumbnail_320', 'thumbnail_720',
+			          'imageSequence_firstFrame', 'imageSequence_parentFolder'):
+				if dragOptions['Shot'] == x:
+					widget = getattr(self.gui, '%s_%s' % (ent, x))
+					widget.setChecked(True)
+		super(DragDropDialog, self).showEvent(event)
+
+	def accept(self):
+		for ent in ('Shot',):
+			for x in ('nukeReadNode', 'thumbnail_240', 'thumbnail_320', 'thumbnail_720',
+			          'imageSequence_firstFrame', 'imageSequence_parentFolder'):
+				#widget = self.gui.__dict__['%s_%s' % (ent, x)]
+				widget = getattr(self.gui, '%s_%s' % (ent, x))
+				if widget.isChecked():
+					dragOptions[ent] = x
+		print dragOptions
+		super(DragDropDialog, self).accept()
+
+
+##						message = ('Using this option is the equivalent to moving a file or folder in Windows.\n'
+##						           'Use this to drag images/image sequences into Nuke, Hiero or Rv
+##						reply = QtGui.QMessageBox.question(self,
+##		                        title, message,
+##		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+##		                        QtGui.QMessageBox.No)

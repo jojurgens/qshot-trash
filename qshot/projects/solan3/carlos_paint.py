@@ -28,13 +28,14 @@ TOTAL_HEIGHT = LINE1_Y + LINE1_H + LINE2_H
 
 
 def todColor(tod):
-	tod = str(tod.lower())
-	if tod in config_solan3.ANGEL_COLORS:
-		return QtGui.QColor(config_solan3.ANGEL_COLORS[tod])
-	print tod
+	if tod:
+		tod = str(tod).lower()
+		if tod in config_solan3.ANGEL_COLORS:
+			return QtGui.QColor(config_solan3.ANGEL_COLORS[tod])
 	return QtGui.QColor('white')
 
 def paintImage(self, paintEvent, shot, saveImage=1):
+	print 'EXPORT', shot['code']
 	if shot['thumbnail']:
 		pth = shot['thumbnail']['thumbnail_path'] % 320
 	else:

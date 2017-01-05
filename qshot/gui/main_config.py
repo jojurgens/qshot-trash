@@ -44,6 +44,7 @@ class GuiConfig(object):
 	        'format':          'proxy',
 	        'play_audio':      True,
 	        'rvpush':          'set',
+            'skip_omit':       False,
 	        'audio_offset':     0,
 	        'take_version':     '1k',
 	        'matte':            (None,None),
@@ -249,6 +250,8 @@ class GuiConfig(object):
 		self.savedQsettings['playback'].setdefault('play_audio', True)
 		self.savedQsettings['playback'].pop('audio', None)
 		self.savedQsettings['playback']['quicktime'].setdefault('play_audio', True)
+		self.savedQsettings['playback']['play_with'] = 'rv'
+
 
 
 	def save(self):
