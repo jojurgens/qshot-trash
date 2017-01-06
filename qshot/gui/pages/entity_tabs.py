@@ -257,6 +257,7 @@ class EntityTabWidget(TearOffableTabWidget):
 	def build_tabs(self, page_type):
 		# todo: only import/load entity tabs when tab first shown
 		ADD_TAB = self.addTab
+		projectname = self.config_page['projectname']
 		SOLAN = self.config_page['projectname'] == 'solan2'
 
 		if page_type in ('Project', 'Asset', 'Sequence', 'Shot', 'Task', 'Take',
@@ -277,9 +278,9 @@ class EntityTabWidget(TearOffableTabWidget):
 			self.tabs['ShotCards'] = ShotCardTab(self, self.config_page)
 			ADD_TAB(self.tabs['ShotCards'], qicons2.view.shotcard_form.getQIcon(), 'ShotCards')
 
-		if page_type == 'Shot' and self._stopMotion:
-				self.tabs['Take'] = LinkedTakesTab(self, self.config_page)
-				ADD_TAB(self.tabs['Take'], qicons2.qshot.take.getQIcon(), 'Takes')
+		if page_type == 'Shot' and self._stopMotion or projectname=='knerten4':
+			self.tabs['Take'] = LinkedTakesTab(self, self.config_page)
+			ADD_TAB(self.tabs['Take'], qicons2.qshot.take.getQIcon(), 'Takes')
 
 		# Shot/Asset
 		if page_type == 'Shot':
@@ -1181,10 +1182,21 @@ class LinkedTakesTab(EntityTab):
 		except:
 			pass
 
-		# stupid bug: reload signal passed directly to grid, not through this tab
-		fancyfilters = [['shots>Shot.id', 'is', [s['id'] for s in data]],
-		                #['project_id','is', self.parent_page_config['project']['id']],
-		                ['status','is_not', 'planned']]
+		if self.parent_page_config['projectname']=='knerten4':
+			tb = self.content.toolBar
+			if tb.KNERTEN_HACK_CUT.isChecked():
+				fancyfilters = [['shots>Shot.id', 'is', [s['id'] for s in data]]]
+			elif tb.KNERTEN_HACK_NAME.isChecked():
+				fancyfilters = [['name','is', [x['title'] for x in data]],
+				                ['status', 'is_not', 'omt']]
+			else:
+				fancyfilters = [['name','is', [x['title'] for x in data]],
+				                 ['shots>Shot.id', 'is', [s['id'] for s in data]]]
+		else:
+			# stupid bug: reload signal passed directly to grid, not through this tab
+			fancyfilters = [['shots>Shot.id', 'is', [s['id'] for s in data]],
+				            #['project_id','is', self.parent_page_config['project']['id']],
+				            ['status','is_not', 'planned']]
 ##		if hasattr(self.content.toolBar, 'subtabLabel'):
 ##			self.content.toolBar.subtabLabel.setText(
 ##				','.join([x['code'] for x in data])[:100])

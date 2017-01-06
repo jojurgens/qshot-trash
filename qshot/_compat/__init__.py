@@ -201,6 +201,11 @@ def doGroupColSummary(columnNames, ROWDATA, columnList=None):
 		# TaskStatus is missing expected columns
 		return {}
 
+	if sourcedata['entity_type']=='Take' and sourcedata['projectname']=='knerten4':
+		result = [t['lens'].value_display.split(' ')[-1] for t in ROWDATA]
+		result = {'lens': ', '.join(sorted(set(result)))}
+		return result
+
 	# this is too hard. assets are lazy
 	if sourcedata['entity_type']=='Shot' and sourcedata['projectname'].startswith('solan'):
 		result = dict((x,0) for x in CONFIG.SOLAN3_PUPPET_COUNT)
@@ -208,8 +213,6 @@ def doGroupColSummary(columnNames, ROWDATA, columnList=None):
 			result[k] = len([k for row in ROWDATA if row[k].value])
 			if not result[k]:
 				result[k] = ''
-		if result:
-			result
 
 	if sourcedata['entity_type']=='Shot':
 		sum_columns = ['anim_days','sched_setup_time','sched_light_time']
