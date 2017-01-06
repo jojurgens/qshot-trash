@@ -160,20 +160,18 @@ def get_frameshit(projectname, seqname, shotname, seq_in, seq_out,
 
 	calculations = {
 	    #'take_out':       ('%i + %i + %i + %i + %i + %i = %i' % (pre_silence, head, length_shot, tail, post_silence, shot_offset, data['take_out'])),
-	    'take_out':       ('PISS: %i + %i + %i = %i'      % (shot_out,    tail,          post_silence, data['take_out'])),
-	    'seq_audio_in':   (('seq_in - head - seq_offset: '
-	                        '%i - %i - %i = %i')          % (seq_in,      head,          seq_offset,   data['all_data']['seq_audio_in'])),
-	    'shot_audio_in':  ('PISS: %i + %i = %i'           % (take_in,     pre_silence,                 data['all_data']['shot_audio_in'])),
-	    'shot_audio_out': ('PISS: %i - %i = %i'           % (take_out,    post_silence,                data['all_data']['shot_audio_out'])),
-	    'seq_audio_out':  (('seq_out - tail - seq_offset: '
-	                        '%i + %i %i = %i')            % (seq_out,     tail,          seq_offset,   data['all_data']['seq_audio_out'])),
-	    'shot_in':        ('PISS: %i + %i + %i = %i'      % (pre_silence, head,          shot_offset,  data['shot_in'])),
-	    'shot_out':       ('PISS: %i + %i = %i'           % (shot_in,     length_shot,                 data['shot_out'])),
-	    'length_shot':    ('PISS: %i + %i = %i'           % (shot_in,     length_shot,                 data['all_data']['length_shot'])),
-	    'length_take':    ('PISS: %i - %i + 1 = %i'       % (take_out,    take_in,                     data['all_data']['length_take'])),
-	    'offset_sec':     ('PISS: (%i - %i) / -%i = %s'   % (seq_in,      head,         fps,           data['all_data']['offset_sec_str']))
+	    'take_out':       ('shot_out + tail + post_silence:  %i + %i + %i = %i'   % (shot_out,    tail,          post_silence, data['take_out'])),
+	    'seq_audio_in':   (('seq_in - head - seq_offset: '+  '%i - %i - %i = %i') % (seq_in,      head,          seq_offset,   data['all_data']['seq_audio_in'])),
+	    'shot_audio_in':  ('take_in + pre_silence: '+        '%i + %i = %i'       % (take_in,     pre_silence,                 data['all_data']['shot_audio_in'])),
+	    'shot_audio_out': ('take_out - post_silence: '+      '%i - %i = %i'       % (take_out,    post_silence,                data['all_data']['shot_audio_out'])),
+	    'seq_audio_out':  (('seq_out + tail - seq_offset: '+ '%i + %i - %i = %i') % (seq_out,     tail,          seq_offset,   data['all_data']['seq_audio_out'])),
+	    'shot_in':        ('%i + %i + %i = %i'      % (pre_silence, head,          shot_offset,  data['shot_in'])),
+	    'shot_out':       ('%i + %i = %i'           % (shot_in,     length_shot,                 data['shot_out'])),
+	    'length_shot':    ('%i + %i = %i'           % (shot_in,     length_shot,                 data['all_data']['length_shot'])),
+	    'length_take':    ('%i - %i + 1 = %i'       % (take_out,    take_in,                     data['all_data']['length_take'])),
+	    'offset_sec':     ('(%i - %i) / -%i = %s'   % (seq_in,      head,         fps,           data['all_data']['offset_sec_str']))
 	}
-	data['calculations'] = {}#calculations
+	data['calculations'] = calculations
 
 	return data
 
