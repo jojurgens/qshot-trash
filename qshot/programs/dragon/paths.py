@@ -6,7 +6,7 @@ With the exception of seq_audio and shot_audio, this does not do any database
 access to look for the actual path to a take, so it won't work with takes that
 have been created directly with DragonFrame, rather than QTake. ::
 
-   get_paths('hakkebakke',
+   get_paths('solan3',
              seqname = 'q004.0',
              shotname = 'q004.0_s001.0',
              layer = 'anim1',
@@ -16,47 +16,47 @@ have been created directly with DragonFrame, rather than QTake. ::
 ==================  ===================================================================================================================================================
 key                 value
 ==================  ===================================================================================================================================================
-audio_dir           G:/hakkebakke/editorial/sequences/q004.0/audio
-audio_seq           G:/hakkebakke/editorial/sequences/q004.0/audio/q004.0_v001.wav
-audio_shot          G:/hakkebakke/editorial/sequences/q004.0/audio/shots/q004.0_s001.0_v001.wav
-backup_dir          \\MyComputer\qvisten\solan2\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\q004-0_s001-0_anim1-t1_backup
-comp_dir            G:/hakkebakke/footage/q004.0/shots/q004.0_s001.0/comp
+audio_dir           G:/solan3/editorial/sequences/q004.0/audio
+audio_seq           G:/solan3/editorial/sequences/q004.0/audio/q004.0_v001.wav
+audio_shot          G:/solan3/editorial/sequences/q004.0/audio/shots/q004.0_s001.0_v001.wav
+backup_dir          \\MyComputer\qvisten\solan3\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\q004-0_s001-0_anim1-t1_backup
+comp_dir            G:/solan3/footage/q004.0/shots/q004.0_s001.0/comp
 DRIVE               G:/
-editorial_dir       G:/hakkebakke/editorial/sequences/q004.0/
-editorial_root      G:/hakkebakke/editorial
-exposure_dir        \\MyComputer\qvisten\solan2\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\q004-0_s001-0_anim1-t1_X1
+editorial_dir       G:/solan3/editorial/sequences/q004.0/
+editorial_root      G:/solan3/editorial
+exposure_dir        \\MyComputer\qvisten\solan3\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\q004-0_s001-0_anim1-t1_X1
 exposure_name       q004-0_s001-0_anim1-t1_X1
 exposure_num        1
-feed_dir            \\MyComputer\qvisten\solan2\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\q004-0_s001-0_anim1-t1_feed
-footage_dir         G:/hakkebakke/footage
-frame               \\MyComputer\qvisten\solan2\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\q004-0_s001-0_anim1-t1_X1\q004-0_s001-0_anim1-t1_X1_%04d.%s
-frame_feed          \\MyComputer\qvisten\solan2\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\q004-0_s001-0_anim1-t1_feed\feed_s001-0_anim1-t1_X1_%04d.%s
+feed_dir            \\MyComputer\qvisten\solan3\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\q004-0_s001-0_anim1-t1_feed
+footage_dir         G:/solan3/footage
+frame               \\MyComputer\qvisten\solan3\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\q004-0_s001-0_anim1-t1_X1\q004-0_s001-0_anim1-t1_X1_%04d.%s
+frame_feed          \\MyComputer\qvisten\solan3\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\q004-0_s001-0_anim1-t1_feed\feed_s001-0_anim1-t1_X1_%04d.%s
 frame_feed_name     feed_s001-0_anim1-t1_X1_%04d.%s
-frame_hq            \\MyComputer\qvisten\solan2\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\q004-0_s001-0_anim1-t1_feed\hq\q004-0_s001-0_anim1-t1_X1_%04d.%s
+frame_hq            \\MyComputer\qvisten\solan3\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\q004-0_s001-0_anim1-t1_feed\hq\q004-0_s001-0_anim1-t1_X1_%04d.%s
 frame_name          q004-0_s001-0_anim1-t1_X1_%04d.%s
-hq_dir              \\MyComputer\qvisten\solan2\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\q004-0_s001-0_anim1-t1_feed\hq
+hq_dir              \\MyComputer\qvisten\solan3\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\q004-0_s001-0_anim1-t1_feed\hq
 machine             MyComputer
 moved               False
-output_comp         G:/hakkebakke/footage/q004.0/shots/q004.0_s001.0/output_comp/v%03d
-output_comp_root    G:/hakkebakke/footage/q004.0/shots/q004.0_s001.0/output_comp
-plate_dir           G:/hakkebakke/footage/q004.0/shots/q004.0_s001.0/plate/anim1_t1/v001
+output_comp         G:/solan3/footage/q004.0/shots/q004.0_s001.0/output_comp/v%03d
+output_comp_root    G:/solan3/footage/q004.0/shots/q004.0_s001.0/output_comp
+plate_dir           G:/solan3/footage/q004.0/shots/q004.0_s001.0/plate/anim1_t1/v001
 plate_name          q004.0_s001.0_anim1_t1_X1.%04d.%s
-plate_root          G:/hakkebakke/footage/q004.0/shots/q004.0_s001.0/plate
-project_root        G:/hakkebakke
-projectname         hakkebakke
-dgn_parent                \\MyComputer\qvisten\solan2\shooting
-scene_dir           \\MyComputer\qvisten\solan2\shooting\q004-0_s001-0.dgn
+plate_root          G:/solan3/footage/q004.0/shots/q004.0_s001.0/plate
+project_root        G:/solan3
+projectname         solan3
+dgn_parent          \\MyComputer\qvisten\solan3\shooting
+scene_dir           \\MyComputer\qvisten\solan3\shooting\q004-0_s001-0.dgn
 scene_name          q004-0_s001-0
-seq_dir             G:/hakkebakke/footage/q004.0
+seq_dir             G:/solan3/footage/q004.0
 seqname             q004.0
-shot_dir            G:/hakkebakke/footage/q004.0/shots/q004.0_s001.0
+shot_dir            G:/solan3/footage/q004.0/shots/q004.0_s001.0
 shot_shortname      s001-0
-take_dir            \\MyComputer\qvisten\solan2\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1
+take_dir            \\MyComputer\qvisten\solan3\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1
 take_name           anim1-t1
-xml                 \\MyComputer\qvisten\solan2\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\take.xml
-xsheet              G:/hakkebakke/footage/q004.0/xsheets/xsheet_q004.0.dgn/xsheet_q004.0_Take_s001-0/take.xml
-xsheet_dir          G:/hakkebakke/footage/q004.0/xsheets/xsheet_q004.0.dgn/xsheet_q004.0_Take_s001-0
-xsheet_root         G:/hakkebakke/footage/q004.0/xsheets
+xml                 \\MyComputer\qvisten\solan3\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\take.xml
+xsheet              G:/solan3/footage/q004.0/xsheets/xsheet_q004.0.dgn/xsheet_q004.0_Take_s001-0/take.xml
+xsheet_dir          G:/solan3/footage/q004.0/xsheets/xsheet_q004.0.dgn/xsheet_q004.0_Take_s001-0
+xsheet_root         G:/solan3/footage/q004.0/xsheets
 ==================  ===================================================================================================================================================
 
 
@@ -72,9 +72,10 @@ LOCAL_ROOT_UNC = '\\\\%s\qvisten\%s\shooting'
 
 FULLRES_FORMAT = 'cr2' # nef, tif etc
 TAKE_PADDING = 1
+ROOT = 'G:/solan3/'
 
 def get_drive(projectname):
-	"""Solan/Hakkebakke hack - return ``c:/qvisten`` for Solan, ``G:/`` or ``N:/`` for Hakkebakke. """
+	"""Hack - return ``c:/qvisten`` for Solan2, otherwise ``G:/``. """
 	if projectname == 'solan2':
 		return SYMLINK
 	else:
@@ -142,12 +143,13 @@ def get_paths(projectname = '',
               moved = False,
               shot = None,
               get_audio = False,
-              ignore_cache = False,
+              use_path_cache = True,
               dont_use_db = False,
               **swallow):
-	cached = get_cached_paths(**locals())
-	if not ignore_cache and cached:
-		return cached
+	if use_path_cache:
+		cached = get_cached_paths(**locals())
+		if cached:
+			return cached
 
 	tm = time.time()
 	if isinstance(swallow.get('audio'), bool):
@@ -210,9 +212,6 @@ def get_paths(projectname = '',
 	args['editorial_root'] = '{project_root}/editorial'.format(**args)
 	args['editorial_dir']  = '{editorial_root}/sequences/{seqname}/'.format(**args)
 	args['audio_dir']      = '{editorial_dir}audio'.format(**args)
-	if get_audio:
-		args['audio_seq']  = audio_seq
-		args['audio_shot'] = audio_shot
 ##	args['default_audio_seq']  = '{audio_dir}/{seqname}_v001.wav'.format(**args)
 ##	args['default_audio_shot'] = '{audio_dir}/shots/{shotname}_v001.wav'.format(**args) # __%04d-%04d__%02d-%02d
 
@@ -277,10 +276,11 @@ def get_paths(projectname = '',
 	args['xml']            = args['take_dir'] + '/take.xml'
 
 	# hack haha
-	args['nuke_denoise_template'] = "G:/hakkebakke/footage/templates/hakkebakke_denoise_template_J_OPS_v002.nk"
-	args['nuke_denoise_template_5k'] = "G:/hakkebakke/footage/templates/hakkebakke_denoise_template_J_OPS_5k_v001.nk"
-	args['nuke_cleanup_template'] = "G:/hakkebakke/footage/templates/hakkebakke_cleanup_template_v001.nk"
-	args['nuke_comp_template']    = "G:/hakkebakke/footage/templates/hakkebakke_comp_template_v001.nk"
+	args['nuke_denoise_template']    = ROOT+"footage/templates/UPDATE_THIS_PATH_denoise_template_J_OPS_v002.nk"
+	args['nuke_denoise_template_5k'] = ROOT+"footage/templates/UPDATE_THIS_PATH_denoise_template_J_OPS_5k_v001.nk"
+	args['nuke_cleanup_template']    = ROOT+"footage/templates/UPDATE_THIS_PATH_cleanup_template_v001.nk"
+	args['nuke_comp_template']       = ROOT+"footage/templates/UPDATE_THIS_PATH_comp_template_v001.nk"
+
 	# audio
 	if get_audio and not dont_use_db:
 		if not shot:
@@ -299,7 +299,8 @@ def get_paths(projectname = '',
 
 
 	for k,v in args.items():
-		if isinstance(v, basestring) and '.dgn' in v and 'G:' in v:
+		# end of hakkebakke hack
+		if projectname == 'hakkebakke' and isinstance(v, basestring) and '.dgn' in v and 'G:' in v:
 			args[k] = v.replace('G:','W:')
 		if isinstance(v, str) and '/' in v:
 			args[k] = Path(v)
@@ -336,7 +337,7 @@ def get_paths(projectname = '',
 	return args
 
 # fixme: resolves takenum wrong
-#N:\solan2\footage\q349.8\dragon_audio_test_01\xsheet_q349.8_Take_s001-0\xsheet_q349.8_s001-0_X1
+#G:\solan2\footage\q349.8\dragon_audio_test_01\xsheet_q349.8_Take_s001-0\xsheet_q349.8_s001-0_X1
 
 
 def get_cached_paths(**kwargs):
