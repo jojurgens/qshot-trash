@@ -80,14 +80,27 @@ def get_drive(projectname):
 	else:
 		return GRINI
 
-def get_db_audio(shot, x):
-	dgn_parent = 'G:/hakkebakke/editorial/sequences/'
+def get_db_audio1(shot, x):
+	dgn_parent = ROOT+'editorial/sequences/'
 	#AUDIO_SEQ  = dgn_parent+"{0}/audio/q006.0_animatic1_v003_%s.wav".format(shot.seqname)
 	AUDIO_SEQ  = shot['sequence']['audio']
 	if not AUDIO_SEQ:
 		return ('','')
 	AUDIO_SEQ = AUDIO_SEQ.replace('VoMuFx', '%s').replace('VoMu', '%s').replace('Vo', '%s')
 	AUDIO_SHOT = dgn_parent+"{0}/audio/shots/%s_v%03d_%s.wav".format(shot.seqname)
+	audio_version = re.search( '_v[0-9][0-9][0-9]_', AUDIO_SEQ).group(0)
+	audio_version = int(audio_version[2:5])
+	return [AUDIO_SEQ % x,
+	        AUDIO_SHOT % (shot['code'], audio_version, x)]
+
+def get_db_audio2(paths, shot, x):
+	dgn_parent = ROOT+'editorial/sequences/'
+	#AUDIO_SEQ  = dgn_parent+"{0}/audio/q006.0_animatic1_v003_%s.wav".format(shot.seqname)
+	AUDIO_SEQ  = shot['sequence']['audio']
+	if not AUDIO_SEQ:
+		return ('','')
+	AUDIO_SEQ = AUDIO_SEQ.replace('VoMuFx', '%s').replace('VoMu', '%s').replace('Vo', '%s')
+	AUDIO_SHOT = "{seqdir}/audio/%s_v%03d_%s.wav".format(seqdir = paths['seq_dir'])
 	audio_version = re.search( '_v[0-9][0-9][0-9]_', AUDIO_SEQ).group(0)
 	audio_version = int(audio_version[2:5])
 	return [AUDIO_SEQ % x,
@@ -139,14 +152,6 @@ def get_paths(projectname = '',
 	tm = time.time()
 	if isinstance(swallow.get('audio'), bool):
 		raise TypeError('audio')
-	if get_audio and not dont_use_db:
-		if not shot:
-			from qshot.sql.model import Shot
-			shot = Shot.find_one(Shot.projectname==projectname,
-				                 Shot.code==shotname,
-				                 joinedload=['sequence'])
-		audio_seq, audio_shot = map(Path, get_db_audio(shot, '%s'))
-
 
 	if hostname and not machine:
 		print 'use machine, not hostname'
@@ -276,6 +281,22 @@ def get_paths(projectname = '',
 	args['nuke_denoise_template_5k'] = "G:/hakkebakke/footage/templates/hakkebakke_denoise_template_J_OPS_5k_v001.nk"
 	args['nuke_cleanup_template'] = "G:/hakkebakke/footage/templates/hakkebakke_cleanup_template_v001.nk"
 	args['nuke_comp_template']    = "G:/hakkebakke/footage/templates/hakkebakke_comp_template_v001.nk"
+	# audio
+	if get_audio and not dont_use_db:
+		if not shot:
+			from qshot.sql.model import Shot
+			shot = Shot.find_one(Shot.projectname==projectname,
+				                 Shot.code==shotname,
+				                 joinedload=['sequence'],
+			                     precommit=False)
+		if projectname in ('solan','solan2','hakkebakke'):
+			audio_seq, audio_shot = map(Path, get_db_audio(shot, '%s'))
+		else:
+			audio_seq, audio_shot = map(Path, get_db_audio2(args, shot, '%s'))
+
+		args['audio_seq']  = audio_seq
+		args['audio_shot'] = audio_shot
+
 
 	for k,v in args.items():
 		if isinstance(v, basestring) and '.dgn' in v and 'G:' in v:
