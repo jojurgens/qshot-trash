@@ -78,12 +78,13 @@ def get_frameshit(projectname, seqname, shotname, seq_in, seq_out,
                   head=HEAD, tail=TAIL, fps=FPS,
                   seq_offset=0, shot_offset=OFFSET,
                   is_first=False, is_last=False,
-                  shot = None, get_audio=False):
+                  shot = None, get_audio=False,
+                  use_path_cache = True):
 	# todo: seq_in, seq_out are same as edit_in, edit_out
 	# 2016-01-07 VERY hacky fixes to make this work with odd. Needs proper refactor
 	pre_silence = 0
 	post_silence = 0
-	if projectname=='hakkebakke':
+	if projectname in ('hakkebakke','solan3'): # dbconfig
 		if is_first:
 			pre_silence = 10
 			head = 0
@@ -112,7 +113,8 @@ def get_frameshit(projectname, seqname, shotname, seq_in, seq_out,
 	take_out   = shot_out + tail + post_silence
 
 	paths = drpaths.get_paths(projectname, seqname, shotname,
-		                      get_audio=get_audio, shot=shot)
+		                      get_audio=get_audio, shot=shot,
+	                          use_path_cache=use_path_cache)
 
 	data = {
 		'fps':            fps,
@@ -175,7 +177,7 @@ def get_frameshit(projectname, seqname, shotname, seq_in, seq_out,
 
 	return data
 
-def get_cutlist(projectname='', seqname='', shots=None):#, creating_xsheet_anm6_HACK=False):
+def get_cutlist(projectname='', seqname='', shots=None, use_path_cache=True):#, creating_xsheet_anm6_HACK=False):
 	# todo 2015-03-06: All kinds of overrides - audio, for example
 	# 2016-01-07 modded to work with Odd
 	from qshot.sql.model import Shot
@@ -215,7 +217,8 @@ def get_cutlist(projectname='', seqname='', shots=None):#, creating_xsheet_anm6_
 				            is_first = is_first,
 				            is_last = is_last,
 				            shot = s,
-				            get_audio = True)
+				            get_audio = True,
+		                    use_path_cache = use_path_cache)
 		cutlist.append(cut)
 	return cutlist
 

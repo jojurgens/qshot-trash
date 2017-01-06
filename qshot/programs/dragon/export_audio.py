@@ -270,7 +270,7 @@ def get_missing_audio(projectname, seqname, cutlist=None, shots=None):
 
 
 def main(projectname, seqname, shots=None, skip_existing=True,
-         overwrite=False, callback=None, opendir=False):
+         overwrite=False, callback=None, opendir=False, create_db_record=True):
 	shots = shots or Shot.find(Shot.projectname==projectname,
 	                           Shot.seqname==seqname,
 	                           joinedload=['sequence', 'audio_file'])
@@ -285,18 +285,25 @@ def main(projectname, seqname, shots=None, skip_existing=True,
 		if ONLY_INCLUDE_SHOTS__gotta_implement_this\
 		   and shot['code'] not in ONLY_INCLUDE_SHOTS__gotta_implement_this:
 			continue
-		x,y = drpaths.get_db_audio(shot, 'Vo')
-		if opendir and i==0:
-			Path(y).parent.mkdir()
-			Path(y).parent.startfile()
 
 		cut['audio_shotfiles'] = []
-		audio_versions = ['']
-		if projectname == 'hakkebakke':
-			audio_versions = ['Vo','VoMu','Mu']
+		audio_versions = ['Vo','VoMu','Mu']\
+		    if projectname in ('hakkebakke','solan3') else ['']
 
-		for x in audio_versions:
-			cut['audio_seq'], cut['audio_shot'] = drpaths.get_db_audio(shot, x)
+		for y, audio_suffix in enumerate(audio_versions):
+			paths = drpaths.get_paths(projectname, seqname, shot.code, shot=shot, get_audio=True, use_path_cache=False)
+			cut['audio_seq'], cut['audio_shot'] = paths.audio_seq, paths.audio_shot
+			#vomufx woohoo
+			cut['audio_seq']  = cut['audio_seq'] % audio_suffix
+			cut['audio_shot'] = cut['audio_shot'] % audio_suffix
+
+			if opendir:
+				Path(cut['audio_shot']).parent.mkdir()
+				Path(cut['audio_shot']).parent.startfile()
+				opendir = False
+
+			if not Path(cut['audio_seq']).exists():
+				continue
 
 			result = export_shot_audio(overwrite=overwrite,
 			                           skip_existing=skip_existing,
@@ -305,10 +312,11 @@ def main(projectname, seqname, shots=None, skip_existing=True,
 			if result['result']:
 				cut['audio_shotfiles'].append(result['audio_shot'])
 
-				if not TEST_RUN:
+				if not TEST_RUN and create_db_record:
 					#cut['audio_seq'], cut['audio_shot'] = result['audio_seq'], result['audio_shot']
-					audio_seq, audio_shot = drpaths.get_db_audio(shot, '[Vo|VoMu]')
-					if not audio_versions or x=='Vo':
+					#audio_seq, audio_shot = drpaths.get_db_audio(shot, '[Vo|VoMu]')
+					if (not audio_versions or x=='Vo')\
+					   and create_db_record:
 						_create_audiofile_db_record(shot, cut, result, audio_shot, commit=False)
 
 					# set audio info on shot record
@@ -320,7 +328,7 @@ def main(projectname, seqname, shots=None, skip_existing=True,
 			else:
 				skipped.append(result)
 		if callback:
-			callback(i, len(cutlist), y)
+			callback(i, len(cutlist), cut['audio_shot'])
 
 	message = []
 	if created:
