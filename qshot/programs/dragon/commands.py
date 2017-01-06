@@ -89,15 +89,16 @@ def create_xsheets(projectname, seqname, callback=None,
 			created.append(xml)
 
 	# set xsheet task to ready (create if it doesnt exist)
-	for s in shots: # s = shots[0]
-		xtask = [t for t in s.tasks if t.step=='xsheet']
-		if not xtask:
-			api_task.create(s, 'xsheet', 'rdy', commit=False)
-		else:
-			if xtask[0].status in ('',None,'wtg'):
-				xtask[0].status = 'rdy'
-
-	Shot.commit()
+	print "dont create xsheet task"
+##	for s in shots: # s = shots[0]
+##		xtask = [t for t in s.tasks if t.step=='xsheet']
+##		if not xtask:
+##			api_task.create(s, 'xsheet', 'rdy', commit=False)
+##		else:
+##			if xtask[0].status in ('',None,'wtg'):
+##				xtask[0].status = 'rdy'
+##
+##	Shot.commit()
 	print 'Created %i xsheet takes' % len(cutlist)
 	if return_created_xsheets:
 		return created

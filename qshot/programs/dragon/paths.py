@@ -290,7 +290,7 @@ def get_paths(projectname = '',
 				                 joinedload=['sequence'],
 			                     precommit=False)
 		if projectname in ('solan','solan2','hakkebakke'):
-			audio_seq, audio_shot = map(Path, get_db_audio(shot, '%s'))
+			audio_seq, audio_shot = map(Path, get_db_audio1(shot, '%s'))
 		else:
 			audio_seq, audio_shot = map(Path, get_db_audio2(args, shot, '%s'))
 

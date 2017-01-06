@@ -254,7 +254,7 @@ class ExportShotAudio(qshot.Command):
 			self.main()
 
 
-def get_missing_audio(projectname, seqname, cutlist=None, shots=None):
+def __get_missing_audio(projectname, seqname, cutlist=None, shots=None):
 	missing = []
 	if not shots:
 		from qshot.sql.model import Shot
@@ -263,9 +263,8 @@ def get_missing_audio(projectname, seqname, cutlist=None, shots=None):
 		                  joinedload=['tasks'])
 	cutlist = drcuts.get_cutlist(projectname, seqname, shots=shots)
 	for cut in cutlist:
-		audio = drpaths.get_db_audio(cut['shot'], 'Vo')
-		if not Path(audio[1]).exists():
-			missing.append(audio[1])
+		if not cut['audio_shot'].exists():
+			missing.append(cut['audio_shot'])
 	return missing
 
 
