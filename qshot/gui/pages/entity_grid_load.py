@@ -141,7 +141,7 @@ class GridLoader(object):
 
 			if _TIMING:
 				msg = TITS.prnt('load 1', self.pageType, 'Grid.load: fetched %i %ss'\
-			                % (len(entity_list2), self.pageType.lower()), time_load=True)
+			                   % (len(entity_list2), self.pageType.lower()), time_load=True)
 				self._loadlog(msg)
 
 			# Load search results in grid
@@ -151,7 +151,7 @@ class GridLoader(object):
 
 			if _TIMING:
 				msg = TITS.prnt('load 2', self.pageType, 'Grid.load: loaded %i %ss'
-			                % (len(entity_list2), self.pageType.lower()))
+			                   % (len(entity_list2), self.pageType.lower()))
 				self._loadlog(msg)
 
 

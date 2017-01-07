@@ -793,8 +793,9 @@ def __set_seqtask_biddays():
 	Task.commit()
 
 
-if __name__=='__main__':
-	set_seqtask_biddays()
+#if __name__=='__main__':
+#	set_seqtask_biddays()
+
 @timing
 def __shot_set_thumbnail_from_version(projectnames=None, commit=False, events=False):
 	qshot.sql.events.NO_EVENTS2 = not events
@@ -861,10 +862,11 @@ def version_set_shotseqname(projectname, events=False):
 				#print "UPDATE Version SET projectname='%s' where id=%i;" % (s.projectname, v.id)
 				print "Version.projectname: %s - '%s' > '%s'" % (v.code, v.projectname, s.projectname)
 				v.projectname = s.projectname
-			if projectname=='solan3' and v.step=='animatic':
-				v.code = v.shotname + '_animatic3'
-				v.name = 'animatic3'
-				v.layer = 'animatic3'
+			# faen!
+			##if projectname=='solan3' and v.step=='animatic':
+			##	v.code = v.shotname + '_animatic3'
+			##	v.name = 'animatic3'
+			##	v.layer = 'animatic3'
 
 	m.Shot.commit()
 	qshot.sql.events.NO_EVENTS2 = False
@@ -906,18 +908,20 @@ def find_dupe_tasks():
 		print 'Found no dupe tasks'
 	if _DEBUG_RAISE_ON_ALL:
 		raise MaintenanceError('find_dupe_tasks')
-	return
-	# Delete dupes
-	ids = []
-	for bunch in dupes:
-		for t in bunch[1:]:
-			print t.code, t.sequence_id, t.shot_id, t.link_type, t.status, t.usernames
-			ids.append(t.id)
-	raw_input(recs = m.Task.find(m.Task.id.in_(ids)))
-	import qshot.api.retire as ret
-	for rec in recs:
-		ret.retire_task(rec)
 
+	# Delete dupes
+	"""
+		# Delete dupes
+		ids = []
+		for bunch in dupes:
+			for t in bunch[1:]:
+				print t.code, t.sequence_id, t.shot_id, t.link_type, t.status, t.usernames
+				ids.append(t.id)
+		raw_input(recs = m.Task.find(m.Task.id.in_(ids)))
+		import qshot.api.retire as ret
+		for rec in recs:
+			ret.retire_task(rec)
+	"""
 	# Alternative solution:
 	"""
 	check_dupes = db.execute(("SELECT COUNT(CODE), CODE FROM  task "

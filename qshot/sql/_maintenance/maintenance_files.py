@@ -103,8 +103,8 @@ def set_shot_thumbnail(projectname, **kwargs):
 		if not same:
 			print '\ns:', s.code, s_thumb.get('thumbnail_path'),\
 						'\nv:', s.version_latest.code, v_thumb.get('thumbnail_path')
-			s.set('_thumbnail', str(v_thumb))
+			s.setattr('_thumbnail', str(v_thumb))
 	s.commit(events=False)
 
 if __name__=='__main__':
-	check_version_exists('olsenbanden_2016')
+	set_shot_thumbnail('elias')

@@ -21,8 +21,6 @@ import qshot.api as api
 import qshot._ipython
 import qshot.thumbnail_party
 import qshot.lib.edl.EDL as edl
-reload(edl)
-reload(qshot._ipython)
 from qshot.sql.helpers import execute
 from qshot.sql.model import Project, Sequence, Shot, Version, Activity
 import qshot.editorial.export_audio as export_audio
@@ -129,11 +127,11 @@ class Importer(object):
 		self._paths = paths
 		self.cuts = cuts
 
-		self.new_shots = []
-		self.all_shots = []
+		self.shots_new = []
+		self.shots_all = []
 		self.shots_deleted = []
-		self.new_versions = []
-		self.all_versions = []
+		self.versions_new = []
+		#self.versions_all = []
 		self.changes = {}
 		self.messages = {}
 		self.dry_run = False
@@ -179,16 +177,10 @@ class Importer(object):
 			                         cut, self._paths, self.dry_run,
 			                         self.changes[shot.code])
 			if not version.id:
-				self.new_versions.append(version)
-
-##		for i, v in enumerate(self.new_versions):
-##			v.code = 'animatic3'
-##			v.name = 'animatic3'
-
-		#print '\n'.join(sorted(self.messages.values()))
+				self.versions_new.append(version)
 
 		# piss fuck mess
-		for s in self.new_shots:
+		for s in self.shots_new:
 			s.status = 'rdy'
 		if not dry_run:
 			Project.commit() # print [x for x in s.dirty]
@@ -214,7 +206,7 @@ class Importer(object):
 
 	def save_activity(self):
 		#shot = self.importer.all_shots[0]
-		shots = dict((s.code,s) for s in self.all_shots)
+		shots = dict((s.code,s) for s in self.shots_all)
 		seq = self.sequence
 		activities = []
 		#  'audio': self.APP.paths.audio,
@@ -227,15 +219,15 @@ class Importer(object):
 
 		updated = [x for x in self.changes.values() if len(x)>1]
 		shots_created, shots_deleted, create_versions = '','', ''
-		if self.new_shots:
-			shots_created = ', created %i shots' % len(self.new_shots)
+		if self.shots_new:
+			shots_created = ', created %i shots' % len(self.shots_new)
 		if self.shots_deleted:
 			shots_deleted = ', removed %i shots' % len(self.shots_deleted)
 			for shot in self.shots_deleted:
 				# fickit
 				self.changes[shot.code] = {'remove': True}
-		if self.new_versions:
-			create_versions = ', created %i versions' % len(self.new_versions)
+		if self.versions_new:
+			create_versions = ', created %i versions' % len(self.versions_new)
 
 		# mess mess mess
 		for shotname, change in self.changes.items():
@@ -244,7 +236,7 @@ class Importer(object):
 				change['version_id'] = change['version']['id']
 				del(change['version'])
 
-		text = "Updated %s shots%s%s%s - using '%s'" % (len(updated)-len(self.new_shots),
+		text = "Updated %s shots%s%s%s - using '%s'" % (len(updated)-len(self.shots_new),
 		                                             shots_created,
 		                                             shots_deleted,
 		                                             create_versions,
@@ -253,6 +245,7 @@ class Importer(object):
 		seq_activity = dict(code = ("Imported sequence '%s' into project '%s'"
 		                                % (seq.code, shot.projectname)),
 		                    name          = 'Import Editorial',
+		                    group         = 'import_edl',
 		                    project_id    = seq.project_id,
 		                    projectname   = seq.projectname,
 		                    entity_type   = 'Sequence',
@@ -293,6 +286,7 @@ class Importer(object):
 				shot_activity = dict(code = ("Imported sequence '%s' into project '%s'"
 				                                 % (seq.code, shot.projectname)),
 				                     name          = 'Import Editorial',
+				                     group         = 'import_edl',
 				                     project_id    = shot.project_id,
 				                     projectname   = shot.projectname,
 				                     entity_type   = 'Shot',
@@ -386,7 +380,7 @@ class Importer(object):
 				cut.NEW = False
 				x['matches'][name] = {'cut': cut, 'shot': self.shots[name]}
 			else:
-				_log('Orphan cut: %s' % name)
+				_log('New cut: %s' % name)
 				x['sourcelist_orphans'][name] = cut
 				cut.CODE = name
 				cut.NEW = True
@@ -397,7 +391,7 @@ class Importer(object):
 				if not self.dry_run:
 					s.status = 'hld'
 				self.shots_deleted.append(s)
-				self.all_shots.append(s) # blehhrgg
+				self.shots_all.append(s) # blehhrgg
 				_log('Remove shot '+s.code)
 				msg = ('<font color=red>  Remove <b>%s</b><br>' % (s.code))
 				self.messages[s.code] = msg
@@ -428,13 +422,10 @@ class Importer(object):
 			_log(code + ' - CREATE SHOT')
 			self.APP.set_shot_data(cut, shot)
 			if not self.dry_run:
-##				shot.project  = self.project
-##				shot.sequence = self.sequence
-##				if self._projectname=='knerten4':
-##					shot.title = '%s %s' % (cut.reel, cut.clip_name)
+##				shot.status = 'rdy'
 ##				shot.description = '\n'.join(cut.lines)
 				shot.add_to_session()
-			self.new_shots.append(shot)
+			self.shots_new.append(shot)
 ##			#msg = ('<font color=blue>  Create <b>%s</b> (%s frames)</font><br>' % (shot.code, shot.cut_duration))
 			if PRINT_CREATE_SHOT:
 				print 'Create %s' % shot
@@ -450,7 +441,7 @@ class Importer(object):
 			changes['cut_text'] = '\n'.join(cut.lines)
 		else:
 			_log('No changes on ' + shot.code)
-		self.all_shots.append(shot)
+		self.shots_all.append(shot)
 		return shot
 
 
@@ -483,6 +474,8 @@ class Importer(object):
 ##				setattr(shot, k, new_value)
 
 		if changes and not self.dry_run:
+			if isinstance(length, long):
+				length = int(length)
 			changes['length'] = (length, shot.cut_out-shot.cut_in+1)
 ##		print shot['code'], changed
 		return changes
@@ -493,14 +486,14 @@ class Importer(object):
 		#	raise Exception('using movie, bitch')
 		tm_total = time.time()
 		import qshot.thumbnail_party as filmstrip
-		for i, s in enumerate(self.all_shots): # new shots, changed shots?
+		for i, s in enumerate(self.shots_all): # new shots, changed shots?
 			for v in s.versions:
 				if not v._thumbnail or overwrite:
 					tm = time.time()
 					qshot.thumbnail_party.create_filmstrip(v)
 					print ('Created %s thumbnails in %s sec (%i of %i)'
 					       % (s.code, round(time.time()-tm, 1),
-					          i+1, len(self.all_shots)))
+					          i+1, len(self.shots_all)))
 		print '-' * 80
 		print 'Created all thumbnails in %s sec' % round(time.time()-tm_total, 1)
 
@@ -1119,6 +1112,8 @@ def _update_attr(entity, key, value, dry_run=False, changes=None):
 			setattr(entity, key, value)
 		if changes is not None:
 			assert isinstance(changes, dict)
+			if isinstance(old_value, long):
+				old_value = int(old_value)
 			changes[key] = (old_value, value)
 			_log('%s - %s = %s > %s' % (entity.code, key, old_value, value), spaces=4)
 		return True

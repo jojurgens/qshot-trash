@@ -19,6 +19,7 @@ import qshot.config as CONFIG
 
 '''
 import time
+import warnings
 tm = time.time()
 import qshot
 import qshot.qt
@@ -210,7 +211,7 @@ class HtmlDelegate(BaseDelegate):
 			doc.setTextWidth(width)
 
 		if cell.get('textColor'):
-			raise Exception('Cannot use textColor with html and wordwrap')
+			warnings.warn('%s: Cannot use textColor with html and wordwrap' % cell.__class__.__name__)
 
 		if self.columnSingle['html']:
 			text = '<div style="background-color:grey">%s</span>' % text or 'piss'
