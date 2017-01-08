@@ -117,21 +117,26 @@ class MediaInfo(sdict):
 				rekeyed[k] = '?'
 
 		if 'duration' in rekeyed:
-			try:
-				minutes, seconds = 0, 0
-				if 'mn' in rekeyed['duration']:
-					splat = rekeyed['duration'].split('mn')
-					minutes = int(splat[0])
-					if 's' in splat[1]:
-						seconds = int(splat[1].strip().split('s')[0])
-				elif 's' in rekeyed['duration']:
-					seconds = int(rekeyed['duration'].split('s')[0])
+			if rekeyed['duration'].endswith('ms') and ' ' not in rekeyed['duration']:
+				dur = float(rekeyed['duration'][:-2])
+				rekeyed['frames'] = int(24 * (dur / 1000))
+			else:
+				try:
+					minutes, seconds = 0, 0
+					rekeyed['frames'] = (minutes*60*24) + (seconds*24)
+					if 'mn' in rekeyed['duration']:
+						splat = rekeyed['duration'].split('mn')
+						minutes = int(splat[0])
+						if 's' in splat[1]:
+							seconds = int(splat[1].strip().split('s')[0])
+					elif 's' in rekeyed['duration']:
+						seconds = int(rekeyed['duration'].split('s')[0])
 
-				rekeyed['frames'] = (minutes*60*24) + (seconds*24)
-			except:
-				print 'Failed to convert time to seconds/frames:', rekeyed['duration']
-				rekeyed['duration_sec'] = 'error'
-				rekeyed['frames'] = 'error'
+					rekeyed['frames'] = (minutes*60*24) + (seconds*24)
+				except:
+					print 'Failed to convert time to seconds/frames:', rekeyed['duration']
+					rekeyed['duration_sec'] = 'error'
+					rekeyed['frames'] = 'error'
 		else:
 			rekeyed['duration'] = '?'
 			rekeyed['duration_sec'] = '?'
@@ -316,7 +321,7 @@ def create_video_thumbnail(video, imagePath=None, imageFileName=None,
 	print command
 	created = os.system(command % timecode)
 
-	if image.size_bytes() == 0:
+	if image.exists() and image.size_bytes() == 0:
 		if image.exists():
 			image.remove()
 		created = os.system(command % '00:00:00')
@@ -324,7 +329,7 @@ def create_video_thumbnail(video, imagePath=None, imageFileName=None,
 			if image.exists():
 				image.remove()
 			return ''
-	
+
 
 
 
