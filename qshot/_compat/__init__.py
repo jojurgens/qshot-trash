@@ -1,4 +1,5 @@
 import time
+import warnings
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.lib.helpers as h
@@ -55,11 +56,29 @@ class SavedSettings(object):
 
 		settings['columnsHidden']   = h.list_unique(settings.get('columnsHidden', []))
 		settings['columnsVisible']  = h.list_unique(settings.get('columnsVisible', []))
-
+		
 # grouping2017 -----------------------------------------------------------------
 		settings.setdefault('columnsWidth', {})# grouping2017
 		settings.setdefault('grouping2017', {})# grouping2017
 
+		if self.DADDY._name == u'knerten4-Shot/knerten4'\
+		   and not settings.get('forceRestoreSettings',{}).get('knerten4')=='2.6.6':
+			settings['columnsHidden'] = [ u'task:block',
+			                              u'task:anim',
+			                              u'task:light',
+			                              u'task:comp',]
+			settings['columnsVisible'] = []
+			settings['columnOrder'] = []
+			settings['columnsWidth'] = {}
+			
+		try:
+			if settings['grouping2017'] \
+			   and settings['grouping2017'][0]['column'] == 'false':
+				settings['grouping2017'] = {}
+				warnings.warn('Saved grouping is fucked up')
+		except:
+			settings['grouping2017'] = {}
+			
 		if not settings.get('grouping2017') \
 		   and self.DADDY.gridConfig['defaultGrouping']\
 		   and not settings.get('appliedDefaultGrouping'):
@@ -75,10 +94,8 @@ class SavedSettings(object):
 		return settings
 
 
-	def restore(self): #  # deprecate? - well, some guis may need it?
-		'''Triggered by _qgrid_menus.MenuView.restoreDefaults'''
-		#self.DADDY._log('')
-##		print 'settings keys:', map(str, self.DADDY.qsettings().allKeys())
+	def restore(self):
+		# deprecate? - well, some guis may need it?
 		self.DADDY.qsettings().clear()
 		self.DADDY.parent._RESTORED_DEFAULTS = True
 
@@ -91,7 +108,6 @@ class SavedSettings(object):
 	def grouping(self):
 		return self.get('grouping2017', [])
 
-
 	def _setGrouping2017(self, grouping2017, caller=''):
 		if isinstance(grouping2017, basestring):
 			if caller in ('gridView.signal','toolbar.menu.sig_setGrouping'):
@@ -103,7 +119,6 @@ class SavedSettings(object):
 
 		self.grouping2017 = grouping2017
 		return grouping2017
-
 
 	def clearGrouping(self):
 		self.grouping2017 = None
@@ -120,8 +135,8 @@ class SavedSettings(object):
 
 		qsettings = self.qsettings()
 
-		#if SAVE_HEADER_STATE:
-		#	qsettings.setValue('headerState', self.DADDY.gridView.header().saveState())
+##		if SAVE_HEADER_STATE:
+##			qsettings.setValue('headerState', self.DADDY.gridView.header().saveState())
 
 		columnsWidth_current = self.DADDY.gridView.getColumnWidths().items()
 		columnsWidth_current = dict((k,v) for k,v in columnsWidth_current if v>0)
@@ -151,6 +166,9 @@ class SavedSettings(object):
 			qsettings.setValue('selected', slected)
 		# end grouping2017
 
+		if self.DADDY._name == u'knerten4-Shot/knerten4':
+			qsettings.setValue('forceRestoreSettings', {'knerten4': '2.6.6'})
+			
 		qsettings.endGroup()
 
 

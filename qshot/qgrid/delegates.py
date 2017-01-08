@@ -15,6 +15,8 @@ after calling its sizeHint(). Usually view takes this responsibility but you
 are not returning the editor to the view.
 '''
 import time
+import warnings
+
 tm = time.time()
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.color import Color2
@@ -61,7 +63,7 @@ class HtmlDelegate(BaseDelegate):
 			self._doc.setTextWidth(width)
 
 		if data.get('textColor'):
-			raise Exception('Cannot use textColor with html and wordwrap')
+			warnings.warn(('Cannot use textColor with html and wordwrap'))
 
 		if 'dialogue' in self.columnSingle['code']:
 			text = '<span style="color:rgb(245,240,197)">'+text+'</span>'
