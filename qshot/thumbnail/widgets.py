@@ -39,7 +39,6 @@ class FilmStrip(object):
 		qgrid_delegates_filmstrip._paintFilmStrip(
 		                               self, painter, self._option, None,
 		                               self.rect(),
-		                               'Shot',
 		                               self._thumbnail,
 		                               self._filmstrip,
 		                               parentIsWidget = True,

@@ -122,7 +122,9 @@ class Details(QtGui.QWidget):
 		"""Ugly hack - all ui stuff should be moved to Form"""
 		# Note: Details.gui and Form.gui are the same (hacky)
 		self.__debug('Details._setupUi')
-		if self.projectname == 'odd':
+		if self.projectname == 'knerten4':
+			import qshot.ui.sm.shot_form_knerten4_ui as shot_form_ui
+		elif self.projectname == 'odd':
 			import qshot.ui.sm.shot_form_odd2_ui as shot_form_ui
 		else:
 			import qshot.ui.sm.shot_form_ui as shot_form_ui
@@ -138,6 +140,7 @@ class Details(QtGui.QWidget):
 
 		self._setupSplitters()
 
+		# deprecate:
 		self.gui.quicktimeMenu = \
 		    details_moviepanel.QuicktimeSettingsMenu(self, self.DADDY.config_global)
 		self.gui.quicktimeSettingsButton.setMenu(self.gui.quicktimeMenu)
@@ -176,6 +179,18 @@ class Details(QtGui.QWidget):
 		fontMenu = qshot.gui.misc.FontSizeMenu(self)
 		fontMenu.signal_setFontSize.connect(lambda x: scratch.setFontSize(self, x))
 		self.gui.fontSizeButton.setMenu(fontMenu)
+
+		# hide stupid stuff as indicated in ui file
+		# Of course this is incompetent, but I dont have time to refactkr the code so that
+		# it checks whether widgets exist or not
+		# THIS DOESNT WORK
+		for k,widget in self.gui.__dict__.items():
+			print k, widget
+			if getattr(widget, 'whatsThis', None) == 'HIDE':
+				print 'DETAILS HIDE WIDGET', k
+				widget.hide()
+		if self.projectname=='knerten4':
+			self.gui.frame_2_set_prop_camera_puppet_vfx.hide()
 
 		# why this not workie
 		def editWidgetPalette(w):

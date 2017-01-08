@@ -206,6 +206,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		# project overrides
 		if SM:
 			self._add_sm_columns(SM, SOLAN2, projectname)
+		elif projectname == 'knerten4':
+			self._add_knerten_columns()
 		elif projectname == 'odd':
 			self._add_odd_columns(SM, SOLAN2)
 		else:
@@ -297,6 +299,54 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			                              'columnGroup': ['Breakdown', 'Vfx']['vfx' in code],
 			                              'lineBreaks': code.startswith('sm_'),
 			                              'width': 50}])
+
+
+
+	def _add_knerten_columns(self):
+		for code in (
+		    #'sm_puppet_count',
+		    #'sm_anim',
+		    #'sm_set',
+		    #'sm_prop_anim',
+		    #'sm_rig',
+		    'sm_camera',
+		    'sm_moco',
+		    'sm_notes',
+		    'sm_passes',
+			'f_sm_vfx',
+		    #'sm_mattepaint',
+		    #'sm_vfx',
+		    #'vfx_chromakey',
+		    #'vfx_mattepainting',
+		    #'vfx_backdrop',
+		    #'vfx_setextension',
+		    #'vfx_rigremoval',
+		    #'vfx_tracking',
+		    #'vfx_cg',
+		    #'vfx_roto',
+		    #'vfx_prep',
+		    #'vfx_deflicker',
+		    #'vfx_5k',
+		    #'vfx_comp'
+			):
+				name = code.replace('sm_', '').replace('vfx_', '').replace('_', ' ').capitalize()
+				name = {
+				    'sm_notes':  'Shoot Comments',
+				    'sm_passes': 'Take Comments',
+				    'sm_moco': 'Lens',
+				    #'sm_set': 'Set Comments',
+				    #'sm_passes': 'Extra Layers'
+					}.get(code, name)
+
+				datatype = ['str','bool'][code.startswith('vfx_')]
+				if code=='sm_puppet_count':
+					datatype = 'int'
+				self._columns_config.append([code, name, datatype, True,
+			                                 {'hidden': False,
+			                                  'wordwrap': False,
+			                                  'columnGroup': ['Shoot Data', 'Vfx']['vfx' in code],
+			                                  'lineBreaks': code.startswith('sm_'),
+			                                  'width': 50}])
 
 
 	def _add_sm_columns(self, SM, SOLAN2, projectname):
