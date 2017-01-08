@@ -137,6 +137,7 @@ class Details(QtGui.QWidget):
 
 		self._setupSplitters()
 
+		# deprecate:
 		self.gui.quicktimeMenu = \
 		    details_moviepanel.QuicktimeSettingsMenu(self, self.DADDY.config_global)
 		self.gui.quicktimeSettingsButton.setMenu(self.gui.quicktimeMenu)
@@ -175,6 +176,18 @@ class Details(QtGui.QWidget):
 		fontMenu = qshot.gui.misc.FontSizeMenu(self)
 		fontMenu.signal_setFontSize.connect(lambda x: scratch.setFontSize(self, x))
 		self.gui.fontSizeButton.setMenu(fontMenu)
+
+		# hide stupid stuff as indicated in ui file
+		# Of course this is incompetent, but I dont have time to refactkr the code so that
+		# it checks whether widgets exist or not
+		# THIS DOESNT WORK
+		for k,widget in self.gui.__dict__.items():
+			print k, widget
+			if getattr(widget, 'whatsThis', None) == 'HIDE':
+				print 'DETAILS HIDE WIDGET', k
+				widget.hide()
+		if self.projectname=='knerten4':
+			self.gui.frame_2_set_prop_camera_puppet_vfx.hide()
 
 		# why this not workie
 		def editWidgetPalette(w):
