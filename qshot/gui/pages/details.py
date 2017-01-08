@@ -116,7 +116,9 @@ class Details(QtGui.QWidget):
 		"""Ugly hack - all ui stuff should be moved to Form"""
 		# Note: Details.gui and Form.gui are the same (hacky)
 		self.__debug('Details._setupUi')
-		if self.projectname == 'odd':
+		if self.projectname == 'knerten4':
+			import qshot.ui.sm.shot_form_knerten4_ui as shot_form_ui
+		elif self.projectname == 'odd':
 			if CONFIG.SHITBANG_SPLITTER:
 				import qshot.ui.sm.shot_form_odd2_ui as shot_form_ui
 			else:
@@ -603,6 +605,7 @@ QPushButton::menu-indicator {
 
 
 DetailsTab = Details
+DetailsForm = Details # wtf
 
 
 class _FormBase(object):

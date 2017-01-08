@@ -26,8 +26,6 @@ import qshot.qt.qthelpers as qth
 SPLASH.showMessage('Loaded qthelpers', True)
 from qshot.qt.color import Color2
 SPLASH.showMessage('Loaded color', True)
-import qshot.configg.gui as config2
-SPLASH.showMessage('Loaded config2', True)
 
 import qshot.loggers as loggers
 import qshot.loggers as _loggers
@@ -51,7 +49,7 @@ SPLASH.showMessage('Loaded qshot.gui.widgets')
 
 from qshot.lib.qpath import Path
 import qshot.config as CONFIG
-import qshot.configg.gui as CONFIG2
+import qshot.configg.gui as GUI_CONFIG
 import qshot.icons2 as qicons
 import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
 import qshot.gui.pages.entity_page_gui as entity_page_gui
@@ -277,7 +275,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 				print 'HEY, its in use after all'
 				self.args[k] = self.config_page['page_type'] in values
 
-		for key, pages in config2.pages.items():
+		for key, pages in GUI_CONFIG.pages.items():
 			if key not in self.config_page:
 				self.config_page[key] = self.config_page['page_type'] in pages
 
@@ -285,7 +283,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			if k not in self.config_page:
 				self.config_page[k] = v
 
-		for k, v in config2.default_page_config.items():
+		for k, v in GUI_CONFIG.default_page_config.items():
 			if k not in self.config_page:
 				self.config_page[k] = v
 
@@ -307,10 +305,10 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		if 'gridConfig' not in self.config_page:
 			self.config_page['gridConfig'] = {}
 
-		for k, v in config2.grids.items():
+		for k, v in GUI_CONFIG.grids.items():
 			if k not in self.config_page['gridConfig']:
 				self.config_page['gridConfig'][k] = \
-				    self.config_page['page_type'] in config2.grids[k]
+				    self.config_page['page_type'] in GUI_CONFIG.grids[k]
 
 
 	# def _get_module(self, projectname, what):
@@ -332,7 +330,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		                           self.objectName()+'/rightSidebarBaby',
 		                           paintTearoffButton=False)
 		TAB.setTabPosition(QtGui.QTabWidget.East)
-		TAB.setDocumentMode(config2.look['documentMode'])
+		TAB.setDocumentMode(GUI_CONFIG.look['documentMode'])
 		CONFIG._set_tooltip(TAB, 'right side QTabWidget 023302')
 		layout.addWidget(TAB)
 
@@ -474,10 +472,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	def __query_gui(): pass
 
 	def hasMainTabs(self):
-		return self.page_type=='Shot'\
-			   and not self.config_page['is_subtab']\
-		       and self.projectname in ('solan2','solan3','hakkebakke', 'odd',
-		                                'hakkebakke_purgatory')
+		return GUI_CONFIG.hasMainTabs(self.config_page)
 
 	def isMainTab(self):
 		return not hasattr(self, 'PARENT_DETAILS_PAGE')

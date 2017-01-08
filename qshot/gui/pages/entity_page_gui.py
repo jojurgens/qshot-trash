@@ -16,14 +16,13 @@ import qshot.config_tasks
 import qshot.lib.helpers as h
 import qshot.qt.qthelpers as qth
 from qshot.qt.color import Color2
-import qshot.configg.gui as gui_config
 import qshot.qgrid.controller
 import qshot.gui.menus
 import qshot.gui.toolbar3 as toolbar
 import qshot.qt.widgets.stateful
 from qshot.lib.qpath import Path
 import qshot.config as CONFIG
-import qshot.configg.gui as CONFIG2
+import qshot.configg.gui as GUI_CONFIG
 import qshot.icons2 as qicons
 import qshot.gui.pages.entity_grid as entity_grid
 import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
@@ -174,6 +173,7 @@ class EntityPage_Gui(object):
 			return
 
 		if config['has_details']:
+			#raise Exception('Oops this is called after all, I guess')
 			self.details = self._build_sidebar_details_form()
 			TAB.addTab(self.details,
 			           qicons.gui.form.getQIcon(),
@@ -181,7 +181,7 @@ class EntityPage_Gui(object):
 
 		if config.get('has_notes'):
 			notewidget = self._build_note_panel()
-			if CONFIG2.note_space:
+			if GUI_CONFIG.note_space:
 				notewidget.setContentsMargins(5,0,5,5) # ltrb
 			else:
 				notewidget.setContentsMargins(5,5,5,5) # ltrb
@@ -402,6 +402,7 @@ class EntityPage_Gui(object):
 
 
 	def _build_details_tab(self):
+		# THIS is where the Shot Details tab is created. This is just OH MY GOD chaotic
 		self.__log.debug('')
 
 		def lazy_build(_JUNIOR_SOLAN_HACK=False):
@@ -575,10 +576,11 @@ class EntityPage_Gui(object):
 	def __QUERY_GUI(): pass
 
 	def hasMainTabs(self):
-		return self.page_type=='Shot'\
-			   and not self.config_page['is_subtab']\
-		       and self.projectname in ('solan2','solan3','hakkebakke', 'odd',
-		                                'hakkebakke_purgatory')
+		return GUI_CONFIG.hasMainTabs(self.config_page)
+##		return self.page_type=='Shot'\
+##			   and not self.config_page['is_subtab']\
+##		       and self.projectname in ('solan2','solan3','hakkebakke', 'odd',
+##		                                'hakkebakke_purgatory', 'knerten4')
 
 	def isMainTab(self):
 		return not hasattr(self, 'PARENT_DETAILS_PAGE')
