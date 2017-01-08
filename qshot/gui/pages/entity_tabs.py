@@ -1161,6 +1161,7 @@ class LinkedAssetsTab(EntityTab):
 
 class LinkedTakesTab(EntityTab):
 	_widget_namex = 'LinkedTakesTab'
+	__debug = loggers.register_logger(_LOGNAME+'.LinkedTakesTab').debug
 
 	def __init__(self, parent, config_page):
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/LinkedTakesTab'
@@ -1170,6 +1171,7 @@ class LinkedTakesTab(EntityTab):
 				                             toolbar_module = None)
 
 	def load(self, entities, LOAD_ID):
+		self.__debug('Load takes')
 		try:
 			# some kind of bug here, not always reproducible
 			# seems after take is created, we may be passed the first row in shotlist,
@@ -1180,12 +1182,14 @@ class LinkedTakesTab(EntityTab):
 				entities = parentPageSelection
 				print 'Take tab AFTER CREATED mismatch'
 		except:
-			pass
+			self.__debug('LinkedTakesTab.load() failed')
 
 		if not entities:
+			self.__debug('Clear subtabs')
 			self.content.clear()
 		else:
-			if self.parent_page_config['projectname']=='knerten4':
+			"""
+			if self.parent_page_config['projectname']=='CRAPSHITFUCK':
 				tb = self.content.toolBar
 				if tb.KNERTEN_HACK_CUT.isChecked():
 					fancyfilters = [['shots>#>Shot.id', 'is', [s['id'] for s in entities]]]
@@ -1198,11 +1202,11 @@ class LinkedTakesTab(EntityTab):
 						            ['cut_out', 'larger_or_equal', entities[0]['cut_out']],
 						            ['shots>#>Shot.id', 'is', [s['id'] for s in entities]]]
 			else:
-				# stupid bug: reload signal passed directly to grid, not through this tab
-				fancyfilters = [['shots>#>Shot.id', 'is', [s['id'] for s in entities]],
-					            #['project_id','is', self.parent_page_config['project']['id']],
-					            ['status','is_not', 'planned']]
-			print fancyfilters
+			"""
+			# stupid bug: reload signal passed directly to grid, not through this tab
+			fancyfilters = [['shots>#>Shot.id', 'is', [s['id'] for s in entities]],
+				            #['project_id','is', self.parent_page_config['project']['id']],
+				            ['status','is_not', 'planned']]
 			self.content.GRID.load(fancyfilters, LOAD_ID=LOAD_ID)
 
 ##		if self.parent_page_config['projectname']=='knerten4':
