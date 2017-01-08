@@ -105,17 +105,28 @@ if 1:
 
 		rectWidth = RECT.width() - borderX1#-borderX2
 
+		# 2.6.6 g.filmstrip
+		thumbnailRatio = self.delegateConfig['thumbnailRatio']
+		if rowSourceData['entity_type'] == 'Assetfile' and is_filmstrip:
+			thumbnailRatio = 1.7777
+		# /2.6.6 g.filmstrip
+
 		if VIEW_TYPE=='cardView':
 			rectWidth = rectWidth - 180
-			imageHeight = rectWidth / self.delegateConfig['thumbnailRatio']
+			imageHeight = rectWidth / thumbnailRatio # 2.6.6 g.filmstrip
 
 		elif VIEW_TYPE=='boxView':
-			imageHeight = rectWidth / self.delegateConfig['thumbnailRatio']
+			imageHeight = rectWidth / thumbnailRatio # 2.6.6 g.filmstrip
 
 		elif pixmap:
 			# standard grid view
 			if self.isUnderCursor(index) and filmstrip:
-				imageHeight = thumbOrigHeight / scaleFactor
+				# 2.6.6 g.filmstrip
+				if rowSourceData['entity_type'] == 'Assetfile':
+					imageHeight = rectWidth / thumbnailRatio
+				else:
+					# /2.6.6 g.filmstrip
+					imageHeight = thumbOrigHeight / scaleFactor
 			else:
 				imageHeight = thumbOrigHeight / scaleFactor
 
@@ -159,20 +170,45 @@ if 1:
 				if centerImageOffset < 0:
 					centerImageOffset = 0
 
-			# i dont think offsetting with bordeX is correct; maybe image is squashed - fix later
+			# 2.6.6 g.filmstrip
+			if rowSourceData['entity_type'] == 'Assetfile' and is_filmstrip:
+				if VIEW_TYPE in ('cardView', 'boxView'):
+					pixmap_y = (RECT.height() - imageHeight) / 2
+				else:
+					pixmap_y = y + (RECT.height() - imageHeight) / 2
+			else:
+				pixmap_y = y +  borderY
+			# /2.6.6 g.filmstrip
+
+			# i dont think offsetting with borderX is correct; maybe image is squashed - fix later
 			clipRect = QtCore.QRect(x + borderX1,# - int(offset/scaleFactor),
 				                    y + borderY,
 				                    w - borderX2, h)
-
-			imageRect = QtCore.QRect(x + borderX1 + centerImageOffset,# - int(offset/scaleFactor),
-				                    y + borderY,
-				                    pixmap_width - borderX2,
-				                    imageHeight)
+##			else:
+			# 2.6.6 g.filmstrip
+			if rowSourceData['entity_type'] == 'Assetfile' \
+			   and rowSourceData['format'] == 'movie' \
+			   and not is_filmstrip:
+				# todo> investigate Gallery image ratio and silly borders more
+				imageRect = QtCore.QRect(x, pixmap_y,
+				                         RECT.width(), imageHeight)
+			else:
+				# /2.6.6 g.filmstrip
+				imageRect = QtCore.QRect(x + borderX1 + centerImageOffset,# - int(offset/scaleFactor),
+				                         pixmap_y,
+				                         pixmap_width - borderX2,
+				                         imageHeight)
 			painter.setClipRect(clipRect)
+			#painter.fillRect(clipRect, QtGui.QColor('yellow'))
+			#painter.fillRect(imageRect, QtGui.QColor('red'))
+
 			if TIMING:
 				TIMING['C'] += time.time() - tm_c
 				tm_c = time.time()
+
+			# PAINT THE IMAGE
 			painter.drawPixmap(imageRect, pixmap)
+
 			if TIMING:
 				TIMING['drawPixmap'] += time.time() - tm_c
 				tm_c = time.time()
@@ -192,6 +228,7 @@ if 1:
 		if VIEW_TYPE=='boxView':
 			thumbBox_paintText(self, painter, option, index, cell,
 			                   imageHeight, borderX1, borderX2)
+
 		elif VIEW_TYPE=='cardView':
 			doc, HTML = delegates_scratch._paintCardText(self, '', index, None)
 			doc.setHtml(HTML)
@@ -208,7 +245,8 @@ if 1:
 			   and QCONFIG.status.NEW_STYLE_STATUSES:
 				if qshot.scratch.RELOAD_STATUS_PAINT:
 					reload(qshot.scratch)
-				qshot.scratch.draw_progress_bar(painter, item.get('status'), x, y, w, -1, RECT)
+				qshot.scratch.draw_progress_bar(painter, item.get('status'),
+				                            x, y, w, -1, RECT)
 		painter.restore()
 
 		if index:
@@ -439,10 +477,10 @@ if 1:
 				text = '%s\n%s' % (data['type'].capitalize(),  text)
 			if data['status_changed']:
 				text += '\nStatus changed: %s' % (data['status_changed'].strftime('%Y-%m-%d'))
-			
+
 			lineCount = len(text.split('\n'))
 			lineLength = max(text.split('\n'), key=len)
-				
+
 			fontMetrics = QtGui.QFontMetrics(painter.font())
 			lineLength = 0
 			for x in text.split('\n'):
@@ -450,17 +488,17 @@ if 1:
 				if length > lineLength:
 					lineLength = length
 
-			textRect = QtCore.QRect(leftPos, y, 
+			textRect = QtCore.QRect(leftPos, y,
 			                        lineLength + 12,
 			                        fontMetrics.height() * lineCount + 12)
 
-			painter.fillRect(textRect, QtGui.QColor(0, 0, 0, 80))	
+			painter.fillRect(textRect, QtGui.QColor(0, 0, 0, 80))
 
 			fontColor = QtGui.QColor('white')
 			painter.setPen(fontColor.toRgb())
 			painter.drawText(QtCore.QRect(leftPos+5, y + 7, 666, 666),
 		                     Qt.AlignLeft|Qt.AlignTop, text)
-	
+
 
 
 
@@ -612,7 +650,7 @@ if 1:
 			else:
 				if item._sourceData_['entity_type'] == 'Note':
 					text = (item.getCell('subject') or item.get('content'))['value']
-				else:					
+				else:
 					text = (item.getCell('name') or item.get('code'))['value']
 		elif 'imseq_name' in item._sourceData_:
 			# moviedrop hack
