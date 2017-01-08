@@ -270,6 +270,11 @@ def doGroupColSummary(columnNames, ROWDATA):
 	if 'projectname' not in sourcedata:
 		# TaskStatus is missing expected columns
 		return {}
+
+	if sourcedata['entity_type']=='Take' and sourcedata['projectname']=='knerten4':
+		result = [t['lens'].value_display.split(' ')[-1] for t in ROWDATA]
+		result = {'lens': ', '.join(sorted(set(result)))}
+		return result
 	# this is too hard. assets are lazy
 	if sourcedata['entity_type']=='Shot'\
 	   and sourcedata['projectname'].startswith('solan')\

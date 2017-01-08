@@ -38,6 +38,16 @@ class ToolBar(shot_toolbar.ToolBar):
 
 		self._add_open_dir_button()
 
+	def add_last(self):
+		if self.config_page['projectname'] == 'knerten4':
+			self.KNERTEN_HACK_CUT      = QtGui.QRadioButton('Match on Cut')
+			self.KNERTEN_HACK_NAME     = QtGui.QRadioButton('Match on Name')
+			self.KNERTEN_HACK_NAME_CUT = QtGui.QRadioButton('Match on Name/Cut')
+			self.mainLayout.addWidget(self.KNERTEN_HACK_CUT)
+			self.mainLayout.addWidget(self.KNERTEN_HACK_NAME)
+			self.mainLayout.addWidget(self.KNERTEN_HACK_NAME_CUT)
+			self.KNERTEN_HACK_CUT.setChecked(True)
+
 
 ##	def add_items(self):
 ##		super(ToolBar, self).add_items()

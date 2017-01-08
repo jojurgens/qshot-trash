@@ -521,10 +521,9 @@ def load_takes(self, projectname, filters, step, load_id):
 		return
 
 	for take in result_takes.data:
-		#for s in t['shots']:
-		take['_thumbnail'] = 'deferred'
-		#take['version_latest'] = 'deferred_load'
-		if take.get('shots'):
+		if projectname != 'knerten4': # dbconfig
+			take['_thumbnail'] = 'deferred'
+		if take.get('shots', None):
 			shoot_task = [t for t in take['shots'][0]['tasks'] \
 						  if t['step'] == 'shoot']
 			if shoot_task:
@@ -550,31 +549,32 @@ def load_takes(self, projectname, filters, step, load_id):
 		       'Version.oldest', 'Version.days', 'Version.path_base', 'Version._thumbnail',
 		       'Version.missing_frameranges', 'Version.size', 'Version.length']
 
-	# todo 2.4 - fetching both shoot and denoise here
-	result_versions = api.find('Version',
-	                           fancyfilters = [['take_id', 'is',  [x['id'] for x in result_takes]],
-	                                           ['step', 'is', ['shoot','denoise']]],
-	                           load_id = load_id,
-	                           columns = columns)
+	if projectname != 'knerten4': # dbconfig
+		# todo 2.4 - fetching both shoot and denoise here
+		result_versions = api.find('Version',
+			                       fancyfilters = [['take_id', 'is',  [x['id'] for x in result_takes]],
+			                                       ['step', 'is', ['shoot','denoise']]],
+			                       load_id = load_id,
+			                       columns = columns)
 
-	versions = {}
-	for v in result_versions.data:
-		versions.setdefault(v['take_id'], [])
-		versions[v['take_id']].append(v)
-	for take_id, take_versions in versions.items():
-		take_versions = sorted(take_versions, key=lambda x: x['newest'])
-		versions[take_id] = take_versions[-1]
+		versions = {}
+		for v in result_versions.data:
+			versions.setdefault(v['take_id'], [])
+			versions[v['take_id']].append(v)
+		for take_id, take_versions in versions.items():
+			take_versions = sorted(take_versions, key=lambda x: x['newest'])
+			versions[take_id] = take_versions[-1]
 
-	self.parent.inject_column('version_latest', versions, load_id=load_id)
+		self.parent.inject_column('version_latest', versions, load_id=load_id)
 
-	# inject version thumbnails
-	__tm_inject = time.time()
-	thumbnails = []
-	for take_id, v in versions.items():
-		if v and v['_thumbnail']:
-			thumbnails.append([take_id, 'thumbnail', v['_thumbnail']])
-	self.parent.inject2(thumbnails, load_id=load_id)
-	__tm_inject = time.time()-__tm_inject
+		# inject version thumbnails
+		__tm_inject = time.time()
+		thumbnails = []
+		for take_id, v in versions.items():
+			if v and v['_thumbnail']:
+				thumbnails.append([take_id, 'thumbnail', v['_thumbnail']])
+		self.parent.inject2(thumbnails, load_id=load_id)
+		__tm_inject = time.time()-__tm_inject
 
 
 def add_master_version_to_shot(*args, **kwargs):

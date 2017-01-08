@@ -71,13 +71,20 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    'descr':   'Take Comments' if K4 else 'Description',
 		    'comment': 'Shot Comments' if K4 else 'Comments',
 		    }
-
+		_audit_column = {'hidden': True,
+		                 'textColor': Color2('grey'),
+		                 'columnGroup': 'Auditing'}
 
 		self._columns_config = [
 		    #('hack',          '.',         'str',         False, {'width':15, 'hidden':True, 'private':True}),
 		    FilmStripColumn(gridConfig=gridConfig, width=128),
 		    ('id',            '',         'id',          False, {'hidden': True}),
-		    ('sg',            'Shotgun Id',  'id',          False, {'hidden': True}),
+		    #('sg',            'Shotgun Id',  'id',          False, {'hidden': True}),
+
+			('projectname',    'Project',   'str',      DEV, _audit_column),
+			('sequence_id',    '',          'int',      DEV, _audit_column),
+			('project_id',     '',          'int',      DEV, _audit_column),
+		    ('_thumbnail',     'Thumbnail Text','str',  True,  _audit_column),
 
 		    qgrid_entities.StatusColumn(name='Shoot Status',
 				                        nicename='Shoot Status',
@@ -136,8 +143,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('layer',                   '',                 'str',      True,   {'cellDelegateClass':TakeColorDelegate,
 		                                                                         'hidden': True, 'private': K4}),
 
-		    ('description',             colnames['descr'],  'str',      True,   {'hidden': not K4, 'wordwrap': 1}),
-		    ('comment',                 colnames['comment'],'str',      True,   {'hidden':not K4,  'wordwrap': True, 'lineBreaks': True}),
+		    ('description',             colnames['descr'],  'str',      True,   {'hidden': not K4, 'wordwrap': True, 'lineBreaks': True}),
+		    ('comment',                 colnames['comment'],'str',      True,   {'hidden': not K4, 'wordwrap': True, 'lineBreaks': True}),
 		    tagEditor.Column(),
 		    ('exposures',               '',                 'int',      False,  {'hidden': False, 'private': K4}),
 

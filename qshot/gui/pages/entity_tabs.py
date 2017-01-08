@@ -711,7 +711,7 @@ class TabConfig(object):
 		if pageType == 'Sequence' and STOPMOTION:
 			TABS.append([TABNAMES['smcuts'], self._addSmCutsTab])
 
-		if pageType == 'Shot' and STOPMOTION:
+		if pageType == 'Shot' and (STOPMOTION or project['code']=='knerten4'): # dbconfig
 			TABS.append([TABNAMES['take'], self._addLinkedTakesTab])
 		return TABS
 
@@ -1322,10 +1322,24 @@ class LinkedTakesTab(EntityTab):
 			entities = parentPageSelection
 			raise Exception('Take tab AFTER CREATED mismatch')
 
-		# stupid bug: reload signal passed directly to grid, not through this tab
-		fancyfilters = [['shots>#>Shot.id', 'is', [s['id'] for s in entities]],
-				        #['project_id','is', self.parent_page_config['project']['id']],
-				        ['status','is_not', 'planned']]
+		if self.parent_page_config['projectname']=='knerten4':
+			tb = self.content.toolBar
+			if tb.KNERTEN_HACK_CUT.isChecked():
+				fancyfilters = [['shots>#>Shot.id', 'is', [s['id'] for s in entities]]]
+			elif tb.KNERTEN_HACK_NAME.isChecked():
+				fancyfilters = [['name','is', [x['title'] for x in entities]],
+				                ['status', 'is_not', 'omt']]
+			else:
+				fancyfilters = [['name','is', [x['title'] for x in entities]],
+				                ['cut_in', 'smaller_or_equal', entities[0]['cut_in']],
+				                ['cut_out', 'larger_or_equal', entities[0]['cut_out']],
+				                ['shots>#>Shot.id', 'is', [s['id'] for s in entities]]]
+		else:
+			# stupid bug: reload signal passed directly to grid, not through this tab
+			fancyfilters = [['shots>#>Shot.id', 'is', [s['id'] for s in entities]],
+					        #['project_id','is', self.parent_page_config['project']['id']],
+					        ['status','is_not', 'planned']]
+		print fancyfilters
 		self.content.GRID.LOADER.load(fancyfilters)
 
 	def reload(self):
