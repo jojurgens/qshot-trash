@@ -106,7 +106,8 @@ if 1:
 		rectWidth = RECT.width() - borderX1#-borderX2
 
 		# 2.6.6 g.filmstrip
-		thumbnailRatio = self.delegateConfig['thumbnailRatio']
+		thumbnailRatio = self.delegateConfig.get('thumbnailRatio', 1.7777)
+
 		if rowSourceData['entity_type'] == 'Assetfile' and is_filmstrip:
 			thumbnailRatio = 1.7777
 		# /2.6.6 g.filmstrip

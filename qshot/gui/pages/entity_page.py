@@ -100,13 +100,15 @@ class LoadManager(object):
 	                                       thisSuckerIsCalledByDetailsTab=True)
 
 	def loadSubtabs(self, rows, LOAD_ID):
-		self.__log.debug('call load on subtabs')
 		if not rows:
+			self.__log.debug('call clear on subtabs')
 			self.page.sub_tabs.clear()
 			return
 
 		if 'sourcedata' in rows[0]:
+			self.__log.debug('Cancel load on subtabs - no rows')
 			rows = [r.sourcedata for r in rows]
+		self.__log.debug('call load on subtabs')
 		self.page.sub_tabs.load(rows,
 		                        self.page.projectname, seqname='', what='',
 		                        LOAD_ID = LOAD_ID)
@@ -926,9 +928,9 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 
 	def _on_grid_selection_changed_DATA(self, view, rows):
-		self.__log.debug('_on_grid_selection_changed_DATA start')
 		if self.details and self.details.isVisible()\
 		  and self.page_type!='Project':
+			self.__log.debug('_on_grid_selection_changed_DATA start')
 			# This probably is never reached - project switching is done in
 			# entity_scratch._after_grid_selection_changed_DATA, and should be done in project_page
 			# Project form has same name as newer Shot Details
@@ -936,7 +938,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			# if details loading loads more data from db
 			self.__log.debug('call self.details.set_values')
 			self.details.set_values([r.sourcedata for r in rows])
-		self.__log.debug('_on_grid_selection_changed_DATA done')
+			self.__log.debug('_on_grid_selection_changed_DATA done')
 
 
 	def set_load_id(self):

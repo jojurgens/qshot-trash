@@ -17,7 +17,7 @@ from qshot._config._default_projects import default_projects
 from qshot.gui.main import *
 import _qshot_core
 
-extra_header_shit = 'qshot-dev' in __file__ #or os.getenv('USERNAME') in ('jo','joju')
+extra_header_shit = '\\qshot\\qshot\\' not in __file__ #or os.getenv('USERNAME') in ('jo','joju')
 SHOW_RELOADBUTT = extra_header_shit
 SHOW_RESTARTBUTT = extra_header_shit
 SHOW_SAVEBUTT = extra_header_shit

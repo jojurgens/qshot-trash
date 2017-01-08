@@ -881,8 +881,9 @@ class ViewBase(DragDropMixin):
 		# 0: Not focused, 1: focused, 2: set after first mousePress
 		self._focused = 2
 
-		#print selected != self.selectedRowsOnMouseDown, selected, self.selectedRowsOnMouseDown
-		#print selected != self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT, selected, self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT
+##		print selected != self.selectedRowsOnMouseDown, selected, self.selectedRowsOnMouseDown
+##		print selected != self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT, selected, self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT
+##		print 'mouseRelease - selected:', selected, 'onMouseDown:', self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT
 		if selected == self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT:
 			# hmmm, should we call super or will that mess up dragging or what
 			# i think this works, but let's be careful
