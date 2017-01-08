@@ -1,5 +1,5 @@
 __all__ = ['clear_filmstrip', 'clear_thumbnails', 'refresh_thumbnails2']
-import time
+import time, os
 import subprocess
 import warnings
 import qshot
@@ -8,82 +8,7 @@ import qshot.config as CONFIG
 import qshot.api._base as api
 import qshot.thumbnail.create_thumbnail as cr_thumb
 import qshot.thumbnail.create_filmstrip as cr_strip
-
-
-'''def refresh_thumbnails(SELF, entities, fit=None, rotate=0):
-##	"""Moved from gui.thumbnail.thumbnail_scratch
-##
-##	This takes widget as first argument OH MY GOD
-##
-##	Oh and THIS ISNT USED, YOU EEEEDIOTT
-##	"""
-##	die = False
-##	#if entities[0]['entity_type'] == 'Shot':
-##	#	entities
-##	if SELF.config_page['page_type'] == 'Version':
-##		reload(filmstrip)
-##		filmstrip.do_filmstri p_lalala DEPRECATED HAAHAHAH (SELF.config_page['projectname'],
-##		                              refresh = True,
-##		                              versions = entities)
-##		return
-##
-##	for ent in entities:
-##		thumbnail = ent['thumbnail']
-##		if thumbnail == 'deferred':
-##			print 'thumbnail still deferred'
-##			thumbnail = ent['thumbnail'] = eval(ent['_thumbnail'])
-##
-##		if ent['entity_type'] == 'Assetfile':
-##			thumbnail_source = Path(ent['path'])
-##			if not thumbnail_source.exists():
-##				thumbnail_source = Path(ent['path_origin'])
-##			import qshot.gui.thumbnail.thumbnail as thumbnail
-##			thumbnail.save_thumbnail(None, 'Assetfile', ent['id'],
-##			                         source = thumbnail_source,
-##			                         fit = fit,
-##			                         save_to_database = True)
-##			return
-##
-##		source_origin = Path(thumbnail.get('thumbnail_origin',
-##		                                   thumbnail.get('source')))
-##		source_path   = Path(thumbnail.get('thumbnail_source',
-##		                                   thumbnail.get('thumbnail_path')))
-##
-##		if fit:
-##			source = source_path
-##		else:
-##			if '%' in source_origin and 'thumbnail_sourceframe' in thumbnail:
-##				source_origin = Path(source_origin % (thumbnail['thumbnail_sourceframe'],
-##				                                      thumbnail['ext']))
-##			if source_origin.exists():
-##				source = source_origin
-##			else:
-##				if not source_path.exists():
-##					continue
-##				source = source_path
-##
-##		if not fit:
-##			if 'thumbnail_fit' in thumbnail:
-##				fit = thumbnail['thumbnail_fit']
-##			else:
-##				fit = ('','square')[SELF.page_type in ('Asset','User')]# move to config
-##				if SELF.page_type=='Project':
-##					fit = '16:9'
-##			#source = thumbnail
-##
-##		import qshot.gui.thumbnail.thumbnail as qthumb
-##		reload(qthumb)
-##
-##		qthumb.save_thumbnail(SELF,
-##		                      entity_type = ent['entity_type'],
-##		                      id = ent['id'],
-##		                      source = source,
-##		                      fit = fit,
-##		                      rotate = rotate,
-##		                      thumbnail_data = thumbnail)
-##		if die:
-##			break
-'''
+import qshot.thumbnail.config_thumbnail as thumb_config
 
 def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
                         refresh_thumbnail=True, refresh_filmstrip=True,
@@ -155,17 +80,13 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 				# that was used previously
 				fit = thumb_db.get('thumbnail_fit')
 
-		if ent['entity_type'] == 'Assetfile':
-			source = Path(ent['path'])
-			if not source.exists():
-				source = Path(ent['path_origin'])
-			args = {'entity_type': 'Assetfile',
-			        'projectname': ent['projectname'],
-			        'entity_id':   ent['id'],
-			        'source':      source,
-			        'fit':         fit,
-			        'save_to_database': True}
-			cr_thumb.create(**args)
+		# 2.6.6 gfs
+		ext = os.path.splitext(ent.path)[1][1:].lower()
+		if ext in thumb_config.FILEICONS_HACK:
+			x = cr_thumb.apply_file_icon(entity_type, ent, None, ext)
+			RESULT.append(x)
+			continue
+		# /2.6.6 gfs
 
 		# source origin is the original file; source_path is Qshot's copy of the
 		# original. This is for Assets; not Versions - not sure about other types
@@ -177,7 +98,15 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 		source_origin = Path(thumb_db['thumbnail_origin'])
 		source_path   = Path(thumb_db['thumbnail_source'])
 
-		if fit:
+		# 2.6.6 gfs
+		if ent['entity_type'] == 'Assetfile':
+			source = Path(ent['path'])
+			if not source.exists():
+				source = Path(ent['path_origin'])
+				if not source.exists():
+					return
+		elif fit:
+			# /2.6.6 gfs
 			source = source_path
 		else:
 			if '%' in source_origin and 'thumbnail_sourceframe' in thumb_db:
@@ -197,17 +126,35 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 				fit = ('','square')[entity_type in ('Asset','User')]# move to config
 				if entity_type=='Project':
 					fit = '16:9'
-			#source = thumbnail
 
-		#import qshot.gui.thumbnail.thumbnail as qthumb
-		#reload(qthumb)
-		args = {'entity_type':  entity_type,
-		        'entity_id':  ent['id'],
-		        'source':  source,
-		        'fit':  fit,
-		        'rotate':  rotate,
-		        'thumbnail_data':  thumb_db}
-		thumbnail_data = cr_thumb.create(**args)
+
+		# 2.6.6 gfs
+		if ent['entity_type'] == 'Assetfile' and ent.format=='movie':
+			# Hack: Preserve existig thumhnail
+			thumbnail_data = ent.thumbnail
+			if thumbnail_data:
+				thumbnail_data.pop('thumbnail',None)
+				[thumbnail_data.pop(k)
+				 for k in thumbnail_data.keys() if k.startswith('filmstrip')]
+
+			args = {'entity_type': 'Assetfile',
+		            'entity':       ent['id'],
+		            'path':         source,
+		            'fit':          fit,
+		            'commit':       False,
+		            'create_thumbnail': False,
+		            'create_filmstrip': True}
+			strip = cr_strip.CreateThumbnailFilmstrip(**args)
+			strip
+		else:
+			# /2.6.6 gfs
+			args = {'entity_type':  entity_type,
+			        'entity_id':  ent['id'],
+			        'source':  source,
+			        'fit':  fit,
+			        'rotate':  rotate,
+			        'thumbnail_data':  thumb_db}
+			thumbnail_data = cr_thumb.create(**args)
 
 		# breakpoint 2015-08-14
 		RESULT.append(thumbnail_data)

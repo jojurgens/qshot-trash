@@ -16,6 +16,7 @@ import qshot.api._base as api
 import qshot.sql.model as m
 import qshot.lib.image as image
 import qshot._shameful_hacks as shame
+import qshot.thumbnail.config_thumbnail as thumb_config
 
 import qconfig.environment as env
 IMAGEMAGICK = env.getenv('IMAGEMAGICK_LOCAL', env.getenv('IMAGEMAGICK', True), True, 'warn')
@@ -65,10 +66,17 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 	if not source: # clear thumbnail
 		raise qshot.ArgumentError('Missing source path')
 
-
+	# 2.6.6 gfs
 	source = Path(source)
+	ext = source.ext[1:].lower()
+	# temp shit hack for none-image file types.
+	# todo: merge this w gallery._get_thumbnail_source()
+	texttypes = ('calc pdf doc xls csv odf txt rtf ma mb edl').split(' ')
+	if ext in thumb_config.FILEICONS_HACK:
+		entity = apply_file_icon(entity_type, entity, entity_id, ext)
+	# /2.6.6 gfs
+	
 	thumbpaths = shame.thumbnail_path_2015(entity_type, projectname, entity_id, source)
-
 
 
 
@@ -216,6 +224,16 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 	import pprint
 	PRINT(pprint.pformat(thumbnail_data))
 	return thumbnail_data
+
+# 2.6.6 gfs
+def apply_file_icon(entity_type, entity, entity_id, ext):
+	if entity:
+		entity = api.resolve_entity(entity_type, entity)
+	else:
+		entity = api.resolve_entity(entity_type, entity_id)
+	entity._thumbnail = str(thumb_config.FILEICONS_HACK[ext])
+	entity.session.commit()
+	return thumb_config.FILEICONS_HACK[ext]
 
 def _extract_movie_frame(source):
 	import qshot.lib.video as video

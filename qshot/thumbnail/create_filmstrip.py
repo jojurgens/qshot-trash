@@ -54,6 +54,8 @@ class CreateThumbnailFilmstrip(object):
 			PRINT('Warning: create_thumbnail and create_filmstrip are both False')
 			return
 
+		if entity_type not in ('Version','Assetfile'): # 2.6.6 gfs
+			raise qshot.FUCK_THIS_SHIT('aha, okay, gotcha')
 		# get database record (if passed entity isn't one already)
 		self.entity_type = entity_type
 		ent = self.entity = resolve_entity(self.entity_type, self.entity)
@@ -99,17 +101,21 @@ class CreateThumbnailFilmstrip(object):
 			self.length = None
 		# removed if ent.thumbnail
 
-
-		thumbnail_uptodate = not refresh and _is_up_to_date('thumbnail', ent, print_)
-		filmstrip_uptodate = not refresh and _is_up_to_date('filmstrip', ent, print_)
-		if not thumbnail_uptodate:
-			self.create_thumbnail = True
-		if not filmstrip_uptodate:
+		if self.entity_type=='Assetfile':# 2.6.6 gfs
+			self.create_thumbnail = False
 			self.create_filmstrip = True
-		if not self.create_thumbnail and not self.create_filmstrip:
-			return
-		if 'render_outline' in ent.code and thumbnail_uptodate:
-			return
+		else:
+			thumbnail_uptodate = not refresh and _is_up_to_date('thumbnail', ent, print_)
+			filmstrip_uptodate = not refresh and _is_up_to_date('filmstrip', ent, print_)
+			if not thumbnail_uptodate:
+				self.create_thumbnail = True
+			if not filmstrip_uptodate:
+				self.create_filmstrip = True
+			if not self.create_thumbnail and not self.create_filmstrip:
+				return
+			if 'render_outline' in ent.code and thumbnail_uptodate:
+				return
+			del(thumbnail_uptodate, filmstrip_uptodate)
 
 		# removed ugly fix for inconsistent saving of thumbnail dates
 		# removed how the hell to do proper math
@@ -120,9 +126,14 @@ class CreateThumbnailFilmstrip(object):
 		# TODO 2015-04-21: Extract frame functionality and checking and gaps etc to amother function
 
 		# hacketyboing: use shotname or takename as filename for thumb
-		code = ent.shot.code if ent.shot_id else ent.take.code
-		thumbpaths = thumbnail_path_2015(self.entity_type, ent.projectname,
-		                                 ent.id, '', code)
+		if self.entity_type=='Assetfile':# 2.6.6 gfs
+			#code = Path(ent.path).stem
+			thumbpaths = thumbnail_path_2015(self.entity_type, ent.projectname,
+				                             ent.id, ent.path)
+		else:
+			code = ent.shot.code if ent.shot_id else ent.take.code
+			thumbpaths = thumbnail_path_2015(self.entity_type, ent.projectname,
+				                             ent.id, '', code)
 
 		self.targetdir = thumbpaths['path'].parent
 		self.path_thumbnail = thumbpaths['path'].replace('_%i.{0}', '_thumbnail_%i.jpg')
@@ -134,12 +145,12 @@ class CreateThumbnailFilmstrip(object):
 
 		#prinxt ent, self.length, len(self.frames)#, '-', self.length / 15, self.length / 15
 		self.entry = ent.thumbnail.copy()
-		self.entry.update({
-		    'source': self.path,
-		    'ext': self.ext,
-		    'source_in': ent.source_in,
-		    'source_out': ent.source_out
-		})
+		self.entry.update({'source': self.path,
+		                   'ext': self.ext})
+
+		if self.entity_type=='Version':# 2.6.6 gfs
+			self.entry.update({'source_in': ent.source_in,
+			                   'source_out': ent.source_out})
 
 		if self.create_thumbnail:
 			self.entry.update({
@@ -193,13 +204,18 @@ class CreateThumbnailFilmstrip(object):
 
 		self._update_db_record(self.entity)
 
-	def _update_db_record(self, ent):
-		ent._thumbnail = str(self.entry)
-		if ent.master:
-			if ent.shot_id:
-				ent.shot._thumbnail = str(self.entry)
-			else:
-				ent.take._thumbnail = str(self.entry)
+	def _update_db_record(self, ent):# 2.6.6 gfs
+		entry = self.entry.copy()
+		entry.pop('thumbnail')
+		entry.pop('filmstrip')
+		ent._thumbnail = str(entry)
+		if self.entity_type=='Version':
+			if ent.master:
+				# dbconfig - Should e always set thumbnail on shot/take
+				if ent.shot_id:
+					ent.shot._thumbnail = str(entry)
+				else:
+					ent.take._thumbnail = str(entry)
 
 		if self.commit:
 			self.entity.commit()
@@ -227,6 +243,14 @@ class CreateThumbnailFilmstrip(object):
 	def _get_frames_framenums(self, create_filmstrip, length, v, ext, path):
 		ent = self.entity
 		gapsize = None
+
+		if self.entity_type=='Assetfile' and self.entity.format=='movie':# 2.6.6 gfs
+			import qshot.lib.video
+			info = qshot.lib.video.MediaInfo(self.entity.path)
+			self.length = info.frames
+			if self.length == 'error':
+				self.length = 100
+
 		if self.create_filmstrip:
 			#gaps = -1 # EXTRACT THIS
 			gapsize = self.length / 15
@@ -236,16 +260,25 @@ class CreateThumbnailFilmstrip(object):
 				gapsize = self.length
 				if self.length < 2:
 					gapsize = -1
-				if self.length<5:
+				if self.length < 5:
 					gapsize = 1
 				else:
 					gapsize = 2
+
+			if self.entity_type=='Assetfile' and self.entity.format=='movie':# 2.6.6 gfs
+				if self.length > 400:
+					# todo: Figure out a standard for this. Here we're just creating
+					# longer strips for longer movies
+					gapsize = 20
 
 		if self.create_filmstrip and gapsize:
 			# oh lord, that old bug
 			# Extract this to function
 			if self.is_movie:
-				frames = range(ent.source_in, ent.source_out)[0::gapsize] # PLUS ONE????
+				if self.entity_type=='Assetfile' and self.entity.format=='movie':# 2.6.6 gfs
+					frames  = range(0, self.length)[0::gapsize]
+				else:
+					frames = range(ent.source_in, ent.source_out)[0::gapsize] # PLUS ONE????
 				framenums = frames
 				#for i in range(ent.source_in, ent.source_out+1)[0::gapsize]:
 				#	frames.append((i, (self.path % ('%04d' % i))))
@@ -470,8 +503,9 @@ def extract_movie_frames(movie, frames, scale='', fps=24, whole_shitbang=False):
 ##		if not whole_shitbang:
 ##			timecode = '-ss ' + f2t(num)
 		outfile = '{out}/{fname}.{num:05d}.png'.format(**locals())
-		command = '{FFMPEG}  -ss {timefloat}   -i {movie}  -vframes 1  {vfilters} {outfile}'.format(**locals())
+		command = '{FFMPEG}  -ss {timefloat}   -i "{movie}"  -vframes 1  {vfilters} {outfile}'.format(**locals())
 
+		##print 'COMMAND', command
 		process = subprocess.Popen(command,
 		                           stdin=subprocess.PIPE,
 		                           stdout=subprocess.PIPE,
@@ -480,6 +514,7 @@ def extract_movie_frames(movie, frames, scale='', fps=24, whole_shitbang=False):
 		communicate = process.communicate()
 		result.append([outfile, command, round(time.time()-tm, 3)])
 		if not whole_shitbang:
+			##print 'RESULT:',result
 			PRINT('    Frame %i (%i/%i) - %s sec (%s)'
 			      % (num, i+1, len(frames), round(time.time()-tm, 3), Path(outfile).stem))
 
@@ -493,7 +528,12 @@ def _is_up_to_date(what, v, print_=False):
 	if not entry:
 		return False
 	if what == 'thumbnail':
-		thumbnails = [Path(entry['thumbnail_path'] % s) for s in entry['thumbnail_sizes']]
+		# 2.6.6 gfs
+		#if '%s' in entry['thumbnail_path']: # not needed on version
+		thumbnails = [Path(entry['thumbnail_path'] % s)
+	                  for s in entry['thumbnail_sizes']]
+		#else:
+		#	thumbnails = [Path(entry['thumbnail_path'])]
 		if any([not x.exists() for x in thumbnails]):
 			return False
 		#created = sorted([x.modified().datetime for x in thumbnails])

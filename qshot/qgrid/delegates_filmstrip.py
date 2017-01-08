@@ -172,10 +172,10 @@ if 1:
 
 			# 2.6.6 g.filmstrip
 			if rowSourceData['entity_type'] == 'Assetfile' and is_filmstrip:
-				if VIEW_TYPE in ('cardView', 'boxView'):
-					pixmap_y = (RECT.height() - imageHeight) / 2
-				else:
-					pixmap_y = y + (RECT.height() - imageHeight) / 2
+				##if VIEW_TYPE in ('cardView', 'boxView'):
+				##	pixmap_y = (RECT.height() - imageHeight) / 2
+				##else:
+				pixmap_y = y + (RECT.height() - imageHeight) / 2
 			else:
 				pixmap_y = y +  borderY
 			# /2.6.6 g.filmstrip
