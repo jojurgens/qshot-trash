@@ -401,6 +401,10 @@ class QuerySet(object):
 
 		if '>' in joins[0][0]:
 			# many to many
+			if '>#>' in joins[0][0]:
+				# 3.0 compatibility
+				joins[0][0] = joins[0][0].replace('>#>', '>')
+
 			attr, other = joins[0][0].split('>')
 			attr = getattr(self.table, attr)
 			other_type, other_attr = other.split('.')

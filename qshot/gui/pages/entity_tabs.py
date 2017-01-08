@@ -1169,38 +1169,61 @@ class LinkedTakesTab(EntityTab):
 				                             initialView='gridView',
 				                             toolbar_module = None)
 
-	def load(self, data, LOAD_ID):
+	def load(self, entities, LOAD_ID):
 		try:
 			# some kind of bug here, not always reproducible
 			# seems after take is created, we may be passed the first row in shotlist,
 			# not the actual one
-			passed_id = data[0]['id']
+			passed_id = entities[0]['id']
 			parentPageSelection = self.HACKSHIT_EntityTabWidget.HACK_SHIT_daddy_Page.get_selected_entities()
-			if parentPageSelection[0]['id'] != data[0]['id']:
-				data = parentPageSelection
+			if parentPageSelection[0]['id'] != entities[0]['id']:
+				entities = parentPageSelection
 				print 'Take tab AFTER CREATED mismatch'
 		except:
 			pass
 
-		if self.parent_page_config['projectname']=='knerten4':
-			tb = self.content.toolBar
-			if tb.KNERTEN_HACK_CUT.isChecked():
-				fancyfilters = [['shots>Shot.id', 'is', [s['id'] for s in data]]]
-			elif tb.KNERTEN_HACK_NAME.isChecked():
-				fancyfilters = [['name','is', [x['title'] for x in data]],
-				                ['status', 'is_not', 'omt']]
-			else:
-				fancyfilters = [['name','is', [x['title'] for x in data]],
-				                 ['shots>Shot.id', 'is', [s['id'] for s in data]]]
+		if not entities:
+			self.content.clear()
 		else:
-			# stupid bug: reload signal passed directly to grid, not through this tab
-			fancyfilters = [['shots>Shot.id', 'is', [s['id'] for s in data]],
-				            #['project_id','is', self.parent_page_config['project']['id']],
-				            ['status','is_not', 'planned']]
-##		if hasattr(self.content.toolBar, 'subtabLabel'):
-##			self.content.toolBar.subtabLabel.setText(
-##				','.join([x['code'] for x in data])[:100])
-		self.content.GRID.load(fancyfilters, LOAD_ID=LOAD_ID)
+			if self.parent_page_config['projectname']=='knerten4':
+				tb = self.content.toolBar
+				if tb.KNERTEN_HACK_CUT.isChecked():
+					fancyfilters = [['shots>#>Shot.id', 'is', [s['id'] for s in entities]]]
+				elif tb.KNERTEN_HACK_NAME.isChecked():
+					fancyfilters = [['name','is', [x['title'] for x in entities]],
+						            ['status', 'is_not', 'omt']]
+				else:
+					fancyfilters = [['name','is', [x['title'] for x in entities]],
+						            ['cut_in', 'smaller_or_equal', entities[0]['cut_in']],
+						            ['cut_out', 'larger_or_equal', entities[0]['cut_out']],
+						            ['shots>#>Shot.id', 'is', [s['id'] for s in entities]]]
+			else:
+				# stupid bug: reload signal passed directly to grid, not through this tab
+				fancyfilters = [['shots>#>Shot.id', 'is', [s['id'] for s in entities]],
+					            #['project_id','is', self.parent_page_config['project']['id']],
+					            ['status','is_not', 'planned']]
+			print fancyfilters
+			self.content.GRID.load(fancyfilters, LOAD_ID=LOAD_ID)
+
+##		if self.parent_page_config['projectname']=='knerten4':
+##			tb = self.content.toolBar
+##			if tb.KNERTEN_HACK_CUT.isChecked():
+##				fancyfilters = [['shots>Shot.id', 'is', [s['id'] for s in data]]]
+##			elif tb.KNERTEN_HACK_NAME.isChecked():
+##				fancyfilters = [['name','is', [x['title'] for x in data]],
+##				                ['status', 'is_not', 'omt']]
+##			else:
+##				fancyfilters = [['name','is', [x['title'] for x in data]],
+##				                 ['shots>Shot.id', 'is', [s['id'] for s in data]]]
+##		else:
+##			# stupid bug: reload signal passed directly to grid, not through this tab
+##			fancyfilters = [['shots>Shot.id', 'is', [s['id'] for s in data]],
+##				            #['project_id','is', self.parent_page_config['project']['id']],
+##				            ['status','is_not', 'planned']]
+####		if hasattr(self.content.toolBar, 'subtabLabel'):
+####			self.content.toolBar.subtabLabel.setText(
+####				','.join([x['code'] for x in data])[:100])
+##		self.content.GRID.load(fancyfilters, LOAD_ID=LOAD_ID)
 
 	def reload(self):
 		self.content.GRID.reload()

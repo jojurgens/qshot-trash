@@ -30,6 +30,11 @@ class ActivityTab(QtGui.QWidget):
 ##		#reload(bab)
 ##		self.load(view, rows)
 
+	def isVisible(self):
+		if self.width() < 20:
+			return False
+		return super(ActivityTab, self).isVisible()
+
 	def load(self, view, rows):
 		if not self.isVisible():
 			return

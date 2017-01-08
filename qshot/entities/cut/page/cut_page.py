@@ -101,8 +101,8 @@ class Page(shot_page.Page):
 	def get_info(self, length_key=''):
 		return super(Page, self).get_info('length_edit')
 
-	def build(self):
-		super(Page, self).build()
+	def build(self, *args, **kwargs):
+		super(Page, self).build(*args, **kwargs)
 
 ##		tagWidget = TagEditPanel(self.widget, self.config_page, 'Shot Tags', MEGA=self.APP)
 ##		injectWidget_rightSidebar(self, tagWidget)
