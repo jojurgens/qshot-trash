@@ -101,7 +101,7 @@ def get_new_takes():
 		csvtakes[takename] = line
 
 	import qshot.api as api
-	cache = Path(r'C:\qvisten_pipeline\qshot-dev\qshot\projects\knerten4\knerten_takes.pcl')
+	cache = Path(r'C:\qvisten_pipeline\qshot-dev\qshot\projects\knerten4\kne223232233rten_takes.pcl')
 	if cache.exists():
 		dbtakes = cache.read(pickle=True)
 	else:
@@ -195,6 +195,7 @@ def rename_takes_shots():
 			t = x.title
 			if t and 'ROALD' not in t:
 				tits =  t[:8][:4] + t[:8][4:]
+				print '_rename_shots" %s/%s: %s' % (x.code, x.id, tits)
 				x.setattr('title', tits)
 		x.commit()
 
@@ -203,7 +204,7 @@ def rename_takes_shots():
 			t = x.code
 			if t and 'ROALD' not in t:
 				tits =  t[:4] + t[-4:]
-				print tits
+				print '_rename_takes: %s/%s: %s' % (x.code, x.id, tits)
 				x.setattr('name', tits)
 		x.commit()
 
@@ -213,12 +214,12 @@ def rename_takes_shots():
 		                  joinedload=['files'])
 		for t in takes:
 			if len(t.files)>1:
-				#print t.code, [x.code for x in t.files]
-				files = sorted([(f.thumbnail['thumbnail_source_dimensions'][0], f) for f in t.files])
-				t._thumbnail = files[0][1]._thumbnail
-			elif t.files:
+				files = sorted([(f.thumbnail['thumbnail_source_dimensions'][0], f)
+				                for f in t.files])
+				if files[0][1]._thumbnail:
+					t._thumbnail = files[0][1]._thumbnail
+			elif t.files and files[0][1]._thumbnail:
 				t._thumbnail = t.files[-1]._thumbnail
-			print t._thumbnail
 		Take.commit()
 
 	# --------------------------------------------------------------------------
@@ -229,6 +230,11 @@ def rename_takes_shots():
 	_rename_takes(takelist)
 	_set_take_thumbnails()
 
+def setattr(entity, key, value):
+	new_value = t2f(value, 25)
+	if value != new_value:
+		print '%s/%s: %s > %s' % (entity.code, entity.id, value, new_value)
+		entity.setattr(key, new_value)
 
 def fix_cocksucker_framenumbers():
 	import qshot.api as api
@@ -236,11 +242,11 @@ def fix_cocksucker_framenumbers():
 
 	takes = api.find('Take', projectname='knerten4')
 	for t in takes:
-		t.setattr('cut_in',  t2f(t.cut_in_tc, 25))
-		t.setattr('cut_out', t2f(t.cut_out_tc, 25))
+		setattr(t, 'cut_in',  t.cut_in_tc)
+		setattr(t, 'cut_out', t.cut_out_tc)
 		length = t.cut_out - t.cut_in + 1
-		t.setattr('length_real',  length)
-		t.setattr('length_xsheet',  length)
+		setattr(t, 'length_real',  length)
+		setattr(t, 'length_xsheet', length)
 
 	t.commit( batch_update_activity={'group':'knerten4_takes_ALE_import',
 		                             'text': 'Fix 24/25 fps on takes',
@@ -342,11 +348,22 @@ def map_takes_to_shots():
 	Shot.commit()
 
 
+"""
+NOT CREATED ON FIRST RUN?
++----------------------+---------+-------------+-------------+------------+----------+--------------------------------------------------------------------------------------------------------------+-------------+-----------------------+----------------------+--------+-------------+-------------+
+| code                 | seqname | sequence_id | projectname | project_id | shotname | comment                                                                                                      | description | tagstr                | lens                 | status | cut_in_tc   | cut_out_tc  |
++----------------------+---------+-------------+-------------+------------+----------+--------------------------------------------------------------------------------------------------------------+-------------+-----------------------+----------------------+--------+-------------+-------------+
+| A068C018_160409_R10R | 24B     |        2982 | knerten4    |       1002 | 400      |                                                                                                              |             | circled#ale_2017      | Leica Summicron 75mm | rej    | 10:58:58:19 | 11:00:03:21 |
+| A024C001_160310_R10R | 16      |        2982 | knerten4    |       1002 | 154a     | A: hh HTOT fra bak far mot lass - Far K.H. for lillebror - K.V. i slutt B: TOT  scenen til og med Mor kommer |             | circled#ale_2017      | Leica Summicron 75mm | rej    | 13:42:10:19 | 13:43:42:03 |
+| A024C002_160310_R10R | 16      |        2982 | knerten4    |       1002 | 154a     | A: hh HTOT fra bak far mot lass - Far K.H. for lillebror - K.V. i slutt B: TOT  scenen til og med Mor kommer |             | best#circled#ale_2017 | Leica Summicron 75mm | rej    | 13:46:10:13 | 13:49:22:12 |
+| A070C009_160409_R10R | 24B     |        2982 | knerten4    |       1002 | 408      |                                                                                                              |             | circled#ale_2017      | Leica Summicron 35mm | rej    | 15:48:19:23 | 15:49:16:24 |
++----------------------+---------+-------------+-------------+------------+----------+--------------------------------------------------------------------------------------------------------------+-------------+-----------------------+----------------------+--------+-------------+-------------+
+"""
 
 # Create new take from ALE
 if __name__=='__main__':
 	#takes = get_new_takes()
 	#create_new_takes(takes)
-	#rename_takes_shots()
-	#fix_cocksucker_framenumbers()
+	rename_takes_shots()
+	fix_cocksucker_framenumbers()
 	map_takes_to_shots()
