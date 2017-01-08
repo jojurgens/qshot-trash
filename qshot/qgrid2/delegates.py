@@ -58,26 +58,36 @@ class HtmlDelegate(BaseDelegate):
 		self._wrappedTextCache = {}
 
 
-	def __paintText(self, painter, option, index, cell, fontColor, text):
-		if not self.columnSingle.code=='code':
-			self
-		if self._manualWordWrap and not self.columnSingle['html']:
-			self.__paintText_wordWrap(painter, option, index, cell, fontColor, text)
+	def paintText2019(self, painter, option, index,
+	                  columnConfig, rowSourceData, value, value_display,
+	                  fontColor, margin_left=0, margin_right=0,
+	                  horizontal_align=None, vertical_align=Qt.AlignTop,
+	                  refactor2016=None):
+		if columnConfig.code=='version_latest':
+			if not isinstance(value_display, basestring):
+				value_display = value.code
+			return super(HtmlDelegate, self).paintText2019(painter, option, index,
+			                                        columnConfig, rowSourceData,
+			                                        value, value_display, fontColor)
+		if self._manualWordWrap and not columnConfig.html:
+			self.__paintText_wordWrap(painter, option, index, columnConfig,
+			                          rowSourceData, fontColor, value_display)
 		else:
 			if CONFIG.DONT_PAINT_WHILE_MOUSE_DOWN\
 			   and QtGui.QApplication.instance().mouseButtons() == Qt.LeftButton:
 				return
-			self.__paintText_Qdoc(painter, option, cell, fontColor, text)
+			self.__paintText_Qdoc(painter, option, columnConfig, fontColor, value_display)
 
 		if self._timing:
 			if self._timing['calls'] and self._timing['calls'] % 10000 == 0:
-				print '__paintText_Qdoc', cell._columnConfig.code, self._qTextDoumentsCount
+				print '__paintText_Qdoc', columnConfig.code, self._qTextDoumentsCount
 				pprint.pprint(self._timing)
-				print '__paintText_Qdoc', cell._columnConfig.code, self._qTextDoumentsCount
+				print '__paintText_Qdoc', columnConfig.code, self._qTextDoumentsCount
 			self._timing['calls'] += 1
 
 
-	def __paintText_wordWrap(self, painter, option, index, cell, fontColor, text):
+	def __paintText_wordWrap(self, painter, option, index, columnConfig,
+	                         rowSourceData, fontColor, text):
 		"""
 		Caculate wordwrap with QFontMetrics rather than using a QTextDocument
 		for wordwrap. This is signifantly faster.
@@ -90,7 +100,7 @@ class HtmlDelegate(BaseDelegate):
 		"""
 		if self._timing:
 			tm_total = time.time()
-		colName = cell._columnConfig.code
+		colName = columnConfig.code
 		rect = option.rect
 
 		painter.setPen(fontColor.toRgb())
@@ -103,7 +113,8 @@ class HtmlDelegate(BaseDelegate):
 		rectWidth = rect.width() - self._margin_left - self._margin_right
 		rectHeight = rect.height()
 
-		wrappedText = self._wrapText(rectHeight, text, metrics, rectWidth, cell)
+		wrappedText = self._wrapText(rectHeight, metrics, rectWidth,
+		                             columnConfig, rowSourceData, text)
 
 		textRect = QtCore.QRect(rect.x() + self._margin_left,
 		                        rect.y() + 2,
@@ -120,12 +131,12 @@ class HtmlDelegate(BaseDelegate):
 			self._timing['wrap-calls'] += 1
 			self._timing['wrap-total'] += time.time() - tm_total
 
-	def _wrapText(self, rectHeight, text, metrics, rectWidth, cell):
+	def _wrapText(self, rectHeight, metrics, rectWidth, columnConfig, rowSourceData, text):
 		tm = time.time()
-		data = cell._rowSourceData
-		if not data:
+		if not rowSourceData:
 			return ''
-		key = (data['entity_type'],data['id'],rectWidth)
+		key = (rowSourceData['entity_type'], columnConfig.code,
+		       rowSourceData['id'], rectWidth)
 		if key in self._wrappedTextCache:
 			return self._wrappedTextCache[key]
 
@@ -190,7 +201,7 @@ class HtmlDelegate(BaseDelegate):
 
 	_qTextDoumentsCount = 0
 
-	def __paintText_Qdoc(self, painter, option, cell, fontColor, text):
+	def __paintText_Qdoc(self, painter, option, columnConfig, fontColor, text):
 		"""Use a QTextDocument for drawing text, rather than calculating wordwrap manually"""
 		tm = time.time()
 		rect = option.rect
@@ -210,11 +221,11 @@ class HtmlDelegate(BaseDelegate):
 		else:
 			doc.setTextWidth(width)
 
-		if cell.get('textColor'):
-			warnings.warn('%s: Cannot use textColor with html and wordwrap' % cell.__class__.__name__)
+		if columnConfig.get('textColor'):
+			warnings.warn('%s: Cannot use textColor with html and wordwrap' % columnConfig.__class__.__name__)
 
 		if self.columnSingle['html']:
-			text = '<div style="background-color:grey">%s</span>' % text or 'piss'
+			#text = '<div style="background-color:grey">%s</span>' % text or 'piss'
 			doc.setHtml(text)
 		else:
 			print 'FUCK YOU'
