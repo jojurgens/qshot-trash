@@ -4,6 +4,7 @@ _MAYA = False#'maya' in sys.executable
 import qshot
 import qshot.config_tasks as config_tasks
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
+from qshot.qt.color import Color2
 import qshot.entities.version.page.version_columns as vcol
 if qshot.QGRID1:
 	import qshot.qgrid.columns as qgrid_columns
@@ -75,10 +76,38 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 	def __init__(self, projectname='', gridConfig=None,  **swallow):
 		# TODO: Need to pass ENTIRE project dict, WITH future implementation of projectConfig
+		_audit_column = {'hidden': True,
+		                 'textColor': Color2('grey'),
+		                 'columnGroup': 'Auditing'}
+
 		_columns_config = [
 			('hack',          '.',         'str',      False,   {'hidden':True, 'width':15, 'private':True}),
 			ThumbnailColumn(gridConfig=gridConfig),
 			('id',            '',          'id',       False  , {'hidden':True}),
+			('projectname',    'Project',   'str',      False, _audit_column),
+
+			('created_at',     '',          'str',      False, _audit_column),
+			('created_by_id',  '',          'str',      False, _audit_column),
+			('created_by_str', '',          'str',      False, _audit_column),
+
+			('updated_at',     '',          'str',      False, _audit_column),
+			('updated_by_id',  '',          'str',      False, _audit_column),
+			('updated_by_str', '',          'str',      False, _audit_column),
+
+			('project_id',     '',          'int',      False, _audit_column),
+			('asset_id',       '',          'int',      False, _audit_column),
+			('sequence_id',    '',          'int',      False, _audit_column),
+			('shot_id',        '',          'int',      False, _audit_column),
+			('take_id',        '',          'int',      False, _audit_column),
+			('file_created',   '',          'str',      False, _audit_column),
+			('frame',          '',          'str',      False, _audit_column),
+			('link_code',      '',          'str',      False, _audit_column),
+			('link_type',      '',          'str',      False, _audit_column),
+			('link_type',      '',          'str',      False, _audit_column),
+			('step',           '',          'str',      False, _audit_column),
+			('show_in_project_gallery','',  'bool',     True, _audit_column),
+		    ('_thumbnail',     'Thumbnail Text','str',  True,  _audit_column),
+
 		    ('code',          '',          'str',      True  , {'hidden':True}),
 		    ('summary',       '',          'str',      False  , {'html': True, 'cellClass': SummaryCell}),
 		    ('render',        '',          'str',      False  , {'html': True, 'cellClass': RenderSummaryCell}),

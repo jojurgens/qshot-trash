@@ -37,7 +37,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		projectname, gridConfig = self.projectname, self.gridConfig
 		SOLAN2  = projectname == 'solan2'
 		SM = 'solan' in projectname or 'hakkebakke' in projectname
-
+		_audit_column = {'hidden': True,
+		                 'textColor': Color2('grey'),
+		                 'columnGroup': 'Auditing'}
 		self._columns_config = [
 		    (' ',                  '.',          'str',     False,   {'width':15, 'hidden':True, 'private':True}),
 		    FilmStripColumn(gridConfig=gridConfig, width=128),
@@ -48,17 +50,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                         'columnGroup': 'Auditing'}),
 
 
-			('projectname',    'Project',   'str',     DEV,     {'hidden': True,
-		                                                         'columnGroup': 'Main',
-		                                                         'private': 'qshot-dev' not in __file__}),
+			('projectname',    'Project',   'str',     DEV,     _audit_column),
+			('sequence_id',    '',          'int',      DEV,    _audit_column),
+			('project_id',     '',          'int',      DEV,    _audit_column),
+		    ('_thumbnail',     'Thumbnail Text','str',  True,   _audit_column),
 		    ('seqname',        'Sequence',  'str',      DEV,    {'hidden': True,
 		                                                         'columnGroup': 'Main'}),
-			('sequence_id',    '',          'int',      DEV,    {'hidden': True,
-		                                                         'textColor': Color2('grey'),
-				                                                 'columnGroup': 'Auditing'}),
-			('project_id',     '',          'int',      DEV,    {'hidden': True,
-				                                                 'textColor': Color2('grey'),
-				                                                 'columnGroup': 'Auditing'}),
 		    ('shotgroup_id',    '',         'int',      True,   {'hidden': True,
 		                                                         'multiEdit': True,
 		                                                         'private': not SM,}),
@@ -174,7 +171,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ##('lut',               '',           'str',     True,   {'hidden':  not SM,
 		    ##                                                        'private': not SM,
 		    ##                                                        'columnGroup': 'Vfx'}),
-		]
+			]
 		if CONFIG.VERSIONS_IN_SHOTLIST:
 			import qshot.entities.version.page.version_cell as version_cell2
 			grey = Color2('#BAA793')
