@@ -169,17 +169,18 @@ def create_new_takes(new_takes):
 ##	takes = get_new_takes()
 ##	create_new_takes(takes)
 
-import qshot.api as api
-from qshot.lib.edl import t2f
-takes = api.find('Take', projectname='knerten4')
-for t in takes:
-	t.setattr('cut_in',  t2f(t.cut_in_tc, 25))
-	t.setattr('cut_out', t2f(t.cut_out_tc, 25))
-	length = t.cut_out - t.cut_in + 1
-	t.setattr('length_real',  length)
-	t.setattr('length_xsheet',  length)
+if __name__=='__main__':
+	import qshot.api as api
+	from qshot.lib.edl import t2f
+	takes = api.find('Take', projectname='knerten4')
+	for t in takes:
+		t.setattr('cut_in',  t2f(t.cut_in_tc, 25))
+		t.setattr('cut_out', t2f(t.cut_out_tc, 25))
+		length = t.cut_out - t.cut_in + 1
+		t.setattr('length_real',  length)
+		t.setattr('length_xsheet',  length)
 
-t.commit( batch_update_activity={'group':'knerten4_takes_ALE_import',
-                                 'text': 'Fix 24/25 fps on takes',
-                                 'project_id': 1002},
-          commit_for_real = True)
+	t.commit( batch_update_activity={'group':'knerten4_takes_ALE_import',
+		                             'text': 'Fix 24/25 fps on takes',
+		                             'project_id': 1002},
+		      commit_for_real = True)

@@ -717,7 +717,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		return value
 
 	@sq.orm.validates('audio')
-	def _validate_cut_in(self, key, value):
+	def _validate_audio(self, key, value):
 		if value in (-1,'-1', None):
 			value = '' # stupid bug
 		return value
@@ -1105,7 +1105,7 @@ class Take(_b.EntityBase, DeclarativeBase,
 	image_quality = sq.Column(sq.String(16), default='')
 	status        = sq.Column(sq.String(32), default='')
 
-	length_full   = sq.Column(sq.Integer)
+	length_full   = sq.Column(sq.Integer) # move solan1 data and deprecate this
 	length_real   = sq.Column(sq.Integer)
 	length_xsheet = sq.Column(sq.Integer)
 	head          = sq.Column(sq.Integer)
@@ -1165,7 +1165,6 @@ class Take(_b.EntityBase, DeclarativeBase,
 		# set all master on this take's versions to same value
 		for version in self.versions:
 			version.master = value
-
 		return value
 
 # ==============================================================================

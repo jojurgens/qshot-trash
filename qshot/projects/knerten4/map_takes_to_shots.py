@@ -29,7 +29,7 @@ def rename_shots(shotlist):
 			x.setattr('title', tits)
 	x.commit()
 
-def rename_shots(takelist):
+def rename_takes(takelist):
 	for x in takelist:
 		t = x.code
 		if t and 'ROALD' not in t:
@@ -52,9 +52,6 @@ def set_take_thumbnails():
 	Take.commit()
 
 
-shotlist = api_shots()
-takelist = api_takes()
-
 
 def by_cut(entlist):
 	boogers = {}
@@ -66,53 +63,62 @@ def by_cut(entlist):
 			boogers[key] = x
 	return boogers
 
-shots_by_cut = by_cut(shotlist)
-takes_by_cut = by_cut(takelist)
+
+if __name__=='__main__':
+	shotlist = api_shots()
+	takelist = api_takes()
+	#rename_shots(shotlist)
+	#rename_takes(takelist)
+	#set_take_thumbnails()
 
 
-matches = dict((k,{}) for k in ('vfx_match', 'vfx_orphan', 'nofx_match', 'nofx_orphan'))
+	shots_by_cut = by_cut(shotlist)
+	takes_by_cut = by_cut(takelist)
 
-for x in shotlist:
-	x.__dict__['_TAKES'] = []
-for x in takelist:
-	x.__dict__['_SHOTS'] = []
 
-for (shot_in, shot_out), shot in shots_by_cut.items():
-	for (take_in, take_out), take in takes_by_cut.items():
-		if take_in <= shot_in and take_out >= shot_out:
-			#print 'FUICKMATCH', shot.code, take.code, (shot_in, shot_out), (take_in, take_out)
-			shot._TAKES.append(take)
-			take._SHOTS.append(shot)
+	matches = dict((k,{}) for k in ('vfx_match', 'vfx_orphan', 'nofx_match', 'nofx_orphan'))
 
-for s in shotlist:
-	#if s._TAKES and 'vfx' in s.tagstr.lower():
-	#	print 'match', len(s._TAKES), s.code, s.tagstr
-	if s._TAKES:
-		if 'vfx' in s.tagstr.lower():
-			matches['vfx_match'][s.code] = s
+	for x in shotlist:
+		x.__dict__['_TAKES'] = []
+	for x in takelist:
+		x.__dict__['_SHOTS'] = []
+
+	for (shot_in, shot_out), shot in shots_by_cut.items():
+		for (take_in, take_out), take in takes_by_cut.items():
+			if take_in <= shot_in and take_out >= shot_out:
+				#print 'FUICKMATCH', shot.code, take.code, (shot_in, shot_out), (take_in, take_out)
+				shot._TAKES.append(take)
+				take._SHOTS.append(shot)
+
+	for s in shotlist:
+		#if s._TAKES and 'vfx' in s.tagstr.lower():
+		#	print 'match', len(s._TAKES), s.code, s.tagstr
+		if s._TAKES:
+			if 'vfx' in s.tagstr.lower():
+				matches['vfx_match'][s.code] = s
+			else:
+				matches['nofx_match'][s.code] = s
 		else:
-			matches['nofx_match'][s.code] = s
-	else:
-		if 'vfx' in s.tagstr.lower():
-			matches['vfx_orphan'][s.code] = s
-		else:
-			matches['nofx_orphan'][s.code] = s
+			if 'vfx' in s.tagstr.lower():
+				matches['vfx_orphan'][s.code] = s
+			else:
+				matches['nofx_orphan'][s.code] = s
 
-for k in ('vfx_match', 'vfx_orphan', 'nofx_match', 'nofx_orphan'):
-	print k, len(matches[k])
+	for k in ('vfx_match', 'vfx_orphan', 'nofx_match', 'nofx_orphan'):
+		print k, len(matches[k])
 
 
-from qshot.sql.model import Shot,Take
-db_shots = Shot.find(Shot.projectname=='knerten4')
-db_takes = Take.find(Take.projectname=='knerten4')
-db_shots = dict((x.id,x) for x in db_shots)
-db_takes = dict((x.id,x) for x in db_takes)
-db_takes
+	from qshot.sql.model import Shot,Take
+	db_shots = Shot.find(Shot.projectname=='knerten4')
+	db_takes = Take.find(Take.projectname=='knerten4')
+	db_shots = dict((x.id,x) for x in db_shots)
+	db_takes = dict((x.id,x) for x in db_takes)
+	db_takes
 
-for s in shotlist:
-	if s._TAKES:
-		dbshot = db_shots[s.id]
-		db_shottakes = [db_takes[t.id] for t in s._TAKES]
-		print s.id, [t.id for t in s._TAKES], dbshot, db_shottakes
-		dbshot.takes = db_shottakes
-Shot.commit()
+	for s in shotlist:
+		if s._TAKES:
+			dbshot = db_shots[s.id]
+			db_shottakes = [db_takes[t.id] for t in s._TAKES]
+			print s.id, [t.id for t in s._TAKES], dbshot, db_shottakes
+			dbshot.takes = db_shottakes
+	Shot.commit()

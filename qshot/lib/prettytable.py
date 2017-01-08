@@ -1457,12 +1457,22 @@ def from_html_one(html_code, **kwargs):
         raise Exception("More than one <table> in provided HTML code!  Use from_html instead.")
     return tables[0]
 
-##############################
-# MAIN (TEST FUNCTION)       #
-##############################
 
-def main():
+def main(headers, data):
+    x = PrettyTable(headers)
+    for row in data:
+        if isinstance(row, dict):
+            row = [row[k] for k in headers]
+        x.add_row(row)
+    for k in headers:
+        if all([isinstance(row[k], (int,float,long)) for row in data]):
+            x.align[k] = 'r'
+        else:
+            x.align[k] = 'l'
+    print(x)
 
+
+def _demo():
     x = PrettyTable(["City name", "Area", "Population", "Annual Rainfall"])
     x.sortby = "Population"
     x.reversesort = True
@@ -1479,4 +1489,4 @@ def main():
     print(x)
 
 if __name__ == "__main__":
-    main()
+    _demo()

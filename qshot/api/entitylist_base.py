@@ -475,6 +475,7 @@ class Entity(_basebase):
 		self._UPDATES.setdefault(entity_key, {'entity_type': self.entity_type,
 		                                      'id': self.id,})
 		self._UPDATES[entity_key][key] = value
+		self[key] = value
 
 	def commit(self, events=None,
 	           callback = None,
