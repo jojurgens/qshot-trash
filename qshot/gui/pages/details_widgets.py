@@ -470,36 +470,39 @@ class ShotGroupHackParty(object): # ShotGroupController
 		"""Loads members of current group in parent's shot grid"""
 		self.__debug('')
 		form = self.form
-##		if hasattr(form.gui.button_loadShotGroup, 'CLEAR_SEARCH_hackhackhack')\
-##		   and form.gui.button_loadShotGroup.CLEAR_SEARCH_hackhackhack:
-##
-##			form.gui.button_loadShotGroup.setIcon(qicons2.arrow.thin_right_8.getQIcon())
-##			form.gui.button_loadShotGroup.CLEAR_SEARCH_hackhackhack = False
-##
-##			sidebar = form.DADDY.DADDY.sidebar
-##			sidebar.custom_search_checkbox.setVisible(False)
-##			sidebar.custom_search.setText('')
-##			sidebar.custom_search_checkbox.setChecked(False)
-##			sidebar.accordion_widget.setEnabled(True)
-##			sidebar._emit_filters_changed()
+		if hasattr(form.gui.button_loadShotGroup, 'CLEAR_SEARCH_hackhackhack')\
+		   and form.gui.button_loadShotGroup.CLEAR_SEARCH_hackhackhack:
 
-		if 1:
+			form.gui.button_loadShotGroup.setIcon(qicons2.arrow.thin_right_8.getQIcon())
+			form.gui.button_loadShotGroup.CLEAR_SEARCH_hackhackhack = False
+
+			sidebar = form.DADDY.DADDY.sidebar
+			sidebar.custom_search_checkbox.setVisible(False)
+			sidebar.custom_search.setText('')
+			sidebar.custom_search_checkbox.setChecked(False)
+			sidebar.accordion_widget.setEnabled(True)
+			qth.setValue(self.lineEdit, '', True)
+			sidebar._emit_filters_changed()
+
+		else:
 			form.gui.button_loadShotGroup.setIcon(qicons2.actions.clear_small.getQIcon())
-##			form.gui.button_loadShotGroup.CLEAR_SEARCH_hackhackhack = True
+			form.gui.button_loadShotGroup.CLEAR_SEARCH_hackhackhack = True
 
-			current_entity__shotgroup_id = form.DADDY.current_entity['shotgroup_id']
+			#current_entity__shotgroup_id = form.DADDY.current_entity
+			#if current_entity__shotgroup_id:
+			current_entity__shotgroup_id = form.DADDY.current_entity.get('shotgroup_id')
+
 			if current_entity__shotgroup_id:
 				sidebar = form.DADDY.DADDY.sidebar
-				try:
-					sidebar.customSearch.checkBox.setVisible(True)
-					sidebar.customSearch.lineEdit.setText('shotgroup_id:%s' % current_entity__shotgroup_id)
-					sidebar.customSearch.checkBox.setChecked(True)
-					sidebar.accordion_widget.setEnabled(False)
-				except:
-					# 2.5/3.0 difference
-					sidebar.custom_search_checkbox.setVisible(True)
-					sidebar.custom_search.setText('shotgroup_id:%s' % current_entity__shotgroup_id)
-					sidebar.custom_search_checkbox.setChecked(True)
+##				try:
+##				sidebar.customSearch.checkBox.setVisible(True)
+##				sidebar.customSearch.lineEdit.setText('shotgroup_id:%s' % current_entity__shotgroup_id)
+##				sidebar.customSearch.checkBox.setChecked(True)
+##				sidebar.accordion_widget.setEnabled(False)
+				# 2.5/3.0 difference
+				sidebar.custom_search_checkbox.setVisible(True)
+				sidebar.custom_search.setText('shotgroup_id:%s' % current_entity__shotgroup_id)
+				sidebar.custom_search_checkbox.setChecked(True)
 				sidebar._emit_filters_changed()
 			else:
 				#form.show_message(['Selected shot dfoes not belong to any groups'])

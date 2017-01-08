@@ -61,7 +61,7 @@ def find_one(shot, project=None, join_shots=True, join_versions=False, precommit
 	return query.one()
 
 
-def update_name(group, commit=True):
+def update_name(group, commit=True, projectname=''):
 	shotcodes = [s.code for s in group.shots]
 	#if not name:
 	if not shotcodes:
@@ -69,15 +69,20 @@ def update_name(group, commit=True):
 		return
 	name = shotcodes[0]
 	if len(shotcodes) > 1:
-		shotranges = qnaming.shotnum_groups(shotcodes, range_str=True)
-		entries = []
-		for k in sorted(shotranges.keys()):
-			if k.endswith('.0'):
-				seqname = k[:-2]
-			else:
-				seqname = k
-			entries.append('%s s%s' % (k, shotranges[k].replace(', ', ',')))
-			group.name = ' / '.join(entries)
+		if projectname=='knerten4': # hack
+			numbers = map(int, [x.split(' ')[0] for x in shotcodes])
+			import qshot.lib.helpers as h
+			group.name = h.range_str(numbers)
+		else:
+			shotranges = qnaming.shotnum_groups(shotcodes, range_str=True)
+			entries = []
+			for k in sorted(shotranges.keys()):
+				if k.endswith('.0'):
+					seqname = k[:-2]
+				else:
+					seqname = k
+				entries.append('%s s%s' % (k, shotranges[k].replace(', ', ',')))
+				group.name = ' / '.join(entries)
 	else:
 		group.name = name
 	#for s in group.shots:
@@ -115,7 +120,7 @@ def add_entity(group, shot, commit=True):
 
 	if commit:
 		shot.commit()
-	update_name(group, commit=False)
+	update_name(group, commit=False, projectname=shot.projectname)
 	if commit:
 		shot.commit()
 	return group

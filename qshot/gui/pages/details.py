@@ -189,6 +189,8 @@ class Details(QtGui.QWidget):
 		if self.projectname=='knerten4':
 			self.gui.frame_2_set_prop_camera_puppet_vfx.hide()
 
+		self.gui.button_loadShotGroup.setIcon(qicons2.arrow.thin_right_8.getQIcon())
+
 		# why this not workie
 		def editWidgetPalette(w):
 			palette = w.palette()
@@ -1014,19 +1016,38 @@ class Form(_FormBase):
 
 
 	def _fill_combos(self):
-		def fillCombo(combo, data):
-			combo.blockSignals(True)
-			combo.clear()
-			combo.addItem('')
-			for x in data:
-				combo.addItem(x)
-			combo.blockSignals(False)
+		#if self.DADDY.projectname=='knerten4':
+			def fillCombo(name, data):
+				widget =  getattr(self.gui, name, None)
+				if widget and isinstance(widget, QtGui.QComboBox):
+					if name in ('f_time_of_day', 'f_sm_mattepaint'):
+						widget.fill(data)
+					else:
+						widget.blockSignals(True)
+						widget.clear()
+						widget.addItem('')
+						for x in data:
+							widget.addItem(x)
+						widget.blockSignals(False)
 
-		fillCombo(self.gui.f_location, self.pconfig.SETS)
-		fillCombo(self.gui.puppet_combo, self.pconfig.PUPPETS)
-
-		self.gui.f_time_of_day.fill(self.pconfig.TIME_OF_DAY, firstEmpty=True)
-		self.gui.f_sm_mattepaint.fill(self.pconfig.MATTEPAINT, firstEmpty=True)
+			fillCombo('f_location', self.pconfig.SETS)
+			fillCombo('puppet_combo', self.pconfig.PUPPETS)
+			fillCombo('f_time_of_day', self.pconfig.TIME_OF_DAY)
+			fillCombo('f_sm_mattepaint', self.pconfig.MATTEPAINT)
+##		else:
+##			def fillCombo(combo, data):
+##				combo.blockSignals(True)
+##				combo.clear()
+##				combo.addItem('')
+##				for x in data:
+##					combo.addItem(x)
+##				combo.blockSignals(False)
+##
+##			fillCombo(self.gui.f_location, self.pconfig.SETS)
+##			fillCombo(self.gui.puppet_combo, self.pconfig.PUPPETS)
+##
+##			self.gui.f_time_of_day.fill(self.pconfig.TIME_OF_DAY, firstEmpty=True)
+##			self.gui.f_sm_mattepaint.fill(self.pconfig.MATTEPAINT, firstEmpty=True)
 
 
 	def create_take(self, *x):
