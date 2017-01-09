@@ -879,13 +879,21 @@ class EntityPage(object):
 	def on_double_clicked(self, view, index):
 		self.__log.debug('%i/%i' % (index.row(),index.column()))
 		if not index.isValid():
-			return # may be invalid if page has reloaded in the meantime
+			# The index may be invalid if page has reloaded in the meantime
+			return
+
 		if index.internalPointer().isGroupingRow:
-			# if isCollapsed lalalal, oh and move this to grid
+			# if isCollapsed blablabla - oh and move this to grid
 			view.collapse(index)
 			return
-		if hasattr(self, '_mixin__on_double_clicked'):
-			self._mixin__on_double_clicked(view, index)
+
+		if hasattr(self, '_mixin_onDoubleClick'):
+			# _mixin_onDoubleClick() adds functionality when double clicking
+			# certain cells. Pages that inherit gui.pages.playback.PlaybackMixin,
+			# for example, use this to launch playback when double clicking thumbnails
+			if self._mixin_onDoubleClick(view, index):
+				return
+
 
 	def empty_filters(self, filters=None):
 		filters = filters or self.sidebar.get_filters('empty_filters')
@@ -896,6 +904,7 @@ class EntityPage(object):
 			elif v not in ('',None,[]):
 				return False
 		return True
+
 
 	def _on_sidebar_filters_changed(self, caller=''):
 		#self.__log.info('_on_sidebar_filters_changed (caller: %s)'%caller)
@@ -951,6 +960,7 @@ class EntityPage(object):
 
 		if self.page_type in ('Shot','Task'):
 			self._internal['is_loading'] = False
+
 
 	def _on_show_contextmenu(self, menu):
 		self.__log.debug('')

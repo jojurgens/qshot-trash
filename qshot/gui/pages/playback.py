@@ -76,14 +76,17 @@ class PlaybackMixin(object):
 			menu.export.connect(lambda: self.cmd_export())
 
 
-	def _mixin__on_double_clicked(self, view, index):
+	def _mixin_onDoubleClick(self, view, index):
+		"""
+		``_mixin_onDoubleClick()`` adds functionality when double clicking
+		certain cells. Pages that inherit this class will launch playback
+		when double clicking thumbnails."""
 		self._debug('')
-		item = index.internalPointer()
-		if item:
-			cell = item.getRowCell(index)
-			if cell._columnConfig['datatype'] in ('thumbnail', 'filmstrip')\
-			   or 'ListView' in view.__class__.__name__:
+		row, data, column = index.internalPointer().getBoogaBoogers2019(index)
+		if column.datatype in ('thumbnail', 'filmstrip')\
+		   or 'ListView' in view.__class__.__name__:
 				self.cmd_play(slectedOnly=True)
+				return True
 
 
 	def set_playback_option(self, key, value):
