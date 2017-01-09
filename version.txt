@@ -1,5 +1,5 @@
 2.6.5
-2.6.5m
+2.6.5n
 doc:2.6.5c
 released:2016-11-07
 version_check:2.6.5-beta25
@@ -10,6 +10,10 @@ version_check:2.6.5-beta25
 ========
 
 **Hotfixes:*
+* QUICKTIME: Submit solan3 animatic quicktimes
+* DRAGON: Updated xsheet extract dialogue for solan3
+* Rv playback skip_omit
+* set_sequence_prefix bugfix
 * Add cache_anim to Elias seq tasks
 * Broke the goddamn task cells - task.get('link_type') == 'Sequence'
 * Unicode print error
