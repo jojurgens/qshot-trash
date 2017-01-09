@@ -250,8 +250,7 @@ def checkBoxDelegatePaint(self, painter, option, index, CheckBoxDelegate): # 2.6
 	cbRect, cursorLocalPos, hovering = None, None, None
 	if (option.state & QtGui.QStyle.State_MouseOver):
 		underCursor = view.underCursor['index']
-		if (view.underCursor['index'].row(),
-		    view.underCursor['index'].column()) == (index.row(),index.column()):
+		if underCursor and (underCursor.row(), underCursor.column()) == (index.row(),index.column()):
 			cbRect, cursorLocalPos, hovering = checkBoxRect(view, option.rect)
 ##		#cursorLocalPos = self.parent().mapFromGlobal(QtGui.QCursor.pos())
 ##		#cursorLocalPos = QtCore.QPoint(cursorLocalPos.x(),
