@@ -939,6 +939,8 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			self.__log.debug('call self.details.set_values')
 			self.details.set_values([r.sourcedata for r in rows])
 			self.__log.debug('_on_grid_selection_changed_DATA done')
+		if getattr(self, 'solan_hacktab', None):
+			self.solan_hacktab.load_shitbang
 
 
 	def set_load_id(self):
@@ -1418,64 +1420,3 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			               '-selected': [x['id'] for x in self.selectedEntities()]})
 		return errlog
 
-
-from qshot.qt.widgets.tearoffWidget import TearoffWidget
-
-# DEPRECATE
-class SolanAnimaticTab(QtGui.QWidget):
-	def __init__(self, parent, parent_page, other_project):
-		super(SolanAnimaticTab, self).__init__(parent)
-		self.DICT = self.__dict__
-		self.page = None
-		self.parent_page = parent_page
-		self.other_project = other_project
-		layout = QtGui.QVBoxLayout(self)
-		self.setLayout(layout)
-		self.setContentsMargins(0,0,0,0)
-		layout.setContentsMargins(0,0,0,0)
-
-		self.tearoff_widget = TearoffWidget(self, iconMargin_y=5)
-		lay = QtGui.QVBoxLayout(self.tearoff_widget)
-		self.tearoff_widget.setContentsMargins(0,0,0,0)
-		lay.setContentsMargins(0,0,0,0)
-
-		layout.addWidget(self.tearoff_widget)
-
-	def showEvent(self, event):
-		super(SolanAnimaticTab, self).showEvent(event)
-		if not self.page:
-			args = {
-			    'app_id': self.parent_page._app_id,
-			    'project': self.other_project,
-			    'projectname': self.other_project['code'],
-			    'config_page': {'is_subPage_solan_hack': True},
-			    'config_global': self.parent_page.config_global}
-			self.page = self.parent_page.__class__(None, **args)
-			self.page.build()
-			self.page.tab_details._JUNIOR_SOLAN_HACK = True
-			for name in ('_splitter_center__bottom_frame', '_widget_right'):
-				self.page.page_layout[name].hide()
-			self.page.sidebar.hide()
-			self.page.page_layout.sidebar_widget.hide()
-			self.tearoff_widget.layout().addWidget(self.page.widget)
-
-			self.parent_page.CONTROLLER.signal_dataLoaded.connect(self.load_shitbang)
-##					self.parent_page.CONTROLLER.signal_selectionChanged_INDEXES.connect(self.sync_selection)
-
-		seqs = list(set([s['seqname'] for s in self.parent_page.ENTITY_LIST2]))
-		if seqs:
-			filters = {'sequences': seqs}
-			self.page.load(filters)
-		else:
-			self.page.clear()
-
-	def load_shitbang(self, data):
-		import qshot.gui.pages.details_scratch as details_scratch
-		details_scratch.load_shitbang(self, data)
-
-
-##			def sync_selection(self, view, indexes):
-##				import qshot.gui.pages.entity_page_scratch as scratch
-##				relo ad(s cratch)
-##				scratch.sync_selection(self, view, indexes)
-# dd678faae9ac167bc83abf78e5cb2f3f0688d3a3
