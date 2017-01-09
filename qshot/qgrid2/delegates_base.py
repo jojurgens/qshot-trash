@@ -312,6 +312,8 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		return self.eeditor
 
 	def _setEditorAlignment(self):
+		if not hasattr(self, 'setAlignment'):
+			return
 		horizontalAlign = QtCore.Qt.AlignLeft
 		if self.columnSingle['datatype'] in ('float', 'int') \
 	       or self.columnSingle.get('align')=='right':
@@ -440,7 +442,7 @@ class BaseDelegate(GridDelegate):
 		if colConfig.code in rowData:
 			value = rowData[colConfig.code]
 		else:
-			value = 'fucketi2019'
+			value = 'getCellData2019 fucketi'
 
 		if value is None:
 			value_display = ''

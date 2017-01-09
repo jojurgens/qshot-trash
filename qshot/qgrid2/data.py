@@ -77,7 +77,7 @@ class Row(DictMixin):
 		# injecting lazily loaded data
 		if isinstance(self, GroupingRow):
 			raise TypeError('GroupingRow') # bug 392021
-		if isinstance(key, QtCore.QModelIndex):
+		elif isinstance(key, QtCore.QModelIndex):
 			key = key.column()
 		if isinstance(key, int):
 			key = self._columns._columns_[key].code

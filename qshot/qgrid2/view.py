@@ -133,8 +133,6 @@ class _DragDropMixin(QtCore.QObject):
 
 	def _mousePressEvent(self, event):
 		'''Start drag and drop operation.'''
-		# # PySide fix: slots are overridden on QTreeView/QListView classes, which call this
-
 		indexAt = self.indexAt(event.pos())
 		itemAt = indexAt.internalPointer()
 		selectedIndexes = self.getSelectedIndexes('_DragDropMixin._mousePressEvent')
@@ -148,15 +146,15 @@ class _DragDropMixin(QtCore.QObject):
 			change selection to clicked row."""
 			selectedRows = [x.row() for x in selectedIndexes]
 			if indexAt.row() not in selectedRows:
-				# select the row
+				# Select the row
 				self.__debug('clicked draggable area; select clicked row (call mouseClickEvent %s/%s)' % (indexAt.row(), selectedRows))
-				# calls to super mousePressEvent have to go through QTreeView/QListView classes
-				# (PySide stupidity)
+				# Calls to super mousePressEvent have to go through QTreeView/QListView
+				# classes because PySide
 				self._super_mousePressEvent(event)
 				selectedIndexes = [indexAt]
 			else:
 				self.__debug('clicked draggable area; SKIP mouseClickEvent %s/%s' % (indexAt.row(), selectedRows))
-			# 2014-04-14 self._setDragState(mouseDown=True, indexAt=indexAt, isDragging=False)
+
 			self._drag = {
 				'mouseDown': True,
 				'indexAt': indexAt,
@@ -164,8 +162,8 @@ class _DragDropMixin(QtCore.QObject):
 				'isDragging': False
 			}
 		else:
-			# calls to super mousePressEvent have to go through QTreeView/QListView classes
-			# (PySide stupidity)
+			# Calls to super mousePressEvent have to go through QTreeView/QListView
+			# classes because PySide
 			self._super_mousePressEvent(event)
 
 		if self._popupMessage and self._popupMessage.showWhileMouseDown: # middlemouse Release didnt work,so just kill it now
@@ -174,15 +172,13 @@ class _DragDropMixin(QtCore.QObject):
 
 		if indexAt.isValid():
 			item = indexAt.internalPointer()
-			# fastgrid
-			if item and not item.isGroupingRow:# and item.columnConfig(indexAt):
+			if item and not item.isGroupingRow:
 				colConfig = item.columnConfig(indexAt)
 				if colConfig.code == 'PLACEHOLDER':
 					colConfig = item.columnConfig(indexAt)
 					raise TypeError('placeholder')
 				elif colConfig.singleClick:
 					self.edit(indexAt)
-			# /fastgrid
 
 
 	def _mouseMoveEvent(self, event):

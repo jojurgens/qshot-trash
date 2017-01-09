@@ -69,6 +69,7 @@ class HtmlDelegate(BaseDelegate):
 			return super(HtmlDelegate, self).paintText2019(painter, option, index,
 			                                        columnConfig, rowSourceData,
 			                                        value, value_display, fontColor)
+
 		if self._manualWordWrap and not columnConfig.html:
 			self.__paintText_wordWrap(painter, option, index, columnConfig,
 			                          rowSourceData, fontColor, value_display)
@@ -105,7 +106,7 @@ class HtmlDelegate(BaseDelegate):
 
 		painter.setPen(fontColor.toRgb())
 		if not self._metrics:
-			# Store metrics for painter's font the fist time this method is called
+			# Store metrics for painter's font the first time this method is called
 			self._metrics = QtGui.QFontMetrics(painter.font())
 			self._lineHeight = self._metrics.height()
 		metrics = self._metrics
@@ -119,17 +120,16 @@ class HtmlDelegate(BaseDelegate):
 		textRect = QtCore.QRect(rect.x() + self._margin_left,
 		                        rect.y() + 2,
 		                        rectWidth,
-		                        rectHeight) # rectHeight not -10, because the row might not be high enough for this
+		                        rectHeight)
 
-		painter.drawText(rect.x() + self._margin_left,
-		                        rect.y() + 2,
-		                        rectWidth,
-		                        rectHeight,
+		painter.drawText(rect.x() + self._margin_left, rect.y() + 2,
+		                 rectWidth, rectHeight,
 	                     self._vertical_align | self._horizontal_align,
 	                     wrappedText)
 		if self._timing:
 			self._timing['wrap-calls'] += 1
 			self._timing['wrap-total'] += time.time() - tm_total
+
 
 	def _wrapText(self, rectHeight, metrics, rectWidth, columnConfig, rowSourceData, text):
 		tm = time.time()
