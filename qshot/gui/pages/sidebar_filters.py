@@ -78,9 +78,10 @@ if 1:
 
 	def Box_FilterRows__getCondition(self, caller='?',
 	                                 ignore=None, returnEmpty=False):
-		if caller!='hasFilters':
-			self._info('')
+		self._info('') if caller != 'hasFilters' else self
+
 		values = self.getGuiValues()
+
 		entries = []
 		ignore = ignore or []
 

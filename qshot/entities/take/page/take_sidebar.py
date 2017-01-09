@@ -53,16 +53,16 @@ class SideBar(shot_sidebar.SideBar):
 
 		# ----------------------------------------------------------------------
 
-		# TAGS
-		tags = getdata('tags', self._projectname)
-		boxes['tags'] = self._addBoxEntry('tags', 'Tags', 220,
-		                                  sidebar.FilterBox,
-		                                  values=tags)
+		# tagstr
+		tagstr = getdata('tags', self._projectname)
+		boxes['tagstr'] = self._addBoxEntry('tagstr', 'Tags', 220,
+		                                    sidebar.FilterBox,
+		                                    values=tagstr)
 
 		# ----------------------------------------------------------------------
 
 		box_order = self._settings.get('box_order', [])# or boxes.keys()
-		if len(box_order) != len(boxes):
+		if len(box_order) != len(boxes) or any([x not in box_order for x in boxes]):
 			box_order = boxes.keys()
 
 		for code in box_order:
@@ -100,18 +100,11 @@ class SideBar(shot_sidebar.SideBar):
 		collapsed = self._settings.get('collapse',{}).get(code)
 		if collapsed is None:
 			# default collapse some boxes
-			collapsed = code in ('shoot','camera','tags')
+			collapsed = code in ('shoot','camera','tagstr')
 
 		self.boxes[code] = box
 		self.accordions[code] = \
 		    self.accordion_widget.addItem(code, label, box, collapsed)
-# 2015-03-01 - double load fix
-# signals are connected by self._setupBoxSignals()
-##		print '>>>',code,box
-##		box.signal_box_changed_2015.connect(
-##		    lambda *x: self._emit_filters_changed(*x))
-##		self.accordions[code].clear_selection.connect(
-##				lambda b=box: b.clearSelection(False))
 
 
 	def get_filters(self, caller='?'):
@@ -169,12 +162,12 @@ class SideBar(shot_sidebar.SideBar):
 			if camera:
 				condition_groups.append(camera)
 
-		if 'tags' in self.boxes:
-			tags = self.boxes['tags'].listWidget.selectedItems()
-			tags = [x.text() for x in tags]
-			if tags:
+		if 'tagstr' in self.boxes:
+			tagstr = self.boxes['tagstr'].listWidget.selectedItems()
+			tagstr = [x.text() for x in tagstr]
+			if tagstr:
 				condition_groups.append(
-					make_condition([['tagstr', 'is', tags]]))
+					make_condition([['tagstrtr', 'is', tagstr]]))
 
 		filters = {}
 		text_search = self.SEARCH_FIELD_UGLY_HACK.text()

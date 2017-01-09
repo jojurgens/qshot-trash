@@ -409,6 +409,12 @@ class FilterBox(Box):
 		if swallow:
 			warnings.warn('FilterBox args: %s' % swallow)
 
+		if not what:
+			if 'code' in swallow:
+				what = swallow.pop('code')
+			else:
+				raise qshot.ArgumentError('what')
+
 		self.values = values
 		self.dirty = False
 		self.what = what
@@ -436,6 +442,8 @@ class FilterBox(Box):
 		return None
 
 	def getGuiValues(self):
+		if not self.what:
+			raise RuntimeError('self.what not set on '+str(self))
 		filter_operator = getattr(self, '_filter_operator', 'is')
 		return {self.what: {'code': self.what,
 		                    'enabled': True,
