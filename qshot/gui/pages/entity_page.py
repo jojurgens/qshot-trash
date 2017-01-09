@@ -939,8 +939,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			self.__log.debug('call self.details.set_values')
 			self.details.set_values([r.sourcedata for r in rows])
 			self.__log.debug('_on_grid_selection_changed_DATA done')
-		if getattr(self, 'solan_hacktab', None):
-			self.solan_hacktab.load_shitbang
 
 
 	def set_load_id(self):

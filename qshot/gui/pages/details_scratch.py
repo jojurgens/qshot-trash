@@ -66,6 +66,7 @@ def _after_grid_selection_changed(self, view, rows):
 		if hasattr(self, 'PARENT_DETAILS_PAGE'):
 			self.PARENT_DETAILS_PAGE.clear() # breakpoint 2015-09-12
 		elif hasattr(self, 'tab_details') and hasattr(self.tab_details, 'child_widget'):
+			raise qshot.FUCK_THIS_SHIT('self.solan_hacktab')
 			self.solan_hacktab.page.GRID  # breakpoint 2015-09-12
 		else:
 			self.clear()
@@ -76,6 +77,7 @@ def _after_grid_selection_changed(self, view, rows):
 	selection_ids = [r.sourcedata['id'] for r in rows]
 
 	if getattr(self, 'solan_hacktab', None):
+		raise qshot.FUCK_THIS_SHIT('self.solan_hacktab')
 		try:
 			codes = [r.sourcedata['code'] for r in rows]
 			right_rows = [e['id'] for e in self.solan_hacktab.page.ENTITY_LIST2

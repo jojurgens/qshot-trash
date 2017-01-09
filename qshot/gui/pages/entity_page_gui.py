@@ -162,7 +162,6 @@ class EntityPage_Gui(object):
 			pg.kakkakak.setContentsMargins(5, 0, 0, 0)
 
 		if not hasattr(self, 'HACKSHIT_EntityTab')\
-		   and not config.get('is_subPage_solan_hack')\
 		   and (config['has_details'] \
 		        or config.get('has_notes') \
 		        or config.get('has_movie')\
@@ -194,12 +193,6 @@ class EntityPage_Gui(object):
 			TAB.addTab(notewidget,
 			           qicons.qshot.Note.getQIcon(),
 			           'Notes')
-
-			#if self.pr
-			solanTab = self.__solan_shot_sidebar_hack(TAB)
-
-
-
 			notewidget.headerWidget.tearoffButton.clicked.connect(TAB.tearOff)
 
 		if config['has_movie'] and not hasattr(self, 'HACKSHIT_EntityTab'):
@@ -232,17 +225,6 @@ class EntityPage_Gui(object):
 
 		if self.sidebar_right:
 			pg._layout_left.insertWidget(2, self.sidebar_right)
-
-
-	def __solan_shot_sidebar_hack(self, TAB):
-		for i in range(5):
-			self.solan_hacktab = SolanAnimaticTab(self.widget, self,
-				                                  CONFIG.default_projects['solan3'],
-				                                  self.APP)
-
-			TAB.addTab(self.solan_hacktab,
-				       qicons.shotgun.Shot.getQIcon(),
-				       'ShotList2')
 
 
 	@qshot.catch_errors
@@ -701,39 +683,3 @@ class EntityPage_Gui(object):
 		settings = QtCore.QSettings(*self._app_id)
 		settings.beginGroup(self.page_type)
 		SPLASH.showMessage('Loading settings')
-
-
-
-from qshot.qt.widgets.tearoffWidget import TearoffWidget
-
-class SolanAnimaticTab(QtGui.QWidget):
-	def __init__(self, parent, parent_page, other_project, APP):
-		super(SolanAnimaticTab, self).__init__(parent)
-		self.page = None
-		self.parent_page = parent_page
-		self.APP = APP
-		self.other_project = other_project
-		layout = QtGui.QVBoxLayout(self)
-		self.setLayout(layout)
-		self.setContentsMargins(0,0,0,0)
-		layout.setContentsMargins(0,0,0,0)
-
-		self.tearoff_widget = TearoffWidget(self, iconMargin_y=5)
-		lay = QtGui.QVBoxLayout(self.tearoff_widget)
-		self.tearoff_widget.setContentsMargins(0,0,0,0)
-		lay.setContentsMargins(0,0,0,0)
-
-		layout.addWidget(self.tearoff_widget)
-
-	def showEvent(self, event):
-		super(SolanAnimaticTab, self).showEvent(event)
-		reload(SCRATCH)
-		SCRATCH.solanTab_build(self)
-
-	def load_shitbang(self, x, filters):
-		reload(SCRATCH)
-		SCRATCH.solanTab_load(self, x, filters)
-
-##	def select_shitbang(self, x, filters):
-##		reload(SCRATCH)
-##		SCRATCH.solanTab_selectRow(self, x, filters)
