@@ -1,3 +1,5 @@
+# -*- coding: utf-8-*-
+
 import os,sys,imp,time
 import datetime as dt
 from random import randint
@@ -1103,8 +1105,8 @@ class ImportEdlApp(object):
 
 def _update_attr(entity, key, value, dry_run=False, changes=None):
 	"""
-	Esto es t·n rematadamente erroneo. Alguien ha debido estar borracho
-	mientras editaba la anim·tica"""
+	Esto es t√°n rematadamente erroneo. Alguien ha debido estar borracho
+	mientras editaba la anim√°tica"""
 	assert dry_run	in (None, True, False, 0, 1), TypeError('dry_run')
 	old_value = getattr(entity, key)
 	if old_value != value:
@@ -1156,7 +1158,15 @@ def _extract_shotdata(shots, strip_thumbnails=False):
 	return pickleshots
 
 if __name__=='__main__':
-	SEQNAME = 'q011.0'
+	SEQNAME = ''
+	while not SEQNAME:
+		seq = raw_input('Please enter sequence name:')
+		import qconfig.naming
+		if not qconfig.naming.is_seqname(seq):
+			print('I dont think thats a correctly formatted sequence name')
+		else:
+			SEQNAME = seq
+
 	ARGS = {
 	    'project':          'solan3',
 	    'sequence':         SEQNAME,
@@ -1176,7 +1186,7 @@ if __name__=='__main__':
 	#importer.paths._repr_html_()
 	importer.execute(dry_run=False,
 	                 auto_name_shots=False,
-	                 create_thumbnails=False)
+	                 create_thumbnails=True)
 """
 "C:\qvisten_pipeline\programfiles\video\ffmpeg\ffmpeg\bin\ffmpeg.exe" -i "N:\knerten4\editorial\qshot_import\q000.0_movie\KNERTEN_PICTURELOCK_20161118.mp4"  -vf scale=320:-1  N:\knerten4\editorial\qshot_import\q000.0_movie\img\knark_%07d.jpg
 """
