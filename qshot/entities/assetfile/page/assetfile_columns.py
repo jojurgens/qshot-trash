@@ -83,15 +83,17 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		                 'textColor': Color2('grey'),
 		                 'columnGroup': 'Auditing'}
 
+		_audit_column_wordwrap = {'hidden': True, 'columnGroup': 'Auditing', 'wordwrap':True}
+
 		_columns_config = [
 			('hack',          '.',         'str',      False,   {'hidden':True, 'width':15, 'private':True}),
 			ThumbnailColumn(gridConfig=gridConfig),
 			('id',            '',          'id',       False  , {'hidden':True}),
 			('projectname',    'Project',   'str',      False, _audit_column),
 
-			('created_at',     '',          'str',      False, _audit_column),
+			#('created_at',     '',          'str',      False, _audit_column),
 			('created_by_id',  '',          'str',      False, _audit_column),
-			('created_by_str', '',          'str',      False, _audit_column),
+			#('created_by_str', '',          'str',      False, _audit_column),
 
 			('updated_at',     '',          'str',      False, _audit_column),
 			('updated_by_id',  '',          'str',      False, _audit_column),
@@ -106,10 +108,9 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('frame',          '',          'str',      False, _audit_column),
 			('link_code',      '',          'str',      False, _audit_column),
 			('link_type',      '',          'str',      False, _audit_column),
-			('link_type',      '',          'str',      False, _audit_column),
 			('step',           '',          'str',      False, _audit_column),
 			('show_in_project_gallery','',  'bool',     True, _audit_column),
-		    ('_thumbnail',     'Thumbnail Text','str',  True,  _audit_column),
+		    ('_thumbnail',     'Thumbnail Text','str',  True,  _audit_column_wordwrap),
 
 		    ('code',          '',          'str',      True  , {'hidden':True}),
 		    ('summary',       '',          'str',      False  , {'html': True, 'cellClass': SummaryCell}),

@@ -1340,6 +1340,137 @@ class Movie(_b.EntityBase, DeclarativeBase,
 		data['size_pretty'] = self.size
 		return data
 
+# FileLog?
+# FileSave?
+# FileCommit?
+# ChangeSet?
+# ALTER TABLE `qshot4`.`publishevent` CHANGE `retired` `retired` TINYINT(1) DEFAULT 0 NOT NULL, CHANGE `publish` `publish` TINYINT(1) DEFAULT 0 NULL, CHANGE `master` `master` TINYINT(1) DEFAULT 0 NULL, CHANGE `release` `release` TINYINT(1) DEFAULT 0 NULL, CHANGE `public` `public` TINYINT(1) DEFAULT 0 NULL, ADD COLUMN `snapshot` TINYINT(1) DEFAULT 0 NULL AFTER `project_id`;
+# ALTER TABLE `qshot4`.`publishevent` ADD COLUMN `snapshot_file` VARCHAR(256) NULL AFTER `snapshot`;
+class PublishEvent(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
+	__tablename__ =  'PublishEvent'
+
+	name       = sq.Column(sq.String(256))
+
+	path_base  = sq.Column(sq.String(256))
+	link_type  = sq.Column(sq.Unicode(32))
+	link_code      = sq.Column(sq.Unicode(256),
+                              info={'no_events': True},
+                              doc = ('Helper column - this uses actual entity names (at the time the'
+                                     'connection is made). Should not be used in production'))
+
+	# pipeline stuff
+	publish        = sq.Column(sq.Boolean,       default=False)
+	master         = sq.Column(sq.Boolean,       default=False)
+	release        = sq.Column(sq.Boolean,       default=False)
+	public         = sq.Column(sq.Boolean,       default=False)
+	snapshot       = sq.Column(sq.Boolean,       default=False)
+	snapshot_file  = sq.Column(sq.String(256),   default=False)
+	step           = sq.Column(sq.String(256),   default='')
+	tagstr         = sq.Column(sq.String(2048),  default='')
+	message        = sq.Column(sq.Unicode(9999), default=u'')
+	data           = sq.Column(sq.PickleType,    info={'no_events': True})
+	audit          = sq.Column(sq.String(256),   info={'no_events': True})
+	data           = sq.Column(sq.PickleType,    info={'no_events': True})
+	_thumbnail     = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+
+	@sq.orm.validates('message')
+	def _validate_data(self, key, value):
+		if value:
+			return value.strip()
+		return u''
+
+# many2many link to same table
+# http://docs.sqlalchemy.org/en/latest/orm/join_conditions.html#self-referential-many-to-many-relationship
+prfile_2_prfile = sq.Table('x_projectfile_self', DeclarativeBase.metadata,
+                       sq.Column("parent_id", sq.Integer, sq.ForeignKey("ProjectFile.id"), primary_key=True),
+                       sq.Column("child_id",  sq.Integer, sq.ForeignKey("ProjectFile.id"), primary_key=True))
+
+
+class ProjectFile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
+	__tablename__ =  'ProjectFile'
+	def __init__(self, *args, **kwargs):
+		# Set project first; since we will need in order to remove project path root from file path
+		if 'project' not in kwargs:
+			raise qshot.ArgumentError("'project' must be passed when initializing ProjectFile records")
+		if kwargs.get('path_base'):
+			# We normally extract path_base from code, unless it's passed explicitely
+			self.path_base = kwargs.pop('path_base')
+		super(ProjectFile, self).__init__(*args, **kwargs)
+
+
+	id = sq.Column(sq.Integer, primary_key=True)
+	name           = sq.Column(sq.Unicode(256),
+                               doc = ('Friendly representation of the file path. '
+                                      'Usually just the file name, '
+                                      'or parent folder/file name'))
+	name        = sq.Column(sq.Unicode(256))
+
+	# code is absolute path to file; path_base is project relative
+	path_base     = sq.Column(sq.String(256))
+	master        = sq.Column(sq.Boolean)
+
+	link_type       = sq.Column(sq.Unicode(32))
+	link_code       = sq.Column(sq.Unicode(256),
+                                info={'no_events': True},
+                                doc = ('Helper column - this uses actual entity names (at the time the'
+                                       'connection is made). Should not be used in production'))
+	published       = sq.Column(sq.Boolean,default=False)
+	version         = sq.Column(sq.Integer)
+	step            = sq.Column(sq.String(256))
+	category        = sq.Column(sq.String(64))
+	tagstr          = sq.Column(sq.String(2048))
+
+	file_name       = sq.Column(sq.Unicode(256))
+	file_created    = sq.Column(sq.DateTime)
+	file_modified   = sq.Column(sq.DateTime)
+	file_exists     = sq.Column(sq.Boolean)
+	file_last_seen  = sq.Column(sq.DateTime)
+	file_size_bytes = sq.Column(sq.BigInteger) # long enough?
+	file_size_mb    = sq.Column(sq.Float, info={'no_events': True})
+	file_ext        = sq.Column(sq.String(16))
+	comments        = sq.Column(sq.String(9999))
+
+	data     = sq.Column(sq.PickleType, info={'no_events': True})
+	audit    = sq.Column(sq.String(256))
+	_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+
+	# children - Downstream PublishFile records ( ma > mb )
+	# parents - Upstream PublishFile records ( mb > ma )
+	children = sq.relationship('ProjectFile',
+                                secondary     = prfile_2_prfile,
+                                primaryjoin   = (id == prfile_2_prfile.c.parent_id),
+                                secondaryjoin = (id == prfile_2_prfile.c.child_id),
+                                backref       = 'parents')
+	publish_event = None
+
+	@sq.orm.validates('code')
+	def _validate_data(self, key, value):
+		# code is usually the entire absolute path.
+		# We extract path_base from it, unless it already has been set
+		value = str(value).replace('\\','/')
+		if not self.path_base:
+			import qshot.projectpaths.resolve_path as resolve_path
+			self.path_base = resolve_path.chop_project(value, self.project.path_root)
+		return value
+
+
+# Shot>PublishEvent needs to be m2m, since one file may contain multiple shots
+# It is perhaps overkill for Sequence and Asset, but we'll use m2m there as well for consistency
+sqh.setup_many_to_many(Asset,    PublishEvent,  second_attr='publish_events', lazy='select')
+sqh.setup_many_to_many(Sequence, PublishEvent,  second_attr='publish_events', lazy='select')
+sqh.setup_many_to_many(Shot,     PublishEvent,  second_attr='publish_events', lazy='select')
+
+sqh.setup_many_to_many(Asset,    ProjectFile,  second_attr='project_files', lazy='select')
+sqh.setup_many_to_many(Sequence, ProjectFile,  second_attr='project_files', lazy='select')
+sqh.setup_many_to_many(Shot,     ProjectFile,  second_attr='project_files', lazy='select')
+
+# PublishEvent > ProjectFile must be m2m, since the public mb file may be
+# published multiple times, and with a single-file workflow, we will publish
+# the same master workfile over and over again.
+sqh.setup_many_to_many(PublishEvent, ProjectFile, first_attr='publish_events', second_attr='files', lazy='select')
+
+
+
 
 class Media(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Media')
