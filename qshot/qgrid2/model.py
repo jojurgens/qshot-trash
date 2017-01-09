@@ -139,6 +139,11 @@ class TreeItem(object):
 		self.itemData[column] = value
 		return True # does original Qt method do this?
 
+	def getBoogaBoogers2019(self, index):
+		row = self.rowObject
+		data = row._rowSourceData
+		colConfig = row.LAZY[index.column()]['columnConfig']
+		return row, data, colConfig
 
 	def getRowCellValue(self, key, eager=False):
 		"""
