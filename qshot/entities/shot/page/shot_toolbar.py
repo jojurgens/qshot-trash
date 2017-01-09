@@ -108,6 +108,10 @@ class ToolBar(tb3.ToolBar,
 						           lambda: actions.showCarlosWindow(window),
 						           qicons.icons.very_happy.getQIcon())
 
+					qth.makeAction(self, "Extract Xsheet Dialogue",
+						           lambda: actions.extractXsheetDialogue(),
+						           qicons.filetypes.xml.getQIcon())
+
 ##					qth.makeAction(self, 'Schedule Board',
 ##						           lambda: shot_actions.showScheduleBoard(window),
 ##						           qicons.view.calendar.getQIcon())

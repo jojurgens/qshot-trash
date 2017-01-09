@@ -205,9 +205,15 @@ def _extract_camera(data):
 ##    for exposure in [v for k,v in data.items() if k.startswith('X')]:
 ##        for cam in exposure['cameraSettings']:
 
-    camera = [x for x in exposure['cameraSettings'] \
-              if x['camera']==captureSource][0]
-    camera['notes'] = data.pop('cameraNotes',{}).pop('cameraNotes','')
+    try:
+        # This failed on solan3 when extractig xsheets
+        # captureSource = 'Live! Cam Chat HD VF0790'
+        camera = [x for x in exposure['cameraSettings'] \
+                  if x['camera']==captureSource][0]
+        camera['notes'] = data.pop('cameraNotes',{}).pop('cameraNotes','')
+    except:
+        camera = []
+
     return camera
 
 

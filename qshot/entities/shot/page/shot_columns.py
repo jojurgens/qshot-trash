@@ -446,8 +446,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		SCHEDULE_COLS = [
 
 			('dialogue',       'Dialogue Norwegian',
-		                                   'str',       True,   {'hidden': not S12H,
-		                                                         'private': not S12H,
+		                                   'str',       True,   {'hidden': not SM,
+		                                                         'private': not SM,
 		                                                         'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
 		                                                         #'html': True,
 		                                                         #'htmlPrepend': '<font-color=red>',
@@ -455,8 +455,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'wordwrap': True}),
 
 			('dialogue_english','Dialogue English',
-		                                   'str',       True,   {'hidden': not S12H,
-		                                                         'private': not S12H,
+		                                   'str',       True,   {'hidden': not SM,
+		                                                         'private': not SM,
 		                                                         'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
 		                                                         'wordwrap': True}),
 		    ('has_dialogue',  'Dialogue',   'bool',     True,   {'hidden': True,
