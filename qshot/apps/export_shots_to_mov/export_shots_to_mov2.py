@@ -162,13 +162,13 @@ def get_shots(projectname, steps, seqnames=None, shotnames=None):
 			if s.version_latest:
 				shots_w_versions.append(s)
 				_found += 1
+			else:
+				s # breakpoint
+				
 
-		PRINT('Found %i %s versions: %s sec' % (_found, step,
-		                                        round(time.time()-tm, 3)))
+		PRINT('Found %i %s versions on %i shots in %s sec' % (_found, step, len(shots),
+		                                                    round(time.time()-tm, 3)))
 
-	for s in shots_w_versions:
-		if not s.version_latest:
-			s
 	return shots_w_versions
 
 def export_quicktime(entity_type,
@@ -280,9 +280,13 @@ def export_quicktime(entity_type,
 def _get_rvio_command_AND_check_date(entity, output_dir,
                                      NEW, SAME, UPDATE, ACTIVITY,
                                      playback_settings, prpaths):
+	# Todo: separate Rvio and date check functionality
 	version = entity['version_latest']
 
-	if entity['projectname'] == 'solan2' and 'q200.0' in entity['code']:
+##	if entity['projectname'] == 'solan2' and 'q200.0' in entity['code']:
+##		return
+	if entity['projectname'] == 'solan3' and entity['status'] in ('hld','omt'):
+		# goddamn solan3 animatic hack - use hook for this
 		return
 	if 'q666' in entity['code']:
 		return
@@ -309,12 +313,18 @@ def _get_rvio_command_AND_check_date(entity, output_dir,
 	if output_dir:
 		outpath = Path(output_dir, outpath.name)
 
-	if version['projectname'] == 'solan2' and version['step'] == 'comp':
-		outpath = outpath.parent / entity['code'] + '_comp.mov'
+##	if version['projectname'] == 'solan2' and version['step'] == 'comp':
+##		outpath = outpath.parent / entity['code'] + '_comp.mov'
 
+	if version['projectname'] == 'solan3' and version['step'] == 'animatic':
+		# goddamn solan3 animatic hack - use hook for this
+		outpath = (outpath.parent+'4') / entity['code'] + '_animatic4.mov'
 
 	# goddamn fps hack
-	fps = 25 if ('olsenbanden' in outpath or 'kongsberg' in outpath) else 24
+	fps = 25 if ('olsenbanden' in outpath 
+	             or 'kongsberg' in outpath 
+	             or 'knerten4' in outpath) else 24
+
 	cmd = session.get_command(outpath, max_width=1280, max_height=720, outfps=fps)
 
 	entry = {'version_code': version['code'],
@@ -436,10 +446,10 @@ ex.main(project = '{project}',
 
 	shotrecords = get_shots(project, steps, seqs, shots)
 
-	return export_quicktime('Shot', shotrecords, output_dir,
-	                        create_new, update_changed, overwrite_unchanged,
-	                        batch, qube)
-
+	result = export_quicktime('Shot', shotrecords, output_dir,
+	                          create_new, update_changed, overwrite_unchanged,
+	                          batch, qube)
+	return result
 
 
 # odd  layout  x  x  True  True  False
