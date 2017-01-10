@@ -100,6 +100,24 @@ def create_xsheets(projectname, seqname, callback=None,
 ##
 ##	Shot.commit()
 	print 'Created %i xsheet takes' % len(cutlist)
+	from qshot.sql.model import Activity
+	seq = shots[0].sequence
+	activity_data = dict(code = 'Created Xsheets %s/%s' % (seq.projectname, seq.code),
+	                     name = 'Created Xsheets',
+	                     project_id = seq.project_id,
+	                     projectname = seq.projectname,
+	                     entity_code = seq.code,
+	                     entity_type = 'Sequence',
+	                     entity_id = seq.id,
+	                     sequence_code = seq.code,
+	                     sequence_id = seq.id,
+	                     text = (('Exported %i xsheets.') % (len(created))),
+	                     data = map(str, created))
+
+	activity = 	Activity(**activity_data)
+	activity.add_to_session()
+	activity.commit()
+
 	if return_created_xsheets:
 		return created
 	else:

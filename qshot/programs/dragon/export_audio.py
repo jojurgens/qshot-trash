@@ -139,7 +139,7 @@ def _create_audiofile_db_record(shot, cut, export_result, audio_shot, commit=Tru
 	if cut['length_audio'] < MINIMUM_AUDIO_LENGTH:
 		# rv has some bug with extracting very short audio
 		cut['length_audio'] = MINIMUM_AUDIO_LENGTH
-	else:
+	else:# Eh, what? Check this further if we make more stop motion movies after Solan3
 		cut['length_audio'] += 1
 
 	audiofile = None
@@ -216,9 +216,9 @@ def _create_audiofile_db_record(shot, cut, export_result, audio_shot, commit=Tru
 	                    text = ('<b>From:</b> {audio_seq_vo_name} <b>To:</b> {audio_shot_vo_name}<br>'
 	                            '<b>Length: </b>{length_audio} - <b>Head/tail:</b>{head}/{tail} - <b>Source date:</b> {audio_seq_date_str}'),
 	                    data = data)
-##	activity.add_to_session()
-##	if commit:
-##		Shot.commit()
+	activity.add_to_session()
+	if commit:
+		Shot.commit()
 	return audiofile
 
 
@@ -314,18 +314,19 @@ def main(projectname, seqname, shots=None, skip_existing=True,
 				if not TEST_RUN and create_db_record:
 					#cut['audio_seq'], cut['audio_shot'] = result['audio_seq'], result['audio_shot']
 					#audio_seq, audio_shot = drpaths.get_db_audio(shot, '[Vo|VoMu]')
-					if (not audio_versions or x=='Vo')\
+					if (not audio_versions or audio_suffix=='Vo')\
 					   and create_db_record:
-						_create_audiofile_db_record(shot, cut, result, audio_shot, commit=False)
+						_create_audiofile_db_record(shot, cut, result, result['audio_shot'], commit=False)
 
 					# set audio info on shot record
-					shot.audio = rsp.chop_project(audio_shot)
+					shot.audio = rsp.chop_project(result['audio_shot'])
 					shot.audio_offset = [0, 10][cut['is_first']]
 
 					Shot.commit()
 					created.append(result)
 			else:
 				skipped.append(result)
+
 		if callback:
 			callback(i, len(cutlist), cut['audio_shot'])
 
@@ -339,6 +340,35 @@ def main(projectname, seqname, shots=None, skip_existing=True,
 ##		_print_table(cutlist)
 ##	except Exception as err:
 ##		print '_print_table failed (none-critical):', err
+
+	seq = shot.sequence
+	data = {'shots': created, 'sequence_audio': paths.audio_seq.str}
+	try:
+		shorterdata = []
+		for entry in created:
+			cr = dict((k, entry[k]) for k in ('audio_shot','length_audio','offset_sec','result','start','length'))
+			shorterdata.append(cr)
+		data['shots'] = shorterdata
+	except:
+		pass
+
+	activity_data = dict(code = 'Exported audio %s/%s' % (shot.projectname, seq.code),
+                         name = 'Exported audio',
+                         project_id = seq.project_id,
+                         projectname = seq.projectname,
+                         entity_code = seq.code,
+                         entity_type = 'Sequence',
+                         entity_id = seq.id,
+                         sequence_code = seq.code,
+                         sequence_id = seq.id,
+                         text = (('Exported %i audio files from %s.<br>'
+	                              'Skipped %i already existing ones.')\
+	                             % (len(created), paths.audio_seq, len(skipped))),
+                         data = data)
+
+	activity = 	Activity(**activity_data)
+	activity.add_to_session()
+	activity.commit()
 
 	return {'cutlist': cutlist,
 	        'created': created,

@@ -78,7 +78,7 @@ class ExportAudio(qshot.Command):
 		                            projectname = widget.config_page['projectname'],
 		                            seqname = widget.SEQNAME,
 		                            opendir = True,
-		                            create_db_record = False)
+		                            create_db_record = True)
 
 		self.thread.progress.connect(lambda *x: self.updateProgress(*x))
 		self.thread.done.connect(lambda x: self.done(x))
