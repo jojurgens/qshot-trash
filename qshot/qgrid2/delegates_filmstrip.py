@@ -90,6 +90,9 @@ class _FilmStripMixin(BaseDelegate):
 		else:
 			self._loadedPixmaps = {}
 
+		self._placeholderImage = QtImageClass(TEST_IMAGE2)
+
+
 	if qshot.qt.PIXMAP_THREAD:
 		def _onPixmapLoaded(self, pathTemplate, thumbOrigWidth, row, column):
 			if '%' in pathTemplate:
@@ -891,7 +894,11 @@ if 1:
 ##		if QIMAGE and isinstance(pixmap, QtGui.QPixmap):
 ##			raise Exception(pixmap = QtImageClass(TEST_IMAGE) # deprecate
 		if not pixmap or REPLACE_IMAGE:
-			pixmap = QtImageClass(TEST_IMAGE2)
+			pixmap = self._placeholderImage
+
+		if pixmap.width()==0:
+			# Image probably doesn't xist on disk
+			pixmap = self._placeholderImage
 
 		if TCNF['scale']:
 			# scale the image to fit inside area
