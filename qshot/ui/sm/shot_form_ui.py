@@ -1165,7 +1165,6 @@ class Ui_Form(object):
 		self.verticalLayout_12.addWidget(self.widget)
 		self.left_scrollArea.setWidget(self.scrollAreaWidgetContents)
 		self.verticalLayout_24.addWidget(self.left_scrollArea)
-		self.horizontalLayout_8.addWidget(self.mainFrame_left)
 		self.mainFrame_right = QtGui.QWidget(self.scrollAreaWidgetContents_3)
 		self.mainFrame_right.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.mainFrame_right.setObjectName(_fromUtf8("mainFrame_right"))
@@ -1466,7 +1465,11 @@ class Ui_Form(object):
 		self.horizontalLayout_11.addItem(spacerItem17)
 		self.verticalLayout_15.addLayout(self.horizontalLayout_11)
 		self.verticalLayout_5.addWidget(self.widget_3)
+
+		# jj
 		self.horizontalLayout_8.addWidget(self.mainFrame_right)
+		self.horizontalLayout_8.addWidget(self.mainFrame_left)
+
 		self.main_scrollArea.setWidget(self.scrollAreaWidgetContents_3)
 		self.verticalLayout_4.addWidget(self.main_scrollArea)
 		self.actionSetFocus_anim = QtGui.QAction(Form)

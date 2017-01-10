@@ -179,5 +179,4 @@ class DroppableLabel(QtGui.QLabel):
 ##		qth.makeAction(self, 'Duplicate Shot', lambda x: self.command.emit('duplicate'))
 ##		qth.makeAction(self, 'Delete Shot',    lambda x: self.command.emit('delete'))
 ##		qth.makeAction(self, 'Split Shot',     lambda x: self.command.emit('delete'))
-
-
+'''

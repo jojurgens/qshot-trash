@@ -27,7 +27,6 @@ DETAILS_CONFIG_DEFAULTS = {
     'has_webview': True,
     'has_taskbox': False
 }
-COPY_SOLAN_DATA_BUTTON = False
 
 UI2 = not CONFIG.SOLAN_REDESIGN
 UI3 = CONFIG.SOLAN_REDESIGN
@@ -138,9 +137,11 @@ class Details(QtGui.QWidget):
 		self._setupSplitters()
 
 		# deprecate:
-		self.gui.quicktimeMenu = \
-		    details_moviepanel.QuicktimeSettingsMenu(self, self.DADDY.config_global)
-		self.gui.quicktimeSettingsButton.setMenu(self.gui.quicktimeMenu)
+		if hasattr(self.gui, 'quicktimeMenu'):
+			self.gui.quicktimeMenu = \
+				details_moviepanel.QuicktimeSettingsMenu(self, self.DADDY.config_global)
+			self.gui.quicktimeSettingsButton.setMenu(self.gui.quicktimeMenu)
+			self.gui.quicktimeSettingsButton.setIcon(qicons2.apps.quicktime_grey.getQIcon())
 
 		self.gui.webView.linkToFormHack(self)
 
@@ -357,30 +358,6 @@ class Details(QtGui.QWidget):
 			self.clear()
 			return
 		entity = selected[0]
-		self.gui.quicktimeSettingsButton.setStyleSheet("""
-QPushButton {
-	padding: 1px;
-	font-size: 8pt;
-    background: rgb(85,85,85);
-    color: #FFF;
-    border: 1px solid #373737;
-    border-radius: 2px;
- }
-QPushButton::hover {
-    background: rgb(90,90,90);
-    border-top: 1px solid rgb(57,81,114);
-    border-bottom: 1px solid rgb(57,81,114);
- }
-QPushButton::pressed {
-    background: rgb(95,95,95);
-    border: 1px solid rgb(57,81,114);
- }
-QPushButton::menu-indicator {
-    subcontrol-origin: padding;
-    subcontrol-position: right center;
-    left:21px;
-    right:21px;
-}""")
 ##		sg = entity['code'],entity['shotgroup_id']
 ##		controlKeyDown =  QtGui.QApplication.keyboardModifiers() & Qt.ControlModifier
 ##		if force:
@@ -921,18 +898,18 @@ class _FormBase(object):
 			self._popup_messages_showing = True
 			for name, widget in self.gui.__dict__.items():
 				help = self._getHelpText(name)
+				if help and isinstance(widget, QtGui.QWidget):
+					containerWidget = self.gui.widget
+					rect = widget.rect()
+					x = rect.x() + 5 + self.pconfig.CONFIG.get('offset_x', 0)
+					y = rect.y() + 5 + self.pconfig.CONFIG.get('offset_y', 0)
+					point = widget.mapToGlobal(QtCore.QPoint(x,y))
+					point = containerWidget.mapFromGlobal(point)
 
-				containerWidget = self.gui.widget
-				rect = widget.rect()
-				x = rect.x() + 5 + self.pconfig.CONFIG.get('offset_x', 0)
-				y = rect.y() + 5 + self.pconfig.CONFIG.get('offset_y', 0)
-				point = widget.mapToGlobal(QtCore.QPoint(x,y))
-				point = containerWidget.mapFromGlobal(point)
-
-				popup = PopupMessageWidget(containerWidget)
-				popup.showMessage(help.replace('-','<br>'),
-					              timeout=600000, point=point)
-				self._popup_messages.append(popup)
+					popup = PopupMessageWidget(containerWidget)
+					popup.showMessage(help.replace('-','<br>'),
+						              timeout=600000, point=point)
+					self._popup_messages.append(popup)
 		else:
 			self._popup_messages_showing = False
 			for pop in self._popup_messages:
@@ -962,10 +939,10 @@ class Form(_FormBase):
 	__debug2 = register_logger(_LOGNAME+'.Form').warn
 
 	def _setupUi(self):
-		for thing in ('clear','same','reject','missing','copy'): # deprecate
-			widget = getattr(self.gui, 'breakdown_'+thing, None)
-			if widget:
-				widget.setVisible(False)
+##		for thing in ('clear','same','reject','missing'):
+##			widget = getattr(self.gui, 'breakdown_'+thing, None)
+##			if widget:
+##				widget.setVisible(False)
 
 		self.gui.f_title.setFocus()
 		self.clear()
@@ -983,8 +960,6 @@ class Form(_FormBase):
 			self.gui.f_title.setStyleSheet('color: rgb(22, 22, 22);')
 
 		self.gui.button_cameraAttachment.hide()
-		self.gui.quicktimeSettingsButton.setIcon(qicons2.apps.quicktime_grey.getQIcon())
-		self.gui.quicktimeSettingsButton.hide()
 
 		if UI3:
 			self.gui.shitScroll.hide()
@@ -1290,11 +1265,6 @@ class Form(_FormBase):
 			name = widget.whatsThis()
 
 		self.gui.f_sm_puppet.addTag(name)
-
-	if COPY_SOLAN_DATA_BUTTON:
-		def _copy_solan_data(self, *x):
-			if RELOAD: reload(scratch)
-			scratch.Form_copy_solan_data(self)
 
 
 	def clearForm(self, *x): # carl only

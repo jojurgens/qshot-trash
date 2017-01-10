@@ -118,7 +118,7 @@
                   <number>10</number>
                  </property>
                  <item>
-                  <widget class="DroppableLabel" name="f_code">
+                  <widget class="QLabel" name="f_code">
                    <property name="minimumSize">
                     <size>
                      <width>200</width>
@@ -2831,35 +2831,6 @@ p, li { white-space: pre-wrap; }
               </spacer>
              </item>
              <item>
-              <widget class="QPushButton" name="quicktimeSettingsButton">
-               <property name="minimumSize">
-                <size>
-                 <width>130</width>
-                 <height>0</height>
-                </size>
-               </property>
-               <property name="maximumSize">
-                <size>
-                 <width>35</width>
-                 <height>16777215</height>
-                </size>
-               </property>
-               <property name="focusPolicy">
-                <enum>Qt::NoFocus</enum>
-               </property>
-               <property name="text">
-                <string>Quicktime Settings</string>
-               </property>
-               <property name="icon">
-                <iconset>
-                 <normaloff>../../../icons/applications/quicktime_grey.png</normaloff>../../../icons/applications/quicktime_grey.png</iconset>
-               </property>
-               <property name="flat">
-                <bool>true</bool>
-               </property>
-              </widget>
-             </item>
-             <item>
               <widget class="QPushButton" name="fontSizeButton">
                <property name="minimumSize">
                 <size>
@@ -3319,42 +3290,6 @@ QPushButton::checked {
                 </widget>
                </item>
                <item>
-                <widget class="QLabel" name="f_shortname">
-                 <property name="minimumSize">
-                  <size>
-                   <width>39</width>
-                   <height>0</height>
-                  </size>
-                 </property>
-                 <property name="maximumSize">
-                  <size>
-                   <width>50</width>
-                   <height>16</height>
-                  </size>
-                 </property>
-                 <property name="font">
-                  <font>
-                   <family>Trebuchet MS</family>
-                   <pointsize>11</pointsize>
-                   <weight>50</weight>
-                   <bold>false</bold>
-                  </font>
-                 </property>
-                 <property name="focusPolicy">
-                  <enum>Qt::NoFocus</enum>
-                 </property>
-                 <property name="styleSheet">
-                  <string notr="true">color: orange;</string>
-                 </property>
-                 <property name="text">
-                  <string>m88</string>
-                 </property>
-                 <property name="alignment">
-                  <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set>
-                 </property>
-                </widget>
-               </item>
-               <item>
                 <widget class="QPushButton" name="breakdown_reject">
                  <property name="focusPolicy">
                   <enum>Qt::NoFocus</enum>
@@ -3532,11 +3467,6 @@ QPushButton::pressed {
    <class>MovieAgeWarning</class>
    <extends>QLabel</extends>
    <header>qshot.gui.pages.details_moviepanel</header>
-  </customwidget>
-  <customwidget>
-   <class>DroppableLabel</class>
-   <extends>QLabel</extends>
-   <header>qshot.gui.pages.details_widgets</header>
   </customwidget>
  </customwidgets>
  <tabstops>
