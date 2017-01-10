@@ -635,9 +635,16 @@ class EditMenu(QtGui.QMenu):
 		copyIcon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\copy.png")
 		pasteIcon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\paste.png")
 
+
+		qth.makeAction(self, 'Copy Shot Data', lambda x: self.command('copy_shotdata'), copyIcon)
+		qth.makeAction(self, 'Paste Shot Data',lambda x: self.command('paste_shotdata'), pasteIcon)
+		qth.makeAction(self, 'Paste Vfx Data', lambda x: self.command('paste_vfxdata'), pasteIcon)
+		self.addSeparator()
+
 		qth.makeAction(self, 'Copy Assets',   lambda x: self.command('copy_assets'), copyIcon)
 		qth.makeAction(self, 'Paste Assets',  lambda x: self.command('paste_assets'), pasteIcon)
 		self.addSeparator()
+
 		if parent.projectname == 'hakkebakke':
 			qth.makeAction(self, 'Paste Puppets', lambda x: self.command('paste_char'), pasteIcon)
 			qth.makeAction(self, 'Paste Set',     lambda x: self.command('paste_set'), pasteIcon)
@@ -646,6 +653,9 @@ class EditMenu(QtGui.QMenu):
 			qth.makeAction(self, 'Paste Set',     lambda x: self.command('paste_set'), pasteIcon)
 		qth.makeAction(self, 'Paste Props',   lambda x: self.command('paste_prop'), pasteIcon)
 		self.addSeparator()
+
+		qth.makeAction(self, 'Clear Shot Data',  lambda x: self.command('clear_assets'), qicons.actions.clear_small)
+		qth.makeAction(self, 'Clear VFX Data',  lambda x: self.command('clear_assets'), qicons.actions.clear_small)
 		qth.makeAction(self, 'Clear Assets',  lambda x: self.command('clear_assets'), qicons.actions.clear_small)
 		self.addSeparator()
 
@@ -664,11 +674,30 @@ class EditMenu(QtGui.QMenu):
 
 
 	def command(self, what):
-		import qshot.entities.shot.page.shot_actions as shat
-		if what=='export_html_shotlist':
-			shat.export_html_shotlist()
+		# should move this up up up
+		daddy = self.parent()
+		current_shot = daddy.current_entity
+		if what=='copy_shotdata':
+			if not current_shot:
+				daddy.APP.show_warning('No shot loaded')
+				return
+			QtGui.QApplication.clipboard().setText('PASTE SHOT: %s' % current_shot['id'])
+
+		elif what in ('paste_shotdata', 'paste_vfxdata'):
+##			clipboard = QtGui.QApplication.clipboard()
+			text = QtGui.QApplication.clipboard().text()
+			if not text.startswith('PASTE SHOT:'):
+				self.parent().APP.show_warning('No shot in paste buffer')
+				return
+			source_shot_id = int(text.split(' ')[-1])
+			reload(shot_actions)
+			shot_actions.pasteShotData(self.parent(), source_shot_id, current_shot)
+
+		elif what=='export_html_shotlist':
+			shot_actions.export_html_shotlist()
+
 		else:
-			shat.copyPasteAssets(self.parent(), self.parent().GRID.CONTROLLER, what)
+			shot_actions.copyPasteAssets(self.parent(), self.parent().GRID.CONTROLLER, what)
 
 
 class SmAssetCompleter(tagEditor2.Completer):

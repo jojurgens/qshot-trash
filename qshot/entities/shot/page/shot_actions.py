@@ -637,3 +637,17 @@ def copyPasteAssets(widget, controller, what):
 
 	elif what=='clear_assets':
 		tits.clear(widget, [x['id'] for x in slected], refreshGui=True)
+
+
+
+
+def pasteShotData(shotDetails, source_shot, target_shot):
+	import qshot.api.shot as api_shot
+	reload(api_shot)
+	result = api_shot.copy_shotdata(source_shot, target_shot,
+	                                copy_tasks=None,
+	                                copy_notes=True,
+	                                copy_asset_assignments=True,
+	                                copy_versions=True,
+	                                columns=None)
+	shotDetails.reloadPanels()

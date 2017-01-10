@@ -291,6 +291,174 @@ def _check_records(records):
 	else:
 		raise TypeError("'records' must be dict or list")
 
+
+def copy_shotdata(source_shot, target_shot,
+                  vfx = False,
+                  copy_tasks = None,
+                  copy_notes = True,
+                  copy_asset_assignments = True,
+                  copy_versions=True,
+                  columns=None):
+##	from qshot.sql.schema import SCHEMA
+##	import itertools
+	source_shot = base.resolve('Shot', source_shot)
+	target_shot = base.resolve('Shot', target_shot)
+
+	skip_columns = ['_thumbnail','code','created_at','created_by_id','created_by_str',
+	                'cut_duration','cut_in','cut_order','cut_out', 'edit_in','edit_out',
+	                'id','project_id','projectname','retired','shortname','seqname',
+	                'sequence_id','sm_prop_anim','sm_puppet_count',
+	                'title','updated_at','updated_by_id','updated_by_str',
+	                'xsheet_audio_offset','xsheet_created',
+
+	                'audio',
+	                'audio_created',
+	                'audio_offset',
+	                'comp_week',
+	                'cut_data',
+	                'dialogue',
+	                'dialogue_english',
+	                'has_dialogue',
+	                'location',
+	                'path_root',
+	                'play_in',
+	                'play_out',
+	                'rotate',
+	                'scene_id',
+	                'scenename',
+	                'sched_anim',
+	                'sched_date',
+	                'sched_dop',
+	                'sched_light_time',
+	                'sched_setup_time',
+	                'sched_unit',
+	                'screenplay',
+	                'sec_per_day',
+	                'shoot_finished',
+	                'shoot_started',
+	                'shoot_week',
+	                'status',
+	                ]
+	columns = ['description',
+	           'assets',
+	           'shotgroup_id',
+	           'sm_anim',
+	           'sm_camera',
+	           'sm_moco',
+	           'sm_notes',
+	           'sm_passes',
+	           'sm_rig',
+	           'sm_set',
+	           'tagstr',
+	           'time_of_day',]
+	if vfx:
+		columns = ['vfx_5k',
+		           'sm_mattepaint',
+		           'vfx_backdrop',
+		           'vfx_cg',
+		           'vfx_chromakey',
+		           'vfx_comp',
+		           'vfx_deflicker',
+		           'vfx_mattepainting',
+		           'vfx_prep',
+		           'vfx_rigremoval',
+		           'vfx_roto',
+		           'vfx_setextension',
+		           'sm_vfx',
+		           'vfx_tracking']
+
+	for col in columns:
+		if not target_shot[col]:# and source_shot[col] not in (None,''):
+			qshot.PRINT("%s.%s = '%s'" % (target_shot, col, source_shot[col]),
+			            "%s.%s" % (target_shot, col))
+			#print("%s.%s" % (target_shot, col)), target_shot[col]
+			setattr(target_shot, col, source_shot[col])
+
+	shot_info = 'Shot info copied from %s' % source_shot.code
+	if shot_info not in target_shot.sm_notes:
+		if target_shot.sm_notes:
+			target_shot.sm_notes += '\n\nShot info copied from %s' % source_shot.code
+		else:
+			target_shot.sm_notes = 'Shot info copied from %s' % source_shot.code
+
+	target_shot.commit()
+	return
+
+	if source_shot.notes:
+		for note in source_shot.notes:
+			new_note = m.Note()
+			for col in ['_thumbnail',
+			            'attachment',
+			            'author',
+			            'closed',
+			            'code',
+			            'content',
+			            'created_at',
+			            'created_by_id',
+			            'created_by_str',
+			            'linked_entity_type',
+			            'project_id',
+			            'projectname',
+			            'retired',
+			            'status',
+			            'step',
+			            'subject',
+			            'type',
+			            'updated_at',
+			            'updated_by_id',
+			            'updated_by_str']:
+				new_note[k] = note[k]
+			new_note.link_code = shot.code
+			new_note.shots = [target_shot]
+			#new_note.add_to_session()
+
+
+##	return
+####	version = base.resolve('Version', version)
+####	first, last = shots[0], shots[-1]
+##
+##	#version = sorted(shots[inherit_version_index].versions, key=lambda x: x.mewest)
+##
+##	new_shot = m.Shot(code,
+##	                  project   = first.project,
+##	                  sequence  = first.sequence,
+##	                  cut_in    = first.cut_in,
+##	                  cut_out   = last.cut_out,
+##	                  edit_in   = first.edit_in,
+##	                  edit_out  = last.edit_out,
+##	                  cut_order = first.cut_order,
+##	                  _thumbnail = version._thumbnail)
+##	assets = []
+##	for s in shots:
+##		assets.extend(s.assets)
+##	#assets = list(itertools.chain([list(x.assets) for x in shots]))
+##	new_shot.assets = list(set(assets))
+##
+##	new_version = m.Version(code + version.code[13:],
+##	                        name = version.name,
+##	                        shot = new_shot,
+##	                        project = new_shot.project,
+##	                        sequence = new_shot.sequence,
+##	                        source_in = new_shot.cut_in,
+##	                        source_out = new_shot.cut_out,
+##	                        _thumbnail = version._thumbnail)
+##	version_exclude = ['_thumbnail', 'code','created_at', 'created_by_id',
+##	                   'created_by_str', 'project_id', 'projectname', 'retired',
+##	                   'sequence_id', 'shot_id', 'shotname', 'source_in', 'source_out',
+##	                   'seqname', 'take_id', 'updated_at', 'updated_by_id', 'updated_by_str']
+##
+##	for k in ['_errors', '_filetypes', '_id_passes', '_metadata', '_render_passes',
+##	          'age_difference', 'audio', 'audio_offset', 'comment', 'current', 'days',
+##	          'equal_length', 'layer', 'length', 'master', 'missing_frameranges',
+##	          'movie_path', 'name', 'newest', 'oldest', 'overshoot', 'path_base',
+##	          'path_root', 'rotate', 'size', 'status', 'step', ]:
+##		if k not in version_exclude:
+##			setattr(new_version, k, getattr(version, k))
+##
+##	new_shot.add_to_session()
+##	new_shot.commit()
+
+
 import re
 from fnmatch import fnmatch
 
