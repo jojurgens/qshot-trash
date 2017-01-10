@@ -59,7 +59,7 @@ class Ui_Form(object):
 		self.horizontalLayout_2.setContentsMargins(0, 7, 0, 10)
 		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
 
-		self.f_code = DroppableLabel(self.titleHeader_widget)
+		self.f_code = QtGui.QLabel(self.titleHeader_widget)
 		self.f_code.setMinimumSize(QtCore.QSize(200, 29))
 		font = QtGui.QFont()
 		font.setPointSize(20)
@@ -1199,17 +1199,6 @@ class Ui_Form(object):
 		self.horizontalLayout.addWidget(self.movieWarning)
 		spacerItem16 = QtGui.QSpacerItem(469, 19, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout.addItem(spacerItem16)
-		self.quicktimeSettingsButton = QtGui.QPushButton(self.widget_2)
-		self.quicktimeSettingsButton.setMinimumSize(QtCore.QSize(130, 0))
-		self.quicktimeSettingsButton.setMaximumSize(QtCore.QSize(35, 16777215))
-		self.quicktimeSettingsButton.setFocusPolicy(QtCore.Qt.NoFocus)
-		icon5 = QtGui.QIcon()
-		icon5.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/applications/quicktime_grey.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.quicktimeSettingsButton.setIcon(icon5)
-		self.quicktimeSettingsButton.setFlat(True)
-		self.quicktimeSettingsButton.setObjectName(_fromUtf8("quicktimeSettingsButton"))
-
-		self.horizontalLayout.addWidget(self.quicktimeSettingsButton)
 		self.fontSizeButton = QtGui.QPushButton(self.widget_2)
 		self.fontSizeButton.setMinimumSize(QtCore.QSize(16, 0))
 		self.fontSizeButton.setMaximumSize(QtCore.QSize(20, 20))
@@ -1218,14 +1207,28 @@ class Ui_Form(object):
 "    right:97px;\n"
 "}"))
 		self.fontSizeButton.setText(_fromUtf8(""))
-		icon6 = QtGui.QIcon()
-		icon6.addPixmap(QtGui.QPixmap(_fromUtf8(":/icons/view/fontsize.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.fontSizeButton.setIcon(icon6)
+		icon5 = QtGui.QIcon()
+		icon5.addPixmap(QtGui.QPixmap(_fromUtf8(":/icons/view/fontsize.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.fontSizeButton.setIcon(icon5)
 		self.fontSizeButton.setCheckable(False)
 		self.fontSizeButton.setFlat(True)
 		self.fontSizeButton.setObjectName(_fromUtf8("fontSizeButton"))
 
 		self.horizontalLayout.addWidget(self.fontSizeButton)
+		self.helpButton = QtGui.QPushButton(self.widget_2)
+		self.helpButton.setMinimumSize(QtCore.QSize(16, 0))
+		self.helpButton.setMaximumSize(QtCore.QSize(28, 20))
+		self.helpButton.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.helpButton.setText(_fromUtf8(""))
+		icon6 = QtGui.QIcon()
+		icon6.addPixmap(QtGui.QPixmap(_fromUtf8(":/icons/help.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon6.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/kukmerke.png")), QtGui.QIcon.Normal, QtGui.QIcon.On)
+		self.helpButton.setIcon(icon6)
+		self.helpButton.setCheckable(True)
+		self.helpButton.setFlat(True)
+		self.helpButton.setObjectName(_fromUtf8("helpButton"))
+
+		self.horizontalLayout.addWidget(self.helpButton)
 		self.verticalLayout_5.addWidget(self.widget_2)
 		self.previewSplitter = StatefulSplitter(self.mainFrame_right)
 		self.previewSplitter.setOrientation(QtCore.Qt.Vertical)
@@ -1394,35 +1397,6 @@ class Ui_Form(object):
 		self.breakdown_same.setObjectName(_fromUtf8("breakdown_same"))
 
 		self.horizontalLayout_11.addWidget(self.breakdown_same)
-		self.f_shortname = QtGui.QLabel(self.widget_3)
-		self.f_shortname.setMinimumSize(QtCore.QSize(39, 0))
-		self.f_shortname.setMaximumSize(QtCore.QSize(50, 16))
-		font = QtGui.QFont()
-		font.setFamily(_fromUtf8("Trebuchet MS"))
-		font.setPointSize(11)
-		font.setBold(False)
-		font.setWeight(50)
-		self.f_shortname.setFont(font)
-		self.f_shortname.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.f_shortname.setStyleSheet(_fromUtf8("color: orange;"))
-		self.f_shortname.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft|QtCore.Qt.AlignTop)
-		self.f_shortname.setObjectName(_fromUtf8("f_shortname"))
-
-		self.horizontalLayout_11.addWidget(self.f_shortname)
-		self.helpButton = QtGui.QPushButton(self.widget_3)
-		self.helpButton.setMinimumSize(QtCore.QSize(16, 0))
-		self.helpButton.setMaximumSize(QtCore.QSize(28, 20))
-		self.helpButton.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.helpButton.setText(_fromUtf8(""))
-		icon7 = QtGui.QIcon()
-		icon7.addPixmap(QtGui.QPixmap(_fromUtf8(":/icons/help.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		icon7.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/kukmerke.png")), QtGui.QIcon.Normal, QtGui.QIcon.On)
-		self.helpButton.setIcon(icon7)
-		self.helpButton.setCheckable(True)
-		self.helpButton.setFlat(True)
-		self.helpButton.setObjectName(_fromUtf8("helpButton"))
-
-		self.horizontalLayout_11.addWidget(self.helpButton)
 		self.breakdown_reject = QtGui.QPushButton(self.widget_3)
 		self.breakdown_reject.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.breakdown_reject.setStyleSheet(_fromUtf8("QPushButton {\n"
@@ -1632,7 +1606,6 @@ class Ui_Form(object):
 		self.movieWarning.setToolTip(_translate("Form", "Render date for currently displayed Version", None))
 		self.movieWarning.setStatusTip(_translate("Form", "Render date for currently displayed Version", None))
 		self.movieWarning.setWhatsThis(_translate("Form", "lines:1", None))
-		self.quicktimeSettingsButton.setText(_translate("Form", "Quicktime Settings", None))
 		self.thumbnailContainer.setToolTip(_translate("Form", "thumbnailContainer", None))
 		self.thumbnailContainer.setStatusTip(_translate("Form", "Filmstrip thumbnail. Drag mouse horizontally to \"scrub\" the shot. Click to see the Quicktime", None))
 		self.thumbSucker23.setToolTip(_translate("Form", "filmStripButton", None))
@@ -1641,7 +1614,6 @@ class Ui_Form(object):
 		self.webView.setStatusTip(_translate("Form", "webView", None))
 		self.placeholder_shot_tab.setText(_translate("Form", "PLACEHOLDER SHOT TAB", None))
 		self.breakdown_same.setText(_translate("Form", "  Same  ", None))
-		self.f_shortname.setText(_translate("Form", "m88", None))
 		self.breakdown_reject.setText(_translate("Form", "  Reject  ", None))
 		self.breakdown_missing.setText(_translate("Form", "  Missing  ", None))
 		self.breakdown_clear.setText(_translate("Form", "  Clear  ", None))
@@ -1650,7 +1622,7 @@ class Ui_Form(object):
 
 from qshot.qt.widgets.stateful import StatefulSplitter
 from qshot.gui.tagEditor2 import TagEditor
-from qshot.gui.pages.details_widgets import DroppableLabel, ComboBox, CompletionTextEdit, LineEdit
+from qshot.gui.pages.details_widgets import ComboBox, CompletionTextEdit, LineEdit
 from qshot.gui.pages.details_moviepanel import MovieAgeWarning, _AutoResizeScrollArera, WebView
 from qshot.qgrid.gridCombo import GridSelectCombo
 from qshot.thumbnail.widgets import FilmStripButton

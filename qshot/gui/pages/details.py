@@ -970,15 +970,6 @@ class Form(_FormBase):
 		self.gui.f_title.setFocus()
 		self.clear()
 
-		if self.DADDY.config_page['projectname'] == 'solan3':
-			self.copyButton = details_widgets.DragDataBitch(None, DADDY_PANEL=self.DADDY)
-			self.gui.titleHeader_widget.layout().insertWidget(1, QtGui.QLabel('  '))
-			self.gui.titleHeader_widget.layout().insertWidget(2, self.copyButton)
-
-		if self.DADDY.config_page['projectname']=='solan2':
-			self.dropButton = details_widgets.DroppableButt(None, DADDY_FORM=self)
-			self.gui.horizontalLayout_11.insertWidget(5, self.dropButton)
-
 		def override_wheelEvent(event):
 			if event.modifiers() == Qt.ControlModifier:
 				return
