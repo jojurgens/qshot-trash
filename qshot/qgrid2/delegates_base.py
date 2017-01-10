@@ -411,7 +411,7 @@ class BaseDelegate(GridDelegate):
 		result = cell if cellOnly else (item, cell)
 		if refac:
 			result = (item, cell._columnConfig, cell._rowSourceData,
-		              cell.value, cell.value_display)
+		              cell.value, '$'+cell.value_display)
 
 		tm = time.time()-tm
 		if TIMING:
@@ -472,15 +472,18 @@ class BaseDelegate(GridDelegate):
 			item, colConfig, rowSourceData, value, value_display \
 			    = self.getData(index, refac=True)
 
-		if colConfig is not None \
-		   and QtGui.QCursor.pos().x() > 2600:
-			# Goddamn bug: paint keeps getting called even when it shouldnt.
-			# Print all calls when cursor is OUTSIDE window - normally there
-			# shouldnt be any, so if we keep seeing a gazillion prints here,
-			# it means something fishy is still going on.
-			print 'paint', colConfig.code, QtGui.QCursor.pos().x(),\
-			      (self.parent().topLevelWidget().width()
-			       - self.parent().topLevelWidget().pos().x())
+		# Hacky test for issue with paint getting hammered constantly. Doesnt
+		# seem to be a problem at the moment, so it's disabled
+		##print 'paint', colConfig.code, QtGui.QCursor.pos().x()
+		##if colConfig is not None \
+		##   and QtGui.QCursor.pos().x() > 2600:
+		##	# Goddamn bug: paint keeps getting called even when it shouldnt.
+		##	# Print all calls when cursor is OUTSIDE window - normally there
+		##	# shouldnt be any, so if we keep seeing a gazillion prints here,
+		##	# it means something fishy is still going on.
+		##	print 'paint', colConfig.code, QtGui.QCursor.pos().x(),\
+		##	      (self.parent().topLevelWidget().width()
+		##	       - self.parent().topLevelWidget().pos().x())
 
 		if item.isGroupingRow:
 			return self.paintGroupRow(painter, option, index)
@@ -584,8 +587,8 @@ class BaseDelegate(GridDelegate):
 			TIMING['BaseDelegate.paintText'][1] += time.time()-tm
 
 
-	def paintBackground(self, painter, option, index, cell, drawTopGridLine=False):
-		fontColor, backgroundColor = self.getColors2019(painter, option, index, cell)
+	def paintBackground(self, painter, option, index, columnConfig, drawTopGridLine=False):
+		fontColor, backgroundColor = self.getColors2019(painter, option, index, columnConfig)
 
 		if TIMING:
 			tm = time.time()
@@ -620,8 +623,12 @@ class BaseDelegate(GridDelegate):
 			tm_total = time.time()
 		if self.gridColors2016['colors_updated_by_gui']:
 			self.cachedColors()
+		if not self._cachedColors:
+			# the contents of this is lost when running qshot.lib.refresh
+			self.cachedColors()
 		COLORS = self._cachedColors
 		COLORS2 = self._cachedColors2
+
 		if DISABLE_SHIT:
 			return COLORS['fontColor'], COLORS['rowLightRefactor'].qbrush
 

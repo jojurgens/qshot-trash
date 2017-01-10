@@ -264,14 +264,25 @@ from qshot.qgrid2.delegates_base import TIMING
 def checkBoxDelegatePaint(self, painter, option, index, CheckBoxDelegate): # 2.6.5 gridCheckBox
 	if TIMING:
 		tm = time.time()
-	item, cell = self.getData(index)
+
+	if qshot.REFACTOR2019:
+		item, colConfig, rowSourceData, value, value_display \
+	        = self.getCellData2019(index)
+	else:
+		item, colConfig, rowSourceData, value, value_display \
+	        = self.getData(index, refac=True)
+	if value=='getCellData2019 fucketi':
+		value = False
+	del(rowSourceData, value_display)
+
 	view = self.parent()
 	cbRect, cursorLocalPos, hovering = None, None, None
-	if (option.state & QtGui.QStyle.State_MouseOver):
 		underCursor = view._underCursor['index']
-		if (view._underCursor['index'].row(),
-		    view._underCursor['index'].column()) == (index.row(),index.column()):
+	if underCursor\
+	   and (underCursor.row(),underCursor.column()) == (index.row(),index.column())\
+	   and (option.state & QtGui.QStyle.State_MouseOver):
 			cbRect, cursorLocalPos, hovering = checkBoxRect(view, option.rect)
+
 ##		#cursorLocalPos = self.parent().mapFromGlobal(QtGui.QCursor.pos())
 ##		#cursorLocalPos = QtCore.QPoint(cursorLocalPos.x(),
 ##		#                               cursorLocalPos.y() - self.parent().header().height())
@@ -295,17 +306,18 @@ def checkBoxDelegatePaint(self, painter, option, index, CheckBoxDelegate): # 2.6
 ##	#print 'mus2', QtGui.QCursor.pos().x(), mouseLocalX
 
 	icon = self.iconOff
-	if cell['value']:
+	if value:
 		if hovering:
-			icon = cell._columnConfig.get('iconHoverOn', self.iconHoverOn)
+			icon = colConfig.get('iconHoverOn', self.iconHoverOn)
 		else:
-			icon = cell._columnConfig.get('iconOn', self.iconOn)
+			icon = colConfig.get('iconOn', self.iconOn)
 	else:
 		if hovering:
-			icon = cell._columnConfig.get('iconHoverOn', self.iconHoverOff)
+			icon = colConfig.get('iconHoverOn', self.iconHoverOff)
 		else:
-			icon = cell._columnConfig.get('iconOff', self.iconOff)
+			icon = colConfig.get('iconOff', self.iconOff)
 
+	self.paintBackground(painter, option, index, colConfig)
 	super(CheckBoxDelegate, self)._paintIcon(icon, option, painter)
 
 	if hovering and _CHECKBOX_DEBUG:
