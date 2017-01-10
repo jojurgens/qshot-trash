@@ -1,5 +1,5 @@
 from qshot.qt import QtCore, QtGui
-Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
+Qt, pyqtSignal = QtCore.Qt, QtCore.Signal
 
 """The EntityPage_mainWidget class is put here, instead of in entity_page.py,
 as running reload scripts doesnt work on it"""
@@ -9,19 +9,19 @@ class EntityPage_mainWidget(QtGui.QWidget):
 	signal_go_to_project = pyqtSignal(object, bool)
 	signal_command = pyqtSignal(str, dict)
 
-	signal_view_selection_changed_DATA          = QtCore.pyqtSignal(object, object, list)
-	signal_after_view_selection_changed_DATA    = QtCore.pyqtSignal(object, object, list)
-	signal_view_selection_changed_INDEXES       = QtCore.pyqtSignal(object, object, list)
-	signal_after_view_selection_changed_INDEXES = QtCore.pyqtSignal(object, object, list)
-	signal_view_selection_changed_VIEW          = QtCore.pyqtSignal(object)
-	signal_after_view_selection_changed_VIEW    = QtCore.pyqtSignal(object)
-	signal_view_doubleclicked                   = QtCore.pyqtSignal(object, object)
+	signal_view_selection_changed_DATA          = QtCore.Signal(object, object, list)
+	signal_after_view_selection_changed_DATA    = QtCore.Signal(object, object, list)
+	signal_view_selection_changed_INDEXES       = QtCore.Signal(object, object, list)
+	signal_after_view_selection_changed_INDEXES = QtCore.Signal(object, object, list)
+	signal_view_selection_changed_VIEW          = QtCore.Signal(object)
+	signal_after_view_selection_changed_VIEW    = QtCore.Signal(object)
 	signal_data_loaded                          = pyqtSignal(object)
+	signal_somethingHappened                    = QtCore.Signal(str, object)
 
-	signal_set_window_title = QtCore.pyqtSignal(str)
-	signal_set_url          = QtCore.pyqtSignal(dict)
-	signal_show_message     = QtCore.pyqtSignal(str, str, str)
-	signal_set_dirty = QtCore.pyqtSignal(dict)
+	signal_set_window_title = QtCore.Signal(str)
+	signal_set_url          = QtCore.Signal(dict)
+	signal_show_message     = QtCore.Signal(str, str, str)
+	signal_set_dirty = QtCore.Signal(dict)
 
 	# dont know anout these
 	kuk = pyqtSignal()
@@ -32,16 +32,16 @@ class EntityPage_mainWidget(QtGui.QWidget):
 	show_panel               = pyqtSignal(str)
 	model_sorted             = pyqtSignal(int, int, str) # does nothing
 
-	#set_debug_text = QtCore.pyqtSignal(str)
+	#set_debug_text = QtCore.Signal(str)
 
-	switch_to = QtCore.pyqtSignal(str, list)
+	switch_to = QtCore.Signal(str, list)
 
 	# belongs to VersionPage
-	load_media_from_versionpage   = QtCore.pyqtSignal(list)
+	load_media_from_versionpage   = QtCore.Signal(list)
 
-	_sig_recv_detailpage_save_new = QtCore.pyqtSignal(list)
-	_sig_recv_detailpage_updated  = QtCore.pyqtSignal(list)
-	TISSEFANT = QtCore.pyqtSignal()
+	_sig_recv_detailpage_save_new = QtCore.Signal(list)
+	_sig_recv_detailpage_updated  = QtCore.Signal(list)
+	TISSEFANT = QtCore.Signal()
 
 
 	def __init__(self, parent, page):

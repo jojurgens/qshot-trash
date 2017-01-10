@@ -21,8 +21,7 @@ sequence_has_tasks
 import os, sys, time
 import warnings
 TOTAL_TIME = time.time()
-print(sys.executable)
-print(__file__ + '\n')
+print('%s\n%s\n' % (sys.executable, __file__))
 
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -70,16 +69,12 @@ class QshotWindow(qtwindow.MainWindow):
 	_windowTitle = 'Qshot %s' % qshot.__detailed_version__.replace('_', ' ')
 	_log = _loggers.register_logger(_LOGNAME+'.QshotWindow')
 
-	# Signals that are connected to and fired from children - ONLY used by the
-	# Project page. Will be deprecated
-	signal_project_changed   = QtCore.pyqtSignal(object) # emitted by self.setProject; not used anywhere
+	signal_somethingHappened = QtCore.Signal(str, dict)
+	"""Emitted by sveral different methods, like setPage, setProject,
+	selectionChanged. This is mainly useful to tell the host app that the gui
+	sstate has changed - when Qshot is launched inside Maya, Nuke, Rv etc
 
-	# emitted by self.set_project; not used anywhere:
-	signal_project_changed              = QtCore.pyqtSignal(object)
-
-	signal_view_selection_changed       = QtCore.pyqtSignal(object, object, list)
-	signal_after_view_selection_changed = QtCore.pyqtSignal(object, object, list)
-	signal_view_doubleclicked           = QtCore.pyqtSignal(object, object)
+	**viewDoubleClicked(view, index)"""
 
 	bump_to_parent = QtCore.Signal(str, object)
 
@@ -229,8 +224,12 @@ class QshotWindow(qtwindow.MainWindow):
 
 		self.pages.signal_data_loaded.connect(
 		    lambda *x: self._afterLoad)
-		self.pages.signal_view_doubleclicked.connect(
-		    lambda *x:self.signal_view_doubleclicked.emit(*x))
+
+		self.pages.signal_somethingHappened.connect(
+		    lambda *x:self.signal_somethingHappened.emit(*x))
+		def somethingHappened(what, args):
+			print 'somethingHappened', args
+		self.signal_somethingHappened.connect(somethingHappened)
 
 		self.pages.signal_go_to_project.connect(
 		    lambda *x: self.setProject(*x))
@@ -861,8 +860,6 @@ class PageLoader(object):
 		if w.projectname=='solan':
 			w.gui.pageLink_Take.show()
 			w.gui.pageLinkSep_Take.show()
-
-		w.signal_project_changed.emit(project)
 
 
 	def setPage(self, pageType, project=None, setProject=True,

@@ -58,58 +58,59 @@ class Controller(QtCore.QObject):
 	__logname = 'qgrid.Controller'
 	__debug   = _loggers.register_logger(_LOGNAME).debug
 
-##	signal_load_called = QtCore.pyqtSignal(object, dict)
-	signal_reload_no_limit_for_fucks_sake = QtCore.pyqtSignal()
+##	signal_load_called = QtCore.Signal(object, dict)
+	signal_reload_no_limit_for_fucks_sake = QtCore.Signal()
 
-	signal_command_view = QtCore.pyqtSignal(str, dict)
+	signal_command_view = QtCore.Signal(str, dict)
 	'''Any kind of command that may be emitted from a context menu. Use this to
 	semnd arbitrary signals from view context _qgrid_menus to any parent gui widget.'''
 
-	signal_dataLoaded = QtCore.pyqtSignal(object)
+	signal_dataLoaded = QtCore.Signal(object)
 	'''Emitted whenever new data has been loaded into the model'''
 
-	signal_doubleClick = QtCore.pyqtSignal(object, object)
-	'''Emits view instance and row data after double click'''
+	#signal_doubleClick = QtCore.Signal(object, object)
+
+	signal_somethingHappened = QtCore.Signal(object, object)
 
 	if QCONFIG.EMIT_DATA:
-		signal_selectionChanged_DATA              = QtCore.pyqtSignal(object, list)
+		signal_selectionChanged_DATA              = QtCore.Signal(object, list)
 		'''Emits view instance and data for selected rows. During drag operations, this is emitted
 		for every row that is selected, while the mouse is til down.'''
 
-		signal_afterSelectionChanged_DATA         = QtCore.pyqtSignal(object, list)
+		signal_afterSelectionChanged_DATA         = QtCore.Signal(object, list)
 		'''Emits view instance and row data *after* selection has changed (when
 		mouse is released). During drag operations, this is only emitted once..'''
 
 
 	if QCONFIG.EMIT_INDEXES:
-		signal_selectionChanged_INDEXES      = QtCore.pyqtSignal(object, list)
+		signal_selectionChanged_INDEXES      = QtCore.Signal(object, list)
 		'''Emits view instance and row data when selection changes. During drag
 		operations, this is emitted for every row that is selected, while the mouse
 		is til down.'''
 
-		signal_afterSelectionChanged_INDEXES = QtCore.pyqtSignal(object, list)
+		signal_afterSelectionChanged_INDEXES = QtCore.Signal(object, list)
 		'''Emits view instance and selected row indexes *after* selection has changed (when
 		mouse is released). During drag operations, this is only emitted once..'''
 
 
 	if QCONFIG.EMIT_VIEW:
-		signal_selectionChanged_VIEW      = QtCore.pyqtSignal(object)
+		signal_selectionChanged_VIEW      = QtCore.Signal(object)
 		'''Emits view instance ONLY when selection changes. During drag
 		operations, this is emitted for every row that is selected, while the mouse
 		is til down.'''
 
-		signal_afterSelectionChanged_VIEW = QtCore.pyqtSignal(object)
+		signal_afterSelectionChanged_VIEW = QtCore.Signal(object)
 		'''Emits view instance ONLY *after* selection has changed (when
 		mouse is released). During drag operations, this is only emitted once..'''
 
 
-	signal_afterSelectionChanged_delayed = QtCore.pyqtSignal(object, list)
+	signal_afterSelectionChanged_delayed = QtCore.Signal(object, list)
 
-	signal_modelDataEdited = QtCore.pyqtSignal(object, object, object, int)
-	signal_modelSorted = QtCore.pyqtSignal(int, int, str)
+	signal_modelDataEdited = QtCore.Signal(object, object, object, int)
+	signal_modelSorted = QtCore.Signal(int, int, str)
 
-	signal_injectedColumn = QtCore.pyqtSignal(str, dict)
-	signal_delayedLoad    = QtCore.pyqtSignal(str, dict)
+	signal_injectedColumn = QtCore.Signal(str, dict)
+	signal_delayedLoad    = QtCore.Signal(str, dict)
 
 	def __init__(self,
 		         parent = None,
@@ -486,12 +487,11 @@ class Controller(QtCore.QObject):
 		vm.gridView.signal_setGrouping.connect(
 		    lambda *x: self.setGroupingNEW(caller='gridView.signal', *x))
 		vm.gridView.sig_setTaskGrouping.connect(lambda *x: self.setTaskGrouping(*x))
-		vm.gridView.doubleClicked.connect(
-		    lambda x: self.emitSignal('0225 doubleClicked',
-		                              self.signal_doubleClick, vm.gridView, x))
-		vm.boxView.doubleClicked.connect(
-		    lambda x: self.emitSignal('0226 doubleClicked',
-		                              self.signal_doubleClick, vm.boxView, x))
+
+		#for what, view, signal in (['viewDoubleClicked', vm.gridView, vm.gridView.doubleClicked],
+		for view in (vm.gridView, vm.boxView):
+			getattr(view, 'doubleClicked').connect(
+			    lambda index: self.somethingHappened('viewDoubleClicked', {'view': view, 'index': index}))
 
 		self.mainLayout = self.views.mainLayout
 
@@ -500,6 +500,12 @@ class Controller(QtCore.QObject):
 
 		if not self.savedSettings.grouping():
 			vm.gridView.hideColumn(' ')
+
+
+	def somethingHappened(self, what, args):
+		print "Controller.somethingHappened('%s' **%s)" % (what, args)
+		args['coontroller'] = self
+		self.signal_somethingHappened.emit(what, args)
 
 
 	def onSelectionChanged(self, which, indexes):

@@ -72,7 +72,7 @@ class PageManager(QtGui.QWidget):
 	signal_show_message           = QtCore.pyqtSignal(str, str, str)
 
 	signal_data_loaded                          = QtCore.pyqtSignal(object)
-	signal_view_doubleclicked                   = QtCore.pyqtSignal(object, object)
+	signal_somethingHappened      = QtCore.pyqtSignal(str, object)
 
 	if CONFIG.EMIT_INDEXES:
 		signal_view_selection_changed_INDEXES    = QtCore.pyqtSignal(object, object, list)
@@ -181,9 +181,8 @@ class PageManager(QtGui.QWidget):
 		    lambda *x: EMIT('signal_data_loaded',
 		                    self.signal_data_loaded, *x))
 
-		w.signal_view_doubleclicked.connect(
-		    lambda *x: EMIT('signal_view_doubleclicked',
-		                    self.signal_view_doubleclicked, *x))
+		w.signal_somethingHappened.connect(
+		    lambda *x: self.signal_somethingHappened.emit(*x))
 
 		# todo: get rid of signal_set_window_title
 		page.widget.signal_set_window_title.connect(

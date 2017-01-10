@@ -513,7 +513,8 @@ class EntityPage(object):
 			self.CONTROLLER.signal_command_view.connect(
 		        lambda *x: self._command_delegator(*x))
 
-			self.CONTROLLER.signal_doubleClick.connect(self.widget.signal_view_doubleclicked)
+			self.CONTROLLER.signal_somethingHappened.connect(
+			    lambda *x: self.somethingHappened(*x))
 
 			# selection changed slots in this class
 			if CONFIG.EMIT_DATA:
@@ -522,8 +523,6 @@ class EntityPage(object):
 
 			self.CONTROLLER.signal_afterSelectionChanged_delayed.connect(
 				self._after_grid_selection_changed_DATA)
-
-			self.CONTROLLER.signal_doubleClick.connect(self.on_double_clicked)
 
 		self.widget._sig_recv_detailpage_save_new.connect(
 			lambda entities: self.GRID.insertGridRows(entities,
@@ -1247,6 +1246,11 @@ class EntityPage(object):
 
 
 	def __commands():pass
+
+	def somethingHappened(self, what, args):
+		print "EntityPage.somethingHappened('%s' **%s)" % (what, args)
+		args['page'] = self
+		self.widget.signal_somethingHappened.emit(what, args)
 
 	def _on_hotkey_pressed(self, hotkey):
 		if hotkey == 'Ctrl+C' and not self.GRID.view().isEditing:
