@@ -977,11 +977,6 @@ class Form(_FormBase):
 		if UI2:
 			self.gui.left_scrollArea.wheelEvent = override_wheelEvent
 
-		font = self.gui.f_shortname.font()
-		font.setLetterSpacing(font.AbsoluteSpacing, 2.0)
-		font.setBold(True)
-		self.gui.f_shortname.setFont(font)
-
 		import qshot.configg.gui as config_gui
 		if config_gui.SCHEME == 'light':
 			self.gui.f_code.setStyleSheet('color: rgb(22, 22, 22);')
@@ -1222,8 +1217,6 @@ class Form(_FormBase):
 		self.gui.f_id.setText(str(ent['id']))
 		self._set_framelength_label(sourcedata)
 
-		#self._set_shortname_label(ent)
-
 		# dialogue radioButtons
 		self._set_dialogue_radioButtons(ent['has_dialogue'])
 
@@ -1261,25 +1254,6 @@ class Form(_FormBase):
 		else:
 			self.gui.label_length.hide()
 		self.DADDY.setting_initial_values = None
-
-##	def _set_shortname_label(self, ent):
-##		self.gui.f_shortname.setText(ent['shortname'])
-##		color = ent['_color']
-##		if color:
-##			COLORS = COLORS = {
-##		        'red':  [(1,1,1), (255,57,57)],
-##		        'green': [(1,1,1), (59,167,0)],
-##		        'pink': [(1,1,1), (255,90,241)],
-##		        'orange': [(255,198,0), (255,156,0)],
-##		        'brown': [(190,85,0), (184,108,0)],
-##		        'turquoise': [(0,234,255), (0,176,189)],
-##		        'blue': [(112,159,255),    (0,96,255)],
-##		        'fuchsia': [(201, 137, 255), (172,32,207)]
-##		        }
-##			rgb = COLORS[color][0]
-##			if rgb==(1,1,1):
-##				rgb = COLORS[color][1]
-##			self.gui.f_shortname.setStyleSheet('color: rgb(%i,%i,%i)' % rgb)
 
 
 	def _set_breakdown_status_buttons(self, same, reject, missing):
