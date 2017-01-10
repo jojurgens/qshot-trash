@@ -962,21 +962,22 @@ class Form(_FormBase):
 	__debug2 = register_logger(_LOGNAME+'.Form').warn
 
 	def _setupUi(self):
-		for thing in ('clear','same','reject','missing','copy'):
-			getattr(self.gui, 'breakdown_'+thing).setVisible(False)
+		for thing in ('clear','same','reject','missing','copy'): # deprecate
+			widget = getattr(self.gui, 'breakdown_'+thing, None)
+			if widget:
+				widget.setVisible(False)
 
 		self.gui.f_title.setFocus()
 		self.clear()
 
-##		if self.DADDY.config_page['projectname'] == 'solan2'\
-##		   and USERNAME in ('carl'):
-##			self.copyButton = details_widgets.DragDataBitch(None, DADDY_PANEL=self.DADDY)
-##			self.gui.titleHeader_frame.layout().insertWidget(1, QtGui.QLabel('  '))
-##			self.gui.titleHeader_frame.layout().insertWidget(2, self.copyButton)
-##		if self.DADDY.config_page['projectname']=='solan2'\
-##		   and USERNAME in ('carl',):
-##			self.dropButton = details_widgets.DroppableButt(None, DADDY_FORM=self)
-##			self.gui.horizontalLayout_11.insertWidget(5, self.dropButton)
+		if self.DADDY.config_page['projectname'] == 'solan3':
+			self.copyButton = details_widgets.DragDataBitch(None, DADDY_PANEL=self.DADDY)
+			self.gui.titleHeader_widget.layout().insertWidget(1, QtGui.QLabel('  '))
+			self.gui.titleHeader_widget.layout().insertWidget(2, self.copyButton)
+
+		if self.DADDY.config_page['projectname']=='solan2':
+			self.dropButton = details_widgets.DroppableButt(None, DADDY_FORM=self)
+			self.gui.horizontalLayout_11.insertWidget(5, self.dropButton)
 
 		def override_wheelEvent(event):
 			if event.modifiers() == Qt.ControlModifier:
@@ -1013,6 +1014,8 @@ class Form(_FormBase):
 		if hasattr(self.gui, 'button_shot'):
 			self.shotMenu = details_widgets.EditMenu(self.DADDY)
 			self.gui.button_shot.setMenu(self.editMenu)
+
+		self.gui.f_code.DADDY_PANEL = self.DADDY
 
 
 	def _fill_combos(self):
