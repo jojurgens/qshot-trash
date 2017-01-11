@@ -292,7 +292,9 @@ def main(projectname, seqname, shots=None, skip_existing=True,
 		for y, audio_suffix in enumerate(audio_versions):
 			paths = drpaths.get_paths(projectname, seqname, shot.code, shot=shot, get_audio=True, use_path_cache=False)
 			cut['audio_seq'], cut['audio_shot'] = paths.audio_seq, paths.audio_shot
-			#vomufx woohoo
+
+			# Set the Vo, VoMu or VoMuFx suffix - for projecvt that have
+			# separate wavs with just voice, voice and music, etc. Todo: dbconfig
 			cut['audio_seq']  = cut['audio_seq'] % audio_suffix
 			cut['audio_shot'] = cut['audio_shot'] % audio_suffix
 
@@ -312,8 +314,8 @@ def main(projectname, seqname, shots=None, skip_existing=True,
 				cut['audio_shotfiles'].append(result['audio_shot'])
 
 				if not TEST_RUN and create_db_record:
-					#cut['audio_seq'], cut['audio_shot'] = result['audio_seq'], result['audio_shot']
-					#audio_seq, audio_shot = drpaths.get_db_audio(shot, '[Vo|VoMu]')
+##					cut['audio_seq'], cut['audio_shot'] = result['audio_seq'], result['audio_shot']
+##					audio_seq, audio_shot = drpaths.get_db_audio(shot, '[Vo|VoMu]')
 					if (not audio_versions or audio_suffix=='Vo')\
 					   and create_db_record:
 						_create_audiofile_db_record(shot, cut, result, result['audio_shot'], commit=False)
