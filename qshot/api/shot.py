@@ -386,7 +386,6 @@ def copy_shotdata(source_shot, target_shot,
 			target_shot.sm_notes = 'Shot info copied from %s' % source_shot.code
 
 	target_shot.commit()
-	return
 
 	if source_shot.notes:
 		for note in source_shot.notes:
@@ -411,10 +410,11 @@ def copy_shotdata(source_shot, target_shot,
 			            'updated_at',
 			            'updated_by_id',
 			            'updated_by_str']:
-				new_note[k] = note[k]
-			new_note.link_code = shot.code
+				new_note[col] = note[col]
+			new_note.link_code = target_shot.code
 			new_note.shots = [target_shot]
-			#new_note.add_to_session()
+			new_note.add_to_session()
+			new_note.commit()
 
 
 ##	return
