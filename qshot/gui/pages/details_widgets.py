@@ -639,6 +639,7 @@ class EditMenu(QtGui.QMenu):
 		qth.makeAction(self, 'Copy Shot Data', lambda x: self.command('copy_shotdata'), copyIcon)
 		qth.makeAction(self, 'Paste Shot Data',lambda x: self.command('paste_shotdata'), pasteIcon)
 		qth.makeAction(self, 'Paste Vfx Data', lambda x: self.command('paste_vfxdata'), pasteIcon)
+		qth.makeAction(self, 'Paste Tags', lambda x: self.command('paste_tags'), pasteIcon)
 		self.addSeparator()
 
 		qth.makeAction(self, 'Copy Assets',   lambda x: self.command('copy_assets'), copyIcon)
@@ -689,7 +690,7 @@ class EditMenu(QtGui.QMenu):
 			shot_actions.export_html_shotlist()
 			return
 
-		elif what in ('paste_shotdata', 'paste_vfxdata'):
+		elif what in ('paste_shotdata', 'paste_vfxdata', 'paste_tags'):
 ##			clipboard = QtGui.QApplication.clipboard()
 			text = QtGui.QApplication.clipboard().text()
 			if not text.startswith('PASTE SHOT:'):
@@ -697,7 +698,7 @@ class EditMenu(QtGui.QMenu):
 				return
 			source_shot_id = int(text.split(' ')[-1])
 			shot_actions.pasteShotData(self.parent(), source_shot_id, current_shot,
-			                           vfx = what=='paste_vfxdata')
+			                           tags_only = (what=='paste_tags'))
 
 		elif what in ('clear_all_shotdata', 'clear_shotdata', 'clear_vfxdata','clear_assets'):
 			shot_actions.clearShotData(self.parent(), self.parent().GRID.CONTROLLER, what)

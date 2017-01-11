@@ -120,6 +120,7 @@ del(opd,k)
 
 # refactor galore
 GALLERY = 'files'
+ASSETFILE = 'Assetfile'
 
 # ==============================================================================
 def __EXCEPTIONS(): pass
