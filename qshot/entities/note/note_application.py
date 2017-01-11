@@ -68,7 +68,8 @@ class NoteApplication(_qshot_core.Application):
 		self.context.code = entity['code']
 		self.context.id = entity['id']
 		self.context.projectname = entity['projectname']
-		#self.context.linked_type = self.context.entity_type
+		self.context.current_note = current_note
+##		self.context.linked_type = self.context.entity_type
 
 		if self.window:
 			self.window.load(self.context)

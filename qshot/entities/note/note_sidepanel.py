@@ -113,6 +113,9 @@ class NoteWidget(note_widgets._NoteWidget):
 
 		notes = context.notes()
 		if notes:
+			if context.current_note:
+				self.GRID.load_notes(notes, selectRows=[context.current_note['id']])
+			else:
 			self.GRID.load_notes(notes)
 		else:
 			self.box.clearNoteEdit()
