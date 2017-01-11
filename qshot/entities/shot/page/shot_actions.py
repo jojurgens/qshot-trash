@@ -666,7 +666,6 @@ def clearShotData(widget, controller, what):
 		          'sm_passes',
 		          'sm_rig',
 		          'sm_set',
-		          'tagstr',
 		          'time_of_day',]:
 			shot[k] = ''
 		shot.shotgroup_id = None
@@ -690,10 +689,10 @@ def clearShotData(widget, controller, what):
 
 	shot.commit()
 
-def pasteShotData(widget, source_shot, target_shot, vfx=False):
+def pasteShotData(widget, source_shot, target_shot, vfx=False, tags_only=False):
 	import qshot.api.shot as api_shot
 	reload(api_shot)
-	api_shot.copy_shotdata(source_shot, target_shot, vfx,
+	api_shot.copy_shotdata(source_shot, target_shot, vfx, tags_only,
 	                       copy_tasks=None,
 	                       copy_notes=True,
 	                       copy_asset_assignments=True,

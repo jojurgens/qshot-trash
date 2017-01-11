@@ -294,6 +294,7 @@ def _check_records(records):
 
 def copy_shotdata(source_shot, target_shot,
                   vfx = False,
+                  tags_only = False,
                   copy_tasks = None,
                   copy_notes = True,
                   copy_asset_assignments = True,
@@ -366,6 +367,9 @@ def copy_shotdata(source_shot, target_shot,
 		           'vfx_setextension',
 		           'sm_vfx',
 		           'vfx_tracking']
+	if tags_only:
+		# Free surprise gift for Angel
+		columns = ['tagstr']
 
 	for col in columns:
 		if not target_shot[col]:# and source_shot[col] not in (None,''):
