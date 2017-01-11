@@ -79,40 +79,44 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 		if e['entity_type']=='Shot': # QVISTEN HACK 2014-03
 			import qshot
 			# odd kristin hack
-			if PLAY_QUICKTIME_HACK:
-				import qshot.projectpaths.projectpaths_new as prpnew
-				shot = entities[0]
-				step = shot['version_latest']['step']
-				if step == 'light':
-					step = 'render'
-				elif step not in ('animatic','block','light','render','comp'):
-					step = 'anim'
-
-				ppaths = prpnew.ProjectPaths('odd',
-				                             shot['seqname'],
-				                             shot['code'],
-				                             step=step)
-				movie_path = ppaths.movie_shot
-				print movie_path
-				if movie_path.exists():
-					movie_path.startfile()
-				return None, None
-
-			if quicktime_TEMP_HACK:
-				movie = e['thumbnail'].get('movie')
-				if movie:
-					playback_shots.append({
-					    'code': e['code'],
-					    'format': 'movie',
-					    'source': movie['path'],
-					    'hello-get_playlist_from_shotlist': '2315423qwdr'
-##					    'cut_in': cut_in,
-##					    'cut_out': cut_out,
-##					    'audio': audio,
-##					    'audio_offset_frames': audio_offset,
-					})
-				# end PLAY_QUICKTIME_HACK
-			else:
+##			if PLAY_QUICKTIME_HACK:
+##				import qshot.projectpaths.projectpaths_new as prpnew
+##				shot = entities[0]
+##				step = shot['version_latest']['step']
+##				if step == 'light':
+##					step = 'render'
+##				elif step not in ('animatic','block','light','render','comp'):
+##					step = 'anim'
+##
+##				ppaths = prpnew.ProjectPaths('odd',
+##				                             shot['seqname'],
+##				                             shot['code'],
+##				                             step=step)
+##				movie_path = ppaths.movie_shot
+##				print movie_path
+##				if movie_path.exists():
+##					movie_path.startfile()
+##				return None, None
+##
+##			if quicktime_TEMP_HACK:
+##				movie = e['thumbnail'].get('movie')
+##				if movie:
+##					playback_shots.append({
+##					    'code': e['code'],
+##					    'format': 'movie',
+##					    'source': movie['path'],
+##					    'hello-get_playlist_from_shotlist': '2315423qwdr'
+####					    'cut_in': cut_in,
+####					    'cut_out': cut_out,
+####					    'audio': audio,
+####					    'audio_offset_frames': audio_offset,
+##					})
+##				# end PLAY_QUICKTIME_HACK
+			if 1:
+				if OPTIONS.get('skip_omit')\
+				   and (e['status']=='omt'
+				        or (e['projectname']=='solan3' and e['status']=='hld')):
+					continue
 				source = ''
 				version = e.get('version_latest', {})
 				audio, audio_offset = e['audio'], e['audio_offset'] # 2014-10-13 - use audio from shot

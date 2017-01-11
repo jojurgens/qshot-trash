@@ -9,6 +9,10 @@ released:2016-11-07
 ========
 
 **Hotfixes:*
+* QUICKTIME: Submit solan3 animatic quicktimes
+* DRAGON: Updated xsheet extract dialogue for solan3
+* Rv playback skip_omit
+* set_sequence_prefix bugfix
 * Add cache_anim to Elias seq tasks
 * Broke the goddamn task cells - task.get('link_type') == 'Sequence'
 * Unicode print error

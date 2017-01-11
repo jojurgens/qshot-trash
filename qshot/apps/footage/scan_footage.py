@@ -159,8 +159,11 @@ class Window(Qg.QDialog):
 		for step in self.steps:
 			step = step['code']
 			cb = Qg.QCheckBox(step.capitalize())
-			if self.project['code'] in ('solan2','solan3','hakkebakke')\
+			if self.project['code'] in ('solan2','hakkebakke')\
 			   and step in ('animatic','shoot','vfx'):
+				cb.setDisabled(True)
+			elif self.project['code'] == 'solan3'\
+			   and step in ('shoot','vfx'):
 				cb.setDisabled(True)
 			else:
 				cb.setChecked(True)
@@ -450,12 +453,12 @@ class BatchGuiApp(_qshot_core.Application):
 
 
 if __name__ == "__main__":
-	_project = {'code': u'odd', 'id': 977, 'path_root': u'N:/Odd'}
-	ARGS = {
-	    'project': _project,
-	    'seqs': None,
-	    'shots': [{'code': u'q016.0_s001.0', 'id': 25704, 'project': _project},
-	              {'code': u'q016.0_s002.0', 'id': 25705, 'project': _project}],
-	    'what': 'export_versions_dialog'} # export_movie_dialog
+	ARGS = {'project': {'code': u'solan3', 'id': 1000, 'path_root': u'N:/solan3'},
+	        'seqs': None,
+	        'shots': [{'code': u'q001.0_s006.0', 'id': 28149}],
+	        'what': 'export_movie_dialog'} # export_movie_dialog
 	app = BatchGuiApp(None, None, **ARGS)
 	app.exec_()
+
+# C:\qvisten_pipeline\qshot_beta\qshot\apps\export_shots_to_mov\export_shots_to_mov2.py
+#  {'project': u'solan3', 'overwrite_unchanged': False, 'steps': ['animatic'], 'output_dir': '', 'shots': [u'q001.0_s006.0'], 'seqs': None, 'update_changed': True, 'create_new': True}

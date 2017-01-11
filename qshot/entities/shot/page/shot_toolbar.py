@@ -72,7 +72,7 @@ class ToolBar(tb3.ToolBar,
 
 		if STOP_MOTION and self.config_page['page_type'] == 'Shot':
 			self._add_open_dir_button()
-			
+
 
 	def addExportMenu(self):
 		import qshot.gui.menus as menus
@@ -84,7 +84,7 @@ class ToolBar(tb3.ToolBar,
 		self.addSeparator()
 		for ac in self.exportMenu.actions:
 			self.addAction(ac)
-			
+
 
 	def add_items(self):
 		self.__debug('')
@@ -156,7 +156,7 @@ class ToolBar(tb3.ToolBar,
 				self.stepCombo.setValue(step, blockSignals)
 			except:
 				self.__debug('stepCombo error')
-				
+
 
 class EntityCommandsMenu(QtGui.QMenu):
 	def __init__(self, parent, STOP_MOTION):
@@ -197,6 +197,10 @@ class EntityCommandsMenu(QtGui.QMenu):
 			qth.makeAction(self, "Carlos' Window",
 	                       lambda: actions.showCarlosWindow(window),
 	                       qicons.icons.very_happy.getQIcon())
+
+			qth.makeAction(self, "Extract Xsheet Dialogue",
+		                   lambda: actions.extractXsheetDialogue(),
+		                   qicons.filetypes.xml.getQIcon())
 
 			##qth.makeAction(self, 'Schedule Board',
 			##	           lambda: shot_actions.showScheduleBoard(window),
