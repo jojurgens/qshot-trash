@@ -59,6 +59,17 @@ class MainWindow(logview.MainWindow):
 
 	SCROLL_PAST = 10
 
+	def __init__(self, parent=None):
+		super(MainWindow, self).__init__()
+		icon = QtGui.QIcon()
+		icon.addPixmap(QtGui.QPixmap(os.path.dirname(__file__)+\
+		                             '/atagar.com__section_devLog.png'))
+		self.setWindowIcon(icon)
+
+		self.treeModel = self.tmodel
+		self.logViewModel = self.lmodel
+		self.propertySheetModel = self.pmodel
+
 	def setupUi(self, parent):
 		super(MainWindow, self).setupUi(parent)
 		self.detail.verticalHeader().setDefaultSectionSize(20)
@@ -69,6 +80,32 @@ class MainWindow(logview.MainWindow):
 	def on_master_selection_changed(self, sel, desel):
 		self._update_detail.emit()
 
+	def on_detail_click(self, index):
+		model = self.pmodel
+		col1 = model.data(model.index(index.row(), 0))
+		col2 = model.data(model.index(index.row(), 1))
+		if (isinstance(col2, basestring)
+		    and ('\n' in col2 or len(col2)>200)
+		    and index.column() == 2):
+			dlg = textinfo.TextInfoDialog(self, col2)
+			dlg.exec_()
+
+	def on_clear(self, checked=False):
+		##QMessageBox = QtGui.QMessageBox
+		##dlg = QMessageBox(QMessageBox.Question, 'Clear All Records?',
+		##		          'Are you sure you want to clear all %d collected records?' % len(self.records),
+		##		          QMessageBox.Yes | QMessageBox.No)
+		##dlg.setInformativeText('This action cannot be undone.')
+		##rc = dlg.exec_()
+		##if rc == QMessageBox.Yes:
+		self._lock.acquire()
+		try:
+			self.logViewModel.clear()
+			##self.treeModel.clear()
+			self.propertySheetModel.reset()
+		finally:
+			self._lock.release()
+			self.validate()
 
 	def update_detail(self):
 		# ----------------------------------------------------------------------
@@ -81,7 +118,7 @@ class MainWindow(logview.MainWindow):
 			record = None
 		self.pmodel.record = record
 		# ----------------------------------------------------------------------
-		if record:
+		if record and self.editorPanel.isVisible():
 			if ui.PCEF:
 				if not hasattr(record, 'pathname_full'):
 					record.pathname_full = record.pathname
@@ -92,15 +129,21 @@ class MainWindow(logview.MainWindow):
 				currentVerticalValue = self.editor.verticalScrollBar().value();
 				self.editor.verticalScrollBar().setValue(currentVerticalValue + self.SCROLL_PAST)
 			elif ui.PYQODE:
-				if self.editorPanel.file.path != record.pathname:
-					self.editorPanel.file.open(record.pathname)
+				editor = self.editorPanel.editor
+				editor.DICT = editor.__dict__
+				if editor.file.path != record.pathname:
+					editor.file.open(record.pathname)
 
 				from pyqode.core import api
-				helper = api.TextHelper(self.editorPanel)
+				helper = api.TextHelper(editor)
 				helper.goto_line(record.lineno-1, move=True)
+
+				self.editorPanel.pathLineEdit.setText(record.pathname)
+
 			else:
 				with open(record.pathname_full,'r') as f:
 					self.editor.setPlainText(f.read())
+
 
 
 if __name__=='__main__':

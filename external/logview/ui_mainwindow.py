@@ -140,12 +140,13 @@ class Ui_MainWindow(object):
 
 		if PCEF:
 			self.editorPanel = self.setupPcef()
+			bottomTabs.addTab(self.editorPanel, 'Code')
 		elif PYQODE:
-			self.editor = self.setupPyqode()
+			self.editorPanel = EditorPanel(self)
+			bottomTabs.addTab(self.editorPanel, 'Code')
 		else:
 			self.editor = QtGui.QPlainTextEdit()
-
-		bottomTabs.addTab(self.editorPanel, 'Code')
+			bottomTabs.addTab(self.editorPanel, 'Code')
 		bottomTabs.addTab(self.detail, 'Details')
 
 
@@ -205,7 +206,96 @@ class Ui_MainWindow(object):
 		editorWidget.setLayout(layout)
 		return editorWidget
 
-	def setupPyqode(self):
+##	def setupPyqode(self):
+##		import os
+##		sys.path.append(os.path.dirname(os.path.dirname(__file__))+'\\pyqode.qt')
+##		sys.path.append(os.path.dirname(os.path.dirname(__file__))+'\\pyqode.core')
+##
+##		from pyqode.core import api
+##		from pyqode.core import modes
+##		from pyqode.core import panels
+##		from pyqode.qt import QtWidgets
+##
+##		api.CodeEdit._DEFAULT_FONT = 'Courier'
+##		self.editorWidget = editor = api.CodeEdit()
+##		editor.use_spaces_instead_of_tabs = False
+##
+##		# start the backend as soon as possible
+##		editor.backend.start('server.py')
+##
+##		# append some modes and panels
+##		editor.modes.append(modes.CodeCompletionMode())
+##		editor.modes.append(modes.CaretLineHighlighterMode())
+##		editor.modes.append(modes.IndenterMode())
+##
+##		syntax = editor.modes.append(modes.PygmentsSyntaxHighlighter(editor.document()))
+##		syntax.fold_detector = api.IndentFoldDetector()
+##
+##		editor.panels.append(panels.SearchAndReplacePanel(),
+##			                 api.Panel.Position.BOTTOM)
+##
+##		editor.panels.append(panels.LineNumberPanel())
+##		editor.panels.append(panels.FoldingPanel())
+##
+##		#from pcef.core import QGenericCodeEdit
+##		self.pathLineEdit = QtGui.QLineEdit(self)
+##		self.openDirButton = QtGui.QPushButton('Open Parent Folder')
+##
+##		toolbarLayout = QtGui.QHBoxLayout()
+##		toolbarLayout.addWidget(self.pathLineEdit)
+##		toolbarLayout.addWidget(self.openDirButton)
+##
+##		self.editorPanel = QtGui.QWidget(self)
+##
+##		layout = QtGui.QVBoxLayout(self.editorPanel)
+##		layout.addWidget(self.editorPanel)
+##		layout.addLayout(toolbarLayout)
+##		#self.editorPanel.setLayout(layout)
+##
+##		#editorWidget.setLayout(layout)
+
+
+	def retranslateUi(self, MainWindow):
+		MainWindow.setWindowTitle(QtGui.QApplication.translate("MainWindow", "Python Log Viewer", None, QtGui.QApplication.UnicodeUTF8))
+		self.toolButton.setText(QtGui.QApplication.translate("MainWindow", "...", None, QtGui.QApplication.UnicodeUTF8))
+		self.toolButton_2.setText(QtGui.QApplication.translate("MainWindow", "...", None, QtGui.QApplication.UnicodeUTF8))
+		self.wantDebug.setText(QtGui.QApplication.translate("MainWindow", "&DEBUG", None, QtGui.QApplication.UnicodeUTF8))
+		self.wantInfo.setText(QtGui.QApplication.translate("MainWindow", "&INFO", None, QtGui.QApplication.UnicodeUTF8))
+		self.clearAll.setToolTip(QtGui.QApplication.translate("MainWindow", "Clear all records", None, QtGui.QApplication.UnicodeUTF8))
+		self.clearAll.setText(QtGui.QApplication.translate("MainWindow", "&Clear", None, QtGui.QApplication.UnicodeUTF8))
+		self.colprefs.setText(QtGui.QApplication.translate("MainWindow", "C&olumns ...", None, QtGui.QApplication.UnicodeUTF8))
+		self.wantCritical.setText(QtGui.QApplication.translate("MainWindow", "C&RITICAL", None, QtGui.QApplication.UnicodeUTF8))
+		self.wantAll.setText(QtGui.QApplication.translate("MainWindow", "&All", None, QtGui.QApplication.UnicodeUTF8))
+		self.wantError.setText(QtGui.QApplication.translate("MainWindow", "&ERROR", None, QtGui.QApplication.UnicodeUTF8))
+		self.wantWarning.setText(QtGui.QApplication.translate("MainWindow", "&WARNING", None, QtGui.QApplication.UnicodeUTF8))
+		self.search.setText(QtGui.QApplication.translate("MainWindow", "&Search", None, QtGui.QApplication.UnicodeUTF8))
+		self.matchlabel.setText(QtGui.QApplication.translate("MainWindow", "&Match in message:", None, QtGui.QApplication.UnicodeUTF8))
+		self.useRegexp.setText(QtGui.QApplication.translate("MainWindow", "Regex", None, QtGui.QApplication.UnicodeUTF8))
+		self.menu_Help.setTitle(QtGui.QApplication.translate("MainWindow", "&Help", None, QtGui.QApplication.UnicodeUTF8))
+		self.action_About.setText(QtGui.QApplication.translate("MainWindow", "&About", None, QtGui.QApplication.UnicodeUTF8))
+
+from splitters import Splitter
+from tables import DetailTable, MasterTable, LoggerTree
+
+
+class EditorPanel(QtGui.QWidget):
+	def __init__(self, parent):
+		super(EditorPanel, self).__init__(parent)
+		self.editor = self.setupEditor()
+		self.pathLineEdit = QtGui.QLineEdit(self)
+		self.openDirButton = QtGui.QPushButton('Open Parent Folder')
+
+		toolbarLayout = QtGui.QHBoxLayout()
+		toolbarLayout.addWidget(self.pathLineEdit)
+		toolbarLayout.addWidget(self.openDirButton)
+
+		mainLayout = QtGui.QVBoxLayout(self)
+		self.setLayout(mainLayout)
+		mainLayout.addLayout(toolbarLayout)
+		self.editorWidget = self.setupEditor()
+		mainLayout.addWidget(self.editor)
+
+	def setupEditor(self):
 		import os
 		sys.path.append(os.path.dirname(os.path.dirname(__file__))+'\\pyqode.qt')
 		sys.path.append(os.path.dirname(os.path.dirname(__file__))+'\\pyqode.core')
@@ -236,44 +326,8 @@ class Ui_MainWindow(object):
 		editor.panels.append(panels.LineNumberPanel())
 		editor.panels.append(panels.FoldingPanel())
 
-		#from pcef.core import QGenericCodeEdit
-		self.editorPanel = editor
-		self.pathLineEdit = QtGui.QLineEdit(self)
-		self.openDirButton = QtGui.QPushButton('Open Parent Folder')
-
-		layout1 = QtGui.QHBoxLayout()
-		layout1.addWidget(self.pathLineEdit)
-		layout1.addWidget(self.openDirButton)
-
-		editorWidget = QtGui.QWidget(self)
-
-		layout = QtGui.QVBoxLayout(self)
-		layout.addLayout(layout1)
-		layout.addWidget(self.editorPanel)
-		editorWidget.setLayout(layout)
-		return editorWidget
-
-	def retranslateUi(self, MainWindow):
-		MainWindow.setWindowTitle(QtGui.QApplication.translate("MainWindow", "Python Log Viewer", None, QtGui.QApplication.UnicodeUTF8))
-		self.toolButton.setText(QtGui.QApplication.translate("MainWindow", "...", None, QtGui.QApplication.UnicodeUTF8))
-		self.toolButton_2.setText(QtGui.QApplication.translate("MainWindow", "...", None, QtGui.QApplication.UnicodeUTF8))
-		self.wantDebug.setText(QtGui.QApplication.translate("MainWindow", "&DEBUG", None, QtGui.QApplication.UnicodeUTF8))
-		self.wantInfo.setText(QtGui.QApplication.translate("MainWindow", "&INFO", None, QtGui.QApplication.UnicodeUTF8))
-		self.clearAll.setToolTip(QtGui.QApplication.translate("MainWindow", "Clear all records", None, QtGui.QApplication.UnicodeUTF8))
-		self.clearAll.setText(QtGui.QApplication.translate("MainWindow", "&Clear", None, QtGui.QApplication.UnicodeUTF8))
-		self.colprefs.setText(QtGui.QApplication.translate("MainWindow", "C&olumns ...", None, QtGui.QApplication.UnicodeUTF8))
-		self.wantCritical.setText(QtGui.QApplication.translate("MainWindow", "C&RITICAL", None, QtGui.QApplication.UnicodeUTF8))
-		self.wantAll.setText(QtGui.QApplication.translate("MainWindow", "&All", None, QtGui.QApplication.UnicodeUTF8))
-		self.wantError.setText(QtGui.QApplication.translate("MainWindow", "&ERROR", None, QtGui.QApplication.UnicodeUTF8))
-		self.wantWarning.setText(QtGui.QApplication.translate("MainWindow", "&WARNING", None, QtGui.QApplication.UnicodeUTF8))
-		self.search.setText(QtGui.QApplication.translate("MainWindow", "&Search", None, QtGui.QApplication.UnicodeUTF8))
-		self.matchlabel.setText(QtGui.QApplication.translate("MainWindow", "&Match in message:", None, QtGui.QApplication.UnicodeUTF8))
-		self.useRegexp.setText(QtGui.QApplication.translate("MainWindow", "Regex", None, QtGui.QApplication.UnicodeUTF8))
-		self.menu_Help.setTitle(QtGui.QApplication.translate("MainWindow", "&Help", None, QtGui.QApplication.UnicodeUTF8))
-		self.action_About.setText(QtGui.QApplication.translate("MainWindow", "&About", None, QtGui.QApplication.UnicodeUTF8))
-
-from splitters import Splitter
-from tables import DetailTable, MasterTable, LoggerTree
+		editor.DICT = editor.__dict__
+		return editor
 
 if __name__=='__main__':
 	import sys

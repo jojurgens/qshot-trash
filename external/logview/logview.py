@@ -70,7 +70,7 @@ class TreeNode(object):
 	def row(self):
 		result = 0
 		parent = self.parent
-		if parent:
+		if parent: # ValueError: <logview.TreeNode object at 0x04540730> is not in list
 			result = parent.children.index(self)
 		return result
 
