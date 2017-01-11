@@ -215,8 +215,9 @@ class Grid(entity_grid_inject.GridInject,
 	def view2(self):
 		return self.CONTROLLER.views.currentView
 
-	def select_rows_by_id(self, ids, emit_selection_changed=False):
-		self.CONTROLLER.viewManager.selectRowsById(ids, emit_selection_changed)
+	def select_rows_by_id(self, ids, emit_selection_changed=False, highlight=False):
+		self.CONTROLLER.viewManager.selectRowsById(ids, emit_selection_changed,
+		                                           highlight=highlight)
 
 
 	def __misc(): pass

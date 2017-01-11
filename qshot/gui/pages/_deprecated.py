@@ -113,70 +113,46 @@ class DroppableLabel(QtGui.QLabel):
 		self.setStyleSheet('')
 		super(DroppableLabel, self).dropEvent(e)
 
-'''
-##	def command(self, what):
-##		import qshot.gui.titsEditor as tits
-##		slected = self.parent().GRID.CONTROLLER.selectedData()
-##		projectname = self.parent().projectname
-##		window = self.parent().topLevelWidget()
-##		pasteBuffer = window.pasteBuffer
-##		pasteBuffer.setdefault(projectname, {})
-##		pasteBuffer[projectname].setdefault('Shot', {})
-##		pasteBuffer = pasteBuffer[projectname]['Shot']##
-##		if what == 'copy_assets':
-##			assets = []
-##			if 'assets' not in slected[0]:
-##				QtGui.QMessageBox.information(self, 'Error',
-##				                              'No assets have been assigned to selected shot',
-##				                              QtGui.QMessageBox.Ok)
-##				return
-##			for x in slected[0]['assets']:
-##				assets.append({'code': x['code'], 'type': x['type'], 'id': x['id']})
-##			pasteBuffer['assets'] = assets
-##			print window.pasteBuffer
-##
-##		elif what.startswith('paste'):
-##			if what=='paste_assets':
-##				paste_assets = dict((x['id'],x)
-##					                for x in pasteBuffer.get('assets'))
-##			else:
-##				typ = what.split('_')[1]
-##				paste_assets = dict((x['id'],x)
-##					                for x in pasteBuffer.get('assets')
-##				                    if x['type'].lower().startswith(typ))
-##
-##			if not paste_assets:
-##				QtGui.QMessageBox.warning(self, 'Error', 'Nothing to paste',
-##				                          QtGui.QMessageBox.Ok)
-##				return
-##
-##			for slectedShot in slected:
-##				assets_on_shot = [x for x in slectedShot.get('assets', [])
-##				                  if x['id'] not in paste_assets]
-##				assets_on_shot.extend(paste_assets.values())
-##
-##				tits.save(window.current_page(),
-##				          project_id = slectedShot['project_id'],
-##				          shot_id = slectedShot['id'],
-##				          assets = assets_on_shot,
-##				          auto_create = False,
-##				          commit = False,
-##				          refreshGui=False)
-##
-##			from qshot.sql.model import Asset
-##			Asset.commit()
-##			tits.afterSave(self.parent())
-##
-##		elif what=='clear_assets':
-##			tits.clear(self.parent(), [x['id'] for x in slected])
+
+def __setup_shot_completer(widget):
+	class DictionaryCompleter(Qg.QCompleter):
+		def __init__(self, words, parent):
+	##        words = []
+	##        try:
+	##            f = open(r"C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_2\qshot\top10000en.txt","r")
+	##            for word in f:
+	##                words.append(word.strip())
+	##            f.close()
+	##        except IOError:
+	##            print "dictionary not in anticipated location"
+			Qg.QCompleter.__init__(words, parent)
+			self.setCaseSensitivity(Qt.CaseInsensitive)
 
 
-##		qth.makeAction(self, 'Copy Data',      lambda x: self.command.emit('copy'))
-##		qth.makeAction(self, 'Paste Data',     lambda x: self.command.emit('paste'))
-##		qth.makeAction(self, 'Clear Form',     lambda x: self.command.emit('clear'))
-##		self.addSeparator()
-##		qth.makeAction(self, 'Create Shot',    lambda x: self.command.emit('delete'))
-##		qth.makeAction(self, 'Duplicate Shot', lambda x: self.command.emit('duplicate'))
-##		qth.makeAction(self, 'Delete Shot',    lambda x: self.command.emit('delete'))
-##		qth.makeAction(self, 'Split Shot',     lambda x: self.command.emit('delete'))
-'''
+	from qshot.sql.helpers import execute
+	class LoaderThread(Qc.QThread):
+		found_shit = Qc.pyqtSignal(list)
+
+		def run(self):
+			from qshot.sql.helpers import execute
+			shots = execute(("SELECT code from Shot WHERE projectname='solan2' AND retired=0"))
+			self.found_shit.emit([s['code'] for s in shots])
+
+	def on_found_shit(names):
+		completer = DictionaryCompleter(names, widget)
+		widget.setCompleter(completer)
+		print 'Ready to fuck'
+
+	thread = LoaderThread(widget)
+	thread.found_shit.connect(on_found_shit)
+	thread.start()
+
+if __name__ == "__main__":
+	app = Qg.QApplication([])
+	te = CompletionTextEdit()
+	__setup_shot_completer(te)
+	te.setToolTip('Enter tags, separated by spaces.\n'
+	              'Each tag must be a single word without spaces (use underscores).\n'
+	              'Any tags that don\'t exist will be added automatically.')
+	te.show()
+	app.exec_()

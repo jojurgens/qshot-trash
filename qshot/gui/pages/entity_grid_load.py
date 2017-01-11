@@ -134,8 +134,8 @@ class GridLoader(object):
 
 			# Load search results in grid
 			self._afterLoad(entity_list2,
-			                     caller='Grid.load',
-		                         emit_selection_changed=emit_selection_changed)
+			                caller='Grid.load',
+			                emit_selection_changed=emit_selection_changed)
 			self._print_timing('Grid.load: loaded %i %ss'
 			                       % (len(entity_list2), self.pageType.lower()), tm)
 
@@ -378,7 +378,7 @@ class GridLoader(object):
 		                                  caller = caller)
 
 
-	"""Dont make new load_id when just reloading""" # ???
+	# Dont make new load_id when just reloading - ??? huh
 	def reload(self, caller='',
 	           clear = False,
 	           filters = None,

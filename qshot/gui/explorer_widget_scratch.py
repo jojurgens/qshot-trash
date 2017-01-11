@@ -2,9 +2,11 @@
 Figure out which folder to load, based on grid selection and selected link
 button (if any). This is a horrible, disgusting mess that needs to be
 completely rewritten."""
-import os
-from qshot import Path
 
+import os
+import warnings
+import qshot
+from qshot import Path
 import qshot.config as CONFIG
 from qshot.config import FEATURE, COMMERCIAL
 import qshot.projectpaths
@@ -25,7 +27,11 @@ if 1:
 			if what in ('',None,'root'):
 				# Hm, if dev is True, then step isn't passed properly here,
 				# so we need to check the gui. Nor sure why; fix later
-				what = self.toolbar.buttonGroup.checkedAction()
+				if hasattr(self.toolbar, 'buttonGroup'):
+					what = self.toolbar.buttonGroup.checkedAction()
+				else:
+					warnings.warn('Explorer toolbar hasno buttonGroup')
+
 				if what:
 					what = what.text().lower()
 				else:
@@ -64,6 +70,7 @@ if 1:
 				print "Explorer, set step to '%s'" % step
 		else:
 			print "Explorer, step already set to '%s'" % step
+
 		if entity_type=='Project':
 			set_thing = set_project(self, what, data)
 		elif entity_type=='Asset':
@@ -74,7 +81,7 @@ if 1:
 			set_thing = set_shot(self, what, data, step=step, **kwargs)
 		elif entity_type=='Take':
 			set_thing = set_take(self, what, data, step=step, **kwargs)
-		elif entity_type=='Assetfile':
+		elif entity_type==qshot.ASSETFILE:
 			set_thing = set_assetfile(self, what, data, step=step, **kwargs)
 		elif entity_type=='Movie': # 2.4 only
 			set_thing = set_movie(self, what, data)

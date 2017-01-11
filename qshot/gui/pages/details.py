@@ -1066,22 +1066,21 @@ class Form(_FormBase):
 			self.show_help(not self._popup_messages_showing)
 		action.triggered[bool].connect(show_help)
 		DADDY.addAction(action)
-
 		self.gui.helpButton.clicked.connect(lambda *x: show_help(DADDY))
 
 
 	def _connect_tabbing(self):
-		return
-		for previous, current, next in [
-	        [self.gui.f_title, self.gui.f_sm_passes, self.gui.f_sm_anim],
-	        [self.gui.f_sm_set, self.gui.f_sm_prop_anim, self.gui.f_sm_camera],
-	        [self.gui.f_sm_anim, self.gui.f_sm_notes, self.gui.f_sm_set],
-	        [self.gui.f_time_of_day, self.gui.f_sm_moco, self.gui.f_sm_puppet],
-	        [self.gui.f_sm_moco, self.gui.f_sm_puppet, self.gui.f_sm_rig],
-	        [self.gui.f_sm_puppet, self.gui.f_sm_rig, self.gui.f_sm_vfx]
-	        ]:
-			current.focusPrevious.connect(previous.setFocus)
-			current.focusNext.connect(next.setFocus)
+		pass
+##		for previous, current, next in [
+##	        [self.gui.f_title, self.gui.f_sm_passes, self.gui.f_sm_anim],
+##	        [self.gui.f_sm_set, self.gui.f_sm_prop_anim, self.gui.f_sm_camera],
+##	        [self.gui.f_sm_anim, self.gui.f_sm_notes, self.gui.f_sm_set],
+##	        [self.gui.f_time_of_day, self.gui.f_sm_moco, self.gui.f_sm_puppet],
+##	        [self.gui.f_sm_moco, self.gui.f_sm_puppet, self.gui.f_sm_rig],
+##	        [self.gui.f_sm_puppet, self.gui.f_sm_rig, self.gui.f_sm_vfx]
+##	        ]:
+##			current.focusPrevious.connect(previous.setFocus)
+##			current.focusNext.connect(next.setFocus)
 
 
 	def _connect_copyPasteButtons(self):
@@ -1101,52 +1100,6 @@ class Form(_FormBase):
 	def _connect_editSignal_to_setDirty(self, DADDY):
 		self.__debug('Connect edited signals on widgets to self.set_dirty')
 		shame._obfuscate_ShotDetails__connect_editSignal_to_setDirty(self, DADDY)
-		"""
-		for name, widget in self.widgets().items():
-			if 'thumbnail' in name:
-				continue
-			hotkey = self.pconfig.CONFIG.get(name,self.pconfig.CONFIG.get('f_'+name, {})).get('hotkey')
-
-			if hotkey:
-				def focusBunny(widget):
-					widget.setFocus()
-				action = QtGui.QAction(DADDY)
-				action.setShortcut(hotkey)
-				action.triggered[bool].connect(lambda x, w=widget: focusBunny(w)) # pyobfuscate
-				DADDY.addAction(action)
-
-			if isinstance(widget, details_widgets.ComboBox):
-				# The ComboBox custom widgets emits signals for changes to lineEdit as well.
-				# Use this for all editable combos
-				# do we need editFinished or does it emit currentIndexChanged
-				widget.valueChanged.connect(
-			        lambda combo, value, key=name: scratch.save(DADDY, combo, key, value))
-
-			elif isinstance(widget, QtGui.QComboBox):
-				widget.currentIndexChanged[str].connect(
-			        lambda value, n=name, w=widget: scratch.save(DADDY, w, n, value))
-
-			elif isinstance(widget, (details_widgets.CompletionTextEdit,
-			                         details_widgets.LineEdit)):
-				widget.valueChanged.connect(lambda w=widget: self.set_dirty(True, w))
-				widget.looseFocus.connect(lambda *x: self._on_widget_lost_focus(*x))
-
-			elif isinstance(widget, (QtGui.QCheckBox)):
-				widget.toggled[bool].connect(lambda x, w=widget: DADDY.save(w, x))
-
-			elif isinstance(widget, details_widgets.TagWidget):
-				widget.valueChanged.connect(lambda *x: self._on_widget_lost_focus(*x))
-
-			else:
-				print TypeError("98981 - unsupported widget type: '%s' (%s)" \
-			                    % (name, str(widget)))
-
-		for rb, value in [(self.gui.rb_dialogueUnknown, None),
-	                  (self.gui.rb_dialogueNo, False),
-	                  (self.gui.rb_dialogueYes, True)]:
-			rb.clicked.connect(lambda w=rb, v=value, *x:
-		                           scratch.save(DADDY, w, 'has_dialogue', v))
-		"""
 
 
 	def _connect_puppet_widgets(self):

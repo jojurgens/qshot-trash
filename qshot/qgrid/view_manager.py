@@ -351,6 +351,7 @@ class ViewManager(object):
 	@qshot.catch_errors
 	def selectRowsById(self, ids, emit_selection_changed=False,
 	                   highlight=0, highlightColor=None, limit=666):
+		# this doesnt work when grouping!
 		self.__debug('maintain selection: %s'%ids)
 		view = self.currentView
 		if not ids:
@@ -370,7 +371,7 @@ class ViewManager(object):
 				indexes.append(index)
 				items.append(item)
 
-		# OFF FOR NOW
+		# Disabled for now
 		highlight = 0
 		if highlight:
 			for it in items:

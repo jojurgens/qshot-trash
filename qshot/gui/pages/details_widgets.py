@@ -650,14 +650,14 @@ class EditMenu(QtGui.QMenu):
 			qth.makeAction(self, 'Paste Set',     lambda x: self.command('paste_set'), pasteIcon)
 		else:
 			qth.makeAction(self, 'Paste Chars', lambda x: self.command('paste_char'), pasteIcon)
-			qth.makeAction(self, 'Paste Set',     lambda x: self.command('paste_set'), pasteIcon)
-		qth.makeAction(self, 'Paste Props',   lambda x: self.command('paste_prop'), pasteIcon)
+			qth.makeAction(self, 'Paste Set',   lambda x: self.command('paste_set'), pasteIcon)
+		qth.makeAction(self, 'Paste Props',     lambda x: self.command('paste_prop'), pasteIcon)
 		self.addSeparator()
 
 		qth.makeAction(self, 'Clear All Shot Data', lambda x: self.command('clear_all_shotdata'), qicons.actions.clear_small)
 		qth.makeAction(self, 'Clear Shot Info',     lambda x: self.command('clear_shotdata'), qicons.actions.clear_small)
 		qth.makeAction(self, 'Clear VFX Data',      lambda x: self.command('clear_vfxdata'), qicons.actions.clear_small)
-		qth.makeAction(self, 'Clear Assets',  lambda x: self.command('clear_assets'), qicons.actions.clear_small)
+		qth.makeAction(self, 'Clear Assets',        lambda x: self.command('clear_assets'), qicons.actions.clear_small)
 		self.addSeparator()
 
 		if parent.projectname == 'hakkebakke':
@@ -719,49 +719,3 @@ class SmAssetCompleter(tagEditor2.Completer):
 			words = pconfig.SETS
 
 		super(SmAssetCompleter, self).__init__(words, parent, APP, column)
-
-'''
-def __setup_shot_completer(widget):
-
-	class DictionaryCompleter(Qg.QCompleter):
-		def __init__(self, words, parent):
-	##        words = []
-	##        try:
-	##            f = open(r"C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_2\qshot\top10000en.txt","r")
-	##            for word in f:
-	##                words.append(word.strip())
-	##            f.close()
-	##        except IOError:
-	##            print "dictionary not in anticipated location"
-			Qg.QCompleter.__init__(words, parent)
-			self.setCaseSensitivity(Qt.CaseInsensitive)
-
-
-	from qshot.sql.helpers import execute
-	class LoaderThread(Qc.QThread):
-		found_shit = Qc.pyqtSignal(list)
-
-		def run(self):
-			from qshot.sql.helpers import execute
-			shots = execute(("SELECT code from Shot WHERE projectname='solan2' AND retired=0"))
-			self.found_shit.emit([s['code'] for s in shots])
-
-	def on_found_shit(names):
-		completer = DictionaryCompleter(names, widget)
-		widget.setCompleter(completer)
-		print 'Ready to fuck'
-
-	thread = LoaderThread(widget)
-	thread.found_shit.connect(on_found_shit)
-	thread.start()
-
-if __name__ == "__main__":
-	app = Qg.QApplication([])
-	te = CompletionTextEdit()
-	__setup_shot_completer(te)
-	te.setToolTip('Enter tags, separated by spaces.\n'
-	              'Each tag must be a single word without spaces (use underscores).\n'
-	              'Any tags that don\'t exist will be added automatically.')
-	te.show()
-	app.exec_()
-'''
