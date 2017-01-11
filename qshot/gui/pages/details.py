@@ -579,7 +579,17 @@ class Details(QtGui.QWidget):
 		return scratch._on_hotkey_pressed(self, hotkey)
 
 	def _command_delegator(self, what, args):
-		if what=='save_multiple':
+		if what=='save_multiple_sep2014':
+			entities = args['entities']
+			key = args['key']
+			if not all([e[0]==entities[0][0] for e in entities]):
+				raise Exception('only one entity type at a time')
+			from qshot.sql.save import set_multi_value
+			changed_records = set_multi_value(entities[0][0], [e[1] for e in entities],
+			                                  key, args['value'])
+			self.reloadPanels(reloadGrid=True, caller='save_multiple_sep2014')
+
+		elif what=='save_multiple':
 			if RELOAD: reload(scratch)
 			scratch.save_MULTI_SHITBANG(self, **args)
 		else:
