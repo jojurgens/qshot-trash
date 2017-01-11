@@ -1,5 +1,6 @@
 import time
 import pprint
+import warnings
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.gui.pages.entity_page
 import qshot.gui.pages.playback
@@ -46,6 +47,26 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		filters = self.sidebar.get_filters('reload')
 		#ids = [x['id'] for x in
 		self.load(filters=filters)
+
+##		tm = time.time()
+### try something stupid
+####		from werkzeug.test import create_environ
+####		environ = create_environ('/foo', 'http://localhost:8080/')
+####		from werkzeug.wrappers import Request
+####		request = Request(environ)
+####		data = unicode(re)
+####		request.from_values(
+####		    query_string='foo=bar&blah=blafasel',
+####		    content_length=len(data),
+####		    input_stream=StringIO(data),
+####		    content_type='application/x-www-form-urlencoded',
+####		    method='GET')
+##		rollbar = qshot.get_rollbar()
+##		rollbar.report_message('asdasdasdas23er2er', 'info',
+##		                       extra_data = {'extra_data':23838},
+##	                           payload_data = {'page': self._debug_info(detailed=True),
+##		                                       'toolbar': str(self.toolBar)})
+##		print 'RULLEBAR', round(time.time()-tm, 3)
 
 	def reloadGrid(self, *args, **kwargs):
 		self.load(*args, **kwargs)
@@ -104,6 +125,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	def _set_toolbar(self):#, width=None, height=None):
 		self.__debug('')
 		toolbar = note_toolbar.ToolBar(self.widget,
+		                               MEGA = self.APP,
 		                               page_type = self.page_type,
 		                               project = {'code': self.projectname},
 		                               config_global = self.config_global,

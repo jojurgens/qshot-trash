@@ -60,14 +60,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def jump_to_shotlist(self, *x):
 		import qshot.sql.helpers as sqh
-		shot_ids = [q.sourcedata['shot_id'] for q in self.selected] # BROKEN!
-		query = ('SELECT sequence_id from Shot '
-		         'WHERE id IN (%s) GROUP BY sequence_id') % ','.join(map(str, shot_ids))
-		seq_ids = [x['sequence_id'] for x in sqh.execute(query)]
+		shotnames = [q.sourcedata['link_code'] for q in self.selected] # BROKEN!
+		query = ('SELECT id from Shot '
+		         'WHERE code IN (%s) GROUP BY id') % str(map(str, shotnames))[1:-1]
+		shot_ids = [x['id'] for x in sqh.execute(query)]
 
-		self.signal_command.emit('jump_to', {'what': 'Shot',
-		                                     'shot_ids': shot_ids,
-		                                     'sequences': seq_ids})
+		self.signal_command.emit('jump_to2', {'what': 'Shot',
+		                                     'shot_ids': shot_ids})
 
 	def load_siblings(self, *x):
 		shot_ids =  [s.sourcedata['shot_id'] for s in self.selected]

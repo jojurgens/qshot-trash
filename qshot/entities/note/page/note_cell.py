@@ -53,11 +53,12 @@ class DateCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 	_lazy = True
 	def set_data(self):
 		tm = time.time()
-		self.value_display = ''
 		if self.value:
 			d = self.value
 			self.value_display = '%s\n%s' % (d.strftime('%b %d'), h.time_ago(d))
-
+		else:
+			self.value_display = ''
+		self.value_sort = self.value
 		self._time = time.time()-tm
 		return self.value_display
 	setGridDatax = set_data
@@ -92,7 +93,7 @@ class ReplyCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 	def set_data(self):
 		tm = time.time()
 		self.value_display = ['',str(self.value)+' '][self.value not in (None,0)]
-
+		self.value_sort = self.value_display
 		self._time = time.time()-tm
 		return self.value_display
 	setGridDatax = set_data
@@ -114,6 +115,7 @@ class ContentCell(qshot.qgrid.data.Cell):
 				self.value_display = self._rowSourceData['content']
 		else:
 			self.value_display = ''
+		self.value_sort = self.value_display
 
 		self._time = time.time()-tm
 		return self.value_display
@@ -126,7 +128,7 @@ class NoteIconCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 
 		code = self._columnConfig.code
 		data = self._rowSourceData.get(code)
-		self.value =  self.value_sort = self.value_display = data or ''
+		self.value = self.value_sort = self.value_display = data or ''
 		img = None
 		if code=='status' and self._rowSourceData['closed']:
 			img = _ICONS['status']['closed']
