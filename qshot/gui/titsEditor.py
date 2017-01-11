@@ -56,7 +56,7 @@ def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True,
 		SHOT.assets = []
 		return True, None
 
-	if isinstance(assets[0], dict):
+	if not isinstance(assets[0], basestring):
 		assets = [x['code'] for x in assets]
 	asset_str = "'%s'" % ("','".join(assets))
 

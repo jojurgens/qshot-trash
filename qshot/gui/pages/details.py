@@ -440,17 +440,19 @@ class Details(QtGui.QWidget):
 
 	def reloadPanels(self, reloadGrid=False, caller=''):
 		caller += 'Details.reloadPanels >'
-		if reloadGrid and self.current_entity:
-			self.GRID.reload(select_rows=[self.current_entity['id']],
-			                 caller=caller)
 
 		# Clear current_entity, so that when set_entity() is called, it will
 		# reload the gui for current entity
+		currentEntity = self.current_entity
 		self.current_entity = None
+
+		if reloadGrid and currentEntity:
+			self.GRID.reload(select_rows=[currentEntity['id']], caller=caller)
+		elif reloadGrid:
+			self.GRID.reload(caller=caller)
 
 		# Make the grid emit selectionChanged, which will force reloading entity in gui everywhere
 		self.controller().viewManager.currentView._emit_ALL_selectionChanged()
-
 
 
 	# --------------------------------------------------------------------------

@@ -240,6 +240,7 @@ def save_assets(self, widget, colname, value):
 		#self.set_entity(self.current_entity, force=True)
 		self.setCursor(Qt.ArrowCursor)
 		#self.gui.f_sm_puppet.takeTag(value)
+		if self.current_entity.get('assets'):
 		setValue_assetBoxes(self, self.current_entity['assets'])
 		_tagEditor_setFocus(widget)
 		return
@@ -283,6 +284,12 @@ def save(self, widget, colname, value):
 
 		# Call GRID._on_data_edited()
 		# This performs the actual saving and injects the updated data in the grid
+		if int(self.gui.f_id.text()) != self.current_entity['id']:
+			raise Exception('id widget doesnt match current_entity')
+
+		if not self.current_entity:
+			self.APP.show_error('No shot loaded')
+
 		self.GRID._on_data_edited(column = {'code':colname},
 			                      rowdata = {
 			                          'entity_type': 'Shot',

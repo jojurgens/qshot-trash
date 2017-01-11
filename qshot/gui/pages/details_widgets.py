@@ -654,8 +654,9 @@ class EditMenu(QtGui.QMenu):
 		qth.makeAction(self, 'Paste Props',   lambda x: self.command('paste_prop'), pasteIcon)
 		self.addSeparator()
 
-		qth.makeAction(self, 'Clear Shot Data',  lambda x: self.command('clear_assets'), qicons.actions.clear_small)
-		qth.makeAction(self, 'Clear VFX Data',  lambda x: self.command('clear_assets'), qicons.actions.clear_small)
+		qth.makeAction(self, 'Clear All Shot Data', lambda x: self.command('clear_all_shotdata'), qicons.actions.clear_small)
+		qth.makeAction(self, 'Clear Shot Info',     lambda x: self.command('clear_shotdata'), qicons.actions.clear_small)
+		qth.makeAction(self, 'Clear VFX Data',      lambda x: self.command('clear_vfxdata'), qicons.actions.clear_small)
 		qth.makeAction(self, 'Clear Assets',  lambda x: self.command('clear_assets'), qicons.actions.clear_small)
 		self.addSeparator()
 
@@ -682,6 +683,11 @@ class EditMenu(QtGui.QMenu):
 				daddy.APP.show_warning('No shot loaded')
 				return
 			QtGui.QApplication.clipboard().setText('PASTE SHOT: %s' % current_shot['id'])
+			return
+
+		elif what=='export_html_shotlist':
+			shot_actions.export_html_shotlist()
+			return
 
 		elif what in ('paste_shotdata', 'paste_vfxdata'):
 ##			clipboard = QtGui.QApplication.clipboard()
@@ -690,14 +696,16 @@ class EditMenu(QtGui.QMenu):
 				self.parent().APP.show_warning('No shot in paste buffer')
 				return
 			source_shot_id = int(text.split(' ')[-1])
-			reload(shot_actions)
-			shot_actions.pasteShotData(self.parent(), source_shot_id, current_shot)
+			shot_actions.pasteShotData(self.parent(), source_shot_id, current_shot,
+			                           vfx = what=='paste_vfxdata')
 
-		elif what=='export_html_shotlist':
-			shot_actions.export_html_shotlist()
-
+		elif what in ('clear_all_shotdata', 'clear_shotdata', 'clear_vfxdata','clear_assets'):
+			shot_actions.clearShotData(self.parent(), self.parent().GRID.CONTROLLER, what)
 		else:
-			shot_actions.copyPasteAssets(self.parent(), self.parent().GRID.CONTROLLER, what)
+			shot_actions.copyPasteAssets(self.parent(), self.parent().GRID.CONTROLLER,
+			                             what, refreshGui=False)
+
+		daddy.reloadPanels(reloadGrid=True)
 
 
 class SmAssetCompleter(tagEditor2.Completer):
