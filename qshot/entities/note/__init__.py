@@ -1,7 +1,7 @@
 DISABLE_INACTIVE_PROJECTS = False
 ENABLE_DISABLE_FORM = True
 SET_NOTE_STATUS = False
-LOTSALOG = True
+LOTSALOG = False
 LOTSALOG_AND_THEN_SOME = False
 SUBJECT_MAX_LENGTH = 40
 SET_FOCUS_NOTE_GRID = False
@@ -11,8 +11,8 @@ from qshot import Path as _Path
 BETA3 = _qshot.__version__.startswith('3')
 LOG_LEVEL = 1
 
-def get_log_name(path):
-	return 'notes' +  _Path(path).parent.name
+def get_logname(path):
+	return 'notes.' +  _Path(path).stem
 
 
 INPUT_WIDGETS_STYLE = ('background-color: rgb(57, 57, 57);'

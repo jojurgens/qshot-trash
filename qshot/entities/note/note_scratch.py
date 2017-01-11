@@ -5,11 +5,13 @@ import qshot.icons2 as qicons
 
 
 def set_step(self, note, step):
+	self.log.debug(step)
 	import qshot.api.note as note_api
 	note_api.set_step(note, step)
 	self.signal_request_reload.emit(note['id'])
 
 def set_step_multi(menu, notes, step):
+	self.log.debug(step)
 	assert isinstance(notes, (list,tuple))
 	import qshot.api.note as note_api
 	note_api.set_step(notes, step)
@@ -20,6 +22,7 @@ def set_step_multi(menu, notes, step):
 
 
 def _set_step_button_icon(self, steps, current_step):
+	self.log.debug(current_step)
 	if not current_step:
 		self.gui.button_step.setIcon(qicons.gui.transparent.getQIcon())
 	else:

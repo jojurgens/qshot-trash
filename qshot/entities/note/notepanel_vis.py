@@ -2,11 +2,16 @@ import qshot
 from qshot.qt import Qt, QtGui
 import qshot.qt.qthelpers as qth
 
+##from qshot.loggers import register_logger
+##import qshot.entities.note.__init__ as note_init
+##_LOGNAME = note_init.get_logname(__file__)
+##log = register_logger(_LOGNAME+'.set_create_note_mode')
+
 if 1:
 	def set_create_note_mode(self, state, hide_reply_boxes):
 		"""Renamed from scratch.set_create_note_mode"""
-		#self.__debug('')
-		print 'set_create_note_mode', state
+		self.log.debug("set_create_note_mode - state='%s'" % state)
+
 		panel, gui = self.parent().parent(), self.gui
 		isNotePage = self.config_page['page_type']=='Note'
 

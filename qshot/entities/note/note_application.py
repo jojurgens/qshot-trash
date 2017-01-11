@@ -9,7 +9,7 @@ import qshot.entities.note.note_sidepanel as note_sidepanel
 
 from qshot.loggers import register_logger
 import qshot.entities.note.__init__ as note_init
-_LOGNAME = note_init.get_log_name(__file__)
+_LOGNAME = note_init.get_logname(__file__)
 
 
 """
@@ -18,7 +18,10 @@ Show/hide closed - should just filter grid
 Context always return all notes for now, filter out closed in gui
 """
 class NoteContext(_qshot_core.Context):
+	log = register_logger(_LOGNAME+'NoteContext')
+
 	def __init__(self, entity, notes=None, current_note=None, app=None):
+		self.log.debug(str(entity))
 		super(NoteContext, self).__init__(entity, entity['project'])
 		self._notes = notes
 		self.current_note = None
@@ -53,12 +56,18 @@ class NoteApplication(_qshot_core.Application):
 	# how to do this whole app, engine controller structure
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-NoteApplication'
 
+	log = register_logger(_LOGNAME+'.NoteApplication')
+
 	def __init__(self, parent_app=None, widget=None):
+		self.log.info('NoteApplication(%s, %s' % (parent_app, widget))
 		super(NoteApplication, self).__init__(parent_app, widget)
 
 	def set_context(self, entity, current_note=None, creating_new_note=False):
-		#self._log.debug('set_context %s' % entity)
-		#self.logEntry('set_context')
+		try:
+			self.log.debug(u'App set context: %s' % entity['ID'])
+		except UnicodeDecodeError:
+			self.log.debug(u'App save note: %s' % entity['ID'])
+
 		isinstance(self.window, note_sidepanel.NoteWidget)
 		previous_context = self.context
 ##		if not previous_context or previous_context.entity['id'] != entity['id']\
@@ -77,15 +86,20 @@ class NoteApplication(_qshot_core.Application):
 		print self.context
 		return self.context
 
+
 	def refresh_context(self):
+		self.log.debug('NoteApplication.refresh_context()')
 		self.set_context(self.context.entity, self.context.current_note)
 
+
 	def find_one(self, note_id, joinedload=None):
+		self.log.debug('NoteApplication.find_one(%i)' % note_id)
 		from qshot.sql.model import Note
 		return Note.find_one(Note.id==note_id, joinedload=joinedload)
 
 
 	def create(self, **kwargs):
+		self.log.info('NoteApplication.create(**kwargs)')
 		if kwargs.get('id'):
 			raise qshot.ArgumentError('Why are you passing id when creating a new note?')
 		return self.save(**kwargs)
@@ -94,6 +108,10 @@ class NoteApplication(_qshot_core.Application):
 	def save(self, id=None, link_type='', link_ids=None,
 	         subject='', content='', status='', step='', type='', author='',
 	         auto_create_tasks = True, all_steps_hack=None):
+		try:
+			self.log.debug(u'App save note: %s/%s' % (subject, id))
+		except UnicodeDecodeError:
+			self.log.debug(u'App save note: %s' % id)
 
 		def _strip_step_from_subject(subject, steps):
 			firstword, step = self._get_step_from_text(subject, all_steps_hack)
@@ -113,6 +131,7 @@ class NoteApplication(_qshot_core.Application):
 
 			import qshot.api.note as api_note
 			note = api_note.create(auto_create_tasks=auto_create_tasks, **args)
+			self.log.debug('api created note')
 		else:
 			from qshot.sql.model import Note
 			note = Note.find_one(Note.id==id)
@@ -120,12 +139,14 @@ class NoteApplication(_qshot_core.Application):
 				if v is not qshot.NULL:
 					note[k] = v
 			note.commit()
+			self.log.debug('SqlAlchemy updated note')
 
 		self.set_context(self.context.entity, note.extract())
 		return note
 
 
 	def _get_step_from_text(self, text, steps):
+		self.log.debug('')
 		if not steps\
 		   or (' ' not in text and ':' not in text):
 			return '', None
@@ -145,6 +166,7 @@ class NoteApplication(_qshot_core.Application):
 
 	def find_notes_by_linked_entity(self, link_type, linked_entity,
 	                                caller='', replies=None):
+		self.log.debug('')
 		import qshot.api.note as api_note
 		if replies is True:
 			warnings.warn('find_notes_by_linked_entity not implememnted argument: replies')
@@ -182,6 +204,7 @@ class NoteApplication(_qshot_core.Application):
 
 
 	def open_note(self):
+		self.log.debug('')
 		from qshot.sql.model import Note
 		note = self.context.current_note
 		note_id = note['id'] # rollbar
@@ -195,6 +218,7 @@ class NoteApplication(_qshot_core.Application):
 
 
 	def close_note(self, note=None):
+		self.log.debug('')
 		from qshot.sql.model import Note
 		note = self.context.current_note
 		note_id = note['id'] # rollbar
@@ -208,6 +232,7 @@ class NoteApplication(_qshot_core.Application):
 
 
 	def create_note(self, data, callback=None, error_callback=None):
+		self.log.debug('')
 		# should use context for this maybe?
 		import qshot.api.note as api_note
 		note = api_note.create(**data)
@@ -217,9 +242,9 @@ class NoteApplication(_qshot_core.Application):
 
 
 class NoteGuiApp(NoteApplication):
-	_log = register_logger(_LOGNAME+'.NoteEditArea')
-	_log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
-
+##	_log = register_logger(_LOGNAME+'.NoteEditArea')
+##	_log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
+	log = register_logger(_LOGNAME+'NoteGuiApp')
 
 	def __init__(self, config_page=None, parent_app=None, widget=None):
 		super(NoteGuiApp, self).__init__(parent_app, widget)
@@ -227,6 +252,7 @@ class NoteGuiApp(NoteApplication):
 		self.config_page = config_page
 
 	def build(self, parent):
+		self.log.debug('')
 		tm = time.time()
 		import qshot.entities.note.note_sidepanel as note_sidepanel
 		self.window = note_sidepanel.NoteWidget(parent,
@@ -239,6 +265,7 @@ class NoteGuiApp(NoteApplication):
 		return self.window
 
 	def execute_command(self, what, args):
+		self.log.debug(what)
 		if what=='copy_note':
 			self.copy_note()
 		elif what=='paste_note':
@@ -249,7 +276,7 @@ class NoteGuiApp(NoteApplication):
 			super(NoteGuiApp, self).execute_command(what, *args, **kwargs)
 
 	def copy_note(self):
-		self._log.info('')
+		self.log.info('')
 		print 'sdsdsdsdds', self, id(self)
 		from qshot.qt import QtGui,QtCore,Qt
 
@@ -276,7 +303,7 @@ class NoteGuiApp(NoteApplication):
 
 
 	def paste_note(self):
-		self._log.info('')
+		self.log.info('')
 		form = self.form
 
 		paste = Path.gettempdir() / 'qshot_note_paste'
@@ -304,6 +331,7 @@ class NoteGuiApp(NoteApplication):
 		form.set_create_note_mode(False, 'paste_note', hide_reply_boxes=True)
 
 	def restart_app(self):
+		self.log.info('')
 		current = self
 		import qshot.entities.note.note_application as note_application
 		reload(note_application)

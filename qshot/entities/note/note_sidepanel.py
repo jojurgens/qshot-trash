@@ -14,8 +14,6 @@ import qshot.entities.note.note_edit as note_edit
 
 from qshot.loggers import register_logger
 import qshot.entities.note.__init__ as note_init
-_LOGNAME = note_init.get_log_name(__file__)
-LOG = register_logger(_LOGNAME).debug
 import qshot.entities.note.note_widgets as note_widgets
 import qshot.gui.pages.entity_grid as grid
 import qshot.icons2 as qicons
@@ -31,9 +29,9 @@ if QGROUPS:
 else:
 	_widgetOrQGroup = note_widgets._widgetOrQGroup_WIDGET
 
-from qshot.loggers import get_logname, register_logger
-_LOGNAME = get_logname(__file__)
-LOG = register_logger(get_logname(__file__)).debug
+from qshot.loggers import register_logger
+_LOGNAME = note_init.get_logname(__file__)
+LOG = register_logger(_LOGNAME).debug
 
 DEBUG_COLORS = False
 
@@ -49,11 +47,11 @@ class NoteWidget(note_widgets._NoteWidget):
 
 	note_signal = QtCore.Signal(str, dict)
 
-	_log = register_logger(_LOGNAME+'.NoteWidget')
-	_log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
+	log = register_logger(_LOGNAME+'.NoteWidget')
+	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
 
 	def __init__(self, parent, config_page, MEGA, DEMO=False):
-		self._log.info('')
+		self.log.info('')
 		super(NoteWidget, self).__init__(parent)
 		self.name = config_page['name']+'/NoteWidget'
 		self.setObjectName(self.name+'-kwu78')
@@ -80,7 +78,7 @@ class NoteWidget(note_widgets._NoteWidget):
 	def __LOAD(): pass
 
 	def load(self, context):
-		self._log.info('LOAD %s' % context)
+		self.log.info('LOAD %s' % context)
 
 		# Check visibility state of panel. If it's been hidden because
 		# nothing was selected in main grid, we want to show it again and
@@ -120,7 +118,7 @@ class NoteWidget(note_widgets._NoteWidget):
 			if context.current_note:
 				self.GRID.load_notes(notes, selectRows=[context.current_note['id']])
 			else:
-			self.GRID.load_notes(notes)
+				self.GRID.load_notes(notes)
 		else:
 			self.box.clearNoteEdit()
 			self.GRID.load_notes([])
@@ -137,7 +135,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 
 	def _setHeaderTitle(self, link_type, linked_entity):
-		self._log.debug2('')
+		self.log.debug2('')
 		label = self.headerWidget.titleLabel
 		if link_type == 'Task':
 			# fottland request 2014-09-18
@@ -161,7 +159,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 	def add_note(self):
 		"""Set gui mode to CreateNew (hide some and show other widgets)"""
-		self._log.debug('')
+		self.log.debug('')
 		if not self.isVisible() or self.width() < 40 and not self.context.entity:
 			QtGui.QMessageBox.warning(self, "This is a stupid bug",
 			                          'Note panel not visible',
@@ -198,7 +196,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 
 	def closeNote(self, notedata): # 2.5/3.0 sync 2015-09-03
-		self._log.debug('')
+		self.log.debug('')
 		self.NoteApp.close_note()
 ##		self.reloadNotes(note['id'], 'NoteWidget.closeNote')
 
@@ -219,7 +217,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 
 	def openNote(self): # 2.5/3.0 sync 2015-09-03
-		self._log.debug('')
+		self.log.debug('')
 		self.setUpdatesEnabled(False)
 		note = self.NoteApp.open_note()
 		self.reloadNotes(note['id'], 'NoteWidget.openNote')
@@ -243,7 +241,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		# for example already does a db request for the note that is being saved.
 		# but reloading everything helps us know for sure that everything is
 		# correct, so leave it for now.
-		self._log.info('reloadNotes %s'%current_note_id)
+		self.log.info('reloadNotes %s'%current_note_id)
 
 ##		# This is called after saving
 ##		if self.config_page['page_type']=='Note':
@@ -291,7 +289,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 
 	def clearNotes(self, caller=''):
-		self._log.debug('')
+		self.log.debug('')
 		self.GRID.ENTITY_LIST2 = None
 		self.GRID.view2().clear()
 		self.headerWidget.titleLabel.setText(' ')
@@ -300,7 +298,7 @@ class NoteWidget(note_widgets._NoteWidget):
 	def __build(): pass
 
 	def build(self): # gui
-		self._log.debug('')
+		self.log.debug('')
 		self.headerWidget = NotePanelHeader(self)
 		if DEBUG_COLORS:
 			self.headerWidget.setStyleSheet('background:pink')
@@ -365,13 +363,13 @@ class NoteWidget(note_widgets._NoteWidget):
 		return self.show_closed_notes_checkBox.isChecked()
 
 	def _build_header(self): # gui
-		self._log.debug('')
+		self.log.debug('')
 		self.headerWidget = NotePanelHeader(self)
 		self.mainLayout.addWidget(self.headerWidget)
 
 
 	def _build_grid(self): # gui
-		self._log.debug('')
+		self.log.debug('')
 		args = dict(DADDY          = self,
 				    MEGA           = self.NoteApp,
 				    parent_widget  = self,
@@ -407,7 +405,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 
 	def _build_editbox(self): # gui
-		self._log.debug2('')
+		self.log.debug2('')
 		noteEditArea = note_edit.NoteEditArea(self, self, self.config_page,
 		                                      self.NoteApp, self.widgets)
 		noteEditArea.signal_request_reload.connect(lambda *x: self.reloadNotes(*x))
@@ -417,7 +415,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 	def _on_hotkey_pressed(self, hotkey):
 		"""Renamed from PANEL_on_hotkey_pressed"""
-		self._log.debug(hotkey)
+		self.log.debug(hotkey)
 		if hotkey=='Ctrl+S':
 			if self.box.isEditing() or self.box.isCreating():
 				self.box.save_note()
@@ -444,18 +442,18 @@ class NoteWidget(note_widgets._NoteWidget):
 
 
 	def _after_parent_grid_selection_changed_DATA(self, view, rows):
-		self._log.debug('')
+		self.log.debug('')
 		self._after_parent_grid_selection_changed(view, rows)
 
 
 	def _after_parent_grid_selection_changed_VIEW(self, view, rows):
-		self._log.debug('')
+		self.log.debug('')
 		self._after_parent_grid_selection_changed(view, rows)
 
 
 	def _after_parent_grid_selection_changed(self, view, rows):
 		"""Renamed from PANEL__after_parent_grid_selection_changed"""
-		self._log.debug('')
+		self.log.debug('')
 		saved_changes = self.box.check_for_unsaved_changes()
 	##	, highlight_errors=False, show_error_messages=True, select_note=False)
 		if saved_changes:
@@ -471,7 +469,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 
 	def _grid_on_load_callback_hack(self, closed_notes_count):
-		self._log.debug('')
+		self.log.debug('')
 		if hasattr(self, 'show_closed_notes_checkBox'):
 			# closed notes checkBox is not visible in Note page's panel
 			self.show_closed_notes_checkBox.setText(
@@ -484,16 +482,16 @@ class NoteWidget(note_widgets._NoteWidget):
 	def __state(): pass
 
 	def toggleShowClosedNotes(self, on_off):
-		self._log.debug('')
+		self.log.debug('')
 		self.GRID.HACK_SHOW_CLOSED_NOTES = on_off
 		self.reloadNotes(caller='PANEL_show_hide_closed_notes')
 
 	def _on_reply_saved(self, note_id, reply_id, caller=''):
-		self._log.debug('')
+		self.log.debug('')
 		self.reloadNotes(note_id, caller='signal_reply_saved')
 
 	def set_focus_to_grid(self):
-		self._log.debug('')
+		self.log.debug('')
 		self.GRID.CONTROLLER.VIEW.setFocus()
 
 	def _debug_info(self, detailed=True):
@@ -538,8 +536,8 @@ class NotePanelHeader(note_widgets._NoteWidget):
 
 import qshot.config as qshotConfig
 class NoteGrid(grid.Grid):
-	_log = register_logger(_LOGNAME+'.NoteGrid')
-	_log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
+	log = register_logger(_LOGNAME+'.NoteGrid')
+	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
 
 	def __init__(self, *args, **kwargs):
 		super(NoteGrid, self).__init__(*args, **kwargs)
@@ -561,7 +559,7 @@ class NoteGrid(grid.Grid):
 
 	def load_notes(self, notes, selectDefaultRow=True, selectRows=None):#, blockSignals=False
 		"""Renamed from grid_load"""
-		self._log.debug('')
+		self.log.debug('')
 
 		closed_notes_count = 0
 		filtered_notes = []
@@ -588,7 +586,7 @@ class NoteGrid(grid.Grid):
 			self.select_default_row()
 
 	def select_default_row(self):
-		self._log.debug('')
+		self.log.debug('')
 		view = self.view2()
 		rows = view.getRows(indexes=True)
 		if not rows:
