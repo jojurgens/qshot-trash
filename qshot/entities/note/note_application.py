@@ -27,13 +27,14 @@ class NoteContext(_qshot_core.Context):
 	def __repr__(self):
 		note_ids = [n['id'] for n in self.notes(True)]
 		currr = self.current_note['id'] if self.current_note else None
-		text = "%s(%s, [%s notes], %s)" \
+		text = "<%s(%s, [%s notes], %s)>" \
 		    % (self.__class__.__name__, self._ID['entity'], len(note_ids), currr)
 		return text
 
 	def notes(self, closed=False):
 		if self._notes is None:
-			self._notes = self.app.find_notes_by_linked_entity(self.entity_type, self.entity)
+			self._notes = self.app.find_notes_by_linked_entity(self.entity_type,
+			                                                   self.entity)
 		return self._notes
 ##		if closed:
 ##			return self._notes
@@ -152,8 +153,8 @@ class NoteApplication(_qshot_core.Application):
 			# hacky. Suppose we're on the note page
 			notes = [linked_entity]
 		else:
-			#self._log.debug2('')
-			#if link_type=='Task':
+##			self._log.debug2('')
+##			if link_type=='Task':
 			# fottland request 2014-09-18
 			# show ALL notes when selecting a task
 			find_by_ent = api_note.find_notes_by_linked_entity

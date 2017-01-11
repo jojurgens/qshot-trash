@@ -60,6 +60,9 @@ class NoteWidget(note_widgets._NoteWidget):
 
 		self.NoteApp = qshot.connect_to_app(self, MEGA)
 
+		import qshot.entities.note.note_application as note_application
+		isinstance(self.NoteApp, note_application.NoteApplication)
+
 		self.DICT = self.__dict__
 		self.widgets = sdict()
 		self.state = ''
@@ -90,7 +93,7 @@ class NoteWidget(note_widgets._NoteWidget):
 			LOG('note sidepanel hidden; cancel load')
 			return
 
-		# show warning if unsaved changes, and save before this method continues.
+		# Show warning if unsaved changes, and save before this method continues.
 		self.box.check_for_unsaved_changes()
 
 		# Now start the actual loading
@@ -98,7 +101,8 @@ class NoteWidget(note_widgets._NoteWidget):
 
 		#self.setEntity(context)
 
-		# only for debug, the code gets the context from the app (thats the plan at this point, anyway)
+		# only for debug, the code gets the context from the app (that's the plan
+		# at this point, anyway)
 		self._CONTEXT = context
 		self.box._CONTEXT = context
 

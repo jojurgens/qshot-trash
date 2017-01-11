@@ -598,10 +598,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		          step = qshot.NULL,
 	              set_focus_to_grid = None,
 	              set_focus_to_new_note = True):
-		self._log.info('')
-		import qshot.sql.model as m # lazy import
-		DEBUG = []
-		DEBUG_LOCALS = locals()
+		self.log.debug('')
+##		import qshot.sql.model as m # lazy import
+##		DEBUG = []
+##		DEBUG_LOCALS = locals()
 		data = {'type': type,
 		        'step': step}
 
@@ -610,8 +610,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		# Should move this to app
 		all_steps_hack = gui.combo_step.data
 
-		if creating_new in (True, False):
-			# we shouldnt actually need the creating_new argument, so this is just for double checking
+		if creating_new != 'WHAT THE FUCK':
+			# we shouldnt actually need the creating_new argument, so this
+			# is just for double checking
 			if creating_new != self.isCreating():
 				raise Exception('creating_new')
 		else:
@@ -619,14 +620,14 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		if not creating_new:
 			# Update existing note
-			DEBUG.append(1)
-			# MOVE THIS!
-			# get the Note record
-			####note = self.NoteApp.find_one(self._note_values.get('id'))
+##			DEBUG.append(1)
+##			# MOVE THIS!
+##			# get the Note record
+##			####note = self.NoteApp.find_one(self._note_values.get('id'))
 			data['id'] = self._note_values['id']
-			DEBUG.append(2)
+##			DEBUG.append(2)
 
-			# this method may be called when user changes the type, status or
+			# This method may be called when user changes the type, status or
 			# step menus, or when editing the subject and/or content
 			if type is not qshot.NULL:
 				data['type'] = type
@@ -733,9 +734,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##		if not self.JUST_SHUT_THE_FUCK_UP:
 ##			self.DADDY.GRID.select_rows_by_id([note.id])
 
-		if step==-1:
-			raise ValueError('step')
-		elif not note.step:
+		if not note.step:
 			self._highlightStepNotSet(note)
 		else:
 			# hide step warning if it happens to be showing
