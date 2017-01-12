@@ -1058,8 +1058,11 @@ if 1:
 ##					THUMBNAIL_TIMING['count'] = 0
 			self._cellTime = time.time()-tm
 
-			return (item, colConfig, rowSourceData,
-			        thumbnailData['filmstrip'], thumbnailData['thumbnail'])
+			if not thumbnailData:
+				return (item, colConfig, rowSourceData, {}, {})
+			else:
+				return (item, colConfig, rowSourceData,
+					    thumbnailData['filmstrip'], thumbnailData['thumbnail'])
 
 	else:
 		# old style, using Cell.setData

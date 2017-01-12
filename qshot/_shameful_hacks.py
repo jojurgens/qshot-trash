@@ -277,7 +277,7 @@ def checkBoxDelegatePaint(self, painter, option, index, CheckBoxDelegate): # 2.6
 
 	view = self.parent()
 	cbRect, cursorLocalPos, hovering = None, None, None
-		underCursor = view._underCursor['index']
+	underCursor = view._underCursor['index']
 	if underCursor\
 	   and (underCursor.row(),underCursor.column()) == (index.row(),index.column())\
 	   and (option.state & QtGui.QStyle.State_MouseOver):
@@ -347,7 +347,7 @@ def checBox_view_mouseReleaseEvent(self, event, indexes):
 	if hovering:
 		item = indexAt.internalPointer()
 		cell = item.getRowCell(indexAt)
-		if cell._columnConfig.datatype=='bool':
+		if cell and cell._columnConfig.datatype=='bool':
 			print 'CLICKED CHECKBOX'
 			self.CONTROLLER.signal_command.emit(u'save_multiple_sep2014',
 				                                {'after_save_NEW_callback': None,

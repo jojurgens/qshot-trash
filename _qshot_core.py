@@ -264,7 +264,7 @@ class Application(object):
 	def entity_from_path(self, path, errors='strict', caller=''):
 		# maybe all this context stuff belongs in qshot.__init__
 		import qshot.context
-		return qshot.context(path, caller=caller, errors=errors)
+		return qshot.context.context_from_path(path, caller=caller, errors=errors)
 
 	def set_project(self, project):
 		self._log.info(str(project))
