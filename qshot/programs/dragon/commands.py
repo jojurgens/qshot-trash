@@ -57,6 +57,9 @@ def create_xsheets(projectname, seqname, callback=None,
 	   PROJECTDIR/footage/SEQ/xsheets/xsheet_SEQ.dgn/xsheet_SEQ_Take_s002-0
 
 	"""
+	DRY_RUN = False
+	CREATE_DB_RECORD = True
+
 	from qshot.sql.model import Shot
 	import qshot.api.task as api_task
 	query = Shot.query(joinedload=['tasks','sequence'])\
@@ -84,12 +87,12 @@ def create_xsheets(projectname, seqname, callback=None,
 		                                 overwrite = overwrite,
 		                                 callback = callback,
 		                                 backup = backup,
+		                                 dry_run = DRY_RUN,
 		                                 **cut)
 		if xml:
 			created.append(xml)
 
-	# set xsheet task to ready (create if it doesnt exist)
-	print "dont create xsheet task"
+##	# set xsheet task to ready (create if it doesnt exist)
 ##	for s in shots: # s = shots[0]
 ##		xtask = [t for t in s.tasks if t.step=='xsheet']
 ##		if not xtask:
@@ -99,9 +102,19 @@ def create_xsheets(projectname, seqname, callback=None,
 ##				xtask[0].status = 'rdy'
 ##
 ##	Shot.commit()
+
 	print 'Created %i xsheet takes' % len(cutlist)
+
+	_create_xsheet_activity(created, shots[0].sequence,
+	                        dry_run = (DRY_RUN or not CREATE_DB_RECORD))
+
+	if return_created_xsheets:
+		return created
+	else:
+		return paths['xsheet']
+
+def _create_xsheet_activity(created, seq, dry_run=False):
 	from qshot.sql.model import Activity
-	seq = shots[0].sequence
 	activity_data = dict(code = 'Created Xsheets %s/%s' % (seq.projectname, seq.code),
 	                     name = 'Created Xsheets',
 	                     project_id = seq.project_id,
@@ -115,13 +128,9 @@ def create_xsheets(projectname, seqname, callback=None,
 	                     data = map(str, created))
 
 	activity = 	Activity(**activity_data)
-	activity.add_to_session()
-	activity.commit()
-
-	if return_created_xsheets:
-		return created
-	else:
-		return paths['xsheet']
+	if not dry_run:
+		activity.add_to_session()
+		activity.commit()
 
 
 ### 2.3.7
