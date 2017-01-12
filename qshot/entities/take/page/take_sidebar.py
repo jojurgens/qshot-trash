@@ -194,6 +194,13 @@ class Box_Status(sidebar.FilterBox):
 				statuses[i] = 'Shoot Done'
 		return statuses
 
+	# Refactor so that getGuiValues uses get_selected() instead of selectedText(),
+	# since the latter just returns the gui display value, which may be wrong - for example for status
+	def getSelected_2019(self):
+		__TEXT = self.selectedText()
+		return self.get_selected()
+
+
 
 class Box_Layer(sidebar.FilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Layer')

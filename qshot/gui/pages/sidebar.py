@@ -431,7 +431,6 @@ class FilterBox(Box):
 
 		self.listWidget.signal_selectionChanged.connect(self.set_box_dirty)
 
-
 	# same as Box2
 	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
 		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
@@ -445,12 +444,20 @@ class FilterBox(Box):
 		if not self.what:
 			raise RuntimeError('self.what not set on '+str(self))
 		filter_operator = getattr(self, '_filter_operator', 'is')
+
+		if hasattr(self, 'getSelected_2019'):
+			# Refactor so that getGuiValues uses get_selected() instead of
+			# selectedText(), since the latter just returns the gui display value,
+			# which may be wrong - for example for status
+			values = self.getSelected_2019()
+		else:
+			values = self.selectedText()
+
 		return {self.what: {'code': self.what,
 		                    'enabled': True,
 		                    'negate': False,
 		                    'operator': filter_operator,
-		                    'value': self.selectedText()
-		                    }}
+		                    'value': values}}
 
 	def set_box_dirty(self, state=None):
 		self._debug('')
