@@ -442,7 +442,7 @@ class BaseDelegate(GridDelegate):
 		if colConfig.code in rowData:
 			value = rowData[colConfig.code]
 		else:
-			value = 'getCellData2019 fucketi'
+			value = 'col not in rowData'
 
 		if value is None:
 			value_display = ''

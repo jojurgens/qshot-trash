@@ -369,8 +369,10 @@ class AssetListCell(qgrid_data.Cell):
 
 class TagDelegate(qgrid_delegates.HtmlDelegate):
 	_cachedTags = {}
-	#_completerClass = DictionaryCompleter
+##	_parsedTags = {}
+##	_completerClass = DictionaryCompleter
 	_editorClass = Editor2
+
 
 ##	def __init__(self, parent, *args, **kwargs):
 ##		super(TagDelegate, self).__init__(parent, *args, **kwargs)
@@ -378,6 +380,28 @@ class TagDelegate(qgrid_delegates.HtmlDelegate):
 ####
 ######		self.fitteBANG = None
 ######		return
+
+	def getCellData2019(self, index):
+##		tm = time.time()
+		item = index.internalPointer()
+		if item.isGroupingRow:
+			return item, None, None, None, 'item.isGroupingRow#344984'
+
+		rowObject = item.rowObject
+		rowData = rowObject._rowSourceData
+		colConfig = rowObject.LAZY[index.column()]['columnConfig']
+
+
+		if colConfig.code in rowData:
+			value = rowData[colConfig.code]
+			##key = (rowData['entity_type'], rowData['id'], value)
+			##if key in self._cachedTags:
+			##	return self._cachedTags[key]
+			value_display = ', '.join(value.split('#'))
+		else:
+			value = value_display = 'col not in rowData'
+
+		return item, colConfig, rowData, value, value_display
 
 	def createEditor(self, parent, option, index):
 		import qshot.scratch
