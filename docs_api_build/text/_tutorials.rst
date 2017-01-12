@@ -1,10 +1,11 @@
-Sphinx Sux Balls
+Docs
 ========================
 
 
 .. toctree::
-   :maxdepth: 2
+   :maxdepth: 3
 
+   truckertexas.rst
    api.rst
    sql.rst
    model.rst
