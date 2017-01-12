@@ -253,8 +253,10 @@ def get_shots_in_sequences(sequences, versions=False, tasks=False, step='', asse
 
 
 
+
 def add_master_version_to_shot(entities, step='date', inject=False,
                                inject_thumbnail=None, execute_db=False):
+	import qshot.projectpaths.version_path as version_path
 	if inject_thumbnail is None:
 		inject_thumbnail = inject
 	if isinstance(step, basestring) and '{' in step:
@@ -279,9 +281,9 @@ def add_master_version_to_shot(entities, step='date', inject=False,
 			return {}
 
 	PRINT = True
-	tm = time.time()
-	if FLUSH:
-		SESSION.flush()
+##	tm = time.time()
+##	if FLUSH:
+##		SESSION.flush()
 	ids = [s['id'] for s in entities]
 
 
@@ -321,13 +323,22 @@ def add_master_version_to_shot(entities, step='date', inject=False,
 		sqh.print_query(query)
 	tmq = time.time()
 
-	# goddamn refactor, fuck you
-	FUCK_YOU = True
-	if FUCK_YOU:
-		query_str = sqh.format_query(query)
-		versions = sqh.execute(query_str)
-	else:
-		versions = query.all()
+##	# goddamn refactor, fuck you
+##	FUCK_YOU = True
+##	if FUCK_YOU:
+##		query_str = sqh.format_query(query)
+##		versions = sqh.execute(query_str)
+##	else:
+##		versions = query.all()
+
+	query_str = sqh.format_query(query)
+	versions = sqh.execute(query_str)
+	for v in versions:
+		v['project'] = api_project.ProjectCache().get_project(v['project_id'])
+		v['path_proxy']   = version_path.get_path(v)
+		v['path_fullres'] = version_path.get_path(v, fullres=True)
+
+
 	tmq = round(time.time()-tmq, 4)
 	if PRINT:
 		print 'VERSION QUERY  ',tmq
@@ -389,8 +400,8 @@ def add_master_version_to_shot(entities, step='date', inject=False,
 				if v['projectname'] == 'hakkebakke':
 					secondary_sort_key = 'code'
 				for v in shot_versions:
-					# no step, or steps we dont really want. Put them at end of list, so they're
-					# only played if nothing else exists
+					# No step, or steps we don't really want. Put them at end of
+					# list, so they're only played if nothing else exists
 					if v['step'] in (None,'', 'vfx'): # WHAAAAT, sim or vfx
 						by_step.append((-1, v['step'], v[secondary_sort_key], v))
 					else:
@@ -404,13 +415,13 @@ def add_master_version_to_shot(entities, step='date', inject=False,
 				except:
 					print 'ERROR *(#*#*(EJHNDHEDHG'
 
-	if not FUCK_YOU:
-		versions = [v.extract(extract_thumbnails=False) for v in versions]
-	else:
-		# Add Version.errors list entry
-		import qshot.entities.version.model as vmodel
-		for v in versions:
-			v['errors'] = vmodel._extract_error_list(v)
+##	if not FUCK_YOU:
+##	versions = [v.extract(extract_thumbnails=False) for v in versions]
+##	else:
+	# Add Version.errors list entry
+	import qshot.entities.version.model as vmodel
+	for v in versions:
+		v['errors'] = vmodel._extract_error_list(v)
 
 
 ##		elif step == 'status':
@@ -426,7 +437,7 @@ def add_master_version_to_shot(entities, step='date', inject=False,
 
 
 	tme = time.time()
-	#versions = [v.extract(extract_thumbnails=False) for v in versions]
+##	versions = [v.extract(extract_thumbnails=False) for v in versions]
 	tme = round(time.time()-tme, 4)
 	if PRINT:
 		print 'VERSION EXTRACT',tme
