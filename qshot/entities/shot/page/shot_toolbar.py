@@ -56,17 +56,17 @@ class ToolBar(tb3.ToolBar,
 			return
 
 		self.toolbutton = butt = qwidgets.FlatHoverButt(self,
-		                        text = 'Shots ',
+		                        text = 'Shot Commands',
 		                        #icon=qicons.icons.tango_preferences_system.getQIcon())
 		                        icon=qicons.shotgun.Shot.getQIcon())
 		#self.toolbutton = QtGui.QPushButton('Shots ')
 		#self.toolbutton.setIcon(qicons.shotgun.Shot.getQIcon())
-		self.toolbutton.setFixedWidth(85)
+		#self.toolbutton.setFixedWidth(85)
 		self.toolbutton.setStyleSheet('font-weight:bold;text-align:left;')
 		self.mainLayout.addWidget(self.toolbutton)
 
-		if 'qshot-dev' in __file__:
-			self.toolbutton.setStyleSheet(self._buttonMenuStyle)
+##		if 'qshot-dev' in __file__:
+##			self.toolbutton.setStyleSheet(self._buttonMenuStyle)
 
 		self.toolbutton.setMenu(EntityCommandsMenu(self, STOP_MOTION))
 

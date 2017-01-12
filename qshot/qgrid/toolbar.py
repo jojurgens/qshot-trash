@@ -92,6 +92,7 @@ class ViewButtonsController(QtCore.QObject):
 		self.buttonWidget.viewSlider_thumbnails.setVisible(what in ('boxView','cardView'))
 		self.menuRow.viewSlider_thumbnails.setVisible(what in ('boxView','cardView'))
 
+
 	def on_first_show(self):
 		self.menuButton.setActive(self.menuRow.isVisible())
 
@@ -262,7 +263,6 @@ class ViewMenuButton(QtGui.QPushButton):
 			self.setMenu(None)
 			self._hasButtonRow = False
 		elif state is True:
-
 			self.setMenu(self._menu)
 			self.setFlat(False)
 			set_view_icon(self, 'columns-darkbg.png')
@@ -357,9 +357,9 @@ def add_view_buttons(slef, layout,config_page, direction=''):
 		parentLayout.addWidget(butt)
 
 	buttons['setviewLayout_box'].setStyleSheet((
-		'border-left: 1px solid transparent; '
-		'border-right: 1px solid transparent; '
-		'border-radius: 0px;'))
+	    'border-left: 1px solid transparent; '
+	    'border-right: 1px solid transparent; '
+	    'border-radius: 0px;'))
 	buttons['setView_grid'].setChecked(True)
 
 	buttong = QtGui.QButtonGroup(slef)
@@ -371,6 +371,16 @@ def add_view_buttons(slef, layout,config_page, direction=''):
 			'',
 			'border-top-right-radius: 4px;border-bottom-right-radius: 4px;')[i]
 		buttons[butt].setStyleSheet(config_gui.look['stylesheets']['viewButtons'] % radius)
+
+##	buttons['setColumnVisibility'].setText('Columns')
+##	buttons['setColumnVisibility'].setFixedWidth(85)
+##	#buttons['setColumnVisibility'].setFlat(False)
+##	buttons['setColumnVisibility'].setStyleSheet('')
+##
+##	buttons['setGrouping'].setText('Grouping')
+##	buttons['setGrouping'].setFixedWidth(91)
+##	#buttons['setGrouping'].setFlat(False)
+##	buttons['setGrouping'].setStyleSheet('')
 
 	return buttons
 
