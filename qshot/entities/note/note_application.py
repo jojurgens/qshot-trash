@@ -106,8 +106,9 @@ class NoteApplication(_qshot_core.Application):
 		return self.save(**kwargs)
 
 
-	def save(self, id=None, link_type='', link_ids=None,
-	         subject='', content='', status='', step='', type='', author='',
+	def save(self, id=None, link_type=NULL, link_ids=None,
+	         subject=NULL, content=NULL, status=NULL, step=NULL,
+	         type=NULL, author=NULL,
 	         auto_create_tasks = True, all_steps_hack=None):
 		try:
 			self.log.debug(u'App save note: %s/%s' % (subject, id))

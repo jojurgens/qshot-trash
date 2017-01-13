@@ -816,6 +816,13 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		priority   = _DEFERRED(sq.Column(sq.Integer, nullable=True))
 
 
+	@sq.orm.validates('subject','content')
+	def _validate_subject_content(self, key, value):
+		if hasattr(self, '_CHECK_NOTEWIDGET_BUG')\
+			and getattr(self, key) and value in (None,''):
+			raise Exception('pikkefaen')
+		return value + 'x'
+
 	# hm, shouldnt thumbnail be set when setting shots, assets, etc as well?
 	@sq.orm.validates('linked_entity_type', 'step', 'attachment')
 	def _validate_set_thumbnail(self, key, value):
@@ -908,7 +915,7 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 			return
 
 		if not linked_ids:
-			raise Exception('linked')
+			raise Exception('No linked entities found')
 
 		self.tasks = tasks
 		self.step = step

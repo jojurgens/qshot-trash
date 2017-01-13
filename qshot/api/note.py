@@ -229,16 +229,29 @@ def _check_sticky_count(assets, shots, tasks, error_callback=None):
 
 
 def set_step(notes, step, commit=True):
+	import qshot._config.step
+	m.Note._CHECK_NOTEWIDGET_BUG = True
 	if not isinstance(notes, (list, tuple)):
 		notes = [notes]
 	notes = base.resolve('Note', notes)
-	if step and not isinstance(step, basestring):
-		step = step['code']
+	if step:
+		if isinstance(step, basestring):
+			pass
+		elif isinstance(step, qshot._config.step.Step):
+			step = step.code
+		elif isinstance(step, dict):
+			step = step['code']
+		else:
+			del(m.Note._CHECK_NOTEWIDGET_BUG)
+			raise TypeError('step is instance of %s' % str(type(step)).split("'")[1])
 	for note in notes:
+		if note.subject in ('anim','light','comp',):
+			raise Exception('step')
 		if note.step != step:
 			note.set_task_step(step)
 	if commit:
 		note.commit()
+	del(m.Note._CHECK_NOTEWIDGET_BUG)
 	return note
 
 
