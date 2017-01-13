@@ -10,14 +10,11 @@ import qshot.qt.qthelpers as qth
 import qshot.entities.user.find as user_find
 import qshot.icons2 as qicons
 import qshot.entities.note as _note
+import qshot.entities.note.__init__ as note_init
 from qshot.entities.note.page.note_cell import _ICONS2
 
 from qshot.loggers import get_logname, register_logger
-_LOGNAME = get_logname(__file__)
-
-##import qshot.entities.note.__init__ as note_init
-##_LOGNAME = note_init.get_logname(__file__)
-##from qshot.loggers import register_logger
+_LOGNAME = note_init.get_logname(__file__)
 
 import qshot.config as CONFIG
 DELETE_ATTACHMENT_BUTTON = True

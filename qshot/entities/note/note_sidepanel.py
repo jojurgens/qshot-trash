@@ -469,7 +469,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 
 	def _grid_on_load_callback_hack(self, closed_notes_count):
-		self.log.debug('')
+		self.log.debug2('')
 		if hasattr(self, 'show_closed_notes_checkBox'):
 			# closed notes checkBox is not visible in Note page's panel
 			self.show_closed_notes_checkBox.setText(

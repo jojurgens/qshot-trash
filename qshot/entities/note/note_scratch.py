@@ -5,7 +5,7 @@ import qshot.icons2 as qicons
 
 
 def set_step(self, note, step):
-	self.log.debug(step)
+	self.log.debug('Set step: %s' % step)
 	import qshot.api.note as note_api
 	note_api.set_step(note, step)
 	self.signal_request_reload.emit(note['id'])
@@ -16,9 +16,6 @@ def set_step_multi(menu, notes, step):
 	import qshot.api.note as note_api
 	note_api.set_step(notes, step)
 	menu.signal_entitymenu_saved.emit(notes)
-
-
-
 
 
 def _set_step_button_icon(self, steps, current_step):

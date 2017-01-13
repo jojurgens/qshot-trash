@@ -319,11 +319,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.log.debug('')
 		if self.JUST_SHUT_THE_FUCK_UP:
 			return
-		__isCreating = self.isCreating()
-		__isEditing = self.isEditing()
-		__isCreating = self.isCreating()
-		__isEditing = self.isEditing()
 		if self.isCreating() or self.isEditing():
+			self.isCreating() # debug
+			self.isEditing() # debug
+##			self.log.debug('isCreating:%s, isEditing:%s' % (__isCreating, __isEditing))
 			reply = QtGui.QMessageBox.question(self,
 						                       'Unsaved changes',
 						                       'Do you want to save your current note?',

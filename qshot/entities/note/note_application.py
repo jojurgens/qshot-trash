@@ -1,6 +1,7 @@
 import time
 import warnings
 import qshot
+NULL = qshot.NULL
 import _qshot_core
 import qshot.application
 from qshot import Path
@@ -21,7 +22,7 @@ class NoteContext(_qshot_core.Context):
 	log = register_logger(_LOGNAME+'NoteContext')
 
 	def __init__(self, entity, notes=None, current_note=None, app=None):
-		self.log.debug(str(entity))
+		self.log.debug(repr(entity))
 		super(NoteContext, self).__init__(entity, entity['project'])
 		self._notes = notes
 		self.current_note = None

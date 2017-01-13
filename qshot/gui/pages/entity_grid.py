@@ -56,7 +56,7 @@ class Grid(entity_grid_inject.GridInject,
 		self.ENTITY_LIST2 = []
 		self.RECEIVED = []
 		self._current_filters = qshot.NO_VALUE
-		self._selected_rows = None
+		self._selected_rows = []
 
 
 	def add_view(self):
@@ -458,8 +458,9 @@ class Grid(entity_grid_inject.GridInject,
 
 	def _afterLoad(self, entitylist=None, inject=False, LOAD_ID=None,
 	               emit_selection_changed=False, caller='?'):
-		self.__critical('%s._afterLoad() - %s entities; called from %s' \
-				        % (self.__class__.__name__, len(entitylist), caller))
+		msg = ('%s._afterLoad() - %s entities; inject=%s, select rows=%s, called from %s' \
+		       % (self.__class__.__name__, len(entitylist), inject, len(self._selected_rows)!=0, caller))
+		self.__info(msg)
 		self.view2().setEnabled(True)
 
 		# debugarooni
@@ -482,6 +483,7 @@ class Grid(entity_grid_inject.GridInject,
 
 				if not hasattr(self.DADDY, 'page_type'):
 					print 'filthy monkey bug'
+
 				elif self.DADDY.page_type=='Take'\
 				   and hasattr(self.DADDY, 'HACKSHIT_EntityTab'):
 					# Fix Knut's load Qtake bug - entity_lists not cleared in all places
@@ -508,14 +510,14 @@ class Grid(entity_grid_inject.GridInject,
 					self.ENTITY_LIST2 = self.CONTROLLER.DATA.sourceData
 				return
 
-
 		tm = time.time()
 		if inject and self.ENTITY_LIST2:
 			self.ENTITY_LIST2.extend(entitylist)
 		else:
 			self.ENTITY_LIST2 = entitylist
+
 		tm, xx, message = self._print_timing2('1 - Grid._afterLoad - update entity_list', tm)
-		self.__info(message)
+		self.__debug(message)
 
 		# ======================================================================
 		# UPDATE VIEW data
@@ -554,7 +556,7 @@ class Grid(entity_grid_inject.GridInject,
 
 		tm,xx,message = self._print_timing2('5 - Grid._afterLoad - LOADED %s %s'\
 		                                    %(len(entitylist), self.page_type.lower()), tm)
-		self.__info(message)
+		self.__debug(message)
 
 		if SPLASH.VISIBLE:
 			SPLASH.showMessage('Loaded data', True)
