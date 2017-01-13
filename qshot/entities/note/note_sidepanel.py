@@ -77,7 +77,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 	def __LOAD(): pass
 
-	def load(self, context):
+	def load(self, context, creating_new_note=False):
 		self.log.info('LOAD %s' % context)
 
 		# Check visibility state of panel. If it's been hidden because
@@ -116,7 +116,10 @@ class NoteWidget(note_widgets._NoteWidget):
 		notes = context.notes()
 		if notes:
 			if context.current_note:
-				self.GRID.load_notes(notes, selectRows=[context.current_note['id']])
+				if creating_new_note:
+					self.GRID.load_notes(notes, selectDefaultRow=True)
+				else:
+					self.GRID.load_notes(notes, selectRows=[context.current_note['id']])
 			else:
 				self.GRID.load_notes(notes)
 		else:
@@ -597,7 +600,11 @@ class NoteGrid(grid.Grid):
 ##		# this will emit the signal that will then clear the grid
 ##		# when grouping is on. Obscure shit
 		isGrouping = view.CONTROLLER.gridConfig['grouping_NEW_CONFIG'] is not None
-		view.selectRows([rows[-1]], blockSignals=isGrouping)
+		if len(rows) > 1:
+			view.selectRows([rows[-1]], blockSignals=isGrouping)
+			scroll = view.verticalScrollBar()
+			view.verticalScrollBar().setValue(scroll.maximum())
+			scroll.height()
 		return rows[-1]
 
 	def onShitClicked(self, event):

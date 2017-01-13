@@ -599,6 +599,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	              set_focus_to_grid = None,
 	              set_focus_to_new_note = True):
 		self.log.debug('')
+		self.JUST_SHUT_THE_FUCK_UP = True
 ##		import qshot.sql.model as m # lazy import
 ##		DEBUG = []
 ##		DEBUG_LOCALS = locals()
@@ -666,7 +667,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				data['type'] = 'todo'
 
 			self.setUpdatesEnabled(False)
-			self.JUST_SHUT_THE_FUCK_UP = True
 
 			self.log.debug('Call NoteApp.save - creating new note')
 			note = self.NoteApp.save(auto_create_tasks=True,
@@ -734,7 +734,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##				self.signal_request_parentgrid_reload.emit(note.id)
 ##			else:
 		self.DADDY.newNoteBox.reset()
-		self.DADDY.GRID.load_notes(current_notes, selectRows=[note.id])
+		#self.DADDY.GRID.load_notes(current_notes, selectRows=[note.id])
 ##		if not self.JUST_SHUT_THE_FUCK_UP:
 ##			self.DADDY.GRID.select_rows_by_id([note.id])
 

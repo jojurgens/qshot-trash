@@ -83,7 +83,9 @@ class NoteApplication(_qshot_core.Application):
 ##		self.context.linked_type = self.context.entity_type
 
 		if self.window:
-			self.window.load(self.context)
+			#self.window.edit_area.JUST_SHUT_THE_FUCK_UP = True
+			self.window.load(self.context, creating_new_note=creating_new_note)
+			#self.window.edit_area.JUST_SHUT_THE_FUCK_UP = False
 		print self.context
 		return self.context
 
@@ -122,7 +124,7 @@ class NoteApplication(_qshot_core.Application):
 					subject = subject[len(firstword)+1:].strip()
 			return subject
 
-		creating_new = id is not None
+		creating_new = id is None
 		loc = locals()
 		args = dict((x, loc[x]) for x in loc
 		            if x not in ('creating_new','self', 'id', 'link_type', 'all_steps_hack', 'loc',
@@ -143,7 +145,8 @@ class NoteApplication(_qshot_core.Application):
 			note.commit()
 			self.log.debug('SqlAlchemy updated note')
 
-		self.set_context(self.context.entity, note.extract())
+		self.set_context(self.context.entity, note.extract(),
+		                 creating_new_note=creating_new)
 		return note
 
 
