@@ -1,5 +1,5 @@
 2.6.5
-2.6.5n
+2.6.5o
 doc:2.6.5c
 released:2016-11-07
 version_check:2.6.5-beta25
@@ -10,6 +10,7 @@ version_check:2.6.5-beta25
 ========
 
 **Hotfixes:*
+* Knerten q066.0 playback fps hack
 * QUICKTIME: Submit solan3 animatic quicktimes
 * DRAGON: Updated xsheet extract dialogue for solan3
 * Rv playback skip_omit
