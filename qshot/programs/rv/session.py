@@ -272,12 +272,6 @@ def _do_cut(cut, options, i, rvio=False):
 	_debug_cut_source5 = cut['source']
 
 
-	if 'kongsberg' in cut['source'].lower()\
-	   or 'olsenbanden' in cut['source'].lower():
-		cut['fps'] = 25
-	elif cut['fps'] is None:
-		cut['fps'] = 24 # wasnt this supposed to have been fixed
-
 
 
 ##	if IS_HAKKE_MOVIE or not cut['audio'] or cut['audio'].endswith('-1'):
