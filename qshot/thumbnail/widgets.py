@@ -146,6 +146,7 @@ class FilmStripButton(QtGui.QPushButton, FilmStrip):
 		self._lastWidth = None
 		self._lastHeight = None
 		self.__showQuicktimeIcon = False
+		self.delegateConfig = {'thumbnailRatio': 1.7777}
 
 		super(FilmStripButton, self).__init__(None)
 		self.setMouseTracking(True)

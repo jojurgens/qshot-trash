@@ -951,10 +951,20 @@ class Form(_FormBase):
 	__debug2 = register_logger(_LOGNAME+'.Form').warn
 
 	def _setupUi(self):
-##		for thing in ('clear','same','reject','missing'):
-##			widget = getattr(self.gui, 'breakdown_'+thing, None)
-##			if widget:
-##				widget.setVisible(False)
+		# Do this in ui to toggle sides:
+		#
+		## self.verticalLayout_24.addWidget(self.left_scrollArea)
+		## +self.horizontalLayout_8.addWidget(self.mainFrame_left)
+		## self.mainFrame_right = QtGui.QWidget(self.scrollAreaWidgetContents_3)
+
+		## # jj
+		## self.horizontalLayout_8.addWidget(self.mainFrame_right)
+		## self.horizontalLayout_8.addWidget(self.mainFrame_left)
+
+		for thing in ('clear','same','reject','missing'):
+			widget = getattr(self.gui, 'breakdown_'+thing, None)
+			if widget:
+				widget.setVisible(False)
 
 		self.gui.f_title.setFocus()
 		self.clear()

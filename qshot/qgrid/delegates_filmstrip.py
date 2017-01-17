@@ -108,7 +108,7 @@ if 1:
 		# 2.6.6 g.filmstrip
 		thumbnailRatio = self.delegateConfig.get('thumbnailRatio', 1.7777)
 
-		if rowSourceData['entity_type'] == 'Assetfile' and is_filmstrip:
+		if index and rowSourceData['entity_type'] == 'Assetfile' and is_filmstrip:
 			thumbnailRatio = 1.7777
 		# /2.6.6 g.filmstrip
 
@@ -123,7 +123,7 @@ if 1:
 			# standard grid view
 			if self.isUnderCursor(index) and filmstrip:
 				# 2.6.6 g.filmstrip
-				if rowSourceData['entity_type'] == 'Assetfile':
+				if index and rowSourceData['entity_type'] == 'Assetfile':
 					imageHeight = rectWidth / thumbnailRatio
 				else:
 					# /2.6.6 g.filmstrip
@@ -172,7 +172,7 @@ if 1:
 					centerImageOffset = 0
 
 			# 2.6.6 g.filmstrip
-			if rowSourceData['entity_type'] == 'Assetfile' and is_filmstrip:
+			if index and rowSourceData['entity_type'] == 'Assetfile' and is_filmstrip:
 				##if VIEW_TYPE in ('cardView', 'boxView'):
 				##	pixmap_y = (RECT.height() - imageHeight) / 2
 				##else:
@@ -187,7 +187,8 @@ if 1:
 				                    w - borderX2, h)
 ##			else:
 			# 2.6.6 g.filmstrip
-			if rowSourceData['entity_type'] == 'Assetfile' \
+			if index \
+			   and rowSourceData['entity_type'] == 'Assetfile' \
 			   and rowSourceData['format'] == 'movie' \
 			   and not is_filmstrip:
 				# todo> investigate Gallery image ratio and silly borders more
@@ -220,7 +221,7 @@ if 1:
 			draw_filmstrip_data(self, painter, x, y, locals().copy())
 
 		# temp inline hack - show overlay icon
-		if rowSourceData and rowSourceData['entity_type']=='Assetfile' and VIEW_TYPE=='boxView':
+		if index and rowSourceData['entity_type']=='Assetfile' and VIEW_TYPE=='boxView':
 			_paintGalleryIcons(self, index, cell, painter, w, x, y, borderX1, borderY)
 
 			if showQuicktimeIcon:
