@@ -237,7 +237,7 @@ def retire_shot(rec, commit=True):
 	if commit:
 		rec.commit()
 
-def purge_shots(shots, purgeproject='hakkebakke_purgatory'):
+def purge_shots(shots, purgeproject='solan3_purgatory'):
 	purgeproject = resolve_entity('Project', purgeproject)
 	shots = resolve('Shot', shots, joinedload=['versions','tasks','sequence'])
 	purgeseqs = dict((q.code, q) for q in purgeproject.sequences)
@@ -249,6 +249,7 @@ def purge_shots(shots, purgeproject='hakkebakke_purgatory'):
 		else:
 			purgeseq = m.Sequence(shot.seqname, project=purgeproject)
 			purgeseq.add_to_session()
+			purgeseqs[shot.seqname] = purgeseq
 
 		shot.sequence = purgeseq
 		shot.project = purgeproject
