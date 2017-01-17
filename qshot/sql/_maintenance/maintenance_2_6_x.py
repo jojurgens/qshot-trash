@@ -43,6 +43,8 @@ def solan_puppet_count():
 	#connection.commit()
 	print 'done puppy'
 
+if __name__=='__main__':
+	solan_puppet_count()
 
 ##def take_seqname(projectname):
 ##	takes = m.Take.find(m.Take.projectname==projectname, joinedload=['sequence','shots'])
@@ -53,7 +55,7 @@ def solan_puppet_count():
 ##					print 'NO SHOT', t, t.seqname
 ##				elif t.shots[0].code[:6] != t.seqname:
 ##					print 'FUCK',t, t.seqname
-##				else:	
+##				else:
 ##					print '%s.seqname=%s' % (t, t.shots[0].seqname)
 ##		elif t.seqname != t.sequence.code:
 ##			print t, t.seqname, t.sequence

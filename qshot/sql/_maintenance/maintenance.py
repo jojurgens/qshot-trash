@@ -850,6 +850,12 @@ def version_set_shotseqname(projectname, events=False):
 	                    joinedload=['versions'])
 	for s in shots:
 		for v in s.versions:
+			# faen!
+			if projectname=='solan3' and v.step=='animatic':
+				if 'animatic4' in v.path_base:
+					v.layer = 'animatic4'
+					v.name = 'animatic4'
+					v.code = v.shotname + '_animatic4'
 			if v.seqname != s.seqname:# or s.code!=v.shotname:
 				#print "UPDATE Version SET seqname='%s' where id=%i;" % (s.seqname, v.id)
 				print "Version.seqname: %s - '%s' > '%s'" % (v.code, v.seqname, s.seqname)
@@ -862,11 +868,6 @@ def version_set_shotseqname(projectname, events=False):
 				#print "UPDATE Version SET projectname='%s' where id=%i;" % (s.projectname, v.id)
 				print "Version.projectname: %s - '%s' > '%s'" % (v.code, v.projectname, s.projectname)
 				v.projectname = s.projectname
-			# faen!
-			##if projectname=='solan3' and v.step=='animatic':
-			##	v.code = v.shotname + '_animatic3'
-			##	v.name = 'animatic3'
-			##	v.layer = 'animatic3'
 
 	m.Shot.commit()
 	qshot.sql.events.NO_EVENTS2 = False
@@ -1062,7 +1063,7 @@ def _update_declarative(changes, entity_type, columns, result, commit, events):
 ##print [r._thumbnail for r in result['records']]
 
 if __name__=='__main__':
-	1
+	version_set_shotseqname('solan3')
 	#version_set_shotseqname('solan3')
 	#for prj in ('elias','hakkebakke'):
 	#	cleanup_task_users(prj)

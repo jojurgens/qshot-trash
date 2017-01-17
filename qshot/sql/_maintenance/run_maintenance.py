@@ -139,7 +139,7 @@ if __name__=='__main__':
 		import maintenance_files
 		maintenance_files.set_shot_thumbnail('elias')
 
-		
+
 
 	#if 'cleanup_files' in what or what==['all']:
 	#	LOG('cleanup_files')
@@ -171,9 +171,20 @@ if __name__=='__main__':
 
 
 
-##	if 'refresh_takes_in_progress' in what:
-##		import qshot.apps.sm_footage.refresh_take_data as refresh
-##		refresh.refresh_takes_in_progress(True);
+	if 'refresh_takes_in_progress' in what:
+		import qshot.sm.footage.refresh_take_data as refresh
+		###import qshot.apps.sm_footage.refresh_take_data as refresh
+		refresh.refresh_takes('solan3', ignore_task_status=True);
+
+##		import qshot.programs.dragon.scan_scene as scan
+##		errors = []
+##		results = []
+##		for t in self.selected:
+##			if 1:
+##				result = scan.scan_takedir(t.sourcedata,
+##				                           return_refactor = True,
+##				                           force = force,
+##				                           refresh_thumbnail=['maybe',True][force])
 
 	if what!=['all']:
 		LOG(' - %s' % round(time.time()-TM, 3))
