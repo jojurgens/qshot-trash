@@ -39,7 +39,7 @@ def LOG(text):
 ##	task_set_note_count() # slow but important
 
 COMMANDS = [
-    #'refresh_takes_in_progress',
+    'refresh_takes_in_progress',
     'find_dupe_tasks',
     'cleanup_projectname',
 
@@ -155,7 +155,7 @@ if __name__=='__main__':
 	#	dates.main()
 
 	#if 'sm_set_hakke_shoot_week' in what or what==['all']:
-	#	maint.sm_set_hakke_shoot_week()
+	#	maint.sm_set_hakke_shoot_'week()
 
 	#if 'set_main_take' in what or what==['all']:
 	#	LOG('set_main_take')

@@ -390,7 +390,7 @@ def set_take_status(take, status, shot=None, widget=None):
 				shoot_task[0].status = status
 				changed_shot = True
 
-	take.status = status
+	take.status = status # todo 2017-01: Should we have a warning here if trying to set none-final when task is final?
 
 	if widget and status=='apr':# and take.layer.startswith('anim'):
 ##		from qshot.qt import QtGui

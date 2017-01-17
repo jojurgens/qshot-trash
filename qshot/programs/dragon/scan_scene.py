@@ -69,7 +69,8 @@ def scan_takedir(takedata,
 	vrb, st = verbosity, start_time
 	del(verbosity, start_time)
 
-	# CREATE TAKE if needed
+	# CREATE TAKE if needed. This must be done when this function is called by QTake.
+	# Of course it's bloody stupid to have that functionality here (2017-01)
 	if database_records:
 		project, shot, TAKE = (database_records['project'],
 		                       database_records['shot'],
@@ -85,7 +86,7 @@ def scan_takedir(takedata,
 		print '    scan_takedir: resolve', round(time.time()-tm, 3)
 
 	if not TAKE.id:
-		# take is being created so set machine name. Should happen elsewhere?
+		# Take is being created so set machine name. Should happen elsewhere?
 		import socket
 		TAKE.local_shoot = local_shoot
 		TAKE.machine = socket.gethostname()
@@ -106,10 +107,9 @@ def scan_takedir(takedata,
 	            #exposure_num = takedata['exposure_num']
 	            )
 
-
 	# read various camera related data from the take.xml file
 	tm = time.time()
-	# add info from take.xml to DATA (refactor s it just returns data)
+	# Add info from take.xml to DATA (todo 2017-01: refactor so it just returns data)
 	_cut = _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=local_shoot)
 	length_xsheet = DATA.get('length_xsheet')
 	length_take_before_scan = TAKE.length_real
@@ -128,7 +128,7 @@ def scan_takedir(takedata,
 	exposure_dir = paths['exposure_dir']
 	tm = time.time()
 	if exposure_dir.exists():
-		files_fullres = exposure_dir.listdir('*.jpg')
+		files_fullres = exposure_dir.listdir('*.jpg') # calling it `files_fullres` and then looking for jpgs is silly
 
 		# Check for raw frames if no jpg files found
 		if not files_fullres:
@@ -141,6 +141,9 @@ def scan_takedir(takedata,
 			return {'take': TAKE,
 			        'result': 'missing_folder'}
 		return None
+
+##	if not TAKE.length_real and not files_fullres:
+##      return jabba jabba
 
 	if TAKE.length_real and not files_fullres:
 		# Maybe take has beeen moved to serer, but Take.moved is still False
@@ -187,10 +190,10 @@ def scan_takedir(takedata,
 				except:
 					DATA['status'] = status
 	try:
-		# set shoot week if shooting has started for real
+		# Set shoot week if shooting has started for real - TODO: Update this for Solan
 		if shot.shoot_week in (0,666,None)\
 	       and TAKE.status not in (None,'','wtg','rdy','Planned', 'planned','omt'):
-			import qshot.apps.sm_schedule.schedule_weeks_hakkebakke as weeks
+			import qshot.apps.sm_schedule.schedule_weeks_solan3 as weeks
 			shot.shoot_week = weeks.CURRENT_WEEK
 	except:
 		shot
@@ -207,7 +210,7 @@ def scan_takedir(takedata,
 
 	# cheap fix for setting main take 2016-05-31
 	set_take_main(TAKE)
-	TAKE.commit()
+##	TAKE.commit()
 ##	_log1(2, u'Committed take '+repr(TAKE), vrb, st)
 ##	_log1(1, 'length full/real: %s/%s' % (TAKE.length_full,TAKE.length_real), vrb, st)
 
@@ -232,6 +235,8 @@ def scan_takedir(takedata,
 					print 'ERROR maybe refresh thumbnails', err
 			#print '#4 refresh_thumbnail', refresh_thumbnail
 			#fitteprosessen(refresh_thumbnail, shot, st, project, vrb, TAKE, thumbnail_subprocess)
+	else:
+		TAKE.commit()
 
 	qshot.sql.events.NO_EVENTS2 = no_events
 	if return_refactor:
@@ -286,7 +291,7 @@ def set_take_main(take):
 		if value=='anim1' and not self.main:
 			self.main = True
 		return value
-	"""
+	"""#2017-01 Get, not set
 	if not isinstance(take, m.Take):
 		raise TypeError("'take' must be an SqlAlchemy instance")
 	if not any([t.main for t in take.shots[0].takes]):
@@ -418,6 +423,7 @@ def __qshot_30_set_shoot_week(shot, TAKE):
 
 def _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=None):
 	# todo: Which camera to read
+	# todo: 2017-01 get, not set
 	# this is getting both take record and take dict
 	_log1(2, 'Reading take.xml data: '%TAKE, vrb, st)
 
