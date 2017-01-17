@@ -66,7 +66,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		if is_shot:
 			editMenu = self.addActions_editShot()
 			editMenu.addSeparator()
-			if self.selectedEntities()[0]['projectname'] == 'hakkebakke':
+			if self.selectedEntities()[0]['projectname'] == 'solan3':
 				makeAction(editMenu, "Move to Purgatory",
 					       self.purge,
 					       qicons2.actions.kill,

@@ -321,9 +321,20 @@ def _set_fps(cut, rv_options):
 		try:
 			cut['fps'] = cut['_entity']['project']['fps']
 		except:
-			cut['fps'] = rv_options.get('outfps', 24)
-	if cut['fps'] == 0:
-		cut['fps'] = 25
+			cut['fps'] = rv_options.get('outfps', qshot.constants.FPS_DEFAULT)
+	if not cut['fps']:
+		cut['fps'] = qshot.constants.FPS_25
+
+	if cut['fps']==24 \
+	 and ('kongsberg' in cut['source'].lower()\
+	      or 'olsenbanden' in cut['source'].lower()):
+		cut['fps'] = qshot.constants.FPS_25
+
+	# GODDAMN Knerten FPS PROBLEM
+	if 'knerten4' in cut['source'].lower() \
+	   and 'q066.0' in cut['source'].lower():
+		print 'KNERTEN FPS HELL'
+		cut['fps'] = qshot.constants.FPS_24
 
 
 def _set_handles(shot, version, options,

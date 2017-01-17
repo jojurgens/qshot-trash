@@ -721,6 +721,16 @@ def PRINT(text, error_text='', flush=False):
 			print('Print error: ' + repr(err))
 
 
+# CONSTANTS
+class _Constants:
+	# The following may seem pointless, but it's to make it easier to search through
+	# 100 000 lines of code to find places where the framerate is set explicitely
+	FPS_DEFAULT = 24
+	FPS_24 = 24
+	FPS_25 = 25
+	FPS_30 = 30
+constants = _Constants()
+
 
 if __name__=='__main__':
 	print get_environment()['text']
@@ -732,3 +742,5 @@ if __name__=='__main__':
 ##	print qshot.LoggedInUser.user
 ####	print qshot.LoggedInUser.name
 ####	print qshot.LoggedInUser.user
+
+

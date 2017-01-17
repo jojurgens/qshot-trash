@@ -148,7 +148,7 @@ This can NOT be undone!"""[1:]
 
 #--------------------------------------------------
 purge_shot = """
-Move the selected shots to the 'Hakke Deleted Shots'
+Move the selected shots to the 'Solan3 Purgatory'
 project. This can only be undone with great difficulty
 and a lot of swearing, so be careful."""[1:]
 

@@ -9,6 +9,7 @@ released:2016-11-07
 ========
 
 **Hotfixes:*
+* Knerten q066.0 playback fps hack
 * QUICKTIME: Submit solan3 animatic quicktimes
 * DRAGON: Updated xsheet extract dialogue for solan3
 * Rv playback skip_omit
