@@ -2958,7 +2958,7 @@ p, li { white-space: pre-wrap; }
                   <string>Filmstrip thumbnail. Drag mouse horizontally to &quot;scrub&quot; the shot. Click to see the Quicktime</string>
                  </property>
                  <property name="styleSheet">
-                  <string notr="true">background-color: rgb(60, 66, 66);</string>
+                  <string notr="true">background-color: rgb(66, 66, 66);</string>
                  </property>
                  <property name="frameShape">
                   <enum>QFrame::NoFrame</enum>
