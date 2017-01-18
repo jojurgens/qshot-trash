@@ -33,13 +33,20 @@ def move(projectname, seqname, shotname):
 	                                  local_shoot=False)
 	local_dir = local_paths['scene_dir']
 
+# We're not saving any log - already have it in Qube, but maybe we should
 ##	if ROBOCOPY_LOGGING:
 ##		log = servr_paths['scene_dir'] / 'robocopy.txt'
 ##		if not log.exists():
 ##			log.mkfile()
 ##		log =  #  /M /LOG+:{log}
 
-	move = '/M'
+	"""
+	/E Include subdirectories
+	/R:0 No retries
+	/W:10 Wait time between retries (redundant when R:0)
+	/NP - Dont show detailed progress
+	"""
+	#move = '/M'
 	command = 'Robocopy  "{local_dir}" "{servr_dir}" /E /R:0 /W:10 /NP'\
 	    .format(local_dir = local_dir,
 	            servr_dir = servr_paths['scene_dir'])
@@ -90,7 +97,8 @@ def submit_move_job(projectname, shotname):
 	        'groups':        'sm',
 		    'reservations':  'host.processors=1+,global.olof_palme=2',
 		    'package' : {
-		        'cmdline':   '%s %s %s' % (this_file, projectname, shotname),
+		        'cmdline':   '%s %s %s' % (this_file.replace('qshot-dev','qshot'),
+	                                       projectname, shotname),
 		        'prototype': 'cmdrange',
 	            'qshot':     qshot.__detailed_version__,
 	            'submitted_from': this_file + ' (03jkd02'}
