@@ -13,6 +13,7 @@ if __name__=='__main__':
 	from qshot.api.find import fancyfind, m
 	shots = fancyfind('Shot',
 	                  projectname='solan3',
+	                  seqname='q009.0',
 ##		              dialogue==''None,
 		              linked = {
 		                  'Task': {'conditions': [
