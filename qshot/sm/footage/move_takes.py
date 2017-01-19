@@ -123,7 +123,9 @@ def beyond_compare(projectname, seqname, shotname, machine):
 	servr_dir = servr_paths['scene_dir'].replace('G:','W:')
 	exe = r"C:\Program Files (x86)\Beyond Compare 4\BComp.exe"
 	if not Path(exe).exists():
-		exe = r"C:\Program Files\Beyond Compare 4\BComp.exe"
+		exe = r"C:\Program Files\Beyond Compare 3\BComp.exe"
+	if not Path(exe).exists():
+		exe = r"C:\Program Files (x86)\Beyond Compare 3\BCompare.exe"
 	if not Path(exe).exists():
 		raise OSError(exe)
 	command = r'"{exe}" "{local_dir}" "{servr_dir}"'.format(**locals())
