@@ -272,10 +272,16 @@ def get_paths(projectname = '',
 	args['xml']            = args['take_dir'] + '/take.xml'
 
 	# hack haha
-	args['nuke_denoise_template'] = "G:/hakkebakke/footage/templates/hakkebakke_denoise_template_J_OPS_v002.nk"
-	args['nuke_denoise_template_5k'] = "G:/hakkebakke/footage/templates/hakkebakke_denoise_template_J_OPS_5k_v001.nk"
-	args['nuke_cleanup_template'] = "G:/hakkebakke/footage/templates/hakkebakke_cleanup_template_v001.nk"
-	args['nuke_comp_template']    = "G:/hakkebakke/footage/templates/hakkebakke_comp_template_v001.nk"
+	if projectname=='hakkebakke':
+		args['nuke_denoise_template']    = "G:/hakkebakke/footage/templates/hakkebakke_denoise_template_J_OPS_v002.nk"
+		args['nuke_denoise_template_5k'] = "G:/hakkebakke/footage/templates/hakkebakke_denoise_template_J_OPS_5k_v001.nk"
+		args['nuke_cleanup_template']    = "G:/hakkebakke/footage/templates/hakkebakke_cleanup_template_v001.nk"
+		args['nuke_comp_template']       = "G:/hakkebakke/footage/templates/hakkebakke_comp_template_v001.nk"
+	else:
+		args['nuke_denoise_template']    = "G:/solan3/footage/templates/solan3_denoise_template_J_OPS_v002.nk"
+		args['nuke_denoise_template_5k'] = "G:/solan3/footage/templates/solan3_denoise_template_J_OPS_5k_v001.nk"
+		args['nuke_cleanup_template']    = "G:/solan3/footage/templates/solan3_cleanup_template_v001.nk"
+		args['nuke_comp_template']       = "G:/solan3/footage/templates/solan3_comp_template_v001.nk"
 
 	for k,v in args.items():
 		if isinstance(v, basestring) and '.dgn' in v and 'G:' in v:
