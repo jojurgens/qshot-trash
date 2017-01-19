@@ -92,6 +92,17 @@ Qc = QtCore
 QT_VERSION = QtGui.QT_VERSION
 PYSIDE_QSETTINGS = True
 
+# Todo: Assert version info is correct
+"""
+from PyQt4.QtCore import QT_VERSION_STR
+from PyQt4.pyqtconfig import Configuration
+
+print("Qt version:", QT_VERSION_STR)
+cfg = Configuration()
+print("SIP version:", cfg.sip_version_str)
+print("PyQt version:", cfg.pyqt_version_str)
+"""
+
 if QtCore.PYSIDE:
 	PYSIDE = True
 	import PySide as PyQt_or_PySide

@@ -298,30 +298,30 @@ def get_environment(sys_path=True):
 	#tdelta = dt.datetime.now() - _SESSION['started']
 	from qshot.lib.helpers import time_ago
 
-	data = dict(qshot_version_string = version1,
+	data = dict(#qshot_version_string = version1,
 	            qscripts_version      = qshot.__qscripts_version__,
-	            released              = qshot.__release_date__,
+	            ##released              = qshot.__release_date__,
 	            started               = _SESSION['started'],
 	            uptime                = (dt.datetime.now() - _SESSION['started']).seconds,
 	            uptime_pretty         = time_ago(_SESSION['started'], suffix=''),
-	            qshot_version_details = version2,
+	            qshot_version         = version2,
 	            #error_log             = ERROR_LOG,
 	            sqlalchemy_version    = sqlalchemy.__version__,
-	            pysideqt_version      = qshot.qt.__version__[0],
-	            qt_version            = qshot.qt.__version__[1],
+	            qt_version            = '{0} {1}/{2}'.format(*qshot.qt.__version__),
+	            #qt_version            = qshot.qt.__version__[2],
 	            python_version        = sys.version,
 	            qshot_path            = os.path.dirname(str(qshot).split("'")[3]),
 	            pyqt_path             = qshot.qt.__file_original__,
 	            mysqldb_path          = os.path.dirname(str(MySQLdb).split("'")[3]),
 	            sqlalchemy_path       = os.path.dirname(str(sqlalchemy).split("'")[3]),
-	            #env = env,
+	            ##env = env,
 	            syspath               = syspath,
 	            syspath2              = syspath2,
-	            #session_id            = _SESSION['id'],
+	            ##session_id            = _SESSION['id'],
 	            mysql_host            = database_config.mysql_hostname,
-	            #connection_id         = SESSION._CONNECTION_ID,
+	            ##connection_id         = SESSION._CONNECTION_ID,
 	            hostname              = _SESSION['hostname'],
-	            #rollbar               = qshot.ROLLBAR,
+	            ##rollbar               = qshot.ROLLBAR,
 	            username              = qshot.USERNAME)
 ##	if EVENTLOG_SESSION:
 ##		data['eventlog_connection_id'] = EVENTLOG_SESSION._CONNECTION_ID
@@ -330,9 +330,7 @@ def get_environment(sys_path=True):
 
 	#'Error Log: {error_log}\n'
 	#'Rollbar: {rollbar}\n'
-	message = ('qshot {qshot_version_string} ({qscripts_version})\n'
-	           '{qshot_version_details}\n'
-	           'Released: {released}\n'
+	message = ('qshot {qshot_version} ({qscripts_version})\n'
 	           '{qshot_path}\n'
 	           '\n'
 	           'Host Name: {hostname}\n'
@@ -340,10 +338,10 @@ def get_environment(sys_path=True):
 	           'Started: {started}\n'
 	           'Uptime: {uptime_pretty} ({uptime} seconds)\n'
 	           '\n'
-	           'Database Server: {mysql_host}\n'
+	           'Database Server: {mysql_host}'
 	           '\n'
-	           '\n%s {pysideqt_version} (Qt {qt_version})\n'
 	           'SqlAlchemy {sqlalchemy_version}\n'
+	           '\nQt Binding: {qt_version})\n'
 	           'Python {python_version}\n'
 	           '\nPATHS:\n'
 	           '{qshot_path}\n'
@@ -351,13 +349,12 @@ def get_environment(sys_path=True):
 	           '{mysqldb_path}\n'
 	           '{sqlalchemy_path}\n\n'
 	           ).format(**data)
+
 	if sys_path:
 		message += 'SYS.PATH:\n{syspath}'.format(**data)
-
-	if qshot.qt.QtCore.PYSIDE:
-		message = message % 'PySide'
 	else:
-		message = message % 'PyQt'
+		[data.pop(k,'') for k in ('syspath2','syspath','mysqldb_path','pyqt_path',
+		                          'pysideqt_version', 'sqlalchemy_path',)]
 
 	data['text'] = message
 	return data
