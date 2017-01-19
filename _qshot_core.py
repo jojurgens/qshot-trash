@@ -204,6 +204,10 @@ class Application(object):
 		if hasattr(self, operation):
 			func = getattr(self, operation)
 			if args:
+				if args=='NONE #893838':
+					# Hack, because App.execute_command can't take None as arg
+					# This whole thing needs to be refactored
+					args = None
 				spec = inspect.getargspec(func)
 				if len(spec.args) > 2:
 					func(**args)

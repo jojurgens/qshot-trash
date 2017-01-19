@@ -41,11 +41,11 @@ def qvBoxLayout(parent, objectName):
 	return lay
 
 class NoteWidget(note_widgets._NoteWidget):
-	signal_note_saved = QtCore.pyqtSignal(list, str)
-	signal_note_closed = QtCore.pyqtSignal(list, str)
-	signal_note_opened = QtCore.pyqtSignal(list, str)
+	signal_note_saved = QtCore.Signal(list, str)
+	signal_note_closed = QtCore.Signal(list, str)
+	signal_note_opened = QtCore.Signal(list, str)
 
-	note_signal = QtCore.Signal(str, dict)
+	note_signal = QtCore.Signal(str, object)
 
 	log = register_logger(_LOGNAME+'.NoteWidget')
 	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
@@ -295,6 +295,9 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.log.debug('')
 		self.GRID.ENTITY_LIST2 = None
 		self.GRID.view2().clear()
+##		self.setNoNote()
+##
+##	def setNoNote(self):
 		self.headerWidget.titleLabel.setText(' ')
 		self.box.clearNoteEdit()
 
@@ -459,16 +462,22 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.log.debug('')
 		saved_changes = self.box.check_for_unsaved_changes()
 	##	, highlight_errors=False, show_error_messages=True, select_note=False)
-		if saved_changes:
-			return
+##		#saved_changes = self.box.has_unsaved_changes()
+##	##	, highlight_errors=False, show_error_messages=True, select_note=False)
+##		if saved_changes:
+##			return
 		if len(rows)==1:
 			if isinstance(rows[0], QtCore.QModelIndex):
-				row = rows[0].internalPointer()
-				self.box.load_note_in_form(row.sourceData())
+				note = rows[0].internalPointer()
+##				self.box.load_note_in_form(row.sourceData())
 			else:
-				self.box.load_note_in_form(rows[-1]['sourcedata'])
+##				self.box.load_note_in_form(rows[-1]['sourcedata'])
+				note = rows[0].sourcedata
 		else:
-			self.clearNotes('PANEL__after_parent_grid_selection_changed') #  breakpoint
+			note = 'NONE #893838'
+##		else:
+##			self.clearNotes('PANEL__after_parent_grid_selection_changed') #  breakpoint
+		self.note_signal.emit('set_current_note', note)
 
 
 	def _grid_on_load_callback_hack(self, closed_notes_count):

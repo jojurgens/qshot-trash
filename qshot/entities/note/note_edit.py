@@ -377,13 +377,14 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def load_note_in_form(self, note, caller=''):
 		try:
-			print u'\nload_note_in_form: %i - %s' %(note['id'], note['subject'])
 			self.log.info(u'load_note_in_form: %i - %s' %(note['id'], note['subject']))
+			print u'\nload_note_in_form: %i - %s' %(note['id'], note['subject'])
 		except:
-			print '\nload_note_in_form: %i' %(note['id'])
 			self.log.info('load_note_in_form: %i' %(note['id']))
+			print '\nload_note_in_form: %i' %(note['id'])
 
 		self.gui._row7_sendMail.hide()
+
 # Dec 2, 2015
 #		always clear before loading next note, so we can save any changes in time
 ##		scratch.NOTEEDIT_clear(self)

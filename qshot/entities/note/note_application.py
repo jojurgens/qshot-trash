@@ -46,7 +46,7 @@ class NoteContext(_qshot_core.Context):
 ##			return [n for n in self._notes if not n['closed']]
 
 	def set_current_note(self, note):
-		if note['id'] not in [n['id'] for n in self._notes]:
+		if note and note['id'] not in [n['id'] for n in self._notes]:
 			raise qshot.ArgumentError('Note %i is not among the currently loaded notes' % note['id'])
 		self.current_note = note
 
@@ -64,8 +64,10 @@ class NoteApplication(_qshot_core.Application):
 		super(NoteApplication, self).__init__(parent_app, widget)
 
 	def set_context(self, entity, current_note=None, creating_new_note=False):
+		ent_id = entity.get('ID', [entity.get('entity_type'),
+		                           entity.get('code'), entity.get('id')])
 		try:
-			self.log.debug(u'App set context: %s' % entity['ID'])
+			self.log.debug(u'App set context: %s' % entity.get('ID'))
 		except UnicodeDecodeError:
 			self.log.debug(u'App save note: %s' % entity['ID'])
 
