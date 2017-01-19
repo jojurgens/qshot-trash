@@ -90,9 +90,9 @@ def export_shot_audio(audio_seq    = '',
 
 	audio_shot = Path(audio_shot)
 
-	if audio_shot.exists():
+	if audio_shot.exists(): # Skip if audio already exists and skip_existing is False (whats the point w the overwrite arg?)
 		if skip_existing:
-			return {'result': False}
+			return {'result': False, 'skip_existing': True}
 		elif not overwrite:
 ##			if callback:
 ##				return callback('Warning', 'Shot audio already exists: ' + Path(audio_shot).name)
@@ -123,27 +123,147 @@ def export_shot_audio(audio_seq    = '',
 	ARGS['result'] = True
 	return ARGS
 
+
+def _create_audiofile_db_record(shot, audio_data, commit=True):
+	import qshot
+	from qshot.sql.model import Shot, Audiofile, Activity
+##	cut = audio_data
+##	cut.pop('shot', None)
+##	if cut['length_audio'] < MINIMUM_AUDIO_LENGTH:
+##		# rv has some bug with extracting very short audio
+##		cut['length_audio'] = MINIMUM_AUDIO_LENGTH
+##	else:
+##		cut['length_audio'] += 1
+
+	audiofile = None
+	path_root = shot.project.path_root
+	path_base = audio_data['audio_shot'].replace('\\','/').replace(path_root+'/','')
+	audio_name = '%s(%s-%s)' % (Path(path_base).name,
+	                            audio_data['audio_start'],
+	                            audio_data['audio_length'])
+
+##	if audiofile:
+	#now = dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')
+	data = audio_data.copy()
+	[data.pop(x, None) for x in ('stdout','stderr')]
+
+	data.update({'project_id':    shot.project_id,
+	             'projectname':   shot.projectname,
+	             'shot_id':       shot.id,
+	             'shotname':      shot.code,
+	             'shot_edit_in':  shot.edit_in,
+	             'shot_edit_out': shot.edit_out,
+	             'shot_cut_in':   shot.cut_in,
+	             'shot_cut_out':  shot.cut_out,
+	             'audio_record_name': audio_name})
+
+	for k,v in data.items():
+		if isinstance(v, Path):
+			data[k] = str(v)
+		if isinstance(v, long):
+			data[k] = int(v)
+
+	#data['audio_shot'] = audio_shot
+	#data['audio_shot_date'] = Path(audio_shot).modified().datestr
+	data['audio_seq_date']     = Path(data['audio_seq']).modified().datetime
+	data['audio_seq_date_str'] = data['audio_seq_date'].strftime('%b %d, %Y %H:%M')
+	data['audiofile_record'] = audio_name
+
+	data['qshot_environment'] = qshot.get_environment(sys_path=False)
+	[data['qshot_environment'].pop(x, None) for x in ('qt_version','text')]
+
+	if 'audio_shotfiles' in data: # stop motion VoMuFx
+		data['audio_shot_vo']      = data['audio_shotfiles'][0]
+		data['audio_shot_vo_name'] = Path(data['audio_shotfiles'][0]).name
+		data['audio_seq_vo_name']  = Path(data['audio_seq']).name
+
+	#audiofile.data = data
+	if 'audio_shotfiles' in data: # stop motion VoMuFx
+		data['file_created'] = Path(data['audio_shotfiles'][-1]).created().datetime
+	else:
+		data['file_created'] = Path(data['audio_shot']).created().datetime
+
+	shot.audio = path_base
+	shot.audio_offset = data.get('head', 0)
+##	shot.audio_created = data['file_created'] deprecated Shot column
+
+	if shot.audio_file \
+	   and shot.audio_file.code == audio_name\
+	   and shot.audio_file.sourcefile == data['audio_seq']\
+	   and shot.audio_file.length == data['audio_length']\
+	   and shot.audio_file.path_root == shot.project.path_root\
+	   and shot.audio_file.path_base == path_base:
+		audiofile = shot.audio_file
+	else:
+		audiofile = Audiofile(code       = audio_name,
+		                      shot       = shot,
+		                      sourcefile = data['audio_seq'],
+		                      length     = data['audio_length'],
+		                      head       = data.get('head'),
+		                      tail       = data.get('tail'),
+		                      fps        = data['fps'],
+				              path_root  = shot.project.path_root,
+				              path_base  = path_base,
+		                      data       = data,
+		                      file_created = data['file_created'],
+		                      offset_seconds = data['offset_seconds'],
+		                      offset_microseconds = int((data['offset_seconds'] / data['fps']) * 1000000))
+		audiofile.add_to_session()
+
+
+	name = 'Exported audio' ## %s/%s: %s' % (shot.projectname, shot.code, audio_name)
+	text = ('<b>From:</b> {audio_seq} '
+	        '<b>To:</b> {audio_shot}<br>'
+	        '<b>Length: </b>{audio_length} - '
+	        '<b>Source date:</b> {audio_seq_date_str}').format(**data)
+##	 '<b>Head/tail:</b>{head}/{tail} - '
+
+	activity = 	Activity('Exported audio %s/%s: %s' % (shot.projectname, shot.code, audio_name),
+	                    name='Exported audio',
+	                    project_id = shot.project_id,
+	                    projectname = shot.projectname,
+	                    entity_code = shot.code,
+	                    entity_type = 'Shot',
+	                    entity_id = shot.id,
+	                    shotname = shot.code,
+	                    shot_id = shot.id,
+	                    text = text,
+	                    data = data)
+	activity.add_to_session()
+	if commit:
+		Shot.commit()
+	return audiofile, activity
+
+
 if __name__=='__main__':
 	# Export Knerten 4 shot audio
 	FPS = 25
 	MOVIE_START = 899875
 	AUDIO_OFFSET = 899875
-	AUDIO_SEQ  = r"N:\knerten4\editorial\qshot_import\q000.0_movie\Til Qvisten KNERTEN_PICTURELOCK_20170113_VO_CAM\KNERTEN_PICTURELOCK_20170113_VO.wav"
+	AUDIO_SEQ  = r"N:\knerten4\editorial\qshot_import\q000.0_movie\KNERTEN_PICTURELOCK_20170113_VO_CAM\KNERTEN_PICTURELOCK_20170113_VO.wav"
 	AUDIO_SHOT = r'N:\knerten4\footage\{seqname}\audio\{code}_v001.wav'
-	AUDIO_SHOT = r'N:\knerten4\footage\audio_test\{code}_v001-{edit_in}.wav'
+	#AUDIO_SHOT = r'N:\knerten4\footage\audio_test\{code}_v001-{edit_in}.wav'
 
 	from qshot import api
 	shots = api.find('Shot', [['status','is_not','omt'],
-	                          ['projectname','is','knerten4'],
-	                          ['seqname','is_not','q066.0']])
-	for s in shots:
+	                          ['projectname','is','knerten4']])
+
+	# We need to use sqa records, not qshot entities for now, so that Activity
+	# saving works. Will refactor
+	for s in shots.records:
+		shot_audio_path = AUDIO_SHOT.format(seqname=s.seqname, code=s.code)
+		if s.seqname=='q066.0':
+			shot_audio_path = shot_audio_path.replace('v001','v002')
+		print shot_audio_path
 		ARGS = dict(audio_seq      = AUDIO_SEQ,
-		            audio_shot     = AUDIO_SHOT.format(**s.__dict__),
+		            audio_shot     = shot_audio_path,
 		            shot_start     = s.edit_in,
 		            shot_end       = s.edit_out,
 		            audio_offset   = AUDIO_OFFSET,
 		            fps            = s.project.fps,
-		            skip_existing  = True,
+		            skip_existing  = False,
 		            overwrite      = True,
 		            callback       = None)
-		export_shot_audio(**ARGS)
+		result = export_shot_audio(**ARGS)
+		if result['result']:
+			_create_audiofile_db_record(s, result, commit=True)
