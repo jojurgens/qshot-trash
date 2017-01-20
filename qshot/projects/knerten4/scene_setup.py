@@ -28,22 +28,6 @@ else:
 	p = FakeMaya('p')
 	mel = FakeMaya('mel')
 
-def _print_args(func, args, kwargs, prefix='', indent=0):
-	text = []
-	for v in args:
-		if isinstance(v, basestring):
-			text.append("'%s'" % v)
-		else:
-			text.append(str(v))
-
-	for k,v in kwargs.items():
-		if isinstance(v, basestring):
-			text.append("%s='%s'" % (k,v))
-		else:
-			text.append("%s=%s" % (k,v))
-
-	print  '%s%s%s(%s)' % (' '*indent, prefix, func, ', '.join(text))
-
 
 import qshot
 from qshot import sdict, Path
@@ -246,14 +230,21 @@ def importFbx(path_fbx, path_track_ma, trackStartFrame, trackEndFrame, newScene=
 	if not p.pluginInfo('fbxmaya', q=True,l=True):
 		p.loadPlugin('fbxmaya')
 
-	m.file(path_fbx,
-           i = 1,
-           type = "FBX",#
+
+	# frode
+	mel.eval('FBXImport -file "' + path_fbx + '";')
+
+
+	''' .. this created a damn dialog
+	    m.file(path_fbx,
+           i = 1,#           type = "FBX",#
            renameAll = True,
            namespace = "track",
            pr = True,
            loadReferenceDepth = 'all',
-           options = "v = 0")
+           options = "v = 0",
+           f = True)'''
+	# /frode
 
 	# Set playback range - probably not necessary
 	m.playbackOptions(ast=trackStartFrame, aet=trackEndFrame,
@@ -277,9 +268,16 @@ def offsetTrackKeys(trackStartFrame, shotStartFrame):
 	to offset the keys to match the start frame of the animation"""
 	_print_args('offsetTrackKeys', [], locals(), '\n')
 
-	# Do something here to find all animated nodes
-	nodes = ['ding','dang','dong']
+	# frode
+	# Finding all animated nodes
+	animCurves = m.ls(typ='animCurve')
+	nodes = []
+	for curve in animCurves:
+		node = m.listConnections(curve)[0]
+		if not node in nodes:
+			nodes.append(node)
 
+	# /frode
 	if not nodes:
 		return
 
@@ -299,7 +297,7 @@ def importImagePlane(path_imseq, shotStartFrame, imseqStartFrame):
 	mel.eval('lookThroughModelPanel '+cameras[0]+' '+modelPanel)
 
 	# I think we need to do this in order to ensure all Mel scripts are sourced
-	# correctly. Dont really remember
+	# correctly. Don't really remember
 	mel.eval('openAEWindow')
 	mel.eval('source buildImagePlaneMenu')
 
@@ -324,19 +322,24 @@ def importImagePlane(path_imseq, shotStartFrame, imseqStartFrame):
 	# `imseqStartFrame` is the same as Cut In in Qshot - for K4 shot 1, this is 101169
 
 	# Hopefully the following will work out of the box, but I'm not sure, man
+	m.setAttr(imPlaneNode+'.imageName', path_imseq, typ = 'string') # frode
 	m.setAttr(imPlaneNode+'.frameOffset', (imseqStartFrame - shotStartFrame))
 	m.setAttr(imPlaneNode+'.useFrameExtension', 1)
 	m.setAttr(imPlaneNode+'.depth', 1000)
 
 
-def createAnimFile(path_anim_template, path_animfile, shotStart, shotEnd):
+def createAnimFile(path_anim_template, path_animfile, startFrame, endFrame):
 	"""Open the project master file, set playback range and save the new file."""
 	_print_args('createAnimFile', [], locals(), '\n')
 
-	m.file(path_anim_template, o=1, f=1,  ignoreVersion=1)
 
-	m.playbackOptions(ast=shotStart, aet=shotEnd, min=shotStart, max=shotEnd)
-	m.currentTime(shotStart)
+
+
+	m.file( path_anim_template, o=1, f=1,  ignoreVersion=1)
+
+	m.playbackOptions(ast=startFrame, aet=endFrame, min=startFrame, max=endFrame)
+	m.currentTime(startFrame)
+
 
 	# todo: Check if file exists already before saving
 	m.file(rename=path_animfile)
@@ -362,7 +365,7 @@ def referenceTrackFile(path_track_ma):
 
 	if m.objExists('track:renderCam'):
 		m.parent('track:renderCam', '_camera')
-		mel.eval('lookThroughModelPanel track:renderCam '+self.mPanel)
+		mel.eval('lookThroughModelPanel track:renderCam '+ 'modelPanel3') #
 	else:
 		m.confirmDialog(m=("No camera named 'renderCam' found in track file"))
 
@@ -378,15 +381,15 @@ def referenceAssets(chars, assetfile):
 
 	Example: ::
 
-	  referenceAssets(['knerten','karoline'], 'N:/knerten4/asset/char/%s/%s')
+	  referenceAssets(['knerten','karoline'], 'N:/knerten4/asset/char/%s/rig/%s_rig')
 	"""
 	_print_args('referenceAssets', [], locals(), '\n')
 
 	def error(operation, first, second):
 		message = ('Failed to %s \n"%s"\nto\n"%s"'\
-	               % (operation, first, second)+
-	               '. It\'s posssible that the reference wasn\'t loaded properly.\n'+
-	               'If the rest of the scene works, create this constraint manually or try again')
+		           % (operation, first, second)+
+		           '. It\'s posssible that the reference wasn\'t loaded properly.\n'+
+		           'If the rest of the scene works, create this constraint manually or try again')
 		print '\n'+'*'*80+ '\n' + message + '\n' + '*'*80 + '\n'
 		m.confirmDialog(t='Error', m=message)
 
@@ -399,10 +402,10 @@ def referenceAssets(chars, assetfile):
 		path_asset = assetfile % (char, char)
 
 		m.file('%s' % path_asset,
-	           r=1,
-	           type="mayaBinary",
-	           namespace=char,
-	           options="v=0")
+		       r=1,
+		       type="mayaBinary",
+		       namespace=char,
+		       options="v=0")
 
 		if not m.ls(char+':*'):
 			m.confirmDialog(m='Something may have gone wrong while referencing %s' % char)
@@ -421,7 +424,37 @@ def referenceAssets(chars, assetfile):
 			error('constrain', geo_name, char+':Root')
 		m.hide(geo_name)
 
-	m.file(save=True)
+	#m.file(save=True)
+
+# ------------------------------------------------------------------------------
+
+def cameraSequencerSetup(startFrame, endFrame, shotName):	# frode
+	cameras = getCameras()
+	camera = 'persp'
+	if len(cameras) <= 0:
+		print 'No carmeras, so using persp'
+	else:
+		camera = cameras[0]
+
+	# Setting up the camera sequencer with one shot.
+	#shot  -startTime 1 -endTime 24 -sequenceStartTime 1 -sequenceEndTime 24 -currentCamera persp -clip "" shot1;
+
+	shotNode = p.shot(shotName.replace('.', '_'), 
+	                  startTime = startFrame,
+	                  endTime = endFrame,
+	                  sequenceStartTime = 1,
+	                  sequenceEndTime = endFrame - startFrame +1,
+	                  currentCamera = camera,
+	                  clip = "")
+
+	shotNode.shotName.set(shotName) # Just to get the name right with dots instead of lines
+	shotNode.startFrame.lock()
+	shotNode.endFrame.lock()
+	shotNode.sequenceStartFrame.lock() # since its only one shot, i presume we dont use this for anything
+	shotNode.scale.lock()
+	shotNode.preHold.lock()
+	shotNode.postHold.lock()
+	shotNode.shotName.lock()
 
 
 ##def whenFinished(shot):
@@ -526,6 +559,27 @@ def referenceAssets(chars, assetfile):
 ##		#self.butt.main(chars=chars)
 
 
+
+def _print_args(func, args, kwargs, prefix='', indent=0):
+	text = []
+	for v in args:
+		if isinstance(v, basestring):
+			text.append("'%s'" % v)
+		else:
+			text.append(str(v))
+
+	for k,v in kwargs.items():
+		if isinstance(v, basestring):
+			text.append("%s='%s'" % (k,v))
+		else:
+			text.append("%s=%s" % (k,v))
+
+	print  '%s%s%s(%s)' % (' '*indent, prefix, func, ', '.join(text))
+
+
+def save():
+	m.file( force = True, save = True, options = "v=0")
+
 def test():
 	"""
 	Example of how to set up q002.0_s002.0 step by step, without using the
@@ -543,10 +597,16 @@ def test():
 	"""
 
 	SHOTDIR = 'N:/knerten4/footage/q002.0/shots/q002.0_s002.0/'
+	startFrame = 902357
+	endFrame = 902500
+	startImgFrame = 1435698
+	endImgFrame = 1435841
+	shotName = 'q002.0_s002.0'
+
 
 	# Import the track fbx from SynthEyes or whatever
-	shotLength = 902500 + 902357 + 1
-	importFbx(path_fbx = (SHOTDIR + 'track/q002.0_s002.0_track.fbx'),
+	shotLength = endFrame - startFrame + 1 # ehm, orignial: 902500 + 902357 + 1
+	importFbx(path_fbx = (SHOTDIR + 'track/q002.0_s002.0.fbx'),
 	          path_track_ma = (SHOTDIR + 'anim/q002.0_s002.0_track.ma'),
 	          trackStartFrame = 0,
 	          trackEndFrame = shotLength)
@@ -557,32 +617,39 @@ def test():
 	# I assume that the track fbx starts on 0, so that we will have
 	# to offset the keys to match the start frame of the animation
 	offsetTrackKeys(trackStartFrame = 0,
-	                shotStartFrame = 902357)
+	                shotStartFrame = startFrame)
 
 	#  Set up the image sequence as an imagePlane, and offset the framerange
-	importImagePlane(path_imseq = 'N:/knerten4/footage/takes/2C/master/SC2CS001/SC2CS001_%06d.jpg',
-	                 shotStartFrame = 902357,
-	                 imseqStartFrame = 1435698)
+	importImagePlane(path_imseq = 'N:/knerten4/footage/takes/2C/master/SC2CS001/SC2CS001_' + str(startImgFrame) + '.jpg',
+	                 shotStartFrame = startFrame,
+	                 imseqStartFrame = startImgFrame)
 
 	# Save the track ma file
-	m.file(save=True)
+	save()
 
 	# Create the anim.ma scene. Set playback range and save it
 	createAnimFile(path_anim_template = 'N:/knerten4/footage/anim_template.ma',
 	               path_animfile = (SHOTDIR + 'anim/q002.0_s002.0_anim.ma'),
-	               shotStart = 902357,
-	               shotEnd = 902500)
+	               startFrame = startFrame,
+	               endFrame = endFrame)
 
 	# Reference the track.ma scene, and parent stuff where it belongs
 	referenceTrackFile(path_track_ma = (SHOTDIR + 'anim/q002.0_s002.0_track.ma'))
+
+	# Setting up the shot in the camera sequencer
+	cameraSequencerSetup(startFrame = startFrame,
+	                     endFrame = endFrame,
+	                     shotName = shotName)
 
 	# Reference the characters into the scene. This only supports char, not props.
 	# Parent reference root to _char group
 	# Constrain the asset's root to the corresponding tracking object
 	# Save the scene
-	referenceAssets('knerten', 'N:/knerten4/asset/char/%s/%s')
+	referenceAssets('knerten', 'N:/knerten4/asset/char/%s/rig/%s_rig.mb')
 
+	save()
 
+m.ls(type = 'shot')
 
 if __name__== '__main__':
 	test()
