@@ -5,14 +5,44 @@ if 'maya' in sys.executable:
 	import maya.mel as mel
 	import pymel.all as p
 else:
+	class _MockMayaNode(object):
+		"""Mock Pymel attribute objects, in order to test this script in a debugger outside Maya"""
+		def __init__(self, *args, **kwargs):
+			self.__dict__.update(kwargs)
+
+		def __repr__(self):
+			return '<_MockMayaNode object at %s>' % hex(id(self)).upper().replace('X', 'x')
+
+		def __getattr__(self, key):
+			return _MockMayaAttr(key)
+
+	class _MockMayaAttr(object):
+		"""Mock Pymel objects, in order to test this script in a debugger outside Maya"""
+		def __init__(self, name):
+			self.name = name
+			self.value = None
+
+		def __repr__(self):
+			return '<_MockMayaAttr object at %s>' % hex(id(self)).upper().replace('X', 'x')
+
+		def __getattr__(self, key):
+			return lambda *x, **xx: x
+
+		def get(self, key):
+			return self.value
+
+		def set(self, value):
+			self.value = value
+
 	# Funky hack to run this in WingIDE outside Maya
-	class FakeMaya(object):
+	class _MockMaya(object):
+		"""Mock Pymel, in order to test this script in a debugger outside Maya"""
 		def __init__(self, what):
 			self.what = what
 
 		def __getattr__(self, key):
 			self._lastFunctionCalled  = key
-			if key in ('ls','listRelatives', 'listAttr', 'getPanel'):
+			if key in ('ls','listRelatives', 'listAttr', 'getPanel', 'listConnections'):
 				return self.fakeFunction_returnsList
 			else:
 				return self.fakeFunction
@@ -22,11 +52,21 @@ else:
 
 		def fakeFunction_returnsList(self, *args, **kwargs):
 			_print_args(self._lastFunctionCalled, args, kwargs, self.what+'.', 4)
+			if args==('renderCam',):
+				return ['renderCam'] # neded by getRenderCam()
 			return ['a','b','c']
 
-	m = FakeMaya('m')
-	p = FakeMaya('p')
-	mel = FakeMaya('mel')
+		def ls23(self, *args, **kwargs):
+			return ['a','b','c']
+
+		def shot(self, *args, **kwargs):
+			#from UserDict import UserDict
+			return _MockMayaNode(**kwargs)
+
+
+	m = _MockMaya('m')
+	p = _MockMaya('p')
+	mel = _MockMaya('mel')
 
 
 import qshot
@@ -86,7 +126,7 @@ class ProjectPaths(sdict):
 
 		# Appearently on Knerten 3 we had a master file that we used when
 		# setting up the anim scenes. Should probably have that on K4 as well
-		self.anim_template = 'N:/knerten_03/_projectRoot/knerten_03_shotMaster.ma'
+		self.anim_template = r"N:\knerten4\_projectRoot\default_maya_shot.ma"
 
 		# The take_imseq path is where the original footage from Storyline is located
 		# This is in a completely different folder structure
@@ -118,7 +158,6 @@ class ProjectPaths(sdict):
 
 class SceneSetup(object):
 	def __init__(self, project, seq, shot, version=None, suffix=''):
-		raise NotImplementedError('boo hoo')
 		self.project, self.seq, self.shot, self.version = \
 		    find(project, seq, shot, version)
 
@@ -126,8 +165,9 @@ class SceneSetup(object):
 		##suffix = suffix and (suffix.startswith('_') and suffix or '_' + suffix) or ''
 		##self.suffix = suffix
 
-		self.start, self.end = self.shot.cut_in, self.shot.cut_out
-		print 'start, end =', self.start, self.end, ' - DONT FORGET 25 FPS!'
+		self.shotStartFrame, self.shotEndFrame   = self.shot.edit_in, self.shot.edit_out
+		self.imseqStartFrame, self.imseqEndFrame = self.shot.cut_in,  self.shot.cut_out
+		self.shotLength = self.shotEndFrame - self.shotStartFrame + 1
 
 		self.paths = ProjectPaths(self.project, self.seq, self.shot, self.version)
 
@@ -142,42 +182,68 @@ class SceneSetup(object):
 			print 'Shot data not found'
 			return
 
-		self.importFbx(newScene=True)# newScene=False to use currently loaded sceneimportFbx_into_new_file = True
+		# Import the track fbx from SynthEyes or whatever
+		self.importFbx(newScene=True)# newScene=False to use currently loaded scene
 
-		# May need to wait until AFTER the fbx file has loaded before you run the rest
-		self.offsetTrackKeys() # skip this if keys are already offset
-		self.importImagePlane() # this will fail if jpg files have leading zeros
-		self.saveTrackFile()
+		# I assume that the track fbx starts on 0, so that we will have
+		# to offset the keys to match the start frame of the animation
+		# skip this if keys are already offset
+		self.offsetTrackKeys()
 
+		# Set up the image sequence as an imagePlane, and offset the framerange
+		self.importImagePlane()
+
+		SAVE
+
+		# Create the anim.ma scene. Set playback range and save it
 		self.createAnimFile()
+
+		# Reference the track.ma scene, and parent stuff where it belongs
 		self.referenceTrackFile()
+
+
+		# Reference the characters into the scene. This only supports char, not props.
+		# Parent reference root to _char group
+		# Constrain the asset's root to the corresponding tracking object
 		self.referenceAssets(chars)
-		self.saveAnimFile()
+
+		# Save the scene
+		m.file(force=True, save=True, options="v=0")
 
 		p.select(p.ls('track:*_trackingHeadPivot'))
 		print 'Happy Monkey'
 
 
 	def setPlaybackRange(self):
-		m.playbackOptions(ast=self.start, aet=self.end, min=self.start, max=self.end)
-		m.currentTime(self.start)
+		m.playbackOptions(ast=self.shotStartFrame, aet=self.shotEndFrame, min=self.shotStartFrame, max=self.shotEndFrame)
+		m.currentTime(self.shotStartFrame)
 
 	def importFbx(self, newScene=True):
-		importFbx(self.paths.track_fbx, newScene=newScene)
+		"""Import the track fbx from SynthEyes or whatever."""
+		importFbx(path_fbx = self.paths.track_fbx,
+		          path_track_ma = self.paths.animfile,
+		          trackStartFrame = 0,
+		          trackEndFrame = self.shotLength,
+		          newScene = newScene)
 
 	def offsetTrackKeys(self):
-		offsetTrackKeys(self.start, self.shot.edit_in)
+		offsetTrackKeys(0, self.shotStartFrame)
 
 	def importImagePlane(self):
 		imageSeq = self.paths.getImageSequence()
-		importImagePlane(imageSeq, self.start, self.shot.edit_in)
+		importImagePlane(path_imseq = imageSeq,
+		                 shotStartFrame = self.shotStartFrame,
+		                 imseqStartFrame = self.imseqStartFrame)
 
 	def saveTrackFile(self):
 		saveTrackFile(self.paths.track_ma)
 
 	def createAnimFile(self):
-		createAnimFile(self.paths.anim_template, self.paths.animfile,
-		               self.start, self.end)
+		createAnimFile(path_anim_template = self.paths.anim_template,
+			           path_animfile = self.paths.animfile,
+			           startFrame = self.shotStartFrame,
+			           endFrame = self.shotEndFrame,
+		               save = True)
 
 	def referenceTrackFile(self):
 		referenceTrackFile(self.paths.track_ma)
@@ -190,14 +256,13 @@ class SceneSetup(object):
 
 
 
-def getCameras():
-	camShapes = m.ls(type='camera')
-	cams = []
-	for shp in camShapes:
-		transform = m.listRelatives(shp, p=1)[0]
-		if transform not in ('persp', 'top', 'side', 'front'):
-			cams.append(transform)
-	return cams
+def getRenderCam():
+	cameras = p.ls('renderCam', type='transform')
+
+	if len(cameras) != 1:
+		raise Exception('No renderCam in current scene')
+	else:
+		return cameras[0]
 
 
 def getModelPanel():
@@ -293,7 +358,7 @@ def importImagePlane(path_imseq, shotStartFrame, imseqStartFrame):
 	_print_args('importImagePlane', [], locals(), '\n')
 
 	modelPanel = getModelPanel()
-	cameras = getCameras()
+	cameras = getRenderCam()
 	mel.eval('lookThroughModelPanel '+cameras[0]+' '+modelPanel)
 
 	# I think we need to do this in order to ensure all Mel scripts are sourced
@@ -328,22 +393,20 @@ def importImagePlane(path_imseq, shotStartFrame, imseqStartFrame):
 	m.setAttr(imPlaneNode+'.depth', 1000)
 
 
-def createAnimFile(path_anim_template, path_animfile, startFrame, endFrame):
+def createAnimFile(path_anim_template, path_animfile, shotStartFrame, shotEndFrame, save=True):
 	"""Open the project master file, set playback range and save the new file."""
 	_print_args('createAnimFile', [], locals(), '\n')
 
+	m.file(path_anim_template, o=1, f=1, ignoreVersion=1)
 
-
-
-	m.file( path_anim_template, o=1, f=1,  ignoreVersion=1)
-
-	m.playbackOptions(ast=startFrame, aet=endFrame, min=startFrame, max=endFrame)
-	m.currentTime(startFrame)
-
+	m.playbackOptions(ast=shotStartFrame, aet=shotEndFrame,
+	                  min=shotStartFrame, max=shotEndFrame)
+	m.currentTime(shotStartFrame)
 
 	# todo: Check if file exists already before saving
-	m.file(rename=path_animfile)
-	m.file(f=1, save=1, options='v=0', type='mayaAscii')
+	if save:
+		m.file(rename=path_animfile)
+		m.file(f=1, save=1, options='v=0', type='mayaAscii')
 
 
 def referenceTrackFile(path_track_ma):
@@ -426,20 +489,18 @@ def referenceAssets(chars, assetfile):
 
 	#m.file(save=True)
 
+def save():
+	m.file( force = True, save = True, options = "v=0")
+
 # ------------------------------------------------------------------------------
 
 def cameraSequencerSetup(startFrame, endFrame, shotName):	# frode
-	cameras = getCameras()
-	camera = 'persp'
-	if len(cameras) <= 0:
-		print 'No carmeras, so using persp'
-	else:
-		camera = cameras[0]
+	camera = getRenderCam()
 
 	# Setting up the camera sequencer with one shot.
 	#shot  -startTime 1 -endTime 24 -sequenceStartTime 1 -sequenceEndTime 24 -currentCamera persp -clip "" shot1;
 
-	shotNode = p.shot(shotName.replace('.', '_'), 
+	shotNode = p.shot(shotName.replace('.', '_'),
 	                  startTime = startFrame,
 	                  endTime = endFrame,
 	                  sequenceStartTime = 1,
@@ -479,87 +540,6 @@ def cameraSequencerSetup(startFrame, endFrame, shotName):	# frode
 
 
 
-
-#-----------------------------------------------------------------------------------------
-
-##class PetersButt(object):
-##	"""The happy gui with the big magic Thatcher button"""
-##	def __init__(self):
-##		if p.optionVar['FileDialogStyle']==1:
-##			raise Exception("File Dialog must be set to 'Maya default'. "+\
-##						    "Please change in Preferences-->Files/Projects")
-##
-##		self._project = None
-##		self.gui()
-##
-##
-##	@property
-##	def project(self):
-##		if not self._project:
-##			self._project = Project('k3')
-##		return self._project
-##
-##
-##	def gui(self):
-##		if p.window('petersButts', exists=1):
-##			p.deleteUI('petersButts')
-##		with p.window('petersButts', t='Peter\'s Magic Butt', toolbox=True) as win:
-##			with p.columnLayout('pbMain', columnOffset=['left',5]):
-##				p.text('Seq:')
-##				p.intField('pbSeq')
-##				p.text('Shot:')
-##				p.intField('pbShot')
-##				p.separator(st='none', h=15, w=200)
-##				#p.button("Peter's Magic Butt", w=200, h=75, c=main)
-##				if BUTT:
-##					self.button = p.iconTextButton(image1=r'S:\pipeline\qscripts\qScripts_beta\qscripts\projects\knerten4\butt.jpg',
-##										           c = lambda *x: self.buttClick())
-##				else:
-##					self.button = p.button(l='Do magic thing',
-##										   w=190, h=75,
-##										   c=lambda *x: self.buttClick())
-##				p.popupMenu(parent=self.button)
-##				p.menuItem(l='Test', c=lambda *x: self.test())
-##				p.separator(st='none', w=200, h=15)
-##
-##				p.checkBox('knerten', v=1)
-##				p.checkBox('karoline')
-##				p.checkBox('baby_knerten')
-##				p.separator(st='none', w=200, h=15)
-##
-##				p.rowLayout(nc=2, cw2=(45, 89))
-##				p.text('Suffix:')
-##				p.textField('pbSuffix')
-##		win.show()
-##
-##	def buttClick(self, *args):
-##		seq = m.intField('pbSeq', q=1, v=1)
-##		shot= m.intField('pbShot', q=1,v=1)
-##		suffix= m.textField('pbSuffix', q=1, tx=1)
-##		if not seq or not shot:
-##			raise Exception, 'Seq/shot not specified'
-##
-##		chars = ['knerten', 'karoline', 'baby_knerten']
-##		chars = [ch for ch in chars if p.checkBox(ch, q=1, value=1)]
-##
-##		self.butt = SceneSetup(seq, shot, suffix=suffix, projectObject=self.project)
-##		self.butt.main(chars=chars)
-##
-##	def test(self, *args):
-##		seq = m.intField('pbSeq', q=1, v=1)
-##		shot= m.intField('pbShot', q=1,v=1)
-##		suffix= m.textField('pbSuffix', q=1,t=1)
-##		if not seq or not shot:
-##			raise Exception, 'Seq/shot not specified'
-##
-##		chars = ['knerten', 'karoline', 'baby_knerten']
-##		chars = [ch for ch in chars if p.checkBox(ch, q=1, value=1)]
-##
-##		self.butt = SceneSetup(seq, shot, suffix=suffix, projectObject=self.project)
-##		#self.butt.main(chars=chars)
-
-
-
 def _print_args(func, args, kwargs, prefix='', indent=0):
 	text = []
 	for v in args:
@@ -577,8 +557,6 @@ def _print_args(func, args, kwargs, prefix='', indent=0):
 	print  '%s%s%s(%s)' % (' '*indent, prefix, func, ', '.join(text))
 
 
-def save():
-	m.file( force = True, save = True, options = "v=0")
 
 def test():
 	"""
@@ -603,16 +581,12 @@ def test():
 	endImgFrame = 1435841
 	shotName = 'q002.0_s002.0'
 
-
 	# Import the track fbx from SynthEyes or whatever
 	shotLength = endFrame - startFrame + 1 # ehm, orignial: 902500 + 902357 + 1
 	importFbx(path_fbx = (SHOTDIR + 'track/q002.0_s002.0.fbx'),
 	          path_track_ma = (SHOTDIR + 'anim/q002.0_s002.0_track.ma'),
 	          trackStartFrame = 0,
 	          trackEndFrame = shotLength)
-
-	# Wait until AFTER the fbx file has loaded before you run the rest
-	# At least that was necessary on Knerten 3
 
 	# I assume that the track fbx starts on 0, so that we will have
 	# to offset the keys to match the start frame of the animation
@@ -630,8 +604,8 @@ def test():
 	# Create the anim.ma scene. Set playback range and save it
 	createAnimFile(path_anim_template = 'N:/knerten4/footage/anim_template.ma',
 	               path_animfile = (SHOTDIR + 'anim/q002.0_s002.0_anim.ma'),
-	               startFrame = startFrame,
-	               endFrame = endFrame)
+	               shotStartFrame = startFrame,
+	               shotEndFrame = endFrame)
 
 	# Reference the track.ma scene, and parent stuff where it belongs
 	referenceTrackFile(path_track_ma = (SHOTDIR + 'anim/q002.0_s002.0_track.ma'))
@@ -649,7 +623,8 @@ def test():
 
 	save()
 
-m.ls(type = 'shot')
+def main(project, seq, shot):
+	return SceneSetup(project, seq, shot)
 
 if __name__== '__main__':
 	test()
