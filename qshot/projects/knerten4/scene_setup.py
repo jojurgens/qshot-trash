@@ -73,28 +73,31 @@ import qshot
 from qshot import sdict, Path
 import qshot.projectpaths.projectpaths as prp
 
-BUTT = True
-
-ROOT = 'n:/knerten_03/footage'
-
 
 def find(project, seq, shot, version=None):
-	import qshot.api as api
 	"""Get Qshot entities containing all database info"""
+	import qshot.api as api
 	if not isinstance(project, api.Entity):
 		project = api.find_one('Project', code=project)
 
 	if not isinstance(seq, api.Entity):
-		seq = api.find_one('Sequence', code=seq, projectname=project.code)
+		seq = api.find_one('Sequence', code=seq,
+		                   projectname=project.code)
 
 	if not isinstance(shot, api.Entity):
-		shot = api.find_one('Shot', code=shot, projectname=project.code)
+		shot = api.find_one('Shot', code=shot,
+		                    projectname=project.code)
 
 	if not isinstance(version, api.Entity):
-		versions = api.find('Version', projectname=project.code,
-		                    shotname=shot.code, layer='master')
+		versions = api.find('Version',
+		                    project_id = project.id,
+		                    shot_id = shot.id,
+		                    layer = 'master')
 
 		# There should only be ONE master version ever
+		if not versions:
+			raise qshot.FindOneError('No matching version found for %s' % shot.code)
+
 		if len(versions)>1:
 			print 'WARNING: More than one master version: %s' % ', '.join([v.code for v in versions])
 		version = versions[0]
@@ -122,7 +125,7 @@ class ProjectPaths(sdict):
 		# the deafult projectpath template, so define tha path manually here
 		self.animfile   = self.animdir / (shot.code + '_anim.ma')
 		self.track_ma   = self.animdir / (shot.code + '_track.ma')
-		self.track_fbx  = self.shotdir / ('track/'+shot.code + 'fbx')
+		self.track_fbx  = self.shotdir / ('track/'+shot.code + '.fbx')
 
 		# Appearently on Knerten 3 we had a master file that we used when
 		# setting up the anim scenes. Should probably have that on K4 as well
@@ -146,7 +149,7 @@ class ProjectPaths(sdict):
 
 		# for example self.assetfile % ('char', 'knerten', 'knerten')
 		# N:/knerten4/asset/char/knerten/knerten.mb'
-		self.assetfile = self.projectdir / 'asset/%s/%s/%s.mb'
+		self.assetfile = self.projectdir / 'asset/char/%s/rig/%s_rig.mb'
 
 
 	def getImageSequence(self):
@@ -192,8 +195,7 @@ class SceneSetup(object):
 
 		# Set up the image sequence as an imagePlane, and offset the framerange
 		self.importImagePlane()
-
-		SAVE
+		p.saveFile()
 
 		# Create the anim.ma scene. Set playback range and save it
 		self.createAnimFile()
@@ -201,14 +203,11 @@ class SceneSetup(object):
 		# Reference the track.ma scene, and parent stuff where it belongs
 		self.referenceTrackFile()
 
-
 		# Reference the characters into the scene. This only supports char, not props.
 		# Parent reference root to _char group
 		# Constrain the asset's root to the corresponding tracking object
 		self.referenceAssets(chars)
-
-		# Save the scene
-		m.file(force=True, save=True, options="v=0")
+		p.saveFile()
 
 		p.select(p.ls('track:*_trackingHeadPivot'))
 		print 'Happy Monkey'
@@ -221,7 +220,7 @@ class SceneSetup(object):
 	def importFbx(self, newScene=True):
 		"""Import the track fbx from SynthEyes or whatever."""
 		importFbx(path_fbx = self.paths.track_fbx,
-		          path_track_ma = self.paths.animfile,
+		          path_track_ma = self.paths.track_ma,
 		          trackStartFrame = 0,
 		          trackEndFrame = self.shotLength,
 		          newScene = newScene)
@@ -231,6 +230,10 @@ class SceneSetup(object):
 
 	def importImagePlane(self):
 		imageSeq = self.paths.getImageSequence()
+		# fuckHack
+		for i in range(10):
+			imageSeq = imageSeq.replace('%0'+str(i)+'d','%i')
+		imageSeq = imageSeq % self.imseqStartFrame
 		importImagePlane(path_imseq = imageSeq,
 		                 shotStartFrame = self.shotStartFrame,
 		                 imseqStartFrame = self.imseqStartFrame)
@@ -241,8 +244,8 @@ class SceneSetup(object):
 	def createAnimFile(self):
 		createAnimFile(path_anim_template = self.paths.anim_template,
 			           path_animfile = self.paths.animfile,
-			           startFrame = self.shotStartFrame,
-			           endFrame = self.shotEndFrame,
+			           shotStartFrame = self.shotStartFrame,
+			           shotEndFrame = self.shotEndFrame,
 		               save = True)
 
 	def referenceTrackFile(self):
@@ -295,9 +298,13 @@ def importFbx(path_fbx, path_track_ma, trackStartFrame, trackEndFrame, newScene=
 	if not p.pluginInfo('fbxmaya', q=True,l=True):
 		p.loadPlugin('fbxmaya')
 
+	# This suddenly didnt work
+	#mel.eval('FBXImport -file "' + path_fbx + '";')
 
-	# frode
-	mel.eval('FBXImport -file "' + path_fbx + '";')
+	# So let's try this
+	mel.eval(('file -import -type "FBX"  -ignoreVersion -ra true '
+	         ' -mergeNamespacesOnClash false '
+	          '-namespace "track" -options "fbx" -pr "%s"') % path_fbx);
 
 
 	''' .. this created a damn dialog
@@ -323,6 +330,7 @@ def importFbx(path_fbx, path_track_ma, trackStartFrame, trackEndFrame, newScene=
 	# Save the track.ma file
 	# todo: Check if file exists already before saving
 	if newScene:
+		Path(path_track_ma).parent.mkdir()
 		m.file(rename=path_track_ma)
 		m.file(f=1, save=1, options='v=0', type='mayaAscii')
 
@@ -357,9 +365,8 @@ def importImagePlane(path_imseq, shotStartFrame, imseqStartFrame):
 	the 2k jpg for the time being"""
 	_print_args('importImagePlane', [], locals(), '\n')
 
-	modelPanel = getModelPanel()
-	cameras = getRenderCam()
-	mel.eval('lookThroughModelPanel '+cameras[0]+' '+modelPanel)
+	camera = getRenderCam()
+	mel.eval('lookThroughModelPanel %s %s' % (camera, getModelPanel()))
 
 	# I think we need to do this in order to ensure all Mel scripts are sourced
 	# correctly. Don't really remember
@@ -373,11 +380,13 @@ def importImagePlane(path_imseq, shotStartFrame, imseqStartFrame):
 		command = ('createImportedImagePlane %s "%s" "image"'
 		           % (self.mPanel, path_imseq))
 		command = str(command).replace('\\', '/')
+		print command
 		mel.eval(command)
 	except:
 		command = ('createImportedImagePlane {"%s"} "%s" "image"'
-		           % (cameras[0], path_imseq))
+		           % (camera, path_imseq))
 		command = str(command).replace('\\', '/')
+		print command
 		mel.eval(command)
 
 	imPlaneNode = m.ls(type='imagePlane')[0]
@@ -403,6 +412,10 @@ def createAnimFile(path_anim_template, path_animfile, shotStartFrame, shotEndFra
 	                  min=shotStartFrame, max=shotEndFrame)
 	m.currentTime(shotStartFrame)
 
+	# Add group nodes
+	[p.group(empty=True, name=name)
+	 for name in ('_track','_cameras', '_char') if not p.objExists(name)]
+
 	# todo: Check if file exists already before saving
 	if save:
 		m.file(rename=path_animfile)
@@ -424,10 +437,11 @@ def referenceTrackFile(path_track_ma):
 	# parent tracking nodes to _track group (should exist in project template file)
 	trackTransforms = m.ls('track:*', type='transform', long=True)
 	trackTransforms = [tr for tr in trackTransforms if len(tr.split('|'))<3]
-	m.parent(trackTransforms, '_track')
+	if trackTransforms:
+		m.parent(trackTransforms, '_track')
 
 	if m.objExists('track:renderCam'):
-		m.parent('track:renderCam', '_camera')
+		m.parent('track:renderCam', '_cameras')
 		mel.eval('lookThroughModelPanel track:renderCam '+ 'modelPanel3') #
 	else:
 		m.confirmDialog(m=("No camera named 'renderCam' found in track file"))
@@ -624,7 +638,9 @@ def test():
 	save()
 
 def main(project, seq, shot):
-	return SceneSetup(project, seq, shot)
+	setup = SceneSetup(project, seq, shot)
+	setup.main()
+	return setup
 
 if __name__== '__main__':
 	test()
