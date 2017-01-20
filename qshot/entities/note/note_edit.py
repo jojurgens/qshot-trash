@@ -304,8 +304,17 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def isEditing(self):
 		self.log.debug2('')
-		gui, note = self.gui, self.NoteApp.context.current_note
-		if note and (not _equal(gui.f_subject_edit.text(), note['subject'])  \
+		if self.gui.f_note_id.text() in ('fuck no', '0000'):
+			# no note currently loaded
+			return False
+		gui, note    = self.gui, self.NoteApp.context.current_note
+		gui_subject  = gui.f_subject_edit.text()
+		gui_content  = gui.f_content_edit.toPlainText()
+##		if note:
+##			note_subject = note['subject']
+##			note_content = note['subject']
+
+		if note and (not _equal(gui_subject, note['subject'])  \
 		             or not _equal(gui.f_content_edit.toPlainText(), note['content'])):
 			gui.xx_label_dirty.setText('dirty')
 			return True
@@ -314,8 +323,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			return False
 
 
-	def check_for_unsaved_changes(self, **kwargs):
-		"""Renamed from NOTEEDIT_check_for_unsaved_changes"""
+	def has_unsaved_changes(self, **kwargs):
+		"""Renamed from NOTEEDIT_has_unsaved_changes"""
 		self.log.debug('')
 		if self.JUST_SHUT_THE_FUCK_UP:
 			return
@@ -328,23 +337,27 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 						                       'Do you want to save your current note?',
 						                       QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 						                       QtGui.QMessageBox.Yes)
-			if reply==QtGui.QMessageBox.Yes:
-				self.DADDY.setBusy(True) # this not working?
-				self.JUST_SHUT_THE_FUCK_UP = True
-				def resetShutUp():
-					self.JUST_SHUT_THE_FUCK_UP = False
-				QtCore.QTimer.singleShot(2000, resetShutUp)
 
-				self.save_note(set_focus_to_grid=False, **kwargs) # creating_new?
-
-				# saving after something else is selected just turns into an endless mess
-				# so just clear selection and force user to reselect whatever note he just selected
-				self.clearNoteEdit()
-				self.JUST_SHUT_THE_FUCK_UP = False
-				self.DADDY.setBusy(False)
-				return True
-			else:
-				self.DADDY.newNoteBox.cancelEdit('editBox.check_for_unsaved_changes')
+			return reply==QtGui.QMessageBox.Yes
+		return False
+##			return True
+##				##self.DADDY.setBusy(True) # this not working?
+####				self.JUST_SHUT_THE_FUCK_UP = True
+####				def resetShutUp():
+####					self.JUST_SHUT_THE_FUCK_UP = False
+####				QtCore.QTimer.singleShot(2000, resetShutUp)
+##
+##				self.save_note(set_focus_to_grid=False, **kwargs) # creating_new?
+##
+##				# saving after something else is selected just turns into an endless mess
+##				# so just clear selection and force user to reselect whatever note he just selected
+##				##self.clearNoteEdit()
+##				self.JUST_SHUT_THE_FUCK_UP = False
+##				##self.DADDY.setBusy(False)
+##				return False
+##			else:
+##				#self.DADDY.newNoteBox.cancelEdit('editBox.has_unsaved_changes')
+##				#return True
 
 
 	def cancelWriting(self):
@@ -419,11 +432,12 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self._last_shown_note_values = note
 		self.NoteApp.context.set_current_note(note)
 # Dec 2, 2015
-##		self.check_for_unsaved_changes()
+##		self.has_unsaved_changes()
 
 		if self.creating_something=='note':
 			# put warning here
 			self.set_create_note_mode('create_note', 'load_note_in_form 1')
+			self.gui.f_note_id.setText('fuck no')
 		else:
 			self.gui.f_note_id.setText(str(note['id'])) # QtGui.QApplication.processEvents()
 		self.set_create_note_mode('read_note', caller='NoteEditArea.load_note_in_form 1') # uh
@@ -526,7 +540,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def clearNoteEdit(self):
 		self.log.debug('')
 		if not self.JUST_SHUT_THE_FUCK_UP:
-			self.check_for_unsaved_changes()
+			self.has_unsaved_changes()
 
 		context = self.NoteApp.context
 		if context.notes():
@@ -601,6 +615,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	              set_focus_to_new_note = True):
 		self.log.debug('')
 		self.JUST_SHUT_THE_FUCK_UP = True
+##		# Reset shutup in case something fails and we nbever
+##		# no, to cluky. need to iyt as part of exception handling
+##		QtCore.QTimer.singleShot(2000, setattr(self, 'JUST_SHUT_THE_FUCK_UP', False))
+
 ##		import qshot.sql.model as m # lazy import
 ##		DEBUG = []
 ##		DEBUG_LOCALS = locals()
@@ -608,8 +626,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		        'step': step}
 
 		gui = self.gui
-		# Get available steps for current note. This changes depending on what linked entity is.
-		# Should move this to app
+		# Get available steps for current note. This changes depending on what
+		# the linked entity is. (Should move this to app)
 		all_steps_hack = gui.combo_step.data
 
 		if creating_new != 'WHAT THE FUCK':
@@ -638,8 +656,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			elif step is not qshot.NULL:
 				data['step'] = step
 			else:
-				data['subject'] = self.gui.f_subject_edit.text()
-				data['content'] = self.gui.f_content_edit.toPlainText()
+				data['subject'] = gui.f_subject_edit.text()
+				data['content'] = gui.f_content_edit.toPlainText()
 
 			self.log.debug('Call NoteApp.save - editing existing note')
 

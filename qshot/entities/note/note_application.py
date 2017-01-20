@@ -7,6 +7,7 @@ import qshot.application
 from qshot import Path
 import qshot.entities.note.__init__ as _note
 import qshot.entities.note.note_sidepanel as note_sidepanel
+import qshot.entities.note.note_scratch as note_scratch
 
 from qshot.loggers import register_logger
 import qshot.entities.note.__init__ as note_init
@@ -71,6 +72,10 @@ class NoteApplication(_qshot_core.Application):
 		except UnicodeDecodeError:
 			self.log.debug(u'App save note: %s' % entity['ID'])
 
+		setting_same_context_hack = False
+		if ent_id==self.context.current_note['id']:
+			setting_same_context_hack = True
+
 		isinstance(self.window, note_sidepanel.NoteWidget)
 		previous_context = self.context
 ##		if not previous_context or previous_context.entity['id'] != entity['id']\
@@ -81,15 +86,27 @@ class NoteApplication(_qshot_core.Application):
 		self.context.code = entity['code']
 		self.context.id = entity['id']
 		self.context.projectname = entity['projectname']
+
+		if current_note is None and not creating_new_note:
+			# We will be loading the LAST (newest) not, so set current_note to that
+			# Normally, when the use selects a note in the grid,
+			# NoteWidget._after_parent_grid_selection_changed() is called but that
+			# calls ARRRG
+			pass
 		self.context.current_note = current_note
 ##		self.context.linked_type = self.context.entity_type
 
 		if self.window:
 			#self.window.edit_area.JUST_SHUT_THE_FUCK_UP = True
+			if self.context._notes:
+				self.context.current_note = self.context._notes[0]
 			self.window.load(self.context, creating_new_note=creating_new_note)
 			#self.window.edit_area.JUST_SHUT_THE_FUCK_UP = False
 		print self.context
 		return self.context
+
+	def set_current_note(self, note):
+		self.context.set_current_note(note)
 
 
 	def refresh_context(self):
@@ -114,6 +131,9 @@ class NoteApplication(_qshot_core.Application):
 	         subject=NULL, content=NULL, status=NULL, step=NULL,
 	         type=NULL, author=NULL,
 	         auto_create_tasks = True, all_steps_hack=None):
+		reload(note_scratch)
+		return note_scratch.APP_save(**locals())
+		"""
 		try:
 			self.log.debug(u'App save note: %s/%s' % (subject, id))
 		except UnicodeDecodeError:
@@ -147,9 +167,11 @@ class NoteApplication(_qshot_core.Application):
 			note.commit()
 			self.log.debug('SqlAlchemy updated note')
 
-		self.set_context(self.context.entity, note.extract(),
-		                 creating_new_note=creating_new)
+		if not hasattr(self, '_dont_do_shit_after_saving_HACK'):
+			self.set_context(self.context.entity, note.extract(),
+				             creating_new_note=creating_new)
 		return note
+	    """
 
 
 	def _get_step_from_text(self, text, steps):
@@ -280,7 +302,33 @@ class NoteGuiApp(NoteApplication):
 		elif what=='restart_app':
 			self.restart_app()
 		else:
-			super(NoteGuiApp, self).execute_command(what, *args, **kwargs)
+			super(NoteGuiApp, self).execute_command(what, args)
+
+	def set_current_note(self, note):
+		# ehhh...
+		# Super calls self.context.set_current_note(note)
+		# Maybe this is too complicated, having separate gui and controller methods
+		reload(note_scratch)
+		note_scratch.APP_set_current_note(self, note)
+
+		super(NoteGuiApp, self).set_current_note(note)
+		if not note:
+			self.window.box.clearNoteEdit()
+		else:
+			#self.window.box.load_note_in_form(note)
+			self.window.load(self.context, creating_new_note=False)
+		"""
+		if self.window.box.has_unsaved_changes():
+			self._dont_do_shit_after_saving_HACK = True
+			self.window.box.save_note(set_focus_to_grid=False) # creating_new?
+			del(self._dont_do_shit_after_saving_HACK)
+
+		super(NoteGuiApp, self).set_current_note(note)
+		if not note:
+			self.window.box.clearNoteEdit()
+		else:
+			self.window.box.load_note_in_form(note)
+		"""
 
 	def copy_note(self):
 		self.log.info('')

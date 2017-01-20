@@ -92,7 +92,7 @@ class NoteWidget(note_widgets._NoteWidget):
 			return
 
 		# Show warning if unsaved changes, and save before this method continues.
-		self.box.check_for_unsaved_changes()
+		self.box.has_unsaved_changes()
 
 		# Now start the actual loading
 		self._setHeaderTitle(context.entity_type, context.entity) # maybe after setting entity?
@@ -460,8 +460,6 @@ class NoteWidget(note_widgets._NoteWidget):
 	def _after_parent_grid_selection_changed(self, view, rows):
 		"""Renamed from PANEL__after_parent_grid_selection_changed"""
 		self.log.debug('')
-		saved_changes = self.box.check_for_unsaved_changes()
-	##	, highlight_errors=False, show_error_messages=True, select_note=False)
 ##		#saved_changes = self.box.has_unsaved_changes()
 ##	##	, highlight_errors=False, show_error_messages=True, select_note=False)
 ##		if saved_changes:
@@ -569,7 +567,7 @@ class NoteGrid(grid.Grid):
 		self.menu_type   = note_widgets.ButtonMenu(box, 'type',   None, 'Task', 'knutsen')
 		self.menu_step   = None
 
-	def load_notes(self, notes, selectDefaultRow=True, selectRows=None):#, blockSignals=False
+	def load_notes(self, notes, selectDefaultRow=False, selectRows=None):#, blockSignals=False
 		"""Renamed from grid_load"""
 		self.log.debug('')
 
@@ -593,7 +591,7 @@ class NoteGrid(grid.Grid):
 			return
 
 		if selectRows:
-			self.select_rows_by_id(selectRows, emit_selection_changed=True, highlight=1000)
+			self.select_rows_by_id(selectRows, emit_selection_changed=False, highlight=1000)
 		elif selectDefaultRow:
 			self.select_default_row()
 
