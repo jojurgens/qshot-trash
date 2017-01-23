@@ -24,15 +24,19 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 	if missing_args:
 		raise qshot.ArgumentError('Missing required argument: %s' % ', '.join(missing_args))
 	if not isinstance(entity, (list,set,tuple, api.EntityList)):
+		# We allow passing list OR single entity. This is then set on
+		# ProjectFile.shots, ProjectFile.assets etc. Should probably rename the argument.
 		entity = [entity]
 	assert isinstance(entity_type, (type(None), basestring)), TypeError('entity_type')
-	#assert api.is_resolveable(project), TypeError('project')
-	#assert isinstance(entity[0], m.Asset), TypeError('entity')
 	assert isinstance(workfile, (basestring, m.ProjectFile)), TypeError('workfile')
+##	assert api.is_resolveable(project), TypeError('project')
+##	assert isinstance(entity[0], m.Asset), TypeError('entity')
+
 	if isinstance(thumbnail, dict):
 		thumbnail = str(thumbnail)
+
 	if not add_to_session and commit:
-		raise qshot.ArgumentError('`add_to_session` cannot be True when `commit` is False')
+		raise qshot.ArgumentError('`add_to_session` cannot be False when `commit` is True')
 	#---------------------------------------------------------------------------
 
 	if isinstance(workfile, ProjectFile):
@@ -41,8 +45,8 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 		path_base = workfile.path_base
 	else:
 		# Create new ProjectFile record for given workfile path
-		# Remove drive and project folder from path. This assumes that the path
-		# is C:/myProject, N:/mahMoovi or similar
+		# Remove drive any project folder from path. This assumes that the path
+		# is C:/big_commercial, N:/MyMovie or similar
 		path = Path(workfile)
 		path_base = resolve_path.chop_project(workfile, project.path_root)
 		path_base = path_base.replace('\\','/')
@@ -107,7 +111,7 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 				workfile.link_code = entity[0].code
 				workfile.assets = entity
 			if entity_type == 'Shot':
-				work22222file.shots = entity # not implemented
+				workfile.shots = entity # not implemented
 
 	if parent_file:
 		# Should workfiles have parent files? What if it's v002, should
