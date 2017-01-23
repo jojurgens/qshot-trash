@@ -56,21 +56,22 @@ class SavedSettings(object):
 
 		settings['columnsHidden']   = h.list_unique(settings.get('columnsHidden', []))
 		settings['columnsVisible']  = h.list_unique(settings.get('columnsVisible', []))
-		
+
 # grouping2017 -----------------------------------------------------------------
 		settings.setdefault('columnsWidth', {})# grouping2017
 		settings.setdefault('grouping2017', {})# grouping2017
 
-		if self.DADDY._name == u'knerten4-Shot/knerten4'\
-		   and not settings.get('forceRestoreSettings',{}).get('knerten4')=='2.6.6':
-			settings['columnsHidden'] = [ u'task:block',
-			                              u'task:anim',
-			                              u'task:light',
-			                              u'task:comp',]
-			settings['columnsVisible'] = []
-			settings['columnOrder'] = []
-			settings['columnsWidth'] = {}
-			
+		if self.DADDY._name == u'knerten4-Shot/knerten4':
+			if not settings.get('forceRestoreSettings',{}).get('knerten4')=='2.6.6':
+				settings['columnsHidden'] = []
+				settings['columnsVisible'] = []
+				settings['columnOrder'] = []
+				settings['columnsWidth'] = {}
+			if 'status' in settings['columnsHidden']:
+				settings['columnsHidden'].pop(settings['columnsHidden'].index('status'))
+				settings['columnsVisible'].append('status')
+
+
 		try:
 			if settings['grouping2017'] \
 			   and settings['grouping2017'][0]['column'] == 'false':
@@ -78,7 +79,7 @@ class SavedSettings(object):
 				warnings.warn('Saved grouping is fucked up')
 		except:
 			settings['grouping2017'] = {}
-			
+
 		if not settings.get('grouping2017') \
 		   and self.DADDY.gridConfig['defaultGrouping']\
 		   and not settings.get('appliedDefaultGrouping'):
@@ -168,7 +169,7 @@ class SavedSettings(object):
 
 		if self.DADDY._name == u'knerten4-Shot/knerten4':
 			qsettings.setValue('forceRestoreSettings', {'knerten4': '2.6.6'})
-			
+
 		qsettings.endGroup()
 
 
