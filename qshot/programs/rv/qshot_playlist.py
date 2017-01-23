@@ -105,6 +105,8 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 				source = ''
 				version = e.get('version_latest', {})
 				audio, audio_offset = e['audio'], e['audio_offset'] # 2014-10-13 - use audio from shot
+				if audio and ':' not in audio:
+					audio = '%s/%s' % (e['project']['path_root'], audio)
 				no_fucking_handles = False
 
 				if not version:
@@ -151,8 +153,10 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 				if (version['step'] == 'animatic' \
 				   and version['projectname'] in ('elias','knerten4'))\
 				   or (version['step'] == 'shoot' \
-				       and version['projectname'] == 'knerten4'):
+				       and version['projectname'] == 'KNARKEN'):
 					no_fucking_handles = True
+					#if version['projectname'] != 'knerten4':
+					# oh lord
 					audio = ''
 					audio_offset = 0
 					cut_in = version['source_in']
