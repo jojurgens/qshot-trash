@@ -122,7 +122,7 @@ class ProjectPaths(sdict):
 		self.animdir    = self.shotdir / 'anim'
 
 		# Knerten is animated on a shot by shot basis, which is not supported by
-		# the deafult projectpath template, so define tha path manually here
+		# the default projectpath template, so define tha path manually here
 		self.animfile   = self.animdir / (shot.code + '_anim.ma')
 		self.track_ma   = self.animdir / (shot.code + '_track.ma')
 		self.track_fbx  = self.shotdir / ('track/'+shot.code + '.fbx')
@@ -135,7 +135,7 @@ class ProjectPaths(sdict):
 		# This is in a completely different folder structure
 		# eg "N:\knerten4\footage\takes\11\master\SC11S001\SC11S001_%07d.jpg"
 		# We get this directly from the Qshot version data
-		self.take_imseq   = version.path()
+		self.take_imseq   = Path(version.path()).fslash.str
 
 		# Hopefully we can manage to create a 1k version of the plates, for use
 		# inside Maya.
@@ -532,25 +532,69 @@ def cameraSequencerSetup(startFrame, endFrame, shotName):	# frode
 	shotNode.shotName.lock()
 
 
-##def whenFinished(shot):
-##	m.file(save=True)
-##
-##	# Do some QShot stuff here
-##	from qshot.sql.model import Activity
-##	from qshot.api import resolve
-##	shot = resolve('Shot', shot)
-##
-##	activity = 	Activity('Exported audio %s/%s: %s' % (shot.projectname, shot.code, audio_name),
-##                    name='Exported audio',
-##                    project_id = shot.project_id,
-##                    projectname = shot.projectname,
-##                    entity_code = shot.code,
-##                    entity_type = 'Shot',
-##                    entity_id = shot.id,
-##                    shotname = shot.code,
-##                    shot_id = shot.id,
-##                    text = '',
-##                    data = {})
+def createActivityRecord(setup):
+	# Do some QShot stuff here
+	from qshot.sql.model import Activity
+	##from qshot.api import resolve
+	shot = setup.shot ## resolve('Shot', setup.shot)
+
+	d = setup.__dict__.copy()
+	d['paths'] = setup.paths.__dict__.copy()
+	[d['paths'].pop(x,None) for x in ('_paths','project','seq','shot',
+	                                  'version','mPanel')]
+	for typ in ('seq','shot','project','version'):
+		d[typ] = {'id': d[typ]['id'], 'code': d[typ]['code'],
+		          'entity_type':d[typ]['entity_type']}
+
+	activity_data = dict(code='Knarken Scene Setup TEST on %s' % setup.shot['code'],
+	                     name          = 'Setup Maya Scene',
+	                     text          = ("Imported FBX and image sequence into %s" % d['paths']['animfile']),
+	                     group         = 'maya_scene_setup',
+	                     project_id    = shot.project.id,
+	                     projectname   = shot.project.code,
+	                     entity_type   = 'Shot',
+	                     entity_code   = shot.code,
+	                     entity_id     = shot.id,
+	                     shotname      = shot.code,
+	                     shot_code     = shot.code,
+	                     shot_id       = shot.id,
+	                     sequence_id   = shot.sequence_id,
+	                     sequence_code = shot.seqname,
+	                     #user_name     = qshot.LoggedInUser.name,
+	                     created_by_id  = qshot.LoggedInUser.id, # BUGFIX ALERT!
+	                     data = d)
+
+
+	#activity = 	Activity(**activity_data)
+	#activity.add_to_session()
+	#activity.commit()
+	#return activity
+
+def registerWorkFile(setup):
+	import qshot.api.publish as publish
+	ARGS = dict(entity_type = 'Shot',
+	            project = setup.project,
+	            entity = setup.shot,
+	            step = 'anim',
+	            commit = False)
+
+	fbx_file   = publish.register_workfile(workfile = setup.paths.track_fbx,
+	                                       category = 'sourcefile', **ARGS)
+	track_file = publish.register_workfile(workfile = setup.paths.track_ma,
+	                                       category = 'sourcefile',
+	                                       parent_file=fbx_file, **ARGS)
+	anim_file = publish.register_workfile(workfile = setup.paths.animfile,
+	                                      category = 'workfile',
+	                                      parent_file=track_file, **ARGS)
+	anim_file
+	wf_record = publish.register_workfile(entity_type = 'Asset',
+	                                      project = setup.project,
+	                                      entity = setup.shot,
+	                                      category = 'workfile',
+	                                      step = 'anim',
+	                                      workfile = d['paths']['animfile'])
+	return wf_record
+
 
 
 
@@ -640,10 +684,12 @@ def test():
 def main(project, seq, shot):
 	setup = SceneSetup(project, seq, shot)
 	setup.main()
+	setup.activity = createActivityRecord(setup)
+	setup.workfile = registerWorkFile(setup)
 	return setup
 
 if __name__== '__main__':
-	test()
+	main('knerten4', 'q020.0', 'q002.0_s020.0', )
 
 ####	#PetersButt()
 ####	# Get

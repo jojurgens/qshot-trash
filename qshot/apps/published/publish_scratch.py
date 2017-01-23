@@ -155,7 +155,6 @@ def register_new_workfile(filepath, context, operation, message='', thumbnail_pa
 	else:
 		raise qshot.ArgumentError('Unknown operation: %s' % operation)
 
-
 	wf_record = publish.register_workfile(entity_type = context.entity_type,
 	                                      project = context.project,
 	                                      entity = context.entity,
