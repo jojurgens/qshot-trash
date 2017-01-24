@@ -241,7 +241,7 @@ class Qread(object):
 		#layerVersions = []
 
 		# for version, look for corresponding read nodes and try to load them
-		#each layer, try to load any existing layer node with each pass
+		# each layer, try to load any existing layer node with each pass
 		for (layer, rpass), nodes in readnodes.items():
 			# Stupid fix for stupid Knutsen layer/pass system
 			if layer in ('fx','fix','custom'):
@@ -250,7 +250,7 @@ class Qread(object):
 		layers_w_read = {}
 		layers_no_read = []
 		for layer, layerVersions in versions.items():
-			layer = layer.lower()
+			layer = layer.lower() # eg 'main'
 			passes =  layerVersions[-1].passes or ['beauty']
 			if 'beauty' not in passes:
 				passes = passes[:]
@@ -332,7 +332,7 @@ class Qread(object):
 
 
 	def set_reader_paths(self, node, versions, rpass):#, passname):
-		debug('set_reader_paths %s %s %s' % (node.name(), versions[0].code, rpass))
+		debug("set_reader_paths <%s> '%s' '%s'" % (node.name(), versions[0].code, rpass))
 		if node['disable'].value():
 			print 'Skipping disabled node', node['name'].value()
 			return
@@ -343,7 +343,7 @@ class Qread(object):
 		# let's just assume these fuckers are exr - THIS USES OLD SHIT COCKSUCKER BAAAAAD CODE
 
 
-		path = version.pathXX(fullres=True, splitroot=False).replace('\\','/')
+		path = version.pathXX(fullres=True).replace('\\','/')
 		if path.endswith('.%s'):
 			path = path.replace('.%s', '.'+version._filetypes)
 		# kongsberg hack hack hack
