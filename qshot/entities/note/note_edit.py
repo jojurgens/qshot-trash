@@ -304,6 +304,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def isEditing(self):
 		self.log.debug2('')
+		return False
 		if self.gui.f_note_id.text() in ('fuck no', '0000'):
 			# no note currently loaded
 			return False
@@ -388,12 +389,19 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def __load(): pass
 
-	def load_note_in_form(self, note, caller=''):
+	def loadNoteForm(self, context, caller=''):
+		note = context.current_note
+
+##		if not note:
+##			# todo: Should we check if any notes exist in grid and select one of them
+##			# or should we assume that handles upstream
+##			self.clearNoteEdit()
+##			return
 		try:
-			self.log.info(u'load_note_in_form: %i - %s' %(note['id'], note['subject']))
+			self.log.info(u'loadNoteForm: %i - %s' %(note['id'], note['subject']))
 			print u'\nload_note_in_form: %i - %s' %(note['id'], note['subject'])
 		except:
-			self.log.info('load_note_in_form: %i' %(note['id']))
+			self.log.info('loadNoteForm: %i' %(note['id']))
 			print '\nload_note_in_form: %i' %(note['id'])
 
 		self.gui._row7_sendMail.hide()
@@ -402,12 +410,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 #		always clear before loading next note, so we can save any changes in time
 ##		scratch.NOTEEDIT_clear(self)
 ##		self.hi de()
-
-		if not note:
-			# todo: Should we check if any notes exist in grid and select one of them
-			# or should we assume that handles upstream
-			self.clearNoteEdit()
-			return
 
 		if _note.ENABLE_DISABLE_FORM:
 			if _note.DISABLE_INACTIVE_PROJECTS \

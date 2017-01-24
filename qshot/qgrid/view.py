@@ -889,7 +889,7 @@ class ViewBase(DragDropMixin):
 			return True
 		return False
 
-	def selectRows(self, indexes, blockSignals=False):
+	def selectRows(self, indexes, blockSignals=False, scrollToFirst=None, scrollToLast=None):
 		if QtGui.qt5:
 			return
 		self.__debug('')
@@ -920,11 +920,17 @@ class ViewBase(DragDropMixin):
 			                               QtGui.QItemSelectionModel.Current)
 			self.setCurrentIndex(index)
 
+##		if scrollToFirst:
+##			self.scrollTo(indexes[0], QtGui.QAbstractItemView.EnsureVisible)
+##		elif scrollToLast:
+##			# Hm... Doesnt seem to work - at least not in Note grid
+##			self.scrollTo(indexes[-1], QtGui.QAbstractItemView.EnsureVisible)
 		if indexes[0] not in self.getVisibleRows():
+			# Hm, should this be the default (scrollToFirst/scrollToLast are false by default)
 			self.scrollTo(indexes[-1], QtGui.QAbstractItemView.EnsureVisible)
 			self.scrollTo(indexes[0], QtGui.QAbstractItemView.EnsureVisible)
 
-		# reset selectionMode
+		# Reset selectionMode
 		self.setSelectionMode(currentSelectionMode)
 		selectionModel.blockSignals(False)
 

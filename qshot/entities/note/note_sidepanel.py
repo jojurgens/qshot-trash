@@ -77,7 +77,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 	def __LOAD(): pass
 
-	def load(self, context, creating_new_note=False):
+	def loadNotePanel(self, context, creating_new_note=False):
 		self.log.info('LOAD %s' % context)
 
 		# Check visibility state of panel. If it's been hidden because
@@ -113,20 +113,15 @@ class NoteWidget(note_widgets._NoteWidget):
 			self.box.set_create_note_mode('no_entity', 'NoteWidget.load 1')
 			return
 
-		notes = context.notes()
-		if notes:
-			if context.current_note:
-				if creating_new_note:
-					self.GRID.load_notes(notes, selectDefaultRow=True)
-				else:
-					self.GRID.load_notes(notes, selectRows=[context.current_note['id']])
-			else:
-				self.GRID.load_notes(notes)
-		else:
-			self.box.clearNoteEdit()
-			self.GRID.load_notes([])
-			self.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
-			#self.showhide_all('load>clear')
+##		notes = context.notes()
+##		if notes:
+##			if context.current_note:
+##				if creating_new_note:
+##					self.GRID.load_notes(notes)
+##				else:
+##					self.GRID.load_notes(notes)
+##			else:
+##			#self.showhide_all('load>clear')
 		self.box.gui.f_task_id.setText(str(context['id']))
 
 	@property
@@ -567,13 +562,17 @@ class NoteGrid(grid.Grid):
 		self.menu_type   = note_widgets.ButtonMenu(box, 'type',   None, 'Task', 'knutsen')
 		self.menu_step   = None
 
-	def load_notes(self, notes, selectDefaultRow=False, selectRows=None):#, blockSignals=False
+	def loadNotesGrid(self, context):#, selectDefaultRow=False, selectRows=None):#, blockSignals=False
 		"""Renamed from grid_load"""
 		self.log.debug('')
+		assert not isinstance(context, list)
+		if not context:
+			self.CONTROLLER.clear()
+			return
 
 		closed_notes_count = 0
 		filtered_notes = []
-		for i, note in enumerate(notes):
+		for i, note in enumerate(context.notes()):
 			# very very hacky!
 			# cant remember what it's for - 2016-08-19
 			if note['closed']:
@@ -587,13 +586,13 @@ class NoteGrid(grid.Grid):
 		if filtered_notes:
 			self._afterLoad(filtered_notes, caller='NONONONONONO.grid_load')
 		else:
-			self.CONTROLLER.clear()
 			return
 
-		if selectRows:
-			self.select_rows_by_id(selectRows, emit_selection_changed=False, highlight=1000)
-		elif selectDefaultRow:
-			self.select_default_row()
+		if context.current_note:
+			self.select_rows_by_id([context.current_note['id']],
+			                       emit_selection_changed=False, highlight=False)
+		#elif selectDefaultRow:
+		#	self.select_default_row()
 
 	def select_default_row(self):
 		self.log.debug('')

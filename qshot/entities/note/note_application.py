@@ -64,7 +64,7 @@ class NoteApplication(_qshot_core.Application):
 		self.log.info('NoteApplication(%s, %s' % (parent_app, widget))
 		super(NoteApplication, self).__init__(parent_app, widget)
 
-	def set_context(self, entity, current_note=None, creating_new_note=False):
+	def set_context(self, entity, current_note=None, creating_new_note=False,  refresh_gui = None):
 		ent_id = entity.get('ID', [entity.get('entity_type'),
 		                           entity.get('code'), entity.get('id')])
 		try:
@@ -72,9 +72,9 @@ class NoteApplication(_qshot_core.Application):
 		except UnicodeDecodeError:
 			self.log.debug(u'App save note: %s' % entity['ID'])
 
-		setting_same_context_hack = False
-		if ent_id==self.context.current_note['id']:
-			setting_same_context_hack = True
+##		setting_same_context_hack = False
+##		if ent_id==self.context.current_note['id']:
+##			setting_same_context_hack = True
 
 		isinstance(self.window, note_sidepanel.NoteWidget)
 		previous_context = self.context
@@ -87,20 +87,39 @@ class NoteApplication(_qshot_core.Application):
 		self.context.id = entity['id']
 		self.context.projectname = entity['projectname']
 
-		if current_note is None and not creating_new_note:
-			# We will be loading the LAST (newest) not, so set current_note to that
-			# Normally, when the use selects a note in the grid,
-			# NoteWidget._after_parent_grid_selection_changed() is called but that
-			# calls ARRRG
-			pass
-		self.context.current_note = current_note
-##		self.context.linked_type = self.context.entity_type
+# shitty refactoring going on here
+##		if current_note is None and not creating_new_note:
+##			# We will be selecting the newest note, so set current_note to that.
+##			# Normally, when the use selects a note in the grid,
+##			# NoteWidget._after_parent_grid_selection_changed() is called but that
+##			# calls ARRRG
+##			notes = sorted([entity['notes'], key=lambda x: x['created_at']])
+##		self.context.current_note = current_note
+####		self.context.linked_type = self.context.entity_type
 
-		if self.window:
+		if self.context.notes():
+			# What to do about closed notes here?
+			notes = sorted(self.context.notes(), key=lambda x: x['created_at'])
+			self.context.set_current_note(notes[2])
+		else:
+			self.context.set_current_note(None)
+
+		panel = self.window
+		if panel:
 			#self.window.edit_area.JUST_SHUT_THE_FUCK_UP = True
-			if self.context._notes:
-				self.context.current_note = self.context._notes[0]
-			self.window.load(self.context, creating_new_note=creating_new_note)
+			#if self.context._notes:
+			#	self.context.current_note = self.context._notes[0]
+
+			if self.context.notes():
+				panel.GRID.loadNotesGrid(self.context)
+				panel.box.loadNoteForm(self.context)
+			else:
+				panel.GRID.loadNotesGrid(None)
+				panel.box.clearNoteEdit()
+				panel.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
+
+			panel.loadNotePanel(self.context)
+
 			#self.window.edit_area.JUST_SHUT_THE_FUCK_UP = False
 		print self.context
 		return self.context
@@ -312,11 +331,13 @@ class NoteGuiApp(NoteApplication):
 		note_scratch.APP_set_current_note(self, note)
 
 		super(NoteGuiApp, self).set_current_note(note)
+		panel = self.window
 		if not note:
-			self.window.box.clearNoteEdit()
+			panel.box.clearNoteEdit()
 		else:
 			#self.window.box.load_note_in_form(note)
-			self.window.load(self.context, creating_new_note=False)
+			panel.loadNotePanel(self.context, creating_new_note=False)
+			panel.box.loadNoteForm(self.context)
 		"""
 		if self.window.box.has_unsaved_changes():
 			self._dont_do_shit_after_saving_HACK = True
@@ -472,7 +493,7 @@ def demoWindow():
 		def onTocClicked(self, item, colnum):
 			print item.text(colnum)
 			entity = item.data(0, 0)
-			self.APP.set_context(entity)
+			self.APP.set_context(entity, refresh_gui=True)
 
 
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
