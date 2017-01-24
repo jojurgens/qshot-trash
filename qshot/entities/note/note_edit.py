@@ -366,7 +366,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		is_creating = self.isCreating()
 		self.load_note_in_form(self._note_values, 'cancelWriting')
 		if is_creating:
-			self.DADDY.GRID.select_default_row()
+			self.DADDY.GRID.selectLastRow()
 
 
 	def _setStepFromSubject(self, text):
@@ -545,9 +545,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			self.has_unsaved_changes()
 
 		context = self.NoteApp.context
-		if context.notes():
-			if any([not x['closed'] for x in context.notes()]):
-				raise Exception('context has notes')
+		if context._open_notes:
+			raise Exception('context has notes')
 
 		self._last_shown_note_values = {}
 

@@ -113,7 +113,7 @@ class NoteWidget(note_widgets._NoteWidget):
 			self.box.set_create_note_mode('no_entity', 'NoteWidget.load 1')
 			return
 
-##		notes = context.notes()
+##		notes = context.notes
 ##		if notes:
 ##			if context.current_note:
 ##				if creating_new_note:
@@ -388,8 +388,8 @@ class NoteWidget(note_widgets._NoteWidget):
 			args['app_id'] = qshot.__id__
 
 		self.GRID = NoteGrid(**args)
-		self.GRID.HACK_SHOW_CLOSED_NOTES = False
-		self.GRID.HACK_ON_LOAD_CALLBACK = self._grid_on_load_callback_hack
+##		self.GRID.HACK_SHOW_CLOSED_NOTES = False
+##		self.GRID.HACK_ON_LOAD_CALLBACK = self._refreshClosedNotesCheckbox
 
 		self.GRID.add_view()
 		self.GRID.view().header().hide()
@@ -443,8 +443,9 @@ class NoteWidget(note_widgets._NoteWidget):
 
 
 	def _after_parent_grid_selection_changed_DATA(self, view, rows):
-		self.log.debug('')
-		self._after_parent_grid_selection_changed(view, rows)
+		if not hasattr(self, 'loadingGrid_blockSignals'):
+			self.log.debug('')
+			self._after_parent_grid_selection_changed(view, rows)
 
 
 	def _after_parent_grid_selection_changed_VIEW(self, view, rows):
@@ -473,7 +474,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.note_signal.emit('set_current_note', note)
 
 
-	def _grid_on_load_callback_hack(self, closed_notes_count):
+	def _refreshClosedNotesCheckbox(self, closed_notes_count):
 		self.log.debug2('')
 		if hasattr(self, 'show_closed_notes_checkBox'):
 			# closed notes checkBox is not visible in Note page's panel
@@ -488,7 +489,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 	def toggleShowClosedNotes(self, on_off):
 		self.log.debug('')
-		self.GRID.HACK_SHOW_CLOSED_NOTES = on_off
+##		self.GRID.HACK_SHOW_CLOSED_NOTES = on_off
 		self.reloadNotes(caller='PANEL_show_hide_closed_notes')
 
 	def _on_reply_saved(self, note_id, reply_id, caller=''):
@@ -562,39 +563,42 @@ class NoteGrid(grid.Grid):
 		self.menu_type   = note_widgets.ButtonMenu(box, 'type',   None, 'Task', 'knutsen')
 		self.menu_step   = None
 
-	def loadNotesGrid(self, context):#, selectDefaultRow=False, selectRows=None):#, blockSignals=False
-		"""Renamed from grid_load"""
+	def loadNotesGrid(self, notes, current_note):#, selectDefaultRow=False, selectRows=None):#, blockSignals=False
+		"""Called from App.set_context() ONLY"""
 		self.log.debug('')
-		assert not isinstance(context, list)
-		if not context:
-			self.CONTROLLER.clear()
-			return
+		assert notes
+##		if not context:
+##			#self.CONTROLLER.clear()
+##			#return
+##			raise qshot.ArgumentError('context is None')
+##
+##		notes = context.notes if showClosedNotes else context._open_notes
+##		closed_notes_count = 0
+##		filtered_notes = []
+##		for i, note in enumerate(context.notes):
+##			# very very hacky!
+##			# cant remember what it's for - 2016-08-19
+##			if note['closed']:
+##				closed_notes_count += 1
+##				if not self.HACK_SHOW_CLOSED_NOTES:
+##					continue
+##			filtered_notes.append(note)
 
-		closed_notes_count = 0
-		filtered_notes = []
-		for i, note in enumerate(context.notes()):
-			# very very hacky!
-			# cant remember what it's for - 2016-08-19
-			if note['closed']:
-				closed_notes_count += 1
-				if not self.HACK_SHOW_CLOSED_NOTES:
-					continue
-			filtered_notes.append(note)
+##		self.HACK_ON_LOAD_CALLBACK(len(context._closed_notes))##closed_notes_count) # show closed notes checkbox
 
-		self.HACK_ON_LOAD_CALLBACK(closed_notes_count)
-		self.ENTITY_LIST2 = filtered_notes
-		if filtered_notes:
-			self._afterLoad(filtered_notes, caller='NONONONONONO.grid_load')
-		else:
-			return
+		self.ENTITY_LIST2 = notes
+		self._afterLoad(notes, caller='NONONONONONO.grid_load')
 
-		if context.current_note:
-			self.select_rows_by_id([context.current_note['id']],
-			                       emit_selection_changed=False, highlight=False)
-		#elif selectDefaultRow:
-		#	self.select_default_row()
+		if current_note:
+			# Select LAST row. This is the default and will work as long as this bitch
+			# is only called from App.set_context().
+			self.select_rows_by_id([current_note['id']],
+			                       emit_selection_changed=False,
+			                       highlight=False)
+			self.selectLastRow()
 
-	def select_default_row(self):
+
+	def selectLastRow(self):
 		self.log.debug('')
 		view = self.view2()
 		rows = view.getRows(indexes=True)
@@ -612,6 +616,7 @@ class NoteGrid(grid.Grid):
 			view.verticalScrollBar().setValue(scroll.maximum())
 			scroll.height()
 		return rows[-1]
+
 
 	def onShitClicked(self, event):
 		reload(_note)

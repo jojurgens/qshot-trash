@@ -25,26 +25,36 @@ class NoteContext(_qshot_core.Context):
 	def __init__(self, entity, notes=None, current_note=None, app=None):
 		self.log.debug(repr(entity))
 		super(NoteContext, self).__init__(entity, entity['project'])
-		self._notes = notes
+		if notes:
+			raise DeprecationWarning('notes argument')
+		self._notes = None
+		self._open_notes   = None
+		self._closed_notes = None
 		self.current_note = None
 		self.app = app
 
 	def __repr__(self):
-		note_ids = [n['id'] for n in self.notes(True)]
+		note_ids = [n['id'] for n in self.notes]
 		currr = self.current_note['id'] if self.current_note else None
 		text = "<%s(%s, [%s notes], %s)>" \
 		    % (self.__class__.__name__, self._ID['entity'], len(note_ids), currr)
 		return text
 
-	def notes(self, closed=False):
+	def get_notes(self, closed=False):
+		notes = self.app.find_notes_by_linked_entity(self.entity_type,
+		                                             self.entity)
+		if closed:
+			return notes
+		else:
+			return [n for n in notes if not n['closed']]
+
+	@property
+	def notes(self):
 		if self._notes is None:
-			self._notes = self.app.find_notes_by_linked_entity(self.entity_type,
-			                                                   self.entity)
+			self._notes = self.get_notes(closed=True)
+			self._open_notes   = [x for x in self._notes if not x['closed']]
+			self._closed_notes = [x for x in self._notes if x['closed']]
 		return self._notes
-##		if closed:
-##			return self._notes
-##		else:
-##			return [n for n in self._notes if not n['closed']]
 
 	def set_current_note(self, note):
 		if note and note['id'] not in [n['id'] for n in self._notes]:
@@ -97,28 +107,45 @@ class NoteApplication(_qshot_core.Application):
 ##		self.context.current_note = current_note
 ####		self.context.linked_type = self.context.entity_type
 
-		if self.context.notes():
+		show_closed = self.window.show_closed_notes_checkBox.isChecked()
+		if self.context.notes:
 			# What to do about closed notes here?
-			notes = sorted(self.context.notes(), key=lambda x: x['created_at'])
-			self.context.set_current_note(notes[2])
+			if show_closed:
+				notes = sorted(self.context.notes, key=lambda x: x['created_at'])
+			else:
+				notes = sorted(self.context._open_notes, key=lambda x: x['created_at'])
+			if notes:
+				self.context.set_current_note(notes[-1])
+			else:
+				self.context.set_current_note(None)
 		else:
 			self.context.set_current_note(None)
 
 		panel = self.window
 		if panel:
-			#self.window.edit_area.JUST_SHUT_THE_FUCK_UP = True
-			#if self.context._notes:
-			#	self.context.current_note = self.context._notes[0]
+			##self.window.edit_area.JUST_SHUT_THE_FUCK_UP = True
+			##if self.context._notes:  self.context.current_note = self.context._notes[0]
+			##closed_notes_count = 0
+			if show_closed:
+				notes = self.context.notes
+			else:
+				##notes = [x for x in self.context.notes if not x['closed']]
+				notes = self.context._open_notes
+				##closed_notes_count = len(self.context._closed_notes)
 
-			if self.context.notes():
-				panel.GRID.loadNotesGrid(self.context)
+			if notes:
+				panel.GRID.loadNotesGrid(notes, self.context.current_note)
+				##if previous_context.id != self.context.id:
 				panel.box.loadNoteForm(self.context)
 			else:
-				panel.GRID.loadNotesGrid(None)
+				panel.loadingGrid_blockSignals = True
+				panel.GRID.CONTROLLER.clear()
 				panel.box.clearNoteEdit()
 				panel.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
+				del(panel.loadingGrid_blockSignals)
 
 			panel.loadNotePanel(self.context)
+			panel._refreshClosedNotesCheckbox(len(self.context._closed_notes))
 
 			#self.window.edit_area.JUST_SHUT_THE_FUCK_UP = False
 		print self.context
