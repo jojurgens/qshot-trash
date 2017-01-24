@@ -140,7 +140,8 @@ class EntityPage_Gui(object):
 		config = self.config_page
 		has_activity = False
 		if (self.projectname =='solan3' and self.page_type in ('Shot','Sequence'))\
-		   or (qshot.LoggedInUser._USERNAME.lower() in ('jo','arnfinn','raymond')\
+		   or (qshot.LoggedInUser._USERNAME.lower() in ('jo','arnfinn','raymond',
+		                                                'jonas.ny','steven','frode')\
 		       and self.page_type in ('Shot','PIKK')):
 			has_activity = True
 
