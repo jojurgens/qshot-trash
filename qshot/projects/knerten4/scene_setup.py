@@ -580,21 +580,17 @@ def registerWorkFile(setup):
 
 	fbx_file   = publish.register_workfile(workfile = setup.paths.track_fbx,
 	                                       category = 'sourcefile', **ARGS)
+
 	track_file = publish.register_workfile(workfile = setup.paths.track_ma,
 	                                       category = 'sourcefile',
 	                                       parent_file=fbx_file, **ARGS)
+
 	anim_file = publish.register_workfile(workfile = setup.paths.animfile,
 	                                      category = 'workfile',
 	                                      parent_file=track_file, **ARGS)
-	anim_file
-	wf_record = publish.register_workfile(entity_type = 'Asset',
-	                                      project = setup.project,
-	                                      entity = setup.shot,
-	                                      category = 'workfile',
-	                                      step = 'anim',
-	                                      workfile = d['paths']['animfile'])
-	return wf_record
 
+	anim_file.commit()
+	return fbx_file, track_file, shit_file
 
 
 
@@ -685,7 +681,7 @@ def main(project, seq, shot):
 	setup = SceneSetup(project, seq, shot)
 	setup.main()
 	setup.activity = createActivityRecord(setup)
-	setup.workfile = registerWorkFile(setup)
+	setup.workfiles = registerWorkFile(setup)
 	return setup
 
 if __name__== '__main__':
