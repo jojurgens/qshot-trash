@@ -40,7 +40,10 @@ def load_filelist(self, entities, loadWhat, filters):
 			#f['id'] = f['code']
 			f['link_code'] = f['entity']['code']
 			f['assetname'] = f['entity']['code']
-			f['link_type'] = 'Asset'
+			if qshot.QLOAD_SHOTS:
+				f['link_type'] = f['entity']['entity_type']
+			else:
+				f['link_type'] = 'Asset'
 			files2.append(f)
 
 
@@ -58,7 +61,10 @@ def load_filelist(self, entities, loadWhat, filters):
 				continue
 
 		entity = f['entity']
-		f['step'] = STEPS3['Asset'][f['step']]
+		if qshot.QLOAD_SHOTS:
+			f['step'] = STEPS3[entity['entity_type']][f['step']]
+		else:
+			f['step'] = STEPS3['Asset'][f['step']]
 		#tasks_w_step = [t for t in entity['tasks'] if t['step']==f['step']]
 		f['project'] =  entity['project']
 		f['full_path'] = f['code']
@@ -92,7 +98,8 @@ def load_filelist(self, entities, loadWhat, filters):
 		for k,v in f['pub'].items():
 			f['pub_'+k] = v
 		for k in ('type','path_root','path_ref'):
-			f['asset_'+k] = f['entity'][k]
+			if k in f['entity']:
+				f['asset_'+k] = f['entity'][k]
 
 	return files
 
@@ -181,15 +188,62 @@ if 1:
 		if not assets_sorted:
 			return []
 
+
+
+		if qshot.QLOAD_SHOTS and qshot.USERNAME in ('jo','joju'):
+			from qshot.api import find
+			shots = find('Shot', [['status','is_not','omt'],
+			                      ['projectname','is',projectname]])
+			seqs = {}
+			for s in shots:
+				seq_entry = {'id': s['sequence_id'], 'code': s['seqname']}
+				seqs.setdefault(s['seqname'], {'shots':[], 'seq': seq_entry})
+				seqs[s['seqname']]['shots'].append(s)
+
+			seqFolderItem = QtGui.QTreeWidgetItem(widget)
+			seqFolderItem.setIcon(0, qicons.actions.nounproject_folder_open.QIcon)
+			#seqFolderItem.setData(0, Qt.DisplayRole, 'Sequences')
+			seqFolderItem.setData(1, Qt.DisplayRole, 'Shots')
+
+			allShotsItem = QtGui.QTreeWidgetItem(seqFolderItem)
+			allShotsItem.setIcon(0, qicons.actions.nounproject_folder_open.QIcon)
+			#seqFolderItem.setData(0, Qt.DisplayRole, 'Sequences')
+			allShotsItem.setData(1, Qt.DisplayRole, 'All Shots')
+
+			#widget.setFirstItemColumnSpanned(seqFolderItem, True)
+
+			#seqs = qshot.reader2.get_seqnames(projectname)
+			for seqname in sorted(seqs.keys()):
+				data = seqs[seqname]
+				stupidHack = ('Sequence', data['seq']['id'],data['seq']['code'])
+				seqItem = QtGui.QTreeWidgetItem(seqFolderItem)
+				seqItem.setIcon(1, qicons.shotgun.MocapTake.QIcon)
+				seqItem.setData(1, Qt.DisplayRole, seqname)
+				seqItem.setData(1, Qt.EditRole, stupidHack)
+				self.lazyAssModelHack[stupidHack] = data['seq']
+
+				for s in data['shots']:
+					stupidHack = ('Shot',s['id'],s['code'])
+					shotItem = QtGui.QTreeWidgetItem(seqItem)
+					shotItem.setData(1, Qt.DisplayRole, s['code'])
+					shotItem.setData(1, Qt.EditRole, stupidHack)
+					self.lazyAssModelHack[stupidHack] = s
+
+					shotItem2 = QtGui.QTreeWidgetItem(allShotsItem)
+					shotItem2.setData(1, Qt.DisplayRole, s['code'])
+					shotItem2.setData(1, Qt.EditRole, stupidHack)
+
+
+
 		if qshot.USERNAME in ('jo','joju'):
 			for k in ('Favorites', 'Recent', 'References'):
 				assetItem = QtGui.QTreeWidgetItem(widget)
 				assetItem.setIcon(0, {'Favorites': qicons.icons.heart.QIcon,
 				                      'Recent': qicons.icons.history.QIcon,
 				                      'References': qicons.qshot.maya3_reference.QIcon}[k])
-				assetItem.setIcon(1, {'Favorites': qicons.icons.heart.QIcon,
-				                      'Recent': qicons.icons.history.QIcon,
-				                      'References': qicons.qshot.maya3_reference.QIcon}[k])
+				#assetItem.setIcon(1, {'Favorites': qicons.icons.heart.QIcon,
+				#                      'Recent': qicons.icons.history.QIcon,
+				#                      'References': qicons.qshot.maya3_reference.QIcon}[k])
 				widget.setFirstItemColumnSpanned(assetItem, True)
 				assetItem.setData(0, Qt.DisplayRole, k)
 				assetItem.setData(1, Qt.DisplayRole, k)
@@ -205,9 +259,8 @@ if 1:
 			for ass in assets:
 				stupidHack = ('Asset',ass['id'],ass['code'])
 				assetItem = QtGui.QTreeWidgetItem(typeItem)
-				#assetItem.setData(0, Qt.DisplayRole, "Qt.DisplayRole")
-				#assetItem.setData(0, Qt.EditRole,    "Qt.EditRole")
-
+##				assetItem.setData(0, Qt.DisplayRole, "Qt.DisplayRole")
+##				assetItem.setData(0, Qt.EditRole,    "Qt.EditRole")
 				assetItem.setData(1, Qt.DisplayRole, ass['code'])
 				assetItem.setData(1, Qt.EditRole, stupidHack)
 				self.lazyAssModelHack[stupidHack] = ass

@@ -201,44 +201,49 @@ class QCustomDelegate (QtGui.QItemDelegate):
 			if QtGui.PYSIDE:
 				# Strange bug - tuple is transformed to list
 				key = tuple(key)
-			if key in ('Favorites','Recent','References'):
+			if key in ('Favorites','Recent','References','Sequences'):
 				#painter.drawText(x+5, y+10, key)
 				return
+			# QLOAD_SHOTS
+			if key in self.parent().lazyAssModelHack:
+				data = self.parent().lazyAssModelHack[key]
+				# Set status icon on each asset representing the status each asset has.
+				# Todo: Maybe support showing task/step specific icons
+				if key[0] == 'Asset':
+					status_icon = None
+					if data['status']:
+						status_icon = self.status_icons.get(data['status'].lower())
+					if not status_icon:
+						status_icon = self.status_icons['wtg']
 
+					painter.drawPixmap(x, y, status_icon)      # asset icon
+					painter.drawText(x+20, y+12, data['code']) # text
 
-			data = self.parent().lazyAssModelHack[key]
-			# Set status icon on each asset representing the status each asset has.
-			# Todo: Maybe support showing task/step specific icons
-			if data['entity_type'] == 'Asset':
-				status_icon = None
-				if data['status']:
-					status_icon = self.status_icons.get(data['status'].lower())
-				if not status_icon:
-					status_icon = self.status_icons['wtg']
+					# paint just asset icon on left, status  icon on right
+##					painter.drawPixmap(x, y, self.asset_icon) # asset icon
+##					painter.drawPixmap(rect.width(), y, status_icon) # status icon
+##					painter.drawText(x+20, y+12, data['code']) # text
+				elif key[0] == 'Shot':
+					painter.drawPixmap(x+12, y, qicons.shotgun.Shot.QPixmap)
+					painter.drawText(x+27, y+10, data['code'])
+				elif key[0] == 'Sequence':
+					painter.drawText(x+23, y+10, data['code'])
+				else:
+					try:
+						pixmap = data['step_icon'].QPixmap
+					except:
+						data['step_icon'].QPixmap
 
-				painter.drawPixmap(x, y, status_icon)      # asset icon
-				painter.drawText(x+20, y+12, data['code']) # text
+					# paint the step icon
+					painter.drawPixmap(x+16, y, pixmap)
 
-				# paint just asset icon on left, status  icon on right
-##				painter.drawPixmap(x, y, self.asset_icon) # asset icon
-##				painter.drawPixmap(rect.width(), y, status_icon) # status icon
-##				painter.drawText(x+20, y+12, data['code']) # text
-			else:
-				try:
-					pixmap = data['step_icon'].QPixmap
-				except:
-					data['step_icon'].QPixmap
+					# paint the step text
+					painter.drawText(x+34, y+10, data['step'])
 
-				# paint the step icon
-				painter.drawPixmap(x+16, y, pixmap)
-
-				# paint the step text
-				painter.drawText(x+34, y+10, data['step'])
-
-				# paint the status icon (to the right)
-				offset = 100
-				if data['status_icon']:
-					painter.drawPixmap(x+offset, y, data['status_icon'].QPixmap)
+					# paint the status icon (to the right)
+					offset = 100
+					if data['status_icon']:
+						painter.drawPixmap(x+offset, y, data['status_icon'].QPixmap)
 
 
 if __name__=='__main__':

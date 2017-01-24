@@ -247,7 +247,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self._multiLoad_entitities_refactor = entities
 		if entities:
 			if len(entities)==1:
-				self.currentEntity = self.APP.find_one('Asset', id=entities[0]['id'])
+				self.currentEntity = self.APP.find_one(entities[0]['entity_type'],
+				                                       id=entities[0]['id'])
 				self.APP.set_context(self.currentEntity, self.currentEntity.project)
 				self.loadFileList([self.currentEntity])
 			else:
