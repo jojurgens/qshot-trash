@@ -30,7 +30,7 @@ def APP_save(self, id=None, link_type=NULL, link_ids=None,
 		args['subject'] = _strip_step_from_subject(args['subject'], all_steps_hack)
 
 		import qshot.api.note as api_note
-		note = api_note.create(auto_create_tasks=auto_create_tasks, **args)
+		note = api_note.create_note(auto_create_tasks=auto_create_tasks, **args)
 		self.log.debug('api created note')
 	else:
 		from qshot.sql.model import Note

@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-__all__ = ['create', 'set_step', 'attach_image', 'modify_attachments',
+__all__ = ['create_note', 'set_step', 'attach_image', 'modify_attachments',
            'find_notes_by_linked_entity']
 import sys
 import qshot
@@ -10,17 +10,15 @@ Note = m.Note
 from qshot import Path
 import qshot.lib.helpers as h
 
-_logger = base.register_logger(base.get_logname(__file__))
-DEBUG = _logger.debug
-CRITICAL = _logger.critical
+_log = base.register_logger(base.get_logname(__file__))
 
 
-def create(
+def create_note(
         subject        = '',
         content        = '',
     	author         = '',
         #written_by     = '',
-        data           = None,
+        #data           = None,
         status         = '',
         closed         = False,
         type           = '',
@@ -32,7 +30,7 @@ def create(
         shots          = None,
         takes          = None,
         versions       = None,
-        movies         = None,
+        #movies         = None,
         assetfiles     = None,
         tasks          = None,
 
@@ -44,7 +42,6 @@ def create(
 	:param str subject: Required.
 	:param str content:
 	:param str author:
-	:param mixed data: Forgot what this is
 	:param str status: Not implemented in gui. Should be restricted to list of status values
 	:param bool closed:
 	:param str step:
@@ -67,48 +64,56 @@ def create(
 	instance, hash dict, code or database id.
 	'''
 
-	CRITICAL('create NOTE')
-	if assets and shots:
-		raise Exception(u'cannot link to åssets and shøts at the same time')
+	_log.info('create NOTE')
 
-	# todo: if step AND tasks: check match
-	args = locals().copy()
+	if assets and shots:
+		raise qshot.SchemaError(u'cannot link to assets and shots at the same time')
+	# todo: if passing step AND tasks: check that step and task.step match
 
 	if not subject and not content:
-		raise ValueError('Subject and content fields are empty')
+		raise qshot.ArgumentError('Subject and content fields are empty')
 
-	code = subject and h.str_safe(subject) or h.str_safe(content)
+	# The following will be handled by update_note(), which is called at the end
+	# of this function, so just store it in a dict
+	d = dict(subject=subject, content=content, author=author, status=status,
+	         closed=closed, type=type, step=step)
+	del(subject, content, author, status, closed, type, step)
+
+	# Set the note's code automatically to a sanitized version of the subject or
+	# content text
+	code = d['subject'] and h.str_safe(d['subject']) or h.str_safe(d['content'])
 	code = code[:255]
-	DEBUG("set code: '%s'"%code)
 
-
-	links = []
-	# get database records for passed entities (may be list of ints or dicts)
+	# Get database records for passed entities
 	project    = base.resolve_entity('Project', project)
-	linked = dict(
-	    assets     = base.resolve_entities('Asset', assets, project),
-	    sequences  = base.resolve_entities('Sequence',  sequences, project),
-	    shots      = base.resolve_entities('Shot',  shots, project),
-	    takes      = base.resolve_entities('Take',  takes, project),
-	    versions   = base.resolve_entities('Version', versions, project),
-	    assetfiles = base.resolve_entities('Assetfile', assetfiles, project))
-	del(assets, sequences, shots, takes, versions, assetfiles)
 	tasks = base.resolve_entities('Task',  tasks, project)
 
-	# Each shot may only have a single sticky note
-	#if type=='sticky':
-	#	_check_sticky_count(assets, shots, tasks)
+	linked = dict(
+	    assets     = base.resolve_entities('Asset',     assets,     project),
+	    sequences  = base.resolve_entities('Sequence',  sequences,  project),
+	    shots      = base.resolve_entities('Shot',      shots,      project),
+	    takes      = base.resolve_entities('Take',      takes,      project),
+	    versions   = base.resolve_entities('Version',   versions,   project),
+	    assetfiles = base.resolve_entities('Assetfile', assetfiles, project))
+	del(assets, sequences, shots, takes, versions, assetfiles)
 
+##	# Each shot may only have a single sticky note
+##	if type=='sticky':
+##		_check_sticky_count(assets, shots, tasks)
+
+	# Assert that we're not linking the note to multiple entities of the same type.
+	# This is in fact perfectly possible, but not supported in the gui yet, so we'll
+	# forbid it for now
 	for typ, entries in linked.items():
 		if len(entries)>1:
 			raise qshot.SchemaError(
-			    'Notes can be only be linked to one %s' % typ.lower()[:-1])
+			    'Notes can be only be linked to a single %s' % typ.lower()[:-1])
 
-	# Set Shot or Asset based on what task is linked to
+	# Link the note to a shot or an asset, depending on what the task is linked to
 	# This should probably be a model validator
 	if tasks and tasks[0].link_type!='stupid_tasknote_hack'\
 	   and not linked['assets'] and not linked['shots']:
-		# try to figure out shot or asset based on what the task is linked to
+		# Try to figure out shot or asset based on what the task is linked to
 		if len(tasks)==1:
 			task_parent = tasks[0].get_linked()
 			if task_parent and task_parent.entity_type=='Shot':
@@ -118,7 +123,7 @@ def create(
 			else:
 				raise TypeError('Unable to resolve linked entity on task')
 
-	if not any([len(x) for x in linked.values()]):#, linked['assets'], sequences, linked['shots'], tasks]):
+	if not ticket and not any([len(x) for x in linked.values()]):
 		raise qshot.SchemaError(u'Notes must be linked to an entity')
 
 # todo: Which type of links to allow - eg both shot and asset
@@ -133,36 +138,55 @@ def create(
 ##		linked = NOTE.linked['shots'] = linked['shots']
 ##		NOTE.linked_entity_type = 'Shot'
 
-	NOTE = m.Note(code=code)
-	LINKS = []
+	# Create the Note SqlAlchemy record
+	NOTE = m.Note(code)
 
 	if tasks and tasks[0].link_type=='stupid_tasknote_hack':
 		NOTE.link_code = tasks[0]['code']
 		NOTE.tasks = tasks
+
 	elif not ticket:
-		for attr, entries in linked.items():
-			if entries:
+		linked_entities = []
+		for attr, entities in linked.items():
+			if entities:
 				if not hasattr(m.Note, attr):
 					raise qshot.SchemaError('Note has no attribute %s' % attr)
-				setattr(NOTE, attr, entries)
+				setattr(NOTE, attr, entities)
+				linked_entities.extend(entities)
 
 				# This may have been set by takes validator?
 				if not NOTE.link_code:
-					NOTE.link_code = ','.join([x.code for x in entries])
-					NOTE.linked_entity_type = ','.join(sorted(set([x.entity_type for x in entries])))
-				LINKS = entries
+					NOTE.link_code = ','.join([x.code for x in entities])
+					x = sorted(set([x.entity_type for x in entities]))
+					NOTE.linked_entity_type = ','.join(x)
+
 
 				# SET PROJECT
 				if project:
 					NOTE.project = project
-					if project != entries[0].project:
+					if project != entities[0].project:
 						raise Exception('project mismatch')
 				else:
-					if len(entries) != 1:
+					if len(entities) != 1:
 						raise ValueError(('Can only auto set project when Note is linked '
 								          'to a single entity'))
-					NOTE.project = entries[0].project
+					NOTE.project = entities[0].project
+		del(attr, entities)
 
+		# If tasks arent passed BUT step is, auto link to corresponding task.
+		# There will be lots of issues with this once we start supporting
+		# multiple tasks per step
+		if all([x.entity_type in ('Shot', 'Asset') for x in linked_entities]):
+			if not tasks and d['step']:
+				NOTE.set_task_step(d['step'], auto_create_tasks)
+				# Delete step from `d` dict that is passed to update_note() - just in case
+				del(d['step'])
+
+			elif tasks:
+
+				NOTE.link_tasks_to_note(tasks)
+				if all([t.step==tasks[0].step for t in tasks]):
+					NOTE.step = tasks[0].step
 
 
 ##		if linked['assets']:
@@ -179,31 +203,7 @@ def create(
 ##		NOTE.link_code = ','.join([x.code for x in linked])
 ##		NOTE.linked_entity_type = linked[0]['entity_type']
 
-		# if tasks arent passed BUT step is, auto link to corresponding task
-		# lots of issues here once we start supporting multiple tasks per step
-		if all([x.entity_type in ('Shot', 'Asset') for x in LINKS]):
-			if not tasks and step:
-				NOTE.set_task_step(step, auto_create_tasks)
-			elif tasks:
-				if tasks[0]['projectname']=='solan': # oh but what the feck
-					NOTE.tasks = tasks
-					NOTE.step = step
-				else:
-					NOTE.link_tasks_to_note(tasks)
-					if all([t.step==tasks[0].step for t in tasks]):
-						NOTE.step = tasks[0].step
-
-	if isinstance(author, m.User):
-		NOTE.author = author.shortname # temphack
-
-	for k,v in args.items():
-		if v:
-			if not hasattr(NOTE, k):
-				continue
-			if getattr(NOTE, k) not in (None,''):
-				continue
-			setattr(NOTE, k, v)
-
+	update_note(NOTE, commit=False, **d)
 	NOTE.add_to_session()
 	if commit:
 		NOTE.commit()
@@ -211,7 +211,38 @@ def create(
 	return NOTE
 
 
-def _check_sticky_count(assets, shots, tasks, error_callback=None):
+
+def update_note(note, subject=qshot.NULL, content=qshot.NULL, author=qshot.NULL,
+                status=qshot.NULL, closed=qshot.NULL, type=qshot.NULL, step=qshot.NULL,
+                commit=True):
+
+	d = dict(subject=subject, content=content, author=author, status=status,
+	         closed=closed, type=type, step=step)
+	del(subject, content, author, status, closed, type, step)
+
+	note = base.resolve('Note', note)
+
+	if isinstance(d['author'], m.User):
+		# Man, this sucks - arent Note.author linked to users for real?
+		d['author'] = d['author'].shortname
+
+	for k,v in d.items():
+		if v:
+			if not hasattr(note, k):
+				raise qshot.SchemaError(k)
+			if v == qshot.NULL:
+				continue
+			if getattr(note, k) not in (None,''):
+				raise Exception('value of %s already set huh bobo' % k)
+			if v != qshot.NULL:
+				##changes[k] = {'key': k 'old_value': getattr(note, k), 'new_value': v}
+				setattr(note, k, v)
+	if commit:
+		note.commit()
+
+
+
+def __check_sticky_count(assets, shots, tasks, error_callback=None):
 	if tasks:
 		tasks = tasks[0].get_siblings()
 	if tasks:
@@ -440,3 +471,8 @@ def find_notes_by_linked_entity(link_type,
 ##	import qshot
 ##	test = imp.load_module('test', *imp.find_module('api_note', [qshot.testdir]))
 ##	test._run()
+
+if __name__=='__main__':
+	create_note('piss', 'punk',
+		   project = 'big_buck_bunny',
+		   assets = ['rabbit'])
