@@ -22,7 +22,7 @@ Context always return all notes for now, filter out closed in gui
 class NoteContext(_qshot_core.Context):
 	log = register_logger(_LOGNAME+'NoteContext')
 
-	def __init__(self, entity, notes=None, current_note=None, app=None):
+	def __init__(self, entity, notes=None, current_note=None, app=None, force_include_notes=None):
 		self.log.debug(repr(entity))
 		super(NoteContext, self).__init__(entity, entity['project'])
 		if notes:
@@ -31,6 +31,7 @@ class NoteContext(_qshot_core.Context):
 		self._open_notes   = None
 		self._closed_notes = None
 		self.current_note = None
+		self._force_include_notes = force_include_notes
 		self.app = app
 
 	def __repr__(self):
@@ -42,7 +43,8 @@ class NoteContext(_qshot_core.Context):
 
 	def get_notes(self, closed=False):
 		notes = self.app.find_notes_by_linked_entity(self.entity_type,
-		                                             self.entity)
+		                                             self.entity,
+		                                             force_include_notes=self._force_include_notes)
 		if closed:
 			return notes
 		else:
@@ -52,12 +54,18 @@ class NoteContext(_qshot_core.Context):
 	def notes(self):
 		if self._notes is None:
 			self._notes = self.get_notes(closed=True)
-			self._open_notes   = [x for x in self._notes if not x['closed']]
+			if self._force_include_notes:
+				self._open_notes = [x for x in self._notes
+				                    if not x['closed'] or x['id'] in self._force_include_notes]
+			else:
+				self._open_notes = [x for x in self._notes if not x['closed']]
 			self._closed_notes = [x for x in self._notes if x['closed']]
 		return self._notes
 
 	def set_current_note(self, note):
-		if note and note['id'] not in [n['id'] for n in self._notes]:
+		if isinstance(note, list):
+			note = note[0]
+		if note and note['id'] not in [n['id'] for n in self.notes]:
 			raise qshot.ArgumentError('Note %i is not among the currently loaded notes' % note['id'])
 		self.current_note = note
 
@@ -74,7 +82,11 @@ class NoteApplication(_qshot_core.Application):
 		self.log.info('NoteApplication(%s, %s' % (parent_app, widget))
 		super(NoteApplication, self).__init__(parent_app, widget)
 
-	def set_context(self, entity, current_note=None, creating_new_note=False,  refresh_gui = None):
+	def set_context(self, entity,
+	                current_note = None,
+	                creating_new_note = False,
+	                refresh_gui = None,
+	                force_include_notes = None):
 		ent_id = entity.get('ID', [entity.get('entity_type'),
 		                           entity.get('code'), entity.get('id')])
 		try:
@@ -90,7 +102,9 @@ class NoteApplication(_qshot_core.Application):
 		previous_context = self.context
 ##		if not previous_context or previous_context.entity['id'] != entity['id']\
 ##		   or previous_context.entity_type != entity['entity_type']:
-		self.context = NoteContext(entity, app=self)
+
+		self.context = NoteContext(entity, app=self,
+		                           force_include_notes=force_include_notes)
 
 		# hacky backw compatibility
 		self.context.code = entity['code']
@@ -108,12 +122,18 @@ class NoteApplication(_qshot_core.Application):
 ####		self.context.linked_type = self.context.entity_type
 
 		show_closed = self.window.show_closed_notes_checkBox.isChecked()
-		if self.context.notes:
-			# What to do about closed notes here?
+		if current_note:
+			self.context.set_current_note(current_note)
+		elif self.context.notes:
 			if show_closed:
 				notes = sorted(self.context.notes, key=lambda x: x['created_at'])
 			else:
 				notes = sorted(self.context._open_notes, key=lambda x: x['created_at'])
+				#if force_include_notes:
+				#	notes = []
+				#	for n in self.context.notes:
+				#		if n['id'] in force_include_notes or not n['closed']
+
 			if notes:
 				self.context.set_current_note(notes[-1])
 			else:
@@ -121,17 +141,20 @@ class NoteApplication(_qshot_core.Application):
 		else:
 			self.context.set_current_note(None)
 
+		# TODO: Move the rest to NoteGui when done
+		# TODO: Select correct row after toggling showing closed notes
 		panel = self.window
 		if panel:
-			##self.window.edit_area.JUST_SHUT_THE_FUCK_UP = True
-			##if self.context._notes:  self.context.current_note = self.context._notes[0]
-			##closed_notes_count = 0
+			panel.setUpdatesEnabled(False)
+##			self.window.edit_area.JUST_SHUT_THE_FUCK_UP = True
+##			if self.context._notes:  self.context.current_note = self.context._notes[0]
+##			closed_notes_count = 0
 			if show_closed:
 				notes = self.context.notes
 			else:
-				##notes = [x for x in self.context.notes if not x['closed']]
+##				notes = [x for x in self.context.notes if not x['closed']]
 				notes = self.context._open_notes
-				##closed_notes_count = len(self.context._closed_notes)
+##				closed_notes_count = len(self.context._closed_notes)
 
 			if notes:
 				panel.GRID.loadNotesGrid(notes, self.context.current_note)
@@ -146,9 +169,10 @@ class NoteApplication(_qshot_core.Application):
 
 			panel.loadNotePanel(self.context)
 			panel._refreshClosedNotesCheckbox(len(self.context._closed_notes))
+			panel.setUpdatesEnabled(True)
 
-			#self.window.edit_area.JUST_SHUT_THE_FUCK_UP = False
-		print self.context
+##			self.window.edit_area.JUST_SHUT_THE_FUCK_UP = False
+##		print self.context
 		return self.context
 
 	def set_current_note(self, note):
@@ -240,7 +264,8 @@ class NoteApplication(_qshot_core.Application):
 
 
 	def find_notes_by_linked_entity(self, link_type, linked_entity,
-	                                caller='', replies=None):
+	                                caller='', replies=None,
+	                                force_include_notes = None):
 		self.log.debug('')
 		import qshot.api.note as api_note
 		if replies is True:
@@ -256,9 +281,12 @@ class NoteApplication(_qshot_core.Application):
 			# show ALL notes when selecting a task
 			find_by_ent = api_note.find_notes_by_linked_entity
 			if qshot.QSHOT_3:
-				notes = find_by_ent(link_type, linked_entity, caller=caller)
+				notes = find_by_ent(link_type, linked_entity, caller=caller,
+	                                force_include_notes = force_include_notes)
 			else:
-				notes = find_by_ent(link_type, linked_entity, caller=caller, extract=True)
+				notes = find_by_ent(link_type, linked_entity,
+				                    caller=caller, extract=True,
+	                                force_include_notes = force_include_notes)
 
 ##		elif linked_entity['entity_type'] == 'Note':
 ##			# hacky. Suppose we're on the note page
@@ -302,7 +330,11 @@ class NoteApplication(_qshot_core.Application):
 		note.closed = True
 		note.commit()
 
-		self.set_context(self.context.entity, note.extract())
+		force_include = [note.id]
+		if self.context._force_include_notes:
+			force_include.extend(self.context._force_include_notes)
+		self.set_context(self.context.entity, self.context.current_note,
+		                 force_include_notes=force_include)
 		return self.context.current_note
 
 
@@ -341,12 +373,19 @@ class NoteGuiApp(NoteApplication):
 
 	def execute_command(self, what, args):
 		self.log.debug(what)
+		what = _camel_to_snake(what)
 		if what=='copy_note':
 			self.copy_note()
 		elif what=='paste_note':
 			self.paste_note()
 		elif what=='restart_app':
 			self.restart_app()
+		elif what=='open_note':
+			self.open_note()
+		elif what=='close_note':
+			self.close_note()
+		elif what=='refresh_context':
+			self.refresh_context()
 		else:
 			super(NoteGuiApp, self).execute_command(what, args)
 
@@ -458,6 +497,13 @@ class NoteGuiApp(NoteApplication):
 
 
 
+def _camel_to_snake(name):
+	""" http://stackoverflow.com/questions/1175208/elegant-python-function-to-convert-camelcase-to-snake-case """
+	import re
+	s1 = re.sub('(.)([A-Z][a-z]+)', r'\1_\2', name)
+	return re.sub('([a-z0-9])([A-Z])', r'\1_\2', s1).lower()
+
+
 def demoWindow():
 	from qshot.qt import QtGui, QtCore, Qt
 	from qshot.qt.darkscheme import applyScheme
@@ -531,6 +577,7 @@ def demoWindow():
 	applyScheme(demoWidget)
 	demoWidget.show()
 	qapp.exec_()
+
 
 if __name__=='__main__':
 	demoWindow()

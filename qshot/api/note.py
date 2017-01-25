@@ -388,8 +388,10 @@ def find_notes_by_linked_entity(link_type,
                                 parent_entity,
                                 extract=False,
                                 caller='',
-                                return_query=False):
+                                return_query=False,
+                                force_include_notes = None):
 	'''Helper function to find notes by the ProjectEntities or tasks that they're linked to'''
+	# RELATIONAL QUERY #
 	#LOG(str(locals()))
 	if link_type=='Cut':
 		# Cut page displays Shot notes
@@ -417,9 +419,11 @@ def find_notes_by_linked_entity(link_type,
 ##		                .join(table.notes)\
 ##		                .filter(table.id==linked_id)
 
-	query = Note.query()\
-                    .join(table.notes)\
-                    .filter(table.id==linked_id)
+	query = Note.query().join(table.notes).filter(table.id==linked_id)
+	if force_include_notes:
+		query = query.filter(m.or_(table.id==linked_id, Note.id.in_(force_include_notes)))
+	else:
+		query = query.filter(table.id==linked_id)
 
 	result = query.all()
 	if return_query:

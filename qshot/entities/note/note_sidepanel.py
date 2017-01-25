@@ -193,88 +193,89 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.edit_area.add_note()
 
 
-	def closeNote(self, notedata): # 2.5/3.0 sync 2015-09-03
-		self.log.debug('')
-		self.NoteApp.close_note()
-##		self.reloadNotes(note['id'], 'NoteWidget.closeNote')
-
-		# emit signal_note_closed. If this is the main Note page, it will be
-		# picked up by note_page.Page. _onNoteOpenCloseSave()
-		##self.signal_note_closed.emit([note['id']], 'NoteWidget.closeNote')
-
-# 2015-09-01: This doesn't work
-##		if self.box._note_values:
-##			if self.config_page.get('page_type') == 'Ticket':
-##				self.topLevelWidget().current_page().reload()
-##			else:
-##				self.signal_note_closed.emit([self.box._note_values['id']], 'PANEL_close_note')
-##		else:
-##			# probably last note closed
-##			self.signal_note_closed.emit([], 'PANEL_close_note')
-	close_note = closeNote
-
-
-	def openNote(self): # 2.5/3.0 sync 2015-09-03
-		self.log.debug('')
-		self.setUpdatesEnabled(False)
-		note = self.NoteApp.open_note()
-		self.reloadNotes(note['id'], 'NoteWidget.openNote')
-		self.signal_note_opened.emit([note['id']], 'NoteWidget.openNote')
-		self.setUpdatesEnabled(True)
+##	def closeNote(self, notedata): # 2.5/3.0 sync 2015-09-03
+##		self.log.debug('')
+##		self.NoteApp.close_note()
+####		self.reloadNotes(note['id'], 'NoteWidget.closeNote')
+##
+##		# emit signal_note_closed. If this is the main Note page, it will be
+##		# picked up by note_page.Page. _onNoteOpenCloseSave()
+##		##self.signal_note_closed.emit([note['id']], 'NoteWidget.closeNote')
+##
+### 2015-09-01: This doesn't work
+####		if self.box._note_values:
+####			if self.config_page.get('page_type') == 'Ticket':
+####				self.topLevelWidget().current_page().reload()
+####			else:
+####				self.signal_note_closed.emit([self.box._note_values['id']], 'PANEL_close_note')
+####		else:
+####			# probably last note closed
+####			self.signal_note_closed.emit([], 'PANEL_close_note')
+##	close_note = closeNote
+##
+##
+##	def openNote(self): # 2.5/3.0 sync 2015-09-03
+##		self.log.debug('')
+##		self.setUpdatesEnabled(False)
+##		note = self.NoteApp.open_note()
+##		#self.reloadNotes(note['id'], 'NoteWidget.openNote')
+##		#self.signal_note_opened.emit([note['id']], 'NoteWidget.openNote')
+##		self.setUpdatesEnabled(True)
 
 
 	def reloadNotes(self, current_note_id=None, caller=''): # 2.5/3.0 sync 2015-09-03
-		"""Called by
-
-		NoteWidget.reload()
-		NoteWidget.closeNote()
-		NoteWidget.openNote()
-		NoteWidget.toggleShowClosedNotes()
-		noteEditArea.signal_request_reload signal
-		"""
-		# Eh sometimes passing current_note_id and sometimes not. Partly using it
-		# for reselecting not, and partly for something else. Gotta claen
-
-		# This reloads entire NoteGrid, which might be overkill - closeNote(),
-		# for example already does a db request for the note that is being saved.
-		# but reloading everything helps us know for sure that everything is
-		# correct, so leave it for now.
-		self.log.info('reloadNotes %s'%current_note_id)
-
-##		# This is called after saving
-##		if self.config_page['page_type']=='Note':
-##			# When in NoteWidget on Note page, reload hidden Note SidePanel grid and
-##			# select same same row; so that saved note is loaded in form.
-##			# Original comment here said reload 'after saving Reply' - no idea what
-##			# that means
-##			import qshot.sql.model as m
-##			current_note = Note.find_one(Note.id==current_note_id,
-##						                 joinedload=['replies'])
-##			#self.GRID.load([current_note.extract()])
-##			self.GRID.load_notes(notes, selectRows=current_note_id)
-##			# removed 2.3.9 2015-09-01:
-##			## self.GRID.select_rows_by_id([current_note_id])
-##			return
-
-		# just fetch all notes again
-		# tightly coupled hackshit
-		if current_note_id == -1:
-			print 'no_value break 989797' # breakpoint 2015-09-01
-		if current_note_id in (-1, qshot.NO_VALUE):
-			current_selection = self.GRID.view2().getSelected() # breakpoint 2015-09-01
-			if current_selection:
-				current_note_id = current_selection[0].sourcedata['id']
-			else:
-				current_note_id = None
-
-		if self.config_page.get('page_type') == 'Ticket':
-			return
-
 		self.NoteApp.refresh_context()
-		self.setBusy(False)
-
-		# todo: What if reloading after closing notes and closed notes aren't
-		# visible. Select next in list?
+##		"""Called by
+##
+##		NoteWidget.reload()
+##		##NoteWidget.closeNote()
+##		##NoteWidget.openNote()
+##		NoteWidget.toggleShowClosedNotes()
+##		noteEditArea.signal_request_reload signal
+##		"""
+##		# Eh sometimes passing current_note_id and sometimes not. Partly using it
+##		# for reselecting not, and partly for something else. Gotta claen
+##
+##		# This reloads entire NoteGrid, which might be overkill - closeNote(),
+##		# for example already does a db request for the note that is being saved.
+##		# but reloading everything helps us know for sure that everything is
+##		# correct, so leave it for now.
+##		self.log.info('reloadNotes %s'%current_note_id)
+##
+####		# This is called after saving
+####		if self.config_page['page_type']=='Note':
+####			# When in NoteWidget on Note page, reload hidden Note SidePanel grid and
+####			# select same same row; so that saved note is loaded in form.
+####			# Original comment here said reload 'after saving Reply' - no idea what
+####			# that means
+####			import qshot.sql.model as m
+####			current_note = Note.find_one(Note.id==current_note_id,
+####						                 joinedload=['replies'])
+####			#self.GRID.load([current_note.extract()])
+####			self.GRID.load_notes(notes, selectRows=current_note_id)
+####			# removed 2.3.9 2015-09-01:
+####			## self.GRID.select_rows_by_id([current_note_id])
+####			return
+##
+##		# just fetch all notes again
+##		# tightly coupled hackshit
+##		if current_note_id == -1:
+##			print 'no_value break 989797' # breakpoint 2015-09-01
+##		if current_note_id in (-1, qshot.NO_VALUE):
+##			current_selection = self.GRID.view2().getSelected() # breakpoint 2015-09-01
+##			if current_selection:
+##				current_note_id = current_selection[0].sourcedata['id']
+##			else:
+##				current_note_id = None
+##
+##		if self.config_page.get('page_type') == 'Ticket':
+##			return
+##
+##		self.NoteApp.refresh_context()
+##		self.setBusy(False)
+##
+##		# todo: What if reloading after closing notes and closed notes aren't
+##		# visible. Select next in list?
 
 	def setBusy(self, state):
 		if state:
@@ -326,7 +327,7 @@ class NoteWidget(note_widgets._NoteWidget):
 			cb.setObjectName(self.name+'/show_closed_notes_checkBox-292n')
 			splitterTopLayout.addWidget(cb)
 			cb._alwaysHide = self.config_page['page_type'] == 'Note'
-			cb.clicked[bool].connect(self.toggleShowClosedNotes)
+			cb.clicked[bool].connect(lambda *x: self.note_signal.emit('refresh_context',{}))
 			cb.setFocusPolicy(Qt.NoFocus)
 			self.widgets['show_closed_notes_checkBox'] = cb
 
@@ -590,15 +591,15 @@ class NoteGrid(grid.Grid):
 		self._afterLoad(notes, caller='NONONONONONO.grid_load')
 
 		if current_note:
-			# Select LAST row. This is the default and will work as long as this bitch
-			# is only called from App.set_context().
-			self.select_rows_by_id([current_note['id']],
+			self.select_rows_by_id(current_note['id'],
 			                       emit_selection_changed=False,
 			                       highlight=False)
-			self.selectLastRow()
+			self.selectLastRow(current_note['id'])
 
 
-	def selectLastRow(self):
+	def selectLastRow(self, current_note_id):
+		# Select LAST row if it is the current note.
+		# Somehow can't get QGrid's select row command to scroll correctly down
 		self.log.debug('')
 		view = self.view2()
 		rows = view.getRows(indexes=True)
@@ -611,10 +612,12 @@ class NoteGrid(grid.Grid):
 ##		# when grouping is on. Obscure shit
 		isGrouping = view.CONTROLLER.gridConfig['grouping_NEW_CONFIG'] is not None
 		if len(rows) > 1:
-			view.selectRows([rows[-1]], blockSignals=isGrouping)
-			scroll = view.verticalScrollBar()
-			view.verticalScrollBar().setValue(scroll.maximum())
-			scroll.height()
+			lastItem = rows[-1].internalPointer()
+			if lastItem._sourceData_['id']==current_note_id:
+				view.selectRows([rows[-1]], blockSignals=isGrouping)
+				scroll = view.verticalScrollBar()
+				view.verticalScrollBar().setValue(scroll.maximum())
+				scroll.height()
 		return rows[-1]
 
 

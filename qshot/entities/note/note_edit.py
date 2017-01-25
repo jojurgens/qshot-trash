@@ -91,8 +91,16 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		gui.button_reply_save.clicked[bool].connect(self.saveReply)
 ##		gui.button_reply_add.clicked[bool].connect(self.add_reply)
 		gui.button_reply_cancel.clicked[bool].connect(self.cancel_add_reply)
-		gui.button_close_note.clicked[bool].connect(self.DADDY.closeNote)
-		gui.button_reopen_note.clicked[bool].connect(self.DADDY.openNote)
+##		gui.button_close_note.clicked[bool].connect(self.DADDY.closeNote)
+
+##		for signal, command in ((gui.button_reopen_note.clicked, 'openNote'),
+##		                        (gui.button_close_note.clicked, 'closeNote')):
+##			signal.connect(lambda c=command: self.note_signal.emit(c, {}))
+
+		emit = self.note_signal.emit
+		gui.button_reopen_note.clicked[bool].connect(lambda: emit('openNote', {}))
+		gui.button_close_note.clicked[bool].connect(lambda: emit('closeNote', {}))
+
 		gui.button_screenGrab.clicked[bool].connect(self.screenGrab)
 
 
