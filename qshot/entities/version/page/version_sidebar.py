@@ -62,29 +62,30 @@ class SideBar(shot_sidebar.SideBar):
 				     "AND layer IS NOT NULL AND layer!='' AND retired=0 "
 				     "GROUP BY layer ORDER BY layer") % self.config_page['project']['id']
 			all_layers = db.execute(query, query_name='version._sidebar>get layers')
+			all_layers = [x['layer'] for x in all_layers]
 
 			layers = []
-			for lay in all_layers:
-				if 'fix' in lay['layer']:
+			for layer in all_layers:
+				if 'fix' in layer:
 					if 'fix*' not in layers:
 						layers.append('fix*')
 					continue
-				if 'fx' in lay['layer']:
+				if 'fx' in layer:
 					if 'fx*' not in layers:
 						layers.append('fx*')
 					continue
-				elif 'custom' in lay['layer']:
+				elif 'custom' in layer:
 					if 'custom*' not in layers:
 						layers.append('custom*')
 					continue
 				else:
-					layers.append(lay['layer'])
+					layers.append(layer)
 			if 'main' in layers:
 				layers.insert(0, layers.pop(layers.index('main')))
 
 			self.boxes['layer'] = LayerBox(self, 'layer',
-			                               self._WIDGETNAMEX+'/box/layer',
-										   layers,
+										   values=layers,
+			                               objectName=self._WIDGETNAMEX+'/box/layer',
 			                               setHeightFromItemCount=True)
 			self.accordions['layer'] = ADD('layer', 'Render Layer', self.boxes['layer'], False)
 
@@ -94,8 +95,8 @@ class SideBar(shot_sidebar.SideBar):
 		statuses = [(st.name, st.icon) for st in statuses]
 
 		self.boxes['status'] = StatusBox(self, 'status',
-		                                 objectName = self._WIDGETNAMEX+'/box/status',
 		                                 values = statuses,
+		                                 objectName = self._WIDGETNAMEX+'/box/status',
 		                                 setHeightFromItemCount=True)
 
 		self.accordions['status'] = ADD('status', 'Status', self.boxes['status'], False)
@@ -107,21 +108,21 @@ class SideBar(shot_sidebar.SideBar):
 		accordions['dates'] = ADD('dates', 'Dates', boxes['dates'], False)
 
 		# ----------------------------------------------------------------------
-
-		# errors
-		errors = ErrorBox.fetchValues(self.config_page['project']['id'])
-		box = ErrorBox(self, '_errors', values=errors,
-		               objectName = self._WIDGETNAMEX+'/box/errors',
-		               setHeightFromItemCount=True)
-		box.listWidget.setSelectionMode(QtGui.QAbstractItemView.SingleSelection)
-		accordions['errors'] = ADD('errors', 'Errors', box, False)
-		self.boxes['errors'] = box
+		# The error box causes crash every time. Deal with later
+##		errors = ErrorBox.fetchValues(self.config_page['project']['id'])
+##		box = ErrorBox(self, '_errors', values=errors,
+##		               objectName = self._WIDGETNAMEX+'/box/errors',
+##		               setHeightFromItemCount=True)
+##		box.listWidget.setSelectionMode(QtGui.QAbstractItemView.SingleSelection)
+##		accordions['errors'] = ADD('errors', 'Errors', box, False)
+##		self.boxes['errors'] = box
 
 		# ----------------------------------------------------------------------
 
 		# filetype
 		filetypes = FileTypeBox.fetchValues(self.config_page['project']['id'])
-		self.boxes['filetypes'] = FileTypeBox(self, '_filetypes', values=filetypes,
+		self.boxes['filetypes'] = FileTypeBox(self, '_filetypes',
+		                                      values=filetypes,
 	                                          objectName = self._WIDGETNAMEX+'/box/filetypes',
 		                                      setHeightFromItemCount=True)
 		accordions['filetypes'] = ADD('filetypes', 'File Types', boxes['filetypes'], False)
@@ -145,8 +146,8 @@ class SideBar(shot_sidebar.SideBar):
 		tags = requests._sidebar_get_stuff('Version', 'tagstr',
 		                                   self.config_page['project']['code'])
 		self.boxes['tags'] = sidebar.FilterBox(self, 'tagstr',
-		                                       self._WIDGETNAMEX+'/box/tags',
-		                                       tags,
+		                                       values = tags,
+		                                       objectName = self._WIDGETNAMEX+'/box/tags',
 		                                       setHeightFromItemCount=True)
 		self.accordions['tags'] = ADD('tags', 'Tags', self.boxes['tags'], False)
 
