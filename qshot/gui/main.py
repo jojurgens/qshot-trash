@@ -716,7 +716,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		elif what  in ('jump_to', 'jump_to2'):
 			if self.currentPage().page_type == 'Shot':
-				page = self.self.currentPage()
+				page = self.currentPage()
 			else:
 				page = self.set_page(self.project, 'Shot',
 					                 set_project = True,

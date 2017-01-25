@@ -1,6 +1,6 @@
-__all__ = ['addWidgetToolTips', 'createSpacer', 'findTopParent', 'getComboValue', 
+__all__ = ['addWidgetToolTips', 'createSpacer', 'findTopParent', 'getComboValue',
            'getValue', 'makeAction', 'makeBrush', 'makeColor', 'setComboValue',
-           'setTextColor', 'setTip', 'setValue', 'setValue2', 'setWidgetBackground', 
+           'setTextColor', 'setTip', 'setValue', 'setValue2', 'setWidgetBackground',
            'showMessageBox']
 
 from qshot.qt import QtCore, QtGui
@@ -327,8 +327,8 @@ def setComboValue(widget, value, blockSignals, addMissing=None, skipMissing='NOT
 		if not sat_value and addMissing is not False:
 			# Add given values to combo. This is really stupid and ought to be
 			# removed. Just print a warning for now.
-			if addMissing is None:
-				print 'qth.setComboValue - adding new value', widget.objectName(), value
+##			if addMissing is None:
+##				print 'qth.setComboValue - adding new value', widget.objectName(), value
 			if not comboItems:
 				widget.insertItem(0, '')
 				widget.insertItem(1, value)
