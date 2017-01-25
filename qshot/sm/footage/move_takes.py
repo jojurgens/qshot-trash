@@ -39,7 +39,13 @@ def move(projectname, seqname, shotname):
 ##			log.mkfile()
 ##		log =  #  /M /LOG+:{log}
 
-	move = '/M'
+	"""
+	/E Include subdirectories
+	/R:0 No retries
+	/W:10 Wait time between retries (redundant when R:0)
+	/NP - Dont show detailed progress
+	"""
+##	move = '/M'
 	command = 'Robocopy  "{local_dir}" "{servr_dir}" /E /R:0 /W:10 /NP'\
 	    .format(local_dir = local_dir,
 	            servr_dir = servr_paths['scene_dir'])
@@ -79,7 +85,7 @@ def submit_move_job(projectname, shotname):
 	sys.path.insert(0, r'S:\pipeline\qscripts\qScripts_beta\qscripts')
 	import apps.qube as qb
 	sys.path.pop(0)
-	this_file = __file__.replace('.pyc','.py')
+	this_file = __file__.replace('.pyc','.py').replace('qshot-dev','qshot')#hack
 	args = {
 		    'name': '%s move %s' % ([projectname,'hakke'][projectname=='hakkebakke'],
 	                                shotname),
@@ -112,7 +118,7 @@ def beyond_compare(projectname, seqname, shotname, machine):
 	                                  local_shoot=True, machine=machine)
 	servr_paths = takepaths.get_paths(projectname, seqname, shotname)
 	local_dir = local_paths['scene_dir']
-	servr_dir = servr_paths['scene_dir'].replace('G:','W:')
+	servr_dir = servr_paths['scene_dir']#.replace('G:','W:')
 	exe = r"C:\Program Files (x86)\Beyond Compare 4\BComp.exe"
 	if not Path(exe).exists():
 		exe = r"C:\Program Files\Beyond Compare 4\BComp.exe"
