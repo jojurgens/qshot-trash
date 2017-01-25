@@ -15,6 +15,8 @@ OPTIONS = {
 MAIN_TIMING = {
     'startup': [],
     'build': [],
+    'build_sidebar': {},
+    'build_taskfilters': {},
     'query': [],
     'load': {},
     'FilmStripCell': {
@@ -163,7 +165,7 @@ def timing(what, text, tm): # 2.4 only
 	MAIN_TIMING.setdefault(what, [])
 	MAIN_TIMING[what].append((text, tm))
 	message = ' --- {0:>5}: {1:<10} - {2} s'.format(round(tm, 3), what, text)
-	print(message)
+	#print(message)
 	return time.time()
 
 def print_timing(what, page_type, text, tm, bugfix='',
@@ -195,6 +197,25 @@ def print_timing(what, page_type, text, tm, bugfix='',
 		return time.time(), time_load, message
 	else:
 		return time.time(), 0, message
+
+
+
+def print_timing2(category, subcategory, text, tm, print_=True):
+	time_passed = time.time()-tm
+	MAIN_TIMING[category].setdefault(subcategory, {'total': 0.0, 'steps': []})
+	timing_data = MAIN_TIMING[category][subcategory]
+	timing_data['total'] += time_passed
+	timing_data['steps'].append([text, time_passed])
+
+	message = ('{category}: {tm:>5} sec ({total} total): '
+	           '{subcategory}: {text}').format(tm = round(time_passed,3),
+	                                           total = round(timing_data['total'], 3),
+	                                           category = category,
+	                                           subcategory = subcategory,
+	                                           text = text)
+	if print_:
+		print message
+	return time.time(), message
 
 
 class _EntityPage_load_TM(object):

@@ -1,4 +1,4 @@
-import os
+import os, time
 import qshot
 from qshot.qt import QtGui, QtCore, Qt, NoCrashThread
 import qshot.loggers as loggers
@@ -9,12 +9,11 @@ import qshot.config_tasks
 import qshot.qt.qthelpers as qth
 import qshot.gui.widgets as widgets
 import qshot.gui.pages.filterwidgets as filterwidgets
-
-# wtf import qshot.gui.widgetss.statusCombo
 import qshot.gui.pages.sidebar_box2 as box
 import qshot.gui.pages.sidebar_widgets as sbwidgets
 import qshot.gui.widgets.combos as combos
 import qshot.gui.widgets.statusCombo as statusCombo
+from qshot._timing import print_timing2 as PRTIME
 
 LABEL_WIDTH = 65 # move to config
 SHOW_COMBO_COMPARISION = False # deprectaed is/is_not combo
@@ -53,7 +52,7 @@ class TaskFilters(QtGui.QWidget):
 		self.projectname = projectname
 		self.entity_type = entity_type
 		self.steps = steps or self.getSteps()
-		self.useBoringCombo = useBoringCombo
+		self.useBoringCombo = useBoringCombo # deprecated
 		self.rows = {}
 
 		layout = QtGui.QVBoxLayout(self)
@@ -78,23 +77,14 @@ class TaskFilters(QtGui.QWidget):
 			                    first_empty=True)
 				combo.setEnabled(True)
 
-
-##	else:
-##		def _get_things_from_db(self):
-##			import qshot.api as api
-##			shit = api.task.get_user_task_count_by_step(self.entity_type,
-##				                                        self.projectname)
-##			return shit
-
-
-
 	def build(self):
 		self._debug2('')
-		#if not CONFIG.LAZY_ARTIST_COMBOS:
-		self.users_per_step = self._get_things_from_db()
-
+##		if not CONFIG.LAZY_ARTIST_COMBOS:
+##		self.users_per_step = self._get_things_from_db()
+		tm = time.time()
 		for step in self.steps:
-			if self.projectname=='solan2' and step in ('animatic','resize','denoise'):
+			if self.projectname=='solan2' \
+			   and step in ('animatic','resize','denoise'): # dbconfig
 				continue
 			row = TaskFilterRow(self, 'Shot', step, self.projectname,
 		                        users = [],
@@ -105,22 +95,24 @@ class TaskFilters(QtGui.QWidget):
 			row.task_filters_changed.connect(lambda *x: self._emit_changed())
 ##			row.signal_something_changed2.connect(self._emit_changed_with_args)
 
+		PRTIME('build_taskfilters', self.objectName(),
+		       'build rows', tm)
+
 		# add match options - all/any, is/is_not
 		self._MatchOptions = _MatchOptions(self)
 		self.layout().addWidget(self._MatchOptions)
 		self._MatchOptions.signal_matchOptionsChanged.connect(lambda *x: self._emit_changed())
 
-
 		self.applySettings()
 
-		if 'qshot-dev' in __file__:
-			butt1 = QtGui.QPushButton('Save Settings')
-			butt1.clicked.connect(lambda *x: self.saveSettings())
-			self.layout().addWidget(butt1)
-
-			butt2 = QtGui.QPushButton('Apply Settings')
-			butt2.clicked.connect(lambda *x: self.applySettings())
-			self.layout().addWidget(butt2)
+##		if 'qshot-dev' in __file__:
+##			butt1 = QtGui.QPushButton('Save Settings')
+##			butt1.clicked.connect(lambda *x: self.saveSettings())
+##			self.layout().addWidget(butt1)
+##
+##			butt2 = QtGui.QPushButton('Apply Settings')
+##			butt2.clicked.connect(lambda *x: self.applySettings())
+##			self.layout().addWidget(butt2)
 
 
 	def set_values(self, step, user, status):
@@ -247,9 +239,9 @@ class TaskFilters(QtGui.QWidget):
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		qsettings.setValue('widgets///'+self.objectName(), settings['gui'])
 
-	@qshot.swallow
+	#@qshot.swallow
 	def applySettings(self, settings=None): # TaskFilters
-		#self.clear_selection(True)
+		tm = time.time()
 		settings = settings or self.getSettings()
 		if 'clause_operator' in settings and hasattr(self._MatchOptions, 'setClauseOperator'):
 			self._MatchOptions.setClauseOperator(settings['clause_operator'])
@@ -262,6 +254,8 @@ class TaskFilters(QtGui.QWidget):
 					widget.setValues(status = clause['status'],
 						             artist = clause['user'],
 						             operator = clause['operator'])
+		PRTIME('build_taskfilters', self.objectName(),
+		       'applySettings', tm)
 
 
 class _ClearButton(QtGui.QPushButton):

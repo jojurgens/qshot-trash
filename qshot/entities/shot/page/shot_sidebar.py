@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
-
-__all__ = ['Box_FilterRows']
+_all__ = ['Box_FilterRows']
 
 import os, sys, time
 import datetime as dt
@@ -35,11 +34,11 @@ import qshot.gui.pages.details_config as dconfig
 import qshot.entities.shot.page.shot_sidebar_scratch as scratch
 ##import qshot.gui.pages.filterwidgets as filterwidgets
 
-import qshot.loggers as loggers
 import qshot.config as CONFIG
-_LOGNAME = loggers.get_logname(__file__)
 import qshot._shameful_hacks as shame
-
+import qshot.loggers as loggers
+_LOGNAME = loggers.get_logname(__file__)
+from qshot._timing import print_timing2 as PRTIME
 
 
 class SideBar(sidebar.SideBar):
@@ -47,11 +46,15 @@ class SideBar(sidebar.SideBar):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Shot)')
 
 	def __init__(self, *args, **kwargs):
+		tm = time.time()
 		self._debug2('shot_sidebar.SideBar.__init__')
 		self._stopMotion = kwargs['config_page']['project']['technique'] == 'Stop Motion'
 		super(SideBar, self).__init__(*args, **kwargs)
 		self._debug('')
 		self._debug2('shot_sidebar.SideBar.__init__ DONE')
+
+		PRTIME('build_sidebar', self.objectName(), 'Sidebar DONE', tm)
+
 
 	def _addItems(self, seqlist_height=120):
 		self._debug2('')
@@ -68,10 +71,10 @@ class SideBar(sidebar.SideBar):
 			boxes.sm_shoot = ('sm_shoot', 'Shoot')
 			boxes.sm_vfx = ('sm_vfx', 'Vfx')
 
-			# solan offline search box - search for crop, lut, anim2, takecount, exposures
-			# no longer works, butkeep it so we dont forget about it - might need it again
-			##if self.config_page['projectname'] == 'solan2':
-			##	boxes.sm_offline = ('sm_offline', 'Solan Offline')
+			# solan offline search box - search for crop, lut, anim2, takecount,
+			# exposures no longer works, but keep it here so we dont forget about it -
+			# might need it again #if self.config_page['projectname'] == 'solan2': #
+			##boxes.sm_offline = ('sm_offline', 'Solan Offline')
 
 		elif self.config_page['projectname']=='odd':
 			scratch.odd_boxes(self, boxes) # easier merge to 3.0
@@ -95,7 +98,6 @@ class SideBar(sidebar.SideBar):
 			if x not in boxes:
 				# remembering the old box
 				box_order.pop(box_order.index(x))
-
 
 		for code in box_order:
 			if code in boxes:
@@ -142,7 +144,9 @@ class SideBar(sidebar.SideBar):
 		if code=='tasks':
 			acc.setContentsMargins(0,0,0,0)
 			acc.layout().setContentsMargins(5,0,0,0)
-		loggers.timing('Build Sidebar', 'Sidebar added box '+code, tm)
+
+		PRTIME('build_sidebar', self.objectName(),
+		       'Sidebar added box '+code, tm)
 
 
 	def _setupBoxSignals(self):
@@ -594,12 +598,22 @@ class _Box_SmVfx(sidebar_box2.Box2):
 
 
 if __name__ == '__main__':
+	import qshot.api as api
+	api.find('Project',code='knerten4')
+	api.find('Project',code='knerten4')
 	SideBar._debug('CLEAR_LOGVIEW!')
 ##	sidebar._demo(SideBar, {'projectname': 'knutsen',
 ##	                        'project': {'code':'knutsen','id':409},
 ##	                        'name':'knutsen',
 ##	                        'page_type':'Shot'},
 ##	              )
+
+	sidebar._demo(SideBar, {'projectname': 'solan2',
+	                        'project': {'code':'solan2','id':408,
+	                                    'technique': 'Stop Motion'},
+	                        'name':'solan2',
+	                        'page_type':'Shot'},
+	              )
 
 	sidebar._demo(SideBar, {'projectname': 'solan2',
 	                        'project': {'code':'solan2','id':408,
