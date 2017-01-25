@@ -206,8 +206,8 @@ class CreateThumbnailFilmstrip(object):
 
 	def _update_db_record(self, ent):# 2.6.6 gfs
 		entry = self.entry.copy()
-		entry.pop('thumbnail')
-		entry.pop('filmstrip')
+		entry.pop('thumbnail', None)
+		entry.pop('filmstrip', None)
 		ent._thumbnail = str(entry)
 		if self.entity_type=='Version':
 			if ent.master:
