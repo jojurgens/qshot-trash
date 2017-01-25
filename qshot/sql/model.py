@@ -821,7 +821,7 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		if hasattr(self, '_CHECK_NOTEWIDGET_BUG')\
 			and getattr(self, key) and value in (None,''):
 			raise Exception('pikkefaen')
-		return value + 'x'
+		return value
 
 	# hm, shouldnt thumbnail be set when setting shots, assets, etc as well?
 	@sq.orm.validates('linked_entity_type', 'step', 'attachment')

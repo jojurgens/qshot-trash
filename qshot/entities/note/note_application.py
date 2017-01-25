@@ -77,6 +77,7 @@ class NoteApplication(_qshot_core.Application):
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-NoteApplication'
 
 	log = register_logger(_LOGNAME+'.NoteApplication')
+	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
 
 	def __init__(self, parent_app=None, widget=None):
 		self.log.info('NoteApplication(%s, %s' % (parent_app, widget))
@@ -245,7 +246,7 @@ class NoteApplication(_qshot_core.Application):
 
 
 	def _get_step_from_text(self, text, steps):
-		self.log.debug('')
+		self.log.debug2(text)
 		if not steps\
 		   or (' ' not in text and ':' not in text):
 			return '', None
@@ -352,6 +353,7 @@ class NoteGuiApp(NoteApplication):
 ##	_log = register_logger(_LOGNAME+'.NoteEditArea')
 ##	_log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
 	log = register_logger(_LOGNAME+'NoteGuiApp')
+	log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
 
 	def __init__(self, config_page=None, parent_app=None, widget=None):
 		super(NoteGuiApp, self).__init__(parent_app, widget)

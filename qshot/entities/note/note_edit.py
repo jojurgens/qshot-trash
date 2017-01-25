@@ -378,7 +378,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 
 	def _setStepFromSubject(self, text):
-		self.log.info('')
+		self.log.debug2('')
 		stepCombo = self.gui.combo_step
 		firstword, step = self.NoteApp._get_step_from_text(text, stepCombo.data)
 

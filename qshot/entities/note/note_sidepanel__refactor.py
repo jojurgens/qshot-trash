@@ -85,7 +85,7 @@ class NewNoteBox(QtGui.QFrame):
 		self.f_subject._startedEditing = False
 
 	def startedEditing(self, text, doAddNoteSjhit=True, caller=''):
-		self.log.debug('caller=%s'%caller)
+		self.log.debug2('caller=%s'%caller)
 		if not self.f_content.isVisible():
 			self._disableReset = True
 			if doAddNoteSjhit:
@@ -114,7 +114,9 @@ class NewNoteBox(QtGui.QFrame):
 class NewNoteLineEdit(QtGui.QLineEdit):
 	startedEditing = QtCore.Signal()
 	enterKeyPressed = QtCore.Signal()
+
 	log = register_logger(_LOGNAME+'.NewNoteLineEdit')
+	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
 
 	def __init__(self, parent):
 		super(NewNoteLineEdit, self).__init__(parent)
@@ -122,13 +124,13 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 		self.textChanged.connect(self.onTextEdited)
 
 	def onTextEdited(self, text):
-		self.log.debug(text)
+		self.log.debug2(text)
 		self._onStartedEditing(text)
 		self._check_subject_text(text)
 		self.setFocus()
 
 	def _onStartedEditing(self, text):
-		self.log.debug(text)
+		self.log.debug2(text)
 		if not self._startedEditing:
 			self._startedEditing = True
 			self.startedEditing.emit()

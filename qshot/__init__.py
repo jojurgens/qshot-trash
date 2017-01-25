@@ -253,7 +253,8 @@ KNUTSEN_FIX_SHOT = ['NEW SHOT','Anim','Comp', 'Slowdown', 'Speedup','Hold', 'Edi
 NO_VALUE = -666.12345 # sometimes we want to use None, '' or 0; so test against this
 NO_VALUE_WHY = NO_VALUE
 class NULL:
-	pass
+	def __repr__(self):
+		return '<NULL>'
 
 DEBUG = {}
 MODULES = {}
