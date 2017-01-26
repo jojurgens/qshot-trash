@@ -164,7 +164,7 @@ def get_shots(projectname, steps, seqnames=None, shotnames=None):
 				_found += 1
 			else:
 				s # breakpoint
-				
+
 
 		PRINT('Found %i %s versions on %i shots in %s sec' % (_found, step, len(shots),
 		                                                    round(time.time()-tm, 3)))
@@ -313,16 +313,9 @@ def _get_rvio_command_AND_check_date(entity, output_dir,
 	if output_dir:
 		outpath = Path(output_dir, outpath.name)
 
-##	if version['projectname'] == 'solan2' and version['step'] == 'comp':
-##		outpath = outpath.parent / entity['code'] + '_comp.mov'
-
-	if version['projectname'] == 'solan3' and version['step'] == 'animatic':
-		# goddamn solan3 animatic hack - use hook for this
-		outpath = (outpath.parent+'4') / entity['code'] + '_animatic4.mov'
-
 	# goddamn fps hack
-	fps = 25 if ('olsenbanden' in outpath 
-	             or 'kongsberg' in outpath 
+	fps = 25 if ('olsenbanden' in outpath
+	             or 'kongsberg' in outpath
 	             or 'knerten4' in outpath) else 24
 
 	cmd = session.get_command(outpath, max_width=1280, max_height=720, outfps=fps)
