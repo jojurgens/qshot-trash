@@ -405,7 +405,7 @@ class GridLoader(object):
 	def injectAssets_callback(self, data):
 		self._loadlog('')
 		#data = dict((k, {'assets': v}) fgor k,v in data
-		self.parent.inject_column_2019('_assets', data)
+		self.parent.inject_column('assets', data)
 
 		locations = {}
 		puppets = dict((x,{}) for x in CONFIG.SOLAN3_PUPPET_COUNT)

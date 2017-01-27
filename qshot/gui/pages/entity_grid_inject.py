@@ -360,25 +360,13 @@ class GridInject(object):
 		"""
 
 
-	def inject_column_2019(self, key, data, load_id=None, highlight=False):
-		import entity_page_SCRATCH as scratch
-		reload(scratch)
-		scratch.inject_column_2019(self, key, data, load_id=None, highlight=False)
-
 	def inject_column(self, key, data, load_id=None, highlight=False):
-		'''Applies updated data on cells in one specific column, for example
+		'''
+		Applies updated data on cells in one specific column, for example
 		task or version columns in shotlist.
 
-		Used all the time by:
-
-		  * Shot.version_latest
-		  * Task.version_latest
-		  * Shot.assets
-		  * Note open/close
-		  * ScheduleBoard
-
-		``key`` is code of column to be updated. ``data`` is dict ordered by entity id,
-		with values to inject.
+		``key`` is name of column to be updated. ``data`` is dict ordered by
+		entity id,  with values to inject.
 		For example: ``key = 'shot_count';  data = {5087: 4, 5089: 0, 5106: 10}``
 
 		key = 'version_latest'
@@ -388,6 +376,14 @@ class GridInject(object):
 				25905L: <VersionEntity q001.0_s001.5_comp_v001 (odd/45953)>,
 				26293L: <VersionEntity q001.0_s005.0_comp_v001 (odd/47069)>}
 		'''
+		#
+		import entity_page_SCRATCH as scratch
+		reload(scratch)
+		scratch.inject_column(self, key, data, load_id=None, highlight=False)
+	inject_column = inject_column
+
+	def __inject_column(self, key, data, load_id=None, highlight=False):
+		# The old version of inject_column, which does not work with the 2019 refactor
 		self.__log.debug('inject_column %s: %i rows' % (key, len(data)))
 ##		if key not in ('version_latest', 'tasks', 'assets', 'shot_count', 'location')\
 ##		   and not key.startswith('q'):

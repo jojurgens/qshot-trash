@@ -309,9 +309,9 @@ if __name__=='__main__':
 	activity.commit()
 
 
-def inject_column_2019(self, key, new_data, load_id=None, highlight=False):
+def inject_column(self, key, new_data, load_id=None, highlight=False):
 	loaded_rows = dict((x['id'],x) for x in self.ENTITY_LIST2)
-
+	print 'inject_column',key
 	for id, inject_data in new_data.items():
 ##		CODE, id =  rowdata['code'], rowdata['id']
 ##		if qshot.QGRID_ENTITY:
@@ -337,13 +337,13 @@ def inject_column_2019(self, key, new_data, load_id=None, highlight=False):
 			column_schema = 'list_of_things2'
 
 		if key=='tasks':
-			for entry in inject_data:
-				if qshot.QGRID_ENTITY:
-					rowdata.set_relationship_attr(key, entry, use_list=False)
-				else:
-					rowdata[key] = entry
+			#for entry in inject_data:
+			if qshot.QGRID_ENTITY:
+				rowdata.set_relationship_attr(key, inject_data, use_list=False)
+			else:
+				rowdata[key] = inject_data
 			continue
-		elif key=='_assets':
+		elif key=='assets':
 			# Cheap hack. We used to have separate html colors for this
 			# but that has to wait
 			inject_data = '#'.join([x['code'] for x in inject_data])
