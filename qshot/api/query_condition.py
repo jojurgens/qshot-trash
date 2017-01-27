@@ -437,18 +437,33 @@ def m2m_query_hack(filters, project_id, previous_result=None):
 	for flter in filters:
 		for entry in flter[2]:
 			operator = ['!=','='][flter[1]=='contains']
-			querystr = ('SELECT Shot.id, Shot.code FROM Shot \n'
-		                '   INNER JOIN x_Shot_Asset AS x_Shot_Asset_1 ON Shot.id = x_Shot_Asset_1.Shot_id \n'
-		                '   INNER JOIN Asset ON Asset.id = x_Shot_Asset_1.Asset_id \n'
-		                'WHERE Shot.retired = 0 \n'
-		                '   AND Shot.project_id={project_id}  \n'
-		                '   AND `Asset`.id = {asset_id}  \n'
-		                'GROUP BY Shot.id ORDER BY Shot.code')\
-			    .format(project_id = project_id,
-			            asset_id = entry['id'])
-			import time
-			tm = time.time()
-			result = execute(querystr)
+			if project_id==1001:
+				# stupid elias shithack need dbconfig for seq/shot asset linking
+				seq_query = ('SELECT Sequence.id, Sequence.code FROM Sequence \n'
+				             '   INNER JOIN x_Sequence_Asset AS x_Sequence_Asset_1 ON Sequence.id = x_Sequence_Asset_1.Sequence_id \n'
+				             '   INNER JOIN Asset ON Asset.id = x_Sequence_Asset_1.Asset_id \n'
+				             'WHERE Sequence.retired = 0 \n'
+				             '   AND Sequence.project_id={project_id}  \n'
+				             '   AND `Asset`.id = {asset_id}  \n'
+				             'GROUP BY Sequence.id ORDER BY Sequence.code')\
+				     .format(project_id = project_id,
+				             asset_id = entry['id'])
+				seqs = execute(seq_query)
+				seqs = [x['id'] for x in seqs]
+				shot_query = 'SELECT id FROM Shot WHERE sequence_id IN (%s)' % ','.join(map(str, seqs))
+				result = execute(shot_query)
+			else:
+				shot_query = ('SELECT Shot.id, Shot.code FROM Shot \n'
+					        '   INNER JOIN x_Shot_Asset AS x_Shot_Asset_1 ON Shot.id = x_Shot_Asset_1.Shot_id \n'
+					        '   INNER JOIN Asset ON Asset.id = x_Shot_Asset_1.Asset_id \n'
+					        'WHERE Shot.retired = 0 \n'
+					        '   AND Shot.project_id={project_id}  \n'
+					        '   AND `Asset`.id = {asset_id}  \n'
+					        'GROUP BY Shot.id ORDER BY Shot.code')\
+				    .format(project_id = project_id,
+				            asset_id = entry['id'])
+				result = execute(querystr)
+
 ##			print 'ASS QUERY', round(time.time()-tm, 3)
 
 			if flter[1]=='contains':
