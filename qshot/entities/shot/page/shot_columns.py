@@ -38,7 +38,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    'show_set': not SM and projectname not in ('elias','dbconfig'),
 		    'show_description': projectname not in ('bug_buck_bunny','sintel',
 		                                            'knerten_02','dmt','elias','dbconfig')
-		}		
+		}
 		_audit_column = {'hidden': True,
 		                 'textColor': Color2('grey'),
 		                 'columnGroup': 'Auditing'}
@@ -211,6 +211,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			                                       'cellClass': qgrid.AnimDaysCell,
 			                                       'columnGroup': 'Schedule Estimate'}))
 
+
 		self.args = {
 		    'gridConfig': gridConfig or {},
 		    'no_grouping': ['id','project_id', 'sequence_id',
@@ -234,10 +235,16 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		            'priority': 'Change severity:  0=same, 1=dialogue, 2=actions, 3=sets or larger',
 		        }
 		}
-		
+
 		self.insert_task_columns(insert_after='audio_offset')
 		self.do_that_thing()
 		self.setToolTip()
+
+		if projectname == 'elias':
+			# woohoo, just trying this new way out
+			import qshot.projects.elias.elias_gui_extras as extras
+			extra = extras.CustomColumns().shot(self.columns)
+
 
 		if SM:
 			import qshot.gui.pages.details_widgets as det
@@ -349,9 +356,9 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 			datatype = ['str','bool'][code=='vfx_mattepainting']
 			config = {'hidden':      code not in ('sm_rig','sm_notes','sm_passes','sm_moco','sm_mattepaint'),
-			          'wordwrap':    code in ('sm_anim', 'sm_rig', 'sm_passes', 
+			          'wordwrap':    code in ('sm_anim', 'sm_rig', 'sm_passes',
 			                                  'sm_notes', 'sm_moco', 'sm_moco', 'sm_mattepaint'),
-			          'lineBreaks':  code in ('sm_anim', 'sm_rig', 'sm_passes', 
+			          'lineBreaks':  code in ('sm_anim', 'sm_rig', 'sm_passes',
 			                                  'sm_notes', 'sm_moco', 'sm_mattepaint'),
 			          'columnGroup': 'Shoot Data',
 			          'width':       widths.get(code, 50),
