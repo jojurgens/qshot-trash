@@ -810,7 +810,7 @@ def show_splashscreen(filename='qshot_2.6.6.jpg'):
 	screen = QtGui.QDesktopWidget().screenGeometry()
 	if filename=='qshot_2.6.6.jpg' \
 	   and QtGui.QDesktopWidget().screenGeometry().width() < 2000:
-		splash_pix = splash_pix.scaled(600, 600,
+		splash_pix = splash_pix.scaled(600, 700,
 		                               Qt.KeepAspectRatio, Qt.SmoothTransformation)
 
 	SPLASH = Splash(splash_pix)
