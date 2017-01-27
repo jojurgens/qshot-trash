@@ -76,7 +76,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 		    qgrid_entities.StatusColumn(gridConfig = gridConfig, hidden=True),
 		    tagEditor.Column(),
-		    tagEditor.Column(code='assets',
+		    tagEditor.Column(code='_assets',
 		                     nicename='Assets',
 		                     html = True,
 		                     cellClass = tagEditor.AssetListCell),

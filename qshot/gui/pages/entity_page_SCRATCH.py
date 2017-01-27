@@ -307,3 +307,51 @@ if __name__=='__main__':
 ##		activity.add_to_session()
 
 	activity.commit()
+
+
+def inject_column_2019(self, key, new_data, load_id=None, highlight=False):
+	loaded_rows = dict((x['id'],x) for x in self.ENTITY_LIST2)
+
+	for id, inject_data in new_data.items():
+##		CODE, id =  rowdata['code'], rowdata['id']
+##		if qshot.QGRID_ENTITY:
+##			assert not isinstance(r, dict)
+##		else:
+##			assert isinstance(rowdata, dict)
+
+		rowdata = loaded_rows.get(id)
+
+		if not rowdata:
+			# The row we're supposed to inject can't be found.
+			# That's probably because the grid contents have changed in the
+			# meantime, so just pretend like nothing happened and move on
+			##warnings.warn(u"Nothing to inject for '%s' on %s %s/%s"
+			##              % (key, rowdata['entity_type'], rowdata['id'], rowdata['code']))
+			continue
+
+		# Stupid: We should have som way of knowing how the data should be injected
+		# - probably set that in the grid's column config. Just trying it out here:
+		if key=='tasks':
+			column_schema = 'list_of_things'
+		elif key=='assets':
+			column_schema = 'list_of_things2'
+
+		if key=='tasks':
+			for entry in inject_data:
+				if qshot.QGRID_ENTITY:
+					rowdata.set_relationship_attr(key, entry, use_list=False)
+				else:
+					rowdata[key] = entry
+			continue
+		elif key=='_assets':
+			# Cheap hack. We used to have separate html colors for this
+			# but that has to wait
+			inject_data = '#'.join([x['code'] for x in inject_data])
+			if qshot.QGRID_ENTITY:
+				rowdata.set_relationship_attr(key, inject_data, use_list=False)
+			else:
+				rowdata[key] = inject_data
+			continue
+
+		else:
+			rowdata[key] = inject_data

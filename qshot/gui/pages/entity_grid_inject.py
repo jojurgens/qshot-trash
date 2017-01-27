@@ -360,6 +360,11 @@ class GridInject(object):
 		"""
 
 
+	def inject_column_2019(self, key, data, load_id=None, highlight=False):
+		import entity_page_SCRATCH as scratch
+		reload(scratch)
+		scratch.inject_column_2019(self, key, data, load_id=None, highlight=False)
+
 	def inject_column(self, key, data, load_id=None, highlight=False):
 		'''Applies updated data on cells in one specific column, for example
 		task or version columns in shotlist.
