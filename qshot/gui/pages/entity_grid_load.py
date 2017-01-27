@@ -363,18 +363,17 @@ class GridLoader(object):
 			self._loadlog(TITS.message)
 
 		if inject:
-			thumbnails = []
+			thumbnails = {}
 			for shot_id, v in versions.items():
 				if v and v['_thumbnail']:
-					thumbnails.append([shot_id, 'thumbnail', v['_thumbnail']])
-			parent.inject2(thumbnails)
+					thumbnails[shot_id] = v['_thumbnail']
+			parent.inject_column('_thumbnail', thumbnails)
 
-			parent.inject_column('version_latest', versions)
-			if _PRINT_TIMING:
-				TITS.prnt('bgLoad versions inject 1', self.pageType,
-				          'inject %i versions'  % len(versions), time_build=True)
+##			##parent.inject_column('version_latest', versions)
+##			if _PRINT_TIMING:
+##				TITS.prnt('bgLoad versions inject 1', self.pageType,
+##				          'inject %i versions'  % len(versions), time_build=True)
 		else:
-			#isnta loading raise Exception('okay, gottit')
 			shots_by_id = dict((e['id'],e) for e in entity_list)
 			for shot_id, version in versions.items():
 				shots_by_id[shot_id]['version_latest'] = version
@@ -387,7 +386,6 @@ class GridLoader(object):
 							for c in version.keys():
 								shots_by_id[shot_id]['Version>'+c] = version[c]
 
-
 				if version:
 					if version['_thumbnail']:
 						shots_by_id[shot_id]['_thumbnail'] = version['_thumbnail']
@@ -396,10 +394,10 @@ class GridLoader(object):
 				else:
 					shots_by_id[shot_id]['_thumbnail'] = 'no damn version'
 
-			if _PRINT_TIMING:
-				TITS.prnt('bgLoad versions inject 2', self.pageType,
-			              'inject %i versions'  % len(versions), time_build=True)
-				self._loadlog(TITS.message)
+		if _PRINT_TIMING:
+			TITS.prnt('bgLoad versions (inject = %s)' % inject, self.pageType,
+		              'inject %i versions'  % len(versions), time_build=True)
+			self._loadlog(TITS.message)
 
 
 	def injectAssets_callback(self, data):
@@ -717,12 +715,6 @@ class GridLoader(object):
 			return len(entity_list)
 		else:
 			return len(entity_list._raw) # query iter
-
-	def inject_column(self, *x, **xx):
-		raise Exception('self.parent.inject_column;')
-
-	def inject2(self, *x, **xx):
-		raise Exception('self.parent.inject2;')
 
 	def _debug_info(self):
 		return {'ERRLOG': 'not implemented'}

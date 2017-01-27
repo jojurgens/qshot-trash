@@ -35,32 +35,6 @@ class GridInject(object):
 				cell.cellInject(value, self.model(), False, False)
 
 
-##	def __INJECT_NEW_PROJECT_LALALA(self, new):
-##		"""Egts all row data"""
-##		self.__log.debug('__INJCT_NEW_PROJECT_LALALA; %i rows' % len(new))
-##		if not isinstance(new, (list,tuple)):
-##			raise TypeError('39238: Expected list')
-##		self._afterLoad(new, inject=True,
-##		                     caller='Grid.__INJCT_NEW_PROJECT_LALALA')
-##		self._emit_layoutChanged()
-##
-##		rows = self.view().getRows()
-##		new_rows = []
-##
-##		for row_index in rows:
-##			item = row_index.internalPointer()
-##			#print "   item.get('id')['value']", item.get('id')['value'], item
-##			if isinstance(item.get('id')['value'], basestring):
-##				print 'Warning: id is string'
-##			if int(item.get('id')['value']) == int(new[0]['id']):
-##				new_rows.append(row_index)
-##		try:
-##			self.view2().scrollTo(new_rows[0], QtGui.QAbstractItemView.EnsureVisible)
-##		except Exception as err:
-##			print err
-##		self.view2().selectRows(new_rows)
-
-
 	def insertGridRows(self, rows, scrollTo=True, highlight=0, selectRows=True):#, selectRows=False, highlight=0):
 		# This really belongs to Controller, but various issues with grid having to
 		# have loaded first and so on
@@ -92,67 +66,6 @@ class GridInject(object):
 			self.scrollToById(ids[0])
 
 		self._emit_layoutChanged()
-
-
-	def inject2(self, changed, load_id=None):
-		"""load_progressively inject thumbnail - ONLY INJECTS THUMBNAIL
-
-		[[25776, 'thumbnail', u"{'filmstrip_sizes': '320',  ..."],
-		 [25905, 'thumbnail', u"{'filmstrip_sizes': '320', ..."],
-
-		"""
-		self.__log.debug('inject2; %i rows' % len(changed))
-		if changed and changed[0][1] not in ('thumbnail',):
-			changed # breakpoint
-
-		grids = [self]
-		detailsTabGrid = None
-		if hasattr(self._pageGui, 'tab_details') \
-		   and hasattr(self._pageGui.tab_details, 'GRID'):
-			# goddamn cheap bugfix for loading thumbnails in secondary grid
-			grids.append(self._pageGui.tab_details.GRID)
-			detailsTabGrid = grids[-1]
-
-		for grid in grids:
-			entities_by_id = dict((int(e['id']),e) for e in grid.ENTITY_LIST2)
-			if CONFIG.FASTGRID:
-				rows_by_id = dict((row.rowGetCellValue('id'), row) for row in grid.data())
-			else:
-				rows_by_id     = dict((int(e['id']['value']),e) for e in grid.data())
-
-			log_inject = True
-			for ID, key, value in changed:
-				if not isinstance(ID, (int, long)):
-					ID = ID['id']
-				if ID not in entities_by_id:
-					# this PROBABLY failed because grid has loaded new data,
-					# so this call is obsolete
-					print 'Grid.inject2: obsolete data'
-					return
-				row_sourceData = entities_by_id[ID]
-				# thumbnail temp hack here
-				if key=='thumbnail':
-					row_sourceData['_thumbnail'] = value
-				else:
-					row_sourceData[key] = value
-
-				row  = rows_by_id[int(ID)]
-				cell = row.rowGetCell(key)
-				if cell:
-					if cell._columnConfig.code=='PLACEHOLDER':
-						row.rowSetStillLazyValueHack(ID, key, value)
-					else:
-						if cell.cellInject is None:
-							print cell, 'cellInject is None'
-						else:
-							cell.cellInject(value, self.model(), False, log_inject)
-							log_inject = False
-
-		if detailsTabGrid:
-			# goddamn cheap bugfix for loading thumbnails in secondary grid
-			detailsTabGrid.setThumbnail(None)
-
-		self.CONTROLLER.signal_injectedColumn.emit('thumbnail', {})
 
 
 	# TODO: Shouldnt need to eager load task cells when new tasks have been created
@@ -331,37 +244,9 @@ class GridInject(object):
 		if not highlight: # 2.6.5
 			self.model().layoutChanged.emit()
 
+
+	def inject_column(self, key, new_data):#, load_id=None, highlight=False):
 		"""
-##		if colname == 'tagstr':
-##			txt = [x[colname] for x in records]
-##			text = u', '.join(txt)
-##			self.show_info_pXopup(text, closable=True)"""
-
-
-	def _inject_versiondata(self, row, version, log_inject=False):
-		if log_inject:
-			self.__log.debug('_inject_versiondata')
-		#try:
-		if version:
-			for k, cell in row.items():
-				if k.startswith('Version>'):
-					k = k.split('>')[1]
-					cell.cellInject(version[k], None, None, log_inject)
-
-		"""
-##	def get_shackalalcka(self, id):
-##		rows_by_id     = dict((int(ent['id']['value']), ent) for ent in self.data())
-##		if id not in data.keys():
-##			return None, None, None, None
-##			value = data.get(ent['id'], [])
-##			#ent[key]= data.get(ent['id'], [])
-##			row     = rows_by_id[ent['id']]
-##			cell    = row.rowGet(key)
-		"""
-
-
-	def inject_column(self, key, data, load_id=None, highlight=False):
-		'''
 		Applies updated data on cells in one specific column, for example
 		task or version columns in shotlist.
 
@@ -375,139 +260,56 @@ class GridInject(object):
 				25776L: <VersionEntity q001.0_s004.0_comp_v003 (odd/46279)>,
 				25905L: <VersionEntity q001.0_s001.5_comp_v001 (odd/45953)>,
 				26293L: <VersionEntity q001.0_s005.0_comp_v001 (odd/47069)>}
-		'''
-		#
-		import entity_page_SCRATCH as scratch
-		reload(scratch)
-		scratch.inject_column(self, key, data, load_id=None, highlight=False)
-	inject_column = inject_column
+		"""
+		##import entity_page_SCRATCH as scratch; reload(scratch)
+		##scratch.inject_column(self, key, data, load_id=None, highlight=False)
+		loaded_rows = dict((x['id'],x) for x in self.ENTITY_LIST2)
 
-	def __inject_column(self, key, data, load_id=None, highlight=False):
-		# The old version of inject_column, which does not work with the 2019 refactor
-		self.__log.debug('inject_column %s: %i rows' % (key, len(data)))
-##		if key not in ('version_latest', 'tasks', 'assets', 'shot_count', 'location')\
-##		   and not key.startswith('q'):
-##			raise Exception('kaboohm')
-		rows_by_id = dict((row.rowGetCellValue('id'), row) for row in self.data())
+		for id, inject_data in new_data.items():
+			rowdata = loaded_rows.get(id)
 
-		log_inject = True
-		for ent in self.ENTITY_LIST2:
-			CODE, id =  ent['code'], ent['id']
-			if qshot.QGRID_ENTITY:
-				assert not isinstance(ent, dict)
-			else:
-				assert isinstance(ent, dict)
-
-			if id not in data.keys():
-##				warnings.warn(u"Nothing to inject for '%s' on %s %s/%s"
-##			                  % (key, ent['entity_type'], ent['id'], ent['code']))
-				continue
-
-			if id not in rows_by_id:
-				# The entity we're supposed to inject into no longer exists
+			if not rowdata:
+				# The row we're supposed to inject can't be found.
 				# That's probably because the grid contents have changed in the
 				# meantime, so just pretend like nothing happened and move on
-				# breakpoint 2016-04-22
+				##warnings.warn(u"Nothing to inject for '%s' on %s %s/%s"
+				##              % (key, rowdata['entity_type'], rowdata['id'], rowdata['code']))
 				continue
 
-			# The column data that we're injecting - for example a list of assets if injecting into Shot.assets
-			inject_data = data.get(id, [])
-
-			# The QGrid row we'll be injecting into
-			row   = rows_by_id[id]
-			assert isinstance(row, qgrid_data.Row)
-
-			# The row's cell. This has to be eager loaded for now - which sucks.
-			# We use the rowGetCellEager() method, in order to make it easier to find all usess easier
-			cell  = row.rowGetCell(key, eager=False,
-			                       caller="inject_column('%s')" % key,
-			                       _thisShouldntHaveToBeEager=True)
-
-			"""
-			Delete cell's values, which will force QGrid to run setData again
-
-			2016-09-17 - Okay, so inject the new values into corresponding entities.
-			Most of the time with asset, version and task loading, this is all we
-			need, since the cell's setData method will be called until the data has
-			been injected, at which point the cell's value attributes will be set
-			"""
-			if cell and cell not in ('deferred_load', 'deferred_asset')\
-			   and cell.__class__.__name__ != 'PlaceHolder':
-				#print 'CLEAR CELL', str(cell).split(' ')[-1][:-1], cell.value
-				for k in ('value','value_display','value_sort','value_edit'):
-					cell.__dict__.pop(k, None)
-				for k in cell.__dict__.keys():
-					if k.startswith('value_'):
-						raise Exception(k)
-			# ent is from self.ENTITY_LIST2. This should be the same as row._rowSourceData, so just checkin'
-			sourcedata = row._rowSourceData
-			assert sourcedata['id'] == ent['id']
-			assert sourcedata is ent
-			assert ent['id'] in data
+			# Stupid: We should have som way of knowing how the data should be
+			# injected - probably set that in the grid's column config.
 
 			if key=='tasks':
-				for task in inject_data:
-					if qshot.QGRID_ENTITY:
-						ent.set_relationship_attr(key, inject_data, use_list=False)
-					else:
-						ent[key] = inject_data
-				continue
-			elif key=='assets':
-				# only inject into entity, not cell
-				# Need inject into cell, not really
+				#for entry in inject_data:
 				if qshot.QGRID_ENTITY:
-					ent.set_relationship_attr(key, inject_data, use_list=False)
+					rowdata.set_relationship_attr(key, inject_data, use_list=False)
 				else:
-					ent[key] = inject_data
+					rowdata[key] = inject_data
+
+			elif key=='assets':
+				# Cheap hack. We used to have separate html colors for this
+				# but that has to wait
+				inject_data = '#'.join([x['code'] for x in inject_data])
+				if qshot.QGRID_ENTITY:
+					rowdata.set_relationship_attr(key, inject_data, use_list=False)
+				else:
+					rowdata[key] = inject_data
 				continue
 
 			else:
-				if key != 'tasks':
-					#sourcedata = row._rowSourceData
-					#assert sourcedata['id'] == ent.id
-					#assert sourcedata is ent
-					#print 'Placeholder cell for %s on %s' % (key,ent)
-					# just inject into source entity
-					if ent['id'] in data:
-						# stupid relation temp hac - this is done in a very difficult way in
-						# order to debug shit properly
-						if cell:
-							cell.value = data[id]
-						ent[key] = data[id]
-					continue
+				rowdata[key] = inject_data
 
+		# Not implemented: various stuff from 2.6.6 for ipdating seconday grid
+		##detailsTabGrid = None
+		##if hasattr(self._pageGui, 'tab_details') \
+		##   and hasattr(self._pageGui.tab_details, 'GRID'):
+		##	# goddamn cheap bugfix for loading thumbnails in secondary grid
+		##	grids.append(self._pageGui.tab_details.GRID)
+		##	detailsTabGrid = grids[-1]
+		##...
+		### goddamn cheap bugfix for loading thumbnails in secondary grid
+		##detailsTabGrid.setThumbnail(None)
 
-			if CONFIG.VIEW_GROUPING and key=='version_latest' \
-			   and ent['entity_type'] != 'Take':
-				# grouping trouble #4934
-				version = data.get(id, [])
-				cell.cellInject(value, self.model(), highlight, log_inject)
-				if CONFIG.VERSIONS_IN_SHOTLIST:
-					self._inject_versiondata(row, version, log_inject=log_inject)
-			elif ent['entity_type'] == 'Take':
-				# THIS IS BROKEN - or is it?
-				cell.inject_take_shitbang(data.get(ID, []), log_inject=log_inject)
-
-			# Normally logging only the first call to inject methods
-			log_inject = False
-
-		""" 2.6.6
-				if key=='tasks':
-				# inject the task values into each task cell. The display_value
-				# will only be set when requested by a delegate, but we need to
-				# set the value, in order for the sorting and grouping to work
-				row['tasks'] = value
-				for task in row['tasks']:
-					taskcell = row.get('task:'+task['step'])
-					if taskcell:
-						if log_inject:
-							self.__debug('inject task')
-						taskcell.set_data(task)
-			else:
-				cell.cellInject(value, self.model(), highlight, log_inject)
-		"""
-		self._emit_layoutChanged()
-		self.CONTROLLER.signal_injectedColumn.emit(key, data)
 
 	def _emit_layoutChanged(self):
 		self.__debug('')
