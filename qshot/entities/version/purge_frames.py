@@ -2,6 +2,17 @@
 # -*- coding: utf-8-*-
 
 import os, sys, time, socket
+
+# ------------------------------------------------------------------------------
+# set sys.path
+import imp
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+# ------------------------------------------------------------------------------
+
+
 from qshot import Path, __version__, USERNAME
 from qshot.api._base import resolve
 import qshot.sql.model as m
@@ -49,23 +60,28 @@ def purge_version(action, version):
 
 	print ['PURGE','MOVE'][action=='move'], version
 
-	source = '%s/%s' % (version.path_root, version.path_base)
+	path_root = version.path_root or version.project.path_root
+	source = '%s/%s' % (path_root, version.path_base)
 	source = source.replace('\\','/')
 	if action == 'move':
-		dest = source.replace('N:/', 'R:/moved/N/').replace('n:/', 'R:/moved/N/')
+		# Such shitty code
+		dest = source.replace('N:/', 'R:/moved/N/')\
+		             .replace('n:/', 'R:/moved/N/')\
+		             .replace('P:/', 'R:/moved/P/')\
+		             .replace('p:/', 'R:/moved/P/')\
+		             .replace('G:/', 'R:/moved/G/')\
+		             .replace('g:/', 'R:/moved/P/') # idiot
 	else:
+		# Such shitty code 2
 		dest = source.replace('N:/', 'R:/purgatory/N/')\
 		             .replace('n:/', 'R:/purgatory/N/')\
 		             .replace('P:/', 'R:/purgatory/P/')\
 		             .replace('p:/', 'R:/purgatory/P/')\
 		             .replace('G:/', 'R:/purgatory/G/')\
 		             .replace('g:/', 'R:/purgatory/G/') # idiot
-		#dest = source.replace('N:/', 'N:/.purgatory/').replace('n:/', 'R:/purgatory/')
 
-##	# hahaha, such a joke
-	if 'R:/purgatory/N/knutsen/R:/' in dest:
-		dest = dest.replace('N:/purgatory/N/knutsen/R:/','R:/')
 	if 'R' in source:
+		# Guess this has already been purged, unless we're moving OUT of QArchive
 		if version.status != 'purged':
 			print version
 			version
@@ -98,6 +114,17 @@ def purge_version(action, version):
 			return
 		return 'Source folder is empty: '+sourcedir
 
+	# before we start running a purge, set status on version to 'purging'
+	# if that hasn't already been set, so that if it should fail midway, we can
+	# know that is in the middle of a purge
+	if action == 'move':
+		version.status = 'moving'
+		version.commit()
+	else:
+		version.status = 'purging'
+		version.commit()
+
+	# DO IT!
 	command = ('robocopy /MOVE "{sourcedir}" "{destdir}" /E /R:0 /NP'.format(**locals()))
 
 	go = os.system(command)

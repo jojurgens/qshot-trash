@@ -28,7 +28,6 @@ DETAILS_CONFIG_DEFAULTS = {
     'has_webview': True,
     'has_taskbox': False
 }
-COPY_SOLAN_DATA_BUTTON = False
 
 UI2 = not CONFIG.SOLAN_REDESIGN
 UI3 = CONFIG.SOLAN_REDESIGN
@@ -141,9 +140,11 @@ class Details(QtGui.QWidget):
 		self._setupSplitters()
 
 		# deprecate:
-		self.gui.quicktimeMenu = \
-		    details_moviepanel.QuicktimeSettingsMenu(self, self.DADDY.config_global)
-		self.gui.quicktimeSettingsButton.setMenu(self.gui.quicktimeMenu)
+		if hasattr(self.gui, 'quicktimeMenu'):
+			self.gui.quicktimeMenu = \
+				details_moviepanel.QuicktimeSettingsMenu(self, self.DADDY.config_global)
+			self.gui.quicktimeSettingsButton.setMenu(self.gui.quicktimeMenu)
+			self.gui.quicktimeSettingsButton.setIcon(qicons2.apps.quicktime_grey.getQIcon())
 
 		self.gui.webView.linkToFormHack(self)
 
@@ -191,6 +192,8 @@ class Details(QtGui.QWidget):
 				widget.hide()
 		if self.projectname=='knerten4':
 			self.gui.frame_2_set_prop_camera_puppet_vfx.hide()
+
+		self.gui.button_loadShotGroup.setIcon(qicons2.arrow.thin_right_8.getQIcon())
 
 		# why this not workie
 		def editWidgetPalette(w):
@@ -372,30 +375,6 @@ class Details(QtGui.QWidget):
 			return
 		else:
 			entity = entity[0]
-		self.gui.quicktimeSettingsButton.setStyleSheet("""
-QPushButton {
-	padding: 1px;
-	font-size: 8pt;
-    background: rgb(85,85,85);
-    color: #FFF;
-    border: 1px solid #373737;
-    border-radius: 2px;
- }
-QPushButton::hover {
-    background: rgb(90,90,90);
-    border-top: 1px solid rgb(57,81,114);
-    border-bottom: 1px solid rgb(57,81,114);
- }
-QPushButton::pressed {
-    background: rgb(95,95,95);
-    border: 1px solid rgb(57,81,114);
- }
-QPushButton::menu-indicator {
-    subcontrol-origin: padding;
-    subcontrol-position: right center;
-    left:21px;
-    right:21px;
-}""")
 ##		sg = entity['code'],entity['shotgroup_id']
 ##		controlKeyDown =  QtGui.QApplication.keyboardModifiers() & Qt.ControlModifier
 ##		if force:
@@ -479,17 +458,19 @@ QPushButton::menu-indicator {
 
 	def reloadPanels(self, reloadGrid=False, caller=''):
 		caller += 'Details.reloadPanels >'
-		if reloadGrid and self.current_entity:
-			self.GRID.reload(select_rows=[self.current_entity['id']],
-			                 caller=caller)
 
 		# Clear current_entity, so that when set_entity() is called, it will
 		# reload the gui for current entity
+		currentEntity = self.current_entity
 		self.current_entity = None
+
+		if reloadGrid and currentEntity:
+			self.GRID.reload(select_rows=[currentEntity['id']], caller=caller)
+		elif reloadGrid:
+			self.GRID.reload(caller=caller)
 
 		# Make the grid emit selectionChanged, which will force reloading entity in gui everywhere
 		self.controller().viewManager.currentView._emit_ALL_selectionChanged()
-
 
 
 	#---------------------------------------------------------------------------
@@ -614,7 +595,17 @@ QPushButton::menu-indicator {
 		return scratch._on_hotkey_pressed(self, hotkey)
 
 	def _command_delegator(self, what, args):
-		if what=='save_multiple':
+		if what=='save_multiple_sep2014':
+			entities = args['entities']
+			key = args['key']
+			if not all([e[0]==entities[0][0] for e in entities]):
+				raise Exception('only one entity type at a time')
+			from qshot.sql.save import set_multi_value
+			changed_records = set_multi_value(entities[0][0], [e[1] for e in entities],
+			                                  key, args['value'])
+			self.reloadPanels(reloadGrid=True, caller='save_multiple_sep2014')
+
+		elif what=='save_multiple':
 			if RELOAD: reload(scratch)
 			scratch.save_MULTI_SHITBANG(self, **args)
 		else:
@@ -634,6 +625,7 @@ QPushButton::menu-indicator {
 
 
 DetailsTab = Details
+DetailsForm = Details # wtf
 
 
 class _FormBase(object):
@@ -933,18 +925,18 @@ class _FormBase(object):
 			self._popup_messages_showing = True
 			for name, widget in self.gui.__dict__.items():
 				help = self._getHelpText(name)
+				if help and isinstance(widget, QtGui.QWidget):
+					containerWidget = self.gui.widget
+					rect = widget.rect()
+					x = rect.x() + 5 + self.pconfig.CONFIG.get('offset_x', 0)
+					y = rect.y() + 5 + self.pconfig.CONFIG.get('offset_y', 0)
+					point = widget.mapToGlobal(QtCore.QPoint(x,y))
+					point = containerWidget.mapFromGlobal(point)
 
-				containerWidget = self.gui.widget
-				rect = widget.rect()
-				x = rect.x() + 5 + self.pconfig.CONFIG.get('offset_x', 0)
-				y = rect.y() + 5 + self.pconfig.CONFIG.get('offset_y', 0)
-				point = widget.mapToGlobal(QtCore.QPoint(x,y))
-				point = containerWidget.mapFromGlobal(point)
-
-				popup = PopupMessageWidget(containerWidget)
-				popup.showMessage(help.replace('-','<br>'),
-					              timeout=600000, point=point)
-				self._popup_messages.append(popup)
+					popup = PopupMessageWidget(containerWidget)
+					popup.showMessage(help.replace('-','<br>'),
+						              timeout=600000, point=point)
+					self._popup_messages.append(popup)
 		else:
 			self._popup_messages_showing = False
 			for pop in self._popup_messages:
@@ -974,21 +966,23 @@ class Form(_FormBase):
 	__debug = register_logger(_LOGNAME+'.Form').debug
 
 	def _setupUi(self):
-		for thing in ('clear','same','reject','missing','copy'):
-			getattr(self.gui, 'breakdown_'+thing).setVisible(False)
+		# Do this in ui to toggle sides:
+		#
+		## self.verticalLayout_24.addWidget(self.left_scrollArea)
+		## +self.horizontalLayout_8.addWidget(self.mainFrame_left)
+		## self.mainFrame_right = QtGui.QWidget(self.scrollAreaWidgetContents_3)
+
+		## # jj
+		## self.horizontalLayout_8.addWidget(self.mainFrame_right)
+		## self.horizontalLayout_8.addWidget(self.mainFrame_left)
+
+		for thing in ('clear','same','reject','missing'):
+			widget = getattr(self.gui, 'breakdown_'+thing, None)
+			if widget:
+				widget.setVisible(False)
 
 		self.gui.f_title.setFocus()
 		self.clear()
-
-##		if self.DADDY.config_page['projectname'] == 'solan2'\
-##		   and USERNAME in ('carl'):
-##			self.copyButton = details_widgets.DragDataBitch(None, DADDY_PANEL=self.DADDY)
-##			self.gui.titleHeader_frame.layout().insertWidget(1, QtGui.QLabel('  '))
-##			self.gui.titleHeader_frame.layout().insertWidget(2, self.copyButton)
-##		if self.DADDY.config_page['projectname']=='solan2'\
-##		   and USERNAME in ('carl',):
-##			self.dropButton = details_widgets.DroppableButt(None, DADDY_FORM=self)
-##			self.gui.horizontalLayout_11.insertWidget(5, self.dropButton)
 
 		def override_wheelEvent(event):
 			if event.modifiers() == Qt.ControlModifier:
@@ -997,19 +991,12 @@ class Form(_FormBase):
 		if UI2:
 			self.gui.left_scrollArea.wheelEvent = override_wheelEvent
 
-		font = self.gui.f_shortname.font()
-		font.setLetterSpacing(font.AbsoluteSpacing, 2.0)
-		font.setBold(True)
-		self.gui.f_shortname.setFont(font)
-
 		import qshot.configg.gui as config_gui
 		if config_gui.SCHEME == 'light':
 			self.gui.f_code.setStyleSheet('color: rgb(22, 22, 22);')
 			self.gui.f_title.setStyleSheet('color: rgb(22, 22, 22);')
 
 		self.gui.button_cameraAttachment.hide()
-		self.gui.quicktimeSettingsButton.setIcon(qicons2.apps.quicktime_grey.getQIcon())
-		self.gui.quicktimeSettingsButton.hide()
 
 		if UI3:
 			self.gui.shitScroll.hide()
@@ -1026,21 +1013,42 @@ class Form(_FormBase):
 			self.shotMenu = details_widgets.EditMenu(self.DADDY)
 			self.gui.button_shot.setMenu(self.editMenu)
 
+		self.gui.f_code.DADDY_PANEL = self.DADDY
+
 
 	def _fill_combos(self):
-		def fillCombo(combo, data):
-			combo.blockSignals(True)
-			combo.clear()
-			combo.addItem('')
-			for x in data:
-				combo.addItem(x)
-			combo.blockSignals(False)
+		#if self.DADDY.projectname=='knerten4':
+			def fillCombo(name, data):
+				widget =  getattr(self.gui, name, None)
+				if widget and isinstance(widget, QtGui.QComboBox):
+					if name in ('f_time_of_day', 'f_sm_mattepaint'):
+						widget.fill(data)
+					else:
+						widget.blockSignals(True)
+						widget.clear()
+						widget.addItem('')
+						for x in data:
+							widget.addItem(x)
+						widget.blockSignals(False)
 
-		fillCombo(self.gui.f_location, self.pconfig.SETS)
-		fillCombo(self.gui.puppet_combo, self.pconfig.PUPPETS)
-
-		self.gui.f_time_of_day.fill(self.pconfig.TIME_OF_DAY, firstEmpty=True)
-		self.gui.f_sm_mattepaint.fill(self.pconfig.MATTEPAINT, firstEmpty=True)
+			fillCombo('f_location', self.pconfig.SETS)
+			fillCombo('puppet_combo', self.pconfig.PUPPETS)
+			fillCombo('f_time_of_day', self.pconfig.TIME_OF_DAY)
+			fillCombo('f_sm_mattepaint', self.pconfig.MATTEPAINT)
+##		else:
+##			def fillCombo(combo, data):
+##				combo.blockSignals(True)
+##				combo.clear()
+##				combo.addItem('')
+##				for x in data:
+##					combo.addItem(x)
+##				combo.blockSignals(False)
+##
+##			fillCombo(self.gui.f_location, self.pconfig.SETS)
+##			fillCombo(self.gui.puppet_combo, self.pconfig.PUPPETS)
+##
+##			self.gui.f_time_of_day.fill(self.pconfig.TIME_OF_DAY, firstEmpty=True)
+##			self.gui.f_sm_mattepaint.fill(self.pconfig.MATTEPAINT, firstEmpty=True)
 
 
 	def create_take(self, *x):
@@ -1083,22 +1091,21 @@ class Form(_FormBase):
 			self.show_help(not self._popup_messages_showing)
 		action.triggered[bool].connect(show_help)
 		DADDY.addAction(action)
-
 		self.gui.helpButton.clicked.connect(lambda *x: show_help(DADDY))
 
 
 	def _connect_tabbing(self):
-		return
-		for previous, current, next in [
-	        [self.gui.f_title, self.gui.f_sm_passes, self.gui.f_sm_anim],
-	        [self.gui.f_sm_set, self.gui.f_sm_prop_anim, self.gui.f_sm_camera],
-	        [self.gui.f_sm_anim, self.gui.f_sm_notes, self.gui.f_sm_set],
-	        [self.gui.f_time_of_day, self.gui.f_sm_moco, self.gui.f_sm_puppet],
-	        [self.gui.f_sm_moco, self.gui.f_sm_puppet, self.gui.f_sm_rig],
-	        [self.gui.f_sm_puppet, self.gui.f_sm_rig, self.gui.f_sm_vfx]
-	        ]:
-			current.focusPrevious.connect(previous.setFocus)
-			current.focusNext.connect(next.setFocus)
+		pass
+##		for previous, current, next in [
+##	        [self.gui.f_title, self.gui.f_sm_passes, self.gui.f_sm_anim],
+##	        [self.gui.f_sm_set, self.gui.f_sm_prop_anim, self.gui.f_sm_camera],
+##	        [self.gui.f_sm_anim, self.gui.f_sm_notes, self.gui.f_sm_set],
+##	        [self.gui.f_time_of_day, self.gui.f_sm_moco, self.gui.f_sm_puppet],
+##	        [self.gui.f_sm_moco, self.gui.f_sm_puppet, self.gui.f_sm_rig],
+##	        [self.gui.f_sm_puppet, self.gui.f_sm_rig, self.gui.f_sm_vfx]
+##	        ]:
+##			current.focusPrevious.connect(previous.setFocus)
+##			current.focusNext.connect(next.setFocus)
 
 
 	def _connect_copyPasteButtons(self):
@@ -1118,6 +1125,7 @@ class Form(_FormBase):
 	def _connect_editSignal_to_setDirty(self, DADDY):
 		self.__debug('Connect edited signals on widgets to self.set_dirty')
 		shame._obfuscate_ShotDetails__connect_editSignal_to_setDirty(self, DADDY)
+		# This has been removed in 2.6.6 - I think
 		"""
 ##		for name, widget in self.widgets().items():
 ##			if 'thumbnail' in name:
@@ -1221,8 +1229,6 @@ class Form(_FormBase):
 		self.gui.f_id.setText(str(ent['id']))
 		self._set_framelength_label(sourcedata)
 
-		#self._set_shortname_label(ent)
-
 		# dialogue radioButtons
 		self._set_dialogue_radioButtons(ent['has_dialogue'])
 
@@ -1262,25 +1268,6 @@ class Form(_FormBase):
 			self.gui.label_length.hide()
 		self.DADDY.setting_initial_values = None
 
-##	def _set_shortname_label(self, ent):
-##		self.gui.f_shortname.setText(ent['shortname'])
-##		color = ent['_color']
-##		if color:
-##			COLORS = COLORS = {
-##		        'red':  [(1,1,1), (255,57,57)],
-##		        'green': [(1,1,1), (59,167,0)],
-##		        'pink': [(1,1,1), (255,90,241)],
-##		        'orange': [(255,198,0), (255,156,0)],
-##		        'brown': [(190,85,0), (184,108,0)],
-##		        'turquoise': [(0,234,255), (0,176,189)],
-##		        'blue': [(112,159,255),    (0,96,255)],
-##		        'fuchsia': [(201, 137, 255), (172,32,207)]
-##		        }
-##			rgb = COLORS[color][0]
-##			if rgb==(1,1,1):
-##				rgb = COLORS[color][1]
-##			self.gui.f_shortname.setStyleSheet('color: rgb(%i,%i,%i)' % rgb)
-
 
 	def _set_breakdown_status_buttons(self, same, reject, missing):
 		values = [e.sourcedata['sm_breakdown_status']\
@@ -1316,11 +1303,6 @@ class Form(_FormBase):
 			name = widget.whatsThis()
 
 		self.gui.f_sm_puppet.addTag(name)
-
-	if COPY_SOLAN_DATA_BUTTON:
-		def _copy_solan_data(self, *x):
-			if RELOAD: reload(scratch)
-			scratch.Form_copy_solan_data(self)
 
 
 	def clearForm(self, *x): # carl only

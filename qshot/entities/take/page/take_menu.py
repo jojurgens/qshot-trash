@@ -65,12 +65,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.makeAction('Refresh Take Data',
 				        lambda: self.scan_scene(),
 				        icon = qicons2.actions.search,
-		                tooltip = qshot.help.take_refresh_take_data)
+		                actionName = 'take_refresh_take_data')
 
 		self.makeAction('Force Refresh Take Data',
 				        lambda: self.scan_scene(force=True),
 				        icon = qicons2.actions.search,
-		                tooltip = qshot.help.take_refresh_take_data)
+		                actionName = 'take_refresh_take_data')
 
 ##		self.makeAction('Refresh Thumbnail',
 ##				        self.refresh_thumbnails,
@@ -79,7 +79,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.makeAction('Check Conform',
 				        self.check_conform,
 				        icon = qicons.qshot.conform,
-		                tooltip = qshot.help.take_check_conform)
+		                actionName = 'take_check_conform')
 
 ##		self.makeAction('Set as Main Take',
 ##		                self.set_as_main_take,
@@ -94,31 +94,26 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.makeAction('Submit Nuke Denoise',
 				        lambda *x: self.submit_denoise(False),
 				        icon = qicons2.apps.qube_noise,
-		                tooltip = qshot.help.take_submit_denoise)
-
-		self.makeAction('Submit Nuke 5k Denoise',
-				        lambda *x: self.submit_denoise(True),
-				        icon = qicons2.apps.qube_noise,
-		                tooltip = qshot.help.take_submit_denoise_5k)
+		                actionName = 'take_submit_denoise')
 
 		menu = QtGui.QMenu('Submit Special Denoise', self)
 		self.addAction(menu.menuAction())
 
-##		if menu:
-##			makeAction(menu, 'Submit Nuke 5k Denoise',
-##			           lambda *x: self.submit_denoise(five_k=True),
-##			           icon = qicons2.apps.qube_noise,
-##			           tooltip = qshot.help.take_submit_denoise_5k)
-##
-##			makeAction(menu, 'Submit Nuke Denoise - Rotate 90',
-##				       lambda *x: self.submit_denoise(five_k=False, rotate=90),
-##				       icon = qicons2.apps.qube_noise,
-##				       tooltip = qshot.help.take_submit_denoise_5k)
-##
-##			makeAction(menu, 'Submit Nuke 5k Denoise - Rotate 90',
-##				       lambda *x: self.submit_denoise(five_k=True, rotate=90),
-##				       icon = qicons2.apps.qube_noise,
-##				       tooltip = qshot.help.take_submit_denoise_5k)
+		if menu:
+			makeAction(menu, 'Submit Nuke 5k Denoise',
+					   lambda *x: self.submit_denoise(five_k=True),
+					   icon = qicons2.apps.qube_noise,
+					   actionName = 'take_submit_denoise_5k')
+
+			makeAction(menu, 'Submit Nuke Denoise - Rotate 90',
+				       lambda *x: self.submit_denoise(five_k=False, rotate=90),
+				       icon = qicons2.apps.qube_noise,
+			           actionName = 'take_submit_denoise')
+
+			makeAction(menu, 'Submit Nuke 5k Denoise - Rotate 90',
+				       lambda *x: self.submit_denoise(five_k=True, rotate=90),
+				       icon = qicons2.apps.qube_noise,
+			           actionName = 'take_submit_denoise_5k')
 
 
 		if TAKE_RESIZE:
@@ -130,7 +125,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.makeAction('Copy to Server',
 		                self.move_to_server,
 		                icon = qicons.actions.move_files,
-		                tooltip = qshot.help.take_copy_take)
+		                actionName = 'take_copy_take')
 
 		# BeyondCompare
 ##		if 'qshot-dev' in __file__:
@@ -138,11 +133,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.makeAction('Compare Local/Server',
 		                self.beyond_compare,
 		                icon = qicons.apps.beyond_compare,
-		                tooltip = qshot.help.take_beyond_compare)
+		                actionName = 'take_beyond_compare')
 
 		self.makeAction('Import Take',
 		                self.import_take,
-		                icon = qicons.actions.install)
+		                icon = qicons.actions.install,
+				        actionName = 'take_import')
 		self.addSeparator()
 
 
@@ -208,7 +204,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def jump_to_shotlist(self, *x):
 		sequence_ids = [q.sourcedata['sequence_id'] for q in self.selected]
-		shot_ids = [q.sourcedata['Shot>id'] for q in self.selected]
+		try:
+			shot_ids = [q.sourcedata['Shot>id'] for q in self.selected]
+		except:
+			# hm, this has changed?
+			shot_ids = []
+			for x in self.selected:
+				shot_ids.extend([s['id'] for s in x.sourcedata['shots']])
 		self.signal_command.emit('jump_to2', {'what': 'Shot',
 		                                      'shot_ids': shot_ids,
 		                                      'sequences': sequence_ids})

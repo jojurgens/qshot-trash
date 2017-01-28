@@ -1346,8 +1346,6 @@ class Movie(_b.EntityBase, DeclarativeBase,
 		data['size_pretty'] = self.size
 		return data
 
-
-
 # FileLog?
 # FileSave?
 # FileCommit?

@@ -80,7 +80,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    FilmStripColumn(gridConfig=gridConfig, width=128),
 		    ('id',            '',         'id',          False, {'hidden': True}),
 		    #('sg',            'Shotgun Id',  'id',          False, {'hidden': True}),
-
 			('projectname',    'Project',   'str',      DEV, _audit_column),
 			('sequence_id',    '',          'int',      DEV, _audit_column),
 			('project_id',     '',          'int',      DEV, _audit_column),

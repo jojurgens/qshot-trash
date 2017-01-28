@@ -100,13 +100,7 @@
             <item>
              <layout class="QVBoxLayout" name="verticalLayout_23">
               <item>
-               <widget class="QFrame" name="titleHeader_frame">
-                <property name="frameShape">
-                 <enum>QFrame::NoFrame</enum>
-                </property>
-                <property name="frameShadow">
-                 <enum>QFrame::Raised</enum>
-                </property>
+               <widget class="QWidget" name="titleHeader_widget" native="true">
                 <layout class="QHBoxLayout" name="horizontalLayout_2">
                  <property name="spacing">
                   <number>7</number>
@@ -258,63 +252,6 @@
                   </spacer>
                  </item>
                  <item>
-                  <layout class="QVBoxLayout" name="verticalLayout_17">
-                   <item>
-                    <spacer name="verticalSpacer_6">
-                     <property name="orientation">
-                      <enum>Qt::Vertical</enum>
-                     </property>
-                     <property name="sizeType">
-                      <enum>QSizePolicy::Fixed</enum>
-                     </property>
-                     <property name="sizeHint" stdset="0">
-                      <size>
-                       <width>20</width>
-                       <height>13</height>
-                      </size>
-                     </property>
-                    </spacer>
-                   </item>
-                   <item>
-                    <widget class="QPushButton" name="fontSizeButton">
-                     <property name="minimumSize">
-                      <size>
-                       <width>16</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="maximumSize">
-                      <size>
-                       <width>20</width>
-                       <height>20</height>
-                      </size>
-                     </property>
-                     <property name="focusPolicy">
-                      <enum>Qt::NoFocus</enum>
-                     </property>
-                     <property name="styleSheet">
-                      <string notr="true">QPushButton::menu-indicator {
-    right:97px;
-}</string>
-                     </property>
-                     <property name="text">
-                      <string/>
-                     </property>
-                     <property name="icon">
-                      <iconset resource="../icons_gui/gui.qrc">
-                       <normaloff>:/icons/view/fontsize.png</normaloff>:/icons/view/fontsize.png</iconset>
-                     </property>
-                     <property name="checkable">
-                      <bool>false</bool>
-                     </property>
-                     <property name="flat">
-                      <bool>true</bool>
-                     </property>
-                    </widget>
-                   </item>
-                  </layout>
-                 </item>
-                 <item>
                   <widget class="QPushButton" name="button_create_take">
                    <property name="minimumSize">
                     <size>
@@ -416,18 +353,12 @@ QPushButton::menu-indicator {
                </widget>
               </item>
               <item>
-               <widget class="QFrame" name="titleFrame">
+               <widget class="QWidget" name="titleWidget" native="true">
                 <property name="maximumSize">
                  <size>
                   <width>720</width>
                   <height>33</height>
                  </size>
-                </property>
-                <property name="frameShape">
-                 <enum>QFrame::NoFrame</enum>
-                </property>
-                <property name="frameShadow">
-                 <enum>QFrame::Raised</enum>
                 </property>
                 <layout class="QHBoxLayout" name="horizontalLayout_5">
                  <property name="margin">
@@ -969,7 +900,7 @@ QPushButton::menu-indicator {
                <x>0</x>
                <y>0</y>
                <width>624</width>
-               <height>632</height>
+               <height>638</height>
               </rect>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_12">
@@ -2900,28 +2831,36 @@ p, li { white-space: pre-wrap; }
               </spacer>
              </item>
              <item>
-              <widget class="QPushButton" name="quicktimeSettingsButton">
+              <widget class="QPushButton" name="fontSizeButton">
                <property name="minimumSize">
                 <size>
-                 <width>130</width>
+                 <width>16</width>
                  <height>0</height>
                 </size>
                </property>
                <property name="maximumSize">
                 <size>
-                 <width>35</width>
-                 <height>16777215</height>
+                 <width>20</width>
+                 <height>20</height>
                 </size>
                </property>
                <property name="focusPolicy">
                 <enum>Qt::NoFocus</enum>
                </property>
+               <property name="styleSheet">
+                <string notr="true">QPushButton::menu-indicator {
+    right:97px;
+}</string>
+               </property>
                <property name="text">
-                <string>Quicktime Settings</string>
+                <string/>
                </property>
                <property name="icon">
-                <iconset>
-                 <normaloff>../../../icons/applications/quicktime_grey.png</normaloff>../../../icons/applications/quicktime_grey.png</iconset>
+                <iconset resource="../icons_gui/gui.qrc">
+                 <normaloff>:/icons/view/fontsize.png</normaloff>:/icons/view/fontsize.png</iconset>
+               </property>
+               <property name="checkable">
+                <bool>false</bool>
                </property>
                <property name="flat">
                 <bool>true</bool>
@@ -3019,7 +2958,7 @@ p, li { white-space: pre-wrap; }
                   <string>Filmstrip thumbnail. Drag mouse horizontally to &quot;scrub&quot; the shot. Click to see the Quicktime</string>
                  </property>
                  <property name="styleSheet">
-                  <string notr="true">background-color: rgb(60, 66, 66);</string>
+                  <string notr="true">background-color: rgb(66, 66, 66);</string>
                  </property>
                  <property name="frameShape">
                   <enum>QFrame::NoFrame</enum>
@@ -3351,42 +3290,6 @@ QPushButton::checked {
                 </widget>
                </item>
                <item>
-                <widget class="QLabel" name="f_shortname">
-                 <property name="minimumSize">
-                  <size>
-                   <width>39</width>
-                   <height>0</height>
-                  </size>
-                 </property>
-                 <property name="maximumSize">
-                  <size>
-                   <width>50</width>
-                   <height>16</height>
-                  </size>
-                 </property>
-                 <property name="font">
-                  <font>
-                   <family>Trebuchet MS</family>
-                   <pointsize>11</pointsize>
-                   <weight>50</weight>
-                   <bold>false</bold>
-                  </font>
-                 </property>
-                 <property name="focusPolicy">
-                  <enum>Qt::NoFocus</enum>
-                 </property>
-                 <property name="styleSheet">
-                  <string notr="true">color: orange;</string>
-                 </property>
-                 <property name="text">
-                  <string>m88</string>
-                 </property>
-                 <property name="alignment">
-                  <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set>
-                 </property>
-                </widget>
-               </item>
-               <item>
                 <widget class="QPushButton" name="breakdown_reject">
                  <property name="focusPolicy">
                   <enum>Qt::NoFocus</enum>
@@ -3445,34 +3348,6 @@ QPushButton::checked {
                  </property>
                  <property name="checkable">
                   <bool>true</bool>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="QPushButton" name="breakdown_copy">
-                 <property name="focusPolicy">
-                  <enum>Qt::NoFocus</enum>
-                 </property>
-                 <property name="styleSheet">
-                  <string notr="true">QPushButton {
-	padding: 7px;
-	font-weight: bold;
-    background: #4479BA;
-    color: #FFF;
-    border: solid 1px #20538D;
-    border-radius: 4px;
- }
-QPushButton::hover {
-    background: orange;
-	color: black;
- }
-QPushButton::pressed {
-    background: yellow;
-	color: black;
- }</string>
-                 </property>
-                 <property name="text">
-                  <string>  Copy  </string>
                  </property>
                 </widget>
                </item>

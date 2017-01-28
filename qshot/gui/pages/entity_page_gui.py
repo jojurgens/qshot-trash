@@ -17,7 +17,7 @@ import qshot.config_tasks
 import qshot.lib.helpers as h
 import qshot.qt.qthelpers as qth
 from qshot.qt.color import Color2
-import qshot.configg.gui as gui_config
+import qshot.configg.gui as GUI_CONFIG
 import qshot.gui.menus
 import qshot.gui.toolbar3 as toolbar
 import qshot.qt.widgets.stateful
@@ -788,11 +788,11 @@ class EntityPage_Gui(object):
 		return self.config_page['is_subtab']
 
 	def hasMainTabs(self):
-		return True
-		return self.page_type=='Shot'\
-			   and not self.config_page['is_subtab']\
-		       and self.projectname in ('solan2','solan3','hakkebakke', 'odd',
-		                                'hakkebakke_purgatory')
+		return GUI_CONFIG.hasMainTabs(self.config_page)
+##		return self.page_type=='Shot'\
+##			   and not self.config_page['is_subtab']\
+##		       and self.projectname in ('solan2','solan3','hakkebakke', 'odd',
+##		                                'hakkebakke_purgatory', 'knerten4')
 
 	def currentMainTab(self, errors='ignore'):
 		if hasattr(self, 'PARENT_DETAILS_PAGE'):

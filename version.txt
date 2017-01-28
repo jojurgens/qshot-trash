@@ -1,15 +1,21 @@
-3.0-beta21
-3.0-beta21
+3.0-beta22
+3.0-beta22
 doc:3.0-beta17x
 released:2016-11-07
 
 
 ==================================================
 
+
 2.6.5
 ========
 
 **Hotfixes:*
+* Knerten q066.0 playback fps hack
+* QUICKTIME: Submit solan3 animatic quicktimes
+* DRAGON: Updated xsheet extract dialogue for solan3
+* Rv playback skip_omit
+* set_sequence_prefix bugfix
 * Add cache_anim to Elias seq tasks
 * Broke the goddamn task cells - task.get('link_type') == 'Sequence'
 * Unicode print error

@@ -19,7 +19,7 @@ def read(xmlfile):
 
     NOTES = {}
 
-    data = _extract_node(tree.children[0], {}, NOTES)
+    data = _extract_node(tree.children[0], {}, NOTES, xmlfile)
     data['scene'] = {}
     for k, v in data.items():
         if isinstance(v, basestring):
@@ -46,7 +46,7 @@ def read(xmlfile):
 
 
 
-def _extract_node(node, data, NOTES):
+def _extract_node(node, data, NOTES, xmlfile=''):
     used_names = {}
     data = node._attributes
     notes = []
@@ -72,7 +72,7 @@ def _extract_node(node, data, NOTES):
         name = child._name
 ##        if node.children:
 ##            print node._name, node.children
-##            pikkefitte = [_extract_node(c, -1, -1) for c in node.children]
+##            pikkefitte = [_extract_node(c, -1, -1, xmlfile) for c in node.children]
 ##            print node._name, pikkefitte
 
         if name in ('scen_channels', 'scen_stereoSetup', 'scen_xsheetColumn',
@@ -104,7 +104,7 @@ def _extract_node(node, data, NOTES):
 
         if name == 'scen_cameraSettings':
             name
-        extracted = _extract_node(child, {}, NOTES)
+        extracted = _extract_node(child, {}, NOTES, xmlfile)
 
         if not extracted:
             continue
@@ -114,14 +114,22 @@ def _extract_node(node, data, NOTES):
 
         elif notes:
             entry = notes._attributes
-            name = entry['name'].lower()
-            NOTES.setdefault(name, [])
-            for c1 in notes.children:
-##              values = c1._attributes
-##              values['frame'] = int(values['frame'])
-                NOTES[name].append(c1._attributes)
-##                for c2 in c1.children:
-##                    print '       c2',c2._name, c2._attributes
+            if 'name' not in entry:
+                # something strange in G:/solan3/footage/q009.0/xsheets/xsheet_q009.0.dgn/xsheet_q009.0_Take_s010-0/take.xml
+                # copied to "C:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\takefuckfail.xml"
+                import _qshot_core
+                msg = 'xml read fail: %s' % xmlfile
+                print msg
+                _qshot_core.ErrorLogger().report_rollbar_message(msg)
+            else:
+                name = entry['name'].lower()
+                NOTES.setdefault(name, [])
+                for c1 in notes.children:
+    ##              values = c1._attributes
+    ##              values['frame'] = int(values['frame'])
+                    NOTES[name].append(c1._attributes)
+    ##                for c2 in c1.children:
+    ##                    print '       c2',c2._name, c2._attributes
 
         elif sorted(extracted.keys()) == [u'property', u'value']:
             if extracted['property'] in ('External Flash', 'color', 'Picture Style',):
@@ -205,9 +213,15 @@ def _extract_camera(data):
 ##    for exposure in [v for k,v in data.items() if k.startswith('X')]:
 ##        for cam in exposure['cameraSettings']:
 
-    camera = [x for x in exposure['cameraSettings'] \
-              if x['camera']==captureSource][0]
-    camera['notes'] = data.pop('cameraNotes',{}).pop('cameraNotes','')
+    try:
+        # This failed on solan3 when extractig xsheets
+        # captureSource = 'Live! Cam Chat HD VF0790'
+        camera = [x for x in exposure['cameraSettings'] \
+                  if x['camera']==captureSource][0]
+        camera['notes'] = data.pop('cameraNotes',{}).pop('cameraNotes','')
+    except:
+        camera = []
+
     return camera
 
 

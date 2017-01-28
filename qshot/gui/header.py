@@ -18,7 +18,7 @@ import qshot.apps.qtray._launcher
 from qshot import Path
 import _qshot_core
 
-extra_header_shit = 'qshot-dev' in __file__ #or qshot.USERNAME in ('jo','joju')
+extra_header_shit = 'qshot-' in __file__ #or qshot.USERNAME in ('jo','joju')
 SHOW_WMI_MEMORY = False # wmi hangs qshot
 _OPTIONS = {
     'button_duplicate':  False,

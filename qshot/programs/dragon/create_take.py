@@ -465,6 +465,7 @@ def create_xsheets(xsheet_path,
                    callback=None,
                    shot = None,
                    overwrite = False,
+                   dry_run = False,
                    **swallow):
 
 	if length_audio:
@@ -501,13 +502,18 @@ def create_xsheets(xsheet_path,
 	        'microsecondOffset': pre_silence_ms}
 
 	text = xml_template.take_xml(**args)
-	xsheet_path.write(text)
+
+	if not dry_run:
+		# Create or overwrite the take.xml file
+		xsheet_path.write(text)
+
 	args.update({
 	    'backupfile': backupfile,
 	    'xml': text
 	    })
 	if callback:
 		callback('info', 'Created %s' % xsheet_path.parent.name)
+	if not dry_run:
 		_create_xsheet_record(shot, xsheet_path, args)
 	return xsheet_path
 

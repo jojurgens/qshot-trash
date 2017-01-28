@@ -99,7 +99,6 @@ class SavedSettings(object):
 # grouping2017 -----------------------------------------------------------------
 		settings.setdefault('columnsWidth', {})# grouping2017
 		settings.setdefault('grouping2017', {})# grouping2017
-
 		if not settings.get('grouping2017') \
 		   and self.DADDY.gridConfig['defaultGrouping']\
 		   and not settings.get('appliedDefaultGrouping'):
@@ -114,10 +113,9 @@ class SavedSettings(object):
 		self._log('Read settings in %s seconds' % round(time.time()-tm, 3))
 		return settings
 
-	def restore(self): #  # deprecate? - well, some guis may need it?
-		'''Triggered by _qgrid_menus.MenuView.restoreDefaults'''
-		#self.DADDY._log('')
-##		print 'settings keys:', map(str, self.DADDY.qsettings().allKeys())
+	def restore(self):
+		#  Deprecate? Some guis may need it?
+		# Triggered by _qgrid_menus.MenuView.restoreDefaults'''
 		self.DADDY.qsettings().clear()
 		self.DADDY.parent._RESTORED_DEFAULTS = True
 
@@ -130,7 +128,6 @@ class SavedSettings(object):
 	def grouping(self):
 		return self.get('grouping2017', [])
 
-
 	def _setGrouping2017(self, grouping2017, caller=''):
 		if isinstance(grouping2017, basestring):
 			if caller in ('gridView.signal','toolbar.menu.sig_setGrouping'):
@@ -142,7 +139,6 @@ class SavedSettings(object):
 
 		self.grouping2017 = grouping2017
 		return grouping2017
-
 
 	def clearGrouping(self):
 		self.grouping2017 = None
@@ -185,8 +181,8 @@ class SavedSettings(object):
 
 		qsettings = self.qsettings()
 
-		#if SAVE_HEADER_STATE:
-		#	qsettings.setValue('headerState', self.DADDY.gridView.header().saveState())
+##		if SAVE_HEADER_STATE:
+##			qsettings.setValue('headerState', self.DADDY.gridView.header().saveState())
 
 		columnsWidth_current = self.DADDY.gridView.getColumnWidths().items()
 		columnsWidth_current = dict((k,v) for k,v in columnsWidth_current if v>0)
@@ -209,10 +205,19 @@ class SavedSettings(object):
 		qsettings.setValue('grouping2017',   self.grouping())
 		qsettings.setValue('appliedDefaultGrouping', 1)
 
-		# try:
+		# grouping2017
+		# Some grid had string ids - which shouldnt be allowed. Dont Remember where
+		##slected = [x.sourcedata['id'] for x in self.DADDY.VIEW.getSelected()]
+		##if all([isinstance(x, (int,long)) for x in slected]):
+		##	slected = map(int, slected)
+		##	qsettings.setValue('selected', slected)
 		slected = map(int, [x.sourcedata['id'] \
 		                    for x in self.DADDY.VIEW.getSelected()])
 		qsettings.setValue('selected', slected)
+		# end grouping2017
+
+		if self.DADDY._name == u'knerten4-Shot/knerten4':
+			qsettings.setValue('forceRestoreSettings', {'knerten4': '2.6.6'})
 
 		qsettings.endGroup()
 
@@ -284,8 +289,6 @@ def doGroupColSummary(columnNames, ROWDATA):
 			result[k] = len([k for row in ROWDATA if row[k].value])
 			if not result[k]:
 				result[k] = ''
-		if result:
-			result
 
 	if sourcedata['entity_type']=='Shot':
 		sum_columns = ['anim_days','sched_setup_time','sched_light_time']

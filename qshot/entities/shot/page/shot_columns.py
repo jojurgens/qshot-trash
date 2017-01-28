@@ -37,9 +37,19 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		projectname, gridConfig = self.projectname, self.gridConfig
 		SOLAN2  = projectname == 'solan2'
 		SM = 'solan' in projectname or 'hakkebakke' in projectname
+		K4 = projectname == 'knerten4'
+
+		options = {
+		    'show_title': not SM and projectname not in ('kongsberg_uae','odd',
+		                                                 'dbconfig','knerten4'),
+		    'show_set': not SM and projectname not in ('elias','dbconfig'),
+		    'show_description': projectname not in ('bug_buck_bunny','sintel',
+		                                            'knerten_02','dmt','elias','dbconfig')
+		}
 		_audit_column = {'hidden': True,
 		                 'textColor': Color2('grey'),
 		                 'columnGroup': 'Auditing'}
+
 		self._columns_config = [
 		    (' ',                  '.',          'str',     False,   {'width':15, 'hidden':True, 'private':True}),
 		    FilmStripColumn(gridConfig=gridConfig, width=128),
@@ -50,7 +60,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                         'columnGroup': 'Auditing'}),
 
 
-			('projectname',    'Project',   'str',     DEV,     _audit_column),
+			('projectname',    'Project',   'str',      DEV,    _audit_column),
 			('sequence_id',    '',          'int',      DEV,    _audit_column),
 			('project_id',     '',          'int',      DEV,    _audit_column),
 		    ('_thumbnail',     'Thumbnail Text','str',  True,   _audit_column),
@@ -69,7 +79,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                         ##'cellDelegateClass': qgrid_entities.EntityCodeDelegate,
 		                                                         'multiEdit': False}),
 
-		    ('title',             '',       'str',      True,   {'hidden': not SM and projectname not in ('kongsberg_uae','odd','elias','dbconfig'),
+		    ('title',          '',         'str',      True,    {'hidden': options['show_title'],
 		                                                         'wordwrap': WORDWRAP,
 		                                                         'multiEdit': True,
 		                                                         'columnGroup': 'Main'}),
@@ -83,10 +93,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 			('set',         'Set',          'str',  False,    {'hidden': not SM  and projectname not in ('elias','dbconfig'),
 		                                                      'textColor': Color2(look.colors.asset.set2) if SM else None}),
-			('location',    'Location',     'str',  True,    {'hidden': not SM,
-		                                                      'private': SM,
-		                                                      'multiEdit': True}),
+			('location',    'Location',     'str',  True,     {'hidden': not SM,
+		                                                       'private': SM,
+		                                                       'multiEdit': True}),
 		    ('cut_duration','Frames',       'int',  True,   {'align': 'right',
+		                                                     'hidden': True,
 		                                                     'columnGroup': 'Editorial'}),
 		    ('seconds',     'Seconds',      'str',  False,   {'hidden': True,
 		                                                      'align': 'right',
@@ -94,7 +105,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                      'columnGroup': 'Editorial'}),
 		    ('edit_summary', 'Edit Summary','str',  False,  {'cellClass': qgrid_entities.EditSummaryCell,
 		                                                     'cellDelegateClass': qgrid_entities.EditSummaryDelegate,
-		                                                     'hidden': True,
 		                                                     'columnGroup': 'Editorial'}),
 
 		    ('cut_in',      '',             'int',  True,   {'hidden': not _MAYA,
@@ -117,12 +127,16 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 		    ('play_in',     'Play In',      'int',   True,  {'align': 'right',
 		                                                     'cellClass': qgrid_entities.HideZeroCell,
+		                                                     ##'cellClass': shot_cell.PlayInOutCell,
+		                                                     ##'cellDelegateClass': shot_cell.PlayInOutDelegate,
 		                                                     'columnGroup': 'Editorial',
 		                                                     'private': not SM}),
 	        ##                                               'cellClass': shot_cell.PlayInOutCell,
 	        ##                                               'cellDelegateClass': shot_cell.PlayInOutDelegate,
 		    ('play_out',      'Play Out',   'int',  True,   {'align': 'right',
 		                                                     'cellClass': qgrid_entities.HideZeroCell,
+		                                                     ##'cellClass': shot_cell.PlayInOutCell,
+		                                                     ##'cellDelegateClass': shot_cell.PlayInOutDelegate,
 		                                                     'columnGroup': 'Editorial',
 		                                                     'private': not SM}),
 		    ##                                                         'cellClass': shot_cell.PlayInOutCell,
@@ -155,8 +169,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ##                                                         'lineBreaks': True,
 		    ##                                                         'showTooltip': True}),
             ##
-		    ('description',     '',          'str', edit,   {'hidden': projectname not in ('bug_buck_bunny','sintel',
-		                                                                                   'knerten_02','dmt','elias','dbconfig'),
+		    ('description',     '',          'str', edit,   {'hidden': options['show_description'],
 		                                                     'lineBreaks': True,
 		                                                     'width':50,
 		                                                     'showTooltip': True}),
@@ -197,7 +210,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			    #                                                                              'showTooltip': True}),
 			    #('Version>movie_path',     'Ver Movie',            'str',     False, {'textColor':grey,
 			    #                                                                      'hidden': False})
-			    ]
+			]
 			for col in xversion_columns:
 				col[4]['hidden'] = True
 				col[4]['columnGroup'] = 'Version'
@@ -210,6 +223,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			self._add_knerten_columns()
 		elif projectname == 'odd':
 			self._add_odd_columns(SM, SOLAN2)
+		elif projectname == 'knerten4':
+			self.add_knerten_columns()
 		else:
 			index = [i for i,x in enumerate(self._columns_config)
 			         if isinstance(x, (list, tuple)) and x[0] == 'audio_offset']
@@ -221,10 +236,17 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			                                       'cellClass': qgrid_entities.AnimDaysCell,
 			                                       'columnGroup': 'Schedule Estimate'}))
 
+
 		return self._columns_config
 
 
 	def _addExtraStuff(self):
+
+		if projectname == 'elias':
+			# woohoo, just trying this new way out
+			import qshot.projects.elias.elias_gui_extras as extras
+			extra = extras.CustomColumns().shot(self.columns)
+
 		SM = 'solan' in self.projectname or 'hakkebakke' in self.projectname
 		if SM:# and 'jj' in __file__:
 			columns_by_name  = self.columns_by_name

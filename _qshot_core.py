@@ -1113,7 +1113,7 @@ def _init_qt():
 	return QtCore, QtGui, Qt, qapp
 
 
-def show_splashscreen(filename='qshot_2.6.5.jpg'):
+def show_splashscreen(filename='qshot_2.6.6.jpg'):
 	with open(_version_txt, 'r') as f:
 		_text = f.read().split('\n')
 		version	 = _text[0]
@@ -1140,7 +1140,7 @@ def show_splashscreen(filename='qshot_2.6.5.jpg'):
 		def showMessage(self, message, really_show=False):
 			if really_show:
 				super(Splash, self).showMessage(message, X['messageAlign'],
-				                                QtGui.QColor(222,222,222))
+				                                QtGui.QColor(*X['messageColor']))
 
 		def paintEvent(self, event):
 			super(Splash, self).paintEvent(event)
@@ -1214,8 +1214,13 @@ def show_splashscreen(filename='qshot_2.6.5.jpg'):
 	else:
 		splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\\"+filename)
 
-	pixmap = QtGui.QPixmap(splash_pix)
-	SPLASH = Splash(pixmap)
+	# Resize the image if needed
+	screen = QtGui.QDesktopWidget().screenGeometry()
+	if filename=='qshot_2.6.6.jpg' \
+	   and QtGui.QDesktopWidget().screenGeometry().width() < 2000:
+		splash_pix = splash_pix.scaled(600, 700,
+		                               Qt.KeepAspectRatio, Qt.SmoothTransformation)
+	SPLASH = Splash(splash_pix)
 	SPLASH.show()
 
 	if 'python' in sys.executable:

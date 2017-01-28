@@ -9,6 +9,9 @@ def setColumnColors(self):
 	for colData in self.columns:
 		if colData.get('columnGroup') == 'Editorial':
 			colData['backgroundColor2016'] = {'dark': (72,63,77)}
+			
+		if colData.get('columnGroup') == 'Shoot Data': # knerten hack
+			colData['backgroundColor2016'] = {'dark': (64,59,51)}
 
 	# Should have some way to distinguish frame numbers from timecode, but never mind
 	for cn in ('edit_in edit_out edit_in_tc edit_out_tc'

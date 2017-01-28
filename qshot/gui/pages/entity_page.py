@@ -20,7 +20,7 @@ import qshot.icons2 as qicons
 
 import qshot.config_tasks
 import qshot.lib.helpers as h
-import qshot.configg.gui as gui_config
+import qshot.configg.gui as GUI_CONFIG
 import qshot.gui.menus
 import qshot.gui.toolbar3 as toolbar
 import qshot.qt.widgets.stateful
@@ -183,9 +183,9 @@ class LoadManager(object):
 				                                     thisSuckerIsCalledByDetailsTab=True)
 
 	def loadSubtabs(self, rows):
-		self.__log.info('call load on subtabs')
 		self._loadlog('call load on subtabs')
 		if not rows:
+			self._loadlog('call clear on subtabs')
 			self.page.sub_tabs.clearTabs()
 			return
 		self.setLoadId('loadSubtabs')
@@ -193,6 +193,7 @@ class LoadManager(object):
 
 ##		print '---- subtabs load %s %s' % (self.pageConfig.page_type, self.loadId)
 		if 'sourcedata' in rows[0]:
+			self._loadlog('Cancel load on subtabs - no rows')
 			rows = [r.sourcedata for r in rows]
 
 		if not self.page.GUI.isSubTab() and self.page.sub_tabs:
@@ -1602,7 +1603,7 @@ class PageConfig(sdict):
 		config_page['classes2'] = _DEFAULT_CLASSES.copy()
 		config_page['classes2'].update(self._config_overrides.get('classes', {}))
 
-		for key, pages in gui_config.pages.items():
+		for key, pages in GUI_CONFIG.pages.items():
 			# Some gui settings are stored in qshot.configg.gui
 			#   has_retire has_details_tabXXX has_text_search has_notes has_edit_entity
 			#	has_add_entity has_tabs has_movie has_open_dir
@@ -1620,7 +1621,7 @@ class PageConfig(sdict):
 		# textsearch_minimumLength has_toolbar has_sidebar has_notes viewLayout_box
 		# has_details has_subtabs viewLayout_card sidebar_width auto_load textsearch_delay
 		# These are often overridden in Page._config_overrides
-		for k, v in gui_config.default_page_config.items():
+		for k, v in GUI_CONFIG.default_page_config.items():
 			if k not in config_page:
 				config_page[k] = v
 
@@ -1636,12 +1637,12 @@ class PageConfig(sdict):
 					config_page[k] = v
 
 		# enableDragXXX, acceptDropXXX
-		for k, v in gui_config.grids.items():
+		for k, v in GUI_CONFIG.grids.items():
 			if isinstance(v, dict):
 				gridConfig[k] = v.get(owner.page_type, v['default'])
 			elif k not in gridConfig:
 				gridConfig[k] = \
-					config_page['page_type'] in gui_config.grids[k]
+					config_page['page_type'] in GUI_CONFIG.grids[k]
 
 		#gridConfig = config_page['gridConfig']
 		if ('enableDragXXX' not in gridConfig and config_page['has_notes'])\

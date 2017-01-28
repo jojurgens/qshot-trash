@@ -208,7 +208,7 @@ class Steps3(_Steps):
 			return []
 
 
-		if playable and projectcode=='knerten4': # manual merge 2.6.6
+		if playable and projectcode=='knerten4' and entity_type=='Shot':
 			# refactoring so that we can have playable steps completely separate from pipeline steps
 			playable_steps = CONFIG.playable_steps_2[projectcode]
 			steps = self._map_steps(playable_steps, entity_type)
@@ -233,7 +233,7 @@ class Steps3(_Steps):
 				return []
 			steps = self[entity_type].values()
 
-		if playable:
+		if playable and entity_type=='Shot':
 			if projectcode in CONFIG.playable_steps_2:
 				return [s for s in steps if s.code in CONFIG.playable_steps_2[projectcode]]
 			return [s for s in steps if s.code in CONFIG.playable_steps]

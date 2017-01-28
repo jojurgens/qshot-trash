@@ -6,15 +6,15 @@ class CreateXsheet(qshot.Command):
 
 	def main(self, *x):
 		import qshot.programs.dragon.commands as drcommands
-		toolbar = self.parent
-		if self.audio_missing():
-			return
+		toolbar = self.parent # ekk, should pass args
+##		if self.get_missing_audio():
+##			return
 
 		callback_messages = {'info':[],'warn':[],'error':[]}
 		def callback(level, message, **kwargs):
 			callback_messages[level].append(message)
 
-		drcommands.create_xsheets('hakkebakke', toolbar.SEQNAME, callback)
+		drcommands.create_xsheets(toolbar.PROJECTNAME, toolbar.SEQNAME, callback)
 		#except Exception as err:
 		#	drcommands.export_audio_exception_message(toolbar, err)
 
@@ -33,15 +33,16 @@ class CreateXsheet(qshot.Command):
 			                'Created %i xsheets' % len(callback_messages['info']))
 
 
-	def audio_missing(self):
+	def __get_missing_audio(self):
 		import qshot.programs.dragon.export_audio as export_audio
-		missing_audio = export_audio.get_missing_audio('hakkebakke', self.parent.SEQNAME)
+		missing_audio = export_audio.get_missing_audio(self.parent.PROJECTNAME, self.parent.SEQNAME)
 		if missing_audio:
 			message = 'Missing %i audio file%s' \
 			    % (len(missing_audio), ['','s'][len(missing_audio)>1])
 
 			if len(missing_audio) < 11:
 				message += ':\n' + '\n'.join(missing_audio)
+			# TODO: Should use question, not error dialog here
 			self.messageBox('error', message)
 			return True
 		return False
@@ -76,7 +77,8 @@ class ExportAudio(qshot.Command):
 		self.thread = CommandThread(self.parent,
 		                            func = export_audio.main,
 		                            projectname = widget.config_page['projectname'],
-		                            seqname = widget.SEQNAME)
+		                            seqname = widget.SEQNAME,
+		                            opendir = True)
 
 		self.thread.progress.connect(lambda *x: self.updateProgress(*x))
 		self.thread.done.connect(lambda x: self.done(x))

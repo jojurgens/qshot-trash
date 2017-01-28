@@ -30,9 +30,15 @@ LEFT OUTER JOIN (x_Shot_Asset AS x_Shot_Asset_1
 WHERE Shot.retired = 0
   AND Asset_1.retired = 0
   AND Shot.id IN (22506, 22507, 22508, 22509, 24449, 22511, 22512, 22513, 22514, 22515, 24462, 22516, 22517, 22518, 22519, 22520, 22521, 22522, 22523, 22524, 22525, 22526, 22527, 22528, 22529, 22530, 22531, 22532, 22533, 22534, 22535, 22536, 22537, 22538, 22539, 23785, 23786, 22544, 22545, 22546, 22547, 22548, 22549, 22550, 22551, 22552, 22553, 22554, 22555, 22556, 22557, 22558, 24444, 22559, 22560, 22561, 22562)
-
-
 """
+
+""" add master versions to shot - something path related
+	for v in versions:
+		v['project'] = api_project.ProjectCache().get_project(v['project_id'])
+		v['path_proxy']   = version_path.get_path(v)
+		v['path_fullres'] = version_path.get_path(v, fullres=True)
+"""
+
 import time
 import datetime as dt
 

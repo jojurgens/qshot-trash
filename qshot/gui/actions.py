@@ -157,3 +157,6 @@ def showCarlosWindow(parent):
 	parent._carlosWindow = carlos.CarlosWindow(parent, None)
 	parent._carlosWindow.show()
 
+def extractXsheetDialogue():
+	import os
+	os.startfile(qshot.ROOT + '/programs/dragon/xsheeet_extract.py')

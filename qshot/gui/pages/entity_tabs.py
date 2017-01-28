@@ -1304,6 +1304,7 @@ class LinkedAssetsTab(EntityTab):
 
 class LinkedTakesTab(EntityTab):
 	_widget_namex = 'LinkedTakesTab'
+	__debug = loggers.register_logger(_LOGNAME+'.LinkedTakesTab').debug
 
 	def __init__(self, parent, config_page):
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/LinkedTakesTab'
@@ -1313,6 +1314,7 @@ class LinkedTakesTab(EntityTab):
 				                             toolbar_module = None)
 
 	def load(self, entities):
+		self.__debug('Load takes')
 		# some kind of bug here, not always reproducible
 		# seems after take is created, we may be passed the first row in shotlist,
 		# not the actual one
@@ -1341,6 +1343,26 @@ class LinkedTakesTab(EntityTab):
 					        ['status','is_not', 'planned']]
 		print fancyfilters
 		self.content.GRID.LOADER.load(fancyfilters)
+
+##		if self.parent_page_config['projectname']=='knerten4':
+##			tb = self.content.toolBar
+##			if tb.KNERTEN_HACK_CUT.isChecked():
+##				fancyfilters = [['shots>Shot.id', 'is', [s['id'] for s in data]]]
+##			elif tb.KNERTEN_HACK_NAME.isChecked():
+##				fancyfilters = [['name','is', [x['title'] for x in data]],
+##				                ['status', 'is_not', 'omt']]
+##			else:
+##				fancyfilters = [['name','is', [x['title'] for x in data]],
+##				                 ['shots>Shot.id', 'is', [s['id'] for s in data]]]
+##		else:
+##			# stupid bug: reload signal passed directly to grid, not through this tab
+##			fancyfilters = [['shots>Shot.id', 'is', [s['id'] for s in data]],
+##				            #['project_id','is', self.parent_page_config['project']['id']],
+##				            ['status','is_not', 'planned']]
+####		if hasattr(self.content.toolBar, 'subtabLabel'):
+####			self.content.toolBar.subtabLabel.setText(
+####				','.join([x['code'] for x in data])[:100])
+##		self.content.GRID.load(fancyfilters, LOAD_ID=LOAD_ID)
 
 	def reload(self):
 		raise Exception('reload')

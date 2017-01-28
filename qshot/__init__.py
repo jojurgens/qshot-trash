@@ -171,7 +171,8 @@ class QueryRefactorError(QshotError):
 	pass
 
 
-_DIE_ON_ALL = 'qshot-dev' in __file__
+_DIE_ON_ALL  = 'qshot-' in __file__ #USERNAME in ('jo','joju')
+_DIE_ON_ALL2 = 'qshot-' in __file__ #USERNAME in ('jo','joju')
 def catch_errors(func):
 	def catch_errors_wrapper(*args, **kw):
 		try:
@@ -579,6 +580,16 @@ def PRINT(text, error_text='', flush=False, what='', dev=False):
 			print('Print error: ' + repr(err))
 
 
+# CONSTANTS
+class _Constants:
+	# The following may seem pointless, but it's to make it easier to search through
+	# 100 000 lines of code to find places where the framerate is set explicitely
+	FPS_DEFAULT = 24
+	FPS_24 = 24
+	FPS_25 = 25
+	FPS_30 = 30
+constants = _Constants()
+
 if __name__=='__main__':
 	print round(_time.time()-_tm, 3)
 	#print get_environment()['text']
@@ -593,3 +604,5 @@ for k in sorted(dir(qshot)):
 	    things.append('%s %s' % (str(type(getattr(qshot,k))).rjust(20), k))
 print '\n'.join(things)
 """
+
+

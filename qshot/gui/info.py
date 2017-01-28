@@ -17,7 +17,7 @@ HTML = {
 <table border="0">
   <tr>
 	<td valign ="top" colspan=2>
-      <strong><font size="+1">{code} and anal</strong></font> <!-- TITLE -->
+      <strong><font size="+1">{code}</strong></font> <!-- TITLE -->
 	</tr>
     {shot_title}
 </table>

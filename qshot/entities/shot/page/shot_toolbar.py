@@ -72,13 +72,13 @@ class ToolBar(tb3.ToolBar,
 			return
 
 		self.toolbutton = butt = FlatHoverButt(self,
-		                        text = 'Shots ',
+		                        text = 'Shot Commands',
 		                        #icon=qicons.icons.tango_preferences_system.getQIcon())
 		                        icon=qicons.shotgun.Shot.getQIcon())
-		self.toolbutton.setFixedWidth(85)
+		#self.toolbutton.setFixedWidth(85)
 		self.toolbutton.setStyleSheet('font-weight:bold;text-align:left;')
 		self.mainLayout.addWidget(self.toolbutton)
-		self.toolbutton.setStyleSheet(self._buttonMenuStyle)
+##			self.toolbutton.setStyleSheet(self._buttonMenuStyle)
 
 		self.toolbutton.setMenu(EntityCommandsMenu(self, stop_motion))
 
@@ -101,7 +101,7 @@ class ToolBar(tb3.ToolBar,
 		self.addSeparator()
 		for ac in self.exportMenu.actions:
 			self.addAction(ac)
-			
+
 
 	def add_items(self):
 		self.__debug('')
@@ -213,6 +213,10 @@ class EntityCommandsMenu(QtGui.QMenu):
 			qth.makeAction(self, "Carlos' Window",
 	                       lambda: actions.showCarlosWindow(window),
 	                       qicons.icons.very_happy.getQIcon())
+
+			qth.makeAction(self, "Extract Xsheet Dialogue",
+		                   lambda: actions.extractXsheetDialogue(),
+		                   qicons.filetypes.xml.getQIcon())
 
 			##qth.makeAction(self, 'Schedule Board',
 			##	           lambda: shot_actions.showScheduleBoard(window),

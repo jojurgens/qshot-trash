@@ -472,29 +472,33 @@ class ShotGroupHackParty(object): # ShotGroupController
 		"""Loads members of current group in parent's shot grid"""
 		self.__debug('')
 		form = self.form
-##		if hasattr(form.gui.button_loadShotGroup, 'CLEAR_SEARCH_hackhackhack')\
-##		   and form.gui.button_loadShotGroup.CLEAR_SEARCH_hackhackhack:
-##
-##			form.gui.button_loadShotGroup.setIcon(qicons2.arrow.thin_right_8.getQIcon())
-##			form.gui.button_loadShotGroup.CLEAR_SEARCH_hackhackhack = False
-##
-##			sidebar = form.DADDY.DADDY.sidebar
-##			sidebar.custom_search_checkbox.setVisible(False)
-##			sidebar.custom_search.setText('')
-##			sidebar.custom_search_checkbox.setChecked(False)
-##			sidebar.accordion_widget.setEnabled(True)
-##			sidebar._emit_filters_changed()
+		if hasattr(form.gui.button_loadShotGroup, 'CLEAR_SEARCH_hackhackhack')\
+		   and form.gui.button_loadShotGroup.CLEAR_SEARCH_hackhackhack:
 
-		if 1:
+			form.gui.button_loadShotGroup.setIcon(qicons2.arrow.thin_right_8.getQIcon())
+			form.gui.button_loadShotGroup.CLEAR_SEARCH_hackhackhack = False
+
+			sidebar = form.DADDY.DADDY.sidebar
+			sidebar.custom_search_checkbox.setVisible(False)
+			sidebar.custom_search.setText('')
+			sidebar.custom_search_checkbox.setChecked(False)
+			sidebar.accordion_widget.setEnabled(True)
+			qth.setValue(self.lineEdit, '', True)
+			sidebar._emit_filters_changed()
+
+		else:
 			form.gui.button_loadShotGroup.setIcon(qicons2.actions.clear_small.getQIcon())
-##			form.gui.button_loadShotGroup.CLEAR_SEARCH_hackhackhack = True
+			form.gui.button_loadShotGroup.CLEAR_SEARCH_hackhackhack = True
 
-			current_entity__shotgroup_id = form.DADDY.current_entity['shotgroup_id']
+			#current_entity__shotgroup_id = form.DADDY.current_entity
+			#if current_entity__shotgroup_id:
+			current_entity__shotgroup_id = form.DADDY.current_entity.get('shotgroup_id')
+
 			if current_entity__shotgroup_id:
 				sidebar = form.DADDY.DADDY.sidebar
 				sidebar.customSearch.checkBox.setVisible(True)
 				sidebar.customSearch.lineEdit.setText('shotgroup_id:%s' % current_entity__shotgroup_id)
-				sidebar.customSearch.checkBox.setChecked(True) # does this emit anything?
+				sidebar.customSearch.checkBox.setChecked(True)
 				sidebar.accordion_widget.setEnabled(False)
 				sidebar._emit_filters_changed()
 			else:
@@ -628,18 +632,30 @@ class EditMenu(QtGui.QMenu):
 		copyIcon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\copy.png")
 		pasteIcon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\paste.png")
 
+
+		qth.makeAction(self, 'Copy Shot Data', lambda x: self.command('copy_shotdata'), copyIcon)
+		qth.makeAction(self, 'Paste Shot Data',lambda x: self.command('paste_shotdata'), pasteIcon)
+		qth.makeAction(self, 'Paste Vfx Data', lambda x: self.command('paste_vfxdata'), pasteIcon)
+		qth.makeAction(self, 'Paste Tags', lambda x: self.command('paste_tags'), pasteIcon)
+		self.addSeparator()
+
 		qth.makeAction(self, 'Copy Assets',   lambda x: self.command('copy_assets'), copyIcon)
 		qth.makeAction(self, 'Paste Assets',  lambda x: self.command('paste_assets'), pasteIcon)
 		self.addSeparator()
+
 		if parent.projectname == 'hakkebakke':
 			qth.makeAction(self, 'Paste Puppets', lambda x: self.command('paste_char'), pasteIcon)
 			qth.makeAction(self, 'Paste Set',     lambda x: self.command('paste_set'), pasteIcon)
 		else:
 			qth.makeAction(self, 'Paste Chars', lambda x: self.command('paste_char'), pasteIcon)
-			qth.makeAction(self, 'Paste Set',     lambda x: self.command('paste_set'), pasteIcon)
-		qth.makeAction(self, 'Paste Props',   lambda x: self.command('paste_prop'), pasteIcon)
+			qth.makeAction(self, 'Paste Set',   lambda x: self.command('paste_set'), pasteIcon)
+		qth.makeAction(self, 'Paste Props',     lambda x: self.command('paste_prop'), pasteIcon)
 		self.addSeparator()
-		qth.makeAction(self, 'Clear Assets',  lambda x: self.command('clear_assets'), qicons.actions.clear_small)
+
+		qth.makeAction(self, 'Clear All Shot Data', lambda x: self.command('clear_all_shotdata'), qicons.actions.clear_small)
+		qth.makeAction(self, 'Clear Shot Info',     lambda x: self.command('clear_shotdata'), qicons.actions.clear_small)
+		qth.makeAction(self, 'Clear VFX Data',      lambda x: self.command('clear_vfxdata'), qicons.actions.clear_small)
+		qth.makeAction(self, 'Clear Assets',        lambda x: self.command('clear_assets'), qicons.actions.clear_small)
 		self.addSeparator()
 
 		if parent.projectname == 'hakkebakke':
@@ -657,11 +673,37 @@ class EditMenu(QtGui.QMenu):
 
 
 	def command(self, what):
-		import qshot.entities.shot.page.shot_actions as shat
-		if what=='export_html_shotlist':
-			shat.export_html_shotlist()
+		# should move this up up up
+		daddy = self.parent()
+		current_shot = daddy.current_entity
+		if what=='copy_shotdata':
+			if not current_shot:
+				daddy.APP.show_warning('No shot loaded')
+				return
+			QtGui.QApplication.clipboard().setText('PASTE SHOT: %s' % current_shot['id'])
+			return
+
+		elif what=='export_html_shotlist':
+			shot_actions.export_html_shotlist()
+			return
+
+		elif what in ('paste_shotdata', 'paste_vfxdata', 'paste_tags'):
+##			clipboard = QtGui.QApplication.clipboard()
+			text = QtGui.QApplication.clipboard().text()
+			if not text.startswith('PASTE SHOT:'):
+				self.parent().APP.show_warning('No shot in paste buffer')
+				return
+			source_shot_id = int(text.split(' ')[-1])
+			shot_actions.pasteShotData(self.parent(), source_shot_id, current_shot,
+			                           tags_only = (what=='paste_tags'))
+
+		elif what in ('clear_all_shotdata', 'clear_shotdata', 'clear_vfxdata','clear_assets'):
+			shot_actions.clearShotData(self.parent(), self.parent().GRID.CONTROLLER, what)
 		else:
-			shat.copyPasteAssets(self.parent(), self.parent().GRID.CONTROLLER, what)
+			shot_actions.copyPasteAssets(self.parent(), self.parent().GRID.CONTROLLER,
+			                             what, refreshGui=False)
+
+		daddy.reloadPanels(reloadGrid=True)
 
 
 class SmAssetCompleter(tagEditor2.Completer):
@@ -675,177 +717,3 @@ class SmAssetCompleter(tagEditor2.Completer):
 			words = pconfig.SETS
 
 		super(SmAssetCompleter, self).__init__(words, parent, APP, column)
-
-
-# the rest is noise:
-'''
-
-##class DragDataBitch(QtGui.QPushButton):
-##	def __init__(self, parent, DADDY_PANEL):
-##		super(DragDataBitch, self).__init__(parent)
-##		self.DADDY_PANEL = DADDY_PANEL
-##		self.setText('Drag Shit')
-##		self.setStyleSheet("""QPushButton {padding: 7px; font-weight: bold;
-##		background: #4479BA; color:  white; border: solid 1px #20538D; border-radius: 4px;}
-##		QPushButton::hover {background: orange; color: black;}""")##
-##	def mouseMoveEvent(self, e):
-##		if e.buttons() != QtCore.Qt.LeftButton:
-##			return
-##		mimeData = QtCore.QMimeData()
-##		mimeData.setText('Drag to the button, you butthole')
-##		ent = self.DADDY_PANEL.current_entity
-##		mimeData.setData('entity', str(ent['id']))
-##		pixmap = QtGui.QPixmap.grabWidget(self)
-##		painter = QtGui.QPainter(pixmap)
-##		painter.setCompositionMode(painter.CompositionMode_DestinationIn)
-##		painter.fillRect(pixmap.rect(), QtGui.QColor(0, 0, 0, 127))
-##		painter.end()
-##
-##		drag = QtGui.QDrag(self)
-##		drag.setMimeData(mimeData)
-##		drag.setPixmap(pixmap)
-##		drag.setHotSpot(e.pos())
-##		if drag.exec_(QtCore.Qt.CopyAction | QtCore.Qt.MoveAction) == QtCore.Qt.MoveAction:
-##			pass
-##class DroppableButt(QtGui.QPushButton):
-##	receivedDrop = QtCore.pyqtSignal(str)
-##	def __init__(self, parent, DADDY_FORM):
-##		super(DroppableButt, self).__init__(parent)
-##		self.setAcceptDrops(True)
-##		self.DADDY_FORM = DADDY_FORM
-##		self.setText('Drop Shit')
-##		self.styleSheet = """QPushButton {padding: 7px; font-weight: bold; background: grey; color:  white; border: solid 1px #20538D; border-radius: 4px;}"""
-##		self.setStyleSheet(self.styleSheet)
-##	def dragEnterEvent(slef, e):
-##		mime = e.mimeData()
-##		if mime.text()=='Drag to the button, you butthole':
-##			e.accept()
-##		slef.setStyleSheet("""QPushButton {padding: 7px; font-weight: bold;background: pink; color:  black; border: solid 5px blue; border-radius: 4px;}""")
-##		#self.repaint()
-##		super(slef.__class__, slef).dragEnterEvent(e)
-##	def dragLeaveEvent(slef, e):
-##		e.accept()
-##		slef.setStyleSheet(slef.styleSheet)
-##		super(slef.__class__, slef).dragLeaveEvent(e)
-##	def dropEvent(self, e):
-##		data = e.mimeData().data('entity')
-##		data = eval(str(data))
-##		import qshot.gui.pages.details_scratch as scratch
-##		if RELOAD: reload(scratch)
-##		scratch.Form__drag_drop_solan_data(self.DADDY_FORM, data, self.DADDY_FORM.DADDY.current_entity['id'])
-##		self.setStyleSheet(self.styleSheet)
-
-
-##	def command(self, what):
-##		import qshot.gui.titsEditor as tits
-##		slected = self.parent().GRID.CONTROLLER.selectedData()
-##		projectname = self.parent().projectname
-##		window = self.parent().topLevelWidget()
-##		pasteBuffer = window.pasteBuffer
-##		pasteBuffer.setdefault(projectname, {})
-##		pasteBuffer[projectname].setdefault('Shot', {})
-##		pasteBuffer = pasteBuffer[projectname]['Shot']##
-##		if what == 'copy_assets':
-##			assets = []
-##			if 'assets' not in slected[0]:
-##				QtGui.QMessageBox.information(self, 'Error',
-##				                              'No assets have been assigned to selected shot',
-##				                              QtGui.QMessageBox.Ok)
-##				return
-##			for x in slected[0]['assets']:
-##				assets.append({'code': x['code'], 'type': x['type'], 'id': x['id']})
-##			pasteBuffer['assets'] = assets
-##			print window.pasteBuffer
-##
-##		elif what.startswith('paste'):
-##			if what=='paste_assets':
-##				paste_assets = dict((x['id'],x)
-##					                for x in pasteBuffer.get('assets'))
-##			else:
-##				typ = what.split('_')[1]
-##				paste_assets = dict((x['id'],x)
-##					                for x in pasteBuffer.get('assets')
-##				                    if x['type'].lower().startswith(typ))
-##
-##			if not paste_assets:
-##				QtGui.QMessageBox.warning(self, 'Error', 'Nothing to paste',
-##				                          QtGui.QMessageBox.Ok)
-##				return
-##
-##			for slectedShot in slected:
-##				assets_on_shot = [x for x in slectedShot.get('assets', [])
-##				                  if x['id'] not in paste_assets]
-##				assets_on_shot.extend(paste_assets.values())
-##
-##				tits.save(window.current_page(),
-##				          project_id = slectedShot['project_id'],
-##				          shot_id = slectedShot['id'],
-##				          assets = assets_on_shot,
-##				          auto_create = False,
-##				          commit = False,
-##				          refreshGui=False)
-##
-##			from qshot.sql.model import Asset
-##			Asset.commit()
-##			tits.afterSave(self.parent())
-##
-##		elif what=='clear_assets':
-##			tits.clear(self.parent(), [x['id'] for x in slected])
-
-
-##		qth.makeAction(self, 'Copy Data',      lambda x: self.command.emit('copy'))
-##		qth.makeAction(self, 'Paste Data',     lambda x: self.command.emit('paste'))
-##		qth.makeAction(self, 'Clear Form',     lambda x: self.command.emit('clear'))
-##		self.addSeparator()
-##		qth.makeAction(self, 'Create Shot',    lambda x: self.command.emit('delete'))
-##		qth.makeAction(self, 'Duplicate Shot', lambda x: self.command.emit('duplicate'))
-##		qth.makeAction(self, 'Delete Shot',    lambda x: self.command.emit('delete'))
-##		qth.makeAction(self, 'Split Shot',     lambda x: self.command.emit('delete'))
-
-
-
-
-def __setup_shot_completer(widget):
-
-	class DictionaryCompleter(QtGui.QCompleter):
-		def __init__(self, words, parent):
-	##        words = []
-	##        try:
-	##            f = open(r"C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_2\qshot\top10000en.txt","r")
-	##            for word in f:
-	##                words.append(word.strip())
-	##            f.close()
-	##        except IOError:
-	##            print "dictionary not in anticipated location"
-			QtGui.QCompleter.__init__(words, parent)
-			self.setCaseSensitivity(Qt.CaseInsensitive)
-
-
-	from qshot.sql.helpers import execute
-	class LoaderThread(QtCore.QThread):
-		found_shit = QtCore.pyqtSignal(list)
-
-		def run(self):
-			from qshot.sql.helpers import execute
-			shots = execute(("SELECT code from Shot WHERE projectname='solan2' AND retired=0"))
-			self.found_shit.emit([s['code'] for s in shots])
-
-	def on_found_shit(names):
-		completer = DictionaryCompleter(names, widget)
-		widget.setCompleter(completer)
-		print 'Ready to fuck'
-
-	thread = LoaderThread(widget)
-	thread.found_shit.connect(on_found_shit)
-	thread.start()
-
-if __name__ == "__main__":
-	app = QtGui.QApplication([])
-	te = CompletionTextEdit()
-	__setup_shot_completer(te)
-	te.setToolTip('Enter tags, separated by spaces.\n'
-	              'Each tag must be a single word without spaces (use underscores).\n'
-	              'Any tags that don\'t exist will be added automatically.')
-	te.show()
-	app.exec_()
-'''

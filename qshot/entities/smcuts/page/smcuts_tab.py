@@ -58,8 +58,12 @@ class SmCutsTab(qshot.gui.pages.entity_tabs.EntityTab):
 		self.content.loadManager.load(projectname, seqname)
 
 		# bug 2015-03-06 show correct projectdir from db
-		self.audioFileView.setRoot(CONFIG.FEATURE+'%s/editorial/sequences/%s/audio/shots' % (projectname,seqname))
-		self.xsheetFileView.setRoot(CONFIG.FEATURE+'%s/footage/%s/xsheets/xsheet_%s.dgn' % (projectname,seqname,seqname))
+		if self.content.ENTITY_LIST2:
+			self.audioFileView.setRoot(self.content.ENTITY_LIST2[0]['audio_shot'].parent)
+			self.xsheetFileView.setRoot('G:/%s/footage/%s/xsheets/xsheet_%s.dgn' % (projectname,seqname,seqname))
+		else:
+			self.audioFileView.setRoot('')
+			self.xsheetFileView.setRoot('')
 		self.content.toolBar.PROJECTNAME = projectname
 		self.content.toolBar.SEQNAME = seqname
 
@@ -83,8 +87,8 @@ class XsheetFileView(QtGui.QTreeView):
 
 
 	def setRoot(self, path):
-		if not os.path.exists(path):
-			path = 'G:/hakkebakke/footage'
+		if not path or not os.path.exists(path):
+			path = 'G:/solan3/footage'
 		index = self.model().setRootPath(path)
 		self.setRootIndex(index)
 
@@ -97,10 +101,8 @@ class AudioFileView(QtGui.QTreeView):
 		self.setModel(model)
 
 	def setRoot(self, path):
-		if not os.path.exists(path):
-			path = path.replace('/shots','')
-		if not os.path.exists(path):
-			path = 'G:/hakkebakke/editorial/sequences'
+		if not path or not os.path.exists(path):
+			path = 'G:/solan3/editorial/sequences'
 		index = self.model().setRootPath(path)
 		self.setRootIndex(index)
 

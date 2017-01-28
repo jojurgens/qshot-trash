@@ -269,7 +269,7 @@ class SearchShotFolder(object):
 	                          minimum_length = 1, # project config
 	                          get_dates=True,
 	                          get_size=True):
-		if not self.search_subdirs: # knerten4
+		if not self.search_subdirs: # knerten4 take hack, I think
 			render_subdirs = self.get_renderdir()
 			if not render_subdirs:
 				return None
@@ -933,9 +933,9 @@ def scan_shot(project,
 
 	# do the scan
 	scanner = SearchShotFolder(step, shot, metadata=metadata,
-	                           renderdir = renderdir,
-	                           search_subdirs = False,
-	                           isDragNDropHack = isDragNDropHack)
+                               renderdir = renderdir,
+                               search_subdirs = search_subdirs,
+                               isDragNDropHack = isDragNDropHack)
 	versions_on_disk = scanner.find_versions_on_disk()
 
 	if not versions_on_disk:

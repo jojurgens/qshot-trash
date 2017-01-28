@@ -27,6 +27,19 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			STEP = 'date'#self.step
 
 		entities = _fetch_version_data(entities, STEP, qshot)
+		# 2.6.5
+		""""
+		if BETA:
+			entities = api.find('Shot', sequence_id=[e['id'] for e in entities])
+			entities._SHITFUCK_ITER_HACK = True
+			entities.execute(True, 'get_playlist_from_shotlist')
+			entities.fetch_master_versions(STEP)
+		else:
+			entities = qshot.reader2.get_shots_in_sequences(
+			                                 entities, versions=True, step=STEP)
+			# 2.5.2 add tasks
+			qshot.reader2._fetch_linked_tasks('Shot', entities, inject=True)
+		"""
 
 	# --------------------------------------------------------------------------
 	if any([e['entity_type']=='Take' for e in entities]):
@@ -78,53 +91,36 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 
 		# todo: head/tail (from version)
 		if e['entity_type']=='Shot': # QVISTEN HACK 2014-03
-			import qshot
-			# odd kristin hack
-			if PLAY_QUICKTIME_HACK:
-				import qshot.projectpaths.projectpaths_new as prpnew
-				shot = entities[0]
-				step = shot['version_latest']['step']
-				if step == 'light':
-					step = 'render'
-				elif step not in ('animatic','block','light','render','comp'):
-					step = 'anim'
+			def ADD_SHOT(playback_shots, e):
+				# Of course having functions wrapped inside functions here is absurd,
+				# but we'll keep it like this for a while to make diffing with older
+				# versions of Qshot easier
+				import qshot
+				# odd/kristin Quicktime hack was here
+				if OPTIONS.get('skip_omit')\
+				   and (e['status']=='omt'
+				        or (e['projectname']=='solan3' and e['status']=='hld')):
+					# Skip shots whose status has been set to Omit
+					return
 
-				ppaths = prpnew.ProjectPaths('odd',
-				                             shot['seqname'],
-				                             shot['code'],
-				                             step=step)
-				movie_path = ppaths.movie_shot
-				print movie_path
-				if movie_path.exists():
-					movie_path.startfile()
-				return None, None
-
-			if quicktime_TEMP_HACK:
-				movie = e['thumbnail'].get('movie')
-				if movie:
-					playback_shots.append({
-					    'code': e['code'],
-					    'format': 'movie',
-					    'source': movie['path'],
-					    'hello-get_playlist_from_shotlist': '2315423qwdr'
-##					    'cut_in': cut_in,
-##					    'cut_out': cut_out,
-##					    'audio': audio,
-##					    'audio_offset_frames': audio_offset,
-					})
-				# end PLAY_QUICKTIME_HACK
-			else:
 				source = ''
 				version = e.get('version_latest', {})
 				audio, audio_offset = e['audio'], e['audio_offset'] # 2014-10-13 - use audio from shot
+				if audio and ':' not in audio:
+					audio = '%s/%s' % (e['project']['path_root'], audio)
 				no_fucking_handles = False
-				# 2.5.5 - 2016-03-17 play in/out
 
 				if not version:
-					cut_in  = e['play_in']  or e['cut_in'] # e['play_in'], e['cut_in']
-					cut_out = e['play_out'] or e['cut_out']
+					# No version to play here, so just show black for 10 frames
+					# Todo: Many ways to handle this. Should be configgable:
+					#   * Show shot thumbnail
+					#   * Play whole range (for audio)?
 					# 2014-09-30 - Add empty cuts when no version - this is godamn failing
 					# 2015-08-24 - Goddamn fail
+
+					# If play_in/out has been set on the shot, that takes precedence over cut_in/out
+					cut_in  = e['play_in']  or e['cut_in']
+					cut_out = e['play_out'] or e['cut_out']
 					if cut_in is None:
 						cut_in = 0
 					playback_shots.append({
@@ -136,11 +132,11 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 					    'rotate':  0,
 					    'source':  e['code'],
 					    'audio':'', 'audio_offset_frames': 0,
-					    'hello-get_playlist_from_shotlist': '34e34'
-					})
-					continue
+					    'hello-get_playlist_from_shotlist': '34e34'})
+					return
 
-				if version['step'] == 'animatic' and version['project']['code'] in ('hakkebakke', 'solan2'):
+				if version['step'] == 'animatic' \
+				   and version['projectname'] in ('hakkebakke', 'solan2'):
 					# PROJECT OVERRIDE
 					if version['audio'] == 'x':
 						# Goddamn Hakkebakke animatic audio bug on q016.0_s002.0 q016.0_s003.0, q012.0_s002.0
@@ -151,27 +147,30 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 						if version['audio_offset'] is not None:
 							audio_offset = version['audio_offset']
 
-
-				# Knerten4/Elias etc - Goddamn amateur HACK. With some versions we want to use the version frame numbers,
-				# not the shot frame numbers. This is sometimes the case with animatics, for example
+				# Knerten4/Elias etc - Goddamn amateur HACK. With some versions
+				# we want to use the version frame numbers, not the shot frame numbers.
+				# This is sometimes the case with animatics, for example
 				# Todo: dbconfig
 				if (version['step'] == 'animatic' \
-				   and version['project']['code'] in ('elias','knerten4'))\
+				   and version['projectname'] in ('elias','knerten4'))\
 				   or (version['step'] == 'shoot' \
-				       and version['project']['code'] == 'knerten4'):
+				       and version['projectname'] == 'KNARKEN'):
 					no_fucking_handles = True
+					#if version['projectname'] != 'knerten4':
+					# oh lord
 					audio = ''
 					audio_offset = 0
 					cut_in = version['source_in']
 					cut_out = version['source_out']
-				elif version['project']['code']=='solan':
-					# solan framerange may also be set by set_handles()
+
+				elif version['projectname']=='solan':
+					# Deprecate? Solan1 framerange may also be set by set_handles()
 					cut_in = version['source_in']
 					cut_out = version['source_out']
 
-				if BETA and version['step'] == 'animatic' and version['project']['code'] == 'hakkebakke':
+				if BETA and version['step'] == 'animatic' \
+				   and version['projectname'] == 'hakkebakke':
 					# whats this good for?
-					print 'hakkebakke animatic rvio hack'
 					source = '{path_root}/{path_base}'.format(**version.__dict__)%'mov'
 
 				elif version['step'] == 'shoot'\
@@ -184,11 +183,14 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 					takedata = tpaths.resolve_takedata_from_path(takepath)
 					paths = tpaths.get_paths(**takedata)
 					source = paths['frame_hq'].replace('.%s', '.jpg')
+
 				elif BETA:
 					resolve_version_paths(version, OPTIONS['format']) # 2.4
 					source = version['source_path']
+
 				elif OPTIONS['format']=='fullres':
 					source = version['path_fullres']
+
 				else:
 					source = version['path_proxy']
 
@@ -206,12 +208,13 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 					else:
 						listlength = len(entities)
 
-					if version['project']['code']!='solan':
+					if version['projectname']!='solan':
 						# Todor's bug 2016-12-06:
 						# We're passing the original entity.cut_in/out
 						# to set_handles(), not what has been decided above.
 						# Let's only fix this for Solan for now
 						cut_in, cut_out = e['cut_in'], e['cut_out']
+
 					cut_in, cut_out, audio_offset = \
 				        _set_handles(e, version, OPTIONS,
 				                     cut_in, cut_out,
@@ -234,6 +237,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 				    'hello-get_playlist_from_shotlist': 'ddje9ejk'
 				})
 				# end SHOT
+			ADD_SHOT(playback_shots, e)
 
 		elif PAGE_TYPE == 'Version':
 			if BETA:
@@ -298,6 +302,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 
 	return OPTIONS, playback_shots
 
+
 def _fetch_version_data(entities, STEP, qshot):
 	"""
 	Only parts of the version data are loaded on the shot page, so in order
@@ -317,16 +322,24 @@ def _fetch_version_data(entities, STEP, qshot):
 
 
 def _set_fps(cut, rv_options):
-	if 'fps' in cut:
-		fps = cut['fps']
-	else:
+	if 'fps' not in cut:
 		try:
-			fps = cut['_entity']['project']['fps']
+			cut['fps'] = cut['_entity']['project']['fps']
 		except:
-			fps = rv_options.get('outfps', DEFAULT_FPS)
-	if not fps:
-		fps = rv_options.get('outfps', DEFAULT_FPS)
-	return fps
+			cut['fps'] = rv_options.get('outfps', qshot.constants.FPS_DEFAULT)
+	if not cut['fps']:
+		cut['fps'] = qshot.constants.FPS_25
+
+	if cut['fps']==24 \
+	 and ('kongsberg' in cut['source'].lower()\
+	      or 'olsenbanden' in cut['source'].lower()):
+		cut['fps'] = qshot.constants.FPS_25
+
+	# GODDAMN Knerten FPS PROBLEM
+	if 'knerten4' in cut['source'].lower() \
+	   and 'q066.0' in cut['source'].lower():
+		print 'KNERTEN FPS HELL'
+		cut['fps'] = qshot.constants.FPS_24
 
 
 def _set_handles(shot, version, options,
@@ -335,7 +348,7 @@ def _set_handles(shot, version, options,
 	#orig_cut_in, orig_cut_out, orig_audio_offset = cut_in, cut_out, audio_offset
 	#_args = locals().copy()
 
-	projectname, step = version['project']['code'],version['step']
+	projectname, step = version['projectname'],version['step']
 	play_range = options['playback_range'].get(projectname)
 
 	if projectname in ('solan2','solan3','hakkebakke'):
