@@ -103,9 +103,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                      'align': 'right',
 		                                                      'cellClass': qgrid_entities.SecondsCell,
 		                                                      'columnGroup': 'Editorial'}),
-		    ('edit_summary', 'Edit Summary','str',  False,  {'cellClass': qgrid_entities.EditSummaryCell,
-		                                                     'cellDelegateClass': qgrid_entities.EditSummaryDelegate,
-		                                                     'columnGroup': 'Editorial'}),
+
+		    qgrid_entities.EditSummaryColumn(columnGroup='Editorial', hidden=not _MAYA),
 
 		    ('cut_in',      '',             'int',  True,   {'hidden': not _MAYA,
 		                                                     'cellClass': qgrid_entities.IntCell,

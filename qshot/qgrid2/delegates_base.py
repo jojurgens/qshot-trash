@@ -439,7 +439,10 @@ class BaseDelegate(GridDelegate):
 		rowData = rowObject._rowSourceData
 		colConfig = rowObject.LAZY[index.column()]['columnConfig']
 
-		if colConfig.code in rowData:
+		if getattr(colConfig, 'dataSetter', None):
+			cellData = colConfig.dataSetter(rowData)
+			value = cellData['display']
+		elif colConfig.code in rowData:
 			value = rowData[colConfig.code]
 		else:
 			value = 'col not in rowData'

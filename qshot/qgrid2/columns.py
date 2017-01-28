@@ -263,92 +263,51 @@ class ColumnConfig2(ColumnConfig):
 
 
 class Column(DictMixin):
-	"""
-	=====================      =======    =======    ============================================================
-	Key                        Type       Default    Help
-	=====================      =======    =======    ============================================================
-	**code**                   str                   The column's internal name.
-	**nicename**               str                   The column's display name.
-	**name**                   str                   Same as ``code``, but it *should* be the same as ``nicename``.
-	**datatype**               str                   *str, int, float, bool* - any others? Rename to dataType.
-	**cellClass**              class                 The cell class to use. Default is ``qgrid.data.cell``.
-	**wordwrap**               bool       False      Draw the text as html with wordwrap.
-	**lineBreaks**             bool       False      Allow line breaks when editing the cell's value.
-	**editable**               bool       False      Make column editable.
-	**grouping**               bool       True       Grouping enabled for this column.
-	**hidden**                 bool       False      Column is hidden by default.
-	**private**                bool       False      Column is invisible.
-	#**width**                 int        50         Column width.
-	**saveWidth**              bool       True       Save column width to preferences.
-	**saveWidthMinimum**       int                   Enforce minimum column width when saving widths.
-	**icon**                   str                   Path to icon to display in each cell. Proably deprecated.
-	**tooltip**                str                   Tooltip to display in column header. Individual tooltips for each cell are set by the cell class.
-	**backgroundColor**        mixed                 Rgb values for background color, or an instance of ``qgrid.color.Color``
-	**textColor**              mixed                 Rgb values for text color, or an instance of ``qgrid.color.Color``
-	**singleClick**            bool       False      Edit on single mouse click
-	**multiEdit**              bool       True       Allow setting value for cells in multiple rows (str, int, float, or custom implementation)
-	**align**                  str        left       Horizontal text alignment.
-	**html**                   bool       False      Use a html delegate for painting the cells.
-	**image_ratio**            float      1.0        Aspect ratio when displaying thumbnails. For example 1.77777 for images in 16:9 format
-	**hoverImage**             str                   Path to image o display when mouse is over cell.
-	**headerIcon**             str                   Path to icon to show in the column header
-	**isGroupingRow**          bool       False      Internal use only.
-	**showTooltip**            bool       False      Show cells's text in tooltip when mouse is over it
-	**cellContextMenu**        class                 Class to use for context menu.
-	**showMenuOnDoubleClick**  bool       False      Show context menu (if any) when double clicking (or on single click if ``singleClick`` is True)
-	**draggable**              bool       False      Allow dragging row when grabbing this column. Dragging must be enabled on the view
-
-	# new
-	**font** - only bold
-	=====================      =======    =======    ============================================================
-
-	More things only used in a few places (silly names to make them easier to find)
-	* columnIsDraggable
-    """
 	_IS_COLUMN_CLASS = True
 	_global_defaults = {
-	    'code': '',
-	    'name': '',
-	    'nicename': '',
-	    'datatype': 'text',
-	    'cellClass': None,
-	    'editable': False,
-	    'grouping': True,
-	    'columnGroup': None,
-	    'hidden': False,
-	    'private': False,
-	    #'width': 50,
-	    'saveWidth': True,
-	    'saveWidthMinimum': None,
-	    'datatype': 'text',
-	    'icon': '',
-	    'tooltip': '',
-	    'backgroundColor': None,
-	    'textColor': None,
-	    'singleClick': False,
-	    'multiEdit': True,
-	    'align': 'left',
-	    'html': False,
+	    # Key                      Type         Default    Help
+	    # ===================      =======      =======    ============================================================
+	    'code': '',                # str                   The column's internal name.
+	    'name': '',                # str                   The column's display name.
+	    'nicename': '',            # str                   Same as ``code``, but it *should* be the same as ``nicename``.
+	    'datatype': 'str',         # str                   *str, int, float, bool* - any others? Rename to dataType.
+	    'editable': False,         # bool       False      Make column editable.
+	    'cellClass': None,         # DEPRECATED
+	    'grouping': True,          # bool       True       Grouping enabled for this column.
+	    'columnGroup': None,       #
+	    'hidden': False,           # bool       False      Column is hidden by default.
+	    'private': False,          # bool       False      Column is invisible.
+	    'saveWidth': True,         # bool       True       Save column width to preferences.
+	    'saveWidthMinimum': None,  # int                   Enforce minimum column width when saving widths.
+	    'tooltip': '',             # str                   Tooltip to display in column header. Individual tooltips for each cell are set by WHATEVER we end up with after refactor.
+	    'singleClick': False,      # bool       False      Edit on single mouse click
+	    'multiEdit': True,         # bool       True       Allow setting value for cells in multiple rows (str, int, float, or custom implementation)
+	                               #
+	    # formatting               #
+	    'textColor': None,         # mixed                 Rgb values for text color, or an instance of ``qgrid.color.Color``
+	    'backgroundColor': None,   # mixed                 Rgb values for background color, or an instance of ``qgrid.color.Color``
+	    'icon': '',                #
+	    'align': 'left',           # str        left       Horizontal text alignment.
+	    'html': False,             # bool       False      Use a html delegate for painting the cells.
+	    'wordwrap': False,         # bool       False      Draw the text in a QTextDocument with wordwrap.
+	    'lineBreaks': False,       # bool       False      Allow line breaks when editing the cell's value.
+	    'image_ratio': 1.0,        # float      1.0        Aspect ratio when displaying thumbnails. For example 1.77777 for images in 16:9 format
+	    'hoverImage': None,        # str                   Path to image to display when mouse is over cell.
+	    'headerIcon': None,        # str                   Path to icon to show in the column header
 
-	    'wordwrap': False,
-	    'lineBreaks': False,
-
-	    'image_ratio': None,
-	    #'image_getter': None,
-	    'hoverImage': None,
-	    #'headerImage': None, # todo: clean up headerImage, headerIcon
-	    'headerIcon': None,
-	    'isGroupingRow': False,
-	    'showTooltip': False,
-	    'cellContextMenu': None,
-
-	    # let's get everything in here at some point
-	    'showMenuOnDoubleClick': False,
-	    'draggable': False,
+	    'isGroupingRow': False,    # bool       False      Internal use only.
+	    'showTooltip': False,      # bool       False      Show cells's text in tooltip when mouse is over it
+	    'cellContextMenu': None,   # class                 Class to use for context menu.
+	    'draggable': False,        # bool       False      Allow dragging row when grabbing this column. Dragging must be enabled on the view
 
 	    'fontConfig': {},
-	    'setters': {'tooltip': None}
+	    'setters': {'tooltip': None},
+	    'showMenuOnDoubleClick': False,
 	}
+	"""
+	More things only used in a few places (silly names to make them easier to find)
+	* columnIsDraggable
+	"""
 	_defaults = {}
 	def __init__(self,
 	             code = None,

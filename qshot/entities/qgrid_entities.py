@@ -89,68 +89,67 @@ class IconTextDelegate(qgrid_delegates.BaseDelegate):
 		self.drawGrid(painter, option, index)
 
 
-##class EntityCodeDelegate(qgrid_delegates.BaseDelegate):
-##	pass
-####	def paint(self, painter, option, index):
-####		import qshot.enti ties.qgrid
-####		qshot.entit ies.q grid.paint(self, painter, option, index)
+class __EntityCodeDelegate(qgrid_delegates.BaseDelegate):
+##	def paint(self, painter, option, index):
+##		import qshot.enti ties.qgrid
+##		qshot.entit ies.q grid.paint(self, painter, option, index)
+
+	def paint(self, painter, option, index):
+		painter.save()
+		item = index.internalPointer()
+		data = item.itemData[index.column()]
+
+		if qsconfig.FASTGRID \
+		   and isinstance(data, qgrid_data.PlaceHolderCell):
+			data = item.replacePlaceHolderCell(index.row(), index.column())
+		value = data['value']
+
+		if data['isGroupingRow']:
+			return self.paintGroupRow(painter, option, index)
+
+		self.paintBackground(painter, option, index, cell)
+
+		font = QtGui.QFont()
+		font.setBold(True)
+		painter.setFont(font)
+
+		fontColor = self._CACHED_COLORS['fontQColor']
+		#fontColor = QtGui.QColor(235,235,235)
+		painter.setPen(fontColor.toRgb())
+
+		r = option.rect
+
+		painter.drawText(r.x()+3,
+			             r.y() + 2,
+			             r.width() - 6,
+			             r.height() - 2,
+			             Qt.AlignLeft | Qt.AlignTop,
+			             data['value_display'])
+		painter.restore()
+		self.drawGrid(painter, option, index)
+
+
+
+##	note_count = {'open_sticky':0, 'open':0, 'open_todo':0,
+##	               'open_comment':0, 'closed':0}
+##	tasks = data._rowSourceData.get('tasks')
+##	if isinstance(tasks, list):
+##		for t in tasks:
+##			if t['note_count']:
+##				for k in ['open_sticky', 'open', 'open_todo', 'open_comment', 'closed']:
+##					note_count[k] += t['note_count'][k]
+##	if note_count['open']:
+##		if note_count['open_todo']:
+##			note_icon = qicons.qshot.note_yellow_10.getQPixmap()
+##		else:
+##			note_icon = qicons.qshot.note_10.getQPixmap()
+##		painter.drawPixmap((r.x()+5),
+##		                   option.rect.y()+23, note_icon)
 ##
-###def paint(self, painter, option, index):
-##	painter.save()
-##	item = index.internalPointer()
-##	data = item.itemData[index.column()]
-##
-##	if qsconfig.FASTGRID \
-##	   and isinstance(data, qgrid_data.PlaceHolderCell):
-##		data = item.replacePlaceHolderCell(index.row(), index.column())
-##	value = data['value']
-##
-##	if data['isGroupingRow']:
-##		return self.paintGroupRow(painter, option, index)
-##
-##	self.paintBackground(painter, option, index, cell)
-##
-##	font = QtGui.QFont()
-##	font.setBold(True)
-##	painter.setFont(font)
-##
-##	fontColor = self._CACHED_COLORS['fontQColor']
-##	#fontColor = QtGui.QColor(235,235,235)
-##	painter.setPen(fontColor.toRgb())
-##
-##	r = option.rect
-##
-##	painter.drawText(r.x()+3,
-##	                 r.y() + 2,
-##	                 r.width() - 6,
-##	                 r.height() - 2,
-##	                 Qt.AlignLeft | Qt.AlignTop,
-##	                 data['value_display'])
-##
-##
-##
-####	note_count = {'open_sticky':0, 'open':0, 'open_todo':0,
-####	               'open_comment':0, 'closed':0}
-####	tasks = data._rowSourceData.get('tasks')
-####	if isinstance(tasks, list):
-####		for t in tasks:
-####			if t['note_count']:
-####				for k in ['open_sticky', 'open', 'open_todo', 'open_comment', 'closed']:
-####					note_count[k] += t['note_count'][k]
-####	if note_count['open']:
-####		if note_count['open_todo']:
-####			note_icon = qicons.qshot.note_yellow_10.getQPixmap()
-####		else:
-####			note_icon = qicons.qshot.note_10.getQPixmap()
-####		painter.drawPixmap((r.x()+5),
-####		                   option.rect.y()+23, note_icon)
-####
-####		note_count
-##
-##
-##
-##	painter.restore()
-##	self.drawGrid(painter, option, index)
+##		note_count
+
+
+
 
 
 
@@ -161,16 +160,16 @@ def __status(): pass
 
 class StatusColumn(qgrid_columns.Column):
 	_defaults = {
-	    'datatype': 'status',
-	    'name': 'status',
-	    'nicename': 'Status',
-	    'cellClass': 123, # defined below
-	    'cellDelegateClass': 123, # defined below
-	    'cellContextMenu': 123, # defined below,
-	    'showMenuOnDoubleClick': True,
-	    'width': 25,
-	    'copyable': False,
-	    'progressBar': True
+		'datatype': 'int', # we'll be sorting by status weight
+		'name': 'status',
+		'nicename': 'Status',
+		'cellClass': 123, # defined below
+		'cellDelegateClass': 123, # defined below
+		'cellContextMenu': 123, # defined below,
+		'showMenuOnDoubleClick': True,
+		'width': 25,
+		'copyable': False,
+		'progressBar': True
 	}
 	def __init__(self, *args, **kwargs):
 		super(StatusColumn, self).__init__(*args, **kwargs)
@@ -443,7 +442,6 @@ class DateCell(qgrid_data.Cell):
 # ------------------------------------------------------------------------------
 
 class SecondsCell(qgrid_data.Cell):
-
 	def setCellData(self):
 		tm = time.time()
 		rowdata = self._rowSourceData
@@ -456,118 +454,89 @@ class SecondsCell(qgrid_data.Cell):
 		self._cellTime = time.time()-tm
 
 
-class TimeCodeCell(IntCell): # downported from 3.0
-	def __init__(self, *args, **kwargs):
-		super(TimeCodeCell, self).__init__(*args, **kwargs)
-
-	def set_data(self):
-		tm = time.time()
-		rowdata = self._rowSourceData
-		self.value = rowdata[self.colName.replace('_tc', '')]
-		if 1:#self._columnConfig.showTimeCode:
-			fps = rowdata['project']['fps'] or 24
-			from qshot.lib.edl import f2t
-			self.value_display = f2t(self.value, fps)
-		else:
-			super(TimeCodeCell, self).set_data()
-		self._cellTime = time.time()-tm
-
-
-class TimeCodeDelegate(qgrid_delegates.BaseDelegate): # downported from 3.0
-	def createEditor(self, parent, option, index):
-		item = index.internalPointer()
-		self.eeditor = qgrid_editors.TextLineEditor(parent,
-		                                            readOnly = not self.editable)
-		self.eeditor.setAlignment(
-		    QtCore.Qt.AlignLeft|QtCore.Qt.AlignTop|QtCore.Qt.AlignTrailing)
-		self.parent().isEditing = True # must be included in all createEditor methods
-		return self.eeditor
-
-	def setEditorData(self, editor, index):
-		cell = index.internalPointer().getCell(index.column())
-		value = cell.value_display
-		if value is None: # original db field is NULL
-			value = ''
-		editor.setValue(value)
-
-	def setModelData(self, spinBox, model, index):
-		if self.columnSingle.showTimeCode:
-			return
-		super(TimeCodeDelegate, self).setModelData(spinBox, model, index)
+##class TimeCodeCell(IntCell): # downported from 3.0
+##	def __init__(self, *args, **kwargs):
+##		super(TimeCodeCell, self).__init__(*args, **kwargs)
+##
+##	def set_data(self):
+##		tm = time.time()
+##		rowdata = self._rowSourceData
+##		self.value = rowdata[self.colName.replace('_tc', '')]
+##		if 1:#self._columnConfig.showTimeCode:
+##			fps = rowdata['project']['fps'] or 24
+##			from qshot.lib.edl import f2t
+##			self.value_display = f2t(self.value, fps)
+##		else:
+##			super(TimeCodeCell, self).set_data()
+##		self._cellTime = time.time()-tm
 
 
-class TimeCodeColumn(qgrid_columns.Column): # downported from 3.0
+class TimeCodeDelegate(qgrid_delegates.BaseDelegate):
+	pass
+##	def createEditor(self, parent, option, index):
+##		item = index.internalPointer()
+##		self.eeditor = qgrid_editors.TextLineEditor(parent,
+##		                                            readOnly = not self.editable)
+##		self.eeditor.setAlignment(
+##		    QtCore.Qt.AlignLeft|QtCore.Qt.AlignTop|QtCore.Qt.AlignTrailing)
+##		self.parent().isEditing = True # must be included in all createEditor methods
+##		return self.eeditor
+##
+##	def setEditorData(self, editor, index):
+##		cell = index.internalPointer().getCell(index.column())
+##		value = cell.value_display
+##		if value is None: # original db field is NULL
+##			value = ''
+##		editor.setValue(value)
+##
+##	def setModelData(self, spinBox, model, index):
+##		if self.columnSingle.showTimeCode:
+##			return
+##		super(TimeCodeDelegate, self).setModelData(spinBox, model, index)
+
+
+class TimeCodeColumn(qgrid_columns.Column):
 	showTimeCode = False
 	_defaults = {
 		'datatype': 'int',
-		#'name': 'current_step',
-		#'nicename': 'Current Step',
-		'cellClass': TimeCodeCell,
-		'cellDelegateClass': TimeCodeDelegate, # defined below
-		#'cellContextMenu': 123, # defined below,
-		#'showMenuOnDoubleClick': True,
+		'cellDelegateClass': TimeCodeDelegate,
 		'width': 100,
-		#'copyable': False,
-		#'progressBar': True
 	}
 	def __init__(self, *args, **kwargs):
+		self.cache = {}
 		super(TimeCodeColumn, self).__init__(*args, **kwargs)
 
-	def _customHeaderActions(self, headerMenu):
-		from qshot.qt import QtGui, Qt, QtCore
-		from qshot.qt.qthelpers import makeAction
-		actionGroup = QtGui.QActionGroup(headerMenu, enabled=True)
-		makeAction(headerMenu, 'Show Frame Numbers',
-				   lambda: self.toggleTimecodeDisplay(headerMenu, False),
-				   actionGroup = actionGroup,
-				   checkable = True,
-				   checked = not self.showTimeCode)
-		makeAction(headerMenu, 'Show Timecode',
-				   lambda: self.toggleTimecodeDisplay(headerMenu, True),
-				   actionGroup = actionGroup,
-				   checkable = True,
-				   checked = self.showTimeCode)
-		headerMenu.addSeparator()
+	def dataSetter(self, rowdata):
+		from qshot.lib.edl import f2t
+		value = rowdata[self.code.replace('_tc', '')]
+		fps = rowdata['project']['fps'] or 24
+		value = f2t(value, fps)
+		entry = {'value': value,
+		         'display': value}
+		self.cache[rowdata['id']] = entry
+		return entry
 
-	def toggleTimecodeDisplay(self, headerMenu, state):
-		self.__class__.showTimeCode = state
-		v = headerMenu.parent().parent()
-		v.showPopupMessage('Reload for changes to take effect')
+##	def customHeaderActions(self, headerMenu):
+##		from qshot.qt import QtGui, Qt, QtCore
+##		from qshot.qt.qthelpers import makeAction
+##		actionGroup = QtGui.QActionGroup(headerMenu, enabled=True)
+##		makeAction(headerMenu, 'Show Frame Numbers',
+##				   lambda: self.toggleTimecodeDisplay(headerMenu, False),
+##				   actionGroup = actionGroup,
+##				   checkable = True,
+##				   checked = not self.showTimeCode)
+##		makeAction(headerMenu, 'Show Timecode',
+##				   lambda: self.toggleTimecodeDisplay(headerMenu, True),
+##				   actionGroup = actionGroup,
+##				   checkable = True,
+##				   checked = self.showTimeCode)
+##		headerMenu.addSeparator()
+##
+##	def toggleTimecodeDisplay(self, headerMenu, state):
+##		self.__class__.showTimeCode = state
+##		v = headerMenu.parent().parent()
+##		v.showPopupMessage('Reload for changes to take effect')
 
-
-FrameNumberColumn = TimeCodeColumn
-
-
-
-class EditSummaryCell(qgrid_data.Cell):
-	def set_data(self):
-		tm = time.time()
-		data = self._rowSourceData
-		self.value_grouping = '%s fr' % data['cut_duration']
-		self.value_sort = data['edit_in']
-
-##		self.value = dict(
-##		    cut    = '%s - %s' % (data['cut_in'].value_display,
-##		                          data['cut_out'].value_display),
-##		    cut_tc = '%s - %s' % (data['cut_in_tc'].value_display,
-##		                          data['cut_out_tc'].value_display),
-##		    edit   = '%s - %s' % (data['edit_in'].value_display,
-##		                          data['edit_out'].value_display),
-##		    edit_tc= '%s - %s' % (data['edit_in_tc'].value_display,
-##		                          data['edit_out_tc'].value_display),
-##		    lenght = '%s fr - %s' % (data['cut_duration'].value_display,
-##		                             data['seconds'].value_display))
-##		self.value_edit = (
-##		    '%s - %s' % (data['cut_in'].value_display,
-##					     data['cut_out'].value_display) +\
-##		    '\n%s - %s' % (data['cut_in_tc'].value_display,
-##					       data['cut_out_tc'].value_display) +\
-##		    '\n%s - %s' % (data['edit_in'].value_display,
-##					       data['edit_out'].value_display) +\
-##		    '\n%s - %s' % (data['edit_in_tc'].value_display,
-##					       data['edit_out_tc'].value_display) +\
-##		    '\n%s fr - %s' % (data['cut_duration'].value_display,
-##		                             data['seconds'].value_display))
 
 class EditSummaryDelegate(qgrid_delegates.BaseDelegate):
 	def __init__(self, *args, **kwargs):
@@ -578,83 +547,128 @@ class EditSummaryDelegate(qgrid_delegates.BaseDelegate):
 		    'blue':QtGui.QPen(QtGui.QColor('lightBlue'))}
 
 	def paint(self, painter, option, index):
+		if qshot.REFACTOR2019:
+			item, colConfig, rowSourceData, value, value_display \
+			    = self.getCellData2019(index)
+		else:
+			item, colConfig, rowSourceData, value, value_display \
+			    = self.getData(index, refac=True)
 		r = option.rect
-		item   = index.internalPointer()
-		cell   = item.itemData[index.column()]
-		data   = item.itemDataDict
-		cut    = '%s - %s' % (data['cut_in'].value_display,
-		                      data['cut_out'].value_display)
-		cut_tc = '%s - %s' % (data['cut_in_tc'].value_display,
-		                      data['cut_out_tc'].value_display)
-		edit   = '%s - %s' % (data['edit_in'].value_display,
-		                      data['edit_out'].value_display)
-		edit_tc= '%s - %s' % (data['edit_in_tc'].value_display,
-		                      data['edit_out_tc'].value_display)
-		lenght = '%s fr - %s' % (data['cut_duration'].value_display,
-		                         data['seconds'].value_display)
 
-		self.paintBackground(painter, option, index, cell._columnConfig)
+		self.paintBackground(painter, option, index, colConfig)
 
 		x, y, h = r.x()+3, r.y()+2, r.height()
-		w = r.width()-7
+		w = r.width() - 7
 		lineHeight = 20
 		heightOffset = 0
 		align = Qt.AlignRight | Qt.AlignTop
 
 		painter.setPen(self._pens['green'])
-		painter.drawText(x, y+heightOffset, w, lineHeight, align, cut)
+		painter.drawText(x, y+heightOffset, w, lineHeight, align, value_display['cut'])
 
 		if h > heightOffset + 27:
 			heightOffset += 20
 			painter.setPen(self._pens['blue'])
-			painter.drawText(x, y+heightOffset, w, lineHeight, align, edit)
+			painter.drawText(x, y+heightOffset, w, lineHeight, align, value_display['edit'])
 
 		if h > heightOffset + 27:
 			heightOffset += 20
 			painter.setPen(self._pens['orange'])
-			painter.drawText(x, y+heightOffset, w, lineHeight, align, lenght)
+			painter.drawText(x, y+heightOffset, w, lineHeight, align, value_display['length'])
 
 		if h > heightOffset + 32:
 			heightOffset += 25
 			painter.setPen(self._pens['green'])
-			painter.drawText(x, y+heightOffset, w, lineHeight, align, cut_tc)
+			painter.drawText(x, y+heightOffset, w, lineHeight, align, value_display['cut_tc'])
 
 			if h > heightOffset + 27:
 				heightOffset += 20
 				painter.setPen(self._pens['blue'])
-				painter.drawText(x, y+heightOffset, w, lineHeight, align, edit_tc)
+				painter.drawText(x, y+heightOffset, w, lineHeight, align, value_display['edit_tc'])
 
 		painter.setPen(self._pens['green'])
 
+##	def setEditorData(self, editor, index):
+##		if qshot.REFACTOR2019:
+##			item, colConfig, rowSourceData, value, value_display \
+##			    = self.getCellData2019(index)
+##		else:
+##			item, colConfig, rowSourceData, value, value_display \
+##			    = self.getData(index, refac=True)
+##
+##		value = (
+##		    'Cut: %s - %s'   % (data['cut_in'].value_display,
+##		                   data['cut_out'].value_display) +\
+##		    '\nEdit: %s - %s' % (data['edit_in'].value_display,
+##					       data['edit_out'].value_display) +\
+##		    '\nCut TC: %s - %s' % (data['cut_in_tc'].value_display,
+##					       data['cut_out_tc'].value_display) +\
+##		    '\nEdit TC: %s - %s' % (data['edit_in_tc'].value_display,
+##		                           data['edit_out_tc'].value_display) +\
+##		    '\n%s fr - %s' % (data['cut_duration'].value_display,
+##		                             data['seconds'].value_display))
+##		editor.setValue(value)
 
-	def setEditorData(self, editor, index):
-		data = index.internalPointer().itemDataDict
-		value = (
-		    'Cut: %s - %s'   % (data['cut_in'].value_display,
-		                   data['cut_out'].value_display) +\
-		    '\nEdit: %s - %s' % (data['edit_in'].value_display,
-					       data['edit_out'].value_display) +\
-		    '\nCut TC: %s - %s' % (data['cut_in_tc'].value_display,
-					       data['cut_out_tc'].value_display) +\
-		    '\nEdit TC: %s - %s' % (data['edit_in_tc'].value_display,
-		                           data['edit_out_tc'].value_display) +\
-		    '\n%s fr - %s' % (data['cut_duration'].value_display,
-		                             data['seconds'].value_display))
-		editor.setValue(value)
+
+class EditSummaryColumn(qgrid_columns.Column):
+	_defaults = {'code': 'edit_summary',
+	             'cellDelegateClass': EditSummaryDelegate,
+	             'width': 150}
+
+	def __init__(self, *args, **kwargs):
+		super(EditSummaryColumn, self).__init__(*args, **kwargs)
+		self._cache = {}
+
+	def dataSetter(self, data):
+		tm = time.time()
+
+		fps = data['project']['fps'] or 24
+		from qshot.lib.edl import f2t
+
+		values = {
+		    'cut_in':      data['cut_in'],
+		    'cut_out':     data['cut_out'],
+		    'cut_in_tc':   f2t(data['cut_in'], fps),
+		    'cut_out_tc':  f2t(data['cut_out'], fps),
+		    'edit_in':     data['edit_in'],
+		    'edit_out':    data['edit_out'],
+		    'edit_in_tc':  f2t(data['edit_in'], fps),
+		    'edit_out_tc': f2t(data['edit_out'], fps),
+		    'cut_duration': data['cut_duration'],
+		    'seconds': data['seconds']}
+
+		entry = {
+		    'value': values,
+		    'group': '%s fr' % values['cut_duration'],
+		    'sort': values['edit_in'],
+		    'display': dict(
+		        cut     = '%s - %s' % (values['cut_in'],     values['cut_out']),
+		        cut_tc  = '%s - %s' % (values['cut_in_tc'],  values['cut_out_tc']),
+		        edit    = '%s - %s' % (values['edit_in'],    values['edit_out']),
+		        edit_tc = '%s - %s' % (values['edit_in_tc'], values['edit_out_tc']),
+		        length  = '%s fr - %s' % (values['cut_duration'], values['seconds'])),
+		    'edit': (
+		        'Cut: %s - %s'      % (values['cut_in'], values['cut_out']) +\
+		        '\nEdit: %s - %s'   % (values['edit_in'], values['edit_out']) +\
+		        '\nCut TC:%s - %s'  % (values['cut_in_tc'], values['cut_out_tc']) +\
+		        '\nEdit TC:%s - %s' % (values['edit_in_tc'], values['edit_out_tc']) +\
+		        '\n%s fr - %s sec'  % (values['cut_duration'], values['seconds']))}
+		return entry
+
 
 
 class PathColumn(qgrid_columns.Column):
 	_defaults = {
-	    'datatype': 'str',
-	    #'name': 'status',
-	    #'nicename': 'Status',
-	    #'cellClass': 123, # defined below
-	    #'cellDelegateClass': 123, # defined below
-	    'cellContextMenu': 123, # defined below,
-	    'showMenuOnDoubleClick': True,
-	    #'width': 25,
-	    'copyable': False,
-	    #'progressBar': True
+		'datatype': 'str',
+		#'name': 'status',
+		#'nicename': 'Status',
+		#'cellClass': 123, # defined below
+		#'cellDelegateClass': 123, # defined below
+		'cellContextMenu': 123, # defined below,
+		'showMenuOnDoubleClick': True,
+		#'width': 25,
+		'copyable': False,
+		#'progressBar': True
 	}
 	def __init__(self, *args, **kwargs):
 		super(PathColumn, self).__init__(*args, **kwargs)
