@@ -57,7 +57,8 @@ class LoadObject(object):
 		print 'ding dong DID QUERY'
 
 	def grid_got_thing(self, what, *args, **kwargs):
-		print 'ding dong grid_got_thing'
+		##print 'loadObject.grid_got_thing'
+		pass
 
 
 class LoadManager(object):

@@ -441,7 +441,8 @@ class BaseDelegate(GridDelegate):
 
 		if getattr(colConfig, 'dataSetter', None):
 			cellData = colConfig.dataSetter(rowData)
-			value = cellData['display']
+##			value = cellData['display']
+			return item, colConfig, item.itemRowSourceData, cellData, None
 		elif colConfig.code in rowData:
 			value = rowData[colConfig.code]
 		else:

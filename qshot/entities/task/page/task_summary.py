@@ -13,10 +13,12 @@ if qshot.QGRID1:
 	import qshot.qgrid.config as QGRID_CONFIG2
 	import qshot.qgrid.columns as qgrid_columns
 	import qshot.qgrid.delegates as qgrid_delegates
+	import qshot.qgrid.data as qgrid_data
 else:
 	import qshot.qgrid2.config as QGRID_CONFIG2
 	import qshot.qgrid2.columns as qgrid_columns
 	import qshot.qgrid2.delegates as qgrid_delegates
+	import qshot.qgrid2.data as qgrid_data
 
 import qshot.entities.prettydate as prdate
 
@@ -112,8 +114,9 @@ def show_dates(status, start_date, due_date):
 		return 1
 
 
-import qshot.gui.datatypes.status
-class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
+#import qshot.gui.datatypes.status
+#class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
+class TaskSummaryCell(qgrid_data.Cell):
 	# todo: Don't think anything else inherits from qshot.gui.datatypes.status.StatusCell
 	"""
 	Data class for the task summary cells that are shown in grids for Shot, Asset, etc.
