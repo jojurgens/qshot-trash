@@ -25,35 +25,35 @@ class IconTextDelegate(qgrid_delegates.BaseDelegate):
 	def paint(self, painter, option, index):
 
 		'''Paints an icon on the left of the text'''
-##		if cell._rowSourceData.get('entity_type')=='Task'\
-##		   and cell._rowSourceData.get('link_type')=='Shot':
+##		if rowDataX.get('entity_type')=='Task'\
+##		   and rowDataX.get('link_type')=='Shot':
 ##			font = painter.font()
 ##			font.setUnderline(True)
 ##			painter.setFont(font)
-		item, cell = self.getData(index)
-		if item.isGroupingRow:
+		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
+		if itemX.isGroupingRow:
 			return self.paintGroupRow(painter, option, index)
 
 		painter.save()
-		self.paintBackground(painter, option, index, cell._columnConfig)
+		self.paintBackground(painter, option, index, colConfigX)
 
-		if cell.get('pixmap'):
+		if cellDataX.get('pixmap'):
 			painter.drawPixmap((option.rect.left() + 2),
 			                   option.rect.y()+2, cell['pixmap'])
 
-		if cell._rowSourceData.get('entity_type')=='Note'\
-		   and cell._rowSourceData.get('closed'):
+		if rowDataX.get('entity_type')=='Note'\
+		   and rowDataX.get('closed'):
 			# closed notes textColor hack
 			fontColor = QtGui.QColor(188,188,188)
 		else:
-			fontColor, bacgr = self.getColors2019(painter, option, index, cell._columnConfig)
+			fontColor, bacgr = self.getColors2019(painter, option, index, colConfigX)
 			#fontColor = QtGui.QColor(*COLORS['text'][1])
 		painter.setPen(fontColor.toRgb())
 
 		r = option.rect
-		value = cell['value_display']
-		if self.columnSingle.code=='project_entity':
-			d = cell._rowSourceData
+		value = cellDataX['display']
+		if colConfigX.code=='project_entity':
+			d = rowDataX
 			painter.drawText(r.x() + 22,
 			                 r.y() + 2,
 			                 r.width() - 6,
@@ -173,56 +173,51 @@ def __status(): pass
 
 class StatusDelegate(qgrid_delegates.BaseDelegate):
 	def paint(self, painter, option, index):
-		if qshot.REFACTOR2019:
-			item, colConfig, rowDataX, cellData, value_display \
-				= self.getCellData2019(index)
-		else:
-			item, colConfig, rowDataX, cellData, value_display \
-				= self.getData(index, refac=True)
+		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 
-		if item.isGroupingRow:
+		if itemX.isGroupingRow:
 			return self.paintGroupRow(painter, option, index)
 
-		self.paintBackground(painter, option, index, colConfig)
+		self.paintBackground(painter, option, index, colConfigX)
 		r = option.rect
 		x, y, w, h  = r.x(), r.y(), r.width(), r.height()
 
 		DRAW_CENTERED = True
-		##if colConfig.progressBar:
-		##	colConfig.progressBar
+		##if colConfigX.progressBar:
+		##	colConfigX.progressBar
 	##
 		### todo; Statuses on  Solan1 takes
 		##if QCONFIG.NEW_STYLE_STATUSES\
-		##   and cellData['display'] \
-		##   and colConfig.progressBar\
-		##   and cellData['cellData'].code not in ('rej', 'omt','hld'):
+		##   and cellDataX['display'] \
+		##   and colConfigX.progressBar\
+		##   and cellDataX['cellDataX'].code not in ('rej', 'omt','hld'):
 		##	draw_progress_bar(painter, cell, x, y+16, w, 2)
 
 		painter.setPen(self.cachedColors('fontColor'))
 
-		if cellData['pixmap']:
+		if cellDataX['pixmap']:
 			if w > 30:
-				painter.drawPixmap(x+3, y+2, cellData['pixmap'])
+				painter.drawPixmap(x+3, y+2, cellDataX['pixmap'])
 				painter.drawText(x + 20,
 								 y + 2,
 								 w - 6,
 								 h - 2,
 								 Qt.AlignLeft | Qt.AlignTop,
-								 cellData['display'])
+								 cellDataX['display'])
 			elif DRAW_CENTERED:
 				# narrow column; draw icon centered
-				painter.drawPixmap((w - cellData['pixmap'].rect().width()) / 2 + x,
+				painter.drawPixmap((w - cellDataX['pixmap'].rect().width()) / 2 + x,
 								   y + 3,
-								   cellData['pixmap'])
+								   cellDataX['pixmap'])
 			else:
-				painter.drawPixmap(x+2, y+2, cellData['pixmap'])
+				painter.drawPixmap(x+2, y+2, cellDataX['pixmap'])
 		else:
 			painter.drawText(x + 2,
 						     y + 2,
 						     w - 6,
 						     h - 2,
 						     Qt.AlignLeft | Qt.AlignTop,
-						     cellData['display'])
+						     cellDataX['display'])
 
 
 
@@ -329,105 +324,6 @@ class StatusColumn(qgrid_columns.Column):
 				'pixmap': status[0].icon.getQPixmap() if status[0].icon else None
 			}
 
-
-
-# ==============================================================================
-
-def __currentStep(): pass
-
-
-
-
-class CurrentStepColumn(qgrid_columns.Column):
-	_defaults = {
-	    'datatype': 'status',
-	    'name': 'current_step',
-	    'nicename': 'Current Step',
-	    'cellClass': 123, # defined below
-	    'cellDelegateClass': 123, # defined below
-	    'cellContextMenu': 123, # defined below,
-	    'showMenuOnDoubleClick': True,
-	    'width': 25,
-	    'copyable': False,
-	    'progressBar': True
-	}
-	def __init__(self, *args, **kwargs):
-		super(CurrentStepColumn, self).__init__(*args, **kwargs)
-
-	def contextmenu(self):
-		return None
-
-	def save(self):
-		pass
-
-
-class CurrentStepCell(qgrid_data.Cell):
-	_icons = qshot.config_tasks.STATUSES._icons
-
-	def setCellData(self):
-		tm = time.time()
-
-		import qshot.scratch
-		#reload(qshot.scratch)
-		try:
-			qshot.scratch.CurrentStepCell_setCellData(self)
-		except:
-			self.value = None
-			self.value_display = 'goddamn error 397387'
-
-		self._cellTime = time.time()-tm
-
-
-class CurrentStepDelegate(qgrid_delegates.BaseDelegate):
-	def paint(self, painter, option, index, data=None):
-		if qshot.scratch.RELOAD_CURRENTSTEP_PAINT:
-			reload(qshot.scratch)
-		qshot.scratch.CurrentStepDelegate__paint(self, painter, option, index)
-
-
-
-class CurrentContextMenu(qshot.gui.menus.ViewContextMenu):
-	set_status = QtCore.pyqtSignal(unicode, list, unicode)
-	#column_config = StatusColumn()
-
-	__debug = qshot.loggers.register_logger('CurrentContextMenu').debug
-
-	def add_items_first(self):
-		pass
-	def add_items_last(self):
-		pass
-
-	def add_items(self):
-		self.__debug('')
-		statuses = qshot.config_tasks.get_statuses(self.data['entity_type'],
-		                                           self.data['projectname'])
-
-		for status in statuses:
-			icon = status.icon
-			if icon:
-				icon = icon.getQIcon()
-			self.makeAction(status.name,
-			                lambda x, status_code=status.code: self.emit_set_status(status_code),
-			                icon)
-		self.addSeparator()
-
-		qth.makeAction(self, 'Clear Status',
-		               lambda x: self.emit_set_status(''))
-	setup_menu = add_items
-
-	def emit_set_status(self, status_code):
-		self.__debug('emit_set_status %s' % (status_code))
-		#self.set_status.emit(ids, status_code)
-		ids = [e.sourcedata['id'] for e in self.selected]
-
-		self.signal_command.emit('save_multiple', {'colname': 'status',
-		                                           'ids': ids,
-		                                           'value':status_code})
-
-
-CurrentStepColumn._defaults['cellClass'] = CurrentStepCell
-CurrentStepColumn._defaults['cellDelegateClass'] = CurrentStepDelegate
-CurrentStepColumn._defaults['cellContextMenu'] = CurrentContextMenu
 
 
 # ==============================================================================
@@ -593,17 +489,13 @@ class EditSummaryDelegate(qgrid_delegates.BaseDelegate):
 		    'green':QtGui.QPen(QtGui.QColor('#99ff99')),
 		    'blue':QtGui.QPen(QtGui.QColor('lightBlue'))}
 
+
 	def paint(self, painter, option, index):
-		if qshot.REFACTOR2019:
-			item, colConfig, rowDataX, value, x \
-			    = self.getCellData2019(index)
-			value_display = value['display']
-		else:
-			item, colConfig, rowDataX, value, value_display \
-			    = self.getData(index, refac=True)
+		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
+		data = cellDataX['display']
 		r = option.rect
 
-		self.paintBackground(painter, option, index, colConfig)
+		self.paintBackground(painter, option, index, colConfigX)
 
 		x, y, h = r.x()+3, r.y()+2, r.height()
 		w = r.width() - 7
@@ -612,29 +504,30 @@ class EditSummaryDelegate(qgrid_delegates.BaseDelegate):
 		align = Qt.AlignRight | Qt.AlignTop
 
 		painter.setPen(self._pens['green'])
-		painter.drawText(x, y+heightOffset, w, lineHeight, align, value_display['cut'])
+		painter.drawText(x, y+heightOffset, w, lineHeight, align, data['cut'])
 
 		if h > heightOffset + 27:
 			heightOffset += 20
 			painter.setPen(self._pens['blue'])
-			painter.drawText(x, y+heightOffset, w, lineHeight, align, value_display['edit'])
+			painter.drawText(x, y+heightOffset, w, lineHeight, align, data['edit'])
 
 		if h > heightOffset + 27:
 			heightOffset += 20
 			painter.setPen(self._pens['orange'])
-			painter.drawText(x, y+heightOffset, w, lineHeight, align, value_display['length'])
+			painter.drawText(x, y+heightOffset, w, lineHeight, align, data['length'])
 
 		if h > heightOffset + 32:
 			heightOffset += 25
 			painter.setPen(self._pens['green'])
-			painter.drawText(x, y+heightOffset, w, lineHeight, align, value_display['cut_tc'])
+			painter.drawText(x, y+heightOffset, w, lineHeight, align, data['cut_tc'])
 
 			if h > heightOffset + 27:
 				heightOffset += 20
 				painter.setPen(self._pens['blue'])
-				painter.drawText(x, y+heightOffset, w, lineHeight, align, value_display['edit_tc'])
+				painter.drawText(x, y+heightOffset, w, lineHeight, align, data['edit_tc'])
 
 		painter.setPen(self._pens['green'])
+
 
 ##	def setEditorData(self, editor, index):
 ##		if qshot.REFACTOR2019:

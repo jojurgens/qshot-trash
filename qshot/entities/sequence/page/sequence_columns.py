@@ -5,6 +5,7 @@ import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.entities.qgrid_cells as qgrid_cells
+import qshot.gui.columns.current_step as current_step
 import qshot.entities.task.page.task_summary as task_summary
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 if qshot.QGRID1:
@@ -33,7 +34,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 			('title',         '',          'str',  EDIT,   {}),
 
-		    qgrid_entities.CurrentStepColumn(width=100, gridConfig=gridConfig),
+		    current_step.CurrentStepColumn(width=100, gridConfig=gridConfig),
 
 			('cut_duration',   'Frames',    'int',  False, {}),
 			('seconds',        '',          'int',  False, {}),

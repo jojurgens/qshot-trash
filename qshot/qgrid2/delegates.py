@@ -58,37 +58,35 @@ class HtmlDelegate(BaseDelegate):
 		self._wrappedTextCache = {}
 
 
-	def paintText2019(self, painter, option, index,
-	                  columnConfig, rowSourceData, value, value_display,
-	                  fontColor, margin_left=0, margin_right=0,
-	                  horizontal_align=None, vertical_align=Qt.AlignTop,
-	                  refactor2016=None):
-		if columnConfig.code=='version_latest':
-			if not isinstance(value_display, basestring):
-				value_display = value.code
-			return super(HtmlDelegate, self).paintText2019(painter, option, index,
-			                                        columnConfig, rowSourceData,
-			                                        value, value_display, fontColor)
+	def paintText2019(self, painter, option, index, colConfigX, rowDataX, cellDataX,
+	                  fontColor, marginLeft=0, marginRight=0,
+	                  horizontalAlign=None, verticalAlign=Qt.AlignTop):
+##		if colConfigX.code=='version_latest':
+##			if not isinstance(value_display, basestring):
+##				value_display = value.code
+##			return super(HtmlDelegate, self).paintText2019(painter, option, index,
+##			                                        colConfigX, rowDataX, cellDataX,
+##			                                        fontColor)
 
-		if self._manualWordWrap and not columnConfig.html:
-			self.__paintText_wordWrap(painter, option, index, columnConfig,
-			                          rowSourceData, fontColor, value_display)
+		if self._manualWordWrap and not colConfigX.html:
+			self.__paintText_wordWrap(painter, option, index, colConfigX,
+			                          rowDataX, cellDataX, fontColor)
 		else:
 			if CONFIG.DONT_PAINT_WHILE_MOUSE_DOWN\
 			   and QtGui.QApplication.instance().mouseButtons() == Qt.LeftButton:
 				return
-			self.__paintText_Qdoc(painter, option, columnConfig, fontColor, value_display)
+			self.__paintText_Qdoc(painter, option, colConfigX, fontColor, cellDataX['display'])
 
 		if self._timing:
 			if self._timing['calls'] and self._timing['calls'] % 10000 == 0:
-				print '__paintText_Qdoc', columnConfig.code, self._qTextDoumentsCount
+				print '__paintText_Qdoc', colConfigX.code, self._qTextDoumentsCount
 				pprint.pprint(self._timing)
-				print '__paintText_Qdoc', columnConfig.code, self._qTextDoumentsCount
+				print '__paintText_Qdoc', colConfigX.code, self._qTextDoumentsCount
 			self._timing['calls'] += 1
 
 
-	def __paintText_wordWrap(self, painter, option, index, columnConfig,
-	                         rowSourceData, fontColor, text):
+	def __paintText_wordWrap(self, painter, option, index, colConfigX,
+	                         rowDataX, cellDataX, fontColor):
 		"""
 		Caculate wordwrap with QFontMetrics rather than using a QTextDocument
 		for wordwrap. This is signifantly faster.
@@ -101,7 +99,7 @@ class HtmlDelegate(BaseDelegate):
 		"""
 		if self._timing:
 			tm_total = time.time()
-		colName = columnConfig.code
+		colName = colConfigX.code
 		rect = option.rect
 
 		painter.setPen(fontColor.toRgb())
@@ -115,7 +113,7 @@ class HtmlDelegate(BaseDelegate):
 		rectHeight = rect.height()
 
 		wrappedText = self._wrapText(rectHeight, metrics, rectWidth,
-		                             columnConfig, rowSourceData, text)
+		                             colConfigX, rowDataX, cellDataX['display'])
 
 		textRect = QtCore.QRect(rect.x() + self._margin_left,
 		                        rect.y() + 2,
@@ -226,7 +224,13 @@ class HtmlDelegate(BaseDelegate):
 
 		if self.columnSingle['html']:
 			#text = '<div style="background-color:grey">%s</span>' % text or 'piss'
-			doc.setHtml(text)
+			if columnConfig.code == 'version_latest':
+				if text=='deferred_load':
+					doc.setHtml('... #81673')
+				else:
+					doc.setHtml('%s #81673' % text['code'])
+			else:
+				doc.setHtml(text)
 		else:
 			print 'FUCK YOU'
 			doc.setPlainText(text)

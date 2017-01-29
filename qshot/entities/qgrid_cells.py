@@ -27,28 +27,22 @@ class TimeOfDayDelegate(qgrid_delegates.BaseDelegate):
 
 
 	def paint(self, painter, option, index):
-##		import qshot.entities.shot.page.shot_columns as x
-##		reload(x)
-##		x.paint(self, painter, option, index)
-##
-##if 1:
-##	def paint(self, painter, option, index):
 		painter.save()
 		r = option.rect
+		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 
-		cell = self.getData(index, True)
-		if cell['isGroupingRow']:
+		if itemX.isGroupingRow:
 			return self.paintGroupRow(painter, option, index)
 
 		r = option.rect
-		fontColor, backgroundColor = self.getColors2019(painter, option, index, cell._columnConfig)
+		fontColor, backgroundColor = self.getColors2019(painter, option, index, colConfigX)
 
-		WHAT = 'blocks'
-		if not cell.value:
-			self.paintBackground(painter, option, index, cell._columnConfig)
+		paint_color_option = 'blocks'
+		if not cellDataX['display']:
+			self.paintBackground(painter, option, index, colConfigX)
 
-		elif WHAT in ('fontColor','bg'):
-			if WHAT=='fontColor':
+		elif paint_color_option in ('fontColor','bg'):
+			if paint_color_option=='fontColor':
 				self.paintBackground(painter, option, index)
 				painter.setPen(fontColor.toRgb())
 			else:
@@ -63,10 +57,10 @@ class TimeOfDayDelegate(qgrid_delegates.BaseDelegate):
 			                 r.width() - 6,
 			                 r.height() - 2,
 			                 Qt.AlignLeft | Qt.AlignTop,
-			                 cell.value)
+			                 cellDataX['display'])
 
-		elif cell.value:
-			self.paintBackground(painter, option, index, cell._columnConfig)
+		elif cellDataX['display']:
+			self.paintBackground(painter, option, index, colConfigX)
 
 			painter.fillRect(r.x()+1, r.y()+4, 10, 10, fontColor)
 			painter.setPen(QtGui.QColor(222,222,222).toRgb())
@@ -75,7 +69,7 @@ class TimeOfDayDelegate(qgrid_delegates.BaseDelegate):
 			                 r.width() - 6,
 			                 r.height() - 2,
 			                 Qt.AlignLeft | Qt.AlignTop,
-			                 cell.value)
+			                 cellDataX['display'])
 
 		painter.restore()
 

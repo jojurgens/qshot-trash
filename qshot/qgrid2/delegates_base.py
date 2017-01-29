@@ -27,7 +27,6 @@ import qshot._timing
 _LOGNAME = loggers.get_logname(__file__)
 
 import qshot.configg.gui as config_gui
-REFACTOR2019 = qshot.REFACTOR2019
 
 DISABLE_SHIT = False
 TIMING = {#'getColorPissPerColumn': {},
@@ -395,45 +394,12 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 
 
 class BaseDelegate(GridDelegate):
-	# REFACTOR2019 - this is the old method:
-	def getData(self, index, cellOnly=False, refac=False):
-		"""Similar to ``data = data or index.internalPointer().itemData[index.column()]``,
-		but also replaces placeHolder cells."""
-		#if TIMING:
-		tm = time.time()
-		item = index.internalPointer()
-		if item.isGroupingRow:
-			if refac:
-				return item, None, None, None, None
-			return item if cellOnly else (item, None)
 
-		cell = item.getRowCell(index.column(), eager=True)
-		result = cell if cellOnly else (item, cell)
-		if refac:
-			result = (item, cell._columnConfig, cell._rowSourceData,
-		              cell.value, '$'+cell.value_display)
-
-		tm = time.time()-tm
-		if TIMING:
-			colName = cell._columnConfig.code
-			TIMING['BaseDelegate.getData attrs'].setdefault(colName, 0)
-			TIMING['BaseDelegate.getData attrs'][colName] += 1
-			TIMING['BaseDelegate.getData'][0] += 1
-			TIMING['BaseDelegate.getData'][1] += tm
-		#if qshot._timing.OPTIONS['time_qgrid_build_rows']:
-		t = qshot._timing.MAIN_TIMING['qgrid.data.setData']
-		t[0] += 1
-		t[1] += tm
-		if t[0] % 1000 == 0:
-			print 'getData', t[0], round(t[1], 3)
-		return result
-
-	# REFACTOR2019 - this is the NEW method - does not need Cell
-	def getCellData2019(self, index):
+	def getCellDataX(self, index):
 ##		tm = time.time()
 		item = index.internalPointer()
 		if item.isGroupingRow:
-			return item, None, None, None, 'item.isGroupingRow#344984'
+			return item, None, None, None
 
 		rowObjectX = item.rowObject
 		rowDataX = rowObjectX._rowSourceData
@@ -442,7 +408,7 @@ class BaseDelegate(GridDelegate):
 		if getattr(colConfigX, 'dataSetter', None):
 			cellDataX = colConfigX.dataSetter(item, rowObjectX, colConfigX, rowDataX)
 ##			value = cellData['display']
-			return item, colConfigX, rowDataX, cellDataX, None
+			return item, colConfigX, rowDataX, cellDataX
 		elif colConfigX.code in rowDataX:
 			value = rowDataX[colConfigX.code]
 		else:
@@ -468,31 +434,26 @@ class BaseDelegate(GridDelegate):
 ##		t[1] += tm
 ##		if t[0] % 1000 == 0:
 ##			print 'getData', t[0], round(t[1], 3)
-		return item, colConfigX, rowDataX, value, value_display
+		return item, colConfigX, rowDataX, cellDataX
 
 
 	def paint(self, painter, option, index):
-		if REFACTOR2019:
-			item, colConfig, rowSourceData, value, value_display \
-			    = self.getCellData2019(index)
-		else:
-			item, colConfig, rowSourceData, value, value_display \
-			    = self.getData(index, refac=True)
+		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 
 		# Hacky test for issue with paint getting hammered constantly. Doesnt
 		# seem to be a problem at the moment, so it's disabled
-		#print 'paint', colConfig.code, QtGui.QCursor.pos().x()
-		##if colConfig is not None \
+		#print 'paint', colConfigX.code, QtGui.QCursor.pos().x()
+		##if colConfigX is not None \
 		##   and QtGui.QCursor.pos().x() > 2600:
 		##	# Goddamn bug: paint keeps getting called even when it shouldnt.
 		##	# Print all calls when cursor is OUTSIDE window - normally there
 		##	# shouldnt be any, so if we keep seeing a gazillion prints here,
 		##	# it means something fishy is still going on.
-		##	print 'paint', colConfig.code, QtGui.QCursor.pos().x(),\
+		##	print 'paint', colConfigX.code, QtGui.QCursor.pos().x(),\
 		##	      (self.parent().topLevelWidget().width()
 		##	       - self.parent().topLevelWidget().pos().x())
 
-		if item.isGroupingRow:
+		if itemX.isGroupingRow:
 			return self.paintGroupRow(painter, option, index)
 
 		if TIMING:
@@ -504,18 +465,17 @@ class BaseDelegate(GridDelegate):
 			TIMING['BaseDelegate.paint - option.state'][0] += 1
 			TIMING['BaseDelegate.paint - option.state'][1] += time.time()-tm
 
-		if item.isGroupingRow: # This must be at beginning of all sizeHint methods
+		if itemX.isGroupingRow: # This must be at beginning of all sizeHint methods
 			return self.paintGroupRow(painter, option, index)
 
-		fontColor, backgroundColor = self.getColors2019(painter, option, index, colConfig)
+		fontColor, backgroundColor = self.getColors2019(painter, option, index, colConfigX)
 		painter.fillRect(option.rect, backgroundColor)
 
 		if TIMING:
 			TIMING['BaseDelegate.paint'][0] += 1
 			TIMING['BaseDelegate.paint'][1] += time.time()-tm
 
-		self.paintText2019(painter, option, index, colConfig, rowSourceData,
-		                   value, value_display, fontColor)
+		self.paintText2019(painter, option, index, colConfigX, rowDataX, cellDataX, fontColor)
 		self.drawGrid(painter, option, index)
 
 ##	def paintEmptyCell(self, painter, option, index, cell):
@@ -534,16 +494,14 @@ class BaseDelegate(GridDelegate):
 ####                         h.address(cell))
 
 
-	def paintText2019(self, painter, option, index,
-	                  columnConfig, rowSourceData, value, value_display,
-	                  fontColor, margin_left=0, margin_right=0,
-	                  horizontal_align=None, vertical_align=Qt.AlignTop,
-	                  refactor2016=None):
+	def paintText2019(self, painter, option, index, colConfigX, rowDataX, cellDataX,
+	                  fontColor, marginLeft=0, marginRight=0,
+	                  horizontalAlign=None, verticalAlign=Qt.AlignTop):
 		"""Paint unicode text into the cell. Usually called by ``paint()``."""
 		#print 'p'
 		if TIMING:
 			tm = time.time()
-
+		value, value_display = cellDataX, cellDataX['display']
 		dark = True
 		rect = option.rect
 		height = rect.height()
@@ -551,7 +509,7 @@ class BaseDelegate(GridDelegate):
 		DONT_SET_FONT = False # temp disable font seting for timing purposes
 		if not DONT_SET_FONT:
 			painter.save()
-			if columnConfig.textColor:
+			if colConfigX.textColor:
 				# this is kinda sucky and should be cleaned up a bit
 				painter.setPen(fontColor)
 			elif fontColor:
@@ -561,8 +519,8 @@ class BaseDelegate(GridDelegate):
 
 			#if cell._rowSourceData.get('entity_type')=='Note'\
 			#   and cell._columnConfig['code']=='subject':
-			if columnConfig['fontConfig']:
-				fontConfig = columnConfig['fontConfig']
+			if colConfigX['fontConfig']:
+				fontConfig = colConfigX['fontConfig']
 				if 'qfont' in fontConfig:
 					painter.setFont(fontConfig['qfont'])
 				elif fontConfig.get('bold'):
@@ -573,19 +531,19 @@ class BaseDelegate(GridDelegate):
 				else:
 					raise Exception('unknown font congfig option')
 
-		if vertical_align==Qt.AlignVCenter and not (height > 2 * self._height):
-			vertical_align = Qt.AlignTop
+		if verticalAlign==Qt.AlignVCenter and not (height > 2 * self._height):
+			verticalAlign = Qt.AlignTop
 
-		if columnConfig['align']=='right' and horizontal_align is None:
-			horizontal_align = Qt.AlignRight
-		elif horizontal_align is None:
-			horizontal_align = Qt.AlignLeft
+		if colConfigX['align']=='right' and horizontalAlign is None:
+			horizontalAlign = Qt.AlignRight
+		elif horizontalAlign is None:
+			horizontalAlign = Qt.AlignLeft
 
-		painter.drawText(rect.x() + 2 + margin_left,
+		painter.drawText(rect.x() + 2 + marginLeft,
 				         rect.y() + 2,
-				         rect.width() - 4 - (margin_left + margin_right),
+				         rect.width() - 4 - (marginLeft + marginRight),
 				         height - 4, # not -10, because the row might not be high enough for this
-				         vertical_align | horizontal_align,
+				         verticalAlign | horizontalAlign,
 				         value_display)
 		if not DONT_SET_FONT:
 			painter.restore()

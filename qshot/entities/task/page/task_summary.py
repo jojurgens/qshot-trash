@@ -34,7 +34,6 @@ THIS_WEEK = timedate.get_days_in_week()
 NEXT_WEEK = timedate.get_days_in_week(offset=1)
 DURATION_STR = True # 48471 deprecate Task.duration/duration_str
 DONT_CREATE_IF_NO_TASK = False
-REFACTOR2019 = qshot.REFACTOR2019
 
 TASK_DISPLAY = {
     'show_all_tasks': False,
@@ -210,57 +209,57 @@ class __TaskSummaryCell(object):
 			raise KeyError('TaskSummaryCell.get_sort_value(%s)' % what)
 
 
-if REFACTOR2019:
-	STATUS_ICONS = config_tasks.STATUSES._icons
-	#PIXMAPS = {}
+##if REFACTOR2019:
+##	STATUS_ICONS = config_tasks.STATUSES._icons
+##	#PIXMAPS = {}
+##
+##	def __getCellData2019(index):
+##		if _TIMING:
+##			tm = time.time()
+##
+##		item = index.internalPointer()
+##		rowObject = item.rowObject
+##		rowData = rowObject._rowSourceData
+##		colConfig = rowObject.LAZY[index.column()]['columnConfig']
+##		#if '_delegate_task_data' not in rowData:
+##		#	rowData.__dict__['_delegate_task_data']
+##
+##		if '_tasks' not in rowData\
+##		   or not rowData['_tasks']:
+##			return item, colConfig, rowData, None, None
+##		#	for k in ('value_display', 'value_edit', 'value_sort'):
+##		#		if k in self.__dict__:
+##		#			print Exception('TaskSummary.setCellData, you cock')
+##		#	return
+##		#else:
+##		##if '_delegate_task_data' not in rowData:
+##		##	rowData.__dict__['_delegate_task_data']
+##		tasks = dict((x['step'],x) for x in rowData['_tasks'])
+##		task = tasks.get(colConfig.step)
+##
+##		if not task:
+##			#if _TIMING:
+##			#	self._cellTime = time.time()-tm
+##			#	self.__class__._cellTimeTotal +=  time.time()-tm
+##			return item, colConfig, rowData, None, None
+##
+##		if '_ICON_PIXMAP' not in task:
+##			if task['status'] == 'wtg': # dbconfig
+##				task['_ICON_PIXMAP'] = None
+##			elif task['status']:
+##				status_icon = STATUS_ICONS.get(task['status']).QIcon
+##				task['_ICON_PIXMAP'] = status_icon
+##			else:
+##				task['_ICON_PIXMAP'] = None
+##
+##		##if _TIMING:
+##		##	tm = time.time()-tm
+##		##	self._cellTime = tm
+##		##	self.__class__._cellTimeTotal +=  tm
+##		###return self.cockValue
+##		return item, colConfig, rowData, task, None
 
-	def __getCellData2019(index):
-		if _TIMING:
-			tm = time.time()
-
-		item = index.internalPointer()
-		rowObject = item.rowObject
-		rowData = rowObject._rowSourceData
-		colConfig = rowObject.LAZY[index.column()]['columnConfig']
-		#if '_delegate_task_data' not in rowData:
-		#	rowData.__dict__['_delegate_task_data']
-
-		if '_tasks' not in rowData\
-		   or not rowData['_tasks']:
-			return item, colConfig, rowData, None, None
-		#	for k in ('value_display', 'value_edit', 'value_sort'):
-		#		if k in self.__dict__:
-		#			print Exception('TaskSummary.setCellData, you cock')
-		#	return
-		#else:
-		##if '_delegate_task_data' not in rowData:
-		##	rowData.__dict__['_delegate_task_data']
-		tasks = dict((x['step'],x) for x in rowData['_tasks'])
-		task = tasks.get(colConfig.step)
-
-		if not task:
-			#if _TIMING:
-			#	self._cellTime = time.time()-tm
-			#	self.__class__._cellTimeTotal +=  time.time()-tm
-			return item, colConfig, rowData, None, None
-
-		if '_ICON_PIXMAP' not in task:
-			if task['status'] == 'wtg': # dbconfig
-				task['_ICON_PIXMAP'] = None
-			elif task['status']:
-				status_icon = STATUS_ICONS.get(task['status']).QIcon
-				task['_ICON_PIXMAP'] = status_icon
-			else:
-				task['_ICON_PIXMAP'] = None
-
-		##if _TIMING:
-		##	tm = time.time()-tm
-		##	self._cellTime = tm
-		##	self.__class__._cellTimeTotal +=  tm
-		###return self.cockValue
-		return item, colConfig, rowData, task, None
-
-
+if 1:
 	def getTooltip2019(self, task):
 		if not task:
 			return ''
@@ -317,15 +316,8 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		if _TIMING:
 			tm_total = tm1 = time.time()
 
-		if REFACTOR2019:
-			item, colConfig, rowSourceData, cellDataX, x \
-			    = self.getCellData2019(index)
-			task = cellDataX['value']
-		else:
-			item, colConfig, rowSourceData, xa, xx \
-			    = self.getData(index, refac=True)
-			cell = item.getRowCell(index.column(), eager=True)
-			task = cell.cockValue
+		item, colConfig, rowSourceData, cellDataX = self.getCellDataX(index)
+		task = cellDataX['value']
 
 		if item.isGroupingRow:
 			return self.paintGroupRow(painter, option, index)
@@ -856,7 +848,7 @@ class TaskSummaryColumn(qgrid_columns.Column):
 			if task['status'] == 'wtg': # dbconfig
 				task['_ICON_PIXMAP'] = None
 			elif task['status']:
-				status_icon = STATUS_ICONS.get(task['status']).QPixmap
+				status_icon = self.STATUS_ICONS.get(task['status']).QPixmap
 				task['_ICON_PIXMAP'] = status_icon
 			else:
 				task['_ICON_PIXMAP'] = None

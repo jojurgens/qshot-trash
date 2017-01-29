@@ -18,7 +18,6 @@ import _qshot_core
 print 'Import _qshot_core', round(time.time()-_tm, 3); _tm = time.time()
 import qshot
 qshot.NO_SPLASHSCREEN = True
-qshot.REFACTOR2019 = True
 print 'Import qshot', round(time.time()-_tm, 3); _tm = time.time()
 
 import config as appconfig

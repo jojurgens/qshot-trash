@@ -265,15 +265,8 @@ def checkBoxDelegatePaint(self, painter, option, index, CheckBoxDelegate): # 2.6
 	if TIMING:
 		tm = time.time()
 
-	if qshot.REFACTOR2019:
-		item, colConfig, rowSourceData, value, value_display \
-	        = self.getCellData2019(index)
-	else:
-		item, colConfig, rowSourceData, value, value_display \
-	        = self.getData(index, refac=True)
-	if value=='getCellData2019 fucketi':
-		value = False
-	del(rowSourceData, value_display)
+	itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
+	del(itemX, rowDataX)
 
 	view = self.parent()
 	cbRect, cursorLocalPos, hovering = None, None, None
@@ -306,18 +299,18 @@ def checkBoxDelegatePaint(self, painter, option, index, CheckBoxDelegate): # 2.6
 ##	#print 'mus2', QtGui.QCursor.pos().x(), mouseLocalX
 
 	icon = self.iconOff
-	if value:
+	if cellDataX['value']:
 		if hovering:
-			icon = colConfig.get('iconHoverOn', self.iconHoverOn)
+			icon = colConfigX.get('iconHoverOn', self.iconHoverOn)
 		else:
-			icon = colConfig.get('iconOn', self.iconOn)
+			icon = colConfigX.get('iconOn', self.iconOn)
 	else:
 		if hovering:
-			icon = colConfig.get('iconHoverOn', self.iconHoverOff)
+			icon = colConfigX.get('iconHoverOn', self.iconHoverOff)
 		else:
-			icon = colConfig.get('iconOff', self.iconOff)
+			icon = colConfigX.get('iconOff', self.iconOff)
 
-	self.paintBackground(painter, option, index, colConfig)
+	self.paintBackground(painter, option, index, colConfigX)
 	super(CheckBoxDelegate, self)._paintIcon(icon, option, painter)
 
 	if hovering and _CHECKBOX_DEBUG:

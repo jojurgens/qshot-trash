@@ -86,33 +86,41 @@ def _group(number):
 class ProjectDelegate(qgrid_delegates.BaseDelegate):
 	def paint(self, painter, option, index):
 		'''Paints an icon on the left``'''
-		item, cell = self.getData(index)
-		if item.isGroupingRow:
-			return self.paintGroupRow(painter, option, index)
-
-		painter.save() # fastgrid
-		self.paintBackground(painter, option, index, cell._columnConfig)
-
-		if cell.get('pixmap'):
-			painter.drawPixmap((option.rect.left() + 2),
-			                   option.rect.y()+2, cell['pixmap'])
-
-		painter.setPen(self.cachedColors('fontColor'))
-
 		r = option.rect
-		if r.width() > 50:
-			painter.drawText(r.x() + 22,
-				             r.y() + 2,
-				             r.width() - 6,
-				             r.height() - 2,
-				             Qt.AlignLeft | Qt.AlignTop,
-				             cell['value_display'])
-		elif r.height() > 30 and r.width() > 30:
-			painter.drawText(r.x() + 2,
-				             r.y() + 20,
-				             r.width() - 6,
-				             r.height() - 2,
-				             Qt.AlignLeft | Qt.AlignTop,
-				             cell['value_display'])
-		painter.restore()
-		self.drawGrid(painter, option, index)
+		painter.drawText(r.x() + 22,
+	                     r.y() + 2,
+	                     r.width() - 6,
+	                     r.height() - 2,
+	                     Qt.AlignLeft | Qt.AlignTop,
+	                     'ProjectDelegate')
+
+
+##		item, cell = self.getData(index)
+##		if item.isGroupingRow:
+##			return self.paintGroupRow(painter, option, index)
+##
+##		painter.save() # fastgrid
+##		self.paintBackground(painter, option, index, cell._columnConfig)
+##
+##		if cell.get('pixmap'):
+##			painter.drawPixmap((option.rect.left() + 2),
+##			                   option.rect.y()+2, cell['pixmap'])
+##
+##		painter.setPen(self.cachedColors('fontColor'))
+##
+##		if r.width() > 50:
+##			painter.drawText(r.x() + 22,
+##				             r.y() + 2,
+##				             r.width() - 6,
+##				             r.height() - 2,
+##				             Qt.AlignLeft | Qt.AlignTop,
+##				             cell['value_display'])
+##		elif r.height() > 30 and r.width() > 30:
+##			painter.drawText(r.x() + 2,
+##				             r.y() + 20,
+##				             r.width() - 6,
+##				             r.height() - 2,
+##				             Qt.AlignLeft | Qt.AlignTop,
+##				             cell['value_display'])
+##		painter.restore()
+##		self.drawGrid(painter, option, index)

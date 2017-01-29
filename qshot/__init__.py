@@ -50,7 +50,6 @@
 import time as _time
 _tm = _time.time()
 
-REFACTOR2019 = True # Get rid of Cell classes
 _QSHOT_3 = True
 QGRID1 = False
 QGRID2 = not QGRID1
