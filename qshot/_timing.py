@@ -6,7 +6,7 @@ import pprint
 OPTIONS = {
     'time_entity_grid_load':      False,
     'print_entity_grid_load':     False,
-    'time_qgrid_build_rows':      True,
+    'time_qgrid_build_rows':      False,
     'time_task_summary_delegate': False,
     'time_qgrid_delegates':       False,
     'filmstrip_timing':           False

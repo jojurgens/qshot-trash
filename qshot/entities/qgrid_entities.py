@@ -160,30 +160,25 @@ class __EntityCodeDelegate(qgrid_delegates.BaseDelegate):
 def __status(): pass
 
 
-
-class StatusCell(qgrid_data.Cell):
-	_icons = qshot.config_tasks.STATUSES._icons
-	_setDataForSorting = False
-
 ##
-	def __init__(self, *args, **kwargs):
-		#self.pixmap = ''
-		super(StatusCell, self).__init__(*args, **kwargs)
-		#import qshot.config_tasks
-		#st = qshot.config_tasks.STATUSES
-
-
+##class StatusCell(qgrid_data.Cell):
+##	_icons = qshot.config_tasks.STATUSES._icons
+##	_setDataForSorting = False
+##
+##	def __init__(self, *args, **kwargs):
+##		#self.pixmap = ''
+##		super(StatusCell, self).__init__(*args, **kwargs)
+##		#import qshot.config_tasks
+##		#st = qshot.config_tasks.STATUSES
 
 class StatusDelegate(qgrid_delegates.BaseDelegate):
 	def paint(self, painter, option, index):
 		if qshot.REFACTOR2019:
-			item, colConfig, rowSourceData, cellData, value_display \
-			    = self.getCellData2019(index)
+			item, colConfig, rowDataX, cellData, value_display \
+				= self.getCellData2019(index)
 		else:
-			item, colConfig, rowSourceData, cellData, value_display \
-			    = self.getData(index, refac=True)
-
-		#cell = self.getData(index, True)
+			item, colConfig, rowDataX, cellData, value_display \
+				= self.getData(index, refac=True)
 
 		if item.isGroupingRow:
 			return self.paintGroupRow(painter, option, index)
@@ -195,7 +190,7 @@ class StatusDelegate(qgrid_delegates.BaseDelegate):
 		DRAW_CENTERED = True
 		##if colConfig.progressBar:
 		##	colConfig.progressBar
-        ##
+	##
 		### todo; Statuses on  Solan1 takes
 		##if QCONFIG.NEW_STYLE_STATUSES\
 		##   and cellData['display'] \
@@ -209,25 +204,25 @@ class StatusDelegate(qgrid_delegates.BaseDelegate):
 			if w > 30:
 				painter.drawPixmap(x+3, y+2, cellData['pixmap'])
 				painter.drawText(x + 20,
-					             y + 2,
-					             w - 6,
-					             h - 2,
-					             Qt.AlignLeft | Qt.AlignTop,
-				                 cellData['display'])
+								 y + 2,
+								 w - 6,
+								 h - 2,
+								 Qt.AlignLeft | Qt.AlignTop,
+								 cellData['display'])
 			elif DRAW_CENTERED:
 				# narrow column; draw icon centered
 				painter.drawPixmap((w - cellData['pixmap'].rect().width()) / 2 + x,
-					               y + 3,
-					               cellData['pixmap'])
+								   y + 3,
+								   cellData['pixmap'])
 			else:
 				painter.drawPixmap(x+2, y+2, cellData['pixmap'])
 		else:
 			painter.drawText(x + 2,
-				             y + 2,
-				             w - 6,
-				             h - 2,
-				             Qt.AlignLeft | Qt.AlignTop,
-				             cellData['display'])
+						     y + 2,
+						     w - 6,
+						     h - 2,
+						     Qt.AlignLeft | Qt.AlignTop,
+						     cellData['display'])
 
 
 
@@ -247,31 +242,31 @@ class StatusContextMenu(qshot.gui.menus.ViewContextMenu):
 	def add_items_last(self):
 		self.addSeparator()
 		self.makeAction('Show History FUCK YEAH',
-		                self.SHOW_HISTORY_FUCK_YEAH)
+				        self.SHOW_HISTORY_FUCK_YEAH)
 		columnName = self.first.columnConfig.nicename
 		self.makeAction('Show History (%s)' % columnName,
-		                self.SHOW_HISTORY_FUCK_YEAH_column)
+				        self.SHOW_HISTORY_FUCK_YEAH_column)
 
 	def add_items(self):
 		self.__debug('')
 		if self.first.columnConfig.code == 'sm_crop':
 			statuses = qshot.config_tasks.get_statuses('sm_crop',
-	                                           self.data['projectname'])
+						                               self.data['projectname'])
 		else:
 			statuses = qshot.config_tasks.get_statuses(self.data['entity_type'],
-			                                           self.data['projectname'])
+						                               self.data['projectname'])
 
 		for status in statuses:
 			icon = status.icon
 			if icon:
 				icon = icon.getQIcon()
 			self.makeAction(status.name,
-			                lambda x, status_code=status.code: self.emit_set_status(status_code),
-			                icon)
+						    lambda x, status_code=status.code: self.emit_set_status(status_code),
+						    icon)
 		self.addSeparator()
 
 		qth.makeAction(self, 'Clear Status',
-		               lambda x: self.emit_set_status(''))
+				       lambda x: self.emit_set_status(''))
 	setup_menu = add_items
 
 	def emit_set_status(self, status_code):
@@ -279,46 +274,43 @@ class StatusContextMenu(qshot.gui.menus.ViewContextMenu):
 		ids = [e.sourcedata['id'] for e in self.selected]
 
 		self.signal_command.emit('save_multiple', {'colname': self.first.columnConfig.code,
-		                                           'ids': ids,
-		                                           'value':status_code})
+				                                   'ids': ids,
+				                                   'value':status_code})
 
 
 
 class StatusColumn(qgrid_columns.Column):
 	#_icons = qshot.config_tasks.STATUSES._icons
-	_defaults = {
-		'datatype': 'int', # we'll be sorting by status weight
-		'name': 'status',
-		'nicename': 'Status',
-		#'cellClass': 123, # defined below
-		'cellDelegateClass': StatusDelegate,
-		'cellContextMenu': StatusContextMenu,
-		'showMenuOnDoubleClick': True,
-		'width': 25,
-		'copyable': False,
-		'progressBar': True
-	}
-	empty = {
-	    'value': '',
-	    'display': '',
-	    'group': 'none',
-	    'sort': 'zzzzz',
-	    'pixmap': None,}
 
 	def __init__(self, *args, **kwargs):
+		self._defaults = {
+			'datatype': 'int', # we'll be sorting by status weight
+			'name': 'status',
+			'nicename': 'Status',
+			'cellDelegateClass': StatusDelegate,
+			'cellContextMenu': StatusContextMenu,
+			'showMenuOnDoubleClick': True,
+			'width': 25,
+			'copyable': False,
+			'progressBar': True
+		}
+		self.empty = {
+			'value': '',
+			'display': '',
+			'group': 'none',
+			'sort': 'zzzzz',
+			'pixmap': None,}
 		super(StatusColumn, self).__init__(*args, **kwargs)
 
-	def dataSetter(self, rowdata):
+	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		tm = time.time()
-		status_code = rowdata[self.code]
+		status_code = rowDataX[self.code]
 		if not status_code:
 			return self.empty
 
-		##entity_type = rowdata['entity_type']
-		##projectname = rowdata['projectname']
-		project_statuses = qshot.config_tasks.get_statuses(rowdata['entity_type'],
-		                                                   rowdata['projectname'],
-		                                                   'StatusCell.setCellData')
+		project_statuses = qshot.config_tasks.get_statuses(rowDataX['entity_type'],
+				                                           rowDataX['projectname'],
+				                                           'StatusCell.setCellData')
 		status = [st for st in project_statuses if st.code==status_code]
 		if not status:
 			return {
@@ -326,7 +318,7 @@ class StatusColumn(qgrid_columns.Column):
 				'display': '',
 				'group': 'none',
 				'sort': 'zzzzz',
-			    'pixmap': None,
+				'pixmap': None,
 			}
 		else:
 			return {
@@ -336,6 +328,8 @@ class StatusColumn(qgrid_columns.Column):
 				'sort': status[0].weight,
 				'pixmap': status[0].icon.getQPixmap() if status[0].icon else None
 			}
+
+
 
 # ==============================================================================
 
@@ -559,14 +553,14 @@ class TimeCodeColumn(qgrid_columns.Column):
 		self.cache = {}
 		super(TimeCodeColumn, self).__init__(*args, **kwargs)
 
-	def dataSetter(self, rowdata):
+	def dataSetter(self, item, rowObject, colConfigX, rowDataX):
 		from qshot.lib.edl import f2t
-		value = rowdata[self.code.replace('_tc', '')]
-		fps = rowdata['project']['fps'] or 24
+		value = rowDataX[self.code.replace('_tc', '')]
+		fps = rowDataX['project']['fps'] or 24
 		value = f2t(value, fps)
 		entry = {'value': value,
 		         'display': value}
-		self.cache[rowdata['id']] = entry
+		self.cache[rowDataX['id']] = entry
 		return entry
 
 ##	def customHeaderActions(self, headerMenu):
@@ -601,11 +595,11 @@ class EditSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 	def paint(self, painter, option, index):
 		if qshot.REFACTOR2019:
-			item, colConfig, rowSourceData, value, x \
+			item, colConfig, rowDataX, value, x \
 			    = self.getCellData2019(index)
 			value_display = value['display']
 		else:
-			item, colConfig, rowSourceData, value, value_display \
+			item, colConfig, rowDataX, value, value_display \
 			    = self.getData(index, refac=True)
 		r = option.rect
 
@@ -644,10 +638,10 @@ class EditSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 ##	def setEditorData(self, editor, index):
 ##		if qshot.REFACTOR2019:
-##			item, colConfig, rowSourceData, value, value_display \
+##			item, colConfig, rowDataX, value, value_display \
 ##			    = self.getCellData2019(index)
 ##		else:
-##			item, colConfig, rowSourceData, value, value_display \
+##			item, colConfig, rowDataX, value, value_display \
 ##			    = self.getData(index, refac=True)
 ##
 ##		value = (
@@ -673,25 +667,25 @@ class EditSummaryColumn(qgrid_columns.Column):
 		super(EditSummaryColumn, self).__init__(*args, **kwargs)
 		self._cache = {}
 
-	def dataSetter(self, data):
+	def dataSetter(self, item, rowObject, colConfigX, rowDataX):
 		tm = time.time()
-
-		fps = data['project']['fps'] or 24
+		d = rowDataX
 		from qshot.lib.edl import f2t
+		fps = d['project']['fps'] or 24
 
 		values = {
-		    'cut_in':      data['cut_in'],
-		    'cut_out':     data['cut_out'],
-		    'cut_in_tc':   f2t(data['cut_in'], fps),
-		    'cut_out_tc':  f2t(data['cut_out'], fps),
-		    'edit_in':     data['edit_in'],
-		    'edit_out':    data['edit_out'],
-		    'edit_in_tc':  f2t(data['edit_in'], fps),
-		    'edit_out_tc': f2t(data['edit_out'], fps),
-		    'cut_duration': data['cut_duration'],
-		    'seconds': data['seconds']}
+		    'cut_in':      d['cut_in'],
+		    'cut_out':     d['cut_out'],
+		    'cut_in_tc':   f2t(d['cut_in'], fps),
+		    'cut_out_tc':  f2t(d['cut_out'], fps),
+		    'edit_in':     d['edit_in'],
+		    'edit_out':    d['edit_out'],
+		    'edit_in_tc':  f2t(d['edit_in'], fps),
+		    'edit_out_tc': f2t(d['edit_out'], fps),
+		    'cut_duration': d['cut_duration'],
+		    'seconds': d['seconds']}
 
-		entry = {
+		cellDataX = {
 		    'value': values,
 		    'group': '%s fr' % values['cut_duration'],
 		    'sort': values['edit_in'],
@@ -707,7 +701,7 @@ class EditSummaryColumn(qgrid_columns.Column):
 		        '\nCut TC:%s - %s'  % (values['cut_in_tc'], values['cut_out_tc']) +\
 		        '\nEdit TC:%s - %s' % (values['edit_in_tc'], values['edit_out_tc']) +\
 		        '\n%s fr - %s sec'  % (values['cut_duration'], values['seconds']))}
-		return entry
+		return cellDataX
 
 
 def __moreshit(): pass

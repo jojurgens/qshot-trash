@@ -47,7 +47,7 @@ TASK_DISPLAY = {
 
 import qshot.configg.gui
 colorConfig = qshot.configg.gui.look['colors']['taskSummary']['gridBackground']
-PAINT_DATES = False
+PAINT_DATES = True
 PAINT_DAYS_REMAINING = True
 PAINT_EMPTY = True
 
@@ -114,53 +114,7 @@ def show_dates(status, start_date, due_date):
 		return 1
 
 
-#import qshot.gui.datatypes.status
-#class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
-class TaskSummaryCell(qgrid_data.Cell):
-	# todo: Don't think anything else inherits from qshot.gui.datatypes.status.StatusCell
-	"""
-	Data class for the task summary cells that are shown in grids for Shot, Asset, etc.
-	This provides a summary of the task, with status, user name, duration and deadline.
-
-	Summary cells are rendered by ``TaskSummaryDelegate``.
-
-	By default summary cells will only show deadlines if the start and/or due date
-	is in the current week or the next, *or* the task is overdue.
-	"""
-	_setDataForSorting = False
-	_cellTimeTotal = 0
-	_setCellDataRefactor = True
-
-	if qshot.loggers.annoying_logging['Model.sort']:
-		__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryCell')
-	else:
-		__debug = unicode
-
-	def __init__(self, *args, **kwargs):
-		super(TaskSummaryCell, self).__init__(*args, **kwargs)
-##		# Status cell sets self.cockValue, which it shouldnt cause that stops
-##		# setCellData from being called after value has been injected
-##		del(self.cockValue, self.cockValue_display, self.value_edit, self.value_sort)
-##
-####		if not tasks:
-####			return
-####
-######		"""
-####		Tasks are usually loaded separately, after the main entities.
-####		If entity.tasks is set to 'deferred_load', that means we're still waiting
-####		for the task data to arrive.
-####		"""
-####		if tasks and tasks != 'deferred_load':
-####			step = self._columnConfig.step
-####			tasks_by_step = dict((t['step'], t) for t in tasks)
-####			task = tasks_by_step.get(step)
-####			self.cockValue = task
-####			self.setCellData(task)
-
-
-	def value(self):
-		raise Exception('faen')
-
+class __TaskSummaryCell(object):
 	def setCellData(self):
 		if _TIMING:
 			tm = time.time()
@@ -260,7 +214,7 @@ if REFACTOR2019:
 	STATUS_ICONS = config_tasks.STATUSES._icons
 	#PIXMAPS = {}
 
-	def getCellData2019(index):
+	def __getCellData2019(index):
 		if _TIMING:
 			tm = time.time()
 
@@ -364,8 +318,9 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			tm_total = tm1 = time.time()
 
 		if REFACTOR2019:
-			item, colConfig, rowSourceData, task, x \
-			    = getCellData2019(index)
+			item, colConfig, rowSourceData, cellDataX, x \
+			    = self.getCellData2019(index)
+			task = cellDataX['value']
 		else:
 			item, colConfig, rowSourceData, xa, xx \
 			    = self.getData(index, refac=True)
@@ -443,8 +398,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 ##					return
 		"""
 
-		if not REFACTOR2019:
-			self._paintStatusIcon(cell, r, option, painter)
+		self._paintStatusIcon(cellDataX['pixmap'], r, option, painter)
 
 		if _TIMING:
 			_TIMING['paint-3'] += time.time()-tm1
@@ -618,15 +572,15 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 						     Qt.AlignLeft | Qt.AlignTop,
 						     'None')
 
-	def _paintStatusIcon(self, cell, r, option, painter):
-		if cell.get('pixmap'):
+	def _paintStatusIcon(self, pixmap, r, option, painter):
+		if pixmap:
 			if r.width() > 30:
 				painter.drawPixmap((option.rect.left() + 2),
-								   option.rect.y()+2, cell['pixmap'])
+								   option.rect.y()+2, pixmap)
 			else:
 				# draw icon centered
 				painter.drawPixmap((option.rect.left() + 6),
-								   option.rect.y()+2, cell['pixmap'])
+								   option.rect.y()+2, pixmap)
 
 	def _paint_notes_icon(self, task, r, notes_new_line, option, painter):
 		#count = randint(1,10)
@@ -857,12 +811,20 @@ class TaskSummaryColumn(qgrid_columns.Column):
 		self._defaults = {
 			'datatype': 'task',
 			'editable': False,
-			'cellClass': TaskSummaryCell,
+			#'cellClass': TaskSummaryCell,
 			'cellDelegateClass': TaskSummaryDelegate,
 			'cellContextMenu': task_menu.TaskSummaryMenu,
 			'showMenuOnDoubleClick': True
 		}
 		kwargs.pop('width',None)
+
+		self.empty = {
+			'value': '',
+			'display': '',
+			'group': 'none',
+			'sort': 'zzzzz',
+			'pixmap': None,}
+
 		super(TaskSummaryColumn, self).__init__(code = 'task:'+step.code,
 				                                name = 'task:'+step.code,
 				                                nicename = step.name,
@@ -876,6 +838,38 @@ class TaskSummaryColumn(qgrid_columns.Column):
 		self.update(stepdata)
 		self.update(kwargs)
 		self.width = [60,30][step.substep]
+
+		self.STATUS_ICONS = config_tasks.STATUSES._icons
+
+	def dataSetter(self, item, rowObjectX, colConfigX, rowDataX):
+		if '_tasks' not in rowDataX\
+		   or not rowDataX['_tasks']:
+			return self.empty
+
+		tasks = dict((x['step'],x) for x in rowDataX['_tasks'])
+		task = tasks.get(colConfigX.step)
+
+		if not task:
+			return self.empty
+
+		if '_ICON_PIXMAP' not in task:
+			if task['status'] == 'wtg': # dbconfig
+				task['_ICON_PIXMAP'] = None
+			elif task['status']:
+				status_icon = STATUS_ICONS.get(task['status']).QPixmap
+				task['_ICON_PIXMAP'] = status_icon
+			else:
+				task['_ICON_PIXMAP'] = None
+
+		entry = {
+			'value': task,
+			'display': str(task),
+			'group': 'none',
+			#'sort': 'zzzzz',
+			'pixmap': task['_ICON_PIXMAP']}
+
+		return entry
+
 
 ##def paintTooltip(self, option, index, task):
 ##	try:

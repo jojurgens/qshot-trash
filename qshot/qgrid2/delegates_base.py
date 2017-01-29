@@ -435,25 +435,28 @@ class BaseDelegate(GridDelegate):
 		if item.isGroupingRow:
 			return item, None, None, None, 'item.isGroupingRow#344984'
 
-		rowObject = item.rowObject
-		rowData = rowObject._rowSourceData
-		colConfig = rowObject.LAZY[index.column()]['columnConfig']
+		rowObjectX = item.rowObject
+		rowDataX = rowObjectX._rowSourceData
+		colConfigX = rowObjectX.LAZY[index.column()]['columnConfig']
 
-		if getattr(colConfig, 'dataSetter', None):
-			cellData = colConfig.dataSetter(rowData)
+		if getattr(colConfigX, 'dataSetter', None):
+			cellDataX = colConfigX.dataSetter(item, rowObjectX, colConfigX, rowDataX)
 ##			value = cellData['display']
-			return item, colConfig, item.itemRowSourceData, cellData, None
-		elif colConfig.code in rowData:
-			value = rowData[colConfig.code]
+			return item, colConfigX, rowDataX, cellDataX, None
+		elif colConfigX.code in rowDataX:
+			value = rowDataX[colConfigX.code]
 		else:
-			value = 'col not in rowData'
+			value = 'col not in rowDataX'
 
 		if value is None:
 			value_display = ''
-		elif colConfig.datatype != 'str':
+		elif colConfigX.datatype != 'str':
 			value_display = str(value)
 		else:
 			value_display = value
+
+		cellDataX = {'value': value,
+		             'display': value_display}
 
 ##		tm = time.time()-tm
 ##		if TIMING:
@@ -465,7 +468,7 @@ class BaseDelegate(GridDelegate):
 ##		t[1] += tm
 ##		if t[0] % 1000 == 0:
 ##			print 'getData', t[0], round(t[1], 3)
-		return item, colConfig, item.itemRowSourceData, value, value_display
+		return item, colConfigX, rowDataX, value, value_display
 
 
 	def paint(self, painter, option, index):
@@ -478,7 +481,7 @@ class BaseDelegate(GridDelegate):
 
 		# Hacky test for issue with paint getting hammered constantly. Doesnt
 		# seem to be a problem at the moment, so it's disabled
-		##print 'paint', colConfig.code, QtGui.QCursor.pos().x()
+		#print 'paint', colConfig.code, QtGui.QCursor.pos().x()
 		##if colConfig is not None \
 		##   and QtGui.QCursor.pos().x() > 2600:
 		##	# Goddamn bug: paint keeps getting called even when it shouldnt.
