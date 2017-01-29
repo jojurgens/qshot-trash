@@ -2,6 +2,7 @@ from __future__ import division
 import time
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
+import qshot.config as QCONFIG
 import qshot.config_tasks as config_tasks
 import qshot.gui.menus
 import qshot.qt.qthelpers as qth
@@ -158,76 +159,75 @@ class __EntityCodeDelegate(qgrid_delegates.BaseDelegate):
 
 def __status(): pass
 
-class StatusColumn(qgrid_columns.Column):
-	_defaults = {
-		'datatype': 'int', # we'll be sorting by status weight
-		'name': 'status',
-		'nicename': 'Status',
-		'cellClass': 123, # defined below
-		'cellDelegateClass': 123, # defined below
-		'cellContextMenu': 123, # defined below,
-		'showMenuOnDoubleClick': True,
-		'width': 25,
-		'copyable': False,
-		'progressBar': True
-	}
-	def __init__(self, *args, **kwargs):
-		super(StatusColumn, self).__init__(*args, **kwargs)
-
-	def contextmenu(self):
-		return None
-
-	def save(self):
-		pass
 
 
 class StatusCell(qgrid_data.Cell):
 	_icons = qshot.config_tasks.STATUSES._icons
 	_setDataForSorting = False
 
+##
 	def __init__(self, *args, **kwargs):
-		self.pixmap = ''
+		#self.pixmap = ''
 		super(StatusCell, self).__init__(*args, **kwargs)
 		#import qshot.config_tasks
 		#st = qshot.config_tasks.STATUSES
 
 
-	def setCellData(self):
-		tm = time.time()
-		status_code = self._celldata
-		if not status_code:
-			self.value, self.value_display, self.value_sort = '','',''
-		self.pixmap = ''
-
-		entity_type = self._rowSourceData['entity_type']
-		projectname = self._rowSourceData['projectname']
-		project_statuses = qshot.config_tasks.get_statuses(entity_type, projectname, 'StatusCell.setCellData')
-		status = [st for st in project_statuses if st.code==status_code]
-		if not status:
-			self.value, self.value_display, self.value_sort = status_code,status_code,status_code
-			self.pixmap = ''
-		else:
-			self.value = status[0]
-			self.value_display = status[0].name
-			self.value_sort = status[0].weight
-			if status[0].icon:
-				self.pixmap = status[0].icon.getQPixmap()
-##				img = self._icons.get(status[0].code)
-##				if img:
-##					self.pixmap = self.cachedPixmap(img)
-##				else:
-##					self._icons[status[0].code] = QtGui.QPixmap(img)
-##					self.pixmap = self._icons[status[0].code]
-
-		self._cellTime = time.time()-tm
-
-
 
 class StatusDelegate(qgrid_delegates.BaseDelegate):
 	def paint(self, painter, option, index):
-		if qshot.scratch.RELOAD_CURRENTSTEP_PAINT:
-			reload(qshot.scratch)
-		qshot.scratch.StatusDelegate__paint(self, painter, option, index)
+		if qshot.REFACTOR2019:
+			item, colConfig, rowSourceData, cellData, value_display \
+			    = self.getCellData2019(index)
+		else:
+			item, colConfig, rowSourceData, cellData, value_display \
+			    = self.getData(index, refac=True)
+
+		#cell = self.getData(index, True)
+
+		if item.isGroupingRow:
+			return self.paintGroupRow(painter, option, index)
+
+		self.paintBackground(painter, option, index, colConfig)
+		r = option.rect
+		x, y, w, h  = r.x(), r.y(), r.width(), r.height()
+
+		DRAW_CENTERED = True
+		##if colConfig.progressBar:
+		##	colConfig.progressBar
+        ##
+		### todo; Statuses on  Solan1 takes
+		##if QCONFIG.NEW_STYLE_STATUSES\
+		##   and cellData['display'] \
+		##   and colConfig.progressBar\
+		##   and cellData['cellData'].code not in ('rej', 'omt','hld'):
+		##	draw_progress_bar(painter, cell, x, y+16, w, 2)
+
+		painter.setPen(self.cachedColors('fontColor'))
+
+		if cellData['pixmap']:
+			if w > 30:
+				painter.drawPixmap(x+3, y+2, cellData['pixmap'])
+				painter.drawText(x + 20,
+					             y + 2,
+					             w - 6,
+					             h - 2,
+					             Qt.AlignLeft | Qt.AlignTop,
+				                 cellData['display'])
+			elif DRAW_CENTERED:
+				# narrow column; draw icon centered
+				painter.drawPixmap((w - cellData['pixmap'].rect().width()) / 2 + x,
+					               y + 3,
+					               cellData['pixmap'])
+			else:
+				painter.drawPixmap(x+2, y+2, cellData['pixmap'])
+		else:
+			painter.drawText(x + 2,
+				             y + 2,
+				             w - 6,
+				             h - 2,
+				             Qt.AlignLeft | Qt.AlignTop,
+				             cellData['display'])
 
 
 
@@ -243,6 +243,7 @@ class StatusContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items_first(self):
 		pass
+
 	def add_items_last(self):
 		self.addSeparator()
 		self.makeAction('Show History FUCK YEAH',
@@ -275,7 +276,6 @@ class StatusContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def emit_set_status(self, status_code):
 		self.__debug('emit_set_status %s' % (status_code))
-		#self.set_status.emit(ids, status_code)
 		ids = [e.sourcedata['id'] for e in self.selected]
 
 		self.signal_command.emit('save_multiple', {'colname': self.first.columnConfig.code,
@@ -283,10 +283,59 @@ class StatusContextMenu(qshot.gui.menus.ViewContextMenu):
 		                                           'value':status_code})
 
 
-StatusColumn._defaults['cellClass'] = StatusCell
-StatusColumn._defaults['cellDelegateClass'] = StatusDelegate
-StatusColumn._defaults['cellContextMenu'] = StatusContextMenu
 
+class StatusColumn(qgrid_columns.Column):
+	#_icons = qshot.config_tasks.STATUSES._icons
+	_defaults = {
+		'datatype': 'int', # we'll be sorting by status weight
+		'name': 'status',
+		'nicename': 'Status',
+		#'cellClass': 123, # defined below
+		'cellDelegateClass': StatusDelegate,
+		'cellContextMenu': StatusContextMenu,
+		'showMenuOnDoubleClick': True,
+		'width': 25,
+		'copyable': False,
+		'progressBar': True
+	}
+	empty = {
+	    'value': '',
+	    'display': '',
+	    'group': 'none',
+	    'sort': 'zzzzz',
+	    'pixmap': None,}
+
+	def __init__(self, *args, **kwargs):
+		super(StatusColumn, self).__init__(*args, **kwargs)
+
+	def dataSetter(self, rowdata):
+		tm = time.time()
+		status_code = rowdata[self.code]
+		if not status_code:
+			return self.empty
+
+		##entity_type = rowdata['entity_type']
+		##projectname = rowdata['projectname']
+		project_statuses = qshot.config_tasks.get_statuses(rowdata['entity_type'],
+		                                                   rowdata['projectname'],
+		                                                   'StatusCell.setCellData')
+		status = [st for st in project_statuses if st.code==status_code]
+		if not status:
+			return {
+				'value': '',
+				'display': '',
+				'group': 'none',
+				'sort': 'zzzzz',
+			    'pixmap': None,
+			}
+		else:
+			return {
+				'value': status[0],
+				'display': status[0].name,
+				'group': status[0].name,
+				'sort': status[0].weight,
+				'pixmap': status[0].icon.getQPixmap() if status[0].icon else None
+			}
 
 # ==============================================================================
 
@@ -389,6 +438,8 @@ CurrentStepColumn._defaults['cellContextMenu'] = CurrentContextMenu
 
 # ==============================================================================
 
+def __shit(): pass
+
 class IntCell(qgrid_data.Cell):
 	_lazy = True
 	def setCellData(self):
@@ -440,6 +491,8 @@ class DateCell(qgrid_data.Cell):
 
 
 # ------------------------------------------------------------------------------
+
+def __editorial(): pass
 
 class SecondsCell(qgrid_data.Cell):
 	def setCellData(self):
@@ -548,8 +601,9 @@ class EditSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 	def paint(self, painter, option, index):
 		if qshot.REFACTOR2019:
-			item, colConfig, rowSourceData, value, value_display \
+			item, colConfig, rowSourceData, value, x \
 			    = self.getCellData2019(index)
+			value_display = value['display']
 		else:
 			item, colConfig, rowSourceData, value, value_display \
 			    = self.getData(index, refac=True)
@@ -656,6 +710,7 @@ class EditSummaryColumn(qgrid_columns.Column):
 		return entry
 
 
+def __moreshit(): pass
 
 class PathColumn(qgrid_columns.Column):
 	_defaults = {
