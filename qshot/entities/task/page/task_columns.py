@@ -15,6 +15,8 @@ if qshot.QGRID1:
 	import qshot.qgrid.columns as qgrid_columns
 else:
 	import qshot.qgrid2.columns as qgrid_columns
+	import qshot.qgrid2.delegates as qgrid_delegates
+
 
 TIP = """<hr><b>Default Days:</b>
 The default estimate of how long each step on each sequence
@@ -156,21 +158,49 @@ class TaskCodeColumn(qgrid_columns.Column):
         'cellContextMenu': None
     }
 
+class TaskNoteCountDelegate(qgrid_delegates.BaseDelegate):
+	def __init__(self, *args, **kwargs):
+		self._icon_grey   = qicons.qshot.note_10.getQPixmap()
+		self._icon_yellow = qicons.qshot.note_yellow_10.getQPixmap()
+		super(TaskNoteCountDelegate, self).__init__(*args, **kwargs)
+
+	def paint(self, painter, option, index):
+		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
+		if itemX.isGroupingRow:
+			self.paintGroupRow(painter, option, index)
+			return None
+
+		note_count = rowDataX.get('note_count')
+		if note_count:
+			if note_count['open']:
+				if note_count['open_todo']:
+					noteIcon = self._icon_grey
+				else:
+					noteIcon = self._icon_yellow
+
+				pos = (option.rect.x() + option.rect.width() / 2) - 6
+				painter.drawPixmap(pos, option.rect.y()+3,  noteIcon)
+		else:
+			self.paintBackground(painter, option, index, colConfigX)
+
 
 class TaskNoteCountColumn(qgrid_columns.Column):
-	_defaults = {
-        'datatype': 'str',
-        'code': 'note_count',
-        'name': 'Notesx',
-        'editable': False,
-	    'hidden': False,
-        'nicename': 'Notes',
-        'cellClass': task_cell.TaskNoteCountCell,
-	    'cellDelegateClass': task_cell.TaskNoteCountDelegate,
-	    'html': True,
-	    'wordwrap': True,
-        'cellContextMenu': None
-    }
+	def __init__(self, *args, **kwargs):
+
+		self._defaults = {
+			'datatype': 'str',
+			'code': 'note_count',
+			'name': 'Notesx',
+			'editable': False,
+			'hidden': False,
+			'nicename': 'Notes',
+			'cellDelegateClass': TaskNoteCountDelegate,
+			'html': True,
+			'wordwrap': True,
+			'cellContextMenu': None
+		}
+		super(TaskNoteCountColumn, self).__init__(*args, **kwargs)
+
 
 class TaskThumbnailColumn(qgrid_columns.Column):
 	_defaults = {
