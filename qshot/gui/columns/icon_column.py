@@ -1,7 +1,113 @@
-# Collecting all columns that use icons. Not in use yet
+# Collecting all columns that use icons. Not much in use yet
+import time
+import qshot
+import qshot.icons2 as qicons
+from qshot.qt import QtGui, QtCore, Qt
+import qshot.qgrid2.columns as qgrid_columns
+import qshot.qgrid2.delegates as qgrid_delegates
 
 
-class ImageDelegate(BaseDelegate):
+# from qgrid_entities
+class StatusDelegate(qgrid_delegates.BaseDelegate):
+	def paint(self, painter, option, index):
+		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
+
+		if itemX.isGroupingRow:
+			return self.paintGroupRow(painter, option, index)
+
+		self.paintBackground(painter, option, index, colConfigX)
+		r = option.rect
+		x, y, w, h  = r.x(), r.y(), r.width(), r.height()
+
+		DRAW_CENTERED = True
+		##if colConfigX.progressBar:
+		##	colConfigX.progressBar
+	##
+		### todo; Statuses on  Solan1 takes
+		##if QCONFIG.NEW_STYLE_STATUSES\
+		##   and cellDataX['display'] \
+		##   and colConfigX.progressBar\
+		##   and cellDataX['cellDataX'].code not in ('rej', 'omt','hld'):
+		##	draw_progress_bar(painter, cell, x, y+16, w, 2)
+
+		painter.setPen(self.cachedColors('fontColor'))
+
+		if cellDataX['pixmap']:
+			if w > 30:
+				painter.drawPixmap(x+3, y+2, cellDataX['pixmap'])
+				painter.drawText(x + 20,
+								 y + 2,
+								 w - 6,
+								 h - 2,
+								 Qt.AlignLeft | Qt.AlignTop,
+								 cellDataX['display'])
+			elif DRAW_CENTERED:
+				# narrow column; draw icon centered
+				painter.drawPixmap((w - cellDataX['pixmap'].rect().width()) / 2 + x,
+								   y + 3,
+								   cellDataX['pixmap'])
+			else:
+				painter.drawPixmap(x+2, y+2, cellDataX['pixmap'])
+		else:
+			painter.drawText(x + 2,
+						     y + 2,
+						     w - 6,
+						     h - 2,
+						     Qt.AlignLeft | Qt.AlignTop,
+						     cellDataX['display'])
+
+
+class StatusColumn(qgrid_columns.Column):
+
+	def __init__(self, *args, **kwargs):
+		self._defaults = {
+			'datatype': '  int', # we'll be sorting by status weight
+			'name':        'status',
+			'nicename':    'Status',
+			'width':       25,
+			'copyable':    False,
+			'progressBar': True,
+			'cellDelegateClass': StatusDelegate,
+			'cellContextMenu': qshot.gui.menus.StatusContextMenu,
+			'showMenuOnDoubleClick': True,
+		}
+		self.empty = {
+			'value': '',
+			'display': '',
+			'group': 'none',
+			'sort': 'zzzzz',
+			'pixmap': None,}
+		super(StatusColumn, self).__init__(*args, **kwargs)
+
+
+	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+		status_code = rowDataX[self.code]
+		if not status_code:
+			return self.empty
+
+		statuses = qshot.config_tasks.get_statuses(rowDataX['entity_type'],
+		                                           rowDataX['projectname'])
+		status = [st for st in statuses if st.code==status_code]
+		if not status:
+			entry = {
+				'value': '',
+				'display': '',
+				'group': 'none',
+				'sort': 'zzzzz',
+				'pixmap': None,
+			}
+		else:
+			entry = {
+				'value': status[0],
+				'display': status[0].name,
+				'group': status[0].name,
+				'sort': status[0].weight,
+				'pixmap': status[0].icon.getQPixmap() if status[0].icon else None
+			}
+		return entry
+
+
+class ImageDelegate(qgrid_delegates.BaseDelegate):
 	_transparent_png = qicons.gui.transparent
 
 	def __init__(self, parent, height=666, imageSize=64, sizes=None, **kwargs):
@@ -144,6 +250,9 @@ class ImageDelegate(BaseDelegate):
 		return Qt.ItemIsEnabled | Qt.ItemIsSelectable
 
 
+
+
+
 # from qgrid_entities
 class IconTextDelegate(qgrid_delegates.BaseDelegate):
 	def paint(self, painter, option, index):
@@ -212,111 +321,6 @@ class IconTextDelegate(qgrid_delegates.BaseDelegate):
 					             value)
 		painter.restore()
 		self.drawGrid(painter, option, index)
-
-
-
-
-# from qgrid_entities
-class StatusDelegate(qgrid_delegates.BaseDelegate):
-	def paint(self, painter, option, index):
-		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
-
-		if itemX.isGroupingRow:
-			return self.paintGroupRow(painter, option, index)
-
-		self.paintBackground(painter, option, index, colConfigX)
-		r = option.rect
-		x, y, w, h  = r.x(), r.y(), r.width(), r.height()
-
-		DRAW_CENTERED = True
-		##if colConfigX.progressBar:
-		##	colConfigX.progressBar
-	##
-		### todo; Statuses on  Solan1 takes
-		##if QCONFIG.NEW_STYLE_STATUSES\
-		##   and cellDataX['display'] \
-		##   and colConfigX.progressBar\
-		##   and cellDataX['cellDataX'].code not in ('rej', 'omt','hld'):
-		##	draw_progress_bar(painter, cell, x, y+16, w, 2)
-
-		painter.setPen(self.cachedColors('fontColor'))
-
-		if cellDataX['pixmap']:
-			if w > 30:
-				painter.drawPixmap(x+3, y+2, cellDataX['pixmap'])
-				painter.drawText(x + 20,
-								 y + 2,
-								 w - 6,
-								 h - 2,
-								 Qt.AlignLeft | Qt.AlignTop,
-								 cellDataX['display'])
-			elif DRAW_CENTERED:
-				# narrow column; draw icon centered
-				painter.drawPixmap((w - cellDataX['pixmap'].rect().width()) / 2 + x,
-								   y + 3,
-								   cellDataX['pixmap'])
-			else:
-				painter.drawPixmap(x+2, y+2, cellDataX['pixmap'])
-		else:
-			painter.drawText(x + 2,
-						     y + 2,
-						     w - 6,
-						     h - 2,
-						     Qt.AlignLeft | Qt.AlignTop,
-						     cellDataX['display'])
-
-
-# from qgrid_entities
-class StatusColumn(qgrid_columns.Column):
-	#_icons = qshot.config_tasks.STATUSES._icons
-
-	def __init__(self, *args, **kwargs):
-		self._defaults = {
-			'datatype': 'int', # we'll be sorting by status weight
-			'name': 'status',
-			'nicename': 'Status',
-			'cellDelegateClass': StatusDelegate,
-			'cellContextMenu': StatusContextMenu,
-			'showMenuOnDoubleClick': True,
-			'width': 25,
-			'copyable': False,
-			'progressBar': True
-		}
-		self.empty = {
-			'value': '',
-			'display': '',
-			'group': 'none',
-			'sort': 'zzzzz',
-			'pixmap': None,}
-		super(StatusColumn, self).__init__(*args, **kwargs)
-
-	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
-		tm = time.time()
-		status_code = rowDataX[self.code]
-		if not status_code:
-			return self.empty
-
-		project_statuses = qshot.config_tasks.get_statuses(rowDataX['entity_type'],
-				                                           rowDataX['projectname'],
-				                                           'StatusCell.setCellData')
-		status = [st for st in project_statuses if st.code==status_code]
-		if not status:
-			return {
-				'value': '',
-				'display': '',
-				'group': 'none',
-				'sort': 'zzzzz',
-				'pixmap': None,
-			}
-		else:
-			return {
-				'value': status[0],
-				'display': status[0].name,
-				'group': status[0].name,
-				'sort': status[0].weight,
-				'pixmap': status[0].icon.getQPixmap() if status[0].icon else None
-			}
-
 
 
 
@@ -474,7 +478,7 @@ class CurrentStepDelegate(qgrid_delegates.BaseDelegate):
 
 
 
-class NoteIconCell(qshot.qgrid.data.Cell): # from TaskCodeCell
+class NoteIconCell:#(qshot.qgrid.data.Cell): # from TaskCodeCell
 	def set_data(self):
 		tm = time.time()
 

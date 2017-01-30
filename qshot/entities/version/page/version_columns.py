@@ -3,6 +3,7 @@ import qshot
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.entities.qgrid_entities as qgrid_entities
+import qshot.gui.columns.icon_column as icon_columns
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 from qshot.entities.version.page.version_cell import VersionErrorsColumn, EntityCell, VersionMasterDelegate
 import qshot.entities.version.page.version_cell as version_cell
@@ -64,8 +65,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 		                                                              'offsetLeft': 2,
 		                                                              'offsetTop': 5}),
 
-		    qgrid_entities.StatusColumn(gridConfig=gridConfig,
-		                                progressBar=False),
+		    icon_columns.StatusColumn(gridConfig=gridConfig,
+		                              progressBar=False),
 
 		    ('seqname',         'Sequence',            'str',    True,     {'hidden': True,'wordwrap': True}),
 		    ('shotname',        'Shot',             'str',    False,    {'hidden': True, 'wordwrap': True, 'cellClass':EntityCell}),

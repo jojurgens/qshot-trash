@@ -11,6 +11,7 @@ import qshot.lib.helpers as h
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.help as qhelp
+import qshot.qt.qthelpers as qth
 from qshot.qt.qthelpers import makeAction
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
@@ -1364,3 +1365,71 @@ class ExportMenu(QtGui.QMenu):
 		if 'carlos_window' in actions:
 			self.addSeparator()
 			makeAction(self, **actions['carlos_window'])
+
+
+
+
+class StatusContextMenu(ViewContextMenu):
+	set_status = QtCore.pyqtSignal(unicode, list, unicode)
+	# TODO 2015-06-07: Several status menus - task_menu.TaskStatusMenu, status.StatusContextMenu, qgrid.StatusContextMenu
+
+	__debug = qshot.loggers.register_logger('StatusContextMenu').debug
+
+	def __init__(self, parent, MEGA):
+		self.__debug('')
+		super(StatusContextMenu, self).__init__(parent, MEGA)
+
+	def add_items_first(self):
+		pass
+
+	def add_items_last(self):
+		self.addSeparator()
+		self.makeAction('Show History FUCK YEAH',
+				        self.SHOW_HISTORY_FUCK_YEAH)
+		columnName = self.first.columnConfig.nicename
+		self.makeAction('Show History (%s)' % columnName,
+				        self.SHOW_HISTORY_FUCK_YEAH_column)
+
+	def add_items(self):
+		self.__debug('')
+		statuses = qshot.config_tasks.get_statuses(self.data['entity_type'],
+		                                           self.data['projectname'])
+
+		for status in statuses:
+			icon = status.icon
+			if icon:
+				icon = icon.getQIcon()
+			self.makeAction(status.name,
+						    lambda x, status_code=status.code: self._emit(status_code),
+						    icon)
+		self.addSeparator()
+
+		qth.makeAction(self, 'Clear Status',
+				       lambda x: self._emit(''))
+	setup_menu = add_items
+
+##	def _emit(self, status_code):
+##		self.__debug('emit_set_status %s' % (status_code))
+##		entities = [(e.sourcedata['entity_type'], e.sourcedata['id'])
+##		            for e in self.selected]
+##		args = {'key': self.first.columnConfig.code,
+##		        'entities': entities,
+##		        'highlight': len(entities)>1,
+##		        'hello': 93391019,
+##		        'value': status_code}
+##
+##		self.signal_command.emit('save_multiple_sep2014', args)
+
+	def _emit(self, status_code):
+		self.__debug('emit_set_status %s' % (status_code))
+		rows = [{'id':   e.sourcedata['id'],
+		         'code': e.sourcedata['code'],
+				 'entity_type': e.sourcedata['entity_type']}
+		        for e in self.selected]
+		args = {'colName': self.first.columnConfig.code,
+		        'rows': rows,
+		        #'highlight': len(rows)>1,
+		        'hello': 93391019,
+		        'value': status_code}
+
+		self.signal_command.emit('save_multiple_jan2017', args)

@@ -3,7 +3,7 @@ EDIT = True
 import qshot
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
-import qshot.entities.qgrid_entities as qgrid_entities
+import qshot.gui.columns.icon_column as icon_columns
 import qshot.entities.qgrid_cells as qgrid_cells
 import qshot.gui.columns.current_step as current_step
 import qshot.entities.task.page.task_summary as task_summary
@@ -26,7 +26,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('hack',          '.',         'str',  False,   {'width':15, 'hidden':True, 'private':True}),
 			ThumbnailColumn(gridConfig=gridConfig),
 			('id',            '',          'id',   False,   {'hidden': True}),
-		    qgrid_entities.StatusColumn(width=20, gridConfig = gridConfig),
+		    icon_columns.StatusColumn(width=20, gridConfig = gridConfig),
 
 			('code',          'Name',      'str',  EDIT,   {'wordwrap': True,
 ##		                                                    'cellDelegateClass': SeqColorDelegate,

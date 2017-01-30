@@ -612,17 +612,23 @@ class ImageDelegate(BaseDelegate):
 ##			pth = colConfigX.hoverImage
 
 		if colConfigX.datatype in ('icon', 'bool'):
-			self._paintIcon(cellDataX['value'], option, painter)
+			try:
+				self._paintIcon(cellDataX['value'], option, painter)
+			except:
+				pass
 		else:
-			self._paintImage(painter, option, index, cell, pth)
+			try:
+				_paintImage(self, painter, option, index, cell, pth)
+			except:
+				pass
 
-	def _paintImage(self, painter, option, index, cell, pth=''):
-		# fastgrid----------------------------------------------------------------------
-		try:
-			_paintImage(self, painter, option, index, cell, pth)
-		except:
-			self.paintText(painter, option, index, cell, None, '#-21')
-		# /end fastgrid-----------------------------------------------------------------
+##	def _paintImage(self, painter, option, index, cell, pth=''):
+##		# fastgrid----------------------------------------------------------------------
+##		try:
+##			_paintImage(self, painter, option, index, cell, pth)
+##		except:
+##			self.paintText(painter, option, index, cell, None, '#-21')
+##		# /end fastgrid-----------------------------------------------------------------
 
 
 	def _paintIcon(self, pixmap, option, painter):# 2.6.5 gridCheckBox
@@ -636,7 +642,7 @@ class ImageDelegate(BaseDelegate):
 		##top  = (option.rect.height() - pixmap.rect().height()) / 2 + option.rect.y()
 
 		# Aligned top/middle
-		left = ((option.rect.width() - pixmap.rect().width())
+		left = ((option.rect.width() - pixmap.width())
 		        / 2 + option.rect.x() + self.columnSingle.get('offsetLeft', 3))
 		top = option.rect.y() + self.columnSingle.get('offsetTop', 3)
 		painter.drawPixmap(left, top, pixmap)

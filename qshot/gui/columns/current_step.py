@@ -131,8 +131,8 @@ class CurrentStepDelegate(qgrid_delegates.BaseDelegate):
 
 
 class CurrentContextMenu(qshot.gui.menus.ViewContextMenu):
+	# Huh_ Isnt this the same as StatusContextMenu
 	set_status = QtCore.pyqtSignal(unicode, list, unicode)
-	#column_config = StatusColumn()
 
 	__debug = qshot.loggers.register_logger('CurrentContextMenu').debug
 

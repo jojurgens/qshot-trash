@@ -9,7 +9,6 @@ import qshot.icons2 as qicons
 import qshot.lib.timedate as timedate
 import qshot.lib.helpers as h
 import qshot.config_tasks as config_tasks
-import qshot.gui.datatypes.status
 import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.entities.task.page.task_menu as task_menu
 import task_summary

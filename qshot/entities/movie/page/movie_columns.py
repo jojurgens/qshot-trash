@@ -1,6 +1,6 @@
 import time
 import qshot
-import qshot.entities.qgrid_entities as qgrid_entities
+import qshot.gui.columns.icon_column as icon_columns
 import qshot.entities.prettydate as prdate
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 if qshot.QGRID1:
@@ -33,8 +33,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('hack',          '.',                 'str',      False,   {'width':15, 'hidden':True, 'private':True}),
 			FilmStripColumn(gridConfig=gridConfig, draggable=True, width=128),
 			('id',            'id',                'id',       False,   {'hidden': True}),
-		    qgrid_entities.StatusColumn(gridConfig=gridConfig,
-		                                progressBar=False),
+		    icon_columns.StatusColumn(gridConfig=gridConfig,
+		                              progressBar=False),
 		    ('step',           '',                 'str',      False,   {}),
 
 			('code',          'Name',              'str',      False,   {'wordwrap': True,

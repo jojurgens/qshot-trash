@@ -10,6 +10,7 @@ import qshot.entities.task.page.task_cell as task_cell
 import qshot.entities.task.page.task_summary as task_summary
 import qshot.entities.shot.page.shot_cell as shot_cell
 import qshot.entities.qgrid_entities as qgrid_entities
+import qshot.gui.columns.icon_column as icon_columns
 import qshot.entities.qgrid_cells as qgrid_cells
 import qshot.entities.prettydate as prdate
 import qshot.gui.tagEditor2 as tagEditor
@@ -84,7 +85,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                         'multiEdit': True,
 		                                                         'columnGroup': 'Main'}),
 
-		    qgrid_entities.StatusColumn(gridConfig = gridConfig, hidden=True),
+		    icon_columns.StatusColumn(gridConfig = gridConfig, hidden=True),
 		    tagEditor.Column(),
 		    tagEditor.Column(code='_assets',
 		                     nicename='Assets',

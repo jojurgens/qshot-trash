@@ -36,6 +36,7 @@ class Row(DictMixin):
 		self._columns = columns
 		self._lazyColumns = {}
 		self._lazyColumnsTuple = None
+		self._cachedAttributes = {}
 		self.LAZY = []
 
 	def __setitem__(self, key, value):

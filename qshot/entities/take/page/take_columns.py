@@ -9,6 +9,7 @@ import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.gui.tagEditor2 as tagEditor
 import qshot.entities.qgrid_entities as qgrid_entities
+import qshot.gui.columns.icon_column as icon_columns
 import qshot.entities.prettydate as prdate
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 from qshot.entities.version.page.version_cell import VersionErrorsColumn, EntityCell, VersionMasterDelegate
@@ -85,14 +86,15 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('project_id',     '',          'int',      DEV, _audit_column),
 		    ('_thumbnail',     'Thumbnail Text','str',  True,  _audit_column),
 
-		    qgrid_entities.StatusColumn(name='Shoot Status',
-				                        nicename='Shoot Status',
-				                        editable = False,
-				                        columnGroup = 'Shot',
-				                        cellContextMenu = False,
-				                        showMenuOnDoubleClick = False,
-				                        gridConfig=gridConfig,
-				                        private=K4),
+		    icon_columns.StatusColumn(name='Shoot Status',
+		                              nicename='Shoot Status',
+		                              editable = False,
+		                              columnGroup = 'Shot',
+		                              cellContextMenu = False,
+		                              showMenuOnDoubleClick = False,
+		                              gridConfig=gridConfig,
+		                              private=K4),
+
 		    ('seqname',                 'Sequence Name',    'str',      False,  {'hidden': True,  }),
 		    ('shotname',                'Shot Name',        'str',      False,  {'hidden': False, }),
 		    ('takenum',                 'Take num',         'int',      False,  {'cellDelegateClass': None if K4 else TakeColorDelegate,
@@ -137,7 +139,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		                                                                         'offsetTop': 5,
 		                                                                         'hidden': K4}),
 
-		    qgrid_entities.StatusColumn(gridConfig=gridConfig),
+		    icon_columns.StatusColumn(gridConfig=gridConfig),
 
 		    ('layer',                   '',                 'str',      True,   {'cellDelegateClass':TakeColorDelegate,
 		                                                                         'hidden': True, 'private': K4}),

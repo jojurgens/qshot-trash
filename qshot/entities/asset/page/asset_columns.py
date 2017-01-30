@@ -3,8 +3,8 @@ import time
 import qshot
 import qshot.api as api
 import qshot.config_tasks as config_tasks
-import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.gui.tagEditor2 as tagEditor2
+import qshot.gui.columns.icon_column as icon_columns
 import qshot.entities.task.page.task_summary as task_summary
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 from qshot.configg.gui import COLORS
@@ -158,9 +158,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                        'wordwrap': True}),
 			('shortname',     'Short Name', 'str',      True,  {'hidden':not SM}),
 		    #                                                    'cellDelegateClass': EntityCodeDelegate}),
-		    qgrid_entities.StatusColumn(gridConfig=gridConfig,
-		                                progressBar=False,
-		                                hidden=not SM_ODD),
+		    icon_columns.StatusColumn(gridConfig=gridConfig,
+		                              progressBar=False,
+		                              hidden=not SM_ODD),
 
 		    ('type', 'Type', 'str',  True, {
 		        #'cellClass': AssetCell,
