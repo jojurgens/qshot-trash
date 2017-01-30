@@ -839,7 +839,7 @@ class ApiConnector(object):
 		self._registry_set_value.append([entity_type, ids, key, value])
 		import qshot.api as api
 		return api.requests.set_value(entity_type, ids, key, value,
-		                                   _secret_arg='3jkedjeie')
+		                              _secret_arg='3jkedjeie')
 
 	def find(self, *args, **kwargs):
 		self._registry_find.append([args, kwargs])

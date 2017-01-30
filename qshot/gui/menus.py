@@ -1422,10 +1422,10 @@ class StatusContextMenu(ViewContextMenu):
 
 	def _emit(self, status_code):
 		self.__debug('emit_set_status %s' % (status_code))
-		rows = [{'id':   e.sourcedata['id'],
-		         'code': e.sourcedata['code'],
-				 'entity_type': e.sourcedata['entity_type']}
-		        for e in self.selected]
+		rows = [{'id':   e['id'],
+		         'code': e['code'],
+				 'entity_type': e['entity_type']}
+		        for e in self.selectedEntities()]
 		args = {'colName': self.first.columnConfig.code,
 		        'rows': rows,
 		        #'highlight': len(rows)>1,

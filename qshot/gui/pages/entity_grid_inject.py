@@ -260,43 +260,39 @@ class GridInject(object):
 		log_inject = True
 		for entry in updatedEntities:
 			entity = [e for e in sourceData if e['id']==entry['id']][0]
-			for entry in updatedEntities:
-				for colName, value in entry.items():
+
+			# doc here
+			for colName, value in entry.items():
+				if colName not in ('id','entity_type'):
 					entity[colName] = value
+
 			# find grid row with matching id. In pivotGrid, this may
 			# actually be multiple rows
-			rows = self.data().find('id', entity['id'])
+			gridRows = self.data().find('id', entity['id'])
 
-			for row in rows:
-				# Inject the actual cell that was changed
+			for row in gridRows:
 				for k,v in entry.items():
-					if k not in ('id','entity_type')
-				entity[colname] = row[colname]
-				cell = row.rowGet(colname)
-				if cell:
-					cell.cellInject(record[colname], self.model(),
-									highlight, log_inject)
-					log_inject = False
-
-				if update_others:
-					# Look for any other cells that may have changed and update those.
-					# This may happen if the record has changed in the database since
-					# it was loaded in current grid, or with auto calculated fields (eg
-					# cut_in/out>cut_length)
-					# Note that we're only highlighting the cell that was explictely
-					# altered; not those that may be updated automatically.
-					if colname=='sec_per_day':
-						if row.get('anim_days'):
-							row.get('anim_days').clear()
-
-					for c in self.columns().getColumnNames():
-						if c in entity and c in record\
-						   and entity[c] != record[c]:
-							cell = row.rowGet(c)
-							if cell and cell._columnConfig.datatype in ('thumbnail','filmstrip'):
-								continue
-							cell.cellInject(record[c], self.model(), highlight, log_inject)
-							entity[c] = record[c]
+					if k in row._cachedAttributes:
+						row._cachedAttributes.pop(k)
+##				if update_others:
+##					# Look for any other cells that may have changed and update those.
+##					# This may happen if the record has changed in the database since
+##					# it was loaded in current grid, or with auto calculated fields (eg
+##					# cut_in/out>cut_length)
+##					# Note that we're only highlighting the cell that was explictely
+##					# altered; not those that may be updated automatically.
+##					if colname=='sec_per_day':
+##						if row.get('anim_days'):
+##							row.get('anim_days').clear()
+##
+##					for c in self.columns().getColumnNames():
+##						if c in entity and c in record\
+##						   and entity[c] != record[c]:
+##							cell = row.rowGet(c)
+##							if cell and cell._columnConfig.datatype in ('thumbnail','filmstrip'):
+##								continue
+##							cell.cellInject(record[c], self.model(), highlight, log_inject)
+##							entity[c] = record[c]
 
 		if not highlight: # 2.6.5
 			self.model().layoutChanged.emit()

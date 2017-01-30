@@ -55,10 +55,11 @@ def _set_single_value(entity_type, entity_id, key, value):
 	import qshot.sql.model as model
 	cls = model.TABLES[entity_type]
 	#prinxt 'SELECT id, code, %s FROM `%s` WHERE id=%s' % (key, entity_type, entity_id)
-	entity = cls.find_one(cls.id==entity_id)
-	setattr(entity, key, value)
-	entity.commit()
-	return [entity.extract()]
+	record = cls.find_one(cls.id==record_id)
+	print '_set_single_value', record, record_id, key, value
+	setattr(record, key, value)
+	record.commit()
+	return [record.extract()]
 
 
 def _set_multi_value(entity_type, ids, key, value):#, append=False, separator=''):
@@ -80,6 +81,7 @@ def _set_multi_value(entity_type, ids, key, value):#, append=False, separator=''
 	#prinxt 'SELECT id, code, %s FROM `%s` WHERE id=%s' % (key, entity_type, entity_id)
 	records = cls.find(cls.id.in_(ids))
 	for rec in records:
+		print '_set_single_value', rec, key, value
 		setattr(rec, key, value)
 	cls.commit()
 	return [r.extract() for r in records]
