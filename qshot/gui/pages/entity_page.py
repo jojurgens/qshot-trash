@@ -1350,12 +1350,18 @@ class EntityPage(object):
 				self.reloadGrid('saved Take.main')
 				if self.GUI.subTabParent():
 					self.GUI.subTabParent().reloadGrid()
-
 			else:
 				self.GRID.inject_update_records(key, changed_records,
 								                highlight=args.get('highlight',True))
 				if 'tm' in args:
 					print '_command_delegator inject',round(time.time()-args['tm'], 3), 'sec'
+
+
+		elif what=='save_multiple_jan2017':
+			##if self.page_type=='Shot':
+			##	import qshot.gui.pages.details_scratch as scratch
+			##	scratch.save_MULTI_SHITBANG(self, **args)
+			self.GRID._onDataChanged(**args)
 
 
 		elif what == 'create_xsheet':

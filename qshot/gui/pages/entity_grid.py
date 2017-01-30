@@ -114,6 +114,7 @@ class Grid(entity_grid_inject.GridInject):
 
 	def _on_data_edited(self, column, rowdata, value, bugfixwhore=None,
 	                    MULTI_SAVE=False, highlight=False):
+		# TODO: Merge entity_grid._on_data_edited / entity_grid.inject_update_records
 
 		if bugfixwhore and bugfixwhore in self.RECEIVED:
 			# are we still using bugfixwhore?
@@ -167,20 +168,84 @@ class Grid(entity_grid_inject.GridInject):
 
 		self.APP.window.setCursor(Qt.ArrowCursor)
 
+	def _onDataChanged(self, colName, rows, value, highlight=False, hello=''):
+		# TODO: Merge entity_grid._on_data_edited / entity_grid.inject_update_records
 
-	def _after_data_changed(self, colname, value, changed_records, highlight=False):
+		##if bugfixwhore and bugfixwhore in self.RECEIVED:
+		##	# are we still using bugfixwhore?
+		##	self.__info('_on_data_edited bugfixwhore - already received, abort')
+		##	self.RECEIVED.append(bugfixwhore)
+		##	# breakpoint!
+		##	return
+		##self.RECEIVED.append(bugfixwhore)
+
+# fix later
+##		# Always call App.validator when setting values, although its only used on Asset.code now.
+##		if not not all([self.APP.validate(self.page_type, colName, value, rows):
+##			# Just reload whole grid, so updated value is removed.
+##			# Of course this should be done in a  better way
+##			self.reload()
+##			return
+
+		assert isinstance(rows, (list,tuple))
+##		# Appearently, this is called with list when saving multiple rows,
+##		# and just single row otherwise. Clean up later
+##		raise TypeError('_onDataChanged > rowdata')
+
+		self.APP.window.setCursor(Qt.BusyCursor)
+
+##		# TAKE HACK
+##		if isinstance(rowdata, list):
+##			print '#bug 38939: rowdata type 1: list' # breakpoint 2015-03-30
+##			# wtf, is this SOMETIMES passed as list and sometimes as dict or whaaaat
+##			if rowdata[0]['entity_type'] == 'Take'\
+##			   and (column=='status'\
+##			        or isinstance(column, dict) and column.get('code')=='status'):
+##				#228b status
+##				import qshot.programs.dragon.commands as take_commands
+##				changed = []
+##				for row in rowdata:
+##					changed_status = take_commands.set_take_status(row, value, widget=self.view2())
+##					if not changed_status:
+##						return
+
+##		# sloppy coding - sometimes we get a list and sometimes just one entity
+##		import qshot.api as api # lazy import
+##		if isinstance(rowdata, api.Entity):
+##			rowdata = [rowdata]
+
+		result = self.APP.set_value(entity_type = rows[0]['entity_type'],
+		                            ids = [d['id'] for d in rows],
+		                            key = colName,
+		                             value = value)
+
+		# Move this to app: Returning only the changed columns AS WELL AS any
+		# other affected columns - eg frames/seconds when changing cut_in/out
+		changed = [{'entity_type': x['entity_type'], 'id': x['id'], colName: x[colName]}
+		           for x in result]
+		self.updateChangedColumn(changed, highlight=len(changed)>1)
+
+		#for entry in changed_records:
+		#	self._after_data_changed(colName, value, changed, highlight=highlight)
+		self.APP.window.setCursor(Qt.ArrowCursor)
+		self._emit_layoutChanged()
+
+
+	def _after_data_changed(self, colName, value, changed_records, highlight=False):
 		'''Called by _on_data_edited, set_task_value,
 		set_task_comment_status, set_task_artist - after an edit has been
 		saved to the database'''
 		if changed_records:
-			self.__debug('update data after database commit: %s.%s = %s' % (changed_records[0], colname, value))
+			self.__debug('update data after database commit: %s.%s = %s' \
+			             % (changed_records[0], colName, value))
 		else:
-			self.__debug('No changes saved: %s = %s' % (colname, value))
+			self.__debug('No changes saved: %s = %s' % (colName, value))
 
 		#import qshot.gui.pages.entity_page_scratch as entity_page_scratch
 
 		for record in changed_records:
-			self.inject_update_records(colname, changed_records, highlight=highlight)
+			self._updateChangedColumn(colName, changed_records,
+			                          highlight=highlight)
 		self._emit_layoutChanged()
 
 

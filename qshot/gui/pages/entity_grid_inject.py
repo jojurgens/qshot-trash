@@ -194,6 +194,7 @@ class GridInject(object):
 
 		Used by right click solan shot menus
 		'''
+		# TODO: Merge entity_grid._on_data_edited / entity_grid.inject_update_records
 		# TODO: Move to Controller
 		self.__log.debug('inject_update_records: %s %s' % (colname, len(records)))
 		sourceData = self.CONTROLLER.sourceData()
@@ -219,6 +220,62 @@ class GridInject(object):
 				if cell:
 					cell.cellInject(record[colname], self.model(),
 					                highlight, log_inject)
+					log_inject = False
+
+				if update_others:
+					# Look for any other cells that may have changed and update those.
+					# This may happen if the record has changed in the database since
+					# it was loaded in current grid, or with auto calculated fields (eg
+					# cut_in/out>cut_length)
+					# Note that we're only highlighting the cell that was explictely
+					# altered; not those that may be updated automatically.
+					if colname=='sec_per_day':
+						if row.get('anim_days'):
+							row.get('anim_days').clear()
+
+					for c in self.columns().getColumnNames():
+						if c in entity and c in record\
+						   and entity[c] != record[c]:
+							cell = row.rowGet(c)
+							if cell and cell._columnConfig.datatype in ('thumbnail','filmstrip'):
+								continue
+							cell.cellInject(record[c], self.model(), highlight, log_inject)
+							entity[c] = record[c]
+
+		if not highlight: # 2.6.5
+			self.model().layoutChanged.emit()
+
+
+	def updateChangedColumn(self, updatedEntities, highlight=False):
+		'''Applies updated data from list of records to corresponding rows.
+		Records that aren't already displayed are ignored.
+
+		Used by right click solan shot menus
+		'''
+		#self.__log.debug('inject_update_records: %s %s' % (colname, len(entities)))
+		sourceData = self.CONTROLLER.sourceData()
+		if self.ENTITY_LIST2 is not sourceData:
+			raise RuntimeError('Controller data mismatch')
+
+		log_inject = True
+		for entry in updatedEntities:
+			entity = [e for e in sourceData if e['id']==entry['id']][0]
+			for entry in updatedEntities:
+				for colName, value in entry.items():
+					entity[colName] = value
+			# find grid row with matching id. In pivotGrid, this may
+			# actually be multiple rows
+			rows = self.data().find('id', entity['id'])
+
+			for row in rows:
+				# Inject the actual cell that was changed
+				for k,v in entry.items():
+					if k not in ('id','entity_type')
+				entity[colname] = row[colname]
+				cell = row.rowGet(colname)
+				if cell:
+					cell.cellInject(record[colname], self.model(),
+									highlight, log_inject)
 					log_inject = False
 
 				if update_others:
