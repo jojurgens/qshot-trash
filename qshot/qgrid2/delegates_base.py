@@ -405,12 +405,18 @@ class BaseDelegate(GridDelegate):
 		rowDataX = rowObjectX._rowSourceData
 		colConfigX = rowObjectX.LAZY[index.column()]['columnConfig']
 
-		if getattr(colConfigX, 'dataSetter', None):
+		if colConfigX.code in rowObjectX._cachedAttributes:
+			return (item, colConfigX, rowDataX,
+			        rowObjectX._cachedAttributes[colConfigX.code])
+
+		elif getattr(colConfigX, 'dataSetter', None):
 			cellDataX = colConfigX.dataSetter(item, rowObjectX, colConfigX, rowDataX)
-##			value = cellData['display']
-			return item, colConfigX, rowDataX, cellDataX
+			rowObjectX._cachedAttributes[colConfigX.code] = cellDataX
+			return (item, colConfigX, rowDataX, cellDataX)
+
 		elif colConfigX.code in rowDataX:
 			value = rowDataX[colConfigX.code]
+
 		else:
 			value = 'col not in rowDataX'
 
@@ -552,7 +558,8 @@ class BaseDelegate(GridDelegate):
 			TIMING['BaseDelegate.paintText'][1] += time.time()-tm
 
 
-	def paintBackground(self, painter, option, index, columnConfig, drawTopGridLine=False):
+	def paintBackground(self, painter, option, index,
+	                    columnConfig=None, drawTopGridLine=False):
 		fontColor, backgroundColor = self.getColors2019(painter, option, index, columnConfig)
 
 		if TIMING:
