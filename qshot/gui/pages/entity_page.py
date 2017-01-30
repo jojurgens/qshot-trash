@@ -1336,32 +1336,45 @@ class EntityPage(object):
 								          MULTI_SAVE = True)
 
 		elif what=='save_multiple_sep2014':
-			# [(entity_type, id), (entity_type, id)]
-			entities = args['entities']
-			key = args['key']
-			if not all([e[0]==entities[0][0] for e in entities]):
-				raise Exception('only one entity type at a time')
-			from qshot.sql.save import set_multi_value
-			changed_records = set_multi_value(entities[0][0],
-						                      [e[1] for e in entities], key, args['value'])
-			if 'tm' in args:
-				print '_command_delegator SAVE',round(time.time()-args['tm'], 3), 'sec:'
-			if self.page_type == 'Take' and key=='main':
-				self.reloadGrid('saved Take.main')
-				if self.GUI.subTabParent():
-					self.GUI.subTabParent().reloadGrid()
-			else:
-				self.GRID.inject_update_records(key, changed_records,
-								                highlight=args.get('highlight',True))
-				if 'tm' in args:
-					print '_command_delegator inject',round(time.time()-args['tm'], 3), 'sec'
+##			# [(entity_type, id), (entity_type, id)]
+##			entities = args['entities']
+##			key = args['key']
+##			if not all([e[0]==entities[0][0] for e in entities]):
+##				raise Exception('only one entity type at a time')
+##			from qshot.sql.save import set_multi_value
+##			changed_records = set_multi_value(entities[0][0],
+##						                      [e[1] for e in entities], key, args['value'])
+##			if 'tm' in args:
+##				print '_command_delegator SAVE',round(time.time()-args['tm'], 3), 'sec:'
+##			if self.page_type == 'Take' and key=='main':
+##				self.reloadGrid('saved Take.main')
+##				if self.GUI.subTabParent():
+##					self.GUI.subTabParent().reloadGrid()
+##			else:
+##				self.GRID.inject_update_records(key, changed_records,
+##								                highlight=args.get('highlight',True))
+##				if 'tm' in args:
+##					print '_command_delegator inject',round(time.time()-args['tm'], 3), 'sec'
 
+			self.GRID._onDataChanged(colName = args['key'],
+			                         rows = [{'entity_type': x[0], 'id': x[1]}
+			                                 for x in args['entities']],
+			                         value = args['value'],
+			                         highlight = args.get('highlight'))
 
 		elif what=='save_multiple_jan2017':
 			##if self.page_type=='Shot':
 			##	import qshot.gui.pages.details_scratch as scratch
 			##	scratch.save_MULTI_SHITBANG(self, **args)
 			self.GRID._onDataChanged(**args)
+			if 'tm' in args:
+				print '_command_delegator SAVE',round(time.time()-args['tm'], 3), 'sec:'
+			# from save_multiple_sep2014
+			##		if self.page_type == 'Take' and key=='main':
+			##			self.reloadGrid('saved Take.main')
+			##			if self.GUI.subTabParent():
+			##				self.GUI.subTabParent().reloadGrid()
+
 
 
 		elif what == 'create_xsheet':

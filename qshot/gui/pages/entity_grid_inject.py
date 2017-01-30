@@ -294,6 +294,7 @@ class GridInject(object):
 ##							cell.cellInject(record[c], self.model(), highlight, log_inject)
 ##							entity[c] = record[c]
 
+
 		if not highlight: # 2.6.5
 			self.model().layoutChanged.emit()
 
