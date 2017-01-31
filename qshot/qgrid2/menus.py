@@ -41,7 +41,7 @@ class ViewMenu(BaseMenu):
 
 	By default, shows up when right clicking the view header.
 	'''
-	sig_setGlobalGridOption      = QtCore.Signal(str, dict)
+	sig_setGlobalGridOption      = QtCore.Signal(dict)
 	sig_setViewLayout_grid = QtCore.pyqtSignal()
 	sig_setViewLayout_box = QtCore.pyqtSignal()
 	sig_setViewLayout_card = QtCore.pyqtSignal()
@@ -222,13 +222,15 @@ class ViewMenu(BaseMenu):
 		            if self.APP_HACK else {})
 		actionGroup_click = QtGui.QActionGroup(self, enabled=True)
 		actionGroup_click.setExclusive(True)
+
+		emit = self.sig_setGlobalGridOption.emit
 		ac1 = qth.makeAction(self, 'Single Click to Edit',
-		                     lambda: self.sig_setGlobalGridOption.emit('singleClickEdit', True),
+		                     lambda: emit({'singleClickEdit': True}),
 		                     actionGroup = actionGroup_click,
 		                     checkable = True,
 		                     checked = settings.get('singleClickEdit', False))
 		ac2 = qth.makeAction(self, 'Double Click to Edit',
-		                     lambda: self.sig_setGlobalGridOption.emit('singleClickEdit', False),
+		                     lambda: emit({'singleClickEdit': False}),
 		                     actionGroup = actionGroup_click,
 		                     checkable = True,
 		                     checked = not settings.get('singleClickEdit', True))

@@ -375,61 +375,68 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 	def setData(self, index, newValue, role):
 		self.__debug('')
 
-		if qsconfig.PRINT_SETTING_DATA:
-			print '$edit: model.setData 1'
-		# fastgrid removed
-		"""
-##-		if role == Qt.FontRole: # why? probably bullshit
-##-			font = QtGui.QFont()
-##-			font.setPointSize(26)
-##-			font.setBold(True)
-##-			return font"""
+		item = index.internalPointer()
+		if item.isGroupingRow:
+			raise RuntimeError('Cant set data on no group')
 
-		if role != Qt.EditRole:
-			return False
+		rowObjectX = item.rowObject
+		rowDataX = rowObjectX._rowSourceData
+		colConfigX = rowObjectX.LAZY[index.column()]['columnConfig']
 
-		treeItem = self.getItem(index, 'setData') # TreeItem
-		cell = treeItem.getRowCell(index)
-		#cellData = self.getItem(index).itemData[index.column()]
-		if qsconfig.PRINT_SETTING_DATA:
-			print '$edit: model.setData 2'
-
-		valid, newValue, message = cell.validate(newValue)
-		if qsconfig.PRINT_SETTING_DATA:
-			print '$edit: model.setData 3'
-		if not valid:
-			QtGui.QMessageBox.warning(self.controller.VIEW, 'Validation Error',
-			                          message, QtGui.QMessageBox.Ok)
-			return
-		if qsconfig.PRINT_SETTING_DATA:
-			print '$edit: model.setData 4'
-
-		if cell.value_edit == newValue:
-			return False
-		if qsconfig.PRINT_SETTING_DATA:
-			print '$edit: model.setData 5'
-
-		# qshot specific - extract
-
-		# Emit the data changed signal, which will be picked up by someone...?
-		self.__debug('emit DATA_EDITED')
-		self.DATA_EDITED.emit(cell._columnConfig,  cell._rowSourceData,
-				              newValue, int(time.time()))
-		if qsconfig.PRINT_SETTING_DATA:
-			print '$edit: model.setData 6'
-
-		# todo: wait for ok signal from EntityPage, *then* do the insert?
-		# task deprecate
-		# TODO: Set value here; Wait for signal when thing is saved for real
-		if cell._columnConfig.datatype not in ('task', 'task2'):
-			# todo: Need setValue method on cell that can take value as argument
-			cell.value = newValue
-			cell.setCellData()
-			self.dataChanged.emit(index, index)
-		if qsconfig.PRINT_SETTING_DATA:
-			print '$edit: model.setData 7'
-
-		return True
+##		if qsconfig.PRINT_SETTING_DATA:
+##			print '$edit: model.setData 1'
+##		# fastgrid removed
+##		"""
+####-		if role == Qt.FontRole: # why? probably bullshit
+####-			font = QtGui.QFont()
+####-			font.setPointSize(26)
+####-			font.setBold(True)
+####-			return font"""
+##
+##		if role != Qt.EditRole:
+##			return False
+##
+##		treeItem = self.getItem(index, 'setData') # TreeItem
+##		cell = treeItem.getRowCell(index)
+##		#cellData = self.getItem(index).itemData[index.column()]
+##		if qsconfig.PRINT_SETTING_DATA:
+##			print '$edit: model.setData 2'
+##
+##		valid, newValue, message = cell.validate(newValue)
+##		if qsconfig.PRINT_SETTING_DATA:
+##			print '$edit: model.setData 3'
+##		if not valid:
+##			QtGui.QMessageBox.warning(self.controller.VIEW, 'Validation Error',
+##			                          message, QtGui.QMessageBox.Ok)
+##			return
+##		if qsconfig.PRINT_SETTING_DATA:
+##			print '$edit: model.setData 4'
+##
+##		if cell.value_edit == newValue:
+##			return False
+##		if qsconfig.PRINT_SETTING_DATA:
+##			print '$edit: model.setData 5'
+##
+##		# qshot specific - extract
+##
+##		# Emit the data changed signal, which will be picked up by someone...?
+##		self.__debug('emit DATA_EDITED')
+		self.DATA_EDITED.emit(colConfigX,  rowDataX, newValue, int(time.time()))
+##		if qsconfig.PRINT_SETTING_DATA:
+##			print '$edit: model.setData 6'
+##
+##		# todo: wait for ok signal from EntityPage, *then* do the insert?
+##		# task deprecate
+##		# TODO: Set value here; Wait for signal when thing is saved for real
+##		if cell._columnConfig.datatype not in ('task', 'task2'):
+##			# todo: Need setValue method on cell that can take value as argument
+##			cell.value = newValue
+##			cell.setCellData()
+##			self.dataChanged.emit(index, index)
+##		if qsconfig.PRINT_SETTING_DATA:
+##			print '$edit: model.setData 7'
+##
+##		return True
 
 	what_flag_returned  = None # debug
 	def flags(self, index):

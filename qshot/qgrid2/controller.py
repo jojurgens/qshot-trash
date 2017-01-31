@@ -364,16 +364,12 @@ class Controller(QtCore.QObject):
 		                      objectName = self._name
 		)
 
-		model.DATA_EDITED.connect(lambda *x:
-		                          self.emitSignal('Model.DATA_EDITED > Controller.signal_modelDataEdited',
-		                                          self.signal_modelDataEdited, *x))
+		model.DATA_EDITED.connect(lambda *x: self.signal_modelDataEdited.emit(*x))
 
 		model.beforeSort.connect(self.beforeSort)
 		model.afterSort.connect(self.afterSort)
 
-		model.DATA_SORTED.connect(lambda *x:
-		                          self.emitSignal('model.DATA_SORTED > Controller.signal_modelSorted',
-		                                          self.signal_modelSorted, *x)) # does nothing
+		model.DATA_SORTED.connect(lambda *x: self.signal_modelSorted(*x)) # does nothing
 		if QCONFIG.debugging.modelTest:
 			import _ModelTest
 			_ModelTest.installModelTest(model)

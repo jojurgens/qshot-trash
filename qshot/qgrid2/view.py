@@ -1245,7 +1245,7 @@ class _ViewBase(_DragDropMixin):
 		menu.setupMenu(colname)
 
 		menu.sig_showHideColumn.connect(lambda x: self.showHideColumn(x))
-		menu.sig_setGlobalGridOption.connect(lambda *x: self.setGlobalGridOption(*x))
+		menu.sig_setGlobalGridOption.connect(lambda x: self.setGlobalGridOption(**x))
 
 		menu.sig_sortTaskColumn.connect( lambda *x: self.sortTaskColumn(*x))
 
@@ -1500,15 +1500,16 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		compat.grid_onExpand(self, index)
 
 	# GRID SETTINGS
-	def setGlobalGridOption(self, what, value):
+	def setGlobalGridOption(self, **kwargs):
 		settings = self.APP_HACK.global_config.savedQsettings.get('qgrid',{})
 		if not self.__all_instances:
 			# probably due to code reload while debugging
 			self.__all_instances.append(self)
 		for view in self.__all_instances:
-			if what=='singleClickEdit':
-				settings['singleClickEdit'] = value
-				view._setEditTriggers()
+			for k,v in kwargs.items():
+				settings[k] = v
+		if 'singleClickEdit' in kwargs:
+			view._setEditTriggers()
 
 	def _setEditTriggers(self):
 		"""

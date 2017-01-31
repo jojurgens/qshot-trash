@@ -258,9 +258,9 @@ class HtmlDelegate(BaseDelegate):
 		# Deleting the object appears to help - we'll see how it goes
 		doc.deleteLater()
 
-	def createEditor(self, parent, option, index):
-		# BaseDelegate's createEditor isn't called by PySide for some reason
-		pass
+##	def createEditor(self, parent, option, index):
+##		# BaseDelegate's createEditor isn't called by PySide for some reason
+##		pass
 
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
