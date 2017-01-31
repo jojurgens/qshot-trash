@@ -16,5 +16,9 @@ DOUBLECLICK = True
 DELEGATES = True
 CONTEXT_SIGNALS = True
 MODELTEST = True
-DELEGATE_DRAW_GRID = False
+
+
+# DELEGATE_DRAW_GRID is an attempt at painting the grid only once,
+# rather than on every cell, but it ain't working  properly
+DELEGATE_DRAW_GRID = True
 

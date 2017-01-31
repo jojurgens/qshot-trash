@@ -1472,6 +1472,8 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		self.collapsed.connect(self.onCollapse)
 		self.expanded.connect(self.onExpand)
 
+		# DELEGATE_DRAW_GRID is an attempt at painting the grid only once,
+		# rather than on every cell, but it ain't working  properly
 		if not DELEGATE_DRAW_GRID:
 			self._paintEventTest = {'yellowPen': QtGui.QPen(QtGui.QColor('yellow')),
 				                    'color': QtGui.QColor('grey'),
