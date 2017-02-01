@@ -1,5 +1,5 @@
 2.6.6
-2.6.6-beta4
+2.6.6a
 doc:2.6
 released:2016-11-07
 
@@ -9,165 +9,123 @@ released:2016-11-07
 2.6.5
 ========
 
-**Hotfixes:*
-* Knerten q066.0 playback fps hack
-* QUICKTIME: Submit solan3 animatic quicktimes
-* DRAGON: Updated xsheet extract dialogue for solan3
-* Rv playback skip_omit
-* set_sequence_prefix bugfix
-* Add cache_anim to Elias seq tasks
-* Broke the goddamn task cells - task.get('link_type') == 'Sequence'
-* Unicode print error
-* Solan seq editorial status
-* AssetContextMenu set empty string, not NULL when clearing
-* Angel's bug on Carlos' window
-* Fixed open Version folder commands
-* Angel's width fix
-* API tetxsearch - dont forget % in LIKE queries
-* Angel colors, time of day filter
+* API:
+  - requests: Added _sidebar_get_stuff()
+  - text_search - dont forget % in LIKE queries
+  - Always call App.validator when setting values, although its only used on Asset.code now.
+  - Useless setValue validator for project_id, sequence_id etc
+  - reader2.add_master_version_to_shot() - use RAW query!
+
+* Gallery Filmstrip:
+  - Fix delegate so painting Quicktime filmkstrip works on Assetfile
+  - much refactor and fix, still some issues
+  - Filmstrip: Fixed FilmstripButton delegate errors (has no index)
+
 * Version paths
-  - Qgrid: added path_2 column; columnGroups, lots of private columns
-  - Explorer use refactored version path; show common ancestor on multiple selection
-  - reader inject refactored version path (projectpaths.version_path.get_path())
   - Downported api.version.get_path() to projectpaths/version_path.py
-* Frode still works at Qvisten
-* Old projects in ProjectMenu (solan odd hakkebakke)
-* Todor's Solan playback bug (user version in/out)
-* BugReport: Connect to Gmail in thread, show QDialog, not popup
-* Playback whole range/handles on ALL projects; separate head/tail
-* Show cache_anim task
+  - Explorer use refactored version path; show common ancestor on multiple selection
+  - Qgrid: added path_2 column; columnGroups, lots of private columns
+  - reader inject refactored version path (projectpaths.version_path.get_path())
+  - Fixed open Version folder commands
 
---------------------------------------------------------------------------------
+* RV *
+  - RV: qshot_playlist - cleaning, moved shots code into function
+  - RV: qshot_playlist - removed old Odd quicktime hack
+  - Rv playback skip_omit
+  - Fixed Playable steps not working with Take
+  - STEPS: Refactor playable steps - separate config for Knerten
+  - Knerten4 q66 fps hack
 
-* Singleclick checkboxes
-* Funky CarlosWindow - annotated thumbnails
-* TinyBoard works with Solan 3 - updated weeks schedule
-* Restart warning when new version
-* GroupColSummary (frames, seconds, biddays, etc)
-* Completely removed Quicktime support
-* Added Water/AnimCache scan/playback
-* Hacky add water to Exdplorer, FolderMenu
+* QGrid:
+  - Fix injecting versions data in shotlist
+  - QGRID editorial columns colors
+  - EditSummaryDelegate
+  - Refactoring that color horror
+  - Colors: fixed ShotColumns.set_colors()
+  - Colors: fontColors on cut/edit
+  - columnsMoved doGroupColSummary from shame to compat
+  - QTreeView collapsed/expanded - compat.grid_onCollapse()
+  - Total refactor of grouping config; only use list of dicts
+  - Moved grid drag/drop methods to _compat/qgrid_dragdrop.py; 
+    moved _compat.py to _compat/__init__.py
+  - Model sort - avoid errors when sort value is int
 
-**Solan 3**
-* Export_breakdown_shotlist
-* Shot>Asset assignment columns (So Lu Re etc)
-* AssetPage shot count per seq columns
-* 'Not Puppet' filter
-* Multi add to ShotCollection
+* QGrid columns:
+  - Take columns in shotlist (sm_notes, sm_passes, etc)
+  - Editorial column colors
+  - Separate TimeCode columns; better shot/editorial column menu
+  - ShotColumns cleaning; put id columns in auditing group
+  - Show custom thumbnails on Knerten take page
+  - SmCuts page - more columns
+  - Take columns in Shot page
+  - Version/Shot columns cleaning; use TimeCodeCell -
+  - TimeCodeDelegate editor show timecode, not framenumber.
+  - Deprecated switch timecode/framenumber (for the most part)
+  - Take columns in shotlist (sm_notes, sm_passes, etc)
+  - More Auditing columns
 
-**API/SQL**
-* Duplicate_version() - duplicate gui
-* Project._validate_code() -
-  Update ``projectname`` value on all entitities linked to project being changed
-* SQL added User.ms_project_name
-* Days adjust works - model & Gui
-* SQL Task:
-  Added Task.days_adjust/asset_type;
-  Asset.type>Task.asset_type validator
- 'set remaining days' validators
-  deprecate Task.duration/duration_str
+* Hotfixes (2.5.5)
+  - Add cache_anim to Elias seq tasks
+  - Added Rv skip_omit option
+  - Angel colors, time of day filter
+  - Broke the goddamn task cells - task.get('link_type') == 'Sequence'
+  - Old projects in ProjectMenu (solan odd hakkebakke)
+  - Unicode print error
+  - set_sequence_prefix bugfix
+  -  Todor's Solan playback bug (user version in/out)
 
-**Fixes**
-* Make Asset column copyable
-* Knerten takes playback hack
-* Tags
-  Fix update of cached tags; refresh tag combo; CheckBoxCombo.clear()
-  Use clearable checkBoCombo for tags; api support is/is_not
-* Statusbar copy text
-* WMI memory display
-* Show Sec per Day/Anim Days on Elias
-* Cheap filter by layers/sm_passes hack
-* ContextMenus on Solan layers (sm_passes); fix mattepaint list
+* Solan 3*
+ - Updated Nuke template paths for Solan3
+ - Move to server/denoise appears to work
+ - Damn Xsheet/audio export is just so FINISHED
+ - QUICKTIME: Submit solan3 animatic quicktimes
+ - DRAGON: Updated xsheet extract dialogue for solan3
+ - Started reimplementing SolanAnimaticTab, but it's a waste of time
+ - QUICKTIME: Submit solan3 animatic quicktimes
+ - DRAGON: Updated xsheet extract dialogue for solan3
+ - Update take.xml template. Removed logicOut="" relayEvent=""
+ - Use Beyond Compare 3 if 4 not installed
+ - Solan3 purge shots
 
-**Bugfixes**
-* Repair Rv overlay
-* Fixed TagEditor in thumbnail view
-* qshot_command mostly works
-* Ignore HtmlBox thumbnail not decoded bug
-* Shot sidebar tagCombo width
-* Shotcards: dont count empty lines as layers
-* Fix search for Solan sets
-* Use project's fps when extracting filmstrip from movie
-* SQL: Stupid _validate_int was totally wrong
-* QGRID: Group summary alignment
-* Deprecate Controller.signal_load_called
-* `_current_filters` may not be set on page if it's a subtab (reloading takes).
-* Scan folders: compare newest/oldest as strings, not dates (hack)
+* Dragonframe:
+  - Cleanup/refactor export_audio() for Solan 3
+  - Solan3 xsheet export seems to work
+  - Update paths for Solan 3
+  - new get_db_audio2() - takes dragon paths as argument and exports to seq 
+    folder, not editorial
 
-**Behind the scenes**
-* QPATH - store scandir.DirEntry on Path object
-* Copy entity_grid.py > entity_grid_load.py
-* Fix loading Asset Library page; dont load tasks on NO_TASKS projects
-* SQL deprecate/defer columns sm_prop_special, sm_puppet, sm_cheese,
-* comp_week, cut_data, screenplay etc
-* Removed Elias Shots screenPlay tab
-* Deleted some old projects scripts from hakkebakke, knutsen, rulletrappen
-* SQL: Shot.anim_days property
-       Auto update anim_days when changing sec_per_day
-* Downported Qshot 3.0 color.py to 2.6.5
-* SQL: Added sec_per_day, sched_setup_time - Anim Days column and auto calculation
-* gui header: Deprecate SOLAN_KNUTSEN_HEADERCOLOR, setup_fullscreen_button()
-* grid inject - if not highlight: self.model().layoutChanged.emit()
-* Solan 3 task steps
-* command_delegator: Takes `tm` argument for printing; 
-                     optional `highlight`=false when injecting
-* Note email - lazy init userlist for completer
-* api UserCache query takes extra_columns argument (email etc)
-* Knarken 
-  ShotData filter box (hack)
-  take page: filter by sequence id
-* Enabled Paste Set on Solan ShotForm
-* Asset.shot_count also show seconds/minutes (same as beta 18)
-* Switch from entity_grid.py to entity_grid_load.py for load methods
-* Shot.assets group summary
-* SQL added Shot.sched_light_time
-* Shot columns: Hide lots of columns (schedule etc) on Solan3
-* Knerten playback hack
-* Compare version dates by string, not datetime
-* FilmStrip: Not +1 on mov (???), fetch versions by id, dont use stupid resolve
-* Moved some scan_folders commands (not in use) to scan_folders_tools.py
+* Solan 3 gui*
+ - Use Beyond Compare 3 if 4 not installed
+ - Take tags fixed
+ - Debug help text in Take menu (show whats executed)
+ - Angel's bug on Carlos' window
+ - Angel's width fix
+ - Fixed ShotGroup load button; shotgroups on Knerten
+ -  2.6.6: Fixed bug on Take menu Jump to ShotList (Shot>id no longer in use?)
 
+* Solan shot details page*
+  - Paste notes
+  - Paste tags
+  - Fixed Angel's save multiple bug
+  - Copy/paste shot data works
+  - Doing copy/paste shot data
+  - Deprecated Shot shortname
+  - Stupid drag/drop copy button/label - DEPRECATED
+  - Shot Details on Knerten. Hacky refactor - moved hasMainTabs() to config.gui
 
-3.0-beta18
-------------------------------
-
-* Tripletex: 
-  New tripletex_import3.py
-  Update IPython script for new TruckerTexer
-  Bruker verdiene i sec_per_day
-  tripletex_import2 - some cleaning; compat with tripletex_import3
-  Added _get_shots()
-  Moved/renamed _add_batch_entry()
-  Renamed total_hours to total_task_hours/total_user_hours
-  Added apps.schedule.tools - Shitty export csv/excel of seq tasks, 
-                              added shot_tasks/asset_tasks() methods
-    Tripletex dump CSV, TaskList.shot_tasks(), asset_tasks()
-  days_adjust, cleaning
-  Manually merge Task model updates; _validate_float()
-  anim bid days/sec per day
-
-
-QLoad beta 4 
-  Fixing register db
-  tooltip setter (ProjectFile thumbnail tooltip)
-  Show warning when pub file is newer
-  lib.is_loaded_in_hostapp(), is_referenced_in_hostapp(), reference_is_loaded()
-    takes whole ProjectFile entity, checks both dev and pub. Moved to lib.py
-  Moved load methods to load.py
-  added paths.py - moved get_projectfiles2(), get_default_paths(), 
-                   get_default_paths(), size_pretty(), setExplorerWidgetPath()
-
-  Reference commands (load/unload/remove)
-  Deleted old ProjectFile load functions
-  Snapshot refactor - QProcess
-  Stupid busySpinner not showing
-  Doing threaded zip snapshot, w spinner
-  Cleaning, fix backslash issues
-
-PlayBlast
-  Disable submit Qube movie. Wasn't supposeed to be called, and it fails in any case
-  Restore playback range after blasting
-
+* SCAN FOLDERS - stupid Knerten hack broke the rest of the thing
+* Enable Activity panel on a few more people
+* Hacky Knerten audio fix
+* qshot._Constants (FPS_24m FPS_25 etc)
+* Scale splashscreen
+* READER add_master_version_to_shot - cleaning and add path_proxy/fullres
+* Fine tuning toolbar buttons (folder button; tried adding label to column/grouping)
+* 2.6.6 - Downporting ProjectFile api to 2x
+* Activity (seq and shot pages - show on Solan3)
+* AssetContextMenu set empty string, not NULL when clearing
+* Hacky fix drag drop versions
+* MediaInfo: Extract milliseconds (movies less than 1 sec)
+* VERSION added tags column/filterbox
 
 2.6.4
 =====
