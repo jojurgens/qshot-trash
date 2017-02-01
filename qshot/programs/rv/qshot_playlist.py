@@ -176,7 +176,8 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 					print 'hakkebakke animatic rvio hack'
 					source = '{path_root}/{path_base}'.format(**version.__dict__)%'mov'
 
-				elif version['step'] == 'shoot':
+				elif version['step'] == 'shoot' \
+				     and version['project']['code']!='knerten4':
 					# another filthy solan hack
 					import qshot.programs.dragon.paths as tpaths
 					#if BETA:
@@ -196,9 +197,6 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 				if e['projectname']=='solan':
 					# PROJECT OVERRIDE
 					cut_in, cut_out = version['source_in'],version['source_out']
-					source = str(source).replace('\\','/')\
-					    .replace('N:/solan', 'C:/QVISTEN/SOLAN')\
-					    .replace('n:/solan', 'R:/featUre/SOlAn')
 
 ##				if cut_in == -1 or cut_out == -1: # TODO: where the hell is cut_in set to -1?
 ##					cut_in, cut_out = None, None # breakpoint
