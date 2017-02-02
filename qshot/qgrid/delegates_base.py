@@ -580,7 +580,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 					'rowHover':        _solan.hsvChange(0, 15, -10)
 				})
 
-		elif data._columnConfig.columnGroup in ('Editorial', 'Reel Cut Data', 
+		elif data._columnConfig.columnGroup in ('Editorial', 'Reel Cut Data',
 		                                        'Shoot Data'):
 			colName = data._columnConfig.code
 			if 'perColumnConfig2016' not in self._CACHED_COLORS:
