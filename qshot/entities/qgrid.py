@@ -1,6 +1,8 @@
 from __future__ import division
 import time
+from qshot import Path
 from qshot.qt import QtCore, QtGui, Qt
+import qshot.icons2 as qicons
 import qshot.qgrid.data as qgrid_data
 import qshot.qgrid.delegates as qgrid_delegates
 import qshot.qgrid.editors as qgrid_editors
@@ -400,13 +402,13 @@ FrameNumberColumn = TimeCodeColumn
 
 
 
-class EditSummaryCell(qgrid_data.Cell): 
+class EditSummaryCell(qgrid_data.Cell):
 	def set_data(self):
 		tm = time.time()
 		data = self._rowSourceData
 		self.value_grouping = '%s fr' % data['cut_duration']
 		self.value_sort = data['edit_in']
-		
+
 ##		self.value = dict(
 ##		    cut    = '%s - %s' % (data['cut_in'].value_display,
 ##		                          data['cut_out'].value_display),
@@ -437,7 +439,7 @@ class EditSummaryDelegate(qgrid_delegates.BaseDelegate):
 		    'orange': QtGui.QPen(QtGui.QColor('orange')),
 		    'green':QtGui.QPen(QtGui.QColor('#99ff99')),
 		    'blue':QtGui.QPen(QtGui.QColor('lightBlue'))}
-	
+
 	def paint(self, painter, option, index):
 		r = option.rect
 		item   = index.internalPointer()
@@ -453,12 +455,12 @@ class EditSummaryDelegate(qgrid_delegates.BaseDelegate):
 		                      data['edit_out_tc'].value_display)
 		lenght = '%s fr - %s' % (data['cut_duration'].value_display,
 		                         data['seconds'].value_display)
-		
-		self.paintBackground(painter, option, index, cell)		
-		
+
+		self.paintBackground(painter, option, index, cell)
+
 		x, y, h = r.x()+3, r.y()+2, r.height()
 		w = r.width()-7
-		lineHeight = 20		
+		lineHeight = 20
 		heightOffset = 0
 		align = Qt.AlignRight | Qt.AlignTop
 
@@ -489,7 +491,7 @@ class EditSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 
 	def setEditorData(self, editor, index):
-		data = index.internalPointer().itemDataDict		
+		data = index.internalPointer().itemDataDict
 		value = (
 		    'Cut: %s - %s'   % (data['cut_in'].value_display,
 		                   data['cut_out'].value_display) +\
@@ -503,6 +505,22 @@ class EditSummaryDelegate(qgrid_delegates.BaseDelegate):
 		                             data['seconds'].value_display))
 		editor.setValue(value)
 
+
+class PathCell(qshot.qgrid.data.Cell):
+	def set_data(self):
+		from qshot.projectpaths.resolve_path import expand_basepath
+		self.value_display = self.value_sort = self.value_group = self.value
+		if not getattr(self._columnConfig, 'isFileName', None):
+			self.value_edit = expand_basepath(self._rowSourceData['project']['path_root'],
+				                              self.value)
+
+	def validate(self, value):
+		if getattr(self._columnConfig, 'isFileName', None):
+			return True, value, ''
+		from qshot.projectpaths.resolve_path import _normpath
+		project_root = _normpath(self._rowSourceData['project']['path_root'])
+		path = _normpath(value).replace(project_root+'/', '')
+		return True, path, ''
 
 class PathContextMenu(qshot.gui.menus.ViewContextMenu):
 
@@ -558,24 +576,13 @@ class PathContextMenu(qshot.gui.menus.ViewContextMenu):
 class PathColumn(qgrid_columns.Column):
 	_defaults = {
 		'datatype': 'str',
-		#'name': 'status',
-		#'nicename': 'Status',
-		#'cellClass': 123, # defined below
-		#'cellDelegateClass': 123, # defined below
-		'cellContextMenu': 123, # defined below,
-		'showMenuOnDoubleClick': True,
-		#'width': 25,
-		'copyable': False,
-		#'progressBar': True
+	    'editable': True,
+		#'cellDelegateClass': PathDelegate,
+		'cellClass': PathCell,
+		'cellContextMenu': PathContextMenu,
+	    'showTooltip': True,
+	    'wordwrap': True,
 	}
-	def __init__(self, *args, **kwargs):
-		super(PathColumn, self).__init__(*args, **kwargs)
-
-	def contextmenu(self):
-		return None
-
-	def save(self):
-		pass
 
 
 class AnimDaysCell(qshot.qgrid.data.Cell):
