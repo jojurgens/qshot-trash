@@ -504,6 +504,57 @@ class EditSummaryDelegate(qgrid_delegates.BaseDelegate):
 		editor.setValue(value)
 
 
+class PathContextMenu(qshot.gui.menus.ViewContextMenu):
+
+	def __init__(self, *args, **kwargs):
+		super(PathContextMenu, self).__init__(*args, **kwargs)
+		self._changePathsAction = None
+
+	def add_items_first(self):
+		self.makeAction('Open Folder', self.openFolder, icon=qicons.folder_open)
+		super(PathContextMenu, self).add_items_first()
+
+	def add_items(self):
+		super(PathContextMenu, self).add_items()
+		self.makeAction('Search/replace paths', self.changePaths)
+
+
+	def openFolder(self):
+		from qshot.projectpaths.resolve_path import expand_basepath
+		key = self.first.columnConfig.code
+		entities = self.selectedEntities()
+		project_root = entities[0]['project']['path_root']
+		paths = []
+		files = []
+		for x in self.selectedEntities():
+			p = Path(expand_basepath(project_root, x[key]))
+			if p.exists():
+				if p.isfile():
+					files.append(p)
+				else:
+					paths.append(p)
+		paths = set(paths)
+		for p in paths:
+			p.startfile()
+		if len(files)==1:
+			files[0].selectfile()
+		elif files:
+			for p in [x.parent for x in files]:
+				p.startfile()
+
+	def changePaths(self):
+		app = qshot._get_app_from_parent(self)
+		if not self._changePathsAction:
+			from qshot.gui.widgets.filepath_widgets import ChangePathsAction
+			entities = self.selectedEntities()
+			self.changePathsAction = \
+			    ChangePathsAction(app, self.first.sourcedata['entity_type'],
+			                      self.first.columnConfig.code,
+			                      getEntitiesFunction=self.selectedEntities)
+		self.changePathsAction.showGui(self)
+
+
+
 class PathColumn(qgrid_columns.Column):
 	_defaults = {
 		'datatype': 'str',
