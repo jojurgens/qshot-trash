@@ -455,7 +455,7 @@ class StatusWidget(QtGui.QWidget):
 		                       ('StatusWindget', '%s/%s' % (self._entity_type, self._projectname)))
 
 		if GROUPING:
-			self.grid.setGroupingNEW('step')
+			self.grid.setGroupingNEW('step', caller='StatusWidget')
 			#self.grid.updateView(self.data) #.setGrouping('Task')
 
 		label_hbox = QtGui.QHBoxLayout()
