@@ -1,4 +1,5 @@
 import os
+import warnings
 import qshot
 from qshot import Path
 
@@ -75,6 +76,9 @@ def resolve_path(what, path):
 ##	return api_base.resolve(entity_type, code_or_id, project)
 
 def _normpath(path):
+	# todo: UNC paths
+	if not path:
+		return path
 	path = str(os.path.normpath(path))
 	if path=='.':
 		path = ''
@@ -82,6 +86,30 @@ def _normpath(path):
 	if path.endswith('/'):
 		path = path[:-1]
 	return path
+
+
+def expand_basepath(project_root, base, entity_root=''):
+	# todo: Fix on Linux, and with UNC paths
+	project_root = _normpath(project_root)
+	base         = _normpath(base)
+	entity_root  = _normpath(entity_root)
+
+	if base and ':/' in base:
+		return base
+	if entity_root and ':/' in entity_root:
+		return entity_root + '/' + base
+	if project_root and base:
+		return project_root + '/' + base
+	return base
+
+if __name__=='__main__':
+	assert 'c:/prj/foo/bar' == expand_basepath('c:/prj', 'foo/bar')
+	assert 'x:/prj/foo/bar' == expand_basepath('c:/prj', 'x:/prj/foo/bar')
+	assert 'x:/prj/foo/bar' == expand_basepath('c:/prj', 'x:/prj/foo/bar', 'k:/prj')
+	assert 'k:/prj/foo/bar' == expand_basepath('c:/prj', 'foo/bar', 'k:/prj')
+	assert 'foo/bar' == expand_basepath('', 'foo/bar')
+
+
 
 def project(path, projectdir=''):
 	"""Extracts the projectname from a path. Note that this will maintain the
@@ -137,12 +165,12 @@ if __name__=='__main__':
 def split_project(path, projectdir=''):
 	"""Splits the path after the project root folder. ::
 
-	This will use the projectdir argument when passed; otherwise, we will attempt to 
+	This will use the projectdir argument when passed; otherwise, we will attempt to
 	split according to the standard Qvisten folder structure - {drive}/{projectname} - eg N:/knutsen
 
 	   >>> split_project('N:/knutsen/footage/q001.0/shots')
 	   [Path('N:/knutsen'), 'footage/q001.0/shots']
-	"""	
+	"""
 	# TODO: Support PROJECTDIR env variable that is passed to Maya?
 
 	if path.startswith('S:/pipeline/test_projects/'):
