@@ -76,14 +76,18 @@ def taskmenu_asset_commands(self, parent_menu=None):
 
 
 def assetmenu_file_operations(self):
-	if self.first.columnConfig.code == 'path_root':
-		def fixPaths(parent, entities):
-			from qshot.gui.widgets.filepath_widgets import fixPaths_guiCommand
-			fixPaths_guiCommand(parent, 'Asset', entities)
-		qth.makeAction(self,
-		               'Search/Replace Paths',
-		               lambda *x: fixPaths(self, self.selectedEntities()),
-		               icon = qicons2.filetypes.folder)
+##	if self.first.columnConfig.code == 'path_root':
+##		def changePaths(parent):
+##			if not getattr(parent,'_changePathsAction', None):
+##				from qshot.gui.widgets.filepath_widgets import ChangePathsAction
+##				parent.changePathsAction = ChangePathsAction(parent.APP, 'Asset', 'path_root',
+##				                                             getEntitiesFunction=parent.selectedEntities)
+##			parent.changePathsAction.showGui(self)
+##
+##		qth.makeAction(self,
+##		               'Search/Replace Paths',
+##		               lambda *x: changePaths(self),
+##		               icon = qicons2.filetypes.folder)
 
 	qth.makeAction(self,
 	               'Open Asset Folder',
@@ -95,3 +99,11 @@ def assetmenu_file_operations(self):
 			           'Create Reference',
 			           lambda *x: assact.taskmenu_asset_commands__doThatShit(self, 'reference'),
 			           icon = qicons2.filetypes.mb)
+
+	def checkPaths():
+		import qshot.sql._maintenance.maintenance_2_6_x as maint
+		ents = self.selectedEntities()
+		maint.check_assetpaths(ents[0]['projectname'],
+		                       [x['id'] for x in ents])
+		self.signal__reload_data.emit()
+	qth.makeAction(self, 'Check paths', checkPaths)

@@ -94,7 +94,9 @@ def submit_move_job(projectname, shotname):
 		    'priority':      10,
 		    'prod_show':     projectname,
 	        'groups':        'sm',
+	        'omithosts':     'shoot01,shoot02,shoot03,shoot04,shoot05,shoot06,shoot07,shoot08,shoot09,shoot10',
 		    'reservations':  'host.processors=1+,global.olof_palme=2',
+	        'kind':          'robocopy',
 		    'package' : {
 		        'cmdline':   '%s %s %s' % (this_file, projectname, shotname),
 		        'prototype': 'cmdrange',
@@ -119,11 +121,15 @@ def beyond_compare(projectname, seqname, shotname, machine):
 	servr_paths = takepaths.get_paths(projectname, seqname, shotname)
 	local_dir = local_paths['scene_dir']
 	servr_dir = servr_paths['scene_dir']#.replace('G:','W:')
+
 	exe = r"C:\Program Files (x86)\Beyond Compare 4\BComp.exe"
 	if not Path(exe).exists():
 		exe = r"C:\Program Files\Beyond Compare 4\BComp.exe"
 	if not Path(exe).exists():
+		exe = r"G:\solan3\studio_testing\temp\Beyond Compare 3\BCompare.exe"
+	if not Path(exe).exists():
 		raise OSError(exe)
+
 	command = r'"{exe}" "{local_dir}" "{servr_dir}"'.format(**locals())
 	subprocess.Popen(command)
 

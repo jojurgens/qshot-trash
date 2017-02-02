@@ -1,15 +1,14 @@
 import re
 import os
+import qshot
 from qshot import Path
 from qshot.sql.model import Asset, Assetfile
 ##import re
 ##>>> insensitive_hippo = re.compile(re.escape('hippo'), re.IGNORECASE)
 ##>>> insensitive_hippo.sub('giraffe', 'I want a hIPpo for my birthday')
 
-def fix_path(entity_type, operation, column, entities, text):
+def fix_path(entity_type, operation, column, entities, text, text2=''):
 	text = os.path.normpath(text).replace('\\', '/')
-	column = {'Asset': column,
-	          'Assetfile': 'path_origin'}[entity_type]
 	updates = []
 	for ent in entities:
 		if ent[column]:
@@ -22,6 +21,10 @@ def fix_path(entity_type, operation, column, entities, text):
 				splat = old_path.partition(text)
 				if splat[1] and splat[2]:
 					new_path = splat[1] + splat[2]
+			elif operation=='replace':
+				new_path = old_path.replace(text, text2)
+			else:
+				raise qshot.ArgumentError('replace')
 
 			if old_path != new_path:
 				if new_path.startswith('/'):

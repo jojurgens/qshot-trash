@@ -451,7 +451,6 @@ def m2m_query_hack(filters, project_id, previous_result=None):
 				seqs = execute(seq_query)
 				seqs = [x['id'] for x in seqs]
 				shot_query = 'SELECT id FROM Shot WHERE sequence_id IN (%s)' % ','.join(map(str, seqs))
-				result = execute(shot_query)
 			else:
 				shot_query = ('SELECT Shot.id, Shot.code FROM Shot \n'
 					        '   INNER JOIN x_Shot_Asset AS x_Shot_Asset_1 ON Shot.id = x_Shot_Asset_1.Shot_id \n'
@@ -462,7 +461,8 @@ def m2m_query_hack(filters, project_id, previous_result=None):
 					        'GROUP BY Shot.id ORDER BY Shot.code')\
 				    .format(project_id = project_id,
 				            asset_id = entry['id'])
-				result = execute(querystr)
+
+			result = execute(shot_query)
 
 ##			print 'ASS QUERY', round(time.time()-tm, 3)
 
