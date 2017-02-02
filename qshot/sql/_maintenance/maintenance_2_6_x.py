@@ -43,7 +43,7 @@ def solan_puppet_count():
 ##					print 'NO SHOT', t, t.seqname
 ##				elif t.shots[0].code[:6] != t.seqname:
 ##					print 'FUCK',t, t.seqname
-##				else:	
+##				else:
 ##					print '%s.seqname=%s' % (t, t.shots[0].seqname)
 ##		elif t.seqname != t.sequence.code:
 ##			print t, t.seqname, t.sequence
@@ -63,3 +63,85 @@ def solan_puppet_count():
 ##if __name__=='__main__':
 ##	take_seqname('solan2')
 ##	print 'boo'
+
+
+
+def check_assetpaths(projectname, asset_ids=None, commit=True, events=False):
+	qshot.sql.events.NO_EVENTS2 = not events
+
+	if asset_ids:
+		assets = m.Asset.find(m.Asset.projectname==projectname,
+		                      m.Asset.id.in_(asset_ids),
+		                      order_by=[m.Asset.type, m.Asset.code])
+	else:
+		assets = m.Asset.find(m.Asset.projectname==projectname,
+		                  order_by=[m.Asset.type, m.Asset.code])
+
+	ass_by_code = dict((a.code, a) for a in assets)
+	MISS = []
+	PATHS = []
+	#prinxt '\n'.join([a.path_root for a in assets if a.path_root])
+
+	for ass in assets:
+		assname = ass.code
+		if assname.endswith('_props'):
+			continue
+		if 'EXTW' in assname:
+			ass
+		# get template path
+		from qshot.projectpaths.resolve_path import expand_basepath
+		default_root = expand_basepath(ass.project.path_root, ass.path_root)
+		default_ref  = ass.ppaths().ref
+
+		meta = ass.path_meta
+
+		if not ass.path_root and default_root and default_root.exists():
+			ass.path_root = default_root
+			#prinxt 'DEFAULT ROOT', ass.path_root
+			meta['root_exists'] = True
+			path_root = default_root
+		elif ass.path_root:
+			ass.path_root = ass.path_root.replace('\\','/')
+			path_root = expand_basepath(ass.project.path_root, ass.path_root)
+			meta['root_exists'] = Path(path_root).exists()
+		else:
+			path_root = ''
+
+
+		#if ass.path_root and ass.path_ref:
+		#	ass.path_ref = ass.path_ref.replace('\\','/')
+		#	ass.path_ref = ass.path_ref.replace(ass.path_root+'/', '')
+		#	ass.path_ref = ass.path_ref.replace(ass.path_root, '')
+
+		if not ass.path_ref and default_ref and Path(path_root, default_ref).exists():
+			ass.path_ref = default_ref
+			meta['ref_exists'] = True
+		elif ass.path_ref:
+			meta['ref_exists'] = Path(ass.path_root, ass.path_ref).exists()
+
+		ass._path_meta = str(meta)
+
+
+##	for ass in assets:
+##		isinstance(ass, m.Asset)
+##		if ass.code.endswith('_props'):
+##			daddy = ass.code.replace('_props', '')
+##			daddy = ass_by_code[daddy]
+##			daddy_root = daddy.ppaths().root
+##
+##			if daddy_root.exists():
+##				meta['root_exists'] = True
+##
+##			ass._path_meta = str(meta)
+
+##	for ass in assets:
+##		if ass.path_meta['root_exists'] is False:
+##			prinxt 'MISS ROOT', ass.code, ass.path_root
+##		if ass.path_meta['ref_exists'] is False:
+##			prinxt 'MISS REF ',ass.code, ass.path_ref
+	if commit:
+		ass.commit()
+	qshot.sql.events.NO_EVENTS2 = False
+
+if __name__=='__main__':
+	check_assetpaths('knerten4', [7076])
