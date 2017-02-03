@@ -14,7 +14,8 @@ import qshot.entities.prettydate as prdate
 import qshot.gui.tagEditor2 as tagEditor
 import qshot.gui.titsEditor as titsEditor
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
-import qshot.gui.columns.path_column as path_column
+import qshot.gui.columns.editorial_columns as editorial_columns
+import qshot.gui.columns.path_columns as path_columns
 from qshot.qt.color import Color2
 from qshot.configg.gui import look
 import qshot.entities.qgrid_cells as qgrid_cells
@@ -92,10 +93,10 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'columnGroup': 'Editorial'}),
 		    ('seconds',       'Seconds',   'str',      False,   {'hidden': True,
 		                                                         'align': 'right',
-		                                                         'cellClass': qgrid.SecondsCell,
+		                                                         'cellClass': editorial_columns.SecondsCell,
 		                                                         'columnGroup': 'Editorial'}),
-		    ('edit_summary',  'Edit Summary','str',    False,  {'cellClass': qgrid.EditSummaryCell,
-		                                                        'cellDelegateClass': qgrid.EditSummaryDelegate,
+		    ('edit_summary',  'Edit Summary','str',    False,  {'cellClass': editorial_columns.EditSummaryCell,
+		                                                        'cellDelegateClass': editorial_columns.EditSummaryDelegate,
 		                                                        'hidden': not K4,
 		                                                        'columnGroup': 'Editorial'}),
 
@@ -105,8 +106,10 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('cut_out',       '',           'int',     True,    {'hidden': not _MAYA,
 		                                                         'cellClass': qgrid.IntCell,
 		                                                         'columnGroup': 'Editorial'}),
-		    qgrid.TimeCodeColumn('cut_in_tc',   editable=False, columnGroup='Editorial', hidden=not _MAYA),
-		    qgrid.TimeCodeColumn('cut_out_tc',  editable=False, columnGroup='Editorial', hidden=not _MAYA),
+		    editorial_columns.TimeCodeColumn('cut_in_tc',   editable=False,
+		                                     columnGroup='Editorial', hidden=not _MAYA),
+		    editorial_columns.TimeCodeColumn('cut_out_tc',  editable=False,
+		                                     columnGroup='Editorial', hidden=not _MAYA),
 
 		    ('edit_in',       '',           'int',     True,    {'hidden': not _MAYA,
 		                                                         'cellClass': qgrid.IntCell,
@@ -114,8 +117,10 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('edit_out',      '',           'int',     True,    {'hidden': not _MAYA,
 		                                                         'cellClass': qgrid.IntCell,
 		                                                         'columnGroup': 'Editorial'}),
-		    qgrid.TimeCodeColumn('edit_in_tc',  editable=False, columnGroup='Editorial', hidden=not _MAYA),
-		    qgrid.TimeCodeColumn('edit_out_tc', editable=False, columnGroup='Editorial', hidden=not _MAYA),
+		    editorial_columns.TimeCodeColumn('edit_in_tc',  editable=False,
+		                                     columnGroup='Editorial', hidden=not _MAYA),
+		    editorial_columns.TimeCodeColumn('edit_out_tc', editable=False,
+		                                     columnGroup='Editorial', hidden=not _MAYA),
 
 		    ('play_in',       'Play In',   'int',      True,    {'align': 'right',
 		                                                         'cellClass': qgrid.HideZeroCell,
@@ -136,7 +141,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('splitscreen',   '',              'str',  True,    {'hidden': True,
 		                                                         'private': not SOLAN2,
 		                                                         'columnGroup': 'Editorial'}),
-		    path_column.PathColumn('audio', columnGroup='Editorial', hidden=True),
+		    path_columns.PathColumn('audio', columnGroup='Editorial', hidden=True),
 ##		    ('audio',         '',         'str',       True,    {'wordwrap': 1,
 ##		                                                         'hidden':True,
 ##		                                                         'showTooltip': True,
