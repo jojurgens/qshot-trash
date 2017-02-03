@@ -73,9 +73,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.makeAction("Open Cache Folder", lambda x: open_cachefile_parent(self),
 		                icon=qicons.filetypes.folder)
 
-		qth.makeAction(self, 'Search/Replace Paths',
-		               self.fixPaths,
-		               icon = qicons.filetypes.folder)
+##		qth.makeAction(self, 'Search/Replace Paths',
+##		               self.fixPaths,
+##		               icon = qicons.filetypes.folder)
 
 		self.addSeparator()
 

@@ -3,14 +3,44 @@ from qshot.qt import QtGui,QtCore,Qt
 import qshot.icons2 as qicons
 import qshot.projectpaths.fix_paths as fix_paths
 
-class FixAssetPathDialog(QtGui.QDialog):
-	signal_result = QtCore.Signal(list)
 
-	def __init__(self, parent, entity_type, get_entities_function):
+class ChangePathsAction(object):
+	def __init__(self, app, entity_type, column, getEntitiesFunction):
+		self.grid = app.page().GRID
+		self.entity_type = entity_type
+		self.column = column
+		self.getEntitiesFunction = getEntitiesFunction
+		self.widget = None
+
+	def showGui(self, parent):
+		if not self.widget:
+			self.widget = FixAssetPathDialog(parent, self.column,
+			                                 self.getEntitiesFunction)
+			self.widget.doIt.connect(self.apply)
+		self.widget.show()
+
+	def apply(self, operation, text1, text2):
+		func = fix_paths.fix_path
+		entities = self.getEntitiesFunction()
+		if operation=='remove':
+			result = func(self.entity_type, 'remove', self.column, entities, text1)
+		elif operation=='strip':
+			result = func(self.entity_type, 'split', self.column, entities, text1)
+		elif operation=='replace':
+			result = func(self.entity_type, 'replace', self.column, entities, text1, text2)
+
+		updates = dict((x['id'], x[self.column]) for x in result)
+		self.grid.inject_column(self.column, updates)
+
+
+class FixAssetPathDialog(QtGui.QDialog):
+	doIt = QtCore.Signal(str, str, str)
+
+	def __init__(self, parent, column, getEntitiesFunction):
 		super(FixAssetPathDialog, self).__init__(parent)
 		self.DICT = self.__dict__
-		self._entity_type = entity_type
-		self._get_entities_function = get_entities_function
+		#self._getEntitiesFunction = getEntitiesFunction
+		#self._column = getEntitiesFunction
 
 		import qshot.ui.filepath_replace_ui as ui
 		self.gui = ui.Ui_Dialog()
@@ -20,47 +50,15 @@ class FixAssetPathDialog(QtGui.QDialog):
 		self.setWindowIcon(qicons.filetypes.folder.QIcon)
 
 	def accept(self):
-		func = fix_paths.fix_path
-		entities = self._get_entities_function()
-		column = {'Asset': 'path_root',
-			      'Assetfile': 'path_origin'}[self._entity_type]
-		if not entities:
-			QtGui.QMessageBox.warning(self, 'Dude...',
-			                          'Nothing selected', QtGui.QMessageBox.Ok)
-			return
-		updates = None
 		if self.gui.w_operation_remove.isChecked():
-			text = self.gui.w_remove.text()
-			updates = func(self._entity_type, 'remove', column, entities, text)
+			self.doIt.emit('remove', self.gui.w_remove.text(), '')
 		elif self.gui.w_operation_strip.isChecked():
-			text = self.gui.w_strip.text()
-			updates = func(self._entity_type, 'split', column, entities, text)
-		if updates:
-			self.signal_result.emit(updates)
-		#super(FixAssetPathDialog, self).accept()
+			self.doIt.emit('strip', self.gui.w_strip.text(), '')
+		else:
+			self.doIt.emit('replace',
+			               self.gui.w_search.text(),
+			               self.gui.w_replace.text())
 
-
-
-def fixPaths_guiCommand(parent, entity_type, entities):
-	#if not hasattr(parent, 'fixFilePathWidget'):
-	def getSelected():
-		return [x.sourcedata for x in parent.parent().getSelected()]
-
-	parent.fixFilePathWidget = FixAssetPathDialog(parent, entity_type,
-	                                              get_entities_function=getSelected)
-	parent.fixFilePathWidget.show()
-	parent.fixFilePathWidget.signal_result.connect(
-	    lambda updates: on_made_path_changes(entity_type, parent, entities, updates))
-
-
-def on_made_path_changes(entity_type, parent, entities, updates):
-	column = {'Asset': 'path_root',
-	          'Assetfile': 'path_origin'}[entity_type]
-
-	app = qshot._get_app_from_parent(parent)
-	grid = app.page().GRID
-	updates2 = dict((x['id'], x[column]) for x in updates)
-	grid.inject_column(column, updates2)
 
 
 def show_missing_file_warning(parent, path, what='File', showing_cache=True, title=''):

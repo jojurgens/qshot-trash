@@ -249,7 +249,7 @@ class FrameLessWindow(MainWindow):
 			self._isResizing = click_is_within_resize_area(event)
 
 			self.startResize = self.width(), self.height()
-			self.initialNigger = self.width()-event.x(), self.height()-event.y()
+			self.initialSize = self.width()-event.x(), self.height()-event.y()
 			self.isResizeing = click_is_within_resize_area(event)
 			#event.x(), event.y()
 			print 'MainWindow.press', event.x(), event.y()
@@ -280,27 +280,27 @@ class FrameLessWindow(MainWindow):
 			                   'previousSize: %s\n')\
 			                   % (event.globalX(), event.globalY(),
 			                      self.startResize[0], self.startResize[1],
-			                      self.initialNigger[0], self.initialNigger[1],
+			                      self.initialSize[0], self.initialSize[1],
 			                      x,y,width,height, resizeWidth, resizeHeight, self._previousSize
 			                  )
 			newWidth = width
 			newHeight = height
 
-			widthChange = x - self.initialNigger[0]
+			widthChange = x - self.initialSize[0]
 			#prinxt 'is:',x, 'was:', self.startResize[0], 'change:', widthChange, 'full:',self._previousSize[0]
-			#prinxt widthChange, self.initialNigger
+			#prinxt widthChange, self.initialSize
 
 			if resizeWidth:
 				if x < self._previousSize[0]:
-					newWidth = newWidth - (self._previousSize[0]-x) + self.initialNigger[0]
+					newWidth = newWidth - (self._previousSize[0]-x) + self.initialSize[0]
 				elif x > self._previousSize[0]:
-					newWidth = newWidth + (x-self._previousSize[0]) + self.initialNigger[0]
+					newWidth = newWidth + (x-self._previousSize[0]) + self.initialSize[0]
 
 			if resizeHeight:
 				if x < self._previousSize[1]:
-					newHeight = newHeight - (self._previousSize[1]-y) + self.initialNigger[1]
+					newHeight = newHeight - (self._previousSize[1]-y) + self.initialSize[1]
 				elif x > self._previousSize[1]:
-					newHeight = newHeight + (y-self._previousSize[1]) + self.initialNigger[1]
+					newHeight = newHeight + (y-self._previousSize[1]) + self.initialSize[1]
 			self.resize(newWidth, newHeight)
 
 			if TOOLTIP:

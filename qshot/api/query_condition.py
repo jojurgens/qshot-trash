@@ -888,6 +888,7 @@ def _m2m_query_hack(filters, project_id, previous_result=None):
 					        'GROUP BY Shot.id ORDER BY Shot.code')\
 				    .format(project_id = project_id,
 				            asset_id = entry['id'])
+
 			result = execute(shot_query)
 
 ##			print 'ASS QUERY', round(time.time()-tm, 3)

@@ -54,7 +54,7 @@ def submit_denoise(take, paths, exposure=1, default_args=None, five_k=False):
 		cmd = str((r'"%(nuke_exe)s" -t -x '
 	           '-- "%(nukefile)s"  '
 	           'QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP') % locals())
-		jobname = str('hakke: denoise %s_x%s (nuke, %s)' % (take['code'],exposure, qshot.USERNAME))
+		jobname = str('solan3: denoise %s_x%s (nuke, %s)' % (take['code'],exposure, USERNAME))
 
 		chunks = 1
 		if len(framerange)==1:
@@ -132,7 +132,7 @@ def submit_movie(take_name, exr_path, movie_path, audio, audio_offset,
 	print 'rvio command:\n%s\n' % rvio_command
 	Path(movie_path).parent.mkdir()
 
-	jobname = str('hakke: denoise %s_x%s (rvio, %s)' % (take_name, exposure, qshot.USERNAME))
+	jobname = str('solan3: denoise %s_x%s (rvio, %s)' % (take_name, exposure, USERNAME))
 
 	args = {
 	    'name':           jobname,
@@ -324,7 +324,7 @@ def submit(take, nuke=True, rvio=True, qshot=True, exposures=None, five_k=False)
 
 			if qshot:
 				# SUBMIT QSHOT JOB
-				job_qshot = submit_qshot('hakkebakke', take['code'],
+				job_qshot = submit_qshot(take['projectname'], take['code'],
 			                             dependencies = nuke_job_id,
 			                             exposure = exposure,
 			                             renderargs = default_render_args,

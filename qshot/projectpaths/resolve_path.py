@@ -1,4 +1,5 @@
 import os
+import warnings
 from qshot import Path
 
 class ResolvePathError(Exception):
@@ -78,6 +79,9 @@ def resolve_path(what, path=''):
 ##	return api_base.resolve(entity_type, code_or_id, project)
 
 def _normpath(path):
+	# todo: UNC paths
+	if not path:
+		return path
 	path = str(os.path.normpath(path))
 	if path=='.':
 		path = ''
@@ -85,6 +89,30 @@ def _normpath(path):
 	if path.endswith('/'):
 		path = path[:-1]
 	return path
+
+
+def expand_basepath(project_root, base, entity_root=''):
+	# todo: Fix on Linux, and with UNC paths
+	project_root = _normpath(project_root)
+	base         = _normpath(base)
+	entity_root  = _normpath(entity_root)
+
+	if base and ':/' in base:
+		return base
+	if entity_root and ':/' in entity_root:
+		return entity_root + '/' + base
+	if project_root and base:
+		return project_root + '/' + base
+	return base
+
+if __name__=='__main__':
+	assert 'c:/prj/foo/bar' == expand_basepath('c:/prj', 'foo/bar')
+	assert 'x:/prj/foo/bar' == expand_basepath('c:/prj', 'x:/prj/foo/bar')
+	assert 'x:/prj/foo/bar' == expand_basepath('c:/prj', 'x:/prj/foo/bar', 'k:/prj')
+	assert 'k:/prj/foo/bar' == expand_basepath('c:/prj', 'foo/bar', 'k:/prj')
+	assert 'foo/bar' == expand_basepath('', 'foo/bar')
+
+
 
 def project(path, projectdir=''):
 	"""Extracts the projectname from a path. Note that this will maintain the
@@ -107,6 +135,7 @@ def project(path, projectdir=''):
 	"""
 
 	# TODO: Support unc paths and qarchive/R: paths
+	# TODO: Support PROJECTDIR env variable that is passed to Maya?
 	# As a last resort, maybe analyze the contents of each folder to figure
 	# out which one is the project folder
 	if 'test_projects/qshot_test_project' in path.replace('\\','/'):
@@ -148,6 +177,7 @@ def split_project(path, projectdir=''):
 	"""
 	if path.startswith('S:/pipeline/test_projects/'):
 		return 'S:/pipeline/test_projects/qshot_test_project', path.split('qshot_test_project/')[1]
+
 	path, projectdir = _normpath(path), _normpath(projectdir)
 	if projectdir and projectdir not in path:
 		if ':' in path:

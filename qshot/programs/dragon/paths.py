@@ -371,11 +371,16 @@ def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 	takedir = Path(takedir).fslash
 	x['local_shoot'], x['hostname'] = False, ''
 
-	if 'qshot_unittests' in takedir.lower():
-		basedir = takedir.splitroot()[1]
-	elif takedir.lower().startswith('c:/qvisten'): # symlink hack
-		basedir = Path(takedir[2:])
-	elif takedir.isunc():
+	# Here's a new bug on solan3/qshot 2.6.6 - we're getting the feed folder as
+	# argument.
+	if takedir.endswith('feed'):
+		takedir = takedir.parent
+
+##	if 'qshot_unittests' in takedir.lower():
+##		basedir = takedir.splitroot()[1]
+##	elif takedir.lower().startswith('c:/qvisten'): # symlink hack
+##		basedir = Path(takedir[2:])
+	if takedir.isunc():
 		# unc path
 		basedir = Path(('/qvisten/' + takedir.splitroot()[1]).replace('//','/'))
 		x['hostname'] = takedir.bslash[2:].split('\\')[0]

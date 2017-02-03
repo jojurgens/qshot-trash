@@ -961,10 +961,9 @@ def _setupRestartWarning(window):
 			while 1:
 				window._version_check = window.getVersion()
 				if window._version_check and window._version_check != window._version_on_startup:
-					print "FUCKADIDDLEBOOM"
 					window.showUpdateWarning.emit()
 					break
-				time.sleep(600)
+				time.sleep(1)
 	# --------------------------------------------------------------------------
 	def showUpdateMessage():
 		if hasattr(window, 'RESTARTWARNING_SHOWN'):
@@ -975,6 +974,10 @@ def _setupRestartWarning(window):
 		gui.restartWarningWidget.show()
 		gui.restartButton.clicked.connect(lambda *x: window.restart())
 		gui.restartDismissButton.clicked.connect(lambda *x: gui.restartWarningWidget.hide())
+
+		QtGui.QMessageBox.warning(window, 'Restart',
+		                          'Qshot has been updated. Please restart as soon as possible.',
+		                          QtGui.QMessageBox.Ok)
 	# --------------------------------------------------------------------------
 
 	# disable VersionCheckThread until tomorrow

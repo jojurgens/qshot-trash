@@ -78,17 +78,18 @@ def afterTagsChanged(view, value):
 	view.topLevelWidget().current_page().sidebar.boxes['tags'].load()
 
 
-
-class AssetPathCell(qgrid_data.Cell):
+import qshot.entities.qgrid as qgrid_entities
+class AssetPathCell(qgrid_entities.PathCell):
 
 	def setCellData(self):
-		tm = time.time()
-		super(AssetPathCell, self).setCellData()
+		super(AssetPathCell, self).set_data()
+		#tm = time.time()
+		#super(AssetPathCell, self).setCellData()
 		self.setTextColor()
-		self._cellTime = time.time()-tm
+		#self._cellTime = time.time()-tm
 
 	def setTextColor(self):
-		meta = self._rowSourceData.path_meta
+		meta = self._rowSourceData['path_meta']
 		if not meta:
 			return
 		code = self._columnConfig.code
@@ -108,11 +109,12 @@ class AssetPathCell(qgrid_data.Cell):
 			self.value_display = '<font color=grey>%s</font>' % self.value_display
 
 
-class AssetPathMenu(qshot.gui.menus.ViewContextMenu):
+class AssetPathMenu(qgrid_entities.PathContextMenu):
 	def add_items(self):
 		super(AssetPathMenu, self).add_items()
 		#self.__debug('')
 		data = self.first.sourcedata
+
 
 
 class AssetCell(qgrid_data.Cell):
@@ -138,6 +140,8 @@ class AssetCell(qgrid_data.Cell):
 
 		self.value_display = text
 		self.value_sort = self.value or 'zzzzzz'
+
+
 
 class ColumnConfig(qgrid_columns.ColumnConfig2):
 	_insert_tasks_after_column = 'path_root'
@@ -232,9 +236,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                           'html':True,
 		                                                           'cellContextMenu': AssetPathMenu,
 		                                                           'cellClass': AssetPathCell}),
+
 			('path_ref',      'Master File', 'str',        True,  {'wordwrap': True,
 		                                                           'html':True,
-		                                                           'cellContextMenu': AssetPathMenu,
+		                                                           'isFileName': True,
+		                                                           #'cellContextMenu': AssetPathMenu,
 		                                                           'cellClass': AssetPathCell}),
 			('url',           'Web Page',    'str',        True,  {'wordwrap': True,
 		                                                           'html':True,

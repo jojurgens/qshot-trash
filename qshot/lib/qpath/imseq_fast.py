@@ -336,8 +336,8 @@ def extract_sequences(files,
 	if not files:
 		return []
 	"""
-	# remove '+4+300' files created by stupid ImageMagick
-	_goddamn_bugfix(files)
+	# remove '+4+300' files created by ImageMagick
+	_remove_imagemagick_trash(files)
 
 	if exclude_filetypes and not isinstance(exclude_filetypes, (list, tuple)):
 		raise TypeError('exclude_filetypes must be list')
@@ -347,7 +347,6 @@ def extract_sequences(files,
 ##	exclude_filetypes.extend(['.db', '.rv', '.nk', '.tmp', '+4+300'])
 
 	assert isinstance(files, (list, tuple))
-
 
 	# Only include files that are of type defined in FILETYPES_IMAGE
 	# These are defined in qpath and are currently:
@@ -362,65 +361,84 @@ def extract_sequences(files,
 		if any([f.name.lower().endswith(x.lower()) for x in FILETYPES_IMAGE]):
 			image_files.append(f)
 
+	# Split all filepaths at framenumber, then organise them in a dict keyed by
+	# the path without frame number. For example:
+	# {'/movie/shot/frame.#.exr': [...],
+	#  '/movie/shot/frame.#.jpg': [...]}
 	seqs = {}
-	for f in image_files:
+	for f in image_files: #split path by base, framenumber and extension
 		base, num, ext = pathstr.splitnum(f.path)
 		if not base:
 			continue
-		# name is file path with # as placeholder for frame number
-		name = '%s#%s' % (base, ext)
-		seqs.setdefault(name, [])
-		if return_split:
-			seqs[name].append(f)
-		seqs[name].append(f)
 
+		# dict key is file path with # as placeholder for frame number
+		key = '%s#%s' % (base, ext)
+		seqs.setdefault(key, [])
+		if return_split:
+			seqs[key].append(f)
+		seqs[key].append(f)
+
+	# Check length of each sequence of files and return those that meet the
+	# minimum_length requirement
 	imseqs = []
 	for seq in seqs.values():
 		if len(seq) >= minimum_length:
 			imseq = Imseq(seq)
 			imseqs.append(imseq)
 
-	return sorted(imseqs, key=lambda x: x.path)
+	return sorted(imseqs, key=lambda x: x.path.lower())
+
 
 def extract_path_root_base(filepath):
-	# todo: site specific
-	# get_project_roots() - all possible roots (backup drives etc)
-	# QVISTEN HACK
-	# oh Christ, you amateur. Dont change this all of a sudden - (G:/)
-	PROJECT_ROOTS = [qenv.getenv('FEATURE'),
-                     qenv.getenv('COMMERCIAL'),
-	                 'S:/pipeline/qshot_test_projects',
-	                 'R']
-
-	# qfile01 hack. merge this with project_template
-
-
-##		# Oh fuck me, how ugly. Gotta do the server hing here as well
-##		# base path is folder path starting at project level
-##		# for example x:/commercials/myProject/... > myProject/...
-
 	base, num, ext = pathstr.splitnum(filepath, '%')
 	path_full = ''.join([base, num, ext])
 
-	if path_full.startswith('D:/feature'):
-		path_full = path_full.replace('D:/feature','N:')
-
-	path_root, path_base = '',''#Path(path_full).splitroot()
-	for r in PROJECT_ROOTS:
-		if path_full.startswith(r+'/'):
-			path_base = path_full.replace(r+'/','').replace(r+'\\','')
-			path_root = r
-
-	# QVISTEN HACK
-	# you idiot, this won't work with the stop motion drive (G)
-	path_root = path_root.replace('D:/feature','N:').replace('C:/qvisten/N','N:')
-	path_full = path_full.replace('D:/feature','N:').replace('C:/qvisten/N','N:')
-
+	import qshot.projectpaths.resolve_path as resolve
+	path_root, path_base = resolve.split_project(path_full)
 	return {
 	    'path_root': path_root,
 	    'path_base': path_base,
-	    'path_full': path_full
+	    'path_full': resolve._normpath(path_full)
 	}
+##	# todo: site specific
+##	# get_project_roots() - all possible roots (backup drives etc)
+##	# QVISTEN HACK
+##	# oh Christ, you amateur. Dont change this all of a sudden - (G:/)
+##	PROJECT_ROOTS = [qenv.getenv('FEATURE'),
+##                     qenv.getenv('COMMERCIAL'),
+##	                 'S:/pipeline/qshot_test_projects',
+##	                 'R']
+##
+##	# QVISTEN HACKERY...
+##	# qfile01 hack. merge this with project_template
+##
+##	# Not sure what the following is for - probably a hack to let us scan files directly on  the server. Which is a waste of time because Python runs too slowly on it in any case - I think.
+##	##	Oh, how ugly. Gotta do the server thing here as well
+##	##	base path is folder path starting at project level
+##	##	for example x:/commercials/myProject/... > myProject/...
+##
+##	base, num, ext = pathstr.splitnum(filepath, '%')
+##	path_full = ''.join([base, num, ext])
+##
+####	if path_full.startswith('D:/feature'):
+####		path_full = path_full.replace('D:/feature','N:')
+##
+##	path_root, path_base = '',''#Path(path_full).splitroot()
+##	for r in PROJECT_ROOTS:
+##		if path_full.startswith(r+'/'):
+##			path_base = path_full.replace(r+'/','').replace(r+'\\','')
+##			path_root = r
+##
+##	# QVISTEN HACK
+##	# you idiot, this won't work with the stop motion drive (G)
+####	path_root = path_root.replace('D:/feature','N:').replace('C:/qvisten/N','N:')
+####	path_full = path_full.replace('D:/feature','N:').replace('C:/qvisten/N','N:')
+##
+##	return {
+##	    'path_root': path_root,
+##	    'path_base': path_base,
+##	    'path_full': path_full
+##	}
 
 def get_code_from_filepath(projectname, step, shotname, filepath, **kwargs):
 	filepath = Path(filepath)
@@ -450,7 +468,7 @@ def get_code_from_filepath(projectname, step, shotname, filepath, **kwargs):
 	return code
 
 
-def _goddamn_bugfix(files):
+def _remove_imagemagick_trash(files):
 	for f in files:
 		if f.name.endswith('+4+300'):
 			try:
