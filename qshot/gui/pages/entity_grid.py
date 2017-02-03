@@ -83,7 +83,7 @@ class Grid(entity_grid_inject.GridInject,
 				print '3831 columnconfig_module.ColumnConfig argument error'
 				columnconfig = columnconfig_module.ColumnConfig(
 					                                  projectname=self.projectname,
-					                                  junior=self.gridConfig.get('junior', False))
+				                                      gridConfig=self.gridConfig)
 
 		self.CONTROLLER = qshot.qgrid.controller.Controller(
 			                    name = '%s/%s' % (self._name, self.projectname),

@@ -10,7 +10,7 @@ import qshot.entities.qgrid as qgrid
 import qshot.gui.tagEditor2 as tagEditor2
 from qshot.entities.task.page.task_summary import TaskSummaryColumn
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
-import qshot.gui.columns.path_column as path_column
+import qshot.gui.columns.path_columns as path_columns
 from qshot.configg.gui import COLORS
 
 IS_DEV = False
@@ -190,14 +190,14 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		_columns_config.extend([
 		    ('path_root',     'Root Folder', 'str',        True,  {'wordwrap': True,
 		                                                           'html':True,
-		                                                           'cellContextMenu': path_column.AssetPathMenu,
-		                                                           'cellClass': path_column.AssetPathCell}),
+		                                                           'cellContextMenu': path_columns.AssetPathMenu,
+		                                                           'cellClass': path_columns.AssetPathCell}),
 
 			('path_ref',      'Master File', 'str',        True,  {'wordwrap': True,
 		                                                           'html':True,
 		                                                           'isFileName': True,
 		                                                           #'cellContextMenu': AssetPathMenu,
-		                                                           'cellClass': path_column.AssetPathCell}),
+		                                                           'cellClass': path_columns.AssetPathCell}),
 			('url',           'Web Page',    'str',        True,  {'wordwrap': True,
 		                                                           'html':True,
 		                                                           'hidden':True}),

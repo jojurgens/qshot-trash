@@ -1,5 +1,5 @@
-2.6.6
-2.6.6b
+2.6.7
+2.6.7
 doc:2.6
 released:2016-02-01
 
@@ -46,7 +46,7 @@ released:2016-02-01
   - columnsMoved doGroupColSummary from shame to compat
   - QTreeView collapsed/expanded - compat.grid_onCollapse()
   - Total refactor of grouping config; only use list of dicts
-  - Moved grid drag/drop methods to _compat/qgrid_dragdrop.py; 
+  - Moved grid drag/drop methods to _compat/qgrid_dragdrop.py;
     moved _compat.py to _compat/__init__.py
   - Model sort - avoid errors when sort value is int
 
@@ -91,7 +91,7 @@ released:2016-02-01
   - Cleanup/refactor export_audio() for Solan 3
   - Solan3 xsheet export seems to work
   - Update paths for Solan 3
-  - new get_db_audio2() - takes dragon paths as argument and exports to seq 
+  - new get_db_audio2() - takes dragon paths as argument and exports to seq
     folder, not editorial
 
 * Solan 3 gui*
