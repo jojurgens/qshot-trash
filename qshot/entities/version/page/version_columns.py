@@ -8,6 +8,7 @@ from qshot.gui.datatypes.thumbnail import FilmStripColumn
 from qshot.entities.version.page.version_cell import VersionErrorsColumn, EntityCell, VersionMasterDelegate
 import qshot.entities.version.page.version_cell as version_cell
 import qshot.entities.version.page.version_cell as version_cell2
+import qshot.gui.columns.editorial_columns as editorial_columns
 import qshot.qgrid2.delegates as qgrid_delegates
 from qshot.qt.color import Color2
 import qshot.configg.layers as cnf_layers
@@ -105,8 +106,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 
 		    ('source_in',       '',              'int',     True,    {'cellClass': qgrid_entities.IntCell, 'columnGroup': 'Editorial'}),
 		    ('source_out',      '',              'int',     True,    {'cellClass': qgrid_entities.IntCell, 'columnGroup': 'Editorial'}),
-		    qgrid_entities.TimeCodeColumn('source_in_tc',  editable=False, hidden=True, columnGroup = 'Editorial'),
-		    qgrid_entities.TimeCodeColumn('source_out_tc', editable=False, hidden=True, columnGroup = 'Editorial'),
+		    editorial_columns.TimeCodeColumn('source_in_tc',  editable=False, hidden=True, columnGroup = 'Editorial'),
+		    editorial_columns.TimeCodeColumn('source_out_tc', editable=False, hidden=True, columnGroup = 'Editorial'),
 
 
 		    ('length',          '',                'int',    False,    {'hidden': True,

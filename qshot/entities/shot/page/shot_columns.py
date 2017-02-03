@@ -15,6 +15,7 @@ import qshot.entities.qgrid_cells as qgrid_cells
 import qshot.entities.prettydate as prdate
 import qshot.gui.tagEditor2 as tagEditor
 import qshot.gui.titsEditor as titsEditor
+import qshot.gui.columns.editorial_columns as editorial_columns
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 from qshot.qt.color import Color2
 from qshot.configg.gui import look
@@ -102,10 +103,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                     'columnGroup': 'Editorial'}),
 		    ('seconds',     'Seconds',      'str',  False,   {'hidden': True,
 		                                                      'align': 'right',
-		                                                      'cellClass': qgrid_entities.SecondsCell,
+		                                                      'cellClass': editorial_columns.SecondsCell,
 		                                                      'columnGroup': 'Editorial'}),
 
-		    qgrid_entities.EditSummaryColumn(columnGroup='Editorial', hidden=not _MAYA),
+		    editorial_columns.EditSummaryColumn(columnGroup='Editorial', hidden=not _MAYA),
 
 		    ('cut_in',      '',             'int',  True,   {'hidden': not _MAYA,
 		                                                     'cellClass': qgrid_entities.IntCell,
@@ -113,8 +114,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ('cut_out',     '',             'int',  True,   {'hidden': not _MAYA,
 		                                                     'cellClass': qgrid_entities.IntCell,
 		                                                     'columnGroup': 'Editorial'}),
-		    qgrid_entities.TimeCodeColumn('cut_in_tc',   editable=False, columnGroup='Editorial', hidden=not _MAYA),
-		    qgrid_entities.TimeCodeColumn('cut_out_tc',  editable=False, columnGroup='Editorial', hidden=not _MAYA),
+		    editorial_columns.TimeCodeColumn('cut_in_tc',   editable=False, columnGroup='Editorial', hidden=not _MAYA),
+		    editorial_columns.TimeCodeColumn('cut_out_tc',  editable=False, columnGroup='Editorial', hidden=not _MAYA),
 
 		    ('edit_in',     '',             'int',  True,   {'hidden': not _MAYA,
 		                                                     'cellClass': qgrid_entities.IntCell,
@@ -122,8 +123,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ('edit_out',    '',             'int',  True,   {'hidden': not _MAYA,
 		                                                     'cellClass': qgrid_entities.IntCell,
 		                                                     'columnGroup': 'Editorial'}),
-		    qgrid_entities.TimeCodeColumn('edit_in_tc',  editable=False, columnGroup='Editorial', hidden=not _MAYA),
-		    qgrid_entities.TimeCodeColumn('edit_out_tc', editable=False, columnGroup='Editorial', hidden=not _MAYA),
+		    editorial_columns.TimeCodeColumn('edit_in_tc',  editable=False, columnGroup='Editorial', hidden=not _MAYA),
+		    editorial_columns.TimeCodeColumn('edit_out_tc', editable=False, columnGroup='Editorial', hidden=not _MAYA),
 
 		    ('play_in',     'Play In',      'int',   True,  {'align': 'right',
 		                                                     'cellClass': qgrid_entities.HideZeroCell,
@@ -157,7 +158,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ('splitscreen',       '',       'str',  True,    {'hidden': True,
 		                                                      'private': not SOLAN2,
 		                                                      'columnGroup': 'Editorial'}),
-		    qgrid.PathColumn('audio', columnGroup='Editorial', hidden=True),
+		    qgrid_entities.PathColumn('audio', columnGroup='Editorial', hidden=True),
 ##		    ('audio',         '',         'str',       True,    {'wordwrap': 1,
 ##		                                                         'hidden':True,
 ##		                                                         'showTooltip': True,
