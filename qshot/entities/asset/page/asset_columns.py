@@ -10,6 +10,7 @@ import qshot.entities.qgrid as qgrid
 import qshot.gui.tagEditor2 as tagEditor2
 from qshot.entities.task.page.task_summary import TaskSummaryColumn
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
+import qshot.gui.columns.path_column as path_column
 from qshot.configg.gui import COLORS
 
 IS_DEV = False
@@ -67,70 +68,6 @@ def invalidate_asset_techniques_cache(value):
 
 def afterTagsChanged(view, value):
 	view.topLevelWidget().current_page().sidebar.boxes['tags'].load()
-
-
-import qshot.entities.qgrid as qgrid_entities
-class AssetPathCell(qgrid_entities.PathCell):
-
-	def set_data(self):
-		super(AssetPathCell, self).set_data()
-		#tm = time.time()
-		#super(AssetPathCell, self).setCellData()
-		self.setTextColor()
-		#self._cellTime = time.time()-tm
-
-	def setTextColor(self):
-		meta = self._rowSourceData['path_meta']
-		if not meta:
-			return
-		code = self._columnConfig.code
-		color = ''
-		if code=='path_root':
-			if meta['root_exists'] is False:
-				color = 'red'
-			elif meta['root_exists'] is None:
-				color = 'grey'
-
-		elif code=='path_ref':
-			if meta['ref_exists'] is False:
-				color = 'red'
-			elif meta['ref_exists'] is None:
-				color = 'grey'
-		if color:
-			self.value_display = '<font color=grey>%s</font>' % self.value_display
-
-
-class AssetPathMenu(qgrid_entities.PathContextMenu):
-	def add_items(self):
-		super(AssetPathMenu, self).add_items()
-		#self.__debug('')
-		data = self.first.sourcedata
-
-
-
-class AssetCell(qshot.qgrid.data.Cell):
-	# almost identical to titsEditor.Cell
-
-	def set_data(self):
-		self.value = self._rowSourceData.get(self._columnConfig.code) or ''
-		names = []
-		text = self.value
-		asstype = self._rowSourceData['type'].lower()
-		if asstype == 'char':
-			text = '<font color=%s>%s</font>' % (COLORS.asset.char, text)
-		elif 'morten' in asstype or 'bakery' in asstype:
-			text = '<font color=%s>%s</font>' % (COLORS.asset.prop_morten, text)
-		elif 'bakery' in asstype:
-			text = '<font color=%s>%s</font>' % (COLORS.asset.prop_bakery, text)
-		elif asstype.startswith('prop'):
-			text = '<font color=%s>%s</font>' % (COLORS.asset.prop, text)
-		elif 'set' in asstype:
-			text = '<font color=%s>%s</font>' % (COLORS.asset.set, text)
-		else:
-			text = '<font color=lightgrey>%s</font>' % text
-
-		self.value_display = text
-		self.value_sort = self.value or 'zzzzzz'
 
 
 class ColumnConfig(qgrid_columns.ColumnConfig):
@@ -229,14 +166,14 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		_columns_config.extend([
 		    ('path_root',     'Root Folder', 'str',        True,  {'wordwrap': True,
 		                                                           'html':True,
-		                                                           'cellContextMenu': AssetPathMenu,
-		                                                           'cellClass': AssetPathCell}),
+		                                                           'cellContextMenu': path_column.AssetPathMenu,
+		                                                           'cellClass': path_column.AssetPathCell}),
 
 			('path_ref',      'Master File', 'str',        True,  {'wordwrap': True,
 		                                                           'html':True,
 		                                                           'isFileName': True,
 		                                                           #'cellContextMenu': AssetPathMenu,
-		                                                           'cellClass': AssetPathCell}),
+		                                                           'cellClass': path_column.AssetPathCell}),
 			('url',           'Web Page',    'str',        True,  {'wordwrap': True,
 		                                                           'html':True,
 		                                                           'hidden':True}),

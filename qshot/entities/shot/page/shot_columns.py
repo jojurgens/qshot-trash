@@ -14,6 +14,7 @@ import qshot.entities.prettydate as prdate
 import qshot.gui.tagEditor2 as tagEditor
 import qshot.gui.titsEditor as titsEditor
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
+import qshot.gui.columns.path_column as path_column
 from qshot.qt.color import Color2
 from qshot.configg.gui import look
 import qshot.entities.qgrid_cells as qgrid_cells
@@ -135,7 +136,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('splitscreen',   '',              'str',  True,    {'hidden': True,
 		                                                         'private': not SOLAN2,
 		                                                         'columnGroup': 'Editorial'}),
-		    qgrid.PathColumn('audio', columnGroup='Editorial', hidden=True),
+		    path_column.PathColumn('audio', columnGroup='Editorial', hidden=True),
 ##		    ('audio',         '',         'str',       True,    {'wordwrap': 1,
 ##		                                                         'hidden':True,
 ##		                                                         'showTooltip': True,
