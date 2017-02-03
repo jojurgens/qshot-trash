@@ -70,8 +70,32 @@ def afterTagsChanged(view, value):
 	view.topLevelWidget().current_page().sidebar.boxes['tags'].load()
 
 
-class ColumnConfig(qgrid_columns.ColumnConfig):
+class AssetCell(qshot.qgrid.data.Cell):
+	# almost identical to titsEditor.Cell
 
+	def set_data(self):
+		self.value = self._rowSourceData.get(self._columnConfig.code) or ''
+		names = []
+		text = self.value
+		asstype = self._rowSourceData['type'].lower()
+		if asstype == 'char':
+			text = '<font color=%s>%s</font>' % (COLORS.asset.char, text)
+		elif 'morten' in asstype or 'bakery' in asstype: # hackebakke
+			text = '<font color=%s>%s</font>' % (COLORS.asset.prop_morten, text)
+		elif 'bakery' in asstype: # hackebakke
+			text = '<font color=%s>%s</font>' % (COLORS.asset.prop_bakery, text)
+		elif asstype.startswith('prop'):
+			text = '<font color=%s>%s</font>' % (COLORS.asset.prop, text)
+		elif 'set' in asstype:
+			text = '<font color=%s>%s</font>' % (COLORS.asset.set, text)
+		else:
+			text = '<font color=lightgrey>%s</font>' % text
+
+		self.value_display = text
+		self.value_sort = self.value or 'zzzzzz'
+
+
+class ColumnConfig(qgrid_columns.ColumnConfig):
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		SM = projectname in ('hakkebakke','solan3')
 		SM_ODD = projectname in ('hakkebakke','odd','solan3')
