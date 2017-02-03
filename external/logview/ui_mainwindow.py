@@ -292,7 +292,6 @@ class EditorPanel(QtGui.QWidget):
 		mainLayout = QtGui.QVBoxLayout(self)
 		self.setLayout(mainLayout)
 		mainLayout.addLayout(toolbarLayout)
-		self.editorWidget = self.setupEditor()
 		mainLayout.addWidget(self.editor)
 
 	def setupEditor(self):
@@ -305,8 +304,18 @@ class EditorPanel(QtGui.QWidget):
 		from pyqode.core import panels
 		from pyqode.qt import QtWidgets
 
-		api.CodeEdit._DEFAULT_FONT = 'Courier'
-		editor = api.CodeEdit()
+		class CodeEditor(api.CodeEdit):
+			_DEFAULT_FONT = 'Courier'
+			def _init_settings(self):
+				""" Override _init_settings, in order to set _use_spaces_instead_of_tabs to False """
+				self._show_whitespaces = False
+				self._tab_length = 8
+				self._use_spaces_instead_of_tabs = True
+				self.setTabStopWidth(self._tab_length *
+						             self.fontMetrics().width(" "))
+				self._set_whitespaces_flags(self._show_whitespaces)
+
+		editor = CodeEditor(self)
 		editor.use_spaces_instead_of_tabs = False
 
 		# start the backend as soon as possible
@@ -321,13 +330,15 @@ class EditorPanel(QtGui.QWidget):
 		syntax.fold_detector = api.IndentFoldDetector()
 
 		editor.panels.append(panels.SearchAndReplacePanel(),
-			                 api.Panel.Position.BOTTOM)
+				             api.Panel.Position.BOTTOM)
 
 		editor.panels.append(panels.LineNumberPanel())
 		editor.panels.append(panels.FoldingPanel())
 
 		editor.DICT = editor.__dict__
 		return editor
+
+
 
 if __name__=='__main__':
 	import sys

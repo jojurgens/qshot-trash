@@ -83,8 +83,7 @@ class Grid(entity_grid_inject.GridInject):
 			columnClass = module.ColumnConfig
 		# this shit, man - classes is passing the module, not the class. Need to refactor
 		colConfig = columnClass(projectname=self.projectname,
-		                        gridConfig = self.gridConfig,
-		                        junior=self.gridConfig.get('junior', False))
+		                        gridConfig = self.gridConfig)
 
 		self.CONTROLLER = qgrid_controller.Controller(
 		                                name = '%s/%s' % (self._name, self.projectname),

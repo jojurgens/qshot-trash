@@ -76,7 +76,10 @@ $(document).ready(function() {
             $('.menu3').slideToggle("fast");
     });
     $('#showmenu4').click(function() {
-            $('.menu3').slideToggle("fast");
+            $('.menu4').slideToggle("fast");
+    });
+    $('#showmenu5').click(function() {
+            $('.menu5').slideToggle("fast");
     });
 });
 </script>
@@ -100,7 +103,7 @@ FISK FJERT KUK
 </div-->
 <br><br>
 
-<strong><font size="+4"><img src="images/logo.png" width="148" height="51"></font><font size="+1"> 2.6.6 beta</font></strong>
+<strong><font size="+4"><img src="images/logo.png" width="148" height="51"></font><font size="+1"> 2.6.6</font></strong>
 <hr style="
     border: 0;
     height: 0;
@@ -126,51 +129,14 @@ FISK FJERT KUK
 <br><font size=small><a href="#versionscanning2">Gallery Improvements</a> - <a href="#versionscanning">Faster Version scanning</a> - <a href="#conformpage">Conform/Edl page</a><br>
   <a href="#notesemail">Send Notes by Mail</a> - <a href="#explorerimprovement">Explorer Improvements</a></font>
   -->
-<h1>Qshot 2.6.6 beta</h1>
-<pre style="background-color:rgb(51,51,51); font-size:11px" >
-
-* SCAN FOLDERS - stupid Knerten hack broke the rest of the thing
-* Move to server and denoise seems to work (Alvaro says no, it doesnt)
-* SM: Updated Nuke template paths for Solan3
-* Use Beyond Compare 3 if 4 not installed
-* MASTER: Xml read error on G:/solan3/footage/q009.0/xsheets/xsheet_q009.0.dgn/xsheet_q009.0_Take_s010-0/take.xml
-* MASTER: Move to server/denoise appears to work
-* Enable Activity panel on a few more people
-* 2.6.6 Qgrid Model sort - avoid errors when sort value is int
-* Hacky Knerten audio fix
-* SM: Updated Nuke template paths for Solan3
-* Use Beyond Compare 3 if 4 not installed
-* Filmstrip: Fixed FilmstripButton delegate errors (has no index)
-* 2.6.6: Fixed bug on Take menu Jump to ShotList (Shot>id no longer in use?)
-* Solan3 purge shots
-* Knerten4 q66 fps hack
-* qshot._Constants (FPS_24m FPS_25 etc)
-* Scale splashscreen
-* READER add_master_version_to_shot - cleaning and add path_proxy/fullres
-* RV: qshot_playlist - cleaning, moved shots code into function
-* RV: qshot_playlist - removed old Odd quicktime hack
-* Damn Xsheet/audio export is just so FINISHED
-* Fine tuning toolbar buttons (folder button; tried adding label to column/grouping)
-* Debug help text in Take menu (show whats executed)
-* QUICKTIME: Submit solan3 animatic quicktimes
-* DRAGON: Updated xsheet extract dialogue for solan3
-* Rv playback skip_omit
-* DETAILS: Paste notes
-* Paste tags
-* DETAILS: Fixed Angel's save multiple bug
-* DETAILS: Copy/paste shot data works
-* DETAILS: Doing copy/paste shot data
-* DETAILS: Deprecated Shot shortname
-* DETAILS: Stupid drag/drop copy button/label - DEPRECATED
-* DRAGON: Update take.xml template. Removed logicOut="" relayEvent=""
-* DRAGON: Export audio/xsheet on q006. Added Sequence activity entries
-* Deprecated SolanAnimaticTab (almost worked in previous version)
-* Started reimplementing SolanAnimaticTab, but it's a waste of time
-* QUICKTIME: Submit solan3 animatic quicktimes
-* DRAGON: Updated xsheet extract dialogue for solan3
-* Rv playback skip_omit
-* 2.6.6 - Downporting ProjectFile api to 2x
-
+<h1>Qshot 2.6.6</h1>
+<p><strong>February 2</strong>
+<p>A lot of fixes for Solan 3 and Knerten 4, bugfixes and improvements, and of course some new exciting bugs!
+<div id="showmenu5" width=999>
+  <i><img src="../icons/shotgun/status/icon_dlvr.png" width="14" height="14">
+    Show complete list of changes</i></div>
+	<div class="menu5" style="display: none;">
+		<pre style="background-color:rgb(51,51,51); font-size:11px" >
 * API:
   - requests: Added _sidebar_get_stuff()
   - text_search - dont forget % in LIKE queries
@@ -178,7 +144,41 @@ FISK FJERT KUK
   - Useless setValue validator for project_id, sequence_id etc
   - reader2.add_master_version_to_shot() - use RAW query!
 
-* Columns:
+* Gallery Filmstrip:
+  - Fix delegate so painting Quicktime filmkstrip works on Assetfile
+  - much refactor and fix, still some issues
+  - Filmstrip: Fixed FilmstripButton delegate errors (has no index)
+
+* Version paths
+  - Downported api.version.get_path() to projectpaths/version_path.py
+  - Explorer use refactored version path; show common ancestor on multiple selection
+  - Qgrid: added path_2 column; columnGroups, lots of private columns
+  - reader inject refactored version path (projectpaths.version_path.get_path())
+  - Fixed open Version folder commands
+
+* RV *
+  - RV: qshot_playlist - cleaning, moved shots code into function
+  - RV: qshot_playlist - removed old Odd quicktime hack
+  - Rv playback skip_omit
+  - Fixed Playable steps not working with Take
+  - STEPS: Refactor playable steps - separate config for Knerten
+  - Knerten4 q66 fps hack
+
+* QGrid:
+  - Fix injecting versions data in shotlist
+  - QGRID editorial columns colors
+  - EditSummaryDelegate
+  - Refactoring that color horror
+  - Colors: fixed ShotColumns.set_colors()
+  - Colors: fontColors on cut/edit
+  - columnsMoved doGroupColSummary from shame to compat
+  - QTreeView collapsed/expanded - compat.grid_onCollapse()
+  - Total refactor of grouping config; only use list of dicts
+  - Moved grid drag/drop methods to _compat/qgrid_dragdrop.py; 
+    moved _compat.py to _compat/__init__.py
+  - Model sort - avoid errors when sort value is int
+
+* QGrid columns:
   - Take columns in shotlist (sm_notes, sm_passes, etc)
   - Editorial column colors
   - Separate TimeCode columns; better shot/editorial column menu
@@ -192,20 +192,6 @@ FISK FJERT KUK
   - Take columns in shotlist (sm_notes, sm_passes, etc)
   - More Auditing columns
 
-* Dragonframe:
-  - Cleanup/refactor export_audio() for Solan 3
-  - Solan3 xsheet export seems to work
-  - Update paths for Solan 3
-  - new get_db_audio2() - takes dragon paths as argument and exports to seq folder, not editorial
-* Gallery Filmstrip:
-  - Fix delegate so painting Quicktime filmkstrip works on Assetfile
-  - much refactor and fix, still some issues
-* Version paths
-  - Downported api.version.get_path() to projectpaths/version_path.py
-  - Explorer use refactored version path; show common ancestor on multiple selection
-  - Qgrid: added path_2 column; columnGroups, lots of private columns
-  - reader inject refactored version path (projectpaths.version_path.get_path())
-  - Fixed open Version folder commands
 * Hotfixes (2.5.5)
   - Add cache_anim to Elias seq tasks
   - Added Rv skip_omit option
@@ -215,42 +201,65 @@ FISK FJERT KUK
   - Unicode print error
   - set_sequence_prefix bugfix
   -  Todor's Solan playback bug (user version in/out)
-* QGRID:
-  - Fix injecting versions data in shotlist
-  - QGRID editorial columns colors
-  - EditSummaryDelegate
-  - Refactoring that color horror
-  - Colors: fixed ShotColumns.set_colors()
-  - Colors: fontColors on cut/edit
-  - columnsMoved doGroupColSummary from shame to compat
-  - QTreeView collapsed/expanded - compat.grid_onCollapse()
-  - Total refactor of grouping config; only use list of dicts
-  - Moved grid drag/drop methods to _compat/qgrid_dragdrop.py; moved _compat.py to _compat/__init__.py
 
+* Solan 3*
+ - Updated Nuke template paths for Solan3
+ - Move to server/denoise appears to work
+ - Damn Xsheet/audio export is just so FINISHED
+ - QUICKTIME: Submit solan3 animatic quicktimes
+ - DRAGON: Updated xsheet extract dialogue for solan3
+ - Started reimplementing SolanAnimaticTab, but it's a waste of time
+ - QUICKTIME: Submit solan3 animatic quicktimes
+ - DRAGON: Updated xsheet extract dialogue for solan3
+ - Update take.xml template. Removed logicOut="" relayEvent=""
+ - Use Beyond Compare 3 if 4 not installed
+ - Solan3 purge shots
+
+* Dragonframe:
+  - Cleanup/refactor export_audio() for Solan 3
+  - Solan3 xsheet export seems to work
+  - Update paths for Solan 3
+  - new get_db_audio2() - takes dragon paths as argument and exports to seq 
+    folder, not editorial
+
+* Solan 3 gui*
+ - Use Beyond Compare 3 if 4 not installed
+ - Take tags fixed
+ - Debug help text in Take menu (show whats executed)
+ - Angel's bug on Carlos' window
+ - Angel's width fix
+ - Fixed ShotGroup load button; shotgroups on Knerten
+ -  2.6.6: Fixed bug on Take menu Jump to ShotList (Shot>id no longer in use?)
+
+* Solan shot details page*
+  - Paste notes
+  - Paste tags
+  - Fixed Angel's save multiple bug
+  - Copy/paste shot data works
+  - Doing copy/paste shot data
+  - Deprecated Shot shortname
+  - Stupid drag/drop copy button/label - DEPRECATED
+  - Shot Details on Knerten. Hacky refactor - moved hasMainTabs() to config.gui
+
+* SCAN FOLDERS - stupid Knerten hack broke the rest of the thing
+* Enable Activity panel on a few more people
+* Hacky Knerten audio fix
+* qshot._Constants (FPS_24m FPS_25 etc)
+* Scale splashscreen
+* READER add_master_version_to_shot - cleaning and add path_proxy/fullres
+* Fine tuning toolbar buttons (folder button; tried adding label to column/grouping)
+* 2.6.6 - Downporting ProjectFile api to 2x
 * Activity (seq and shot pages - show on Solan3)
-* Angel's bug on Carlos' window
-* Angel's width fix
 * AssetContextMenu set empty string, not NULL when clearing
-* Fixed Playable steps not working with Take
-* Fixed ShotGroup load button; shotgroups on Knerten
-* Fixed tags on Take page
-* Frode still works at Qvisten
-* Hacky Knerten ShotForm
 * Hacky fix drag drop versions
-* Knerten page
 * MediaInfo: Extract milliseconds (movies less than 1 sec)
-* STEPS: Refactor playable steps - separate config for Knerten
-* Shot Details on Knerten. HAcky refactor - moved hasMainTabs() to config.gui
-* Take tags fixed
 * VERSION added tags column/filterbox
-</pre>
+</pre></div>
 
-
+<br><br>
 <h1>Qshot 2.6.5</h1>
-<p>&nbsp;</p>
-<strong>December 1</strong><br>
-<br>
-<br>
+<p><strong>December 1 2016</strong><br>
+</p>
 <table width="796">
   <tr>
     <td valign="top"><img src="images/2.6/sum_tasks.png" width="369" height="113" alt=""/><br>
@@ -344,7 +353,7 @@ FISK FJERT KUK
 <div id="showmenu4" width=999>
   <i><img src="../icons/shotgun/status/icon_dlvr.png" width="14" height="14">
     Show complete list of changes</i></div>
-	<div class="menu3" style="display: none;">
+	<div class="menu4" style="display: none;">
 		<pre style="background-color:rgb(51,51,51); font-size:11px" >
 2.6.5
 ========

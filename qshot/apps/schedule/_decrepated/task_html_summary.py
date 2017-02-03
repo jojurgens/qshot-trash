@@ -1,18 +1,19 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
 import datetime as dt
-import qshot
+from qshot.qt import QtGui
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+
+from qshot import Path
 import qshot.ui.icons.qrc
 import qshot.icons2 as qicons
-import qshot.config_tasks as config_tasks
 import qshot.entities.prettydate as prdate
+import qshot.qgrid.delegates_scratch as delegates_scratch
+import qshot.configg.step_status_config as stepstatconf
 from qshot.config_tasks import STATUSES, STEPS3
 import qshot.apps.schedule._crap as crap # Must put html in separate file, due to bug in WingIde's debugger
 import qshot.reader2 as read
-if qshot.QGRID1:
-	import qshot.qgrid.delegates_scratch as delegates_scratch
-else:
-	import qshot.qgrid2.delegates_scratch as delegates_scratch
 
 def task_summary(task, webpage=False):
 	if '_metadata' not in task:
@@ -27,6 +28,7 @@ def task_summary(task, webpage=False):
 				task['metadata'] = None
 		else:
 			task['metadata'] = None
+
 
 	data = task.copy()
 
@@ -52,10 +54,7 @@ def task_summary(task, webpage=False):
 
 	# 48471 deprecate Task.duration/duration_str
 	data['duration_str'] = data.get('duration_str') or ''
-	try:
-		data.update_data(delegates_scratch.TAGS)
-	except:
-		data.update(delegates_scratch.TAGS)
+	data.update(delegates_scratch.TAGS)
 
 	data['status_icon'] = qicons.getStatusIcon(data['status'], webpage)
 	data['status_name'] = STATUSES.get(data['status']).name
@@ -127,7 +126,7 @@ def _create_entry(task, data, delegates_scratch, webpage=False):
                 %s `b^%s`/b^
                 `tr^`td style="width: 66px" align=right^{f}Artist: {/f}`/td^`td^ {usernames}`/td^`/tr^
                 `tr^`td style="width: 66px" align=right^{f}Status: {/f}`/td^`td^ {status_icon} {status_name} `/td^`/tr^
-    """ % (config_tasks.get_step_icon(task['step']), task['code'])
+    """ % (stepstatconf.get_step_icon(task['step']), task['code'])
 	if task.get('asset_id') and data['projectname'] in ('knutsen', 'solan2',): # dbconfig
 		# no fancy Tripletex summary stuff on assets
 		return html
@@ -168,7 +167,15 @@ def write_html(projectname, steps):
 	all_tasks = [t.extract() for t in all_tasks]
 	tasks = {}
 	for t in all_tasks:
-		seq,step = t['code'].split('_')
+		if 'cache_anim' in t['code']:
+			seq,step = t['code'].split('_')[0], 'cache_anim'
+		else:
+			try:
+				seq,step = t['code'].split('_')
+			except:
+				seq,step = t['code'].split('_')[0], '???'
+
+
 		tasks.setdefault(seq, {})
 		tasks[seq][step] = t
 
@@ -184,11 +191,13 @@ def write_html(projectname, steps):
 			HTML.append('</td>')
 		HTML.append('</tr>')
 	HTML.append('</table>')
-	from qshot import Path
-	Path(r'c:\qvisten_pipeline\task_summary_%s.html'%projectname).write('\n'.join(HTML))
+
+	HTML = '\n'.join(HTML)
+	HTML = HTML.replace('`','<').replace('^','>')
+	Path(r'c:\qvisten_pipeline\task_summary_%s.html'%projectname).write(HTML)
 
 
 
 if __name__=='__main__':
-	write_html('knutsen', ('layout','block','anim','sim','light','comp'))
-	write_html('solan2',  ('shoot','cleanup','vfx','comp'))
+	write_html('elias', ('layout','block','anim','sim','light','comp'))
+	#write_html('solan2',  ('shoot','cleanup','vfx','comp'))

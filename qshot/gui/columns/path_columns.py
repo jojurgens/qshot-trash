@@ -25,6 +25,7 @@ class PathCell(qgrid_data.Cell):
 
 
 class PathContextMenu(qshot.gui.menus.ViewContextMenu):
+
 	def __init__(self, *args, **kwargs):
 		super(PathContextMenu, self).__init__(*args, **kwargs)
 		self._changePathsAction = None
@@ -36,6 +37,7 @@ class PathContextMenu(qshot.gui.menus.ViewContextMenu):
 	def add_items(self):
 		super(PathContextMenu, self).add_items()
 		self.makeAction('Search/replace paths', self.changePaths)
+
 
 	def openFolder(self):
 		from qshot.projectpaths.resolve_path import expand_basepath
@@ -95,7 +97,7 @@ class PathColumn(qgrid_columns.Column):
 
 
 
-class AssetPathCell(qgrid_entities.PathCell):
+class AssetPathCell(PathCell):
 	def setCellData(self):
 		super(AssetPathCell, self).set_data()
 		#tm = time.time()

@@ -45,8 +45,12 @@
                              █▓░░     ▄▄    ░░ █▄        ▄
 """
 
-# "C:\Python27\python.exe" "C:\Python27\Tools\Scripts\2to3.py" -x import -x imports -x imports2 -x basestring -x callable -x map -x unicode -x zip  --no-diffs 	--output-dir "C:\qvisten_pipeline\qshot-PY3\qshot" -W -n "C:\qvisten_pipeline\qshot-PY3\qshot-2"
 
+_ASSETLIB_IGNORE = ('assetlib_demo', 'kutoppen_tv', 'pelle2_animatic1', 'solan',
+                    'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project',
+                    'solan2', 'solan', 'hakkebakke', 'dmt', 'DELETE',
+                    'hakkebakke_pilot', 'mayarigs', 'matrevolusjon',
+                    'elias_filmkam','elias_island')
 import time as _time
 _tm = _time.time()
 

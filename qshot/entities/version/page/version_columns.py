@@ -13,6 +13,7 @@ import qshot.qgrid2.delegates as qgrid_delegates
 from qshot.qt.color import Color2
 import qshot.configg.layers as cnf_layers
 import qshot.gui.tagEditor2 as tagEditor
+import qshot.gui.columns.editorial_columns as editorial_columns
 from qshot import Path
 if qshot.QGRID1:
 	import qshot.qgrid.columns as qgrid_columns

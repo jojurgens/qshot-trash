@@ -5,6 +5,25 @@ import logview
 import ui_mainwindow as ui
 
 
+DEFAULT_COLUMNS = [
+    logview.Column('pathname', 'Path name', False),
+    logview.Column('filename', 'File name', True),
+    logview.Column('name', 'Logger name'),
+    logview.Column('lineno', 'Line no.', False),
+    logview.Column('funcName', 'Function', True),
+    logview.Column('time_passed', 'Time Passed', True),
+    logview.Column('message', 'Message'),
+    logview.Column('LOCALS', 'Locals', False), # jj column
+    logview.Column('module', 'Module', False),
+    logview.Column('asctime', 'Creation time', False),
+    logview.Column('process', 'Process ID', False),
+    ##logview.Column('processName', 'Process name', False),
+    ##logview.Column('thread', 'Thread ID', False),
+    ##logview.Column('threadName', 'Thread name', False),
+    logview.Column('levelname', 'Level', False),
+]
+
+
 class LogRecordModel(logview.LogRecordModel):
 	def data(self, index, role=Qt.DisplayRole):
 		result = None
@@ -20,7 +39,7 @@ class LogRecordModel(logview.LogRecordModel):
 				result = self.background_map.get(record.levelno)
 
 			elif role == Qt.TextColorRole:
-				# buynch of hacky jj color stuff
+				# bunch of hacky jj color stuff
 ##				# jj highligh
 ##				viscols = [c for c in self._columns if c.visible]
 ##				col = viscols[index.column()]
@@ -53,11 +72,18 @@ class LogRecordModel(logview.LogRecordModel):
 		return result
 
 
+class FilterModel(QtGui.QSortFilterProxyModel):
+	def __init__(self, parent):
+		super(FilterModel, self).__init__(parent)
+		self.column_names = [c.name for c in DEFAULT_COLUMNS]
+
+
 class MainWindow(logview.MainWindow):
 	_classes = {'LogRecordModel': LogRecordModel}
 	_update_detail = logview.QtCore.Signal()
 
 	SCROLL_PAST = 10
+	DEFAULT_COLUMNS = DEFAULT_COLUMNS
 
 	def __init__(self, parent=None):
 		super(MainWindow, self).__init__()
@@ -76,6 +102,10 @@ class MainWindow(logview.MainWindow):
 		self.master.verticalHeader().setDefaultSectionSize(15)
 		self.tbtree.show()
 		self._update_detail.connect(self.update_detail)
+
+		self.saveAction = QtGui.QAction(self)
+		self.saveAction.triggered.connect(self.editorPanel.editor.file.save)
+		self.saveAction.setShortcut('Ctrl+S')
 
 	def on_master_selection_changed(self, sel, desel):
 		self._update_detail.emit()
@@ -131,6 +161,7 @@ class MainWindow(logview.MainWindow):
 			elif ui.PYQODE:
 				editor = self.editorPanel.editor
 				editor.DICT = editor.__dict__
+				editor.file.replace_tabs_by_spaces = False
 				if editor.file.path != record.pathname:
 					editor.file.open(record.pathname)
 
