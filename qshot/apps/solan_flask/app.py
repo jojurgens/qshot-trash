@@ -8,25 +8,16 @@ if __name__=='__main__':
 	del(x,imp)
 # ------------------------------------------------------------------------------
 
-from qshot import Path
 import datetime
-
+import json
 from flask import Flask
 from flask.json import JSONEncoder
 from flask import render_template, jsonify
-flaskapp = Flask(__name__)#, static_folder='S:/pipeline/qshot_storage/'
+flaskapp = Flask(__name__)
 
-from qshot.sql.model import Shot, Sequence
-"""
-EXTACT RECURSE ERROR
-PROJECT = Project.find_one(Project.code=='solan2')
-SEQS = PROJECT.sequences
-SHOTS = PROJECT.shots
+import _demo_data as _demo
+import _demo_data_gantt as _demo_gantt
 
-PROJECT.extract()
-SEQS = [q.extract() for q in SEQS]
-SHOTS = [s.extract() for s in SHOTS]
-"""
 # C:\qvisten_pipeline\qshot-dev\qshot\apps\solan_flask\static mklink /D C:\qvisten_pipeline\qshot-dev\qshot\apps\solan_flask\static\storage S:\pipeline\qshot_storage\
 
 class CustomJSONEncoder(JSONEncoder):
@@ -47,55 +38,53 @@ class CustomJSONEncoder(JSONEncoder):
 			return list(iterable)
 		return JSONEncoder.default(self, obj)
 
-SHOTS = Shot.find(Shot.projectname=='solan2', joinedload=['sequence'])
-SEQS = [s.sequence.extract() for s in SHOTS]
-PROJECT = SHOTS[0].project.extract()
-
-SHOTS = dict((s['code'], s) for s in SHOTS)
-SEQS = dict((s['code'], s) for s in SEQS).values()
-SEQS = sorted(SEQS, key=lambda x:x['code'])
-
-for q in SEQS:
-	if q['thumbnail'].get('thumbnail_path'):
-		if '%' in q['thumbnail']['thumbnail_path']:
-			q['thumbnail_path'] = q['thumbnail']['thumbnail_path']%64
-		else:
-			q['thumbnail_path'] = q['thumbnail']['thumbnail_path']
-		q['thumbnail_path'] = q['thumbnail_path'].replace('//','/').replace('S:/pipeline/qshot_storage','static/storage')
+def wing():
+	import os, sys
+	if os.path.exists(r'C:\Program Files (x86)\Wing IDE 5.1'):
+		sys.path.append(r'C:\Program Files (x86)\Wing IDE 5.1')
 	else:
-		q['thumbnail_path'] = ''
-for s in SHOTS:
-	if '%' in q['thumbnail']['thumbnail_path']:
-		q['thumbnail_path'] = q['thumbnail']['thumbnail_path']%64
-	else:
-		q['thumbnail_path'] = q['thumbnail']['thumbnail_path']
-	q['thumbnail_path'] = q['thumbnail_path'].replace('//','/').replace('S:/pipeline/qshot_storage','static/storage')
+		sys.path.append(r'C:\Program Files (x86)\Wing IDE 5.0')
+
+	try:
+		import wingdbstub
+		Ensure = wingdbstub.Ensure
+		Ensure()
+	except Exception as err:
+		print 'CONNECTING TO WING FAILED:'
+		print repr(err)
+		def Ensure():
+			print 'fail whale'
 
 @flaskapp.route('/')
+@flaskapp.route('/index.html')
 def index():
-	return render_template("index.html", seqs=SEQS)
+	return render_template("index.html")
 
-@flaskapp.route('/query')
-def query():
-	return jsonify({
-	    'project': PROJECT,
-	    'seqs':    SEQS,
-	    'shots':   SHOTS
-	    })
+@flaskapp.route('/kendo_gantt.html')
+def kendo_gantt():
+	return render_template("kendo_gantt.html")
 
-"""
-{% for shot in seq.shots %}
-<ul><li>
-	<a href="shot/{{ shot.code }}">{{ shot.code }}</a>
-	<tt>(status: {{ shot.status_list}})</tt>
-</li></ul>
-{% endfor %}
-"""
+@flaskapp.route('/PIVOT_DATA')
+def pissekuk():
+	jsondata = json.dumps(_demo.TASKS)
+	return "var pissekuk = " + jsondata
 
-@flaskapp.route('/shot/<code>')
-def shot(code):
-	return render_template("shot.html", shot=SHOTS[code])
 
+HQ_GANTT = False
+
+@flaskapp.route('/GANTT_TASKS')
+def GanttTasks(*x):
+	if HQ_GANTT:
+		return jsonify(_demo_gantt.GANTT_TASKS)
+	else:
+		return jsonify(_demo.GANTT_TASKS)
+
+@flaskapp.route('/GANTT_DEPENDENCIES')
+def GanttDependencies():
+	if HQ_GANTT:
+		return jsonify(_demo_gantt.GANTT_DEPENDENCIES)
+	else:
+		return jsonify(_demo.GANTT_DEPENDENCIES)
 
 
 if __name__ == '__main__':
