@@ -1,9 +1,30 @@
 # -*- coding: utf-8-*-
+#from gantt import GANTT_TASKS
+#from gantt import GANTT_DEPENDENCIES
+
+def qube_jobs():
+	import csv
+	f = open(r'qube_jobs.csv', 'rt')
+	reader = csv.reader(f)
+
+	rows = [row for row in reader]
+	headers = rows[0]
+	data = []
+	for row in rows[1:]:
+		data.append(dict(zip(rows[0], row)))
+
+	# huh? dictionary update sequence element #0 has length 15; 2 is required
+	#data2 = [dict(zip(rows[0], row) for row in rows[1:])]
+	return data
+
+
+if __name__=='__main__':
+	x = qube_jobs()
 
 GANTT_TASKS = [
   {
     "ID": 7,
-    "Title": "PISS",
+    "Title": "Make Shit Fly",
     "ParentID": None,
     "OrderID": 0,
     "Start": "/Date(1401667200000)/",
@@ -14,7 +35,7 @@ GANTT_TASKS = [
   },
   {
     "ID": 11,
-    "Title": "DRIT",
+    "Title": "Suck Eggs",
     "ParentID": 7,
     "OrderID": 1,
     "Start": "/Date(1401667200000)/",
@@ -80,7 +101,7 @@ GANTT_TASKS = [
   },
   {
     "ID": 19,
-    "Title": "Suck customer's balls",
+    "Title": "Suck a duck",
     "ParentID": 11,
     "OrderID": 0,
     "Start": "/Date(1401667200000)/",
@@ -91,7 +112,7 @@ GANTT_TASKS = [
   },
   {
     "ID": 20,
-    "Title": "PISS IN YOUR FACE",
+    "Title": "Implement thingamaboob",
     "ParentID": 11,
     "OrderID": 1,
     "Start": "/Date(1401667200000)/",

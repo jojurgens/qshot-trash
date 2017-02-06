@@ -16,7 +16,7 @@ from flask import render_template, jsonify
 flaskapp = Flask(__name__)
 
 import _demo_data as _demo
-import _demo_data_gantt as _demo_gantt
+#import _demo_data_gantt as _demo_gantt
 
 # C:\qvisten_pipeline\qshot-dev\qshot\apps\solan_flask\static mklink /D C:\qvisten_pipeline\qshot-dev\qshot\apps\solan_flask\static\storage S:\pipeline\qshot_storage\
 
@@ -65,8 +65,14 @@ def kendo_gantt():
 	return render_template("kendo_gantt.html")
 
 @flaskapp.route('/PIVOT_DATA')
-def pissekuk():
+def PIVOT_DATA():
 	jsondata = json.dumps(_demo.TASKS)
+	return "var pissekuk = " + jsondata
+
+
+@flaskapp.route('/PIVOT_QUBE_DATA')
+def PIVOT_QUBE_DATA():
+	jsondata = json.dumps(_demo.qube_jobs())
 	return "var pissekuk = " + jsondata
 
 
