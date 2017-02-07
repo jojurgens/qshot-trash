@@ -129,7 +129,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 		    #('overshoot',     'Overshoot',       'str',    False,    {'hidden': True}),
 		    ('audio_offset',   '',                'int',    True,     {'wordwrap': True, 'hidden': True}),
 		    ('audio',          '',                'str',    True,     {'wordwrap': True, 'hidden': True}),
-		    tagEditor.Column(),
+		    tagEditor.TagColumn(),
 		    ('path_root',      '',                'str',    True,     {'wordwrap': False, 'hidden': True,  'columnGroup': 'Paths', 'showTooltip': True}),
 		    ('path_base',      '',                'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Paths', 'showTooltip': True}),
 		    ('path_fullres',   '',                'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Paths', 'showTooltip': True}),

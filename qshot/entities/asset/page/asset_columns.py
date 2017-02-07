@@ -121,7 +121,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('animatable',    '',           'str',      True,  {'hidden': not SM, 'private': not SM}),
 			#('track_shots',   'Track Shots','bool', True,  {'hidden': not SM}),
 
-		    tagEditor2.Column(),
+		    tagEditor2.TagColumn(),
 
 		    ('shot_count',
 		     'Seq Count' if projectname in ('elias','knutsen') else 'Shot Count',

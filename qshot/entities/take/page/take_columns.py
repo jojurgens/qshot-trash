@@ -146,7 +146,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 		    ('description',             colnames['descr'],  'str',      True,   {'hidden': not K4, 'wordwrap': True, 'lineBreaks': True}),
 		    ('comment',                 colnames['comment'],'str',      True,   {'hidden': not K4, 'wordwrap': True, 'lineBreaks': True}),
-		    tagEditor.Column(),
+		    tagEditor.TagColumn(),
 		    ('exposures',               '',                 'int',      False,  {'hidden': False, 'private': K4}),
 
 		    ('length_xsheet',           colnames['length'], 'int',      DEV,    {'columnGroup': 'Editorial'}),

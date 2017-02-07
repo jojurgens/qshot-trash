@@ -85,11 +85,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                         'columnGroup': 'Main'}),
 
 		    icon_columns.StatusColumn(gridConfig = gridConfig, hidden=True),
-		    tagEditor.Column(),
-		    tagEditor.Column(code='_assets',
-		                     nicename='Assets',
-		                     html = True,
-		                     cellClass = tagEditor.AssetListCell),
+		    tagEditor.TagColumn(),
+		    tagEditor.AssetColumn(),
 
 			('set',         'Set',          'str',  False,    {'hidden': not SM  and projectname not in ('elias','dbconfig'),
 		                                                      'textColor': Color2(look.colors.asset.set2) if SM else None}),

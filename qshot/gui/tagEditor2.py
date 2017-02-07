@@ -259,10 +259,10 @@ def showTagDialog(menu, entities, column, caller):
 # ------------------------------------------------------------------------------
 # QGRID TAG CELLS
 
-class Column(qgrid_columns.Column):
+class TagColumn(qgrid_columns.Column):
 	def __init__(self, *args, **kwargs):
 		self._defaults = self._defaults()
-		super(Column, self).__init__(*args, **kwargs)
+		super(TagColumn, self).__init__(*args, **kwargs)
 ##		if not ('cellClass' in kwargs and self.cellClass is kwargs['cellClass']):
 ##			raise AssertionError
 
@@ -352,8 +352,31 @@ class EntityCell(qgrid_data.Cell):
 		names = [ x.get('shortname') or x['code'] for x in self.value ]
 		self.value_display = ', '.join(names)
 
+class AssetColumn(TagColumn):
+	def _defaults(self):
+		x = super(AssetColumn, self)._defaults()
+		x.update({'code': '_assets',
+		          'nicename': 'Assets',
+		          'html': True})
+		return x
 
-class AssetListCell(qgrid_data.Cell):
+	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+		tags = rowDataX.get(self.code, None)
+		if not tags:
+			entry = {'value': '','display': '','group': 'none','sort': 'zzzzz',
+			         'missingAssets': True}
+		else:
+			tags2 = tags.split('#')
+			tag_display = ', '.join(tags2)
+			entry = {
+				'value': tags,
+				'display': tag_display,
+				'group': tag_display,
+				'sort': tag_display
+			}
+		return entry
+
+class __AssetListCell(qgrid_data.Cell):
 	"""Dont't display anything if value is zero or less"""
 	_lazy = False
 

@@ -415,7 +415,11 @@ class BaseDelegate(GridDelegate):
 
 		elif getattr(colConfigX, 'dataSetter', None):
 			cellDataX = colConfigX.dataSetter(item, rowObjectX, colConfigX, rowDataX)
-			rowObjectX._cachedAttributes[colConfigX.code] = cellDataX
+			if cellDataX.get('missingAssets'):
+				import warnings
+				warnings.warn('missingAssets hack')
+			else:
+				rowObjectX._cachedAttributes[colConfigX.code] = cellDataX
 			return (item, colConfigX, rowDataX, cellDataX)
 
 		elif colConfigX.code in rowDataX:
