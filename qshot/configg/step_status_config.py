@@ -386,6 +386,8 @@ STATUS_CODES_NAMES = [
     ('stbrd_1', 'Stboard 1'),
     ('edit_1', 'Edit 1'),
     ('denoised', 'Denoised'),
+    ('prv_ip', 'Preview in Progress'),
+    ('prv_fin', 'Preview Done'),
 
     ('audio_xsheet_error','Audio/Xsheet Error'),
     ('audio_error','Playback Audio Error'),
@@ -514,3 +516,4 @@ if __name__=='__main__':
 				print "\n%s%s: " % (tabs,k),
 				print_config(v, level+1)
 	print_config(CONFIG)
+	CONFIG
