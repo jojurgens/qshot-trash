@@ -401,6 +401,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self.toolMenu.signal_show_database_queries.connect(show_database_queries)
 
 		def show_task_history(projectname):
+			import qshot
 			pyscript = qshot.ROOT + '/apps/history/task_history.pyw'
 			import subprocess
 			subprocess.Popen('%s %s %s' % (qshot.PYTHON, pyscript, projectname))
