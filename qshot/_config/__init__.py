@@ -34,7 +34,7 @@ FASTGRID_minimum = 0
 LAZY_LOAD_VERSIONS = 100
 # ------------------------------------------------------------------------------
 
-PRINT_SETTING_DATA = False # entity_grid, delegates, model
+PRINT_SETTING_DATA = True # entity_grid, delegates, model
 # 2.5
 TEXT_SEARCH_DELAY = None # entity_page_gui, page_layout
 OMINIBAR_SHOTSEARCH = False # page_layout

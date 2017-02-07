@@ -34,7 +34,7 @@ from qshot.lib.dicts import sdict
 import qshot.qt.darkscheme
 import qshot.qt.tank.debug as qtdb
 import qshot._shameful_hacks as shame
-
+import qshot._compat as compat
 import menus
 import delegates
 from config import SIGNALS, CLICK, DOUBLECLICK, DELEGATES, CONTEXT_SIGNALS, DELEGATE_DRAW_GRID
@@ -1493,11 +1493,9 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 				super(TreeView, self).paintEvent(event)
 
 	def onCollapse(self, index):
-		reload(compat)
 		compat.grid_onCollapse(self, index)
 
 	def onExpand(self, index):
-		reload(compat)
 		compat.grid_onExpand(self, index)
 
 	# GRID SETTINGS
@@ -1742,23 +1740,18 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		#(event.type()==QEvent.KeyPress) and (event.key()==Qt.Key_Tab):
 		keyPress = QtCore.QEvent.KeyPress
 		if event.type() == keyPress:
-			if event.modifiers():# == Qt.ControlModifier:
-				if event.key() == Qt.Key_A:
-					self.selectAll()
-##				if event.key() == Qt.Key_E:
-##					indexAt = self.indexAt(event.pos())
-##					self.edit(indexAt)
-####				elif event.key() == Qt.Key_Alt:
-####					self.setEditTriggers(QtGui.QAbstractItemView.AllEditTriggers)
+			if event.modifiers() and event.key() == Qt.Key_A:
+				self.selectAll()
 			elif event.key() == Qt.Key_Escape and self.hasFocus():
 					self.clearSelection()
 			elif KEYPRESS and event.key() in (Qt.Key_Up, Qt.Key_Down, Qt.Key_PageUp,
 			                                  Qt.Key_PageDown, Qt.Key_Home, Qt.Key_End):
 				if SIGNALS:
 					self._delayedSignalReceiver.emit('keyPress')
-			elif event.key() == Qt.Key_F2:
+			elif event.key() in (Qt.Key_F2, Qt.Key_Enter):
 				pos = self.mapFromGlobal(self.cursor().pos())
 				indexAt = self.indexAt(QtCore.QPoint(pos.x(),pos.y()-self.header().height()))
+				print 'HOTKEY EDIT'
 				self.edit(indexAt)
 
 		if not self.isEditing:

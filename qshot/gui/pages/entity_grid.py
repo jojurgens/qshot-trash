@@ -196,7 +196,6 @@ class Grid(entity_grid_inject.GridInject):
 ##			# Of course this should be done in a  better way
 ##			self.reload()
 ##			return
-
 		result = self.APP.set_value(entity_type = rows[0]['entity_type'],
 		                            ids = [d['id'] for d in rows],
 		                            key = colName,
@@ -204,10 +203,10 @@ class Grid(entity_grid_inject.GridInject):
 
 		# Move this to app: Returning only the changed columns AS WELL AS any
 		# other affected columns - eg frames/seconds when changing cut_in/out
-		changed = [{'entity_type': x['entity_type'],
-		            'id': x['id'],
-		            colName: x[colName]}
-		           for x in result]
+		changed = []
+		for x in result:
+			changed.append({'entity_type': x['entity_type'], 'id': x['id'],
+			                colName: x[colName]})
 
 		# Update the source data and delete any cached attributes on each row.
 		# Todo: highligh cells

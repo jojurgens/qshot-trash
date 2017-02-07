@@ -369,21 +369,25 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 
 	def setModelData(self, editor, model, index):
 		self.__debug('')
-		if qsconfig.PRINT_SETTING_DATA:
-			print '\n$edit: setModelData'
 
 		if not self.editable:
 			return
 		value = self.eeditor.getValue()
+
+		if qsconfig.PRINT_SETTING_DATA:
+			item = index.internalPointer()
+			print "\n$edit: setModelData %s='%s'" %\
+			      (item.columnConfig(index.column()).code, value)
+
 		if not value and self.columnSingle.code == 'code':
-			# temp bugfix when accidentally showing edtor on code column
+			# temp bugfix when accidentally showing editor on code column
 			# todo: have validators and shit
-			print 'Cannot set code to nada'
-			return
+			raise RuntimeError('Cannot set code to nada')
+
 		model = model or self.parent().model()
-		model.setData(index, value, QtCore.Qt.EditRole)
-		if hasattr(self.eeditor, 'afterSetModelData'):
-			self.eeditor.afterSetModelData(index, value)
+		model.setData(index, value, Qt.EditRole)
+##		if hasattr(self.eeditor, 'afterSetModelData'):
+##			self.eeditor.afterSetModelData(index, value)
 
 ##		self.closeEditor.emit(editor, QtGui.QAbstractItemDelegate.NoHint)
 

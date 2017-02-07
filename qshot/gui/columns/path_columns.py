@@ -135,7 +135,6 @@ class AssetPathMenu(PathContextMenu):
 
 
 class AssetCell(qgrid_data.Cell):
-	# almost identical to titsEditor.Cell
 
 	def set_data(self):
 		self.value = self._rowSourceData.get(self._columnConfig.code) or ''

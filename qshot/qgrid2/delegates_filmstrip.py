@@ -49,6 +49,7 @@ class _PixmapThread(QtCore.QThread):
 ##					imageReader.setScaledSize(QtCore.QSize(320,240))
 ##					pixmap = imageReader.read()
 
+					print 'THREAD LOAD', Path(str(path)).name
 					pixmap = QtGui.QImage(str(path).replace('\\','/').replace('jpeg','jpg'))
 					# check what happens with disconnected drives!
 					if (pixmap.width(),pixmap.height()) == (0,0):
@@ -98,33 +99,34 @@ class _FilmStripMixin(BaseDelegate):
 				self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = (pathTemplate % thumbOrigWidth)
 			else:
 				self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = pathTemplate
-
+			print Path(pathTemplate).name
 			#self.parent().model().layoutChanged.emit()
 			#self.parent().repaint()
 
-			def dooba(index):
-				self.parent().model().layoutChanged.emit()
+			def emitDataChanged(index):
+				#self.parent().model().layoutChanged.emit()
 				#self.parent().repaint()
-				#self.parent().model().dataChanged.emit(index, index)
+				self.parent().model().dataChanged.emit(index, index)
 
 			index = self.parent().model().index(row, column)
 
 			# model.layoutChanged emits may be swallowed if Qt is busy processing
 			# thumbnails, so keep banging the model
-			dooba(index)
+			emitDataChanged(index)
+			QtCore.QTimer.singleShot(250, lambda: emitDataChanged(index))
 			if QtGui.QApplication.instance().mouseButtons() == Qt.LeftButton:
-				QtCore.QTimer.singleShot(500, lambda: dooba(index))
-				QtCore.QTimer.singleShot(1000, lambda: dooba(index))
+				QtCore.QTimer.singleShot(500, lambda: emitDataChanged(index))
+				QtCore.QTimer.singleShot(1000, lambda: emitDataChanged(index))
 			else:
-				QtCore.QTimer.singleShot(250, lambda: dooba(index))
-				QtCore.QTimer.singleShot(500, lambda: dooba(index))
-				#QtCore.QTimer.singleShot(750, lambda: dooba(index))
-				QtCore.QTimer.singleShot(1000, lambda: dooba(index))
-				#QtCore.QTimer.singleShot(1250, lambda: dooba(index))
-				QtCore.QTimer.singleShot(1500, lambda: dooba(index))
-				QtCore.QTimer.singleShot(2000, lambda: dooba(index))
-				QtCore.QTimer.singleShot(3000, lambda: dooba(index))
-				QtCore.QTimer.singleShot(5000, lambda: dooba(index))
+				QtCore.QTimer.singleShot(250, lambda: emitDataChanged(index))
+				QtCore.QTimer.singleShot(500, lambda: emitDataChanged(index))
+				#QtCore.QTimer.singleShot(750, lambda: emitDataChanged(index))
+				QtCore.QTimer.singleShot(1000, lambda: emitDataChanged(index))
+				#QtCore.QTimer.singleShot(1250, lambda: emitDataChanged(index))
+				QtCore.QTimer.singleShot(1500, lambda: emitDataChanged(index))
+				QtCore.QTimer.singleShot(2000, lambda: emitDataChanged(index))
+				QtCore.QTimer.singleShot(3000, lambda: emitDataChanged(index))
+				QtCore.QTimer.singleShot(5000, lambda: emitDataChanged(index))
 
 	def _paintFilmStrip(self, painter, option, index):
 		# used by boxView - not gridView

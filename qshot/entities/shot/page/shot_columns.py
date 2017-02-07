@@ -6,15 +6,12 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.entities.version.page.version_cell as version_columns
-import qshot.entities.task.page.task_cell as task_cell
 import qshot.entities.task.page.task_summary as task_summary
-import qshot.entities.shot.page.shot_cell as shot_cell
 import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.gui.columns.icon_column as icon_columns
 import qshot.entities.qgrid_cells as qgrid_cells
 import qshot.entities.prettydate as prdate
 import qshot.gui.tagEditor2 as tagEditor
-import qshot.gui.titsEditor as titsEditor
 import qshot.gui.columns.path_columns as path_columns
 import qshot.gui.columns.editorial_columns as editorial_columns
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
@@ -129,22 +126,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 		    ('play_in',     'Play In',      'int',   True,  {'align': 'right',
 		                                                     'cellClass': qgrid_entities.HideZeroCell,
-		                                                     ##'cellClass': shot_cell.PlayInOutCell,
-		                                                     ##'cellDelegateClass': shot_cell.PlayInOutDelegate,
 		                                                     'columnGroup': 'Editorial',
 		                                                     'private': not SM}),
-	        ##                                               'cellClass': shot_cell.PlayInOutCell,
-	        ##                                               'cellDelegateClass': shot_cell.PlayInOutDelegate,
 		    ('play_out',      'Play Out',   'int',  True,   {'align': 'right',
 		                                                     'cellClass': qgrid_entities.HideZeroCell,
-		                                                     ##'cellClass': shot_cell.PlayInOutCell,
-		                                                     ##'cellDelegateClass': shot_cell.PlayInOutDelegate,
 		                                                     'columnGroup': 'Editorial',
 		                                                     'private': not SM}),
-		    ##                                                         'cellClass': shot_cell.PlayInOutCell,
-		    ##                                                         'cellDelegateClass': shot_cell.PlayInOutDelegate,,
-			##('cut_order',         '',           'int',     True,    {'hidden': True,
-		    ##                                                         'columnGroup': 'Editorial'}),
 		    # Only used on Solan 2, probably deprecate:
 		    ##('cut_data',          '',           'str',     True,    {'hidden': True,
 		    ##                                                     'private': not SOLAN2,

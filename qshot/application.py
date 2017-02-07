@@ -424,7 +424,6 @@ viewManager() viewManager
 		return projectname, entity_type, values
 
 	# callbacks
-	#def tags_updated(self, view, column, editor, index, values):
 	def tags_updated(self, colname, rowdata, values):
 		"""Called from TagColumn and TagEditor after saving tags"""
 		import qshot.gui.tagEditor2 as tageditor

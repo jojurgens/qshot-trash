@@ -81,7 +81,7 @@ QScrollBar:vertical QTreeView
 QScrollBar::handle:vertical
 {
     background-color: [SCROLLBAR_HANDLE];/*dritten*/
-    min-height: 5px;
+    min-height: 30px;
     border-radius: 4px;
 }
 

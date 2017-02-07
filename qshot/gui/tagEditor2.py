@@ -465,7 +465,7 @@ def application_refreshTagWidgets(APP, colname, rowdata, values): # 2.6.5 tags
 		combos = APP.THINGS['tagCombo'][(etype, pid)]
 		for combo in APP.THINGS['tagCombo'][(etype, pid)]:
 			try:
-			combo.setComboData(tags)
+				combo.setComboData(tags)
 			except:
 				print 'TAG ERROR: combo.setComboData()'
 	elif etype=='Asset':

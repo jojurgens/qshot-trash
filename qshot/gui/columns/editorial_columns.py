@@ -72,9 +72,6 @@ class TimeCodeColumn(qgrid_columns.Column):
 		'cellDelegateClass': TimeCodeDelegate,
 		'width': 100,
 	}
-	def __init__(self, *args, **kwargs):
-		self.cache = {}
-		super(TimeCodeColumn, self).__init__(*args, **kwargs)
 
 	def dataSetter(self, item, rowObject, colConfigX, rowDataX):
 		from qshot.lib.edl import f2t
@@ -83,7 +80,6 @@ class TimeCodeColumn(qgrid_columns.Column):
 		value = f2t(value, fps)
 		entry = {'value': value,
 		         'display': value}
-		self.cache[rowDataX['id']] = entry
 		return entry
 
 ##	def customHeaderActions(self, headerMenu):
@@ -182,10 +178,6 @@ class EditSummaryColumn(qgrid_columns.Column):
 	_defaults = {'code': 'edit_summary',
 	             'cellDelegateClass': EditSummaryDelegate,
 	             'width': 150}
-
-	def __init__(self, *args, **kwargs):
-		super(EditSummaryColumn, self).__init__(*args, **kwargs)
-		self._cache = {}
 
 	def dataSetter(self, item, rowObject, colConfigX, rowDataX):
 		tm = time.time()
