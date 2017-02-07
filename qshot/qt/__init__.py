@@ -59,7 +59,7 @@ if sys.version.startswith('2.6') and qshot.QT_VERSION=='PySide':
 	raise NotImplementedError('PySide cannot be used with Python 2.6')
 
 if qshot.QT_VERSION.lower() == 'pyqt5':
-	sys.path.insert(0, r'C:\qvisten_pipeline\pyblish-suite\python-qt5')
+	#sys.path.insert(0, r'C:\qvisten_pipeline\pyblish-suite\python-qt5')
 	import tank.pyside2_patcher as _patch
 	_patch.main()
 
