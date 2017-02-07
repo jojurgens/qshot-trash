@@ -910,12 +910,11 @@ def scan_shot(project,
 	"""Search a single shot for new versions of given step (anim, render, comp) etc"""
 	printdata = locals().copy()
 	for k in ('project', 'shot'):
-		if not isinstance(printdata[k], basestring):
-			try:
-				printdata[k] = printdata[k]['code']
-			except:
-				pass
-	print ("scan_shot(project='{project}', shot='{shot}, step={step})").format(**printdata)
+		printdata[k] = printdata[k]['code'] \
+		    if not isinstance(printdata[k], basestring) else project
+	qshot.PRINT((u"scan_shot(project='{project}', shot='{shot}, step={step}), renderdir='{renderdir}'").format(**printdata),
+	            "scan_shot(project, shot, step)")
+	del(printdata)
 	# --------------------------------------------------------------------------
 	tm = time.time()
 
@@ -974,13 +973,8 @@ def _VERSION_DROP_HACK_(shot, dropped):
 	scan_shot(project=shot['project'], shot=shot,
 	          step=None, create_thumbnails=True,
 	          renderdir = dropped,
-	          search_subdirs=True,
+	          search_subdirs=False, # hm - maybe a gui option for this, or a separate batch function
 	          isDragNDropHack=True)
-	#pyfile = Path(__file__).parent / 'drop_version.py'
-	#files = ' '.join(['"%s"' % f for f in dropped])
-	##files = [
-	#cmd = '%s %s %s' % (pyfile, shot, files)
-	#Path().tempfile(suffix='.bat').write(cmd).startfile()
 
 if __name__=='__main__':
 	# sys.argv hakkebakke  'q001.0_s003.0' comp
