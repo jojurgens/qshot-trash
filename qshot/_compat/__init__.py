@@ -111,10 +111,10 @@ class SavedSettings(object):
 
 	def _setGrouping2017(self, grouping2017, caller=''):
 		if isinstance(grouping2017, basestring):
-			if caller in ('gridView.signal','toolbar.menu.sig_setGrouping'):
-				grouping2017 = _makeGroupingConfig(self, grouping2017)
-			else:
-				raise TypeError('grouping2017')
+			##if caller in ('gridView.signal','toolbar.menu.sig_setGrouping'):
+			grouping2017 = _makeGroupingConfig(self, grouping2017)
+			##else:
+			##	raise TypeError('grouping2017')
 		elif isinstance(grouping2017, dict):
 			raise TypeError('grouping2017')
 
