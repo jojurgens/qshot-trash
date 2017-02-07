@@ -133,10 +133,14 @@ class HtmlDelegate(BaseDelegate):
 		tm = time.time()
 		if not rowSourceData:
 			return ''
+		# Should have gotten item and/or rowObject down here in order to store
+		# cached wrap result on Row._cachedAttributes, instead of having a separate cache onthis delegate. But it works, so leave it for now.
 		key = (rowSourceData['entity_type'], columnConfig.code,
 		       rowSourceData['id'], rectWidth)
-		if key in self._wrappedTextCache:
-			return self._wrappedTextCache[key]
+
+		if key in self._wrappedTextCache\
+		   and text == self._wrappedTextCache[key][0]:
+			return self._wrappedTextCache[key][1]
 
 		maxLines = rectHeight / self._lineHeight
 		wordWidths = []
@@ -194,7 +198,7 @@ class HtmlDelegate(BaseDelegate):
 		if self._timing:
 			self._timing['getWrapText'] += time.time() - tm
 		result = '\n'.join(LINES)
-		self._wrappedTextCache[key] = result
+		self._wrappedTextCache[key] = [text, result]
 		return result
 
 	_qTextDoumentsCount = 0
@@ -257,6 +261,17 @@ class HtmlDelegate(BaseDelegate):
 		# QTextDocument leaks memory like crazy.
 		# Deleting the object appears to help - we'll see how it goes
 		doc.deleteLater()
+
+	def setModelData(self, editor, model, index):
+		"""
+		Call parent class' setModelData() method, and then delete any cached
+		QTextDocument and/or wrapped text so that he updated value is shown
+		next time paint() is called"""
+		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
+		for key in self._wrappedTextCache.keys():
+			if key[:3] == (rowDataX['entity_type'], colConfigX.code, rowDataX['id']):
+				del(self._wrappedTextCache[key])
+		super(HtmlDelegate, self).setModelData(editor, model, index)
 
 ##	def createEditor(self, parent, option, index):
 ##		# BaseDelegate's createEditor isn't called by PySide for some reason

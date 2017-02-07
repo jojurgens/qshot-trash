@@ -260,7 +260,6 @@ def showTagDialog(menu, entities, column, caller):
 # QGRID TAG CELLS
 
 class Column(qgrid_columns.Column):
-
 	def __init__(self, *args, **kwargs):
 		self._defaults = self._defaults()
 		super(Column, self).__init__(*args, **kwargs)
@@ -283,6 +282,41 @@ class Column(qgrid_columns.Column):
 				                     'allow_custom': True,
 				                     'whatsThisThing': 'Tags',
 				                     'listWidth': 80}}
+
+	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+		tags = rowDataX[self.code]
+		if not tags:
+			entry = {'value': '','display': '','group': 'none','sort': 'zzzzz',}
+		else:
+			tags2 = tags.split('#')
+			tag_display = ', '.join(tags2)
+			entry = {
+				'value': tags,
+				'display': tag_display,
+				'group': tag_display,
+				'sort': tag_display
+			}
+		return entry
+####		tm = time.time()
+##		item = index.internalPointer()
+##		if item.isGroupingRow:
+##			return item, None, None, None, 'item.isGroupingRow#344984'
+##
+##		rowObject = item.rowObject
+##		rowData = rowObject._rowSourceData
+##		colConfig = rowObject.LAZY[index.column()]['columnConfig']
+##
+##		if colConfig.code in rowData:
+##			value = rowData[colConfig.code]
+##			##key = (rowData['entity_type'], rowData['id'], value)
+##			##if key in self._cachedTags:
+##			##	return self._cachedTags[key]
+##			value_display = ', '.join(value.split('#'))
+##		else:
+##			value = value_display = 'col not in rowData'
+##
+##		return item, colConfig, rowData, value, value_display
+
 
 	def _onDelegateSetModelData(self, view, editor, index, values):
 		# good god, this is ugly, but just want to get this to work.
@@ -381,27 +415,6 @@ class TagDelegate(qgrid_delegates.HtmlDelegate):
 ######		self.fitteBANG = None
 ######		return
 
-	def getCellData2019(self, index):
-##		tm = time.time()
-		item = index.internalPointer()
-		if item.isGroupingRow:
-			return item, None, None, None, 'item.isGroupingRow#344984'
-
-		rowObject = item.rowObject
-		rowData = rowObject._rowSourceData
-		colConfig = rowObject.LAZY[index.column()]['columnConfig']
-
-
-		if colConfig.code in rowData:
-			value = rowData[colConfig.code]
-			##key = (rowData['entity_type'], rowData['id'], value)
-			##if key in self._cachedTags:
-			##	return self._cachedTags[key]
-			value_display = ', '.join(value.split('#'))
-		else:
-			value = value_display = 'col not in rowData'
-
-		return item, colConfig, rowData, value, value_display
 
 	def createEditor(self, parent, option, index):
 		import qshot.scratch
@@ -433,7 +446,8 @@ class TagDelegate(qgrid_delegates.HtmlDelegate):
 		tags = self.eeditor.tags()
 		tagstr = u'#'.join(tags)
 		model.setData(index, tagstr, Qt.EditRole)
-		self.columnSingle._onDelegateSetModelData(self.parent(), editor, index, tags)
+##		self.columnSingle._onDelegateSetModelData(self.parent(), editor, index, tags)
+##		super(TagDelegate, self).setModelData(editor, model, index)
 
 
 
@@ -450,8 +464,10 @@ def application_refreshTagWidgets(APP, colname, rowdata, values): # 2.6.5 tags
 
 		combos = APP.THINGS['tagCombo'][(etype, pid)]
 		for combo in APP.THINGS['tagCombo'][(etype, pid)]:
+			try:
 			combo.setComboData(tags)
-
+			except:
+				print 'TAG ERROR: combo.setComboData()'
 	elif etype=='Asset':
 		listWidgets = APP.THINGS['tagListWidget'][(etype, pid)]
 		import qshot.api.requests as api_requests
