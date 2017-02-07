@@ -25,13 +25,13 @@ SELECT Shot.shoot_week AS "Week", FLOOR(SUM(Shot.cut_duration)/24) AS Seconds, C
 FROM `Shot`
 INNER JOIN `Task` ON `Shot`.id = `Task`.shot_id
 WHERE `Shot`.retired = 0
-	AND `Shot`.project_id = 958
+	AND `Shot`.project_id = 1000
 	AND `Task`.status IN %s
 	AND Shot.shoot_week IS NOT NULL
 	AND Shot.shoot_week>0
 	AND Shot.shoot_week!=666
 	AND `Task`.step = 'shoot'
-	AND `Task`.projectname = 'hakkebakke'
+	AND `Task`.projectname = 'solan3'
 	AND `Task`.link_type = 'Shot'
 GROUP BY shoot_week""" % statuses
 	result = {}
