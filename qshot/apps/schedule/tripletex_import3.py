@@ -863,7 +863,12 @@ def update_db_tasks(entity_type, task_summaries, commit=False, csv_path='',
 	task_ids = [x['id'] for x in task_summaries]
 	# `task_summaries` is dict of `TaskSummary` entries, keyed by dbtask id
 	task_summaries = dict((x['id'],x) for x in task_summaries)
-
+##	if 'qshot-dev' in __file__:
+##		# debug days_adjust fail
+##		db_tasks = m.Task.find(m.Task.code=='q002.0_anim',
+##		                       m.Task.projectname=='elias',
+##		                       joinedload=['shot'],
+##		                       precommit=False)
 	if options['entity_type']=='Asset':
 		db_tasks = m.Task.find(m.Task.id.in_(task_ids),
 		                       m.Task.asset_id != None,
@@ -946,7 +951,7 @@ def update_db_tasks(entity_type, task_summaries, commit=False, csv_path='',
 ##				worked   = dbtask.worked or 0
 				bid_days = dbtask.bid_days
 
-			days_adjust = dbtask.days_adjust or 0
+			days_adjust = hackfix_days_adjust(dbtask)
 
 			if bid_days and (days_adjust or worked):
 				# Calculate work remaining on task. This is done by taking the
@@ -974,6 +979,7 @@ def update_db_tasks(entity_type, task_summaries, commit=False, csv_path='',
 		else:
 			# Not sure if this is actually reached.
 			raise Exception('Made it Ma, top of the world')
+
 			bid_days    = dbtask.bid_days or 0
 			days_adjust = dbtask.days_adjust or 0
 			# No Tripletex data exists, so just copy Task.bid_days value to
@@ -1131,7 +1137,7 @@ def copy_seq_to_shot(projectname, commit=True):
 
 		if len(seqtasks)==1:
 			shotchange = {}
-			for k in ('bid_days', 'days_adjust', 'worked', 'remaining'):
+			for k in ('bid_days', 'worked', 'remaining'):
 				if shottask[k] in ('',None,0) and seqtasks[0][k]in ('',None,0):
 					continue
 				if shottask[k] != seqtasks[0][k]:
@@ -1225,6 +1231,27 @@ def _set_default_remaining_days():
 		print 'set remaining', t, t.bid_days
 		t.remaining = t.bid_days
 	#m.Task.commit()
+
+
+def hackfix_days_adjust(seqtask):
+	seq_shots = api.execute('SELECT id FROM Shot WHERE sequence_id=%i AND retired=0' % seqtask.sequence_id)
+	shot_ids = ','.join(map(str, [x['id'] for x in seq_shots]))
+	shot_tasks = api.execute(("SELECT days_adjust FROM Task"
+	                         " WHERE shot_id IN (%s) AND step='%s' AND retired=0") % (shot_ids, seqtask.step))
+	days_adjust = sorted(set([x['days_adjust'] for x in shot_tasks if x['days_adjust'] not in (None,0)]))
+	if len(days_adjust)>1:
+		warnings.warn(('%s shot-tasks on %s have different `days_adjust` values. '
+		               'Using the lowest value') % (seqtask.step.capitalize(), seqtask.sequence.code))
+		days_adjust = days_adjust[0]
+	elif days_adjust:
+		days_adjust = days_adjust[0]
+	else:
+		days_adjust = 0
+	if seqtask.days_adjust != days_adjust:
+		print 'Setting `days_adjust` on %s to %s' % (seqtask.code, days_adjust)
+		seqtask.days_adjust = days_adjust
+	return days_adjust
+
 
 
 
