@@ -57,7 +57,18 @@ class StatusDelegate(qgrid_delegates.BaseDelegate):
 						     cellDataX['display'])
 
 
-class StatusColumn(qgrid_columns.Column):
+class IconColumn(qgrid_columns.Column):
+	def __init__(self, *args, **kwargs):
+		self._empty = {
+			'value': '',
+			'display': '',
+			'group': 'none',
+			'sort': 'zzzzz',
+			'pixmap': None,}
+		self._iconCache = {}
+		super(IconColumn, self).__init__(*args, **kwargs)
+
+class StatusColumn(IconColumn):
 
 	def __init__(self, *args, **kwargs):
 		self._defaults = {
@@ -71,19 +82,13 @@ class StatusColumn(qgrid_columns.Column):
 			'cellContextMenu': qshot.gui.menus.StatusContextMenu,
 			'showMenuOnDoubleClick': True,
 		}
-		self.empty = {
-			'value': '',
-			'display': '',
-			'group': 'none',
-			'sort': 'zzzzz',
-			'pixmap': None,}
 		super(StatusColumn, self).__init__(*args, **kwargs)
 
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		status_code = rowDataX[self.code]
 		if not status_code:
-			return self.empty
+			return self._empty
 
 		statuses = qshot.config_tasks.get_statuses(rowDataX['entity_type'],
 		                                           rowDataX['projectname'])
@@ -97,12 +102,62 @@ class StatusColumn(qgrid_columns.Column):
 				'pixmap': None,
 			}
 		else:
+			#icon = self._iconCache
 			entry = {
 				'value': status[0],
 				'display': status[0].name,
 				'group': status[0].name,
 				'sort': status[0].weight,
 				'pixmap': status[0].icon.getQPixmap() if status[0].icon else None
+			}
+		return entry
+
+
+
+class TaskLinkColumn(IconColumn):
+	#"""Ugly hack to show name of asset/shot in Link column"""
+    #
+	#	            {'cellClass':task_cell.TaskLinkCell,
+	#	             'cellDelegateClass': qgrid_entities.IconTextDelegate
+	#	             }),
+
+	def __init__(self, *args, **kwargs):
+		self._defaults = {
+			'datatype': '  str',
+			'name':        'Link',
+			'nicename':    'Link',
+			'width':       25,
+			'copyable':    False,
+			'progressBar': False,
+			'cellDelegateClass': StatusDelegate,
+			#'cellContextMenu': qshot.gui.menus.StatusContextMenu,
+			#'showMenuOnDoubleClick': True,
+		}
+		super(TaskLinkColumn, self).__init__(*args, **kwargs)
+
+	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+		code = rowDataX['code'].split(':')[0]
+		code = code.split('_')
+		if ':' in code[-1]:
+			code[-1] = code[-1]
+		code = '_'.join(code[:-1])
+
+		if not code:
+			entry = self._empty
+		else:
+			if rowDataX['link_type'] not in self._iconCache:
+				steps = qshot.config_tasks.get_steps_all()
+				step = steps.get(rowDataX['step'])
+				if step:
+					self._iconCache[rowDataX['link_type']] = step.icon.getQPixmap()
+				else:
+					self._iconCache[rowDataX['link_type']] = None
+			entry = {
+				'value': code,
+				'display': code,
+				'group': code,
+				'sort': code.lower(),
+				'pixmap': self._iconCache[rowDataX['link_type']]
 			}
 		return entry
 

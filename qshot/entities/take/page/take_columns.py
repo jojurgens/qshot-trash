@@ -9,7 +9,7 @@ import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.gui.tagEditor2 as tagEditor
 import qshot.entities.qgrid_entities as qgrid_entities
-import qshot.gui.columns.icon_column as icon_columns
+import qshot.gui.columns.icon_columns as icon_columns
 import qshot.entities.prettydate as prdate
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 from qshot.entities.version.page.version_cell import VersionErrorsColumn, EntityCell, VersionMasterDelegate

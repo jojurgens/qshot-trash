@@ -175,26 +175,26 @@ class TaskCodeCell(StatusCell):
 		self._cellTime = time.time()-tm
 
 
-class TaskLinkCell(TaskCodeCell):
-	"""Ugly hack to show name of asset/shot in Link column"""
-
-	def setCellData(self):
-		tm = time.time()
-		code = self._rowSourceData['code'].split(':')[0]
-		code = code.split('_')
-		# hakkebakke asset task name hack
-		if ':' in code[-1]:
-			code[-1] = code[-1]
-		code = '_'.join(code[:-1])
-		self.value = self.value_sort = self.value_display = code
-
-		img = self._icons.get(self._rowSourceData['link_type'])
-		if img:
-			self.pixmap = self.cachedPixmap(img)
-		else:
-			self.pixmap = ''
-
-		self._cellTime = time.time()-tm
+##class TaskLinkCell(TaskCodeCell):
+##	"""Ugly hack to show name of asset/shot in Link column"""
+##
+##	def setCellData(self):
+##		tm = time.time()
+##		code = self._rowSourceData['code'].split(':')[0]
+##		code = code.split('_')
+##		# hakkebakke asset task name hack
+##		if ':' in code[-1]:
+##			code[-1] = code[-1]
+##		code = '_'.join(code[:-1])
+##		self.value = self.value_sort = self.value_display = code
+##
+##		img = self._icons.get(self._rowSourceData['link_type'])
+##		if img:
+##			self.pixmap = self.cachedPixmap(img)
+##		else:
+##			self.pixmap = ''
+##
+##		self._cellTime = time.time()-tm
 
 
 class TaskLinkSeqAssTypeCell(TaskCodeCell):

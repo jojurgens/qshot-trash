@@ -297,7 +297,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		lay.addWidget(self.toolButton)
 
 	def _add_test_db_warning(self):
-		if not QtGui.qt5: # but what the fuck
+		if 1: #not QtGui.qt5: # but what the fuck
 			import database_config
 			warnings = []
 

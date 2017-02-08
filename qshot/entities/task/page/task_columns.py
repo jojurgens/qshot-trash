@@ -7,6 +7,7 @@ import qshot.entities.task.page.task_cell as task_cell
 import qshot.entities.task.page.task_menu as task_menu
 import qshot.entities.task.page.task_summary as task_summary
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn, FilmStripCell
+import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.datatypes.thumbnail
 from qshot.entities.version.page.version_cell import VersionColumn, VersionErrorsColumn, VersionCountColumn
 import qshot.configg.gui as QCONFIG2
@@ -53,10 +54,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('id',            '',          'id',       False,   {'hidden': True}),
 		    ('projectname',   'Project',   'str',      False  , {'hidden': isSubTab, 'private': isSubTab}),
 
-		    ('link',    'Link',          'str',        False,
-		            {'cellClass':task_cell.TaskLinkCell,
-		             'cellDelegateClass': qgrid_entities.IconTextDelegate
-		             }),
+		    icon_columns.TaskLinkColumn(),
+
 		    ('asset_type',   'Asset Type',   'str',      False  , {'hidden': True}),
 
 			('asset_id',            '',          'id',       False,   {'hidden': True}),
@@ -213,7 +212,6 @@ class TaskThumbnailColumn(qgrid_columns.Column):
         'cellContextMenu': None,
         'showMenuOnDoubleClick': False
     }
-
 
 # merge this w ProjectStatus and shit
 class TaskStepColumn(qgrid_columns.Column):

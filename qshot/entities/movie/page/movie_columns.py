@@ -1,6 +1,6 @@
 import time
 import qshot
-import qshot.gui.columns.icon_column as icon_columns
+import qshot.gui.columns.icon_columns as icon_columns
 import qshot.entities.prettydate as prdate
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 if qshot.QGRID1:

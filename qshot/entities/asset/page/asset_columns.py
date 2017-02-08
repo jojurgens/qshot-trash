@@ -4,7 +4,7 @@ import qshot
 import qshot.api as api
 import qshot.config_tasks as config_tasks
 import qshot.gui.tagEditor2 as tagEditor2
-import qshot.gui.columns.icon_column as icon_columns
+import qshot.gui.columns.icon_columns as icon_columns
 import qshot.entities.task.page.task_summary as task_summary
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 import qshot.gui.columns.path_columns as path_columns

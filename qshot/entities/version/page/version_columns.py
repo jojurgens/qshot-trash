@@ -3,7 +3,7 @@ import qshot
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.entities.qgrid_entities as qgrid_entities
-import qshot.gui.columns.icon_column as icon_columns
+import qshot.gui.columns.icon_columns as icon_columns
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 from qshot.entities.version.page.version_cell import VersionErrorsColumn, EntityCell, VersionMasterDelegate
 import qshot.entities.version.page.version_cell as version_cell
