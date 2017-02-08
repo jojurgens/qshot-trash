@@ -120,7 +120,7 @@ class TaskFilterBox(QtGui.QFrame):
 		                       #minimumRowHeight = 18,
 		                       #maximumRowHeight = 18,
 		                       alternatingRowColors = False)
-
+		self.boxGridController = self.grid # use silly name while refactoring
 		self.grid.VIEW.header().hide()
 		self.grid.VIEW.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
 
@@ -158,14 +158,14 @@ class TaskFilterBox(QtGui.QFrame):
 
 
 	def load(self, taskSidebarGuiValues):
-		"""If any rows are currently selected, make sure that theyre still shown
+		"""If any rows are currently selected, make sure that they're still shown
 		after applying filters, even if no matches"""
 		self._debug('')
 		current_selection = self.get_selected()
 		self.gui_values = taskSidebarGuiValues.copy()
 
-		if len(current_selection)>2:
-			self.get_selected_text()
+##		if len(current_selection)>2:
+##			self.get_selected_text()
 
 		self.querybuilder = BuildBoxQuery(self.what,
 		                                  parent_sidebar = self.parent(),
@@ -197,7 +197,11 @@ class TaskFilterBox(QtGui.QFrame):
 		[x['code'] for x in self.records]
 		self.grid.updateView(self.records)
 		if self.previous_selection_by_id:
-			self.select_rows(self.previous_selection_by_id) # infinite task loop here?
+			ids = self.previous_selection_by_id.keys()
+			self.gridController.viewManager.selectRowsById(ids)
+			QtGui.QApplication.processEvents()
+			self
+##			self.select_rows(self.previous_selection_by_id) # infinite task loop here?
 
 
 	def get_selected(self): # move to daddy
@@ -233,33 +237,38 @@ class TaskFilterBox(QtGui.QFrame):
 		self.set_box_dirty(None, None, [])
 
 
-	def select_rows(self, ids, shitfuckbangbanana='debug'):
-		self._debug('maintain selection: %s' % ids)
-
-		indexes = []
-		view = self.grid.VIEW
-		indexes = view.getIndexes()
-		select_indexes = []
-
-		key = 'id'
-		if all([isinstance(id, basestring) for id in ids]):
-			key = 'code'
-
-		for index in indexes:
-			item = index.internalPointer()
-			id = item.getRowCellValue('id')
-			if not isinstance(id, (long, int)):
-				id # brekpoint 2016-05-18
-			if isinstance(id, basestring) and 'SORTHACK' in id:
-				id = id.split('-')[-1]
-			if id in ids:
-				select_indexes.append(index)
-
-		#if shitfuckbangbanana=='step_shot':
-			#print '@sdsd', select_indexes
-		#else:
-			#return
-		view.selectRows(select_indexes, blockSignals=CONFIG.INFINITE_TASK_LOAD_FIX)
+##	def select_rows(self, ids, shitfuckbangbanana='debug'):
+##		self._debug('maintain selection: %s' % ids)
+##
+####		indexes = []
+####		view = self.grid.VIEW
+####		indexes = view.getIndexes()
+####		select_indexes = []
+##
+####		key = 'id'
+####		if all([isinstance(id, basestring) for id in ids]):
+####			key = 'code'
+####
+####		for index in self.grid.VIEW.getIndexes():
+####			item = index.internalPointer()
+####			id = item.getRowCellValue('id')
+####			if not isinstance(id, (long, int)):
+####				id # brekpoint 2016-05-18
+####			if isinstance(id, basestring) and 'SORTHACK' in id:
+####				id = id.split('-')[-1]
+####			if id in ids:
+####				select_indexes.append(index)
+####
+####		#if shitfuckbangbanana=='step_shot':
+####			#print '@sdsd', select_indexes
+####		#else:
+####			#return
+##		self.grid.VIEW.selectRows(select_indexes,
+##		                          blockSignals=CONFIG.INFINITE_TASK_LOAD_FIX)
+##		if self.what=='project':
+##			self
+##			QtGui.QApplication.processEvents()
+##			self # breakpoint 2017-02-08
 
 
 	def set_box_dirty(self, x=None, y=None, selection=None):
