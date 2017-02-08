@@ -1,5 +1,4 @@
 import qshot
-from PyQt4 import QtGui
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qtwidgets as qtw
 from qshot.gui.pages.entity_tabs import *

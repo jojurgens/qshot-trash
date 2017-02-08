@@ -134,7 +134,7 @@ class TaskHistory(QtGui.QWidget):
 		        'width': column_widths.get(code, 50)
 		    })
 
-		from qshot.qgrid.controller import Controller # Must construct a QApplication before a QPaintDevice
+		from qshot.qgrid2.controller import Controller # Must construct a QApplication before a QPaintDevice
 		self.grid = Controller(None,
 	                      lazy = False,
 	                      name = 'qshot_eventlog-'+self.what,

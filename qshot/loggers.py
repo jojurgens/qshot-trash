@@ -18,7 +18,7 @@ if 'maya' in sys.executable.lower():
 elif 'nuke' in sys.executable.lower():
 	LOGGING = True
 else:
-	LOGGING = qshot.LOG_TO_FILE #or qshot.USERNAME in ('jo','joju')
+	LOGGING = qshot.LOG_TO_FILE or qshot.USERNAME in ('jo','joju')
 
 ##if qshot.QT_VERSION=='PyQt5':
 ##	LOGGING = False # Getting weird QApplication AttributeEror
@@ -307,7 +307,7 @@ def _make_sidebar_loggers(name): # qshot only
 	return (logger.info,
 	        logger.debug,
 	        logger.debug if NAG else lambda *x: x,
-	        logger.critical if LOGALOT else lambda *x: x)
+	        logger.debug if LOGALOT else lambda *x: x)
 
 if LOGGING or ALWAYS_CREATE_LOGGERS:
 	setup()

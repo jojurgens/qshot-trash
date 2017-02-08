@@ -156,8 +156,8 @@ def scan_movies(projectname, master_only=None):
 	master_only = master_only or projectname != 'knutsen'
 	# todo: join along path; shot.movies
 	print 'Fetching %s shots from database' % projectname
-	seqs = find('Sequence', project=projectname)
-	            Sequence.status != 'omt')
+	seqs = find('Sequence', [['status','is_not','omt'],
+	                         ['projectname','is',projectname]])
 	# hack until we have join along path
 	project = find_one('Project', code=projectname)
 	shots = seqs.fetch_shots()

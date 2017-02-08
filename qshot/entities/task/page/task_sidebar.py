@@ -302,7 +302,7 @@ class SideBar(sidebar.SideBar):
 			   and not self.accordions[k].isCollapsed()\
 			   and caller != k:
 				self.boxes[k].load(gui_values)
-		print 'Refresh filterboxes:', round(time.time()-tm, 3)
+		print 'SideBar_loadFilterBoxes() -  %s sec:' % round(time.time()-tm, 3)
 
 
 	def clearFilters(self, *x):
@@ -318,10 +318,7 @@ class SideBar(sidebar.SideBar):
 
 
 	def _on_searchField_textChanged(self, text, set_clear_filters_button=True):
-		self._debug('')
-		lineEdit = self.SEARCH_FIELD_UGLY_HACK
-		tx, bg, br = '33', '155', '25'
-		tx, bg, br = '240', '55', '150'
+		self._debug3('')
 		if text:
 			if set_clear_filters_button:
 				self._setClearButtonVisibility(force_on=True)

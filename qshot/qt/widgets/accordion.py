@@ -393,7 +393,7 @@ class AccordionItem(QGroupBox):
 			if color_whole_header:
 				color = 250,250,250
 			else:
-				color =[ COLORS['textColor'], COLORS['highlightColor'] ][self._showClearButton]
+				color = [ COLORS['textColor'], COLORS['highlightColor'] ][self._showClearButton]
 			pen = QtGui.QPen(QtGui.QColor(*color)) # QtGui.QPalette.Shadow
 		else:
 			pen = QtGui.QPen(QtGui.QColor(*COLORS['textColor_disabled']))
@@ -426,6 +426,8 @@ class AccordionItem(QGroupBox):
 		return self._showClearButton
 
 	def setShowClearButton(self, state, repaint=False):
+		if state not in (0,1,True,False):
+			raise qshot.ArgumentError('state')
 		self._showClearButton = state
 		if repaint:
 			self.repaint()

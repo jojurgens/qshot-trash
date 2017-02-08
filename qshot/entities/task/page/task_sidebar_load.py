@@ -1,13 +1,15 @@
+import os, pprint
 import qshot
 import qshot.api as api
 import qshot.sql.model as m
 from qshot.entities.task.page import kUSERS, kPROJECTS, HIDE_STEPS, NOT_WORK_STATUSES
+PROJECTCACHE = api.cache.ProjectCache()
 
-def BuildBoxQuery__FIND(self, taskSidebarGuiValues):
-	self._debug('');
+def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
+	SELF._debug('');
 
 	"""
-	``self.filters`` is kind of a mess, containing both actual filters and
+	``filters`` is kind of a mess, containing both actual filters and
 	various gui data. Obviously this ought to be cleaned up, but I'm not entirely
 	certain about side effects.
 
@@ -54,13 +56,13 @@ def BuildBoxQuery__FIND(self, taskSidebarGuiValues):
 	 'text_search': u''}
 	"""
 
-	what = self.what
+	what = SELF.what
 	taskSidebarGuiValues = taskSidebarGuiValues.copy()
 	taskSidebarGuiValues.pop(what,'')
 
 	# Completely useless comment:
-	self.filters = getSidebarFilters(taskSidebarGuiValues,
-                                     'BuildBoxQuery (%s)' % what)
+	filters = getSidebarFilters(taskSidebarGuiValues,
+	                            'BuildBoxQuery (%s)' % what)
 
 	# depending on which box this is called from, add count functions
 	# for the relevant column
@@ -81,38 +83,37 @@ def BuildBoxQuery__FIND(self, taskSidebarGuiValues):
 		qq_group_by = m.Task.step
 
 		if what == 'step_asset':
-			self.filters['conditions']['conditions']\
-		        .append(['link_type', 'is', 'Asset'])
+			filters['conditions']['conditions']\
+			    .append(['link_type', 'is', 'Asset'])
 		else:
-			self.filters['conditions']['conditions']\
+			filters['conditions']['conditions']\
 		        .append(['link_type', 'is', 'Shot'])
 
-	args = dict(conditions = self.filters['conditions'],
+	args = dict(conditions = filters['conditions'],
                 columns = columns,
                 qq_group_by = [qq_group_by],
-                dates = self.filters.get('dates'),
-                text_search = self.filters['text_search'],
+                dates = filters.get('dates'),
+                text_search = filters['text_search'],
                 query_name = ('q::task.sidebar.BuildBoxQuery (%s)' \
-                              % self.parent_box.__class__.__name__))
+                              % SELF.parent_box.__class__.__name__))
 	# this included exclude_omitted = False
 	# why would we do that?
 
 	query_result = api.find('Task', **args)
 
-	if self._debug_printing:
+	if SELF._debug_printing:
 		query_result.print_query()
 
-	self.records = query_result.execute(map_to_entity=False)
-	result = self._cleanup_results(self.records)
+	entitylist = query_result.execute(map_to_entity=False)
+	result = SELF._cleanup_results(entitylist)
 
-	import os, pprint
 	if qshot.USERNAME in ('jo','joju'):
 		import pprint
 		tip = ('qshot.entities.task.page.task_sidebar_box.BuildBoxQuery\n<pre>%s\n\n%s</pre>' \
 	           % (query_result._querystring,
-	              pprint.pformat(self.filters['conditions'])))
-		self.parent_box.setToolTip(tip)
-		self.parent_box.grid.VIEW.setToolTip(tip)
+	              pprint.pformat(filters['conditions'])))
+		SELF.parent_box.setToolTip(tip)
+		SELF.parent_box.grid.VIEW.setToolTip(tip)
 
 	return result
 
@@ -123,26 +124,26 @@ def restrict_to_active_projects():
 	projects = [p['code'] for p in PROJECTCACHE.get_active_projects_with_tasks()]
 
 
-def getGuiValues(self, caller):
-	self._debug2('')
+def getGuiValues(SELF, caller):
+	SELF._debug2('')
 	assert isinstance(caller, str)
 	#import qshot.entities.task.page.sb_scratch as scratch
-	#return sb_scratch.SideBar__get_gui_values(self, caller='')
+	#return sb_scratch.SideBar__get_gui_values(SELF, caller='')
 
 	if caller not in ('hasFilters', '_fillBoxesAfterBuild', 'taskSideBar.filtersChanged',
                       'BuildBoxQuery_get_filters', 'load/EntityPage.getPageFilters'):
 		print Exception('SideBar__get_gui_values - unknown caller')
 
-	users      = self.boxes[kUSERS].get_selected_text()
-	status     = self.boxes['status2'].get_selected_text()
+	users      = SELF.boxes[kUSERS].get_selected_text()
+	status     = SELF.boxes['status2'].get_selected_text()
 	status = [st.split('-')[-1] for st in status]
 	step_asset = [x.sourcedata['code']
-                  for x in self.boxes['step_asset'].get_selected()]
+                  for x in SELF.boxes['step_asset'].get_selected()]
 	step_shot = [x.sourcedata['code']
-                  for x in self.boxes['step_shot'].get_selected()]
+                  for x in SELF.boxes['step_shot'].get_selected()]
 	projects   = [x.sourcedata['code']
-                  for x in self.boxes['project2'].get_selected()]
-	my_tasks_only = self.show_what.show_my_tasks.isChecked()
+                  for x in SELF.boxes['project2'].get_selected()]
+	my_tasks_only = SELF.show_what.show_my_tasks.isChecked()
 
 	default_projects = projects == []
 	if not projects:
@@ -151,10 +152,10 @@ def getGuiValues(self, caller):
 		# filtered by value already.
 		# If showing all tasks, filter by active projects
 		if my_tasks_only:
-			projects = [x['code'] for x in self.boxes['project2'].grid.sourceData()]
+			projects = [x['code'] for x in SELF.boxes['project2'].grid.sourceData()]
 		else:
 			projects = restrict_to_active_projects()
-	dates = self.boxes['date'].get_filters('get_gui_values')
+	dates = SELF.boxes['date'].get_filters('get_gui_values')
 
 	result = {kPROJECTS: projects,
               'default_projects': default_projects,
@@ -165,14 +166,14 @@ def getGuiValues(self, caller):
               'step_asset': step_asset,
               'dates': dates,
               'my_tasks': my_tasks_only,
-              'work_only': self.boxes['status2'].work_only.isChecked(),
-              'asset_only': self.show_what.show_asset.isChecked(),
-              'other_only': self.show_what.show_other.isChecked(),
-              'shot_only': self.show_what.show_shot.isChecked(),
+              'work_only': SELF.boxes['status2'].work_only.isChecked(),
+              'asset_only': SELF.show_what.show_asset.isChecked(),
+              'other_only': SELF.show_what.show_other.isChecked(),
+              'shot_only': SELF.show_what.show_shot.isChecked(),
               }
-	if hasattr(self, 'SEARCH_FIELD_UGLY_HACK'):
+	if hasattr(SELF, 'SEARCH_FIELD_UGLY_HACK'):
 		# initial call to this method happens BEFORE search field is added
-		result['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
+		result['text_search'] = SELF.SEARCH_FIELD_UGLY_HACK.text()
 	return result
 
 
@@ -185,9 +186,9 @@ def getSidebarFilters(taskSidebarGuiValues, caller):
 	the box simply isnt reloading, I think"""
 	if not taskSidebarGuiValues:
 		raise qshot.ArgumentError('taskSidebarGuiValues')
-##		gui_values = SideBar__get_gui_values(self.parent_sidebar, caller='BuildBoxQuery_get_filters')
+##		gui_values = SideBar__get_gui_values(SELF.parent_sidebar, caller='BuildBoxQuery_get_filters')
 ##	else:
-##		gui_values = taskSidebarGuiValues#SideBar__get_gui_values(self)
+##		gui_values = taskSidebarGuiValues#SideBar__get_gui_values(SELF)
 	gui_values = taskSidebarGuiValues
 	f = taskSidebarGuiValues.copy()
 
@@ -228,7 +229,7 @@ def getSidebarFilters(taskSidebarGuiValues, caller):
 		   'operator': 'and'})
 		has_filters = True
 
-	if f['asset_steps'] and not gui_values['shot_only']:# and len(f['asset_steps']) != len(self.steps['Asset']):#len(self.boxes['shot_steps'].listWidget.children()):
+	if f['asset_steps'] and not gui_values['shot_only']:# and len(f['asset_steps']) != len(SELF.steps['Asset']):#len(SELF.boxes['shot_steps'].listWidget.children()):
 		conditions['conditions'].append({
 		   'conditions': [['step', 'is', f['asset_steps']],
 		                  ['link_type', 'is', 'Asset']],
@@ -269,22 +270,22 @@ def getSidebarFilters(taskSidebarGuiValues, caller):
 	return f
 
 
-def get_filters(self, caller='?'):
-	if not self.gui.enable_filters.isChecked():
+def get_filters(SELF, caller='?'):
+	if not SELF.gui.enable_filters.isChecked():
 		return {}
-	started = self.gui.w_started.isChecked()\
-        or self.gui.w_started_or_finished.isChecked()
-	finished = self.gui.w_finished.isChecked() \
-        or self.gui.w_started_or_finished.isChecked()
+	started = SELF.gui.w_started.isChecked()\
+        or SELF.gui.w_started_or_finished.isChecked()
+	finished = SELF.gui.w_finished.isChecked() \
+        or SELF.gui.w_started_or_finished.isChecked()
 	if not started and not finished:
 		return {}
 
-	date_from = self.gui.w_from_date.date().toPyDate()
-	if self.gui.w_until.isChecked():
-		date_until = self.gui.w_until_date.date().toPyDate()
+	date_from = SELF.gui.w_from_date.date().toPyDate()
+	if SELF.gui.w_until.isChecked():
+		date_until = SELF.gui.w_until_date.date().toPyDate()
 	else:
 		date_until = None
-	before_after = self.gui.w_before_after.currentText()
+	before_after = SELF.gui.w_before_after.currentText()
 
 	conditions = []
 	#conditions_enddate = []
