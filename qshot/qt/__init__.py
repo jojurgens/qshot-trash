@@ -238,7 +238,12 @@ def mayaWindow():
 		mainWindow = apiUI.MQtUtil.mainWindow()
 		return sip.wrapinstance(long(mainWindow), Qc.QObject)
 
-PIXMAP_THREAD = True
+
+# We load thumbnails in a separate thread, which speeds up grid scrolling a lot.
+# But this requires emitting model.dataChanged(), which will crash
+# PyQt5 5.6/5.6.2 with Python 2.7.13/Anaconda 4.3.0 on Windows, so it is disabled
+THUMBNAIL_LOAD_THREAD = qshot.QT_VERSION.lower() != 'pyqt5'
+
 MAYA_THREADING = False
 class NoCrashThread(QtCore.QThread):
 	progress = QtCore.Signal(int, int, str)

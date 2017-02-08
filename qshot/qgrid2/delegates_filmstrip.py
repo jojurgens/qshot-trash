@@ -7,7 +7,7 @@ HOSTNAME = gethostname().lower()
 
 import qshot
 from qshot import Path
-from qshot.qt import QtGui, QtCore, Qt, PIXMAP_THREAD
+from qshot.qt import QtGui, QtCore, Qt, THUMBNAIL_LOAD_THREAD
 import qshot.config as QCONFIG
 import qshot.icons2 as qicons
 from qshot.config_tasks import STATUSES
@@ -49,7 +49,7 @@ class _PixmapThread(QtCore.QThread):
 ##					imageReader.setScaledSize(QtCore.QSize(320,240))
 ##					pixmap = imageReader.read()
 
-					print 'THREAD LOAD', Path(str(path)).name
+					#print '     THREAD LOAD', Path(str(path)).name
 					pixmap = QtGui.QImage(str(path).replace('\\','/').replace('jpeg','jpg'))
 					# check what happens with disconnected drives!
 					if (pixmap.width(),pixmap.height()) == (0,0):
@@ -79,54 +79,96 @@ class _PixmapThread(QtCore.QThread):
 
 
 class _FilmStripMixin(BaseDelegate):
-	def __init__(self, parent, *args, **kwargs):
-		super(_FilmStripMixin, self).__init__(parent, *args, **kwargs)
-		self._loadedPixmaps2 = {}
-		if qshot.qt.PIXMAP_THREAD:
-			self._pixmapThread = _PixmapThread(self)
-			self._pixmapThread.loadedPixmap.connect(self._onPixmapLoaded)
-			self._pixmapThread.start()
-			self._loadedPixmaps = self._pixmapThread.LOADED
+
+	if not qshot.qt.THUMBNAIL_LOAD_THREAD:
+
+		def __init__(self, parent, *args, **kwargs):
+			super(_FilmStripMixin, self).__init__(parent, *args, **kwargs)
+			self._placeholderImage = QtImageClass(TEST_IMAGE2)
+
+	else:
+
+		_emitDataChanged = QtCore.Signal(QtCore.QModelIndex)
+
+		if qshot.QT_VERSION=='PyQt5':
+			# awful attempt at fixing crash in  PyQt5 5.6/5.6.2 (Python 2.7.13 |Anaconda 4.3.0)
+			# when model.dataChanged() is emitted.
+			# Actually none of this works, so THUMBNAIL_LOAD_THREAD is disabled in PyQt5 altogether.
+			# This makes loading a lot slower, but so be it
+			_emitLotsaSignals = False
+			_emitDelayedSignal = 0.1
+			qt5_emit = QtCore.Signal(QtCore.QModelIndex)
 		else:
-			self._loadedPixmaps = {}
+			_emitLotsaSignals = True
+			_emitDelayedSignal = False
 
-		self._placeholderImage = QtImageClass(TEST_IMAGE2)
+		def __init__(self, parent, *args, **kwargs):
+			super(_FilmStripMixin, self).__init__(parent, *args, **kwargs)
+			self._loadedPixmaps2 = {}
+			if qshot.qt.THUMBNAIL_LOAD_THREAD:
+				self._pixmapThread = _PixmapThread(self)
+				self._pixmapThread.loadedPixmap.connect(self._onPixmapLoaded)
+				self._pixmapThread.start()
+				self._loadedPixmaps = self._pixmapThread.LOADED
+			else:
+				self._loadedPixmaps = {}
+
+			self._placeholderImage = QtImageClass(TEST_IMAGE2)
+
+			if self._emitDelayedSignal:
+				import qshot.qt.delayedSignalProxy as delay
+				tm = time.time()
+				def dataChanged(index):
+					print round(time.time()-tm, 3),'delayed layoutChanged'
+					self.parent().model().layoutChanged.emit()
+					#print 'delayed dataChanged'
+					#self.parent().model().dataChanged.emit(index, index, [Qt.DisplayRole])
+
+				self._delayedSignalProxy = \
+					delay.SignalProxy(signal = self._emitDataChanged,
+					                  delay = self._emitDelayedSignal,
+					                  slot = dataChanged)
 
 
-	if qshot.qt.PIXMAP_THREAD:
+		if _emitLotsaSignals:
+			def emitDataChanged(self, index):
+				##print '_emitLotsaSignals'
+				##self.parent().model().layoutChanged.emit()
+				##self.parent().repaint()
+				self.parent().model().dataChanged.emit(index, index, [Qt.DisplayRole])
+
 		def _onPixmapLoaded(self, pathTemplate, thumbOrigWidth, row, column):
 			if '%' in pathTemplate:
 				self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = (pathTemplate % thumbOrigWidth)
 			else:
 				self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = pathTemplate
-			print Path(pathTemplate).name
-			#self.parent().model().layoutChanged.emit()
-			#self.parent().repaint()
-
-			def emitDataChanged(index):
-				#self.parent().model().layoutChanged.emit()
-				#self.parent().repaint()
-				self.parent().model().dataChanged.emit(index, index)
+			#print Path(pathTemplate).name
 
 			index = self.parent().model().index(row, column)
+			if self._emitDelayedSignal:
+				self._emitDataChanged.emit(index)
+			elif self._emitLotsaSignals:
+				index = self.parent().model().index(row, column)
 
-			# model.layoutChanged emits may be swallowed if Qt is busy processing
-			# thumbnails, so keep banging the model
-			emitDataChanged(index)
-			QtCore.QTimer.singleShot(250, lambda: emitDataChanged(index))
-			if QtGui.QApplication.instance().mouseButtons() == Qt.LeftButton:
-				QtCore.QTimer.singleShot(500, lambda: emitDataChanged(index))
-				QtCore.QTimer.singleShot(1000, lambda: emitDataChanged(index))
-			else:
+				# model.layoutChanged emits may be swallowed if Qt is busy processing
+				# thumbnails, so keep banging the model
+				emitDataChanged(index)
 				QtCore.QTimer.singleShot(250, lambda: emitDataChanged(index))
-				QtCore.QTimer.singleShot(500, lambda: emitDataChanged(index))
-				#QtCore.QTimer.singleShot(750, lambda: emitDataChanged(index))
-				QtCore.QTimer.singleShot(1000, lambda: emitDataChanged(index))
-				#QtCore.QTimer.singleShot(1250, lambda: emitDataChanged(index))
-				QtCore.QTimer.singleShot(1500, lambda: emitDataChanged(index))
-				QtCore.QTimer.singleShot(2000, lambda: emitDataChanged(index))
-				QtCore.QTimer.singleShot(3000, lambda: emitDataChanged(index))
-				QtCore.QTimer.singleShot(5000, lambda: emitDataChanged(index))
+				if QtGui.QApplication.instance().mouseButtons() == Qt.LeftButton:
+					QtCore.QTimer.singleShot(500, lambda: emitDataChanged(index))
+					QtCore.QTimer.singleShot(1000, lambda: emitDataChanged(index))
+				else:
+					QtCore.QTimer.singleShot(250, lambda: emitDataChanged(index))
+					QtCore.QTimer.singleShot(500, lambda: emitDataChanged(index))
+					#QtCore.QTimer.singleShot(750, lambda: emitDataChanged(index))
+					QtCore.QTimer.singleShot(1000, lambda: emitDataChanged(index))
+					#QtCore.QTimer.singleShot(1250, lambda: emitDataChanged(index))
+					QtCore.QTimer.singleShot(1500, lambda: emitDataChanged(index))
+					QtCore.QTimer.singleShot(2000, lambda: emitDataChanged(index))
+					QtCore.QTimer.singleShot(3000, lambda: emitDataChanged(index))
+					QtCore.QTimer.singleShot(5000, lambda: emitDataChanged(index))
+			else:
+				self.qt5_emit.emit(index)
 
 	def _paintFilmStrip(self, painter, option, index):
 		# used by boxView - not gridView
@@ -181,7 +223,6 @@ class _FilmStripMixin(BaseDelegate):
 		cell.tooltip = text
 		#QtGui.QToolTip.showText(QtCore.QPoint(1,2), text, self.parent())
 		#self.parent().setToolTip(text)
-
 
 
 
@@ -711,7 +752,7 @@ has been inited.
 """
 
 def _useThreading(self):
-	if not PIXMAP_THREAD:
+	if not THUMBNAIL_LOAD_THREAD:
 		return False
 	if not TCNF['thread']:
 		return False
@@ -754,8 +795,8 @@ if 1:
 					img = QtImageClass(path_template % thumbOrigWidth)
 				else:
 					img = QtImageClass(path_template) # os.path.exists(path_template)
-				if key not in self._loadedPixmaps:
-					self._loadedPixmaps[key] = img
+##				if key not in self._loadedPixmaps:
+##					self._loadedPixmaps[key] = img
 			else:
 				if key in self._loadedPixmaps:
 					if QIMAGE:
