@@ -31,7 +31,11 @@ class MovieDateFriendlyCell(qshot.qgrid.data.Cell): # based on TaskDateCell - fr
 
 	def set_data(self):
 		tm = time.time()
-		self.value = self._rowSourceData['file_date']
+		code = self._columnConfig.code
+		if code=='date_friendly':
+			code = 'file_date'
+
+		self.value = self._rowSourceData[code]
 		if self.value:
 			self.value_sort = str(self.value)
 		else:

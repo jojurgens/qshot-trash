@@ -142,11 +142,11 @@ def _batch_update_knutsen(projectname):
 	# todo: join along path; shot.movies
 	print 'Fetching %s shots from database' % projectname
 	seqs = Sequence.find(Sequence.projectname==projectname,
-	                     #Sequence.code=='q002.5',
+	                     Sequence.status != 'omt',
 	                     joinedload=['shots'])
 	# hack until we have join along path
 	shots = Shot.find(Shot.projectname==projectname,
-	                  #Shot.seqname=='q002.5',
+	                  Shot.status != 'omt',
 	                  joinedload=['movies','versions'])
 	path_template = shots[0].project.path_root + r"/editorial/sequences/%s/shots"#\{shotname}_{step}_v%03d.mov"
 	MOVIES = []
@@ -164,9 +164,9 @@ def _batch_update_knutsen(projectname):
 ##		movies = [m for m in seqmov_dir.walk('*.mov')]
 		for mov in seqmov_dir.walk('*.mov'):
 			step = mov.parent.stem
-			if step not in ('animatic', 'layout','block','anim','sim','comp','render'): # project get steps
-##				ORPHANS.append((seq.code, mov))
-##				continue
+			if step not in ('animatic', 'shoot', 'layout','block',
+			                'anim','sim','comp','render'): # project get steps/dbconfig
+##				ORPHANS.append((seq.code, mov)); continue
 				step = None
 			shotname = mov.stem[:13]
 			shot = seqshots.get(shotname)
@@ -203,10 +203,10 @@ def _batch_update_knutsen(projectname):
 	print 'Finished whole thing in %s sec' % round(time.time()-TM, 3)
 	print
 
-	return {'new': RECORDS_new,
-	        'updated': RECORDS_update,
+	return {'new':       RECORDS_new,
+	        'updated':   RECORDS_update,
 	        'unchanged': None,
-	        'orphans': ORPHANS}
+	        'orphans':   ORPHANS}
 
 
 def set_movie_info(movies, commit=100):
@@ -262,7 +262,7 @@ if __name__=='__main__':
 	#if 'qshot-dev' in __file__:
 	#	find_outdated_movies('solan2', 'comp')
 	#if 'qshot-dev' not in __file__:
-	
+
 	# huh, movie.py broke on Carl's machine if Rollbar enabled
 	## qshot.attach_rollbar()
 

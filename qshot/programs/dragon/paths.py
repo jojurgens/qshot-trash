@@ -408,6 +408,11 @@ def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 	    code         = basedir.name.replace('_Take_', '_'),
 	    xml          = Path(takedir, 'take.xml')
 	))
+	# Stupid Solan/Knerten incompatibility hack
+	if x['local_shoot']:
+		# Let's just assume this is Solan, and improve for next sm movie
+		x['projectname'] = 'solan3'
+
 	x['name'] = x['code'][14:].lower()
 
 	if 'xsheet' in basedir:
