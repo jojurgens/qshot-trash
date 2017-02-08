@@ -30,16 +30,18 @@ if __name__=='__main__':
 GROUPING = True
 SHOW_TEXT = False
 
-
-if qshot.QGRID1:
-	from qshot.qgrid.controller import Controller
-else:
-	from qshot.qgrid.controller import Controller
-
 import MySQLdb
 import MySQLdb.cursors
 
 import qshot
+BETA_3 = qshot.__version__.startswith('3')
+
+import qshot
+if BETA_3:
+	from qshot.qgrid2.controller import Controller
+else:
+	from qshot.qgrid2.controller import Controller
+
 import database_config as qsconfig
 import qshot.config as CONFIG
 import qshot.icons2 as qicons2
@@ -260,13 +262,13 @@ class StatusGrid(Controller):
 		self._sourcedata = self.get_data(data)
 		self._assume_length = None
 
-		Controller.__init__(
+		super(StatusGrid, self).__init__(
 		    self, parent,
-		    name = 'Pelle Shots Status',
+		    name = 'TaskStatus-%s' % project_name,
 		    app_id = app_id,
-		    data = self._sourcedata,
 		    columnConfig = self.columns()
 		)
+		#self.updateView(data)
 
 	def refresh(self, data):
 		#self._assume_length = assume_length
@@ -863,8 +865,7 @@ if __name__=='__main__':
 		print 'SELECTION CHANGED', x
 	window = main()
 	import qshot.qt.darkscheme as scheme
-	darkScheme = scheme.DarkScheme(style='plastique')
-	darkScheme.applyStyle(window)
+	scheme.applyScheme(window)
 	if len(sys.argv)>1:
 		window.tabWidget.setCurrentWidget(window.solanWeekly)
 	window.show()
