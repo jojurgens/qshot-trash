@@ -774,6 +774,7 @@ def setup_new_qshot_button(parent, APP):
 
 
 def _setupRestartWarning(window):
+	SLEEP = 300
 	class VersionCheckThread(QtCore.QThread):
 		showUpdateWarning = QtCore.Signal()
 		def __init__(window, parent):
@@ -797,7 +798,7 @@ def _setupRestartWarning(window):
 				if window._version_check and window._version_check != window._version_on_startup:
 					window.showUpdateWarning.emit()
 					break
-				time.sleep(1)
+				time.sleep(SLEEP)
 	# --------------------------------------------------------------------------
 	def showUpdateMessage():
 		if hasattr(window, 'RESTARTWARNING_SHOWN'):
