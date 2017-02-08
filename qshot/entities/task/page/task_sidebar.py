@@ -30,6 +30,7 @@ import qshot.sql.helpers as sqh
 import qshot.gui.taskfilters as taskfilters
 import qshot.gui.pages.sidebar as sidebar
 import qshot.entities.task.page.task_sidebar_box as taskbox
+import qshot.entities.task.page.task_sidebar_load as sb_load
 from qshot.entities.task.page import kUSERS, kPROJECTS
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
@@ -100,7 +101,7 @@ class SideBar(sidebar.SideBar):
 
 		else:
 			# 2016-12-task_sidebar
-			taskSidebarGuiValues = self.getGuiValues(caller='_fillBoxesAfterBuild')
+			taskSidebarGuiValues = sb_load.getGuiValues(self, caller='_fillBoxesAfterBuild')
 
 			# This is initial load, so we dont expect anything to be selected.
 			# We might be deprecating passing of gui_values. but need to test first
@@ -257,16 +258,16 @@ class SideBar(sidebar.SideBar):
 		self._emit_filters_changed()
 
 		# Update the filter boxes
-		taskSidebarGuiValues = self.getGuiValues(caller='FILTERS_CHANGED')
+		taskSidebarGuiValues = sb_load.getGuiValues(self, caller='FILTERS_CHANGED')
 		self._loadFilterBoxes(caller, taskSidebarGuiValues)
 
 		self.loading = False
 		if resize_boxes_after_load:
 			self._set_box_height()
 
-	def getGuiValues(self, caller=''):
-		self._debug2('')
-		return taskbox.getGuiValues(self, caller)
+##	def getGuiValues(self, caller=''):
+##		self._debug2('')
+##		return sb_load.getGuiValues(self, caller)
 
 
 	def getSidebarFilters(self, caller):
@@ -277,8 +278,8 @@ class SideBar(sidebar.SideBar):
 		self._info('%s-SideBar.get_filters() - called from: %s' \
 		             % (self.config_page['page_type'], caller))
 
-		taskSidebarGuiValues = self.getGuiValues()
-		return taskbox.getSidebarFilters(taskSidebarGuiValues, caller)
+		taskSidebarGuiValues = sb_load.getGuiValues(self, 'getSidebarFilters')
+		return sb_load.getSidebarFilters(taskSidebarGuiValues, caller)
 
 
 	def has_filters(self):

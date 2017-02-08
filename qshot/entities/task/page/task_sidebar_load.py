@@ -1,0 +1,355 @@
+import qshot
+import qshot.api as api
+import qshot.sql.model as m
+from qshot.entities.task.page import kUSERS, kPROJECTS, HIDE_STEPS, NOT_WORK_STATUSES
+
+def BuildBoxQuery__FIND(self, taskSidebarGuiValues):
+	self._debug('');
+
+	"""
+	``self.filters`` is kind of a mess, containing both actual filters and
+	various gui data. Obviously this ought to be cleaned up, but I'm not entirely
+	certain about side effects.
+
+	Currently, filters may look like this...
+	{'asset_only': False,
+	'asset_steps': [],
+	'conditions': {'conditions': [['projectname', 'is', [u'big_buck_bunny']],
+								  ['status', 'is_not', ['omt', 'hld', 'fin', 'cmpt', '-1', 'none', '$NULL']],
+								  ['link_type', 'is_not', ['Sequence']],
+								  ['usernames', 'is', [u'Jo']],
+								  ['step', 'is_not',  ['breakdown', 'editorial', 'shoot', 'xsheet']]],
+				   'operator': 'and'},
+	'dates': {},
+	'default_projects': False,
+	'my_tasks': True,
+	'other_only': False,
+	'project': [u'big_buck_bunny'],
+	'shot_only': False,
+	'shot_steps': [],
+	'status': [],
+	'step_asset': [],
+	'step_shot': [],
+	'text_search': u'',
+	'users': [u'Jo'],
+	'work_only': True}
+
+	And args passed to api.find look like this:
+	{'columns': [<sqlalchemy.sql.functions.count at 0xbb123c8; count>,
+				 <sqlalchemy.orm.attributes.InstrumentedAttribute object at 0x00000000057756D0>],
+	 'conditions': {'conditions': [['projectname', 'is', [u'big_buck_bunny']],
+								   ['status', 'is', ['rev']],
+								   ['link_type', 'is_not', ['Sequence']],
+								   ['usernames', 'is', [u'Jo']],
+								   ['step',
+									'is_not',
+									['breakdown',
+									 'editorial',
+									 'shoot',
+									 'xsheet']]],
+					'operator': 'and'},
+	 'dates': {},
+	 'qq_group_by': [<sqlalchemy.orm.attributes.InstrumentedAttribute object at 0x00000000057756D0>],
+	 'query_name': 'q::task.sidebar.BuildBoxQuery (UserBox)',
+	 'text_search': u''}
+	"""
+
+	what = self.what
+	taskSidebarGuiValues = taskSidebarGuiValues.copy()
+	taskSidebarGuiValues.pop(what,'')
+
+	# Completely useless comment:
+	self.filters = getSidebarFilters(taskSidebarGuiValues,
+                                     'BuildBoxQuery (%s)' % what)
+
+	# depending on which box this is called from, add count functions
+	# for the relevant column
+	if what=='status':
+		columns = [m.func.count(m.Task.status), m.Task.status]
+		qq_group_by = m.Task.status
+
+	elif what==kUSERS:
+		columns = [m.func.count(m.Task.usernames), m.Task.usernames]
+		qq_group_by = m.Task.usernames
+
+	elif what in (kPROJECTS, 'project'):
+		columns = [m.func.count(m.Task.projectname), m.Task.projectname]
+		qq_group_by = m.Task.projectname
+
+	elif what.startswith('step'):
+		columns = [m.func.count(m.Task.step), m.Task.step]
+		qq_group_by = m.Task.step
+
+		if what == 'step_asset':
+			self.filters['conditions']['conditions']\
+		        .append(['link_type', 'is', 'Asset'])
+		else:
+			self.filters['conditions']['conditions']\
+		        .append(['link_type', 'is', 'Shot'])
+
+	args = dict(conditions = self.filters['conditions'],
+                columns = columns,
+                qq_group_by = [qq_group_by],
+                dates = self.filters.get('dates'),
+                text_search = self.filters['text_search'],
+                query_name = ('q::task.sidebar.BuildBoxQuery (%s)' \
+                              % self.parent_box.__class__.__name__))
+	# this included exclude_omitted = False
+	# why would we do that?
+
+	query_result = api.find('Task', **args)
+
+	if self._debug_printing:
+		query_result.print_query()
+
+	self.records = query_result.execute(map_to_entity=False)
+	result = self._cleanup_results(self.records)
+
+	import os, pprint
+	if qshot.USERNAME in ('jo','joju'):
+		import pprint
+		tip = ('qshot.entities.task.page.task_sidebar_box.BuildBoxQuery\n<pre>%s\n\n%s</pre>' \
+	           % (query_result._querystring,
+	              pprint.pformat(self.filters['conditions'])))
+		self.parent_box.setToolTip(tip)
+		self.parent_box.grid.VIEW.setToolTip(tip)
+
+	return result
+
+
+
+
+def restrict_to_active_projects():
+	projects = [p['code'] for p in PROJECTCACHE.get_active_projects_with_tasks()]
+
+
+def getGuiValues(self, caller):
+	self._debug2('')
+	assert isinstance(caller, str)
+	#import qshot.entities.task.page.sb_scratch as scratch
+	#return sb_scratch.SideBar__get_gui_values(self, caller='')
+
+	if caller not in ('hasFilters', '_fillBoxesAfterBuild', 'taskSideBar.filtersChanged',
+                      'BuildBoxQuery_get_filters', 'load/EntityPage.getPageFilters'):
+		print Exception('SideBar__get_gui_values - unknown caller')
+
+	users      = self.boxes[kUSERS].get_selected_text()
+	status     = self.boxes['status2'].get_selected_text()
+	status = [st.split('-')[-1] for st in status]
+	step_asset = [x.sourcedata['code']
+                  for x in self.boxes['step_asset'].get_selected()]
+	step_shot = [x.sourcedata['code']
+                  for x in self.boxes['step_shot'].get_selected()]
+	projects   = [x.sourcedata['code']
+                  for x in self.boxes['project2'].get_selected()]
+	my_tasks_only = self.show_what.show_my_tasks.isChecked()
+
+	default_projects = projects == []
+	if not projects:
+		# If no projects are selected and Show My Tasks only is set, just pass
+		# whichever project are showing in the ProjectBox list, since they've been
+		# filtered by value already.
+		# If showing all tasks, filter by active projects
+		if my_tasks_only:
+			projects = [x['code'] for x in self.boxes['project2'].grid.sourceData()]
+		else:
+			projects = restrict_to_active_projects()
+	dates = self.boxes['date'].get_filters('get_gui_values')
+
+	result = {kPROJECTS: projects,
+              'default_projects': default_projects,
+              kUSERS: users,
+              'status': status,
+              'text_search': '',
+              'step_shot': step_shot,
+              'step_asset': step_asset,
+              'dates': dates,
+              'my_tasks': my_tasks_only,
+              'work_only': self.boxes['status2'].work_only.isChecked(),
+              'asset_only': self.show_what.show_asset.isChecked(),
+              'other_only': self.show_what.show_other.isChecked(),
+              'shot_only': self.show_what.show_shot.isChecked(),
+              }
+	if hasattr(self, 'SEARCH_FIELD_UGLY_HACK'):
+		# initial call to this method happens BEFORE search field is added
+		result['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
+	return result
+
+
+
+def getSidebarFilters(taskSidebarGuiValues, caller):
+	# 2016-12-task_sidebar
+	"""TODO 2016-12-06: BuildBoxQuery should just get the filters, not guiValues and then
+	calling getSidebarFilters. SideBar is already doing that. Or does it need
+	to do it, in order to NOT have filters for the box that is calling. Or no
+	the box simply isnt reloading, I think"""
+	if not taskSidebarGuiValues:
+		raise qshot.ArgumentError('taskSidebarGuiValues')
+##		gui_values = SideBar__get_gui_values(self.parent_sidebar, caller='BuildBoxQuery_get_filters')
+##	else:
+##		gui_values = taskSidebarGuiValues#SideBar__get_gui_values(self)
+	gui_values = taskSidebarGuiValues
+	f = taskSidebarGuiValues.copy()
+
+	f[kPROJECTS]     = gui_values.get(kPROJECTS)
+	f['status']      = gui_values.get('status')
+	f['shot_steps']  = gui_values.get('step_shot')
+	f['asset_steps'] = gui_values.get('step_asset')
+	f['work_only']   = gui_values.get('work_only')
+	f['dates']       = gui_values.get('dates')
+	f['text_search'] = gui_values.get('text_search')
+	f['users']       = gui_values.get(kUSERS)
+	f['my_tasks']    = gui_values.get('my_tasks')
+
+	has_filters = False
+	conditions = {'operator': 'and', 'conditions': []}
+	#default_projects
+	if qshot.LOCATION=='animando':
+		# Site specific override
+		# Move to find fundtion, make configgable
+		conditions['conditions'].append(['projectname', 'is', 'elias'])
+	elif f[kPROJECTS]:
+		conditions['conditions'].append(['projectname', 'is', f[kPROJECTS]])
+		has_filters = True
+
+	if f['status']:
+		conditions['conditions'].append(['status', 'is', f['status']])
+		has_filters = True
+	elif f['work_only']: # and not status dirty?
+		conditions['conditions'].append(
+		    ['status', 'is_not', NOT_WORK_STATUSES])
+		has_filters = True
+
+	#------------------------------
+	if f['shot_steps'] and not gui_values['asset_only']:
+		conditions['conditions'].append({
+		   'conditions': [['step', 'is', f['shot_steps']],
+		                  ['link_type', 'is', 'Shot']],
+		   'operator': 'and'})
+		has_filters = True
+
+	if f['asset_steps'] and not gui_values['shot_only']:# and len(f['asset_steps']) != len(self.steps['Asset']):#len(self.boxes['shot_steps'].listWidget.children()):
+		conditions['conditions'].append({
+		   'conditions': [['step', 'is', f['asset_steps']],
+		                  ['link_type', 'is', 'Asset']],
+		   'operator': 'and'})
+		has_filters = True
+	#------------------------------
+
+	# Restrict what entity types to show.
+	# Note: when radioBoxes are set to All, that currently means all Asset and
+	# Shot tasks, NOT Sequence. If we were to have projects with REAL sequence tasks,
+	# that won't work. Fix Fix Fix #49848
+	if gui_values['asset_only']:
+		conditions['conditions'].append(['link_type', 'is', 'Asset'])
+	elif gui_values['shot_only']:
+		conditions['conditions'].append(['link_type', 'is', 'Shot'])
+	elif gui_values.get('other_only'):
+		conditions['conditions'].append(['link_type', 'is_not', ['Asset', 'Shot', 'Sequence']])
+	else:
+		# 2016-04-19 DO NOT limit by asset/shot - we want arbitrarty tasks as well
+		conditions['conditions'].append(['link_type', 'is_not', ['Sequence']])
+
+	if f['my_tasks']:
+		conditions['conditions'].append(['usernames', 'is', [qshot.LoggedInUser.name]])
+		f[kUSERS] = [qshot.LoggedInUser.name]
+		has_filters = True
+	elif f['users']:
+		conditions['conditions'].append(['usernames', 'is', f['users']])
+		has_filters = True
+
+	# solan hack
+	conditions['conditions'].append(['step', 'is_not', HIDE_STEPS])
+
+	if conditions:
+		f['conditions'] = conditions
+
+	#f['text_search'] = f['text_search']
+	#DEBUG('get_filters done')
+	return f
+
+
+def get_filters(self, caller='?'):
+	if not self.gui.enable_filters.isChecked():
+		return {}
+	started = self.gui.w_started.isChecked()\
+        or self.gui.w_started_or_finished.isChecked()
+	finished = self.gui.w_finished.isChecked() \
+        or self.gui.w_started_or_finished.isChecked()
+	if not started and not finished:
+		return {}
+
+	date_from = self.gui.w_from_date.date().toPyDate()
+	if self.gui.w_until.isChecked():
+		date_until = self.gui.w_until_date.date().toPyDate()
+	else:
+		date_until = None
+	before_after = self.gui.w_before_after.currentText()
+
+	conditions = []
+	#conditions_enddate = []
+	clause_operators = {'On/Before': 'smaller_or_equal',
+                        'On': 'is',
+                        'On/After': 'larger_or_equal'}
+
+	# only use is (=) operator when date_from and date_until have same value
+	if date_from==date_until:
+		before_after = 'On'
+
+	if started and finished:
+		clauses = _date_clause('oldest', clause_operators[before_after], date_from, date_until)
+		clauses.extend(_date_clause('newest', clause_operators[before_after], date_from, date_until))
+	else:
+##		field = 'oldest' if started else 'newest'
+		#if before_after=='On':
+		clauses = _date_clause('oldest' if started else 'newest',
+	                          clause_operators[before_after], date_from, date_until)
+		#else:
+		#	clauses = _date_clause('oldest', clause_operators[before_after], date_from)
+##	elif finished:
+##		if before_after=='On':
+##			clauses = _date_clause('newest', 'larger_or_equal', date_from)
+##		else:
+##			clauses = _date_clause('newest', clause_operators[before_after], date_from)
+
+	conditions = {'conditions': clauses,
+                  'operator': 'any'}
+
+	if date_until:
+		if date_until == date_from:
+			# If from and until dates are the same, shouldnt we just be getting
+			# jobs from that day? Not sure, so just ignore it
+			pass
+		else:
+			if started and finished:
+				clauses2= _date_clause('oldest', 'smaller_or_equal', date_until)
+				clauses2.extend(_date_clause('newest', 'smaller_or_equal', date_until))
+			else:
+##				field = 'oldest' if started else 'newest'
+				clauses2 = _date_clause('oldest' if started else 'newest',
+			                      'smaller_or_equal', date_until)
+##				clauses2 = [['oldest', 'smaller_or_equal', date_until],
+##					        ['newest',  'smaller_or_equal', date_until]]
+##			elif started:
+##				clauses2 = [['oldest', 'smaller_or_equal', date_until]]
+##			elif finished:
+##				clauses2 = [['newest', 'smaller_or_equal', date_until]]
+
+			conditions = {'conditions': [conditions,
+		                                 {'conditions': clauses2,
+		                                  'operator': 'any'}],
+		                   'operator': 'all'}
+
+	return conditions
+
+
+def _date_clause(field, operator, date, date_until=None):
+	if operator=='is':
+		clauses = [[field, 'larger_or_equal',  str(date)+' 00:00:00']]
+		if not date_until:
+			clauses.append([field, 'smaller_or_equal', str(date)+' 23:59:99'])
+	elif operator=='larger_or_equal':
+		clauses = [[field, 'larger_or_equal',  str(date)+' 00:00:00']]
+	else:
+		clauses = [[field, 'smaller_or_equal', str(date)+' 23:59:99']]
+	return [{'conditions': clauses, 'operator': 'all'}]
