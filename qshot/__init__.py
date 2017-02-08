@@ -57,6 +57,7 @@ _tm = _time.time()
 _QSHOT_3 = True
 QGRID1 = False
 QGRID2 = not QGRID1
+QLOAD_SHOTS = False
 QGRID_ENTITY = True
 #SIGCMD_FROM_VIEW = True # 2015-11-28
 #COMMAND_HISTORY = []

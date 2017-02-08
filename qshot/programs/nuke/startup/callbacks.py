@@ -94,6 +94,8 @@ def load_pushcrop_cleanup(args):
 @qshot.catch_errors
 def load_template_shit():
 	# Look for a backdrop node called qshot_template, which is what tells us that we should run autoload on current scene (SM only)
+	#from _debug import wing
+	#wing()
 	template = [n for n in nuke.allNodes('BackdropNode') if n.name()=='qshot_template']
 	if not template:
 		template = nuke.allNodes('qshot_template.gizmo') or nuke.allNodes('qshot_template')
@@ -109,7 +111,7 @@ def load_template_shit():
 		else:
 			import qshot.sm.nuke.load_takes_comp as load
 			reload(load)
-			load.main()
+			load.main('solan3')
 
 def install():
 	LOG.debug('install callbacks')

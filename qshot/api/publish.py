@@ -19,7 +19,7 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 	Get ProjectFile record for workfile (matches on project-relative path), or
 	create new one. Normally, the workfile argument is just the path to file,
 	but it can also be an actual WorkFile database record."""
-	# kwargs['force_create_new_record'] = True  # debug danger!
+##	kwargs['force_create_new_record'] = True  # debug danger!
 
 	# Check arguments
 	# Stupid Python doesn't understand positional args when they're passed through **kwargs
@@ -29,15 +29,19 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 	if missing_args:
 		raise qshot.ArgumentError('Missing required argument: %s' % ', '.join(missing_args))
 	if not isinstance(entity, (list,set,tuple, EntityList)):
+		# We allow passing list OR single entity. This is then set on
+		# ProjectFile.shots, ProjectFile.assets etc. Should probably rename the argument.
 		entity = [entity]
 	assert isinstance(entity_type, (type(None), basestring)), TypeError('entity_type')
-	#assert api.is_resolveable(project), TypeError('project')
-	#assert isinstance(entity[0], m.Asset), TypeError('entity')
 	assert isinstance(workfile, (basestring, m.ProjectFile)), TypeError('workfile')
+##	assert api.is_resolveable(project), TypeError('project')
+##	assert isinstance(entity[0], m.Asset), TypeError('entity')
+
 	if isinstance(thumbnail, dict):
 		thumbnail = str(thumbnail)
+
 	if not add_to_session and commit:
-		raise qshot.ArgumentError('`add_to_session` cannot be True when `commit` is False')
+		raise qshot.ArgumentError('`add_to_session` cannot be False when `commit` is True')
 	#---------------------------------------------------------------------------
 
 	if isinstance(workfile, ProjectFile):
@@ -47,7 +51,7 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 	else:
 		# Create new ProjectFile record for given workfile path
 		# Remove drive and project folder from path. This assumes that the path
-		# is C:/myProject, N:/mahMoovi or similar
+		# is C:/big_commercial, N:/MyMovie or similar
 		path = Path(workfile)
 		path_base = resolve_path.chop_project(workfile, project.path_root)
 		path_base = path_base.replace('\\','/')
@@ -77,8 +81,8 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 			workfile = workfile[0] # huh, why list? Must be wrongness
 		else:
 			# No record exists - create it
-			project = resolve('Project', project, precommit=False)
-			entity  = resolve(entity_type, entity, project, precommit=False)
+			project = api.resolve('Project', project, precommit=False)
+			entity  = api.resolve(entity_type, entity, project, precommit=False)
 
 			# Try to extract version number from file name
 			# Just an ugly temp hack
@@ -100,8 +104,6 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 			               '_thumbnail': thumbnail})
 
 			workfile = ProjectFile(**kwargs)
-			if add_to_session:
-				workfile.add_to_session()
 
 			# Shot>PublishEvent needs to be m2m, since one file may contain
 			# multiple shots. It is perhaps overkill for Sequence and Asset,
@@ -111,18 +113,24 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 				workfile.link_type = 'Asset'
 				workfile.link_code = entity[0].code
 				workfile.assets = entity
-			if entity_type == 'Shot':
-				work22222file.shots = entity # not implemented
+			elif entity_type == 'Shot':
+				workfile.shots = entity
 
 	if parent_file:
-		# Should workfiles have parent files? What if it's v002, should
-		# v001 be the parent? Oh, and what if workfile has been defined previously?
-		# Decisions, decisions...
+		# Should workfiles have parent files? If the file is v002, should v001
+		# be the parent, or should that be the original parent file? Oh, and what 
+		# if the workfile has been defined previously? Decisions, decisions...
 		if parent_file not in workfile.parents:
+			if not isinstance(parent_file, ProjectFile):
+				raise TypeError(parent_file)
 			workfile.parents.append(parent_file)
 
 	# Add file creation date, size etc
 	update_filedata(workfile, path)
+
+	if add_to_session and workfile.id is None:
+		workfile.add_to_session()
+
 	if commit:
 		workfile.commit()
 		print 'COMMIT WORKFILE'

@@ -1,3 +1,4 @@
+import qshot
 from qshot import Path
 import qshot.api as api
 from qshot.sql.model import ProjectFile as Prf
@@ -47,51 +48,51 @@ def get_projectfiles2(entities, loadWhat, filters, multi_select):
 
 def get_default_paths(entities):
 	"""Same as ``Context.get_default_paths()``"""
-	from qshot.core import get_steps
-	#steps = get_steps(entities[0]['entity_type'], entities[0]['projectname'])
 	paths = []
 	for entity in entities:
 		if entity.entity_type=='Asset':
 			import qshot.projectpaths.assetpath as asspth
 			entity_paths = asspth.get_all(entity.project, entity,
 			                              flatten=True, qshot_gui_hack=True)
-			for f in entity_paths:
-				f_exists = f.exists()
-				if f_exists:
-					f_date = f.modified().str
-				else:
-					f_date = ''
-				entry ={
-				    'entity_type': 'ProjectFile',
-				    'code':        f.str,
-				    'name':        f.stem,
-				    'id':          None,
-				    'step':        f.step,
-				    'master':      '.ma' in f, # hacketi
-				    'public':      '.mb' in f, # hop
-				    'category':    'Master' if f.is_master else ('Public' if f.is_public else ''),
-				    'type':        'File'   if f.isfile    else ('Folder' if f.isdir else ''),
-				    'path':         f,
-				    'obj':          f}
-
-				if f.isfile:
-					# fuck me, what a hack - faen3812
-					# set file_exists, file_created, etc for dev file
-					#data[-1]['file_type'] = f.ext[1:]
-					entry['dev'] = api.publish.get_fucking_filedata(f)
-
-					# same for published file
-					f = f.replace('/dev/','/').replace('.ma','.mb')
-					entry['pub'] = api.publish.get_fucking_filedata(f)
-
-				if entry['master']:
-					entry['entity'] = entity
-					paths.append(entry)
-		else:
-			raise NotImplementedError(entity.entity_type)
+			for x in entity_paths:
+				if x['master']:
+					x['entity'] = entity
+					paths.append(x)
+		elif qshot.QLOAD_SHOTS:
+			shot = qshot._entity_dict(entities[0])
+			animfile = 'N:/knerten4/footage/{seqname}/shots/{code}/anim/{code}_anim.ma'.format(**shot)
+			paths = [{'category': 'Master',
+			          'code': animfile,
+			          'dev': {'age': None,
+			                  'created': None,
+			                  'exists': False,
+			                  'ext': u'ma',
+			                  'last_seen': None,
+			                  'modified': None,
+			                  'modified_str': None,
+			                  'path':  animfile,
+			                  'size_bytes': None,
+			                  'size_mb': None},
+			          'entity': entities[0],
+			          'entity_type': 'ProjectFile',
+			          'id': None,
+			          'master': True,
+			          'name': shot['code'],
+			          #'obj': MayaScene(u'N:/knerten4/asset/char/baby_knerten/look/dev/baby_knerten_look.ma'),
+			          'pub': {'age': None,
+			                  'created': None,
+			                  'exists': False,
+			                  'ext': u'mb',
+			                  'last_seen': None,
+			                  'modified': None,
+			                  'modified_str': None,
+			                  'path': animfile,
+			                  'size_bytes': None,
+			                  'size_mb': None},
+			          'public': True,
+			          'step': 'anim',
+			          'type': 'File'}]
 	return paths
-
-
 
 
 ##def _get_latest_files(files):

@@ -173,9 +173,9 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 					# whats this good for?
 					source = '{path_root}/{path_base}'.format(**version.__dict__)%'mov'
 
-				elif version['step'] == 'shoot'\
-				     and version['project']['technique'] == 'Stop Motion':
-					# Another filthy SM hack
+				elif version['step'] == 'shoot' \
+				     and version['project']['code'] != 'knerten4':
+					# another filthy solan hack
 					import qshot.programs.dragon.paths as tpaths
 					#if BETA:
 					#	resolve_version_paths(version, 'proxy') # 2.4
