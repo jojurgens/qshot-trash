@@ -118,6 +118,10 @@ class Status(sdict):
 			self.icon = _qicons.qshot.stop
 		elif code.lower() == 'anim_ready':
 			self.icon = _qicons.icons.very_happy
+		elif code.lower() == 'prv_ip':
+			self.icon = _qicons.shotgun.prw
+		elif code.lower() == 'prv_fin':
+			self.icon = _qicons.shotgun.prw_apr
 		else:
 			self.icon = icon or _status_icons(code)
 
@@ -392,18 +396,29 @@ def _map_statuslist(status_list, step='', unique=False):
 			pass
 
 	#-----------------------------------------------------------------------
+
+	# I'm not entirely sure, but I think Status.progress is supposed to be
+	# used to calculate the overall progress of an asset/shot based on how
+	# many oints we give to each status. This is not in use in Qshot 2x, and
+	# not fully implemented in 3x.
+
 	old_range = (0 - len(status_list)+3)
 	new_range = (100 - 0)
 
 	progresses = []
 	if step.lower()=='editorial':
-		# dunno, something haspppens with audio task steps. them not have fin hld etc
+		# Dunno - something happpens with audio task steps. them not have fin hld etc
 		for i, st in enumerate(status_list):
 			status_list[i].progress = 0
 	else:
 		for i, st in enumerate(status_list[:-2]):
-			progress = (((i - 0) * new_range) / old_range) + 0
-			progresses.append(progress * -1)
+			# stupid bug - we are assuming that we actually have more than 3 statuses,
+			# and the last 2 are assumed to be hld and omt
+			try:
+				progress = (((i - 0) * new_range) / old_range) + 0
+				progresses.append(progress * -1)
+			except:
+				progresses.append(0)
 		#progresses.reverse()
 		for i, pr in enumerate(progresses):
 			status_list[i].progress = pr

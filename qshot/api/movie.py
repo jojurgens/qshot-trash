@@ -156,11 +156,10 @@ def scan_movies(projectname, master_only=None):
 	master_only = master_only or projectname != 'knutsen'
 	# todo: join along path; shot.movies
 	print 'Fetching %s shots from database' % projectname
-	seqs = find('Sequence', project=projectname)#, code='q001.0')
-
+	seqs = find('Sequence', project=projectname)
+	            Sequence.status != 'omt')
 	# hack until we have join along path
 	project = find_one('Project', code=projectname)
-	steps = project.get_steps('Shot', True)
 	shots = seqs.fetch_shots()
 	versions = shots.fetch_versions()
 	movies = shots.fetch_movies()
@@ -206,10 +205,10 @@ def scan_movies(projectname, master_only=None):
 	print 'Finished whole thing in %s sec' % round(time.time()-TM, 3)
 	print
 
-	return {'new': RECORDS_new,
-	        'updated': RECORDS_update,
+	return {'new':       RECORDS_new,
+	        'updated':   RECORDS_update,
 	        'unchanged': None,
-	        'orphans': ORPHANS}
+	        'orphans':   ORPHANS}
 
 
 def _scan_moviedir(seq, steps, master_only, NOT_MASTER, MOVIES, ORPHANS):

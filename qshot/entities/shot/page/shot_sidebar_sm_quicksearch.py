@@ -47,6 +47,9 @@ class Box_SmQuickFilters(sidebar_box2.Box2):
 
 
 	def _build_labels(self):
+		"""
+		Week day and week filters. These are not in use on Solan3, but we only
+		hide them in the gui, in case we want them back"""
 		vertLayout = QtGui.QVBoxLayout()
 		hoLayout1 = QtGui.QHBoxLayout()
 		hoLayout1.setContentsMargins(0,0,0,0) # ltrb
@@ -65,6 +68,7 @@ class Box_SmQuickFilters(sidebar_box2.Box2):
 				           ('thursday','Thursday'),
 				           ('friday','Friday')]:
 			label = LinkLabel(self, code, name, 45)
+			label.hide()
 			self.labels[code] = label
 			hoLayout1.addWidget(label)
 			label.linkActivated.connect(self.on_label_clicked)
@@ -83,6 +87,7 @@ class Box_SmQuickFilters(sidebar_box2.Box2):
 		                   ('this_week','This Week'),
 		                   ('next_week','Next Week')]:
 			label = LinkLabel(self, code, name, 70)
+			label.hide()
 			self.labels[code] = label
 			hoLayout2.addWidget(label)
 			if code == 'this_week':

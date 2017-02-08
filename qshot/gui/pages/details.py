@@ -398,11 +398,13 @@ class Details(QtGui.QWidget):
 				return # breakpoint 2015-09-08
 
 		self.current_entity = entity
-		self.__info('load entity in Shot Form: '+entity['code'])
+		if entity:
+			self.__info('load entity in Shot Form: '+entity['code'])
+		else:
+			self.__info('No entity to load in Shot Form')
 
-# 2015-12-06 - shot entities dont have thumbnail
-		#if UI2 and hasattr(self.gui, 'thumbSucker23') and entity['_thumbnail']:
-		self.setThumbnail(entity, secretArgument=938398383)
+		if UI2 and hasattr(self.gui, 'thumbSucker23') and entity['_thumbnail']:
+			self.setThumbnail__HACK(entity)
 		self.form.load([entity])
 
 		if UI2 and hasattr(self.gui, 'gridCombo') and not self._standalone:

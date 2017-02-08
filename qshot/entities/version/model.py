@@ -169,6 +169,16 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 		self._set_duration(source_out=value)
 		return value
 
+	@sq.orm.validates('step')
+	def _validate_source_out(self, key, value):
+		"""
+		Some versions are assigned 'STEP' as step value, when Qshot cant
+		figure out what step to use. Auto rename the Version.code value as well
+		when setting the correct step"""
+		if value!='STEP' and self.step=='STEP' and 'STEP' in self.code:
+			self.code = self.code.replace('STEP', value)
+		return value
+
 	def _set_duration(self, source_in=None, source_out=None):
 		source_in  = source_in  or self.source_in
 		source_out = source_out or self.source_out

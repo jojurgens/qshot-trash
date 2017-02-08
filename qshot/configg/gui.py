@@ -53,7 +53,8 @@ def hasMainTabs(config_page):
 	return config_page['page_type']=='Shot'\
 			   and not config_page['is_subtab']\
 		       and config_page['projectname'] in ('solan2','solan3','hakkebakke', 'odd',
-	                                              'hakkebakke_purgatory', 'knerten4')
+	                                              'hakkebakke_purgatory', 'solan3_purgatory',
+	                                              'knerten4')
 
 grids = {
     'enableDragXXX': ['Asset',qshot.ASSETFILE, 'Version', 'Shot', 'Note', 'Movie', 'Take'],

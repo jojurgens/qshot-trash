@@ -516,65 +516,7 @@ def retire_message(entity_type, code, operation='delete', wrap_length=79):
 	                                  children = children.get(entity_type,''))
 	return wordwrap(message, wrap_length)
 
-##if __name__=='__main__':
-##	#takes = m.Take.find(m.Take.projectname=='solan2')
-##	#for t in takes:
-##	#	retire_take(t)
-##	#asset = m.Asset.find_one(m.Asset.id==4837)
-##	assets = m.Asset.find(m.Asset.retired==True, m.Asset.projectname=='knutsen')
-##	for ass in assets:
-##		for t in ass.tasks:
-##			if not t.retired:
-##				print ass.code, t.step, t.status
-##			#retire_task(t)
 
-"""
-retire solan versions
-if __name__=='__main__':
-	# fix not properly retired shit
-	from qshot.sql.model import Version, or_
-	versions = Version.query(Version).filter(Version.step=='resize',
-	                                         Version.projectname=='solan2')
-	versions = versions.all()
-	for v in versions:
-		print v
-		retire_version(v)
-"""
-
-##                                                or_(Take.projectname != None,
-##                                                    Task.project_id != None,
-##                                                    Task.shot_id != None)).all()
-##
-##for t in TASKS:
-##	if t.projectname=='knutsen' and t.asset_id:
-##		print t.code,t.id,t.project_id,t.shot_id
-##		#t._metadata = str{'project_id',
-##		#t.project_id =
-##		retire_task(t)
-##tit = TASKS[0]
-
-"""
-retire knutsen assets
-if __name__=='__main__':
-	from qshot.sql.model import Shot
-##	shots = Shot.query_include_retired().filter(Shot.projectname=='knutsen',
-##	                                            Shot.sequence_id!=None,
-##	                                            Shot.retired==1)
-	from qshot.sql.model import Asset
-	assets = Asset.query_include_retired().filter(Asset.projectname=='knutsen',
-	                                              Asset.project_id!=None,
-	                                              Asset.retired==1)
-	assets = assets.all()
-
-	for s in assets:
-		try:
-			print s.code, s.tasks
-		except:
-			pass
-
-	for s in assets:
-		retire_asset(s)
-"""
 
 def restore_shots():
 	from qshot.sql.model import Shot, Version, Retired, or_
@@ -617,7 +559,10 @@ def restore_shots():
 		Shot.commit()
 		Shot
 
-##if __name__=='__main__':
+
+if __name__=='__main__':
+	for q in [2859, 2886, 2885, 2973, 2884, 2906, 2972]:
+		retire_sequence(q)
 ##	retireds = m.Version.query_include_retired(m.Version)\
 ##	    .filter(m.Version.retired==1, m.Version.shot_id!=None).all()
 ##	for v in retireds:

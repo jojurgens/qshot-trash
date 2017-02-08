@@ -355,6 +355,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self.toolMenu.signal_show_database_queries.connect(show_database_queries)
 
 		def show_task_history(projectname):
+			import qshot
 			pyscript = qshot.ROOT + '/apps/history/task_history.pyw'
 			import subprocess
 			subprocess.Popen('%s %s %s' % (qshot.PYTHON, pyscript, projectname))
@@ -940,6 +941,7 @@ def setup_new_qshot_button(parent, APP):
 
 
 def _setupRestartWarning(window):
+	SLEEP = 300
 	class VersionCheckThread(QtCore.QThread):
 		showUpdateWarning = QtCore.Signal()
 		def __init__(window, parent):
@@ -963,7 +965,7 @@ def _setupRestartWarning(window):
 				if window._version_check and window._version_check != window._version_on_startup:
 					window.showUpdateWarning.emit()
 					break
-				time.sleep(1)
+				time.sleep(SLEEP)
 	# --------------------------------------------------------------------------
 	def showUpdateMessage():
 		if hasattr(window, 'RESTARTWARNING_SHOWN'):

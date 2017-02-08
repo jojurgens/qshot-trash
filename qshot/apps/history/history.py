@@ -9,8 +9,10 @@ while os.path.basename(x) != 'qshot':
 imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
+import datetime as dt
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
+import qshot.icons2 as qicons
 import qshot.api.db as db
 import qshot.lib.helpers
 if qshot.QGRID1:
@@ -36,6 +38,7 @@ class TaskHistory(QtGui.QWidget):
 	def __init__(self, parent, what='Task', projectname=''):
 		#assert parent is not None
 		super(TaskHistory, self).__init__(parent)
+
 		self.what = what
 		self.TASK_ID = None
 		self.projectname = projectname
@@ -43,12 +46,12 @@ class TaskHistory(QtGui.QWidget):
 		#widget = QtGui.QWidget(self)
 		self._layout = QtGui.QVBoxLayout(self)
 		self.setLayout(self._layout)
-		#self.setCentralWidget(widget)
 		self.build()
-		self.load()
+
 
 	def build(self):
-		previous_monday = qshot.lib.helpers.days_in_week(offset=-1)[0]
+		previous_monday = qshot.lib.helpers.days_in_week(offset=0)[0]
+		yesterday = str(dt.date.today() - dt.timedelta(days=1))
 
 		self.f_date = QtGui.QDateEdit(self)
 		self.f_date.setMinimumSize(QtCore.QSize(88, 0))
@@ -92,60 +95,63 @@ class TaskHistory(QtGui.QWidget):
 
 
 	def _add_grid(self):
-			columns = []
-			column_widths = {'attribute_name': 47,
-				             'created_at': 116,
-				             'time_ago': 75,
-				             'description': 493,
-				             'entity_name': [100,190][self.what=='Task'],
-				             'entity_type': 67,
-				             'event_type': 71,
-				             'id': 50,
-				             'new_value': 100,
-				             'old_value': 100,
-				             'projectname': 56,
-				             'user': 67}
+		columns = []
+		column_widths = {'attribute_name': 47,
+	                     'created_at': 116,
+	                     'time_ago': 75,
+	                     'description': 493,
+	                     'entity_name': [100,190][self.what=='Task'],
+	                     'entity_type': 67,
+	                     'event_type': 71,
+	                     'id': 50,
+	                     'new_value': 100,
+	                     'old_value': 100,
+	                     'projectname': 56,
+	                     'user': 67}
 
-			is_task = self.what=='Task'
-			for code, typ, hid in [
-				#('id', 'int', True),
-				#('code', 'str', True),
-				('user', 'str', False),
-				('created_at', 'datetime', False),
-				('time_ago', 'str', False),
-				#('event_type', 'str', True),
-				#('entity_type', 'str', True),
-				('entity_name', 'str', False),
-				('attribute_name', 'str', False),
-				('old_value', 'str', is_task),
-				('new_value', 'str', is_task),
-				#('projectname', 'str', True),
-				('description', 'str', False)
-				]:
-				columns.append({
-					'code': code,
-					'nicename': ' '.join([x.capitalize() for x in code.split('_')]),
-					'name': ' '.join([x.capitalize() for x in code.split('_')]),
-					'datatype': typ,
-					'hidden': hid,
-					'width': column_widths.get(code, 50)
-				})
+		is_task = self.what=='Task'
+		for code, typ, hid in [
+	        #('id', 'int', True),
+	        #('code', 'str', True),
+	        ('user', 'str', False),
+	        ('created_at', 'datetime', False),
+	        ('time_ago', 'str', False),
+	        #('event_type', 'str', True),
+	        #('entity_type', 'str', True),
+	        ('entity_name', 'str', False),
+	        ('attribute_name', 'str', False),
+	        ('old_value', 'str', False),
+	        ('new_value', 'str', False),
+	        #('projectname', 'str', True),
+	        #('description', 'str', True)
+	        ]:
+			columns.append({
+		        'code': code,
+		        'nicename': ' '.join([x.capitalize() for x in code.split('_')]),
+		        'name': ' '.join([x.capitalize() for x in code.split('_')]),
+		        'datatype': typ,
+		        'hidden': hid,
+		        'width': column_widths.get(code, 50)
+		    })
 
-			self.grid = Controller(None,
-			                  lazy = False,
-			                  name = 'qshot_eventlog-'+self.what,
-			                  app_id = ['qshot', 'eventlog-'+self.what],
-			                  columnConfig = columns)
-			#data = data)
+		from qshot.qgrid.controller import Controller # Must construct a QApplication before a QPaintDevice
+		self.grid = Controller(None,
+	                      lazy = False,
+	                      name = 'qshot_eventlog-'+self.what,
+	                      app_id = ['qshot', 'eventlog-'+self.what],
+	                      columnConfig = columns,
+	                      classes = {
+	                          'GridContextMenuX': TaskHistoryContextMenu
+	                          })
+		#data = data)
 
 	def query(self, **kwargs):
 		return ("""
-SELECT created_at, user, description, entity_name, attribute_name
+SELECT id, created_at, user, old_value, new_value, entity_name, attribute_name
 FROM eventlog
 WHERE entity_type = 'Task'
-  AND attribute_name IN ('due_date',
-                         'start_date',
-                         'duration',
+  AND attribute_name IN ('bid_days',
+                         'days_adjust',
                          'status',
                          'users')
   AND created_at >= '{date} 00:00:00'
@@ -217,6 +223,21 @@ ORDER BY id DESC""").format(**kwargs)
 			self.load()
 		super(TaskHistory, self).keyPressEvent(event)
 
+
+import qshot.qgrid.menus as qgrid_menus
+class TaskHistoryContextMenu(qgrid_menus.ViewContextMenu):
+	def setup_menu(self):
+		self.makeAction2(self, 'Restore to Old Value',
+		                 self.restore,
+		                 qicons.actions.refresh)
+
+	def restore(self):
+		events = [x.sourcedata['id'] for x in self.selected]
+		import qshot.api.util.restore as restore
+		reload(restore)
+		restore.eventlog_restore(events)
+
+
 """
 SELECT Task.code AS "Task.code",  Version.code AS "Version.code",  Shot.code AS "Shot.code",
 EventLog.user, EventLog.description, EventLog.event_type, EventLog.entity_type, EventLog.entity_name, EventLog.created_at
@@ -236,6 +257,7 @@ WHERE
 	AND */
 	EventLog.created_at >= '2014-05-15' AND EventLog.projectname = 'knutsen' ORDER BY EventLog.created_at DESC
 """
+
 
 class __EventLog(TaskHistory):
 	def query(self, **kwargs):
@@ -257,6 +279,8 @@ class __EventLog(TaskHistory):
 	ORDER BY created_at DESC""".format(**kwargs)
 		print query
 		return query
+
+
 
 class EditorialHistory(TaskHistory):
 	def __init__(self, parent, projectname=''):
@@ -364,21 +388,26 @@ def show_history(what, standalone=False, projectname=''):
 		qapp = QtGui.QApplication([])
 
 	window = QtGui.QMainWindow()
+	window.setWindowIcon(qicons.icons.history.QIcon)
 	if what=='Task':
 		gui = TaskHistory(None, projectname=projectname)
+		window.setWindowTitle('Task History')
 	elif what=='EventLog':
 		gui = EventLog(None, projectname=projectname)
+		window.setWindowTitle('EventLog')
 	else:
 		gui = EditorialHistory(None, projectname=projectname)
+		window.setWindowTitle('Editorial History')
 	window.setCentralWidget(gui)
 
 	if standalone:
 		import qshot.qt.darkscheme
 		qshot.qt.darkscheme.applyScheme(gui)
 
-	window.resize(1200, 900)
+	window.resize(800, 1000)
+	window.move(400, 100)
 	window.show()
-	QtGui.QApplication.processEvents() # ok
+	QtGui.QApplication.processEvents()
 	gui.load()
 
 	if standalone:
@@ -389,5 +418,4 @@ def show_history(what, standalone=False, projectname=''):
 
 
 if __name__=='__main__':
-	show_history('EventLog', True, 'knutsen')
-	Eve
+	show_history('EventLog', True, 'elias')

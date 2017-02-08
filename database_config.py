@@ -53,16 +53,16 @@ else:
 		mysql_port = 3306
 		mysql_test_database = True
 
-	# Qman, when acessed over the web (outside Qvisten's network)
-	elif os.getenv('USERDOMAIN', '').lower() not in ('qvisten', 'animando')\
-		 or _hostname=='qlap01'\
-		 or _username=='TISSEFANTEN': # external users
-		mysql_hostname = '80.241.87.189'
-		mysql_user = 'Qvisten'
-		mysql_password = 'Dnab3XwygY0OlIkc6oKNcof56cRnmY'
-		mysql_port = 3306
-		mysql_test_database = False
-		print 'startup: QVISTEN USER'
+##	# Qman, when acessed over the web (outside Qvisten's network)
+##	elif os.getenv('USERDOMAIN', '').lower() not in ('qvisten', 'animando')\
+##		 or _hostname=='qlap01'\
+##		 or _username=='TISSEFANTEN': # external users
+##		mysql_hostname = '80.241.87.189'
+##		mysql_user = 'Qvisten'
+##		mysql_password = 'Dnab3XwygY0OlIkc6oKNcof56cRnmY'
+##		mysql_port = 3306
+##		mysql_test_database = False
+##		print 'startup: QVISTEN USER'
 
 	elif TEST_DB:
 		# Jo's Qvisten machine

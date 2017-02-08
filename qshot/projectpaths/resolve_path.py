@@ -146,6 +146,10 @@ def project(path, projectdir=''):
 	if projectdir:
 		projectdir = _normpath(projectdir)
 		return projectdir.split('/')[-1]
+	
+	# Temp goddamn Solan3 local shoot hack
+	if 'qvisten/solan3/shooting' in path:
+		return 'solan3'
 
 	if ':/' not in path:
 		raise ResolvePathError('Windows drive letter paths only')
