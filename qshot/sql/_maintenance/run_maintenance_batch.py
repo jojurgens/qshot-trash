@@ -15,8 +15,8 @@ version_set_shotseqname
 __find_dupe_tasks
 """
 COMMANDS = [
-    'set_shot_thumbnail',
     'refresh_takes_in_progress',
+    'set_shot_thumbnail',
     'find_dupe_tasks',
     'cleanup_projectname', # fast
     'task_set_note_count', # slow but important

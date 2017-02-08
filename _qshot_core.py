@@ -66,7 +66,7 @@ class Engine(object):
 		self._applications = []
 		self._database_config = None
 		if errorlogger=='rollbar':
-			self.add_errorlogger(attach=True, swallow_stdout=False)
+			self.add_errorlogger2(attach=True, swallow_stdout=False)
 		else:
 			self.errorlogger = None
 
@@ -104,6 +104,9 @@ class Engine(object):
 		qshot.lib.debug.reload_scripts()
 
 	def add_errorlogger(self, logger, attach, swallow_stdout, **kwargs):
+		selfadd_errorlogger2(attach, swallow_stdout, **kwargs)
+
+	def add_errorlogger2(self, attach, swallow_stdout, **kwargs):
 		self.errorlogger = ErrorLogger(**kwargs)
 		if attach:
 			self.errorlogger.attach_rollbar(swallow_stdout=swallow_stdout)

@@ -793,9 +793,6 @@ def __set_seqtask_biddays():
 	Task.commit()
 
 
-#if __name__=='__main__':
-#	set_seqtask_biddays()
-
 @timing
 def __shot_set_thumbnail_from_version(projectnames=None, commit=False, events=False):
 	qshot.sql.events.NO_EVENTS2 = not events
@@ -1063,7 +1060,7 @@ def _update_declarative(changes, entity_type, columns, result, commit, events):
 ##print [r._thumbnail for r in result['records']]
 
 if __name__=='__main__':
-	version_set_shotseqname('solan3')
+	version_set_shotseqname('knerten4')
 	#version_set_shotseqname('solan3')
 	#for prj in ('elias','hakkebakke'):
 	#	cleanup_task_users(prj)

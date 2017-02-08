@@ -96,4 +96,4 @@ def GanttDependencies():
 if __name__ == '__main__':
 	flaskapp.debug = True
 	flaskapp.json_encoder = CustomJSONEncoder
-	flaskapp.run(port=1234)
+	flaskapp.run(host='10.1.1.70', port=1234)
