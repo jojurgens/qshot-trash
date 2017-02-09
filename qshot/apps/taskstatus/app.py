@@ -1,3 +1,8 @@
+import time
+
+import MySQLdb
+import MySQLdb.cursors
+import database_config
 
 DEFAULT_IGNORE = {'elias': {'Shot': ['q501.0', 'q504.0', 'q505.0', 'q666.6', 'q701.0',
                                      'q901.0', 'q902.0', 'q903.0', 'xAnimatic 1']
@@ -5,10 +10,10 @@ DEFAULT_IGNORE = {'elias': {'Shot': ['q501.0', 'q504.0', 'q505.0', 'q666.6', 'q7
                   }
 
 def execute_query(querystring):
-	db = MySQLdb.connect(host = qsconfig.mysql_hostname,
-	                     port = qsconfig.mysql_port,
-	                     user = qsconfig.mysql_user,
-	                     passwd = qsconfig.mysql_password,
+	db = MySQLdb.connect(host = database_config.mysql_hostname,
+	                     port = database_config.mysql_port,
+	                     user = database_config.mysql_user,
+	                     passwd = database_config.mysql_password,
 	                     db = 'qshot4', # GODDAMN IDIOT - was using qshot3 db for shot count in TaskWindow
 	                     cursorclass=MySQLdb.cursors.DictCursor)
 	cursor = db.cursor()
@@ -34,7 +39,6 @@ def shotcount(entity_type, projectname, total_frames=None, ignore=None, ignore_t
 		all_known_steps.append(row['step'])
 	del(row)
 	all_known_steps = list(set(all_known_steps))
-
 
 	fake_records = []
 	shot, default_step, tiss = None, None, None
@@ -200,3 +204,18 @@ def _asset_query(ignore, ignore_types, projectname):
 	                             "AND projectname='%s' ")% projectname)
 	result = execute_query(query  % projectname)
 	return query, result, all_records
+
+
+def _combo__get_entities(entity_type, projectname, ignore_asset_types):
+	if entity_type=='Shot':
+		entities = execute_query(('SELECT code FROM Sequence where projectname="%s" '
+		                          'AND retired=0 '
+		                          'ORDER BY code') % projectname)
+	else:
+		if ignore_asset_types:
+			entities = execute_query(('SELECT type FROM Asset where projectname="%s" '
+			                          'AND retired=0 GROUP BY type ORDER BY type') % projectname)
+		else:
+			entities = execute_query(('SELECT code FROM Asset where projectname="%s" '
+			                          'AND retired=0 ORDER BY code') % projectname)
+	return entities

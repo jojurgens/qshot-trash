@@ -36,5 +36,5 @@ if __name__=='__main__':
 	window = gui.main()
 	scheme.applyScheme(window)
 	window.show()
-	_splashscreen.hide()
+	window._windowShown.connect(lambda: _splashscreen.hide())
 	qapp.exec_()
