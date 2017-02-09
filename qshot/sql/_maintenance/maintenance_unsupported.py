@@ -1,4 +1,13 @@
 # -*- coding: utf-8-*-
+import os,sys
+# ------------------------------------------------------------------------------
+if __name__=='__main__':
+	import imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	del(x,imp)
+# ------------------------------------------------------------------------------
+
 
 """
 UPDATE Activity SET `group`='tripletex' WHERE CODE LIKE 'tripletex%';
@@ -67,6 +76,29 @@ from qshot.entities.version.version import get_latest_version
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.sql.events
+
+
+def find_entities_without_tasks(entity_type, projectname):
+	from qshot.config_tasks import get_steps3
+	steps = get_steps3(entity_type, projectname)
+	steps = [x.code for x in steps]
+	steps.pop(steps.index('animatic'))
+	steps.pop(steps.index('editorial'))
+
+	entities = api.find(entity_type, projectname=projectname)
+	entities.fetch_tasks()
+	for e in entities: # e = entities[0]
+		#tasks_by_steps = dict((t.step, t) for t in e.tasks)
+		#tasks_by_steps
+		shot_task_steps = e.tasks.to_dict('step').keys()
+		for step in steps:
+			if step not in shot_task_steps:
+				print 'MISSING', e, step
+			
+
+
+if __name__=='__main__':
+	find_entities_without_tasks('Shot','elias')
 
 def _version_cleanup_seqid():
 	# not important
