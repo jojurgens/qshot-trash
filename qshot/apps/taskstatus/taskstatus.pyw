@@ -33,6 +33,7 @@ import qshot.qt.darkscheme as scheme
 if __name__=='__main__':
 	window = gui.main()
 	scheme.applyScheme(window)
+	window._buildCurrentTab()
 	window.show()
-	window._windowShown.connect(lambda: _splashscreen.hide())
+	_splashscreen.hide()
 	qapp.exec_()

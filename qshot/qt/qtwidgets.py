@@ -33,7 +33,7 @@ class _Base(object):
 		self.set(self.setMaximumHeight, maximumHeight)
 		self.set(self.setEnabled, enabled)
 		self.set(self.setDisabled, disabled)
-		self.set(self.setToolTip, toolTip)
+		self.set(self.setToolTip, toolTip or kwargs.get('tooltip',''))
 		self.set(self.setStatusTip, statusTip)
 		self.set(self.setVisible, visible)
 		if tip:
@@ -271,10 +271,36 @@ class PushButton(q.QPushButton, _Base):
 
 
 class FlatHoverButt2(PushButton):
-	def __init__(self, parent, **kwargs):
+	def __init__(self, parent,
+	             text = '',
+	             icon = None,
+	             flat = False,
+	             clicked = None,
+	             checkable = False,
+	             checked = False,
+
+	             objectName = '',
+	             minimumWidth = None,
+	             minimumHeight = None,
+	             maximumWidth = None,
+	             maximumHeight = None,
+	             fixedSize = None,
+	             styleSheet = '',
+	             tip = None,
+	             toolTip = None,
+	             statusTip = None,
+	             enabled = None,
+	             disabled = None,
+	             visible = True,
+	             noFocus = True,
+	             #onChanged = None,
+	             parentLayout = None,
+	             debugColor = 'green',
+	             APP = None):
+		kwargs = locals().copy();del(kwargs['self'])
 		kwargs['flat'] = True
 		kwargs['debugColor'] = 'lightGreen'
-		super(FlatHoverButt2, self).__init__(parent, **kwargs)
+		super(FlatHoverButt2, self).__init__(**kwargs)
 		self.setMouseTracking(True)
 		self.setFocusPolicy(Qt.NoFocus)
 
@@ -299,8 +325,30 @@ class FlatHoverButt2(PushButton):
 
 class Label(_Base, QtGui.QLabel):
 	# args can be text, parent- or just parent
-	def __init__(self, *args, **kwargs):
-		QtGui.QLabel.__init__(self, *args)
+	def __init__(self, parent,
+	             objectName = '',
+	             value = None,
+	             minimumWidth = None,
+	             minimumHeight = None,
+	             maximumWidth = None,
+	             maximumHeight = None,
+	             fixedSize = None,
+	             focusPolicy = Qt.NoFocus,
+	             styleSheet = '',
+	             tip = None,
+	             toolTip = None,
+	             statusTip = None,
+	             noFocus = False,
+	             enabled = None,
+	             disabled = None,
+	             visible = True,
+	             onChanged = None,
+	             parentLayout = None,
+	             APP = None,
+	             debugColor = 'yellow',
+	             **kwargs):
+		QtGui.QLabel.__init__(self, parent)
+		kwargs = locals().copy();del(kwargs['self'])
 		_Base.__init__(self, **kwargs)
 ##		if len(args)==2:
 ##			assert isinstance(args[0], basestring)
