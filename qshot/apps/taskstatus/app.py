@@ -161,7 +161,7 @@ def _shot_query(ignore, projectname):
 	               AND Task.retired = 0
 	               AND Task.projectname = '%s'
 	               AND Task.link_type = 'Shot'
-	               AND Task.step NOT IN ('animatic','convert','editorial')
+	               AND Task.step NOT IN ('animatic','convert','editorial','stbrd_1','edit_1')
 	               GROUP BY Shot.id, Task.step, Task.status
 	               ORDER BY Shot.code, Task.step"""
 	ignorestring = "AND Shot.seqname NOT IN ('q666.0','q667.0','q668.0')"
@@ -219,3 +219,4 @@ def _combo__get_entities(entity_type, projectname, ignore_asset_types):
 			entities = execute_query(('SELECT code FROM Asset where projectname="%s" '
 			                          'AND retired=0 ORDER BY code') % projectname)
 	return entities
+

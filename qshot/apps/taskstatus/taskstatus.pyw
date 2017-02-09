@@ -31,8 +31,6 @@ import qshot.apps.taskstatus.gui as gui
 import qshot.qt.darkscheme as scheme
 
 if __name__=='__main__':
-	def on_selection_changed(*x):
-		print 'SELECTION CHANGED', x
 	window = gui.main()
 	scheme.applyScheme(window)
 	window.show()

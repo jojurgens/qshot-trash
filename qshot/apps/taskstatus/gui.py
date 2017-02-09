@@ -33,14 +33,13 @@ class StatusGrid(Controller):
 
 		Controller.__init__(
 		    self, parent,
-		    name = 'Pelle Shots Status',
+		    name = 'TaskStatus2',
 		    app_id = app_id,
 		    data = self._sourcedata,
 		    columnConfig = self.columns()
 		)
 
 	def refresh(self, data):
-		#self._assume_length = assume_length
 		self._sourcedata = self.get_data(data)
 		self.updateView(self._sourcedata, True)
 
@@ -292,26 +291,10 @@ class StatusWidget(QtGui.QWidget):
 		self._toolBar = ToolBar(self, self._entity_type, self._projectname)
 		self._toolBar.requestReload.connect(self.refresh)
 
-##		fc_layout = self._build_ignore_combo()
-##		self.toolBarLayout.addLayout(fc_layout)
-##		self.refreshButton = QtGui.QPushButton('Reload')
-##		self.refreshButton.clicked.connect(lambda *x: self.refresh())
-##		self.toolBarLayout.addWidget(self.refreshButton)
-
 		self.gridParent = QtGui.QVBoxLayout()
 		#self.setCentralWidget(self.centralwidget)
 
-		#self._data = self.get_data()
-
-		self.grid = StatusGrid(self,
-		                       self.data,
-		                       self._entity_type,
-		                       self._projectname,
-		                       ('StatusWindget', '%s/%s' % (self._entity_type, self._projectname)))
-
-		if GROUPING:
-			self.grid.setGroupingNEW('step', caller='StatusWidget')
-			#self.grid.updateView(self.data) #.setGrouping('Task')
+		self._buildGrid()
 
 		label_hbox = QtGui.QHBoxLayout()
 		if self._entity_type=='Shot':
@@ -345,6 +328,23 @@ class StatusWidget(QtGui.QWidget):
 
 		self.initSlots()
 
+	def _buildGrid(self):
+
+		self.grid = StatusGrid(self,
+		                       self.data,
+		                       self._entity_type,
+		                       self._projectname,
+		                       ('StatusWidget', '%s/%s' % (self._entity_type, self._projectname)))
+
+		if GROUPING:
+			self.grid.setGroupingNEW('step', caller='StatusWidget')
+			for index in self.grid.VIEW.getIndexes():
+				text = index.internalPointer().itemData[0]['value'].lower()
+				#try:
+				if 'light' not in text and 'render' not in text:
+					self.grid.VIEW.collapse(index)
+				#except:
+				#	pass
 
 	def _build_assume_length(self, x):
 		tip = ('Assume project to be of given length when '
