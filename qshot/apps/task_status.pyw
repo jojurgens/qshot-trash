@@ -39,7 +39,7 @@ import qshot
 if BETA_3:
 	from qshot.qgrid2.controller import Controller
 else:
-	from qshot.qgrid2.controller import Controller
+	from qshot.qgrid.controller import Controller
 
 import database_config as qsconfig
 import qshot.config as CONFIG
