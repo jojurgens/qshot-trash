@@ -3,34 +3,24 @@ import time
 import MySQLdb
 import MySQLdb.cursors
 import database_config
-
+from qshot import sdict
 DEFAULT_IGNORE = {'elias': {'Shot': ['q501.0', 'q504.0', 'q505.0', 'q666.6', 'q701.0',
                                      'q901.0', 'q902.0', 'q903.0', 'xAnimatic 1']
                             }
                   }
 
-def execute_query(querystring):
-	db = MySQLdb.connect(host = database_config.mysql_hostname,
-	                     port = database_config.mysql_port,
-	                     user = database_config.mysql_user,
-	                     passwd = database_config.mysql_password,
-	                     db = 'qshot4', # GODDAMN IDIOT - was using qshot3 db for shot count in TaskWindow
-	                     cursorclass=MySQLdb.cursors.DictCursor)
-	cursor = db.cursor()
-	cursor.execute(querystring)
-	result = cursor.fetchall()
-	cursor.close()
-	return list(result)
-
+class EntityData(sdict):
+	pass
 
 def shotcount(entity_type, projectname, total_frames=None, ignore=None, ignore_types=None):
 	# sqlalchemy fucks this up cause of SELECT... FROM Shot, Task
 	tm = time.time()
 	if entity_type=='Asset':
-		query, result, all_records = _asset_query(ignore, ignore_types, projectname)
+		#query, result, all_records = _asset_query(ignore, ignore_types, projectname)
+		query = AssetQuery(projectname)
 	else:
-		query, result, all_records = _shot_query(ignore, projectname)
-	print 'shotcount query', round(time.time()-tm, 3)
+		query = ShotQuery(projectname)
+	print 'shotcount query: %s sec, x entities', round(time.time()-tm, 3)
 
 	shots_and_steps, all_known_steps, row = {}, [], None
 	for row in result:
@@ -135,49 +125,73 @@ def shotcount(entity_type, projectname, total_frames=None, ignore=None, ignore_t
 				entry['asset_types'] = types
 
 	if entity_type=='Shot':
-		result = {
-		    'data': data,
-		    'looks_correct': all([c==counts.values()[0] for c in counts.values()]),
-		    #'text': text,
-		    'total_shots': total_shots,
-		    'total_frames': total_frames
-		}
+		result = EntityData(data = data,
+		                    looks_correct = all([c==counts.values()[0] for c in counts.values()]),
+		                    total_shotfuckers = total_shots,
+		                    total_framefuckers = total_frames)
 	elif entity_type=='Asset':
-		result = {
-		    'data': data,
-		    'total_shots': total_shots,
-		    'total_frames': 22
-		}
+		result = EntityData(data = data,
+		                    total_shotfuckers = total_shots,
+		                    total_framefuckers = 22)
 
 	print 'shotcount total', round(time.time()-tm, 3)
 	return result
 
 
-def _shot_query(ignore, projectname):
-	query = """SELECT Shot.id, Shot.code, Shot.seqname, Shot.cut_duration, Task.step, Task.status
-	           FROM Shot
-	           LEFT OUTER JOIN Task ON Shot.id = Task.shot_id
-	           WHERE Shot.retired = 0
-	               AND Shot.seqname NOT IN ('q666.0','q667.0','q668.0','q669.0','q670.0')
-	               AND Task.retired = 0
-	               AND Task.projectname = '%s'
-	               AND Task.link_type = 'Shot'
-	               AND Task.step NOT IN ('animatic','convert','editorial','stbrd_1','edit_1')
-	               GROUP BY Shot.id, Task.step, Task.status
-	               ORDER BY Shot.code, Task.step"""
-	ignorestring = ''
-	if ignore:
-		ignores =  "', '".join(ignore)
-		ignorestring += " AND Shot.seqname NOT IN ('%s') " % ignores
-		query = query.replace('retired = 0', 'retired = 0 '+ignorestring)
+class _Query(object):
+	def __init__(self, projectname, ignore=None, lazy=False):
+		self.projectname = projectname
+		self.ignore = ignore
+		self.querystr_main, self.querystr_all = self.get_queries(projectname, ignore)
+		if not lazy:
+			self.execute()
 
-	all_records = execute_query(
-	                 ("SELECT id, seqname, cut_duration from Shot where retired=0 " +\
-	                  ignorestring +\
-	                  "AND projectname='%s' ")% projectname)
+	def execute(self):
+		self.entities_all = self._execute_query(self.querystr_all)
+		self.entities     = self._execute_query(self.querystr_main)
 
-	result = execute_query(query  % projectname)
-	return query, result, all_records
+
+	def _execute_query(self, querystr):
+		db = MySQLdb.connect(host = database_config.mysql_hostname,
+	                         port = database_config.mysql_port,
+	                         user = database_config.mysql_user,
+	                         passwd = database_config.mysql_password,
+	                         db = 'qshot4', # GODDAMN IDIOT - was using qshot3 db for shot count in TaskWindow
+	                         cursorclass=MySQLdb.cursors.DictCursor)
+		cursor = db.cursor()
+		cursor.execute(querystr)
+		result = cursor.fetchall()
+		cursor.close()
+		return list(result)
+
+
+class ShotQuery(_Query):
+	def get_queries(self, projectname, ignore=None):
+		self.projectname = projectname
+		self.ignore = ignore
+		querystr_main = """
+		    SELECT Shot.id, Shot.code, Shot.seqname, Shot.cut_duration, Task.step, Task.status
+	               FROM Shot
+	               LEFT OUTER JOIN Task ON Shot.id = Task.shot_id
+	               WHERE Shot.retired = 0
+	                   AND Shot.status != 'omt'
+	                   AND Task.retired = 0
+	                   AND Task.projectname = '%s'
+	                   AND Task.link_type = 'Shot'
+	                   AND Task.step NOT IN ('animatic','convert','editorial','stbrd_1','edit_1')
+	                   GROUP BY Shot.id, Task.step, Task.status
+	                   ORDER BY Shot.code, Task.step"""
+		ignorestring = ''
+		if ignore:
+			ignores =  "', '".join(ignore)
+			ignorestring += " AND Shot.seqname NOT IN ('%s') " % ignores
+			querystr_main = self.querystr_main.replace('retired = 0', 'retired = 0 '+ignorestring)
+
+		querystr_all = ("SELECT id, seqname, cut_duration from Shot where retired=0 " +\
+			                   ignorestring +\
+			                   "AND projectname='%s' ")% projectname
+		return querystr_main % projectname, querystr_all
+
 
 
 def _asset_query(ignore, ignore_types, projectname):
@@ -229,8 +243,9 @@ def _combo__get_entities(entity_type, projectname, ignore_asset_types):
 
 def READER_getShotRowCode(status, step, status_config, step_config):
 	"""
-	Get the code for shots. The `code` column is hidden, and is only used
-	for sorting, since Qshot is stupid
+	The `code` value is {step.weight}_{status.weight} - eg 12_02, 07_11
+	this is just a cheap hack to ensure correct sorting, since Qshot is
+	stupid and always defaults to sorting by the code value
 	"""
 	code = ''
 	if step in (None,'-1') and status in (None,'-1'):
@@ -267,3 +282,8 @@ def READER_seqnum(seq):
 	else:
 		seq = int(seq[1:4])
 	return str(seq)
+
+
+if __name__=='__main__':
+	piss = shotcount('Shot', 'elias')
+	piss
