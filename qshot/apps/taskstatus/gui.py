@@ -94,51 +94,19 @@ class StatusGrid(Controller):
 		grid_data = []
 
 		#status_icons = qicons2.StatusIcons()
-		def seqnum(seq):
-			if not seq or 'kill' in seq.lower() or 'delete' in seq.lower():
-				return ''
-			if seq=='08_a-team':
-				return '8'
-			if seq=='09_tree_trunk':
-				return '9'
-			if not seq.endswith('.0'):
-				try:
-					seq = float(seq[1:])
-				except:
-					print 'FAIL', seq
-			else:
-				seq = int(seq[1:4])
-			return str(seq)
 
 		for step, statuses in data['data'].items():
 			for status, entry in statuses.items():
 				if self._entity_type == 'Shot':
 					seqs = [s['seqname'] for s in entry['entities']]
 					seqs = sorted(set(seqs))
-					seqs = map(seqnum, sorted(list(seqs)))
+					seqs = map(APP.READER_seqnum, sorted(list(seqs)))
 				else:
 					seqs = ['']
 
-				code = ''
-				if step in (None,'-1') and status in (None,'-1'):
-					code = '00_00'
-				elif step in (None,'-1', ''):
-					code = '00_%02d' % status_config[status]['weight']
-				elif status in (None,'-1', ''):
-					code = '%02d_00' % step_config[step]['weight']
-				else:
-##					if 'qshot-dev' in __file__:
-##						code = '%02d_%02d' % (step_config[step]['weight'],
-##							                  status_config[status]['weight'])
-##					else:
-					try:
-						code = '%02d_%02d' % (step_config[step]['weight'],
-						                      status_config[status]['weight'])
-					except KeyError:
-						try:
-							code = '%02d_666' % step_config[step]['weight']
-						except:
-							code = '666_666'
+				# ge the code for shots. The `code` column is hidden, and is only
+				# used for sorting, since Qshot is stupid
+				code = APP.READER_getShotRowCode(status, step, status_config, step_config)
 
 				row_data = {
 				    'code': code,

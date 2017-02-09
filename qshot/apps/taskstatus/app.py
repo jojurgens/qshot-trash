@@ -22,6 +22,7 @@ def execute_query(querystring):
 	cursor.close()
 	return list(result)
 
+
 def shotcount(entity_type, projectname, total_frames=None, ignore=None, ignore_types=None):
 	# sqlalchemy fucks this up cause of SELECT... FROM Shot, Task
 	tm = time.time()
@@ -118,7 +119,6 @@ def shotcount(entity_type, projectname, total_frames=None, ignore=None, ignore_t
 				entry['percent'] =  round((100.0 * float(entry['frames'])/float(total_frames)), 2)
 				seqs = [s['seqname'] for s in entry['entities']]
 				entry['sequences'] = sorted(set(seqs))
-				#seqs = map(seqnum, sorted(list(seqs)))
 		print 'shotcount C', round(time.time()-tmx, 3)
 
 	elif entity_type=='Asset':
@@ -152,6 +152,7 @@ def shotcount(entity_type, projectname, total_frames=None, ignore=None, ignore_t
 	print 'shotcount total', round(time.time()-tm, 3)
 	return result
 
+
 def _shot_query(ignore, projectname):
 	query = """SELECT Shot.id, Shot.code, Shot.seqname, Shot.cut_duration, Task.step, Task.status
 	           FROM Shot
@@ -164,15 +165,17 @@ def _shot_query(ignore, projectname):
 	               AND Task.step NOT IN ('animatic','convert','editorial','stbrd_1','edit_1')
 	               GROUP BY Shot.id, Task.step, Task.status
 	               ORDER BY Shot.code, Task.step"""
-	ignorestring = "AND Shot.seqname NOT IN ('q666.0','q667.0','q668.0')"
+	ignorestring = ''
 	if ignore:
 		ignores =  "', '".join(ignore)
 		ignorestring += " AND Shot.seqname NOT IN ('%s') " % ignores
 		query = query.replace('retired = 0', 'retired = 0 '+ignorestring)
+
 	all_records = execute_query(
 	                 ("SELECT id, seqname, cut_duration from Shot where retired=0 " +\
 	                  ignorestring +\
 	                  "AND projectname='%s' ")% projectname)
+
 	result = execute_query(query  % projectname)
 	return query, result, all_records
 
@@ -187,6 +190,7 @@ def _asset_query(ignore, ignore_types, projectname):
 	               AND Task.link_type = 'Asset'
 	               GROUP BY Asset.id, Task.step, Task.status
 	               ORDER BY Asset.code, Task.step"""
+
 	ignorestring = ''
 	if ignore:
 		ignores =  "', '".join(ignore)
@@ -202,6 +206,7 @@ def _asset_query(ignore, ignore_types, projectname):
 	all_records = execute_query(("SELECT id, type from Asset where retired=0 "+\
 	                             ignorestring + ignoretypesstring+\
 	                             "AND projectname='%s' ")% projectname)
+
 	result = execute_query(query  % projectname)
 	return query, result, all_records
 
@@ -220,3 +225,45 @@ def _combo__get_entities(entity_type, projectname, ignore_asset_types):
 			                          'AND retired=0 ORDER BY code') % projectname)
 	return entities
 
+
+
+def READER_getShotRowCode(status, step, status_config, step_config):
+	"""
+	Get the code for shots. The `code` column is hidden, and is only used
+	for sorting, since Qshot is stupid
+	"""
+	code = ''
+	if step in (None,'-1') and status in (None,'-1'):
+		code = '00_00'
+	elif step in (None,'-1', ''):
+		code = '00_%02d' % status_config[status]['weight']
+	elif status in (None,'-1', ''):
+		code = '%02d_00' % step_config[step]['weight']
+	else:
+		try:
+			code = '%02d_%02d' % (step_config[step]['weight'],
+		                          status_config[status]['weight'])
+		except KeyError:
+			try:
+				code = '%02d_666' % step_config[step]['weight']
+			except:
+				code = '666_666'
+	return code
+
+
+def READER_seqnum(seq):
+	"""Hacky way of reducing seqname to int or float - eg q016.5 > 16.5"""
+	if not seq or 'kill' in seq.lower() or 'delete' in seq.lower():
+		return ''
+	if seq=='08_a-team':
+		return '8'
+	if seq=='09_tree_trunk':
+		return '9'
+	if not seq.endswith('.0'):
+		try:
+			seq = float(seq[1:])
+		except:
+			print 'FAIL', seq
+	else:
+		seq = int(seq[1:4])
+	return str(seq)
