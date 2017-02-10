@@ -3,104 +3,197 @@ import time
 import MySQLdb
 import MySQLdb.cursors
 import database_config
+
+import qshot
 from qshot import sdict
+from qshot.config_tasks import get_steps3
+
 DEFAULT_IGNORE = {'elias': {'Shot': ['q501.0', 'q504.0', 'q505.0', 'q666.6', 'q701.0',
-                                     'q901.0', 'q902.0', 'q903.0', 'xAnimatic 1']
+                                     'q901.0', 'q902.0', 'q903.0', 'xAnimatic 1'],
+                            'shot_steps': ['animatic', 'editorial', 'layout'],
                             }
                   }
 
 class EntityData(sdict):
 	pass
 
-def shotcount(entity_type, projectname, total_frames=None, ignore=None, ignore_types=None):
+def get_steps(entity_type, projectname):
+	steps = get_steps3(entity_type, projectname)
+	ignore = DEFAULT_IGNORE.get(projectname,{}).get(entity_type.lower()+'_steps',[])
+	#steps = [st for st in steps if st.code not in ignore]
+	steps = sorted(steps, key=lambda st: st.weight)
+	return [st.code for st in steps]
+
+
+def shotcount(entity_type, projectname, total_frames=None, ignore=None,
+              ignore_types=None, ignore_steps=None):
+	steps = get_steps(entity_type, projectname)
+
 	# sqlalchemy fucks this up cause of SELECT... FROM Shot, Task
 	tm = time.time()
 	if entity_type=='Asset':
-		#query, result, all_records = _asset_query(ignore, ignore_types, projectname)
 		query = AssetQuery(projectname)
 	else:
+		# Get shots and shot tasks
 		query = ShotQuery(projectname)
-	print 'shotcount query: %s sec, x entities', round(time.time()-tm, 3)
+	print 'shotcount query: %s sec, %s tasks/%i linked entities' \
+	      % ( round(time.time()-tm, 3), len(query.tasks), len(query.entities))
 
-	shots_and_steps, all_known_steps, row = {}, [], None
-	for row in result:
-		shots_and_steps.setdefault(row['code'], {'shot': row, 'steps': []})
-		#if row['step'] not in ('FIST','FUCK'):
-		shots_and_steps[row['code']]['steps'].append(row['step'])
-		all_known_steps.append(row['step'])
-	del(row)
-	all_known_steps = list(set(all_known_steps))
+##	shots_and_steps, all_known_steps, row = {}, [], None
+##	for row in query.entities:
+##		shots_and_steps.setdefault(row['code'], {'shot': row, 'steps': []})
+##		#if row['step'] not in ('FIST','FUCK'):
+##		shots_and_steps[row['code']]['steps'].append(row['step'])
+##		all_known_steps.append(row['step'])
+##	del(row)
+##	all_known_steps = list(set(all_known_steps))
 
-	fake_records = []
-	shot, default_step, tiss = None, None, None
-	for shot in sorted(shots_and_steps.keys()):
-		shot_steps = shots_and_steps[shot]
-		if len(shot_steps['steps']) != len(all_known_steps):
-			for default_step in all_known_steps:
-				if default_step not in shot_steps['steps']:
-					tiss =  shot_steps['shot'].copy()
-					tiss['step'] = default_step
-					tiss['status'] = 'wtg'
-					fake_records.append(tiss)
-	del(shot, default_step)
-	result.extend(fake_records)
+	# For each entity, create placeholders for tasks that dont exist
+	#fake_tasks = []
+	#shot, default_step, tiss = None, None, None
 
-	data = {}
-	shots = {}
-	found_tasks_on = []
-	tmx = time.time()
-	for row in result:
-		row['id'] = int(row['id'])
-		step, status = row['step'].lower(), row['status']
-		if not status:
-			status = 'wtg'
-		data.setdefault(step, {})
-		data[step].setdefault(status, {'entities':[], 'frames':0})
-		data[step][status]['entities'].append(row)
-		if entity_type=='Shot' and row['cut_duration']:
-			row['cut_duration'] = int(row['cut_duration'])
-			data[step][status]['frames'] += row['cut_duration']
-		found_tasks_on.append((step, row['id']))
-		shots[row['code']] = row
-	print 'shotcount A', round(time.time()-tmx, 3)
+	tasks_by_entity_id = dict((e['id'], {'entity': e, 'tasks': {}}) for e in query.entities)
+	for t in query.tasks:
+		if t['status'] in (None,''):
+			# pretend that status on tasks with *no* status is 'wtg'
+			t['status'] = 'wtg'
+		tasks_by_entity_id[t['entity_id']]['tasks'][t['step']] = t
+	del(t)
 
+	for ent_id, data in tasks_by_entity_id.items():
+		for step in steps:
+			if step not in data['tasks'].keys():
+				# make a placeholder task for required step
+				placeholder = data['entity'].copy()
+				placeholder['entity_id'] = placeholder.pop('id')
+				placeholder.update({'step': step, 'status': 'wtg', 'placeholder': True})
+				data['tasks'][step] = placeholder
+				del(placeholder)
+		del(step)
+	del(ent_id, data)
 
-##	tm_tits = time.time()
-##
-	total_shots = len(all_records)
-##
-##	tm_total = 0
-##	time_A = 0
-##	time_B = 0
-##	loops_A = 0
-##	loops_B = 0
-##	DID_THE_DOODLE = {}
-##	for step, stepdata in data.items():
-##		DID_THE_DOODLE.setdefault(step, [])
-##		loops_A += 1
-##		if 'wtg' not in stepdata:
-##			stepdata['wtg'] = {'entities':[], 'frames':0}
-##		for s in all_records:
-##			loops_B += 1
-##			tm_B = time.time()
-##			if (step, s['id']) not in found_tasks_on:
-##				stepdata['wtg']['entities'].append(s)
-##				DID_THE_DOODLE[step].append(s)
-##				if entity_type == 'Shot':
-##					if s['cut_duration']:
-##						stepdata['wtg']['frames'] += s['cut_duration']
-##			time_B += time.time()-tm_B
-##	#print 'shotcount A', round(time.time()-tm_tits, 3), '- %i iterations'%loops_B
-##	print 'shotcount B', round(time_B, 3), '- %i iterations'%loops_B
-##	print 'len(found_tasks_on)', len(found_tasks_on)
-####	print 'X:',Y
-####	print 'Y:',Y
+##	for ent in query.entities:
+##		shot_steps = shots_and_steps[shot]
+##		if len(shot_steps['steps']) != len(all_known_steps):
+##			for default_step in all_known_steps:
+##				if default_step not in shot_steps['steps']:
+##					tiss =  shot_steps['shot'].copy()
+##					tiss['step'] = default_step
+##					tiss['status'] = 'wtg'
+##					fake_tasks.append(tiss)
+##	del(shot, default_step)
+##	result.extend(fake_tasks)
+
+	def make_dict(prefix):
+		dct = {
+		       prefix + '_shots': [],
+		       prefix + '_frames': 0,
+		       prefix + '_bid_days': 0,
+		       prefix + '_days_adjust': 0,
+		       prefix + '_worked': 0,
+		       prefix + '_percent_status': 0,
+		       prefix + '_percent_bid': 0,
+		       prefix + '_percent_worked': 0,
+		       prefix + '_percent_frames': 0,
+		       prefix + '_sequences': {}}
+		if prefix=='step':
+			dct['tasks_by_status'] = {}
+		else:
+			dct['tasks'] = []
+		return dct
+
+	RESULT = {'tasks_by_step': dict((st, make_dict('step')) for st in steps),
+	          'total_frames': 0,
+	          'total_bid_days': 0,
+	          'total_days_adjust': 0,
+	          'total_worked': 0,}
+
+	def rearrange_dict():
+		for shot_id, data in tasks_by_entity_id.items():
+			for step, task in data['tasks'].items():
+				step_entry = RESULT['tasks_by_step'][step]
+				step_entry['step_shots'].append(data['entity'])
+				step_entry['step_frames'] += data['entity']['cut_duration']
+				RESULT['total_frames']  += data['entity']['cut_duration']
+
+				status = task['status']
+				if status not in RESULT['tasks_by_step'][step]['tasks_by_status']:
+					step_entry['tasks_by_status'][status] =  make_dict('status')
+
+				status_entry = step_entry['tasks_by_status'][status]
+				status_entry['tasks'].append(task)
+				status_entry['status_shots'].append(data['entity'])
+
+				#if not RESULT['step_tasks'].setdefault(step, make_dict('status'))
+				#if task['status'] not in RESULT['step_tasks'][step]['status_tasks']:
+				#	RESULT['step_tasks'][step]['tasks_by_status'][task['status']] = make_dict('status')
+				#	RESULT['step_tasks'][step]['tasks_by_status'][task['status']]['status_tasks'] = []
+
+				#entry = RESULT['tasks_by_step'][step]['status_tasks'][task['status']]
+				#status_entry['tasks_by_status'].append(task)
+				seqname = data['entity']['seqname']
+				status_entry['status_sequences'].setdefault(seqname, {'seq_worked':[],
+				                                                      'seq_days_adjust':[],
+				                                                      'seq_bid_days':[]})
+				# fuck, cant just add up values omn shost - must go through seqs
+				seq_entry = status_entry['status_sequences'][seqname]
+				for k in ('cut_duration', 'bid_days', 'days_adjust', 'worked'):
+					if task.get(k) is not None:
+						if k=='cut_duration':
+							status_entry['status_frames'] += task['cut_duration']
+						else:
+							# this is ugly, but have to be prepared for different values
+							seq_entry['seq_'+k].append(task[k])
+			#RESULT['total_frames'] += task['cut_duration']
+		RESULT['total_frames'] = RESULT['total_frames'] / 11
+		assert RESULT['total_frames'] == 106994
+	rearrange_dict()
+
+	"""
+##	data = {}
+##	shots = {}
+##	found_tasks_on = []
 ##	tmx = time.time()
+##	for row in result:
+##		row['id'] = int(row['id'])
+##		step, status = row['step'].lower(), row['status']
+##		if not status:
+##			status = 'wtg'
+##		data.setdefault(step, {})
+##		data[step].setdefault(status, {'entities':[], 'frames':0})
+##		data[step][status]['entities'].append(row)
+##		if entity_type=='Shot' and row['cut_duration']:
+##			row['cut_duration'] = int(row['cut_duration'])
+##			data[step][status]['frames'] += row['cut_duration']
+##		found_tasks_on.append((step, row['id']))
+##		shots[row['code']] = row
+##	print 'shotcount A', round(time.time()-tmx, 3)
+
+##	total_shots = len(all_records)
+	"""
+
+
+
+
+	# Final calculations
+	if entity_type=='Shot':
+		# Get total frame number by summing up shots
+		total_frames = sum([s['cut_duration']
+		                    for s in query.entities if s['cut_duration']])
+
+		# Compare the result when summing task entries, just to be on the safe side
+		if TOTALS['frames'] != total_frames:
+			raise Exception("SUCK HITLER COCK")
+
+		# Calculate percentages per step
+
+
+
+
+	#for step, status_entry in RESULT.items():
 
 	if entity_type=='Shot':
-		if not total_frames:
-			total_frames = sum([s['cut_duration']
-			                    for s in all_records if s['cut_duration']])
+
 		counts = {}
 		for step, by_status in data.items():
 			frames = sum([x['frames'] for x in by_status.values()])
@@ -138,17 +231,50 @@ def shotcount(entity_type, projectname, total_frames=None, ignore=None, ignore_t
 	return result
 
 
+##
+##	tm_total = 0
+##	time_A = 0
+##	time_B = 0
+##	loops_A = 0
+##	loops_B = 0
+##	DID_THE_DOODLE = {}
+##	for step, stepdata in data.items():
+##		DID_THE_DOODLE.setdefault(step, [])
+##		loops_A += 1
+##		if 'wtg' not in stepdata:
+##			stepdata['wtg'] = {'entities':[], 'frames':0}
+##		for s in all_records:
+##			loops_B += 1
+##			tm_B = time.time()
+##			if (step, s['id']) not in found_tasks_on:
+##				stepdata['wtg']['entities'].append(s)
+##				DID_THE_DOODLE[step].append(s)
+##				if entity_type == 'Shot':
+##					if s['cut_duration']:
+##						stepdata['wtg']['frames'] += s['cut_duration']
+##			time_B += time.time()-tm_B
+##	#print 'shotcount A', round(time.time()-tm_tits, 3), '- %i iterations'%loops_B
+##	print 'shotcount B', round(time_B, 3), '- %i iterations'%loops_B
+##	print 'len(found_tasks_on)', len(found_tasks_on)
+####	print 'X:',Y
+####	print 'Y:',Y
+##	tmx = time.time()
+
 class _Query(object):
-	def __init__(self, projectname, ignore=None, lazy=False):
+	def __init__(self, projectname, ignore=qshot.NULL, lazy=False):
 		self.projectname = projectname
-		self.ignore = ignore
-		self.querystr_main, self.querystr_all = self.get_queries(projectname, ignore)
+		if ignore is qshot.NULL:
+			self.ignore = DEFAULT_IGNORE.get(projectname,{}).get('Shot',[])
+		else:
+			self.ignore = ignore
+		self.querystr_tasks, self.querystr_entities = self.get_queries(projectname)
 		if not lazy:
 			self.execute()
 
 	def execute(self):
-		self.entities_all = self._execute_query(self.querystr_all)
-		self.entities     = self._execute_query(self.querystr_main)
+		self.entities = self._execute_query(self.querystr_entities)
+		self.tasks    = self._execute_query(self.querystr_tasks)
+		self.tits = self.tasks[:666] # debug, so that we can see contents in WingIDE Stack Data panel
 
 
 	def _execute_query(self, querystr):
@@ -166,11 +292,10 @@ class _Query(object):
 
 
 class ShotQuery(_Query):
-	def get_queries(self, projectname, ignore=None):
-		self.projectname = projectname
-		self.ignore = ignore
-		querystr_main = """
-		    SELECT Shot.id, Shot.code, Shot.seqname, Shot.cut_duration, Task.step, Task.status
+	def get_queries(self, projectname):
+		querystr_tasks = """
+		    SELECT Shot.id AS entity_id, Shot.code AS shotname, Shot.seqname, Shot.cut_duration,
+		           Task.step, Task.status, Task.bid_days, Task.days_adjust, Task.worked
 	               FROM Shot
 	               LEFT OUTER JOIN Task ON Shot.id = Task.shot_id
 	               WHERE Shot.retired = 0
@@ -182,15 +307,16 @@ class ShotQuery(_Query):
 	                   GROUP BY Shot.id, Task.step, Task.status
 	                   ORDER BY Shot.code, Task.step"""
 		ignorestring = ''
-		if ignore:
-			ignores =  "', '".join(ignore)
+		if self.ignore:
+			ignores =  "', '".join(self.ignore)
 			ignorestring += " AND Shot.seqname NOT IN ('%s') " % ignores
-			querystr_main = self.querystr_main.replace('retired = 0', 'retired = 0 '+ignorestring)
+			querystr_tasks = querystr_tasks.replace('retired = 0',
+			                                        'retired = 0 '+ignorestring)
 
 		querystr_all = ("SELECT id, seqname, cut_duration from Shot where retired=0 " +\
-			                   ignorestring +\
-			                   "AND projectname='%s' ")% projectname
-		return querystr_main % projectname, querystr_all
+		                ignorestring +\
+		                "AND projectname='%s' ") % projectname
+		return querystr_tasks % projectname, querystr_all
 
 
 
