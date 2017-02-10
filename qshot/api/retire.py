@@ -258,12 +258,17 @@ def purge_shots(shots, purgeproject='solan3_purgatory'):
 		for x in shot.versions:
 			x.project = purgeproject
 			x.sequence = purgeseq
+		for x in shot.notes:
+			x.project = purgeproject
 		for x in shot.tasks:
 			x.project = purgeproject
 		for x in shot.takes:
 			x.project = purgeproject
 			x.sequence = purgeseq
 		m.Shot.commit()
+
+if __name__=='__main__': # FAIL 26158
+	purge_shots([ 26158], 'elias_animatic')
 
 
 ##if __name__=='__main__':
