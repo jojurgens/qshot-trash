@@ -13,6 +13,7 @@ DEFAULT_IGNORE = {'elias': {'Shot': ['q501.0', 'q504.0', 'q505.0', 'q666.6', 'q7
                             'shot_steps': ['animatic', 'editorial', 'layout'],
                             }
                   }
+TOTAL_FRAMES = 107014 # elias debug
 
 class EntityData(sdict):
 	pass
@@ -86,7 +87,8 @@ def shotcount(entity_type, projectname, total_frames=None, ignore=None,
 
 	def make_dict(prefix):
 		dct = {
-		       prefix + '_shots': [],
+		       '_' + prefix + '_shots': [],
+		       '_' + prefix + '_sequences': {},
 		       prefix + '_frames': 0,
 		       prefix + '_bid_days': 0,
 		       prefix + '_days_adjust': 0,
@@ -94,8 +96,7 @@ def shotcount(entity_type, projectname, total_frames=None, ignore=None,
 		       prefix + '_percent_status': 0,
 		       prefix + '_percent_bid': 0,
 		       prefix + '_percent_worked': 0,
-		       prefix + '_percent_frames': 0,
-		       prefix + '_sequences': {}}
+		       prefix + '_percent_frames': 0,}
 		if prefix=='step':
 			dct['tasks_by_status'] = {}
 		else:
@@ -112,7 +113,8 @@ def shotcount(entity_type, projectname, total_frames=None, ignore=None,
 		for shot_id, data in tasks_by_entity_id.items():
 			for step, task in data['tasks'].items():
 				step_entry = RESULT['tasks_by_step'][step]
-				step_entry['step_shots'].append(data['entity'])
+				step_entry['_STEP'] = step
+				step_entry['_step_shots'].append(data['entity'])
 				step_entry['step_frames'] += data['entity']['cut_duration']
 				RESULT['total_frames']  += data['entity']['cut_duration']
 
@@ -121,22 +123,17 @@ def shotcount(entity_type, projectname, total_frames=None, ignore=None,
 					step_entry['tasks_by_status'][status] =  make_dict('status')
 
 				status_entry = step_entry['tasks_by_status'][status]
+				status_entry['_STEP'] = step
+				status_entry['_STATUS'] = status
 				status_entry['tasks'].append(task)
-				status_entry['status_shots'].append(data['entity'])
+				status_entry['_status_shots'].append(data['entity'])
 
-				#if not RESULT['step_tasks'].setdefault(step, make_dict('status'))
-				#if task['status'] not in RESULT['step_tasks'][step]['status_tasks']:
-				#	RESULT['step_tasks'][step]['tasks_by_status'][task['status']] = make_dict('status')
-				#	RESULT['step_tasks'][step]['tasks_by_status'][task['status']]['status_tasks'] = []
-
-				#entry = RESULT['tasks_by_step'][step]['status_tasks'][task['status']]
-				#status_entry['tasks_by_status'].append(task)
 				seqname = data['entity']['seqname']
-				status_entry['status_sequences'].setdefault(seqname, {'seq_worked':[],
+				status_entry['_status_sequences'].setdefault(seqname, {'seq_worked':[],
 				                                                      'seq_days_adjust':[],
 				                                                      'seq_bid_days':[]})
 				# fuck, cant just add up values omn shost - must go through seqs
-				seq_entry = status_entry['status_sequences'][seqname]
+				seq_entry = status_entry['_status_sequences'][seqname]
 				for k in ('cut_duration', 'bid_days', 'days_adjust', 'worked'):
 					if task.get(k) is not None:
 						if k=='cut_duration':
@@ -146,10 +143,11 @@ def shotcount(entity_type, projectname, total_frames=None, ignore=None,
 							seq_entry['seq_'+k].append(task[k])
 			#RESULT['total_frames'] += task['cut_duration']
 		RESULT['total_frames'] = RESULT['total_frames'] / 11
-		assert RESULT['total_frames'] == 106994
+		assert RESULT['total_frames'] == TOTAL_FRAMES
 	rearrange_dict()
 	rearrange_dict
 
+	"""
 ##	import sys
 ##	sys.path.append(r'C:\qvisten_pipeline\qshot\external')
 ##	sys.path.append(r'C:\qvisten_pipeline\qshot-dev\external')
@@ -157,7 +155,6 @@ def shotcount(entity_type, projectname, total_frames=None, ignore=None,
 ##	browse(RESULT)
 
 
-	"""
 ##	data = {}
 ##	shots = {}
 ##	found_tasks_on = []
@@ -181,8 +178,7 @@ def shotcount(entity_type, projectname, total_frames=None, ignore=None,
 	"""
 
 
-
-
+	error_messages = []
 	def final_calculations(RESULT):
 		# Get total frame number by summing up shots
 		total_frames = sum([x['cut_duration'] for x in query.entities if x['cut_duration']])
@@ -194,13 +190,66 @@ def shotcount(entity_type, projectname, total_frames=None, ignore=None,
 		for step, stepdata in RESULT['tasks_by_step'].items():
 			assert stepdata['step_frames'] == total_frames, "total_frames"
 			for status, status_data in stepdata['tasks_by_status'].items():
-				statsu
-				1
+
+				def _set_status_numbers_per_seq(status_data):
+					"""
+					Hello, next person who has to do this. See if you can figure out
+					what I'm doing here (hint: its's all because the shots all have
+					the SAME bid/adjust/worked values as the sequence)"""
+
+					status_data
+					for seqname, seqnumbers in status_data['_status_sequences'].items():
+						# bid/adjust/worked is stored by se2quence, with one number
+						# for each sho. This must be combined into a single value, since
+						# we're calculating on a per seq basis. In the future, we'll
+						# do somethimg smarter
+						seqnumbers['total_values'] = seqnumbers.copy()
+						for k in ['seq_bid_days', 'seq_days_adjust', 'seq_worked']:
+							if len(set(seqnumbers[k])) > 1:
+								seqnumbers_sorted = sorted(set(seqnumbers[k]))
+								seqnumbers_str = ', '.join(map(str, seqnumbers_sorted))
+
+								msg = ("Multiple '%s' values on %s/%s/%s: %s" \
+									   % (k, seqname, step, status, seqnumbers_str))
+								error_messages.append(msg)
+								print msg
+
+								# For days_adjust and bid_days, use the lowest none-zero value.
+								# For worked, use highest value. It's better to get wrong numbers
+								# that make it look like we're overdue than the other way around.
+								if k=='seq_days_worked':
+									seqnumbers['total_values'][k] = seqnumbers_sorted[-1]
+								else:
+									seqnumbers['total_values'][k] = [x for x in seqnumbers_sorted if x != 0][0]
+							else:
+								seqnumbers['total_values'][k] = seqnumbers[k][0] if seqnumbers[k] else 0
+
+					# Now that we have calulated totals per seq, combine that
+					# to get the totals for this step
+					for seqname, seqnumbers in status_data['_status_sequences'].items():
+						for k in ['bid_days', 'days_adjust', 'worked']:
+							status_data['status_'+k] += seqnumbers['total_values']['seq_'+k]
+
+					# Make list of shortened seqnames
+					status_data['_seqnames'] =  sorted(status_data['_status_sequences'].keys())
+					status_data['_seqnames_short'] =  map(shorten_seqname, status_data['_seqnames'])
+					seqnames
+
+				def _set_combined_status_numbers(status_data):
+					status_data
+
+				# bid/adjust/worked is stored for each sequence, and then for each shot.
+				# The shot values need to be combined into a single value per seq,
+				# since we're calculating on a per seq basis
+				_set_status_numbers_per_seq(status_data)
+
+				_set_combined_status_numbers(status_data)
+		total_frames
 	final_calculations(RESULT)
 
-	# RESULT['tasks_by_step']['anim'].pop('step_shots')
-	# RESULT['tasks_by_step']['anim']['tasks_by_status']['apr'].pop('status_sequences')
-	# RESULT['tasks_by_step']['anim']['tasks_by_status']['apr'].pop('status_shots')
+	# RESULT['tasks_by_step']['anim'].pop('_step_shots')
+	# RESULT['tasks_by_step']['anim']['tasks_by_status']['apr'].pop('_status_sequences')
+	# RESULT['tasks_by_step']['anim']['tasks_by_status']['apr'].pop('_status_shots')
 	# RESULT['tasks_by_step']['anim']['tasks_by_status']['apr'].pop('tasks')
 	"""
     {'tasks_by_step': {'anim': {'step_bid_days': 0,
@@ -211,7 +260,7 @@ def shotcount(entity_type, projectname, total_frames=None, ignore=None,
                                 'step_percent_status': 0,
                                 'step_percent_worked': 0,
                                 'step_sequences': {},
-                                'step_shots': [{'cut_duration': 87,
+                                '_step_shots': [{'cut_duration': 87,
                                                 'id': 26651,
                                                 'seqname': 'q040.0'},
                                                 ***
@@ -224,12 +273,12 @@ def shotcount(entity_type, projectname, total_frames=None, ignore=None,
                                                             'status_percent_frames': 0,
                                                             'status_percent_status': 0,
                                                             'status_percent_worked': 0,
-                                                            'status_sequences': {'q002.0': {'seq_bid_days': [17.65, 17.65, 17.65, 17.65],
+                                                            '_status_sequences': {'q002.0': {'seq_bid_days': [17.65, 17.65, 17.65, 17.65],
                                                                                             'seq_days_adjust': [0.0, 0.0, 7.0, 7.0],
                                                                                             'seq_worked': [24.15, 24.15, 24.15, 24.15]},
                                                                                             ***
                                                                                 }
-                                                             'status_shots': [{'cut_duration': 67L, 'id': 26781L, 'seqname': 'q013.0'},
+                                                             '_status_shots': [{'cut_duration': 67L, 'id': 26781L, 'seqname': 'q013.0'},
                                                                                 {'cut_duration': 157L, 'id': 26942L, 'seqname': 'q016.8'},
                                                                               ***
                                                                               ],
@@ -452,7 +501,7 @@ def READER_getShotRowCode(status, step, status_config, step_config):
 	return code
 
 
-def READER_seqnum(seq):
+def shorten_seqname(seq):
 	"""Hacky way of reducing seqname to int or float - eg q016.5 > 16.5"""
 	if not seq or 'kill' in seq.lower() or 'delete' in seq.lower():
 		return ''
@@ -468,6 +517,39 @@ def READER_seqnum(seq):
 	else:
 		seq = int(seq[1:4])
 	return str(seq)
+
+if False:
+	# The following is a joke. The Swede thinks oneliners are bad
+
+	# WRONG:
+	count_str = ', '.join(sorted(set(map(str, count[k]))))
+
+	#-----------------------------------------------------
+
+	# Better, but still too condensed
+	count_str = []
+	float_to_string = map(str, count[k])
+	remove_duplicates = set(float_to_string)
+	sorted_values = sorted(remove_duplicates)
+	count_str = ', '.join(sorted_values)
+
+	#-----------------------------------------------------
+
+	# Oficially approved Qvisten way
+	float_to_string = []
+	for floatvalue in count[k]:
+		float_to_stringa.append(str(floatvalue))
+
+	remove_duplicates = []
+	for value in float_to_stringa:
+		if value not in remove_duplicates:
+			remove_duplicates.append(value)
+
+	sorted_values = sorted(remove_duplicates)
+
+	count_str = sorted_values[0]
+	for value in sorted_values[1:]:
+		count_str += ', '+value
 
 
 if __name__=='__main__':
