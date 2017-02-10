@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>487</width>
+    <width>497</width>
     <height>902</height>
    </rect>
   </property>
@@ -48,8 +48,8 @@
           <rect>
            <x>0</x>
            <y>0</y>
-           <width>452</width>
-           <height>820</height>
+           <width>462</width>
+           <height>809</height>
           </rect>
          </property>
          <layout class="QVBoxLayout" name="_verticalLayout_7">
@@ -93,7 +93,7 @@
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>443</width>
+               <width>453</width>
                <height>20</height>
               </rect>
              </property>
@@ -1542,7 +1542,7 @@ border: 1px solid rgb(45,45,45);</string>
      <property name="maximumSize">
       <size>
        <width>16777215</width>
-       <height>67</height>
+       <height>78</height>
       </size>
      </property>
      <property name="frameShape">
@@ -1554,56 +1554,80 @@ border: 1px solid rgb(45,45,45);</string>
      <layout class="QVBoxLayout" name="verticalLayout_4">
       <item>
        <layout class="QHBoxLayout" name="horizontalLayout_6">
+        <property name="leftMargin">
+         <number>0</number>
+        </property>
         <item>
-         <widget class="_NoteLabel" name="xx_label_enity">
-          <property name="styleSheet">
-           <string notr="true">color:lightgrey</string>
-          </property>
-          <property name="text">
-           <string>entity:</string>
-          </property>
-         </widget>
+         <layout class="QVBoxLayout" name="verticalLayout_5">
+          <item>
+           <widget class="_NoteLabel" name="xx_label_task">
+            <property name="styleSheet">
+             <string notr="true">color:grey</string>
+            </property>
+            <property name="text">
+             <string>task:</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="_NoteLabel" name="f_task_id">
+            <property name="styleSheet">
+             <string notr="true">color:grey</string>
+            </property>
+            <property name="text">
+             <string>0000</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
         </item>
         <item>
-         <widget class="_NoteLabel" name="f_entity_id">
-          <property name="text">
-           <string>0000</string>
-          </property>
-         </widget>
+         <layout class="QVBoxLayout" name="verticalLayout_2">
+          <item>
+           <widget class="_NoteLabel" name="xx_label_enity">
+            <property name="styleSheet">
+             <string notr="true">color:grey</string>
+            </property>
+            <property name="text">
+             <string>entity:</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="_NoteLabel" name="f_entity_id">
+            <property name="styleSheet">
+             <string notr="true">color:grey</string>
+            </property>
+            <property name="text">
+             <string>0000</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
         </item>
         <item>
-         <widget class="_NoteLabel" name="xx_label_task">
-          <property name="styleSheet">
-           <string notr="true">color:lightgrey</string>
-          </property>
-          <property name="text">
-           <string>task:</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="_NoteLabel" name="f_task_id">
-          <property name="text">
-           <string>0000</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="_NoteLabel" name="xx_label_note">
-          <property name="styleSheet">
-           <string notr="true">color:lightgrey</string>
-          </property>
-          <property name="text">
-           <string>note:</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="_NoteLabel" name="f_note_id">
-          <property name="text">
-           <string>0000</string>
-          </property>
-         </widget>
+         <layout class="QVBoxLayout" name="verticalLayout_3">
+          <item>
+           <widget class="_NoteLabel" name="xx_label_note">
+            <property name="styleSheet">
+             <string notr="true">color:grey</string>
+            </property>
+            <property name="text">
+             <string>note:</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="_NoteLabel" name="f_note_id">
+            <property name="styleSheet">
+             <string notr="true">color:grey</string>
+            </property>
+            <property name="text">
+             <string>0000</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
         </item>
         <item>
          <spacer name="horizontalSpacer_9">
@@ -1617,22 +1641,6 @@ border: 1px solid rgb(45,45,45);</string>
            </size>
           </property>
          </spacer>
-        </item>
-        <item>
-         <widget class="QPushButton" name="pushButton_2">
-          <property name="maximumSize">
-           <size>
-            <width>20</width>
-            <height>20</height>
-           </size>
-          </property>
-          <property name="text">
-           <string>x</string>
-          </property>
-          <property name="flat">
-           <bool>true</bool>
-          </property>
-         </widget>
         </item>
        </layout>
       </item>
@@ -1664,8 +1672,8 @@ border: 1px solid rgb(45,45,45);</string>
           <rect>
            <x>0</x>
            <y>0</y>
-           <width>467</width>
-           <height>20</height>
+           <width>477</width>
+           <height>22</height>
           </rect>
          </property>
          <layout class="QHBoxLayout" name="_horizontalLayout_9">
@@ -1770,6 +1778,22 @@ border: 1px solid rgb(45,45,45);</string>
             </property>
            </widget>
           </item>
+          <item>
+           <widget class="QPushButton" name="pushButton_2">
+            <property name="maximumSize">
+             <size>
+              <width>20</width>
+              <height>20</height>
+             </size>
+            </property>
+            <property name="text">
+             <string>x</string>
+            </property>
+            <property name="flat">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
          </layout>
         </widget>
        </widget>
@@ -1778,9 +1802,6 @@ border: 1px solid rgb(45,45,45);</string>
     </widget>
    </item>
   </layout>
-  <zorder>_mainWidget</zorder>
-  <zorder>frame</zorder>
-  <zorder>_scrollArea</zorder>
  </widget>
  <customwidgets>
   <customwidget>

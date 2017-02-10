@@ -698,6 +698,12 @@ class _NoteScrollArea(QtGui.QScrollArea):
 	def setVisible(self, state):
 		super(_NoteScrollArea, self).setVisible(state)
 
+##	def resizeEvent(self, event):
+##		gui = self.parent().parent().gui
+##		gui.f_created_at.setVisible(self.width()>225)
+##		gui.f_author.setToolTip('%s/%s' % (self.width(), gui.f_author.width()))
+##		return super(_NoteScrollArea, self).resizeEvent(event)
+
 
 class _NoteWidget(QtGui.QWidget):
 	def show(self):
