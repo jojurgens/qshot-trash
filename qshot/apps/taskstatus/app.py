@@ -40,19 +40,6 @@ def shotcount(entity_type, projectname, total_frames=None, ignore=None,
 	print 'shotcount query: %s sec, %s tasks/%i linked entities' \
 	      % ( round(time.time()-tm, 3), len(query.tasks), len(query.entities))
 
-##	shots_and_steps, all_known_steps, row = {}, [], None
-##	for row in query.entities:
-##		shots_and_steps.setdefault(row['code'], {'shot': row, 'steps': []})
-##		#if row['step'] not in ('FIST','FUCK'):
-##		shots_and_steps[row['code']]['steps'].append(row['step'])
-##		all_known_steps.append(row['step'])
-##	del(row)
-##	all_known_steps = list(set(all_known_steps))
-
-	# For each entity, create placeholders for tasks that dont exist
-	#fake_tasks = []
-	#shot, default_step, tiss = None, None, None
-
 	tasks_by_entity_id = dict((e['id'], {'entity': e, 'tasks': {}}) for e in query.entities)
 	for t in query.tasks:
 		if t['status'] in (None,''):
@@ -72,18 +59,6 @@ def shotcount(entity_type, projectname, total_frames=None, ignore=None,
 				del(placeholder)
 		del(step)
 	del(ent_id, data)
-
-##	for ent in query.entities:
-##		shot_steps = shots_and_steps[shot]
-##		if len(shot_steps['steps']) != len(all_known_steps):
-##			for default_step in all_known_steps:
-##				if default_step not in shot_steps['steps']:
-##					tiss =  shot_steps['shot'].copy()
-##					tiss['step'] = default_step
-##					tiss['status'] = 'wtg'
-##					fake_tasks.append(tiss)
-##	del(shot, default_step)
-##	result.extend(fake_tasks)
 
 	def make_dict(prefix):
 		dct = {
@@ -145,38 +120,6 @@ def shotcount(entity_type, projectname, total_frames=None, ignore=None,
 		RESULT['total_frames'] = RESULT['total_frames'] / 11
 		assert RESULT['total_frames'] == TOTAL_FRAMES
 	rearrange_dict()
-	rearrange_dict
-
-	"""
-##	import sys
-##	sys.path.append(r'C:\qvisten_pipeline\qshot\external')
-##	sys.path.append(r'C:\qvisten_pipeline\qshot-dev\external')
-##	from objbrowser import browse
-##	browse(RESULT)
-
-
-##	data = {}
-##	shots = {}
-##	found_tasks_on = []
-##	tmx = time.time()
-##	for row in result:
-##		row['id'] = int(row['id'])
-##		step, status = row['step'].lower(), row['status']
-##		if not status:
-##			status = 'wtg'
-##		data.setdefault(step, {})
-##		data[step].setdefault(status, {'entities':[], 'frames':0})
-##		data[step][status]['entities'].append(row)
-##		if entity_type=='Shot' and row['cut_duration']:
-##			row['cut_duration'] = int(row['cut_duration'])
-##			data[step][status]['frames'] += row['cut_duration']
-##		found_tasks_on.append((step, row['id']))
-##		shots[row['code']] = row
-##	print 'shotcount A', round(time.time()-tmx, 3)
-
-##	total_shots = len(all_records)
-	"""
-
 
 	error_messages = []
 	def final_calculations(RESULT):
@@ -294,12 +237,6 @@ def shotcount(entity_type, projectname, total_frames=None, ignore=None,
                                                                        'worked': 12.27},
     """
 
-	# Calculate percentages per step
-
-
-
-
-	#for step, status_entry in RESULT.items():
 
 	if entity_type=='Shot':
 
@@ -313,61 +250,12 @@ def shotcount(entity_type, projectname, total_frames=None, ignore=None,
 				entry['sequences'] = sorted(set(seqs))
 		print 'shotcount C', round(time.time()-tmx, 3)
 
-	elif entity_type=='Asset':
-		counts = {}
-		for step, by_status in data.items():
-			#frames = sum([x['frames'] for x in by_status.values()])
-			#counts[step] = frames
-			for status, entry in by_status.items():
-				entry['percent'] =  round((100.0 * len(entry['entities'])/total_shots), 2)
-				types = {}
-				for e in entry['entities']:
-					types.setdefault(e['type'], [])
-					types[e['type']].append(e)
-				entry['asset_types'] = types
 
-	if entity_type=='Shot':
-		result = EntityData(data = data,
-		                    looks_correct = all([c==counts.values()[0] for c in counts.values()]),
-		                    total_shotfuckers = total_shots,
-		                    total_framefuckers = total_frames)
-	elif entity_type=='Asset':
-		result = EntityData(data = data,
-		                    total_shotfuckers = total_shots,
-		                    total_framefuckers = 22)
+	result = EntityData(data = data,
+                        looks_correct = all([c==counts.values()[0] for c in counts.values()]),
+                        total_shotfuckers = total_shots,
+                        total_framefuckers = total_frames)
 
-	print 'shotcount total', round(time.time()-tm, 3)
-	return result
-
-
-##
-##	tm_total = 0
-##	time_A = 0
-##	time_B = 0
-##	loops_A = 0
-##	loops_B = 0
-##	DID_THE_DOODLE = {}
-##	for step, stepdata in data.items():
-##		DID_THE_DOODLE.setdefault(step, [])
-##		loops_A += 1
-##		if 'wtg' not in stepdata:
-##			stepdata['wtg'] = {'entities':[], 'frames':0}
-##		for s in all_records:
-##			loops_B += 1
-##			tm_B = time.time()
-##			if (step, s['id']) not in found_tasks_on:
-##				stepdata['wtg']['entities'].append(s)
-##				DID_THE_DOODLE[step].append(s)
-##				if entity_type == 'Shot':
-##					if s['cut_duration']:
-##						stepdata['wtg']['frames'] += s['cut_duration']
-##			time_B += time.time()-tm_B
-##	#print 'shotcount A', round(time.time()-tm_tits, 3), '- %i iterations'%loops_B
-##	print 'shotcount B', round(time_B, 3), '- %i iterations'%loops_B
-##	print 'len(found_tasks_on)', len(found_tasks_on)
-####	print 'X:',Y
-####	print 'Y:',Y
-##	tmx = time.time()
 
 class _Query(object):
 	def __init__(self, projectname, ignore=qshot.NULL, lazy=False):
