@@ -148,6 +148,14 @@ def shotcount(entity_type, projectname, total_frames=None, ignore=None,
 		RESULT['total_frames'] = RESULT['total_frames'] / 11
 		assert RESULT['total_frames'] == 106994
 	rearrange_dict()
+	rearrange_dict
+
+##	import sys
+##	sys.path.append(r'C:\qvisten_pipeline\qshot\external')
+##	sys.path.append(r'C:\qvisten_pipeline\qshot-dev\external')
+##	from objbrowser import browse
+##	browse(RESULT)
+
 
 	"""
 ##	data = {}
@@ -175,17 +183,69 @@ def shotcount(entity_type, projectname, total_frames=None, ignore=None,
 
 
 
-	# Final calculations
-	if entity_type=='Shot':
+	def final_calculations(RESULT):
 		# Get total frame number by summing up shots
-		total_frames = sum([s['cut_duration']
-		                    for s in query.entities if s['cut_duration']])
+		total_frames = sum([x['cut_duration'] for x in query.entities if x['cut_duration']])
 
 		# Compare the result when summing task entries, just to be on the safe side
-		if TOTALS['frames'] != total_frames:
-			raise Exception("SUCK HITLER COCK")
+		assert RESULT['total_frames'] == total_frames, "total_frames"
 
-		# Calculate percentages per step
+		sum_per_step_status = dict((x[4:],{}) for x in make_dict('sum').keys())
+		for step, stepdata in RESULT['tasks_by_step'].items():
+			assert stepdata['step_frames'] == total_frames, "total_frames"
+			for status, status_data in stepdata['tasks_by_status'].items():
+				statsu
+				1
+	final_calculations(RESULT)
+
+	# RESULT['tasks_by_step']['anim'].pop('step_shots')
+	# RESULT['tasks_by_step']['anim']['tasks_by_status']['apr'].pop('status_sequences')
+	# RESULT['tasks_by_step']['anim']['tasks_by_status']['apr'].pop('status_shots')
+	# RESULT['tasks_by_step']['anim']['tasks_by_status']['apr'].pop('tasks')
+	"""
+    {'tasks_by_step': {'anim': {'step_bid_days': 0,
+                                'step_days_adjust': 0,
+                                'step_frames': 106994,
+                                'step_percent_bid': 0,
+                                'step_percent_frames': 0,
+                                'step_percent_status': 0,
+                                'step_percent_worked': 0,
+                                'step_sequences': {},
+                                'step_shots': [{'cut_duration': 87,
+                                                'id': 26651,
+                                                'seqname': 'q040.0'},
+                                                ***
+                                              ],
+                                'step_worked': 0,
+                                'tasks_by_status': {'apr': {'status_bid_days': 0,
+                                                            'status_days_adjust': 0,
+                                                            'status_frames': 16932,
+                                                            'status_percent_bid': 0,
+                                                            'status_percent_frames': 0,
+                                                            'status_percent_status': 0,
+                                                            'status_percent_worked': 0,
+                                                            'status_sequences': {'q002.0': {'seq_bid_days': [17.65, 17.65, 17.65, 17.65],
+                                                                                            'seq_days_adjust': [0.0, 0.0, 7.0, 7.0],
+                                                                                            'seq_worked': [24.15, 24.15, 24.15, 24.15]},
+                                                                                            ***
+                                                                                }
+                                                             'status_shots': [{'cut_duration': 67L, 'id': 26781L, 'seqname': 'q013.0'},
+                                                                                {'cut_duration': 157L, 'id': 26942L, 'seqname': 'q016.8'},
+                                                                              ***
+                                                                              ],
+                                                            'status_worked': 0,
+                                                            'tasks': [{'bid_days': 25.52,
+                                                                       'cut_duration': 67,
+                                                                       'days_adjust': None,
+                                                                       'entity_id': 26781,
+                                                                       'seqname': 'q013.0',
+                                                                       'shotname': 'q013.0_s035.0',
+                                                                       'status': 'apr',
+                                                                       'step': 'anim',
+                                                                       'worked': 12.27},
+    """
+
+	# Calculate percentages per step
 
 
 
