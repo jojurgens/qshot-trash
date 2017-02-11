@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
 import qshot
-from qshot.qt import QtGui, QtCore
+from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 NULL = qshot.NULL
 
@@ -52,7 +52,7 @@ def APP_set_current_note(self, note):
 	# ehhh...
 	# Super calls self.context.set_current_note(note)
 	# Maybe this is too complicated, having separate gui and controller methods
-	if self.window.box.has_unsaved_changes():
+	if self.window.box.hasUnsavedChanges():
 		self._dont_do_shit_after_saving_HACK = True
 		self.window.box.save_note(set_focus_to_grid=False) # creating_new?
 		del(self._dont_do_shit_after_saving_HACK)

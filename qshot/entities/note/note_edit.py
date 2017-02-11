@@ -52,24 +52,26 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.NoteApp = qshot.connect_to_app(self, MEGA)
 
 		self.config_page = config_page
-		self.DADDY = daddy
-		self.DEMO = DEMO
-		self.widgets = widgets
 		self.DICT = self.__dict__
+		self.DADDY = daddy
+		#self.DEMO = DEMO
+		self.widgets = widgets
+		self.fuckDirty = False
 		del(MEGA, config_page, parent, daddy, DEMO, widgets)
 
 		self.popups = {'step': None,
 		               'subject_length_warning': None}
 
 		import note_application
+		isinstance(self.NoteApp, note_application.NoteGuiApp)
+
 		import qshot.entities.note.note_sidepanel as note_sidepanel
 		self.is_note_page = not isinstance(self.DADDY, note_sidepanel.NoteWidget)
-		isinstance(self.NoteApp, note_application.NoteGuiApp)
 
 		self.creating_something = None
 		self.editing_something = None
 		self.reply_boxes = []
-		self._last_shown_note_values = None
+##		self._last_shown_note_values = None
 		self.DICT = self.__dict__
 		self.JUST_SHUT_THE_FUCK_UP = False
 		self.build()
@@ -133,6 +135,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		def resizeThumbnailBanana():
 			for box in self.picture_boxes:
 				box.resizeThumbnail()
+
 		gui._row4_noteTextWidgets.requestResize.connect(
 		    lambda: resizeThumbnailBanana())
 		gui._row4_noteTextWidgets.receivedDrop.connect(self._on_received_drop)
@@ -170,8 +173,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		# make dicts of all widgets in gui
 		# We dont need this, but good for debugging (maybe)
-		self.widgets = {}
-		not_widgets = {}
 		for name,widget in gui.__dict__.items():
 			if type(widget) not in (note_widgets._NoteWidget, QtGui.QWidget, QtGui.QFrame)\
 			   and not name.startswith('xx_')\
@@ -181,8 +182,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			                               note_widgets.DroppableFrame,
 			                               )):
 				self.widgets[name] = widget
-			else:
-				not_widgets[name] = widget
 
 		# set colors
 		gui._row4_noteTextWidgets.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
@@ -332,8 +331,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			return False
 
 
-	def has_unsaved_changes(self, **kwargs):
-		"""Renamed from NOTEEDIT_has_unsaved_changes"""
+	def hasUnsavedChanges(self, **kwargs):
 		self.log.debug('')
 		if self.JUST_SHUT_THE_FUCK_UP:
 			return
@@ -405,12 +403,12 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##			# or should we assume that handles upstream
 ##			self.clearNoteEdit()
 ##			return
-		try:
+		#try:
 			self.log.info(u'loadNoteForm: %i - %s' %(note['id'], note['subject']))
-			print u'\nload_note_in_form: %i - %s' %(note['id'], note['subject'])
-		except:
-			self.log.info('loadNoteForm: %i' %(note['id']))
-			print '\nload_note_in_form: %i' %(note['id'])
+		print u'load_note_in_form: %i - %s' %(note['id'], note['subject'])
+		#except:
+		#	self.log.info('loadNoteForm: %i' %(note['id']))
+		#	print 'load_note_in_form: %i' %(note['id'])
 
 		self.gui._row7_sendMail.hide()
 
@@ -439,10 +437,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			note = note.extract()
 			note['reply_count'] = reply_count
 
-		self._last_shown_note_values = note
 		self.NoteApp.context.set_current_note(note)
 # Dec 2, 2015
-##		self.has_unsaved_changes()
+##		self.hasUnsavedChanges()
 
 		if self.creating_something=='note':
 			# put warning here
@@ -500,7 +497,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		# show/hide replies
 		self.load_replies(note.get('replies',[]))
 
-		self.gui.f_subject_edit.CREATING_NOTE_HACK = False
+##		self.gui.f_subject_edit.CREATING_NOTE_HACK = False
 
 		self._load_images(note)
 
@@ -550,13 +547,13 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def clearNoteEdit(self):
 		self.log.debug('')
 		if not self.JUST_SHUT_THE_FUCK_UP:
-			self.has_unsaved_changes()
+			self.hasUnsavedChanges()
 
 		context = self.NoteApp.context
 		if context._open_notes:
 			raise Exception('context has notes')
 
-		self._last_shown_note_values = {}
+##		self._last_shown_note_values = {}
 
 		for k, v in self.gui.__dict__.items():
 			if k.startswith('f_'):
@@ -1161,6 +1158,16 @@ def _debugWidget(parent, app):
 	# parent.parent().parent() <qshot.gui.pages._stuff.EntityPage_mainWidget object at 0x0D1D87B0>
 	dbw.button_wing = parent.NoteApp.build_wing_button(dbw)
 	lay.addWidget(dbw.button_wing)
+
+	#logqtw.FlatHoverButt2(parent, '',
+	#                      clicked=lambda: app.execute_command('show_logwindow'),
+	#                      icon=qshot.ROOT_EXTERNAL+ '/logview/atagar.com__section_devLog.png')
+	dbw.button_logWindow = \
+        qtw.PushButton(parent, flat=True, fixedSize=(22, 22),
+	                   icon = qicons.Icon(qshot.ROOT_EXTERNAL+ '/logview/atagar.com__section_devLog.png').getQIcon(),
+	                   clicked = lambda: parent.note_signal.emit('show_logwindow', {}),
+	                   APP = app,
+	                   parentLayout=lay)
 
 	dbw.button_restart = \
         qtw.PushButton(parent, flat=True, fixedSize=(30, 16),

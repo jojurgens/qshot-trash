@@ -407,7 +407,7 @@ class NoteGuiApp(NoteApplication):
 			panel.loadNotePanel(self.context, creating_new_note=False)
 			panel.box.loadNoteForm(self.context)
 		"""
-		if self.window.box.has_unsaved_changes():
+		if self.window.box.hasUnsaved Changes():
 			self._dont_do_shit_after_saving_HACK = True
 			self.window.box.save_note(set_focus_to_grid=False) # creating_new?
 			del(self._dont_do_shit_after_saving_HACK)
@@ -519,7 +519,7 @@ def demoWindow():
                               'thumbnailRatio': 1.7777777699999999},
                'name': 'NotePanel',
                'page_type': 'Shot',
-               'projectname': 'knutsen'
+	               'projectname': 'elias'
                }
 
 	class _NoteDemoDialog(QtGui.QDialog):
@@ -560,7 +560,7 @@ def demoWindow():
 
 		def addToc(self):
 			import qshot.qt.projexui.xtreewidget as xtreewidget
-			self.tocWidget = widget = xtreewidget.assetList('knutsen', cached=True)
+			self.tocWidget = widget = xtreewidget.assetList('elias', cached=True)
 			widget.setMinimumWidth(150)
 			widget.setMaximumWidth(200)
 			widget.itemClicked.connect(self.onTocClicked)

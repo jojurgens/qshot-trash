@@ -63,7 +63,7 @@ def assetList(projectname, cached=False):
 def loadAssetList(widget, projectname, cached=False):
 	import qshot.sql.helpers as sqh
 	from qshot import Path
-	cachefile = Path(Path(__file__).parent, '_cache/pisspink.pcl')
+	cachefile = Path(Path(__file__).parent, '_cache/assets_%s.pcl' % projectname)
 	widget.clear()
 	if cached and cachefile.exists():
 		data = cachefile.read(pickle=True)
