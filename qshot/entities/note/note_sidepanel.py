@@ -77,7 +77,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 	def __LOAD(): pass
 
-	def loadNotePanel(self, context, creating_new_note=False):
+	def loadNotePanel2(self, context):
 		self.log.info('LOAD %s' % context)
 
 		# Check visibility state of panel. If it's been hidden because
@@ -116,10 +116,7 @@ class NoteWidget(note_widgets._NoteWidget):
 ##		notes = context.notes
 ##		if notes:
 ##			if context.current_note:
-##				if creating_new_note:
-##					self.GRID.load_notes(notes)
-##				else:
-##					self.GRID.load_notes(notes)
+##				self.GRID.load_notes(notes)
 ##			else:
 ##			#self.showhide_all('load>clear')
 		self.box.gui.f_task_id.setText(str(context['id']))
@@ -334,7 +331,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.widgets['edit_area'] = self.edit_area
 
 		self.newNoteBox = fuckfactor.NewNoteBox(self, None, None)
-		self.newNoteBox.enterKeyPressed.connect(lambda: self.box.save_note(creating_new=True))
+		self.newNoteBox.enterKeyPressed.connect(lambda: self.box.save_note(creating_new2=True))
 		self.newNoteBox.subjectEdited.connect(lambda x: self.edit_area._setStepFromSubject(x))
 		self.newNoteBox.setObjectName(self.name+'/NewNoteBox-2d92n')
 		self.box.gui._mainWidget.layout().insertWidget(0, self.newNoteBox)
@@ -408,7 +405,7 @@ class NoteWidget(note_widgets._NoteWidget):
 	def _build_editbox(self): # gui
 		self.log.debug2('')
 		self.form = note_edit.NoteFormController(self, self, self.config_page,
-		                                      self.NoteApp, self.widgets)
+				                                 self.NoteApp, self.widgets)
 		self.edit_area = self.box = self.form._form
 
 		#noteEditArea = note_edit.NoteEditArea(self, self, self.config_page,
@@ -422,12 +419,13 @@ class NoteWidget(note_widgets._NoteWidget):
 		"""Renamed from PANEL_on_hotkey_pressed"""
 		self.log.debug(hotkey)
 		if hotkey=='Ctrl+S':
-			if self.box.isEditing() or self.box.isCreating():
-				self.box.save_note()
-			elif self.box.is_writing_reply():
-				self.box.saveReply()
-			else:
-				print 'Nothing to save'
+			self.form.formSaveNoteOrReply()
+			#if self.box.isEditing() or self.box.isCreating():
+			#	self.box.save_note()
+			#elif self.box.is_writing_reply():
+			#	self.box.saveReply()
+			#else:
+			#	print 'Nothing to save'
 		if hotkey=='Ctrl+N':
 			self.add_note()
 		if hotkey=='Ctrl+K':
@@ -484,9 +482,9 @@ class NoteWidget(note_widgets._NoteWidget):
 ##		self.GRID.HACK_SHOW_CLOSED_NOTES = on_off
 		self.reloadNotes(caller='PANEL_show_hide_closed_notes')
 
-	def _on_reply_saved(self, note_id, reply_id, caller=''):
-		self.log.debug('')
-		self.reloadNotes(note_id, caller='signal_reply_saved')
+##	def _on_reply_saved(self, note_id, reply_id, caller=''):
+##		self.log.debug('')
+##		self.reloadNotes(note_id, caller='signal_reply_saved')
 
 	def set_focus_to_grid(self):
 		self.log.debug('')
@@ -555,7 +553,7 @@ class NoteGrid(grid.Grid):
 		self.menu_type   = note_widgets.ButtonMenu(box, 'type',   None, 'Task', 'knutsen')
 		self.menu_step   = None
 
-	def loadNotesGrid(self, notes, current_note):#, selectDefaultRow=False, selectRows=None):#, blockSignals=False
+	def loadNotesGrid2(self, notes, current_note):#, selectDefaultRow=False, selectRows=None):#, blockSignals=False
 		"""Called from App.set_context() ONLY"""
 		self.log.debug('')
 		assert notes

@@ -88,8 +88,8 @@ class NoteApplication(_qshot_core.Application):
 
 	def set_context(self, entity,
 	                current_note = None,
-	                creating_new_note = False,
-	                refresh_gui = None,
+	                refresh_gui = True,
+	                force_refresh_gui = False,
 	                force_include_notes = None):
 		if 'ID' not in entity:
 			entity['ID'] = [entity.get('entity_type'), entity.get('code'), entity.get('id')]
@@ -138,9 +138,8 @@ class NoteApplication(_qshot_core.Application):
 
 		# TODO: Move the rest to NoteGui when done
 		# TODO: Select correct row after toggling showing closed notes
-		panel = self.window
-		if panel:
-			panel.setUpdatesEnabled(False)
+		if (refresh_gui or force_refresh_gui) and self.window:
+			panel = self.window
 ##			self.window.edit_area.JUST_SHUT_THE_FUCK_UP = True
 ##			if self.context._notes:  self.context.current_note = self.context._notes[0]
 ##			closed_notes_count = 0
@@ -152,25 +151,44 @@ class NoteApplication(_qshot_core.Application):
 ##				closed_notes_count = len(self.context._closed_notes)
 
 			if notes:
-				panel.GRID.loadNotesGrid(notes, self.context.current_note)
-				##if previous_context.id != self.context.id:
-				panel.box.loadNoteForm(self.context)
+				self.load_gui(notes=notes, panel=True, grid=True,
+				              form=True, caller='set_context')
+				#panel.GRID.loadNotesGrid(notes, self.context.current_note)
+				#self.load_note_form(self.context,
+				#                    force_refresh_gui=force_refresh_gui)
 			else:
 				# Hack: loadingGrid_blockSignals prevents NoteWidget._onGridSelectionChanged()
 				#       from firing set_current_note so that we end up with multiple calls
 				panel.loadingGrid_blockSignals = True
 				panel.GRID.CONTROLLER.clear()
-				panel.box.clearNoteEdit()
-				panel.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
+				panel.box.clearNoteEdit(force_refresh_gui=True)
+				# clear clearNoteEdit does this: panel.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
 				del(panel.loadingGrid_blockSignals)
 
-			panel.loadNotePanel(self.context)
+			#self.load_notepanel()
 			panel._refreshClosedNotesCheckbox(len(self.context._closed_notes))
-			panel.setUpdatesEnabled(True)
 
 ##			self.window.edit_area.JUST_SHUT_THE_FUCK_UP = False
 ##		print self.context
 		return self.context
+
+	def load_gui(self, panel=False, grid=False, form=False,
+	             caller='', force_refresh_gui=False, notes=None):
+		print("App.load_gui panel=%s, grid=%s, form=%s, caller=%s'" \
+		      % (panel,grid,form,caller))
+		if notes and not grid:
+			raise Exception('stupid fuckmonkey')
+		widget = self.window
+		widget.setBusy(True)
+		if panel:
+			widget.loadNotePanel2(self.context)
+		if grid:
+			widget.GRID.loadNotesGrid2(notes,
+			                          self.context.current_note)
+		if form:
+			widget.form.loadNoteForm2(self.context,
+				                     force_refresh_gui=force_refresh_gui)
+		widget.setBusy(False)
 
 
 
@@ -189,12 +207,11 @@ class NoteApplication(_qshot_core.Application):
 			panel.box.clearNoteEdit()
 		else:
 			#self.window.box.load_note_in_form(note)
-			panel.loadNotePanel(self.context, creating_new_note=False)
-			panel.box.loadNoteForm(self.context)
+			self.load_gui(form=True, caller='set_current_note')
 		"""
 		if self.window.box.hasUnsaved Changes():
 			self._dont_do_shit_after_saving_HACK = True
-			self.window.box.save_note(set_focus_to_grid=False) # creating_new?
+			self.window.box.save_note(set_focus_to_grid=False) # crea2ting_new?
 			del(self._dont_do_shit_after_saving_HACK)
 
 		super(NoteGuiApp, self).set_current_note(note)
@@ -295,7 +312,6 @@ class NoteApplication(_qshot_core.Application):
 		if not qshot.QSHOT_3 and notes and not isinstance(notes[0], dict):
 			raise TypeError('notes should be dict')
 		return notes
-
 
 	def open_note(self):
 		self.log.debug('')

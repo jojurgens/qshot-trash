@@ -1,4 +1,5 @@
 # -*- coding: utf-8-*-
+import datetime as dt
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
@@ -6,12 +7,28 @@ NULL = qshot.NULL
 
 def APP_save(self, id=None, link_type=NULL, link_ids=None,
 	         subject=NULL, content=NULL, status=NULL, step=NULL,
-	         type=NULL, author=NULL,
-	         auto_create_tasks = True, all_steps_hack=None):
+	         type=NULL, author=NULL, save_reply=False,
+	         auto_create_tasks = True, all_steps_hack=None,
+             callback = None):
 	try:
 		self.log.debug(u'App save note: %s/%s' % (subject, id))
 	except UnicodeDecodeError:
 		self.log.debug(u'App save note: %s' % id)
+
+	if save_reply:
+		import qshot.sql.model
+		import qshot.sql.model as m # lazy import
+		reply = m.Reply(code = str(dt.datetime.now()),
+	                    content = content,
+	                    author = qshot.LoggedInUser.name.capitalize())
+
+		note = self.find_one(id)
+		note.replies.append(reply)
+		reply.commit()
+		self.set_context(self.context.entity, note.extract(), force_refresh_gui=True)
+		if callback:
+			callback(reply)
+		return reply
 
 	def _strip_step_from_subject(subject, steps):
 		firstword, step = self._get_step_from_text(subject, all_steps_hack)
@@ -44,6 +61,9 @@ def APP_save(self, id=None, link_type=NULL, link_ids=None,
 	if not hasattr(self, '_dont_do_shit_after_saving_HACK'):
 		self.set_context(self.context.entity, note.extract(),
 	                     creating_new_note=creating_new)
+
+	if callback:
+		callback(note)
 	return note
 
 
