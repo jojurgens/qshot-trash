@@ -446,24 +446,9 @@ class NoteWidget(note_widgets._NoteWidget):
 	def _onGridSelectionChanged(self, view, rows):
 		if hasattr(self, 'loadingGrid_blockSignals'):
 			print 'loadingGrid_blockSignals'
+			self.log.warn('loadingGrid_blockSignals')
 			return
-##		else:
-##			self.log.debug('')
-##			self._after_parent_grid_selection_changed(view, rows)
-##
-##
-##	def _after_parent_grid_selection_changed_VIEW(self, view, rows):
-##		self.log.debug('')
-##		self._after_parent_grid_selection_changed(view, rows)
-##
-##
-##	def _after_parent_grid_selection_changed(self, view, rows):
-##		"""Renamed from PANEL__after_parent_grid_selection_changed"""
-##		self.log.debug('')
-##		#saved_changes = self.box.hasUnsaved Changes()
-##	##	, highlight_errors=False, show_error_messages=True, select_note=False)
-##		if saved_changes:
-##			return
+
 		if len(rows)==1:
 			if isinstance(rows[0], QtCore.QModelIndex):
 				note = rows[0].internalPointer()
