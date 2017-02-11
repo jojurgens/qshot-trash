@@ -545,6 +545,9 @@
               <height>49</height>
              </size>
             </property>
+            <property name="styleSheet">
+             <string notr="true">border: 1px solid rgb(40,40,40);</string>
+            </property>
             <layout class="QVBoxLayout" name="_verticalLayout_4">
              <property name="spacing">
               <number>0</number>
@@ -1673,7 +1676,7 @@ border: 1px solid rgb(45,45,45);</string>
            <x>0</x>
            <y>0</y>
            <width>477</width>
-           <height>22</height>
+           <height>24</height>
           </rect>
          </property>
          <layout class="QHBoxLayout" name="_horizontalLayout_9">
@@ -1684,12 +1687,20 @@ border: 1px solid rgb(45,45,45);</string>
            <widget class="QComboBox" name="combo_state">
             <property name="maximumSize">
              <size>
-              <width>84</width>
+              <width>108</width>
               <height>16777215</height>
              </size>
             </property>
+            <property name="font">
+             <font>
+              <pointsize>11</pointsize>
+             </font>
+            </property>
             <property name="focusPolicy">
              <enum>Qt::NoFocus</enum>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">color:yellow</string>
             </property>
             <property name="currentIndex">
              <number>2</number>

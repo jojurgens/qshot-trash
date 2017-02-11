@@ -42,7 +42,7 @@ def show_logwindow():
 	if not qshot.loggers.LOGGING:
 		raise UserWarning('Logging is disabled')
 	qshot.loggers.LOGGING = True
-	os.startfile(qshot.ROOT_EXTERNAL + '/logview/logview2.pyw')
+	os.startfile(qshot.ROOT_EXTERNAL + '/logview/logview3.pyw')
 
 
 def build_reload_button(parent):

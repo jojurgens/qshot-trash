@@ -356,27 +356,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def __gui_state(): pass
 
-	def __isCreating(self):
-		self.log.debug2('')
-		return note_scratch.form_isCreating(self)
-
-
-	def __isEditing(self):
-		self.log.debug2('')
-		reload(note_scratch)
-		print 'isEditing: reload note_scratch'
-		return note_scratch.form_isEditing(self)
-
-
-	def __hasUnsavedChanges(self, **kwargs):
-		self.log.debug('')
-		if self.fuckDirty is not False:
-			reload(note_scratch)
-			print 'hasUnsavedChanges: reload note_scratch'
-			return note_scratch.form_hasUnsavedChanges(self)
-		return False
-
-
 	def cancelWriting(self):
 		self.log.info('')
 		is_creating = self.isCreating()
@@ -413,10 +392,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##			self.clearNoteEdit()
 ##			return
 		#try:
-		self.log.info(u"load_note_in_form: '%s'" % note['code'])
+		self.log.info(u"_doLoadForm: '%s'" % note['code'])
 		#print u'load_note_in_form: %i' % note['STR']
 		#except:
-		#	self.log.info('loadNoteForm: %i' %(note['id']))
+		#	self.log.info('loadNote-Form: %i' %(note['id']))
 		#	print 'load_note_in_form: %i' %(note['id'])
 
 		self.gui._row7_sendMail.hide()
@@ -515,8 +494,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		self._load_images(note)
 
-		self.setUpdatesEnabled(True)
-
 	@property
 	def _note_values(self):
 		return self.NoteApp.context.current_note
@@ -560,7 +537,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def clearNoteEdit(self):
 		self.log.info('clearNoteEdit')
-		# Call loadNoteForm which will check for unsaved changes first. It will no
+		# Call loadNote-Form which will check for unsaved changes first. It will no
 		# do more, since we're not passing any context
 		self.loadNoteForm('CLEAR_GRID')
 
@@ -706,8 +683,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			else:
 				data['type'] = 'todo'
 
-			self.setUpdatesEnabled(False)
-
 			self.log.debug('Call NoteApp.save - creating new note')
 			note = self.NoteApp.save(auto_create_tasks=True,
 			                         all_steps_hack=all_steps_hack, **data)
@@ -744,7 +719,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		else:
 			self.DADDY.set_focus_to_grid()
 
-		self.setUpdatesEnabled(True)
 		self.JUST_SHUT_THE_FUCK_UP = False
 
 
@@ -823,9 +797,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def saveReply(self):
 		"""Renamed from NOTEEDIT_saveReply"""
 		self.log.info('')
-		import qshot.sql.model as m # lazy import
 		self.DADDY.setBusy(True)
-		self.setUpdatesEnabled(False)
 
 		current_node_id = self._note_values['id']
 		reply_text = self.gui.add_reply_textedit.toPlainText()

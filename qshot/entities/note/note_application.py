@@ -114,17 +114,9 @@ class NoteApplication(_qshot_core.Application):
 		self.context.code = entity['code']
 		self.context.id = entity['id']
 		self.context.projectname = entity['projectname']
-		""" # shitty refactoring going on here
-##		if current_note is None and not creating_new_note:
-##			# We will be selecting the newest note, so set current_note to that.
-##			# Normally, when the use selects a note in the grid,
-##			# NoteWidget._after_parent_grid _selection_changed() is called but that
-##			# calls ARRRG
-##			notes = sorted([entity['notes'], key=lambda x: x['created_at']])
-##		self.context.current_note = current_note
-####		self.context.linked_type = self.context.entity_type
-		"""
+
 		show_closed = self.window.show_closed_notes_checkBox.isChecked()
+
 		if current_note:
 			self.context.set_current_note(current_note)
 		elif self.context.notes:
@@ -180,8 +172,6 @@ class NoteApplication(_qshot_core.Application):
 ##		print self.context
 		return self.context
 
-	def __set_current_note(self, note):
-		self.context.set_current_note(note)
 
 
 	def set_current_note(self, note):
@@ -230,54 +220,19 @@ class NoteApplication(_qshot_core.Application):
 		self.log.info('NoteApplication.create(**kwargs)')
 		if kwargs.get('id'):
 			raise qshot.ArgumentError('Why are you passing id when creating a new note?')
-		return self.save(**kwargs)
+		return self.SAVE(**kwargs)
 
+	def save_reply(self, note, content, callback=None):
+		return self.SAVE(note, content=content, save_reply=True)
 
-	def save(self, id=None, link_type=NULL, link_ids=None,
+	def SAVE(self, id=None, link_type=NULL, link_ids=None,
 	         subject=NULL, content=NULL, status=NULL, step=NULL,
-	         type=NULL, author=NULL,
-	         auto_create_tasks = True, all_steps_hack=None):
+	         type=NULL, author=NULL, save_reply = False,
+	         auto_create_tasks = True, all_steps_hack=None,
+	         callback = None):
 		reload(note_scratch)
-		return note_scratch.APP_save(**locals())
-		"""
-		try:
-			self.log.debug(u'App save note: %s/%s' % (subject, id))
-		except UnicodeDecodeError:
-			self.log.debug(u'App save note: %s' % id)
-
-		def _strip_step_from_subject(subject, steps):
-			firstword, step = self._get_step_from_text(subject, all_steps_hack)
-			if step:
-				if subject.lower().startswith(firstword+':'):
-					subject = subject[len(firstword)+1:].strip()
-			return subject
-
-		creating_new = id is None
-		loc = locals()
-		args = dict((x, loc[x]) for x in loc
-		            if x not in ('creating_new','self', 'id', 'link_type', 'all_steps_hack', 'loc',
-		                         'link_ids', 'auto_create_tasks', '_strip_step_from_subject'))
-		if link_ids:
-			args[link_type.lower()+'s'] = link_ids
-			args['subject'] = _strip_step_from_subject(args['subject'], all_steps_hack)
-
-			import qshot.api.note as api_note
-			note = api_note.create(auto_create_tasks=auto_create_tasks, **args)
-			self.log.debug('api created note')
-		else:
-			from qshot.sql.model import Note
-			note = Note.find_one(Note.id==id)
-			for k, v in args.items():
-				if v is not qshot.NULL:
-					note[k] = v
-			note.commit()
-			self.log.debug('SqlAlchemy updated note')
-
-		if not hasattr(self, '_dont_do_shit_after_saving_HACK'):
-			self.set_context(self.context.entity, note.extract(),
-				             creating_new_note=creating_new)
-		return note
-	    """
+		result = note_scratch.APP_save(**locals())
+		return result
 
 
 	def _get_step_from_text(self, text, steps):

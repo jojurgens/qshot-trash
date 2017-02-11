@@ -216,11 +216,9 @@ class NoteWidget(note_widgets._NoteWidget):
 ##
 ##	def openNote(self): # 2.5/3.0 sync 2015-09-03
 ##		self.log.debug('')
-##		self.setUpdatesEnabled(False)
 ##		note = self.NoteApp.open_note()
 ##		#self.reloadNotes(note['id'], 'NoteWidget.openNote')
 ##		#self.signal_note_opened.emit([note['id']], 'NoteWidget.openNote')
-##		self.setUpdatesEnabled(True)
 
 
 	def reloadNotes(self, current_note_id=None, caller=''): # 2.5/3.0 sync 2015-09-03
@@ -331,7 +329,8 @@ class NoteWidget(note_widgets._NoteWidget):
 			cb.setFocusPolicy(Qt.NoFocus)
 			self.widgets['show_closed_notes_checkBox'] = cb
 
-		self.edit_area = self.box = self._build_editbox()
+##		self.edit_area = self.box = self._build_editbox()
+		self._build_editbox()
 		self.widgets['edit_area'] = self.edit_area
 
 		self.newNoteBox = fuckfactor.NewNoteBox(self, None, None)
@@ -408,10 +407,14 @@ class NoteWidget(note_widgets._NoteWidget):
 
 	def _build_editbox(self): # gui
 		self.log.debug2('')
-		noteEditArea = note_edit.NoteEditArea(self, self, self.config_page,
+		self.form = note_edit.NoteFormController(self, self, self.config_page,
 		                                      self.NoteApp, self.widgets)
-		noteEditArea.signal_request_reload.connect(lambda *x: self.reloadNotes(*x))
-		return noteEditArea
+		self.edit_area = self.box = self.form._form
+
+		#noteEditArea = note_edit.NoteEditArea(self, self, self.config_page,
+		#                                      self.NoteApp, self.widgets)
+		self.form._form.signal_request_reload.connect(lambda *x: self.reloadNotes(*x))
+		#return noteEditArea
 
 	def __slots(): pass
 

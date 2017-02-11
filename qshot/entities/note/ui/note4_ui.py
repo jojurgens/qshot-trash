@@ -248,6 +248,7 @@ class Ui_Form(object):
 		self._row3_saveCancel_newNote = _NoteWidget(self._scrollAreaWidgetContents)
 		self._row3_saveCancel_newNote.setMinimumSize(QtCore.QSize(0, 0))
 		self._row3_saveCancel_newNote.setMaximumSize(QtCore.QSize(16777215, 49))
+		self._row3_saveCancel_newNote.setStyleSheet(_fromUtf8("border: 1px solid rgb(40,40,40);"))
 		self._row3_saveCancel_newNote.setObjectName(_fromUtf8("_row3_saveCancel_newNote"))
 
 		self._verticalLayout_4 = QtGui.QVBoxLayout(self._row3_saveCancel_newNote)
@@ -741,11 +742,12 @@ class Ui_Form(object):
 		self.verticalLayout_5.setObjectName(_fromUtf8("verticalLayout_5"))
 
 		self.xx_label_task = _NoteLabel(self.frame)
-		self.xx_label_task.setStyleSheet(_fromUtf8("color:lightgrey"))
+		self.xx_label_task.setStyleSheet(_fromUtf8("color:grey"))
 		self.xx_label_task.setObjectName(_fromUtf8("xx_label_task"))
 		self.verticalLayout_5.addWidget(self.xx_label_task)
 
 		self.f_task_id = _NoteLabel(self.frame)
+		self.f_task_id.setStyleSheet(_fromUtf8("color:grey"))
 		self.f_task_id.setObjectName(_fromUtf8("f_task_id"))
 		self.verticalLayout_5.addWidget(self.f_task_id)
 		self.horizontalLayout_6.addLayout(self.verticalLayout_5)
@@ -754,11 +756,12 @@ class Ui_Form(object):
 		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
 
 		self.xx_label_enity = _NoteLabel(self.frame)
-		self.xx_label_enity.setStyleSheet(_fromUtf8("color:lightgrey"))
+		self.xx_label_enity.setStyleSheet(_fromUtf8("color:grey"))
 		self.xx_label_enity.setObjectName(_fromUtf8("xx_label_enity"))
 		self.verticalLayout_2.addWidget(self.xx_label_enity)
 
 		self.f_entity_id = _NoteLabel(self.frame)
+		self.f_entity_id.setStyleSheet(_fromUtf8("color:grey"))
 		self.f_entity_id.setObjectName(_fromUtf8("f_entity_id"))
 		self.verticalLayout_2.addWidget(self.f_entity_id)
 		self.horizontalLayout_6.addLayout(self.verticalLayout_2)
@@ -767,11 +770,12 @@ class Ui_Form(object):
 		self.verticalLayout_3.setObjectName(_fromUtf8("verticalLayout_3"))
 
 		self.xx_label_note = _NoteLabel(self.frame)
-		self.xx_label_note.setStyleSheet(_fromUtf8("color:lightgrey"))
+		self.xx_label_note.setStyleSheet(_fromUtf8("color:grey"))
 		self.xx_label_note.setObjectName(_fromUtf8("xx_label_note"))
 		self.verticalLayout_3.addWidget(self.xx_label_note)
 
 		self.f_note_id = _NoteLabel(self.frame)
+		self.f_note_id.setStyleSheet(_fromUtf8("color:grey"))
 		self.f_note_id.setObjectName(_fromUtf8("f_note_id"))
 		self.verticalLayout_3.addWidget(self.f_note_id)
 		self.horizontalLayout_6.addLayout(self.verticalLayout_3)
@@ -790,7 +794,7 @@ class Ui_Form(object):
 		self._widgetBottom_3.setObjectName(_fromUtf8("_widgetBottom_3"))
 
 		self._scrollAreaWidgetContents3 = QtGui.QWidget()
-		self._scrollAreaWidgetContents3.setGeometry(QtCore.QRect(0, 0, 477, 22))
+		self._scrollAreaWidgetContents3.setGeometry(QtCore.QRect(0, 0, 477, 24))
 		self._scrollAreaWidgetContents3.setObjectName(_fromUtf8("_scrollAreaWidgetContents3"))
 
 		self._horizontalLayout_9 = QtGui.QHBoxLayout(self._scrollAreaWidgetContents3)
@@ -798,8 +802,13 @@ class Ui_Form(object):
 		self._horizontalLayout_9.setObjectName(_fromUtf8("_horizontalLayout_9"))
 
 		self.combo_state = QtGui.QComboBox(self._scrollAreaWidgetContents3)
-		self.combo_state.setMaximumSize(QtCore.QSize(84, 16777215))
+		self.combo_state.setMaximumSize(QtCore.QSize(108, 16777215))
+
+		font = QtGui.QFont()
+		font.setPointSize(11)
+		self.combo_state.setFont(font)
 		self.combo_state.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.combo_state.setStyleSheet(_fromUtf8("color:yellow"))
 		self.combo_state.setObjectName(_fromUtf8("combo_state"))
 		self.combo_state.addItem(_fromUtf8(""))
 		self.combo_state.addItem(_fromUtf8(""))
