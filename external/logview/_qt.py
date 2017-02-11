@@ -22,8 +22,8 @@
 try:
 	from qshot.qt import QtCore, QtGui
 except:
-	import sys
-	sys.path.append('C:/qvisten_pipeline/qshot')
+	import sys, os
+	sys.path.insert(1, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 	from qshot.qt import QtCore, QtGui
 Qt = QtCore.Qt
 QtCore.pyqtSignal = QtCore.Signal

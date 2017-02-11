@@ -8,10 +8,14 @@ A program to view logs sent via TCP and UDP sockets.
 import time
 import os
 import sys
+
+import qtpy
+os.environ.setdefault('QT_API', 'pyqt4')
+
 #sys.path.insert(0, r'S:\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_1')
 from _qt import QtCore, QtGui, Qt
 sys.path.insert(0, os.path.dirname(__file__))
-from ui_mainwindow import Ui_MainWindow
+import ui_mainwindow as ui
 
 import _ignore # jj
 
@@ -257,8 +261,6 @@ class LoggerModel(QtCore.QAbstractItemModel):
 
 
 
-
-
 class LogRecordModel(QtCore.QAbstractTableModel):
 	"""Model for the main log output view"""
 	# jj: use different color schemes for dark and standard gui
@@ -274,7 +276,8 @@ class LogRecordModel(QtCore.QAbstractTableModel):
 		logging.DEBUG:   ROW_COLORS['debug'],
 		logging.WARNING: ROW_COLORS['warning'],
 		#logging.ERROR: QtGui.QColor(255, 192, 192),
-		logging.CRITICAL: ROW_COLORS['critical']
+		logging.CRITICAL: ROW_COLORS['critical'],
+		'yellow': ROW_COLORS['warning'][DARK],
 	}
 	# /jj
 
@@ -321,7 +324,13 @@ class LogRecordModel(QtCore.QAbstractTableModel):
 ##					logger.exception('Error')
 
 			elif role == Qt.BackgroundColorRole:
-				result = self.background_map.get(record.levelno)
+				viscols = [c for c in self._columns if c.visible]
+				col = viscols[index.column()]
+				v = getattr(record, col.name)
+				if col.name=='time_passed' and v > 0.1:
+					result = self.background_map['yellow']
+				else:					
+					result = self.background_map.get(record.levelno)
 
 			elif role == Qt.TextColorRole:
 				# buynch of hacky jj color stuff
@@ -391,43 +400,42 @@ class LogRecordModel(QtCore.QAbstractTableModel):
 	def add_record(self, record):
 		# jj: skip inserting record if logger name or function name is in ignore list
 		record.pathname_full = record.pathname
-		if 'qshot_2_1' in record.pathname:
-			# jj inhouse hack
-			record.pathname = '...' + record.pathname.split('qshot_2_1')[1]
 		record.pathname = os.path.dirname(record.pathname)
 
-		chunks = record.name.split('.')
-		name = ''
-		for i, c in enumerate(chunks):
-			if i==0 and c in chunks:
-				name = chunks[0]
-			else:
-				name = '%s.%s' % (name, c)
-			if name in _ignore.IGNORE:
-				return
-
-		# jj ugly quickfix: kept getting double inserts.
-		# Stoopid hack to avoid that
-		if self._records:
-			prev = self._records[-1]
-			record.module = '%s/%s  %s/%s' % (prev.asctime, record.asctime, prev.lineno, record.lineno)
-			if UGLY_QUICKFIX:
-				if prev.asctime==record.asctime \
-			       and prev.pathname==record.pathname \
-			       and prev.lineno==record.lineno:
-					return
-		# /jj
+# disable 2016-10
+##		chunks = record.name.split('.')
+##		name = ''
+##		for i, c in enumerate(chunks):
+##			if i==0 and c in chunks:
+##				name = chunks[0]
+##			else:
+##				name = '%s.%s' % (name, c)
+##			if name in _ignore.IGNORE:
+##				return
+##
+##		# jj ugly quickfix: kept getting double inserts.
+##		# Stoopid hack to avoid that
+##		if self._records:
+##			prev = self._records[-1]
+##			record.module = '%s/%s  %s/%s' % (prev.asctime, record.asctime, prev.lineno, record.lineno)
+##			if UGLY_QUICKFIX:
+##				if prev.asctime==record.asctime \
+##			       and prev.pathname==record.pathname \
+##			       and prev.lineno==record.lineno:
+##					return
+##		# /jj
 		pos = len(self._records)
 		if self._capacity and pos >= self._capacity:
 			self.beginRemoveRows(invindex, 0, 0)
 			self._records.popleft()
 			self.endRemoveRows()
 			pos -= 1
-		#print 'self.beginInsertRows(%s, %s, %s)' % (invindex, pos, pos)
-
-		# jj only show time, not date
-		#record.asctime = record.asctime.split(' ')[-1]
-		# /jj
+# disable 2016-10
+##		#print 'self.beginInsertRows(%s, %s, %s)' % (invindex, pos, pos)
+##
+##		# jj only show time, not date
+##		#record.asctime = record.asctime.split(' ')[-1]
+##		# /jj
 
 		# add time passed since LAST record was added
 		tm = time.time()
@@ -450,6 +458,8 @@ class LogRecordModel(QtCore.QAbstractTableModel):
 		self.reset()
 
 	def get_record(self, pos):
+		##if pos > len(self._records):
+		##	return None
 		return self._records[pos]
 
 	def clearHighlighting(self, *x): # causes crashing?
@@ -562,6 +572,9 @@ class FilterModel(QtGui.QSortFilterProxyModel):
 	def filterAcceptsRow(self, row, pindex):
 		result = True
 		record = self.sourceModel().get_record(row)
+		# disable 2016-10
+		##if not record:
+		##	return
 		if record.levelno not in self.wanted:
 			return False
 		elif self.ignore:
@@ -600,7 +613,9 @@ def get_addr(s, default_port):
 	return result
 
 
-class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
+class MainWindow(QtGui.QMainWindow, ui.Ui_MainWindow):
+	update_detail = QtCore.Signal()
+
 	def __init__(self, options=None):
 		super(MainWindow, self).__init__()
 		self.settings = QtCore.QSettings()
@@ -642,6 +657,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 		action_clear1.triggered.connect(self.lmodel.clearHighlighting)
 		self.addAction(action_clear1)
 		# /jj
+		self.update_detail.connect(self._UPDATE_DETAIL)
 
 	def start_listeners(self):
 		options = self.options
@@ -771,6 +787,8 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 
 		connect(self.cSplit, SIGNAL('doubleClicked(int,int)'), self.on_csplit_dclick)
 		connect(self.mSplit, SIGNAL('doubleClicked(int,int)'), self.on_msplit_dclick)
+		if ui.PCEF:
+			self.openDirButton.clicked.connect(self._pathLineEditClicked)
 
 
 		def onTocDoubleClick(*args):
@@ -1037,7 +1055,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 				self._lock.release()
 
 	def on_master_selection_changed(self, sel, desel):
-		self.update_detail()
+		self.update_detail.emit()
 
 	def on_master_data_change(self, index, first, last):
 		view = self.master
@@ -1055,26 +1073,49 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 
 	def on_lmodel_reset(self):
 		self.stretch_last(self.master)
-		self.update_detail()
+		self.update_detail.emit()
 		self.moved_to_bottom = False
 
-	def update_detail(self):
+	def _UPDATE_DETAIL(self):
+# disable 2016-10
+##		return
+##		print 1
+##		index = self.master.currentIndex()
+##		print 2
+##		self.set_search_start(index)
+##		print 3
+##		sindex = self.flmodel.mapToSource(index)
+##		print 4
+##		if sindex.isValid():
+##			print 5
+##			record = self.lmodel.get_record(sindex.row())
+##			print 6
+##		else:
+##			record = None
+		print 'UPDATE start'
 		index = self.master.currentIndex()
-		self.set_search_start(index)
-		sindex = self.flmodel.mapToSource(index)
-		if sindex.isValid():
-			record = self.lmodel.get_record(sindex.row())
+		if index.isValid():
+			lmodelIndex = self.lmodel.index(index.row(), index.column())
+			record = self.lmodel.get_record(index.row())
 		else:
 			record = None
+
 		self.pmodel.record = record
 		if record:
-			self.pathLineEdit.setText(record.pathname_full)
-			self.openDirButton.clicked.connect(self._pathLineEditClicked)
-			self.editor.openFile(record.pathname_full)
-			self.editor.gotoLine(record.lineno)
+			if ui.PCEF:
+				self.pathLineEdit.setText(record.pathname_full)
+				self.editor.openFile(record.pathname_full)
+				self.editor.gotoLine(record.lineno)
 
-		currentVerticalValue = self.editor.verticalScrollBar().value();
-		self.editor.verticalScrollBar().setValue(currentVerticalValue + self.SCROLL_PAST)
+				currentVerticalValue = self.editor.verticalScrollBar().value();
+				self.editor.verticalScrollBar().setValue(currentVerticalValue + self.SCROLL_PAST)
+			elif ui.PYQODE:
+				self.editorPanel.file.open(record.pathname_full)
+			else:
+				with open(record.pathname_full,'r') as f:
+					self.editor.setPlainText(f.read())
+		print 'UPDATE done'
+
 
 	def _pathLineEditClicked(self, *x):
 		os.startfile(os.path.dirname(self.pathLineEdit.text()))
@@ -1260,16 +1301,16 @@ def main():
 	# front.
 	if sys.platform.startswith('darwin'):
 		main.raise_()
-	app.exec_()
+	sys.exit(app.exec_())
 
+##if __name__ == '__main__':
+##	import _qshot_core
+##	#errorlogger = _qshot_core.ErrorLogger()
+##	#errorlogger.attach_rollbar(swallow_stdout=True)
+##	main()
 if __name__ == '__main__':
-##	try:
-##		from qshot.treeview._dependencies.window2 import launch
-##	except:
-##		from qshot.qgrid._dependencies.window2 import launch
-##	launch(MainWindow, dark=True)
-	#root = logging.getLogger()
-	#h = logging.FileHandler('logview.log', 'w')
-	#root.addHandler(h)
-	#root.setLevel(logging.DEBUG)
+	root = logging.getLogger()
+	h = logging.FileHandler('logview.log', 'w')
+	root.addHandler(h)
+	root.setLevel(logging.DEBUG)
 	main()

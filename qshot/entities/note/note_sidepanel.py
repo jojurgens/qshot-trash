@@ -92,7 +92,7 @@ class NoteWidget(note_widgets._NoteWidget):
 			return
 
 		# Show warning if unsaved changes, and save before this method continues.
-		self.box.has_unsaved_changes()
+		self.box.hasUnsavedChanges()
 
 		# Now start the actual loading
 		self._setHeaderTitle(context.entity_type, context.entity) # maybe after setting entity?
@@ -401,7 +401,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 		if CONFIG.EMIT_DATA:
 			self.GRID.CONTROLLER.signal_selectionChanged_DATA.connect(
-				self._after_parent_grid_selection_changed_DATA)
+				self._onGridSelectionChanged)
 		self.widgets['grid'] = self.GRID
 		return self.GRID
 
@@ -443,21 +443,24 @@ class NoteWidget(note_widgets._NoteWidget):
 						                       QtGui.QMessageBox.No)
 
 
-	def _after_parent_grid_selection_changed_DATA(self, view, rows):
-		if not hasattr(self, 'loadingGrid_blockSignals'):
-			self.log.debug('')
-			self._after_parent_grid_selection_changed(view, rows)
-
-
-	def _after_parent_grid_selection_changed_VIEW(self, view, rows):
-		self.log.debug('')
-		self._after_parent_grid_selection_changed(view, rows)
-
-
-	def _after_parent_grid_selection_changed(self, view, rows):
-		"""Renamed from PANEL__after_parent_grid_selection_changed"""
-		self.log.debug('')
-##		#saved_changes = self.box.has_unsaved_changes()
+	def _onGridSelectionChanged(self, view, rows):
+		if hasattr(self, 'loadingGrid_blockSignals'):
+			print 'loadingGrid_blockSignals'
+			return
+##		else:
+##			self.log.debug('')
+##			self._after_parent_grid_selection_changed(view, rows)
+##
+##
+##	def _after_parent_grid_selection_changed_VIEW(self, view, rows):
+##		self.log.debug('')
+##		self._after_parent_grid_selection_changed(view, rows)
+##
+##
+##	def _after_parent_grid_selection_changed(self, view, rows):
+##		"""Renamed from PANEL__after_parent_grid_selection_changed"""
+##		self.log.debug('')
+##		#saved_changes = self.box.hasUnsaved Changes()
 ##	##	, highlight_errors=False, show_error_messages=True, select_note=False)
 ##		if saved_changes:
 ##			return
