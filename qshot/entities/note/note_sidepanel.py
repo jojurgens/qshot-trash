@@ -459,7 +459,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		else:
 			note = 'NONE #893838'
 ##		else:
-##			self.clearNotes('PANEL__after_parent_grid_selection_changed') #  breakpoint
+##			self.clearNotes('PANEL__after_paren t_grid_selection_changed') #  breakpoint
 		self.note_signal.emit('set_current_note', note)
 
 

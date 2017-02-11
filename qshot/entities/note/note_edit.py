@@ -142,11 +142,16 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		gui._row4_noteTextWidgets.hideEvent = \
 		    lambda e: _hideEvent_(None, gui._row4_noteTextWidgets, e)
 
-		# Call self._onEditingStuff when editing existing note
-		for textEdit in [gui.f_subject_edit, gui.f_content_edit]:
-			textEdit.CREATING_NOTE_HACK = False
-			textEdit.textChanged.connect(lambda: self._onEditingStuff('note'))
-			textEdit.enterKeyPressed.connect(lambda: self.save_note(creating_new=False))
+##		# Call self._onEditingStuff when editing existing note
+##		for what, textEdit in [('edit_subject', gui.f_subject_edit),
+##		                       ('edit_content', gui.f_content_edit)]:
+####			textEdit.CREATING_NOTE_HACK = False
+		gui.f_subject_edit.textChanged.connect(lambda text: self._onEditingStuff('edit_subject'))
+		gui.f_subject_edit.enterKeyPressed.connect(lambda: self.save_note(creating_new=False))
+
+		gui.f_content_edit.textChanged.connect(lambda: self._onEditingStuff('edit_content'))
+		gui.f_content_edit.enterKeyPressed.connect(lambda: self.save_note(creating_new=False))
+
 		gui.add_reply_textedit.textChanged.connect(lambda: self._onEditingStuff('reply'))
 		gui.add_reply_textedit.enterKeyPressed.connect(lambda: self.saveReply())
 		gui.add_reply_textedit.setPlaceholderText('Add Reply')
@@ -231,6 +236,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.log.debug(what)
 		print "_onEditingStuff('%s')" % what
 		self.fuckDirty = what
+		if what in ('edit_subject','edit_content'):
+			self.set_create_note_mode('edit_note', 'NoteEditArea._onEditingStuff 1')
 
 		#if note_or_reply == 'note'
 		"""	This is *usually* called when user edits an existing note, but it may
@@ -352,8 +359,39 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def __load(): pass
 
+
 	def loadNoteForm(self, context, caller=''):
-		note = context.current_note
+		if self.fuckDirty:
+			self.__get_your_shit_together_and_handle_unsaved_changes_properly()
+		self.fuckDirty = False
+
+		if context == 'CLEAR_GRID':
+			# This was called from clearGrid, just so that we ONLY
+			# check for changes in one place
+			self._THIS_IS_THE_FUCKING_CONTEXT_YOU_MORON = None
+			return
+
+		self._THIS_IS_THE_FUCKING_CONTEXT_YOU_MORON = context
+		self._doLoadForm(context.current_note)
+
+
+	def __get_your_shit_together_and_handle_unsaved_changes_properly(self):
+		reply = QtGui.QMessageBox.question(self,
+		                                   self.fuckDirty,
+		                                   'Do you want to save your current note?',
+		                                   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+		                                   QtGui.QMessageBox.Yes)
+
+		#'New note not saved' if isCreating else 'Unsaved changes FUCK YOU',
+		if reply==QtGui.QMessageBox.Yes:
+			self._dont_do_shit_after_saving_HACK = True
+			self.window.box.save_note(set_focus_to_grid=False) # creating_new?
+			del(self._dont_do_shit_after_saving_HACK)
+			return False
+		else:
+			return True
+
+	def _doLoadForm(self, note):
 
 ##		if not note:
 ##			# todo: Should we check if any notes exist in grid and select one of them
@@ -394,7 +432,12 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			note = note.extract()
 			note['reply_count'] = reply_count
 
-		self.NoteApp.context.set_current_note(note)
+##		self._last_shown_note_values = note
+		"""
+
+		self.NoteApp.context.set_current_note(note) # madness
+
+		"""
 # Dec 2, 2015
 ##		self.hasUnsavedChanges()
 
@@ -502,9 +545,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 
 	def clearNoteEdit(self):
-		self.log.debug('')
-		if not self.JUST_SHUT_THE_FUCK_UP:
-			self.hasUnsavedChanges()
+		self.log.info('clearNoteEdit')
+		# Call loadNoteForm which will check for unsaved changes first. It will no
+		# do more, since we're not passing any context
+		self.loadNoteForm('CLEAR_GRID')
 
 		context = self.NoteApp.context
 		if context._open_notes:
@@ -1130,7 +1174,3 @@ def _debugWidget(parent, app):
 
 	lay.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
                                   QtGui.QSizePolicy.Minimum))
-
-if __name__=='__main__':
-	import qshot.entities.note.note_sidepanel as panel
-	panel._demo()

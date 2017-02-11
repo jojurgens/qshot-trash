@@ -118,7 +118,7 @@ class NoteApplication(_qshot_core.Application):
 ##		if current_note is None and not creating_new_note:
 ##			# We will be selecting the newest note, so set current_note to that.
 ##			# Normally, when the use selects a note in the grid,
-##			# NoteWidget._after_parent_grid_selection_changed() is called but that
+##			# NoteWidget._after_parent_grid _selection_changed() is called but that
 ##			# calls ARRRG
 ##			notes = sorted([entity['notes'], key=lambda x: x['created_at']])
 ##		self.context.current_note = current_note
@@ -164,6 +164,8 @@ class NoteApplication(_qshot_core.Application):
 				##if previous_context.id != self.context.id:
 				panel.box.loadNoteForm(self.context)
 			else:
+				# Hack: loadingGrid_blockSignals prevents NoteWidget._onGridSelectionChanged()
+				#       from firing set_current_note so that we end up with multiple calls
 				panel.loadingGrid_blockSignals = True
 				panel.GRID.CONTROLLER.clear()
 				panel.box.clearNoteEdit()
@@ -178,8 +180,39 @@ class NoteApplication(_qshot_core.Application):
 ##		print self.context
 		return self.context
 
-	def set_current_note(self, note):
+	def __set_current_note(self, note):
 		self.context.set_current_note(note)
+
+
+	def set_current_note(self, note):
+		""" FUCK YOU# ehhh...
+		# Super calls self.context.set_current_note(note)
+		# Maybe this is too complicated, having separate gui and controller methods
+		reload(note_scratch)
+		note_scratch.APP_gui_set_current_note(self, note)
+
+		super(NoteGuiApp, self).set_current_note(note)"""
+		self.context.set_current_note(note)
+
+		panel = self.window
+		if not note:
+			panel.box.clearNoteEdit()
+		else:
+			#self.window.box.load_note_in_form(note)
+			panel.loadNotePanel(self.context, creating_new_note=False)
+			panel.box.loadNoteForm(self.context)
+		"""
+		if self.window.box.hasUnsaved Changes():
+			self._dont_do_shit_after_saving_HACK = True
+			self.window.box.save_note(set_focus_to_grid=False) # creating_new?
+			del(self._dont_do_shit_after_saving_HACK)
+
+		super(NoteGuiApp, self).set_current_note(note)
+		if not note:
+			self.window.box.clearNoteEdit()
+		else:
+			self.window.box.load_note_in_form(note)
+		"""
 
 
 	def refresh_context(self):
@@ -390,36 +423,10 @@ class NoteGuiApp(NoteApplication):
 			self.close_note()
 		elif what=='refresh_context':
 			self.refresh_context()
+		elif what=='set_current_note':
+			self.set_current_note(args)
 		else:
 			super(NoteGuiApp, self).execute_command(what, args)
-
-	def set_current_note(self, note):
-		# ehhh...
-		# Super calls self.context.set_current_note(note)
-		# Maybe this is too complicated, having separate gui and controller methods
-		reload(note_scratch)
-		note_scratch.APP_set_current_note(self, note)
-
-		super(NoteGuiApp, self).set_current_note(note)
-		panel = self.window
-		if not note:
-			panel.box.clearNoteEdit()
-		else:
-			#self.window.box.load_note_in_form(note)
-			panel.loadNotePanel(self.context, creating_new_note=False)
-			panel.box.loadNoteForm(self.context)
-		"""
-		if self.window.box.hasUnsaved Changes():
-			self._dont_do_shit_after_saving_HACK = True
-			self.window.box.save_note(set_focus_to_grid=False) # creating_new?
-			del(self._dont_do_shit_after_saving_HACK)
-
-		super(NoteGuiApp, self).set_current_note(note)
-		if not note:
-			self.window.box.clearNoteEdit()
-		else:
-			self.window.box.load_note_in_form(note)
-		"""
 
 	def copy_note(self):
 		self.log.info('')
@@ -516,13 +523,13 @@ def demoWindow():
 	import qshot.icons2 as qicons
 
 	config_page = {'app_id': ('qScripts', 'qShot_2.3'),
-               'gridConfig': {'enableDragXXX': True,
-                              'initialView': '',
-                              'thumbnailRatio': 1.7777777699999999},
-               'name': 'NotePanel',
-               'page_type': 'Shot',
+	               'gridConfig': {'enableDragXXX': True,
+	                              'initialView': '',
+	                              'thumbnailRatio': 1.7777777699999999},
+	               'name': 'NotePanel',
+	               'page_type': 'Shot',
 	               'projectname': 'elias'
-               }
+	               }
 
 	class _NoteDemoDialog(QtGui.QDialog):
 		def __init__(self, parent=None):
