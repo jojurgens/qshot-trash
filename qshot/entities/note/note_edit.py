@@ -228,7 +228,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 
 	def _onEditingStuff(self, what):
-		self.log.debug2(what)
+		self.log.debug(what)
 		print "_onEditingStuff('%s')" % what
 		self.fuckDirty = what
 
@@ -303,25 +303,19 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def __gui_state(): pass
 
-	def isCreating(self):
+	def __isCreating(self):
 		self.log.debug2('')
-		if self.DADDY.newNoteBox.f_subject.text() != ''\
-		   or self.DADDY.newNoteBox.f_content.toPlainText() != '':
-			self.gui.xx_label_dirty.setText('dirty')
-			return True
-		else:
-			self.gui.xx_label_dirty.setText('')
-			return False
+		return note_scratch.form_isCreating(self)
 
 
-	def isEditing(self):
+	def __isEditing(self):
 		self.log.debug2('')
 		reload(note_scratch)
 		print 'isEditing: reload note_scratch'
 		return note_scratch.form_isEditing(self)
 
 
-	def hasUnsavedChanges(self, **kwargs):
+	def __hasUnsavedChanges(self, **kwargs):
 		self.log.debug('')
 		if self.fuckDirty is not False:
 			reload(note_scratch)
@@ -367,8 +361,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##			self.clearNoteEdit()
 ##			return
 		#try:
-			self.log.info(u'loadNoteForm: %i - %s' %(note['id'], note['subject']))
-		print u'load_note_in_form: %i - %s' %(note['id'], note['subject'])
+		self.log.info(u"load_note_in_form: '%s'" % note['code'])
+		#print u'load_note_in_form: %i' % note['STR']
 		#except:
 		#	self.log.info('loadNoteForm: %i' %(note['id']))
 		#	print 'load_note_in_form: %i' %(note['id'])

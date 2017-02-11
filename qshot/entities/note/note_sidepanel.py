@@ -91,8 +91,8 @@ class NoteWidget(note_widgets._NoteWidget):
 			LOG('note sidepanel hidden; cancel load')
 			return
 
-		# Show warning if unsaved changes, and save before this method continues.
-		self.box.hasUnsavedChanges()
+##		# Show warning if unsaved changes, and save before this method continues.
+##		self.box.hasUnsavedChanges()
 
 		# Now start the actual loading
 		self._setHeaderTitle(context.entity_type, context.entity) # maybe after setting entity?

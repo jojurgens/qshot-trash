@@ -3,6 +3,7 @@ __all__ = ['NoteSubjectLineEdit', 'AutoSizeTextEdit', 'ButtonMenu', 'DroppableFr
            '_NoteButton', '_NoteRadioButton', '_NoteComboBox', 'show_popup_message',
            '_widgetOrQGroup_GROUP', '_widgetOrQGroup_WIDGET']
 import os
+import warnings
 import qshot
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
@@ -161,12 +162,20 @@ class AutoSizeTextEdit(auto_resizing_text_edit.AutoResizingTextEdit):
 			self.setStyleSheet('border: 1px solid transparent')
 
 	def keyPressEvent(self, event):
-		keyPress = QtCore.QEvent.KeyPress
 		if event.type() == QtCore.QEvent.KeyPress \
 		   and event.key() in (Qt.Key_Enter, Qt.Key_Return)\
 		   and QtGui.QApplication.keyboardModifiers() == Qt.ControlModifier:
 			self.enterKeyPressed.emit()
 		super(AutoSizeTextEdit, self).keyPressEvent(event)
+		"""try:
+			super(AutoSizeTextEdit, self).keyPressEvent(event)
+		except TypeError as err:
+			warnings.warn('AutoSizeTextEdit: %s' % repr(err))
+			if self._stupid_lambda_error is False:
+				self.log.error('AutoSizeTextEdit: %s' % repr(err))
+				print ('AutoSizeTextEdit: %s' % repr(err))
+				self._stupid_lambda_error = True
+		"""
 
 
 class ButtonMenu(QtGui.QMenu):

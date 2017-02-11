@@ -1,3 +1,5 @@
+# -*- coding: utf-8-*-
+
 import time
 import warnings
 import qshot
@@ -23,10 +25,11 @@ class NoteContext(_qshot_core.Context):
 	log = register_logger(_LOGNAME+'NoteContext')
 
 	def __init__(self, entity, notes=None, current_note=None, app=None, force_include_notes=None):
-		self.log.debug(repr(entity))
+		self.log.info('NoteContext: %s' % entity['STR'])
 		super(NoteContext, self).__init__(entity, entity['project'])
 		if notes:
 			raise DeprecationWarning('notes argument')
+
 		self._notes = None
 		self._open_notes   = None
 		self._closed_notes = None
@@ -88,22 +91,22 @@ class NoteApplication(_qshot_core.Application):
 	                creating_new_note = False,
 	                refresh_gui = None,
 	                force_include_notes = None):
-		ent_id = entity.get('ID', [entity.get('entity_type'),
-		                           entity.get('code'), entity.get('id')])
-		try:
-			self.log.debug(u'App set context: %s' % entity.get('ID'))
-		except UnicodeDecodeError:
-			self.log.debug(u'App save note: %s' % entity['ID'])
+		if 'ID' not in entity:
+			entity['ID'] = [entity.get('entity_type'), entity.get('code'), entity.get('id')]
+		if 'STR' not in entity:
+			entity['STR'] = '<{0} {1}/{2}>'.format(*entity['ID'])
+		self.log.info(u'App set_context: %s' % entity['STR'])
 
-##		setting_same_context_hack = False
+
+		"""  setting_same_context_hack = False
 ##		if ent_id==self.context.current_note['id']:
 ##			setting_same_context_hack = True
-
+		"""
 		isinstance(self.window, note_sidepanel.NoteWidget)
 		previous_context = self.context
-##		if not previous_context or previous_context.entity['id'] != entity['id']\
+		""" ##		if not previous_context or previous_context.entity['id'] != entity['id']\
 ##		   or previous_context.entity_type != entity['entity_type']:
-
+		"""
 		self.context = NoteContext(entity, app=self,
 		                           force_include_notes=force_include_notes)
 
@@ -111,8 +114,7 @@ class NoteApplication(_qshot_core.Application):
 		self.context.code = entity['code']
 		self.context.id = entity['id']
 		self.context.projectname = entity['projectname']
-
-# shitty refactoring going on here
+		""" # shitty refactoring going on here
 ##		if current_note is None and not creating_new_note:
 ##			# We will be selecting the newest note, so set current_note to that.
 ##			# Normally, when the use selects a note in the grid,
@@ -121,7 +123,7 @@ class NoteApplication(_qshot_core.Application):
 ##			notes = sorted([entity['notes'], key=lambda x: x['created_at']])
 ##		self.context.current_note = current_note
 ####		self.context.linked_type = self.context.entity_type
-
+		"""
 		show_closed = self.window.show_closed_notes_checkBox.isChecked()
 		if current_note:
 			self.context.set_current_note(current_note)
@@ -574,7 +576,8 @@ def demoWindow():
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 	app = NoteApplication()
 	demoWidget = NoteDemoWindow(None)
-	demoWidget.resize(600,900)
+	demoWidget.resize(500,700)
+	demoWidget.move(100,100)
 	qth.addWidgetToolTips(demoWidget)
 	applyScheme(demoWidget)
 	demoWidget.show()
