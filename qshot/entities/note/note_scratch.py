@@ -215,3 +215,104 @@ class CopyPasteNote(object):
 			do_it()
 		except Exception as err:
 			qshot.lib.debug.show_stacktrace(widget, err)
+
+
+
+import qshot.qt.qthelpers as qth
+
+def form_isCreating(self, breakpoint=False):
+	subject = self.DADDY.newNoteBox.f_subject.text()
+	content = self.DADDY.newNoteBox.f_content.toPlainText()
+
+	if subject != '' or content != '':
+		self.gui.xx_label_dirty.setText('dirty')
+		return True
+	else:
+		self.gui.xx_label_dirty.setText('')
+		return False
+
+
+def form_isEditing(self, breakpoint=False):
+	gui, note = self.gui, self.NoteApp.context.current_note
+
+	if not note:
+		if gui._row4_noteTextWidgets.isVisible():
+			raise Exception('fuck you')
+		gui._row3_saveCancel_newNote.setStyleSheet('border: 1px solid rgb(40,40,40);')
+		return False
+
+	if qth.getComboValue(gui.combo_state) in ('no_entity','no_note','no_visible'):
+		if gui._row4_noteTextWidgets.isVisible():
+			raise Exception('fuck you')
+		gui._row3_saveCancel_newNote.setStyleSheet('border: 1px solid rgb(40,40,40);')
+		return False
+
+	subject_gui  = gui.f_subject_edit.text()
+	content_gui  = gui.f_content_edit.toPlainText()
+	subject_note = note['subject']
+	content_note = note['content']
+	if breakpoint: # debug hack
+		breakpoint
+
+	if note and (not _equal(subject_gui, subject_note)  \
+                 or not _equal(content_gui, content_note)):
+		gui.xx_label_dirty.setText('dirty')
+		gui._row3_saveCancel_newNote.setStyleSheet('border: 1px solid yellow;')
+		return True
+	else:
+		gui.xx_label_dirty.setText('')
+		gui._row3_saveCancel_newNote.setStyleSheet('border: 1px solid rgb(40,40,40);')
+		return False
+
+
+
+def form_hasUnsavedChanges(self, **kwargs):
+	if self.fuckDirty:
+		print 'FUCK DIRTY'
+		return False
+		reply = QtGui.QMessageBox.question(self,
+		                'New note not saved' if isCreating else 'Unsaved changes FUCK YOU',
+		                'Do you want to save your current note?',
+		                QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+		                QtGui.QMessageBox.Yes)
+		return reply==QtGui.QMessageBox.Yes
+	return False
+
+	if self.JUST_SHUT_THE_FUCK_UP:
+		return False
+	if self.isCreating() or self.isEditing():
+		isCreating = form_isCreating(self, breakpoint=True) # debug
+		isEditing = form_isEditing(self, breakpoint=True) # debug
+
+##		self.log.debug('isCreating:%s, isEditing:%s' % (__isCreating, __isEditing))
+		reply = QtGui.QMessageBox.question(self,
+	                                       'New note not saved' if isCreating else 'Unsaved changes FUCK YOU',
+	                                       'Do you want to save your current note?',
+	                                       QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+	                                       QtGui.QMessageBox.Yes)
+
+		return reply==QtGui.QMessageBox.Yes
+	return False
+##	return True
+##		##self.DADDY.setBusy(True) # this not working?
+##			self.JUST_SHUT_THE_FUCK_UP = True
+##			def resetShutUp():
+##				self.JUST_SHUT_THE_FUCK_UP = False
+##			QtCore.QTimer.singleShot(2000, resetShutUp)
+##
+##		self.save_note(set_focus_to_grid=False, **kwargs) # creating_new?
+##
+##		# saving after something else is selected just turns into an endless mess
+##		# so just clear selection and force user to reselect whatever note he just selected
+##		##self.clearNoteEdit()
+##		self.JUST_SHUT_THE_FUCK_UP = False
+##		##self.DADDY.setBusy(False)
+##		return False
+##	else:
+##		#self.DADDY.newNoteBox.cancelEdit('editBox.hasUn savedChanges')
+##		#return True
+
+def _equal(a,b):
+	a = a or ''
+	b = b or ''
+	return a==b

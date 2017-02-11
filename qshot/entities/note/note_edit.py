@@ -227,13 +227,18 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		vis.set_create_note_mode(self, state, hide_reply_boxes)
 
 
-	def _onEditingStuff(self, note_or_reply):
+	def _onEditingStuff(self, what):
+		self.log.debug2(what)
+		print "_onEditingStuff('%s')" % what
+		self.fuckDirty = what
+
+		#if note_or_reply == 'note'
 		"""	This is *usually* called when user edits an existing note, but it may
 		also be called when user selects another note while previous note has
 		unsaved changes - or when user has been editing note, but value is reset
 		to default. Needs some cleaning"""
 		self.log.debug2('')
-		assert self.isCreating() is False
+		#assert self.isCreating() is False
 ##		if note:
 ##			isEditing = not _equal(subject, note['subject'])\
 ##						 or not _equal(content, note['content'])
@@ -241,13 +246,13 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##			isEditing = True
 ##		else:
 ##			isEditing = False
-		if note_or_reply.lower()=='note':
-			if self.isEditing():
-				self.set_create_note_mode('edit_note', 'NoteEditArea._onEditingStuff 1')
-			else:
-				self.set_create_note_mode('read_note', 'NoteEditArea._onEditingStuff 2')
-		else:# self.gui.add_reply_textedit.hasFocus():
-			self.set_create_note_mode('add_reply', 'NoteEditArea._onEditingStuff 3')
+##		if note_or_reply.lower()=='note':
+##			if self.isEditing():
+##				self.set_create_note_mode('edit_note', 'NoteEditArea._onEditingStuff 1')
+##			else:
+##				self.set_create_note_mode('read_note', 'NoteEditArea._onEditingStuff 2')
+##		else:# self.gui.add_reply_textedit.hasFocus():
+##			self.set_create_note_mode('add_reply', 'NoteEditArea._onEditingStuff 3')
 
 
 
@@ -311,60 +316,18 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def isEditing(self):
 		self.log.debug2('')
-		return False
-		if self.gui.f_note_id.text() in ('fuck no', '0000'):
-			# no note currently loaded
-			return False
-		gui, note    = self.gui, self.NoteApp.context.current_note
-		gui_subject  = gui.f_subject_edit.text()
-		gui_content  = gui.f_content_edit.toPlainText()
-##		if note:
-##			note_subject = note['subject']
-##			note_content = note['subject']
-
-		if note and (not _equal(gui_subject, note['subject'])  \
-		             or not _equal(gui.f_content_edit.toPlainText(), note['content'])):
-			gui.xx_label_dirty.setText('dirty')
-			return True
-		else:
-			gui.xx_label_dirty.setText('')
-			return False
+		reload(note_scratch)
+		print 'isEditing: reload note_scratch'
+		return note_scratch.form_isEditing(self)
 
 
 	def hasUnsavedChanges(self, **kwargs):
 		self.log.debug('')
-		if self.JUST_SHUT_THE_FUCK_UP:
-			return
-		if self.isCreating() or self.isEditing():
-			self.isCreating() # debug
-			self.isEditing() # debug
-##			self.log.debug('isCreating:%s, isEditing:%s' % (__isCreating, __isEditing))
-			reply = QtGui.QMessageBox.question(self,
-						                       'Unsaved changes',
-						                       'Do you want to save your current note?',
-						                       QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-						                       QtGui.QMessageBox.Yes)
-
-			return reply==QtGui.QMessageBox.Yes
+		if self.fuckDirty is not False:
+			reload(note_scratch)
+			print 'hasUnsavedChanges: reload note_scratch'
+			return note_scratch.form_hasUnsavedChanges(self)
 		return False
-##			return True
-##				##self.DADDY.setBusy(True) # this not working?
-####				self.JUST_SHUT_THE_FUCK_UP = True
-####				def resetShutUp():
-####					self.JUST_SHUT_THE_FUCK_UP = False
-####				QtCore.QTimer.singleShot(2000, resetShutUp)
-##
-##				self.save_note(set_focus_to_grid=False, **kwargs) # creating_new?
-##
-##				# saving after something else is selected just turns into an endless mess
-##				# so just clear selection and force user to reselect whatever note he just selected
-##				##self.clearNoteEdit()
-##				self.JUST_SHUT_THE_FUCK_UP = False
-##				##self.DADDY.setBusy(False)
-##				return False
-##			else:
-##				#self.DADDY.newNoteBox.cancelEdit('editBox.has_unsaved_changes')
-##				#return True
 
 
 	def cancelWriting(self):
@@ -1137,11 +1100,6 @@ class Emailer(object):
 		self.mailWidget.hide()
 		self.gui.email_comment.setText('')
 		self._sendingMail(False)
-
-def _equal(a,b):
-	a = a or ''
-	b = b or ''
-	return a==b
 
 
 
