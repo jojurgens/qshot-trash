@@ -36,6 +36,93 @@ def _hideEvent_(class_, slef, event):
 		class_ = slef.__class__
 	event.ignore()
 
+class NoteFormController(object):
+	log = register_logger(_LOGNAME+'.NoteFormController')
+	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
+
+	def __init__(self, parent, daddy, config_page, MEGA, widgets):
+		self._form = NoteEditArea(parent, daddy, config_page, MEGA, widgets, CONTROLLER_HACK=self)
+		form, gui = self._form, self._form.gui
+		self.fuckDirty = False
+
+		gui.f_subject_edit.textChanged.connect(lambda text: self._onEditingStuff('edit_subject'))
+		gui.f_subject_edit.enterKeyPressed.connect(lambda: self.saveNote123(creating_new=False))
+
+		gui.f_content_edit.textChanged.connect(lambda: self._onEditingStuff('edit_content'))
+		gui.f_content_edit.enterKeyPressed.connect(lambda: self.saveNote123(creating_new=False))
+
+		gui.add_reply_textedit.textChanged.connect(lambda: self._onEditingStuff('add_reply'))
+		gui.add_reply_textedit.enterKeyPressed.connect(lambda: self.saveReply123())
+		gui.add_reply_textedit.setPlaceholderText('Add Reply')
+
+
+	def _onEditingStuff(self, what):
+		self.log.debug(what)
+		print "_onEditingStuff('%s')" % what
+		self.fuckDirty = what
+		if what in ('edit_subject','edit_content'):
+			what = 'edit_note'
+		self._form.set_create_note_mode(what, 'NoteEditArea._onEditingStuff')
+
+
+##		if note_or_reply.lower()=='note':
+##			if self.isEditing():
+##				self.set_create_note_mode('edit_note', 'NoteEditArea._onEditingStuff 1')
+##			else:
+##				self.set_create_note_mode('read_note', 'NoteEditArea._onEditingStuff 2')
+##		else:# self.gui.add_reply_textedit.hasFocus():
+##			self.set_create_note_mode('add_reply', 'NoteEditArea._onEditingStuff 3')
+
+
+
+	def loadNoteForm2(self, context, caller='', force_refresh_gui=False):
+		form = self._form
+		if not force_refresh_gui and self.fuckDirty:
+			self.__get_your_shit_together_and_handle_unsaved_changes_properly()
+		self.fuckDirty = False
+
+		if context == 'CLEAR_GRID':
+			# This was called from clearGrid, just so that we ONLY
+			# check for changes in one place
+			self._THIS_IS_THE_FUCKING_CONTEXT_YOU_MORON = None
+			return
+
+		self._THIS_IS_THE_FUCKING_CONTEXT_YOU_MORON = context
+		form._doLoadForm(context.current_note)
+
+
+	def __get_your_shit_together_and_handle_unsaved_changes_properly(self):
+		form = self._form
+		reply = QtGui.QMessageBox.question(form,
+				                           self.fuckDirty,
+				                           'Do you want to save your current note?',
+				                           QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+				                           QtGui.QMessageBox.Yes)
+
+		#'New note not saved' if isCreating else 'Unsaved changes FUCK YOU',
+		if reply==QtGui.QMessageBox.Yes:
+			form._dont_do_shit_after_saving_HACK = True
+			form.window.box.save_note(set_focus_to_grid=False) # creating_new?
+			del(form._dont_do_shit_after_saving_HACK)
+			return False
+		else:
+			return True
+
+	def formSaveNoteOrReply(self):
+		self
+		#if self.box.isEditing() or self.box.isCreating():
+		#	self.box.save_note()
+		#elif self.box.is_writing_reply():
+		#	self.box.saveReply()
+		#else:
+		#	print 'Nothing to save'
+
+	def saveNote123(self):
+		self
+
+	def saveReply123(self):
+		self
+
 
 
 class NoteEditArea(_base_classes._NoteEditArea_base):
@@ -56,7 +143,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.DADDY = daddy
 		#self.DEMO = DEMO
 		self.widgets = widgets
-		self.fuckDirty = False
 		del(MEGA, config_page, parent, daddy, DEMO, widgets)
 
 		self.popups = {'step': None,
@@ -146,15 +232,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##		for what, textEdit in [('edit_subject', gui.f_subject_edit),
 ##		                       ('edit_content', gui.f_content_edit)]:
 ####			textEdit.CREATING_NOTE_HACK = False
-		gui.f_subject_edit.textChanged.connect(lambda text: self._onEditingStuff('edit_subject'))
-		gui.f_subject_edit.enterKeyPressed.connect(lambda: self.save_note(creating_new=False))
-
-		gui.f_content_edit.textChanged.connect(lambda: self._onEditingStuff('edit_content'))
-		gui.f_content_edit.enterKeyPressed.connect(lambda: self.save_note(creating_new=False))
-
-		gui.add_reply_textedit.textChanged.connect(lambda: self._onEditingStuff('reply'))
-		gui.add_reply_textedit.enterKeyPressed.connect(lambda: self.saveReply())
-		gui.add_reply_textedit.setPlaceholderText('Add Reply')
 
 		for typ in ('info','sticky','todo'):
 			icon = QtGui.QIcon()
@@ -230,37 +307,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			else:
 				state = 'no_entity'
 		vis.set_create_note_mode(self, state, hide_reply_boxes)
-
-
-	def _onEditingStuff(self, what):
-		self.log.debug(what)
-		print "_onEditingStuff('%s')" % what
-		self.fuckDirty = what
-		if what in ('edit_subject','edit_content'):
-			self.set_create_note_mode('edit_note', 'NoteEditArea._onEditingStuff 1')
-
-		#if note_or_reply == 'note'
-		"""	This is *usually* called when user edits an existing note, but it may
-		also be called when user selects another note while previous note has
-		unsaved changes - or when user has been editing note, but value is reset
-		to default. Needs some cleaning"""
-		self.log.debug2('')
-		#assert self.isCreating() is False
-##		if note:
-##			isEditing = not _equal(subject, note['subject'])\
-##						 or not _equal(content, note['content'])
-##		elif subject or content:
-##			isEditing = True
-##		else:
-##			isEditing = False
-##		if note_or_reply.lower()=='note':
-##			if self.isEditing():
-##				self.set_create_note_mode('edit_note', 'NoteEditArea._onEditingStuff 1')
-##			else:
-##				self.set_create_note_mode('read_note', 'NoteEditArea._onEditingStuff 2')
-##		else:# self.gui.add_reply_textedit.hasFocus():
-##			self.set_create_note_mode('add_reply', 'NoteEditArea._onEditingStuff 3')
-
 
 
 	def fillStepCombo(self, entity):
@@ -358,38 +404,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 
 	def __load(): pass
-
-
-	def loadNoteForm(self, context, caller=''):
-		if self.fuckDirty:
-			self.__get_your_shit_together_and_handle_unsaved_changes_properly()
-		self.fuckDirty = False
-
-		if context == 'CLEAR_GRID':
-			# This was called from clearGrid, just so that we ONLY
-			# check for changes in one place
-			self._THIS_IS_THE_FUCKING_CONTEXT_YOU_MORON = None
-			return
-
-		self._THIS_IS_THE_FUCKING_CONTEXT_YOU_MORON = context
-		self._doLoadForm(context.current_note)
-
-
-	def __get_your_shit_together_and_handle_unsaved_changes_properly(self):
-		reply = QtGui.QMessageBox.question(self,
-		                                   self.fuckDirty,
-		                                   'Do you want to save your current note?',
-		                                   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		                                   QtGui.QMessageBox.Yes)
-
-		#'New note not saved' if isCreating else 'Unsaved changes FUCK YOU',
-		if reply==QtGui.QMessageBox.Yes:
-			self._dont_do_shit_after_saving_HACK = True
-			self.window.box.save_note(set_focus_to_grid=False) # creating_new?
-			del(self._dont_do_shit_after_saving_HACK)
-			return False
-		else:
-			return True
 
 	def _doLoadForm(self, note):
 
