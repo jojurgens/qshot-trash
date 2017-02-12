@@ -110,3 +110,11 @@ if 1:
 		else:
 			self.gui.button_close_note.hide()
 			self.gui.button_reopen_note.hide()
+
+		self.gui.combo_state.setStyleSheet('color:yellow') \
+		    if state in ('edit_note', 'add_reply', 'create_note') \
+		    else self.gui.combo_state.setStyleSheet('color:grey')
+
+		if state!='add_reply' and self.gui.add_reply_textedit.toPlainText():
+			self.gui.add_reply_textedit.setPlainText('')
+		self.STATE = state

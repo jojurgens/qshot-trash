@@ -71,33 +71,40 @@ class NoteFormController(object):
 
 	def loadNoteForm2(self, context, caller='', force_refresh_gui=False):
 		form = self._form
-		if not force_refresh_gui and self.fuckDirty:
-			self.__get_your_shit_together_and_handle_unsaved_changes_properly()
-		self.fuckDirty = False
-
-		if context == 'CLEAR_GRID':
-			# This was called from clearGrid, just so that we ONLY
-			# check for changes in one place
-			self._THIS_IS_THE_FUCKING_CONTEXT_YOU_MORON = None
+		if self.this_fucking_save_travesty():
 			return
 
-		self._THIS_IS_THE_FUCKING_CONTEXT_YOU_MORON = context
+		if context == 'CLEAR_GRID':
+			return
+
 		form._doLoadForm(context.current_note)
 
+	def this_fucking_save_travesty(self):
+		return self.hasUnsavedChanges()
 
-	def __get_your_shit_together_and_handle_unsaved_changes_properly(self):
+
+	def hasUnsavedChanges(self, force_refresh_gui=False):
 		form = self._form
-		reply = QtGui.QMessageBox.question(form,
-				                           self.fuckDirty,
-				                           'Do you want to save your current note?',
-				                           QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-				                           QtGui.QMessageBox.Yes)
+		if force_refresh_gui:
+			return
+		if form.STATE not in ('edit_note', 'add_reply', 'create_note'):
+			return False
+
+		reply = QtGui.QMessageBox.question(self._form, form.STATE,
+		                                   'Do you want to save your current note?',
+		                                   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+		                                   QtGui.QMessageBox.Yes)
 
 		#'New note not saved' if isCreating else 'Unsaved changes FUCK YOU',
 		if reply==QtGui.QMessageBox.Yes:
-			form._dont_do_shit_after_saving_HACK = True
-			form.window.box.save_note(set_focus_to_grid=False) # creating_new?
-			del(form._dont_do_shit_after_saving_HACK)
+			if self._form.STATE=='add_reply':
+				self._form.saveReply()
+			else:
+				raise ArithmeticError('sdkjskdjksjdksjdkskdj')
+			#self._form._dont_do_shit_after_saving_HACK = True
+			#self._form.window.box.save_note(set_focus_to_grid=False) # creating_new?
+			#del(form._dont_do_shit_after_saving_HACK)
+			#form.note_signal.emit('save_reply',
 			return False
 		else:
 			return True
@@ -171,7 +178,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		gui.button_save_new_note.clicked.connect(  lambda *x: self.save_note(creating_new=True))
 		gui.button_cancel_edit_note.clicked.connect(lambda *x: self.cancelWriting())
 		gui.button_cancel.clicked.connect(lambda *x: self.cancelWriting())
-		gui.button_reply_save.clicked[bool].connect(self.saveReply)
+		gui.button_reply_save.clicked[bool].connect(lambda: self.saveReply())
 ##		gui.button_reply_add.clicked[bool].connect(self.add_reply)
 		gui.button_reply_cancel.clicked[bool].connect(self.cancel_add_reply)
 ##		gui.button_close_note.clicked[bool].connect(self.DADDY.closeNote)
@@ -791,48 +798,26 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def saveReply(self):
 		"""Renamed from NOTEEDIT_saveReply"""
 		self.log.info('')
-		self.DADDY.setBusy(True)
+		#self.DADDY.setBusy(True)
 
 		current_node_id = self._note_values['id']
+		print 'SAVE REPLY ON NOTE',self._note_values['code']
 		reply_text = self.gui.add_reply_textedit.toPlainText()
 		if not reply_text:
 			#raise Exception('fisk i farta')
 			return
 
-		self.gui.add_reply_textedit.setText('')
-		self.DADDY.set_focus_to_grid()
-
-##		def do_save(note_id, reply_text):
-##			"""Renamed from DATA_saveReply"""
-##			import qshot.sql.model as m # lazy import
-##			reply = m.Reply(code = str(dt.datetime.now()),
-##						    content = reply_text,
-##						    author = qshot.LoggedInUser.name.capitalize())
-##
-##			note = self.NoteApp.find_one(note_id)
-##			note.replies.append(reply)
-##			reply.commit()
-##			return reply.id
-
-		def callback():
+		def callback(reply):
+			self.gui.add_reply_textedit.setText('')
+			self.DADDY.set_focus_to_grid()
 			scroll = self.gui._scrollArea.verticalScrollBar()
 			scroll.setSliderPosition(scroll.maximum())
-			self.send_reply_mail(reply_text, reply_id)
 
+		self.set_create_note_mode('read_note')
+		QtGui.QApplication.processEvents()
 		self.NoteApp.save_reply(self._note_values['id'], reply_text,
 				                callback = callback)
-		#do_save(self._note_values['id'], reply_text)
-	#
-		#self.signal_request_reload.emit(current_node_id)
-	#
-		## dont think this does anything
-		#self.signal_reply_saved.emit(self._note_values['id'],
-		#		                     reply_id, 'NOTEEDIT_saveReply')
-	#
-		# this isnt working properly
 
-
-		#if _note.SET_FOCUS_NOTE_GRID:
 
 	def cancel_add_reply(self):
 		self.gui.add_reply_textedit.setText('')

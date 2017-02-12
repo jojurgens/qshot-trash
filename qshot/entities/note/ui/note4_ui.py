@@ -803,10 +803,6 @@ class Ui_Form(object):
 
 		self.combo_state = QtGui.QComboBox(self._scrollAreaWidgetContents3)
 		self.combo_state.setMaximumSize(QtCore.QSize(108, 16777215))
-
-		font = QtGui.QFont()
-		font.setPointSize(11)
-		self.combo_state.setFont(font)
 		self.combo_state.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.combo_state.setStyleSheet(_fromUtf8("color:yellow"))
 		self.combo_state.setObjectName(_fromUtf8("combo_state"))

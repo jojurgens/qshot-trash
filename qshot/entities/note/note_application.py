@@ -16,11 +16,6 @@ import qshot.entities.note.__init__ as note_init
 _LOGNAME = note_init.get_logname(__file__)
 
 
-"""
-ToDo: Close Note - shouldnt just reload context. Wont work well in NotePage
-Show/hide closed - should just filter grid
-Context always return all notes for now, filter out closed in gui
-"""
 class NoteContext(_qshot_core.Context):
 	log = register_logger(_LOGNAME+'NoteContext')
 
@@ -107,6 +102,11 @@ class NoteApplication(_qshot_core.Application):
 		""" ##		if not previous_context or previous_context.entity['id'] != entity['id']\
 ##		   or previous_context.entity_type != entity['entity_type']:
 		"""
+		if self.window:
+			# Save note/reply if required
+			if self.window.form.this_fucking_save_travesty():
+				return
+
 		self.context = NoteContext(entity, app=self,
 		                           force_include_notes=force_include_notes)
 
@@ -240,7 +240,7 @@ class NoteApplication(_qshot_core.Application):
 		return self.SAVE(**kwargs)
 
 	def save_reply(self, note, content, callback=None):
-		return self.SAVE(note, content=content, save_reply=True)
+		return self.SAVE(note, content=content, save_reply=True, callback=callback)
 
 	def SAVE(self, id=None, link_type=NULL, link_ids=None,
 	         subject=NULL, content=NULL, status=NULL, step=NULL,
@@ -449,6 +449,8 @@ class NoteGuiApp(NoteApplication):
 			self.refresh_context()
 		elif what=='set_current_note':
 			self.set_current_note(args)
+		elif what=='save_reply':
+			self.SAVE(save_reply=True **args)
 		else:
 			super(NoteGuiApp, self).execute_command(what, args)
 
@@ -607,8 +609,8 @@ def demoWindow():
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 	app = NoteApplication()
 	demoWidget = NoteDemoWindow(None)
-	demoWidget.resize(500,700)
-	demoWidget.move(100,100)
+	demoWidget.resize(500,1000)
+	demoWidget.move(100,50)
 	qth.addWidgetToolTips(demoWidget)
 	applyScheme(demoWidget)
 	demoWidget.show()

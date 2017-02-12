@@ -316,18 +316,18 @@ class NoteWidget(note_widgets._NoteWidget):
 			if DEBUG_COLORS:
 				splitterTopFrame.setStyleSheet('background-color:orange')
 
-			self.show_closed_notes_checkBox = note_widgets
-			cb = self.show_closed_notes_checkBox = \
-				note_widgets.ClosedNotesCheckBox('Show Closed Notes')
+			cb = note_widgets.ClosedNotesCheckBox('Show Closed Notes')
+			self.show_closed_notes_checkBox = cb
 			cb.setObjectName(self.name+'/show_closed_notes_checkBox-292n')
-			splitterTopLayout.addWidget(cb)
 			cb._alwaysHide = self.config_page['page_type'] == 'Note'
 			cb.clicked[bool].connect(lambda *x: self.note_signal.emit('refresh_context',{}))
 			cb.setFocusPolicy(Qt.NoFocus)
-			self.widgets['show_closed_notes_checkBox'] = cb
+			splitterTopLayout.addWidget(cb)
 
 ##		self.edit_area = self.box = self._build_editbox()
 		self._build_editbox()
+		splitterTopLayout.addWidget(self.form._form.gui.combo_state)
+
 		self.widgets['edit_area'] = self.edit_area
 
 		self.newNoteBox = fuckfactor.NewNoteBox(self, None, None)

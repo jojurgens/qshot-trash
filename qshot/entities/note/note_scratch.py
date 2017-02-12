@@ -26,6 +26,7 @@ def APP_save(self, id=None, link_type=NULL, link_ids=None,
 		note.replies.append(reply)
 		reply.commit()
 		self.set_context(self.context.entity, note.extract(), force_refresh_gui=True)
+
 		if callback:
 			callback(reply)
 		return reply
