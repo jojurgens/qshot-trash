@@ -39,14 +39,20 @@ class NoteFormController(object):
 		form, gui = self._form, self._form.gui
 		self.fuckDirty = False
 
-		gui.f_subject_edit.textChanged.connect(lambda text: self._onEditingStuff('edit_subject'))
-		gui.f_subject_edit.enterKeyPressed.connect(lambda: self.saveNote123(creating_new=False))
+		gui.f_subject_edit.textChanged.connect(
+		    lambda text: self._onEditingStuff('edit_subject'))
+		gui.f_subject_edit.enterKeyPressed.connect(
+		    lambda: self.saveNote123(caller='enterKeyPressed'))
 
-		gui.f_content_edit.textChanged.connect(lambda: self._onEditingStuff('edit_content'))
-		gui.f_content_edit.enterKeyPressed.connect(lambda: self.saveNote123(creating_new=False))
+		gui.f_content_edit.textChanged.connect(
+		    lambda: self._onEditingStuff('edit_content'))
+		gui.f_content_edit.enterKeyPressed.connect(
+		    lambda: self.saveNote123(caller='enterKeyPressed'))
 
-		gui.add_reply_textedit.textChanged.connect(lambda: self._onEditingStuff('add_reply'))
-		gui.add_reply_textedit.enterKeyPressed.connect(lambda: self.saveReply123())
+		gui.add_reply_textedit.textChanged.connect(
+		    lambda: self._onEditingStuff('add_reply'))
+		gui.add_reply_textedit.enterKeyPressed.connect(
+		    lambda: self.saveReply123(caller='enterKeyPressed'))
 		gui.add_reply_textedit.setPlaceholderText('Add Reply')
 
 
@@ -89,22 +95,19 @@ class NoteFormController(object):
 			return
 		if form.STATE not in ('edit_note', 'add_reply', 'create_note'):
 			return False
-
+		save_what = 'reply' if form.STATE=='add_reply' else 'note'
 		reply = QtGui.QMessageBox.question(self._form, form.STATE,
-		                                   'Do you want to save your current note?',
+		                                   'Do you want to save your current %s?' % save_what,
 		                                   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 		                                   QtGui.QMessageBox.Yes)
 
 		#'New note not saved' if isCreating else 'Unsaved changes FUCK YOU',
 		if reply==QtGui.QMessageBox.Yes:
 			if self._form.STATE=='add_reply':
-				self._form.saveReply()
+				self._form.saveReply(refresh_context=False,
+				                     caller='hasUnsavedChanges')
 			else:
 				raise ArithmeticError('sdkjskdjksjdksjdkskdj')
-			#self._form._dont_do_shit_after_saving_HACK = True
-			#self._form.window.box.save_note(set_focus_to_grid=False) # creating_new?
-			#del(form._dont_do_shit_after_saving_HACK)
-			#form.note_signal.emit('save_reply',
 			return False
 		else:
 			return True
@@ -121,8 +124,8 @@ class NoteFormController(object):
 	def saveNote123(self):
 		self
 
-	def saveReply123(self):
-		self
+	def saveReply123(self, caller=''):
+		self._form.saveReply(caller=caller)
 
 
 
@@ -496,7 +499,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	@property
 	def _note_values(self):
-		return self.NoteApp.context.current_note
+		if self.NoteApp.context:
+			return self.NoteApp.context.current_note
 
 	def load_replies(self, replies):
 		self.log.debug('')
@@ -795,28 +799,34 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##					print repr(err),'02e02i92'
 
 
-	def saveReply(self):
-		"""Renamed from NOTEEDIT_saveReply"""
-		self.log.info('')
-		#self.DADDY.setBusy(True)
-
+	def saveReply(self, refresh_context=True, caller=''):
+		# When swithcing note or entity selection, this is called from
+		# caller
 		current_node_id = self._note_values['id']
-		print 'SAVE REPLY ON NOTE',self._note_values['code']
+		self.log.info("Save reply on note '%s' - caller: '%s'" \
+		              % (self._note_values['code'], caller))
+		caller += ' > form.saveReply'
+
 		reply_text = self.gui.add_reply_textedit.toPlainText()
 		if not reply_text:
 			#raise Exception('fisk i farta')
 			return
 
 		def callback(reply):
+			self.log.debug('saveReply callback')
 			self.gui.add_reply_textedit.setText('')
 			self.DADDY.set_focus_to_grid()
 			scroll = self.gui._scrollArea.verticalScrollBar()
 			scroll.setSliderPosition(scroll.maximum())
+			self.set_create_note_mode('read_note')
 
 		self.set_create_note_mode('read_note')
-		QtGui.QApplication.processEvents()
-		self.NoteApp.save_reply(self._note_values['id'], reply_text,
-				                callback = callback)
+		self.NoteApp.save_reply(self._note_values['id'],
+		                        reply_text,
+		                        refresh_context = refresh_context,
+				                callback = callback if refresh_context else None,
+		                        caller = caller)
+		self
 
 
 	def cancel_add_reply(self):

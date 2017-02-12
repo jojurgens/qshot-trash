@@ -9,74 +9,68 @@ def APP_save(self, id=None, link_type=NULL, link_ids=None,
 	         subject=NULL, content=NULL, status=NULL, step=NULL,
 	         type=NULL, author=NULL, save_reply=False,
 	         auto_create_tasks = True, all_steps_hack=None,
-             callback = None):
-	try:
-		self.log.debug(u'App save note: %s/%s' % (subject, id))
-	except UnicodeDecodeError:
-		self.log.debug(u'App save note: %s' % id)
+             callback = None, refresh_context=True, caller=''):
+	if caller:
+		caller = " - caller: '%s'"
+	save_what = 'reply' if save_reply else 'note'
+	self.log.debug(u'App save %s on note: %i%s' % (save_what, id,caller))
+	del(caller, save_what)
 
+	SAVED_ENTITY = None
 	if save_reply:
 		import qshot.sql.model
 		import qshot.sql.model as m # lazy import
-		reply = m.Reply(code = str(dt.datetime.now()),
-	                    content = content,
-	                    author = qshot.LoggedInUser.name.capitalize())
+		SAVED_ENTITY = m.Reply(code = str(dt.datetime.now()),
+		                       content = content,
+		                       author = qshot.LoggedInUser.name.capitalize())
 
 		note = self.find_one(id)
-		note.replies.append(reply)
-		reply.commit()
-		self.set_context(self.context.entity, note.extract(), force_refresh_gui=True)
-
-		if callback:
-			callback(reply)
-		return reply
-
-	def _strip_step_from_subject(subject, steps):
-		firstword, step = self._get_step_from_text(subject, all_steps_hack)
-		if step:
-			if subject.lower().startswith(firstword+':'):
-				subject = subject[len(firstword)+1:].strip()
-		return subject
-
-	creating_new = id is None
-	loc = locals()
-	args = dict((x, loc[x]) for x in loc
-                if x not in ('creating_new','self', 'id', 'link_type', 'all_steps_hack', 'loc',
-                             'link_ids', 'auto_create_tasks', '_strip_step_from_subject'))
-	if link_ids: # If given link_ids create a new note
-		args[link_type.lower()+'s'] = link_ids
-		args['subject'] = _strip_step_from_subject(args['subject'], all_steps_hack)
-
-		import qshot.api.note as api_note
-		note = api_note.create_note(auto_create_tasks=auto_create_tasks, **args)
-		self.log.debug('api created note')
-	else:
-		from qshot.sql.model import Note
-		note = Note.find_one(Note.id==id)
-		for k, v in args.items():
-			if v is not qshot.NULL:
-				note[k] = v
+		note.replies.append(SAVED_ENTITY)
 		note.commit()
-		self.log.debug('SqlAlchemy updated note')
+		if not refresh_context:
+			# Oh man, if you have any idea how long it took to get all this to work...
+			reply_data = SAVED_ENTITY.extract()
+			self.context._append_reply_to_note(None, reply_data)
+	else:
+		creating_new = id is None
+		loc = locals()
+		args = dict((x, loc[x]) for x in loc
+			        if x not in ('creating_new','self', 'id', 'link_type', 'all_steps_hack', 'loc',
+			                     'link_ids', 'auto_create_tasks', '_strip_step_from_subject'))
+		if link_ids: # If given link_ids create a new note
+			args[link_type.lower()+'s'] = link_ids
+			args['subject'] = _strip_step_from_subject(args['subject'], all_steps_hack)
 
-	if not hasattr(self, '_dont_do_shit_after_saving_HACK'):
-		self.set_context(self.context.entity, note.extract(),
-	                     creating_new_note=creating_new)
+			import qshot.api.note as api_note
+			SAVED_ENTITY = api_note.create_note(auto_create_tasks=auto_create_tasks, **args)
+			self.log.debug('api created note')
+		else:
+			from qshot.sql.model import Note
+			SAVED_ENTITY = Note.find_one(Note.id==id)
+			for k, v in args.items():
+				if v is not qshot.NULL:
+					note[k] = v
+			SAVED_ENTITY.commit()
+			self.log.debug('SqlAlchemy updated note')
 
 	if callback:
-		callback(note)
-	return note
+		callback(SAVED_ENTITY)
+
+	if refresh_context:
+		self.set_context(self.context.entity, note.extract())
+
+	if callback:
+		callback(SAVED_ENTITY)
+
+	return SAVED_ENTITY
 
 
-
-##	# ehhh...
-##	# Super calls self.context.set_current_note(note)
-##	# Maybe this is too complicated, having separate gui and controller methods
-##	if self.window.box.hasUnsavedChanges():
-##		self._dont_do_shit_after_saving_HACK = True
-##		self.window.box.save_note(set_focus_to_grid=False) # creating_new?
-##		del(self._dont_do_shit_after_saving_HACK)
-
+def _strip_step_from_subject(subject, steps):
+	firstword, step = self._get_step_from_text(subject, all_steps_hack)
+	if step:
+		if subject.lower().startswith(firstword+':'):
+			subject = subject[len(firstword)+1:].strip()
+	return subject
 
 def set_step(self, note, step):
 	self.log.debug('Set step: %s' % step)

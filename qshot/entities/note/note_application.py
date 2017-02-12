@@ -67,6 +67,14 @@ class NoteContext(_qshot_core.Context):
 			raise qshot.ArgumentError('Note %i is not among the currently loaded notes' % note['id'])
 		self.current_note = note
 
+	def _append_reply_to_note(self, note, reply):
+		"""
+		Append a reply to given `note` or `self.current_note`. This is used when
+		user writes a reply, then switches to another note or entity without having
+		saved first, in which case the reply is saved as part of the context switch."""
+		note = note or self.current_note
+		note['replies'].append(reply)
+
 
 
 class NoteApplication(_qshot_core.Application):
@@ -102,7 +110,7 @@ class NoteApplication(_qshot_core.Application):
 		""" ##		if not previous_context or previous_context.entity['id'] != entity['id']\
 ##		   or previous_context.entity_type != entity['entity_type']:
 		"""
-		if self.window:
+		if self.window and not force_refresh_gui:
 			# Save note/reply if required
 			if self.window.form.this_fucking_save_travesty():
 				return
@@ -200,9 +208,13 @@ class NoteApplication(_qshot_core.Application):
 		note_scratch.APP_gui_set_current_note(self, note)
 
 		super(NoteGuiApp, self).set_current_note(note)"""
+		panel = self.window
+		# Save note/reply if required
+		if panel.form.this_fucking_save_travesty():
+			return
+
 		self.context.set_current_note(note)
 
-		panel = self.window
 		if not note:
 			panel.box.clearNoteEdit()
 		else:
@@ -210,9 +222,7 @@ class NoteApplication(_qshot_core.Application):
 			self.load_gui(form=True, caller='set_current_note')
 		"""
 		if self.window.box.hasUnsaved Changes():
-			self._dont_do_shit_after_saving_HACK = True
-			self.window.box.save_note(set_focus_to_grid=False) # crea2ting_new?
-			del(self._dont_do_shit_after_saving_HACK)
+			self.window.box.save_note(set_focus_to_grid=False, refresh_context=False) # crea2ting_new?
 
 		super(NoteGuiApp, self).set_current_note(note)
 		if not note:
@@ -239,14 +249,15 @@ class NoteApplication(_qshot_core.Application):
 			raise qshot.ArgumentError('Why are you passing id when creating a new note?')
 		return self.SAVE(**kwargs)
 
-	def save_reply(self, note, content, callback=None):
-		return self.SAVE(note, content=content, save_reply=True, callback=callback)
+	def save_reply(self, note, content, callback=None, refresh_context=True, caller=''):
+		return self.SAVE(note, content=content, save_reply=True, callback=callback,
+		                 refresh_context=refresh_context, caller=caller)
 
 	def SAVE(self, id=None, link_type=NULL, link_ids=None,
 	         subject=NULL, content=NULL, status=NULL, step=NULL,
 	         type=NULL, author=NULL, save_reply = False,
 	         auto_create_tasks = True, all_steps_hack=None,
-	         callback = None):
+	         callback = None, refresh_context=True, caller=''):
 		reload(note_scratch)
 		result = note_scratch.APP_save(**locals())
 		return result
