@@ -16,11 +16,14 @@ def APP_save(self, id=None, link_type=NULL, link_ids=None,
 	self.log.debug(u'App save %s on note: %i%s' % (save_what, id,caller))
 	del(caller, save_what)
 
+	import qshot # stupid Python
+	from qshot.sql.model import Reply, Note
+	import qshot.api.note as api_note
+
+	NOTE = None
 	SAVED_ENTITY = None
 	if save_reply:
-		import qshot.sql.model
-		import qshot.sql.model as m # lazy import
-		SAVED_ENTITY = m.Reply(code = str(dt.datetime.now()),
+		SAVED_ENTITY = Reply(code = str(dt.datetime.now()),
 		                       content = content,
 		                       author = qshot.LoggedInUser.name.capitalize())
 
@@ -41,11 +44,9 @@ def APP_save(self, id=None, link_type=NULL, link_ids=None,
 			args[link_type.lower()+'s'] = link_ids
 			args['subject'] = _strip_step_from_subject(args['subject'], all_steps_hack)
 
-			import qshot.api.note as api_note
 			SAVED_ENTITY = api_note.create_note(auto_create_tasks=auto_create_tasks, **args)
 			self.log.debug('api created note')
 		else:
-			from qshot.sql.model import Note
 			SAVED_ENTITY = Note.find_one(Note.id==id)
 			for k, v in args.items():
 				if v is not qshot.NULL:

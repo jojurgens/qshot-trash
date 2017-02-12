@@ -2,28 +2,23 @@ import qshot
 from qshot.qt import Qt, QtGui
 import qshot.qt.qthelpers as qth
 
-##from qshot.loggers import register_logger
-##import qshot.entities.note.__init__ as note_init
-##_LOGNAME = note_init.get_logname(__file__)
-##log = register_logger(_LOGNAME+'.set_create_note_mode')
-
 if 1:
 	def set_create_note_mode(self, state, hide_reply_boxes):
-		"""Renamed from scratch.set_create_note_mode"""
-		self.log.debug("set_create_note_mode - state='%s'" % state)
+		self.log.debug2("set_create_note_mode - state='%s'" % state)
 
-		panel, gui = self.parent().parent(), self.gui
+		panel, gui = self.DADDY, self.gui
 		isNotePage = self.config_page['page_type']=='Note'
 
 		# validate state and set combo
 		if isinstance(state, bool):
 			raise TypeError('state')
+
 		if not isinstance(state, basestring):
 			return
+
 		if state not in ('no_notes', 'no_entity', 'create_note', 'read_note',
 		                 'edit_note', 'add_reply', 'no_visible'):
 			raise qshot.ArgumentError('state=%s' % state)
-		qth.setComboValue(gui.combo_state, state, True)
 
 		self.DADDY.newNoteBox.setVisible(state!='no_entity' and not isNotePage)
 
@@ -65,6 +60,7 @@ if 1:
 			self.DADDY.newNoteBox.f_subject.setFocus()
 			self.gui.f_subject_edit.setText('', blockSignals=True)
 			self.gui.f_content_edit.setText('', blockSignals=True)
+
 		elif hasattr(self.DADDY, 'newNoteBox'):
 			self.DADDY.newNoteBox.reset(caller='set_create_note_mode 1')
 
@@ -111,10 +107,13 @@ if 1:
 			self.gui.button_close_note.hide()
 			self.gui.button_reopen_note.hide()
 
-		self.gui.combo_state.setStyleSheet('color:yellow') \
-		    if state in ('edit_note', 'add_reply', 'create_note') \
-		    else self.gui.combo_state.setStyleSheet('color:grey')
-
-		if state!='add_reply' and self.gui.add_reply_textedit.toPlainText():
+		# Clear reply field
+		if state != 'add_reply' and self.gui.add_reply_textedit.toPlainText():
 			self.gui.add_reply_textedit.setPlainText('')
+
+		qth.setComboValue(gui.combo_state, state, True)
+		if state in ('edit_note', 'add_reply', 'create_note'):
+			self.gui.combo_state.setStyleSheet('color:yellow')
+		else:
+			self.gui.combo_state.setStyleSheet('color:grey')
 		self.STATE = state

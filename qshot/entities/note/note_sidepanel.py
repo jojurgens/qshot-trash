@@ -404,8 +404,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 	def _build_editbox(self): # gui
 		self.log.debug2('')
-		self.form = note_edit.NoteFormController(self, self, self.config_page,
-				                                 self.NoteApp, self.widgets)
+		self.form = note_edit.NoteFormController(self, self, self.config_page, self.NoteApp)
 		self.edit_area = self.box = self.form._form
 
 		#noteEditArea = note_edit.NoteEditArea(self, self, self.config_page,
@@ -416,16 +415,9 @@ class NoteWidget(note_widgets._NoteWidget):
 	def __slots(): pass
 
 	def _on_hotkey_pressed(self, hotkey):
-		"""Renamed from PANEL_on_hotkey_pressed"""
 		self.log.debug(hotkey)
 		if hotkey=='Ctrl+S':
-			self.form.formSaveNoteOrReply()
-			#if self.box.isEditing() or self.box.isCreating():
-			#	self.box.save_note()
-			#elif self.box.is_writing_reply():
-			#	self.box.saveReply()
-			#else:
-			#	print 'Nothing to save'
+			self.form._saveSomething()
 		if hotkey=='Ctrl+N':
 			self.add_note()
 		if hotkey=='Ctrl+K':

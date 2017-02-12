@@ -89,6 +89,7 @@ class NoteApplication(_qshot_core.Application):
 		self.log.info('NoteApplication(%s, %s' % (parent_app, widget))
 		super(NoteApplication, self).__init__(parent_app, widget)
 
+
 	def set_context(self, entity,
 	                current_note = None,
 	                refresh_gui = True,
@@ -100,16 +101,8 @@ class NoteApplication(_qshot_core.Application):
 			entity['STR'] = '<{0} {1}/{2}>'.format(*entity['ID'])
 		self.log.info(u'App set_context: %s' % entity['STR'])
 
-
-		"""  setting_same_context_hack = False
-##		if ent_id==self.context.current_note['id']:
-##			setting_same_context_hack = True
-		"""
 		isinstance(self.window, note_sidepanel.NoteWidget)
-		previous_context = self.context
-		""" ##		if not previous_context or previous_context.entity['id'] != entity['id']\
-##		   or previous_context.entity_type != entity['entity_type']:
-		"""
+
 		if self.window and not force_refresh_gui:
 			# Save note/reply if required
 			if self.window.form.this_fucking_save_travesty():
@@ -161,9 +154,6 @@ class NoteApplication(_qshot_core.Application):
 			if notes:
 				self.load_gui(notes=notes, panel=True, grid=True,
 				              form=True, caller='set_context')
-				#panel.GRID.loadNotesGrid(notes, self.context.current_note)
-				#self.load_note_form(self.context,
-				#                    force_refresh_gui=force_refresh_gui)
 			else:
 				# Hack: loadingGrid_blockSignals prevents NoteWidget._onGridSelectionChanged()
 				#       from firing set_current_note so that we end up with multiple calls
@@ -173,12 +163,9 @@ class NoteApplication(_qshot_core.Application):
 				# clear clearNoteEdit does this: panel.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
 				del(panel.loadingGrid_blockSignals)
 
-			#self.load_notepanel()
 			panel._refreshClosedNotesCheckbox(len(self.context._closed_notes))
-
-##			self.window.edit_area.JUST_SHUT_THE_FUCK_UP = False
-##		print self.context
 		return self.context
+
 
 	def load_gui(self, panel=False, grid=False, form=False,
 	             caller='', force_refresh_gui=False, notes=None):
@@ -197,7 +184,6 @@ class NoteApplication(_qshot_core.Application):
 			widget.form.loadNoteForm2(self.context,
 				                     force_refresh_gui=force_refresh_gui)
 		widget.setBusy(False)
-
 
 
 	def set_current_note(self, note):
@@ -249,9 +235,11 @@ class NoteApplication(_qshot_core.Application):
 			raise qshot.ArgumentError('Why are you passing id when creating a new note?')
 		return self.SAVE(**kwargs)
 
+
 	def save_reply(self, note, content, callback=None, refresh_context=True, caller=''):
 		return self.SAVE(note, content=content, save_reply=True, callback=callback,
 		                 refresh_context=refresh_context, caller=caller)
+
 
 	def SAVE(self, id=None, link_type=NULL, link_ids=None,
 	         subject=NULL, content=NULL, status=NULL, step=NULL,
@@ -307,22 +295,10 @@ class NoteApplication(_qshot_core.Application):
 				                    caller=caller, extract=True,
 	                                force_include_notes = force_include_notes)
 
-##		elif linked_entity['entity_type'] == 'Note':
-##			# hacky. Suppose we're on the note page
-##			notes = [linked_entity]
-##
-##		else:
-##			if qshot.QSHOT_3:
-##				notes = self._find_qshot3(link_type, linked_entity,
-##				                          caller = 'NoteWidget.load_notes',
-##				                          replies = replies)
-##			else:
-##				notes = self._find_qshot2(link_type, linked_entity,
-##				                          'NoteWidget.load_notes')
-
 		if not qshot.QSHOT_3 and notes and not isinstance(notes[0], dict):
 			raise TypeError('notes should be dict')
 		return notes
+
 
 	def open_note(self):
 		self.log.debug('')
@@ -420,8 +396,6 @@ def __send_reply_mail(note, reply_text, reply_id, widget=None):
 
 
 class NoteGuiApp(NoteApplication):
-##	_log = register_logger(_LOGNAME+'.NoteEditArea')
-##	_log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
 	log = register_logger(_LOGNAME+'NoteGuiApp')
 	log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
 
@@ -442,6 +416,7 @@ class NoteGuiApp(NoteApplication):
 		self.form = self.window.box
 		print 'Built Notepanel in',round(time.time()-tm, 3)
 		return self.window
+
 
 	def execute_command(self, what, args):
 		self.log.debug(what)
@@ -464,6 +439,7 @@ class NoteGuiApp(NoteApplication):
 			self.SAVE(save_reply=True **args)
 		else:
 			super(NoteGuiApp, self).execute_command(what, args)
+
 
 	def copy_note(self):
 		self.log.info('')
@@ -519,6 +495,7 @@ class NoteGuiApp(NoteApplication):
 				form._on_received_drop(path)
 
 		form.set_create_note_mode(False, 'paste_note', hide_reply_boxes=True)
+
 
 	def restart_app(self):
 		self.log.info('')

@@ -34,8 +34,8 @@ class NoteFormController(object):
 	log = register_logger(_LOGNAME+'.NoteFormController')
 	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
 
-	def __init__(self, parent, daddy, config_page, MEGA, widgets):
-		self._form = NoteEditArea(parent, daddy, config_page, MEGA, widgets, CONTROLLER_HACK=self)
+	def __init__(self, parent, daddy, config_page, app):
+		self._form = NoteEditArea(parent, daddy, config_page, app)
 		form, gui = self._form, self._form.gui
 		self.fuckDirty = False
 
@@ -57,22 +57,12 @@ class NoteFormController(object):
 
 
 	def _onEditingStuff(self, what):
-		self.log.debug(what)
-		print "_onEditingStuff('%s')" % what
+		self.log.debug2(what)
+		#print "_onEditingStuff('%s')" % what
 		self.fuckDirty = what
 		if what in ('edit_subject','edit_content'):
 			what = 'edit_note'
 		self._form.set_create_note_mode(what, 'NoteEditArea._onEditingStuff')
-
-
-##		if note_or_reply.lower()=='note':
-##			if self.isEditing():
-##				self.set_create_note_mode('edit_note', 'NoteEditArea._onEditingStuff 1')
-##			else:
-##				self.set_create_note_mode('read_note', 'NoteEditArea._onEditingStuff 2')
-##		else:# self.gui.add_reply_textedit.hasFocus():
-##			self.set_create_note_mode('add_reply', 'NoteEditArea._onEditingStuff 3')
-
 
 
 	def loadNoteForm2(self, context, caller='', force_refresh_gui=False):
@@ -107,22 +97,19 @@ class NoteFormController(object):
 				self._form.saveReply(refresh_context=False,
 				                     caller='hasUnsavedChanges')
 			else:
-				raise ArithmeticError('sdkjskdjksjdksjdkskdj')
+				self._form.save_note(caller='hasUnsavedChanges')
 			return False
 		else:
 			return True
 
-	def formSaveNoteOrReply(self):
-		self
-		#if self.box.isEditing() or self.box.isCreating():
-		#	self.box.save_note()
-		#elif self.box.is_writing_reply():
-		#	self.box.saveReply()
-		#else:
-		#	print 'Nothing to save'
 
 	def saveNote123(self):
 		self
+	def _saveSomething(self):
+		if self._form.STATE=='add_reply':
+			self.saveReply123('hotkey')
+		else:
+			self.saveNote123('hotkey')
 
 	def saveReply123(self, caller=''):
 		self._form.saveReply(caller=caller)
@@ -135,20 +122,18 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	note_signal = QtCore.Signal(str, dict)
 
-	def __init__(self, parent, daddy, config_page, MEGA, widgets, DEMO=False, CONTROLLER_HACK=None):
+	def __init__(self, parent, daddy, config_page, app):
 		super(NoteEditArea, self).__init__(parent)
 		self.log.debug('')
 		self.setObjectName('NoteEditArea')
 
-		self.NoteApp = qshot.connect_to_app(self, MEGA)
-		self.CONTROLLER_HACK = CONTROLLER_HACK
+		self.NoteApp = qshot.connect_to_app(self, app)
 
 		self.config_page = config_page
 		self.DICT = self.__dict__
 		self.DADDY = daddy
-		#self.DEMO = DEMO
-		self.widgets = widgets
-		del(MEGA, config_page, parent, daddy, DEMO, widgets)
+		self.widgets = {}
+		del(config_page, parent, daddy)
 
 		self.popups = {'step': None,
 		               'subject_length_warning': None}
@@ -159,12 +144,11 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		import qshot.entities.note.note_sidepanel as note_sidepanel
 		self.is_note_page = not isinstance(self.DADDY, note_sidepanel.NoteWidget)
 
-		self.creating_something = None
 		self.editing_something = None
 		self.reply_boxes = []
-##		self._last_shown_note_values = None
 		self.DICT = self.__dict__
 		self.JUST_SHUT_THE_FUCK_UP = False
+
 		self.build()
 		self._emailer = Emailer(self)
 		self._connectSignals()
@@ -230,11 +214,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		gui._row4_noteTextWidgets.requestResize.connect(
 		    lambda: resizeThumbnailBanana())
 		gui._row4_noteTextWidgets.receivedDrop.connect(self._on_received_drop)
-
-##		# Call self._onEditingStuff when editing existing note
-##		for what, textEdit in [('edit_subject', gui.f_subject_edit),
-##		                       ('edit_content', gui.f_content_edit)]:
-####			textEdit.CREATING_NOTE_HACK = False
 
 		for typ in ('info','sticky','todo'):
 			icon = QtGui.QIcon()
@@ -388,25 +367,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def __load(): pass
 
 	def _doLoadForm(self, note):
-
-##		if not note:
-##			# todo: Should we check if any notes exist in grid and select one of them
-##			# or should we assume that handles upstream
-##			self.clearNoteEdit()
-##			return
-		#try:
-		self.log.info(u"_doLoadForm: '%s'" % note['code'])
-		#print u'load_note_in_form: %i' % note['STR']
-		#except:
-		#	self.log.info('loadNote-Form: %i' %(note['id']))
-		#	print 'load_note_in_form: %i' %(note['id'])
+		self.log.info(u"_doLoadForm: '%s'" % note['code']) # note['STR']
 
 		self.gui._row7_sendMail.hide()
-
-# Dec 2, 2015
-#		always clear before loading next note, so we can save any changes in time
-##		scratch.NOTEEDIT_clear(self)
-##		self.hi de()
 
 		if _note.ENABLE_DISABLE_FORM:
 			if _note.DISABLE_INACTIVE_PROJECTS \
@@ -428,24 +391,14 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			note = note.extract()
 			note['reply_count'] = reply_count
 
-##		self._last_shown_note_values = note
-		"""
-
-		self.NoteApp.context.set_current_note(note) # madness
-
-		"""
-# Dec 2, 2015
-##		self.hasUnsavedChanges()
-
-		if self.creating_something=='note':
-			# put warning here
-			self.set_create_note_mode('create_note', 'load_note_in_form 1')
-			self.gui.f_note_id.setText('fuck no')
-		else:
+##		if self.creating_something=='note':
+##			self.set_create_note_mode('create_note', 'load_note_in_form 1')
+##			self.gui.f_note_id.setText('fuck no')
+##		else:
 			self.gui.f_note_id.setText(str(note['id'])) # QtGui.QApplication.processEvents()
 		self.set_create_note_mode('read_note', caller='NoteEditArea.load_note_in_form 1') # uh
 
-		# set imput widgets text
+		# set input widgets text
 		for k, v in note.items():
 			if k=='created_at' and isinstance(v, dt.datetime):
 				v = v.strftime('%a, %b %d')
@@ -483,24 +436,18 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 			# only todo notes have status for now
 			self.gui.button_status.setVisible(note['type'] == 'todo')
-# Dec 2, 2015
-##		if icon_step:
-##			self.gui.button _step.setIcon(icon_step.getQIcon())
-##		else:
-##			self.gui.button _step.setIcon(QtGui.QIcon())
 		self._refresh_step_menu(note)
 
 		# show/hide replies
 		self.load_replies(note.get('replies',[]))
-
-##		self.gui.f_subject_edit.CREATING_NOTE_HACK = False
-
 		self._load_images(note)
+
 
 	@property
 	def _note_values(self):
 		if self.NoteApp.context:
 			return self.NoteApp.context.current_note
+
 
 	def load_replies(self, replies):
 		self.log.debug('')
@@ -549,8 +496,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		context = self.NoteApp.context
 		if context._open_notes:
 			raise Exception('context has notes')
-
-##		self._last_shown_note_values = {}
 
 		for k, v in self.gui.__dict__.items():
 			if k.startswith('f_'):
@@ -601,7 +546,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 
 	def add_reply(self):
-		"""Renamed from scratch.add_reply"""
 		self.log.debug('')
 		self.gui.add_reply_textedit.setFocus(True)
 		scroll = self.gui._scrollArea.verticalScrollBar()
@@ -615,16 +559,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		          status = qshot.NULL,
 		          step = qshot.NULL,
 		          set_focus_to_grid = None,
-		          set_focus_to_new_note = True):
-		self.log.debug('')
+		          set_focus_to_new_note = True,
+	              caller = ''):
+		self.log.info('save_note called by %s' % caller)
 		self.JUST_SHUT_THE_FUCK_UP = True
-##		# Reset shutup in case something fails and we nbever
-##		# no, to cluky. need to iyt as part of exception handling
-##		QtCore.QTimer.singleShot(2000, setattr(self, 'JUST_SHUT_THE_FUCK_UP', False))
-
-##		import qshot.sql.model as m # lazy import
-##		DEBUG = []
-##		DEBUG_LOCALS = locals()
 		data = {'type': type,
 				'step': step}
 
@@ -633,22 +571,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		# the linked entity is. (Should move this to app)
 		all_steps_hack = gui.combo_step.data
 
-		if creating_new2 != 'WHAT THE FUCK':
-			# we shouldnt actually need the creating_new argument, so this
-			# is just for double checking
-			if creating_new2 != self.isCreating():
-				raise Exception('creating_new')
-		else:
-			creating_new2 = self.isCreating()
-
 		if not creating_new2:
 			# Update existing note
-##			DEBUG.append(1)
-##			# MOVE THIS!
-##			# get the Note record
-##			####note = self.NoteApp.find_one(self._note_values.get('id'))
 			data['id'] = self._note_values['id']
-##			DEBUG.append(2)
 
 			# This method may be called when user changes the type, status or
 			# step menus, or when editing the subject and/or content
@@ -664,7 +589,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 			self.log.debug('Call NoteApp.save - editing existing note')
 
-			note = self.NoteApp.save(**data)
+			note = self.NoteApp.SAVE(**data)
 
 		else:
 			data.update({'author':    qshot.LoggedInUser.name.capitalize(),
@@ -703,22 +628,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##			    (note.id, 'created_at', note.created_at),
 ##			    (note.id, 'author', note.author)])
 ##			return
-##
-##		if not refresh:
-##			return
 
-
-##		self._reload_grid_after_save(creating_new, note, step)
-##		DEBUG.append(16)
-
-		#self.signal
 		self.set_create_note_mode(False, 'NoteEditArea.save_note', hide_reply_boxes=True)
 
-##		if _note.SET_FOCUS_NOTE_GRID or set_focus_to_grid:
-##			self.DADDY.set_focus_to_grid()
-##		elif set_focus_to_new_note:
-##			self.DADDY.newNoteBox.f_subject.setFocus()
-		if creating_new:
+		if creating_new_note:
 			self.DADDY.newNoteBox.f_subject.setFocus()
 			self._after_save_new_note(note)
 		else:
@@ -782,7 +695,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			menu.parent().setStyleSheet('')
 
 
-			# can't get highlight to show on stepButton. Verry annoying
+# can't get highlight to show on stepButton. Very annoying
 ##			menu.setIcon(qicons.balls.red.QIcon)
 ##			menu.parent().setStyleSheet('background-color:darkMagenta;')
 			menu.setFlat(False)
@@ -795,13 +708,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			for row in self.DADDY.GRID.view().getRows():
 				if row.internalPointer().getCell('id').get('value')==note.id:
 					self.DADDY.GRID.data().highlightRows([row])
-##				except AttributeError as err:
-##					print repr(err),'02e02i92'
 
 
 	def saveReply(self, refresh_context=True, caller=''):
-		# When swithcing note or entity selection, this is called from
-		# caller
+		# When switching note or entity selection, this is called from hasUnsavedChanges
 		current_node_id = self._note_values['id']
 		self.log.info("Save reply on note '%s' - caller: '%s'" \
 		              % (self._note_values['code'], caller))
@@ -809,7 +719,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		reply_text = self.gui.add_reply_textedit.toPlainText()
 		if not reply_text:
-			#raise Exception('fisk i farta')
 			return
 
 		def callback(reply):
@@ -821,7 +730,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			self.set_create_note_mode('read_note')
 
 		self.set_create_note_mode('read_note')
-		self.NoteApp.save_reply(self._note_values['id'],
+		self.NoteApp.save_reply(current_node_id,
 		                        reply_text,
 		                        refresh_context = refresh_context,
 				                callback = callback if refresh_context else None,
@@ -837,7 +746,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def __attachments(): pass
 
 	def _load_images(self, note):
-		"""Renamed from NOTEEDIT_load_images"""
 		self.log.debug('')
 		for box in self.picture_boxes:
 			box.hide()
@@ -866,7 +774,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 
 	def _on_received_drop(self, path):
-		"""Renamed from DATA_save_dropped_attachment"""
 		self.log.debug('')
 		import qshot.thumbnail_party as thumbnail_party # lazy import
 
@@ -904,7 +811,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 
 	def save_annotated_image(self, scribbleWindow, attachment):
-		"""Renamed from NOTEEDIT_save_annotated_image"""
 		self.log.debug('')
 		# Each note may have multiple attachments; match the one we've annotated by
 		# filename. Each attachment is a list, starting with the original, followed
@@ -970,7 +876,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 
 	def screenGrab(self, *x):
-		"""Renamed from NOTEEDIT_screenGrab"""
 		self.log.debug('')
 		def callback(slef, what, path):
 			slef._on_received_drop(path)
