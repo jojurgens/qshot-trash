@@ -280,12 +280,12 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 		painter.setPen(self.authorDarkPen if rowdata['closed'] else self.authorPen)
 		painter.drawText(rightTextStart, y,
 		                 rightTextOffset-2, 20,
-		                 Qt.AlignRight|Qt.AlignTop, rowdata['author'])
+		                 Qt.AlignRight|Qt.AlignTop,
+		                 str(rowdata['id']))
 
 
-
-		if not rowdata['closed']:
-			painter.restore()
+		#if not rowdata['closed']:
+		painter.restore()
 
 	def _paintStepIcon(self, painter, rowdata, y, x):
 		link_type = rowdata['linked_entity_type']

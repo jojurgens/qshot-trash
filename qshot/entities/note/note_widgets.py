@@ -23,7 +23,38 @@ REMOVE_ANNOTATION = True
 
 import qshot.qt.widgets.auto_resizing_text_edit as auto_resizing_text_edit
 
-class NoteSubjectLineEdit(QtGui.QLineEdit):
+class _Mixin_EditWidget(object):
+
+	def setBorder(self, visible):
+		if visible:
+			self.setStyleSheet('border: 1px solid grey')
+		else:
+			self.setStyleSheet('border: 1px solid transparent')
+
+	def keyPressEvent(self, event):
+		if event.type() == QtCore.QEvent.KeyPress:
+			if event.key() == Qt.Key_Enter:
+				print('AutoSizeTextEdit.enterKeyPressed.emit()')
+				self.enterKeyPressed.emit()
+				return
+			elif (event.key() == Qt.Key_Return \
+		       and QtGui.QApplication.keyboardModifiers() == Qt.ControlModifier):
+				print('AutoSizeTextEdit.enterKeyPressed.emit()')
+				self.enterKeyPressed.emit()
+				return
+		super(self.__class__, self).keyPressEvent(event)
+
+		"""try:
+			super(AutoSizeTextEdit, self).keyPressEvent(event)
+		except TypeError as err:
+			warnings.warn('AutoSizeTextEdit: %s' % repr(err))
+			if self._stupid_lambda_error is False:
+				self.log.error('AutoSizeTextEdit: %s' % repr(err))
+				print ('AutoSizeTextEdit: %s' % repr(err))
+				self._stupid_lambda_error = True
+		"""
+
+class NoteSubjectLineEdit(QtGui.QLineEdit, _Mixin_EditWidget):
 	enterKeyPressed = QtCore.Signal()
 	log = register_logger(_LOGNAME+'.NoteSubjectLineEdit')
 	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
@@ -88,21 +119,9 @@ class NoteSubjectLineEdit(QtGui.QLineEdit):
 			self._noteLengthWarning.hide()
 			self._noteLengthWarning.deleteLater()
 
-	def setBorder(self, visible):
-		if visible:
-			self.setStyleSheet('border: 1px solid grey')
-		else:
-			self.setStyleSheet('border: 1px solid transparent')
-
-	def keyPressEvent(self, event):
-		keyPress = QtCore.QEvent.KeyPress
-		if event.type() == QtCore.QEvent.KeyPress \
-		   and event.key() in (Qt.Key_Enter, Qt.Key_Return):
-			self.enterKeyPressed.emit()
-		super(NoteSubjectLineEdit, self).keyPressEvent(event)
 
 
-class AutoSizeTextEdit(auto_resizing_text_edit.AutoResizingTextEdit):
+class AutoSizeTextEdit(auto_resizing_text_edit.AutoResizingTextEdit, _Mixin_EditWidget):
 	resized = QtCore.pyqtSignal(int, int)
 	enterKeyPressed = QtCore.Signal()
 
@@ -154,28 +173,6 @@ class AutoSizeTextEdit(auto_resizing_text_edit.AutoResizingTextEdit):
 		if self._placeholderText and not self.toPlainText():
 			self.setPlaceholderText(self._placeholderText)
 		super(AutoSizeTextEdit, self).focusOutEvent(event)
-
-	def setBorder(self, visible):
-		if visible:
-			self.setStyleSheet('border: 1px solid grey')
-		else:
-			self.setStyleSheet('border: 1px solid transparent')
-
-	def keyPressEvent(self, event):
-		if event.type() == QtCore.QEvent.KeyPress \
-		   and event.key() in (Qt.Key_Enter, Qt.Key_Return)\
-		   and QtGui.QApplication.keyboardModifiers() == Qt.ControlModifier:
-			self.enterKeyPressed.emit()
-		super(AutoSizeTextEdit, self).keyPressEvent(event)
-		"""try:
-			super(AutoSizeTextEdit, self).keyPressEvent(event)
-		except TypeError as err:
-			warnings.warn('AutoSizeTextEdit: %s' % repr(err))
-			if self._stupid_lambda_error is False:
-				self.log.error('AutoSizeTextEdit: %s' % repr(err))
-				print ('AutoSizeTextEdit: %s' % repr(err))
-				self._stupid_lambda_error = True
-		"""
 
 
 class ButtonMenu(QtGui.QMenu):
@@ -432,7 +429,6 @@ class ThumbnailButton(QtGui.QPushButton):
 
 
 	def resizeThumbnail(self):
-		"""Renamed from THUMBNAIL_resizeThumbnail"""
 		# BUG: When resizing Note panel, only the FIRST picture box is called, so
 		# the remaining boxes arent resized. Just skip this for now.
 		self.log.debug2('')

@@ -24,12 +24,13 @@ def APP_save(self, id=None, link_type=NULL, link_ids=None,
 	SAVED_ENTITY = None
 	if save_reply:
 		SAVED_ENTITY = Reply(code = str(dt.datetime.now()),
-		                       content = content,
-		                       author = qshot.LoggedInUser.name.capitalize())
+		                     content = content,
+		                     author = qshot.LoggedInUser.name.capitalize())
 
-		note = self.find_one(id)
-		note.replies.append(SAVED_ENTITY)
-		note.commit()
+		NOTE = self.find_one(id)
+		NOTE.replies.append(SAVED_ENTITY)
+		NOTE.commit()
+
 		if not refresh_context:
 			# Oh man, if you have any idea how long it took to get all this to work...
 			reply_data = SAVED_ENTITY.extract()
@@ -50,15 +51,16 @@ def APP_save(self, id=None, link_type=NULL, link_ids=None,
 			SAVED_ENTITY = Note.find_one(Note.id==id)
 			for k, v in args.items():
 				if v is not qshot.NULL:
-					note[k] = v
+					SAVED_ENTITY[k] = v
 			SAVED_ENTITY.commit()
 			self.log.debug('SqlAlchemy updated note')
+		NOTE = SAVED_ENTITY
 
 	if callback:
 		callback(SAVED_ENTITY)
 
 	if refresh_context:
-		self.set_context(self.context.entity, note.extract())
+		self.set_context(self.context.entity, NOTE.extract())
 
 	if callback:
 		callback(SAVED_ENTITY)

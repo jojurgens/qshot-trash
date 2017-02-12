@@ -102,14 +102,14 @@ class NoteFormController(object):
 		else:
 			return True
 
-
-	def saveNote123(self):
-		self
 	def _saveSomething(self):
 		if self._form.STATE=='add_reply':
 			self.saveReply123('hotkey')
 		else:
 			self.saveNote123('hotkey')
+
+	def saveNote123(self, caller=''):
+		self._form.save_note(caller=caller)
 
 	def saveReply123(self, caller=''):
 		self._form.saveReply(caller=caller)
@@ -395,7 +395,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##			self.set_create_note_mode('create_note', 'load_note_in_form 1')
 ##			self.gui.f_note_id.setText('fuck no')
 ##		else:
-			self.gui.f_note_id.setText(str(note['id'])) # QtGui.QApplication.processEvents()
+		self.gui.f_note_id.setText(str(note['id'])) # QtGui.QApplication.processEvents()
 		self.set_create_note_mode('read_note', caller='NoteEditArea.load_note_in_form 1') # uh
 
 		# set input widgets text
@@ -571,7 +571,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		# the linked entity is. (Should move this to app)
 		all_steps_hack = gui.combo_step.data
 
-		if not creating_new2:
+		creating_new_note = self.STATE=='create_new'
+		self.set_create_note_mode('read_note')
+		if not creating_new_note:
 			# Update existing note
 			data['id'] = self._note_values['id']
 
@@ -725,9 +727,12 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			self.log.debug('saveReply callback')
 			self.gui.add_reply_textedit.setText('')
 			self.DADDY.set_focus_to_grid()
+			self.set_create_note_mode('read_note')
+
+			# Scroll to bottom to ensure that new reply box is visible. This is
+			# annoying when widget already IS visible, so should improve this
 			scroll = self.gui._scrollArea.verticalScrollBar()
 			scroll.setSliderPosition(scroll.maximum())
-			self.set_create_note_mode('read_note')
 
 		self.set_create_note_mode('read_note')
 		self.NoteApp.save_reply(current_node_id,
