@@ -839,57 +839,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.set_create_note_mode(False, 'cancel_add_reply')
 		self.DADDY.GRID.view2().setFocus()
 
-
-	def send_reply_mail(self, reply_text, reply_id):
-		self.log.info('')
-		import qshot.entities.user.find as find_user
-		users = dict((usr['shortname'], usr)
-				     for usr in find_user.CachedQueries().users)
-		note_author = users.get(self._note_values['author'])
-		if not note_author:
-			return
-		note_author_mail = 'jojurgens@gmail.com'
-
-		SUBJECT = '%s repli2ed to note on %s %s - %s' % (qshot.LoggedInUser.name.capitalize(),
-				                                         self._note_values['linked_entity_type'],
-				                                         self._note_values['link_code'],
-				                                         self._note_values['subject'])
-
-		data = self._note_values.copy()
-		data.update({
-			'reply_text': reply_text,
-			'reply_id': reply_id})
-
-		BODY = u"""
-			{reply_text}<br>
-			<br>
-			<hr>
-			<br>
-			<h3>Original Note:</h3>
-			{subject}<br>
-			{author}, {created_at}<br>
-			<br>
-			<br>
-			{content}
-			<hr>
-			<font color=grey><i>Don't delete this line when replying:<br>
-			note.id:{id},reply.id:{reply_id}</i></font>
-
-			""".format(**data)
-
-		mail = {
-			'recipient':  note_author_mail,
-			'author':     qshot.LoggedInUser.name.capitalize(),
-			#'attachments': attachments,
-			'subject':    SUBJECT,
-			'text':       BODY,
-			'data':       BODY
-		}
-		from qshot.apps.bug_report.bug_report_scratch import SendMailThread
-		self.send_mail_thread = SendMailThread(self, **mail)
-		self.send_mail_thread.start()
-
-
 	def __attachments(): pass
 
 	def _load_images(self, note):

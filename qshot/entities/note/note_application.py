@@ -353,6 +353,59 @@ class NoteApplication(_qshot_core.Application):
 		return note
 
 
+def __send_reply_mail(note, reply_text, reply_id, widget=None):
+	self.log.info('')
+	import qshot.entities.user.find as find_user
+	users = dict((usr['shortname'], usr)
+                 for usr in find_user.CachedQueries().users)
+	note_author = users.get(note['author'])
+	if not note_author:
+		return
+	note_author_mail = 'jojurgens@gmail.com'
+
+	SUBJECT = '%s repli2ed to note on %s %s - %s' % (qshot.LoggedInUser.name.capitalize(),
+                                                     note['linked_entity_type'],
+                                                     note['link_code'],
+                                                     note['subject'])
+	self
+	data = note.copy()
+	data.update({
+        'reply_text': reply_text,
+        'reply_id': reply_id})
+
+	BODY = u"""
+        {reply_text}<br>
+        <br>
+        <hr>
+        <br>
+        <h3>Original Note:</h3>
+        {subject}<br>
+        {author}, {created_at}<br>
+        <br>
+        <br>
+        {content}
+        <hr>
+        <font color=grey><i>Don't delete this line when replying:<br>
+        note.id:{id},reply.id:{reply_id}</i></font>
+
+        """.format(**data)
+
+	mail = {
+        'recipient':  note_author_mail,
+        'author':     qshot.LoggedInUser.name.capitalize(),
+        #'attachments': attachments,
+        'subject':    SUBJECT,
+        'text':       BODY,
+        'data':       BODY
+    }
+	if widget:
+		from qshot.apps.bug_report.bug_report_scratch import SendMailThread
+		self.send_mail_thread = SendMailThread(self, **mail)
+		self.send_mail_thread.start()
+	else:
+		raise Exception('reply mail')
+
+
 
 
 class NoteGuiApp(NoteApplication):
