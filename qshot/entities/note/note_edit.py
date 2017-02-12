@@ -162,7 +162,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		gui = self.gui
 		gui.button_save_edited_note.clicked.connect(
 		    lambda *x: self.save_note(set_focus_to_grid=True))
-		gui.button_save_new_note.clicked.connect(  lambda *x: self.save_note(creating_new=True))
+		gui.button_save_new_note.clicked.connect(  lambda *x: self.save_note())
 		gui.button_cancel_edit_note.clicked.connect(lambda *x: self.cancelWriting())
 		gui.button_cancel.clicked.connect(lambda *x: self.cancelWriting())
 		gui.button_reply_save.clicked[bool].connect(lambda: self.saveReply())
@@ -571,8 +571,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		# the linked entity is. (Should move this to app)
 		all_steps_hack = gui.combo_step.data
 
-		creating_new_note = self.STATE=='create_new'
-		self.set_create_note_mode('read_note')
+		creating_new_note = self.STATE=='create_note'
 		if not creating_new_note:
 			# Update existing note
 			data['id'] = self._note_values['id']
@@ -591,6 +590,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 			self.log.debug('Call NoteApp.save - editing existing note')
 
+			self.set_create_note_mode('read_note')
 			note = self.NoteApp.SAVE(**data)
 
 		else:
@@ -616,7 +616,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				data['type'] = 'todo'
 
 			self.log.debug('Call NoteApp.save - creating new note')
-			note = self.NoteApp.save(auto_create_tasks=True,
+			self.set_create_note_mode('read_note')
+			note = self.NoteApp.SAVE(auto_create_tasks=True,
 						             all_steps_hack=all_steps_hack, **data)
 
 # Dec 2, 2015
@@ -1009,3 +1010,5 @@ def _debugWidget(parent, app):
 
 	lay.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 		                          QtGui.QSizePolicy.Minimum))
+
+	lay.addWidget(parent.gui.combo_state)

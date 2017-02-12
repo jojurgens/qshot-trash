@@ -5,16 +5,31 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 NULL = qshot.NULL
 
-def APP_save(self, id=None, link_type=NULL, link_ids=None,
-	         subject=NULL, content=NULL, status=NULL, step=NULL,
-	         type=NULL, author=NULL, save_reply=False,
-	         auto_create_tasks = True, all_steps_hack=None,
-             callback = None, refresh_context=True, caller=''):
+def APP_save(self,
+             id = None,
+             link_type = NULL,
+             link_ids = None,
+	         subject = NULL,
+             content = NULL,
+             status = NULL,
+             step = NULL,
+	         type = NULL,
+             author = NULL,
+             save_reply = False,
+	         auto_create_tasks  =  True,
+             all_steps_hack = None,
+             callback  =  None,
+             refresh_context = True,
+             caller = ''):
 	if caller:
 		caller = " - caller: '%s'"
-	save_what = 'reply' if save_reply else 'note'
-	self.log.debug(u'App save %s on note: %i%s' % (save_what, id,caller))
-	del(caller, save_what)
+
+	if save_reply:
+		self.log.debug(u'App save reply on note: %i%s' % (id,caller))
+	elif id:
+		self.log.debug(u'App save note: %i %s' %  (id,caller))
+	else:
+		self.log.debug(u'App save new note%s' % caller)
 
 	import qshot # stupid Python
 	from qshot.sql.model import Reply, Note
@@ -38,14 +53,17 @@ def APP_save(self, id=None, link_type=NULL, link_ids=None,
 	else:
 		creating_new = id is None
 		loc = locals()
-		args = dict((x, loc[x]) for x in loc
-			        if x not in ('creating_new','self', 'id', 'link_type', 'all_steps_hack', 'loc',
-			                     'link_ids', 'auto_create_tasks', '_strip_step_from_subject'))
+##		args = dict((x, loc[x]) for x in loc
+##			        if x not in ('creating_new','self', 'id', 'link_type', 'all_steps_hack',
+##		                         'loc', 'SAVED_ENTITY', 'refresh_context', 'caller', 'link_ids',
+##		                         'auto_create_tasks', '_strip_step_from_subject'))
+		args = locals().copy()
 		if link_ids: # If given link_ids create a new note
 			args[link_type.lower()+'s'] = link_ids
-			args['subject'] = _strip_step_from_subject(args['subject'], all_steps_hack)
+			args['subject'] = _strip_step_from_subject(self, args['subject'],
+			                                           all_steps_hack)
 
-			SAVED_ENTITY = api_note.create_note(auto_create_tasks=auto_create_tasks, **args)
+			SAVED_ENTITY = api_note.create_note(**args)
 			self.log.debug('api created note')
 		else:
 			SAVED_ENTITY = Note.find_one(Note.id==id)
@@ -68,12 +86,15 @@ def APP_save(self, id=None, link_type=NULL, link_ids=None,
 	return SAVED_ENTITY
 
 
-def _strip_step_from_subject(subject, steps):
-	firstword, step = self._get_step_from_text(subject, all_steps_hack)
-	if step:
-		if subject.lower().startswith(firstword+':'):
-			subject = subject[len(firstword)+1:].strip()
-	return subject
+def _strip_step_from_subject(self, subject, steps):
+	try:
+		firstword, step = self._get_step_from_text(subject, steps)
+		if step:
+			if subject.lower().startswith(firstword+':'):
+				subject = subject[len(firstword)+1:].strip()
+		return subject
+	except:
+		return subject
 
 def set_step(self, note, step):
 	self.log.debug('Set step: %s' % step)

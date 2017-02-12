@@ -326,7 +326,6 @@ class NoteWidget(note_widgets._NoteWidget):
 
 ##		self.edit_area = self.box = self._build_editbox()
 		self._build_editbox()
-		splitterTopLayout.addWidget(self.form._form.gui.combo_state)
 
 		self.widgets['edit_area'] = self.edit_area
 

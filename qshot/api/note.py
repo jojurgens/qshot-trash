@@ -37,7 +37,8 @@ def create_note(
         ticket         = False,
 
         auto_create_tasks = False, # project, shot, asset, task
-        commit = True):
+        commit = True,
+        **swallow):
 	'''
 	:param str subject: Required.
 	:param str content:
