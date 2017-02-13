@@ -97,7 +97,7 @@ class ShotStatus(object):
 				step_entry = RESULT['tasks_by_step'][step]
 				step_entry['_STEP'] = step
 				step_entry['_step_shots'].append(data['entity'])
-				step_entry['step_frames'] += data['entity']['cut_duration']
+				step_entry['step_frames1'] += data['entity']['cut_duration']
 				RESULT['total_frames'] += data['entity']['cut_duration']
 
 				status = task['status']
@@ -129,7 +129,7 @@ class ShotStatus(object):
 		RESULT['total_frames'] = RESULT['total_frames'] / 11
 		assert RESULT['total_frames'] == TOTAL_FRAMES
 
-		# The total_frames calculation broke when we omited steps we dont want
+		# The total_frames calculation broke when we ommited steps we dont want
 		# Deal with later
 		del(self.tasks_by_step['animatic'], self.tasks_by_step['editorial'])
 
@@ -144,10 +144,11 @@ class ShotStatus(object):
 
 		sum_per_step_status = dict((x[4:],{}) for x in self._make_dict('sum').keys())
 		for step, step_entry in RESULT['tasks_by_step'].items():
-			assert step_entry['step_frames'] == total_frames, "total_frames"
+			assert step_entry['step_frames1'] == total_frames, "total_frames"
+
 			for status, status_entry in step_entry['tasks_by_status'].items():
 				# bid/adjust/worked is stored by sequence, with one number
-				# for each sho. This must be combined into a single value, since
+				# for each shot. This must be combined into a single value, since
 				# we're calculating on a per seq basis. In the future, we'll
 				# do somethimg smarter
 				self._set_status_numbers_per_seq(status_entry)
@@ -159,8 +160,15 @@ class ShotStatus(object):
 						status_entry['status_'+k] += seqnumbers['total_values']['seq_'+k]
 
 				# Make list of shortened seqnames
-				status_entry['_seqnames'] =  sorted(status_entry['_status_sequences'].keys())
-				status_entry['_seqnames_short'] =  map(shorten_seqname, status_entry['_seqnames'])
+				status_entry['_status_seqnames']       =  sorted(status_entry['_status_sequences'].keys())
+				status_entry['_status_seqnames_short'] =  map(shorten_seqname, status_entry['_status_seqnames'])
+				status_entry['_status_shotcount']      =  len(status_entry['_status_shots'])
+
+				# Add status values to step entry. This will give us the total values per step
+				step_entry['_step_shotcount']  += status_entry['_status_shotcount']
+				step_entry['step_bid_days']    += status_entry['status_bid_days']
+				step_entry['step_days_adjust'] += status_entry['status_days_adjust']
+				step_entry['step_frames2']    += status_entry['status_frames']
 
 ##			step_entry[status+'2'] = StatusEntry(status_entry)
 ##			RESULT['tasks_by_step'][step] = StepEntry(step_entry)
@@ -210,7 +218,9 @@ class ShotStatus(object):
 		dct = {
 	           '_' + prefix + '_shots': [],
 	           '_' + prefix + '_sequences': {},
-	           prefix + '_frames': 0,
+	           '_' + prefix + '_seqnames': [],
+	           '_' + prefix + '_seqnames_short': [],
+	            '_' + prefix + '_shotcount': 0,
 	           prefix + '_bid_days': 0,
 	           prefix + '_days_adjust': 0,
 	           prefix + '_worked': 0,
@@ -218,10 +228,14 @@ class ShotStatus(object):
 	           prefix + '_percent_bid': 0,
 	           prefix + '_percent_worked': 0,
 	           prefix + '_percent_frames': 0,}
+
 		if prefix=='step':
 			dct['tasks_by_status'] = {}
+			dct['step_frames1'] = 0
+			dct['step_frames2'] = 0
 		else:
 			dct['tasks'] = []
+			dct['status_frames'] = 0
 		return dct
 
 ##	def _make_placeholder(self, step, entity):
@@ -506,22 +520,50 @@ if False:
 
 
 if __name__=='__main__':
+	import qshot.lib.prettytable
+
+	table = qshot.lib.prettytable.PrettyTable(
+	    ['step','status','shot_count','frames','bid','adjust','worked'])
+	for h in table._field_names:
+		table.align[h] = 'r'
+
 	piss = ShotStatus('elias')
 	print 'piss'
-	statuses = [x.code for x in get_statuses('Shot', 'elias')]
-
+	project_statuses = [x.code for x in get_statuses('Task', 'elias')]
+	rows = []
 	for step in piss._steps:
+		if step not in ('anim','light','render'):
+			continue
 		stepdata = piss['tasks_by_step'].get(step)
 		if stepdata:
-			for status in statuses:
+			for status in project_statuses:
 				if status in stepdata['tasks_by_status']:
 					statusdata = stepdata['tasks_by_status'][status]
-					print ('{step:>10} / {status:<5} / frames: {frames:>6}'
-					       '  bid: {bid:>4}  adjust: {adjust:>4} '
-						   ' worked: {worked:>4}').format(step=step, status=status,
-					                                   frames = statusdata['status_frames'],
-					                                   bid = round(statusdata['status_bid_days'],2),
-					                                   adjust = round(statusdata['status_days_adjust'],2),
-					                                   worked = round(statusdata['status_worked'],2))
-		print
+					#print ('{step:>10} / {status:<5} / frames: {frames:>6}'
+					#       '  bid: {bid:>4}  adjust: {adjust:>4} '
+					#	   ' worked: {worked:>4}').format(step=step, status=status,
+					#                                   frames = statusdata['status_frames'],
+					#                                   bid = round(statusdata['status_bid_days'],2),
+					#                                   adjust = round(statusdata['status_days_adjust'],2),
+					#                                   worked = round(statusdata['status_worked'],2))
+					table.add_row([step, status,
+					               statusdata['_status_shotcount'],
+					               statusdata['status_frames'],
+					               round(statusdata['status_bid_days'],2),
+					               round(statusdata['status_days_adjust'],2),
+					               round(statusdata['status_worked'],2)])
+				else:
+					print 'status no',status
+			table.add_row(['', '',
+		                   stepdata['_step_shotcount'],
+		                   stepdata['step_frames1'],
+		                   round(stepdata['step_bid_days'],2),
+		                   round(stepdata['step_days_adjust'],2),
+		                   round(stepdata['step_worked'],2)])
+			table.add_row(['', '', stepdata['step_frames1'],'','','',''])
+			table.add_row(['','','','','','',''])
+	print table
 
+	print 62 + 2 + 90 + 4 + 6
+
+	print (31 + 1 + 45 + 2 + 3) * 2
