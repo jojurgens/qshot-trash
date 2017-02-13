@@ -193,11 +193,21 @@ class ViewMenu(BaseMenu):
 						           lambda x: self.emit_signal('setGrouping',
 						                                      clicked_column_name))
 
-			if self.VIEW.CONTROLLER.savedSettings.grouping():
+			savedSettings = self.VIEW.CONTROLLER.savedSettings
+			if savedSettings.grouping():
 				makeAction(self, 'Turn off Grouping', lambda: self.sig_setGroupingOff.emit())
 				makeAction(self, 'Expand All',        lambda: self.sig_expandGroups.emit())
 				makeAction(self, 'Collapse All',      lambda: self.sig_collapseGroups.emit())
 
+			def toggleAutoCollapse():
+				savedSettings.autoCollapseGroups = not savedSettings.autoCollapseGroups
+				if savedSettings.autoCollapseGroups:
+					self.VIEW.collapseAll()
+
+			makeAction(self, 'Auto Collapse Groups',
+		               toggleAutoCollapse,
+		               checkable = True,
+		               checked = savedSettings.autoCollapseGroups)
 			self.addSeparator()
 
 		self.addSeparator()

@@ -72,6 +72,7 @@ class GroupingMixin(object):
 		self.setRootIsDecorated(True)
 		self.setUniformRowHeights(False)
 		self.setIndentation(12)
+
 		#self.CONTROLLER.updateView(groupBy=columnName)
 
 ##		if refreshModel:
