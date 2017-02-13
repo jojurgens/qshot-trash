@@ -521,7 +521,8 @@ if False:
 
 if __name__=='__main__':
 	import qshot.lib.prettytable
-
+	statuses = dict((x.code, x.name) for x in get_statuses('Task','elias'))
+	print statuses
 	table = qshot.lib.prettytable.PrettyTable(
 	    ['step','status','shot_count','frames','bid','adjust','worked'])
 	for h in table._field_names:
@@ -546,7 +547,7 @@ if __name__=='__main__':
 					#                                   bid = round(statusdata['status_bid_days'],2),
 					#                                   adjust = round(statusdata['status_days_adjust'],2),
 					#                                   worked = round(statusdata['status_worked'],2))
-					table.add_row([step, status,
+					table.add_row([step, statuses[status],
 					               statusdata['_status_shotcount'],
 					               statusdata['status_frames'],
 					               round(statusdata['status_bid_days'],2),
