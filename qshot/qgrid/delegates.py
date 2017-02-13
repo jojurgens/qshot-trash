@@ -916,6 +916,10 @@ class ProgressBarDelegate(BaseDelegate):
 	def paint(self, painter, option, index, data=None):
 		data = data or index.internalPointer().itemData[index.column()]
 		value = data['value']
+		if value=='':
+			value = data['value'] = 0
+		elif isinstance(value, basestring):
+			value = data['value'] = int(value)
 
 		r = option.rect
 
