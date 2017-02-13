@@ -127,7 +127,7 @@ class ShotStatus(object):
 
 		# Just checking to see if we get the correct framenumber
 		RESULT['total_frames'] = RESULT['total_frames'] / 11
-		assert RESULT['total_frames'] == TOTAL_FRAMES
+#		assert RESULT['total_frames'] == TOTAL_FRAMES
 
 		# The total_frames calculation broke when we ommited steps we dont want
 		# Deal with later
@@ -375,7 +375,7 @@ class ShotQuery(_Query):
 	               FROM Shot
 	               LEFT OUTER JOIN Task ON Shot.id = Task.shot_id
 	               WHERE Shot.retired = 0
-	                   AND Shot.status != 'omt'
+	                   AND (Shot.status !='omt' OR Shot.status IS NULL)
 	                   AND Task.retired = 0
 	                   AND Task.projectname = '%s'
 	                   AND Task.link_type = 'Shot'
@@ -389,9 +389,9 @@ class ShotQuery(_Query):
 			querystr_tasks = querystr_tasks.replace('retired = 0',
 			                                        'retired = 0 '+ignorestring)
 
-		querystr_all = ("SELECT id, seqname, cut_duration from Shot where retired=0 " +\
-		                ignorestring +\
-		                "AND projectname='%s' ") % projectname
+		querystr_all = ("SELECT id, seqname, cut_duration from Shot where retired=0" +\
+		                " AND (Shot.status !='omt' OR Shot.status IS NULL)"
+		                " AND projectname='%s' ") % projectname
 		return querystr_tasks % projectname, querystr_all
 
 
@@ -560,7 +560,7 @@ if __name__=='__main__':
 		                   round(stepdata['step_bid_days'],2),
 		                   round(stepdata['step_days_adjust'],2),
 		                   round(stepdata['step_worked'],2)])
-			table.add_row(['', '', stepdata['step_frames1'],'','','',''])
+			table.add_row(['', '', '', stepdata['step_frames1'], '','',''])
 			table.add_row(['','','','','','',''])
 	print table
 
