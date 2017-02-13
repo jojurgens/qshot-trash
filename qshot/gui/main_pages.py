@@ -30,7 +30,7 @@ from qshot.config import default_projects
 
 SPLASH.showMessage('qshot.gui.pages.entity_page')
 import qshot.gui.pages.entity_page
-
+STUPID_WEBKIT_SHITHACK = False
 
 
 class PageManager(QtGui.QWidget):
@@ -139,10 +139,26 @@ class PageManager(QtGui.QWidget):
 			    self.add_entity_page(etype, project=project,
 			                         select_initial_entity=select_initial_entity)
 
-		try:
-			self.stackedLayout.addWidget(page.widget)
-		except:
-			self.stackedLayout.addWidget(page)
+		if STUPID_WEBKIT_SHITHACK and etype=='MyTasks' and not page.isSubTab():
+			tabWidget = QtGui.QTabWidget(self.widget)
+			tabWidget.setTabPosition(QtGui.QTabWidget.West)
+			tabWidget.addTab(page.widget, 'Task List')
+
+			from qshot.qt import QtWebKit
+			self.taskWebWidget =  QtWebKit.QWebView(tabWidget)
+			#self.taskWebWidget.setUrl(
+			#    QtCore.QUrl('http://examples.sencha.com/extjs/6.0.2/examples/kitchensink/'))
+			self.taskWebWidget.setUrl(QtCore.QUrl('http://10.1.1.70:1234'))
+			tabWidget.addTab(self.taskWebWidget, 'Pivot Table')
+
+			self.stackedLayout.addWidget(tabWidget)
+			self._TASK_TABWIDGET_HACK = tabWidget
+
+		else:
+			try:
+				self.stackedLayout.addWidget(page.widget)
+			except:
+				self.stackedLayout.addWidget(page)
 
 		if etype=='Help':
 			return page
@@ -365,6 +381,8 @@ class PageManager(QtGui.QWidget):
 			self.stackedLayout.setCurrentWidget(page)
 			headerWidget.setActive(True)
 			return page
+		elif STUPID_WEBKIT_SHITHACK and page_type=='MyTasks':
+			self.stackedLayout.setCurrentWidget(self._TASK_TABWIDGET_HACK)
 		else:
 			self.stackedLayout.setCurrentWidget(page.widget)
 

@@ -88,12 +88,9 @@ class StatusGrid(Controller):
 		step_config = config_tasks.STEPS3[self._entity_type]
 		status_config = dict((st.code, st) \
 		                     for st in config_tasks.get_statuses('Task', '',  ''))
-		#self._source_data = data
 
 		import random
 		grid_data = []
-
-		#status_icons = qicons2.StatusIcons()
 
 		for step, statuses in data['data'].items():
 			for status, entry in statuses.items():
@@ -104,12 +101,14 @@ class StatusGrid(Controller):
 				else:
 					seqs = ['']
 
-				# ge the code for shots. The `code` column is hidden, and is only
-				# used for sorting, since Qshot is stupid
 				code = APP.READER_getShotRowCode(status, step, status_config, step_config)
 
 				row_data = {
-				    'code': code,
+				    # The `code` value is {step.weight}_{status.weight} - eg 12_02, 07_11
+				    # this is just a cheap hack to ensure correct sorting, since Qshot is
+				    # stupid and always defaults to sorting by the code value
+				    'code': APP.READER_getShotRowCode(status, step, status_config, step_config),
+
 				    'step': step,
 				    'status': status,
 				    'entities': len(entry['entities']),
@@ -171,6 +170,11 @@ class ToolBar(QtGui.QWidget):
 
 		fc_layout = self._build_ignore_combo()
 		self.toolBarLayout.addLayout(fc_layout)
+
+		reloadGridButton = qwidgets.FlatHoverButt2(self, icon=qicons2.actions.reload.QIcon,
+		                                           fixedSize=(20,20),
+		                                           clicked=self.requestReload)
+		self.toolBarLayout.addWidget(reloadGridButton)
 
 
 	def _build_ignore_combo(self, ignore_asset_types=False):
@@ -240,13 +244,16 @@ class StatusWidget(QtGui.QWidget):
 	def showEvent(self, event):
 		super(StatusWidget, self).showEvent(event)
 		if not self._built:
-			self.parent().setCursor(Qt.BusyCursor)
-			ignore = APP.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
-			self.data = APP.shotcount(self._entity_type, self._projectname, ignore=ignore)
-			#self.setWindowTitle('Task Status - %s %ss' % (self._projectname.capitalize(), self._entity_type))
-			self.setupUi()
-			self._built = True
-			self.parent().setCursor(Qt.ArrowCursor)
+			self.build()
+
+	def build(self):
+		self.parent().setCursor(Qt.BusyCursor)
+		ignore = APP.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
+		self.data = APP.shotcount(self._entity_type, self._projectname, ignore=ignore)
+		#self.setWindowTitle('Task Status - %s %ss' % (self._projectname.capitalize(), self._entity_type))
+		self.setupUi()
+		self._built = True
+		self.parent().setCursor(Qt.ArrowCursor)
 
 
 	def setupUi(self, *x):
@@ -269,17 +276,24 @@ class StatusWidget(QtGui.QWidget):
 			fc_layout = self._build_assume_length(x)
 			label_hbox.addLayout(fc_layout)
 
-		self.label_shots = QtGui.QLabel()
-		self.label_shots.setMinimumWidth(60)
+		self.label_shots = qwidgets.Label(self, objectName='label_shots',
+		                                  minimumWidth=60,
+		                                  styleSheet = 'color:lightBlue',
+		                                  parentLayout = label_hbox,
+		                                  tooltip='label_shots')
 		self.label_shots.setAlignment(QtCore.Qt.AlignRight)
-		self.label_frames = QtGui.QLabel()
 
-		label_hbox.addWidget(self.label_shots)
-		label_hbox.addWidget(self.label_frames)
+		self.label_frames = qwidgets.Label(self, objectName='label_frames',
+		                                   parentLayout = label_hbox,
+		                                   styleSheet = 'color:red',
+		                                   tooltip='label_frames')
 		_addSpacer(label_hbox)
 
-		self.total_count = QtGui.QLabel('pikken')
-		label_hbox.addWidget(self.total_count)
+
+		self.label_totalCount = qwidgets.Label(self, objectName='label_totalCount',
+		                                       parentLayout = label_hbox,
+		                                       styleSheet = 'color:yellow',
+		                                       tooltip='label_totalCount')
 		self._update_total_count()
 
 		if SHOW_TEXT:
@@ -303,7 +317,9 @@ class StatusWidget(QtGui.QWidget):
 		                       self._entity_type,
 		                       self._projectname,
 		                       ('StatusWidget', '%s/%s' % (self._entity_type, self._projectname)))
+		self._setDefaultGrouping()
 
+	def _setDefaultGrouping(self):
 		if GROUPING:
 			self.grid.setGroupingNEW('step', caller='StatusWidget')
 			for index in self.grid.VIEW.getIndexes():
@@ -353,25 +369,26 @@ class StatusWidget(QtGui.QWidget):
 
 		self._update_total_count()
 		self.grid.refresh(self.data)
+		self._setDefaultGrouping()
 
 		print 'grid refresh', round(time.time()-tm, 3)
 		self.setCursor(Qt.ArrowCursor)
 
 
 	def _update_total_count(self):
-		if self.data['total_frames'] not in (None, ''):
-			duration = time_pretty(self.data['total_frames'])
+		if self.data.total_framefuckers not in (None, ''):
+			duration = time_pretty(self.data.total_framefuckers)
 		else:
 			duration = '(unknown)'
 		self.data['duration'] = duration
 
 		if self._entity_type=='Shot':
-			self.total_count.setText(
-			    'Total: %(total_shots)s shots/%(total_frames)s frames (%(duration)s)'\
+			self.label_totalCount.setText(
+			    'Total: %(total_shotfuckers)s shots/%(total_framefuckers)s frames (%(duration)s)'\
 			    % self.data)
 		else:
-			self.total_count.setText(
-			    'Total: %(total_shots)s assets' % self.data)
+			self.label_totalCount.setText(
+			    'Total: %(total_shotfuckers)s assets' % self.data)
 
 
 	#def onShow(self):
@@ -606,6 +623,9 @@ class StatusWindow(MainWindow):
 		self.restoreSettings()
 		self._windowShown.emit()
 		super(StatusWindow, self).showEvent(event)
+
+	def _buildCurrentTab(self):
+		self
 
 
 

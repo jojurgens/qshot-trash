@@ -476,6 +476,9 @@ class LoggedInUser(object):
 	if _USERNAME=='williamashurst':
 		_USERNAME = 'will'
 
+	if _USERNAME=='alexander.edvard':
+		_USERNAME = 'edvard'
+
 	elif _USERNAME.lower()=='qvisteninstall':
 		_USERNAME = 'kristin'
 

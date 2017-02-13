@@ -67,7 +67,7 @@ def submit_denoise(take, paths, exposure=1, default_args=None, five_k=False):
 			    ##'prototype':      rconfig.prototype['nuke'],
 			    ##'priority':       rconfig.priorities['nuke_denoise'],
 			    ##'groups':         'nuke',
-			    ##'hostorder':      '+host.cores.avail1',
+			    'hostorder':        '+host.comprank',
 			    ##'reservations':   rconfig.reservations['nuke'],
 		        'package': {
 			        'executable':     nuke_exe,
@@ -164,9 +164,10 @@ def submit_qshot(projectname, take_name, step='denoise',
                  parent_jobs=None):
 	uuid = UUID
 
-	cmdline = (r"c:\qvisten_pipeline\qshot_64\qshot\sm\footage\scan_footage.py "
-	           'denoise {projectname} x {take_name} {uuid}/{parent_jobs}').format(**locals())
-	jobname = str('hakke: denoise %s_x%s (qshot, %s)' % (take_name, exposure, USERNAME))
+	cmdline = ('"%s"' % qshot.PYTHON +\
+	           r' "c:\qvisten_pipeline\qshot_64\qshot\sm\footage\scan_footage.py"' +\
+	           " denoise {projectname} x {take_name} {uuid}/{parent_jobs}").format(**locals())
+	jobname = str('solan3: denoise %s_x%s (qshot, %s)' % (take_name, exposure, USERNAME))
 
 	args = {
 	    'name':      jobname,

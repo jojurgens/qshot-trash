@@ -71,7 +71,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 					       self.purge,
 					       qicons2.actions.kill,
 					       tooltip = qhelp.purge_shot,
-					        enabled=qshot.LOCATION!='external')
+				           enabled=qshot.LOCATION!='external')
 
 			makeAction(editMenu, "Delete Shot",
 				       self.retire,
