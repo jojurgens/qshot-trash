@@ -152,21 +152,22 @@ class _FilmStripMixin(BaseDelegate):
 
 				# model.layoutChanged emits may be swallowed if Qt is busy processing
 				# thumbnails, so keep banging the model
-				emitDataChanged(index)
-				QtCore.QTimer.singleShot(250, lambda: emitDataChanged(index))
+				emit = self.emitDataChanged
+				emit(index)
+				QtCore.QTimer.singleShot(250, lambda: emit(index))
 				if QtGui.QApplication.instance().mouseButtons() == Qt.LeftButton:
-					QtCore.QTimer.singleShot(500, lambda: emitDataChanged(index))
-					QtCore.QTimer.singleShot(1000, lambda: emitDataChanged(index))
+					QtCore.QTimer.singleShot(500, lambda: emit(index))
+					QtCore.QTimer.singleShot(1000, lambda: emit(index))
 				else:
-					QtCore.QTimer.singleShot(250, lambda: emitDataChanged(index))
-					QtCore.QTimer.singleShot(500, lambda: emitDataChanged(index))
-					#QtCore.QTimer.singleShot(750, lambda: emitDataChanged(index))
-					QtCore.QTimer.singleShot(1000, lambda: emitDataChanged(index))
-					#QtCore.QTimer.singleShot(1250, lambda: emitDataChanged(index))
-					QtCore.QTimer.singleShot(1500, lambda: emitDataChanged(index))
-					QtCore.QTimer.singleShot(2000, lambda: emitDataChanged(index))
-					QtCore.QTimer.singleShot(3000, lambda: emitDataChanged(index))
-					QtCore.QTimer.singleShot(5000, lambda: emitDataChanged(index))
+					QtCore.QTimer.singleShot(250, lambda: emit(index))
+					QtCore.QTimer.singleShot(500, lambda: emit(index))
+					#QtCore.QTimer.singleShot(750, lambda: emit(index))
+					QtCore.QTimer.singleShot(1000, lambda: emit(index))
+					#QtCore.QTimer.singleShot(1250, lambda: emit(index))
+					QtCore.QTimer.singleShot(1500, lambda: emit(index))
+					QtCore.QTimer.singleShot(2000, lambda: emit(index))
+					QtCore.QTimer.singleShot(3000, lambda: emit(index))
+					QtCore.QTimer.singleShot(5000, lambda: emit(index))
 			else:
 				self.qt5_emit.emit(index)
 

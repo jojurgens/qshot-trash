@@ -7,6 +7,7 @@ import qshot.gui.tagEditor2 as tagEditor2
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.entities.task.page.task_summary as task_summary
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
+import qshot.gui.columns.entity_columns as entity_columns
 import qshot.gui.columns.path_columns as path_columns
 from qshot.configg.gui import COLORS
 
@@ -94,9 +95,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('id',            '',          'id',       False, {'hidden': True}),
 			('projectname',   'Project',   'str',      False, {'wordwrap': True, 'hidden': projectname != 'All'}),
 
-			('code',          'Name',       'str',      True,  {'cellClass': AssetCell,
-		                                                        'html':False,
-		                                                        'wordwrap': True}),
+			#('code',          'Name',       'str',      True,  {'cellClass': AssetCell,
+		    #                                                    'html':False,
+		    #                                                    'wordwrap': True}),
+		    entity_columns.AssetCodeColumn(),
 			('shortname',     'Short Name', 'str',      True,  {'hidden':not SM}),
 		    #                                                    'cellDelegateClass': EntityCodeDelegate}),
 		    icon_columns.StatusColumn(gridConfig=gridConfig,
@@ -171,7 +173,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		columns.extend([
 			('path_root',     'Root Folder', 'str',        True,  {'wordwrap': True,
 		                                                           'html':True,
-		                                                           'cellContextMenu': path_column.AssetPathMenu,
+		                                                           'cellContextMenu': path_columns.AssetPathMenu,
 		                                                           'cellClass': path_columns.AssetPathCell}),
 
 			('path_ref',      'Master File', 'str',        True,  {'wordwrap': True,
