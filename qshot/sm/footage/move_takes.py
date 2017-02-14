@@ -46,6 +46,9 @@ def move(projectname, seqname, shotname):
 	/NP - Dont show detailed progress
 	"""
 ##	move = '/M'
+	if not Path(local_dir).exists():
+		raise OSError('Local shoot folder dopes not exist')
+
 	command = 'Robocopy  "{local_dir}" "{servr_dir}" /E /R:0 /W:10 /NP'\
 	    .format(local_dir = local_dir,
 	            servr_dir = servr_paths['scene_dir'])
@@ -53,13 +56,18 @@ def move(projectname, seqname, shotname):
 	process = subprocess.Popen(command, shell=True)
 	print process.communicate()
 
+	if not Path(servr_paths['scene_dir']).exists():
+		raise OSError('Server folder does not exist')
+
 	if not dirs_equal(local_dir, servr_paths['scene_dir']):
 		raise OSError('Source and target folders are different')
+	print 'Source and target folders are equal. Im so fucking happy now\n'
 
 ##	takes_in_localdir = get_takes_in_dir(local_dir)
 ##	if len(shot_takes) != len(takes_in_localdir):
 ##		shot
 	for take in shot_takes:
+		print 'Update take', take
 		take.moved = True
 ##		take_length_on_disk = take.length_real
 ##		take_length_on_disk = take.length_xsheet
@@ -105,7 +113,7 @@ def submit_move_job(projectname, shotname):
 		        'prototype': 'pyCmdrange',
 	            'qshot':     qshot.__detailed_version__,
 	            'submitted_from': this_file + ' (03jkd02)',
-	            'regex_errors': 'Error*',
+	            'regex_errors': 'OSError*',
 	            },
 
 		}
