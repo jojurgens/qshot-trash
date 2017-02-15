@@ -195,46 +195,6 @@ class SideBar(sidebar.SideBar):
 		return epl.getSidebarFilters(self, caller)
 
 
-
-# 2.6.5
-"""
-
-
-	if CONFIG.CHECKABLE_TAGCOMBO:
-		def _getTAGS_clearableComboFilters(self, widget):
-			from qshot.qt.qthelpers import getValue
-
-			values = {}
-			k = 'tagstr'
-			if 1:#for k in [x[0] for x in self.entries()]:
-				#widget = getattr(self, 'f_'+k)
-				operator = 'is'
-				if hasattr(widget, 'operator'):
-					operator = widget.operator
-				else:
-					operator = 'is'
-				value = widget.getValue()
-				if not value:
-					return []
-				value = [x.code for x in value]
-	##			# hugo 2.5.3
-	##			if isinstance(value, list) \
-	##			   and all([isinstance(v, filterwidgets.Bobby) for v in value]):
-	##				value = [v.code for v in value]
-				if value=='yes':
-					value = True
-				elif value == 'no':
-					value = False
-				values[k] = [operator, value]
-
-			entries = []
-			url = []
-
-			for k, (operator, value) in values.items():
-				if value not in ('',None):
-					entries.append([k, operator, value])
-			return entries[0] # bug hack boom
-"""
 class _Box_Knutsen(sidebar_box2.Box_FilterRows):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar._Box_Knutsen')
 	what = 'Knutsen TAGS'
@@ -358,10 +318,8 @@ class _Box_SmShotData(sidebar_box2.Box_FilterRows):
 		# Misc search combos
 		super(_Box_SmShotData, self).build()
 
-	# 2.6.5
-	"""
-
 	def entries(self):
+		"""Config for what combos to show in box"""
 		if self._projectname=='elias':
 			entries =  [
 				['sm_puppet',      'Chars',       ['contains','not_contains'],     self.dconfig.PUPPETS2, True]]
@@ -377,8 +335,8 @@ class _Box_SmShotData(sidebar_box2.Box_FilterRows):
 				['time_of_day',    'Time of Day', ['is','is_not'],                 self.dconfig.TIME_OF_DAY, False],
 			]
 			#['time_of_day',    'Time of Day', ['is','is_not'],             self.dconfig.TIME_OF_DAY]]
-		return entries # self._add_any_none_to_entries(entries)
-	"""
+		return entries
+
 
 	def _buildTextSearchWidget(self):
 		self.textSearchColumns = q.QComboBox()

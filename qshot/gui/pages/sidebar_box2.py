@@ -201,12 +201,13 @@ class Box_FilterRows(Box2):
 
 
 	def _addRow(self, code, label, values=None, operator=None, widgetType='combo',
-	            anyNoneClauses=None, viewWidth=None, checkableCombo=False, **kwargs):
+	            operator=None, anyNoneClauses=None, viewWidth=None,
+	            checkableCombo=False, **kwargs):
 		self._debug2('%s/%s' % (code, label))
 		if not operator:
 			if widgetType == 'date':
 				operator = ['before', 'on', 'after']
-			else:
+			elif not operator:
 				operator = ['is','is_not']
 
 		if widgetType == 'combo':
