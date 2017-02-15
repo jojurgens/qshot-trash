@@ -21,6 +21,7 @@ import qshot.gui.taskfilters as taskfilters
 from qshot.gui.pages.filterwidgets import ClearableComboWidget
 import qshot.gui.pages.sidebar as sidebar
 import qshot.gui.pages.sidebar_box2 as sidebar_box2
+import qshot.gui.pages.sidebar_filters_compat as sidebar_filters_compat
 import qshot.gui.pages.details_config as dconfig
 import qshot.entities.shot.page.shot_sidebar_scratch as scratch
 import qshot.gui.pages.filterwidgets as filterwidgets
@@ -34,8 +35,8 @@ import qshot._shameful_hacks as shame
 class SideBar(sidebar.SideBar):
 	page_type = 'Shot'
 
-	__debug = loggers.register_logger(_LOGNAME+'SideBar').debug
-	__debug2 = (loggers.register_logger(_LOGNAME+'.SideBar').info \
+	_debug = loggers.register_logger(_LOGNAME+'SideBar').debug
+	_debug2 = (loggers.register_logger(_LOGNAME+'.SideBar').info \
 	            if loggers.annoying_logging['SideBar'] else lambda *x: x)
 	__critical = loggers.register_logger(_LOGNAME+'SideBar').critical
 	__signal = loggers.register_logger(_LOGNAME+'SideBar.signals').warn
@@ -46,7 +47,7 @@ class SideBar(sidebar.SideBar):
 		self.SOLAN_QUCKLINK_HACK = None
 
 	def add_items(self, seqlist_height=120):
-		self.__debug2('')
+		self._debug2('')
 		from qshot.lib.dicts import odict
 		boxes = odict()
 		if self._stopMotion:
@@ -83,7 +84,7 @@ class SideBar(sidebar.SideBar):
 
 
 	def _add_box(self, code, title):
-		self.__debug2('')
+		self._debug2('')
 		tm = time.time()
 		collapsed = self._settings.get('collapse',{}).get(code)
 		if collapsed is None:
@@ -145,7 +146,7 @@ class SideBar(sidebar.SideBar):
 						                                                                                   clearDateFilters=False))
 
 	def _change_task_status(self, status, blockSignals=False):
-		self.__debug('')
+		self._debug('')
 		# 2016-09-04 moved quicksearch
 		import qshot.entities.shot.page.shot_sidebar_sm_quicksearch as quicksearch
 		quicksearch._sidebar_setTaskStatus(self, status, blockSignals)
@@ -154,7 +155,7 @@ class SideBar(sidebar.SideBar):
 	def _change_task_status2(self, steps_statuses,
 		                     blockSignals=False): # @2qr2-1
 		"""Only used by task_status window"""
-		self.__debug('')
+		self._debug('')
 		self.boxes['seqlist'].clear_selection(blockSignals=True)
 		self.boxes['tasks'].clear_selection(blockSignals=True)
 		for step, status in steps_statuses.items():
@@ -164,7 +165,7 @@ class SideBar(sidebar.SideBar):
 
 
 	def has_filters(self):
-		self.__debug2('')
+		self._debug2('')
 		box_has_filters = any([box.has_filters() for box in self.boxes.values()])
 		filters = self.get_filters()
 		return box_has_filters or filters.get('text_search','').strip() != ''
@@ -274,13 +275,13 @@ class SideBar(sidebar.SideBar):
 
 
 	def _on_clear_taskfilters(self, *x):
-		self.__debug('')
+		self._debug('')
 		self.taskfilters.clear()
 		self._emit_filters_changed.emit()
 
 
 	def fill_seqlist(self, sequences):
-		self.__debug2('')
+		self._debug2('')
 		if CONFIG.BETA_DELAYED_BUILD:
 			if not self.boxes: # delayed load
 				self.SEQUENCES = sequences
@@ -295,12 +296,12 @@ class SideBar(sidebar.SideBar):
 
 
 ##	def set_seqnames(self, sequences, blockSignals=True):
-##		self.__debug2('')
+##		self._debug2('')
 ##		self.boxes['seqlist'].set_value(sequences, blockSignals)
 
 
 	def add_comments_filter(self):
-		self.__debug2('')
+		self._debug2('')
 		self.gui.field_comments_placeholder.hide()
 		self.field_comments = PlainTextEdit(self)
 		self.field_comments.setFixedHeight(40)
@@ -310,10 +311,10 @@ class SideBar(sidebar.SideBar):
 
 class Box_FilterRows(sidebar_box2.Box):
 	"""oogga boogaa"""
-	__debug = loggers.register_logger(_LOGNAME+'.Box_SeqList').debug
+	_debug = loggers.register_logger(_LOGNAME+'.Box_SeqList').debug
 
 	def __init__(self, *args, **kwargs):
-		self.__debug('')
+		self._debug('')
 		super(Box_FilterRows, self).__init__(*args, **kwargs)
 		self.setContentsMargins(0,0,0,0) # l t r b
 		self.mainLayout.setContentsMargins(5,10,0,10) # l t r b
@@ -407,7 +408,7 @@ class Box_FilterRows(sidebar_box2.Box):
 
 
 	def has_filters(self):
-		self.__debug('')
+		self._debug('')
 		filters = self.get_filters('has_filters')
 		if not filters:
 			return False
@@ -485,14 +486,14 @@ class Box_FilterRows(sidebar_box2.Box):
 
 
 class Box_Knutsen(Box_FilterRows):
-	__debug = loggers.register_logger(_LOGNAME+'.Box_Knutsen').debug
+	_debug = loggers.register_logger(_LOGNAME+'.Box_Knutsen').debug
 
 	def __init__(self, parent, *args, **kwargs):
 		self._settings_name = parent.config_page['projectname']+'/Shot/Box_Knutsen'
 		super(Box_Knutsen, self).__init__(parent, *args, **kwargs)
 
 	def build(self):
-		self.__debug('')
+		self._debug('')
 		super(Box_Knutsen, self).build()
 
 		# Misc search combos
@@ -509,14 +510,14 @@ class Box_Knutsen(Box_FilterRows):
 
 
 class Box_SolanOffline(Box_FilterRows):
-	__debug = loggers.register_logger(_LOGNAME+'.Box_SolanOffline').debug
+	_debug = loggers.register_logger(_LOGNAME+'.Box_SolanOffline').debug
 
 	def __init__(self, parent, *args, **kwargs):
 		self._settings_name = parent.config_page['projectname']+'/Shot/Box_SolanOffline'
 		super(Box_SolanOffline, self).__init__(parent, *args, **kwargs)
 
 	def build(self):
-		self.__debug('')
+		self._debug('')
 		super(Box_SolanOffline, self).build()
 
 		# Misc search combos
@@ -537,7 +538,7 @@ class Box_SolanOffline(Box_FilterRows):
 
 
 class Box_SmShoot(Box_FilterRows):
-	__debug = loggers.register_logger(_LOGNAME+'.Box_SmShoot').debug
+	_debug = loggers.register_logger(_LOGNAME+'.Box_SmShoot').debug
 	#_settings_name = 'solan_shoot'
 
 	def __init__(self, parent, *args, **kwargs):
@@ -545,7 +546,7 @@ class Box_SmShoot(Box_FilterRows):
 		super(Box_SmShoot, self).__init__(parent, *args, **kwargs)
 
 	def build(self):
-		self.__debug('')
+		self._debug('')
 		import qshot.gui.pages.details_config as dconfig
 		self.dconfig = dconfig.getPageConfig(self.parent().config_page['projectname'])
 
@@ -573,7 +574,7 @@ class Box_SmShoot(Box_FilterRows):
 
 
 class Box_SmShotData(Box_FilterRows):
-	__debug = loggers.register_logger(_LOGNAME+'.Box_SmShotData').debug
+	_debug = loggers.register_logger(_LOGNAME+'.Box_SmShotData').debug
 
 	def __init__(self, parent, *args, **kwargs):
 		self._settings_name = parent.config_page['projectname']+'/Shot/Box_SmShotData'
@@ -582,7 +583,7 @@ class Box_SmShotData(Box_FilterRows):
 		super(Box_SmShotData, self).__init__(parent, *args, **kwargs)
 
 	def build(self):
-		self.__debug('')
+		self._debug('')
 		import qshot.gui.pages.details_config as dconfig
 		self.dconfig = dconfig.getPageConfig(self._projectname)
 
@@ -625,16 +626,15 @@ class Box_SmShotData(Box_FilterRows):
 
 
 	def _getClearableComboFilters(self):
-		self.__debug('')
+		self._debug('')
 		entries = super(Box_SmShotData, self)._getClearableComboFilters()
-		return shame.SmSidebar__getClearableComboFilters(self, entries)
+		return sidebar_filters_compat.SmSidebar__getClearableComboFilters(self, entries)
 
 
 	def get_filters(self, caller='?'):
-		self.__debug('')
-		import qshot.api.query_condition as qcond
-		reload(qcond)
-		return qcond.shotdata_get_filters(self, caller)
+		self._debug('')
+		reload(sidebar_filters_compat)
+		return sidebar_filters_compat.Box_SmShotData__getCondition(self, caller)
 
 
 	def _build_textSearchj_field(self):
@@ -654,7 +654,7 @@ class Box_SmShotData(Box_FilterRows):
 		self.widgets.append(self.textSearch)
 
 		def onChangeSearchColumn(*x):
-			self.__debug('')
+			self._debug('')
 			if self.textSearch.text():
 				self.onChanged()
 		self.textSearchCombo.currentIndexChanged.connect(onChangeSearchColumn)
@@ -745,14 +745,14 @@ class Box_SmShotData(Box_FilterRows):
 
 
 class Box_SmVfx(sidebar_box2.Box):
-	__debug = loggers.register_logger(_LOGNAME+'.Box_SmVfx').debug
+	_debug = loggers.register_logger(_LOGNAME+'.Box_SmVfx').debug
 
 	def __init__(self, parent, *args, **kwargs):
 		self._settings_name = parent.config_page['projectname']+'/Shot/Box_SmVfx'
 		super(Box_SmVfx, self).__init__(parent, *args, **kwargs)
 
 	def build(self):
-		self.__debug('')
+		self._debug('')
 		import qshot.gui.pages.details_config as dconfig
 		self.dconfig = dconfig.getPageConfig(self.parent().config_page['projectname'])
 
@@ -868,7 +868,7 @@ class Box_SmVfx(sidebar_box2.Box):
 		qth.setComboValue(self.gui.combo_comparison, comparision, blockSignals)
 
 	def has_filters(self):
-		self.__debug('')
+		self._debug('')
 		return len(self.get_filters('has_filters')) > 0
 
 	@qshot.catch_errors

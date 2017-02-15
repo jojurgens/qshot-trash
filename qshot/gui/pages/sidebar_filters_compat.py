@@ -1,0 +1,155 @@
+"""
+Most filter getting methods are gathered up in this file, to make debugging easier
+"""
+import qshot
+import qshot.qt.qthelpers as qth
+import qshot.qt.QtGui as q
+import qshot.api.query_condition as query_condition
+import qshot.lib.debug
+
+
+def Box_SmShotData__getCondition(self, caller):
+	import qshot.qt.qthelpers as qth
+	import qshot.config as CONFIG
+	if 1:
+		entries = []
+		asset_entries, other_filters = self._getClearableComboFilters()
+		if asset_entries \
+	       and caller not in ('has_filters','save_settings>setToolTip'):
+			# should have and/or toggle here
+			entries = m2m_query_hack(asset_entries, self._project_id)
+		if other_filters:
+			entries.extend(other_filters)
+
+		searchText = self.textSearch.text()
+		if searchText:
+			name = qth.getValue(self.textSearchCombo)
+			code = [c for n,c in self.dconfig.TEXTSEARCH_COLUMNS if n==name][0]
+
+			if searchText=='/':
+				entries.append([code, 'is_null', None])
+			else:
+				entries.append([code, 'contains', searchText])
+
+		if CONFIG.CHECKABLE_TAGCOMBO:
+			TAGS_2016 = self._getTAGS_clearableComboFilters(self.TAGS_2016)
+			if TAGS_2016:
+				entries.append(TAGS_2016)
+		elif qth.getComboValue(self.f_tagstr):
+				entries.append(['tagstr', 'contains', qth.getComboValue(self.f_tagstr)])
+
+		if entries:
+			filters = {
+		        'operator': 'all',
+		        'hello': 'Box_SmShotData.filters',
+		        'conditions': entries
+		    }
+		else:
+			filters = {}
+
+		if filters and caller not in ('has_filters','save_settings>setToolTip'):
+			print 'Box_SmShotData.filters:'
+			import pprint
+			pprint.pprint(filters)
+		return filters
+
+
+from qshot.api.db import execute
+def m2m_query_hack(filters, project_id, previous_result=None):
+	#asset_ids = [x['id'] for x in filters[0][2] if isinstance(x, dict)]
+	shots_include = []
+	shots_exclude = []
+	exlude_ids_bye_bye = []
+	filter_count = 0
+
+	for flter in filters:
+		for entry in flter[2]:
+			operator = ['!=','='][flter[1]=='contains']
+			if project_id==1001:
+				# stupid elias shithack need dbconfig for seq/shot asset linking
+				seq_query = ('SELECT Sequence.id, Sequence.code FROM Sequence \n'
+			                 '   INNER JOIN x_Sequence_Asset AS x_Sequence_Asset_1 ON Sequence.id = x_Sequence_Asset_1.Sequence_id \n'
+			                 '   INNER JOIN Asset ON Asset.id = x_Sequence_Asset_1.Asset_id \n'
+			                 'WHERE Sequence.retired = 0 \n'
+			                 '   AND Sequence.project_id={project_id}  \n'
+			                 '   AND `Asset`.id = {asset_id}  \n'
+			                 'GROUP BY Sequence.id ORDER BY Sequence.code')\
+			         .format(project_id = project_id,
+			                 asset_id = entry['id'])
+				seqs = execute(seq_query)
+				seqs = [x['id'] for x in seqs]
+				shot_query = 'SELECT id FROM Shot WHERE sequence_id IN (%s)' % ','.join(map(str, seqs))
+			else:
+				shot_query = ('SELECT Shot.id, Shot.code FROM Shot \n'
+			                '   INNER JOIN x_Shot_Asset AS x_Shot_Asset_1 ON Shot.id = x_Shot_Asset_1.Shot_id \n'
+			                '   INNER JOIN Asset ON Asset.id = x_Shot_Asset_1.Asset_id \n'
+			                'WHERE Shot.retired = 0 \n'
+			                '   AND Shot.project_id={project_id}  \n'
+			                '   AND `Asset`.id = {asset_id}  \n'
+			                'GROUP BY Shot.id ORDER BY Shot.code')\
+			        .format(project_id = project_id,
+			                asset_id = entry['id'])
+
+			result = execute(shot_query)
+
+##			print 'ASS QUERY', round(time.time()-tm, 3)
+
+			if flter[1]=='contains':
+				shots_include.extend(result)
+				filter_count += 1
+			else:
+				shots_exclude.extend(result)
+
+	esxclude_ids = set([x['id'] for x in shots_exclude])
+	if not shots_include:
+		if esxclude_ids:
+			return  [['id','is_not', list(esxclude_ids)]]
+		return None
+
+	id_count = {}
+	for shot in shots_include:
+		id = shot['id']
+		if id not in esxclude_ids:
+			id_count.setdefault(id, 0)
+			id_count[id] += 1
+
+	shots_ids_with_max_count = [id for id, count in id_count.items()
+                                if count==filter_count]
+	shots_ids_with_max_count = [x for x in shots_ids_with_max_count
+                                if x not in esxclude_ids]
+	return  [['id','is',shots_ids_with_max_count]]
+
+
+def SmSidebar__getClearableComboFilters(self, entries):
+	#_DEBUG(unicode(entries))
+	entries_cleaned = []
+	other_filters = []
+	if entries:
+		assets_contains = []
+		assets_not_contains = []
+		for i, entry in enumerate(entries):
+			if entry[2]:
+				#if entry[0] == 'sm_passes':
+				#	other_filters.append([entry])
+				if entry[0] == 'sm_puppet_not':
+					assets_not_contains.extend(entry[2])
+				elif entry[0] == 'location':
+					if entry[1] == 'is':
+						assets_contains.append(entry[2])
+					else:
+						assets_not_contains.append(entry[2])
+				elif entry[0] in ('sm_puppet', 'sm_prop_anim', 'location'):
+					# hugo's happy refactor (no idea what it was)
+					if entry[1] in ('is', 'contains'):
+						assets_contains.extend(entry[2])
+					else:
+						assets_not_contains.extend(entry[2])
+				else:
+					other_filters.append(entry)
+
+		if assets_contains:
+			entries_cleaned.append(['assets', 'contains', assets_contains])
+		if assets_not_contains:
+			entries_cleaned.append(['assets', 'not_contains', sorted(set(assets_not_contains))])
+	#print '\n'.join(map(str, entries_cleaned))
+	return entries_cleaned, other_filters
