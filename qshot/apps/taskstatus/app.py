@@ -29,7 +29,7 @@ def _timing(func):
 
 class ShotStatus(object):
 	def __init__(self, projectname, total_frames=None, ignore=None,
-	             ignore_types=None, ignore_steps=None):
+	             ignore_types=None, ignore_steps=None, assume_length=None):
 
 		tm = time.time()
 		self._query = ShotQuery(projectname)
@@ -65,6 +65,7 @@ class ShotStatus(object):
 		self._final_calculations()
 
 		self.result = RESULT
+		self.total_entity_count = len(self._query.entities)
 
 	def __getitem__(self, key):
 		return self.__dict__[key]
@@ -160,15 +161,17 @@ class ShotStatus(object):
 						status_entry['status_'+k] += seqnumbers['total_values']['seq_'+k]
 
 				# Make list of shortened seqnames
-				status_entry['_status_seqnames']       =  sorted(status_entry['_status_sequences'].keys())
-				status_entry['_status_seqnames_short'] =  map(shorten_seqname, status_entry['_status_seqnames'])
-				status_entry['_status_shotcount']      =  len(status_entry['_status_shots'])
+				status_entry['_status_seqnames']      =  sorted(status_entry['_status_sequences'].keys())
+				status_entry['status_seqnames_short'] =  map(shorten_seqname, status_entry['_status_seqnames'])
+				status_entry['status_entity_count']   =  len(status_entry['_status_shots'])
+				status_entry['status_entity_ids']     =  [x['id'] for x in status_entry['_status_shots']]
 
 				# Add status values to step entry. This will give us the total values per step
-				step_entry['_step_shotcount']  += status_entry['_status_shotcount']
-				step_entry['step_bid_days']    += status_entry['status_bid_days']
-				step_entry['step_days_adjust'] += status_entry['status_days_adjust']
-				step_entry['step_frames2']    += status_entry['status_frames']
+				step_entry['step_entity_count']  += status_entry['status_entity_count']
+				step_entry['step_bid_days']       += status_entry['status_bid_days']
+				step_entry['step_days_adjust']    += status_entry['status_days_adjust']
+				step_entry['step_frames2']        += status_entry['status_frames']
+				step_entry['step_entity_ids']     += status_entry['status_entity_ids']
 
 ##			step_entry[status+'2'] = StatusEntry(status_entry)
 ##			RESULT['tasks_by_step'][step] = StepEntry(step_entry)
@@ -219,8 +222,9 @@ class ShotStatus(object):
 	           '_' + prefix + '_shots': [],
 	           '_' + prefix + '_sequences': {},
 	           '_' + prefix + '_seqnames': [],
-	           '_' + prefix + '_seqnames_short': [],
-	            '_' + prefix + '_shotcount': 0,
+	           prefix + '_seqnames_short': [],
+	           prefix + '_entity_count': 0,
+	           prefix + '_entity_ids': [],
 	           prefix + '_bid_days': 0,
 	           prefix + '_days_adjust': 0,
 	           prefix + '_worked': 0,
@@ -348,23 +352,23 @@ class _Query(object):
 			self.execute()
 
 	def execute(self):
-		self.entities = self._execute_query(self.querystr_entities)
-		self.tasks    = self._execute_query(self.querystr_tasks)
+		self.entities = _execute_query(self.querystr_entities)
+		self.tasks    = _execute_query(self.querystr_tasks)
 		self.tits = self.tasks[:666] # debug, so that we can see contents in WingIDE Stack Data panel
 
 
-	def _execute_query(self, querystr):
-		db = MySQLdb.connect(host = database_config.mysql_hostname,
-	                         port = database_config.mysql_port,
-	                         user = database_config.mysql_user,
-	                         passwd = database_config.mysql_password,
-	                         db = 'qshot4', # GODDAMN IDIOT - was using qshot3 db for shot count in TaskWindow
-	                         cursorclass=MySQLdb.cursors.DictCursor)
-		cursor = db.cursor()
-		cursor.execute(querystr)
-		result = cursor.fetchall()
-		cursor.close()
-		return list(result)
+def _execute_query(querystr):
+	db = MySQLdb.connect(host = database_config.mysql_hostname,
+                         port = database_config.mysql_port,
+                         user = database_config.mysql_user,
+                         passwd = database_config.mysql_password,
+                         db = 'qshot4', # GODDAMN IDIOT - was using qshot3 db for shot count in TaskWindow
+                         cursorclass=MySQLdb.cursors.DictCursor)
+	cursor = db.cursor()
+	cursor.execute(querystr)
+	result = cursor.fetchall()
+	cursor.close()
+	return list(result)
 
 
 class ShotQuery(_Query):
@@ -419,25 +423,25 @@ def _asset_query(ignore, ignore_types, projectname):
 		ignoretypesstring += " AND Asset.type NOT IN ('%s') " % ignores
 		query = query.replace('retired = 0', 'retired = 0 '+ignoretypesstring)
 
-	all_records = execute_query(("SELECT id, type from Asset where retired=0 "+\
+	all_records = _execute_query(("SELECT id, type from Asset where retired=0 "+\
 	                             ignorestring + ignoretypesstring+\
 	                             "AND projectname='%s' ")% projectname)
 
-	result = execute_query(query  % projectname)
+	result = _execute_query(query  % projectname)
 	return query, result, all_records
 
 
 def _combo__get_entities(entity_type, projectname, ignore_asset_types):
 	if entity_type=='Shot':
-		entities = execute_query(('SELECT code FROM Sequence where projectname="%s" '
+		entities = _execute_query(('SELECT code FROM Sequence where projectname="%s" '
 		                          'AND retired=0 '
 		                          'ORDER BY code') % projectname)
 	else:
 		if ignore_asset_types:
-			entities = execute_query(('SELECT type FROM Asset where projectname="%s" '
+			entities = _execute_query(('SELECT type FROM Asset where projectname="%s" '
 			                          'AND retired=0 GROUP BY type ORDER BY type') % projectname)
 		else:
-			entities = execute_query(('SELECT code FROM Asset where projectname="%s" '
+			entities = _execute_query(('SELECT code FROM Asset where projectname="%s" '
 			                          'AND retired=0 ORDER BY code') % projectname)
 	return entities
 
@@ -521,15 +525,14 @@ if False:
 
 if __name__=='__main__':
 	import qshot.lib.prettytable
-	statuses = dict((x.code, x.name) for x in get_statuses('Task','elias'))
-	print statuses
+##	statuses = dict((x.code, x.name) for x in get_statuses('Task','elias'))
+##	print statuses
 	table = qshot.lib.prettytable.PrettyTable(
 	    ['step','status','shot_count','frames','bid','adjust','worked'])
 	for h in table._field_names:
 		table.align[h] = 'r'
 
 	piss = ShotStatus('elias')
-	print 'piss'
 	project_statuses = [x.code for x in get_statuses('Task', 'elias')]
 	rows = []
 	for step in piss._steps:
@@ -548,7 +551,7 @@ if __name__=='__main__':
 					#                                   adjust = round(statusdata['status_days_adjust'],2),
 					#                                   worked = round(statusdata['status_worked'],2))
 					table.add_row([step, statuses[status],
-					               statusdata['_status_shotcount'],
+					               statusdata['status_entity_count'],
 					               statusdata['status_frames'],
 					               round(statusdata['status_bid_days'],2),
 					               round(statusdata['status_days_adjust'],2),
@@ -556,7 +559,7 @@ if __name__=='__main__':
 				else:
 					print 'status no',status
 			table.add_row(['', '',
-		                   stepdata['_step_shotcount'],
+		                   stepdata['step_entity_count'],
 		                   stepdata['step_frames1'],
 		                   round(stepdata['step_bid_days'],2),
 		                   round(stepdata['step_days_adjust'],2),
@@ -565,6 +568,18 @@ if __name__=='__main__':
 			table.add_row(['','','','','','',''])
 	print table
 
-	print 62 + 2 + 90 + 4 + 6
+	import pprint
+	from qshot import Path
+	outdir = r'c:\qvisten_pipeline\qshot-dev\qshot\apps\taskstatus'
+	data = piss.__dict__.copy()
+	del(data['_query'], data['_tasks_by_entity_id'], data['result'])
+	for step, stepdata in data['tasks_by_step'].items():
+		[stepdata.pop(k) for k in stepdata.keys() if k.startswith('_')]
+		#del(stepdata['_step_shots'])
+		for status, statusdata in stepdata['tasks_by_status'].items():
+			[statusdata.pop(k) for k in statusdata.keys() if k.startswith('_')]
+			del(statusdata['tasks'])
+			#del(statusdata['_status_sequences'], statusdatap['_status_shots'])
 
-	print (31 + 1 + 45 + 2 + 3) * 2
+	Path(outdir + r'\taskstatus.pcl').write(data, pickle=True)
+	Path(outdir + r'\taskstatus.py').write('TASKS=%s'%pprint.pformat(data))
