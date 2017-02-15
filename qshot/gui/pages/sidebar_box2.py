@@ -228,7 +228,7 @@ class Box_FilterRows(Box2):
 	def getWidget(self, key):
 		if hasattr(self, 'f_'+key):
 			return getattr(self, 'f_'+key)
-		return getattr(self, key)
+		return getattr(self, key, None)
 
 
 	def getGuiValues(self):
@@ -341,17 +341,19 @@ class Box_FilterRows(Box2):
 		#try:
 		for key, entry in settings.items():
 			widget = self.getWidget(key)
-			if hasattr(widget, 'setValue'):
-				widget.setValue(entry['value'], True)
-			elif isinstance(widget, QtGui.QComboBox):
-				qth.setComboValue(widget, entry, blockSignals=True, addMissing=False)
-			else:
-				qth.setValue(widget, entry['value'], True)
+			# Settings may contain widgets that have been removed since last time, so check that `widget` isn't None
+			if widget:
+				if hasattr(widget, 'setValue'):
+					widget.setValue(entry['value'], True)
+				elif isinstance(widget, QtGui.QComboBox):
+					qth.setComboValue(widget, entry, blockSignals=True, addMissing=False)
+				else:
+					qth.setValue(widget, entry['value'], True)
 
-			if hasattr(widget, 'setOperator'):
-				widget.setOperator('not' in entry['operator'],
-			                       blockSignals=True,
-			                       setChecked=True)
+				if hasattr(widget, 'setOperator'):
+					widget.setOperator('not' in entry['operator'],
+						               blockSignals=True,
+						               setChecked=True)
 ##		except:
 ##			print 'applySettings FAIL', self.objectName()
 		return settings
