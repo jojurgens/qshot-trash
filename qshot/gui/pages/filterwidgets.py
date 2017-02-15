@@ -297,7 +297,15 @@ class ClearableComboWidget(QtGui.QWidget):
 		"""
 		if isinstance(self.combo, checkBoxCombo.CheckBoxCombo):
 			value = value or []
-			words = [x.get('name', x['code']) for x in value]
+			if isinstance(value, basestring):
+				# Only seen this happen when switching from old style to checkable combos
+				# Gues we should support this in any case
+				words = [value]
+			elif isinstance(value, (list,tuple)) and all([isinstance(x, basestring) for x in value]):
+				words = value
+			else:
+				words = [x.get('name', x['code']) for x in value]
+			# todo: check that `words` actually exist in combo
 			self.combo.setCheckState(words)
 		else:
 			if value:
