@@ -34,8 +34,14 @@ def Box_SmShotData__getCondition(self, caller='?'):
 		else:
 			entries.append([code, 'contains', searchText])
 
-	if qth.getComboValue(self.f_tagstr):
-		entries.append(['tagstr', 'contains', qth.getComboValue(self.f_tagstr)])
+	if guiValues['tagstr']:
+		import qshot.config as CONFIG
+		if CONFIG.CHECKABLE_TAGCOMBO:
+			tags = [x.code for x in guiValues['tagstr']['value']]
+			entries.append(['tagstr', 'contains', tags])
+		else:
+			entries.append(['tagstr', 'contains', guiValues['tagstr']['value']])
+
 	if entries:
 		filters = {
 	        'operator': 'all',
