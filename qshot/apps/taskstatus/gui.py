@@ -1,0 +1,686 @@
+from __future__ import division
+import time, sys
+import qshot
+from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
+
+if __name__=='__main__':
+	qapp = QtGui.QApplication([])
+
+GROUPING = True
+SHOW_TEXT = False
+
+import qshot
+from qshot import Path
+import qshot.icons2 as qicons2
+import qshot.qt.qtwidgets as qwidgets
+from qshot.lib.edl.timecode import time_pretty
+from qshot.qt.window import MainWindow
+import qshot.entities.task.page.task_columns as task_columns
+import qshot.lib.debug as debug
+import qshot.apps.taskstatus.app as APP
+if qshot.__version__.startswith('3'):
+	from qshot.qgrid2.controller import Controller
+else:
+	from qshot.qgrid.controller import Controller
+
+
+class StatusGrid(Controller):
+
+	def __init__(self, parent, data, entity_type, project_name, app_id):
+		self._entity_type = entity_type
+		self._projectname = project_name
+		self._sourcedata = self.get_data(data)
+		self._assume_length = None
+
+		Controller.__init__(
+			self, parent,
+			name = 'TaskStatus2',
+			app_id = app_id,
+			data = self._sourcedata,
+			columnConfig = self.columns()
+		)
+
+	def refresh(self, data):
+		self._sourcedata = self.get_data(data)
+		self.updateView(self._sourcedata, True)
+
+	def columns(self):
+		if self._entity_type=='Shot':
+			columns = [
+				##{'name':' ', 'datatype': 'str',   'width':20, 'groupHack': True},
+				{'name': 'code',                             'datatype': 'str', 'hidden': True},
+				task_columns.TaskStepColumn3(editable=False, width=70),
+				task_columns.TaskStatusColumn(editable=False, width=110),
+				##{'name': 'Step',   'datatype': 'str', 'width': 120},
+				{'name': 'Percent Frames', 'code': 'percent_frames', 'datatype': 'int', 'width': 100, 'delegate': 'ProgressBar'},
+				{'name': 'Percent Shots',  'code': 'percent_shots',  'datatype': 'int', 'width': 100, 'delegate': 'ProgressBar', 'hidden': True},
+				{'name': 'Shots',     'code': 'entities',    'datatype': 'int', 'width': 40},
+				{'name': 'Frames',                           'datatype': 'int', 'width': 46},
+				{'name': 'Duration',                         'datatype': 'str', 'width': 60, 'align': 'right'},
+				{'name': 'Shot Ids',  'code': 'entity_ids',  'datatype': 'str', 'hidden': True},
+				{'name': 'Sequences',                        'datatype': 'str', 'width': 80},
+				{'name': 'entity_type',                      'datatype': 'str', 'width': 80, 'private': True, 'hidden':True},
+				{'name': 'id',                               'datatype': 'str', 'hidden': True, 'priate': True},
+				##{'name': 'Sequences','datatype': 'str', 'width': 80}
+			]
+		else:
+			raise NotImplementedError('Asset')
+			##columns = [
+			##	{'name':' ', 'datatype': 'str',   'width':20, 'groupHack': True},
+			##	task_columns.TaskStepColumn3(editable=False, width=70),
+			##	task_columns.TaskStatusColumn(editable=False, width=110),
+			##	{'name': 'Percent',                           'datatype': 'int', 'width': 100, 'delegate': 'ProgressBar'},
+			##	{'name': 'Assets',     'code': 'entities',    'datatype': 'int', 'width': 40},
+			##	{'name': 'Asset Ids',  'code': 'entity_ids',  'datatype': 'str', 'hidden': True},
+			##	{'name': 'Types',                             'datatype': 'str', 'width': 80},
+			##	{'name': 'entity_type',                       'datatype': 'str', 'width': 80, 'private': True, 'hidden':True},
+			##	{'name': 'id',                               'datatype': 'str', 'hidden': True, 'priate': True},
+			##	#{'name': 'Sequences','datatype': 'str', 'width': 80},
+			##]
+
+		for c in columns:
+			if 'code' not in c:
+				c['code'] = c['name']
+			if 'nicename' not in c:
+				c['nicename'] = c['name']
+
+		return columns
+
+	def get_data(self, data):
+		import qshot.config_tasks as config_tasks
+		step_config = config_tasks.STEPS3[self._entity_type]
+		status_config = dict((st.code, st) \
+				             for st in config_tasks.get_statuses('Task', '',  ''))
+
+		import random
+		grid_data = []
+
+		for step, stepdata in data['tasks_by_step'].items():
+			for status, statusdata in stepdata['tasks_by_status'].items():
+				##if self._entity_type == 'Shot':
+				##	seqs = ','.join(statusdata['_status_seqnames_short'])
+				##	seqs = statusdata['_status_seqnames_short']
+				##	#print status, seqs
+				##	#seqs = sorted(set(seqs))
+				##	#seqs = map(APP.READER_seqnum, sorted(list(seqs)))
+				##else:
+				##	seqs = ['']
+
+				code = APP.READER_getShotRowCode(status, step, status_config,
+								                 step_config)
+				total_frames = data['total_frames']
+				row_data = {
+					# The `code` value is {step.weight}_{status.weight} - eg 12_02, 07_11
+					# this is just a cheap hack to ensure correct sorting, since Qshot is
+					# stupid and always defaults to sorting by the code value
+					'code':      APP.READER_getShotRowCode(status, step, status_config, step_config),
+					'step':      step,
+					'status':    status,
+					'entities':  statusdata['status_entity_count'],
+					'Percent Shots':   22,#statusdata['_status_entity_count'] / data['total_entity_count'],
+					'percent_frames':   round(100 * statusdata['status_frames'] / total_frames, 1),
+					'Shot Ids':  statusdata['status_entity_ids'],
+					'entity_type': self._entity_type,
+				}
+				if self._entity_type=='Shot':
+					row_data.update({
+						'Frames':    statusdata['status_frames'],
+						'Duration':  time_pretty(statusdata['status_frames']),
+						'Sequences': ','.join(statusdata['status_seqnames_short'])})
+				else:
+					raise NotImplementedError('Asset')
+					##types = []
+					##for name, entities in entry['asset_types'].items():
+					##	if not name:
+					##		name = 'None'
+					##	if 'SubAsset' in name or 'setdress' in name.lower():
+					##		continue
+					##	s = ['','s'][len(entities)>1]
+					##	types.append('%i %s%s'%(len(entities), name.lower(), s))
+					##row_data['Types'] = '  '+', '.join(types)
+
+				grid_data.append(row_data)
+		grid_data = sorted(grid_data, key=lambda x: x['code'])
+		return grid_data
+
+
+class ToolBar(QtGui.QWidget):
+	requestReload = QtCore.Signal()
+
+	class Bobby(object):
+		def __init__(self, entity_type, name):
+			self.name = name
+			self.code = name
+			self.icon = [qicons2.shotgun.Asset, qicons2.shotgun.Shot][entity_type=='Shot']
+			self.checkable = False
+
+		def __getitem__(self, key):
+			return self.__dict__[key]
+
+	def __init__(self, parent, entity_type, projectname):
+		super(ToolBar, self).__init__(parent)
+		self._entity_type = entity_type
+		self._projectname = projectname
+
+		self.toolBarLayout = QtGui.QHBoxLayout()
+		self.setLayout(self.toolBarLayout)
+
+		wingButton = debug.build_wing_button(self)
+		reloadButton = debug.build_reload_button(self)
+		self.toolBarLayout.addWidget(wingButton)
+		self.toolBarLayout.addWidget(reloadButton)
+
+		_addSpacer(self.toolBarLayout)
+		if entity_type == 'Asset':
+			fc_layout = self._build_ignore_combo(True)
+			self.toolBarLayout.addLayout(fc_layout)
+
+		fc_layout = self._build_ignore_combo()
+		self.toolBarLayout.addLayout(fc_layout)
+
+		reloadGridButton = qwidgets.FlatHoverButt2(self, icon=qicons2.actions.reload.QIcon,
+				                                   fixedSize=(20,20),
+				                                   clicked=self.requestReload)
+		self.toolBarLayout.addWidget(reloadGridButton)
+
+
+	def _build_ignore_combo(self, ignore_asset_types=False):
+		import qshot.gui.widgets.statusCombo as combo
+
+		fc_layout = QtGui.QHBoxLayout(self)
+		if ignore_asset_types:
+			label = QtGui.QLabel("Ignore Types:")
+		else:
+			if self._entity_type == 'Shot':
+				label = QtGui.QLabel("Ignore Seqs:")
+			else:
+				label = QtGui.QLabel("Ignore %ss:"%self._entity_type)
+		##self.ignore_label.setToolTip(tip)
+		fc_layout.addWidget(label)
+
+		ENTITY_TYPE = self._entity_type
+
+		##if self._entity_type == 'Asset':
+		entities = APP._combo__get_entities(self._entity_type, self._projectname,
+				                            ignore_asset_types)
+		##	entities = [Bobby(q['code']) for q in entities]
+		##else:
+		##	entities = APP._combo__get_entities(self._projectname, ignore_asset_types)
+		if self._entity_type == 'Asset' and ignore_asset_types:
+			entities2 = [self.Bobby(self._entity_type, q['type']) for q in entities]
+		else:
+			entities2 = [self.Bobby(self._entity_type, q['code']) for q in entities]
+
+		combo = combo.IconCheckBoxCombo(self, entities2)
+
+		ignore = APP.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
+		if ignore:
+			combo.setValues3(ignore, blockSignals=True, setCheckState=True)
+
+		if ignore_asset_types:
+			self.ignore_types_combo = combo
+		else:
+			self.ignore_combo = combo
+
+		combo.view().setMinimumWidth([150,100][self._entity_type=='Shot'])
+		fc_layout.addWidget(combo)
+
+		combo.finishedEditing.connect(lambda *x: self.requestReload.emit())
+		return fc_layout
+
+
+
+class StatusWidget(QtGui.QWidget):
+	afterSelectionChanged = QtCore.Signal(str, str, dict) # @2qr2-1
+
+	def __init__(self, parent, entity_type, projectname):
+		super(StatusWidget, self).__init__(parent)
+		set_windows_app_id('TaskStatus')
+		self.setWindowTitle('Task Status')
+		self.setWindowIcon(qicons2.view.bar_chart_grey.QIcon)
+		self.DICT = self.__dict__
+
+		self._entity_type = entity_type
+		self._projectname = projectname
+		self._built = False
+
+		self.DICT = self.__dict__
+
+	def showEvent(self, event):
+		super(StatusWidget, self).showEvent(event)
+		if not self._built:
+			self.build()
+
+	def build(self):
+		self.parent().setCursor(Qt.BusyCursor)
+		ignore = APP.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
+		self.data = self.getData()
+		##self.setWindowTitle('Task Status - %s %ss' % (self._projectname.capitalize(), self._entity_type))
+		self.setupUi()
+		self._built = True
+		self.parent().setCursor(Qt.ArrowCursor)
+
+	def getData(self):
+		outdir = r'c:\qvisten_pipeline\qshot-dev\qshot\apps\taskstatus'
+		from qshot.apps.taskstatus.app import ShotStatus
+		cache = Path(outdir + r'\taskstatus.pcl').read(pickle=True)
+		return cache
+		ignore = APP.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
+		assume_length = None
+		##if self._entity_type=='Shot':
+		##	if self.assume_length_checkBox.isChecked():
+		##		assume_length = self.assume_length_spinBox.value()*24*60
+
+		return APP.ShotStatus(self._projectname, ignore=ignore,
+		                      assume_length=assume_length)
+
+
+	def setupUi(self, *x):
+		##self.mainLayout = QtGui.QVBoxLayout(self)
+		##self.centralwidget = QtGui.QWidget(self)
+		##self.mainLayout
+		self.verticalLayout = QtGui.QVBoxLayout(self)
+		self.setLayout(self.verticalLayout)
+
+		self._toolBar = ToolBar(self, self._entity_type, self._projectname)
+		self._toolBar.requestReload.connect(self.refresh)
+
+		self.gridParent = QtGui.QVBoxLayout()
+		#self.setCentralWidget(self.centralwidget)
+
+		self._buildGrid()
+
+		label_hbox = QtGui.QHBoxLayout()
+		if self._entity_type=='Shot':
+			fc_layout = self._build_assume_length(x)
+			label_hbox.addLayout(fc_layout)
+
+		self.label_shots = qwidgets.Label(self, objectName='label_shots',
+				                          minimumWidth=60,
+				                          styleSheet = 'color:lightBlue',
+				                          parentLayout = label_hbox,
+				                          tooltip='label_shots')
+		self.label_shots.setAlignment(QtCore.Qt.AlignRight)
+
+		self.label_frames = qwidgets.Label(self, objectName='label_frames',
+				                           parentLayout = label_hbox,
+				                           styleSheet = 'color:red',
+				                           tooltip='label_frames')
+		_addSpacer(label_hbox)
+
+
+		self.label_totalCount = qwidgets.Label(self, objectName='label_totalCount',
+				                               parentLayout = label_hbox,
+				                               styleSheet = 'color:yellow',
+				                               tooltip='label_totalCount')
+		self._update_total_count()
+
+		if SHOW_TEXT:
+			button = QtGui.QPushButton('Show Text')
+			label_hbox.addWidget(button)
+			button.clicked[bool].connect(self.show_text)
+
+		self.verticalLayout.addWidget(self._toolBar)
+		self.verticalLayout.addWidget(self.grid.views.gridView)
+		self.verticalLayout.addWidget(self.grid.views.boxView)
+		self.verticalLayout.addLayout(label_hbox)
+		##self.verticalLayout.setContentsMargins(0,0,10,121)
+		##self.resize(600, 600)
+
+		self.initSlots()
+
+	def _buildGrid(self):
+
+		self.grid = StatusGrid(self,
+				               self.data,
+				               self._entity_type,
+				               self._projectname,
+				               ('StatusWidget', '%s/%s' % (self._entity_type, self._projectname)))
+		self._setDefaultGrouping()
+
+	def _setDefaultGrouping(self):
+		if GROUPING:
+			self.grid.setGroupingNEW('step', caller='StatusWidget')
+			for index in self.grid.VIEW.getIndexes():
+				text = index.internalPointer().itemData[0]['value'].lower()
+				#try:
+				if 'light' not in text and 'render' not in text:
+					self.grid.VIEW.collapse(index)
+				#except:
+				#	pass
+
+	def _build_assume_length(self, x):
+		tip = ('Assume project to be of given length when '
+			   'calculating how many percent of work are done. '
+			   'Use this when not all shots exist in Qshot yet.')
+		fc_layout = QtGui.QHBoxLayout(self)
+		self.assume_length_checkBox = QtGui.QCheckBox("Assume length:")
+		self.assume_length_checkBox.setToolTip(tip)
+		fc_layout.addWidget(self.assume_length_checkBox)
+
+		self.assume_length_spinBox = \
+			qwidgets.SpinBox(self, value=75, suffix=' min',
+				             maximumWidth=100, disabled=True,
+				             toolTip = tip,
+				             parentLayout = fc_layout,
+				             onChanged = self.refresh)
+		self.assume_length_checkBox.clicked[bool].connect(
+			lambda x: self.assume_length_spinBox.setEnabled(x))
+		self.assume_length_checkBox.clicked[bool].connect(self.refresh)
+		return fc_layout
+
+
+	def refresh(self, assume_length=None):
+		self.setCursor(Qt.BusyCursor)
+		ignore = [item.code for item in self._toolBar.ignore_combo.getCheckedData()]
+
+		if self._entity_type=='Shot':
+			self.data = self.getData(assume_length=assume_length)
+		else:
+			raise NotImplementedError('Asset')
+			##ignore_types = [item.code for item in self._toolBar.ignore_types_combo.getCheckedData()]
+			##self.data = APP.shotcount(self._entity_type, self._projectname,
+			##			              ignore=ignore, ignore_types=ignore_types)
+		tm = time.time()
+
+		self._update_total_count()
+		self.grid.refresh(self.data)
+		self._setDefaultGrouping()
+
+		print 'grid refresh', round(time.time()-tm, 3)
+		self.setCursor(Qt.ArrowCursor)
+
+
+	def _update_total_count(self):
+		data = self.data
+		if data['total_frames'] not in (None, ''):
+			duration = time_pretty(data['total_frames'])
+		else:
+			duration = '(unknown)'
+		data['duration'] = duration
+
+		if self._entity_type=='Shot':
+			self.label_totalCount.setText(
+				'Total: %(total_entity_count)s shots/%(total_frames)s frames (%(duration)s)'\
+				% data)
+		else:
+			self.label_totalCount.setText(
+				'Total: %(total_shotfuckers)s assets' % data)
+
+
+	if SHOW_TEXT:
+		def show_text(self):
+			from qshot.qt.window import Dialog
+			text = APP.shotcount(self._entity_type, self._projectname)['text']
+
+			win = Dialog(self, title='Updates', text='\n'.join(text),
+						 buttons=False,
+						 width=500, height=650, font='courier',
+						 horizontalLayout=False)
+			win.show()
+			return win
+
+
+	def initSlots(self):
+		self.grid.VIEW.signal_selectionChanged_DATA.connect(self.selectionChanged)
+		self.grid.VIEW.signal_afterSelectionChanged_DATA.connect(self._afterSelectionChanged)
+
+
+	def selectionChanged(self, view, rows):
+		shots, frames, percent = 0,0,0
+		for sourcedata in [r.sourcedata for r in rows]:
+			if not r.treeItemx.isGroupingRow:
+				shots   += sourcedata['entities']
+				if self._entity_type=='Shot':
+					frames  += sourcedata['Frames']
+				#percent += int(sourcedata['Percent'][:-2])
+
+		same_step = all([x.sourcedata['step'] == rows[0].sourcedata['step'] \
+				         for x in rows])
+
+		if same_step:
+			if self._entity_type=='Shot':
+				shots_str = ('%s shots' % str(shots)).rjust(12)
+				frames_str = ('%s frames' % str(frames)).rjust(20)
+				duration = time_pretty(frames)
+				self.label_shots.setText(shots_str+' '+frames_str + '/' + duration)
+			else:
+				raise NotImplementedError('Asset')
+				##self.label_shots.setText(('%s assets' % str(shots)).rjust(12))
+		else:
+			self.label_shots.setText('')
+##		self.label_shots.setText('%s shots, '% (str(shots).rjust(5)))
+##		self.label_frames.setText('%s frames'% (str(frames).rjust(5)))
+
+	def _afterSelectionChanged(self, view, rows): # @2qr2-1
+		sourcedata = [x.sourcedata for x in rows]
+		steps_statuses = {}
+		for d in sourcedata:
+			steps_statuses.setdefault(d['step'], [])
+			steps_statuses[d['step']].append(d['status'])
+		self.afterSelectionChanged.emit(self._entity_type, self._projectname, steps_statuses)
+
+
+def _addSpacer(parent, width=1, height=1, expanding=True):
+	sizePolicy = (QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Expanding)[expanding]
+	spacer = QtGui.QSpacerItem(width, height, sizePolicy, QtGui.QSizePolicy.Minimum)
+	parent.addItem(spacer)
+	return spacer
+
+
+
+_TABWIDGET_STYLESHIT = """
+        QTabWidget::pane { /* The tab widget frame */
+            border-top: 1px solid rgb(KAKKA);
+            margin: 0px,0px,0px,10px;
+            border: 3px;
+            border-top: 1px solid rgb(KAKKA);
+         }
+        QTabBar::tab {
+            background: rgb(60,60,60);
+            border: 1px solid transparent;
+            border-bottom: 0px;
+            border-top-left-radius: 5px;
+            border-top-right-radius: 5px;
+            min-width: 50px;
+            font-size: 11px;
+
+            padding: 2px;
+            padding-left: 10px;
+            padding-right: 10px;
+            padding-top: 2px;
+            margin-top: 1px;
+         }
+         QTabBar::tab:hover {background-color: rgb(40,40,40);}
+         QTabBar::tab:!selected {color: rgb(TEXT_NOT_SELECTED);}
+         QTabBar::tab:selected {
+             /*font-weight: bold;*/
+             color: orange;
+             border-bottom: 2px solid grey;
+        }
+"""
+TABWIDGET_STYLESHIT = _TABWIDGET_STYLESHIT.replace('KAKKA','55,55,55')\
+    .replace('TAB_HOVER','155,55,55')\
+    .replace('TEXT_NOT_SELECTED','222,222,222')\
+    .replace('TEXT_SELECTED', '250,250,250')
+
+
+class _LazyWidget(QtGui.QFrame):
+	def __init__(self, parent, build_method, whatsThisShit='',
+		         scrollable=False):#, widget_class_, **build_arguments):
+		super(_LazyWidget, self).__init__(parent)
+		self._built = False
+		self._build_method = build_method
+		self._whatsThisShit = whatsThisShit
+		self._scrollable = scrollable
+
+	def showEvent(self, event):
+		super(_LazyWidget, self).showEvent(event)
+		if not self._built and self.height() > 100: # and parent stackedlayaout lalala
+			self.build()
+
+	def resizeEvent(self, event):
+		super(_LazyWidget, self).resizeEvent(event)
+		if self.isVisible() \
+		   and not self._built and self.height() > 100: # and parent stackedlayaout lalala
+			self.build()
+
+	def build(self):
+		SPACE = 0
+		tm = time.time()
+		if not self._built:
+			tm = time.time()
+			self.child_widget = self._build_method()
+			self._built = True
+			layout = QtGui.QVBoxLayout(self)
+			self.setLayout(layout)
+			self.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
+			layout.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
+			layout.addWidget(self.child_widget)
+
+			print '\n\nBUILT LAZY TAB', self.child_widget.__class__.__name__, round(time.time()-tm, 3)
+		return self.child_widget
+
+
+
+class StatusWindow(MainWindow):
+	afterSelectionChanged = QtCore.pyqtSignal(str, str, dict) # @2qr2-1
+
+	# separate signals emitted by SmScheduleBoard - clean up later
+	signal_loadShot = QtCore.Signal(list)   # @2qr2-2
+	signal_shotUpdated = QtCore.Signal(dict)# @2qr2-2
+	_windowShown = QtCore.Signal()
+
+	def __init__(self, parent, defaultWidth=None, defaultHeight=None):
+		self._app_id = qshot.__id__[0], qshot.__id__[1]+'-StatusWindow'
+		super(StatusWindow, self).__init__(parent, app_id=self._app_id)
+		self.DICT = self.__dict__
+
+		import database_config
+		if database_config.mysql_test_database:
+			self.setWindowTitle('Schedule/Status - TEST DB')
+		else:
+			self.setWindowTitle('Schedule/Status')
+
+		self.setWindowIcon(qicons2.launcher.calendar.QIcon)
+		if defaultWidth and defaultHeight:
+			self.resize(defaultWidth, defaultHeight)
+		self._app_id = ('qshot', 'statusWasdinasdow2')
+		self._ignoreSavedTabIndex = False
+		w = QtGui.QWidget(self)
+		self.setCentralWidget(w)
+		l = QtGui.QHBoxLayout(w)
+		w.setContentsMargins(0,10,0,5) # ltrb
+		w.setContentsMargins(0,0,0,0)
+
+		self.tabWidget = QtGui.QTabWidget(self)
+		self.tabWidget.setStyleSheet(_TABWIDGET_STYLESHIT)
+
+		l.addWidget(self.tabWidget)
+		self.tabs = []
+
+
+	def addTab(self, entity_type, projectname, label):
+		def callback(entity_type, projectname, label):
+			if entity_type=='Shot':
+				widget = StatusWidget(self.tabWidget, entity_type, projectname)
+			else:
+				# Use old asset gui for now
+				import qshot.apps.task_status
+				widget = qshot.apps.task_status.StatusWidget(self, 'Asset', projectname)
+			widget.afterSelectionChanged.connect(lambda *x: self.afterSelectionChanged.emit(*x))
+			return widget
+
+		build = lambda e=entity_type, p=projectname, l=label: callback(e, p, l)
+		tab = _LazyWidget(self.tabWidget, build, label)
+		self.tabs.append([label, entity_type, projectname, tab])
+		self.tabWidget.addTab(tab, label)
+
+
+	def addSolanWeeklyOutput(self):
+		import qshot.apps.sm_schedule.weekly_output.weekly_output_gui as weekly_output
+		self.solanWeekly = weekly_output.WeeklyOutputWidget(self.tabWidget)
+		self.tabs.append([' Hakke Output ', 'Weekly', 'hakkebakke', self.solanWeekly])
+		self.tabWidget.addTab(self.solanWeekly, 'Hakke Output')
+
+
+	def addScheduleBoard(self):
+		def callback():
+			self.setCursor(Qt.BusyCursor)
+			import qshot.apps.sm_schedule.schedule_board as schedule_board
+			window = schedule_board.main(self.tabWidget)
+			self.setCursor(Qt.ArrowCursor)
+			window.signal_loadShot.connect(lambda *x: self.signal_loadShot.emit(*x))
+			window.signal_shotUpdated.connect(lambda *x: self.signal_shotUpdated.emit(*x))
+			return window
+
+		lazyWidget = _LazyWidget(self.tabWidget, lambda: callback())
+		self.tabs.append([' Solan ScheduleBoard ', 'ScheduleBoard',
+				          'hakkebakke', lazyWidget])
+		self.tabWidget.addTab(lazyWidget, 'Solan TinyBoard')
+
+
+	def selectTab(self, entity_type, projectname, force=False):
+		for i, (l, e, prj, tab) in enumerate(self.tabs):
+			if e==entity_type and prj==projectname:
+				self.tabWidget.setCurrentIndex(i)
+				if force:
+					self._ignoreSavedTabIndex = True
+				break
+
+	def settingsWrite(self):
+		settings = super(StatusWindow, self).settingsWrite()
+		settings.setValue('selectedTab', self.tabWidget.currentIndex())
+		return settings
+
+
+	def restoreSettings(self):
+		settings = super(StatusWindow, self).restoreSettings()
+		selectedTab = settings.value('selectedTab', None)
+		if selectedTab and not self._ignoreSavedTabIndex:
+			self.tabWidget.setCurrentIndex(selectedTab)
+
+
+	def showEvent(self, event):
+		self.restoreSettings()
+		self._windowShown.emit()
+		super(StatusWindow, self).showEvent(event)
+
+	def _buildCurrentTab(self):
+		self
+
+
+
+def main(parent=None, show=False):
+	window = StatusWindow(parent,
+		                  defaultWidth=600,
+		                  defaultHeight=800)
+	tabs = [['Asset', 'elias', 'Elias Assets'],
+		    ['Shot',  'elias', 'Elias Shots'],
+		    #['Shot',  'solan3','Solan3 Shots'],
+		    #['Shot',  'knerten4','Knerten4 Shots'],
+		    #['Asset', 'odd', 'Odd Assets'],
+		    #['Shot',  'odd', 'Odd Shots'],
+		    #['Shot',  'hakkebakke',  'Hakke Shots',
+		    ]
+
+	for i, (entity_type, projectname, label) in enumerate(tabs):
+		window.addTab(entity_type, projectname, label)
+	window.addSolanWeeklyOutput()
+	window.addScheduleBoard()
+
+	#window.resize(600,800)
+	#window.selectTab('Shot', 'solan2')
+	if show:
+		window.show()
+	return window
+
+if __name__=='__main__':
+	window = main()
+	import qshot.qt.darkscheme as scheme
+	darkScheme = scheme.DarkScheme(style='plastique')
+	darkScheme.applyStyle(window)
+	if len(sys.argv)>1:
+		window.tabWidget.setCurrentWidget(window.solanWeekly)
+	window.show()
+	qapp.exec_()

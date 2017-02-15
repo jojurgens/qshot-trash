@@ -908,13 +908,17 @@ def scan_shot(project,
               search_subdirs = True,
               isDragNDropHack = False):
 	"""Search a single shot for new versions of given step (anim, render, comp) etc"""
-	printdata = locals().copy()
-	for k in ('project', 'shot'):
-		printdata[k] = printdata[k]['code'] \
-		    if not isinstance(printdata[k], basestring) else project
-	qshot.PRINT((u"scan_shot(project='{project}', shot='{shot}, step={step}), renderdir='{renderdir}'").format(**printdata),
-	            "scan_shot(project, shot, step)")
-	del(printdata)
+	try:
+		printdata = locals().copy()
+		for k in ('project', 'shot'):
+			printdata[k] = printdata[k]['code'] \
+				if (printdata[k] and not isinstance(printdata[k], basestring)) else project
+		qshot.PRINT((u"scan_shot(project='{project}', shot='{shot}, step={step}), renderdir='{renderdir}'").format(**printdata),
+		            "scan_shot(project, shot, step)")
+		del(printdata)
+	except:
+		print "scan_shot(project, shot, step)"
+
 	# --------------------------------------------------------------------------
 	tm = time.time()
 

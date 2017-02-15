@@ -99,6 +99,7 @@ class SavedSettings(object):
 # grouping2017 -----------------------------------------------------------------
 		settings.setdefault('columnsWidth', {})# grouping2017
 		settings.setdefault('grouping2017', {})# grouping2017
+		settings.setdefault('autoCollapseGroups', False)# grouping2017
 		if not settings.get('grouping2017') \
 		   and self.DADDY.gridConfig['defaultGrouping']\
 		   and not settings.get('appliedDefaultGrouping'):
@@ -248,6 +249,8 @@ def setGroupingNEW(self, grouping2017, caller):
 		grouping2017 = self.savedSettings._setGrouping2017(grouping2017, caller)
 		self.model().setGrouping(grouping2017, caller='')
 		self.gridView.setGrouping(grouping2017, secretArgument=2383823)
+		if self.savedSettings.autoCollapseGroups:
+			self.gridView.collapseAll()
 
 
 def _makeGroupingConfig(self, grouping2017):

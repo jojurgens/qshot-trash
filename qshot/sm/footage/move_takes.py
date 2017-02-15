@@ -45,6 +45,9 @@ def move(projectname, seqname, shotname):
 	/NP - Dont show detailed progress
 	"""
 ##	move = '/M'
+	if not Path(local_dir).exists():
+		raise OSError('Local shoot folder dopes not exist')
+
 	command = 'Robocopy  "{local_dir}" "{servr_dir}" /E /R:0 /W:10 /NP'\
 	    .format(local_dir = local_dir,
 	            servr_dir = servr_paths['scene_dir'])
@@ -52,10 +55,18 @@ def move(projectname, seqname, shotname):
 	process = subprocess.Popen(command, shell=True)
 	print process.communicate()
 
+	if not Path(servr_paths['scene_dir']).exists():
+		raise OSError('Server folder does not exist')
+
+	if not dirs_equal(local_dir, servr_paths['scene_dir']):
+		raise OSError('Source and target folders are different')
+	print 'Source and target folders are equal. Im so fucking happy now\n'
+
 ##	takes_in_localdir = get_takes_in_dir(local_dir)
 ##	if len(shot_takes) != len(takes_in_localdir):
 ##		shot
 	for take in shot_takes:
+		print 'Update take', take
 		take.moved = True
 ##		take_length_on_disk = take.length_real
 ##		take_length_on_disk = take.length_xsheet
@@ -79,6 +90,7 @@ def move(projectname, seqname, shotname):
 				print '-'*80
 			v.commit()
 
+
 def submit_move_job(projectname, shotname):
 	import sys, time, subprocess, uuid
 	sys.path.insert(0, r'S:\pipeline\qscripts\qScripts_beta\qscripts')
@@ -100,7 +112,7 @@ def submit_move_job(projectname, shotname):
 		        'prototype': 'pyCmdrange',
 	            'qshot':     qshot.__detailed_version__,
 	            'submitted_from': this_file + ' (03jkd02)',
-	            #'regex_errors': 'Error*',
+	            'regex_errors': 'OSError*',
 	            },
 
 		}
@@ -114,6 +126,55 @@ def submit_move_job(projectname, shotname):
 	return job
 
 
+def dirs_equal(dir1, dir2, shallow=True):
+	"""
+	Compare two directories recursively. Files in each directory are
+	assumed to be equal if their names and contents are equal.
+
+	@param dir1: First directory path
+	@param dir2: Second directory path
+	@param shallow: If true, do comparison based solely on stat() information
+
+	@return: True if the directory trees are the same and
+	    there were no errors while accessing the directories or files,
+	    False otherwise.
+	"""
+	import filecmp
+	print 'compare %s\n        %s' % (dir1.replace('/','\\'), dir2.replace('/','\\'))
+	dirs_cmp = filecmp.dircmp(dir1, dir2)
+	if len(dirs_cmp.left_only)>0 or len(dirs_cmp.right_only)>0 or \
+	   len(dirs_cmp.funny_files)>0:
+		return False
+	(_, mismatch, errors) =  filecmp.cmpfiles(
+		dir1, dir2, dirs_cmp.common_files, shallow=shallow)
+	if len(mismatch)>0 or len(errors)>0:
+		return False
+	for common_dir in dirs_cmp.common_dirs:
+		new_dir1 = os.path.join(dir1, common_dir)
+		new_dir2 = os.path.join(dir2, common_dir)
+		if not dirs_equal(new_dir1, new_dir2):
+			return False
+	return True
+
+##if __name__=='__main__':
+##	LEFT = '\\\\Shoot10\\qvisten\\solan3\\shooting\\q602-0_s009-0.dgn'
+##	RIGHT = u'G:/solan3/footage/q602.0/shots/q602.0_s009.0/take/q602-0_s009-0.dgn'
+##	equal = dirs_equal(LEFT, RIGHT)
+##	print 'dirs_equal',equal
+##
+##from qshot.lib.qpath import fastwalk
+##
+##left, right = [], []
+##for root, dirs, files in fastwalk.fastwalk(LEFT):
+##	files = [(root+'\\'+f, st) for f,st in files]
+##	left.extend(files)
+##
+##for root, dirs, files in fastwalk.fastwalk(RIGHT):
+##	files = [(root+'\\'+f, st) for f,st in files]
+##	right.extend(files)
+
+
+
 def beyond_compare(projectname, seqname, shotname, machine):
 	if not seqname:
 		seqname = shotname.split('_')[0] # qvisten
@@ -123,8 +184,7 @@ def beyond_compare(projectname, seqname, shotname, machine):
 	local_dir = local_paths['scene_dir']
 	servr_dir = servr_paths['scene_dir']#.replace('G:','W:')
 
-	if not Path(exe).exists():
-		exe = r"C:\Program Files\Beyond Compare 4\BComp.exe"
+	exe = r"C:\Program Files\Beyond Compare 4\BComp.exe"
 	if not Path(exe).exists():
 		exe = r"C:\Program Files (x86)\Beyond Compare 4\BComp.exe"
 	if not Path(exe).exists():

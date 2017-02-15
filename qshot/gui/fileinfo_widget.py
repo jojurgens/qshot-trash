@@ -287,9 +287,9 @@ class InfoTreeWidget(QtGui.QTreeWidget):
 
 		if ROTFYLLING:
 			rootitem = QtGui.QTreeWidgetItem (self);
-			rootitem.setText(0, 'kuken')
-			rootitem.setText(1, 'basjen')
-			rootitem.setText(2, 'basjen')
+			rootitem.setText(0, 'x')
+			rootitem.setText(1, 'y')
+			rootitem.setText(2, 'z')
 			rootitem.setExpanded(True)
 			self.addTopLevelItem(rootitem)
 

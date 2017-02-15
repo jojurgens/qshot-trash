@@ -35,12 +35,7 @@ import MySQLdb.cursors
 
 import qshot
 BETA_3 = qshot.__version__.startswith('3')
-
-import qshot
-if BETA_3:
-	from qshot.qgrid2.controller import Controller
-else:
-	from qshot.qgrid2.controller import Controller
+from qshot.qgrid2.controller import Controller
 
 import database_config as qsconfig
 import qshot.config as CONFIG

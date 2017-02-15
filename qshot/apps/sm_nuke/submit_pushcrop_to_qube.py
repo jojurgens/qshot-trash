@@ -150,7 +150,7 @@ def submit_shot(s, version, take, SUBMITTING_CLEANUP_HACK_COCKSUCKER=False):
         'reservations':'global.nuke=1,host.processors=1+',
         'prod_show':   'solan2',
         'prod_custom1': 'nuke_crop',
-        'hostorder':      '+host.cores.avail1',
+        'hostorder':    '+host.comprank',
         #'kind':        'nuke_crop',
         'package' : {
             '--hello': 'p9thigklut7ip9u',

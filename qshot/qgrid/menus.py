@@ -223,6 +223,17 @@ class ViewMenu(BaseMenu):
 				qth.makeAction(self, 'Expand All',        lambda: self.sig_expandGroups.emit())
 				qth.makeAction(self, 'Collapse All',      lambda: self.sig_collapseGroups.emit())
 
+			def toggleAutoCollapse():
+				savedSettings.autoCollapseGroups = not savedSettings.autoCollapseGroups
+				if savedSettings.autoCollapseGroups:
+					self.VIEW.collapseAll()
+
+			qth.makeAction(self, 'Auto Collapse Groups',
+		               toggleAutoCollapse,
+		               checkable = True,
+		               checked = savedSettings.autoCollapseGroups)
+			self.addSeparator()
+
 			self.addSeparator()
 
 		self.addSeparator()

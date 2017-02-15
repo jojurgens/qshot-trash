@@ -276,6 +276,7 @@ def submit_nuke(nukefile = '',
 	    'max_cpus':  -1, #If this is the only job, use all available licenses. SwedishComment
 		'name':      name,
 		'prototype': 'cmdrange',
+	    'hostorder': '+host.comprank',
 		'env':       env,
 	    ##'agenda_postflights': r'S:\pipeline\qscripts\qube_callbacks.py agenda_postflights',
 	    ##'agenda_preflights':  r'S:\pipeline\qscripts\qube_callbacks.py agenda_preflights',
@@ -306,13 +307,13 @@ def submit_nuke(nukefile = '',
 			qube_args[k] = qrender_config1.qube_defaults[k]
 
 
-	_omitgroups = ('hq' if ('solan2' in nukefile or 'hakkebakke' in nukefile)
-	               else 'sm')
-	_omitgroups = 'sm'
+##	_omitgroups = ('hq' if ('solan2' in nukefile or 'hakkebakke' in nukefile)
+##	               else 'sm')
+##	_omitgroups = 'sm'
 	for i in (1,2): # why running this twice?
 		qube_args.update({'priority':     qrender_config2.get_setting(jobtype, 'priority', **qube_args)})
 		qube_args.update({'groups':       'nuke'}) # qrender_config2.get_setting(jobtype, 'groups', **qube_args)
-		qube_args.update({'omitgroups':   _omitgroups})
+##		qube_args.update({'omitgroups':   _omitgroups})
 		qube_args.update({'reservations': qrender_config2.get_setting(jobtype, 'reservations', **qube_args)})
 
 	for k,v in qube_args.items():

@@ -37,7 +37,7 @@ class _Base(object):
 		self.set(self.setMaximumHeight, maximumHeight)
 		self.set(self.setEnabled, enabled)
 		self.set(self.setDisabled, disabled)
-		self.set(self.setToolTip, toolTip)
+		self.set(self.setToolTip, toolTip or kwargs.get('tooltip',''))
 		self.set(self.setStatusTip, statusTip)
 		self.set(self.setVisible, visible)
 		if tip:
