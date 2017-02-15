@@ -110,6 +110,15 @@ default_projects = {
         'status': 'Done',
         'HELLO': 'qshot.config.default_projects', },
 
+    'qvisten_stopmotion': {
+        'code':'qvisten_stopmotion',
+        'name':'Qvisten Stop Motion',
+        'id': 0,
+        'project_type': 'Library',
+        'technique': 'Stop Motion',
+        'status': 'Done',
+        'HELLO': 'qshot.config.default_projects', },
+
     'mayarigs': {
         'code':'mayarigs',
         'name':'Maya Rigs',

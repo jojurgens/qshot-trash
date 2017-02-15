@@ -135,7 +135,10 @@ class _FilmStripMixin(BaseDelegate):
 				##print '_emitLotsaSignals'
 				##self.parent().model().layoutChanged.emit()
 				##self.parent().repaint()
-				self.parent().model().dataChanged.emit(index, index, [Qt.DisplayRole])
+				if qshot.QT_VERSION.lower()=='pyqt5':
+					self.parent().model().dataChanged.emit(index, index, [Qt.DisplayRole])
+				else:
+					self.parent().model().dataChanged.emit(index, index)
 
 		def _onPixmapLoaded(self, pathTemplate, thumbOrigWidth, row, column):
 			if '%' in pathTemplate:

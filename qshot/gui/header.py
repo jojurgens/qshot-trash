@@ -804,6 +804,10 @@ class _PagesMenu(QtGui.QMenu):
 		qth.makeAction(self, 'Qvisten Characters',
 		               lambda: self.setPage('Asset',
 		                                    CONFIG.default_projects['qvisten_characters']))
+		qth.makeAction(self, 'Qvisten Stop Motion',
+		               lambda: self.setPage('Asset',
+		                                    CONFIG.default_projects['qvisten_stopmotion']))
+		self.addSeparator()
 		qth.makeAction(self, 'Maya Rigs',
 		               lambda: self.setPage('Asset',
 		                                    CONFIG.default_projects['mayarigs']))

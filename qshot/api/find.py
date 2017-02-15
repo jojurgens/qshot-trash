@@ -109,11 +109,12 @@ def find(entity_type,
 
 	if project in (qshot.NO_VALUE, 0, -1, ''):
 		raise qshot.ArgumentError('project')
-	elif project and project != 'HACK SHIT':
-		# Add the project argument to filters or conditions. Note that if neither is
-		# passed, this will create a condition with the project filter added. It
-		# may also fire off a database query - if user is passing project name and
-		# project doesn't exist in ProjectCache
+	elif project and project not in ('HACK SHIT', 'qvisten_assets',
+	                                 'qvisten_characters', 'qvisten_stopmotion'):
+		# Add the project argument to filters or conditions. Note that if neither
+		# is passed, this will create a condition with the project filter added.
+		# It may also fire off a database query - if user is passing project name
+		# and project doesn't exist in ProjectCache
 		conditions, fancyfilters, project = \
 		    _inject_project_condition_or_filterfucker(project, conditions, fancyfilters)
 
