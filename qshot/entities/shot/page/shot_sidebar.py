@@ -30,6 +30,7 @@ import qshot.gui.taskfilters as taskfilters
 import qshot.gui.pages.sidebar as sidebar
 import qshot.gui.pages.sidebar_widgets as sbwidgets
 import qshot.gui.pages.sidebar_box2 as sidebar_box2
+import qshot.gui.pages.sidebar_filters_compat as sidebar_filters_compat
 import qshot.gui.pages.details_config as dconfig
 import qshot.entities.shot.page.shot_sidebar_scratch as scratch
 ##import qshot.gui.pages.filterwidgets as filterwidgets
@@ -186,6 +187,12 @@ class SideBar(sidebar.SideBar):
 			self.boxes['tasks'].set_values(step, None, status)
 		if not blockSignals:
 			self._emit_filters_changed('_change_task_status2')
+
+
+	def getSidebarFilters(self, caller):
+		# This is exact same as super class method. Just added it here for easier debugging
+		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
+		return epl.getSidebarFilters(self, caller)
 
 
 
@@ -461,8 +468,7 @@ class _Box_SmShotData(sidebar_box2.Box_FilterRows):
 		return sbf.Box_SmShotData__getGuiValues(self, values)
 
 	def getCondition(self, caller='?'):
-		import qshot.gui.pages.sidebar_filters as sbf; reload(sbf)
-		return sbf.Box_SmShotData__getCondition(self, caller)
+		return sidebar_filters_compat.Box_SmShotData__getCondition(self, caller)
 
 	def saveBoxSettings(self, caller=''):
 		super(_Box_SmShotData, self).saveBoxSettings(caller)

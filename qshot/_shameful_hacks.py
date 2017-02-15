@@ -211,39 +211,6 @@ def _obfuscate_ShotDetails__connect_editSignal_to_setDirty(self, DADDY):
 
 # ------------------------------------------------------------------------------
 
-def SmSidebar__getClearableComboFilters(self, entries):
-	_DEBUG(unicode(entries))
-	entries_cleaned = []
-	other_filters = []
-	if entries:
-		assets_contains = []
-		assets_not_contains = []
-		for i, entry in enumerate(entries):
-			if entry[2]:
-				#if entry[0] == 'sm_passes':
-				#	other_filters.append([entry])
-				if entry[0] == 'sm_puppet_not':
-					assets_not_contains.extend(entry[2])
-				elif entry[0] == 'location':
-					if entry[1] == 'is':
-						assets_contains.append(entry[2])
-					else:
-						assets_not_contains.append(entry[2])
-				elif entry[0] in ('sm_puppet', 'sm_prop_anim', 'location'):
-					# hugo's happy refactor (no idea what it was)
-					if entry[1] in ('is', 'contains'):
-						assets_contains.extend(entry[2])
-					else:
-						assets_not_contains.extend(entry[2])
-				else:
-					other_filters.append(entry)
-
-		if assets_contains:
-			entries_cleaned.append(['assets', 'contains', assets_contains])
-		if assets_not_contains:
-			entries_cleaned.append(['assets', 'not_contains', sorted(set(assets_not_contains))])
-	#print '\n'.join(map(str, entries_cleaned))
-	return entries_cleaned, other_filters
 
 
 _CHECKBOX_DEBUG = False

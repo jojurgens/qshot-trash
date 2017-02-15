@@ -96,15 +96,17 @@ class QuerySet(object):
 		joins, joins2 = [], []
 		if isinstance(fancyfilters, list) and fancyfilters:
 			if not isinstance(fancyfilters[0], list):
-				# fancyfilters dhould always be passed as a list containing
+				# fancyfilters should always be passed as a list containing
 				# individual expressions - eg [[id,is,1]] - but just fix it quietly
 				# if user passed a single expression - eg ['id','is',1]
+				# todo: Extract this
 				fancyfilters = [fancyfilters]
 
-			# Debug: fancyfilers shouldnt change
+			# Debug: fancyfilers shouldn't change
 			fancyfilters_unsullied = deepcopy(fancyfilters)
 
 			# look for any joins
+			# old crappy code, including ugly backw compat ways
 			for i,f in enumerate(fancyfilters[:]):
 				if '>#>' in f[0]:
 					# Used by EntityList._fetch_many_to_many()
@@ -141,6 +143,9 @@ class QuerySet(object):
 		                       lazyload = lazyload,
 		                       precommit = precommit)
 		# **********************************************************************
+
+##		if project and project['code'] == 'qvisten_assets':
+##			conditions = self._asset_library_hack(conditions)
 
 		# ADD STUFF TO QUERY
 		if custom_filters: # this shoulda be done with conditions
@@ -272,7 +277,14 @@ class QuerySet(object):
 	def add_text_search(self, entity_type, text):
 		self.query = api_scratch.text_search(self, entity_type, text)
 		return self
-
+##	def _asset_library_hack(self, conditions):
+##		cleaned = []
+##		for cond in conditions['conditions']:
+##			if cond != {'operator': 'all', 'conditions': [['project_id', 'is', 0]]}\
+##			   and cond != {'operator': 'and', 'conditions': [['id', 'is', []]]}:
+##				cleaned.append(cond)
+##		if cleaned:
+##			conditions['conditions']
 ##	def add_project(self, project):
 ##		# GIGA REFACTOR
 ##		# Always add project to conditions, BUT preserve project argument!

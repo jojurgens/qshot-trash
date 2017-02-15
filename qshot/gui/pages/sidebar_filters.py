@@ -1,5 +1,5 @@
 """
-Most fiter getting methods are gathered up in this file, to make debugging easier
+Most filter getting methods are gathered up in this file, to make debugging easier
 """
 import qshot
 import qshot.qt.qthelpers as qth
@@ -153,57 +153,6 @@ if 1:
 		return values
 
 
-	def Box_SmShotData__getCondition(self, caller='?'):
-		import qshot.qt.qthelpers as qth
-		import qshot.api.query_condition as query_condition
-
-		# 2.6.5
-		"""entries, puppet_count = self._getClearableComboFilters()
-		if entries \
-	       and caller not in ('has_filters','save_settings>setToolTip'):
-			# should have and/or toggle here
-			entries = m2m_query_hack(entries, self._project_id)
-		if puppet_count:
-			entries.append(puppet_count)"""
-
-		guiValues = self.getGuiValues()
-		entries = []
-		for k in ('sm_prop_anim','sm_puppet','location'):
-			if guiValues[k]['value']:
-				entries.append(guiValues[k])
-		if entries \
-	       and caller == 'SideBar.getSidebarFilters':
-			# should have and/or toggle here
-			entries = query_condition._m2m_query_hack(entries, self._project_id)
-
-		searchText = self.textSearch.text()
-		if searchText:
-			name = qth.getValue(self.textSearchColumns)
-			code = [c for n,c in self.dconfig.TEXTSEARCH_COLUMNS if n==name][0]
-
-			if searchText=='/':
-				entries.append([code, 'is', '$NULL']) # i3ww-a21
-			elif searchText=='*':
-				entries.append([code, 'is_not', '$NULL']) # i3ww-a21
-			else:
-				entries.append([code, 'contains', searchText])
-
-		if qth.getComboValue(self.f_tagstr):
-			entries.append(['tagstr', 'contains', qth.getComboValue(self.f_tagstr)])
-		if entries:
-			filters = {
-		        'operator': 'all',
-		        'hello': 'Box_SmShotData.filters',
-		        'conditions': entries
-		    }
-		else:
-			filters = {}
-
-		if filters and caller not in ('hasFilters','save_settings>setToolTip'):
-			print 'Box_SmShotData.filters:'
-			import pprint
-			pprint.pprint(filters)
-		return filters
 
 	#---------------------------------------------------------------------------
 	# VFX
@@ -261,26 +210,3 @@ if 1:
 			return condition
 		else:
 			return {}
-
-# this totally isnt merged from 2.5 yet:
-
-def SmSidebar__getClearableComboFilters(self, entries):
-	if entries:
-		assets_contains = []
-		assets_not_contains = []
-		for i, entry in enumerate(entries):
-			if entry[0] in ('location', 'sm_puppet', 'sm_prop_anim'):
-				if isinstance(entry[2], (list, tuple)):
-					raise NotImplementedError('assets.extend(entry[2])')
-				else:
-					if entry[1] in ('is', 'contains'):
-						assets_contains.append(entry[2])
-					else:
-						assets_not_contains.append(entry[2])
-				entries.pop(i)
-		if assets_contains:
-			entries.append(['assets', 'contains', assets_contains])
-		if assets_not_contains:
-			entries.append(['assets', 'not_contains', assets_not_contains])
-	print '\n'.join(map(str, entries))
-	return entries
