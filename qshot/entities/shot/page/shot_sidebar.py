@@ -323,7 +323,7 @@ class _Box_SmShotData(sidebar_box2.Box_FilterRows):
 
 	def entries(self):
 		"""Config for what combos to show in box"""
-		if self._projectname=='elias':
+		if self.config_page['projectname']=='elias':
 			entries =  [
 				['sm_puppet',      'Chars',       ['contains','not_contains'],     self.dconfig.PUPPETS2, True]]
 		else:
@@ -375,16 +375,22 @@ class _Box_SmShotData(sidebar_box2.Box_FilterRows):
 		import qshot.api.cache as api_cache
 		tags = api_cache.Tags.get('Shot', project_id)
 		if CONFIG.CHECKABLE_TAGCOMBO:
-			tags = [{'code': t, 'id': t} for t in tags]
-			self.TAGS_2016 = self._buildComboWidget('tagstr', 'Tags', ['is','is_not'],
-			                                        tags, checkable=True)
-			icon = QtGui.QPushButton(self)
-			icon.setFlat(True)
-			icon.setIcon(qicons2.qshot.Tag.getQIcon())
-			icon.setMaximumWidth(16)
-			self._noLeaks.append(icon)
-			self.TAGS_2016.mainLayout.insertWidget(0, icon)
-			self.TAGS_2016.label.setFixedSize(50,15)
+			rowConfig = self._addRow(code='tagstr', label='Tags', operator=['is','is_not'],
+			             values=tags,
+			             active = True,
+			             negate = False,
+			             viewWidth = None,
+			             anyNoneClauses = True,
+			             checkableCombo = True)
+
+			self.TAGS_2016 = self._buildComboWidget(rowConfig)
+##			icon = QtGui.QPushButton(self)
+##			icon.setFlat(True)
+##			icon.setIcon(qicons2.qshot.Tag.getQIcon())
+##			icon.setMaximumWidth(16)
+##			self._noLeaks.append(icon)
+##			self.TAGS_2016.mainLayout.insertWidget(0, icon)
+##			self.TAGS_2016.label.setFixedSize(50,15)
 
 			APP = qshot._get_app_from_parent(self.parent()) # 2.6.5 tags
 			if APP:
@@ -409,14 +415,21 @@ class _Box_SmShotData(sidebar_box2.Box_FilterRows):
 	def __load_and_filters(): pass
 
 	def _setRows(self):
-		return [
-		    self._addRow('location',    'Set',    self.dconfig.SETS2,
-		                 anyNoneClauses=False, checkableCombo=False),
-		    self._addRow('sm_puppet',   'Puppet', self.dconfig.PUPPETS2,
-		                 anyNoneClauses=False, checkableCombo=True),
-		    self._addRow('sm_prop_anim','Prop',   self.dconfig.PROPS2,
-		                 anyNoneClauses=False, viewWidth=200, checkableCombo=True),
-		]
+		# ehh. the way that entries worked() in 2x was better. Restoring to use that
+		rows = []
+		for code, label, operator, values, checkable in self.entries():
+			rows.append(self._addRow(code, label, values,
+			                         anyNoneClauses=False,
+			                         checkableCombo=checkable))
+		return rows
+##		return [
+##		    self._addRow('location',    'Set',    self.dconfig.SETS2,
+##		                 anyNoneClauses=False, checkableCombo=False),
+##		    self._addRow('sm_puppet',   'Puppet', self.dconfig.PUPPETS2,
+##		                 anyNoneClauses=False, checkableCombo=True),
+##		    self._addRow('sm_prop_anim','Prop',   self.dconfig.PROPS2,
+##		                 anyNoneClauses=False, viewWidth=200, checkableCombo=True),
+##		]
 
 	def getGuiValues(self):
 		"""Gathers up all data from gui that is needed in order to save/restore

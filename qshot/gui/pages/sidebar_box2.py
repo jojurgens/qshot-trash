@@ -201,13 +201,13 @@ class Box_FilterRows(Box2):
 
 
 	def _addRow(self, code, label, values=None, operator=None, widgetType='combo',
-	            operator=None, anyNoneClauses=None, viewWidth=None,
+	            anyNoneClauses=None, viewWidth=None,
 	            checkableCombo=False, **kwargs):
 		self._debug2('%s/%s' % (code, label))
 		if not operator:
 			if widgetType == 'date':
 				operator = ['before', 'on', 'after']
-			elif not operator:
+			else:
 				operator = ['is','is_not']
 
 		if widgetType == 'combo':
@@ -301,7 +301,7 @@ class Box_FilterRows(Box2):
 		setattr(self, 'f_'+entry.code, comboWidget)
 		self.setToolTip(entry._tip)
 		self._debug3("_buildNewStyleWidget '%s' '%s' DONE" % (entry.code, entry.label))
-
+		return comboWidget
 
 	def _buildComboBox(self, values):
 		"""Build a normal combo, rather than a ``ClearableComboWidget``. Used by Tagstr"""
