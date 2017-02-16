@@ -7,7 +7,7 @@ HOSTNAME = gethostname().lower()
 
 import qshot
 from qshot import Path
-from qshot.qt import QtGui, QtCore, Qt, THUMBNAIL_LOAD_THREAD
+from qshot.qt import QtGui, QtCore, Qt
 import qshot.config as QCONFIG
 import qshot.icons2 as qicons
 from qshot.config_tasks import STATUSES
@@ -79,8 +79,115 @@ class _PixmapThread(QtCore.QThread):
 
 
 class _FilmStripMixin(BaseDelegate):
+	def __init__(self, parent, *args, **kwargs):
+		super(_FilmStripMixin, self).__init__(parent, *args, **kwargs)
+		self._loadedPixmaps2 = {}
+		if qshot.qt.PIXMAP_THREAD:
+			self._pixmapThread = _PixmapThread(self)
+			self._pixmapThread.loadedPixmap.connect(self._onPixmapLoaded)
+			self._pixmapThread.start()
+			self._loadedPixmaps = self._pixmapThread.LOADED
+		else:
+			self._loadedPixmaps = {}
 
-	if not qshot.qt.THUMBNAIL_LOAD_THREAD:
+		self._placeholderImage = QtImageClass(TEST_IMAGE2)
+
+
+	if qshot.qt.PIXMAP_THREAD:
+		def _onPixmapLoaded(self, pathTemplate, thumbOrigWidth, row, column):
+			if '%' in pathTemplate:
+				self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = (pathTemplate % thumbOrigWidth)
+			else:
+				self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = pathTemplate
+			print Path(pathTemplate).name
+			#self.parent().model().layoutChanged.emit()
+			#self.parent().repaint()
+
+			def emitDataChanged(index):
+				#self.parent().model().layoutChanged.emit()
+				#self.parent().repaint()
+				self.parent().model().dataChanged.emit(index, index)
+
+			index = self.parent().model().index(row, column)
+
+			# model.layoutChanged emits may be swallowed if Qt is busy processing
+			# thumbnails, so keep banging the model
+			emitDataChanged(index)
+			QtCore.QTimer.singleShot(250, lambda: emitDataChanged(index))
+			if QtGui.QApplication.instance().mouseButtons() == Qt.LeftButton:
+				QtCore.QTimer.singleShot(500, lambda: emitDataChanged(index))
+				QtCore.QTimer.singleShot(1000, lambda: emitDataChanged(index))
+			else:
+				QtCore.QTimer.singleShot(250, lambda: emitDataChanged(index))
+				QtCore.QTimer.singleShot(500, lambda: emitDataChanged(index))
+				#QtCore.QTimer.singleShot(750, lambda: emitDataChanged(index))
+				QtCore.QTimer.singleShot(1000, lambda: emitDataChanged(index))
+				#QtCore.QTimer.singleShot(1250, lambda: emitDataChanged(index))
+				QtCore.QTimer.singleShot(1500, lambda: emitDataChanged(index))
+				QtCore.QTimer.singleShot(2000, lambda: emitDataChanged(index))
+				QtCore.QTimer.singleShot(3000, lambda: emitDataChanged(index))
+				QtCore.QTimer.singleShot(5000, lambda: emitDataChanged(index))
+
+	def _paintFilmStrip(self, painter, option, index):
+		# used by boxView - not gridView
+		_paintFilmStrip(self, painter, option, index)
+
+	def _drawDebugTooltip(self, option, cell, **kwargs):
+		# show a tooltip BELOW the cell
+		rect = option.rect
+
+		text = ('row/column: %i/%i'
+		        '<br>F@red>x/F  F@brown>y/F  F@green>w/F  F@blue>h/F'
+		        ' = F@red>%s/F  F@brown>%s/F  F@green>%s/F  F@blue>%s/F')\
+		    % (kwargs['index'].row(), kwargs['index'].column(),
+		       rect.x(), rect.y(), rect.width(), rect.height())
+		text = text.replace('F@', '<font color=').replace('/F', '</font>')
+
+##		if 'thumbnailWidth' in self._delegatesSharedConfig:
+##			# listView only
+##			text += '<br>thumbnailWidth/rowHeight): %i/%i' \
+##				   % (self._delegatesSharedConfig['thumbnailWidth'],
+##				   self.delegateConfig['minimumRowHeight'])
+
+		r = option.rect
+		text += '<table>'
+		text += '<tr><td>option.rect:</td><td>%s</td></tr>' % '%s/%s %s/%s' % (r.x(),r.y(),r.width(),r.height())
+		r = option.rect
+		text += '<tr><td>image rect:</td><td>%s</td></tr>' % '%s/%s %s/%s' % (r.x(),r.y(),r.width(),r.height())
+
+##		coords = option.rect.getCoords()
+##		coords_widget = self.parent().mapToGlobal(
+##		    QtCore.QPoint(coords[0]+rect.width()+10, coords[3]))
+
+		if 'filmstrip' in kwargs:
+			#'<br>mouseLocalX:{mouseLocalX}'
+			#'<br>unitsPerFrame: {unitsPerFrame}'
+			#  '<br>frames: {frames}'
+			#  '<br>offset:{offset}<br>'
+			# '<br>crop:{crop}<br>'
+
+			kwargs.update(kwargs['filmstrip'])
+			text += ('<tr><td>scaleFactor:</td><td>{scaleFactor}</td></tr>'
+			         '<tr><td>final w/h:</td><td>  {rectWidth}/{imageHeight}</td></tr>'
+			         '</table>'
+			         ).format(**kwargs)
+		else:
+			mapToGlobal = option.rect
+			text += ('<br>option.rect: %s').format(**kwargs)
+			text += ('<br>mouseLocalX:{mouseLocalX}').format(**kwargs)
+
+
+		mousePos = self.parent().mapToGlobal(self.parent().cursor().pos())
+		cell.tooltip = text
+		#QtGui.QToolTip.showText(QtCore.QPoint(1,2), text, self.parent())
+		#self.parent().setToolTip(text)
+
+
+
+
+class _FilmStripMixin_QT_5_crashy(_FilmStripMixin):
+
+	if not qshot.qt.PIXMAP_THREAD:
 
 		def __init__(self, parent, *args, **kwargs):
 			super(_FilmStripMixin, self).__init__(parent, *args, **kwargs)
@@ -93,7 +200,7 @@ class _FilmStripMixin(BaseDelegate):
 		if qshot.QT_VERSION=='PyQt5':
 			# awful attempt at fixing crash in  PyQt5 5.6/5.6.2 (Python 2.7.13 |Anaconda 4.3.0)
 			# when model.dataChanged() is emitted.
-			# Actually none of this works, so THUMBNAIL_LOAD_THREAD is disabled in PyQt5 altogether.
+			# Actually none of this works, so PIXMAP_THREAD is disabled in PyQt5 altogether.
 			# This makes loading a lot slower, but so be it
 			_emitLotsaSignals = False
 			_emitDelayedSignal = 0.1
@@ -105,7 +212,7 @@ class _FilmStripMixin(BaseDelegate):
 		def __init__(self, parent, *args, **kwargs):
 			super(_FilmStripMixin, self).__init__(parent, *args, **kwargs)
 			self._loadedPixmaps2 = {}
-			if qshot.qt.THUMBNAIL_LOAD_THREAD:
+			if qshot.qt.PIXMAP_THREAD:
 				self._pixmapThread = _PixmapThread(self)
 				self._pixmapThread.loadedPixmap.connect(self._onPixmapLoaded)
 				self._pixmapThread.start()
@@ -173,60 +280,6 @@ class _FilmStripMixin(BaseDelegate):
 					QtCore.QTimer.singleShot(5000, lambda: emit(index))
 			else:
 				self.qt5_emit.emit(index)
-
-	def _paintFilmStrip(self, painter, option, index):
-		# used by boxView - not gridView
-		_paintFilmStrip(self, painter, option, index)
-
-	def _drawDebugTooltip(self, option, cell, **kwargs):
-		# show a tooltip BELOW the cell
-		rect = option.rect
-
-		text = ('row/column: %i/%i'
-		        '<br>F@red>x/F  F@brown>y/F  F@green>w/F  F@blue>h/F'
-		        ' = F@red>%s/F  F@brown>%s/F  F@green>%s/F  F@blue>%s/F')\
-		    % (kwargs['index'].row(), kwargs['index'].column(),
-		       rect.x(), rect.y(), rect.width(), rect.height())
-		text = text.replace('F@', '<font color=').replace('/F', '</font>')
-
-##		if 'thumbnailWidth' in self._delegatesSharedConfig:
-##			# listView only
-##			text += '<br>thumbnailWidth/rowHeight): %i/%i' \
-##				   % (self._delegatesSharedConfig['thumbnailWidth'],
-##				   self.delegateConfig['minimumRowHeight'])
-
-		r = option.rect
-		text += '<table>'
-		text += '<tr><td>option.rect:</td><td>%s</td></tr>' % '%s/%s %s/%s' % (r.x(),r.y(),r.width(),r.height())
-		r = option.rect
-		text += '<tr><td>image rect:</td><td>%s</td></tr>' % '%s/%s %s/%s' % (r.x(),r.y(),r.width(),r.height())
-
-##		coords = option.rect.getCoords()
-##		coords_widget = self.parent().mapToGlobal(
-##		    QtCore.QPoint(coords[0]+rect.width()+10, coords[3]))
-
-		if 'filmstrip' in kwargs:
-			#'<br>mouseLocalX:{mouseLocalX}'
-			#'<br>unitsPerFrame: {unitsPerFrame}'
-			#  '<br>frames: {frames}'
-			#  '<br>offset:{offset}<br>'
-			# '<br>crop:{crop}<br>'
-
-			kwargs.update(kwargs['filmstrip'])
-			text += ('<tr><td>scaleFactor:</td><td>{scaleFactor}</td></tr>'
-			         '<tr><td>final w/h:</td><td>  {rectWidth}/{imageHeight}</td></tr>'
-			         '</table>'
-			         ).format(**kwargs)
-		else:
-			mapToGlobal = option.rect
-			text += ('<br>option.rect: %s').format(**kwargs)
-			text += ('<br>mouseLocalX:{mouseLocalX}').format(**kwargs)
-
-
-		mousePos = self.parent().mapToGlobal(self.parent().cursor().pos())
-		cell.tooltip = text
-		#QtGui.QToolTip.showText(QtCore.QPoint(1,2), text, self.parent())
-		#self.parent().setToolTip(text)
 
 
 
@@ -756,7 +809,7 @@ has been inited.
 """
 
 def _useThreading(self):
-	if not THUMBNAIL_LOAD_THREAD:
+	if not qshot.qt.PIXMAP_THREAD:
 		return False
 	if not TCNF['thread']:
 		return False
@@ -799,8 +852,8 @@ if 1:
 					img = QtImageClass(path_template % thumbOrigWidth)
 				else:
 					img = QtImageClass(path_template) # os.path.exists(path_template)
-##				if key not in self._loadedPixmaps:
-##					self._loadedPixmaps[key] = img
+				if key not in self._loadedPixmaps:
+					self._loadedPixmaps[key] = img
 			else:
 				if key in self._loadedPixmaps:
 					if QIMAGE:

@@ -1660,7 +1660,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		for dlg in self.delegates.values():
 			dlg.hoverCell = onOff
 
-	if qshot.qt.THUMBNAIL_LOAD_THREAD and qshot.QT_VERSION=='PyQt5':
+	if qshot.qt.PIXMAP_THREAD and qshot.QT_VERSION=='PyQt5':
 		def qt5crash(self, index):
 			print '   qt5crash'
 			self.model().dataChanged.emit(index, index, [Qt.DisplayRole])
@@ -1701,7 +1701,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 			elif col['datatype'] in ('image', 'filmstrip'):
 				delegate = delegates.FilmStripDelegate(**args)
 				self.delegates_image = delegate
-				if qshot.qt.THUMBNAIL_LOAD_THREAD and qshot.QT_VERSION=='PyQt5':
+				if qshot.qt.PIXMAP_THREAD and qshot.QT_VERSION=='PyQt5':
 					delegate.qt5_emit.connect(self.qt5crash)
 
 			elif col['datatype']=='icon':
