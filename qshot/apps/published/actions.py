@@ -21,9 +21,7 @@ MAYA = 'maya' in sys.executable
 FILE_NOT_REGISTERED = 'FILE_NOT_REGISTERED'
 SNAPSHOT_SAVE_FIRST = True
 ZIP_SUBPROCESS = True
-
-def CRASH(x):
-	pass # print x
+crashprint = qshot.crashprint
 
 if MAYA:
 	import pymel.all as p
@@ -434,11 +432,11 @@ class _SnapShot_Register_base(Command):
 				# We need a little bit of time to hide the main gui, so run the remaining
 				# with a QTimer that waits a tenth of a second before doing anything
 				def grab():
-					CRASH('dlg.grabImage')
+					qshot.crashprint('qload_thumbnail', 'dlg.grabImage')
 					dlg.grabImage()
 					self._on_end_grab(dlg)
 					self.logEntry('show SaveSnapShotDialog')
-					CRASH('dlg.grabImage done')
+					qshot.crashprint('qload_thumbnail', 'dlg.grabImage done')
 				# Grab a default screenshot of the whole screen, or the Maya/Nuke window
 				# First Hide parent gui, this dialog and Maya/Nuke windows (when applicabole)
 				self._on_start_grab(dlg)
@@ -453,23 +451,23 @@ class _SnapShot_Register_base(Command):
 
 	def _on_start_grab(self, dialog):
 		self.__log.debug('')
-		CRASH('_on_start_grab 1')
+		qshot.crashprint('qload_thumbnail', '_on_start_grab 1')
 		dialog.hide()
-		CRASH('_on_start_grab 2')
+		qshot.crashprint('qload_thumbnail', '_on_start_grab 2')
 		self.parent().hide()
 		self.parent().setWindowOpacity(0)
-		CRASH('_on_start_grab 4')
+		qshot.crashprint('qload_thumbnail', '_on_start_grab 4')
 		QtGui.QApplication.processEvents()
-		CRASH('_on_start_grab 5')
+		qshot.crashprint('qload_thumbnail', '_on_start_grab 5')
 
 	def _on_end_grab(self, dialog):
 		self.__log.debug('')
-		CRASH('_on_end_grab 1')
+		qshot.crashprint('qload_thumbnail', '_on_end_grab 1')
 		self.parent().show()
 		self.parent().setWindowOpacity(100)
 		dialog.show()
 		dialog._gui.commit_message.setFocus()
-		CRASH('_on_end_grab 5')
+		qshot.crashprint('qload_thumbnail', '_on_end_grab 5')
 
 
 	def validate(self, operation, filepath, context, quiet=False):
@@ -518,7 +516,7 @@ class RegisterCommand(_SnapShot_Register_base):
 		self.__log.debug('accept SaveSnapShotDialog')
 		self.APP.setBusyCursor()
 
-		CRASH('reload %s'%publish_scratch)
+		qshot.crashprint('qload_thumbnail', 'reload %s'%publish_scratch)
 ##		reload(publish_scratch)
 
 		wf_record, pub_record = \
@@ -570,7 +568,7 @@ class SnapShotCommand(_SnapShot_Register_base):
 			                               ' before snapshots can be saved.'
 			                               ' Do you want to do that now?')
 			if reply == QtGui.QMessageBox.Yes:
-				CRASH('reload %s'%publish_scratch)
+				qshot.crashprint('qload_thumbnail', 'reload %s'%publish_scratch)
 				reload(publish_scratch)
 
 				publish_scratch.register_new_workfile(filepath, context,

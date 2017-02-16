@@ -51,10 +51,10 @@ def Box_SmShotData__getCondition(self, caller='?'):
 	else:
 		filters = {}
 
-	if filters and caller not in ('hasFilters','save_settings>setToolTip'):
-		print 'Box_SmShotData.filters:'
-		import pprint
-		pprint.pprint(filters)
+##	if filters and caller not in ('hasFilters','save_settings>setToolTip'):
+##		print 'Box_SmShotData.filters:'
+##		import pprint
+##		pprint.pprint(filters)
 	return filters
 
 
