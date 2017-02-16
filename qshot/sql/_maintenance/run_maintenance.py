@@ -149,10 +149,10 @@ if __name__=='__main__':
 	#	LOG('set_solan_animator_dop')
 	#	maint.set_solan_animator_dop()
 
-	#if 'set_shoot_dates' in what or what==['all']:
-	#	LOG('set_shoot_dates')
-	#	import qshot.apps.sm_footage.set_shoot_dates as dates
-	#	dates.main()
+	if 'set_shoot_dates' in what or what==['all']:
+		LOG('set_shoot_dates')
+		import qshot.sm.footage.set_shoot_dates as setdates
+		setdates.main()
 
 	#if 'sm_set_hakke_shoot_week' in what or what==['all']:
 	#	maint.sm_set_hakke_shoot_'week()

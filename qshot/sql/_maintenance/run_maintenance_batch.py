@@ -20,6 +20,7 @@ COMMANDS = [
     'find_dupe_tasks',
     'cleanup_projectname', # fast
     'task_set_note_count', # slow but important
+    'set_shoot_dates'
 ]
 
 PROJECT_COMMANDS = [

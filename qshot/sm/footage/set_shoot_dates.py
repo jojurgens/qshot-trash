@@ -22,7 +22,7 @@ import qshot.sql.model as m
 LINKED = {'Task': {'conditions': [{'conditions': [
                                          ['status', 'is', ['ip', 'apr', 'fin', 'hld', 'omt']],
                                          ['step', 'is', 'shoot'],
-                                         ['projectname', 'is', u'hakkebakke'],
+                                         ['projectname', 'is', u'solan3'],
                                          ['link_type', 'is', 'Shot']],
                           'operator': 'and'}],
           'operator': 'all'}}
@@ -30,7 +30,7 @@ LINKED = {'Task': {'conditions': [{'conditions': [
 
 
 def main():
-	api.find('Shot', project='hakkebakke')
+	api.find('Shot', project='solan3')
 	TM = time.time()
 	UPDATES = []
 	shots = fetch_shit()
@@ -89,7 +89,7 @@ def main():
 ##			print '-'*80
 
 	if UPDATES:
-		api.batch_update2(UPDATES)
+		api.batch_update2(UPDATES, commit_for_real=True)
 	else:
 		print 'No changes'
 
@@ -142,9 +142,9 @@ def strf(date):
 
 def fetch_shit():
 	TM = time.time()
-	shots = api.find('Shot', project='hakkebakke')
+	shots = api.find('Shot', project='solan3')
 ##				['shoot_finished','is','$NULL'],
-##				project='hakkebakke',
+##				project='solan3',
 ##				linked=LINKED)
 	print '\n',len(shots), 'shots in', round(time.time()-TM, 3)
 
