@@ -382,7 +382,9 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		if not value and self.columnSingle.code == 'code':
 			# temp bugfix when accidentally showing editor on code column
 			# todo: have validators and shit
-			raise RuntimeError('Cannot set code to nada')
+			# crashy: raise RuntimeError('Cannot set code to nada')
+			print 'Cannot set code to nada'
+			return
 
 		model = model or self.parent().model()
 		model.setData(index, value, Qt.EditRole)
@@ -416,8 +418,8 @@ class BaseDelegate(GridDelegate):
 		elif getattr(colConfigX, 'dataSetter', None):
 			cellDataX = colConfigX.dataSetter(item, rowObjectX, colConfigX, rowDataX)
 			if cellDataX.get('missingAssets'):
-				import warnings
-				warnings.warn('missingAssets hack')
+				#import warnings crashy
+				print('missingAssets hack')
 			else:
 				rowObjectX._cachedAttributes[colConfigX.code] = cellDataX
 			return (item, colConfigX, rowDataX, cellDataX)

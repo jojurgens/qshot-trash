@@ -92,7 +92,44 @@ class _FilmStripMixin(BaseDelegate):
 
 		self._placeholderImage = QtImageClass(TEST_IMAGE2)
 
+	# 02-07  - before crash
+	if qshot.qt.PIXMAP_THREAD:
+		def _onPixmapLoaded(self, pathTemplate, thumbOrigWidth, row, column):
+			if '%' in pathTemplate:
+				self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = (pathTemplate % thumbOrigWidth)
+			else:
+				self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = pathTemplate
 
+			#self.parent().model().layoutChanged.emit()
+			#self.parent().repaint()
+
+			def dooba(index):
+				self.parent().model().layoutChanged.emit()
+				#self.parent().repaint()
+				#self.parent().model().dataChanged.emit(index, index)
+
+			index = self.parent().model().index(row, column)
+
+			# model.layoutChanged emits may be swallowed if Qt is busy processing
+			# thumbnails, so keep banging the model
+			dooba(index)
+			if QtGui.QApplication.instance().mouseButtons() == Qt.LeftButton:
+				QtCore.QTimer.singleShot(500, lambda: dooba(index))
+				QtCore.QTimer.singleShot(1000, lambda: dooba(index))
+			else:
+				QtCore.QTimer.singleShot(250, lambda: dooba(index))
+				QtCore.QTimer.singleShot(500, lambda: dooba(index))
+				#QtCore.QTimer.singleShot(750, lambda: dooba(index))
+				QtCore.QTimer.singleShot(1000, lambda: dooba(index))
+				#QtCore.QTimer.singleShot(1250, lambda: dooba(index))
+				QtCore.QTimer.singleShot(1500, lambda: dooba(index))
+				QtCore.QTimer.singleShot(2000, lambda: dooba(index))
+				QtCore.QTimer.singleShot(3000, lambda: dooba(index))
+				QtCore.QTimer.singleShot(5000, lambda: dooba(index))
+
+
+	"""
+	new, crashy?
 	if qshot.qt.PIXMAP_THREAD:
 		def _onPixmapLoaded(self, pathTemplate, thumbOrigWidth, row, column):
 			if '%' in pathTemplate:
@@ -127,7 +164,7 @@ class _FilmStripMixin(BaseDelegate):
 				QtCore.QTimer.singleShot(2000, lambda: emitDataChanged(index))
 				QtCore.QTimer.singleShot(3000, lambda: emitDataChanged(index))
 				QtCore.QTimer.singleShot(5000, lambda: emitDataChanged(index))
-
+	"""
 	def _paintFilmStrip(self, painter, option, index):
 		# used by boxView - not gridView
 		_paintFilmStrip(self, painter, option, index)
