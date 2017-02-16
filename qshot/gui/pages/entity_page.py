@@ -32,6 +32,7 @@ import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 _time_load = _loggers._time_load
+crashprint = qshot.crashprint
 
 class LoadObject(object):
 	def __init__(self,
@@ -93,16 +94,21 @@ class LoadManager(object):
 
 
 	def megaLoad(self, *args, **kwargs):
+		self._loadlog2("%s.megaLoad()" % (self.__class__.__name__))
+		crashprint('tagcrash', "%s.megaLoad(1)" % (self.__class__.__name__))
 		h = self.page.CONTROLLER.VIEW.header()
 		h.setStyleSheet('color:grey')
 		self.setLoadId('main')
+		crashprint('tagcrash', "%s.megaLoad(2)" % (self.__class__.__name__))
 		if not kwargs['load_secret']:
 			raise Exception('raisin')
 		self.page.CONTROLLER.VIEW.LOADING_SHABABAB  = True
+		crashprint('tagcrash', "%s.megaLoad(3)" % (self.__class__.__name__))
 
 		# does emitting megaLoad serve any purpose?
 		# not, not at the moment. Its just bumped all the way ip to App
 		self.page.widget.signal_command.emit('megaLoad', {'id': self.loadId})
+		crashprint('tagcrash', "%s.megaLoad(4)" % (self.__class__.__name__))
 
 		if self.pageConfig.page_type=='Note':
 			# hackbang, should happen in derrived class
@@ -114,7 +120,9 @@ class LoadManager(object):
 			result = skratsj.load(filters, **kwargs)
 			self.page.GRID._afterLoad(result, caller='note_page_scratch.load')
 		else:
+			crashprint('tagcrash', "%s.megaLoad(5)" % (self.__class__.__name__))
 			self.load(MEGALOAD=self.loadId, *args, **kwargs)
+			crashprint('tagcrash', "%s.megaLoad(6)" % (self.__class__.__name__))
 		h.setStyleSheet('')
 
 	def load(self, filters=None, clear=True, force=False, inject=None,
@@ -156,6 +164,7 @@ class LoadManager(object):
 				                   limit = self.pageConfig.loadRowLimit)
 		self.page.widget.setCursor(Qt.ArrowCursor)
 		self._loadlog(self.__class__.__name__+".load() done")
+		crashprint('tagcrash', ""+self.__class__.__name__+".load() done")
 
 
 	def reloadGrid(self, caller='', load_secret='',
@@ -931,8 +940,10 @@ class EntityPage(object):
 			self._loadlog('no filters - clear grid')
 			self.clear()
 			return
-
+		crashprint('tagcrash', '_on_sidebar_filters_changed 1')
 		filters = self.sidebar.getSidebarFilters('EntityPage._on_sidebar_filters_changed')
+
+		crashprint('tagcrash', '_on_sidebar_filters_changed 2')
 
 		if self.GUI.mainTabs.get('entityForm'):
 			self.GUI.mainTabs['entityForm'].clear()
@@ -940,6 +951,7 @@ class EntityPage(object):
 			self.sub_tabs.clearTabs()
 		if self.notePanel():
 			self.notePanel().clearNotes()
+		crashprint('tagcrash', '_on_sidebar_filters_changed 3')
 
 		if not filters or self.empty_filters(filters):
 			#raise Exception('yeah okay, so that happened')
@@ -954,10 +966,13 @@ class EntityPage(object):
 			else:
 				self._loadlog('call views clear()')
 				self.views().clear()
+				crashprint('tagcrash', '_on_sidebar_filters_changed 4')
 		else:
+			crashprint('tagcrash', '_on_sidebar_filters_changed 5')
 			self.loadManager.megaLoad(filters=filters,
 						              caller=caller,
 						              load_secret='e39uirejd')
+			crashprint('tagcrash', '_on_sidebar_filters_changed 6')
 
 		if self.page_type in ('Shot','Task'):
 			self._internal['is_loading'] = False

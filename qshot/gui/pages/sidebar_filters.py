@@ -6,6 +6,7 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.QtGui as q
 import qshot.api.query_condition as query_condition
 import qshot.lib.debug
+crashprint = qshot.crashprint
 
 if 1:
 
@@ -32,8 +33,11 @@ if 1:
 		linked_tasks = None
 		if 'tasks' in self.boxes:
 			linked_tasks = self.boxes['tasks'].getCondition()
+			crashprint('tagcrash', 'getSidebarFilters 1a')
 			if linked_tasks:
 				filters['qq_linked'] = {'Task': linked_tasks}
+				crashprint('tagcrash', 'getSidebarFilters 1b')
+		crashprint('tagcrash', 'getSidebarFilters 1c')
 
 # disabled StopMotion QuickFilters
 # Todo: Disable TaskBox while QuickFilters are active
@@ -59,20 +63,27 @@ if 1:
 			if code in ('tasks', ):
 				continue
 
+			crashprint('tagcrash', 'getSidebarFilters 3a %s' % box.__class__.__name__)
 			conditions = box.getCondition('SideBar.getSidebarFilters')
+			crashprint('tagcrash', 'getSidebarFilters 3b %s' % box.__class__.__name__)
 			if conditions:
 				filters['conditions']['conditions'].append(conditions)
+		crashprint('tagcrash', 'getSidebarFilters 3c')
 
 		if filters == {'conditions': {'conditions': []}}:
 			return {}
 		#query_condition.clean_condition(filters['conditions'])
 
 		qshot.lib.debug.pprintTooltip(self, filters, 'k920')
+		crashprint('tagcrash', 'getSidebarFilters 4')
 
 		if linked_tasks:
+			crashprint('tagcrash', 'getSidebarFilters 5')
 			return filters
 		if filters['conditions']['conditions']:
+			crashprint('tagcrash', 'getSidebarFilters 6')
 			return filters
+		crashprint('tagcrash', 'getSidebarFilters 7')
 		return {}
 
 

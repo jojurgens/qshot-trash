@@ -191,8 +191,11 @@ class SideBar(sidebar.SideBar):
 
 	def getSidebarFilters(self, caller):
 		# This is exact same as super class method. Just added it here for easier debugging
+		print('CRASH getSidebarFilters START')
 		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
-		return epl.getSidebarFilters(self, caller)
+		filters = epl.getSidebarFilters(self, caller)
+		print('CRASH getSidebarFilters DONE')
+		return filters
 
 
 class _Box_Knutsen(sidebar_box2.Box_FilterRows):

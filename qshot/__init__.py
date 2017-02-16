@@ -583,6 +583,12 @@ def PRINT(text, error_text='', flush=False, what='', dev=False):
 		except Exception as err:
 			print('Print error: ' + repr(err))
 
+def crashprint(category, text):
+	# qload_thumbnail - c:\qvisten_pipeline\qshot-dev\qshot\apps\published\actions.py
+	# tagcrash
+	if category=='adfadfasdfasdf':
+		print text
+
 
 # CONSTANTS
 class _Constants:

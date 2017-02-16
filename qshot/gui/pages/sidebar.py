@@ -204,7 +204,9 @@ class SideBar(stateful.StatefulScrollArea):
 
 	def _emit_filters_changed(self, *x):
 		self._debug('')
+		qshot.crashprint('tagcrash', '-----EMIT sidebar_filters_changed-----')
 		self.sidebar_filters_changed.emit()
+		print 'STOP refreshClearButtons'
 		self.refreshClearButtons()
 
 	def __settings(): pass
@@ -384,7 +386,10 @@ class Box_TaskFilters(Box):
 		print 'NOT IMPLEMENTED TaskBox applySetting'
 
 	def getCondition(self):
-		return self.content.getCondition()
+		qshot.crashprint('tagcrash', 'Box_TaskFilters.getCondition START')
+		filters = self.content.getCondition()
+		qshot.crashprint('tagcrash', 'Box_TaskFilters.getCondition END')
+		return filters
 
 
 
