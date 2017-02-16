@@ -185,9 +185,9 @@ class _basebase(object):
 			this_by_id  = dict((x.id, x) for x in self) # all linked users, keyed by id
 		else:
 			this_by_id = {self.id: self}
+
 		other_by_id = dict((x.id, x) for x in all_linked_entities) # all linked users, keyed by id
 		connect_other_to_this = {}
-
 		for rel in m2m_result:
 			# m2m_result is pairs of ids - eg Task.id, User.id
 			connect_other_to_this.setdefault(rel['this_id'], [])
@@ -203,6 +203,16 @@ class _basebase(object):
 
 			this_entity = this_by_id[this_id]
 			this_entity.set_relationship_attr(here_backref, other_entities)
+
+		# Now we've connected existing `other_type` entities to entities in this
+		# list, but for those that had no result, we need to set an empty
+		# attribute. for example, if fetching tasks on a shotlist, shot._tasks
+		# will be set on each shot where corresponding tasks were found. But we
+		# must set shot._tasks=[] on the ones without match.
+		#self._by_code_['q001.0_s001.0'].takes
+		for x in self:
+			if '_'+here_backref not in x.__dict__:
+				x.__dict__['_'+here_backref] = []
 
 		return all_linked_entities
 
@@ -501,7 +511,7 @@ class Entity(_basebase):
 
 	def set_relationship_attr(self, key, value, use_list=False):#, inject_hack_shit=False):
 		if key.startswith('_'):
-			warnings.warn('Entity.set_relationship_attr() - key shouldnt start with underscore')
+			warnings.warn("Entity.set_relationship_attr() - key shouldn't start with underscore")
 			key = key[1:]
 
 		if use_list:
