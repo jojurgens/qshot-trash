@@ -444,10 +444,11 @@ class GridLoader(object):
 		self._loadlog('')
 		grid = self.parent
 		import qshot.reader2
+		import qshot.reader_compat as reader_compat
 
 		if self.pageType=='Take':
 			# totally lame, but load_takes() needs `self`, fix later
-			qshot.reader2.load_takes(self, self.projectname, filters,
+			reader_compat.load_takes(self, self.projectname, filters,
 			                         step = grid.__dict__.get('STEPSTEPSTEP'),
 			                         load_id = None)
 			return 'FUCK OFF'
