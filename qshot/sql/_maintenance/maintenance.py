@@ -499,6 +499,7 @@ def note_set_links(commit=True, events=False, active_projects=True):
 				_link_note_to_task(link_type, n)
 		else:
 			PRINT('Not linked to task %s %s %s %s' % (n.link_code, n.step, n.projectname, n),
+				print 'Not linked to task',n
 			      error_text='Not linked to task %s' % n.id)
 
 	for n in no_project:
