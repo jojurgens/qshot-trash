@@ -2,6 +2,7 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt
 q = QtGui
 DRAW_OBJECTNAME = False
+NO_FOCUS = True
 
 class _Base(object):
 	def __init__(self,
@@ -11,16 +12,17 @@ class _Base(object):
 	             maximumWidth = None,
 	             maximumHeight = None,
 	             fixedSize = None,
-	             focusPolicy = Qt.NoFocus,
+	             focusPolicy = None,
+
 	             styleSheet = '',
-	             tip = None,
-	             toolTip = None,
-	             statusTip = None,
-	             noFocus = False,
+	             tip = '',
+	             toolTip = '',
+	             statusTip = '',
+	             whatsThis = '',
+	             noFocus = NO_FOCUS,
 	             enabled = None,
 	             disabled = None,
 	             visible = True,
-	             #onChanged = None,
 
 	             parentLayout = None,
 	             APP = None,
@@ -47,7 +49,7 @@ class _Base(object):
 		if styleSheet:
 			self.setStyleSheet(styleSheet)
 
-		if noFocus and hasattr(self, 'setFocusPolicy'):
+		if noFocus and focusPolicy is None and hasattr(self, 'setFocusPolicy'):
 			self.setFocusPolicy(Qt.NoFocus)
 
 		if parentLayout is not None:
@@ -108,29 +110,81 @@ class _Base(object):
 					             text)
 
 
+
+
+class CheckBox(q.QCheckBox, _Base):
+	def __init__(self, parent = None,
+	             text = '',
+	             checked = False,
+	             clicked = None,
+
+	             # QAbstractButton/QCheckbox
+	             icon = None,
+	             iconSize = None,
+	             tristate = None,
+
+	             # standard arguments
+	             objectName='', minimumWidth=None, minimumHeight=None,
+	             maximumWidth=None, maximumHeight=None, fixedSize=None,
+	             focusPolicy=None, styleSheet='', tip='', toolTip='',
+	             statusTip='', whatsThis='', enabled=None, disabled=None, visible=True,
+	             noFocus=NO_FOCUS, parentLayout=None, APP=None):
+		q.QCheckBox.__init__(self, parent)
+		args = locals().copy();del(args['self'])
+		_Base.__init__(self, **args)
+
+	def setValue(self, value, blockSignals=True):
+		if blockSignals:
+			self.blockSignals(True)
+		self.setChecked(value)
+		self.blockSignals(False)
+
+	def getValue(self, value):
+		return self.isChecked()
+
+
+
+
+class RadioButton(q.QRadioButton, _Base):
+	def __init__(self, parent = None,
+	             text = '',
+	             checked = False,
+	             clicked = None,
+	             icon = None,
+	             iconSize = None,
+	             radioCollection = None,
+	             objectName='', minimumWidth=None, minimumHeight=None,
+	             maximumWidth=None, maximumHeight=None, fixedSize=None,
+	             focusPolicy=None, styleSheet='', tip='', toolTip='',
+	             statusTip='', whatsThis='', enabled=None, disabled=None, visible=True,
+	             noFocus=NO_FOCUS, parentLayout=None, APP=None):
+		q.QRadioButton.__init__(self, parent)
+		args = locals().copy();del(args['self'])
+		_Base.__init__(self, **args)
+
+	def setValue(self, value, blockSignals=True):
+		if blockSignals:
+			self.blockSignals(True)
+		self.setChecked(value)
+		self.blockSignals(False)
+
+	def getValue(self, value):
+		return self.isChecked()
+
+
+
 class SpinBox(q.QSpinBox, _Base):
 	def __init__(self, parent = None,
 	             value = None,
 	             minimum = None,
 	             maximum = None,
 	             suffix = '',
-
-	             objectName = '',
-	             minimumWidth = None,
-	             minimumHeight = None,
-	             maximumWidth = None,
-	             maximumHeight = None,
-	             styleSheet = '',
-	             tip = None,
-	             toolTip = None,
-	             statusTip = None,
-	             enabled = None,
-	             disabled = None,
-	             visible = True,
-	             #onChanged = None,
-	             parentLayout = None,
-	             debugColor = 'green',
-	             ):
+	             onChanged = None,
+	             objectName='', minimumWidth=None, minimumHeight=None,
+	             maximumWidth=None, maximumHeight=None, fixedSize=None,
+	             focusPolicy=None, styleSheet='', tip='', toolTip='',
+	             statusTip='', whatsThis='', enabled=None, disabled=None, visible=True,
+	             noFocus=NO_FOCUS, parentLayout=None, APP=None):
 		q.QSpinBox.__init__(self, parent)
 
 		kwargs.update(locals())
@@ -257,9 +311,10 @@ class PushButton(q.QPushButton, _Base):
 	             noFocus = True,
 	             #onChanged = None,
 	             parentLayout = None,
-	             debugColor = 'green'):
+	             blue = False,
+	             debugColor = 'pink'):
 		q.QPushButton.__init__(self, parent)
-		args = locals().copy();del(args['self'])
+		args = locals().copy();del(args['self'],args['blue'])
 		_Base.__init__(self, **args)
 
 		self.setCheckable(checkable)
@@ -267,6 +322,10 @@ class PushButton(q.QPushButton, _Base):
 		self.setFlat(flat)
 		if clicked:
 			self.clicked[bool].connect(clicked)
+
+		if blue and not styleSheet:
+			import qshot.configg.gui as cnfgui
+			self.setStyleSheet(cnfgui.blueButton)
 
 
 class FlatHoverButt2(PushButton):
