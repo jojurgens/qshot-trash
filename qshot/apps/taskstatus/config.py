@@ -25,15 +25,15 @@ def _getShotRowCode(status, step, status_config, step_config):
 	"""
 	code = ''
 	if step in (None,'-1') and status in (None,'-1'):
-		code = '00_00'
+		code = '00_000'
 	elif step in (None,'-1', ''):
-		code = '00_%02d' % status_config[status]['weight']
+		code = '00_%03d' % status_config[status]['weight']
 	elif status in (None,'-1', ''):
 		code = '%02d_00' % step_config[step]['weight']
 	else:
 		try:
-			code = '%02d_%02d' % (step_config[step]['weight'],
-		                          status_config[status]['weight'])
+			code = '%02d_%03d' % (step_config[step]['weight'],
+		                          status_config[status])
 		except KeyError:
 			try:
 				code = '%02d_666' % step_config[step]['weight']
@@ -41,6 +41,21 @@ def _getShotRowCode(status, step, status_config, step_config):
 				code = '666_666'
 	return code
 
+def _get_status_weights(entity_type):
+	import qshot.config_tasks as config_tasks
+	step_config = config_tasks.STEPS3[entity_type]
+	statusWeights = dict((st.code, st.weight) \
+                         for st in config_tasks.get_statuses('Task', '',  ''))
+	# tweak the status weights for better sorting in gui
+	statusWeights.update({'omt':    0,
+                          'rej':  100,
+                          'rej':   90,
+                          'view':  91,
+                          'rev':  101,
+                          'apr':  102,
+                          'wish': 102,
+                          'fin':  103})
+	return statusWeights
 
 def shorten_seqname(seq):
 	"""Hacky way of reducing seqname to int or float - eg q016.5 > 16.5"""

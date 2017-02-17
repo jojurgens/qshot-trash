@@ -17,7 +17,7 @@ from qshot.lib.edl.timecode import time_pretty
 from qshot.qt.window import MainWindow
 import qshot.entities.task.page.task_columns as task_columns
 import qshot.lib.debug as debug
-import qshot.apps.taskstatus.app as APP
+import qshot.apps.taskstatus.shot_status as shot_status
 import qshot.apps.taskstatus.config as tsconfig
 
 if qshot.__version__.startswith('3'):
@@ -31,38 +31,43 @@ class StatusGrid(Controller):
 	def __init__(self, parent, data, entity_type, project_name, app_id):
 		self._entity_type = entity_type
 		self._projectname = project_name
-		self._sourcedata = self.get_data(data)
+		self._sourceData = data
+		self._gridData = self._extractGridData(data)
 		self._assume_length = None
 
 		Controller.__init__(
 			self, parent,
 			name = 'TaskStatus2',
 			app_id = app_id,
-			data = self._sourcedata,
+			data = self._gridData,
 			columnConfig = self.columns()
 		)
-
-	def refresh(self, data):
-		self._sourcedata = self.get_data(data)
-		self.updateView(self._sourcedata, True)
 
 	def columns(self):
 		if self._entity_type=='Shot':
 			columns = [
 				##{'name':' ', 'datatype': 'str',   'width':20, 'groupHack': True},
 				{'name': 'code',                             'datatype': 'str', 'hidden': True},
-				task_columns.TaskStepColumn3(editable=False, width=70),
-				task_columns.TaskStatusColumn(editable=False, width=110),
+				task_columns.TaskStepColumn3(editable=False,  nicename='Step',   width=70),
+				task_columns.TaskStatusColumn(editable=False, nicename='Status', width=110),
 				##{'name': 'Step',   'datatype': 'str', 'width': 120},
-				{'name': 'Percent Frames', 'code': 'percent_frames', 'datatype': 'int', 'width': 100, 'delegate': 'ProgressBar'},
-				{'name': 'Percent Shots',  'code': 'percent_shots',  'datatype': 'int', 'width': 100, 'delegate': 'ProgressBar', 'hidden': True},
-				{'name': 'Shots',     'code': 'entities',    'datatype': 'int', 'width': 40},
-				{'name': 'Frames',                           'datatype': 'int', 'width': 46},
-				{'name': 'Duration',                         'datatype': 'str', 'width': 60, 'align': 'right'},
-				{'name': 'Shot Ids',  'code': 'entity_ids',  'datatype': 'str', 'hidden': True},
-				{'name': 'Sequences',                        'datatype': 'str', 'width': 80},
-				{'name': 'entity_type',                      'datatype': 'str', 'width': 80, 'private': True, 'hidden':True},
-				{'name': 'id',                               'datatype': 'str', 'hidden': True, 'priate': True},
+				{'name': 'Percent frames\nof Movie',    'code': 'percent_frames', 'datatype': 'int',  'width': 100,  'delegate': 'ProgressBar'},
+				{'name': 'Week\n6',                     'code': 'week_6',         'datatype': 'str',  'width':  40,  'align': 'right'},
+				{'name': 'Week\n7',                     'code': 'week_7',         'datatype': 'str',  'width':  40,  'align': 'right'},
+				{'name': 'Percent Shots',               'code': 'percent_shots',  'datatype': 'str',  'width': 100,  'delegate': 'ProgressBar', 'hidden': True},
+
+				{'name': 'Bid Days\nBETA',              'code': 'bid_days',       'datatype': 'float','width':  50},
+				{'name': 'Days Adjust\nBETA',           'code': 'days_adjust',    'datatype': 'float','width':  50},
+				{'name': 'Worked\nBETA',                'code': 'worked',         'datatype': 'float','width':  50},
+				{'name': 'Too Much\nBETA',              'code': 'too_much',       'datatype': 'float','width':  50},
+
+				{'name': 'Shots',                       'code': 'entities',       'datatype': 'int',  'width':  40},
+				{'name': 'Frames',                                                'datatype': 'int',  'width':  46},
+				{'name': 'Duration',                                              'datatype': 'str',  'width':  60,  'align': 'right'},
+				{'name': 'Shot Ids',                    'code': 'entity_ids',     'datatype': 'str',                 'hidden': True},
+				{'name': 'Sequences',                                             'datatype': 'str',  'width':  80},
+				{'name': 'entity_type',                                           'datatype': 'str',  'width':  80,  'hidden': True, 'private': True},
+				{'name': 'id',                                                    'datatype': 'str',                 'hidden': True, 'private': True},
 				##{'name': 'Sequences','datatype': 'str', 'width': 80}
 			]
 		else:
@@ -82,49 +87,40 @@ class StatusGrid(Controller):
 
 		for c in columns:
 			if 'code' not in c:
-				c['code'] = c['name']
+				c['code'] = c['name'].replace('\n','')
 			if 'nicename' not in c:
 				c['nicename'] = c['name']
 
 		return columns
 
-	def get_data(self, data):
+	def refresh(self, data):
+		self._sourceData = self._extractGridData(data)
+		self.updateView(self._sourceData, True)
+
+	def _extractGridData(self, data):
 		import qshot.config_tasks as config_tasks
 		step_config = config_tasks.STEPS3[self._entity_type]
-		status_config = dict((st.code, st.weight) \
-				             for st in config_tasks.get_statuses('Task', '',  ''))
-		status_config['omt'] = 0
-		status_config['fin'] = 666
-
-		import random
-		grid_data = []
+		statusWeights = tsconfig._get_status_weights(self._entity_type)
+		gridData = []
 
 		for step, stepdata in data['tasks_by_step'].items():
 			for status, statusdata in stepdata['tasks_by_status'].items():
-				##if self._entity_type == 'Shot':
-				##	seqs = ','.join(statusdata['_status_seqnames_short'])
-				##	seqs = statusdata['_status_seqnames_short']
-				##	#print status, seqs
-				##	#seqs = sorted(set(seqs))
-				##	#seqs = map(APP.READER_seqnum, sorted(list(seqs)))
-				##else:
-				##	seqs = ['']
-
-				code = APP.tsconfig._getShotRowCode(status, step, status_config,
-								                 step_config)
 				total_frames = data['total_frames']
 				row_data = {
 					# The `code` value is {step.weight}_{status.weight} - eg 12_02, 07_11
 					# this is just a cheap hack to ensure correct sorting, since Qshot is
 					# stupid and always defaults to sorting by the code value
-					'code':      APP.tsconfig._getShotRowCode(status, step, status_config, step_config),
-					'step':      step,
-					'status':    status,
-					'entities':  statusdata['status_entity_count'],
-					'Percent Shots':   22,#statusdata['_status_entity_count'] / data['total_entity_count'],
-					'percent_frames':   round(100 * statusdata['status_frames'] / total_frames, 1),
-					'Shot Ids':  statusdata['status_entity_ids'],
-					'entity_type': self._entity_type,
+					'code':           tsconfig._getShotRowCode(status, step, statusWeights, step_config),
+					'step':           step,
+					'status':         status,
+					'entities':       statusdata['status_entity_count'],
+					'percent_shots':  666,#statusdata['_status_entity_count'] / data['total_entity_count'],
+					'percent_frames': round(100 * statusdata['status_frames'] / total_frames, 1),
+					'Shot Ids':       statusdata['status_entity_ids'],
+					'entity_type':    self._entity_type,
+					'bid_days':       statusdata['status_bid_days'],
+					'days_adjust':    statusdata['status_days_adjust'],
+					'worked':         statusdata['status_worked'],
 				}
 				if self._entity_type=='Shot':
 					row_data.update({
@@ -133,19 +129,10 @@ class StatusGrid(Controller):
 						'Sequences': ','.join(statusdata['status_seqnames_short'])})
 				else:
 					raise NotImplementedError('Asset')
-					##types = []
-					##for name, entities in entry['asset_types'].items():
-					##	if not name:
-					##		name = 'None'
-					##	if 'SubAsset' in name or 'setdress' in name.lower():
-					##		continue
-					##	s = ['','s'][len(entities)>1]
-					##	types.append('%i %s%s'%(len(entities), name.lower(), s))
-					##row_data['Types'] = '  '+', '.join(types)
 
-				grid_data.append(row_data)
-		grid_data = sorted(grid_data, key=lambda x: x['code'])
-		return grid_data
+				gridData.append(row_data)
+		gridData = sorted(gridData, key=lambda x: x['code'])
+		return gridData
 
 
 class ToolBar(QtGui.QWidget):
@@ -239,11 +226,11 @@ class ToolBar(QtGui.QWidget):
 		ENTITY_TYPE = self._entity_type
 
 		##if self._entity_type == 'Asset':
-		entities = APP._combo__get_entities(self._entity_type, self._projectname,
+		entities = shot_status._combo__get_entities(self._entity_type, self._projectname,
 				                            ignore_asset_types)
 		##	entities = [Bobby(q['code']) for q in entities]
 		##else:
-		##	entities = APP._combo__get_entities(self._projectname, ignore_asset_types)
+		##	entities = shot_status._combo__get_entities(self._projectname, ignore_asset_types)
 		if self._entity_type == 'Asset' and ignore_asset_types:
 			entities2 = [self.Bobby(self._entity_type, q['type']) for q in entities]
 		else:
@@ -309,14 +296,14 @@ class StatusWidget(QtGui.QWidget):
 			return cache
 		else:
 			if not self._cachedData or forceRefresh:
-				from qshot.apps.taskstatus.app import ShotStatus
+				from qshot.apps.taskstatus.shot_status import ShotStatus
 				#
 				if hasattr(self, '_toolBar'):
 					ignore = [item.code for item in self._toolBar.ignore_combo.getCheckedData()]
 				else:
 					ignore = tsconfig.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
 				assume_length = None
-				data = APP.ShotStatus(self._projectname, ignore=ignore,
+				data = shot_status.ShotStatus(self._projectname, ignore=ignore,
 					                    assume_length=assume_length)
 				self._cachedData = data
 			return self._cachedData
@@ -429,7 +416,7 @@ class StatusWidget(QtGui.QWidget):
 		else:
 			raise NotImplementedError('Asset')
 			##ignore_types = [item.code for item in self._toolBar.ignore_types_combo.getCheckedData()]
-			##self.data = APP.shotcount(self._entity_type, self._projectname,
+			##self.data = shot_status.shotcount(self._entity_type, self._projectname,
 			##			              ignore=ignore, ignore_types=ignore_types)
 		tm = time.time()
 
