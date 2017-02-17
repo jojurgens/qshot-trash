@@ -360,12 +360,10 @@ class GridLoader(object):
 		if projectname == 'Qvisten':
 			projectname = 'Qvisten Assets'
 		if self.pageType=='Take':
-			import qshot.scratch as scratch
-			if CONFIG.debug['reload_take_find']:
-				reload(scratch)#
-			scratch.load_takes(self, projectname, filters,
-		                       step = self.__dict__.get('STEPSTEPSTEP'),
-		                       load_id = self.LOAD_ID)
+			import qshot.reader_compat as reader_compat
+			reader_compat.load_takes(self, projectname, filters,
+			                         step = self.__dict__.get('STEPSTEPSTEP'),
+			                         load_id = self.LOAD_ID)
 			return 'FUCK OFF'
 
 		return qshot.reader2.GET_FUCKSHIT(self.pageType,
