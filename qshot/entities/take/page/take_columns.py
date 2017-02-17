@@ -13,7 +13,6 @@ import qshot.gui.columns.icon_columns as icon_columns
 import qshot.entities.prettydate as prdate
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 from qshot.entities.version.page.version_cell import VersionErrorsColumn, EntityCell, VersionMasterDelegate
-import qshot.gui.tagEditor as tagEditor
 import qshot.entities.version.page.version_cell as version_cell
 import qshot.entities.task.page.task_cell as task_cell
 if qshot.QGRID1:
@@ -146,7 +145,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 		    ('description',             colnames['descr'],  'str',      True,   {'hidden': not K4, 'wordwrap': True, 'lineBreaks': True}),
 		    ('comment',                 colnames['comment'],'str',      True,   {'hidden': not K4, 'wordwrap': True, 'lineBreaks': True}),
-		    tagEditor.TagColumn(),
+		     tagEditor.TagColumn(),
 		    ('exposures',               '',                 'int',      False,  {'hidden': False, 'private': K4}),
 
 		    ('length_xsheet',           colnames['length'], 'int',      DEV,    {'columnGroup': 'Editorial'}),

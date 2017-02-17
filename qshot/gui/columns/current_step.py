@@ -204,7 +204,6 @@ def draw_progress_bar(painter, status, progress, x, y, w, h, rect=None):
 			color =QtGui.QColor(255,178,106)
 		elif status=='comp':
 			color = QtGui.QColor(76,116,59) # green
-			#color = QtGui.QColor(255,203,245) # light pink
 		elif status=='fin':
 			color = QtGui.QColor(120,120,120) # green
 		else:

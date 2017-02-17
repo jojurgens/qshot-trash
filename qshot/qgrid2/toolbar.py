@@ -108,7 +108,6 @@ class ViewButtonRow(QtGui.QFrame):
 		self.DICT = self.__dict__
 		self.config = config
 		self.sliderBelow = sliderBelow
-		#self.setStyleSheet('background-color:pink')
 
 		if sliderBelow:
 			vertLayout = QtGui.QVBoxLayout()

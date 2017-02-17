@@ -142,7 +142,7 @@ class ColumnConfig(object):
 
 	def applyOverrides(self, entry):
 		# 2016-02-03 passing overrides in a new, maybe cleaner way
-		if not hasattr(self, 'gridConfig'):
+		if not getattr(self, 'gridConfig', None):
 			return
 		if not self.gridConfig.get('columnOverrides')\
 		   and not self.gridConfig.get('columnOverrideAlways'):

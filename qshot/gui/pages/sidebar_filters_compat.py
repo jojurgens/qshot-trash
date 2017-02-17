@@ -15,7 +15,7 @@ def Box_SmShotData__getCondition(self, caller='?'):
 	guiValues = self.getGuiValues()
 	entries = []
 	for k in ('sm_prop_anim','sm_puppet','location'):
-		if guiValues[k]['value']:
+		if k in guiValues and guiValues[k]['value']:
 			entries.append(guiValues[k])
 	if entries \
        and caller == 'SideBar.getSidebarFilters':

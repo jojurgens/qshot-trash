@@ -212,16 +212,16 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			self._add_odd_columns(SM, SOLAN2)
 		elif projectname == 'knerten4':
 			self.add_knerten_columns()
-		else:
-			index = [i for i,x in enumerate(self._columns_config)
-			         if isinstance(x, (list, tuple)) and x[0] == 'audio_offset']
-			index = index[0] + 1
-			self._columns_config.insert(index, ('sec_per_day', 'Sec/Day', 'float', True,
-			                                    {'hidden': True, 'columnGroup': 'Schedule Estimate'}))
-			self._columns_config.insert(index+1, ('anim_days', '', 'float', False,
-			                                      {'hidden': True,
-			                                       'cellClass': qgrid_entities.AnimDaysCell,
-			                                       'columnGroup': 'Schedule Estimate'}))
+
+		index = [i for i,x in enumerate(self._columns_config)
+	             if isinstance(x, (list, tuple)) and x[0] == 'audio_offset']
+		index = index[0] + 1
+		self._columns_config.insert(index, ('sec_per_day', 'Sec/Day', 'float', True,
+	                                        {'hidden': True, 'columnGroup': 'Schedule Estimate'}))
+		self._columns_config.insert(index+1, ('anim_days', '', 'float', False,
+	                                          {'hidden': True,
+	                                           'cellClass': qgrid_entities.AnimDaysCell,
+	                                           'columnGroup': 'Schedule Estimate'}))
 
 
 		return self._columns_config

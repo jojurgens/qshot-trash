@@ -571,15 +571,15 @@ def load_takes(self, projectname, filters, step, load_id):
 			take_versions = sorted(take_versions, key=lambda x: x['newest'])
 			versions[take_id] = take_versions[-1]
 
-		self.parent.inject_column('version_latest', versions, load_id=load_id)
+		self.parent.inject_column('version_latest', versions)
 
 		# inject version thumbnails
 		__tm_inject = time.time()
-		thumbnails = []
+		thumbnails = {}
 		for take_id, v in versions.items():
 			if v and v['_thumbnail']:
-				thumbnails.append([take_id, 'thumbnail', v['_thumbnail']])
-		self.parent.inject2(thumbnails, load_id=load_id)
+				thumbnails[take_id] = v['_thumbnail']
+		self.parent.inject_column('_thumbnail', thumbnails)
 		__tm_inject = time.time()-__tm_inject
 
 

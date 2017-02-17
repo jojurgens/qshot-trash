@@ -46,9 +46,10 @@ QScrollBar:vertical
     margin: 0px 0px 0px 0px;
 }
 
-#QScrollBar::sub-line,QScrollBar::add-line{
-#    background-color: pink;}
-
+/*
+QScrollBar::sub-line,QScrollBar::add-line{
+    background-color: pink;}
+*/
 QScrollBar::up-arrow, QScrollBar::down-arrow{
     background-color: transparent;
     border: 1px solid transparent;
