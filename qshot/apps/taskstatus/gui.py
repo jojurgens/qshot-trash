@@ -18,6 +18,8 @@ from qshot.qt.window import MainWindow
 import qshot.entities.task.page.task_columns as task_columns
 import qshot.lib.debug as debug
 import qshot.apps.taskstatus.app as APP
+import qshot.apps.taskstatus.config as tsconfig
+
 if qshot.__version__.startswith('3'):
 	from qshot.qgrid2.controller import Controller
 else:
@@ -108,14 +110,14 @@ class StatusGrid(Controller):
 				##else:
 				##	seqs = ['']
 
-				code = APP.READER_getShotRowCode(status, step, status_config,
+				code = APP.tsconfig._getShotRowCode(status, step, status_config,
 								                 step_config)
 				total_frames = data['total_frames']
 				row_data = {
 					# The `code` value is {step.weight}_{status.weight} - eg 12_02, 07_11
 					# this is just a cheap hack to ensure correct sorting, since Qshot is
 					# stupid and always defaults to sorting by the code value
-					'code':      APP.READER_getShotRowCode(status, step, status_config, step_config),
+					'code':      APP.tsconfig._getShotRowCode(status, step, status_config, step_config),
 					'step':      step,
 					'status':    status,
 					'entities':  statusdata['status_entity_count'],
@@ -298,6 +300,19 @@ class StatusWidget(QtGui.QWidget):
 		self._built = True
 		self.parent().setCursor(Qt.ArrowCursor)
 
+<<<<<<< Updated upstream
+=======
+	def getData(self):
+		#outdir = r'c:\qvisten_pipeline\qshot-dev\qshot\apps\taskstatus'
+		#from qshot.apps.taskstatus.app import ShotStatus
+		#cache = Path(outdir + r'\taskstatus.pcl').read(pickle=True)
+		#return cache
+		ignore = APP.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
+		assume_length = None
+		##if self._entity_type=='Shot':
+		##	if self.assume_length_checkBox.isChecked():
+		##		assume_length = self.assume_length_spinBox.value()*24*60
+>>>>>>> Stashed changes
 
 	def getData(self, snapshot='', forceRefresh=False):
 		if snapshot:

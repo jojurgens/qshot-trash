@@ -1,4 +1,3 @@
-#weekly_qshot4_2017-01-01
 import time
 
 import MySQLdb
@@ -8,27 +7,56 @@ import database_config
 import qshot
 from qshot import sdict, odict
 from qshot.config_tasks import get_steps3, get_statuses
+import qshot.apps.taskstatus.config as tsconfig
 
-DEFAULT_IGNORE = {'elias': {'Shot': ['q501.0', 'q504.0', 'q505.0', 'q666.6', 'q701.0',
-                                     'q901.0', 'q902.0', 'q903.0', 'xAnimatic 1'],
-                            'shot_steps': ['animatic', 'editorial'],
-                            }
-                  }
-TOTAL_FRAMES = 107014 # elias debug
-
-
-
-
-def _timing(func):
-	def wrapper(*args, **kwargs):
-		name = str(func).split(' ')[1]
-		tm = time.time()
-		result = func(*args, **kwargs)
-		print '%s: %s seconds' % (name, round(time.time()-tm, 3))
-		return result
-	return wrapper
 
 class ShotStatus(object):
+
+	"""
+	ShotStatus contains data like this: ::
+
+      {'tasks_by_step': {'anim': {'step_bid_days': 0,
+                                  'step_days_adjust': 0,
+                                  'step_frames': 106994,
+                                  'step_percent_bid': 0,
+                                  'step_percent_frames': 0,
+                                  'step_percent_status': 0,
+                                  'step_percent_worked': 0,
+                                  'step_sequences': {},
+                                  '_step_shots': [{'cut_duration': 87,
+                                                   'id': 26651,
+                                                   'seqname': 'q040.0'},
+                                                  ***
+                                                  ],
+                                  'step_worked': 0,
+                                  'tasks_by_status': {'apr': {'status_bid_days': 0,
+                                                              'status_days_adjust': 0,
+                                                              'status_frames': 16932,
+                                                              'status_percent_bid': 0,
+                                                              'status_percent_frames': 0,
+                                                              'status_percent_status': 0,
+                                                              'status_percent_worked': 0,
+                                                              '_status_sequences': {'q002.0': {'seq_bid_days': [17.65, 17.65, 17.65, 17.65],
+                                                                                               'seq_days_adjust': [0.0, 0.0, 7.0, 7.0],
+                                                                                               'seq_worked': [24.15, 24.15, 24.15, 24.15]},
+                                                                                    ***
+                                                                                    }
+                                                              '_status_shots': [{'cut_duration': 67L, 'id': 26781L, 'seqname': 'q013.0'},
+                                                                                {'cut_duration': 157L, 'id': 26942L, 'seqname': 'q016.8'},
+                                                                                ***
+                                                                                ],
+                                                              'status_worked': 0,
+                                                              'tasks': [{'bid_days': 25.52,
+                                                                         'cut_duration': 67,
+                                                                         'days_adjust': None,
+                                                                         'entity_id': 26781,
+                                                                         'seqname': 'q013.0',
+                                                                         'shotname': 'q013.0_s035.0',
+                                                                         'status': 'apr',
+                                                                         'step': 'anim',
+                                                                         'worked': 12.27},
+	"""
+
 	def __init__(self, projectname, total_frames=None, ignore=None,
 	             ignore_types=None, ignore_steps=None, assume_length=None,
 	             database = ''):
@@ -59,7 +87,6 @@ class ShotStatus(object):
 		for t in self._query.tasks:
 			self._tasks_by_entity_id[t['entity_id']]['tasks'][t['step']] = t
 
-
 		# Set tasks with no status to 'wtg' and create placeholders for missing tasks
 		self._cleanup_tasks()
 
@@ -71,11 +98,11 @@ class ShotStatus(object):
 
 	def __getitem__(self, key):
 		return self.__dict__[key]
+
 	def __setitem__(self, key, value):
 		self.__dict__[key] = value
 
 
-	@_timing
 	def _cleanup_tasks(self):
 		"""Set tasks with no status to 'wtg' and create placeholders for missing tasks"""
 		for t in self._query.tasks:
@@ -92,7 +119,6 @@ class ShotStatus(object):
 					data['tasks'][step] = placeholder
 
 
-	@_timing
 	def _rearrange_dict(self):
 		RESULT = self
 		for shot_id, data in self._tasks_by_entity_id.items():
@@ -130,13 +156,13 @@ class ShotStatus(object):
 
 		# Just checking to see if we get the correct framenumber
 		RESULT['total_frames'] = RESULT['total_frames'] / 11
-#		assert RESULT['total_frames'] == TOTAL_FRAMES
+#		assert RESULT['total_frames'] == tsconfig.TOTAL_FRAMES
 
 		# The total_frames calculation broke when we ommited steps we dont want
 		# Deal with later
 		del(self.tasks_by_step['animatic'], self.tasks_by_step['editorial'])
 
-	@_timing
+
 	def _final_calculations(self):
 		RESULT = self
 		# Get total frame number by summing up shots
@@ -164,7 +190,7 @@ class ShotStatus(object):
 
 				# Make list of shortened seqnames
 				status_entry['_status_seqnames']      =  sorted(status_entry['_status_sequences'].keys())
-				status_entry['status_seqnames_short'] =  map(shorten_seqname, status_entry['_status_seqnames'])
+				status_entry['status_seqnames_short'] =  map(tsconfig.shorten_seqname, status_entry['_status_seqnames'])
 				status_entry['status_entity_count']   =  len(status_entry['_status_shots'])
 				status_entry['status_entity_ids']     =  [x['id'] for x in status_entry['_status_shots']]
 
@@ -244,119 +270,14 @@ class ShotStatus(object):
 			dct['status_frames'] = 0
 		return dct
 
-##	def _make_placeholder(self, step, entity):
-##		placeholder = entity.copy()
-##		placeholder['entity_id'] = placeholder.pop('id')
-##		placeholder.update({'step': step, 'status': 'wtg', 'placeholder': True})
-##		return placeholder
-
 
 	def _get_steps(self, projectname):
 		steps = get_steps3('Shot', projectname)
-		ignore = DEFAULT_IGNORE.get(projectname,{}).get('Shot'.lower()+'_steps',[])
+		ignore = tsconfig.DEFAULT_IGNORE.get(projectname,{}).get('Shot'.lower()+'_steps',[])
 		#steps = [st for st in steps if st.code not in ignore]
 		steps = sorted(steps, key=lambda st: st.weight)
 		return [st.code for st in steps]
 
-
-
-##class StepEntry(object):
-##	def __init__(self, data):
-##		self.__dict__ = data
-##
-##	def __repr__(self):
-##		return "<StepEntry(%s) at {address}>" % self._STEP
-##
-##class StatusEntry(StepEntry):
-##	def __init__(self, data):
-##		self.__dict__ = data
-##
-##	def __repr__(self):
-##		return "<StatusEntry(%s/%s) at {address}>" % (self._STATUS, self._STEP)
-
-
-# RESULT['tasks_by_step']['anim'].pop('_step_shots')
-# RESULT['tasks_by_step']['anim']['tasks_by_status']['apr'].pop('_status_sequences')
-# RESULT['tasks_by_step']['anim']['tasks_by_status']['apr'].pop('_status_shots')
-# RESULT['tasks_by_step']['anim']['tasks_by_status']['apr'].pop('tasks')
-"""
-{'tasks_by_step': {'anim': {'step_bid_days': 0,
-							'step_days_adjust': 0,
-							'step_frames': 106994,
-							'step_percent_bid': 0,
-							'step_percent_frames': 0,
-							'step_percent_status': 0,
-							'step_percent_worked': 0,
-							'step_sequences': {},
-							'_step_shots': [{'cut_duration': 87,
-											'id': 26651,
-											'seqname': 'q040.0'},
-											***
-										  ],
-							'step_worked': 0,
-							'tasks_by_status': {'apr': {'status_bid_days': 0,
-														'status_days_adjust': 0,
-														'status_frames': 16932,
-														'status_percent_bid': 0,
-														'status_percent_frames': 0,
-														'status_percent_status': 0,
-														'status_percent_worked': 0,
-														'_status_sequences': {'q002.0': {'seq_bid_days': [17.65, 17.65, 17.65, 17.65],
-																						'seq_days_adjust': [0.0, 0.0, 7.0, 7.0],
-																						'seq_worked': [24.15, 24.15, 24.15, 24.15]},
-																						***
-																			}
-														 '_status_shots': [{'cut_duration': 67L, 'id': 26781L, 'seqname': 'q013.0'},
-																			{'cut_duration': 157L, 'id': 26942L, 'seqname': 'q016.8'},
-																		  ***
-																		  ],
-														'status_worked': 0,
-														'tasks': [{'bid_days': 25.52,
-																   'cut_duration': 67,
-																   'days_adjust': None,
-																   'entity_id': 26781,
-																   'seqname': 'q013.0',
-																   'shotname': 'q013.0_s035.0',
-																   'status': 'apr',
-																   'step': 'anim',
-																   'worked': 12.27},
-"""
-
-
-##	if entity_type=='Shot':
-##
-##		counts = {}
-##		for step, by_status in data.items():
-##			frames = sum([x['frames'] for x in by_status.values()])
-##			counts[step] = frames
-##			for status, entry in by_status.items():
-##				entry['percent'] =  round((100.0 * float(entry['frames'])/float(total_frames)), 2)
-##				seqs = [s['seqname'] for s in entry['entities']]
-##				entry['sequences'] = sorted(set(seqs))
-##		print 'ShotStatus C', round(time.time()-tmx, 3)
-##
-##
-##	result = EntityData(data = data,
-##                        looks_correct = all([c==counts.values()[0] for c in counts.values()]),
-##                        total_shotfuckers = total_shots,
-##                        total_framefuckers = total_frames)
-
-
-class _Query(object):
-	def __init__(self, projectname, ignore=qshot.NULL, lazy=False):
-		self.projectname = projectname
-		if ignore is qshot.NULL:
-			self.ignore = DEFAULT_IGNORE.get(projectname,{}).get('Shot',[])
-		else:
-			self.ignore = ignore
-		self.querystr_tasks, self.querystr_entities = self.get_queries(projectname)
-		if not lazy:
-			self.execute()
-
-	def execute(self):
-		self.entities = _execute_query(self.querystr_entities)
-		self.tasks    = _execute_query(self.querystr_tasks)
-		self.tits = self.tasks[:666] # debug, so that we can see contents in WingIDE Stack Data panel
 
 
 def _execute_query(querystr):
@@ -372,8 +293,22 @@ def _execute_query(querystr):
 	cursor.close()
 	return list(result)
 
+class ShotQuery(object):
+	def __init__(self, projectname, ignore=qshot.NULL, lazy=False):
+		self.projectname = projectname
+		if ignore is qshot.NULL:
+			self.ignore = tsconfig.DEFAULT_IGNORE.get(projectname,{}).get('Shot',[])
+		else:
+			self.ignore = ignore
+		self.querystr_tasks, self.querystr_entities = self.get_queries(projectname)
+		if not lazy:
+			self.execute()
 
-class ShotQuery(_Query):
+	def execute(self):
+		self.entities = _execute_query(self.querystr_entities)
+		self.tasks    = _execute_query(self.querystr_tasks)
+		self.tits = self.tasks[:666] # debug, so that we can see contents in WingIDE Stack Data panel
+
 	def get_queries(self, projectname):
 		querystr_tasks = """
 		    SELECT Shot.id AS entity_id, Shot.code AS shotname, Shot.seqname, Shot.cut_duration,
@@ -402,37 +337,6 @@ class ShotQuery(_Query):
 
 
 
-def _asset_query(ignore, ignore_types, projectname):
-	query = """SELECT Asset.id, Asset.type, Asset.code, Task.step, Task.status
-	           FROM Asset
-	           LEFT OUTER JOIN Task ON Asset.id = Task.Asset_id
-	           WHERE Asset.retired = 0
-	               AND Task.retired = 0
-	               AND Task.projectname = '%s'
-	               AND Task.link_type = 'Asset'
-	               GROUP BY Asset.id, Task.step, Task.status
-	               ORDER BY Asset.code, Task.step"""
-
-	ignorestring = ''
-	if ignore:
-		ignores =  "', '".join(ignore)
-		ignorestring += " AND Asset.code NOT IN ('%s') " % ignores
-		query = query.replace('retired = 0', 'retired = 0 '+ignorestring)
-
-	ignoretypesstring = ''
-	if ignore_types:
-		ignores =  "', '".join(ignore_types)
-		ignoretypesstring += " AND Asset.type NOT IN ('%s') " % ignores
-		query = query.replace('retired = 0', 'retired = 0 '+ignoretypesstring)
-
-	all_records = _execute_query(("SELECT id, type from Asset where retired=0 "+\
-	                             ignorestring + ignoretypesstring+\
-	                             "AND projectname='%s' ")% projectname)
-
-	result = _execute_query(query  % projectname)
-	return query, result, all_records
-
-
 def _combo__get_entities(entity_type, projectname, ignore_asset_types):
 	if entity_type=='Shot':
 		entities = _execute_query(('SELECT code FROM Sequence where projectname="%s" '
@@ -449,47 +353,6 @@ def _combo__get_entities(entity_type, projectname, ignore_asset_types):
 
 
 
-def READER_getShotRowCode(status, step, status_config, step_config):
-	"""
-	The `code` value is {step.weight}_{status.weight} - eg 12_02, 07_11
-	this is just a cheap hack to ensure correct sorting, since Qshot is
-	stupid and always defaults to sorting by the code value
-	"""
-	code = ''
-	if step in (None,'-1') and status in (None,'-1'):
-		code = '00_00'
-	elif step in (None,'-1', ''):
-		code = '00_%02d' % status_config[status]
-	elif status in (None,'-1', ''):
-		code = '%02d_00' % step_config[step]['weight']
-	else:
-		try:
-			code = '%02d_%02d' % (step_config[step]['weight'],
-		                          status_config[status])
-		except KeyError:
-			try:
-				code = '%02d_666' % step_config[step]['weight']
-			except:
-				code = '666_666'
-	return code
-
-
-def shorten_seqname(seq):
-	"""Hacky way of reducing seqname to int or float - eg q016.5 > 16.5"""
-	if not seq or 'kill' in seq.lower() or 'delete' in seq.lower():
-		return ''
-	if seq=='08_a-team':
-		return '8'
-	if seq=='09_tree_trunk':
-		return '9'
-	if not seq.endswith('.0'):
-		try:
-			seq = float(seq[1:])
-		except:
-			print 'FAIL', seq
-	else:
-		seq = int(seq[1:4])
-	return str(seq)
 
 if False:
 	# The following is a joke. The Swede thinks oneliners are bad
