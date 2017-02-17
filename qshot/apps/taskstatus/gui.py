@@ -89,8 +89,10 @@ class StatusGrid(Controller):
 	def get_data(self, data):
 		import qshot.config_tasks as config_tasks
 		step_config = config_tasks.STEPS3[self._entity_type]
-		status_config = dict((st.code, st) \
+		status_config = dict((st.code, st.weight) \
 				             for st in config_tasks.get_statuses('Task', '',  ''))
+		status_config['omt'] = 0
+		status_config['fin'] = 666
 
 		import random
 		grid_data = []
@@ -165,6 +167,9 @@ class ToolBar(QtGui.QWidget):
 		self.toolBarLayout = QtGui.QHBoxLayout()
 		self.setLayout(self.toolBarLayout)
 
+		self._buildSnapShotCombo()
+		self.toolBarLayout.addLayout(self.snapShotLayout)
+
 		wingButton = debug.build_wing_button(self)
 		reloadButton = debug.build_reload_button(self)
 		self.toolBarLayout.addWidget(wingButton)
@@ -184,6 +189,37 @@ class ToolBar(QtGui.QWidget):
 		self.toolBarLayout.addWidget(reloadGridButton)
 
 
+	def _buildSnapShotCombo(self):
+		self.snapShotLayout = QtGui.QHBoxLayout(self)
+		self.snapShotLabel = QtGui.QLabel("SnapShot:", self)
+		self.snapshotCombo = QtGui.QComboBox(self)
+		self.snapshotCombo.addItem('')
+		for i, name in enumerate([
+		             'Week 6 - 2017-02-12',
+		             'Week 5 - 2017-02-05',
+		             'Week 4 - 2017-01-29',
+		             'Week 3 - 2017-01-22',
+		             'Week 2 - 2017-01-15',
+		             'Week 1 - 2017-01-08',
+		             'Week 0 - 2017-01-01']):
+			#self.snapshotCombo.addItem('Week %i - %s' % (i,name[14:]))
+			self.snapshotCombo.addItem(name)
+		self.snapShotLayout.addWidget(self.snapShotLabel)
+		self.snapShotLayout.addWidget(self.snapshotCombo)
+		self.snapshotCombo.currentIndexChanged.connect(self.setSnapShot)
+		return self.snapShotLayout
+
+
+	def setSnapShot(self, name):
+		if isinstance(name, int):
+			name = self.snapshotCombo.currentText()
+		if name=='':
+			self.parent().refresh(snapshot=None)
+		else:
+			name = name.split('- ')[-1]
+			self.parent().refresh(snapshot=name)
+
+
 	def _build_ignore_combo(self, ignore_asset_types=False):
 		import qshot.gui.widgets.statusCombo as combo
 
@@ -192,9 +228,9 @@ class ToolBar(QtGui.QWidget):
 			label = QtGui.QLabel("Ignore Types:")
 		else:
 			if self._entity_type == 'Shot':
-				label = QtGui.QLabel("Ignore Seqs:")
+				label = QtGui.QLabel("Ignore Seqs:", self)
 			else:
-				label = QtGui.QLabel("Ignore %ss:"%self._entity_type)
+				label = QtGui.QLabel("Ignore %ss:"%self._entity_type, self)
 		##self.ignore_label.setToolTip(tip)
 		fc_layout.addWidget(label)
 
@@ -243,6 +279,7 @@ class StatusWidget(QtGui.QWidget):
 		self._entity_type = entity_type
 		self._projectname = projectname
 		self._built = False
+		self._cachedData = None
 
 		self.DICT = self.__dict__
 
@@ -250,6 +287,7 @@ class StatusWidget(QtGui.QWidget):
 		super(StatusWidget, self).showEvent(event)
 		if not self._built:
 			self.build()
+
 
 	def build(self):
 		self.parent().setCursor(Qt.BusyCursor)
@@ -260,19 +298,26 @@ class StatusWidget(QtGui.QWidget):
 		self._built = True
 		self.parent().setCursor(Qt.ArrowCursor)
 
-	def getData(self):
-		outdir = r'c:\qvisten_pipeline\qshot-dev\qshot\apps\taskstatus'
-		from qshot.apps.taskstatus.app import ShotStatus
-		cache = Path(outdir + r'\taskstatus.pcl').read(pickle=True)
-		return cache
-		ignore = APP.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
-		assume_length = None
-		##if self._entity_type=='Shot':
-		##	if self.assume_length_checkBox.isChecked():
-		##		assume_length = self.assume_length_spinBox.value()*24*60
 
-		return APP.ShotStatus(self._projectname, ignore=ignore,
-		                      assume_length=assume_length)
+	def getData(self, snapshot='', forceRefresh=False):
+		if snapshot:
+			cache = (r'C:\qvisten_pipeline\qshot-dev\qshot\apps\taskstatus'
+			         r'\taskstatus_snapshots\%s.pcl') % snapshot
+			cache = Path(cache).read(pickle=True)
+			return cache
+		else:
+			if not self._cachedData or forceRefresh:
+				from qshot.apps.taskstatus.app import ShotStatus
+				#
+				if hasattr(self, '_toolBar'):
+					ignore = [item.code for item in self._toolBar.ignore_combo.getCheckedData()]
+				else:
+					ignore = APP.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
+				assume_length = None
+				data = APP.ShotStatus(self._projectname, ignore=ignore,
+					                    assume_length=assume_length)
+				self._cachedData = data
+			return self._cachedData
 
 
 	def setupUi(self, *x):
@@ -283,7 +328,7 @@ class StatusWidget(QtGui.QWidget):
 		self.setLayout(self.verticalLayout)
 
 		self._toolBar = ToolBar(self, self._entity_type, self._projectname)
-		self._toolBar.requestReload.connect(self.refresh)
+		self._toolBar.requestReload.connect(lambda: self.refresh(forceRefresh=True))
 
 		self.gridParent = QtGui.QVBoxLayout()
 		#self.setCentralWidget(self.centralwidget)
@@ -338,6 +383,7 @@ class StatusWidget(QtGui.QWidget):
 				               ('StatusWidget', '%s/%s' % (self._entity_type, self._projectname)))
 		self._setDefaultGrouping()
 
+
 	def _setDefaultGrouping(self):
 		if GROUPING:
 			self.grid.setGroupingNEW('step', caller='StatusWidget')
@@ -348,6 +394,7 @@ class StatusWidget(QtGui.QWidget):
 					self.grid.VIEW.collapse(index)
 				#except:
 				#	pass
+
 
 	def _build_assume_length(self, x):
 		tip = ('Assume project to be of given length when '
@@ -367,15 +414,16 @@ class StatusWidget(QtGui.QWidget):
 		self.assume_length_checkBox.clicked[bool].connect(
 			lambda x: self.assume_length_spinBox.setEnabled(x))
 		self.assume_length_checkBox.clicked[bool].connect(self.refresh)
+		self.assume_length_checkBox.setDisabled(True)
+		self.assume_length_spinBox.setDisabled(True)
 		return fc_layout
 
 
-	def refresh(self, assume_length=None):
+	def refresh(self, snapshot='', assume_length=None, forceRefresh=False,):
 		self.setCursor(Qt.BusyCursor)
-		ignore = [item.code for item in self._toolBar.ignore_combo.getCheckedData()]
 
 		if self._entity_type=='Shot':
-			self.data = self.getData(assume_length=assume_length)
+			self.data = self.getData(snapshot=snapshot, forceRefresh=forceRefresh)
 		else:
 			raise NotImplementedError('Asset')
 			##ignore_types = [item.code for item in self._toolBar.ignore_types_combo.getCheckedData()]
@@ -459,6 +507,8 @@ class StatusWidget(QtGui.QWidget):
 			steps_statuses.setdefault(d['step'], [])
 			steps_statuses[d['step']].append(d['status'])
 		self.afterSelectionChanged.emit(self._entity_type, self._projectname, steps_statuses)
+
+
 
 
 def _addSpacer(parent, width=1, height=1, expanding=True):

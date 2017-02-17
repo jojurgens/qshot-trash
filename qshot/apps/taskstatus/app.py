@@ -1,3 +1,4 @@
+#weekly_qshot4_2017-01-01
 import time
 
 import MySQLdb
@@ -29,10 +30,11 @@ def _timing(func):
 
 class ShotStatus(object):
 	def __init__(self, projectname, total_frames=None, ignore=None,
-	             ignore_types=None, ignore_steps=None, assume_length=None):
+	             ignore_types=None, ignore_steps=None, assume_length=None,
+	             database = ''):
 
 		tm = time.time()
-		self._query = ShotQuery(projectname)
+		self._query = ShotQuery(projectname, database)
 		print 'ShotStatus query: %s sec, %s tasks/%i linked entities' \
 			  % ( round(time.time()-tm, 3), len(self._query.tasks), len(self._query.entities))
 
@@ -362,7 +364,7 @@ def _execute_query(querystr):
                          port = database_config.mysql_port,
                          user = database_config.mysql_user,
                          passwd = database_config.mysql_password,
-                         db = 'qshot4', # GODDAMN IDIOT - was using qshot3 db for shot count in TaskWindow
+                         db = database_config.db_name,
                          cursorclass=MySQLdb.cursors.DictCursor)
 	cursor = db.cursor()
 	cursor.execute(querystr)
@@ -457,13 +459,13 @@ def READER_getShotRowCode(status, step, status_config, step_config):
 	if step in (None,'-1') and status in (None,'-1'):
 		code = '00_00'
 	elif step in (None,'-1', ''):
-		code = '00_%02d' % status_config[status]['weight']
+		code = '00_%02d' % status_config[status]
 	elif status in (None,'-1', ''):
 		code = '%02d_00' % step_config[step]['weight']
 	else:
 		try:
 			code = '%02d_%02d' % (step_config[step]['weight'],
-		                          status_config[status]['weight'])
+		                          status_config[status])
 		except KeyError:
 			try:
 				code = '%02d_666' % step_config[step]['weight']
@@ -523,9 +525,9 @@ if False:
 		count_str += ', '+value
 
 
-if __name__=='__main__':
+def main():
 	import qshot.lib.prettytable
-##	statuses = dict((x.code, x.name) for x in get_statuses('Task','elias'))
+	statuses = dict((x.code, x.name) for x in get_statuses('Task','elias'))
 ##	print statuses
 	table = qshot.lib.prettytable.PrettyTable(
 	    ['step','status','shot_count','frames','bid','adjust','worked'])
@@ -564,7 +566,6 @@ if __name__=='__main__':
 		                   round(stepdata['step_bid_days'],2),
 		                   round(stepdata['step_days_adjust'],2),
 		                   round(stepdata['step_worked'],2)])
-			table.add_row(['', '', '', stepdata['step_frames1'], '','',''])
 			table.add_row(['','','','','','',''])
 	print table
 
@@ -578,8 +579,15 @@ if __name__=='__main__':
 		#del(stepdata['_step_shots'])
 		for status, statusdata in stepdata['tasks_by_status'].items():
 			[statusdata.pop(k) for k in statusdata.keys() if k.startswith('_')]
-			del(statusdata['tasks'])
+			##del(statusdata['tasks'])
 			#del(statusdata['_status_sequences'], statusdatap['_status_shots'])
 
-	Path(outdir + r'\taskstatus.pcl').write(data, pickle=True)
-	Path(outdir + r'\taskstatus.py').write('TASKS=%s'%pprint.pformat(data))
+	cachefile = Path(outdir + r'\taskstatus.pcl')
+	if database_config.db_name != 'qshot4':
+		cachefile = Path(outdir + r'\taskstatus_%s.pcl' % database_config.db_name)
+	cachefile.write(data, pickle=True)
+	##Path(outdir + r'\taskstatus.py').write('TASKS=%s'%pprint.pformat(data))
+
+
+if __name__=='__main__':
+	main()
