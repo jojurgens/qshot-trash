@@ -251,7 +251,7 @@ class ToolBar(QtGui.QWidget):
 
 		combo = combo.IconCheckBoxCombo(self, entities2)
 
-		ignore = APP.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
+		ignore = tsconfig.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
 		if ignore:
 			combo.setValues3(ignore, blockSignals=True, setCheckState=True)
 
@@ -293,26 +293,13 @@ class StatusWidget(QtGui.QWidget):
 
 	def build(self):
 		self.parent().setCursor(Qt.BusyCursor)
-		ignore = APP.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
+		ignore = tsconfig.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
 		self.data = self.getData()
 		##self.setWindowTitle('Task Status - %s %ss' % (self._projectname.capitalize(), self._entity_type))
 		self.setupUi()
 		self._built = True
 		self.parent().setCursor(Qt.ArrowCursor)
 
-<<<<<<< Updated upstream
-=======
-	def getData(self):
-		#outdir = r'c:\qvisten_pipeline\qshot-dev\qshot\apps\taskstatus'
-		#from qshot.apps.taskstatus.app import ShotStatus
-		#cache = Path(outdir + r'\taskstatus.pcl').read(pickle=True)
-		#return cache
-		ignore = APP.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
-		assume_length = None
-		##if self._entity_type=='Shot':
-		##	if self.assume_length_checkBox.isChecked():
-		##		assume_length = self.assume_length_spinBox.value()*24*60
->>>>>>> Stashed changes
 
 	def getData(self, snapshot='', forceRefresh=False):
 		if snapshot:
@@ -327,7 +314,7 @@ class StatusWidget(QtGui.QWidget):
 				if hasattr(self, '_toolBar'):
 					ignore = [item.code for item in self._toolBar.ignore_combo.getCheckedData()]
 				else:
-					ignore = APP.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
+					ignore = tsconfig.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
 				assume_length = None
 				data = APP.ShotStatus(self._projectname, ignore=ignore,
 					                    assume_length=assume_length)
