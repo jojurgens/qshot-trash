@@ -1,6 +1,3 @@
-"""
-Most filter getting methods are gathered up in this file, to make debugging easier
-"""
 import qshot
 import qshot.qt.qthelpers as qth
 import qshot.qt.QtGui as q
@@ -8,50 +5,48 @@ import qshot.api.query_condition as query_condition
 import qshot.lib.debug
 
 
+
+
+
+
 def Box_SmShotData__getCondition(self, caller):
-	import qshot.qt.qthelpers as qth
-	import qshot.config as CONFIG
-	if 1:
-		entries = []
-		asset_entries, other_filters = self._getClearableComboFilters()
-		if asset_entries \
-	       and caller not in ('has_filters','save_settings>setToolTip'):
-			# should have and/or toggle here
-			entries = m2m_query_hack(asset_entries, self._project_id)
-		if other_filters:
-			entries.extend(other_filters)
+	entries = []
+	asset_entries, other_filters = Box_SmShotData__getClearableComboFilters(self)
+	if asset_entries \
+       and caller not in ('has_filters','save_settings>setToolTip'):
+		# should have and/or toggle here
+		entries = m2m_query_hack(asset_entries, self._project_id)
+	if other_filters:
+		entries.extend(other_filters)
 
-		searchText = self.textSearch.text()
-		if searchText:
-			name = qth.getValue(self.textSearchCombo)
-			code = [c for n,c in self.dconfig.TEXTSEARCH_COLUMNS if n==name][0]
+	searchText = self.textSearch.text()
+	if searchText:
+		name = qth.getValue(self.textSearchCombo)
+		code = [c for n,c in self.dconfig.TEXTSEARCH_COLUMNS if n==name][0]
 
-			if searchText=='/':
-				entries.append([code, 'is_null', None])
-			else:
-				entries.append([code, 'contains', searchText])
-
-		if CONFIG.CHECKABLE_TAGCOMBO:
-			TAGS_2016 = self._getTAGS_clearableComboFilters(self.TAGS_2016)
-			if TAGS_2016:
-				entries.append(TAGS_2016)
-		elif qth.getComboValue(self.f_tagstr):
-				entries.append(['tagstr', 'contains', qth.getComboValue(self.f_tagstr)])
-
-		if entries:
-			filters = {
-		        'operator': 'all',
-		        'hello': 'Box_SmShotData.filters',
-		        'conditions': entries
-		    }
+		if searchText=='/':
+			entries.append([code, 'is_null', None])
 		else:
-			filters = {}
+			entries.append([code, 'contains', searchText])
 
-		if filters and caller not in ('has_filters','save_settings>setToolTip'):
-			print 'Box_SmShotData.filters:'
-			import pprint
-			pprint.pprint(filters)
-		return filters
+	TAGS_2016 = _getTAGS_clearableComboFilters(self, self.TAGS_2016)
+	if TAGS_2016:
+		entries.append(TAGS_2016)
+
+	if entries:
+		filters = {
+	        'operator': 'all',
+	        'hello': 'Box_SmShotData.filters',
+	        'conditions': entries
+	    }
+	else:
+		filters = {}
+
+	##if filters and caller not in ('hasFilters','save_settings>setToolTip'):
+	##	print 'Box_SmShotData.filters:'
+	##	import pprint
+	##	pprint.pprint(filters)
+	return filters
 
 
 from qshot.api.db import execute
@@ -104,7 +99,7 @@ def m2m_query_hack(filters, project_id, previous_result=None):
 	if not shots_include:
 		if esxclude_ids:
 			return  [['id','is_not', list(esxclude_ids)]]
-		return None
+		return []
 
 	id_count = {}
 	for shot in shots_include:
@@ -119,8 +114,76 @@ def m2m_query_hack(filters, project_id, previous_result=None):
                                 if x not in esxclude_ids]
 	return  [['id','is',shots_ids_with_max_count]]
 
+def _m2m_3_0_argument_compat_fix(filters):
+	"""
+	2.5 and 3.0 use different format for filters - convert to 2.5 format
 
-def SmSidebar__getClearableComboFilters(self, entries):
+	2.5 examples:
+	[['assets', 'contains',
+		[{u'code': u'BearFather', u'id': 5083, u'type': u'Char'},
+		 {u'code': u'Bakery ext', u'id': 5102, u'type': u'Set'}]]]
+
+	   [['assets', 'contains',     [{u'code': u'Bakery ext', u'id': 5102, u'type': u'Set'}]],
+		['assets', 'not_contains', [{u'code': u'BearFather', u'id': 5083, u'type': u'Char'}]]]
+	"""
+	compat = [['assets','contains',[]],
+              ['assets','not_contains',[]]]
+	for entry in filters:
+		if entry['operator'] == 'is':
+			if isinstance(entry['value'], list):
+				compat[0][2].extend(entry['value'])
+			else:
+				compat[0][2].append(entry['value'])
+		else:
+			if isinstance(entry['value'], list):
+				compat[1][2].extend(entry['value'])
+			else:
+				compat[1][2].append(entry['value'])
+	filters = []
+	if compat[0][2]:
+		filters.append(compat[0])
+	if compat[1][2]:
+		filters.append(compat[1])
+
+##	print filters
+	return filters
+
+
+
+def _Box_FilterRows__getClearableComboFilters(self):
+	from qshot.qt.qthelpers import getValue
+
+	values = {}
+	for k in [x[0] for x in self.entries()]:
+		widget = getattr(self, 'f_'+k)
+		operator = 'is'
+		if hasattr(widget, 'operator'):
+			operator = widget.operator
+		else:
+			operator = 'is'
+		value = widget.getValue()
+##			# hugo 2.5.3
+##			if isinstance(value, list) \
+##			   and all([isinstance(v, filterwidgets.Bobby) for v in value]):
+##				value = [v.code for v in value]
+		if value=='yes':
+			value = True
+		elif value == 'no':
+			value = False
+		values[k] = [operator, value]
+
+	entries = []
+	url = []
+
+	for k, (operator, value) in values.items():
+		if value not in ('',None):
+			entries.append([k, operator, value])
+	return entries
+
+
+
+def Box_SmShotData__getClearableComboFilters(self):
+	entries = _Box_FilterRows__getClearableComboFilters(self)
 	#_DEBUG(unicode(entries))
 	entries_cleaned = []
 	other_filters = []
@@ -153,3 +216,38 @@ def SmSidebar__getClearableComboFilters(self, entries):
 			entries_cleaned.append(['assets', 'not_contains', sorted(set(assets_not_contains))])
 	#print '\n'.join(map(str, entries_cleaned))
 	return entries_cleaned, other_filters
+
+
+def _getTAGS_clearableComboFilters(self, widget):
+	from qshot.qt.qthelpers import getValue
+
+	values = {}
+	k = 'tagstr'
+	if 1:#for k in [x[0] for x in self.entries()]:
+		#widget = getattr(self, 'f_'+k)
+		operator = 'is'
+		if hasattr(widget, 'operator'):
+			operator = widget.operator
+		else:
+			operator = 'is'
+		value = widget.getValue()
+		if not value:
+			return []
+		value = [x.code for x in value]
+		### hugo 2.5.3
+		##if isinstance(value, list) \
+		##   and all([isinstance(v, filterwidgets.Bobby) for v in value]):
+		##	value = [v.code for v in value]
+		if value=='yes':
+			value = True
+		elif value == 'no':
+			value = False
+		values[k] = [operator, value]
+
+	entries = []
+	url = []
+
+	for k, (operator, value) in values.items():
+		if value not in ('',None):
+			entries.append([k, operator, value])
+	return entries[0] # bug hack boom

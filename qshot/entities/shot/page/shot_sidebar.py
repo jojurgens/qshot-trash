@@ -328,74 +328,13 @@ class Box_FilterRows(sidebar_box2.Box):
 			entries[i][3] = ['- None','- Any'] + list(entries[i][3])
 		return entries
 
-	def _getClearableComboFilters(self):
-		from qshot.qt.qthelpers import getValue
-
-		values = {}
-		for k in [x[0] for x in self.entries()]:
-			widget = getattr(self, 'f_'+k)
-			operator = 'is'
-			if hasattr(widget, 'operator'):
-				operator = widget.operator
-			else:
-				operator = 'is'
-			value = widget.getValue()
-##			# hugo 2.5.3
-##			if isinstance(value, list) \
-##			   and all([isinstance(v, filterwidgets.Bobby) for v in value]):
-##				value = [v.code for v in value]
-			if value=='yes':
-				value = True
-			elif value == 'no':
-				value = False
-			values[k] = [operator, value]
-
-		entries = []
-		url = []
-
-		for k, (operator, value) in values.items():
-			if value not in ('',None):
-				entries.append([k, operator, value])
-		return entries
-
-	if CONFIG.CHECKABLE_TAGCOMBO:
-		def _getTAGS_clearableComboFilters(self, widget):
-			from qshot.qt.qthelpers import getValue
-
-			values = {}
-			k = 'tagstr'
-			if 1:#for k in [x[0] for x in self.entries()]:
-				#widget = getattr(self, 'f_'+k)
-				operator = 'is'
-				if hasattr(widget, 'operator'):
-					operator = widget.operator
-				else:
-					operator = 'is'
-				value = widget.getValue()
-				if not value:
-					return []
-				value = [x.code for x in value]
-	##			# hugo 2.5.3
-	##			if isinstance(value, list) \
-	##			   and all([isinstance(v, filterwidgets.Bobby) for v in value]):
-	##				value = [v.code for v in value]
-				if value=='yes':
-					value = True
-				elif value == 'no':
-					value = False
-				values[k] = [operator, value]
-
-			entries = []
-			url = []
-
-			for k, (operator, value) in values.items():
-				if value not in ('',None):
-					entries.append([k, operator, value])
-			return entries[0] # bug hack boom
+	def __getClearableComboFilters(self):
+		return sidebar_filters_compat._Box_FilterRows__getClearableComboFilters(self)
 
 
 	def get_filters(self, caller='?'):
-		entries = self._getClearableComboFilters()
+		#entries = self._getClearableComboFilters()
+		entries = sidebar_filters_compat._Box_FilterRows__getClearableComboFilters(self)
 		if entries:
 			filters = {
 				'operator': 'all',
@@ -625,10 +564,10 @@ class Box_SmShotData(Box_FilterRows):
 		return entries # self._add_any_none_to_entries(entries)
 
 
-	def _getClearableComboFilters(self):
+	def __getClearableComboFilters(self):
 		self._debug('')
 		entries = super(Box_SmShotData, self)._getClearableComboFilters()
-		return sidebar_filters_compat.SmSidebar__getClearableComboFilters(self, entries)
+		return sidebar_filters_compat.Box_SmShotData__getClearableComboFilters(self, entries)
 
 
 	def get_filters(self, caller='?'):
