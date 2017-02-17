@@ -201,16 +201,16 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##				('sm_anm_source',   'Animatic Source',  'int',      False,  {'hidden': False,
 ##				                                                             'cellDelegateClass': shot_cell.FuckYouShortcutDelegate,
 ##				                                                             'columnGroup': 'Solan Breakdown'})])
-		else:
-			index = [i for i,x in enumerate(self._columns_config)
-			         if isinstance(x, (list, tuple)) and x[0] == 'audio_offset']
-			index = index[0] + 1
-			self._columns_config.insert(index, ('sec_per_day', 'Sec/Day', 'float', True,
-			                                    {'hidden': True, 'columnGroup': 'Schedule Estimate'}))
-			self._columns_config.insert(index+1, ('anim_days', '', 'float', False,
-			                                      {'hidden': True,
-			                                       'cellClass': qgrid.AnimDaysCell,
-			                                       'columnGroup': 'Schedule Estimate'}))
+
+		index = [i for i,x in enumerate(self._columns_config)
+	             if isinstance(x, (list, tuple)) and x[0] == 'audio_offset']
+		index = index[0] + 1
+		self._columns_config.insert(index, ('sec_per_day', 'Sec/Day', 'float', True,
+	                                        {'hidden': False, 'columnGroup': 'Schedule Estimate'}))
+		self._columns_config.insert(index+1, ('anim_days', '', 'float', False,
+	                                          {'hidden': False,
+	                                           'cellClass': qgrid.AnimDaysCell,
+	                                           'columnGroup': 'Schedule Estimate'}))
 
 
 		self.args = {
