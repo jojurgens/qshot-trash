@@ -19,6 +19,12 @@ else:
 
 	# Select MySQL server
 	db_name = 'qshot4'
+
+	# db = `weekly_qshot4_2017-01-01``weekly_qshot4_2017-01-08`
+	#`weekly_qshot4_2017-01-15``weekly_qshot4_2017-01-22`
+	#`weekly_qshot4_2017-01-29``weekly_qshot4_2017-02-05`
+	#db_name = 'weekly_qshot4_2017-02-12'
+
 	mysql_test_database = False
 
 	TEST_DB = os.getenv('QSHOT_TEST_DATABASE', False)

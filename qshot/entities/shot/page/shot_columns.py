@@ -14,6 +14,7 @@ import qshot.entities.prettydate as prdate
 import qshot.gui.tagEditor2 as tagEditor
 import qshot.gui.columns.path_columns as path_columns
 import qshot.gui.columns.editorial_columns as editorial_columns
+import qshot.gui.columns.misc_columns as misc_columns
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 from qshot.qt.color import Color2
 from qshot.configg.gui import look
@@ -161,7 +162,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                     'width':50,
 		                                                     'showTooltip': True}),
 		    ('time_of_day',      'Time of Day','str',True,  {'hidden': not SM and projectname not in ('elias','dbconfig'),
-		                                                     'cellDelegateClass': qgrid_cells.TimeOfDayDelegate,
+		                                                     'cellDelegateClass': misc_columns.TimeOfDayDelegate,
 		                                                     'wordwrap':  False,
 		                                                     'multiEdit': True}),
 		    version_columns.VersionColumn('version_latest',
@@ -217,9 +218,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 	             if isinstance(x, (list, tuple)) and x[0] == 'audio_offset']
 		index = index[0] + 1
 		self._columns_config.insert(index, ('sec_per_day', 'Sec/Day', 'float', True,
-	                                        {'hidden': True, 'columnGroup': 'Schedule Estimate'}))
+	                                        {'hidden': False, 'columnGroup': 'Schedule Estimate'}))
 		self._columns_config.insert(index+1, ('anim_days', '', 'float', False,
-	                                          {'hidden': True,
+	                                          {'hidden': False,
 	                                           'cellClass': qgrid_entities.AnimDaysCell,
 	                                           'columnGroup': 'Schedule Estimate'}))
 
@@ -365,7 +366,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		for char in CONFIG.SOLAN3_PUPPET_COUNT:
 			self._columns_config.append([char, char, 'bool', False,
 			                             {'columnGroup': 'Puppets',
-			                              'cellDelegateClass': qgrid_cells.AssetCheckBoxDelegate,
+			                              'cellDelegateClass': misc_columns.AssetCheckBoxDelegate,
 			                              'width': 30}])
 		for code in ('sm_puppet_count',
 		             'sm_anim',

@@ -24,9 +24,9 @@ class showScheduleWindow(qshot.Command):
 
 		mainWindow.setCursor(Qt.BusyCursor) # no workie
 		QtCore.QTimer.singleShot(5000, lambda: mainWindow.setCursor(Qt.ArrowCursor))
-		import qshot.apps.task_status
+		import qshot.apps.taskstatus.gui as ts
 
-		window = qshot.apps.task_status.main(mainWindow, show=False)
+		window = ts.main(mainWindow, show=False)
 		self.registerGuiToMainWindow('TaskStatus', window)
 
 		# TaskStatus signals

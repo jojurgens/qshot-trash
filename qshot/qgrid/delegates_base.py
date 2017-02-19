@@ -501,6 +501,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		self.drawGrid(painter, option, index, drawTopGridLine)
 
 	def getColors(self, painter, option, index, cell):
+	              alternatingRowColors = qshot.NO_VALUE_WHY,
 		'''Get background color and text color.
 
 		Returns the appropiate row colors for alternating, selected and hovered

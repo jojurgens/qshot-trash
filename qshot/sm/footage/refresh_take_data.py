@@ -1,4 +1,6 @@
 
+from __future__ import division
+
 """
 {'conditions': None,
  'fancyfilters': -666.12345000000005,

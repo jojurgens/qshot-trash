@@ -6,6 +6,7 @@ import qshot.config_tasks as config_tasks
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.entities.qgrid_cells as qgrid_cells
 import qshot.gui.columns.current_step as current_step
+#import qshot.gui.columns.entity_columns as entity_columns
 import qshot.entities.task.page.task_summary as task_summary
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 if qshot.QGRID1:
@@ -28,8 +29,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('id',            '',          'id',   False,   {'hidden': True}),
 		    icon_columns.StatusColumn(width=20, gridConfig = gridConfig),
 
-			('code',          'Name',      'str',  EDIT,   {'wordwrap': True,
-##		                                                    'cellDelegateClass': SeqColorDelegate,
+			('code',          'Name',      'str',  EDIT,   {'wordwrap': False,
+		                                                    #'cellDelegateClass': entity_columns.SeqColorDelegate,
 		                                                    'delegate': 'shot'}),
 
 			('title',         '',          'str',  EDIT,   {}),
@@ -53,6 +54,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('description',   '',          'str',  EDIT,   {'wordwrap': True,
 		                                                    'lineBreaks': True,
 		                                                    'showTooltip': True}),
+			#('color1',          '',      'str',  False,   {'cellDelegateClass': entity_columns._SeqColorDelegate,}),
+			#('color2',          '',      'str',  False,   {'cellDelegateClass': entity_columns._SeqColorDelegate_BoldAgainstWhite,}),
 
 ##			('path_root',      '',          'str',  True,  {'wordwrap': True,
 ##		                                                    'hidden': False}),
