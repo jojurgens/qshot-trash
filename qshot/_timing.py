@@ -200,7 +200,7 @@ def print_timing(what, page_type, text, tm, bugfix='',
 
 
 
-def print_timing2(category, subcategory, text, tm, print_=True):
+def print_timing2(category, subcategory, text, tm, print_=False):
 	time_passed = time.time()-tm
 	MAIN_TIMING[category].setdefault(subcategory, {'total': 0.0, 'steps': []})
 	timing_data = MAIN_TIMING[category][subcategory]

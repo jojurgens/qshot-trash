@@ -236,7 +236,6 @@ class PageLayout(qtw.qWidget):
 
 
 def _silly_frame(parent, objectName, parentLayout, direction='vertical', tip='', _debug=_DEBUG):
-	print '--', objectName
 	if _debug:
 		arrow = u'→' if direction=='vertical' else u'↓'
 		widget = QtGui.QGroupBox(parent)

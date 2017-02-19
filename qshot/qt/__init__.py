@@ -257,7 +257,7 @@ class NoCrashThread(QtCore.QThread):
 		super(NoCrashThread, self).start()
 
 	def startOrRun(self, checkSqlite=False):
-		print 'Run thread %s' % self.__class__.__name__
+		print 'Run NoCrashThread %s' % self.__class__.__name__
 		self.run()
 
 

@@ -412,7 +412,7 @@ class FilterBox(Box):
 		for k in ('what','objectName'):
 			assert isinstance(locals()[k], basestring), TypeError(k)
 		if swallow:
-			warnings.warn('FilterBox args: %s' % swallow)
+			warnings.warn('Unknown arguments to FilterBox: %s' % swallow.keys())
 
 		if not what:
 			if 'code' in swallow:

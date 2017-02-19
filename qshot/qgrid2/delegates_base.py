@@ -188,7 +188,6 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 
 			cached2 = {}
 			for k, v in self._cachedColors.items():
-				print k,v
 				if isinstance(v, Color2):
 					cached2[k] = {
 						'color': v,

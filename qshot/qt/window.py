@@ -31,8 +31,8 @@ class MainWindow(QtGui.QMainWindow):
 		del(swallow) # so fokkin stupid - whatabout args to gui class, bitch?
 		self._app_id_refactor = app_id
 		self._refactor_restoreSettings = _refactor_restoreSettings
-		if not app_id and not hasattr(self, '_app_id'):
-			print Exception('missing app_id')
+##		if not app_id and not hasattr(self, '_app_id'):
+##			print Exception('missing app_id')
 
 		if 'maya' in sys.executable:
 			splashScreen = None

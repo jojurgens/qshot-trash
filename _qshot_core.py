@@ -70,10 +70,11 @@ class Engine(object):
 		else:
 			self.errorlogger = None
 
-		# if running from a pyw file, disable stdout, as this can sometimes cause
+		# If running from a pyw file, disable stdout, as this can sometimes cause
 		# 'Bad File Descriptor' errors
 		if 'pythonw' in sys.executable:
 			self._swallow_stdout()
+
 
 	@property
 	def database_config(self):
@@ -113,9 +114,12 @@ class Engine(object):
 
 
 	def _swallow_stdout(self):
+		"""
+		Disable stdout (printing). This is the default when running with pythonw,
+		as printing can sometimes cause 'Bad File Descriptor' errors."""
 		class SwallowStdOut:
 			def write(self, string):
-				pass
+				string #breakpoint
 			def close(self):
 				pass
 			def flush(self):
@@ -192,14 +196,11 @@ class Application(object):
 		# Stupid dict that Qshot gui needs. Dont remember
 		self.PAGES_COMPLETE = {}
 
-		print '[Application] 1', round(time.time()-tm, 3)
-
 		if MAYA and not widget:
 			from qshot.qt import mayaWindow
 			self._parent_widget = mayaWindow()
 		else:
 			self._parent_widget = widget
-		print '[Application] 2', round(time.time()-tm, 3)
 
 		self.THINGS = {'popupThing':None}
 		self.PAGES = {}
@@ -209,28 +210,24 @@ class Application(object):
 		self._styled_widgets = {}
 		self._connected_widgets = []
 		self._dbconfig = None
-		print '[Application] 3', round(time.time()-tm, 3)
 
 		self.api = ApiConnector(self)
 		# Let's see what happens if we delay this
 		#self.project = self._startup_get_project(projectname)
-		print '[Application] 4', round(time.time()-tm, 3)
 
 		self.context = None
 		self.cache = Cache(self)
 		self._install_commands()
-		print '[Application] 5', round(time.time()-tm, 3)
 
 		if save_settings_on_close: # note branch
 			def widgetCloseEvent(app, event):
 				app.saveSettings(window=True)
 			widget.closeEvent = lambda ev: widgetCloseEvent(self, ev)
-		print '[Application] finished init', round(time.time()-tm, 3)
+
 
 	@property
 	def dbconfig(self):
 		import qshot.api.config2 as api_config2
-		reload(api_config2)
 		return api_config2.Config2()
 ##		if not self._dbconfig:
 ##			import qshot.api.config2 as api_config2
