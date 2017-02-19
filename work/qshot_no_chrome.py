@@ -16,8 +16,6 @@ class QshotWindow(main.QshotWindow):
 		#self._frameLess = self.width(), self.height()
 
 	def setupUi(self, parent):
-		self.__debug('')
-
 		# make sure database connection works. This needs to be done here, because
 		# this method is called as part of calling the QMainWindow.__init__,
 		# and we can't show any error messsage before that has been done
@@ -29,10 +27,9 @@ class QshotWindow(main.QshotWindow):
 		SPLASH.showMessage('Building GUI', True)
 
 		# execute the auto generated Qt Designer UI file
-		self.__debug('Execute ui file')
 
 		import qshot.gui.header as header # avoid circular
-		self.gui = Header(self, no_chrome=True)
+		self.gui = Header(self, self.APP)#, no_chrome=True
 		self.gui.signal_command.connect(self._command_delegator)
 		self.gui.setupUi(self)
 
@@ -269,6 +266,12 @@ class Header(header.Header):
 ##		self.horizontalLayout_3.insertWidget(1, maxRightButton)
 ##		self.horizontalLayout_3.insertWidget(1, maxLeftButton)
 
+import qshot.application
+class QshotGuiApp(qshot.application.QshotApp):
+	def build_gui(self):
+		self.window = QshotWindow(None, self, **self.gui_args)
+
 
 if __name__=='__main__':
-	QshotWindow.launch(dark=True)
+	app = QshotGuiApp()
+	app.exec_()

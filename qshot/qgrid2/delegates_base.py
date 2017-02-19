@@ -10,6 +10,7 @@ are not returning the editor to the view.
 '''
 import time
 import datetime as dt
+import warnings
 
 import qshot
 import qshot.config as qsconfig
@@ -417,8 +418,7 @@ class BaseDelegate(GridDelegate):
 		elif getattr(colConfigX, 'dataSetter', None):
 			cellDataX = colConfigX.dataSetter(item, rowObjectX, colConfigX, rowDataX)
 			if cellDataX.get('missingAssets'):
-				#import warnings crashy
-				print('missingAssets hack')
+				warnings.warn('missingAssets hack')
 			else:
 				rowObjectX._cachedAttributes[colConfigX.code] = cellDataX
 			return (item, colConfigX, rowDataX, cellDataX)
@@ -942,17 +942,18 @@ class BaseDelegate(GridDelegate):
 			# groupColSummary
 			view = self.parent()
 			header = view.header()
-			item = index.internalPointer()
-			for col, sumValue in item.itemData.groupColSummary.items():
-				colNum = view.CONTROLLER.COLUMNS.getColNum(col, errors='ignore')
-				if colNum is not None:
-					rect = QtCore.QRect(header.sectionViewportPosition(colNum)-16, 5,
-										header.sectionSize(colNum), 20)
+			groupColSummary = index.internalPointer().itemData.groupColSummary
+			if groupColSummary:
+				for col, sumValue in groupColSummary.items():
+					colNum = view.CONTROLLER.COLUMNS.getColNum(col, errors='ignore')
+					if colNum is not None:
+						rect = QtCore.QRect(header.sectionViewportPosition(colNum)-16, 5,
+							                header.sectionSize(colNum), 20)
 
-					pen = QtGui.QPen(QtGui.QColor('grey')) # light if light theme
-					pen.setWidthF(0.6)
-					painter.setPen(pen)
-					painter.drawText(rect, Qt.AlignRight | Qt.AlignTop, str(sumValue)) # col[0] + '.' +
+						pen = QtGui.QPen(QtGui.QColor('grey')) # light if light theme
+						pen.setWidthF(0.6)
+						painter.setPen(pen)
+						painter.drawText(rect, Qt.AlignRight | Qt.AlignTop, str(sumValue)) # col[0] + '.' +
 
 			painter.restore()
 

@@ -1,13 +1,14 @@
 # -*- coding: utf-8-*-
 
 import os, time
+import qshot
 from qshot.qt import QtCore,QtGui,Qt
 from qshot.qt.QtGui import QColor, QPen
 from qshot.qt.color import Color2
 import qshot.configg.gui as config_gui
 import qshot.lib.helpers as h
 import qshot.icons2 as qicons
-import qshot.qgrid.data
+import qshot.qgrid2.data as qgrid_data
 import qshot.config_tasks as config_tasks
 if qshot._QSHOT_3:
 	import qshot.entities.qgrid_entities as qgrid_entities
@@ -49,7 +50,7 @@ _ICONS2 = {
     ]
 }
 
-class DateCell(qshot.qgrid.data.Cell): # from TaskCodeCell
+class DateCell(qgrid_data.Cell): # from TaskCodeCell
 	_lazy = True
 	def set_data(self):
 		tm = time.time()
@@ -63,7 +64,7 @@ class DateCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 		return self.value_display
 	setGridDatax = set_data
 
-class AuthorDateSummary(qshot.qgrid.data.Cell):
+class AuthorDateSummary(qgrid_data.Cell):
 	_lazy = True
 	def set_data(self):
 		tm = time.time()
@@ -88,7 +89,7 @@ class AuthorDateSummary(qshot.qgrid.data.Cell):
 		return self.value_display
 	setGridDatax = set_data
 
-class ReplyCell(qshot.qgrid.data.Cell): # from TaskCodeCell
+class ReplyCell(qgrid_data.Cell): # from TaskCodeCell
 	_lazy = True
 	def set_data(self):
 		tm = time.time()
@@ -99,7 +100,7 @@ class ReplyCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 	setGridDatax = set_data
 
 
-class ContentCell(qshot.qgrid.data.Cell):
+class ContentCell(qgrid_data.Cell):
 	grey = Color2('grey')
 	_lazy = True
 	def set_data(self):
@@ -122,7 +123,7 @@ class ContentCell(qshot.qgrid.data.Cell):
 ##	setGridDatax = set_data
 
 
-class NoteIconCell(qshot.qgrid.data.Cell): # from TaskCodeCell
+class NoteIconCell(qgrid_data.Cell): # from TaskCodeCell
 	def set_data(self):
 		tm = time.time()
 
@@ -152,7 +153,7 @@ class NoteIconCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 
 #-------------------------------------------------------------------------------
 
-class EntityCell(qshot.qgrid.data.Cell):
+class EntityCell(qgrid_data.Cell):
 	_pixmaps = {}
 	_icons = {
         'Asset':    qicons.shotgun.Asset,

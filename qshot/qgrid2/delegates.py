@@ -440,29 +440,30 @@ class ProgressBarDelegate(BaseDelegate):
 		                                           fontColor, text, **kwargs)
 
 	def paint(self, painter, option, index):
-		item, cell = self.getData(index)
+		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
+		item =  itemX
 		if item.isGroupingRow:
 			return self.paintGroupRow(painter, option, index)
 
 		r = option.rect
 
 		painter.save();
-		fontColor, backgroundColor = self.getColors2019(painter, option, index, cell._columnConfig)
+		fontColor, backgroundColor = self.getColors2019(painter, option, index, colConfigX)
 		painter.fillRect(option.rect, backgroundColor)
 		painter.restore()
 
 		# minimalist Windows 8 style progressbar
-		bar = QtGui.QProgressBar(self);
+		bar = QtGui.QProgressBar(self.parent());
 
-		bar.resize(option.rect.size());
+		bar.resize(option.rect.size())
 		bar.setMinimum(0);
-		bar.setMaximum(100);
-		bar.setValue(cell['value']);
-		bar.font().setBold(False)
-		font = QtGui.QFont()
-		font.setBold(False)
-		bar.setFont(font)
-		bar.text = ''
+		bar.setMaximum(100)
+		bar.setValue(cellDataX['value'])
+
+##		font = QtGui.QFont()
+##		font.setBold(False)
+##		bar.setFont(font)
+##		bar.text = ''
 		bar.setTextVisible(False)
 
 
@@ -471,7 +472,7 @@ class ProgressBarDelegate(BaseDelegate):
 		rectHeight = r.height()
 		height = 20
 		#fisse = (rectHeight/2)-10
-		fisse = rectHeight - height
+		height = rectHeight - height
 
 		bar.setStyleSheet('''
 	    QProgressBar {
@@ -489,20 +490,21 @@ class ProgressBarDelegate(BaseDelegate):
 	        border-bottom-right-radius: 3px;
 	        border: None;
 	    }
-	    ''' % (fisse,bg.red(), bg.green(), bg.blue(), self._getBarColor(cell)))
+	    ''' % (r.height() - 20,
+		       bg.red(), bg.green(), bg.blue(),
+		       self._getBarColor(rowDataX['status'])))
 
 		painter.save();
 		painter.translate(option.rect.topLeft());
 		bar.render(painter);
 		painter.restore()
 
-		self.paintText(painter, option, index, cell, fontColor, value,
-	                  horizontal_align=Qt.AlignHCenter)
+		self.paintText2019(painter, option, index, colConfigX, rowDataX, cellDataX,
+		                   fontColor, horizontalAlign=Qt.AlignHCenter)
 
 		self.drawGrid(painter, option, index)
 
-	def _getBarColor(self, data):
-		status = data._rowSourceData['status']
+	def _getBarColor(self, status):
 		if status in ('wtg','rdy','hld','omt',None,'','-1'):
 			return 'grey'
 		if status in ('fin','omt'):

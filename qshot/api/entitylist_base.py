@@ -306,7 +306,7 @@ class Entity(_basebase):
 		   and not key.startswith('Version>')\
 		   and key not in ('_fuckers','PATH','_path','_inject_debug_data',
 		                   'thumbnail', '_thumbnail', 'source_path', 'set',
-		                   '_thumbnail_decoded', 'version_latest')\
+		                   '_thumbnail_decoded', 'version_latest','shot_count')\
 		   and key not in ['So','SoSu','Lu','LuSu','Re',
 		                   'Vi','ViSu','Wid','Plo','Em']:
 			print 'Entity.__setattr__', key

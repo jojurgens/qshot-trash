@@ -7,7 +7,6 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
-import qshot.entities.task.page.task_sidebar_scratch as sb_scratch
 
 
 import qshot.qt.qthelpers as qth
@@ -17,6 +16,7 @@ import qshot.ui.sidebar_task_date_ui as sidebar_task_date_ui
 import qshot.ui.sidebar_version_date_ui as sidebar_version_date_ui
 from qshot.qt.widgets.separator import Separator
 from qshot.entities.task.page import kUSERS, kPROJECTS, HIDE_STEPS, NOT_WORK_STATUSES
+import task_sidebar_load
 
 if qshot.QGRID1:
 	from qshot.qgrid.controller import Controller
@@ -573,8 +573,6 @@ class DateBox2(DateBox):
 	def build(self):
 		self.gui = sidebar_version_date_ui.Ui_Form()
 		self.gui.setupUi(self)
-		layout = QtGui.QHBoxLayout(self)
-		self.setLayout(layout)
 
 		self.gui.w_from_date.setDate(QtCore.QDate.currentDate())
 		self.gui.w_until_date.setDate(QtCore.QDate.currentDate())
@@ -593,7 +591,7 @@ class DateBox2(DateBox):
 
 
 	def getCondition(self, caller='?'):
-		return sb_scratch.get_filters(self)
+		return task_sidebar_load.dateBox_get_filters(self)
 
 # May 2016
 ##		combo_value = qth.getValue(self.gui.comboBox)

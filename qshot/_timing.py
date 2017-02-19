@@ -6,6 +6,7 @@ import pprint
 OPTIONS = {
     'time_entity_grid_load':      False,
     'print_entity_grid_load':     False,
+
     'time_qgrid_build_rows':      False,
     'time_task_summary_delegate': False,
     'time_qgrid_delegates':       False,
@@ -399,7 +400,7 @@ def _print_table(label, data, show_calls=True, minimum=0.049, do_print=True):
 	return table
 	#---------------------------------------------------------------------------
 
-def _prettyprint_formattted(data):
+def __prettyprint_formattted(data):
 	data = pprint.pformat(data).split('\n')
 	data = ' >   ' + '\n >   '.join(data)
 	print data

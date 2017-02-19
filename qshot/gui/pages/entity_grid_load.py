@@ -159,11 +159,8 @@ class GridLoader(object):
 	                       caller='', loadObject=None, load_secret=''):
 		self._log.debug("LOAD PROGRESSIVE")
 		if _PRINT_TIMING:
-			print("\n_loadProgressively('%s', %s)" % (entity_type, filters))
-		if _TIMING:
-			TITS = _TIMING()
-		else:
-			TITS = None
+			print("\n_loadProgressively('%s', filters)" % entity_type)
+		TITS = _TIMING() if _TIMING else None
 
 		import qshot.reader2 as read # lazy import - but why?
 
@@ -179,9 +176,9 @@ class GridLoader(object):
 		entity_list = extract_entitylist(entity_list_obj)
 
 		if _PRINT_TIMING:
-			##entity_list_obj.print_query(), '#3xs2921'
-			##print '3xs2921'
-			qshot._timing._prettyprint_formattted(entity_list_obj._timing)
+			print 'EntityList - execute: {0:.2f}, init ents: {1:.2f}'\
+			      .format(entity_list_obj._timing['execute']['execute'],
+			              entity_list_obj._timing['init entities'])
 			TITS.prnt('bgLoad 1', self.pageType,
 			          '*_loadProgressively-1: %i %sss' % (len(entity_list),entity_type.lower()),
 			          time_load=True)

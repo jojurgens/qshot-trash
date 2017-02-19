@@ -184,7 +184,7 @@ class SpinBox(q.QSpinBox, _Base):
 	             maximumWidth=None, maximumHeight=None, fixedSize=None,
 	             focusPolicy=None, styleSheet='', tip='', toolTip='',
 	             statusTip='', whatsThis='', enabled=None, disabled=None, visible=True,
-	             noFocus=NO_FOCUS, parentLayout=None, APP=None):
+	             noFocus=NO_FOCUS, parentLayout=None, APP=None, **kwargs):
 		q.QSpinBox.__init__(self, parent)
 
 		kwargs.update(locals())
