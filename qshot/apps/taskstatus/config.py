@@ -107,6 +107,51 @@ def __asset_query(ignore, ignore_types, projectname):
 
 
 
+def doGroupColSummary(columnNames, ROWDATA, columnList=None):
+	result = {}
+	if len(ROWDATA) < 2:
+		return {}
+	sourcedata = ROWDATA[0]['id']._rowSourceData
+
+	sum_columns = ['percent_frames','bid_days','days_adjust','worked',
+	               'too_much','frames', 'entities']
+	result.update(dict((x,0) for x in sum_columns))
+	for k in sum_columns:
+		if k in ROWDATA[0]:
+			value = round(sum([row[k].value for row in ROWDATA if row[k].value]), 1)
+			if (value > 99.5 and value < 100) or (value > 100 and value < 101):
+				value = 100
+			if value != 0:
+				result[k] = value
+
+##	count_columns = ['entity_ids']
+##	result.update(dict((x,0) for x in count_columns))
+##	for k in count_columns:
+##		if k in ROWDATA[0]:
+##			result[k] = k
+	return result
+
+
+def model_doGroupColSummary(columnNames, ROWDATA):
+	result = {}
+	if len(ROWDATA) < 2:
+		return {}
+	sourcedata = ROWDATA[0]['id']._rowSourceData
+	# this is too hard. aassets are lazy
+	if sourcedata['entity_type']=='Shot' and sourcedata['projectname']=='solan3':
+		result = dict((x,0) for x in CONFIG.SOLAN3_PUPPET_COUNT)
+		for k in result.keys():
+			result[k] = len([k for row in ROWDATA if row[k].value])
+			if not result[k]:
+				result[k] = ''
+	elif 'bid_days' in columnNames:
+		for k in ('bid_days','days_adjust','worked','remaining'):
+			result[k] = sum([x[k].value for x in ROWDATA if x[k ].value])
+			result[k] = round(result[k], 1)
+	return result
+
+
+
 # deprecated stuff:
 
 ##class StepEntry(object):
