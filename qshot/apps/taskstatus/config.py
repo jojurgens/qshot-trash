@@ -111,14 +111,14 @@ def doGroupColSummary(columnNames, ROWDATA, columnList=None):
 	result = {}
 	if len(ROWDATA) < 2:
 		return {}
-	sourcedata = ROWDATA[0]['id']._rowSourceData
+	sourcedata = ROWDATA[0]
 
 	sum_columns = ['percent_frames','bid_days','days_adjust','worked',
 	               'too_much','frames', 'entities']
 	result.update(dict((x,0) for x in sum_columns))
 	for k in sum_columns:
 		if k in ROWDATA[0]:
-			value = round(sum([row[k].value for row in ROWDATA if row[k].value]), 1)
+			value = round(sum([row[k] for row in ROWDATA if row[k]]), 1)
 			if (value > 99.5 and value < 100) or (value > 100 and value < 101):
 				value = 100
 			if value != 0:

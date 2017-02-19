@@ -425,15 +425,15 @@ class GroupingStore(object):
 			path = [x.split('-')[0] for x in groupKey.split('|')]
 			path = ' @ '.join([x.split('-')[0] for x in groupKey.split('|') if x]).replace('>','.').replace('@','>')
 
-			groupColSummary = {
-				'cut_duration': frames,
-				'seconds': seconds,
-			}
+			#groupColSummary = {
+			#	'cut_duration': frames,
+			#	'seconds': seconds,
+			#}
 			entitiesInGroup = [x.itemRowSourceData for x in childItems]
 			groupSummaryData = compat.doGroupColSummary(columnNames, entitiesInGroup)
 			groupCellData = {
 				'isGroupingRow': True,
-			    'groupColSummary': groupColSummary,
+			    'groupColSummary': groupSummaryData,
 				'name': groupText,
 				# mouseMoveEvent expects _columnConfig['datatype'],['singleClick']
 				# todo: implement ALL data thats found on normal rows
@@ -555,7 +555,6 @@ class _FlatGroupList(object):
 			groupSortValue = groupValue
 			SET_GROUP_VALUE = 2.12
 		else:
-			# OTHER GROUPING
 			colConfig = self._columns[GROUP_COLNAME]
 
 			# Lazy cell may not have been been evaluated yet. Eager load it if needed.
