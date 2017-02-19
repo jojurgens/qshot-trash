@@ -4,7 +4,6 @@ import qshot
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.gui.columns.icon_columns as icon_columns
-import qshot.entities.qgrid_cells as qgrid_cells
 import qshot.gui.columns.current_step as current_step
 #import qshot.gui.columns.entity_columns as entity_columns
 import qshot.entities.task.page.task_summary as task_summary

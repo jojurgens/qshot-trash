@@ -9,7 +9,6 @@ import qshot.entities.version.page.version_cell as version_columns
 import qshot.entities.task.page.task_summary as task_summary
 import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.gui.columns.icon_columns as icon_columns
-import qshot.entities.qgrid_cells as qgrid_cells
 import qshot.entities.prettydate as prdate
 import qshot.gui.tagEditor2 as tagEditor
 import qshot.gui.columns.path_columns as path_columns

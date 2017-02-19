@@ -1,5 +1,7 @@
-import qshot.qgrid2.columns as qgrid_columns
+from qshot.qt import QtGui,Qt,QtCore
 from qshot.configg.gui import COLORS
+import qshot.qgrid2.columns as qgrid_columns
+import qshot.qgrid2.delegates as qgrid_delegates
 
 
 class AssetCodeColumn(qgrid_columns.Column):
@@ -49,13 +51,11 @@ class AssetCodeColumn(qgrid_columns.Column):
 				'pixmap': None#status[0].icon.getQPixmap() if status[0].icon else None
 			}
 		return entry
-		
-		
-from qshot.qt import QtGui,Qt,QtCore
-import qshot.qgrid.delegates
 
 
-class _SeqColorDelegate(qshot.qgrid.delegates.BaseDelegate):
+
+
+class _SeqColorDelegate(qgrid_delegates.BaseDelegate):
 
 	def paint(self, painter, option, index, data=None):
 		option.state &= ~QtGui.QStyle.State_HasFocus # fuck you, qt
@@ -94,7 +94,7 @@ class _SeqColorDelegate(qshot.qgrid.delegates.BaseDelegate):
 
 
 
-class _SeqColorDelegate_BoldAgainstWhite(qshot.qgrid.delegates.BaseDelegate):
+class _SeqColorDelegate_BoldAgainstWhite(qgrid_delegates.BaseDelegate):
 
 	def paint(self, painter, option, index):
 		painter.save()

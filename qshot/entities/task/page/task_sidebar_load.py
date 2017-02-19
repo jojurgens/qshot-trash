@@ -270,7 +270,7 @@ def getSidebarFilters(taskSidebarGuiValues, caller):
 	return f
 
 
-def get_filters(SELF, caller='?'):
+def dateBox_get_filters(SELF, caller='?'):
 	if not SELF.gui.enable_filters.isChecked():
 		return {}
 	started = SELF.gui.w_started.isChecked()\

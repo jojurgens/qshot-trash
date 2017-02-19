@@ -1,7 +1,7 @@
 import qshot
 from qshot.qt import QtGui, Qt
 import qshot.icons2 as qicons
-import qshot.qgrid.delegates as qgrid_delegates
+import qshot.qgrid2.delegates as qgrid_delegates
 
 
 class AssetCheckBoxDelegate(qgrid_delegates.CheckBoxDelegate):
