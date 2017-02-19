@@ -18,7 +18,7 @@ import qshot.gui.columns.editorial_columns as editorial_columns
 import qshot.gui.columns.path_columns as path_columns
 from qshot.qt.color import Color2
 from qshot.configg.gui import look
-import qshot.entities.qgrid_cells as qgrid_cells
+import qshot.gui.columns.misc_columns as misc_columns
 
 DEV = os.getenv('USERNAME', os.getenv('USER')).lower() in ('carl','hugo','jo','joju')
 
@@ -154,7 +154,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'width':50,
 		                                                         'showTooltip': True}),
 		    ('time_of_day',    'Time of Day','str',    True   , {'hidden': not SM and projectname not in ('elias','dbconfig'),
-		                                                         'cellDelegateClass': qgrid_cells.TimeOfDayDelegate,
+		                                                         'cellDelegateClass': misc_columns.TimeOfDayDelegate,
 		                                                         'wordwrap':  False,
 		                                                         'multiEdit': True}),
 		    version_columns.VersionColumn('version_latest',
@@ -377,7 +377,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		for char in CONFIG.SOLAN3_PUPPET_COUNT:
 			self._columns_config.append([char, char, 'bool', False,
 			                             {'columnGroup': 'Puppets',
-			                              'cellDelegateClass': qgrid_cells.AssetCheckBoxDelegate,
+			                              'cellDelegateClass': misc_columns.AssetCheckBoxDelegate,
 			                              'width': 30}])
 		S12H = projectname in ('solan','solan2','hakkebakke')
 		for code in (

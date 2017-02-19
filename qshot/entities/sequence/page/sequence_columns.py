@@ -21,13 +21,14 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('id',            '',          'id',   False,   {'hidden': not IS_DEV}),
 
 		    qgrid.StatusColumn(gridConfig = gridConfig),
-			('code',          'Name',      'str',  EDIT,   {'wordwrap': True,
-		                                                    'delegate': 'shot',
+			('code',          'Name',      'str',  EDIT,   {'wordwrap': False,
+		                                                    #'delegate': 'shot',
 		                                                    #'cellDelegateClass': entity_columns._SeqColorDelegate,
 															}),
 
 			('title',         '',          'str',  EDIT,   {'wordwrap': True,
-		                                                    'delegate': 'shot'}),
+		                                                    #'delegate': 'shot'
+															}),
 
 			('cut_duration',   'Frames',    'int',  False, {}),
 			('seconds',        '',          'int',  False, {}),
