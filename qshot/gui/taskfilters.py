@@ -115,11 +115,11 @@ class TaskFilters(QtGui.QWidget):
 ##			self.layout().addWidget(butt2)
 
 
-	def set_values(self, step, user, status):
+	def setValues(self, step, user, status):
 		self._debug('')
 		self.rows[step].setStatus(status)
 
-	def setValues(self, values):
+	def setValues2(self, values):
 		"""New style: Takes a dict of {step: {enabled: True/False,
 		                                      users: [str, str, str],
 		                                      status: [str, str, str],

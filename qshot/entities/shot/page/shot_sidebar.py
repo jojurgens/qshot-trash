@@ -184,7 +184,7 @@ class SideBar(sidebar.SideBar):
 		self.boxes['seqlist'].clearSelection(blockSignals=True)
 		self.boxes['tasks'].clearSelection(blockSignals=True)
 		for step, status in steps_statuses.items():
-			self.boxes['tasks'].set_values(step, None, status)
+			self.boxes['tasks'].setValues(step, None, status)
 		if not blockSignals:
 			self._emit_filters_changed('_change_task_status2')
 
