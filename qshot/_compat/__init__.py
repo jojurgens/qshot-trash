@@ -137,8 +137,17 @@ class SavedSettings(object):
 		elif isinstance(grouping2017, dict):
 			raise TypeError('grouping2017')
 
-		self.grouping2017 = grouping2017
-		return grouping2017
+		if grouping2017[0]['column'] not in self.DADDY.COLUMNS:
+			# Stupid bugfix which should be fixed upstairs:
+			# Group column does not exist. This usually happens when a column has
+			# been removed from the columnCOnfig, but it is specified as group column
+			# in saved settings. Just cancel grouping and move on.
+			warnings.warn("Trying to group by none existing key: '%s'" % grouping2017[0]['column'])
+			grouping2017 = None
+			self.grouping2017 = grouping2017
+		else:
+			self.grouping2017 = grouping2017
+		return self.grouping2017
 
 	def clearGrouping(self):
 		self.grouping2017 = None
@@ -247,10 +256,11 @@ def setGroupingNEW(self, grouping2017, caller):
 
 	elif grouping2017:
 		grouping2017 = self.savedSettings._setGrouping2017(grouping2017, caller)
-		self.model().setGrouping(grouping2017, caller='')
-		self.gridView.setGrouping(grouping2017, secretArgument=2383823)
-		if self.savedSettings.autoCollapseGroups:
-			self.gridView.collapseAll()
+		if grouping2017:
+			self.model().setGrouping(grouping2017, caller='')
+			self.gridView.setGrouping(grouping2017, secretArgument=2383823)
+			if self.savedSettings.autoCollapseGroups:
+				self.gridView.collapseAll()
 
 
 def _makeGroupingConfig(self, grouping2017):
