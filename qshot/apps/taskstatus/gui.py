@@ -56,10 +56,10 @@ class StatusGrid(Controller):
 				{'name': 'Week\n7',                     'code': 'week_7',         'datatype': 'str',  'width':  40,  'align': 'right'},
 				{'name': 'Percent Shots',               'code': 'percent_shots',  'datatype': 'str',  'width': 100,  'delegate': 'ProgressBar', 'hidden': True},
 
-				{'name': 'Bid Days\nBETA',              'code': 'bid_days',       'datatype': 'float','width':  50},
-				{'name': 'Days Adjust\nBETA',           'code': 'days_adjust',    'datatype': 'float','width':  50},
-				{'name': 'Worked\nBETA',                'code': 'worked',         'datatype': 'float','width':  50},
-				{'name': 'Too Much\nBETA',              'code': 'too_much',       'datatype': 'float','width':  50},
+				{'name': 'Bid Days\nBETA',              'code': 'bid_days',       'datatype': 'float','width':  40},
+				{'name': 'Days Adjust\nBETA',           'code': 'days_adjust',    'datatype': 'float','width':  40},
+				{'name': 'Worked\nBETA',                'code': 'worked',         'datatype': 'float','width':  40},
+				{'name': 'Too Much\nBETA',              'code': 'too_much',       'datatype': 'float','width':  40},
 
 				{'name': 'Shots',                       'code': 'entities',       'datatype': 'int',  'width':  40},
 				{'name': 'Frames',                                                'datatype': 'int',  'width':  46},
@@ -118,9 +118,9 @@ class StatusGrid(Controller):
 					'percent_frames': round(100 * statusdata['status_frames'] / total_frames, 1),
 					'Shot Ids':       statusdata['status_entity_ids'],
 					'entity_type':    self._entity_type,
-					'bid_days':       statusdata['status_bid_days'],
-					'days_adjust':    statusdata['status_days_adjust'],
-					'worked':         statusdata['status_worked'],
+					'bid_days':       round(statusdata['status_bid_days'],1),
+					'days_adjust':    round(statusdata['status_days_adjust'],1),
+					'worked':         round(statusdata['status_worked'],1),
 				}
 				if self._entity_type=='Shot':
 					row_data.update({
