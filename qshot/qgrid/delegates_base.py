@@ -491,7 +491,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 
 	def paintBackground(self, painter, option, index, data=None,
-	                    alternatingRowColors=qshot.NO_VALUE_WHY, drawTopGridLine=False, hover=True):
+	                    alternatingRowColors=True, drawTopGridLine=False, hover=True):
 		#painter.save()
 		if TIMING:
 			tm = time.time()
@@ -507,7 +507,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		self.drawGrid(painter, option, index, drawTopGridLine)
 
 	def getColors(self, painter, option, index, data=None,
-	              alternatingRowColors = qshot.NO_VALUE_WHY,
+	              alternatingRowColors = True,
 	              hover = qshot.NO_VALUE_WHY):
 		'''Get background color and text color.
 
