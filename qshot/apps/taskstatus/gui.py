@@ -8,6 +8,7 @@ if __name__=='__main__':
 
 GROUPING = True
 SHOW_TEXT = False
+QSHOT_3 = qshot.__version__.startswith('3')
 
 import qshot
 from qshot import Path
@@ -20,7 +21,7 @@ import qshot.lib.debug as debug
 import qshot.apps.taskstatus.shot_status as shot_status
 import qshot.apps.taskstatus.config as tsconfig
 
-if qshot.__version__.startswith('3'):
+if QSHOT_3:
 	from qshot.qgrid2.controller import Controller
 else:
 	from qshot.qgrid.controller import Controller
@@ -39,9 +40,10 @@ class StatusGrid(Controller):
 			self, parent,
 			name = 'TaskStatus2',
 			app_id = app_id,
-			data = self._gridData,
+			#data = self._gridData,
 			columnConfig = self.columns()
 		)
+		self.refresh(self._sourceData)
 
 	def columns(self):
 		if self._entity_type=='Shot':
@@ -364,11 +366,7 @@ class StatusWidget(QtGui.QWidget):
 		self.initSlots()
 
 	def _buildGrid(self):
-
-		self.grid = StatusGrid(self,
-				               self.data,
-				               self._entity_type,
-				               self._projectname,
+		self.grid = StatusGrid(self, self.data, self._entity_type, self._projectname,
 				               ('StatusWidget', '%s/%s' % (self._entity_type, self._projectname)))
 		self._setDefaultGrouping()
 
@@ -377,12 +375,14 @@ class StatusWidget(QtGui.QWidget):
 		if GROUPING:
 			self.grid.setGroupingNEW('step', caller='StatusWidget')
 			for index in self.grid.VIEW.getIndexes():
-				text = index.internalPointer().itemData[0]['value'].lower()
-				#try:
-				if 'light' not in text and 'render' not in text:
-					self.grid.VIEW.collapse(index)
-				#except:
-				#	pass
+				if QSHOT_3:
+					item = index.internalPointer()
+					if '-light' not in item.groupKey and '-render' not in item.groupKey:
+						self.grid.VIEW.collapse(index)
+				else:
+					text = index.internalPointer().itemData[0]['value'].lower()
+					if 'light' not in text and 'render' not in text:
+						self.grid.VIEW.collapse(index)
 
 
 	def _build_assume_length(self, x):
@@ -717,8 +717,8 @@ def main(parent=None, show=False):
 if __name__=='__main__':
 	window = main()
 	import qshot.qt.darkscheme as scheme
-	darkScheme = scheme.DarkScheme(style='plastique')
-	darkScheme.applyStyle(window)
+	darkScheme = scheme.DarkScheme()
+	scheme.applyScheme(window)
 	if len(sys.argv)>1:
 		window.tabWidget.setCurrentWidget(window.solanWeekly)
 	window.show()
