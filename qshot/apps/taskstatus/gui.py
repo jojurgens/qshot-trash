@@ -149,10 +149,11 @@ class ToolBar(QtGui.QWidget):
 		self._buildSnapShotCombo()
 		self.toolBarLayout.addLayout(self.snapShotLayout)
 
-		wingButton = debug.build_wing_button(self)
-		reloadButton = debug.build_reload_button(self)
-		self.toolBarLayout.addWidget(wingButton)
-		self.toolBarLayout.addWidget(reloadButton)
+		if 0:
+			wingButton = debug.build_wing_button(self)
+			reloadButton = debug.build_reload_button(self)
+			self.toolBarLayout.addWidget(wingButton)
+			self.toolBarLayout.addWidget(reloadButton)
 
 		_addSpacer(self.toolBarLayout)
 		if entity_type == 'Asset':
@@ -186,6 +187,8 @@ class ToolBar(QtGui.QWidget):
 		self.snapShotLayout.addWidget(self.snapShotLabel)
 		self.snapShotLayout.addWidget(self.snapshotCombo)
 		self.snapshotCombo.currentIndexChanged.connect(self.setSnapShot)
+		self.snapShotLabel.hide()
+		self.snapshotCombo.hide()
 		return self.snapShotLayout
 
 
@@ -627,7 +630,7 @@ class StatusWindow(MainWindow):
 	def addSolanWeeklyOutput(self):
 		import qshot.apps.sm_schedule.weekly_output.weekly_output_gui as weekly_output
 		self.solanWeekly = weekly_output.WeeklyOutputWidget(self.tabWidget)
-		self.tabs.append([' Hakke Output ', 'Weekly', 'hakkebakke', self.solanWeekly])
+		self.tabs.append([' Solan Output ', 'Weekly', 'hakkebakke', self.solanWeekly])
 		self.tabWidget.addTab(self.solanWeekly, 'Hakke Output')
 
 
