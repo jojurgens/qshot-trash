@@ -182,7 +182,8 @@ def submit_from_nuke(nukefile = '',
                      show_submit_gui = IS_NUKE,
                      show_result_dialog = False,
                      gui_license = False,
-                     UNITTEST = False):
+                     UNITTEST = False,
+                     **swallow):
 	if not submitted_from and UNITTEST:
 		submitted_from = 'unittest'
 
@@ -278,7 +279,9 @@ def submit_from_nuke(nukefile = '',
 	    'max_cpus':  -1, #If this is the only job, use all available licenses. SwedishComment
 		'name':      name,
 		'prototype': 'cmdrange',
+	    'hostorder': '+host.comprank',
 		'env':       env,
+	    'notes':    'Submitted from %s\nQshot version %s' % (__file__, qshot.__detailed_version__),
 		'package' : {
 	        '-m':             8,
 		    'executable':     nuke_exe,
@@ -305,18 +308,17 @@ def submit_from_nuke(nukefile = '',
 			qube_args[k] = qrender_config1.qube_defaults[k]
 
 
-	_omitgroups = ('hq' if ('solan2' in nukefile or 'hakkebakke' in nukefile)
-	               else 'sm')
-	_omitgroups = 'sm'
-	for i in (1,2): # why running this twice?
+##	_omitgroups = ('hq' if ('solan2' in nukefile or 'hakkebakke' in nukefile)
+##	               else 'sm')
+##	_omitgroups = 'sm'
+	for i in (1,2): # why running this twice? Must have been some bug at some point
 		qube_args.update({'priority':     qrender_config2.get_setting(jobtype, 'priority', **qube_args)})
 		qube_args.update({'groups':       'nuke'}) # qrender_config2.get_setting(jobtype, 'groups', **qube_args)
-		qube_args.update({'omitgroups':   _omitgroups})
-		qube_args.update({'omitgroups':   _omitgroups})
+##		qube_args.update({'omitgroups':   _omitgroups})
+##		qube_args.update({'omitgroups':   _omitgroups})
 		qube_args.update({'reservations': qrender_config2.get_setting(jobtype, 'reservations', **qube_args)})
 	if gui_license:
 		qube_args['reservations'] = qube_args['reservations'].replace('nuke_r','nuke_i')
-	qube_args['omithosts'] = 'sm01,sm05,sm06'
 
 	for k,v in qube_args.items():
 		if isinstance(v, unicode):
