@@ -105,7 +105,7 @@ class Engine(object):
 		qshot.lib.debug.reload_scripts()
 
 	def add_errorlogger(self, logger, attach, swallow_stdout, **kwargs):
-		selfadd_errorlogger2(attach, swallow_stdout, **kwargs)
+		self.add_errorlogger2(attach, swallow_stdout, **kwargs)
 
 	def add_errorlogger2(self, attach, swallow_stdout, **kwargs):
 		self.errorlogger = ErrorLogger(**kwargs)
