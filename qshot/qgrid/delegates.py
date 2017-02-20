@@ -978,19 +978,20 @@ class ProgressBarDelegate(BaseDelegate):
 
 		self.drawGrid(painter, option, index)
 
-	def _getBarColor(self, data):
-		status = data._rowSourceData['status']
-		if status in ('wtg','rdy','hld','omt',None,'','-1'):
+
+	def _getBarColor(self, cell):
+		status = cell._rowSourceData['status']
+		if status in ('wtg','rdy','hld','omt','NONE',None,'','-1'):
 			return 'grey'
-		if status in ('fin','omt'):
-			return 'rgb(99,99,99)'
-		if status in ('ip',):
-			return 'darkGreen'
-		if status in ('rev','apr','tchck'):
-			return 'rgb(90,88,192)'
+		if status in ('ip','WORK'):
+			return '#3BDE36'
 		if status in ('rej','tfix'):
-			return 'darkRed'
-		return 'yellow'
+			return '#DE4336'
+		if status in ('rev','apr','tchck'):
+			return '#4A92E6'
+		if status in ('fin','omt','wish','DONE'):
+			return '#3655FD'
+		return 'pink'
 
 	def setEditorData(self, editor, index):
 		# temp hack while editor is lineEdit

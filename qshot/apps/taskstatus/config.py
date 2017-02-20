@@ -54,7 +54,10 @@ def _get_status_weights(entity_type):
                           'rev':  101,
                           'apr':  102,
                           'wish': 102,
-                          'fin':  103})
+                          'fin':  103,
+                          'NONE': 113,
+                          'WORK': 114,
+                          'DONE': 115})
 	return statusWeights
 
 def shorten_seqname(seq):

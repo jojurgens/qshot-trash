@@ -53,15 +53,15 @@ class StatusGrid(Controller):
 				task_columns.TaskStepColumn3(editable=False,  nicename='Step',   width=70),
 				task_columns.TaskStatusColumn(editable=False, nicename='Status', width=110),
 				##{'name': 'Step',   'datatype': 'str', 'width': 120},
-				{'name': 'Percent frames\nof Movie',    'code': 'percent_frames', 'datatype': 'int',  'width': 100,  'delegate': 'ProgressBar'},
-				{'name': 'Week\n6',                     'code': 'week_6',         'datatype': 'str',  'width':  40,  'align': 'right'},
-				{'name': 'Week\n7',                     'code': 'week_7',         'datatype': 'str',  'width':  40,  'align': 'right'},
+				{'name': 'Percent frames',              'code': 'percent_frames', 'datatype': 'int',  'width': 100,  'delegate': 'ProgressBar'},
+				##{'name': 'Week\n6',                     'code': 'week_6',         'datatype': 'str',  'width':  40,  'align': 'right'},
+				##{'name': 'Week\n7',                     'code': 'week_7',         'datatype': 'str',  'width':  40,  'align': 'right'},
 				{'name': 'Percent Shots',               'code': 'percent_shots',  'datatype': 'str',  'width': 100,  'delegate': 'ProgressBar', 'hidden': True},
 
-				{'name': 'Bid Days\nBETA',              'code': 'bid_days',       'datatype': 'float','width':  40},
-				{'name': 'Days Adjust\nBETA',           'code': 'days_adjust',    'datatype': 'float','width':  40},
-				{'name': 'Worked\nBETA',                'code': 'worked',         'datatype': 'float','width':  40},
-				{'name': 'Too Much\nBETA',              'code': 'too_much',       'datatype': 'float','width':  40},
+				##{'name': 'Bid Days\nBETA',              'code': 'bid_days',       'datatype': 'float','width':  40},
+				##{'name': 'Days Adjust\nBETA',           'code': 'days_adjust',    'datatype': 'float','width':  40},
+				##{'name': 'Worked\nBETA',                'code': 'worked',         'datatype': 'float','width':  40},
+				##{'name': 'Too Much\nBETA',              'code': 'too_much',       'datatype': 'float','width':  40},
 
 				{'name': 'Shots',                       'code': 'entities',       'datatype': 'int',  'width':  40},
 				{'name': 'Frames',                                                'datatype': 'int',  'width':  46},
@@ -74,18 +74,6 @@ class StatusGrid(Controller):
 			]
 		else:
 			raise NotImplementedError('Asset')
-			##columns = [
-			##	{'name':' ', 'datatype': 'str',   'width':20, 'groupHack': True},
-			##	task_columns.TaskStepColumn3(editable=False, width=70),
-			##	task_columns.TaskStatusColumn(editable=False, width=110),
-			##	{'name': 'Percent',                           'datatype': 'int', 'width': 100, 'delegate': 'ProgressBar'},
-			##	{'name': 'Assets',     'code': 'entities',    'datatype': 'int', 'width': 40},
-			##	{'name': 'Asset Ids',  'code': 'entity_ids',  'datatype': 'str', 'hidden': True},
-			##	{'name': 'Types',                             'datatype': 'str', 'width': 80},
-			##	{'name': 'entity_type',                       'datatype': 'str', 'width': 80, 'private': True, 'hidden':True},
-			##	{'name': 'id',                               'datatype': 'str', 'hidden': True, 'priate': True},
-			##	#{'name': 'Sequences','datatype': 'str', 'width': 80},
-			##]
 
 		for c in columns:
 			if 'code' not in c:
