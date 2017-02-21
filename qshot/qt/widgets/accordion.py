@@ -37,6 +37,7 @@ import qshot
 from qshot.qt.qthelpers import makeColor, makeBrush
 import qshot.configg.gui as config_gui
 import qshot.icons2 as qicons
+import qshot.configg.colors.dark_stylesheet as dark_stylesheet
 WHITE = config_gui.SCHEME=='light'
 from qshot.configg.gui import look, layoutPrefs
 COLORS = look['colors']['accordion']
@@ -544,9 +545,10 @@ class AccordionWidget( QScrollArea ):
 
 		self.setWidget( widget )
 
-		import qshot.configg.colors.dark_stylesheet as dark_stylesheet
-		self.setVerticalScrollBar(dark_stylesheet.ScrollBar(self))
-		self.setHorizontalScrollBar(dark_stylesheet.ScrollBar(self))
+		import qshot.configg.gui
+		if not WHITE:
+			self.setVerticalScrollBar(dark_stylesheet.ScrollBar(self))
+			self.setHorizontalScrollBar(dark_stylesheet.ScrollBar(self))
 
 	def addItem(self, code, title, widget, collapsed = False ):
 		self.setUpdatesEnabled(False)

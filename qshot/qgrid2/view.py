@@ -832,7 +832,7 @@ class _ViewBase(_DragDropMixin):
 		self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT = []
 		self._wheelEventHappened = None
 		if qshotConfig.SHOW_GRID_FOCUS:
-			self.setStyleSheet('{noFocus}{header}'.format(**self._styleSheets))
+			self.setSty2leSheet('{noFocus}{header}'.format(**self._styleSheets))
 
 		self.setMouseTracking(True)
 		self.setAcceptDrops(gridConfig['acceptDropXXX'])
@@ -849,9 +849,9 @@ class _ViewBase(_DragDropMixin):
 		self.setContextMenuPolicy(Qt.CustomContextMenu)
 		self.customContextMenuRequested.connect(self.contextMenu)
 
-		if not qshot.SCHEME=='light':
-			colorScheme = qshot.qt.darkscheme.DarkScheme(lazy=True)
-			colorScheme.applyViewScheme(self)
+##		if not qshot.SCHEME=='light':
+##			colorScheme = qshot.qt.darkscheme.DarkScheme(lazy=True)
+##			colorScheme.applyViewScheme(self)
 
 	def focusInEvent(self, event):
 		if qshotConfig.SHOW_GRID_FOCUS or 'qshot-dev' in __file__:

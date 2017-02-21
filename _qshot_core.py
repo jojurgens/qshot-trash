@@ -368,6 +368,9 @@ class Application(object):
 		return QtGui.QApplication.instance() or QtGui.QApplication([])
 
 	def apply_dark_scheme(self, plastique=True):
+		import qshot.configg.gui
+		if qshot.configg.gui.SCHEME == 'light':
+			return
 		if MAYA:
 			return
 		import qshot
@@ -378,12 +381,17 @@ class Application(object):
 			self.qapplication().setStyle('Plastique')
 
 	def set_widget_stylesheet(self, name, widget, *args, **kwargs):
+		import qshot.configg.gui
+		if qshot.configg.gui.SCHEME == 'light':
+			import qshot.configg.colors.light_stylesheet as stylesheet
+		else:
+			import qshot.configg.colors.dark_stylesheet as stylesheet
 		import weakref
 		self._styled_widgets.setdefault(name, {})
 		if str(widget) not in self._styled_widgets[name]:
 			self._styled_widgets[name][str(widget)] = [weakref.proxy(widget), None]
-		import qshot.configg.colors.dark_stylesheet as css
-		style = getattr(css, name)
+
+		style = getattr(stylesheet, name, None)
 		if not style:
 			warnings.warn('No stylesheet named %s exists' % name)
 		else:

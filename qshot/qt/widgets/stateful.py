@@ -7,7 +7,12 @@ import sys, time
 import qshot
 from qshot.qt import QtCore, QtGui
 import qshot.config as CONFIG
-from qshot.configg.gui import look
+from qshot.configg.gui import look, SCHEME
+if SCHEME=='light':
+	import qshot.configg.colors.light_stylesheet as stylesheet
+else:
+	import qshot.configg.colors.dark_stylesheet as stylesheet
+
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
@@ -164,9 +169,8 @@ if 1:#not QtGui.qt5:
 			super(StatefulScrollArea, self).__init__(parent)
 			_statefulWidget_init(self, parent, _WIDGETNAMEX, config_page)
 
-			import qshot.configg.colors.dark_stylesheet as dark_stylesheet
-			self.setVerticalScrollBar(dark_stylesheet.ScrollBar(self))
-			self.setHorizontalScrollBar(dark_stylesheet.ScrollBar(self))
+			self.setVerticalScrollBar(stylesheet.ScrollBar(self))
+			self.setHorizontalScrollBar(stylesheet.ScrollBar(self))
 
 		def showEvent(self, event):
 			self.__debug('SHOWEVENT '+str(self))

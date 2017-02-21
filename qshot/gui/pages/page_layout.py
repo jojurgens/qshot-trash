@@ -8,7 +8,6 @@ from qshot.qt import Qt, QtGui, QtCore
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
-import qshot.configg.colors.dark_stylesheet as dark_stylesheet
 import qshot.qt.widgets.stateful as stfl
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2

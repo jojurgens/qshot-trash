@@ -20,22 +20,10 @@ if DARKEST:
 _COLORS = {
     'base': _BASE,
     'window': _WINDOW,
-    'text': 220,
-    'gridRowLight': (_WINDOW,  _WINDOW,  _WINDOW),
-    'gridRowDark':  (_WINDOW-5,_WINDOW-5,_WINDOW-5),
-    'gridRowLines': (_WINDOW-8,_WINDOW-8,_WINDOW-8),
+    'text': 220
     #'viewBackground': _BASE,
     #'groupHeader': (_BASE, _BASE, _BASE+5)
 }
-
-##if DARKEST:
-##	_COLORS.update({
-##	    'base': 40,
-##	    'window': 55,
-##	    'gridRowLight':(55,55,55),
-##	    'gridRowDark': (50,50,50),
-##	    'gridRowLines': (48,48,48)
-##	})
 
 _COLORS['text'] = 220
 
@@ -96,9 +84,9 @@ look = sdict(**{
 
         'grid': {
             # colors must be tuples or string - if it's just a single int, Qt named colors will be used
-            'gridLines':   _COLORS['gridRowLines'],
-	        'rowLight':    _COLORS['gridRowLight'],
-	        'rowDark':     _COLORS['gridRowDark'],
+            'gridLines':   (_WINDOW-8,_WINDOW-8,_WINDOW-8),
+	        'rowLight':    (_WINDOW,  _WINDOW,  _WINDOW),
+	        'rowDark':     (_WINDOW-5,_WINDOW-5,_WINDOW-5),
 
             'text':        (_COLORS['text'], _COLORS['text'], _COLORS['text']),
 	        'rowSelected': (1,1,1),

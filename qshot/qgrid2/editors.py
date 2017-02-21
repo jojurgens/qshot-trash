@@ -5,7 +5,9 @@ Todo: Complete rewrite (none-GPL)
 """
 
 from qshot.qt import QtCore, QtGui, Qt
-from qshot.configg.colors.dark_stylesheet import DARK_SCROLLBAR_MINIMAL
+import qshot.configg.gui
+if qshot.configg.gui.SCHEME != 'light':
+	from qshot.configg.colors.dark_stylesheet import DARK_SCROLLBAR_MINIMAL
 
 
 ##def set_background_color_palette(widget, background_color):
@@ -158,7 +160,8 @@ class PlainTextEditor(QtGui.QPlainTextEdit):#, AbstractCustomEditor):
 		else:
 			self.textChanged.connect(self._onTextChanged)
 		self.resize(222,222) # huh?
-		self.setStyleSheet(DARK_SCROLLBAR_MINIMAL)
+		if qshot.configg.gui.SCHEME != 'light':
+			self.setStyleSheet(DARK_SCROLLBAR_MINIMAL)
 
 	def _onTextChanged(self, *x):
 		self._editing = True
