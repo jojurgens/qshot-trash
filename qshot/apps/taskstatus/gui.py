@@ -8,6 +8,7 @@ if __name__=='__main__':
 
 GROUPING = True
 SHOW_TEXT = False
+QSHOT_3 = qshot.__version__.startswith('3')
 
 import qshot
 from qshot import Path
@@ -20,7 +21,7 @@ import qshot.lib.debug as debug
 import qshot.apps.taskstatus.shot_status as shot_status
 import qshot.apps.taskstatus.config as tsconfig
 
-if qshot.__version__.startswith('3'):
+if QSHOT_3:
 	from qshot.qgrid2.controller import Controller
 else:
 	from qshot.qgrid.controller import Controller
@@ -39,9 +40,10 @@ class StatusGrid(Controller):
 			self, parent,
 			name = 'TaskStatus2',
 			app_id = app_id,
-			data = self._gridData,
+			#data = self._gridData,
 			columnConfig = self.columns()
 		)
+		self.refresh(self._sourceData)
 
 	def columns(self):
 		if self._entity_type=='Shot':
@@ -51,15 +53,15 @@ class StatusGrid(Controller):
 				task_columns.TaskStepColumn3(editable=False,  nicename='Step',   width=70),
 				task_columns.TaskStatusColumn(editable=False, nicename='Status', width=110),
 				##{'name': 'Step',   'datatype': 'str', 'width': 120},
-				{'name': 'Percent frames\nof Movie',    'code': 'percent_frames', 'datatype': 'int',  'width': 100,  'delegate': 'ProgressBar'},
-				{'name': 'Week\n6',                     'code': 'week_6',         'datatype': 'str',  'width':  40,  'align': 'right'},
-				{'name': 'Week\n7',                     'code': 'week_7',         'datatype': 'str',  'width':  40,  'align': 'right'},
+				{'name': 'Percent frames',              'code': 'percent_frames', 'datatype': 'int',  'width': 100,  'delegate': 'ProgressBar'},
+				##{'name': 'Week\n6',                     'code': 'week_6',         'datatype': 'str',  'width':  40,  'align': 'right'},
+				##{'name': 'Week\n7',                     'code': 'week_7',         'datatype': 'str',  'width':  40,  'align': 'right'},
 				{'name': 'Percent Shots',               'code': 'percent_shots',  'datatype': 'str',  'width': 100,  'delegate': 'ProgressBar', 'hidden': True},
 
-				{'name': 'Bid Days\nBETA',              'code': 'bid_days',       'datatype': 'float','width':  40},
-				{'name': 'Days Adjust\nBETA',           'code': 'days_adjust',    'datatype': 'float','width':  40},
-				{'name': 'Worked\nBETA',                'code': 'worked',         'datatype': 'float','width':  40},
-				{'name': 'Too Much\nBETA',              'code': 'too_much',       'datatype': 'float','width':  40},
+				##{'name': 'Bid Days\nBETA',              'code': 'bid_days',       'datatype': 'float','width':  40},
+				##{'name': 'Days Adjust\nBETA',           'code': 'days_adjust',    'datatype': 'float','width':  40},
+				##{'name': 'Worked\nBETA',                'code': 'worked',         'datatype': 'float','width':  40},
+				##{'name': 'Too Much\nBETA',              'code': 'too_much',       'datatype': 'float','width':  40},
 
 				{'name': 'Shots',                       'code': 'entities',       'datatype': 'int',  'width':  40},
 				{'name': 'Frames',                                                'datatype': 'int',  'width':  46},
@@ -72,18 +74,6 @@ class StatusGrid(Controller):
 			]
 		else:
 			raise NotImplementedError('Asset')
-			##columns = [
-			##	{'name':' ', 'datatype': 'str',   'width':20, 'groupHack': True},
-			##	task_columns.TaskStepColumn3(editable=False, width=70),
-			##	task_columns.TaskStatusColumn(editable=False, width=110),
-			##	{'name': 'Percent',                           'datatype': 'int', 'width': 100, 'delegate': 'ProgressBar'},
-			##	{'name': 'Assets',     'code': 'entities',    'datatype': 'int', 'width': 40},
-			##	{'name': 'Asset Ids',  'code': 'entity_ids',  'datatype': 'str', 'hidden': True},
-			##	{'name': 'Types',                             'datatype': 'str', 'width': 80},
-			##	{'name': 'entity_type',                       'datatype': 'str', 'width': 80, 'private': True, 'hidden':True},
-			##	{'name': 'id',                               'datatype': 'str', 'hidden': True, 'priate': True},
-			##	#{'name': 'Sequences','datatype': 'str', 'width': 80},
-			##]
 
 		for c in columns:
 			if 'code' not in c:
@@ -159,10 +149,11 @@ class ToolBar(QtGui.QWidget):
 		self._buildSnapShotCombo()
 		self.toolBarLayout.addLayout(self.snapShotLayout)
 
-		wingButton = debug.build_wing_button(self)
-		reloadButton = debug.build_reload_button(self)
-		self.toolBarLayout.addWidget(wingButton)
-		self.toolBarLayout.addWidget(reloadButton)
+		if 1:
+			wingButton = debug.build_wing_button(self)
+			reloadButton = debug.build_reload_button(self)
+			self.toolBarLayout.addWidget(wingButton)
+			self.toolBarLayout.addWidget(reloadButton)
 
 		_addSpacer(self.toolBarLayout)
 		if entity_type == 'Asset':
@@ -184,18 +175,14 @@ class ToolBar(QtGui.QWidget):
 		self.snapshotCombo = QtGui.QComboBox(self)
 		self.snapshotCombo.addItem('')
 		for i, name in enumerate([
-		             'Week 6 - 2017-02-12',
-		             'Week 5 - 2017-02-05',
-		             'Week 4 - 2017-01-29',
-		             'Week 3 - 2017-01-22',
-		             'Week 2 - 2017-01-15',
-		             'Week 1 - 2017-01-08',
-		             'Week 0 - 2017-01-01']):
+		             '2017-02-14']):
 			#self.snapshotCombo.addItem('Week %i - %s' % (i,name[14:]))
 			self.snapshotCombo.addItem(name)
 		self.snapShotLayout.addWidget(self.snapShotLabel)
 		self.snapShotLayout.addWidget(self.snapshotCombo)
 		self.snapshotCombo.currentIndexChanged.connect(self.setSnapShot)
+		#self.snapShotLabel.hide()
+		#self.snapshotCombo.hide()
 		return self.snapShotLayout
 
 
@@ -290,8 +277,9 @@ class StatusWidget(QtGui.QWidget):
 
 	def getData(self, snapshot='', forceRefresh=False):
 		if snapshot:
-			cache = (r'C:\qvisten_pipeline\qshot-dev\qshot\apps\taskstatus'
-			         r'\taskstatus_snapshots\%s.pcl') % snapshot
+			from qshot.apps.taskstatus.shot_status import _DictOfThings
+			cache = ('N:/elias/.config/database_snapshots'
+			         '/taskstatus_qshot4_%s.pcl') % snapshot
 			cache = Path(cache).read(pickle=True)
 			return cache
 		else:
@@ -364,11 +352,7 @@ class StatusWidget(QtGui.QWidget):
 		self.initSlots()
 
 	def _buildGrid(self):
-
-		self.grid = StatusGrid(self,
-				               self.data,
-				               self._entity_type,
-				               self._projectname,
+		self.grid = StatusGrid(self, self.data, self._entity_type, self._projectname,
 				               ('StatusWidget', '%s/%s' % (self._entity_type, self._projectname)))
 		self._setDefaultGrouping()
 
@@ -377,12 +361,14 @@ class StatusWidget(QtGui.QWidget):
 		if GROUPING:
 			self.grid.setGroupingNEW('step', caller='StatusWidget')
 			for index in self.grid.VIEW.getIndexes():
-				text = index.internalPointer().itemData[0]['value'].lower()
-				#try:
-				if 'light' not in text and 'render' not in text:
-					self.grid.VIEW.collapse(index)
-				#except:
-				#	pass
+				if QSHOT_3:
+					item = index.internalPointer()
+					if '-light' not in item.groupKey and '-render' not in item.groupKey:
+						self.grid.VIEW.collapse(index)
+				else:
+					text = index.internalPointer().itemData[0]['value'].lower()
+					if 'light' not in text and 'render' not in text:
+						self.grid.VIEW.collapse(index)
 
 
 	def _build_assume_length(self, x):
@@ -639,7 +625,7 @@ class StatusWindow(MainWindow):
 	def addSolanWeeklyOutput(self):
 		import qshot.apps.sm_schedule.weekly_output.weekly_output_gui as weekly_output
 		self.solanWeekly = weekly_output.WeeklyOutputWidget(self.tabWidget)
-		self.tabs.append([' Hakke Output ', 'Weekly', 'hakkebakke', self.solanWeekly])
+		self.tabs.append([' Solan Output ', 'Weekly', 'hakkebakke', self.solanWeekly])
 		self.tabWidget.addTab(self.solanWeekly, 'Hakke Output')
 
 
@@ -717,8 +703,8 @@ def main(parent=None, show=False):
 if __name__=='__main__':
 	window = main()
 	import qshot.qt.darkscheme as scheme
-	darkScheme = scheme.DarkScheme(style='plastique')
-	darkScheme.applyStyle(window)
+	darkScheme = scheme.DarkScheme()
+	scheme.applyScheme(window)
 	if len(sys.argv)>1:
 		window.tabWidget.setCurrentWidget(window.solanWeekly)
 	window.show()

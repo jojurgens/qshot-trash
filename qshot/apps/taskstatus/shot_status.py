@@ -90,6 +90,7 @@ class ShotStatus(object):
 
 		self._make_step_status_dict(self._tasks_by_entity_id)
 		self._do_calculations()
+		self._do_combination_statuses()
 
 		self.total_entity_count = len(self._query.entities)
 
@@ -264,6 +265,53 @@ class ShotStatus(object):
 				STEP['step_days_adjust']    += STATUS['status_days_adjust']
 				STEP['step_frames2']        += STATUS['status_frames']
 				STEP['step_entity_ids']     += STATUS['status_entity_ids']
+
+
+	summary_statuses = {
+	    'NONE': ['wtg','rdy'],
+	    'WORK': ['ip','view','rej','tchk','tfix','hld'],
+	    'DONE': ['rev','apr','fin','wish']
+	}
+	def _do_combination_statuses(self):
+##		def sum_statusdata(what, tasks_by_status):
+##			statuses = self.summary_statuses[what]
+##			sum_entry = self._make_dict('status')
+##			for status in ('rev','apr','fin','wish'):
+##				if status in tasks_by_status:
+##					entry = tasks_by_status[status]
+##					for k in ('bid_days', 'days_adjust', 'worked', 'entity_count', 'frames'):
+##						sum_entry['status_'+k] += entry['status_'+k]
+##					for k in ('_status_seqnames', '_status_shots',
+##				              'status_entity_ids', 'status_seqnames_short'):
+##						sum_entry[k].extend(entry[k])
+##			for k in ('_status_seqnames', 'status_seqnames_short'): # 'status_entity_ids',  shouldnt be necessary, but do it later for testing
+##				sum_entry[k] = sorted(set(sum_entry[k]))
+##			assert len(sum_entry['status_entity_ids']) == len(set(sum_entry['status_entity_ids']))
+##			return sum_entry
+
+		for _step, STEP in self.tasks_by_step.items():
+			for what in self.summary_statuses.keys():
+				statuses = self.summary_statuses[what]
+				sum_entry = self._make_dict('status')
+				for status in self.summary_statuses[what]:
+					if status in STEP['tasks_by_status']:
+						entry = STEP['tasks_by_status'][status]
+						for k in ('bid_days', 'days_adjust', 'worked', 'entity_count', 'frames'):
+							sum_entry['status_'+k] += entry['status_'+k]
+						for k in ('_status_seqnames', '_status_shots',
+							      'status_entity_ids', 'status_seqnames_short'):
+							sum_entry[k].extend(entry[k])
+				for k in ('_status_seqnames', 'status_seqnames_short'): # 'status_entity_ids',  shouldnt be necessary, but do it later for testing
+					sum_entry[k] = sorted(set(sum_entry[k]))
+				assert len(sum_entry['status_entity_ids']) == len(set(sum_entry['status_entity_ids']))
+				STEP['tasks_by_status'][what] = sum_entry
+##				#STEP['tasks_by_status'][what] = sum_statusdata(what, STEP['tasks_by_status'])
+##			#done = STEP['tasks_by_status']['DONE'] = \
+##			#    sum_statusdata(STEP['tasks_by_status'], ['rev','apr','fin','wish'])
+##
+##		##ssert len(work['status_entity_ids']) == len(set(work['status_entity_ids']))
+##		##ssert len(done['status_entity_ids']) == len(set(done['status_entity_ids']))
+##		##work[k]['_status_shots'] = dict((x['id'],x) for x in work[k]['_status_shots']
 
 
 	def _set_status_numbers_per_seq(self, status_entry):
