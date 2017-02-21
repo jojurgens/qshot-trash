@@ -149,7 +149,7 @@ class ToolBar(QtGui.QWidget):
 		self._buildSnapShotCombo()
 		self.toolBarLayout.addLayout(self.snapShotLayout)
 
-		if 0:
+		if 1:
 			wingButton = debug.build_wing_button(self)
 			reloadButton = debug.build_reload_button(self)
 			self.toolBarLayout.addWidget(wingButton)
@@ -175,20 +175,14 @@ class ToolBar(QtGui.QWidget):
 		self.snapshotCombo = QtGui.QComboBox(self)
 		self.snapshotCombo.addItem('')
 		for i, name in enumerate([
-		             'Week 6 - 2017-02-12',
-		             'Week 5 - 2017-02-05',
-		             'Week 4 - 2017-01-29',
-		             'Week 3 - 2017-01-22',
-		             'Week 2 - 2017-01-15',
-		             'Week 1 - 2017-01-08',
-		             'Week 0 - 2017-01-01']):
+		             '2017-02-14']):
 			#self.snapshotCombo.addItem('Week %i - %s' % (i,name[14:]))
 			self.snapshotCombo.addItem(name)
 		self.snapShotLayout.addWidget(self.snapShotLabel)
 		self.snapShotLayout.addWidget(self.snapshotCombo)
 		self.snapshotCombo.currentIndexChanged.connect(self.setSnapShot)
-		self.snapShotLabel.hide()
-		self.snapshotCombo.hide()
+		#self.snapShotLabel.hide()
+		#self.snapshotCombo.hide()
 		return self.snapShotLayout
 
 
@@ -283,8 +277,9 @@ class StatusWidget(QtGui.QWidget):
 
 	def getData(self, snapshot='', forceRefresh=False):
 		if snapshot:
-			cache = (r'C:\qvisten_pipeline\qshot-dev\qshot\apps\taskstatus'
-			         r'\taskstatus_snapshots\%s.pcl') % snapshot
+			from qshot.apps.taskstatus.shot_status import _DictOfThings
+			cache = ('N:/elias/.config/database_snapshots'
+			         '/taskstatus_qshot4_%s.pcl') % snapshot
 			cache = Path(cache).read(pickle=True)
 			return cache
 		else:
