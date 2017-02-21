@@ -1,4 +1,4 @@
-__version__ = '2.6.4e'
+__version__ = '2.6.6i'
 
 import os, sys, time
 # ------------------------------------------------------------------------------
@@ -17,7 +17,7 @@ import qshot.icons2 as qicons
 import qshot.apps.qtray.launcher as launcher
 #-------------------------------------------------------------------------------
 
-_VERSION_THREAD_SLEEP = 1
+_VERSION_THREAD_SLEEP = 60
 
 class Menu(object):
 	def loadGui(self):
