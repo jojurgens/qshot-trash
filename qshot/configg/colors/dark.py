@@ -82,7 +82,7 @@ look = sdict(**{
         'viewBackground': 47,# QTreeView, the part with no rows
         'viewButtonText': (222,1,1),# not in use
 
-        'grid': {
+        'gridDEPRE': {
             # colors must be tuples or string - if it's just a single int, Qt named colors will be used
             'gridLines':   (_WINDOW-8,_WINDOW-8,_WINDOW-8),
 	        'rowLight':    (_WINDOW,  _WINDOW,  _WINDOW),
@@ -260,7 +260,7 @@ look = sdict(**{
     },
 })
 if DARKEST:
-		look['colors']['grid'].update({
+		look['colors']['gridDEPRE'].update({
 		# colors must be tuples or string - if it's just a single int, Qt named colors will be used
 ##		'gridLines':   _COLORS['gridRowLines'],
 ##		'rowLight':    _COLORS['gridRowLight'],
@@ -280,23 +280,23 @@ if DARKEST:
 
 PRETTY_BLUE = 4
 if PRETTY_BLUE==1:
-	look['colors']['grid']['rowSelected'] = (68,121,186)
+	look['colors']['gridDEPRE']['rowSelected'] = (68,121,186)
 elif PRETTY_BLUE==2:
-	look['colors']['grid']['rowSelected'] = (76,128,191)
+	look['colors']['gridDEPRE']['rowSelected'] = (76,128,191)
 elif PRETTY_BLUE==3:
-	look['colors']['grid']['rowSelected'] = '#39669d'# rgb(57,102,157)
+	look['colors']['gridDEPRE']['rowSelected'] = '#39669d'# rgb(57,102,157)
 elif PRETTY_BLUE==4:
-	look['colors']['grid']['rowSelected'] = '#394a68'# (52,74,104) # steven's color
+	look['colors']['gridDEPRE']['rowSelected'] = '#394a68'# (52,74,104) # steven's color
 elif PRETTY_BLUE==25:
-	look['colors']['grid']['rowSelected'] = '#395984' # middle between 3 and 4
+	look['colors']['gridDEPRE']['rowSelected'] = '#395984' # middle between 3 and 4
 elif PRETTY_BLUE==5:
-	look['colors']['grid']['rowSelected'] = '#376196' # middle between 3 and 4
+	look['colors']['gridDEPRE']['rowSelected'] = '#376196' # middle between 3 and 4
 
 
 def _copy_look_dict():
 	lookcopy = look.copy()
 	lookcopy['colors'] = look['colors'].copy()
-	lookcopy['colors']['grid'] = look['colors']['grid'].copy()
+	lookcopy['colors']['gridDEPRE'] = look['colors']['gridDEPRE'].copy()
 	lookcopy['colors']['accordion'] = look['colors']['accordion'].copy()
 	return lookcopy
 
@@ -357,9 +357,11 @@ def default_stylesheet(darkstyle=DARKSTYLE, reload_css=False):
 		                       .replace('[SCROLLBAR_HANDLE]', css_color(c.button))\
 		                       .replace('[WINDOW]',           window)\
 				               .replace('[QHEADER_BGCOLOR]',  css_color(c.button))\
+		                       .replace('[QHEADER_SECTION_HOVER]',   css_color(c.button-10))\
 				               .replace('[QHEADER_COLOR]',    css_color(c.button))\
 				               .replace('[QHEADER_TEXTCOLOR]',css_color(c.text))\
-		                       .replace('[DARK_TAB_LINE]',   dark_tab_line)
+		                       .replace('[DARK_TAB_LINE]',   dark_tab_line)\
+		                       .replace('[QHEADER_SECTION_BORDER]',   '#282828')
 		#stylesheet += 'QWidget { background-color: rgb(55,55,55);}'
 		return stylesheet
 	else:

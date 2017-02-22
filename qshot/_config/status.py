@@ -425,12 +425,11 @@ def _map_statuslist(status_list, step='', unique=False):
 
 	return status_list
 
-
-import qshot.configg.colors.dark as _scheme
-STATUS_COLORS = _scheme.look['colors']['task_status']
+from qshot.config2.gui import colors
+STATUS_COLORS = colors.task_status
 
 def get_status_color(status, projectname=''):
-	c = STATUS_COLORS
+	c = colors.task_status
 	show_apr_as_fin = projectname != 'solan2'
 
 	if status in ('hld','paused'):

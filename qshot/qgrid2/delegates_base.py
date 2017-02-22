@@ -28,6 +28,7 @@ import qshot._timing
 _LOGNAME = loggers.get_logname(__file__)
 
 import qshot.configg.gui as config_gui
+import qshot.config2.gui as confgui
 
 DISABLE_SHIT = False
 TIMING = {#'getColorPissPerColumn': {},
@@ -126,33 +127,30 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		except Exception as err:
 			print 'GridDelegate.aboutToBeDestroyed() -', err
 
-	gridColors2016 = {'colors_updated_by_gui': False,
-		              'gridLines': (47, 47, 47),
-		              'groupRowBackground': (33, 33, 33),
-		              'groupRowLine': (72, 100, 178),
-		              'hoverCells': (62, 76, 52),
-		              'light:rowHover': (255, 251, 209),
-		              'light:rowSelected': (218, 234, 254),
-		              'note:rowDark': (218, 234, 254),
-		              'note:rowLight': (255, 251, 209),
-		              'rowDark':  (47, 47, 47),
-		              'rowLight': (53, 53, 53),
-		              'rowHover': (36, 50, 87),
-		              'rowSelected': '#394a68',
-		              'rowSelectedBlue': (1, 1, 1),
-		              'text': (220, 220, 220)}
+##	# man, i dont understand this at all. Are we taking delegate colors from here or from config
+##	gridColors2016 = {'colors_updated_by_gui': False,
+##		              'gridLines': (47, 47, 47),
+##		              'groupRowBackground': (33, 33, 33),
+##		              'groupRowLine': (72, 100, 178),
+##		              'hoverCells': (62, 76, 52),
+##		              'light:rowHover': (255, 251, 209),
+##		              'light:rowSelected': (218, 234, 254),
+##		              'note:rowDark': (218, 234, 254),
+##		              'note:rowLight': (255, 251, 209),
+##		              'rowDark':  (47, 47, 47),
+##		              'rowLight': (53, 53, 53),
+##		              'rowHover': (36, 50, 87),
+##		              'rowSelected': '#394a68',
+##		              'rowSelectedBlue': (1, 1, 1),
+##		              'text': (220, 220, 220)}
 
-	#gridColors2016 = {}
+	gridColors2016 = {'colors_updated_by_gui': False}
 	def cachedColors(self, color=''):
-		#if self.gridColors2016:
-		gridColors = self.gridColors2016
-		#else:
-		#	gridColors = config_gui.look['colors']['grid']
+		gridColors = confgui.colors.grid
 
 		#self.__class__._cachedColors = {}
 		if not self._cachedColors or gridColors['colors_updated_by_gui']:
 			#reload(config_gui)
-			gridColors = config_gui.look['colors']['grid']
 			self.__class__._cachedColors.update({
 				'rowSelected':        Color2(gridColors['rowSelected']),
 				#'rowHover':          Color2(gridColors['rowHover']),

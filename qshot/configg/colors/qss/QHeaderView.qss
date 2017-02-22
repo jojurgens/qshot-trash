@@ -10,19 +10,19 @@ QHeaderView::section  {
     background-color: [QHEADER_BGCOLOR]; /*#3A3939*/
     color: [QHEADER_TEXTCOLOR];
     padding: 4px;
-    border: 1px solid #282828; /*#6c6c6c;*/
+    border: 1px solid [QHEADER_SECTION_BORDER]; /*#6c6c6c;*/
     border-top: 0px solid transparent; /*#6c6c6c;*/
     border-radius: 0px;
     text-align: center;
 }
 QHeaderView::section:hover  {
-    background-color: rgb(85,85,85);
+    background-color: [QHEADER_SECTION_HOVER];
 }
 
 QHeaderView::section::vertical::first, QHeaderView::section::vertical::only-one
 {
    /* border-top: 1px solid yellow;#6c6c6c;*/
-    border-left: 1px solid #282828;/*#6c6c6c;*/
+    border-left: 1px solid [QHEADER_SECTION_BORDER]; /*#282828;*/ /*#6c6c6c;*/
 }
 
 QHeaderView::section::vertical
@@ -32,7 +32,7 @@ QHeaderView::section::vertical
 
 QHeaderView::section::horizontal::first, QHeaderView::section::horizontal::only-one
 {
-    border-left: 1px solid #282828;/*#6c6c6c;*/
+    border-left: 1px solid [QHEADER_SECTION_BORDER]; /*#282828;*/ /*#6c6c6c;*/
 }
 
 QHeaderView::section::horizontal

@@ -1,5 +1,5 @@
 from qshot.qt import QtGui
-from qshot.configg.gui import look, css_color
+from qshot.configg.gui import look, css_color, SCHEME
 colors = look['colors']
 
 from qshot import Path
@@ -14,6 +14,9 @@ DARK_TABS      = (qss / 'QTabWidget.qss').read()
 SHOTGUN        = ''#(qss / 'shotgun.qss').read()
 QSPLITTER      = '' # trash.qss > pyqt5 ugly qsplitter
 
+if SCHEME=='light':# haha, i suck
+	DARK_COMBO = (qss / 'QComboBox_light.qss').read()
+
 
 class ScrollBar(QtGui.QScrollBar):
 	def sliderChange(self, *x):
@@ -25,6 +28,7 @@ class ScrollBar(QtGui.QScrollBar):
 			style = DARK_SCROLLBAR#.replace('background-color: rgb(78,78,78);/*dritten*/',
 			#                               'background-color: rgb(78,78,78);/*dritten*/')
 		self.setStyleSheet(style)
+
 
 APPLICATION_STYLESHEET = """
          QStatusBar::item {

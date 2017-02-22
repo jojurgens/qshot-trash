@@ -1,4 +1,4 @@
-SCHEME = 'light'
+SCHEME = 'dark'
 
 if SCHEME=='light':
 	import _scheme_light.colors_light as colors

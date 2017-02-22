@@ -48,7 +48,7 @@ import qshot.configg.gui
 colorConfig = qshot.configg.gui.look['colors']['taskSummary']['gridBackground']
 PAINT_DATES = True
 PAINT_DAYS_REMAINING = True
-PAINT_EMPTY = True
+PAINT_EMPTY = False
 
 
 ##import qshot.icons2 as qicons

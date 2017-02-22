@@ -1,26 +1,13 @@
 from qshot.configg.colors.dark import *
 from qshot.configg.colors.dark import _NOISY, _no_chrome_combo
 import qshot.configg.colors.dark as dark
+from qshot.config2._scheme_light.colors_light import *
+from qshot.config2._scheme_light.colors_light import _COLORS, _BASE, _WINDOW
 
-_BASE = 255
-_WINDOW = 255
 
-if DARKEST:
-	_BASE = 45
-	_WINDOW = 55
-
-_COLORS = {
-    'base': _BASE,
-    'window': _WINDOW,
-    'text': 22,
-    'gridRowLight': (_WINDOW,  _WINDOW,  _WINDOW),
-    'gridRowDark':  (_WINDOW-5,_WINDOW-5,_WINDOW-5),
-    'gridRowLines': (_WINDOW-8,_WINDOW-8,_WINDOW-8),
-    #'viewBackground': _BASE,
-    #'groupHeader': (_BASE, _BASE, _BASE+5)
-}
-a,b = 245,240
+a,b = _BASE, _WINDOW
 TEXT = _COLORS['text']
+
 pikk = ({
             'header': '''
             background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1,
@@ -99,7 +86,7 @@ look = sdict(**{
         # different from Window as some styles require a different background
         # color for buttons.
         # eg
-        'button': 1, #eh
+        'button': _COLORS['button'],
 
         'text':         _COLORS['text'],
         'textNegative': [220,20][_COLORS['text']>150],
@@ -124,31 +111,31 @@ look = sdict(**{
         'viewBackground': 47,# QTreeView, the part with no rows
         'viewButtonText': (222,1,1),# not in use
 
-        'grid': {
-            # colors must be tuples or string - if it's just a single int, Qt named colors will be used
-            'gridLines':   (_WINDOW-8,_WINDOW-8,_WINDOW-8),
-	        'rowLight':    (_WINDOW,  _WINDOW,  _WINDOW),
-	        'rowDark':     (_WINDOW-5,_WINDOW-5,_WINDOW-5),
-
-            'text':        (_COLORS['text'], _COLORS['text'], _COLORS['text']),
-	        'rowSelected': (1,1,1),
-	        'rowSelectedBlue': (1,1,1),
-	        'rowHover':    (36,50,87),
-	        'hoverCells':  (62,76,52),
-
-            #'groupRowBackground': (35,40,45),
-            'groupRowBackground': (95,150,223),
-            'groupRowLine': (72,100,178), #(110,192,255),
-
-            'note:rowLight': (255,251,209),
-            'note:rowDark':  (218,234,254),
-
-            'light:rowHover': (255,251,209),
-            'light:rowSelected': (218,234,254),
-
-            # This is set by the interactive color editor gui, to force updating the delegates' cached colors:
-            'colors_updated_by_gui': False,
-	    },
+##        'grid': {
+##            # colors must be tuples or string - if it's just a single int, Qt named colors will be used
+##            'gridLines':   (_WINDOW-8,_WINDOW-8,_WINDOW-8),
+##	        'rowLight':    (_WINDOW,  _WINDOW,  _WINDOW),
+##	        'rowDark':     (_WINDOW-5,_WINDOW-5,_WINDOW-5),
+##
+##            'text':        (_COLORS['text'], _COLORS['text'], _COLORS['text']),
+##	        'rowSelected': (1,1,1),
+##	        'rowSelectedBlue': (1,1,1),
+##	        'rowHover':    (36,50,87),
+##	        'hoverCells':  (62,76,52),
+##
+##            #'groupRowBackground': (35,40,45),
+##            'groupRowBackground': (95,150,223),
+##            'groupRowLine': (72,100,178), #(110,192,255),
+##
+##            'note:rowLight': (255,251,209),
+##            'note:rowDark':  (218,234,254),
+##
+##            'light:rowHover': (255,251,209),
+##            'light:rowSelected': (218,234,254),
+##
+##            # This is set by the interactive color editor gui, to force updating the delegates' cached colors:
+##            'colors_updated_by_gui': False,
+##	    },
 
         'accordion':{
             'show_border':     _NOISY,
@@ -222,12 +209,12 @@ look = sdict(**{
                  color:orange;}''',
 
         'subheader_buttons': '''
-            QPushButton{color: rgb(180,180,180);
+            QPushButton{color: rgb(200,200,200);
                         background-color: transparent;
                         padding-bottom: 0px;
                         border-color: transparent;}
             QPushButton:hover{color:orange}
-            QPushButton:checked{color: rgb(230,230,230);
+            QPushButton:checked{color: rgb(250,250,250);
                         padding-bottom: 1px;
                         font-weight: bold}''',
 
@@ -301,35 +288,23 @@ look = sdict(**{
     },
 })
 
-look['colors'].update({
+##look['colors'].update({
+##    #'text': TEXT,
+##    'view_background': (1,222,1), # QTreeView, part with no rows
+##})
 
-    # Base (QPalette.Window): Used mostly as the background color for text
-    # entry widgets, but can also be used for other painting - such as the
-    # background of combobox drop down lists and toolbar handles.
-    'base': 250,
-    'window': 250,
-
-    # Button: The general button background color. This background can be
-    # different from Window as some styles require a different background
-    # color for buttons.
-    'button': 255,
-
-    'text': TEXT,
-    'view_background': ROW_LIGHT, # QTreeView, part with no rows
-})
-
-look['colors']['grid'].update({
-        'text':   (22,22,22),
-        'gridLines':   (200,200,200),
-        'rowDark':     (ROW_DARK,ROW_DARK,ROW_DARK),
-        'rowLight':    (ROW_LIGHT,ROW_LIGHT,ROW_LIGHT),
-        'rowSelected': (218,234,254),
-        'rowHover':    (255,251,209),
-        'hoverCells':  (255,1,1)
-    })
+##look['colors']['grid'].update({
+##        'text':   (22,22,22),
+##        'gridLines':   (200,200,200),
+##        'rowDark':     (ROW_DARK,ROW_DARK,ROW_DARK),
+##        'rowLight':    (ROW_LIGHT,ROW_LIGHT,ROW_LIGHT),
+##        'rowSelected': (218,234,254),
+##        'rowHover':    (255,251,209),
+##        'hoverCells':  (255,1,1)
+##    })
 
 look['colors']['accordion'].update({
-                'headerColor': (95,150,223),#(95,150,223),
+                'headerColor': (125,125,125),#(95,150,223),
                 'textColor': (240,240,240),
                 'highlightColor': (255,245,130), # (68, 121, 186))
                 'textColor_disabled': 150,
@@ -351,4 +326,24 @@ look['stylesheets']['header_menu'] = \
 ##                                               .replace('TEXT_SELECTED', '1,1,250')
 
 def default_stylesheet(*args, **kwargs):
-	pass
+	import dark_stylesheet  as css
+	reload(css)
+	import qshot.ui.icons_gui.gui_qrc
+	stylesheet = css.DARK_SCROLLBAR + css.DARK_COMBO + css.QHEADER
+
+	c = look.colors
+	c_base = c.base
+	base            = css_color(c_base)
+	button          = css_color(c.button)
+	dark_tab_line   = base
+	window          = css_color(c.window)
+	stylesheet = stylesheet.replace('[BASE]',             base)\
+                           .replace('[SCROLLBAR_HANDLE]', button)\
+                           .replace('[WINDOW]',           window)\
+                           .replace('[DARK_TAB_LINE]',    dark_tab_line)\
+                           .replace('[QHEADER_BGCOLOR]',  css_color(c.window-18))\
+                           .replace('[QHEADER_SECTION_HOVER]',   css_color(c.window-10))\
+                           .replace('[QHEADER_COLOR]',    button)\
+                           .replace('[QHEADER_TEXTCOLOR]',css_color(c.text))\
+                           .replace('[QHEADER_SECTION_BORDER]',   'rgb(188,188,188)')
+	return stylesheet

@@ -368,15 +368,18 @@ class Application(object):
 		return QtGui.QApplication.instance() or QtGui.QApplication([])
 
 	def apply_dark_scheme(self, plastique=True):
-		import qshot.configg.gui
-		if qshot.configg.gui.SCHEME == 'light':
-			return
 		if MAYA:
 			return
-		import qshot
-		#if not qshot.SCHEME=='light':
-		import qshot.qt.darkscheme as darkscheme
-		darkscheme.applyScheme(self.window)
+		import qshot.configg.gui
+		if qshot.configg.gui.SCHEME == 'light':
+			import qshot.configg.colors.light
+			stylesheet = qshot.configg.colors.light.default_stylesheet()
+			self.window.setStyleSheet(stylesheet)
+		else:
+			import qshot
+			#if not qshot.SCHEME=='light':
+			import qshot.qt.darkscheme as darkscheme
+			darkscheme.applyScheme(self.window)
 		if plastique:
 			self.qapplication().setStyle('Plastique')
 
