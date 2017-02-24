@@ -33,6 +33,7 @@ from qshot.qt.window import MainWindow
 import qshot.entities.task.page.task_columns as task_columns
 import qshot.lib.debug as debug
 import qshot.apps.taskstatus.shot_status as shot_status
+from qshot.apps.taskstatus.shot_status import _ListOfThings, _DictOfThings
 import qshot.apps.taskstatus.config as tsconfig
 
 if QSHOT_3:
@@ -269,6 +270,7 @@ class StatusWidget(QtGui.QWidget):
 		self._projectname = projectname
 		self._built = False
 		self._cachedData = None
+		self._reader = Reader(projectname)
 
 		self.DICT = self.__dict__
 
@@ -289,25 +291,28 @@ class StatusWidget(QtGui.QWidget):
 
 
 	def getData(self, snapshot='', forceRefresh=False):
-		if snapshot:
-			from qshot.apps.taskstatus.shot_status import _DictOfThings
-			cache = ('N:/elias/.config/database_snapshots'
-			         '/taskstatus_qshot4_%s.pcl') % snapshot
-			cache = Path(cache).read(pickle=True)
-			return cache
-		else:
-			if not self._cachedData or forceRefresh:
-				from qshot.apps.taskstatus.shot_status import ShotStatus
-				#
-				if hasattr(self, '_toolBar'):
-					ignore = [item.code for item in self._toolBar.ignore_combo.getCheckedData()]
-				else:
-					ignore = tsconfig.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
-				assume_length = None
-				data = shot_status.ShotStatus(self._projectname, ignore=ignore,
-					                    assume_length=assume_length)
-				self._cachedData = data
-			return self._cachedData
+		return self._reader.get_data(snapshot, forceRefresh,
+		                             ignore=self._toolBar.ignore_combo.getCheckedData())
+##		if snapshot:
+##			from qshot.apps.taskstatus.shot_status import _DictOfThings
+##			cache = ('N:/elias/.config/database_snapshots'
+##			         '/taskstatus_qshot4_%s.pcl') % snapshot
+##			import cPickle
+##			with open(cache, 'r') as f:
+##				cache = cPickle.load(f)
+##		else:
+##			if not self._cachedData or forceRefresh:
+##				from qshot.apps.taskstatus.shot_status import ShotStatus
+##				#
+##				if hasattr(self, '_toolBar'):
+##					ignore = [item.code for item in self._toolBar.ignore_combo.getCheckedData()]
+##				else:
+##					ignore = tsconfig.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
+##				assume_length = None
+##				data = shot_status.ShotStatus(self._projectname, ignore=ignore,
+##					                    assume_length=assume_length)
+##				self._cachedData = data
+##			return self._cachedData
 
 
 	def setupUi(self, *x):
@@ -687,6 +692,34 @@ class StatusWindow(MainWindow):
 	def _buildCurrentTab(self):
 		self
 
+
+
+class Reader(object):
+	def __init__(self, projectname):
+		self._cachedData = None
+		self._projectname = projectname
+
+	def get_data(self, snapshot, forceRefresh=False, ignore=None):
+		if snapshot:
+			from qshot.apps.taskstatus.shot_status import _DictOfThings
+			cache = ('N:/elias/.config/database_snapshots'
+			         '/taskstatus_qshot4_%s.pcl') % snapshot
+			import cPickle
+			with open(cache, 'r') as f:
+				cache = cPickle.load(f)
+		else:
+			if not self._cachedData or forceRefresh:
+				from qshot.apps.taskstatus.shot_status import ShotStatus
+				#
+				if hasattr(self, '_toolBar'):
+					ignore = [item.code for item in ignore]
+				else:
+					ignore = tsconfig.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
+				assume_length = None
+				data = shot_status.ShotStatus(self._projectname, ignore=ignore,
+					                    assume_length=assume_length)
+				self._cachedData = data
+			return self._cachedData
 
 
 def main(parent=None, show=False):

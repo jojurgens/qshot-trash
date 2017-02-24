@@ -6,8 +6,8 @@ DEFAULT_IGNORE = {'elias': {'Shot': ['q501.0', 'q504.0', 'q505.0', 'q666.6', 'q7
 TOTAL_FRAMES = 107014 # elias debug
 
 DATABASE_SNAPSHOTS = [
+    'Week 8 - Tuesday 2017-02-21',
     'Week 7 - Tuesday 2017-02-14',
-    'Week 8 - Tuesday 2017-02-24',
 ]
 
 def _timing(func):
