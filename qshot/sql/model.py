@@ -1572,6 +1572,7 @@ class Activity(_b.EntityBase, DeclarativeBase):
 	group       = sq.Column(sq.String(256),   info={'no_events': True})
 	text        = sq.Column(sq.Unicode(6666), info={'no_events': True})
 	data        = sq.Column(sq.PickleType,    info={'no_events': True})
+	date1       = sq.Column(sq.DateTime,                 info={'no_events': True})
 
 	@sq.orm.validates('data')
 	def _validate_data(self, key, value):
