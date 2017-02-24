@@ -16,11 +16,6 @@ else:
 	# Select MySQL server
 	db_name = 'qshot4'
 
-	# db = `weekly_qshot4_2017-01-01``weekly_qshot4_2017-01-08`
-	#`weekly_qshot4_2017-01-15``weekly_qshot4_2017-01-22`
-	#`weekly_qshot4_2017-01-29``weekly_qshot4_2017-02-05`
-	#db_name = 'weekly_qshot4_2017-02-12'
-
 	mysql_test_database = False
 
 	TEST_DB = os.getenv('QSHOT_TEST_DATABASE', False)
@@ -45,6 +40,18 @@ else:
 		   or '/qshot_stable/' in __file__.replace('\\','/'):
 			TEST_DB = False
 		# =================================================
+
+	# db snapshots hack
+
+	# db = `weekly_qshot4_2017-01-01``weekly_qshot4_2017-01-08`
+	#`weekly_qshot4_2017-01-15``weekly_qshot4_2017-01-22`
+	#`weekly_qshot4_2017-01-29``weekly_qshot4_2017-02-05`
+	#db_name = 'weekly_qshot4_2017-02-12'
+##	if 	_username=='jo' and _hostname == 'stasjon70':
+##		db_name = 'qshot4_2017-02-21'
+##		TEST_DB = True
+
+
 	# Jo's home machine
 	if os.getenv('USERDOMAIN', '').lower() == 'knut': # joju at home
 		mysql_hostname = 'localhost'
@@ -82,7 +89,7 @@ else:
 
 	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
 		         '@%(mysql_hostname)s:%(mysql_port)s/%(db_name)s') % locals()
-	print 'mysql_hostname: %s:%s - user: %s' % (mysql_hostname, mysql_port, mysql_user)
+	print 'mysql_hostname: %s:%s - user: %s, db:%s' % (mysql_hostname, mysql_port, mysql_user, db_name)
 	#print 'mysql_user:',mysql_user
 	#print 'mysql_password:',mysql_password
 	#print 'mysql_port:',mysql_port

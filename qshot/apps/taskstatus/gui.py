@@ -1,5 +1,19 @@
 from __future__ import division
 import time, sys
+
+# ------------------------------------------------------------------------------
+# set sys.path
+import os,sys,imp,time
+if __name__=='__main__':
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+	startup.startup()
+	del(imp, startup)
+# ------------------------------------------------------------------------------
+
+
 import qshot
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 
@@ -174,8 +188,7 @@ class ToolBar(QtGui.QWidget):
 		self.snapShotLabel = QtGui.QLabel("SnapShot:", self)
 		self.snapshotCombo = QtGui.QComboBox(self)
 		self.snapshotCombo.addItem('')
-		for i, name in enumerate([
-		             '2017-02-14']):
+		for i, name in enumerate(tsconfig.DATABASE_SNAPSHOTS):
 			#self.snapshotCombo.addItem('Week %i - %s' % (i,name[14:]))
 			self.snapshotCombo.addItem(name)
 		self.snapShotLayout.addWidget(self.snapShotLabel)
@@ -192,7 +205,7 @@ class ToolBar(QtGui.QWidget):
 		if name=='':
 			self.parent().refresh(snapshot=None)
 		else:
-			name = name.split('- ')[-1]
+			name = name.split(' ')[-1]
 			self.parent().refresh(snapshot=name)
 
 

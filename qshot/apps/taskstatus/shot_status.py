@@ -2,13 +2,29 @@ import time
 
 import MySQLdb
 import MySQLdb.cursors
-import database_config
+import pprint
 
+
+
+# ------------------------------------------------------------------------------
+# set sys.path
+import os,sys,imp,time
+if __name__=='__main__':
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+	startup.startup()
+	del(imp, startup)
+# ------------------------------------------------------------------------------
+
+import database_config
 import qshot
+from qshot import Path
 from qshot import sdict, odict
 from qshot.config_tasks import get_steps3, get_statuses
 import qshot.apps.taskstatus.config as tsconfig
-
+SNAPSHOT_DIR = r'N:\elias\.config\database_snapshots'
 
 class ShotStatus(object):
 
@@ -507,6 +523,7 @@ def main():
 	    ['step','status','shot_count','frames','bid','adjust','worked'])
 	for h in table._field_names:
 		table.align[h] = 'r'
+	cachefile = Path(SNAPSHOT_DIR + r'\taskstatus.pcl').append_date(now=True)
 
 	piss = ShotStatus('elias')
 	project_statuses = [x.code for x in get_statuses('Task', 'elias')]
@@ -543,9 +560,6 @@ def main():
 			table.add_row(['','','','','','',''])
 	print table
 
-	import pprint
-	from qshot import Path
-	outdir = r'c:\qvisten_pipeline\qshot-dev\qshot\apps\taskstatus'
 	data = piss.__dict__.copy()
 	del(data['_query'], data['_tasks_by_entity_id'])
 	for step, stepdata in data['tasks_by_step'].items():
@@ -556,11 +570,11 @@ def main():
 			##del(statusdata['tasks'])
 			#del(statusdata['_status_sequences'], statusdatap['_status_shots'])
 
-	cachefile = Path(outdir + r'\taskstatus.pcl')
 	if database_config.db_name != 'qshot4':
-		cachefile = Path(outdir + r'\taskstatus_%s.pcl' % database_config.db_name)
+		cachefile = Path(SNAPSHOT_DIR + r'\taskstatus_%s.pcl' % database_config.db_name)
+
 	cachefile.write(data, pickle=True)
-	##Path(outdir + r'\taskstatus.py').write('TASKS=%s'%pprint.pformat(data))
+	##Path(SNAPSHOT_DIR + r'\taskstatus.py').write('TASKS=%s'%pprint.pformat(data))
 
 
 if __name__=='__main__':
