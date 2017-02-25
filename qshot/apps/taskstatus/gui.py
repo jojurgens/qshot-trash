@@ -47,30 +47,28 @@ class StatusGrid(Controller):
 	def __init__(self, parent, data, entity_type, project_name, app_id):
 		self._entity_type = entity_type
 		self._projectname = project_name
-		self._sourceData = data
-		self._gridData = self._extractGridData(data)
-		self._assume_length = None
+		self._collapsedGroups = []
+		self._expandedGroups = []
 
 		Controller.__init__(
 			self, parent,
 			name = 'TaskStatus2',
 			app_id = app_id,
-			#data = self._gridData,
 			columnConfig = self.columns()
 		)
-		self.refresh(self._sourceData)
 
 	def columns(self):
 		if self._entity_type=='Shot':
 			columns = [
 				##{'name':' ', 'datatype': 'str',   'width':20, 'groupHack': True},
-				{'name': 'code',                             'datatype': 'str', 'hidden': True},
+				{'code':'code', 'name': 'Sort Column', 'datatype': 'str', 'hidden': True},
 				task_columns.TaskStepColumn3(editable=False,  nicename='Step',   width=70),
 				task_columns.TaskStatusColumn(editable=False, nicename='Status', width=110),
 				##{'name': 'Step',   'datatype': 'str', 'width': 120},
-				{'name': 'Percent frames',              'code': 'percent_frames', 'datatype': 'int',  'width': 100,  'delegate': 'ProgressBar'},
-				##{'name': 'Week\n6',                     'code': 'week_6',         'datatype': 'str',  'width':  40,  'align': 'right'},
-				##{'name': 'Week\n7',                     'code': 'week_7',         'datatype': 'str',  'width':  40,  'align': 'right'},
+				{'name': 'Percent\nframes',             'code': 'percent_frames', 'datatype': 'int',  'width': 100,  'delegate': 'ProgressBar'},
+				{'name': 'Change since\nlast Tuesday',  'code': 'change_week',    'datatype': 'int',  'width': 100,  'delegate': 'ProgressBar'},
+				{'name': 'Week\n7',                     'code': 'week_7',         'datatype': 'str',  'width':  40,  'align': 'right'},
+				{'name': 'Week\n8',                     'code': 'week_8',         'datatype': 'str',  'width':  40,  'align': 'right'},
 				{'name': 'Percent Shots',               'code': 'percent_shots',  'datatype': 'str',  'width': 100,  'delegate': 'ProgressBar', 'hidden': True},
 
 				##{'name': 'Bid Days\nBETA',              'code': 'bid_days',       'datatype': 'float','width':  40},
@@ -98,46 +96,61 @@ class StatusGrid(Controller):
 
 		return columns
 
-	def refresh(self, data):
-		self._sourceData = self._extractGridData(data)
-		self.updateView(self._sourceData, True)
+	def load(self, *args, **kwargs):
+		self.collapsedGroups()
+		super(StatusGrid, self).load(*args, **kwargs)
+		self.setDefaultGrouping()
 
-	def _extractGridData(self, data):
-		import qshot.config_tasks as config_tasks
-		step_config = config_tasks.STEPS3[self._entity_type]
-		statusWeights = tsconfig._get_status_weights(self._entity_type)
-		gridData = []
+	def collapsedGroups(self):
+		self._collapsedGroups = []
+		self._expandedGroups = []
+		indexes = self.MODEL.persistentIndexList()
+		for index in self.MODEL.persistentIndexList():
+			item = index.internalPointer()
+			if item.isGroupingRow:
+				text = self.getGroupText(index)
 
-		for step, stepdata in data['tasks_by_step'].items():
-			for status, statusdata in stepdata['tasks_by_status'].items():
-				total_frames = data['total_frames']
-				row_data = {
-					# The `code` value is {step.weight}_{status.weight} - eg 12_02, 07_11
-					# this is just a cheap hack to ensure correct sorting, since Qshot is
-					# stupid and always defaults to sorting by the code value
-					'code':           tsconfig._getShotRowCode(status, step, statusWeights, step_config),
-					'step':           step,
-					'status':         status,
-					'entities':       statusdata['status_entity_count'],
-					'percent_shots':  666,#statusdata['_status_entity_count'] / data['total_entity_count'],
-					'percent_frames': round(100 * statusdata['status_frames'] / total_frames, 1),
-					'Shot Ids':       statusdata['status_entity_ids'],
-					'entity_type':    self._entity_type,
-					'bid_days':       round(statusdata['status_bid_days'],1),
-					'days_adjust':    round(statusdata['status_days_adjust'],1),
-					'worked':         round(statusdata['status_worked'],1),
-				}
-				if self._entity_type=='Shot':
-					row_data.update({
-						'Frames':    statusdata['status_frames'],
-						'Duration':  time_pretty(statusdata['status_frames']),
-						'Sequences': ','.join(statusdata['status_seqnames_short'])})
+				if self.VIEW.isExpanded(index):
+					self._expandedGroups.append(text)
 				else:
-					raise NotImplementedError('Asset')
+					self._collapsedGroups.append(text)
+		self._expandedGroups = sorted(set(self._expandedGroups))
+		self._collapsedGroups = sorted(set(self._collapsedGroups))
+		print '_expandedGroups', self._expandedGroups
+		print '_collapsedGroups', self._collapsedGroups
+		return self._collapsedGroups
 
-				gridData.append(row_data)
-		gridData = sorted(gridData, key=lambda x: x['code'])
-		return gridData
+	def setDefaultGrouping(self):
+		if not self._collapsedGroups:
+			self._collapsedGroups = ['light','render']
+		self.setGroupingNEW('step', caller='StatusWidget')
+		for index in self.VIEW.getIndexes():
+			item = index.internalPointer()
+			if item.isGroupingRow:
+				text = self.getGroupText(index)
+				if text in self._collapsedGroups:
+					print 'COLLAPSE', text
+					self.VIEW.collapse(index)
+##			if QSHOT_3:
+##				text =
+##				if self._collapsedGroups:
+##				if '-light' not in item.groupKey and '-render' not in item.groupKey:
+##					self.VIEW.collapse(index)
+##			else:
+##				text = index.internalPointer().itemData[0]['value'].lower()
+##				if 'light' not in text and 'render' not in text:
+##					self.VIEW.collapse(index)
+
+
+	def getGroupText(self, index):
+		item = index.internalPointer()
+		if not item.isGroupingRow:
+			return ''
+		if QSHOT_3:
+			return item.groupKey
+		else:
+			text = item.itemData[0]['value'].lower()
+			return text.split('>')[1].split('<')[0]
 
 
 class ToolBar(QtGui.QWidget):
@@ -190,13 +203,10 @@ class ToolBar(QtGui.QWidget):
 		self.snapshotCombo = QtGui.QComboBox(self)
 		self.snapshotCombo.addItem('')
 		for i, name in enumerate(tsconfig.DATABASE_SNAPSHOTS):
-			#self.snapshotCombo.addItem('Week %i - %s' % (i,name[14:]))
 			self.snapshotCombo.addItem(name)
 		self.snapShotLayout.addWidget(self.snapShotLabel)
 		self.snapShotLayout.addWidget(self.snapshotCombo)
 		self.snapshotCombo.currentIndexChanged.connect(self.setSnapShot)
-		#self.snapShotLabel.hide()
-		#self.snapshotCombo.hide()
 		return self.snapShotLayout
 
 
@@ -284,7 +294,7 @@ class StatusWidget(QtGui.QWidget):
 		self.parent().setCursor(Qt.BusyCursor)
 		ignore = tsconfig.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
 		##self.setWindowTitle('Task Status - %s %ss' % (self._projectname.capitalize(), self._entity_type))
-		self.data = self.getData()
+		#self.data = self.getData()
 		self.setupUi()
 		self._built = True
 		self.parent().setCursor(Qt.ArrowCursor)
@@ -295,27 +305,9 @@ class StatusWidget(QtGui.QWidget):
 			ignore =self._toolBar.ignore_combo.getCheckedData()
 		else:
 			ignore = tsconfig.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
-		return self._reader.get_data(snapshot, forceRefresh, ignore)
-##		if snapshot:
-##			from qshot.apps.taskstatus.shot_status import _DictOfThings
-##			cache = ('N:/elias/.config/database_snapshots'
-##			         '/taskstatus_qshot4_%s.pcl') % snapshot
-##			import cPickle
-##			with open(cache, 'r') as f:
-##				cache = cPickle.load(f)
-##		else:
-##			if not self._cachedData or forceRefresh:
-##				from qshot.apps.taskstatus.shot_status import ShotStatus
-##				#
-##				if hasattr(self, '_toolBar'):
-##					ignore = [item.code for item in self._toolBar.ignore_combo.getCheckedData()]
-##				else:
-##					ignore = tsconfig.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
-##				assume_length = None
-##				data = shot_status.ShotStatus(self._projectname, ignore=ignore,
-##					                    assume_length=assume_length)
-##				self._cachedData = data
-##			return self._cachedData
+
+		self._sourceData = self._reader.get_data(snapshot, forceRefresh, ignore)
+		self._displayData = self._reader.get_display_data(self._sourceData)
 
 
 	def setupUi(self, *x):
@@ -373,23 +365,11 @@ class StatusWidget(QtGui.QWidget):
 		self.initSlots()
 
 	def _buildGrid(self):
-		self.grid = StatusGrid(self, self.data, self._entity_type, self._projectname,
+		self.getData()
+		self.grid = StatusGrid(self, self._displayData,
+		                       self._entity_type, self._projectname,
 				               ('StatusWidget', '%s/%s' % (self._entity_type, self._projectname)))
-		self._setDefaultGrouping()
-
-
-	def _setDefaultGrouping(self):
-		if GROUPING:
-			self.grid.setGroupingNEW('step', caller='StatusWidget')
-			for index in self.grid.VIEW.getIndexes():
-				if QSHOT_3:
-					item = index.internalPointer()
-					if '-light' not in item.groupKey and '-render' not in item.groupKey:
-						self.grid.VIEW.collapse(index)
-				else:
-					text = index.internalPointer().itemData[0]['value'].lower()
-					if 'light' not in text and 'render' not in text:
-						self.grid.VIEW.collapse(index)
+		self.grid.load(self._displayData)
 
 
 	def _build_assume_length(self, x):
@@ -419,7 +399,7 @@ class StatusWidget(QtGui.QWidget):
 		self.setCursor(Qt.BusyCursor)
 
 		if self._entity_type=='Shot':
-			self.data = self.getData(snapshot=snapshot, forceRefresh=forceRefresh)
+			self.getData(snapshot=snapshot, forceRefresh=forceRefresh)
 		else:
 			raise NotImplementedError('Asset')
 			##ignore_types = [item.code for item in self._toolBar.ignore_types_combo.getCheckedData()]
@@ -428,15 +408,14 @@ class StatusWidget(QtGui.QWidget):
 		tm = time.time()
 
 		self._update_total_count()
-		self.grid.refresh(self.data)
-		self._setDefaultGrouping()
+		self.grid.load(self._displayData)
 
 		print 'grid refresh', round(time.time()-tm, 3)
 		self.setCursor(Qt.ArrowCursor)
 
 
 	def _update_total_count(self):
-		data = self.data
+		data = self._sourceData
 		if data['total_frames'] not in (None, ''):
 			duration = time_pretty(data['total_frames'])
 		else:
@@ -725,6 +704,74 @@ class Reader(object):
 					                    assume_length=assume_length)
 				self._cachedData = data
 			return self._cachedData
+
+	def get_display_data(self, data=None):
+		if not data:
+			data = self.get_data()
+		import qshot.config_tasks as config_tasks
+		step_config = config_tasks.STEPS3[self._entity_type]
+
+		statusWeights = tsconfig._get_status_weights(self._entity_type)
+		gridData = []
+
+		for step, stepdata in data['tasks_by_step'].items():
+			# Use project's task status config to decide what to show - not just
+			# those statuses that are set on the tasks. Otherwise, the number
+			# of rows will change whenever one switches betweent snapshots, which
+			# makes the data harder to read
+			status_config = config_tasks.get_statuses('Task', '',  '')
+			statuscodes = [x.code for x in config_tasks.get_statuses('Task', 'elias',  step)]
+			statuscodes.extend(['NONE','WORK','DONE'])
+			if step == 'light':
+				statuscodes.insert(-4, 'wish')
+
+			statusdata = dict((status, statusdata)
+			                  for status, statusdata in stepdata['tasks_by_status'].items())
+			for st in statusdata.keys():
+				if st not in statuscodes:# and st != 'wish':
+					raise Exception('Unkown status: %s' % st)
+
+			for statuscode in statuscodes:
+				# The `code` value is {step.weight}_{status.weight} - eg 12_02, 07_11
+				# this is just a cheap hack to ensure correct sorting, since Qshot is
+				# stupid and always defaults to sorting by the code value
+				code_sort_hack = tsconfig._getShotRowCode(statuscode, step, statusWeights, step_config),
+
+				status_entry = statusdata.get(statuscode)
+				if not status_entry:
+					row_data = {'code': code_sort_hack,
+					            'status': statuscode,
+					            'step': step,
+					            'entity_type': self._entity_type}
+				else:
+					total_frames = data['total_frames']
+					row_data = {
+						# The `code` value is {step.weight}_{status.weight} - eg 12_02, 07_11
+						# this is just a cheap hack to ensure correct sorting, since Qshot is
+						# stupid and always defaults to sorting by the code value
+						'code':           code_sort_hack,
+						'step':           step,
+						'status':         statuscode,
+						'entities':       status_entry['status_entity_count'],
+						'percent_shots':  666,#statusdata['_status_entity_count'] / data['total_entity_count'],
+						'percent_frames': round(100 * status_entry['status_frames'] / total_frames, 1),
+						'Shot Ids':       status_entry['status_entity_ids'],
+						'entity_type':    self._entity_type,
+						'bid_days':       round(status_entry['status_bid_days'],1),
+						'days_adjust':    round(status_entry['status_days_adjust'],1),
+						'worked':         round(status_entry['status_worked'],1),
+					}
+					if self._entity_type=='Shot':
+						row_data.update({
+							'Frames':    status_entry['status_frames'],
+							'Duration':  time_pretty(status_entry['status_frames']),
+							'Sequences': ','.join(status_entry['status_seqnames_short'])})
+					else:
+						raise NotImplementedError('Asset')
+
+				gridData.append(row_data)
+		gridData = sorted(gridData, key=lambda x: x['code'])
+		return gridData
 
 
 def main(parent=None, show=False):

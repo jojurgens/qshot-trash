@@ -5,10 +5,10 @@ DEFAULT_IGNORE = {'elias': {'Shot': ['q501.0', 'q504.0', 'q505.0', 'q666.6', 'q7
                   }
 TOTAL_FRAMES = 107014 # elias debug
 
-DATABASE_SNAPSHOTS = [
-    'Week 8 - Tuesday 2017-02-21',
-    'Week 7 - Tuesday 2017-02-14',
-]
+DATABASE_SNAPSHOTS = {
+    7: 'Tuesday 2017-02-21',
+    8: 'Tuesday 2017-02-14',
+}
 
 def _timing(func):
 	def wrapper(*args, **kwargs):
@@ -52,10 +52,13 @@ def _get_status_weights(entity_type):
                          for st in config_tasks.get_statuses('Task', '',  ''))
 	# tweak the status weights for better sorting in gui
 	statusWeights.update({'omt':    0,
-                          'rej':  100,
+                          'wtg':    1,
+                          'rdy':    2,
+                          'ip':     2,
                           'rej':   90,
                           'view':  91,
                           'rev':  101,
+                          'rej':  100,
                           'apr':  102,
                           'wish': 102,
                           'fin':  103,

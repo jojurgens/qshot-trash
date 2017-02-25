@@ -426,6 +426,7 @@ def get_status_name_icon_weight(status, imgsrc=False):
 
 
 if __name__=='__main__':
+	task_status_w_extra_status  = get_statuses('Task', 'elias', 'render')
 	all_statuses  = get_statuses('', '',  '')
 
 	task_statuses_knutsen  = get_statuses('Task', 'knutsen')
