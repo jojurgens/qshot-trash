@@ -270,7 +270,7 @@ class StatusWidget(QtGui.QWidget):
 		self._projectname = projectname
 		self._built = False
 		self._cachedData = None
-		self._reader = Reader(projectname)
+		self._reader = Reader(entity_type, projectname)
 
 		self.DICT = self.__dict__
 
@@ -283,16 +283,19 @@ class StatusWidget(QtGui.QWidget):
 	def build(self):
 		self.parent().setCursor(Qt.BusyCursor)
 		ignore = tsconfig.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
-		self.data = self.getData()
 		##self.setWindowTitle('Task Status - %s %ss' % (self._projectname.capitalize(), self._entity_type))
+		self.data = self.getData()
 		self.setupUi()
 		self._built = True
 		self.parent().setCursor(Qt.ArrowCursor)
 
 
 	def getData(self, snapshot='', forceRefresh=False):
-		return self._reader.get_data(snapshot, forceRefresh,
-		                             ignore=self._toolBar.ignore_combo.getCheckedData())
+		if hasattr(self, '_toolBar'):
+			ignore =self._toolBar.ignore_combo.getCheckedData()
+		else:
+			ignore = tsconfig.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
+		return self._reader.get_data(snapshot, forceRefresh, ignore)
 ##		if snapshot:
 ##			from qshot.apps.taskstatus.shot_status import _DictOfThings
 ##			cache = ('N:/elias/.config/database_snapshots'
@@ -695,8 +698,9 @@ class StatusWindow(MainWindow):
 
 
 class Reader(object):
-	def __init__(self, projectname):
+	def __init__(self, entity_type, projectname):
 		self._cachedData = None
+		self._entity_type = entity_type
 		self._projectname = projectname
 
 	def get_data(self, snapshot, forceRefresh=False, ignore=None):
@@ -706,7 +710,8 @@ class Reader(object):
 			         '/taskstatus_qshot4_%s.pcl') % snapshot
 			import cPickle
 			with open(cache, 'r') as f:
-				cache = cPickle.load(f)
+				snapshot = cPickle.load(f)
+			return snapshot
 		else:
 			if not self._cachedData or forceRefresh:
 				from qshot.apps.taskstatus.shot_status import ShotStatus
