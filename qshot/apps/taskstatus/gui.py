@@ -97,7 +97,8 @@ class StatusGrid(Controller):
 		return columns
 
 	def load(self, *args, **kwargs):
-		self.collapsedGroups()
+		if not kwargs.pop('initialLoad', None):
+			self.collapsedGroups()
 		super(StatusGrid, self).load(*args, **kwargs)
 		self.setDefaultGrouping()
 
@@ -122,7 +123,7 @@ class StatusGrid(Controller):
 
 	def setDefaultGrouping(self):
 		if not self._collapsedGroups:
-			self._collapsedGroups = ['light','render']
+			self._collapsedGroups = [x for x in self.groups() if x not in ['light','render']]
 		self.setGroupingNEW('step', caller='StatusWidget')
 		for index in self.VIEW.getIndexes():
 			item = index.internalPointer()
@@ -140,6 +141,14 @@ class StatusGrid(Controller):
 ##				text = index.internalPointer().itemData[0]['value'].lower()
 ##				if 'light' not in text and 'render' not in text:
 ##					self.VIEW.collapse(index)
+
+	def groups(self):
+		groups = []
+		for index in self.VIEW.getIndexes():
+			item = index.internalPointer()
+			if item.isGroupingRow:
+				groups.append(self.getGroupText(index))
+		return groups
 
 
 	def getGroupText(self, index):
@@ -372,7 +381,7 @@ class StatusWidget(QtGui.QWidget):
 		self.grid = StatusGrid(self, self._displayData,
 		                       self._entity_type, self._projectname,
 				               ('StatusWidget', '%s/%s' % (self._entity_type, self._projectname)))
-		self.grid.load(self._displayData)
+		self.grid.load(self._displayData, initialLoad=True)
 
 
 	def _build_assume_length(self, x):

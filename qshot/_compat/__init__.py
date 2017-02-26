@@ -336,6 +336,7 @@ def grid_onExpand(self, index):
 	onExpandCollapse(self)
 
 def onExpandCollapse(self):
+	return
 	#for i, index in enumerate(self.getIndexes()):
 	#	if index.isValid():
 	#		print i, self.isExpanded(index)
