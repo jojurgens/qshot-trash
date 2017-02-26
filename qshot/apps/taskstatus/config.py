@@ -6,8 +6,8 @@ DEFAULT_IGNORE = {'elias': {'Shot': ['q501.0', 'q504.0', 'q505.0', 'q666.6', 'q7
 TOTAL_FRAMES = 107014 # elias debug
 
 DATABASE_SNAPSHOTS = {
-    7: 'Tuesday 2017-02-21',
-    8: 'Tuesday 2017-02-14',
+    8: 'Tuesday 2017-02-21',
+    7: 'Tuesday 2017-02-14',
 }
 
 def _timing(func):
@@ -67,6 +67,7 @@ def _get_status_weights(entity_type):
                           'DONE': 115})
 	return statusWeights
 
+
 def shorten_seqname(seq):
 	"""Hacky way of reducing seqname to int or float - eg q016.5 > 16.5"""
 	if not seq or 'kill' in seq.lower() or 'delete' in seq.lower():
@@ -123,16 +124,18 @@ def doGroupColSummary(columnNames, ROWDATA, columnList=None):
 		return {}
 	sourcedata = ROWDATA[0]['id']._rowSourceData
 
-	sum_columns = ['percent_frames','bid_days','days_adjust','worked',
+	sum_columns = ['bid_days','days_adjust','worked',
 	               'too_much','frames', 'entities']
 	result.update(dict((x,0) for x in sum_columns))
 	for k in sum_columns:
 		if k in ROWDATA[0]:
-			value = round(sum([row[k].value for row in ROWDATA if row[k].value]), 1)
-			if (value > 99.5 and value < 100) or (value > 100 and value < 101):
-				value = 100
+			numbers = [row[k].value for row in ROWDATA
+			           if row[k].value and row['status'].value not in ('NONE','WORK','DONE')]
+			value = sum(numbers)
+			#if (value > 99.5 and value < 100) or (value > 100 and value < 101):
+			#	value = 100
 			if value != 0:
-				result[k] = value
+				result[k] = _float_to_int(value)
 
 ##	count_columns = ['entity_ids']
 ##	result.update(dict((x,0) for x in count_columns))
@@ -160,6 +163,16 @@ def model_doGroupColSummary(columnNames, ROWDATA):
 			result[k] = round(result[k], 1)
 	return result
 
+
+
+def _float_to_int(value, ndigits=1):
+	"""If float is between 0 and 1 - or 99 and 100, return rounded float. Otherwise, return int"""
+	#	if (value > 99.5 and value < 100) or (value > 100 and value < 101):
+	#		value = 100
+	if (value > 0 and value < 1)\
+	   or (value > 99.5 and value < 100):
+		return round(value, ndigits)
+	return int(value)
 
 
 # deprecated stuff:

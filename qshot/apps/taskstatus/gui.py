@@ -66,10 +66,10 @@ class StatusGrid(Controller):
 				task_columns.TaskStatusColumn(editable=False, nicename='Status', width=110),
 				##{'name': 'Step',   'datatype': 'str', 'width': 120},
 				{'name': 'Percent\nframes',             'code': 'percent_frames', 'datatype': 'int',  'width': 100,  'delegate': 'ProgressBar'},
-				{'name': 'Change since\nlast Tuesday',  'code': 'change_week',    'datatype': 'int',  'width': 100,  'delegate': 'ProgressBar'},
-				{'name': 'Week\n7',                     'code': 'week_7',         'datatype': 'str',  'width':  40,  'align': 'right'},
+				{'name': 'Done since\nlast Tuesday',    'code': 'change_week',    'datatype': 'int',  'width': 100,  'delegate': 'ProgressBar'},
 				{'name': 'Week\n8',                     'code': 'week_8',         'datatype': 'str',  'width':  40,  'align': 'right'},
-				{'name': 'Percent Shots',               'code': 'percent_shots',  'datatype': 'str',  'width': 100,  'delegate': 'ProgressBar', 'hidden': True},
+			    {'name': 'Week\n7',                     'code': 'week_7',         'datatype': 'str',  'width':  40,  'align': 'right'},
+			    {'name': 'Percent Shots',               'code': 'percent_shots',  'datatype': 'str',  'width': 100,  'delegate': 'ProgressBar', 'hidden': True},
 
 				##{'name': 'Bid Days\nBETA',              'code': 'bid_days',       'datatype': 'float','width':  40},
 				##{'name': 'Days Adjust\nBETA',           'code': 'days_adjust',    'datatype': 'float','width':  40},
@@ -202,8 +202,11 @@ class ToolBar(QtGui.QWidget):
 		self.snapShotLabel = QtGui.QLabel("SnapShot:", self)
 		self.snapshotCombo = QtGui.QComboBox(self)
 		self.snapshotCombo.addItem('')
-		for i, name in enumerate(tsconfig.DATABASE_SNAPSHOTS):
-			self.snapshotCombo.addItem(name)
+		weeks = sorted(tsconfig.DATABASE_SNAPSHOTS.keys())
+		weeks.reverse()
+		for week in weeks:
+			self.snapshotCombo.addItem('Week %i - %s' %
+			                           (week, tsconfig.DATABASE_SNAPSHOTS[week]))
 		self.snapShotLayout.addWidget(self.snapShotLabel)
 		self.snapShotLayout.addWidget(self.snapshotCombo)
 		self.snapshotCombo.currentIndexChanged.connect(self.setSnapShot)
@@ -681,8 +684,11 @@ class Reader(object):
 		self._cachedData = None
 		self._entity_type = entity_type
 		self._projectname = projectname
+		self.options = {
+		    'use_current_shitcount': True
+		    }
 
-	def get_data(self, snapshot, forceRefresh=False, ignore=None):
+	def get_data(self, snapshot, forceRefresh=False, ignore=None, insert_snapshot_data=True):
 		if snapshot:
 			from qshot.apps.taskstatus.shot_status import _DictOfThings
 			cache = ('N:/elias/.config/database_snapshots'
@@ -703,22 +709,29 @@ class Reader(object):
 				data = shot_status.ShotStatus(self._projectname, ignore=ignore,
 					                    assume_length=assume_length)
 				self._cachedData = data
+
+				if insert_snapshot_data:
+					self._insert_snapshot_data(data)
+
+			self.current_total_frames = self._cachedData['total_frames']
 			return self._cachedData
 
-	def get_display_data(self, data=None):
-		if not data:
-			data = self.get_data()
+
+	def get_display_data(self, sourcedata=None):
+		if not sourcedata:
+			sourcedata = self.get_data()
 		import qshot.config_tasks as config_tasks
 		step_config = config_tasks.STEPS3[self._entity_type]
 
 		statusWeights = tsconfig._get_status_weights(self._entity_type)
 		gridData = []
+		#self.total_frames = sourcedata['total_frames']
 
-		for step, stepdata in data['tasks_by_step'].items():
+		for step, stepdata in sourcedata['tasks_by_step'].items():
 			# Use project's task status config to decide what to show - not just
 			# those statuses that are set on the tasks. Otherwise, the number
 			# of rows will change whenever one switches betweent snapshots, which
-			# makes the data harder to read
+			# makes the sourcedata harder to read
 			status_config = config_tasks.get_statuses('Task', '',  '')
 			statuscodes = [x.code for x in config_tasks.get_statuses('Task', 'elias',  step)]
 			statuscodes.extend(['NONE','WORK','DONE'])
@@ -730,6 +743,11 @@ class Reader(object):
 			for st in statusdata.keys():
 				if st not in statuscodes:# and st != 'wish':
 					raise Exception('Unkown status: %s' % st)
+
+				if self.options['use_current_shitcount']:
+					total_frames = self._cachedData['total_frames']
+				else:
+					total_frames = sourcedata['total_frames']
 
 			for statuscode in statuscodes:
 				# The `code` value is {step.weight}_{status.weight} - eg 12_02, 07_11
@@ -744,7 +762,7 @@ class Reader(object):
 					            'step': step,
 					            'entity_type': self._entity_type}
 				else:
-					total_frames = data['total_frames']
+					percent_frames = 100 * status_entry['status_frames'] / total_frames
 					row_data = {
 						# The `code` value is {step.weight}_{status.weight} - eg 12_02, 07_11
 						# this is just a cheap hack to ensure correct sorting, since Qshot is
@@ -753,14 +771,20 @@ class Reader(object):
 						'step':           step,
 						'status':         statuscode,
 						'entities':       status_entry['status_entity_count'],
-						'percent_shots':  666,#statusdata['_status_entity_count'] / data['total_entity_count'],
-						'percent_frames': round(100 * status_entry['status_frames'] / total_frames, 1),
+						#'percent_shots':  666,#statusdata['_status_entity_count'] / sourcedata['total_entity_count'],
+						'percent_frames': tsconfig._float_to_int(percent_frames),
 						'Shot Ids':       status_entry['status_entity_ids'],
 						'entity_type':    self._entity_type,
 						'bid_days':       round(status_entry['status_bid_days'],1),
 						'days_adjust':    round(status_entry['status_days_adjust'],1),
 						'worked':         round(status_entry['status_worked'],1),
 					}
+					for week in (7,8):
+						week_entry = status_entry.get('_snapshot_week%i' % week)
+						if week_entry:
+							week_percent = 100 * week_entry['status_frames'] / total_frames
+							row_data['week_%i' % week] = tsconfig._float_to_int(week_percent)
+
 					if self._entity_type=='Shot':
 						row_data.update({
 							'Frames':    status_entry['status_frames'],
@@ -773,6 +797,29 @@ class Reader(object):
 		gridData = sorted(gridData, key=lambda x: x['code'])
 		return gridData
 
+	def _insert_snapshot_data(self, currentdata, weeks=None):
+		"""Insert `percent_frames` numbers for previous weeks for which snapshots have been saved"""
+		weeks = sorted(tsconfig.DATABASE_SNAPSHOTS.keys())
+		weeks.reverse()
+		for weeknum in (8,7):
+			snapshot_filename = tsconfig.DATABASE_SNAPSHOTS[weeknum].split(' ')[-1]
+			snapshot = self.get_data(snapshot_filename)
+			for step, stepdata in snapshot['tasks_by_step'].items():
+				for status, statusdata in stepdata['tasks_by_status'].items():
+					current_status_entry = currentdata['tasks_by_step'][step]['tasks_by_status'].get(status)
+					if current_status_entry:
+						current_status_entry['_snapshot_week%i' % weeknum] = statusdata
+
+
+
+class CompareSnapshots(object):
+	"""
+	When given two sets of status data - for example last week's data and "live"
+	data from the database, figures out the amount of work that has been done
+	in given period"""
+	def __init__(self, previous, current):
+		self.previous = previous
+		self.current = current
 
 def main(parent=None, show=False):
 	window = StatusWindow(parent,
