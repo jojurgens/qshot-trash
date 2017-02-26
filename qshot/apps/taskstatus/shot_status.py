@@ -305,10 +305,12 @@ class ShotStatus(object):
 ##			assert len(sum_entry['status_entity_ids']) == len(set(sum_entry['status_entity_ids']))
 ##			return sum_entry
 
-		for _step, STEP in self.tasks_by_step.items():
+		for stepcode, STEP in self.tasks_by_step.items():
 			for what in self.summary_statuses.keys():
 				statuses = self.summary_statuses[what]
 				sum_entry = self._make_dict('status')
+				sum_entry.update({'_STEP': stepcode, '_STATUS': what})
+
 				for status in self.summary_statuses[what]:
 					if status in STEP['tasks_by_status']:
 						entry = STEP['tasks_by_status'][status]
@@ -317,10 +319,14 @@ class ShotStatus(object):
 						for k in ('_status_seqnames', '_status_shots',
 							      'status_entity_ids', 'status_seqnames_short'):
 							sum_entry[k].extend(entry[k])
+
 				for k in ('_status_seqnames', 'status_seqnames_short'): # 'status_entity_ids',  shouldnt be necessary, but do it later for testing
 					sum_entry[k] = sorted(set(sum_entry[k]))
+
 				assert len(sum_entry['status_entity_ids']) == len(set(sum_entry['status_entity_ids']))
 				STEP['tasks_by_status'][what] = sum_entry
+
+
 ##				#STEP['tasks_by_status'][what] = sum_statusdata(what, STEP['tasks_by_status'])
 ##			#done = STEP['tasks_by_status']['DONE'] = \
 ##			#    sum_statusdata(STEP['tasks_by_status'], ['rev','apr','fin','wish'])
@@ -470,13 +476,13 @@ def _combo__get_entities(entity_type, projectname, ignore_asset_types):
 import UserList
 class _ListOfThings(UserList.UserList):
 	def __repr__(self):
-		return '<_ListOfThings [%s ...]>' % self[0]
+		return '<_ListOfThings %i items>' % len(self)
 
 import UserDict
 class _DictOfThings(UserDict.UserDict):
 	def __repr__(self):
 		k = self.keys()[0]
-		return "<_DictOfThings {'%s': %s ...}>" % (k, self[k])
+		return "<_DictOfThings [%i items]>" % len(self)
 
 
 
