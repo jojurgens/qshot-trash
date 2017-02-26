@@ -74,11 +74,10 @@ class ShotStatus(object):
 	"""
 
 	def __init__(self, projectname, total_frames=None, ignore=None,
-	             ignore_types=None, ignore_steps=None, assume_length=None,
-	             database = ''):
+	             ignore_types=None, ignore_steps=None, assume_length=None):
 
 		tm = time.time()
-		self._query = ShotQuery(projectname, database)
+		self._query = ShotQuery(projectname)
 		print 'ShotStatus query: %s sec, %s tasks/%i linked entities' \
 			  % ( round(time.time()-tm, 3), len(self._query.tasks), len(self._query.entities))
 
@@ -455,6 +454,10 @@ class ShotQuery(object):
 		querystr_all = ("SELECT id, seqname, cut_duration from Shot where retired=0" +\
 		                " AND (Shot.status !='omt' OR Shot.status IS NULL)"
 		                " AND projectname='%s' ") % projectname
+		#sdgkahgsd = ("SELECT id,code FROM Shot WHERE retired=0 AND projectname='%s'"
+		#            " AND `status` IS NULL %s") % (projectname, ignorestring)
+		#if _execute_query(sdgkahgsd):
+		#	raise Exception('status IS NULL')
 		return querystr_tasks % projectname, querystr_all
 
 
@@ -473,19 +476,19 @@ def _combo__get_entities(entity_type, projectname, ignore_asset_types):
 			                          'AND retired=0 ORDER BY code') % projectname)
 	return entities
 
-import UserList
-class _ListOfThings(UserList.UserList):
-	def __repr__(self):
-		return '<_ListOfThings %i items>' % len(self)
+##import UserList
+##class _ListOfThings(UserList.UserList):
+##	def __repr__(self):
+##		return '<_ListOfThings %i items>' % len(self)
+##
+##import UserDict
+##class _DictOfThings(UserDict.UserDict):
+##	def __repr__(self):
+##		k = self.keys()[0]
+##		return "<_DictOfThings [%i items]>" % len(self)
 
-import UserDict
-class _DictOfThings(UserDict.UserDict):
-	def __repr__(self):
-		k = self.keys()[0]
-		return "<_DictOfThings [%i items]>" % len(self)
-
-
-
+_ListOfThings = list
+_DictOfThings = dict
 
 if False:
 	# The following is a joke. The Swede thinks oneliners are bad
@@ -580,6 +583,7 @@ def main():
 		cachefile = Path(SNAPSHOT_DIR + r'\taskstatus_%s.pcl' % database_config.db_name)
 
 	cachefile.write(data, pickle=True)
+	print 'Saved cache:',cachefile
 	##Path(SNAPSHOT_DIR + r'\taskstatus.py').write('TASKS=%s'%pprint.pformat(data))
 
 

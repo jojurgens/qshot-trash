@@ -43,13 +43,16 @@ else:
 
 	# db snapshots hack
 
-	# db = `weekly_qshot4_2017-01-01``weekly_qshot4_2017-01-08`
-	#`weekly_qshot4_2017-01-15``weekly_qshot4_2017-01-22`
-	#`weekly_qshot4_2017-01-29``weekly_qshot4_2017-02-05`
-	#db_name = 'weekly_qshot4_2017-02-12'
 ##	if 	_username=='jo' and _hostname == 'stasjon70':
-##		db_name = 'qshot4_2017-02-21'
 ##		TEST_DB = True
+##		db_name = 'weekly_qshot4_2017-01-01'
+##		db_name = 'weekly_qshot4_2017-01-08'
+##		db_name = 'weekly_qshot4_2017-01-15'
+##		db_name = 'weekly_qshot4_2017-01-22'
+##		db_name = 'weekly_qshot4_2017-01-29'
+##		db_name = 'weekly_qshot4_2017-02-05'
+##		db_name = 'qshot4_2017-02-14'
+##		db_name = 'qshot4_2017-02-21'
 
 
 	# Jo's home machine
