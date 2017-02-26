@@ -61,38 +61,51 @@ class StatusGrid(Controller):
 		if self._entity_type=='Shot':
 			columns = [
 				##{'name':' ', 'datatype': 'str',   'width':20, 'groupHack': True},
-				{'code':'code', 'name': 'Sort Column', 'datatype': 'str', 'hidden': True},
-				task_columns.TaskStepColumn3(editable=False,  nicename='Step',   width=70),
-				task_columns.TaskStatusColumn(editable=False, nicename='Status', width=110),
+				{'nicename': 'Sort Column', 'code':'code', 'datatype': 'str', 'hidden': True},
+				task_columns.TaskStepColumn3(editable=False,  nicename='Step'),
+				task_columns.TaskStatusColumn(editable=False, nicename='Status'),
 				##{'name': 'Step',   'datatype': 'str', 'width': 120},
-				{'name': 'Percent\nframes',             'code': 'percent_frames', 'datatype': 'int',  'width': 100,  'delegate': 'ProgressBar'},
-				{'name': 'Done since\nlast Tuesday',    'code': 'change_week',    'datatype': 'int',  'width': 100,  'delegate': 'ProgressBar'},
-				{'name': 'Week\n8',                     'code': 'week_8',         'datatype': 'str',  'width':  40,  'align': 'right'},
-			    {'name': 'Week\n7',                     'code': 'week_7',         'datatype': 'str',  'width':  40,  'align': 'right'},
-			    {'name': 'Percent Shots',               'code': 'percent_shots',  'datatype': 'str',  'width': 100,  'delegate': 'ProgressBar', 'hidden': True},
+				{'nicename': 'Percent\nframes',             'code': 'percent_frames', 'datatype': 'int',  'delegate': 'ProgressBar'},
+				{'nicename': 'Done last\nWeek',    'code': 'change_week',    'datatype': 'int',  'delegate': 'ProgressBar'},
+				{'nicename': 'Week\n8',                     'code': 'week_8',         'datatype': 'str',  'align': 'right'},
+			    {'nicename': 'Week\n7',                     'code': 'week_7',         'datatype': 'str',  'align': 'right'},
+			    {'nicename': 'Percent Shots',               'code': 'percent_shots',  'datatype': 'str',  'delegate': 'ProgressBar', 'hidden': True},
 
-				##{'name': 'Bid Days\nBETA',              'code': 'bid_days',       'datatype': 'float','width':  40},
-				##{'name': 'Days Adjust\nBETA',           'code': 'days_adjust',    'datatype': 'float','width':  40},
-				##{'name': 'Worked\nBETA',                'code': 'worked',         'datatype': 'float','width':  40},
-				##{'name': 'Too Much\nBETA',              'code': 'too_much',       'datatype': 'float','width':  40},
+				##{'name': 'Bid Days\nBETA',              'code': 'bid_days',       'datatype': 'float'},
+				##{'name': 'Days Adjust\nBETA',           'code': 'days_adjust',    'datatype': 'float'},
+				##{'name': 'Worked\nBETA',                'code': 'worked',         'datatype': 'float'},
+				##{'name': 'Too Much\nBETA',              'code': 'too_much',       'datatype': 'float'},
 
-				{'name': 'Shots',                       'code': 'entities',       'datatype': 'int',  'width':  40},
-				{'name': 'Frames',                                                'datatype': 'int',  'width':  46},
-				{'name': 'Duration',                                              'datatype': 'str',  'width':  60,  'align': 'right'},
-				{'name': 'Shot Ids',                    'code': 'entity_ids',     'datatype': 'str',                 'hidden': True},
-				{'name': 'Sequences',                                             'datatype': 'str',  'width':  80},
-				{'name': 'entity_type',                                           'datatype': 'str',  'width':  80,  'hidden': True, 'private': True},
-				{'name': 'id',                                                    'datatype': 'str',                 'hidden': True, 'private': True},
+				{'nicename': 'Shots',                       'code': 'entities',       'datatype': 'int'},
+				{'nicename': 'Frames',                                                'datatype': 'int'},
+				{'nicename': 'Duration',                                              'datatype': 'str',  'align': 'right'},
+				{'nicename': 'Shot Ids',                    'code': 'entity_ids',     'datatype': 'str',  'hidden': True},
+				{'nicename': 'Sequences',                                             'datatype': 'str'},
+				{'nicename': 'entity_type',                                           'datatype': 'str',  'hidden': True, 'private': True},
+				{'nicename': 'id',                                                    'datatype': 'str',  'hidden': True, 'private': True},
 				##{'name': 'Sequences','datatype': 'str', 'width': 80}
 			]
 		else:
 			raise NotImplementedError('Asset')
+		columnWidths = {'Duration': 59,
+		                'Frames': 46,
+		                'Sequences': 257,
+		                'change_week': 79,
+		                'code': 0,
+		                'entities': 40,
+		                'entity_ids': 0,
+		                'entity_type': 0,
+		                'id': 0,
+		                'percent_frames': 75,
+		                'percent_shots': 0,
+		                'status': 90,
+		                'step': 70,
+		                'week_7': 37,
+		                'week_8': 36}
 
 		for c in columns:
 			if 'code' not in c:
-				c['code'] = c['name'].replace('\n','')
-			if 'nicename' not in c:
-				c['nicename'] = c['name']
+				c['code'] = c['nicename'].replace('\n','')
 
 		return columns
 
