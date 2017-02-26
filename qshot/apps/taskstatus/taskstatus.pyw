@@ -27,13 +27,9 @@ if __name__=='__main__':
 		pass
 
 
-import qshot.apps.taskstatus.gui as gui
+import qshot.apps.taskstatus.app as app
 import qshot.qt.darkscheme as scheme
 
 if __name__=='__main__':
-	window = gui.main()
-	scheme.applyScheme(window)
-	window._buildCurrentTab()
-	window.show()
-	_splashscreen.hide()
-	qapp.exec_()
+	app = app.StatusApp()
+	app.exec_()

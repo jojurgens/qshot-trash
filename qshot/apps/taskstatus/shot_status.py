@@ -152,7 +152,9 @@ class ShotStatus(object):
 
 		for ent_id, data in tasks_by_entity_id.items():
 			for step in self._steps:
-				if step not in data['tasks'].keys(): # no tawsk exists for this step/status. Create a placeholder entry, so that the total task counts will be correct
+				if step not in data['tasks'].keys():
+					# no task exists for this step/status. Create a placeholder
+					# entry, so that the total task counts will be correct
 					placeholder = data['entity'].copy()
 					placeholder['entity_id'] = placeholder.pop('id')
 					placeholder.update({'step': step, 'status': 'wtg', 'placeholder': True})

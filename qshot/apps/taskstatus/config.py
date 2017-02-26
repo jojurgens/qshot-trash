@@ -8,6 +8,12 @@ TOTAL_FRAMES = 107014 # elias debug
 DATABASE_SNAPSHOTS = {
     8: 'Tuesday 2017-02-21',
     7: 'Tuesday 2017-02-14',
+    5: 'Sunday 2017-02-05',
+    4: 'Sunday 2017-01-29',
+    3: 'Sunday 2017-01-22',
+    2: 'Sunday 2017-01-15',
+    1: 'Sunday 2017-01-08',
+    0: 'Sunday 2017-01-01',
 }
 
 def _timing(func):
