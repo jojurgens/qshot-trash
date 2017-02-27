@@ -123,17 +123,16 @@ class Reader(object):
 			self._insert_snapshot_data(data)
 
 	@timing
-	def load_snapshot(self, snapshot, flatten):
+	def load_snapshot(self, snapshot_filename, flatten):
 		tm = time.time()
-		if isinstance(snapshot, int):
-			snapshot = tsconfig.DATABASE_SNAPSHOTS[snapshot].split(' ')[-1]
-
-		from qshot.apps.taskstatus.shot_status import _DictOfThings
-		cachepath = ('N:/elias/.config/database_snapshots'
-	             '/taskstatus_qshot4_%s.pcl') % snapshot
-		if not Path(cachepath).exists():
-			cachepath = ('N:/elias/.config/database_snapshots'
-		             '/taskstatus_weekly_qshot4_%s.pcl') % snapshot
+		#if isinstance(snapshot, int):
+		#	snapshot = tsconfig.DATABASE_SNAPSHOTS[snapshot].split(' ')[-1]
+        #
+		from qshot.apps.taskstatus.shot_status import _DictOfThings, _ListOfThings
+		cachepath = Path('N:/elias/.config/database_snapshots', snapshot_filename + '.pcl')
+		#if not Path(cachepath).exists():
+		#	cachepath = ('N:/elias/.config/database_snapshots'
+		#             '/taskstatus_weekly_qshot4_%s.pcl') % snapshot
 		import cPickle
 		with open(cachepath, 'r') as f:
 			snapshot = cPickle.load(f)
@@ -301,10 +300,15 @@ class Reader(object):
 	def _insert_snapshot_data(self, currentdata, weeks=None):
 		"""Insert `percent_frames` numbers for previous weeks for which snapshots have been saved"""
 		total_frames = self._cachedData['total_frames']
-		weeks = sorted(tsconfig.DATABASE_SNAPSHOTS.keys())
-		weeks.reverse()
+		snapshots = dict((x[0], x)
+		                 for x in tsconfig.DATABASE_SNAPSHOTS if x[2]=='Tuesday')
+		weeknums = sorted(snapshots.keys())
+		weeknums.reverse()
+
 		for weeknum in (8,7):
-			snapshot_filename = tsconfig.DATABASE_SNAPSHOTS[weeknum].split(' ')[-1]
+			(weeknum, date, label, snapshot_filename) = snapshots[weeknum]
+
+			#snapshot_filename = tsconfig.DATABASE_SNAPSHOTS[weeknum].split(' ')[-1]
 			snapshot = self.get_data(snapshot_filename, flatten=False)
 			for step, stepdata in snapshot['tasks_by_step'].items():
 				for status, snapshot_statusdata in stepdata['tasks_by_status'].items():

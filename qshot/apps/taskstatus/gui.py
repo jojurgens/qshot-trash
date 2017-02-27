@@ -252,25 +252,40 @@ class ToolBar(QtGui.QWidget):
 		self.snapShotLabel = QtGui.QLabel("SnapShot:", self)
 		self.snapshotCombo = QtGui.QComboBox(self)
 		self.snapshotCombo.addItem('')
-		weeks = sorted(tsconfig.DATABASE_SNAPSHOTS.keys())
+		self.snapshotCombo.DATA = [(None,None,None,None)]
+		model = self.snapshotCombo.model()
+
+		weeks = sorted(tsconfig.DATABASE_SNAPSHOTS)
 		weeks.reverse()
-		for week in weeks:
-			self.snapshotCombo.addItem('Week %i - %s' %
-			                           (week, tsconfig.DATABASE_SNAPSHOTS[week]))
+		for week, date, label, cachefile in weeks:
+			text = ('Week %i - %s %s' % (week, date, label))
+			item = QtGui.QStandardItem(text)
+			item.DATA = (week, date, label, cachefile)
+			#self.model().appendRow(item)
+			model.appendRow(item)
+
+			# dont rememnber how this works so just hack it
+			# item.setData((week, date, label, cachefile))
+
+			self.snapshotCombo.DATA.append([text, week, date, label, cachefile])
+
 		self.snapShotLayout.addWidget(self.snapShotLabel)
 		self.snapShotLayout.addWidget(self.snapshotCombo)
 		self.snapshotCombo.currentIndexChanged.connect(self.setSnapShot)
 		return self.snapShotLayout
 
 
-	def setSnapShot(self, name):
-		if isinstance(name, int):
-			name = self.snapshotCombo.currentText()
-		if name=='':
+	def setSnapShot(self, comboIndex):
+		#if isinstance(name, int):
+		#	name = self.snapshotCombo.currentText()
+		if comboIndex==0:
 			self.parent().refresh(snapshot=None)
 		else:
-			name = name.split(' ')[-1]
-			self.parent().refresh(snapshot=name)
+			# oh you hackshit man
+			text, week, date, label, cachefile = self.snapshotCombo.DATA[comboIndex]
+			assert self.snapshotCombo.currentText() == text
+			#name = name.split(' ')[-1]
+			self.parent().refresh(snapshot=cachefile)
 
 
 	def _build_ignore_combo(self, ignore_asset_types=False):

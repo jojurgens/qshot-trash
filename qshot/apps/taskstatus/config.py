@@ -5,16 +5,19 @@ DEFAULT_IGNORE = {'elias': {'Shot': ['q501.0', 'q504.0', 'q505.0', 'q666.6', 'q7
                   }
 TOTAL_FRAMES = 107014 # elias debug
 
-DATABASE_SNAPSHOTS = {
-    8: 'Tuesday 2017-02-21',
-    7: 'Tuesday 2017-02-14',
-    5: 'Sunday 2017-02-05',
-    4: 'Sunday 2017-01-29',
-    3: 'Sunday 2017-01-22',
-    2: 'Sunday 2017-01-15',
-    1: 'Sunday 2017-01-08',
-    0: 'Sunday 2017-01-01',
-}
+DATABASE_SNAPSHOTS = [
+    [8, '2017-02-24',  'Friday',  'taskstatus_2017-02-24_16.49.32'],
+    [8, '2017-02-21',  'Tuesday', 'taskstatus_qshot4_2017-02-21'],
+    [7, '2017-02-14',  'Tuesday', 'taskstatus_qshot4_2017-02-14'],
+##    [5, '2017-02-05',  'Sunday',  ''],
+##    [4, '2017-01-29',  'Sunday',  ''],
+##    [3, '2017-01-22',  'Sunday',  ''],
+##    [2, '2017-01-15',  'Sunday',  ''],
+##    [1, '2017-01-08',  'Sunday',  ''],
+##    [0, '2017-01-01',  'Sunday',  ''],
+]
+
+SNAP_DATES =  ['2017-02-21','2017-02-14']
 
 def _timing(func):
 	def wrapper(*args, **kwargs):
