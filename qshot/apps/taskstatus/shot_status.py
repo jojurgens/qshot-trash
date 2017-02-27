@@ -286,8 +286,8 @@ class ShotStatus(object):
 
 	summary_statuses = {
 	    'NONE': ['wtg','rdy'],
-	    'WORK': ['ip','view','rej','tchk','tfix','hld'],
-	    'DONE': ['rev','apr','fin','wish']
+	    'WORK': ['ip','view','rej','tchk','tfix','hld','rev'],
+	    'DONE': ['apr','fin','wish']
 	}
 	def _do_combination_statuses(self):
 ##		def sum_statusdata(what, tasks_by_status):
@@ -526,19 +526,13 @@ if False:
 		count_str += ', '+value
 
 
-def main():
+
+def print_table(piss, project_statuses, statuses):
 	import qshot.lib.prettytable
-	statuses = dict((x.code, x.name) for x in get_statuses('Task','elias'))
-##	print statuses
 	table = qshot.lib.prettytable.PrettyTable(
 	    ['step','status','shot_count','frames','bid','adjust','worked'])
 	for h in table._field_names:
 		table.align[h] = 'r'
-	cachefile = Path(SNAPSHOT_DIR + r'\taskstatus.pcl').append_date(now=True)
-
-	piss = ShotStatus('elias')
-	project_statuses = [x.code for x in get_statuses('Task', 'elias')]
-	rows = []
 	for step in piss._steps:
 		if step not in ('anim','light','render'):
 			continue
@@ -571,21 +565,40 @@ def main():
 			table.add_row(['','','','','','',''])
 	print table
 
+
+def main():
+	statuses = dict((x.code, x.name) for x in get_statuses('Task','elias'))
+##	print statuses
+	cachefile = Path(SNAPSHOT_DIR + r'\taskstatus.pcl').append_date(now=True)
+
+	piss = ShotStatus('elias')
+	project_statuses = [x.code for x in get_statuses('Task', 'elias')]
+	rows = []
+	print_table(piss, project_statuses, statuses)
+
 	data = piss.__dict__.copy()
+	tasks = {}
 	del(data['_query'], data['_tasks_by_entity_id'])
 	for step, stepdata in data['tasks_by_step'].items():
 		[stepdata.pop(k) for k in stepdata.keys() if k.startswith('_')]
 		#del(stepdata['_step_shots'])
 		for status, statusdata in stepdata['tasks_by_status'].items():
 			[statusdata.pop(k) for k in statusdata.keys() if k.startswith('_')]
-			##del(statusdata['tasks'])
+			tasks[(step, status)] = statusdata.pop('tasks')
 			#del(statusdata['_status_sequences'], statusdatap['_status_shots'])
 
 	if database_config.db_name != 'qshot4':
-		cachefile = Path(SNAPSHOT_DIR + r'\taskstatus_%s.pcl' % database_config.db_name)
+		cache_status = Path(SNAPSHOT_DIR + r'\status_snapshot_%s.pcl' % database_config.db_name)
+		cache_tasks  = Path(SNAPSHOT_DIR + r'\tasks_snapshot_%s.pcl'  % database_config.db_name)
+	else:
+		cache_status = Path(SNAPSHOT_DIR + r'\status_snapshot.pcl').append_date(now=True)
+		cache_tasks  = Path(SNAPSHOT_DIR + r'\tasks_snapshot.pcl' ).append_date(now=True)
 
-	cachefile.write(data, pickle=True)
-	print 'Saved cache:',cachefile
+	cache_status.write(data, pickle=True)
+	cache_tasks.write(tasks, pickle=True)
+	print 'Saved cache:\n',cachefile,'\n',cache_tasks
+
+
 	##Path(SNAPSHOT_DIR + r'\taskstatus.py').write('TASKS=%s'%pprint.pformat(data))
 
 
