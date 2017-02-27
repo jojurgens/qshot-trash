@@ -174,6 +174,35 @@ class StatusGrid(Controller):
 			return text.split('>')[1].split('<')[0]
 
 
+
+def _gridGroupColSummary(columnNames, ROWDATA, columnList=None):
+	result = {}
+	if len(ROWDATA) < 2:
+		return {}
+	sourcedata = ROWDATA[0]['id']._rowSourceData
+
+	sum_columns = ['bid_days','days_adjust','worked',
+	               'too_much','frames', 'entities']
+	result.update(dict((x,0) for x in sum_columns))
+	for k in sum_columns:
+		if k in ROWDATA[0]:
+			numbers = [row[k].value for row in ROWDATA
+			           if row[k].value and row['status'].value not in ('NONE','WORK','DONE')]
+			value = sum(numbers)
+			#if (value > 99.5 and value < 100) or (value > 100 and value < 101):
+			#	value = 100
+			if value != 0:
+				result[k] = tsconfig._float_to_int(value)
+
+##	count_columns = ['entity_ids']
+##	result.update(dict((x,0) for x in count_columns))
+##	for k in count_columns:
+##		if k in ROWDATA[0]:
+##			result[k] = k
+	return result
+
+
+
 class ToolBar(QtGui.QWidget):
 	requestReload = QtCore.Signal()
 

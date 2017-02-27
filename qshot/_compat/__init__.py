@@ -220,8 +220,8 @@ def doGroupColSummary(columnNames, ROWDATA, columnList=None):
 		return {}
 	sourcedata = ROWDATA[0]['id']._rowSourceData
 	if 'percent_frames' in columnNames:
-		import qshot.apps.taskstatus.config as tsconfig
-		return tsconfig.doGroupColSummary(columnNames, ROWDATA, columnList=None)
+		import qshot.apps.taskstatus.gui as taskstatus
+		return taskstatus._gridGroupColSummary(columnNames, ROWDATA, columnList=None)
 
 	if 'projectname' not in sourcedata:
 		# TaskStatus is missing expected columns

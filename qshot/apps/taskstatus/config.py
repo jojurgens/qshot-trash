@@ -26,31 +26,6 @@ def _timing(func):
 	return wrapper
 
 
-
-def _getShotRowCode(status, step, status_config, step_config):
-	"""
-	The `code` value is {step.weight}_{status.weight} - eg 12_02, 07_11
-	this is just a cheap hack to ensure correct sorting, since Qshot is
-	stupid and always defaults to sorting by the code value
-	"""
-	code = ''
-	if step in (None,'-1') and status in (None,'-1'):
-		code = '00_000'
-	elif step in (None,'-1', ''):
-		code = '00_%03d' % status_config[status]['weight']
-	elif status in (None,'-1', ''):
-		code = '%02d_00' % step_config[step]['weight']
-	else:
-		try:
-			code = '%02d_%03d' % (step_config[step]['weight'],
-		                          status_config[status])
-		except KeyError:
-			try:
-				code = '%02d_666' % step_config[step]['weight']
-			except:
-				code = '666_666'
-	return code
-
 def _get_status_weights(entity_type):
 	import qshot.config_tasks as config_tasks
 	step_config = config_tasks.STEPS3[entity_type]
@@ -123,51 +98,23 @@ def __asset_query(ignore, ignore_types, projectname):
 	return query, result, all_records
 
 
-
-def doGroupColSummary(columnNames, ROWDATA, columnList=None):
-	result = {}
-	if len(ROWDATA) < 2:
-		return {}
-	sourcedata = ROWDATA[0]['id']._rowSourceData
-
-	sum_columns = ['bid_days','days_adjust','worked',
-	               'too_much','frames', 'entities']
-	result.update(dict((x,0) for x in sum_columns))
-	for k in sum_columns:
-		if k in ROWDATA[0]:
-			numbers = [row[k].value for row in ROWDATA
-			           if row[k].value and row['status'].value not in ('NONE','WORK','DONE')]
-			value = sum(numbers)
-			#if (value > 99.5 and value < 100) or (value > 100 and value < 101):
-			#	value = 100
-			if value != 0:
-				result[k] = _float_to_int(value)
-
-##	count_columns = ['entity_ids']
-##	result.update(dict((x,0) for x in count_columns))
-##	for k in count_columns:
-##		if k in ROWDATA[0]:
-##			result[k] = k
-	return result
-
-
-def model_doGroupColSummary(columnNames, ROWDATA):
-	result = {}
-	if len(ROWDATA) < 2:
-		return {}
-	sourcedata = ROWDATA[0]['id']._rowSourceData
-	# this is too hard. aassets are lazy
-	if sourcedata['entity_type']=='Shot' and sourcedata['projectname']=='solan3':
-		result = dict((x,0) for x in CONFIG.SOLAN3_PUPPET_COUNT)
-		for k in result.keys():
-			result[k] = len([k for row in ROWDATA if row[k].value])
-			if not result[k]:
-				result[k] = ''
-	elif 'bid_days' in columnNames:
-		for k in ('bid_days','days_adjust','worked','remaining'):
-			result[k] = sum([x[k].value for x in ROWDATA if x[k ].value])
-			result[k] = round(result[k], 1)
-	return result
+##def model_doGroupColSummary(columnNames, ROWDATA):
+##	result = {}
+##	if len(ROWDATA) < 2:
+##		return {}
+##	sourcedata = ROWDATA[0]['id']._rowSourceData
+##	# this is too hard. aassets are lazy
+##	if sourcedata['entity_type']=='Shot' and sourcedata['projectname']=='solan3':
+##		result = dict((x,0) for x in CONFIG.SOLAN3_PUPPET_COUNT)
+##		for k in result.keys():
+##			result[k] = len([k for row in ROWDATA if row[k].value])
+##			if not result[k]:
+##				result[k] = ''
+##	elif 'bid_days' in columnNames:
+##		for k in ('bid_days','days_adjust','worked','remaining'):
+##			result[k] = sum([x[k].value for x in ROWDATA if x[k ].value])
+##			result[k] = round(result[k], 1)
+##	return result
 
 
 
