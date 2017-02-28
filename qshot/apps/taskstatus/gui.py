@@ -135,7 +135,14 @@ class StatusGrid(Controller):
 
 	def setDefaultGrouping(self):
 		if not self._collapsedGroups:
-			self._collapsedGroups = [x for x in self.groups() if x not in ['light','render']]
+			self._collapsedGroups = [x for x in self.groups()
+			                         if x not in ['light','render','cache_anim']]
+			# oh just fuck it - this isnt working
+			if not self._collapsedGroups:
+				import qshot.config_tasks as config_tasks
+				steps = config_tasks.get_steps3('Shot','elias')
+				self._collapsedGroups = [x.code for x in steps
+				                         if x.code not in ['light','render','cache_anim']]
 		self.setGroupingNEW('step', caller='StatusWidget')
 		for index in self.VIEW.getIndexes():
 			item = index.internalPointer()

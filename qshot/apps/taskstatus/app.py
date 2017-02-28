@@ -1,13 +1,27 @@
 import sys, time
+# ------------------------------------------------------------------------------
+# set sys.path
+import os,sys,imp,time
+if __name__=='__main__':
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+	startup.startup()
+	del(imp, startup)
+# ------------------------------------------------------------------------------
+
+
 if __name__=='__main__':
 	from qshot.qt import QtGui
 	qapp = QtGui.QApplication([])
+
 import _qshot_core
 import qshot
 from qshot import Path
-import gui
-import shot_status
-import config as tsconfig
+import qshot.apps.taskstatus.gui as gui
+import qshot.apps.taskstatus.shot_status as shot_status
+import qshot.apps.taskstatus.config as tsconfig
 from qshot.lib.edl.timecode import time_pretty
 
 def timing(func):
@@ -21,7 +35,7 @@ def timing(func):
 
 class StatusApp(_qshot_core.Application):
 	__id__ = ('qScripts','StatusApp_%s%s' \
-	           % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
+		      % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
 
 	name = 'StatusApp'
 	def __init__(self, *args, **kwargs):
@@ -31,16 +45,16 @@ class StatusApp(_qshot_core.Application):
 
 	def build_gui(self, parent=None):
 		window = gui.StatusWindow(parent, app=self,
-		                          defaultWidth=600,
-		                          defaultHeight=800)
+				                  defaultWidth=600,
+				                  defaultHeight=800)
 		tabs = [['Asset', 'elias', 'Elias Assets'],
-		        ['Shot',  'elias', 'Elias Shots'],
-		        #['Shot',  'solan3','Solan3 Shots'],
-		        #['Shot',  'knerten4','Knerten4 Shots'],
-		        #['Asset', 'odd', 'Odd Assets'],
-		        #['Shot',  'odd', 'Odd Shots'],
-		        #['Shot',  'hakkebakke',  'Hakke Shots',
-		        ]
+				['Shot',  'elias', 'Elias Shots'],
+				#['Shot',  'solan3','Solan3 Shots'],
+				#['Shot',  'knerten4','Knerten4 Shots'],
+				#['Asset', 'odd', 'Odd Assets'],
+				#['Shot',  'odd', 'Odd Shots'],
+				#['Shot',  'hakkebakke',  'Hakke Shots',
+				]
 
 		for i, (entity_type, projectname, label) in enumerate(tabs):
 			window.addTab(entity_type, projectname, label)
@@ -51,7 +65,7 @@ class StatusApp(_qshot_core.Application):
 		return window
 
 	def get_data(self, entity_type, projectname, snapshot='',
-	             forceRefresh=False, ignore=None, insert_snapshot_data=True):
+		         forceRefresh=False, ignore=None, insert_snapshot_data=True):
 		if (entity_type, projectname) not in self.readers:
 			self.readers[(entity_type, projectname)] = Reader(entity_type, projectname, self)
 		reader = self.readers[(entity_type, projectname)]
@@ -60,10 +74,10 @@ class StatusApp(_qshot_core.Application):
 		ignore = ignore or self.ignored(entity_type, projectname)
 
 		sourcedata, flatdata = reader.get_data(snapshot,
-		                                       flatten = True,
-		                                       forceRefresh = forceRefresh,
-		                                       insert_snapshot_data = insert_snapshot_data,
-		                                       ignore = ignore)
+				                               flatten = True,
+				                               forceRefresh = forceRefresh,
+				                               insert_snapshot_data = insert_snapshot_data,
+				                               ignore = ignore)
 		displaydata = reader.get_display_data(flatdata)
 		return sourcedata, flatdata, displaydata
 
@@ -76,6 +90,9 @@ class StatusApp(_qshot_core.Application):
 	def weeks(self):
 		return Weeks('Shot','elias', self)
 
+	def days(self):
+		return Days('Shot','elias', self)
+
 
 
 
@@ -87,11 +104,11 @@ class Reader(object):
 		self._snapshots = {}
 		self.APP = app
 		self.options = {
-		    'use_current_shitcount': True
-		    }
+			'use_current_shitcount': True
+		}
 
 	def get_data(self, snapshot, flatten=True, forceRefresh=False, ignore=None,
-	             insert_snapshot_data=True):
+		         insert_snapshot_data=True):
 		if snapshot:
 			return self.load_snapshot(snapshot, flatten)
 		else:
@@ -104,7 +121,7 @@ class Reader(object):
 				return self._cachedData, flattened
 			return self._cachedData
 
-	@timing
+	#@timing
 	def get_db_data(self, ignore, insert_snapshot_data):
 		if not ignore:
 			raise qshot.ArgumentError('ignore')
@@ -115,19 +132,19 @@ class Reader(object):
 ##					ignore = tsconfig.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
 		assume_length = None
 		data = shot_status.ShotStatus(self._projectname,
-	                                  ignore=ignore,
-	                                  assume_length=None)
+				                      ignore=ignore,
+				                      assume_length=None)
 		self._cachedData = data
 
 		if insert_snapshot_data:
 			self._insert_snapshot_data(data)
 
-	@timing
+	#@timing
 	def load_snapshot(self, snapshot_filename, flatten):
 		tm = time.time()
 		#if isinstance(snapshot, int):
 		#	snapshot = tsconfig.DATABASE_SNAPSHOTS[snapshot].split(' ')[-1]
-        #
+	#
 		from qshot.apps.taskstatus.shot_status import _DictOfThings, _ListOfThings
 		cachepath = Path('N:/elias/.config/database_snapshots', snapshot_filename + '.pcl')
 		#if not Path(cachepath).exists():
@@ -139,23 +156,24 @@ class Reader(object):
 		if flatten:
 			flattened = self.flatten(snapshot)
 			return snapshot, flattened
-
-		self._reduce_cachesize_hack(cachepath, snapshot)
 		return snapshot
 
-	def _reduce_cachesize_hack(self, cachepath, data):
-		if 'tasks' in get_status(data, 'anim', 'ip'):
-			tasks = {}
-			for step, stepdata in data['tasks_by_step'].items():
-				for status, statusdata in stepdata['tasks_by_status'].items():
-					#if 'tasks' in statusdata:
-					tasks[(step,status)] = statusdata.pop('tasks',None)
-		Path(cachepath.replace('taskstatus','reduced')).write(data, pickle=True)
-		Path(cachepath.replace('taskstatus','taskdata')).write(tasks, pickle=True)
+##		self._reduce_cachesize_hack(cachepath, snapshot)
+##		return snapshot
+##
+##	def _reduce_cachesize_hack(self, cachepath, data):
+##		if 'tasks' in get_status(data, 'anim', 'ip'):
+##			tasks = {}
+##			for step, stepdata in data['tasks_by_step'].items():
+##				for status, statusdata in stepdata['tasks_by_status'].items():
+##					#if 'tasks' in statusdata:
+##					tasks[(step,status)] = statusdata.pop('tasks',None)
+##		Path(cachepath.replace('taskstatus','reduced')).write(data, pickle=True)
+##		Path(cachepath.replace('taskstatus','taskdata')).write(tasks, pickle=True)
 
 
 
-	@timing
+	#@timing
 	def flatten(self, sourcedata):
 		import qshot.config_tasks as config_tasks
 		step_config = config_tasks.STEPS3[self._entity_type]
@@ -166,7 +184,7 @@ class Reader(object):
 		#self.total_frames = sourcedata['total_frames']
 
 		stepcodes = [x.code for x in config_tasks.get_steps3('Shot', 'elias')
-		             if x.code not in ('animatic','editorial')]
+				     if x.code not in ('animatic','editorial')]
 
 		for stepcode in stepcodes:
 			stepdata = sourcedata['tasks_by_step'][stepcode]
@@ -181,7 +199,7 @@ class Reader(object):
 				statuscodes.insert(-4, 'wish')
 
 			statusdata = dict((status, statusdata)
-			                  for status, statusdata in stepdata['tasks_by_status'].items())
+						      for status, statusdata in stepdata['tasks_by_status'].items())
 			for st in statusdata.keys():
 				if st not in statuscodes:# and st != 'wish':
 					raise Exception('Unkown status: %s' % st)
@@ -201,7 +219,7 @@ class Reader(object):
 				status_entry = statusdata.get(statuscode)
 				if not status_entry:
 					flattened.append(
-					    self._placeholder_row(stepcode, statuscode))
+						self._placeholder_row(stepcode, statuscode))
 				else:
 					status_entry = status_entry.copy()
 					#status_entry['_step'] = stepcode
@@ -219,17 +237,17 @@ class Reader(object):
 						# The `code` value is {step.weight}_{status.weight} - eg 12_02, 07_11
 						# this is just a cheap hack to ensure correct sorting, since Qshot is
 						# stupid and always defaults to sorting by the code value
-##						'_sortcolumn':     code_sort_hack,
-						'step':           stepcode,
-						'status':         statuscode,
-						'entities':       status_entry['status_entity_count'],
-						#'percent_shots':  666,#statusdata['_status_entity_count'] / sourcedata['total_entity_count'],
-						'percent_frames': tsconfig._float_to_int(percent_frames),
-						'Shot Ids':       status_entry['status_entity_ids'],
-						'entity_type':    self._entity_type,
-						'bid_days':       round(status_entry['status_bid_days'],1),
-						'days_adjust':    round(status_entry['status_days_adjust'],1),
-						'worked':         round(status_entry['status_worked'],1),
+ 						##'_sortcolumn':     code_sort_hack,
+					     'step':           stepcode,
+					     'status':         statuscode,
+					     'entities':       status_entry['status_entity_count'],
+					     #'percent_shots':  666,#statusdata['_status_entity_count'] / sourcedata['total_entity_count'],
+					     'percent_frames': tsconfig._float_to_int(percent_frames),
+					     'Shot Ids':       status_entry['status_entity_ids'],
+					     'entity_type':    self._entity_type,
+					     'bid_days':       round(status_entry['status_bid_days'],1),
+					     'days_adjust':    round(status_entry['status_days_adjust'],1),
+					     'worked':         round(status_entry['status_worked'],1),
 					}
 					for week in (7,8):
 						week_entry = status_entry.get('_snapshot_week%i' % week)
@@ -252,29 +270,29 @@ class Reader(object):
 		return flattened
 
 
-	@timing
+	#@timing
 	def get_display_data(self, flatdata):
 		displayrows = []
 		for i, row in enumerate(flatdata):
 			row_data = {
-	            # The `code` value is {step.weight}_{status.weight} - eg 12_02, 07_11
-	            # this is just a cheap hack to ensure correct sorting, since Qshot is
-	            # stupid and always defaults to sorting by the code value
-	            'id':             i,
-	            'code':           '%03d' % i,
-	            'step':           row['_STEP'],
-	            'status':         row['_STATUS'],
-	            'entity_type':    self._entity_type,
-			    }
+				# The `code` value is {step.weight}_{status.weight} - eg 12_02, 07_11
+				# this is just a cheap hack to ensure correct sorting, since Qshot is
+				# stupid and always defaults to sorting by the code value
+				'id':             i,
+				'code':           '%03d' % i,
+				'step':           row['_STEP'],
+				'status':         row['_STATUS'],
+				'entity_type':    self._entity_type,
+			}
 			if not row.get('_PLACEHOLDER'):
 				row_data.update({
-				    'entities':       row['status_entity_count'],
-				    #'percent_shots':  666,#statusdata['_status_entity_count'] / sourcedata['total_entity_count'],
-				    'percent_frames': tsconfig._float_to_int(row['status_percent_frames']),
-				    'Shot Ids':       row['status_entity_ids'],
-				    'bid_days':       round(row['status_bid_days'],1),
-				    'days_adjust':    round(row['status_days_adjust'],1),
-				    'worked':         round(row['status_worked'],1),
+					'entities':       row['status_entity_count'],
+					#'percent_shots':  666,#statusdata['_status_entity_count'] / sourcedata['total_entity_count'],
+					'percent_frames': tsconfig._float_to_int(row['status_percent_frames']),
+					'Shot Ids':       row['status_entity_ids'],
+					'bid_days':       round(row['status_bid_days'],1),
+					'days_adjust':    round(row['status_days_adjust'],1),
+					'worked':         round(row['status_worked'],1),
 				})
 
 				if self._entity_type=='Shot':
@@ -296,12 +314,12 @@ class Reader(object):
 		return displayrows
 
 
-	@timing
+	#@timing
 	def _insert_snapshot_data(self, currentdata, weeks=None):
 		"""Insert `percent_frames` numbers for previous weeks for which snapshots have been saved"""
 		total_frames = self._cachedData['total_frames']
 		snapshots = dict((x[0], x)
-		                 for x in tsconfig.DATABASE_SNAPSHOTS if x[2]=='Tuesday')
+				         for x in tsconfig.DATABASE_SNAPSHOTS if x[2]=='Tuesday')
 		weeknums = sorted(snapshots.keys())
 		weeknums.reverse()
 
@@ -319,13 +337,13 @@ class Reader(object):
 						snapshot_statusdata['status_frames_percent'] = week_percent
 
 	def _placeholder_row(self, stepcode, statuscode):
-			row_data = {#'_sortcolumn': code_sort_hack,
-			            '_STATUS': statuscode,
-			            '_STEP': stepcode,
-			            '_PLACEHOLDER': True,
-			            'entities': [],
-			            'entity_type': self._entity_type}
-			return row_data
+		row_data = {#'_sortcolumn': code_sort_hack,
+				    '_STATUS': statuscode,
+				    '_STEP': stepcode,
+				    '_PLACEHOLDER': True,
+				    'entities': [],
+				    'entity_type': self._entity_type}
+		return row_data
 
 ##	def _sortcolumn_hack(self, status, step, status_config, step_config):
 ##		"""
@@ -367,13 +385,89 @@ class Weeks(object):
 		self.weeks[9] = self.get_data(None)
 
 	def get_data(self, weeknum, flattened=True, displaydata=False,
-	             insert_snapshot_data=False): # todo: make this standalone
+		         insert_snapshot_data=False): # todo: make this standalone
 		return self.app.get_data(self.entity_type, self.projectname, weeknum)
 
 	def __getattr__(self, key):
 		if isinstance(key, (int,long)):
 			return self.weeks[key]
 		raise KeyError(str(key))
+
+
+class Days(object):
+	def __init__(self, entity_type, projectname, app):
+		self.app = app
+		isinstance(app, StatusApp)
+		self.entity_type = entity_type
+		self.projectname = projectname
+		self.days = {}
+
+		for week, date, label, cachefile in tsconfig.DATABASE_SNAPSHOTS:
+			data, flattened, displaydata = self.get_data(cachefile)
+			self.days[date] = flattened
+		self.days['2017-02-28'] = self.get_data(None)[1]
+
+
+	def get_data(self, weeknum, flattened=True, displaydata=False,
+		         insert_snapshot_data=False): # todo: make this standalone
+		return self.app.get_data(self.entity_type, self.projectname, weeknum)
+
+	def __getattr__(self, key):
+		if isinstance(key, (int,long)):
+			return self.weeks[key]
+		raise KeyError(str(key))
+
+	def save_csv(self):
+		headers = ['date','step','status','frames', 'percent_frames', 'shotcount']
+		csv_rows = []
+		CHART_CACHE = []
+		CHART_LIGHT = []
+		CHART_RENDER = []
+		for date in sorted(self.days):
+			data = self.days[date]
+			CHART_LIGHT.append(['', date, '', date])
+			CHART_RENDER.append(['', date, '', date])
+			CHART_CACHE.append(['', date, '', date])
+			for row in data:
+				#if row.get('_PLACEHOLDER')
+				csv_rows.append([row.get(x) for x in ('_STEP','_STATUS','status_frames',
+				                                      'status_percent_frames',
+				                                      'status_entity_count')])
+				csv_rows[-1].insert(0, date)
+
+
+				if row['_STEP'] == 'cache_anim':
+					if row['_STATUS'] == 'WORK':
+						CHART_CACHE[-1][0] = row['status_entity_count']
+					if row['_STATUS'] == 'DONE':
+						CHART_CACHE[-1][2] = row['status_entity_count']
+
+
+				if row['_STEP'] == 'light':
+					if row['_STATUS'] == 'WORK':
+						CHART_LIGHT[-1][0] = row['status_entity_count']
+					if row['_STATUS'] == 'DONE':
+						CHART_LIGHT[-1][2] = row['status_entity_count']
+
+
+				if row['_STEP'] == 'render':
+					if row['_STATUS'] == 'WORK':
+						CHART_RENDER[-1][0] = row['status_entity_count']
+					if row['_STATUS'] == 'DONE':
+						CHART_RENDER[-1][2] = row['status_entity_count']
+
+
+		print 'CACHE_ANIM'
+		for x in CHART_CACHE:
+			print '\t'.join(map(str,x))
+
+		print 'LIGHT'
+		for x in CHART_LIGHT:
+			print '\t'.join(map(str,x))
+
+		print 'RENDER'
+		for x in CHART_RENDER:
+			print '\t'.join(map(str,x))
 
 
 def get_step(data, ste): # step='anim';status='ip'
@@ -386,6 +480,7 @@ if __name__=='__main__':
 	app = StatusApp()
 	app.get_data('Shot','elias')
 	tm = time.time()
-	weeks = app.weeks()
+	weeks = app.days()
+	weeks.save_csv()
 	print round(time.time()-tm, 3)
 	weeks

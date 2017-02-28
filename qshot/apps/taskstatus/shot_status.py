@@ -569,7 +569,6 @@ def print_table(piss, project_statuses, statuses):
 def main():
 	statuses = dict((x.code, x.name) for x in get_statuses('Task','elias'))
 ##	print statuses
-	cachefile = Path(SNAPSHOT_DIR + r'\taskstatus.pcl').append_date(now=True)
 
 	piss = ShotStatus('elias')
 	project_statuses = [x.code for x in get_statuses('Task', 'elias')]
@@ -588,15 +587,15 @@ def main():
 			#del(statusdata['_status_sequences'], statusdatap['_status_shots'])
 
 	if database_config.db_name != 'qshot4':
-		cache_status = Path(SNAPSHOT_DIR + r'\status_snapshot_%s.pcl' % database_config.db_name)
-		cache_tasks  = Path(SNAPSHOT_DIR + r'\tasks_snapshot_%s.pcl'  % database_config.db_name)
+			cache_status = Path(SNAPSHOT_DIR + r'\status_%s.pcl' % database_config.db_name)
+			cache_tasks  = Path(SNAPSHOT_DIR + r'\tasks_%s.pcl'  % database_config.db_name)
 	else:
 		cache_status = Path(SNAPSHOT_DIR + r'\status_snapshot.pcl').append_date(now=True)
 		cache_tasks  = Path(SNAPSHOT_DIR + r'\tasks_snapshot.pcl' ).append_date(now=True)
 
 	cache_status.write(data, pickle=True)
 	cache_tasks.write(tasks, pickle=True)
-	print 'Saved cache:\n',cachefile,'\n',cache_tasks
+	print 'Saved cache:\n',cache_status,'\n',cache_tasks
 
 
 	##Path(SNAPSHOT_DIR + r'\taskstatus.py').write('TASKS=%s'%pprint.pformat(data))

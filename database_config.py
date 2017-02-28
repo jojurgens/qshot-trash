@@ -45,14 +45,31 @@ else:
 
 ##	if 	_username=='jo' and _hostname == 'stasjon70':
 ##		TEST_DB = True
-##		db_name = 'weekly_qshot4_2017-01-01'
-##		db_name = 'weekly_qshot4_2017-01-08'
-##		db_name = 'weekly_qshot4_2017-01-15'
-##		db_name = 'weekly_qshot4_2017-01-22'
-##		db_name = 'weekly_qshot4_2017-01-29'
-##		db_name = 'weekly_qshot4_2017-02-05'
+####		db_name = 'weekly_qshot4_2017-01-01'
+####		db_name = 'weekly_qshot4_2017-01-08'
+####		db_name = 'weekly_qshot4_2017-01-15'
+####		db_name = 'weekly_qshot4_2017-01-22'
+####		db_name = 'weekly_qshot4_2017-01-29'
+####		db_name = 'weekly_qshot4_2017-02-05'
+##
+##		db_name = 'qshot4_2017-02-13_11h00m_monday'
 ##		db_name = 'qshot4_2017-02-14'
+##		db_name = 'qshot4_2017-02-15_11h00m_Wednesday'
+##		db_name = 'qshot4_2017-02-16_11h00m_Thursday'
+##		db_name = 'qshot4_2017-02-17_11h00m_Friday'
+##		db_name = 'qshot4_2017-02-18_11h00m_Saturday'
+##
+##		db_name = 'qshot4_2017-02-20_11h00m_monday'
 ##		db_name = 'qshot4_2017-02-21'
+##		db_name = 'qshot4_2017-02-22_11h00m_wednesday'
+##		db_name = 'qshot4_2017-02-23_11h00m_thursday'
+##		db_name = 'qshot4_2017-02-24__13_40'
+##		db_name = 'qshot4_2017-02-25_11h00m_saturday'
+##		db_name = 'qshot4_2017-02-25_11h00m_saturday'
+##		db_name = 'qshot4_2017-02-26_11h00m_sunday'
+##
+##		db_name = 'qshot4_2017-02-19_11h00m_sunday'
+
 
 
 	# Jo's home machine
@@ -76,7 +93,7 @@ else:
 
 	elif TEST_DB:
 		# Jo's Qvisten machine
-		mysql_hostname = 'stasjon70'
+		mysql_hostname = 'localhost'
 		mysql_user = 'root'
 		mysql_password = 'a'
 		mysql_port = 3306

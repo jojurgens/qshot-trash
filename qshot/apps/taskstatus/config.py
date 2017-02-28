@@ -6,17 +6,30 @@ DEFAULT_IGNORE = {'elias': {'Shot': ['q501.0', 'q504.0', 'q505.0', 'q666.6', 'q7
 TOTAL_FRAMES = 107014 # elias debug
 
 DATABASE_SNAPSHOTS = [
-    [8, '2017-02-24',  'Friday',  'taskstatus_2017-02-24_16.49.32'],
-    [8, '2017-02-21',  'Tuesday', 'taskstatus_qshot4_2017-02-21'],
-    [7, '2017-02-14',  'Tuesday', 'taskstatus_qshot4_2017-02-14'],
+    [7, '2017-02-13', 'Monday',    'status_qshot4_2017-02-13_11h00m_monday'],
+    [7, '2017-02-14', 'Tuesday',   'status_qshot4_2017-02-14'],
+    [7, '2017-02-15', 'Wednesday', 'status_qshot4_2017-02-15_11h00m_Wednesday'],
+    [7, '2017-02-16', 'Thursday',  'status_qshot4_2017-02-16_11h00m_Thursday'],
+    [7, '2017-02-17', 'Friday',    'status_qshot4_2017-02-17_11h00m_Friday'],
+    [7, '2017-02-18', 'Saturday',  'status_qshot4_2017-02-18_11h00m_Saturday'],
+    [7, '2017-02-19', 'Sunday',    'status_qshot4_2017-02-19_11h00m_Sunday'],
+
+    [8, '2017-02-20', 'Monday',    'status_qshot4_2017-02-20_11h00m_monday'],
+    [8, '2017-02-21', 'Tuesday',   'status_qshot4_2017-02-21'],
+    [8, '2017-02-22', 'Wednesday', 'status_qshot4_2017-02-22_11h00m_wednesday'],
+    [8, '2017-02-23', 'Thursday',  'status_qshot4_2017-02-23_11h00m_thursday'],
+    [8, '2017-02-24', 'Friday',    'status_qshot4_2017-02-24__13_40'],
+    [8, '2017-02-25', 'Saturday',  'status_qshot4_2017-02-25_11h00m_saturday'],
+    [8, '2017-02-26', 'Sunday',    'status_qshot4_2017-02-26_11h00m_sunday'],
+    [9, '2017-02-27', 'Monday',    'status_qshot4_2017-02-27_12h00m_monday']
+]
+
 ##    [5, '2017-02-05',  'Sunday',  ''],
 ##    [4, '2017-01-29',  'Sunday',  ''],
 ##    [3, '2017-01-22',  'Sunday',  ''],
 ##    [2, '2017-01-15',  'Sunday',  ''],
 ##    [1, '2017-01-08',  'Sunday',  ''],
 ##    [0, '2017-01-01',  'Sunday',  ''],
-]
-
 SNAP_DATES =  ['2017-02-21','2017-02-14']
 
 def _timing(func):
