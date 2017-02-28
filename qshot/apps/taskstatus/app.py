@@ -41,6 +41,7 @@ class StatusApp(_qshot_core.Application):
 	def __init__(self, *args, **kwargs):
 		super(StatusApp, self).__init__(*args, **kwargs)
 		self.readers = {}
+		self._summary_statuses = None
 
 
 	def build_gui(self, parent=None):
@@ -92,6 +93,50 @@ class StatusApp(_qshot_core.Application):
 
 	def days(self):
 		return Days('Shot','elias', self)
+
+	def set_summary_statuses(self, args):
+		from qshot.sql.model import Config
+		dbstatuses = Config.find(Config.category=='task_summary_status')
+		dbstatuses = dict((x.code.split('_')[1].upper(), x) for x in dbstatuses)
+		for statuscode, values in args['statuses'].items():
+			print statuscode, dbstatuses[statuscode], values
+			#dbstatuses[statuscode].value = ','.join(values)
+		#Config.commit()
+		self._summary_statuses = args['statuses']
+		args['widget'].refresh()
+		return
+
+	def summary_statuses(self):
+		if not self._summary_statuses:
+			self._summary_statuses = tsconfig.summary_statuses()
+		return self._summary_statuses
+
+	def page(self):
+		return self.window.page()
+
+	def selectedEntities(self, page=None):
+		if not page:
+			page = self.window.page()
+		return page.selectedEntities()
+
+
+
+##		if not self._summary_statuses:
+##			statuses = Config.find(Config.category=='task_summary_status')
+##			if not statuses:
+##				st_none = Config(code='shot_none', category='task_summary_status',
+##					             value=','.join(tsconfig.SUMMARY_STATUSES['NONE']))
+##				st_work = Config(code='shot_work', category='task_summary_status',
+##					             value=','.join(tsconfig.SUMMARY_STATUSES['WORK']))
+##				st_done = Config(code='shot_work', category='task_summary_status',
+##					             value=','.join(tsconfig.SUMMARY_STATUSES['DONE']))
+##				[x.add_to_session() for x in [st_none,st_work,st_done]]
+##				Config.commit()
+##				statuses = Config.find(Config.category=='task_summary_status')
+##
+##			self._summary_statuses = dict((x.code.split('_')[1].upper(), x.value.split(','))
+##			                              for x in statuses)
+##		return self._summary_statuses
 
 
 

@@ -241,6 +241,30 @@ class ToolBar(QtGui.QWidget):
 			self.toolBarLayout.addWidget(reloadButton)
 
 		_addSpacer(self.toolBarLayout)
+
+		self.settingsButton = qwidgets.PushButton(self, text='Settings',
+		                                          icon=qicons2.icons.tango_preferences_system.QIcon,
+		                                          flat=True,
+		                                          clicked=self.showSettingsWindow,
+		                                          checkable=False,
+		                                          checked=False,
+		                                          objectName='',
+		                                          minimumWidth=None,
+		                                          minimumHeight=None,
+		                                          maximumWidth=None,
+		                                          maximumHeight=None,
+		                                          fixedSize=None,
+		                                          styleSheet='',
+		                                          tip=None,
+		                                          toolTip=None,
+		                                          statusTip=None,
+		                                          enabled=None,
+		                                          disabled=None,
+		                                          visible=True,
+		                                          noFocus=True,
+		                                          parentLayout=self.toolBarLayout,
+		                                          debugColor=self,
+		                                          APP=None)
 		if entity_type == 'Asset':
 			fc_layout = self._build_ignore_combo(True)
 			self.toolBarLayout.addLayout(fc_layout)
@@ -338,6 +362,12 @@ class ToolBar(QtGui.QWidget):
 
 		combo.finishedEditing.connect(lambda *x: self.requestReload.emit())
 		return fc_layout
+
+	def showSettingsWindow(self):
+		page = self.parent()
+		self.settingsDialog = SettingsWidget(page, page.app)
+		self.settingsDialog.setStatuses.connect(page.app.set_summary_statuses)
+		self.settingsDialog.exec_()
 
 
 
@@ -765,6 +795,38 @@ class StatusWindow(MainWindow):
 	def _buildCurrentTab(self):
 		self
 
+import qshot.ui.taskStatusSettings_ui as ui
+class SettingsWidget(QtGui.QDialog):
+	setStatuses = QtCore.Signal(dict)
+
+	def __init__(self, parent, app):
+		super(SettingsWidget, self).__init__(parent)
+		self.APP = app
+		self.ui = ui.Ui_Dialog()
+		self.ui.setupUi(self)
+
+		statuses = self.APP.summary_statuses()
+		self.ui.w_none.setText(' '.join(statuses['NONE']))
+		self.ui.w_work.setText(' '.join(statuses['WORK']))
+		self.ui.w_done.setText(' '.join(statuses['DONE']))
+
+	def accept(self):
+		print 'ACCEPT'
+		statuses = {
+		    'NONE': [x for x in self.ui.w_none.text().split(' ') if x],
+		    'WORK': [x for x in self.ui.w_work.text().split(' ') if x],
+		    'DONE': [x for x in self.ui.w_done.text().split(' ') if x],
+		}
+		self.setStatuses.emit({'widget': self.parent(),
+		                       'save': self.ui.w_save_summary_status_default.isChecked(),
+		                       'statuses': statuses})
+		super(SettingsWidget, self).accept()
+
+
+	def reject(self):
+		print 'REJECT'
+		super(SettingsWidget, self).reject()
+
 
 def main(parent=None, show=False):
 	window = StatusWindow(parent,
@@ -790,12 +852,17 @@ def main(parent=None, show=False):
 		window.show()
 	return window
 
+##if __name__=='__main__':
+##	window = main()
+##	import qshot.qt.darkscheme as scheme
+##	darkScheme = scheme.DarkScheme()
+##	scheme.applyScheme(window)
+##	if len(sys.argv)>1:
+##		window.tabWidget.setCurrentWidget(window.solanWeekly)
+##	window.show()
+##	qapp.exec_()
+
 if __name__=='__main__':
-	window = main()
-	import qshot.qt.darkscheme as scheme
-	darkScheme = scheme.DarkScheme()
-	scheme.applyScheme(window)
-	if len(sys.argv)>1:
-		window.tabWidget.setCurrentWidget(window.solanWeekly)
-	window.show()
-	qapp.exec_()
+	import qshot.apps.taskstatus.app as app
+	app = app.StatusApp()
+	app.exec_()

@@ -74,7 +74,8 @@ class ShotStatus(object):
 	"""
 
 	def __init__(self, projectname, total_frames=None, ignore=None,
-	             ignore_types=None, ignore_steps=None, assume_length=None):
+	             ignore_types=None, ignore_steps=None, assume_length=None,
+	             summary_statuses = None):
 
 		tm = time.time()
 		self._query = ShotQuery(projectname)
@@ -92,6 +93,7 @@ class ShotStatus(object):
 		self.total_bid_days = 0
 		self.total_days_adjust = 0
 		self.total_worked = 0
+		self._summary_statuses = summary_statuses or tsconfig.summary_statuses()
 
 		self.error_messages = []
 		self._projectname = projectname
@@ -283,15 +285,10 @@ class ShotStatus(object):
 				STEP['step_entity_ids']     += STATUS['status_entity_ids']
 
 
-	summary_statuses = {
-	    'NONE': ['wtg','rdy'],
-	    'WORK': ['ip','view','rej','tchk','tfix','hld','rev'],
-	    'DONE': ['apr','fin','wish']
-	}
 	def _do_combination_statuses(self):
 		"""
 ##		def sum_statusdata(what, tasks_by_status):
-##			statuses = self.summary_statuses[what]
+##			statuses = self._summary_statuses[what]
 ##			sum_entry = self._make_dict('status')
 ##			for status in ('rev','apr','fin','wish'):
 ##				if status in tasks_by_status:
@@ -308,12 +305,12 @@ class ShotStatus(object):
 		"""
 
 		for stepcode, STEP in self.tasks_by_step.items():
-			for what in self.summary_statuses.keys():
-				statuses = self.summary_statuses[what]
+			for what in self._summary_statuses.keys():
+				statuses = self._summary_statuses[what]
 				sum_entry = self._make_dict('status')
 				sum_entry.update({'_STEP': stepcode, '_STATUS': what})
 
-				for status in self.summary_statuses[what]:
+				for status in self._summary_statuses[what]:
 					if status in STEP['tasks_by_status']:
 						entry = STEP['tasks_by_status'][status]
 						for k in ('bid_days', 'days_adjust', 'worked', 'entity_count', 'frames'):
@@ -416,6 +413,7 @@ def _execute_query(querystr):
 	result = cursor.fetchall()
 	cursor.close()
 	return list(result)
+
 
 class ShotQuery(object):
 	def __init__(self, projectname, ignore=qshot.NULL, lazy=False):
@@ -568,10 +566,11 @@ def print_table(piss, project_statuses, statuses):
 
 
 def main():
+	summary_statuses = tsconfig.summary_statuses()
 	statuses = dict((x.code, x.name) for x in get_statuses('Task','elias'))
 ##	print statuses
 
-	piss = ShotStatus('elias')
+	piss = ShotStatus('elias', summary_statuses=summary_statuses)
 	project_statuses = [x.code for x in get_statuses('Task', 'elias')]
 	rows = []
 	print_table(piss, project_statuses, statuses)

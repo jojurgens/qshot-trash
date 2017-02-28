@@ -32,6 +32,34 @@ DATABASE_SNAPSHOTS = [
 ##    [0, '2017-01-01',  'Sunday',  ''],
 SNAP_DATES =  ['2017-02-21','2017-02-14']
 
+
+##SUMMARY_STATUSES = {
+##    'NONE': ['wtg','rdy'],
+##    'WORK': ['ip','view','rej','tchk','tfix','hld','rev'],
+##    'DONE': ['apr','wish','fin']}
+
+
+
+def summary_statuses():
+	from qshot.sql.model import Config
+	statuses = Config.find(Config.category=='task_summary_status')
+	if not statuses:
+		st_none = Config(code='shot_none', category='task_summary_status',
+	                     value=','.join(tsconfig.SUMMARY_STATUSES['NONE']))
+		st_work = Config(code='shot_work', category='task_summary_status',
+	                     value=','.join(tsconfig.SUMMARY_STATUSES['WORK']))
+		st_done = Config(code='shot_work', category='task_summary_status',
+	                     value=','.join(tsconfig.SUMMARY_STATUSES['DONE']))
+		[x.add_to_session() for x in [st_none,st_work,st_done]]
+		Config.commit()
+		statuses = Config.find(Config.category=='task_summary_status')
+
+	result = dict((x.code.split('_')[1].upper(), x.value.split(','))
+                                  for x in statuses)
+	return result
+
+
+
 def _timing(func):
 	def wrapper(*args, **kwargs):
 		name = str(func).split(' ')[1]
