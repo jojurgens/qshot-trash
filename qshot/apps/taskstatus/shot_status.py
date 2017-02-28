@@ -222,9 +222,9 @@ class ShotStatus(object):
 
 				seqname = data['entity']['seqname']
 				STATUS['_status_sequences'].setdefault(seqname, {'seq_worked':[],
-			                                                          'seq_days_adjust':[],
-			                                                          'seq_bid_days':[]})
-				# fuck, cant just add up values on shots - must go through seqs
+				                                                 'seq_days_adjust':[],
+				                                                 'seq_bid_days':[]})
+				# Fuck, can't just add up values on shots - must go through seqs
 				seq_entry = STATUS['_status_sequences'][seqname]
 				for k in ('cut_duration', 'bid_days', 'days_adjust', 'worked'):
 					if task.get(k) is not None:
@@ -237,7 +237,7 @@ class ShotStatus(object):
 
 		# Just checking to see if we get the correct framenumber
 		self.total_frames = self.total_frames / 11
-#		assert self.total_frames == tsconfig.TOTAL_FRAMES
+		##assert self.total_frames == tsconfig.TOTAL_FRAMES
 
 		# The total_frames calculation broke when we ommited steps we dont want
 		# Deal with later
@@ -258,10 +258,9 @@ class ShotStatus(object):
 			assert STEP['step_frames1'] == total_frames, "total_frames"
 
 			for __status, STATUS in STEP['tasks_by_status'].items():
-				# bid/adjust/worked is stored by sequence, with one number
+				# Bid/adjust/worked is stored by sequence, with one number
 				# for each shot. This must be combined into a single value, since
-				# we're calculating on a per seq basis. In the future, we'll
-				# do somethimg smarter
+				# we're calculating on a per seq basis.
 				self._set_status_numbers_per_seq(STATUS)
 
 				# Now that we have calculated totals per seq, combine that
@@ -290,6 +289,7 @@ class ShotStatus(object):
 	    'DONE': ['apr','fin','wish']
 	}
 	def _do_combination_statuses(self):
+		"""
 ##		def sum_statusdata(what, tasks_by_status):
 ##			statuses = self.summary_statuses[what]
 ##			sum_entry = self._make_dict('status')
@@ -305,6 +305,7 @@ class ShotStatus(object):
 ##				sum_entry[k] = sorted(set(sum_entry[k]))
 ##			assert len(sum_entry['status_entity_ids']) == len(set(sum_entry['status_entity_ids']))
 ##			return sum_entry
+		"""
 
 		for stepcode, STEP in self.tasks_by_step.items():
 			for what in self.summary_statuses.keys():
