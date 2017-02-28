@@ -28,6 +28,8 @@ class Ui_Dialog(object):
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
 		self.textBrowser = QtGui.QTextBrowser(self.groupBox)
+		self.textBrowser.setStyleSheet(_fromUtf8("background-color:rgb(65,65,65);\n"
+"color: rgb(200,200,200);"))
 		self.textBrowser.setFrameShape(QtGui.QFrame.NoFrame)
 		self.textBrowser.setObjectName(_fromUtf8("textBrowser"))
 

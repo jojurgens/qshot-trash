@@ -78,6 +78,7 @@ class StatusApp(_qshot_core.Application):
 				                               flatten = True,
 				                               forceRefresh = forceRefresh,
 				                               insert_snapshot_data = insert_snapshot_data,
+		                                       summary_statuses=self.summary_statuses(),
 				                               ignore = ignore)
 		displaydata = reader.get_display_data(flatdata)
 		return sourcedata, flatdata, displaydata
@@ -98,12 +99,16 @@ class StatusApp(_qshot_core.Application):
 		from qshot.sql.model import Config
 		dbstatuses = Config.find(Config.category=='task_summary_status')
 		dbstatuses = dict((x.code.split('_')[1].upper(), x) for x in dbstatuses)
-		for statuscode, values in args['statuses'].items():
-			print statuscode, dbstatuses[statuscode], values
-			#dbstatuses[statuscode].value = ','.join(values)
-		#Config.commit()
+		if args.get('save'):
+			for statuscode, values in args['statuses'].items():
+				print statuscode, dbstatuses[statuscode], values
+				dbstatuses[statuscode].value = ','.join(values)
+			Config.commit()
+		for reader in self.readers.values():
+			reader._cachedData = None
 		self._summary_statuses = args['statuses']
-		args['widget'].refresh()
+		if args.get('widget'):
+			args['widget'].refresh()
 		return
 
 	def summary_statuses(self):
@@ -153,12 +158,12 @@ class Reader(object):
 		}
 
 	def get_data(self, snapshot, flatten=True, forceRefresh=False, ignore=None,
-		         insert_snapshot_data=True):
+		         insert_snapshot_data=True, summary_statuses=None):
 		if snapshot:
-			return self.load_snapshot(snapshot, flatten)
+			return self.load_snapshot(snapshot, flatten, summary_statuses)
 		else:
 			if not self._cachedData or forceRefresh:
-				self.get_db_data(ignore, insert_snapshot_data)
+				self.get_db_data(ignore, insert_snapshot_data, summary_statuses)
 
 			self.current_total_frames = self._cachedData['total_frames']
 			if flatten:
@@ -167,7 +172,7 @@ class Reader(object):
 			return self._cachedData
 
 	#@timing
-	def get_db_data(self, ignore, insert_snapshot_data):
+	def get_db_data(self, ignore, insert_snapshot_data, summary_statuses):
 		if not ignore:
 			raise qshot.ArgumentError('ignore')
 ##				#
@@ -178,14 +183,16 @@ class Reader(object):
 		assume_length = None
 		data = shot_status.ShotStatus(self._projectname,
 				                      ignore=ignore,
+		                              summary_statuses=summary_statuses,
 				                      assume_length=None)
 		self._cachedData = data
 
 		if insert_snapshot_data:
-			self._insert_snapshot_data(data)
+			# deprecate this?
+			self._insert_snapshot_data(data, summary_statuses)
 
 	#@timing
-	def load_snapshot(self, snapshot_filename, flatten):
+	def load_snapshot(self, snapshot_filename, flatten, summary_statuses):
 		tm = time.time()
 		#if isinstance(snapshot, int):
 		#	snapshot = tsconfig.DATABASE_SNAPSHOTS[snapshot].split(' ')[-1]
@@ -198,6 +205,7 @@ class Reader(object):
 		import cPickle
 		with open(cachepath, 'r') as f:
 			snapshot = cPickle.load(f)
+		self._do_combination_statuses(snapshot, summary_statuses)
 		if flatten:
 			flattened = self.flatten(snapshot)
 			return snapshot, flattened
@@ -360,7 +368,7 @@ class Reader(object):
 
 
 	#@timing
-	def _insert_snapshot_data(self, currentdata, weeks=None):
+	def _insert_snapshot_data(self, currentdata, summary_statuses, weeks=None):
 		"""Insert `percent_frames` numbers for previous weeks for which snapshots have been saved"""
 		total_frames = self._cachedData['total_frames']
 		snapshots = dict((x[0], x)
@@ -372,7 +380,9 @@ class Reader(object):
 			(weeknum, date, label, snapshot_filename) = snapshots[weeknum]
 
 			#snapshot_filename = tsconfig.DATABASE_SNAPSHOTS[weeknum].split(' ')[-1]
-			snapshot = self.get_data(snapshot_filename, flatten=False)
+			snapshot = self.get_data(snapshot_filename, flatten=False,
+			                         summary_statuses=summary_statuses)
+
 			for step, stepdata in snapshot['tasks_by_step'].items():
 				for status, snapshot_statusdata in stepdata['tasks_by_status'].items():
 					current_status_entry = currentdata['tasks_by_step'][step]['tasks_by_status'].get(status)
@@ -390,29 +400,59 @@ class Reader(object):
 				    'entity_type': self._entity_type}
 		return row_data
 
-##	def _sortcolumn_hack(self, status, step, status_config, step_config):
-##		"""
-##		The `code` value is {step.weight}_{status.weight} - eg 12_02, 07_11
-##		this is just a cheap hack to ensure correct sorting, since Qshot is
-##		stupid and always defaults to sorting by the code value
-##		"""
-##		code = ''
-##		if step in (None,'-1') and status in (None,'-1'):
-##			code = '00_000'
-##		elif step in (None,'-1', ''):
-##			code = '00_%03d' % status_config[status]['weight']
-##		elif status in (None,'-1', ''):
-##			code = '%02d_00' % step_config[step]['weight']
-##		else:
-##			try:
-##				code = '%02d_%03d' % (step_config[step]['weight'],
-##			                          status_config[status])
-##			except KeyError:
-##				try:
-##					code = '%02d_666' % step_config[step]['weight']
-##				except:
-##					code = '666_666'
-##		return code
+
+	def _make_dict(self, prefix):
+		# Same code as on ShotStatus. Merge this
+		dct = {
+	           '_' + prefix + '_shots': [],
+	           '_' + prefix + '_sequences': {},
+	           '_' + prefix + '_seqnames': [],
+	           prefix + '_seqnames_short': [],
+	           prefix + '_entity_count': 0,
+	           prefix + '_entity_ids': [],
+	           prefix + '_bid_days': 0,
+	           prefix + '_days_adjust': 0,
+	           prefix + '_worked': 0,
+	           prefix + '_percent_status': 0,
+	           prefix + '_percent_bid': 0,
+	           prefix + '_percent_worked': 0,
+	           prefix + '_percent_frames': 0,}
+
+		if prefix=='step':
+			dct['tasks_by_status'] = {}
+			dct['step_frames1'] = 0
+			dct['step_frames2'] = 0
+		else:
+			dct['tasks'] = []
+			dct['status_frames'] = 0
+		return dct
+
+
+	def _do_combination_statuses(self, data, summary_statuses):
+		# Same code as on ShotStatus. Merge this
+		for stepcode, STEP in data['tasks_by_step'].items():
+			for what in summary_statuses.keys():
+				statuses = summary_statuses[what]
+				sum_entry = self._make_dict('status')
+				sum_entry.update({'_STEP': stepcode, '_STATUS': what})
+
+				for status in summary_statuses[what]:
+					if status in STEP['tasks_by_status']:
+						entry = STEP['tasks_by_status'][status]
+						for k in ('bid_days', 'days_adjust', 'worked', 'entity_count', 'frames'):
+							sum_entry['status_'+k] += entry['status_'+k]
+						for k in ('_status_seqnames', '_status_shots',
+							      'status_entity_ids', 'status_seqnames_short'):
+							if k not in entry and k in ('_status_seqnames','_status_shots'):
+								continue # isnt imcluded in pickle - doesnt matter
+							sum_entry[k].extend(entry[k])
+
+				for k in ('_status_seqnames', 'status_seqnames_short'): # 'status_entity_ids',  shouldnt be necessary, but do it later for testing
+					sum_entry[k] = sorted(set(sum_entry[k]))
+
+				assert len(sum_entry['status_entity_ids']) == len(set(sum_entry['status_entity_ids']))
+				STEP['tasks_by_status'][what] = sum_entry
+
 
 
 #import UserList

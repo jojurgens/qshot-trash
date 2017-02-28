@@ -23,6 +23,11 @@ DATABASE_SNAPSHOTS = [
     [8, '2017-02-26', 'Sunday',    'status_qshot4_2017-02-26_11h00m_sunday'],
     [9, '2017-02-27', 'Monday',    'status_qshot4_2017-02-27_12h00m_monday']
 ]
+DATABASE_SNAPSHOTS_COMBO = [
+    [7, '2017-02-14', 'Tuesday',   'status_qshot4_2017-02-14'],
+    [8, '2017-02-21', 'Tuesday',   'status_qshot4_2017-02-21'],
+    [9, '2017-02-27', 'Monday',    'status_qshot4_2017-02-27_12h00m_monday']
+]
 
 ##    [5, '2017-02-05',  'Sunday',  ''],
 ##    [4, '2017-01-29',  'Sunday',  ''],
@@ -33,23 +38,23 @@ DATABASE_SNAPSHOTS = [
 SNAP_DATES =  ['2017-02-21','2017-02-14']
 
 
-##SUMMARY_STATUSES = {
-##    'NONE': ['wtg','rdy'],
-##    'WORK': ['ip','view','rej','tchk','tfix','hld','rev'],
-##    'DONE': ['apr','wish','fin']}
 
 
 
 def summary_statuses():
+	SUMMARY_STATUSES = {
+		'NONE': ['wtg','rdy'],
+		'WORK': ['ip','view','rej','tchk','tfix','hld','rev'],
+		'DONE': ['apr','wish','fin']}
 	from qshot.sql.model import Config
 	statuses = Config.find(Config.category=='task_summary_status')
 	if not statuses:
 		st_none = Config(code='shot_none', category='task_summary_status',
-	                     value=','.join(tsconfig.SUMMARY_STATUSES['NONE']))
+	                     value=','.join(SUMMARY_STATUSES['NONE']))
 		st_work = Config(code='shot_work', category='task_summary_status',
-	                     value=','.join(tsconfig.SUMMARY_STATUSES['WORK']))
-		st_done = Config(code='shot_work', category='task_summary_status',
-	                     value=','.join(tsconfig.SUMMARY_STATUSES['DONE']))
+	                     value=','.join(SUMMARY_STATUSES['WORK']))
+		st_done = Config(code='shot_done', category='task_summary_status',
+	                     value=','.join(SUMMARY_STATUSES['DONE']))
 		[x.add_to_session() for x in [st_none,st_work,st_done]]
 		Config.commit()
 		statuses = Config.find(Config.category=='task_summary_status')

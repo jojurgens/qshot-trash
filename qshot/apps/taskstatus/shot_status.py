@@ -76,7 +76,8 @@ class ShotStatus(object):
 	def __init__(self, projectname, total_frames=None, ignore=None,
 	             ignore_types=None, ignore_steps=None, assume_length=None,
 	             summary_statuses = None):
-
+		if not summary_statuses:
+			raise qshot.ArgumentError('summary_statuses is None')
 		tm = time.time()
 		self._query = ShotQuery(projectname)
 		print 'ShotStatus query: %s sec, %s tasks/%i linked entities' \

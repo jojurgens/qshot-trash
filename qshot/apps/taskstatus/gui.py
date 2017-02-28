@@ -413,7 +413,7 @@ class StatusWidget(QtGui.QWidget):
 			ignore = tsconfig.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
 
 		data = self.app.get_data(self._entity_type, self._projectname,
-		                      snapshot, forceRefresh=forceRefresh, ignore=ignore)
+		                         snapshot, forceRefresh=forceRefresh, ignore=ignore)
 		self._sourceData, self._displayData = data[0],data[2]
 
 	"""
@@ -573,9 +573,15 @@ class StatusWidget(QtGui.QWidget):
 		shots, frames, percent = 0,0,0
 		for sourcedata in [r.sourcedata for r in rows]:
 			if not r.treeItemx.isGroupingRow:
-				shots   += sourcedata['entities']
-				if self._entity_type=='Shot':
+				if 'entities' in sourcedata:
+					shots += sourcedata['entities']
+				else:
+					print 'sdlsjdosjkdjskdjksjkdj'
+				if self._entity_type=='Shot'\
+				   and 'Frames' in sourcedata:
 					frames  += sourcedata['Frames']
+				else:
+					print '234234234'
 				#percent += int(sourcedata['Percent'][:-2])
 
 		same_step = all([x.sourcedata['step'] == rows[0].sourcedata['step'] \
