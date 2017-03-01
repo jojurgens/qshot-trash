@@ -1,3 +1,4 @@
+from __future__ import division
 import sys, time
 # ------------------------------------------------------------------------------
 # set sys.path
@@ -10,7 +11,6 @@ if __name__=='__main__':
 	startup.startup()
 	del(imp, startup)
 # ------------------------------------------------------------------------------
-
 
 if __name__=='__main__':
 	from qshot.qt import QtGui
@@ -48,7 +48,7 @@ class StatusApp(_qshot_core.Application):
 
 	def build_gui(self, parent=None):
 		window = gui.StatusWindow(parent, app=self,
-				                  defaultWidth=800,
+				                  defaultWidth=1000,
 				                  defaultHeight=900)
 		tabs = [['Shot',  'elias', 'Elias Shots'],
 				['Asset', 'elias', 'Elias Assets'],
@@ -103,13 +103,17 @@ class StatusApp(_qshot_core.Application):
 				entry = {'weeknum': week['weeknum'], 'code': week['date'],
 					     'step': step, 'entity_type': 'Shot',
 					     'done_percent': 0, 'done_shotcount': 0,
-					     'work_percent': 0, 'work_shotcount': 0}
+					     'work_percent': 0, 'work_shotcount': 0,
+					     'change_percent': 0, 'change_frames': 0}
 				if work:
 					entry['work_percent']   = work[0]['status_percent_frames']
 					entry['work_shotcount'] = work[0]['status_entity_count']
 				if done:
-					entry['done_percent']   = done[0]['status_percent_frames']
-					entry['done_shotcount'] = done[0]['status_entity_count']
+					entry.update({
+					    'done_percent': round(done[0]['status_percent_frames'],1),
+					    'done_shotcount': done[0]['status_entity_count'],
+					    'change_percent': round(done[0]['change_percent'], 1),
+					    'change_frames': done[0]['change_frames']})
 				weekdata.append(entry)
 		return weekdata
 
@@ -120,8 +124,8 @@ class StatusApp(_qshot_core.Application):
 			return tsconfig.DEFAULT_IGNORE.get(projectname,{}).get(entity_type, {})
 
 	def weeks(self):
-		if not self._weeks:
-			self._weeks = Weeks('Shot','elias', self)
+		#if not self._weeks:
+		self._weeks = Weeks('Shot','elias', self)
 		return self._weeks
 
 	def days(self):
@@ -506,6 +510,7 @@ class Weeks(object):
 		self.projectname = projectname
 		self.data = []
 		self._get_data()
+		self.calculate_progress()
 
 	def _get_data(self):
 		for weeknum, date, day, snapshot in self._snapshots:
@@ -521,62 +526,48 @@ class Weeks(object):
 		                  'data':data, 'flattened':flattened,
 		                  'displaydata':displaydata})
 
+
 	def get_data(self, weeknum, flattened=True, displaydata=False,
 		         insert_snapshot_data=False): # todo: make this standalone
 		return self.app.get_data(self.entity_type, self.projectname, weeknum)
 
 
-	def save_csv(self):
-		headers = ['date','step','status','frames', 'percent_frames', 'shotcount']
-		csv_rows = []
-		CHART_CACHE = []
-		CHART_LIGHT = []
-		CHART_RENDER = []
-		for date in sorted(self.data):
-			data = self.data[date]
-			CHART_LIGHT.append(['', date, '', date])
-			CHART_RENDER.append(['', date, '', date])
-			CHART_CACHE.append(['', date, '', date])
-			for row in data:
-				#if row.get('_PLACEHOLDER')
-				csv_rows.append([row.get(x) for x in ('_STEP','_STATUS','status_frames',
-				                                      'status_percent_frames',
-				                                      'status_entity_count')])
-				csv_rows[-1].insert(0, date)
+	def calculate_progress(self):
+		"""Calculate amount done per week for each step. This ought to be done with Pandas
+		or something, but I dont have time to learn it now, so just a cheap hack for now"""
+		by_step =  {}
+		for weekdata in self.data:
+			#for statusdata in weekdata['flattened']:
+			done_statuses = [x for x in weekdata['flattened'] if x['_STATUS']=='DONE']
+			for done in done_statuses:
+				done['weeknum'] = weekdata['weeknum']
+				done['date'] = weekdata['date']
+				by_step.setdefault(done['_STEP'], [])
+				by_step[done['_STEP']].append(done)
+
+		for step, data in by_step.items():
+			if step=='render':
+				print step
+				for entry in data:
+					print '    {date} {status_percent_frames:.1f} {status_frames}'.format(**entry)
 
 
-				if row['_STEP'] == 'cache_anim':
-					if row['_STATUS'] == 'WORK':
-						CHART_CACHE[-1][0] = row['status_entity_count']
-					if row['_STATUS'] == 'DONE':
-						CHART_CACHE[-1][2] = row['status_entity_count']
+		total_frames = self.data[-1]['data']['total_frames']
+		for step, data in by_step.items():
+			if step!='render':
+				entry['change_frames']  = 0
+				entry['change_percent'] = 0
+				continue
+			for i, entry in enumerate(data):
+				if i==0:
+					entry['change_frames']  = 0
+					entry['change_percent'] = 0
+				else:
+					previous = data[i-1]
+					diff_frames = entry['status_frames'] - previous['status_frames']
+					entry['change_frames'] = diff_frames
+					entry['change_percent'] = 100 * diff_frames / total_frames
 
-
-				if row['_STEP'] == 'light':
-					if row['_STATUS'] == 'WORK':
-						CHART_LIGHT[-1][0] = row['status_entity_count']
-					if row['_STATUS'] == 'DONE':
-						CHART_LIGHT[-1][2] = row['status_entity_count']
-
-
-				if row['_STEP'] == 'render':
-					if row['_STATUS'] == 'WORK':
-						CHART_RENDER[-1][0] = row['status_entity_count']
-					if row['_STATUS'] == 'DONE':
-						CHART_RENDER[-1][2] = row['status_entity_count']
-
-
-		print 'CACHE_ANIM'
-		for x in CHART_CACHE:
-			print '\t'.join(map(str,x))
-
-		print 'LIGHT'
-		for x in CHART_LIGHT:
-			print '\t'.join(map(str,x))
-
-		print 'RENDER'
-		for x in CHART_RENDER:
-			print '\t'.join(map(str,x))
 
 
 class Days(Weeks):

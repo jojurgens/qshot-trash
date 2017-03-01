@@ -36,7 +36,7 @@ DATABASE_SNAPSHOTS_WEEKLY = [
     [3, '2017-01-22', 'Sunday',    'status_weekly_qshot4_2017-01-22'],
     [4, '2017-01-29', 'Sunday',    'status_weekly_qshot4_2017-01-29'],
     [5, '2017-02-05', 'Sunday',    'status_weekly_qshot4_2017-02-05'],
-    [6, '2017-02-12', 'Sunday',    'status_weekly_qshot4_2017-02-12'],
+    #[6, '2017-02-12', 'Sunday',    'status_weekly_qshot4_2017-02-12'],
     [7, '2017-02-14', 'Tuesday',   'status_qshot4_2017-02-14'],
     [8, '2017-02-21', 'Tuesday',   'status_qshot4_2017-02-21'],
     [9, '2017-02-27', 'Monday',    'status_qshot4_2017-02-27_12h00m_monday']
@@ -188,52 +188,3 @@ def _float_to_int(value, ndigits=1):
 	   or (value > 99.5 and value < 100):
 		return round(value, ndigits)
 	return int(value)
-
-
-# deprecated stuff:
-
-##class StepEntry(object):
-##	def __init__(self, data):
-##		self.__dict__ = data
-##
-##	def __repr__(self):
-##		return "<StepEntry(%s) at {address}>" % self._STEP
-##
-##class StatusEntry(StepEntry):
-##	def __init__(self, data):
-##		self.__dict__ = data
-##
-##	def __repr__(self):
-##		return "<StatusEntry(%s/%s) at {address}>" % (self._STATUS, self._STEP)
-
-
-# RESULT['tasks_by_step']['anim'].pop('_step_shots')
-# RESULT['tasks_by_step']['anim']['tasks_by_status']['apr'].pop('_status_sequences')
-# RESULT['tasks_by_step']['anim']['tasks_by_status']['apr'].pop('_status_shots')
-# RESULT['tasks_by_step']['anim']['tasks_by_status']['apr'].pop('tasks')
-
-
-
-##	if entity_type=='Shot':
-##
-##		counts = {}
-##		for step, by_status in data.items():
-##			frames = sum([x['frames'] for x in by_status.values()])
-##			counts[step] = frames
-##			for status, entry in by_status.items():
-##				entry['percent'] =  round((100.0 * float(entry['frames'])/float(total_frames)), 2)
-##				seqs = [s['seqname'] for s in entry['entities']]
-##				entry['sequences'] = sorted(set(seqs))
-##		print 'ShotStatus C', round(time.time()-tmx, 3)
-##
-##
-##	result = EntityData(data = data,
-##                        looks_correct = all([c==counts.values()[0] for c in counts.values()]),
-##                        total_shotfuckers = total_shots,
-##                        total_framefuckers = total_frames)
-
-##	def _make_placeholder(self, step, entity):
-##		placeholder = entity.copy()
-##		placeholder['entity_id'] = placeholder.pop('id')
-##		placeholder.update({'step': step, 'status': 'wtg', 'placeholder': True})
-##		return placeholder

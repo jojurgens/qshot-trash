@@ -30,16 +30,18 @@ import qshot.icons2 as qicons2
 import qshot.qt.qtwidgets as qwidgets
 from qshot.lib.edl.timecode import time_pretty
 from qshot.qt.window import MainWindow
-import qshot.qgrid.config as qgcnf
-qgcnf.colors.update({'gridLines':  [(55, 55, 55), (55, 55, 55)],
-                             'hoverCells': [(62, 76, 52), (62, 76, 52)],
-                             'rowDark':    [(65, 65, 65), (65, 65, 65)],
-                             'rowHover':   [(36, 50, 87), (36, 50, 87)],
-                             'rowLight':   [(57, 57, 57), (57, 57, 57)]})
 import qshot.entities.task.page.task_columns as task_columns
 import qshot.lib.debug as debug
 import qshot.apps.taskstatus.shot_status as shot_status
 import qshot.apps.taskstatus.config as tsconfig
+
+# som bug with grid colors with this specific gui
+import qshot.qgrid.config as qgcnf
+qgcnf.colors.update({'gridLines':  [(55, 55, 55), (55, 55, 55)],
+                     'hoverCells': [(62, 76, 52), (62, 76, 52)],
+                     'rowDark':    [(65, 65, 65), (65, 65, 65)],
+                     'rowHover':   [(36, 50, 87), (36, 50, 87)],
+                     'rowLight':   [(57, 57, 57), (57, 57, 57)]})
 
 if QSHOT_3:
 	from qshot.qgrid2.controller import Controller
@@ -261,6 +263,8 @@ class DetailsGrid(StatusGrid):
 			        ('code',            'Date',            'str',      False,    {}),
 			        ('done_percent',    'Percent\nDone',   'str',      False,    {'delegate': 'ProgressBar'}),
 			        ('done_shotcount',  'Shots\nDone',     'int',      False,    {}),
+			        ('change_percent',  'Percent\nChange',  'int',      False,    {}),
+			        ('change_frames',   'Frames\nChange',  'int',      False,    {}),
 			        ('work_percent',    'Percent\nWork',   'int',      False,    {'hidden': True, 'delegate': 'ProgressBar'}),
 			        ('work_shotcount',   'Shots\nWork',    'int',      False,    {}),
 			        ('  ',   ' ',    'int',      False,    {}),
@@ -595,7 +599,7 @@ class StatusWidget(QtGui.QWidget):
 		self.splitter.addWidget(self.grid.views.gridView)
 		self.splitter.addWidget(self.detailsGrid.views.gridView)
 		#self.splitter.setSizes([self.splitter.sizes()[0]-250, 250])
-		self.splitter.setSizes([480, 320])
+		self.splitter.setSizes([500, 500])
 
 		self.verticalLayout.addWidget(self.splitter)
 		self.verticalLayout.addWidget(self.grid.views.boxView)
