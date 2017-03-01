@@ -53,60 +53,66 @@ class StatusGrid(Controller):
 			self, parent,
 			name = self.__name,
 			app_id = app_id,
-			columnConfig = self.columns()
+			columnConfig = self.columns().columns
 		)
 
 	def columns(self):
 		if self._entity_type=='Shot':
-			columns = [
-				##{'name':' ', 'datatype': 'str',   'width':20, 'groupHack': True},
-				{'nicename': 'Sort Column', 'code':'code', 'datatype': 'str', 'hidden': True},
-				task_columns.TaskStepColumn3(editable=False,  nicename='Step'),
-				task_columns.TaskStatusColumn(editable=False, nicename='Status'),
-				##{'name': 'Step',   'datatype': 'str', 'width': 120},
-				{'nicename': 'Percent\nframes',             'code': 'percent_frames', 'datatype': 'int',  'delegate': 'ProgressBar'},
-				#{'nicename': 'Done last\nWeek',    'code': 'change_week',    'datatype': 'int',  'delegate': 'ProgressBar'},
-				#{'nicename': 'Week\n8',                     'code': 'week_8',         'datatype': 'str',  'align': 'right'},
-			    #{'nicename': 'Week\n7',                     'code': 'week_7',         'datatype': 'str',  'align': 'right'},
-			    {'nicename': 'Percent Shots',               'code': 'percent_shots',  'datatype': 'str',  'delegate': 'ProgressBar', 'hidden': True},
+			import qshot.qgrid.columns
+			class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
-				##{'name': 'Bid Days\nBETA',              'code': 'bid_days',       'datatype': 'float'},
-				##{'name': 'Days Adjust\nBETA',           'code': 'days_adjust',    'datatype': 'float'},
-				##{'name': 'Worked\nBETA',                'code': 'worked',         'datatype': 'float'},
-				##{'name': 'Too Much\nBETA',              'code': 'too_much',       'datatype': 'float'},
+				def __init__(self):
+					self._columns_config = [
 
-				{'nicename': 'Shots',                       'code': 'entities',       'datatype': 'int'},
-				{'nicename': 'Frames',                                                'datatype': 'int'},
-				{'nicename': 'Duration',                                              'datatype': 'str',  'align': 'right'},
-				{'nicename': 'Shot Ids',                    'code': 'entity_ids',     'datatype': 'str',  'hidden': True},
-				{'nicename': 'Sequences',                                             'datatype': 'str'},
-				{'nicename': 'entity_type',                                           'datatype': 'str',  'hidden': True, 'private': True},
-				{'nicename': 'id',                                                    'datatype': 'str',  'hidden': True, 'private': True},
-				##{'name': 'Sequences','datatype': 'str', 'width': 80}
-			]
-		else:
-			raise NotImplementedError('Asset')
-		columnWidths = {'Duration': 59,
-		                'Frames': 46,
-		                'Sequences': 257,
-		                'change_week': 79,
-		                'code': 0,
-		                'entities': 40,
-		                'entity_ids': 0,
-		                'entity_type': 0,
-		                'id': 0,
-		                'percent_frames': 75,
-		                'percent_shots': 0,
-		                'status': 90,
-		                'step': 70,
-		                'week_7': 37,
-		                'week_8': 36}
+					    ('id',    'id',   'int',      False,    {'hidden':True}),
+					    ('code',    'Sort Column',   'str',      False,    {'hidden':True}),
+						task_columns.TaskStepColumn3(editable=False,  nicename='Step'),
+						task_columns.TaskStatusColumn(editable=False, nicename='Status'),
+					    ('percent_frames',    'Percent\nframes',   'int',      False,    { 'delegate': 'ProgressBar'}),
+					    ('percent_shots',    'Percent\nshots',   'int',      False,    { 'delegate': 'ProgressBar', 'hidden': True}),
+					    ('entities',    'Shots',   'int',      False,    {}),
 
-		for c in columns:
-			if 'code' not in c:
-				c['code'] = c['nicename'].replace('\n','')
+						#{'nicename': 'Percent\nframes',             'code': 'percent_frames', 'datatype': 'int',  'delegate': 'ProgressBar'},
+						##{'nicename': 'Done last\nWeek',    'code': 'change_week',    'datatype': 'int',  'delegate': 'ProgressBar'},
+						##{'nicename': 'Week\n8',                     'code': 'week_8',         'datatype': 'str',  'align': 'right'},
+						##{'nicename': 'Week\n7',                     'code': 'week_7',         'datatype': 'str',  'align': 'right'},
+						#{'nicename': 'Percent Shots',               'code': 'percent_shots',  'datatype': 'str',  'delegate': 'ProgressBar', 'hidden': True},
 
-		return columns
+						##{'name': 'Bid Days\nBETA',              'code': 'bid_days',       'datatype': 'float'},
+						##{'name': 'Days Adjust\nBETA',           'code': 'days_adjust',    'datatype': 'float'},
+						##{'name': 'Worked\nBETA',                'code': 'worked',         'datatype': 'float'},
+						##{'name': 'Too Much\nBETA',              'code': 'too_much',       'datatype': 'float'},
+
+						#{'nicename': 'Shots',                       'code': 'entities',       'datatype': 'int'},
+						#{'nicename': 'Frames',                                                'datatype': 'int'},
+						#{'nicename': 'Duration',                                              'datatype': 'str',  'align': 'right'},
+						#{'nicename': 'Shot Ids',                    'code': 'entity_ids',     'datatype': 'str',  'hidden': True},
+						#{'nicename': 'Sequences',                                             'datatype': 'str'},
+						#{'nicename': 'entity_type',                                           'datatype': 'str',  'hidden': True, 'private': True},
+						#{'nicename': 'id',                                                    'datatype': 'str',  'hidden': True, 'private': True},
+						###{'name': 'Sequences','datatype': 'str', 'width': 80}
+					]
+					self.args = {
+					    'gridConfig': {},
+					    'no_grouping': {},
+					    'defaultColumnWidths': {'duration': 59,
+					                            'frames': 46,
+					                            'sequences': 257,
+					                            'change_week': 79,
+					                            'code': 0,
+					                            'entities': 40,
+					                            'entity_ids': 0,
+					                            'entity_type': 0,
+					                            'id': 0,
+					                            'percent_frames': 75,
+					                            'percent_shots': 0,
+					                            'status': 90,
+					                            'step': 70,
+					                            'week_7': 37,
+					                            'week_8': 36}}
+					self.do_that_thing()
+
+		return ColumnConfig()
 
 	def load(self, *args, **kwargs):
 		if not kwargs.pop('initialLoad', None):
@@ -211,9 +217,37 @@ def _gridGroupColSummary(columnNames, ROWDATA, columnList=None):
 
 class DetailsGrid(StatusGrid):
 	__name = 'DetailsGrid'
-
 	def columns(self):
-		columnWidths = {'code': 72,
+		import qshot.qgrid.columns
+		class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
+
+			def __init__(self):
+				self._columns_config = [
+
+			        ('id',    'id',   'int',      False,    {'hidden':True}),
+			        ('weeknum',    'Week',   'int',      False,    {}),
+			        ('code',    'Date',   'str',      False,    {}),
+			        ('done_percent',    'Percent\nDone',   'str',      False,    {'delegate': 'ProgressBar'}),
+			        ('done_shotcount',    'Shots\nDone',   'int',      False,    {}),
+			        ('work_percent',    'Percent\nWork',   'int',      False,    {'delegate': 'ProgressBar'}),
+			        ('work_shotcount',    'Shots\nWork',   'str',      False,    {}),
+			        ###{'name': 'Sequences','datatype': 'str', 'width': 80}
+			    ]
+				self.args = {
+			        'gridConfig': {},
+			        'no_grouping': {},
+			        'defaultColumnWidths':{'code': 70,
+				                           'done_percent': 68,
+				                           'done_shotcount': 47,
+				                           'week': 50,
+				                           'work_percent': 51,
+				                           'work_shotcount': 44}}
+				self.do_that_thing()
+
+		return ColumnConfig()
+
+	def __columns(self):
+		columnWidths = {'code': 70,
 		                'done_percent': 68,
 		                'done_shotcount': 47,
 		                'week': 50,
@@ -223,10 +257,10 @@ class DetailsGrid(StatusGrid):
 			columns = [
 				{'nicename': 'Week',          'code': 'weeknum',         'datatype': 'int', 'width': 40 },
 				{'nicename': 'Date',          'code': 'code',            'datatype': 'str', 'width': 50 },
-				{'nicename': 'Done\nPercent', 'code': 'done_percent',    'datatype': 'int', 'width': 68 ,  'delegate': 'ProgressBar'},
-				{'nicename': 'Done\nShots',   'code': 'done_shotcount',  'datatype': 'int', 'width': 47 },
-				{'nicename': 'Work\nPercent', 'code': 'work_percent',    'datatype': 'int', 'width': 68 ,  'delegate': 'ProgressBar'},
-				{'nicename': 'Work\nShots',   'code': 'work_shotcount',  'datatype': 'int', 'width': 47 },
+				{'nicename': 'Percent\nDone', 'code': 'done_percent',    'datatype': 'int', 'width': 68 ,  'delegate': 'ProgressBar'},
+				{'nicename': 'Shots\nDone',   'code': 'done_shotcount',  'datatype': 'int', 'width': 47 },
+				{'nicename': 'Percent\nWork', 'code': 'work_percent',    'datatype': 'int', 'width': 68 ,  'delegate': 'ProgressBar', 'hidden': True},
+				{'nicename': 'Shots\nWork',   'code': 'work_shotcount',  'datatype': 'int', 'width': 47 },
 				{'nicename': '',   'code': ' ',  'datatype': 'int', 'width': 47 },
 			]
 		else:
@@ -528,6 +562,9 @@ class StatusWidget(QtGui.QWidget):
 		self.splitter.setSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Expanding)
 		self.splitter.addWidget(self.grid.views.gridView)
 		self.splitter.addWidget(self.detailsGrid.views.gridView)
+		#self.splitter.setSizes([self.splitter.sizes()[0]-250, 250])
+		self.splitter.setSizes([700, 250])
+
 		self.verticalLayout.addWidget(self.splitter)
 		self.verticalLayout.addWidget(self.grid.views.boxView)
 		self.verticalLayout.addLayout(label_hbox)
