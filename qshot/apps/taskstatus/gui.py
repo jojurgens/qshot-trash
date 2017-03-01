@@ -30,6 +30,12 @@ import qshot.icons2 as qicons2
 import qshot.qt.qtwidgets as qwidgets
 from qshot.lib.edl.timecode import time_pretty
 from qshot.qt.window import MainWindow
+import qshot.qgrid.config as qgcnf
+qgcnf.colors.update({'gridLines':  [(55, 55, 55), (55, 55, 55)],
+                             'hoverCells': [(62, 76, 52), (62, 76, 52)],
+                             'rowDark':    [(65, 65, 65), (65, 65, 65)],
+                             'rowHover':   [(36, 50, 87), (36, 50, 87)],
+                             'rowLight':   [(57, 57, 57), (57, 57, 57)]})
 import qshot.entities.task.page.task_columns as task_columns
 import qshot.lib.debug as debug
 import qshot.apps.taskstatus.shot_status as shot_status
@@ -55,22 +61,36 @@ class StatusGrid(Controller):
 			app_id = app_id,
 			columnConfig = self.columns().columns
 		)
+		import qshot.qgrid.config as qgcnf
+		qgcnf.colors.update({'gridLines':  [(55, 55, 55), (55, 55, 55)],
+		                     'hoverCells': [(62, 76, 52), (62, 76, 52)],
+		                     'rowDark':    [(65, 65, 65), (65, 65, 65)],
+		                     'rowHover':   [(36, 50, 87), (36, 50, 87)],
+		                     'rowLight':   [(57, 57, 57), (57, 57, 57)]})
+
+
 
 	def columns(self):
 		if self._entity_type=='Shot':
 			import qshot.qgrid.columns
 			class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
-
+				_headerTooltips = {}#{'percent_frames': 'Percent of frames on shots that have this vshklaghgjkh'}
 				def __init__(self):
 					self._columns_config = [
 
-					    ('id',    'id',   'int',      False,    {'hidden':True}),
-					    ('code',    'Sort Column',   'str',      False,    {'hidden':True}),
+					    (' ',              ' ',               'int',      False,    {'hidden': True, 'private': True, 'groupHack': True, 'width':30}),
+					    ('id',             'id',               'int',      False,    {'hidden': True, 'private': True}),
+					    ('code',           'Sort Column',      'str',      False,    {'hidden':True}),
 						task_columns.TaskStepColumn3(editable=False,  nicename='Step'),
 						task_columns.TaskStatusColumn(editable=False, nicename='Status'),
-					    ('percent_frames',    'Percent\nframes',   'int',      False,    { 'delegate': 'ProgressBar'}),
-					    ('percent_shots',    'Percent\nshots',   'int',      False,    { 'delegate': 'ProgressBar', 'hidden': True}),
-					    ('entities',    'Shots',   'int',      False,    {}),
+					    ('percent_frames', 'Percent\nframes',  'int',      False,    { 'delegate': 'ProgressBar'}),
+					    ('percent_shots',  'Percent\nshots',   'int',      False,    { 'delegate': 'ProgressBar', 'hidden': True}),
+					    ('entities',       'Shots',            'int',      False,    {}),
+					    ('Frames',         'Frames',           'int',      False,    {}),
+					    ('Duration',       'Duration',         'str',      False,    {'align': 'right'}),
+					    ('entity_ids',     'Shot Ids',         'str',      False,    {'hidden': True}),
+					    ('Sequences',      'Sequences',        'str',      False,    {}),
+					    ('entity_type',    'Entity Type',      'str',      False,    {'hidden': True, 'private': True}),
 
 						#{'nicename': 'Percent\nframes',             'code': 'percent_frames', 'datatype': 'int',  'delegate': 'ProgressBar'},
 						##{'nicename': 'Done last\nWeek',    'code': 'change_week',    'datatype': 'int',  'delegate': 'ProgressBar'},
@@ -95,9 +115,9 @@ class StatusGrid(Controller):
 					self.args = {
 					    'gridConfig': {},
 					    'no_grouping': {},
-					    'defaultColumnWidths': {'duration': 59,
-					                            'frames': 46,
-					                            'sequences': 257,
+					    'defaultColumnWidths': {'Duration': 59,
+					                            'Frames': 46,
+					                            'Sequences': 257,
 					                            'change_week': 79,
 					                            'code': 0,
 					                            'entities': 40,
@@ -111,13 +131,16 @@ class StatusGrid(Controller):
 					                            'week_7': 37,
 					                            'week_8': 36}}
 					self.do_that_thing()
+					tips = {'percent_frames': 'fuck your face'}
+					for key, text in self._headerTooltips.items():
+						self.columns_by_name[key]['tooltip'] = text
 
 		return ColumnConfig()
 
-	def load(self, *args, **kwargs):
+	def load(self, data, *args, **kwargs):
 		if not kwargs.pop('initialLoad', None):
 			self.collapsedGroups()
-		super(StatusGrid, self).load(*args, **kwargs)
+		super(StatusGrid, self).load(data, *args, **kwargs)
 		self.setDefaultGrouping()
 
 	def collapsedGroups(self):
@@ -135,21 +158,25 @@ class StatusGrid(Controller):
 					self._collapsedGroups.append(text)
 		self._expandedGroups = sorted(set(self._expandedGroups))
 		self._collapsedGroups = sorted(set(self._collapsedGroups))
-		print '_expandedGroups', self._expandedGroups
-		print '_collapsedGroups', self._collapsedGroups
+		#print '_expandedGroups', self._expandedGroups
+		#print '_collapsedGroups', self._collapsedGroups
 		return self._collapsedGroups
 
 	def setDefaultGrouping(self):
 		if not self._collapsedGroups:
 			self._collapsedGroups = [x for x in self.groups()
-			                         if x not in ['light','render','cache_anim']]
+			                         if x not in ['light','render','cache_anim',
+			                                      'anim','water','comp',]]
 			# oh just fuck it - this isnt working
 			if not self._collapsedGroups:
 				import qshot.config_tasks as config_tasks
 				steps = config_tasks.get_steps3('Shot','elias')
 				self._collapsedGroups = [x.code for x in steps
-				                         if x.code not in ['light','render','cache_anim']]
+				                         if x.code not in ['light','render','cache_anim',
+				                                           'anim','water','comp',]]
+
 		self.setGroupingNEW('step', caller='StatusWidget')
+
 		for index in self.VIEW.getIndexes():
 			item = index.internalPointer()
 			if item.isGroupingRow:
@@ -189,48 +216,54 @@ class StatusGrid(Controller):
 
 
 def _gridGroupColSummary(columnNames, ROWDATA, columnList=None):
-	result = {}
-	if len(ROWDATA) < 2:
-		return {}
-	sourcedata = ROWDATA[0]['id']._rowSourceData
-
-	sum_columns = ['bid_days','days_adjust','worked',
-	               'too_much','frames', 'entities']
-	result.update(dict((x,0) for x in sum_columns))
-	for k in sum_columns:
-		if k in ROWDATA[0]:
-			numbers = [row[k].value for row in ROWDATA
-			           if row[k].value and row['status'].value not in ('NONE','WORK','DONE')]
-			value = sum(numbers)
-			#if (value > 99.5 and value < 100) or (value > 100 and value < 101):
-			#	value = 100
-			if value != 0:
-				result[k] = tsconfig._float_to_int(value)
-
-##	count_columns = ['entity_ids']
-##	result.update(dict((x,0) for x in count_columns))
-##	for k in count_columns:
+	return {}
+##	result = {}
+##	if len(ROWDATA) < 2:
+##		return {}
+##	sourcedata = ROWDATA[0]['id']._rowSourceData
+##
+##	sum_columns = ['bid_days','days_adjust','worked',
+##	               'too_much','frames', 'entities']
+##	result.update(dict((x,0) for x in sum_columns))
+##	for k in sum_columns:
 ##		if k in ROWDATA[0]:
-##			result[k] = k
-	return result
+##			numbers = [row[k].value for row in ROWDATA
+##			           if row[k].value and row['status'].value not in ('NONE','WORK','DONE')]
+##			value = sum(numbers)
+##			#if (value > 99.5 and value < 100) or (value > 100 and value < 101):
+##			#	value = 100
+##			if value != 0:
+##				result[k] = tsconfig._float_to_int(value)
+##
+####	count_columns = ['entity_ids']
+####	result.update(dict((x,0) for x in count_columns))
+####	for k in count_columns:
+####		if k in ROWDATA[0]:
+####			result[k] = k
+##	return result
 
 
 class DetailsGrid(StatusGrid):
-	__name = 'DetailsGrid'
+	__name = 'DetailsGrid2'
+##	def __init__(self, *args, **kwargs):
+##		super(DetailsGrid, self).__init__(*args, **kwargs)
+##		self.VIEW.header().setStretchLastSection(False)
+
 	def columns(self):
 		import qshot.qgrid.columns
 		class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 			def __init__(self):
 				self._columns_config = [
-
-			        ('id',    'id',   'int',      False,    {'hidden':True}),
-			        ('weeknum',    'Week',   'int',      False,    {}),
-			        ('code',    'Date',   'str',      False,    {}),
+				    task_columns.TaskStepColumn3(editable=False,  nicename='Step', hidden=True),
+			        ('id',              'id',              'int',      False,    {'hidden':True}),
+			        ('weeknum',         'Week',            'str',      False,    {'align':'right'}),
+			        ('code',            'Date',            'str',      False,    {}),
 			        ('done_percent',    'Percent\nDone',   'str',      False,    {'delegate': 'ProgressBar'}),
-			        ('done_shotcount',    'Shots\nDone',   'int',      False,    {}),
-			        ('work_percent',    'Percent\nWork',   'int',      False,    {'delegate': 'ProgressBar'}),
-			        ('work_shotcount',    'Shots\nWork',   'str',      False,    {}),
+			        ('done_shotcount',  'Shots\nDone',     'int',      False,    {}),
+			        ('work_percent',    'Percent\nWork',   'int',      False,    {'hidden': True, 'delegate': 'ProgressBar'}),
+			        ('work_shotcount',   'Shots\nWork',    'int',      False,    {}),
+			        ('  ',   ' ',    'int',      False,    {}),
 			        ###{'name': 'Sequences','datatype': 'str', 'width': 80}
 			    ]
 				self.args = {
@@ -239,10 +272,11 @@ class DetailsGrid(StatusGrid):
 			        'defaultColumnWidths':{'code': 70,
 				                           'done_percent': 68,
 				                           'done_shotcount': 47,
-				                           'week': 50,
-				                           'work_percent': 51,
-				                           'work_shotcount': 44}}
+				                           'weeknum': 40,
+				                           'work_percent': 52,
+				                           'work_shotcount': 38}}
 				self.do_that_thing()
+
 
 		return ColumnConfig()
 
@@ -255,7 +289,7 @@ class DetailsGrid(StatusGrid):
 		                'work_shotcount': 44}
 		if self._entity_type=='Shot':
 			columns = [
-				{'nicename': 'Week',          'code': 'weeknum',         'datatype': 'int', 'width': 40 },
+				{'nicename': 'Week',          'code': 'weeknum',         'datatype': 'int', 'width': 30 },
 				{'nicename': 'Date',          'code': 'code',            'datatype': 'str', 'width': 50 },
 				{'nicename': 'Percent\nDone', 'code': 'done_percent',    'datatype': 'int', 'width': 68 ,  'delegate': 'ProgressBar'},
 				{'nicename': 'Shots\nDone',   'code': 'done_shotcount',  'datatype': 'int', 'width': 47 },
@@ -270,7 +304,13 @@ class DetailsGrid(StatusGrid):
 		return columns
 
 	def setDefaultGrouping(self):
-		return
+		self.setGroupingNEW('step', caller='StatusWidget')
+		##steps = [x['step'] for x in self.DATA.sourceData]
+		##if len(set(steps)) > 1:
+		##	self.setGroupingNEW('step', caller='StatusWidget')
+		##else:
+		##	self.setGroupingNEW('turnOffMotherFucker', caller='StatusWidget')
+
 
 	def _randomData(self):
 		data = []
@@ -318,30 +358,19 @@ class ToolBar(QtGui.QWidget):
 			self.toolBarLayout.addWidget(reloadButton)
 
 		_addSpacer(self.toolBarLayout)
+		self.displayLabel = QtGui.QLabel('Show Statuses:')
+		self.displayCombo = QtGui.QComboBox(self)
+		self.displayCombo.addItem('Summaries')
+		self.displayCombo.addItem('All')
+		self.displayCombo.currentIndexChanged.connect(lambda x: self.requestReload.emit())
+		self.toolBarLayout.addWidget(self.displayLabel)
+		self.toolBarLayout.addWidget(self.displayCombo)
 
 		self.settingsButton = qwidgets.PushButton(self, text='Settings',
 		                                          icon=qicons2.icons.tango_preferences_system.QIcon,
 		                                          flat=True,
 		                                          clicked=self.showSettingsWindow,
-		                                          checkable=False,
-		                                          checked=False,
-		                                          objectName='',
-		                                          minimumWidth=None,
-		                                          minimumHeight=None,
-		                                          maximumWidth=None,
-		                                          maximumHeight=None,
-		                                          fixedSize=None,
-		                                          styleSheet='',
-		                                          tip=None,
-		                                          toolTip=None,
-		                                          statusTip=None,
-		                                          enabled=None,
-		                                          disabled=None,
-		                                          visible=True,
-		                                          noFocus=True,
-		                                          parentLayout=self.toolBarLayout,
-		                                          debugColor=self,
-		                                          APP=None)
+		                                          parentLayout=self.toolBarLayout)
 		if entity_type == 'Asset':
 			fc_layout = self._build_ignore_combo(True)
 			self.toolBarLayout.addLayout(fc_layout)
@@ -351,6 +380,7 @@ class ToolBar(QtGui.QWidget):
 
 		reloadGridButton = qwidgets.FlatHoverButt2(self, icon=qicons2.actions.reload.QIcon,
 				                                   fixedSize=(20,20),
+		                                           parentLayout=self.toolBarLayout,
 				                                   clicked=self.requestReload)
 		self.toolBarLayout.addWidget(reloadGridButton)
 
@@ -438,6 +468,8 @@ class ToolBar(QtGui.QWidget):
 		fc_layout.addWidget(combo)
 
 		combo.finishedEditing.connect(lambda *x: self.requestReload.emit())
+		label.hide()
+		combo.hide()
 		return fc_layout
 
 	def showSettingsWindow(self):
@@ -563,7 +595,7 @@ class StatusWidget(QtGui.QWidget):
 		self.splitter.addWidget(self.grid.views.gridView)
 		self.splitter.addWidget(self.detailsGrid.views.gridView)
 		#self.splitter.setSizes([self.splitter.sizes()[0]-250, 250])
-		self.splitter.setSizes([700, 250])
+		self.splitter.setSizes([480, 320])
 
 		self.verticalLayout.addWidget(self.splitter)
 		self.verticalLayout.addWidget(self.grid.views.boxView)
@@ -578,9 +610,8 @@ class StatusWidget(QtGui.QWidget):
 		self.grid = StatusGrid(self, self._displayData,
 		                       self._entity_type, self._projectname,
 				               ('StatusWidget', '%s/%s' % (self._entity_type, self._projectname)))
-		self.grid.load(self._displayData, initialLoad=True)
-
-		self.detailsGrid = DetailsGrid(self, self._displayData,
+		self.load(self._displayData)
+		self.detailsGrid = DetailsGrid(self, None,
 		                              self._entity_type, self._projectname,
 		                              ('DetailsGrid', '%s/%s' % (self._entity_type, self._projectname)))
 
@@ -607,6 +638,10 @@ class StatusWidget(QtGui.QWidget):
 		self.assume_length_spinBox.setDisabled(True)
 		return fc_layout
 
+	def load(self, data, initialLoad=False):
+		if self._toolBar.displayCombo.currentText() == 'Summaries':
+			data = [x for x in data if x['status'] in ('NONE','WORK','DONE')]
+		self.grid.load(data, initialLoad=True)
 
 	def refresh(self, snapshot='', assume_length=None, forceRefresh=False,):
 		self.setCursor(Qt.BusyCursor)
@@ -621,7 +656,8 @@ class StatusWidget(QtGui.QWidget):
 		tm = time.time()
 
 		self._update_total_count()
-		self.grid.load(self._displayData)
+
+		self.load(self._displayData)
 
 		print 'grid refresh', round(time.time()-tm, 3)
 		self.setCursor(Qt.ArrowCursor)
@@ -695,23 +731,34 @@ class StatusWidget(QtGui.QWidget):
 ##		self.label_frames.setText('%s frames'% (str(frames).rjust(5)))
 		#self.detailsGrid.updateView(self.detailsGrid._randomData())
 		#self.loadDetails(rows[0].sourcedata['step'])
-		step = rows[0].sourcedata['step']
-		weeks = self.app.weeks()
-		weekdata = []
-		for week in weeks.data: # week = weeks.data[0]
-			work = [x for x in week['flattened'] if x['_STEP'] == step and x['_STATUS']=='WORK']
-			done = [x for x in week['flattened'] if x['_STEP'] == step and x['_STATUS']=='DONE']
-			entry = {'weeknum': week['weeknum'], 'code': week['date'],
-			         'done_percent': 0, 'done_shotcount': 0,
-			         'work_percent': 0, 'work_shotcount': 0}
-			if work:
-				entry['work_percent']   = work[0]['status_percent_frames']
-				entry['work_shotcount'] = work[0]['status_entity_count']
-			if done:
-				entry['done_percent']   = done[0]['status_percent_frames']
-				entry['done_shotcount'] = done[0]['status_entity_count']
-			weekdata.append(entry)
-		#self.loadDetails(rows[0].sourcedata['step'])
+		if rows:
+			steps = list(set([x.sourcedata['step'] for x in rows]))
+			weekdata = self.app.get_details(steps)
+			self.detailsGrid.load(weekdata)
+		else:
+			items = self.grid.selectedItems()
+			if items and items[0].isGroupingRow:
+				step = items[0].itemData[0]['value'].lower()
+				step = step.split('>')[1].split('<')[0]
+				weekdata = self.app.get_details(rows[0].sourcedata['step'])
+				self.detailsGrid.load(weekdata)
+			else:
+				self.detailsGrid.clear()
+##		weekdata = []
+##		for week in weeks.data: # week = weeks.data[0]
+##			work = [x for x in week['flattened'] if x['_STEP'] == step and x['_STATUS']=='WORK']
+##			done = [x for x in week['flattened'] if x['_STEP'] == step and x['_STATUS']=='DONE']
+##			entry = {'weeknum': week['weeknum'], 'code': week['date'],
+##			         'done_percent': 0, 'done_shotcount': 0,
+##			         'work_percent': 0, 'work_shotcount': 0}
+##			if work:
+##				entry['work_percent']   = work[0]['status_percent_frames']
+##				entry['work_shotcount'] = work[0]['status_entity_count']
+##			if done:
+##				entry['done_percent']   = done[0]['status_percent_frames']
+##				entry['done_shotcount'] = done[0]['status_entity_count']
+##			weekdata.append(entry)
+##		#self.loadDetails(rows[0].sourcedata['step'])
 
 		self.detailsGrid.load(weekdata)
 
@@ -818,7 +865,7 @@ class StatusWindow(MainWindow):
 	_windowShown = QtCore.Signal()
 
 	def __init__(self, parent, defaultWidth=None, defaultHeight=None, app=None):
-		self._app_id = qshot.__id__[0], qshot.__id__[1]+'-StatusWindow'
+		self._app_id = qshot.__id__[0], qshot.__id__[1]+'-StatusWindow2'
 		super(StatusWindow, self).__init__(parent, app_id=self._app_id)
 		self.DICT = self.__dict__
 		self.APP = app
@@ -967,8 +1014,6 @@ def main(parent=None, show=False):
 	window.addSolanWeeklyOutput()
 	window.addScheduleBoard()
 
-	#window.resize(600,800)
-	#window.selectTab('Shot', 'solan2')
 	if show:
 		window.show()
 	return window

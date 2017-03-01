@@ -48,10 +48,10 @@ class StatusApp(_qshot_core.Application):
 
 	def build_gui(self, parent=None):
 		window = gui.StatusWindow(parent, app=self,
-				                  defaultWidth=600,
-				                  defaultHeight=800)
-		tabs = [['Asset', 'elias', 'Elias Assets'],
-				['Shot',  'elias', 'Elias Shots'],
+				                  defaultWidth=800,
+				                  defaultHeight=900)
+		tabs = [['Shot',  'elias', 'Elias Shots'],
+				['Asset', 'elias', 'Elias Assets'],
 				#['Shot',  'solan3','Solan3 Shots'],
 				#['Shot',  'knerten4','Knerten4 Shots'],
 				#['Asset', 'odd', 'Odd Assets'],
@@ -61,8 +61,13 @@ class StatusApp(_qshot_core.Application):
 
 		for i, (entity_type, projectname, label) in enumerate(tabs):
 			window.addTab(entity_type, projectname, label)
+
+		from qshot.qt import QtCore, QtWebKit
+		self.webview = QtWebKit.QWebView(window)
+		self.webview.setHtml('<img src="file:///N:/elias/.config/screengrabs/render_status.png">')
+		window.tabWidget.insertTab(1, self.webview, 'Elias Render')
 		window.addSolanWeeklyOutput()
-		window.addScheduleBoard()
+		#window.addScheduleBoard()
 
 		self.window = window
 		return window
@@ -85,9 +90,28 @@ class StatusApp(_qshot_core.Application):
 		displaydata = reader.get_display_data(flatdata)
 		return sourcedata, flatdata, displaydata
 
-##	def get_details(self, step):
-##		weeks = self.weeks()
-##		return weeks
+	def get_details(self, steps):
+		if isinstance(steps, basestring):
+			steps = [steps]
+		weeks = self.weeks()
+		# move this to reader?
+		weekdata = []
+		for week in weeks.data: # week = weeks.data[0]
+			for step in steps:
+				work = [x for x in week['flattened'] if x['_STEP'] == step and x['_STATUS']=='WORK']
+				done = [x for x in week['flattened'] if x['_STEP'] == step and x['_STATUS']=='DONE']
+				entry = {'weeknum': week['weeknum'], 'code': week['date'],
+					     'step': step, 'entity_type': 'Shot',
+					     'done_percent': 0, 'done_shotcount': 0,
+					     'work_percent': 0, 'work_shotcount': 0}
+				if work:
+					entry['work_percent']   = work[0]['status_percent_frames']
+					entry['work_shotcount'] = work[0]['status_entity_count']
+				if done:
+					entry['done_percent']   = done[0]['status_percent_frames']
+					entry['done_shotcount'] = done[0]['status_entity_count']
+				weekdata.append(entry)
+		return weekdata
 
 	def ignored(self, entity_type, projectname):
 		if hasattr(self.window, '_toolBar'):
@@ -492,7 +516,7 @@ class Weeks(object):
 
 		# Add current status
 		data, flattened, displaydata = self.get_data(None)
-		self.data.append({'snapshot':None, 'weeknum':666,
+		self.data.append({'snapshot':None, 'weeknum':'now',
 		                  'date': '2017-03-01',
 		                  'data':data, 'flattened':flattened,
 		                  'displaydata':displaydata})

@@ -255,15 +255,15 @@ def _copy_look_dict():
 
 
 _very_dark = False
-_look_darker = _copy_look_dict()
-
-_look_darker['colors'].update({
-        'base': [66,60][_very_dark],
-        'view_background': [60,56][_very_dark]
-    })
-_look_darker['colors']['grid']['rowDark'] = [(64,64,64),(63,63,63)][_very_dark]
-_look_darker['colors']['grid']['rowLight'] = [(58,58,58),(57,57,57)][_very_dark]
-_look_darker['colors']['text_grid'] = (220,220,220)
+##_look_darker = _copy_look_dict()
+##
+##_look_darker['colors'].update({
+##        'base': [66,60][_very_dark],
+##        'view_background': [60,56][_very_dark]
+##    })
+##_look_darker['colors']['grid']['rowDark'] = [(64,64,64),(63,63,63)][_very_dark]
+##_look_darker['colors']['grid']['rowLight'] = [(58,58,58),(57,57,57)][_very_dark]
+##_look_darker['colors']['text_grid'] = (220,220,220)
 
 
 

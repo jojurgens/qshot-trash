@@ -164,7 +164,7 @@ CONFIG = _(
                             'setup', 'solve',
                             'layout', 'block',
                             'bgsketch', 'projection',
-                            'anim',
+                            'anim', 'cache_anim', 'water',
                             'stbrd_1','edit_1',
                             'block2d', 'anim2d', 'clean2d', 'color2d', 'bglayout', 'bgcolor',
 
