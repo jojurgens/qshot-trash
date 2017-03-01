@@ -6,7 +6,13 @@ DEFAULT_IGNORE = {'elias': {'Shot': ['q501.0', 'q504.0', 'q505.0', 'q666.6', 'q7
 TOTAL_FRAMES = 107014 # elias debug
 
 DATABASE_SNAPSHOTS = [
-    [7, '2017-02-13', 'Monday',    'status_qshot4_2017-02-13_11h00m_monday'],
+    [0, '2017-01-01', 'Sunday',    'status_weekly_qshot4_2017-01-01'],
+    [1, '2017-01-08', 'Sunday',    'status_weekly_qshot4_2017-01-08'],
+    [2, '2017-01-15', 'Sunday',    'status_weekly_qshot4_2017-01-15'],
+    [3, '2017-01-22', 'Sunday',    'status_weekly_qshot4_2017-01-22'],
+    [4, '2017-01-29', 'Sunday',    'status_weekly_qshot4_2017-01-29'],
+    [5, '2017-02-05', 'Sunday',    'status_weekly_qshot4_2017-02-05'],
+    [6, '2017-02-12', 'Sunday',    'status_weekly_qshot4_2017-02-12'],
     [7, '2017-02-14', 'Tuesday',   'status_qshot4_2017-02-14'],
     [7, '2017-02-15', 'Wednesday', 'status_qshot4_2017-02-15_11h00m_Wednesday'],
     [7, '2017-02-16', 'Thursday',  'status_qshot4_2017-02-16_11h00m_Thursday'],
@@ -23,7 +29,14 @@ DATABASE_SNAPSHOTS = [
     [8, '2017-02-26', 'Sunday',    'status_qshot4_2017-02-26_11h00m_sunday'],
     [9, '2017-02-27', 'Monday',    'status_qshot4_2017-02-27_12h00m_monday']
 ]
-DATABASE_SNAPSHOTS_COMBO = [
+DATABASE_SNAPSHOTS_WEEKLY = [
+    [0, '2017-01-01', 'Sunday',    'status_weekly_qshot4_2017-01-01'],
+    [1, '2017-01-08', 'Sunday',    'status_weekly_qshot4_2017-01-08'],
+    [2, '2017-01-15', 'Sunday',    'status_weekly_qshot4_2017-01-15'],
+    [3, '2017-01-22', 'Sunday',    'status_weekly_qshot4_2017-01-22'],
+    [4, '2017-01-29', 'Sunday',    'status_weekly_qshot4_2017-01-29'],
+    [5, '2017-02-05', 'Sunday',    'status_weekly_qshot4_2017-02-05'],
+    [6, '2017-02-12', 'Sunday',    'status_weekly_qshot4_2017-02-12'],
     [7, '2017-02-14', 'Tuesday',   'status_qshot4_2017-02-14'],
     [8, '2017-02-21', 'Tuesday',   'status_qshot4_2017-02-21'],
     [9, '2017-02-27', 'Monday',    'status_qshot4_2017-02-27_12h00m_monday']

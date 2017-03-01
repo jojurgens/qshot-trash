@@ -848,7 +848,7 @@ class HelpPage(QtGui.QWidget):
 	def load(self, *x, **xx):
 		import qshot
 		url = qshot.ROOT_PACKAGE + '/docs/index.html'
-		self.webview.setUrl(QtCore.QUrl('file:///'+url))
+		self.webview.setUrl(QtCore.QUrl('https://github.com/d3/d3/wiki/Gallery'))
 
 	def _swallow(self, *args, **kwargs):
 		pass

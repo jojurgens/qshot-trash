@@ -980,7 +980,7 @@ class ProgressBarDelegate(BaseDelegate):
 
 
 	def _getBarColor(self, cell):
-		status = cell._rowSourceData['status']
+		status = cell._rowSourceData.get('status')
 		if status in ('wtg','rdy','hld','omt','NONE',None,'','-1'):
 			return 'grey'
 		if status in ('ip','WORK'):

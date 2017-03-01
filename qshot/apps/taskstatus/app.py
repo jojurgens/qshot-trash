@@ -40,7 +40,9 @@ class StatusApp(_qshot_core.Application):
 	name = 'StatusApp'
 	def __init__(self, *args, **kwargs):
 		super(StatusApp, self).__init__(*args, **kwargs)
-		self.readers = {}
+		self._readers = {}
+		self._weeks = None
+		self._days = None
 		self._summary_statuses = None
 
 
@@ -67,9 +69,9 @@ class StatusApp(_qshot_core.Application):
 
 	def get_data(self, entity_type, projectname, snapshot='',
 		         forceRefresh=False, ignore=None, insert_snapshot_data=True):
-		if (entity_type, projectname) not in self.readers:
-			self.readers[(entity_type, projectname)] = Reader(entity_type, projectname, self)
-		reader = self.readers[(entity_type, projectname)]
+		if (entity_type, projectname) not in self._readers:
+			self._readers[(entity_type, projectname)] = Reader(entity_type, projectname, self)
+		reader = self._readers[(entity_type, projectname)]
 		isinstance(reader, Reader)
 
 		ignore = ignore or self.ignored(entity_type, projectname)
@@ -83,6 +85,10 @@ class StatusApp(_qshot_core.Application):
 		displaydata = reader.get_display_data(flatdata)
 		return sourcedata, flatdata, displaydata
 
+##	def get_details(self, step):
+##		weeks = self.weeks()
+##		return weeks
+
 	def ignored(self, entity_type, projectname):
 		if hasattr(self.window, '_toolBar'):
 			return [item.code for item in ignore]
@@ -90,10 +96,20 @@ class StatusApp(_qshot_core.Application):
 			return tsconfig.DEFAULT_IGNORE.get(projectname,{}).get(entity_type, {})
 
 	def weeks(self):
-		return Weeks('Shot','elias', self)
+		if not self._weeks:
+			self._weeks = Weeks('Shot','elias', self)
+		return self._weeks
 
 	def days(self):
-		return Days('Shot','elias', self)
+		if not self._days:
+			self._days = Days('Shot','elias', self)
+		return self._days
+
+	def refresh(self):
+		self._readers = {}
+		self._weeks = None
+		self._days = None
+
 
 	def set_summary_statuses(self, args):
 		from qshot.sql.model import Config
@@ -104,8 +120,9 @@ class StatusApp(_qshot_core.Application):
 				print statuscode, dbstatuses[statuscode], values
 				dbstatuses[statuscode].value = ','.join(values)
 			Config.commit()
-		for reader in self.readers.values():
-			reader._cachedData = None
+		self.refresh()
+		#for reader in self._readers.values():
+		#	reader._cachedData = None
 		self._summary_statuses = args['statuses']
 		if args.get('widget'):
 			args['widget'].refresh()
@@ -457,50 +474,33 @@ class Reader(object):
 
 #import UserList
 class Weeks(object):
+	_snapshots = tsconfig.DATABASE_SNAPSHOTS_WEEKLY
 	def __init__(self, entity_type, projectname, app):
 		self.app = app
 		isinstance(app, StatusApp)
 		self.entity_type = entity_type
 		self.projectname = projectname
-		self.weeks = {}
+		self.data = []
+		self._get_data()
 
-		for weeknum in tsconfig.DATABASE_SNAPSHOTS.keys():
-			data, flattened, displaydata = self.get_data(weeknum)
-			self.weeks[weeknum] = flattened
-		self.weeks[9] = self.get_data(None)
+	def _get_data(self):
+		for weeknum, date, day, snapshot in self._snapshots:
+			data, flattened, displaydata = self.get_data(snapshot)
+			self.data.append({
+			    'weeknum':weeknum, 'date':date, 'day':day, 'snapshot':snapshot,
+			    'data':data, 'flattened':flattened, 'displaydata':displaydata})
 
-	def get_data(self, weeknum, flattened=True, displaydata=False,
-		         insert_snapshot_data=False): # todo: make this standalone
-		return self.app.get_data(self.entity_type, self.projectname, weeknum)
-
-	def __getattr__(self, key):
-		if isinstance(key, (int,long)):
-			return self.weeks[key]
-		raise KeyError(str(key))
-
-
-class Days(object):
-	def __init__(self, entity_type, projectname, app):
-		self.app = app
-		isinstance(app, StatusApp)
-		self.entity_type = entity_type
-		self.projectname = projectname
-		self.days = {}
-
-		for week, date, label, cachefile in tsconfig.DATABASE_SNAPSHOTS:
-			data, flattened, displaydata = self.get_data(cachefile)
-			self.days[date] = flattened
-		self.days['2017-02-28'] = self.get_data(None)[1]
-
+		# Add current status
+		data, flattened, displaydata = self.get_data(None)
+		self.data.append({'snapshot':None, 'weeknum':666,
+		                  'date': '2017-03-01',
+		                  'data':data, 'flattened':flattened,
+		                  'displaydata':displaydata})
 
 	def get_data(self, weeknum, flattened=True, displaydata=False,
 		         insert_snapshot_data=False): # todo: make this standalone
 		return self.app.get_data(self.entity_type, self.projectname, weeknum)
 
-	def __getattr__(self, key):
-		if isinstance(key, (int,long)):
-			return self.weeks[key]
-		raise KeyError(str(key))
 
 	def save_csv(self):
 		headers = ['date','step','status','frames', 'percent_frames', 'shotcount']
@@ -508,8 +508,8 @@ class Days(object):
 		CHART_CACHE = []
 		CHART_LIGHT = []
 		CHART_RENDER = []
-		for date in sorted(self.days):
-			data = self.days[date]
+		for date in sorted(self.data):
+			data = self.data[date]
 			CHART_LIGHT.append(['', date, '', date])
 			CHART_RENDER.append(['', date, '', date])
 			CHART_CACHE.append(['', date, '', date])
@@ -555,6 +555,26 @@ class Days(object):
 			print '\t'.join(map(str,x))
 
 
+class Days(Weeks):
+	_snapshots = tsconfig.DATABASE_SNAPSHOTS
+	def __init__(self, entity_type, projectname, app):
+		self.app = app
+		isinstance(app, StatusApp)
+		self.entity_type = entity_type
+		self.projectname = projectname
+		self.data = {}
+
+		for week, date, label, cachefile in self._snapshots:
+			data, flattened, displaydata = self.get_data(cachefile)
+			self.data[date] = flattened
+		self.data['2017-02-28'] = self.get_data(None)[1]
+
+	def __getattr__(self, key):
+		if isinstance(key, (int,long)):
+			return self.data[key]
+		raise KeyError(str(key))
+
+
 def get_step(data, ste): # step='anim';status='ip'
 	return data['tasks_by_step'].get(step, {})
 
@@ -565,7 +585,7 @@ if __name__=='__main__':
 	app = StatusApp()
 	app.get_data('Shot','elias')
 	tm = time.time()
-	weeks = app.days()
+	weeks = app.weeks()
 	weeks.save_csv()
 	print round(time.time()-tm, 3)
 	weeks

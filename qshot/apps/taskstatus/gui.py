@@ -42,7 +42,7 @@ else:
 
 
 class StatusGrid(Controller):
-
+	__name = 'StatusGrid'
 	def __init__(self, parent, data, entity_type, project_name, app_id):
 		self._entity_type = entity_type
 		self._projectname = project_name
@@ -51,7 +51,7 @@ class StatusGrid(Controller):
 
 		Controller.__init__(
 			self, parent,
-			name = 'TaskStatus2',
+			name = self.__name,
 			app_id = app_id,
 			columnConfig = self.columns()
 		)
@@ -65,9 +65,9 @@ class StatusGrid(Controller):
 				task_columns.TaskStatusColumn(editable=False, nicename='Status'),
 				##{'name': 'Step',   'datatype': 'str', 'width': 120},
 				{'nicename': 'Percent\nframes',             'code': 'percent_frames', 'datatype': 'int',  'delegate': 'ProgressBar'},
-				{'nicename': 'Done last\nWeek',    'code': 'change_week',    'datatype': 'int',  'delegate': 'ProgressBar'},
-				{'nicename': 'Week\n8',                     'code': 'week_8',         'datatype': 'str',  'align': 'right'},
-			    {'nicename': 'Week\n7',                     'code': 'week_7',         'datatype': 'str',  'align': 'right'},
+				#{'nicename': 'Done last\nWeek',    'code': 'change_week',    'datatype': 'int',  'delegate': 'ProgressBar'},
+				#{'nicename': 'Week\n8',                     'code': 'week_8',         'datatype': 'str',  'align': 'right'},
+			    #{'nicename': 'Week\n7',                     'code': 'week_7',         'datatype': 'str',  'align': 'right'},
 			    {'nicename': 'Percent Shots',               'code': 'percent_shots',  'datatype': 'str',  'delegate': 'ProgressBar', 'hidden': True},
 
 				##{'name': 'Bid Days\nBETA',              'code': 'bid_days',       'datatype': 'float'},
@@ -207,6 +207,49 @@ def _gridGroupColSummary(columnNames, ROWDATA, columnList=None):
 ##		if k in ROWDATA[0]:
 ##			result[k] = k
 	return result
+
+
+class DetailsGrid(StatusGrid):
+	__name = 'DetailsGrid'
+
+	def columns(self):
+		columnWidths = {'code': 72,
+		                'done_percent': 68,
+		                'done_shotcount': 47,
+		                'week': 50,
+		                'work_percent': 51,
+		                'work_shotcount': 44}
+		if self._entity_type=='Shot':
+			columns = [
+				{'nicename': 'Week',          'code': 'weeknum',         'datatype': 'int', 'width': 40 },
+				{'nicename': 'Date',          'code': 'code',            'datatype': 'str', 'width': 50 },
+				{'nicename': 'Done\nPercent', 'code': 'done_percent',    'datatype': 'int', 'width': 68 ,  'delegate': 'ProgressBar'},
+				{'nicename': 'Done\nShots',   'code': 'done_shotcount',  'datatype': 'int', 'width': 47 },
+				{'nicename': 'Work\nPercent', 'code': 'work_percent',    'datatype': 'int', 'width': 68 ,  'delegate': 'ProgressBar'},
+				{'nicename': 'Work\nShots',   'code': 'work_shotcount',  'datatype': 'int', 'width': 47 },
+				{'nicename': '',   'code': ' ',  'datatype': 'int', 'width': 47 },
+			]
+		else:
+			raise NotImplementedError('Asset')
+		columnWidths = {}
+
+		return columns
+
+	def setDefaultGrouping(self):
+		return
+
+	def _randomData(self):
+		data = []
+		from random import randint
+		for i in range(11):
+			data.append({'week': i,
+			             'code': '%04d-%02d-%02d' % (randint(2016,2017), randint(1,12), randint(1,31)),
+			             'work_percent':   randint(1,100),
+			             'work_shotcount': randint(1,1200),
+			             'done_percent':   randint(1,100),
+			             'done_shotcount': randint(1,1200)})
+		return data
+
 
 
 
@@ -429,11 +472,15 @@ class StatusWidget(QtGui.QWidget):
 		self._displayData = self._reader.get_display_data(self._flatData)
 	"""
 
+##	def loadDetails(self, step):
+##		data = self.app.get_details(step)
+##		self.detailsGrid.load(data)
+
 
 	def setupUi(self, *x):
 		##self.mainLayout = QtGui.QVBoxLayout(self)
 		##self.centralwidget = QtGui.QWidget(self)
-		##self.mainLayout
+		##self.mainLayoutse
 		self.verticalLayout = QtGui.QVBoxLayout(self)
 		self.setLayout(self.verticalLayout)
 
@@ -443,7 +490,7 @@ class StatusWidget(QtGui.QWidget):
 		self.gridParent = QtGui.QVBoxLayout()
 		#self.setCentralWidget(self.centralwidget)
 
-		self._buildGrid()
+		self._buildGrids()
 
 		label_hbox = QtGui.QHBoxLayout()
 		if self._entity_type=='Shot':
@@ -476,7 +523,12 @@ class StatusWidget(QtGui.QWidget):
 			button.clicked[bool].connect(self.show_text)
 
 		self.verticalLayout.addWidget(self._toolBar)
-		self.verticalLayout.addWidget(self.grid.views.gridView)
+
+		self.splitter = QtGui.QSplitter(Qt.Horizontal)
+		self.splitter.setSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Expanding)
+		self.splitter.addWidget(self.grid.views.gridView)
+		self.splitter.addWidget(self.detailsGrid.views.gridView)
+		self.verticalLayout.addWidget(self.splitter)
 		self.verticalLayout.addWidget(self.grid.views.boxView)
 		self.verticalLayout.addLayout(label_hbox)
 		##self.verticalLayout.setContentsMargins(0,0,10,121)
@@ -484,12 +536,16 @@ class StatusWidget(QtGui.QWidget):
 
 		self.initSlots()
 
-	def _buildGrid(self):
-		self.getData()
+	def _buildGrids(self):
+		self.getData()#'status_qshot4_2017-02-27_12h00m_monday'
 		self.grid = StatusGrid(self, self._displayData,
 		                       self._entity_type, self._projectname,
 				               ('StatusWidget', '%s/%s' % (self._entity_type, self._projectname)))
 		self.grid.load(self._displayData, initialLoad=True)
+
+		self.detailsGrid = DetailsGrid(self, self._displayData,
+		                              self._entity_type, self._projectname,
+		                              ('DetailsGrid', '%s/%s' % (self._entity_type, self._projectname)))
 
 
 	def _build_assume_length(self, x):
@@ -600,6 +656,28 @@ class StatusWidget(QtGui.QWidget):
 			self.label_shots.setText('')
 ##		self.label_shots.setText('%s shots, '% (str(shots).rjust(5)))
 ##		self.label_frames.setText('%s frames'% (str(frames).rjust(5)))
+		#self.detailsGrid.updateView(self.detailsGrid._randomData())
+		#self.loadDetails(rows[0].sourcedata['step'])
+		step = rows[0].sourcedata['step']
+		weeks = self.app.weeks()
+		weekdata = []
+		for week in weeks.data: # week = weeks.data[0]
+			work = [x for x in week['flattened'] if x['_STEP'] == step and x['_STATUS']=='WORK']
+			done = [x for x in week['flattened'] if x['_STEP'] == step and x['_STATUS']=='DONE']
+			entry = {'weeknum': week['weeknum'], 'code': week['date'],
+			         'done_percent': 0, 'done_shotcount': 0,
+			         'work_percent': 0, 'work_shotcount': 0}
+			if work:
+				entry['work_percent']   = work[0]['status_percent_frames']
+				entry['work_shotcount'] = work[0]['status_entity_count']
+			if done:
+				entry['done_percent']   = done[0]['status_percent_frames']
+				entry['done_shotcount'] = done[0]['status_entity_count']
+			weekdata.append(entry)
+		#self.loadDetails(rows[0].sourcedata['step'])
+
+		self.detailsGrid.load(weekdata)
+
 
 	def _afterSelectionChanged(self, view, rows): # @2qr2-1
 		sourcedata = [x.sourcedata for x in rows]
