@@ -266,7 +266,8 @@ class DetailsGrid(StatusGrid):
 			        ('change_percent',  'Percent\nChange',  'int',      False,    {}),
 			        ('change_frames',   'Frames\nChange',  'int',      False,    {}),
 			        ('work_percent',    'Percent\nWork',   'int',      False,    {'hidden': True, 'delegate': 'ProgressBar'}),
-			        ('work_shotcount',   'Shots\nWork',    'int',      False,    {}),
+			        ('work_shotcount',  'Shots\nWork',    'int',      False,    {}),
+			        ('frames_done',     'Frames\nDone',    'int',      False,    {}),
 			        ('  ',   ' ',    'int',      False,    {}),
 			        ###{'name': 'Sequences','datatype': 'str', 'width': 80}
 			    ]
@@ -284,36 +285,13 @@ class DetailsGrid(StatusGrid):
 
 		return ColumnConfig()
 
-	def __columns(self):
-		columnWidths = {'code': 70,
-		                'done_percent': 68,
-		                'done_shotcount': 47,
-		                'week': 50,
-		                'work_percent': 51,
-		                'work_shotcount': 44}
-		if self._entity_type=='Shot':
-			columns = [
-				{'nicename': 'Week',          'code': 'weeknum',         'datatype': 'int', 'width': 30 },
-				{'nicename': 'Date',          'code': 'code',            'datatype': 'str', 'width': 50 },
-				{'nicename': 'Percent\nDone', 'code': 'done_percent',    'datatype': 'int', 'width': 68 ,  'delegate': 'ProgressBar'},
-				{'nicename': 'Shots\nDone',   'code': 'done_shotcount',  'datatype': 'int', 'width': 47 },
-				{'nicename': 'Percent\nWork', 'code': 'work_percent',    'datatype': 'int', 'width': 68 ,  'delegate': 'ProgressBar', 'hidden': True},
-				{'nicename': 'Shots\nWork',   'code': 'work_shotcount',  'datatype': 'int', 'width': 47 },
-				{'nicename': '',   'code': ' ',  'datatype': 'int', 'width': 47 },
-			]
-		else:
-			raise NotImplementedError('Asset')
-		columnWidths = {}
-
-		return columns
 
 	def setDefaultGrouping(self):
-		self.setGroupingNEW('step', caller='StatusWidget')
-		##steps = [x['step'] for x in self.DATA.sourceData]
-		##if len(set(steps)) > 1:
-		##	self.setGroupingNEW('step', caller='StatusWidget')
-		##else:
-		##	self.setGroupingNEW('turnOffMotherFucker', caller='StatusWidget')
+		steps = [x['step'] for x in self.DATA.sourceData]
+		if len(set(steps)) > 1:
+			self.setGroupingNEW('step', caller='StatusWidget')
+		else:
+			self.setGroupingNEW('turnOffMotherFucker', caller='StatusWidget')
 
 
 	def _randomData(self):
@@ -355,7 +333,7 @@ class ToolBar(QtGui.QWidget):
 		self._buildSnapShotCombo()
 		self.toolBarLayout.addLayout(self.snapShotLayout)
 
-		if 1:
+		if 0:
 			wingButton = debug.build_wing_button(self)
 			reloadButton = debug.build_reload_button(self)
 			self.toolBarLayout.addWidget(wingButton)
@@ -397,7 +375,7 @@ class ToolBar(QtGui.QWidget):
 		self.snapshotCombo.DATA = [(None,None,None,None)]
 		model = self.snapshotCombo.model()
 
-		weeks = sorted(tsconfig.DATABASE_SNAPSHOTS)
+		weeks = sorted(tsconfig.DATABASE_SNAPSHOTS_WEEKLY)
 		weeks.reverse()
 		for week, date, label, cachefile in weeks:
 			text = ('Week %i - %s %s' % (week, date, label))
@@ -587,19 +565,20 @@ class StatusWidget(QtGui.QWidget):
 				                               tooltip='label_totalCount')
 		self._update_total_count()
 
+		"""
 		if SHOW_TEXT:
 			button = QtGui.QPushButton('Show Text')
 			label_hbox.addWidget(button)
 			button.clicked[bool].connect(self.show_text)
-
+		"""
 		self.verticalLayout.addWidget(self._toolBar)
 
-		self.splitter = QtGui.QSplitter(Qt.Horizontal)
+		self.splitter = QtGui.QSplitter(Qt.Vertical)
 		self.splitter.setSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Expanding)
 		self.splitter.addWidget(self.grid.views.gridView)
 		self.splitter.addWidget(self.detailsGrid.views.gridView)
 		#self.splitter.setSizes([self.splitter.sizes()[0]-250, 250])
-		self.splitter.setSizes([500, 500])
+		self.splitter.setSizes([700, 200])
 
 		self.verticalLayout.addWidget(self.splitter)
 		self.verticalLayout.addWidget(self.grid.views.boxView)
@@ -684,6 +663,7 @@ class StatusWidget(QtGui.QWidget):
 				'Total: %(total_shotfuckers)s assets' % data)
 
 
+	"""
 	if SHOW_TEXT:
 		def show_text(self):
 			from qshot.qt.window import Dialog
@@ -695,7 +675,7 @@ class StatusWidget(QtGui.QWidget):
 						 horizontalLayout=False)
 			win.show()
 			return win
-
+		"""
 
 	def initSlots(self):
 		self.grid.VIEW.signal_selectionChanged_DATA.connect(self.selectionChanged)
@@ -869,7 +849,7 @@ class StatusWindow(MainWindow):
 	_windowShown = QtCore.Signal()
 
 	def __init__(self, parent, defaultWidth=None, defaultHeight=None, app=None):
-		self._app_id = qshot.__id__[0], qshot.__id__[1]+'-StatusWindow2'
+		self._app_id = qshot.__id__[0], qshot.__id__[1]+'-StatusWindow3'
 		super(StatusWindow, self).__init__(parent, app_id=self._app_id)
 		self.DICT = self.__dict__
 		self.APP = app

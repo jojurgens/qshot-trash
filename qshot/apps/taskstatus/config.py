@@ -30,16 +30,18 @@ DATABASE_SNAPSHOTS = [
     [9, '2017-02-27', 'Monday',    'status_qshot4_2017-02-27_12h00m_monday']
 ]
 DATABASE_SNAPSHOTS_WEEKLY = [
-    [0, '2017-01-01', 'Sunday',    'status_weekly_qshot4_2017-01-01'],
-    [1, '2017-01-08', 'Sunday',    'status_weekly_qshot4_2017-01-08'],
-    [2, '2017-01-15', 'Sunday',    'status_weekly_qshot4_2017-01-15'],
-    [3, '2017-01-22', 'Sunday',    'status_weekly_qshot4_2017-01-22'],
-    [4, '2017-01-29', 'Sunday',    'status_weekly_qshot4_2017-01-29'],
-    [5, '2017-02-05', 'Sunday',    'status_weekly_qshot4_2017-02-05'],
-    #[6, '2017-02-12', 'Sunday',    'status_weekly_qshot4_2017-02-12'],
-    [7, '2017-02-14', 'Tuesday',   'status_qshot4_2017-02-14'],
-    [8, '2017-02-21', 'Tuesday',   'status_qshot4_2017-02-21'],
-    [9, '2017-02-27', 'Monday',    'status_qshot4_2017-02-27_12h00m_monday']
+
+
+##    [0, '2017-01-01', 'Sunday',    'status_weekly_qshot4_2017-01-01'],
+##    [0, '2017-01-08', 'Sunday',    'status_weekly_qshot4_2017-01-08'],
+##    [1, '2017-01-15', 'Sunday',    'status_weekly_qshot4_2017-01-15'],
+##    [2, '2017-01-22', 'Sunday',    'status_weekly_qshot4_2017-01-22'],
+##    [3, '2017-01-29', 'Sunday',    'status_weekly_qshot4_2017-01-29'],
+##    [4, '2017-02-05', 'Sunday',    'status_weekly_qshot4_2017-02-05'],
+    [6, '2017-02-14', 'Tuesday',   'status_qshot4_2017-02-14'],
+    [7, '2017-02-21', 'Tuesday',   'status_qshot4_2017-02-21'],
+    [8, '2017-02-28', 'Tuesday',   'status_snapshot_2017-02-28_13.56.10']
+    #9[6, '2017-02-12', 'Sunday',    'status_weekly_qshot4_2017-02-12'],
 ]
 
 ##    [5, '2017-02-05',  'Sunday',  ''],

@@ -48,7 +48,7 @@ class StatusApp(_qshot_core.Application):
 
 	def build_gui(self, parent=None):
 		window = gui.StatusWindow(parent, app=self,
-				                  defaultWidth=1000,
+				                  defaultWidth=700,
 				                  defaultHeight=900)
 		tabs = [['Shot',  'elias', 'Elias Shots'],
 				['Asset', 'elias', 'Elias Assets'],
@@ -104,16 +104,18 @@ class StatusApp(_qshot_core.Application):
 					     'step': step, 'entity_type': 'Shot',
 					     'done_percent': 0, 'done_shotcount': 0,
 					     'work_percent': 0, 'work_shotcount': 0,
-					     'change_percent': 0, 'change_frames': 0}
+					     'change_percent': 0, 'change_frames': 0,
+				         'frames_done': 0}
 				if work:
 					entry['work_percent']   = work[0]['status_percent_frames']
 					entry['work_shotcount'] = work[0]['status_entity_count']
 				if done:
 					entry.update({
-					    'done_percent': round(done[0]['status_percent_frames'],1),
+					    'done_percent':   round(done[0]['status_percent_frames'],1),
 					    'done_shotcount': done[0]['status_entity_count'],
 					    'change_percent': round(done[0]['change_percent'], 1),
-					    'change_frames': done[0]['change_frames']})
+					    'change_frames':  done[0]['change_frames'],
+					    'frames_done':   done[0]['frames_done']})
 				weekdata.append(entry)
 		return weekdata
 
@@ -540,8 +542,9 @@ class Weeks(object):
 			#for statusdata in weekdata['flattened']:
 			done_statuses = [x for x in weekdata['flattened'] if x['_STATUS']=='DONE']
 			for done in done_statuses:
-				done['weeknum'] = weekdata['weeknum']
-				done['date'] = weekdata['date']
+				done['weeknum']       = weekdata['weeknum']
+				done['date']          = weekdata['date']
+				done['frames_done']  = done['status_frames']
 				by_step.setdefault(done['_STEP'], [])
 				by_step[done['_STEP']].append(done)
 
@@ -554,10 +557,10 @@ class Weeks(object):
 
 		total_frames = self.data[-1]['data']['total_frames']
 		for step, data in by_step.items():
-			if step!='render':
-				entry['change_frames']  = 0
-				entry['change_percent'] = 0
-				continue
+			##if step!='render':
+			##	entry['change_frames']  = 0
+			##	entry['change_percent'] = 0
+			##	continue
 			for i, entry in enumerate(data):
 				if i==0:
 					entry['change_frames']  = 0
