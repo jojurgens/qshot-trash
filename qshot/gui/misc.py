@@ -848,7 +848,7 @@ class HelpPage(QtGui.QWidget):
 	def load(self, *x, **xx):
 		import qshot
 		url = qshot.ROOT_PACKAGE + '/docs/index.html'
-		self.webview.setUrl(QtCore.QUrl('file:///'+url))
+		self.webview.setUrl(QtCore.QUrl('https://docs.google.com/spreadsheets/d/19AzbOVKHqJOOITMJ_79Z9urjaSTKxOrB_i9_8BSceNM/edit?ts=58b3ff1b#gid=0'))
 
 	def _swallow(self, *args, **kwargs):
 		pass

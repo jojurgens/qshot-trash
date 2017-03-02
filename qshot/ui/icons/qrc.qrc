@@ -1,5 +1,6 @@
 <RCC>
   <qresource prefix="status">
+    <file alias="stop">status_qshot/stop.png</file>
     <file alias="wish">status_qshot/wish.png</file>
     <file alias="paused">status_qshot/paused.png</file>
     <file alias="omt">status_shotgun/icon_omt.png</file>
