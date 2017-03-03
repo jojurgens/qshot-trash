@@ -919,6 +919,8 @@ class QshotWindow(qtwindow.MainWindow):
 			if page.page_type == entity_type and page.projectname==projectname\
 			   and entity_type=='Shot':
 				page.sidebar._change_task_status2(steps_statuses)
+			elif page.page_type=='Task':
+				scrath.taskWindow_loadTasks(page, entity_type, projectname, steps_statuses)
 
 		elif what=='page_selected':
 			page = self.current_page()

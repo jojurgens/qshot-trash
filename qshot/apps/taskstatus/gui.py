@@ -752,8 +752,13 @@ class StatusWidget(QtGui.QWidget):
 		steps_statuses = {}
 		for d in sourcedata:
 			steps_statuses.setdefault(d['step'], [])
-			steps_statuses[d['step']].append(d['status'])
-		self.afterSelectionChanged.emit(self._entity_type, self._projectname, steps_statuses)
+			if d['status'] in ('NONE','WORK','DONE'):
+				steps_statuses[d['step']].extend(
+				    self.app.summary_statuses()[d['status']])
+			else:
+				steps_statuses[d['step']].append(d['status'])
+		self.afterSelectionChanged.emit(self._entity_type, self._projectname,
+		                                steps_statuses)
 
 
 

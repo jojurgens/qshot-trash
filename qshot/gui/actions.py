@@ -14,6 +14,7 @@ class showScheduleWindow(qshot.Command):
 		self.entity_type = entity_type
 		self.projectname = projectname
 		self.forceTab = forceTab
+		self.window = None
 		if not lazy:
 			self.main()
 
@@ -22,9 +23,11 @@ class showScheduleWindow(qshot.Command):
 
 		mainWindow.setCursor(Qt.BusyCursor) # no workie
 		QtCore.QTimer.singleShot(5000, lambda: mainWindow.setCursor(Qt.ArrowCursor))
-		import qshot.apps.taskstatus.gui as ts
+		import qshot.apps.taskstatus.app as app
+		taskStatusApp = app.StatusApp()
+		window = taskStatusApp.build_gui(parent=mainWindow)
 
-		window = ts.main(mainWindow, show=False)
+		#window = ts.main(mainWindow, show=False)
 		self.registerGuiToMainWindow('TaskStatus', window)
 
 		# TaskStatus signals
@@ -40,6 +43,7 @@ class showScheduleWindow(qshot.Command):
 
 		window.show()
 		mainWindow.setCursor(Qt.ArrowCursor) # no workie
+		self.window = window
 		return window
 
 	def shotPage(self):

@@ -110,10 +110,13 @@ class ToolBar(tb3.ToolBar,
 		if projectname == 'elias' \
 		   or (projectname=='hakkebakke' and self.page_type=='Sequence'):
 			def callback():
-				actions.showScheduleWindow(self.mainWindow(),
-				                           entity_type='Shot',
-				                           projectname=projectname,
-				                           forceTab = True)
+				if hasattr(self, 'scheduleWindow'):
+					self.scheduleWindow.window.show()
+				else:
+					self.scheduleWindow = actions.showScheduleWindow(self.mainWindow(),
+						                                             entity_type='Shot',
+						                                             projectname=projectname,
+						                                             forceTab = True)
 			self.status_gui_button = \
 			    actions.makeCommandButton(self.mainLayout, 'Task Status', callback,
 			                              qicons2.view.bar_chart_grey.QIcon, flat=False)
