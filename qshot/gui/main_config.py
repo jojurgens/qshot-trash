@@ -131,8 +131,15 @@ class GuiConfig(object):
 
 		qsettings1 = QtCore.QSettings(*self.app_id)
 		qsettings2 = QtCore.QSettings(*qshot.__id__)
-		settings1 = dict((k, qsettings1.value(k)) for k in qsettings1.allKeys())
-		settings2 = dict((k, qsettings2.value(k)) for k in qsettings2.allKeys())
+		try:
+			settings1 = dict((k, qsettings1.value(k)) for k in qsettings1.allKeys())
+			settings2 = dict((k, qsettings2.value(k)) for k in qsettings2.allKeys())
+		except TypeError as err:
+			# TypeError: unable to convert a C++ 'PySide::PyObjectWrapper' instance to a Python object #
+			warnings.warn(repr(err))
+			qsettings1.clear()
+			qsettings2.clear()
+			return
 
 		if any ([isinstance(x, QtCore.QVariant) for x in settings1.values()]):
 			warnings.warn('Saved QSettings (1) contains QVariant. Restoring to default')

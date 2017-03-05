@@ -14,19 +14,24 @@ C:\qvisten_pipeline\programfiles\rv\src\python\sgtk\bundle_cache\manual\tk-core\
 # Set the default Qt version. This will be switched automatically to PySide
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone
 # Python, change this here
-QT_VERSION = 'PyQt5' if 'Python27x64' in sys.executable else 'PyQt4'
+_executable = sys.executable.lower()
+QT_VERSION = 'PyQt5' if ('python27x64' in _executable or 'miniconda' in _executable) else 'PyQt4'
 
-if sys.executable.lower().endswith('rv.exe'): # os.name!
+if _executable.endswith('rv.exe'): # os.name!
 	import qshot_rv.rv_gui # ...rv\plugins\Python\qshot_rv\rv_qshot.py
 	QT_VERSION = qshot_rv.rv_gui.QT_VERSION
 
-elif any([x in sys.executable.lower() for x in ('MAYA SCHMAYA', 'hiero', 'nuke')]):
+elif 'maya2017' in _executable:
+	QT_VERSION = 'PySide2'
+
+elif any([x in _executable for x in ('MAYA SCHMAYA', 'hiero', 'nuke')]):
 	QT_VERSION = 'PySide'
+
+MAYA = 'maya' in _executable
+del(_executable)
+
 # ------------------------------------------------------------------------------
 
-MAYA = 'maya' in sys.executable.lower()
-
-# ------------------------------------------------------------------------------
 _version_txt = os.path.dirname(__file__) + '/version.txt'
 if not os.path.exists(_version_txt):
 	_version_txt = os.path.dirname(os.path.dirname(__file__)) + '/version.txt' # cxfreeze

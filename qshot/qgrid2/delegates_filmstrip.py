@@ -13,6 +13,7 @@ import qshot.icons2 as qicons
 from qshot.config_tasks import STATUSES
 import qshot.loggers
 import qshot._timing
+import qshot.config2.gui as confgui
 from delegates_base import BaseDelegate, GridDelegate
 from delegates_base import TIMING as DELEGATE_TIMING
 
@@ -504,22 +505,23 @@ class HtmlBoxDelegate(_FilmStripMixin):
 			print '  total+paint', round(self._TIMING['total+paint'], 3)
 
 
-##	def cachedColors(self, color=''):
-##		QColor, QBrush = QtGui.QColor, QtGui.QBrush
-##		rowColor = self.gridColors2016['rowLight'][0]
-##		colors = {'fontColor':              QColor(*self.gridColors2016['text'] ),
-##		          'boxBorder':              QColor(20,20,20),
-##		          'boxBorderHover':         QColor(20,20,20),
-##		          'boxBorderSelected':      QColor('lightblue'),
-##		          'boxBorderSelectedHover': QColor('lightblue'),
-##
-##		          'rowLightRefactor':       QBrush(QColor(rowColor,rowColor,rowColor)),
-##		          'rowHover':               QBrush(QColor(rowColor+10,rowColor+10,rowColor+10)),
-##		          'rowSelected':            QBrush(QColor(rowColor+30,rowColor+30,rowColor+30)),
-##		          'rowSelected_hover':      QBrush(QColor(rowColor+35,rowColor+35,rowColor+35)),
-##		          }
-##		self._cachedColorsHtmlBox = colors
-##		return colors
+	def cachedHtmlColors(self, color=''):
+		QColor, QBrush = QtGui.QColor, QtGui.QBrush
+		gridColors = confgui.colors.grid
+		rowColor = gridColors['rowLight'][0]
+		colors = {'fontColor':              QColor(*gridColors['text'] ),
+		          'boxBorder':              QColor(20,20,20),
+		          'boxBorderHover':         QColor(20,20,20),
+		          'boxBorderSelected':      QColor('lightblue'),
+		          'boxBorderSelectedHover': QColor('lightblue'),
+
+		          'rowLightRefactor':       QBrush(QColor(rowColor,rowColor,rowColor)),
+		          'rowHover':               QBrush(QColor(rowColor+10,rowColor+10,rowColor+10)),
+		          'rowSelected':            QBrush(QColor(rowColor+30,rowColor+30,rowColor+30)),
+		          'rowSelected_hover':      QBrush(QColor(rowColor+35,rowColor+35,rowColor+35)),
+		          }
+		self._cachedColorsHtmlBox = colors
+		return colors
 
 
 	def paintBackground(self, painter, option, index, colConfig,
@@ -527,7 +529,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 	                    gridColor = None, hoverColor = None):
 
 		if not self._cachedColorsHtmlBox or self.gridColors2016['colors_updated_by_gui']:
-			self.cachedColors()
+			self.cachedHtmlColors()
 		COLORS = self._cachedColorsHtmlBox
 
 		HOVER = self.delegateConfig['hoverRows']\

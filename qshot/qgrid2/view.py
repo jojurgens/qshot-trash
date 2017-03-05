@@ -1701,8 +1701,8 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 			elif col['datatype'] in ('image', 'filmstrip'):
 				delegate = delegates.FilmStripDelegate(**args)
 				self.delegates_image = delegate
-				if qshot.qt.PIXMAP_THREAD and qshot.QT_VERSION=='PyQt5':
-					delegate.qt5_emit.connect(self.qt5crash)
+				#if qshot.qt.PIXMAP_THREAD and qshot.QT_VERSION=='PyQt5':
+				#	delegate.qt5_emit.connect(self.qt5crash)
 
 			elif col['datatype']=='icon':
 				delegate = delegates.ImageDelegate(**args)
