@@ -463,7 +463,7 @@ class QLaunch(_base):
 			settings.setValue('qube', version)
 			#self.gui.b_qshot.setIcon(self.config['qshot'][version][0].getQIcon())
 			self.gui.b_qube.setIcon(self.config['qube'][version][0].getQIcon())
-			self.gui.l_qube2.setText(version)
+			self.gui.l_qube_2.setText(version)
 
 		if launch:
 			if what in ('qube', 'dragonframe', 'rv', 'qubelocker','qtake','status',
@@ -650,8 +650,15 @@ class ToolsMenu(QtGui.QMenu):
 		               run_ipython,
 		               icon=qicons2.logos.tripletex_16)
 		self.addSeparator()
+		qth.makeAction(self, 'Qube Statistics',
+		               lambda *x: os.startfile(QSHOT + "/scripts/_START_JUPYTER.py"),
+		               icon=qicons.logos.qube)
+		self.addSeparator()
 
 
+		qth.makeAction(self, 'QConfig',
+		               lambda *x: os.startfile("C:\qvisten_pipeline\qshot_beta\qshot\entities\config\page\config_page.py"),
+		               icon=qicons2.actions.config_dark)
 		qth.makeAction(self, 'QConfig',
 		               lambda *x: os.startfile("C:\qvisten_pipeline\qshot_beta\qshot\entities\config\page\config_page.py"),
 		               icon=qicons2.actions.config_dark)

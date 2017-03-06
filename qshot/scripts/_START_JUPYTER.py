@@ -1,10 +1,17 @@
 import os
-if not os.path.exists("C:\Miniconda2\Scripts\jupyter-notebook.exe"):
+notebook_path = ''
+notebook_paths = [r"C:\Python27\Miniconda2\Scripts\jupyter-notebook.exe",
+                 r"C:\Miniconda2\Scripts\jupyter-notebook.exe",
+                 r"C:\Python27x64\Scripts\jupyter-notebook.exe"]
+for p in notebook_paths:
+	if os.path.exists(p):
+		notebook_path = p
+		break
+
+if not os.path.exists(notebook_path):
 	raw_input('IPython/Jupyter not installed')
 else:
-	if os.path.exists(r'C:\qvisten_pipeline\qshot-dev\qshot\scripts\ipython'):
-		os.chdir(r'C:\qvisten_pipeline\qshot-dev\qshot\scripts\ipython')
-	else:
-		os.chdir(r'C:\qvisten_pipeline\qshot\qshot\scripts\ipython')
-	os.startfile("C:\Miniconda2\Scripts\jupyter-notebook.exe")
+	ipython_dir = os.path.dirname(__file__) + '/ipython'
+	os.chdir(ipython_dir)
+	os.startfile(notebook_path)
 
