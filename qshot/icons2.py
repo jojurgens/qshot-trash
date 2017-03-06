@@ -105,7 +105,6 @@ balls   = _Icons(ICONS + 'icons/ball/')
 tasks   = _Icons(ICONS + 'icons/tasks/')
 film    = _Icons(ICONS + 'icons/film/')
 nuke    = _Icons(ICONS + 'nuke/')
-#maya    = _Icons(ICONS + 'maya/')
 qvisten = _Icons(ICONS + 'icons/qvisten')
 gui_checkboxes = _Icons(_QSHOT_ROOT + r'\qshot\ui\icons_gui\checkBox')
 
@@ -153,13 +152,6 @@ class StatusIcons(_Icons):
 		self.vwd = qshot.green_check12
 
 # ------------------------------------------------------------------------------
-
-
-
-balls = _sdict()
-for _color in ('blue', 'green', 'grey', 'greyDark', 'red', 'yellow'):
-	balls[_color] = ICONS + 'icons/ball/%s.png' % _color
-del(_color)
 
 filetype_jpg   = ICONS + 'fileicons/img_jpg_16.png'
 filetype_xml   = ICONS + 'fileicons/excel_csv__postcodeaddresslist.png'

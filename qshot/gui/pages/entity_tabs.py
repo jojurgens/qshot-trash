@@ -377,6 +377,17 @@ class EntityTabWidget(TearOffableTabWidget):
 			ADD_TAB(self.tabs['SmCuts'],
 		            qicons2.apps.dragon_scenefolder_16.getQIcon(), 'DragonFrame')
 
+
+		# Sequence > SmCuts
+		if page_type == 'Shot' and projectname in ('elias','knutsen','olsenbanden_2016', 'odd',
+		                                           'olsenbanden_2017','konsgberg_protector'):
+			## or self.config_page['projectname'] == 'odd': what the...?
+			# todo 2015-03-06 make sure tecchnique is included in project dict
+			import qshot.entities.render.page.render_page as page
+			self.tabs['Render'] = page.RenderTab(self, self.config_page)
+			ADD_TAB(self.tabs['Render'],
+		            qicons2.logos.qube_artistview.getQIcon(), 'Render')
+
 		if page_type == 'Asset'\
 		   and qshot.BETA_26['projectfiles']:
 			# todo 2015-03-06 make sure tecchnique is included in project dict

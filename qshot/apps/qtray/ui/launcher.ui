@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>272</width>
-    <height>533</height>
+    <height>537</height>
    </rect>
   </property>
   <property name="palette">
@@ -1555,7 +1555,7 @@ QPushButton::pressed {
             </widget>
            </item>
            <item>
-            <widget class="QPushButton" name="ll_nuk_3">
+            <widget class="QPushButton" name="l_rv">
              <property name="maximumSize">
               <size>
                <width>16777215</width>
@@ -1737,7 +1737,7 @@ QPushButton::pressed {
             </widget>
            </item>
            <item>
-            <widget class="QPushButton" name="l_nukex">
+            <widget class="QPushButton" name="l_qubelocker">
              <property name="maximumSize">
               <size>
                <width>65</width>
