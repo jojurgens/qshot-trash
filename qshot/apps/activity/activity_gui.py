@@ -20,10 +20,10 @@ class ActivityTab(QtGui.QWidget):
 ##		lay.addWidget(lab)
 		lay.addWidget(self.textEdit)
 
-		if addTabCallback:
-			butt = QtGui.QPushButton('Duplicate tab')
-			butt.clicked.connect(addTabCallback)
-			lay.addWidget(butt)
+##		if addTabCallback:
+##			butt = QtGui.QPushButton('Duplicate tab')
+##			butt.clicked.connect(addTabCallback)
+##			lay.addWidget(butt)
 
 ##	def parentPageSelectionChanged(self, view, rows):
 ##		#import qshot.gui.pages.entity_page_SCRATCH as bab

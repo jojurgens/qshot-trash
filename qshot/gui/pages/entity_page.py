@@ -329,13 +329,19 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 		from qshot.gui.pages.entity_tabs import TearOffableTabWidget
 		TAB = TearOffableTabWidget(self.widget,
-		                           self.objectName()+'/rightSidebarBaby',
+		                           self.objectName()+'/rightSidebar',
 		                           paintTearoffButton=False)
 		TAB.setTabPosition(QtGui.QTabWidget.East)
 		TAB.setDocumentMode(GUI_CONFIG.look['documentMode'])
 		CONFIG._set_tooltip(TAB, 'right side QTabWidget 023302')
 		layout.addWidget(TAB)
-
+		#try:
+		width = self.widget.width()
+		if width < 100:
+			width = 800
+		self.page_layout.splitter_main_vertical.setSizes([width-400, 400])
+		#except:
+		#	warnings.warn('failed to set right sidebar splitter width')
 		def restoreNoteWidget(*x):
 			layout.addWidget(TAB)
 			self.page_layout._widget_right.show()
