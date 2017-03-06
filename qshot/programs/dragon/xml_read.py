@@ -120,7 +120,9 @@ def _extract_node(node, data, NOTES, xmlfile=''):
                 import _qshot_core
                 msg = 'xml read fail: %s' % xmlfile
                 print msg
-                _qshot_core.ErrorLogger().report_rollbar_message(msg)
+                # Got 33 000 of these on messages on Rollbar, so let's turn it off
+                # and wait for the SM people to complain about Qshot not updating
+                ##_qshot_core.ErrorLogger().report_rollbar_message(msg)
             else:
                 name = entry['name'].lower()
                 NOTES.setdefault(name, [])
