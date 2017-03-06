@@ -116,7 +116,10 @@ class NoteApplication(_qshot_core.Application):
 		self.context.id = entity['id']
 		self.context.projectname = entity['projectname']
 
-		show_closed = self.window.show_closed_notes_checkBox.isChecked()
+		if hasattr(self.window,'show_closed_notes_checkBox'):
+			show_closed = self.window.show_closed_notes_checkBox.isChecked()
+		else:
+			show_closed = True
 
 		if current_note:
 			self.context.set_current_note(current_note)

@@ -1,4 +1,5 @@
 import time
+import warnings
 import qshot
 import qshot.sql.helpers as sqh
 import qshot.sql.session as session
@@ -51,7 +52,8 @@ def equals_or_like(shitbang, value):
 
 
 def load(widget, filters=None, columns=COLUMNS, scoped_session=False,
-         print_=False, cheap_editorial_hack=False, *args, **kwargs):
+         print_=False, cheap_editorial_hack=False, add_project=False,
+         *args, **kwargs):
 	filters = filters or {}
 	if widget and not filters:
 		filters = widget.get_filters('load')
@@ -193,6 +195,14 @@ def load(widget, filters=None, columns=COLUMNS, scoped_session=False,
 		result = _editorial_query_hack(columns, filters, widget, scoped_session, result)
 	# --------------------------------------------------------------------------
 
+	if add_project:
+		from qshot.api.project import ProjectCache
+		projects = ProjectCache()
+		for x in result:
+			try:
+				x['project'] = projects.get_project(x['project_id'])
+			except:
+				warnings.warn('Note %i has no project_id' % x['project_id'])
 	#if not scoped_session and not result and filters['project']=='solan':
 	return result
 
