@@ -64,7 +64,7 @@ class StatusApp(_qshot_core.Application):
 
 		from qshot.qt import QtCore, QtWebKit
 		self.webview = QtWebKit.QWebView(window)
-		self.webview.setHtml('<img src="file:///N:/elias/.config/screengrabs/render_status.png">')
+		self.webview.setUrl(QtCore.QUrl('file:///N:/elias/.config/statistics/qube_pivot.html'))
 		window.tabWidget.insertTab(1, self.webview, 'Elias Render')
 		window.addSolanWeeklyOutput()
 		#window.addScheduleBoard()
@@ -100,7 +100,8 @@ class StatusApp(_qshot_core.Application):
 			for step in steps:
 				work = [x for x in week['flattened'] if x['_STEP'] == step and x['_STATUS']=='WORK']
 				done = [x for x in week['flattened'] if x['_STEP'] == step and x['_STATUS']=='DONE']
-				entry = {'weeknum': week['weeknum'], 'code': week['date'],
+				entry = {'weeknum': week['weeknum'],
+				         'date': week['date'],
 					     'step': step, 'entity_type': 'Shot',
 					     'done_percent': 0, 'done_shotcount': 0,
 					     'work_percent': 0, 'work_shotcount': 0,
@@ -115,8 +116,12 @@ class StatusApp(_qshot_core.Application):
 					    'done_shotcount': done[0]['status_entity_count'],
 					    'change_percent': round(done[0]['change_percent'], 1),
 					    'change_frames':  done[0]['change_frames'],
-					    'frames_done':   done[0]['frames_done']})
+					    'frames_done':    done[0]['frames_done']})
 				weekdata.append(entry)
+##		weeksort = sorted(weekdata, key=lambda x: (x['step'],x['weeknum']))
+##		weeksort.reverse()
+##		for i, x in enumerate(weeksort):
+##			x['code'] = '%03d' % i
 		return weekdata
 
 	def ignored(self, entity_type, projectname):

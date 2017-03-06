@@ -260,7 +260,8 @@ class DetailsGrid(StatusGrid):
 				    task_columns.TaskStepColumn3(editable=False,  nicename='Step', hidden=True),
 			        ('id',              'id',              'int',      False,    {'hidden':True}),
 			        ('weeknum',         'Week',            'str',      False,    {'align':'right'}),
-			        ('code',            'Date',            'str',      False,    {}),
+			        #('code',            'code',            'str',      False,    {}),
+			        ('date',            'Date',            'str',      False,    {}),
 			        ('done_percent',    'Percent\nDone',   'str',      False,    {'delegate': 'ProgressBar'}),
 			        ('done_shotcount',  'Shots\nDone',     'int',      False,    {}),
 			        ('change_percent',  'Percent\nChange',  'int',      False,    {}),
@@ -274,7 +275,7 @@ class DetailsGrid(StatusGrid):
 				self.args = {
 			        'gridConfig': {},
 			        'no_grouping': {},
-			        'defaultColumnWidths':{'code': 70,
+			        'defaultColumnWidths':{'date': 70,
 				                           'done_percent': 68,
 				                           'done_shotcount': 47,
 				                           'weeknum': 40,
@@ -333,7 +334,7 @@ class ToolBar(QtGui.QWidget):
 		self._buildSnapShotCombo()
 		self.toolBarLayout.addLayout(self.snapShotLayout)
 
-		if 0:
+		if 1:
 			wingButton = debug.build_wing_button(self)
 			reloadButton = debug.build_reload_button(self)
 			self.toolBarLayout.addWidget(wingButton)
@@ -624,7 +625,7 @@ class StatusWidget(QtGui.QWidget):
 	def load(self, data, initialLoad=False):
 		if self._toolBar.displayCombo.currentText() == 'Summaries':
 			data = [x for x in data if x['status'] in ('NONE','WORK','DONE')]
-		self.grid.load(data, initialLoad=True)
+		self.grid.load(data, initialLoad=initialLoad)
 
 	def refresh(self, snapshot='', assume_length=None, forceRefresh=False,):
 		self.setCursor(Qt.BusyCursor)
@@ -728,6 +729,10 @@ class StatusWidget(QtGui.QWidget):
 				self.detailsGrid.load(weekdata)
 			else:
 				self.detailsGrid.clear()
+
+		scroll = self.detailsGrid.VIEW.verticalScrollBar()
+		scroll.setValue(scroll.maximum())
+
 ##		weekdata = []
 ##		for week in weeks.data: # week = weeks.data[0]
 ##			work = [x for x in week['flattened'] if x['_STEP'] == step and x['_STATUS']=='WORK']
@@ -744,7 +749,7 @@ class StatusWidget(QtGui.QWidget):
 ##			weekdata.append(entry)
 ##		#self.loadDetails(rows[0].sourcedata['step'])
 
-		self.detailsGrid.load(weekdata)
+##		self.detailsGrid.load(weekdata)
 
 
 	def _afterSelectionChanged(self, view, rows): # @2qr2-1
