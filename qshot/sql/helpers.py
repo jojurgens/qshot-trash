@@ -105,12 +105,12 @@ def replace_sessions(caller='', exception=None):
 	#assert events.EventLog._SESSION is session.EVENTLOG_SESSION
 	_sessions = [session.SESSION, session.EVENTLOG_SESSION]
 
-	# hmm, se closing the session may fail as well?
 	try:
 		session.SESSION.close_all()
 	except:
 		# hmm, so closing the session may fail as well?
 		try:
+			# Try one more time - dont know iftheres any point
 			session.SESSION.close_all()
 		except exception as err:
 			errorlogger.report_message('sql close sessions error: %s' % repr(err),

@@ -316,8 +316,8 @@ class Base(object):
 	_get_session = classmethod(_get_session)
 
 	@classmethod
-	def _replace_sessions(cls, caller, exception):
-		return sqh.replace_sessions(caller, exception)
+	def _replace_sessions(cls, caller, exception, print_=True):
+		return sqh.replace_sessions(caller, exception, print_=True)
 
 	class _Session(property):
 		def __get__(self, cls, owner):
