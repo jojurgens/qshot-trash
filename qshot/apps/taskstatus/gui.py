@@ -1,5 +1,6 @@
 from __future__ import division
 import time, sys
+import datetime as dt
 
 # ------------------------------------------------------------------------------
 # set sys.path
@@ -28,12 +29,14 @@ import qshot
 from qshot import Path
 import qshot.icons2 as qicons2
 import qshot.qt.qtwidgets as qwidgets
+from qshot.qt.color import Color2
 from qshot.lib.edl.timecode import time_pretty
 from qshot.qt.window import MainWindow
 import qshot.entities.task.page.task_columns as task_columns
 import qshot.lib.debug as debug
 import qshot.apps.taskstatus.shot_status as shot_status
 import qshot.apps.taskstatus.config as tsconfig
+
 
 # som bug with grid colors with this specific gui
 import qshot.qgrid.config as qgcnf
@@ -258,17 +261,16 @@ class DetailsGrid(StatusGrid):
 			def __init__(self):
 				self._columns_config = [
 				    task_columns.TaskStepColumn3(editable=False,  nicename='Step', hidden=True),
-			        ('id',              'id',              'int',      False,    {'hidden':True}),
-			        ('weeknum',         'Week',            'str',      False,    {'align':'right'}),
-			        #('code',            'code',            'str',      False,    {}),
-			        ('date',            'Date',            'str',      False,    {}),
-			        ('done_percent',    'Percent\nDone',   'str',      False,    {'delegate': 'ProgressBar'}),
-			        ('done_shotcount',  'Shots\nDone',     'int',      False,    {}),
-			        ('change_percent',  'Percent\nChange',  'int',      False,    {}),
-			        ('change_frames',   'Frames\nChange',  'int',      False,    {}),
-			        ('work_percent',    'Percent\nWork',   'int',      False,    {'hidden': True, 'delegate': 'ProgressBar'}),
-			        ('work_shotcount',  'Shots\nWork',    'int',      False,    {}),
-			        ('frames_done',     'Frames\nDone',    'int',      False,    {}),
+			        ('id',              'id',               'int',      False,    {'hidden':True}),
+			        ('weeknum',         'Week',             'str',      False,    {'align':'right'}),
+			        ('date',            'Date',             'str',      False,    {}),
+			        ('done_percent',    'Percent\nDone',    'str',      False,    {'delegate': 'ProgressBar'}),
+			        ('done_shotcount',  'Shots\nDone',      'int',      False,    {'yet_another_color_config': Color2((51, 79, 46))}),
+			        ('frames_done',     'Frames\nDone',     'int',      False,    {'yet_another_color_config': Color2((51, 79, 46))}),
+			        ('change_percent',  'Percent\nChange',  'int',      False,    {'yet_another_color_config': Color2((67,83,128))}),
+			        ('change_frames',   'Frames\nChange',   'int',      False,    {'yet_another_color_config': Color2((67,83,128))}),
+			        ('work_percent',    'Percent\nWork',    'int',      False,    {'hidden': True, 'delegate': 'ProgressBar'}),
+			        ('work_shotcount',  'Shots\nWork',      'int',      False,    {}),
 			        ('  ',   ' ',    'int',      False,    {}),
 			        ###{'name': 'Sequences','datatype': 'str', 'width': 80}
 			    ]
@@ -308,7 +310,52 @@ class DetailsGrid(StatusGrid):
 		return data
 
 
+class DetailsPanel(QtGui.QWidget):
+	def __init__(self, parent, entity_type, projectname):
+		super(DetailsPanel, self).__init__(parent)
+		lay = QtGui.QVBoxLayout(self)
+		layBottom = QtGui.QHBoxLayout(self)
+		self.setLayout(lay)
 
+		self.grid =  DetailsGrid(self, None,
+		                         entity_type, projectname,
+		                         ('DetailsGrid', '%s/%s' % (entity_type, projectname)))
+		self.label = QtGui.QLabel(self)
+		self.label2 = QtGui.QLabel('Assume')
+		self.label3 = QtGui.QLabel('frames a week')
+		self.frames = QtGui.QSpinBox(self)
+		self.frames.valueChanged.connect(self.updateRemaining)
+
+		layBottom.addWidget(self.label2)
+		layBottom.addWidget(self.frames)
+		layBottom.addWidget(self.label3)
+		_addSpacer(layBottom)
+		layBottom.addWidget(self.label)
+
+		lay.addWidget(self.grid.views.gridView)
+		lay.addLayout(layBottom)
+
+	def load(self, data):
+		self.data = data
+		self.grid.load(data)
+		scroll = self.grid.VIEW.verticalScrollBar()
+		scroll.setValue(scroll.maximum())
+		self.frames.setValue(data[-1]['change_frames'])
+		self.frames.setMaximum(10000)
+		self.frames.setSingleStep(500)
+		self.updateRemaining()
+
+	def updateRemaining(self, change=None):
+		data = self.data
+		movie = 105470
+		if not change:
+			change = data[-1]['change_frames']#self.data[-1]['frames_done'] - self.data[-2]['frames_done']
+		remaining_frames = movie - data[-1]['frames_done']
+		remaining_days = int((remaining_frames / change) * 7)
+		delivery = dt.datetime.now() + dt.timedelta(days=remaining_days)
+		behind = delivery - dt.datetime(2017, 5, 16)
+		self.label.setText('Estimated delivery: %s (%s days behind)' % (delivery.strftime('%Y-%m-%d'), behind.days))
+	#def clear(self
 
 class ToolBar(QtGui.QWidget):
 	requestReload = QtCore.Signal()
@@ -523,7 +570,7 @@ class StatusWidget(QtGui.QWidget):
 
 ##	def loadDetails(self, step):
 ##		data = self.app.get_details(step)
-##		self.detailsGrid.load(data)
+##		self.detailsPanel.load(data)
 
 
 	def setupUi(self, *x):
@@ -577,12 +624,14 @@ class StatusWidget(QtGui.QWidget):
 		self.splitter = QtGui.QSplitter(Qt.Vertical)
 		self.splitter.setSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Expanding)
 		self.splitter.addWidget(self.grid.views.gridView)
-		self.splitter.addWidget(self.detailsGrid.views.gridView)
+		self.splitter.addWidget(self.detailsPanel)
 		#self.splitter.setSizes([self.splitter.sizes()[0]-250, 250])
 		self.splitter.setSizes([700, 200])
 
 		self.verticalLayout.addWidget(self.splitter)
 		self.verticalLayout.addWidget(self.grid.views.boxView)
+		from qshot.qt.widgets.separator import Separator
+		self.verticalLayout.addWidget(Separator(self))
 		self.verticalLayout.addLayout(label_hbox)
 		##self.verticalLayout.setContentsMargins(0,0,10,121)
 		##self.resize(600, 600)
@@ -595,9 +644,7 @@ class StatusWidget(QtGui.QWidget):
 		                       self._entity_type, self._projectname,
 				               ('StatusWidget', '%s/%s' % (self._entity_type, self._projectname)))
 		self.load(self._displayData)
-		self.detailsGrid = DetailsGrid(self, None,
-		                              self._entity_type, self._projectname,
-		                              ('DetailsGrid', '%s/%s' % (self._entity_type, self._projectname)))
+		self.detailsPanel = DetailsPanel(self, self._entity_type, self._projectname)
 
 
 	def _build_assume_length(self, x):
@@ -618,8 +665,8 @@ class StatusWidget(QtGui.QWidget):
 		self.assume_length_checkBox.clicked[bool].connect(
 			lambda x: self.assume_length_spinBox.setEnabled(x))
 		self.assume_length_checkBox.clicked[bool].connect(self.refresh)
-		self.assume_length_checkBox.setDisabled(True)
-		self.assume_length_spinBox.setDisabled(True)
+		self.assume_length_checkBox.hide()
+		self.assume_length_spinBox.hide()
 		return fc_layout
 
 	def load(self, data, initialLoad=False):
@@ -706,7 +753,7 @@ class StatusWidget(QtGui.QWidget):
 				shots_str = ('%s shots' % str(shots)).rjust(12)
 				frames_str = ('%s frames' % str(frames)).rjust(20)
 				duration = time_pretty(frames)
-				self.label_shots.setText(shots_str+' '+frames_str + '/' + duration)
+				self.label_shots.setText(shots_str+' selected, '+frames_str + '/' + duration)
 			else:
 				raise NotImplementedError('Asset')
 				##self.label_shots.setText(('%s assets' % str(shots)).rjust(12))
@@ -714,24 +761,21 @@ class StatusWidget(QtGui.QWidget):
 			self.label_shots.setText('')
 ##		self.label_shots.setText('%s shots, '% (str(shots).rjust(5)))
 ##		self.label_frames.setText('%s frames'% (str(frames).rjust(5)))
-		#self.detailsGrid.updateView(self.detailsGrid._randomData())
+		#self.detailsPanel.updateView(self.detailsPanel._randomData())
 		#self.loadDetails(rows[0].sourcedata['step'])
 		if rows:
 			steps = list(set([x.sourcedata['step'] for x in rows]))
 			weekdata = self.app.get_details(steps)
-			self.detailsGrid.load(weekdata)
+			self.detailsPanel.load(weekdata)
 		else:
 			items = self.grid.selectedItems()
 			if items and items[0].isGroupingRow:
 				step = items[0].itemData[0]['value'].lower()
 				step = step.split('>')[1].split('<')[0]
 				weekdata = self.app.get_details(rows[0].sourcedata['step'])
-				self.detailsGrid.load(weekdata)
+				self.detailsPanel.load(weekdata)
 			else:
-				self.detailsGrid.clear()
-
-		scroll = self.detailsGrid.VIEW.verticalScrollBar()
-		scroll.setValue(scroll.maximum())
+				self.detailsPanel.clear()
 
 ##		weekdata = []
 ##		for week in weeks.data: # week = weeks.data[0]
@@ -749,7 +793,7 @@ class StatusWidget(QtGui.QWidget):
 ##			weekdata.append(entry)
 ##		#self.loadDetails(rows[0].sourcedata['step'])
 
-##		self.detailsGrid.load(weekdata)
+##		self.detailsPanel.load(weekdata)
 
 
 	def _afterSelectionChanged(self, view, rows): # @2qr2-1

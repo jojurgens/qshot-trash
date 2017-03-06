@@ -1,5 +1,13 @@
 from __future__ import division
+
+"""
+     week  date    frames   done  percent
+qs   8     02-28   19 587    5251  5.0
+goo                19 503    6 383
+"""
+
 import sys, time
+import datetime as dt
 # ------------------------------------------------------------------------------
 # set sys.path
 import os,sys,imp,time
@@ -529,7 +537,7 @@ class Weeks(object):
 		# Add current status
 		data, flattened, displaydata = self.get_data(None)
 		self.data.append({'snapshot':None, 'weeknum':'now',
-		                  'date': '2017-03-01',
+		                  'date': dt.datetime.now().strftime('%Y-%m-%d'),
 		                  'data':data, 'flattened':flattened,
 		                  'displaydata':displaydata})
 
