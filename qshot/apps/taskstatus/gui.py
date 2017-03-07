@@ -347,7 +347,7 @@ class DetailsPanel(QtGui.QWidget):
 
 	def updateRemaining(self, change=None):
 		data = self.data
-		movie = 105470
+		movie = 105143
 		if not change:
 			change = data[-1]['change_frames']#self.data[-1]['frames_done'] - self.data[-2]['frames_done']
 		remaining_frames = movie - data[-1]['frames_done']
@@ -621,7 +621,7 @@ class StatusWidget(QtGui.QWidget):
 		"""
 		self.verticalLayout.addWidget(self._toolBar)
 
-		self.splitter = QtGui.QSplitter(Qt.Vertical)
+		self.splitter = QtGui.QSplitter(Qt.Horizontal)
 		self.splitter.setSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Expanding)
 		self.splitter.addWidget(self.grid.views.gridView)
 		self.splitter.addWidget(self.detailsPanel)

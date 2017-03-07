@@ -749,7 +749,7 @@ def _init_qt():
 	return QtCore, QtGui, Qt, qapp
 
 
-def show_splashscreen(filename='qshot_2.6.6.jpg'):
+def show_splashscreen(filename='qshot_2.6.7.jpg'):
 	with open(_version_txt, 'r') as f:
 		_text = f.read().split('\n')
 		version	 = _text[0]
@@ -811,6 +811,10 @@ def show_splashscreen(filename='qshot_2.6.6.jpg'):
 	if filename=='qshot_2.6.6.jpg' \
 	   and QtGui.QDesktopWidget().screenGeometry().width() < 2000:
 		splash_pix = splash_pix.scaled(600, 700,
+		                               Qt.KeepAspectRatio, Qt.SmoothTransformation)
+	if filename=='qshot_2.6.7.jpg' \
+	   and QtGui.QDesktopWidget().screenGeometry().width() < 2000:
+		splash_pix = splash_pix.scaled(500, 557,
 		                               Qt.KeepAspectRatio, Qt.SmoothTransformation)
 
 	SPLASH = Splash(splash_pix)

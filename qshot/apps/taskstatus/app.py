@@ -2,7 +2,7 @@ from __future__ import division
 
 """
 movie =  105143
-done  = 24841
+done  = 25567
 days_remaining = 72
 print ((movie - done) / days_remaining) * 7
 """

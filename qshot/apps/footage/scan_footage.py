@@ -453,7 +453,7 @@ class BatchGuiApp(_qshot_core.Application):
 
 
 if __name__ == "__main__":
-	ARGS = {'project': {'code': u'solan3', 'id': 1000, 'path_root': u'N:/solan3'},
+	ARGS = {'project': {'code': u'solan3', 'id': 1000, 'path_root': u'G:/solan3'},
 	        'seqs': None,
 	        'shots': [{'code': u'q001.0_s006.0', 'id': 28149}],
 	        'what': 'export_movie_dialog'} # export_movie_dialog
