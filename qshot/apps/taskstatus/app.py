@@ -1,9 +1,10 @@
 from __future__ import division
 
 """
-     week  date    frames   done  percent
-qs   8     02-28   19 587    5251  5.0
-goo                19 503    6 383
+movie =  105143
+done  = 24841
+days_remaining = 72
+print ((movie - done) / days_remaining) * 7
 """
 
 import sys, time

@@ -529,7 +529,7 @@ def get_meta(submitted_from):
 def launchgui(qubeguiPath='', submitDict=None, movieDict=None, guiargs=''):
 	'''launch the QubeGUI with the specified parameters'''
 	debug('')
-
+	import wing
 	# Construct command for the specific platforms
 	def build_command(qubeguiPath, cmdDict):
 		debug('build_command: '+str(locals()))

@@ -103,7 +103,7 @@ FISK FJERT KUK
 </div-->
 <br><br>
 
-<strong><font size="+4"><img src="images/logo.png" width="148" height="51"></font><font size="+1"> 2.6.6</font></strong>
+<strong><font size="+4"><img src="images/logo.png" width="148" height="51"></font><font size="+1"> 2.6.7</font></strong>
 <hr style="
     border: 0;
     height: 0;
@@ -129,6 +129,38 @@ FISK FJERT KUK
 <br><font size=small><a href="#versionscanning2">Gallery Improvements</a> - <a href="#versionscanning">Faster Version scanning</a> - <a href="#conformpage">Conform/Edl page</a><br>
   <a href="#notesemail">Send Notes by Mail</a> - <a href="#explorerimprovement">Explorer Improvements</a></font>
   -->
+<h1>Qshot 2.6.7</h1>
+<p><strong>February 8</strong>
+
+<h3>Task Status window</h3>
+<p> 3d only for now: The good old Task Status window has been updated quite a lot. 
+<p>Write something sensible here.
+<p>You can open it from Qtray - or from the shot and Task pages
+<h3>Activity Panel</h3>
+<p><img src="images/2.6/activity_panel.jpg" width="310" height="267" style="padding-left:15px;"  align=right> Added 
+
+a panel showing a summary of what has happened to a shot, including. It is located below the Note panel in the Shot and Sequence pages.
+<ul>
+  <li>The latest change in status on each task</li>
+  <li>Versions created or updated</li>
+  <li>Changes to the shot length</li>
+  <li>When the shot - and the corresponding audio and Maya or Dragonframe file was created</li>
+  <li>Creation and status changes on stop motion takes</li>
+</ul>
+<p>This is still being tested, so you can expect more funkiness in the future.</p>
+<p>
+<h3>Render Info</h3>
+<p><img src="images/2.6/rendertab.jpg" width="400" height="251" style="padding-left:15px;"  align=right> Added a tab showing basic info about render jobs. This can not interact with Qube, unfortunately. Its main use is showing average render time for each shot.
+<p>The displayed values are... 
+<p>
+<b>Cpu Avg</b>: Average minutes spent rendering - including retries. 
+When the number is higher than <i>work_avg</i>, it indicates that the 
+shot has been failing on the farm.<br>
+<br>
+<b>Work Avg</b>: Minutes spent rendering - not including retries.<br><br>
+<b>Cpu Hours</b>: Total hours spent rendering - including retries
+<p> The groupin rows show the total averages for all jobs, and the total number of frajes and total CPU hours used..
+  
 <h1>Qshot 2.6.6</h1>
 <p><strong>February 2</strong>
 <p>A lot of fixes for Solan 3 and Knerten 4, bugfixes and improvements, and of course some new exciting bugs!
