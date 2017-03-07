@@ -4,7 +4,8 @@ import datetime as dt
 def load(self, entities):
 	jobname_clause = (" job_name LIKE '{0}%{1}%arno%'"
 	                  " OR job_name LIKE '%{0}%houdini%{1}%'").format(entities[0]['projectname'],
-	                                                                 entities[0]['code'])
+	                                                                  entities[0]['code'])
+
 	querystr = """
 SELECT
 	WEEK(DATE_FORMAT(FROM_UNIXTIME(`job_timecomplete`),'%Y-%m-%d'), 1) AS 'week',
@@ -55,7 +56,7 @@ WHERE {0}""".format(jobname_clause)
 		16: 'complete',
 		320: 'pending',
 		5: 'suspended',
-		6: 'failed',
+		32: 'failed',
 		48: 'killed',
 		8: 'waiting',
 		9: 'unknown',
@@ -73,6 +74,7 @@ WHERE {0}""".format(jobname_clause)
 		else:
 			x['type'] = 'Arnold'
 		x['code']       = '%03d' % i
+		x['projectname'] = 'projectname'
 		x['entity_type']= 'Render'
 		#x['jobdata']    = jobdata.get(x['id'])
 		if x.get('jobdata'):

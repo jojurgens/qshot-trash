@@ -140,39 +140,30 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		SM = projectname in ('hakkebakke','solan3')
 		_columns_config = [
 		    # code            name     datatype editable  visible  config
-		    ('status',        'Status',   'str',   False,   False, {'cellDelegateClass': QubeStatusDelegate,}),
+		    ('status',        'Status',   'str',   False,   True,  {'cellDelegateClass': QubeStatusDelegate,}),
 		    ('id',            'id',       'str',   False,   True,  {}),
-			('code',          'SORTCOLUMN','str',  False,   False,{'private':True}),
-			('job_name',      'Name',     'str',   False,   True, {}),
+			('code',          'SORTCOLUMN','str',  False,   False, {'private':True}),
+			('job_name',      'Name',     'str',   False,   True,  {}),
 			('type',          '',         'str',   False,   False, {}),
-			('frames',        '',         'int',   False,   True, {}),
-		    ('cpu_avg',       '',         'int',   False,   True, {}),
-			('cpu_hours',     '',         'int',   False,   True, {}),
-			('work_avg',      '',         'int',   False,   True, {}),
-			('completed',     '',         'str',   False,   True, {'cellClass': prdate.TaskDateCell,}),
+			('frames',        '',         'int',   False,   True,  {}),
+		    ('cpu_avg',       '',         'int',   False,   True,  {}),
+			('cpu_hours',     '',         'int',   False,   True,  {}),
+			('work_avg',      '',         'int',   False,   True,  {}),
+			('completed',     '',         'str',   False,   True,  {'cellClass': prdate.TaskDateCell,}),
 		]
 
 
-		columns_width = {'seq_audio_in': 39,
-		                 'seq_audio_out': 40,
-		                 'audio_shot_name': 464,
-		                 'end': 31,
-		                 'hack': 0,
-		                 'head': 37,
-		                 'length_audio': 46,
-		                 'length_shot': 50,
-		                 'length_take': 46,
-		                 'offset': 42,
-		                 'offset_sec_str': 54,
-		                 'post_silence': 47,
-		                 'pre_silence': 50,
-		                 'seq_in': 33,
-		                 'seq_out': 36,
-		                 'shot_in': 33,
-		                 'shot_out': 32,
-		                 'shotname': 80,
-		                 'start': 35,
-		                 'tail': 28}
+		columns_width = {' ': 30,
+		                 'code': 30,
+		                 'completed': 100,
+		                 'cpu_avg': 60,
+		                 'cpu_hours': 67,
+		                 'frames': 50,
+		                 'id': 50,
+		                 'job_name': 432,
+		                 'status': 33,
+		                 'type': 33,
+		                 'work_avg': 58}
 
 		self.columns = []
 		columnconfig = []

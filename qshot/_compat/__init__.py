@@ -224,10 +224,15 @@ def doGroupColSummary(columnNames, ROWDATA, columnList=None):
 		return taskstatus._gridGroupColSummary(columnNames, ROWDATA, columnList=None)
 
 	if 'cpu_hours' in columnNames:#sourcedata['entity_type']=='Render':
-		result['cpu_avg']   = int(sum([x['cpu_avg'].value   for x in ROWDATA if x['cpu_avg'].value]) / len(ROWDATA))
-		result['work_avg']  = int(sum([x['work_avg'].value  for x in ROWDATA if x['work_avg'].value]) / len(ROWDATA))
+		result['cpu_avg']   = [x['cpu_avg'].value for x in ROWDATA if x['cpu_avg'].value]
+		result['cpu_avg']   = int(sum(result['cpu_avg']) / len(result['cpu_avg']))
+
+		result['work_avg']  = [x['work_avg'].value  for x in ROWDATA if x['work_avg'].value]
+		result['work_avg']  = int(sum(result['work_avg']) / len(result['work_avg']))
+
 		result['cpu_hours'] = int(sum([x['cpu_hours'].value for x in ROWDATA if x['cpu_hours'].value]))
 		result['frames']    = int(sum([x['frames'].value    for x in ROWDATA if x['frames'].value]))
+
 		return result
 
 	if 'projectname' not in sourcedata:
