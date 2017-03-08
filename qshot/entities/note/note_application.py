@@ -7,6 +7,7 @@ NULL = qshot.NULL
 import _qshot_core
 import qshot.application
 from qshot import Path
+from qshot.qt import QtCore, QtGui
 import qshot.entities.note.__init__ as _note
 import qshot.entities.note.note_sidepanel as note_sidepanel
 import qshot.entities.note.note_scratch as note_scratch
@@ -14,6 +15,10 @@ import qshot.entities.note.note_scratch as note_scratch
 from qshot.loggers import register_logger
 import qshot.entities.note.__init__ as note_init
 _LOGNAME = note_init.get_logname(__file__)
+
+class NoteApplicationSignals(QtCore.QObject):
+	note_updated = QtCore.Signal(str, list)
+
 
 
 class NoteContext(_qshot_core.Context):
@@ -85,9 +90,15 @@ class NoteApplication(_qshot_core.Application):
 	log = register_logger(_LOGNAME+'.NoteApplication')
 	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
 
-	def __init__(self, parent_app=None, widget=None):
-		self.log.info('NoteApplication(%s, %s' % (parent_app, widget))
-		super(NoteApplication, self).__init__(parent_app, widget)
+
+	def __init__(self, parent_app=None, parent_widget=None):
+		self.log.info('NoteApplication(%s, %s' % (parent_app, parent_widget))
+		_qshot_core.Application.__init__(self, parent_app, parent_widget)
+
+		if parent_widget:
+			self.signals = NoteApplicationSignals(parent_widget)
+		else:
+			self.signals = None
 
 
 	def set_context(self, entity,
@@ -251,6 +262,15 @@ class NoteApplication(_qshot_core.Application):
 	         callback = None, refresh_context=True, caller=''):
 		reload(note_scratch)
 		result = note_scratch.APP_save(**locals())
+
+		if self.signals:
+			if save_reply:
+				self.signals.note_updated.emit('save_reply', [result])
+			elif not id:
+				self.signals.note_updated.emit('create_note', [result])
+			else:
+				self.signals.note_updated.emit('update_note', [result])
+
 		return result
 
 
@@ -326,6 +346,7 @@ class NoteApplication(_qshot_core.Application):
 		note = self.find_one(note_id)
 		note.closed = True
 		note.commit()
+		self.signals.note_updated.emit('closed', [note])
 
 		force_include = [note.id]
 		if self.context._force_include_notes:
@@ -402,8 +423,9 @@ class NoteGuiApp(NoteApplication):
 	log = register_logger(_LOGNAME+'NoteGuiApp')
 	log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
 
-	def __init__(self, config_page=None, parent_app=None, widget=None):
-		super(NoteGuiApp, self).__init__(parent_app, widget)
+	def __init__(self, config_page=None, parent_app=None,
+	             parent_widget=None):
+		super(NoteGuiApp, self).__init__(parent_app, parent_widget)
 		self._preserve_attrs.extend(['form','config_page'])
 		self.config_page = config_page
 
@@ -597,11 +619,17 @@ def demoWindow():
 			self.APP.set_context(entity, refresh_gui=True)
 
 
+	def on_note_updated(action, note):
+		print 'on_note_updated', action, note
+		dhdh = 1021
+
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
-	app = NoteApplication()
+	#app = NoteApplication()
+
 	demoWidget = NoteDemoWindow(None)
 	demoWidget.resize(500,1000)
 	demoWidget.move(100,50)
+	demoWidget.APP.signals.note_updated.connect(lambda *x: on_note_updated(*x))
 	qth.addWidgetToolTips(demoWidget)
 	applyScheme(demoWidget)
 	demoWidget.show()

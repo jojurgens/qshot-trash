@@ -101,7 +101,9 @@ class Application(object):
 	#_log = loggers.register_logger(_LOGNAME+'.Application')
 
 
-	def __init__(self, app=None, widget=None, projectname='',
+	def __init__(self, app=None,
+	             parent_widget=None,
+	             projectname='',
 	             errorlogger='',
 	             save_settings_on_close=False):
 		if not self.__id__:
@@ -120,11 +122,11 @@ class Application(object):
 			self.engine = Engine(errorlogger=errorlogger)
 		self.engine._applications.append(self)
 
-		if MAYA and not widget:
+		if MAYA and not parent_widget:
 			from qshot.qt import mayaWindow
 			self._parent_widget = mayaWindow()
 		else:
-			self._parent_widget = widget
+			self._parent_widget = parent_widget
 
 		self.THINGS = {'popupThing':None}
 		self.PAGES = {}
