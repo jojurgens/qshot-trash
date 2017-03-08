@@ -32,7 +32,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 		self._columns_config = [
 			('hack',          '.',         'str',      False,   {'width':15, 'hidden':True, 'private':True}),
-			FilmStripColumn(gridConfig=gridConfig, width=128),
+			FilmStripColumn(gridConfig=gridConfig, width=128, hidden=True),
 
 			('id',            'Database Id',   'int',       False,   {'hidden': True,
 		                                                             'texColor': 'red',

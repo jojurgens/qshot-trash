@@ -1,6 +1,12 @@
 import os, sys
 from _qt import QtCore, QtGui, Qt
 sys.path.insert(0, os.path.dirname(__file__))
+try:
+	import qtpy
+except:
+	sys.path.append(r'C:\qvisten_pipeline\qshot\external\qtpy')
+	sys.path.append(r'C:\qvisten_pipeline\qshot-dev\external\qtpy')
+	import qtpy
 import logview
 import ui_mainwindow as ui
 

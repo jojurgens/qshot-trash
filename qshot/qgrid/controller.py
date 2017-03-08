@@ -729,7 +729,8 @@ class Controller(QtCore.QObject):
 
 	def getSavedSettings(self):
 		tm = time.time()
-		if self._name=='TaskNotes/bolla': # incompatibility w 2.4
+		if self._name in ('HACK SHIT-Note/HACK SHIT','TaskNotes/bolla'):
+			# delete note page settings to avoid compatibility problems
 			settings = {}
 		else:
 			qsettings = self._qsettings()

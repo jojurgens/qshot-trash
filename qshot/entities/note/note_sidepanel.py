@@ -449,7 +449,10 @@ class NoteWidget(note_widgets._NoteWidget):
 ##				self.box.load_note_in_form(rows[-1]['sourcedata'])
 				note = rows[0].sourcedata
 		else:
-			note = 'NONE #893838'
+			# This isn't supposed to happen when selecting in the NotePanel, but
+			# multiselection is allowed on the the NOte page. Display the last
+			# selected note, since usually the user will be dragging downwards
+			note = rows[-1].sourcedata
 ##		else:
 ##			self.clearNotes('PANEL__after_paren t_grid_selection_changed') #  breakpoint
 		self.note_signal.emit('set_current_note', note)
