@@ -137,7 +137,12 @@ class GridInject(object):
 		'''Applies updated data from list of records to corresponding rows.
 		Records that aren't already displayed are ignored.
 
-		Used by right click solan shot menus
+		Used by
+		  save_multiple_sep2014
+		  right click solan shot menus
+		  inject_task
+		  Grid._after_data_changed (which is called by _on_data_edited, set_task_value,
+		                            set_task_comment_status, set_task_artist)
 		'''
 		# TODO: Move to Controller
 		self.__debug('inject_update_records: %s %s' % (colname, len(records)))
@@ -202,7 +207,7 @@ class GridInject(object):
 ##			cell    = row.get(key)
 
 
-	def inject_column(self, key, data, load_id=None, highlight=False):
+	def inject_column(self, key, data, load_id=None, highlight=False, ignore_errors=False):
 		'''Applies updated data on specific columns, for example task and version
 		columns in shotlist.
 
@@ -234,6 +239,10 @@ class GridInject(object):
 			value = data.get(ID, [])
 			row     = rows_by_id[ID]
 			cell    = row.get(key)
+			if not cell:
+				if not ignore_errors:
+					raise Exception('No cell found for column %s' % key)
+				continue
 			ent[key]= data.get(ID)
 
 			if row.values()[0]._rowSourceData is not ent:
@@ -274,3 +283,30 @@ class GridInject(object):
 
 	def _debug_info(self):
 		return {'ERRLOG': 'not implemented'}
+
+
+	def injectRows(self, rows):
+		"""Updates whole rows."""
+		# todo:  When a row isnt found in loaded data, it is added
+		# Stupid ugliness needed to inject on already existing rows
+		# Theres probably a better way, but let's wait until Qshot 3.0
+		if not isinstance(rows, list):
+			rows = [rows]
+		existing_rows = dict((int(ent['id']['value']), ent) for ent in self.data())
+		update_rows = []
+		new_rows = []
+
+		# Find already existing rows
+		for row in rows:
+			if row['id'] in existing_rows:
+				update_rows.append(row)
+			else:
+				new_rows.append(row)
+
+		update_columns = dict((k,{}) for k in rows[0].keys())
+		for row in update_rows:
+			for k, v in row.items():
+				update_columns[k][row['id']] = v
+
+		for k, values in update_columns.items():
+			self.inject_column(k, values, ignore_errors=True)

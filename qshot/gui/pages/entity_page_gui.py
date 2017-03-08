@@ -455,13 +455,21 @@ class EntityPage_Gui(object):
 			config_page = self.config_page
 
 		import qshot.entities.note.note_application as note_application
+		# hacky - whn on note page, pass the main app, in order to do reload and stuff
+		# maybe apps hould just be QObject and pass signals. Nooo
+		parentApp = parent_app = self.APP if self._NAME == 'HACK SHIT-Note' else None
 		self.noteApp = note_application.NoteGuiApp(config_page = config_page,
-		                                           parent_app = None,
-		                                           widget = None)
+		                                           parent_app = parentApp,
+		                                           parent_widget = self.widget)
 		self.note_widget = self.noteApp.build(self.widget)
-		#note_sidepanel.NoteWidget(self.APP, config_page, self.APP)
 		loggers.time_build(tm, 'note widget')
+
+		if self.page_type=='Note':
+			def _onNoteUpdated(self, action, data):
+				self.GRID.injectRows([x.extract() for x in data])
+			self.noteApp.signals.note_updated.connect(lambda *x: _onNoteUpdated(self, *x))
 		return self.note_widget
+
 
 
 	def _set_toolbar(self):#, width=None, height=None):
