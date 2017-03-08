@@ -320,6 +320,9 @@ def submit_from_nuke(nukefile = '',
 	if gui_license:
 		qube_args['reservations'] = qube_args['reservations'].replace('nuke_r','nuke_i')
 
+	if 'solan3' in nukefile:
+		qube_args['agenda_preflights'] = r'G:\solan3\asset\Vfx\grain_plate\copyToProjectsLocal.bat'
+
 	for k,v in qube_args.items():
 		if isinstance(v, unicode):
 			qube_args[k] = str(v)
@@ -491,7 +494,7 @@ def get_jobname(name, nukefile, projectname=''): # hackety hop
 		name = Path(nukefile).stem
 	if not projectname:
 		projectname = resolve_path.resolve_path('project', nukefile)
-	return 'hakke: %s (nuke, %s)' % (name,USERNAME)
+	return '%s: %s (nuke, %s)' % (projectname, name,USERNAME)
 	#return get_jobname(name, projectname=projectname, jobtype='nuke')
 
 
