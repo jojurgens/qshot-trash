@@ -169,7 +169,6 @@ def load(widget, filters=None, columns=COLUMNS, scoped_session=False,
 		          " OR Note.author LIKE '%{text}%'"
 		          " OR Reply_1.content LIKE '%{text}%')\n").format(text=text)
 
-
 	query += 'GROUP BY Note.id'
 	query = query.replace('\n\n','\n')
 
@@ -180,12 +179,7 @@ def load(widget, filters=None, columns=COLUMNS, scoped_session=False,
 		#sqh.print_query(query)
 		print query
 ##	print '\n' + query
-
-
 	tm = time.time()
-
-##	if not scoped_session and 'jxj' in __file__:
-##		print '\n'+query
 	result = _do_query(widget, query, scoped_session)
 
 

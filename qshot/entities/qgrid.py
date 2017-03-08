@@ -84,7 +84,7 @@ class IconTextDelegate(qshot.qgrid.delegates.BaseDelegate):
 					             Qt.AlignLeft | Qt.AlignTop,
 					             value)
 		painter.restore()
-		self.drawGrid(painter, option, index)
+		#self.drawGrid(painter, option, index) paintBackground already does this!
 
 
 class EntityCodeDelegate(qshot.qgrid.delegates.BaseDelegate):

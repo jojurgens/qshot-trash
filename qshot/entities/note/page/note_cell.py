@@ -49,6 +49,7 @@ _ICONS2 = {
     ]
 }
 
+
 class DateCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 	_lazy = True
 	def set_data(self):
@@ -62,6 +63,7 @@ class DateCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 		self._time = time.time()-tm
 		return self.value_display
 	setGridDatax = set_data
+
 
 class AuthorDateSummary(qshot.qgrid.data.Cell):
 	_lazy = True
@@ -87,6 +89,7 @@ class AuthorDateSummary(qshot.qgrid.data.Cell):
 		self._time = time.time()-tm
 		return self.value_display
 	setGridDatax = set_data
+
 
 class ReplyCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 	_lazy = True
@@ -119,7 +122,7 @@ class ContentCell(qshot.qgrid.data.Cell):
 
 		self._time = time.time()-tm
 		return self.value_display
-##	setGridDatax = set_data
+
 
 
 class NoteIconCell(qshot.qgrid.data.Cell): # from TaskCodeCell
@@ -148,9 +151,6 @@ class NoteIconCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 			self._pixmaps[str(icon)] = icon.getQPixmap()
 		return self._pixmaps[str(icon)]
 
-
-
-#-------------------------------------------------------------------------------
 
 class EntityCell(qshot.qgrid.data.Cell):
 	_pixmaps = {}
@@ -197,13 +197,8 @@ class ProjectEntityCell(EntityCell):
 		self.value_sort = u'{projectname} {link_code})'.format(**d)
 		return self.value_display
 
-class ProjectEntityDelegate(qgrid_entities.IconTextDelegate):
-	pass
 
-class AllShitCell(NoteIconCell):
-	pass
-
-class AllShitDelegate(qgrid_entities.IconTextDelegate):
+class NoteRowDelegate(qgrid_entities.IconTextDelegate):
 	gridColor = 50
 	extraSpace = 10
 	extraSpaceLeft = 2
@@ -213,128 +208,12 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 	_icons = _ICONS
 
 	def __init__(self, *args, **kwargs):
-		super(AllShitDelegate, self).__init__(*args, **kwargs)
+		super(NoteRowDelegate, self).__init__(*args, **kwargs)
 		if not self._icons:
 			self.__class__._icons = qicons.noteIcons()
 		self.compact = False
 		self.delegateConfig['showColumnBorders'] = True
-		self._steps = {}
-		for etype in ('Shot','Sequence','Asset'):
-			self._steps[etype] = dict((x.code,x.icon.getQPixmap())
-			                          for x in config_tasks.get_steps3(etype, ''))
 
-		self.subjectFont = QtGui.QFont()
-		self.subjectFont.setWeight(75)
-		self.subjectFont.setBold(True)
-		self.subjectFontMetrics = QtGui.QFontMetrics(self.subjectFont)
-		self.subjectPens = [QPen(self.cachedColors('fontColor')),
-		                    QPen(self.cachedColors('veryDimmed'))]
-
-		self.authorPen = QPen(QColor(170,170,170))
-		self.authorDarkPen = QPen(QColor(170,170,170))
-
-	def paint(self, painter, option, index):
-		'''Derived from ``camelot.view.controls.delegates.imagedelegate``'''
-		item = index.internalPointer()#.itemData[index.column()]
-		if item.isGroupingRow: # This must be at beginning of all paint methods, if they call super
-			return self.paintGroupRow(painter, option, index)
-
-		if qshot.QSHOT_3:
-			cell = item.getRowCell(index.column(), eager=True)
-		else:
-			cell = item.itemData[index.column()]
-		rowdata = item._sourceData_
-
-		self.paintBackground(painter, option, index, cell)
-
-		rect = option.rect
-		x,y,w,r,b = rect.x(), rect.y(), rect.width(), rect.right(), rect.bottom()
-		# paint menu rect
-		#painter.fillRect(0,y+5,20,18, QtGui.QColor('yellow'))
-
-		x += 3 + self.extraSpaceLeft
-		y += 3
-		if self.extraSpace and not self.compact:
-			y += (self.extraSpace / 2)
-
-		align = Qt.AlignLeft|Qt.AlignTop
-
-
-
-		# paint step icon
-		step = self._paintStepIcon(painter, rowdata, y, x)
-
-		# paint type icon
-		rightIconOffset = self._paintTypeIcon(painter, rowdata, y, r)
-
-		# paint subject text
-		rightTextOffset, rightTextStart = \
-		    self._drawSubjectText(painter, rowdata, r, x, y, align, rightIconOffset, step)
-
-		# paint content text
-		if rowdata['content'] and not self.compact:
-			content = rowdata['content'].replace('\n', ' - ').replace('  ', ' ')
-			painter.drawText(x, y+16, w, 16, align, content)
-
-		# paint author text
-		painter.setPen(self.authorDarkPen if rowdata['closed'] else self.authorPen)
-		painter.drawText(rightTextStart, y,
-		                 rightTextOffset-2, 20,
-		                 Qt.AlignRight|Qt.AlignTop,
-		                 str(rowdata['id']))
-
-
-		#if not rowdata['closed']:
-		painter.restore()
-
-	def _paintStepIcon(self, painter, rowdata, y, x):
-		link_type = rowdata['linked_entity_type']
-		step = rowdata['step']
-		if not step and rowdata['author'] \
-	       and rowdata['author'].lower() in ('unit','morten.s','janne'):
-			# solan hack
-			step = 'shoot'
-		if link_type:
-			stepIcon = self._steps[link_type].get(step)
-			if stepIcon:
-				painter.drawPixmap(x,y, stepIcon)
-		return step
-
-	def _paintTypeIcon(self, painter, rowdata, y, r):
-		noteType = rowdata['type']
-		if noteType:
-			painter.drawPixmap(r-16-self.extraSpaceRight, y,
-		                       self._icons['type'][noteType].QPixmap)#.getQPixmap()
-			rightIconOffset = 17 + self.extraSpaceRight
-		else:
-			rightIconOffset = 0
-		painter.save()
-		return rightIconOffset
-
-	def _drawSubjectText(self, painter, rowdata, r, x, y, align, rightIconOffset, step):
-		subject = rowdata['subject']
-		if subject:
-			subject = subject.capitalize()
-		elif rowdata['step']:
-			subject = rowdata['step'].capitalize()
-
-		rightTextOffset = self.subjectFontMetrics.width(rowdata['author'])
-		rightTextStart = r-rightTextOffset-rightIconOffset
-
-		iconWidth = 20 if step=='shoot' else 18 # hack - camera icon too wide
-
-		painter.setFont(self.subjectFont)
-		painter.setPen(self.subjectPens[rowdata['closed'] or 0])
-
-		painter.drawText(x + iconWidth, y,
-	                     rightTextStart-25, 20, align,
-	                     subject)
-
-		# remove bold font, reapply color
-		painter.restore()
-		painter.setPen(self.subjectPens[rowdata['closed'] or 0])
-		painter.save()
-		return rightTextOffset, rightTextStart
 
 	def sizeHint(self, option, index):
 		#requiredHeight = 35 * self.parent().model().rowCount() - 2
@@ -343,13 +222,14 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 		item = index.internalPointer()
 		if self.compact:
 			return QtCore.QSize(1, 25)
-		if item._sourceData_['content']:
+		if item._sourceData_ and item._sourceData_['content']:
 			return QtCore.QSize(1, 38 + self.extraSpace)
 		else:
 			return QtCore.QSize(1, 30)
 
+
 	def drawGrid(self, painter, option, index, drawTopGridLine=False):
-		if QtGui.qt5 or self.compact:
+		if self.compact:
 			return
 		painter.save()
 		data = index.model().data(index, Qt.UserRole)
@@ -452,3 +332,127 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 			return self._cachedColors[color]
 		else:
 			return self._cachedColors
+
+
+class NoteSummaryCell(NoteIconCell):
+	pass
+
+class NoteSummaryDelegate(NoteRowDelegate):
+
+	def __init__(self, *args, **kwargs):
+		super(NoteSummaryDelegate, self).__init__(*args, **kwargs)
+
+		self._steps = {}
+		for etype in ('Shot','Sequence','Asset'):
+			self._steps[etype] = dict((x.code,x.icon.getQPixmap())
+			                          for x in config_tasks.get_steps3(etype, ''))
+
+		self.subjectFont = QtGui.QFont()
+		self.subjectFont.setWeight(75)
+		self.subjectFont.setBold(True)
+		self.subjectFontMetrics = QtGui.QFontMetrics(self.subjectFont)
+		self.subjectPens = [QPen(self.cachedColors('fontColor')),
+		                    QPen(self.cachedColors('veryDimmed'))]
+
+		self.authorPen = QPen(QColor(170,170,170))
+		self.authorDarkPen = QPen(QColor(170,170,170))
+
+
+	def paint(self, painter, option, index):
+		item = index.internalPointer()#.itemData[index.column()]
+		if item.isGroupingRow: # This must be at beginning of all paint methods, if they call super
+			return self.paintGroupRow(painter, option, index)
+
+		if qshot.QSHOT_3:
+			cell = item.getRowCell(index.column(), eager=True)
+		else:
+			cell = item.itemData[index.column()]
+		rowdata = item._sourceData_
+
+		self.paintBackground(painter, option, index, cell)
+
+		rect = option.rect
+		x,y,w,r,b = rect.x(), rect.y(), rect.width(), rect.right(), rect.bottom()
+
+		x += 3 + self.extraSpaceLeft
+		y += 3
+		if self.extraSpace and not self.compact:
+			y += (self.extraSpace / 2)
+
+		align = Qt.AlignLeft|Qt.AlignTop
+
+		# paint step icon
+		step = self._paintStepIcon(painter, rowdata, y, x)
+
+		# paint type icon
+		rightIconOffset = self._paintTypeIcon(painter, rowdata, y, r)
+
+		# paint subject text
+		rightTextOffset, rightTextStart = \
+		    self._drawSubjectText(painter, rowdata, r, x, y, align, rightIconOffset, step)
+
+		# paint content text
+		if rowdata['content'] and not self.compact:
+			content = rowdata['content'].replace('\n', ' - ').replace('  ', ' ')
+			painter.drawText(x, y+16, w, 16, align, content)
+
+		# paint author text
+		painter.setPen(self.authorDarkPen if rowdata['closed'] else self.authorPen)
+		painter.drawText(rightTextStart, y,
+		                 rightTextOffset-2, 20,
+		                 Qt.AlignRight|Qt.AlignTop,
+		                 str(rowdata['id']))
+
+		painter.restore()
+
+
+	def _paintStepIcon(self, painter, rowdata, y, x):
+		link_type = rowdata['linked_entity_type']
+		step = rowdata['step']
+		if not step and rowdata['author'] \
+	       and rowdata['author'].lower() in ('unit','morten.s','janne'):
+			# solan hack
+			step = 'shoot'
+		if link_type:
+			stepIcon = self._steps[link_type].get(step)
+			if stepIcon:
+				painter.drawPixmap(x,y, stepIcon)
+		return step
+
+
+	def _paintTypeIcon(self, painter, rowdata, y, r):
+		noteType = rowdata['type']
+		if noteType:
+			painter.drawPixmap(r-16-self.extraSpaceRight, y,
+		                       self._icons['type'][noteType].QPixmap)#.getQPixmap()
+			rightIconOffset = 17 + self.extraSpaceRight
+		else:
+			rightIconOffset = 0
+		painter.save()
+		return rightIconOffset
+
+
+	def _drawSubjectText(self, painter, rowdata, r, x, y, align, rightIconOffset, step):
+		subject = rowdata['subject']
+		if subject:
+			subject = subject.capitalize()
+		elif rowdata['step']:
+			subject = rowdata['step'].capitalize()
+
+		rightTextOffset = self.subjectFontMetrics.width(rowdata['author'])
+		rightTextStart = r-rightTextOffset-rightIconOffset
+
+		iconWidth = 20 if step=='shoot' else 18 # hack - camera icon too wide
+
+		painter.setFont(self.subjectFont)
+		painter.setPen(self.subjectPens[rowdata['closed'] or 0])
+
+		painter.drawText(x + iconWidth, y,
+	                     rightTextStart-25, 20, align,
+	                     subject)
+
+		# remove bold font, reapply color
+		painter.restore()
+		painter.setPen(self.subjectPens[rowdata['closed'] or 0])
+		painter.save()
+		return rightTextOffset, rightTextStart

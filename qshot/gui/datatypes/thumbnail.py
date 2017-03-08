@@ -40,15 +40,13 @@ class FilmStripCell(qshot.qgrid.data.Cell):
 
 	def set_data(self):
 		value = self._row_sourcedata.get('_thumbnail')
-		#if value=='deferred':
-		#	return None
 
 		if not value:
 			self.value, self.value_display, self.value_sort = {},'',''
 			return {}# super(FilmStripCell, self).set_data()
 		else:
 			self.value = value = base.extract_thumbnail(value, force=True)
-
+		self
 		#if value:
 ##		if isinstance(value, basestring):
 ##			value = eval(value.replace('Path(','('))
