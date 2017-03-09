@@ -25,25 +25,30 @@ def onShitClicked(self, event):
 	clickRect = (0,5,20,18)
 	localPos = v.mapFromGlobal(event.pos())
 	pos = v.viewport().mapToGlobal(event.pos())
-	if v.width()-x < 30 and y < 18:
-		# clicking right side of cell - show type menu
-		self.menu_type.exec_(pos)
-	elif x <= clickRect[2] and y <= clickRect[3]:
-		print 'is fuck 2', v.width(), x, v.width()-x
-		data = v.underCursor['data']._rowSourceData
+	visualRect = self.view2().visualRect(self.CONTROLLER.selectedIndexes()[0])
 
-		import qshot.qt
-		import qshot.entities.note.note_widgets as note_widgets
-		if self.menu_step and not qshot.qt.isdeleted(self.menu_step):
-			self.menu_step.deleteLater()
-		self.menu_step = note_widgets.ButtonMenu(self.menuParent,
-		                                         what='step', button=None,
-		                                         page_type=data['linked_entity_type'],
-		                                         projectname=data['projectname'])
-		self.menu_step.exec_(pos)
+	is_in_upper_part_of_row = (event.pos().y() >= visualRect.y()
+	                           and event.pos().y() <= visualRect.y() + 20)
+	if is_in_upper_part_of_row:
+		if v.width()-x < 30:
+			# clicking right side of cell - show type menu
+			self.menu_type.exec_(pos)
+		elif x <= 20:
+			print 'is fuck 2', v.width(), x, v.width()-x
+			data = v.underCursor['data']._rowSourceData
 
+			import qshot.qt
+			import qshot.entities.note.note_widgets as note_widgets
+			if self.menu_step and not qshot.qt.isdeleted(self.menu_step):
+				self.menu_step.deleteLater()
+			self.menu_step = note_widgets.ButtonMenu(self.menuParent,
+				                                     what='step', button=None,
+				                                     page_type=data['linked_entity_type'],
+				                                     projectname=data['projectname'])
+			self.menu_step.exec_(pos)
+
+# debug colors
 """
-
 class NoteWidget:
 	def __init__(self, parent, config_page, MEGA, DEMO=False):
 		if _DEBUG:
