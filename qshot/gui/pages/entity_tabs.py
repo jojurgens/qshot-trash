@@ -368,6 +368,10 @@ class EntityTabWidget(TearOffableTabWidget):
 			self.tabs['Task'] =  LinkedTasksTab(self, self.config_page)
 			ADD_TAB(self.tabs['Task'], qicons2.shotgun.Task.getQIcon(), 'Tasks')
 
+		elif page_type == 'Sequence':
+			self.tabs['Task'] =  LinkedTasksTab(self, self.config_page)
+			ADD_TAB(self.tabs['Task'], qicons2.shotgun.Task.getQIcon(), 'Shot Tasks')
+
 		# Sequence > SmCuts
 		if page_type == 'Sequence' and self._stopMotion:
 			## or self.config_page['projectname'] == 'odd': what the...?
@@ -1062,6 +1066,7 @@ class LinkedTasksTab(EntityTab):
 			self.content.clear()
 			return
 		records = None
+
 		if page_type=='Assetfile':
 			data = data[0]
 			if data['link_type'] in ('Project','Sequence'):
@@ -1071,10 +1076,27 @@ class LinkedTasksTab(EntityTab):
 				records = Task.find(Task.asset_id==data['asset_id'])
 			elif data['link_type'] == 'Shot':
 				records = Task.find(Task.shot_id==data['shot_id'])
+
 		elif page_type=='Asset':
 			records = Task.find(Task.asset_id.in_(ids))
+
 		elif page_type=='Shot':
 			records = Task.find(Task.shot_id.in_(ids))
+
+		elif page_type=='Sequence':
+			from qshot.sql.model import Task
+			import qshot.sql.helpers as sqh
+			seq_ids  = [e['id'] for e in data]
+			shot_ids = sqh.execute('SELECT id from Shot WHERE sequence_id IN (%s)' % ','.join(map(str, seq_ids)))
+			shot_ids  = [e['id'] for e in shot_ids]
+
+			query = Task.query().filter(Task.shot_id.in_(shot_ids))
+			query = sqh.format_query(query)
+			records = sqh.execute(query)
+
+			for record in records:
+				record['entity_type'] = 'Task'
+
 		elif page_type=='Task':
 			asset_ids = [e['asset_id'] for e in data if e['asset_id']]
 			shot_ids = [e['shot_id'] for e in data if e['shot_id']]
@@ -1100,7 +1122,10 @@ class LinkedTasksTab(EntityTab):
 			return
 
 		import qshot.config_tasks as config_tasks
-		extract = [e.extract() for e in records]
+		if isinstance(records[0], dict):
+			extract = records
+		else:
+			extract = [e.extract() for e in records]
 		extract = config_tasks.sort_tasks_by_step(extract)
 		for i, e in enumerate(extract):
 			e['SORT_FIELD'] = str(i)
