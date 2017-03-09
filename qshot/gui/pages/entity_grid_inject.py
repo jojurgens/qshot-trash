@@ -239,7 +239,7 @@ class GridInject(object):
 			value = data.get(ID, [])
 			row     = rows_by_id[ID]
 			cell    = row.get(key)
-			if not cell:
+			if not cell and key!='tasks':
 				if not ignore_errors:
 					raise Exception('No cell found for column %s' % key)
 				continue

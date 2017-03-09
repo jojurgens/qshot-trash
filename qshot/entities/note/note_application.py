@@ -479,7 +479,7 @@ class NoteGuiApp(NoteApplication):
 			return
 
 		data = dict((x, form._note_values.get(x))
-			        for x in ('subject','content','type', 'step', 'attachments'))
+			        for x in ('subject','content','type', 'step', 'attachment'))
 
 		clipboard = QtGui.QApplication.clipboard()
 		text = u'{subject}\n{content}'.format(**data)
@@ -504,24 +504,32 @@ class NoteGuiApp(NoteApplication):
 			self.show_warning('Could not find any paste data')
 			return
 		data = paste.read(pickle=True)
-		linked = form.linked_entity
-		data[linked['entity_type'].lower()+'s'] = [linked] # context!
 
-		attachments = data.pop('attachments')
+		# Remove attachments, and recreate them afterwards
+		attachments = data.pop('attachment', None)
 
+		data = dict((k,data[k]) for k in ('subject','content','status','step','type') if k in data)
+		linked = self.context.entity
+		#data[linked['entity_type'].lower()+'s'] = [linked] # context!
+
+
+		note = self.SAVE(id=None,
+		                 link_type=linked['entity_type'],
+		                 link_ids=[self.context.entity['id']],
+		                 auto_create_tasks = True, **data)
 		# linked_entity, data, step, callback=None, error_callback
-		note = self.create_note(data)
+		#note = self.create_note(data)
 
-		form.JUST_SHUT_THE_FUCK_UP = True
-		form._reload_grid_after_save(creating_new=True, note=note, step=note.step)
-		form.JUST_SHUT_THE_FUCK_UP = False
+		#form.JUST_SHUT_THE_FUCK_UP = True
+		#form._reload_grid_after_save(creating_new=True, note=note, step=note.step)
+		#form.JUST_SHUT_THE_FUCK_UP = False
 
 		if attachments:
 			for att in attachments:
 				path = att[-1]['thumbnail_source']
 				form._on_received_drop(path)
 
-		form.set_create_note_mode(False, 'paste_note', hide_reply_boxes=True)
+		#form.set_create_note_mode(False, 'paste_note', hide_reply_boxes=True)
 
 
 	def restart_app(self):
