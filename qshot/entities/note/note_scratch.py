@@ -38,17 +38,21 @@ def APP_save(self,
 	NOTE = None
 	SAVED_ENTITY = None
 	if save_reply:
-		SAVED_ENTITY = Reply(code = str(dt.datetime.now()),
-		                     content = content,
-		                     author = qshot.LoggedInUser.name.capitalize())
+		reply = Reply(code = str(dt.datetime.now()),
+		              content = content,
+		              author = qshot.LoggedInUser.name.capitalize())
 
-		NOTE = self.find_one(id)
-		NOTE.replies.append(SAVED_ENTITY)
+		NOTE = self.find_one(id, joinedload=['replies'])
+		NOTE.replies.append(reply)
 		NOTE.commit()
+		if 'replies' not in NOTE.__dict__:
+			# 2017-03-09 strange new bug - suddenly replies are removed from note when committing
+			NOTE.replies
+		SAVED_ENTITY = NOTE
 
 		if not refresh_context:
 			# Oh man, if you have any idea how long it took to get all this to work...
-			reply_data = SAVED_ENTITY.extract()
+			reply_data = reply.extract()
 			self.context._append_reply_to_note(None, reply_data)
 	else:
 		creating_new = id is None
@@ -78,10 +82,8 @@ def APP_save(self,
 		callback(SAVED_ENTITY)
 
 	if refresh_context:
-		self.set_context(self.context.entity, NOTE.extract())
-
-	if callback:
-		callback(SAVED_ENTITY)
+		notedata = NOTE.extract()
+		self.set_context(self.context.entity, notedata)
 
 	return SAVED_ENTITY
 

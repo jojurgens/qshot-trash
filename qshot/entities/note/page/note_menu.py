@@ -3,6 +3,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.gui.menus
+import qshot.config_tasks as config_tasks
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)

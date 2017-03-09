@@ -78,6 +78,8 @@ class NoteContext(_qshot_core.Context):
 		user writes a reply, then switches to another note or entity without having
 		saved first, in which case the reply is saved as part of the context switch."""
 		note = note or self.current_note
+		if 'replies' not in note:
+			note['replies'] = []
 		note['replies'].append(reply)
 
 
