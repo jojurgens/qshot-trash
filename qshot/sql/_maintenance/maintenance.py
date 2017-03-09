@@ -448,21 +448,37 @@ def task_set_thumbnail_shot(projectname = '',
 
 			task_thumb = eval_thumbstr(task['_thumbnail'])
 
+			version_thumb = None
 			if step in version_by_step:
 				version_thumb = eval_thumbstr(version_by_step[step]['_thumbnail'])
+			else:# no version for current task step exist, so use an older one
+				if shot['projectname'] == 'solan3':
+					previous_versions = version_by_step.get('cleanup',
+				                                            version_by_step.get('denoise',
+				                                                                version_by_step.get('shoot',
+				                                                                                    version_by_step.get('animatic'))))
+				else:	
+					# hahahah:
+					previous_versions = version_by_step.get('light',
+										                    version_by_step.get('anim',
+										                                        version_by_step.get('block',
+										                                                            version_by_step.get('layout', 
+										                                                                        version_by_step.get('animatic')))))
+				if previous_versions:
+					version_thumb = eval_thumbstr(previous_versions['_thumbnail'])
+						
 
-
-				if not (task_thumb and version_thumb)\
-				   or  task_thumb.get('thumbnail_created_at') != version_thumb.get('thumbnail_created_at'):
-					CHANGES.append({'id': task['id'],
-									'__code': task['code'],
-									'__projectname': task['projectname'],
-					                #'__hello': 'a',
-					                #'__record': task,
-					                #'_thumbnail_old': task['_thumbnail'],
-					                '_thumbnail': str(version_thumb)})
-					if printt:
-						print 'Set version thumbnail on', api.repr_(task)
+			if not (task_thumb and version_thumb)\
+		       or  task_thumb.get('thumbnail_created_at') != version_thumb.get('thumbnail_created_at'):
+				CHANGES.append({'id': task['id'],
+			                    '__code': task['code'],
+			                    '__projectname': task['projectname'],
+			                    #'__hello': 'a',
+			                    #'__record': task,
+			                    #'_thumbnail_old': task['_thumbnail'],
+			                    '_thumbnail': str(version_thumb)})
+				if printt:
+					print 'Set version thumbnail on', api.repr_(task)
 
 ##			elif SHOT_HAS_THUMBNAIL and shot['_thumbnail']:
 ##				shot_thumb = eval_thumbstr(shot['_thumbnail'])
