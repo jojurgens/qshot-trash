@@ -38,6 +38,7 @@ class NoteFormController(object):
 		self._form = NoteEditArea(parent, daddy, config_page, app)
 		form, gui = self._form, self._form.gui
 		self.fuckDirty = False
+		self.NoteApp = app
 
 		gui.f_subject_edit.textChanged.connect(
 		    lambda text: self._onEditingStuff('edit_subject'))
@@ -54,6 +55,11 @@ class NoteFormController(object):
 		gui.add_reply_textedit.enterKeyPressed.connect(
 		    lambda: self.saveReply123(caller='enterKeyPressed'))
 		gui.add_reply_textedit.setPlaceholderText('Add Reply')
+
+		for widget in (gui.f_subject_edit,gui.f_content_edit,
+		               gui._row4_noteTextWidgets):
+			widget.pasteImage.connect(self.pasteImage)
+			gui._row4_noteTextWidgets.pasteImage.connect(self.pasteImage)
 
 
 	def _onEditingStuff(self, what):
@@ -116,6 +122,53 @@ class NoteFormController(object):
 	def saveReply123(self, caller=''):
 		self._form.saveReply(caller=caller)
 
+	def __attachments(self): pass
+
+
+	def pasteImage(self):
+		image = QtGui.QApplication.clipboard().image()
+		if image.width()==0:
+			return
+		path = (Path().tempdir() / 'pasted_image.png').append_date(now=True)
+		image.save(path)
+		self.attachImage(path)
+
+
+	def attachImage(self, path):
+		self.log.debug('')
+		import qshot.thumbnail_party as thumbnail_party # lazy import
+		context = self.NoteApp.context
+		if not context.current_note or not context.current_note['id']:
+			QtGui.QMessageBox.information(self, 'Note not saved',
+						                  'Notes must be saved before images can be added to them',
+						                  QtGui.QMessageBox.Ok)
+			return
+
+		note_id = context.current_note['id']
+		if not qt_dialogs.filepath_unicode_check(self, path):
+			return
+
+		self.NoteApp.setBusyCursor()
+
+		note = self.NoteApp.find_one(note_id)
+
+		attachment = note.attachment or []
+		if attachment: # if note has existing attachments, add this one to the list
+			if isinstance(attachment, basestring):
+				attachment = eval(attachment)
+
+		for i, attach in enumerate(attachment):
+			if Path(attach[0]['thumbnail_origin']).exists():
+				if Path(path).same(attach[0]['thumbnail_origin']):
+					print 'Image already added:',path
+
+		thumb = thumbnail_party.create_note_thumbnail(note, path)
+		attachment.append([thumb])
+		note.attachment = str(attachment)
+		note.commit()
+
+		self._form.signal_request_reload.emit(note_id)
+		self.NoteApp.setArrowCursor()
 
 
 class NoteEditArea(_base_classes._NoteEditArea_base):

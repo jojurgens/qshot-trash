@@ -56,6 +56,8 @@ class _Mixin_EditWidget(object):
 
 class NoteSubjectLineEdit(QtGui.QLineEdit, _Mixin_EditWidget):
 	enterKeyPressed = QtCore.Signal()
+	pasteImage = QtCore.Signal()
+
 	log = register_logger(_LOGNAME+'.NoteSubjectLineEdit')
 	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
 
@@ -119,11 +121,25 @@ class NoteSubjectLineEdit(QtGui.QLineEdit, _Mixin_EditWidget):
 			self._noteLengthWarning.hide()
 			self._noteLengthWarning.deleteLater()
 
+	def keyPressEvent(self, event):
+		##if event.key() == Qt.Key_Control:
+		##	event
+		##if event.modifiers() & Qt.ControlModifier:
+		##	event
+		if event.modifiers() & Qt.ControlModifier and event.key()==Qt.Key_V:
+			image = QtGui.QApplication.clipboard().image()
+			if image.width() > 0:
+				self.pasteImage.emit()
+				event.ignore()
+				return
+		return super(NoteSubjectLineEdit, self).keyPressEvent(event)
+
 
 
 class AutoSizeTextEdit(auto_resizing_text_edit.AutoResizingTextEdit, _Mixin_EditWidget):
 	resized = QtCore.pyqtSignal(int, int)
 	enterKeyPressed = QtCore.Signal()
+	pasteImage = QtCore.Signal()
 
 	log = register_logger(_LOGNAME+'.AutoSizeTextEdit')
 	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
@@ -173,6 +189,28 @@ class AutoSizeTextEdit(auto_resizing_text_edit.AutoResizingTextEdit, _Mixin_Edit
 		if self._placeholderText and not self.toPlainText():
 			self.setPlaceholderText(self._placeholderText)
 		super(AutoSizeTextEdit, self).focusOutEvent(event)
+
+	def keyPressEvent(self, event):
+		##if event.key() == Qt.Key_Control:
+		##	event
+		##if event.modifiers() & Qt.ControlModifier:
+		##	event
+		if event.modifiers() & Qt.ControlModifier and event.key()==Qt.Key_V:
+			image = QtGui.QApplication.clipboard().image()
+			if image.width() > 0:
+				self.pasteImage.emit()
+				event.ignore()
+				return
+		return super(AutoSizeTextEdit, self).keyPressEvent(event)
+
+
+
+
+##    def eventFilter(self, object, event):
+##        """
+##        Look for Control+V key press events
+##        """
+##        if event.type() == event.KeyPress:
 
 
 class ButtonMenu(QtGui.QMenu):
@@ -233,8 +271,10 @@ class ButtonMenu(QtGui.QMenu):
 
 
 class DroppableFrame(QtGui.QFrame):
-	receivedDrop = QtCore.pyqtSignal(str)
-	requestResize = QtCore.pyqtSignal()
+	receivedDrop = QtCore.Signal(str)
+	requestResize = QtCore.Signal()
+	pasteImage = QtCore.Signal()
+
 	_highlightWhenDragging = False
 
 	log = register_logger(_LOGNAME+'.')
