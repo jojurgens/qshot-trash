@@ -317,13 +317,13 @@ class _ThumbnailMenu(QtGui.QMenu):
 			               lambda *x: parent._deleteAttachment(),
 			               qicons.actions.trash_blue)
 
-		if REMOVE_ANNOTATION and len(parent.THUMBNAIL) > 1:
+		if REMOVE_ANNOTATION and len(parent._attachment) > 1:
 			qth.makeAction(self, 'Remove Annotations',
 			               lambda *x: parent._removeAnnotation(),
 			               qicons.actions.undo_blue_16)
 
 
-		thm = self.parent().THUMBNAIL[0]
+		thm = self.parent()._attachment[0]
 
 		qth.makeAction(self, 'Show Attachment (original)',
 		               lambda *x: self.showAttachment(),
@@ -357,6 +357,7 @@ class ThumbnailButton(QtGui.QPushButton):
 		self.log.debug('')
 ##		self.clicked[bool].connect(self.onClicked)
 		self.DICT = self.__dict__
+		self.PIXMAP = None
 		self.THUMBNAIL = None
 		self.mouseIsOver = False
 		#self.menu = _ThumbnailMenu(self)
@@ -382,9 +383,21 @@ class ThumbnailButton(QtGui.QPushButton):
 ##		self.contextMenu.addAction(x)
 ##		self.setMenu(self.contextMenu)
 
-	def setIcon(self, pixmap):
-		self.log.debug('')
-		super(ThumbnailButton, self).setIcon(pixmap)
+
+	def setThumbnail(self, attachment):
+
+		#print i, Path(attached[-1]['thumbnail_path']).exists(), str(button).split(' ')[-1][:-1], attached[-1]['thumbnail_path']
+		pixmap = QtGui.QPixmap(attachment[-1]['thumbnail_path'])
+		self.THUMBNAIL = attachment
+		#self.THUMBNAILSSSS = thumbnails
+		self.PIXMAP = pixmap
+		self.resizeThumbnail()
+		self.setToolTip(attachment)
+		self.setIcon(QtGui.QIcon(self.PIXMAP))
+##
+##	def setIcon(self, pixmap):
+##		self.log.debug('')
+##		super(ThumbnailButton, self).setIcon(pixmap)
 		import qshot.qt.imageviewer as imageviewer
 		if not imageviewer.PARENT_TO_MAIN_WINDOW and self.imageViewer:
 			self.imageViewer.setImage(self.THUMBNAIL[-1]['thumbnail_path'])
@@ -398,6 +411,10 @@ class ThumbnailButton(QtGui.QPushButton):
 			self.imageViewer.setImage(self.THUMBNAIL[-1]['thumbnail_path'])
 
 	"""
+	def clearThumbnail(self):
+		self.PIXMAP = None
+		self.THUMBNAIL = None
+		self.setIcon(QtGui.QIcon())
 
 	@qshot.swallow
 	def setToolTip(self, attached):
@@ -433,12 +450,13 @@ class ThumbnailButton(QtGui.QPushButton):
 		# the remaining boxes arent resized. Just skip this for now.
 		self.log.debug2('')
 
-		if not hasattr(self, 'PIXMAP'):
+		if not getattr(self, 'PIXMAP', None):
 			return
+
 		pixmap = self.PIXMAP
 		w, h = pixmap.width(), pixmap.height()
 		if (w,h) == (0,0):
-			print 'Image has no size'
+			print 'Image has no size', self.THUMBNAIL[0]['thumbnail_path']
 			return
 		aspect = w/h
 		frame_width = self.parent().width()
@@ -531,7 +549,7 @@ class ThumbnailButton(QtGui.QPushButton):
 			return #super(ThumbnailButton, self).onClicked(event)
 
 		images, startAt = [], 0
-		for i, img in enumerate(self.THUMBNAILSSSS):
+		for i, img in enumerate(self.THUMBNAIL):
 			if img == self.THUMBNAIL:
 				startAt = i
 			images.append(img[-1]['thumbnail_source'])

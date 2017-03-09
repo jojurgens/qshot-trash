@@ -100,7 +100,9 @@ class NoteFormController(object):
 				self._form.save_note(caller='hasUnsavedChanges')
 			return False
 		else:
-			return True
+			vis.set_create_note_mode(self._form, 'read_note',
+			                         hide_reply_boxes=False)
+			return False
 
 	def _saveSomething(self):
 		if self._form.STATE=='add_reply':
@@ -768,16 +770,19 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 					# we've run out of boxes; add another one
 					self._addAttachmentButton(i)
 				button = self.picture_boxes[i]
-				#print i, Path(attached[-1]['thumbnail_path']).exists(), str(button).split(' ')[-1][:-1], attached[-1]['thumbnail_path']
-				pixmap = QtGui.QPixmap(attached[-1]['thumbnail_path'])
-				button.THUMBNAIL = attached
-				button.THUMBNAILSSSS = note['attachment']
-				button.PIXMAP = pixmap
-				button.resizeThumbnail()
-				button.setIcon(QtGui.QIcon(pixmap))
+				button.setThumbnail(attached)
+##				#print i, Path(attached[-1]['thumbnail_path']).exists(), str(button).split(' ')[-1][:-1], attached[-1]['thumbnail_path']
+##				pixmap = QtGui.QPixmap(attached[-1]['thumbnail_path'])
+##				button.THUMBNAIL = attached
+##				button.THUMBNAILSSSS = note['attachment']
+##				button.PIXMAP = pixmap
+##				button.resizeThumbnail()
+##				button.setIcon(QtGui.QIcon(pixmap))
 				button.show()
-				button.setToolTip(attached)
-
+				self.gui.noteAttachmentsWidget.show()
+				self.gui.noteAttachmentsWidget.setStyleSheet('background-color:green')
+		else:
+			self.gui.noteAttachmentsWidget.hide()
 
 	def _on_received_drop(self, path):
 		self.log.debug('')
