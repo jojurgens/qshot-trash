@@ -162,7 +162,7 @@ def styleSheet(what, radius=2, padding=4, paddingSide=6, color=80):
 		padding-bottom: {padding}px;
 		padding-left: {paddingSide}px;
 		padding-right: {paddingSide}px;
-		font-size: 8pt;
+		font-size:11px;
 		background: rgb({color},{color},{color});
 		color: #FFF;
 		border: 1px solid #373737;

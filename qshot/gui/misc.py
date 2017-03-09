@@ -864,7 +864,16 @@ class FontSizeMenu(QtGui.QMenu):
 		self.setTitle('Font Size')
 		qth.makeAction(self, 'Increase (Control +)', lambda *x: self.signal_setFontSize.emit('+'))
 		qth.makeAction(self, 'Decrease (Control -)', lambda *x: self.signal_setFontSize.emit('-'))
-		qth.makeAction(self, 'Restore',              lambda *x: self.signal_setFontSize.emit('restore'))
+		self.addSeparator()
+		qth.makeAction(self,  '9', lambda *x: self.signal_setFontSize.emit( '9'))
+		qth.makeAction(self, '10', lambda *x: self.signal_setFontSize.emit('10'))
+		qth.makeAction(self, '11', lambda *x: self.signal_setFontSize.emit('11'))
+		qth.makeAction(self, '12', lambda *x: self.signal_setFontSize.emit('12'))
+		qth.makeAction(self, '13', lambda *x: self.signal_setFontSize.emit('12'))
+		qth.makeAction(self, '14', lambda *x: self.signal_setFontSize.emit('14'))
+		qth.makeAction(self, '16', lambda *x: self.signal_setFontSize.emit('16'))
+		self.addSeparator()
+		qth.makeAction(self, 'Restore',              lambda *x: self.signal_setFontSize.emit('-1'))
 
 """
 ##class __HistoryMenu(QtGui.QMenu):

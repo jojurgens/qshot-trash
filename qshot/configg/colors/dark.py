@@ -34,6 +34,7 @@ look = sdict(**{
         'header_buttons': '''
             QPushButton{
                 color:rgb(54,54,54);
+                font-size: 16px;
                 background-color: transparent;}
             QPushButton:hover{
                 color:orange;}
@@ -46,6 +47,7 @@ look = sdict(**{
             QPushButton{color: rgb(180,180,180);
                         background-color: transparent;
                         padding-bottom: 0px;
+                        font-size: 12px;
                         border-color: transparent;}
             QPushButton:hover{color:orange}
             QPushButton:checked{color: rgb(230,230,230);
