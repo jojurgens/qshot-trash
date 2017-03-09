@@ -424,13 +424,14 @@ class ThumbnailButton(QtGui.QPushButton):
 ##		self.setMenu(self.contextMenu)
 
 
-	def setThumbnail(self, attachment):
+	def setThumbnail(self, attachment, all_attachments):
 
 		#print i, Path(attached[-1]['thumbnail_path']).exists(), str(button).split(' ')[-1][:-1], attached[-1]['thumbnail_path']
 		pixmap = QtGui.QPixmap(attachment[-1]['thumbnail_path'])
 		self.THUMBNAIL = attachment
 		#self.THUMBNAILSSSS = thumbnails
 		self.PIXMAP = pixmap
+		self.ALL_ATTACHMENTS = all_attachments
 		self.resizeThumbnail()
 		self.setToolTip(attachment)
 		self.setIcon(QtGui.QIcon(self.PIXMAP))
@@ -589,13 +590,19 @@ class ThumbnailButton(QtGui.QPushButton):
 			return #super(ThumbnailButton, self).onClicked(event)
 
 		images, startAt = [], 0
-		for i, img in enumerate(self.THUMBNAIL):
-			if img == self.THUMBNAIL:
+		for i, attachment in enumerate(self.ALL_ATTACHMENTS):
+			if attachment[-1] == self.THUMBNAIL:
 				startAt = i
-			images.append(img[-1]['thumbnail_source'])
+			images.append(attachment[-1]['thumbnail_source'])
+			#if isinstance(img, list):
+			#	warnings.warn('Suddenly the old way works again')
+			#	images.append(img[-1]['thumbnail_source'])
+			#else:
+			#	images.append(img['thumbnail_source'])
+
 
 		import qshot.qt.imageviewer as imageviewer
-		self.imageViewer = imageviewer.load('note', self, images, startAt,
+		self.imageViewer = imageviewer.load(self, self, images, startAt,
 		                                    closeOnEscapePressed=True)
 
 # draw a dark rectangle under attachment iconButtons

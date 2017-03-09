@@ -41,23 +41,23 @@ class NoteFormController(object):
 		self.NoteApp = app
 
 		gui.f_subject_edit.textChanged.connect(
-		    lambda text: self._onEditingStuff('edit_subject'))
+			lambda text: self._onEditingStuff('edit_subject'))
 		gui.f_subject_edit.enterKeyPressed.connect(
-		    lambda: self.saveNote123(caller='enterKeyPressed'))
+			lambda: self.saveNote123(caller='enterKeyPressed'))
 
 		gui.f_content_edit.textChanged.connect(
-		    lambda: self._onEditingStuff('edit_content'))
+			lambda: self._onEditingStuff('edit_content'))
 		gui.f_content_edit.enterKeyPressed.connect(
-		    lambda: self.saveNote123(caller='enterKeyPressed'))
+			lambda: self.saveNote123(caller='enterKeyPressed'))
 
 		gui.add_reply_textedit.textChanged.connect(
-		    lambda: self._onEditingStuff('add_reply'))
+			lambda: self._onEditingStuff('add_reply'))
 		gui.add_reply_textedit.enterKeyPressed.connect(
-		    lambda: self.saveReply123(caller='enterKeyPressed'))
+			lambda: self.saveReply123(caller='enterKeyPressed'))
 		gui.add_reply_textedit.setPlaceholderText('Add Reply')
 
 		for widget in (gui.f_subject_edit,gui.f_content_edit,
-		               gui._row4_noteTextWidgets):
+				       gui._row4_noteTextWidgets):
 			widget.pasteImage.connect(self.pasteImage)
 			gui._row4_noteTextWidgets.pasteImage.connect(self.pasteImage)
 
@@ -93,21 +93,21 @@ class NoteFormController(object):
 			return False
 		save_what = 'reply' if form.STATE=='add_reply' else 'note'
 		reply = QtGui.QMessageBox.question(self._form, form.STATE,
-		                                   'Do you want to save your current %s?' % save_what,
-		                                   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		                                   QtGui.QMessageBox.Yes)
+				                           'Do you want to save your current %s?' % save_what,
+				                           QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+				                           QtGui.QMessageBox.Yes)
 
 		#'New note not saved' if isCreating else 'Unsaved changes FUCK YOU',
 		if reply==QtGui.QMessageBox.Yes:
 			if self._form.STATE=='add_reply':
 				self._form.saveReply(refresh_context=False,
-				                     caller='hasUnsavedChanges')
+								     caller='hasUnsavedChanges')
 			else:
 				self._form.save_note(caller='hasUnsavedChanges')
 			return False
 		else:
 			vis.set_create_note_mode(self._form, 'read_note',
-			                         hide_reply_boxes=False)
+						             hide_reply_boxes=False)
 			return False
 
 	def _saveSomething(self):
@@ -191,7 +191,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		del(config_page, parent, daddy)
 
 		self.popups = {'step': None,
-		               'subject_length_warning': None}
+				       'subject_length_warning': None}
 
 		import note_application
 		isinstance(self.NoteApp, note_application.NoteGuiApp)
@@ -216,7 +216,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def _connectSignals(self):
 		gui = self.gui
 		gui.button_save_edited_note.clicked.connect(
-		    lambda *x: self.save_note(set_focus_to_grid=True))
+			lambda *x: self.save_note(set_focus_to_grid=True))
 		gui.button_save_new_note.clicked.connect(  lambda *x: self.save_note())
 		gui.button_cancel_edit_note.clicked.connect(lambda *x: self.cancelWriting())
 		gui.button_cancel.clicked.connect(lambda *x: self.cancelWriting())
@@ -267,7 +267,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				box.resizeThumbnail()
 
 		gui._row4_noteTextWidgets.requestResize.connect(
-		    lambda: resizeThumbnailBanana())
+			lambda: resizeThumbnailBanana())
 		gui._row4_noteTextWidgets.receivedDrop.connect(self._on_received_drop)
 
 		for typ in ('info','sticky','todo'):
@@ -296,10 +296,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			if type(widget) not in (note_widgets._NoteWidget, QtGui.QWidget, QtGui.QFrame)\
 			   and not name.startswith('xx_')\
 			   and not isinstance(widget, (QtGui.QScrollArea,
-			                               QtGui.QHBoxLayout, QtGui.QVBoxLayout,
-			                               note_widgets._NoteScrollArea,
-			                               note_widgets.DroppableFrame,
-			                               )):
+						                   QtGui.QHBoxLayout, QtGui.QVBoxLayout,
+						                   note_widgets._NoteScrollArea,
+						                   note_widgets.DroppableFrame,
+						                   )):
 				self.widgets[name] = widget
 
 		# set colors
@@ -319,11 +319,11 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			def __init__(self, parent):
 				super(CopyPasteMenu, self).__init__(parent)
 				qth.makeAction(self, 'Copy Note',
-				               lambda: parent.note_signal.emit('copy_note', {}))
+							   lambda: parent.note_signal.emit('copy_note', {}))
 				qth.makeAction(self, 'Paste as New Note',
-				               lambda: parent.note_signal.emit('paste_note', {}))
+							   lambda: parent.note_signal.emit('paste_note', {}))
 				qth.makeAction(self, 'Refresh App',
-				               lambda: parent.note_signal.emit('restart_app', {}))
+							   lambda: parent.note_signal.emit('restart_app', {}))
 
 		menu = CopyPasteMenu(self)
 		self.gui.button_toolsMenu.setMenu(menu)
@@ -615,7 +615,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		          step = qshot.NULL,
 		          set_focus_to_grid = None,
 		          set_focus_to_new_note = True,
-	              caller = ''):
+		          caller = ''):
 		self.log.info('save_note called by %s' % caller)
 		self.JUST_SHUT_THE_FUCK_UP = True
 		data = {'type': type,
@@ -772,7 +772,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		# When switching note or entity selection, this is called from hasUnsavedChanges
 		current_node_id = self._note_values['id']
 		self.log.info("Save reply on note '%s' - caller: '%s'" \
-		              % (self._note_values['code'], caller))
+				      % (self._note_values['code'], caller))
 		caller += ' > form.saveReply'
 
 		reply_text = self.gui.add_reply_textedit.toPlainText()
@@ -792,10 +792,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		self.set_create_note_mode('read_note')
 		self.NoteApp.save_reply(current_node_id,
-		                        reply_text,
-		                        refresh_context = refresh_context,
+				                reply_text,
+				                refresh_context = refresh_context,
 				                callback = callback if refresh_context else None,
-		                        caller = caller)
+				                caller = caller)
 		self
 
 
@@ -823,7 +823,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 					# we've run out of boxes; add another one
 					self._addAttachmentButton(i)
 				button = self.picture_boxes[i]
-				button.setThumbnail(attached)
+				button.setThumbnail(attached, note['attachment'])
 ##				#print i, Path(attached[-1]['thumbnail_path']).exists(), str(button).split(' ')[-1][:-1], attached[-1]['thumbnail_path']
 ##				pixmap = QtGui.QPixmap(attached[-1]['thumbnail_path'])
 ##				button.THUMBNAIL = attached
@@ -906,6 +906,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		path.parent.mkdir()
 		scribbleWindow.scribbleArea.saveImage(path, 'png')
 
+		import qshot.thumbnail_party as thumbnail_party
 		thumb = thumbnail_party.create_note_thumbnail(note, path)
 		thumb['annotated'] = True
 
@@ -913,7 +914,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		note.attachment = str(all_attachments)
 		note.commit()
 
-		self.signal_request_reload.emit(note_id)
+		# stupid hack
+		self.NoteApp.force_reload_damnit()
+		#self.NoteApp.context._notes = None
+		#self.signal_request_reload.emit(note_id)
 		self.setCursor(Qt.ArrowCursor)
 
 
@@ -941,14 +945,22 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def screenGrab(self, *x):
 		self.log.debug('')
-		def callback(slef, what, path):
-			slef._on_received_drop(path)
-
-		import qshot.qt.tank.thumbnail_widget as tankthumb
-		self.tankthumb = tankthumb.main(self,
-				                        callback=lambda what, path: callback(self, what, path),
-				                        noteButton=True)
-
+		# stupid old Tank screengrabber
+		def callback(self, images):
+			self._on_received_drop(images[-1])
+			for image in map(Path, images):
+				image.remove()
+		##
+		##import qshot.qt.tank.thumbnail_widget as tankthumb
+		##self.tankthumb = tankthumb.main(self,
+		##		                        callback=lambda what, path: callback(self, what, path),
+		##		                        noteButton=True)
+		# Fancy new Tank screengrabber
+		import qshot.qt.tank.screen_grab as tankthumb
+		dlg = tankthumb.ScreenGrabDialog(self, restrict_16_9=False)
+		dlg.grabbedImages.connect(lambda images: callback(self, images))
+		dlg.capture()
+		dlg.exec_()
 
 	def __misc(): pass
 

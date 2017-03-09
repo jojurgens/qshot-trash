@@ -233,6 +233,13 @@ class NoteApplication(_qshot_core.Application):
 			self.window.box.load_note_in_form(note)
 		"""
 
+	def force_reload_damnit(self):
+		current_note = self.context.current_note
+		if current_note:
+			current_note = current_note['id']
+		self.context._notes = None
+		self.context.current_note = None
+		self.set_context(self.context.entity, current_note)
 
 	def refresh_context(self):
 		self.log.debug('NoteApplication.refresh_context()')
