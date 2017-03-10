@@ -214,7 +214,7 @@ class SideBar(sidebar.SideBar):
 
 		self.clear_filters_button = QtGui.QPushButton('Clear Filters')
 		self.clear_filters_button.setStyleSheet(_BLUE_BUTTON_CSS)
-		self.clear_filters_button.clicked.connect(self.clear_filters)
+		self.clear_filters_button.clicked.connect(lambda *x:self.clear_filters())
 		self.clear_filters_button.hide()
 
 		cleaButtonLayout = QtGui.QVBoxLayout()
@@ -239,7 +239,7 @@ class SideBar(sidebar.SideBar):
 		self.show_what.set_show_type(gui_values, blockSignals=True)
 
 
-	def clear_filters(self, *x):
+	def clear_filters(self, blockSignals=False):
 		self.__debug('')
 		for name, box in self.boxes.items():
 			box.clear_selection(blockSignals=True)
@@ -248,7 +248,8 @@ class SideBar(sidebar.SideBar):
 		self.on_searchfield_textChanged('', set_clear_filters_button=False)
 		self.SEARCH_FIELD_UGLY_HACK.blockSignals(False)
 
-		self.FILTERS_CHANGED('clear_filters', True)
+		if not blockSignals:
+			self.FILTERS_CHANGED('clear_filters', True)
 
 
 	def FILTERS_CHANGED(self, caller='', resize_boxes_after_load=False):#, changed_what):

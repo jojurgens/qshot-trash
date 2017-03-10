@@ -1,4 +1,37 @@
 from qshot.qt import QtCore,QtGui,Qt
+
+
+def taskWindow_loadTasks(page, entity_type, projectname, steps_statuses):
+	sb = page.sidebar
+	sb.clear_filters(blockSignals=True)
+
+	statuses = []
+	for statuslist in steps_statuses.values():
+		statuses.extend(statuslist)
+	statuses = list(set(statuses))
+
+	conditions = [['projectname', 'is', [projectname]],
+	              ['step', 'is', steps_statuses.keys()],
+	              ['status', 'is', statuses],
+	              ['link_type','is',entity_type]]
+	page.load({'conditions': {'conditions': conditions,
+	                          'operator': 'and'},
+		       'operator': 'and'})
+
+##	# should have had a more complex query here, to get separate statusees
+##	# for different stepo
+##	steps = steps_statuses.keys()
+##	statuses = []
+##	for statuslist in steps_statuses.values():
+##		statuses.extend(statuslist)
+##	statuses = list(set(statuses))
+##	sb.boxes['status2'].select_rows(statuses)
+##	sb.FILTERS_CHANGED('taskWindow_loadTasks', True)
+##	sb.boxes['project2'].select_rows([projectname])
+##	sb.boxes['step_'+entity_type.lower()].select_rows(steps_statuses.keys())
+
+
+
 def ShortNameDelegate__getColors(data):
 	from qshot.configg.gui import SCHEME
 	NAMES = ['red','blue','green','pink','orange','brown',

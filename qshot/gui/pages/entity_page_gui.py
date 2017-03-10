@@ -139,10 +139,7 @@ class EntityPage_Gui(object):
 
 		config = self.config_page
 		has_activity = False
-		if (self.projectname =='solan3' and self.page_type in ('Shot','Sequence'))\
-		   or (qshot.LoggedInUser._USERNAME.lower() in ('jo','arnfinn','raymond',
-		                                                'jonas.ny','steven','frode')\
-		       and self.page_type in ('Shot','PIKK')):
+		if self.page_type in ('Shot','Sequence'):
 			has_activity = True
 
 		pg = self.page_layout
@@ -211,6 +208,9 @@ class EntityPage_Gui(object):
 		# ACTIVITY TAB
 		if has_activity:
 			SCRATCH.addActivityTab(self, TAB)
+			prefs = self.config_global._saved_settings
+			TAB.setCurrentIndex(1)
+
 
 		if self.projectname =='odd'\
 		   and self.page_type=='Asset'\
@@ -482,7 +482,8 @@ class EntityPage_Gui(object):
 			import qshot.gui.toolbar3 as tb3
 			toolbar = tb3.ToolBar(self.widget,
 			                      config_page = self.config_page,
-			                      view_controller=self.CONTROLLER)# todo: self.classes
+			                      view_controller=self.CONTROLLER,\
+			                      MEGA = self.APP)# todo: self.classes
 
 		# set the view buttons state (grid, thumbs, cards)
 		if hasattr(toolbar, 'view_buttons'):

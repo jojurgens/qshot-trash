@@ -1,0 +1,74 @@
+/*
+This was made by João Sardinha
+Visit me at http://johnsardine.com/
+
+The table style doesnt contain images, it contains gradients for browsers who support them as well as round corners and drop shadows.
+
+It has been tested in all major browsers.
+
+This table style is based on Simple Simple Table By Orman Clark,
+you can download a PSD version of this at his website, PremiumPixels.
+http://www.premiumpixels.com/simple-little-table-psd/
+
+PLEASE CONTINUE READING AS THIS CONTAINS IMPORTANT NOTES
+
+*/
+
+/*
+Im reseting this style for optimal view using Eric Meyer's CSS Reset - http://meyerweb.com/eric/tools/css/reset/
+------------------------------------------------------------------ */
+body, html  { height: 100%; }
+html, body, div, span, applet, object, iframe,
+/*h1, h2, h3, h4, h5, h6,*/ p, blockquote, pre,
+a, abbr, acronym, address, big, cite, code,
+del, dfn, em, font, img, ins, kbd, q, s, samp,
+small, strike, strong, sub, sup, tt, var,
+b, u, i, center,
+dl, dt, dd, ol, ul, li,
+fieldset, form, label, legend,
+table, caption, tbody, tfoot, thead, tr, th, td {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	outline: 0;
+	font-size: 100%;
+	vertical-align: baseline;
+	background: transparent;
+}
+table {border-spacing: 0; } /* IMPORTANT, I REMOVED border-collapse: collapse; FROM THIS LINE IN ORDER TO MAKE THE OUTER BORDER RADIUS WORK */
+
+body {margin:20px; background-color:rgb(50,50,50)}
+
+table {
+	font-family:Arial, Helvetica, sans-serif;
+	color:rgb(200,200,200);
+	font-size:12px;
+	background:rgb(55,55,55);
+	margin-top:20px;
+	border:#ccc 1px solid;
+}
+table th {
+	padding:5px;
+	background: rgb(55,55,55);
+	border: 1px solid rgb(77,77,77);
+}
+
+table tr {
+	text-align: center;
+	padding-left:5px;
+	padding:4px;
+	border: 1px solid rgb(77,77,77);
+}
+table td {
+	text-align: right;
+	padding:4px;
+	background: rgb(66,66,66);
+	border: 1px solid rgb(77,77,77);
+
+}
+table tr{
+	background: rgb(55,55,55);
+}
+table tr:hover td {
+	background: rgb(78,78,78);
+}

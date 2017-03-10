@@ -47,7 +47,7 @@ class Ui_MainWindow(object):
 		self.top_navBar_scrollArea.setObjectName(_fromUtf8("top_navBar_scrollArea"))
 
 		self.top_navBar_scrollAreaWidgetContents = QtGui.QWidget()
-		self.top_navBar_scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 1232, 62))
+		self.top_navBar_scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 1533, 62))
 		self.top_navBar_scrollAreaWidgetContents.setObjectName(_fromUtf8("top_navBar_scrollAreaWidgetContents"))
 
 		self.horizontalLayout_6 = QtGui.QHBoxLayout(self.top_navBar_scrollAreaWidgetContents)
@@ -231,15 +231,13 @@ class Ui_MainWindow(object):
 		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.ToolTipText, brush)
 		self.pageLink_Project.setPalette(palette)
 		font = QtGui.QFont()
-		font.setPointSize(12)
-		font.setBold(False)
-		font.setWeight(50)
-		font.setKerning(True)
+		font.setPointSize(-1)
 		self.pageLink_Project.setFont(font)
 		self.pageLink_Project.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.pageLink_Project.setStatusTip(_fromUtf8(""))
 		self.pageLink_Project.setStyleSheet(_fromUtf8("QPushButton{\n"
 "	color:rgb(74,74,74);\n"
+"	font-size: 16px;\n"
 "	background-color: transparent;\n"
 "}\n"
 "QPushButton:hover{\n"
@@ -402,14 +400,12 @@ class Ui_MainWindow(object):
 		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.ToolTipText, brush)
 		self.pageLink_User.setPalette(palette)
 		font = QtGui.QFont()
-		font.setPointSize(12)
-		font.setBold(False)
-		font.setWeight(50)
-		font.setKerning(True)
+		font.setPointSize(-1)
 		self.pageLink_User.setFont(font)
 		self.pageLink_User.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.pageLink_User.setStyleSheet(_fromUtf8("QPushButton{\n"
 "	color:rgb(74,74,74);\n"
+"	font-size: 16px;\n"
 "	background-color: transparent;\n"
 "}\n"
 "QPushButton:hover{\n"
@@ -569,14 +565,12 @@ class Ui_MainWindow(object):
 		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.ToolTipText, brush)
 		self.pageLink_MyTasks.setPalette(palette)
 		font = QtGui.QFont()
-		font.setPointSize(12)
-		font.setBold(False)
-		font.setWeight(50)
-		font.setKerning(True)
+		font.setPointSize(-1)
 		self.pageLink_MyTasks.setFont(font)
 		self.pageLink_MyTasks.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.pageLink_MyTasks.setStyleSheet(_fromUtf8("QPushButton{\n"
 "	color:rgb(74,74,74);\n"
+"	font-size: 16px;\n"
 "	background-color: transparent;\n"
 "}\n"
 "QPushButton:hover{\n"
@@ -740,14 +734,12 @@ class Ui_MainWindow(object):
 		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.ToolTipText, brush)
 		self.pageLink_Note.setPalette(palette)
 		font = QtGui.QFont()
-		font.setPointSize(12)
-		font.setBold(False)
-		font.setWeight(50)
-		font.setKerning(True)
+		font.setPointSize(-1)
 		self.pageLink_Note.setFont(font)
 		self.pageLink_Note.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.pageLink_Note.setStyleSheet(_fromUtf8("QPushButton{\n"
 "	color:rgb(74,74,74);\n"
+"	font-size: 16px;\n"
 "	background-color: transparent;\n"
 "}\n"
 "QPushButton:hover{\n"
@@ -929,14 +921,12 @@ class Ui_MainWindow(object):
 		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.ToolTipText, brush)
 		self.pageLink_Pages.setPalette(palette)
 		font = QtGui.QFont()
-		font.setPointSize(12)
-		font.setBold(False)
-		font.setWeight(50)
-		font.setKerning(True)
+		font.setPointSize(-1)
 		self.pageLink_Pages.setFont(font)
 		self.pageLink_Pages.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.pageLink_Pages.setStyleSheet(_fromUtf8("QPushButton{\n"
 "	color:rgb(74,74,74);\n"
+"	font-size: 16px;\n"
 "	background-color: transparent;\n"
 "}\n"
 "QPushButton:hover{\n"
@@ -1037,8 +1027,9 @@ class Ui_MainWindow(object):
 		self.linkButton_2.setMaximumSize(QtCore.QSize(67, 16777215))
 		self.linkButton_2.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.linkButton_2.setStyleSheet(_fromUtf8("QPushButton{\n"
-"               color:rgb(64,64,64);\n"
-"               background-color: transparent;\n"
+"	font-size:11px;\n"
+"    color:rgb(64,64,64);\n"
+"     background-color: transparent;\n"
 "}\n"
 "QPushButton:hover{color:orange;}"))
 		icon5 = QtGui.QIcon()
@@ -1057,6 +1048,7 @@ class Ui_MainWindow(object):
 "	color:rgb(240,0,0);\n"
 "	background-color: transparent;\n"
 "	text-align:right;\n"
+"	font-size:11px;\n"
 "}\n"
 "QPushButton:hover{color:orange;}"))
 		icon6 = QtGui.QIcon()
@@ -1071,8 +1063,9 @@ class Ui_MainWindow(object):
 		self.toolButton.setMaximumSize(QtCore.QSize(67, 16777215))
 		self.toolButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.toolButton.setStyleSheet(_fromUtf8("QPushButton{\n"
-"               color:rgb(64,64,64);\n"
-"               background-color: transparent;\n"
+"	 color:rgb(64,64,64);\n"
+"	background-color: transparent;\n"
+"	font-size:11px;\n"
 "}\n"
 "QPushButton:hover{color:orange;}"))
 		icon7 = QtGui.QIcon()
@@ -1138,7 +1131,7 @@ class Ui_MainWindow(object):
 		self.subTopBar_scrollArea.setObjectName(_fromUtf8("subTopBar_scrollArea"))
 
 		self.subTopBar_widgetContents = QtGui.QWidget()
-		self.subTopBar_widgetContents.setGeometry(QtCore.QRect(0, 0, 997, 24))
+		self.subTopBar_widgetContents.setGeometry(QtCore.QRect(0, 0, 1243, 34))
 		self.subTopBar_widgetContents.setObjectName(_fromUtf8("subTopBar_widgetContents"))
 
 		self.horizontalLayout_9 = QtGui.QHBoxLayout(self.subTopBar_widgetContents)
@@ -1150,13 +1143,11 @@ class Ui_MainWindow(object):
 		self.pageLink_Overview.setMinimumSize(QtCore.QSize(65, 0))
 		self.pageLink_Overview.setMaximumSize(QtCore.QSize(65, 24))
 		font = QtGui.QFont()
-		font.setPointSize(10)
-		font.setBold(False)
-		font.setWeight(50)
-		font.setKerning(True)
+		font.setPointSize(-1)
 		self.pageLink_Overview.setFont(font)
 		self.pageLink_Overview.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.pageLink_Overview.setStatusTip(_fromUtf8(""))
+		self.pageLink_Overview.setStyleSheet(_fromUtf8("font-size:12px"))
 		self.pageLink_Overview.setCheckable(True)
 		self.pageLink_Overview.setChecked(False)
 		self.pageLink_Overview.setFlat(True)
@@ -1181,13 +1172,11 @@ class Ui_MainWindow(object):
 		self.pageLink_Asset.setMinimumSize(QtCore.QSize(50, 0))
 		self.pageLink_Asset.setMaximumSize(QtCore.QSize(50, 24))
 		font = QtGui.QFont()
-		font.setPointSize(10)
-		font.setBold(False)
-		font.setWeight(50)
-		font.setKerning(True)
+		font.setPointSize(-1)
 		self.pageLink_Asset.setFont(font)
 		self.pageLink_Asset.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.pageLink_Asset.setStatusTip(_fromUtf8(""))
+		self.pageLink_Asset.setStyleSheet(_fromUtf8("font-size:12px"))
 		self.pageLink_Asset.setCheckable(True)
 		self.pageLink_Asset.setChecked(False)
 		self.pageLink_Asset.setFlat(True)
@@ -1212,12 +1201,10 @@ class Ui_MainWindow(object):
 		self.pageLink_Sequence.setMinimumSize(QtCore.QSize(77, 0))
 		self.pageLink_Sequence.setMaximumSize(QtCore.QSize(77, 24))
 		font = QtGui.QFont()
-		font.setPointSize(10)
-		font.setBold(False)
-		font.setWeight(50)
-		font.setKerning(True)
+		font.setPointSize(-1)
 		self.pageLink_Sequence.setFont(font)
 		self.pageLink_Sequence.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.pageLink_Sequence.setStyleSheet(_fromUtf8("font-size:12px"))
 		self.pageLink_Sequence.setCheckable(True)
 		self.pageLink_Sequence.setChecked(False)
 		self.pageLink_Sequence.setFlat(True)
@@ -1242,12 +1229,10 @@ class Ui_MainWindow(object):
 		self.pageLink_Scene.setMinimumSize(QtCore.QSize(57, 0))
 		self.pageLink_Scene.setMaximumSize(QtCore.QSize(57, 24))
 		font = QtGui.QFont()
-		font.setPointSize(10)
-		font.setBold(False)
-		font.setWeight(50)
-		font.setKerning(True)
+		font.setPointSize(-1)
 		self.pageLink_Scene.setFont(font)
 		self.pageLink_Scene.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.pageLink_Scene.setStyleSheet(_fromUtf8("font-size:12px"))
 		self.pageLink_Scene.setCheckable(True)
 		self.pageLink_Scene.setChecked(False)
 		self.pageLink_Scene.setFlat(True)
@@ -1272,12 +1257,10 @@ class Ui_MainWindow(object):
 		self.pageLink_Shot.setMinimumSize(QtCore.QSize(44, 0))
 		self.pageLink_Shot.setMaximumSize(QtCore.QSize(44, 24))
 		font = QtGui.QFont()
-		font.setPointSize(10)
-		font.setBold(False)
-		font.setWeight(50)
-		font.setKerning(True)
+		font.setPointSize(-1)
 		self.pageLink_Shot.setFont(font)
 		self.pageLink_Shot.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.pageLink_Shot.setStyleSheet(_fromUtf8("font-size:12px"))
 		self.pageLink_Shot.setCheckable(True)
 		self.pageLink_Shot.setChecked(False)
 		self.pageLink_Shot.setFlat(True)
@@ -1302,12 +1285,10 @@ class Ui_MainWindow(object):
 		self.pageLink_Task.setMinimumSize(QtCore.QSize(42, 0))
 		self.pageLink_Task.setMaximumSize(QtCore.QSize(42, 24))
 		font = QtGui.QFont()
-		font.setPointSize(10)
-		font.setBold(False)
-		font.setWeight(50)
-		font.setKerning(True)
+		font.setPointSize(-1)
 		self.pageLink_Task.setFont(font)
 		self.pageLink_Task.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.pageLink_Task.setStyleSheet(_fromUtf8("font-size:12px"))
 		self.pageLink_Task.setCheckable(True)
 		self.pageLink_Task.setChecked(False)
 		self.pageLink_Task.setFlat(True)
@@ -1332,12 +1313,10 @@ class Ui_MainWindow(object):
 		self.pageLink_Take.setMinimumSize(QtCore.QSize(42, 0))
 		self.pageLink_Take.setMaximumSize(QtCore.QSize(42, 24))
 		font = QtGui.QFont()
-		font.setPointSize(10)
-		font.setBold(False)
-		font.setWeight(50)
-		font.setKerning(True)
+		font.setPointSize(-1)
 		self.pageLink_Take.setFont(font)
 		self.pageLink_Take.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.pageLink_Take.setStyleSheet(_fromUtf8("font-size:12px"))
 		self.pageLink_Take.setCheckable(True)
 		self.pageLink_Take.setChecked(False)
 		self.pageLink_Take.setFlat(True)
@@ -1362,12 +1341,10 @@ class Ui_MainWindow(object):
 		self.pageLink_Version.setMinimumSize(QtCore.QSize(60, 0))
 		self.pageLink_Version.setMaximumSize(QtCore.QSize(60, 24))
 		font = QtGui.QFont()
-		font.setPointSize(10)
-		font.setBold(False)
-		font.setWeight(50)
-		font.setKerning(True)
+		font.setPointSize(-1)
 		self.pageLink_Version.setFont(font)
 		self.pageLink_Version.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.pageLink_Version.setStyleSheet(_fromUtf8("font-size:12px"))
 		self.pageLink_Version.setCheckable(True)
 		self.pageLink_Version.setChecked(False)
 		self.pageLink_Version.setFlat(True)
@@ -1392,12 +1369,10 @@ class Ui_MainWindow(object):
 		self.pageLink_Playlist.setMinimumSize(QtCore.QSize(60, 0))
 		self.pageLink_Playlist.setMaximumSize(QtCore.QSize(60, 24))
 		font = QtGui.QFont()
-		font.setPointSize(10)
-		font.setBold(False)
-		font.setWeight(50)
-		font.setKerning(True)
+		font.setPointSize(-1)
 		self.pageLink_Playlist.setFont(font)
 		self.pageLink_Playlist.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.pageLink_Playlist.setStyleSheet(_fromUtf8("font-size:12px"))
 		self.pageLink_Playlist.setCheckable(True)
 		self.pageLink_Playlist.setChecked(False)
 		self.pageLink_Playlist.setFlat(True)
@@ -1422,12 +1397,10 @@ class Ui_MainWindow(object):
 		self.pageLink_Cut.setMinimumSize(QtCore.QSize(32, 0))
 		self.pageLink_Cut.setMaximumSize(QtCore.QSize(32, 24))
 		font = QtGui.QFont()
-		font.setPointSize(10)
-		font.setBold(False)
-		font.setWeight(50)
-		font.setKerning(True)
+		font.setPointSize(-1)
 		self.pageLink_Cut.setFont(font)
 		self.pageLink_Cut.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.pageLink_Cut.setStyleSheet(_fromUtf8("font-size:12px"))
 		self.pageLink_Cut.setCheckable(True)
 		self.pageLink_Cut.setChecked(False)
 		self.pageLink_Cut.setFlat(True)
@@ -1452,12 +1425,10 @@ class Ui_MainWindow(object):
 		self.pageLink_Assetfile.setMinimumSize(QtCore.QSize(48, 0))
 		self.pageLink_Assetfile.setMaximumSize(QtCore.QSize(48, 24))
 		font = QtGui.QFont()
-		font.setPointSize(10)
-		font.setBold(False)
-		font.setWeight(50)
-		font.setKerning(True)
+		font.setPointSize(-1)
 		self.pageLink_Assetfile.setFont(font)
 		self.pageLink_Assetfile.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.pageLink_Assetfile.setStyleSheet(_fromUtf8("font-size:12px"))
 		self.pageLink_Assetfile.setCheckable(True)
 		self.pageLink_Assetfile.setChecked(False)
 		self.pageLink_Assetfile.setFlat(True)
@@ -1482,12 +1453,10 @@ class Ui_MainWindow(object):
 		self.pageLink_Movie.setMinimumSize(QtCore.QSize(48, 0))
 		self.pageLink_Movie.setMaximumSize(QtCore.QSize(48, 24))
 		font = QtGui.QFont()
-		font.setPointSize(10)
-		font.setBold(False)
-		font.setWeight(50)
-		font.setKerning(True)
+		font.setPointSize(-1)
 		self.pageLink_Movie.setFont(font)
 		self.pageLink_Movie.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.pageLink_Movie.setStyleSheet(_fromUtf8("font-size:12px"))
 		self.pageLink_Movie.setCheckable(True)
 		self.pageLink_Movie.setChecked(False)
 		self.pageLink_Movie.setFlat(True)
@@ -1501,11 +1470,10 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_4.addWidget(self.subTopBar_scrollArea)
 		self.projectButton = QtGui.QPushButton(self.subTopBar)
 		font = QtGui.QFont()
-		font.setPointSize(10)
-		font.setBold(True)
-		font.setWeight(75)
+		font.setPointSize(-1)
 		self.projectButton.setFont(font)
 		self.projectButton.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.projectButton.setStyleSheet(_fromUtf8("font-size:12px"))
 		self.projectButton.setFlat(True)
 		self.projectButton.setObjectName(_fromUtf8("projectButton"))
 
@@ -1513,6 +1481,7 @@ class Ui_MainWindow(object):
 		self.button_open_projectdir = QtGui.QPushButton(self.subTopBar)
 		self.button_open_projectdir.setMaximumSize(QtCore.QSize(22, 16777215))
 		self.button_open_projectdir.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.button_open_projectdir.setStyleSheet(_fromUtf8("font-size:12px"))
 		self.button_open_projectdir.setText(_fromUtf8(""))
 		icon10 = QtGui.QIcon()
 		icon10.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
@@ -1524,11 +1493,7 @@ class Ui_MainWindow(object):
 		self.linkButton = QtGui.QPushButton(self.subTopBar)
 		self.linkButton.setMaximumSize(QtCore.QSize(20, 16777215))
 		self.linkButton.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.linkButton.setStyleSheet(_fromUtf8("QPushButton{\n"
-"               color:rgb(64,64,64);\n"
-"               background-color: transparent;\n"
-"}\n"
-"QPushButton:hover{color:orange;}"))
+		self.linkButton.setStyleSheet(_fromUtf8("font-size:12px"))
 		self.linkButton.setText(_fromUtf8(""))
 		icon11 = QtGui.QIcon()
 		icon11.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/link.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)

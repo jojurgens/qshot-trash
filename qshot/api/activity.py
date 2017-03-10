@@ -676,7 +676,7 @@ def get_html(entity_type, ids, options=None):
 		      ' created_at, data, shotname'
 		      ' FROM Activity WHERE %s_id IN (%s) ORDER BY created_at DESC')\
 		     % (entity_type.lower(), ','.join(map(str, ids))))
-	print query
+
 	result = execute(query)
 	#{shotname} - <font color=#b7b7bb>{created_by_str}, {created_at} ({time_ago}):</font><BR>
 

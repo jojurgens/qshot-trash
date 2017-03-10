@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>435</width>
+    <width>697</width>
     <height>900</height>
    </rect>
   </property>
@@ -36,7 +36,7 @@
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>448</width>
+     <width>697</width>
      <height>900</height>
     </rect>
    </property>
@@ -320,11 +320,11 @@
           <widget class="QLabel" name="f_author">
            <property name="font">
             <font>
-             <family>Segoe UI</family>
-             <pointsize>11</pointsize>
-             <weight>75</weight>
-             <bold>true</bold>
+             <pointsize>-1</pointsize>
             </font>
+           </property>
+           <property name="styleSheet">
+            <string notr="true">font-size:15px</string>
            </property>
            <property name="text">
             <string>{author}</string>
@@ -367,11 +367,14 @@
           <widget class="QLabel" name="f_created_at">
            <property name="font">
             <font>
-             <family>Segoe UI</family>
+             <pointsize>-1</pointsize>
             </font>
            </property>
            <property name="focusPolicy">
             <enum>Qt::NoFocus</enum>
+           </property>
+           <property name="styleSheet">
+            <string notr="true">font-size:11px</string>
            </property>
            <property name="text">
             <string>{created_at}</string>
@@ -518,6 +521,9 @@
          </item>
          <item>
           <widget class="QLabel" name="to_label">
+           <property name="styleSheet">
+            <string notr="true">font-size:11px</string>
+           </property>
            <property name="text">
             <string>To :</string>
            </property>
@@ -528,10 +534,16 @@
            <property name="focusPolicy">
             <enum>Qt::NoFocus</enum>
            </property>
+           <property name="styleSheet">
+            <string notr="true">font-size:11px</string>
+           </property>
           </widget>
          </item>
          <item>
           <widget class="QLabel" name="step_label">
+           <property name="styleSheet">
+            <string notr="true">font-size:11px</string>
+           </property>
            <property name="text">
             <string> Step:  </string>
            </property>
@@ -541,6 +553,9 @@
           <widget class="EntityCombo" name="step_combo">
            <property name="focusPolicy">
             <enum>Qt::NoFocus</enum>
+           </property>
+           <property name="styleSheet">
+            <string notr="true">font-size:11px</string>
            </property>
           </widget>
          </item>
@@ -571,7 +586,7 @@
            <rect>
             <x>0</x>
             <y>0</y>
-            <width>430</width>
+            <width>679</width>
             <height>20</height>
            </rect>
           </property>
@@ -595,6 +610,9 @@
              </property>
              <property name="focusPolicy">
               <enum>Qt::NoFocus</enum>
+             </property>
+             <property name="styleSheet">
+              <string notr="true">font-size:11px</string>
              </property>
              <property name="text">
               <string>To Do</string>
@@ -625,6 +643,9 @@
              <property name="focusPolicy">
               <enum>Qt::NoFocus</enum>
              </property>
+             <property name="styleSheet">
+              <string notr="true">font-size:11px</string>
+             </property>
              <property name="text">
               <string>Sticky</string>
              </property>
@@ -650,6 +671,9 @@
              </property>
              <property name="focusPolicy">
               <enum>Qt::NoFocus</enum>
+             </property>
+             <property name="styleSheet">
+              <string notr="true">font-size:11px</string>
              </property>
              <property name="text">
               <string>Comment</string>
@@ -705,8 +729,7 @@ border: 1px solid rgb(54,54,54);</string>
          </property>
          <property name="font">
           <font>
-           <family>Segoe UI</family>
-           <pointsize>9</pointsize>
+           <pointsize>-1</pointsize>
            <weight>75</weight>
            <bold>true</bold>
           </font>
@@ -718,7 +741,7 @@ border: 1px solid rgb(54,54,54);</string>
           <bool>false</bool>
          </property>
          <property name="styleSheet">
-          <string notr="true">border: 1px solid transparent</string>
+          <string notr="true">border: 1px solid transparent;font-size:12px;font-weight:bold</string>
          </property>
          <property name="frameShape">
           <enum>QFrame::NoFrame</enum>
@@ -759,12 +782,11 @@ border: 1px solid rgb(54,54,54);</string>
          </property>
          <property name="font">
           <font>
-           <family>Segoe UI</family>
-           <pointsize>9</pointsize>
+           <pointsize>-1</pointsize>
           </font>
          </property>
          <property name="styleSheet">
-          <string notr="true">border: 1px solid transparent</string>
+          <string notr="true">border: 1px solid transparent;font-size:12px</string>
          </property>
          <property name="frameShape">
           <enum>QFrame::NoFrame</enum>
@@ -911,6 +933,7 @@ d</string>
      background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
                                        stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
      min-width: 80px;
+    font-size:11px;
  }
 
  QPushButton:hover {
@@ -963,6 +986,7 @@ d</string>
      background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
                                        stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
      min-width: 80px;
+    font-size:11px;
  }
 
  QPushButton:hover {
@@ -1015,6 +1039,7 @@ d</string>
      background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
                                        stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
      min-width: 80px;
+    font-size:11px;
  }
 
  QPushButton:hover {
@@ -1251,6 +1276,7 @@ QPushButton::menu-indicator {
      background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
                                        stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
      min-width: 80px;
+    font-size:11px;
  }
 
  QPushButton:hover {
@@ -1340,6 +1366,9 @@ QPushButton::menu-indicator {
        </item>
        <item>
         <widget class="QLineEdit" name="email_comment">
+         <property name="styleSheet">
+          <string notr="true">font-size:11px</string>
+         </property>
          <property name="maxLength">
           <number>80</number>
          </property>
@@ -1419,6 +1448,7 @@ QPushButton::menu-indicator {
              <string notr="true">QPushButton {
 	padding: 7px;
 	font-weight: bold;
+    font-size:11px;
     background: #4479BA;
     color:  white;
     border: solid 1px #20538D;
@@ -1497,12 +1527,11 @@ border: 1px solid rgb(54,54,54);</string>
          </property>
          <property name="font">
           <font>
-           <family>Segoe UI</family>
-           <pointsize>9</pointsize>
+           <pointsize>-1</pointsize>
           </font>
          </property>
          <property name="styleSheet">
-          <string notr="true">border: 1px solid transparent</string>
+          <string notr="true">border: 1px solid transparent;font-size:12px</string>
          </property>
          <property name="frameShape">
           <enum>QFrame::NoFrame</enum>
@@ -1582,6 +1611,7 @@ border: 1px solid rgb(54,54,54);</string>
      background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
                                        stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
      min-width: 80px;
+    font-size:11px;
  }
 
  QPushButton:hover {
@@ -1628,6 +1658,7 @@ border: 1px solid rgb(54,54,54);</string>
      background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
                                        stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
      min-width: 80px;
+    font-size:11px;
  }
 
  QPushButton:hover {
@@ -1736,7 +1767,7 @@ border: 1px solid rgb(54,54,54);</string>
     <item>
      <widget class="QLabel" name="label">
       <property name="styleSheet">
-       <string notr="true">color:grey</string>
+       <string notr="true">color:grey;font-size:11</string>
       </property>
       <property name="text">
        <string>Tip: Type the step first in the subject line to set</string>
@@ -1749,7 +1780,7 @@ border: 1px solid rgb(54,54,54);</string>
     <item>
      <widget class="QLabel" name="label_2">
       <property name="styleSheet">
-       <string notr="true">color:grey</string>
+       <string notr="true">color:grey;font-size:11</string>
       </property>
       <property name="text">
        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;the pipeline step. For example &lt;span style=&quot; font-style:italic;&quot;&gt;anim: Fix walk&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>

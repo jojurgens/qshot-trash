@@ -535,7 +535,8 @@ class DateBox(QtGui.QWidget):
 		self.gui.enable_filters.blockSignals(blockSignals)
 		self.gui.enable_filters.setChecked(False)
 		self.gui.enable_filters.blockSignals(False)
-		self._emit_signal()
+		if not blockSignals:
+			self._emit_signal()
 
 
 class DateBox2(DateBox):

@@ -215,7 +215,7 @@ class TaskNoteCountDelegate(qshot.qgrid.delegates.BaseDelegate):
 		data = index.internalPointer().itemData[index.column()]
 		data
 		super(TaskNoteCountDelegate, self).paint(painter, option, index)
-		note_count = data._rowSourceData['note_count']
+		note_count = data._rowSourceData.get('note_count')
 		if note_count:
 			if note_count['open']:
 				if note_count['open_todo']:

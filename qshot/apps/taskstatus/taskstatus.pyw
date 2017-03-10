@@ -16,7 +16,10 @@ from qshot import Path
 
 _splashscreen = None
 if __name__=='__main__':
-	qapp = QtGui.QApplication([])
+	qtapp = QtGui.QApplication([])
+	font = QtGui.qApp.font();
+	font.setPixelSize(12)
+	QtGui.qApp.setFont(font)
 	try:
 		_splash_pix = QtGui.QPixmap(Path(__file__).parent.parent / 'task_status.png')
 		_splashscreen = QtGui.QSplashScreen(_splash_pix)
@@ -32,4 +35,5 @@ import qshot.qt.darkscheme as scheme
 
 if __name__=='__main__':
 	app = app.StatusApp()
+	_splashscreen.hide()
 	app.exec_()

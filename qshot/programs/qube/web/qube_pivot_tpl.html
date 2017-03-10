@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+  <!-- Compiled and minified CSS -->
+  <link rel="stylesheet" href="https://bootswatch.com/slate/bootstrap.css">
+  <link rel="stylesheet" href="https://bootswatch.com/assets/css/custom.min.css">
+
+  <!-- Compiled and minified JavaScript
+  <script src="http://ajax.googleapis.com/ajax/libs/jquery/1.6.2/jquery.min.js"></script>
+  <script src="jquery.hottie.js"></script>
+   -->
+  <style>
+	body, html  { height: 100%; }
+	html, body, div, span, applet, object, iframe,
+	/*h1, h2, h3, h4, h5, h6,*/ p, blockquote, pre,
+	a, abbr, acronym, address, big, cite, code,
+	del, dfn, em, font, img, ins, kbd, q, s, samp,
+	small, strike, strong, sub, sup, tt, var,
+	b, u, i, center,
+	dl, dt, dd, ol, ul, li,
+	fieldset, form, label, legend,
+	table, caption, tbody, tfoot, thead, tr, th, td {
+		margin: 0;
+		padding: 0;
+		border: 0;
+		outline: 0;
+		font-size: 100%;
+		vertical-align: baseline;
+		background: transparent;
+	}
+	table {border-spacing: 0; }
+
+	body {margin:20px; background-color:rgb(80,80,80)}
+
+	table {
+		font-family:Arial, Helvetica, sans-serif;
+		color:rgb(200,200,200);
+		font-size:12px;
+		background:rgb(170,70,70);
+		margin-top:20px;
+		border:#ccc 1px solid;
+	}
+	table th {
+		padding:5px;
+		background: rgb(60,60,60);
+		border: 1px solid rgb(90,90,90);
+	}
+
+	table tr {
+		text-align: center;
+		padding-left:5px;
+		padding:4px;
+		border: 1px solid rgb(90,90,90);
+	}
+	table td {
+		text-align: right;
+		padding:4px;
+		background: rgb(70,70,70);
+		border: 1px solid rgb(90,90,90);
+
+	}
+	table tr{
+		background: rgb(70,70,70);
+	}
+	table tr:hover td {
+		background: rgb(78,78,78);
+	}
+	</style>
+  </div>
+</head>
+<body>
+
+
+<div style="width:500px; font-size:small;">
+  <b>cpu_avg:</b> Average minutes spent rendering - including retries.<br>
+  <b>cpu_hours:</b> Total hours spent rendering - including retries.<br>
+  <b>work_avg:</b> Minutes spent rendering - not including retries.
+</div>
+
+<h3>Average per Week</h3>
+
+{WEEK_PIVOT}
+<h3>Average per Day</h3>
+
+{DAY_PIVOT}
+<br><br>
+  <img src="file:///N:/elias/.config/statistics/week_cpu_frames.png"><br>
+  <div style="width:500px; font-size:small;">Cpu hours/frame count per day</div><br><br>
+
+  <img src="file:///N:/elias/.config/statistics/week_cpu_work_avg.png"><br><br>
+  <div style="width:500px; font-size:small;">
+    Cpu/final frame average. The bigger difference between the two,
+    the more time was spent on retrying failed renders</div><br><br>
+
+
+<h3>Average per Sequence</h3>
+
+ <div style="width:500px; font-size:small; margin:10px">
+  <b>cpu_avg:</b> Average minutes spent rendering - including retries.<br>
+  <b>cpu_hours:</b> Total hours spent rendering - including retries.<br>
+  <b>work_avg:</b> Minutes spent rendering - not including retries.
+</div>
+
+{SEQ_PIVOT}
+
+<br><br>
+  <img src="file:///N:/elias/.config/statistics/seq_cpu_hours.png"><br><br>
+  <img src="file:///N:/elias/.config/statistics/seq_cpu_avg.png"><br><br>
+
+
+
+<script>
+  /*
+    $("#myTable td").hottie({
+        colorArray : [
+            "#FFCC66", // highest value
+            "#FF5050"  // lowest value
+            // add as many colors as you like...
+        ]
+    });
+  */
+</script>
+
+
+<div style="width:500px; font-size:small; margin:10px">
+<b>Qube Pivot tables</b><br>
+The information on this page is based on data from Qube's database, using all main layer
+Arnold jobs - while excluding water, fx, still frames etc.
+Pivot tables show the sum or average of values in columns when 'grouping'
+the data on the values in another column. <br><br>
+For example, the cpu_avg column shows the calculated average time for all
+render jobs that week, and cpu_hours shows the total number of hours
+spent rendering that week.<br><br>
+
+
+
+</body>
+</html>
