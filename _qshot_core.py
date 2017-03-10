@@ -474,6 +474,12 @@ class Application(object):
 		from qshot.qt import Qt
 		self.window.setCursor(Qt.ArrowCursor)
 
+##	def setBusy(self, state, restore=):
+##		if state:
+##			self.setBusyCursor()
+##		else:
+##			self.setArrowCursor()
+
 	def __logging(self): pass
 
 	def report_exception(self, exc_info=None, extra_data=None,
