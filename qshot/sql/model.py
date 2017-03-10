@@ -1255,6 +1255,12 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	def _set_usernames(self, caller):# test 938328
 		# Validators on list-like attributes are called once per item in list,
 		# so can't use that for auto-setting username
+
+		if self.link_type=='Sequence':
+			# Shit, this bug took 3 hours to fix! We don't necessarily have
+			# User relations on Sequence tasks!
+			pass
+
 		_usernames_debug = caller + ' NONE'
 		if self.users==[] and self.usernames != '':
 			self.usernames = ''

@@ -15,7 +15,11 @@ import qshot.api.shot as api_shot
 from qshot.sql.helpers import print_query
 from qshot.config_tasks import STATUSES, STATUS_WAITING, STATUS_WORKING, STATUS_FINAL, STATUS_NOT_FINAL
 from qshot.sql.model import Sequence, Shot, Activity, Task
+import qshot.sql.helpers as sqh
 import qshot.lib.prettytable as pretty
+
+import qshot.sql.events
+qshot.sql.events.NO_EVENTS2 = True
 dry_run = False
 """
 SELECT COUNT(Task.code), CODE FROM Task WHERE projectname='knutsen' AND sequence_id IS NOT NULL GROUP BY CODE
@@ -76,8 +80,17 @@ def find_tasks(projectname, seqname=None):
 		query_seq  = query_seq.filter(Sequence.code==seqname)
 		query_shot = query_shot.filter(Shot.seqname==seqname)
 
+
 	seqs = query_seq.all()
 	shots = query_shot.all()
+
+	dupetaskcheck = {}
+	for s in shots:
+		for t in s.tasks:
+			key = (s.code,t.step)
+			if key in dupetaskcheck:
+				raise Exception('Duplicate task')
+			dupetaskcheck[key] = t
 
 	if fix_retired_tasks(seqs):
 		Sequence.commit()
@@ -128,6 +141,7 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 			print 'No tasks on sequence', seqname
 			continue
 		wish = False
+		[locals().pop(x,None) for x in ('seqname',)]
 # 2015-11-27
 ##		comp_statuses = []
 ##		if 	seqtasks_all.get('comp'):
@@ -136,8 +150,6 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 ##					comp_statuses.append(status.code)
 ##		WISH = 'wish' in comp_statuses
 		all_shot_statuses = []
-		seq = seqtasks_all.values()[0]['_seq']
-		projectname = seq.projectname
 
 		for step_code in sorted(seqtasks_all.keys()):
 			#if projectname=='solan2' and step_code not in ('shoot','clean','cleanup','comp'):
@@ -145,6 +157,8 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 			if step_code in ('fx','editorial','xsheet','edit'):
 				# should look up some central config
 				continue
+			if step_code in ('light','comp', 'render'):
+				step_code # breakpoint
 			seq_stepdata = seqtasks_all[step_code]
 			# sort statuses within seq_stepdata entry by status weight
 			all_shot_statuses.extend([st[0].code for st in seq_stepdata['status']])
@@ -154,8 +168,10 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 			_debug_data.append({'lowest_shot_status': lowest_step,
 			                    'seqname': seq_stepdata['_seq'].code,
 			                    'step': step_code,
+			                    'status_count': status_count,
 			                    'shot_statuses': [x[0].code for x in seq_stepdata['status']],
 			                    'changes': []})
+			del(status_count)
 
 			# Get corresponding task on sequence. This assumes that all seqs have tasks
 			seqtask = [t for t in seq_stepdata['_seq'].tasks if t.step==step_code]
@@ -184,6 +200,7 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 				if k in ['status', 'usernames']\
 				   and old_value!=new_value:
 					_ptable.add_row([seqtask.code, k, old_value==new_value, old_value, new_value])
+				print step_code, k, old_value, '>', new_value
 				if old_value != new_value:
 					if not dry_run:
 						setattr(seqtask, k, new_value)
@@ -193,10 +210,16 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 				CHANGES[(seqtask.code, int(seqtask.id))] = changelist_entry
 			_debug_data[-1]['changes'] = dict((k,v) for k,v in changelist_entry.items()
 			                                  if k!='_metadata')
+			[locals().pop(x,None) for x in ('step_code','status_count', 'status_sorted', 'lowest_step',
+			                                'status_count, status_sorted, lowest_step', 'due', 'start',
+			                                'seqtask', 'usernames', 'k', 'changelist_entry','k',
+			                                'new_value','old_value', 'seq_stepdata')]
 
+		seq = seqtasks_all.values()[0]['_seq']
 		SET_SEQ_STATUS = get_sequence_status(all_shot_statuses, seq.projectname)
 		if not dry_run:
-			seq.status = get_sequence_status(all_shot_statuses, projectname)
+			seq.status = get_sequence_status(all_shot_statuses, seq.projectname)
+			seq.status = get_sequence_status(all_shot_statuses, seq.projectname)
 
 	if CHANGES:
 		print(_ptable)
@@ -477,6 +500,6 @@ def run(projectname, seqname=None, dry_run=False):
 
 if __name__=='__main__':
 	import sys
-	run(sys.argv[1])
+	run(*sys.argv[1:])
 
 
