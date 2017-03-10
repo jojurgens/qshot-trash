@@ -501,7 +501,10 @@ class _Cut(object):
 		self.__dict__ = data.copy()
 
 	def __repr__(self):
-		return "_Cut('%s', %s, %s)" % (self.shotName, self.startFrame, self.endFrame)
+		try:
+			return "_Cut('%s', %s, %s)" % (self.shotName, self.cut_in, self.cut_out)
+		except:
+			return super(_Cut, self).__repr__()
 
 from UserList import UserList
 class _CutList(UserList):
@@ -692,7 +695,7 @@ class Cutlist_to_Qshot(object):
 			if shot.sequence.code != self.sequence.code:
 				# seriously, we dont actually want to change the seq, do we?
 				# should only allow when initially publishing the scene
-				print 'CHANGE %s.sequence from %s %s' % (shot, cut.retired)
+				print 'CHANGE %s.sequence from %s %s' % (shot, shot.sequence, self.sequence)
 				shot.sequence = self.sequence
 				self.changed.append([shot.code, 'sequence', (self.sequence.id, self.sequence.code)])
 
