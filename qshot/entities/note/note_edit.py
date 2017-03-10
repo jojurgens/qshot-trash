@@ -81,9 +81,19 @@ class NoteFormController(object):
 		self.log.debug2(what)
 		#print "_onEditingStuff('%s')" % what
 		self.fuckDirty = what
-		if what in ('edit_subject','edit_content'):
-			what = 'edit_note'
-		self._form.set_create_note_mode(what, 'NoteEditArea._onEditingStuff')
+		if not self.NoteApp.context or not self.NoteApp.context.current_note:
+			return
+			#self._form.set_create_note_mode('no_entity', 'NoteEditArea._onEditingStuff')
+		note = self.NoteApp.context.current_note
+		if what in ('edit_subject', 'edit_content') \
+		   and self._form.gui.f_subject_edit.text().strip()==(note['subject'] or '')\
+		   and self._form.gui.f_content_edit.toPlainText().strip()==(note['content'] or ''):
+			print 'subject/content stripped is same, abort'
+			self._form.set_create_note_mode('read_note', 'NoteEditArea._onEditingStuff')
+		else:
+			if what in ('edit_subject','edit_content'):
+				what = 'edit_note'
+			self._form.set_create_note_mode(what, 'NoteEditArea._onEditingStuff')
 
 
 	def loadNoteForm2(self, context, caller='', force_refresh_gui=False):

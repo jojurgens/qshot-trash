@@ -530,6 +530,14 @@ class ScreenGrabDialog(QtGui.QDialog):
         import qshot.ui.screengrab_dialog_ui
         self._gui = qshot.ui.screengrab_dialog_ui.Ui_Dialog()
         self._gui.setupUi(self)
+
+        if restrict_16_9:
+			self._gui.aspect_16_9.setChecked(True)
+		elif restrict_1_1:
+			self._gui.aspect_1_1.setChecked(True)
+		else:
+			self._gui.aspect_free.setChecked(True)
+
         self._gui.aspect_help.hide()
         if not hasattr(self._gui, '_pyside_hack'):
             raise Exception(('self.buttonBox.accepted.connect(lambda: Dialog.accept())'

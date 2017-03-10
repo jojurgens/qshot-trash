@@ -109,7 +109,7 @@ class NoteSubjectLineEdit(QtGui.QLineEdit, _Mixin_EditWidget):
 		"""Removes widget border if text is unchanged"""
 		self.log.debug2('')
 		if not self.__dict__.get('CREATING_NOTE_HACK')\
-		   and self._text==self.text():
+		   and self._text==self.text().strip():
 			# hmm, this is kind'a crappy, you know
 			self.setBorder(False)
 		super(NoteSubjectLineEdit, self).focusOutEvent(event)
