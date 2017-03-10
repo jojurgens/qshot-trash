@@ -540,7 +540,7 @@ class NoteGrid(grid.Grid):
 		v.verticalScrollBar().setSingleStep(1);
 		v.setVerticalScrollMode(
 		    QtGui.QAbstractItemView.ScrollPerPixel)
-		v.mousePressed.connect(self.onShitClicked)
+		v.mousePressed.connect(self._mousePressed)
 
 	def _setupMenus(self, box):
 		self.menuParent = box
@@ -604,6 +604,33 @@ class NoteGrid(grid.Grid):
 		return rows[-1]
 
 
-	def onShitClicked(self, event):
-		reload(_note)
-		_note.onShitClicked(self, event)
+	def _mousePressed(self, event):
+		"""Show the status and type menus if clicking in the icon area of the row"""
+		v = self.view2()
+		x,y = event.x(), event.y()
+		clickRect = (0,5,20,18)
+		localPos = v.mapFromGlobal(event.pos())
+		pos = v.viewport().mapToGlobal(event.pos())
+		visualRect = self.view2().visualRect(self.CONTROLLER.selectedIndexes()[0])
+
+		is_in_upper_part_of_row = (event.pos().y() >= visualRect.y()
+			                       and event.pos().y() <= visualRect.y() + 20)
+		if is_in_upper_part_of_row:
+			clickRight = 50 if v.verticalScrollBar().isVisible() else 30
+			print 'clickRight',clickRight
+			if v.width()-x < clickRight:
+				# clicking right side of cell - show type menu
+				self.menu_type.exec_(pos)
+			elif x <= 20:
+				print 'is fuck 2', v.width(), x, v.width()-x
+				data = v.underCursor['data']._rowSourceData
+
+				import qshot.qt
+				import qshot.entities.note.note_widgets as note_widgets
+				if self.menu_step and not qshot.qt.isdeleted(self.menu_step):
+					self.menu_step.deleteLater()
+				self.menu_step = note_widgets.ButtonMenu(self.menuParent,
+					                                     what='step', button=None,
+					                                     page_type=data['linked_entity_type'],
+					                                     projectname=data['projectname'])
+				self.menu_step.exec_(pos)

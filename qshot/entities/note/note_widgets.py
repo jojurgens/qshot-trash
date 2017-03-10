@@ -374,7 +374,7 @@ class _ThumbnailMenu(QtGui.QMenu):
 			               qicons.actions.undo_blue_16)
 
 
-		thm = self.parent().ALL_ATTACHMENTS[0][-1]
+		thm = self.parent().THUMBNAIL[-1]
 
 		qth.makeAction(self, 'Show Attachment (original)',
 		               lambda *x: self.showAttachment(),
