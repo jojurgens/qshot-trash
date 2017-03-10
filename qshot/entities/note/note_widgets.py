@@ -284,6 +284,17 @@ class DroppableFrame(QtGui.QFrame):
 		super(DroppableFrame, self).__init__(parent)
 		if self._highlightWhenDragging:
 			self.setStyleSheet('DroppableFrame{border: 1px solid rgb(171,77,77);background-color:blue}')
+		else:
+			self.setStyleSheet('DroppableFrame{border: 1px solid transparent}')
+
+	def focusInEvent(self, e):
+		self.setStyleSheet('DroppableFrame{border: 1px solid rgb(171,77,77)}')
+		super(DroppableFrame, self).focusInEvent(e)
+
+	def focusOutEvent(self, e):
+		self.setStyleSheet('DroppableFrame{border: 1px solid transparent}')
+		super(DroppableFrame, self).focusInEvent(e)
+
 
 	def dragEnterEvent(self, e):
 		self.log.debug2('')
@@ -357,13 +368,13 @@ class _ThumbnailMenu(QtGui.QMenu):
 			               lambda *x: parent._deleteAttachment(),
 			               qicons.actions.trash_blue)
 
-		if REMOVE_ANNOTATION and len(parent._attachment) > 1:
+		if REMOVE_ANNOTATION and len(parent.ALL_ATTACHMENTS) > 1:
 			qth.makeAction(self, 'Remove Annotations',
 			               lambda *x: parent._removeAnnotation(),
 			               qicons.actions.undo_blue_16)
 
 
-		thm = self.parent()._attachment[0]
+		thm = self.parent().ALL_ATTACHMENTS[0][-1]
 
 		qth.makeAction(self, 'Show Attachment (original)',
 		               lambda *x: self.showAttachment(),
@@ -385,9 +396,9 @@ class _ThumbnailMenu(QtGui.QMenu):
 
 
 class ThumbnailButton(QtGui.QPushButton):
-	signal_save_annotated_image = QtCore.pyqtSignal(object, list)
-	signal_delete_attachment = QtCore.pyqtSignal(list)
-	signal_revert_annotations = QtCore.pyqtSignal(list)
+	signal_saveAnnotations = QtCore.Signal(object, list)
+	signal_deleteAttachment = QtCore.pyqtSignal(list)
+	signal_revertAnnotations = QtCore.pyqtSignal(list)
 
 	log = register_logger(_LOGNAME+'.')
 	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
@@ -574,7 +585,7 @@ class ThumbnailButton(QtGui.QPushButton):
 		                           'Delete attachment',
 		                           move_to_cursor=True)
 		if reply == QtGui.QMessageBox.Yes:
-			self.signal_delete_attachment.emit(self.THUMBNAIL)
+			self.signal_deleteAttachment.emit(self.THUMBNAIL)
 
 	def _removeAnnotation(self):
 		app = qshot._get_app_from_parent(self)
@@ -582,24 +593,18 @@ class ThumbnailButton(QtGui.QPushButton):
 		                           'Restore original',
 		                           move_to_cursor=True)
 		if reply == QtGui.QMessageBox.Yes:
-			self.signal_revert_annotations.emit(self.THUMBNAIL)
+			self.signal_revertAnnotations.emit(self.THUMBNAIL)
 
 	def onClicked(self, event):
 		"""Launch the ImageViewer window if mouse press is in upper right corner"""
 		if QtGui.QApplication.mouseButtons() == Qt.RightButton:
-			return #super(ThumbnailButton, self).onClicked(event)
-
+			return
+		# allAttachments = self.ALL_ATTACHMENTS
 		images, startAt = [], 0
 		for i, attachment in enumerate(self.ALL_ATTACHMENTS):
 			if attachment[-1] == self.THUMBNAIL:
 				startAt = i
 			images.append(attachment[-1]['thumbnail_source'])
-			#if isinstance(img, list):
-			#	warnings.warn('Suddenly the old way works again')
-			#	images.append(img[-1]['thumbnail_source'])
-			#else:
-			#	images.append(img['thumbnail_source'])
-
 
 		import qshot.qt.imageviewer as imageviewer
 		self.imageViewer = imageviewer.load(self, self, images, startAt,
@@ -658,7 +663,7 @@ class ThumbnailButton(QtGui.QPushButton):
 
 	def save_annotated_image(self):
 		self.scribbleWindow.hide()
-		self.signal_save_annotated_image.emit(self.scribbleWindow, self.THUMBNAIL)
+		self.signal_saveAnnotations.emit(self.scribbleWindow, self.THUMBNAIL)
 
 
 

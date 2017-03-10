@@ -20,7 +20,6 @@ import qshot.icons2 as qicons
 import qshot.lib.debug
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
-import qshot.qt.widgets.dialogs as qt_dialogs
 import qshot.entities.note.notepanel_vis as vis
 import qshot.entities.note.note_sidepanel__refactor as note_sidepanel__refactor
 import qshot.entities.note._base_classes as _base_classes
@@ -58,8 +57,24 @@ class NoteFormController(object):
 
 		for widget in (gui.f_subject_edit,gui.f_content_edit,
 				       gui._row4_noteTextWidgets):
-			widget.pasteImage.connect(self.pasteImage)
-			gui._row4_noteTextWidgets.pasteImage.connect(self.pasteImage)
+			widget.pasteImage.connect(self.NoteApp.attachments.paste_image)
+
+		gui.button_screenGrab.clicked[bool].connect(self.NoteApp.attachments.screengrab)
+		gui._row4_noteTextWidgets.receivedDrop.connect(self.NoteApp.attachments.attach_image)
+
+
+		form.signal_saveAnnotations.connect(self.NoteApp.attachments.save_annotated_image)
+		form.signal_deleteAttachment.connect(self.NoteApp.attachments.delete_attachment)
+		form.signal_revertAnnotations.connect(self.NoteApp.attachments.revert_annotations)
+
+##		def editAttachment(what, args):
+##			if what=='delete_attachment':
+##				self.NoteApp.attachments.delete_attachment()
+##			if what=='revert_annotations':
+##				self.NoteApp.attachments.revert_annotations()
+##			if what=='save_annotated_image':
+##				self.NoteApp.attachments.save_annotated_image()
+##		self._form.editAttachment.connect(editAttachment)
 
 
 	def _onEditingStuff(self, what):
@@ -125,52 +140,6 @@ class NoteFormController(object):
 	def __attachments(self): pass
 
 
-	def pasteImage(self):
-		image = QtGui.QApplication.clipboard().image()
-		if image.width()==0:
-			return
-		path = (Path().tempdir() / 'pasted_image.png').append_date(now=True)
-		image.save(path)
-		self.attachImage(path)
-
-
-	def attachImage(self, path):
-		self.log.debug('')
-		import qshot.thumbnail_party as thumbnail_party # lazy import
-		context = self.NoteApp.context
-		if not context.current_note or not context.current_note['id']:
-			QtGui.QMessageBox.information(self, 'Note not saved',
-						                  'Notes must be saved before images can be added to them',
-						                  QtGui.QMessageBox.Ok)
-			return
-
-		note_id = context.current_note['id']
-		if not qt_dialogs.filepath_unicode_check(self, path):
-			return
-
-		self.NoteApp.setBusyCursor()
-
-		note = self.NoteApp.find_one(note_id)
-
-		attachment = note.attachment or []
-		if attachment: # if note has existing attachments, add this one to the list
-			if isinstance(attachment, basestring):
-				attachment = eval(attachment)
-
-		for i, attach in enumerate(attachment):
-			if Path(attach[0]['thumbnail_origin']).exists():
-				if Path(path).same(attach[0]['thumbnail_origin']):
-					print 'Image already added:',path
-
-		thumb = thumbnail_party.create_note_thumbnail(note, path)
-		attachment.append([thumb])
-		note.attachment = str(attachment)
-		note.commit()
-
-		self._form.signal_request_reload.emit(note_id)
-		self.NoteApp.setArrowCursor()
-
-
 class NoteEditArea(_base_classes._NoteEditArea_base):
 	log = register_logger(_LOGNAME+'.NoteEditArea')
 	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
@@ -233,8 +202,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		gui.button_reopen_note.clicked[bool].connect(lambda: emit('openNote', {}))
 		gui.button_close_note.clicked[bool].connect(lambda: emit('closeNote', {}))
 
-		gui.button_screenGrab.clicked[bool].connect(self.screenGrab)
-
 
 	def build(self):
 		import qshot.entities.note.ui.note4_ui as ui # avoid circular
@@ -268,7 +235,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		gui._row4_noteTextWidgets.requestResize.connect(
 			lambda: resizeThumbnailBanana())
-		gui._row4_noteTextWidgets.receivedDrop.connect(self._on_received_drop)
 
 		for typ in ('info','sticky','todo'):
 			icon = QtGui.QIcon()
@@ -378,14 +344,21 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		CONFIG._set_tooltip(self.gui.combo_step, '223238')
 
 
+	signal_saveAnnotations = QtCore.Signal(object, list)
+	signal_deleteAttachment = QtCore.pyqtSignal(list)
+	signal_revertAnnotations = QtCore.pyqtSignal(list)
+
 	def _addAttachmentButton(self, index):
 		self.log.debug2('')
 		butt = note_widgets.ThumbnailButton(self)
 		self.gui.noteAttachmentsWidget.layout().addWidget(butt)
 		self.picture_boxes.append(butt)
-		butt.signal_delete_attachment.connect(self.delete_attachment)
-		butt.signal_revert_annotations.connect(self.revert_annotations)
-		butt.signal_save_annotated_image.connect(self.save_annotated_image)
+##		butt.signal_delete_attachment.connect(lambda: self.editAttachment.emit('delete_attachment'))
+##		butt.signal_revert_annotations.connect(lambda: self.editAttachment.emit('revert_annotations'))
+##		butt.signal_save_annotated_image.connect(lambda: self.editAttachment.emit('save_annotated_image'))
+		butt.signal_saveAnnotations.connect(self.signal_saveAnnotations)
+		butt.signal_deleteAttachment.connect(self.signal_deleteAttachment)
+		butt.signal_revertAnnotations.connect(self.signal_revertAnnotations)
 		butt.hide()
 		butt.setToolTip('pictureBox_%i'%index)
 		butt.setObjectName('pictureBox_%i'%index)
@@ -833,134 +806,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##				button.setIcon(QtGui.QIcon(pixmap))
 				button.show()
 				self.gui.noteAttachmentsWidget.show()
-				self.gui.noteAttachmentsWidget.setStyleSheet('background-color:green')
+				#self.gui.noteAttachmentsWidget.setStyleSheet('background-color:green')
 		else:
 			self.gui.noteAttachmentsWidget.hide()
-
-	def _on_received_drop(self, path):
-		self.log.debug('')
-		import qshot.thumbnail_party as thumbnail_party # lazy import
-
-		if not self._note_values or not self._note_values['id']:
-			QtGui.QMessageBox.information(self, 'Note not saved',
-						                  'Notes must be saved before images can be added to them',
-						                  QtGui.QMessageBox.Ok)
-			return
-
-		note_id = self._note_values['id']
-		if not qt_dialogs.filepath_unicode_check(self, path):
-			return
-
-		self.setCursor(Qt.BusyCursor)
-
-		note = self.NoteApp.find_one(note_id)
-
-		attachment = note.attachment or []
-		if attachment: # if note has existing attachments, add this one to the list
-			if isinstance(attachment, basestring):
-				attachment = eval(attachment)
-
-		for i, attach in enumerate(attachment):
-			if Path(attach[0]['thumbnail_origin']).exists():
-				if Path(path).same(attach[0]['thumbnail_origin']):
-					print 'Image already added:',path
-
-		thumb = thumbnail_party.create_note_thumbnail(note, path)
-		attachment.append([thumb])
-		note.attachment = str(attachment)
-		note.commit()
-
-		self.signal_request_reload.emit(note_id)
-		self.setCursor(Qt.ArrowCursor)
-
-
-	def save_annotated_image(self, scribbleWindow, attachment):
-		self.log.debug('')
-		# Each note may have multiple attachments; match the one we've annotated by
-		# filename. Each attachment is a list, starting with the original, followed
-		# by each annotated version. When we find the matching attachment, we
-		# append it to the end of the list
-		self.setCursor(Qt.BusyCursor)
-		note_id = self._note_values['id']
-		note = self.NoteApp.find_one(note_id)
-
-		all_attachments = eval(note.attachment)
-		specific_attachment_to_update = attachment
-		attachment = None
-
-		for attached in all_attachments:
-			if (attached[0]['thumbnail_source'] \
-				== specific_attachment_to_update[0]['thumbnail_source']):
-				attachment = attached
-		if not attachment:
-			self.setCursor(Qt.ArrowCursor)
-			raise Exception('dkslkdlsdlk')
-
-		# save the attachment
-		tpaths = shame.thumbnail_path_2015('Note',
-				                           self._note_values['projectname'],
-				                           self._note_values['id'],
-				                           attached[0]['thumbnail_source'],
-				                           annotated = True)
-		path = tpaths['cache']
-		path.parent.mkdir()
-		scribbleWindow.scribbleArea.saveImage(path, 'png')
-
-		import qshot.thumbnail_party as thumbnail_party
-		thumb = thumbnail_party.create_note_thumbnail(note, path)
-		thumb['annotated'] = True
-
-		attachment.append(thumb)
-		note.attachment = str(all_attachments)
-		note.commit()
-
-		# stupid hack
-		self.NoteApp.force_reload_damnit()
-		#self.NoteApp.context._notes = None
-		#self.signal_request_reload.emit(note_id)
-		self.setCursor(Qt.ArrowCursor)
-
-
-	def delete_attachment(self, attachment):
-		self.log.info('')
-		import qshot.api.note as api_note
-
-		self.setCursor(Qt.BusyCursor)
-		note_id = self._note_values['id']
-		api_note.modify_attachments(note_id, attachment, delete=True)
-		self.signal_request_reload.emit(note_id)
-		self.setCursor(Qt.ArrowCursor)
-
-
-	def revert_annotations(self, attachment):
-		self.log.info('')
-		import qshot.api.note as api_note
-
-		self.setCursor(Qt.BusyCursor)
-		note_id = self._note_values['id']
-		api_note.modify_attachments(note_id, attachment, remove_annotations=True)
-		self.signal_request_reload.emit(note_id)
-		self.setCursor(Qt.ArrowCursor)
-
-
-	def screenGrab(self, *x):
-		self.log.debug('')
-		# stupid old Tank screengrabber
-		def callback(self, images):
-			self._on_received_drop(images[-1])
-			for image in map(Path, images):
-				image.remove()
-		##
-		##import qshot.qt.tank.thumbnail_widget as tankthumb
-		##self.tankthumb = tankthumb.main(self,
-		##		                        callback=lambda what, path: callback(self, what, path),
-		##		                        noteButton=True)
-		# Fancy new Tank screengrabber
-		import qshot.qt.tank.screen_grab as tankthumb
-		dlg = tankthumb.ScreenGrabDialog(self, restrict_16_9=False)
-		dlg.grabbedImages.connect(lambda images: callback(self, images))
-		dlg.capture()
-		dlg.exec_()
 
 	def __misc(): pass
 

@@ -68,8 +68,11 @@ class NoteContext(_qshot_core.Context):
 	def set_current_note(self, note):
 		if isinstance(note, list):
 			note = note[0]
-		if note and note['id'] not in [n['id'] for n in self.notes]:
-			raise qshot.ArgumentError('Note %i is not among the currently loaded notes' % note['id'])
+		if isinstance(note, (int,long)):
+			note = [n for n in self.notes if n['id']==note][0]
+		else:
+			if note and note['id'] not in [n['id'] for n in self.notes]:
+				raise qshot.ArgumentError('Note %i is not among the currently loaded notes' % note['id'])
 		self.current_note = note
 
 	def _append_reply_to_note(self, note, reply):
@@ -437,6 +440,7 @@ class NoteGuiApp(NoteApplication):
 		super(NoteGuiApp, self).__init__(parent_app, parent_widget)
 		self._preserve_attrs.extend(['form','config_page'])
 		self.config_page = config_page
+		self.attachments = Attachments(self)
 
 	def build(self, parent):
 		self.log.debug('')
@@ -449,6 +453,7 @@ class NoteGuiApp(NoteApplication):
 		self.window.box.note_signal.connect(lambda *x: self.execute_command(*x))
 		self.form = self.window.box
 		print 'Built Notepanel in',round(time.time()-tm, 3)
+
 		return self.window
 
 
@@ -563,6 +568,160 @@ class NoteGuiApp(NoteApplication):
 		return app
 
 
+	def __attachments(self): pass
+
+
+class Attachments(object):
+	log = register_logger(_LOGNAME+'.Attachments')
+	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
+
+	def __init__(self, app):
+		self.app = app
+		isinstance(app, NoteApplication)
+
+	def attach_image(self, path):
+		self.log.info(path)
+		import qshot.thumbnail_party as thumbnail_party # lazy import
+		gui = self.app.window
+
+		if not self.app.context.current_note \
+		   or not self.app.context.current_note['id']:
+			QtGui.QMessageBox.information(gui, 'Note not saved',
+						                  'Notes must be saved before images can be added to them',
+						                  QtGui.QMessageBox.Ok)
+			return
+
+		note_id = self.app.context.current_note['id']
+
+		import qshot.qt.widgets.dialogs as qt_dialogs
+		if not qt_dialogs.filepath_unicode_check(gui, path):
+			return
+
+		self.app.setBusyCursor()
+
+		note = self.app.find_one(note_id)
+
+		attachment = note.attachment or []
+		if attachment: # if note has existing attachments, add this one to the list
+			if isinstance(attachment, basestring):
+				attachment = eval(attachment)
+
+		for i, attach in enumerate(attachment):
+			if Path(attach[0]['thumbnail_origin']).exists():
+				if Path(path).same(attach[0]['thumbnail_origin']):
+					print 'Image already added:',path
+
+		thumb = thumbnail_party.create_note_thumbnail(note, path)
+		attachment.append([thumb])
+		note.attachment = str(attachment)
+		note.commit()
+
+		#self._form.signal_request_reload.emit(note_id)
+		self.app.force_reload_damnit()
+		self.app.setArrowCursor()
+
+
+	def save_annotated_image(self, scribbleWindow, attachment):
+		self.log.debug('')
+		# Each note may have multiple attachments; match the one we've annotated by
+		# filename. Each attachment is a list, starting with the original, followed
+		# by each annotated version. When we find the matching attachment, we
+		# append it to the end of the list
+		self.app.setBusyCursor()
+		note_id = self.app.context.current_note['id']
+		note = self.app.find_one(note_id)
+
+		all_attachments = eval(note.attachment)
+		specific_attachment_to_update = attachment
+		attachment = None
+
+		for attached in all_attachments:
+			if (attached[0]['thumbnail_source'] \
+				== specific_attachment_to_update[0]['thumbnail_source']):
+				attachment = attached
+		if not attachment:
+			self.app.setArrowCursor()
+			raise Exception('dkslkdlsdlk')
+
+		# save the attachment
+		import qshot._shameful_hacks as shame
+		tpaths = shame.thumbnail_path_2015('Note',
+				                           self.app.context.current_note['projectname'],
+				                           self.app.context.current_note['id'],
+				                           attached[0]['thumbnail_source'],
+				                           annotated = True)
+		path = tpaths['cache']
+		path.parent.mkdir()
+		scribbleWindow.scribbleArea.saveImage(path, 'png')
+
+		import qshot.thumbnail_party as thumbnail_party
+		thumb = thumbnail_party.create_note_thumbnail(note, path)
+		thumb['annotated'] = True
+
+		attachment.append(thumb)
+		note.attachment = str(all_attachments)
+		note.commit()
+
+		# stupid hack
+		self.app.force_reload_damnit()
+		#self.app.context._notes = None
+		#self.signal_request_reload.emit(note_id)
+		self.app.setArrowCursor()
+
+
+	def delete_attachment(self, attachment):
+		self.log.info('')
+		import qshot.api.note as api_note
+		self.app.setBusyCursor()
+
+		note_id = self.app.context.current_note['id']
+		api_note.modify_attachments(note_id, attachment, delete=True)
+		self.app.refresh_context()
+
+		self.app.setArrowCursor()
+
+
+	def revert_annotations(self, attachment):
+		self.log.info('')
+		import qshot.api.note as api_note
+		self.app.setBusyCursor()
+
+		note_id = self.app.context.current_note['id']
+		api_note.modify_attachments(note_id, attachment, remove_annotations=True)
+		self.app.refresh_context()
+
+		self.app.setArrowCursor()
+
+
+	def paste_image(self):
+		image = QtGui.QApplication.clipboard().image()
+		if image.width()==0:
+			return
+		path = (Path().tempdir() / 'pasted_image.png').append_date(now=True)
+		image.save(path)
+		self.attach_image(path)
+
+
+	def screengrab(self, *x):
+		self.log.debug('')
+		# stupid old Tank screengrabber
+		def callback(self, images):
+			self.attach_image(images[-1])
+			for image in map(Path, images):
+				image.remove()
+		##
+		##import qshot.qt.tank.thumbnail_widget as tankthumb
+		##self.tankthumb = tankthumb.main(self,
+		##		                        callback=lambda what, path: callback(self, what, path),
+		##		                        noteButton=True)
+		# Fancy new Tank screengrabber
+		import qshot.qt.tank.screen_grab as tankthumb
+		dlg = tankthumb.ScreenGrabDialog(self.app.window, restrict_16_9=False)
+		dlg.grabbedImages.connect(lambda images: callback(self, images))
+		dlg.capture()
+		dlg.exec_()
+
+
 
 def _camel_to_snake(name):
 	""" http://stackoverflow.com/questions/1175208/elegant-python-function-to-convert-camelcase-to-snake-case """
@@ -599,7 +758,7 @@ def demoWindow():
 	class NoteDemoWindow(QtGui.QWidget):
 		def __init__(self, parent=None, app=None):
 			super(NoteDemoWindow, self).__init__(parent)
-			self.APP = NoteGuiApp(widget=self, config_page=config_page)
+			self.APP = NoteGuiApp(parent_widget=self, config_page=config_page)
 			self.addToc()
 			self.noteWidget = self.APP.build(self)
 
