@@ -806,8 +806,8 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	linked_entity_type = sq.Column(sq.String(16), default='')
 	link_code      = sq.Column(sq.String(256),    nullable=True)
 	step           = sq.Column(sq.String(16),     default='')
-	subject        = sq.Column(sq.String(256),    nullable=True)
-	content        = sq.Column(sq.String(4444),   nullable=True)
+	subject        = sq.Column(sq.String(256),    default='')
+	content        = sq.Column(sq.String(4444),   default='')
 	attachment     = sq.Column(sq.Text)
 	_thumbnail     = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 	if _INCLUDE_DEPRECATED:
