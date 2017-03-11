@@ -172,7 +172,7 @@ class TaskFilterBox(QtGui.QFrame):
 		self.gui_values = taskSidebarGuiValues.copy()
 
 ##		if len(current_selection)>2:
-##			self.get_selected_text()
+##			self.getBoxSelected_text()
 
 		self.querybuilder = BuildBoxQuery(self.what,
 		                                  parent_sidebar = self.parent(),
@@ -192,16 +192,17 @@ class TaskFilterBox(QtGui.QFrame):
 				x['count'] = 0
 				self.records.append(x)
 
-		self._loadGrid()
+		self._loadGrid(blockSignals)
 
 ##		q = self.querybuilder.query_new
 ##		if CONFIG.debug['show_request_as_tooltip']:
 ##			self.setToolTip(u'%s\n%s' % (q.time,q.print_(print_=False)))
 
 
-	def _loadGrid(self):
+	def _loadGrid(self, blockSignals=False):
 		self._debug('')
 		[x['code'] for x in self.records]
+		self.grid.vm.blockSignals(blockSignals)
 		self.grid.updateView(self.records)
 		if self.previous_selection_by_id:
 			ids = self.previous_selection_by_id.keys()
@@ -210,18 +211,17 @@ class TaskFilterBox(QtGui.QFrame):
 ##			self.select_rows(self.previous_selection_by_id) # infinite task loop here?
 
 
-	def get_selected(self): # move to daddy
+	def getBoxSelected(self): # move to daddy
 		self._debug2('')
 		return self.grid.VIEW.getSelected()
 
 
 	def hasFilters(self):
-		#print 'TaskFilterBox not implemented'
 		self._debug3('')
-		return len(self.get_selected()) > 0
+		return len(self.getBoxSelected()) > 0
 
 
-	def get_selected_text(self): # move to daddy
+	def getBoxSelected_text(self): # move to daddy
 		"""Return list of ``code`` value for each selected item. If code is 'none', returns ''"""
 		self._debug2('')
 		text = []
@@ -478,8 +478,8 @@ class UserBox(TaskFilterBox):
 class ProjectBox(TaskFilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('taskbox.ProjectBox')
 
-	def load(self, gui_values):
-		super(ProjectBox, self).load(gui_values)
+	def loadBox(self, taskSidebarGuiValues, blockSignals):
+		super(ProjectBox, self).loadBox(taskSidebarGuiValues, blockSignals)
 
 
 class StepBox(TaskFilterBox):

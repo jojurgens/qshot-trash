@@ -91,7 +91,7 @@ class SideBar(sidebar.SideBar):
 					# Load the box contents. Note that we're passing previously
 					# saved gui_values, not the result of self.get_gui_values(),
 					# since not all boxes have loaded yet.
-					box.load(saved_gui_values)
+					box.loadTaskBox(saved_gui_values)
 					if k=='project2':
 						k = 'project'
 					if k=='status2':
@@ -117,7 +117,7 @@ class SideBar(sidebar.SideBar):
 			for k, box in self.boxes.items():
 				if isinstance(box, taskbox.TaskFilterBox):
 					self._debug("call load on box '%s'" % k)
-					box.load(taskSidebarGuiValues)
+					box.loadTaskBox(taskSidebarGuiValues)
 					self._debug("finished load on box '%s'" % k)
 		self._set_box_height('build')
 		self._debug('task-SideBar.build done')
@@ -186,7 +186,7 @@ class SideBar(sidebar.SideBar):
 			if code=='status2':
 				def load_statuses2():
 					gui_values = self.get_gui_values()
-					BOX.load(gui_values)
+					BOX.loadTaskBox(gui_values)
 					self._set_box_height()
 
 					# move this somewhere else: Reload grid if NO statuses already
@@ -212,7 +212,7 @@ class SideBar(sidebar.SideBar):
 
 		self.clear_filters_button = QtGui.QPushButton('Clear Filters')
 		self.clear_filters_button.setStyleSheet(_BLUE_BUTTON_CSS)
-		self.clear_filters_button.clicked.connect(lambda *x:self.clearFilters())
+		self.clear_filters_button.clicked.connect(lambda *x:self.clearSidebarFilters())
 		self.clear_filters_button.hide()
 
 		cleaButtonLayout = QtGui.QVBoxLayout()
@@ -333,14 +333,22 @@ class SideBar(sidebar.SideBar):
 		return sb_load.getSidebarFilters(taskSidebarGuiValues, caller)
 
 
-	def has_filters(self):
+	def clearSidebarFilters(self, *x):
 		self._debug('')
-		return self.get_filters('has_filters') != {}
+		for name, box in self.boxes.items():
+			box.clearSelection(blockSignals=True)
+		self.SEARCH_FIELD_UGLY_HACK.blockSignals(True)
+		self.SEARCH_FIELD_UGLY_HACK.setText('')
+		self._searchTextChanged('', set_clear_filters_button=False)
+		self.SEARCH_FIELD_UGLY_HACK.blockSignals(False)
 
-	def __gui_stuff(): pass
+		self.FILTERS_CHANGED('clearSidebarFilters', True)
 
+	# ==========================================================================
+	def __load(self): pass
+	# ==========================================================================
 
-	def _loadFilterBoxes(self, gui_values, caller):
+	def _loadFilterBoxes(self, taskSidebarGuiValues, caller):
 		"""Update contents of filterboxes after selection has been changed in one
 		of them. This will update all boxes *except* the one that was changed, so
 		that the content of that one remains the same"""
@@ -352,23 +360,16 @@ class SideBar(sidebar.SideBar):
 			if isinstance(self.boxes[k], taskbox.TaskFilterBox)\
 			   and not self.accordions[k].isCollapsed()\
 			   and caller != k:
-				self.boxes[k].load(gui_values)
+				self.boxes[k].loadTaskBox(taskSidebarGuiValues)
 		print 'SideBar_loadFilterBoxes() -  %s sec:' % round(time.time()-tm, 3)
 
 
-	def clearFilters(self, *x):
-		self._debug('')
-		for name, box in self.boxes.items():
-			box.clearSelection(blockSignals=True)
-		self.SEARCH_FIELD_UGLY_HACK.blockSignals(True)
-		self.SEARCH_FIELD_UGLY_HACK.setText('')
-		self._on_searchField_textChanged('', set_clear_filters_button=False)
-		self.SEARCH_FIELD_UGLY_HACK.blockSignals(False)
 
-		self.FILTERS_CHANGED('clearFilters', True)
+	# ==========================================================================
+	def __stuff(self): pass
+	# ==========================================================================
 
-
-	def _on_searchField_textChanged(self, text, set_clear_filters_button=True):
+	def _searchTextChanged(self, text, set_clear_filters_button=True):
 		self._debug3('')
 		if text:
 			if set_clear_filters_button:
@@ -380,7 +381,7 @@ class SideBar(sidebar.SideBar):
 
 	def _STUPID_method__move_this(self):
 		self.SEARCH_FIELD_UGLY_HACK.textChanged.connect(
-		    lambda text: self._on_searchField_textChanged(text))
+		    lambda text: self._searchTextChanged(text))
 
 
 	def _getSavedGuiSettings(self):

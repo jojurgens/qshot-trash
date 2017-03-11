@@ -144,15 +144,15 @@ def getGuiValues(SELF, caller):
                       'BuildBoxQuery_get_filters', 'load/EntityPage.getPageFilters'):
 		print Exception('SideBar__get_gui_values - unknown caller')
 
-	users      = SELF.boxes[kUSERS].get_selected_text()
-	status     = SELF.boxes['status2'].get_selected_text()
+	users      = SELF.boxes[kUSERS].getBoxSelected_text()
+	status     = SELF.boxes['status2'].getBoxSelected_text()
 	status = [st.split('-')[-1] for st in status]
 	step_asset = [x.sourcedata['code']
-                  for x in SELF.boxes['step_asset'].get_selected()]
+                  for x in SELF.boxes['step_asset'].getBoxSelected()]
 	step_shot = [x.sourcedata['code']
-                  for x in SELF.boxes['step_shot'].get_selected()]
+                  for x in SELF.boxes['step_shot'].getBoxSelected()]
 	projects   = [x.sourcedata['code']
-                  for x in SELF.boxes['project2'].get_selected()]
+                  for x in SELF.boxes['project2'].getBoxSelected()]
 	my_tasks_only = SELF.show_what.show_my_tasks.isChecked()
 
 	default_projects = projects == []
