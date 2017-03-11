@@ -209,16 +209,11 @@ class SideBar(sidebar.SideBar):
 
 	def _addCheckBoxes(self):
 		self._debug2('')
-		def set_debug_printing(state):
-			self._debug_printing = state
-			for box in self.boxes.values():
-				box._debug_printing = state
 
 		self.clear_filters_button = QtGui.QPushButton('Clear Filters')
 		self.clear_filters_button.setStyleSheet(_BLUE_BUTTON_CSS)
 		self.clear_filters_button.clicked.connect(lambda *x:self.clearFilters())
 		self.clear_filters_button.hide()
-
 
 		cleaButtonLayout = QtGui.QVBoxLayout()
 		cleaButtonLayout.setContentsMargins(20,10,40,20)
@@ -226,21 +221,9 @@ class SideBar(sidebar.SideBar):
 		self.mainLayout.addLayout(cleaButtonLayout)
 
 		if SHOW_DEBUG_WIDGETS:
-			lay = QtGui.QHBoxLayout()
-			lay.setContentsMargins(20,1,40,20) # ltrb
-			self.mainLayout.addLayout(lay)
-			debug_printing = QtGui.QCheckBox('Debug printing')
-			debug_printing.clicked[bool].connect(set_debug_printing)
-			lay.addWidget(debug_printing)
+			self._buildDebugWidget()
 
-			# this is just a hack used while debugging
-			def reloadBox():
-				taskSidebarGuiValues = sb_load.getGuiValues(self, caller='reloadBox')
-				self._loadFilterBoxes(taskSidebarGuiValues, caller='reloadBox')
-			self._reloadButton = qtw.PushButton(self, 'Reload',
-			                                    clicked=reloadBox,
-			                                    parentLayout=lay)
-
+		# All, Assets, Shot, Other checkboxes
 		saved_settings = self.config_page['config_global']['pages']['Task'].get('filters',{})
 		saved_settings = saved_settings or {}
 		self.show_what = taskbox.ShowWhatBoxes(self, self.accordions,
@@ -250,7 +233,57 @@ class SideBar(sidebar.SideBar):
 		                                    saved_settings)
 		self.mainLayout.insertWidget(0, self.show_what)
 
-	def __filters(): pass
+
+	def _buildDebugWidget(self):
+		def set_debug_printing(state):
+			self._debug_printing = state
+			for box in self.boxes.values():
+				box._debug_printing = state
+
+		lay1 = QtGui.QHBoxLayout()
+		lay1.setContentsMargins(20,1,40,20) # ltrb
+		lay2 = QtGui.QHBoxLayout()
+
+		debug_printing = QtGui.QCheckBox('Print')
+		debug_printing.clicked[bool].connect(set_debug_printing)
+		lay1.addWidget(debug_printing)
+
+
+		import qshot.lib.debug as libdebug
+		def reloadBox():
+			taskSidebarGuiValues = sb_load.getGuiValues(self, caller='reloadBox')
+			self._loadFilterBoxes(taskSidebarGuiValues, caller='reloadBox')
+		self._reloadButton = qtw.PushButton(self, 'Reload',
+	                                        clicked=reloadBox,
+	                                        parentLayout=lay1)
+
+		libdebug.build_reload_button(self, lay1)
+		libdebug.build_wing_button(self, lay1)
+
+
+		def printTiming():
+			import qshot._timing
+			qshot._timing.printTiming2016(None)
+
+		timingButton = qtw.PushButton(self, '',
+		                              clicked = printTiming,
+		                              icon = qicons.qshot.shot_retime.QIcon,
+		                              tip = 'Timing',
+		                              fixedSize = (20,20),
+		                              parentLayout = lay1)
+
+		lay2.setContentsMargins(20,1,40,20) # ltrb
+		self.mainLayout.addLayout(lay1)
+		self.mainLayout.addLayout(lay2)
+		for i in range(1,6):
+			qtw.PushButton(self, str(i), parentLayout=lay2, fixedSize=(25,25))
+		qtw.PushButton(self, '', parentLayout=lay2, fixedSize=(25,30),
+		               icon=qicons.icons.bookmark.QIcon)
+
+
+	# ==========================================================================
+	def __filters(self): pass
+	# ==========================================================================
 
 	def FILTERS_CHANGED(self, caller='', resize_boxes_after_load=False):#, changed_what):
 		self._debug('caller:'+caller)

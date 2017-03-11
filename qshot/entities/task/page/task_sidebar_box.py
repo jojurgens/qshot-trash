@@ -47,12 +47,16 @@ def __box_baseClass(): pass
 class TaskFilterBox(QtGui.QFrame):
 	#signal_filterBoxNEW_changed = QtCore.pyqtSignal(str)
 	#signal_filterBoxNEW__isDirty = QtCore.pyqtSignal(bool)
-	signal_boxfilters2_changed = QtCore.pyqtSignal(str)
-	signal_box_is_dirty = QtCore.pyqtSignal(bool)
+	signal_boxfilters2_changed = QtCore.Signal(str)
+	signal_box_is_dirty = QtCore.Signal(bool)
+	signal_reloadBox = QtCore.Signal()
+
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('taskbox.TaskFilterBox')
 
-	_colorOverrides2019 = {'rowLight': (55,55,55),
-	                   'rowDark': (45,45,45),}
+	_SHOW_DEBUG_WIDGETS = True
+	# _colorOverrides2019 - not in use yet
+	_colorOverrides2019 = {'rowLight': (45,45,45),
+	                       'rowDark':  (40,40,40),}
 	_columns = [{
 		        'code': 'id',
 		        'name': 'id',
@@ -143,8 +147,24 @@ class TaskFilterBox(QtGui.QFrame):
 		CONFIG._set_tooltip(self, '1736a - sidebar.TaskFilterBox')
 		CONFIG._set_tooltip(self.grid.VIEW, '1736b - sidebar.TaskFilterBox.grid')
 
+		if self._SHOW_DEBUG_WIDGETS:
+			self._buildDebugWidget()
 
-	def load(self, taskSidebarGuiValues):
+
+	def _buildDebugWidget(self):
+		lay = QtGui.QHBoxLayout()
+		lay.setContentsMargins(1,1,1,1) # ltrb
+		self.mainLayout.addLayout(lay)
+		debug_printing = QtGui.QCheckBox('Debug printing')
+		debug_printing.clicked[bool].connect(
+	        lambda x: setattr(self,'_debug_printing',state))
+		lay.addWidget(debug_printing)
+
+		self._reloadButton = qtw.PushButton(self, 'Reload',
+	                                        clicked=lambda x: self.signal_reloadBox.emit(),
+	                                        parentLayout=lay)
+
+	def loadTaskBox(self, taskSidebarGuiValues, blockSignals=False):
 		"""If any rows are currently selected, make sure that they're still shown
 		after applying filters, even if no matches"""
 		self._debug('')
