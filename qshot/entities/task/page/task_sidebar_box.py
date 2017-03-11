@@ -51,8 +51,8 @@ class TaskFilterBox(QtGui.QFrame):
 	signal_box_is_dirty = QtCore.pyqtSignal(bool)
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('taskbox.TaskFilterBox')
 
-	_colorOverrides = {'rowLightRefactor': (55,55,55),
-	                   'rowDarkRefactor': (55,55,55),}
+	_colorOverrides2019 = {'rowLight': (55,55,55),
+	                   'rowDark': (45,45,45),}
 	_columns = [{
 		        'code': 'id',
 		        'name': 'id',
@@ -62,7 +62,7 @@ class TaskFilterBox(QtGui.QFrame):
 		        'code': 'icon',
 		        'datatype': 'icon',
 		        'width': 20,
-	            'colorOverrides2019': _colorOverrides,
+	            'colorOverrides2019': _colorOverrides2019,
 		    },{
 		        'code': 'code',
 		        'width': 180,
@@ -70,7 +70,7 @@ class TaskFilterBox(QtGui.QFrame):
 		    },{
 		        'code': 'name',
 		        'width': 120,
-	            'colorOverrides2019': _colorOverrides,
+	            'colorOverrides2019': _colorOverrides2019,
 		    },{
 		        'code': 'weight',
 		        'datatype': 'int',
@@ -80,7 +80,7 @@ class TaskFilterBox(QtGui.QFrame):
 		        'code': 'count',
 		        'datatype': 'int',
 		        'width': 22,
-	            'colorOverrides2019': _colorOverrides,
+	            'colorOverrides2019': _colorOverrides2019,
 		    }]
 
 

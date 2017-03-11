@@ -73,8 +73,6 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 	'''
 	__debug = loggers.register_logger(_LOGNAME+'GridDelegate').debug
 	_pixmapCache = QtGui.QPixmapCache
-	_cachedColors = {}
-	_cachedColors2 = {}
 	_DELEGATE_DRAW_GRID = DELEGATE_DRAW_GRID
 
 	def __init__(self, parent,
@@ -99,6 +97,8 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		self.CALLS = 0
 		self._parent = parent
 		self._viewport = parent.viewport()
+		self._cachedColors = {}
+		self._cachedColors2 = {}
 
 		self.delegateConfig = delegateConfig
 		self.columnSingle = columnSingle
@@ -146,12 +146,15 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 
 	gridColors2016 = {'colors_updated_by_gui': False}
 	def cachedColors(self, color=''):
-		gridColors = confgui.colors.grid
 
-		#self.__class__._cachedColors = {}
+		gridColors = confgui.colors.grid
+		if self.columnSingle and 'colorOverrides2019' in self.columnSingle.__dict__.keys():
+			gridColors = gridColors.copy()
+			gridColors.update(self.columnSingle.colorOverrides2019)
+
 		if not self._cachedColors or gridColors['colors_updated_by_gui']:
 			#reload(config_gui)
-			self.__class__._cachedColors.update({
+			self._cachedColors.update({
 				'rowSelected':        Color2(gridColors['rowSelected']),
 				#'rowHover':          Color2(gridColors['rowHover']),
 				'rowHover':           Color2(gridColors['rowDark']).hsvChange(200, 0, 10),
@@ -160,11 +163,11 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 				#'textDimmed':        QtGui.QColor(175,175,175),
 
 				'rowLightRefactor':   Color2(gridColors['rowLight']),
+				'rowDarkRefactor':    Color2(gridColors['rowDark']),
 
 				'groupRowBackground': Color2(gridColors['groupRowBackground']).qcolor,
 				'groupRowLine':       Color2(gridColors['groupRowLine']).qcolor,
 
-				'rowDarkRefactor':    Color2(gridColors['rowDark']),
 
 				'note:rowLight':      Color2(gridColors['rowLight']),
 				'note:rowDark':       Color2(gridColors['rowDark']),
@@ -201,7 +204,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 						'qbrush': QtGui.QBrush(v),
 						'qcolor': v}
 
-			self.__class__._cachedColors2 = cached2
+			self._cachedColors2 = cached2
 
 		if color:
 			return self._cachedColors[color]
@@ -565,8 +568,7 @@ class BaseDelegate(GridDelegate):
 			TIMING['BaseDelegate.paintText'][1] += time.time()-tm
 
 
-	def paintBackground(self, painter, option, index,
-	                    columnConfig=None, drawTopGridLine=False):
+	def paintBackground(self, painter, option, index, columnConfig, drawTopGridLine=False):
 		fontColor, backgroundColor = self.getColors2019(painter, option, index, columnConfig)
 
 		if TIMING:
