@@ -299,3 +299,7 @@ class ViewManager(object):
 	def clearSelection(self):
 		if not focusedOnly or self.currentView.hasFocus():
 			self.currentView.clearSelection()
+
+	def blockSignals(self, state):
+		self.gridView.blockSignals(state)
+		self.boxView.blockSignals(state)
