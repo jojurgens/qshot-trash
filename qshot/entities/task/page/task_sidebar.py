@@ -18,6 +18,7 @@ if __name__=='__main__':
 	_qapp = QtGui.QApplication([])
 
 import qshot.qt.qthelpers as qth
+import qshot.qt.qtwidgets as qtw
 import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
 
@@ -37,6 +38,7 @@ _LOGNAME = loggers.get_logname(__file__)
 
 import os
 MYTASKS_ONLY = True
+SHOW_DEBUG_WIDGETS = True
 
 
 _BLUE_BUTTON_CSS = """
@@ -209,19 +211,32 @@ class SideBar(sidebar.SideBar):
 			for box in self.boxes.values():
 				box._debug_printing = state
 
-		debug_printing = QtGui.QCheckBox('Debug printing')
-		debug_printing.clicked[bool].connect(set_debug_printing)
-		self.mainLayout.addWidget(debug_printing)
-
 		self.clear_filters_button = QtGui.QPushButton('Clear Filters')
 		self.clear_filters_button.setStyleSheet(_BLUE_BUTTON_CSS)
 		self.clear_filters_button.clicked.connect(lambda *x:self.clearFilters())
 		self.clear_filters_button.hide()
 
+
 		cleaButtonLayout = QtGui.QVBoxLayout()
 		cleaButtonLayout.setContentsMargins(20,10,40,20)
 		cleaButtonLayout.addWidget(self.clear_filters_button)
 		self.mainLayout.addLayout(cleaButtonLayout)
+
+		if SHOW_DEBUG_WIDGETS:
+			lay = QtGui.QHBoxLayout()
+			lay.setContentsMargins(20,1,40,20) # ltrb
+			self.mainLayout.addLayout(lay)
+			debug_printing = QtGui.QCheckBox('Debug printing')
+			debug_printing.clicked[bool].connect(set_debug_printing)
+			lay.addWidget(debug_printing)
+
+			# this is just a hack used while debugging
+			def reloadBox():
+				taskSidebarGuiValues = sb_load.getGuiValues(self, caller='reloadBox')
+				self._loadFilterBoxes(taskSidebarGuiValues, caller='reloadBox')
+			self._reloadButton = qtw.PushButton(self, 'Reload',
+			                                    clicked=reloadBox,
+			                                    parentLayout=lay)
 
 		saved_settings = self.config_page['config_global']['pages']['Task'].get('filters',{})
 		saved_settings = saved_settings or {}
@@ -259,7 +274,7 @@ class SideBar(sidebar.SideBar):
 
 		# Update the filter boxes
 		taskSidebarGuiValues = sb_load.getGuiValues(self, caller='FILTERS_CHANGED')
-		self._loadFilterBoxes(caller, taskSidebarGuiValues)
+		self._loadFilterBoxes(taskSidebarGuiValues, caller)
 
 		self.loading = False
 		if resize_boxes_after_load:
@@ -289,7 +304,7 @@ class SideBar(sidebar.SideBar):
 	def __gui_stuff(): pass
 
 
-	def _loadFilterBoxes(self, caller, gui_values):
+	def _loadFilterBoxes(self, gui_values, caller):
 		"""Update contents of filterboxes after selection has been changed in one
 		of them. This will update all boxes *except* the one that was changed, so
 		that the content of that one remains the same"""

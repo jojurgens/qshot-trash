@@ -51,7 +51,8 @@ class TaskFilterBox(QtGui.QFrame):
 	signal_box_is_dirty = QtCore.pyqtSignal(bool)
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('taskbox.TaskFilterBox')
 
-
+	_colorOverrides = {'rowLightRefactor': (55,55,55),
+	                   'rowDarkRefactor': (55,55,55),}
 	_columns = [{
 		        'code': 'id',
 		        'name': 'id',
@@ -60,14 +61,16 @@ class TaskFilterBox(QtGui.QFrame):
 		    },{
 		        'code': 'icon',
 		        'datatype': 'icon',
-		        'width': 20
+		        'width': 20,
+	            'colorOverrides2019': _colorOverrides,
 		    },{
 		        'code': 'code',
 		        'width': 180,
 		        'hidden': True
 		    },{
 		        'code': 'name',
-		        'width': 120
+		        'width': 120,
+	            'colorOverrides2019': _colorOverrides,
 		    },{
 		        'code': 'weight',
 		        'datatype': 'int',
@@ -76,9 +79,9 @@ class TaskFilterBox(QtGui.QFrame):
 		    },{
 		        'code': 'count',
 		        'datatype': 'int',
-		        'width': 22
+		        'width': 22,
+	            'colorOverrides2019': _colorOverrides,
 		    }]
-	_show_reload_button = True
 
 
 	def __init__(self, parent, what, lazy=False, height=None, _debug_printing=False,
@@ -117,8 +120,6 @@ class TaskFilterBox(QtGui.QFrame):
 		                       columnConfig = self._columns,
 		                       showGridLines = False,
 		                       prettyBlue = True,
-		                       #minimumRowHeight = 18,
-		                       #maximumRowHeight = 18,
 		                       alternatingRowColors = False)
 		self.boxGridController = self.grid # use silly name while refactoring
 		self.grid.VIEW.header().hide()
@@ -139,20 +140,6 @@ class TaskFilterBox(QtGui.QFrame):
 
 		self.mainLayout.addWidget(self.grid.VIEW)
 		self.mainLayout.setContentsMargins(5,15,5,5)
-
-		if self._show_reload_button:
-			# 2016-12-task_sidebar
-			def reload():
-				# this is just a hack
-				sidebar = self.parent().parent().parent().parent().parent() # TOLD you it was a hack
-				reload(sb_load)
-				taskSidebarGuiValues = sb_load.getGuiValues(sidebar, 'boxReload')
-				self.load(taskSidebarGuiValues)
-
-			self._reloadButton = qtw.PushButton(self, 'Reload',
-			                                    clicked=reload,
-			                                    parentLayout=self.mainLayout)
-
 		CONFIG._set_tooltip(self, '1736a - sidebar.TaskFilterBox')
 		CONFIG._set_tooltip(self.grid.VIEW, '1736b - sidebar.TaskFilterBox.grid')
 
@@ -185,22 +172,21 @@ class TaskFilterBox(QtGui.QFrame):
 				x['count'] = 0
 				self.records.append(x)
 
-		self._load_data_in_grid()
+		self._loadGrid()
 
 ##		q = self.querybuilder.query_new
 ##		if CONFIG.debug['show_request_as_tooltip']:
 ##			self.setToolTip(u'%s\n%s' % (q.time,q.print_(print_=False)))
 
 
-	def _load_data_in_grid(self):
+	def _loadGrid(self):
 		self._debug('')
 		[x['code'] for x in self.records]
 		self.grid.updateView(self.records)
 		if self.previous_selection_by_id:
 			ids = self.previous_selection_by_id.keys()
-			self.gridController.viewManager.selectRowsById(ids)
+			self.boxGridController.viewManager.selectRowsById(ids)
 			QtGui.QApplication.processEvents()
-			self
 ##			self.select_rows(self.previous_selection_by_id) # infinite task loop here?
 
 
@@ -299,7 +285,7 @@ class TaskFilterBox(QtGui.QFrame):
 			grid_height = self._maximumHeight
 
 		self.hide()
-		extra_height = 20 if self._show_reload_button else 0
+		extra_height = 20
 		if rowCunt == 2: extra_height += 12
 		if rowCunt == 3: extra_height += 5
 		if rowCunt == 4: extra_height += 10
@@ -457,14 +443,14 @@ class StatusBox(TaskFilterBox):
 		self.mainLayout.addWidget(self.work_only)
 
 
-	def _load_data_in_grid(self):
+	def _loadGrid(self):
 		# sort status by weight
 		self._debug('')
 		self.records = sorted(self.records, key=lambda x: x['weight'])
 		for rec in self.records:
 			rec['code'] = 'SORTHACK:%02d-%s' % (rec['weight'], rec['code'])
 
-		super(StatusBox, self)._load_data_in_grid()
+		super(StatusBox, self)._loadGrid()
 
 class UserBox(TaskFilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('taskbox.UserBox')
