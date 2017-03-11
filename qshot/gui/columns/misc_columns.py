@@ -11,44 +11,31 @@ class AssetCheckBoxDelegate(qgrid_delegates.CheckBoxDelegate):
 
 class TimeOfDayDelegate(qgrid_delegates.BaseDelegate):
 
-	def getColors(self, painter, option, index, cell=None, alternatingRowColors=-1, hover=-1):
-		fontColor, backgroundColor = super(TimeOfDayDelegate, self).getColors(
-		    painter, option, index, cell, alternatingRowColors, hover)
-		rowdata = cell._rowSourceData
-		if rowdata['projectname']=='solan3':
-			#solan3 time of day color
+	def paint(self, painter, option, index):
+		painter.save()
+		r = option.rect
+		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
+
+		if itemX.isGroupingRow:
+			return self.paintGroupRow(painter, option, index, cell)
+		if not cellDataX['value']:
+			self.paintBackground(painter, option, index, colConfigX)
+			return
+
+		r = option.rect
+		fontColor, backgroundColor = self.getColors2019(painter, option, index, colConfigX)
+
+		if rowDataX['projectname']=='solan3':
+			# solan3 time of day color
 			import qshot.gui.pages.details_config_solan3 as solan3
-			if cell.value and cell.value.lower() in solan3.ANGEL_COLORS:
-				fontColor = QtGui.QColor(solan3.ANGEL_COLORS[cell.value.lower()])
+			if cellDataX['display'] and cellDataX['display'] .lower() in solan3.ANGEL_COLORS:
+				fontColor = QtGui.QColor(solan3.ANGEL_COLORS[cellDataX['display'].lower()])
 			else:
 				fontColor = self._CACHED_COLORS['fontColor']
 
-		return fontColor, backgroundColor
-
-
-	def paint(self, painter, option, index):
-##		import qshot.entities.shot.page.shot_columns as x
-##		reload(x)
-##		x.paint(self, painter, option, index)
-##
-##if 1:
-##	def paint(self, painter, option, index):
-		painter.save()
-		r = option.rect
-
-		cell = index.internalPointer().itemData[index.column()]
-
-		if cell['isGroupingRow']:
-			return self.paintGroupRow(painter, option, index, cell)
-
-		r = option.rect
-		fontColor, backgroundColor = self.getColors(painter, option, index, cell)
-
 		WHAT = 'blocks'
-		if not cell.value:
-			self.paintBackground(painter, option, index)
 
-		elif WHAT in ('fontColor','bg'):
+		if WHAT in ('fontColor','bg'):
 			if WHAT=='fontColor':
 				self.paintBackground(painter, option, index)
 				painter.setPen(fontColor.toRgb())
@@ -64,10 +51,10 @@ class TimeOfDayDelegate(qgrid_delegates.BaseDelegate):
 			                 r.width() - 6,
 			                 r.height() - 2,
 			                 Qt.AlignLeft | Qt.AlignTop,
-			                 cell.value)
+			                 cellDataX['display'])
 
-		elif cell.value:
-			self.paintBackground(painter, option, index)
+		elif cellDataX['display']:
+			self.paintBackground(painter, option, index, colConfigX)
 
 			painter.fillRect(r.x()+1, r.y()+4, 10, 10, fontColor)
 			painter.setPen(QtGui.QColor(222,222,222).toRgb())
@@ -76,6 +63,6 @@ class TimeOfDayDelegate(qgrid_delegates.BaseDelegate):
 			                 r.width() - 6,
 			                 r.height() - 2,
 			                 Qt.AlignLeft | Qt.AlignTop,
-			                 cell.value)
+			                 cellDataX['display'])
 
 		painter.restore()
