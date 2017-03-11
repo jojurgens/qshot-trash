@@ -340,31 +340,69 @@ class QshotWindow(qtwindow.MainWindow):
 					widget.hide()
 		self.parts_of_gui_hidden = not self.parts_of_gui_hidden
 
-
-	def setFontSize(self, x=''):
+	#@qshot.catch_errors
+	def setFontSize(self, x='', processEvents=True):
 		self._log.debug('')
 		cnf = self.config_global
-		DEFAULT_SIZE = 11
-		if (x == '-' and  cnf.fontSize==DEFAULT_SIZE+1)\
-		   or (x == '+' and cnf.fontSize==DEFAULT_SIZE-1):
-			x = 'restore'
 
-		if x in (-1, '', 'restore'):
-			styleSheet = self.pages.styleSheet()
-			if styleSheet:
-				styleSheet = styleSheet.replace('font-size:%ipx' % cnf.fontSize, '')
-				self.pages.setStyleSheet(styleSheet)
+		font = QtGui.qApp.font();
+		size = font.pixelSize()
+		if not x:
+			if cnf.fontSize:
+				size = int(cnf.fontSize)
+				if size==-1:
+					cnf.fontSize=None
+					return
+			else:
+				return
+		else:
+			if size == -1:
+				size = 11
+			if x=='+':
+				size += 1
+			elif x=='-':
+				size -= 1
+			else:
+				size = int(x)
+		font.setPixelSize(size)
+		QtGui.qApp.setFont(font)
+		print 'setFontSize(%i)' % size
+		if x=='-1':
 			cnf.fontSize = None
 		else:
-			if x and not cnf.fontSize:
-				cnf.fontSize = DEFAULT_SIZE
-			if x=='+':
-				cnf.fontSize += 1
-			elif x=='-':
-				cnf.fontSize -= 1
+			cnf.fontSize = str(size)
 
-			if cnf.fontSize:
-				self.pages.setStyleSheet('font-size:%ipx' % cnf.fontSize)
+##		styleSheet = self.pages.styleSheet()
+##		if styleSheet:
+##			styleSheet = styleSheet.replace('font-size:%ipx' % cnf.fontSize, '')
+##			self.pages.setStyleSheet(styleSheet)
+
+		if processEvents:
+			self.repaint()
+
+##	def setFontSize(self, x=''):
+##		cnf = self.config_global
+##		DEFAULT_SIZE = 11
+##		if (x == '-' and  cnf.fontSize==DEFAULT_SIZE+1)\
+##		   or (x == '+' and cnf.fontSize==DEFAULT_SIZE-1):
+##			x = 'restore'
+##
+##		if x in (-1, '', 'restore'):
+##			styleSheet = self.pages.styleSheet()
+##			if styleSheet:
+##				styleSheet = styleSheet.replace('font-size:%ipx' % cnf.fontSize, '')
+##				self.pages.setStyleSheet(styleSheet)
+##			cnf.fontSize = None
+##		else:
+##			if x and not cnf.fontSize:
+##				cnf.fontSize = DEFAULT_SIZE
+##			if x=='+':
+##				cnf.fontSize += 1
+##			elif x=='-':
+##				cnf.fontSize -= 1
+##
+##			if cnf.fontSize:
+##				self.pages.setStyleSheet('font-size:%ipx' % cnf.fontSize)
 
 
 	def _setupHotkeys(self):
@@ -598,7 +636,7 @@ class QshotWindow(qtwindow.MainWindow):
 			self.restoreState(cnf['state'], 1)
 		else:
 			self.resize(1300, 1000)
-		self.setFontSize()
+		self.setFontSize(processEvents=False)
 
 	# ==========================================================================
 
@@ -749,6 +787,8 @@ class QshotWindow(qtwindow.MainWindow):
 			if page.page_type == entity_type and page.projectname==projectname\
 			   and entity_type=='Shot':
 				page.sidebar._change_task_status2(steps_statuses)
+			elif page.page_type=='Task':
+				scrath.taskWindow_loadTasks(page, entity_type, projectname, steps_statuses)
 
 		elif what=='page_selected':
 			if self.__dict__.get('BUILDING_WINDOW'):

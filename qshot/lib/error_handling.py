@@ -168,7 +168,7 @@ def ERROR(error, level='strict',
 
 
 
-def stacktrace(err, stack=None):
+def stacktrace(err, stack=None, show_locals=False):
 	makeShits = []
 	errs = []
 	errs.append('\n'+'-'*79)
@@ -176,7 +176,7 @@ def stacktrace(err, stack=None):
 
 	if stack:
 		for frame in stack:
-			_stacktrace_doPrint(frame, makeShits, errs)
+			_stacktrace_doPrint(frame, makeShits, errs, show_locals)
 	else:
 		# exc_info: Return information about the most recent exception caught
 		# by an except clause in the current stack frame or in an older stack frame.
@@ -209,7 +209,7 @@ def stacktrace(err, stack=None):
 	return errs
 
 STACK = [] # huh?
-def _stacktrace_doPrint(frame, makeShits, errs):
+def _stacktrace_doPrint(frame, makeShits, errs, show_locals=False):
 	global STACK
 	filename = frame.f_code.co_filename
 	if  any([f in filename for f in ('Wing IDE', 'tserver', 'error_handling.py')]):
@@ -243,16 +243,17 @@ def _stacktrace_doPrint(frame, makeShits, errs):
 		errs.append('...')
 		return
 
-	for key, value in frame_locals.items():
-		# Add the frame's locals (values passed to each function)
-		errs.append(u"%20s = " % key)
-		# Calling str() on an unknown object can cause an error. Errors are bad.
-		try:
-			if isinstance(value, basestring):
-				value = "'%s'" % value
-			errs[-1] = errs[-1] + unicode(value)
-		except Exception, err:
-			errs[-1] = errs[-1] + str(type(err)) + ' ' + err.__str__()
+	if show_locals:
+		for key, value in frame_locals.items():
+			# Add the frame's locals (values passed to each function)
+			errs.append(u"%20s = " % key)
+			# Calling str() on an unknown object can cause an error. Errors are bad.
+			try:
+				if isinstance(value, basestring):
+					value = "'%s'" % value
+				errs[-1] = errs[-1] + unicode(value)
+			except Exception, err:
+				errs[-1] = errs[-1] + str(type(err)) + ' ' + err.__str__()
 
 	#makeShits.append('# STACK[%s]:  File "%s", line %s, in %s' % (len(STACK), frame.f_code.co_filename, frame.f_lineno, frame.f_code.co_name))
 	makeShits.append('# [%s]: "%s", line %s, in %s' % (stack_num, frame.f_code.co_filename, frame.f_lineno, frame.f_code.co_name))
@@ -343,16 +344,22 @@ print 'frame.f_code.co_nlocals     ', frame.f_code.co_nlocals
 print 'frame.f_code.co_stacksize   ', frame.f_code.co_stacksize
 print 'frame.f_code.co_varnames    ', frame.f_code.co_varnames
 '''
-##def a(*args, **kwargs):
-##	b(*args, **kwargs)
-##
-##def b(*args, **kwargs):
-##	raise_hell(*args, **kwargs)
-##
-##@error_handler('warn', mail=False)
-##def raise_hell(*args, **kwargs):
-##	'''This function raises a ``NameError``. Nothing more.'''
-##	print thisStringDoesntExist
-##
-##if __name__=='__main__':
-##	a(1,2,3,4, monkey=True)
+def a(*args, **kwargs):
+	b(*args, **kwargs)
+
+def b(*args, **kwargs):
+	raise_hell(*args, **kwargs)
+
+@error_handler('warn', mail=False)
+def raise_hell(*args, **kwargs):
+	'''This function raises a ``NameError``. Nothing more.'''
+	print thisStringDoesntExist
+
+if __name__=='__main__':
+	try:
+		this_fuction_doesnt_exist(1,2,3, foo='bar')
+	except Exception as err:
+		import traceback
+		tb = traceback.extract_stack()
+		trace = stacktrace(err)
+		trace

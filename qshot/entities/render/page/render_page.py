@@ -1,0 +1,86 @@
+from qshot.qt import QtGui,QtCore, Qt
+import qshot.gui.pages.entity_page
+import qshot.gui.pages.entity_tabs
+import qshot.entities.render.page.render_menu as render_menu
+
+class Page(qshot.gui.pages.entity_page.EntityPage):
+	page_type = 'Render'
+	_config_overrides = {
+	    'classes': {
+	        'GridContextMenuX': render_menu.ViewContextMenu,
+	        'GridContextMenuX_module': render_menu
+	    },
+		'config': {
+		    'auto_load': True,
+		    'has_toolbar': True,
+		    'has_sidebar': False,
+		    'has_subtabs': False,
+		}
+	}
+
+	def load(self, entities):
+		import qshot.entities.render.page.scratch as scratch
+		reload(scratch)
+		scratch.load(self, entities)
+
+
+
+class RenderTab(qshot.gui.pages.entity_tabs.EntityTab):
+	_widget_namex = 'RenderTab'
+
+	def __init__(self, parent, config_page, _WIDGETNAMEX2='', **swallow):
+		self._WIDGETNAMEX = _WIDGETNAMEX2 or parent._WIDGETNAMEX + '/LinkedTakesTab'
+		super(RenderTab, self).__init__(parent, 'Render', config_page,
+				                        initialView='gridView',
+				                        #grouping_NEW_CONFIG = 'type',
+				                        toolbar_module = None,)
+
+
+	def build(self, *args, **kwargs):
+		super(RenderTab, self).build(*args, **kwargs)
+		self.content.CONTROLLER.setGroupingNEW('type', caller='RenderPage.build')
+
+##		self.currentlyLoadedShit = None
+##
+##		fileTabParent = QtGui.QWidget()
+##		fileTabParentLayout = QtGui.QVBoxLayout(fileTabParent)
+##		self.fileTab = QtGui.QTabWidget(self)
+##		self.fileTab.setDocumentMode(False)
+##
+##		styleshit = """
+##        QTabWidget::pane { }
+##         QTabBar::tab {}
+##         QTabBar::tab:selected, QTabBar::tab:hover {}"""
+##
+##		self.fileTab.setStyleSheet(styleshit)
+##
+##		fileTabParentLayout.addWidget(self.fileTab)
+##		#self.sub_panel.setRoot(CONFIG.FEATURE+'solan2/editorial/sequences/q349.8/audio/shots')
+##
+##		explorerPanel = QtGui.QWidget(self)
+##		audioLayout = QtGui.QVBoxLayout(explorerPanel)
+##		explorerPanel.setContentsMargins(0,6,6,0)
+##		audioLayout.setMargin(0)
+##		self.audioFileView = AudioFileView(self)
+##		audioLayout.addWidget(self.audioFileView)
+##
+##		self.fileTab.addTab(explorerPanel, '  Explore  ')
+##		self.addWidget(fileTabParent)
+
+
+	def load(self, entities):
+		self.content.load(entities)
+		#self.currentlyLoadedShit = assets
+		#asses = [{'id':x['id'],'entity_type':x['entity_type'],'code':x['code'],
+		#          'projectname': x['projectname']} for x in assets]
+		#paths = self.content.load(asses)
+		## bug 2015-03-06 show correct projectdir from db
+		#if paths:
+		#	ppaths = sorted([x['code'] for x in paths])
+		#	self.audioFileView.setRoot(ppaths[0])
+	#
+	def reloadShit(self):
+		self.load(self.content._parentPageAssets_hackBang)
+
+class AudioFileView(QtGui.QWidget):
+	pass

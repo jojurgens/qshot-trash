@@ -127,7 +127,7 @@ class ToolBar(tb3.ToolBar):
 			self.signal_command2.emit('open_audiodir')
 		else:
 			import qshot.sql.model as m
-			seq = m.Sequence.find_one(m.Sequence.projectname=='hakkebakke',
+			seq = m.Sequence.find_one(m.Sequence.projectname=='solan3',
 				                      m.Sequence.code==self.SEQNAME)
 			seq_audio = Path(seq.audio) if seq.audio else None
 			if not seq_audio:
@@ -143,7 +143,7 @@ class ToolBar(tb3.ToolBar):
 				grid.model().layoutChanged.emit()
 				return
 
-			paths = take_paths.get_paths('hakkebakke', self.SEQNAME)
+			paths = take_paths.get_paths('solan3', self.SEQNAME)
 			if seq_audio and seq_audio.parent.exists():
 				seq_audio.parent.startfile()
 
@@ -156,7 +156,7 @@ class ToolBar(tb3.ToolBar):
 		if hasattr(qshot, 'QWAV_HACK'):
 			self.signal_command2.emit('open_xsheet_dir')
 		else:
-			paths = take_paths.get_paths('hakkebakke', self.SEQNAME)
+			paths = take_paths.get_paths('solan3', self.SEQNAME)
 			xdir = paths['xsheet_root']
 			if not xdir.exists():
 				QtGui.QMessageBox.critical(self, 'Error',  'Could not find '+xdir,

@@ -62,7 +62,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		data = self.first.sourcedata
 
 		if data['link_type']=='Shot' \
-		   and data['projectname']=='hakkebakke':
+		   and data['projectname'] in ('hakkebakke','solan3'):
 
 			import qshot.sm.nuke.nuke_sm_actions as nukeactions
 			nukeactions.buildMenu(self, data)

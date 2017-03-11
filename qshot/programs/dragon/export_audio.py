@@ -298,7 +298,7 @@ def main(projectname, seqname, shots=None, skip_existing=True,
 
 		# Multiwav - We use multiple wav files for some projects - with just
 		# voice, voice and music, voice, music and effects. Todo: dbconfig
-		audio_versions = ['Vo','VoMu','Mu']\
+		audio_versions = ['Vo','VoMu','VoMuFx']\
 		    if projectname in ('hakkebakke','solan3') else ['']
 
 		for y, audio_suffix in enumerate(audio_versions):

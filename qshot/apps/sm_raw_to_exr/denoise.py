@@ -71,9 +71,10 @@ def submit_denoise(take, paths, exposure=1, default_args=None, five_k=False):
 			    ##'cpus':           6,
 			    ##'prototype':      rconfig.prototype['nuke'],
 			    ##'priority':       rconfig.priorities['nuke_denoise'],
-			    ##'groups':         'nuke',
+			    #'groups':         'nuke',
 			    'hostorder':        '+host.comprank',
 			    ##'reservations':   rconfig.reservations['nuke'],
+		        'notes':    'Submitted from %s\nQshot version %s' % (__file__, qshot.__detailed_version__),
 		        'package': {
 			        'executable':     nuke_exe,
 			        'cmdline':        cmd,
@@ -110,7 +111,7 @@ def submit_denoise(take, paths, exposure=1, default_args=None, five_k=False):
 		args['notes'] = ('{NUKE_INPUT}\n\n'
 		                 'OUTPUT:\n{NUKE_OUTPUT_EXR}\n\n'
 		                 'FRAMERANGE: {NUKE_STARTFRAME}-{NUKE_ENDFRAME}').format(**args['env'])
-
+		args['notes'] += '\n\nSubmitted from %s\nQshot version %s' % (__file__, qshot.__detailed_version__)
 		_add_to_args('denoise_nuke', args, default_args)
 
 		job = qb.submit(args)[0]
@@ -217,6 +218,7 @@ def _add_to_args(what, args, default_args):
 			args['package'][k] = v
 			args[k] = v # stupid man, where does prod_show etc go?
 
+	# S:\pipeline\qscripts\qScripts_beta\qscripts\packages\qrender\qrender_2_3\qrender\config.py
 	if what in rconfig.qube_defaults:
 		for k,v in rconfig.qube_defaults[what].items():
 			if k not in args:

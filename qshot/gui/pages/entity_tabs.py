@@ -195,6 +195,23 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		              u'solan2_animatic35', u'test_project', 'hakkebakke',
 	                  'hakkebakke_purgatory','elias'] # dbconfig
 
+	""" 2.6.7 render/seqtask tab
+	
+		# Sequence > SmCuts
+		if page_type == 'Shot' and projectname in \
+		   ('elias','knutsen','olsenbanden_2016', 'odd', 'rulletrappen',
+		    'olsenbanden_2017','kongsberg_protector'): # dbconfig
+			## or self.config_page['projectname'] == 'odd': what the...?
+			# todo 2015-03-06 make sure tecchnique is included in project dict
+			import qshot.entities.render.page.render_page as page
+			self.tabs['Render'] = page.RenderTab(self, self.config_page)
+			ADD_TAB(self.tabs['Render'],
+		            qicons2.logos.qube_artistview.getQIcon(), 'Render')
+		elif page_type == 'Sequence':
+			self.tabs['Task'] =  LinkedTasksTab(self, self.config_page)
+			ADD_TAB(self.tabs['Task'], qicons2.shotgun.Task.getQIcon(), 'Shot Tasks')
+
+	"""
 
 	def _buidLazyTabs(self):
 		for code, function_or_config in self._tabConfig.TABS:
@@ -1175,6 +1192,7 @@ class LinkedTasksTab(EntityTab):
 			self.content.clear()
 			return
 		records = None
+
 		if page_type==qshot.ASSETFILE:
 			data = data[0]
 			if data['link_type'] in ('Project','Sequence'):
@@ -1191,6 +1209,20 @@ class LinkedTasksTab(EntityTab):
 
 		elif page_type=='Shot':
 			result = api.find('Task', ['shot_id','is',ids])
+
+		elif page_type=='Sequence': # 2.6.7 seq shottask tab
+			from qshot.sql.model import Task
+			import qshot.sql.helpers as sqh
+			seq_ids  = [e['id'] for e in data]
+			shot_ids = sqh.execute('SELECT id from Shot WHERE sequence_id IN (%s)' % ','.join(map(str, seq_ids)))
+			shot_ids  = [e['id'] for e in shot_ids]
+
+			query = Task.query().filter(Task.shot_id.in_(shot_ids))
+			query = sqh.format_query(query)
+			records = sqh.execute(query)
+
+			for record in records:
+				record['entity_type'] = 'Task'
 
 		elif page_type=='Task':
 			asset_ids = [e['asset_id'] for e in data if e['asset_id']]

@@ -286,7 +286,7 @@ class PathStr(_base):
 		return self.__class__(self)
 
 	def __getstate__(self):
-		return self.__dict__#.__class__(self)
+		return self.__dict__
 
 	def __setstate__(self, memo):
 		self.__dict__.update(memo)

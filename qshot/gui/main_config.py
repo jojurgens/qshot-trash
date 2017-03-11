@@ -306,6 +306,7 @@ class GuiConfig(object):
 		self.save_grids(qsettings)
 		qsettings.setValue('solan_seqCol_hack', True)
 		qsettings.setValue('dragDrop', self.savedQsettings['dragDrop'])
+		qsettings.setValue('fontSize', getattr(self,'fontSize', None))
 		print('Saved settings in %s seconds'%round(time.time()-tm, 4))
 		return qsettings
 

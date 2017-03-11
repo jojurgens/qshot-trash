@@ -118,7 +118,6 @@ balls   = _Icons(ICONS + 'icons/ball/')
 tasks   = _Icons(ICONS + 'icons/tasks/')
 film    = _Icons(ICONS + 'icons/film/')
 nuke    = _Icons(ICONS + 'nuke/')
-#maya    = _Icons(ICONS + 'maya/')
 qvisten = _Icons(ICONS + 'icons/qvisten')
 gui_checkboxes = _Icons(_QSHOT_ROOT + r'\qshot\ui\icons_gui\checkBox')
 
@@ -166,17 +165,12 @@ class StatusIcons(_Icons):
 
 # ------------------------------------------------------------------------------
 
-balls = _sdict()
-for _color in ('blue', 'green', 'grey', 'greyDark', 'red', 'yellow'):
-	balls[_color] = ICONS + 'icons/ball/%s.png' % _color
-del(_color)
+filetype_jpg   = ICONS + 'fileicons/img_jpg_16.png'
+filetype_xml   = ICONS + 'fileicons/excel_csv__postcodeaddresslist.png'
 
-#filetype_jpg   = ICONS + 'fileicons/img_jpg_16.png'
-#filetype_xml   = ICONS + 'fileicons/excel_csv__postcodeaddresslist.png'
-
-#shotgun_logo  = ICONS + 'shotgun/shotgun_logo.png'
+shotgun_logo  = ICONS + 'shotgun/shotgun_logo.png'
 maya_logo     = ICONS + 'fileicons/maya_2011_16.png'
-#view_grouping = ICONS + 'icons/view/icon-attribute-grouping.png'
+view_grouping = ICONS + 'icons/view/icon-attribute-grouping.png'
 filetype_folder_open = ICONS + 'icons/folder_open_16.png' #!
 
 folder_open   = ICONS + 'icons/folder_open_16.png' #!

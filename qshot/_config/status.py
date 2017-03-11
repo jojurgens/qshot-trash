@@ -470,6 +470,8 @@ def get_status_name_icon_weight(status, imgsrc=False):
 	return statusobj.name, status_icon, statusobj.weight
 
 if __name__=='__main__':
+	task_status_w_extra_status  = get_statuses('Task', 'elias', 'render')
+
 	galsta = GalleryStatuses()
 	galsta['ign']
 	sta = get_statuses('Task','odd','projection')

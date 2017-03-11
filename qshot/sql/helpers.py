@@ -93,7 +93,7 @@ def execute(query_str, as_dict=True, scoped_session=False,
 
 	return result
 
-def replace_sessions(caller='', exception=None):
+def replace_sessions(caller='', print_=True):
 	if os.getenv('QSHOT_SQLITE'):
 		return
 	errorlogger = qshot.get_rollbar()
@@ -103,6 +103,9 @@ def replace_sessions(caller='', exception=None):
 	import events
 	#assert Base._SESSION[0] is session.SESSION
 	#assert events.EventLog._SESSION is session.EVENTLOG_SESSION
+	if print_:
+		print 'Replacing old sessions: %s' % session.SESSION
+
 	_sessions = [session.SESSION, session.EVENTLOG_SESSION]
 
 	try:
@@ -124,8 +127,10 @@ def replace_sessions(caller='', exception=None):
 	else:
 		Base._SESSION = [session.SESSION]
 	events.EventLog._SESSION = session.EVENTLOG_SESSION
-	print 'New session: %s - %s, %s' % (round(time.time()-tm, 3),
-	                                    session.SESSION, session.EVENTLOG_SESSION)
+
+	if print_:
+		print 'New session: %s - %s, %s' % (round(time.time()-tm, 3),
+	                                        session.SESSION, session.EVENTLOG_SESSION)
 
 	if qshot.HOSTNAME != 'knut': # jo@home
 		if exception:

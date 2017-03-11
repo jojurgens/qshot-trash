@@ -215,7 +215,7 @@ class SideBar(sidebar.SideBar):
 
 		self.clear_filters_button = QtGui.QPushButton('Clear Filters')
 		self.clear_filters_button.setStyleSheet(_BLUE_BUTTON_CSS)
-		self.clear_filters_button.clicked.connect(self.clearFilters)
+		self.clear_filters_button.clicked.connect(lambda *x:self.clearFilters())
 		self.clear_filters_button.hide()
 
 		cleaButtonLayout = QtGui.QVBoxLayout()
