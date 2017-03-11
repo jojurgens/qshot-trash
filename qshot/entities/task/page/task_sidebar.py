@@ -33,8 +33,11 @@ import qshot.gui.pages.sidebar as sidebar
 import qshot.entities.task.page.task_sidebar_box as taskbox
 import qshot.entities.task.page.task_sidebar_load as sb_load
 from qshot.entities.task.page import kUSERS, kPROJECTS
+
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
+import qshot._timing
+_timing = qshot._timing.MAIN_TIMING['taskSideBar']
 
 import os
 MYTASKS_ONLY = True

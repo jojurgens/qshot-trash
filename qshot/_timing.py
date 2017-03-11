@@ -10,7 +10,9 @@ OPTIONS = {
     'time_qgrid_build_rows':      False,
     'time_task_summary_delegate': False,
     'time_qgrid_delegates':       False,
-    'filmstrip_timing':           False
+    'filmstrip_timing':           False,
+
+    'time_task_sidebar':          True ,
 }
 
 MAIN_TIMING = {
@@ -28,6 +30,12 @@ MAIN_TIMING = {
         'print': False
     },
     'cells': {},
+
+    'taskSideBar': {
+        #'load': {'all': [0,0], 'load':[0,0]},
+        #'query': {'all': [0,0], 'load':[0,0]},
+        #'load_total': {'all': [0,0], 'load':[0,0]},
+    },
 
     'qgrid.data.setData': [0,0],
     'qgrid.data': {
@@ -300,11 +308,12 @@ def printTiming2016(app, do_print=True):
 ##
 ##	print '\nTIMING_DELEGATES:'
 	result = {}
-	TIMING_DELEGATES = qshot.loggers.TIMING_DELEGATES.copy()
-	[TIMING_DELEGATES.pop(k) for k in ('HtmlDelegate_timing','filmstrip',
-	                                  'filmstrip2','filmstrip_pixmaps',
-	                                  'filmstrip_timing')]
-	timing_base = TIMING_DELEGATES.pop('delegates').copy()
+	if OPTIONS['time_qgrid_delegates'] or OPTIONS['time_task_summary_delegate']:
+		TIMING_DELEGATES = qshot.loggers.TIMING_DELEGATES.copy()
+		[TIMING_DELEGATES.pop(k) for k in ('HtmlDelegate_timing','filmstrip',
+			                              'filmstrip2','filmstrip_pixmaps',
+			                              'filmstrip_timing')]
+		timing_base = TIMING_DELEGATES.pop('delegates').copy()
 	#pprint.pprint(TIMING_DELEGATES)
 
 ##	#---------------------------------------------------------------------------
@@ -317,19 +326,30 @@ def printTiming2016(app, do_print=True):
 ##		#k = k.split('.')[-1][:-2]
 ##		time_per_cell[k] = v
 ##	_print_table('CELLS', time_per_cell)
-	qgrid_data = qshot.loggers.MAIN_TIMING['qgrid.data']
-	result['qgrid_data'] = _print_table('qgrid.data', qgrid_data, do_print=do_print)
+	if OPTIONS['time_qgrid_build_rows']:
+		qgrid_data = qshot.loggers.MAIN_TIMING['qgrid.data']
+		result['qgrid_data'] = _print_table('qgrid.data', qgrid_data, do_print=do_print)
 ##	_print_table('qgrid.data all cells init', qshot.loggers.MAIN_TIMING['qgrid.data']['all cells init'])
 ##
 ##	pprint.pprint(cellTimes)
 	#---------------------------------------------------------------------------
-	colors = timing_base.pop('getColors')
-	result['delegates_colors'] = _print_table('delegates colors', colors, do_print=do_print)
-	result['delegates_timing'] = _print_table('delegates timing', timing_base, do_print=do_print)
-	#_print_table('vanilla colors, per column', timing_base['getColorPissPerColumn'])
-	result['task_summary'] = _print_table('task_summary colors', TIMING_DELEGATES['task_summary'],
-	                                      show_calls=False, do_print=do_print)
+
+	if OPTIONS['time_qgrid_delegates'] or OPTIONS['time_task_summary_delegate']:
+		colors = timing_base.pop('getColors')
+		if OPTIONS['time_qgrid_delegates']:
+			result['delegates_colors'] = _print_table('delegates colors', colors, do_print=do_print)
+			result['delegates_timing'] = _print_table('delegates timing', timing_base, do_print=do_print)
+		#_print_table('vanilla colors, per column', timing_base['getColorPissPerColumn'])
+		if OPTIONS['time_task_summary_delegate']:
+			result['task_summary'] = _print_table('task_summary colors', TIMING_DELEGATES['task_summary'],
+			                                      show_calls=False, do_print=do_print)
+
+	if OPTIONS['time_task_sidebar']:
+		result['task_sidebar'] = _print_table('task_sidebar', MAIN_TIMING['taskSideBar'],
+		                                      show_calls=True, do_print=do_print)
+
 	return result
+
 
 def _print_cell_setdata(app):
 	print 'Cell.setCellData(eager=%s)' % EAGER
@@ -385,7 +405,7 @@ def _print_table(label, data, show_calls=True, minimum=0.049, do_print=True):
 			if timed > minimum:
 				avg = ''
 				if show_calls and timed and calls:
-					avg = round((timed*1000) / float(calls),4)
+					avg = round((timed) / float(calls),4)
 				table.add_row([colname, round(timed,3), calls, avg])
 				table_has_rows = True
 			else:
@@ -395,7 +415,7 @@ def _print_table(label, data, show_calls=True, minimum=0.049, do_print=True):
 		print '=' * 100
 		print '\n' + label
 		print table
-		#if skip:
+		#if  skip:
 		#	print 'Skipped %i entries with value below %s' % (skip, minimum)
 	return table
 	#---------------------------------------------------------------------------

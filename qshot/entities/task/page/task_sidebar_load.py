@@ -1,9 +1,12 @@
-import os, pprint
+import os, pprint, time
 import qshot
 import qshot.api as api
 import qshot.sql.model as m
 from qshot.entities.task.page import kUSERS, kPROJECTS, HIDE_STEPS, NOT_WORK_STATUSES
 PROJECTCACHE = api.cache.ProjectCache()
+
+import qshot._timing
+_timing = qshot._timing.MAIN_TIMING['taskSideBar']
 
 def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
 	SELF._debug('');
@@ -55,6 +58,8 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
 	 'query_name': 'q::task.sidebar.BuildBoxQuery (UserBox)',
 	 'text_search': u''}
 	"""
+	tm = time.time()
+	tm_total = time.time()
 
 	what = SELF.what
 	taskSidebarGuiValues = taskSidebarGuiValues.copy()
@@ -106,6 +111,7 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
 
 	entitylist = query_result.execute(map_to_entity=False)
 	result = SELF._cleanup_results(entitylist)
+	_add_timing('query '+SELF.what, tm)
 
 	if qshot.USERNAME in ('jo','joju'):
 		import pprint
@@ -118,7 +124,11 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
 	return result
 
 
-
+def _add_timing(key, tm):
+	if key not in _timing:
+		_timing[key] = [0,0]
+	_timing[key][0] += 1
+	_timing[key][1] += time.time()-tm
 
 def restrict_to_active_projects():
 	projects = [p['code'] for p in PROJECTCACHE.get_active_projects_with_tasks()]
