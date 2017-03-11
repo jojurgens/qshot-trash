@@ -82,32 +82,6 @@ look = sdict(**{
         'viewBackground': 47,# QTreeView, the part with no rows
         'viewButtonText': (222,1,1),# not in use
 
-        'gridDEPRE': {
-            # colors must be tuples or string - if it's just a single int, Qt named colors will be used
-            'gridLines':   (_WINDOW-8,_WINDOW-8,_WINDOW-8),
-	        'rowLight':    (_WINDOW,  _WINDOW,  _WINDOW),
-	        'rowDark':     (_WINDOW-5,_WINDOW-5,_WINDOW-5),
-
-            'text':        (_COLORS['text'], _COLORS['text'], _COLORS['text']),
-	        'rowSelected': (1,1,1),
-	        'rowSelectedBlue': (1,1,1),
-	        'rowHover':    (36,50,87),
-	        'hoverCells':  (62,76,52),
-
-            #'groupRowBackground': (35,40,45),
-            'groupRowBackground': (33,33,33),
-            'groupRowLine': (72,100,178), #(110,192,255),
-
-            'note:rowLight': (255,251,209),
-            'note:rowDark':  (218,234,254),
-
-            'light:rowHover': (255,251,209),
-            'light:rowSelected': (218,234,254),
-
-            # This is set by the interactive color editor gui, to force updating the delegates' cached colors:
-            'colors_updated_by_gui': False,
-	    },
-
         'accordion':{
             'show_border':     _NOISY,
             'border_color':    11,
@@ -259,38 +233,6 @@ look = sdict(**{
                  }"""][_no_chrome_combo]
     },
 })
-if DARKEST:
-		look['colors']['gridDEPRE'].update({
-		# colors must be tuples or string - if it's just a single int, Qt named colors will be used
-##		'gridLines':   _COLORS['gridRowLines'],
-##		'rowLight':    _COLORS['gridRowLight'],
-##		'rowDark':     _COLORS['gridRowDark'],
-		'text':        (_COLORS['text'], _COLORS['text'], _COLORS['text']),
-		'rowSelected': (1,1,1),
-		'rowSelectedBlue': (1,1,1),
-		'rowHover':    (36,50,87),
-		'hoverCells':  (62,76,52),
-
-		'light:rowHover': (255,251,209),
-		'light:rowSelected': (218,234,254),
-
-		# This is set by the interactive color editor gui, to force updating the delegates' cached colors:
-		'colors_updated_by_gui': False,
-		})
-
-PRETTY_BLUE = 4
-if PRETTY_BLUE==1:
-	look['colors']['gridDEPRE']['rowSelected'] = (68,121,186)
-elif PRETTY_BLUE==2:
-	look['colors']['gridDEPRE']['rowSelected'] = (76,128,191)
-elif PRETTY_BLUE==3:
-	look['colors']['gridDEPRE']['rowSelected'] = '#39669d'# rgb(57,102,157)
-elif PRETTY_BLUE==4:
-	look['colors']['gridDEPRE']['rowSelected'] = '#394a68'# (52,74,104) # steven's color
-elif PRETTY_BLUE==25:
-	look['colors']['gridDEPRE']['rowSelected'] = '#395984' # middle between 3 and 4
-elif PRETTY_BLUE==5:
-	look['colors']['gridDEPRE']['rowSelected'] = '#376196' # middle between 3 and 4
 
 
 def _copy_look_dict():

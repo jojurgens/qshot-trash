@@ -443,7 +443,7 @@ def get_status_color(status, projectname=''):
 	elif status in STATUS_WORKING:
 		color = c['ip']
 	else:
-		color = _scheme.look['colors']['text']
+		color = colors._COLORS['text']
 	if isinstance(color, (int,long)):
 		color = color,color,color
 	return color

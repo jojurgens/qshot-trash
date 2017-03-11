@@ -10,14 +10,22 @@ _COLORS = {
     'text': 220
 }
 
+_blueHighlight = {0: '#394a68', # default
+                  1: (68,121,186),
+                  2: (76,128,191),
+                  3: '#39669d', # rgb(57,102,157)
+                  4: '#394a68', # (52,74,104) # steven's color
+                  5: '#395984', # middle between 3 and 4
+                  6: '#376196'} # middle between 3 and 4
+
 grid = sdict(**{
     # colors must be tuples or string - if it's just a single int, Qt named colors will be used
-    'gridLines':   _WINDOW-8,
-    'rowLight':    _WINDOW,
-    'rowDark':     _WINDOW-5,
+    'gridLines':   _WINDOW-20,
+    'rowLight':    _WINDOW-10,
+    'rowDark':     _WINDOW-15,
 
     'text':        _COLORS['text'],
-    'rowSelected': '#394a68',
+    'rowSelected': _blueHighlight[0],
     'rowHover':    (36,50,87),
     'hoverCells':  (62,76,52),
 

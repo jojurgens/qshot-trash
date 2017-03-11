@@ -1,15 +1,7 @@
-<<<<<<< HEAD
 3.0-beta22
 3.0-beta22
 doc:3.0-beta17x
 released:2016-11-07
-
-=======
-2.6.8-beta
-2.6.8-beta
-doc:2.6
-released:2016-02-01
->>>>>>> 2_3_3
 
 ==================================================
 
@@ -117,11 +109,11 @@ released:2016-02-01
 * gui header: Deprecate SOLAN_KNUTSEN_HEADERCOLOR, setup_fullscreen_button()
 * grid inject - if not highlight: self.model().layoutChanged.emit()
 * Solan 3 task steps
-* command_delegator: Takes `tm` argument for printing; 
+* command_delegator: Takes `tm` argument for printing;
                      optional `highlight`=false when injecting
 * Note email - lazy init userlist for completer
 * api UserCache query takes extra_columns argument (email etc)
-* Knarken 
+* Knarken
   ShotData filter box (hack)
   take page: filter by sequence id
 * Enabled Paste Set on Solan ShotForm
@@ -139,7 +131,7 @@ released:2016-02-01
 3.0-beta18
 ------------------------------
 3.0 beta 16 b-h
-* Tripletex: 
+* Tripletex:
   New tripletex_import3.py
   Update IPython script for new TruckerTexer
   Bruker verdiene i sec_per_day
@@ -147,7 +139,7 @@ released:2016-02-01
   Added _get_shots()
   Moved/renamed _add_batch_entry()
   Renamed total_hours to total_task_hours/total_user_hours
-  Added apps.schedule.tools - Shitty export csv/excel of seq tasks, 
+  Added apps.schedule.tools - Shitty export csv/excel of seq tasks,
                               added shot_tasks/asset_tasks() methods
     Tripletex dump CSV, TaskList.shot_tasks(), asset_tasks()
   days_adjust, cleaning
@@ -155,14 +147,14 @@ released:2016-02-01
   anim bid days/sec per day
 * TRIPLETEX set_default_remaining_days()
 * TRIPLETEX: Cleaning, fixing seqs
-QLoad beta 4 
+QLoad beta 4
   Fixing register db
   tooltip setter (ProjectFile thumbnail tooltip)
   Show warning when pub file is newer
   lib.is_loaded_in_hostapp(), is_referenced_in_hostapp(), reference_is_loaded()
     takes whole ProjectFile entity, checks both dev and pub. Moved to lib.py
   Moved load methods to load.py
-  added paths.py - moved get_projectfiles2(), get_default_paths(), 
+  added paths.py - moved get_projectfiles2(), get_default_paths(),
                    get_default_paths(), size_pretty(), setExplorerWidgetPath()
 * NEW 3.0_stable branch - PUBLISH 3.0-beta16g
   Reference commands (load/unload/remove)
