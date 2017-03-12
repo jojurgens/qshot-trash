@@ -80,6 +80,12 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
 		qq_group_by = m.Task.usernames
 
 	elif what in (kPROJECTS, 'project'):
+		# If showing users tasks only, simply show whatever is assigned to her.
+		# When showing all tasks, restrict to currently active projects
+		if taskSidebarGuiValues['default_projects']\
+		   and not taskSidebarGuiValues['my_tasks']:
+			filters['conditions']['conditions'].append(
+			    ['projectname','is', restrict_to_active_projects()])
 		columns = [m.func.count(m.Task.projectname), m.Task.projectname]
 		qq_group_by = m.Task.projectname
 
@@ -131,7 +137,7 @@ def _add_timing(key, tm):
 	_timing[key][1] += time.time()-tm
 
 def restrict_to_active_projects():
-	projects = [p['code'] for p in PROJECTCACHE.get_active_projects_with_tasks()]
+	return [p['code'] for p in PROJECTCACHE.get_active_projects_with_tasks()]
 
 
 def getGuiValues(SELF, caller):
@@ -142,7 +148,7 @@ def getGuiValues(SELF, caller):
 
 	if caller not in ('hasFilters', '_fillBoxesAfterBuild', 'taskSideBar.filtersChanged',
                       'BuildBoxQuery_get_filters', 'load/EntityPage.getPageFilters'):
-		print Exception('SideBar__get_gui_values - unknown caller')
+		print ("SideBar__get_gui_values - unknown caller: '%s'" % caller)
 
 	users      = SELF.boxes[kUSERS].getBoxSelected_text()
 	status     = SELF.boxes['status2'].getBoxSelected_text()
