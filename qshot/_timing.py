@@ -4,15 +4,16 @@ import pprint
 
 
 OPTIONS = {
-    'time_entity_grid_load':      False,
-    'print_entity_grid_load':     False,
+    'time_entity_grid_load':      True,
+    'print_entity_grid_load':     True,
+    'time_task_sidebar':          True ,
 
-    'time_qgrid_build_rows':      False,
+    'qgrid.data':                 True,
+
     'time_task_summary_delegate': False,
     'time_qgrid_delegates':       False,
     'filmstrip_timing':           False,
 
-    'time_task_sidebar':          True ,
 }
 
 MAIN_TIMING = {
@@ -326,7 +327,7 @@ def printTiming2016(app, do_print=True):
 ##		#k = k.split('.')[-1][:-2]
 ##		time_per_cell[k] = v
 ##	_print_table('CELLS', time_per_cell)
-	if OPTIONS['time_qgrid_build_rows']:
+	if OPTIONS['qgrid.data']:
 		qgrid_data = qshot.loggers.MAIN_TIMING['qgrid.data']
 		result['qgrid_data'] = _print_table('qgrid.data', qgrid_data, do_print=do_print)
 ##	_print_table('qgrid.data all cells init', qshot.loggers.MAIN_TIMING['qgrid.data']['all cells init'])

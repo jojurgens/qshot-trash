@@ -16,7 +16,7 @@ import qshot.loggers as loggers
 from qshot.loggers import get_logname, register_logger
 import qshot._timing
 
-if qshot._timing.OPTIONS['time_qgrid_build_rows']:
+if qshot._timing.OPTIONS['qgrid.data']:
 	_TIMING = qshot._timing.MAIN_TIMING['qgrid.data']
 else:
 	_TIMING = None
@@ -124,10 +124,10 @@ class Row(DictMixin):
 				         sourceData = c['sourceData'],
 				         controller = c['controller'])
 		self[c['key']] = cell
-##		if _TIMING:
-##			_TIMING['replacePlaceHolderCell'][0] += 1
-##			_TIMING['replacePlaceHolderCell'][1] += time.time()-tm
-##			if _TIMING['replacePlaceHolderCell'][0] % 100 == 0:
+		if _TIMING:
+			_TIMING['replacePlaceHolderCell'][0] += 1
+			_TIMING['replacePlaceHolderCell'][1] += time.time()-tm
+##			if _TIMING['replacePlaceHolderCell'][0] % 1000 == 0:
 ##				print 'replacePlaceHolderCell: %s/%s, %i/%s' % (_TIMING['replacePlaceHolderCell'][0],
 ##				                                                round(_TIMING['replacePlaceHolderCell'][1], 4),
 ##				                                                _TIMING['replacePlaceHolderCell calls'][0],
@@ -425,20 +425,21 @@ class DisplayData(QtCore.QObject):
 		super(DisplayData, self).__init__(None)
 		if _TIMING:
 			self._timing = _TIMING
-			self._timing.update({
-				'Row init': [0,0],
-				'init Cell': [0,0],
-				'Data.setRowData TUPLE': [-1,0],
-				'Data.setRowData TUPLE 2': [-1,0],
-				'Data.setRowData': [0,0],
-				'Data.setRowData STUPID': [-1,0],
-				'row lazy cell count': [0, 0],
-				'initial cellCount': [0,0],
-				'delayed cellCount': [0,0],
-				'row total': [0,0],
-				'setCellData': [0,0],
-				'replacePlaceHolderCell': [0,0],
-			})
+			# reset timing. Bad idea - the filter box grids override the main grids
+			##self._timing.update({
+			##	'Row init': [0,0],
+			##	'init Cell': [0,0],
+			##	'Data.setRowData TUPLE': [-1,0],
+			##	'Data.setRowData TUPLE 2': [-1,0],
+			##	'Data.setRowData': [0,0],
+			##	'Data.setRowData STUPID': [-1,0],
+			##	'row lazy cell count': [0, 0],
+			##	'initial cellCount': [0,0],
+			##	'delayed cellCount': [0,0],
+			##	'row total': [0,0],
+			##	'setCellData': [0,0],
+			##	'replacePlaceHolderCell': [0,0],
+			##})
 		self.DICT = self.__dict__
 		self.controller = controller
 		self.requestRefreshCallback = requestRefreshCallback
@@ -571,15 +572,15 @@ class DisplayData(QtCore.QObject):
 		if _TIMING:
 			TM = tm = time.time()
 		row = Row(row, self.columns)
-		#_TIMING['Row init'][1] += time.time()-tm
-		#_TIMING['Row init'][0] += 1
+		_TIMING['Row init'][1] += time.time()-tm
+		_TIMING['Row init'][0] += 1
 
-##		FASTER_SET_SHIT = {'rowSourceData': rowdata,
-##				           'requestRefreshCallback': self.requestRefreshCallback,
-##				           'gridConfig': self.gridConfig,
-##				           'sourceData':  self.sourceData,
-##				           'controller': self.controller
-##				           }
+		FASTER_SET_SHIT = {'rowSourceData': rowdata,
+				           'requestRefreshCallback': self.requestRefreshCallback,
+				           'gridConfig': self.gridConfig,
+				           'sourceData':  self.sourceData,
+				           'controller': self.controller
+				           }
 
 		if _TIMING:
 			tm = time.time()
@@ -604,22 +605,18 @@ class DisplayData(QtCore.QObject):
 						            }
 			row.LAZY.append(row._lazyColumns[cn])
 
-##			if _TIMING:
-##				_TIMING['Data.setRowData'][0] += 1
-##				#_TIMING['Data.setRowData'][1] += time.time()-tm
-##
-##
-##				#tmtup = time.time()
-##				#row._lazyColumnsTuple = (cellClass, i, cn, rowdata, columnConfig,
-##				#			             columnConfig, self.requestRefreshCallback,
-##				#			             self.gridConfig, self.sourceData, self.controller)
-##				#_TIMING['Data.setRowData TUPLE'][1] += time.time()-tmtup
-##		#
-##				#tmtup = time.time()
-##				#row._lazyColumnsTuple = (cellClass, i, cn, columnConfig, FASTER_SET_SHIT)
-##				#_TIMING['Data.setRowData TUPLE 2'][1] += time.time()-tmtup
-##				#self.TUPLETIME = '%s/%s' % (_TIMING['Data.setRowData TUPLE'][1],
-##				#                            _TIMING['Data.setRowData TUPLE 2'][1])
+			#test tuples
+			tmtup = time.time()
+			row._lazyColumnsTuple = (cellClass, i, cn, rowdata, columnConfig,
+		                             columnConfig, self.requestRefreshCallback,
+		                             self.gridConfig, self.sourceData, self.controller)
+			_TIMING['Data.setRowData TUPLE'][1] += time.time()-tmtup
+
+			tmtup = time.time()
+			row._lazyColumnsTuple2 = (columnConfig, rowdata)
+			_TIMING['Data.setRowData TUPLE 2'][1] += time.time()-tmtup
+			##self.TUPLETIME = '%s/%s' % (_TIMING['Data.setRowData TUPLE'][1],
+			##                            _TIMING['Data.setRowData TUPLE 2'][1])
 
 		if _TIMING:
 			_TIMING['Data.setRowData'][0] += 1
@@ -628,8 +625,8 @@ class DisplayData(QtCore.QObject):
 			self.ROW_TIME += time.time()-TM
 			_TIMING['row total'][0] += 1
 			_TIMING['row total'][1] += time.time()-TM
-
 		return row
+
 # Some old bugtest. Cant remember ever having seen this error
 ##		tm = time.time()
 ##		if isinstance(rowdata, dict):
