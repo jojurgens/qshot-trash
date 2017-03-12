@@ -8,7 +8,6 @@ import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 
-
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
 import qshot.sql.model as m
@@ -31,13 +30,11 @@ import qshot.loggers as loggers
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
+SHOW_DEBUG_WIDGETS = True
 
 
 # Loading functions moved to separate module for the time being
 import qshot.entities.task.page.task_sidebar_load as sb_load
-##def getSidebarFilters(*args, **kwargs):
-##	reload(sb_load)
-##	return sb_load.getSidebarFilters(*args, **kwargs)
 
 
 def __box_baseClass(): pass
@@ -84,7 +81,6 @@ class TaskFilterBox(QtGui.QFrame):
 	            'colorOverrides2019': _colorOverrides2019,
 		    },{
 		        'code': 'code',
-		        'width': 160,
 		        'hidden': True
 		    },{
 		        'code': 'name',
@@ -94,13 +90,12 @@ class TaskFilterBox(QtGui.QFrame):
 		    },{
 		        'code': 'weight',
 		        'datatype': 'int',
-		        'width': 22,
 		        'hidden': True
 		    }]
 
 
 	def __init__(self, parent, what, lazy=False, height=None, _debug_printing=False,
-	             values=None, show_count=False, ):
+	             values=None, show_count=False):
 		super(TaskFilterBox, self).__init__(parent)
 		self._debug2('')
 
@@ -123,6 +118,7 @@ class TaskFilterBox(QtGui.QFrame):
 		if not lazy:
 			self.build()
 
+
 	def build(self):
 		self._debug2('')
 		self.mainLayout = QtGui.QVBoxLayout(self)
@@ -135,7 +131,7 @@ class TaskFilterBox(QtGui.QFrame):
 		                       columnConfig = self._columns,
 		                       showGridLines = False,
 		                       prettyBlue = True,
-		                       alternatingRowColors = False)
+		                       alternatingRowColors = True)
 		self.boxGridController = self.grid # use silly name while refactoring
 		self.grid.VIEW.header().hide()
 		self.grid.VIEW.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
@@ -179,7 +175,7 @@ class TaskFilterBox(QtGui.QFrame):
 		"""If any rows are currently selected, make sure that they're still shown
 		after applying filters, even if no matches"""
 		self._debug('')
-		current_selection = self.get_selected()
+		current_selection = self.getBoxSelected()
 		self.gui_values = taskSidebarGuiValues.copy()
 
 ##		if len(current_selection)>2:
@@ -219,6 +215,9 @@ class TaskFilterBox(QtGui.QFrame):
 			ids = self.previous_selection_by_id.keys()
 			self.boxGridController.viewManager.selectRowsById(ids)
 			QtGui.QApplication.processEvents()
+		if blockSignals:
+			self.grid.vm.blockSignals(False)
+
 ##			self.select_rows(self.previous_selection_by_id) # infinite task loop here?
 
 
@@ -316,7 +315,7 @@ class TaskFilterBox(QtGui.QFrame):
 			grid_height = self._maximumHeight
 
 		self.hide()
-		extra_height = 20
+		extra_height = 20 if self._SHOW_DEBUG_WIDGETS else 0
 		if rowCunt == 2: extra_height += 12
 		if rowCunt == 3: extra_height += 5
 		if rowCunt == 4: extra_height += 10
@@ -375,21 +374,12 @@ class ShowWhatBoxes(QtGui.QFrame):
 		self.show_my_tasks.clicked[bool].connect(self.on_toggle_show_my_tasks)
 		self.show_my_tasks.clicked.connect(self.set_highlights)
 
-##		self.clear_filters_button = QtGui.QPushButton('Clear Filters')
-##		self.clear_filters_button.setStyleSheet(_BLUE_BUTTON_CSS)
-##		self.clear_filters_button.setEnabled(False)
-##		#self.clear_filters_button.clicked.connect(self.clearFilters)
-##		#self.clear_filters_button.hide()
-
-
 		layout = QtGui.QVBoxLayout()
 		layout.setSpacing(10)
 		self.setLayout(layout)
 
-		#layout.addWidget(self.label)
 		layout.addLayout(hbox)
 		layout.addWidget(self.show_my_tasks)
-		#layout.addWidget(self.clear_filters_button)
 		self.set_highlights()
 
 
@@ -436,6 +426,7 @@ class ShowWhatBoxes(QtGui.QFrame):
 			self.FILTERS_CHANGED('show_my_tasks',
 			                     resize_boxes_after_load=True)
 
+
 	def set_highlights(self, *x):
 		self._debug('')
 		default_color = QtGui.QColor(200,200,200)
@@ -474,14 +465,14 @@ class StatusBox(TaskFilterBox):
 		self.mainLayout.addWidget(self.work_only)
 
 
-	def _loadGrid(self):
+	def _loadGrid(self, blockSignals=False):
 		# sort status by weight
 		self._debug('')
 		self.records = sorted(self.records, key=lambda x: x['weight'])
 		for rec in self.records:
 			rec['code'] = 'SORTHACK:%02d-%s' % (rec['weight'], rec['code'])
 
-		super(StatusBox, self)._loadGrid()
+		super(StatusBox, self)._loadGrid(blockSignals)
 
 class UserBox(TaskFilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('taskbox.UserBox')
@@ -797,5 +788,6 @@ class BuildBoxQuery(object):
 	    })
 
 
-
-def __misc(): pass
+if __name__=='__main__':
+	import qshot.entities.task.page.task_sidebar as sb
+	sb._demo()

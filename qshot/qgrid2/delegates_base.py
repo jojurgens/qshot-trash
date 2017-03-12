@@ -775,7 +775,7 @@ class BaseDelegate(GridDelegate):
 ##			TIMING['getColors']['ASSTOOL_TEST'][1] += time.time()-tm1
 ##			TIMING['getColors']['ASSTOOL_TEST'][0] += 1
 
-
+		#print backgroundColor.rgb
 		return fontColor, backgroundColor.qbrush
 
 

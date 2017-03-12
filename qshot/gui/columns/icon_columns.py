@@ -91,7 +91,7 @@ class StatusColumn(IconColumn):
 			return self._empty
 
 		statuses = qshot.config_tasks.get_statuses(rowDataX['entity_type'],
-		                                           rowDataX['projectname'])
+				                                   rowDataX['projectname'])
 		status = [st for st in statuses if st.code==status_code]
 		if not status:
 			entry = {
@@ -116,7 +116,7 @@ class StatusColumn(IconColumn):
 
 class TaskLinkColumn(IconColumn):
 	#"""Ugly hack to show name of asset/shot in Link column"""
-    #
+	#
 	#	            {'cellClass':task_cell.TaskLinkCell,
 	#	             'cellDelegateClass': qgrid_entities.IconTextDelegate
 	#	             }),
@@ -278,7 +278,7 @@ class ImageDelegate(qgrid_delegates.BaseDelegate):
 
 		# Aligned top/middle
 		left = ((option.rect.width() - pixmap.rect().width())
-		        / 2 + option.rect.x() + self.columnSingle.get('offsetLeft', 3))
+				/ 2 + option.rect.x() + self.columnSingle.get('offsetLeft', 3))
 		top = option.rect.y() + self.columnSingle.get('offsetTop', 3)
 		painter.drawPixmap(left, top, pixmap)
 		if DELEGATE_TIMING:
@@ -327,7 +327,7 @@ class IconTextDelegate(qgrid_delegates.BaseDelegate):
 
 		if cellDataX.get('pixmap'):
 			painter.drawPixmap((option.rect.left() + 2),
-			                   option.rect.y()+2, cell['pixmap'])
+						       option.rect.y()+2, cell['pixmap'])
 
 		if rowDataX.get('entity_type')=='Note'\
 		   and rowDataX.get('closed'):
@@ -343,37 +343,37 @@ class IconTextDelegate(qgrid_delegates.BaseDelegate):
 		if colConfigX.code=='project_entity':
 			d = rowDataX
 			painter.drawText(r.x() + 22,
-			                 r.y() + 2,
-			                 r.width() - 6,
-			                 r.height() - 2,
-			                 Qt.AlignLeft | Qt.AlignTop,
-			                 d['link_code'] or '')
+						     r.y() + 2,
+						     r.width() - 6,
+						     r.height() - 2,
+						     Qt.AlignLeft | Qt.AlignTop,
+						     d['link_code'] or '')
 			fontColor = QtGui.QColor(155,155,155)
 			painter.setPen(fontColor.toRgb())
 			painter.drawText(r.x() + 2,
-			                 r.y() + 22,
-			                 r.width() - 6,
-			                 r.height() - 2,
-			                 Qt.AlignLeft | Qt.AlignTop,
-			                 '(%s)' % d['projectname'])
+						     r.y() + 22,
+						     r.width() - 6,
+						     r.height() - 2,
+						     Qt.AlignLeft | Qt.AlignTop,
+						     '(%s)' % d['projectname'])
 		else:
 			if r.height()<30 and cell['_columnConfig']['code'] in ('start_date','due_date'):
 				# cheap hack - dont draw both lines pof text when row height is < 30
 				value = value.split('\n')[0]
 			if r.width() > 49:#hack
 				painter.drawText(r.x() + 22,
-					             r.y() + 2,
-					             r.width() - 6,
-					             r.height() - 2,
-					             Qt.AlignLeft | Qt.AlignTop,
-					             value)
+								 r.y() + 2,
+								 r.width() - 6,
+								 r.height() - 2,
+								 Qt.AlignLeft | Qt.AlignTop,
+								 value)
 			elif r.height() > 30 and r.width() > 30:
 				painter.drawText(r.x() + 2,
-					             r.y() + 20,
-					             r.width() - 6,
-					             r.height() - 2,
-					             Qt.AlignLeft | Qt.AlignTop,
-					             value)
+								 r.y() + 20,
+								 r.width() - 6,
+								 r.height() - 2,
+								 Qt.AlignLeft | Qt.AlignTop,
+								 value)
 		painter.restore()
 		self.drawGrid(painter, option, index)
 
@@ -386,14 +386,14 @@ class VersionMasterDelegate(qgrid_delegates.CheckBoxDelegate):
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 
 		step = (rowDataX['step'] \
-		        if rowDataX['master'] else 'none')
+				if rowDataX['master'] else 'none')
 		if step not in self._icons:
 			self._icons[step] = self._get_master_icon(step)
 		cellDataX['display'] = self._icons[step]
 
 		# DONT Call CheckboxDelegate.paint, call that class' parent's paint method
 		qgrid_delegates.ImageDelegate.paint(self, painter, option, index,
-		                                          self._icons[step] )
+				                            self._icons[step] )
 
 
 	def _get_master_icon(self, step):
@@ -416,11 +416,11 @@ class ProjectDelegate(qgrid_delegates.BaseDelegate):
 		'''Paints an icon on the left``'''
 		r = option.rect
 		painter.drawText(r.x() + 22,
-	                     r.y() + 2,
-	                     r.width() - 6,
-	                     r.height() - 2,
-	                     Qt.AlignLeft | Qt.AlignTop,
-	                     'ProjectDelegate')
+				         r.y() + 2,
+				         r.width() - 6,
+				         r.height() - 2,
+				         Qt.AlignLeft | Qt.AlignTop,
+				         'ProjectDelegate')
 
 
 		item, cell = self.getData(index)
@@ -432,24 +432,24 @@ class ProjectDelegate(qgrid_delegates.BaseDelegate):
 
 		if cell.get('pixmap'):
 			painter.drawPixmap((option.rect.left() + 2),
-			                   option.rect.y()+2, cell['pixmap'])
+						       option.rect.y()+2, cell['pixmap'])
 
 		painter.setPen(self.cachedColors('fontColor'))
 
 		if r.width() > 50:
 			painter.drawText(r.x() + 22,
-				             r.y() + 2,
-				             r.width() - 6,
-				             r.height() - 2,
-				             Qt.AlignLeft | Qt.AlignTop,
-				             cell['value_display'])
+						     r.y() + 2,
+						     r.width() - 6,
+						     r.height() - 2,
+						     Qt.AlignLeft | Qt.AlignTop,
+						     cell['value_display'])
 		elif r.height() > 30 and r.width() > 30:
 			painter.drawText(r.x() + 2,
-				             r.y() + 20,
-				             r.width() - 6,
-				             r.height() - 2,
-				             Qt.AlignLeft | Qt.AlignTop,
-				             cell['value_display'])
+						     r.y() + 20,
+						     r.width() - 6,
+						     r.height() - 2,
+						     Qt.AlignLeft | Qt.AlignTop,
+						     cell['value_display'])
 		painter.restore()
 		self.drawGrid(painter, option, index)
 
@@ -508,25 +508,25 @@ class CurrentStepDelegate(qgrid_delegates.BaseDelegate):
 			if w > 30:
 				painter.drawPixmap(x+3, y+2, cellDataX['pixmap'])
 				painter.drawText(x + 20,
-					             y + 2,
-					             w - 6,
-					             h - 2,
-					             Qt.AlignLeft | Qt.AlignTop,
-					             cellDataX['display'])
+								 y + 2,
+								 w - 6,
+								 h - 2,
+								 Qt.AlignLeft | Qt.AlignTop,
+								 cellDataX['display'])
 			elif DRAW_CENTERED:
 				# narrow column; draw icon centered
 				painter.drawPixmap((w - cell['pixmap'].rect().width()) / 2 + x,
-					               y + 3,
-					               cellDataX['pixmap'])
+								   y + 3,
+								   cellDataX['pixmap'])
 			else:
 				painter.drawPixmap(x+2, y+2, cellDataX['pixmap'])
 		else:
 			painter.drawText(x + 2,
-				             y + 2,
-				             w - 6,
-				             h - 2,
-				             Qt.AlignLeft | Qt.AlignTop,
-				             cellDataX['display'])
+						     y + 2,
+						     w - 6,
+						     h - 2,
+						     Qt.AlignLeft | Qt.AlignTop,
+						     cellDataX['display'])
 		if statusIcon:
 			#painter.drawPixmap(x+56, y+2, statusIcon)
 			painter.drawPixmap(x+w-20, y+2, statusIcon)

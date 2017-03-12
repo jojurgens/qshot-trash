@@ -247,17 +247,17 @@ def setGroupingNEW(self, grouping2017, caller):
 
 	if grouping2017 == 'turnOffMotherFucker':
 		self.savedSettings._setGrouping2017(False)
-		self.model().setGrouping(None)
+		self.MODEL.setGrouping(None)
 		self.gridView.setGroupingOff2(secretArgument=2383823)
 		self.updateView(self.sourceData(), emit_layout_changed=False)
 
-	elif not grouping2017 and self.model().GROUPING_2015: # huh
+	elif not grouping2017 and self.MODEL.GROUPING_2015: # huh
 		raise Exception('shitbag')
 
 	elif grouping2017:
 		grouping2017 = self.savedSettings._setGrouping2017(grouping2017, caller)
 		if grouping2017:
-			self.model().setGrouping(grouping2017, caller='')
+			self.MODEL.setGrouping(grouping2017, caller='')
 			self.gridView.setGrouping(grouping2017, secretArgument=2383823)
 			if self.savedSettings.autoCollapseGroups:
 				self.gridView.collapseAll()
@@ -416,7 +416,7 @@ def onExpandCollapse(self):
 	#for i, index in enumerate(self.getIndexes()):
 	#	if index.isValid():
 	#		print i, self.isExpanded(index)
-	indexes = self.model().persistentIndexList()
+	indexes = self.MODEL.persistentIndexList()
 	collapsedGroups = {}
 	for i, index in enumerate(indexes):
 		if index.isValid():

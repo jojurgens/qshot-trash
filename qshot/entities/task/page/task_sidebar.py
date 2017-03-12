@@ -65,6 +65,8 @@ _BLUE_BUTTON_CSS = """
 class _GuiMixin(object): # this ain't no implementish
 	"""Gui building related methods - just to make the main SideBar class cleaner"""
 
+
+
 class SideBar(sidebar.SideBar):
 	page_type = 'Task'
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Task)')
@@ -73,6 +75,7 @@ class SideBar(sidebar.SideBar):
 	def build(self):
 		super(SideBar, self).build()
 		self._fillBoxesAfterBuild()
+		qth.addWidgetToolTips(self)
 
 	def _fillBoxesAfterBuild(self):
 		#filters = self.get_filters('TaskSideBar.build')
@@ -86,7 +89,7 @@ class SideBar(sidebar.SideBar):
 				if k == 'dates':
 					coerce
 				if isinstance(box, taskbox.TaskFilterBox):
-					self._debug("call load on box '%s'" % k)
+					self._debug("call loadTaskBox on '%s'" % k)
 
 					# Load the box contents. Note that we're passing previously
 					# saved gui_values, not the result of self.get_gui_values(),
@@ -103,7 +106,6 @@ class SideBar(sidebar.SideBar):
 						self._showAccordionClearButton(k, True)
 
 					self._debug("finished load on box '%s'" % k)
-
 		else:
 			# 2016-12-task_sidebar
 			taskSidebarGuiValues = sb_load.getGuiValues(self, caller='_fillBoxesAfterBuild')
@@ -175,6 +177,9 @@ class SideBar(sidebar.SideBar):
 			self.accordion_widget.addItem(code, label, BOX, collapsed)
 
 		# signals
+		if hasattr(BOX, 'signal_reloadBox'):
+			BOX.signal_reloadBox.connect(lambda: self.reloadBox(code))
+
 		if isinstance(BOX, taskbox.TaskFilterBox)\
 		     or code=='date':
 			BOX.signal_boxfilters2_changed.connect(self.FILTERS_CHANGED)
@@ -203,7 +208,7 @@ class SideBar(sidebar.SideBar):
 
 
 	def _setupBoxSignals(self):
-		# nulls the original SideBar method, which normally adds
+		# Overrides the original SideBar method, which normally adds
 		# signal_box_changed_2015, accordion.clear_selection
 		pass
 
@@ -364,6 +369,10 @@ class SideBar(sidebar.SideBar):
 		print 'SideBar_loadFilterBoxes() -  %s sec:' % round(time.time()-tm, 3)
 
 
+	def reloadBox(self, code):
+		box = self.boxes[code]
+		taskSidebarGuiValues = sb_load.getGuiValues(self, 'reloadBox')
+		box.loadTaskBox(taskSidebarGuiValues, blockSignals=True)
 
 	# ==========================================================================
 	def __stuff(self): pass
@@ -429,17 +438,24 @@ class SideBar(sidebar.SideBar):
 			accordion.repaint()
 
 
-def _demo(sidebar_class, **kwargs):
+def _demo(sidebar_class=SideBar, **kwargs):
 	from qshot.qt.window import MainWindow
 	import qshot.gui.main_config
-	settings = qshot.gui.main_config.GuiConfig(None)
+	class App(object):
+		__id__ = ['foo','bar']
+		pass
+	app = App()
+	settings = qshot.gui.main_config.GuiConfig(None, APP=app)
 	from qshot.gui.widgets.searchField import SearchField
 
 	class Demo(MainWindow):
 		_app_id = ('x', 'y')
 		def __init__(self, parent):
 			super(Demo, self).__init__(parent)
-			self.resize(260, 900)
+
+		def resizeEvent(self, e):
+			print self.width(), self.height()
+			super(Demo, self).resizeEvent(e)
 
 		def setupUi(self, parent):
 			widget = QtGui.QWidget()
@@ -450,10 +466,10 @@ def _demo(sidebar_class, **kwargs):
 			                                     'config_global': settings,
 			                                     'page_type':'dkdkdkd'})
 			widget.setLayout(self.sidebar.mainLayout)
-			self.sidebar.mainLayout.insertWidget(0, QtGui.QPushButton(''))
+			self.sidebar.mainLayout.insertWidget(0, QtGui.QLabel(''))
 
 			self.sidebar.SEARCH_FIELD_UGLY_HACK = SearchField(self.sidebar)
-			self.sidebar.mainLayout.insertWidget(1, QtGui.QPushButton(''))
+			self.sidebar.mainLayout.insertWidget(1, QtGui.QLabel(''))
 
 			bookmark1 = QtGui.QPushButton('Bookmark 1')
 			bookmark2 = QtGui.QPushButton('Bookmark 1')
@@ -468,7 +484,7 @@ def _demo(sidebar_class, **kwargs):
 
 		def showEvent(self, event):
 			super(Demo, self).showEvent(event)
-			self.resize(260, 794)
+			self.resize(245, 1040)
 			self.move(22,22)
 
 		def set_bookmark(self, x):

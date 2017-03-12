@@ -25,8 +25,8 @@ if __name__=='__main__':
 	        {'a': 'Set',  'b': 'Car',      'c': 'In Progress'},
 	        {'a': 'Set',  'b': 'Boat',     'c': 'Final'}]
 	for i, row in enumerate(DATA):
-		row['SORT_FIELD'] = i
-		row['id'] = i
+		row['SORT_FIELD'] = '%03d' % i
+		row['id'] = str(i)
 
 	grid = Controller(None,
 		              lazy = False,
@@ -35,7 +35,7 @@ if __name__=='__main__':
 	                  #defaultGrouping = 'b',
 	                  sort2016 = 'c',
 		              app_id_REFACTOR_2015 = ['asdsddasd', 'daas'],
-		              columnConfig = [{'code': 'id', 'nicename':'id'},
+		              columnConfig = [{'code': 'id','nicename':'id'},
 	                                  {'code': 'a', 'nicename':'Type'},
 	                                  {'code': 'b', 'nicename':'Name'},
 	                                  {'code': 'c', 'nicename':'Status'}])

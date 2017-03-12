@@ -426,6 +426,7 @@ class EntityPage_Gui(object):
 		# oh my GOD HOW HACKY. At least pass the search field to the sidebar
 
 		if self.page_type=='Task':
+			# connect sidebar.SEARCH_FIELD_UGLY_HACK.textChanged > sidebar._searchTextChanged
 			sidebar._STUPID_method__move_this()
 
 		# sidebar.sidebar_filters_changed initiates reload of main grid

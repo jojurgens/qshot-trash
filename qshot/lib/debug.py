@@ -46,7 +46,7 @@ def show_logwindow():
 	os.startfile(qshot.ROOT_EXTERNAL + '/logview/logview3.pyw')
 
 
-def build_reload_button(parent):
+def build_reload_button(parent, parentLayout=None):
 	import qshot.qt.qtwidgets as qtw
 	import qshot.icons2 as qicons
 	tip = ('Reload all scripts that have been changed since %s was started. '
@@ -55,11 +55,12 @@ def build_reload_button(parent):
 	button = qtw.FlatHoverButt2(parent, icon=qicons.actions.refresh.getQIcon(),
 	                            flat=True, fixedSize=(30, 16),
 	                            tip = tip,
+	                            parentLayout = parentLayout,
 	                            clicked = reload_scripts)
 	return button
 
 
-def build_wing_button(parent):
+def build_wing_button(parent, parentLayout=None):
 	import qshot.qt.qtwidgets as qtw
 	import qshot.icons2 as qicons
 	tip = ('Reload all scripts that have been changed since the program was started. '
@@ -69,6 +70,7 @@ def build_wing_button(parent):
 	button = qtw.FlatHoverButt2(parent, icon=icon,
 	                            flat=True, fixedSize=(30, 16),
 	                            tip = tip,
+	                            parentLayout = parentLayout,
 	                            clicked = wing)
 	return button
 

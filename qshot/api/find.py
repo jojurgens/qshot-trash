@@ -69,6 +69,7 @@ def find(entity_type,
          query_name     = '',
          secret         = '',
 
+
          *expressions,
          **kwargs
          ):

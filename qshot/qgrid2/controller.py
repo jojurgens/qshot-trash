@@ -450,6 +450,8 @@ class Controller(QtCore.QObject):
 			args['initialView'] = self.args['initialView']
 
 		self.viewManager = _view_manager.ViewManager(**args)
+		self.views = self.viewManager
+		self.vm = self.viewManager
 
 		for view in self.viewManager.views():
 			if QCONFIG.EMIT_DATA:
@@ -497,7 +499,6 @@ class Controller(QtCore.QObject):
 		if not self.savedSettings.grouping():
 			vm.gridView.hideColumn(' ')
 
-
 	def somethingHappened(self, what, args):
 		print "Controller.somethingHappened('%s' **%s)" % (what, args)
 		args['coontroller'] = self
@@ -513,6 +514,7 @@ class Controller(QtCore.QObject):
 		"""Called from lazy cell classes when display value has been set."""
 		# TODO: use dataChanged?
 		# TODO: This can cause obscene slowdown if called by thumbnail from Gallery page, and maybe some others
+		# called by Cell.__getattr__
 		self.MODEL.layoutChanged.emit()
 
 	def __load(): pass
@@ -540,7 +542,7 @@ class Controller(QtCore.QObject):
 
 		if inject:
 			new_rows = self.DATA.insertRows(data)
-			self.onDisplayDataBuilt(self.DATA)
+			self._onDisplayDataBuilt(self.DATA)
 			if selectRows:
 				self.viewManager.selectRowsById([x['id'] for x in data])
 			if highlight:
@@ -561,7 +563,7 @@ class Controller(QtCore.QObject):
 					              gridConfig = self.gridConfig,
 					              requestRefreshCallback = self.onCellRequestRefresh,
 					              controller = None)
-				self.onDisplayDataBuilt(DATA)
+				self._onDisplayDataBuilt(DATA)
 				if highlight:
 					print 'Controller.load() - not implemented: highlight'
 				if selectRows:
@@ -606,7 +608,7 @@ class Controller(QtCore.QObject):
 	# /deprecated --------------------------------------------------------------
 
 
-	def onDisplayDataBuilt(self, data):
+	def _onDisplayDataBuilt(self, data):
 		self.DATA = data
 		emit_layout_changed = True
 		inject = False
@@ -1007,11 +1009,11 @@ class Controller(QtCore.QObject):
 
 	def __misc_qgrid(): pass
 
-	def VIEWS(self):
-		return self.viewManager
-	@property
-	def views(self):
-		return self.viewManager
+##	def VIEWS(self):
+##		return self.viewManager
+##	@property
+##	def views(self):
+##		return self.viewManager
 	@property
 	def VIEW(self):
 		return self.gridView

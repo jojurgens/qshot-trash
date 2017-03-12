@@ -336,6 +336,6 @@ def find_tasks(filters, limit=None, query_name=''):
 	import datetime
 	from qshot import Path
 	tasks = result.execute()
-	print 'find_tasks: execute', round(time.time()-tm, 3)
+	print 'find_tasks: execute %s sec #378383', round(time.time()-tm, 3)
 
 	return result
