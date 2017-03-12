@@ -15,8 +15,9 @@ import qshot.sql.model as m
 import qshot.ui.sidebar_task_date_ui as sidebar_task_date_ui
 import qshot.ui.sidebar_version_date_ui as sidebar_version_date_ui
 from qshot.qt.widgets.separator import Separator
+import qshot.qgrid2.delegates_base as delegates_base
 from qshot.entities.task.page import kUSERS, kPROJECTS, HIDE_STEPS, NOT_WORK_STATUSES
-import task_sidebar_load
+import qshot.entities.task.page.task_sidebar_load
 
 if qshot.QGRID1:
 	from qshot.qgrid.controller import Controller
@@ -41,8 +42,22 @@ import qshot.entities.task.page.task_sidebar_load as sb_load
 
 def __box_baseClass(): pass
 
-##import qshot.qgrid2.delegates as qgrid_delegates
-##class DiddleDaddle(qgrid_delegates.BaseDelegate):
+
+class TaskSidebarDelegate(delegates_base.BaseDelegate):
+
+	def paint(self, painter, option, index):
+		'''Derived from ``camelot.view.controls.delegates.imagedelegate``'''
+		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
+		super(TaskSidebarDelegate, self).paint(painter, option, index)
+
+		#self.paintBackground(painter, option, index, colConfigX)
+
+		rect = option.rect
+		x = rect.x() + rect.width() - 27
+
+		painter.drawText(x, rect.y()+2, 25, 20,
+		                 Qt.AlignRight|Qt.AlignTop, str(rowDataX['count']))
+
 
 class TaskFilterBox(QtGui.QFrame):
 	#signal_filterBoxNEW_changed = QtCore.pyqtSignal(str)
@@ -54,9 +69,9 @@ class TaskFilterBox(QtGui.QFrame):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('taskbox.TaskFilterBox')
 
 	_SHOW_DEBUG_WIDGETS = True
-	# _colorOverrides2019 - not in use yet
-	_colorOverrides2019 = {'rowLight': (45,45,45),
-	                       'rowDark':  (40,40,40),}
+	_colorOverrides2019 = {'rowLight': (50,50,50),
+	                       'rowDark':  (45,45,45),}
+
 	_columns = [{
 		        'code': 'id',
 		        'name': 'id',
@@ -69,22 +84,18 @@ class TaskFilterBox(QtGui.QFrame):
 	            'colorOverrides2019': _colorOverrides2019,
 		    },{
 		        'code': 'code',
-		        'width': 180,
+		        'width': 160,
 		        'hidden': True
 		    },{
 		        'code': 'name',
 		        'width': 120,
 	            'colorOverrides2019': _colorOverrides2019,
+		        'cellDelegateClass': TaskSidebarDelegate,
 		    },{
 		        'code': 'weight',
 		        'datatype': 'int',
 		        'width': 22,
 		        'hidden': True
-		    },{
-		        'code': 'count',
-		        'datatype': 'int',
-		        'width': 22,
-	            'colorOverrides2019': _colorOverrides2019,
 		    }]
 
 
