@@ -115,16 +115,22 @@ class GridInject(object):
 								t[key] = value
 
 							row = self.data().find_one('id', e['id'])
+							if 'task:'+step in row._cachedAttributes: # id(row.rowGetCell('task:'+step))
+								row._cachedAttributes.pop('task:'+step)
+
 							cell = row.rowGetCell('task:'+step)
 
-							if cell.__class__.__name__ == 'PlaceHolderCell': # fastgrid
-								raise TypeError('PlaceHolderCell')
+							# deprecating cell:
+							if cell:
+								#raise RuntimeError('this was supposed to be deprecated')
+								if cell.__class__.__name__ == 'PlaceHolderCell': # fastgrid
+									raise TypeError('PlaceHolderCell')
 
-							# Inject the updated task into grid, and highlight if
-							# more than one is being updated
-							cell.cellInject(t, self.model(),
-								            highlight=len(saved_tasks)>1,
-								            log_inject=log_inject)
+								# Inject the updated task into grid, and highlight if
+								# more than one is being updated
+								cell.cellInject(t, self.model(),
+									            highlight=len(saved_tasks)>1,
+									            log_inject=log_inject)
 							del(saved_tasks[t['id']])
 							log_inject = False
 
@@ -327,6 +333,8 @@ class GridInject(object):
 				cache = row._cachedAttributes
 				if key=='tasks':
 					[cache.pop(k) for k in cache.keys() if k.startswith('task:')]
+				else:
+					cache.pop(key, None) # 'assets' or '_assets'?
 
 		for id, inject_data in new_data.items():
 			rowdata = loaded_rows.get(id)
@@ -356,7 +364,7 @@ class GridInject(object):
 				if qshot.QGRID_ENTITY:
 					rowdata.set_relationship_attr(key, inject_data, use_list=False)
 				else:
-					rowdata[key] = inject_data
+					rowdata['_'+key] = inject_data
 				continue
 
 			else:
