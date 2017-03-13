@@ -731,7 +731,7 @@ class EntityPage(object):
 				self.GRID.inject_update_records(args['key'], saved_tasks)
 			else:
 				self.GRID._injectTasksAfterSave(saved_tasks, args['step'],
-								      args['key'], args['value'])
+				                               args['key'], args['value'])
 		self.widget.setCursor(Qt.ArrowCursor)
 
 

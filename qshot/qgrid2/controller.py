@@ -107,7 +107,7 @@ class Controller(QtCore.QObject):
 	signal_afterSelectionChanged_delayed = QtCore.Signal(object, list)
 
 	signal_modelDataEdited = QtCore.Signal(object, object, object, int)
-	signal_modelSorted = QtCore.Signal(int, int, str)
+##	signal_modelSorted = QtCore.Signal(int, int, str)
 
 	signal_injectedColumn = QtCore.Signal(str, dict)
 	signal_delayedLoad    = QtCore.Signal(str, dict)
@@ -369,7 +369,7 @@ class Controller(QtCore.QObject):
 		model.beforeSort.connect(self.beforeSort)
 		model.afterSort.connect(self.afterSort)
 
-		model.DATA_SORTED.connect(lambda *x: self.signal_modelSorted(*x)) # does nothing
+##		model.DATA_SORTED.connect(lambda *x: self.signal_modelSorted(*x)) # does nothing
 		if QCONFIG.debugging.modelTest:
 			import _ModelTest
 			_ModelTest.installModelTest(model)

@@ -200,9 +200,8 @@ class _TaskSummaryMenu_base(object):
 				try:
 					tasks = [t for t in self.data['tasks'] if t['step']==step]
 				except:
-					print 'fastgrid entity not dict error'
-					if self.data._tasks:
-						tasks = [t for t in self.data._tasks if t['step']==step]
+					if self.data['_tasks']:
+						tasks = [t for t in self.data['_tasks'] if t['step']==step]
 					else:
 						tasks = []
 				if tasks:
@@ -260,8 +259,8 @@ class _TaskSummaryMenu_base(object):
 		        #'column': self.columnConfig,
 		        'step': self.step,
 		        'hello': '_TaskSummaryMenu_base.emit_signal() #484012',
-		        'key': key,     # need this for backward comp with grid.inject_task?
-		        'value': value, # need this for backward comp with grid.inject_task?
+		        'key': key,     # need this for backward comp with grid._injectTasksAfterSave?
+		        'value': value, # need this for backward comp with grid._injectTasksAfterSave?
 		        'values': {key: value}}
 
 		if multiple:

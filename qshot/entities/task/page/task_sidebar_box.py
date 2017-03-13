@@ -16,7 +16,6 @@ import qshot.ui.sidebar_version_date_ui as sidebar_version_date_ui
 from qshot.qt.widgets.separator import Separator
 import qshot.qgrid2.delegates_base as delegates_base
 from qshot.entities.task.page import kUSERS, kPROJECTS, HIDE_STEPS, NOT_WORK_STATUSES
-import qshot.entities.task.page.task_sidebar_load
 
 if qshot.QGRID1:
 	from qshot.qgrid.controller import Controller
@@ -600,7 +599,7 @@ class DateBox2(DateBox):
 
 
 	def getCondition(self, caller='?'):
-		return task_sidebar_load.dateBox_get_filters(self)
+		return sb_load.dateBox_get_filters(self)
 
 # May 2016
 ##		combo_value = qth.getValue(self.gui.comboBox)

@@ -101,7 +101,7 @@ class RowStore(object):
 				#if isinstance(item, qgrid_model.GroupItem):
 				#	return self.sort(self, parent, numcol, direction
 				row = item.rowObject # list of row's Cell instances
-				cell = row.rowGetCell(args['numcol'], eager=True)
+				cell = row.rowGetCell(args['numcol'], eager=True) # fuck this
 
 				_DEBUG = {'ID': cell._rowSourceData.get('ID'),
 					      'colName': cell.colName,

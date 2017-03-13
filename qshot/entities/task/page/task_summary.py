@@ -849,13 +849,6 @@ class TaskSummaryColumn(qgrid_columns.Column):
 		}
 		kwargs.pop('width',None)
 
-		self.empty = {
-			'value': '',
-			'display': '',
-			'group': 'none',
-			'sort': 'zzzzz',
-			'pixmap': None,}
-
 		super(TaskSummaryColumn, self).__init__(code = 'task:'+step.code,
 				                                name = 'task:'+step.code,
 				                                nicename = step.name,
@@ -875,13 +868,14 @@ class TaskSummaryColumn(qgrid_columns.Column):
 	def dataSetter(self, item, rowObjectX, colConfigX, rowDataX):
 		if '_tasks' not in rowDataX\
 		   or not rowDataX['_tasks']:
-			return self.empty
+			return self._emptyPlaceholder
 
 		tasks = dict((x['step'],x) for x in rowDataX['_tasks'])
 		task = tasks.get(colConfigX.step)
 
 		if not task:
-			return self.empty
+			##print 'No Task', rowDataX['code'], colConfigX.step
+			return self._emptyPlaceholder
 
 		if '_ICON_PIXMAP' not in task:
 			if task['status'] == 'wtg': # dbconfig
