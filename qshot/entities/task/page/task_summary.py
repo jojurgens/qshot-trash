@@ -338,7 +338,15 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryDelegate').debug
 
 	_taskColors = {}
+	def __init__(self, *args, **kwargs):
+		super(TaskSummaryDelegate, self).__init__(*args, **kwargs)
+		self._grey = self.cachedColors('grey')
+		self._textColor = self.cachedColors('font_QColor')
+		self._remainingTextColor = QtGui.QColor(150,150,150)
+		self._overdueTextColor = QtGui.QColor(250,70,70)
 
+		self._daysRemainingPen = QtGui.QPen(QtGui.QColor(150,150,150))
+		self._overduePen = QtGui.QPen(QtGui.QColor(150,150,150))
 
 	def paint(self, painter, option, index):
 		'''Paints an icon on the left of the text'''
@@ -427,7 +435,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			_TIMING['paint-3b statusIcon'] += time.time()-tm1
 			tm1 = time.time()
 
-		painter.setPen(self.cachedColors('fontColor'))
+		painter.setPen(self._textColor)
 		name_offset = 18
 		notes_new_line = 1230
 		bold = False
@@ -437,21 +445,18 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			_TIMING['paint-4'] += time.time()-tm1
 			tm1 = time.time()
 
-		grey = self.cachedColors('grey')
 		if r.width() > 30:
 			if status in ('fin','omt'):
-				painter.setPen(self.cachedColors('grey'))
+				painter.setPen(self._grey)
 			else:
 				GREY_WTG = False
 				try:
 					if status in ('wtg','rdy', '', None) and due != THIS_WEEK[1]:
-						fontColor = grey
 						GREY_WTG = True
 				except:
 					# TASK DATETIME SCHEMA
 					if due and status =='wtg' \
 					   and due >= dt.datetime.combine(THIS_WEEK[1], dt.datetime.min.time()):
-						fontColor = grey
 						GREY_WTG = True
 
 				if not GREY_WTG:
@@ -459,16 +464,18 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 					font.setBold(True)
 					painter.setFont(font)
 					bold = True
-					painter.setPen(self.cachedColors('font_QColor'))
+					painter.setPen(self._textColor)
 
 			if _TIMING:
 				_TIMING['paint-5'] += time.time()-tm1
 				tm1 = time.time()
 
 			has_notes = True if task['note_count'] else False
+			h = r.height()
 			if task['step'] == 'shoot'\
 			   and task['usernames']\
-			   and r.height() > 30:
+			   and h > 30:
+				# on Shoot tasks, draw animator and dop on separate lines
 				splat = task['usernames'].split(', ')
 				painter.drawText(r.x() + name_offset,
 								 r.y() + 2,
@@ -483,18 +490,18 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 									 r.y() + 40,
 									 Qt.AlignLeft | Qt.AlignTop,
 									 splat[1])
-			elif r.height() < notes_new_line and has_notes:
+			elif h < notes_new_line and has_notes:
 				painter.drawText(r.x() + name_offset,
 								 r.y() + 2,
 								 r.width() - 30,
-								 r.height() - 2,
+								 h - 2,
 								 Qt.AlignLeft | Qt.AlignTop,
 								 task['usernames'])
 			else:
 				painter.drawText(r.x() + name_offset,
 								 r.y() + 2,
 								 r.width() - 6,
-								 r.height() - 2,
+								 h - 2,
 								 Qt.AlignLeft | Qt.AlignTop,
 								 task['usernames'])
 
@@ -661,7 +668,8 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 	def _paint_days_remaining(self, painter, option, task, r):
 		if _TIMING:
 			tm = time.time()
-		fontColor = QtGui.QColor(150,150,150)
+
+		pen = self._daysRemainingPen
 		if task['status'] == 'fin':
 			if 'worked' not in task:
 				value,what = '666', 'fuck'
@@ -676,7 +684,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			value = '{0:.1f}'.format(task['remaining'])
 			what = 'left'
 			if task['remaining'] < 0:
-				fontColor = QtGui.QColor(250,70,70)
+				pen = self._overduePen
 		elif task['bid_days']:
 			#value = '{0:.1f} - {0}'.format(task['bid_days'])
 			value = '{0:.1f}'.format(task['bid_days'])
@@ -686,7 +694,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		if value.endswith('.0'):
 			value = value[:-2]
 
-		painter.setPen(self.cachedColors('daysRemaining'))
+		painter.setPen(pen)
 
 		painter.drawText(r.x()+4, r.y() + 18, r.width() - 1, r.height() - 2,
 				         Qt.AlignLeft | Qt.AlignTop, '%sd %s'%(value,what))
