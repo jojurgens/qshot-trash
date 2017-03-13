@@ -4,13 +4,13 @@ import pprint
 
 
 OPTIONS = {
-    'time_entity_grid_load':      True,
+    'time_entity_grid_load':      False,
     'print_entity_grid_load':     True,
     'time_task_sidebar':          True ,
 
     'qgrid.data':                 True,
 
-    'time_task_summary_delegate': False,
+    'task_summary':               True,
     'time_qgrid_delegates':       False,
     'filmstrip_timing':           False,
 
@@ -29,14 +29,14 @@ MAIN_TIMING = {
         'all': 0,
         'extract': 0,
         'print': False
-    },
+        },
     'cells': {},
 
     'taskSideBar': {
         #'load': {'all': [0,0], 'load':[0,0]},
         #'query': {'all': [0,0], 'load':[0,0]},
         #'load_total': {'all': [0,0], 'load':[0,0]},
-    },
+        },
 
     'qgrid.data.setData': [0,0],
     'qgrid.data': {
@@ -58,12 +58,12 @@ MAIN_TIMING = {
         'Cell.setCellData': [0,0],
         'replacePlaceHolderCell': [0,0],
         'all cells init': {}
-    },
+        },
     'menu': {
-	    'init': 0,
-	    'build': 0,
-	    'calls': 0
-	},
+        'init': 0,
+        'build': 0,
+        'calls': 0
+        },
     'subTabs': {}
 }
 
@@ -76,33 +76,33 @@ TIMING_DELEGATES = {
     'HtmlDelegate_timing': True,
 
     'delegates': {#'getColorPissPerColumn': {},
-             '__init__': [0, 0],
-             'drawGrid': [0, 0],
-             'view.paintEvent': [0, 0],
-             'BaseDelegate.paint': [0, 0],
-             'BaseDelegate.paint - option.state': [0,0],
-             'BaseDelegate.drawGrid': [0, 0],
-             'BaseDelegate.getData': [0, 0],
-             'BaseDelegate.getData attrs': {},
-             'BaseDelegate.paintText': [0, 0],
-             'BaseDelegate.paintBackground': [0, 0],
-             'BaseDelegate.getColors-total': [0, 0],
-             'BaseDelegate.getColors': [0, 0],
-             'BaseDelegate.getColors-pissHack': [0, 0],
-             'checkBoxDelegatePaint': [0,0],
-             'paintIcon': [0,0],
+                  '__init__': [0, 0],
+                  'drawGrid': [0, 0],
+                  'view.paintEvent': [0, 0],
+                  'BaseDelegate.paint': [0, 0],
+                  'BaseDelegate.paint - option.state': [0,0],
+                  'BaseDelegate.drawGrid': [0, 0],
+                  'BaseDelegate.getData': [0, 0],
+                  'BaseDelegate.getData attrs': {},
+                  'BaseDelegate.paintText': [0, 0],
+                  'BaseDelegate.paintBackground': [0, 0],
+                  'BaseDelegate.getColors-total': [0, 0],
+                  'BaseDelegate.getColors': [0, 0],
+                  'BaseDelegate.getColors-pissHack': [0, 0],
+                  'checkBoxDelegatePaint': [0,0],
+                  'paintIcon': [0,0],
 
-             'getColors': {
-               'highlightSelectedRow': [0,0],
-               'HtmlBoxDelegate-QColor-hover': [0,0],
-               'HtmlBoxDelegate-QColor-default': [0,0],
-               'hover': [0,0],
-               'backgroundColor': [0,0],
-               'default backgroundColor': [0,0],
-               'option.state': [0,0],
-               'ASSTOOL_TEST': [0,0],
-               'mouseHovering': [0,0]
-           }},
+                  'getColors': {
+                      'highlightSelectedRow': [0,0],
+                      'HtmlBoxDelegate-QColor-hover': [0,0],
+                      'HtmlBoxDelegate-QColor-default': [0,0],
+                      'hover': [0,0],
+                      'backgroundColor': [0,0],
+                      'default backgroundColor': [0,0],
+                      'option.state': [0,0],
+                      'ASSTOOL_TEST': [0,0],
+                      'mouseHovering': [0,0]
+                      }},
     'HtmlDelegate': {
         'calls': 0,
         'doc-total': 0,
@@ -110,7 +110,7 @@ TIMING_DELEGATES = {
         'wrap-total': 0,
         'wrap-calls': 0,
         'getWrapText': 0,
-    },
+        },
     'filmstrip': {
         'calls_paintFilmStrip': 0,
         'total': 0,
@@ -129,7 +129,7 @@ TIMING_DELEGATES = {
     'filmstrip2': {
         'index>item>data': [],
         'index>item>data2': []
-    },
+        },
     'filmstrip_pixmaps': {
         'init_pixmap': 0,
         'init_pixmap_count': 0,
@@ -141,15 +141,16 @@ TIMING_DELEGATES = {
         'paint_total': 0,
         'paint_days_remaining': 0,
         'paint_dates': 0,
-        'paint-1a':0,
+        'paint-1a getCellData':0,
         'paint-1b setCellData': 0,
         'paint-1b':0,
         'paint-1c':0,
         'paint-2 paintBackground':0,
-        'paint-3':0,
+        'paint-3 dates':0,
+        'paint-3b statusIcon': 0,
         'paint-4':0,
         'paint-5':0,
-        'paint-6':0,
+        'paint-6 username':0,
         'paint-7':0,
         'paint-8 grid':0,
         'paint-9 notesIcon':0,
@@ -222,11 +223,11 @@ def print_timing2(category, subcategory, text, tm, print_=False):
 	timing_data['steps'].append([text, time_passed])
 
 	message = ('{category}: {tm:>5} sec ({total} total): '
-	           '{subcategory}: {text}').format(tm = round(time_passed,3),
-	                                           total = round(timing_data['total'], 3),
-	                                           category = category,
-	                                           subcategory = subcategory,
-	                                           text = text)
+		       '{subcategory}: {text}').format(tm = round(time_passed,3),
+		                                       total = round(timing_data['total'], 3),
+		                                       category = category,
+		                                       subcategory = subcategory,
+		                                       text = text)
 	if print_:
 		print message
 	return time.time(), message
@@ -238,7 +239,7 @@ class _EntityPage_load_TM(object):
 		self.load = self.build = 0
 
 	def prnt(self, what, page_type, text, bugfix='',
-	         time_build=None, time_load=None):
+		     time_build=None, time_load=None):
 
 		if bugfix:
 			raise Exception('BUGFIX %s'%bugfix)
@@ -313,11 +314,11 @@ def printTiming2016(app, do_print=True):
 ##
 ##	print '\nTIMING_DELEGATES:'
 	result = {}
-	if OPTIONS['time_qgrid_delegates'] or OPTIONS['time_task_summary_delegate']:
+	if OPTIONS['time_qgrid_delegates'] or OPTIONS['task_summary']:
 		TIMING_DELEGATES = qshot.loggers.TIMING_DELEGATES.copy()
 		[TIMING_DELEGATES.pop(k) for k in ('HtmlDelegate_timing','filmstrip',
-			                              'filmstrip2','filmstrip_pixmaps',
-			                              'filmstrip_timing')]
+				                           'filmstrip2','filmstrip_pixmaps',
+				                           'filmstrip_timing')]
 		timing_base = TIMING_DELEGATES.pop('delegates').copy()
 	#pprint.pprint(TIMING_DELEGATES)
 
@@ -339,19 +340,19 @@ def printTiming2016(app, do_print=True):
 ##	pprint.pprint(cellTimes)
 	#---------------------------------------------------------------------------
 
-	if OPTIONS['time_qgrid_delegates'] or OPTIONS['time_task_summary_delegate']:
+	if OPTIONS['time_qgrid_delegates'] or OPTIONS['task_summary']:
 		colors = timing_base.pop('getColors')
 		if OPTIONS['time_qgrid_delegates']:
 			result['delegates_colors'] = _print_table('delegates colors', colors, do_print=do_print)
 			result['delegates_timing'] = _print_table('delegates timing', timing_base, do_print=do_print)
 		#_print_table('vanilla colors, per column', timing_base['getColorPissPerColumn'])
-		if OPTIONS['time_task_summary_delegate']:
+		if OPTIONS['task_summary']:
 			result['task_summary'] = _print_table('task_summary colors', TIMING_DELEGATES['task_summary'],
-			                                      show_calls=False, do_print=do_print)
+						                          show_calls=False, do_print=do_print)
 
 	if OPTIONS['time_task_sidebar']:
 		result['task_sidebar'] = _print_table('task_sidebar', MAIN_TIMING['taskSideBar'],
-		                                      show_calls=True, do_print=do_print)
+				                              show_calls=False, do_print=do_print)
 
 	return result
 
@@ -415,6 +416,15 @@ def _print_table(label, data, show_calls=True, minimum=0.049, do_print=True):
 				table_has_rows = True
 			else:
 				skip += 1
+		elif isinstance(x, (int,float, long)):
+			# old style, only one value insdtead of [calls, time]
+			timed = x
+			if timed > minimum:
+				table.add_row([colname, round(timed,3), '', ''])
+				table_has_rows = True
+			else:
+				skip += 1
+
 
 	if do_print and table_has_rows:
 		print '=' * 100
@@ -434,8 +444,8 @@ def _qgrid_celltime(self):
 	wtf = {}
 	fail = []
 	timing = dict((k, [0,0, None])
-                  for k in self.DATA.columnNames
-                  if not k.startswith('_'))
+		          for k in self.DATA.columnNames
+		          if not k.startswith('_'))
 	for i, row in enumerate(self.DATA.rows):
 		for k, cell in row.__dict__.items():
 			if isinstance(cell, _qgrid_data.Cell):
@@ -596,7 +606,7 @@ def showTimingInfoDialog(parent):
 ##	                                         entry[1].strip(),
 ##	                                         '\n'.join(details))
 		timing_query[i] = '%s - %s' % (round(entry[0],3),
-	                                         entry[1].strip())
+				                       entry[1].strip())
 
 	textWidgets[0].setPlainText(fuckyou)
 	textWidgets[1].setPlainText('\n'.join(TIMING_LOAD))
@@ -628,19 +638,19 @@ def __delegate_timing(data):
 
 	fuckyou = pprint.pformat(data)
 	fuckyou = fuckyou.replace("',", ":")\
-                    .replace("['", "")\
-                    .replace("['", "")\
-                    .replace("[u'", '')\
-                    .replace("['", ' ')\
-                    .replace("[':", ':')\
-                    .replace("[", ' ')\
-                    .replace("{", " ")\
-                    .replace("'", " ")\
-                    .replace(" :", ": ")\
-                    .replace("],", "")\
-                    .replace("]", "")\
-                    .replace("[", "")\
-                    .replace("}", "")
+		.replace("['", "")\
+		.replace("['", "")\
+		.replace("[u'", '')\
+		.replace("['", ' ')\
+		.replace("[':", ':')\
+		.replace("[", ' ')\
+		.replace("{", " ")\
+		.replace("'", " ")\
+		.replace(" :", ": ")\
+		.replace("],", "")\
+		.replace("]", "")\
+		.replace("[", "")\
+		.replace("}", "")
 	return fuckyou
 
 if __name__=='__main__':

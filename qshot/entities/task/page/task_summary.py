@@ -1,3 +1,34 @@
+# Pretty decent refactor:
+
+"""
++-------------------------+--------+-------+-----+
+|                     col |   time | calls | avg |
++-------------------------+--------+-------+-----+
+|             paint_total | 12.515 |       |     |
+|                 paint-5 |  5.061 |       |     |
+|                 paint-4 |  3.802 |       |     |
+|    paint_days_remaining |  1.772 |       |     |
+|                 paint-7 |  0.925 |       |     |
+|                paint-1a |    0.5 |       |     |
+|                 paint-6 |  0.181 |       |     |
+| paint-2 paintBackground |  0.115 |       |     |
++-------------------------+--------+-------+-----+
+
++-------------------------+-------+-------+-----+
+|                     col |  time | calls | avg |
++-------------------------+-------+-------+-----+
+|             paint_total | 1.516 |       |     |
+|                paint-1a | 0.525 |       |     |
+|                 paint-6 | 0.294 |       |     |
+|    paint_days_remaining | 0.215 |       |     |
+| paint-2 paintBackground | 0.192 |       |     |
+|                 paint-5 | 0.033 |       |     |
+|                 paint-7 | 0.018 |       |     |
+|                 paint-4 | 0.017 |       |     |
++-------------------------+-------+-------+-----+
+"""
+
+
 import datetime as dt
 import os, time
 from random import randint
@@ -25,8 +56,8 @@ import qshot.entities.prettydate as prdate
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
 import qshot._timing
-if qshot._timing.OPTIONS['time_task_summary_delegate']:
-	_TIMING = qshot.loggers.TIMING_DELEGATES['task_summary']
+if qshot._timing.OPTIONS['task_summary']:
+	_TIMING = qshot._timing.TIMING_DELEGATES['task_summary']
 else:
 	_TIMING = False
 
@@ -328,7 +359,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			return
 
 		if _TIMING:
-			_TIMING['paint-1a'] += time.time()-tm1
+			_TIMING['paint-1a getCellData'] += time.time()-tm1
 			tm1 = time.time()
 
 		if not task:
@@ -357,10 +388,10 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 		if PAINT_DATES or entity_type=='Asset':
 			# 48471 deprecate Task.duration/duration_str
-			if DURATION_STR:
-				duration = task.get('duration_str')
-			else:
-				duration = task.get('duration')
+			##if DURATION_STR:
+			##	duration = task.get('duration_str')
+			##else:
+			##	duration = task.get('duration')
 
 			if not TASK_DISPLAY['show_time_range']:
 				show_time_range = True
@@ -368,7 +399,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 				show_time_range = show_dates(status, task.get('start_date'), due)
 
 		if _TIMING:
-			_TIMING['paint-3'] += time.time()-tm1
+			_TIMING['paint-3 dates'] += time.time()-tm1
 			tm1 = time.time()
 
 		# BUG #37371 Task display options are broken (show_all_tasks etc)
@@ -393,7 +424,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		self._paintStatusIcon(cellDataX['pixmap'], r, option, painter)
 
 		if _TIMING:
-			_TIMING['paint-3'] += time.time()-tm1
+			_TIMING['paint-3b statusIcon'] += time.time()-tm1
 			tm1 = time.time()
 
 		painter.setPen(self.cachedColors('fontColor'))
@@ -468,7 +499,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 								 task['usernames'])
 
 			if _TIMING:
-				_TIMING['paint-6'] += time.time()-tm1
+				_TIMING['paint-6 username'] += time.time()-tm1
 				tm1 = time.time()
 
 		if bold: # restore none-bold font
