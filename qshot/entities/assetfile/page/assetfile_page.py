@@ -312,7 +312,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self.__log.debug('')
 		if hasattr(self, 'HACKSHIT_EntityTabWidget_Page'):
 			page = self.HACKSHIT_EntityTabWidget_Page
-			page.GRID.inject_task(result, kwargs['step'], 'status', kwargs['status'])
+			page.GRID._injectTasksAfterSave(result, kwargs['step'], 'status', kwargs['status'])
 			page.view2().model().layoutChanged.emit()
 		else:
 			# guess this is the main Gallery page, so attempt to reload contents

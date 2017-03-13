@@ -69,7 +69,7 @@ class GridInject(object):
 
 
 	# TODO: Shouldnt need to eager load task cells when new tasks have been created
-	def inject_task(self, saved_tasks, step, key, value):
+	def _injectTasksAfterSave(self, saved_tasks, step, key, value):
 		"""Updates task summary cells (in Asset, Sequence, Shot pages)
 		after saving tasks.
 
@@ -85,7 +85,7 @@ class GridInject(object):
 		cells/tasks will be set to this.
 
 		""" # todo: Merge w inset_column
-		self.__log.debug('inject_task; %s %s %s (%s)' % (step, key, value, len(saved_tasks)))
+		self.__log.debug('_injectTasksAfterSave; %s %s %s (%s)' % (step, key, value, len(saved_tasks)))
 		if any([isinstance(t, dict) for t in saved_tasks]):
 			raise TypeError('Expected TaskEntity')
 

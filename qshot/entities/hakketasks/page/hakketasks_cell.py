@@ -98,7 +98,7 @@ def updateStatusColumn(page, update_statuses):
 ##	# damnit, I already did this somehwre, but forgot where
 ##	loadedlist = grid.sourceData
 ##	#step = key
-##	#grid.inject_task(tasks, step, 'status', tasks)
+##	#grid._injectTasksAfterSave(tasks, step, 'status', tasks)
 ##
 ####	updates = []
 ####	for id, entry in data_by_entity.items():
