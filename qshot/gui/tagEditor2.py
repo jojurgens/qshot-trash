@@ -286,7 +286,8 @@ class TagColumn(qgrid_columns.Column):
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		tags = rowDataX[self.code]
 		if not tags:
-			entry = {'value': '','display': '','group': 'none','sort': 'zzzzz',}
+			#entry = {'value': '','display': '','group': 'none','sort': 'zzzzz', }
+			entry = self._emptyPlaceholder
 		else:
 			tags2 = tags.split('#')
 			tag_display = ', '.join(tags2)

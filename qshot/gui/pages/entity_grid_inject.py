@@ -319,6 +319,15 @@ class GridInject(object):
 		##scratch.inject_column(self, key, data, load_id=None, highlight=False)
 		loaded_rows = dict((x['id'],x) for x in self.ENTITY_LIST2)
 
+		for row in self.CONTROLLER.DATA.rows:
+			if row._cachedAttributes:
+				# If any of the columns being injected are already stored as
+				# cached attributes (on task columns, for example), remove them
+				# so that they are set again with the new data
+				cache = row._cachedAttributes
+				if key=='tasks':
+					[cache.pop(k) for k in cache.keys() if k.startswith('task:')]
+
 		for id, inject_data in new_data.items():
 			rowdata = loaded_rows.get(id)
 
@@ -338,7 +347,7 @@ class GridInject(object):
 				if qshot.QGRID_ENTITY:
 					rowdata.set_relationship_attr(key, inject_data, use_list=False)
 				else:
-					rowdata[key] = inject_data
+					rowdata['_'+key] = inject_data
 
 			elif key=='assets':
 				# Cheap hack. We used to have separate html colors for this

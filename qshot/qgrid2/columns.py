@@ -304,6 +304,15 @@ class Column(DictMixin):
 	    'setters': {'tooltip': None},
 	    'showMenuOnDoubleClick': False,
 	}
+
+	_emptyPlaceholder = {
+			'value': '',
+			'display': '',
+			'group': 'none',
+			'sort': 'zzzzz',
+			'pixmap': None,
+		    'cellValuePlaceholder': True}
+
 	"""
 	More things only used in a few places (silly names to make them easier to find)
 	* columnIsDraggable

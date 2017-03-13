@@ -401,6 +401,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 
 
 class BaseDelegate(GridDelegate):
+	cellValuePlaceholder = 0
 
 	def getCellDataX(self, index):
 ##		tm = time.time()
@@ -416,10 +417,16 @@ class BaseDelegate(GridDelegate):
 			colConfigX = rowObjectX.LAZY[index.column()]['columnConfig']
 
 		if colConfigX.code in rowObjectX._cachedAttributes:
+			cachedAttribute = rowObjectX._cachedAttributes[colConfigX.code]
+			##if cachedAttribute.get('cellValuePlaceholder'):
+			##	self.__class__.cellValuePlaceholder += 1
+			##	#print 'cellValuePlaceholder', self.cellValuePlaceholder
+			##	self # breakpoint
+			##else:
 			return (item, colConfigX, rowDataX,
-			        rowObjectX._cachedAttributes[colConfigX.code])
+		            rowObjectX._cachedAttributes[colConfigX.code])
 
-		elif getattr(colConfigX, 'dataSetter', None):
+		if getattr(colConfigX, 'dataSetter', None):
 			cellDataX = colConfigX.dataSetter(item, rowObjectX, colConfigX, rowDataX)
 			if cellDataX.get('missingAssets'):
 				warnings.warn('missingAssets hack')
