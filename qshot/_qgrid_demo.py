@@ -1,4 +1,5 @@
 import datetime as dt
+import time
 from qshot.qt import QtGui, Qt, QtCore
 from qshot.qgrid2.controller import Controller
 import qshot.lib.debug
@@ -13,36 +14,60 @@ def _demo(standalone=False):
 	from qshot.gui.datatypes.thumbnail import ImageColumn
 
 	x = None
-	DATA = [
-	    {'group': 'a',  'number':  1,    'date': dtm(2001,1,1), 'text': 'e'},
-	    {'group': 'a',  'number':  5,    'date': dtm(2012,2,2), 'text': 'b'},
-	    {'group': 'a',  'number':  1,    'date': dtm(2013,3,3), 'text': 'f'},
-	    {'group': 'a',  'number':  7,    'date': dtm(2001,1,1), 'text': 'j'},
-	    {'group': 'b',  'number':  2,    'date': dtm(2012,2,2), 'text': 'g'},
-	    {'group': 'b',  'number':  8,    'date': dtm(2013,3,3), 'text': 'q'},
-	    {'group': 'b',  'number':  8,    'date': dtm(2014,4,4), 'text': 'i'},
-	    {'group': 'b',  'number':  4,    'date': dtm(2001,1,1), 'text': 'd'},
-	    {'group': 'c',  'number':  3,    'date': dtm(2012,2,2), 'text': 'h'},
-	    {'group': 'c',  'number':  9,    'date': dtm(2013,3,3), 'text': 'c'},
-	    {'group': 'x', 'number':  None, 'date': None,          'text': None},
+	_data = [
+	    {'group': 'a',  'number':  1,    'date': dtm(2001,1,1), 'code': 'x-e'},
+	    {'group': 'a',  'number':  5,    'date': dtm(2012,2,2), 'code': 'x-b'},
+	    {'group': 'a',  'number':  1,    'date': dtm(2013,3,3), 'code': 'x-f'},
+	    {'group': 'a',  'number':  7,    'date': dtm(2001,1,1), 'code': 'x-j'},
+	    {'group': 'b',  'number':  2,    'date': dtm(2012,2,2), 'code': 'x-g'},
+	    {'group': 'b',  'number':  8,    'date': dtm(2013,3,3), 'code': 'x-q'},
+	    {'group': 'b',  'number':  8,    'date': dtm(2014,4,4), 'code': 'x-i'},
+	    {'group': 'b',  'number':  4,    'date': dtm(2001,1,1), 'code': 'x-d'},
+	    {'group': 'c',  'number':  3,    'date': dtm(2012,2,2), 'code': 'x-h'},
+	    {'group': 'c',  'number':  9,    'date': dtm(2013,3,3), 'code': 'x-c'},
+
 	]
-	for i, row in enumerate(DATA):
+	for i, row in enumerate(_data):
 		row['thumbnail'] = r"C:\qvisten_pipeline\qshot-dev\icons\BigBuckBunny_640-1x1.jpg"
-		row['id'] = i
+		row['number'] = str(row['number'])
+		row['date'] = str(row['date'])
+
+	DATA = []
+	y = 0
+	for i in range(100):
+		for d in _data:
+			dd = d.copy()
+			dd['id'] = str(y)
+			for k in list('abcdefghijk'):
+				dd[k] = dd['code']
+			DATA.append(dd)
+			y += 1
 
 	grid = Controller(None,
 	                  lazy = False,
 	                  name = 'gs2gsdhw',
 	                  #grouping_NEW_CONFIG = 'a',
 	                  app_id_REFACTOR_2015 = ['gsgsdhw', 'gs2gsdhw'],
-	                  columnConfig = [{'code': ' ',  'nicename':'...','width':20},
-	                                  ImageColumn(width=30),
+	                  columnConfig = [
+	                                  {'code': ' ',  'nicename':'...','width':20},
+	                                  #ImageColumn(width=30),
 	                                  {'code': 'id',     'nicename':'ID', 'width':30},
 	                                  {'code': 'group',  'nicename':'Group', 'width':30},
-	                                  {'code': 'number', 'nicename':'Number', 'width':30},
-	                                  {'code': 'text',   'nicename':'Text'},
-	                                  {'code': 'date',   'nicename':'Date'}])
-	grid.load(DATA)
+	                                  {'code': 'number', 'nicename':'c:\qvisten_pipeline\qshot-dev\qshot\qgrid2\controller.pyNumber', 'width':30},
+	                                  {'code': 'code',   'nicename':'Text'},
+	                                  {'code': 'a',   },
+	                                  {'code': 'b',   },
+	                                  {'code': 'c',   },
+	                                  {'code': 'd',   },
+	                                  {'code': 'e',   },
+	                                  {'code': 'f',   },
+	                                  {'code': 'g',   },
+	                                  {'code': 'h',   },
+	                                  {'code': 'i',   },
+	                                  {'code': 'j',   },
+	                                  {'code': 'k',   },
+	                                  {'code': 'date',   'nicename':'Date'}
+	                                  ])
 	#grid.setViewLayout('cardView')
 	grid.VIEW.closeEvent = lambda x: grid.settingsSave()
 
@@ -63,6 +88,21 @@ def _demo(standalone=False):
 	l.addLayout(grid.mainLayout)
 
 	lay2 = QtGui.QHBoxLayout(dialog)
+
+	def printTiming():
+		import qshot._timing
+		qshot._timing.printTiming2016(None)
+
+	import qshot.qt.qtwidgets as qtw
+	import qshot.icons2 as qicons
+	timingButton = qtw.PushButton(dialog, '',
+                                  clicked = printTiming,
+                                  icon = qicons.qshot.shot_retime.QIcon,
+                                  tip = 'Timing',
+                                  fixedSize = (20,20),
+                                  parentLayout = lay2)
+
+	lay2.addWidget(timingButton)
 	lay2.addWidget(qshot.lib.debug.build_wing_button(dialog))
 	lay2.addWidget(qshot.lib.debug.build_reload_button(dialog))
 	lay2.addWidget(butt)
@@ -70,9 +110,14 @@ def _demo(standalone=False):
 
 	qshot.qt.darkscheme.applyScheme(grid.gridView)
 
-	dialog.move(1000,100)
-	dialog.resize(700,600)
+	dialog.move(800,100)
+	dialog.resize(300,40)
 	dialog.show()
+
+	tm = time.time()
+	grid.load(DATA)
+	print 'Loaded %i rows in %i sec' % (len(DATA), round(time.time()-tm, 3))
+
 	if not standalone:
 		qapp.exec_()
 

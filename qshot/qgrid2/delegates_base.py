@@ -410,7 +410,10 @@ class BaseDelegate(GridDelegate):
 
 		rowObjectX = item.rowObject
 		rowDataX = rowObjectX._rowSourceData
-		colConfigX = rowObjectX.LAZY[index.column()]['columnConfig']
+		if rowObjectX.LAZY_TUPLES:
+			colConfigX = rowObjectX.LAZY[index.column()][1]
+		else:
+			colConfigX = rowObjectX.LAZY[index.column()]['columnConfig']
 
 		if colConfigX.code in rowObjectX._cachedAttributes:
 			return (item, colConfigX, rowDataX,

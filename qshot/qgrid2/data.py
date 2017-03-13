@@ -21,10 +21,13 @@ if qshot._timing.OPTIONS['qgrid.data']:
 else:
 	_TIMING = None
 _LOGNAME = get_logname(__file__)
-LAZY_TUPLES = True
+
+
+LAZY_TUPLES = False
 
 # fastgrid----------------------------------------------------------------------
 class Row(DictMixin):
+	LAZY_TUPLES = LAZY_TUPLES
 	def __init__(self, data, columns):
 		if isinstance(data, dict):
 			self.__dict__ = data.copy()
@@ -35,7 +38,9 @@ class Row(DictMixin):
 
 		self._columns = columns
 		self._lazyColumns = {}
-		self._lazyColumnsTuple = None
+		self._lazyColumns_oldStyle = {}
+		self._lazyColumnsTuple1 = {}
+		self._lazyColumnsTuple2 = {}
 		self._cachedAttributes = {}
 		self.LAZY = []
 
@@ -76,6 +81,8 @@ class Row(DictMixin):
 		# _thisShouldntHaveToBeEager is a hack to help us find the uses of this
 		# method that will be refactored when we dont want to eager load cells when
 		# injecting lazily loaded data
+		if _TIMING:
+			tm = time.time()
 		if isinstance(self, GroupingRow):
 			raise TypeError('GroupingRow') # bug 392021
 		elif isinstance(key, QtCore.QModelIndex):
@@ -88,11 +95,17 @@ class Row(DictMixin):
 			return None
 
 		cell = self.__dict__[key]
-		if cell.__class__.__name__=='PlaceHolderCell':
+
+		if key!=' ' and cell.__class__.__name__=='PlaceHolderCell':
 			if eager:
 				cell = self._replacePlaceHolderCell(key, caller+'Row.rowGetCell.')
 			else:
-				return None
+				cell = None
+
+		if _TIMING:
+			_TIMING['Row.rowGetCell'][0] += 1
+			_TIMING['Row.rowGetCell'][1] += time.time()-tm
+
 		return cell
 
 	def rowGetCellValue(self, key, eager=False):
@@ -101,29 +114,43 @@ class Row(DictMixin):
 			return self.LAZY[0]['rowSourceData'][key]
 		return cell.value
 
-	def rowSetStillLazyValueHack(self, key, eager=False):
-		cell = self.rowGetCell(key, eager)
-		if not cell:
-			return self.LAZY[0]['rowSourceData'][key]
-		return cell.value
+##	def rowSetStillLazyValueHack(self, key, eager=False):
+##		cell = self.rowGetCell(key, eager)
+##		if not cell:
+##			return self.LAZY[0]['rowSourceData'][key]
+##		return cell.value
 
 	_hackColumnWarning = False
 	def _replacePlaceHolderCell(self, colname, caller=''):
 		"""This is where the cell is inited"""
-		#print '_replacePlaceHolderCell', colname
+		#print "_replacePlaceHolderCell '%s'" % colname
 		if _TIMING:
 			tm = time.time()
-		c = dict((x['key'], x) for x in self.LAZY)[colname]
 		#row = self.DATA.rows[rowNum]
 		#c = row.LAZY[colNum]
-		cellClass = c['class']
-		cell = cellClass(c['rowNum'], c['key'], c['rowSourceData'],
-				         c['columnConfig'],
-				         gridConfig = c['gridConfig'],
-				         requestRefreshCallback = c['requestRefreshCallback'],
-				         sourceData = c['sourceData'],
-				         controller = c['controller'])
-		self[c['key']] = cell
+		if LAZY_TUPLES:
+			#colNumX = self.COLUMN_NAMES.index(colname)
+			colConfigX = self.DATA.columns.__dict__[colname]
+
+			cellClass = colConfigX.cellClass or Cell
+			cell = cellClass(rowNum = self.ROWNUMBER,
+			                      key = colname,
+			                      rowSourceData = self.DATA.sourceData[self.ROWNUMBER],
+			                      columnConfig = colConfigX,
+			                      requestRefreshCallback = self.DATA.requestRefreshCallback,
+			                      gridConfig = self.DATA.gridConfig,
+			                      sourceData = self.DATA.sourceData,
+			                      controller = self.DATA.controller,)
+		else:
+			c = dict((x['key'], x) for x in self.LAZY)[colname]
+			cellClass = c['class']
+			cell = cellClass(c['rowNum'], c['key'], c['rowSourceData'],
+				             c['columnConfig'],
+				             gridConfig = c['gridConfig'],
+				             requestRefreshCallback = c['requestRefreshCallback'],
+				             sourceData = c['sourceData'],
+				             controller = c['controller'])
+		self[colname] = cell
 		if _TIMING:
 			_TIMING['replacePlaceHolderCell'][0] += 1
 			_TIMING['replacePlaceHolderCell'][1] += time.time()-tm
@@ -453,16 +480,16 @@ class DisplayData(QtCore.QObject):
 		self._args = kwargs
 		self.rows = []
 
-		if isinstance(self.sourceData, list):
-			sourceData = self.sourceData
-		else:
-			sourceData = self.sourceData._raw # api.QueryResult - hacky bananaman
-		self._dataLength = len(sourceData)
+##		if isinstance(self.sourceData, list):
+##			sourceData = self.sourceData
+##		else:
+##			sourceData = self.sourceData._raw # api.QueryResult - hacky bananaman
+##		self._dataLength = len(sourceData)
 
 		self.CELLTIME = 0
 		self.TUPLETIME = 0
 
-		for i, row in enumerate(sourceData):
+		for i, row in enumerate(self.sourceData):
 			self.rows.append(self.setRowData(i, row))
 ##		if _TIMING:
 ##			qshot._timing._print_table('qgrid Displaydata', _TIMING)
@@ -562,6 +589,7 @@ class DisplayData(QtCore.QObject):
 	ROW_TIME = 0
 
 	def setRowData(self, i, rowdata):
+		TIMING_DEBUG_SUCKERS = False
 
 		row = rowdata#.copy()
 ####		row['  copy of orig rowdata'] = (h.address(rowdata), h.address(row))
@@ -572,18 +600,39 @@ class DisplayData(QtCore.QObject):
 		if _TIMING:
 			TM = tm = time.time()
 		row = Row(row, self.columns)
+		row.DATA = self
+		#row.ROWDATA = rowdata
+		row.ROWNUMBER = i
+		#row.COLUMN_NAMES = self.columnNames
+
 		_TIMING['Row init'][1] += time.time()-tm
 		_TIMING['Row init'][0] += 1
 
-		FASTER_SET_SHIT = {'rowSourceData': rowdata,
-				           'requestRefreshCallback': self.requestRefreshCallback,
-				           'gridConfig': self.gridConfig,
-				           'sourceData':  self.sourceData,
-				           'controller': self.controller
-				           }
+##		FASTER_SET_SHIT = {'rowSourceData': rowdata,
+##				           'requestRefreshCallback': self.requestRefreshCallback,
+##				           'gridConfig': self.gridConfig,
+##				           'sourceData':  self.sourceData,
+##				           'controller': self.controller
+##				           }
 
 		if _TIMING:
 			tm = time.time()
+		if TIMING_DEBUG_SUCKERS:
+			row._lazyColumnsTuple3 = dict((cn,None) for cn in self.columnNames)
+			row._lazyColumnsTuple4 = [None for x in self.columnNames]
+			row._lazyColumnsTuple5 = []
+
+		if LAZY_TUPLES:
+			for i, cn in enumerate(self.columnNames):
+				row.__dict__[cn] = PLACEHOLDER
+				if cn==' ':
+					row._lazyColumns[cn] = PLACEHOLDER
+				else:
+					if cn=='hack' and 'hack' not in row.COLUMN_NAMES:
+						cn = ' '
+					row._lazyColumns[cn] = (i, self.columns.__dict__[cn], rowdata[cn])
+				row.LAZY.append(row._lazyColumns[cn])
+			return row
 
 		for i, cn in enumerate(self.columnNames): # blahhhrggh, refactor this, bitch
 			# get column config (directly from Column class __dict__,
@@ -593,38 +642,49 @@ class DisplayData(QtCore.QObject):
 
 			row.__dict__[cn] = PLACEHOLDER
 			row._lazyColumns[cn] = {'class': cellClass,
-						            'rowNum': i,
-						            'key': cn,
-						            'rowSourceData': rowdata, # not a copy
-						            #'_columnConfig': columnConfig,
-						            'columnConfig': columnConfig,
-						            'requestRefreshCallback': self.requestRefreshCallback,
-						            'gridConfig': self.gridConfig,
-						            'sourceData':  self.sourceData,
-						            'controller': self.controller
-						            }
+			                        'rowNum': i,
+			                        'key': cn,
+			                        'rowSourceData': rowdata, # not a copy
+			                        #'_columnConfig': columnConfig,
+			                        'columnConfig': columnConfig,
+			                        'requestRefreshCallback': self.requestRefreshCallback,
+			                        'gridConfig': self.gridConfig,
+			                        'sourceData':  self.sourceData,
+			                        'controller': self.controller
+			                        }
 			row.LAZY.append(row._lazyColumns[cn])
 
-			#test tuples
-			tmtup = time.time()
-			row._lazyColumnsTuple = (cellClass, i, cn, rowdata, columnConfig,
-		                             columnConfig, self.requestRefreshCallback,
-		                             self.gridConfig, self.sourceData, self.controller)
-			_TIMING['Data.setRowData TUPLE'][1] += time.time()-tmtup
+			if TIMING_DEBUG_SUCKERS:
+				tmtup = time.time()
+				row._lazyColumnsTuple1[cn] = (cellClass, i, cn, rowdata, columnConfig,
+					                     columnConfig, self.requestRefreshCallback,
+					                     self.gridConfig, self.sourceData, self.controller)
+				_TIMING['Data.setRowData TUPLE'][1] += time.time()-tmtup
 
-			tmtup = time.time()
-			row._lazyColumnsTuple2 = (columnConfig, rowdata)
-			_TIMING['Data.setRowData TUPLE 2'][1] += time.time()-tmtup
-			##self.TUPLETIME = '%s/%s' % (_TIMING['Data.setRowData TUPLE'][1],
-			##                            _TIMING['Data.setRowData TUPLE 2'][1])
+				tmtup = time.time()
+				row._lazyColumnsTuple2[cn] = (i, columnConfig, rowdata)
+				_TIMING['Data.setRowData TUPLE 2'][1] += time.time()-tmtup
 
-		if _TIMING:
-			_TIMING['Data.setRowData'][0] += 1
-			_TIMING['Data.setRowData'][1] += time.time()-tm
+				tmtup = time.time()
+				row._lazyColumnsTuple3[cn] = (i, columnConfig, rowdata)
+				_TIMING['Data.setRowData TUPLE 3'][1] += time.time()-tmtup
 
-			self.ROW_TIME += time.time()-TM
-			_TIMING['row total'][0] += 1
-			_TIMING['row total'][1] += time.time()-TM
+
+				tmtup = time.time()
+				row._lazyColumnsTuple4[i] = (i, columnConfig, rowdata)
+				_TIMING['Data.setRowData TUPLE 4'][1] += time.time()-tmtup
+
+				tmtup = time.time()
+				row._lazyColumnsTuple5.append((i, columnConfig, rowdata))
+				_TIMING['Data.setRowData TUPLE 5'][1] += time.time()-tmtup
+
+			if _TIMING:
+				_TIMING['Data.setRowData'][0] += 1
+				_TIMING['Data.setRowData'][1] += time.time()-tm
+
+				self.ROW_TIME += time.time()-TM
+				_TIMING['row total'][0] += 1
+				_TIMING['row total'][1] += time.time()-TM
 		return row
 
 # Some old bugtest. Cant remember ever having seen this error

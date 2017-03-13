@@ -722,12 +722,13 @@ class GridLoader(object):
 		self.parent.view2().repaint()
 
 def extract_entitylist(entitylist):
+	#if qshot.QGRID_ENTITY: # fastgrid
 	return entitylist
-	if qshot.QGRID_ENTITY: # fastgrid
-		return entitylist
-	if 'entitylist' in str(type(entitylist)):
-		extract = []
-		for i, x in enumerate(entitylist):
-			extract.append(x.__dict__)
-		return extract
-	return entitylist
+##	if isinstance(entitylist[0], dict):
+##		return entitylist
+##	if 'entitylist' in str(type(entitylist)):
+##		extract = []
+##		for i, x in enumerate(entitylist):
+##			extract.append(x.__dict__)
+##		return extract
+##	return entitylist
