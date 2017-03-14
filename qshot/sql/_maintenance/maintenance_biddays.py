@@ -1,0 +1,92 @@
+# -*- coding: utf-8-*-
+from __future__ import division
+import os,sys
+# ------------------------------------------------------------------------------
+if __name__=='__main__':
+	import imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	del(x,imp)
+# ------------------------------------------------------------------------------
+
+import time
+import datetime
+import qshot
+qshot.QGRID_ENTITY = True
+from qshot import Path
+import qshot.api as api
+import qshot.api.db as db
+import qshot.sql.model as m
+import qshot.sql.events
+
+import qshot.apps.schedule.tripletex_import3 as triptrap
+triptrap.set_seq_length()
+
+SEQS = api.find('Sequence', [['status','is_not','omt'],
+                             ['code','is','q008.0'],
+                             ['projectname','is','elias'],
+                             ['code','is_not',['q501.0','q504.0','q505.0','q901.0','q902.0','q903.0']]])
+SHOTS = SEQS.shots#api.find('Shot', projectname='elias')
+isinstance(SHOTS, api.ShotList)
+TASKS = SHOTS.fetch_tasks(step=['layout','anim'])
+TASKS
+
+##shotsbyseq = {}
+##for s in SHOTS:
+##	shotsbyseq.setdefault(s.seqname, [])
+##	shotsbyseq[s.seqname].append(s)
+
+from qshot.lib.prettytable import PrettyTable
+
+headers = ['seq', 'seqlen',
+           'shot', 'shotcount', 'shotlen',
+           'task', 'percent',
+           'bid','bid2',
+           'adj','adj2',
+           'work', 'work2',
+           'remain','remain2']
+x = PrettyTable(headers)
+x.sortby = 'shot'
+#x.int_format['seqlen'] = '04d'
+#x.int_format['shotlen'] = '04d'
+
+
+for k in headers:
+	if k in ['seq', 'shot', 'task']:
+		x.align[k] = 'l'
+	else:
+		x.align[k] = 'r'
+
+#x.float_format = '3.1f'
+
+#SHOTS = SHOTS.to_dict('seqname')
+for s in SHOTS:
+	for t in s.tasks:
+		#print s.sequence.code, s.code, t.code, s
+		bid_days    = t.bid_days or 0
+		days_adjust = t.days_adjust or 0
+		worked      = t.worked or 0
+		remaining   = t.remaining or t.remaining
+		percent = (s.cut_duration / s.sequence.cut_duration) * 100
+		if not percent:
+			print 'no percent', s.code
+			continue
+		data = {"seq": s.sequence.code,
+		        "seqlen": s.sequence.cut_duration,
+		        "shot":s.code,
+		        'shotcount': len(s.sequence.shots),
+		        "shotlen": s.cut_duration,
+                 'task': t.code,
+		         'bid': bid_days,
+		         'adj': days_adjust,
+		         'work': worked,
+		         'remain': remaining,
+		         'percent': percent,
+		         'bid2': bid_days/percent     if bid_days else 0,
+		         'adj2': days_adjust/percent  if days_adjust else 0,
+		         'work2': worked/percent      if worked else 0,
+		         'remain2': remaining/percent if remaining else 0,
+		         }
+		x.add_row([data[k] for k in headers])
+print(x)
+x
