@@ -471,7 +471,9 @@ class TaskSummaryDelegate(_base_classes._base_TaskSummaryDelegate):
 		#if BID + ADJUST != REMAIN:
 		#	print task['code'], 'remain', REMAIN, BID + ADJUST
 
-		ARNFINN = False
+		PRODUCTION_MANAGER = qshot.USERNAME in ('arnfinn','jonas.ny','j2o')\
+		    or qshot.HOSTNAME in ('stasjon68','qbrick')
+
 		more_text = ''
 		text2 = ''
 		def number(value, suffix='', prefix=''):
@@ -486,7 +488,7 @@ class TaskSummaryDelegate(_base_classes._base_TaskSummaryDelegate):
 			return text + suffix
 
 
-		if not ARNFINN:
+		if not PRODUCTION_MANAGER:
 			value = ''
 			text2 = ''
 			if task['status'] == 'fin':
@@ -523,41 +525,41 @@ class TaskSummaryDelegate(_base_classes._base_TaskSummaryDelegate):
 			else:
 				return
 
-		if ARNFINN:
-			arnfinn = ''
+		if PRODUCTION_MANAGER:
+			bid_text = ''
 			if BID:
-				arnfinn += 'Bid: {0:.1f}d'.format(BID)
+				bid_text += 'Bid: {0:.1f}'.format(BID)
 			else:
 				BID = 0
 			if ADJUST:
-				arnfinn += '\nAdjust: {0:.1f}d'.format(ADJUST)
+				bid_text += '\nAdjust: {0:.1f}'.format(ADJUST)
 			else:
 				ADJUST = 0
 			if WORKED:
-				arnfinn += '\nWorked: {0:.1f}d'.format(WORKED)
+				bid_text += '\nWork: {0:.1f}'.format(WORKED)
 			else:
 				WORKED = 0
 			if BID and WORKED:
 				result = BID-ADJUST-WORKED
 				if result > 0:
-					arnfinn += '\nResult: +{0:.1f}d'.format(result)
+					bid_text += '\nResult: +{0:.1f}'.format(result)
 				else:
-					arnfinn += '\nResult: {0:.1f}d'.format(result)
+					bid_text += '\nResult: {0:.1f}'.format(result)
 
 
 		painter.setPen(fontColor.toRgb())
 
-		if ARNFINN:
+		offset_y = 0
+		if PRODUCTION_MANAGER:
 			painter.drawText(r.x()+4, r.y() + 18, r.width() - 1, r.height() - 2,
-			                 Qt.AlignLeft | Qt.AlignTop, arnfinn)
+			                 Qt.AlignLeft | Qt.AlignTop, bid_text)
 		else:
-			offset_y = 0
 			if task['status'] != 'fin':
 				painter.drawText(r.x()+4,
 						         r.y() + 18,
 						         r.width() - 1,
 						         30,
-						         Qt.AlignLeft | Qt.AlignTop, value)
+						         Qt.AlignLeft | Qt.AlignTop, text2)
 				offset_y = 20
 
 		fontColor = QtGui.QColor(150,150,150)
