@@ -91,7 +91,8 @@ if 1:
 			if sourcedata:
 				self._loadManager.loadNotes(sourcedata)
 			else:
-				self.note_widget.clearNotes()
+				#self.note_widget.clearNotes()
+				self._loadManager.loadNotes('NO_NOTES_CLEAR_PANEL')
 
 		if self.page_type == 'Cut':# and self.cutInfoPanel.isVisible():
 			self._loadManager.loadCutInfo(sourcedata)

@@ -105,12 +105,27 @@ class NoteApplication(_qshot_core.Application):
 		else:
 			self.signals = None
 
+	def set_no_context(self):
+		# check if we need saving
+		self.context = None
+		# Hack: loadingGrid_blockSignals prevents NoteWidget._onGridSelectionChanged()
+		#       from firing set_current_note so that we end up with multiple calls
+		panel = self.window
+		panel.loadingGrid_blockSignals = True
+		panel.GRID.CONTROLLER.clear()
+		panel.box.clearNoteEdit(force_refresh_gui=True)
+		# clear clearNoteEdit does this: panel.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
+		del(panel.loadingGrid_blockSignals)
 
 	def set_context(self, entity,
 	                current_note = None,
 	                refresh_gui = True,
 	                force_refresh_gui = False,
 	                force_include_notes = None):
+		if entity=='NO_NOTES_CLEAR_PANEL': # hack, obviously
+			self.set_no_context()
+			return
+
 		if 'ID' not in entity:
 			entity['ID'] = [entity.get('entity_type'), entity.get('code'), entity.get('id')]
 		if 'STR' not in entity:

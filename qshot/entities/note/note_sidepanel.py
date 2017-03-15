@@ -607,11 +607,14 @@ class NoteGrid(grid.Grid):
 	def _mousePressed(self, event):
 		"""Show the status and type menus if clicking in the icon area of the row"""
 		v = self.view2()
+		selectedIndexes = self.CONTROLLER.selectedIndexes()
+		if not selectedIndexes:
+			return
 		x,y = event.x(), event.y()
 		clickRect = (0,5,20,18)
 		localPos = v.mapFromGlobal(event.pos())
 		pos = v.viewport().mapToGlobal(event.pos())
-		visualRect = self.view2().visualRect(self.CONTROLLER.selectedIndexes()[0])
+		visualRect = self.view2().visualRect(selectedIndexes[0])
 
 		is_in_upper_part_of_row = (event.pos().y() >= visualRect.y()
 			                       and event.pos().y() <= visualRect.y() + 20)
