@@ -44,6 +44,10 @@ def task_summary(task, webpage=False):
 	if data['status_changed']:
 		#statchanged = prdate.task_cell_pretty_date1(data['status_changed'], '%b %d')[0].replace('\n','<br>')
 		data['status_changed_str'] = data['status_changed'].strftime('%b %d, %Y')
+		if data['status_changed_by']:
+			data['status_changed_str'] += '<br>by %s' % data['status_changed_by']
+	elif data['status_changed_by']:
+			data['status_changed_str'] += data['status_changed_by']
 	else:
 		data['status_changed_str'] = ''
 
@@ -144,6 +148,9 @@ def _create_entry(task, data, delegates_scratch, webpage=False):
 
 			entry['worked']         = task['worked']
 			entry['status_changed_str'] = pretty_datex(task['status_changed'])
+			if task['status_changed_by']:
+				entry['status_changed_str'] += '<br>by %s' % task['status_changed_by']
+
 			if 'days' in entry: # maybe not on assets?
 				entry['actual_days'] = len(entry['days'])
 				entry['start']       = pretty_datex(entry['days'][0]['date'])
