@@ -25,10 +25,10 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 
 	# todo: why isnt't this unicode
 	name      = sq.Column(sq.VARCHAR(64))
-	shotname  = sq.Column(sq.VARCHAR(64))
-	seqname   = sq.Column(sq.VARCHAR(64))
+	shotname  = sq.Column(sq.VARCHAR(64), info={'no_events': True})
+	seqname   = sq.Column(sq.VARCHAR(64), info={'no_events': True})
 	step      = sq.Column(sq.String(16), default='')
-	master    = sq.Column(sq.Boolean, default=False)
+	master    = sq.Column(sq.Boolean, default=False, info={'no_events': True})
 	layer     = sq.Column(sq.String(64), default='')
 	status    = sq.Column(sq.String(16), default='')
 	current   = sq.Column(sq.Boolean)

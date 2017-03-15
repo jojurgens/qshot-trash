@@ -98,11 +98,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		    TaskCodeColumn(gridConfig=gridConfig),
 		    TaskNoteCountColumn(gridConfig=gridConfig),
 		    TaskStatusColumn(gridConfig=gridConfig),
-		    ('status_changed',   '',   'date',      False  , {'hidden':True}),
 		    TaskUserColumn(gridConfig=gridConfig),
 
 		    ('priority',     '',                'int',     True  , {}),
 		    ('custom_task',  '',                'bool',     True  , {'hidden':True}),
+
 		    ('bid_days',     'Bid Days',        'float',   True  , {'tip': TIP}),
 		    ('days_adjust',  'Days Adjust',     'float',   True  , {'tip': TIP}),
 
@@ -121,13 +121,23 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		    ('worked',     'Worked Days',     'float',   True  , {'tip': TIP}),
 		    ('remaining',  'Remaining Days',  'float',   True  , {'tip': TIP}),
 
+		    ('bid_days2',     'Bid Hrs/shot',        'float',   True  , {'hidden':True, 'tip': TIP}),
+		    ('days_adjust2',  'Hrs Adjust/shot',     'float',   True  , {'hidden':True, 'tip': TIP}),
+		    ('worked2',       'Worked Hrs/shot',     'float',   True  , {'hidden':True, 'tip': TIP}),
+		    ('remaining2',    'Remaining Hrs/shot',     'float',   True  , {'hidden':True, 'tip': TIP}),
+		    #('remaining2',  'Remaining Days',  'float',   True  , {'tip': TIP}),
+
+
+		    ('status_changed_by', '',   'str',      False  , {'hidden':False}),
+		    ('status_changed',   '',   'date',      False  , {'hidden':False, 'width':75}),
+
 			('start_date',    '',          'datetime',        False,
 		            {'wordwrap': True,
 		             'cellClass': prdate.TaskDateCell,
 		             'hidden': True,
 		             'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate,
 		             'cellContextMenu': task_menu.TaskDateMenu,
-		             'showMenuOnDoubleClick': True
+		             'showMenuOnDoubleClick': True,
 		             }),
 
 			('due_date',      'Deadline',          'datetime', False,

@@ -433,6 +433,7 @@ class Assetfile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		if (value or self.status)\
 		   and value != self.status:
 			self.status_changed = dt.datetime.now()
+			self.status_changed_by = qshot.LoggedInUser.name
 		return value
 
 # ==============================================================================
@@ -1193,6 +1194,13 @@ class Take(_b.EntityBase, DeclarativeBase,
 
 class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Task')
+	"""
+	ALTER TABLE `qshot4`.`task`
+	   ADD COLUMN `bid_days2` INT(11) NULL AFTER `_thumbnail2`,
+	   ADD COLUMN `days_adjust2` INT(11) NULL AFTER `bid_days2`,
+	   ADD COLUMN `worked2` INT(11) NULL AFTER `days_adjust2`,
+	   ADD COLUMN `status_changed_by` VARCHAR(62) NULL AFTER `worked2`;
+	"""
 
 	def __init__(self, *args, **kwargs):
 		super(Task, self).__init__(*args, **kwargs)
@@ -1203,14 +1211,23 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	step        = sq.Column(sq.String(32), default='')
 	status      = sq.Column(sq.String(10), default='') # need to count empty, so not null
 	status_changed = sq.Column(sq.DateTime, nullable=True, info={'no_events': True})
+	status_changed_by = sq.Column(sq.String(62), info={'no_events': True})
+
 	# todo: is this really unicode
 	usernames   = sq.Column(sq.Unicode(128), default=u'')
 	start_date  = sq.Column(sq.DateTime, nullable=True)
 	due_date    = sq.Column(sq.DateTime, nullable=True)
+
 	bid_days    = sq.Column(sq.Float, nullable=True)
 	days_adjust = sq.Column(sq.Float, nullable=True)
 	worked      = sq.Column(sq.Float, nullable=True)
 	remaining   = sq.Column(sq.Float, nullable=True)
+
+	bid_days2    = sq.Column(sq.Float, default=0)
+	days_adjust2 = sq.Column(sq.Float, default=0)
+	worked2      = sq.Column(sq.Float, default=0)
+	remaining2      = sq.Column(sq.Float, default=0)
+
 	priority    = sq.Column(sq.Integer, default=0)
 	link_type   = sq.Column(sq.String(32), default='')
 	asset_type  = sq.Column(sq.String(32), default='')
@@ -1221,7 +1238,6 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 	duration_str=sq.Column(sq.String(32))            # 48471 deprecate Task.duration/duration_str
 	duration    = sq.Column(sq.Float, nullable=True) # 48471 deprecate Task.duration/duration_str
-
 	if _INCLUDE_DEPRECATED:
 		comment      = sq.Column(sq.Unicode(750), nullable=True) # solan 1 takes (i think)
 		estimate_str = sq.Column(sq.String(32))
@@ -1288,6 +1304,7 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		if (value or self.status)\
 		   and value != self.status:
 			self.status_changed = dt.datetime.now()
+			self.status_changed_by = qshot.LoggedInUser.name
 		return value
 
 	@sq.orm.validates('asset')
