@@ -479,26 +479,28 @@ class Entity(_basebase):
 				oth.set_relationship_attr(backref_attribute, self)              # Version.take = self
 		return other_side
 
+
 	_UPDATES = {}
-	def setattr(self, key, value, commit=False):
+	def setattr(self, column, value, commit=False):
+		"""
+		Sets value on given column to value. Changes are not saved to the
+		databse until ``commit()`` is called."""
 		entity_key = (self.entity_type, self.id)
 		self._UPDATES.setdefault(entity_key, {'entity_type': self.entity_type,
 		                                      'id': self.id,})
-		self._UPDATES[entity_key][key] = value
-		self[key] = value
+		self._UPDATES[entity_key][column] = value
+		self[column] = value
+
 
 	def commit(self, events=None,
 	           callback = None,
 	           commit_for_real = True,
 	           batch_update_activity = None):
-##		changes = []
-##		for (etype, id), values in self._UPDATES.items():
-##			for k, v in values:
-##				changes.append({'entity_type': etype,
-##				                'id': id,
-##				                k: v})
+		"""
+		Commits changes to *all* entities of all types, that have been modified with ``setattr``
+		"""
 		if not self._UPDATES:
-			print('No changes to save')
+			warnings.warn('No changes to save')
 			return {}
 		result = _db.batch_update2(self._UPDATES.values(),
 		                           events = events,

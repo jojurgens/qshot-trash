@@ -698,7 +698,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		#if BID + ADJUST != REMAIN:
 		#	print task['code'], 'remain', REMAIN, BID + ADJUST
 
-		PRODUCTION_MANAGER = qshot.USERNAME in ('arnfinn','jonas.ny','jo','joju')\
+		PRODUCTION_MANAGER = qshot.USERNAME in ('arnfinn','jonas.ny','jo','j2oju')\
 		    or qshot.HOSTNAME in ('stasjon68','qbrick')
 
 		more_text = ''

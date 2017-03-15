@@ -51,6 +51,9 @@ def batch_update(entity_type,
 					callback = <function after_descriptions_canged at 0x02EFA470>,
 					commit_for_real = True)
 		"""
+	if events is True and qshot.sql.events.NO_EVENTS2 is True:
+		warnings.warn('batch_update2() was called with events=True,'
+		              'but events are currently disabled')
 
 	if not changes:
 		warnings.warn('batch_update %s: No changes to save' % entity_type)
@@ -130,12 +133,13 @@ def batch_update2(changes,
 	for entry in changes:
 		if isinstance(entry, list):
 			assert len(entry) == 4
-			assert isinstance(entry[0], str)
-			assert isinstance(entry[1], (int,long))
-			assert isinstance(entry[2], str)
+			assert isinstance(entry[0], str), TypeError('entry[0]')
+			assert isinstance(entry[1], (int,long)), TypeError('entry[1]')
+			assert isinstance(entry[2], str), TypeError('entry[2]')
 			assert isinstance(entry[3], (basestring, type(None),
 			                             int, long, bool, float,
-			                             dt.date, dt.datetime))
+			                             dt.date, dt.datetime)), TypeError('entry[3]')
+
 			entry = {'entity_type': entry[0],
 			         'id': entry[1],
 			         entry[2]: entry[3]}
@@ -175,7 +179,7 @@ def _update_raw(entity_type, changes):
 	return statement
 
 
-def _update_declarative(entity_type, changes, events, commit=False):
+def _update_declarative(entity_type, changes, events, commit=False, precommit=True):
 	"""Perform given changes, using qshot.sql.model."""
 	# Todo: Option to pass actual SqlAlchemy records, when we've already fetched those fron the original script
 	kwargs = locals().copy()
@@ -185,6 +189,9 @@ def _update_declarative(entity_type, changes, events, commit=False):
 	import qshot.sql.events
 
 	if events is not None:
+		# This might be redundant - it's done by qshot.sql.base.Base.commit already.
+		# Todo 2017-03-15: Check if no event stuff happens when it's only disabled
+		#                  once we reach Base.commit()
 		current_event_state = qshot.sql.events.NO_EVENTS2
 		qshot.sql.events.NO_EVENTS2 = not events
 
@@ -202,47 +209,47 @@ def _update_declarative(entity_type, changes, events, commit=False):
 	          'events_logged': kwargs['events']}
 
 	for change in kwargs['changes']:
-		# for each change, get the record object with corresponding id
+		# For each change entry, get the record object with corresponding id
 		record = entities_by_id.get(change['id'])
 
 		for colname, value in change.items():
-			# set the values in the change dict on the record object
+			# Set the values in the change dict on the record object
 			if colname in ('id','entity_type') or colname.startswith('__'):
+				# We obviously don't want to set the id on an existing record.
+				# entity_type is not a database column, and dict keys starting
+				# with __ are only used for debuggin.
 				continue
 			elif not hasattr(record, colname):
 				raise KeyError('%s is not a column on %s' % (colname, kwargs['entity_type']))
 
 			value_orig = getattr(record, colname)
-			if value == value_orig: # Todo 2015-03-24: improve datetime (tz, date vs datetime vs string)
+			if value == value_orig:
+				# Todo 2015-03-24: Improve comparing old and new values when
+				# using datetime (tz, date vs datetime vs string)
 				result['unchanged'].append({'record': record,
 				                            'column': colname, 'value': value})
-				continue
+			else:
+				# Set value on record
+				setattr(record, colname, value)
 
-			# set value on record
-			setattr(record, colname, value)
+				result['changed'].setdefault(record.id, {'code': record.code,
+					                                     'id':   record.id,
+					                                     'entity_type': kwargs['entity_type']})
 
-			result['changed'].setdefault(record.id, {'code': record.code,
-			                                         'id':   record.id,
-			                                         'entity_type': kwargs['entity_type']})
+				if colname in result['changed'][record.id]:
+					# Todo: Check for this *before* we start modifying the SqlAlchemy records
+					raise qshot.ArgumentError('got multiple entries for column %s on %s %i' \
+						                      % (colname, kwargs['entity_type'], record.id))
 
-			if colname in result['changed'][record.id]:
-				raise qshot.ArgumentError('got multiple entries for column %s on %s %i' \
-				                          % (colname, kwargs['entity_type'], record.id))
+				result['changed'][record.id][colname] = {'old_value': value_orig,
+					                                     'new_value': value}
 
-			result['changed'][record.id][colname] = {'old_value': value_orig,
-			                                         'new_value': value}
-
-##	if kwargs['commit'] and result['changed']:
-##		current_events_setting = qshot.sql.events.NO_EVENTS2
-##		qshot.sql.events.NO_EVENTS2 = kwargs['events'] is False
-##		# DO COMMIT
-##		table.commit()
-##		qshot.sql.events.NO_EVENTS2 = current_events_setting
+	if commit:
+		m.commit()
 
 	if events is not None:
 		qshot.sql.events.NO_EVENTS2 = current_event_state
-	if commit:
-		m.commit()
+
 	return result
 
 

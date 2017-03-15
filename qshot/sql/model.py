@@ -1206,10 +1206,10 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	worked      = sq.Column(sq.Float, nullable=True)
 	remaining   = sq.Column(sq.Float, nullable=True)
 
-	bid_days2    = sq.Column(sq.Float, default=0)
-	days_adjust2 = sq.Column(sq.Float, default=0)
+	bid2         = sq.Column(sq.Float, default=0)
+	bid_adjust2  = sq.Column(sq.Float, default=0)
 	worked2      = sq.Column(sq.Float, default=0)
-	remaining2      = sq.Column(sq.Float, default=0)
+	remaining2   = sq.Column(sq.Float, default=0)
 
 	priority    = sq.Column(sq.Integer, default=0)
 	link_type   = sq.Column(sq.String(32), default='')

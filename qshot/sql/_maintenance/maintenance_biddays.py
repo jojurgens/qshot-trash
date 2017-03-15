@@ -17,7 +17,8 @@ from qshot import Path
 import qshot.api as api
 import qshot.api.db as db
 import qshot.sql.model as m
-import qshot.sql.events
+#import qshot.sql.events
+#qshot.sql.events.NO_EVENTS2 = True
 
 import qshot.apps.schedule.tripletex_import3 as triptrap
 triptrap.set_seq_length()
@@ -38,21 +39,21 @@ TASKS
 
 from qshot.lib.prettytable import PrettyTable
 
-headers = ['seq', 'seqlen',
-           'shot', 'shotcount', 'shotlen',
-           'task', 'percent',
+headers = ['seqlength',
+           'shotname', 'shotcount', 'shotlength',
+           'taskname', 'percent',
            'bid','bid2',
            'adj','adj2',
            'work', 'work2',
            'remain','remain2']
 x = PrettyTable(headers)
-x.sortby = 'shot'
-#x.int_format['seqlen'] = '04d'
-#x.int_format['shotlen'] = '04d'
+x.sortby = 'shotname'
+#x.int_format['seqlength'] = '04d'
+#x.int_format['shotlength'] = '04d'
 
 
 for k in headers:
-	if k in ['seq', 'shot', 'task']:
+	if k in ['shotname', 'taskname']:
 		x.align[k] = 'l'
 	else:
 		x.align[k] = 'r'
@@ -62,6 +63,7 @@ for k in headers:
 #SHOTS = SHOTS.to_dict('seqname')
 for s in SHOTS:
 	for t in s.tasks:
+		isinstance(t, api.TaskEntity)
 		#print s.sequence.code, s.code, t.code, s
 		bid_days    = t.bid_days or 0
 		days_adjust = t.days_adjust or 0
@@ -71,22 +73,32 @@ for s in SHOTS:
 		if not percent:
 			print 'no percent', s.code
 			continue
-		data = {"seq": s.sequence.code,
-		        "seqlen": s.sequence.cut_duration,
+		data = {"seq": s.sequence,
+		        "seqlength": s.sequence.cut_duration,
 		        "shot":s.code,
+		        "shotname":s.code,
 		        'shotcount': len(s.sequence.shots),
-		        "shotlen": s.cut_duration,
-                 'task': t.code,
-		         'bid': bid_days,
-		         'adj': days_adjust,
-		         'work': worked,
-		         'remain': remaining,
-		         'percent': percent,
-		         'bid2': bid_days/percent     if bid_days else 0,
-		         'adj2': days_adjust/percent  if days_adjust else 0,
-		         'work2': worked/percent      if worked else 0,
-		         'remain2': remaining/percent if remaining else 0,
-		         }
-		x.add_row([data[k] for k in headers])
+		        'shotlength': s.cut_duration,
+		        'task': t,
+		        'taskname': t.code,
+		        'bid': bid_days,
+		        'adj': days_adjust,
+		        'work': worked,
+		        'remain': remaining,
+		        'percent': percent,
+		        'bid2':    bid_days/percent     if bid_days else 0,
+		        'adj2':    days_adjust/percent  if days_adjust else 0,
+		        'work2':   worked/percent      if worked else 0,
+		        'remain2': remaining/percent if remaining else 0,
+		        }
+		printdata = data.copy()
+		for k in ('percent','bid2', 'adj2', 'work2', 'remain2'):
+			printdata[k] = round(printdata[k], 2)
+		x.add_row([printdata[k] for k in headers])
+
+		t.setattr('bid2', data['bid2'])
+		t.setattr('bid_adjust2', data['adj2'])
+		t.setattr('worked2', data['work2'])
+		t.setattr('remaining2', data['remain2'])
 print(x)
-x
+t.commit(events=False)

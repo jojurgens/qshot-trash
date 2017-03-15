@@ -338,30 +338,42 @@ class Base(object):
 	def commit(cls, auto_reconnect=True, quiet=False,
 	           catch_errors=qshot.config.CATCH_SQL_COMMIT_ERRORS,
 	           events = None):
-		'''Shortcut to ``session.commit``.'''
+		"""""
+		Shortcut to ``session.commit`` - with some basic error handling that
+		will create a new session if the commit fails. This is pretty important
+		when running in a web app or desktop gui, since nothing will work as long
+		as we have a dirty session."""
 		if events is not None:
-			# todo> Make sure no events are saved, delete those that have been created?
+			# Todo: Make sure no events are saved, delete those that have been created?
 			import qshot.sql.events
 			current_event_state = qshot.sql.events.NO_EVENTS2
 			qshot.sql.events.NO_EVENTS2 = not events
 
 		if hasattr(cls.session, 'DONT_EVEN_THINK_ABOUT_IT'):
+			# Cheap hack to make absolutely sure that nothing is committed by
+			# accident during debug
 			return
 
 		if not catch_errors:
+			# Commit right away and deal with errors yourself, instead of trying
+			# to keep things alive
 			cls.session.commit()
 		else:
 			try:
 				cls.session.commit()
 			except Exception as err:
+				# Oh darn. Attempt to replace the session so that we can continue
+				# running.
 				print 'session commit error: %s' % repr(err)
 				if not quiet \
 				   and qshot.config.SESSION_ERROR_CALLBACK \
 				   and EXCEPTION_CALLBACK:
+					# Do stuff such as displaying a message box in the gui
+					# informing the user that the database got sick
 					EXCEPTION_CALLBACK('commit', err)
+
 				if auto_reconnect:
 					cls._replace_sessions('commit', err)
-			# no point actually committing, since it's a new session
 
 		if events is not None:
 			qshot.sql.events.NO_EVENTS2 = current_event_state
