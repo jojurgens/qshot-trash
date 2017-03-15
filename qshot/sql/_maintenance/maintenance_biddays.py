@@ -24,7 +24,7 @@ import qshot.apps.schedule.tripletex_import3 as triptrap
 triptrap.set_seq_length()
 
 SEQS = api.find('Sequence', [['status','is_not','omt'],
-                             ['code','is','q008.0'],
+                             #['code','is','q007.0'],
                              ['projectname','is','elias'],
                              ['code','is_not',['q501.0','q504.0','q505.0','q901.0','q902.0','q903.0']]])
 SHOTS = SEQS.shots#api.find('Shot', projectname='elias')
@@ -61,24 +61,26 @@ for k in headers:
 #x.float_format = '3.1f'
 
 #SHOTS = SHOTS.to_dict('seqname')
-for s in SHOTS:
-	for t in s.tasks:
+for shot in SHOTS:
+	for t in shot.tasks:
 		isinstance(t, api.TaskEntity)
-		#print s.sequence.code, s.code, t.code, s
+		#print shot.sequence.code, shot.code, t.code, shot
 		bid_days    = t.bid_days or 0
 		days_adjust = t.days_adjust or 0
 		worked      = t.worked or 0
 		remaining   = t.remaining or t.remaining
-		percent = (s.cut_duration / s.sequence.cut_duration) * 100
-		if not percent:
-			print 'no percent', s.code
+		if not shot.cut_duration:
 			continue
-		data = {"seq": s.sequence,
-		        "seqlength": s.sequence.cut_duration,
-		        "shot":s.code,
-		        "shotname":s.code,
-		        'shotcount': len(s.sequence.shots),
-		        'shotlength': s.cut_duration,
+		percent = (shot.cut_duration / shot.sequence.cut_duration) * 100
+		if not percent:
+			print 'no percent', shot.code
+			continue
+		data = {"seq": shot.sequence,
+		        "seqlength": shot.sequence.cut_duration,
+		        "shot":shot.code,
+		        "shotname":shot.code,
+		        'shotcount': len(shot.sequence.shots),
+		        'shotlength': shot.cut_duration,
 		        'task': t,
 		        'taskname': t.code,
 		        'bid': bid_days,
@@ -86,10 +88,10 @@ for s in SHOTS:
 		        'work': worked,
 		        'remain': remaining,
 		        'percent': percent,
-		        'bid2':    bid_days/percent     if bid_days else 0,
-		        'adj2':    days_adjust/percent  if days_adjust else 0,
-		        'work2':   worked/percent      if worked else 0,
-		        'remain2': remaining/percent if remaining else 0,
+		        'bid2':    (bid_days * percent) / 100   if bid_days else 0,
+		        'adj2':    (days_adjust * percent) / 100 if days_adjust else 0,
+		        'work2':   (worked * percent) / 100      if worked else 0,
+		        'remain2': (remaining * percent) / 100   if remaining else 0,
 		        }
 		printdata = data.copy()
 		for k in ('percent','bid2', 'adj2', 'work2', 'remain2'):

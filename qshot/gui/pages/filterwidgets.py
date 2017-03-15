@@ -311,6 +311,8 @@ class ClearableComboWidget(QtGui.QWidget):
 			if value:
 				if isinstance(value, basestring):
 					warnings.warn('ClearableCOmboWidget value given as string')
+				elif isinstance(value, bool):
+					warnings.warn('ClearableCOmboWidget value given as True/False')
 				else:
 					value = value.get('name', value['code'])
 				# new style asset combo - 2.5.3: setComboValue bugfix
