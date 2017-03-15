@@ -688,7 +688,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			tm = time.time()
 		#fontColor = QtGui.QColor(150,150,150)
 		pen = self._daysRemainingPen
-		return
+
 		for k in ('bid_days','days_adjust','worked','remaining'):
 			if task[k] is None:
 				task[k] = 0
@@ -698,7 +698,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		#if BID + ADJUST != REMAIN:
 		#	print task['code'], 'remain', REMAIN, BID + ADJUST
 
-		PRODUCTION_MANAGER = qshot.USERNAME in ('arnfinn','jonas.ny','jo','jo22ju')\
+		PRODUCTION_MANAGER = qshot.USERNAME in ('arnfinn','jonas.ny','jo','joju')\
 		    or qshot.HOSTNAME in ('stasjon68','qbrick')
 
 		more_text = ''
