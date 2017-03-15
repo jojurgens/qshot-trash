@@ -378,10 +378,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def cancelWriting(self):
 		self.log.info('')
-		is_creating = self.isCreating()
-		self.load_note_in_form(self._note_values, 'cancelWriting')
-		if is_creating:
-			self.DADDY.GRID.selectLastRow()
+		self.set_create_note_mode('read_note', 'NoteEditArea.cancelWriting')
+		self.note_signal.emit('refresh_context',{})
 
 
 	def _setStepFromSubject(self, text):
@@ -532,14 +530,14 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			self.loadNoteForm('CLEAR_GRID')
 
 		context = self.NoteApp.context
-		if context._open_notes:
+		if context and context._open_notes:
 			raise Exception('context has notes')
 
 		for k, v in self.gui.__dict__.items():
 			if k.startswith('f_'):
 				qth.setValue(v, None, blockSignals=True)
 
-		if context.entity:
+		if context and context.entity:
 			qth.setValue(self.gui.f_task_id, context.id, blockSignals=True)
 			if context._notes:
 				# no notes shown in gui, but does in fact have closed notes
