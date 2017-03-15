@@ -36,8 +36,38 @@ Maybe use formatted string for text: less space; allows html formatting.
 * Edit 2015-01-12: Now we have almost 4 million records. Still haven't dealt with it
 * Edit 2016-11-30: 8 million
 """
+"""
+SELECT entity_type, COUNT(entity_type), attribute_name, COUNT(attribute_name)
+FROM eventlog GROUP BY entity_type,attribute_name ORDER BY entity_type,attribute_name
 
 
+DELETE FROM eventlog WHERE attribute_name='_thumbnail';
+DELETE FROM eventlog WHERE  USER = 'qshot(refresh_takes) 9257';
+DELETE FROM eventlog WHERE old_value IS NULL AND new_value = "''"
+
+SELECT  entity_type, attribute_name, COUNT(attribute_name) FROM eventlog GROUP BY entity_type, attribute_name
+
+
+SELECT * FROM EventLog where entity_type='Version' AND attribute_name='path_base'
+
+SELECT entity_type, attribute_name, COUNT(attribute_name) FROM eventlog /*WHERE attribute_name='projectname'*/ GROUP BY entity_type, attribute_name
+
+SELECT entity_type, attribute_name, COUNT(attribute_name) FROM eventlog WHERE entity_type='Version' AND attribute_name='path_base' AND old_value!="''" GROUP BY entity_type, attribute_name
+
+SELECT entity_type, attribute_name, COUNT(attribute_name) FROM eventlog WHERE old_value="''" GROUP BY entity_type, attribute_name
+
+DELETE  FROM EventLog WHERE entity_type='Version' AND attribute_name='age_difference';
+DELETE  FROM EventLog WHERE entity_type='Version' AND attribute_name='seqname';
+DELETE  FROM EventLog WHERE entity_type='Version' AND attribute_name='shotname';
+DELETE  FROM EventLog WHERE entity_type='Shot' AND attribute_name='seqname';
+DELETE  FROM EventLog WHERE attribute_name='projectname';
+DELETE  FROM EventLog WHERE entity_type='Task' AND attribute_name='projectname';
+DELETE  FROM EventLog WHERE entity_type='Activity' AND attribute_name='sequence_code';
+
+DELETE  FROM EventLog WHERE entity_type='Version' AND attribute_name='path_base' AND old_value="''";
+DELETE  FROM EventLog WHERE entity_type='Version' AND attribute_name='path_root' AND old_value="''";
+
+"""
 import os, time
 import datetime as dt
 import sqlalchemy, sqlalchemy.orm, sqlalchemy.util.langhelpers

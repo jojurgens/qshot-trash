@@ -100,6 +100,15 @@ class SavedSettings(object):
 		settings.setdefault('columnsWidth', {})# grouping2017
 		settings.setdefault('grouping2017', {})# grouping2017
 		settings.setdefault('autoCollapseGroups', False)# grouping2017
+
+		if not settings.get('task_status_changed_columns'):
+			if 'task' in self.DADDY._name.lower():
+				for k in ('status_changed','status_changed_by'):
+					for settingkey in ('columnOrder','columnsHidden'):
+						if settingkey in settings:
+							if k in settings[settingkey]:
+								settings[settingkey].pop(settings[settingkey].index(k))
+			settings['columnsVisible'].extend(['status_changed','status_changed_by'])
 		if not settings.get('grouping2017') \
 		   and self.DADDY.gridConfig['defaultGrouping']\
 		   and not settings.get('appliedDefaultGrouping'):
@@ -225,8 +234,8 @@ class SavedSettings(object):
 		qsettings.setValue('selected', slected)
 		# end grouping2017
 
-		if self.DADDY._name == u'knerten4-Shot/knerten4':
-			qsettings.setValue('forceRestoreSettings', {'knerten4': '2.6.6'})
+		#qsettings.setValue('forceRestoreSettings', {['Task','status_changed']: '2.7.7',
+		#                                            ['Task','status_changed_by']: '2.7.7'})
 
 		qsettings.endGroup()
 

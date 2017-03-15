@@ -68,10 +68,12 @@ DONT_CREATE_IF_NO_TASK = False
 
 TASK_DISPLAY = {
     'show_all_tasks': False,
+    'paint_id_on_empty_tasks': True,
     'show_assigned_waiting': False,
     'show_unassigned_waiting': False,
     'show_assigned_omit': False,
     'show_unassigned_omit': False,
+    'show_all_on_final': False, # not used
     'show_time_range': True}
 
 
@@ -338,6 +340,21 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryDelegate').debug
 
 	_taskColors = {}
+	def __init_267__(self, *args, **kwargs):
+		super(TaskSummaryDelegate, self).__init__(*args, **kwargs)
+		self._grey = QtGui.QColor(175,175,175)
+		self._textColor = QtGui.QColor(175,175,175)
+		self._textColor = QtGui.QColor(*COLORS['text'][1]) # (220, 220, 220)
+
+		self._remainingTextColor = QtGui.QColor(150,150,150)
+		self._overdueTextColor = QtGui.QColor(250,70,70)
+
+		self._greyPen = QtGui.QPen(self._grey)
+		self._textPen = QtGui.QPen(self._textColor)
+		self._daysRemainingPen = QtGui.QPen(QtGui.QColor(150,150,150))
+		self._overduePen = QtGui.QPen(QtGui.QColor(250,70,70))
+		self._darkGreenPen = QtGui.QPen(QtGui.QColor('darkgreen'))
+
 	def __init__(self, *args, **kwargs):
 		super(TaskSummaryDelegate, self).__init__(*args, **kwargs)
 		self._grey = self.cachedColors('grey')
@@ -654,50 +671,142 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 					has_data = True
 					break
 
-			if not has_data:
-##				painter.setPen(QtGui.QColor('darkgreen').toRgb())
-##				painter.drawText(r.x() + 5,
-##			                     r.y() + 2,
-##			                     r.width() - 30,
-##			                     r.height() - 2,
-##			                     Qt.AlignLeft | Qt.AlignTop,
-##			                     str(cell.cockValue['id']))
-				return True
+		if not has_data:
+			if TASK_DISPLAY['paint_id_on_empty_tasks']:
+				painter.setPen(self._darkGreenPen)
+				painter.drawText(r.x() + 5,
+			                     r.y() + 2,
+			                     r.width() - 30,
+			                     r.height() - 2,
+			                     Qt.AlignLeft | Qt.AlignTop,
+			                     str(cell.value['id']))
+			return
 
 
 	def _paint_days_remaining(self, painter, option, task, r):
 		if _TIMING:
 			tm = time.time()
-
+		#fontColor = QtGui.QColor(150,150,150)
 		pen = self._daysRemainingPen
-		if task['status'] == 'fin':
-			if 'worked' not in task:
-				value,what = '666', 'fuck'
-			elif task['worked']:
-				value = '{0:.1f}'.format(task['worked'])
-				what = 'worked'
-				if task['bid_days']:
-					what += ' of %s' % round(task['bid_days'],1)
+		return
+		for k in ('bid_days','days_adjust','worked','remaining'):
+			if task[k] is None:
+				task[k] = 0
+
+		BID, ADJUST, WORKED = task['bid_days'], task['days_adjust'], task['worked']
+		REMAIN = task['remaining']
+		#if BID + ADJUST != REMAIN:
+		#	print task['code'], 'remain', REMAIN, BID + ADJUST
+
+		PRODUCTION_MANAGER = qshot.USERNAME in ('arnfinn','jonas.ny','jo','jo22ju')\
+		    or qshot.HOSTNAME in ('stasjon68','qbrick')
+
+		more_text = ''
+		text2 = ''
+		def number(value, suffix='', prefix=''):
+			if ('{0:.1f}'.format(value)).endswith('.0'):
+				text = str(int(value))
+			else:
+				text = '{0:.1f}'.format(value)
+				if value < 10:
+					text = '{0:.1f}'.format(value)
+				else:
+					text = str(int(value))
+			return text + suffix
+
+
+		if not PRODUCTION_MANAGER:
+			value = ''
+			text2 = ''
+			if task['status'] == 'fin':
+				if WORKED:
+					value = number(WORKED, '')
+					text2 = number(WORKED, '')
+
+					if BID+ADJUST:
+						value += '\nof %s' % number(BID+ADJUST, ' days')
+						text2 += ' of %s\nworked' % number(BID+ADJUST, ' d')
+					else:
+						value += 'days worked'
+				else:
+					return
+
+				if task['remaining'] < 0:
+					pen = self._overduePen
+
+			elif WORKED>0 and task['remaining']:
+				if round(BID + ADJUST - WORKED, 2) != round(REMAIN,2):
+					value = 'BUG, PLEASE TELL JO! %s/%s' % (round(BID + ADJUST - WORKED, 2), round(REMAIN,2))
+					print value
+				else:
+					value = '%s left' % number(task['remaining'], ' d')
+					text2 = '%s' % number(WORKED)
+
+					if task['remaining'] < 0:
+						#fontColor = QtGui.QColor(250,70,70)
+						pen = self._overduePen
+					if BID or ADJUST:
+						text2 += ' of %s\nworked' % number(BID+ADJUST, ' d')
+
+					if WORKED==0:
+						text2 = ''
+
+			elif BID+ADJUST:
+				value = '{0:.1f}d assigned'.format(BID+ADJUST)
 			else:
 				return
-		elif task['remaining'] is not None:
-			value = '{0:.1f}'.format(task['remaining'])
-			what = 'left'
-			if task['remaining'] < 0:
+
+		if PRODUCTION_MANAGER:
+			bid_text = ''
+			if BID:
+				bid_text += 'Bid: {0:.1f}'.format(BID)
+			else:
+				BID = 0
+			if ADJUST:
+				bid_text += '\nAdjust: {0:.1f}'.format(ADJUST)
+			else:
+				ADJUST = 0
+			if WORKED:
+				bid_text += '\nWork: {0:.1f}'.format(WORKED)
+			else:
+				WORKED = 0
+			if BID and WORKED:
+				result = BID-ADJUST-WORKED
+				if result > 0:
+					bid_text += '\nResult: +{0:.1f}'.format(result)
+				else:
+					bid_text += '\nResult: {0:.1f}'.format(result)
+
+			if task['remaining'] < 0 and task['status'] not in ('apr','wish','fin'):
 				pen = self._overduePen
-		elif task['bid_days']:
-			#value = '{0:.1f} - {0}'.format(task['bid_days'])
-			value = '{0:.1f}'.format(task['bid_days'])
-			what = 'assigned'
-		else:
-			return
-		if value.endswith('.0'):
-			value = value[:-2]
+
 
 		painter.setPen(pen)
 
-		painter.drawText(r.x()+4, r.y() + 18, r.width() - 1, r.height() - 2,
-				         Qt.AlignLeft | Qt.AlignTop, '%sd %s'%(value,what))
+		offset_y = 0
+		if PRODUCTION_MANAGER:
+			painter.drawText(r.x()+4, r.y() + 18, r.width() - 1, r.height() - 2,
+			                 Qt.AlignLeft | Qt.AlignTop, bid_text)
+		else:
+			#if task['status'] != 'fin':
+			painter.drawText(r.x()+4,
+		                     r.y() + 18,
+		                     r.width() - 1,
+		                     30,
+		                     Qt.AlignLeft | Qt.AlignTop, text2)
+			offset_y = 20
+
+##		fontColor = QtGui.QColor(1,250,1)
+##		painter.setPen(fontColor.toRgb())
+##
+##		painter.drawText(r.x()+4,
+##		                 r.y() + offset_y + 18,
+##		                 r.width() - 1,
+##		                 r.height() - offset_y - 18,
+##		                 Qt.AlignLeft | Qt.AlignTop, text2)
+##
+##		#painter.drawText(r.x()+4, r.y() + 18, r.width() - 1, r.height() - 2,
+##		#                 Qt.AlignLeft | Qt.AlignTop, more_text)
 		if _TIMING:
 			_TIMING['paint_days_remaining'] += time.time()-tm
 
@@ -865,7 +974,7 @@ class TaskSummaryColumn(qgrid_columns.Column):
 
 		self.STATUS_ICONS = config_tasks.STATUSES._icons
 
-	def dataSetter(self, item, rowObjectX, colConfigX, rowDataX):
+	def dataSetter(self, item, rowObjectX, colConfigX, rowDataX): # compat  - 3.0 only
 		if '_tasks' not in rowDataX\
 		   or not rowDataX['_tasks']:
 			return self._emptyPlaceholder

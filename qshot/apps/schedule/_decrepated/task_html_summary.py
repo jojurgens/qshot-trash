@@ -132,28 +132,37 @@ def _create_entry(task, data, delegates_scratch, webpage=False):
 		return html
 
 	entry = data['metadata']
-	if entry and not isinstance(entry, list):
-		if not entry.get('summary'):
-			return ''
-		# additional scheduling data - only on some shits
-		entry = entry.copy()
-
-		entry['worked']         = task['worked']
-		entry['status_changed_str'] = pretty_datex(task['status_changed'])
-		if 'days' in entry: # maybe not on assets?
-			entry['actual_days'] = len(entry['days'])
-			entry['start']       = pretty_datex(entry['days'][0]['date'])
-			entry['end']         = pretty_datex(entry['days'][-1]['date'])
+	if entry is None:
+		import qshot.sql.helpers as sqh
+		data2 = sqh.execute('SELECT _metadata FROM Task WHERE id=%i' % task['id'])
+		if data2[0]['_metadata']:
+			entry = data['_metadata'] = data2[0]['_metadata']
 		else:
-			entry['actual_days'] = entry['start'] = entry['end'] = ''
-		entry.update(delegates_scratch.TAGS)
+			entry = data['_metadata'] = -1
 
-		html += crap.TASK_OINKA_BOINKA.format(**entry)
+	if entry is not None:
+		if not isinstance(entry, list) and entry not in (None,-1):
+			if not entry.get('summary'):
+				return ''
+			# additional scheduling data - only on some shits
+			entry = entry.copy()
 
-		if len(entry['summary'])>1:
-			html += '`tr^{tdr}{f}All Artists:{/f}`/td^`td^'
-			for summ in entry['summary']:
-				html += '{user} ({days} days)`br^'.format(**summ)
+			entry['worked']         = task['worked']
+			entry['status_changed_str'] = pretty_datex(task['status_changed'])
+			if 'days' in entry: # maybe not on assets?
+				entry['actual_days'] = len(entry['days'])
+				entry['start']       = pretty_datex(entry['days'][0]['date'])
+				entry['end']         = pretty_datex(entry['days'][-1]['date'])
+			else:
+				entry['actual_days'] = entry['start'] = entry['end'] = ''
+			entry.update(delegates_scratch.TAGS)
+
+			html += crap.TASK_OINKA_BOINKA.format(**entry)
+
+			if len(entry['summary'])>1:
+				html += '`tr^{tdr}{f}All Artists:{/f}`/td^`td^'
+				for summ in entry['summary']:
+					html += '{user} ({days} days)`br^'.format(**summ)
 	if 'qshot-dev' in __file__:
 		html += '`font color=grey^#eff2t`/font^'
 	html += '`/table^'
