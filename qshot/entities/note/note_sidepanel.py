@@ -511,10 +511,7 @@ class NotePanelHeader(note_widgets._NoteWidget):
 		self.titleLabel.setFixedHeight(30)
 		self.titleLabel.setAlignment(Qt.AlignCenter)
 
-		font = QtGui.QFont()
-		font.setPointSize(10)
-		font.setBold(True)
-		self.titleLabel.setFont(font)
+		self.setStyleSheet('font-size:14px;font-weight:bold')
 
 		self.tearoffButton = QtGui.QPushButton('')
 		self.tearoffButton.setFixedSize(QtCore.QSize(20,20))

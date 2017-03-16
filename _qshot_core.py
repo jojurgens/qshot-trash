@@ -474,11 +474,31 @@ class Application(object):
 		from qshot.qt import Qt
 		self.window.setCursor(Qt.ArrowCursor)
 
-##	def setBusy(self, state, restore=):
-##		if state:
-##			self.setBusyCursor()
-##		else:
-##			self.setArrowCursor()
+	def __logging(self): pass
+	def report_exception(self, exc_info=None, extra_data=None,
+		                 request=None, payload_data=None, level=None,
+	                     print_=False, ignore_if_attached=True):
+		"""Helper method for calling ``Engine.errorlogger.report_rollbar_exception``"""
+		args = locals().copy()
+		del(args['self'])
+		if not self.engine.errorlogger:
+			self.engine._add_errorlogger(attach=True)
+		if isinstance(exc_info[1], basestring):
+			# How to extract traceback object? Might actually be really hard
+			raise exc_info[0](exc_info[1])
+		else:
+			self.engine.errorlogger.report_rollbar_exception(**args)
+	def report_message(self, message, level='debug', extra_data=None,
+	                   request=None, payload_data=None, test=False):
+		"""Helper method for calling ``Engine.errorlogger.report_rollbar_message``"""
+		args = locals().copy()
+		del(args['self'])
+		if not self.engine.errorlogger:
+			self.engine._add_errorlogger('rollbar')
+		if args.pop('test'):
+			args.update({'extra_data': {'extra_data':123},
+			            'payload_data': {'payload_data':123}})
+		self.engine.errorlogger.report_rollbar_message(**args)
 
 	def __logging(self): pass
 
@@ -507,7 +527,6 @@ class Application(object):
 			args.update({'extra_data': {'extra_data':123},
 			            'payload_data': {'payload_data':123}})
 		self.engine.errorlogger.report_rollbar_message(**args)
-
 
 	def __data(): pass
 	# Not quite sure if these belong here, or should be on QshotApp class
@@ -903,6 +922,9 @@ class Cache(object):
 			return self._things['tags']
 
 
+
+
+
 	def get(self, what):
 		return self.tags
 
@@ -988,6 +1010,9 @@ def show_splashscreen(filename='qshot_2.6.6.jpg'):
 		splash_pix = QtGui.QPixmap(splashdir+filename)
 	else:
 		splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\\"+filename)
+
+	# Resize the image if needed
+
 	SPLASH = Splash(splash_pix)
 	SPLASH.show()
 
@@ -1030,6 +1055,7 @@ class ErrorLogger(object):
 
 			if qshot.ROOT_EXTERNAL not in sys.path:
 				sys.path.append(qshot.ROOT_EXTERNAL)
+
 			import rollbar
 			rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', qshot.__version__)
 			cls._rollbar = rollbar
@@ -1128,7 +1154,6 @@ if __name__=='__main__':
 	context2 = eval("Context(['Project', u'elias', 1001], ['Asset', u'big_blinky', 6632], [], [], 'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')")
 	assert context.__repr__() == context2.__repr__()
 """
-
 if __name__=='__main__':
 	import qshot_main
 	import _qshot_core as core

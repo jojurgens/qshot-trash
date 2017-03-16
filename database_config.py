@@ -15,6 +15,7 @@ else:
 
 	# Select MySQL server
 	db_name = 'qshot4'
+
 	mysql_test_database = False
 
 	TEST_DB = os.getenv('QSHOT_TEST_DATABASE', False)
@@ -39,6 +40,38 @@ else:
 		   or '/qshot_stable/' in __file__.replace('\\','/'):
 			TEST_DB = False
 		# =================================================
+
+	# db snapshots hack
+
+##	if 	_username=='jo' and _hostname == 'stasjon70':
+##		TEST_DB = True
+####		db_name = 'weekly_qshot4_2017-01-01'
+####		db_name = 'weekly_qshot4_2017-01-08'
+####		db_name = 'weekly_qshot4_2017-01-15'
+####		db_name = 'weekly_qshot4_2017-01-22'
+####		db_name = 'weekly_qshot4_2017-01-29'
+####		db_name = 'weekly_qshot4_2017-02-05'
+##
+##		db_name = 'qshot4_2017-02-13_11h00m_monday'
+##		db_name = 'qshot4_2017-02-14'
+##		db_name = 'qshot4_2017-02-15_11h00m_Wednesday'
+##		db_name = 'qshot4_2017-02-16_11h00m_Thursday'
+##		db_name = 'qshot4_2017-02-17_11h00m_Friday'
+##		db_name = 'qshot4_2017-02-18_11h00m_Saturday'
+##
+##		db_name = 'qshot4_2017-02-20_11h00m_monday'
+##		db_name = 'qshot4_2017-02-21'
+##		db_name = 'qshot4_2017-02-22_11h00m_wednesday'
+##		db_name = 'qshot4_2017-02-23_11h00m_thursday'
+##		db_name = 'qshot4_2017-02-24__13_40'
+##		db_name = 'qshot4_2017-02-25_11h00m_saturday'
+##		db_name = 'qshot4_2017-02-25_11h00m_saturday'
+##		db_name = 'qshot4_2017-02-26_11h00m_sunday'
+##
+##		db_name = 'qshot4_2017-02-19_11h00m_sunday'
+
+
+
 	# Jo's home machine
 	if os.getenv('USERDOMAIN', '').lower() == 'knut': # joju at home
 		mysql_hostname = 'localhost'
@@ -47,16 +80,16 @@ else:
 		mysql_port = 3306
 		mysql_test_database = True
 
-	# Qman, when acessed over the web (outside Qvisten's network)
-	elif os.getenv('USERDOMAIN', '').lower() not in ('qvisten', 'animando')\
-		 or _hostname=='qlap01'\
-		 or os.getenv('USER', os.getenv('USERNAME'))=='TISSEFANTEN': # external users
-		mysql_hostname = '80.241.87.189'
-		mysql_user = 'Qvisten'
-		mysql_password = 'Dnab3XwygY0OlIkc6oKNcof56cRnmY'
-		mysql_port = 3306
-		mysql_test_database = False
-		print 'QVISTEN USER'
+##	# Qman, when acessed over the web (outside Qvisten's network)
+##	elif os.getenv('USERDOMAIN', '').lower() not in ('qvisten', 'animando')\
+##		 or _hostname=='qlap01'\
+##		 or os.getenv('USER', os.getenv('USERNAME'))=='TISSEFANTEN': # external users
+##		mysql_hostname = '80.241.87.189'
+##		mysql_user = 'Qvisten'
+##		mysql_password = 'Dnab3XwygY0OlIkc6oKNcof56cRnmY'
+##		mysql_port = 3306
+##		mysql_test_database = False
+##		print 'QVISTEN USER'
 
 	elif TEST_DB:
 		# Jo's Qvisten machine
@@ -76,7 +109,7 @@ else:
 
 	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
 		         '@%(mysql_hostname)s:%(mysql_port)s/%(db_name)s') % locals()
-	print 'mysql_hostname: %s:%s - user: %s' % (mysql_hostname, mysql_port, mysql_user)
+	print 'mysql_hostname: %s:%s - user: %s, db:%s' % (mysql_hostname, mysql_port, mysql_user, db_name)
 	#print 'mysql_user:',mysql_user
 	#print 'mysql_password:',mysql_password
 	#print 'mysql_port:',mysql_port
