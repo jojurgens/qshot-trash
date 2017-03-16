@@ -14,6 +14,7 @@ class NewNoteBox(QtGui.QFrame):
 	subjectEdited = QtCore.Signal(unicode)
 	enterKeyPressed = QtCore.Signal()
 
+
 	log = register_logger(_LOGNAME+'.NewNoteBox')
 	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
 

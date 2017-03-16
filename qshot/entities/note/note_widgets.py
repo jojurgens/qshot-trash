@@ -195,12 +195,23 @@ class AutoSizeTextEdit(auto_resizing_text_edit.AutoResizingTextEdit, _Mixin_Edit
 		##	event
 		##if event.modifiers() & Qt.ControlModifier:
 		##	event
-		if event.modifiers() & Qt.ControlModifier and event.key()==Qt.Key_V:
-			image = QtGui.QApplication.clipboard().image()
-			if image.width() > 0:
-				self.pasteImage.emit()
+		if event.key()==Qt.Key_Backspace:
+			print 'BACKSPACE'
+		if event.modifiers() & Qt.ControlModifier:
+			print 'ControlModifier'
+			if event.key()==Qt.Key_V:
+				image = QtGui.QApplication.clipboard().image()
+				if image.width() > 0:
+					self.pasteImage.emit()
+					event.ignore()
+					return
+			elif event.key()==Qt.Key_Backspace:
+				# In Qshot, Control+backspace wil set grid to show only selected rows.
+				# Behavior her should be the expected default: To delete the word to
+				# the left of the cursor. But for now just swallow the event
 				event.ignore()
 				return
+
 		return super(AutoSizeTextEdit, self).keyPressEvent(event)
 
 

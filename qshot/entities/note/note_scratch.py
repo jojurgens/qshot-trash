@@ -306,33 +306,33 @@ def form_isEditing(self, breakpoint=False):
 
 
 
-def form_hasUnsavedChanges(self, **kwargs):
-	if self.fuckDirty:
-		print 'FUCK DIRTY'
-		return False
-		reply = QtGui.QMessageBox.question(self,
-		                'New note not saved' if isCreating else 'Unsaved changes FUCK YOU',
-		                'Do you want to save your current note?',
-		                QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		                QtGui.QMessageBox.Yes)
-		return reply==QtGui.QMessageBox.Yes
-	return False
-
-	if self.JUST_SHUT_THE_FUCK_UP:
-		return False
-	if self.isCreating() or self.isEditing():
-		isCreating = form_isCreating(self, breakpoint=True) # debug
-		isEditing = form_isEditing(self, breakpoint=True) # debug
-
-##		self.log.debug('isCreating:%s, isEditing:%s' % (__isCreating, __isEditing))
-		reply = QtGui.QMessageBox.question(self,
-	                                       'New note not saved' if isCreating else 'Unsaved changes FUCK YOU',
-	                                       'Do you want to save your current note?',
-	                                       QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-	                                       QtGui.QMessageBox.Yes)
-
-		return reply==QtGui.QMessageBox.Yes
-	return False
+##def form_checkForUnsavedChanges(self, **kwargs):
+##	if self.fuckDirty:
+##		print 'FUCK DIRTY'
+##		return False
+##		reply = QtGui.QMessageBox.question(self,
+##		                'New note not saved' if isCreating else 'Unsaved changes FUCK YOU',
+##		                'Do you want to save your current note?',
+##		                QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+##		                QtGui.QMessageBox.Yes)
+##		return reply==QtGui.QMessageBox.Yes
+##	return False
+##
+##	if self.JUST_SHUT_THE_FUCK_UP:
+##		return False
+##	if self.isCreating() or self.isEditing():
+##		isCreating = form_isCreating(self, breakpoint=True) # debug
+##		isEditing = form_isEditing(self, breakpoint=True) # debug
+##
+####		self.log.debug('isCreating:%s, isEditing:%s' % (__isCreating, __isEditing))
+##		reply = QtGui.QMessageBox.question(self,
+##	                                       'New note not saved' if isCreating else 'Unsaved changes FUCK YOU',
+##	                                       'Do you want to save your current note?',
+##	                                       QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+##	                                       QtGui.QMessageBox.Yes)
+##
+##		return reply==QtGui.QMessageBox.Yes
+##	return False
 ##	return True
 ##		##self.DADDY.setBusy(True) # this not working?
 ##			self.JUST_SHUT_THE_FUCK_UP = True

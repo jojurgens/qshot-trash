@@ -92,7 +92,7 @@ class NoteWidget(note_widgets._NoteWidget):
 			return
 
 ##		# Show warning if unsaved changes, and save before this method continues.
-##		self.box.hasUnsavedChanges()
+##		self.box.checkForUnsavedChanges()
 
 		# Now start the actual loading
 		self._setHeaderTitle(context.entity_type, context.entity) # maybe after setting entity?
@@ -441,6 +441,8 @@ class NoteWidget(note_widgets._NoteWidget):
 			self.log.warn('loadingGrid_blockSignals')
 			return
 
+		if not rows:
+			return
 		if len(rows)==1:
 			if isinstance(rows[0], QtCore.QModelIndex):
 				note = rows[0].internalPointer()
@@ -450,7 +452,7 @@ class NoteWidget(note_widgets._NoteWidget):
 				note = rows[0].sourcedata
 		else:
 			# This isn't supposed to happen when selecting in the NotePanel, but
-			# multiselection is allowed on the the NOte page. Display the last
+			# multiselection is allowed on the the Note page. Display the last
 			# selected note, since usually the user will be dragging downwards
 			note = rows[-1].sourcedata
 ##		else:

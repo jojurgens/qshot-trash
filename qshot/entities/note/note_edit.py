@@ -80,6 +80,8 @@ class NoteFormController(object):
 	def _onEditingStuff(self, what):
 		self.log.debug2(what)
 		#print "_onEditingStuff('%s')" % what
+		self._form.gui.button_save_new_note.setMinimumWidth(60)
+		self._form.gui.button_cancel.setMinimumWidth(60)
 		self.fuckDirty = what
 		if not self.NoteApp.context or not self.NoteApp.context.current_note:
 			return
@@ -98,7 +100,7 @@ class NoteFormController(object):
 
 	def loadNoteForm2(self, context, caller='', force_refresh_gui=False):
 		form = self._form
-		if self.this_fucking_save_travesty():
+		if self.checkForUnsavedChanges():
 			return
 
 		if context == 'CLEAR_GRID':
@@ -107,10 +109,10 @@ class NoteFormController(object):
 		form._doLoadForm(context.current_note)
 
 	def this_fucking_save_travesty(self):
-		return self.hasUnsavedChanges()
+		return self.checkForUnsavedChanges()
 
 
-	def hasUnsavedChanges(self, force_refresh_gui=False):
+	def checkForUnsavedChanges(self, force_refresh_gui=False):
 		form = self._form
 		if force_refresh_gui:
 			return
@@ -126,9 +128,9 @@ class NoteFormController(object):
 		if reply==QtGui.QMessageBox.Yes:
 			if self._form.STATE=='add_reply':
 				self._form.saveReply(refresh_context=False,
-								     caller='hasUnsavedChanges')
+								     caller='checkForUnsavedChanges')
 			else:
-				self._form.save_note(caller='hasUnsavedChanges')
+				self._form.save_note(caller='checkForUnsavedChanges')
 			return False
 		else:
 			vis.set_create_note_mode(self._form, 'read_note',
@@ -186,10 +188,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.build()
 		self._emailer = Emailer(self)
 		self._connectSignals()
-
-	@property
-	def context(self):
-		return self.NoteApp.context
 
 
 	def _connectSignals(self):
@@ -315,7 +313,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		if not state:
 			if self._note_values:
 				state = 'read_note'
-			elif self.context.entity:
+			elif self.NoteApp.context.entity:
 				state = 'no_notes'
 			else:
 				state = 'no_entity'
@@ -631,8 +629,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		else:
 			data.update({'author':    qshot.LoggedInUser.name.capitalize(),
-						 'link_type': self.context.entity_type,
-						 'link_ids':  self.context['id'],
+						 'link_type': self.NoteApp.context.entity_type,
+						 'link_ids':  self.NoteApp.context['id'],
 						 'subject':   self.DADDY.newNoteBox.f_subject.text(),
 						 'content':   self.DADDY.newNoteBox.f_content.toPlainText(),
 						 'step':      gui.combo_step.get_value()})
@@ -750,7 +748,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 
 	def saveReply(self, refresh_context=True, caller=''):
-		# When switching note or entity selection, this is called from hasUnsavedChanges
+		# When switching note or entity selection, this is called from checkForUnsavedChanges
 		current_node_id = self._note_values['id']
 		self.log.info("Save reply on note '%s' - caller: '%s'" \
 				      % (self._note_values['code'], caller))
