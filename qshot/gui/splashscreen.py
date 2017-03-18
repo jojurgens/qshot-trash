@@ -109,7 +109,7 @@ else:
 			pass
 
 	if not _splash_pix:
-		f = 'qshot_2.6.6.jpg'
+		f = 'qshot_2.6.7.jpg'
 		splashdir = os.path.dirname(os.path.dirname(os.path.dirname(__file__))) + '\\splashscreens\\'
 		if os.path.exists(splashdir+f):
 			_splash_pix = QtGui.QPixmap(splashdir+f)
