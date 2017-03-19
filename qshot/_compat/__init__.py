@@ -177,8 +177,8 @@ class SavedSettings(object):
 			qsettings.setValue('selected', slected)
 		# end grouping2017
 
-		qsettings.setValue('forceRestoreSettings', {['Task','status_changed']: '2.7.7',
-		                                            ['Task','status_changed_by']: '2.7.7'})
+		#qsettings.setValue('forceRestoreSettings', {['Task','status_changed']: '2.7.7',
+		#                                            ['Task','status_changed_by']: '2.7.7'})
 
 		qsettings.endGroup()
 
