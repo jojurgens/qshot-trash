@@ -66,6 +66,7 @@ def _after_grid_selection_changed(self, view, rows):
 		if hasattr(self, 'PARENT_DETAILS_PAGE'):
 			self.PARENT_DETAILS_PAGE.clear() # breakpoint 2015-09-12
 		elif hasattr(self, 'tab_details') and hasattr(self.tab_details, 'child_widget'):
+			raise qshot.FUCK_THIS_SHIT('self.solan_hacktab')
 			self.solan_hacktab.page.GRID  # breakpoint 2015-09-12
 		else:
 			self.clear()
@@ -76,6 +77,7 @@ def _after_grid_selection_changed(self, view, rows):
 	selection_ids = [r.sourcedata['id'] for r in rows]
 
 	if getattr(self, 'solan_hacktab', None):
+		raise qshot.FUCK_THIS_SHIT('self.solan_hacktab')
 		try:
 			codes = [r.sourcedata['code'] for r in rows]
 			right_rows = [e['id'] for e in self.solan_hacktab.page.ENTITY_LIST2
@@ -238,7 +240,8 @@ def save_assets(self, widget, colname, value):
 		#self.set_entity(self.current_entity, force=True)
 		self.setCursor(Qt.ArrowCursor)
 		#self.gui.f_sm_puppet.takeTag(value)
-		setValue_assetBoxes(self, self.current_entity['assets'])
+		if self.current_entity.get('assets'):
+			setValue_assetBoxes(self, self.current_entity['assets'])
 		_tagEditor_setFocus(widget)
 		return
 
@@ -281,6 +284,12 @@ def save(self, widget, colname, value):
 
 		# Call GRID._on_data_edited()
 		# This performs the actual saving and injects the updated data in the grid
+		if int(self.gui.f_id.text()) != self.current_entity['id']:
+			raise Exception('id widget doesnt match current_entity')
+
+		if not self.current_entity:
+			self.APP.show_error('No shot loaded')
+
 		self.GRID._on_data_edited(column = {'code':colname},
 			                      rowdata = {
 			                          'entity_type': 'Shot',
@@ -522,3 +531,16 @@ def setFontSize(self, x=''):
 		if size:
 			self.gui.mainFrame_left.setStyleSheet('font-size:%ipx' % size)
 		cnf['panelFontSize'][self.projectname] = size
+
+
+def AngelsQuickFix(mainWidnow):
+	text, ok = QtGui.QInputDialog.getText(mainWidnow, 'Ayudar a los pobres y humildes emigran gallego',
+                                          'Enter desired width. Default is 650.                                                                        .')
+	if ok:
+		w = int(text)
+		p = mainWidnow.page()
+		p.tab_details.gui.mainFrame_left.setFixedWidth(w)
+		if w < 650:
+			p.tab_details.gui.left_scrollArea.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOn)
+		else:
+			p.tab_details.gui.left_scrollArea.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)

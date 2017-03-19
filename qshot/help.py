@@ -1,4 +1,4 @@
-_DEV = 'qshot_dev' in __file__
+_DEV = '/qshot/qshot/' not in __file__.replace('\\','/')
 
 #--------------------------------------------------
 take_beyond_compare = """
@@ -7,12 +7,12 @@ what's on the server. You need to install BeyondCompare
 for this to work."""[1:]
 
 if _DEV:
-	take_beyond_compare += '\n\nself.beyond_compare > qshot.sm.footage.move_takes.beyond_compare()'
-
+	take_beyond_compare = '<b>TakeMenu.beyond_compare > qshot.sm.footage.move_takes.beyond_compare</b> - ' + take_beyond_compare
 
 show_row_history = 'Show database log for selected row'
 show_column_history = 'Show database log for selected row/column'
 #--------------------------------------------------
+
 take_refresh_take_data = """
 Count files on disk and get the number of frames
 currently in the Xsheet. Also generates thumbnail
@@ -28,8 +28,11 @@ to update the take info and the thumbnail no matter what
 The update process is run automatically every
 5 minutes, so you only need to do this if Qshot
 isn't updating the info."""[1:]
+if _DEV:
+	take_refresh_take_data = '<b>TakeMenu.scan_scene > qshot.programs.dragon.scan_scene</b> - ' + take_refresh_take_data
 
 #--------------------------------------------------
+
 take_submit_denoise = """
 Submit a denoise job to Qube, using Nuke 9 with J-Ops.
 The frames are resized to 2k."""[1:]
@@ -37,29 +40,33 @@ The frames are resized to 2k."""[1:]
 take_submit_denoise_5k = """
 Submit a denoise job to Qube, using Nuke 9 with J-Ops.
 The frames are not resized."""[1:]
-if 'qshot-dev' in __file__:
-	_x = ('\n\ntake_actions.submit_denoise > '
-	      'qshot.apps.sm_raw_to_exr.denoise')
-	take_submit_denoise += _x
-	take_submit_denoise_5k += _x
+if _DEV:
+	take_submit_denoise    = '<b>TakeMenu.submit_denoise > take_actions.submit_denoise</b> - ' + take_submit_denoise
+	take_submit_denoise_5k = '<b>TakeMenu.submit_denoise > take_actions.submit_denoise</b> - ' + take_submit_denoise_5k
 
 #--------------------------------------------------
-take_check_conform = """
-<b>This tool has been fixed an should work properly now!</b> (2016-05-31)<br>
 
+take_check_conform = """
 Compares the number of frames in the xsheet to the
 number of files on disk. If the number is the same -
 and the frames are in the correct order in the xsheet -
 Qshot considers it as conformed - whether or not
 conform has actually been run inside Dragonframe."""[1:]
+if _DEV:
+	take_check_conform = '<b>TakeMenu.check_conform > take_actions.check_conform</b> - ' + take_check_conform
 
 #--------------------------------------------------
+
 take_open_dragon_folder = """
 Open the DragonFrame dgn folder. This will open the
 shooting folder on the SMunit, or the version on the
 server if the take has been copied/moved there."""[1:]
+if _DEV:
+	take_open_dragon_folder = ('<b>signal open_dir_signalBanana > EntityPage.cmd_open_dir'
+	                           '> QshotApp.open_dir</b> - ') + take_open_dragon_folder
 
 #--------------------------------------------------
+
 take_copy_take = """
 Copy the take from the local shooting folder to its
 permanent location on the server. The local version
@@ -69,15 +76,32 @@ Please note that if you do any further shooting on
 takes that have been copied to the server, this may
 cause a lot of problems. Talk to Jo first if you
 absolutely have to. (Creating new local takes is okay)"""[1:]
+if _DEV:
+	take_copy_take = '<b>TakeMenu.move_to_server > qshot.sm.footage.move_takes.submit_move_job</b> - ' + take_copy_take
+
+#--------------------------------------------------
 
 take_wipe_selected = """
 Load two selected takes in Rv with Stack view active.
 Use the wipe tool to switch between the two"""[1:]
+if _DEV:
+	take_wipe_selected = '<b>take_actions.rv_compare</b> - ' + take_wipe_selected
+
+#--------------------------------------------------
 
 take_denoise_cleanup = """
 Load the denoise and cleanup versions of selected take
 in Rv with Stack view active. Use the wipe tool to
 switch between the two"""[1:]
+if _DEV:
+	take_denoise_cleanup = '<b>take_actions.rv_compare</b> - ' + take_denoise_cleanup
+
+#--------------------------------------------------
+take_import = ''
+if _DEV:
+	take_import = '<b>emit import_take > QshotApp.import_take > qshot.sm.footage.import_take_gui</b> - ' + take_import
+
+#--------------------------------------------------
 
 version_wipe_selected = """
 Load two selected versions in Rv with Stack view active.
@@ -124,7 +148,7 @@ This can NOT be undone!"""[1:]
 
 #--------------------------------------------------
 purge_shot = """
-Move the selected shots to the 'Hakke Deleted Shots'
+Move the selected shots to the 'Solan3 Purgatory'
 project. This can only be undone with great difficulty
 and a lot of swearing, so be careful."""[1:]
 

@@ -445,7 +445,7 @@ class ViewContextMenu(QtGui.QMenu):
 
 
 	def selectedEntities(self):
-		return [x.sourcedata for x in self.selected]
+		return [x.sourcedata for x in self.parent().getSelected()]
 
 	def selectedRows(self):
 		return self.selected

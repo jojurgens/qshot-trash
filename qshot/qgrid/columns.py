@@ -429,7 +429,7 @@ class ColumnList(DictMixin):
 		return [(i, c['name'], c.get('width')) for i, c in enumerate(self._columns_)]
 
 
-	def get(self, x, default=-1):
+	def get(self, x, default=qshot.NULL):
 		self.__debug('')
 
 		if isinstance(x, int):
@@ -438,7 +438,7 @@ class ColumnList(DictMixin):
 			try:
 				num = self.getColNum(x)
 			except Exception as err:
-				if not default:
+				if default==qshot.NULL:
 					raise err
 				else:
 					return default

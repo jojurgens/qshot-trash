@@ -140,7 +140,7 @@ class ConfigMenu(QtGui.QMenu):
 
 	def show_logwindow(self, *x):
 		self.__debug('')
-		os.startfile(qshot.ROOT_EXTERNAL+ '/logview/logview2.pyw')
+		os.startfile(qshot.ROOT_EXTERNAL+ '/logview/logview3.pyw')
 
 	def show_dicteditor(self):
 		if not any(['spyderlib-py26' in p for p in sys.path]):
@@ -233,7 +233,7 @@ class ConfigMenu(QtGui.QMenu):
 		history = QtGui.QMenu(self)
 		history.setTitle('History')
 		history.setTearOffEnabled(True)
-		for prj in ('elias','hakkebakke','odd'): # dbconfig
+		for prj in ('elias','solan3','knerten4'): # dbconfig
 			qth.makeAction(history, '%s Task History' % prj.capitalize(),
 				           lambda x, p=prj: self.signal_show_task_history.emit(p))
 			qth.makeAction(history, '%s Editorial History' % prj.capitalize(),
@@ -337,7 +337,6 @@ class ConfigMenu(QtGui.QMenu):
 	def _emit_save_settings(self):
 		self.__debug('')
 		self.signal_save_settings.emit()
-
 
 	def resize_window(self, width, height):
 		self.parent().resize(width, height)
@@ -478,6 +477,15 @@ class DebugMenu(QtGui.QMenu):
 		               lambda x: parent.resize_window(1680,1000))
 		qth.makeAction(submenu, 'Resize 1920x1160',
 		               lambda x: parent.resize_window(1920, 1160))
+
+
+		def angelsQuickFix():
+			import qshot.gui.pages.details_scratch
+			reload(qshot.gui.pages.details_scratch)
+			self.x = qshot.gui.pages.details_scratch.AngelsQuickFix(parent.mainWindow())
+
+		qth.makeAction(submenu, "Angel's WidthFix",
+	                   lambda x: angelsQuickFix())
 
 		submenu.addSeparator()
 		qth.makeAction(submenu, 'Set Gui Colors',
@@ -840,7 +848,7 @@ class HelpPage(QtGui.QWidget):
 	def load(self, *x, **xx):
 		import qshot
 		url = qshot.ROOT_PACKAGE + '/docs/index.html'
-		self.webview.setUrl(QtCore.QUrl('file:///'+url))
+		self.webview.setUrl(QtCore.QUrl(url))
 
 	def _swallow(self, *args, **kwargs):
 		pass
@@ -856,7 +864,16 @@ class FontSizeMenu(QtGui.QMenu):
 		self.setTitle('Font Size')
 		qth.makeAction(self, 'Increase (Control +)', lambda *x: self.signal_setFontSize.emit('+'))
 		qth.makeAction(self, 'Decrease (Control -)', lambda *x: self.signal_setFontSize.emit('-'))
-		qth.makeAction(self, 'Restore',              lambda *x: self.signal_setFontSize.emit('restore'))
+		self.addSeparator()
+		qth.makeAction(self,  '9', lambda *x: self.signal_setFontSize.emit( '9'))
+		qth.makeAction(self, '10', lambda *x: self.signal_setFontSize.emit('10'))
+		qth.makeAction(self, '11', lambda *x: self.signal_setFontSize.emit('11'))
+		qth.makeAction(self, '12', lambda *x: self.signal_setFontSize.emit('12'))
+		qth.makeAction(self, '13', lambda *x: self.signal_setFontSize.emit('12'))
+		qth.makeAction(self, '14', lambda *x: self.signal_setFontSize.emit('14'))
+		qth.makeAction(self, '16', lambda *x: self.signal_setFontSize.emit('16'))
+		self.addSeparator()
+		qth.makeAction(self, 'Restore',              lambda *x: self.signal_setFontSize.emit('-1'))
 
 """
 ##class __HistoryMenu(QtGui.QMenu):

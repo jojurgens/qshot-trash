@@ -33,7 +33,6 @@ except:
 
 QTRAY_ICONS = HERE + '/icons/'
 USERNAME = os.environ.get('USERNAME', os.environ.get('USER')).lower()
-DEV_USERS = ('jo','steven','raymond','frode','alexander','carl')
 _is_dev = 'jj' in __file__
 
 
@@ -193,7 +192,7 @@ PATHS = {
     'dragonframe':        r"C:\Program Files (x86)\DZED\Dragonframe\Dragonframe.exe",
     'rv':                 r"C:\qvisten_pipeline\programfiles\rv\bin\rv.exe",
     'qtake':              qshot.ROOT+'/programs/dragon/create_take_gui.pyw',
-    'status':             qshot.ROOT+'/apps/task_status.pyw',
+    'status':             qshot.ROOT+'/apps/taskstatus/taskstatus.pyw',
     'moviedrop':          qshot.ROOT+'/apps/export_movie/gui.pyw',
     'conform':            r"C:\qvisten_pipeline\qshot_beta\qshot\entities\cut\page\cut_window.pyw",
     'create_project':     'S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qproject/qproject_current/qproject/qproject_gui.pyw',

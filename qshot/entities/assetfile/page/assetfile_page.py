@@ -173,68 +173,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			return self.current_entities
 
 	def _on_received_drop(self, view, cell, dropped):
-		"""Handle dropped thumbnail"""
-		self.__log.debug('')
-		import qshot.config as CONFIG
-		import qshot.api.gallery as api_gallery
-
-		if not dropped:
-			raise qshot.ArgumentError('dropped is %s' % dropped)
-
-		if not api_gallery.check_unc(dropped[0]):
-			self.show_error((r"Can't use UNC paths (\\qfile01, etc). "
-			                 "Only drive letter paths (C:, N:, etc) allowed"), 'Error')
-			return
-		link_type = self.get_filters('_on_received_drop').get('link_type')
-
-		if not self.config_page['is_subtab']\
-		   and not (link_type == 'Project'\
-		            or self.widget.topLevelWidget().current_page().page_type == 'Overview'):
-			things = ['images','movies'][any([x in dropped[0].lower()
-			                                  for x in ('.mov','.mp4','.m4v','.mpg','mpeg','.avi')])]
-			message =  ('Cannot add %s to the main Gallery page, since Qshot needs \n'
-			            'to know what entity to add it to.\n\n'
-			            'Please go to the Asset or Task page and add %s to\n'
-			            'the item they should belong to') % (things,things)
-			self.show_error(message, 'Error')
-			return
-
-		if (not self.current_entities or len(self.current_entities) != 1)\
-		   and not link_type == 'Project':
-			message =  ['No asset','Multiple assets'][len(self.current_entities)>1] + ' selected.\n'
-			message += 'Select a single asset before adding files'
-			self.show_error(message, 'Nope, can\'t do, sorry')
-			return
-		try:
-			self.__log.debug(unicode(dropped))
-		except:
-			self.__log.debug('')
-		# todo: receive cell or index?
-
-		if link_type=='Project':
-			entity = self.config_page['project'].copy()
-			entity.update({'entity_type': 'Project',
-			               'projectname': entity['name']})
-		else:
-			entity = self._taskpage_bugfix()[0]
-
-		added, exists, message = api_gallery.create(entity, dropped,
-	                                                type=self.step.capitalize(),
-				                                    errors='strict')
-		if self:
-			self.show_info_popup([message])
-
-		if self.step:
-			# when loaded from TaskPage, we automatically set step (NO, type for now)
-			# to parent task's step. We add the curent step to AssetFileTypes so that
-			# it'll show up in filter combo and contextmenu
-			# TODO: Absurd to do this here
-			import qshot.entities.assetfile.page.assetfile_types as assetfile_types
-			assetfile_types.AssetFileTypes.add_item(
-			    entity['projectname'], self.step.capitalize())
-
-		self.load(self.current_entities, force=True, clear=False)
-		self.GRID.select_rows_by_id([x.id for x in added], emit_selection_changed=True)
+		import qshot._compat.qgrid_dragdrop as dragdrop
+		dragdrop.galleryPage_receiveDrop(self, view, cell, dropped)
 
 
 	def show_info_popup(self, lines, timeout=4000):

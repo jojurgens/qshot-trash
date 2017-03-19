@@ -11,6 +11,8 @@ _INCLUDE_DEPRECATED = False
 PUBLISH_TABLE = False
 import os, time, sys
 import datetime
+import datetime as dt
+import warnings
 # ------------------------------------------------------------------------------
 import qshot
 # Make sure that *our* version of SqlALchemy is imported
@@ -18,7 +20,6 @@ if 'sqlalchemy' not in sys.path[0]:
 	sys.path.insert(0, qshot.ROOT_EXTERNAL + '/sqlalchemy')
 # ------------------------------------------------------------------------------
 
-import datetime as dt
 from qshot.lib.helpers import str_safe as _str_safe
 import qshot.lib.qpath as _qpath
 
@@ -66,13 +67,13 @@ class Project(_b.EntityBase, DeclarativeBase):
 	description = sq.Column(sq.Unicode(2000), default=u'')   #uc
 	status      = sq.Column(sq.String(32),    default='')    #make lc
 	pitch       = sq.Column(sq.Boolean,       default=False)
-	due         = sq.Column(sq.Date,          default='')
+	due         = sq.Column(sq.Date)# default can't be '' because SqLite will fail
 	name        = sq.Column(sq.Unicode(256),  default=u'')   #uc
 	resolution  = sq.Column(sq.String(32),    default='')    #lc
 	fps         = sq.Column(sq.Integer,       default=0)
 	shortname   = sq.Column(sq.String(256),   default='')    #lc
-	start_date  = sq.Column(sq.Date,          default='')
-	due_date    = sq.Column(sq.Date,          default='')
+	start_date  = sq.Column(sq.Date) # default can't be '' because SqLite will fail
+	due_date    = sq.Column(sq.Date) # default can't be '' because SqLite will fail
 	year        = sq.Column(sq.Integer,       default='')
 	technique   = sq.Column(sq.String(32),    default='')    #make lc
 	project_type= sq.Column(sq.String(32),    default='')    #make lc
@@ -433,6 +434,7 @@ class Assetfile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		if (value or self.status)\
 		   and value != self.status:
 			self.status_changed = dt.datetime.now()
+			self.status_changed_by = qshot.LoggedInUser.name
 		return value
 
 # ==============================================================================
@@ -870,8 +872,8 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	linked_entity_type = sq.Column(sq.String(16), default='')
 	link_code      = sq.Column(sq.String(256),    nullable=True)
 	step           = sq.Column(sq.String(16),     default='')
-	subject        = sq.Column(sq.String(256),    nullable=True)
-	content        = sq.Column(sq.String(4444),   nullable=True)
+	subject        = sq.Column(sq.String(256),    default='')
+	content        = sq.Column(sq.String(4444),   default='')
 	attachment     = sq.Column(sq.Text)
 	_thumbnail     = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 	if _INCLUDE_DEPRECATED:
@@ -880,6 +882,15 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		priority   = _DEFERRED(sq.Column(sq.Integer, nullable=True))
 
 
+	# taskbranch
+	@sq.orm.validates('subject','content')
+	def _validate_subject_content(self, key, value):
+		if hasattr(self, '_CHECK_NOTEWIDGET_BUG')\
+			and getattr(self, key) and value in (None,''):
+			raise Exception('pikkefaen')
+		return value
+
+	# hm, shouldnt thumbnail be set when setting shots, assets, etc as well?
 	@sq.orm.validates('linked_entity_type', 'step', 'attachment')
 	def _validate_set_thumbnail(self, key, value):
 		if not hasattr(self, 'DONT_SET_THUMBNAIL'):
@@ -888,6 +899,26 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 			else:
 				self.set_thumbnail()
 		return value
+
+	# taskbranch
+	@sq.orm.validates('takes')
+	def _validate_takes(self, key, take):
+		# NOT TESTED: Having more than one take assigned to Note.
+		if self.shots:
+			warnings.warn('Note already has shots assigned')
+		if take.shots:
+			self.shots.extend(take.shots)
+			self.linked_entity_type = 'Shot'
+			self.link_code =  take.shots[0].code
+		else:
+			self.linked_entity_type = 'Take'
+			self.link_code =  take.code
+
+		if take.versions:
+			# Todo: Should maybe use corresponding version step, like shoot version if this is a shoot note
+			versions_by_date = sorted([v for v in take.versions], key=lambda x: x.newest)
+			self._thumbnail = versions_by_date[-1]._thumbnail
+		return take
 
 	def link_tasks_to_note(self, tasks, append=False):
 		"""Links a list of tasks to the current note"""
@@ -945,9 +976,15 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 						      Task.step == step,
 			                  precommit = False)
 		else:
-			raise Exception('not implemented')
+			# taskbranch
+			#raise Exception('not implemented')
+			self.step = step
+			del(self.DONT_SET_THUMBNAIL)
+			self.set_thumbnail()
+			return
+
 		if not linked_ids:
-			raise Exception('linked')
+			raise Exception('No linked entities found')
 
 		self.tasks = tasks
 		self.step = step
@@ -971,12 +1008,12 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 					return
 			except:
 				pass
-		elif n.tasks:
-			if n._thumbnail and n._thumbnail != n.tasks[0]._thumbnail:
-				n._thumbnail = n.tasks[0]._thumbnail
-				return
-		if n.shots:
-			if n._thumbnail != n.shots[0]._thumbnail:
+		elif n.tasks and n.tasks[0]._thumbnail:# taskbranch
+			n._thumbnail = n.tasks[0]._thumbnail
+		elif n.shots:# taskbranch
+			if n.versions:
+				n._thumbnail = n.versions[0]._thumbnail
+			elif n.shots[0]._thumbnail:
 				n._thumbnail = n.shots[0]._thumbnail
 		elif n.assets:
 			if n._thumbnail != n.assets[0]._thumbnail:
@@ -1193,6 +1230,13 @@ class Take(_b.EntityBase, DeclarativeBase,
 
 class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Task')
+	"""
+	ALTER TABLE `qshot4`.`task`
+	   ADD COLUMN `bid_days2` INT(11) NULL AFTER `_thumbnail2`,
+	   ADD COLUMN `days_adjust2` INT(11) NULL AFTER `bid_days2`,
+	   ADD COLUMN `worked2` INT(11) NULL AFTER `days_adjust2`,
+	   ADD COLUMN `status_changed_by` VARCHAR(62) NULL AFTER `worked2`;
+	"""
 
 	def __init__(self, *args, **kwargs):
 		super(Task, self).__init__(*args, **kwargs)
@@ -1203,14 +1247,23 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	step        = sq.Column(sq.String(32), default='')
 	status      = sq.Column(sq.String(10), default='') # need to count empty, so not null
 	status_changed = sq.Column(sq.DateTime, nullable=True, info={'no_events': True})
+	status_changed_by = sq.Column(sq.String(62), info={'no_events': True})
+
 	# todo: is this really unicode
 	usernames   = sq.Column(sq.Unicode(128), default=u'')
 	start_date  = sq.Column(sq.DateTime, nullable=True)
 	due_date    = sq.Column(sq.DateTime, nullable=True)
+
 	bid_days    = sq.Column(sq.Float, nullable=True)
 	days_adjust = sq.Column(sq.Float, nullable=True)
 	worked      = sq.Column(sq.Float, nullable=True)
 	remaining   = sq.Column(sq.Float, nullable=True)
+
+	bid2    = sq.Column(sq.Float, default=0)
+	bid_adjust2 = sq.Column(sq.Float, default=0)
+	worked2      = sq.Column(sq.Float, default=0)
+	remaining2      = sq.Column(sq.Float, default=0)
+
 	priority    = sq.Column(sq.Integer, default=0)
 	link_type   = sq.Column(sq.String(32), default='')
 	asset_type  = sq.Column(sq.String(32), default='')
@@ -1221,7 +1274,6 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 	duration_str=sq.Column(sq.String(32))            # 48471 deprecate Task.duration/duration_str
 	duration    = sq.Column(sq.Float, nullable=True) # 48471 deprecate Task.duration/duration_str
-
 	if _INCLUDE_DEPRECATED:
 		comment      = sq.Column(sq.Unicode(750), nullable=True) # solan 1 takes (i think)
 		estimate_str = sq.Column(sq.String(32))
@@ -1288,6 +1340,7 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		if (value or self.status)\
 		   and value != self.status:
 			self.status_changed = dt.datetime.now()
+			self.status_changed_by = qshot.LoggedInUser.name
 		return value
 
 	@sq.orm.validates('asset')
@@ -1339,6 +1392,137 @@ class Movie(_b.EntityBase, DeclarativeBase,
 		data = super(Movie, self).extract()
 		data['size_pretty'] = self.size
 		return data
+
+# FileLog?
+# FileSave?
+# FileCommit?
+# ChangeSet?
+# ALTER TABLE `qshot4`.`publishevent` CHANGE `retired` `retired` TINYINT(1) DEFAULT 0 NOT NULL, CHANGE `publish` `publish` TINYINT(1) DEFAULT 0 NULL, CHANGE `master` `master` TINYINT(1) DEFAULT 0 NULL, CHANGE `release` `release` TINYINT(1) DEFAULT 0 NULL, CHANGE `public` `public` TINYINT(1) DEFAULT 0 NULL, ADD COLUMN `snapshot` TINYINT(1) DEFAULT 0 NULL AFTER `project_id`;
+# ALTER TABLE `qshot4`.`publishevent` ADD COLUMN `snapshot_file` VARCHAR(256) NULL AFTER `snapshot`;
+class PublishEvent(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
+	__tablename__ =  'PublishEvent'
+
+	name       = sq.Column(sq.String(256))
+
+	path_base  = sq.Column(sq.String(256))
+	link_type  = sq.Column(sq.Unicode(32))
+	link_code      = sq.Column(sq.Unicode(256),
+                              info={'no_events': True},
+                              doc = ('Helper column - this uses actual entity names (at the time the'
+                                     'connection is made). Should not be used in production'))
+
+	# pipeline stuff
+	publish        = sq.Column(sq.Boolean,       default=False)
+	master         = sq.Column(sq.Boolean,       default=False)
+	release        = sq.Column(sq.Boolean,       default=False)
+	public         = sq.Column(sq.Boolean,       default=False)
+	snapshot       = sq.Column(sq.Boolean,       default=False)
+	snapshot_file  = sq.Column(sq.String(256),   default=False)
+	step           = sq.Column(sq.String(256),   default='')
+	tagstr         = sq.Column(sq.String(2048),  default='')
+	message        = sq.Column(sq.Unicode(9999), default=u'')
+	data           = sq.Column(sq.PickleType,    info={'no_events': True})
+	audit          = sq.Column(sq.String(256),   info={'no_events': True})
+	data           = sq.Column(sq.PickleType,    info={'no_events': True})
+	_thumbnail     = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+
+	@sq.orm.validates('message')
+	def _validate_data(self, key, value):
+		if value:
+			return value.strip()
+		return u''
+
+# many2many link to same table
+# http://docs.sqlalchemy.org/en/latest/orm/join_conditions.html#self-referential-many-to-many-relationship
+prfile_2_prfile = sq.Table('x_projectfile_self', DeclarativeBase.metadata,
+                       sq.Column("parent_id", sq.Integer, sq.ForeignKey("ProjectFile.id"), primary_key=True),
+                       sq.Column("child_id",  sq.Integer, sq.ForeignKey("ProjectFile.id"), primary_key=True))
+
+
+class ProjectFile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
+	__tablename__ =  'ProjectFile'
+	def __init__(self, *args, **kwargs):
+		# Set project first; since we will need in order to remove project path root from file path
+		if 'project' not in kwargs:
+			raise qshot.ArgumentError("'project' must be passed when initializing ProjectFile records")
+		if kwargs.get('path_base'):
+			# We normally extract path_base from code, unless it's passed explicitely
+			self.path_base = kwargs.pop('path_base')
+		super(ProjectFile, self).__init__(*args, **kwargs)
+
+
+	id = sq.Column(sq.Integer, primary_key=True)
+	name           = sq.Column(sq.Unicode(256),
+                               doc = ('Friendly representation of the file path. '
+                                      'Usually just the file name, '
+                                      'or parent folder/file name'))
+	name        = sq.Column(sq.Unicode(256))
+
+	# code is absolute path to file; path_base is project relative
+	path_base     = sq.Column(sq.String(256))
+	master        = sq.Column(sq.Boolean)
+
+	link_type       = sq.Column(sq.Unicode(32))
+	link_code       = sq.Column(sq.Unicode(256),
+                                info={'no_events': True},
+                                doc = ('Helper column - this uses actual entity names (at the time the'
+                                       'connection is made). Should not be used in production'))
+	published       = sq.Column(sq.Boolean,default=False)
+	version         = sq.Column(sq.Integer)
+	step            = sq.Column(sq.String(256))
+	category        = sq.Column(sq.String(64))
+	tagstr          = sq.Column(sq.String(2048))
+
+	file_name       = sq.Column(sq.Unicode(256))
+	file_created    = sq.Column(sq.DateTime)
+	file_modified   = sq.Column(sq.DateTime)
+	file_exists     = sq.Column(sq.Boolean)
+	file_last_seen  = sq.Column(sq.DateTime)
+	file_size_bytes = sq.Column(sq.BigInteger) # long enough?
+	file_size_mb    = sq.Column(sq.Float, info={'no_events': True})
+	file_ext        = sq.Column(sq.String(16))
+	comments        = sq.Column(sq.String(9999))
+
+	data     = sq.Column(sq.PickleType, info={'no_events': True})
+	audit    = sq.Column(sq.String(256))
+	_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+
+	# children - Downstream PublishFile records ( ma > mb )
+	# parents - Upstream PublishFile records ( mb > ma )
+	children = sq.relationship('ProjectFile',
+                                secondary     = prfile_2_prfile,
+                                primaryjoin   = (id == prfile_2_prfile.c.parent_id),
+                                secondaryjoin = (id == prfile_2_prfile.c.child_id),
+                                backref       = 'parents')
+	publish_event = None
+
+	@sq.orm.validates('code')
+	def _validate_data(self, key, value):
+		# code is usually the entire absolute path.
+		# We extract path_base from it, unless it already has been set
+		value = str(value).replace('\\','/')
+		if not self.path_base:
+			import qshot.projectpaths.resolve_path as resolve_path
+			self.path_base = resolve_path.chop_project(value, self.project.path_root)
+		return value
+
+
+# Shot>PublishEvent needs to be m2m, since one file may contain multiple shots
+# It is perhaps overkill for Sequence and Asset, but we'll use m2m there as well for consistency
+sqh.setup_many_to_many(Asset,    PublishEvent,  second_attr='publish_events', lazy='select')
+sqh.setup_many_to_many(Sequence, PublishEvent,  second_attr='publish_events', lazy='select')
+sqh.setup_many_to_many(Shot,     PublishEvent,  second_attr='publish_events', lazy='select')
+
+sqh.setup_many_to_many(Asset,    ProjectFile,  second_attr='project_files', lazy='select')
+sqh.setup_many_to_many(Sequence, ProjectFile,  second_attr='project_files', lazy='select')
+sqh.setup_many_to_many(Shot,     ProjectFile,  second_attr='project_files', lazy='select')
+
+# PublishEvent > ProjectFile must be m2m, since the public mb file may be
+# published multiple times, and with a single-file workflow, we will publish
+# the same master workfile over and over again.
+sqh.setup_many_to_many(PublishEvent, ProjectFile, first_attr='publish_events', second_attr='files', lazy='select')
+
+
 
 
 class Media(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
@@ -1441,6 +1625,7 @@ class Activity(_b.EntityBase, DeclarativeBase):
 	group       = sq.Column(sq.String(256),   info={'no_events': True})
 	text        = sq.Column(sq.Unicode(6666), info={'no_events': True})
 	data        = sq.Column(sq.PickleType,    info={'no_events': True})
+	date1       = sq.Column(sq.DateTime,                 info={'no_events': True})
 
 	@sq.orm.validates('data')
 	def _validate_data(self, key, value):
@@ -1488,15 +1673,16 @@ x_Shot_Take      = sqh.setup_many_to_many(Shot,     Take,     lazy='select')
 
 ##x_Note_Project    = sqh.setup_many_to_many(Tag,      Project,  lazy='select')
 ##x_Note_Recipient  = sqh.setup_many_to_many(Note,      Recipient, lazy='subquery')
-x_Note_Asset      = sqh.setup_many_to_many(Note,      Asset,    lazy='select')
-x_Note_Sequence   = sqh.setup_many_to_many(Note,      Sequence, lazy='select')
-x_Note_Scene      = sqh.setup_many_to_many(Note,      Scene,    lazy='select')
-x_Note_Shot       = sqh.setup_many_to_many(Note,      Shot,     lazy='select')
-##x_Note_Element    = sqh.setup_many_to_many(Note,      Element,  lazy='select')
+x_Note_Asset      = sqh.setup_many_to_many(Note,      Asset,     lazy='select')
+x_Note_Sequence   = sqh.setup_many_to_many(Note,      Sequence,  lazy='select')
+x_Note_Scene      = sqh.setup_many_to_many(Note,      Scene,     lazy='select')
+x_Note_Shot       = sqh.setup_many_to_many(Note,      Shot,      lazy='select')
+x_Note_Take       = sqh.setup_many_to_many(Note,      Take,      lazy='select')
+x_Note_Version    = sqh.setup_many_to_many(Note,      Version,   lazy='select')
 x_Note_Playlist   = sqh.setup_many_to_many(Note,      Playlist,  lazy='select')
-x_Note_Version    = sqh.setup_many_to_many(Note,      Version,  lazy='select')
-#x_Note_Take       = sqh.setup_many_to_many(Note,      Take,     lazy='select')
-x_Note_Task       = sqh.setup_many_to_many(Note,      Task,     lazy='select')
+x_Note_Movie      = sqh.setup_many_to_many(Note,      Movie,     lazy='select')
+x_Note_Assetfile  = sqh.setup_many_to_many(Note,      Assetfile, lazy='select')
+x_Note_Task       = sqh.setup_many_to_many(Note,      Task,      lazy='select')
 
 if PUBLISH_TABLE:
 	#x_Asset_Pevent    = sqh.setup_many_to_many(Asset,    PublishEvent,   second_attr='publish_events', lazy='select')
@@ -1672,6 +1858,7 @@ TABLE_IDS = {
 }
 
 
+
 # ------------------------------------------------------------------------------
 
 def __events(): pass
@@ -1688,3 +1875,13 @@ def _install_events():
 
 _install_events()
 _PROJECTABLE = [t for t in TABLES.values() if issubclass(t, _b.ProjectLink_mixin)]
+##_TABLES_WITH_NOTES = [Asset,
+##                      Sequence,
+##                      Scene,
+##                      Shot,
+##                      Take,
+##                      Version,
+##                      Playlist,
+##                      Movie,
+##                      Assetfile,
+##                      Task,]

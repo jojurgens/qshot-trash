@@ -1,10 +1,18 @@
 # -*- coding: utf-8-*-
 
+# dbconfig
+_ASSETLIB_IGNORE = ('assetlib_demo', 'kutoppen_tv', 'pelle2_animatic1', 'solan',
+                    'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project',
+                    'solan2', 'solan', 'hakkebakke', 'dmt', 'DELETE',
+                    'hakkebakke_pilot', 'mayarigs', 'matrevolusjon',
+                    'elias_filmkam','elias_island')
+
+
 QSHOT_3 = False
 import os as _os
 import sys as _sys
 
-from _qshot_core import QT_VERSION
+from _qshot_core import QT_VERSION, connect_to_app
 import datetime as _datetime
 STARTED = _datetime.datetime.now()
 
@@ -35,10 +43,6 @@ elif HOSTNAME=='desktop-jbst71s' or _socket.gethostbyname(HOSTNAME).split('.')[1
 else:
 	LOCATION = 'oslo'
 
-if USERNAME in ('frode',):#'jo','joju'):
-	# Frode was fired for stealing cookies, and got a new job at animando
-	LOCATION = 'animando'
-
 opd = _os.path.dirname
 
 # ==============================================================================
@@ -46,7 +50,7 @@ opd = _os.path.dirname
 # enable beta features
 BETA_26 = {
     'note_email':    False,
-    'projectfiles':  USERNAME in ('Xjo','Xjoju'),#,'raymond','frode'),
+    'projectfiles':  False, #USERNAME in ('jo','joju','raymond','frode'),
     'sql_published': False, #USERNAME in ('jo','joju','raymond','frode'),
     'copy_paste':    USERNAME in ('Xjo','joju'),
     'copy_paste_hotkeys': USERNAME in ('Xjo','joju'),
@@ -124,29 +128,33 @@ del(opd,k)
 
 # refactor galore
 GALLERY = 'files'
+ASSETFILE = 'Assetfile'
 
 # ==============================================================================
 def __EXCEPTIONS(): pass
-
-class ArgumentError(Exception):
+class QshotError(Exception):
 	pass
-class ResolveError(Exception):
+class ArgumentError(QshotError):
 	pass
-class FilterError(Exception):
+class ResolveError(QshotError):
 	pass
-class DatabaseError(Exception):
+class FilterError(QshotError):
 	pass
-class UniqueNameError(Exception):
+class DatabaseError(QshotError):
 	pass
-class UserError(Exception):
+class UniqueNameError(QshotError):
 	pass
-class ShotgunError(Exception):
+class UserError(QshotError):
 	pass
-class QueryError(Exception):
+class ShotgunError(QshotError):
 	pass
-class FindOneError(Exception):
+class QueryError(QshotError):
 	pass
-class FUCK_THIS_SHIT(Exception):
+class FindOneError(QshotError):
+	pass
+class FUCK_THIS_SHIT(QshotError):
+	pass
+class SchemaError(QshotError):
 	pass
 
 def swallow(func):
@@ -176,8 +184,8 @@ def get_rollbar():
 		ROLLBAR = True
 	return rollbar
 
-_DIE_ON_ALL  = 'qshot-dev' in __file__ #USERNAME in ('jo','joju')
-_DIE_ON_ALL2 = 'qshot-dev' in __file__ #USERNAME in ('jo','joju')
+_DIE_ON_ALL  = 'qshot-dev' in __file__ or 'qshot-2' in __file__ or USERNAME in ('jo','joju')
+_DIE_ON_ALL2 = 'qshot-dev' in __file__ or 'qshot-2' in __file__ or USERNAME in ('jo','joju')
 def catch_errors(func):
 	def wrapper(*args, **kw):
 		if _DIE_ON_ALL:
@@ -211,7 +219,8 @@ KNUTSEN_FIX_SHOT = ['NEW SHOT','Anim','Comp', 'Slowdown', 'Speedup','Hold', 'Edi
 NO_VALUE = -666.12345 # sometimes we want to use None, '' or 0; so test against this
 NO_VALUE_WHY = NO_VALUE
 class NULL:
-	pass
+	def __repr__(self):
+		return '<NULL>'
 
 DEBUG = {}
 MODULES = {}
@@ -263,6 +272,9 @@ def qshot():
 	import qshot.gui.main
 	gui.main.main()
 
+def wing():
+	import qshot.lib.debug
+	qshot.lib.debug.wing()
 
 def moviedrop(startfile=True):
 	import qshot.apps.export_movie.gui as export_movie_gui
@@ -470,6 +482,9 @@ class LoggedInUser(object):
 
 	if _USERNAME=='williamashurst':
 		_USERNAME = 'will'
+
+	if _USERNAME=='alexander.edvard':
+		_USERNAME = 'edvard'
 
 	elif _USERNAME.lower()=='qvisteninstall':
 		_USERNAME = 'kristin'
@@ -724,6 +739,16 @@ def PRINT(text, error_text='', flush=False):
 			print('Print error: ' + repr(err))
 
 
+# CONSTANTS
+class _Constants:
+	# The following may seem pointless, but it's to make it easier to search through
+	# 100 000 lines of code to find places where the framerate is set explicitely
+	FPS_DEFAULT = 24
+	FPS_24 = 24
+	FPS_25 = 25
+	FPS_30 = 30
+constants = _Constants()
+
 
 if __name__=='__main__':
 	print get_environment()['text']
@@ -735,3 +760,5 @@ if __name__=='__main__':
 ##	print qshot.LoggedInUser.user
 ####	print qshot.LoggedInUser.name
 ####	print qshot.LoggedInUser.user
+
+

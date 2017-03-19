@@ -823,7 +823,7 @@ class Form(QtCore.QObject, details._FormBase):
 			import qshot.qt.omnibar.omnibar_shots as omshots
 
 			loader = omshots.DataLoader()
-			sm = self.shotCompleter = omshots.ShotOmnibar(None, loader)
+			sm = self.shotCompleter = omshots.ShotOmnibar(self.DADDY, loader)
 
 			sm.setMaximumSize(QtCore.QSize(200,25))
 			sm.setMinimumSize(QtCore.QSize(200,25))

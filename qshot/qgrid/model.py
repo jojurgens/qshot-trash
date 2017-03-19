@@ -1072,7 +1072,7 @@ if __name__=='__main__':
 	grid = Controller(None,
 		              lazy = False,
 		              name = 'asdfasf',
-##	                  grouping_NEW_CONFIG = 'a',
+##	                  defaultGrouping = 'a',
 		              app_id = ['asdfasd', 'asdfasdf'],
 		              columnConfig = [{'code': 'a', 'nicename':'A'},
 	                                  {'code': 'b', 'nicename':'B'}],

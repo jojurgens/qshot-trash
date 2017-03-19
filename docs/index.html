@@ -76,7 +76,10 @@ $(document).ready(function() {
             $('.menu3').slideToggle("fast");
     });
     $('#showmenu4').click(function() {
-            $('.menu3').slideToggle("fast");
+            $('.menu4').slideToggle("fast");
+    });
+    $('#showmenu5').click(function() {
+            $('.menu5').slideToggle("fast");
     });
 });
 </script>
@@ -100,7 +103,7 @@ FISK FJERT KUK
 </div-->
 <br><br>
 
-<strong><font size="+4"><img src="images/logo.png" width="148" height="51"></font><font size="+1"> 2.6.5</font></strong>
+<strong><font size="+4"><img src="images/logo.png" width="148" height="51"></font><font size="+1"> 2.6.7</font></strong>
 <hr style="
     border: 0;
     height: 0;
@@ -121,17 +124,182 @@ FISK FJERT KUK
 <!-- end top links-->
 
 <!--
-<font size=small>	
+<font size=small>
 <a href="#versionscanning2"><font size=small></a></font></p>
 <br><font size=small><a href="#versionscanning2">Gallery Improvements</a> - <a href="#versionscanning">Faster Version scanning</a> - <a href="#conformpage">Conform/Edl page</a><br>
   <a href="#notesemail">Send Notes by Mail</a> - <a href="#explorerimprovement">Explorer Improvements</a></font>
   -->
- 
+<h1>Qshot 2.6.7</h1>
+<p><strong>February 8</strong>
+
+<h3>Task Status window</h3>
+<p>  Elias only for now: The good old Task Status window has been updated quite a lot. You can open this from QTray, or the toolbars in the shot and task pages.
+<p><img src="images/2.6/taskstatuswindow.jpg" width="606" height="499">
+<p>For each step, it shows three statuses giving a calculated summary of the status on each step. These are...
+<p><strong>None</strong><br>
+  <img src="../icons/shotgun/status/icon_rdy.png" width="14" height="14" alt=""/> <em>Not Started, Ready</em></p>
+<p><strong>Work</strong><br>
+  <strong><img src="../icons/shotgun/status/icon_ip.png" width="14" height="14" alt=""/> <img src="../icons/shotgun/status/icon_rej.png" width="14" height="14" /></strong> <img src="../icons/qshot/status/techCheck.png" width="14" height="14" /> <img src="../icons/qshot/status/techFix.png" width="14" height="14" /> <img src="../icons/qshot/status/stop.png" width="12" height="12" alt=""/><em> In Progress, Rejected, TechCheck, TechFix</em></p>
+<p><strong>Done</strong> -<br>
+<strong><img src="../icons/shotgun/status/icon_rev.png" width="14" height="14" /> <img src="../icons/qshot/status/view.png" width="12" height="12" alt=""/></strong><img src="../icons/shotgun/status/icon_apr.png" width="14" height="14" /> <img src="../icons/shotgun/status/icon_fin.png" width="14" height="14" /> <em>To Appproval, View, Approved, Wishlist, Final</em></p>
+<p>On the right is a panel that shows the progress per week (Tuesday to Tuesday), and the status on the current day compared to last Tuesday. It also has a somple calculator that you can use to see how many frames need to be finished per week in order to make it to the current deadline.
+<p>
+<h3>Activity Panel</h3>
+<p><img src="images/2.6/activity_panel.jpg" width="310" height="267" style="padding-left:15px;"  align=right> Added 
+
+a panel showing a summary of what has happened to a shot, including. 
+<ul>
+  <li>The latest change in status on each task</li>
+  <li>Versions created or updated</li>
+  <li>Changes to the shot length</li>
+  <li>When the shot - and the corresponding audio and Maya or Dragonframe file was created</li>
+  <li>Creation and status changes on stop motion takes</li>
+</ul>
+<p>The Activity panel is is located below the Note panel in the Shot and Sequence pages. It is still being tested, so you can expect more funkiness in the future.</p>
+<p>
+<h3>Render Info</h3>
+<p><img src="images/2.6/rendertab.jpg" width="400" height="251" style="padding-left:15px;"  align=right> Added a tab showing basic info about render jobs. This can not interact with Qube, unfortunately. Its main use is showing average render time for each shot.
+<p>The displayed values are... 
+<p>
+<b>Cpu Avg</b>: Average minutes spent rendering - including retries. 
+When the number is higher than <i>work_avg</i>, it indicates that the 
+shot has been failing on the farm.<br>
+<br>
+<b>Work Avg</b>: Minutes spent rendering - not including retries.<br><br>
+<b>Cpu Hours</b>: Total hours spent rendering - including retries
+<p> The groupin rows show the total averages for all jobs, and the total number of frajes and total CPU hours used..
+  
+<h1>Qshot 2.6.6</h1>
+<p><strong>February 2</strong>
+<p>A lot of fixes for Solan 3 and Knerten 4, bugfixes and improvements, and of course some new exciting bugs!
+<div id="showmenu5" width=999>
+  <i><img src="../icons/shotgun/status/icon_dlvr.png" width="14" height="14">
+    Show complete list of changes</i></div>
+	<div class="menu5" style="display: none;">
+		<pre style="background-color:rgb(51,51,51); font-size:11px" >
+* API:
+  - requests: Added _sidebar_get_stuff()
+  - text_search - dont forget % in LIKE queries
+  - Always call App.validator when setting values, although its only used on Asset.code now.
+  - Useless setValue validator for project_id, sequence_id etc
+  - reader2.add_master_version_to_shot() - use RAW query!
+
+* Gallery Filmstrip:
+  - Fix delegate so painting Quicktime filmkstrip works on Assetfile
+  - much refactor and fix, still some issues
+  - Filmstrip: Fixed FilmstripButton delegate errors (has no index)
+
+* Version paths
+  - Downported api.version.get_path() to projectpaths/version_path.py
+  - Explorer use refactored version path; show common ancestor on multiple selection
+  - Qgrid: added path_2 column; columnGroups, lots of private columns
+  - reader inject refactored version path (projectpaths.version_path.get_path())
+  - Fixed open Version folder commands
+
+* RV *
+  - RV: qshot_playlist - cleaning, moved shots code into function
+  - RV: qshot_playlist - removed old Odd quicktime hack
+  - Rv playback skip_omit
+  - Fixed Playable steps not working with Take
+  - STEPS: Refactor playable steps - separate config for Knerten
+  - Knerten4 q66 fps hack
+
+* QGrid:
+  - Fix injecting versions data in shotlist
+  - QGRID editorial columns colors
+  - EditSummaryDelegate
+  - Refactoring that color horror
+  - Colors: fixed ShotColumns.set_colors()
+  - Colors: fontColors on cut/edit
+  - columnsMoved doGroupColSummary from shame to compat
+  - QTreeView collapsed/expanded - compat.grid_onCollapse()
+  - Total refactor of grouping config; only use list of dicts
+  - Moved grid drag/drop methods to _compat/qgrid_dragdrop.py; 
+    moved _compat.py to _compat/__init__.py
+  - Model sort - avoid errors when sort value is int
+
+* QGrid columns:
+  - Take columns in shotlist (sm_notes, sm_passes, etc)
+  - Editorial column colors
+  - Separate TimeCode columns; better shot/editorial column menu
+  - ShotColumns cleaning; put id columns in auditing group
+  - Show custom thumbnails on Knerten take page
+  - SmCuts page - more columns
+  - Take columns in Shot page
+  - Version/Shot columns cleaning; use TimeCodeCell -
+  - TimeCodeDelegate editor show timecode, not framenumber.
+  - Deprecated switch timecode/framenumber (for the most part)
+  - Take columns in shotlist (sm_notes, sm_passes, etc)
+  - More Auditing columns
+
+* Hotfixes (2.5.5)
+  - Add cache_anim to Elias seq tasks
+  - Added Rv skip_omit option
+  - Angel colors, time of day filter
+  - Broke the goddamn task cells - task.get('link_type') == 'Sequence'
+  - Old projects in ProjectMenu (solan odd hakkebakke)
+  - Unicode print error
+  - set_sequence_prefix bugfix
+  -  Todor's Solan playback bug (user version in/out)
+
+* Solan 3*
+ - Updated Nuke template paths for Solan3
+ - Move to server/denoise appears to work
+ - Damn Xsheet/audio export is just so FINISHED
+ - QUICKTIME: Submit solan3 animatic quicktimes
+ - DRAGON: Updated xsheet extract dialogue for solan3
+ - Started reimplementing SolanAnimaticTab, but it's a waste of time
+ - QUICKTIME: Submit solan3 animatic quicktimes
+ - DRAGON: Updated xsheet extract dialogue for solan3
+ - Update take.xml template. Removed logicOut="" relayEvent=""
+ - Use Beyond Compare 3 if 4 not installed
+ - Solan3 purge shots
+
+* Dragonframe:
+  - Cleanup/refactor export_audio() for Solan 3
+  - Solan3 xsheet export seems to work
+  - Update paths for Solan 3
+  - new get_db_audio2() - takes dragon paths as argument and exports to seq 
+    folder, not editorial
+
+* Solan 3 gui*
+ - Use Beyond Compare 3 if 4 not installed
+ - Take tags fixed
+ - Debug help text in Take menu (show whats executed)
+ - Angel's bug on Carlos' window
+ - Angel's width fix
+ - Fixed ShotGroup load button; shotgroups on Knerten
+ -  2.6.6: Fixed bug on Take menu Jump to ShotList (Shot>id no longer in use?)
+
+* Solan shot details page*
+  - Paste notes
+  - Paste tags
+  - Fixed Angel's save multiple bug
+  - Copy/paste shot data works
+  - Doing copy/paste shot data
+  - Deprecated Shot shortname
+  - Stupid drag/drop copy button/label - DEPRECATED
+  - Shot Details on Knerten. Hacky refactor - moved hasMainTabs() to config.gui
+
+* SCAN FOLDERS - stupid Knerten hack broke the rest of the thing
+* Enable Activity panel on a few more people
+* Hacky Knerten audio fix
+* qshot._Constants (FPS_24m FPS_25 etc)
+* Scale splashscreen
+* READER add_master_version_to_shot - cleaning and add path_proxy/fullres
+* Fine tuning toolbar buttons (folder button; tried adding label to column/grouping)
+* 2.6.6 - Downporting ProjectFile api to 2x
+* Activity (seq and shot pages - show on Solan3)
+* AssetContextMenu set empty string, not NULL when clearing
+* Hacky fix drag drop versions
+* MediaInfo: Extract milliseconds (movies less than 1 sec)
+* VERSION added tags column/filterbox
+</pre></div>
+
+<br><br>
 <h1>Qshot 2.6.5</h1>
-<p>&nbsp;</p>
-<strong>December 1</strong><br>
-<br>
-<br>
+<p><strong>December 1 2016</strong><br>
+</p>
 <table width="796">
   <tr>
     <td valign="top"><img src="images/2.6/sum_tasks.png" width="369" height="113" alt=""/><br>
@@ -223,9 +391,9 @@ FISK FJERT KUK
 </ul>
 
 <div id="showmenu4" width=999>
-  <i><img src="../icons/shotgun/status/icon_dlvr.png" width="14" height="14"> 
+  <i><img src="../icons/shotgun/status/icon_dlvr.png" width="14" height="14">
     Show complete list of changes</i></div>
-	<div class="menu3" style="display: none;">
+	<div class="menu4" style="display: none;">
 		<pre style="background-color:rgb(51,51,51); font-size:11px" >
 2.6.5
 ========
@@ -300,11 +468,11 @@ FISK FJERT KUK
 * gui header: Deprecate SOLAN_KNUTSEN_HEADERCOLOR, setup_fullscreen_button()
 * grid inject - if not highlight: self.model().layoutChanged.emit()
 * Solan 3 task steps
-* command_delegator: Takes `tm` argument for printing; 
+* command_delegator: Takes `tm` argument for printing;
                      optional `highlight`=false when injecting
 * Note email - lazy init userlist for completer
 * api UserCache query takes extra_columns argument (email etc)
-* Knarken 
+* Knarken
   ShotData filter box (hack)
   take page: filter by sequence id
 * Enabled Paste Set on Solan ShotForm
@@ -322,7 +490,7 @@ FISK FJERT KUK
 3.0-beta18
 ------------------------------
 
-* Tripletex: 
+* Tripletex:
   New tripletex_import3.py
   Update IPython script for new TruckerTexer
   Bruker verdiene i sec_per_day
@@ -330,21 +498,21 @@ FISK FJERT KUK
   Added _get_shots()
   Moved/renamed _add_batch_entry()
   Renamed total_hours to total_task_hours/total_user_hours
-  Added apps.schedule.tools - Shitty export csv/excel of seq tasks, 
+  Added apps.schedule.tools - Shitty export csv/excel of seq tasks,
                               added shot_tasks/asset_tasks() methods
     Tripletex dump CSV, TaskList.shot_tasks(), asset_tasks()
   days_adjust, cleaning
   Manually merge Task model updates; _validate_float()
   anim bid days/sec per day
 
-QLoad beta 4 
+QLoad beta 4
   Fixing register db
   tooltip setter (ProjectFile thumbnail tooltip)
   Show warning when pub file is newer
   lib.is_loaded_in_hostapp(), is_referenced_in_hostapp(), reference_is_loaded()
     takes whole ProjectFile entity, checks both dev and pub. Moved to lib.py
   Moved load methods to load.py
-  added paths.py - moved get_projectfiles2(), get_default_paths(), 
+  added paths.py - moved get_projectfiles2(), get_default_paths(),
                    get_default_paths(), size_pretty(), setExplorerWidgetPath()
 
   Reference commands (load/unload/remove)
@@ -426,10 +594,10 @@ To locate a note in Qshot, copy the id number that will be included in each mail
 <p>Numerous improvements to the Explorer panel.</p>
 <p><img src="images/2.6/fileExplorer.jpg" width="726" height="257"></p>
 <ul>
-  
+
     <li> Whenever you select a shot or asset that doesn't exist on disk, the Explorer will move up to the nearest existing parent folder. It will also offer to create the folder for you.</li>
     <li> Improved and speeded up the Explorer Preview panel, which shows previews or info for several file types - including Nuke, and Maya .ma files.</li>
-</ul> 
+</ul>
   <p><img src="images/2.6/fileBrowserButton.png" width="198" height="160" style="padding-right:15px;"  align=left> <img src="images/2.6/fileBrowserMenu.png" width="355" height="86"></p>
   <p>Also added a Folder Browse button, as well as right click menu. This is only for shots on 3d productions at the moment, but will be added for other pages - and for stop motion - soon.</p>
   <h3><a id="qload"></a>QLoad</h3>
@@ -459,7 +627,7 @@ To locate a note in Qshot, copy the id number that will be included in each mail
   <li>Web interface for Tripletex and animatic import</li>
 </ul>
 <div id="showmenu3" width=999>
-  <i><img src="../icons/shotgun/status/icon_dlvr.png" width="14" height="14"> 
+  <i><img src="../icons/shotgun/status/icon_dlvr.png" width="14" height="14">
     Show complete list of changes</i></div>
 	<div class="menu3" style="display: none;">
 		<pre style="background-color:rgb(51,51,51); font-size:11px" >
@@ -481,7 +649,7 @@ To locate a note in Qshot, copy the id number that will be included in each mail
     Hide sidePanel tabs - only show FileInfo
     Downport App.showPopupThing() - used by ExplorerWidget
     bugfix shot folder loading - commercials seq/shot based anim dir
-* Maya read_ascii - Only read first 1000 lines (much faster) 
+* Maya read_ascii - Only read first 1000 lines (much faster)
 
 * Hotfixes:
     - Tripletex commands in Tools menu, QLaunch
@@ -498,7 +666,7 @@ To locate a note in Qshot, copy the id number that will be included in each mail
     - Shotcards weekly overview print: Fixed æøå error; join extra_layers to string
     - User/login menu improved - show local users on top, separate task and none-task users
     - Goddamn asset type completer - better, but gets hidden in bottom of view
-    - Removed redundant emit_filters_changed() methods from sidebar subclasses - 
+    - Removed redundant emit_filters_changed() methods from sidebar subclasses -
       main SideBar calls setAccordionButton
     - Deleted old files in qshot/work folder
     - Moved thumbnail maintenance scripts
@@ -512,34 +680,34 @@ To locate a note in Qshot, copy the id number that will be included in each mail
   * IPython
   * Stylesheet & colors
   * QLOAD: Doing multi-load
-  
+
   **MAYA** Playblasting: - set range to each shot while blasting; fix progressbar
-  
+
   **QLOAD**
    - Doing multi load
    - Register files directly without dialog when outside Maya
-  
+
   **SQL MAINTENANCE**
    - Fixed `sm_set_hakke_shoot_week()`, `refresh_take_data`, `set_shoot_dates`
    - Restored `set_seq_tasks` to 2.6 version; updated slightly for compatibility
    - Fixed `task_set_thumbnail_asset()`, `task_set_thumbnail_shot()` - more or less
-  
+
   **API**
-   - Clean `merge_parents_children()`, `set_relationship_attr()`; 
+   - Clean `merge_parents_children()`, `set_relationship_attr()`;
    - dont pass column names with underscore to `set_relationship_attr()`
    - Clean return from `sb._update_declarative()`
-  
+
   **SQL**
    * Added `Task.master_task`
    * Fix EventLog record in separate file
    * Raise exceptions on session commits if dev
    * dont try/except and model reconnect when commit() fails (should be debug config)
    * qshot.ASSETFILE - replace all use of 'Assetfile'
-      
+
   **GUI**
    * Deprecated show_info_popup methods and signals; added Application.showPopupThing()
    * EntityPage drag/drop - actions.DragDropToAsset - WITH UNDO
-   * toolbar DebugMenu	 
+   * toolbar DebugMenu
    * Clean/bugfix SideBar SeqList
    * Cleanup header buttons; LinkMenu
    * Removed SolanAnimaticTab
@@ -547,14 +715,14 @@ To locate a note in Qshot, copy the id number that will be included in each mail
    * ProjectPage bugfixes; updated reloading/injecting grid
    * **EntityPage_Gui PANE:**
      - added `_paneContainers()`, `_paneContainer()`
-     - `hidePane()`, `showPane()`, `paneVisible()` 
+     - `hidePane()`, `showPane()`, `paneVisible()`
      - `hasPane()`, `togglePane()`
    * **COLORS/STYLESHEET:**
     - Cleaning grid colors, make settable by gui
     - Added `App.set_widget_stylesheet()`; fixing css gui (slider thing)
-  
+
   **MISC**
-   * Logging: Cleanup warnings; deprecated self.__critical,error,warn, remove self.__signal									  
+   * Logging: Cleanup warnings; deprecated self.__critical,error,warn, remove self.__signal
    * Refactor/clean grid._afterLoad - select rows, Grid.scrollTo();
    * Refactor/clean set_seq_tasks
    * SeqListBox returne dict, not ProjectEntity - probably fixes lots of preference saving errors - added CachedEntity._ID
@@ -593,7 +761,7 @@ To locate a note in Qshot, copy the id number that will be included in each mail
 </ul>
 
 <div id="showmenu2" width=999>
-<i><img src="../icons/shotgun/status/icon_dlvr.png" width="14" height="14"> 
+<i><img src="../icons/shotgun/status/icon_dlvr.png" width="14" height="14">
 	Show complete list of changes</i></div>
 <div class="menu2" style="display: none;">
 
@@ -611,17 +779,17 @@ To locate a note in Qshot, copy the id number that will be included in each mail
 * Yet another hacky Rv playback fix, for Elias animatic
 
 2.6.1j - 2016-06-20
-* Show bid_days on Olsenbanden 
+* Show bid_days on Olsenbanden
 
 2.6.1i - 2016-06-20
 * Solan 3 details config (asset combos)
 
-2.6.1h - 2016-06-15 
+2.6.1h - 2016-06-15
 * Sync with 3.0-beta14b
 * Change from Python26 to Python27
 
 2.6.1g - 2016-06-15
-* Sync with 3.0-beta14 
+* Sync with 3.0-beta14
 * Georg's TripleTex magic
 * Add QPuters to QLaunch
 
@@ -640,13 +808,13 @@ To locate a note in Qshot, copy the id number that will be included in each mail
 
 2.6.1d - 2016-06-02
 * Undefer Shot.cut_data only on Solan2 shots
-* Empty step menu in Note panel on custom tasks  
+* Empty step menu in Note panel on custom tasks
 * Avoid annoying rename asset warning when not doing anything
 * Task.custom_task column
 
 2.6.1c - 2016-06-01
 * Scan take cleaning, making nice, better gui messages
-* HOTFIX: repaired take_actions.check_conform() 
+* HOTFIX: repaired take_actions.check_conform()
 * Major cleanup/bugfix creating thumbnails on takes
   (scan_takedir > _create_shot_thumbnail())
 * Auto set Take.main; fix validator
@@ -654,10 +822,10 @@ To locate a note in Qshot, copy the id number that will be included in each mail
   so that it works with takes that only exist on Smunits, not the server
 
 2.6.1b - 2016-05-30
-* Fixed ShotCards weekly overview print: 
+* Fixed ShotCards weekly overview print:
   - Fixed æøå error
   - join extra_layers to string
-* Refactor/cleanup: 
+* Refactor/cleanup:
   - Moved date cells
   - pretty_date functions to ONE module: qshot.entities.prettydate
 * Bugfixes
@@ -668,7 +836,7 @@ To locate a note in Qshot, copy the id number that will be included in each mail
   - Hakkebakke resubmit comp renders
   - Hakkebakke dpx/exr fixes, resubmit
   - Submit qube, which Nuke version - added Nuke 10 to submit
-* Implementing scandir. Insanely faster than os.walk 
+* Implementing scandir. Insanely faster than os.walk
 * User page: Add 'assign_tasks' filter
 * User/login menu refactor and improvements:
    - Show local users on top
@@ -681,7 +849,7 @@ To locate a note in Qshot, copy the id number that will be included in each mail
 * sm.scan_scene - no events
 * api.duplicate (solan1 textless)
 * api resolve user takes dict
-* Cleanup/refactor login menu - 
+* Cleanup/refactor login menu -
 * Taking out the trash:
   - qshot.gui.widgets
   - removed a bunch of stupid classes/commented out code
@@ -689,8 +857,8 @@ To locate a note in Qshot, copy the id number that will be included in each mail
   - Deleted old files in qshot/work folder
   - Moved thumbnail maintenance scripts
   - Removed Box_FilterColumn (think this is the old one w checkboxes)
-  
-  
+
+
 </pre>
 </div>
 <p></p>
@@ -717,7 +885,7 @@ To locate a note in Qshot, copy the id number that will be included in each mail
 
 <p>With all of these variations - and many others - Qshot will search for shots named <em>q004.0_s008.0</em>, or takes, versions or tasks whose name starts with that shotname.</p>
 <h3><strong>Notes: Auto set step</strong></h3>
-<p><img src="images/2.6/note_auto_step.png" alt="" width="226" height="90"  align=right  style="padding-left:15px;"> If you type the name of the pipeline step first in 
+<p><img src="images/2.6/note_auto_step.png" alt="" width="226" height="90"  align=right  style="padding-left:15px;"> If you type the name of the pipeline step first in
   the subject line for a note, Qshot will automatically set that as the step on the note. </p>
 <ul>
   <li>You can't type <em>only</em> the name of the step - the subject line needs to actually contain something. Otherwise we'll just end up with a million notes with the subject <em>anim</em>.</li>
@@ -786,7 +954,7 @@ This is the first Animando/Elias Qshot version
   - gui methods - build_gui, show, exec_
   - Moved ExportMovie gui from shot_actions to Application
   - Added lib/debug
-  - Moved stuff from gui/misc to Application, Engine and lib/debug: 
+  - Moved stuff from gui/misc to Application, Engine and lib/debug:
     list_pyfiles, wing, reload_scripts, show_logwindow, build_reload_button, show_stacktrace
   - Moved show_logwindow, wing_debug, reload_scripts, show_shell
   - Moved scan_versions() from misc to app; added debug option (don't run command line)
@@ -811,16 +979,16 @@ This is the first Animando/Elias Qshot version
   - Still kind'a ccrappy with readonly cells
 
 **VERSIONS**
-  - Cleanup/bugfix 
+  - Cleanup/bugfix
   - Version.master set layer and master correctly on comp renders
   - Purge Version files works w Odd
   - 2.6 VERSIONS: Cleanup set layer, set main
   - Scan Versions gui: Show cancel button; added qshot.PYTHONW
 
-**QGRID:** 
-  - Dont emit layoutChanged() on mouseMove unless over filmstrip. 
+**QGRID:**
+  - Dont emit layoutChanged() on mouseMove unless over filmstrip.
     Fixes annoying disappearing values on bottom row
-  - Removed shitty piece of code that made Gallery INSANELY slow. 
+  - Removed shitty piece of code that made Gallery INSANELY slow.
     Still slooooow though
   - Mega clean Grid._on_data_edited()
 
@@ -839,7 +1007,7 @@ This is the first Animando/Elias Qshot version
   - QTest - move sub/right splitters
   - Text search: Multiple lines of code or id
   - Removed ProjectMenu from CreateAsset dialog
-  - qscripts_jj2 - Updated to this version. 
+  - qscripts_jj2 - Updated to this version.
     Called by Qube/QRender to scan versions after arnold jobs done
   - shot details widgets: A lot of cleanup, remove/comment trash
   - Add cut_data column (solan2); show summary html

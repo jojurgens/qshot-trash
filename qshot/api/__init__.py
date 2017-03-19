@@ -11,9 +11,10 @@
 
 	"""
 
-_ASSETLIB_IGNORE = ('assetlib_demo', 'kutoppen', 'pelle2_animatic1', 'solan',
+_ASSETLIB_IGNORE = ('assetlib_demo', 'kutoppen_tv', 'pelle2_animatic1', 'solan',
                     'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project',
-                    'solan2', 'solan', 'hakkebakke', 'dmt', 'DELETE',
+                    'solan2', 'solan', 'solan3', 'elias_filmkam','elias_island',
+                    'hakkebakke', 'dmt', 'DELETE', 'z delete',
                     'hakkebakke_pilot', 'mayarigs', 'matrevolusjon')
 
 _ASSETLIB_CHAR_IGNORE = ('assetlib_demo', 'kutoppen', 'pelle2_animatic1', 'solan',

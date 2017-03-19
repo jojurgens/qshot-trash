@@ -45,23 +45,42 @@ Type: Question
 
 LUT = ['Interior', 'Exterior', 'Storm', 'Night']
 
-ANGEL_COLORS = {
-    'Blue Dawn':      '#666633',
-    'Day':            '#ffff00',
-    'Low Sun':        '#ff0000',
-    'Morning':        '#ff33cc',
-    'Night':          '#0033cc',
-    'Afternoon':      '#66ff33',
-    'Before Sunrise': '#006600',
-    'Soft Sunrise':   '#ff9933',
-    'Sunrise':        '#ff6600',
-    'Soft sunset':    '#cc99ff',
-    'Sunset':         '#6600cc',
-    'After Sunset':   '#00ccff',
-    'Cloudy Day':     '#669999',
-    'Space':          '#996633',
-}
+"""
+Day - yellow #ffff00
+Sunset - orange #ff6600
+Blue Dusk - violet #9933ff
+Blue Dawn - blue #3366ff
+Cloudy Day - grey #669999
+Night - Brown #993300
+Space - Pink #ff00ff
+Moon Day - Green #33cc33
+Sunrise - Red #ff0000
+"""
 
+ANGEL_COLORS = {
+    'day':            '#ffff00', # yellow
+    'sunset':         '#ff6600', # orange
+    'blue dusk':      '#9933ff', # violet
+    'blue dawn':      '#3366ff', # blue
+    'cloudy day':     '#669999', # grey
+    'night':          '#993300', # brown
+    'space':          '#ff00ff', # pink
+    'moon day':       '#33cc33', # green
+    'sunrise':        '#ff0000', # red
+
+##    #'Blue Dawn':      '#666633',
+##    'Low Sun':        '#ff0000',
+##    'Morning':        '#ff33cc',
+##    #'Night':          '#0033cc',
+##    'Afternoon':      '#66ff33',
+##    'Before Sunrise': '#006600',
+##    'Soft Sunrise':   '#ff9933',
+##    #'Sunrise':        '#ff6600',
+##    'Soft sunset':    '#cc99ff',
+##    #'Sunset':         '#6600cc',
+##    'After Sunset':   '#00ccff',
+##    #'Space':          '#996633',
+}
 
 
 SEQ_COLORS = {

@@ -400,24 +400,30 @@ def copy_shit(menu):
 ##			menu.signal_command.emit('shoot_finished', menu.first.sourcedata)
 
 
-def open_version_folders(parent, versions): # 58ej31 - this function exists in two places
+def open_version_folders(parent, versions):
+	# 58ej31 - this function exists in two places
+	# 33893s - merge with C:\qvisten_pipeline\qshot-dev\qshot\commands.py
 	if len(versions)>10 and parent:
 		parent.signal_show_message.emit('warn', 'Too many folders selected',
-	                                  'Can\'t open more than 10 folders at a time')
+		                                'Can\'t open more than 10 folders at a time')
 		return
-
+	import qshot.commands
 	missing = []
+
+	def callback(entity_type, entity, projectpaths, path, exists):
+		if not exists:
+			missing.append(path)
+
 	for version in versions:
-		pth = Path(version['path_root'],
-	               version['path_base']).parent
-		if pth.exists():
-			pth.startfile()
-		else:
-			missing.append(pth)
+		qshot.commands.open_dir('Version', version, callback=callback)
+
 	if missing:
-		QtGui.QMessageBox.warning(parent, 'Not found',
-		                          'Could not find\n' + '\n'.join(missing),
-		                          QtGui.QMessageBox.Ok)
+		if parent:
+			QtGui.QMessageBox.warning(parent, 'Not found',
+				                      'Could not find\n' + '\n'.join(missing),
+				                      QtGui.QMessageBox.Ok)
+		else:
+			raise OSError('Could not find' + ', '.join(missing))
 
 def _action_open_version_folders(parent, versions,
                                  label='Open Version Folder', max_folders=10):
@@ -569,7 +575,7 @@ def rename_shots(daddy, daddyWidget=None):
 
 
 
-def copyPasteAssets(widget, controller, what):
+def copyPasteAssets(widget, controller, what, refreshGui=True):
 	import qshot.gui.titsEditor as tits
 	mainWindow = widget.topLevelWidget()
 	page =  mainWindow.current_page()
@@ -585,6 +591,15 @@ def copyPasteAssets(widget, controller, what):
 	pasteBuffer[projectname].setdefault('Shot', {})
 	pasteBuffer = pasteBuffer[projectname]['Shot']
 
+	if not pasteBuffer:
+		# Incompatibility wioth Copy Shot Data command
+		text = QtGui.QApplication.clipboard().text()
+		if text.startswith('PASTE SHOT:'):
+			import qshot.api._base as api
+			source_shot_id = int(text.split(' ')[-1])
+			shot = api.resolve('Shot', source_shot_id, joinedload=['assets'])
+			pasteBuffer = {'assets': shot.assets}
+
 	if what == 'copy_assets':
 		assets = []
 		if 'assets' not in slected[0]:
@@ -595,7 +610,7 @@ def copyPasteAssets(widget, controller, what):
 		for x in slected[0]['assets']:
 			assets.append({'code': x['code'], 'type': x['type'], 'id': x['id']})
 		pasteBuffer['assets'] = assets
-		print mainWindow.pasteBuffer
+		##
 
 	elif what.startswith('paste'):
 		if what=='paste_assets':
@@ -627,7 +642,59 @@ def copyPasteAssets(widget, controller, what):
 
 		from qshot.sql.model import Asset
 		Asset.commit()
-		widget.reloadPanels()
+
+		if refreshGui:
+			widget.reloadPanels()
 
 	elif what=='clear_assets':
 		tits.clear(widget, [x['id'] for x in slected], refreshGui=True)
+
+def clearShotData(widget, controller, what):
+	import qshot.api._base as api
+	shot = api.resolve('Shot', widget.current_entity)
+
+	if what in ('clear_assets', 'clear_all_shotdata'):
+		shot.assets = []
+		if what=='clear_assets':
+			return
+
+	if what in ('clear_shotdata', 'clear_all_shotdata'):
+		for k in ['sm_anim',
+		          'sm_camera',
+		          'sm_moco',
+		          'sm_notes',
+		          'sm_passes',
+		          'sm_rig',
+		          'sm_set',
+		          'time_of_day',]:
+			shot[k] = ''
+		shot.shotgroup_id = None
+
+	if what in ('clear_vfxdata', 'clear_all_shotdata'):
+		for k in ['vfx_5k',
+		           'vfx_backdrop',
+		           'vfx_cg',
+		           'vfx_chromakey',
+		           'vfx_comp',
+		           'vfx_deflicker',
+		           'vfx_mattepainting',
+		           'vfx_prep',
+		           'vfx_rigremoval',
+		           'vfx_roto',
+		           'vfx_setextension',
+		           'vfx_tracking']:
+				shot[k] = False
+		shot.sm_vfx = ''
+		shot.sm_mattepaint = ''
+
+	shot.commit()
+
+def pasteShotData(widget, source_shot, target_shot, vfx=False, tags_only=False):
+	import qshot.api.shot as api_shot
+	reload(api_shot)
+	api_shot.copy_shotdata(source_shot, target_shot, vfx, tags_only,
+	                       copy_tasks=None,
+	                       copy_notes=True,
+	                       copy_asset_assignments=True,
+	                       copy_versions=True,
+	                       columns=None)

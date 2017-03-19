@@ -1,30 +1,22 @@
 import sys, random
-# ------------------------------------------------------------------------------
-# set sys.path
-import os, imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-startup.startup()
-del(imp, startup)
-# ------------------------------------------------------------------------------
+if __name__=='__main__':
+	import os,sys,imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+	imp.load_module("startup", *imp.find_module('startup', [x])).startup()
+	del(x,imp)
 
 import qshot
+import qshot.api as api
 from qshot.qt import QtGui, QtCore, Qt, PYSIDE
 if PYSIDE:
 	from PySide.QtTest import QTest
 else:
 	from PyQt4.QtTest import QTest
 
+import qshot.api as api
 import qshot.qt.qthelpers as qth
 from qshot.qt.darkscheme import applyScheme
 import qshot.sql.model_sqlite as m
-import qshot.api.project as api_project
-import qshot.api.user as api_user
-import qshot.api.sequence as api_sequence
-import qshot.api.shot as api_shot
-import qshot.api.task as api_task
 
 import qshot.programs.dragon.commands as take_commands
 import qshot.programs.dragon.create_take_gui as crui
@@ -38,21 +30,21 @@ def setup_project():
 	_PROJECTNAME = 'sm_%i' % random.randint(1,999)
 	_SEQNAME     = 'q%03d.0' % random.randint(1,999)
 	_SHOTNAME    = '%s_s%03d.0' % (_SEQNAME, random.randint(1,999))
-	PRJ   = api_project.create(code=_PROJECTNAME,
+	PRJ   = api.project.create(code=_PROJECTNAME,
 		                       rootdir=take_paths.DRIVE+_PROJECTNAME, commit=False)
 
-	SEQ   = api_sequence.create(code=_SEQNAME, project=PRJ, commit=False)
+	SEQ   = api.sequence.create(code=_SEQNAME, project=PRJ, commit=False)
 
-	SHOT  = api_shot.create(code=_SHOTNAME, project=PRJ, sequence=SEQ,
+	SHOT  = api.shot.create(code=_SHOTNAME, project=PRJ, sequence=SEQ,
 		                    cut_in=1, cut_out=100, edit_in=1, edit_out=100,
 		                    audio_shot = take_paths.DRIVE + 'beep.wav',
 		                    assert_unique=False, commit=False)
 
-	BOBBY = api_user.create('Bobby', 'Bang', commit=False)
-	BILLY = api_user.create('Billy', 'Boing', commit=False)
+	BOBBY = api.user.create('Bobby', 'Bang', commit=False)
+	BILLY = api.user.create('Billy', 'Boing', commit=False)
 
-	TASK_anim  = api_task.create(SHOT, step='anim',  status='wtg', artist=BOBBY,  commit=False)
-	TASK_light = api_task.create(SHOT, step='light', status='wtg', artist=BILLY,  commit=False)
+	TASK_anim  = api.task.create(SHOT, step='anim',  status='wtg', artist=BOBBY,  commit=False)
+	TASK_light = api.task.create(SHOT, step='light', status='wtg', artist=BILLY,  commit=False)
 
 	PRJ.commit()
 

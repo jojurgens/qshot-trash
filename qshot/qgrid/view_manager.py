@@ -351,6 +351,7 @@ class ViewManager(object):
 	@qshot.catch_errors
 	def selectRowsById(self, ids, emit_selection_changed=False,
 	                   highlight=0, highlightColor=None, limit=666):
+		# this doesnt work when grouping!
 		self.__debug('maintain selection: %s'%ids)
 		view = self.currentView
 		if not ids:
@@ -358,6 +359,8 @@ class ViewManager(object):
 			return
 
 		# goddamn bug
+		if isinstance(ids, (int,long)):
+			ids = [ids]
 		ids = map(int, ids)
 
 		indexes, items = [], []
@@ -369,9 +372,11 @@ class ViewManager(object):
 			if id in ids:
 				indexes.append(index)
 				items.append(item)
+		if not indexes:
+			return []
 
-		# OFF FOR NOW
-		highlight = 0
+		# Disabled for now
+		#highlight = 0
 		if highlight:
 			for it in items:
 				for cell in it.itemData:
@@ -381,6 +386,7 @@ class ViewManager(object):
 		view.clearSelection(blockSignals=True)
 		if limit is None or len(indexes) <= limit:
 			view.selectRows(indexes, blockSignals=not emit_selection_changed)
+		return indexes
 
 
 ##import menus

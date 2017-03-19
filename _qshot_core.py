@@ -15,7 +15,7 @@ C:\qvisten_pipeline\programfiles\rv\src\python\sgtk\bundle_cache\manual\tk-core\
 QT_VERSION = 'PyQt4'
 if sys.version.startswith('2.6') and QT_VERSION=='PySide':
 	raise NotImplementedError('PySide cannot be used with Python 2.6')
-if any([x in sys.executable.lower() for x in ('maya', 'hiero', 'nuke')]):
+if any([x in sys.executable.lower() for x in ('maya', 'hiero', 'nuke', 'rv')]):
 	QT_VERSION = 'PySide'
 MAYA = 'maya' in sys.executable.lower()
 
@@ -59,13 +59,65 @@ class Engine(object):
 
 
 
+
+# notebranch -----------------------------------------------------------------------
+class AppRegistry(object):
+	def __init__(self, app):
+		self.app = app
+
+
+def restart_app(current):
+	import qshot.entities.note.note_application as note_application
+	reload(note_application)
+	app = note_application.NoteGuiApp()
+	for k in app._preserve_attrs:
+		setattr(app, k, getattr(current, k))
+	current.window.NoteApp = app
+	current.form.NoteApp = app
+
+	if app._parent_widget:
+		app._parent_widget.APP = app
+
+	for widget in app._connected_widgets:
+		if hasattr(widget, 'note_signal'):
+			widget.note_signal.disconnect()
+			widget.note_signal.connect(lambda x: app.execute_command(x))
+	current.__dict__ = {}
+
+	return app
+
+
+def connect_to_app(widget, app, mega=None):
+	if not app:
+		import qshot
+		qshot._get_app_from_parent(widget)
+	app._connected_widgets.append(widget)
+	if mega:
+		assert app is mega
+	return app
+# /notebranch -----------------------------------------------------------------------
+	
+
 class Application(object):
 	__id__ = None #qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
 	#_log = loggers.register_logger(_LOGNAME+'.Application')
 
-	def __init__(self, app=None, widget=None, projectname='', errorlogger=''):
+
+	def __init__(self, app=None,
+	             parent_widget=None,
+	             projectname='',
+	             errorlogger='',
+	             save_settings_on_close=False):
 		if not self.__id__:
 			raise Exception('Application.__id__ not set')
+
+		# notebranch
+		self._preserve_attrs = ['_parent_app', '_parent_widget', 'THINGS',
+		                        'PAGES', 'SUBPAGES', 'APP_WIDGETS', 'window',
+		                        '_styled_widgets', 'window', 'project',
+		                        '_connected_widgets']
+		# /notebranch
+
 		if app:
 			self._parent_app = app
 			self.engine = app.engine
@@ -74,11 +126,11 @@ class Application(object):
 			self.engine = Engine(errorlogger=errorlogger)
 		self.engine._applications.append(self)
 
-		if MAYA and not widget:
+		if MAYA and not parent_widget:
 			from qshot.qt import mayaWindow
 			self._parent_widget = mayaWindow()
 		else:
-			self._parent_widget = widget
+			self._parent_widget = parent_widget
 
 		self.THINGS = {'popupThing':None}
 		self.PAGES = {}
@@ -86,15 +138,24 @@ class Application(object):
 		self.APP_WIDGETS = {}
 		self.window = None
 		self._styled_widgets = {}
+		self._connected_widgets = []
 		self._dbconfig = None
 
 		self.window = None
 
+		self.api = ApiConnector(self)
 		self.project = self._startup_get_project(projectname)
 
 		self.context = None
 		self.cache = Cache(self)
 		self._install_commands()
+
+		if save_settings_on_close:
+			# notebranch
+			def widgetCloseEvent(app, event):
+				app.saveSettings(window=True)
+			widget.closeEvent = lambda ev: widgetCloseEvent(self, ev)
+
 
 	@property
 	def dbconfig(self):
@@ -150,6 +211,11 @@ class Application(object):
 		if hasattr(self, operation):
 			func = getattr(self, operation)
 			if args:
+				if args=='NONE #893838':
+					# notebranch
+					# Hack, because App.execute_command can't take None as arg
+					# This whole thing needs to be refactored
+					args = None
 				spec = inspect.getargspec(func)
 				if len(spec.args) > 2:
 					func(**args)
@@ -163,6 +229,10 @@ class Application(object):
 
 		elif self._commands and operation in self._commands._commands:
 			self._commands._execute_command(operation, **args)
+
+		elif operation == 'restart_app':
+			# notebranch
+			restart_app(self)
 
 		else:
 			if 'qshot-dev' in __file__:
@@ -336,7 +406,7 @@ class Application(object):
 
 	def showPopupThing(self, message, timeout=4000, parent=None,
 	                   underMouse=False, point=None, dev=False,
-	                   closable=False, undoable=False, undo_callback=None, *x, **xx):
+	                   closable=False, undoable=False, undo_callback=None):
 		# Moved from Qshot MainWindow
 		#self._log.debug('')
 		from qshot.qt import QtCore
@@ -368,8 +438,9 @@ class Application(object):
 			popup = pop.PopupMessageWidget(parent)
 			popup.showMessage(message, timeout=timeout)
 			if point is not None:
-				point = parent.mapFromGlobal(point)
-				popup.updatePosition(point=point)
+				if point is True:
+					point = parent.mapFromGlobal(point)
+					popup.updatePosition(point=point)
 			else:
 				popup.updatePosition(underMouse=True)
 			self.THINGS['popupThing'] = popup
@@ -426,6 +497,8 @@ class Application(object):
 		else:
 			self.engine.errorlogger.report_rollbar_exception(**args)
 
+
+
 	def report_message(self, message, level='debug', extra_data=None,
 	                   request=None, payload_data=None, test=False):
 		"""Helper method for calling ``Engine.errorlogger.report_rollbar_message``"""
@@ -439,23 +512,81 @@ class Application(object):
 		self.engine.errorlogger.report_rollbar_message(**args)
 
 
+
+	def __data(): pass
+	# Not quite sure if these belong here, or should be on QshotApp class
+	# QLoadApp needs ``set_value``
+	
+	# notebranch -----------------------------------------------------------------------
+	def set_value(self, entity_type, ids, key, value):
+		"""Set value on given column on one or many rows"""
+		return self.api.set_value(entity_type, ids, key, value)
+
+	def select(self, *args, **kwargs): # deprecate?
+		"""Execute an Sql query - table, columns, where, group_by, order_by"""
+		return self.api.select(*args, **kwargs)
+
+	def execute_query(self, *args, **kwargs):
+		"""Execute an Sql query"""
+		return self.api.execute(*args, **kwargs)
+
+	def find(self, *args, **kwargs):
+		return self.api.find(*args, **kwargs)
+
+	def find_one(self, *args, **kwargs):
+		return self.api.find_one(*args, **kwargs)
+
+	def validate(self, *args, **kwargs):
+		"""Data validator. Must be implemented in child class"""
+		return True
+	
 	def __settings(): pass
 
-	def saveSettings(self):
+	def saveSettings(self, window=False):
 		from qshot.qt import QtCore
 		qsettings = QtCore.QSettings(*self.__id__)
+		# notebranch
+		if window:
+			values = {'size': (self.window.width(),self.window.height()),
+			          'pos': (self.window.pos().x(), self.window.pos().y()),
+			          'geometry': None, 'state': None}
+			if hasattr(self.window, 'saveGeometry'):
+				values['geometry'] = self.window.saveGeometry()
+			if hasattr(self.window, 'saveState'):
+				values['state'] = self.window.saveState(1)
+
+		qsettings.setValue('main_window', values)
 		try:
-			if self.project:
+			if getattr(self, 'project', None):
 				qsettings.setValue('app', {'projectname': self.project['code']})
 		except:
 			print 'Application.saveSettings failed'
+
+	def restoreSettings(self):
+		from qshot.qt import QtCore
+		qsettings = QtCore.QSettings(*self.__id__)
+		try:
+			settings = dict((k,qsettings.value(k)) for k in qsettings.allKeys())
+			if 'main_window' in settings:
+				if hasattr(self.window, 'restoreGeometry'):
+					self.window.restoreGeometry(settings['main_window']['geometry'])
+				else:
+					warnings.warn('restoreSettings not implemented')
+		except Exception as err:
+			warnings.warn(repr(err))
+	# /notebranch ----------------------------------------------------------------------
+
 
 	def _startup_get_project(self, projectname):
 		from qshot.qt import QtCore
 		qsettings = QtCore.QSettings(*self.__id__)
 		if not projectname:
 			if qsettings.value('app'):
-				projectname = qsettings.value('app')['projectname']
+				# notebranch
+				try:
+					projectname = qsettings.value('app')['projectname']
+				except TypeError: # PySide QVariant
+					projectname = ''
 
 		self.project = None
 		if isinstance(projectname, basestring):
@@ -549,6 +680,45 @@ class Application(object):
 		import qshot.lib.debug
 		return qshot.lib.debug.build_wing_button(self.window)
 
+# notebranch
+# 3.0 downport
+class ApiConnector(object):
+	data_source = 'api'
+	def __init__(self, app):
+		self.app = app
+		self._registry_find = []
+		self._registry_set_value = []
+
+	def select(self, table, columns, where, group_by='', order_by='code'):
+		"""Execute an Sql query - table, columns, where, group_by, order_by"""
+		import qshot.api as api
+		return api.requests.select(table, columns, where,
+		                           group_by, order_by, _secret_arg='3jkedjeie')
+
+	def set_value(self, entity_type, ids, key, value):
+		"""Set value on given column on one or many rows"""
+		self._registry_set_value.append([entity_type, ids, key, value])
+		import qshot.api as api
+		return api.requests.set_value(entity_type, ids, key, value,
+		                                   _secret_arg='3jkedjeie')
+
+	def find(self, *args, **kwargs):
+		self._registry_find.append([args, kwargs])
+		kwargs['_secret_arg'] = '3jkedjeie'
+		import qshot.api as api
+		return api.find(*args, **kwargs)
+
+
+	def find_one(self, *args, **kwargs):
+		self._registry_find.append([args, kwargs])
+		kwargs['_secret_arg'] = '3jkedjeie'
+		import qshot.api as api
+		return api.find_one(*args, **kwargs)
+
+##	def execute_query(self, *args, **kwargs):
+##		import qshot.sql.helpers as sqh
+##		kwargs['_secret_arg'] = '3jkedjeie'
+##		sqh.execute(*args, **kwargs)
 
 
 class Commands(object):
@@ -677,23 +847,46 @@ class Context(object):
 			data['version'] = []
 
 		#if html:
-		text = "<b>Project</b>: {0}/{1}".format(self.project['code'],
-	                                                self.project['id'])
+		# notebranch
+		text = u"<b>Project</b>: {0}/{1}".format(self.project['code'],
+		                                         self.project['id'])
 		if self.entity:
-			text += "<br><b>Entity</b>: {0} {1}/{2}".format(self.entity_type,
+			text += u"<br><b>Entity</b>: {0} {1}/{2}".format(self.entity_type,
 		                                                self.entity['code'],
 		                                                self.entity['id'])
 		if self.task:
-			text += "<br><b>Task</b>: {0}/{1} ({2}/{3})".format(self.task['code'],
+			text += u"<br><b>Task</b>: {0}/{1} ({2}/{3})".format(self.task['code'],
 		                                                        self.task['id'],
 		                                                        self.task['step'],
 		                                                        self.task['status'])
-		text += "<br><b>Step</b>: %s" % self.step
+		text += u"<br><b>Step</b>: %s" % self.step
 		if not html:
 			text = text.replace('<br>', ' - ')
 			for x in ('<b>','</b>'):
 				text = text.replace(x, '')
 		return text
+
+	#notebranch
+	# 3.0 downport
+	def get_default_paths(self, what='master', steps=None):
+		#self._log.debug('')
+		if self.entity_type=='Asset':
+			import qshot.projectpaths.assetpath as asspth
+			paths = asspth.get_all(self.project, self.entity,
+			                       flatten=True, qshot_gui_hack=True)
+			if what=='master':
+				paths = [f for f in paths if f['master']]
+			elif what=='public':
+				paths = [f for f in paths if f['category'].lower()=='public']
+
+			if steps:
+				if isinstance(steps, basestring):
+					steps = [steps]
+				paths = [f for f in paths if f['step'] in steps]
+		else:
+			raise NotImplementedError(self.entity_type)
+		return paths
+
 
 
 class Cache(object):
@@ -709,6 +902,17 @@ class Cache(object):
 			import qshot.api.cache as api_cache
 			self._things['tags'] = api_cache.Tags
 		return self._things['tags']
+
+	# notebranch
+	def update_and_get_and_stuff(self, what, insert_values=None): # 2.6.5 tags
+		if what=='tags':
+			if not self._things['tags'] or insert_values:
+				import qshot.api.cache as api_cache
+				self._things['tags'] = api_cache.Tags
+				if insert_values:
+					api_cache.Tags.insert(**insert_values)
+			return self._things['tags']
+			
 
 	def update_and_get_and_stuff(self, what, insert_values=None): # 2.6.5 tags
 		if what=='tags':
@@ -749,7 +953,7 @@ def _init_qt():
 	return QtCore, QtGui, Qt, qapp
 
 
-def show_splashscreen(filename='qshot_2.6.5.jpg'):
+def show_splashscreen(filename='qshot_2.6.7.jpg'):
 	with open(_version_txt, 'r') as f:
 		_text = f.read().split('\n')
 		version	 = _text[0]
@@ -805,6 +1009,18 @@ def show_splashscreen(filename='qshot_2.6.5.jpg'):
 		splash_pix = QtGui.QPixmap(splashdir+filename)
 	else:
 		splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\\"+filename)
+
+	# Resize the image if needed
+	screen = QtGui.QDesktopWidget().screenGeometry()
+	if filename=='qshot_2.6.6.jpg' \
+	   and QtGui.QDesktopWidget().screenGeometry().width() < 2000:
+		splash_pix = splash_pix.scaled(600, 700,
+		                               Qt.KeepAspectRatio, Qt.SmoothTransformation)
+	if filename=='qshot_2.6.7.jpg' \
+	   and QtGui.QDesktopWidget().screenGeometry().width() < 2000:
+		splash_pix = splash_pix.scaled(500, 557,
+		                               Qt.KeepAspectRatio, Qt.SmoothTransformation)
+
 	SPLASH = Splash(splash_pix)
 	SPLASH.show()
 
@@ -843,6 +1059,8 @@ class ErrorLogger(object):
 			raise RuntimeError('Rollbar already inited')
 		import qshot
 		try:
+			version = __version__
+
 			if qshot.ROOT_EXTERNAL not in sys.path:
 				sys.path.append(qshot.ROOT_EXTERNAL)
 
@@ -854,7 +1072,7 @@ class ErrorLogger(object):
 			cls._rollbar = False
 
 	def attach_rollbar(self, swallow_stdout=False):
-##		import qshot
+		import qshot
 		if self._rollbar is False:
 			raise RuntimeError("Rollbar wasn't inited correctly")
 		if self.__class__._original_sys_stdout:

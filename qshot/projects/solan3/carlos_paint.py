@@ -17,23 +17,6 @@ def seqColor(seq):
 		return QtGui.QColor('black')
 	return color
 
-ANGEL_COLORS = {
-    'Blue Dawn': '#666633',
-    'Day': '#ffff00',
-    'Low Sun': '#ff0000',
-    'Morning': '#ff33cc',
-    'Night': '#0033cc',
-    'Afternoon': '#66ff33',
-    'Before Sunrise': '#006600',
-    'Soft Sunrise': '#ff9933',
-    'Sunrise': '#ff6600',
-    'Soft sunset': '#cc99ff',
-    'Sunset': '#6600cc',
-    'After Sunset': '#00ccff',
-    'Cloudy Day': '#669999',
-    'Space': '#996633',
-    }
-
 
 
 LINE1_Y = 190
@@ -45,12 +28,14 @@ TOTAL_HEIGHT = LINE1_Y + LINE1_H + LINE2_H
 
 
 def todColor(tod):
-	if tod in config_solan3.ANGEL_COLORS:
-		return QtGui.QColor(config_solan3.ANGEL_COLORS[tod])
-	print tod
+	if tod:
+		tod = str(tod).lower()
+		if tod in config_solan3.ANGEL_COLORS:
+			return QtGui.QColor(config_solan3.ANGEL_COLORS[tod])
 	return QtGui.QColor('white')
 
 def paintImage(self, paintEvent, shot, saveImage=1):
+	print 'EXPORT', shot['code']
 	if shot['thumbnail']:
 		pth = shot['thumbnail']['thumbnail_path'] % 320
 	else:

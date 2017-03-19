@@ -17,7 +17,7 @@ from qshot._config._default_projects import default_projects
 from qshot.gui.main import *
 import _qshot_core
 
-extra_header_shit = 'qshot-dev' in __file__ #or os.getenv('USERNAME') in ('jo','joju')
+extra_header_shit = '\\qshot\\qshot\\' not in __file__ #or os.getenv('USERNAME') in ('jo','joju')
 SHOW_RELOADBUTT = extra_header_shit
 SHOW_RESTARTBUTT = extra_header_shit
 SHOW_SAVEBUTT = extra_header_shit
@@ -401,6 +401,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self.toolMenu.signal_show_database_queries.connect(show_database_queries)
 
 		def show_task_history(projectname):
+			import qshot
 			pyscript = qshot.ROOT + '/apps/history/task_history.pyw'
 			import subprocess
 			subprocess.Popen('%s %s %s' % (qshot.PYTHON, pyscript, projectname))
@@ -773,6 +774,7 @@ def setup_new_qshot_button(parent, APP):
 
 
 def _setupRestartWarning(window):
+	SLEEP = 300
 	class VersionCheckThread(QtCore.QThread):
 		showUpdateWarning = QtCore.Signal()
 		def __init__(window, parent):
@@ -794,10 +796,9 @@ def _setupRestartWarning(window):
 			while 1:
 				window._version_check = window.getVersion()
 				if window._version_check and window._version_check != window._version_on_startup:
-					print "FUCKADIDDLEBOOM"
 					window.showUpdateWarning.emit()
 					break
-				time.sleep(600)
+				time.sleep(SLEEP)
 	# --------------------------------------------------------------------------
 	def showUpdateMessage():
 		if hasattr(window, 'RESTARTWARNING_SHOWN'):
@@ -808,6 +809,10 @@ def _setupRestartWarning(window):
 		gui.restartWarningWidget.show()
 		gui.restartButton.clicked.connect(lambda *x: window.restart())
 		gui.restartDismissButton.clicked.connect(lambda *x: gui.restartWarningWidget.hide())
+
+		QtGui.QMessageBox.warning(window, 'Restart',
+		                          'Qshot has been updated. Please restart as soon as possible.',
+		                          QtGui.QMessageBox.Ok)
 	# --------------------------------------------------------------------------
 
 	# disable VersionCheckThread until tomorrow

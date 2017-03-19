@@ -12,14 +12,14 @@ if __name__=='__main__':
 if __name__=='__main__':
 	from qshot.api.find import fancyfind, m
 	shots = fancyfind('Shot',
-	                  projectname='hakkebakke',
+	                  projectname='solan3',
 ##		              dialogue==''None,
 		              linked = {
 		                  'Task': {'conditions': [
 		                      {'conditions': [
 		                          ['status', 'is', ['ip','rev','apr','fin']],
 		                          ['step', 'is', 'xsheet'],
-		                          ['projectname', 'is', u'hakkebakke'],
+		                          ['projectname', 'is', u'solan3'],
 		                          ['link_type', 'is', 'Shot']],
 		                       'operator': 'and'}],
 		                    'operator': 'all'}})
@@ -63,4 +63,4 @@ if __name__=='__main__':
 		if s.dialogue == norwegian and s.dialogue_english == english:
 			print 'Same:', s.code
 	s.commit()
-
+	raw_input('Done')

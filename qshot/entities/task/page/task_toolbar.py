@@ -21,6 +21,20 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 			self.createButton.setStatusTip(('Create custom tasks that are NOT linked '
 			                                'to a specific shot or asset'))
 
+		def callback():
+			# this is such shit, but will refactor in Qshot 3
+			if hasattr(self, 'scheduleWindow'):
+				self.scheduleWindow.window.show()
+			else:
+				self.scheduleWindow = actions.showScheduleWindow(self.mainWindow(),
+					                                             entity_type='Shot',
+					                                             projectname='',
+					                                             forceTab = True)
+		self.status_gui_button = \
+	        actions.makeCommandButton(self.mainLayout, 'Task Status', callback,
+	                                  qicons2.view.bar_chart_grey.QIcon, flat=False)
+
+
 	def add_items_last(self):
 		self.tripLabel = tb3.TripleTexLabel(self)
 		self.addWidget(self.tripLabel)

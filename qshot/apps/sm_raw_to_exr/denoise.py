@@ -49,7 +49,7 @@ def submit_denoise(take, paths, exposure=1, default_args=None, five_k=False):
 		cmd = str((r'"%(nuke_exe)s" -t -x '
 	           '-- "%(nukefile)s"  '
 	           'QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP') % locals())
-		jobname = str('hakke: denoise %s_x%s (nuke, %s)' % (take['code'],exposure, USERNAME))
+		jobname = str('solan3: denoise %s_x%s (nuke, %s)' % (take['code'],exposure, USERNAME))
 
 		chunks = 1
 		if len(framerange)==1:
@@ -66,9 +66,10 @@ def submit_denoise(take, paths, exposure=1, default_args=None, five_k=False):
 			    ##'cpus':           6,
 			    ##'prototype':      rconfig.prototype['nuke'],
 			    ##'priority':       rconfig.priorities['nuke_denoise'],
-			    ##'groups':         'nuke',
-			    ##'hostorder':      '+host.cores.avail1',
+			    #'groups':         'nuke',
+			    'hostorder':        '+host.comprank',
 			    ##'reservations':   rconfig.reservations['nuke'],
+		        'notes':    'Submitted from %s\nQshot version %s' % (__file__, qshot.__detailed_version__),
 		        'package': {
 			        'executable':     nuke_exe,
 			        'cmdline':        cmd,
@@ -105,7 +106,7 @@ def submit_denoise(take, paths, exposure=1, default_args=None, five_k=False):
 		args['notes'] = ('{NUKE_INPUT}\n\n'
 		                 'OUTPUT:\n{NUKE_OUTPUT_EXR}\n\n'
 		                 'FRAMERANGE: {NUKE_STARTFRAME}-{NUKE_ENDFRAME}').format(**args['env'])
-
+		args['notes'] += '\n\nSubmitted from %s\nQshot version %s' % (__file__, qshot.__detailed_version__)
 		_add_to_args('denoise_nuke', args, default_args)
 
 		job = qb.submit(args)[0]
@@ -127,7 +128,7 @@ def submit_movie(take_name, exr_path, movie_path, audio, audio_offset,
 	print 'rvio command:\n%s\n' % rvio_command
 	Path(movie_path).parent.mkdir()
 
-	jobname = str('hakke: denoise %s_x%s (rvio, %s)' % (take_name, exposure, USERNAME))
+	jobname = str('solan3: denoise %s_x%s (rvio, %s)' % (take_name, exposure, USERNAME))
 
 	args = {
 	    'name':           jobname,
@@ -164,9 +165,10 @@ def submit_qshot(projectname, take_name, step='denoise',
                  parent_jobs=None):
 	uuid = UUID
 
-	cmdline = (r"c:\qvisten_pipeline\qshot_64\qshot\sm\footage\scan_footage.py "
-	           'denoise {projectname} x {take_name} {uuid}/{parent_jobs}').format(**locals())
-	jobname = str('hakke: denoise %s_x%s (qshot, %s)' % (take_name, exposure, USERNAME))
+	cmdline = ('"%s"' % qshot.PYTHON +\
+	           r' "c:\qvisten_pipeline\qshot_64\qshot\sm\footage\scan_footage.py"' +\
+	           " denoise {projectname} x {take_name} {uuid}/{parent_jobs}").format(**locals())
+	jobname = str('solan3: denoise %s_x%s (qshot, %s)' % (take_name, exposure, USERNAME))
 
 	args = {
 	    'name':      jobname,
@@ -211,6 +213,7 @@ def _add_to_args(what, args, default_args):
 			args['package'][k] = v
 			args[k] = v # stupid man, where does prod_show etc go?
 
+	# S:\pipeline\qscripts\qScripts_beta\qscripts\packages\qrender\qrender_2_3\qrender\config.py
 	if what in rconfig.qube_defaults:
 		for k,v in rconfig.qube_defaults[what].items():
 			if k not in args:
@@ -318,7 +321,7 @@ def submit(take, nuke=True, rvio=True, qshot=True, exposures=None, five_k=False)
 
 			if qshot:
 				# SUBMIT QSHOT JOB
-				job_qshot = submit_qshot('hakkebakke', take['code'],
+				job_qshot = submit_qshot(take['projectname'], take['code'],
 			                             dependencies = nuke_job_id,
 			                             exposure = exposure,
 			                             renderargs = default_render_args,

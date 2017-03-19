@@ -65,7 +65,7 @@ class ProjectMenu(QtGui.QMenu):
 		submenu_old_projects.setTitle('Old Projects')
 		self.addMenu(submenu_old_projects)
 		self.add_project_actions(submenu_old_projects, old_projects,
-		                         ['knutsen','solan2'])
+		                         ['knutsen','solan','solan2','hakkebakke','odd'])
 
 		testprojects = project_cache.get_testprojects()
 		submenu_testprojects = QtGui.QMenu(self)
@@ -295,7 +295,9 @@ def _demo():
 
 	# To set a project programaically, call `button.setProject()` with the project
 	# code (not the same as project name; check Qshot if unsure)
-	button.setProject('knerten_01')
+	button.setProject({'code': 'solan3',
+	                   'id': 1000,
+	                   'name': 'Solan og Ludvig 3',},)
 
 	# The `changed` signal is triggered when the user selects a project
 	def callback(project):

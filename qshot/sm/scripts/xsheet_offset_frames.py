@@ -8,7 +8,7 @@ then paste the result back into take.xml.
 
 
 # set the offset frames value here
-OFFSET = -8
+OFFSET = 20
 
 # Paste the xsheet text here, inside the triple quotes - """ <scen ... /> """
 TEXT = u"""

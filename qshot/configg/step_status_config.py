@@ -113,8 +113,9 @@ CONFIG = _(
                       'water','cache_anim'],
 
     playable_steps_2 = _( # @049231
-        knutsen = ('layout', 'block', 'anim', 'sim',  'render', 'comp')),
-
+        knutsen = ('layout', 'block', 'anim', 'sim',  'render', 'comp'),
+        knerten4 = conf_k4.K4_PIPELINE_STEPS.steps.Shot_playable,
+    ),
     page = _(
         default = 'Shot',
     ),
@@ -163,7 +164,7 @@ CONFIG = _(
                             'setup', 'solve',
                             'layout', 'block',
                             'bgsketch', 'projection',
-                            'anim',
+                            'anim', 'cache_anim', 'water',
                             'stbrd_1','edit_1',
                             'block2d', 'anim2d', 'clean2d', 'color2d', 'bglayout', 'bgcolor',
 
@@ -255,6 +256,9 @@ CONFIG = _(
         solan3 = _(
             steps = _(
                 Asset = ('design', ),
+
+                Sequence = ('editorial',),
+
                 Shot = ('animatic', 'xsheet', 'shoot', 'editorial', 'denoise', 'cleanup', 'vfx', 'comp', 'textless'),)),
 
         knutsen = _(
@@ -382,6 +386,8 @@ STATUS_CODES_NAMES = [
     ('stbrd_1', 'Stboard 1'),
     ('edit_1', 'Edit 1'),
     ('denoised', 'Denoised'),
+    ('prv_ip', 'Preview in Progress'),
+    ('prv_fin', 'Preview Done'),
 
     ('audio_xsheet_error','Audio/Xsheet Error'),
     ('audio_error','Playback Audio Error'),
@@ -510,3 +516,4 @@ if __name__=='__main__':
 				print "\n%s%s: " % (tabs,k),
 				print_config(v, level+1)
 	print_config(CONFIG)
+	CONFIG

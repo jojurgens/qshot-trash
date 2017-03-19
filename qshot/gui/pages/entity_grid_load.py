@@ -112,6 +112,7 @@ class GridLoader(object):
 			tm = time.time()
 			if self.pageType == 'Sequence':
 				seq_has_tasks = self.APP.dbconfig.get_projects_with('sequence_has_tasks', True)
+				seq_has_tasks.append('solan3') # fuck you
 				if self.projectname in seq_has_tasks: # dbconfig
 					# bug 8986: Sequence task query is very slow if the sequences have no tasks! 2014-05-02
 					entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])#, 'versions'
@@ -133,8 +134,8 @@ class GridLoader(object):
 
 			# Load search results in grid
 			self._afterLoad(entity_list2,
-			                     caller='Grid.load',
-		                         emit_selection_changed=emit_selection_changed)
+			                caller='Grid.load',
+			                emit_selection_changed=emit_selection_changed)
 			self._print_timing('Grid.load: loaded %i %ss'
 			                       % (len(entity_list2), self.pageType.lower()), tm)
 
@@ -268,7 +269,8 @@ class GridLoader(object):
 			print 'loadProgressive '+entity_type+' TOTAL', time.time()-TM
 
 	def _instaLoadTasks(self):
-		"""	Get tasks right away if sorting or grouping by tasks
+		"""
+		Get tasks right away if sorting or grouping by tasks
 		Tasks are USUALLY loaded after main entity data, but if user is
 		sorting or grouping by a task column, we need it right away"""
 		#grouping, sorting = self.parent.CONTROLLER.grouping(), "parent.CONTROLLER.sorting()"
@@ -276,9 +278,9 @@ class GridLoader(object):
 		if self.projectname in cnf.NO_TASKS:
 			return None
 
-		grouping = self.DADDY.CONTROLLER.grouping()
-		grouping, sorting = self.CONTROLLER.savedSettings.grouping(), "self.CONTROLLER.sorting()"
-		if grouping and any([c.startswith('task') for c in grouping['columns']]):
+		# grouping 2017
+		grouping = self.DADDY.CONTROLLER.savedSettings.grouping()
+		if grouping and any([c['column'].startswith('task') for c in grouping]):
 			return True
 		return False
 
@@ -357,15 +359,11 @@ class GridLoader(object):
 		projectname = self.projectname
 		if projectname == 'Qvisten':
 			projectname = 'Qvisten Assets'
-		#if projectname == 'Qvisten':
-		#	projectname = 'All'
 		if self.pageType=='Take':
-			import qshot.scratch as scratch
-			if CONFIG.debug['reload_take_find']:
-				reload(scratch)#
-			scratch.load_takes(self, projectname, filters,
-		                       step = self.__dict__.get('STEPSTEPSTEP'),
-		                       load_id = self.LOAD_ID)
+			import qshot.reader_compat as reader_compat
+			reader_compat.load_takes(self, projectname, filters,
+			                         step = self.__dict__.get('STEPSTEPSTEP'),
+			                         load_id = self.LOAD_ID)
 			return 'FUCK OFF'
 
 		return qshot.reader2.GET_FUCKSHIT(self.pageType,
@@ -378,7 +376,7 @@ class GridLoader(object):
 		                                  caller = caller)
 
 
-	"""Dont make new load_id when just reloading""" # ???
+	# Dont make new load_id when just reloading - ??? huh
 	def reload(self, caller='',
 	           clear = False,
 	           filters = None,

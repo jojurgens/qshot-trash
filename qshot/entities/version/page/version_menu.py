@@ -77,8 +77,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def purgeMove(self, action):
 		ids = [q.sourcedata['id'] for q in self.selected]
-		purgepy = qshot.ROOT + '/entities/version/purge_frames.py'
+		purgepy = qshot.PYTHON + ' ' + qshot.ROOT + '/entities/version/purge_frames.py'
 		command = '%s %s %s' % (purgepy, action,  ' '.join(map(str, ids)))
+		print command
 
 		reply = QtGui.QMessageBox.critical(self, 'Death Murder Kill',
 		                            ('Are you absolutely sure about this?\n'
@@ -90,6 +91,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			bat = Path('R:/purgatory/history/%s_versions.bat').append_date(now=True)
 			bat.write(command)
 			bat.startfile()
+			print bat
 
 		if os.getenv('USERNAME',os.getenv('USER')) in ('jo','joju'):
 			clipboard = QtGui.QApplication.clipboard()

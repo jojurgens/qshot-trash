@@ -52,8 +52,8 @@ class ''' + script[1]
 
 	code = []
 	for line in script.split('\n'):
-		if '.setObjectName(' in line:
-			code.append(line+'\n')
+		if ' = ' in line:
+			code.append('\n'+line)
 		elif line=='from PyQt4 import QtWebKit':
 			code.append('from qshot.qt import QtWebKit')
 		elif not any([x in line for x in \

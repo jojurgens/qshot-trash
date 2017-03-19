@@ -33,6 +33,7 @@ class Config(DictMixin):
             'format':          'proxy',
             'play_audio':      True,
             'rvpush':          'set',
+            'skip_omit':       False,
 	        'audio_offset':     0,
 	        'take_version':     '1k',
 	        'matte':            (None,None),
@@ -129,6 +130,22 @@ class Config(DictMixin):
 			# show docs if they have been updated since last time qshot ran on this machine
 			settings.pop('initial_page', None)
 
+
+
+
+
+
+		settings.pop('initial_page', None)
+
+
+
+
+
+
+
+
+
+
 		settings['last_version_used'] = qshot.__version__.split(' ')[0]
 		settings['doc_version'] = qshot.__doc_version__
 
@@ -211,6 +228,8 @@ class Config(DictMixin):
 		self.playback.setdefault('play_audio', True)
 		self.playback.pop('audio', None)
 		self.playback['quicktime'].setdefault('play_audio', True)
+		self.playback['play_with'] = 'rv'
+
 
 
 	def save(self):
@@ -246,6 +265,7 @@ class Config(DictMixin):
 		self.save_grids(qsettings)
 		qsettings.setValue('solan_seqCol_hack', True)
 		qsettings.setValue('dragDrop', self.dragDrop)
+		qsettings.setValue('fontSize', getattr(self,'fontSize', None))
 		print('Saved settings in %s seconds'%round(time.time()-tm, 4))
 		return qsettings
 

@@ -3,7 +3,11 @@ import time, sys, os, socket, types
 import qshot
 import qshot.config as CONFIG
 
+<<<<<<< HEAD
 LOGGING = qshot.LOG_TO_FILE #or os.getenv('USERNAME') in ('jo','joju')
+=======
+LOGGING = qshot.LOG_TO_FILE or os.getenv('USERNAME') in ('jo','joju')
+>>>>>>> note3
 LOCALS = False
 LOG_TO_STDOUT = False
 LOGLEVEL = 1

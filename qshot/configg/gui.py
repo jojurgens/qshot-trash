@@ -45,7 +45,8 @@ default_page_config = {
 pages = {
 	#'has_gallery': ['Project', 'Asset', 'Sequence', 'Shot', 'Take'],
 	'has_movie': ['Movie', 'Cut', 'Task'],
-	'has_notes': ['Asset', 'Task', 'Shot'],
+	'has_notes': ['Asset',  'Sequence', 'Scene', 'Shot', 'Take',
+                  'Version', 'Playlist', 'Cut', 'Movie', 'Assetfile', 'Task'],
 	'has_text_search': ['Project', 'Asset', 'Shot', 'Task', 'Note', 'Version', 'Ticket'],
     'has_add_entity': ['Shot', 'User','Asset','Sequence','Take', 'Task'],
     'has_edit_entity': ['Take'],
@@ -64,7 +65,12 @@ projects = {
                   'hakkebakke_pilot', 'hakkebakke']
 }
 
-
+def hasMainTabs(config_page):
+	return config_page['page_type']=='Shot'\
+			   and not config_page['is_subtab']\
+		       and config_page['projectname'] in ('solan2','solan3','hakkebakke', 'odd',
+	                                              'hakkebakke_purgatory', 'solan3_purgatory',
+	                                              'knerten4')
 
 grids = {
     'enableDragXXX': ['Asset','Assetfile', 'Version', 'Shot', 'Note', 'Movie', 'Take'],
@@ -157,7 +163,7 @@ def styleSheet(what, radius=2, padding=4, paddingSide=6, color=80):
 		padding-bottom: {padding}px;
 		padding-left: {paddingSide}px;
 		padding-right: {paddingSide}px;
-		font-size: 8pt;
+		font-size:11px;
 		background: rgb({color},{color},{color});
 		color: #FFF;
 		border: 1px solid #373737;

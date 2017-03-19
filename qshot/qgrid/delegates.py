@@ -15,6 +15,8 @@ after calling its sizeHint(). Usually view takes this responsibility but you
 are not returning the editor to the view.
 '''
 import time
+import warnings
+
 tm = time.time()
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.color import Color2
@@ -34,7 +36,11 @@ class HtmlDelegate(BaseDelegate):
 	def __init__(self, *args, **kwargs):
 		super(HtmlDelegate, self).__init__(*args, **kwargs)
 
+	calls = 0
 	def paintText(self, painter, option, index, fontColor, data, text):
+		self.__class__.calls += 1
+##		if self.calls % 1000 == 0:
+##			print 'HtmlDelegate.paintText' % self.calls
 		rect = option.rect
 		width, height = rect.width(), rect.height()
 		if hasattr(self, 'textDocument_class'):
@@ -57,7 +63,7 @@ class HtmlDelegate(BaseDelegate):
 			self._doc.setTextWidth(width)
 
 		if data.get('textColor'):
-			raise Exception('Cannot use textColor with html and wordwrap')
+			warnings.warn(('Cannot use textColor with html and wordwrap'))
 
 		if 'dialogue' in self.columnSingle['code']:
 			text = '<span style="color:rgb(245,240,197)">'+text+'</span>'
@@ -152,7 +158,8 @@ class SpinBoxDelegate(BaseDelegate):
 
 	def createEditor(self, parent, option, index):
 		if not self.editable:
-			return
+			# Create a none-editable text editor so that user can copy the contents
+			return super(SpinBoxDelegate, self).createEditor(parent, option, index)
 		if index.internalPointer().isGroupingRow:
 			return
 
@@ -909,6 +916,10 @@ class ProgressBarDelegate(BaseDelegate):
 	def paint(self, painter, option, index, data=None):
 		data = data or index.internalPointer().itemData[index.column()]
 		value = data['value']
+		if value=='':
+			value = data['value'] = 0
+		elif isinstance(value, basestring):
+			value = data['value'] = int(value)
 
 		r = option.rect
 
@@ -967,19 +978,20 @@ class ProgressBarDelegate(BaseDelegate):
 
 		self.drawGrid(painter, option, index)
 
-	def _getBarColor(self, data):
-		status = data._rowSourceData['status']
-		if status in ('wtg','rdy','hld','omt',None,'','-1'):
+
+	def _getBarColor(self, cell):
+		status = cell._rowSourceData.get('status')
+		if status in ('wtg','rdy','hld','omt','NONE',None,'','-1'):
 			return 'grey'
-		if status in ('fin','omt'):
-			return 'rgb(99,99,99)'
-		if status in ('ip',):
-			return 'darkGreen'
-		if status in ('rev','apr','tchck'):
-			return 'rgb(90,88,192)'
+		if status in ('ip','WORK'):
+			return '#3BDE36'
 		if status in ('rej','tfix'):
-			return 'darkRed'
-		return 'yellow'
+			return '#DE4336'
+		if status in ('rev','apr','tchck'):
+			return '#4A92E6'
+		if status in ('fin','omt','wish','DONE'):
+			return '#3655FD'
+		return 'pink'
 
 	def setEditorData(self, editor, index):
 		# temp hack while editor is lineEdit

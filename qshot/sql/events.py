@@ -38,6 +38,28 @@ DELETE FROM eventlog WHERE attribute_name='_thumbnail';
 DELETE FROM eventlog WHERE  USER = 'qshot(refresh_takes) 9257';
 DELETE FROM eventlog WHERE old_value IS NULL AND new_value = "''"
 
+SELECT  entity_type, attribute_name, COUNT(attribute_name) FROM eventlog GROUP BY entity_type, attribute_name
+
+
+SELECT * FROM EventLog where entity_type='Version' AND attribute_name='path_base'
+
+SELECT entity_type, attribute_name, COUNT(attribute_name) FROM eventlog /*WHERE attribute_name='projectname'*/ GROUP BY entity_type, attribute_name
+
+SELECT entity_type, attribute_name, COUNT(attribute_name) FROM eventlog WHERE entity_type='Version' AND attribute_name='path_base' AND old_value!="''" GROUP BY entity_type, attribute_name
+
+SELECT entity_type, attribute_name, COUNT(attribute_name) FROM eventlog WHERE old_value="''" GROUP BY entity_type, attribute_name
+
+DELETE  FROM EventLog WHERE entity_type='Version' AND attribute_name='age_difference';
+DELETE  FROM EventLog WHERE entity_type='Version' AND attribute_name='seqname';
+DELETE  FROM EventLog WHERE entity_type='Version' AND attribute_name='shotname';
+DELETE  FROM EventLog WHERE entity_type='Shot' AND attribute_name='seqname';
+DELETE  FROM EventLog WHERE attribute_name='projectname';
+DELETE  FROM EventLog WHERE entity_type='Task' AND attribute_name='projectname';
+DELETE  FROM EventLog WHERE entity_type='Activity' AND attribute_name='sequence_code';
+
+DELETE  FROM EventLog WHERE entity_type='Version' AND attribute_name='path_base' AND old_value="''";
+DELETE  FROM EventLog WHERE entity_type='Version' AND attribute_name='path_root' AND old_value="''";
+
 """
 
 # SELECT USER, entity_type, projectname, entity_name FROM eventlog WHERE created_at > '2013-12-01' GROUP BY entity_id, USER, entity_type, projectname, entity_name
@@ -309,8 +331,13 @@ def after_commit(session):
 
 
 	for event in pending_events['create']:
+<<<<<<< HEAD
 		#code = entity.code or '(no code)'
 		event.description = event.description.replace('ENTITY_NAME', event.ENTITY.code)
+=======
+		code = event.ENTITY.code or '(no code)'
+		event.description = event.description.replace('ENTITY_NAME', code)
+>>>>>>> note3
 		_set_ids_names(event, event.ENTITY)
 
 	for event in pending_events['update']:

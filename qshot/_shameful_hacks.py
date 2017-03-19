@@ -193,106 +193,6 @@ def _obfuscate_ShotDetails__connect_editSignal_to_setDirty(self, DADDY):
 	                           scratch.save(DADDY, w, 'has_dialogue', v))
 
 
-
-
-def doGroupColSummary(columnNames, ROWDATA, columnList=None):
-	result = {}
-	if len(ROWDATA) < 2:
-		return {}
-	sourcedata = ROWDATA[0]['id']._rowSourceData
-	if 'projectname' not in sourcedata:
-		# TaskStatus is missing expected columns
-		return {}
-
-	# this is too hard. assets are lazy
-	if sourcedata['entity_type']=='Shot' and sourcedata['projectname'].startswith('solan'):
-		result = dict((x,0) for x in CONFIG.SOLAN3_PUPPET_COUNT)
-		for k in CONFIG.SOLAN3_PUPPET_COUNT:
-			result[k] = len([k for row in ROWDATA if row[k].value])
-			if not result[k]:
-				result[k] = ''
-		if result:
-			result
-
-	if sourcedata['entity_type']=='Shot':
-		sum_columns = ['anim_days','sched_setup_time','sched_light_time']
-		result.update(dict((x,0) for x in sum_columns))
-		for k in sum_columns:
-			if k in ROWDATA[0]:
-				result[k] = round(sum([row[k].value for row in ROWDATA if row[k].value]),1)
-
-##	elif sourcedata['entity_type']=='Asset':# and sourcedata['projectname'].startswith('solan'):
-##		shot_count = 0
-##		for row in ROWDATA:
-##			if row.shot_count.value:
-##				shot_count += int(row.shot_count.value.split(' ')[0])
-##		if shot_count:
-##			result['shot_count'] = str(shot_count)
-##
-####		if sourcedata['projectname'].startswith('solan3'):
-####			seqColumns = [x.code for x in columnList if x.columnGroup=='Sequences']
-####			#result = dict((x,0) for x in CONFIG.SOLAN3_PUPPET_COUNT)
-####			for k in seqColumns:
-####				result[k] = len([k for row in ROWDATA if row[k].value])
-####				if not result[k]:
-####					result[k] = ''
-####		if result:
-####			result
-
-	elif sourcedata['entity_type']=='Shot'\
-	   and sourcedata['project']['technique']=='Stop Motion' \
-	   and sourcedata.get('assets') not in (None,'deferred_assets'):
-		#assets = dict((x['type'].lower(),[]) for x in sourcedata['assets'])
-		assets_by_type = {}
-		for row in ROWDATA:
-			for x in row['assets'].value:
-				assets_by_type.setdefault(x['type'].lower(),[])
-				assets_by_type[x['type'].lower()].append(x['code'])
-		if any([x for x in assets_by_type.values()]):
-			result['assets'] = '%i pup, %i prp, %i set' % (len(set(assets_by_type.get('char',[]))),
-		                                                   len(set(assets_by_type.get('prop', []))),
-		                                                   len(set(assets_by_type.get('set', []))))
-
-	elif 'bid_days' in columnNames:
-		for k in ('bid_days','days_adjust','worked','remaining'):
-			result[k] = sum([x[k].value for x in ROWDATA if x[k ].value])
-			result[k] = round(result[k], 1)
-	return result
-def SmSidebar__getClearableComboFilters(self, entries):
-	_DEBUG(unicode(entries))
-	entries_cleaned = []
-	other_filters = []
-	if entries:
-		assets_contains = []
-		assets_not_contains = []
-		for i, entry in enumerate(entries):
-			if entry[2]:
-				#if entry[0] == 'sm_passes':
-				#	other_filters.append([entry])
-				if entry[0] == 'sm_puppet_not':
-					assets_not_contains.extend(entry[2])
-				elif entry[0] == 'location':
-					if entry[1] == 'is':
-						assets_contains.append(entry[2])
-					else:
-						assets_not_contains.append(entry[2])
-				elif entry[0] in ('sm_puppet', 'sm_prop_anim', 'location'):
-					# hugo's happy refactor (no idea what it was)
-					if entry[1] in ('is', 'contains'):
-						assets_contains.extend(entry[2])
-					else:
-						assets_not_contains.extend(entry[2])
-				else:
-					other_filters.append(entry)
-
-		if assets_contains:
-			entries_cleaned.append(['assets', 'contains', assets_contains])
-		if assets_not_contains:
-			entries_cleaned.append(['assets', 'not_contains', sorted(set(assets_not_contains))])
-	#print '\n'.join(map(str, entries_cleaned))
-	return entries_cleaned, other_filters
-
-
 _CHECKBOX_DEBUG = False
 
 def checkBoxRect(view, rect): # 2.6.5 gridCheckBox
@@ -314,8 +214,7 @@ def checkBoxDelegatePaint(self, painter, option, index, CheckBoxDelegate): # 2.6
 	cbRect, cursorLocalPos, hovering = None, None, None
 	if (option.state & QtGui.QStyle.State_MouseOver):
 		underCursor = view.underCursor['index']
-		if (view.underCursor['index'].row(),
-		    view.underCursor['index'].column()) == (index.row(),index.column()):
+		if underCursor and (underCursor.row(), underCursor.column()) == (index.row(),index.column()):
 			cbRect, cursorLocalPos, hovering = checkBoxRect(view, option.rect)
 ##		#cursorLocalPos = self.parent().mapFromGlobal(QtGui.QCursor.pos())
 ##		#cursorLocalPos = QtCore.QPoint(cursorLocalPos.x(),

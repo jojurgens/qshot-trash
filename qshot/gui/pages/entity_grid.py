@@ -58,7 +58,7 @@ class Grid(entity_grid_inject.GridInject,
 		self.ENTITY_LIST2 = []
 		self.RECEIVED = []
 		self._current_filters = qshot.NO_VALUE
-		self._selected_rows = None
+		self._selected_rows = []
 		self._subtabNameHack = subtabNameHack
 
 
@@ -83,7 +83,7 @@ class Grid(entity_grid_inject.GridInject,
 				print '3831 columnconfig_module.ColumnConfig argument error'
 				columnconfig = columnconfig_module.ColumnConfig(
 					                                  projectname=self.projectname,
-					                                  junior=self.gridConfig.get('junior', False))
+				                                      gridConfig=self.gridConfig)
 
 		self.CONTROLLER = qshot.qgrid.controller.Controller(
 			                    name = '%s/%s' % (self._name, self.projectname),
@@ -142,11 +142,12 @@ class Grid(entity_grid_inject.GridInject,
 ##			else:
 ##				raise RuntimeError('nothing has changed: %s=%s' % (column['code'], value))
 
-			if not self.APP.validate(self.page_type, column_code, rowdata, value):
-				# Just reload whole grid, so updated value is removed.
-				# Of course this should be done in a better way
-				self.reload()
-				return
+		# Always call App.validator when setting values, although its only used on Asset.code now.
+		if not self.APP.validate(self.page_type, column_code, rowdata, value):
+			# Just reload whole grid, so updated value is removed.
+			# Of course this should be done in a better way
+			self.reload()
+			return
 
 		self.APP.setBusyCursor(2000)
 
@@ -214,8 +215,9 @@ class Grid(entity_grid_inject.GridInject,
 	def view2(self):
 		return self.CONTROLLER.views.currentView
 
-	def select_rows_by_id(self, ids, emit_selection_changed=False):
-		self.CONTROLLER.viewManager.selectRowsById(ids, emit_selection_changed)
+	def select_rows_by_id(self, ids, emit_selection_changed=False, highlight=False):
+		self.CONTROLLER.viewManager.selectRowsById(ids, emit_selection_changed,
+		                                           highlight=highlight)
 
 
 	def __misc(): pass

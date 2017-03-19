@@ -233,17 +233,22 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		else:
 			self.eeditor = editors.TextLineEditor(parent,
 			                                      readOnly = not self.editable)
-
-			horizontalAlign = QtCore.Qt.AlignLeft
-			if self.columnSingle['datatype'] in ('float', 'int') \
-			   or self.columnSingle.get('align')=='right':
-				horizontalAlign = QtCore.Qt.AlignRight
-
-			self.eeditor.setAlignment(
-				horizontalAlign|QtCore.Qt.AlignTop|QtCore.Qt.AlignTrailing)
-
+			self._setEditorAlignment()
 		self.parent().isEditing = True # must be included in all createEditor methods
 		return self.eeditor
+
+	def _setEditorAlignment(self):
+		horizontalAlign = QtCore.Qt.AlignLeft
+		if self.columnSingle['datatype'] in ('float', 'int'):
+			# pointless, we use SpinBoxDelegate for this - no wait, not for floats yet!
+			horizontalAlign = QtCore.Qt.AlignRight
+		elif self.columnSingle.get('align')=='right':
+			horizontalAlign = QtCore.Qt.AlignRight
+
+		self.eeditor.setAlignment(
+	        horizontalAlign|QtCore.Qt.AlignTop|QtCore.Qt.AlignTrailing)
+
+
 	"""
 		#if getattr(option, 'version')option.version != 5:
 		#	self.eeditor.setAutoFillBackground(True)
@@ -486,7 +491,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 
 	def paintBackground(self, painter, option, index, data=None,
-	                    alternatingRowColors=qshot.NO_VALUE_WHY, drawTopGridLine=False, hover=True):
+	                    alternatingRowColors=True, drawTopGridLine=False, hover=True):
 		#painter.save()
 		if TIMING:
 			tm = time.time()
@@ -502,7 +507,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		self.drawGrid(painter, option, index, drawTopGridLine)
 
 	def getColors(self, painter, option, index, data=None,
-	              alternatingRowColors = qshot.NO_VALUE_WHY,
+	              alternatingRowColors = True,
 	              hover = qshot.NO_VALUE_WHY):
 		'''Get background color and text color.
 
@@ -529,7 +534,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		data = data or index.internalPointer().itemData[index.column()]
 		columnCode = data._columnConfig['code']
 
-
+		# This code makes absolutely no fucking sense
 		if 'yet_another_color_config' in data._columnConfig:
 			# how many ways is this done now?
 			color = data._columnConfig['yet_another_color_config']
@@ -575,17 +580,20 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 					'rowHover':        _solan.hsvChange(0, 15, -10)
 				})
 
-		elif data._columnConfig.columnGroup in ('Editorial', 'Reel Cut Data'):
-			if 'Shot>editorial' not in self._CACHED_COLORS:
-				color = Color2((72,63,77))
-				self._CACHED_COLORS.update({
-				    'Shot>editorial': True,
-					'rowLight':        color,
-##			        'rowSelected':     color.hsvChange(0, 15, 0),
-##			        'rowSelectedDark': color.hsvChange(0, 15, 10),
-					'rowDark':         color.hsvChange(0, 0, -5),
-					'rowHover':        color.hsvChange(0, 15, -10)
-				})
+		elif data._columnConfig.columnGroup in ('Editorial', 'Reel Cut Data',
+		                                        'Shoot Data'):
+			colName = data._columnConfig.code
+			if 'perColumnConfig2016' not in self._CACHED_COLORS:
+				bgColor = getattr(data._columnConfig, 'backgroundColor2016', None)
+				if bgColor:
+					color = Color2(bgColor['dark'])
+					colorConfig = {
+						'Shot>editorial': True,
+						'rowLight':        color,
+						'rowDark':         color.hsvChange(0, 0, -5),
+						'rowHover':        color.hsvChange(0, 15, -10)}
+					self._CACHED_COLORS['perColumnConfig2016'] = colorConfig
+					self._CACHED_COLORS.update(colorConfig)
 
 		elif data._columnConfig.columnGroup == 'Version'\
 		     or data._columnConfig.code=='version_latest'\
@@ -617,9 +625,6 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 					'rowDark':         color.hsvChange(0, 0, -5),
 					'rowDark':         color.hsvChange(0, 0, -5),
 					'rowHover':        color.hsvChange(0, 15, -10)
-##			        'rowSelected':     color.hsvChange(0, 15, 0),
-##	##		        'rowSelectedDark': color.hsvChange(0, 15, 10),
-##			        'rowHover':        color.hsvChange(0, 15, -10),
 				})
 
 
@@ -630,14 +635,6 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 			fontColor = data['textColor'].qcolor
 		elif 'Shot>' in data._columnConfig.code:
 			fontColor = self._CACHED_COLORS['textDimmed']
-##		elif data._columnConfig.code == 'time_of_day'\
-##		     and data._rowSourceData['projectname']=='solan3':
-##			#solan3 time of day color
-##			import qshot.gui.pages.details_config_solan3 as solan3
-##			if data.value in solan3.ANGEL_COLORS:
-##				fontColor = QtGui.QColor(solan3.ANGEL_COLORS[data.value])
-##			else:
-##				fontColor = self._CACHED_COLORS['fontColor']
 		else:
 			fontColor = self._CACHED_COLORS['fontColor']
 

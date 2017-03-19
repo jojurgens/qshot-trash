@@ -66,12 +66,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		if is_shot:
 			editMenu = self.addActions_editShot()
 			editMenu.addSeparator()
-			if self.selectedEntities()[0]['projectname'] == 'hakkebakke':
+			if self.selectedEntities()[0]['projectname'] == 'solan3':
 				makeAction(editMenu, "Move to Purgatory",
 					       self.purge,
 					       qicons2.actions.kill,
 					       tooltip = qhelp.purge_shot,
-					        enabled=qshot.LOCATION!='external')
+				           enabled=qshot.LOCATION!='external')
 
 			makeAction(editMenu, "Delete Shot",
 				       self.retire,
@@ -158,6 +158,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		qshot.gui.misc.scan_versions(self.selected)
 
 
+	@qshot.catch_errors
 	def setup_path_actions(self):
 		self.__debug('')
 		d = self.first['sourcedata']

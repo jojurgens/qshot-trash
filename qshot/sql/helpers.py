@@ -82,14 +82,15 @@ def execute(query_str, as_dict=True, scoped_session=False,
 
 	return result
 
-def replace_sessions(caller=''):
+def replace_sessions(caller='', print_=True):
 	tm = time.time()
 	import session
 	from base import Base
 	import events
 	#assert Base._SESSION[0] is session.SESSION
 	#assert events.EventLog._SESSION is session.EVENTLOG_SESSION
-	print session.SESSION, session.EVENTLOG_SESSION
+	if print_:
+		print 'Replacing old sessions: %s' % session.SESSION
 
 	session.SESSION.close_all()
 	reload(session)
@@ -98,7 +99,8 @@ def replace_sessions(caller=''):
 	else:
 		Base._SESSION = [session.SESSION]
 	events.EventLog._SESSION = session.EVENTLOG_SESSION
-	print 'New session: %s - %s, %s' % (round(time.time()-tm, 3),
+	if print_:
+		print 'New session: %s - %s, %s' % (round(time.time()-tm, 3),
 		                                    session.SESSION, session.EVENTLOG_SESSION)
 	return session.SESSION
 

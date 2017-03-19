@@ -39,15 +39,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	__signal = register_logger(_LOGNAME+'.Page.signals').warn
 	__critical = register_logger(_LOGNAME+'.Page').critical
 
-	def build(self, subtabNameHack=None):
-		super(Page, self).build(subtabNameHack=subtabNameHack)
-		self.note_widget._set_show_closed_notes_visibility(False)
-
-		#self.GRID.view().setSelectionMode(QtGui.QAbstractItemView.SingleSelection)
-		try:
-			self.toolBar.sig_note_filters_changed.connect(self.load)
-		except Exception as err:
-			warnings.warn(repr(err))
+	def build(self):
+		super(Page, self).build()
+		self.toolBar.sig_note_filters_changed.connect(self.load)
+		"""
+					warnings.warn(repr(err))
 			tm = time.time()
 			rollbar = qshot.get_rollbar()
 			rollbar.report_message('warning: self.toolBar.sig_note_filters_changed.connect failed',
@@ -55,7 +51,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 				                   payload_data = {'PAYLOAD': 123,'PAYLOAD2':3939},
 				                   extra_data = self._debug_info(detailed=True))
 			print 'RULLEBAR', round(time.time()-tm, 3)
-
+		"""
 
 	def reload(self):
 		filters = self.sidebar.get_filters('reload')
@@ -87,7 +83,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 	def load(self, *args, **kwargs):
 		import qshot.entities.note.page.note_page_scratch as scratch
-		scratch.load(self, *args, **kwargs)
+		scratch.load(self, add_project=True, *args, **kwargs)
 
 	def _after_grid_selection_changed(self, view, rows):
 		self.__debug(str(len(rows))+' rows')
@@ -118,7 +114,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		of fuzz on the main Note page.'''
 		super(Page, self)._build_note_panel()
 		self.note_widget.GRID.CONTROLLER.gridView.hide() # need a method for this
-		self.note_widget._set_show_closed_notes_visibility(False)
 
 		def request_reload(ids, caller):
 			print "NoteWidget requested refresh on %s. Emitted by '%s'" % (ids, caller)
@@ -160,12 +155,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		toolbar.signal_create.connect(lambda *x: self.cmd_create(*x))
 		return toolbar
 
-	def _after_grid_selection_changed_DATA(self, view, rows,
-	                                       thisSuckerIsCalledByDetailsTab=False):
-		if len(rows) > 1:
-			self.note_widget.clearNotes()
-			self.note_widget.setDisabled(True)
-		else:
-			self.note_widget.setDisabled(False)
-			super(Page, self)._after_grid_selection_changed_DATA(view, rows,
-			                                                     thisSuckerIsCalledByDetailsTab)
+##	def _after_grid_selection_changed_DATA(self, view, rows,
+##	                                       thisSuckerIsCalledByDetailsTab=False):
+####		if len(rows) > 1:
+####			self.note_widget.clearNotes()
+####			self.note_widget.setDisabled(True)
+####		else:
+####			self.note_widget.setDisabled(False)
+##		super(Page, self)._after_grid_selection_changed_DATA(view, rows, thisSuckerIsCalledByDetailsTab)

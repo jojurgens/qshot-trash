@@ -200,7 +200,7 @@ class SendMailThread(QtCore.QThread):
 			print 'Connected to Gmail in %s seconds' % round(time.time()-tm, 3)
 
 		tm = time.time()
-		text = MIMEText(self.data, 'plain')
+		text = MIMEText(self.data, 'plain', _charset='utf-8')
 
 		self.sendingMail.emit()
 		message = Message(to = self.recipient,

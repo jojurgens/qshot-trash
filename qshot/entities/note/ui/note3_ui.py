@@ -122,11 +122,9 @@ class Ui_ScrollArea(object):
 		self.horizontalLayout_2.addItem(spacerItem)
 		self.f_author = QtGui.QLabel(self.widget)
 		font = QtGui.QFont()
-		font.setFamily(_fromUtf8("Segoe UI"))
-		font.setPointSize(11)
-		font.setBold(True)
-		font.setWeight(75)
+		font.setPointSize(-1)
 		self.f_author.setFont(font)
+		self.f_author.setStyleSheet(_fromUtf8("font-size:15px"))
 		self.f_author.setAlignment(QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft)
 		self.f_author.setObjectName(_fromUtf8("f_author"))
 
@@ -137,9 +135,10 @@ class Ui_ScrollArea(object):
 		self.horizontalLayout_2.addItem(spacerItem2)
 		self.f_created_at = QtGui.QLabel(self.widget)
 		font = QtGui.QFont()
-		font.setFamily(_fromUtf8("Segoe UI"))
+		font.setPointSize(-1)
 		self.f_created_at.setFont(font)
 		self.f_created_at.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.f_created_at.setStyleSheet(_fromUtf8("font-size:11px"))
 		self.f_created_at.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft|QtCore.Qt.AlignVCenter)
 		self.f_created_at.setObjectName(_fromUtf8("f_created_at"))
 
@@ -152,7 +151,7 @@ class Ui_ScrollArea(object):
 		self.button_status.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.button_status.setText(_fromUtf8(""))
 		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/shotgun/status/icon_apr.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/shotgun/status/icon_apr.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.button_status.setIcon(icon)
 		self.button_status.setFlat(True)
 		self.button_status.setObjectName(_fromUtf8("button_status"))
@@ -164,7 +163,7 @@ class Ui_ScrollArea(object):
 		self.button_type.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.button_type.setText(_fromUtf8(""))
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/icons/medicine.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/medicine.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.button_type.setIcon(icon1)
 		self.button_type.setFlat(True)
 		self.button_type.setObjectName(_fromUtf8("button_type"))
@@ -176,7 +175,7 @@ class Ui_ScrollArea(object):
 		self.step_button.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.step_button.setText(_fromUtf8(""))
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/qshot/step/shading2.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/qshot/step/shading2.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.step_button.setIcon(icon2)
 		self.step_button.setFlat(True)
 		self.step_button.setObjectName(_fromUtf8("step_button"))
@@ -193,20 +192,24 @@ class Ui_ScrollArea(object):
 
 		self.horizontalLayout_2.addWidget(self.to_button)
 		self.to_label = QtGui.QLabel(self.widget)
+		self.to_label.setStyleSheet(_fromUtf8("font-size:11px"))
 		self.to_label.setObjectName(_fromUtf8("to_label"))
 
 		self.horizontalLayout_2.addWidget(self.to_label)
 		self.to_combo = EntityCombo(self.widget)
 		self.to_combo.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.to_combo.setStyleSheet(_fromUtf8("font-size:11px"))
 		self.to_combo.setObjectName(_fromUtf8("to_combo"))
 
 		self.horizontalLayout_2.addWidget(self.to_combo)
 		self.step_label = QtGui.QLabel(self.widget)
+		self.step_label.setStyleSheet(_fromUtf8("font-size:11px"))
 		self.step_label.setObjectName(_fromUtf8("step_label"))
 
 		self.horizontalLayout_2.addWidget(self.step_label)
 		self.step_combo = EntityCombo(self.widget)
 		self.step_combo.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.step_combo.setStyleSheet(_fromUtf8("font-size:11px"))
 		self.step_combo.setObjectName(_fromUtf8("step_combo"))
 
 		self.horizontalLayout_2.addWidget(self.step_combo)
@@ -231,6 +234,7 @@ class Ui_ScrollArea(object):
 		self.type_todo.setMinimumSize(QtCore.QSize(0, 0))
 		self.type_todo.setMaximumSize(QtCore.QSize(16777215, 16777215))
 		self.type_todo.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.type_todo.setStyleSheet(_fromUtf8("font-size:11px"))
 		icon3 = QtGui.QIcon()
 		icon3.addPixmap(QtGui.QPixmap(_fromUtf8("todo.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.type_todo.setIcon(icon3)
@@ -242,6 +246,7 @@ class Ui_ScrollArea(object):
 		self.type_sticky.setMinimumSize(QtCore.QSize(0, 0))
 		self.type_sticky.setMaximumSize(QtCore.QSize(16777215, 16777215))
 		self.type_sticky.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.type_sticky.setStyleSheet(_fromUtf8("font-size:11px"))
 		icon4 = QtGui.QIcon()
 		icon4.addPixmap(QtGui.QPixmap(_fromUtf8("sticky.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.type_sticky.setIcon(icon4)
@@ -252,6 +257,7 @@ class Ui_ScrollArea(object):
 		self.type_info.setMinimumSize(QtCore.QSize(0, 0))
 		self.type_info.setMaximumSize(QtCore.QSize(16777215, 16777215))
 		self.type_info.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.type_info.setStyleSheet(_fromUtf8("font-size:11px"))
 		icon5 = QtGui.QIcon()
 		icon5.addPixmap(QtGui.QPixmap(_fromUtf8("info.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.type_info.setIcon(icon5)
@@ -282,14 +288,11 @@ class Ui_ScrollArea(object):
 		self.f_subject = PlainTextEdit(self.frame_edit_note)
 		self.f_subject.setMaximumSize(QtCore.QSize(16777215, 25))
 		font = QtGui.QFont()
-		font.setFamily(_fromUtf8("Segoe UI"))
-		font.setPointSize(9)
-		font.setBold(True)
-		font.setWeight(75)
+		font.setPointSize(-1)
 		self.f_subject.setFont(font)
 		self.f_subject.setMouseTracking(True)
 		self.f_subject.setAcceptDrops(False)
-		self.f_subject.setStyleSheet(_fromUtf8("border: 1px solid transparent"))
+		self.f_subject.setStyleSheet(_fromUtf8("border: 1px solid transparent;font-size:11px"))
 		self.f_subject.setFrameShape(QtGui.QFrame.NoFrame)
 		self.f_subject.setLineWidth(0)
 		self.f_subject.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
@@ -303,10 +306,9 @@ class Ui_ScrollArea(object):
 		self.f_content.setMinimumSize(QtCore.QSize(0, 0))
 		self.f_content.setMaximumSize(QtCore.QSize(16777215, 70))
 		font = QtGui.QFont()
-		font.setFamily(_fromUtf8("Segoe UI"))
-		font.setPointSize(9)
+		font.setPointSize(-1)
 		self.f_content.setFont(font)
-		self.f_content.setStyleSheet(_fromUtf8("border: 1px solid transparent"))
+		self.f_content.setStyleSheet(_fromUtf8("border: 1px solid transparent;font-size:11px"))
 		self.f_content.setFrameShape(QtGui.QFrame.NoFrame)
 		self.f_content.setFrameShadow(QtGui.QFrame.Plain)
 		self.f_content.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
@@ -361,6 +363,7 @@ class Ui_ScrollArea(object):
 "     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
 "                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));\n"
 "     min-width: 80px;\n"
+"    font-size:11px;\n"
 " }\n"
 "\n"
 " QPushButton:hover {\n"
@@ -394,6 +397,7 @@ class Ui_ScrollArea(object):
 "     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
 "                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));\n"
 "     min-width: 80px;\n"
+"    font-size:11px;\n"
 " }\n"
 "\n"
 " QPushButton:hover {\n"
@@ -427,6 +431,7 @@ class Ui_ScrollArea(object):
 "     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
 "                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));\n"
 "     min-width: 80px;\n"
+"    font-size:11px;\n"
 " }\n"
 "\n"
 " QPushButton:hover {\n"
@@ -497,7 +502,7 @@ class Ui_ScrollArea(object):
 "                }"))
 		self.button_tools.setText(_fromUtf8(""))
 		icon7 = QtGui.QIcon()
-		icon7.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/icons/actions/hammer_wrench.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon7.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/hammer_wrench.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.button_tools.setIcon(icon7)
 		self.button_tools.setFlat(True)
 		self.button_tools.setObjectName(_fromUtf8("button_tools"))
@@ -534,7 +539,7 @@ class Ui_ScrollArea(object):
 " }"))
 		self.button_screenGrab.setText(_fromUtf8(""))
 		icon8 = QtGui.QIcon()
-		icon8.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/icons/film/camera_negative.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon8.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/film/camera_negative.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.button_screenGrab.setIcon(icon8)
 		self.button_screenGrab.setFlat(True)
 		self.button_screenGrab.setObjectName(_fromUtf8("button_screenGrab"))
@@ -559,7 +564,7 @@ class Ui_ScrollArea(object):
 "                    left: 6px;}"))
 		self.button_show_mail.setText(_fromUtf8(""))
 		icon9 = QtGui.QIcon()
-		icon9.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/icons/actions/mail.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon9.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/mail.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.button_show_mail.setIcon(icon9)
 		self.button_show_mail.setCheckable(False)
 		self.button_show_mail.setChecked(False)
@@ -576,6 +581,7 @@ class Ui_ScrollArea(object):
 "     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
 "                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));\n"
 "     min-width: 80px;\n"
+"    font-size:11px;\n"
 " }\n"
 "\n"
 " QPushButton:hover {\n"
@@ -624,6 +630,7 @@ class Ui_ScrollArea(object):
 
 		self.verticalLayout_5.addWidget(self.email_recipients)
 		self.email_comment = QtGui.QLineEdit(self._row7_sendMail)
+		self.email_comment.setStyleSheet(_fromUtf8("font-size:11px"))
 		self.email_comment.setMaxLength(80)
 		self.email_comment.setObjectName(_fromUtf8("email_comment"))
 
@@ -651,6 +658,7 @@ class Ui_ScrollArea(object):
 		self.button_send_mail.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 7px;\n"
 "	font-weight: bold;\n"
+"    font-size:11px;\n"
 "    background: #4479BA;\n"
 "    color:  white;\n"
 "    border: solid 1px #20538D;\n"
@@ -702,10 +710,9 @@ class Ui_ScrollArea(object):
 		self.add_reply_textedit.setMinimumSize(QtCore.QSize(0, 0))
 		self.add_reply_textedit.setMaximumSize(QtCore.QSize(16777215, 70))
 		font = QtGui.QFont()
-		font.setFamily(_fromUtf8("Segoe UI"))
-		font.setPointSize(9)
+		font.setPointSize(-1)
 		self.add_reply_textedit.setFont(font)
-		self.add_reply_textedit.setStyleSheet(_fromUtf8("border: 1px solid transparent"))
+		self.add_reply_textedit.setStyleSheet(_fromUtf8("border: 1px solid transparent;font-size:11px"))
 		self.add_reply_textedit.setFrameShape(QtGui.QFrame.NoFrame)
 		self.add_reply_textedit.setFrameShadow(QtGui.QFrame.Plain)
 		self.add_reply_textedit.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
@@ -739,6 +746,7 @@ class Ui_ScrollArea(object):
 "     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
 "                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));\n"
 "     min-width: 80px;\n"
+"    font-size:11px;\n"
 " }\n"
 "\n"
 " QPushButton:hover {\n"
@@ -771,6 +779,7 @@ class Ui_ScrollArea(object):
 "     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
 "                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));\n"
 "     min-width: 80px;\n"
+"    font-size:11px;\n"
 " }\n"
 "\n"
 " QPushButton:hover {\n"

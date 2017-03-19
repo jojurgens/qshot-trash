@@ -257,6 +257,7 @@ class EntityTabWidget(TearOffableTabWidget):
 	def build_tabs(self, page_type):
 		# todo: only import/load entity tabs when tab first shown
 		ADD_TAB = self.addTab
+		projectname = self.config_page['projectname']
 		SOLAN = self.config_page['projectname'] == 'solan2'
 
 		if page_type in ('Project', 'Asset', 'Sequence', 'Shot', 'Task', 'Take',
@@ -277,9 +278,9 @@ class EntityTabWidget(TearOffableTabWidget):
 			self.tabs['ShotCards'] = ShotCardTab(self, self.config_page)
 			ADD_TAB(self.tabs['ShotCards'], qicons2.view.shotcard_form.getQIcon(), 'ShotCards')
 
-		if page_type == 'Shot' and self._stopMotion:
-				self.tabs['Take'] = LinkedTakesTab(self, self.config_page)
-				ADD_TAB(self.tabs['Take'], qicons2.qshot.take.getQIcon(), 'Takes')
+		if page_type == 'Shot' and self._stopMotion or projectname=='knerten4':
+			self.tabs['Take'] = LinkedTakesTab(self, self.config_page)
+			ADD_TAB(self.tabs['Take'], qicons2.qshot.take.getQIcon(), 'Takes')
 
 		# Shot/Asset
 		if page_type == 'Shot':
@@ -367,6 +368,10 @@ class EntityTabWidget(TearOffableTabWidget):
 			self.tabs['Task'] =  LinkedTasksTab(self, self.config_page)
 			ADD_TAB(self.tabs['Task'], qicons2.shotgun.Task.getQIcon(), 'Tasks')
 
+		elif page_type == 'Sequence':
+			self.tabs['Task'] =  LinkedTasksTab(self, self.config_page)
+			ADD_TAB(self.tabs['Task'], qicons2.shotgun.Task.getQIcon(), 'Shot Tasks')
+
 		# Sequence > SmCuts
 		if page_type == 'Sequence' and self._stopMotion:
 			## or self.config_page['projectname'] == 'odd': what the...?
@@ -375,6 +380,18 @@ class EntityTabWidget(TearOffableTabWidget):
 			self.tabs['SmCuts'] = tab.SmCutsTab(self, self.config_page)
 			ADD_TAB(self.tabs['SmCuts'],
 		            qicons2.apps.dragon_scenefolder_16.getQIcon(), 'DragonFrame')
+
+
+		# Sequence > SmCuts
+		if page_type == 'Shot' and projectname in \
+		   ('elias','knutsen','olsenbanden_2016', 'odd', 'rulletrappen',
+		    'olsenbanden_2017','kongsberg_protector'): # dbconfig
+			## or self.config_page['projectname'] == 'odd': what the...?
+			# todo 2015-03-06 make sure tecchnique is included in project dict
+			import qshot.entities.render.page.render_page as page
+			self.tabs['Render'] = page.RenderTab(self, self.config_page)
+			ADD_TAB(self.tabs['Render'],
+		            qicons2.logos.qube_artistview.getQIcon(), 'Render')
 
 		if page_type == 'Asset'\
 		   and qshot.BETA_26['projectfiles']:
@@ -722,8 +739,8 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		         page_type,
 		         parent_page_config,
 		         initialView = 'boxView',
+	             defaultGrouping = None, # grouping2017
 		         sortBy = '',
-		         grouping_NEW_CONFIG = '',
 	             MEGA = None,
 		         toolbar_module = None):
 		# DEBUG 2016-02-20: all the derrived classes only pass parent, page_type,
@@ -763,7 +780,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			'main_area_tabs': False,
 			'gridConfig':{
 				'sortBy': sortBy,
-				'grouping_NEW_CONFIG': grouping_NEW_CONFIG,
+				'defaultGrouping': defaultGrouping, # grouping2017
 				'columnWidth_overrideShitbang': {
 				    'thumbnail': 50
 				}}
@@ -1049,6 +1066,7 @@ class LinkedTasksTab(EntityTab):
 			self.content.clear()
 			return
 		records = None
+
 		if page_type=='Assetfile':
 			data = data[0]
 			if data['link_type'] in ('Project','Sequence'):
@@ -1058,10 +1076,27 @@ class LinkedTasksTab(EntityTab):
 				records = Task.find(Task.asset_id==data['asset_id'])
 			elif data['link_type'] == 'Shot':
 				records = Task.find(Task.shot_id==data['shot_id'])
+
 		elif page_type=='Asset':
 			records = Task.find(Task.asset_id.in_(ids))
+
 		elif page_type=='Shot':
 			records = Task.find(Task.shot_id.in_(ids))
+
+		elif page_type=='Sequence':
+			from qshot.sql.model import Task
+			import qshot.sql.helpers as sqh
+			seq_ids  = [e['id'] for e in data]
+			shot_ids = sqh.execute('SELECT id from Shot WHERE sequence_id IN (%s)' % ','.join(map(str, seq_ids)))
+			shot_ids  = [e['id'] for e in shot_ids]
+
+			query = Task.query().filter(Task.shot_id.in_(shot_ids))
+			query = sqh.format_query(query)
+			records = sqh.execute(query)
+
+			for record in records:
+				record['entity_type'] = 'Task'
+
 		elif page_type=='Task':
 			asset_ids = [e['asset_id'] for e in data if e['asset_id']]
 			shot_ids = [e['shot_id'] for e in data if e['shot_id']]
@@ -1087,7 +1122,10 @@ class LinkedTasksTab(EntityTab):
 			return
 
 		import qshot.config_tasks as config_tasks
-		extract = [e.extract() for e in records]
+		if isinstance(records[0], dict):
+			extract = records
+		else:
+			extract = [e.extract() for e in records]
 		extract = config_tasks.sort_tasks_by_step(extract)
 		for i, e in enumerate(extract):
 			e['SORT_FIELD'] = str(i)
@@ -1160,6 +1198,7 @@ class LinkedAssetsTab(EntityTab):
 
 class LinkedTakesTab(EntityTab):
 	_widget_namex = 'LinkedTakesTab'
+	__debug = loggers.register_logger(_LOGNAME+'.LinkedTakesTab').debug
 
 	def __init__(self, parent, config_page):
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/LinkedTakesTab'
@@ -1168,27 +1207,64 @@ class LinkedTakesTab(EntityTab):
 				                             initialView='gridView',
 				                             toolbar_module = None)
 
-	def load(self, data, LOAD_ID):
+	def load(self, entities, LOAD_ID):
+		self.__debug('Load takes')
 		try:
 			# some kind of bug here, not always reproducible
 			# seems after take is created, we may be passed the first row in shotlist,
 			# not the actual one
-			passed_id = data[0]['id']
+			passed_id = entities[0]['id']
 			parentPageSelection = self.HACKSHIT_EntityTabWidget.HACK_SHIT_daddy_Page.get_selected_entities()
-			if parentPageSelection[0]['id'] != data[0]['id']:
-				data = parentPageSelection
+			if parentPageSelection[0]['id'] != entities[0]['id']:
+				entities = parentPageSelection
 				print 'Take tab AFTER CREATED mismatch'
 		except:
-			pass
+			self.__debug('LinkedTakesTab.load() failed')
 
-		# stupid bug: reload signal passed directly to grid, not through this tab
-		fancyfilters = [['shots>Shot.id', 'is', [s['id'] for s in data]],
-		                #['project_id','is', self.parent_page_config['project']['id']],
-		                ['status','is_not', 'planned']]
-##		if hasattr(self.content.toolBar, 'subtabLabel'):
-##			self.content.toolBar.subtabLabel.setText(
-##				','.join([x['code'] for x in data])[:100])
-		self.content.GRID.load(fancyfilters, LOAD_ID=LOAD_ID)
+		if not entities:
+			self.__debug('Clear subtabs')
+			self.content.clear()
+		else:
+			"""
+			if self.parent_page_config['projectname']=='CRAPSHITFUCK':
+				tb = self.content.toolBar
+				if tb.KNERTEN_HACK_CUT.isChecked():
+					fancyfilters = [['shots>#>Shot.id', 'is', [s['id'] for s in entities]]]
+				elif tb.KNERTEN_HACK_NAME.isChecked():
+					fancyfilters = [['name','is', [x['title'] for x in entities]],
+						            ['status', 'is_not', 'omt']]
+				else:
+					fancyfilters = [['name','is', [x['title'] for x in entities]],
+						            ['cut_in', 'smaller_or_equal', entities[0]['cut_in']],
+						            ['cut_out', 'larger_or_equal', entities[0]['cut_out']],
+						            ['shots>#>Shot.id', 'is', [s['id'] for s in entities]]]
+			else:
+			"""
+			# stupid bug: reload signal passed directly to grid, not through this tab
+			fancyfilters = [['shots>#>Shot.id', 'is', [s['id'] for s in entities]],
+				            #['project_id','is', self.parent_page_config['project']['id']],
+				            ['status','is_not', 'planned']]
+			self.content.GRID.load(fancyfilters, LOAD_ID=LOAD_ID)
+
+##		if self.parent_page_config['projectname']=='knerten4':
+##			tb = self.content.toolBar
+##			if tb.KNERTEN_HACK_CUT.isChecked():
+##				fancyfilters = [['shots>Shot.id', 'is', [s['id'] for s in data]]]
+##			elif tb.KNERTEN_HACK_NAME.isChecked():
+##				fancyfilters = [['name','is', [x['title'] for x in data]],
+##				                ['status', 'is_not', 'omt']]
+##			else:
+##				fancyfilters = [['name','is', [x['title'] for x in data]],
+##				                 ['shots>Shot.id', 'is', [s['id'] for s in data]]]
+##		else:
+##			# stupid bug: reload signal passed directly to grid, not through this tab
+##			fancyfilters = [['shots>Shot.id', 'is', [s['id'] for s in data]],
+##				            #['project_id','is', self.parent_page_config['project']['id']],
+##				            ['status','is_not', 'planned']]
+####		if hasattr(self.content.toolBar, 'subtabLabel'):
+####			self.content.toolBar.subtabLabel.setText(
+####				','.join([x['code'] for x in data])[:100])
+##		self.content.GRID.load(fancyfilters, LOAD_ID=LOAD_ID)
 
 	def reload(self):
 		self.content.GRID.reload()

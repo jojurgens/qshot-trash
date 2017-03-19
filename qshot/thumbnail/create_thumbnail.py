@@ -16,6 +16,7 @@ import qshot.api._base as api
 import qshot.sql.model as m
 import qshot.lib.image as image
 import qshot._shameful_hacks as shame
+import qshot.thumbnail.config_thumbnail as thumb_config
 
 import qconfig.environment as env
 IMAGEMAGICK = env.getenv('IMAGEMAGICK_LOCAL', env.getenv('IMAGEMAGICK', True), True, 'warn')
@@ -54,7 +55,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 	TODO: ``fill`` not passed to here
 	TODO: ``square`` only makes thumbnail square, but doesnt fill
 	TODO: Fix æøå issues
-	"""
+	Note """
 	if entity:
 		# user may pass entity, or entity_type/entity_id.
 		entity_type = entity['entity_type']
@@ -65,10 +66,17 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 	if not source: # clear thumbnail
 		raise qshot.ArgumentError('Missing source path')
 
-
+	# 2.6.6 gfs
 	source = Path(source)
+	ext = source.ext[1:].lower()
+	# temp shit hack for none-image file types.
+	# todo: merge this w gallery._get_thumbnail_source()
+	texttypes = ('calc pdf doc xls csv odf txt rtf ma mb edl').split(' ')
+	if ext in thumb_config.FILEICONS_HACK:
+		entity = apply_file_icon(entity_type, entity, entity_id, ext)
+	# /2.6.6 gfs
+	
 	thumbpaths = shame.thumbnail_path_2015(entity_type, projectname, entity_id, source)
-
 
 
 
@@ -113,6 +121,9 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 			target    = target.format('jpg')
 
 
+	# refactoring fitting
+	if entity_type=='Note':
+		fit = 'match_source'
 	args = {'source':        source,
 	        'target':        target,
 	        'fit':           fit,
@@ -217,6 +228,16 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 	PRINT(pprint.pformat(thumbnail_data))
 	return thumbnail_data
 
+# 2.6.6 gfs
+def apply_file_icon(entity_type, entity, entity_id, ext):
+	if entity:
+		entity = api.resolve_entity(entity_type, entity)
+	else:
+		entity = api.resolve_entity(entity_type, entity_id)
+	entity._thumbnail = str(thumb_config.FILEICONS_HACK[ext])
+	entity.session.commit()
+	return thumb_config.FILEICONS_HACK[ext]
+
 def _extract_movie_frame(source):
 	import qshot.lib.video as video
 	#movie_info = video.MediaInfo(source)
@@ -260,7 +281,18 @@ def __convert_image(source, target, fit='16:9',
 		flagstring = ''
 		#fit = fit or 'width'
 ##		crop = ''
-		if fit == '16:9':# or fit == 'width':
+		if fit=='match_source':
+			if source_width==source_height:
+				args['size'] = '320x320'
+				args['extent'] = '320x320'
+			elif source_width > source_height:
+				flagstring = ' -thumbnail 320x'
+			else:
+				flagstring = ' -thumbnail x320'
+			image.convert(source, target, define = 'jpeg:size=720x720', flagstring = flagstring, overwrite = True, prnt=False)
+			return target
+
+		elif fit == '16:9':# or fit == 'width':
 			if fit == '16:9':
 				x['w'], x['h'] = target_width, int(target_width/1.777777)
 			else:

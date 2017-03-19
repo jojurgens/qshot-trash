@@ -56,23 +56,23 @@ class ToolBar(tb3.ToolBar,
 			return
 
 		self.toolbutton = butt = qwidgets.FlatHoverButt(self,
-		                        text = 'Shots ',
+		                        text = 'Shot Commands',
 		                        #icon=qicons.icons.tango_preferences_system.getQIcon())
 		                        icon=qicons.shotgun.Shot.getQIcon())
 		#self.toolbutton = QtGui.QPushButton('Shots ')
 		#self.toolbutton.setIcon(qicons.shotgun.Shot.getQIcon())
-		self.toolbutton.setFixedWidth(85)
+		#self.toolbutton.setFixedWidth(85)
 		self.toolbutton.setStyleSheet('font-weight:bold;text-align:left;')
 		self.mainLayout.addWidget(self.toolbutton)
 
-		if 'qshot-dev' in __file__:
-			self.toolbutton.setStyleSheet(self._buttonMenuStyle)
+##		if 'qshot-dev' in __file__:
+##			self.toolbutton.setStyleSheet(self._buttonMenuStyle)
 
 		self.toolbutton.setMenu(EntityCommandsMenu(self, STOP_MOTION))
 
 		if STOP_MOTION and self.config_page['page_type'] == 'Shot':
 			self._add_open_dir_button()
-			
+
 
 	def addExportMenu(self):
 		import qshot.gui.menus as menus
@@ -84,7 +84,7 @@ class ToolBar(tb3.ToolBar,
 		self.addSeparator()
 		for ac in self.exportMenu.actions:
 			self.addAction(ac)
-			
+
 
 	def add_items(self):
 		self.__debug('')
@@ -110,10 +110,13 @@ class ToolBar(tb3.ToolBar,
 		if projectname == 'elias' \
 		   or (projectname=='hakkebakke' and self.page_type=='Sequence'):
 			def callback():
-				actions.showScheduleWindow(self.mainWindow(),
-				                           entity_type='Shot',
-				                           projectname=projectname,
-				                           forceTab = True)
+				if hasattr(self, 'scheduleWindow'):
+					self.scheduleWindow.window.show()
+				else:
+					self.scheduleWindow = actions.showScheduleWindow(self.mainWindow(),
+						                                             entity_type='Shot',
+						                                             projectname=projectname,
+						                                             forceTab = True)
 			self.status_gui_button = \
 			    actions.makeCommandButton(self.mainLayout, 'Task Status', callback,
 			                              qicons2.view.bar_chart_grey.QIcon, flat=False)
@@ -156,7 +159,7 @@ class ToolBar(tb3.ToolBar,
 				self.stepCombo.setValue(step, blockSignals)
 			except:
 				self.__debug('stepCombo error')
-				
+
 
 class EntityCommandsMenu(QtGui.QMenu):
 	def __init__(self, parent, STOP_MOTION):
@@ -197,6 +200,10 @@ class EntityCommandsMenu(QtGui.QMenu):
 			qth.makeAction(self, "Carlos' Window",
 	                       lambda: actions.showCarlosWindow(window),
 	                       qicons.icons.very_happy.getQIcon())
+
+			qth.makeAction(self, "Extract Xsheet Dialogue",
+		                   lambda: actions.extractXsheetDialogue(),
+		                   qicons.filetypes.xml.getQIcon())
 
 			##qth.makeAction(self, 'Schedule Board',
 			##	           lambda: shot_actions.showScheduleBoard(window),

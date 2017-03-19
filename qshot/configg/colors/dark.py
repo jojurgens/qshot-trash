@@ -34,6 +34,7 @@ look = sdict(**{
         'header_buttons': '''
             QPushButton{
                 color:rgb(54,54,54);
+                font-size: 16px;
                 background-color: transparent;}
             QPushButton:hover{
                 color:orange;}
@@ -46,6 +47,7 @@ look = sdict(**{
             QPushButton{color: rgb(180,180,180);
                         background-color: transparent;
                         padding-bottom: 0px;
+                        font-size: 12px;
                         border-color: transparent;}
             QPushButton:hover{color:orange}
             QPushButton:checked{color: rgb(230,230,230);
@@ -255,15 +257,15 @@ def _copy_look_dict():
 
 
 _very_dark = False
-_look_darker = _copy_look_dict()
-
-_look_darker['colors'].update({
-        'base': [66,60][_very_dark],
-        'view_background': [60,56][_very_dark]
-    })
-_look_darker['colors']['grid']['rowDark'] = [(64,64,64),(63,63,63)][_very_dark]
-_look_darker['colors']['grid']['rowLight'] = [(58,58,58),(57,57,57)][_very_dark]
-_look_darker['colors']['text_grid'] = (220,220,220)
+##_look_darker = _copy_look_dict()
+##
+##_look_darker['colors'].update({
+##        'base': [66,60][_very_dark],
+##        'view_background': [60,56][_very_dark]
+##    })
+##_look_darker['colors']['grid']['rowDark'] = [(64,64,64),(63,63,63)][_very_dark]
+##_look_darker['colors']['grid']['rowLight'] = [(58,58,58),(57,57,57)][_very_dark]
+##_look_darker['colors']['text_grid'] = (220,220,220)
 
 
 
@@ -458,8 +460,12 @@ TABWIDGET_STYLESHIT2 = TABWIDGET_STYLESHIT_single_tab
 
 
 def default_stylesheet():
+	import qshot
 	import qshot.ui.icons_gui.gui_qrc
-	return APPLICATION_STYLESHEET + CHECKBOX
+	if qshot.EXECUTABLE=='rv':
+		return APPLICATION_STYLESHEET + CHECKBOX + 'QWidget{background-color: #2B2B2B;}'
+	else:
+		return APPLICATION_STYLESHEET + CHECKBOX
 	# note that this is defined in a function,not in main namespace,because we
 	# dont; want to import qt just yet
 	import qshot.ui.icons_gui.gui_qrc

@@ -25,10 +25,10 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 
 	# todo: why isnt't this unicode
 	name      = sq.Column(sq.VARCHAR(64))
-	shotname  = sq.Column(sq.VARCHAR(64))
-	seqname   = sq.Column(sq.VARCHAR(64))
+	shotname  = sq.Column(sq.VARCHAR(64), info={'no_events': True})
+	seqname   = sq.Column(sq.VARCHAR(64), info={'no_events': True})
 	step      = sq.Column(sq.String(16), default='')
-	master    = sq.Column(sq.Boolean, default=False)
+	master    = sq.Column(sq.Boolean, default=False, info={'no_events': True})
 	layer     = sq.Column(sq.String(64), default='')
 	status    = sq.Column(sq.String(16), default='')
 	current   = sq.Column(sq.Boolean)
@@ -50,8 +50,8 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	oldest    = sq.Column(sq.DateTime)
 	newest    = sq.Column(sq.DateTime)
 	days      = sq.Column(sq.Integer)
-	age_difference= sq.Column(sq.Integer)
-	size      = sq.Column(sq.Integer)
+	age_difference= sq.Column(sq.Integer) # defer
+	size      = sq.Column(sq.Integer)# defer
 
 	equal_length = sq.deferred(sq.Column(sq.Boolean))
 	overshoot    = sq.deferred(sq.Column(sq.Boolean))
@@ -63,6 +63,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	#MOVIE_DATE = sq.Column(sq.DateTime) # DEPRECATE!
 
 	comment    = sq.Column(sq.VARCHAR(2048))
+	tagstr     = sq.Column(sq.Unicode(512), default=u'')
 
 	#_path           = sq.Column(sq.VARCHAR(256))
 	_filetypes      = sq.Column(sq.String(32),  info={'join': ','})
@@ -190,6 +191,16 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 		self._set_duration(source_out=value)
 		return value
 
+	@sq.orm.validates('step')
+	def _validate_source_out(self, key, value):
+		"""
+		Some versions are assigned 'STEP' as step value, when Qshot cant
+		figure out what step to use. Auto rename the Version.code value as well
+		when setting the correct step"""
+		if value!='STEP' and self.step=='STEP' and 'STEP' in self.code:
+			self.code = self.code.replace('STEP', value)
+		return value
+
 	def _set_duration(self, source_in=None, source_out=None):
 		source_in  = source_in  or self.source_in
 		source_out = source_out or self.source_out
@@ -254,27 +265,31 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 
 			# 2016-02-18 - this needs fixing other places too im sure
 			# If fullres is True but now exr/dpx exists, OBVIOUSLY we will return the lowres
+			BOING = 0
 			if fullres:
 				if 'dpx' in self._filetypes:
-					result = path[:-2]+'dpx'
+					result = path[:-2]+'dpx'; BOING=1
 				elif 'exr' in self._filetypes:
-					result = path[:-2]+'exr'
+					result = path[:-2]+'exr'; BOING=2
 				elif 'tif' in self._filetypes:
-					result = path[:-2]+'tif'
+					result = path[:-2]+'tif'; BOING=3
 				else:
 					result = path # error!
 			elif 'jpg' in self._filetypes:
-				result = path[:-2]+'jpg'
+				result = path[:-2]+'jpg'; BOING=4
 			elif 'jpeg' in self._filetypes:
-				result = path[:-2]+'jpeg'
+				result = path[:-2]+'jpeg'; BOING=5
 			elif 'png' in self._filetypes:
-				result = path[:-2]+'png'
+				result = path[:-2]+'png'; BOING=6
 			elif self._filetypes:
 				# couldnt find any proxy image format; just use whatever is there
 				# todo: what if there are several fullres formats - exr AND dpx
-				result = path[:-2]+self.filetypes[0]
+				result = path[:-2] + self.filetypes[0]; BOING=7
 			else:
-				result = ''
+				result = ''; BOING=8
+
+			if not result.startswith('\\'):
+				result = result.replace('\\','/')
 
 			if splitroot:
 				return project_root, result

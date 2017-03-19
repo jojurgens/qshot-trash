@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-
+import warnings
 from qshot.qt import Qt
 from qshot.lib.dicts import sdict
 import qshot.loggers
@@ -39,12 +39,9 @@ if 1:
 				self.modelGroupBy = None
 
 		if self.modelGroupBy:
-			# 2014-08-16 grouping
 			if isinstance(self.modelGroupBy, basestring):
-				#print 'WARNING: Model.sort - deprecated config style'
-				GROUP_COLNAME = self.modelGroupBy # deprecated config style
-			else:
-				GROUP_COLNAME = self.modelGroupBy['columns'][0]
+				raise TypeError("isinstance(self.modelGroupBy, basestring)") # grouping2017
+			GROUP_COLNAME = self.modelGroupBy[0]['column'] # grouping2017
 
 			for i, row in enumerate(self.DATA):
 ##				try: print 'a', i, row.code.value, '-', row.cut_duration.value
@@ -115,9 +112,8 @@ if 1:
 	def setupModelData_addGroupRow(self, groupValue, groupSortValue, count,
 	                               columnNames, parents, ROWDATA):
 		if isinstance(self.modelGroupBy, basestring):
-			GROUP_COLNAME = self.modelGroupBy
-		else:
-			GROUP_COLNAME = self.modelGroupBy['columns'][0]
+			raise TypeError("isinstance(self.modelGroupBy, basestring)")  # grouping2017
+		GROUP_COLNAME = self.modelGroupBy[0]['column'] # grouping2017
 
 		frames_seconds, frames, seconds = _groupHeader_calculateLength(columnNames, ROWDATA) # groupColSummary
 
@@ -161,7 +157,7 @@ if 1:
 			            'cut_duration': frames,
 			            'seconds': seconds,
 			        }
-			summaryData = shame.doGroupColSummary(columnNames, ROWDATA, self.COLUMNS)
+			summaryData = compat.doGroupColSummary(columnNames, ROWDATA, self.COLUMNS)
 			groupColSummary.update(summaryData)
 			groupCellData = {
 		            'isGroupingRow': True,
@@ -274,10 +270,10 @@ if 1:
 			elif sortValue in ([],{},()):
 				sortValue = ''
 			elif isinstance(sortValue, (list, tuple)):
-				print '\n\n\n\nERROR: SORT VALUE IS LIST\n\n\n\n'
+				warnings.warn('sort value is list')
 				pass
 			elif isinstance(sortValue, (int, float, long)):
-				pass
+				warnings.warn('sort value is int')
 			elif isinstance(sortValue, dict):
 				if 'FilmStripCell' in str(cell):
 					# breakpoint
@@ -331,8 +327,10 @@ if 1:
 ##		else:
 
 		for k in keys:
-			#if isinstance(k[0],()
-			if column.datatype not in ('int','id','float') and k[0].startswith('zzzzzz'):
+			if isinstance(k[0],(int,long)):
+				warnings.warn('sort value is int')
+				sortedList.append(sortedItems[k])
+			elif column.datatype not in ('int','id','float') and k[0].startswith('zzzzzz'):
 				# push rows with no value to bottom
 				sortedList_None.append((k, sortedItems[k]))
 			else:

@@ -26,8 +26,6 @@ import qshot.qt.qthelpers as qth
 SPLASH.showMessage('Loaded qthelpers', True)
 from qshot.qt.color import Color2
 SPLASH.showMessage('Loaded color', True)
-import qshot.configg.gui as config2
-SPLASH.showMessage('Loaded config2', True)
 
 import qshot.loggers as loggers
 import qshot.loggers as _loggers
@@ -51,7 +49,7 @@ SPLASH.showMessage('Loaded qshot.gui.widgets')
 
 from qshot.lib.qpath import Path
 import qshot.config as CONFIG
-import qshot.configg.gui as CONFIG2
+import qshot.configg.gui as GUI_CONFIG
 import qshot.icons2 as qicons
 import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
 import qshot.gui.pages.entity_page_gui as entity_page_gui
@@ -102,27 +100,25 @@ class LoadManager(object):
 	                                       thisSuckerIsCalledByDetailsTab=True)
 
 	def loadSubtabs(self, rows, LOAD_ID):
-		self.__log.debug('call load on subtabs')
 		if not rows:
+			self.__log.debug('call clear on subtabs')
 			self.page.sub_tabs.clear()
 			return
 
 		if 'sourcedata' in rows[0]:
+			self.__log.debug('Cancel load on subtabs - no rows')
 			rows = [r.sourcedata for r in rows]
+		self.__log.debug('call load on subtabs')
 		self.page.sub_tabs.load(rows,
 		                        self.page.projectname, seqname='', what='',
 		                        LOAD_ID = LOAD_ID)
-
+	# notebranch
 	def loadNotes(self, sourcedata):
 		# TODO: Better testing of whether it's visible
-		import qshot.entities.note.note_sidepanel_scratch as note_sidepanel_scratch
-		if CONFIG.debug['reload_notes']:
-			reload(note_sidepanel_scratch)#
-
 		self.__log.debug('call load on NotePanel')
-		note_sidepanel_scratch.PANEL_load_notes(self.page.note_widget,
-	                                            self.page.page_type,
-	                                            sourcedata)
+		self.page.noteApp.set_context(sourcedata)
+
+
 	def loadCutInfo(self, sourcedata):
 		self.page.cutInfoPanel.load(sourcedata)# 2.37 load refactor
 
@@ -277,7 +273,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 				print 'HEY, its in use after all'
 				self.args[k] = self.config_page['page_type'] in values
 
-		for key, pages in config2.pages.items():
+		for key, pages in GUI_CONFIG.pages.items():
 			if key not in self.config_page:
 				self.config_page[key] = self.config_page['page_type'] in pages
 
@@ -285,7 +281,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			if k not in self.config_page:
 				self.config_page[k] = v
 
-		for k, v in config2.default_page_config.items():
+		for k, v in GUI_CONFIG.default_page_config.items():
 			if k not in self.config_page:
 				self.config_page[k] = v
 
@@ -307,10 +303,10 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		if 'gridConfig' not in self.config_page:
 			self.config_page['gridConfig'] = {}
 
-		for k, v in config2.grids.items():
+		for k, v in GUI_CONFIG.grids.items():
 			if k not in self.config_page['gridConfig']:
 				self.config_page['gridConfig'][k] = \
-				    self.config_page['page_type'] in config2.grids[k]
+				    self.config_page['page_type'] in GUI_CONFIG.grids[k]
 
 
 	# def _get_module(self, projectname, what):
@@ -329,13 +325,20 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 		from qshot.gui.pages.entity_tabs import TearOffableTabWidget
 		TAB = TearOffableTabWidget(self.widget,
-		                           self.objectName()+'/rightSidebarBaby',
+		                           self.objectName()+'/rightSidebar',
 		                           paintTearoffButton=False)
 		TAB.setTabPosition(QtGui.QTabWidget.East)
-		TAB.setDocumentMode(config2.look['documentMode'])
+		TAB.setDocumentMode(GUI_CONFIG.look['documentMode'])
+		TAB.setContentsMargins(0,0,0,0)
 		CONFIG._set_tooltip(TAB, 'right side QTabWidget 023302')
 		layout.addWidget(TAB)
-
+		#try:
+		width = self.widget.width()
+		if width < 100:
+			width = 800
+		self.page_layout.splitter_main_vertical.setSizes([width-400, 400])
+		#except:
+		#	warnings.warn('failed to set right sidebar splitter width')
 		def restoreNoteWidget(*x):
 			layout.addWidget(TAB)
 			self.page_layout._widget_right.show()
@@ -343,14 +346,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		TAB.signal_restore_panel.connect(restoreNoteWidget)
 
 		return layout, TAB
-
-	# def build(self):
-
-
-	# def _build_sidebar_details_form(self):
-
-
-	# def _build_details_tab(self):
 
 
 	def _on_switch_tabs(self, tabnum):
@@ -474,10 +469,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	def __query_gui(): pass
 
 	def hasMainTabs(self):
-		return self.page_type=='Shot'\
-			   and not self.config_page['is_subtab']\
-		       and self.projectname in ('solan2','solan3','hakkebakke', 'odd',
-		                                'hakkebakke_purgatory')
+		return GUI_CONFIG.hasMainTabs(self.config_page)
 
 	def isMainTab(self):
 		return not hasattr(self, 'PARENT_DETAILS_PAGE')
@@ -931,9 +923,9 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 
 	def _on_grid_selection_changed_DATA(self, view, rows):
-		self.__log.debug('_on_grid_selection_changed_DATA start')
 		if self.details and self.details.isVisible()\
 		  and self.page_type!='Project':
+			self.__log.debug('_on_grid_selection_changed_DATA start')
 			# This probably is never reached - project switching is done in
 			# entity_scratch._after_grid_selection_changed_DATA, and should be done in project_page
 			# Project form has same name as newer Shot Details
@@ -941,7 +933,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			# if details loading loads more data from db
 			self.__log.debug('call self.details.set_values')
 			self.details.set_values([r.sourcedata for r in rows])
-		self.__log.debug('_on_grid_selection_changed_DATA done')
+			self.__log.debug('_on_grid_selection_changed_DATA done')
 
 
 	def set_load_id(self):
@@ -965,90 +957,9 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		SCRATCH._after_grid_selection_changed_DATA(self, view, rows,
 		                                           thisSuckerIsCalledByDetailsTab)
 
-
-
-
-
-
 	def _on_received_drop(self, view, cell, dropped):
-		"""Handle dropped thumbnail"""
-		if not dropped:
-			print 'EntityPage received drop, but it was empty'
-			return
-		print 'EntityPage received drop:',dropped
-		if self.page_type == 'Version'\
-		   and hasattr(self, 'SUBTAB_PARENT_ENTITIES_HACK'):
-			import qshot.entities.version.scan_folders4 as scan
-			reload(scan)
-			for thing in scan._VERSION_DROP_HACK_(self.SUBTAB_PARENT_ENTITIES_HACK[0]['id'],
-			                                      dropped):
-				self.reloadGrid('Version _on_received_drop')
-			return
-
-		self.__log.debug('')
-		if hasattr(cell, '_rowSourceData'):
-			sourcedata = cell._rowSourceData
-		else:
-			sourcedata = cell.sourcedata
-		id = sourcedata['id']
-
-		if dropped[0].startswith('qshot_drag'):
-			dropped[0] = eval(dropped[0].split('|')[-1])
-			dropped[0] = dropped[0][0]['path']
-
-		if self.page_type=='Asset':
-			if any([dropped[0].endswith(x) for x in ('.ma','.mb','.blend','.obj','.ztl')]):
-				from qshot.sql.model import Asset
-				ass = Asset.find_one(Asset.id==id)
-				ass.path_ref = Path(dropped[0]).name
-				if not ass.path_root:
-					ass.path_root = Path(dropped[0]).parent
-				Asset.commit()
-				self.reloadGrid(caller='_on_received_drop')
-				return
-			elif Path(dropped[0]).isdir():
-				from qshot.sql.model import Asset
-				ass = Asset.find_one(Asset.id==id)
-				ass.path_root = Path(dropped[0])
-				Asset.commit()
-				self.reloadGrid(caller='_on_received_drop')
-				return
-
-		if any([Path(f).filetype!='image' for f in dropped]):
-			if self.page_type in ('Sequence', 'Shot', 'Asset'):
-				try:
-					qshot.thumbnail_butthurt.SAVE_MOVIE(self.page_type, id, dropped[0])
-				except Exception as err:
-					self.show_error(err.message)
-					return
-				# show message
-				self.widget.signal_show_info_popup.emit("Added %s to %s '%s'"\
-				                                        % (Path(dropped[0]).name, sourcedata['entity_type'].lower(),
-				                                           sourcedata['code']), 3000)
-				self.reloadGrid(caller='_on_received_drop')
-				return
-			else:
-				self.show_error('Images only, thank you')
-				return
-
-
-		# all types support thumbnail, yes?
-		if self.page_type in ('Asset','User','AssetFile'):
-			w,h, fit = 320, 320, 'square'
-		else:
-			w,h, fit = 320, 180, '16:9'
-
-
-		import qshot.thumbnail_party as thumbnail_party
-		thumbnail_party.create_from_drop(projectname = self.projectname,
-		                                 entity_type = self.page_type,
-		                                 entity_id = id,
-		                                 source = dropped[0],
-		                                 fit = fit,
-		                                 error_callback = lambda *x: self.show_error(*x),
-		                                 target_width = w,
-		                                 target_height = h)
-		self.reloadGrid(caller='_on_received_drop')
+		import qshot._compat.qgrid_dragdrop as dragdrop
+		dragdrop.entityPage_receiveDrop(self, view, cell, dropped)
 
 	def _on_hotkey_pressed(self, hotkey):
 		# this method exists below as well
@@ -1502,64 +1413,3 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			               '-selected': [x['id'] for x in self.selectedEntities()]})
 		return errlog
 
-
-from qshot.qt.widgets.tearoffWidget import TearoffWidget
-
-# DEPRECATE
-class SolanAnimaticTab(QtGui.QWidget):
-	def __init__(self, parent, parent_page, other_project):
-		super(SolanAnimaticTab, self).__init__(parent)
-		self.DICT = self.__dict__
-		self.page = None
-		self.parent_page = parent_page
-		self.other_project = other_project
-		layout = QtGui.QVBoxLayout(self)
-		self.setLayout(layout)
-		self.setContentsMargins(0,0,0,0)
-		layout.setContentsMargins(0,0,0,0)
-
-		self.tearoff_widget = TearoffWidget(self, iconMargin_y=5)
-		lay = QtGui.QVBoxLayout(self.tearoff_widget)
-		self.tearoff_widget.setContentsMargins(0,0,0,0)
-		lay.setContentsMargins(0,0,0,0)
-
-		layout.addWidget(self.tearoff_widget)
-
-	def showEvent(self, event):
-		super(SolanAnimaticTab, self).showEvent(event)
-		if not self.page:
-			args = {
-			    'app_id': self.parent_page._app_id,
-			    'project': self.other_project,
-			    'projectname': self.other_project['code'],
-			    'config_page': {'is_subPage_solan_hack': True},
-			    'config_global': self.parent_page.config_global}
-			self.page = self.parent_page.__class__(None, **args)
-			self.page.build()
-			self.page.tab_details._JUNIOR_SOLAN_HACK = True
-			for name in ('_splitter_center__bottom_frame', '_widget_right'):
-				self.page.page_layout[name].hide()
-			self.page.sidebar.hide()
-			self.page.page_layout.sidebar_widget.hide()
-			self.tearoff_widget.layout().addWidget(self.page.widget)
-
-			self.parent_page.CONTROLLER.signal_dataLoaded.connect(self.load_shitbang)
-##					self.parent_page.CONTROLLER.signal_selectionChanged_INDEXES.connect(self.sync_selection)
-
-		seqs = list(set([s['seqname'] for s in self.parent_page.ENTITY_LIST2]))
-		if seqs:
-			filters = {'sequences': seqs}
-			self.page.load(filters)
-		else:
-			self.page.clear()
-
-	def load_shitbang(self, data):
-		import qshot.gui.pages.details_scratch as details_scratch
-		details_scratch.load_shitbang(self, data)
-
-
-##			def sync_selection(self, view, indexes):
-##				import qshot.gui.pages.entity_page_scratch as scratch
-##				relo ad(s cratch)
-##				scratch.sync_selection(self, view, indexes)
-# dd678faae9ac167bc83abf78e5cb2f3f0688d3a3

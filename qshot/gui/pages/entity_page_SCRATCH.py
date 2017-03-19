@@ -80,17 +80,22 @@ if 1:
 		except Exception as err:
 			warnings.warn('Failed to set load_id: %s' % repr(err))
 			self.LOAD_ID = None
+
 		if self.sub_tabs:
 			self._loadManager.loadSubtabs(rows, self.LOAD_ID)
+
 		sourcedata = None
 		if rows:
 			if 'sourcedata' in rows[0]:
 				sourcedata = rows[0].sourcedata
 			else:
 				sourcedata = rows[0]
-
 		if self.note_widget and self.note_widget.width() > 10:
-			self._loadManager.loadNotes(sourcedata)
+			if sourcedata:
+				self._loadManager.loadNotes(sourcedata)
+			else:
+				#self.note_widget.clearNotes()
+				self._loadManager.loadNotes('NO_NOTES_CLEAR_PANEL')
 
 		if self.page_type == 'Cut' and self.cutInfoPanel.isVisible():
 			self._loadManager.loadCutInfo(sourcedata)
@@ -100,15 +105,8 @@ if 1:
 
 
 	def _on_received_drop(self, view, cell, dropped): # anchor
-		"""Handle dropped thumbnail"""
-		if self.page_type == 'Version'\
-		   and hasattr(self, 'SUBTAB_PARENT_ENTITIES_HACK'):
-			import qshot.entities.version.scan_folders4 as scan
-			reload(scan)
-			for thing in scan._VERSION_DROP_HACK_(self.SUBTAB_PARENT_ENTITIES_HACK[0],
-			                                      dropped):
-				self.GRID.reload('Version _on_received_drop')
-			return
+		import qshot._compat.qgrid_dragdrop as dragdrop
+		dragdrop.EntityPage_mainWidget_on_received_drop(self, view, cell, dropped)
 
 class DragonTab(QtGui.QWidget):
 	def __init__(self, parent, addTabCallback):
@@ -193,7 +191,6 @@ def addDragonframeTab(page, TAB):
 def addActivityTab(page, TAB, showDuplicateButton=True):
 	def addTab(*x):
 		import qshot.apps.activity.activity_gui as gui
-		reload(gui)
 		if showDuplicateButton:
 			widget = gui.ActivityTab(TAB, addTabCallback=addTab,
 			                         config_page=page.config_page,

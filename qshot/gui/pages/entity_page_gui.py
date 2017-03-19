@@ -16,14 +16,13 @@ import qshot.config_tasks
 import qshot.lib.helpers as h
 import qshot.qt.qthelpers as qth
 from qshot.qt.color import Color2
-import qshot.configg.gui as gui_config
 import qshot.qgrid.controller
 import qshot.gui.menus
 import qshot.gui.toolbar3 as toolbar
 import qshot.qt.widgets.stateful
 from qshot.lib.qpath import Path
 import qshot.config as CONFIG
-import qshot.configg.gui as CONFIG2
+import qshot.configg.gui as GUI_CONFIG
 import qshot.icons2 as qicons
 import qshot.gui.pages.entity_grid as entity_grid
 import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
@@ -124,8 +123,9 @@ class EntityPage_Gui(object):
 	def __BUILD():pass
 
 	def _build_pagelayout(self):
-		"""Build a whole lot of subtabs and right sidebar stuf. This will all be
-		cleaned up and moved to the relevant entity classes and so on"""
+		"""Build a whole lot of subtabs and right sidebar stuff. This will all be
+		cleaned up and moved to the relevant entity classes and so on - as soon as
+		Qshot 4 is out the door"""
 		self.__log.debug('')
 		import qshot.gui.pages.page_layout as page_layout
 		self.page_layout = page_layout.PageLayout(self.widget,
@@ -138,6 +138,10 @@ class EntityPage_Gui(object):
 		    = None, None, None, None, None
 
 		config = self.config_page
+		has_activity = False
+		if self.page_type in ('Shot','Sequence'):
+			has_activity = True
+
 		pg = self.page_layout
 
 		if config['has_subtabs']:# and CONFIG.debug['build_subtabs']:
@@ -158,7 +162,8 @@ class EntityPage_Gui(object):
 		if not hasattr(self, 'HACKSHIT_EntityTab')\
 		   and (config['has_details'] \
 		        or config.get('has_notes') \
-		        or config.get('has_movie')):
+		        or config.get('has_movie')\
+		        or has_activity):
 			layout, TAB = self._hacky_sidebar_right_tabs(pg)
 			self.sidebar_right_tabwidget = TAB
 		else:
@@ -166,26 +171,25 @@ class EntityPage_Gui(object):
 			return
 
 		if config['has_details']:
+			#raise Exception('Oops this is called after all, I guess')
 			self.details = self._build_sidebar_details_form()
 			TAB.addTab(self.details,
 			           qicons.gui.form.getQIcon(),
 			           self.config_page['page_type'] + ' Details')
 
 		if config.get('has_notes'):
+			# notebranch
 			notewidget = self._build_note_panel()
-			if CONFIG2.note_space:
-				notewidget.setContentsMargins(5,0,5,5) # ltrb
-			else:
-				notewidget.setContentsMargins(5,5,5,5) # ltrb
+##			if CONFIG2.note_space:
+##				notewidget.setContentsMargins(5,0,5,5) # ltrb
+##			else:
+##				notewidget.setContentsMargins(5,5,5,5) # ltrb
 
 			layout.insertWidget(0, notewidget.headerWidget)
-##			notewidget.self.headerWidget.setFixedHeight(27)
-##			pixmap = pixmap.transformed( QtGui.QMatrix().rotate(180))
+			notewidget.setContentsMargins(0,0,10,0)
+			notewidget.headerWidget.setContentsMargins(10,0,35,0)
 
-			TAB.addTab(notewidget,
-			           qicons.qshot.Note.getQIcon(),
-			           'Notes')
-
+			TAB.addTab(notewidget, qicons.qshot.Note.getQIcon(), 'Notes')
 			notewidget.headerWidget.tearoffButton.clicked.connect(TAB.tearOff)
 
 		if config['has_movie'] and not hasattr(self, 'HACKSHIT_EntityTab'):
@@ -200,14 +204,12 @@ class EntityPage_Gui(object):
 ##		   and 'qshot-dev' in __file__:
 ##			SCRATCH.addDragonframeTab(self, TAB)
 
-##		if self.projectname =='hakkebakke'\
-##		   and self.page_type=='Shot':
+		# ACTIVITY TAB
+		if has_activity:
+			SCRATCH.addActivityTab(self, TAB)
+			prefs = self.config_global._saved_settings
+			TAB.setCurrentIndex(1)
 
-
-
-
-# ACTIVITY TAB
-##		SCRATCH.addActivityTab(self, TAB)
 
 		if self.projectname =='odd'\
 		   and self.page_type=='Asset'\
@@ -399,6 +401,7 @@ class EntityPage_Gui(object):
 
 
 	def _build_details_tab(self):
+		# THIS is where the Shot Details tab is created. This is just OH MY GOD chaotic
 		self.__log.debug('')
 
 		def lazy_build(_JUNIOR_SOLAN_HACK=False):
@@ -442,22 +445,33 @@ class EntityPage_Gui(object):
 			self.tab_details.hide()
 		return self.tab_details
 
-
+	# notebranch
 	def _build_note_panel(self):
-		'''Todo: Make this page and project dependent'''
-		self.__log.debug('')
+		# TOTAL GODDAMN REFACTOR 2016-09-14
 		tm = ttm()
-		if self.page_type == 'Cut':# 2.37 CutPage
+		if self.page_type == 'Cut':
 			# the cut page shows notes for shots
 			config_page = self.config_page.copy()
 			config_page['page_type'] = 'Shot'
 		else:
 			config_page = self.config_page
 
-		import qshot.entities.note.note_sidepanel as note_sidepanel
-		self.note_widget = note_sidepanel.NoteWidget(self.widget, config_page)
+		import qshot.entities.note.note_application as note_application
+		# hacky - whn on note page, pass the main app, in order to do reload and stuff
+		# maybe apps hould just be QObject and pass signals. Nooo
+		parentApp = parent_app = self.APP if self._NAME == 'HACK SHIT-Note' else None
+		self.noteApp = note_application.NoteGuiApp(config_page = config_page,
+		                                           parent_app = parentApp,
+		                                           parent_widget = self.widget)
+		self.note_widget = self.noteApp.build(self.widget)
 		loggers.time_build(tm, 'note widget')
+
+		if self.page_type=='Note':
+			def _onNoteUpdated(self, action, data):
+				self.GRID.injectRows([x.extract() for x in data])
+			self.noteApp.signals.note_updated.connect(lambda *x: _onNoteUpdated(self, *x))
 		return self.note_widget
+
 
 
 	def _set_toolbar(self):#, width=None, height=None):
@@ -478,7 +492,8 @@ class EntityPage_Gui(object):
 			import qshot.gui.toolbar3 as tb3
 			toolbar = tb3.ToolBar(self.widget,
 			                      config_page = self.config_page,
-			                      view_controller=self.CONTROLLER)# todo: self.classes
+			                      view_controller=self.CONTROLLER,\
+			                      MEGA = self.APP)# todo: self.classes
 
 		# set the view buttons state (grid, thumbs, cards)
 		if hasattr(toolbar, 'view_buttons'):
@@ -572,10 +587,11 @@ class EntityPage_Gui(object):
 	def __QUERY_GUI(): pass
 
 	def hasMainTabs(self):
-		return self.page_type=='Shot'\
-			   and not self.config_page['is_subtab']\
-		       and self.projectname in ('solan2','solan3','hakkebakke', 'odd',
-		                                'hakkebakke_purgatory')
+		return GUI_CONFIG.hasMainTabs(self.config_page)
+##		return self.page_type=='Shot'\
+##			   and not self.config_page['is_subtab']\
+##		       and self.projectname in ('solan2','solan3','hakkebakke', 'odd',
+##		                                'hakkebakke_purgatory', 'knerten4')
 
 	def isMainTab(self):
 		return not hasattr(self, 'PARENT_DETAILS_PAGE')

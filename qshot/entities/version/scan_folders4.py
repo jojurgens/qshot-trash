@@ -197,7 +197,8 @@ class SearchShotFolder(object):
 	             path_template='',
 	             subdirs=False,
 	             metadata = None,
-	             search_subdirs = True):
+	             search_subdirs = True,
+	             isDragNDropHack = False):
 		self.step          = step
 		self.shot          = shot
 		self.shotname      = shot.code
@@ -205,7 +206,8 @@ class SearchShotFolder(object):
 		self.projectname   = shot.project.code
 		self.seqname       = shot.seqname
 		self.versions      = []
-		if (renderdir or path_template) and 'knerten4' not in renderdir:
+		if not isDragNDropHack \
+		   and (renderdir or path_template) and 'knerten4' not in renderdir:
 			raise Exception('renderdir/path_template')
 		self.renderdir     = renderdir
 		self.path_template = path_template
@@ -267,7 +269,7 @@ class SearchShotFolder(object):
 	                          minimum_length = 1, # project config
 	                          get_dates=True,
 	                          get_size=True):
-		if not self.search_subdirs: # knerten4
+		if not self.search_subdirs: # knerten4 take hack, I think
 			render_subdirs = self.get_renderdir()
 			if not render_subdirs:
 				return None
@@ -575,7 +577,8 @@ def save_versions(projectdir,
                   shot = None,
                   take = None,
                   master = False,
-                  commit = True):
+                  commit = True,
+                  isDragNDropHack = False):
 	# pr int '\n'.join(v.path_full for v in versions_on_disk)
 	args = locals().copy()
 
@@ -606,12 +609,18 @@ def save_versions(projectdir,
 
 		# todo 2014-10-03 normalize, use some qpath.compare function?
 		db_version = db_version_dict.get(v.path_base.lower())
-		step = step or v.step
+		if not step:
+			# pretty sure FileSystemVersion no longer has step attr
+			step = getattr(v, 'step', 'STEP')
 		if step == 'light':
 			step = 'render'
 
 		if db_version is None:
 			# 2015-02-27: only set code,layer,step,project shot etc on NEW versions
+			if isDragNDropHack:
+				code = Path(versions_on_disk[0].files[0]).splitnum('%', True).name
+				name = code
+				layer = 'unknown'
 			name, code, layer = args['name'],args['code'],args['layer']
 			if (name,code,layer) == (None, None, None):
 				name, code, layer = CODE(v.metadata['projectname'], step,
@@ -896,16 +905,20 @@ def scan_shot(project,
 
               # only tested with knerten4 takes
               renderdir = r'',
-              search_subdirs = True):
+              search_subdirs = True,
+              isDragNDropHack = False):
 	"""Search a single shot for new versions of given step (anim, render, comp) etc"""
-	printdata = locals().copy()
-	for k in ('project', 'shot'):
-		if not isinstance(printdata[k], basestring):
-			try:
-				printdata[k] = printdata[k]['code']
-			except:
-				pass
-	print ("scan_shot(project='{project}', shot='{shot}, step={step})").format(**printdata)
+	try:
+		printdata = locals().copy()
+		for k in ('project', 'shot'):
+			printdata[k] = printdata[k]['code'] \
+				if (printdata[k] and not isinstance(printdata[k], basestring)) else project
+		qshot.PRINT((u"scan_shot(project='{project}', shot='{shot}, step={step}), renderdir='{renderdir}'").format(**printdata),
+		            "scan_shot(project, shot, step)")
+		del(printdata)
+	except:
+		print "scan_shot(project, shot, step)"
+
 	# --------------------------------------------------------------------------
 	tm = time.time()
 
@@ -923,8 +936,9 @@ def scan_shot(project,
 
 	# do the scan
 	scanner = SearchShotFolder(step, shot, metadata=metadata,
-	                           renderdir = renderdir,
-	                           search_subdirs = False)
+                               renderdir = renderdir,
+                               search_subdirs = search_subdirs,
+                               isDragNDropHack = isDragNDropHack)
 	versions_on_disk = scanner.find_versions_on_disk()
 
 	if not versions_on_disk:
@@ -936,8 +950,14 @@ def scan_shot(project,
 
 	# save versions on current shot
 	db_versions_new, db_versions_updated = \
-	    save_versions(project.path_root, versions_on_disk, db_versions,
-	                  step=step, project=project, sequence=shot.sequence, shot=shot)
+	    save_versions(projectdir = project.path_root,
+	                  versions_on_disk = versions_on_disk,
+	                  db_versions = db_versions,
+	                  step = step,
+	                  project = project,
+	                  sequence = shot.sequence,
+	                  shot = shot,
+	                  isDragNDropHack = isDragNDropHack)
 ##	for v in db_versions_new + db_versions_updated:
 ##		PRINT('%s %s, %s files' % (v, v.newest, v.length), flush=True)
 ##
@@ -954,11 +974,11 @@ def scan_shot(project,
 	return db_versions_new + db_versions_updated
 
 def _VERSION_DROP_HACK_(shot, dropped):
-	pyfile = Path(__file__).parent / 'drop_version.py'
-	files = ' '.join(['"%s"' % f for f in dropped])
-	#files = [
-	cmd = '%s %s %s' % (pyfile, shot, files)
-	Path().tempfile(suffix='.bat').write(cmd).startfile()
+	scan_shot(project=shot['project'], shot=shot,
+	          step=None, create_thumbnails=True,
+	          renderdir = dropped,
+	          search_subdirs=False, # hm - maybe a gui option for this, or a separate batch function
+	          isDragNDropHack=True)
 
 if __name__=='__main__':
 	# sys.argv hakkebakke  'q001.0_s003.0' comp

@@ -17,22 +17,22 @@ import __init__
 ##    IMPORTS.append([time.time()-tm, name, caller.f_globals.get('__name__')])
 ##    #print round(time.time()-tm, 3), name, caller.f_globals.get('__name__')
 ##    return imported
-##  
+##
 ##  __builtin__.__import__ = newimp
 ##
 ##if __name__=='__main__':
 ##  _track_imports()
 ##
 ##  import projex.sorting
-##  import projex.enum 
+##  import projex.enum
 ##  import projex.text
 ##
 ##  import projexui.resources
-##  import projexui.xexporter  
+##  import projexui.xexporter
 ##  ##from projexui.widgets.xpopupwidget import XPopupWidget
-##  import projexui.xpainter 
+##  import projexui.xpainter
 ##  from projexui.widgets.xtreewidget import *
-##  
+##
 ##  for import_time, name, caller in sorted(IMPORTS):
 ##    print round(import_time, 3), name, caller
 
@@ -63,7 +63,7 @@ def assetList(projectname, cached=False):
 def loadAssetList(widget, projectname, cached=False):
 	import qshot.sql.helpers as sqh
 	from qshot import Path
-	cachefile = Path(Path(__file__).parent, '_cache/pisspink.pcl')
+	cachefile = Path(Path(__file__).parent, '_cache/assets_%s.pcl' % projectname)
 	widget.clear()
 	if cached and cachefile.exists():
 		data = cachefile.read(pickle=True)

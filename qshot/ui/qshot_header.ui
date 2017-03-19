@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1232</width>
+    <width>1533</width>
     <height>216</height>
    </rect>
   </property>
@@ -93,7 +93,7 @@ border-bottom-color: rgb(0, 0, 0);</string>
            <rect>
             <x>0</x>
             <y>0</y>
-            <width>1232</width>
+            <width>1533</width>
             <height>62</height>
            </rect>
           </property>
@@ -657,10 +657,7 @@ border-bottom-color: rgb(0, 0, 0);</string>
                  </property>
                  <property name="font">
                   <font>
-                   <pointsize>12</pointsize>
-                   <weight>50</weight>
-                   <bold>false</bold>
-                   <kerning>true</kerning>
+                   <pointsize>-1</pointsize>
                   </font>
                  </property>
                  <property name="focusPolicy">
@@ -675,6 +672,7 @@ border-bottom-color: rgb(0, 0, 0);</string>
                  <property name="styleSheet">
                   <string notr="true">QPushButton{
 	color:rgb(74,74,74);
+	font-size: 16px;
 	background-color: transparent;
 }
 QPushButton:hover{
@@ -1130,10 +1128,7 @@ QPushButton:focus:pressed {
                  </property>
                  <property name="font">
                   <font>
-                   <pointsize>12</pointsize>
-                   <weight>50</weight>
-                   <bold>false</bold>
-                   <kerning>true</kerning>
+                   <pointsize>-1</pointsize>
                   </font>
                  </property>
                  <property name="focusPolicy">
@@ -1145,6 +1140,7 @@ QPushButton:focus:pressed {
                  <property name="styleSheet">
                   <string notr="true">QPushButton{
 	color:rgb(74,74,74);
+	font-size: 16px;
 	background-color: transparent;
 }
 QPushButton:hover{
@@ -1600,10 +1596,7 @@ QPushButton:focus:pressed {
                  </property>
                  <property name="font">
                   <font>
-                   <pointsize>12</pointsize>
-                   <weight>50</weight>
-                   <bold>false</bold>
-                   <kerning>true</kerning>
+                   <pointsize>-1</pointsize>
                   </font>
                  </property>
                  <property name="focusPolicy">
@@ -1615,6 +1608,7 @@ QPushButton:focus:pressed {
                  <property name="styleSheet">
                   <string notr="true">QPushButton{
 	color:rgb(74,74,74);
+	font-size: 16px;
 	background-color: transparent;
 }
 QPushButton:hover{
@@ -2075,10 +2069,7 @@ QPushButton:focus:pressed {
                    </property>
                    <property name="font">
                     <font>
-                     <pointsize>12</pointsize>
-                     <weight>50</weight>
-                     <bold>false</bold>
-                     <kerning>true</kerning>
+                     <pointsize>-1</pointsize>
                     </font>
                    </property>
                    <property name="focusPolicy">
@@ -2090,6 +2081,7 @@ QPushButton:focus:pressed {
                    <property name="styleSheet">
                     <string notr="true">QPushButton{
 	color:rgb(74,74,74);
+	font-size: 16px;
 	background-color: transparent;
 }
 QPushButton:hover{
@@ -2588,10 +2580,7 @@ color: rgb(88,88,88,222);
                  </property>
                  <property name="font">
                   <font>
-                   <pointsize>12</pointsize>
-                   <weight>50</weight>
-                   <bold>false</bold>
-                   <kerning>true</kerning>
+                   <pointsize>-1</pointsize>
                   </font>
                  </property>
                  <property name="focusPolicy">
@@ -2603,6 +2592,7 @@ color: rgb(88,88,88,222);
                  <property name="styleSheet">
                   <string notr="true">QPushButton{
 	color:rgb(74,74,74);
+	font-size: 16px;
 	background-color: transparent;
 }
 QPushButton:hover{
@@ -2866,8 +2856,9 @@ QPushButton:focus:pressed {
                  </property>
                  <property name="styleSheet">
                   <string notr="true">QPushButton{
-               color:rgb(64,64,64);
-               background-color: transparent;
+	font-size:11px;
+    color:rgb(64,64,64);
+     background-color: transparent;
 }
 QPushButton:hover{color:orange;}</string>
                  </property>
@@ -2911,6 +2902,7 @@ QPushButton:hover{color:orange;}</string>
 	color:rgb(240,0,0);
 	background-color: transparent;
 	text-align:right;
+	font-size:11px;
 }
 QPushButton:hover{color:orange;}</string>
                  </property>
@@ -2945,8 +2937,9 @@ QPushButton:hover{color:orange;}</string>
                  </property>
                  <property name="styleSheet">
                   <string notr="true">QPushButton{
-               color:rgb(64,64,64);
-               background-color: transparent;
+	 color:rgb(64,64,64);
+	background-color: transparent;
+	font-size:11px;
 }
 QPushButton:hover{color:orange;}</string>
                  </property>
@@ -3121,8 +3114,8 @@ QPushButton:checked{color: rgb(230,230,230);}</string>
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>997</width>
-               <height>24</height>
+               <width>1243</width>
+               <height>34</height>
               </rect>
              </property>
              <layout class="QHBoxLayout" name="horizontalLayout_9">
@@ -3154,10 +3147,7 @@ QPushButton:checked{color: rgb(230,230,230);}</string>
                 </property>
                 <property name="font">
                  <font>
-                  <pointsize>10</pointsize>
-                  <weight>50</weight>
-                  <bold>false</bold>
-                  <kerning>true</kerning>
+                  <pointsize>-1</pointsize>
                  </font>
                 </property>
                 <property name="focusPolicy">
@@ -3165,6 +3155,9 @@ QPushButton:checked{color: rgb(230,230,230);}</string>
                 </property>
                 <property name="statusTip">
                  <string/>
+                </property>
+                <property name="styleSheet">
+                 <string notr="true">font-size:12px</string>
                 </property>
                 <property name="text">
                  <string>Overview</string>
@@ -3228,10 +3221,7 @@ background-color: transparent</string>
                 </property>
                 <property name="font">
                  <font>
-                  <pointsize>10</pointsize>
-                  <weight>50</weight>
-                  <bold>false</bold>
-                  <kerning>true</kerning>
+                  <pointsize>-1</pointsize>
                  </font>
                 </property>
                 <property name="focusPolicy">
@@ -3239,6 +3229,9 @@ background-color: transparent</string>
                 </property>
                 <property name="statusTip">
                  <string/>
+                </property>
+                <property name="styleSheet">
+                 <string notr="true">font-size:12px</string>
                 </property>
                 <property name="text">
                  <string>Assets</string>
@@ -3302,14 +3295,14 @@ background-color: transparent</string>
                 </property>
                 <property name="font">
                  <font>
-                  <pointsize>10</pointsize>
-                  <weight>50</weight>
-                  <bold>false</bold>
-                  <kerning>true</kerning>
+                  <pointsize>-1</pointsize>
                  </font>
                 </property>
                 <property name="focusPolicy">
                  <enum>Qt::NoFocus</enum>
+                </property>
+                <property name="styleSheet">
+                 <string notr="true">font-size:12px</string>
                 </property>
                 <property name="text">
                  <string>Sequences</string>
@@ -3373,14 +3366,14 @@ background-color: transparent</string>
                 </property>
                 <property name="font">
                  <font>
-                  <pointsize>10</pointsize>
-                  <weight>50</weight>
-                  <bold>false</bold>
-                  <kerning>true</kerning>
+                  <pointsize>-1</pointsize>
                  </font>
                 </property>
                 <property name="focusPolicy">
                  <enum>Qt::NoFocus</enum>
+                </property>
+                <property name="styleSheet">
+                 <string notr="true">font-size:12px</string>
                 </property>
                 <property name="text">
                  <string>Scenes</string>
@@ -3444,14 +3437,14 @@ background-color: transparent</string>
                 </property>
                 <property name="font">
                  <font>
-                  <pointsize>10</pointsize>
-                  <weight>50</weight>
-                  <bold>false</bold>
-                  <kerning>true</kerning>
+                  <pointsize>-1</pointsize>
                  </font>
                 </property>
                 <property name="focusPolicy">
                  <enum>Qt::NoFocus</enum>
+                </property>
+                <property name="styleSheet">
+                 <string notr="true">font-size:12px</string>
                 </property>
                 <property name="text">
                  <string>Shots</string>
@@ -3515,14 +3508,14 @@ background-color: transparent</string>
                 </property>
                 <property name="font">
                  <font>
-                  <pointsize>10</pointsize>
-                  <weight>50</weight>
-                  <bold>false</bold>
-                  <kerning>true</kerning>
+                  <pointsize>-1</pointsize>
                  </font>
                 </property>
                 <property name="focusPolicy">
                  <enum>Qt::NoFocus</enum>
+                </property>
+                <property name="styleSheet">
+                 <string notr="true">font-size:12px</string>
                 </property>
                 <property name="text">
                  <string>Tasks</string>
@@ -3586,14 +3579,14 @@ background-color: transparent</string>
                 </property>
                 <property name="font">
                  <font>
-                  <pointsize>10</pointsize>
-                  <weight>50</weight>
-                  <bold>false</bold>
-                  <kerning>true</kerning>
+                  <pointsize>-1</pointsize>
                  </font>
                 </property>
                 <property name="focusPolicy">
                  <enum>Qt::NoFocus</enum>
+                </property>
+                <property name="styleSheet">
+                 <string notr="true">font-size:12px</string>
                 </property>
                 <property name="text">
                  <string>Takes</string>
@@ -3657,14 +3650,14 @@ background-color: transparent</string>
                 </property>
                 <property name="font">
                  <font>
-                  <pointsize>10</pointsize>
-                  <weight>50</weight>
-                  <bold>false</bold>
-                  <kerning>true</kerning>
+                  <pointsize>-1</pointsize>
                  </font>
                 </property>
                 <property name="focusPolicy">
                  <enum>Qt::NoFocus</enum>
+                </property>
+                <property name="styleSheet">
+                 <string notr="true">font-size:12px</string>
                 </property>
                 <property name="text">
                  <string>Versions</string>
@@ -3728,14 +3721,14 @@ background-color: transparent</string>
                 </property>
                 <property name="font">
                  <font>
-                  <pointsize>10</pointsize>
-                  <weight>50</weight>
-                  <bold>false</bold>
-                  <kerning>true</kerning>
+                  <pointsize>-1</pointsize>
                  </font>
                 </property>
                 <property name="focusPolicy">
                  <enum>Qt::NoFocus</enum>
+                </property>
+                <property name="styleSheet">
+                 <string notr="true">font-size:12px</string>
                 </property>
                 <property name="text">
                  <string>PlayLists</string>
@@ -3799,14 +3792,14 @@ background-color: transparent</string>
                 </property>
                 <property name="font">
                  <font>
-                  <pointsize>10</pointsize>
-                  <weight>50</weight>
-                  <bold>false</bold>
-                  <kerning>true</kerning>
+                  <pointsize>-1</pointsize>
                  </font>
                 </property>
                 <property name="focusPolicy">
                  <enum>Qt::NoFocus</enum>
+                </property>
+                <property name="styleSheet">
+                 <string notr="true">font-size:12px</string>
                 </property>
                 <property name="text">
                  <string>Cuts</string>
@@ -3870,14 +3863,14 @@ background-color: transparent</string>
                 </property>
                 <property name="font">
                  <font>
-                  <pointsize>10</pointsize>
-                  <weight>50</weight>
-                  <bold>false</bold>
-                  <kerning>true</kerning>
+                  <pointsize>-1</pointsize>
                  </font>
                 </property>
                 <property name="focusPolicy">
                  <enum>Qt::NoFocus</enum>
+                </property>
+                <property name="styleSheet">
+                 <string notr="true">font-size:12px</string>
                 </property>
                 <property name="text">
                  <string>Gallery</string>
@@ -3941,14 +3934,14 @@ background-color: transparent</string>
                 </property>
                 <property name="font">
                  <font>
-                  <pointsize>10</pointsize>
-                  <weight>50</weight>
-                  <bold>false</bold>
-                  <kerning>true</kerning>
+                  <pointsize>-1</pointsize>
                  </font>
                 </property>
                 <property name="focusPolicy">
                  <enum>Qt::NoFocus</enum>
+                </property>
+                <property name="styleSheet">
+                 <string notr="true">font-size:12px</string>
                 </property>
                 <property name="text">
                  <string>Movies</string>
@@ -3988,13 +3981,14 @@ background-color: transparent</string>
            <widget class="QPushButton" name="projectButton">
             <property name="font">
              <font>
-              <pointsize>10</pointsize>
-              <weight>75</weight>
-              <bold>true</bold>
+              <pointsize>-1</pointsize>
              </font>
             </property>
             <property name="focusPolicy">
              <enum>Qt::NoFocus</enum>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">font-size:12px</string>
             </property>
             <property name="text">
              <string>Knutsen og Ludvigsen</string>
@@ -4014,6 +4008,9 @@ background-color: transparent</string>
             </property>
             <property name="focusPolicy">
              <enum>Qt::NoFocus</enum>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">font-size:12px</string>
             </property>
             <property name="text">
              <string/>
@@ -4039,11 +4036,7 @@ background-color: transparent</string>
              <enum>Qt::NoFocus</enum>
             </property>
             <property name="styleSheet">
-             <string notr="true">QPushButton{
-               color:rgb(64,64,64);
-               background-color: transparent;
-}
-QPushButton:hover{color:orange;}</string>
+             <string notr="true">font-size:12px</string>
             </property>
             <property name="text">
              <string/>

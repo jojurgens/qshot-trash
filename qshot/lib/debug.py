@@ -42,7 +42,7 @@ def show_logwindow():
 	if not qshot.loggers.LOGGING:
 		raise UserWarning('Logging is disabled')
 	qshot.loggers.LOGGING = True
-	os.startfile(qshot.ROOT_EXTERNAL + '/logview/logview2.pyw')
+	os.startfile(qshot.ROOT_EXTERNAL + '/logview/logview3.pyw')
 
 
 def build_reload_button(parent):
@@ -68,12 +68,11 @@ def build_wing_button(parent):
            'Please note that this quite often will not work, and may cause '
            'errors that will require a restart')
 	icon = qicons.Icon(r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png").QIcon
-	button = qtw.FlatHoverButt2(parent, icon=icon,
-	                           flat=True, fixedSize=(30, 16),
-	                           tip = tip,
-	                           clicked = wing)
+	button = qtw.PushButton(parent, icon=icon,
+	                        flat=True, fixedSize=(30, 16),
+	                        tip = tip,
+	                        clicked = wing)
 	return button
-
 
 def show_stacktrace(parent, err,
                     message2='',

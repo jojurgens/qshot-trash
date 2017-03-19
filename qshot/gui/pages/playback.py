@@ -298,6 +298,13 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		self.addSeparator()
 
 
+		# audio
+		self.addFuckAction('Skip Omitted', 'skip_omit', None,
+		           lambda x: self.set_rv_option('skip_omit', x),
+		           tooltip="Don't play shots with status Omit.",
+		           checked = self.config_global.playback.get('skip_omit'))
+
+
 		# quicktime_in_rv
 ##		if parent.project['code']=="odd" and 'qshot-dev' in __file__:
 ##			quicktime = self.addFuckAction('Play Quicktimes in Rv', 'quicktime_in_rv', None,
@@ -382,16 +389,16 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		               actionGroup_proxy_quicktime_rv,
 		               lambda x: self.set_rv_option('play_with', 'quicktime'),
 		               checked=PLAYBACK['play_with'] == 'quicktime')
-			rv = self.addFuckAction('Play in Rv', 'play_rv', actionGroup_proxy_quicktime_rv,
-		               lambda x: self.set_rv_option('play_with', 'rv'),
-		               checked=PLAYBACK['play_with'] == 'rv')
-			# 2.2.8 djv
-			djv = self.addFuckAction('Play in Djv', 'play_djv', actionGroup_proxy_quicktime_rv,
-		               lambda x: self.set_rv_option('play_with', 'djv'),
-		               checked=PLAYBACK['play_with'] == 'djv')
-			djv = self.addFuckAction('Auto Select Djv/Rv', 'play_some_djv', actionGroup_proxy_quicktime_rv,
-		               lambda x: self.set_rv_option('play_with', 'play_some_djv'),
-		               checked=PLAYBACK['play_with'] == 'play_some_djv')
+##			rv = self.addFuckAction('Play in Rv', 'play_rv', actionGroup_proxy_quicktime_rv,
+##		               lambda x: self.set_rv_option('play_with', 'rv'),
+##		               checked=PLAYBACK['play_with'] == 'rv')
+##			# 2.2.8 djv
+##			djv = self.addFuckAction('Play in Djv', 'play_djv', actionGroup_proxy_quicktime_rv,
+##		               lambda x: self.set_rv_option('play_with', 'djv'),
+##		               checked=PLAYBACK['play_with'] == 'djv')
+##			djv = self.addFuckAction('Auto Select Djv/Rv', 'play_some_djv', actionGroup_proxy_quicktime_rv,
+##		               lambda x: self.set_rv_option('play_with', 'play_some_djv'),
+##		               checked=PLAYBACK['play_with'] == 'play_some_djv')
 			self.addSeparator()
 		else:
 			PLAYBACK['play_with'] = 'rv'
@@ -526,7 +533,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		play_in_rv = options['play_with'] not in ('djv','quicktime')
 		for k in ['matte_185_66','rvpush_new', 'set_audio_offset',
 	              'rvpush_replace','raw','matte','rvpush_merge',
-	              'matte_185_100', 'crop_185']:
+	              'matte_185_100', 'crop_185',]:
 			if k in self.actions:
 				self.actions[k].setEnabled(play_in_rv)
 		self.actions['play_audio'].setDisabled(options['rvpush']=='merge' or not play_in_rv)
@@ -545,6 +552,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 
 		self.actions['proxy'].setChecked(options['format']!='fullres')
 		self.actions['fullres'].setChecked(options['format']=='fullres')
+		self.actions['skip_omit'].setChecked(options.get('skip_omit') is True)
 
 	def showEvent(self, event):
 		self.update()

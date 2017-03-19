@@ -59,8 +59,11 @@ import subprocess
 from qshot.lib.edl import f2t
 import qshot.projectpaths.resolve_path as rsp
 
-TEST_RUN = False
+DRY_RUN = False
+CREATE_AUDIO = True
+CREATE_DB_RECORDS = True
 MINIMUM_AUDIO_LENGTH = 30
+
 
 def export_shot_audio(audio_seq='', audio_shot='',
                       start=0, length_audio=-1, offset_sec=-1, fps=-1,
@@ -97,9 +100,6 @@ def export_shot_audio(audio_seq='', audio_shot='',
 	ARGS['rv_command'] = ('{rvio} [ "{movieproc}" {start}-{length_audio} "{audio_seq}" '
 		                  '-ao {offset_sec} ] -fps {fps} -o "{audio_shot}"')\
 	                      .format(**ARGS)
-	if TEST_RUN:
-		ARGS['result'] = True
-		return ARGS
 
 	audio_shot = Path(audio_shot)
 
@@ -121,11 +121,12 @@ def export_shot_audio(audio_seq='', audio_shot='',
 
 	audio_shot.parent.mkdir()
 	print ARGS['rv_command']
-	pr = subprocess.Popen(ARGS['rv_command'],
-	                      stdout=subprocess.PIPE,
-	                      stderr=subprocess.STDOUT,
-	                      creationflags=0x08000000)
-	print pr.communicate()
+	if not DRY_RUN:
+		pr = subprocess.Popen(ARGS['rv_command'],
+			                  stdout=subprocess.PIPE,
+			                  stderr=subprocess.STDOUT,
+			                  creationflags=0x08000000)
+		print pr.communicate()
 
 ##	if callback:
 ##		callback('Info', 'Exported ' + Path(audio_shot).name)
@@ -139,7 +140,7 @@ def _create_audiofile_db_record(shot, cut, export_result, audio_shot, commit=Tru
 	if cut['length_audio'] < MINIMUM_AUDIO_LENGTH:
 		# rv has some bug with extracting very short audio
 		cut['length_audio'] = MINIMUM_AUDIO_LENGTH
-	else:
+	else:# Eh, what? Check this further if we make more stop motion movies after Solan3
 		cut['length_audio'] += 1
 
 	audiofile = None
@@ -191,34 +192,42 @@ def _create_audiofile_db_record(shot, cut, export_result, audio_shot, commit=Tru
 				              path_base  = path_base,
 		                      offset_seconds = cut['offset_sec'],
 		                      offset_microseconds = int((cut['offset_sec'] / cut['fps']) * 1000000))
-		#audiofile.add_to_session()
-	audiofile.data = data
 
-	data['audiofile_record'] = audio_name
-	data['qshot_environment'] = qshot.get_environment(sys_path=False)
+		if not DRY_RUN and CREATE_DB_RECORDS:
+			audiofile.add_to_session()
 
-	shot.audio = data['audio_shot']
-	shot.audio_offset = data['head']
-	audiofile.file_created = Path(data['audio_shotfiles'][-1]).created().datetime
-	shot.audio_created = audiofile.file_created
+	if not DRY_RUN and CREATE_DB_RECORDS:
+		audiofile.data = data
+
+		data['audiofile_record'] = audio_name
+		data['qshot_environment'] = qshot.get_environment(sys_path=False)
+
+		shot.audio = data['audio_shot']
+		shot.audio_offset = data['head']
+		audiofile.file_created = Path(data['audio_shotfiles'][-1]).created().datetime
+		shot.audio_created = audiofile.file_created
 
 
 	name = 'Exported audio'# %s/%s: %s' % (shot.projectname, shot.code, audio_name)
-	activity = 	Activity('Exported audio %s/%s: %s' % (shot.projectname, shot.code, audio_name),
-	                    name='Exported audio',
-	                    project_id = shot.project_id,
-	                    projectname = shot.projectname,
-	                    entity_code = shot.code,
-	                    entity_type = 'Shot',
-	                    entity_id = shot.id,
-	                    shotname = shot.code,
-	                    shot_id = shot.id,
-	                    text = ('<b>From:</b> {audio_seq_vo_name} <b>To:</b> {audio_shot_vo_name}<br>'
-	                            '<b>Length: </b>{length_audio} - <b>Head/tail:</b>{head}/{tail} - <b>Source date:</b> {audio_seq_date_str}'),
-	                    data = data)
-##	activity.add_to_session()
-##	if commit:
-##		Shot.commit()
+	activity = 	activity_data = dict(
+	    code = 'Exported audio %s/%s: %s' % (shot.projectname, shot.code, audio_name),
+	    name = 'Exported audio',
+	    project_id = shot.project_id,
+	    projectname = shot.projectname,
+	    entity_code = shot.code,
+	    entity_type = 'Shot',
+	    entity_id = shot.id,
+	    shotname = shot.code,
+	    shot_id = shot.id,
+	    text = ('<b>From:</b> {audio_seq_vo_name} <b>To:</b> {audio_shot_vo_name}<br>'
+	            '<b>Length: </b>{length_audio} - <b>Head/tail:</b>{head}/{tail} - <b>Source date:</b> {audio_seq_date_str}'),
+	    data = data)
+
+	activity = Activity(**activity)
+	if not DRY_RUN and CREATE_DB_RECORDS:
+		activity.add_to_session()
+		if commit:
+			Shot.commit()
 	return audiofile
 
 
@@ -254,7 +263,7 @@ class ExportShotAudio(qshot.Command):
 			self.main()
 
 
-def get_missing_audio(projectname, seqname, cutlist=None, shots=None):
+def __get_missing_audio(projectname, seqname, cutlist=None, shots=None):
 	missing = []
 	if not shots:
 		from qshot.sql.model import Shot
@@ -263,9 +272,8 @@ def get_missing_audio(projectname, seqname, cutlist=None, shots=None):
 		                  joinedload=['tasks'])
 	cutlist = drcuts.get_cutlist(projectname, seqname, shots=shots)
 	for cut in cutlist:
-		audio = drpaths.get_db_audio(cut['shot'], 'Vo')
-		if not Path(audio[1]).exists():
-			missing.append(audio[1])
+		if not cut['audio_shot'].exists():
+			missing.append(cut['audio_shot'])
 	return missing
 
 
@@ -285,42 +293,60 @@ def main(projectname, seqname, shots=None, skip_existing=True,
 		if ONLY_INCLUDE_SHOTS__gotta_implement_this\
 		   and shot['code'] not in ONLY_INCLUDE_SHOTS__gotta_implement_this:
 			continue
-		x,y = drpaths.get_db_audio(shot, 'Vo')
-		if opendir and i==0:
-			Path(y).parent.mkdir()
-			Path(y).parent.startfile()
 
 		cut['audio_shotfiles'] = []
-		audio_versions = ['']
-		if projectname == 'hakkebakke':
-			audio_versions = ['Vo','VoMu','Mu']
 
-		for x in audio_versions:
-			cut['audio_seq'], cut['audio_shot'] = drpaths.get_db_audio(shot, x)
+		# Multiwav - We use multiple wav files for some projects - with just
+		# voice, voice and music, voice, music and effects. Todo: dbconfig
+		audio_versions = ['Vo','VoMu','VoMuFx']\
+		    if projectname in ('hakkebakke','solan3') else ['']
 
+		for y, audio_suffix in enumerate(audio_versions):
+			paths = drpaths.get_paths(projectname, seqname, shot.code, shot=shot, get_audio=True, use_path_cache=False)
+			cut['audio_seq'], cut['audio_shot'] = paths.audio_seq, paths.audio_shot
+
+			# Set the Vo, VoMu or VoMuFx suffix - for multiwav projects
+			cut['audio_seq']  = cut['audio_seq'] % audio_suffix
+			cut['audio_shot'] = cut['audio_shot'] % audio_suffix
+
+			if opendir:
+				Path(cut['audio_shot']).parent.mkdir()
+				Path(cut['audio_shot']).parent.startfile()
+				opendir = False
+
+			if not Path(cut['audio_seq']).exists():
+				# Should raise exception here, maybe?
+				continue
+
+			# Export a shot wav
 			result = export_shot_audio(overwrite=overwrite,
 			                           skip_existing=skip_existing,
 			                           callback=callback,
 			                           **cut)
+
 			if result['result']:
 				cut['audio_shotfiles'].append(result['audio_shot'])
+				cut['audio_seq'], cut['audio_shot'] = result['audio_seq'], result['audio_shot']
 
-				if not TEST_RUN:
-					#cut['audio_seq'], cut['audio_shot'] = result['audio_seq'], result['audio_shot']
-					audio_seq, audio_shot = drpaths.get_db_audio(shot, '[Vo|VoMu]')
-					if not audio_versions or x=='Vo':
-						_create_audiofile_db_record(shot, cut, result, audio_shot, commit=False)
+				##audio_seq, audio_shot = drpaths.get_db_audio(shot, '[Vo|VoMu]')
+				if (not audio_versions or audio_suffix=='Vo'):
+					# Create an Audiofile and Activity on the shot. For multiwav
+					# projects, we only do this for the voice wav, so that we dont get
+					# mkultiple entries
+					_create_audiofile_db_record(shot, cut, result, result['audio_shot'], commit=False)
 
-					# set audio info on shot record
-					shot.audio = rsp.chop_project(audio_shot)
+				if not DRY_RUN and CREATE_DB_RECORDS:
+					# Set audio info on shot record
+					shot.audio = rsp.chop_project(result['audio_shot'])
 					shot.audio_offset = [0, 10][cut['is_first']]
-
 					Shot.commit()
-					created.append(result)
+
+				created.append(result)
 			else:
 				skipped.append(result)
+
 		if callback:
-			callback(i, len(cutlist), y)
+			callback(i, len(cutlist), cut['audio_shot'])
 
 	message = []
 	if created:
@@ -332,6 +358,38 @@ def main(projectname, seqname, shots=None, skip_existing=True,
 ##		_print_table(cutlist)
 ##	except Exception as err:
 ##		print '_print_table failed (none-critical):', err
+
+	seq = shot.sequence
+	data = {'shots': created, 'sequence_audio': paths.audio_seq.str}
+
+	try:
+		shorterdata = []
+		for entry in created:
+			cr = dict((k, entry[k]) for k in ('audio_shot','length_audio','offset_sec','result','start','length'))
+			shorterdata.append(cr)
+		if shorterdata:
+			data['shots'] = shorterdata
+	except:
+		pass
+
+	activity_data = dict(code = 'Exported audio %s/%s' % (shot.projectname, seq.code),
+                         name = 'Exported audio',
+                         project_id = seq.project_id,
+                         projectname = seq.projectname,
+                         entity_code = seq.code,
+                         entity_type = 'Sequence',
+                         entity_id = seq.id,
+                         sequence_code = seq.code,
+                         sequence_id = seq.id,
+                         text = (('Exported %i audio files from %s.<br>'
+                                  'Skipped %i already existing ones.')\
+                                 % (len(created), paths.audio_seq, len(skipped))),
+                         data = data)
+
+	if not DRY_RUN and CREATE_DB_RECORDS:
+		activity = 	Activity(**activity_data)
+		activity.add_to_session()
+		activity.commit()
 
 	return {'cutlist': cutlist,
 	        'created': created,

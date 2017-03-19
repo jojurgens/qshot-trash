@@ -31,7 +31,11 @@ class MovieDateFriendlyCell(qshot.qgrid.data.Cell): # based on TaskDateCell - fr
 
 	def set_data(self):
 		tm = time.time()
-		self.value = self._rowSourceData['file_date']
+		code = self._columnConfig.code
+		if code=='date_friendly':
+			code = 'file_date'
+
+		self.value = self._rowSourceData[code]
 		if self.value:
 			self.value_sort = str(self.value)
 		else:
@@ -161,7 +165,9 @@ def task_cell_pretty_date1(date, date_format='%B %d'):
 
 def nicestDateSetterEver(cell):
 	tm = time.time()
-	cell.value = cell._rowSourceData.get(cell._columnConfig.code)
+	colNameStupidHack = cell._columnConfig.code
+	if 'Version>' not in cell._columnConfig.code:
+		cell.value = cell._rowSourceData.get(colNameStupidHack)
 	cell.value_sort = str(cell.value)
 	if cell.value:
 		cell.value_display  = NEW_DATE_FORMATTER_2016(cell.value)

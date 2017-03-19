@@ -1,0 +1,831 @@
+# -*- coding: utf-8-*-
+
+import time
+import warnings
+import qshot
+NULL = qshot.NULL
+import _qshot_core
+import qshot.application
+from qshot import Path
+from qshot.qt import QtCore, QtGui
+import qshot.entities.note.__init__ as _note
+import qshot.entities.note.note_sidepanel as note_sidepanel
+import qshot.entities.note.note_scratch as note_scratch
+
+from qshot.loggers import register_logger
+import qshot.entities.note.__init__ as note_init
+_LOGNAME = note_init.get_logname(__file__)
+
+class NoteApplicationSignals(QtCore.QObject):
+	note_updated = QtCore.Signal(str, list)
+
+
+
+class NoteContext(_qshot_core.Context):
+	log = register_logger(_LOGNAME+'NoteContext')
+
+	def __init__(self, entity, notes=None, current_note=None, app=None, force_include_notes=None):
+		self.log.info('NoteContext: %s' % entity['STR'])
+		super(NoteContext, self).__init__(entity, entity['project'])
+		if notes:
+			raise DeprecationWarning('notes argument')
+
+		self._notes = None
+		self._open_notes   = None
+		self._closed_notes = None
+		self.current_note = None
+		self._force_include_notes = force_include_notes
+		self.app = app
+
+	def __repr__(self):
+		note_ids = [n['id'] for n in self.notes]
+		currr = self.current_note['id'] if self.current_note else None
+		text = "<%s(%s, [%s notes], %s)>" \
+		    % (self.__class__.__name__, self._ID['entity'], len(note_ids), currr)
+		return text
+
+	def get_notes(self, closed=False):
+		notes = self.app.find_notes_by_linked_entity(self.entity_type,
+		                                             self.entity,
+		                                             force_include_notes=self._force_include_notes)
+		if closed:
+			return notes
+		else:
+			return [n for n in notes if not n['closed']]
+
+	@property
+	def notes(self):
+		if self._notes is None:
+			self._notes = self.get_notes(closed=True)
+			if self._force_include_notes:
+				self._open_notes = [x for x in self._notes
+				                    if not x['closed'] or x['id'] in self._force_include_notes]
+			else:
+				self._open_notes = [x for x in self._notes if not x['closed']]
+			self._closed_notes = [x for x in self._notes if x['closed']]
+		return self._notes
+
+	def set_current_note(self, note):
+		if isinstance(note, list):
+			note = note[0]
+		if isinstance(note, (int,long)):
+			note = [n for n in self.notes if n['id']==note][0]
+		else:
+			if note and note['id'] not in [n['id'] for n in self.notes]:
+				raise qshot.ArgumentError('Note %i is not among the currently loaded notes' % note['id'])
+		self.current_note = note
+
+	def _append_reply_to_note(self, note, reply):
+		"""
+		Append a reply to given `note` or `self.current_note`. This is used when
+		user writes a reply, then switches to another note or entity without having
+		saved first, in which case the reply is saved as part of the context switch."""
+		note = note or self.current_note
+		if 'replies' not in note:
+			note['replies'] = []
+		note['replies'].append(reply)
+
+
+
+class NoteApplication(_qshot_core.Application):
+	"""This is set on App as self._notes"""
+	# how to do this whole app, engine controller structure
+	__id__ = qshot.__id__[0], qshot.__id__[1]+'-NoteApplication'
+
+	log = register_logger(_LOGNAME+'.NoteApplication')
+	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
+
+
+	def __init__(self, parent_app=None, parent_widget=None):
+		self.log.info('NoteApplication(%s, %s' % (parent_app, parent_widget))
+		_qshot_core.Application.__init__(self, parent_app, parent_widget)
+
+		if parent_widget:
+			self.signals = NoteApplicationSignals(parent_widget)
+		else:
+			self.signals = None
+
+	def set_no_context(self):
+		# check if we need saving
+		self.context = None
+		# Hack: loadingGrid_blockSignals prevents NoteWidget._onGridSelectionChanged()
+		#       from firing set_current_note so that we end up with multiple calls
+		panel = self.window
+		panel.loadingGrid_blockSignals = True
+		panel.GRID.CONTROLLER.clear()
+		panel.box.clearNoteEdit(force_refresh_gui=True)
+		# clear clearNoteEdit does this: panel.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
+		del(panel.loadingGrid_blockSignals)
+
+	def set_context(self, entity,
+	                current_note = None,
+	                refresh_gui = True,
+	                force_refresh_gui = False,
+	                force_include_notes = None):
+		if entity=='NO_NOTES_CLEAR_PANEL': # hack, obviously
+			self.set_no_context()
+			return
+
+		if 'ID' not in entity:
+			entity['ID'] = [entity.get('entity_type'), entity.get('code'), entity.get('id')]
+		if 'STR' not in entity:
+			entity['STR'] = '<{0} {1}/{2}>'.format(*entity['ID'])
+		self.log.info(u'App set_context: %s' % entity['STR'])
+
+		isinstance(self.window, note_sidepanel.NoteWidget)
+
+		if self.window and not force_refresh_gui:
+			# Save note/reply if required
+			if self.window.form.this_fucking_save_travesty():
+				return
+
+		self.context = NoteContext(entity, app=self,
+		                           force_include_notes=force_include_notes)
+
+		# hacky backw compatibility
+		self.context.code = entity['code']
+		self.context.id = entity['id']
+		self.context.projectname = entity['projectname']
+
+		if hasattr(self.window,'show_closed_notes_checkBox'):
+			show_closed = self.window.show_closed_notes_checkBox.isChecked()
+		else:
+			show_closed = True
+
+		if current_note:
+			self.context.set_current_note(current_note)
+		elif self.context.notes:
+			if show_closed:
+				notes = sorted(self.context.notes, key=lambda x: x['created_at'])
+			else:
+				notes = sorted(self.context._open_notes, key=lambda x: x['created_at'])
+				#if force_include_notes:
+				#	notes = []
+				#	for n in self.context.notes:
+				#		if n['id'] in force_include_notes or not n['closed']
+
+			if notes:
+				self.context.set_current_note(notes[-1])
+			else:
+				self.context.set_current_note(None)
+		else:
+			self.context.set_current_note(None)
+
+		# TODO: Move the rest to NoteGui when done
+		# TODO: Select correct row after toggling showing closed notes
+		if (refresh_gui or force_refresh_gui) and self.window:
+			panel = self.window
+##			self.window.edit_area.JUST_SHUT_THE_FUCK_UP = True
+##			if self.context._notes:  self.context.current_note = self.context._notes[0]
+##			closed_notes_count = 0
+			if show_closed:
+				notes = self.context.notes
+			else:
+##				notes = [x for x in self.context.notes if not x['closed']]
+				notes = self.context._open_notes
+##				closed_notes_count = len(self.context._closed_notes)
+
+			if notes:
+				self.load_gui(notes=notes, panel=True, grid=True,
+				              form=True, caller='set_context')
+			else:
+				# Hack: loadingGrid_blockSignals prevents NoteWidget._onGridSelectionChanged()
+				#       from firing set_current_note so that we end up with multiple calls
+				panel.loadingGrid_blockSignals = True
+				panel.GRID.CONTROLLER.clear()
+				panel.box.clearNoteEdit(force_refresh_gui=True)
+				# clear clearNoteEdit does this: panel.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
+				del(panel.loadingGrid_blockSignals)
+
+			panel._refreshClosedNotesCheckbox(len(self.context._closed_notes))
+		return self.context
+
+
+	def load_gui(self, panel=False, grid=False, form=False,
+	             caller='', force_refresh_gui=False, notes=None):
+		print("App.load_gui panel=%s, grid=%s, form=%s, caller=%s'" \
+		      % (panel,grid,form,caller))
+		if notes and not grid:
+			raise Exception('stupid fuckmonkey')
+		widget = self.window
+		widget.setBusy(True)
+		if panel:
+			widget.loadNotePanel2(self.context)
+		if grid:
+			widget.GRID.loadNotesGrid2(notes,
+			                          self.context.current_note)
+		if form:
+			widget.form.loadNoteForm2(self.context,
+				                     force_refresh_gui=force_refresh_gui)
+		widget.setBusy(False)
+
+
+	def set_current_note(self, note):
+		""" FUCK YOU# ehhh...
+		# Super calls self.context.set_current_note(note)
+		# Maybe this is too complicated, having separate gui and controller methods
+		reload(note_scratch)
+		note_scratch.APP_gui_set_current_note(self, note)
+
+		super(NoteGuiApp, self).set_current_note(note)"""
+		panel = self.window
+		# Save note/reply if required
+		if panel.form.this_fucking_save_travesty():
+			return
+
+		self.context.set_current_note(note)
+
+		if not note:
+			panel.box.clearNoteEdit()
+		else:
+			#self.window.box.load_note_in_form(note)
+			self.load_gui(form=True, caller='set_current_note')
+		"""
+		if self.window.box.hasUnsaved Changes():
+			self.window.box.save_note(set_focus_to_grid=False, refresh_context=False) # crea2ting_new?
+
+		super(NoteGuiApp, self).set_current_note(note)
+		if not note:
+			self.window.box.clearNoteEdit()
+		else:
+			self.window.box.load_note_in_form(note)
+		"""
+
+	def force_reload_damnit(self):
+		current_note = self.context.current_note
+		if current_note:
+			current_note = current_note['id']
+		self.context._notes = None
+		self.context.current_note = None
+		self.set_context(self.context.entity, current_note)
+
+	def refresh_context(self):
+		self.log.debug('NoteApplication.refresh_context()')
+		self.set_context(self.context.entity, self.context.current_note)
+
+
+	def find_one(self, note_id, joinedload=None):
+		self.log.debug('NoteApplication.find_one(%i)' % note_id)
+		from qshot.sql.model import Note
+		return Note.find_one(Note.id==note_id, joinedload=joinedload)
+
+
+	def create(self, **kwargs):
+		self.log.info('NoteApplication.create(**kwargs)')
+		if kwargs.get('id'):
+			raise qshot.ArgumentError('Why are you passing id when creating a new note?')
+		return self.SAVE(**kwargs)
+
+
+	def save_reply(self, note, content, callback=None, refresh_context=True, caller=''):
+		return self.SAVE(note, content=content, save_reply=True, callback=callback,
+		                 refresh_context=refresh_context, caller=caller)
+
+
+	def SAVE(self, id=None, link_type=NULL, link_ids=None,
+	         subject=NULL, content=NULL, status=NULL, step=NULL,
+	         type=NULL, author=NULL, save_reply = False,
+	         auto_create_tasks = True, all_steps_hack=None,
+	         callback = None, refresh_context=True, caller=''):
+		reload(note_scratch)
+		result = note_scratch.APP_save(**locals())
+
+		if self.signals:
+			if save_reply:
+				self.signals.note_updated.emit('save_reply', [result])
+			elif not id:
+				self.signals.note_updated.emit('create_note', [result])
+			else:
+				self.signals.note_updated.emit('update_note', [result])
+
+		return result
+
+
+	def _get_step_from_text(self, text, steps):
+		self.log.debug2(text)
+		if not steps\
+		   or (' ' not in text and ':' not in text):
+			return '', None
+
+		if ' ' not in text and ':' not in text:
+			return '', None
+		firstword = firstword2 = text.strip().split(' ')[0].split(':')[0].lower()
+		if firstword=='clean':
+			firstword2 = 'cleanup'
+		if firstword=='edit':
+			firstword2 = 'editorial'
+
+		if firstword2 in [x['code'] for x in steps]:
+			return firstword, [x for x in steps if x['code']==firstword2][0]
+		return '', None
+
+
+	def find_notes_by_linked_entity(self, link_type, linked_entity,
+	                                caller='', replies=None,
+	                                force_include_notes = None):
+		self.log.debug('')
+		import qshot.api.note as api_note
+		if replies is True:
+			warnings.warn('find_notes_by_linked_entity not implememnted argument: replies')
+		link_type = linked_entity['entity_type']
+		if linked_entity['entity_type'] == 'Note':
+			# hacky. Suppose we're on the note page
+			notes = [linked_entity]
+		else:
+##			self._log.debug2('')
+##			if link_type=='Task':
+			# fottland request 2014-09-18
+			# show ALL notes when selecting a task
+			find_by_ent = api_note.find_notes_by_linked_entity
+			if qshot.QSHOT_3:
+				notes = find_by_ent(link_type, linked_entity, caller=caller,
+	                                force_include_notes = force_include_notes)
+			else:
+				notes = find_by_ent(link_type, linked_entity,
+				                    caller=caller, extract=True,
+	                                force_include_notes = force_include_notes)
+
+		if not qshot.QSHOT_3 and notes and not isinstance(notes[0], dict):
+			raise TypeError('notes should be dict')
+		return notes
+
+
+	def open_note(self):
+		self.log.debug('')
+		from qshot.sql.model import Note
+		note = self.context.current_note
+		note_id = note['id'] # rollbar
+
+		note = self.find_one(note_id)
+		note.closed = False
+		note.commit()
+
+		self.set_context(self.context.entity, note.extract())
+		return self.context.current_note
+
+
+	def close_note(self, note=None):
+		self.log.debug('')
+		from qshot.sql.model import Note
+		note = self.context.current_note
+		note_id = note['id'] # rollbar
+
+		note = self.find_one(note_id)
+		note.closed = True
+		note.commit()
+		self.signals.note_updated.emit('closed', [note])
+
+		force_include = [note.id]
+		if self.context._force_include_notes:
+			force_include.extend(self.context._force_include_notes)
+		self.set_context(self.context.entity, self.context.current_note,
+		                 force_include_notes=force_include)
+		return self.context.current_note
+
+
+	def create_note(self, data, callback=None, error_callback=None):
+		self.log.debug('')
+		# should use context for this maybe?
+		import qshot.api.note as api_note
+		note = api_note.create(**data)
+		return note
+
+
+def __send_reply_mail(note, reply_text, reply_id, widget=None):
+	self.log.info('')
+	import qshot.entities.user.find as find_user
+	users = dict((usr['shortname'], usr)
+                 for usr in find_user.CachedQueries().users)
+	note_author = users.get(note['author'])
+	if not note_author:
+		return
+	note_author_mail = 'jojurgens@gmail.com'
+
+	SUBJECT = '%s repli2ed to note on %s %s - %s' % (qshot.LoggedInUser.name.capitalize(),
+                                                     note['linked_entity_type'],
+                                                     note['link_code'],
+                                                     note['subject'])
+	self
+	data = note.copy()
+	data.update({
+        'reply_text': reply_text,
+        'reply_id': reply_id})
+
+	BODY = u"""
+        {reply_text}<br>
+        <br>
+        <hr>
+        <br>
+        <h3>Original Note:</h3>
+        {subject}<br>
+        {author}, {created_at}<br>
+        <br>
+        <br>
+        {content}
+        <hr>
+        <font color=grey><i>Don't delete this line when replying:<br>
+        note.id:{id},reply.id:{reply_id}</i></font>
+
+        """.format(**data)
+
+	mail = {
+        'recipient':  note_author_mail,
+        'author':     qshot.LoggedInUser.name.capitalize(),
+        #'attachments': attachments,
+        'subject':    SUBJECT,
+        'text':       BODY,
+        'data':       BODY
+    }
+	if widget:
+		from qshot.apps.bug_report.bug_report_scratch import SendMailThread
+		self.send_mail_thread = SendMailThread(self, **mail)
+		self.send_mail_thread.start()
+	else:
+		raise Exception('reply mail')
+
+
+
+
+class NoteGuiApp(NoteApplication):
+	log = register_logger(_LOGNAME+'NoteGuiApp')
+	log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
+
+	def __init__(self, config_page=None, parent_app=None,
+	             parent_widget=None):
+		super(NoteGuiApp, self).__init__(parent_app, parent_widget)
+		self._preserve_attrs.extend(['form','config_page'])
+		self.config_page = config_page
+		self.attachments = Attachments(self)
+
+	def build(self, parent):
+		self.log.debug('')
+		tm = time.time()
+		import qshot.entities.note.note_sidepanel as note_sidepanel
+		self.window = note_sidepanel.NoteWidget(parent,
+		                                        MEGA = self,
+		                                        config_page = self.config_page)
+		self.window.note_signal.connect(lambda *x: self.execute_command(*x))
+		self.window.box.note_signal.connect(lambda *x: self.execute_command(*x))
+		self.form = self.window.box
+		print 'Built Notepanel in',round(time.time()-tm, 3)
+
+		return self.window
+
+
+	def execute_command(self, what, args):
+		self.log.debug(what)
+		what = _camel_to_snake(what)
+		if what=='copy_note':
+			self.copy_note()
+		elif what=='paste_note':
+			self.paste_note()
+		elif what=='restart_app':
+			self.restart_app()
+		elif what=='open_note':
+			self.open_note()
+		elif what=='close_note':
+			self.close_note()
+		elif what=='refresh_context':
+			self.refresh_context()
+		elif what=='set_current_note':
+			self.set_current_note(args)
+		elif what=='save_reply':
+			self.SAVE(save_reply=True **args)
+		else:
+			super(NoteGuiApp, self).execute_command(what, args)
+
+
+	def copy_note(self):
+		self.log.info('')
+		print 'sdsdsdsdds', self, id(self)
+		from qshot.qt import QtGui,QtCore,Qt
+
+		form = self.form
+		if not form._note_values:
+			self.show_info('No note selected')
+			return
+
+		data = dict((x, form._note_values.get(x))
+			        for x in ('subject','content','type', 'step', 'attachment'))
+
+		clipboard = QtGui.QApplication.clipboard()
+		text = u'{subject}\n{content}'.format(**data)
+		clipboard.setText(text)
+
+		if not isinstance(data['step'], basestring):
+			copied_note['step'] = copied_note['step']['code']
+
+		pastefile = Path.gettempdir().mkfile('qshot_note_paste').write(data, pickle=True)
+
+		check_paste = pastefile.read(pickle=True)
+		if check_paste != data:
+			raise qshot.QshotError('saved paste doesnt match copied note')
+
+
+	def paste_note(self):
+		self.log.info('')
+		form = self.form
+
+		paste = Path.gettempdir() / 'qshot_note_paste'
+		if not paste.exists():
+			self.show_warning('Could not find any paste data')
+			return
+		data = paste.read(pickle=True)
+
+		# Remove attachments, and recreate them afterwards
+		attachments = data.pop('attachment', None)
+
+		data = dict((k,data[k]) for k in ('subject','content','status','step','type') if k in data)
+		linked = self.context.entity
+		#data[linked['entity_type'].lower()+'s'] = [linked] # context!
+
+
+		note = self.SAVE(id=None,
+		                 link_type=linked['entity_type'],
+		                 link_ids=[self.context.entity['id']],
+		                 auto_create_tasks = True, **data)
+		# linked_entity, data, step, callback=None, error_callback
+		#note = self.create_note(data)
+
+		#form.JUST_SHUT_THE_FUCK_UP = True
+		#form._reload_grid_after_save(creating_new=True, note=note, step=note.step)
+		#form.JUST_SHUT_THE_FUCK_UP = False
+
+		if attachments:
+			for att in attachments:
+				path = att[-1]['thumbnail_source']
+				form._on_received_drop(path)
+
+		#form.set_create_note_mode(False, 'paste_note', hide_reply_boxes=True)
+
+
+	def restart_app(self):
+		self.log.info('')
+		current = self
+		import qshot.entities.note.note_application as note_application
+		reload(note_application)
+
+		app = note_application.NoteGuiApp()
+		for k in app._preserve_attrs:
+			setattr(app, k, getattr(current, k))
+		current.window.NoteApp = app
+		current.form.NoteApp = app
+
+		if app._parent_widget:
+			app._parent_widget.APP = app
+
+		for widget in app._connected_widgets:
+			if hasattr(widget, 'note_signal'):
+				widget.note_signal.disconnect()
+				widget.note_signal.connect(lambda *x: app.execute_command(*x))
+		current.__dict__ = {}
+
+		return app
+
+
+	def __attachments(self): pass
+
+
+class Attachments(object):
+	log = register_logger(_LOGNAME+'.Attachments')
+	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
+
+	def __init__(self, app):
+		self.app = app
+		isinstance(app, NoteApplication)
+
+	def attach_image(self, path):
+		self.log.info(path)
+		import qshot.thumbnail_party as thumbnail_party # lazy import
+		gui = self.app.window
+
+		if not self.app.context.current_note \
+		   or not self.app.context.current_note['id']:
+			QtGui.QMessageBox.information(gui, 'Note not saved',
+						                  'Notes must be saved before images can be added to them',
+						                  QtGui.QMessageBox.Ok)
+			return
+
+		note_id = self.app.context.current_note['id']
+
+		import qshot.qt.widgets.dialogs as qt_dialogs
+		if not qt_dialogs.filepath_unicode_check(gui, path):
+			return
+
+		self.app.setBusyCursor()
+
+		note = self.app.find_one(note_id)
+
+		attachment = note.attachment or []
+		if attachment: # if note has existing attachments, add this one to the list
+			if isinstance(attachment, basestring):
+				attachment = eval(attachment)
+
+		for i, attach in enumerate(attachment):
+			if Path(attach[0]['thumbnail_origin']).exists():
+				if Path(path).same(attach[0]['thumbnail_origin']):
+					print 'Image already added:',path
+
+		thumb = thumbnail_party.create_note_thumbnail(note, path)
+		attachment.append([thumb])
+		note.attachment = str(attachment)
+		note.commit()
+
+		#self._form.signal_request_reload.emit(note_id)
+		self.app.force_reload_damnit()
+		self.app.setArrowCursor()
+
+
+	def save_annotated_image(self, scribbleWindow, attachment):
+		self.log.debug('')
+		# Each note may have multiple attachments; match the one we've annotated by
+		# filename. Each attachment is a list, starting with the original, followed
+		# by each annotated version. When we find the matching attachment, we
+		# append it to the end of the list
+		self.app.setBusyCursor()
+		note_id = self.app.context.current_note['id']
+		note = self.app.find_one(note_id)
+
+		all_attachments = eval(note.attachment)
+		specific_attachment_to_update = attachment
+		attachment = None
+
+		for attached in all_attachments:
+			if (attached[0]['thumbnail_source'] \
+				== specific_attachment_to_update[0]['thumbnail_source']):
+				attachment = attached
+		if not attachment:
+			self.app.setArrowCursor()
+			raise Exception('dkslkdlsdlk')
+
+		# save the attachment
+		import qshot._shameful_hacks as shame
+		tpaths = shame.thumbnail_path_2015('Note',
+				                           self.app.context.current_note['projectname'],
+				                           self.app.context.current_note['id'],
+				                           attached[0]['thumbnail_source'],
+				                           annotated = True)
+		path = tpaths['cache']
+		path.parent.mkdir()
+		scribbleWindow.scribbleArea.saveImage(path, 'png')
+
+		import qshot.thumbnail_party as thumbnail_party
+		thumb = thumbnail_party.create_note_thumbnail(note, path)
+		thumb['annotated'] = True
+
+		attachment.append(thumb)
+		note.attachment = str(all_attachments)
+		note.commit()
+
+		# stupid hack
+		self.app.force_reload_damnit()
+		#self.app.context._notes = None
+		#self.signal_request_reload.emit(note_id)
+		self.app.setArrowCursor()
+
+
+	def delete_attachment(self, attachment):
+		self.log.info('')
+		import qshot.api.note as api_note
+		self.app.setBusyCursor()
+
+		note_id = self.app.context.current_note['id']
+		api_note.modify_attachments(note_id, attachment, delete=True)
+		self.app.refresh_context()
+
+		self.app.setArrowCursor()
+
+
+	def revert_annotations(self, attachment):
+		self.log.info('')
+		import qshot.api.note as api_note
+		self.app.setBusyCursor()
+
+		note_id = self.app.context.current_note['id']
+		api_note.modify_attachments(note_id, attachment, remove_annotations=True)
+		self.app.refresh_context()
+
+		self.app.setArrowCursor()
+
+
+	def paste_image(self):
+		image = QtGui.QApplication.clipboard().image()
+		if image.width()==0:
+			return
+		path = (Path().tempdir() / 'pasted_image.png').append_date(now=True)
+		image.save(path)
+		self.attach_image(path)
+
+
+	def screengrab(self, *x):
+		self.log.debug('')
+		# stupid old Tank screengrabber
+		def callback(self, images):
+			self.attach_image(images[-1])
+			for image in map(Path, images):
+				image.remove()
+		##
+		##import qshot.qt.tank.thumbnail_widget as tankthumb
+		##self.tankthumb = tankthumb.main(self,
+		##		                        callback=lambda what, path: callback(self, what, path),
+		##		                        noteButton=True)
+		# Fancy new Tank screengrabber
+		import qshot.qt.tank.screen_grab as tankthumb
+		dlg = tankthumb.ScreenGrabDialog(self.app.window, restrict_16_9=False)
+		dlg.grabbedImages.connect(lambda images: callback(self, images))
+		dlg.capture()
+		dlg.exec_()
+
+
+
+def _camel_to_snake(name):
+	""" http://stackoverflow.com/questions/1175208/elegant-python-function-to-convert-camelcase-to-snake-case """
+	import re
+	s1 = re.sub('(.)([A-Z][a-z]+)', r'\1_\2', name)
+	return re.sub('([a-z0-9])([A-Z])', r'\1_\2', s1).lower()
+
+
+def demoWindow():
+	from qshot.qt import QtGui, QtCore, Qt
+	from qshot.qt.darkscheme import applyScheme
+	import qshot.qt.qthelpers as qth
+	from qshot.application import QshotApp
+	import qshot.icons2 as qicons
+
+	config_page = {'app_id': ('qScripts', 'qShot_2.3'),
+	               'gridConfig': {'enableDragXXX': True,
+	                              'initialView': '',
+	                              'thumbnailRatio': 1.7777777699999999},
+	               'name': 'NotePanel',
+	               'page_type': 'Shot',
+	               'projectname': 'elias'
+	               }
+
+	class _NoteDemoDialog(QtGui.QDialog):
+		def __init__(self, parent=None):
+			super(NoteDemoDialog, self).__init__(parent)
+			lay = QtGui.QVBoxLayout(self)
+			self.gui = NoteDemoWindow(self)
+			lay.addWidget(self.gui)
+			#self.setWidget(self.gui)
+
+
+	class NoteDemoWindow(QtGui.QWidget):
+		def __init__(self, parent=None, app=None):
+			super(NoteDemoWindow, self).__init__(parent)
+			self.APP = NoteGuiApp(parent_widget=self, config_page=config_page)
+			self.addToc()
+			self.noteWidget = self.APP.build(self)
+
+			lay = QtGui.QHBoxLayout(self)
+			lay.addWidget(self.tocWidget)
+			lay.addWidget(self.noteWidget)
+			self.APP.restoreSettings()
+			self.setWindowTitle('Note Browser')
+			self.setWindowIcon(qicons.qshot.note_blue2_cc.QIcon)
+
+			for hotkey, callback in [
+				('Ctrl+S',      'Save Note'),
+				('Ctrl+N',      'Create Note'),
+				('Ctrl+K',      'Close Note'),
+				('Ctrl+R',      'Reply'),
+				('Ctrl+G',      'Focus Grid'),
+				('Ctrl+E',      'Focus Subject Line')]:
+				action = QtGui.QAction(self)
+				action.setShortcut(hotkey)
+				action.triggered.connect(lambda x, k=hotkey:
+					                     self.noteWidget._on_hotkey_pressed(k))
+				self.addAction(action)
+
+		def addToc(self):
+			import qshot.qt.projexui.xtreewidget as xtreewidget
+			self.tocWidget = widget = xtreewidget.assetList('elias', cached=True)
+			widget.setMinimumWidth(150)
+			widget.setMaximumWidth(200)
+			widget.itemClicked.connect(self.onTocClicked)
+
+		def onTocClicked(self, item, colnum):
+			print item.text(colnum)
+			entity = item.data(0, 0)
+			self.APP.set_context(entity, refresh_gui=True)
+
+
+	def on_note_updated(action, note):
+		print 'on_note_updated', action, note
+		dhdh = 1021
+
+	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+	#app = NoteApplication()
+
+	demoWidget = NoteDemoWindow(None)
+	demoWidget.resize(500,1000)
+	demoWidget.move(100,50)
+	demoWidget.APP.signals.note_updated.connect(lambda *x: on_note_updated(*x))
+	qth.addWidgetToolTips(demoWidget)
+	applyScheme(demoWidget)
+	demoWidget.show()
+	qapp.exec_()
+
+
+if __name__=='__main__':
+	demoWindow()

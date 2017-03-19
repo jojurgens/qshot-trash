@@ -34,6 +34,7 @@ import _import_modules as CONFIG
 import qshot.config as qshotConfig
 from qshot.lib.dicts import sdict
 import qshot._shameful_hacks as shame
+import qshot._compat as compat
 import delegates
 from model import TreeModel
 import columns as _columns
@@ -71,6 +72,7 @@ class GroupingMixin(object):
 		self.setRootIsDecorated(True)
 		self.setUniformRowHeights(False)
 		self.setIndentation(12)
+
 		#self.CONTROLLER.updateView(groupBy=columnName)
 
 ##		if refreshModel:
@@ -178,6 +180,10 @@ class DragDropMixin(QtCore.QObject):
 			   and item.columnConfig(indexAt).singleClick:
 				self.edit(indexAt)
 
+		# Emit mousePressed *after* super().mousePressEvent has been called
+		# This is used by Note grid's status menu
+		self.mousePressed.emit(event)
+
 
 	def _mouseMoveEvent(self, event):
 		'''If mouse is over thumbnail's drag area, start drag and drop operation
@@ -237,7 +243,7 @@ class DragDropMixin(QtCore.QObject):
 	def _startDragging(self, event):
 		from qshot.gui.main_config import DRAGDROP_HACK_USJA_BUSJA as dragOptions
 		from qshot import Path
-		import view_drag_drop
+		import qshot._compat.qgrid_dragdrop as qgrid_dragdrop
 		DRAG_ACTION = None
 		indexAt = self._drag['indexAt']
 
@@ -260,7 +266,7 @@ class DragDropMixin(QtCore.QObject):
 			pixmap = self._getDragImage(slected, indexAt)
 			mimeData = QtCore.QMimeData()
 
-			# set pickled row data. This is used when
+			# set pickled row data. This is used when (huh? 2016-12)
 			sourcedata = indexAt.internalPointer().sourceData()
 			sourcedata = sourcedata.copy()
 
@@ -286,22 +292,23 @@ class DragDropMixin(QtCore.QObject):
 
 			elif sourcedata.get('movieDrop'):
 				mimeData.setData('movieDrop', str('true'))
-				view_drag_drop.dragFile('movieDrop', {}, slected, mimeData)
+				qgrid_dragdrop.qgrid_dragFile('movieDrop', {}, slected, mimeData)
 
 			elif sourcedata['entity_type'] == 'Shot':
 				mimeData.setData('shot_id', str(sourcedata['id']))
 				if dragOptions['Shot']=='nukeReadNode':
-					view_drag_drop.drag_to_nuke('Shot', slected, mimeData)
+					qgrid_dragdrop.qgrid_drag_to_nuke('Shot', slected, mimeData)
 				else:
-					view_drag_drop.dragFile('Shot', dragOptions['Shot'], slected, mimeData)
+					qgrid_dragdrop.qgrid_dragFile('Shot', dragOptions['Shot'],
+					                              slected, mimeData)
 					DRAG_ACTION = Qt.CopyAction
 
 			elif sourcedata['entity_type'] in ('Take', 'Version'):
 				if dragOptions['Shot']=='nukeReadNode':
-					view_drag_drop.drag_to_nuke(sourcedata['entity_type'],
-					                            sourcedata, mimeData)
+					qgrid_dragdrop.qgrid_drag_to_nuke(sourcedata['entity_type'],
+					                                  sourcedata, mimeData)
 				else:
-					view_drag_drop.dragFile(sourcedata['entity_type'],
+					qgrid_dragdrop.qgrid_dragFile(sourcedata['entity_type'],
 					                        dragOptions['Shot'], slected, mimeData)
 
 			elif sourcedata['entity_type'] == 'Movie':
@@ -879,8 +886,9 @@ class ViewBase(DragDropMixin):
 		# 0: Not focused, 1: focused, 2: set after first mousePress
 		self._focused = 2
 
-		#print selected != self.selectedRowsOnMouseDown, selected, self.selectedRowsOnMouseDown
-		#print selected != self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT, selected, self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT
+##		print selected != self.selectedRowsOnMouseDown, selected, self.selectedRowsOnMouseDown
+##		print selected != self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT, selected, self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT
+##		print 'mouseRelease - selected:', selected, 'onMouseDown:', self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT
 		if selected == self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT:
 			# hmmm, should we call super or will that mess up dragging or what
 			# i think this works, but let's be careful
@@ -919,7 +927,7 @@ class ViewBase(DragDropMixin):
 			return True
 		return False
 
-	def selectRows(self, indexes, blockSignals=False):
+	def selectRows(self, indexes, blockSignals=False, scrollToFirst=None, scrollToLast=None):
 		if QtGui.qt5:
 			return
 		self.__debug('')
@@ -950,11 +958,17 @@ class ViewBase(DragDropMixin):
 			                               QtGui.QItemSelectionModel.Current)
 			self.setCurrentIndex(index)
 
+##		if scrollToFirst:
+##			self.scrollTo(indexes[0], QtGui.QAbstractItemView.EnsureVisible)
+##		elif scrollToLast:
+##			# Hm... Doesnt seem to work - at least not in Note grid
+##			self.scrollTo(indexes[-1], QtGui.QAbstractItemView.EnsureVisible)
 		if indexes[0] not in self.getVisibleRows():
+			# Hm, should this be the default (scrollToFirst/scrollToLast are false by default)
 			self.scrollTo(indexes[-1], QtGui.QAbstractItemView.EnsureVisible)
 			self.scrollTo(indexes[0], QtGui.QAbstractItemView.EnsureVisible)
 
-		# reset selectionMode
+		# Reset selectionMode
 		self.setSelectionMode(currentSelectionMode)
 		selectionModel.blockSignals(False)
 
@@ -1382,6 +1396,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 	restoreDefaults = QtCore.pyqtSignal()
 
 	receivedDropShit = QtCore.pyqtSignal(object, object, list)
+	mousePressed = QtCore.pyqtSignal(object)
 
 	__logname = 'qgrid.view.TreeView'
 	__debug   = qshot.loggers.register_logger(__logname).debug
@@ -1481,6 +1496,9 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		self.viewport().setMouseTracking(True) # delegate hover?
 		#self.setAttribute(Qt.WA_AlwaysShowToolTips)
 
+		self.collapsed.connect(self.onCollapse)
+		self.expanded.connect(self.onExpand)
+
 ##		self.setStyleSheet('QTreeView{show-decoration-selected: 0}')
 ##		self.setStyleSheet('QTreeView{outline: 0}')
 ##
@@ -1507,6 +1525,13 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 ##		        }
 ##		        """)
 
+	def onCollapse(self, index):
+		reload(compat)
+		compat.grid_onCollapse(self, index)
+
+	def onExpand(self, index):
+		reload(compat)
+		compat.grid_onExpand(self, index)
 
 	def setDefaults(self):
 		self.__debug('')
@@ -2045,6 +2070,7 @@ class ListView(QtGui.QListView, ViewBase):
 	showingContextMenu = QtCore.pyqtSignal(object)
 	receivedDropShit = QtCore.pyqtSignal(object, object, list)
 	signal_requestResize = QtCore.pyqtSignal(int)
+	mousePressed = QtCore.pyqtSignal(object)
 
 
 	__logname = 'qgrid.view.ListView'

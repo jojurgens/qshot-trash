@@ -47,7 +47,6 @@ TEXT_SEARCH_DELAY = None
 OMINIBAR_SHOTSEARCH = False
 CREATE_TAKE_REFACTOR = False #'qshot-dev' in __file__
 ASSTOOL_TEST = False
-NOTE_REDESIGN = False
 VERSION_PATHXX_SPLIT_ROOT = True
 
 
@@ -101,9 +100,6 @@ TAKE_STATUS_SAVE = True
 DELEGATE_COLOR_REFACTOR = 'qshot-dev' in __file__
 MORE_TASKFILTERS_OPTIONS = True
 TASK_TOTAL = [0,666][True]
-SET_FOCUS_NOTE_GRID = False
-NOTE_HORIZONTAL = 'rv' in sys.executable.lower()
-#NOTE_HORIZONTAL  = True
 
 ##THUMBNAIL_CLEANUP = True
 THUMBNAILS_SUBPROCESS = False
@@ -149,7 +145,6 @@ debug = {
     'print_load_time':     PRINT_TIMING,
 
     'reload_details_scratch': False,
-    'reload_notes':        True,
     'reload_model_sort':   False,
     'reload_paint_task':   False,
     'reload_projectpaths': False,

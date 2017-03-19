@@ -253,8 +253,10 @@ def get_shots_in_sequences(sequences, versions=False, tasks=False, step='', asse
 
 
 
+
 def add_master_version_to_shot(entities, step='date', inject=False,
                                inject_thumbnail=None, execute_db=False):
+	import qshot.projectpaths.version_path as version_path
 	if inject_thumbnail is None:
 		inject_thumbnail = inject
 	if isinstance(step, basestring) and '{' in step:
@@ -278,10 +280,10 @@ def add_master_version_to_shot(entities, step='date', inject=False,
 			print 'qshot.reader - step what the fuck 2', step
 			return {}
 
-	PRINT = False
-	tm = time.time()
-	if FLUSH:
-		SESSION.flush()
+	PRINT = True
+##	tm = time.time()
+##	if FLUSH:
+##		SESSION.flush()
 	ids = [s['id'] for s in entities]
 
 
@@ -320,14 +322,55 @@ def add_master_version_to_shot(entities, step='date', inject=False,
 	if PRINT:
 		sqh.print_query(query)
 	tmq = time.time()
-	if execute_db:
-		query_str = sqh.format_query(query)
-		versions = sqh.execute(query_str)
-	else:
-		versions = query.all()
+
+##	# goddamn refactor, fuck you
+##	FUCK_YOU = True
+##	if FUCK_YOU:
+##		query_str = sqh.format_query(query)
+##		versions = sqh.execute(query_str)
+##	else:
+##		versions = query.all()
+
+	query_str = sqh.format_query(query)
+	versions = sqh.execute(query_str)
+	for v in versions:
+		v['project'] = api_project.ProjectCache().get_project(v['project_id'])
+		v['path_proxy']   = version_path.get_path(v)
+		v['path_fullres'] = version_path.get_path(v, fullres=True)
+
+
 	tmq = round(time.time()-tmq, 4)
 	if PRINT:
 		print 'VERSION QUERY  ',tmq
+
+	# Okay, let's just refactor this bitch
+##	if not FUCK_YOU:
+##		tm_raw = time.time()
+##		query_str = sqh.format_query(query)
+##		versions_raw = sqh.execute(query_str)
+##
+##		if PRINT:
+##			print 'VERSION RAW QUERY 1 -',round(time.time()-tm_raw, 4)
+##
+##		tm_piss = time.time()
+##		ids = [v['id'] for v in versions]
+##		if PRINT:
+##			print 'VERSION RAW QUERY 2a -',round(time.time()-tm_piss, 4)
+##		tm_piss = time.time()
+##		for v in versions_raw:
+##			if v['id'] not in ids:
+##				raise Exception('raw query 1 fuck you')
+##		if PRINT:
+##			print 'VERSION RAW QUERY 2b -',round(time.time()-tm_piss, 4)
+##
+##		tm_piss = time.time()
+##		ids = [v['id'] for v in versions_raw]
+##		for v in versions:
+##			if v['id'] not in ids:
+##				raise Exception('raw query 2 fuck you')
+##		if PRINT:
+##			print 'VERSION RAW QUERY 3 -',round(time.time()-tm_piss, 4)
+##			print 'VERSION RAW QUERY 4 -',round(time.time()-tm_raw, 4)
 
 	if not step:
 		step = 'date'
@@ -357,8 +400,8 @@ def add_master_version_to_shot(entities, step='date', inject=False,
 				if v['projectname'] == 'hakkebakke':
 					secondary_sort_key = 'code'
 				for v in shot_versions:
-					# no step, or steps we dont really want. Put them at end of list, so they're
-					# only played if nothing else exists
+					# No step, or steps we don't really want. Put them at end of
+					# list, so they're only played if nothing else exists
 					if v['step'] in (None,'', 'vfx'): # WHAAAAT, sim or vfx
 						by_step.append((-1, v['step'], v[secondary_sort_key], v))
 					else:
@@ -372,14 +415,13 @@ def add_master_version_to_shot(entities, step='date', inject=False,
 				except:
 					print 'ERROR *(#*#*(EJHNDHEDHG'
 
-	if not execute_db:
-		versions = [v.extract(extract_thumbnails=False) for v in versions]
-	else:
-		# Add Version.errors list entry
-		import qshot.entities.version.model as vmodel
-		for v in versions:
-			v['errors'] = vmodel._extract_error_list(v)
-
+##	if not FUCK_YOU:
+##	versions = [v.extract(extract_thumbnails=False) for v in versions]
+##	else:
+	# Add Version.errors list entry
+	import qshot.entities.version.model as vmodel
+	for v in versions:
+		v['errors'] = vmodel._extract_error_list(v)
 
 
 ##		elif step == 'status':
@@ -395,7 +437,7 @@ def add_master_version_to_shot(entities, step='date', inject=False,
 
 
 	tme = time.time()
-	#versions = [v.extract(extract_thumbnails=False) for v in versions]
+##	versions = [v.extract(extract_thumbnails=False) for v in versions]
 	tme = round(time.time()-tme, 4)
 	if PRINT:
 		print 'VERSION EXTRACT',tme
@@ -431,8 +473,10 @@ def add_master_version_to_shot(entities, step='date', inject=False,
 
 	if FLUSH:
 		SESSION.close()
-	if all([x is None for x in versions_by_shot_id.values()]):
-		versions # bug 38721
+
+	# Stupid man:
+	##if all([x is None for x in versions_by_shot_id.values()]):
+	##	raise Exception('bug 38721')
 	return versions
 
 
@@ -518,7 +562,7 @@ def _fetch_linked_tasks(entity_type, entity_list, steps='', columns='', inject=F
 		# 48471 deprecate Task.duration/duration_str
 		columns = ('id, code, projectname, step, status, usernames, %s, _metadata, '
 		           'start_date, due_date, duration_str, duration, bid_days, days_adjust, '
-		           '_note_count, worked, remaining, status_changed') % link_id_column
+		           '_note_count, worked, remaining, status_changed, status_changed_by') % link_id_column
 	query = ('SELECT {columns} '
 	         'FROM `Task` '
 	         'WHERE retired = 0 '
@@ -569,6 +613,23 @@ def find_versions(project=None, sequences=None, linked=None, text_search='',
 	import qshot.entities.version.summary as summary
 
 	versions = version.find(extract=True, **locals())
+
+
+	import qshot.projectpaths.version_path as vpath
+	reload(vpath)
+	for v in versions:
+		new_path = vpath.get_path(v, fullres=True, splitroot=False, compatibility = True)
+		v['path_2'] = new_path.replace('\\','/')
+
+##		if result2 != result:
+##			rollbar = qshot.get_rollbar()
+##			data = {'id': self.ID,
+##				    'old_path': result,
+##				    'new_path': result2}
+##			#rollbar.report_message('warning: Version path mismatch',
+##			#	                   'warning',
+##			#	                   payload_data = data,
+##			#	                   extra_data = data)
 
 	if CONFIG.IS_DEV:
 		versions = map(summary.get_version_summary2, versions)

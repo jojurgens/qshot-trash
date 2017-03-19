@@ -1,8 +1,11 @@
 from __future__ import division
 import time
+from qshot import Path
 from qshot.qt import QtCore, QtGui, Qt
+import qshot.icons2 as qicons
 import qshot.qgrid.data as qgrid_data
 import qshot.qgrid.delegates as qgrid_delegates
+import qshot.qgrid.editors as qgrid_editors
 import qshot.qgrid.columns as qgrid_columns
 import qshot.config as CONFIG
 import qshot.qgrid.config as QGRID_CONFIG2
@@ -36,7 +39,7 @@ class IconTextDelegate(qgrid_delegates.BaseDelegate):
 
 		if cell.get('pixmap'):
 			painter.drawPixmap((option.rect.left() + 2),
-			                   option.rect.y()+2, cell['pixmap'])
+						       option.rect.y()+2, cell['pixmap'])
 
 		if cell._rowSourceData.get('entity_type')=='Note'\
 		   and cell._rowSourceData.get('closed'):
@@ -53,39 +56,39 @@ class IconTextDelegate(qgrid_delegates.BaseDelegate):
 		if self.columnSingle.code=='project_entity':
 			d = cell._rowSourceData
 			painter.drawText(r.x() + 22,
-			                 r.y() + 2,
-			                 r.width() - 6,
-			                 r.height() - 2,
-			                 Qt.AlignLeft | Qt.AlignTop,
-			                 d['link_code'] or '')
+						     r.y() + 2,
+						     r.width() - 6,
+						     r.height() - 2,
+						     Qt.AlignLeft | Qt.AlignTop,
+						     d['link_code'] or '')
 			fontColor = QtGui.QColor(155,155,155)
 			painter.setPen(fontColor.toRgb())
 			painter.drawText(r.x() + 2,
-			                 r.y() + 22,
-			                 r.width() - 6,
-			                 r.height() - 2,
-			                 Qt.AlignLeft | Qt.AlignTop,
-			                 '(%s)' % d['projectname'])
+						     r.y() + 22,
+						     r.width() - 6,
+						     r.height() - 2,
+						     Qt.AlignLeft | Qt.AlignTop,
+						     '(%s)' % d['projectname'])
 		else:
 			if r.height()<30 and cell['_columnConfig']['code'] in ('start_date','due_date'):
 				# cheap hack - dont draw both lines pof text when row height is < 30
 				value = value.split('\n')[0]
 			if r.width() > 49:#hack
 				painter.drawText(r.x() + 22,
-					             r.y() + 2,
-					             r.width() - 6,
-					             r.height() - 2,
-					             Qt.AlignLeft | Qt.AlignTop,
-					             value)
+								 r.y() + 2,
+								 r.width() - 6,
+								 r.height() - 2,
+								 Qt.AlignLeft | Qt.AlignTop,
+								 value)
 			elif r.height() > 30 and r.width() > 30:
 				painter.drawText(r.x() + 2,
-					             r.y() + 20,
-					             r.width() - 6,
-					             r.height() - 2,
-					             Qt.AlignLeft | Qt.AlignTop,
-					             value)
+								 r.y() + 20,
+								 r.width() - 6,
+								 r.height() - 2,
+								 Qt.AlignLeft | Qt.AlignTop,
+								 value)
 		painter.restore()
-		self.drawGrid(painter, option, index)
+		#self.drawGrid(painter, option, index) paintBackground already does this!
 
 
 class EntityCodeDelegate(qgrid_delegates.BaseDelegate):
@@ -116,11 +119,11 @@ class EntityCodeDelegate(qgrid_delegates.BaseDelegate):
 		r = option.rect
 
 		painter.drawText(r.x()+3,
-			             r.y() + 2,
-			             r.width() - 6,
-			             r.height() - 2,
-			             Qt.AlignLeft | Qt.AlignTop,
-			             data['value_display'])
+				         r.y() + 2,
+				         r.width() - 6,
+				         r.height() - 2,
+				         Qt.AlignLeft | Qt.AlignTop,
+				         data['value_display'])
 
 		painter.restore()
 		self.drawGrid(painter, option, index)
@@ -152,16 +155,16 @@ def __status(): pass
 
 class StatusColumn(qgrid_columns.Column):
 	_defaults = {
-	    'datatype': 'int', # we'll be sorting by status weight
-	    'name': 'status',
-	    'nicename': 'Status',
-	    'cellClass': 123, # defined below
-	    'cellDelegateClass': 123, # defined below
-	    'cellContextMenu': 123, # defined below,
-	    'showMenuOnDoubleClick': True,
-	    'width': 25,
-	    'copyable': False,
-	    'progressBar': True
+		'datatype': 'int', # we'll be sorting by status weight
+		'name': 'status',
+		'nicename': 'Status',
+		'cellClass': 123, # defined below
+		'cellDelegateClass': 123, # defined below
+		'cellContextMenu': 123, # defined below,
+		'showMenuOnDoubleClick': True,
+		'width': 25,
+		'copyable': False,
+		'progressBar': True
 	}
 	def __init__(self, *args, **kwargs):
 		super(StatusColumn, self).__init__(*args, **kwargs)
@@ -223,31 +226,31 @@ class StatusContextMenu(qshot.gui.menus.ViewContextMenu):
 	def add_items_last(self):
 		self.addSeparator()
 		self.makeAction('Show History',
-		                self.SHOW_HISTORY_FUCK_YEAH)
+				        self.SHOW_HISTORY_FUCK_YEAH)
 		columnName = self.first.columnConfig.nicename
 		self.makeAction('Show History (%s)' % columnName,
-		                self.SHOW_HISTORY_FUCK_YEAH_column)
+				        self.SHOW_HISTORY_FUCK_YEAH_column)
 
 	def add_items(self):
 		self.__debug('')
 		if self.first.columnConfig.code == 'sm_crop':
 			statuses = qshot.config_tasks.get_statuses('sm_crop',
-	                                           self.data['projectname'])
+						                               self.data['projectname'])
 		else:
 			statuses = qshot.config_tasks.get_statuses(self.data['entity_type'],
-			                                           self.data['projectname'])
+						                               self.data['projectname'])
 
 		for status in statuses:
 			icon = status.icon
 			if icon:
 				icon = icon.getQIcon()
 			self.makeAction(status.name,
-			                lambda x, status_code=status.code: self.emit_set_status(status_code),
-			                icon)
+						    lambda x, status_code=status.code: self.emit_set_status(status_code),
+						    icon)
 		self.addSeparator()
 
 		qth.makeAction(self, 'Clear Status',
-		               lambda x: self.emit_set_status(''))
+				       lambda x: self.emit_set_status(''))
 	setup_menu = add_items
 
 	def emit_set_status(self, status_code):
@@ -256,8 +259,8 @@ class StatusContextMenu(qshot.gui.menus.ViewContextMenu):
 		ids = [e.sourcedata['id'] for e in self.selected]
 
 		self.signal_command.emit('save_multiple', {'colname': self.first.columnConfig.code,
-		                                           'ids': ids,
-		                                           'value':status_code})
+				                                   'ids': ids,
+				                                   'value':status_code})
 
 
 StatusColumn._defaults['cellClass'] = StatusCell
@@ -304,108 +307,6 @@ class HideZeroCell(qgrid_data.Cell):
 
 
 # ------------------------------------------------------------------------------
-
-
-
-class SecondsCell(qgrid_data.Cell):
-
-	def setCellData(self):
-		tm = time.time()
-		rowdata = self._rowSourceData
-		self.value = rowdata['seconds']
-		self.value_display = rowdata['seconds']
-		if rowdata['cut_duration']:
-			self.value_sort = '%05d' % rowdata['cut_duration']
-		else:
-			self.value_sort = 'zzzzzz'
-		self._cellTime = time.time()-tm
-
-
-
-
-class FrameNumberCell(IntCell): # downported from 3.0
-	def __init__(self, *args, **kwargs):
-		super(FrameNumberCell, self).__init__(*args, **kwargs)
-
-	def set_data(self):
-		tm = time.time()
-		rowdata = self._rowSourceData
-		self.value = rowdata[self.colName]
-		if self._columnConfig.showTimeCode:
-			fps = rowdata['project']['fps'] or 24
-			from qshot.lib.edl import f2t
-			self.value_display = f2t(self.value, fps)
-		else:
-			super(FrameNumberCell, self).set_data()
-		self._cellTime = time.time()-tm
-
-
-
-class FrameNumberDelegate(qgrid_delegates.BaseDelegate): # downported from 3.0
-	pass
-##	def paint(self, painter, option, index):
-##		super(FrameNumberDelegate, self).paint(painter, option, index)
-
-
-class FrameNumberColumn(qgrid_columns.Column): # downported from 3.0
-	showTimeCode = False
-	_defaults = {
-	    'datatype': 'int',
-	    #'name': 'current_step',
-	    #'nicename': 'Current Step',
-	    'cellClass': FrameNumberCell,
-	    'cellDelegateClass': FrameNumberDelegate, # defined below
-	    #'cellContextMenu': 123, # defined below,
-	    #'showMenuOnDoubleClick': True,
-	    #'width': 25,
-	    #'copyable': False,
-	    #'progressBar': True
-	}
-
-	def _customHeaderActions(self, headerMenu):
-		from qshot.qt import QtGui, Qt, QtCore
-		from qshot.qt.qthelpers import makeAction
-		actionGroup = QtGui.QActionGroup(headerMenu, enabled=True)
-		makeAction(headerMenu, 'Show Frame Numbers',
-		           lambda: self.toggleTimecodeDisplay(headerMenu, False),
-		           actionGroup = actionGroup,
-		           checkable = True,
-		           checked = not self.showTimeCode)
-		makeAction(headerMenu, 'Show Timecode',
-		           lambda: self.toggleTimecodeDisplay(headerMenu, True),
-		           actionGroup = actionGroup,
-		           checkable = True,
-		           checked = self.showTimeCode)
-		headerMenu.addSeparator()
-
-	def toggleTimecodeDisplay(self, headerMenu, state):
-		self.__class__.showTimeCode = state
-		v = headerMenu.parent().parent()
-		v.showPopupMessage('Reload for changes to take effect')
-
-
-
-class PathColumn(qgrid_columns.Column):
-	_defaults = {
-	    'datatype': 'str',
-	    #'name': 'status',
-	    #'nicename': 'Status',
-	    #'cellClass': 123, # defined below
-	    #'cellDelegateClass': 123, # defined below
-	    'cellContextMenu': 123, # defined below,
-	    'showMenuOnDoubleClick': True,
-	    #'width': 25,
-	    'copyable': False,
-	    #'progressBar': True
-	}
-	def __init__(self, *args, **kwargs):
-		super(PathColumn, self).__init__(*args, **kwargs)
-
-	def contextmenu(self):
-		return None
-
-	def save(self):
-		pass
 
 
 class AnimDaysCell(qshot.qgrid.data.Cell):

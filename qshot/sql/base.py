@@ -313,8 +313,8 @@ class Base(object):
 	_get_session = classmethod(_get_session)
 
 	@classmethod
-	def _replace_sessions(cls, caller=''):
-		return sqh.replace_sessions('Base._replace_sessions')
+	def _replace_sessions(cls, caller='', print_=True):
+		return sqh.replace_sessions(caller, print_=print_)
 
 	class _Session(property):
 		def __get__(self, cls, owner):
@@ -623,7 +623,7 @@ class Base(object):
 		return result
 
 	@classmethod
-	def instrumented_attributes(class_):
+	def _instrumented_attributes(class_):
 		svette = {}
 		for k in dir(class_):
 			attr = getattr(class_, k)
@@ -633,20 +633,20 @@ class Base(object):
 
 
 	@classmethod
-	def get_column_info(cls, column=None, detailed=False, print_=False):
+	def _get_column_info(cls, column=None, detailed=False, print_=False):
 		'''
 		Returns dict with various info about each column on the table, or for
 		one specific column. ::
 
-			>>> m.Asset.get_column_info('code')
+			>>> m.Asset._get_column_info('code')
 			{'name': 'code', 'type': 'String'}
 			...
-			>>> m.Asset.get_column_info('shots')
+			>>> m.Asset._get_column_info('shots')
 			{'name': 'shots',
 			'primaryjoin': ['Asset.id', 'x_Shot_Asset.Asset_id'],
 			'type': 'many_to_many'}
 			...
-			>>> m.Asset.get_column_info('shots', detailed=True)
+			>>> m.Asset._get_column_info('shots', detailed=True)
 			{'collection': 'list',
 			'default': None,
 			'many_to_many': True,

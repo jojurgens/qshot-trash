@@ -16,7 +16,7 @@ from qshot import Path
 
 _splashscreen = None
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	try:
 		_splash_pix = QtGui.QPixmap(Path(__file__).parent / 'task_status.png')
 		_splashscreen = QtGui.QSplashScreen(_splash_pix)
@@ -32,17 +32,28 @@ SHOW_TEXT = False
 import MySQLdb
 import MySQLdb.cursors
 
+import qshot
+BETA_3 = qshot.__version__.startswith('3')
+
+import qshot
+if BETA_3:
+	from qshot.qgrid2.controller import Controller
+else:
+	from qshot.qgrid.controller import Controller
+
 import database_config as qsconfig
 import qshot.config as CONFIG
 import qshot.icons2 as qicons2
 import qshot.qt.qtwidgets as qwidgets
 from qshot.lib.edl.timecode import time_pretty
-from qshot.qgrid.controller import Controller
 import qshot.config as CONFIG
 from qshot.qt.window import MainWindow
 import qshot.entities.task.page.task_columns as task_columns
 
-
+DEFAULT_IGNORE = {'elias': {'Shot': ['q501.0', 'q504.0', 'q505.0', 'q666.6', 'q701.0',
+                                     'q901.0', 'q902.0', 'q903.0', 'xAnimatic 1']
+                            }
+                  }
 
 def execute_query(querystring):
 	db = MySQLdb.connect(host = qsconfig.mysql_hostname,
@@ -411,7 +422,8 @@ class StatusWidget(QtGui.QWidget):
 		super(StatusWidget, self).showEvent(event)
 		if not self._built:
 			self.parent().setCursor(Qt.BusyCursor)
-			self.data = shotcount(self._entity_type, self._projectname)
+			ignore = DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
+			self.data = shotcount(self._entity_type, self._projectname, ignore=ignore)
 			#self.setWindowTitle('Task Status - %s %ss' % (self._projectname.capitalize(), self._entity_type))
 			self.setupUi()
 			self._built = True
@@ -455,7 +467,7 @@ class StatusWidget(QtGui.QWidget):
 		                       ('StatusWindget', '%s/%s' % (self._entity_type, self._projectname)))
 
 		if GROUPING:
-			self.grid.setGroupingNEW('step')
+			self.grid.setGroupingNEW('step', caller='StatusWidget')
 			#self.grid.updateView(self.data) #.setGrouping('Task')
 
 		label_hbox = QtGui.QHBoxLayout()
@@ -532,14 +544,14 @@ class StatusWidget(QtGui.QWidget):
 			def __init__(self, name):
 				self.name = name
 				self.code = name
-				self.icon = [qicons2.shotgun.Asset,qicons2.shotgun.Shot][ENTITY_TYPE=='Shot']
+				self.icon = [qicons2.shotgun.Asset, qicons2.shotgun.Shot][ENTITY_TYPE=='Shot']
 				self.checkable = False
 			def __getitem__(self, key):
 				return self.__dict__[key]
 
 		if self._entity_type == 'Shot':
 			seqs = execute_query(('SELECT code FROM Sequence where projectname="%s" '
-			                      'AND retired=0 AND code NOT IN ("q666.0","q667.0","q668.0") '
+			                      'AND retired=0 '
 			                      'ORDER BY code') % self._projectname)
 			seqs = [Bobby(q['code']) for q in seqs]
 		else:
@@ -553,6 +565,13 @@ class StatusWidget(QtGui.QWidget):
 				seqs = [Bobby(q['code']) for q in seqs]
 
 		combo = combo.IconCheckBoxCombo(self, seqs)
+
+		# Temp elias fix 2017
+		# [u'q001.0', u'q002.0', u'q003.0', u'q006.0', u'q007.0', u'q008.0', u'q009.0', u'q010.0', u'q012.0', u'q012.5', u'q013.0', u'q014.0', u'q014.2', u'q014.4', u'q014.6', u'q014.8', u'q015.0', u'q016.0', u'q016.8', u'q021.0', u'q022.0', u'q023.0', u'q024.2', u'q024.4', u'q024.6', u'q024.8', u'q025.0', u'q026.0', u'q027.0', u'q028.0', u'q029.0', u'q029.5', u'q030.0', u'q031.0', u'q032.0', u'q033.0', u'q034.0', u'q036.0', u'q037.0', u'q038.0', u'q039.0', u'q040.0', u'q041.0', u'q042.0', u'q042.5', u'q047.0', u'q048.0', u'q048.2', u'q048.4', u'q050.0', u'q051.0', u'q060.0', u'q061.0', u'q062.0', u'q063.0', u'q064.0', u'q065.0', u'q066.0', u'q067.0', u'q068.0', u'q069.0', u'q070.0', u'q071.0', u'q072.0', u'q073.0', u'q074.0', u'q075.0', u'q076.0', u'q077.0', u'q080.2', u'q080.4', u'q081.0', u'q082.0', u'q083.0', u'q084.0', u'q085.0', u'q086.0', u'q087.0', u'q089.0', u'q090.0', u'q090.5', u'q091.0', u'q091.5', u'q092.0', u'q092.2', u'q092.4', u'q092.6', u'q092.8', u'q094.0', u'q095.0', u'q097.0']
+		ignore = DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
+		if ignore:
+			combo.setValues3(ignore, blockSignals=True, setCheckState=True)
+
 		if ignore_asset_types:
 			self.ignore_types_combo = combo
 		else:
@@ -734,7 +753,7 @@ class StatusWindow(MainWindow):
 	signal_loadShot = QtCore.Signal(list)   # @2qr2-2
 	signal_shotUpdated = QtCore.Signal(dict)# @2qr2-2
 
-	def __init__(self, parent=None, defaultWidth=None, defaultHeight=None):
+	def __init__(self, parent, defaultWidth=None, defaultHeight=None):
 		self._app_id = qshot.__id__[0], qshot.__id__[1]+'-StatusWindow'
 		super(StatusWindow, self).__init__(parent, app_id=self._app_id)
 		self.DICT = self.__dict__
@@ -823,9 +842,12 @@ def main(parent=None, show=False):
 	                      defaultHeight=800)
 	tabs = [['Asset', 'elias', 'Elias Assets'],
 	        ['Shot',  'elias', 'Elias Shots'],
-	        ['Asset', 'odd', 'Odd Assets'],
-	        ['Shot',  'odd', 'Odd Shots'],
-	        ['Shot',  'hakkebakke',  'Hakke Shots', ]]
+	        #['Shot',  'solan3','Solan3 Shots'],
+	        #['Shot',  'knerten4','Knerten4 Shots'],
+	        #['Asset', 'odd', 'Odd Assets'],
+	        #['Shot',  'odd', 'Odd Shots'],
+	        #['Shot',  'hakkebakke',  'Hakke Shots',
+	        ]
 
 	for i, (entity_type, projectname, label) in enumerate(tabs):
 		window.addTab(entity_type, projectname, label)
@@ -848,4 +870,4 @@ if __name__=='__main__':
 	if len(sys.argv)>1:
 		window.tabWidget.setCurrentWidget(window.solanWeekly)
 	window.show()
-	app.exec_()
+	qapp.exec_()

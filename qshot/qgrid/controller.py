@@ -110,7 +110,7 @@ class Controller(QtCore.QObject):
 		         acceptDropXXX = False,
 		         enableDragXXX =  False,
 		         enableGrouping = QCONFIG.VIEW_GROUPING,
-		         grouping_NEW_CONFIG = None,
+		         #grouping2017 = None,# grouping 2017
 		         defaultGrouping = None,
 		         thumbnailRatio = 1,
 
@@ -191,7 +191,7 @@ class Controller(QtCore.QObject):
 			'hasCards':   True,
 			'hasBoxes':   True,
 			'enableGrouping':  enableGrouping,
-			'grouping2016': grouping_NEW_CONFIG,
+			#'grouping2016': grouping_NEW_CONFIG,# grouping 2017
 			'defaultGrouping': defaultGrouping,
 			'sortable':   False,
 			'editable':   None,
@@ -272,7 +272,7 @@ class Controller(QtCore.QObject):
 			self.MODEL.VIEW = self.gridView
 
 ##		# todo: data is set in different ways when doing initial construction and
-##		# updating later, so silly grouping shit has to happen in tow places
+##		# updating later, so silly grouping shit has to happen in two places
 ##		if QCONFIG.VIEW_GROUPING:
 ##			grouping = self.savedSettings.grouping()
 ##			if grouping:
@@ -336,7 +336,7 @@ class Controller(QtCore.QObject):
 			sortConfig = self.getSort(),
 			darkScheme = True, # fix!
 			caller = caller,
-			GROUPING_2015 = self.savedSettings.grouping()
+			GROUPING_2015 = self.savedSettings.grouping() # whats this shit
 		)
 
 		model.DATA_EDITED.connect(lambda *x:
@@ -514,9 +514,6 @@ class Controller(QtCore.QObject):
 
 		self.DATA = self._setupData(data, inject=inject, **DEPRECATE_KWARGS)
 
-##		if data is not self.DATA.sourceData:
-##			print 'WARNING 9856: Controller data mismatch'
-
 		self.__debug('Controller.updateView > self.refreshModel(**%s)'%DEPRECATE_KWARGS)
 		self.refreshModel(caller=caller, **DEPRECATE_KWARGS)
 
@@ -677,24 +674,54 @@ class Controller(QtCore.QObject):
 	def refreshGrouping(self): # 2016-11
 		grouping = self.savedSettings.grouping()
 		if not grouping:
-			grouping = self.MODEL.modelGroupBy
-		if not grouping:
+			if self.MODEL.modelGroupBy:# grouping 2017
+				raise Exception('modelGroupBy')
 			return
 		self.setGroupingNEW(grouping, 'refreshGrouping')
 
 
-	def setGroupingNEW(self, grouping_NEW_CONFIG, caller=''):
-		return compat.setGroupingNEW(self, grouping_NEW_CONFIG, caller)
+	def setGroupingNEW(self, grouping2017, caller=''):# grouping 2017
+		return compat.setGroupingNEW(self, grouping2017, caller)
 
 
 	def __settings(self):pass
 
+<<<<<<< HEAD
 	@property
 	def name(self):
 		name = 'views:'+self._name
 		if self._subtabNameHack:
 			name += '-subtab'
 		return name
+=======
+
+	def _qsettings(self):
+		settings = QtCore.QSettings(*qshot.__id__)
+		settings.beginGroup('views:'+self._name)
+		return settings
+
+
+	def getSavedSettings(self):
+		tm = time.time()
+		if self._name in ('HACK SHIT-Note/HACK SHIT','TaskNotes/bolla'):
+			# delete note page settings to avoid compatibility problems
+			settings = {}
+		else:
+			qsettings = self._qsettings()
+			settings = dict((k, qsettings.value(k)) for k in qsettings.allKeys())
+			if self._name=='HACK SHIT-Note/HACK SHIT' and '2.6.2 hack' not in settings:
+				settings = {}
+		# set defaults if first load
+
+		settings['columnsHidden']   = h.list_unique(settings.get('columnsHidden', []))
+		settings['columnsVisible']  = h.list_unique(settings.get('columnsVisible', []))
+		#if self._name=='elias-Shot/elias'
+
+		settings['columnsWidth']    = settings.get('columnsWidth', {})
+		settings['grouping_NEW_CONFIG'] = settings.get('grouping_NEW_CONFIG')
+		self.__warn('Read settings in %s seconds' % round(time.time()-tm, 3))
+		return settings
+>>>>>>> note3
 
 
 	def settingsApply(self, *x): # not sure if and when this is used
