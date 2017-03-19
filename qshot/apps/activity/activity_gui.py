@@ -48,7 +48,8 @@ class ActivityTab(QtGui.QWidget):
 
 	def _do_load(self, ids):
 		import qshot.api.activity as api_activity
-		reload(api_activity)
+		#reload(api_activity)
+		self.textEdit.setHtml('')
 		html = api_activity.get_html(self.config_page['page_type'], ids[0])
 		self.textEdit.setHtml(html)
 

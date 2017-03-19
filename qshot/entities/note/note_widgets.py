@@ -42,9 +42,10 @@ class _Mixin_EditWidget(object):
 					event.ignore()
 					return
 			elif event.key()==Qt.Key_Backspace:
-				# In Qshot, Control+backspace wil set grid to show only selected rows.
-				# Behavior her should be the expected default: To delete the word to
-				# the left of the cursor. But for now just swallow the event
+				# In Qshot, Control+backspace will set the grid to show only
+				# selected rows. The behavior here should be the expected default:
+				# To delete the word to the left of the cursor. But for now just
+				# swallow the event
 				print 'Control+Backspace'
 				event.ignore()
 				return

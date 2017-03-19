@@ -90,7 +90,8 @@ if 1:
 				sourcedata = rows[0].sourcedata
 			else:
 				sourcedata = rows[0]
-		if self.note_widget and self.note_widget.width() > 10:
+
+		if self.note_widget and self.note_widget.isVisible() and self.note_widget.width() > 10:
 			if sourcedata:
 				self._loadManager.loadNotes(sourcedata)
 			else:

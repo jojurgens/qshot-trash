@@ -39,8 +39,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	__signal = register_logger(_LOGNAME+'.Page.signals').warn
 	__critical = register_logger(_LOGNAME+'.Page').critical
 
-	def build(self):
-		super(Page, self).build()
+	def build(self, subtabNameHack=False):
+		super(Page, self).build(subtabNameHack=subtabNameHack)
 		self.toolBar.sig_note_filters_changed.connect(self.load)
 		"""
 					warnings.warn(repr(err))

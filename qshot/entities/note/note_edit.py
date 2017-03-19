@@ -909,10 +909,10 @@ def _debugWidget(parent, app):
 	lay.setContentsMargins(0,0,0,0)
 	dbw.setFixedHeight(20)
 
-	dbw.button_reload = parent.NoteApp.build_reload_button(dbw)
+	dbw.button_reload = parent.NoteApp.build_reload_button()
 	lay.addWidget(dbw.button_reload)
 	# parent.parent().parent() <qshot.gui.pages._stuff.EntityPage_mainWidget object at 0x0D1D87B0>
-	dbw.button_wing = parent.NoteApp.build_wing_button(dbw)
+	dbw.button_wing = parent.NoteApp.build_wing_button()
 	lay.addWidget(dbw.button_wing)
 
 	#logqtw.FlatHoverButt2(parent, '',

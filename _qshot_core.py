@@ -96,7 +96,7 @@ def connect_to_app(widget, app, mega=None):
 		assert app is mega
 	return app
 # /notebranch -----------------------------------------------------------------------
-	
+
 
 class Application(object):
 	__id__ = None #qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
@@ -516,7 +516,7 @@ class Application(object):
 	def __data(): pass
 	# Not quite sure if these belong here, or should be on QshotApp class
 	# QLoadApp needs ``set_value``
-	
+
 	# notebranch -----------------------------------------------------------------------
 	def set_value(self, entity_type, ids, key, value):
 		"""Set value on given column on one or many rows"""
@@ -539,7 +539,7 @@ class Application(object):
 	def validate(self, *args, **kwargs):
 		"""Data validator. Must be implemented in child class"""
 		return True
-	
+
 	def __settings(): pass
 
 	def saveSettings(self, window=False):
@@ -672,13 +672,13 @@ class Application(object):
 		self
 
 
-	def build_reload_button(self):
+	def build_reload_button(self, parent=None):
 		import qshot.lib.debug
-		return qshot.lib.debug.build_reload_button(self.window)
+		return qshot.lib.debug.build_reload_button(parent or self.window)
 
-	def build_wing_button(self):
+	def build_wing_button(self, parent=None):
 		import qshot.lib.debug
-		return qshot.lib.debug.build_wing_button(self.window)
+		return qshot.lib.debug.build_wing_button(parent or self.window)
 
 # notebranch
 # 3.0 downport
@@ -912,7 +912,7 @@ class Cache(object):
 				if insert_values:
 					api_cache.Tags.insert(**insert_values)
 			return self._things['tags']
-			
+
 
 	def update_and_get_and_stuff(self, what, insert_values=None): # 2.6.5 tags
 		if what=='tags':

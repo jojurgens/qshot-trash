@@ -8,6 +8,10 @@ import _qshot_core
 import qshot.application
 from qshot import Path
 from qshot.qt import QtCore, QtGui
+
+if __name__=='__main__':
+	qapp = QtGui.QApplication([])
+
 import qshot.entities.note.__init__ as _note
 import qshot.entities.note.note_sidepanel as note_sidepanel
 import qshot.entities.note.note_scratch as note_scratch
