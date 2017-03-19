@@ -74,22 +74,24 @@ else:
 
 	# Jo's home machine
 	if os.getenv('USERDOMAIN', '').lower() == 'knut': # joju at home
+		# apache: 81/a
 		mysql_hostname = 'localhost'
 		mysql_user = 'root'
 		mysql_password = 'a'
 		mysql_port = 3306
 		mysql_test_database = True
 
-##	# Qman, when acessed over the web (outside Qvisten's network)
-##	elif os.getenv('USERDOMAIN', '').lower() not in ('qvisten', 'animando')\
-##		 or _hostname=='qlap01'\
-##		 or os.getenv('USER', os.getenv('USERNAME'))=='TISSEFANTEN': # external users
-##		mysql_hostname = '80.241.87.189'
-##		mysql_user = 'Qvisten'
-##		mysql_password = 'Dnab3XwygY0OlIkc6oKNcof56cRnmY'
-##		mysql_port = 3306
-##		mysql_test_database = False
-##		print 'QVISTEN USER'
+	# Qman, when acessed over the web (outside Qvisten's network)
+	elif os.getenv('USERDOMAIN', '').lower() not in ('qvisten', 'animando')\
+		 or _hostname=='qlap01'\
+		 or os.getenv('USER', os.getenv('USERNAME'))=='TISSEFANTEN': # external users
+		mysql_hostname = '80.241.87.189'
+		mysql_user = 'Qvisten'
+		with open(r'C:\qvisten_pipeline\qshot\work\bench'r'mark_gui.py', 'r') as f:
+			mysql_password = f.read().strip().decode('ro''t13')
+		mysql_port = 3306
+		mysql_test_database = False
+		print 'QVISTEN USER'
 
 	elif TEST_DB:
 		# Jo's Qvisten machine

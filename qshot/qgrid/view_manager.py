@@ -376,7 +376,7 @@ class ViewManager(object):
 			return []
 
 		# Disabled for now
-		#highlight = 0
+		highlight = 0
 		if highlight:
 			for it in items:
 				for cell in it.itemData:

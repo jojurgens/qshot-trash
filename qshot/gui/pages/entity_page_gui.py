@@ -139,7 +139,7 @@ class EntityPage_Gui(object):
 
 		config = self.config_page
 		has_activity = False
-		if self.page_type in ('Shot','Sequence'):
+		if self.page_type in ('Shot','Sequence','Task'):
 			has_activity = True
 
 		pg = self.page_layout
@@ -180,10 +180,10 @@ class EntityPage_Gui(object):
 		if config.get('has_notes'):
 			# notebranch
 			notewidget = self._build_note_panel()
-##			if CONFIG2.note_space:
-##				notewidget.setContentsMargins(5,0,5,5) # ltrb
-##			else:
-##				notewidget.setContentsMargins(5,5,5,5) # ltrb
+			if GUI_CONFIG.note_space:
+				notewidget.setContentsMargins(5,0,5,5) # ltrb
+			else:
+				notewidget.setContentsMargins(5,5,5,5) # ltrb
 
 			layout.insertWidget(0, notewidget.headerWidget)
 			notewidget.setContentsMargins(0,0,10,0)
@@ -193,11 +193,12 @@ class EntityPage_Gui(object):
 			notewidget.headerWidget.tearoffButton.clicked.connect(TAB.tearOff)
 
 		if config['has_movie'] and not hasattr(self, 'HACKSHIT_EntityTab'):
-			import qshot.entities.movie.page.movie_widgets as movie_widgets
-			self.movie_view = movie_widgets.MoviePanel()
-			TAB.addTab(self.movie_view,
-			           qicons.apps.quicktime_grey.getQIcon(),
-			           'Movie')
+			if self.page_type != 'Task':
+				import qshot.entities.movie.page.movie_widgets as movie_widgets
+				self.movie_view = movie_widgets.MoviePanel()
+				TAB.addTab(self.movie_view,
+					       qicons.apps.quicktime_grey.getQIcon(),
+					       'Movie')
 
 ##		if self.projectname in ('solan2','hakkebakke')\
 ##		   and self.page_type=='Shot'\
@@ -208,8 +209,6 @@ class EntityPage_Gui(object):
 		if has_activity:
 			SCRATCH.addActivityTab(self, TAB)
 			prefs = self.config_global._saved_settings
-			TAB.setCurrentIndex(1)
-
 
 		if self.projectname =='odd'\
 		   and self.page_type=='Asset'\

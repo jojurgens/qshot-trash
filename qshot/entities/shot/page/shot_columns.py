@@ -14,11 +14,9 @@ import qshot.entities.prettydate as prdate
 import qshot.gui.tagEditor2 as tagEditor
 import qshot.gui.titsEditor as titsEditor
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
-import qshot.gui.columns.editorial_columns as editorial_columns
-import qshot.gui.columns.path_columns as path_columns
 from qshot.qt.color import Color2
 from qshot.configg.gui import look
-import qshot.gui.columns.misc_columns as misc_columns
+import qshot.entities.qgrid_cells as qgrid_cells
 
 DEV = os.getenv('USERNAME', os.getenv('USER')).lower() in ('carl','hugo','jo','joju')
 
@@ -93,10 +91,10 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'columnGroup': 'Editorial'}),
 		    ('seconds',       'Seconds',   'str',      False,   {'hidden': True,
 		                                                         'align': 'right',
-		                                                         'cellClass': editorial_columns.SecondsCell,
+		                                                         'cellClass': qgrid.SecondsCell,
 		                                                         'columnGroup': 'Editorial'}),
-		    ('edit_summary',  'Edit Summary','str',    False,  {'cellClass': editorial_columns.EditSummaryCell,
-		                                                        'cellDelegateClass': editorial_columns.EditSummaryDelegate,
+		    ('edit_summary',  'Edit Summary','str',    False,  {'cellClass': qgrid.EditSummaryCell,
+		                                                        'cellDelegateClass': qgrid.EditSummaryDelegate,
 		                                                        'hidden': not K4,
 		                                                        'columnGroup': 'Editorial'}),
 
@@ -106,10 +104,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('cut_out',       '',           'int',     True,    {'hidden': not _MAYA,
 		                                                         'cellClass': qgrid.IntCell,
 		                                                         'columnGroup': 'Editorial'}),
-		    editorial_columns.TimeCodeColumn('cut_in_tc',   editable=False,
-		                                     columnGroup='Editorial', hidden=not _MAYA),
-		    editorial_columns.TimeCodeColumn('cut_out_tc',  editable=False,
-		                                     columnGroup='Editorial', hidden=not _MAYA),
+		    qgrid.TimeCodeColumn('cut_in_tc',   editable=False, columnGroup='Editorial', hidden=not _MAYA),
+		    qgrid.TimeCodeColumn('cut_out_tc',  editable=False, columnGroup='Editorial', hidden=not _MAYA),
 
 		    ('edit_in',       '',           'int',     True,    {'hidden': not _MAYA,
 		                                                         'cellClass': qgrid.IntCell,
@@ -117,10 +113,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('edit_out',      '',           'int',     True,    {'hidden': not _MAYA,
 		                                                         'cellClass': qgrid.IntCell,
 		                                                         'columnGroup': 'Editorial'}),
-		    editorial_columns.TimeCodeColumn('edit_in_tc',  editable=False,
-		                                     columnGroup='Editorial', hidden=not _MAYA),
-		    editorial_columns.TimeCodeColumn('edit_out_tc', editable=False,
-		                                     columnGroup='Editorial', hidden=not _MAYA),
+		    qgrid.TimeCodeColumn('edit_in_tc',  editable=False, columnGroup='Editorial', hidden=not _MAYA),
+		    qgrid.TimeCodeColumn('edit_out_tc', editable=False, columnGroup='Editorial', hidden=not _MAYA),
 
 		    ('play_in',       'Play In',   'int',      True,    {'align': 'right',
 		                                                         'cellClass': qgrid.HideZeroCell,
@@ -141,7 +135,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('splitscreen',   '',              'str',  True,    {'hidden': True,
 		                                                         'private': not SOLAN2,
 		                                                         'columnGroup': 'Editorial'}),
-		    path_columns.PathColumn('audio', columnGroup='Editorial', hidden=True),
+		    qgrid.PathColumn('audio', columnGroup='Editorial', hidden=True),
 ##		    ('audio',         '',         'str',       True,    {'wordwrap': 1,
 ##		                                                         'hidden':True,
 ##		                                                         'showTooltip': True,
@@ -154,7 +148,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'width':50,
 		                                                         'showTooltip': True}),
 		    ('time_of_day',    'Time of Day','str',    True   , {'hidden': not SM and projectname not in ('elias','dbconfig'),
-		                                                         'cellDelegateClass': misc_columns.TimeOfDayDelegate,
+		                                                         'cellDelegateClass': qgrid_cells.TimeOfDayDelegate,
 		                                                         'wordwrap':  False,
 		                                                         'multiEdit': True}),
 		    version_columns.VersionColumn('version_latest',
@@ -377,7 +371,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		for char in CONFIG.SOLAN3_PUPPET_COUNT:
 			self._columns_config.append([char, char, 'bool', False,
 			                             {'columnGroup': 'Puppets',
-			                              'cellDelegateClass': misc_columns.AssetCheckBoxDelegate,
+			                              'cellDelegateClass': qgrid_cells.AssetCheckBoxDelegate,
 			                              'width': 30}])
 		S12H = projectname in ('solan','solan2','hakkebakke')
 		for code in (

@@ -11,7 +11,6 @@ from qshot.qt.color import Color2
 import qshot.configg.layers as cnf_layers
 import qshot.qgrid.columns
 import qshot.gui.tagEditor2 as tagEditor
-import qshot.gui.columns.editorial_columns as editorial_columns
 from qshot import Path
 
 import qshot.loggers
@@ -98,8 +97,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 
 		    ('source_in',       '',              'int',     True,    {'cellClass': qgrid.IntCell, 'columnGroup': 'Editorial'}),
 		    ('source_out',      '',              'int',     True,    {'cellClass': qgrid.IntCell, 'columnGroup': 'Editorial'}),
-		    editorial_columns.TimeCodeColumn('source_in_tc',  editable=False, hidden=True, columnGroup = 'Editorial'),
-		    editorial_columns.TimeCodeColumn('source_out_tc', editable=False, hidden=True, columnGroup = 'Editorial'),
+		    qgrid.TimeCodeColumn('source_in_tc',  editable=False, hidden=True, columnGroup = 'Editorial'),
+		    qgrid.TimeCodeColumn('source_out_tc', editable=False, hidden=True, columnGroup = 'Editorial'),
 
 
 		    ('length',          '',                'int',    False,    {'hidden': True,

@@ -1600,6 +1600,20 @@ class Retired(_b.EntityBase, DeclarativeBase):
 
 class Activity(_b.EntityBase, DeclarativeBase):
 	__tablename__ = 'activity'
+	"""
+	ALTER TABLE `qshot4`.`activity` ADD INDEX `activity.project_id` (`project_id`);
+	ALTER TABLE `qshot4`.`activity` ADD INDEX `activity.shot_id` (`shot_id`);
+	ALTER TABLE `qshot4`.`activity` ADD INDEX `activity.sequence_id` (`sequence_id`);
+	/*
+	ALTER TABLE `qshot4`.`activity` ADD INDEX `activity.created_by_id` (`created_by_id`);
+	ALTER TABLE `qshot4`.`activity` ADD INDEX `activity.version_id` (`version_id`);
+	ALTER TABLE `qshot4`.`activity` ADD INDEX `activity.task_id` (`task_id`);
+	ALTER TABLE `qshot4`.`activity` ADD INDEX `activity.gallery_id` (`gallery_id`);
+	ALTER TABLE `qshot4`.`activity` ADD INDEX `activity.asset_id` (`asset_id`);
+	ALTER TABLE `qshot4`.`activity` ADD INDEX `activity.take_id` (`take_id`);
+	ALTER TABLE `qshot4`.`activity` ADD INDEX `activity.user_id` (`user_id`);
+	*/
+	"""
 	_thumbnail  = sq.Column(sq.String(2048), default='', info={'no_events': True})
 	code        = sq.Column(sq.String(2048), default='', info={'no_events': True})
 	name        = sq.Column(sq.String(2048), default='', info={'no_events': True})
