@@ -47,3 +47,70 @@ def loadSiblings(widget, entities):
 	sidebar.customSearch.checkBox.setChecked(True)
 	sidebar.accordion_widget.setEnabled(False)
 	sidebar._emit_filters_changed()
+
+
+import qshot.config_tasks as cnf_tasks
+def scratch_getSidebarFilters(self, filters):
+	guiValues = {}
+
+	#filters['conditions'] = {'operator':'all', 'conditions': []}
+	clauses = filters['conditions']['conditions']
+	filters['project'] = self.config_page['project']
+	#if not any([x[0]=='project_id' for x in clauses]):
+	clauses.append(['project_id','is', self.config_page['project']['id']])
+
+	guiValues['step'] = [x.text().lower()
+                        for x in self.boxes['step'].listWidget.selectedItems()]
+	# needs to be lowercased; shown capitalized in gui
+	if guiValues['step'] :
+		clauses.append(['step','is', guiValues['step'] ])
+
+	# todo 3.0: Should get filters automatically when adding new boxes, not have
+	# to add it manually here. At least for standard boxes, or just make sure
+	# that all boxes have the same way of gettting filters
+	if 'tags' in self.boxes:
+		tags = self.boxes['tags'].listWidget.selectedItems()
+		tags = [x.text() for x in tags]
+		guiValues['tags'] = tags
+		if tags:
+			clauses.append(['tagstr', 'is', tags])
+
+	if 'layer' in self.boxes:
+		guiValues['layer'] = [x.text() \
+	                        for x in self.boxes['layer'].listWidget.selectedItems()]
+		if guiValues['layer']:
+			clauses.append(['layer','is', guiValues['layer']])
+
+	if 'status' in self.boxes:
+		statuses = [cnf_tasks.STATUSES.get(x.text()).code \
+	                for x in self.boxes['status'].listWidget.selectedItems()]
+		#23796 OMT OMIT
+		for i, st in enumerate(statuses):
+			if st == 'Omit':
+				statuses[i] = 'omt'
+		if statuses:
+			guiValues['status'] = statuses
+			clauses.append(['status','is', statuses])
+		elif not statuses and hasattr(self.boxes['status'], 'hidePurgedCheckbox')\
+	       and self.boxes['status'].hidePurgedCheckbox.isChecked():
+			guiValues['status'] = 'NOT PURGED'
+			clauses.append(['status','is_not', ['purge','purged']])
+
+	# dates
+	dates = self.boxes['dates'].get_filters()
+	if dates:
+		clauses.append(dates)
+
+	# filetypes
+	guiValues['filetypes'] = self.boxes['filetypes'].get_filters()
+	if guiValues['filetypes']:
+		clauses.append(guiValues['filetypes'])
+
+	if 'errors' in self.boxes:
+		guiValues['errors'] = self.boxes['errors'].get_filters()
+		if guiValues['errors'] :
+			clauses.append(guiValues['errors'])
+
+	if not filters['conditions']['conditions']:
+		filters.pop('conditions')
+	return filters

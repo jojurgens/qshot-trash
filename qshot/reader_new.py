@@ -186,23 +186,20 @@ def add_master_version_to_shot(entities, step,
 	return versions
 
 
-def READ_find_versions(project=None, sequences=None, linked=None, text_search='',
-                       layer = '', status='',  step='', conditions=None,
-                       query_name='', uid=None):
-	if uid:
-		raise Exception('uid')
-	if linked:
-		raise Exception('linked')
+#def READ_find_versions(project=None, sequences=None, linked=None, text_search='',
+#                       layer = '', status='',  step='', conditions=None,
+#                       query_name='', uid=None):
+def READ_find_versions(filters, query_name='q::READ_find_versions'):
 
 	import qshot.entities.version.summary as summary
 
 	tm = time.time()
 	versions = api.find('Version',
-		                conditions = conditions,
-		                project = project,
+		                conditions = filters['conditions'],
+		                project = filters['project'],
 		                #linked = linked,
-		                query_name = 'q::READ_find_versions',
-		                text_search = text_search)
+		                query_name = query_name,
+		                text_search = filters.get('text_search'))
 	#versions.execute(True)
 	#tm_new = round(time.time()-tm, 3)
 
@@ -225,10 +222,8 @@ def READ_find_versions(project=None, sequences=None, linked=None, text_search=''
 										    shots_on_versions.get(v['shot_id']))
 					v.shot['entity_type'] = 'Shot'
 				else:
-					v.set_relationship_attr('shot',
-										    shots_on_versions.get(v['shot_id']),
-										    inject_hack_shit = True)
-					v.shot['entity_type'] = 'Shot'
+					v['shot'] = shots_on_versions.get(v['shot_id'])
+					v['shot']['entity_type'] = 'Shot'
 
 		else:
 			for v in versions:
