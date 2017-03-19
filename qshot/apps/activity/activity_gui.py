@@ -9,6 +9,7 @@ class ActivityTab(QtGui.QWidget):
 		self.APP = app
 		lay = QtGui.QVBoxLayout(self)
 		self.textEdit = QtWebKit.QWebView(self)
+		self._threads = []
 		self.DICT = self.__dict__
 		#self.textEdit.setAcceptRichText(True)
 		#self.textEdit.setStyleSheet('font: 9pt "courier";')
@@ -35,26 +36,50 @@ class ActivityTab(QtGui.QWidget):
 			return False
 		return super(ActivityTab, self).isVisible()
 
-	def load(self, view, rows):
+	def load(self, rows):
 		if not self.isVisible():
 			return
 		#print page, widget, view, rows
-		if not rows:
-			self.clear()
-			return
-		ids = [x.sourcedata['id'] for x in rows]
+		self.clear()
+		entity_type = self.config_page['page_type']
+		thread = ActivityLoadThread(self, self.config_page['page_type'],
+				                    [x.sourcedata for x in rows])
+		self._threads.append(thread)
+		thread.result.connect(self._do_load)
+		thread.start()
 
-		self._do_load(ids)
+		#if not rows:
+		#	self.clear()
+		#	return
+		###try:
+		##	ids = [x.sourcedata['id'] for x in rows]
+		##except:
+		##	ids = [x['id'] for x in rows]
+        ##
+		##self._do_load(ids)
 
-	def _do_load(self, ids):
-		import qshot.api.activity as api_activity
-		reload(api_activity)
-		html = api_activity.get_html(self.config_page['page_type'], ids[0])
+	def _do_load(self, thread, html):
+		#reload(api_activity)
+		self.textEdit.setHtml('')
 		self.textEdit.setHtml(html)
-
+		thread.deleteLater()
 
 	def clear(self):
 		self.textEdit.setHtml('')
+
+
+class ActivityLoadThread(QtCore.QThread):
+	result = QtCore.Signal(object, unicode)
+
+	def __init__(self, parent, entity_type, entities):
+		super(ActivityLoadThread, self).__init__(parent)
+		self.entity_type = entity_type
+		self.entities = entities
+
+	def run(self):
+		import qshot.api.activity as api_activity
+		html = api_activity.get_html(self.entity_type, self.entities)
+		self.result.emit(self, html)
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
