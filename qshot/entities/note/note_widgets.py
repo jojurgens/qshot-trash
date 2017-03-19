@@ -32,27 +32,31 @@ class _Mixin_EditWidget(object):
 			self.setStyleSheet('border: 1px solid transparent')
 
 	def keyPressEvent(self, event):
-		if event.type() == QtCore.QEvent.KeyPress:
-			if event.key() == Qt.Key_Enter:
-				print('AutoSizeTextEdit.enterKeyPressed.emit()')
+		if event.modifiers() & Qt.ControlModifier:
+			print 'ControlModifier'
+			if event.key()==Qt.Key_V:
+				print 'Control+V'
+				image = QtGui.QApplication.clipboard().image()
+				if image.width() > 0:
+					self.pasteImage.emit()
+					event.ignore()
+					return
+			elif event.key()==Qt.Key_Backspace:
+				# In Qshot, Control+backspace wil set grid to show only selected rows.
+				# Behavior her should be the expected default: To delete the word to
+				# the left of the cursor. But for now just swallow the event
+				print 'Control+Backspace'
+				event.ignore()
+				return
+			elif event.key() in (Qt.Key_Enter, Qt.Key_Return):
+				print 'Control+Enter/Return'
+				event.ignore()
 				self.enterKeyPressed.emit()
 				return
-			elif (event.key() == Qt.Key_Return \
-		       and QtGui.QApplication.keyboardModifiers() == Qt.ControlModifier):
-				print('AutoSizeTextEdit.enterKeyPressed.emit()')
-				self.enterKeyPressed.emit()
-				return
-		super(self.__class__, self).keyPressEvent(event)
 
-		"""try:
-			super(AutoSizeTextEdit, self).keyPressEvent(event)
-		except TypeError as err:
-			warnings.warn('AutoSizeTextEdit: %s' % repr(err))
-			if self._stupid_lambda_error is False:
-				self.log.error('AutoSizeTextEdit: %s' % repr(err))
-				print ('AutoSizeTextEdit: %s' % repr(err))
-				self._stupid_lambda_error = True
-		"""
+		return super(self.__class__, self).keyPressEvent(event)
+
+
 
 class NoteSubjectLineEdit(QtGui.QLineEdit, _Mixin_EditWidget):
 	enterKeyPressed = QtCore.Signal()
@@ -121,22 +125,10 @@ class NoteSubjectLineEdit(QtGui.QLineEdit, _Mixin_EditWidget):
 			self._noteLengthWarning.hide()
 			self._noteLengthWarning.deleteLater()
 
-	def keyPressEvent(self, event):
-		##if event.key() == Qt.Key_Control:
-		##	event
-		##if event.modifiers() & Qt.ControlModifier:
-		##	event
-		if event.modifiers() & Qt.ControlModifier and event.key()==Qt.Key_V:
-			image = QtGui.QApplication.clipboard().image()
-			if image.width() > 0:
-				self.pasteImage.emit()
-				event.ignore()
-				return
-		return super(NoteSubjectLineEdit, self).keyPressEvent(event)
 
 
-
-class AutoSizeTextEdit(auto_resizing_text_edit.AutoResizingTextEdit, _Mixin_EditWidget):
+class AutoSizeTextEdit(auto_resizing_text_edit.AutoResizingTextEdit,
+                       _Mixin_EditWidget):
 	resized = QtCore.pyqtSignal(int, int)
 	enterKeyPressed = QtCore.Signal()
 	pasteImage = QtCore.Signal()
@@ -189,39 +181,6 @@ class AutoSizeTextEdit(auto_resizing_text_edit.AutoResizingTextEdit, _Mixin_Edit
 		if self._placeholderText and not self.toPlainText():
 			self.setPlaceholderText(self._placeholderText)
 		super(AutoSizeTextEdit, self).focusOutEvent(event)
-
-	def keyPressEvent(self, event):
-		##if event.key() == Qt.Key_Control:
-		##	event
-		##if event.modifiers() & Qt.ControlModifier:
-		##	event
-		if event.key()==Qt.Key_Backspace:
-			print 'BACKSPACE'
-		if event.modifiers() & Qt.ControlModifier:
-			print 'ControlModifier'
-			if event.key()==Qt.Key_V:
-				image = QtGui.QApplication.clipboard().image()
-				if image.width() > 0:
-					self.pasteImage.emit()
-					event.ignore()
-					return
-			elif event.key()==Qt.Key_Backspace:
-				# In Qshot, Control+backspace wil set grid to show only selected rows.
-				# Behavior her should be the expected default: To delete the word to
-				# the left of the cursor. But for now just swallow the event
-				event.ignore()
-				return
-
-		return super(AutoSizeTextEdit, self).keyPressEvent(event)
-
-
-
-
-##    def eventFilter(self, object, event):
-##        """
-##        Look for Control+V key press events
-##        """
-##        if event.type() == event.KeyPress:
 
 
 class ButtonMenu(QtGui.QMenu):
