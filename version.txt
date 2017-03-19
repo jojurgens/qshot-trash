@@ -1,5 +1,5 @@
-2.6.6
-2.6.6-beta1
+2.7-beta1
+2.7-beta1
 doc:2.6
 released:2016-11-07
 
@@ -78,11 +78,11 @@ released:2016-11-07
 * gui header: Deprecate SOLAN_KNUTSEN_HEADERCOLOR, setup_fullscreen_button()
 * grid inject - if not highlight: self.model().layoutChanged.emit()
 * Solan 3 task steps
-* command_delegator: Takes `tm` argument for printing; 
+* command_delegator: Takes `tm` argument for printing;
                      optional `highlight`=false when injecting
 * Note email - lazy init userlist for completer
 * api UserCache query takes extra_columns argument (email etc)
-* Knarken 
+* Knarken
   ShotData filter box (hack)
   take page: filter by sequence id
 * Enabled Paste Set on Solan ShotForm
@@ -100,7 +100,7 @@ released:2016-11-07
 3.0-beta18
 ------------------------------
 
-* Tripletex: 
+* Tripletex:
   New tripletex_import3.py
   Update IPython script for new TruckerTexer
   Bruker verdiene i sec_per_day
@@ -108,7 +108,7 @@ released:2016-11-07
   Added _get_shots()
   Moved/renamed _add_batch_entry()
   Renamed total_hours to total_task_hours/total_user_hours
-  Added apps.schedule.tools - Shitty export csv/excel of seq tasks, 
+  Added apps.schedule.tools - Shitty export csv/excel of seq tasks,
                               added shot_tasks/asset_tasks() methods
     Tripletex dump CSV, TaskList.shot_tasks(), asset_tasks()
   days_adjust, cleaning
@@ -116,14 +116,14 @@ released:2016-11-07
   anim bid days/sec per day
 
 
-QLoad beta 4 
+QLoad beta 4
   Fixing register db
   tooltip setter (ProjectFile thumbnail tooltip)
   Show warning when pub file is newer
   lib.is_loaded_in_hostapp(), is_referenced_in_hostapp(), reference_is_loaded()
     takes whole ProjectFile entity, checks both dev and pub. Moved to lib.py
   Moved load methods to load.py
-  added paths.py - moved get_projectfiles2(), get_default_paths(), 
+  added paths.py - moved get_projectfiles2(), get_default_paths(),
                    get_default_paths(), size_pretty(), setExplorerWidgetPath()
 
   Reference commands (load/unload/remove)
