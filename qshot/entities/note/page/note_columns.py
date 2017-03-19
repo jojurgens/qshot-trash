@@ -26,7 +26,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('type',            '',             'str',    False,    {'cellClass': note_cell.NoteIconCell}),
 		    ('project_entity',  'Project/Entity','str',   False,    {'cellClass': note_cell.ProjectEntityCell}),
 		    ('summary',         'Summary',      'str',    False,    {'cellClass': note_cell.NoteSummaryCell,
-		                                                             ##'gridColors': {
+		                                                             ##'customGridColors': {
 		                                                             ##    'id': 398938398,
 		                                                             ##    'gridLines':   Color2([45,45,45]),
 		                                                             ##    'rowDark':     Color2([57,57,57]),

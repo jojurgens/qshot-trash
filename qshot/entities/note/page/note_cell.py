@@ -285,21 +285,21 @@ class NoteRowDelegate(qgrid_entities.IconTextDelegate):
 			# default colors
 			if index.row()%2==0:
 				# dark/light are wrong!
-				backgroundColor = self.cachedColors('rowDarkRefactor')  # 57
-				backgroundColor = self.cachedColors('note:rowLight')  # 57
-				return fontColor, QtGui.QBrush(QColor(70,70,70))
+				backgroundColor = self.cachedColors('brush_rowLight')  # 57
+				#backgroundColor = self.cachedColors('note:rowLight')  # 57
+				return fontColor, backgroundColor
 				self.__colorWhere = 9
 			else:
-				backgroundColor = self.cachedColors('rowLightRefactor')  # 65
-				backgroundColor = self.cachedColors('note:rowDark')  # 65
-				return fontColor, QtGui.QBrush(QColor(65,65,65))
+				backgroundColor = self.cachedColors('brush_rowDark')  # 65
+				#backgroundColor = self.cachedColors('note:rowDark')  # 65
+				return fontColor, backgroundColor
 				self.__colorWhere = 10
 
 		return fontColor, backgroundColor.qbrush
 
 	def cachedColors(self, color=''):
-		gridColors = config_gui.look['colors']['grid']
-		if not hasattr(self, '_cachedColors'):
+		gridColors = config_gui.look['colors']['grid_note']
+		if not hasattr(self, '_cach2edColors'):
 			self._cachedColors = {
 			    'rowSelected':     Color2(gridColors['rowSelected']),
 			    'rowHover':        Color2(gridColors['rowHover']),
@@ -307,11 +307,20 @@ class NoteRowDelegate(qgrid_entities.IconTextDelegate):
 			    'font_QColor':     Color2(gridColors['text']).qcolor,
 			    'textDimmed':      QtGui.QColor(175,175,175),
 
-			    'rowLightRefactor': Color2(gridColors['rowLight']),
-			    'rowDarkRefactor':  Color2(gridColors['rowDark']),
+			    'rowLight': Color2(gridColors['rowLight']),
+			    'rowDark':  Color2(gridColors['rowDark']),
+
+			    'brush_rowLight': QtGui.QBrush(QtGui.QColor(*gridColors['rowLight'])),
+			    'brush_rowDark':  QtGui.QBrush(QtGui.QColor(*gridColors['rowDark'])),
 
 			    'note:rowLight': Color2(gridColors['rowLight']),
 			    'note:rowDark':  Color2(gridColors['rowDark']),
+
+			    'rowLightRefactor': Color2(gridColors['rowLight']),
+			    'rowDarkRefactor':  Color2(gridColors['rowDark']),
+
+			    #'note:rowLight': Color2(gridColors['rowLight']),
+			    #'note:rowDark':  Color2(gridColors['rowDark']),
 
 			    'gridLines':        Color2(gridColors['gridLines']),
 			    'textDimmed':       QtGui.QColor(175,175,175),

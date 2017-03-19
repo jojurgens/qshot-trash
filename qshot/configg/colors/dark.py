@@ -181,6 +181,22 @@ look = sdict(**{
 	        'hoverCells':  (62,76,52)
 	    },
 
+        'grid_note': {
+            'gridLines':   (50,50,50),
+	        'rowDark':     (57,57,57),
+	        'rowLight':    (53,53,53),
+	        'rowSelected': (57, 81, 114),
+	        #'rowSelectedBlue': (57,102,157),
+	        #'rowSelected': (255,1,255),
+	        #'rowSelectedBlue': (1,255,255),
+	        'rowHover':    (36,50,87),
+	        #'rowHoverLight':    (136,1,1),
+	        #'rowHoverDark':    (1,1,187),
+	        'hoverCells':  (62,76,52),
+	        'text':  (220,220,220),
+
+	    },
+
         'accordion':{
             'show_border': NOISY,
             'border_color': 11,# w:200
