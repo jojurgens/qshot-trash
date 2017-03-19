@@ -16,6 +16,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 	def _config(self, junior=False):
 		visible = not junior
+		from qshot.qt.color import Color2
 		config = [
 		    (' ',               '',             'str',    False,    {'private':True}),
 			('id',              '',             'id',     False,    {}),
@@ -25,6 +26,16 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('type',            '',             'str',    False,    {'cellClass': note_cell.NoteIconCell}),
 		    ('project_entity',  'Project/Entity','str',   False,    {'cellClass': note_cell.ProjectEntityCell}),
 		    ('summary',         'Summary',      'str',    False,    {'cellClass': note_cell.NoteSummaryCell,
+		                                                             ##'gridColors': {
+		                                                             ##    'id': 398938398,
+		                                                             ##    'gridLines':   Color2([45,45,45]),
+		                                                             ##    'rowDark':     Color2([57,57,57]),
+		                                                             ##    'rowLight':    Color2([53,53,53]),
+		                                                             ##    #'rowSelected': Color2([255,1,255]),
+		                                                             ##    #'rowSelectedBlue': Color2([1,255,255]),
+		                                                             ##    'rowHover':    Color2([36,50,87]),
+		                                                             ##    'hoverCells':  Color2([62,76,52])
+		                                                             ##},
 		                                                             'cellDelegateClass': note_cell.NoteSummaryDelegate}),
 		    ('author_date',     'Auth/Date',    'str',    False,    {'html': True,
 		                                                             'cellClass': note_cell.AuthorDateSummary}),

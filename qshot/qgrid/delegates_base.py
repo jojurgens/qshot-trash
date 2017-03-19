@@ -627,6 +627,9 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 					'rowHover':        color.hsvChange(0, 15, -10)
 				})
 
+		elif 'customGridColors' in data._columnConfig:
+			if data._columnConfig['customGridColors']['id'] not in self._CACHED_COLORS:
+				self._CACHED_COLORS.update(data._columnConfig['customGridColors'])
 
 		if columnCode in ('xsheet_created','audio_created')\
 		   and data.value and data.value > dt.date(2015, 3, 1):
