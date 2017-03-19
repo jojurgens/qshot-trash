@@ -407,6 +407,10 @@ def shotdata_get_filters(self, caller):
 			TAGS_2016 = self._getTAGS_clearableComboFilters(self.TAGS_2016)
 			if TAGS_2016:
 				entries.append(TAGS_2016)
+			if hasattr(self, 'TAGS_2016_vfx'):
+				TAGS_2016_vfx = self._getTAGS_clearableComboFilters(self.TAGS_2016_vfx)
+				if TAGS_2016_vfx:
+					entries.append(TAGS_2016_vfx)
 		elif qth.getComboValue(self.f_tagstr):
 				entries.append(['tagstr', 'contains', qth.getComboValue(self.f_tagstr)])
 

@@ -668,39 +668,7 @@ class Box_SmShotData(Box_FilterRows):
 
 
 	def _build_tags_field(self, api_cache, project_id):
-		import qshot.api.cache as api_cache
-		tags = api_cache.Tags.get('Shot', self._project_id)
-		if CONFIG.CHECKABLE_TAGCOMBO:
-			tags = [{'code': t, 'id': t} for t in tags]
-			self.TAGS_2016 = self._buildComboWidget('tagstr', 'Tags', ['is','is_not'],
-			                                        tags, checkable=True)
-			icon = QtGui.QPushButton(self)
-			icon.setFlat(True)
-			icon.setIcon(qicons2.qshot.Tag.getQIcon())
-			icon.setMaximumWidth(16)
-			self._noLeaks.append(icon)
-			self.TAGS_2016.mainLayout.insertWidget(0, icon)
-			self.TAGS_2016.label.setFixedSize(50,15)
-
-			APP = qshot._get_app_from_parent(self.parent()) # 2.6.5 tags
-			if APP:
-				APP.register_widget('Shot', project_id,
-					                'tagCombo', self.TAGS_2016)
-		else:
-			self.f_tagstr = self._build_comboBox(tags)
-			row = self._add_label_widget_pair('Tags', self.f_tagstr, True)
-			icon = QtGui.QPushButton('')
-			icon.setFlat(True)
-			icon.setIcon(qicons2.qshot.Tag.getQIcon())
-			icon.setMaximumWidth(16)
-			row.layout().insertWidget(0, icon)
-			row.label.setMinimumWidth(50)
-			row.label.setMaximumWidth(50)
-
-			APP = qshot._get_app_from_parent(self.parent())
-			if APP:
-				APP.register_widget('Shot', project_id,
-					                'tagCombo', row.widget)
+		tagFiltersHack(self, api_cache, project_id)
 
 	@qshot.catch_errors
 	def save_settings(self):
@@ -944,7 +912,79 @@ class DateEdit(QtGui.QDateEdit):
 		self._isEnabled = state
 
 
+def tagFiltersHack(self, api_cache, project_id):
+	import qshot.api.cache as api_cache
+	tags = api_cache.Tags.get('Shot', self._project_id)
+	if CONFIG.CHECKABLE_TAGCOMBO:
+		if not self._projectname=='solan3':
+			# Alvaro's vfx request
+			tagstrings = [{'code': t, 'id': t} for t in tags]
+			self.TAGS_2016 = self._buildComboWidget('tagstr', 'Tags', ['is','is_not'],
+		                                            tagstrings, checkable=True)
+			icon = QtGui.QPushButton(self)
+			icon.setFlat(True)
+			icon.setIcon(qicons2.qshot.Tag.getQIcon())
+			icon.setMaximumWidth(16)
+			self._noLeaks.append(icon)
+			self.TAGS_2016.mainLayout.insertWidget(0, icon)
+			self.TAGS_2016.label.setFixedSize(50,15)
 
+			APP = qshot._get_app_from_parent(self.parent())
+			if APP:
+				APP.register_widget('Shot', project_id,
+			                        'tagCombo', self.TAGS_2016)
+		else:
+			# Alvaro's vfx request
+			tagstrings = [{'code': t, 'id': t} for t in tags if not t.lower().startswith('vfx')]
+			self.TAGS_2016 = self._buildComboWidget('tagstr', 'Tags', ['is','is_not'],
+		                                            tagstrings, checkable=True)
+			icon = QtGui.QPushButton(self)
+			icon.setFlat(True)
+			icon.setIcon(qicons2.qshot.Tag.getQIcon())
+			icon.setMaximumWidth(16)
+			self._noLeaks.append(icon)
+			self.TAGS_2016.mainLayout.insertWidget(0, icon)
+			self.TAGS_2016.label.setFixedSize(50,15)
+
+			APP = qshot._get_app_from_parent(self.parent())
+			if APP:
+				APP.register_widget('Shot', project_id,
+			                        'tagCombo', self.TAGS_2016)
+
+
+			vfx_tags = [{'code': t, 'id': t} for t in tags if t.lower().startswith('vfx')]
+			self.TAGS_2016_vfx = self._buildComboWidget('tagstr', 'Tags', ['is','is_not'],
+		                                                vfx_tags, checkable=True)
+			icon = QtGui.QPushButton(self)
+			icon.setFlat(True)
+			icon.setIcon(qicons2.qshot.Tag.getQIcon())
+			icon.setMaximumWidth(16)
+			self._noLeaks.append(icon)
+			self.TAGS_2016_vfx.mainLayout.insertWidget(0, icon)
+			self.TAGS_2016_vfx.label.setFixedSize(50,15)
+			self.TAGS_2016_vfx.label.setText('Vfx ')
+
+			APP = qshot._get_app_from_parent(self.parent())
+			if APP:
+				APP.register_widget('Shot', project_id,
+			                        'tagCombo_vfx', self.TAGS_2016_vfx)
+
+
+	else:
+		self.f_tagstr = self._build_comboBox(tags)
+		row = self._add_label_widget_pair('Tags', self.f_tagstr, True)
+		icon = QtGui.QPushButton('')
+		icon.setFlat(True)
+		icon.setIcon(qicons2.qshot.Tag.getQIcon())
+		icon.setMaximumWidth(16)
+		row.layout().insertWidget(0, icon)
+		row.label.setMinimumWidth(50)
+		row.label.setMaximumWidth(50)
+
+		APP = qshot._get_app_from_parent(self.parent())
+		if APP:
+			APP.register_widget('Shot', project_id,
+		                        'tagCombo', row.widget)
 
 if __name__ == '__main__':
 	print sorted([x for x in globals().copy()\
