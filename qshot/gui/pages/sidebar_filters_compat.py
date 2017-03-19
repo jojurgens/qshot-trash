@@ -33,6 +33,12 @@ def Box_SmShotData__getCondition(self, caller):
 	if TAGS_2016:
 		entries.append(TAGS_2016)
 
+	if hasattr(self, 'TAGS_2016_vfx'):
+		# Alvaro's vfx tag filters
+		TAGS_2016_vfx = _getTAGS_clearableComboFilters(self, self.TAGS_2016_vfx)
+		if TAGS_2016_vfx:
+			entries.append(TAGS_2016_vfx)
+
 	if entries:
 		filters = {
 	        'operator': 'all',

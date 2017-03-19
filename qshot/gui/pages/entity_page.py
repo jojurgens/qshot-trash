@@ -327,12 +327,12 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		layout.setContentsMargins(0,0,0,0)
 		pg._layout_right.setContentsMargins(5,0,0,0) # ltrb
 
-		from qshot.gui.pages.entity_tabs import TearOffableTabWidget
-		TAB = TearOffableTabWidget(self.widget,
-		                           self.objectName()+'/rightSidebar',
-		                           paintTearoffButton=False)
+		TAB = SidebarRightTabs(self.widget,
+		                       self.objectName()+'/rightSidebar',
+		                       paintTearoffButton=False)
 		TAB.setTabPosition(QtGui.QTabWidget.East)
 		TAB.setDocumentMode(GUI_CONFIG.look['documentMode'])
+		TAB.currentChanged.connect(self._onSwitchTabsRight)
 		CONFIG._set_tooltip(TAB, 'right side QTabWidget 023302')
 		layout.addWidget(TAB)
 		#try:
@@ -348,15 +348,25 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		TAB.signal_window_torn_off.connect(lambda: self.page_layout._widget_right.hide())
 		TAB.signal_restore_panel.connect(restoreNoteWidget)
 
+
 		return layout, TAB
 
-	# def build(self):
-
-
-	# def _build_sidebar_details_form(self):
-
-
-	# def _build_details_tab(self):
+	def _onSwitchTabsRight(self, tabnum):
+		activeTab = self.sidebar_right_tabwidget.currentWidget()
+		selected = self.get_selected_entities(quiet=True)
+		if activeTab.__class__.__name__ == 'NoteWidget':
+			if selected:
+				# stupid ugly hack shit
+				self._loadManager.loadNotes(selected[0])
+			else:
+				self.note_widget.box.clear()
+			#self.note_widget.headerWidget.titleLabel.show()
+		else:
+			activeTab.load(selected)
+			try:
+				self.note_widget.headerWidget.titleLabel.setText('\n'+selected[0]['code'])
+			except:
+				pass
 
 
 	def _on_switch_tabs(self, tabnum):
@@ -1424,3 +1434,12 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			               '-selected': [x['id'] for x in self.selectedEntities()]})
 		return errlog
 
+
+def SidebarRightTabs(*args, **kwargs):
+	#circular import issue
+
+	from qshot.gui.pages.entity_tabs import TearOffableTabWidget
+	class SidebarRightTabs(TearOffableTabWidget):
+		def __init__(self, parent, *args, **kwargs):
+			super(SidebarRightTabs, self).__init__(parent, *args, **kwargs)
+	return SidebarRightTabs(*args, **kwargs)

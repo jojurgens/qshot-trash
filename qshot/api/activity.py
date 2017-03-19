@@ -113,6 +113,7 @@ UPDATE activity SET `group`='take_created' WHERE `name` LIKE 'Created Take%'
 
 """
 
+
 def create_batch_update_activity(changes, result, what, uuid='', entities=None):
 	u = username = qshot.LoggedInUser.name.capitalize()
 	p = project = entities[0]['projectname'].capitalize()
@@ -261,7 +262,6 @@ def shot_renamed(projectname='', events=False):
 
 def version_fix_newest(projectname=''):
 	qshot.sql.events .NO_EVENTS2 = True
-	
 	# hack fix, sync Activity.updated, Version.newest
 	from qshot.sql.model import Activity
 
@@ -289,7 +289,6 @@ def version_fix_newest(projectname=''):
 	print i, len(activities)
 	ac.commit()
 	print 'COCKSHIT'
-	
 
 ##	activities = execute('SELECT version_id,  FROM activity '
 ##		                 "WHERE `group`='%s' %s" % (group, projectname))
@@ -367,13 +366,11 @@ def version_updated(projectname=''):
 ##	version_columns = ','.join(['code', 'id', 'project_id', 'shotname', 'shot_id',
 ##		                        'newest','created_by_str','created_at','created_by_id',
 ##		                        'projectname','step', '_thumbnail', 'length'])
-#	                    " AND NOT (projectname='knerten4' AND step 
 	versions = execute(("SELECT code, id, step, created_at, newest, newest, length"
 	                    " FROM VERSION"
 	                    " WHERE projectname='%s'"
 	                    " AND newest > created_at") % projectname)
 
-	
 	activities = Activity.find(Activity.projectname==projectname,
 	                           Activity.group=='version_created')
 	activities = dict((x.version_id, x) for x in activities)
@@ -484,10 +481,11 @@ def take_shoot(projectname):
 			print 'ERROR: duplicate entries'
 		by_take[ac.entity_id] = ac
 	
-	new_records, updated_records = [], []
-	for take in takes: # entity = takes[0]
-		entity = take
-		ac = by_take.get(take.id)
+	new_records = []
+
+	for entity in takes: # entity = takes[0]
+		#for operation in ('started', 'finished'):
+		if not entity.started and not entity.finished:
 		UPDATE = False
 		if not ac:
 			ac = Activity('take_shoot %s' % take.code,
@@ -606,7 +604,6 @@ def shot_length_changed(projectname):
 		new_records.append(activity)
 		activity.add_to_session()
 		print 'shot_length_changed:', projectname, event['entity_name'], ACTION['text'].format(**event)
-		
 
 	if new_records:
 		Activity.commit()
@@ -667,17 +664,29 @@ TEMPLATE_TASK = """
 	<BR>"""
 
 
-def get_html(entity_type, ids, options=None):
+def get_html(entity_type, entities, options=None):
 	options = options or {}
 	tm = time.time()
-	if isinstance(ids, (int,long)):
-		ids = [ids] # bah
-	query = (('SELECT _thumbnail, name, `group`, entity_code, text, created_by_str,'
-		      ' created_at, data, shotname'
-		      ' FROM Activity WHERE %s_id IN (%s) ORDER BY created_at DESC')\
-		     % (entity_type.lower(), ','.join(map(str, ids))))
+	if isinstance(entities, (int,long)):
+		entities = [entities] # bah
+	if entity_type=='Task':
+		ids = [x['shot_id'] for x in entities]
+		query = ('SELECT id, _thumbnail, name, `group`, entity_code, text, created_by_str,'
+		         ' created_at, data, shotname'
+		         ' FROM Activity WHERE shot_id IN (%s) AND `group`="task_status"'
+		         ' ORDER BY created_at DESC') % ','.join(map(str, ids))
+		task_step = entities[0]['step']
+	else:
+		ids = [x['id'] for x in entities]
+		query = (('SELECT _thumbnail, name, `group`, entity_code, text, created_by_str,'
+			      ' created_at, data, shotname'
+			      ' FROM Activity WHERE %s_id IN (%s) ORDER BY created_at DESC')\
+			     % (entity_type.lower(), ','.join(map(str, ids))))
 
-	result = execute(query)
+	result = execute(query, scoped_session=True)
+	print query
+	print round(time.time()-tm, 3)
+	print '-'*80
 	#{shotname} - <font color=#b7b7bb>{created_by_str}, {created_at} ({time_ago}):</font><BR>
 
 	# merge mess
@@ -718,7 +727,13 @@ def get_html(entity_type, ids, options=None):
 				                         and x['data']['new_value'] in ('',None,'wtg')):
 					continue
 				#task_fuckers.setdefault(x['data']['task_step'], [])
-				task_fuckers[x['data']['task_step']] = x
+				if entity_type=='Task' and x['data']['task_step']==task_step:
+					# If the Activity panel is showing on the Task page, we'll want
+					# to show *all* activities for selected step, and the latest
+					# activity for other steps
+					task_fuckers[x['id']] = x
+				else:
+					task_fuckers[x['data']['task_step']] = x
 		else:
 			other_fuckers.append(x)
 
@@ -784,7 +799,10 @@ def get_html(entity_type, ids, options=None):
 			if x['typethumb']:
 				x['typethumb'] = '<IMG SRC="%s">' % x['typethumb']
 			x['name'] = action['name'].format(**x)
-			x['text'] = action['text'].format(**x)
+			if x['data']:
+				x['text'] = action['text'].format(**x)
+			else:
+				x['text'] = ''
 			x['shotname---entity_name'] = x['entity_code']
 			html.append(TEMPLATE_1.format(**x))
 		else:
@@ -816,6 +834,8 @@ def get_html(entity_type, ids, options=None):
 
 	header = '<body style="color:rgb(230,230,230); font-family:arial; font-size:12px">'
 	print 'GENERATED HTML', round(time.time()-tm, 3)
+	if 'qshot-dev' in __file__:
+		html.insert(0, '<i>%s</i><br>' % round(time.time()-tm, 3))
 	return header + '\n'.join(html)
 
 def _unpickle(x):
