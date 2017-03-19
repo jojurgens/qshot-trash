@@ -654,37 +654,37 @@ class DisplayData(QtCore.QObject):
 			                        }
 			row.LAZY.append(row._lazyColumns[cn])
 
-			if TIMING_DEBUG_SUCKERS:
-				tmtup = time.time()
-				row._lazyColumnsTuple1[cn] = (cellClass, i, cn, rowdata, columnConfig,
-					                     columnConfig, self.requestRefreshCallback,
-					                     self.gridConfig, self.sourceData, self.controller)
-				_TIMING['Data.setRowData TUPLE'][1] += time.time()-tmtup
+		if TIMING_DEBUG_SUCKERS:
+			tmtup = time.time()
+			row._lazyColumnsTuple1[cn] = (cellClass, i, cn, rowdata, columnConfig,
+		                             columnConfig, self.requestRefreshCallback,
+		                             self.gridConfig, self.sourceData, self.controller)
+			_TIMING['Data.setRowData TUPLE'][1] += time.time()-tmtup
 
-				tmtup = time.time()
-				row._lazyColumnsTuple2[cn] = (i, columnConfig, rowdata)
-				_TIMING['Data.setRowData TUPLE 2'][1] += time.time()-tmtup
+			tmtup = time.time()
+			row._lazyColumnsTuple2[cn] = (i, columnConfig, rowdata)
+			_TIMING['Data.setRowData TUPLE 2'][1] += time.time()-tmtup
 
-				tmtup = time.time()
-				row._lazyColumnsTuple3[cn] = (i, columnConfig, rowdata)
-				_TIMING['Data.setRowData TUPLE 3'][1] += time.time()-tmtup
+			tmtup = time.time()
+			row._lazyColumnsTuple3[cn] = (i, columnConfig, rowdata)
+			_TIMING['Data.setRowData TUPLE 3'][1] += time.time()-tmtup
 
 
-				tmtup = time.time()
-				row._lazyColumnsTuple4[i] = (i, columnConfig, rowdata)
-				_TIMING['Data.setRowData TUPLE 4'][1] += time.time()-tmtup
+			tmtup = time.time()
+			row._lazyColumnsTuple4[i] = (i, columnConfig, rowdata)
+			_TIMING['Data.setRowData TUPLE 4'][1] += time.time()-tmtup
 
-				tmtup = time.time()
-				row._lazyColumnsTuple5.append((i, columnConfig, rowdata))
-				_TIMING['Data.setRowData TUPLE 5'][1] += time.time()-tmtup
+			tmtup = time.time()
+			row._lazyColumnsTuple5.append((i, columnConfig, rowdata))
+			_TIMING['Data.setRowData TUPLE 5'][1] += time.time()-tmtup
 
-			if _TIMING:
-				_TIMING['Data.setRowData'][0] += 1
-				_TIMING['Data.setRowData'][1] += time.time()-tm
+		if _TIMING:
+			_TIMING['Data.setRowData'][0] += 1
+			_TIMING['Data.setRowData'][1] += time.time()-tm
 
-				self.ROW_TIME += time.time()-TM
-				_TIMING['row total'][0] += 1
-				_TIMING['row total'][1] += time.time()-TM
+			self.ROW_TIME += time.time()-TM
+			_TIMING['row total'][0] += 1
+			_TIMING['row total'][1] += time.time()-TM
 		return row
 
 # Some old bugtest. Cant remember ever having seen this error

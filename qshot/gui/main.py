@@ -855,6 +855,7 @@ class PageLoader(object):
 		self.history = []
 		self.history_current = 0
 
+
 	def setProject(self, project=None, setPage=True):
 		self._log.info(unicode(project))
 		w = self.w

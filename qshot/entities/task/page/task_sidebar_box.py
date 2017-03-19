@@ -216,7 +216,6 @@ class TaskFilterBox(QtGui.QFrame):
 			QtGui.QApplication.processEvents()
 		if blockSignals:
 			self.grid.vm.blockSignals(False)
-
 ##			self.select_rows(self.previous_selection_by_id) # infinite task loop here?
 
 

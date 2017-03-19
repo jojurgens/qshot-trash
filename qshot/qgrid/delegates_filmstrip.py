@@ -711,6 +711,10 @@ if 1:
 				text = '%s\n%s' % (data['type'].capitalize(),  text)
 			if data['status_changed']:
 				text += '\nStatus changed: %s' % (data['status_changed'].strftime('%Y-%m-%d'))
+				##if data['status_changed_by']:
+				##	text += '\nby %s' % (data['status_changed_by'])
+			##elif data['status_changed_by']:
+			##		text += '\nStatus changed by %s' % (data['status_changed_by'])
 
 			lineCount = len(text.split('\n'))
 			lineLength = max(text.split('\n'), key=len)

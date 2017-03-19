@@ -126,6 +126,9 @@ UPDATE activity SET `group`='take_created' WHERE `name` LIKE 'Created Take%'
 
 """
 
+# 3.0
+"""
+
 def create(data, commit=None):
 	if not isinstance(data, dict):
 		raise TypeError('Activity data must be dict')
@@ -156,6 +159,25 @@ def create(data, commit=None):
 	if commit:
 		activity.commit()
 	return activity
+"""
+
+def create_batch_update_activity(changes, result, what, uuid='', entities=None):
+	u = username = qshot.LoggedInUser.name.capitalize()
+	p = project = entities[0]['projectname'].capitalize()
+	count = len(set([x['id'] for x in changes]))
+	s = ['','s'][len(entities)>1]
+
+	entry = ACTIONS.get(what)
+	if not entry:
+		raise qshot.ArgumentError('Unknown activity type: '+what)
+	group, name, description = entry
+
+	name = entry[0].format(**locals())
+	description = entry[1].format(**locals())
+	code = '%s-%s' % (group, dt.datetime.now())
+
+	print '.'*80
+	print '{group} - {code} - {name}\n{description}'.format(**locals())
 
 
 def shot_created(projectname=''):
@@ -537,17 +559,29 @@ TEMPLATE_TASK = """
 	<BR>"""
 
 
-def get_html(entity_type, ids, options=None):
+def get_html(entity_type, entities, options=None):
 	options = options or {}
 	tm = time.time()
-	if isinstance(ids, (int,long)):
-		ids = [ids] # bah
-	query = (('SELECT _thumbnail, name, `group`, entity_code, text, created_by_str,'
-		      ' created_at, data, shotname'
-		      ' FROM Activity WHERE %s_id IN (%s) ORDER BY created_at DESC')\
-		     % (entity_type.lower(), ','.join(map(str, ids))))
+	if isinstance(entities, (int,long)):
+		entities = [entities] # bah
+	if entity_type=='Task':
+		ids = [x['shot_id'] for x in entities]
+		query = ('SELECT id, _thumbnail, name, `group`, entity_code, text, created_by_str,'
+		         ' created_at, data, shotname'
+		         ' FROM Activity WHERE shot_id IN (%s) AND `group`="task_status"'
+		         ' ORDER BY created_at DESC') % ','.join(map(str, ids))
+		task_step = entities[0]['step']
+	else:
+		ids = [x['id'] for x in entities]
+		query = (('SELECT _thumbnail, name, `group`, entity_code, text, created_by_str,'
+			      ' created_at, data, shotname'
+			      ' FROM Activity WHERE %s_id IN (%s) ORDER BY created_at DESC')\
+			     % (entity_type.lower(), ','.join(map(str, ids))))
+
+	result = execute(query, scoped_session=True)
 	print query
-	result = execute(query)
+	print round(time.time()-tm, 3)
+	print '-'*80
 	#{shotname} - <font color=#b7b7bb>{created_by_str}, {created_at} ({time_ago}):</font><BR>
 
 	# merge mess
@@ -588,7 +622,13 @@ def get_html(entity_type, ids, options=None):
 				                         and x['data']['new_value'] in ('',None,'wtg')):
 					continue
 				#task_fuckers.setdefault(x['data']['task_step'], [])
-				task_fuckers[x['data']['task_step']] = x
+				if entity_type=='Task' and x['data']['task_step']==task_step:
+					# If the Activity panel is showing on the Task page, we'll want
+					# to show *all* activities for selected step, and the latest
+					# activity for other steps
+					task_fuckers[x['id']] = x
+				else:
+					task_fuckers[x['data']['task_step']] = x
 		else:
 			other_fuckers.append(x)
 
@@ -606,8 +646,13 @@ def get_html(entity_type, ids, options=None):
 			    'transparent': qicons.gui.transparent.url,
 			    'status': x['data']['new_value']})
 
-			x['step_icon'] = '<IMG SRC="%s">' % STEPS.get(x['step']).icon.url
-			x['step'] = x['step'].capitalize()
+			stepConfig = STEPS.get(x['step'])
+			if stepConfig:
+				x['step_icon'] = '<IMG SRC="%s">' % stepConfig.icon.url
+				x['step'] = stepConfig.name
+			else:
+				x['step_icon'] = '<IMG SRC="%s">' % qicons.shotgun.Task.url
+				x['step'] = x['step'].capitalize()
 
 			if not x['status']:
 				x['new_status_name'] = 'none'
@@ -649,7 +694,10 @@ def get_html(entity_type, ids, options=None):
 			if x['typethumb']:
 				x['typethumb'] = '<IMG SRC="%s">' % x['typethumb']
 			x['name'] = action['name'].format(**x)
-			x['text'] = action['text'].format(**x)
+			if x['data']:
+				x['text'] = action['text'].format(**x)
+			else:
+				x['text'] = ''
 			x['shotname---entity_name'] = x['entity_code']
 			html.append(TEMPLATE_1.format(**x))
 		else:
@@ -681,6 +729,8 @@ def get_html(entity_type, ids, options=None):
 
 	header = '<body style="color:rgb(230,230,230); font-family:arial; font-size:12px">'
 	print 'GENERATED HTML', round(time.time()-tm, 3)
+	if 'qshot-dev' in __file__:
+		html.insert(0, '<i>%s</i><br>' % round(time.time()-tm, 3))
 	return header + '\n'.join(html)
 
 def _unpickle(x):

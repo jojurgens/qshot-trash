@@ -278,6 +278,7 @@ class QshotApp(_qshot_core.Application):
 		return page.selectedEntities()
 
 	def register_widget(self, page_type, project_id, name, widget):
+		self.THINGS.setdefault(name, {})
 		self.THINGS[name].setdefault((page_type, project_id), [])
 		self.THINGS[name][(page_type, project_id)].append(widget)
 

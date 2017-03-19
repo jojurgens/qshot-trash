@@ -75,7 +75,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ('custom_task',  '',                'bool',     True  , {'hidden':True}),
 
 		    ('bid_days',     'Bid Days',        'float',   True  , {'tip': TIP}),
+		    ('bid_days2',     'Bid2',        'float',   True  , {'hidden':True, 'tip': TIP}),
 		    ('days_adjust',  'Days Adjust',     'float',   True  , {'tip': TIP}),
+		    ('days_adjust2',  'Days Adjust 2',     'float',   True  , {'hidden':True, 'tip': TIP}),
 
 ##		    ('duration',   'Estimated Days',   'float',      True,
 ##		     {'cellContextMenu': task_menu.TaskDateMenu,
@@ -90,12 +92,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 		    #('progress',   '',   'int',      True  , {}),
 		    ('worked',     'Worked Days',     'float',   True  , {'tip': TIP}),
+		    ('worked2',       'Worked 2',     'float',   True  , {'hidden':True, 'tip': TIP}),
 		    ('remaining',  'Remaining Days',  'float',   True  , {'tip': TIP}),
-
-		    ('bid_days2',     'Bid Hrs/shot',        'float',   True  , {'hidden':True, 'tip': TIP}),
-		    ('days_adjust2',  'Hrs Adjust/shot',     'float',   True  , {'hidden':True, 'tip': TIP}),
-		    ('worked2',       'Worked Hrs/shot',     'float',   True  , {'hidden':True, 'tip': TIP}),
-		    ('remaining2',    'Remaining Hrs/shot',     'float',   True  , {'hidden':True, 'tip': TIP}),
+		    ('remaining2',    'Remaining 2',     'float',   True  , {'hidden':True, 'tip': TIP}),
 		    #('remaining2',  'Remaining Days',  'float',   True  , {'tip': TIP}),
 
 

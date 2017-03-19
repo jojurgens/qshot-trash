@@ -1726,3 +1726,23 @@ class Wrapper(object):
 				p.APP.SUBPAGES[key] = p, self
 			else:
 				p.APP.PAGES[key] = p, self
+				
+				
+"""
+		TAB = SidebarRightTabs(self.widget,
+		                       self.objectName()+'/rightSidebar',
+		                       paintTearoffButton=False)
+		TAB.setTabPosition(QtGui.QTabWidget.East)
+		TAB.setDocumentMode(GUI_CONFIG.look['documentMode'])
+		TAB.currentChanged.connect(self._onSwitchTabsRight)
+"""
+
+
+def SidebarRightTabs(*args, **kwargs):
+	#circular import issue
+
+	from qshot.gui.pages.entity_tabs import TearOffableTabWidget
+	class SidebarRightTabs(TearOffableTabWidget):
+		def __init__(self, parent, *args, **kwargs):
+			super(SidebarRightTabs, self).__init__(parent, *args, **kwargs)
+	return SidebarRightTabs(*args, **kwargs)
