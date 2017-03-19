@@ -206,7 +206,7 @@ def addActivityTab(page, TAB, showDuplicateButton=True):
 				TAB.setCurrentIndex(TAB.count()-1)
 
 		page.GRID.CONTROLLER.signal_afterSelectionChanged_DATA.connect(
-	        lambda view, rows: widget.load(view, rows))
+	        lambda view, rows: widget.load(rows))
 		return widget
 	addTab()
 
