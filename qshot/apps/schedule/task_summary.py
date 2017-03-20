@@ -140,6 +140,9 @@ def _create_entry(task, data, delegates_scratch, webpage=False):
 			entry = data['_metadata'] = -1
 
 	if entry is not None:
+		if isinstance(entry, int):
+			# ADD ROLLBAR WARNING
+			return ''
 		if not isinstance(entry, list) and entry not in (None,-1):
 			if not entry.get('summary'):
 				return ''
