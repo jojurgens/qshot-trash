@@ -481,11 +481,22 @@ class Entity(_basebase):
 
 
 	_UPDATES = {}
-	def setattr(self, column, value, commit=False):
+	def setattr(self, column, value, commit=False, compare=None, precision=5):
 		"""
 		Sets value on given column to value. Changes are not saved to the
-		databse until ``commit()`` is called."""
+		database until ``commit()`` is called.
+
+		If ``compare``, the passed value is checked against the current value and
+		the change is ignored of changes if they are the same. When comparing
+		values, float numbers are rounded to the number of decimals specified by
+		``precision``.
+		"""
 		entity_key = (self.entity_type, self.id)
+		if compare and isinstance(value, float) and isinstance(self[column], float) and precision:
+			if round(value, precision) == round(self[column],precision):
+				return
+		if compare and value==self[column]:
+			return
 		self._UPDATES.setdefault(entity_key, {'entity_type': self.entity_type,
 		                                      'id': self.id,})
 		self._UPDATES[entity_key][column] = value

@@ -14,6 +14,10 @@ pivot = {'values': ['work_avg', 'cpu_avg','cpu_hours', 'frames'],
          'aggfunc': {'work_avg':np.mean, 'cpu_avg':np.mean,
                      'frames':np.sum, 'cpu_hours':np.sum}}
 
+pivot_args2 = {'values': ['work_avg', 'frames'],
+               'aggfunc': {'work_avg':np.mean,
+                           'frames': np.sum, }}
+
 ##class QubePandas(object):
 ##
 ##    def __init__(self):
@@ -476,6 +480,6 @@ SELECT
 FROM job_fact
 WHERE job_id > 148203
 AND `cpu_seconds`>0
-AND job_name LIKE 'elias%main%arno%' AND job_name NOT LIKE '%frame%'
+AND job_name LIKE 'elias%main%arno%'
 /*and job_id=153614*/
 """
