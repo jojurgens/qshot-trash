@@ -43,9 +43,9 @@ class TaskPivot(object):
 		return SEQS, SHOTS, TASKS
 
 	def update_bid(self):
+		"""Temp method to convert seq to shot days"""
 		tm = time.time()
 		SEQS, SHOTS, TASKS = self.seqs, self.shots, self.tasks
-
 		##shotsbyseq = {}
 		##for s in SHOTS:
 		##	shotsbyseq.setdefault(s.seqname, [])
@@ -62,17 +62,12 @@ class TaskPivot(object):
 				   'remain','remain2']
 		x = PrettyTable(headers)
 		x.sortby = 'shotname'
-		#x.int_format['seqlength'] = '04d'
-		#x.int_format['shotlength'] = '04d'
-
 
 		for k in headers:
 			if k in ['shotname', 'taskname']:
 				x.align[k] = 'l'
 			else:
 				x.align[k] = 'r'
-
-		#x.float_format = '3.1f'
 
 		#SHOTS = SHOTS.to_dict('seqname')
 		for shot in SHOTS:
@@ -112,10 +107,10 @@ class TaskPivot(object):
 					printdata[k] = round(printdata[k], 2)
 				x.add_row([printdata[k] for k in headers])
 
-				t.setattr('bid2', data['bid2'])
-				t.setattr('bid_adjust2', data['adj2'])
-				t.setattr('worked2', data['work2'])
-				t.setattr('remaining2', data['remain2'])
+				t.setattr('bid2',        data['bid2'],    compare=True, precision=3)
+				t.setattr('bid_adjust2', data['adj2'],    compare=True, precision=3)
+				t.setattr('worked2',     data['work2'],   compare=True, precision=3)
+				t.setattr('remaining2',  data['remain2'], compare=True, precision=3)
 		#print(x)
 		print 'Commit changes on %i tasks' % len(t._UPDATES)
 		t.commit(events=False)
@@ -125,25 +120,6 @@ class TaskPivot(object):
 	def export_csv(self):
 		tm = time.time()
 		SEQS, SHOTS, TASKS = self.seqs, self.shots, self.tasks
-
-		#import qshot.apps.schedule.tripletex_import3 as triptrap
-		#triptrap.set_seq_length()
-
-		#SEQS = api.find('Sequence', [#['status','is_not','omt'],
-	#                             #['code','is','q007.0'],
-	#                             ['projectname','is','elias'],
-	#                             ['code','is_not',['q501.0','q504.0','q505.0','q901.0','q902.0','q903.0']]])
-		#SHOTS = SEQS.shots#api.find('Shot', projectname='elias')
-		#isinstance(SHOTS, api.ShotList)
-		#TASKS = SHOTS.fetch_tasks(step=['layout','anim'])
-		#TASKS
-
-		##shotsbyseq = {}
-		##for s in SHOTS:
-		##	shotsbyseq.setdefault(s.seqname, [])
-		##	shotsbyseq[s.seqname].append(s)
-
-		from qshot.lib.prettytable import PrettyTable
 
 		headers = ['Sequence',
 				   'Seq Length',
@@ -194,8 +170,13 @@ class TaskPivot(object):
 				data.append(SEPARATOR.join(map(str, [summary[k] for k in headers])))
 
 		text = (SEPARATOR.join(headers) + '\n' + '\n'.join(data))
-		f = Path(r'c:\qvisten_pipeline\qshot-dev\qshot\sql\_maintenance\task_status.csv')
+		if Path(r'c:\qvisten_pipeline\qshot-dev').exists():
+			f = Path(r'c:\qvisten_pipeline\qshot-dev\qshot\sql\_maintenance\task_status.csv')
+			f.write(text)
+			print f
+		f = Path(r's:\schedule\pivot\elias_task_status.csv').append_date(now=True)
 		f.write(text)
+		print f
 
 		print 'Parsed data in %s sec' % round(time.time()-tm, 3)
 		return text
