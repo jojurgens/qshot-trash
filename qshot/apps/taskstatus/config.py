@@ -29,29 +29,23 @@ DATABASE_SNAPSHOTS = [
     [8, '2017-02-26', 'Sunday',    'status_qshot4_2017-02-26_11h00m_sunday'],
     [9, '2017-02-27', 'Monday',    'status_qshot4_2017-02-27_12h00m_monday']
 ]
+
 DATABASE_SNAPSHOTS_WEEKLY = [
-
-
-    [0, '2017-01-01', 'Sunday',    'status_weekly_qshot4_2017-01-01'],
-    [0, '2017-01-08', 'Sunday',    'status_weekly_qshot4_2017-01-08'],
-    [1, '2017-01-15', 'Sunday',    'status_weekly_qshot4_2017-01-15'],
-    [2, '2017-01-22', 'Sunday',    'status_weekly_qshot4_2017-01-22'],
-    [3, '2017-01-29', 'Sunday',    'status_weekly_qshot4_2017-01-29'],
-    [4, '2017-02-05', 'Sunday',    'status_weekly_qshot4_2017-02-05'],
-    [6, '2017-02-14', 'Tuesday',   'status_qshot4_2017-02-14'],
-    [7, '2017-02-21', 'Tuesday',   'status_qshot4_2017-02-21'],
-    [8, '2017-02-28', 'Tuesday',   'status_snapshot_2017-02-28_13.56.10'],
-    [9, '2017-03-07', 'Tuesday',   'status_snapshot_2017-03-07_10.42.20']
-    #9[6, '2017-02-12', 'Sunday',    'status_weekly_qshot4_2017-02-12'],
+    [ 0, '2017-01-01', 'Sunday',    'status_weekly_qshot4_2017-01-01'],
+    [ 1, '2017-01-08', 'Sunday',    'status_weekly_qshot4_2017-01-08'],
+    [ 3, '2017-01-15', 'Sunday',    'status_weekly_qshot4_2017-01-15'],
+    [ 4, '2017-01-22', 'Sunday',    'status_weekly_qshot4_2017-01-22'],
+    [ 5, '2017-01-29', 'Sunday',    'status_weekly_qshot4_2017-01-29'],
+    [ 6, '2017-02-05', 'Sunday',    'status_weekly_qshot4_2017-02-05'],
+    [ 7, '2017-02-14', 'Tuesday',   'status_qshot4_2017-02-14'],
+    [ 8, '2017-02-21', 'Tuesday',   'status_qshot4_2017-02-21'],
+    [ 9, '2017-02-28', 'Tuesday',   'status_snapshot_2017-02-28_13.56.10'],
+    [10, '2017-03-07', 'Tuesday',   'status_snapshot_2017-03-07_10.42.20'],
+    [11, '2017-03-14', 'Tuesday',   'status_snapshot_2017-03-14_11.18.06'],
 ]
 
-##    [5, '2017-02-05',  'Sunday',  ''],
-##    [4, '2017-01-29',  'Sunday',  ''],
-##    [3, '2017-01-22',  'Sunday',  ''],
-##    [2, '2017-01-15',  'Sunday',  ''],
-##    [1, '2017-01-08',  'Sunday',  ''],
-##    [0, '2017-01-01',  'Sunday',  ''],
 SNAP_DATES =  ['2017-02-21','2017-02-14']
+
 
 
 
