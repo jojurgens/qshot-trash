@@ -440,8 +440,7 @@ class ColumnList(DictMixin):
 	def __getattr__(self, key):
 		#self.__debug('')
 		if isinstance(key, int):
-			raise TypeError('cannot do int shit %s'%i)
-			#return self._columnList[i]
+			return self._columns_[key]
 		elif key in self.__dict__:
 			return self.__dict__[key]
 		raise AttributeError(key)

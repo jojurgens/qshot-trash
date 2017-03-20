@@ -352,7 +352,7 @@ def printTiming2016(app, do_print=True):
 
 	if OPTIONS['time_task_sidebar']:
 		result['task_sidebar'] = _print_table('task_sidebar', MAIN_TIMING['taskSideBar'],
-				                              show_calls=False, do_print=do_print)
+				                              show_calls=True, do_print=do_print)
 
 	return result
 

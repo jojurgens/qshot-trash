@@ -1164,27 +1164,34 @@ if 1:
 		tm = ttime()
 
 		item = index.internalPointer()
-		rowObject = item.rowObject
-		rowSourceData = rowObject._rowSourceData
-		colConfig = rowObject.LAZY[index.column()]['columnConfig']
+
+		if item.rowObject.TOTALLY_FUCKING_REFACTOR:
+			colConfigX = item.rowObject.DATA.columns[index.column()]
+		elif item.rowObject.LAZY_TUPLES:
+			colConfigX = item.rowObject.LAZY[index.column()][1]
+		else:
+			colConfigX = item.rowObject.LAZY[index.column()]['columnConfig']
 
 		if THUMBNAIL_TIMING:
 			tm = time.time()
 			THUMBNAIL_TIMING['count'] += 1
 			THUMBNAIL_TIMING['calls'] += 1
 
-		if '_thumbnail' in rowSourceData:
+		rowSourceData = item.rowObject._rowSourceData
+		extractThumbnail = False
+		if 'thumbnail' in rowSourceData:
 			# Qshot hack
-			value = rowSourceData.get('_thumbnail')
+			thumbnailData = rowSourceData['thumbnail']
 		else:
-			value = rowSourceData['thumbnail']
+			thumbnailData = rowSourceData['_thumbnail']
+			extractThumbnail = True
 
-		if not value:
-			return (item, colConfig, rowSourceData, None, None)
-		else:
+		if not thumbnailData:
+			return (item, colConfigX, rowSourceData, None, None)
+		elif extractThumbnail:
 			if THUMBNAIL_TIMING:
 				tmx = time.time()
-			thumbnailData = sql_base.extract_thumbnail(value, force=True)
+			thumbnailData = sql_base.extract_thumbnail(thumbnailData, force=True)
 
 			if THUMBNAIL_TIMING:
 				THUMBNAIL_TIMING['extract'] += time.time()-tmx
@@ -1201,11 +1208,11 @@ if 1:
 			##	THUMBNAIL_TIMING['count'] = 0
 		self._cellTime = time.time()-tm
 
-		if not thumbnailData:
-			return (item, colConfig, rowSourceData, {}, {})
-		else:
-			return (item, colConfig, rowSourceData,
-		            thumbnailData['filmstrip'], thumbnailData['thumbnail'])
+##		if not thumbnailData:
+##			return (item, colConfigX, rowSourceData, {}, {})
+##		else:
+		return (item, colConfigX, rowSourceData,
+	            thumbnailData['filmstrip'], thumbnailData['thumbnail'])
 
 ##	else:
 ##		# old style, using Cell.setData

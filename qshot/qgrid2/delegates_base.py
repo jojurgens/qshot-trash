@@ -414,7 +414,10 @@ class BaseDelegate(GridDelegate):
 		if rowObjectX.LAZY_TUPLES:
 			colConfigX = rowObjectX.LAZY[index.column()][1]
 		else:
-			colConfigX = rowObjectX.LAZY[index.column()]['columnConfig']
+			if rowObjectX.TOTALLY_FUCKING_REFACTOR:
+				colConfigX = rowObjectX.DATA.columns[index.column()]
+			else:
+				colConfigX = rowObjectX.LAZY[index.column()]['columnConfig']
 
 		if colConfigX.code in rowObjectX._cachedAttributes:
 			cachedAttribute = rowObjectX._cachedAttributes[colConfigX.code]

@@ -22,19 +22,23 @@ else:
 	_TIMING = None
 _LOGNAME = get_logname(__file__)
 
-
+TOTALLY_FUCKING_REFACTOR = True
 LAZY_TUPLES = False
 
 # fastgrid----------------------------------------------------------------------
 class Row(DictMixin):
 	LAZY_TUPLES = LAZY_TUPLES
+	TOTALLY_FUCKING_REFACTOR = TOTALLY_FUCKING_REFACTOR
 	def __init__(self, data, columns):
-		if isinstance(data, dict):
-			self.__dict__ = data.copy()
-			self._rowSourceData = data # this will be changed, dont use it
-		else:
-			self.__dict__ = data.__dict__.copy() # if Entity - eg UserEntity
+		if TOTALLY_FUCKING_REFACTOR:
 			self._rowSourceData = data
+		else:
+			if isinstance(data, dict):
+				self.__dict__ = data.copy()
+				self._rowSourceData = data # this will be changed, dont use it
+			else:
+				self.__dict__ = data.__dict__.copy() # if Entity - eg UserEntity
+				self._rowSourceData = data
 
 		self._columns = columns
 		self._lazyColumns = {}
@@ -73,6 +77,8 @@ class Row(DictMixin):
 		if key in ('',' '):
 			return PLACEHOLDER
 		if key not in self.__dict__ and default==-666:
+			if TOTALLY_FUCKING_REFACTOR:
+				return None
 			raise KeyError(key)
 		return self.__dict__.get(key, default)
 
@@ -94,13 +100,18 @@ class Row(DictMixin):
 			#print "key=='tasks' and 'tasks' not in self.__dict__"
 			return None
 
-		cell = self.__dict__[key]
-
-		if key!=' ' and cell.__class__.__name__=='PlaceHolderCell':
-			if eager:
+		if TOTALLY_FUCKING_REFACTOR:
+			cell = self.__dict__.get(key)
+			if key!=' ' and (cell is None or not isinstance(cell, Cell)):
+				#cell.__class__.__name__=='PlaceHolderCell':
 				cell = self._replacePlaceHolderCell(key, caller+'Row.rowGetCell.')
-			else:
-				cell = None
+		else:
+			cell = self.__dict__[key]
+			if key!=' ' and cell.__class__.__name__=='PlaceHolderCell':
+				if eager:
+					cell = self._replacePlaceHolderCell(key, caller+'Row.rowGetCell.')
+				else:
+					cell = None
 
 		if _TIMING:
 			_TIMING['Row.rowGetCell'][0] += 1
@@ -128,28 +139,54 @@ class Row(DictMixin):
 			tm = time.time()
 		#row = self.DATA.rows[rowNum]
 		#c = row.LAZY[colNum]
-		if LAZY_TUPLES:
-			#colNumX = self.COLUMN_NAMES.index(colname)
-			colConfigX = self.DATA.columns.__dict__[colname]
-
-			cellClass = colConfigX.cellClass or Cell
+		if TOTALLY_FUCKING_REFACTOR:
+			columnConfig = self.DATA.columns[colname]
+			cellClass = columnConfig.cellClass or Cell
 			cell = cellClass(rowNum = self.ROWNUMBER,
-			                      key = colname,
-			                      rowSourceData = self.DATA.sourceData[self.ROWNUMBER],
-			                      columnConfig = colConfigX,
-			                      requestRefreshCallback = self.DATA.requestRefreshCallback,
-			                      gridConfig = self.DATA.gridConfig,
-			                      sourceData = self.DATA.sourceData,
-			                      controller = self.DATA.controller,)
+		                     key = colname,
+		                     rowSourceData = self.DATA.sourceData[self.ROWNUMBER],
+		                     columnConfig = columnConfig,
+		                     gridConfig = self.DATA.gridConfig,
+		                     requestRefreshCallback = self.DATA.requestRefreshCallback,
+		                     sourceData = self.DATA.sourceData,
+		                     controller = self.DATA.controller)
+
 		else:
-			c = dict((x['key'], x) for x in self.LAZY)[colname]
-			cellClass = c['class']
-			cell = cellClass(c['rowNum'], c['key'], c['rowSourceData'],
-				             c['columnConfig'],
-				             gridConfig = c['gridConfig'],
-				             requestRefreshCallback = c['requestRefreshCallback'],
-				             sourceData = c['sourceData'],
-				             controller = c['controller'])
+			if LAZY_TUPLES:
+				#colNumX = self.COLUMN_NAMES.index(colname)
+				colConfigX = self.DATA.columns.__dict__[colname]
+
+				cellClass = colConfigX.cellClass or Cell
+				cell = cellClass(rowNum = self.ROWNUMBER,
+					             key = colname,
+					             rowSourceData = self.DATA.sourceData[self.ROWNUMBER],
+					             columnConfig = colConfigX,
+					             requestRefreshCallback = self.DATA.requestRefreshCallback,
+					             gridConfig = self.DATA.gridConfig,
+					             sourceData = self.DATA.sourceData,
+					             controller = self.DATA.controller,)
+			else:
+				c = dict((x['key'], x) for x in self.LAZY)[colname]
+				assert colname == c['key']
+				cellClass = c['class']
+				cell = cellClass(rowNum = c['rowNum'],
+					             key = c['key'],
+					             rowSourceData = c['rowSourceData'],
+					             columnConfig = c['columnConfig'],
+					             gridConfig = c['gridConfig'],
+					             requestRefreshCallback = c['requestRefreshCallback'],
+					             sourceData = c['sourceData'],
+					             controller = c['controller'])
+
+				assert c['rowNum'] == self.ROWNUMBER
+				assert c['key'] == colname
+				assert c['rowSourceData']['id'] == self.DATA.sourceData[self.ROWNUMBER]['id']
+				assert c['columnConfig'] is self.DATA.columns[colname]
+				assert c['gridConfig'] is self.DATA.gridConfig
+				assert c['requestRefreshCallback'] is self.DATA.requestRefreshCallback
+				assert c['sourceData'] is self.DATA.sourceData
+				assert c['controller'] is self.DATA.controller
+
 		self[colname] = cell
 		if _TIMING:
 			_TIMING['replacePlaceHolderCell'][0] += 1
@@ -588,7 +625,7 @@ class DisplayData(QtCore.QObject):
 
 	ROW_TIME = 0
 
-	def setRowData(self, i, rowdata):
+	def setRowData(self, rowNum, rowdata):
 		TIMING_DEBUG_SUCKERS = False
 
 		row = rowdata#.copy()
@@ -602,7 +639,12 @@ class DisplayData(QtCore.QObject):
 		row = Row(row, self.columns)
 		row.DATA = self
 		#row.ROWDATA = rowdata
-		row.ROWNUMBER = i
+		row.ROWNUMBER = rowNum
+		if TOTALLY_FUCKING_REFACTOR:
+			_TIMING['Data.setRowData'][0] += 1
+			_TIMING['Data.setRowData'][1] += time.time()-tm
+			return row
+
 		#row.COLUMN_NAMES = self.columnNames
 
 		_TIMING['Row init'][1] += time.time()-tm
@@ -642,7 +684,7 @@ class DisplayData(QtCore.QObject):
 
 			row.__dict__[cn] = PLACEHOLDER
 			row._lazyColumns[cn] = {'class': cellClass,
-			                        'rowNum': i,
+			                        'rowNum': rowNum,
 			                        'key': cn,
 			                        'rowSourceData': rowdata, # not a copy
 			                        #'_columnConfig': columnConfig,
