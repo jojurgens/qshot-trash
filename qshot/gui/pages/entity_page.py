@@ -1628,6 +1628,7 @@ class PageConfig(sdict):
 			#                                if projectname else self.page_type),
 			'project':      owner.project,
 			'projectname':  owner.projectname,
+		    'project_id':   owner.project['id'],
 			'config_global':owner.config_global,
 			'initialView':  initialView,
 			'is_subtab':    is_subtab,
@@ -1726,8 +1727,8 @@ class Wrapper(object):
 				p.APP.SUBPAGES[key] = p, self
 			else:
 				p.APP.PAGES[key] = p, self
-				
-				
+
+
 """
 		TAB = SidebarRightTabs(self.widget,
 		                       self.objectName()+'/rightSidebar',

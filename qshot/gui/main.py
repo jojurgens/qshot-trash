@@ -884,13 +884,13 @@ class PageLoader(object):
 				self._log.debug('')
 				print('ERROR: curentPage not set; can\'t set project')
 				return
-			if curentPage.page_type in ('User', 'Render', 'Machines'):
-				self._log.debug('')
-				pass # single page (use setting)
 			elif curentPage.page_type in ('Project', 'Task', 'MyTasks',
 			                                'Note', 'User', 'Help', 'Ticket'):
 				self._log.debug('')
 				self.setPage('Overview', project)
+			elif curentPage.page_type in ('User', 'Render', 'Machines'):
+				self._log.debug('')
+				pass # single page (use setting)
 			else:
 				self._log.debug('')
 				self.setPage(curentPage.page_type, project)

@@ -28,6 +28,7 @@ MAIN_TIMING = {
         'calls': 0,
         'all': 0,
         'extract': 0,
+        'literal_eval': 0,
         'print': False
         },
     'cells': {},

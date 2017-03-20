@@ -340,6 +340,7 @@ def _fetch_linked_tasks(link_type,
 	if prnt:
 		print '* Linked tasks query', round(time.time()-tm, 3)
 
+
 	tasks_by_entity = {}
 	entity_list = dict((x['id'],x) for x in entity_list)
 	for t in tasks:

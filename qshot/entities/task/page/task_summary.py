@@ -353,7 +353,6 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		self._textPen = QtGui.QPen(self._textColor)
 		self._daysRemainingPen = QtGui.QPen(QtGui.QColor(150,150,150))
 		self._overduePen = QtGui.QPen(QtGui.QColor(250,70,70))
-		self._darkGreenPen = QtGui.QPen(QtGui.QColor('darkgreen'))
 
 	def __init__(self, *args, **kwargs):
 		super(TaskSummaryDelegate, self).__init__(*args, **kwargs)
@@ -364,6 +363,8 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 		self._daysRemainingPen = QtGui.QPen(QtGui.QColor(150,150,150))
 		self._overduePen = QtGui.QPen(QtGui.QColor(150,150,150))
+		self._darkGreenPen = QtGui.QPen(QtGui.QColor('darkgreen'))
+
 
 	def paint(self, painter, option, index):
 		'''Paints an icon on the left of the text'''
