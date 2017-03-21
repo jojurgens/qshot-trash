@@ -13,6 +13,7 @@ from random import randint
 
 import qshot
 import _qshot_core
+from qshot import Path
 from qshot.qt import QtGui,QtCore,Qt
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])
@@ -86,7 +87,7 @@ class MovieDropApp(_qshot_core.Application):
 
 		# BUILD
 		#super(ExportMovieWindow, self).__init__(parent)
-		#self.gui.field_sequence_filename.setEnabled(True)
+		#self.gui.f_sequence_filename.setEnabled(True)
 
 		# todo: self.check_rv()
 		self.settings_override = kwargs
@@ -212,6 +213,56 @@ class MovieDropApp(_qshot_core.Application):
 					'sizes': [(imseq_info[1]['width'], imseq_info[1]['height'])]}}
 
 		self.window._reloadAfterFoundStuff()
+
+	def run(self, shots):
+		"""Entry point for running or submitting the conversion jobs"""
+		if isinstance(shots, dict) and shots.keys()==['shots']:
+			shots = shots['shots'] # App.execute_command stupidity
+		for i, s in enumerate(shots):
+			if not isinstance(s, dict):
+				shots[i] = s.__dict__ #drag drop hack
+
+		max_size = self.getValue('rv_max_size')
+		if max_size:
+			max_size = map(int, max_size.split('x'))
+		else:
+			max_size = -1, -1
+
+		max_size = 1280, 720
+
+		ARGS = dict( individual_files = self.getValue('individual_files'),
+		             sequence_path  = self.getValue('sequence_path'),
+		             sequence_filename = self.getValue('sequence_filename'),
+		             rv_outfps      = self.getValue('rv_outfps'),
+		             rv_quality     = self.getValue('rv_quality'),
+		             rv_outgamma    = self.getValue('rv_outgamma'),
+		             rv_rthreads    = self.getValue('rv_rthreads'),
+
+		             rv_max_width   = max_size[0],
+		             rv_max_height  = max_size[1],
+		             submit_qube    = self.getValue('submit_qube'),
+
+		             movie_done_callback = self.window.on_movie_done,
+		             batch_done_callback = self.window.on_batch_done
+		             )
+
+		shotdata = []
+		for s in shots:
+			entry = {} #  'audio_offset_seconds',
+			for k in ('audio', 'audio_offset_frames', 'output_dir', 'output_name',
+			          'cut_in', 'cut_out', 'edit_in', 'edit_out', 'image_sequence',
+			          'info'):
+				entry[k] = s.get(k)
+
+			shotdata.append(entry)
+
+		import qshot.apps.export_movie.export as export
+		self.exporter = export.ExportMovies_Qt(self.window.gui.centralwidget,
+		                                       shotdata, **ARGS)
+		if self.getValue('submit_qube'):
+			self.exporter.submit()
+		else:
+			self.exporter.run()
 
 
 if __name__=='__main__':

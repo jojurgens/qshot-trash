@@ -24,7 +24,6 @@ import qshot.lib.debug
 from qshot.lib.qpath import Path
 import qshot.lib.image as image
 import qshot.apps.export_movie.ui.export_movie_ui as ui
-import qshot.apps.export_movie.export as export
 import qshot.apps.export_movie.output_paths as output_paths
 import qshot.qt.widgets.progressbar as progressbar
 
@@ -887,6 +886,7 @@ class ExportMovieWindow(MainWindow):
 
 	def __run(): pass
 
+
 	def RUN(self, selected_only):
 		shots = self.get_shots(selected_only)
 
@@ -894,64 +894,10 @@ class ExportMovieWindow(MainWindow):
 			self.showError(['No shots loaded', 'Nothing selected'][selected_only])
 			return
 
-		#self.signal_command.emit('run', {'shots': shots,})
-
-		for i, s in enumerate(shots):
-			if not isinstance(s, dict):
-				shots[i] = s.__dict__ #drag drop hack
-
-
-		max_size = self.getValue('rv_max_size')
-		if max_size:
-			max_size = map(int, max_size.split('x'))
-		else:
-			max_size = -1, -1
-
-		max_size = 1280, 720
-
-		ARGS = dict( individual_files = self.getValue('individual_files'),
-		             sequence_path = self.getValue('sequence_path'),
-		             sequence_filename = self.getValue('sequence_filename'),
-		             rv_outfps   = self.getValue('rv_outfps'),
-		             rv_quality  = self.getValue('rv_quality'),
-		             rv_outgamma = self.getValue('rv_outgamma'),
-		             rv_rthreads = self.getValue('rv_rthreads'),
-
-		             rv_max_width   = max_size[0],
-		             rv_max_height  = max_size[1],
-		             submit_qube= self.getValue('submit_qube'),
-
-		             movie_done_callback = self.on_movie_done,
-		             batch_done_callback = self.on_batch_done
-		             )
-
-		shotdata = []
-		for s in shots:
-			entry = {} #  'audio_offset_seconds',
-			for k in ('audio', 'audio_offset_frames', 'output_dir', 'output_name',
-			          'cut_in', 'cut_out', 'edit_in', 'edit_out', 'image_sequence',
-			          'info'):
-				entry[k] = s.get(k)
-
-			# PROJECT OVERRIDE - cheap solan hack fuck
-			# 2.3.7 - god what a joke, this failed in MovieDrop
-			if 'solan2' in entry['image_sequence'] \
-			   and 'animatic' not in entry['image_sequence']\
-			   and 'version_data' in s:
-				entry['cut_in'] = s['version_data']['source_in']
-				entry['cut_out'] = s['version_data']['source_out']
-
-			shotdata.append(entry)
-
 		if self.getValue('submit_qube'):
-			self._setup_progressbar(len(shotdata))
+			self._setup_progressbar(len(shots))
 
-		self.APP.exporter = export.ExportMovies_Qt(self.gui.centralwidget,
-		                                           shotdata, **ARGS)
-		if self.getValue('submit_qube'):
-			self.APP.exporter.submit()
-		else:
-			self.APP.exporter.run()
+		self.signal_command.emit('run', {'shots': shots,})
 
 
 	def _setup_progressbar(self, count):
