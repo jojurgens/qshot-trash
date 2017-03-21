@@ -11,6 +11,8 @@ del(imp, startup)
 
 from random import randint
 
+import qshot
+import _qshot_core
 from qshot.qt import QtGui,QtCore,Qt
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])
@@ -18,8 +20,9 @@ if __name__=='__main__':
 from qshot import loggers
 
 
-import _qshot_core
 class MovieDropApp(_qshot_core.Application):
+
+	__id__ = ('qScripts','MovieDrop-%s' % qshot.__version__)
 
 	__logname = 'apps.export_movie.gui.MovieDropApp'
 	__debug = loggers.register_logger(__logname).debug
@@ -29,24 +32,26 @@ class MovieDropApp(_qshot_core.Application):
 	def __init__(self,
 		         parent_widget = None,
 		         projectname = 'PROJECT',
-	             #MEGA = None,
+		         #MEGA = None,
 		         #seqname = 'SEQ',
 		         #step = 'STEP',
 		         shots = None,
 		         imseqs = None,
 		         dark = True,
 		         standalone = True,
-	             project_root = '',
-	             config_global = None,
-	             junior = False,
-	             #junior = False,
-	             #splashscreen = None,
+		         project_root = '',
+		         config_global = None,
+		         junior = False,
+		         #junior = False,
+		         #splashscreen = None,
 
-	             allow_drop = True,
-	             hide_widgets = None,
-	             # override defaults/saved settings
-	             output = '', # default custom same parent common dailies
+		         allow_drop = True,
+		         hide_widgets = None,
+		         # override defaults/saved settings
+		         output = '', # default custom same parent common dailies
 		         **kwargs):
+		super(MovieDropApp, self).__init__(widget=parent_widget,
+				                           projectname=projectname)
 		if standalone:
 			# tell logview to clear its contents
 			self.__debug('CLEAR_LOGVIEW!')
@@ -64,11 +69,11 @@ class MovieDropApp(_qshot_core.Application):
 		self.DICT = self.__dict__
 		self.config_global = config_global or {}
 		self.config_global['playback'] = {
-		        'playback_format': '',
-		        'play_audio': '',
-		        'rvpush_operation': 'set',
-		        'rvpush_tag': str(randint(1000,9999))
-		    }
+			'playback_format': '',
+			'play_audio': '',
+			'rvpush_operation': 'set',
+			'rvpush_tag': str(randint(1000,9999))
+		}
 
 		#self.args = {
 		#    'output': output,
@@ -112,7 +117,7 @@ class MovieDropApp(_qshot_core.Application):
 			from copy import deepcopy
 			self.shots = deepcopy(shots)
 		else:
-			self.shots = shots or None
+			self.shots = shots or []
 
 		self.imseqs = imseqs or {}
 		self.imseqs_all = {}
@@ -129,39 +134,53 @@ class MovieDropApp(_qshot_core.Application):
 	def build_gui(self):
 		import qshot.apps.export_movie.gui2 as gui2
 		self.window = gui2.ExportMovieWindow(app=self,
-		                                     config_global=self.config_global,
-		                                     **self._gui_args)
-		self.window.show()
+				                             config_global=self.config_global,
+				                             **self._gui_args)
+		self.window.signal_command.connect(lambda *x: self.execute_command(*x))
+		return self.window
 
-	def __scan(self, files, filetypes, callback):
+	def getValue(self, what):
+		return self.window.getValue(what)
 
+	def scan(self, files, filetypes=None, scan_movies=None, use_proxy=None,
+	         scan_all=None, minimum_length=None):
+		#args = {'filetypes':filetypes
+		if not filetypes:
+			filetypes = []
+			if self.getValue('scan_proxy'):
+				filetypes = ['jpg','jpeg','png']
+			elif self.getValue('scan_fullres'):
+				filetypes = ['exr','dpx']
+		#if self.getValue('scan_movies'):
+		#	filetypes.extend(['mov','mp4', 'm4v', 'avi', 'mpg', 'mpeg'])
+
+		import qshot.apps.export_movie.imseq as imseq
 		self.imseq_parser = imseq.GetImSeqs(files,
-		                                    filetypes = filetypes,
-		                                    movies = self.getValue('scan_movies'),
-		                                    use_proxy = self.getValue('use_proxy'),
-		                                    find_proxy = self.getValue('scan_all'),
-		                                    minimum_length=self.getValue('minimum_length'))
+				                            filetypes = filetypes,
+				                            movies = self.getValue('scan_movies'),
+				                            use_proxy = self.getValue('use_proxy'),
+				                            find_proxy = self.getValue('scan_all'),
+				                            minimum_length=self.getValue('minimum_length'))
 
 
 		for imseq in self.imseq_parser.scan():
 			self.on_found_imseq(imseq)
 
 
-	def __on_found_imseq(self, imseq):
-		if isinstance(imseq, basestring): # does that happen?
-			# probably movie
+	def on_found_imseq(self, imseq):
+		if isinstance(imseq, basestring):
+			# The scanner just returns a single string when it finds a movie file
 			if imseq in self.imseqs:
 				#prinxt 'Already loaded:',imseq.imseq_path
 				return
-
 			imseq_data = {'imseq_path': imseq,
-			              'name': Path(imseq).stem,
-			              'movie': True}
+						  'name': Path(imseq).stem,
+						  'movie': True}
 			for k in ('_files', 'cut_duration', 'cut_in', 'image_info', 'thumbnail'):
 				imseq_data[k] = None
 
 			try:
-				info = self.get_movie_info(imseq)
+				info = self.window.get_movie_info(imseq)
 			except:
 				info = 'error'
 			imseq_data['image_info'] = info
@@ -177,7 +196,7 @@ class MovieDropApp(_qshot_core.Application):
 			self.imseqs[imseq.imseq_path] = imseq
 			self.shots.append(imseq)
 
-			imseq_info = self.get_image_info(imseq._files[0])
+			imseq_info = self.window.get_image_info(imseq._files[0])
 			if 'READ ERROR' in imseq_info[0]:
 				# 2.3.7 handle ImageMagick identify errors
 				#('READ ERROR: identify.exe: unable to open image `Cannot read image file "N:/knutsen/footage/q002.5/shots/q002.5_s008.0/output_render/main-v671/q002.5_s008.0-main-v671-beauty.3301.exr". The file format version number\'s flag field contains unrecognized flags.\': No such file or directory @ error/exr.c/ReadEXRImage/193.\r\n',
@@ -192,16 +211,7 @@ class MovieDropApp(_qshot_core.Application):
 					'path': imseq['thumbnail'],
 					'sizes': [(imseq_info[1]['width'], imseq_info[1]['height'])]}}
 
-		self.load()
-
-		self.model().layoutChanged.emit()
-
-		# cheap hack to ensure that boxView refreshes
-		if self.CONTROLLER.viewManager.currentViewType in ('kuk_boxView', 'boxView', 'all'):
-			self.CONTROLLER.boxView.hide()
-			self.CONTROLLER.boxView.show()
-
-		QtGui.QApplication.processEvents()
+		self.window._reloadAfterFoundStuff()
 
 
 if __name__=='__main__':

@@ -37,7 +37,7 @@ import qshot.qgrid.data as data
 
 DARK = True
 BUGGY = True
-NAME = 'MovieDrop 2.0 beta'
+NAME = 'MovieDrop 3.0 beta'
 
 # blahrggh - move to global
 RV_DEFAULTS = {
@@ -112,6 +112,9 @@ class ExportMovieWindow(MainWindow):
 
 	_app_id = ('qScripts','asdfasdf%s' % qshot.__version__)
 	windowIcon = qicons.Icon(qicons._ROOT,'launcher/QuickTime.png')
+
+	signal_command = QtCore.Signal(str, dict)
+
 	#windowIcon = Path(__file__).parent / 'ui/buggy_icon.png'
 
 	__logname = 'apps.export_movie.gui.ExportMovieWindow'
@@ -233,8 +236,7 @@ class ExportMovieWindow(MainWindow):
 	def imseq_parser(self): return self.APP.imseq_parser
 	@property
 	def projectname(self): return self.APP.projectname
-	@property
-	def exporter(self): return self.APP.exporter
+
 	@property
 	def shots(self): return self.APP.shots
 	@property
@@ -479,69 +481,73 @@ class ExportMovieWindow(MainWindow):
 	def __drag_drop():pass
 
 	def onReceivedDrop(self, view, underCursor, files):
-		self.dropped.extend(files)
-		self.scan(files)
+		#self.
+		self.signal_command.emit('scan', {'files': files})
+		#self.dropped.extend(files)
+		#self.scan(files)
 
-	def __scan(self, files):
-		self.__debug('')
-		import qshot.apps.export_movie.imseq as imseq
-		if RELOAD: reload(imseq)
+##	def __scan(self, files):
+##		self.__debug('')
+##		import qshot.apps.export_movie.imseq as imseq
+##		if RELOAD: reload(imseq)
+##
+##		filetypes = []
+##		if self.getValue('scan_proxy'):
+##			filetypes = ['jpg','jpeg','png']
+##		elif self.getValue('scan_fullres'):
+##			filetypes = ['exr','dpx']
+##		#if self.getValue('scan_movies'):
+##		#	filetypes.extend(['mov','mp4', 'm4v', 'avi', 'mpg', 'mpeg'])
+##
+##		self.setCursor(Qt.BusyCursor)
+##		self.APP.scan(files, filetypes)
+##		self.setCursor(Qt.ArrowCursor)
+##
+##		#self.imseq_parser = imseq.GetImSeqs(files,
+##		#                                    filetypes = filetypes,
+##		#                                    movies = self.getValue('scan_movies'),
+##		#                                    use_proxy = self.getValue('use_proxy'),
+##		#                                    find_proxy = self.getValue('scan_all'),
+##		#                                    minimum_length=self.getValue('minimum_length'))
+##        #
+##		#self.setCursor(Qt.BusyCursor)
+##        #
+##		#for imseq in self.imseq_parser.scan():
+##		#	self.on_found_imseq(imseq)
+##        #
+##		#self.setCursor(Qt.ArrowCursor)
 
-		filetypes = []
-		if self.getValue('scan_proxy'):
-			filetypes = ['jpg','jpeg','png']
-		elif self.getValue('scan_fullres'):
-			filetypes = ['exr','dpx']
-		#if self.getValue('scan_movies'):
-		#	filetypes.extend(['mov','mp4', 'm4v', 'avi', 'mpg', 'mpeg'])
-
-		self.setCursor(Qt.BusyCursor)
-		self.APP.scan(files, filetypes)
-		self.setCursor(Qt.ArrowCursor)
-
-		#self.imseq_parser = imseq.GetImSeqs(files,
-		#                                    filetypes = filetypes,
-		#                                    movies = self.getValue('scan_movies'),
-		#                                    use_proxy = self.getValue('use_proxy'),
-		#                                    find_proxy = self.getValue('scan_all'),
-		#                                    minimum_length=self.getValue('minimum_length'))
-        #
-		#self.setCursor(Qt.BusyCursor)
-        #
-		#for imseq in self.imseq_parser.scan():
-		#	self.on_found_imseq(imseq)
-        #
-		#self.setCursor(Qt.ArrowCursor)
 
 
-
-	def scan(self, files):
-		self.__debug('')
-		import qshot.apps.export_movie.imseq as imseq
-		if RELOAD: reload(imseq)
-
-		filetypes = []
-		if self.getValue('scan_proxy'):
-			filetypes = ['jpg','jpeg','png']
-		elif self.getValue('scan_fullres'):
-			filetypes = ['exr','dpx']
-		#if self.getValue('scan_movies'):
-		#	filetypes.extend(['mov','mp4', 'm4v', 'avi', 'mpg', 'mpeg'])
-
-		self.imseq_parser = imseq.GetImSeqs(files,
-		                                    filetypes = filetypes,
-		                                    movies = self.getValue('scan_movies'),
-		                                    use_proxy = self.getValue('use_proxy'),
-		                                    find_proxy = self.getValue('scan_all'),
-		                                    minimum_length=self.getValue('minimum_length'))
-
-		self.setCursor(Qt.BusyCursor)
-
-		for imseq in self.imseq_parser.scan():
-			self.on_found_imseq(imseq)
-
-		self.setCursor(Qt.ArrowCursor)
-
+##	def scan(self, files):
+##		self.__debug('')
+##		#import qshot.apps.export_movie.imseq as imseq
+##		#if RELOAD: reload(imseq)
+##
+##		# # filetypes = []
+##		# # if self.getValue('scan_proxy'):
+##		# # 	filetypes = ['jpg','jpeg','png']
+##		# # elif self.getValue('scan_fullres'):
+##		# # 	filetypes = ['exr','dpx']
+##		#if self.getValue('scan_movies'):
+##		#	filetypes.extend(['mov','mp4', 'm4v', 'avi', 'mpg', 'mpeg'])
+##
+##		self.signal_command.emit('scan', {'files': files})
+##
+##		#self.imseq_parser = imseq.GetImSeqs(files,
+##		#                                    filetypes = filetypes,
+##		#                                    movies = self.getValue('scan_movies'),
+##		#                                    use_proxy = self.getValue('use_proxy'),
+##		#                                    find_proxy = self.getValue('scan_all'),
+##		#                                    minimum_length=self.getValue('minimum_length'))
+##        #
+##		#self.setCursor(Qt.BusyCursor)
+##        #
+##		#for imseq in self.imseq_parser.scan():
+##		#	self.on_found_imseq(imseq)
+##        #
+##		#self.setCursor(Qt.ArrowCursor)
+##        #
 
 	def rescan(self):
 		self.clear(clear_dropped=False)
@@ -683,7 +689,7 @@ class ExportMovieWindow(MainWindow):
 		if LOG_ALL: self.__debug('')
 		if isinstance(widget, basestring):
 			widget = self.getWidget(widget)
-			#what =  widget # jsut fpor logging
+			#what =  widget # just for logging
 		return super(ExportMovieWindow, self).getValue(widget)
 
 
@@ -720,6 +726,16 @@ class ExportMovieWindow(MainWindow):
 				shots[i] = s.__dict__
 
 		return shots
+
+	def _reloadAfterFoundStuff(self):
+		self.load()
+		self.model().layoutChanged.emit()
+
+		# cheap hack to ensure that boxView refreshes
+		if self.CONTROLLER.viewManager.currentViewType in ('kuk_boxView', 'boxView', 'all'):
+			self.CONTROLLER.boxView.hide()
+			self.CONTROLLER.boxView.show()
+		QtGui.QApplication.processEvents()
 
 	def load(self, *x, **kwargs):
 		self.__debug('')
@@ -878,6 +894,8 @@ class ExportMovieWindow(MainWindow):
 			self.showError(['No shots loaded', 'Nothing selected'][selected_only])
 			return
 
+		#self.signal_command.emit('run', {'shots': shots,})
+
 		for i, s in enumerate(shots):
 			if not isinstance(s, dict):
 				shots[i] = s.__dict__ #drag drop hack
@@ -928,11 +946,12 @@ class ExportMovieWindow(MainWindow):
 		if self.getValue('submit_qube'):
 			self._setup_progressbar(len(shotdata))
 
-		self.exporter = export.ExportMovies_Qt(self.gui.centralwidget, shotdata, **ARGS)
+		self.APP.exporter = export.ExportMovies_Qt(self.gui.centralwidget,
+		                                           shotdata, **ARGS)
 		if self.getValue('submit_qube'):
-			self.exporter.submit()
+			self.APP.exporter.submit()
 		else:
-			self.exporter.run()
+			self.APP.exporter.run()
 
 
 	def _setup_progressbar(self, count):
@@ -943,7 +962,7 @@ class ExportMovieWindow(MainWindow):
 		self.progressBar.setMaximum(count)
 		self.progressBar.setValue(0)
 		try:
-			self.progressBar.killThisBitch.connect(self.exporter.cancel)
+			self.progressBar.killThisBitch.connect(self.APP.exporter.cancel)
 		except Exception as err:
 			print err
 		self.progressBar.show()
@@ -1189,17 +1208,14 @@ class ExportMovieWindow(MainWindow):
 		except:
 			this_script_version = ''
 
+		title = NAME + ' (Qshot %s)' % qshot.__version__
 		try:
-			title = NAME \
-			    % {'name': qshot.__packagename__,
-			       'version': qshot.__version__,
-			       'status': qshot.__status__,
-			       'where': this_script_version,
-			       'rows': len(self.data())}
+			title += ' - %i items loaded' % len(self.data())
 		except:
-			title = 'MovieDrop'
+			pass
 
 		QtGui.QMainWindow.setWindowTitle(self, title)
+
 
 	def show_overlay_dialog(self):
 		import qshot.apps.export_movie.ui.rvio_overlay_ui as ui
