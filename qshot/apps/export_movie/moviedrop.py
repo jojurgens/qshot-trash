@@ -1,0 +1,211 @@
+# ------------------------------------------------------------------------------
+# set sys.path
+import os,sys,imp
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+startup.startup()
+del(imp, startup)
+# ------------------------------------------------------------------------------
+
+from random import randint
+
+from qshot.qt import QtGui,QtCore,Qt
+if __name__=='__main__':
+	qapp = QtGui.QApplication([])
+
+from qshot import loggers
+
+
+import _qshot_core
+class MovieDropApp(_qshot_core.Application):
+
+	__logname = 'apps.export_movie.gui.MovieDropApp'
+	__debug = loggers.register_logger(__logname).debug
+	__signal = loggers.register_logger(__logname+'.signals').warn
+
+
+	def __init__(self,
+		         parent_widget = None,
+		         projectname = 'PROJECT',
+	             #MEGA = None,
+		         #seqname = 'SEQ',
+		         #step = 'STEP',
+		         shots = None,
+		         imseqs = None,
+		         dark = True,
+		         standalone = True,
+	             project_root = '',
+	             config_global = None,
+	             junior = False,
+	             #junior = False,
+	             #splashscreen = None,
+
+	             allow_drop = True,
+	             hide_widgets = None,
+	             # override defaults/saved settings
+	             output = '', # default custom same parent common dailies
+		         **kwargs):
+		if standalone:
+			# tell logview to clear its contents
+			self.__debug('CLEAR_LOGVIEW!')
+
+		self._gui_args = {'parent': parent_widget,
+				          'dark': dark,
+				          'junior': junior,
+				          'allow_drop': allow_drop,
+				          'hide_widgets': hide_widgets}
+		self._gui_args.update(kwargs)
+
+		del(dark, allow_drop, hide_widgets, junior)
+		self.settings_override = kwargs
+
+		self.DICT = self.__dict__
+		self.config_global = config_global or {}
+		self.config_global['playback'] = {
+		        'playback_format': '',
+		        'play_audio': '',
+		        'rvpush_operation': 'set',
+		        'rvpush_tag': str(randint(1000,9999))
+		    }
+
+		#self.args = {
+		#    'output': output,
+		#    'allow_drop': allow_drop,
+		#    'project_root': project_root,
+		#    'hide_widgets': hide_widgets or [],
+		#    'junior': junior
+		#}
+		#self.config_page = {'name': 'MovieDrop'}
+
+		# BUILD
+		#super(ExportMovieWindow, self).__init__(parent)
+		#self.gui.field_sequence_filename.setEnabled(True)
+
+		# todo: self.check_rv()
+		self.settings_override = kwargs
+
+		if standalone:
+			# tell logview to clear its contents
+			self.__debug('CLEAR_LOGVIEW!')
+
+		self.__debug('')
+		#self.resize(QtCore.QSize(1400, 800))
+		#self.junior = junior
+		#self.splashscreen = splashscreen
+		self.standalone = standalone
+
+		#self.imseq_info_hack = {}
+		self.imseq_parser = None
+
+		self.projectname = projectname
+		self.project_root = None
+		self.exporter = None
+
+
+		#self.seqname = seqname
+		#self.step = step
+
+		# deepcopy passed shot; we will be modifying the data, so don't want to mess up qshot
+		if shots:
+			from copy import deepcopy
+			self.shots = deepcopy(shots)
+		else:
+			self.shots = shots or None
+
+		self.imseqs = imseqs or {}
+		self.imseqs_all = {}
+		self.current_jobs = []
+		self.dropped = []
+
+##		self.defaults = self._defaults
+##		for k, v in (self._defaults):
+##			if k in
+
+		#super(ExportMovieWindow, self).__init__(self, parent, **kwargs) # parent=parent,
+
+
+	def build_gui(self):
+		import qshot.apps.export_movie.gui2 as gui2
+		self.window = gui2.ExportMovieWindow(app=self,
+		                                     config_global=self.config_global,
+		                                     **self._gui_args)
+		self.window.show()
+
+	def __scan(self, files, filetypes, callback):
+
+		self.imseq_parser = imseq.GetImSeqs(files,
+		                                    filetypes = filetypes,
+		                                    movies = self.getValue('scan_movies'),
+		                                    use_proxy = self.getValue('use_proxy'),
+		                                    find_proxy = self.getValue('scan_all'),
+		                                    minimum_length=self.getValue('minimum_length'))
+
+
+		for imseq in self.imseq_parser.scan():
+			self.on_found_imseq(imseq)
+
+
+	def __on_found_imseq(self, imseq):
+		if isinstance(imseq, basestring): # does that happen?
+			# probably movie
+			if imseq in self.imseqs:
+				#prinxt 'Already loaded:',imseq.imseq_path
+				return
+
+			imseq_data = {'imseq_path': imseq,
+			              'name': Path(imseq).stem,
+			              'movie': True}
+			for k in ('_files', 'cut_duration', 'cut_in', 'image_info', 'thumbnail'):
+				imseq_data[k] = None
+
+			try:
+				info = self.get_movie_info(imseq)
+			except:
+				info = 'error'
+			imseq_data['image_info'] = info
+			imseq_data['info'] = info
+
+			self.imseqs[imseq] = imseq_data
+			self.shots.append(imseq_data)
+		else:
+			if imseq.imseq_path in self.imseqs:
+				#prinxt 'Already loaded:',imseq.imseq_path
+				return
+
+			self.imseqs[imseq.imseq_path] = imseq
+			self.shots.append(imseq)
+
+			imseq_info = self.get_image_info(imseq._files[0])
+			if 'READ ERROR' in imseq_info[0]:
+				# 2.3.7 handle ImageMagick identify errors
+				#('READ ERROR: identify.exe: unable to open image `Cannot read image file "N:/knutsen/footage/q002.5/shots/q002.5_s008.0/output_render/main-v671/q002.5_s008.0-main-v671-beauty.3301.exr". The file format version number\'s flag field contains unrecognized flags.\': No such file or directory @ error/exr.c/ReadEXRImage/193.\r\n',
+				imseq['image_info'] = imseq_info[0]
+				imseq['info'] = imseq_info[0]
+				imseq.thumbnail = None
+			else:
+				imseq['image_info'] = imseq_info[0]
+				imseq['info'] = imseq_info[1]
+
+				imseq.thumbnail = {'thumbnail': {
+					'path': imseq['thumbnail'],
+					'sizes': [(imseq_info[1]['width'], imseq_info[1]['height'])]}}
+
+		self.load()
+
+		self.model().layoutChanged.emit()
+
+		# cheap hack to ensure that boxView refreshes
+		if self.CONTROLLER.viewManager.currentViewType in ('kuk_boxView', 'boxView', 'all'):
+			self.CONTROLLER.boxView.hide()
+			self.CONTROLLER.boxView.show()
+
+		QtGui.QApplication.processEvents()
+
+
+if __name__=='__main__':
+	import qshot
+	#APP = BoffaBoffa()
+	app = MovieDropApp()
+	app.exec_()
