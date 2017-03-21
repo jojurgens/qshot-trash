@@ -233,14 +233,17 @@ class MovieDropApp(_qshot_core.Application):
 		ARGS = dict( individual_files = self.getValue('individual_files'),
 		             sequence_path  = self.getValue('sequence_path'),
 		             sequence_filename = self.getValue('sequence_filename'),
+		             export_movie   = self.getValue('export_movie'),
+		             export_imseq   = self.getValue('export_imseq'),
+		             submit_qube    = self.getValue('submit_qube'),
+		             image_format   = self.getValue('image_format'),
+
 		             rv_outfps      = self.getValue('rv_outfps'),
 		             rv_quality     = self.getValue('rv_quality'),
 		             rv_outgamma    = self.getValue('rv_outgamma'),
 		             rv_rthreads    = self.getValue('rv_rthreads'),
-
 		             rv_max_width   = max_size[0],
 		             rv_max_height  = max_size[1],
-		             submit_qube    = self.getValue('submit_qube'),
 
 		             movie_done_callback = self.window.on_movie_done,
 		             batch_done_callback = self.window.on_batch_done
