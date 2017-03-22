@@ -81,6 +81,9 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 		    qgrid.StatusColumn(gridConfig = gridConfig, hidden=True),
 		    tagEditor.Column(),
+		    tagEditor.Column('vfx_tags', nicename='Vfx Tags',
+		                     hidden=True, private=not SM,
+		                     editable=False),
 		    titsEditor.Column('assets', hidden=K4),
 
 		    ('set',       'Set',       'str',      False,    {'hidden': options['show_set'],
