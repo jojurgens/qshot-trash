@@ -683,6 +683,9 @@
                  </item>
                  <item>
                   <widget class="QRadioButton" name="f_export_imseq">
+                   <property name="enabled">
+                    <bool>false</bool>
+                   </property>
                    <property name="text">
                     <string>Image Sequence</string>
                    </property>
@@ -691,6 +694,9 @@
                  <item>
                   <widget class="QComboBox" name="f_image_format">
                    <property name="enabled">
+                    <bool>false</bool>
+                   </property>
+                   <property name="editable">
                     <bool>false</bool>
                    </property>
                    <item>

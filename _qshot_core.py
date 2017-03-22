@@ -87,6 +87,7 @@ class Application(object):
 		self.window = None
 		self._styled_widgets = {}
 		self._dbconfig = None
+		self._commands = {}
 
 		self.window = None
 
@@ -214,9 +215,14 @@ class Application(object):
 		darkscheme.applyScheme(self.window)
 
 	def exec_(self, exit_on_close=True, dark_scheme=True, splashscreen=None):
+		"""
+		Create the QtGui.QApplication, or use the existing one, then build the
+		gui, show it, and run QApplication.exec_()"""
 		qapp = self.qapplication()
-		if not self.window:
+		if not getattr(self, 'window', None):
 			self.build_gui()
+			#if not self.window:
+			#	raise RuntimeError('The build_gui() method did not return a Qt widget')
 			if dark_scheme:
 				self.apply_dark_scheme()
 			if splashscreen:

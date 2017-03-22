@@ -30,6 +30,41 @@ class MovieDropApp(_qshot_core.Application):
 	__signal = loggers.register_logger(__logname+'.signals').warn
 
 
+
+	defaults = (
+		#('export_audio', False, bool),
+		#('export_movie', True, bool),
+		#('selected_shots', False, bool),
+		('single_file', False, bool),
+		('individual_files', True, bool),
+		#('run_local', False, bool), # use locally mirrored files. Not in use
+		('submit_qube', False, bool),
+		('rv_outfps', 24, int),
+		('rv_outgamma', 0.8, float),
+		('rv_max_size', 1, int), # is this the combo value? Thats stupid
+		('rv_quality', 1.0, float),
+		('rv_rthreads', 6, int),
+		('output_default', True, bool),
+		('output_custom', False, bool),
+		('output_same', False, bool),
+		('output_parent', False, bool),
+		('output_common', False, bool),
+		('output_dailies', False, bool),
+	    ('scan_all', False, bool),
+	    ('use_proxy', True, bool),
+	    ('scan_fullres', False, bool),
+	    ('scan_proxy', False, bool),
+	    ('scan_movies', False, bool),
+	    ('minimum_length', 2, int),
+##		('filetype_png', True, bool),
+##		('filetype_jpg', True, bool),
+##		('filetype_tif_tga', True, bool),
+##		('filetype_exr', True, bool),
+##		('filetype_dpx', True, bool),
+
+	)
+
+
 	def __init__(self,
 		         parent_widget = None,
 		         projectname = 'PROJECT',
@@ -141,10 +176,14 @@ class MovieDropApp(_qshot_core.Application):
 		return self.window
 
 	def getValue(self, what):
-		return self.window.getValue(what)
+		if self.window:
+			return self.window.getValue(what)
+		defaults = dict((x[0],x[1]) for x in self.defaults)
+		return defaults[what]
+
 
 	def scan(self, files, filetypes=None, scan_movies=None, use_proxy=None,
-	         scan_all=None, minimum_length=None):
+	         scan_all=None, minimum_length=None, callback=None):
 		#args = {'filetypes':filetypes
 		if not filetypes:
 			filetypes = []
@@ -166,9 +205,11 @@ class MovieDropApp(_qshot_core.Application):
 
 		for imseq in self.imseq_parser.scan():
 			self.on_found_imseq(imseq)
+			if callback:
+				callback(imseq)
 
 
-	def on_found_imseq(self, imseq):
+	def on_found_imseq(self, imseq, callback=None):
 		if isinstance(imseq, basestring):
 			# The scanner just returns a single string when it finds a movie file
 			if imseq in self.imseqs:
@@ -197,22 +238,24 @@ class MovieDropApp(_qshot_core.Application):
 			self.imseqs[imseq.imseq_path] = imseq
 			self.shots.append(imseq)
 
-			imseq_info = self.window.get_image_info(imseq._files[0])
-			if 'READ ERROR' in imseq_info[0]:
-				# 2.3.7 handle ImageMagick identify errors
-				#('READ ERROR: identify.exe: unable to open image `Cannot read image file "N:/knutsen/footage/q002.5/shots/q002.5_s008.0/output_render/main-v671/q002.5_s008.0-main-v671-beauty.3301.exr". The file format version number\'s flag field contains unrecognized flags.\': No such file or directory @ error/exr.c/ReadEXRImage/193.\r\n',
-				imseq['image_info'] = imseq_info[0]
-				imseq['info'] = imseq_info[0]
-				imseq.thumbnail = None
-			else:
-				imseq['image_info'] = imseq_info[0]
-				imseq['info'] = imseq_info[1]
+			if self.window:
+				imseq_info = self.window.get_image_info(imseq._files[0])
+				if 'READ ERROR' in imseq_info[0]:
+					# 2.3.7 handle ImageMagick identify errors
+					#('READ ERROR: identify.exe: unable to open image `Cannot read image file "N:/knutsen/footage/q002.5/shots/q002.5_s008.0/output_render/main-v671/q002.5_s008.0-main-v671-beauty.3301.exr". The file format version number\'s flag field contains unrecognized flags.\': No such file or directory @ error/exr.c/ReadEXRImage/193.\r\n',
+					imseq['image_info'] = imseq_info[0]
+					imseq['info'] = imseq_info[0]
+					imseq.thumbnail = None
+				else:
+					imseq['image_info'] = imseq_info[0]
+					imseq['info'] = imseq_info[1]
 
-				imseq.thumbnail = {'thumbnail': {
-					'path': imseq['thumbnail'],
-					'sizes': [(imseq_info[1]['width'], imseq_info[1]['height'])]}}
+					imseq.thumbnail = {'thumbnail': {
+						'path': imseq['thumbnail'],
+						'sizes': [(imseq_info[1]['width'], imseq_info[1]['height'])]}}
 
-		self.window._reloadAfterFoundStuff()
+		if self.window:
+			self.window._reloadAfterFoundStuff()
 
 	def run(self, shots):
 		"""Entry point for running or submitting the conversion jobs"""
@@ -273,3 +316,7 @@ if __name__=='__main__':
 	#APP = BoffaBoffa()
 	app = MovieDropApp()
 	app.exec_()
+
+##if __name__=='__main__':
+##	app = MovieDropApp()
+##	app.scan(r'N:\knerten4\footage\from_storyline_20161209')
