@@ -183,6 +183,7 @@ def submit_from_nuke(nukefile = '',
                      show_result_dialog = False,
                      gui_license = False,
                      UNITTEST = False,
+                     vray = False,
                      **swallow):
 	if not submitted_from and UNITTEST:
 		submitted_from = 'unittest'
@@ -212,17 +213,24 @@ def submit_from_nuke(nukefile = '',
 ##		return
 
 	#nuke_exe   = qnuke.main.get_nuke_version()
-	if 'nuke8' in sys.executable.lower():
-		nuke_exe = 'S:/pipeline/programfiles/applications/Nuke8Current/Nuke8.0.exe'
-	elif 'nuke9' in sys.executable.lower():
-		nuke_exe = "S:/pipeline/programfiles/applications/Nuke9Current/Nuke9.0.exe"
-	elif 'nuke10' in sys.executable.lower():
-		nuke_exe = "S:/pipeline/programfiles/applications/Nuke10Current/Nuke10.0.exe"
+	if vray:
+		nuke_exe = 'C:/qvisten_pipeline/programfiles/Nuke10/Nuke10.0.exe'
 	else:
-		print '[qshot] Not sure which Nuke version to use. Trying with Nuke 10'
-		nuke_exe = "S:/pipeline/programfiles/applications/Nuke10Current/Nuke10.0.exe"
+		if 'nuke8' in sys.executable.lower():
+			nuke_exe = 'S:/pipeline/programfiles/applications/Nuke8Current/Nuke8.0.exe'
+		elif 'nuke9' in sys.executable.lower():
+			nuke_exe = "S:/pipeline/programfiles/applications/Nuke9Current/Nuke9.0.exe"
+		elif 'nuke10' in sys.executable.lower():
+			nuke_exe = "S:/pipeline/programfiles/applications/Nuke10Current/Nuke10.0.exe"
+		else:
+			print '[qshot] Not sure which Nuke version to use. Trying with Nuke 10'
+			nuke_exe = "S:/pipeline/programfiles/applications/Nuke10Current/Nuke10.0.exe"
 
-	name       = get_jobname(name, nukefile)
+
+	name  = get_jobname(name, nukefile)
+	if vray:
+		name = name.replace('(nuke','(nuke/vray')
+
 ##	jobtype    = qrender_config2.get_jobtype('nuke', sapphire=sapphire, neatvideo=neatvideo)
 	jobtype    = 'nuke'
 	framerange = get_framerange(start, end, UNITTEST)
@@ -317,6 +325,12 @@ def submit_from_nuke(nukefile = '',
 ##		qube_args.update({'omitgroups':   _omitgroups})
 ##		qube_args.update({'omitgroups':   _omitgroups})
 		qube_args.update({'reservations': qrender_config2.get_setting(jobtype, 'reservations', **qube_args)})
+
+	if vray:
+		qube_args['reservations'] = 'license.nuke_r=1,global.vray=1,host.processors=1+'
+		qube_args['groups'] = ''
+		qube_args['hosts'] = 'SM01,SM04'
+
 	if gui_license:
 		qube_args['reservations'] = qube_args['reservations'].replace('nuke_r','nuke_i')
 
