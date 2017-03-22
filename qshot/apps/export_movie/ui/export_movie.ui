@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1043</width>
-    <height>699</height>
+    <width>965</width>
+    <height>751</height>
    </rect>
   </property>
   <property name="contextMenuPolicy">
@@ -35,9 +35,6 @@
          <property name="topMargin">
           <number>5</number>
          </property>
-         <item>
-          <widget class="QTreeView" name="placeHolderView"/>
-         </item>
         </layout>
        </widget>
       </item>
@@ -62,7 +59,7 @@
          <item>
           <layout class="QHBoxLayout" name="horizontalLayout_6">
            <item>
-            <widget class="QRadioButton" name="field_scan_all">
+            <widget class="QRadioButton" name="f_scan_all">
              <property name="text">
               <string>All</string>
              </property>
@@ -72,7 +69,7 @@
             </widget>
            </item>
            <item>
-            <widget class="QRadioButton" name="field_use_proxy">
+            <widget class="QRadioButton" name="f_use_proxy">
              <property name="toolTip">
               <string>Use proxy version if both fullres and proxy exist</string>
              </property>
@@ -88,16 +85,16 @@
             </widget>
            </item>
            <item>
-            <widget class="QRadioButton" name="field_scan_fullres">
+            <widget class="QRadioButton" name="f_scan_fullres">
              <property name="text">
-              <string>Fullres (exr/dpx)</string>
+              <string>Exr/Dpx</string>
              </property>
             </widget>
            </item>
            <item>
-            <widget class="QRadioButton" name="field_scan_proxy">
+            <widget class="QRadioButton" name="f_scan_proxy">
              <property name="text">
-              <string>Proxy (jpeg/png)</string>
+              <string>Jpeg/Png</string>
              </property>
              <property name="checked">
               <bool>false</bool>
@@ -105,7 +102,7 @@
             </widget>
            </item>
            <item>
-            <widget class="QCheckBox" name="field_scan_movies">
+            <widget class="QCheckBox" name="f_scan_movies">
              <property name="text">
               <string>Movies</string>
              </property>
@@ -144,7 +141,7 @@
             </widget>
            </item>
            <item>
-            <widget class="QSpinBox" name="field_minimum_length">
+            <widget class="QSpinBox" name="f_minimum_length">
              <property name="maximumSize">
               <size>
                <width>45</width>
@@ -248,7 +245,7 @@
            <x>0</x>
            <y>0</y>
            <width>294</width>
-           <height>573</height>
+           <height>625</height>
           </rect>
          </property>
          <layout class="QVBoxLayout" name="verticalLayout_10">
@@ -294,7 +291,7 @@
                   <string notr="true">color: rgb(176, 176, 176);</string>
                  </property>
                  <property name="text">
-                  <string>You can have a good time or a QuickTime ™</string>
+                  <string>You can have a good time or a QuickTime</string>
                  </property>
                 </widget>
                </item>
@@ -335,7 +332,7 @@
             </property>
             <layout class="QHBoxLayout" name="horizontalLayout_12">
              <item>
-              <widget class="QRadioButton" name="field_individual_files">
+              <widget class="QRadioButton" name="f_individual_files">
                <property name="toolTip">
                 <string>Dance for me, you monkey</string>
                </property>
@@ -354,7 +351,7 @@
               </widget>
              </item>
              <item>
-              <widget class="QRadioButton" name="field_single_file">
+              <widget class="QRadioButton" name="f_single_file">
                <property name="text">
                 <string>Export as Single File</string>
                </property>
@@ -405,7 +402,7 @@
                <item>
                 <layout class="QVBoxLayout" name="verticalLayout_7">
                  <item>
-                  <widget class="QRadioButton" name="field_output_default">
+                  <widget class="QRadioButton" name="f_output_default">
                    <property name="minimumSize">
                     <size>
                      <width>108</width>
@@ -421,14 +418,14 @@
                   </widget>
                  </item>
                  <item>
-                  <widget class="QRadioButton" name="field_output_dailies">
+                  <widget class="QRadioButton" name="f_output_dailies">
                    <property name="text">
                     <string>Dailies Folder</string>
                    </property>
                   </widget>
                  </item>
                  <item>
-                  <widget class="QRadioButton" name="field_output_custom">
+                  <widget class="QRadioButton" name="f_output_custom">
                    <property name="enabled">
                     <bool>true</bool>
                    </property>
@@ -492,7 +489,7 @@
                <item>
                 <layout class="QVBoxLayout" name="verticalLayout_8">
                  <item>
-                  <widget class="QRadioButton" name="field_output_same">
+                  <widget class="QRadioButton" name="f_output_same">
                    <property name="minimumSize">
                     <size>
                      <width>108</width>
@@ -505,14 +502,14 @@
                   </widget>
                  </item>
                  <item>
-                  <widget class="QRadioButton" name="field_output_parent">
+                  <widget class="QRadioButton" name="f_output_parent">
                    <property name="text">
                     <string>Parent Folder</string>
                    </property>
                   </widget>
                  </item>
                  <item>
-                  <widget class="QRadioButton" name="field_output_common">
+                  <widget class="QRadioButton" name="f_output_common">
                    <property name="minimumSize">
                     <size>
                      <width>108</width>
@@ -525,7 +522,7 @@
                   </widget>
                  </item>
                  <item>
-                  <widget class="QLineEdit" name="field_prefix">
+                  <widget class="QLineEdit" name="f_prefix">
                    <property name="enabled">
                     <bool>true</bool>
                    </property>
@@ -538,7 +535,7 @@
                   </widget>
                  </item>
                  <item>
-                  <widget class="QLineEdit" name="field_subdir">
+                  <widget class="QLineEdit" name="f_subdir">
                    <property name="enabled">
                     <bool>true</bool>
                    </property>
@@ -555,7 +552,7 @@
               </layout>
              </item>
              <item>
-              <widget class="QCheckBox" name="prefix_dirname">
+              <widget class="QCheckBox" name="f_prefix_parentdir">
                <property name="text">
                 <string>Add Parent Folder's Name  to File Name</string>
                </property>
@@ -652,7 +649,7 @@
               <property name="minimumSize">
                <size>
                 <width>1</width>
-                <height>114</height>
+                <height>153</height>
                </size>
               </property>
               <property name="maximumSize">
@@ -662,357 +659,434 @@
                </size>
               </property>
               <property name="title">
-               <string>Movie Settings</string>
+               <string>Output Settings</string>
               </property>
-              <layout class="QHBoxLayout" name="horizontalLayout_16">
+              <layout class="QVBoxLayout" name="verticalLayout_17">
                <item>
-                <layout class="QVBoxLayout" name="verticalLayout">
+                <layout class="QHBoxLayout" name="horizontalLayout_21">
                  <item>
-                  <layout class="QHBoxLayout" name="horizontalLayout_3">
-                   <item>
-                    <widget class="QLabel" name="label_9">
-                     <property name="enabled">
-                      <bool>true</bool>
-                     </property>
-                     <property name="minimumSize">
-                      <size>
-                       <width>40</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="toolTip">
-                      <string>Movie frame rate</string>
-                     </property>
-                     <property name="statusTip">
-                      <string>Movie frame rate</string>
-                     </property>
-                     <property name="text">
-                      <string>FPS</string>
-                     </property>
-                     <property name="alignment">
-                      <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QSpinBox" name="field_rv_outfps">
-                     <property name="enabled">
-                      <bool>true</bool>
-                     </property>
-                     <property name="minimumSize">
-                      <size>
-                       <width>80</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="toolTip">
-                      <string>Movie frame rate</string>
-                     </property>
-                     <property name="statusTip">
-                      <string>Movie frame rate</string>
-                     </property>
-                     <property name="alignment">
-                      <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                     </property>
-                     <property name="minimum">
-                      <number>24</number>
-                     </property>
-                     <property name="maximum">
-                      <number>30</number>
-                     </property>
-                     <property name="value">
-                      <number>24</number>
-                     </property>
-                    </widget>
-                   </item>
-                  </layout>
+                  <widget class="QLabel" name="label_15">
+                   <property name="text">
+                    <string>Format:</string>
+                   </property>
+                  </widget>
                  </item>
                  <item>
-                  <layout class="QHBoxLayout" name="horizontalLayout_4">
-                   <item>
-                    <widget class="QLabel" name="label_10">
-                     <property name="enabled">
-                      <bool>true</bool>
-                     </property>
-                     <property name="minimumSize">
-                      <size>
-                       <width>40</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="toolTip">
-                      <string>Compression quality. Maximum is 1.</string>
-                     </property>
-                     <property name="statusTip">
-                      <string>Compression quality. Maximum is 1.</string>
-                     </property>
-                     <property name="whatsThis">
-                      <string/>
-                     </property>
-                     <property name="text">
-                      <string>Quality</string>
-                     </property>
-                     <property name="alignment">
-                      <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QDoubleSpinBox" name="field_rv_quality">
-                     <property name="enabled">
-                      <bool>true</bool>
-                     </property>
-                     <property name="minimumSize">
-                      <size>
-                       <width>80</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="toolTip">
-                      <string>Compression Quality.</string>
-                     </property>
-                     <property name="statusTip">
-                      <string>Compression quality. Maximum is 1.</string>
-                     </property>
-                     <property name="whatsThis">
-                      <string>Compression quality. Maximum is 1.</string>
-                     </property>
-                     <property name="alignment">
-                      <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                     </property>
-                     <property name="decimals">
-                      <number>1</number>
-                     </property>
-                     <property name="minimum">
-                      <double>0.800000000000000</double>
-                     </property>
-                     <property name="maximum">
-                      <double>1.000000000000000</double>
-                     </property>
-                     <property name="singleStep">
-                      <double>0.100000000000000</double>
-                     </property>
-                     <property name="value">
-                      <double>0.800000000000000</double>
-                     </property>
-                    </widget>
-                   </item>
-                  </layout>
+                  <widget class="QRadioButton" name="f_export_movie">
+                   <property name="text">
+                    <string>Movie</string>
+                   </property>
+                   <property name="checked">
+                    <bool>true</bool>
+                   </property>
+                  </widget>
                  </item>
                  <item>
-                  <layout class="QHBoxLayout" name="horizontalLayout_7">
+                  <widget class="QRadioButton" name="f_export_imseq">
+                   <property name="enabled">
+                    <bool>false</bool>
+                   </property>
+                   <property name="text">
+                    <string>Image Sequence</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QComboBox" name="f_image_format">
+                   <property name="enabled">
+                    <bool>false</bool>
+                   </property>
+                   <property name="editable">
+                    <bool>false</bool>
+                   </property>
                    <item>
-                    <widget class="QLabel" name="label_7">
-                     <property name="enabled">
-                      <bool>true</bool>
-                     </property>
-                     <property name="minimumSize">
-                      <size>
-                       <width>40</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="toolTip">
-                      <string>Setting to between 0.8 and 2.2 may make movie look less crappy</string>
-                     </property>
-                     <property name="statusTip">
-                      <string>Setting to between 0.8 and 2.2 may make movie look less crappy</string>
-                     </property>
-                     <property name="text">
-                      <string>Gamma</string>
-                     </property>
-                     <property name="alignment">
-                      <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                     </property>
-                    </widget>
+                    <property name="text">
+                     <string>jpeg</string>
+                    </property>
                    </item>
                    <item>
-                    <widget class="QDoubleSpinBox" name="field_rv_outgamma">
-                     <property name="enabled">
-                      <bool>true</bool>
-                     </property>
-                     <property name="minimumSize">
-                      <size>
-                       <width>80</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="toolTip">
-                      <string>Setting to between 0.8 and 2.2 may make movie look less crappy</string>
-                     </property>
-                     <property name="statusTip">
-                      <string>Setting to between 0.8 and 2.2 may make movie look less crappy</string>
-                     </property>
-                     <property name="alignment">
-                      <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                     </property>
-                     <property name="decimals">
-                      <number>1</number>
-                     </property>
-                     <property name="minimum">
-                      <double>0.100000000000000</double>
-                     </property>
-                     <property name="maximum">
-                      <double>3.000000000000000</double>
-                     </property>
-                     <property name="singleStep">
-                      <double>0.100000000000000</double>
-                     </property>
-                     <property name="value">
-                      <double>0.800000000000000</double>
-                     </property>
-                    </widget>
+                    <property name="text">
+                     <string>png</string>
+                    </property>
                    </item>
-                  </layout>
+                   <item>
+                    <property name="text">
+                     <string>exr</string>
+                    </property>
+                   </item>
+                   <item>
+                    <property name="text">
+                     <string>dpx</string>
+                    </property>
+                   </item>
+                   <item>
+                    <property name="text">
+                     <string>tif</string>
+                    </property>
+                   </item>
+                  </widget>
                  </item>
                 </layout>
                </item>
                <item>
-                <layout class="QVBoxLayout" name="verticalLayout_3">
+                <widget class="Line" name="line">
+                 <property name="orientation">
+                  <enum>Qt::Horizontal</enum>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <layout class="QHBoxLayout" name="horizontalLayout_16">
                  <item>
-                  <layout class="QHBoxLayout" name="horizontalLayout">
+                  <layout class="QVBoxLayout" name="verticalLayout">
                    <item>
-                    <widget class="QLabel" name="label_5">
-                     <property name="enabled">
-                      <bool>true</bool>
-                     </property>
-                     <property name="minimumSize">
-                      <size>
-                       <width>42</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="maximumSize">
-                      <size>
-                       <width>20</width>
-                       <height>16777215</height>
-                      </size>
-                     </property>
-                     <property name="text">
-                      <string>Max Size</string>
-                     </property>
-                     <property name="alignment">
-                      <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                     </property>
-                    </widget>
+                    <layout class="QHBoxLayout" name="horizontalLayout_3">
+                     <item>
+                      <widget class="QLabel" name="label_9">
+                       <property name="enabled">
+                        <bool>true</bool>
+                       </property>
+                       <property name="minimumSize">
+                        <size>
+                         <width>40</width>
+                         <height>0</height>
+                        </size>
+                       </property>
+                       <property name="toolTip">
+                        <string>Movie frame rate</string>
+                       </property>
+                       <property name="statusTip">
+                        <string>Movie frame rate</string>
+                       </property>
+                       <property name="text">
+                        <string>FPS</string>
+                       </property>
+                       <property name="alignment">
+                        <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <widget class="QSpinBox" name="f_rv_outfps">
+                       <property name="enabled">
+                        <bool>true</bool>
+                       </property>
+                       <property name="minimumSize">
+                        <size>
+                         <width>80</width>
+                         <height>0</height>
+                        </size>
+                       </property>
+                       <property name="toolTip">
+                        <string>Movie frame rate</string>
+                       </property>
+                       <property name="statusTip">
+                        <string>Movie frame rate</string>
+                       </property>
+                       <property name="alignment">
+                        <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                       </property>
+                       <property name="minimum">
+                        <number>24</number>
+                       </property>
+                       <property name="maximum">
+                        <number>30</number>
+                       </property>
+                       <property name="value">
+                        <number>24</number>
+                       </property>
+                      </widget>
+                     </item>
+                    </layout>
                    </item>
                    <item>
-                    <widget class="QComboBox" name="field_rv_max_size">
-                     <property name="enabled">
-                      <bool>true</bool>
-                     </property>
-                     <property name="minimumSize">
-                      <size>
-                       <width>0</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="toolTip">
-                      <string>If image sequence is larger than this setting, the image will be scaled (while preserving aspect ratio) to fit within this limit.  
+                    <layout class="QHBoxLayout" name="horizontalLayout_4">
+                     <item>
+                      <widget class="QLabel" name="label_10">
+                       <property name="enabled">
+                        <bool>true</bool>
+                       </property>
+                       <property name="minimumSize">
+                        <size>
+                         <width>40</width>
+                         <height>0</height>
+                        </size>
+                       </property>
+                       <property name="toolTip">
+                        <string>Compression quality. Maximum is 1.</string>
+                       </property>
+                       <property name="statusTip">
+                        <string>Compression quality. Maximum is 1.</string>
+                       </property>
+                       <property name="whatsThis">
+                        <string/>
+                       </property>
+                       <property name="text">
+                        <string>Quality</string>
+                       </property>
+                       <property name="alignment">
+                        <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <widget class="QDoubleSpinBox" name="f_rv_quality">
+                       <property name="enabled">
+                        <bool>true</bool>
+                       </property>
+                       <property name="minimumSize">
+                        <size>
+                         <width>80</width>
+                         <height>0</height>
+                        </size>
+                       </property>
+                       <property name="toolTip">
+                        <string>Compression Quality.</string>
+                       </property>
+                       <property name="statusTip">
+                        <string>Compression quality. Maximum is 1.</string>
+                       </property>
+                       <property name="whatsThis">
+                        <string>Compression quality. Maximum is 1.</string>
+                       </property>
+                       <property name="alignment">
+                        <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                       </property>
+                       <property name="decimals">
+                        <number>1</number>
+                       </property>
+                       <property name="minimum">
+                        <double>0.800000000000000</double>
+                       </property>
+                       <property name="maximum">
+                        <double>1.000000000000000</double>
+                       </property>
+                       <property name="singleStep">
+                        <double>0.100000000000000</double>
+                       </property>
+                       <property name="value">
+                        <double>0.800000000000000</double>
+                       </property>
+                      </widget>
+                     </item>
+                    </layout>
+                   </item>
+                   <item>
+                    <layout class="QHBoxLayout" name="horizontalLayout_7">
+                     <item>
+                      <widget class="QLabel" name="label_7">
+                       <property name="enabled">
+                        <bool>true</bool>
+                       </property>
+                       <property name="minimumSize">
+                        <size>
+                         <width>40</width>
+                         <height>0</height>
+                        </size>
+                       </property>
+                       <property name="toolTip">
+                        <string>Setting to between 0.8 and 2.2 may make movie look less crappy</string>
+                       </property>
+                       <property name="statusTip">
+                        <string>Setting to between 0.8 and 2.2 may make movie look less crappy</string>
+                       </property>
+                       <property name="text">
+                        <string>Gamma</string>
+                       </property>
+                       <property name="alignment">
+                        <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <widget class="QDoubleSpinBox" name="f_rv_outgamma">
+                       <property name="enabled">
+                        <bool>true</bool>
+                       </property>
+                       <property name="minimumSize">
+                        <size>
+                         <width>80</width>
+                         <height>0</height>
+                        </size>
+                       </property>
+                       <property name="toolTip">
+                        <string>Setting to between 0.8 and 2.2 may make movie look less crappy</string>
+                       </property>
+                       <property name="statusTip">
+                        <string>Setting to between 0.8 and 2.2 may make movie look less crappy</string>
+                       </property>
+                       <property name="alignment">
+                        <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                       </property>
+                       <property name="decimals">
+                        <number>1</number>
+                       </property>
+                       <property name="minimum">
+                        <double>0.100000000000000</double>
+                       </property>
+                       <property name="maximum">
+                        <double>3.000000000000000</double>
+                       </property>
+                       <property name="singleStep">
+                        <double>0.100000000000000</double>
+                       </property>
+                       <property name="value">
+                        <double>0.800000000000000</double>
+                       </property>
+                      </widget>
+                     </item>
+                    </layout>
+                   </item>
+                  </layout>
+                 </item>
+                 <item>
+                  <layout class="QVBoxLayout" name="verticalLayout_3">
+                   <item>
+                    <layout class="QHBoxLayout" name="horizontalLayout">
+                     <item>
+                      <widget class="QLabel" name="label_5">
+                       <property name="enabled">
+                        <bool>true</bool>
+                       </property>
+                       <property name="minimumSize">
+                        <size>
+                         <width>42</width>
+                         <height>0</height>
+                        </size>
+                       </property>
+                       <property name="maximumSize">
+                        <size>
+                         <width>20</width>
+                         <height>16777215</height>
+                        </size>
+                       </property>
+                       <property name="text">
+                        <string>Max Size</string>
+                       </property>
+                       <property name="alignment">
+                        <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <widget class="QComboBox" name="f_rv_max_size">
+                       <property name="enabled">
+                        <bool>true</bool>
+                       </property>
+                       <property name="minimumSize">
+                        <size>
+                         <width>0</width>
+                         <height>0</height>
+                        </size>
+                       </property>
+                       <property name="toolTip">
+                        <string>If image sequence is larger than this setting, the image will be scaled (while preserving aspect ratio) to fit within this limit.  
 1920x1080 is 16:9; while 1920x1200 is 16:10 - equivalent to most 24 inch monitors</string>
-                     </property>
-                     <property name="statusTip">
-                      <string>If image sequence is larger than this setting, the image will be scaled (while preserving aspect ratio) to fit within this limit</string>
-                     </property>
-                     <property name="currentIndex">
-                      <number>0</number>
-                     </property>
-                     <item>
-                      <property name="text">
-                       <string>1920x1080</string>
-                      </property>
+                       </property>
+                       <property name="statusTip">
+                        <string>If image sequence is larger than this setting, the image will be scaled (while preserving aspect ratio) to fit within this limit</string>
+                       </property>
+                       <property name="currentIndex">
+                        <number>0</number>
+                       </property>
+                       <item>
+                        <property name="text">
+                         <string>1920x1080</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string>1920x1200</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string>1280x720</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string/>
+                        </property>
+                       </item>
+                      </widget>
                      </item>
-                     <item>
-                      <property name="text">
-                       <string>1920x1200</string>
-                      </property>
-                     </item>
-                     <item>
-                      <property name="text">
-                       <string>1280x720</string>
-                      </property>
-                     </item>
-                     <item>
-                      <property name="text">
-                       <string/>
-                      </property>
-                     </item>
-                    </widget>
+                    </layout>
                    </item>
-                  </layout>
-                 </item>
-                 <item>
-                  <layout class="QHBoxLayout" name="horizontalLayout_5">
                    <item>
-                    <widget class="QLabel" name="label_11">
+                    <layout class="QHBoxLayout" name="horizontalLayout_5">
+                     <item>
+                      <widget class="QLabel" name="label_11">
+                       <property name="enabled">
+                        <bool>true</bool>
+                       </property>
+                       <property name="minimumSize">
+                        <size>
+                         <width>0</width>
+                         <height>0</height>
+                        </size>
+                       </property>
+                       <property name="toolTip">
+                        <string>Number of CPU cores to use for rendering. Set to one less than what your computer has.</string>
+                       </property>
+                       <property name="statusTip">
+                        <string>Number of CPU cores to use for rendering. Set to one less than what your computer has.</string>
+                       </property>
+                       <property name="whatsThis">
+                        <string/>
+                       </property>
+                       <property name="text">
+                        <string>Threads</string>
+                       </property>
+                       <property name="alignment">
+                        <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <widget class="QSpinBox" name="f_rv_rthreads">
+                       <property name="enabled">
+                        <bool>true</bool>
+                       </property>
+                       <property name="minimumSize">
+                        <size>
+                         <width>84</width>
+                         <height>0</height>
+                        </size>
+                       </property>
+                       <property name="toolTip">
+                        <string>Number of CPU cores to use for rendering. Set to one less than what your computer has.</string>
+                       </property>
+                       <property name="statusTip">
+                        <string>Number of CPU cores to use for rendering. Set to one less than what your computer has.</string>
+                       </property>
+                       <property name="whatsThis">
+                        <string/>
+                       </property>
+                       <property name="alignment">
+                        <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                       </property>
+                       <property name="minimum">
+                        <number>1</number>
+                       </property>
+                       <property name="value">
+                        <number>8</number>
+                       </property>
+                      </widget>
+                     </item>
+                    </layout>
+                   </item>
+                   <item>
+                    <widget class="QPushButton" name="button_restore_rvio_settings">
                      <property name="enabled">
                       <bool>true</bool>
-                     </property>
-                     <property name="minimumSize">
-                      <size>
-                       <width>0</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="toolTip">
-                      <string>Number of CPU cores to use for rendering. Set to one less than what your computer has.</string>
-                     </property>
-                     <property name="statusTip">
-                      <string>Number of CPU cores to use for rendering. Set to one less than what your computer has.</string>
-                     </property>
-                     <property name="whatsThis">
-                      <string/>
                      </property>
                      <property name="text">
-                      <string>Threads</string>
-                     </property>
-                     <property name="alignment">
-                      <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QSpinBox" name="field_rv_rthreads">
-                     <property name="enabled">
-                      <bool>true</bool>
-                     </property>
-                     <property name="minimumSize">
-                      <size>
-                       <width>84</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="toolTip">
-                      <string>Number of CPU cores to use for rendering. Set to one less than what your computer has.</string>
-                     </property>
-                     <property name="statusTip">
-                      <string>Number of CPU cores to use for rendering. Set to one less than what your computer has.</string>
-                     </property>
-                     <property name="whatsThis">
-                      <string/>
-                     </property>
-                     <property name="alignment">
-                      <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                     </property>
-                     <property name="minimum">
-                      <number>1</number>
-                     </property>
-                     <property name="value">
-                      <number>6</number>
+                      <string>Restore Defaults</string>
                      </property>
                     </widget>
                    </item>
                   </layout>
-                 </item>
-                 <item>
-                  <widget class="QPushButton" name="button_restore_rvio_settings">
-                   <property name="enabled">
-                    <bool>true</bool>
-                   </property>
-                   <property name="text">
-                    <string>Restore Defaults</string>
-                   </property>
-                  </widget>
                  </item>
                 </layout>
                </item>
@@ -1053,9 +1127,12 @@
             </spacer>
            </item>
            <item>
-            <widget class="QCheckBox" name="field_submit_qube">
+            <widget class="QCheckBox" name="f_submit_qube">
              <property name="text">
               <string>Submit to Qube</string>
+             </property>
+             <property name="checked">
+              <bool>true</bool>
              </property>
             </widget>
            </item>
@@ -1133,38 +1210,38 @@
   </action>
  </widget>
  <tabstops>
-  <tabstop>field_rv_outfps</tabstop>
-  <tabstop>field_rv_quality</tabstop>
-  <tabstop>field_rv_rthreads</tabstop>
-  <tabstop>field_rv_outgamma</tabstop>
+  <tabstop>f_rv_outfps</tabstop>
+  <tabstop>f_rv_quality</tabstop>
+  <tabstop>f_rv_rthreads</tabstop>
+  <tabstop>f_rv_outgamma</tabstop>
  </tabstops>
  <resources/>
  <connections>
   <connection>
-   <sender>field_output_default</sender>
+   <sender>f_output_default</sender>
    <signal>clicked(bool)</signal>
    <receiver>widget_outputDir</receiver>
    <slot>setDisabled(bool)</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>771</x>
-     <y>186</y>
+     <x>858</x>
+     <y>170</y>
     </hint>
     <hint type="destinationlabel">
-     <x>775</x>
-     <y>303</y>
+     <x>1021</x>
+     <y>330</y>
     </hint>
    </hints>
   </connection>
   <connection>
-   <sender>field_output_dailies</sender>
+   <sender>f_output_dailies</sender>
    <signal>clicked(bool)</signal>
    <receiver>widget_outputDir</receiver>
    <slot>setDisabled(bool)</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>806</x>
-     <y>203</y>
+     <x>858</x>
+     <y>193</y>
     </hint>
     <hint type="destinationlabel">
      <x>814</x>
@@ -1173,30 +1250,30 @@
    </hints>
   </connection>
   <connection>
-   <sender>field_output_custom</sender>
+   <sender>f_output_custom</sender>
    <signal>clicked(bool)</signal>
    <receiver>widget_outputDir</receiver>
    <slot>setEnabled(bool)</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>770</x>
-     <y>234</y>
+     <x>858</x>
+     <y>216</y>
     </hint>
     <hint type="destinationlabel">
-     <x>765</x>
-     <y>304</y>
+     <x>1021</x>
+     <y>330</y>
     </hint>
    </hints>
   </connection>
   <connection>
-   <sender>field_output_same</sender>
+   <sender>f_output_same</sender>
    <signal>clicked(bool)</signal>
    <receiver>widget_outputDir</receiver>
    <slot>setDisabled(bool)</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>906</x>
-     <y>184</y>
+     <x>1019</x>
+     <y>170</y>
     </hint>
     <hint type="destinationlabel">
      <x>894</x>
@@ -1205,14 +1282,14 @@
    </hints>
   </connection>
   <connection>
-   <sender>field_output_parent</sender>
+   <sender>f_output_parent</sender>
    <signal>clicked(bool)</signal>
    <receiver>widget_outputDir</receiver>
    <slot>setDisabled(bool)</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>917</x>
-     <y>204</y>
+     <x>1019</x>
+     <y>193</y>
     </hint>
     <hint type="destinationlabel">
      <x>928</x>
@@ -1221,14 +1298,14 @@
    </hints>
   </connection>
   <connection>
-   <sender>field_output_common</sender>
+   <sender>f_output_common</sender>
    <signal>clicked(bool)</signal>
    <receiver>widget_outputDir</receiver>
    <slot>setDisabled(bool)</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>949</x>
-     <y>226</y>
+     <x>1019</x>
+     <y>216</y>
     </hint>
     <hint type="destinationlabel">
      <x>959</x>
@@ -1237,14 +1314,14 @@
    </hints>
   </connection>
   <connection>
-   <sender>field_individual_files</sender>
+   <sender>f_individual_files</sender>
    <signal>clicked(bool)</signal>
    <receiver>groupBox_sequenceOutput</receiver>
    <slot>setDisabled(bool)</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>863</x>
-     <y>131</y>
+     <x>890</x>
+     <y>110</y>
     </hint>
     <hint type="destinationlabel">
      <x>858</x>
@@ -1253,18 +1330,194 @@
    </hints>
   </connection>
   <connection>
-   <sender>field_single_file</sender>
+   <sender>f_single_file</sender>
    <signal>clicked(bool)</signal>
    <receiver>groupBox_sequenceOutput</receiver>
    <slot>setEnabled(bool)</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>944</x>
-     <y>128</y>
+     <x>1015</x>
+     <y>110</y>
     </hint>
     <hint type="destinationlabel">
      <x>992</x>
      <y>347</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>f_export_movie</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>f_image_format</receiver>
+   <slot>setDisabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>847</x>
+     <y>500</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>1001</x>
+     <y>502</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>f_export_imseq</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>f_image_format</receiver>
+   <slot>setEnabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>933</x>
+     <y>494</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>1012</x>
+     <y>499</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>f_export_movie</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>f_rv_outfps</receiver>
+   <slot>setEnabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>839</x>
+     <y>496</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>863</x>
+     <y>540</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>f_export_imseq</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>f_rv_outfps</receiver>
+   <slot>setDisabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>933</x>
+     <y>497</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>877</x>
+     <y>536</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>f_export_movie</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>label_9</receiver>
+   <slot>setEnabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>851</x>
+     <y>496</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>780</x>
+     <y>539</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>f_export_movie</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>label_10</receiver>
+   <slot>setEnabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>849</x>
+     <y>493</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>788</x>
+     <y>567</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>f_export_imseq</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>f_rv_quality</receiver>
+   <slot>setDisabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>946</x>
+     <y>503</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>855</x>
+     <y>560</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>f_export_imseq</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>f_rv_quality</receiver>
+   <slot>setDisabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>954</x>
+     <y>500</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>872</x>
+     <y>561</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>f_export_imseq</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>label_10</receiver>
+   <slot>setDisabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>956</x>
+     <y>494</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>786</x>
+     <y>565</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>f_export_imseq</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>label_9</receiver>
+   <slot>setDisabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>951</x>
+     <y>503</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>785</x>
+     <y>533</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>f_export_movie</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>f_rv_quality</receiver>
+   <slot>setEnabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>851</x>
+     <y>497</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>876</x>
+     <y>566</y>
     </hint>
    </hints>
   </connection>

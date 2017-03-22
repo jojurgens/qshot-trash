@@ -101,12 +101,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		    TaskUserColumn(gridConfig=gridConfig),
 
 		    ('priority',     '',                'int',     True  , {}),
-		    ('custom_task',  '',                'bool',     True  , {'hidden':True}),
+		    ('custom_task',  '',                'bool',    True  , {'hidden':True}),
 
 		    ('bid_days',     'Bid Days',        'float',   True  , {'tip': TIP}),
-		    ('bid_days2',     'Bid2',        'float',   True  , {'hidden':True, 'tip': TIP}),
+		    ('bid_days2',    'Bid2',            'float',   True  , {'hidden':True, 'tip': 'The Bid Days value for each individual shot'}),
 		    ('days_adjust',  'Days Adjust',     'float',   True  , {'tip': TIP}),
-		    ('days_adjust2',  'Days Adjust 2',     'float',   True  , {'hidden':True, 'tip': TIP}),
+		    ('days_adjust2',  'Days Adjust 2',  'float',   True  , {'hidden':True, 'tip': 'The Days Adjust value for each individual shot'}),
 
 ##		    ('duration',   'Estimated Days',   'float',      True,
 ##		     {'cellContextMenu': task_menu.TaskDateMenu,
@@ -121,11 +121,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 
 		    #('progress',   '',   'int',      True  , {}),
 		    ('worked',     'Worked Days',     'float',   True  , {'tip': TIP}),
-		    ('worked2',       'Worked 2',     'float',   True  , {'hidden':True, 'tip': TIP}),
+		    ('worked2',       'Worked 2',     'float',   True  , {'hidden':True, 'tip': 'The Worked value for each individual shot'}),
 		    ('remaining',  'Remaining Days',  'float',   True  , {'tip': TIP}),
-		    ('remaining2',    'Remaining 2',     'float',   True  , {'hidden':True, 'tip': TIP}),
+		    ('remaining2',    'Remaining 2',     'float',   True  , {'hidden':True, 'tip': 'The Remaining value for each individual shot'}),
 		    #('remaining2',  'Remaining Days',  'float',   True  , {'tip': TIP}),
-
 
 		    ('status_changed_by', '',   'str',      False  , {'hidden':False}),
 		    ('status_changed',   '',   'date',      False  , {'hidden':False, 'width':75}),

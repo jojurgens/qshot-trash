@@ -1,6 +1,11 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
 import datetime as dt
+from qshot.qt import QtGui
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+
+from qshot import Path
 import qshot.ui.icons.qrc
 import qshot.icons2 as qicons
 import qshot.entities.prettydate as prdate
@@ -140,6 +145,9 @@ def _create_entry(task, data, delegates_scratch, webpage=False):
 			entry = data['_metadata'] = -1
 
 	if entry is not None:
+		if isinstance(entry, int):
+			# ADD ROLLBAR WARNING
+			return ''
 		if not isinstance(entry, list) and entry not in (None,-1):
 			if not entry.get('summary'):
 				return ''
@@ -178,7 +186,15 @@ def write_html(projectname, steps):
 	all_tasks = [t.extract() for t in all_tasks]
 	tasks = {}
 	for t in all_tasks:
-		seq,step = t['code'].split('_')
+		if 'cache_anim' in t['code']:
+			seq,step = t['code'].split('_')[0], 'cache_anim'
+		else:
+			try:
+				seq,step = t['code'].split('_')
+			except:
+				seq,step = t['code'].split('_')[0], '???'
+
+
 		tasks.setdefault(seq, {})
 		tasks[seq][step] = t
 
@@ -194,11 +210,13 @@ def write_html(projectname, steps):
 			HTML.append('</td>')
 		HTML.append('</tr>')
 	HTML.append('</table>')
-	from qshot import Path
-	Path(r'c:\qvisten_pipeline\task_summary_%s.html'%projectname).write('\n'.join(HTML))
+
+	HTML = '\n'.join(HTML)
+	HTML = HTML.replace('`','<').replace('^','>')
+	Path(r'c:\qvisten_pipeline\task_summary_%s.html'%projectname).write(HTML)
 
 
 
 if __name__=='__main__':
-	write_html('knutsen', ('layout','block','anim','sim','light','comp'))
-	write_html('solan2',  ('shoot','cleanup','vfx','comp'))
+	write_html('elias', ('layout','block','anim','sim','light','comp'))
+	#write_html('solan2',  ('shoot','cleanup','vfx','comp'))

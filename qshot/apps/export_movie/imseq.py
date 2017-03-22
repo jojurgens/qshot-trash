@@ -218,10 +218,8 @@ class GetImSeqs(UserList):
 						if self.use_proxy:
 							proxy = self._find_proxy(subdir, imseq)
 						if proxy:
-							print 'b1:',subdir
 							yield proxy
 						else:
-							print 'b2:',subdir
 							yield imseq
 
 						if self.find_proxy:

@@ -262,7 +262,6 @@ def shot_renamed(projectname='', events=False):
 
 def version_fix_newest(projectname=''):
 	qshot.sql.events .NO_EVENTS2 = True
-
 	# hack fix, sync Activity.updated, Version.newest
 	from qshot.sql.model import Activity
 
@@ -290,7 +289,6 @@ def version_fix_newest(projectname=''):
 	print i, len(activities)
 	ac.commit()
 	print 'COCKSHIT'
-
 
 ##	activities = execute('SELECT version_id,  FROM activity '
 ##		                 "WHERE `group`='%s' %s" % (group, projectname))
@@ -368,12 +366,10 @@ def version_updated(projectname=''):
 ##	version_columns = ','.join(['code', 'id', 'project_id', 'shotname', 'shot_id',
 ##		                        'newest','created_by_str','created_at','created_by_id',
 ##		                        'projectname','step', '_thumbnail', 'length'])
-#	                    " AND NOT (projectname='knerten4' AND step
 	versions = execute(("SELECT code, id, step, created_at, newest, newest, length"
 	                    " FROM VERSION"
 	                    " WHERE projectname='%s'"
 	                    " AND newest > created_at") % projectname)
-
 
 	activities = Activity.find(Activity.projectname==projectname,
 	                           Activity.group=='version_created')
@@ -391,7 +387,7 @@ def version_updated(projectname=''):
 				print ac.name, version['newest'] -  ac.date1, ac.text
 			else:
 				print ac.name, ac.text
-			ac.date1 = version['newest'] #
+			ac.date1 = version['newest'] # 
 			updated.append(ac)
 
 ##			#version_data = dict((x, version[x]) for x in ['newest', 'step', 'length'])
@@ -484,11 +480,12 @@ def take_shoot(projectname):
 		if ac.entity_id in by_take:
 			print 'ERROR: duplicate entries'
 		by_take[ac.entity_id] = ac
+	
+	new_records = []
 
-	new_records, updated_records = [], []
-	for take in takes: # entity = takes[0]
-		entity = take
-		ac = by_take.get(take.id)
+	for entity in takes: # entity = takes[0]
+		#for operation in ('started', 'finished'):
+		if not entity.started and not entity.finished:
 		UPDATE = False
 		if not ac:
 			ac = Activity('take_shoot %s' % take.code,
@@ -531,7 +528,7 @@ def take_shoot(projectname):
 
 
 
-		if UPDATE:
+		if UPDATE:	
 			data = dict((k, entity[k]) for k in ['animator',
 		                                         'code',
 		                                         'finished',
@@ -607,7 +604,6 @@ def shot_length_changed(projectname):
 		new_records.append(activity)
 		activity.add_to_session()
 		print 'shot_length_changed:', projectname, event['entity_name'], ACTION['text'].format(**event)
-
 
 	if new_records:
 		Activity.commit()
@@ -1034,7 +1030,7 @@ def main():
 	    #'take_shoot':          [],
 	    #'shot_created':        [],
 	    #'version_created':     [],
-	    'shot_length_changed': active_projects}
+	    'shot_length_changed': active_projects} 
 
 	result = dict((k, {}) for k in CONFIG.keys())
 
@@ -1053,8 +1049,8 @@ def main():
 		tm = time.time()
 		result['take_shoot'] = take_shoot(project)
 		print "\nACTIVITY: take_shoot('%s'): %s sec - Created %i, updated %i entries" \
-	          % (project, round(time.time()-tm, 3),
-		         len(result['take_shoot'][0]),
+	          % (project, round(time.time()-tm, 3), 
+		         len(result['take_shoot'][0]), 
 		         len(result['take_shoot'][1]))
 		m.Activity._replace_sessions(print_=False)
 
