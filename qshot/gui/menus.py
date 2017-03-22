@@ -786,9 +786,11 @@ class CopyMenu(QtGui.QMenu):
 		if self.page_type=='Shot':
 			makeAction(self, 'Copy Latest Version Paths',
 				       lambda *x: self.copyPaths('Shot'))
-		if self.page_type in ('Asset',):# 'Sequence', 'Version', 'Project', 'Take'):
+
+		if self.page_type in ('Asset','Version','Take'):# 'Sequence', 'Version', 'Project', 'Take'):
 			makeAction(self, 'Copy Paths',
 				       lambda *x: self.copyPaths(self.page_type))
+
 		makeAction(self, 'Copy Thumbnails',
 	               lambda *x: self.copyThumbnails())
 
@@ -886,6 +888,13 @@ class CopyMenu(QtGui.QMenu):
 				if ass['path_root'] and ass['path_ref']:
 					path = (ass['path_root'] +'/'+ ass['path_ref']).replace('/','\\')
 					paths.append(path)
+		elif what=='Version':
+			paths = []
+			from qshot.projectpaths.version_path import get_path
+			for version in self.getData():
+				path = get_path(version, fullres=True) % version['source_in']
+				paths.append(path)
+
 		if paths:
 			self.setClipBoard('\n'.join(paths))
 		else:
