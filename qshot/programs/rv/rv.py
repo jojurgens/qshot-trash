@@ -234,7 +234,10 @@ class PlayList(sdict):
 	def rvio_command(self, output=None, tempname=True, head=0, tail=0, **kwargs):
 		self.__debug('')
 		source = self.get_input(head=head, tail=tail, unc=output.endswith('.mov'), rvio=True)
+
+		# Get the output path - eg \\qfiLe01\feature\movie...\q000.0_s001.0_anim.mov
 		dest = self.get_output(output, tempname, head=head, tail=tail)
+
 
 		args = self.rv_options.copy()
 		args.update(kwargs)
@@ -288,8 +291,10 @@ class PlayList(sdict):
 		       ' -v '
 		       ' -o "%(output)s"') % args
 
+
 		cmd = RvioCommand(cmd, args)
 		return cmd
+
 
 	def set_maximum_size(self, args): # 		width,height = self.rv_options['max_width'], self.rv_options['max_height']
 		if self.rv_options['max_width'] or self.rv_options['max_height']:
@@ -328,13 +333,16 @@ class PlayList(sdict):
 
 	def get_input(self, quotes=True, head=0, tail=0, video=True, audio=True,
 	              unc=False, rvpush=False, rvio=False):
+		"""
+		Create the session file, or generate the footage string - eg [ source.#exr audio.wav ]
+
+		Note that footage strings haven't been tested for years. No idea if it still works
+		"""
 		self.__debug('')
 		INPUT = self.args['INPUT']# or self._paths['frame']
 		if not isinstance(INPUT, list):
 			INPUT = [INPUT]
 
-		# TOTAL SESSION REFACTOR STARTS HERE
-##		source = inp.get('source', inp.get('image_sequence'))
 		try:
 			is_quicktime = any([Path(inp['source']).ext.lower() in ('.mov','.mp4',',mv4')\
 			                    for inp in INPUT])
