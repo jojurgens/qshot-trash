@@ -76,13 +76,12 @@ if OVERLAY:
     {hud_bottom_left}
     {hud_bottom_right}"""
 
-
+# float fps = {fps}
 CUT_TEMPLATE += """
     {cut_in_out}
 
 group
     {{
-        float fps = {fps}
         float audioOffset = {audio_offset_seconds}
     }}
 }}
@@ -272,12 +271,13 @@ def _do_cut(cut, options, i, rvio=False):
 	_debug_cut_source5 = cut['source']
 
 
-	if 'kongsberg' in cut['source'].lower()\
-	   or 'olsenbanden' in cut['source'].lower():
-		cut['fps'] = 25
-	elif cut['fps'] is None:
-		cut['fps'] = 24 # wasnt this supposed to have been fixed
-
+	#if 'kongsberg' in cut['source'].lower()\
+	#   or 'olsenbanden' in cut['source'].lower()\
+	#   or 'knerten4' in cut['source'].lower():
+	#	cut['fps'] = 100
+	#elif cut['fps'] is None:
+	#	cut['fps'] = 24 # wasnt this supposed to have been fixed
+	cut['fps'] = options['outfps']
 
 
 ##	if IS_HAKKE_MOVIE or not cut['audio'] or cut['audio'].endswith('-1'):

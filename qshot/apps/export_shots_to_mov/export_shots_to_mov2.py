@@ -299,13 +299,19 @@ def _get_rvio_command_AND_check_date(entity, output_dir,
 		force_size_hack = None
 ##		elif entity['projectname'] == 'knutsen':
 ##			force_size_hack = (1440,0)
+
+	# goddamn fps hack
+	fps = 25 if ('olsenbanden'  in entity['projectname']
+	            or 'kongsberg' in entity['projectname']
+	            or 'knerten4'  in entity['projectname']) else 24
+
 	options, playlist = rv.get_playlist_from_shotlist(None, [entity],
 	                                                  PAGE_TYPE='Shot',
 	                                                  OPTIONS=playback_settings)
 	session = rv.Rv(playlist,
 	                rvpush_operation = 'set',
 	                rvpush_tag = str(int(time.time())),
-	                #outfps = 24,
+	                outfps = fps,
 	                force_size_hack = force_size_hack,
 	                **options)
 	##	session.play()
@@ -313,11 +319,6 @@ def _get_rvio_command_AND_check_date(entity, output_dir,
 	outpath = _get_movie_path(version, entity, prpaths)
 	if output_dir:
 		outpath = Path(output_dir, outpath.name)
-
-	# goddamn fps hack
-	fps = 25 if ('olsenbanden' in outpath
-	             or 'kongsberg' in outpath
-	             or 'knerten4' in outpath) else 24
 
 	cmd = session.get_command(outpath, max_width=1280, max_height=720, outfps=fps)
 
