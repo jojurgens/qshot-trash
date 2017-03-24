@@ -86,8 +86,8 @@ def create_note(
 	code = code[:255]
 
 	# Get database records for passed entities
-	project    = base.resolve_entity('Project', project)
-	tasks = base.resolve_entities('Task',  tasks, project)
+	project = base.resolve_entity('Project', project)
+	tasks   = base.resolve_entities('Task',  tasks, project)
 
 	linked = dict(
 	    assets     = base.resolve_entities('Asset',     assets,     project),
@@ -97,6 +97,7 @@ def create_note(
 	    versions   = base.resolve_entities('Version',   versions,   project),
 	    assetfiles = base.resolve_entities('Assetfile', assetfiles, project))
 	del(assets, sequences, shots, takes, versions, assetfiles)
+
 
 ##	# Each shot may only have a single sticky note
 ##	if type=='sticky':
@@ -110,8 +111,9 @@ def create_note(
 			raise qshot.SchemaError(
 			    'Notes can be only be linked to a single %s' % typ.lower()[:-1])
 
-	# Link the note to a shot or an asset, depending on what the task is linked to
-	# This should probably be a model validator
+	# If note is assigned to a task, link it to the task's parent shot or asset as well.
+	# TODO: This needs to be implemented for Sequences)
+	# TODO: This should probably be a model validator
 	if tasks and tasks[0].link_type!='stupid_tasknote_hack'\
 	   and not linked['assets'] and not linked['shots']:
 		# Try to figure out shot or asset based on what the task is linked to
@@ -142,7 +144,7 @@ def create_note(
 	# Create the Note SqlAlchemy record
 	NOTE = m.Note(code)
 
-	if tasks and tasks[0].link_type=='stupid_tasknote_hack':
+	if tasks and tasks[0].link_type=='stupid_tasknote_hack': # move this up
 		NOTE.link_code = tasks[0]['code']
 		NOTE.tasks = tasks
 
@@ -184,10 +186,29 @@ def create_note(
 				del(d['step'])
 
 			elif tasks:
-
 				NOTE.link_tasks_to_note(tasks)
 				if all([t.step==tasks[0].step for t in tasks]):
 					NOTE.step = tasks[0].step
+
+
+	# Hacky support for versions. When a note is added to a version, also add the
+	# parent shot, and the shot's task with corresponding step (if it exists)
+	if linked['versions']:
+		NOTE.shots = [x.shot for x in linked['versions']]
+
+		# Also link to matching task - only doing single version now
+		version_step = linked['versions'][0].step
+		if version_step == 'denoise':
+			version_step = 'cleanup'
+		if version_step == 'render':
+			version_step = 'light'
+
+		version_tasks = linked['versions'][0].shot.tasks
+		NOTE.tasks = [x for x in version_tasks if x.step==version_step]
+
+		NOTE.link_type = 'Shot' # eggghh
+		NOTE.link_code = ','.join([x.code for x in linked['versions']])
+
 
 
 ##		if linked['assets']:
