@@ -291,15 +291,15 @@ def submit_from_nuke(nukefile = '',
 		'env':       env,
 	    'notes':    'Submitted from %s\nQshot version %s' % (__file__, qshot.__detailed_version__),
 		'package' : {
-	        '-m':             8,
 		    'executable':     nuke_exe,
 		    'cmdline':        cmdline,
+	        'useAllCores ':   1,
 		    'simpleCmdType':  'Nuke (cmdline)',
 		    'script':         nukefile,
 		    'rangeChunkSize': 10,
 		    'rangeExecution': 'chunks:10',
 		    'range':          framerange_str,
-		    'executeNodes':    writeNodes_str, # whats this?
+		    'executeNodes':   writeNodes_str, # whats this?
 		    #'frameCount': 	  (framerange[1]-framerange[0]+1),
 		    #'regex_errors': qrender_config2.get_regex_errors('nuke'),
 		    #'regex_highlights': qrender_config2.get_regex_highlights('nuke'),
