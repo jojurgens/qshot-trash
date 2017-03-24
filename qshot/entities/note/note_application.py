@@ -1,5 +1,10 @@
 # -*- coding: utf-8-*-
 
+"""BUGS:
+When reverting note, doesnt update until switch entity
+
+"""
+
 import time
 import warnings
 import qshot
@@ -40,6 +45,7 @@ class NoteContext(_qshot_core.Context):
 		self.current_note = None
 		self._force_include_notes = force_include_notes
 		self.app = app
+		isinstance(self.app, NoteApplication)
 
 	def __repr__(self):
 		note_ids = [n['id'] for n in self.notes]
@@ -262,6 +268,7 @@ class NoteApplication(_qshot_core.Application):
 		self.context._notes = None
 		self.context.current_note = None
 		self.set_context(self.context.entity, current_note)
+
 
 	def refresh_context(self):
 		self.log.debug('NoteApplication.refresh_context()')
@@ -489,6 +496,8 @@ class NoteGuiApp(NoteApplication):
 			self.open_note()
 		elif what=='close_note':
 			self.close_note()
+		elif what=='toggle_show_closed':
+			self.refresh_context()
 		elif what=='refresh_context':
 			self.refresh_context()
 		elif what=='set_current_note':
@@ -509,8 +518,9 @@ class NoteGuiApp(NoteApplication):
 			self.show_info('No note selected')
 			return
 
-		data = dict((x, form._note_values.get(x))
-			        for x in ('subject','content','type', 'step', 'attachment'))
+		data = dict((x, self.context.current_note.get(x))
+			        for x in ('subject', 'content', 'type', 'step',
+		                      'attachment', 'author', 'status', '_thumbnail'))
 
 		clipboard = QtGui.QApplication.clipboard()
 		text = u'{subject}\n{content}'.format(**data)

@@ -320,7 +320,7 @@ class NoteWidget(note_widgets._NoteWidget):
 			self.show_closed_notes_checkBox = cb
 			cb.setObjectName(self.name+'/show_closed_notes_checkBox-292n')
 			cb._alwaysHide = self.config_page['page_type'] == 'Note'
-			cb.clicked[bool].connect(lambda *x: self.note_signal.emit('refresh_context',{}))
+			cb.clicked[bool].connect(lambda *x: self.note_signal.emit('toggle_show_closed',{}))
 			cb.setFocusPolicy(Qt.NoFocus)
 			splitterTopLayout.addWidget(cb)
 

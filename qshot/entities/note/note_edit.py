@@ -183,7 +183,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.editing_something = None
 		self.reply_boxes = []
 		self.DICT = self.__dict__
-		self.JUST_SHUT_THE_FUCK_UP = False
+		##self.JUST_SHUT_THE_FUCK_UP = False
 
 		self.build()
 		self._emailer = Emailer(self)
@@ -596,7 +596,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		          set_focus_to_new_note = True,
 		          caller = ''):
 		self.log.info('save_note called by %s' % caller)
-		self.JUST_SHUT_THE_FUCK_UP = True
+		##self.JUST_SHUT_THE_FUCK_UP = True
 		data = {'type': type,
 				'step': step}
 
@@ -674,7 +674,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		else:
 			self.DADDY.set_focus_to_grid()
 
-		self.JUST_SHUT_THE_FUCK_UP = False
+		##self.JUST_SHUT_THE_FUCK_UP = False
 
 
 	def _after_save_new_note(self, note):

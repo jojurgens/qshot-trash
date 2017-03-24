@@ -15,8 +15,7 @@ else:
 	import qshot.entities.qgrid as qgrid_entities
 
 _ICONS = qicons.noteIcons()
-_iconpath = r'C:\qvisten_pipeline\qshot\qshot\entities\note\ui'
-_iconpath = os.path.dirname(os.path.dirname(__file__))+'/ui'
+_iconpath = os.path.dirname(os.path.dirname(__file__))+'/ui/icons'
 _ICONS = {
     'type': {
         'sticky':  qicons.Icon(_iconpath+'/sticky.png'),
