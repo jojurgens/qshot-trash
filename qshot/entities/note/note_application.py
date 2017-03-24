@@ -1,7 +1,9 @@
 # -*- coding: utf-8-*-
 
 """BUGS:
-When reverting note, doesnt update until switch entity
+When reverting/deleting note, doesnæt update until switch entity (sometimes)
+Step not saved on Sequence notes, or not shown in grid
+Craete Note step combo not always showing steps
 
 """
 
@@ -115,39 +117,12 @@ class NoteApplication(_qshot_core.Application):
 		else:
 			self.signals = None
 
-	def set_no_context(self):
-		# check if we need saving
-		self.context = None
-		# Hack: loadingGrid_blockSignals prevents NoteWidget._onGridSelectionChanged()
-		#       from firing set_current_note so that we end up with multiple calls
-		panel = self.window
-		panel.loadingGrid_blockSignals = True
-		panel.GRID.CONTROLLER.clear()
-		panel.box.clearNoteEdit(force_refresh_gui=True)
-		# clear clearNoteEdit does this: panel.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
-		del(panel.loadingGrid_blockSignals)
-
-	def set_context(self, entity,
-	                current_note = None,
-	                refresh_gui = True,
-	                force_refresh_gui = False,
-	                force_include_notes = None):
-		if entity=='NO_NOTES_CLEAR_PANEL': # hack, obviously
-			self.set_no_context()
-			return
-
+	def set_context(self, entity, force_include_notes = None):
 		if 'ID' not in entity:
 			entity['ID'] = [entity.get('entity_type'), entity.get('code'), entity.get('id')]
 		if 'STR' not in entity:
 			entity['STR'] = '<{0} {1}/{2}>'.format(*entity['ID'])
 		self.log.info(u'App set_context: %s' % entity['STR'])
-
-		isinstance(self.window, note_sidepanel.NoteWidget)
-
-		if self.window and not force_refresh_gui:
-			# Save note/reply if required
-			if self.window.form.this_fucking_save_travesty():
-				return
 
 		self.context = NoteContext(entity, app=self,
 		                           force_include_notes=force_include_notes)
@@ -156,110 +131,7 @@ class NoteApplication(_qshot_core.Application):
 		self.context.code = entity['code']
 		self.context.id = entity['id']
 		self.context.projectname = entity['projectname']
-
-		if hasattr(self.window,'show_closed_notes_checkBox'):
-			show_closed = self.window.show_closed_notes_checkBox.isChecked()
-		else:
-			show_closed = True
-
-		if current_note:
-			self.context.set_current_note(current_note)
-		elif self.context.notes:
-			if show_closed:
-				notes = sorted(self.context.notes, key=lambda x: x['created_at'])
-			else:
-				notes = sorted(self.context._open_notes, key=lambda x: x['created_at'])
-				#if force_include_notes:
-				#	notes = []
-				#	for n in self.context.notes:
-				#		if n['id'] in force_include_notes or not n['closed']
-
-			if notes:
-				self.context.set_current_note(notes[-1])
-			else:
-				self.context.set_current_note(None)
-		else:
-			self.context.set_current_note(None)
-
-		# TODO: Move the rest to NoteGui when done
-		# TODO: Select correct row after toggling showing closed notes
-		if (refresh_gui or force_refresh_gui) and self.window:
-			panel = self.window
-##			self.window.edit_area.JUST_SHUT_THE_FUCK_UP = True
-##			if self.context._notes:  self.context.current_note = self.context._notes[0]
-##			closed_notes_count = 0
-			if show_closed:
-				notes = self.context.notes
-			else:
-##				notes = [x for x in self.context.notes if not x['closed']]
-				notes = self.context._open_notes
-##				closed_notes_count = len(self.context._closed_notes)
-
-			if notes:
-				self.load_gui(notes=notes, panel=True, grid=True,
-				              form=True, caller='set_context')
-			else:
-				# Hack: loadingGrid_blockSignals prevents NoteWidget._onGridSelectionChanged()
-				#       from firing set_current_note so that we end up with multiple calls
-				panel.loadingGrid_blockSignals = True
-				panel.GRID.CONTROLLER.clear()
-				panel.box.clearNoteEdit(force_refresh_gui=True)
-				# clear clearNoteEdit does this: panel.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
-				del(panel.loadingGrid_blockSignals)
-
-			panel._refreshClosedNotesCheckbox(len(self.context._closed_notes))
 		return self.context
-
-
-	def load_gui(self, panel=False, grid=False, form=False,
-	             caller='', force_refresh_gui=False, notes=None):
-		print("App.load_gui panel=%s, grid=%s, form=%s, caller=%s'" \
-		      % (panel,grid,form,caller))
-		if notes and not grid:
-			raise Exception('stupid fuckmonkey')
-		widget = self.window
-		widget.setBusy(True)
-		if panel:
-			widget.loadNotePanel2(self.context)
-		if grid:
-			widget.GRID.loadNotesGrid2(notes,
-			                          self.context.current_note)
-		if form:
-			widget.form.loadNoteForm2(self.context,
-				                     force_refresh_gui=force_refresh_gui)
-		widget.setBusy(False)
-
-
-	def set_current_note(self, note):
-		""" FUCK YOU# ehhh...
-		# Super calls self.context.set_current_note(note)
-		# Maybe this is too complicated, having separate gui and controller methods
-		reload(note_scratch)
-		note_scratch.APP_gui_set_current_note(self, note)
-
-		super(NoteGuiApp, self).set_current_note(note)"""
-		panel = self.window
-		# Save note/reply if required
-		if panel.form.this_fucking_save_travesty():
-			return
-
-		self.context.set_current_note(note)
-
-		if not note:
-			panel.box.clearNoteEdit()
-		else:
-			#self.window.box.load_note_in_form(note)
-			self.load_gui(form=True, caller='set_current_note')
-		"""
-		if self.window.box.hasUnsaved Changes():
-			self.window.box.save_note(set_focus_to_grid=False, refresh_context=False) # crea2ting_new?
-
-		super(NoteGuiApp, self).set_current_note(note)
-		if not note:
-			self.window.box.clearNoteEdit()
-		else:
-			self.window.box.load_note_in_form(note)
-		"""
 
 	def force_reload_damnit(self):
 		current_note = self.context.current_note
@@ -482,6 +354,142 @@ class NoteGuiApp(NoteApplication):
 
 		return self.window
 
+	def set_context(self, entity,
+	                current_note = None,
+	                refresh_gui = True,
+	                force_refresh_gui = False,
+	                force_include_notes = None):
+		if entity=='NO_NOTES_CLEAR_PANEL': # hack, obviously
+			self._set_no_context()
+			return
+
+		isinstance(self.window, note_sidepanel.NoteWidget)
+
+		if self.window and not force_refresh_gui:
+			# Save note/reply if required
+			if self.window.form.this_fucking_save_travesty():
+				return
+
+		if hasattr(self.window,'show_closed_notes_checkBox'):
+			show_closed = self.window.show_closed_notes_checkBox.isChecked()
+		else:
+			show_closed = True
+
+		# Call the main set_context method
+		super(NoteGuiApp, self).set_context(entity)
+
+
+		# Set the current note on context. This doesn't serve any purpose
+		# when not running in gui
+		if current_note:
+			self.context.set_current_note(current_note)
+		elif self.context.notes:
+			notes = sorted(self.context.notes, key=lambda x: x['created_at'])
+			#[n['subject'] for n in notes]
+			##if force_include_notes:
+			##	notes = []
+			##	for n in self.context.notes:
+			##		if n['id'] in force_include_notes or not n['closed']
+
+			if notes:
+				# Again, this is mainly useful in a gui context: When setting the
+				# current note, we don't want to set a closed note as current unless
+				# closed notes are currently displayed in gui
+				if show_closed:
+					self.context.set_current_note(notes[-1])
+				else:
+					open_notes = [x for x in notes if not x['closed']]
+					if open_notes:
+						self.context.set_current_note(open_notes[-1])
+					else:
+						self.context.set_current_note(None)
+			else:
+				self.context.set_current_note(None)
+		else:
+			self.context.set_current_note(None)
+
+
+		# TODO: Move the rest to NoteGui when done
+		# TODO: Select correct row after toggling showing closed notes
+		if (refresh_gui or force_refresh_gui) and self.window:
+			panel = self.window
+##			self.window.edit_area.JUST_SHUT_THE_FUCK_UP = True
+##			if self.context._notes:  self.context.current_note = self.context._notes[0]
+##			closed_notes_count = 0
+			if show_closed:
+				notes = self.context.notes
+			else:
+##				notes = [x for x in self.context.notes if not x['closed']]
+				notes = self.context._open_notes
+##				closed_notes_count = len(self.context._closed_notes)
+
+			if notes:
+				self.load_gui(notes=notes, panel=True, grid=True,
+				              form=True, caller='set_context')
+			else:
+				# Hack: loadingGrid_blockSignals prevents NoteWidget._onGridSelectionChanged()
+				#       from firing set_current_note so that we end up with multiple calls
+				panel.loadingGrid_blockSignals = True
+				panel.GRID.CONTROLLER.clear()
+				panel.box.clearNoteEdit(force_refresh_gui=True)
+				# clear clearNoteEdit does this: panel.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
+				del(panel.loadingGrid_blockSignals)
+
+			panel._refreshClosedNotesCheckbox(len(self.context._closed_notes))
+
+		return self.context
+
+
+	def set_current_note(self, note):
+		""" FUCK YOU# ehhh...
+		# Super calls self.context.set_current_note(note)
+		# Maybe this is too complicated, having separate gui and controller methods
+		reload(note_scratch)
+		note_scratch.APP_gui_set_current_note(self, note)
+
+		super(NoteGuiApp, self).set_current_note(note)"""
+		panel = self.window
+		# Save note/reply if required
+		if panel.form.this_fucking_save_travesty():
+			return
+
+		self.context.set_current_note(note)
+
+		if not note:
+			panel.box.clearNoteEdit()
+		else:
+			#self.window.box.load_note_in_form(note)
+			self.load_gui(form=True, caller='set_current_note')
+		"""
+		if self.window.box.hasUnsaved Changes():
+			self.window.box.save_note(set_focus_to_grid=False, refresh_context=False) # crea2ting_new?
+
+		super(NoteGuiApp, self).set_current_note(note)
+		if not note:
+			self.window.box.clearNoteEdit()
+		else:
+			self.window.box.load_note_in_form(note)
+		"""
+
+
+	def load_gui(self, panel=False, grid=False, form=False,
+	             caller='', force_refresh_gui=False, notes=None):
+		print("App.load_gui panel=%s, grid=%s, form=%s, caller=%s'" \
+		      % (panel,grid,form,caller))
+		if notes and not grid:
+			raise Exception('stupid fuckmonkey')
+		widget = self.window
+		widget.setBusy(True)
+		if panel:
+			widget.loadNotePanel2(self.context)
+		if grid:
+			widget.GRID.loadNotesGrid2(notes,
+			                          self.context.current_note)
+		if form:
+			widget.form.loadNoteForm2(self.context,
+				                     force_refresh_gui=force_refresh_gui)
+		widget.setBusy(False)
+
 
 	def execute_command(self, what, args):
 		self.log.debug(what)
@@ -506,6 +514,20 @@ class NoteGuiApp(NoteApplication):
 			self.SAVE(save_reply=True **args)
 		else:
 			super(NoteGuiApp, self).execute_command(what, args)
+
+
+	def clear_context(self):
+		# todo: Check if we need saving
+		super(NoteGuiApp, self).NoteGuiApp()
+		#self.context = None
+		# Hack: loadingGrid_blockSignals prevents NoteWidget._onGridSelectionChanged()
+		#       from firing set_current_note so that we end up with multiple calls
+		panel = self.window
+		panel.loadingGrid_blockSignals = True
+		panel.GRID.CONTROLLER.clear()
+		panel.box.clearNoteEdit(force_refresh_gui=True)
+		# clear clearNoteEdit does this: panel.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
+		del(panel.loadingGrid_blockSignals)
 
 
 	def copy_note(self):
