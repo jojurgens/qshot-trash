@@ -354,6 +354,10 @@ class NoteSummaryDelegate(NoteRowDelegate):
 		for etype in ('Shot','Sequence','Asset'):
 			self._steps[etype] = dict((x.code,x.icon.getQPixmap())
 			                          for x in config_tasks.get_steps3(etype, ''))
+		self._steps['Version'] = self._steps['Shot']
+		self._steps['Assetfile'] = self._steps['Sequence'].copy()
+		self._steps['Assetfile'].update(self._steps['Shot'])
+		self._steps['Take'] = [self._steps['Shot']['shoot']]
 
 		self.subjectFont = QtGui.QFont()
 		self.subjectFont.setWeight(75)

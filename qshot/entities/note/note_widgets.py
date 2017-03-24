@@ -578,7 +578,8 @@ class ThumbnailButton(QtGui.QPushButton):
 			images.append(attachment[-1]['thumbnail_source'])
 
 		import qshot.qt.imageviewer as imageviewer
-		self.imageViewer = imageviewer.load(self, self, images, startAt,
+		self.imageViewer = imageviewer.load(parent=self, what='Note-ThumbnailButton',
+		                                    images=images, startAt=startAt,
 		                                    closeOnEscapePressed=True)
 
 # draw a dark rectangle under attachment iconButtons
