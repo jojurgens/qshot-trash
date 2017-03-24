@@ -162,8 +162,10 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 
 				# Goddamn amateur hour HACK on Elias animatic.
 				# This has to be done in a better way. Seriously!
-				if version['step'] == 'animatic' \
-				   and version['project']['code'] == 'elias':
+				if (version['step'] == 'animatic' \
+				   and version['project']['code'] == 'elias')\
+				   or (version['step'] == 'shoot' \
+				   and version['project']['code'] == 'knerten4'):
 					no_fucking_handles = True
 					audio = ''
 					audio_offset = 0
