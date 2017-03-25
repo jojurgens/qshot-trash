@@ -342,6 +342,16 @@ class TagCell(qgrid_data.Cell):
 	def setCellData(self):
 		self.value = self._rowSourceData.get(self._columnConfig.code) or ''
 		self.value_display = ', '.join(self.value.split('#'))
+		if self.sourceData[0]['projectname']=='solan3' \
+		   and self._columnConfig.code in ('tagstr','vfx_tags'):
+			if self._columnConfig.code == 'vfx_tags':
+				self.value = self._rowSourceData.get('tagstr','')
+				tags = [x for x in self.value.split('#') if x.lower().startswith('vfx')]
+			else:
+				tags = [x for x in self.value.split('#') if not x.lower().startswith('vfx')]
+			self.value_display = ', '.join(tags)
+		else:
+			self.value_display = ', '.join(self.value.split('#'))
 		self.value_sort = self.value_display
 		return self.value_display
 

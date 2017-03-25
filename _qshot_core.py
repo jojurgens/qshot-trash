@@ -218,6 +218,7 @@ class Application(object):
 		self._styled_widgets = {}
 		self._connected_widgets = []
 		self._dbconfig = None
+		self._commands = {}
 
 		self.api = ApiConnector(self)
 		# Let's see what happens if we delay this
@@ -418,6 +419,8 @@ class Application(object):
 		qapp = self.qapplication()
 		if not self.window:
 			self.build_gui()
+			#if not self.window:
+			#	raise RuntimeError('The build_gui() method did not return a Qt widget')
 			if dark_scheme:
 				self.apply_dark_scheme()
 			if splashscreen:

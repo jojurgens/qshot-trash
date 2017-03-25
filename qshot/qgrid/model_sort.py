@@ -370,6 +370,11 @@ if 1:
 ##		else:
 
 		for k in keys:
+			if k[0] is None:
+				warnings.warn('key is None')
+				# This bug SUCKS!
+				# ADD ROLLBAR WARNING
+				continue
 			if isinstance(k[0],(int,long)):
 				warnings.warn('sort value is int')
 				sortedList.append(sortedItems[k])
