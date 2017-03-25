@@ -269,16 +269,17 @@ class PlayList(sdict):
 			self.add_overlay(shot)
 
 		# maybe this is right - not sure
-##		if 'knutsen' in shot['projectname']:
-##			args['overlay'] = self.add_overlay__knutsen(shot, version)
+		if 'knerten4' in shot['projectname']\
+		   and version['step'] not in ('layout','block','anim'):
+			args['overlay'] = self.add_overlay__knerten4(shot, version)
+		else:
+			args['overlay'] = ''
 ##		if shot['projectname'] in ('solan2','hakkebakke'):
 ##			args['overlay'] = self.add_overlay__solan(shot, version)
 ##		elif shot.get('rvio_overlay'):
 ##			self.add_overlay(shot)
 ##		else:
 ##			args['overlay'] = ''
-		args['overlay'] = ''
-
 		cmd = ('"%(executable)s" %(source)s '
 		       ' -outfps %(outfps)s '
 		       ' -codec "%(codec)s" '
@@ -564,9 +565,7 @@ class PlayList(sdict):
 		           ) % rvio_overlay
 		return overlay
 
-	def add_overlay__knutsen(self, shot, version):
-##		rvio_overlay['transparency'] = rvio_overlay.get('transparency', 1.0)
-##		rvio_overlay['size'] = rvio_overlay.get('size', 17)
+	def add_overlay__knerten4(self, shot, version):
 		tasks = dict((t.step, t) for t in shot.tasks)
 
 		anim_photo = ''
@@ -577,7 +576,6 @@ class PlayList(sdict):
 				anim_photo = usernames[0]
 			else:
 				anim_photo =  usernames[0].strip() + '/' + usernames[1].strip()
-
 
 		anim_artist = tasks.get('anim',{}).get('usernames', '')
 		if not anim_artist:
@@ -598,9 +596,13 @@ class PlayList(sdict):
 		else:
 			render_comp = '?, ?'
 
+		# The frameburn overlay renders the source frame number onto each frame.
+		# It takes three arguments, the opacity, the luminance, and the size.
 		rvio_overlay = {
-		    'transparency': 1,
-		    'size': 15,
+		    'opacity': '.9',
+			'transparency': 1,
+		    'luminance': 1,
+		    'size': 20,
 		    'up_left': version['code'],
 		    'up': '',
 		    'up_right': version['newest'].strftime('%b %d, %Y'),
@@ -610,16 +612,10 @@ class PlayList(sdict):
 		    'down': '',
 		    'down_right': ''#render_comp
 		}
-
+		if version['step']=='shoot':
+			rvio_overlay['up_left']=shot['code'] + '_shoot',
 
 		overlay = (' -overlay textburn '
-		           ' "%(up_left)s" "%(up)s" "%(up_right)s"'
-		           ' "%(down_left)s" "%(down)s" "%(down_right)s"'
-		           ' %(transparency)f %(size)f'
-		           ' -overlay frameburn .9 1 15'
-		           ) % rvio_overlay
-		return overlay
-
 # REMOVED Nov 24 2014
 ##		slate = (' -leader simpleslate "Qvisten Animation" "Show=Solan" "Shot=%(down)s" '
 ##		         '"Render Date=%(up)s" ') % rvio_overlay
@@ -635,8 +631,13 @@ class PlayList(sdict):
 ##				else:
 ##					slate += '".=." '
 
-##		shot['_command_string'] +=  slate#+' '.join(slate)
+		           ' "{up_left}" "{up}" "{up_right}"'
+		           ' "{down_left}" "{down}" "{down_right}"'
+		           ' {transparency} {size}'
+		           ' -overlay frameburn {opacity} {luminance} {size}'
+		           ).format(**rvio_overlay)
 
+		return overlay
 
 
 	def set_shot_audio(self, cut):
