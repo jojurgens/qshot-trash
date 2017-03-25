@@ -226,13 +226,13 @@ def _do_cut(cut, options, i, rvio=False):
 
 	IS_HAKKE_MOVIE = False
 	# SHITTY HAKKE HACKFIX
-	if cut_entity.get('projectname') == 'hakkebakke':
-		IS_HAKKE_MOVIE = True
-		if cut['source'].startswith('\\editorial'):
-			cut['source'] = 'N:/hakkebakke' + cut['source'].replace('\\','/').replace('.mmov','.mov')
-			_debug_cut_source2 = cut['source']
-			cut['audio'] = ''
-			cut['audio_offset_seconds'] = 'FUCK NO'
+##	if cut_entity.get('projectname') == 'hakkebakke':
+##		IS_HAKKE_MOVIE = True
+##		if cut['source'].startswith('\\editorial'):
+##			cut['source'] = 'N:/hakkebakke' + cut['source'].replace('\\','/').replace('.mmov','.mov')
+##			_debug_cut_source2 = cut['source']
+##			cut['audio'] = ''
+##			cut['audio_offset_seconds'] = 'FUCK NO'
 
 	for k in ('audio', 'cut_in', 'cut_out', 'cut_in_out'):
 		if k not in cut or cut[k] is None:
@@ -244,7 +244,6 @@ def _do_cut(cut, options, i, rvio=False):
 ##		if cut.get('audio') in ('',None, '-1',-1)\
 ##		   or options.get('play_audio') is False:
 ##			cut['audio'] = ''
-
 
 	if not cut['source']:
 		return

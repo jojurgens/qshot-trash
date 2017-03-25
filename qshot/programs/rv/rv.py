@@ -233,6 +233,12 @@ class PlayList(sdict):
 
 	def rvio_command(self, output=None, tempname=True, head=0, tail=0, **kwargs):
 		self.__debug('')
+		# BUG 9198: get_input/outout are using self.rv_options, not whatever is passed here
+		for k,v in kwargs.items():
+			if k in self.rv_options and self.rv_options[k] != v:
+				raise qshot.ArgumentError('kwargs/rv_options mismatch: %s' % k)
+
+		# Create the session file, or the footage string - [ source.#exr audio.wav ]
 		source = self.get_input(head=head, tail=tail, unc=output.endswith('.mov'), rvio=True)
 
 		# Get the output path - eg \\qfiLe01\feature\movie...\q000.0_s001.0_anim.mov
@@ -242,7 +248,16 @@ class PlayList(sdict):
 		args = self.rv_options.copy()
 		args.update(kwargs)
 		args['executable'] = qenv.get_rv(local_first=False, rvio=True, version=32)
+
+##		# Knerten hack doodle day
+##		if 'knerten4' in dest and 'q066' not in dest:
+##			#args['executable'] = r"C:\qvisten_pipeline\programfiles\rv\bin\rvio_hw.exe"
+##			#args['codec'] = 'libx264'
+##			#args['outgamma'] = ''
+
 		args['cineon_srgb'] = ('', ' -inlog -outsrgb ')['.dpx' in source.lower()]
+		if args['outgamma']:
+			args['outgamma'] = ' -outgamma %s ' % args['outgamma']
 
 		args['source'] = source
 		args['output'] = dest
@@ -259,12 +274,10 @@ class PlayList(sdict):
 			if 'solan2' in shot['projectname']:
 				args['overlay'] = self.add_overlay__solan(shot, version)
 			elif 'knutsen' in shot['projectname']:
-				args['overlay'] = self.add_overlay__knutsen(shot, version)
+				args['overlay'] = self.add_overlay__knerten4(shot, version)
 		else:
 			args['overlay'] = ''
-
 # 2.5 version
-
 		if shot.get('rvio_overlay', None):
 			self.add_overlay(shot)
 
@@ -283,15 +296,14 @@ class PlayList(sdict):
 		cmd = ('"%(executable)s" %(source)s '
 		       ' -outfps %(outfps)s '
 		       ' -codec "%(codec)s" '
-		       ' -quality %(quality)s '
-		       ' -outgamma %(outgamma)s '
+		       ' -quality %(quality)s'
 		       ' -rthreads %(rthreads)s '
+		       '%(outgamma)s'
 		       '%(cineon_srgb)s'
 		       '%(outres)s'
 		       ' %(overlay)s'
 		       ' -v '
 		       ' -o "%(output)s"') % args
-
 
 		cmd = RvioCommand(cmd, args)
 		return cmd
@@ -489,20 +501,15 @@ class PlayList(sdict):
 
 	def add_overlay(self, shot):
 		rvio_overlay = shot.get('rvio_overlay')
+		if rvio_overlay:
+			rvio_overlay['transparency'] = rvio_overlay.get('transparency', 1.0)
+			rvio_overlay['size'] = rvio_overlay.get('size', 17)
 
-		if not rvio_overlay:
-			return
-
-		rvio_overlay['transparency'] = rvio_overlay.get('transparency', 1.0)
-		rvio_overlay['size'] = rvio_overlay.get('size', 17)
-
-
-		shot['_command_string'] += (' -outres 1280 720 -overlay textburn '
-		                            '"%(up_left)s" "%(up)s" "%(up_right)s" '
-		                            '"%(down_left)s" "%(down)s" "%(down_right)s" '
-		                            '%(transparency)f %(size)f'
-		                            ) % rvio_overlay
-
+			shot['_command_string'] += (' -outres 1280 720 -overlay textburn '
+				                        '"%(up_left)s" "%(up)s" "%(up_right)s" '
+				                        '"%(down_left)s" "%(down)s" "%(down_right)s" '
+				                        '%(transparency)f %(size)f'
+				                        ) % rvio_overlay
 
 
 	def add_overlay__solan(self, shot, version):
@@ -549,6 +556,7 @@ class PlayList(sdict):
 		           ' -overlay frameburn .9 1 15'
 		           ) % rvio_overlay
 		return overlay
+
 
 	def add_overlay__knerten4(self, shot, version):
 		tasks = dict((t.step, t) for t in shot.tasks)
@@ -598,7 +606,7 @@ class PlayList(sdict):
 		    'down_right': ''#render_comp
 		}
 		if version['step']=='shoot':
-			rvio_overlay['up_left']=shot['code'] + '_shoot',
+			rvio_overlay['up_left']=shot['code'] + '_shoot'
 
 		overlay = (' -overlay textburn '
 		           ' "{up_left}" "{up}" "{up_right}"'
@@ -615,10 +623,6 @@ class PlayList(sdict):
 		if 'audio' not in cut:
 			return
 
-		if cut['audio'] and 'n:/solan2/c:/qvisten/' in cut['audio'].lower():
-			# breakpoint 2015-03-16
-			cut['audio'] = cut['audio'].lower().replace('n:/solan2/c:/qvisten/', 'c:/qvisten/')
-
 		# solan audio hack
 		try:
 			if cut['_entity']['entity_type']=='Take'\
@@ -629,12 +633,6 @@ class PlayList(sdict):
 		if not cut['audio']:
 			cut['audio_string'] = ''
 			return
-# REMOVED March 17 2016
-##		if not Path(cut['audio']).exists():
-##			cut['audio_string'] = ''
-##			# sessions DONT use audio_string, so also cear audio entry here
-##			cut['audio'] = ''
-##			return ''
 
 		if cut.get('audio'):
 			if cut['audio'].endswith('-1'):
@@ -862,12 +860,13 @@ class Rv(object):
 		                    for chunk in chunks])
 		"""
 		format_strings = {'rvpush_exe':rvpush_exe,
-		               'tag': tag,
-		               'rvpush_operation': rvpush_operation,
-		               'input_string': input_string,
-		               'fullscreen': fullscreen}
+		                  'tag': tag,
+		                  'rvpush_operation': rvpush_operation,
+		                  'input_string': input_string,
+		                  'fullscreen': fullscreen}
 		noMovieAudio = ['-noMovieAudio', ''][self.rv_options['play_audio']]
-		if self.use_session():# and not is_quicktime:
+
+		if self.use_session():
 			cmd = ('"{rvpush_exe}" -tag {tag} {rvpush_operation} "{input_string}" {fullscreen} '\
 			       .format(**format_strings))
 			if os.name=='nt':
@@ -908,13 +907,15 @@ class Rv(object):
 
 	def get_command(self, output, head=0, tail=0, tempname=False, **kwargs):
 		"""Build an RVIO command."""
-		rv_options = self.rv_options.copy()
-		for k,v in self.rv_options.items():
-			if k not in kwargs:
-				kwargs[k] = v
-		rv_options.update(kwargs)
+		# No point updating self.rv_options with kwargs,
+		# playlist.rvio_command does that
+		##rv_options = self.rv_options.copy() # why?
+		##for k,v in self.rv_options.items():
+		##	if k not in kwargs:
+		##		kwargs[k] = v
+		##rv_options.update(kwargs)
 		return self.playlist.rvio_command(output, tempname=tempname,
-		                                  head=head, tail=tail, **rv_options)
+		                                  head=head, tail=tail, **kwargs)
 
 # REMOVED Oct 2014
 ##	def convert(self, output, callback=None, wait=False, head=0, tail=0,
