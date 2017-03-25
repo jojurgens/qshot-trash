@@ -387,7 +387,7 @@ def version_updated(projectname=''):
 				print ac.name, version['newest'] -  ac.date1, ac.text
 			else:
 				print ac.name, ac.text
-			ac.date1 = version['newest'] # 
+			ac.date1 = version['newest'] #
 			updated.append(ac)
 
 ##			#version_data = dict((x, version[x]) for x in ['newest', 'step', 'length'])
@@ -480,13 +480,13 @@ def take_shoot(projectname):
 		if ac.entity_id in by_take:
 			print 'ERROR: duplicate entries'
 		by_take[ac.entity_id] = ac
-	
+
 	new_records = []
 
 	for entity in takes: # entity = takes[0]
 		#for operation in ('started', 'finished'):
 		if not entity.started and not entity.finished:
-		UPDATE = False
+			UPDATE = False
 		if not ac:
 			ac = Activity('take_shoot %s' % take.code,
 			                  group = 'take_shoot',
@@ -528,7 +528,7 @@ def take_shoot(projectname):
 
 
 
-		if UPDATE:	
+		if UPDATE:
 			data = dict((k, entity[k]) for k in ['animator',
 		                                         'code',
 		                                         'finished',
@@ -1030,7 +1030,7 @@ def main():
 	    #'take_shoot':          [],
 	    #'shot_created':        [],
 	    #'version_created':     [],
-	    'shot_length_changed': active_projects} 
+	    'shot_length_changed': active_projects}
 
 	result = dict((k, {}) for k in CONFIG.keys())
 
@@ -1049,8 +1049,8 @@ def main():
 		tm = time.time()
 		result['take_shoot'] = take_shoot(project)
 		print "\nACTIVITY: take_shoot('%s'): %s sec - Created %i, updated %i entries" \
-	          % (project, round(time.time()-tm, 3), 
-		         len(result['take_shoot'][0]), 
+	          % (project, round(time.time()-tm, 3),
+		         len(result['take_shoot'][0]),
 		         len(result['take_shoot'][1]))
 		m.Activity._replace_sessions(print_=False)
 

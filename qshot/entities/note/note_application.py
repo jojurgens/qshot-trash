@@ -4,7 +4,8 @@
 When reverting/deleting note, doesnæt update until switch entity (sometimes)
 Step not saved on Sequence notes, or not shown in grid
 Craete Note step combo not always showing steps
-
+q007.0_s001.0 imageviewer not showing all
+imgaeviewer exc/close
 """
 
 import time
@@ -33,10 +34,10 @@ class NoteApplicationSignals(QtCore.QObject):
 
 
 class NoteContext(_qshot_core.Context):
-	log = register_logger(_LOGNAME+'NoteContext')
+	_log = register_logger(_LOGNAME+'NoteContext')
 
 	def __init__(self, entity, notes=None, current_note=None, app=None, force_include_notes=None):
-		self.log.info('NoteContext: %s' % entity['STR'])
+		self._log.info('NoteContext: %s' % entity['STR'])
 		super(NoteContext, self).__init__(entity, entity['project'])
 		if notes:
 			raise DeprecationWarning('notes argument')
@@ -109,7 +110,7 @@ class NoteApplication(_qshot_core.Application):
 
 
 	def __init__(self, parent_app=None, parent_widget=None):
-		self.log.info('NoteApplication(%s, %s' % (parent_app, parent_widget))
+		self._log.info('NoteApplication(%s, %s' % (parent_app, parent_widget))
 		_qshot_core.Application.__init__(self, parent_app, parent_widget)
 
 		if parent_widget:
@@ -122,7 +123,7 @@ class NoteApplication(_qshot_core.Application):
 			entity['ID'] = [entity.get('entity_type'), entity.get('code'), entity.get('id')]
 		if 'STR' not in entity:
 			entity['STR'] = '<{0} {1}/{2}>'.format(*entity['ID'])
-		self.log.info(u'App set_context: %s' % entity['STR'])
+		self._log.info(u'App set_context: %s' % entity['STR'])
 
 		self.context = NoteContext(entity, app=self,
 		                           force_include_notes=force_include_notes)
@@ -143,18 +144,18 @@ class NoteApplication(_qshot_core.Application):
 
 
 	def refresh_context(self):
-		self.log.debug('NoteApplication.refresh_context()')
+		self._log.debug('NoteApplication.refresh_context()')
 		self.set_context(self.context.entity, self.context.current_note)
 
 
 	def find_one(self, note_id, joinedload=None):
-		self.log.debug('NoteApplication.find_one(%i)' % note_id)
+		self._log.debug('NoteApplication.find_one(%i)' % note_id)
 		from qshot.sql.model import Note
 		return Note.find_one(Note.id==note_id, joinedload=joinedload)
 
 
 	def create(self, **kwargs):
-		self.log.info('NoteApplication.create(**kwargs)')
+		self._log.info('NoteApplication.create(**kwargs)')
 		if kwargs.get('id'):
 			raise qshot.ArgumentError('Why are you passing id when creating a new note?')
 		return self.SAVE(**kwargs)
@@ -185,7 +186,7 @@ class NoteApplication(_qshot_core.Application):
 
 
 	def _get_step_from_text(self, text, steps):
-		self.log.debug2(text)
+		self._log.debug2(text)
 		if not steps\
 		   or (' ' not in text and ':' not in text):
 			return '', None
@@ -206,7 +207,7 @@ class NoteApplication(_qshot_core.Application):
 	def find_notes_by_linked_entity(self, link_type, linked_entity,
 	                                caller='', replies=None,
 	                                force_include_notes = None):
-		self.log.debug('')
+		self._log.debug('')
 		import qshot.api.note as api_note
 		if replies is True:
 			warnings.warn('find_notes_by_linked_entity not implememnted argument: replies')
@@ -234,7 +235,7 @@ class NoteApplication(_qshot_core.Application):
 
 
 	def open_note(self):
-		self.log.debug('')
+		self._log.debug('')
 		from qshot.sql.model import Note
 		note = self.context.current_note
 		note_id = note['id'] # rollbar
@@ -248,7 +249,7 @@ class NoteApplication(_qshot_core.Application):
 
 
 	def close_note(self, note=None):
-		self.log.debug('')
+		self._log.debug('')
 		from qshot.sql.model import Note
 		note = self.context.current_note
 		note_id = note['id'] # rollbar
@@ -267,7 +268,7 @@ class NoteApplication(_qshot_core.Application):
 
 
 	def create_note(self, data, callback=None, error_callback=None):
-		self.log.debug('')
+		self._log.debug('')
 		# should use context for this maybe?
 		import qshot.api.note as api_note
 		note = api_note.create(**data)
@@ -275,7 +276,7 @@ class NoteApplication(_qshot_core.Application):
 
 
 def __send_reply_mail(note, reply_text, reply_id, widget=None):
-	self.log.info('')
+	self._log.info('')
 	import qshot.entities.user.find as find_user
 	users = dict((usr['shortname'], usr)
                  for usr in find_user.CachedQueries().users)
@@ -330,8 +331,8 @@ def __send_reply_mail(note, reply_text, reply_id, widget=None):
 
 
 class NoteGuiApp(NoteApplication):
-	log = register_logger(_LOGNAME+'NoteGuiApp')
-	log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
+	_log = register_logger(_LOGNAME+'NoteGuiApp')
+	_log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
 
 	def __init__(self, config_page=None, parent_app=None,
 	             parent_widget=None):
@@ -341,7 +342,7 @@ class NoteGuiApp(NoteApplication):
 		self.attachments = Attachments(self)
 
 	def build(self, parent):
-		self.log.debug('')
+		self._log.debug('')
 		tm = time.time()
 		import qshot.entities.note.note_sidepanel as note_sidepanel
 		self.window = note_sidepanel.NoteWidget(parent,
@@ -492,7 +493,7 @@ class NoteGuiApp(NoteApplication):
 
 
 	def execute_command(self, what, args):
-		self.log.debug(what)
+		self._log.debug(what)
 		what = _camel_to_snake(what)
 		if what=='copy_note':
 			self.copy_note()
@@ -531,7 +532,7 @@ class NoteGuiApp(NoteApplication):
 
 
 	def copy_note(self):
-		self.log.info('')
+		self._log.info('')
 		print 'sdsdsdsdds', self, id(self)
 		from qshot.qt import QtGui,QtCore,Qt
 
@@ -559,7 +560,7 @@ class NoteGuiApp(NoteApplication):
 
 
 	def paste_note(self):
-		self.log.info('')
+		self._log.info('')
 		form = self.form
 
 		paste = Path.gettempdir() / 'qshot_note_paste'
@@ -596,7 +597,7 @@ class NoteGuiApp(NoteApplication):
 
 
 	def restart_app(self):
-		self.log.info('')
+		self._log.info('')
 		current = self
 		import qshot.entities.note.note_application as note_application
 		reload(note_application)
@@ -623,15 +624,15 @@ class NoteGuiApp(NoteApplication):
 
 
 class Attachments(object):
-	log = register_logger(_LOGNAME+'.Attachments')
-	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
+	_log = register_logger(_LOGNAME+'.Attachments')
+	_log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
 
 	def __init__(self, app):
 		self.app = app
 		isinstance(app, NoteApplication)
 
 	def attach_image(self, path):
-		self.log.info(path)
+		self._log.info(path)
 		import qshot.thumbnail_party as thumbnail_party # lazy import
 		gui = self.app.window
 
@@ -673,7 +674,7 @@ class Attachments(object):
 
 
 	def save_annotated_image(self, scribbleWindow, attachment):
-		self.log.debug('')
+		self._log.debug('')
 		# Each note may have multiple attachments; match the one we've annotated by
 		# filename. Each attachment is a list, starting with the original, followed
 		# by each annotated version. When we find the matching attachment, we
@@ -721,7 +722,7 @@ class Attachments(object):
 
 
 	def delete_attachment(self, attachment):
-		self.log.info('')
+		self._log.info('')
 		import qshot.api.note as api_note
 		self.app.setBusyCursor()
 
@@ -733,7 +734,7 @@ class Attachments(object):
 
 
 	def revert_annotations(self, attachment):
-		self.log.info('')
+		self._log.info('')
 		import qshot.api.note as api_note
 		self.app.setBusyCursor()
 
@@ -754,7 +755,7 @@ class Attachments(object):
 
 
 	def screengrab(self, *x):
-		self.log.debug('')
+		self._log.debug('')
 		# stupid old Tank screengrabber
 		def callback(self, images):
 			self.attach_image(images[-1])

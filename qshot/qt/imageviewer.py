@@ -1100,7 +1100,7 @@ if PARENT_TO_MAIN_WINDOW:
 		assert isinstance(images, (list, tuple))
 		app = qshot._get_app_from_parent(parent)
 		qshotWindow = app.window
-		if not qshotWindow._imageViewers[what]:
+		if not qshotWindow._imageViewers.get(what):
 			import time;tm = time.time()
 			imageViewer = MainWindow(parent, images, startAt,
 			                         qshotWindow = qshotWindow,
