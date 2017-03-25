@@ -504,21 +504,6 @@ class PlayList(sdict):
 		                            ) % rvio_overlay
 
 
-		slate = (' -leader simpleslate "Qvisten Animation" "Show=Solan" "Shot=%(down)s" '
-		         '"Render Date=%(up)s" ') % rvio_overlay
-		if rvio_overlay['comp_comments']:
-			comment = rvio_overlay['comp_comments']
-			#slate += '"Comp Comment=%s" ' % rvio_overlay['comp_comments'][0]
-			for i in range(6):
-				if len(comment)>i:
-					if i == 0:
-						slate += '"Comp Comment=%s" ' % comment[i]
-					else:
-						slate += '".=%s" ' % comment[i]
-				else:
-					slate += '".=." '
-
-		shot['_command_string'] +=  slate#+' '.join(slate)
 
 	def add_overlay__solan(self, shot, version):
 ##		rvio_overlay['transparency'] = rvio_overlay.get('transparency', 1.0)
@@ -616,21 +601,6 @@ class PlayList(sdict):
 			rvio_overlay['up_left']=shot['code'] + '_shoot',
 
 		overlay = (' -overlay textburn '
-# REMOVED Nov 24 2014
-##		slate = (' -leader simpleslate "Qvisten Animation" "Show=Solan" "Shot=%(down)s" '
-##		         '"Render Date=%(up)s" ') % rvio_overlay
-##		if rvio_overlay['comp_comments']:
-##			comment = rvio_overlay['comp_comments']
-##			#slate += '"Comp Comment=%s" ' % rvio_overlay['comp_comments'][0]
-##			for i in range(6):
-##				if len(comment)>i:
-##					if i == 0:
-##						slate += '"Comp Comment=%s" ' % comment[i]
-##					else:
-##						slate += '".=%s" ' % comment[i]
-##				else:
-##					slate += '".=." '
-
 		           ' "{up_left}" "{up}" "{up_right}"'
 		           ' "{down_left}" "{down}" "{down_right}"'
 		           ' {transparency} {size}'
