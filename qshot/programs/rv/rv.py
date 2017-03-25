@@ -236,13 +236,31 @@ class PlayList(sdict):
 
 	def rvio_command(self, output=None, tempname=True, head=0, tail=0, **kwargs):
 		self.__debug('')
+		# BUG 9198: get_input/outout are using self.rv_options, not whatever is passed here
+		for k,v in kwargs.items():
+			if k in self.rv_options and self.rv_options[k] != v:
+				raise qshot.ArgumentError('kwargs/rv_options mismatch: %s' % k)
+
+		# Create the session file, or the footage string - [ source.#exr audio.wav ]
 		source = self.get_input(head=head, tail=tail, unc=output.endswith('.mov'), rvio=True)
+
+		# Get the output path - eg \\qfiLe01\feature\movie...\q000.0_s001.0_anim.mov
 		dest = self.get_output(output, tempname, head=head, tail=tail)
+
 
 		args = self.rv_options.copy()
 		args.update(kwargs)
 		args['executable'] = qenv.get_rv(local_first=False, rvio=True, version=32)
+
+##		# Knerten hack doodle day
+##		if 'knerten4' in dest and 'q066' not in dest:
+##			#args['executable'] = r"C:\qvisten_pipeline\programfiles\rv\bin\rvio_hw.exe"
+##			#args['codec'] = 'libx264'
+##			#args['outgamma'] = ''
+
 		args['cineon_srgb'] = ('', ' -inlog -outsrgb ')['.dpx' in source.lower()]
+		if args['outgamma']:
+			args['outgamma'] = ' -outgamma %s ' % args['outgamma']
 
 		args['source'] = source
 		args['output'] = dest
@@ -259,32 +277,31 @@ class PlayList(sdict):
 			if 'solan2' in shot['projectname']:
 				args['overlay'] = self.add_overlay__solan(shot, version)
 			elif 'knutsen' in shot['projectname']:
-				args['overlay'] = self.add_overlay__knutsen(shot, version)
+				args['overlay'] = self.add_overlay__knerten4(shot, version)
 		else:
 			args['overlay'] = ''
-
 # 2.5 version
-
 		if shot.get('rvio_overlay', None):
 			self.add_overlay(shot)
 
 		# maybe this is right - not sure
-##		if 'knutsen' in shot['projectname']:
-##			args['overlay'] = self.add_overlay__knutsen(shot, version)
+		if 'knerten4' in shot['projectname']\
+		   and version['step'] not in ('layout','block','anim'):
+			args['overlay'] = self.add_overlay__knerten4(shot, version)
+		else:
+			args['overlay'] = ''
 ##		if shot['projectname'] in ('solan2','hakkebakke'):
 ##			args['overlay'] = self.add_overlay__solan(shot, version)
 ##		elif shot.get('rvio_overlay'):
 ##			self.add_overlay(shot)
 ##		else:
 ##			args['overlay'] = ''
-		args['overlay'] = ''
-
 		cmd = ('"%(executable)s" %(source)s '
 		       ' -outfps %(outfps)s '
 		       ' -codec "%(codec)s" '
-		       ' -quality %(quality)s '
-		       ' -outgamma %(outgamma)s '
+		       ' -quality %(quality)s'
 		       ' -rthreads %(rthreads)s '
+		       '%(outgamma)s'
 		       '%(cineon_srgb)s'
 		       '%(outres)s'
 		       ' %(overlay)s'
@@ -337,13 +354,16 @@ class PlayList(sdict):
 
 	def get_input(self, quotes=True, head=0, tail=0, video=True, audio=True,
 	              unc=False, rvpush=False, rvio=False):
+		"""
+		Create the session file, or generate the footage string - eg [ source.#exr audio.wav ]
+
+		Note that footage strings haven't been tested for years. No idea if it still works
+		"""
 		self.__debug('')
 		INPUT = self.args['INPUT']# or self._paths['frame']
 		if not isinstance(INPUT, list):
 			INPUT = [INPUT]
 
-		# TOTAL SESSION REFACTOR STARTS HERE
-##		source = inp.get('source', inp.get('image_sequence'))
 		try:
 			is_quicktime = any([Path(inp['source']).ext.lower() in ('.mov','.mp4',',mv4')\
 			                    for inp in INPUT])
@@ -489,36 +509,16 @@ class PlayList(sdict):
 
 	def add_overlay(self, shot):
 		rvio_overlay = shot.get('rvio_overlay')
+		if rvio_overlay:
+			rvio_overlay['transparency'] = rvio_overlay.get('transparency', 1.0)
+			rvio_overlay['size'] = rvio_overlay.get('size', 17)
 
-		if not rvio_overlay:
-			return
+			shot['_command_string'] += (' -outres 1280 720 -overlay textburn '
+				                        '"%(up_left)s" "%(up)s" "%(up_right)s" '
+				                        '"%(down_left)s" "%(down)s" "%(down_right)s" '
+				                        '%(transparency)f %(size)f'
+				                        ) % rvio_overlay
 
-		rvio_overlay['transparency'] = rvio_overlay.get('transparency', 1.0)
-		rvio_overlay['size'] = rvio_overlay.get('size', 17)
-
-
-		shot['_command_string'] += (' -outres 1280 720 -overlay textburn '
-		                            '"%(up_left)s" "%(up)s" "%(up_right)s" '
-		                            '"%(down_left)s" "%(down)s" "%(down_right)s" '
-		                            '%(transparency)f %(size)f'
-		                            ) % rvio_overlay
-
-
-		slate = (' -leader simpleslate "Qvisten Animation" "Show=Solan" "Shot=%(down)s" '
-		         '"Render Date=%(up)s" ') % rvio_overlay
-		if rvio_overlay['comp_comments']:
-			comment = rvio_overlay['comp_comments']
-			#slate += '"Comp Comment=%s" ' % rvio_overlay['comp_comments'][0]
-			for i in range(6):
-				if len(comment)>i:
-					if i == 0:
-						slate += '"Comp Comment=%s" ' % comment[i]
-					else:
-						slate += '".=%s" ' % comment[i]
-				else:
-					slate += '".=." '
-
-		shot['_command_string'] +=  slate#+' '.join(slate)
 
 	def add_overlay__solan(self, shot, version):
 ##		rvio_overlay['transparency'] = rvio_overlay.get('transparency', 1.0)
@@ -565,9 +565,8 @@ class PlayList(sdict):
 		           ) % rvio_overlay
 		return overlay
 
-	def add_overlay__knutsen(self, shot, version):
-##		rvio_overlay['transparency'] = rvio_overlay.get('transparency', 1.0)
-##		rvio_overlay['size'] = rvio_overlay.get('size', 17)
+
+	def add_overlay__knerten4(self, shot, version):
 		tasks = dict((t.step, t) for t in shot.tasks)
 
 		anim_photo = ''
@@ -578,7 +577,6 @@ class PlayList(sdict):
 				anim_photo = usernames[0]
 			else:
 				anim_photo =  usernames[0].strip() + '/' + usernames[1].strip()
-
 
 		anim_artist = tasks.get('anim',{}).get('usernames', '')
 		if not anim_artist:
@@ -599,9 +597,13 @@ class PlayList(sdict):
 		else:
 			render_comp = '?, ?'
 
+		# The frameburn overlay renders the source frame number onto each frame.
+		# It takes three arguments, the opacity, the luminance, and the size.
 		rvio_overlay = {
-		    'transparency': 1,
-		    'size': 15,
+		    'opacity': '.9',
+			'transparency': 1,
+		    'luminance': 1,
+		    'size': 20,
 		    'up_left': version['code'],
 		    'up': '',
 		    'up_right': version['newest'].strftime('%b %d, %Y'),
@@ -611,43 +613,23 @@ class PlayList(sdict):
 		    'down': '',
 		    'down_right': ''#render_comp
 		}
-
+		if version['step']=='shoot':
+			rvio_overlay['up_left']=shot['code'] + '_shoot'
 
 		overlay = (' -overlay textburn '
-		           ' "%(up_left)s" "%(up)s" "%(up_right)s"'
-		           ' "%(down_left)s" "%(down)s" "%(down_right)s"'
-		           ' %(transparency)f %(size)f'
-		           ' -overlay frameburn .9 1 15'
-		           ) % rvio_overlay
+		           ' "{up_left}" "{up}" "{up_right}"'
+		           ' "{down_left}" "{down}" "{down_right}"'
+		           ' {transparency} {size}'
+		           ' -overlay frameburn {opacity} {luminance} {size}'
+		           ).format(**rvio_overlay)
+
 		return overlay
-
-# REMOVED Nov 24 2014
-##		slate = (' -leader simpleslate "Qvisten Animation" "Show=Solan" "Shot=%(down)s" '
-##		         '"Render Date=%(up)s" ') % rvio_overlay
-##		if rvio_overlay['comp_comments']:
-##			comment = rvio_overlay['comp_comments']
-##			#slate += '"Comp Comment=%s" ' % rvio_overlay['comp_comments'][0]
-##			for i in range(6):
-##				if len(comment)>i:
-##					if i == 0:
-##						slate += '"Comp Comment=%s" ' % comment[i]
-##					else:
-##						slate += '".=%s" ' % comment[i]
-##				else:
-##					slate += '".=." '
-
-##		shot['_command_string'] +=  slate#+' '.join(slate)
-
 
 
 	def set_shot_audio(self, cut):
 		self.__debug('')
 		if 'audio' not in cut:
 			return
-
-		if cut['audio'] and 'n:/solan2/c:/qvisten/' in cut['audio'].lower():
-			# breakpoint 2015-03-16
-			cut['audio'] = cut['audio'].lower().replace('n:/solan2/c:/qvisten/', 'c:/qvisten/')
 
 		# solan audio hack
 		try:
@@ -659,12 +641,6 @@ class PlayList(sdict):
 		if not cut['audio']:
 			cut['audio_string'] = ''
 			return
-# REMOVED March 17 2016
-##		if not Path(cut['audio']).exists():
-##			cut['audio_string'] = ''
-##			# sessions DONT use audio_string, so also cear audio entry here
-##			cut['audio'] = ''
-##			return ''
 
 		if cut.get('audio'):
 			if cut['audio'].endswith('-1'):
@@ -887,13 +863,15 @@ class Rv(object):
 
 	def get_command(self, output, head=0, tail=0, tempname=False, **kwargs):
 		"""Build an RVIO command."""
-		rv_options = self.rv_options.copy()
-		for k,v in self.rv_options.items():
-			if k not in kwargs:
-				kwargs[k] = v
-		rv_options.update(kwargs)
+		# No point updating self.rv_options with kwargs,
+		# playlist.rvio_command does that
+		##rv_options = self.rv_options.copy() # why?
+		##for k,v in self.rv_options.items():
+		##	if k not in kwargs:
+		##		kwargs[k] = v
+		##rv_options.update(kwargs)
 		return self.playlist.rvio_command(output, tempname=tempname,
-		                                  head=head, tail=tail, **rv_options)
+		                                  head=head, tail=tail, **kwargs)
 
 
 

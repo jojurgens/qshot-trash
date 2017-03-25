@@ -152,9 +152,9 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 				# This is sometimes the case with animatics, for example
 				# Todo: dbconfig
 				if (version['step'] == 'animatic' \
-				   and version['projectname'] in ('elias','knerten4'))\
+				   and version['project']['code'] == 'elias')\
 				   or (version['step'] == 'shoot' \
-				       and version['projectname'] == 'KNARKEN'):
+				   and version['project']['code'] == 'knerten4'):
 					no_fucking_handles = True
 					#if version['projectname'] != 'knerten4':
 					# oh lord

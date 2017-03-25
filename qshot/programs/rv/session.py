@@ -76,13 +76,12 @@ if OVERLAY:
     {hud_bottom_left}
     {hud_bottom_right}"""
 
-
+# float fps = {fps}
 CUT_TEMPLATE += """
     {cut_in_out}
 
 group
     {{
-        float fps = {fps}
         float audioOffset = {audio_offset_seconds}
     }}
 }}
@@ -227,13 +226,13 @@ def _do_cut(cut, options, i, rvio=False):
 
 	IS_HAKKE_MOVIE = False
 	# SHITTY HAKKE HACKFIX
-	if cut_entity.get('projectname') == 'hakkebakke':
-		IS_HAKKE_MOVIE = True
-		if cut['source'].startswith('\\editorial'):
-			cut['source'] = 'N:/hakkebakke' + cut['source'].replace('\\','/').replace('.mmov','.mov')
-			_debug_cut_source2 = cut['source']
-			cut['audio'] = ''
-			cut['audio_offset_seconds'] = 'FUCK NO'
+##	if cut_entity.get('projectname') == 'hakkebakke':
+##		IS_HAKKE_MOVIE = True
+##		if cut['source'].startswith('\\editorial'):
+##			cut['source'] = 'N:/hakkebakke' + cut['source'].replace('\\','/').replace('.mmov','.mov')
+##			_debug_cut_source2 = cut['source']
+##			cut['audio'] = ''
+##			cut['audio_offset_seconds'] = 'FUCK NO'
 
 	for k in ('audio', 'cut_in', 'cut_out', 'cut_in_out'):
 		if k not in cut or cut[k] is None:
@@ -245,7 +244,6 @@ def _do_cut(cut, options, i, rvio=False):
 ##		if cut.get('audio') in ('',None, '-1',-1)\
 ##		   or options.get('play_audio') is False:
 ##			cut['audio'] = ''
-
 
 	if not cut['source']:
 		return
@@ -269,9 +267,8 @@ def _do_cut(cut, options, i, rvio=False):
 	cut['source'] = cut['source'].replace('\\','/')
 	cut['source'] = cut['source'].replace('%06d','%05d')
 	cut['audio']  = cut['audio'].replace('\\','/')
-	_debug_cut_source5 = cut['source']
-
-
+	##_debug_cut_source5 = cut['source']	cut['fps'] = options['outfps']
+	cut['fps'] = options['outfps']
 
 
 ##	if IS_HAKKE_MOVIE or not cut['audio'] or cut['audio'].endswith('-1'):

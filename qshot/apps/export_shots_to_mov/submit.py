@@ -101,8 +101,17 @@ def add_timeout(args):
 		'agendatimeout': 1
 	})
 
-def submit_batch_command(what='create', projectname='', qube=False, entries=None):
-	"""Write a batch file for rendering multiple movies with just one Qube job"""
+def submit_batch_command(what='create', projectname='', qube=True, entries=None):
+	"""Write a batch file for rendering multiple movies with just one Qube job.
+
+	[{'command': '"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe" S:\\pipeline\\qube\\temp\\rv_jo\\2017-03-22\\22\\caff8770-0f4a-11e7-ae77-180373326c4f.rv  -outfps 25  -codec "avc1"  -quality 0.9  -outgamma 0.8  -rthreads 6   -v  -o "\\\\qfiLe01\\feature\\knerten4\\editorial\\sequences\\q001.0\\shots\\shoot\\q001.0_s001.0_shoot.mov"',
+	  'movie': 'N:/knerten4/editorial/sequences/q001.0/shots/shoot/q001.0_s001.0_shoot.mov',
+	  'movie_date': datetime.datetime(2017, 3, 22, 22, 57, 46, 2),
+	  'shot_code': u'q001.0_s001.0',
+	  'shot_id': 30446L,
+	  'version_code': u'q001.0_s001.0_shoot_SC1A_2S001',
+	  'version_id': 67498L},
+	"""
 	if not entries:
 		print 'WARNING: No jobs defined. Aborting.'
 		return None, None, None
@@ -167,9 +176,9 @@ def submit_batch_command(what='create', projectname='', qube=False, entries=None
 			}
 		}
 		job = qb.submit(ARGS)[0]
-		return entries, batchfile, job
+		return batchfile, job
 	else:
-		return entries, batchfile, None
+		return batchfile, None
 
 
 def submit_rvio_to_qube(projectname, cmd):

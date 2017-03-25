@@ -159,7 +159,7 @@ def get_shots(projectname, steps, seqnames=None, shotnames=None):
 		                                inject=True)
 
 		for s in _step_shots:
-			if s.version_latest:
+			if s['version_latest']:
 				shots_w_versions.append(s)
 				_found += 1
 			else:
@@ -217,7 +217,8 @@ def export_quicktime(entity_type,
 		QshotGui's shotlist"""
 		_get_rvio_command_AND_check_date(entity, output_dir,
 		                                 NEW, SAME, UPDATE, ACTIVITY,
-		                                 kwargs['playback_settings'], prpaths)
+		                                 kwargs['playback_settings'],
+		                                 prpaths)
 
 
 	# do submit to qube
@@ -298,25 +299,26 @@ def _get_rvio_command_AND_check_date(entity, output_dir,
 		force_size_hack = None
 ##		elif entity['projectname'] == 'knutsen':
 ##			force_size_hack = (1440,0)
+
+	# goddamn fps hack
+	fps = 25 if ('olsenbanden'  in entity['projectname']
+	            or 'kongsberg' in entity['projectname']
+	            or 'knerten4'  in entity['projectname']) else 24
+
 	options, playlist = rv.get_playlist_from_shotlist(None, [entity],
 	                                                  PAGE_TYPE='Shot',
 	                                                  OPTIONS=playback_settings)
 	session = rv.Rv(playlist,
 	                rvpush_operation = 'set',
 	                rvpush_tag = str(int(time.time())),
-	                #outfps = 24,
+	                outfps = fps,
 	                force_size_hack = force_size_hack,
 	                **options)
-##		session.play()
+	##	session.play()
 
 	outpath = _get_movie_path(version, entity, prpaths)
 	if output_dir:
 		outpath = Path(output_dir, outpath.name)
-
-	# goddamn fps hack
-	fps = 25 if ('olsenbanden' in outpath
-	             or 'kongsberg' in outpath
-	             or 'knerten4' in outpath) else 24
 
 	cmd = session.get_command(outpath, max_width=1280, max_height=720, outfps=fps)
 
@@ -407,7 +409,8 @@ def do_submit(what, projectname, project_id, entries, batch=BATCH, qube=QUBE):
 
 	# SUBMIT BATCH JOB ---------------------------------------------------------
 	if batch or not qube:
-		entries, batchfile, job = submit.submit_batch_command(what, projectname, qube, BATCH_COMMANDS)
+		batchfile, job = submit.submit_batch_command(what, projectname, qube, BATCH_COMMANDS)
+
 ##		activity.description += ' (Qube id: %i)' % job['id']
 ##	activity.add_to_session()
 ##	activity.commit()
@@ -447,42 +450,21 @@ ex.main(project = '{project}',
 
 # odd  layout  x  x  True  True  False
 if __name__=='__main__':
-	print sys.argv
+	print '-'*80
+	print sys.argv[0]
 	print '-'*80
 	FLUSH()
-##	if len(sys.argv)==1:
-##		# edit these arguments to run manually
-##		PROJECT = 'odd'
-##		STEPS = ['layout']
-##		SEQNAMES = []
-##		SHOTNAMES = []
-##		result = main(PROJECT, STEPS, SEQNAMES, SHOTNAMES)
-##	else:
-	# when am i going to learn argparse?
-	args = eval(sys.argv[1])
-	result = main(**args)
-##		else:
-##			project, steps, seqs, shots, create, update, overwrite = sys.argv[1:]
-##			create = create in ('1','True')
-##			update = update in ('1','True')
-##			overwrite = overwrite in ('1','True')
-##			outdir = ''
-##			if args:
-##				args.split('=')
-##			steps = [x.strip() for x in steps.split(',')]
-##			if seqs=='x':
-##				seqs = []
-##			else:
-##				seqs  = [x.strip() for x in seqs.split(',')]
-##			if shots=='x':
-##				shots = []
-##			else:
-##				shots = [x.strip() for x in shots.split(',')]
-##
-##			result = main(project, steps, seqs, shots, create, update, overwrite)
-
-"""
-C:\qvisten_pipeline\qshot_beta\qshot\apps\export_shots_to_mov\export_shots_to_mov2.py
-"{'project': u'hakkebakke', 'overwrite_unchanged': True, 'steps': ['comp'], 'output_dir': '', 'shots': [u'q001.0_s024.0', u'q001.0_s025.0'], 'seqs': None, 'update_changed': True, 'create_new': True}"
-
-"""
+	if len(sys.argv)==1:
+		# edit these arguments to run manually
+		PROJECT = 'knerten4'
+		STEPS = ['shoot']
+		SEQNAMES = []
+		SHOTNAMES = ['q002.0_s020.0']
+		result = main(PROJECT, STEPS, SEQNAMES, SHOTNAMES)
+	else:
+		print '\n"%s"' % sys.argv[1]
+		# when am i going to learn argparse?
+		#if len(sys.argv)==2:
+		print '\n"%s"' % sys.argv[1]
+		args = eval(sys.argv[1])
+		result = main(**args)
