@@ -163,7 +163,6 @@ def create_note(
 					x = sorted(set([x.entity_type for x in entities]))
 					NOTE.linked_entity_type = ','.join(x)
 
-
 				# SET PROJECT
 				if project:
 					NOTE.project = project
@@ -195,6 +194,8 @@ def create_note(
 	# parent shot, and the shot's task with corresponding step (if it exists)
 	if linked['versions']:
 		NOTE.shots = [x.shot for x in linked['versions']]
+		NOTE.linked_entity_type = 'Shot' # eggghh
+		NOTE.link_code = ','.join([x.code for x in linked['versions']])
 
 		# Also link to matching task - only doing single version now
 		version_step = linked['versions'][0].step
@@ -203,12 +204,16 @@ def create_note(
 		if version_step == 'render':
 			version_step = 'light'
 
-		version_tasks = linked['versions'][0].shot.tasks
-		NOTE.tasks = [x for x in version_tasks if x.step==version_step]
+		NOTE.set_task_step(version_step, auto_create_tasks)
+		#version_tasks = linked['versions'][0].shot.tasks
+		#NOTE.tasks = [x for x in version_tasks if x.step==version_step]
 
-		NOTE.link_type = 'Shot' # eggghh
-		NOTE.link_code = ','.join([x.code for x in linked['versions']])
+	update_note(NOTE, commit=False, **d)
+	NOTE.add_to_session()
+	if commit:
+		NOTE.commit()
 
+	return NOTE
 
 
 ##		if linked['assets']:
@@ -224,13 +229,6 @@ def create_note(
 ##	#if not ticket:
 ##		NOTE.link_code = ','.join([x.code for x in linked])
 ##		NOTE.linked_entity_type = linked[0]['entity_type']
-
-	update_note(NOTE, commit=False, **d)
-	NOTE.add_to_session()
-	if commit:
-		NOTE.commit()
-
-	return NOTE
 
 
 

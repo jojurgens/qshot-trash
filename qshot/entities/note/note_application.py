@@ -360,7 +360,7 @@ class NoteGuiApp(NoteApplication):
 	                force_refresh_gui = False,
 	                force_include_notes = None):
 		if entity=='NO_NOTES_CLEAR_PANEL': # hack, obviously
-			self._set_no_context()
+			self.clear_context()
 			return
 
 		isinstance(self.window, note_sidepanel.NoteWidget)
@@ -518,7 +518,7 @@ class NoteGuiApp(NoteApplication):
 
 	def clear_context(self):
 		# todo: Check if we need saving
-		super(NoteGuiApp, self).NoteGuiApp()
+		super(NoteGuiApp, self).clear_context()
 		#self.context = None
 		# Hack: loadingGrid_blockSignals prevents NoteWidget._onGridSelectionChanged()
 		#       from firing set_current_note so that we end up with multiple calls
