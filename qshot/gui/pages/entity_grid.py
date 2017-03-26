@@ -75,16 +75,8 @@ class Grid(entity_grid_inject.GridInject):
 		tm = time.time()
 		parentName = getattr(self._DADDY, '_NAME', str(self._DADDY))
 		self.__debug('Start adding Qgrid to %s' % parentName)
-		if 'columns' in self.modules and callable(self.modules['columns']):
-			columnClass = self.modules['columns']
-		else:
-			module = qshot._get_page_module(self.page_type, self.projectname,
-				                            'columns', modules=self.modules)
-			columnClass = module.ColumnConfig
-		# this shit, man - classes is passing the module, not the class. Need to refactor
-		colConfig = columnClass(projectname=self.projectname,
-		                        gridConfig = self.gridConfig)
 
+		colConfig = self._getColumns()
 		self.CONTROLLER = qgrid_controller.Controller(
 		                                name = '%s/%s' % (self._name, self.projectname),
 		                                app_id_REFACTOR_2015 = self._app_id_REFACTOR_2015,
@@ -97,6 +89,18 @@ class Grid(entity_grid_inject.GridInject):
 
 		self.CONTROLLER.signal_modelDataEdited.connect(
 		    lambda *x: self._on_data_edited(*x))
+
+	def _getColumns(self):
+		if 'columns' in self.modules and callable(self.modules['columns']):
+			columnClass = self.modules['columns']
+		else:
+			module = qshot._get_page_module(self.page_type, self.projectname,
+		                                    'columns', modules=self.modules)
+			columnClass = module.ColumnConfig
+		# this shit, man - classes is passing the module, not the class. Need to refactor
+		colConfig = columnClass(projectname=self.projectname,
+	                            gridConfig = self.gridConfig)
+		return colConfig
 
 ##		def modelSorted(*x):
 ##			# not sure what this does, something that happens after grouping

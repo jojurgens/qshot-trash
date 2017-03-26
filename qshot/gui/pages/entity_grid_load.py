@@ -554,6 +554,7 @@ class GridLoader(object):
 		nonetype = type(None)
 		from qshot.api import EntityList
 		assert isinstance(entitylist, (list, nonetype)) \
+		       or 'api.note.NoteList' in str(entitylist.__class__) \
 		       or 'api.entitylist' in str(entitylist.__class__)
 		assert isinstance(inject, bool)
 		assert LOAD_ID_deprecated is None

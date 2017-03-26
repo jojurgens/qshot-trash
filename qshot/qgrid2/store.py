@@ -97,16 +97,22 @@ class RowStore(object):
 
 			sortDict = {}
 			PENIS = 0
+
 			for i, item in enumerate(self.items): # i,item = 0, items[0]
 				#if isinstance(item, qgrid_model.GroupItem):
 				#	return self.sort(self, parent, numcol, direction
 				row = item.rowObject # list of row's Cell instances
 				cell = row.rowGetCell(args['numcol'], eager=True) # fuck this
 
+				if not cell:
+					warnings.warn('Sorting on column %s failed' % args['numcol'])
+					# notebranch 3 ugly hack - just make note loading work and deal with later
+					cell = row.rowGetCell('created_at', eager=True)
+
 				_DEBUG = {'ID': cell._rowSourceData.get('ID'),
-					      'colName': cell.colName,
-					      'value': cell.value,
-					      'value_display': cell.__dict__.get('value_display', '<NOT SET>')}
+					          'colName': cell.colName,
+					          'value': cell.value,
+					          'value_display': cell.__dict__.get('value_display', '<NOT SET>')}
 
 				# todo: sort value getter function
 				if args['is_summary_column']:
