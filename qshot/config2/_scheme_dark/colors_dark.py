@@ -1,9 +1,20 @@
-from qshot import sdict
+import qshot as _qshot
 
 _BASE = 55
 _WINDOW = 65
 
+if _qshot.EXECUTABLE=='rv':
+	_BASE = 45
+	_WINDOW = 50
 
+# used by grid, not by gui
+_COLORS = {
+    'base': _BASE,
+    'window': _WINDOW,
+    'text': 220
+}
+
+# used by grid, not by gui:
 _COLORS = {
     'base': _BASE,
     'window': _WINDOW,
@@ -18,7 +29,7 @@ _blueHighlight = {0: '#394a68', # default
                   5: '#395984', # middle between 3 and 4
                   6: '#376196'} # middle between 3 and 4
 
-grid = sdict(**{
+grid = _qshot.sdict(**{
     # colors must be tuples or string - if it's just a single int, Qt named colors will be used
     'gridLines':   _WINDOW-20,
     'rowLight':    _WINDOW-10,

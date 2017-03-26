@@ -784,6 +784,59 @@ def _camel_to_snake(name):
 	return re.sub('([a-z0-9])([A-Z])', r'\1_\2', s1).lower()
 
 
+
+class _NoteDemoDialog(QtGui.QDialog):
+	def __init__(self, parent=None):
+		super(NoteDemoDialog, self).__init__(parent)
+		lay = QtGui.QVBoxLayout(self)
+		self.gui = _NoteDemoWindow(self)
+		lay.addWidget(self.gui)
+		#self.setWidget(self.gui)
+
+
+class _NoteDemoWindow(QtGui.QWidget):
+	_showDebugWidget = False
+	def __init__(self, parent=None, app=None, config_page=None, showToc=True):
+		super(_NoteDemoWindow, self).__init__(parent)
+		self.APP = NoteGuiApp(parent_widget=self, config_page=config_page)
+		self.config_page = config_page
+		self.noteWidget = self.APP.build(self)
+
+		lay = QtGui.QHBoxLayout(self)
+		if showToc:
+			self.addToc()
+			lay.addWidget(self.tocWidget)
+		lay.addWidget(self.noteWidget)
+		self.APP.restoreSettings()
+		self.setWindowTitle('Note Browser')
+		#self.setWindowIcon(qicons.qshot.note_blue2_cc.QIcon)
+
+		for hotkey, callback in [
+	        ('Ctrl+S',      'Save Note'),
+	        ('Ctrl+N',      'Create Note'),
+	        ('Ctrl+K',      'Close Note'),
+	        ('Ctrl+R',      'Reply'),
+	        ('Ctrl+G',      'Focus Grid'),
+	        ('Ctrl+E',      'Focus Subject Line')]:
+			action = QtGui.QAction(self)
+			action.setShortcut(hotkey)
+			action.triggered.connect(lambda x, k=hotkey:
+		                             self.noteWidget._on_hotkey_pressed(k))
+			self.addAction(action)
+
+	def addToc(self):
+		import qshot.qt.projexui.xtreewidget as xtreewidget
+		self.tocWidget = xtreewidget.assetList(self, self.config_page['projectname'],
+		                                       cached=True)
+		self.tocWidget.setMinimumWidth(150)
+		self.tocWidget.setMaximumWidth(200)
+		self.tocWidget.itemClicked.connect(self.onTocClicked)
+
+	def onTocClicked(self, item, colnum):
+		print item.text(colnum)
+		entity = item.data(0, 0)
+		self.APP.set_context(entity, refresh_gui=True)
+
 def demoWindow():
 	from qshot.qt import QtGui, QtCore, Qt
 	from qshot.qt.darkscheme import applyScheme
@@ -800,54 +853,6 @@ def demoWindow():
 	               'projectname': 'elias'
 	               }
 
-	class _NoteDemoDialog(QtGui.QDialog):
-		def __init__(self, parent=None):
-			super(NoteDemoDialog, self).__init__(parent)
-			lay = QtGui.QVBoxLayout(self)
-			self.gui = NoteDemoWindow(self)
-			lay.addWidget(self.gui)
-			#self.setWidget(self.gui)
-
-
-	class NoteDemoWindow(QtGui.QWidget):
-		def __init__(self, parent=None, app=None):
-			super(NoteDemoWindow, self).__init__(parent)
-			self.APP = NoteGuiApp(parent_widget=self, config_page=config_page)
-			self.addToc()
-			self.noteWidget = self.APP.build(self)
-
-			lay = QtGui.QHBoxLayout(self)
-			lay.addWidget(self.tocWidget)
-			lay.addWidget(self.noteWidget)
-			self.APP.restoreSettings()
-			self.setWindowTitle('Note Browser')
-			self.setWindowIcon(qicons.qshot.note_blue2_cc.QIcon)
-
-			for hotkey, callback in [
-				('Ctrl+S',      'Save Note'),
-				('Ctrl+N',      'Create Note'),
-				('Ctrl+K',      'Close Note'),
-				('Ctrl+R',      'Reply'),
-				('Ctrl+G',      'Focus Grid'),
-				('Ctrl+E',      'Focus Subject Line')]:
-				action = QtGui.QAction(self)
-				action.setShortcut(hotkey)
-				action.triggered.connect(lambda x, k=hotkey:
-					                     self.noteWidget._on_hotkey_pressed(k))
-				self.addAction(action)
-
-		def addToc(self):
-			import qshot.qt.projexui.xtreewidget as xtreewidget
-			self.tocWidget = widget = xtreewidget.assetList('elias', cached=True)
-			widget.setMinimumWidth(150)
-			widget.setMaximumWidth(200)
-			widget.itemClicked.connect(self.onTocClicked)
-
-		def onTocClicked(self, item, colnum):
-			print item.text(colnum)
-			entity = item.data(0, 0)
-			self.APP.set_context(entity, refresh_gui=True)
-
 
 	def on_note_updated(action, note):
 		print 'on_note_updated', action, note
@@ -856,7 +861,7 @@ def demoWindow():
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 	#app = NoteApplication()
 
-	demoWidget = NoteDemoWindow(None)
+	demoWidget = _NoteDemoWindow(None, config_page=config_page)
 	demoWidget.resize(500,1000)
 	demoWidget.move(100,50)
 	demoWidget.APP.signals.note_updated.connect(lambda *x: on_note_updated(*x))

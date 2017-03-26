@@ -107,8 +107,8 @@ class LazyWidget(__LazyWidgetBase):
 		return self.child_widget
 
 
-
 class EntityTabWidget(__EntityTabWidgetBase):
+	"""Instanced by EntityPage_Gui._build_subtabs(), _buildSidePanel()"""
 	__debug = loggers.register_logger(_LOGNAME+'.EntityTabWidget').debug
 	__info  = loggers.register_logger(_LOGNAME+'.EntityTabWidget').info
 
@@ -196,7 +196,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 	                  'hakkebakke_purgatory','elias'] # dbconfig
 
 	""" 2.6.7 render/seqtask tab
-	
+
 		# Sequence > SmCuts
 		if page_type == 'Shot' and projectname in \
 		   ('elias','knutsen','olsenbanden_2016', 'odd', 'rulletrappen',
@@ -935,9 +935,9 @@ class NoteTab(EntityTab):
 		tm = time.time()
 
 		import qshot.entities.note.note_application as note_application
-		noteApp = note_application.NoteGuiApp(config_page = config_page,
-	                                          parent_app = None,
-	                                          widget = None)
+		noteApp = note_application.NoteGuiApp(parent_app = self.APP,
+	                                          parent_widget = self,
+		                                      config_page = config_page)
 		noteWidget = noteApp.build(self)
 		noteWidget.setContentsMargins(9,4,9,9)# ltrb
 		self.content = noteWidget
@@ -962,6 +962,12 @@ class NoteTab(EntityTab):
 			noteWidget.GRID.HACK_SHOW_CLOSED_NOTES = True
 			noteWidget.signal_note_closed.connect(request_reload)
 			noteWidget.signal_note_opened.connect(request_reload)
+
+			# notebranch 3
+			def _onNoteUpdated(self, action, data):
+				self.GRID.injectRows([x.extract() for x in data])
+			noteApp.signals.note_updated.connect(lambda *x: _onNoteUpdated(self, *x))
+
 
 	def load(self, sourcedata):
 		# TODO: Better testing of whether it's visible

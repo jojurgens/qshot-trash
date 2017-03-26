@@ -14,9 +14,19 @@ LOG_LEVEL = 1
 def get_logname(path):
 	return 'notes.' +  _Path(path).stem
 
+##
+##INPUT_WIDGETS_STYLE = ('background-color: rgb(57, 57, 57);'
+##                       'border: 1px solid rgb(50,50,50);')
+##if _qshot.SCHEME=='darkest': # rv
+##	INPUT_WIDGETS_STYLE = ('background-color: rgb(30, 30, 30);'
+##	                       'border: 1px solid rgb(50,50,50);')
+##INPUT_FRAME_STYLE = ('background-color: rgb(157, 57, 222);'
+##                     'border: 1px solid rgb(50,50,50);')
 
-INPUT_WIDGETS_STYLE = ('background-color: rgb(57, 57, 57);'
-                       'border: 1px solid rgb(50,50,50);')
+
+INPUT_FRAME_STYLE = ('background-color: rgb(33, 33, 33);'
+                     'border: 1px solid rgb(25,25,25);')
+INPUT_WIDGETS_STYLE = ''
 
 # debug colors
 """

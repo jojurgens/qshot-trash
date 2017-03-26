@@ -33,9 +33,10 @@ DARKEST = qshot.SCHEME=='darkest'
 _BASE = 55
 _WINDOW = 65
 
+
 if DARKEST:
-	_BASE = 45
-	_WINDOW = 55
+	_BASE = 30   # 2017-03-26 - rv lineedit
+	_WINDOW = 50 # 2017-03-26 - rv panel
 
 _COLORS = {
     'base': _BASE,

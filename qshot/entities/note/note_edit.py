@@ -277,11 +277,12 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				self.widgets[name] = widget
 
 		# set colors
-		gui._row4_noteTextWidgets.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
-		gui._frame_add_reply.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
+		gui._row4_noteTextWidgets.setStyleSheet(_note.INPUT_FRAME_STYLE)
+		gui._frame_add_reply.setStyleSheet(_note.INPUT_FRAME_STYLE)
 
 		if 'NoteDemoWindow' in str(self.parent().parent()):
-			_debugWidget(self, self.NoteApp)
+			if self.parent().parent()._showDebugWidget:
+				_debugWidget(self, self.NoteApp)
 
 
 	def __copypaste(): pass
@@ -499,7 +500,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			for i in range(len(replies)-len(self.reply_boxes)):
 				#_add_replybox(self)
 				box = note_sidepanel__refactor.ReplyWidget(self)
-				box.gui.f_content.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
+				#box.gui.f_content.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
 				lay = self.gui._row8_replyBoxes.layout()
 				lay.addWidget(box)
 				self.reply_boxes.append(box)

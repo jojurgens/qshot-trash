@@ -283,9 +283,8 @@ class Ui_Form(object):
 		sizePolicy.setHeightForWidth(self._row4_noteTextWidgets.sizePolicy().hasHeightForWidth())
 		self._row4_noteTextWidgets.setSizePolicy(sizePolicy)
 		self._row4_noteTextWidgets.setMaximumSize(QtCore.QSize(16777215, 16777215))
+		self._row4_noteTextWidgets.setFocusPolicy(QtCore.Qt.NoFocus)
 		self._row4_noteTextWidgets.setAcceptDrops(True)
-		self._row4_noteTextWidgets.setStyleSheet(_fromUtf8("background-color: rgb(60, 60, 60);\n"
-"border: 1px solid rgb(45,45,45);"))
 		self._row4_noteTextWidgets.setFrameShape(QtGui.QFrame.NoFrame)
 		self._row4_noteTextWidgets.setFrameShadow(QtGui.QFrame.Plain)
 		self._row4_noteTextWidgets.setObjectName(_fromUtf8("_row4_noteTextWidgets"))

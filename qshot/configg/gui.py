@@ -81,7 +81,7 @@ permissions = sdict(
 # a lot of misc whatever
 thumbnails_always_submenu = True
 
-if qshot.EXECUTABLE == 'rv':
+if qshot.EXECUTABLE == 'rvXXXX':
 	SCHEME = 'darker'
 elif qshot.EXECUTABLE == 'hiero':
 	SCHEME = 'hiero'
