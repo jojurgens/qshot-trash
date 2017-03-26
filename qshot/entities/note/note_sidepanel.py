@@ -3,13 +3,17 @@
 import time, sys, warnings
 from datetime import datetime
 
-
 import qshot
-from qshot.qt import QtCore, QtGui, Qt
 from qshot import sdict
+from qshot.qt import QtCore, QtGui, Qt
+from qshot.sql.model import Note
+import qshot.api.note as api_note
 import qshot.config as CONFIG
 import qshot.configg.gui as qgui
 import qshot.entities.note.note_edit as note_edit
+
+from qshot.loggers import register_logger
+import qshot.entities.note.__init__ as note_init
 import qshot.entities.note.note_widgets as note_widgets
 import qshot.gui.pages.entity_grid as grid
 import qshot.icons2 as qicons
@@ -19,17 +23,15 @@ import qshot.entities.note.note_sidepanel__refactor as fuckfactor
 
 BUTTONS_BOTTOM = ['button_screenGrab', 'button_toolsMenu']
 
-# If QGROUPS is True, uses QGroupwWidget instead of just QWidget, to make
-# identitifying each part of the gui easier while designing the gui
-QGROUPS = True
+QGROUPS = False
 if QGROUPS:
 	_widgetOrQGroup = note_widgets._widgetOrQGroup_GROUP
 else:
 	_widgetOrQGroup = note_widgets._widgetOrQGroup_WIDGET
 
-from qshot.loggers import get_logname, register_logger
-_LOGNAME = get_logname(__file__)
-LOG = register_logger(get_logname(__file__)).debug
+from qshot.loggers import register_logger
+_LOGNAME = note_init.get_logname(__file__)
+LOG = register_logger(_LOGNAME).debug
 
 DEBUG_COLORS = False
 
@@ -38,96 +40,31 @@ def qvBoxLayout(parent, objectName):
 	lay.setObjectName(objectName)
 	return lay
 
-class NoteEngineSomething(object):
-	"""This is set on App as self._notes"""
-	# how to do this whole app, engine controller structure
-	__id__ = qshot.__id__[0], qshot.__id__[1]+'-NoteEngineSomething'
-
-	def __init__(self, app):
-		self.app = app
-
-	def find_one(self, note_id, joinedload=None):
-		from qshot.sql.model import Note
-		return Note.find_one(Note.id==note_id, joinedload=joinedload)
-
-	def find_notes_by_linked_entity(self, link_type, linked_entity,
-	                                caller='', replies=None):
-		if replies is True:
-			warnings.warn('find_notes_by_linked_entity not implememnted argument: replies')
-		link_type = linked_entity['entity_type']
-
-		if linked_entity['entity_type'] == 'Note':
-			# hacky. Suppose we're on the note page
-			notes = [linked_entity]
-		else:
-			#if link_type=='Task':
-			# fottland request 2014-09-18 - show ALL notes when selecting a task
-			import qshot.api.note as api_note
-			find_by_ent = api_note.find_notes_by_linked_entity
-			if qshot._QSHOT_3:
-				notes = find_by_ent(linked_entity['entity_type'], linked_entity,
-				                    caller=caller, replies=replies)
-			else:
-				notes = find_by_ent(link_type, linked_entity, caller=caller, extract=True)
-
-##		elif linked_entity['entity_type'] == 'Note':
-##			# hacky. Suppose we're on the note page
-##			notes = [linked_entity]
-##
-##		else:
-##			if qshot._QSHOT_3:
-##				notes = self._find_qshot3(link_type, linked_entity,
-##				                          caller = 'NoteWidget.load_notes',
-##				                          replies = replies)
-##			else:
-##				notes = self._find_qshot2(link_type, linked_entity,
-##				                          'NoteWidget.load_notes')
-
-		if not qshot._QSHOT_3 and notes and not isinstance(notes[0], dict):
-			raise TypeError('notes should be dict')
-		return notes
-
-	def open_note(self, note):
-		from qshot.sql.model import Note
-		note_id = note['id'] # rollbar
-		note = Note.find_one(Note.id==note_id)
-		note.closed = False
-		note.commit()
-		return note.extract()
-
-	def close_note(self, note):
-		from qshot.sql.model import Note
-		note_id = note['id'] # rollbar
-		note = Note.find_one(Note.id==note_id)
-		note.closed = True
-		note.commit()
-		return note.extract()
-
-
-
-
 class NoteWidget(note_widgets._NoteWidget):
-	signal_note_saved = QtCore.pyqtSignal(list, str)
-	signal_note_closed = QtCore.pyqtSignal(list, str)
-	signal_note_opened = QtCore.pyqtSignal(list, str)
+	signal_note_saved = QtCore.Signal(list, str)
+	signal_note_closed = QtCore.Signal(list, str)
+	signal_note_opened = QtCore.Signal(list, str)
 
-	note_signal = QtCore.Signal(str)
+	note_signal = QtCore.Signal(str, object)
 
-	_log = register_logger(_LOGNAME+'.NoteWidget')
-	_log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
+	log = register_logger(_LOGNAME+'.NoteWidget')
+	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
 
 	def __init__(self, parent, config_page, MEGA, DEMO=False):
-		self._log.info('')
+		self.log.info('')
 		super(NoteWidget, self).__init__(parent)
 		self.name = config_page['name']+'/NoteWidget'
 		self.setObjectName(self.name+'-kwu78')
 
 		self.NoteApp = qshot.connect_to_app(self, MEGA)
 
+		import qshot.entities.note.note_application as note_application
+		isinstance(self.NoteApp, note_application.NoteApplication)
+
 		self.DICT = self.__dict__
 		self.widgets = sdict()
 		self.state = ''
-		self.linked_entity = None
+		#self.context.entity = None
 		self.DEMO = DEMO
 		self.config_page = config_page
 
@@ -140,12 +77,8 @@ class NoteWidget(note_widgets._NoteWidget):
 
 	def __LOAD(): pass
 
-	def load(self, link_type, linked_entity):
-		"""Renamed from PANEL_load_notes
-
-		ONLY called by entity_page.LoadManager.loadNotes()
-		"""
-		self._log.info('LOAD %s/%s' % (link_type, linked_entity))
+	def loadNotePanel2(self, context):
+		self.log.info('LOAD %s' % context)
 
 		# Check visibility state of panel. If it's been hidden because
 		# nothing was selected in main grid, we want to show it again and
@@ -158,38 +91,46 @@ class NoteWidget(note_widgets._NoteWidget):
 			LOG('note sidepanel hidden; cancel load')
 			return
 
-		# show warning if unsaved changes, and save before this method continues.
-		self.box.check_for_unsaved_changes()
+##		# Show warning if unsaved changes, and save before this method continues.
+##		self.box.checkForUnsavedChanges()
 
 		# Now start the actual loading
-		self._setHeaderTitle(link_type, linked_entity) # maybe after setting entity?
+		self._setHeaderTitle(context.entity_type, context.entity) # maybe after setting entity?
 
-		#self.setEntity(linked_entity)
-		self.linked_entity = linked_entity
-		self.box.linked_entity = linked_entity
+		#self.setEntity(context)
+
+		# only for debug, the code gets the context from the app (that's the plan
+		# at this point, anyway)
+		self._CONTEXT = context
+		self.box._CONTEXT = context
 
 		# Populate the StepCombo
-		self.edit_area.fillStepCombo(linked_entity)
-		self.edit_area.gui.xx_label_enity.setText(linked_entity['entity_type'])
-		self.edit_area.gui.f_entity_id.setText('%05d'%linked_entity['id'])
+		self.edit_area.fillStepCombo(context.entity)
+		self.edit_area.gui.xx_label_enity.setText(context.entity_type)
+		self.edit_area.gui.f_entity_id.setText('%05d' % context.id)
 
-		if not self.linked_entity:
+		if not context.entity:
 			self.box.set_create_note_mode('no_entity', 'NoteWidget.load 1')
 			return
 
-		notes = self.NoteApp.find_notes_by_linked_entity(link_type, linked_entity)
+##		notes = context.notes
+##		if notes:
+##			if context.current_note:
+##				self.GRID.load_notes(notes)
+##			else:
+##			#self.showhide_all('load>clear')
+		self.box.gui.f_task_id.setText(str(context['id']))
 
-		if notes:
-			self.GRID.load_notes(notes)
-		else:
-			self.box.clearNoteEdit(self.box)
-			self.GRID.load_notes([])
-			self.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
-			#self.showhide_all('load>clear')
-		self.box.gui.f_task_id.setText(str(linked_entity['id']))
+	@property
+	def context(self):
+		return self.NoteApp.context
+
+	def notes(self):
+		return self.NoteApp.context.notes(self.showClosed())
+
 
 	def _setHeaderTitle(self, link_type, linked_entity):
-		self._log.debug2('')
+		self.log.debug2('')
 		label = self.headerWidget.titleLabel
 		if link_type == 'Task':
 			# fottland request 2014-09-18
@@ -208,12 +149,13 @@ class NoteWidget(note_widgets._NoteWidget):
 			                                      linked_entity['code']))
 
 
+
 	def __actions(self): pass
 
 	def add_note(self):
 		"""Set gui mode to CreateNew (hide some and show other widgets)"""
-		self._log.debug('')
-		if not self.isVisible() or self.width() < 40 and not self.linked_entity:
+		self.log.debug('')
+		if not self.isVisible() or self.width() < 40 and not self.context.entity:
 			QtGui.QMessageBox.warning(self, "This is a stupid bug",
 			                          'Note panel not visible',
 			                          QtGui.QMessageBox.Ok)
@@ -228,7 +170,7 @@ class NoteWidget(note_widgets._NoteWidget):
 						               QtGui.QMessageBox.Ok)
 			return
 
-		if not self.linked_entity:
+		if not self.context.entity:
 			typ = self.config_page['page_type'].lower()
 			a_an = ('a','an')[any([typ.startswith(x) for x in ('a','e','i','o')])]
 			QtGui.QMessageBox.critical(self, "Nothing selected",
@@ -237,8 +179,8 @@ class NoteWidget(note_widgets._NoteWidget):
 			return
 
 		self.headerWidget.titleLabel.setText(
-			"Create Note on %s \n'%s'" % (self.linked_entity['entity_type'],
-				                          self.linked_entity['code']))
+			"Create Note on %s \n'%s'" % (self.context.entity['entity_type'],
+				                          self.context.entity['code']))
 
 		view = self.GRID.view()
 		view.blockSignals(True)
@@ -248,95 +190,87 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.edit_area.add_note()
 
 
-	def closeNote(self, notedata): # 2.5/3.0 sync 2015-09-03
-		self._log.debug('')
-		note = self.box._note_values
-		self.NoteApp.close_note(note)
-		self.reloadNotes(note['id'], 'NoteWidget.closeNote')
-
-		# emit signal_note_closed. If this is the main Note page, it will be picked
-		# up by note_page.Page. _onNoteOpenCloseSave()
-		self.signal_note_closed.emit([note['id']], 'NoteWidget.closeNote')
-
-# 2015-09-01: This doesn't work
-##		if self.box._note_values:
-##			if self.config_page.get('page_type') == 'Ticket':
-##				self.topLevelWidget().current_page().reload()
-##			else:
-##				self.signal_note_closed.emit([self.box._note_values['id']], 'PANEL_close_note')
-##		else:
-##			# probably last note closed
-##			self.signal_note_closed.emit([], 'PANEL_close_note')
-	close_note = closeNote
-
-
-	def openNote(self): # 2.5/3.0 sync 2015-09-03
-		self._log.debug('')
-		self.setUpdatesEnabled(False)
-		note = self.box._note_values
-		self.NoteApp.open_note(note)
-		self.reloadNotes(note['id'], 'NoteWidget.openNote')
-		self.signal_note_opened.emit([note['id']], 'NoteWidget.openNote')
-		self.setUpdatesEnabled(True)
+##	def closeNote(self, notedata): # 2.5/3.0 sync 2015-09-03
+##		self.log.debug('')
+##		self.NoteApp.close_note()
+####		self.reloadNotes(note['id'], 'NoteWidget.closeNote')
+##
+##		# emit signal_note_closed. If this is the main Note page, it will be
+##		# picked up by note_page.Page. _onNoteOpenCloseSave()
+##		##self.signal_note_closed.emit([note['id']], 'NoteWidget.closeNote')
+##
+### 2015-09-01: This doesn't work
+####		if self.box._note_values:
+####			if self.config_page.get('page_type') == 'Ticket':
+####				self.topLevelWidget().current_page().reload()
+####			else:
+####				self.signal_note_closed.emit([self.box._note_values['id']], 'PANEL_close_note')
+####		else:
+####			# probably last note closed
+####			self.signal_note_closed.emit([], 'PANEL_close_note')
+##	close_note = closeNote
+##
+##
+##	def openNote(self): # 2.5/3.0 sync 2015-09-03
+##		self.log.debug('')
+##		note = self.NoteApp.open_note()
+##		#self.reloadNotes(note['id'], 'NoteWidget.openNote')
+##		#self.signal_note_opened.emit([note['id']], 'NoteWidget.openNote')
 
 
 	def reloadNotes(self, current_note_id=None, caller=''): # 2.5/3.0 sync 2015-09-03
-		"""Called by
-
-		NoteWidget.reload()
-		NoteWidget.closeNote()
-		NoteWidget.openNote()
-		NoteWidget.toggleShowClosedNotes()
-		noteEditArea.signal_request_reload signal
-		"""
-		# Eh sometimes passing current_note_id and sometimes not. Partly using it
-		# for reselecting not, and partly for something else. Gotta claen
-
-		# This reloads entire NoteGrid, which might be overkill - closeNote(),
-		# for example already does a db request for the note that is being saved.
-		# but reloading everything helps us know for sure that everything is
-		# correct, so leave it for now.
-		self._log.info('reloadNotes %s'%current_note_id)
-
-##		# This is called after saving
-##		if self.config_page['page_type']=='Note':
-##			# When in NoteWidget on Note page, reload hidden Note SidePanel grid and
-##			# select same same row; so that saved note is loaded in form.
-##			# Original comment here said reload 'after saving Reply' - no idea what
-##			# that means
-##			import qshot.sql.model as m
-##			current_note = Note.find_one(Note.id==current_note_id,
-##						                 joinedload=['replies'])
-##			#self.GRID.load([current_note.extract()])
-##			self.GRID.load_notes(notes, selectRows=current_note_id)
-##			# removed 2.3.9 2015-09-01:
-##			## self.GRID.select_rows_by_id([current_note_id])
+		self.NoteApp.refresh_context()
+##		"""Called by
+##
+##		NoteWidget.reload()
+##		##NoteWidget.closeNote()
+##		##NoteWidget.openNote()
+##		NoteWidget.toggleShowClosedNotes()
+##		noteEditArea.signal_request_reload signal
+##		"""
+##		# Eh sometimes passing current_note_id and sometimes not. Partly using it
+##		# for reselecting not, and partly for something else. Gotta claen
+##
+##		# This reloads entire NoteGrid, which might be overkill - closeNote(),
+##		# for example already does a db request for the note that is being saved.
+##		# but reloading everything helps us know for sure that everything is
+##		# correct, so leave it for now.
+##		self.log.info('reloadNotes %s'%current_note_id)
+##
+####		# This is called after saving
+####		if self.config_page['page_type']=='Note':
+####			# When in NoteWidget on Note page, reload hidden Note SidePanel grid and
+####			# select same same row; so that saved note is loaded in form.
+####			# Original comment here said reload 'after saving Reply' - no idea what
+####			# that means
+####			import qshot.sql.model as m
+####			current_note = Note.find_one(Note.id==current_note_id,
+####						                 joinedload=['replies'])
+####			#self.GRID.load([current_note.extract()])
+####			self.GRID.load_notes(notes, selectRows=current_note_id)
+####			# removed 2.3.9 2015-09-01:
+####			## self.GRID.select_rows_by_id([current_note_id])
+####			return
+##
+##		# just fetch all notes again
+##		# tightly coupled hackshit
+##		if current_note_id == -1:
+##			print 'no_value break 989797' # breakpoint 2015-09-01
+##		if current_note_id in (-1, qshot.NO_VALUE):
+##			current_selection = self.GRID.view2().getSelected() # breakpoint 2015-09-01
+##			if current_selection:
+##				current_note_id = current_selection[0].sourcedata['id']
+##			else:
+##				current_note_id = None
+##
+##		if self.config_page.get('page_type') == 'Ticket':
 ##			return
-
-		# just fetch all notes again
-		# tightly coupled hackshit
-		if current_note_id == -1:
-			print 'no_value break 989797' # breakpoint 2015-09-01
-		if current_note_id in (-1, qshot.NO_VALUE):
-			current_selection = self.GRID.view2().getSelected() # breakpoint 2015-09-01
-			if current_selection:
-				current_note_id = current_selection[0].sourcedata['id']
-			else:
-				current_note_id = None
-
-		if self.config_page.get('page_type') == 'Ticket':
-			return
-
-		notes = self.NoteApp.find_notes_by_linked_entity(self.linked_entity['entity_type'],
-		                                                   self.linked_entity,
-		                                                   caller='PANEL_reload_all',
-		                                                   replies=True)
-		self.clearNotes()
-		self.GRID.load_notes(notes, selectRows=current_note_id)
-		self.setBusy(False)
-
-		# todo: What if reloading after closing notes and closed notes aren't
-		# visible. Select next in list?
+##
+##		self.NoteApp.refresh_context()
+##		self.setBusy(False)
+##
+##		# todo: What if reloading after closing notes and closed notes aren't
+##		# visible. Select next in list?
 
 	def setBusy(self, state):
 		if state:
@@ -349,16 +283,19 @@ class NoteWidget(note_widgets._NoteWidget):
 
 
 	def clearNotes(self, caller=''):
-		self._log.debug('')
+		self.log.debug('')
 		self.GRID.ENTITY_LIST2 = None
 		self.GRID.view2().clear()
+##		self.setNoNote()
+##
+##	def setNoNote(self):
 		self.headerWidget.titleLabel.setText(' ')
 		self.box.clearNoteEdit()
 
 	def __build(): pass
 
 	def build(self): # gui
-		self._log.debug('')
+		self.log.debug('')
 		self.headerWidget = NotePanelHeader(self)
 		if DEBUG_COLORS:
 			self.headerWidget.setStyleSheet('background:pink')
@@ -379,21 +316,21 @@ class NoteWidget(note_widgets._NoteWidget):
 			if DEBUG_COLORS:
 				splitterTopFrame.setStyleSheet('background-color:orange')
 
-			self.show_closed_notes_checkBox = note_widgets
-			cb = self.show_closed_notes_checkBox = \
-				note_widgets.ClosedNotesCheckBox('Show Closed Notes')
+			cb = note_widgets.ClosedNotesCheckBox('Show Closed Notes')
+			self.show_closed_notes_checkBox = cb
 			cb.setObjectName(self.name+'/show_closed_notes_checkBox-292n')
-			splitterTopLayout.addWidget(cb)
 			cb._alwaysHide = self.config_page['page_type'] == 'Note'
-			cb.clicked[bool].connect(self.toggleShowClosedNotes)
+			cb.clicked[bool].connect(lambda *x: self.note_signal.emit('toggle_show_closed',{}))
 			cb.setFocusPolicy(Qt.NoFocus)
-			self.widgets['show_closed_notes_checkBox'] = cb
+			splitterTopLayout.addWidget(cb)
 
-		self.edit_area = self.box = self._build_editbox()
+##		self.edit_area = self.box = self._build_editbox()
+		self._build_editbox()
+
 		self.widgets['edit_area'] = self.edit_area
 
 		self.newNoteBox = fuckfactor.NewNoteBox(self, None, None)
-		self.newNoteBox.enterKeyPressed.connect(lambda: self.box.save_note(creating_new=True))
+		self.newNoteBox.enterKeyPressed.connect(lambda: self.box.save_note(creating_new2=True))
 		self.newNoteBox.subjectEdited.connect(lambda x: self.edit_area._setStepFromSubject(x))
 		self.newNoteBox.setObjectName(self.name+'/NewNoteBox-2d92n')
 		self.box.gui._mainWidget.layout().insertWidget(0, self.newNoteBox)
@@ -419,15 +356,17 @@ class NoteWidget(note_widgets._NoteWidget):
 
 		self.GRID._setupMenus(self.box)
 
+	def showClosed(self):
+		return self.show_closed_notes_checkBox.isChecked()
 
 	def _build_header(self): # gui
-		self._log.debug('')
+		self.log.debug('')
 		self.headerWidget = NotePanelHeader(self)
 		self.mainLayout.addWidget(self.headerWidget)
 
 
 	def _build_grid(self): # gui
-		self._log.debug('')
+		self.log.debug('')
 		args = dict(DADDY          = self,
 				    MEGA           = self.NoteApp,
 				    parent_widget  = self,
@@ -439,14 +378,14 @@ class NoteWidget(note_widgets._NoteWidget):
 				        'fiskeFett': 3242342,
 				        'junior': True}
 				    )
-		if qshot._QSHOT_3:
-			args['app_id_REFACTOR_2015'] = qshot.__id__
-		else:
-			args['app_id'] = qshot.__id__
-
+		#if qshot.QSHOT_3:
+		#	args['app_id_REFACTOR_2015'] = qshot.__id__
+		#else:
+		#	args['app_id'] = qshot.__id__
+        #
 		self.GRID = NoteGrid(**args)
-		self.GRID.HACK_SHOW_CLOSED_NOTES = False
-		self.GRID.HACK_ON_LOAD_CALLBACK = self._grid_on_load_callback_hack
+##		self.GRID.HACK_SHOW_CLOSED_NOTES = False
+##		self.GRID.HACK_ON_LOAD_CALLBACK = self._refreshClosedNotesCheckbox
 
 		self.GRID.add_view()
 		self.GRID.view().header().hide()
@@ -457,30 +396,27 @@ class NoteWidget(note_widgets._NoteWidget):
 
 		if CONFIG.EMIT_DATA:
 			self.GRID.CONTROLLER.signal_selectionChanged_DATA.connect(
-				self._after_parent_grid_selection_changed_DATA)
+				self._onGridSelectionChanged)
 		self.widgets['grid'] = self.GRID
 		return self.GRID
 
 
 	def _build_editbox(self): # gui
-		self._log.debug2('')
-		noteEditArea = note_edit.NoteEditArea(self, self, self.config_page,
-		                                      self.NoteApp, self.widgets)
-		noteEditArea.signal_request_reload.connect(lambda *x: self.reloadNotes(*x))
-		return noteEditArea
+		self.log.debug2('')
+		self.form = note_edit.NoteFormController(self, self, self.config_page, self.NoteApp)
+		self.edit_area = self.box = self.form._form
+
+		#noteEditArea = note_edit.NoteEditArea(self, self, self.config_page,
+		#                                      self.NoteApp, self.widgets)
+		self.form._form.signal_request_reload.connect(lambda *x: self.reloadNotes(*x))
+		#return noteEditArea
 
 	def __slots(): pass
 
 	def _on_hotkey_pressed(self, hotkey):
-		"""Renamed from PANEL_on_hotkey_pressed"""
-		self._log.debug(hotkey)
+		self.log.debug(hotkey)
 		if hotkey=='Ctrl+S':
-			if self.box.isEditing() or self.box.isCreating():
-				self.box.save_note()
-			elif self.box.is_writing_reply():
-				self.box.saveReply()
-			else:
-				print 'Nothing to save'
+			self.form._saveSomething()
 		if hotkey=='Ctrl+N':
 			self.add_note()
 		if hotkey=='Ctrl+K':
@@ -499,35 +435,33 @@ class NoteWidget(note_widgets._NoteWidget):
 						                       QtGui.QMessageBox.No)
 
 
-	def _after_parent_grid_selection_changed_DATA(self, view, rows):
-		self._log.debug('')
-		self._after_parent_grid_selection_changed(view, rows)
+	def _onGridSelectionChanged(self, view, rows):
+		if hasattr(self, 'loadingGrid_blockSignals'):
+			print 'loadingGrid_blockSignals'
+			self.log.warn('loadingGrid_blockSignals')
+			return
 
-
-	def _after_parent_grid_selection_changed_VIEW(self, view, rows):
-		self._log.debug('')
-		self._after_parent_grid_selection_changed(view, rows)
-
-
-	def _after_parent_grid_selection_changed(self, view, rows):
-		"""Renamed from PANEL__after_parent_grid_selection_changed"""
-		self._log.debug('')
-		saved_changes = self.box.check_for_unsaved_changes()
-	##	, highlight_errors=False, show_error_messages=True, select_note=False)
-		if saved_changes:
+		if not rows:
 			return
 		if len(rows)==1:
 			if isinstance(rows[0], QtCore.QModelIndex):
-				row = rows[0].internalPointer()
-				self.box.load_note_in_form(row.sourceData())
+				note = rows[0].internalPointer()
+##				self.box.load_note_in_form(row.sourceData())
 			else:
-				self.box.load_note_in_form(rows[-1]['sourcedata'])
+##				self.box.load_note_in_form(rows[-1]['sourcedata'])
+				note = rows[0].sourcedata
 		else:
-			self.clearNotes('PANEL__after_parent_grid_selection_changed') #  breakpoint
+			# This isn't supposed to happen when selecting in the NotePanel, but
+			# multiselection is allowed on the the Note page. Display the last
+			# selected note, since usually the user will be dragging downwards
+			note = rows[-1].sourcedata
+##		else:
+##			self.clearNotes('PANEL__after_paren t_grid_selection_changed') #  breakpoint
+		self.note_signal.emit('set_current_note', note)
 
 
-	def _grid_on_load_callback_hack(self, closed_notes_count):
-		self._log.debug('')
+	def _refreshClosedNotesCheckbox(self, closed_notes_count):
+		self.log.debug2('')
 		if hasattr(self, 'show_closed_notes_checkBox'):
 			# closed notes checkBox is not visible in Note page's panel
 			self.show_closed_notes_checkBox.setText(
@@ -540,16 +474,16 @@ class NoteWidget(note_widgets._NoteWidget):
 	def __state(): pass
 
 	def toggleShowClosedNotes(self, on_off):
-		self._log.debug('')
-		self.GRID.HACK_SHOW_CLOSED_NOTES = on_off
+		self.log.debug('')
+##		self.GRID.HACK_SHOW_CLOSED_NOTES = on_off
 		self.reloadNotes(caller='PANEL_show_hide_closed_notes')
 
-	def _on_reply_saved(self, note_id, reply_id, caller=''):
-		self._log.debug('')
-		self.reloadNotes(note_id, caller='signal_reply_saved')
+##	def _on_reply_saved(self, note_id, reply_id, caller=''):
+##		self.log.debug('')
+##		self.reloadNotes(note_id, caller='signal_reply_saved')
 
 	def set_focus_to_grid(self):
-		self._log.debug('')
+		self.log.debug('')
 		self.GRID.CONTROLLER.VIEW.setFocus()
 
 	def _debug_info(self, detailed=True):
@@ -577,10 +511,7 @@ class NotePanelHeader(note_widgets._NoteWidget):
 		self.titleLabel.setFixedHeight(30)
 		self.titleLabel.setAlignment(Qt.AlignCenter)
 
-		font = QtGui.QFont()
-		font.setPointSize(10)
-		font.setBold(True)
-		self.titleLabel.setFont(font)
+		self.setStyleSheet('font-size:14px;font-weight:bold')
 
 		self.tearoffButton = QtGui.QPushButton('')
 		self.tearoffButton.setFixedSize(QtCore.QSize(20,20))
@@ -594,8 +525,8 @@ class NotePanelHeader(note_widgets._NoteWidget):
 
 import qshot.config as qshotConfig
 class NoteGrid(grid.Grid):
-	_log = register_logger(_LOGNAME+'.NoteGrid')
-	_log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
+	log = register_logger(_LOGNAME+'.NoteGrid')
+	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
 
 	def __init__(self, *args, **kwargs):
 		super(NoteGrid, self).__init__(*args, **kwargs)
@@ -608,43 +539,50 @@ class NoteGrid(grid.Grid):
 		v.verticalScrollBar().setSingleStep(1);
 		v.setVerticalScrollMode(
 		    QtGui.QAbstractItemView.ScrollPerPixel)
-		#v.mousePressed.connect(self.onShitClicked) # removed in 3.0
+		v.mousePressed.connect(self._mousePressed)
 
 	def _setupMenus(self, box):
 		self.menuParent = box
 		self.menu_type   = note_widgets.ButtonMenu(box, 'type',   None, 'Task', 'knutsen')
 		self.menu_step   = None
 
-	def load_notes(self, notes, selectDefaultRow=True, selectRows=None):#, blockSignals=False
-		"""Renamed from grid_load"""
-		self._log.debug('')
+	def loadNotesGrid2(self, notes, current_note):#, selectDefaultRow=False, selectRows=None):#, blockSignals=False
+		"""Called from App.set_context() ONLY"""
+		self.log.debug('')
+		assert notes
+##		if not context:
+##			#self.CONTROLLER.clear()
+##			#return
+##			raise qshot.ArgumentError('context is None')
+##
+##		notes = context.notes if showClosedNotes else context._open_notes
+##		closed_notes_count = 0
+##		filtered_notes = []
+##		for i, note in enumerate(context.notes):
+##			# very very hacky!
+##			# cant remember what it's for - 2016-08-19
+##			if note['closed']:
+##				closed_notes_count += 1
+##				if not self.HACK_SHOW_CLOSED_NOTES:
+##					continue
+##			filtered_notes.append(note)
 
-		closed_notes_count = 0
-		filtered_notes = []
-		for i, note in enumerate(notes):
-			# very very hacky!
-			# cant remember what it's for - 2016-08-19
-			if note['closed']:
-				closed_notes_count += 1
-				if not self.HACK_SHOW_CLOSED_NOTES:
-					continue
-			filtered_notes.append(note)
+##		self.HACK_ON_LOAD_CALLBACK(len(context._closed_notes))##closed_notes_count) # show closed notes checkbox
 
-		self.HACK_ON_LOAD_CALLBACK(closed_notes_count)
-		self.ENTITY_LIST2 = filtered_notes
-		if filtered_notes:
-			self._afterLoad(filtered_notes, caller='NONONONONONO.grid_load')
-		else:
-			self.CONTROLLER.clear()
-			return
+		self.ENTITY_LIST2 = notes
+		self._afterLoad(notes, caller='NONONONONONO.grid_load')
 
-		if selectRows:
-			self.select_rows_by_id(selectRows, emit_selection_changed=True, highlight=1000)
-		elif selectDefaultRow:
-			self.select_default_row()
+		if current_note:
+			self.select_rows_by_id(current_note['id'],
+			                       emit_selection_changed=False,
+			                       highlight=False)
+			self.selectLastRow(current_note['id'])
 
-	def select_default_row(self):
-		self._log.debug('')
+
+	def selectLastRow(self, current_note_id):
+		# Select LAST row if it is the current note.
+		# Somehow can't get QGrid's select row command to scroll correctly down
+		self.log.debug('')
 		view = self.view2()
 		rows = view.getRows(indexes=True)
 		if not rows:
@@ -654,90 +592,47 @@ class NoteGrid(grid.Grid):
 ##		#if activeRows:
 ##		# this will emit the signal that will then clear the grid
 ##		# when grouping is on. Obscure shit
-		isGrouping = view.CONTROLLER.gridConfig['defaultGrouping'] is not None
-		view.selectRows([rows[-1]], blockSignals=isGrouping)
+		isGrouping = view.CONTROLLER.gridConfig.get('grouping_NEW_CONFIG') is not None
+		if len(rows) > 1:
+			lastItem = rows[-1].internalPointer()
+			if lastItem._sourceData_['id']==current_note_id:
+				view.selectRows([rows[-1]], blockSignals=isGrouping)
+				scroll = view.verticalScrollBar()
+				view.verticalScrollBar().setValue(scroll.maximum())
+				scroll.height()
 		return rows[-1]
 
-	def onShitClicked(self, event):
-		reload(_note)
-		_note.onShitClicked(self, event)
 
+	def _mousePressed(self, event):
+		"""Show the status and type menus if clicking in the icon area of the row"""
+		v = self.view2()
+		selectedIndexes = self.CONTROLLER.selectedIndexes()
+		if not selectedIndexes:
+			return
+		x,y = event.x(), event.y()
+		clickRect = (0,5,20,18)
+		localPos = v.mapFromGlobal(event.pos())
+		pos = v.viewport().mapToGlobal(event.pos())
+		visualRect = self.view2().visualRect(selectedIndexes[0])
 
+		is_in_upper_part_of_row = (event.pos().y() >= visualRect.y()
+			                       and event.pos().y() <= visualRect.y() + 20)
+		if is_in_upper_part_of_row:
+			clickRight = 50 if v.verticalScrollBar().isVisible() else 30
+			print 'clickRight',clickRight
+			if v.width()-x < clickRight:
+				# clicking right side of cell - show type menu
+				self.menu_type.exec_(pos)
+			elif x <= 20:
+				print 'is fuck 2', v.width(), x, v.width()-x
+				data = v.underCursor['data']._rowSourceData
 
-from qshot.qt.darkscheme import applyScheme
-from qshot.application import QshotApp
-
-class NoteDemoDialog(QtGui.QDialog):
-	def __init__(self, parent=None):
-		super(NoteDemoDialog, self).__init__(parent)
-		lay = QtGui.QVBoxLayout(self)
-		self.gui = NoteDemo(self)
-		lay.addWidget(self.gui)
-		#self.setWidget(self.gui)
-
-
-class NoteDemo(QtGui.QWidget):
-	config_page = {'app_id': ('qScripts', 'qShot_2.3'),
-                   'gridConfig': {'enableDragXXX': True,
-                                  'initialView': '',
-                                  'thumbnailRatio': 1.7777777699999999},
-                   'name': 'Shot',
-                   'page_type': 'Shot',
-                   'projectname': 'knutsen'
-                   }
-	def __init__(self, parent):
-		super(NoteDemo, self).__init__(parent)
-		self.NoteApp = QshotApp(widget=self)
-		self.addToc()
-		self.addNoteWidget()
-
-		lay = QtGui.QHBoxLayout(self)
-		lay.addWidget(self.tocWidget)
-		lay.addWidget(self.noteWidget)
-		self.NoteApp.restoreSettings()
-		self.setWindowTitle('Note Browser')
-		self.setWindowIcon(qicons.qshot.note_blue2_cc.QIcon)
-
-		for hotkey, callback in [
-	        ('Ctrl+S',      'Save Note'),
-		    ('Ctrl+N',      'Create Note'),
-	        ('Ctrl+K',      'Close Note'),
-	        ('Ctrl+R',      'Reply'),
-	        ('Ctrl+G',      'Focus Grid'),
-	        ('Ctrl+E',      'Focus Subject Line')]:
-			action = QtGui.QAction(self)
-			action.setShortcut(hotkey)
-			action.triggered.connect(lambda x, k=hotkey:
-		                             self.noteWidget._on_hotkey_pressed(k))
-			self.addAction(action)
-
-	def addToc(self):
-		import qshot.qt.projexui.xtreewidget as xtreewidget
-		self.tocWidget = widget = xtreewidget.assetList(self, 'knutsen', cached=True)
-		widget.setMinimumWidth(150)
-		widget.setMaximumWidth(200)
-		widget.itemClicked.connect(self.onTocClicked)
-
-	def addNoteWidget(self):
-		widget = self.noteWidget = NoteWidget(self,
-	                                          MEGA = self.NoteApp,
-	                                          config_page = self.config_page,
-	                                          DEMO = False)
-
-	def onTocClicked(self, item, colnum):
-		print item.text(colnum)
-		entity = item.data(0, 0)
-		self.noteWidget.load(entity['entity_type'], entity)
-
-
-def _demo():
-	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
-	demoWidget = NoteDemo(None)
-	demoWidget.resize(600,900)
-	qth.addWidgetToolTips(demoWidget)
-	applyScheme(demoWidget)
-	demoWidget.show()
-	qapp.exec_()
-
-if __name__=='__main__':
-	_demo()
+				import qshot.qt
+				import qshot.entities.note.note_widgets as note_widgets
+				if self.menu_step and not qshot.qt.isdeleted(self.menu_step):
+					self.menu_step.deleteLater()
+				self.menu_step = note_widgets.ButtonMenu(self.menuParent,
+					                                     what='step', button=None,
+					                                     page_type=data['linked_entity_type'],
+					                                     projectname=data['projectname'])
+				self.menu_step.exec_(pos)

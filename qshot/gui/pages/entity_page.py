@@ -216,6 +216,15 @@ class LoadManager(object):
 		except:
 			pass
 
+	# notebranch
+	def loadNotes(self, sourcedata):
+		# TODO: Better testing of whether it's visible
+		self.__log.debug('call load on NotePanel')
+		noteApp = self.page.noteApp()
+		if noteApp:
+			noteApp.set_context(sourcedata)
+
+	"""
 	def loadNotes(self, sourcedata):
 		# TODO: Better testing of whether it's visible
 		# temp hack 2016-08-14
@@ -239,6 +248,7 @@ class LoadManager(object):
 					'id': sourcedata['asset_id']}
 
 		notePanel.load(self.page.page_type, sourcedata) #  note branch
+	"""
 
 	def loadCutInfo(self, sourcedata):
 		self.__log.info('loadCutInfo')
@@ -562,6 +572,27 @@ class EntityPage(object):
 	#---------------------------------------------------------------------------
 
 
+
+	# notebranch
+	def __onSwitchTabsRight(self, tabnum):
+		activeTab = self.sidebar_right_tabwidget.currentWidget()
+		selected = self.get_selected_entities(quiet=True)
+		if activeTab.__class__.__name__ == 'NoteWidget':
+			if selected:
+				# stupid ugly hack shit
+				self._loadManager.loadNotes(selected[0])
+			else:
+				self.noteApp.clear_context()
+				note_widget.box.clearNoteEdit()
+			#self.note_widget.headerWidget.titleLabel.show()
+		elif activeTab.__class__.__name__=='DetailsForm':
+			self
+		else:
+			activeTab.load(selected)
+			try:
+				self.note_widget.headerWidget.titleLabel.setText('\n'+selected[0]['code'])
+			except:
+				pass
 
 
 	def __currentMainTab(self, errors='ignore'):
@@ -1547,6 +1578,8 @@ class EntityPage(object):
 	selectedEntities = get_selected_entities
 
 	def notePanel(self, lazy=False):
+		if lazy:
+			warnings.warn('notePanel lazy not implemented')
 		if self.GUI.sidePanel:
 			panel = self.GUI.sidePanel.tabs.get('NotePanelXYZ')
 			if panel:
@@ -1554,6 +1587,11 @@ class EntityPage(object):
 					return panel.content
 				elif lazy:
 					return panel
+
+	def noteApp(self, lazy=False):
+		panel = self.notePanel()
+		if 'LazyWidget' not in str(panel):
+			return panel.NoteApp
 
 	def _debug_info(self, detailed=True):
 		errlog = {'-pageType':    self.page_type,

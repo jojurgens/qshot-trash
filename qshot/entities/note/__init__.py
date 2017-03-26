@@ -1,59 +1,25 @@
 DISABLE_INACTIVE_PROJECTS = False
 ENABLE_DISABLE_FORM = True
 SET_NOTE_STATUS = False
-LOTSALOG = True
+LOTSALOG = False
 LOTSALOG_AND_THEN_SOME = False
 SUBJECT_MAX_LENGTH = 40
 SET_FOCUS_NOTE_GRID = False
 
 import qshot as _qshot
+from qshot import Path as _Path
 BETA3 = _qshot.__version__.startswith('3')
+LOG_LEVEL = 1
 
-import qshot.configg.colors.dark as dark
-if dark.DARKEST:
-	INPUT_WIDGETS_COLORS = {
-	    'background': 'rgb(50, 50, 50)',
-	    'border': 'rgb(40,40,40)',
-	    'error': 'red'
-	}
-else:
-	INPUT_WIDGETS_COLORS = {
-	    'background': 'rgb(57, 57, 57);',
-	    'border': 'rgb(50,50,50)',
-	    'error': 'red'
-	}
+def get_logname(path):
+	return 'notes.' +  _Path(path).stem
 
-INPUT_WIDGETS_STYLE_TEMPLATE = ('background-color: {background};'
-                                'border: 1px solid {border};')
 
-INPUT_WIDGETS_STYLE = INPUT_WIDGETS_STYLE_TEMPLATE.format(**INPUT_WIDGETS_COLORS)
-INPUT_WIDGETS_BGCOLOR = 'background-color: %s;' % INPUT_WIDGETS_COLORS['background']
+INPUT_WIDGETS_STYLE = ('background-color: rgb(57, 57, 57);'
+                       'border: 1px solid rgb(50,50,50);')
 
-##INPUT_WIDGETS_STYLE = ('background-color: pink;'
-##                       'border: 1px solid yellow;')
-
-def onShitClicked(self, event):
-	v = self.view2()
-	x,y = event.x(), event.y()
-	localPos = v.mapFromGlobal(event.pos())
-	pos = v.viewport().mapToGlobal(event.pos())
-	if v.width()-x < 40:
-		self.menu_type.exec_(pos)
-	elif x < 40:
-		print 'is fuck 2', v.width(), x, v.width()-x
-		data = v.underCursor['data']._rowSourceData
-
-		import qshot.qt
-		import qshot.entities.note.note_widgets as note_widgets
-		if self.menu_step and not qshot.qt.isdeleted(self.menu_step):
-			self.menu_step.deleteLater()
-		self.menu_step = note_widgets.ButtonMenu(self.menuParent, what='step', button=None,
-		                                         page_type=data['linked_entity_type'],
-		                                         projectname=data['projectname'])
-		self.menu_step.exec_(pos)
-
+# debug colors
 """
-
 class NoteWidget:
 	def __init__(self, parent, config_page, MEGA, DEMO=False):
 		if _DEBUG:

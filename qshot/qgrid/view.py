@@ -139,9 +139,7 @@ class DragDropMixin(QtCore.QObject):
 	def _mousePressEvent(self, event):
 		'''Start drag and drop operation.'''
 		# # PySide fix: slots are overridden on QTreeView/QListView classes, which call this
-
 		self.mousePressed.emit(event)
-
 		indexAt = self.indexAt(event.pos())
 		itemAt = indexAt.internalPointer()
 		selectedIndexes = self.getSelectedIndexes('DragDropMixin._mousePressEvent')
@@ -188,7 +186,9 @@ class DragDropMixin(QtCore.QObject):
 					raise TypeError('placeholder')
 				elif colConfig.singleClick:
 					self.edit(indexAt)
-			# /fastgrid
+		# Emit mousePressed *after* super().mousePressEvent has been called
+		# This is used by Note grid's status menu
+		self.mousePressed.emit(event)
 
 
 	def _mouseMoveEvent(self, event):
@@ -977,7 +977,8 @@ class ViewBase(DragDropMixin):
 			return True
 		return False
 
-	def selectRows(self, indexes, blockSignals=False):
+	# notebranch 3
+	def selectRows(self, indexes, blockSignals=False, scrollToFirst=None, scrollToLast=None):
 		if QtGui.qt5:
 			return
 		self.__debug('')
@@ -985,7 +986,7 @@ class ViewBase(DragDropMixin):
 		#visibleBottom = self.indexAt(self.rect().bottomRight())
 		#self.visualRect(indexes[0])
 		#self.indexAt(self.rect().bottomLeft()).row()
-		if not isinstance(indexes, list):
+		if isinstance(indexes, int):
 			indexes = [indexes]
 		elif not indexes:
 			return
@@ -996,6 +997,7 @@ class ViewBase(DragDropMixin):
 
 		selectionModel = self.selectionModel()
 		selectionModel.blockSignals(True)
+
 		currentSelectionMode = self.selectionMode()
 
 		if currentSelectionMode != QtGui.QAbstractItemView.SingleSelection:
@@ -1007,11 +1009,17 @@ class ViewBase(DragDropMixin):
 			                               QtGui.QItemSelectionModel.Current)
 			self.setCurrentIndex(index)
 
-		if indexes[0] not in self.visibleIndexes():
+##		if scrollToFirst:
+##			self.scrollTo(indexes[0], QtGui.QAbstractItemView.EnsureVisible)
+##		elif scrollToLast:
+##			# Hm... Doesnt seem to work - at least not in Note grid
+##			self.scrollTo(indexes[-1], QtGui.QAbstractItemView.EnsureVisible)
+		if indexes[0] not in self.getVisibleRows():
+			# Hm, should this be the default (scrollToFirst/scrollToLast are false by default)
 			self.scrollTo(indexes[-1], QtGui.QAbstractItemView.EnsureVisible)
 			self.scrollTo(indexes[0], QtGui.QAbstractItemView.EnsureVisible)
 
-		# reset selectionMode
+		# Reset selectionMode
 		self.setSelectionMode(currentSelectionMode)
 		selectionModel.blockSignals(False)
 

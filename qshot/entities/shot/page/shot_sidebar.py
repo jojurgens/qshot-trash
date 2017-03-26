@@ -581,10 +581,18 @@ class _Box_SmVfx(sidebar_box2.Box2):
 
 
 
+"""
+put this where it belongs:
+
+			if hasattr(self, 'TAGS_2016_vfx'):
+				TAGS_2016_vfx = self._getTAGS_clearableComboFilters(self.TAGS_2016_vfx)
+				if TAGS_2016_vfx:
+					entries.append(TAGS_2016_vfx)
+"""
 
 def tagFiltersHack(self, api_cache, project_id):
 	import qshot.api.cache as api_cache
-	tags = api_cache.Tags.get('Shot', self.config_page.project.id)
+	tags = api_cache.Tags.get('Shot', self.config_page.project['id'])
 
 	if self.config_page.projectname=='solan3':
 		tagstrings = [{'code': t, 'id': t}

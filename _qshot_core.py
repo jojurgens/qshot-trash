@@ -137,10 +137,11 @@ class Engine(object):
 
 
 
+
+# notebranch -----------------------------------------------------------------------
 class AppRegistry(object):
 	def __init__(self, app):
 		self.app = app
-
 
 
 def restart_app(current):
@@ -172,6 +173,7 @@ def connect_to_app(widget, app, mega=None):
 	if mega:
 		assert app is mega
 	return app
+# /notebranch -----------------------------------------------------------------------
 
 
 class Application(object):
@@ -180,17 +182,21 @@ class Application(object):
 	#_log = loggers.register_logger(_LOGNAME+'.Application')
 
 
-	def __init__(self, app=None, widget=None, projectname='',
+	def __init__(self, app=None,
+	             parent_widget=None,
+	             projectname='',
 				 engine=None, errorlogger='',
 	             save_settings_on_close=False):
 		tm = time.time()
 		if not self.__id__:
 			raise Exception('Application.__id__ not set')
 
+		# notebranch
 		self._preserve_attrs = ['_parent_app', '_parent_widget', 'THINGS',
 		                        'PAGES', 'SUBPAGES', 'APP_WIDGETS', 'window',
 		                        '_styled_widgets', 'window', 'project',
 		                        '_connected_widgets']
+		# /notebranch
 
 		if app:
 			self._parent_app = app
@@ -204,11 +210,11 @@ class Application(object):
 		# Stupid dict that Qshot gui needs. Dont remember
 		self.PAGES_COMPLETE = {}
 
-		if MAYA and not widget:
+		if MAYA and not parent_widget:
 			from qshot.qt import mayaWindow
 			self._parent_widget = mayaWindow()
 		else:
-			self._parent_widget = widget
+			self._parent_widget = parent_widget
 
 		self.THINGS = {'popupThing':None}
 		self.PAGES = {}
@@ -222,6 +228,7 @@ class Application(object):
 
 		self.api = ApiConnector(self)
 		# Let's see what happens if we delay this
+		self.api = ApiConnector(self)
 		#self.project = self._startup_get_project(projectname)
 
 		self.context = None
@@ -229,6 +236,7 @@ class Application(object):
 		self._install_commands()
 
 		if save_settings_on_close: # note branch
+			# notebranch
 			def widgetCloseEvent(app, event):
 				app.saveSettings(window=True)
 			widget.closeEvent = lambda ev: widgetCloseEvent(self, ev)
@@ -304,6 +312,11 @@ class Application(object):
 		if hasattr(self, operation):
 			func = getattr(self, operation)
 			if args:
+				if args=='NONE #893838':
+					# notebranch
+					# Hack, because App.execute_command can't take None as arg
+					# This whole thing needs to be refactored
+					args = None
 				spec = inspect.getargspec(func)
 				if len(spec.args) > 2:
 					func(**args)
@@ -318,6 +331,7 @@ class Application(object):
 			self._execute_with_catch(self._commands._execute_command, operation, **args)
 
 		elif operation == 'restart_app':
+			# notebranch
 			restart_app(self)
 		else:
 			self._execute_with_catch(self.engine.execute_command, operation, args, self)
@@ -645,6 +659,8 @@ class Application(object):
 		else:
 			self.engine.errorlogger.report_rollbar_exception(**args)
 
+
+
 	def report_message(self, message, level='debug', extra_data=None,
 	                   request=None, payload_data=None, test=False):
 		"""Helper method for calling ``Engine.errorlogger.report_rollbar_message``"""
@@ -686,11 +702,40 @@ class Application(object):
 		return True
 
 
+
+	def __data(): pass
+	# Not quite sure if these belong here, or should be on QshotApp class
+	# QLoadApp needs ``set_value``
+
+	# notebranch -----------------------------------------------------------------------
+	def set_value(self, entity_type, ids, key, value):
+		"""Set value on given column on one or many rows"""
+		return self.api.set_value(entity_type, ids, key, value)
+
+	def select(self, *args, **kwargs): # deprecate?
+		"""Execute an Sql query - table, columns, where, group_by, order_by"""
+		return self.api.select(*args, **kwargs)
+
+	def execute_query(self, *args, **kwargs):
+		"""Execute an Sql query"""
+		return self.api.execute(*args, **kwargs)
+
+	def find(self, *args, **kwargs):
+		return self.api.find(*args, **kwargs)
+
+	def find_one(self, *args, **kwargs):
+		return self.api.find_one(*args, **kwargs)
+
+	def validate(self, *args, **kwargs):
+		"""Data validator. Must be implemented in child class"""
+		return True
+
 	def __settings(): pass
 
 	def saveSettings(self, window=False): # note branch
 		from qshot.qt import QtCore
 		qsettings = QtCore.QSettings(*self.__id__)
+		# notebranch
 		if window:
 			values = {'size': (self.window.width(),self.window.height()),
 			          'pos': (self.window.pos().x(), self.window.pos().y()),
@@ -868,8 +913,6 @@ class ApiConnector(object):
 		kwargs['_secret_arg'] = '3jkedjeie'
 		import qshot.api as api
 		return api.find(*args, **kwargs)
-
-
 	def find_one(self, *args, **kwargs):
 		self._registry_find.append([args, kwargs])
 		kwargs['_secret_arg'] = '3jkedjeie'
@@ -1094,7 +1137,8 @@ class Cache(object):
 			self._things['tags'] = api_cache.Tags
 		return self._things['tags']
 
-	def update_and_get_and_stuff(self, what, insert_values=None): # 2.6.5 tags
+	# notebranch
+	def update_and_get_and_stuff(self, what, insert_values=None):
 		if what=='tags':
 			if not self._things['tags'] or insert_values:
 				import qshot.api.cache as api_cache

@@ -57,6 +57,7 @@ _tm = _time.time()
 _QSHOT_3 = True
 QGRID1 = False
 QGRID2 = not QGRID1
+QSHOT_3 = True
 QLOAD_SHOTS = False
 QGRID_ENTITY = False
 #SIGCMD_FROM_VIEW = True # 2015-11-28
@@ -223,11 +224,11 @@ KNUTSEN_FIX_SHOT = ['NEW SHOT','Anim','Comp', 'Slowdown', 'Speedup','Hold', 'Edi
 NO_VALUE = -666.12345 # sometimes we want to use None, '' or 0; so test against this
 NO_VALUE_WHY = NO_VALUE
 
-class _NULL(object):
+class _NULL:
 	def __nonzero__(self):
 		return False
 	def __repr__(self):
-		return 'NULL'
+		return '<NULL>'
 NULL = _NULL()
 
 #zDEBUG = {}

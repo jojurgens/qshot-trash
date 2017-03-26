@@ -48,7 +48,7 @@ class Grid(entity_grid_inject.GridInject):
 		self._app_id_REFACTOR_2015 = app_id_REFACTOR_2015
 		self.ENTITY_LIST2 = []
 		self.RECEIVED = []
-		self._selected_rows = None
+		self._selected_rows = []
 		self._subtabNameHack = subtabNameHack
 
 		self.LOADER = entity_grid_load1.GridLoader(self, self.APP, project)

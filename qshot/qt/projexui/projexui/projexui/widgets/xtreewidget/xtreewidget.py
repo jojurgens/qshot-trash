@@ -1357,7 +1357,7 @@ class XTreeWidget(QtGui.QTreeWidget):
             self.edit(index, self.SelectedClicked, event)
             event.accept()
         else:
-            print 'event.pos()',event.pos()
+            #print 'event.pos()',event.pos()
             self.expand(index)
             super(XTreeWidget, self).mousePressEvent(event)
 

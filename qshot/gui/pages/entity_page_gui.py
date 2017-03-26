@@ -276,6 +276,52 @@ class EntityPage_Gui(object):
 		self.page_layout.mainSplitter_rightLayout.addWidget(rightSplitter)
 		return self.sidePanel
 
+	def __BUILD_NOTES():
+		if config.get('has_notes'):
+			# notebranch
+			notewidget = self._build_note_panel()
+			if GUI_CONFIG.note_space:
+				notewidget.setContentsMargins(5,0,5,5) # ltrb
+			else:
+				notewidget.setContentsMargins(5,5,5,5) # ltrb
+
+			layout.insertWidget(0, notewidget.headerWidget)
+			notewidget.setContentsMargins(0,0,10,0)
+			notewidget.headerWidget.setContentsMargins(10,0,35,0)
+
+			TAB.addTab(notewidget, qicons.qshot.Note.getQIcon(), 'Notes')
+			notewidget.headerWidget.tearoffButton.clicked.connect(TAB.tearOff)
+
+
+
+	# notebranch
+	def __build_note_panel(self):
+		# TOTAL GODDAMN REFACTOR 2016-09-14
+		tm = ttm()
+		if self.page_type == 'Cut':
+			# the cut page shows notes for shots
+			config_page = self.config_page.copy()
+			config_page['page_type'] = 'Shot'
+		else:
+			config_page = self.config_page
+
+		import qshot.entities.note.note_application as note_application
+		# hacky - whn on note page, pass the main app, in order to do reload and stuff
+		# maybe apps hould just be QObject and pass signals. Nooo
+		parentApp = parent_app = self.APP if self._NAME == 'HACK SHIT-Note' else None
+		self.noteApp = note_application.NoteGuiApp(config_page = config_page,
+		                                           parent_app = parentApp,
+		                                           parent_widget = self.widget)
+		self.note_widget = self.noteApp.build(self.widget)
+		loggers.time_build(tm, 'note widget')
+
+		if self.page_type=='Note':
+			def _onNoteUpdated(self, action, data):
+				self.GRID.injectRows([x.extract() for x in data])
+			self.noteApp.signals.note_updated.connect(lambda *x: _onNoteUpdated(self, *x))
+		return self.note_widget
+
+
 
 	#@qshot.catch_errors # window load will die if initial page fails
 	def build(self, subtabNameHack=''):
@@ -838,16 +884,18 @@ class EntityPage_Gui(object):
 
 	def __controller():pass
 
-	def views(self): return self.CONTROLLER.views
-	def view(self): return self.CONTROLLER.VIEW
+	def views(self):
+		return self.CONTROLLER.views
+	def view(self):
+		return self.CONTROLLER.VIEW
 	def data(self):
 		data = self.CONTROLLER.DATA
 		isinstance(data, qshot.qgrid.data.DisplayData)
 		return data
-
-	def model(self): return self.CONTROLLER.MODEL
-	def columns(self): return self.CONTROLLER.COLUMNS
-
+	def model(self):
+		return self.CONTROLLER.MODEL
+	def columns(self):
+		return self.CONTROLLER.COLUMNS
 	def view2(self):
 		return self.CONTROLLER.views.currentView
 

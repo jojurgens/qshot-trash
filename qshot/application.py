@@ -257,11 +257,12 @@ class QshotApp(_qshot_core.Application):
 	def load(self, *args, **kwargs):
 		return self.reader.load(*args, **kwargs)
 
+	# notebranch
 	@property
 	def notes(self): # note branch
 		if not hasattr(self, '_notes'):
-			import qshot.entities.note.note_sidepanel as nt
-			self._notes = nt.NoteEngineSomething(self)
+			import qshot.entities.note.note_application as nt
+			self._notes = nt.NoteApplication(self)
 		return self._notes
 
 	#---------------------------------------------------------------------------

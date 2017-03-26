@@ -4,6 +4,8 @@ import qshot
 from qshot.qt import QtCore as Qc
 from qshot.qt import QtGui as Qg
 from qshot.qt.QtCore import Qt
+from qshot.qt.QtGui import (QApplication, QPalette, QColor, QBrush)
+
 from qshot.qt.QtCore import *
 from qshot.qt.QtGui import *
 from qshot.qt import QtCore, QtGui

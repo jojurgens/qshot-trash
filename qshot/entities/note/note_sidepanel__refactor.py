@@ -1,22 +1,26 @@
 # -*- coding: utf-8-*-
 
 from qshot.qt import QtCore, QtGui, Qt
+import qshot.entities.note.__init__ as note_init
 import qshot.entities.note as _note
 import qshot.entities.note.note_widgets as note_widgets
 import qshot.entities.note._base_classes as base
 
-from qshot.loggers import get_logname, register_logger
-_LOGNAME = get_logname(__file__)
+from qshot.loggers import register_logger
+_LOGNAME = note_init.get_logname(__file__)
 
 class NewNoteBox(QtGui.QFrame):
 	_defaultHeight = 40
 	subjectEdited = QtCore.Signal(unicode)
 	enterKeyPressed = QtCore.Signal()
-	_log = register_logger(_LOGNAME+'.NewNoteBox')
+
+
+	log = register_logger(_LOGNAME+'.NewNoteBox')
+	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
 
 	def __init__(self, parent, oldTitleEdit, oldContentWidget):
 		super(NewNoteBox, self).__init__(parent)
-		self._log.debug('')
+		self.log.debug('')
 		self.DICT = self.__dict__
 		self.notePanel = parent
 		self._disableReset = False
@@ -45,21 +49,22 @@ class NewNoteBox(QtGui.QFrame):
 ##		                  QtGui.QSizePolicy.Minimum)
 		self.setEditingDisabled('__init__')
 
-		self.f_subject.setStyleSheet(_note.INPUT_WIDGETS_BGCOLOR)
-		self.f_content.setStyleSheet(_note.INPUT_WIDGETS_BGCOLOR)
+		self.f_subject.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
+		self.f_content.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
 
 
-	def reset(self, enable=None, caller=None):
-		self._log.debug('caller=%s'%caller)
+	def reset(self, enable=False, caller=None):
+		self.log.debug2('caller=%s'%caller)
 		if self._disableReset:
 			return
 		f_subject = self.f_subject
 
-		enable = enable or self.notePanel.linked_entity is not None
+		context = self.notePanel.context
+		enable = enable or (context is not None and context.entity is not None)
 
 		self.f_subject.setText('')
 		self.f_subject._currentValue = ''
-		self.f_subject.setEnabled(enable)
+		self.f_subject.setEnabled(True if enable else False)
 		self.f_subject.setPlaceholderText(['','Write Note...'][enable])
 		self.f_subject.setStyleSheet('')
 
@@ -69,19 +74,19 @@ class NewNoteBox(QtGui.QFrame):
 		self.setMaximumHeight(self._defaultHeight)
 
 	def setEditingEnabled(self, caller):
-		self._log.debug('caller=%s'%caller)
+		self.log.debug('caller=%s'%caller)
 		self.reset(True)
 		title = self.f_subject
 		title.setEnabled(True)
 		title.setPlaceholderText('Write Note...')
 
 	def setEditingDisabled(self, caller):
-		self._log.debug('caller=%s'%caller)
+		self.log.debug('caller=%s'%caller)
 		self.reset(False)
 		self.f_subject._startedEditing = False
 
 	def startedEditing(self, text, doAddNoteSjhit=True, caller=''):
-		self._log.debug('caller=%s'%caller)
+		self.log.debug2('caller=%s'%caller)
 		if not self.f_content.isVisible():
 			self._disableReset = True
 			if doAddNoteSjhit:
@@ -99,7 +104,7 @@ class NewNoteBox(QtGui.QFrame):
 				note_edit.set_create_note_mode('create_note')
 
 	def cancelEdit(self, caller):
-		self._log.debug('caller=%s'%caller)
+		self.log.debug('caller=%s'%caller)
 		self.reset(True)
 		self.f_subject._startedEditing = False
 
@@ -110,21 +115,23 @@ class NewNoteBox(QtGui.QFrame):
 class NewNoteLineEdit(QtGui.QLineEdit):
 	startedEditing = QtCore.Signal()
 	enterKeyPressed = QtCore.Signal()
-	_log = register_logger(_LOGNAME+'.NewNoteLineEdit')
+
+	log = register_logger(_LOGNAME+'.NewNoteLineEdit')
+	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
 
 	def __init__(self, parent):
 		super(NewNoteLineEdit, self).__init__(parent)
-		self._log.debug('')
+		self.log.debug('')
 		self.textChanged.connect(self.onTextEdited)
 
 	def onTextEdited(self, text):
-		self._log.debug(text)
+		self.log.debug2(text)
 		self._onStartedEditing(text)
 		self._check_subject_text(text)
 		self.setFocus()
 
 	def _onStartedEditing(self, text):
-		self._log.debug(text)
+		self.log.debug2(text)
 		if not self._startedEditing:
 			self._startedEditing = True
 			self.startedEditing.emit()
@@ -133,7 +140,7 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 		"""Clean up contents of subject line. Applies color warning when text is too long."""
 		text = self.text() # stupid: make it QLineEdit
 		if '\n' in text or '\t' in text or text.startswith(' '):
-			self._log.debug(text)
+			self.log.debug(text)
 			text = text.replace('\n', ' ').replace('\t', ' ').replace('  ', ' ')
 
 			textCursor = self.textCursor()
@@ -153,7 +160,7 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 	def _checkTextLength(self, text):
 		noteWidget = self.parent().parent().parent().parent().parent()
 		if len(text) > self.subject_max_length:
-			self._log.debug(text)
+			self.log.debug(text)
 			self.setStyleSheet('color: red}')
 			if noteWidget.edit_area.popups['subject_length_warning'] \
 			   and  noteWidget.edit_area.popups['subject_length_warning'].isVisible():
@@ -178,11 +185,11 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 
 import qshot.entities.note.ui.reply_ui as reply_ui
 class ReplyWidget(QtGui.QWidget):
-	_log = register_logger(_LOGNAME+'.ReplyWidget')
+	log = register_logger(_LOGNAME+'.ReplyWidget')
 
 	def __init__(self, parent):
 		super(ReplyWidget, self).__init__(parent)
-		self._log.debug('')
+		self.log.debug('')
 		replybox = self
 		replybox.gui = reply_ui.Ui_Form()
 		replybox.gui.setupUi(self)

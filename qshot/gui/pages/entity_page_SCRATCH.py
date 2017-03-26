@@ -109,6 +109,14 @@ if 1:
 				sourcedata = rows[0]
 		else:
 			sourcedata = []
+
+		if self.notePanel() and self.notePanel().isVisible() and self.notePanel().width() > 10:
+			if sourcedata:
+				self.loadManager.loadNotes(sourcedata)
+			else:
+				#self.note_widget.clearNotes()
+				self.loadManager.loadNotes('NO_NOTES_CLEAR_PANEL')
+
 		"""
 		if self.notePanel() and self.notePanel().width() > 10:
 			if sourcedata:
@@ -116,10 +124,10 @@ if 1:
 				self.loadManager.loadNotes(sourcedata)
 			else:
 				self.notePanel().clearNotes()
-		"""
 		if self.notePanel() and self.notePanel().width() > 10:
 			# how to know is visible ASK FOR CURRENT TAB BITCH
 			self.loadManager.loadNotes(sourcedata)
+		"""
 
 		self.loadManager.loadWhatever(sourcedata)
 

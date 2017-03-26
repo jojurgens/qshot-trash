@@ -16,8 +16,7 @@ else:
 	import qshot.entities.qgrid as qgrid_entities
 
 _ICONS = qicons.noteIcons()
-_iconpath = r'C:\qvisten_pipeline\qshot\qshot\entities\note\ui'
-_iconpath = os.path.dirname(os.path.dirname(__file__))+'/ui'
+_iconpath = os.path.dirname(os.path.dirname(__file__))+'/ui/icons'
 _ICONS = {
     'type': {
         'sticky':  qicons.Icon(_iconpath+'/sticky.png'),
@@ -120,7 +119,7 @@ class ContentCell(qgrid_data.Cell):
 
 		self._time = time.time()-tm
 		return self.value_display
-##	setGridDatax = set_data
+
 
 
 class NoteIconCell(qgrid_data.Cell): # from TaskCodeCell
@@ -149,9 +148,6 @@ class NoteIconCell(qgrid_data.Cell): # from TaskCodeCell
 			self._pixmaps[str(icon)] = icon.getQPixmap()
 		return self._pixmaps[str(icon)]
 
-
-
-#-------------------------------------------------------------------------------
 
 class EntityCell(qgrid_data.Cell):
 	_pixmaps = {}
@@ -198,13 +194,8 @@ class ProjectEntityCell(EntityCell):
 		self.value_sort = u'{projectname} {link_code})'.format(**d)
 		return self.value_display
 
-class ProjectEntityDelegate(qgrid_entities.IconTextDelegate):
-	pass
 
-class AllShitCell(NoteIconCell):
-	pass
-
-class AllShitDelegate(qgrid_entities.IconTextDelegate):
+class NoteRowDelegate(qgrid_entities.IconTextDelegate):
 	gridColor = 50
 	extraSpace = 10
 	extraSpaceLeft = 2
@@ -214,15 +205,159 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 	_icons = _ICONS
 
 	def __init__(self, *args, **kwargs):
-		super(AllShitDelegate, self).__init__(*args, **kwargs)
+		super(NoteRowDelegate, self).__init__(*args, **kwargs)
 		if not self._icons:
 			self.__class__._icons = qicons.noteIcons()
 		self.compact = False
 		self.delegateConfig['showColumnBorders'] = True
+
+
+	def sizeHint(self, option, index):
+		#requiredHeight = 35 * self.parent().model().rowCount() - 2
+		#if self.parent().height() < requiredHeight:
+		#	return QtCore.QSize(1, 18)
+		item = index.internalPointer()
+		if self.compact:
+			return QtCore.QSize(1, 25)
+		if item._sourceData_ and item._sourceData_['content']:
+			return QtCore.QSize(1, 38 + self.extraSpace)
+		else:
+			return QtCore.QSize(1, 30)
+
+
+	def drawGrid(self, painter, option, index, drawTopGridLine=False):
+		if self.compact:
+			return
+		painter.save()
+		data = index.model().data(index, Qt.UserRole)
+		painter.setBrush(Qt.NoBrush)
+
+		x=150
+		pen = QPen(QColor(x,x,x))
+		pen.setWidthF(0.4)
+		painter.setPen(pen)
+
+		lines = []
+		rect = option.rect
+		x,y,r,b = rect.x(),rect.y(),rect.right(),rect.bottom()
+		lines.append(QtCore.QLine(x, b, r, b))
+
+		painter.drawLines(lines)
+		painter.restore()
+
+
+	def getColors(self, painter, option, index, cell):
+		cachedColors = self.cachedColors()
+		columnCode = cell._columnConfig['code']
+		fontColor = cachedColors['fontColor']
+
+		if cell.highlighted:
+			backgroundBrush = QtGui.QBrush(QtGui.QColor(*cell.highlight_color))
+			return fontColor, backgroundBrush
+
+		HOVER = self.delegateConfig['hoverRows']\
+		    and (option.state & QtGui.QStyle.State_MouseOver)\
+		    and not (isinstance(cell.value, dict) and 'filmstrip' in cell.value)
+
+		if self.delegateConfig['highlightSelectedRow']\
+		     and (option.state & QtGui.QStyle.State_Selected):
+			if index.row() % 2==0:
+				backgroundColor = cachedColors['rowSelectedDark']
+				if HOVER:
+					backgroundColor = cachedColors['rowSelectedDark_hover']
+			else:
+				backgroundColor = cachedColors['rowSelected']
+				if HOVER:
+					backgroundColor = cachedColors['rowSelected_hover']
+
+			self.__colorWhere = 2
+
+		elif HOVER:
+			if index.row() % 2==0:
+				backgroundColor = cachedColors['rowHover']
+			else:
+				backgroundColor = cachedColors['rowHover']
+			self.__colorWhere = 8
+
+		else:
+			# default colors
+			if index.row()%2==0:
+				# dark/light are wrong!
+				backgroundColor = self.cachedColors('brush_rowLight')  # 57
+				#backgroundColor = self.cachedColors('note:rowLight')  # 57
+				return fontColor, backgroundColor
+				self.__colorWhere = 9
+			else:
+				backgroundColor = self.cachedColors('brush_rowDark')  # 65
+				#backgroundColor = self.cachedColors('note:rowDark')  # 65
+				return fontColor, backgroundColor
+				self.__colorWhere = 10
+
+		return fontColor, backgroundColor.qbrush
+
+# notebranch
+##	def cachedColors(self, color=''):
+##		gridColors = config_gui.look['colors']['grid_note']
+##		if not hasattr(self, '_cach2edColors'):
+##			self._cachedColors = {
+##			    'rowSelected':     Color2(gridColors['rowSelected']),
+##			    'rowHover':        Color2(gridColors['rowHover']),
+##			    'fontColor':       Color2(gridColors['text']).qcolor.toRgb(),
+##			    'font_QColor':     Color2(gridColors['text']).qcolor,
+##			    'textDimmed':      QtGui.QColor(175,175,175),
+##
+##			    'rowLight': Color2(gridColors['rowLight']),
+##			    'rowDark':  Color2(gridColors['rowDark']),
+##
+##			    'brush_rowLight': QtGui.QBrush(QtGui.QColor(*gridColors['rowLight'])),
+##			    'brush_rowDark':  QtGui.QBrush(QtGui.QColor(*gridColors['rowDark'])),
+##
+##			    'note:rowLight': Color2(gridColors['rowLight']),
+##			    'note:rowDark':  Color2(gridColors['rowDark']),
+##
+##			    'rowLightRefactor': Color2(gridColors['rowLight']),
+##			    'rowDarkRefactor':  Color2(gridColors['rowDark']),
+##
+##			    #'note:rowLight': Color2(gridColors['rowLight']),
+##			    #'note:rowDark':  Color2(gridColors['rowDark']),
+##
+##			    'gridLines':        Color2(gridColors['gridLines']),
+##			    'textDimmed':       QtGui.QColor(175,175,175),
+##			    'veryDimmed':       QtGui.QColor(140,140,140)
+##			}
+##			# hard coded hack to use lighter hover and selection colors if light gui
+##			if gridColors['rowDark'][0] > 150 or gridColors['rowDark'][0] > 150:
+##				self._cachedColors['rowHover'] = Color2(gridColors['light:rowHover'])
+##				self._cachedColors['rowSelected'] = Color2(gridColors['light:rowSelected'])
+##
+##			self._cachedColors['rowSelectedDark']       = self._cachedColors['rowSelected'].hsvChange(200, 0, 10)
+##			self._cachedColors['rowSelected_hover']     = self._cachedColors['rowSelected'].hsvChange(0, 10, 23)
+##			self._cachedColors['rowSelectedDark_hover'] = self._cachedColors['rowSelectedDark'].hsvChange(0, 10, 23)
+##			self._cachedColors['rowVerticalSelect']     = self._cachedColors['rowSelected'].hsvChange(0, 20, 0)
+##			self._cachedColors['rowVerticalSelectDark'] = self._cachedColors['rowSelected'].hsvChange(0, 20, 10)
+##
+##		if color:
+##			return self._cachedColors[color]
+##		else:
+##			return self._cachedColors
+
+
+class NoteSummaryCell(NoteIconCell):
+	pass
+
+class NoteSummaryDelegate(NoteRowDelegate):
+
+	def __init__(self, *args, **kwargs):
+		super(NoteSummaryDelegate, self).__init__(*args, **kwargs)
+
 		self._steps = {}
 		for etype in ('Shot','Sequence','Asset'):
 			self._steps[etype] = dict((x.code,x.icon.getQPixmap())
 			                          for x in config_tasks.get_steps3(etype, ''))
+		self._steps['Version'] = self._steps['Shot']
+		self._steps['Assetfile'] = self._steps['Sequence'].copy()
+		self._steps['Assetfile'].update(self._steps['Shot'])
+		self._steps['Take'] = [self._steps['Shot']['shoot']]
 
 		self.subjectFont = QtGui.QFont()
 		self.subjectFont.setWeight(75)
@@ -234,22 +369,23 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 		self.authorPen = QPen(QColor(170,170,170))
 		self.authorDarkPen = QPen(QColor(170,170,170))
 
+
 	def paint(self, painter, option, index):
-		'''Derived from ``camelot.view.controls.delegates.imagedelegate``'''
 		item = index.internalPointer()#.itemData[index.column()]
 		if item.isGroupingRow: # This must be at beginning of all paint methods, if they call super
 			return self.paintGroupRow(painter, option, index)
 
-		if qshot._QSHOT_3:
+		if qshot.QSHOT_3:
 			cell = item.getRowCell(index.column(), eager=True)
 		else:
 			cell = item.itemData[index.column()]
 		rowdata = item._sourceData_
 
-		self.paintBackground(painter, option, index, cell._columnConfig)
+		self.paintBackground(painter, option, index, cell)
 
 		rect = option.rect
 		x,y,w,r,b = rect.x(), rect.y(), rect.width(), rect.right(), rect.bottom()
+
 		x += 3 + self.extraSpaceLeft
 		y += 3
 		if self.extraSpace and not self.compact:
@@ -276,12 +412,11 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 		painter.setPen(self.authorDarkPen if rowdata['closed'] else self.authorPen)
 		painter.drawText(rightTextStart, y,
 		                 rightTextOffset-2, 20,
-		                 Qt.AlignRight|Qt.AlignTop, rowdata['author'])
-		if not rowdata['closed']:
-			painter.restore()
+		                 Qt.AlignRight|Qt.AlignTop,
+		                 str(rowdata['author']))
 
-		if rowdata['closed']:
-			painter.restore()
+		painter.restore()
+
 
 	def _paintStepIcon(self, painter, rowdata, y, x):
 		link_type = rowdata['linked_entity_type']
@@ -296,6 +431,7 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 				painter.drawPixmap(x,y, stepIcon)
 		return step
 
+
 	def _paintTypeIcon(self, painter, rowdata, y, r):
 		noteType = rowdata['type']
 		if noteType:
@@ -306,6 +442,7 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 			rightIconOffset = 0
 		painter.save()
 		return rightIconOffset
+
 
 	def _drawSubjectText(self, painter, rowdata, r, x, y, align, rightIconOffset, step):
 		subject = rowdata['subject']
@@ -329,96 +466,5 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 		# remove bold font, reapply color
 		painter.restore()
 		painter.setPen(self.subjectPens[rowdata['closed'] or 0])
-		painter.setPen(QPen(self.cachedColors('fontColor')))
 		painter.save()
 		return rightTextOffset, rightTextStart
-
-	def sizeHint(self, option, index):
-		#requiredHeight = 35 * self.parent().model().rowCount() - 2
-		#if self.parent().height() < requiredHeight:
-		#	return QtCore.QSize(1, 18)
-		if self.compact:
-			return QtCore.QSize(1, 25)
-
-		item = index.internalPointer()
-		if item._sourceData_['content']:
-			return QtCore.QSize(1, 38 + self.extraSpace)
-		else:
-			return QtCore.QSize(1, 38)
-		return QtCore.QSize(1, 38 + self.extraSpace)
-
-	def drawGrid(self, painter, option, index, drawTopGridLine=False):
-		if QtGui.qt5 or self.compact:
-			return
-		painter.save()
-		data = index.model().data(index, Qt.UserRole)
-		painter.setBrush(Qt.NoBrush)
-
-		x=150
-		pen = QPen(QColor(x,x,x))
-		pen.setWidthF(0.4)
-		painter.setPen(pen)
-
-		lines = []
-		rect = option.rect
-		x,y,r,b = rect.x(),rect.y(),rect.right(),rect.bottom()
-		lines.append(QtCore.QLine(x, b, r, b))
-
-		painter.drawLines(lines)
-		painter.restore()
-
-
-	def getColors(self, painter, option, index, cell):
-		from qshot.configg.colors.dark import DARKEST
-		columnCode = cell._columnConfig['code']
-		fontColor = self.cachedColors('fontColor')
-
-		if cell.highlighted:
-			backgroundBrush = QtGui.QBrush(QtGui.QColor(*cell.highlight_color))
-			return fontColor, backgroundBrush
-
-		HOVER = self.delegateConfig['hoverRows']\
-		    and (option.state & QtGui.QStyle.State_MouseOver)\
-		    and not (isinstance(cell.value, dict) and 'filmstrip' in cell.value)
-
-		if self.delegateConfig['highlightSelectedRow']\
-		     and (option.state & QtGui.QStyle.State_Selected):
-			if index.row() % 2==0:
-				backgroundColor = self.cachedColors('rowSelectedDark')
-				if HOVER:
-					backgroundColor = self.cachedColors('rowSelectedDark_hover')
-			else:
-				backgroundColor = self.cachedColors('rowSelected')
-				if HOVER:
-					backgroundColor = self.cachedColors('rowSelected_hover')
-
-			self.__colorWhere = 2
-
-		elif HOVER:
-			if index.row() % 2==0:
-				backgroundColor = self.cachedColors('rowHover')
-			else:
-				backgroundColor = self.cachedColors('rowHover')
-			self.__colorWhere = 8
-
-		else:
-			# default colors
-			if index.row()%2==0:
-				# dark/light are wrong!
-				backgroundColor = self.cachedColors('rowDarkRefactor')  # 57
-				backgroundColor = self.cachedColors('note:rowLight')  # 57
-				if DARKEST:
-					return fontColor, QtGui.QBrush(QColor(45,45,45))
-				else:
-					return fontColor, QtGui.QBrush(QColor(70,70,70))
-				self.__colorWhere = 9
-			else:
-				backgroundColor = self.cachedColors('rowLightRefactor')  # 65
-				backgroundColor = self.cachedColors('note:rowDark')  # 65
-				if DARKEST:
-					return fontColor, QtGui.QBrush(QColor(50,50,50))
-				else:
-					return fontColor, QtGui.QBrush(QColor(65,65,65))
-				self.__colorWhere = 10
-
-		return fontColor, backgroundColor.qbrush

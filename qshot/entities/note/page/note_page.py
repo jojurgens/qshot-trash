@@ -2,15 +2,13 @@ import time
 import pprint
 import warnings
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.qt.qthelpers as qth
 import qshot.gui.pages.entity_page
 import qshot.gui.pages.entity_page_gui as entity_page_gui
+import qshot.gui.pages.playback
 from qshot.loggers import get_logname, register_logger
 import qshot.entities.note.page.note_menu as note_menu
 import qshot.entities.note.page.note_toolbar as note_toolbar
-import qshot.gui.pages.playback
 _LOGNAME = get_logname(__file__)
-
 """
 2.6.3 rollbar reporting
 
@@ -25,7 +23,7 @@ _LOGNAME = get_logname(__file__)
 				                   extra_data = self._debug_info(detailed=True))
 			print 'RULLEBAR', round(time.time()-tm, 3)
 """
-
+# 3.0
 class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 
 	#@qshot.catch_errors
@@ -154,24 +152,63 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	        }
 	    }
 	}
-	__log = register_logger(_LOGNAME+'.Page')
 
-	#def reloadGrid(self, *args, **kwargs):
-##		gui.f_task_id.setEnabled(False)
-	#def loadGrid(self, *args, **kwargs):
-	#	import qshot.entities.note.page.note_page_scratch as scratch
-	#	scratch.load(self, *args, **kwargs)
+	__debug = register_logger(_LOGNAME+'.Page').debug
+	__signal = register_logger(_LOGNAME+'.Page.signals').warn
+	__critical = register_logger(_LOGNAME+'.Page').critical
 
-	def loadGrid(self, *args, **kwargs):
-		self.loadManager.megaLoad(*args, **kwargs)
+	def build(self, subtabNameHack=False):
+		super(Page, self).build(subtabNameHack=subtabNameHack)
+		self.toolBar.sig_note_filters_changed.connect(self.load)
+		"""
+					warnings.warn(repr(err))
+			tm = time.time()
+			rollbar = qshot.get_rollbar()
+			rollbar.report_message('warning: self.toolBar.sig_note_filters_changed.connect failed',
+			                       'warning',
+				                   payload_data = {'PAYLOAD': 123,'PAYLOAD2':3939},
+				                   extra_data = self._debug_info(detailed=True))
+			print 'RULLEBAR', round(time.time()-tm, 3)
+		"""
 
+	def reload(self):
+		filters = self.sidebar.get_filters('reload')
+		#ids = [x['id'] for x in
+		self.load(filters=filters)
+
+##		tm = time.time()
+### try something stupid
+####		from werkzeug.test import create_environ
+####		environ = create_environ('/foo', 'http://localhost:8080/')
+####		from werkzeug.wrappers import Request
+####		request = Request(environ)
+####		data = unicode(re)
+####		request.from_values(
+####		    query_string='foo=bar&blah=blafasel',
+####		    content_length=len(data),
+####		    input_stream=StringIO(data),
+####		    content_type='application/x-www-form-urlencoded',
+####		    method='GET')
+##		rollbar = qshot.get_rollbar()
+##		rollbar.report_message('asdasdasdas23er2er', 'info',
+##		                       extra_data = {'extra_data':23838},
+##	                           payload_data = {'page': self._debug_info(detailed=True),
+##		                                       'toolbar': str(self.toolBar)})
+##		print 'RULLEBAR', round(time.time()-tm, 3)
+
+	def reloadGrid(self, *args, **kwargs):
+		self.load(*args, **kwargs)
+
+	def load(self, *args, **kwargs):
+		import qshot.entities.note.page.note_page_scratch as scratch
+		scratch.load(self, add_project=True, *args, **kwargs)
 
 	def _after_grid_selection_changed(self, view, rows):
-		self.__log.debug(str(len(rows))+' rows')
+		self.__debug(str(len(rows))+' rows')
 		if rows:
-			self._notePanel.GRID.load_notes([rows[-1]['sourcedata']])
+			self.note_widget.GRID.load_notes([rows[-1]['sourcedata']])
 		else:
-			self._notePanel.GRID.load_notes([])
+			self.note_widget.GRID.load_notes([])
 
 
 	def _on_show_contextmenu(self, menu):
@@ -182,9 +219,29 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		    lambda *x: self._onNoteOpenClose('opened', *x))
 
 
+	def _onNoteOpenClose(self, what, ids, caller):
+		self.GRID.inject_column('closed',
+		                        dict((x, what=='closed') for x in ids),
+		                        highlight=True)
 
 
-	""" 2.5
+	def _build_note_panel(self):
+		'''Extends ``EntityPage._build_note_panel``. Hides the grid that is
+		normally shown in the Note sidebar and rearranges the furniture slightly.
+		This is just a quick hack to get the NodeSideBar to work with a minimum
+		of fuzz on the main Note page.'''
+		super(Page, self)._build_note_panel()
+		self.note_widget.GRID.CONTROLLER.gridView.hide() # need a method for this
+
+		def request_reload(ids, caller):
+			print "NoteWidget requested refresh on %s. Emitted by '%s'" % (ids, caller)
+			self.GRID.reload(caller=caller, force_load=ids,
+			                 emit_selection_changed=True)
+
+		#def request_reload(ids, caller):
+		#	print "NoteWidget requested reload on %s. Emitted by '%s'" % (ids, caller)
+		#	self.GRID.load(caller=caller)
+		#self.note_widget.signal_noteOpenCloseSave.connect(lambda *x: self._onNoteOpenClose(*x))
 		self.note_widget.signal_note_saved.connect(lambda *x: request_reload(*x))
 		self.note_widget.GRID.HACK_SHOW_CLOSED_NOTES = True
 		self.note_widget.signal_note_closed.connect(
@@ -193,9 +250,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		    lambda *x: self._onNoteOpenClose('opened', *x))
 		return self.note_widget
 
-
 	def _set_toolbar(self):#, width=None, height=None):
-		self.__log.debug('')
+		self.__debug('')
 		toolbar = note_toolbar.ToolBar(self.widget,
 		                               MEGA = self.APP,
 		                               page_type = self.page_type,
@@ -217,16 +273,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		toolbar.signal_create.connect(lambda *x: self.cmd_create(*x))
 		return toolbar
 
-	"""
-	def _after_grid_selection_changed_DATA(self, view, rows,
-	                                       thisSuckerIsCalledByDetailsTab=False):
-		if len(rows) > 1:
-			self.note_widget.clearNotes()
-			self.note_widget.setDisabled(True)
-		else:
-			if not self.notePanel():
-				print '\nFUCKFAIL: Page.notePanel()'
-				return
-			self.notePanel().setDisabled(False)
-			super(Page, self)._after_grid_selection_changed_DATA(view, rows,
-			                                                     thisSuckerIsCalledByDetailsTab)
+##	def _after_grid_selection_changed_DATA(self, view, rows,
+##	                                       thisSuckerIsCalledByDetailsTab=False):
+####		if len(rows) > 1:
+####			self.note_widget.clearNotes()
+####			self.note_widget.setDisabled(True)
+####		else:
+####			self.note_widget.setDisabled(False)
+##		super(Page, self)._after_grid_selection_changed_DATA(view, rows, thisSuckerIsCalledByDetailsTab)

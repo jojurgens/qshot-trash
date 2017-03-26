@@ -859,10 +859,19 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	linked_entity_type = sq.Column(sq.String(16), default='')
 	link_code      = sq.Column(sq.String(256),    nullable=True)
 	step           = sq.Column(sq.String(16),     default='')
-	subject        = sq.Column(sq.String(256),    nullable=True)
-	content        = sq.Column(sq.String(4444),   nullable=True)
+	subject        = sq.Column(sq.String(256),    default='')
+	content        = sq.Column(sq.String(4444),   default='')
 	attachment     = sq.Column(sq.Text)
 	_thumbnail     = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+
+
+	# notebranch
+	@sq.orm.validates('subject','content')
+	def _validate_subject_content(self, key, value):
+		if hasattr(self, '_CHECK_NOTEWIDGET_BUG')\
+			and getattr(self, key) and value in (None,''):
+			raise Exception('pikkefaen')
+		return value
 
 	@sq.orm.validates('linked_entity_type', 'step', 'attachment')
 	def _validate_set_thumbnail(self, key, value):
@@ -957,7 +966,7 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 			return
 
 		if not linked_ids:
-			raise Exception('linked')
+			raise Exception('No linked entities found')
 
 		self.tasks = tasks
 		self.step = step

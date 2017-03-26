@@ -136,7 +136,8 @@ class ConfigMenu(QtGui.QMenu):
 
 	def show_logwindow(self, *x):
 		self.__debug('')
-		os.startfile(qshot.ROOT_EXTERNAL+ '/logview/logview2.pyw')
+		os.startfile(qshot.ROOT_EXTERNAL+ '/logview/logview3.pyw')
+
 	def show_dicteditor(self):
 		if not any(['spyderlib-py26' in p for p in sys.path]):
 			sys.path.insert(1, qshot.ROOT_EXTERNAL+'/spyderlib-py26')
