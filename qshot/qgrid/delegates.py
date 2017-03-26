@@ -18,6 +18,7 @@ import time
 import warnings
 
 tm = time.time()
+import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.color import Color2
 import qshot.icons2 as qicons

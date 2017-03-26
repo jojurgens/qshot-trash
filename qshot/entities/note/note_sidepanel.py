@@ -541,6 +541,12 @@ class NoteGrid(grid.Grid):
 		    QtGui.QAbstractItemView.ScrollPerPixel)
 		v.mousePressed.connect(self._mousePressed)
 
+	def _getColumns(self):
+		"""Hack: Note panel and page have different columns visible"""
+		colConfig = super(NoteGrid, self)._getColumns()
+		colConfig.columns_by_name['project_entity']['hidden'] = True
+		return colConfig
+
 	def _setupMenus(self, box):
 		self.menuParent = box
 		self.menu_type   = note_widgets.ButtonMenu(box, 'type',   None, 'Task', 'knutsen')
@@ -573,7 +579,7 @@ class NoteGrid(grid.Grid):
 		self._afterLoad(notes, caller='NONONONONONO.grid_load')
 
 		if current_note:
-			self.select_rows_by_id(current_note['id'],
+			self.select_rows_by_id([current_note['id']],
 			                       emit_selection_changed=False,
 			                       highlight=False)
 			self.selectLastRow(current_note['id'])

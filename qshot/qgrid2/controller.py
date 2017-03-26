@@ -174,8 +174,7 @@ class Controller(QtCore.QObject):
 
 	             # SWALLOW
 	             columnWidth_overrideShitbang = qshot.NULL,
-	             alwaysHideColumns = qshot.NULL,
-	             overrides = qshot.NULL,
+	             #overrides = qshot.NULL,
 		         fiskeFett = qshot.NULL,
 
 
@@ -185,8 +184,9 @@ class Controller(QtCore.QObject):
 ##		#if app_id            not in ('', None, qshot.NULL): raise qshot.ArgumentError('app_id')
 ##		if sortBy            not in ('SORT_FIELD', '', None, qshot.None): raise qshot.ArgumentError('sortBy')
 ##		if groupBy           not in ('', None, qshot.NO_VALUE): raise qshot.ArgumentError('groupBy')
-##		if alwaysHideColumns not in ('', None, qshot.NO_VALUE): raise qshot.ArgumentError('alwaysHideColumns')
 ##		if columnWidth_overrideShitbang not in (None, qshot.NULL): raise qshot.ArgumentError('columnWidth_overrideShitbang')
+		if 'overrides' in swallow:
+			raise DeprecationWarning('overrides')
 
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		if qshot.MEGA:

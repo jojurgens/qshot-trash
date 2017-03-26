@@ -680,7 +680,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			                     r.width() - 30,
 			                     r.height() - 2,
 			                     Qt.AlignLeft | Qt.AlignTop,
-			                     str(cell.value['id']))
+			                     str(task['id']))
 			return
 
 

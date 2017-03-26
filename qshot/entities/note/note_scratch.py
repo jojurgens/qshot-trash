@@ -25,11 +25,11 @@ def APP_save(self,
 		caller = " - caller: '%s'"
 
 	if save_reply:
-		self.log.debug(u'App save reply on note: %i%s' % (id,caller))
+		self._log.debug(u'App save reply on note: %i%s' % (id,caller))
 	elif id:
-		self.log.debug(u'App save note: %i %s' %  (id,caller))
+		self._log.debug(u'App save note: %i %s' %  (id,caller))
 	else:
-		self.log.debug(u'App save new note%s' % caller)
+		self._log.debug(u'App save new note%s' % caller)
 
 	import qshot # stupid Python
 	from qshot.sql.model import Reply, Note
@@ -68,14 +68,14 @@ def APP_save(self,
 			                                           all_steps_hack)
 
 			SAVED_ENTITY = api_note.create_note(**args)
-			self.log.debug('api created note')
+			self._log.debug('api created note')
 		else:
 			SAVED_ENTITY = Note.find_one(Note.id==id)
 			for k, v in args.items():
 				if v is not qshot.NULL:
 					SAVED_ENTITY[k] = v
 			SAVED_ENTITY.commit()
-			self.log.debug('SqlAlchemy updated note')
+			self._log.debug('SqlAlchemy updated note')
 		NOTE = SAVED_ENTITY
 
 	if callback:
@@ -99,13 +99,13 @@ def _strip_step_from_subject(self, subject, steps):
 		return subject
 
 def set_step(self, note, step):
-	self.log.debug('Set step: %s' % step)
+	self._log.debug('Set step: %s' % step)
 	import qshot.api.note as note_api
 	note_api.set_step(note, step)
 	self.signal_request_reload.emit(note['id'])
 
 def set_step_multi(menu, notes, step):
-	self.log.debug(step)
+	self._log.debug(step)
 	assert isinstance(notes, (list,tuple))
 	import qshot.api.note as note_api
 	note_api.set_step(notes, step)
@@ -324,7 +324,7 @@ def form_isEditing(self, breakpoint=False):
 ##		isCreating = form_isCreating(self, breakpoint=True) # debug
 ##		isEditing = form_isEditing(self, breakpoint=True) # debug
 ##
-####		self.log.debug('isCreating:%s, isEditing:%s' % (__isCreating, __isEditing))
+####		self._log.debug('isCreating:%s, isEditing:%s' % (__isCreating, __isEditing))
 ##		reply = QtGui.QMessageBox.question(self,
 ##	                                       'New note not saved' if isCreating else 'Unsaved changes FUCK YOU',
 ##	                                       'Do you want to save your current note?',

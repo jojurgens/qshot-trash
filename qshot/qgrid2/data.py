@@ -548,7 +548,8 @@ class DisplayData(QtCore.QObject):
 
 	@property
 	def length(self):
-		if isinstance(self.sourceData, list):
+		if isinstance(self.sourceData, list)\
+		   or 'api.note.NoteList' in str(type(self.sourceData)):
 			return len(self.sourceData)
 		else:
 			return len(self.sourceData._raw) # query iter

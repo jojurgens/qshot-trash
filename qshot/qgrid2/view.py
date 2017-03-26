@@ -180,6 +180,10 @@ class _DragDropMixin(QtCore.QObject):
 				elif colConfig.singleClick:
 					self.edit(indexAt)
 
+		# Emit mousePressed *after* super().mousePressEvent has been called
+		# This is used by Note grid's status menu
+		self.mousePressed.emit(event)
+
 
 	def _mouseMoveEvent(self, event):
 		'''If mouse is over thumbnail's drag area, start drag and drop operation
@@ -821,6 +825,8 @@ class _ViewBase(_DragDropMixin):
 		self._classes = classes or {}
 		self.isEditing = False
 
+		# 0: Not focused, 1: focused, 2: set after first mousePress
+		self_focused = 0
 
 		self.groupBy = groupBy
 		self.sortBy = sortBy
@@ -1381,6 +1387,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 	restoreDefaults = QtCore.pyqtSignal()
 
 	receivedDropShit = QtCore.pyqtSignal(object, object, list)
+	mousePressed = QtCore.pyqtSignal(object)
 
 	__logname = 'qgrid.view.TreeView'
 	__debug   = qshot.loggers.register_logger(__logname).debug

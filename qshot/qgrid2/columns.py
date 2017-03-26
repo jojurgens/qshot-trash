@@ -87,7 +87,6 @@ class ColumnConfig(object):
 			self._add_auditing_columns(None, defaultWidths, widthOverrides)
 
 		for col in self.columns:
-			#if col['code'] in self.args.get('alwaysHideColumns', {}) \
 			if col.get('private'):
 				col['hidden'] = True
 

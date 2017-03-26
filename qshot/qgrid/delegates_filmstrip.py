@@ -256,12 +256,8 @@ if 1:
 			# standard grid view
 			if thumbOrigHeight and scaleFactor:
 				if self.isUnderCursor(index) and filmstrip:
-					# 2.6.6 g.filmstrip
 					if index and rowSourceData['entity_type'] == 'Assetfile':
 						imageHeight = rectWidth / thumbnailRatio
-					else:
-						# /2.6.6 g.filmstrip
-						imageHeight = thumbOrigHeight / scaleFactor
 					else:
 						imageHeight = thumbOrigHeight / scaleFactor
 			else:

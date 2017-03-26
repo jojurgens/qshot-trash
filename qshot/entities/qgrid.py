@@ -7,8 +7,8 @@ import qshot.qgrid.data as qgrid_data
 import qshot.qgrid.delegates as qgrid_delegates
 import qshot.qgrid.editors as qgrid_editors
 import qshot.qgrid.columns as qgrid_columns
-import qshot.config as CONFIG
 import qshot.qgrid.config as QGRID_CONFIG2
+import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.gui.menus
 import qshot.qt.qthelpers as qth

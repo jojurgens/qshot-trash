@@ -193,7 +193,7 @@ class ReplyWidget(QtGui.QWidget):
 		replybox = self
 		replybox.gui = reply_ui.Ui_Form()
 		replybox.gui.setupUi(self)
-		self.gui.f_content.setStyleSheet(_note.INPUT_WIDGETS_BGCOLOR)
+		self.gui.f_content.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
 
 
 ##		Form = self
