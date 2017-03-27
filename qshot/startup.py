@@ -273,7 +273,6 @@ _set_session_data()
 def get_environment(sys_path=True):
 	import sys
 	import qshot
-	import qshot.qt
 	from qshot.sql.session import SESSION, EVENTLOG_SESSION
 	import MySQLdb
 	import sqlalchemy
@@ -305,11 +304,9 @@ def get_environment(sys_path=True):
 	            qshot_version_details = version2,
 	            #error_log             = ERROR_LOG,
 	            sqlalchemy_version    = sqlalchemy.__version__,
-	            pysideqt_version      = qshot.qt.__version__[0],
-	            qt_version            = qshot.qt.__version__[1],
+
 	            python_version        = sys.version,
 	            qshot_path            = os.path.dirname(str(qshot).split("'")[3]),
-	            pyqt_path             = qshot.qt.__file_original__,
 	            mysqldb_path          = os.path.dirname(str(MySQLdb).split("'")[3]),
 	            sqlalchemy_path       = os.path.dirname(str(sqlalchemy).split("'")[3]),
 	            #env = env,
@@ -321,6 +318,19 @@ def get_environment(sys_path=True):
 	            hostname              = _SESSION['hostname'],
 	            rollbar               = qshot.ROLLBAR,
 	            username              = qshot.USERNAME)
+	try:
+		import qshot.qt
+		data.update({
+	            'pysideqt_version': qshot.qt.__version__[0],
+	            'qt_version': qshot.qt.__version__[1],
+	            'pyqt_path': qshot.qt.__file_original__})
+	except ImportError:
+		data.update({
+	            'pysideqt_version': None,
+	            'qt_version': None,
+	            'pyqt_path': None})
+		
+
 ##	if EVENTLOG_SESSION:
 ##		data['eventlog_connection_id'] = EVENTLOG_SESSION._CONNECTION_ID
 ##	else:

@@ -1,3 +1,4 @@
+import qshot
 from qshot import Path
 import qshot.api as api
 from qshot.sql.model import ProjectFile as Prf
@@ -87,8 +88,40 @@ def get_default_paths(entities):
 				if entry['master']:
 					entry['entity'] = entity
 					paths.append(entry)
-		else:
-			raise NotImplementedError(entity.entity_type)
+		elif qshot.QLOAD_SHOTS:
+			shot = qshot._entity_dict(entities[0])
+			animfile = 'N:/knerten4/footage/{seqname}/shots/{code}/anim/{code}_anim.ma'.format(**shot)
+			paths = [{'category': 'Master',
+			          'code': animfile,
+			          'dev': {'age': None,
+			                  'created': None,
+			                  'exists': False,
+			                  'ext': u'ma',
+			                  'last_seen': None,
+			                  'modified': None,
+			                  'modified_str': None,
+			                  'path':  animfile,
+			                  'size_bytes': None,
+			                  'size_mb': None},
+			          'entity': entities[0],
+			          'entity_type': 'ProjectFile',
+			          'id': None,
+			          'master': True,
+			          'name': shot['code'],
+			          #'obj': MayaScene(u'N:/knerten4/asset/char/baby_knerten/look/dev/baby_knerten_look.ma'),
+			          'pub': {'age': None,
+			                  'created': None,
+			                  'exists': False,
+			                  'ext': u'mb',
+			                  'last_seen': None,
+			                  'modified': None,
+			                  'modified_str': None,
+			                  'path': animfile,
+			                  'size_bytes': None,
+			                  'size_mb': None},
+			          'public': True,
+			          'step': 'anim',
+			          'type': 'File'}]
 	return paths
 
 

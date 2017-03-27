@@ -18,7 +18,7 @@ _logger = _loggers.register_logger(_logname)
 DEBUG = _logger.debug
 INFO  = _logger.info
 
-def main(projectname='hakkebakke', shotname='',
+def main(projectname, shotname='',
          comp=None, specific_qreads=None, autoload=False, force=False):
 	"""Auto executed when a Solan cleanup or comp file is loaded.
 	If footage hasnt already been loaded into default readNodes; loads takes and

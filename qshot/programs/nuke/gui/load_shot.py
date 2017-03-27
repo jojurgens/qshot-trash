@@ -57,10 +57,10 @@ def wing():
 		except Exception as err:
 			print err
 
-sys.path.insert(0, r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2014')
 
 # import PySide, with fallback to PyQt in standalone
 if IS_NUKE:
+	#sys.path.insert(0, r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2014')
 	from PySide import QtCore, QtGui
 	QtCore.pyqtSignal = QtCore.Signal
 	QtCore.pyqtSlot = QtCore.Slot
@@ -82,7 +82,7 @@ from qshot.lib.qpath import Path
 import qshot.icons2 as qicons
 import qshot.projectpaths.projectpaths as prp
 import qshot.programs.nuke.qread as qread
-import qshot.programs.nuke.main as qnuke
+import qshot.programs.nuke.hacks as hacks
 import qshot.qt.qthelpers as qth
 from qshot.qt.widgets.separator import Separator
 
@@ -106,17 +106,18 @@ class LoadShot(object):
 
 class QreadGui(QtGui.QMainWindow):
 	window_width = 199
-	window_height = ((540, 510)[IS_NUKE], (590, 550)[IS_NUKE])['current' not in __file__]
-	if 'nuke9' in sys.executable.lower():
-		window_height = 590
+##	window_height = ((540, 510)[IS_NUKE], (590, 550)[IS_NUKE])['current' not in __file__]
+##	if 'nuke9' in sys.executable.lower():
+##		window_height = 590
+	window_height = 590
 
 	__debug    = qshot.loggers.register_logger('LoadShotGui').debug
 	__info     = qshot.loggers.register_logger('LoadShotGui').info
 
-	def __init__(self, parent, show=True, onLoad=None):
-		assert parent is not None
+	def __init__(self, parent=None, show=True, onLoad=None):
 		self.__debug('CLEAR_LOGVIEW!')
 		self.DICT = self.__dict__
+		# Do NOT assert parent is not None on this widget
 		if not parent and IS_NUKE:
 			# attach to Nuke window
 			parent = QtGui.QApplication.activeWindow()
@@ -150,10 +151,10 @@ class QreadGui(QtGui.QMainWindow):
 
 	def set_seq_shot_menus_value(self):
 		self.__debug('set_seq_shot_menus_value')
-		if qnuke.get_shotname():
+		if hacks.get_shotname():
 			try:
-				qth.setValue(self.sequencesComboBox, qnuke.get_seqname())
-				qth.setValue(self.shotsComboBox, qnuke.get_shotname())
+				qth.setValue(self.sequencesComboBox, hacks.get_seqname())
+				qth.setValue(self.shotsComboBox, hacks.get_shotname())
 			except:
 				pass
 
@@ -188,10 +189,11 @@ class QreadGui(QtGui.QMainWindow):
 
 		self.projectComboBox = QtGui.QComboBox(self.centralwidget)
 		self.formLayout.setWidget(pos, QtGui.QFormLayout.FieldRole, self.projectComboBox)
+		self.projectComboBox.addItem('elias')
 		self.projectComboBox.addItem('kongsberg_ics')
 		self.projectComboBox.addItem('knutsen')
 		self.projectComboBox.addItem('odd')
-		self.projectComboBox.setCurrentIndex(2)
+		self.projectComboBox.setCurrentIndex(0)
 
 
 		pos += 1
@@ -890,7 +892,7 @@ class QreadGui(QtGui.QMainWindow):
 	def __misc(): pass
 
 	def assert_comp(self, nag=True):
-		self.__debug('')
+		#self.__debug('')
 		# ensure that template or comp file is loaded
 		readers = [n for n in nuke.allNodes() if 'qread' in n.name().lower()]
 		if not readers:

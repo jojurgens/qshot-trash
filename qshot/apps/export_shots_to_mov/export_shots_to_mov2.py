@@ -162,13 +162,13 @@ def get_shots(projectname, steps, seqnames=None, shotnames=None):
 			if s.version_latest:
 				shots_w_versions.append(s)
 				_found += 1
+			else:
+				s # breakpoint
 
-		PRINT('Found %i %s versions: %s sec' % (_found, step,
-		                                        round(time.time()-tm, 3)))
 
-	for s in shots_w_versions:
-		if not s.version_latest:
-			s
+		PRINT('Found %i %s versions on %i shots in %s sec' % (_found, step, len(shots),
+		                                                    round(time.time()-tm, 3)))
+
 	return shots_w_versions
 
 def export_quicktime(entity_type,
@@ -217,7 +217,8 @@ def export_quicktime(entity_type,
 		QshotGui's shotlist"""
 		_get_rvio_command_AND_check_date(entity, output_dir,
 		                                 NEW, SAME, UPDATE, ACTIVITY,
-		                                 kwargs['playback_settings'], prpaths)
+		                                 kwargs['playback_settings'],
+		                                 prpaths)
 
 
 	# do submit to qube
@@ -280,9 +281,13 @@ def export_quicktime(entity_type,
 def _get_rvio_command_AND_check_date(entity, output_dir,
                                      NEW, SAME, UPDATE, ACTIVITY,
                                      playback_settings, prpaths):
+	# Todo: separate Rvio and date check functionality
 	version = entity['version_latest']
 
-	if entity['projectname'] == 'solan2' and 'q200.0' in entity['code']:
+##	if entity['projectname'] == 'solan2' and 'q200.0' in entity['code']:
+##		return
+	if entity['projectname'] == 'solan3' and entity['status'] in ('hld','omt'):
+		# goddamn solan3 animatic hack - use hook for this
 		return
 	if 'q666' in entity['code']:
 		return
@@ -294,27 +299,27 @@ def _get_rvio_command_AND_check_date(entity, output_dir,
 		force_size_hack = None
 ##		elif entity['projectname'] == 'knutsen':
 ##			force_size_hack = (1440,0)
+
+	# goddamn fps hack
+	fps = 25 if ('olsenbanden'  in entity['projectname']
+	            or 'kongsberg' in entity['projectname']
+	            or 'knerten4'  in entity['projectname']) else 24
+
 	options, playlist = rv.get_playlist_from_shotlist(None, [entity],
 	                                                  PAGE_TYPE='Shot',
 	                                                  OPTIONS=playback_settings)
 	session = rv.Rv(playlist,
 	                rvpush_operation = 'set',
 	                rvpush_tag = str(int(time.time())),
-	                #outfps = 24,
+	                outfps = fps,
 	                force_size_hack = force_size_hack,
 	                **options)
-##		session.play()
+	##	session.play()
 
 	outpath = _get_movie_path(version, entity, prpaths)
 	if output_dir:
 		outpath = Path(output_dir, outpath.name)
 
-	if version['projectname'] == 'solan2' and version['step'] == 'comp':
-		outpath = outpath.parent / entity['code'] + '_comp.mov'
-
-
-	# goddamn fps hack
-	fps = 25 if ('olsenbanden' in outpath or 'kongsberg' in outpath) else 24
 	cmd = session.get_command(outpath, max_width=1280, max_height=720, outfps=fps)
 
 	entry = {'version_code': version['code'],
@@ -404,7 +409,8 @@ def do_submit(what, projectname, project_id, entries, batch=BATCH, qube=QUBE):
 
 	# SUBMIT BATCH JOB ---------------------------------------------------------
 	if batch or not qube:
-		entries, batchfile, job = submit.submit_batch_command(what, projectname, qube, BATCH_COMMANDS)
+		batchfile, job = submit.submit_batch_command(what, projectname, qube, BATCH_COMMANDS)
+
 ##		activity.description += ' (Qube id: %i)' % job['id']
 ##	activity.add_to_session()
 ##	activity.commit()
@@ -436,51 +442,29 @@ ex.main(project = '{project}',
 
 	shotrecords = get_shots(project, steps, seqs, shots)
 
-	return export_quicktime('Shot', shotrecords, output_dir,
-	                        create_new, update_changed, overwrite_unchanged,
-	                        batch, qube)
-
+	result = export_quicktime('Shot', shotrecords, output_dir,
+	                          create_new, update_changed, overwrite_unchanged,
+	                          batch, qube)
+	return result
 
 
 # odd  layout  x  x  True  True  False
 if __name__=='__main__':
-	print sys.argv
+	print '-'*80
+	print sys.argv[0]
 	print '-'*80
 	FLUSH()
-	if 0:
+	if len(sys.argv)==1:
 		# edit these arguments to run manually
-		PROJECT = 'odd'
-		STEPS = ['layout']
+		PROJECT = 'knerten4'
+		STEPS = ['shoot']
 		SEQNAMES = []
 		SHOTNAMES = []
 		result = main(PROJECT, STEPS, SEQNAMES, SHOTNAMES)
 	else:
+		print '\n"%s"' % sys.argv[1]
 		# when am i going to learn argparse?
 		#if len(sys.argv)==2:
+		print '\n"%s"' % sys.argv[1]
 		args = eval(sys.argv[1])
 		result = main(**args)
-##		else:
-##			project, steps, seqs, shots, create, update, overwrite = sys.argv[1:]
-##			create = create in ('1','True')
-##			update = update in ('1','True')
-##			overwrite = overwrite in ('1','True')
-##			outdir = ''
-##			if args:
-##				args.split('=')
-##			steps = [x.strip() for x in steps.split(',')]
-##			if seqs=='x':
-##				seqs = []
-##			else:
-##				seqs  = [x.strip() for x in seqs.split(',')]
-##			if shots=='x':
-##				shots = []
-##			else:
-##				shots = [x.strip() for x in shots.split(',')]
-##
-##			result = main(project, steps, seqs, shots, create, update, overwrite)
-
-"""
-C:\qvisten_pipeline\qshot_beta\qshot\apps\export_shots_to_mov\export_shots_to_mov2.py
-{'project': u'hakkebakke', 'overwrite_unchanged': False, 'steps': ['denoise'], 'output_dir': '', 'shots': [u'q001.0_s024.0', u'q001.0_s025.0', u'q001.0_s028.0', u'q001.0_s031.0', u'q001.0_s033.0', u'q003.0_s001.0', u'q004.0_s009.0', u'q006.0_s001.0', u'q006.0_s002.0', u'q006.0_s004.0', u'q006.0_s006.0', u'q006.0_s007.0', u'q006.0_s008.0', u'q006.0_s011.0', u'q006.0_s013.0', u'q006.0_s015.0', u'q006.0_s016.0', u'q006.0_s018.0', u'q006.0_s019.0', u'q006.0_s020.0', u'q006.0_s022.0', u'q006.0_s023.0', u'q006.0_s028.0', u'q006.0_s030.0', u'q007.0_s002.0', u'q007.0_s003.0', u'q007.0_s004.0', u'q007.0_s005.5', u'q007.0_s007.0', u'q007.0_s008.0', u'q007.0_s009.0', u'q007.0_s011.0', u'q007.0_s012.0', u'q007.0_s013.0', u'q007.0_s016.0', u'q007.0_s019.0', u'q007.0_s020.0', u'q008.0_s001.0', u'q008.0_s002.0', u'q008.0_s004.0', u'q008.0_s009.0', u'q008.0_s021.0', u'q008.3_s022.0', u'q008.3_s024.0', u'q008.3_s025.0', u'q008.3_s026.0', u'q008.3_s028.0', u'q008.3_s029.0', u'q008.3_s031.0', u'q008.3_s037.0', u'q008.7_s046.0', u'q008.7_s057.0', u'q008.7_s063.0', u'q009.0_s005.0', u'q009.0_s009.0', u'q009.0_s011.0', u'q009.0_s024.7', u'q009.3_s025.0', u'q009.3_s029.0', u'q009.3_s032.0', u'q009.3_s035.0', u'q009.3_s036.0', u'q009.3_s038.0', u'q009.3_s039.5', u'q009.3_s042.0', u'q009.3_s044.0', u'q009.3_s045.0', u'q009.5_s056.0', u'q009.5_s061.5', u'q009.7_s067.0', u'q009.7_s070.0', u'q011.7_s054.0', u'q012.0_s010.0', u'q012.0_s016.0', u'q012.0_s022.0', u'q012.5_s036.5', u'q012.5_s043.0', u'q013.0_s013.0', u'q013.0_s016.5', u'q013.0_s024.0', u'q013.0_s028.0', u'q014.0_s013.0', u'q015.0_s002.0', u'q015.0_s007.0', u'q017.0_s001.0', u'q017.0_s005.0', u'q017.0_s007.0', u'q017.0_s009.0', u'q017.0_s011.0', u'q017.0_s013.0', u'q017.0_s015.5', u'q018.0_s026.0', u'q018.0_s044.0', u'q018.0_s045.3', u'q018.0_s047.0', u'q019.0_s004.0', u'q019.0_s005.0', u'q019.0_s007.0', u'q019.0_s009.0', u'q019.0_s011.0', u'q019.0_s013.0', u'q019.0_s017.1', u'q019.0_s017.2', u'q019.0_s017.6', u'q019.0_s018.0', u'q019.0_s019.0', u'q019.0_s021.0', u'q019.0_s022.0', u'q019.0_s031.0', u'q019.0_s032.0', u'q019.0_s037.0', u'q020.0_s004.0', u'q020.0_s005.0', u'q021.0_s004.0', u'q021.0_s007.0', u'q021.0_s008.0', u'q021.0_s040.0', u'q021.0_s043.0', u'q021.0_s047.0', u'q021.0_s049.0', u'q021.0_s050.0', u'q200.0_s006.0', u'q200.0_s006.5', u'q200.0_s007.0', u'q200.0_s007.5', u'q200.0_s008.0', u'q200.0_s008.5', u'q200.0_s008.7', u'q200.0_s009.0', u'q200.0_s009.5', u'q300.0_s001.0', u'q300.0_s002.0', u'q300.0_s003.0', u'q300.0_s004.0', u'q300.0_s005.0'], 'seqs': None, 'update_changed': True, 'create_new': True}
-
-"""

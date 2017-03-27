@@ -1,6 +1,9 @@
 Database Model
 **************************
 
+.. contents::
+    :local:
+    
 This tutorial is divided into several sections that get progressively more advanced
 
 You can read `Using the Model`_ first if you want to get a general idea of how to use Qshot's model, but please read the `Introduction`_ carefully before you start writing any actual scripts.
@@ -10,11 +13,8 @@ Most of the examples in this tutorial assumes that you are working directly with
 Finally, we'll give a quick introduction of the api, to give an idea of how it works and in what ways it differs from the model.
 
 
-.. contents::
-    :local:
-
 Introduction
-////////////////////////////////////
+=========================
 
 Qshot offers two layers of control for interacting with the database. The top level is the api, which provides a number of functions for finding, creating and updating database records. The lower level is the database model.
 
@@ -27,10 +27,8 @@ A lot of tasks are far easier to achieve with the api than with the model, but t
 In this article, we'll give a basic introduction to the model and certain parts of SqlAlchemy. SqlAchemy is a gigantic system - one of the largest and most complex ever wrtten in Python - and can be quite dificult to learn. While Qshot's model makes things a lite easier, you should still expect to spend quite a lot of time figuring out how it works. Reading the `documentation <http://docs.sqlalchemy.org/en/rel_0_9/orm/tutorial.html>`_ - which is very good and quite incomprehensible at times ;-) - is a must.
 
 
-
-
 Using SqlLite for testing
-================================================================================
+-------------------
 
 .. WARNING::
    If you dont't read the following, you may DESTROY Qshot. Seriously. So please read it:
@@ -51,7 +49,7 @@ to ::
 
 
 SqlAlchemy Introduction
-================================================================================
+=========================
 
 SQLAlchemy is an Object Relational Mapper (ORM), which lets us associate Python classes with database tables. Each table is represented by a Python class, and each column in the table has a corresponding property on the class. It includes a system that transparently synchronizes all changes in state between objects and their related rows, as well as a system for writing database queries in a more Pythonic way.
 
@@ -81,7 +79,7 @@ And we can explore database relationship in an object oriented manner: ::
 
 
 Qshot/SqlAlchemy differences
---------------------------------------------------
+----------------------------------
 
 Qshot provides a few helper methods to ease writing queries. So most examples in the SqlAlchemy documentation can be written in a slightly easier way: ::
 
@@ -96,8 +94,10 @@ Qshot provides a few helper methods to ease writing queries. So most examples in
 
 The ``query`` and ``find`` methods are explained in greater detail below.
 
+
 Database tables
-------------------------------------------------
+----------------------------------
+
 With standard SQL, in order to create a database table, we can run an SQL statement like this: ::
 
    CREATE TABLE `Project` (
@@ -123,8 +123,10 @@ When this is run for the first time, SqlAlchemy creates a table in the database 
 .. NOTE::
    The above example, and many of the examples that follow, leave out a few crucial details, in order to make this tutorial easier to follow. As long as you're using Qhot's model, it already takes care of things like declarative classes, engines and sessions. Please see the standard SqlAlchemy documentation for more about those subjects: http://docs.sqlalchemy.org/en/rel_0_9/orm/tutorial.html
 
+
 Sessions
-------------------------------------------------
+----------------------------------
+
 A session represents a connection between the Python SqlAlchemy model and the actual database. An instance of the above ``Project`` class doesn't do anything on its own. It is only when it is bound to a session and the session is committed, that any data is actually written to the database.
 
 Sessions are a fairly complex subject, but most of the time, you can leave Qshot to handle it. Qshot automatically creates one the moment you import ``qshot.sql.model``. The one thing to kep in mind is that you MUST bind the instance you've created to the session before you commit it. ::
@@ -146,13 +148,13 @@ The database records are created the moment you call ``commit``. Note that this 
 
 
 Using the model
-////////////////////////////////////
+==================
 
 Creating Records
-================================================================================
+-------------------
 
 Step by step
-------------------------------------------------
+................................................................................
 
 In order to create a new database record, you need to do the following:
 
@@ -197,7 +199,7 @@ When the session is committed, the record we just created is written to the data
 
 
 Relationships
-------------------------------------------------
+-------------------
 
 A relationship means connecting one database record on one table to another one on another table. There are two main types of relationships: 'one to many' and 'many to many':
 
@@ -245,7 +247,8 @@ PS: Note that in this case we only add ``myproject`` to the session. All the sho
 
 
 Complete example
-------------------------------------------------
+-------------------
+
 More of the same, using what we've learned so far ::
 
    >>> from qshot.sql.model import Project, Shot, Asset
@@ -296,7 +299,7 @@ More of the same, using what we've learned so far ::
 
 
 Querying
-================================================================================
+==========================
 
 Here are a few quick examples to give a basic idea of how querying works:
 
@@ -444,7 +447,7 @@ These are painful. Gonna write more later. ::
 
 
 Session query methods
---------------------------------------------------------------------------------
+-----------------------------------
 
 The Qshot SqlAlchemy session provides a couple of helper classes to make writing queries easier:
 
@@ -496,7 +499,8 @@ If you need more control over how the query is constructed, you should use ``que
 
 
 Lazy loading
---------------------------------------------------------------------------------
+-----------------------------------
+
 By default, all relationships (except ``project``) are lazy loading. The attribute associated with a relationship - such as ``Project.shots``, ``Shot.tasks``, etc - contains a trigger which fires the first time the attribute is accessed. This issues a SQL call in order to load the related object or objects:
 
 This makes loading data much faster, but has one major pitfall - since the related records are fetched when they're first acessed, you may end up sending hundreds of database calls if you do things like acessing the lazy attributes inside a loop.
@@ -518,17 +522,17 @@ http://docs.sqlalchemy.org/en/rel_0_9/orm/loading.html
 
 
 SqlAlchemy
-////////////////////////////////////
+==================
 
 This section repeats some of the subjects described above, but in greater detail and with more SqlALchem spcific information.
 
 
 
 Creating Data
-================================================================================
+-------------------
 
 Creating Tables
---------------------------------------------------------------------------------
+......................................
 ::
 
     from sqlalchemy import Column, Integer, String, Date
@@ -562,7 +566,7 @@ When the model is executed the first time, all the database tables are created i
 
 
 Relationships
---------------------------------------------------------------------------------
+..................
 
 Instead of setting up the link between Shot and Project explicitely, we simply let Shot inherit from ``ProjectLink_mixin``, which takes care of creating the Project.shots and Shot.project columns and setting up the relation between them:
 ::
@@ -624,7 +628,7 @@ Which is equivalent to...
 
 
 Session state
-================================================================================
+-------------------
 
 When you fetch a shot from the database, the class instance for that shot will *always* remain the same as long as your script is running. This means that if you fetch a record in several places, and then update and commit it in one place, all other references to the shot are updated imediately - since they're all pointing to the same Python object.
 
@@ -691,11 +695,13 @@ When the code above is run, SqlAlchemy will create a database table with columns
 
 
 
+
 Advanced
-//////////////////////////////////
+========================================
 
 Introspection
-========================================
+-----------------------
+
 The Qshot model classes provide basic introspection through the ``get_metadata`` helper method on each table class. ::
 
     >>> m.Asset.get_metadata('code')
@@ -721,7 +727,7 @@ The Qshot model classes provide basic introspection through the ``get_metadata``
 
 
 Precommit
-========================================
+-----------------------
 
 As explained above, Qshot performs a commit for every single query. This gurantees that you always have the latest data, but it can make things a lot slower. *A lot*. It has been designed that way to ensure that the latest data from the database is always shown in the Qshot gui.
 
@@ -755,17 +761,17 @@ But, like I said, automatic commit will be removed in the future.
 
 
 Threading
-========================================
+-----------------------
 
 By default, Qshot uses the same session all the time - meaning it establishes a single database connection, and each record only exists as a single instance in memory. This means that you can expect Python to crash pretty much IMMEDIATELY if you try to use SqlALchemy classes in a thread. There are ways to avoid this, but let's leave that for another day
 
 
 
 Api
-////////////////////////////////////
+==================
 
 Creating records
-============================================
+-----------------------
 
 This is more or less how it's done
 ::
@@ -781,12 +787,12 @@ This is more or less how it's done
                                      {'code: 'seq1_shot1', 'title': 'length': 291},sequence=sequence}]))
 
 Searching
-=======================================
+-----------------------
 
 The design of this hasn't been settled at all
 
 Basic use:
------------------------------------------------
+.....................
 
 ::
 
@@ -809,7 +815,7 @@ Basic use:
     shots = api.find('Shot', sequence=sequence)
 
 Fetching relatives:
------------------------------------------------
+.....................
 
     >>> shots = project.get('shots')
     >>> shots
@@ -834,13 +840,13 @@ Fetching relatives:
 
 
 Filter syntax
-==============================
+.....................
 
 Qshot's api uses a query language that allows us to express very advaned queries. This is used by Qshot's guis, and can also be used by web apis
 
 
 Basic filters:
-..............................
+.....................
 
 ::
 
@@ -850,7 +856,7 @@ Basic filters:
                     ['project': 'is', 'my_happy_project']])
 
 Advanced conditions
-..............................
+.....................
 
 Just to show off, here's an example of an advanced condition filter. These can be quite difficult to write by hand, but provide a lot of control over queries. They are generated automatically when filtering in Qshot
 
@@ -884,10 +890,3 @@ Find all shots that...
                        'operator': 'and'}]}
       ],
      'operator': 'all'}
-
-
-
-
-
-
-

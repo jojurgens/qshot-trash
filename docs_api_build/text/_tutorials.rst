@@ -1,10 +1,11 @@
-Titorials
+Docs
 ========================
 
 
 .. toctree::
-   :maxdepth: 1
+   :maxdepth: 3
 
+   truckertexas.rst
    api.rst
    sql.rst
    model.rst

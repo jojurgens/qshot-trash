@@ -7,6 +7,7 @@ LOADER2 = ['Sequence','Version']
 QGRID_ENTITY = True
 SIGCMD_FROM_VIEW = True # 2015-11-28
 COMMAND_HISTORY = []
+QLOAD_SHOTS = False
 SCHEME = 'dark'
 import os as _os
 import sys as _sys
@@ -615,9 +616,9 @@ def PRINT(text, error_text='', flush=False, what='', dev=False):
 				for x in text:
 					fuckthis.append(str(x))
 				try:
-					print ''.join(fuckthis)	
+					print ''.join(fuckthis)
 				except:
-					print 'unicode error'	
+					print 'unicode error'
 
 	if flush:
 		try:

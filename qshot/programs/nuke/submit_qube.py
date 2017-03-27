@@ -182,7 +182,9 @@ def submit_from_nuke(nukefile = '',
                      show_submit_gui = IS_NUKE,
                      show_result_dialog = False,
                      gui_license = False,
-                     UNITTEST = False):
+                     UNITTEST = False,
+                     vray = False,
+                     **swallow):
 	if not submitted_from and UNITTEST:
 		submitted_from = 'unittest'
 
@@ -211,17 +213,24 @@ def submit_from_nuke(nukefile = '',
 ##		return
 
 	#nuke_exe   = qnuke.main.get_nuke_version()
-	if 'nuke8' in sys.executable.lower():
-		nuke_exe = 'S:/pipeline/programfiles/applications/Nuke8Current/Nuke8.0.exe'
-	elif 'nuke9' in sys.executable.lower():
-		nuke_exe = "S:/pipeline/programfiles/applications/Nuke9Current/Nuke9.0.exe"
-	elif 'nuke10' in sys.executable.lower():
-		nuke_exe = "S:/pipeline/programfiles/applications/Nuke10Current/Nuke10.0.exe"
+	if vray:
+		nuke_exe = 'C:/qvisten_pipeline/programfiles/Nuke10/Nuke10.0.exe'
 	else:
-		print '[qshot] Not sure which Nuke version to use. Trying with Nuke 10'
-		nuke_exe = "S:/pipeline/programfiles/applications/Nuke10Current/Nuke10.0.exe"
+		if 'nuke8' in sys.executable.lower():
+			nuke_exe = 'S:/pipeline/programfiles/applications/Nuke8Current/Nuke8.0.exe'
+		elif 'nuke9' in sys.executable.lower():
+			nuke_exe = "S:/pipeline/programfiles/applications/Nuke9Current/Nuke9.0.exe"
+		elif 'nuke10' in sys.executable.lower():
+			nuke_exe = "S:/pipeline/programfiles/applications/Nuke10Current/Nuke10.0.exe"
+		else:
+			print '[qshot] Not sure which Nuke version to use. Trying with Nuke 10'
+			nuke_exe = "S:/pipeline/programfiles/applications/Nuke10Current/Nuke10.0.exe"
 
-	name       = get_jobname(name, nukefile)
+
+	name  = get_jobname(name, nukefile)
+	if vray:
+		name = name.replace('(nuke','(nuke/vray')
+
 ##	jobtype    = qrender_config2.get_jobtype('nuke', sapphire=sapphire, neatvideo=neatvideo)
 	jobtype    = 'nuke'
 	framerange = get_framerange(start, end, UNITTEST)
@@ -278,17 +287,19 @@ def submit_from_nuke(nukefile = '',
 	    'max_cpus':  -1, #If this is the only job, use all available licenses. SwedishComment
 		'name':      name,
 		'prototype': 'cmdrange',
+	    'hostorder': '+host.comprank',
 		'env':       env,
+	    'notes':    'Submitted from %s\nQshot version %s' % (__file__, qshot.__detailed_version__),
 		'package' : {
-	        '-m':             8,
 		    'executable':     nuke_exe,
 		    'cmdline':        cmdline,
+	        'useAllCores ':   1,
 		    'simpleCmdType':  'Nuke (cmdline)',
 		    'script':         nukefile,
 		    'rangeChunkSize': 10,
 		    'rangeExecution': 'chunks:10',
 		    'range':          framerange_str,
-		    'executeNodes':    writeNodes_str, # whats this?
+		    'executeNodes':   writeNodes_str, # whats this?
 		    #'frameCount': 	  (framerange[1]-framerange[0]+1),
 		    #'regex_errors': qrender_config2.get_regex_errors('nuke'),
 		    #'regex_highlights': qrender_config2.get_regex_highlights('nuke'),
@@ -305,18 +316,26 @@ def submit_from_nuke(nukefile = '',
 			qube_args[k] = qrender_config1.qube_defaults[k]
 
 
-	_omitgroups = ('hq' if ('solan2' in nukefile or 'hakkebakke' in nukefile)
-	               else 'sm')
-	_omitgroups = 'sm'
-	for i in (1,2): # why running this twice?
+##	_omitgroups = ('hq' if ('solan2' in nukefile or 'hakkebakke' in nukefile)
+##	               else 'sm')
+##	_omitgroups = 'sm'
+	for i in (1,2): # why running this twice? Must have been some bug at some point
 		qube_args.update({'priority':     qrender_config2.get_setting(jobtype, 'priority', **qube_args)})
 		qube_args.update({'groups':       'nuke'}) # qrender_config2.get_setting(jobtype, 'groups', **qube_args)
-		qube_args.update({'omitgroups':   _omitgroups})
-		qube_args.update({'omitgroups':   _omitgroups})
+##		qube_args.update({'omitgroups':   _omitgroups})
+##		qube_args.update({'omitgroups':   _omitgroups})
 		qube_args.update({'reservations': qrender_config2.get_setting(jobtype, 'reservations', **qube_args)})
+
+	if vray:
+		qube_args['reservations'] = 'license.nuke_r=1,global.vray=1,host.processors=1+'
+		qube_args['groups'] = ''
+		qube_args['hosts'] = 'SM01,SM04'
+
 	if gui_license:
 		qube_args['reservations'] = qube_args['reservations'].replace('nuke_r','nuke_i')
-	qube_args['omithosts'] = 'sm01,sm05,sm06'
+
+	if 'solan3' in nukefile:
+		qube_args['agenda_preflights'] = r'G:\solan3\asset\Vfx\grain_plate\copyToProjectsLocal.bat'
 
 	for k,v in qube_args.items():
 		if isinstance(v, unicode):
@@ -489,7 +508,7 @@ def get_jobname(name, nukefile, projectname=''): # hackety hop
 		name = Path(nukefile).stem
 	if not projectname:
 		projectname = resolve_path.resolve_path('project', nukefile)
-	return 'hakke: %s (nuke, %s)' % (name,USERNAME)
+	return '%s: %s (nuke, %s)' % (projectname, name,USERNAME)
 	#return get_jobname(name, projectname=projectname, jobtype='nuke')
 
 

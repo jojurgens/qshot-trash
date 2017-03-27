@@ -1,43 +1,31 @@
 
 qShot Documentation
-****************************************************
+********************************************************************************
 
 .. WARNING::
-   Except for the Database & Api tutorial, most ofthis documentation is incomplete, outdated or flat out wrong!!!
+   Except for the Database & Api tutorial, most of this documentation is incomplete, outdated or flat out wrong!!!
 
 Tutorials
-===========================================================
+================================================================================
 
 .. toctree::
-   :maxdepth: 3
+   :maxdepth: 4
 
    text/_tutorials.rst
-   package_qshot.rst
-   text/qrender.rst
-
-Indices and tables
-------------------
-
-* :ref:`genindex`
-* :ref:`modindex`
-* :ref:`search`
+   individual_modules/packages/qshot.api.rst
+   individual_modules/packages/qshot.lib.rst
+   individual_modules/packages/qshot.lib.qpath.rst
+   individual_modules/packages/qshot.programs.maya.rst
+   individual_modules/packages/qshot.sql.rst
 
 
 
-
-.wy-nav-side {
-	position: fixed;
-	top: 0;
-	left: 0;
-	width: 300px;
-	overflow: scroll;
-	min-height: 100%;
-	background: #343131;
-	z-index: 200
-}
-/*
-.wy-menu-vertical {
-	position: fixed;
-	overflow: auto;
-}
-*/
+text/sql.rst
+text/model.rst
+text/cookbook.rst
+text/dragon.rst
+text/edl.rst
+text/qpath.rst
+text/qrender.rst
+external/misc.rst
+individual_modules/modules.rst  
