@@ -54,10 +54,47 @@ def get_default_paths(entities):
 			import qshot.projectpaths.assetpath as asspth
 			entity_paths = asspth.get_all(entity.project, entity,
 			                              flatten=True, qshot_gui_hack=True)
+			# from 3.0 beta - probably deleted:
+			"""
+			for f in entity_paths:
+				f_exists = f.exists()
+				if f_exists:
+					f_date = f.modified().str
+				else:
+					f_date = ''
+				entry ={
+				    'entity_type': 'ProjectFile',
+				    'code':        f.str,
+				    'name':        f.stem,
+				    'id':          None,
+				    'step':        f.step,
+				    'master':      '.ma' in f, # hacketi
+				    'public':      '.mb' in f, # hop
+				    'category':    'Master' if f.is_master else ('Public' if f.is_public else ''),
+				    'type':        'File'   if f.isfile    else ('Folder' if f.isdir else ''),
+				    'path':         f,
+				    'obj':          f}
+
+				if f.isfile:
+					# fuck me, what a hack - faen3812
+					# set file_exists, file_created, etc for dev file
+					#data[-1]['file_type'] = f.ext[1:]
+					entry['dev'] = api.publish.get_fucking_filedata(f)
+
+					# same for published file
+					f = f.replace('/dev/','/').replace('.ma','.mb')
+					entry['pub'] = api.publish.get_fucking_filedata(f)
+
+				if entry['master']:
+					entry['entity'] = entity
+					paths.append(entry)
+				"""	
+			# deleted in 3.0 beta - not sure about dev		
 			for x in entity_paths:
 				if x['master']:
 					x['entity'] = entity
 					paths.append(x)
+
 		elif qshot.QLOAD_SHOTS:
 			shot = qshot._entity_dict(entities[0])
 			animfile = 'N:/knerten4/footage/{seqname}/shots/{code}/anim/{code}_anim.ma'.format(**shot)
