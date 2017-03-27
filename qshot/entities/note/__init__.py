@@ -24,8 +24,10 @@ def get_logname(path):
 ##                     'border: 1px solid rgb(50,50,50);')
 
 
-INPUT_FRAME_STYLE = ('background-color: rgb(33, 33, 33);'
-                     'border: 1px solid rgb(25,25,25);')
+from qshot.config2._scheme_dark.colors_dark import _BASE, _WINDOW, _COLORS
+
+INPUT_FRAME_STYLE = ('background-color: rgb({0},{0},{0});'
+                     'border: 1px solid rgb({1},{1},{1})').format(_BASE, _BASE-10)
 INPUT_WIDGETS_STYLE = ''
 
 # debug colors

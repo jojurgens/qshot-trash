@@ -30,24 +30,25 @@ TRUE_IRIS_BLUE = (3,180,204)
 """
 
 DARKEST = qshot.SCHEME=='darkest'
-_BASE = 55
-_WINDOW = 65
+##_BASE = 55
+##_WINDOW = 65
+##
+##
+##if DARKEST:
+##	_BASE = 130   # 2017-03-26 - rv lineedit
+##	_WINDOW = 250 # 2017-03-26 - rv panel
 
+##_COLORS = {
+##    'base': _BASE,
+##    'window': _WINDOW,
+##    'text': 220
+##    #'viewBackground': _BASE,
+##    #'groupHeader': (_BASE, _BASE, _BASE+5)
+##}
+##
+##_COLORS['text'] = 220
 
-if DARKEST:
-	_BASE = 30   # 2017-03-26 - rv lineedit
-	_WINDOW = 50 # 2017-03-26 - rv panel
-
-_COLORS = {
-    'base': _BASE,
-    'window': _WINDOW,
-    'text': 220
-    #'viewBackground': _BASE,
-    #'groupHeader': (_BASE, _BASE, _BASE+5)
-}
-
-_COLORS['text'] = 220
-
+from qshot.config2._scheme_dark.colors_dark import _BASE, _WINDOW, _COLORS
 _NOISY = False
 
 a,b,c = 220,180,240

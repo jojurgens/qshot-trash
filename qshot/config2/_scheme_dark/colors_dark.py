@@ -1,20 +1,13 @@
 import qshot as _qshot
 
-_BASE = 55
-_WINDOW = 65
+_BASE = 50    # list background, tab stripe, button borders
+_WINDOW = 57	 # general background color
 
 if _qshot.EXECUTABLE=='rv':
 	_BASE = 45
 	_WINDOW = 50
 
 # used by grid, not by gui
-_COLORS = {
-    'base': _BASE,
-    'window': _WINDOW,
-    'text': 220
-}
-
-# used by grid, not by gui:
 _COLORS = {
     'base': _BASE,
     'window': _WINDOW,
