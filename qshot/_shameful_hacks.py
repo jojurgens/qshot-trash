@@ -9,13 +9,6 @@ import qshot.loggers as _loggers
 _logger = _loggers.register_logger('shame')
 _DEBUG = _logger.debug
 
-def is_local(f):
-	if f.lower().startswith('c:/qvisten/solan')\
-	   or f.lower().startswith('c:/qvisten/hakkebakke'):
-		# goddamn symlink hack
-		return False
-	return f[:2].lower() in ('c:', 'd:', 'e:', 'f:', 'h:', 'i:', 'j:', 'k:')
-
 
 def thumbnail_path_2015(entity_type, projectname, id,
                         source='', filename='', annotated=False):

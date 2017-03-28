@@ -14,8 +14,7 @@ if __name__=='__main__':
 import os, time
 import qshot
 from qshot.sql.model import Assetfile as AF
-from qshot._shameful_hacks import is_local
-import qshot._shameful_hacks as shame
+from qshot.projectpaths import is_local
 from qshot import Path
 
 if qshot._API_ORGANIZE:
@@ -482,6 +481,7 @@ def extract_video_thumbnail(f):
 
 
 def copy_source(f, record, thumb, thumbnail_source, filetype, start_time, verbosity):
+	import qshot._shameful_hacks as shame # avoid importing Qt
 	if filetype=='movie':
 		# For movies, thumbnail source is the extracted image
 		# this is copied from the users local temp folder
