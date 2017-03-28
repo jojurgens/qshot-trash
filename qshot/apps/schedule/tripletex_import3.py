@@ -61,6 +61,7 @@ if RAW_INPUT:
 #-------------------------------------------------------------------------------
 import os, sys, time
 import datetime as dt
+import datetime
 import re
 from UserList import UserList
 import warnings
@@ -649,6 +650,10 @@ class TripleRow(sdict):
 	def _cast_to_int_or_float(self, data):
 		data_updates = {}
 		for k,v in data.items():
+			if k==DATE:
+				data_updates[k] = tx_repr.strptime(v)
+				continue
+
 ##			if k==HOURS:
 ##				data_updates[HOURS] = float(data[HOURS].replace(',','.')) # hour entry for whole record
 			if v and all([x.isdigit() for x in v]): # cast to int
@@ -855,12 +860,12 @@ def update_db_tasks(entity_type, task_summaries, commit=False, csv_path='',
 	#updates_text = []
 	def _stupidprint(x):
 		print x
-
 ##	assert isinstance(steps, (list,tuple)), TypeError('steps should be list')
 
 	#---------------------------------------------------------------------------
 
 	task_ids = [x['id'] for x in task_summaries]
+
 	# `task_summaries` is dict of `TaskSummary` entries, keyed by dbtask id
 	task_summaries = dict((x['id'],x) for x in task_summaries)
 ##	if 'qshot-dev' in __file__:
@@ -896,14 +901,13 @@ def update_db_tasks(entity_type, task_summaries, commit=False, csv_path='',
 		# all log entries for one task, and the `total_task_hours` value
 		tasksummary = task_summaries.get(dbtask.id)
 		if tasksummary:
+			# WORKED -----------------------------------------------------------
 			# `total_task_hours` is the sum of all `TripleRow` instances per task,
 			# which gives us the total number of days worked on it
 			worked = round(tasksummary['total_task_hours'] / HOURS_DAY, ROUND)
-
 			if worked != dbtask.worked:
 				ADD_BATCH_ENTRY(dbtask, 'worked', worked, BATCH_UPDATES)
 ##				dbtask.worked = worked # shouldnt set this on task now
-
 ##			# On tasks that have no worked days, we should still have bid_days
 ##			# (initial/default number of days alotted to task).
 ##			# But if bid_days haven't been set, there's nothing more to do
@@ -912,6 +916,7 @@ def update_db_tasks(entity_type, task_summaries, commit=False, csv_path='',
 ##				dbtask # breakpoint 2016-06-01
 ##				continue
 
+			# BID DAYS ---------------------------------------------------------
 			if dbtask.link_type=='Sequence':
 				if dbtask.status=='omt':
 					continue # fix this

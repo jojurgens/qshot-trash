@@ -78,7 +78,7 @@ class ReaderRowsPreview(object):
 		self.filters = filters
 		for k in ('date','min_date','max_date'):
 			if filters[k]:
-				filters[k] = dt.datetime.strptime(filters[k], '%Y-%m-%d').date()
+				filters[k] = strptime(filters[k])
 
 
 	def _repr_html_(self):
@@ -135,7 +135,7 @@ class ReaderRowsPreview(object):
 					continue
 
 				if ff['min_date'] or ff['max_date'] or ff['date']:
-					date = dt.datetime.strptime(timelog_entry['dato'], '%Y-%m-%d').date()
+					date = strptime(timelog_entry['dato'])
 					if ff['min_date'] and date < ff['min_date']:
 						continue
 					if ff['max_date'] and date > ff['max_date']:
@@ -148,7 +148,7 @@ class ReaderRowsPreview(object):
 ##					if k=='unresolved':
 ##						entry.append(len(timelog_entry._words_unresolved))
 					if k=='date_pretty':
-						date = dt.datetime.strptime(task['date'], '%Y-%m-%d')
+						date = strptime(task['date'])
 						entry.append(date.strftime('%a, %B %d'))
 					elif k=='total_task_hours':
 						entry.append(round(total_hours, ROUND))
@@ -279,3 +279,15 @@ def TaskData_repr_html(self):
 ####				    date     = entry['dato'],
 ####				    entities = ','.join(entry['_entities']))
 ##		print text.format(data)
+
+def strptime(date):
+	if isinstance(date, dt.date):
+		return date
+	elif isinstance(date, dt.datetime):
+		return date.date()
+	elif date:
+		if '-' in date:
+			date = dt.datetime.strptime(date, '%Y-%m-%d').date()
+		else:
+			date = dt.datetime.strptime(date, '%Y.%m.%d').date()
+	return date
