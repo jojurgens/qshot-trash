@@ -75,6 +75,8 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
 
+import qshot
+qshot.QGRID_ENTITY = True
 from qshot import Path, sdict
 import qshot.api as api
 import qshot.api.db as db
@@ -379,6 +381,7 @@ def _get_tasks_from_db(entity_types, projectname, filters=''):
 		        " WHERE projectname='%s'"
 		        " AND retired=0"
 		        " AND link_type %s"
+		        " AND step IN ('light','comp') "
 	            "%s"
 		        " AND step!='stbrd_1'"
 		        " ORDER BY code") % (projectname, link_type, filters)
@@ -952,6 +955,10 @@ def update_db_tasks(entity_type, task_summaries, commit=False, csv_path='',
 						or round(dbtask.bid_days, ROUND) != bid_days)\
 						and not (dbtask.bid_days==0 and bid_days==0):
 						ADD_BATCH_ENTRY(dbtask, 'bid_days', bid_days, BATCH_UPDATES)
+				else:
+					# comp/light
+					bid_days = (seq.shot_count / 7.5)
+					ADD_BATCH_ENTRY(dbtask, 'bid_days', bid_days, BATCH_UPDATES)
 
 # ASSET DISABLED
 ##			else:
@@ -1176,7 +1183,7 @@ def copy_seq_to_shot(projectname, commit=True):
 		print 'No changes to shot tasks'
 	elif commit and UPDATES:
 		print 'Update %i shots' % len(UPDATES)
-		result = db.batch_update2(UPDATES)
+		result = db.batch_update2(UPDATES, commit_for_real=True)
 		return result
 	return UPDATES
 
@@ -1298,7 +1305,7 @@ def main(csv_path=CSV_DIR + '/tripletex_Elias.csv'):
 
 
 	updates = update_db_tasks('', reader.tasks,
-                              commit = 'qshot-dev' not in __file__,
+                              commit = True, #'qshot-dev' not in __file__,
                               csv_path = reader._csv_path,
                               raw_input_= RAW_INPUT,
                               print_changes = True)
