@@ -927,7 +927,7 @@ def update_db_tasks(entity_type, task_summaries, commit=False, csv_path='',
 				# Use default for layout; Shot.sec_per_day OR default for anim
 				if dbtask.step=='layout':
 					bid_days = seq.cut_duration / 24 / SEC_PER_DAY['layout']
-				else:
+				elif dbtask.step=='anim':
 					seq_shots = shots.get(seq.id)
 					if seq_shots:
 						if all([x['sec_per_day'] for x in seq_shots]):
@@ -943,12 +943,15 @@ def update_db_tasks(entity_type, task_summaries, commit=False, csv_path='',
 						# No shots on sequence. Skipping.
 						continue
 					del(seq, x, seq_shots)
+				else:
+					bid_days = 0
 
-				bid_days = round(bid_days, ROUND)
-				if (not dbtask.bid_days \
-				    or round(dbtask.bid_days, ROUND) != bid_days)\
-					and not (dbtask.bid_days==0 and bid_days==0):
-					ADD_BATCH_ENTRY(dbtask, 'bid_days', bid_days, BATCH_UPDATES)
+				if dbtask.step in ('layout','anim'):
+					bid_days = round(bid_days, ROUND)
+					if (not dbtask.bid_days \
+						or round(dbtask.bid_days, ROUND) != bid_days)\
+						and not (dbtask.bid_days==0 and bid_days==0):
+						ADD_BATCH_ENTRY(dbtask, 'bid_days', bid_days, BATCH_UPDATES)
 
 # ASSET DISABLED
 ##			else:
@@ -958,7 +961,7 @@ def update_db_tasks(entity_type, task_summaries, commit=False, csv_path='',
 ##				bid_days = dbtask.bid_days
 			# DAYS ADJUST-------------------------------------------------------
 			if dbtask.step in ('layout','anim'):
-			days_adjust = hackfix_days_adjust(dbtask)
+				days_adjust = hackfix_days_adjust(dbtask)
 			else:
 				days_adjust = 0
 
@@ -1014,15 +1017,15 @@ def update_db_tasks(entity_type, task_summaries, commit=False, csv_path='',
 
 	# Strip all update entries that don't contain any actual updates
 	#UPDATES = [x for x in UPDATES.values() if len(x)>3] # deprecate
-
-	UPDATES2 = [] # not in use
-	for batch_entry in BATCH_UPDATES.values():
-		changes = dict((k,v) for k,v in batch_entry.items()
-		                   if not k.startswith('__')
-		                   and k not in ('_metadata','id','entity_type'))
-		if changes:
-			UPDATES2.append(batch_entry)
-		del(batch_entry, changes)
+##	UPDATES2 = [] # not in use
+##	for batch_entry in BATCH_UPDATES.values():
+##		changes = dict((k,v) for k,v in batch_entry.items()
+##		                   if not k.startswith('__')
+##		                   and k not in ('_metadata','id','entity_type'))
+##		if changes:
+##			changes['code'] = batch_entry['__entity_code']
+##			UPDATES2.append(changes)
+##		del(batch_entry, changes)
 
 	if not BATCH_UPDATES:
 		print '\n' + '-'*80
@@ -1204,10 +1207,15 @@ def update_bid_days(projectname='elias', commit=True):
 		anim_tasks = m.Task.find(m.Task.sequence_id==seq.id, m.Task.step=='anim')
 
 		#print 'Seq %i of %i: %s - %s sec' % (i+1, len(seqs), seq.code, round(time.time()-ttm, 3))
+		zerodivision = False
 		if anim_tasks:
 			try:
+				if any([s.sec_per_day==0 and s.cut_duration>0 for s in seq.shots]):
+					zero = [s.code for s in seq.shots if s.sec_per_day==0]
+					print 'WARNING: sec_per_day has value 0 on %s' % ','.join(zero)
 				shot_bid_days = [(s.cut_duration / 24) / s.sec_per_day
-				                 for s in seq.shots]
+				                 for s in seq.shots
+				                 if s.cut_duration > 0 and  s.sec_per_day>0]
 				bid_days = sum(shot_bid_days)
 				if round(bid_days, ROUND) != round(anim_tasks[0].bid_days, ROUND):
 					seqchanges = True
@@ -1244,13 +1252,15 @@ def _set_default_remaining_days():
 
 def hackfix_days_adjust(seqtask):
 	seq_shots = api.execute('SELECT id FROM Shot WHERE sequence_id=%i AND retired=0' % seqtask.sequence_id)
+	if not seq_shots:
+		return 0
 	shot_ids = ','.join(map(str, [x['id'] for x in seq_shots]))
 	shot_tasks = api.execute(("SELECT days_adjust FROM Task"
-	                         " WHERE shot_id IN (%s) AND step='%s' AND retired=0") % (shot_ids, seqtask.step))
+                             " WHERE shot_id IN (%s) AND step='%s' AND retired=0") % (shot_ids, seqtask.step))
 	days_adjust = sorted(set([x['days_adjust'] for x in shot_tasks if x['days_adjust'] not in (None,0)]))
 	if len(days_adjust)>1:
 		warnings.warn(('%s shot-tasks on %s have different `days_adjust` values. '
-		               'Using the lowest value') % (seqtask.step.capitalize(), seqtask.sequence.code))
+	                   'Using the lowest value') % (seqtask.step.capitalize(), seqtask.sequence.code))
 		days_adjust = days_adjust[0]
 	elif days_adjust:
 		days_adjust = days_adjust[0]
@@ -1273,14 +1283,14 @@ def hackfix_days_adjust(seqtask):
 ##	asset_tasks
 
 RAW_INPUT = True
-def main():
+def main(csv_path=CSV_DIR + '/tripletex_Elias.csv'):
 	set_seq_length()
 	kwargs = {}
 	#if 'qshot-dev' in __file__:
 	#	kwargs['entity_types'] = 'Sequence'
 	#	kwargs['task_query_filters'] = "(code LIKE 'q008.0_%anim')"# OR code LIKE 'q014.4')"
 
-	reader = TruckerTexas('elias', CSV_DIR + '/tripletex_Elias.csv', **kwargs)
+	reader = TruckerTexas('elias', csv_path, **kwargs)
 
 	if 'qshot-dev' in __file__:
 		reader.rows()
