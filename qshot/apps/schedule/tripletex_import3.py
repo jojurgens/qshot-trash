@@ -950,13 +950,17 @@ def update_db_tasks(entity_type, task_summaries, commit=False, csv_path='',
 					and not (dbtask.bid_days==0 and bid_days==0):
 					ADD_BATCH_ENTRY(dbtask, 'bid_days', bid_days, BATCH_UPDATES)
 
-			else:
-				# If this is an asset task, we'll use the bid_days that have
-				# been set manually
-##				worked   = dbtask.worked or 0
-				bid_days = dbtask.bid_days
-
+# ASSET DISABLED
+##			else:
+##				# If this is an asset task, we'll use the bid_days that have
+##				# been set manually
+####				worked   = dbtask.worked or 0
+##				bid_days = dbtask.bid_days
+			# DAYS ADJUST-------------------------------------------------------
+			if dbtask.step in ('layout','anim'):
 			days_adjust = hackfix_days_adjust(dbtask)
+			else:
+				days_adjust = 0
 
 			if bid_days and (days_adjust or worked):
 				# Calculate work remaining on task. This is done by taking the
@@ -985,27 +989,27 @@ def update_db_tasks(entity_type, task_summaries, commit=False, csv_path='',
 			# Not sure if this is actually reached.
 			raise Exception('Made it Ma, top of the world')
 
-			bid_days    = dbtask.bid_days or 0
-			days_adjust = dbtask.days_adjust or 0
-			# No Tripletex data exists, so just copy Task.bid_days value to
-			# Task.remaining, since appearently no work has been done.
-			# Do not do this if the task is final/omit - usually this happens with
-			# tasks that were finished before we started logging hours on each
-			# seq/step in Tripletex
-			# breakpoint 2016-11-23
-			if round(dbtask.remaining or 0, ROUND) != bid_days \
-			   and dbtask.status not in ('fin','omt'):
-				step_changes.append('Copy bid_days to remaining (%s)' % (bid_days + days_adjust))
-				UPDATES.append({'entity_type': 'Task',
-				                'id': dbtask.id,
-				                'remaining': bid_days + days_adjust}) # deprecate
-
-			if step_changes:
-				task_code = dbtask.code[:6]+'_'+dbtask.step
-				if task_code != dbtask.code: # breakpoint 2016-06-01
-					print 'Wrong task name: %s - should be %s' % (dbtask.code,task_code)
-				changes[task_code] = step_changes
-		# end loop
+##			bid_days    = dbtask.bid_days or 0
+##			days_adjust = dbtask.days_adjust or 0
+##			# No Tripletex data exists, so just copy Task.bid_days value to
+##			# Task.remaining, since appearently no work has been done.
+##			# Do not do this if the task is final/omit - usually this happens with
+##			# tasks that were finished before we started logging hours on each
+##			# seq/step in Tripletex
+##			# breakpoint 2016-11-23
+##			if round(dbtask.remaining or 0, ROUND) != bid_days \
+##			   and dbtask.status not in ('fin','omt'):
+##				step_changes.append('Copy bid_days to remaining (%s)' % (bid_days + days_adjust))
+##				UPDATES.append({'entity_type': 'Task',
+##				                'id': dbtask.id,
+##				                'remaining': bid_days + days_adjust}) # deprecate
+##
+##			if step_changes:
+##				task_code = dbtask.code[:6]+'_'+dbtask.step
+##				if task_code != dbtask.code: # breakpoint 2016-06-01
+##					print 'Wrong task name: %s - should be %s' % (dbtask.code,task_code)
+##				changes[task_code] = step_changes
+##		# end loop
 		del(i)
 
 	# Strip all update entries that don't contain any actual updates
