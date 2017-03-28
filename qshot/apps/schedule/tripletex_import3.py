@@ -33,7 +33,9 @@ EMPLOYEE_ID   = 'ansattnummer'
 DEFAULT_STEPS = ['anim','light','comp']
 HOURS_DAY     = 7.5
 SEC_PER_DAY = {'layout': 40,
-               'anim': 5.3}
+               'anim': 5.3,
+               'knerten4': 5
+               }
 CSV_DIR       = 'S:/Schedule'
 RAW_INPUT     = 'qshot-dev' not in __file__
 ROUND = 2
@@ -93,7 +95,7 @@ print __file__
 if __name__=='__main__':
 	# Check for duplicate tasks. Old Qshot bug
 	check_dupes = db.execute(("SELECT COUNT(code), code, projectname FROM  task"
-                              " WHERE projectname in ('elias','odd')"
+                              " WHERE projectname in ('elias','knerten4')"
                               " AND LINK_TYPE='Shot'"
                               " AND retired=0"
                               " GROUP BY projectname, code"))
@@ -381,7 +383,6 @@ def _get_tasks_from_db(entity_types, projectname, filters=''):
 		        " WHERE projectname='%s'"
 		        " AND retired=0"
 		        " AND link_type %s"
-		        " AND step IN ('light','comp') "
 	            "%s"
 		        " AND step!='stbrd_1'"
 		        " ORDER BY code") % (projectname, link_type, filters)
@@ -411,11 +412,12 @@ def _get_users():
 	return users
 
 
-def _get_shots(projectname='elias'):
+def _get_shots(projectname):
 	import qshot.sql.helpers as sqh
 	shotdata = sqh.execute(("SELECT code,sequence_id,sec_per_day,cut_duration"
 	                        " FROM Shot"
 	                        " WHERE projectname='%s' AND retired=0"
+	                        " AND status!='omt'"
 	                        " ORDER BY code") % projectname)
 	shots = dict((x['sequence_id'], []) for x in shotdata)
 	for x in shotdata:
@@ -820,23 +822,28 @@ class TaskSummaryList(UserList):
 		return TaskSummaryList(tasks)
 
 
-def set_seq_length(seqs=None):
+def set_seq_length(projectname, seqs=None):
 	changes = False
 	if not seqs:
-		seqs = m.Sequence.find(m.Sequence.projectname=='elias',
+		seqs = m.Sequence.find(m.Sequence.projectname==projectname,
 			                   joinedload=['shots'])
 	for seq in seqs:
-		seq_length = sum([s.cut_duration for s in seq.shots
-			              if s.cut_duration and not s.retired])
+		shots = [s for s in seq.shots if s.cut_duration and not s.retired]
+		seq_length = sum([s.cut_duration for s in shots])
+		shot_count = len(shots)
 		if seq_length != seq.cut_duration:
 			changes = True
 			print 'UPDATE Sequence SET cut_duration = %s WHERE id=%s;' % (seq_length, seq.id)
 			seq.cut_duration = seq_length
+		if shot_count != seq.shot_count:
+			changes = True
+			print 'UPDATE Sequence SET shot_count = %s WHERE id=%s;' % (shot_count, seq.id)
+			seq.shot_count = shot_count
 	if changes:
 		m.Sequence.commit()
 
 
-def update_db_tasks(entity_type, task_summaries, commit=False, csv_path='',
+def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_path='',
                     raw_input_=False, print_changes=True):
 	"""
 	Takes a ``TaskSummaryList`` containing ``TaskSummary`` instances.
@@ -893,7 +900,7 @@ def update_db_tasks(entity_type, task_summaries, commit=False, csv_path='',
 		                       precommit=False)
 
 	if any([x.sequence_id for x in db_tasks]):
-		shots = _get_shots()
+		shots = _get_shots(projectname)
 	del(task_ids,x)
 
 	#---------------------------------------------------------------------------
@@ -920,6 +927,9 @@ def update_db_tasks(entity_type, task_summaries, commit=False, csv_path='',
 ##				continue
 
 			# BID DAYS ---------------------------------------------------------
+			if dbtask.link_type != 'Sequence':
+				continue
+
 			if dbtask.link_type=='Sequence':
 				if dbtask.status=='omt':
 					continue # fix this
@@ -932,8 +942,13 @@ def update_db_tasks(entity_type, task_summaries, commit=False, csv_path='',
 					bid_days = seq.cut_duration / 24 / SEC_PER_DAY['layout']
 				elif dbtask.step=='anim':
 					seq_shots = shots.get(seq.id)
+					print seq.code, seq_shots
 					if seq_shots:
-						if all([x['sec_per_day'] for x in seq_shots]):
+						if projectname=='knerten4':
+							shot_bid_days = [(x['cut_duration'] / 24) / 5
+							                 for x in seq_shots]
+							bid_days = sum(shot_bid_days)
+						elif all([x['sec_per_day'] for x in seq_shots]):
 							shot_bid_days = [(x['cut_duration'] / 24) / x['sec_per_day']
 								             for x in seq_shots]
 							bid_days = sum(shot_bid_days)
@@ -1040,7 +1055,7 @@ def update_db_tasks(entity_type, task_summaries, commit=False, csv_path='',
 		if options['raw_input'] and (not options['entity_type']
 		                             or options['entity_type']=='Sequence'):
 
-			copy_seq_to_shot('elias') # HACK
+			copy_seq_to_shot(projectname) # HACK
 			raw_input('Press Enter to quit')
 			sys.exit(0)
 
@@ -1187,7 +1202,7 @@ def copy_seq_to_shot(projectname, commit=True):
 		return result
 	return UPDATES
 
-def update_bid_days(projectname='elias', commit=True):
+def update_bid_days(projectname, commit):
 	tm = time.time()
 
 	#if not seqs:
@@ -1204,7 +1219,7 @@ def update_bid_days(projectname='elias', commit=True):
 	#                       joinedload=['tasks','shots'])
 	print ('SQL: Found %i sequences with %i shots in %s sec' \
 	       % (len(seqs), len(shot_ids), round(time.time()-tm, 3)))
-	set_seq_length(seqs)
+	set_seq_length(projectname, seqs)
 
 	#shottasks = m.Task.find(m.Task.projectname=='elias', m.Task.shot_id!=None, precommit=False)
 	changes = []
@@ -1241,14 +1256,14 @@ def update_bid_days(projectname='elias', commit=True):
 	else:
 		print '\nFound no changes on sequence tasks, but checking shots in any case'
 
-	copy_seq_to_shot('elias', commit=True)
+	copy_seq_to_shot(projectname, commit=True)
 
 	print '\nFinished update_bid_days in %s sec' % round(time.time()-tm, 3)
 
 
 
 def _set_default_remaining_days():
-	tasks = m.Task.find(m.Task.projectname=='elias',
+	tasks = m.Task.find(m.Task.projectname==projectname,
 	                    m.Task.remaining==None,
 	                    m.Task.bid_days!=None)
 	for t in tasks:
@@ -1290,21 +1305,20 @@ def hackfix_days_adjust(seqtask):
 ##	asset_tasks
 
 RAW_INPUT = True
-def main(csv_path=CSV_DIR + '/tripletex_Elias.csv'):
-	set_seq_length()
+def main(projectname, csv_path=CSV_DIR + '/tripletex_Elias.csv'):
 	kwargs = {}
 	#if 'qshot-dev' in __file__:
 	#	kwargs['entity_types'] = 'Sequence'
 	#	kwargs['task_query_filters'] = "(code LIKE 'q008.0_%anim')"# OR code LIKE 'q014.4')"
 
-	reader = TruckerTexas('elias', csv_path, **kwargs)
+	reader = TruckerTexas(projectname=projectname,
+	                      path=csv_path, **kwargs)
 
 	if 'qshot-dev' in __file__:
 		reader.rows()
 		reader.tasks.changes()
 
-
-	updates = update_db_tasks('', reader.tasks,
+	updates = update_db_tasks('', projectname, reader.tasks,
                               commit = True, #'qshot-dev' not in __file__,
                               csv_path = reader._csv_path,
                               raw_input_= RAW_INPUT,
@@ -1318,7 +1332,8 @@ def main(csv_path=CSV_DIR + '/tripletex_Elias.csv'):
 if __name__=='__main__':
 	import time
 	if 'qshot-dev' in __file__:
-		main()
+		main('knerten4', r"C:\qvisten_pipeline\qshot-dev\qshot\apps\schedule\tripletex_KNERTEN Timeoversikt - f.o.m.- 2013-01-01 (9).csv")
+		#main('elias', r"C:\qvisten_pipeline\qshot-dev\qshot\apps\schedule\tripletex_Elias.csv")
 	else:
 		try:
 			main()
