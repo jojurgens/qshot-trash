@@ -214,7 +214,18 @@ class Test_api_fetch_many_to_many(_fetchtst):
 		asset_shots = assets_dict['benny']._fetch_many_to_many('Shot')
 		assert sorted([x.code for x in asset_shots]) == [u'seq1_shot1', u'seq1_shot3']
 
+		# Also test tasks that have no users, to ensure that they get an empty users attr added
+		no_users = api.task.create(entity=assets[0], code='task_without_users', step='banana')
+		no_users = api.find_one('Task', id=no_users.id)
+		no_users._fetch_many_to_many('User')
+		assert no_users.__dict__['_users'] == []
 
+		all_tasks = api.find('Task')
+		all_tasks._fetch_many_to_many('User')
+		no_user_task_from_entlist = [x for x in all_tasks if x.id==no_users.id][0]
+		assert no_user_task_from_entlist.__dict__['_users'] == []
+		assert id(no_user_task_from_entlist) != id(no_users)
+		all_tasks
 
 class test_Api_Take_fetch(_fetchtst):
 	def test_takelist_versions(self):

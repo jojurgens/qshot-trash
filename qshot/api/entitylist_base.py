@@ -21,6 +21,8 @@ try:
 except:
 	import entities.cache as _api_cache
 
+M2M_BACKREF_PREFIX = '_'
+
 _DEFAULT_EXPIRE = False
 _AUTO_EXECUTE = True
 _MAX_REPR_LIST_LENGTH = 20
@@ -210,9 +212,16 @@ class _basebase(object):
 		# will be set on each shot where corresponding tasks were found. But we
 		# must set shot._tasks=[] on the ones without match.
 		#self._by_code_['q001.0_s001.0'].takes
-		for x in self:
-			if '_'+here_backref not in x.__dict__:
-				x.__dict__['_'+here_backref] = []
+		backref_name = M2M_BACKREF_PREFIX + here_backref
+		if isinstance(self, EntityList):
+			for x in self:
+				if backref_name not in x.__dict__:
+					# todo: Return empty list of type here?
+					x.__dict__[backref_name] = []
+		else:
+			if backref_name not in self.__dict__:
+				assert len(all_linked_entities)==0
+				self.__dict__[backref_name] = []
 
 		return all_linked_entities
 
@@ -523,7 +532,7 @@ class Entity(_basebase):
 
 
 	def set_relationship_attr(self, key, value, use_list=False):#, inject_hack_shit=False):
-		if key.startswith('_'):
+		if M2M_BACKREF_PREFIX and key.startswith(M2M_BACKREF_PREFIX):
 			warnings.warn("Entity.set_relationship_attr() - key shouldn't start with underscore")
 			key = key[1:]
 
@@ -541,7 +550,7 @@ class Entity(_basebase):
 							value[i] = entity_class(ent)
 				elist = value[0].__entitylist_class__()
 				elist._inject_data(value)
-			self.__dict__['_'+key] = elist
+			self.__dict__[M2M_BACKREF_PREFIX+key] = elist
 			self._KoLuMnS[key] = 'set_relationship_attr'
 			return elist
 		else:
@@ -551,7 +560,7 @@ class Entity(_basebase):
 ##				# /fastgrid
 ##			else:
 ##				self.__dict__['_'+key] = value
-			self.__dict__['_'+key] = value
+			self.__dict__[M2M_BACKREF_PREFIX+key] = value
 			self._KoLuMnS[key] = 'set_relationship_attr'
 			return value
 
