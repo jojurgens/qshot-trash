@@ -494,7 +494,7 @@ class TaskSummaryDelegate(_base_classes._base_TaskSummaryDelegate):
 		#if BID + ADJUST != REMAIN:
 		#	print task['code'], 'remain', REMAIN, BID + ADJUST
 
-		PRODUCTION_MANAGER = qshot.USERNAME in ('arnfinn','jonas.ny','jo','jo22ju')\
+		PRODUCTION_MANAGER = qshot.USERNAME in ('arnfinn','jonas.ny','jo','joju')\
 		    or qshot.HOSTNAME in ('stasjon68','qbrick')
 
 		more_text = ''
