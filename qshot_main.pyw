@@ -26,6 +26,8 @@ def qshot_main():
 		splashcreen  = core.show_splashscreen('qshot_3.0.jpg')
 		TM = time.time()
 		import qshot
+		qshot.QGRID_ENTITY = false
+
 		print 'Import Qshot', round(time.time()-TM, 3)
 		tm = time.time()
 		import qshot.api

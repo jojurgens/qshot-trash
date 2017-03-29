@@ -32,6 +32,8 @@ if __name__=='__main__':
 	del(x,imp)
 # ------------------------------------------------------------------------------
 
+import qshot
+qshot.QGRID_ENTITY = False
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt, __version__
 
