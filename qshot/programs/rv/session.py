@@ -6,10 +6,16 @@ from qshot import Path
 from random import randint
 import qshot.programs.rv.overlay as overlay_hud
 
-HEADER = 'GTOa (4)'
-MATTE = """
+HEADER = """GTOa (4)
 rv : RVSession (4)
 {{
+    foo
+    {{
+        string bar = "{fuck}"
+    }}
+
+"""
+MATTE = """
     matte
     {{
         int show = 1
@@ -18,7 +24,6 @@ rv : RVSession (4)
         float heightVisible = -1
         float[2] centerPoint = [ [ 0 0 ] ]
     }}
-}}
 """
 
 ##"""
@@ -52,15 +57,16 @@ sourceGroup{i:>06d}_source : RVFileSource (1)
         string movie = [ "{source}" ]
     }}
 }}
-
-sourceGroup{i:>06d}_tolinPipeline_0 : RVLinearize (1)
-{{
-    color
-    {{
-        int sRGB2linear = 1
-    }}
-}}
 """
+# what the hell was this good for
+##sourceGroup{i:>06d}_tolinPipeline_0 : RVLinearize (1)
+##{{
+##    color
+##    {{
+##        int sRGB2linear = 1
+##    }}
+##}}
+
 
 CUT_TEMPLATE = """
 sourceGroup{i:>06d}_source : RVFileSource (1)
@@ -95,15 +101,16 @@ sourceGroup{i:>06d}_transform2D : RVTransform2D (1)
         float rotate = {rotate}
     }}
 }}
-
-sourceGroup{i:>06d}_tolinPipeline_0 : RVLinearize (1)
-{{
-    color
-    {{
-        int sRGB2linear = 1
-    }}
-}}
 """
+# what the hell was this good for
+##sourceGroup{i:>06d}_tolinPipeline_0 : RVLinearize (1)
+##{{
+##    color
+##    {{
+##        int sRGB2linear = 1
+##    }}
+##}}
+
 
 CUT_IN_OUT_TEMPLATE = '''
     cut
@@ -162,7 +169,7 @@ def session(cutlist, write=True, path='', options=None, matte=None, rvio=False):
 
 	sessionfile = Path(path)
 	#print sessionfile.str.replace('/','\\')
-	header = HEADER
+	header = HEADER.format(fuck='oh yeah')
 
 	if 'solan2' in cutlist[0]['source']\
        or 'hakkebakke' in cutlist[0]['source']\
@@ -172,6 +179,8 @@ def session(cutlist, write=True, path='', options=None, matte=None, rvio=False):
 				header += MATTE.format(aspect='1.85', opacity='0.66')
 			else:
 				header += MATTE.format(aspect='1.85', opacity='1')
+	header += '\n}'
+
 
 
 	text = ('%s%s' % (header, '\n'.join(session_cuts)))

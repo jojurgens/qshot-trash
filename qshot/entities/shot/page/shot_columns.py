@@ -211,15 +211,16 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##				                                                             'cellDelegateClass': shot_cell.FuckYouShortcutDelegate,
 ##				                                                             'columnGroup': 'Solan Breakdown'})])
 
-		index = [i for i,x in enumerate(self._columns_config)
-	             if isinstance(x, (list, tuple)) and x[0] == 'audio_offset']
-		index = index[0] + 1
-		self._columns_config.insert(index, ('sec_per_day', 'Sec/Day', 'float', True,
-	                                        {'hidden': False, 'columnGroup': 'Schedule Estimate'}))
-		self._columns_config.insert(index+1, ('anim_days', '', 'float', False,
-	                                          {'hidden': False,
-	                                           'cellClass': qgrid.AnimDaysCell,
-	                                           'columnGroup': 'Schedule Estimate'}))
+		if not SM:
+			index = [i for i,x in enumerate(self._columns_config)
+				     if isinstance(x, (list, tuple)) and x[0] == 'audio_offset']
+			index = index[0] + 1
+			self._columns_config.insert(index, ('sec_per_day', 'Sec/Day', 'float', True,
+				                                {'hidden': False, 'columnGroup': 'Schedule Estimate'}))
+			self._columns_config.insert(index+1, ('anim_days', '', 'float', False,
+				                                  {'hidden': False,
+				                                   'cellClass': qgrid.AnimDaysCell,
+				                                   'columnGroup': 'Schedule Estimate'}))
 
 
 		self.args = {
@@ -459,13 +460,13 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'private': not SM,
 		                                                         'columnGroup': 'Editorial'}),
 
-		    ('sec_per_day',      'Sec/Day', 'float',    True,   {'hidden': True,
-		                                                         'columnGroup': 'Schedule Estimate'}),
-
-		    ('anim_days',        '',        'float',    False,  {'hidden': False,
-		                                                         'cellClass': qgrid.AnimDaysCell,
-		                                                         'columnGroup': 'Schedule Estimate'}),
-
+		    ##('sec_per_day',      'Sec/Day', 'float',    True,   {'hidden': True,
+		    ##                                                     'columnGroup': 'Schedule Estimate'}),
+            ##
+		    ##('anim_days',        '',        'float',    False,  {'hidden': False,
+		    ##                                                     'cellClass': qgrid.AnimDaysCell,
+		    ##                                                     'columnGroup': 'Schedule Estimate'}),
+            ##
 		    ('sched_setup_time', 'Setup Time','float',  True,   {'private': not SM,
 		                                                         'hidden': True,
 		                                                         'columnGroup': 'Schedule Estimate'}),
@@ -474,7 +475,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'hidden': True,
 		                                                         'columnGroup': 'Schedule Estimate'}),
 
-		    ('sched_unit',      'Unit',     'int',      True,    {'private': not SM,
+		    ('sched_unit',      'Unit',     'int',      True,    {'private': not S12H,
 		                                                          'hidden': True,
 		                                                          'tooltip': ('The unit that the shot is supposed to be shot in. This is set '
 		                                                                      'by Hugo in the TinyBoard Schedule editor'),
@@ -487,11 +488,11 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                                          "This may be different from the <i>Shoot Started</i>, "
 		                                                                          'which is set automatically when the first frame is taken'),
 		                                                              'hidden': not S12H,
-		                                                              'private': not SM,
+		                                                              'private': not S12H,
 		                                                              'columnGroup': 'Schedule',
 		                                                              'width':80}),
 		    ('shoot_week',      'Week Shoot',     'int',      True, {'hidden': True,
-		                                                             'private': not SM,
+		                                                             'private': not S12H,
 		                                                             'tooltip': ('The week that the shoot was finished. This is used to '
 		                                                                         'figure out the weekly output, so it is very important '
 		                                                                         'that this value is correct. The week number is set '
@@ -522,11 +523,15 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('shoot_finished',  '',              'datetime', True, {'wordwrap': True,
 		                                                            'tooltip': ('The time the <b>last</b> frame was taken the shot.'),
 		                                                            'cellClass':prdate.TaskDateCell2,
-		                                                            'hidden': True, 'private': not S12H,
+		                                                            'hidden': False,
+		                                                            'private': not S12H,
 		                                                            'columnGroup': 'Schedule',
 		                                                            'width':80}),
-		    ('sched_anim',  'Animator',     'str',      True,    {'hidden': True,
-		                                                          'private': not S12H,
+		    ('sched_anim',  'Animator',     'str',      False,    {'hidden': True,
+		                                                          'private': not SM,
+		                                                          'columnGroup': 'Schedule'}),
+		    ('sched_dop',   'D.O.P.',       'str',      False,    {'hidden': True,
+		                                                          'private': not SM,
 		                                                          'columnGroup': 'Schedule'}),
 
 		    ('sm_notes',    'Breakdown Notes','str',   True,    {'private': not SM,

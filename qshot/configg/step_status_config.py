@@ -257,7 +257,7 @@ CONFIG = _(
             steps = _(
                 Asset = ('design', ),
 
-                Sequence = ('editorial',),
+                Sequence = ('xsheet', 'shoot', 'cleanup', 'vfx', 'comp'),
 
                 Shot = ('animatic', 'xsheet', 'shoot', 'editorial', 'denoise', 'cleanup', 'vfx', 'comp', 'textless'),)),
 
