@@ -942,7 +942,6 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 					bid_days = seq.cut_duration / 24 / SEC_PER_DAY['layout']
 				elif dbtask.step=='anim':
 					seq_shots = shots.get(seq.id)
-					print seq.code, seq_shots
 					if seq_shots:
 						if projectname=='knerten4':
 							shot_bid_days = [(x['cut_duration'] / 24) / 5
@@ -973,7 +972,10 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 				else:
 					# comp/light
 					bid_days = (seq.shot_count / 7.5)
-					ADD_BATCH_ENTRY(dbtask, 'bid_days', bid_days, BATCH_UPDATES)
+					if (not dbtask.bid_days \
+						or round(dbtask.bid_days, ROUND) != round(bid_days, ROUND))\
+						and not (dbtask.bid_days==0 and bid_days==0):
+						ADD_BATCH_ENTRY(dbtask, 'bid_days', bid_days, BATCH_UPDATES)
 
 # ASSET DISABLED
 ##			else:
@@ -1305,7 +1307,7 @@ def hackfix_days_adjust(seqtask):
 ##	asset_tasks
 
 RAW_INPUT = True
-def main(projectname, csv_path=CSV_DIR + '/tripletex_Elias.csv'):
+def main(projectname, csv_path):
 	kwargs = {}
 	#if 'qshot-dev' in __file__:
 	#	kwargs['entity_types'] = 'Sequence'
@@ -1332,8 +1334,8 @@ def main(projectname, csv_path=CSV_DIR + '/tripletex_Elias.csv'):
 if __name__=='__main__':
 	import time
 	if 'qshot-dev' in __file__:
-		main('knerten4', r"C:\qvisten_pipeline\qshot-dev\qshot\apps\schedule\tripletex_KNERTEN Timeoversikt - f.o.m.- 2013-01-01 (9).csv")
-		#main('elias', r"C:\qvisten_pipeline\qshot-dev\qshot\apps\schedule\tripletex_Elias.csv")
+		#main('knerten4', CSV_DIR + '/tripletex_Elias.csv')
+		main('elias', CSV_DIR + '/tripletex_Elias.csv')
 	else:
 		try:
 			main()
