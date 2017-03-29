@@ -74,6 +74,7 @@ def submit_denoise(take, paths, exposure=1, default_args=None, five_k=False):
 			        'executable':     nuke_exe,
 			        'cmdline':        cmd,
 			        'simpleCmdType':  'Nuke (cmdline)',
+		            'useAllCores ':   1,
 			        'script':         nukefile,
 			        'rangeChunkSize': chunks,
 			        'rangeExecution': 'chunks:%i'%chunks,
