@@ -19,7 +19,6 @@ import qshot.sql.model as m
 import qshot.sql.events
 
 
-@timing
 def __solan_puppet_count():
 	print 'solan_puppet_count'
 	all_shots = db.execute('SELECT id FROM Shot where project_id=409 and retired=0')
@@ -70,7 +69,7 @@ def set_sm_shoot_weeek(print_=False, in_progress_only=True): # test/refactor api
 	                        'operator': 'and',
 	                        'conditions': [
 	                            ['step', 'is', 'shoot'],
-	                            ['projectname', 'is', u'hakkebakke'],
+	                            ['projectname', 'is', u'solan3'],
 	                            ['link_type', 'is', 'Shot']]}]}}
 	if in_progress_only:
 		LINKED['Task']['conditions'][0]['conditions'].append(['status', 'is', 'ip'])
@@ -85,7 +84,7 @@ def set_sm_shoot_weeek(print_=False, in_progress_only=True): # test/refactor api
 	shots = api.find('Shot', code='no not really, just connecting in order to time the queries better')
 	tm = time.time()
 	shots = api.find('Shot',
-	                 [['shoot_week','is','$NULL'],
+	                 [#['shoot_week','is','$NULL'],
 	                  ['seqname','is_not','q200.0']],
 	                 qq_linked=LINKED,
 	                 goddamn_linked_task_cocksucker=True)
@@ -103,7 +102,12 @@ def set_sm_shoot_weeek(print_=False, in_progress_only=True): # test/refactor api
 	import qshot.apps.sm_schedule.schedule_weeks_hakkebakke as weeks
 	UPDATES = []
 	for s in shots:
-		if s.shoot_week in (None, -99, 0, 666):
+		#if s.shoot_week in (None, -99, 0, 666):
+		#	UPDATES.append({'entity_type': 'Shot',
+		#		            '__code': s.code,
+		#		            'id': s.id,
+		#		            'shoot_week': weeks.CURRENT_WEEK})
+		if s.shoot_finished:
 			UPDATES.append({'entity_type': 'Shot',
 				            '__code': s.code,
 				            'id': s.id,
@@ -194,11 +198,12 @@ def set_sm_animator_dop(projectname, print_=False): # test/refactor api on this!
 		print 'No changes'
 		return
 
-	result_shots = db.batch_update('Shot', UPDATES_SHOT)
-	result_tasks = db.batch_update('Task', UPDATES_TASK)
+	result_shots = db.batch_update('Shot', UPDATES_SHOT, commit_for_real=True)
+	result_tasks = db.batch_update('Task', UPDATES_TASK, commit_for_real=True)
 
 	print 'SHOTS:'+pprint.pformat(result_shots)
 	print 'TASKS:'+pprint.pformat(result_tasks)
 
 if __name__=='__main__':
-	set_sm_animator_dop('hakkebakke')
+	set_sm_animator_dop('solan3')
+	#set_sm_shoot_weeek('solan3')
