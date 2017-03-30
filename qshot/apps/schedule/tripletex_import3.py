@@ -7,10 +7,34 @@
 Read a csv exported from the Tripletex time logging system, and exctract
 task, user and hours from it.
 
-See c:\qvisten_pipeline\qshot-dev\docs_api_build\text\truckertexas.rst for more
+Sum hours
+=========
+The last step when reading the TripperFlex csv is to sum up the complete number of hours worked on each
+task. This is set on ``TruckerTexas.tasks``, where each entry contains
+the data that will be saved to one task in Qshot. It looks more or less
+like this: ::
 
-file:///C:/qvisten_pipeline/qshot-dev/docs_api_BUILT/text/truckertexas.html
-
+    {'code': 'q003.0_anim',
+        'id': 65261L,
+        'link_type': 'Sequence',
+        'step': 'anim',
+        'metadata': {'days': [{'date': '2016-05-26',
+                              'hours': 3.75,
+                              'text': '2016-05-26 - Frode: 3.8 hours',
+                              'user': 'Frode'}],
+        'summary': [{'actual_days': 1,
+                     'days': 0.5,
+                     'end': '2016-05-26',
+                     'start': '2016-05-26',
+                     'user': 'Frode'}],
+        'text': ['2016-05-26 - Frode: 3.8 hours'],
+        'total_hours': 3.75,
+        'users': {'Frode': {'days': [{'date': '2016-05-26',
+                  'hours': 3.75,
+                  'text': '2016-05-26 - Frode: 3.8 hours',
+                  'user': 'Frode'}],
+        'text': [],
+        'total_hours': 3.75}}}
 """
 
 from __future__ import division
@@ -55,12 +79,9 @@ MAP_NAME_TO_TYPE = {'char:':'Asset', 'prop:':'Asset', 'set:':'Asset'}
 
 DIGITS = list('0123456789,.')
 
-if RAW_INPUT:
-	print 'Running Tripletex Sync'
-	print '-'*80
+print 'Running Tripletex Sync'
+print '-'*80
 
-
-#-------------------------------------------------------------------------------
 import os, sys, time
 import datetime as dt
 import datetime
@@ -86,6 +107,7 @@ import qshot.sql.model as m
 import qshot._ipython
 import qshot.config_tasks as config_tasks
 import _tripletex_import_repr as tx_repr
+from qshot.lib.debug import wing
 
 print 'Qshot', qshot.__version__
 print __file__
@@ -386,8 +408,8 @@ def _get_tasks_from_db(entity_types, projectname, filters=''):
 	            "%s"
 		        " AND step!='stbrd_1'"
 		        " ORDER BY code") % (projectname, link_type, filters)
-	if entity_types or filters:
-		print querystr
+	##if entity_types or filters:
+	##	print querystr
 	tasks = db.execute(querystr)
 
 	task_linked_entities = []
@@ -427,33 +449,64 @@ def _get_shots(projectname):
 
 class TripleRow(sdict):
 	"""
-	The ``TripleRow`` class takes a single csv row and extracts all
-	relevant information from it.
+	The ``TripleRow`` class takes a single csv row and extracts all relevant information from it.
 
-	Since each row may contain hours logged on multiple tasks, a
-	``TripleRow`` may contain task entries for the same step, but for
-	several different tasks on multiple entities:
+	Since each row may contain hours logged on multiple tasks, a ``TripleRow`` may
+	contain task entries for the same step, but for several different tasks on multiple entities:
+
+	The original TripleTex entries look like this: ::
+
+		Aktivitet navn    ansatt      timer     kommentar
+		---------------   ----------  -------   ----------------------------------------
+		SEQ: 01 Layout    Frode       7.5       q001.0
+		SEQ: 01 Layout    Frode       5         q001.0,q002.0
+		SEQ: 03 Anim      Frode       5.6       q002.0
+		SEQ: 03 Anim      Frode       7         q001.0,q002.0,q003.0
+		---------------   ----------  -------   ----------------------------------------
+
+	We use the names of Tripletex tasks to figure out which rows should be matched
+	to Qshot tasks. The naming is *'{entity_type} {weight} {step}'* - for example
+	*'ASSET 01 model'* or *'SEQ: 03 anim'*. The artist then enters the name of the
+	asset or sequence worked on in the Tripletex task's comment field.
+
+		>>> reader = TruckerTexas('elias',
+		...                          'S:/schedule/tripletex_elias.csv',
+		...                          steps=['layout','block','anim'])
+		>>> reader.logentries_resolved
+		[<TripleRow(layout:q002.0 - Frode, 2016-05-26)>,
+		 <TripleRow(layout:q001.0,q002.0 - Frode, 2016-05-26)>,
+		 <TripleRow(anim:q002.0 - Frode, 2016-05-26)>,
+		 <TripleRow(anim:q001.0,q002.0,q003.0 - Frode, 2016-05-26)>]
 
 
-	  {'_entities': ['q002.0', 'q003.0'],
-	   '_entity_type': 'Sequence',
-	   '_hours': 3.75,
-	   '_step': 'anim',
-	   '_task_entries': [<TaskWithTimeLog>, <TaskWithTimeLog>], # added by TruckerTexas
-	   '_tasks': [{'code':u u'q002.0_anim', 'id': 65260L, 'link_type': u'Sequence', 'step': u'anim'},
-				  {'code':u u'q003.0_anim', 'id': 65261L, 'link_type': u'Sequence', 'step': u'anim'}],
-	   '_user': {'employee_id': 16, 'id': 45, 'shortname': 'Frode'},
-	   'aktivitet navn': 'SEQUENCE: 02 Anim',
-	   'ansatt': 'Frode Mohrsen',
-	   'ansattnummer': 16,
-	   'dato': '2016-05-26',
-	   'kommentar': 'q002.0,q003.0,q004.0',
-	   'timer': 7.5
-	   ...}
+		>>> reader.logentries_resolved[3].__dict__
+		{'_critical_errors': [],
+			'_entities': ['q002.0', 'q003.0'],
+			'_entities_unresolved': ['q004.0'],
+			'_entity_type': 'Sequence',
+			'_hours': 3.75,
+			'_step': 'anim',
+			'_task_entries': [<TaskWithTimeLog>, <TaskWithTimeLog>],
+			'_tasks': [{'code': 'q002.0_anim', 'id': 65260L, 'link_type': 'Sequence', 'step': 'anim'},
+					   {'code': 'q003.0_anim', 'id': 65261L, 'link_type': 'Sequence', 'step': 'anim'}],
+			'_user': {'employee_id': 16,
+					  'id': 45,
+					  'shortname': 'Frode'},
+			'aktivitet navn': 'SEQUENCE: 02 Anim',
+			'ansatt': 'Frode Mohrsen',
+			'ansattnummer': 16,
+			'dato': '2016-05-26',
+			'kommentar': 'q002.0,q003.0,q004.0',
+			'timer': 7.5,
+			'uke': 21,
+			<...>}
 
-	Those TripleTasks that are resolved, and whose step is included in the
+	Those csv rows that are resolved, and whose step is included in the
 	``step`` argument, are added to ``TruckerTexas.logentries_resolved``.
 	Each of these are instances of ``TripleRow``. ::
+
+	Most of the parsing and resolving - to connect the csv data to the relevant Qshot tasks,
+	is done by ``TripleRow``.
 	"""
 
 	def __init__(self, import_steps, tasks_all, task_linked_entities, users, data, row_number):
@@ -494,6 +547,13 @@ class TripleRow(sdict):
 	def _parse_comment(self, all_tasks, task_linked_entities):
 		# First clean up commas - they're used as separators, but users may
 		# accidentally use commas for decimals instead of dot.
+		"""
+		* First clean up commas - they're used as separators, but users may
+		  accidentally use commas for decimals instead of dot.
+		* Split comment by comma, then look for entries with or without hours specified
+		  For example 'seq1,seq2' - or 'seq1:1, seq2:3' - and so on
+		* Hook up tasks
+		"""
 		commas =  self[COMMENT].strip().split(',')
 		if len(commas)==1:
 			comment = commas[0]
@@ -532,7 +592,7 @@ class TripleRow(sdict):
 					print (u"    Failed to parse comment entry '%s' in line %s."
 					       " The comment will be ignored.") % (x, self._row_number)
 					print '   ',self[NAME], '-', self[USER], '-', self[DATE]
-					print "    User comment: '%s'",self[COMMENT].strip()
+					print "    User comment: '%s'" % self[COMMENT].strip()
 					entity, hours = w, None
 					self._warnings.append(u"Failed to parse comment entry '%s' in line %s"
 					                      % (x, self._row_number))
@@ -708,7 +768,31 @@ class TaskWithTimeLog(sdict):
 
 class TaskSummary(sdict):
 	"""
-	Summary of all TripleRow entries for ONE task. Instanced by ``TruckerTexas._make_summary()``. ::
+	Summary of all TripleRow entries for ONE task. Instanced by ``TruckerTexas._make_summary()``.
+	Each `TaskSummary` entry contains the data that will be saved to one task in
+	Qshot. It looks more or less like this: ::
+
+		{'code': 'q003.0_anim',
+			'id': 65261L,
+			'link_type': 'Sequence',
+			'step': 'anim',
+			'metadata': {'days': [{'date': '2016-05-26',
+								  'hours': 3.75,
+								  'text': '2016-05-26 - Frode: 3.8 hours',
+								  'user': 'Frode'}],
+			'summary': [{'actual_days': 1,
+						 'days': 0.5,
+						 'end': '2016-05-26',
+						 'start': '2016-05-26',
+						 'user': 'Frode'}],
+			'text': ['2016-05-26 - Frode: 3.8 hours'],
+			'total_hours': 3.75,
+			'users': {'Frode': {'days': [{'date': '2016-05-26',
+					  'hours': 3.75,
+					  'text': '2016-05-26 - Frode: 3.8 hours',
+					  'user': 'Frode'}],
+			'text': [],
+			'total_hours': 3.75}}} ::
 
 	  <_TaskData(fiskebaat_look:63510) Jonas, Ola.Haldor - 2 days/7.91 hours at 0x743C3B0>
 
@@ -822,7 +906,7 @@ class TaskSummaryList(UserList):
 		return TaskSummaryList(tasks)
 
 
-def set_seq_length(projectname, seqs=None):
+def set_seq_length(projectname, seqs=None, commit=True):
 	changes = False
 	if not seqs:
 		seqs = m.Sequence.find(m.Sequence.projectname==projectname,
@@ -834,12 +918,14 @@ def set_seq_length(projectname, seqs=None):
 		if seq_length != seq.cut_duration:
 			changes = True
 			print 'UPDATE Sequence SET cut_duration = %s WHERE id=%s;' % (seq_length, seq.id)
-			seq.cut_duration = seq_length
+			if commit:
+				seq.cut_duration = seq_length
 		if shot_count != seq.shot_count:
 			changes = True
 			print 'UPDATE Sequence SET shot_count = %s WHERE id=%s;' % (shot_count, seq.id)
-			seq.shot_count = shot_count
-	if changes:
+			if commit:
+				seq.shot_count = shot_count
+	if changes and commit:
 		m.Sequence.commit()
 
 
@@ -1200,25 +1286,27 @@ def copy_seq_to_shot(projectname, commit=True):
 		print 'No changes to shot tasks'
 	elif commit and UPDATES:
 		print 'Update %i shots' % len(UPDATES)
+		#wing()
 		result = db.batch_update2(UPDATES, commit_for_real=True)
+		print 'Updated shots'
 		return result
 	return UPDATES
 
-def update_bid_days(projectname, commit):
+def update_bid_days(projectname, commit=True):
 	tm = time.time()
 
-	#if not seqs:
-	#	seqs = api.find('Sequence', projectname=projectname)
-	#	shots = seqs.shots
-	#	seq_tasks = seqs.tasks
-	#	shot_tasks = shots.tasks
-	#for seq in
+	##if not seqs:
+	##	seqs = api.find('Sequence', projectname=projectname)
+	##	shots = seqs.shots
+	##	seq_tasks = seqs.tasks
+	##	shot_tasks = shots.tasks
+	##for seq in
 	seqs = m.Sequence.find(m.Sequence.projectname==projectname,
 	                       m.Sequence.status!='omt')
 	shot_ids = []
 	for i, seq in enumerate(seqs):
 		shot_ids.extend([s.id for s in seq.shots])
-	#                       joinedload=['tasks','shots'])
+	##                       joinedload=['tasks','shots'])
 	print ('SQL: Found %i sequences with %i shots in %s sec' \
 	       % (len(seqs), len(shot_ids), round(time.time()-tm, 3)))
 	set_seq_length(projectname, seqs)
@@ -1244,7 +1332,8 @@ def update_bid_days(projectname, commit):
 				if round(bid_days, ROUND) != round(anim_tasks[0].bid_days, ROUND):
 					seqchanges = True
 					print 'Change bid days on %s from %s to %s' % (seq, anim_tasks[0].bid_days, bid_days)
-					anim_tasks[0].bid_days = bid_days
+					if commit:
+						anim_tasks[0].bid_days = bid_days
 					changes.append(seq)
 			except Exception as err:
 				if seq.code not in ('q501.0','q504.0','q505.0','q901.0',
@@ -1252,13 +1341,20 @@ def update_bid_days(projectname, commit):
 					print 'Error on %s: %s' % (seq.code, err)
 
 	if changes:
-		print '\nUpdating %i sequence tasks' % len(changes)
-		print 'Now updating shots'
-		m.commit()
+		if commit:
+			print '\nUpdating %i sequence tasks' % len(changes)
+			print 'Now updating shots'
+			m.commit()
+		else:
+			print '\nFound changes on %i sequence tasks' % len(changes)
+			print 'COMMIT is False, so no changes saved'
+			m.commit()
+
 	else:
 		print '\nFound no changes on sequence tasks, but checking shots in any case'
 
-	copy_seq_to_shot(projectname, commit=True)
+	if commit:
+		copy_seq_to_shot(projectname, commit=True)
 
 	print '\nFinished update_bid_days in %s sec' % round(time.time()-tm, 3)
 
