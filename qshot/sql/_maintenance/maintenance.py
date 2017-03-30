@@ -19,17 +19,17 @@ import qshot.sql.model as m
 import qshot.sql.events
 
 ##SKIP_PROJECTS = SELECT COUNT(projectname), projectname FROM task GROUP BY projectname
-SKIP_PROJECTS = ('knutsen hakkebakke odd solan2 pelle2 rulletrappen solan knerten_02 knerten_03 '
-                 'amnesty_international aukrust_maaneferd idun_mindre_sukker '
-                 'kongsberg_ics kongsberg_kda kongsberg_uae solan2_animatic4 solan_temp '
-                 'big_buck_bunny dmt assetlib_demo hakkebakke_purgatory '
-                 'hakkebakke_pilot solan2_animatic solan2_animatic2 solan2_animatic3 solan2_animatic35 '
-                 'pelle2_animatic1 stratos_madcon fjordland_alver coop_bygg_truck kutoppen test_project '
-                 'coop_bygg_container kongsberg hunderfossen_felleskjopet hydro_seeds slipphaminn '
-                 'jotun matrevolusjon elkjop_2010_jul pombar_2010_watermonster boblemix aukrust_maaneferd'
-                 'aukrust_maaneferd atkins_2012_advantage pelle1_kill ').split(' ')
-
-_SKIP_PROJECTS2 = ''.join(["'%s',"%x for x in SKIP_PROJECTS])[:-1]
+SKIP_PROJECTS = ('knutsen hakkebakke odd solan2 pelle2 rulletrappen solan knerten_02 knerten_03'
+                 ' amnesty_international aukrust_maaneferd idun_mindre_sukker'
+                 ' kongsberg_ics kongsberg_kda kongsberg_uae solan2_animatic4 solan_temp'
+                 ' big_buck_bunny dmt assetlib_demo hakkebakke_purgatory storplate_tagon sorlandschips2013'
+                 ' hakkebakke_pilot solan2_animatic solan2_animatic2 solan2_animatic3 solan2_animatic35'
+                 ' pelle2_animatic1 stratos_madcon fjordland_alver coop_bygg_truck kutoppen test_project'
+                 ' coop_bygg_container kongsberg hunderfossen_felleskjopet hydro_seeds slipphaminn'
+                 ' jotun matrevolusjon elkjop_2010_jul pombar_2010_watermonster boblemix aukrust_maaneferd'
+                 ' aukrust_maaneferd atkins_2012_advantage pelle1_kill'
+                 ' elias_animatic olsenbanden_2016 stratos_melky').split(' ')
+_SKIP_PROJECTS2 = ''.join(["'%s',"%x for x in SKIP_PROJECTS if x])[:-1]
 
 SKIP_PROJECT_IDS = [e['id'] for e in db.execute('SELECT id FROM project WHERE code IN (%s)' % _SKIP_PROJECTS2)]
 _TIMING = {}
@@ -91,6 +91,14 @@ class MaintenanceApp(_qshot_core.Application):
 			return
 		#LOG('set_seq_tasks: '+projectname)
 		set_seq_tasks2.run(projectname)
+
+	def set_sm_dop_animator(self, projectname):
+		import maintenance_sm
+		maintenance_sm.set_sm_animator_dop(projectname or 'solan3')
+
+	def set_sm_shoot_dates(self, projectname):
+		import qshot.sm.footage.set_shoot_dates as setdates
+		setdates.main()
 
 
 
@@ -457,16 +465,16 @@ def task_set_thumbnail_shot(projectname = '',
 				                                            version_by_step.get('denoise',
 				                                                                version_by_step.get('shoot',
 				                                                                                    version_by_step.get('animatic'))))
-				else:	
+				else:
 					# hahahah:
 					previous_versions = version_by_step.get('light',
 										                    version_by_step.get('anim',
 										                                        version_by_step.get('block',
-										                                                            version_by_step.get('layout', 
+										                                                            version_by_step.get('layout',
 										                                                                        version_by_step.get('animatic')))))
 				if previous_versions:
 					version_thumb = eval_thumbstr(previous_versions['_thumbnail'])
-						
+
 
 			if not (task_thumb and version_thumb)\
 		       or  task_thumb.get('thumbnail_created_at') != version_thumb.get('thumbnail_created_at'):

@@ -38,35 +38,35 @@ def LOG(text):
 ##	cleanup_projectname() # fast
 ##	task_set_note_count() # slow but important
 
-COMMANDS = [
-    'refresh_takes_in_progress',
-    'find_dupe_tasks',
-    'cleanup_projectname',
-
-    'task_set_thumbnail_asset',
-    'task_set_thumbnail_shot',
-    'cleanup_task_users',
-    'task_set_note_count',
-    ##'solan_puppet_count',
-    'update_sequence_summaries elias',
-    'update_sequence_summaries hakkebakke',
-    'update_sequence_summaries solan3',
-    'cleanup_files',
-    'set_solan_animator_dop',
-    'set_shoot_dates',
-    'set_main_take',
-    ##'solan_set_master',
-    #'note_set_thumbnail',
-    'note_set_thumbnail elias',
-    'note_set_thumbnail hakkebakke',
-    'note_set_thumbnail solan3',
-    'note_set_links',
-    'note_set_links knutsen',
-    'note_set_links solan2',
-    'set_seq_tasks elias',
-    'set_seq_tasks hakkebakke'
-    'set_seq_tasks solan3'
-]
+##COMMANDS = [
+##    'refresh_takes_in_progress',
+##    'find_dupe_tasks',
+##    'cleanup_projectname',
+##
+##    'task_set_thumbnail_asset',
+##    'task_set_thumbnail_shot',
+##    'cleanup_task_users',
+##    'task_set_note_count',
+##    ##'solan_puppet_count',
+##    'update_sequence_summaries elias',
+##    'update_sequence_summaries hakkebakke',
+##    'update_sequence_summaries solan3',
+##    'cleanup_files',
+##    'set_sm_dop_animator',
+##    'set_shoot_dates',
+##    'set_main_take',
+##    ##'solan_set_master',
+##    #'note_set_thumbnail',
+##    'note_set_thumbnail elias',
+##    'note_set_thumbnail hakkebakke',
+##    'note_set_thumbnail solan3',
+##    'note_set_links',
+##    'note_set_links knutsen',
+##    'note_set_links solan2',
+##    'set_seq_tasks elias',
+##    'set_seq_tasks hakkebakke'
+##    'set_seq_tasks solan3'
+##]
 
 
 
@@ -80,7 +80,6 @@ if __name__=='__main__':
 	SKIP_PROJECTS = None if PROJECTNAME else ['solan2','hakkebakke','knutsen']
 
 	qshot.LoggedInUser.set_user('qclean(%s)' % what[0])
-
 
 	APP = maint.MaintenanceApp()
 
@@ -139,18 +138,16 @@ if __name__=='__main__':
 		import maintenance_files
 		maintenance_files.set_shot_thumbnail('elias')
 
-
-
 	#if 'cleanup_files' in what or what==['all']:
 	#	LOG('cleanup_files')
 	#	maint.cleanup_files('knutsen', events=True)
 
-	#if 'set_solan_animator_dop' in what or what==['all']:
-	#	LOG('set_solan_animator_dop')
-	#	maint.set_solan_animator_dop()
+	if 'set_sm_dop_animator' in what or what==['all']:
+		LOG('set_sm_dop_animator')
+		APP.set_sm_dop_animator(PROJECTNAME)
 
-	if 'set_shoot_dates' in what or what==['all']:
-		LOG('set_shoot_dates')
+	if 'set_sm_shoot_dates' in what or what==['all']:
+		LOG('set_sm_shoot_dates')
 		import qshot.sm.footage.set_shoot_dates as setdates
 		setdates.main()
 

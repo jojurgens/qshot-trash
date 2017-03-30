@@ -20,7 +20,12 @@ COMMANDS = [
     'find_dupe_tasks',
     'cleanup_projectname', # fast
     'task_set_note_count', # slow but important
-    'set_shoot_dates'
+]
+
+# Stop motion specific:
+SM_COMMANDS = [
+    'set_sm_dop_animator',
+    'set_sm_shoot_dates'
 ]
 
 PROJECT_COMMANDS = [
@@ -36,31 +41,29 @@ PROJECT_COMMANDS = [
 
 
 
-COMMANDS2 = [
-        'task_set_thumbnail_asset',
-        'task_set_thumbnail_shot',
-        'cleanup_task_users',
-        'cleanup_files',
-        'task_set_note_count',
-        ##'solan_puppet_count',
-        'update_sequence_summaries elias',
-        'update_sequence_summaries hakkebakke',
-        'update_sequence_summaries solan3',
-        'set_solan_animator_dop',
-        'set_shoot_dates',
-        'set_main_take',
-        ##'solan_set_master',
-        #'note_set_thumbnail',
-        'note_set_thumbnail elias',
-        'note_set_thumbnail hakkebakke',
-        'note_set_thumbnail solan3',
-        'note_set_links',
-        'note_set_links knutsen',
-        'note_set_links solan2',
-        'set_seq_tasks elias',
-        'set_seq_tasks hakkebakke'
-        'set_seq_tasks solan3'
-]
+##COMMANDS2 = [
+##        'task_set_thumbnail_asset',
+##        'task_set_thumbnail_shot',
+##        'cleanup_task_users',
+##        'cleanup_files',
+##        'task_set_note_count',
+##        ##'solan_puppet_count',
+##        'update_sequence_summaries elias',
+##        'update_sequence_summaries hakkebakke',
+##        'update_sequence_summaries solan3',
+##        'set_main_take',
+##        ##'solan_set_master',
+##        #'note_set_thumbnail',
+##        'note_set_thumbnail elias',
+##        'note_set_thumbnail hakkebakke',
+##        'note_set_thumbnail solan3',
+##        'note_set_links',
+##        'note_set_links knutsen',
+##        'note_set_links solan2',
+##        'set_seq_tasks elias',
+##        'set_seq_tasks hakkebakke'
+##        'set_seq_tasks solan3'
+##]
 
 
 
@@ -81,7 +84,7 @@ COMMANDS2 = [
 if __name__=='__main__':
 	while 1:
 		run_maintenance = r'c:\python27\python.exe ' + os.path.dirname(__file__) + '\\run_maintenance.py '
-		for cmd in COMMANDS:
+		for cmd in set_solan_animator_dop:
 			now = datetime.datetime.now().strftime('%Y-%m-%d %H.%M.%S')
 			pycmd = '{run_maintenance} "{cmd}"'.format(**locals())
 			print ('-' * 80), '\n', now, '\n', cmd.upper(), '\n', pycmd
@@ -93,4 +96,11 @@ if __name__=='__main__':
 				pycmd = '{run_maintenance} "{cmd}" "{prj}"'.format(**locals())
 				print ('-' * 80), '\n', now, '\n',cmd.upper(), prj, '\n', pycmd
 				os.system(pycmd)
+
+		prj = 'solan3'
+		for cmd in SM_COMMANDS:
+			now = datetime.datetime.now().strftime('%Y-%m-%d %H.%M.%S')
+			pycmd = '{run_maintenance} "{cmd}" "{prj}"'.format(**locals())
+			print ('-' * 80), '\n', now, '\n',cmd.upper(), prj, '\n', pycmd
+			os.system(pycmd)
 		time.sleep(600)

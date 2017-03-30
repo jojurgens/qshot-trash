@@ -1455,7 +1455,7 @@ class ErrorLogger(object):
 			          'qshot_version_string','qt_version','uptime', 'rollbar',
 			          'sqlalchemy_path', 'sqlalchemy_version'):
 				extra_data.pop(k,'')
-			extra_data['qshot_version'] = extra_data.pop('qshot_version_details')
+			#extra_data['qshot_version'] = extra_data.pop('qshot_version')
 			extra_data['started'] = extra_data['started'].strftime('%Y-%m-%d %H.%M.%S')
 		#import qshot.lib.debug
 		#qshot.lib.debug.wing()
