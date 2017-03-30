@@ -481,30 +481,31 @@ def take_shoot(projectname):
 			print 'ERROR: duplicate entries'
 		by_take[ac.entity_id] = ac
 	
-	new_records = []
+	new_records, updated_records = [], []
 
-	for entity in takes: # entity = takes[0]
+	for take in takes: # entity = takes[0]
 		#for operation in ('started', 'finished'):
-		if not entity.started and not entity.finished:
+		#if not take.started and not take.finished:
+		ac = by_take.get(take.id)
 		UPDATE = False
 		if not ac:
 			ac = Activity('take_shoot %s' % take.code,
-			                  group = 'take_shoot',
-			                  name        = '',
-			                  _thumbnail  = take['_thumbnail'],
-			                  entity_type = 'Take',
-			                  entity_code = take['code'],
-			                  entity_id   = take['id'],
-			                  project_id  = take['project_id'],
-			                  projectname = take['projectname'],
-			                  shot_code   = take['shotname'],
-			                  shotname    = take['shotname'],
-			                  take_code   = take['code'],
-			                  take_id     = take['id'],
-			                  #created_by_str = ake['created_by_str'],
-			                  #created_at     = ake['created_at'],
-			                  #created_by_id  = ake['created_by_id'],
-			                  )
+			              group = 'take_shoot',
+			              name        = '',
+			              _thumbnail  = take['_thumbnail'],
+			              entity_type = 'Take',
+			              entity_code = take['code'],
+			              entity_id   = take['id'],
+			              project_id  = take['project_id'],
+			              projectname = take['projectname'],
+			              shot_code   = take['shotname'],
+			              shotname    = take['shotname'],
+			              take_code   = take['code'],
+			              take_id     = take['id'],
+			              #created_by_str = ake['created_by_str'],
+			              #created_at     = ake['created_at'],
+			              #created_by_id  = ake['created_by_id'],
+			              )
 			if take.shots:
 				ac.shot_id = take.shots[0]['id']
 			UPDATE = True
@@ -512,7 +513,9 @@ def take_shoot(projectname):
 		if take.finished:
 			if not ac.name.startswith('Finished'):
 				ac.name = 'Finished shooting %s, take %i' % (take.layer, take.takenum)
-				ac.text = '{length_real} frames - Animator: {animator} - DOP: {lighting_camera}'.format(**entity)
+				ac.text = ('{length_real} frames -'
+				          ' Animator: {animator} -'
+				          ' DOP: {lighting_camera}').format(**take)
 				UPDATE = True
 			ac.created_by_str = ''
 			ac.created_at     = take.finished
@@ -520,16 +523,14 @@ def take_shoot(projectname):
 		elif take.started:
 			#if not ac.name.startswith('Shooting'):
 			ac.name = 'Shooting %s, take %i' % (take.layer, take.takenum)
-			ac.text = '{length_real} frames - Animator: {animator} - DOP: {lighting_camera}'.format(**entity)
+			ac.text = '{length_real} frames - Animator: {animator} - DOP: {lighting_camera}'.format(**take)
 
 			ac.created_by_str = ''
 			ac.created_at     = take.started
 			ac.created_by_id  = None
 
-
-
 		if UPDATE:	
-			data = dict((k, entity[k]) for k in ['animator',
+			data = dict((k, take[k]) for k in ['animator',
 		                                         'code',
 		                                         'finished',
 		                                         'layer',
@@ -1020,7 +1021,7 @@ def task_status(projectname, dry_run=False):
 def main():
 	import qshot.sql.model as m
 	DRY_RUN = False
-	active_projects = ['kongsberg_protector', 'knerten4','elias','solan3']
+	active_projects = ['olsenbanden_2017', 'knerten4', 'elias', 'solan3']
 	CONFIG = {
 	    'task_status':         active_projects, # ('elias','odd','knutsen','hakkebakke')
 	    'take_shoot':          ['solan3'],
