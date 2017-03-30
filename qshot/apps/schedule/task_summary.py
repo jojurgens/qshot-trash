@@ -1,5 +1,6 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
+import datetime
 import datetime as dt
 import qshot.ui.icons.qrc
 import qshot.icons2 as qicons
@@ -113,6 +114,10 @@ def task_summary(task, webpage=False):
 def _create_entry(task, data, delegates_scratch, webpage=False):
 
 	def pretty_datex(text):
+		if isinstance(text, dt.date):
+			# Python is stupid: date ha no `to datetime` method
+			text = dt.datetime.combine(text, dt.datetime.min.time())
+			return text.strftime('%b %d, %Y')
 		if isinstance(text, dt.datetime):
 			return text.strftime('%b %d, %Y')
 		elif text:
@@ -135,7 +140,7 @@ def _create_entry(task, data, delegates_scratch, webpage=False):
 		import qshot.sql.helpers as sqh
 		data2 = sqh.execute('SELECT _metadata FROM Task WHERE id=%i' % task['id'])
 		if data2[0]['_metadata']:
-			entry = data['_metadata'] = data2[0]['_metadata']
+			entry = data['_metadata'] = eval(data2[0]['_metadata'])
 		else:
 			entry = data['_metadata'] = -1
 
