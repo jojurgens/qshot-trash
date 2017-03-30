@@ -1,5 +1,5 @@
 import time
-
+import warnings
 import MySQLdb
 import MySQLdb.cursors
 import pprint
@@ -24,10 +24,8 @@ from qshot import Path
 from qshot import sdict, odict
 from qshot.config_tasks import get_steps3, get_statuses
 import qshot.apps.taskstatus.config as tsconfig
-SNAPSHOT_DIR = r'N:\elias\.config\database_snapshots'
 
 class ShotStatus(object):
-
 	"""
 	ShotStatus contains data like this: ::
 
@@ -187,12 +185,15 @@ class ShotStatus(object):
 							'status_seqnames_short': [],
 							'status_worked': 0,
 							'tasks': [...]}
-							...
+##							...
 
 	   """
 		for shot_id, data in tasks_by_entity_id.items():
 			for step, task in data['tasks'].items():
-				STEP = self.tasks_by_step[step]
+				STEP = self.tasks_by_step.get(step)
+				if not STEP:
+					warnings.warn('No step named %s found' % step)
+					continue
 				STEP['_STEP'] = step
 				STEP['_step_shots'].append(data['entity'])
 				STEP['step_frames1'] += data['entity']['cut_duration']
@@ -239,7 +240,7 @@ class ShotStatus(object):
 			# self.total_frames += task['cut_duration']
 
 		# Just checking to see if we get the correct framenumber
-		self.total_frames = self.total_frames / 11
+		self.total_frames = self.total_frames / len(self._steps)
 		##assert self.total_frames == tsconfig.TOTAL_FRAMES
 
 		# The total_frames calculation broke when we ommited steps we dont want
@@ -431,8 +432,13 @@ class ShotQuery(object):
 		self.entities = _execute_query(self.querystr_entities)
 		self.tasks    = _execute_query(self.querystr_tasks)
 		self.tits = self.tasks[:666] # debug, so that we can see contents in WingIDE Stack Data panel
+		self._shotcount = len(self.entities)
+		self._taskcount = len(self.tasks)
 
 	def get_queries(self, projectname):
+		exclude = ''
+		if projectname=='knerten4':
+			exclude = " AND Shot.seqname != 'q066.0' "
 		querystr_tasks = """
 		    SELECT Shot.id AS entity_id, Shot.code AS shotname, Shot.seqname, Shot.cut_duration,
 		           Task.step, Task.status, Task.bid_days, Task.days_adjust, Task.worked
@@ -442,10 +448,10 @@ class ShotQuery(object):
 	                   AND (Shot.status !='omt' OR Shot.status IS NULL)
 	                   AND Task.retired = 0
 	                   AND Task.projectname = '%s'
-	                   AND Task.link_type = 'Shot'
+	                   AND Task.link_type = 'Shot' {exclude}
 	                   AND Task.step NOT IN ('animatic','convert','editorial','stbrd_1','edit_1')
 	                   GROUP BY Shot.id, Task.step, Task.status
-	                   ORDER BY Shot.code, Task.step"""
+	                   ORDER BY Shot.code, Task.step""".format(exclude=exclude)
 		ignorestring = ''
 		if self.ignore:
 			ignores =  "', '".join(self.ignore)
@@ -453,9 +459,9 @@ class ShotQuery(object):
 			querystr_tasks = querystr_tasks.replace('retired = 0',
 			                                        'retired = 0 '+ignorestring)
 
-		querystr_all = ("SELECT id, seqname, cut_duration from Shot where retired=0" +\
-		                " AND (Shot.status !='omt' OR Shot.status IS NULL)"
-		                " AND projectname='%s' ") % projectname
+		querystr_all = ("SELECT id, code, seqname, cut_duration from Shot where retired=0" +\
+		                " AND (Shot.status !='omt' OR Shot.status IS NULL)%s"
+		                " AND projectname='%s' ") % (exclude,projectname)
 		#sdgkahgsd = ("SELECT id,code FROM Shot WHERE retired=0 AND projectname='%s'"
 		#            " AND `status` IS NULL %s") % (projectname, ignorestring)
 		#if _execute_query(sdgkahgsd):
@@ -566,13 +572,13 @@ def print_table(piss, project_statuses, statuses):
 	print table
 
 
-def main():
+def main(projectname):
 	summary_statuses = tsconfig.summary_statuses()
-	statuses = dict((x.code, x.name) for x in get_statuses('Task','elias'))
+	statuses = dict((x.code, x.name) for x in get_statuses('Task',projectname))
 ##	print statuses
 
-	piss = ShotStatus('elias', summary_statuses=summary_statuses)
-	project_statuses = [x.code for x in get_statuses('Task', 'elias')]
+	piss = ShotStatus(projectname, summary_statuses=summary_statuses)
+	project_statuses = [x.code for x in get_statuses('Task', projectname)]
 	rows = []
 	print_table(piss, project_statuses, statuses)
 
@@ -587,12 +593,13 @@ def main():
 			tasks[(step, status)] = statusdata.pop('tasks')
 			#del(statusdata['_status_sequences'], statusdatap['_status_shots'])
 
+	snapdir = tsconfig.DATABASE_SNAPSHOTS_WEEKLY[projectname]['root']
 	if database_config.db_name != 'qshot4':
-			cache_status = Path(SNAPSHOT_DIR + r'\status_%s.pcl' % database_config.db_name)
-			cache_tasks  = Path(SNAPSHOT_DIR + r'\tasks_%s.pcl'  % database_config.db_name)
+		cache_status = Path(snapdir + r'\status_%s.pcl' % database_config.db_name)
+		cache_tasks  = Path(snapdir + r'\tasks_%s.pcl'  % database_config.db_name)
 	else:
-		cache_status = Path(SNAPSHOT_DIR + r'\status_snapshot.pcl').append_date(now=True)
-		cache_tasks  = Path(SNAPSHOT_DIR + r'\tasks_snapshot.pcl' ).append_date(now=True)
+		cache_status = Path(snapdir + r'\status_snapshot.pcl').append_date(now=True)
+		cache_tasks  = Path(snapdir + r'\tasks_snapshot.pcl' ).append_date(now=True)
 
 	cache_status.write(data, pickle=True)
 	cache_tasks.write(tasks, pickle=True)
@@ -603,4 +610,10 @@ def main():
 
 
 if __name__=='__main__':
-	main()
+	main('knerten4')
+
+# schema changes
+"""
+ALTER TABLE `daily_qshot4_2017-03-14`.`task` ADD COLUMN `status_changed_by` VARCHAR(32) NULL AFTER `_thumbnail2`;
+ALTER TABLE `daily_qshot4_2017-03-14`.`task` ADD COLUMN `bid2` FLOAT(16) NULL AFTER `status_changed_by`, ADD COLUMN `bid_adjust2` FLOAT(16) NULL AFTER `bid2`, ADD COLUMN `worked2` FLOAT(16) NULL AFTER `bid_adjust2`, ADD COLUMN `remaining2` FLOAT(16) NULL AFTER `worked2`;
+"""

@@ -142,9 +142,11 @@ class StatusGrid(Controller):
 
 		return ColumnConfig()
 
-	def load(self, data, *args, **kwargs):
+	def load(self, data, projectname='', *args, **kwargs):
 		if not kwargs.pop('initialLoad', None):
 			self.collapsedGroups()
+		if projectname=='knerten4':
+			data = [x for x in data if x['step'] not in ('shoot','setup')]
 		super(StatusGrid, self).load(data, *args, **kwargs)
 		self.setDefaultGrouping()
 
@@ -351,11 +353,14 @@ class DetailsPanel(QtGui.QWidget):
 		if not change:
 			change = data[-1]['change_frames']#self.data[-1]['frames_done'] - self.data[-2]['frames_done']
 		remaining_frames = movie - data[-1]['frames_done']
-		remaining_days = int((remaining_frames / change) * 7)
-		delivery = dt.datetime.now() + dt.timedelta(days=remaining_days)
-		behind = delivery - dt.datetime(2017, 5, 16)
-		self.label.setText('Estimated delivery: %s (%s days behind)' % (delivery.strftime('%Y-%m-%d'), behind.days))
-	#def clear(self
+		# This fails when all tasks are WTG
+		if change:
+			remaining_days = int((remaining_frames / change) * 7)
+			delivery = dt.datetime.now() + dt.timedelta(days=remaining_days)
+			behind = delivery - dt.datetime(2017, 5, 16)
+			self.label.setText('Estimated delivery: %s (%s days behind)' % (delivery.strftime('%Y-%m-%d'), behind.days))
+		self.label.setText('Error calculating delivery')
+#def clear(self
 
 class ToolBar(QtGui.QWidget):
 	requestReload = QtCore.Signal()
@@ -423,7 +428,7 @@ class ToolBar(QtGui.QWidget):
 		self.snapshotCombo.DATA = [(None,None,None,None)]
 		model = self.snapshotCombo.model()
 
-		weeks = sorted(tsconfig.DATABASE_SNAPSHOTS_WEEKLY)
+		weeks = sorted(tsconfig.DATABASE_SNAPSHOTS_WEEKLY[self._projectname]['files'])
 		weeks.reverse()
 		for week, date, label, cachefile in weeks:
 			text = ('Week %i - %s %s' % (week, date, label))
@@ -551,8 +556,9 @@ class StatusWidget(QtGui.QWidget):
 		else:
 			ignore = tsconfig.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
 
-		data = self.app.get_data(self._entity_type, self._projectname,
-		                         snapshot, forceRefresh=forceRefresh, ignore=ignore)
+		data = self.app.get_data(self._entity_type, self._projectname, snapshot,
+		                         forceRefresh = forceRefresh,
+		                         ignore = ignore)
 		self._sourceData, self._displayData = data[0],data[2]
 
 	"""
@@ -672,7 +678,7 @@ class StatusWidget(QtGui.QWidget):
 	def load(self, data, initialLoad=False):
 		if self._toolBar.displayCombo.currentText() == 'Summaries':
 			data = [x for x in data if x['status'] in ('NONE','WORK','DONE')]
-		self.grid.load(data, initialLoad=initialLoad)
+		self.grid.load(data, initialLoad=initialLoad, projectname=self._projectname)
 
 	def refresh(self, snapshot='', assume_length=None, forceRefresh=False,):
 		self.setCursor(Qt.BusyCursor)
@@ -765,7 +771,7 @@ class StatusWidget(QtGui.QWidget):
 		#self.loadDetails(rows[0].sourcedata['step'])
 		if rows:
 			steps = list(set([x.sourcedata['step'] for x in rows]))
-			weekdata = self.app.get_details(steps)
+			weekdata = self.app.get_details(self._projectname, steps)
 			self.detailsPanel.load(weekdata)
 		else:
 			items = self.grid.selectedItems()
