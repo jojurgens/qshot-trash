@@ -171,7 +171,7 @@ def session(cutlist, write=True, path='', options=None, matte=None, rvio=False):
 	#print sessionfile.str.replace('/','\\')
 	header = HEADER.format(fuck='oh yeah')
 
-	if 'solan2' in cutlist[0]['source']\
+	if 'solan' in cutlist[0]['source']\
        or 'hakkebakke' in cutlist[0]['source']\
 		and isinstance(options.get('matte'), str) \
 	    and options['matte'].startswith('matte'):
@@ -304,7 +304,7 @@ def _do_cut(cut, options, i, rvio=False):
 	cut_text = CUT_TEMPLATE.format(i=i, **cut)
 	cut_text = cut_text.replace('" "" ]', '" ]')
 
-	if ('solan2' in cut['source'] or 'hakkebakke' in cut['source'])\
+	if ('solan' in cut['source'] or 'hakkebakke' in cut['source'])\
 	   and options.get('matte') == 'crop_185':
 		crop = CROP_TEMPLATE.format(i=i, **cut)
 		cut_text += crop
