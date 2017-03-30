@@ -44,7 +44,6 @@ def find(conditions, fancyfilters=None, show_latest_version=False):
 	                                    fancyfilters=fancyfilters)
 	tm = time.time()
 	db_entities = queryset.query.all()
-	print 'DO NEW QUERY', round(time.time()-tm, 3)
 	result = [e.extract() for e in db_entities]
 
 	for i, e in enumerate(result):

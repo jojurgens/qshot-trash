@@ -1223,10 +1223,10 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	worked      = sq.Column(sq.Float, nullable=True)
 	remaining   = sq.Column(sq.Float, nullable=True)
 
-	bid2    = sq.Column(sq.Float, default=0)
+	bid2        = sq.Column(sq.Float, default=0)
 	bid_adjust2 = sq.Column(sq.Float, default=0)
-	worked2      = sq.Column(sq.Float, default=0)
-	remaining2      = sq.Column(sq.Float, default=0)
+	worked2     = sq.Column(sq.Float, default=0)
+	remaining2  = sq.Column(sq.Float, default=0)
 
 	priority    = sq.Column(sq.Integer, default=0)
 	link_type   = sq.Column(sq.String(32), default='')
@@ -1238,6 +1238,7 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 	duration_str=sq.Column(sq.String(32))            # 48471 deprecate Task.duration/duration_str
 	duration    = sq.Column(sq.Float, nullable=True) # 48471 deprecate Task.duration/duration_str
+
 	if _INCLUDE_DEPRECATED:
 		comment      = sq.Column(sq.Unicode(750), nullable=True) # solan 1 takes (i think)
 		estimate_str = sq.Column(sq.String(32))

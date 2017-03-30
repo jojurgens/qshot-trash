@@ -62,10 +62,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		# If this is on the task page, it'll be the linked entity; not the task itself.
 		if entities==qshot.NULL:
 			raise Exception('qshot.NULL')
-		if entities==qshot.NULL:
-			raise Exception('qshot.NULL')
-
-		elif entities and entities != qshot.NO_VALUE:
+		elif entities:
 			if entities[0]['entity_type']=='Task':
 				self.step = entities[0]['step']
 				self.current_entities = []
