@@ -41,8 +41,8 @@ take_submit_denoise_5k = """
 Submit a denoise job to Qube, using Nuke 9 with J-Ops.
 The frames are not resized."""[1:]
 if _DEV:
-	take_submit_denoise    = '<b>TakeMenu.submit_denoise > take_actions.submit_denoise</b> - ' + take_submit_denoise
-	take_submit_denoise_5k = '<b>TakeMenu.submit_denoise > take_actions.submit_denoise</b> - ' + take_submit_denoise_5k
+	take_submit_denoise    = '<b>TakeMenu.submit_denoise > take_actions.submit_denoise > qshot.apps.sm_raw_to_exr.denoise</b> - ' + take_submit_denoise
+	take_submit_denoise_5k = '<b>TakeMenu.submit_denoise > take_actions.submit_denoise > qshot.apps.sm_raw_to_exr.denoise</b> - ' + take_submit_denoise_5k
 
 #--------------------------------------------------
 
