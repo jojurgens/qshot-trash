@@ -228,6 +228,9 @@ def get_seqnames(projectname, title=True, status=True, task_status='',
 			status = cnft.STATUSES.get(q['status'])
 			ordered.append([status.weight, q])
 		seqs = [x[1] for x in sorted(ordered)]
+	#else:
+	#   TODO: Human sort seqs by name
+	#	nicesort = h.natural_sort([x['code'] for x in self.sequences])
 	for q in seqs:
 		q['entity_type'] = 'Sequence'
 	return seqs
