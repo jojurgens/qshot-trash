@@ -78,7 +78,7 @@ class test_Model_Task(unittest.TestCase):
 		del(TASK)
 
 		TASK2 = m.Task('s1_anim', step='anim')#, users=users.values())
-		TASK._usernames_debug = None
+		TASK2._usernames_debug = None
 
 		TASK2.users = users
 		assert TASK2.usernames == ''
@@ -90,7 +90,6 @@ class test_Model_Task(unittest.TestCase):
 		TASK2.commit()
 		assert TASK2.usernames == ''
 		assert TASK2._usernames_debug == 'before_update 2'
-
 
 		TASK3 = m.Task('s1_anim', step='anim',  users=users)
 		TASK3._usernames_debug = None

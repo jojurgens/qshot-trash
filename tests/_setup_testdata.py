@@ -2,7 +2,7 @@
 import qshot.sql.model as m
 
 def two_projects_with_assets(commit=True):
-	print 'setupData1', m.Project.session
+	##print 'setupData1', m.Project.session
 	projectA, projectB = (m.Project('projectA', status='active'),
 	                      m.Project('projectB', status='active'))
 	def ass(project, code, subtype=None, description=None):
@@ -27,7 +27,7 @@ def two_projects_with_assets(commit=True):
 	return projectA, projectB
 
 def project_seq_shots(commit=True, num_shots=5):
-	print 'setupData2', m.Project.session
+	##print 'setupData2', m.Project.session
 	project = m.Project('project')
 	project.add_to_session()
 

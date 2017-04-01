@@ -32,7 +32,6 @@ class Test_live_fetch_many_to_many(unittest.TestCase):
 			db_takes_shots.extend(x.shots)
 		assert names(db_takes_shots) == expect_shot_names
 
-
 		# API
 		api_takes = api.find('Take', projectname='hakkebakke', seqname='q010.0')
 		assert names(api_takes) == expect_take_names
@@ -46,7 +45,7 @@ class Test_live_fetch_many_to_many(unittest.TestCase):
 		assert api_takes[0]._shots[0].code == 'q010.0_s001.0'
 		shot1 = api_takes[0]._shots[0]
 
-		and_again = shot1[0]._fetch_many_to_many('Take')
+		and_again = shot1._fetch_many_to_many('Take')
 		assert names(and_again) == [u'q010.0_s001.0_anim1_t1', u'q010.0_s001.0_bg1_t1']
 
 		and_again = api_takes_shots[0]._fetch_many_to_many('Take')

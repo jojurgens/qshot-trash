@@ -4,25 +4,54 @@ import os
 os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
 
+import sys
 import unittest
 import database_config
-import qshot.sql.model_sqlite as m
+SQLITE = True
+if SQLITE:
+	os.environ['QSHOT_SQLITE'] = 'True'
+	import qshot.sql.model_sqlite as m
+else:
+	import qshot.sql.model as m
 import qshot.sql.base as base
 import qshot.sql.events as events
 import qshot.api as api
 api_asset = api.asset
 import qshot.api._base as api_base
 from qshot.lib.helpers import assert_raises, run_test
+sys.path.insert(0, os.path.dirname(__file__))
+import _setup_testdata
+
+SESSION = {}
 
 class test_Api_Asset(unittest.TestCase):
 
+	def __init__(self, x):
+		super(test_Api_Asset, self).__init__(x)
+		self.startSession()
+
+
+	def startSession(self):
+		"""Set up a clean SqLite database and replace the one currently in use on
+		all model tables - then add default test data.
+
+		We don't need to run this with every test method; only after running
+		methods that change the data"""
+		if SQLITE:
+			SESSION['session'] = m.set_sqlite_session()
+
+		SESSION['data'] = _setup_testdata.project_seq_shots(commit=False)
+		_setup_testdata.shots_with_tasks(SESSION['data'], commit=False)
+		_setup_testdata.assets_with_tasks(SESSION['data'], commit=False)
+		_setup_testdata.takes_with_versions(SESSION['data'], commit=True)
+
 	def test_MYSQL_assets_w_same_code(self):
 		"""Assert that we can't create multiple assets on same project with same code"""
-		if database_config.DATABASE == 'sqlite':
-			print 'Skip test_MYSQL_assets_w_same_code() - using SqLite'
-		elif not database_config.mysql_test_database:
-			print 'Skip test_MYSQL_assets_w_same_code() - using production database'
-			return
+		#if database_config.DATABASE == 'sqlite':
+		#	print 'Skip test_MYSQL_assets_w_same_code() - using SqLite'
+		#elif not database_config.mysql_test_database:
+		#	print 'Skip test_MYSQL_assets_w_same_code() - using production database'
+		#	return
 		events.NO_EVENTS2 = True
 		prj = m.Project('a')
 		prj.add_to_session()

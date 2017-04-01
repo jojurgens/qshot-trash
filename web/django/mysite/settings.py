@@ -37,7 +37,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-	'debug_toolbar',
+	#'debug_toolbar',
     'qshot1'
 ]
 
@@ -79,7 +79,7 @@ WSGI_APPLICATION = 'mysite.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'dildo',
+        'NAME': 'qshot4',
         'USER': 'root',
         'PASSWORD': 'a',
         'HOST': '127.0.0.1',

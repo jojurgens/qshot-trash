@@ -96,11 +96,11 @@ class test_Api_Note(unittest.TestCase):
 		assets = m.Asset('ass'), m.Asset('ass2')
 		assert_raises('SchemaError', api_note.create,
 		              subject='laidi dai', assets=assets,
-		              error_message='Notes can be only be linked to one asset')
+		              error_message='Notes can be only be linked to a single asset')
 
 		assert_raises('SchemaError', api_note.create,
 		              subject='laidi dai', assets=assets,
-		              error_message='Notes can be only be linked to one asset')
+		              error_message='Notes can be only be linked to a single asset')
 
 		assert_raises('NothingFoundError', api_note.create,
 		              subject='laidi dai', assets=999,
