@@ -211,7 +211,7 @@ def run():
 	test_date()
 	test_any_or_none()
 
-COVERAGE = 1
+COVERAGE = False
 if __name__=='__main__':
 	if COVERAGE:
 		import coverage

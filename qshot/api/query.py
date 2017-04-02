@@ -1,7 +1,6 @@
 # 3.0
 __all__ = ['QuerySet','validate_fancyfilters']
 import os, time
-import pprint
 import datetime as dt
 from datetime import date, timedelta
 from copy import deepcopy
@@ -20,17 +19,12 @@ import qshot.sql.model as m
 from qshot.sql.model import AND, OR, NOT
 from qshot.sql.schema import SCHEMA
 import _base as api_base
+import query_debug
 import scratch as api_scratch
 from _base import QueryError, FilterError, QueryRefactorError
 from qshot.sql.session import SESSION
 from qshot.config import default_projects as _default_projects
-PRINT = False
 
-RAISE_DEBUG_HACK = False
-def RAISE_DEBUG(x):
-	"""Make sure that certain methods are never use. Hacky, isnt it?"""
-	if RAISE_DEBUG_HACK and not os.getenv('RUNNING_UNITTEST'):
-		raise qshot.ArgumentError('Deprecated argument: '+x)
 
 class QuerySet(object):
 	#__debug = register_logger(_LOGNAME+'.QuerySet').debug
@@ -61,16 +55,21 @@ class QuerySet(object):
 
 	             query_magic = None,
 	             **kwargs):
-		_print_locals = dict((k,v) for k,v in locals().items() if k!='self')
-		self.__print_at_beginning(**_print_locals)#print_query=print_query,
+		#-----------------------------------------------------------------------
+		# Various debugging stuff
+		_initial_args = dict((k,v) for k,v in locals().items() if k!='self')
+		query_debug.check_initial_args(_initial_args)
+		query_debug.print_at_beginning(**_initial_args)
+		query_debug.debug_query_arguments_stupidity(kwargs, secret_argument,
+		                                             query_name, entity_type,
+		                                             conditions, fancyfilters, columns)
+		query_debug.validate_project_argument(project, entity_type,
+		                                           query_name, m.TABLES[entity_type])
 		#-----------------------------------------------------------------------
 
 		CLS = self.table = m.TABLES[entity_type]
 		self._query_name = query_name or caller
 		query_magic = query_magic or {}
-
-		_debug_query_arguments_stupidity(kwargs, secret_argument, query_name,
-		                                 entity_type, conditions, fancyfilters, columns)
 
 		if columns:
 			# User provided list of columns to return. These must all belong to the
@@ -87,22 +86,22 @@ class QuerySet(object):
 			conditions = deepcopy(conditions)
 
 		self.args = dict((k,v) for k,v in locals().items() if v is not None)
-		self.args['include_ids'] = []
+		#self.args['include_ids'] = [] stupid cocksucker
 		del(self.args['self'])
 		self._result, self._rows, self._size_total, self._size = None, None, None, None
 		self.entity_type = entity_type
 
 		# FANCYFILTERS TO CONDITIONS -------------------------------------------
+		# Cleanup fancyfilters and see if any joins are included (amazingly ugly hack)
 		joins, joins2 = [], []
 		if isinstance(fancyfilters, list) and fancyfilters:
 			if not isinstance(fancyfilters[0], list):
 				# fancyfilters should always be passed as a list containing
-				# individual expressions - eg [[id,is,1]] - but just fix it quietly
-				# if user passed a single expression - eg ['id','is',1]
-				# todo: Extract this
+				# individual expressions - eg [[id,is,1]]. If user passed a single
+				# expression - eg ['id','is',1] just change it quietly
 				fancyfilters = [fancyfilters]
 
-			# Debug: fancyfilers shouldn't change
+			# Debug: fancyfilters shouldn't change
 			fancyfilters_unsullied = deepcopy(fancyfilters)
 
 			# look for any joins
@@ -116,7 +115,8 @@ class QuerySet(object):
 				elif '>!>' in f[0]:
 					raise ArgumentError('>!>')
 					#joins.append(fancyfilters.pop(i))
-
+			if not os.getenv('RUNNING_UNITTEST'):
+				raise RuntimeError('conditions')
 			conditions = {
 			    'operator': 'and',
 			    'conditions': fancyfilters
@@ -126,13 +126,16 @@ class QuerySet(object):
 		elif fancyfilters:
 			raise ArgumentError('fancyfilters')
 
+		# **********************************************************************
 		# PROJECT SPECIFIC
-		# print warning if ``project`` argument isnt passed. Stupid temp hack
-		self._validate_project_argument_HACK(project, entity_type, query_name, CLS)
-
-		# depending on which project is passed, add or remove columns from result
+		# We may want to modify the query based on which project it is being done
+		# on, mainly to defer/undefer extra columns, but this requires that project
+		# is specified when calling find/Query. This is obviously a godawfuk hack
+		# and will most definitively be improved. depending on which project is
+		# passed, add or remove columns from result
 		defer, undefer = self._defer_hack(entity_type,
-		                                  query_magic.get('project', project))
+		                                  query_magic.get('project', project),
+		                                  query_name = query_name)
 
 		# **********************************************************************
 		# DO INITIAL QUERY
@@ -144,9 +147,6 @@ class QuerySet(object):
 		                       precommit = precommit)
 		# **********************************************************************
 
-##		if project and project['code'] == 'qvisten_assets':
-##			conditions = self._asset_library_hack(conditions)
-
 		# ADD STUFF TO QUERY
 		if custom_filters: # this shoulda be done with conditions
 			if custom_filters.get('with_thumbnail'):
@@ -156,13 +156,6 @@ class QuerySet(object):
 
 		if expressions:
 			self.add_expressions(query_name, *expressions)
-
-		#if project and entity_type!='Assetfile':
-		#	self.add_project(project)
-
-##		import qshot.api.scratch as api_scratch
-##		reload(api_scratch)
-##		api_scratch.do_goddamn_project_shit(project, conditions)
 
 		if qq_linked:
 			self.add_linked(qq_linked, goddamn_linked_task_cocksucker)
@@ -178,11 +171,8 @@ class QuerySet(object):
 			self.add_text_search(entity_type, text_search)
 
 		if include_ids:
-			RAISE_DEBUG('include_ids')
+			query_debug.RAISE_DEBUG('include_ids')
 			self.include_ids(include_ids)
-
-		if conditions in (qshot.NO_VALUE, -1):
-			raise Exception('no_value break')
 
 # removed 2016-09-04 SOLAN_QUCKLINK_HACK
 ##			sm_quick = query_helpers.get_sm_quickfilters(conditions)
@@ -221,9 +211,9 @@ class QuerySet(object):
 				raise qshot.FilterError('RELATIONAL CONDITION HACK')
 
 		if conditions:
-			# 9786976 Any relational clauses have already been removed from condition dict.
-			# If there are *no* other conditions, ``do_condition`` will return None, instead
-			# of a BolleanClauseList
+			# 9786976 Any relational clauses have already been removed from
+			# condition dict. If there are *no* other conditions, ``do_condition``
+			# will return None, instead of a BooleanClauseList
 			# TODO: Remove any relational clauses from condition dict first
 			vanilla_clauses = query_condition.do_condition(self.table, conditions)
 			if vanilla_clauses is not None:
@@ -231,10 +221,10 @@ class QuerySet(object):
 
 		# ----------------------------------------------------------------------
 
-		if qq_group_by: # this hould be in Base.query()
+		if qq_group_by: # this should be in Base.query()
 			self.group_by(*qq_group_by)
 
-		if order_by: # this hould be in Base.query()
+		if order_by: # this should be in Base.query()
 			if not isinstance(order_by, (list, tuple)):
 				order_by = [order_by]
 			self.order_by(*order_by)
@@ -245,7 +235,7 @@ class QuerySet(object):
 		   and qshot.WARNINGS['api']:
 			print 'api.QuerySet fail, fancyfilters_unsullied == fancyfilters'
 
-		self.__print_at_end()
+		query_debug.print_at_end(self)
 
 
 	def __iter__(self):
@@ -263,28 +253,24 @@ class QuerySet(object):
 		return self
 
 	def order_by(self, *columns):
-		#RAISE_DEBUG('order_by')
+		#query_debug.RAISE_DEBUG('order_by')
 		self.query = self.query.order_by(*columns)
 		return self
 
 	def add_expressions(self, query_name, *expressions):
-		if all([x not in query_name for x in (' > api.project.find',)])\
+		if not not os.getenv('RUNNING_UNITTEST') \
+		and not all([x not in query_name for x in (' > api.project.find',
+		                                           'q::GridLoader._loadProgressively')])\
 	       and query_name not in ('q::reader.add_master_version_to_shot',):
-			RAISE_DEBUG('expressions')
+			query_debug.RAISE_DEBUG('expressions')
 		self.query = self.query.filter(*expressions)
 		return self
 
 	def add_text_search(self, entity_type, text):
 		self.query = api_scratch.text_search(self, entity_type, text)
 		return self
-##	def _asset_library_hack(self, conditions):
-##		cleaned = []
-##		for cond in conditions['conditions']:
-##			if cond != {'operator': 'all', 'conditions': [['project_id', 'is', 0]]}\
-##			   and cond != {'operator': 'and', 'conditions': [['id', 'is', []]]}:
-##				cleaned.append(cond)
-##		if cleaned:
-##			conditions['conditions']
+
+
 ##	def add_project(self, project):
 ##		# GIGA REFACTOR
 ##		# Always add project to conditions, BUT preserve project argument!
@@ -314,13 +300,15 @@ class QuerySet(object):
 
 
 	def include_ids(self, ids):
-		"""List of ids for entities that MUST be loaded, regardless of what other
+		"""
+		List of ids for entities that MUST be loaded, regardless of what other
 		entities are returned by the query. This is set by grid.reload(), nuit not
 		sure it's in use"""
-		self.args['include_ids'].append(ids)
-		query_ids = self.table.query().filter(self.table.id.in_(ids))
-		self.query = self.query.union(query_ids)
-		return self.query
+		raise RuntimeError('include_ids')
+##		self.args['include_ids'].append(ids)
+##		query_ids = self.table.query().filter(self.table.id.in_(ids))
+##		self.query = self.query.union(query_ids)
+##		return self.query
 
 
 	def add_linked(self, linked, goddamn_linked_task_cocksucker=False):
@@ -333,6 +321,7 @@ class QuerySet(object):
 
 
 	def add_joins(self, joins):
+		raise RuntimeError('add_joins')
 		if len(joins)>1:
 			raise ArgumentError('only one join for now')
 		#if '>!>' in joins[0][0]:
@@ -355,6 +344,7 @@ class QuerySet(object):
 		return self.query
 
 	def __add_joins(self, joins):
+		raise RuntimeError('__add_joins')
 		#print('deprecating Query.add_joins()') # BREAKPOINT! 2015-04-27
 		if len(joins)>1:
 			raise ArgumentError('only one join for now')
@@ -392,6 +382,7 @@ class QuerySet(object):
 
 
 	def __add_joins2(self, joins):
+		raise RuntimeError('__add_joins2')
 		if '>' in joins[0][0]:
 			# many to many
 			attr, other = joins[0][0].split('>#>')
@@ -428,10 +419,7 @@ class QuerySet(object):
 ##		#q = Take.query(Take, Shot).join(Take.shots).filter(Shot.id.in_([19011]))
 
 
-
-
-
-	def _defer_hack(self, entity_type, project):
+	def _defer_hack(self, entity_type, project, query_name):
 		# UNDEFER HACK 2016-03-14
 		# simply add deferred columns here as needed. This will be made config'able
 
@@ -465,19 +453,18 @@ class QuerySet(object):
 	def format_query(self, pretty=True):
 		return sqh.format_query(self.query, pretty=pretty)
 
-	def query_all(self):
-		#if not self._result:
-		tm = time.time()
+	def query_all(self, secret_argument):
+		"""Execute all() on SqlAlchemy query instance. Only used by EntityList.records"""
 		self._result = self.query.all()
-		self.time = time.time()-tm
 		return self._result
 
-	def result(self):
-		if not self._result:
-			self._result = self.query_all()
-		return self._result
+##	def result(self):
+##		if not self._result:
+##			self._result = self.query_all()
+##		return self._result
 
 	def extract(self):
+		raise RuntimeError('')
 		result = []
 		if self.args['columns']:
 			for row in self.result():
@@ -496,50 +483,9 @@ class QuerySet(object):
 		return result
 
 	def add_filter(self, *args):
+		raise RuntimeError('')
 		self.query = self.query.filter(*args)
 		return self.query
-
-
-	def _validate_project_argument_HACK(self, project, entity_type, query_name, CLS):
-		"""We may want to modify query based on which project it is being done on,
-		mainly to defer/undefer extra columns, but this requires that project is
-		specified when calling find/Query. This is obviously a godawfuk hack and
-		will most definitively be improved."""
-		if not project and QueryRefactorError\
-	       and entity_type not in ('Project','Note','Task',qshot.ASSETFILE)\
-	       and 'project_id' in CLS.columns()\
-	       and query_name not in ('q::add_master_version_to_shot',
-	                              'q::fetch_many_to_many',
-	                              'q::fetch_children',
-	                              'q::_fetch_one_to_many',
-	                              'q::TakeList._fetch_one_to_many_2',
-	                              'q::reader2.load_takes',
-	                              'q::reader2.load_takes>versions',
-		                          ):
-			#if 'qshot-dev' in __file__:
-			#	raise qshot.QueryRefactorError('project is None')
-			#else:
-			if qshot.WARNINGS['api']:
-				print 'Warning: Project not specified in query'
-
-
-	def __print_at_beginning(self, **kw):
-		if PRINT or kw['print_query'] or CONFIG2.print_calls['api.query/args']:
-			print '=' * 80
-			print '# qshot.api.QuerySet - query_name:', kw['query_name']
-			kw.update(kw.pop('kwargs'))
-			#prnt = dict((k,v) for k,v in kw.items() if v is not None)
-			prnt = kw['conditions']
-			print 'QuerySet(**%s)' %  pprint.pformat(prnt)
-
-	def __print_at_end(self):
-		if PRINT or self.args['print_query']\
-	       or CONFIG2.print_calls['api.query/args']:
-			#or self._args['query_name']=='q::GridLoader.load Task':
-			print ('-'*80) + '# 03ldkd'
-			print __file__.replace('.pyc','.py') + ' # e30e4j'
-			self.print_query()
-			print '-'*80
 
 
 def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
@@ -623,20 +569,6 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 	return shot_query
 
 
-def _merge_fancyfilters_w_conditions(conditions, fancyfilters):# move to find
-	if fancyfilters: # 2015-10-04
-		if not isinstance(fancyfilters[0], list):
-			fancyfilters = [fancyfilters]
-		if conditions:
-			if conditions['operator'] == 'all':
-				conditions['conditions'].extend(fancyfilters)
-				conditions['conditions'] = list(set(conditions['conditions']))
-			else:
-				raise qshot.FilterError(("Cannot pass filters when also passing "
-				                         "condition group where operator is 'any'"))
-		else:
-			conditions = {'operator': 'all', 'conditions': fancyfilters}
-	return conditions
 
 def validate_fancyfilters(fancyfilters):# move to find
 	if fancyfilters is None:
@@ -647,44 +579,6 @@ def validate_fancyfilters(fancyfilters):# move to find
 	if not isinstance(fancyfilters, list):
 		raise TypeError('fancyfilters argument must be a list')
 	return fancyfilters
-
-
-def _debug_query_arguments_stupidity(kwargs, secret_argument, query_name,
-                                     entity_type, conditions, fancyfilters, columns):
-	for x in ('linked', 'column_names', 'group_by'):
-			if x in kwargs:
-				raise QueryRefactorError(x)
-	if secret_argument != 'this comes from find.do_query':
-		raise QueryRefactorError('QuerySet')
-
-	# query_name is used for debug and refactor, to identify all usae of this class
-	if not any([query_name.startswith(x) for x in ('q::GridLoader._loadProgressively',
-	                                               'q::GridLoader.load')])\
-	   and query_name not in ('q::reader2.load_takes',
-	                          'q::reader2.load_takes>versions',
-	                          'q::user.LoadManager.load',
-	                          'q::task.sidebar.BuildBoxQuery',
-	                          'q::entgridload2.DataLoader',
-	                          'q::reader.add_master_version_to_shot'):
-		if qshot.WARNINGS['api']:
-			print 'Warning: missing query_name argument (%s)' % entity_type
-
-	if conditions in (qshot.NO_VALUE, -1) or fancyfilters in (qshot.NO_VALUE, -1):
-		RAISE_DEBUG('conditions/fancyfilters')
-
-	if columns:
-		if query_name not in ('q::task.sidebar.BuildBoxQuery',
-	                          'q::reader.add_master_version_to_shot',
-	                          'q::reader2.load_takes>versions'):
-			# BuildBoxQuery example: [m.func.count(m.Task.status), m.Task.status]
-			# add_master_version_to_shot - the main version columns
-			RAISE_DEBUG('columns')
-
-	if conditions:
-		if not isinstance(conditions, (list, tuple, dict)):
-			raise TypeError('conditions (expected list or dict)')
-		if fancyfilters:
-			raise Exception('Cannot pass both types of conditions')
 
 
 
