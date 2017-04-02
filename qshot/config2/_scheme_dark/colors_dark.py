@@ -1,7 +1,7 @@
 import qshot as _qshot
 
-_BASE = 45    # list background, tab stripe, button borders
-_WINDOW = 51	 # general background color
+_BASE = 45     # list background, tab stripe, button borders
+_WINDOW = 51   # general background color
 
 if _qshot.EXECUTABLE=='rv':
 	_BASE = 45
@@ -24,9 +24,9 @@ _blueHighlight = {0: '#394a68', # default
 
 grid = _qshot.sdict(**{
     # colors must be tuples or string - if it's just a single int, Qt named colors will be used
-    'gridLines':   _WINDOW-20,
-    'rowLight':    _WINDOW-3,
-    'rowDark':     _WINDOW-5,
+    'gridLines':   _WINDOW-10,
+    'rowLight':    _WINDOW-4,
+    'rowDark':     _WINDOW-7,
 
     'text':        _COLORS['text'],
     'rowSelected': _blueHighlight[0],

@@ -526,7 +526,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		# Call loadNote-Form which will check for unsaved changes first. It will no
 		# do more, since we're not passing any context
 		if not force_refresh_gui:
-			self.loadNoteForm('CLEAR_GRID')
+			self#.loadNoteForm('CLEAR_GRID')
 
 		context = self.NoteApp.context
 		if context and context._open_notes:

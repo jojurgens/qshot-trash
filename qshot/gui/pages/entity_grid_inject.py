@@ -195,7 +195,8 @@ class GridInject(object):
 
 
 	def inject_update_records(self, colname, records, update_others=True, highlight=False):
-		'''Applies updated data from list of records to corresponding rows.
+		"""
+		Applies updated data from list of records to corresponding rows.
 		Records that aren't already displayed are ignored.
 
 		Used by
@@ -204,7 +205,7 @@ class GridInject(object):
 		  inject_task
 		  Grid._after_data_changed (which is called by _on_data_edited, set_task_value,
 		                            set_task_comment_status, set_task_artist)
-		'''
+		"""
 		# TODO: Merge entity_grid._on_data_edited / entity_grid.inject_update_records
 		# TODO: Move to Controller
 		self.__log.debug('inject_update_records: %s %s' % (colname, len(records)))
@@ -258,11 +259,12 @@ class GridInject(object):
 
 
 	def updateChangedColumn(self, updatedEntities, highlight=False):
-		'''Applies updated data from list of records to corresponding rows.
+		"""
+		Applies updated data from list of records to corresponding rows.
 		Records that aren't already displayed are ignored.
 
 		Used by right click solan shot menus
-		'''
+		"""
 		#self.__log.debug('inject_update_records: %s %s' % (colname, len(entities)))
 		sourceData = self.CONTROLLER.sourceData()
 		if self.ENTITY_LIST2 is not sourceData:

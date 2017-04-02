@@ -114,7 +114,7 @@ if 1:
 		# SEQUENCE
 		elif entity_type=='Sequence':
 			result = api.find('Sequence', filters,
-			                  projectname=projectname,
+			                  projectname = projectname,
 			                  query_name=query_name)
 			result.execute(True, caller)
 

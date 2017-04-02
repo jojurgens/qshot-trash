@@ -216,7 +216,7 @@ def READ_find_versions(filters, query_name='q::READ_find_versions'):
 			print '    Shots in versions query: %s sec', round(time.time()-tm, 3)
 			shots_on_versions = dict((sv['id'], sv) for sv in shots_on_versions)
 			for v in versions:
-				if qshot.QGRID_ENTITY: # @ent_or_dict # fastgrid
+				if qshot.QGRID_ENTITY: # @ent_or_dict
 					#if isinstance(v, dict):
 					v.set_relationship_attr('shot',
 										    shots_on_versions.get(v['shot_id']))

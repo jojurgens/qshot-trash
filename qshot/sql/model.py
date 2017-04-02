@@ -1301,7 +1301,6 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		if hasattr(self, '_usernames_debug'):
 			self._usernames_debug = _usernames_debug
 
-
 	@property
 	def entity(self):
 		if self.link_type == 'stupid_tasknote_hack':

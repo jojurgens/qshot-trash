@@ -184,7 +184,7 @@ def init(database  = database_config.DATABASE,
 		import qshot.sql.base as _base
 		import qshot.sql.model
 		_base.DeclarativeBase.metadata.create_all(engine)
-		print 'DeclarativeBase.metadata.create_all(engine)', time.time()-tm
+		##print 'DeclarativeBase.metadata.create_all(engine)', time.time()-tm
 
 	# scoped: http://stackoverflow.com/questions/9619789/sqlalchemy-proper-session-handling-in-multi-thread-applications
 	sessionmaker = sqlalchemy.orm.sessionmaker(bind=engine)#, class_=sqlalchemy.orm.Session)#, class_=qSession)()

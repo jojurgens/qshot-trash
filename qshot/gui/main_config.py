@@ -217,17 +217,17 @@ class GuiConfig(object):
 
 	def set_defaults(self):
 		self.__debug('')
-		def set_values(slef, values):
-			for k, v in values.items():
-				if k in slef and slef[k] is not None:
+		def set_values(sttngs, defaults):
+			for k, v in defaults.items():
+				if k in sttngs and sttngs[k] is not None:
 					continue
 				if k=='initial_project':
-					slef[k] = v
+					sttngs[k] = v
 				elif isinstance(v, dict):
-					slef[k] = set_values(slef.get(k,{}), v)
-				elif k not in slef:
-					slef[k] = v
-			return slef
+					sttngs[k] = set_values(sttngs.get(k,{}), v)
+				elif k not in sttngs:
+					sttngs[k] = v
+			return sttngs
 		set_values(self.savedQsettings, self._defaults)
 
 		if 'pages' not in self.savedQsettings:

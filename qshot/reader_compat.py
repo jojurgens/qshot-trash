@@ -10,7 +10,8 @@ def load_takes(self, projectname, filters, step, load_id):
 		# hmm, ShotDetails fancyfilters are wrongly formatted
 		filters['fancyfilters'].append(['status','is_not', 'planned'])
 
-	result_takes = api.find('Take', filters, load_id = load_id)
+	result_takes = api.find('Take', filters, load_id = load_id,
+	                        query_name='q::load_takes')
 	if not result_takes:
 		self.parent.CONTROLLER.clear()
 		return

@@ -239,9 +239,9 @@ class GridLoader(object):
 		else:
 			for e in entity_list:
 				if 'tasks' not in e:
-					if not qshot.QGRID_ENTITY: # @ent_or_dict
+					if not qshot.QGRID_ENTITY:
 						# Using plain dicts, not Entity - havent quite decided yet
-						e['tasks'] = 'deferred_load' # @ent_or_dict
+						e['tasks'] = 'deferred_load' # @qshot.QGRID_ENTITY
 
 		#-----------------------------------------------------------------------
 		# main data loaded - fill grid
@@ -477,7 +477,7 @@ class GridLoader(object):
 		:param bool clear:       Clear grid before reloading. Default ``False``.
 		:param list filters:     Usually none, then we use ``self._current_filters``.
 		:param list force_load:  Decrepating. List of ids for shit that MUST be loaded. Useful if change excludes filters haha
-		:param list include_ids: List of ids for entities that MUST be loaded,
+		:param list include_ids: List of ids for entities that *must* be loaded,
 		regardless of what other entities are returned by the query.
 		Useful if change excludes filters haha
 		:param bool select_rows: Specify what to select. Defailt ``None``, in which case already selected rows will be reselected

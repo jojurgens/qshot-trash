@@ -219,7 +219,7 @@ def create_note(
 		NOTE.commit()
 
 	return NOTE
-
+create = create_note
 
 ##		if linked['assets']:
 ##			linked = NOTE.linked['assets'] = linked['assets']

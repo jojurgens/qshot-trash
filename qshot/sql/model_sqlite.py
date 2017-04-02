@@ -26,7 +26,9 @@ def set_sqlite_session(database = 'sqlite',
 
 	if _config.PRINT_SESSION_ID:
 		print 'session bf',qshot.sql.session.SESSION
+
 	qshot.sql.session.SESSION = SESSION
+
 	if _config.PRINT_SESSION_ID:
 		print 'session init',qshot.sql.session.SESSION
 

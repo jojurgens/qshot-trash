@@ -99,7 +99,6 @@ if __name__=='__main__':
 	del(x,imp)
 
 import qshot
-qshot.QGRID_ENTITY = True
 from qshot import Path, sdict
 import qshot.api as api
 import qshot.api.db as db
