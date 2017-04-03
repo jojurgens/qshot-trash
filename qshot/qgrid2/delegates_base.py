@@ -583,11 +583,12 @@ class BaseDelegate(GridDelegate):
 
 	def paintBackground(self, painter, option, index, columnConfig, drawTopGridLine=False):
 		fontColor, backgroundColor = self.getColors2019(painter, option, index, columnConfig)
+##		print 'paintBackground:',backgroundColor.color().red(),backgroundColor.color().green(),backgroundColor.color().blue()
 
 		if TIMING:
 			tm = time.time()
 		painter.fillRect(option.rect, backgroundColor)
-		self.drawGrid(painter, option, index, drawTopGridLine)
+		self.drawGrid(painter, option, index, columnConfig)
 
 		if TIMING:
 			TIMING['BaseDelegate.paintBackground'][0] += 1
@@ -815,8 +816,8 @@ class BaseDelegate(GridDelegate):
 			_solan = Color2((69, 67, 100))
 			COLORS.update({
 				'Shot>sm_schedule': True,
-				'rowLight':        _solan,
-				'rowDark':         _solan.hsvChange(0, 0, -5),
+				'rowLightRefactor': _solan,
+				'rowDarkRefactor':  _solan.hsvChange(0, 0, -5),
 				'rowHover':        _solan.hsvChange(0, 15, -10)
 			})
 
@@ -825,8 +826,8 @@ class BaseDelegate(GridDelegate):
 				color = Color2((72,63,77))
 				COLORS.update({
 					'Shot>editorial': True,
-					'rowLight':        color,
-					'rowDark':         color.hsvChange(0, 0, -5),
+					'rowLightRefactor': color,
+					'rowDarkRefactor':  color.hsvChange(0, 0, -5),
 					'rowHover':        color.hsvChange(0, 15, -10)
 				})
 
@@ -840,8 +841,8 @@ class BaseDelegate(GridDelegate):
 				color = Color2((54,62,67))
 				COLORS.update({
 					'Shot>Version': True,
-					'rowLight':     color,
-					'rowDark':      color.hsvChange(0, 0, -5),
+					'rowLightRefactor': color,
+					'rowDarkRefactor':  color.hsvChange(0, 0, -5),
 					'rowHover':     color.hsvChange(0, 15, -10)
 				})
 
@@ -850,21 +851,26 @@ class BaseDelegate(GridDelegate):
 				import qshot.configg.gui
 				colorConfig = qshot.configg.gui.look['colors']['taskSummary']['gridBackground']
 	##			color = Color2((69,92,67))
-	##			color = Color2((54,64,53))
-				color = Color2(colorConfig)
-
+				color = Color2((54,64,53))
+				#color = Color2(colorConfig)
 				COLORS.update({
 					'task':      True,
-					'rowLight':  color,
-					'rowDark':   color.hsvChange(0, 0, -5),
-					'rowDark':   color.hsvChange(0, 0, -5),
+					'rowLightRefactor':  color,
+					'rowDarkRefactor':   color.hsvChange(0, 0, -5),
 					'rowHover':  color.hsvChange(0, 15, -10)
 				})
+			##c = COLORS
+			##print '\n'.join([
+			##    ('\nrowLightRefactor: %s' % str(c['rowLightRefactor'].rgb)),
+			##    ('rowDarkRefactor: %s'  % str(c['rowDarkRefactor'].rgb)),
+			##    ('rowHover: %s' % str(c['rowHover'].rgb))])
+
+
 		if TIMING:
 			tm = time.time()-tm
-			#TIMING['getColorPissPerColumn'].setdefault(colName, [0,0])
-			#TIMING['getColorPissPerColumn'][colName][0] += 1
-			#TIMING['getColorPissPerColumn'][colName][1] += tm
+##			TIMING['getColorPissPerColumn'].setdefault(colName, [0,0])
+##			TIMING['getColorPissPerColumn'][colName][0] += 1
+##			TIMING['getColorPissPerColumn'][colName][1] += tm
 
 			TIMING['BaseDelegate.getColors-pissHack'][0] += 1
 			TIMING['BaseDelegate.getColors-pissHack'][1] += tm

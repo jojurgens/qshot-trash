@@ -1,3 +1,4 @@
+from qshot.qt import QtGui,Qt,QtCore
 from qshot.qt.QtGui import QColor, QBrush
 
 
@@ -433,30 +434,64 @@ def highlightColor(self, index, option, color):
 
 """
 
+
+
+class NamedColorList(QtGui.QTreeWidget):
+	def __init__(self, parent=None):
+		super(ColorList, self).__init__(parent)
+		columns = ['color',
+		           'background',
+		           'textColor',
+		           'on white',
+		           'rgb',
+		           'lightness']
+		colNums = dict((k,i) for i,k in enumerate(columns))
+
+		widget = self
+		widget.setColumnCount(5)
+		widget.setColumnWidth(0, 120)
+		widget.setColumnWidth(1, 120)
+		widget.setHeaderLabels(columns)
+		for k, c in namedColors.items():
+			color = Color2(c)
+			lightness = color.qcolor.toHsl().lightness()
+##			if lightness < 180:
+##				continue
+
+			item = QtGui.QTreeWidgetItem(widget)
+
+			item.setBackgroundColor(colNums['color'], Color2(c).qcolor)
+
+			item.setBackgroundColor(colNums['background'], Color2(c).qcolor)
+			if lightness < 180:
+				item.setForeground(colNums['background'], QtGui.QColor('white'))
+			else:
+				item.setForeground(colNums['background'], QtGui.QColor('black'))
+
+			item.setForeground(colNums['textColor'], Color2(c).qcolor)
+
+			item.setForeground(colNums['on white'], Color2(c).qcolor)
+			item.setBackgroundColor(colNums['on white'], QtGui.QColor('white'))
+
+			#item.setForeground(colNums['textColor'], Color2(c).qcolor)
+			#item.setForeground(3, Color2(c).qcolor)
+			#item.setBackgroundColor(colNums['on white'], QtGui.QColor('white'))
+
+##			if lightness > 180:
+			#item.setData(0, Qt.DisplayRole, k)
+			item.setData(colNums['background'], Qt.DisplayRole, k)
+			item.setData(colNums['textColor'], Qt.DisplayRole, k)
+			item.setData(colNums['on white'], Qt.DisplayRole, k)
+			item.setData(colNums['rgb'], Qt.DisplayRole, '{0}, {1}, {2}'.format(*color.rgb))
+			item.setData(colNums['lightness'], Qt.DisplayRole, str(lightness))
+			item.setFlags( Qt.ItemIsEditable|Qt.ItemIsSelectable|Qt.ItemIsEnabled)
+
+
 if __name__=='__main__':
-	from qshot.qt import QtGui,Qt,QtCore
 	from qshot.qt.darkscheme import applyScheme
 	app = QtGui.QApplication([])
-	widget = QtGui.QTreeWidget()
-	widget.resize(400,888)
-	widget.setColumnCount(4)
-	widget.setColumnWidth(0, 120)
-	widget.setColumnWidth(1, 120)
-	for k, c in namedColors.items():
-		item = QtGui.QTreeWidgetItem(widget)
-		color = Color2(c)
-		lightness = color.qcolor.toHsl().lightness()
-
-		item.setBackgroundColor(0, Color2(c).qcolor)
-		item.setForeground(1, Color2(c).qcolor)
-		if lightness > 180:
-			item.setForeground(0, QtGui.QColor('black'))
-		item.setData(0, Qt.DisplayRole, k)
-		item.setData(1, Qt.DisplayRole, k)
-		item.setData(2, Qt.DisplayRole, '{0}, {1}, {2}'.format(*color.rgb))
-		item.setData(3, Qt.DisplayRole, str(lightness))
-		item.setFlags( Qt.ItemIsEditable|Qt.ItemIsSelectable|Qt.ItemIsEnabled)
-
+	widget = ColorList()
+	widget.resize(600,888)
 	applyScheme(widget)
 	widget.show()
 	app.exec_()
@@ -469,3 +504,31 @@ if __name__=='__main__':
 ##	qhsv = QColor()
 ##	qhsv.setHsv(*qrgb.getHsv())
 ##	qhsv.red(), qhsv.green(), qhsv.blue()
+
+##if __name__=='__main__':
+##	from qshot.qt import QtGui,Qt,QtCore
+##	from qshot.qt.darkscheme import applyScheme
+##	app = QtGui.QApplication([])
+##	widget = QtGui.QTreeWidget()
+##	widget.resize(400,888)
+##	widget.setColumnCount(4)
+##	widget.setColumnWidth(0, 120)
+##	widget.setColumnWidth(1, 120)
+##	for k, c in namedColors.items():
+##		item = QtGui.QTreeWidgetItem(widget)
+##		color = Color2(c)
+##		lightness = color.qcolor.toHsl().lightness()
+##
+##		item.setBackgroundColor(0, Color2(c).qcolor)
+##		item.setForeground(1, Color2(c).qcolor)
+##		if lightness > 180:
+##			item.setForeground(0, QtGui.QColor('black'))
+##		item.setData(0, Qt.DisplayRole, k)
+##		item.setData(1, Qt.DisplayRole, k)
+##		item.setData(2, Qt.DisplayRole, '{0}, {1}, {2}'.format(*color.rgb))
+##		item.setData(3, Qt.DisplayRole, str(lightness))
+##		item.setFlags( Qt.ItemIsEditable|Qt.ItemIsSelectable|Qt.ItemIsEnabled)
+##
+##	applyScheme(widget)
+##	widget.show()
+##	app.exec_()
