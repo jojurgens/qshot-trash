@@ -521,18 +521,14 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 									 r.y() + 40,
 									 Qt.AlignLeft | Qt.AlignTop,
 									 splat[1])
-			elif h < notes_new_line and has_notes:
-				painter.drawText(r.x() + name_offset,
-								 r.y() + 2,
-								 r.width() - 30,
-								 h - 2,
-								 Qt.AlignLeft | Qt.AlignTop,
-								 task['usernames'])
 			else:
-				painter.drawText(r.x() + name_offset,
-								 r.y() + 2,
-								 r.width() - 6,
-								 h - 2,
+				_x = r.x() + name_offset
+				_y = r.y() + 2
+				_w = r.width() - name_offset - 4
+				_h = h - 2
+				if h < notes_new_line and has_notes:
+					_w = r.width() - 30
+				painter.drawText(_x, _y, _w, _h,
 								 Qt.AlignLeft | Qt.AlignTop,
 								 task['usernames'])
 
@@ -676,7 +672,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		#if BID + ADJUST != REMAIN:
 		#	print task['code'], 'remain', REMAIN, BID + ADJUST
 
-		PRODUCTION_MANAGER = qshot.USERNAME in ('arnfinn','jonas.ny','jo','j2oju')\
+		PRODUCTION_MANAGER = qshot.USERNAME in ('arnfinn','jonas.ny','jo','joju')\
 		    or qshot.HOSTNAME in ('stasjon68','qbrick')
 
 		more_text = ''
@@ -763,14 +759,17 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 		offset_y = 0
 		if PRODUCTION_MANAGER:
-			painter.drawText(r.x()+4, r.y() + 18, r.width() - 1, r.height() - 2,
+			painter.drawText(r.x()+4,
+			                 r.y() + 18,
+			                 r.width() - 6,
+			                 r.height() - 18,
 			                 Qt.AlignLeft | Qt.AlignTop, bid_text)
 		else:
 			#if task['status'] != 'fin':
 			painter.drawText(r.x()+4,
 		                     r.y() + 18,
-		                     r.width() - 1,
-		                     30,
+		                     r.width() - 3,
+		                     r.height() - 18,
 		                     Qt.AlignLeft | Qt.AlignTop, text2)
 			offset_y = 20
 

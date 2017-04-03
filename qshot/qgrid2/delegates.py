@@ -474,25 +474,24 @@ class ProgressBarDelegate(BaseDelegate):
 		#fisse = (rectHeight/2)-10
 		height = rectHeight - height
 
-		bar.setStyleSheet('''
-	    QProgressBar {
-	        border: none;
-	        text-align: top;
-	        padding: 1px;
-	        padding-bottom: %ipx;
-	        background: none;
-	        width: 15px;
-	        background: rgb(%s, %s, %s)
-	    }
-	    QProgressBar::chunk {
-	        background: %s;
-	        border-top-right-radius: 3px;
-	        border-bottom-right-radius: 3px;
-	        border: None;
-	    }
-	    ''' % (r.height() - 20,
-		       bg.red(), bg.green(), bg.blue(),
-		       self._getBarColor(rowDataX['status'])))
+		bar.setStyleSheet("""
+	        QProgressBar {
+	            border: none;
+	            text-align: top;
+	            padding: 1px;
+	            padding-bottom: %ipx;
+	            background: none;
+	            width: 15px;
+	            background: rgb(%s, %s, %s)
+	        }
+	        QProgressBar::chunk {
+	            background: %s;
+	            border-top-right-radius: 3px;
+	            border-bottom-right-radius: 3px;
+	            border: None;
+	        }""" % (r.height() - 20,
+		            bg.red(), bg.green(), bg.blue(),
+		            self._getBarColor(rowDataX['status'])))
 
 		painter.save();
 		painter.translate(option.rect.topLeft());

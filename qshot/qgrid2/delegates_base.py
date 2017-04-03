@@ -112,6 +112,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		if self._DELEGATE_DRAW_GRID:
 			self._gridPen = QtGui.QPen(Qt.SolidLine)
 			self._gridPen.setColor(self.cachedColors('gridLines').qcolor)
+			self._gridPen.setWidthF(0.8)
 
 		#self.destroyed.connect(self.aboutToBeDestroyed)
 		self.closeEditor.connect(self._onCloseEditor) # Prevent crashes due to "delete loops - huh?
@@ -137,8 +138,8 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 ##		              'light:rowSelected': (218, 234, 254),
 ##		              'note:rowDark': (218, 234, 254),
 ##		              'note:rowLight': (255, 251, 209),
-##		              'rowDark':  (47, 47, 47),
-##		              'rowLight': (53, 53, 53),
+##		              'row Dark':  (47, 47, 47),
+##		              'row Light': (53, 53, 53),
 ##		              'rowHover': (36, 50, 87),
 ##		              'rowSelected': '#394a68',
 ##		              'rowSelectedBlue': (1, 1, 1),
@@ -152,15 +153,20 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			gridColors = gridColors.copy()
 			gridColors.update(self.columnSingle.colorOverrides2019)
 
-		if not self._cachedColors or gridColors['colors_updated_by_gui']:
+		if not self._cachedColors \
+		   or gridColors['colors_updated_by_gui'] not in (False, (False, False, False)):
 			#reload(config_gui)
 			self._cachedColors.update({
 				'rowSelected':        Color2(gridColors['rowSelected']),
 				#'rowHover':          Color2(gridColors['rowHover']),
-				'rowHover':           Color2(gridColors['rowDark']).hsvChange(200, 0, 10),
+			    'rowHover':           Color2(gridColors['rowDark']).hsvChange(200, 0, 10),
 				'fontColor':          Color2(gridColors['text']).qcolor.toRgb(),
 				#'font_QColor':       QtGui.QColor(255,0,255),
 				#'textDimmed':        QtGui.QColor(175,175,175),
+
+			    # stupid old shit - refactor that was never completed
+				##'row Light':   Color2(gridColors['rowLight']),
+				##'row Dark':    Color2(gridColors['rowDark']),
 
 				'rowLightRefactor':   Color2(gridColors['rowLight']),
 				'rowDarkRefactor':    Color2(gridColors['rowDark']),
@@ -177,6 +183,9 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 				'veryDimmed':       QtGui.QColor(140,140,140)
 
 			})
+			self._cachedColors.pop('rowLight',None)
+			self._cachedColors.pop('rowDark',None)
+
 			# hard coded hack to use lighter hover and selection colors if light gui
 			if gridColors['rowDark'][0] > 150 or gridColors['rowDark'][0] > 150:
 				self._cachedColors['rowHover'] = Color2(gridColors['light:rowHover'])
@@ -508,22 +517,7 @@ class BaseDelegate(GridDelegate):
 			TIMING['BaseDelegate.paint'][1] += time.time()-tm
 
 		self.paintText2019(painter, option, index, colConfigX, rowDataX, cellDataX, fontColor)
-		self.drawGrid(painter, option, index)
-
-##	def paintEmptyCell(self, painter, option, index, cell):
-##		fontColor, backgroundColor = self.getColors(painter, option, index, cell)
-##		painter.fillRect(option.rect, backgroundColor)
-### fastgrid removed self.drawGrid
-####		except
-####		import qshot.lib.helpers as h
-####		self.drawGrid(painter, option, index)
-####		painter.setPen(QtGui.QColor(111,111,111).toRgb())
-####		painter.drawText(r.x() + 5,
-####                         r.y() + 2,
-####                         r.width(),
-####                         r.height(),
-####                         Qt.AlignLeft | Qt.AlignTop,
-####                         h.address(cell))
+		self.drawGrid(painter, option, index, colConfigX)
 
 
 	def paintText2019(self, painter, option, index, colConfigX, rowDataX, cellDataX,
@@ -843,10 +837,10 @@ class BaseDelegate(GridDelegate):
 ##				color = Color2((56,64,63))
 				color = Color2((54,62,67))
 				COLORS.update({
-					'Shot>Version': True,
+					'Shot>Version':     True,
 					'rowLightRefactor': color,
 					'rowDarkRefactor':  color.hsvChange(0, 0, -5),
-					'rowHover':     color.hsvChange(0, 15, -10)
+					'rowHover':         color.hsvChange(0, 15, -10)
 				})
 
 		elif columnConfig.datatype == 'task':

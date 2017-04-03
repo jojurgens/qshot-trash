@@ -40,7 +40,9 @@ import __init__
 
 tm = time.time()
 import projexui.widgets.xtreewidget.xtreewidget as xtree
-
+XTreeWidget         = xtree.XTreeWidget
+XTreeWidgetItem     = xtree.XTreeWidgetItem
+XTreeWidgetDelegate = xtree.XTreeWidgetDelegate
 
 def assetList(parent, projectname, cached=False):
 

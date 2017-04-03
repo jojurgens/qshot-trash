@@ -138,6 +138,7 @@ def validate_project_argument(project, entity_type, query_name, CLS):
 	   and not project \
        and entity_type not in ('Project','Note','Task',qshot.ASSETFILE) \
        and 'project_id' in CLS.columns() \
+	   and not any([query_name.startswith(x) for x in ('q::GridLoader._loadProgressively',)])\
        and query_name not in ('q::add_master_version_to_shot',
                               'q::fetch_many_to_many',
                               'q::fetch_children',
