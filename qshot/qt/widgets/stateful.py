@@ -8,6 +8,7 @@ import qshot
 from qshot.qt import QtCore, QtGui
 import qshot.config as CONFIG
 from qshot.configg.gui import look, SCHEME
+import qshot.config2.gui as guiconfig3
 if SCHEME=='light':
 	import qshot.configg.colors.light_stylesheet as stylesheet
 else:
@@ -111,7 +112,7 @@ if 1:#not QtGui.qt5:
 				palette.setBrush(QtGui.QPalette.Window,
 				                 self._defaultBrush)
 			else:
-				color = color or (180,180,180)
+				color = color or guiconfig3.Colors.miscColors['splitterHandle']
 				palette.setBrush(QtGui.QPalette.Window,
 				                 QtGui.QBrush(QtGui.QColor(*color)))
 			self.setPalette(palette)

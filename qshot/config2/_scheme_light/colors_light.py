@@ -1,4 +1,4 @@
-#from qshot import sdict
+from qshot import odict as _odict
 
 _BASE = 255
 _WINDOW = 255
@@ -14,7 +14,7 @@ _COLORS = {
 
     # Button: The general button background color. This background can be
     # different from Window as some styles require a different background
-    # color for buttons.
+    # color for buttons. Not sure ifthis is in use
     'button': 210,
 
     'text': 22
@@ -55,6 +55,221 @@ for k,v in grid.items():
 		grid[k] = (v,v,v)
 
 
+class Colors(object):
+	_stepColors = {}
+	_stepColorsConfig = _odict()
+	#_stepColorsConfig['editorial'] = {'rgb': (50, 60, 97),  'text': 'dark'}
+	#_stepColorsConfig['layout']    = {'rgb': (39, 56, 80),  'text': 'dark'}
+	#_stepColorsConfig['block']     = {'rgb':(66, 74, 93),   'text': 'dark'}
+	#_stepColorsConfig['anim']      = {'rgb':(61, 89, 170),  'text': 'dark'}
+##	_stepColorsConfig['editorial'] = {'rgb': (65, 63, 84),  'text': 'dark'}
+##	_stepColorsConfig['layout']    = {'rgb': (87, 78, 142),  'text': 'dark'}
+##	_stepColorsConfig['block']     = {'rgb':(64, 71, 175),   'text': 'dark'}
+##	_stepColorsConfig['anim']      = {'rgb':(55, 99, 156),  'text': 'dark'}
+##
+##	_stepColorsConfig['cache_anim']= {'rgb': (92, 89, 100),  'text': 'light'}
+##	_stepColorsConfig['water']     = {'rgb': (104, 98, 100), 'text': 'dark'}
+##
+##	_stepColorsConfig['light']     = {'rgb': (110, 87, 84), 'text': 'dark'}
+##	_stepColorsConfig['render']    = {'rgb': (100, 85, 58), 'text': 'light'}
+##	_stepColorsConfig['comp']      = {'rgb': (113, 108, 76),'text': 'dark'}
+##	_stepColorsConfig['vfx']       = {'rgb': (100, 79, 57), 'text': 'dark'}
+
+	# much darker, muted
+	"""
+	_stepColorsConfig['editorial'] = {'rgb': (65, 63, 84),  'text': 'dark'}
+	_stepColorsConfig['layout']    = {'rgb': (60, 59, 71),  'text': 'dark'}
+	_stepColorsConfig['block']     = {'rgb':(59, 59, 81),   'text': 'dark'}
+	_stepColorsConfig['anim']      = {'rgb':(58, 62, 81),  'text': 'dark'}
+
+	_stepColorsConfig['cache_anim']= {'rgb': (61, 59, 59),  'text': 'light'}
+	_stepColorsConfig['water']     = {'rgb': (57, 56, 58), 'text': 'dark'}
+
+	_stepColorsConfig['vfx']       = {'rgb': (72, 63, 72), 'text': 'dark'}
+	_stepColorsConfig['light']     = {'rgb': (71, 68, 56), 'text': 'dark'}
+	_stepColorsConfig['render']    = {'rgb': (73, 62, 56), 'text': 'light'}
+	_stepColorsConfig['comp']      = {'rgb': (68, 54, 53),'text': 'dark'}
+	"""
+	# slightly more saturated
+	_stepColorsConfig['editorial']       = {'rgb': (255, 0, 0)}
+	_stepColorsConfig['layout']       = {'rgb': (194, 184, 222)}
+	_stepColorsConfig['block']       = {'rgb': (208, 215, 255)}
+	_stepColorsConfig['anim']       = {'rgb': (170, 223, 255)}
+	_stepColorsConfig['cache_anim']       = {'rgb': (175, 216, 208)}
+	_stepColorsConfig['water']       = {'rgb': (201, 230, 188)}
+	_stepColorsConfig['vfx']       = {'rgb': (135, 228, 213)}
+	_stepColorsConfig['light']       = {'rgb': (255, 215, 229)}
+	_stepColorsConfig['render']       = {'rgb': (255, 219, 193)}
+	_stepColorsConfig['comp']       = {'rgb': (255, 244, 176)}
+	_stepColorsConfig['default']       = {'rgb': (170, 223, 255)}
+
+	_stepColorsConfig['default']   = _stepColorsConfig['editorial']
+
+	##for k, v in self._colors._stepColorsConfig.items():
+	##	print "_stepColorsConfig['%s']       = {'rgb': %s}" % (k,v['rgb'])
+
+	miscColors = {'splitterHandle': (220,220,220)}
+
+	@classmethod
+	def stepColors(self, refresh=False):
+		if not self._stepColors or refresh:
+			from qshot.qt.color import Color2
+			self._stepColors = self._stepColorsConfig.copy()
+
+			for k, data in self._stepColors.items():
+				c = Color2(data['rgb']).hsvChange(0, 10, 10)
+				data.update({'code':  k,
+					         'color': c,
+					         'colorDarker':        c.hsvChange(0, 0, -5),
+					         #'colorBrighter':      c.hsvChange(0, 0, 5),
+				             'colorHover':         c.hsvChange(0, 10, 10),
+					         'colorSelected':      c.hsvChange(0, 20, 20),
+					         'colorSelectedDark':  c.hsvChange(0, 20, 15),
+					         #'colorSelectedHoverDark': c.hsvChange(0, 30, 15),
+					         #'colorSelectedHover': c.hsvChange(0, 30, 25),
+					         'qbrush':   c.qbrush})
+				data['colorSelectedHover']     =  data['colorSelected'].hsvChange(0, 10, 10)
+				data['colorSelectedHoverDark'] =  data['colorSelectedDark'].hsvChange(0, 10, 10)
+				for k in ('colorDarker',  'colorHover',
+				          'colorSelected', 'colorSelectedHover',
+				          'colorSelectedDark', 'colorSelectedHoverDark'):
+					data[k.replace('color','qbrush')] = data[k].qbrush
+		return self._stepColors
+
+def showColorConfigGui(parent=None):
+	import qshot.qt.projexui
+	import projexui.widgets.xtreewidget.xtreewidget as xtree
+
+	class QgridColorDelegate(xtree.XTreeWidgetDelegate):
+		def __init__(self, parent):
+			super(QgridColorDelegate, self).__init__(parent)
+			self._white = QtGui.QBrush(QtGui.QColor('white'))
+			self._grey = QtGui.QBrush(QtGui.QColor('grey'))
+			self._colors = Colors.stepColors()
+
+		def paint(self, painter, opt, index):
+			super(QgridColorDelegate, self).paint(painter, opt, index)
+
+			tree = self.parent()
+			item = tree.itemFromIndex(index)
+			index.data(QtCore.Qt.CheckStateRole)
+			rect = opt.rect
+			x,y,w,h = (opt.rect.x(), opt.rect.y(),
+			           opt.rect.width(), opt.rect.height())
+			if index.column() in (0,1):# and tree.selectionModel().isSelected(index):
+				step = index.data(QtCore.Qt.DisplayRole)
+				bg = self._colors[step]['qbrush']
+
+				backgroundRect = QtCore.QRect(x,y,w,h)
+				self.drawBackground(painter, opt, backgroundRect, bg)
+
+				if index.column()==0:
+					fg = self._white
+				else:
+					fg = self._grey
+				painter.setBrush(QtCore.Qt.NoBrush)
+				painter.setPen(fg.color())
+				displayRect = QtCore.QRect(x+3,y,w,h)
+				self.drawDisplay(painter, opt, displayRect, step)
+
+	class QgridColorList(xtree.XTreeWidget):
+
+		def __init__(self, parent, colors):
+			super(QgridColorList, self).__init__(parent, delegateClass=QgridColorDelegate)
+			self._showHighlights = False
+			#self.setMouseTracking(False)
+			self._columns = ['color',
+			                 'color2',
+			                 'textColor',
+			                 'on white',
+			                 'rgb',
+			                 'lightness']
+			self._columnNumbers = colNums = \
+			    dict((k,i) for i,k in enumerate(self._columns))
+
+			widget = self
+			widget.setColumnCount(5)
+			widget.setColumnWidth(0, 120)
+			widget.setColumnWidth(1, 120)
+			widget.setHeaderLabels(self._columns)
+			self._colors = colors
+
+			for name, data in colors.items():
+				color = data['color']
+				lightness = color.qcolor.toHsl().lightness()
+
+				item = QtGui.QTreeWidgetItem(widget)
+				for k in ('color','color2'):
+					item.setBackgroundColor(colNums[k], color.qcolor)
+				if lightness < 180:
+					item.setForeground(colNums['color'], QtGui.QColor('white'))
+				else:
+					item.setForeground(colNums['color'], QtGui.QColor('white'))
+				item.setForeground(colNums['color2'], QtGui.QColor('grey'))
+
+				item.setForeground(colNums['textColor'], color.qcolor)
+
+				item.setForeground(colNums['on white'], color.qcolor)
+				item.setBackgroundColor(colNums['on white'], QtGui.QColor('white'))
+
+				#item.setForeground(colNums['textColor'], Color2(c).qcolor)
+				#item.setForeground(3, Color2(c).qcolor)
+				#item.setBackgroundColor(colNums['on white'], QtGui.QColor('white'))
+
+	##			if lightness > 180:
+				#item.setData(0, Qt.DisplayRole, k)
+				item.setData(colNums['color'], Qt.DisplayRole, name)
+				item.setData(colNums['color2'], Qt.DisplayRole, name)
+				item.setData(colNums['textColor'], Qt.DisplayRole, name)
+				item.setData(colNums['on white'], Qt.DisplayRole, name)
+				item.setData(colNums['rgb'], Qt.DisplayRole, '{0}, {1}, {2}'.format(*color.rgb))
+				item.setData(colNums['lightness'], Qt.DisplayRole, str(lightness))
+				item.setFlags( Qt.ItemIsEditable|Qt.ItemIsSelectable|Qt.ItemIsEnabled)
+
+##		def edit(self, index, trigger, event):
+##			return
+##
+		def isColumnEditingEnabled(self, column):
+			return self._columns[column] == 'rgb'
+
+		def mouseDoubleClickEvent(self, event):
+			item = self.itemAt(event.pos())
+			col  = self.columnAt(event.pos().x())
+			if not self._columns[col] == 'rgb':
+				step = item.data(0,0)
+				color = self._colors[step]
+				#newColor = QtGui.QColorDialog.getColor()
+				stepColor = QtGui.QColor(*color['rgb']).rgba()
+				newColor = QtGui.QColorDialog().getColor(QtGui.QColor(*color['rgb']), self)
+				newColor = newColor.red(),newColor.green(),newColor.blue()
+				if newColor != (0, 0, 0):
+					Colors._stepColorsConfig[step]['rgb'] = newColor
+				Colors.stepColors(refresh=True)
+				QtGui.QApplication.processEvents()
+			#self.colorDialog.setCustomColor(0, stepColor)
+			return super(QgridColorList, self).mouseDoubleClickEvent(event)
+
+
+
+	dialog = QtGui.QDialog(parent)
+
+	colors = Colors.stepColors()
+	widget = QgridColorList(dialog, colors)
+	lay = QtGui.QVBoxLayout(dialog)
+	lay.addWidget(widget)
+	dialog.setLayout(lay)
+
+	dialog.resize(700,250)
+	if not parent:
+		from qshot.qt.darkscheme import applyScheme
+		applyScheme(dialog)
+	dialog.show()
+	return dialog
+
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+	dlg = showColorConfigGui()
+	app.exec_()
 task_status = dict(
     wtg  = (30,30,30),
     ip   = (25, 103, 33),

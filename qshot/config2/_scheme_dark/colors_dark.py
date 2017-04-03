@@ -11,8 +11,17 @@ if _qshot.EXECUTABLE=='rv':
 
 # used by grid, not by gui
 _COLORS = {
+    # Base (QPalette.Window): Used mostly as the background color for text
+    # entry widgets, but can also be used for other painting - such as the
+    # background of combobox drop down lists and toolbar handles.
     'base': _BASE,
     'window': _WINDOW,
+
+
+    # Button: The general button background color. This background can be
+    # different from Window as some styles require a different background
+    # color for buttons. Not sure ifthis is in use
+    'button': 210,
     'text': 220
 }
 
@@ -73,7 +82,8 @@ class Colors(object):
 ##	_stepColorsConfig['comp']      = {'rgb': (113, 108, 76),'text': 'dark'}
 ##	_stepColorsConfig['vfx']       = {'rgb': (100, 79, 57), 'text': 'dark'}
 
-	# much darker
+	# much darker, muted
+	"""
 	_stepColorsConfig['editorial'] = {'rgb': (65, 63, 84),  'text': 'dark'}
 	_stepColorsConfig['layout']    = {'rgb': (60, 59, 71),  'text': 'dark'}
 	_stepColorsConfig['block']     = {'rgb':(59, 59, 81),   'text': 'dark'}
@@ -86,8 +96,27 @@ class Colors(object):
 	_stepColorsConfig['light']     = {'rgb': (71, 68, 56), 'text': 'dark'}
 	_stepColorsConfig['render']    = {'rgb': (73, 62, 56), 'text': 'light'}
 	_stepColorsConfig['comp']      = {'rgb': (68, 54, 53),'text': 'dark'}
+	"""
+	# slightly more saturated
+	_stepColorsConfig['editorial'] = {'rgb': (61, 60, 76),  'text': 'dark'}
+	_stepColorsConfig['layout']    = {'rgb': (87, 78, 141), 'text': 'dark'}
+	_stepColorsConfig['block']     = {'rgb':(54, 99, 156),  'text': 'dark'}
+	_stepColorsConfig['anim']      = {'rgb':(64, 71, 175),  'text': 'dark'}
+
+	_stepColorsConfig['cache_anim']= {'rgb': (92, 106, 81), 'text': 'light'}
+	_stepColorsConfig['water']     = {'rgb': (92, 106, 81),  'text': 'dark'}
+
+	_stepColorsConfig['vfx']       = {'rgb': (79, 104, 84), 'text': 'dark'}
+	_stepColorsConfig['light']     = {'rgb': (108, 72, 92), 'text': 'dark'}
+	_stepColorsConfig['render']    = {'rgb': (111, 71, 72), 'text': 'light'}
+	_stepColorsConfig['comp']      = {'rgb': (108, 86, 66),'text': 'dark'}
 
 	_stepColorsConfig['default']   = _stepColorsConfig['anim']
+
+	##for k, v in self._colors._stepColorsConfig.items():
+	##	print "_stepColorsConfig['%s']       = {'rgb': %s}" % (k,v['rgb'])
+
+	miscColors = {'splitterHandle': (180,180,180)}
 
 	@classmethod
 	def stepColors(self, refresh=False):
@@ -230,7 +259,7 @@ def showColorConfigGui(parent=None):
 
 
 
-	dialog = QtGui.QDialog()
+	dialog = QtGui.QDialog(parent)
 
 	colors = Colors.stepColors()
 	widget = QgridColorList(dialog, colors)

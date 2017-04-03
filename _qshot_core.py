@@ -34,6 +34,9 @@ MAYA = 'maya' in _executable
 del(_executable)
 
 # ------------------------------------------------------------------------------
+# Core gui configs
+SCHEME = 'dark'
+# ------------------------------------------------------------------------------
 
 _version_txt = os.path.dirname(__file__) + '/version.txt'
 if not os.path.exists(_version_txt):
@@ -396,13 +399,16 @@ class Application(object):
 		import qshot.configg.gui
 		if qshot.configg.gui.SCHEME == 'light':
 			import qshot.configg.colors.light
-			stylesheet = qshot.configg.colors.light.default_stylesheet()
-			self.window.setStyleSheet(stylesheet)
+			plastique = False
+			#stylesheet = qshot.configg.colors.light.default_stylesheet()
+			#self.window.setStyleSheet(stylesheet)
+			import qshot.qt.darkscheme as darkscheme
+			darkscheme.applyScheme(self.window, style=None)
 		else:
 			import qshot
 			#if not qshot.SCHEME=='light':
 			import qshot.qt.darkscheme as darkscheme
-			darkscheme.applyScheme(self.window)
+			darkscheme.applyScheme(self.window, style=None)
 		if plastique:
 			self.qapplication().setStyle('Plastique')
 

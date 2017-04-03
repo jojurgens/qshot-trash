@@ -48,7 +48,7 @@ DARKEST = qshot.SCHEME=='darkest'
 ##
 ##_COLORS['text'] = 220
 
-from qshot.config2._scheme_dark.colors_dark import _BASE, _WINDOW, _COLORS
+from qshot.config2.gui import _BASE, _WINDOW, _COLORS
 _NOISY = False
 
 a,b,c = 220,180,240

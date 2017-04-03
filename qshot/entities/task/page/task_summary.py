@@ -39,7 +39,7 @@ import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 from qshot.qt.color import Color2
-import qshot.config2._scheme_dark.colors_dark as scheme
+import qshot.config2.gui as guiconfig3
 
 import qshot.config_tasks as config_tasks
 import qshot.lib.timedate as timedate
@@ -360,7 +360,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		self._overduePen = QtGui.QPen(QtGui.QColor(250,70,70))
 
 	def __init__(self, *args, **kwargs):
-		self._colors = scheme.Colors
+		self._colors = guiconfig3.Colors
 		self._colors.stepColors()
 
 		super(TaskSummaryDelegate, self).__init__(*args, **kwargs)
@@ -372,6 +372,17 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		self._daysRemainingPen = QtGui.QPen(QtGui.QColor(150,150,150))
 		self._overduePen = QtGui.QPen(QtGui.QColor(150,150,150))
 		self._darkGreenPen = QtGui.QPen(QtGui.QColor('darkgreen'))
+
+		if guiconfig3.SCHEME=='light':
+			self._grey = QtGui.QColor(80,80,80)
+			self._textColor = QtGui.QColor(20,20,20)
+			self._remainingTextColor = QtGui.QColor(80,80,80)
+			self._overdueTextColor = QtGui.QColor(250,70,70)
+
+			self._daysRemainingPen = QtGui.QPen(QtGui.QColor(80,80,80))
+			self._overduePen = QtGui.QPen(QtGui.QColor(80,80,80))
+			self._darkGreenPen = QtGui.QPen(QtGui.QColor('darkgreen'))
+
 
 ##		if self._stepColorTest:
 ##			self._textColor = QtGui.QColor(22,22,22)
@@ -918,6 +929,11 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 		#COLORS = self._colors.stepColors(refresh=True)
 		COLORS = self._colors._stepColors
+		if not COLORS:
+			# The _stepColors dict on the Colors class may have been emptied,
+			# for example by code reload
+			COLORS = self._colors.stepColors(refresh=True)
+
 		if columnConfig.step in COLORS and self._stepColorTest:
 			COLORS = COLORS[columnConfig.step]
 		else:

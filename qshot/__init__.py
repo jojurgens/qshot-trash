@@ -62,7 +62,6 @@ QLOAD_SHOTS = False
 QGRID_ENTITY = True
 #SIGCMD_FROM_VIEW = True # 2015-11-28
 #COMMAND_HISTORY = []
-SCHEME = 'darkest'
 _API_ORGANIZE = False
 import os as _os
 import sys as _sys
@@ -77,7 +76,6 @@ from qshot.startup import (LoggedInUser, get_environment,
                            _SESSION, ROOT, ROOT_PACKAGE, ROOT_EXTERNAL,
                            NO_SPLASHSCREEN, DEV, BETA, ALPHA, LOCATION,
                            setup_ipython)
-#rootdir = ROOT
 _startup.startup()
 del(_startup)
 
@@ -90,12 +88,12 @@ import qconfig
 # Set the default Qt version. This will be switched automatically to PySide
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone
 # Python, change this here
-from _qshot_core import QT_VERSION, connect_to_app
+from _qshot_core import QT_VERSION, connect_to_app, SCHEME
 _PYSIDE_CRASH = QT_VERSION == 'PySide'
 ##if _PYSIDE_CRASH:
 ##	# https://riverbankcomputing.com/pipermail/pyqt/2011-August/030378.html
 ##	import gc
-##	gc.disable() # oh maaaaan
+##	gc.disable()
 
 
 if len(_sys.argv) > 1 and _sys.argv[1] == 'log':
@@ -106,7 +104,7 @@ if LOG_TO_FILE:
 	print 'Enable LOG_TO_FILE'
 # ==============================================================================
 
-# enable beta features
+# Enable beta features - deprecated, I think
 BETA_26 = {
     'note_email':    False,
     'filestructure':  USERNAME in ('jo','joju','raymond','frode'),

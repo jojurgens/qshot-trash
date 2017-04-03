@@ -552,8 +552,9 @@ class DebugMenu(QtGui.QMenu):
 
 
 	def showPaletteEditor(self, *x):
-		import qshot.config2._scheme_dark.colors_dark as scheme
-		dlg = scheme.showColorConfigGui(self)
+		import qshot.config2.gui as guiconfig3
+		self.colorConfigGui = guiconfig3.showColorConfigGui(self)
+		self.colorConfigGui
 
 
 	def objBrowser(self):
