@@ -395,7 +395,6 @@ class DebugMenu(QtGui.QMenu):
 		submenu.setTearOffEnabled(True)
 		self.DARKERSTYLE = True
 
-
 		qth.makeAction(submenu, 'Run Database Maintenance',
 		               lambda *x: parent.signal_command.emit('run_database_maintenance',
 		                                                     {'caller': 'shot toolbar'}),
@@ -441,7 +440,7 @@ class DebugMenu(QtGui.QMenu):
 
 		self.addSeparator()
 
-		self.shitACtion = qth.makeAction(self, 'Shitbang',
+		self.shitACtion = qth.makeAction(self, 'Show Timing Info',
 		                            lambda *x: self.showTimingInfo())
 
 		self.shitACtion = qth.makeAction(self, 'app.windows()',
@@ -449,8 +448,6 @@ class DebugMenu(QtGui.QMenu):
 
 		self.shitACtion = qth.makeAction(self, 'app.orphans()',
 		                            lambda *x: self.mainWindow().APP.orphans())
-
-
 
 		submenu.addSeparator()
 
@@ -515,6 +512,9 @@ class DebugMenu(QtGui.QMenu):
 		qth.makeAction(submenu, 'Set Gui Colors',
 		               self.showPaletteEditor)
 
+		qth.makeAction(submenu, 'Set Task Colors',
+		               self.showPaletteEditor)
+
 	def createDatabaseError(self):
 		from qshot.sql.model import Shot
 		shot = Shot(code=[1,2,3])
@@ -552,10 +552,8 @@ class DebugMenu(QtGui.QMenu):
 
 
 	def showPaletteEditor(self, *x):
-		import qshot.qt.darkscheme as scheme
-		window = self.parent().parent()
-		dlg = scheme.EditScheme(window)
-		dlg.show()
+		import qshot.config2._scheme_dark.colors_dark as scheme
+		dlg = scheme.showColorConfigGui(self)
 
 
 	def objBrowser(self):

@@ -96,7 +96,7 @@ class Colors(object):
 			self._stepColors = self._stepColorsConfig.copy()
 
 			for k, data in self._stepColors.items():
-				c = Color2(data['rgb'])
+				c = Color2(data['rgb']).hsvChange(0, 10, 10)
 				data.update({'code':  k,
 					         'color': c,
 					         'colorDarker':        c.hsvChange(0, 0, -5),
@@ -115,7 +115,7 @@ class Colors(object):
 					data[k.replace('color','qbrush')] = data[k].qbrush
 		return self._stepColors
 
-def showColorConfigGui():
+def showColorConfigGui(parent=None):
 	import qshot.qt.projexui
 	import projexui.widgets.xtreewidget.xtreewidget as xtree
 
@@ -224,6 +224,7 @@ def showColorConfigGui():
 				if newColor != (0, 0, 0):
 					Colors._stepColorsConfig[step]['rgb'] = newColor
 				Colors.stepColors(refresh=True)
+				QtGui.QApplication.processEvents()
 			#self.colorDialog.setCustomColor(0, stepColor)
 			return super(QgridColorList, self).mouseDoubleClickEvent(event)
 
@@ -238,14 +239,14 @@ def showColorConfigGui():
 	dialog.setLayout(lay)
 
 	dialog.resize(700,250)
-	applyScheme(dialog)
+	if not parent:
+		from qshot.qt.darkscheme import applyScheme
+		applyScheme(dialog)
 	dialog.show()
 	return dialog
 
 if __name__=='__main__':
-	from qshot.qt.darkscheme import applyScheme
 	app = QtGui.QApplication([])
-
 	dlg = showColorConfigGui()
 	app.exec_()
 
