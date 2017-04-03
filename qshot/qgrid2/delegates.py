@@ -502,7 +502,7 @@ class ProgressBarDelegate(BaseDelegate):
 		self.paintText2019(painter, option, index, colConfigX, rowDataX, cellDataX,
 		                   fontColor, horizontalAlign=Qt.AlignHCenter)
 
-		self.drawGrid(painter, option, index)
+		self.drawGrid(painter, option, index, colConfigX)
 
 	def _getBarColor(self, status):
 		if status in ('wtg','rdy','hld','omt','NONE',None,'','-1'):

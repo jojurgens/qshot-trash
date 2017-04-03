@@ -260,7 +260,7 @@ class ImageDelegate(qgrid_delegates.BaseDelegate):
 				   self._delegatesSharedConfig['thumbnailWidth'],
 				   self._delegatesSharedConfig['rowHeight'], pth)
 
-		self.drawGrid(painter, option, index)
+		self.drawGrid(painter, option, index, cell._columnConfig)
 
 ##		QPaintDevice: Cannot destroy paint device that is being painted
 ##		Process terminated with an exit code of -1073741819
@@ -375,7 +375,7 @@ class IconTextDelegate(qgrid_delegates.BaseDelegate):
 								 Qt.AlignLeft | Qt.AlignTop,
 								 value)
 		painter.restore()
-		self.drawGrid(painter, option, index)
+		self.drawGrid(painter, option, index, colConfigX)
 
 
 
@@ -451,7 +451,7 @@ class ProjectDelegate(qgrid_delegates.BaseDelegate):
 						     Qt.AlignLeft | Qt.AlignTop,
 						     cell['value_display'])
 		painter.restore()
-		self.drawGrid(painter, option, index)
+		self.drawGrid(painter, option, index, cell._columnConfig)
 
 
 class CurrentStepDelegate(qgrid_delegates.BaseDelegate):

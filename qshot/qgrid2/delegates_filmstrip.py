@@ -343,7 +343,7 @@ class FilmStripDelegate(_FilmStripMixin):
 		# draw image etc
 		#self._paintFilmStrip(painter, option, index)
 		_paintFilmStrip(self, painter, option, index)
-		self.drawGrid(painter, option, index,
+		self.drawGrid(painter, option, index, colConfig,
 		              drawTopGridLine=False, drawBottomLine=True)
 
 
@@ -1147,7 +1147,7 @@ if 1:
 		painter.restore()
 
 		if index:
-			self.drawGrid(painter, option, index)
+			self.drawGrid(painter, option, index, colConfig)
 
 ##		if ___t:
 ##			TIMING['C'] += ttime() - _times['tm_c']
@@ -1614,7 +1614,7 @@ if 1:
 				   self._delegatesSharedConfig['thumbnailWidth'],
 				   self._delegatesSharedConfig['rowHeight'], pth)
 
-		self.drawGrid(painter, option, index)
+		self.drawGrid(painter, option, index, cell._columnConfig)
 
 ##		QPaintDevice: Cannot destroy paint device that is being painted
 ##		Process terminated with an exit code of -1073741819

@@ -212,24 +212,27 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			return self._cachedColors
 
 
-	def drawGrid(self, painter, option, index, drawTopGridLine=False, drawBottomLine=False):
+	def drawGrid(self, painter, option, index, colConfigX=None,
+	             drawTopGridLine=False, drawBottomLine=False):
 		""" draw grid lines for this item """
 		if not DELEGATE_DRAW_GRID:
 			return
-		if not self._parent.CONTROLLER.grouping():
-			return
+		#if not self._parent.CONTROLLER.grouping():
+		#	return
+		if 'Column' not in str(colConfigX):
+			raise RuntimeError('colConfigX')
 		if DISABLE_SHIT or QtGui.qt5 or not self.delegateConfig['showGridLines']:
 			return
 		if TIMING:
 			tm = time.time()
 
 		painter.setBrush(Qt.NoBrush)
+		##if getattr(colConfigX, 'step', None):
+		##	pen = QtGui.QPen(QtGui.QColor(55,55,55))
 
-		pen = QtGui.QPen(self.cachedColors('gridLines').qcolor)
-		pen.setWidthF(0.8)
-		painter.setPen(pen)
-
-		#painter.setPen(self._gridPen)
+		##pen = QtGui.QPen(self.cachedColors('gridLines').qcolor)
+		##pen.setWidthF(0.8)
+		painter.setPen(self._gridPen)
 
 		# draw the lines
 		lines = []
@@ -249,7 +252,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			lines.append(QtCore.QLine(x, rect.y(), x, rect.bottom()))
 
 		# add the bottom line
-		if drawBottomLine:
+		if drawBottomLine:# or getattr(colConfigX, 'step', None):
 			lines.append(QtCore.QLine(x, rect.bottom(), rect.right(), rect.bottom()))
 		if drawTopGridLine:
 			lines.append(QtCore.QLine(x, rect.y(), rect.right(), rect.y()))
