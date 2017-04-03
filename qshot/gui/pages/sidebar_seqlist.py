@@ -7,11 +7,11 @@ import qshot.gui.pages.sidebar as sidebar
 import qshot.gui.pages.sidebar_box2 as sidebar_box2
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
+import qshot.config_tasks as config_tasks
 import qshot.reader2 as qr
 import qshot.gui.widgets as widgets
 from qshot.qt.widgets.splitterWidget import SplitterWidget
 from qshot.qt.widgets.misc import FlatHoverButt
-from qshot.config_tasks import STEPS3
 
 
 class Gui(object):
@@ -173,7 +173,7 @@ class SeqListButtons(QtGui.QWidget):
 		menu = QtGui.QMenu(self)
 		menu.setObjectName(name+'-menu')
 
-		steps = STEPS3.get('Shot', self.config_page['projectname'])
+		steps = config_tasks.STEPS3.get('Shot', self.config_page['projectname'])
 
 		if self.config_page['project']['technique'] == 'Stop Motion':
 			steps = [st for st in steps if st.code in ('xsheet','shoot','cleanup','comp')] # dbconfig
@@ -329,8 +329,9 @@ class SeqListWidget(QtGui.QListWidget):
 
 	def load(self, sequences=None, step='', order_by=''):
 		self._debug('load 1')
-		import qshot.config_tasks as cnf
-		c = cnf.STATUS_COLORS
+		import qshot.config2.gui as guiconfig3 # circular import
+		c = guiconfig3.colors.task_status
+
 		step = step or self.step
 		order_by = order_by or self.order_by
 		sequences = sequences or self.fetchSequences(step, order_by)
@@ -345,11 +346,11 @@ class SeqListWidget(QtGui.QListWidget):
 			item.DATA = seq
 			status = seq.get('status')
 
-			color = cnf.get_status_color(status, self.config_page['projectname'])
+			color = config_tasks.get_status_color(status, self.config_page['projectname'])
 			item.setForeground(QtGui.QColor(*color))
 
 			if c['show_status_icons'] and status:
-				item.setIcon(cnf.STATUSES.get(status).icon.QIcon)
+				item.setIcon(config_tasks.STATUSES.get(status).icon.QIcon)
 
 			self.items.append(item)
 

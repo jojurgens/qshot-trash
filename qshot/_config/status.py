@@ -1,5 +1,5 @@
 __all__ = ['Status', 'Statuses', 'GalleryStatuses', 'get_statuses', 'get_all_statuses',
-           'get_status_color', 'get_status_name_icon_weight', 'STATUS_COLORS',
+           'get_status_color', 'get_status_name_icon_weight',
            'STATUSES', 'STATUS_CODES_NAMES', 'GALLERY_STATUSES',
 		   'STATUS_WAITING', 'STATUS_WORKING', 'STATUS_FINAL', 'STATUS_NOT_FINAL']
 # ------------------------------------------------------------------------------
@@ -14,7 +14,8 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 from qshot.lib.dicts import sdict, odict
 _ = sdict
 import qshot.icons2 as _qicons
-import qshot._config as _config
+# import qshot._config as _config - circular import
+from . import step as cnfstep # circular import
 import qshot.loggers as _loggers
 from qshot.configg.step_status_config import CONFIG, get_step_icon, STATUS_CODES_NAMES
 
@@ -127,7 +128,6 @@ class Status(sdict):
 
 		if 'grey_16' in self.icon:
 			# ugly hack for using steps as statuses - eg Model status on Asset
-			import qshot._config.step as cnfstep
 			step = [x for x in cnfstep.get_steps3('Asset', '') if x.code==code]
 			if not step:
 				step = [x for x in cnfstep.get_steps3('Shot', '') if x.code==code]
@@ -425,11 +425,10 @@ def _map_statuslist(status_list, step='', unique=False):
 
 	return status_list
 
-from qshot.config2.gui import colors
-STATUS_COLORS = colors.task_status
 
 def get_status_color(status, projectname=''):
-	c = colors.task_status
+	import qshot.config2.gui as guiconfig3 # circular import
+	c = guiconfig3.colors.task_status
 	show_apr_as_fin = projectname != 'solan2'
 
 	if status in ('hld','paused'):

@@ -364,15 +364,25 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		self._colors.stepColors()
 
 		super(TaskSummaryDelegate, self).__init__(*args, **kwargs)
-		self._grey = self.cachedColors('grey')
+##		self._grey = self.cachedColors('grey')
+##		self._textColor = self.cachedColors('font_QColor')
+##		self._remainingTextColor = QtGui.QColor(150,150,150)
+##		self._overdueTextColor = QtGui.QColor(250,70,70)
+##
+##		self._daysRemainingPen = QtGui.QPen(QtGui.QColor(150,150,150))
+##		self._overduePen = QtGui.QPen(QtGui.QColor(150,150,150))
+##		self._darkGreenPen = QtGui.QPen(QtGui.QColor('darkgreen'))
+
+		self._grey = QtGui.QColor(180,180,180)
 		self._textColor = self.cachedColors('font_QColor')
-		self._remainingTextColor = QtGui.QColor(150,150,150)
+		self._remainingTextColor = QtGui.QColor(180,180,180)
 		self._overdueTextColor = QtGui.QColor(250,70,70)
 
-		self._daysRemainingPen = QtGui.QPen(QtGui.QColor(150,150,150))
-		self._overduePen = QtGui.QPen(QtGui.QColor(150,150,150))
+		self._daysRemainingPen = QtGui.QPen(QtGui.QColor(180,180,180))
+		self._overduePen = QtGui.QPen(QtGui.QColor(180,180,180))
 		self._darkGreenPen = QtGui.QPen(QtGui.QColor('darkgreen'))
 
+		#if guiconfig3.Colors._stepStyle=='muted'
 		if guiconfig3.SCHEME=='light':
 			self._grey = QtGui.QColor(80,80,80)
 			self._textColor = QtGui.QColor(20,20,20)
