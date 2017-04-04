@@ -96,6 +96,7 @@ class GridInject(object):
 		saved_tasks = dict((t['id'], t) for t in saved_tasks)
 
 		# ----------------------------------------------------------------------
+		import datetime as dt
 		def update_existing_tasks():
 			log_inject = True
 			for e in self.CONTROLLER.sourceData():
@@ -113,24 +114,30 @@ class GridInject(object):
 								t['usernames'] = saved_tasks[t['id']]['usernames']
 							else:
 								t[key] = value
-
 							row = self.data().find_one('id', e['id'])
 							if 'task:'+step in row._cachedAttributes: # id(row.rowGetCell('task:'+step))
-								row._cachedAttributes.pop('task:'+step)
+								old_entry_debug = row._cachedAttributes.pop('task:'+step)
 
+
+
+							# deprecating cell
 							cell = row.rowGetCell('task:'+step)
+							cell.cellInject
+							# temp debug
+							assert id(e) == id(row._rowSourceData) \
+							       == id(cell._rowSourceData) == id(cell._row_sourcedata)
 
-							# deprecating cell:
-							if cell:
-								#raise RuntimeError('this was supposed to be deprecated')
-								if cell.__class__.__name__ == 'PlaceHolderCell': # fastgrid
-									raise TypeError('PlaceHolderCell')
-
-								# Inject the updated task into grid, and highlight if
-								# more than one is being updated
-								cell.cellInject(t, self.model(),
-									            highlight=len(saved_tasks)>1,
-									            log_inject=log_inject)
+##							# deprecating cell:
+##							if cell:
+##								#raise RuntimeError('this was supposed to be deprecated')
+##								if cell.__class__.__name__ == 'PlaceHolderCell': # fastgrid
+##									raise TypeError('PlaceHolderCell')
+##
+##								# Inject the updated task into grid, and highlight if
+##								# more than one is being updated
+##								cell.cellInject(t, self.model(),
+##									            highlight=len(saved_tasks)>1,
+##									            log_inject=log_inject)
 							del(saved_tasks[t['id']])
 							log_inject = False
 
@@ -159,32 +166,35 @@ class GridInject(object):
 					#if '_tasks' in parent:
 					parent_tasks = dict((t['id'],t) for t in parent.get('_tasks',[]))
 					for t in tasks:
-						parent_tasks[t['id']] = t
-						parent['_tasks'] = parent_tasks
+						#parent_tasks[t['id']] = t
+						#parent['_tasks'] = parent_tasks
 						#else:
-						parent['_tasks'] = tasks
+						#parent['_tasks'] = tasks
 						row = self.data().find_one('id', parent['id'])
-						cell = row.rowGetCell('task:'+step, eager=True)
-						cell.cellInject(t, self.model(),
-							            highlight=len(saved_tasks)>1,
-							            log_inject=log_inject)
-						log_inject = False
-##						#parent_tasks = dict((t['id'],t) for t in parent['_tasks'])
-##						#pare
-
-##			for t in saved_tasks.values():
-##				primary_key = t['link_type'].lower()+'_id'
-##				entity = [e for e in self.ENTITY_LIST2 if e['id'] == t[primary_key]]
-##				if entity:
-##					entity[0]['tasks'].append(t)
-##					row = self.data().find_one('id', entity[0]['id'])
+						assert id(row._rowSourceData) == id(entities_by_id[parent_id])
+						if 'task:'+step in row._cachedAttributes: # id(row.rowGetCell('task:'+step))
+							row._cachedAttributes.pop('task:'+step)
+##						cell = row.rowGetCell('task:'+step, eager=True)
+##						cell.cellInject(t, self.model(),
+##							            highlight=len(saved_tasks)>1,
+##							            log_inject=log_inject)
+##						log_inject = False
+####						#parent_tasks = dict((t['id'],t) for t in parent['_tasks'])
+####						#pare
 ##
-##					# Get cells eagerly - which shouldnt be necessary, but
-##					# too much hassle otherwise
-##					cell = row.rowGetCell('task:'+step, eager=True)
-##					cell.cellInject(t, self.model(), highlight=highlight,
-##					                log_inject=log_inject)
-##					log_inject = False
+####			for t in saved_tasks.values():
+####				primary_key = t['link_type'].lower()+'_id'
+####				entity = [e for e in self.ENTITY_LIST2 if e['id'] == t[primary_key]]
+####				if entity:
+####					entity[0]['tasks'].append(t)
+####					row = self.data().find_one('id', entity[0]['id'])
+####
+####					# Get cells eagerly - which shouldnt be necessary, but
+####					# too much hassle otherwise
+####					cell = row.rowGetCell('task:'+step, eager=True)
+####					cell.cellInject(t, self.model(), highlight=highlight,
+####					                log_inject=log_inject)
+####					log_inject = False
 
 		update_existing_tasks()
 		inject_new_tasks()
