@@ -1,10 +1,11 @@
-3.0-beta22
-3.0-beta22
+3.0-beta23
+3.0-beta23
 doc:3.0-beta17x
 released:2016-11-07
 
 ==================================================
 
+3.0-beta23 - April 4, publish to Jonas, Arnfinn
 
 2.6.5
 ========
