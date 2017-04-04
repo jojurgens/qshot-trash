@@ -1,8 +1,9 @@
 import os
 notebook_path = ''
 notebook_paths = [r"C:\Python27\Miniconda2\Scripts\jupyter-notebook.exe",
-                 r"C:\Miniconda2\Scripts\jupyter-notebook.exe",
-                 r"C:\Python27x64\Scripts\jupyter-notebook.exe"]
+                  r"C:\Miniconda2\Scripts\jupyter-notebook.exe",
+                  r"C:\Python27x64\Scripts\jupyter-notebook.exe",
+                  r"C:\Python27\Scripts\jupyter-notebook.exe"]
 for p in notebook_paths:
 	if os.path.exists(p):
 		notebook_path = p
