@@ -211,7 +211,7 @@ def get_rollbar():
 def __CONSTANTS(): pass
 
 WARNINGS   = {'api': False}
-EXCEPTIONS = {'api': True}
+EXCEPTIONS = {'api': False}
 PRINTING   = {'disabled': True,
               'build_main_gui': False,
               'create_filmstrip': False,

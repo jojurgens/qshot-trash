@@ -115,7 +115,7 @@ class QuerySet(object):
 				elif '>!>' in f[0]:
 					raise ArgumentError('>!>')
 					#joins.append(fancyfilters.pop(i))
-			if not os.getenv('RUNNING_UNITTEST'):
+			if not os.getenv('RUNNING_UNITTEST') and qshot.EXCEPTIONS['api']:
 				raise RuntimeError('conditions')
 			conditions = {
 			    'operator': 'and',

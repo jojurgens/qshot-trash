@@ -4,7 +4,7 @@ import qshot
 import qshot.configg.gui as CONFIG2
 from _base import QueryRefactorError
 
-PRINT = True
+PRINT = False
 RAISE_DEBUG_HACK = True
 
 def RAISE_DEBUG(x):
@@ -147,7 +147,8 @@ def validate_project_argument(project, entity_type, query_name, CLS):
                               'q::reader2.load_takes',
                               'q::reader2.load_takes>versions',
                               ):
-		raise RuntimeError('project is None')
+		if qshot.EXCEPTIONS['api']:
+			raise RuntimeError('project is None')
 		##if 'qshot-dev' in __file__:
 		##	raise qshot.QueryRefactorError('project is None')
 		##else:
