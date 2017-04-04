@@ -150,151 +150,151 @@ def show_dates(status, start_date, due_date):
 		return 1
 
 
-class __TaskSummaryCell(object):
-	def setCellData(self):
-		if _TIMING:
-			tm = time.time()
-		if '_tasks' not in self._rowSourceData\
-		   or not self._rowSourceData['_tasks']:
-			for k in ('value_display', 'value_edit', 'value_sort'):
-				if k in self.__dict__:
-					print Exception('TaskSummary.setCellData, you cock')
-			return
-		else:
-			tasks = dict((x['step'],x) for x in self._rowSourceData['_tasks'])
-			task = tasks.get(self._columnConfig.step)
-
-		if not task:
-			self.cockValue = None
-			self.cockValue_display = ''
-			self.value_sort = 'zzzzzz'
-			if _TIMING:
-				self._cellTime = time.time()-tm
-				self.__class__._cellTimeTotal +=  time.time()-tm
-			return
-
-		self.cockValue = task
-		self.cockValue_display = task['code']
-
-		if task['status'] == 'wtg': # dbconfig
-			# This is so stupid and should be configgable
-			if task.get('link_type') == 'Sequence':
-				status_icon = self.getStatusIcon(task['status'])
-				self.pixmap = self.PIXMAP(status_icon)
-			else:
-				self.pixmap = None
-		elif task['status']:
-			status_icon = self.getStatusIcon(task['status'])
-			self.pixmap = self.PIXMAP(status_icon)
-		else:
-			self.pixmap = None
-
-		if _TIMING:
-			tm = time.time()-tm
-			self._cellTime = tm
-			self.__class__._cellTimeTotal +=  tm
-		return self.cockValue
-
-
-	def set_tooltip(self, task):
-		if not task:
-			return ''
-		if _TIMING:
-			import qshot.apps.schedule.task_summary as summary
-			tip = summary.task_summary(task)
-			tip += '<pre>%s</pre>' % pprint.pformat(_TIMING)
-			return tip
-
-
-	def get_tooltip(self):
-		#if 'tooltip' in self.__dict__ and self.tooltip:
-		#	return self.tooltip
-		return self.set_tooltip(self.cockValue)
-
-
-	def get_sort_value(self, what, default=''):
+##class __TaskSummaryCell(object):
+##	def setCellData(self):
 ##		if _TIMING:
 ##			tm = time.time()
-		_DEBUG = {'ID': self._rowSourceData.get('ID'),
-				  'colName': self.colName,
-				  'value': self.value,
-				  'value_display': self.__dict__.get('value_display', '<NOT SET>')}
-		if not self.cockValue:
-			return default
-
-		if what=='assignees':
-			what = 'usernames'
-			print self._rowSourceData['code'], self.cockValue['usernames'], '#03kd'
-			if self.cockValue['usernames']:
-				return self.cockValue['usernames']#[0]['name']
-			return default
-
-		elif what=='status':
-			# 2.6.4
-			status = self.value['status']
-			if status in ('',None,'wtg'):
-				return default
-			else:
-				return '%02d' % config_tasks.STATUSES[status].weight
-			# 3.0
-			#if self.cockValue['status']:
-			#	return '%02d' % config_tasks.STATUSES[self.cockValue['status']].weight
-	#
-			#else:
-			#	return '666' # show last
-		else:
-			raise KeyError('TaskSummaryCell.get_sort_value(%s)' % what)
-
-
-##if REFACTOR2019:
-##	STATUS_ICONS = config_tasks.STATUSES._icons
-##	#PIXMAPS = {}
-##
-##	def __getCellData2019(index):
-##		if _TIMING:
-##			tm = time.time()
-##
-##		item = index.internalPointer()
-##		rowObject = item.rowObject
-##		rowData = rowObject._rowSourceData
-##		colConfig = rowObject.LAZY[index.column()]['columnConfig']
-##		#if '_delegate_task_data' not in rowData:
-##		#	rowData.__dict__['_delegate_task_data']
-##
-##		if '_tasks' not in rowData\
-##		   or not rowData['_tasks']:
-##			return item, colConfig, rowData, None, None
-##		#	for k in ('value_display', 'value_edit', 'value_sort'):
-##		#		if k in self.__dict__:
-##		#			print Exception('TaskSummary.setCellData, you cock')
-##		#	return
-##		#else:
-##		##if '_delegate_task_data' not in rowData:
-##		##	rowData.__dict__['_delegate_task_data']
-##		tasks = dict((x['step'],x) for x in rowData['_tasks'])
-##		task = tasks.get(colConfig.step)
+##		if '_tasks' not in self._rowSourceData\
+##		   or not self._rowSourceData['_tasks']:
+##			for k in ('value_display', 'value_edit', 'value_sort'):
+##				if k in self.__dict__:
+##					print Exception('TaskSummary.setCellData, you cock')
+##			return
+##		else:
+##			tasks = dict((x['step'],x) for x in self._rowSourceData['_tasks'])
+##			task = tasks.get(self._columnConfig.step)
 ##
 ##		if not task:
-##			#if _TIMING:
-##			#	self._cellTime = time.time()-tm
-##			#	self.__class__._cellTimeTotal +=  time.time()-tm
-##			return item, colConfig, rowData, None, None
+##			self.cockValue = None
+##			self.cockValue_display = ''
+##			self.value_sort = 'zzzzzz'
+##			if _TIMING:
+##				self._cellTime = time.time()-tm
+##				self.__class__._cellTimeTotal +=  time.time()-tm
+##			return
 ##
-##		if '_ICON_PIXMAP' not in task:
-##			if task['status'] == 'wtg': # dbconfig
-##				task['_ICON_PIXMAP'] = None
-##			elif task['status']:
-##				status_icon = STATUS_ICONS.get(task['status']).QIcon
-##				task['_ICON_PIXMAP'] = status_icon
+##		self.cockValue = task
+##		self.cockValue_display = task['code']
+##
+##		if task['status'] == 'wtg': # dbconfig
+##			# This is so stupid and should be configgable
+##			if task.get('link_type') == 'Sequence':
+##				status_icon = self.getStatusIcon(task['status'])
+##				self.pixmap = self.PIXMAP(status_icon)
 ##			else:
-##				task['_ICON_PIXMAP'] = None
+##				self.pixmap = None
+##		elif task['status']:
+##			status_icon = self.getStatusIcon(task['status'])
+##			self.pixmap = self.PIXMAP(status_icon)
+##		else:
+##			self.pixmap = None
 ##
-##		##if _TIMING:
-##		##	tm = time.time()-tm
-##		##	self._cellTime = tm
-##		##	self.__class__._cellTimeTotal +=  tm
-##		###return self.cockValue
-##		return item, colConfig, rowData, task, None
+##		if _TIMING:
+##			tm = time.time()-tm
+##			self._cellTime = tm
+##			self.__class__._cellTimeTotal +=  tm
+##		return self.cockValue
+##
+##
+##	def set_tooltip(self, task):
+##		if not task:
+##			return ''
+##		if _TIMING:
+##			import qshot.apps.schedule.task_summary as summary
+##			tip = summary.task_summary(task)
+##			tip += '<pre>%s</pre>' % pprint.pformat(_TIMING)
+##			return tip
+##
+##
+##	def get_tooltip(self):
+##		#if 'tooltip' in self.__dict__ and self.tooltip:
+##		#	return self.tooltip
+##		return self.set_tooltip(self.cockValue)
+##
+##
+##	def get_sort_value(self, what, default=''):
+####		if _TIMING:
+####			tm = time.time()
+##		_DEBUG = {'ID': self._rowSourceData.get('ID'),
+##				  'colName': self.colName,
+##				  'value': self.value,
+##				  'value_display': self.__dict__.get('value_display', '<NOT SET>')}
+##		if not self.cockValue:
+##			return default
+##
+##		if what=='assignees':
+##			what = 'usernames'
+##			print self._rowSourceData['code'], self.cockValue['usernames'], '#03kd'
+##			if self.cockValue['usernames']:
+##				return self.cockValue['usernames']#[0]['name']
+##			return default
+##
+##		elif what=='status':
+##			# 2.6.4
+##			status = self.value['status']
+##			if status in ('',None,'wtg'):
+##				return default
+##			else:
+##				return '%02d' % config_tasks.STATUSES[status].weight
+##			# 3.0
+##			#if self.cockValue['status']:
+##			#	return '%02d' % config_tasks.STATUSES[self.cockValue['status']].weight
+##	#
+##			#else:
+##			#	return '666' # show last
+##		else:
+##			raise KeyError('TaskSummaryCell.get_sort_value(%s)' % what)
+##
+##
+####if REFACTOR2019:
+####	STATUS_ICONS = config_tasks.STATUSES._icons
+####	#PIXMAPS = {}
+####
+####	def __getCellData2019(index):
+####		if _TIMING:
+####			tm = time.time()
+####
+####		item = index.internalPointer()
+####		rowObject = item.rowObject
+####		rowData = rowObject._rowSourceData
+####		colConfig = rowObject.LAZY[index.column()]['columnConfig']
+####		#if '_delegate_task_data' not in rowData:
+####		#	rowData.__dict__['_delegate_task_data']
+####
+####		if '_tasks' not in rowData\
+####		   or not rowData['_tasks']:
+####			return item, colConfig, rowData, None, None
+####		#	for k in ('value_display', 'value_edit', 'value_sort'):
+####		#		if k in self.__dict__:
+####		#			print Exception('TaskSummary.setCellData, you cock')
+####		#	return
+####		#else:
+####		##if '_delegate_task_data' not in rowData:
+####		##	rowData.__dict__['_delegate_task_data']
+####		tasks = dict((x['step'],x) for x in rowData['_tasks'])
+####		task = tasks.get(colConfig.step)
+####
+####		if not task:
+####			#if _TIMING:
+####			#	self._cellTime = time.time()-tm
+####			#	self.__class__._cellTimeTotal +=  time.time()-tm
+####			return item, colConfig, rowData, None, None
+####
+####		if '_ICON_PIXMAP' not in task:
+####			if task['status'] == 'wtg': # dbconfig
+####				task['_ICON_PIXMAP'] = None
+####			elif task['status']:
+####				status_icon = STATUS_ICONS.get(task['status']).QIcon
+####				task['_ICON_PIXMAP'] = status_icon
+####			else:
+####				task['_ICON_PIXMAP'] = None
+####
+####		##if _TIMING:
+####		##	tm = time.time()-tm
+####		##	self._cellTime = tm
+####		##	self.__class__._cellTimeTotal +=  tm
+####		###return self.cockValue
+####		return item, colConfig, rowData, task, None
 
 if 1:
 	def getTooltip2019(self, task):
@@ -1070,7 +1070,9 @@ class TaskSummaryColumn(qgrid_columns.Column):
 			##print 'No Task', rowDataX['code'], colConfigX.step
 			return self._emptyPlaceholder
 
-		if '_ICON_PIXMAP' not in task:
+		if '_ICON_PIXMAP' not in task \
+		   or task['_ICON_STATUS'] != task['status']:
+			task['_ICON_STATUS'] = task['status']
 			if task['status'] == 'wtg': # dbconfig
 				task['_ICON_PIXMAP'] = None
 			elif task['status']:
