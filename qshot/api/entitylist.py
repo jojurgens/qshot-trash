@@ -10,7 +10,7 @@ __all__.append('ENTITY_TYPES')
 import time
 import qshot
 from entitylist_base import EntityList, Entity
-import _all as _api
+import find as _find
 import _base
 import db as _db
 import qshot.entities.version.model as vmodel
@@ -413,7 +413,8 @@ class VersionEntity(Entity):
 			return repr(err)
 
 	def edit_info(self, separator=''):
-		return _api.version.extract_edit_info(self)
+		import version
+		return version.extract_edit_info(self)
 
 	@classmethod
 	def find(cls, *args):
@@ -421,7 +422,7 @@ class VersionEntity(Entity):
 			raise qshot.ArgumentError('id or code, projectname')
 		if len(args) == 1 and isinstance(args[0], basestring):
 			raise qshot.ArgumentError('id or code, projectname')
-		return _api.find_one(cls.entity_type, *args)
+		return _find.find_one(cls.entity_type, *args)
 
 ##	def play(self):
 ##		import qshot.programs.rv.rv as qrv
@@ -478,7 +479,7 @@ class VersionList(EntityList):
 
 		filters = kwargs.pop('filters',[])
 		filters.append([relation_column,'is',ids])
-		other_side = _api.find(link_type, filters, **kwargs)
+		other_side = _find.find(link_type, filters, **kwargs)
 		return other_side
 
 
@@ -531,7 +532,7 @@ class VersionList(EntityList):
 		ids = [x['id'] for x in self._raw]
 		if not ids: # BUG f387: Match against empty list
 			return MovieList(empty=True)
-		movies = _api.find('Movie', version_id=ids).execute()
+		movies = _find.find('Movie', version_id=ids).execute()
 		_base.merge_parents_children(self._raw, 'movie',
 		                                 movies._raw, 'version', 'version_id')
 		for x in self._raw:
@@ -585,7 +586,7 @@ def fetch_linked(entities, *args, **kwargs):
 
 	filters = kwargs.pop('filters',[])
 	filters.append([relation_column,'is',ids])
-	other_side = _api.find(link_type, filters, **kwargs)
+	other_side = _find.find(link_type, filters, **kwargs)
 	return other_side
 
 
@@ -600,7 +601,8 @@ def fetch_shots(entities, *args, **kwargs):
 	only necessary if filters and columns and shit.
 	"""
 	link_type = entities[0]['entity_type'].capitalize() # assert all same
-	table = _api.m.TABLES.get('link_type')
+	import qshot.sql.model as m
+	table = m.TABLES.get('link_type')
 	if not table:
 		raise Exception('Unknown entity type: %s' % link_type)
 
@@ -635,7 +637,8 @@ class TakeEntity(Entity):
 		return self._versions
 
 	def master_version(self):
-		return _api.take.get_master_version(self)
+		import take
+		return take.get_master_version(self)
 ##		master_versions = [x for x in self.versions  if x.master]
 ##		return api.version.sort_by_step(master_versions)[-1]
 
@@ -648,7 +651,7 @@ class TakeList(EntityList):
 		            'Movie': 'file_date'}
 		etyp = self.entity_type.lower()
 		pk = etyp+'_id'
-		entities = _api.find(other_type,
+		entities = _find.find(other_type,
 		                     order_by = order_by[other_type],
 		                     query_name = 'q::TakeList._fetch_one_to_many_2',
 		                     **{pk: [s['id'] for s in self]})
@@ -856,24 +859,24 @@ def _get_class(entity_type, entitylist=True):
 		return entityclass or Entity
 
 if __name__=='__main__':
-	takes = _api.find('Take', projectname='solan2', shotname='q002.0_s006.0')
+	takes = _find.find('Take', projectname='solan2', shotname='q002.0_s006.0')
 	take = takes[0]
 	versions = take.versions
 	assert versions[0].take is take
 
-	version = _api.find_one('Version', id=versions[0].id)
+	version = _find.find_one('Version', id=versions[0].id)
 	assert version is not versions[0]
 	take2 = version.take
 	assert take.id == take2.id
 	assert take is not take2
 
-	takes = _api.find('Take', projectname='solan2', shotname='q002.0_s006.0')
+	takes = _find.find('Take', projectname='solan2', shotname='q002.0_s006.0')
 	takes.versions
 
 
 	takes
 	# SEQ, Seq>tasks
-##	seq = _api.find_one('Sequence', projectname='knutsen', code='q025.0')
+##	seq = _find.find_one('Sequence', projectname='knutsen', code='q025.0')
 ##	pth = seq.path
 ##	tasks =  assets.fetch_tasks()
 ##	assets[1]
@@ -881,7 +884,7 @@ if __name__=='__main__':
 ##		print s['code']
 ##
 	# ASSET, Asset>shots
-	assets = _api.find('Asset', projectname='knutsen',
+	assets = _find.find('Asset', projectname='knutsen',
 	                   type='char')
 	tasks =  assets.fetch_tasks()
 	assets[1]
@@ -890,7 +893,7 @@ if __name__=='__main__':
 	assets
 
 	# SHOT>Shot.tasks
-	shots = _api.find_one('Shot', projectname='knutsen',
+	shots = _find.find_one('Shot', projectname='knutsen',
 	                  code='q002.0_s001.0')# fastgrid
 	shot_tasks =  shots.fetch_tasks()
 	shots[1]
