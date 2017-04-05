@@ -281,7 +281,8 @@ class _CaseSensitivitySucks(unicode):
 
 
 def folder_hierarchy(conditions, flat=True):
-
+	"""Arrange all Gallery itemms in to a dict representig the actual folder
+	hierarchy for the source file location"""
 	files = find(None, fancyfilters=conditions, show_latest_version=False)
 	if flat:
 		by_path = {}
@@ -559,51 +560,58 @@ def __stoopid_path_hackshit(Path, path, start_time, _log):
 	raise OSError('File not found '+orig_path)
 	#return path
 
-
-
-##if __name__=='__main__':
-##	start_time = time.time()
-##	_log(1, str(sys.argv), 1, start_time)
-##
-##	from qshot.sql.model import TABLES
+# stupid man:
+##	try:
+##		(entity_type, projectname, code, imagetype, version,
+##		 framenumber, single_frame, qube_label, path) = sys.argv[1:]
+##	except ValueError:
+##		#elias render q014.2_s017.0 "{'single_frame': '', 'ass_id': 160691, 'projectname': u'elias', 'single_frame_layer': True, 'render_id': 160691, 'version': 'v001', 'shotname': u'q014.2_s017.0', 'gallery': False}"
+##		projectname, step, code, data = sys.argv[1:]
+##		data = eval(data)
+##		entity_type = 'Shot'
+##		imagetype = 'RenderTest'
+##		version = data['version']
 ##	_log(1, 'Import database model', 1, start_time)
-##
-##	"""
-##	('{python} {pyfile} Shot '
-##	               '{projectname} {shotname} RenderTest {version} {framenumber} {single_frame} '
-##		          ' {label} {path}"').format(**locals())
-##	Shot knutsen q016.0_s015.0 RenderTest SviskeBalle 6666 middle
-##	N:/knutsen/footage/q016.0/testrenders/qshot_test_v001/q016.0_s015.0_qshot_test_v001.5328.exr"
-##	"""
-##	(entity_type, projectname, code, imagetype, version,
-##	 framenumber, single_frame, qube_label, path) = sys.argv[1:]
-##
-##	_log(1, 'Import database model', 1, start_time)
-##
-##	table = TABLES[entity_type]
-##	entity = table.find_one(table.projectname==projectname,
-##	                        table.code==code)
-##	_log(1, 'Found database entity: %s' % entity, 1, start_time)
-##
-##	path = __stoopid_path_hackshit(Path, path, start_time, _log)
-##	_log(1, 'Qshot party: %s' % path, 1, start_time)
-##
-##
-##	x = create(entity = entity,
-##	           dropped = path,
-##	           type = imagetype,
-##	           version = version,
-##	           framenumber = framenumber,
-##	           single_frame=single_frame,
-##	           qube_label=qube_label,
-##	           #type = 'RenderTest',
-##	           errors='strict',
-##	           verbosity=3,
-##	           start_time=start_time,
-##	           refresh=True)
-##	_log(1, 'Done', 1, start_time)
-
 
 if __name__=='__main__':
-	hier = folder_hierarchy([['projectname','is','elias']], False)
-	hier
+	# works on rws02,sm06,stasjon54,rws04,stasjon52,smunit04,sm02,rws04
+	start_time = time.time()
+	_log(1, str(sys.argv), 1, start_time)
+
+	from qshot.sql.model import TABLES
+	_log(1, 'Import database model', 1, start_time)
+
+	"""
+	('{python} {pyfile} Shot '
+	               '{projectname} {shotname} RenderTest {version} {framenumber} {single_frame} '
+		          ' {label} {path}"').format(**locals())
+	Shot knutsen q016.0_s015.0 RenderTest SviskeBalle 6666 middle
+	N:/knutsen/footage/q016.0/testrenders/qshot_test_v001/q016.0_s015.0_qshot_test_v001.5328.exr"
+	"""
+	(entity_type, projectname, code, imagetype, version,
+	 framenumber, single_frame, qube_label, path) = sys.argv[1:]
+
+	_log(1, 'Import database model', 1, start_time)
+
+	table = TABLES[entity_type]
+	entity = table.find_one(table.projectname==projectname,
+	                        table.code==code)
+	_log(1, 'Found database entity: %s' % entity, 1, start_time)
+
+	path = __stoopid_path_hackshit(Path, path, start_time, _log)
+	_log(1, 'Qshot party: %s' % path, 1, start_time)
+
+
+	x = create(entity = entity,
+		       dropped = path,
+		       type = imagetype,
+		       version = version,
+	           framenumber = framenumber,
+	           single_frame=single_frame,
+	           qube_label=qube_label,
+	           #type = 'RenderTest',
+	           errors='strict',
+	           verbosity=3,
+	           start_time=start_time,
+	           refresh=True)
+	_log(1, 'Done', 1, start_time)
