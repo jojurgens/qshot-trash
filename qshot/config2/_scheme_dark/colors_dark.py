@@ -84,18 +84,21 @@ class Colors(object):
 
 	_stepStyle = 'muted'
 	if _stepStyle=='muted':
-		_stepColorsConfig['editorial'] = {'rgb': (65, 63, 84),  'text': 'dark'}
-		_stepColorsConfig['layout']    = {'rgb': (60, 59, 71),  'text': 'dark'}
-		_stepColorsConfig['block']     = {'rgb':(59, 59, 81),   'text': 'dark'}
-		_stepColorsConfig['anim']      = {'rgb':(58, 62, 81),  'text': 'dark'}
+		_stepColorsConfig['animatic']  = {'rgb': (52, 60, 60),  'text': 'dark'}
+		_stepColorsConfig['editorial'] = {'rgb': (55, 60, 66),  'text': 'dark'}
+		_stepColorsConfig['layout']    = {'rgb': (65, 61, 86),  'text': 'dark'}
+		_stepColorsConfig['block']     = {'rgb':(73, 73, 100),   'text': 'dark'}
+		_stepColorsConfig['anim']      = {'rgb':(68, 85, 110),  'text': 'dark'}
+		_stepColorsConfig['shoot']     = _stepColorsConfig['anim'].copy()
 
-		_stepColorsConfig['cache_anim']= {'rgb': (71, 66, 66),  'text': 'light'}
-		_stepColorsConfig['water']     = {'rgb': (65, 63, 68), 'text': 'dark'}
+		_stepColorsConfig['cache_anim']= {'rgb': (93, 79, 99),  'text': 'light'}
+		_stepColorsConfig['water']     = {'rgb': (92, 89, 104), 'text': 'dark'}
 
-		_stepColorsConfig['vfx']       = {'rgb': (72, 63, 72), 'text': 'dark'}
-		_stepColorsConfig['light']     = {'rgb': (71, 68, 56), 'text': 'dark'}
-		_stepColorsConfig['render']    = {'rgb': (73, 62, 56), 'text': 'light'}
-		_stepColorsConfig['comp']      = {'rgb': (68, 54, 53),'text': 'dark'}
+		_stepColorsConfig['vfx']       = {'rgb': (63, 96, 92), 'text': 'dark'}
+		_stepColorsConfig['light']     = {'rgb': (72, 104, 77), 'text': 'dark'}
+		_stepColorsConfig['cleanup']    = {'rgb': (107, 108, 75), 'text': 'light'}
+		_stepColorsConfig['render']    = {'rgb': (107, 108, 75), 'text': 'light'}
+		_stepColorsConfig['comp']      = {'rgb': (114, 89, 72),'text': 'dark'}
 	else: # darkSaturated
 		# slightly more saturated
 		_stepColorsConfig['editorial'] = {'rgb': (61, 60, 76),  'text': 'dark'}
@@ -128,6 +131,7 @@ class Colors(object):
 				c = Color2(data['rgb']).hsvChange(0, 10, 10)
 				data.update({'code':  k,
 					         'color': c,
+					         'hsv':   c.hsv,
 					         'colorDarker':        c.hsvChange(0, 0, -5),
 					         #'colorBrighter':      c.hsvChange(0, 0, 5),
 				             'colorHover':         c.hsvChange(0, 10, 10),
@@ -191,14 +195,21 @@ def showColorConfigGui(parent=None):
 			                 'textColor',
 			                 'on white',
 			                 'rgb',
+			                 'h','s','v',
 			                 'lightness']
 			self._columnNumbers = colNums = \
 			    dict((k,i) for i,k in enumerate(self._columns))
 
 			widget = self
-			widget.setColumnCount(5)
+			widget.setColumnCount(7)
 			widget.setColumnWidth(0, 120)
 			widget.setColumnWidth(1, 120)
+			widget.setColumnWidth(2, 50)
+			widget.setColumnWidth(3, 50)
+			widget.setColumnWidth(4, 80)
+			widget.setColumnWidth(5, 30)
+			widget.setColumnWidth(6, 30)
+			widget.setColumnWidth(7, 30)
 			widget.setHeaderLabels(self._columns)
 			self._colors = colors
 
@@ -231,6 +242,9 @@ def showColorConfigGui(parent=None):
 				item.setData(colNums['textColor'], Qt.DisplayRole, name)
 				item.setData(colNums['on white'], Qt.DisplayRole, name)
 				item.setData(colNums['rgb'], Qt.DisplayRole, '{0}, {1}, {2}'.format(*color.rgb))
+				item.setData(colNums['h'], Qt.DisplayRole, str(color.hsv[0]))
+				item.setData(colNums['s'], Qt.DisplayRole, str(color.hsv[1]))
+				item.setData(colNums['v'], Qt.DisplayRole, str(color.hsv[2]))
 				item.setData(colNums['lightness'], Qt.DisplayRole, str(lightness))
 				item.setFlags( Qt.ItemIsEditable|Qt.ItemIsSelectable|Qt.ItemIsEnabled)
 

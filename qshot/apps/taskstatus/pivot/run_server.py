@@ -31,7 +31,7 @@ def index():
     return text
 
 import os
-@get("/flexmonster/<filepath:re:.*\.(js|css|png)>")
+@get("/flexmonster/<filepath:re:.*\.(js|css|png|csv|gif)>")
 def send_static(filepath):
     root = 'c:/qvisten_pipeline/qshot-dev/qshot/apps/taskstatus/pivot/flexmonster/'
     fullpath = (root + filepath).replace('/','\\')

@@ -400,6 +400,7 @@ class Cell(DictMixin):
 
 
 	def cellInject(self, value, model, highlight, log_inject):
+		warnings.warn('Deprecating Cell.cellInject')
 		if log_inject:
 			self.__debug('')
 		self.value = value

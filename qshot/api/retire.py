@@ -226,10 +226,10 @@ def retire_sequence(rec, commit=True):
 	                 code = rec.code,
 	                 projectname = rec.projectname,
 	                 data = {'project_id': rec.project_id,
+	                         'assets': [x.id for x in rec.assets],
 	                         'tasks':  [x.id for x in rec.tasks],
 	                         'notes':  [x.id for x in rec.notes],
 	                         'scenes': [x.id for x in rec.scenes],
-	                         'assets': [x.id for x in rec.assets],
 	                         'shots':  [x.id for x in rec.shots],
 	                         'environment': qshot.get_environment()
 	                         })
@@ -241,6 +241,8 @@ def retire_sequence(rec, commit=True):
 	for t in rec.tasks[:]:
 		retire_task(t, False)
 
+	# NOTES?
+	rec.assets = []
 	rec.project = None
 	rec.retired = True
 	rec.code =  rec.code+'(RETIRED)'
@@ -350,7 +352,7 @@ def retire_task(rec, commit=True):
 		retire_note(x, False)
 
 	values_after = [rec.project, rec.asset, rec.shot, rec.usernames, rec.users]
-	assert values_after == [None, None, None, '', []]
+	assert values_after == [None, None, None, None, []]
 
 	if commit:
 		rec.commit()
@@ -561,7 +563,7 @@ def restore_shots():
 
 
 if __name__=='__main__':
-	for q in [2859, 2886, 2885, 2973, 2884, 2906, 2972]:
+	for q in [2925, 2935]:
 		retire_sequence(q)
 ##	retireds = m.Version.query_include_retired(m.Version)\
 ##	    .filter(m.Version.retired==1, m.Version.shot_id!=None).all()

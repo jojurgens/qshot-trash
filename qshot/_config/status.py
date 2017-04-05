@@ -442,7 +442,7 @@ def get_status_color(status, projectname=''):
 	elif status in STATUS_WORKING:
 		color = c['ip']
 	else:
-		color = colors._COLORS['text']
+		color = guiconfig3.colors._COLORS['text']
 	if isinstance(color, (int,long)):
 		color = color,color,color
 	return color
