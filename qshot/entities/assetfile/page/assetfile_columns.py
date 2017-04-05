@@ -34,32 +34,13 @@ class RenderSummaryCell(qshot.qgrid.data.Cell):
 		if not self._rowSourceData['data']:
 			self.value_display = ''
 			return ''
-		data = self._rowSourceData['data'].copy()
-
-		data['f'] = '<b><font color=grey>'
-		data['ff'] = '<font></b>'
-
-		# Knutsen and parts of Elias use ['duration']['timetotal'], later
-		# productions use ['duration']['timetotal']
-		data['time2'] = data['duration'].get('total',data['duration'].get('timetotal'))
-		data['highest'] =  data['memory']['highest']
-		if data['highest']:
-			data['highest'] = '%s mb' % data['highest']
-		else:
-			data['highest'] = ''
-		data['sampling'] =  data['package']['arnold_flags'].get('antialias','')
-
-		text = ('{f}Time:{ff} {time2}<br>'
-			    '{f}Memory:{ff} {highest}<br>'
-			    '{f}Sampling:{ff} {sampling}<br>'
-			    '{f}Qube id: {ff}{id}').format(**data)
-
-		self.value = data
-		self.value_display = text
+		self.value = self._rowSourceData['qubeinfo']
+		self.value_display = self.value['html']
 
 		self._time = time.time()-tm
 		return self.value_display
 	setGridDatax = set_data
+
 
 class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 

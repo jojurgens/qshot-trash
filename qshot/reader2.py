@@ -114,7 +114,6 @@ if 1:
 		# ASSETFILE
 		elif entity_type=='Assetfile':
 			import qshot.api.gallery as api_gallery
-			reload(api_gallery)
 			result_api = api_gallery.find(**filters)
 			return result_api
 

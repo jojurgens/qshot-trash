@@ -22,7 +22,7 @@ HTML = {
 
 
     'Assetfile':  u'''
-    <strong><font size="+1">{code}</strong></font>
+    <strong><font size="+1">{code}asdasd</strong></font>
 <table border="0" width=200>
   <tr>
     <tr>{tdr}<b> {c}Type:{/c} </b></td> <td>{type}</td></tr>
@@ -32,6 +32,12 @@ HTML = {
     <tr>{tdr}<b> {c}Size:{/c} </b></td> <td>{file_size}</td></tr>
 </table>
 {path}
+''',
+
+    'elias_gallery':  u'''
+    <strong><font size="+1">{code}</strong></font><br>
+    <b>Created:</b> {file_modified}<br>
+{html}
 ''',
 
 

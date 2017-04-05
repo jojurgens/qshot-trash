@@ -52,6 +52,9 @@ def find(conditions, fancyfilters=None, show_latest_version=False):
 			if 'path' in k and isinstance(v,basestring) and '\\' in v and not v.startswith('\\'):
 				e[k] = v.replace('\\','/')
 
+	if ['link_type', 'is', [u'Shot']] in conditions['conditions']:
+		for f in result:
+			f['qubeinfo'] = _add_qubeinfo_to_entity(f)
 	if show_latest_version \
 	   and ['link_type', 'is', [u'Shot']] in conditions['conditions']:
 		shots_versions = {}
@@ -453,6 +456,39 @@ def _extract_qube_data(qube_label, start_time, verbosity):
 			_log(1, 'Qube jobinfo Error: ' + repr(err), verbosity, start_time)
 	return data
 
+
+
+def _add_qubeinfo_to_entity(data): # reader
+	if not data['data']:
+		return {}
+	qubeinfo = data['data']
+	qubeinfo['id'] = data['id']
+	qubeinfo['code'] = data['code']
+	qubeinfo['file_modified'] = data['file_modified']
+	qubeinfo['f'] = '<b><font color=grey>'
+	qubeinfo['ff'] = '<font></b>'
+
+	# Knutsen and parts of Elias use ['duration']['timetotal'], later
+	# productions use ['duration']['timetotal']
+	qubeinfo['time2'] = qubeinfo['duration'].get('total',
+	                                        qubeinfo['duration'].get('timetotal'))
+	qubeinfo['highest'] =  qubeinfo['memory']['highest']
+	if qubeinfo['highest']:
+		qubeinfo['highest'] = '%s mb' % qubeinfo['highest']
+	else:
+		qubeinfo['highest'] = ''
+	qubeinfo['sampling'] =  qubeinfo['package']['arnold_flags'].get('antialias','')
+
+	text = ('{f}Time:{ff} {time2}<br>'
+            '{f}Memory:{ff} {highest}<br>'
+            '%s'
+            '{f}Qube id: {ff}{id}').format(**qubeinfo)
+	if qubeinfo['sampling']:
+		text = text % '{f}Sampling:{ff} {sampling}<br>'.format(**data)
+	else:
+		text = text % ''
+	qubeinfo['html'] = text
+	return qubeinfo
 
 def extract_video_thumbnail(f):
 	from qshot.lib.video import create_video_thumbnail
