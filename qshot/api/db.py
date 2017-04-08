@@ -76,7 +76,18 @@ def batch_update(entity_type,
 		activity.setdefault('data',{})
 		activity['data']['changes'] = sorted(result['changed'].values(),
 		                                     key=lambda x: (x['entity_type'],x['code']))
-		activity_record = api_activity.create(activity, commit=False)
+		#activity_record = api_activity.create(activity, commit=False)
+		if not activity.get('name') and not activity.get('code'):
+			activity['code'] = activity['group']
+			activity['name'] = activity['group']
+		if not activity.get('code'):
+			activity['code'] = activity['name']
+		if not activity.get('name'):
+			activity['name'] = activity['code']
+		from qshot.sql.model import Activity	
+		
+		activity_record = Activity(**activity)
+		activity_record.add_to_session()
 
 	if commit_for_real: # hack hack hack
 		if not declarative:
