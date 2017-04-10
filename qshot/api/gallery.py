@@ -284,7 +284,8 @@ class _CaseSensitivitySucks(unicode):
 
 
 def folder_hierarchy(conditions, flat=True):
-	"""Arrange all Gallery itemms in to a dict representig the actual folder
+	"""
+	Arrange all Gallery itemms in to a dict representing the actual folder
 	hierarchy for the source file location"""
 	files = find(None, fancyfilters=conditions, show_latest_version=False)
 	if flat:

@@ -138,7 +138,10 @@ def _paintCardText(self, img, index, doc):
 					                      % (data['cut_duration'])
 
 			if data['entity_type']=='Assetfile' and data['projectname']=='elias':
-				html = info.HTML['elias_gallery'].format(**data['qubeinfo'])
+				if data['qubeinfo']:
+					html = info.HTML['elias_gallery'].format(**data['qubeinfo'])
+				else:
+					html = info.HTML[data['entity_type']].format(**data)
 			else:                                         
 				html = info.HTML[data['entity_type']].format(**data)
 
