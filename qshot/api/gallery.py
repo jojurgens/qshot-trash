@@ -52,6 +52,9 @@ def find(conditions, fancyfilters=None, show_latest_version=False):
 			if 'path' in k and isinstance(v,basestring) and '\\' in v and not v.startswith('\\'):
 				e[k] = v.replace('\\','/')
 
+	if ['link_type', 'is', [u'Shot']] in conditions['conditions']:
+		for f in result:
+			f['qubeinfo'] = _add_qubeinfo_to_entity(f)
 	if show_latest_version \
 	   and ['link_type', 'is', [u'Shot']] in conditions['conditions']:
 		shots_versions = {}
@@ -281,7 +284,9 @@ class _CaseSensitivitySucks(unicode):
 
 
 def folder_hierarchy(conditions, flat=True):
-
+	"""
+	Arrange all Gallery itemms in to a dict representing the actual folder
+	hierarchy for the source file location"""
 	files = find(None, fancyfilters=conditions, show_latest_version=False)
 	if flat:
 		by_path = {}
@@ -453,6 +458,39 @@ def _extract_qube_data(qube_label, start_time, verbosity):
 	return data
 
 
+
+def _add_qubeinfo_to_entity(data): # reader
+	if not data['data']:
+		return {}
+	qubeinfo = data['data']
+	qubeinfo['id'] = data['id']
+	qubeinfo['code'] = data['code']
+	qubeinfo['file_modified'] = data['file_modified']
+	qubeinfo['f'] = '<b><font color=grey>'
+	qubeinfo['ff'] = '<font></b>'
+
+	# Knutsen and parts of Elias use ['duration']['timetotal'], later
+	# productions use ['duration']['timetotal']
+	qubeinfo['time2'] = qubeinfo['duration'].get('total',
+	                                        qubeinfo['duration'].get('timetotal'))
+	qubeinfo['highest'] =  qubeinfo['memory']['highest']
+	if qubeinfo['highest']:
+		qubeinfo['highest'] = '%s mb' % qubeinfo['highest']
+	else:
+		qubeinfo['highest'] = ''
+	qubeinfo['sampling'] =  qubeinfo['package']['arnold_flags'].get('antialias','')
+
+	text = ('{f}Time:{ff} {time2}<br>'
+            '{f}Memory:{ff} {highest}<br>'
+            '%s'
+            '{f}Qube id: {ff}{id}').format(**qubeinfo)
+	if qubeinfo['sampling']:
+		text = text % '{f}Sampling:{ff} {sampling}<br>'.format(**data)
+	else:
+		text = text % ''
+	qubeinfo['html'] = text
+	return qubeinfo
+
 def extract_video_thumbnail(f):
 	from qshot.lib.video import create_video_thumbnail
 	import tempfile
@@ -559,51 +597,58 @@ def __stoopid_path_hackshit(Path, path, start_time, _log):
 	raise OSError('File not found '+orig_path)
 	#return path
 
-
-
-##if __name__=='__main__':
-##	start_time = time.time()
-##	_log(1, str(sys.argv), 1, start_time)
-##
-##	from qshot.sql.model import TABLES
+# stupid man:
+##	try:
+##		(entity_type, projectname, code, imagetype, version,
+##		 framenumber, single_frame, qube_label, path) = sys.argv[1:]
+##	except ValueError:
+##		#elias render q014.2_s017.0 "{'single_frame': '', 'ass_id': 160691, 'projectname': u'elias', 'single_frame_layer': True, 'render_id': 160691, 'version': 'v001', 'shotname': u'q014.2_s017.0', 'gallery': False}"
+##		projectname, step, code, data = sys.argv[1:]
+##		data = eval(data)
+##		entity_type = 'Shot'
+##		imagetype = 'RenderTest'
+##		version = data['version']
 ##	_log(1, 'Import database model', 1, start_time)
-##
-##	"""
-##	('{python} {pyfile} Shot '
-##	               '{projectname} {shotname} RenderTest {version} {framenumber} {single_frame} '
-##		          ' {label} {path}"').format(**locals())
-##	Shot knutsen q016.0_s015.0 RenderTest SviskeBalle 6666 middle
-##	N:/knutsen/footage/q016.0/testrenders/qshot_test_v001/q016.0_s015.0_qshot_test_v001.5328.exr"
-##	"""
-##	(entity_type, projectname, code, imagetype, version,
-##	 framenumber, single_frame, qube_label, path) = sys.argv[1:]
-##
-##	_log(1, 'Import database model', 1, start_time)
-##
-##	table = TABLES[entity_type]
-##	entity = table.find_one(table.projectname==projectname,
-##	                        table.code==code)
-##	_log(1, 'Found database entity: %s' % entity, 1, start_time)
-##
-##	path = __stoopid_path_hackshit(Path, path, start_time, _log)
-##	_log(1, 'Qshot party: %s' % path, 1, start_time)
-##
-##
-##	x = create(entity = entity,
-##	           dropped = path,
-##	           type = imagetype,
-##	           version = version,
-##	           framenumber = framenumber,
-##	           single_frame=single_frame,
-##	           qube_label=qube_label,
-##	           #type = 'RenderTest',
-##	           errors='strict',
-##	           verbosity=3,
-##	           start_time=start_time,
-##	           refresh=True)
-##	_log(1, 'Done', 1, start_time)
-
 
 if __name__=='__main__':
-	hier = folder_hierarchy([['projectname','is','elias']], False)
-	hier
+	# works on rws02,sm06,stasjon54,rws04,stasjon52,smunit04,sm02,rws04
+	start_time = time.time()
+	_log(1, str(sys.argv), 1, start_time)
+
+	from qshot.sql.model import TABLES
+	_log(1, 'Import database model', 1, start_time)
+
+	"""
+	('{python} {pyfile} Shot '
+	               '{projectname} {shotname} RenderTest {version} {framenumber} {single_frame} '
+		          ' {label} {path}"').format(**locals())
+	Shot knutsen q016.0_s015.0 RenderTest SviskeBalle 6666 middle
+	N:/knutsen/footage/q016.0/testrenders/qshot_test_v001/q016.0_s015.0_qshot_test_v001.5328.exr"
+	"""
+	(entity_type, projectname, code, imagetype, version,
+	 framenumber, single_frame, qube_label, path) = sys.argv[1:]
+
+	_log(1, 'Import database model', 1, start_time)
+
+	table = TABLES[entity_type]
+	entity = table.find_one(table.projectname==projectname,
+	                        table.code==code)
+	_log(1, 'Found database entity: %s' % entity, 1, start_time)
+
+	path = __stoopid_path_hackshit(Path, path, start_time, _log)
+	_log(1, 'Qshot party: %s' % path, 1, start_time)
+
+
+	x = create(entity = entity,
+		       dropped = path,
+		       type = imagetype,
+		       version = version,
+	           framenumber = framenumber,
+	           single_frame=single_frame,
+	           qube_label=qube_label,
+	           #type = 'RenderTest',
+	           errors='strict',
+	           verbosity=3,
+	           start_time=start_time,
+	           refresh=True)
+	_log(1, 'Done', 1, start_time)

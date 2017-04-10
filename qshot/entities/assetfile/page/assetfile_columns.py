@@ -31,49 +31,16 @@ class SummaryCell(qshot.qgrid.data.Cell):
 class RenderSummaryCell(qshot.qgrid.data.Cell):
 	def set_data(self):
 		tm = time.time()
+		if not self._rowSourceData['data']:
+			self.value_display = ''
+			return ''
+		self.value = self._rowSourceData['qubeinfo']
+		self.value_display = self.value['html']
 
-		import qshot.entities.version.page.version_columns as kuk
-##		if 0:
-####			if not self._rowSourceData['data']:
-####				self.value_display = ''
-####				return ''
-####			data = self._rowSourceData['data'].copy()
-####
-####			data.update({'date':'?', 'ext': '?', 'age': '?'})
-####			if data['file_modified']:
-####				data['date'] = str(data['file_modified']).split(' ')[0]
-####			data['age'] = h.time_ago(data['file_modified'])
-####			if data['path_origin']:
-####				data['ext']  = data['path_origin'].split('.')[-1]
-####			elif data['path']:
-####				data['ext']  = data['path'].split('.')[-1]
-####
-####			data['f'] = '<b><font color=grey>'
-####			data['ff'] = '<font></b>'
-####			text = ' '
-####			if data['status']:
-####				text = '<img src=":/status/{status}"> '.format(**data)
-####			text += '<b><font color="lightBlue">%s<font></b><br>' % data['name']
-####			if data['version']:
-####				text += '{f}Version:{ff} {version}<br>'.format(**data)
-####			if  data['type']:
-####				text += '{f}Type:{ff} {type}<br>'.format(**data)
-####			text += ('{f}Date:{ff} {date} ({age})<br>'
-####					 '{f}Added By:{ff} {created_by_str}<br>').format(**data)
-####			self.value = data['code']
-####			self.value_display = text
-####			return text
-		try:
-			kuk.RenderSummaryCell_setDATA(self)
-		except Exception as err:
-			self.value_display = 'RenderSummaryCell error: '+repr(err)
-##			if CONFIG.IS_DEV:
-##				self.value_display = 'RenderSummaryCell error: '+repr(err)
-##			else:
-##				self.value_display = self._rowSourceData['code']
 		self._time = time.time()-tm
 		return self.value_display
 	setGridDatax = set_data
+
 
 class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
