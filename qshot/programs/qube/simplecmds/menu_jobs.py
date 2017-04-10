@@ -62,7 +62,7 @@ def checkResultsAndRefresh(action, targetslist, resultslist):
     if len(resultslist) > 0:
         request = qbCache.QbServerRequest(action='jobinfo', value=resultslist, method='reload')
         qbCache.QbServerRequestQueue.put( request )
-        
+
     return actionSuccessful
 
 
@@ -80,7 +80,7 @@ def checkResultsAndRefresh_tasks(action, targetslist, resultslist):
         resultjobids = [int(i.split(':')[0]) for i in resultslist]
         request = qbCache.QbServerRequest(action='jobinfo', value=resultjobids, method='reload')
         qbCache.QbServerRequestQueue.put( request )
-        
+
     return actionSuccessful
 
 
@@ -89,7 +89,7 @@ def JobRetryTasksInState(selectedJobids, stateFilters):
     if len(selectedJobids) == 0:
         logging.error("No jobids specified for retry.  Skipping.")
         return
-    
+
     # -- Set Wait cursor --
     wx.SetCursor( wx.StockCursor(wx.CURSOR_ARROWWAIT) )
 
@@ -99,7 +99,7 @@ def JobRetryTasksInState(selectedJobids, stateFilters):
         # Update tasks (so have latest info to work with for filters)
         logging.debug('Retrieving latest info for jobid %s' % (str(jobid)))
         job  = qb.jobinfo(['agenda', 'subjobs'], {'id': jobid})[0]
-        
+
         # filter tasks by state
         jobTaskIds   = []
         # see if task state is in "stateFilters"
@@ -113,8 +113,8 @@ def JobRetryTasksInState(selectedJobids, stateFilters):
 
         logging.debug('Filtered taskids %s' % (str(jobTaskIds)))
         logging.debug('Filtered jobids  %s' % (str(jobidsAffected))) # TODO: Use generator instead
-        
-        
+
+
         # Perform action on tasks
         if len(jobTaskIds) == 0:
             logging.error("No tasks to retry that match the states %s." % stateFilters)
@@ -132,7 +132,7 @@ def JobRetryTasksInState(selectedJobids, stateFilters):
 
             # Have to manually unblock or retry subjobs so that it will do the work (otherwise they will remain stopped)
             # Determine all subjobs affected -- use non-running subjobs to match up to the number of failed frames
-            
+
             instanceRetryCount = len(retriedTasks)
 
             #=========================
@@ -188,7 +188,7 @@ class InstanceCountSliderDialog(wx.Dialog):
     '''
     def __init__(self, title, maxSliderValue=10):
         wx.Dialog.__init__(self, None, -1, title, size=(300,100))
-               
+
         vSizer = wx.BoxSizer(wx.VERTICAL)
 
         label = wx.StaticText(self, -1, 'Interrupt 1 or more running job instances')
@@ -217,7 +217,7 @@ class InstanceCountSliderDialog(wx.Dialog):
             vSizer.Add(hSizer, 0, wx.GROW|wx.ALIGN_CENTER_VERTICAL|wx.ALL, 5)
 
         btnSizer = wx.StdDialogButtonSizer()
-        
+
         btn = wx.Button(self, wx.ID_OK)
         btnSizer.AddButton(btn)
 
@@ -243,7 +243,7 @@ class InstanceCountSliderDialog(wx.Dialog):
             instanceCount = 0
 
         return instanceCount
-        
+
     def OnAllInstancesChecked(self, evt):
         chkBox = evt.GetEventObject()
         if self.slider:
@@ -279,20 +279,20 @@ def JobRetryCB(selectedJobids):
     selDepends_tasks = set()
     selDepends = getRecursiveJobFrameDependencies([(i,'') for i in selectedJobids], upstream=False)  # recurse for list (downstream)
 
-    # Sort the job and frame dependencies into their relative sets    
+    # Sort the job and frame dependencies into their relative sets
     for jobid,task in selDepends:
         if task == '':
             selDepends_jobs.add(jobid)
         else:
             selDepends_tasks.add((jobid,task))
-            
+
     # Additionally, requeue all frames for job dependencies
     selDepends_tasks.update([(i,'') for i in list(selDepends_jobs)])
 
     # Massage the data into the correct form
     selDepends_jobs  = [int(i) for i in list(selDepends_jobs)]  # WORKAROUND: make sure jobids are all ints (and not longs, as returned through qb.query)
     selDepends_tasks = ['%i:%s'%(int(i[0]),i[1]) for i in list(selDepends_tasks) if i[1] != '']  # WORKAROUND: make sure jobids are all ints (and not longs, as returned through qb.query)
-    
+
     if len(selDepends_jobs) > 0 or len(selDepends_tasks) > 0:
         if confirmAction('additionally requeue dependent', selDepends_jobs+selDepends_tasks):
             # Requeue Jobs
@@ -350,7 +350,7 @@ def JobInterruptCB(jobids):
         interruptCount = dlg.GetValue()
 
         dlg.Destroy()
-        
+
         if dlgReturn == wx.ID_OK:
             instancesToInterrupt = []
 
@@ -365,7 +365,7 @@ def JobInterruptCB(jobids):
                     for work in agenda:
                         if work['status'] == 'running':
                             runningWork[ work['timestart'] ] = '%s.%s' % (jobid, work['subid'])
-                        
+
                     # stash the instance id's for the N shortest-running frames
                     instancesToInterrupt.extend([ x[1] for x in sorted(runningWork.items(), key=lambda x: x[0], reverse=True)[:interruptCount] ])
 
@@ -387,7 +387,7 @@ def JobViewTaskOutputsCB(jobids):
         else:
             tasks  = qb.jobinfo(['agenda'], {'id': jobid})[0]['agenda']
         # View
-        taskOutputPathsExternalViewer(tasks)        
+        taskOutputPathsExternalViewer(tasks)
 
     # Get tasks per selected job
     for jobid in jobids:
@@ -401,7 +401,7 @@ def JobViewTaskOutputsCB(jobids):
         else:
             subjobs  = qb.jobinfo(['subjobs'], {'id': jobid})[0]['subjobs']
         # View
-        taskOutputPathsExternalViewer(subjobs)        
+        taskOutputPathsExternalViewer(subjobs)
 
 
 def JobBrowseDirsTaskOutputCB(jobids):
@@ -417,7 +417,7 @@ def JobBrowseDirsTaskOutputCB(jobids):
         else:
             tasks  = qb.jobinfo(['agenda'], {'id': jobid})[0]['agenda']
         # Browse dirs
-        taskOutputPathsBrowseDirs(tasks)   
+        taskOutputPathsBrowseDirs(tasks)
 
     # Get subjobs per selected job
     for jobid in jobids:
@@ -431,7 +431,7 @@ def JobBrowseDirsTaskOutputCB(jobids):
         else:
             subjobs  = qb.jobinfo(['subjobs'], {'id': jobid})[0]['subjobs']
         # Browse dirs
-        taskOutputPathsBrowseDirs(subjobs)   
+        taskOutputPathsBrowseDirs(subjobs)
 
 
 def JobResubmitCB(selectedJobids):
@@ -458,14 +458,14 @@ def JobResubmitCB(selectedJobids):
     #    if confirmAction('additionally resubmit dependent', selDepends):
     #        selectedJobids.extend(selDepends)
     #        selectedJobids.sort() # put in low-to-high order as originally submitted (Needed to guarantee proper dependency substitution)
-    
+
     # NOTE: See jobMetaList.py for similar resubmit
     # NOTE: Modifying pgrp and dependency fields
     logging.info( "Resubmitting new jobs derived from jobs: %s" % selectedJobids)
     pgrp = 0 # NOTE: pgrp modified
     jobs  = qb.jobinfo(['agenda', 'callbacks'], {'id':selectedJobids}) # make sure info is most current
     jobidsOldToNew = {}
-    
+
     if len(jobs) > 1:
         showAutoSubmit = True
     else:
@@ -476,7 +476,7 @@ def JobResubmitCB(selectedJobids):
         job['pgrp'] = pgrp
         # Update dependencies (Replace old jobids with new jobids)
         deps = [i.strip() for i in job['dependency'].split(',')]
-        for i in range(len(deps)): 
+        for i in range(len(deps)):
             if jobidsOldToNew.has_key(deps[i]):  # replace if just have a jobid without prefixes
                 deps[i] = jobidsOldToNew[deps[i]]      # old->new jobid value
             else: # replace jobids following a structure like (complete-job-###), with the # at the end of the string
@@ -522,7 +522,7 @@ def JobBlockPassiveCB(selectedJobids):
     if infoList:
         # convert it to a dict for quicker lookup - avoid having to scan the list multiple times
         info = dict( [(x['id'], x) for x in infoList] )
-        
+
         for jobid in jobidArgs:
             # simply block non-agenda-based jobs
             if info[jobid]['todo'] == 0:
@@ -549,7 +549,7 @@ def JobUnblockCB(selectedJobids):
     jobidArgs = tuple(selectedJobids)
     resultingJobs = qb.unblockwork( *jobidArgs )
     resultingJobs = qb.unblock( *jobidArgs )
-    
+
     # unblocking a job with qb.unblock() doesn't force a re-evaluation, so shove it instead
     # http://jira.pipelinefx.com:8080/browse/QUBE-77
     time.sleep(1)
@@ -598,9 +598,9 @@ def JobKillCB(selectedJobids):
                 else:
                     # fetch the agenda from the supervisor
                     agenda = qb.jobinfo(id=jobID, agenda=True)[0].get('agenda', [])
-                
+
                 # get the list of actual active work
-                activeWork = [ '%s:%s' % (jobID,x['name']) for x in agenda  if x['status'] in activeStatus ] 
+                activeWork = [ '%s:%s' % (jobID,x['name']) for x in agenda  if x['status'] in activeStatus ]
                 if len(activeWork):
                     jobsWithWorkToKill.append(jobID)
                     workToKill.extend(activeWork)
@@ -622,7 +622,7 @@ def JobRemoveCB(selectedJobids):
     jobidArgs = tuple(selectedJobids)
     removedJobs = qb.remove( *jobidArgs )
     removedJobs = [int(float(i)) for i in removedJobs]  # convert from string ###.# to int
-    
+
     # Blacklist jobs tagged for removal so they can be removed immediately from GUI
     if len(removedJobs) > 0:
         qbCache.jobBlacklist.update(removedJobs)
@@ -641,7 +641,7 @@ def JobRemoveCB(selectedJobids):
             if qbCache.jobDetails.has_key(k):
                 del qbCache.jobDetails[k]
         qbSignals.signalCacheChanged_job( removedJobs )
-        
+
     # Clear selected jobids (NOTE: This is done before the refresh) Should look into
     #self.DeselectAll(signal=True, callbacks=True)
     if len(removedJobs) > 0:
@@ -650,7 +650,7 @@ def JobRemoveCB(selectedJobids):
         if len(selected_unremovedJobs) > 0:
             qbSignals.signalSelectionChanged_job( selected_unremovedJobs )
         else:
-            qbSignals.signalSelectionChanged_job( [-1] )  # REVISIT: Make [] work  
+            qbSignals.signalSelectionChanged_job( [-1] )  # REVISIT: Make [] work
     # Check results
     checkResultsAndRefresh('remove', selectedJobids, removedJobs)
 
@@ -778,7 +778,7 @@ def JobExecuteInShellCB(jobids):
     elif sys.platform == 'darwin':
         shellcmd = ('osascript '
                              '-e \'tell application "Terminal"\' '
-                             '-e \'activate\' '                                 
+                             '-e \'activate\' '
                              '-e \'do script with command "%s"\' '
                              '-e \'end tell\'' % ';'.join(cmds).replace('"', r'\"'))
     elif sys.platform == 'linux':
@@ -789,7 +789,7 @@ def JobExecuteInShellCB(jobids):
     if shellcmd != '':
         logging.info(shellcmd)
         os.system(shellcmd)
-    
+
 
 def getJobLogRootPath():
     '''
@@ -800,13 +800,13 @@ def getJobLogRootPath():
     otherwise, use client_logpath, no default value
     '''
     log_path = qbCache.jobLogRootPath
-    
+
     if log_path is None:
         local_config = qb.localconfig()
-        
+
         if local_config.get('client_logpath') is not None:
             log_path = local_config['client_logpath']
-            
+
         elif qbUtils.isLocalSupervisorRunning():
             # on supervisor
             log_path = local_config.get('supervisor_logpath', qb.QB_SUPERVISOR_CONFIG_DEFAULT_LOGPATH)
@@ -819,7 +819,7 @@ def getJobLogRootPath():
             if worker_config.get('worker_logmode', '') == 'mounted':
                 # on worker, running logmode == 'mounted'
                 log_path = worker_config.get('worker_logpath', '')
-        
+
         qbCache.jobLogRootPath = log_path
         logging.info('Setting job log directory to %s' % qbCache.jobLogRootPath)
 
@@ -829,7 +829,7 @@ def getJobLogRootPath():
 def JobLogDirCB(jobids):
     '''Open the job log directory for the selected jobs'''
     logPath = getJobLogRootPath()
-    
+
     for jobid in jobids:
         jobLogDir = os.path.join(logPath, 'job', str((jobid/1000)*1000), str(jobid))
         if os.path.exists(jobLogDir):
@@ -845,7 +845,7 @@ def JobLogZipCB(jobids):
     import glob
 
     logPath = getJobLogRootPath()
-    
+
     for jobid in jobids:
         jobLogDir = os.path.join(logPath, 'job', str((jobid/1000)*1000), str(jobid))
         if os.path.exists(jobLogDir):
@@ -871,10 +871,10 @@ def jobLogPathExists(jobids, *args, **kwargs):
 
     else:
         pathExists = False
-            
+
         jobid = jobids[0]
         logPath = getJobLogRootPath()
-        
+
         if logPath:
             jobLogDir = os.path.join(logPath, 'job', str((jobid/1000)*1000), str(jobid))
             pathExists = os.path.exists(jobLogDir)
@@ -893,7 +893,7 @@ def jobLogPathIsWriteable(jobids, *args, **kwargs):
             canWrite = True
 
     return canWrite
-    
+
 
 def JobActionPermittedCB(jobids, helperFunc, *pArgs):
     actionPermitted = False
@@ -910,7 +910,7 @@ def JobActionPermittedCB(jobids, helperFunc, *pArgs):
         if '' in user_list:
             user_list.remove('')
         actionPermitted = userHasQubePermission(permission, user_list)
-        
+
         if permission == 'remove':
             # -----------------------------------------------------------
             # non-admin users can't remove jobs not in a terminal state
@@ -967,94 +967,94 @@ def createUI():
         #   job menu
         #===========================================
         #-------------------------------------------
-        dict(menu='JobList', order=11, 
-            label="Refresh", 
-            callback=JobRefreshCB, 
+        dict(menu='JobList', order=11,
+            label="Refresh",
+            callback=JobRefreshCB,
             help='Query Supervisor for updated to selected Job(s)'),
 
-        dict(menu='JobList', order=11, 
-            label="Filter Dependencies", 
-            callback=JobFilterDependsCB, 
+        dict(menu='JobList', order=11,
+            label="Filter Dependencies",
+            callback=JobFilterDependsCB,
             help='Set the search filter to display the upstream and downstream dependencies for the selected jobs'),
         #-------------------------------------------
 
         #-------------------------------------------
-        dict(menu='JobList', order=20, label="-"),                  
-        dict(menu='JobList', order=21, 
-            label="Retry...", 
-            callback=JobRetryCB, 
+        dict(menu='JobList', order=20, label="-"),
+        dict(menu='JobList', order=21,
+            label="Retry...",
+            callback=JobRetryCB,
             enabled=(JobActionPermittedCB, qbUtils.userHasQubePermission, 'retry'),
-            help='Retry selected Job(s)'), 
-                
-        dict(menu='JobList.Qshot', order=1, 
-             label="Set Status: In Progress", 
-             callback=lambda jobid: qshotCommand('set_status', 'ip',jobid), 
-             enabled=True),
-                
-        dict(menu='JobList.Qshot', order=2, 
-             label="Set Status: Rejected", 
-             callback=lambda jobid: qshotCommand('set_status', 'rej',jobid), 
+            help='Retry selected Job(s)'),
+
+        dict(menu='JobList.Qshot', order=1,
+             label="Set Status: In Progress",
+             callback=lambda jobid: qshotCommand('set_status', 'ip',jobid),
              enabled=True),
 
-        dict(menu='JobList.Qshot', order=3, 
-             label="Set Status: TechFix", 
-             callback=lambda jobid: qshotCommand('set_status', 'tfix',jobid), 
+        dict(menu='JobList.Qshot', order=2,
+             label="Set Status: Rejected",
+             callback=lambda jobid: qshotCommand('set_status', 'rej',jobid),
              enabled=True),
 
-        dict(menu='JobList.Qshot', order=4, 
-             label="Set Status: View", 
-             callback=lambda jobid: qshotCommand('set_status', 'view',jobid), 
+        dict(menu='JobList.Qshot', order=3,
+             label="Set Status: TechFix",
+             callback=lambda jobid: qshotCommand('set_status', 'tfix',jobid),
              enabled=True),
 
-        dict(menu='JobList.Qshot', order=5, 
-             label="Set Status: To Approval", 
-             callback=lambda jobid: qshotCommand('set_status', 'rev',jobid), 
+        dict(menu='JobList.Qshot', order=4,
+             label="Set Status: View",
+             callback=lambda jobid: qshotCommand('set_status', 'view',jobid),
              enabled=True),
 
-        dict(menu='JobList.Qshot', order=6, 
-             label="Set Status: Approved", 
-             callback=lambda jobid: qshotCommand('set_status', 'apr',jobid), 
+        dict(menu='JobList.Qshot', order=5,
+             label="Set Status: To Approval",
+             callback=lambda jobid: qshotCommand('set_status', 'rev',jobid),
              enabled=True),
 
-        dict(menu='JobList', order=7, label="-"), 
-
-        dict(menu='JobList.Qshot', order=8, 
-             label="Search for new versions", 
-             callback=lambda jobid: qshotCommand('search_versions', '', jobid), 
+        dict(menu='JobList.Qshot', order=6,
+             label="Set Status: Approved",
+             callback=lambda jobid: qshotCommand('set_status', 'apr',jobid),
              enabled=True),
 
-        dict(menu='JobList.Qshot', order=9, 
-             label="Create Note", 
-             callback=lambda jobid: qshotCommand('create_note', '', jobid), 
+        dict(menu='JobList.Qshot', order=7, label="-"),
+
+        dict(menu='JobList.Qshot', order=8,
+             label="Search for new versions",
+             callback=lambda jobid: qshotCommand('search_versions', '', jobid),
              enabled=True),
 
-        dict(menu='JobList', order=22, 
-            label="Retry Failed Frames...", 
-            callback=JobRetryFailedCB, 
+        ##dict(menu='JobList.Qshot', order=9,
+        ##     label="Create Note",
+        ##     callback=lambda jobid: qshotCommand('create_note', '', jobid),
+        ##     enabled=True),
+
+        dict(menu='JobList', order=22,
+            label="Retry Failed Frames...",
+            callback=JobRetryFailedCB,
             enabled=(JobActionPermittedCB, qbUtils.userHasQubePermission, 'retry'),
             help='Retry failed frames for selected Job(s)'),
 
-        dict(menu='JobList', order=23, 
-            label="Interrupt...", 
-            callback=JobInterruptCB, 
+        dict(menu='JobList', order=23,
+            label="Interrupt...",
+            callback=JobInterruptCB,
             enabled=(JobActionIsValidAndPermittedCB, 'interrupt'),
             help='Interrupt some or all instances for selected Job(s)'),
 
-        dict(menu='JobList', order=24, 
-            label="Block (+ Purge)", 
-            callback=JobBlockCB, 
+        dict(menu='JobList', order=24,
+            label="Block (+ Purge)",
+            callback=JobBlockCB,
             enabled=(JobActionIsValidAndPermittedCB, 'block', ('running','pending','suspended')),
             help='Block and remove selected Job(s) from queue'),
 
-        dict(menu='JobList', order=24, 
-            label="Block (+ Finish Current)", 
-            callback=JobBlockPassiveCB, 
+        dict(menu='JobList', order=24,
+            label="Block (+ Finish Current)",
+            callback=JobBlockPassiveCB,
             enabled=(JobActionIsValidAndPermittedCB, 'block', ('running','pending','suspended')),
             help='Block selected Job(s) from queue'),
 
-        dict(menu='JobList', order=25, 
-            label="Unblock", 
-            callback=JobUnblockCB, 
+        dict(menu='JobList', order=25,
+            label="Unblock",
+            callback=JobUnblockCB,
             enabled=(JobActionIsValidAndPermittedCB, 'unblock', 'blocked'),
             help='Unblock and put selected Job(s) back into queue'),
 
@@ -1066,73 +1066,73 @@ def createUI():
 
         dict(menu='JobList', order=26.2,
             label="Kill...",
-            callback=JobKillCB, 
+            callback=JobKillCB,
             enabled=(JobActionIsValidAndPermittedCB, 'kill', ('running','pending','blocked','suspended', 'waiting')),
             help='Kill Job(s)'),
 
-        dict(menu='JobList', order=27, 
-            label="Remove...", 
-            callback=JobRemoveCB, 
+        dict(menu='JobList', order=27,
+            label="Remove...",
+            callback=JobRemoveCB,
             enabled=(JobActionPermittedCB, qbUtils.userHasQubePermission, 'remove'),
             help='Remove Job(s) from database'),
         #-------------------------------------------
 
         #-------------------------------------------
-        dict(menu='JobList', order=30, label="-"),                  
-        dict(menu='JobList', order=31, 
-            label="Prioritize...", 
-            callback=JobPrioritizeCB, 
+        dict(menu='JobList', order=30, label="-"),
+        dict(menu='JobList', order=31,
+            label="Prioritize...",
+            callback=JobPrioritizeCB,
             enabled=(JobActionPermittedCB, qbUtils.userHasQubePermission, 'modify'),
             help='Adjust priority of Job(s) in queue'),
 
-        dict(menu='JobList', order=32, 
-            label="Modify...", 
-            callback=JobModifyCB, 
+        dict(menu='JobList', order=32,
+            label="Modify...",
+            callback=JobModifyCB,
             enabled=(JobActionPermittedCB, qbUtils.userHasQubePermission, 'modify'),
             help='Modify properties of selected Job(s)'),
 
-        dict(menu='JobList', order=33, 
-            label="Resubmit...", 
-            callback=JobResubmitCB, 
+        dict(menu='JobList', order=33,
+            label="Resubmit...",
+            callback=JobResubmitCB,
             help='Submit new Job with properties of selected Job'),
         #-------------------------------------------
 
         #-------------------------------------------
-        dict(menu='JobList', order=40, label="-"),                   
-        dict(menu='JobList', order=41, 
-            label="View Output...", 
-            callback=JobViewTaskOutputsCB, 
+        dict(menu='JobList', order=40, label="-"),
+        dict(menu='JobList', order=41,
+            label="View Output...",
+            callback=JobViewTaskOutputsCB,
             help='View output images of Job (if specified) in external viewer'),
 
-        dict(menu='JobList', order=42, 
-            label="Browse Output Dirs...", 
-            callback=JobBrowseDirsTaskOutputCB, 
+        dict(menu='JobList', order=42,
+            label="Browse Output Dirs...",
+            callback=JobBrowseDirsTaskOutputCB,
             help='Open filebrowser for image directories of selected jobs'),
         #-------------------------------------------
 
         #-------------------------------------------
-        dict(menu='JobList', order=50, label="-"),                   
-        dict(menu='JobList', order=51, 
-            label="Execute in Local Shell...", 
-            callback=JobExecuteInShellCB, 
+        dict(menu='JobList', order=50, label="-"),
+        dict(menu='JobList', order=51,
+            label="Execute in Local Shell...",
+            callback=JobExecuteInShellCB,
             help='Execute the selected job from a terminal shell on the local machine.  Recommended to use Worker and logged in as rendering user.'),
         #-------------------------------------------
 
         #-------------------------------------------
-        dict(menu='JobList', order=60, label="-"),                   
-        dict(menu='JobList', order=61, 
-            label="Open Job Log Dir...", 
-            callback=JobLogDirCB, 
+        dict(menu='JobList', order=60, label="-"),
+        dict(menu='JobList', order=61,
+            label="Open Job Log Dir...",
+            callback=JobLogDirCB,
             help='Open the job log directory for this job', enabled=(jobLogPathExists,)),
 
-        dict(menu='JobList', order=62, 
-            label="Zip and Open Job Log Dir...", 
-            callback=JobLogZipCB, 
+        dict(menu='JobList', order=62,
+            label="Zip and Open Job Log Dir...",
+            callback=JobLogZipCB,
             help='Zip and open containing directory for the job log of the selected job', enabled=(jobLogPathIsWriteable,)),
         #-------------------------------------------
 
         #-------------------------------------------
-        dict(menu='JobList', order=70, label="-"),                  
+        dict(menu='JobList', order=70, label="-"),
 
         dict(menu='JobList', order=71,
              label="Copy Id's to clipboard...",
@@ -1150,124 +1150,124 @@ def createUI():
         #   dependencyGraph menu
         #===========================================
         #-------------------------------------------
-        dict(menu='JobDependencyGraph', order=11, 
-            label="Refresh", 
-            callback=JobRefreshCB, 
+        dict(menu='JobDependencyGraph', order=11,
+            label="Refresh",
+            callback=JobRefreshCB,
             help='Query Supervisor for updated to selected Job(s)'),
 
-        dict(menu='JobDependencyGraph', order=11, 
-            label="Select", 
-            callback=JobSelectCB, 
+        dict(menu='JobDependencyGraph', order=11,
+            label="Select",
+            callback=JobSelectCB,
             help='Select the specified Job for the other panels'),
 
-        dict(menu='JobDependencyGraph', order=11, 
-            label="Filter Dependencies", 
-            callback=JobFilterDependsCB, 
+        dict(menu='JobDependencyGraph', order=11,
+            label="Filter Dependencies",
+            callback=JobFilterDependsCB,
             help='Set the search filter to display the upstream and downstream dependencies for the selected jobs'),
         #-------------------------------------------
 
         #-------------------------------------------
-        dict(menu='JobDependencyGraph', order=20, label="-"),                  
-        dict(menu='JobDependencyGraph', order=21, 
-            label="Retry...", 
-            callback=JobRetryCB, 
+        dict(menu='JobDependencyGraph', order=20, label="-"),
+        dict(menu='JobDependencyGraph', order=21,
+            label="Retry...",
+            callback=JobRetryCB,
             enabled=(JobActionPermittedCB, qbUtils.userHasQubePermission, 'retry'),
             help='Retry selected Job(s)'),
 
-        dict(menu='JobDependencyGraph', order=22, 
-            label="Retry Failed Frames...", 
-            callback=JobRetryFailedCB, 
+        dict(menu='JobDependencyGraph', order=22,
+            label="Retry Failed Frames...",
+            callback=JobRetryFailedCB,
             enabled=(JobActionPermittedCB, qbUtils.userHasQubePermission, 'retry'),
             help='Retry failed frames for selected Job(s)'),
 
-        dict(menu='JobDependencyGraph', order=23, 
-            label="Block (+ Remove)", 
-            callback=JobBlockCB, 
+        dict(menu='JobDependencyGraph', order=23,
+            label="Block (+ Remove)",
+            callback=JobBlockCB,
             enabled=(JobActionPermittedCB, qbUtils.userHasQubePermission, 'block'),
             help='Block and remove selected Job(s) from queue'),
 
-        dict(menu='JobDependencyGraph', order=23, 
-            label="Block (+ Finish Current)", 
-            callback=JobBlockPassiveCB, 
+        dict(menu='JobDependencyGraph', order=23,
+            label="Block (+ Finish Current)",
+            callback=JobBlockPassiveCB,
             enabled=(JobActionPermittedCB, qbUtils.userHasQubePermission, 'block'),
             help='Block selected Job(s) from queue'),
 
-        dict(menu='JobDependencyGraph', order=24, 
-            label="Unblock", 
-            callback=JobUnblockCB, 
+        dict(menu='JobDependencyGraph', order=24,
+            label="Unblock",
+            callback=JobUnblockCB,
             enabled=(JobActionPermittedCB, qbUtils.userHasQubePermission, 'unblock'),
             help='Unblock and put selected Job(s) back into queue'),
 
-        dict(menu='JobDependencyGraph', order=25, 
-            label="Kill...", 
-            callback=JobKillCB, 
+        dict(menu='JobDependencyGraph', order=25,
+            label="Kill...",
+            callback=JobKillCB,
             enabled=(JobActionPermittedCB, qbUtils.userHasQubePermission, 'kill'),
             help='Kill Job(s)'),
 
-        dict(menu='JobDependencyGraph', order=26, 
-            label="Remove...", 
-            callback=JobRemoveCB, 
+        dict(menu='JobDependencyGraph', order=26,
+            label="Remove...",
+            callback=JobRemoveCB,
             enabled=(JobActionPermittedCB, qbUtils.userHasQubePermission, 'remove'),
             help='Remove Job(s) from database'),
         #-------------------------------------------
-        
+
         #-------------------------------------------
-        dict(menu='JobDependencyGraph', order=30, label="-"),                  
-        dict(menu='JobDependencyGraph', order=31, 
-            label="Prioritize...", 
-            callback=JobPrioritizeCB, 
+        dict(menu='JobDependencyGraph', order=30, label="-"),
+        dict(menu='JobDependencyGraph', order=31,
+            label="Prioritize...",
+            callback=JobPrioritizeCB,
             enabled=(JobActionPermittedCB, qbUtils.userHasQubePermission, 'modify'),
             help='Adjust priority of Job(s) in queue'),
 
-        dict(menu='JobDependencyGraph', order=32, 
-            label="Modify...", 
-            callback=JobModifyCB, 
+        dict(menu='JobDependencyGraph', order=32,
+            label="Modify...",
+            callback=JobModifyCB,
             enabled=(JobActionPermittedCB, qbUtils.userHasQubePermission, 'modify'),
             help='Modify properties of selected Job(s)'),
 
-        dict(menu='JobDependencyGraph', order=33, 
-            label="Resubmit...", 
-            callback=JobResubmitCB, 
+        dict(menu='JobDependencyGraph', order=33,
+            label="Resubmit...",
+            callback=JobResubmitCB,
             enabled=(JobActionPermittedCB, qbUtils.userHasQubePermission, 'submit_job'),
             help='Submit new Job with properties of selected Job'),
         #-------------------------------------------
 
         #-------------------------------------------
-        dict(menu='JobDependencyGraph', order=40, label="-"),                   
-        dict(menu='JobDependencyGraph', order=41, 
-            label="View Output...", 
-            callback=JobViewTaskOutputsCB, 
+        dict(menu='JobDependencyGraph', order=40, label="-"),
+        dict(menu='JobDependencyGraph', order=41,
+            label="View Output...",
+            callback=JobViewTaskOutputsCB,
             help='View output images of Job (if specified) in external viewer'),
 
-        dict(menu='JobDependencyGraph', order=42, 
-            label="Browse Output Dirs...", 
-            callback=JobBrowseDirsTaskOutputCB, 
+        dict(menu='JobDependencyGraph', order=42,
+            label="Browse Output Dirs...",
+            callback=JobBrowseDirsTaskOutputCB,
             help='Open filebrowser for image directories of selected jobs'),
         #-------------------------------------------
 
         #-------------------------------------------
-        dict(menu='JobDependencyGraph', order=50, label="-"),                   
-        dict(menu='JobDependencyGraph', order=51, 
-            label="Execute in Local Shell...", 
-            callback=JobExecuteInShellCB, 
+        dict(menu='JobDependencyGraph', order=50, label="-"),
+        dict(menu='JobDependencyGraph', order=51,
+            label="Execute in Local Shell...",
+            callback=JobExecuteInShellCB,
             help='Execute the selected job from a terminal shell on the local machine.  Recommended to use Worker and logged in as rendering user.'),
         #-------------------------------------------
-        
+
         #-------------------------------------------
-        dict(menu='JobDependencyGraph', order=60, label="-"),                   
-        dict(menu='JobDependencyGraph', order=61, 
-            label="Open Job Log Dir...", 
-            callback=JobLogDirCB, 
+        dict(menu='JobDependencyGraph', order=60, label="-"),
+        dict(menu='JobDependencyGraph', order=61,
+            label="Open Job Log Dir...",
+            callback=JobLogDirCB,
             help='Open the job log directory for this job', enabled=(jobLogPathExists,)),
 
-        dict(menu='JobDependencyGraph', order=62, 
-            label="Zip and Open Job Log Dir...", 
-            callback=JobLogZipCB, 
+        dict(menu='JobDependencyGraph', order=62,
+            label="Zip and Open Job Log Dir...",
+            callback=JobLogZipCB,
             help='Zip and open containing directory for the job log of the selected job', enabled=(jobLogPathIsWriteable,)),
         #-------------------------------------------
 
         #-------------------------------------------
-        dict(menu='JobDependencyGraph', order=70, label="-"),                  
+        dict(menu='JobDependencyGraph', order=70, label="-"),
         dict(menu='JobDependencyGraph', order=71,
              label="Copy Id's to clipboard...",
              callback=JobIdCopyCB,
@@ -1285,7 +1285,7 @@ def createUI():
 
 def qshotCommand(operation, status, jobids):
     logging.info( "setQshotStatus: %s %s, %s" % (operation, status, jobids))
-    command = (r'c:\python27\python.exe c:\qvisten_pipeline\qshot-dev\qshot\programs\qube\commands.py "%s" "%s" "%s"'\
+    command = (r'c:\python27\python.exe c:\qvisten_pipeline\qshot_testing\qshot-3\qshot\programs\qube\commands.py "%s" "%s" "%s"'\
                % (operation, status, ','.join(map(str,jobids))))
     logging.info(command)
     try:
@@ -1299,7 +1299,7 @@ def qshotCommand(operation, status, jobids):
 
     os.startfile(f)
     logging.info("setQshotStatus done - %s" % f)
-    
+
     ##try:
     ##    if not any(['qshot' in p for p in sys.path]):
     ##        if os.getenv('USERNAME'):
@@ -1315,7 +1315,7 @@ def qshotCommand(operation, status, jobids):
     ##    logging.info( "setQshotStatus done")
     ##except Exception as err:
     ##    logging.critical(repr(err))
-        
+
 
 
 #rws04,stasjon52,rws03,sm06,rws02,sm01

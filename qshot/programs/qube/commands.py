@@ -28,10 +28,39 @@ print 'imports:',round(time.time()-tm, 3)
 def qube_gui_command(operation, arg, jobids):
 	print( "qshot/qube_gui_command: %s %s, %s" \
 	              % (operation, arg, jobids))
+
 	tm = time.time()
 	jobs = qb.jobinfo(id=jobids)
 	print 'qb.jobinfo:',round(time.time()-tm, 3)
 
+	if operation=='set_status':
+		set_task_status(arg, jobs)
+	elif operation=='create_note':
+		load_notes(jobs)
+	elif operation=='search_versions':
+		search_versions(jobs)
+	else:
+		raise qshot.ArgumentError('Unknown operation: %s' % operation)
+
+
+def search_versions(jobs):
+	import qshot.entities.version.scan_folders_command_4 as scan
+	shots = {}
+	# "C:/python27/python.exe" C:/qvisten_pipeline/qshot/qshot/entities/version/scan_folders_command_4.py elias anim,layout,render,light,water,cache_anim,vfx,comp,block q001.0_s001.0,q002.0_s001.0,q002.0_s002.0
+	# mysql_hostname: qman.qvisten.no:3306 - user: Qshot_root, db:qshot4
+
+	for job in jobs:
+		projectname, shotname, step = entities_from_jobname(job)
+
+		key = (projectname, step)
+		shots.setdefault(key, [])
+		shots[key].append(shotname)
+
+	for (projectname, step), shots in shots.items():
+		scan.go_baby(projectname, step, shots)
+
+
+def set_task_status(status, jobs):
 	for job in jobs:
 		timing = qs_jobinfo._time2datetime(job)
 		projectname, shotname, step = entities_from_jobname(job)
@@ -70,8 +99,8 @@ def qube_gui_command(operation, arg, jobids):
 		print '-'*100
 		print
 		if len(jobids)>1:
-			ask = raw_input('Press C and Enter to skip, or Enter to apply:\n' + message + '\n')
-			if ask.lower()=='c':
+			ask = raw_input('Press X and Enter to skip, or Enter to apply:\n' + message + '\n')
+			if ask.lower()=='x':
 				continue
 		else:
 			raw_input('Press Enter to apply:\n' + message + '\n')
@@ -120,6 +149,54 @@ def entities_from_jobname(job):
 		return
 	return projectname, shotname, step
 
+
+def __load_notes(jobids):
+	tm = TM = time.time()
+	import weakref
+	import qshot
+	qshot.NO_SPLASHSCREEN = True
+	qshot.QGRID_ENTITY = False
+
+	from qshot.qt import QtGui,QtCore,Qt
+	import qshot.api as api
+	from qshot.qt.darkscheme import applyScheme
+	import qshot.entities.note.note_application as note_app
+	print 'import shot:',round(time.time()-tm, 3)
+
+	qapp = QtGui.QApplication([])
+
+	tm = time.time()
+	jobs = qb.jobinfo(id=jobids)
+	job = jobs[0]
+	print 'qb.jobinfo:',round(time.time()-tm, 3)
+	panels = []
+	for job in jobs:
+		projectname, shotname, step = entities_from_jobname(job)
+		shot = api.find_one('Shot', code=shotname, projectname=projectname)
+
+		tm = time.time()
+		config_page = {'app_id': ('qScripts', 'Qshot_3.0-beta23'),
+			           'gridConfig': {'enableDragXXX': True,
+			                          'initialView': '',
+			                          'thumbnailRatio': 1.7777777699999999},
+			           'name': 'NotePanel',
+			           'page_type': 'Shot',
+			           'projectname': 'elias'
+			           }
+		notePanel = note_app._NoteDemoWindow(None,
+			                                 config_page=config_page,
+			                                 showToc = False)
+		panels.append(weakref.proxy(notePanel))
+		applyScheme(notePanel)
+		notePanel.show()
+		notePanel.APP.set_context(shot)
+		notePanel.APP.window.box.set_create_note_mode('create_note')
+		print 'ADDED NOTES IN %s SEC - total %s' % (round(time.time()-tm, 3),
+			                                        round(time.time()-TM, 3))
+		qapp.exec_()
+
+	#notePanel.deleteLater()
+	sys.exit(0)
 
 if __name__=='__main__':
 	operation, arg, jobids = sys.argv[1:]
