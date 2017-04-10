@@ -22,7 +22,7 @@ HTML = {
 
 
     'Assetfile':  u'''
-    <strong><font size="+1">{code}asdasd</strong></font>
+    <strong><font size="+1">{code}</strong></font>
 <table border="0" width=200>
   <tr>
     <tr>{tdr}<b> {c}Type:{/c} </b></td> <td>{type}</td></tr>

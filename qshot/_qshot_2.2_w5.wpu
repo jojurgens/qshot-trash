@@ -13,16 +13,20 @@ cache.last-mime-type = {loc('../../qshot-dev-notes/qshot/qt/widgets/checkBoxComb
                         loc('sql/_maintenance/maintenance.py'): 'text/x-pyth'\
         'on',
                         loc('sql/session.py'): 'text/x-python',
-                        loc('unknown:<untitled> #69'): 'text/x-diff',
-                        loc('unknown:<untitled> #70'): 'text/x-python',
-                        loc('unknown:<untitled> #71'): 'text/x-python',
-                        loc('unknown:<untitled> #72'): 'text/x-diff',
-                        loc('unknown:<untitled> #73'): 'text/x-diff',
-                        loc('unknown:<untitled> #74'): 'text/x-python',
-                        loc('unknown:<untitled> #75'): 'text/x-python',
-                        loc('unknown:<untitled> #76'): 'text/x-python',
-                        loc('unknown:<untitled> #77'): 'text/x-python'}
+                        loc('unknown:<untitled> #1'): 'text/x-diff',
+                        loc('unknown:<untitled> #2'): 'text/x-python',
+                        loc('unknown:<untitled> #3'): 'text/x-python',
+                        loc('unknown:<untitled> #4'): 'text/x-diff',
+                        loc('unknown:<untitled> #5'): 'text/x-diff',
+                        loc('unknown:<untitled> #6'): 'text/x-python',
+                        loc('unknown:<untitled> #7'): 'text/x-python',
+                        loc('unknown:<untitled> #8'): 'text/x-python',
+                        loc('unknown:<untitled> #9'): 'text/x-python'}
 debug.breakpoints = {loc('../../deploy/qshot_2_6_5/qshot/gui/pages/entity_grid_inject.py'): {141: (0,
+        None,
+        1,
+        0)},
+                     loc('api/gallery.py'): {55: (0,
         None,
         1,
         0)},
@@ -62,43 +66,43 @@ debug.breakpoints = {loc('../../deploy/qshot_2_6_5/qshot/gui/pages/entity_grid_i
         None,
         1,
         0)},
-                     loc('unknown:<untitled> #78'): {9: (0,
+                     loc('unknown:<untitled> #10'): {9: (0,
         None,
         1,
         0)},
-                     loc('unknown:<untitled> #79'): {78: (0,
+                     loc('unknown:<untitled> #11'): {78: (0,
         None,
         1,
         0)},
-                     loc('unknown:<untitled> #80'): {10: (0,
+                     loc('unknown:<untitled> #12'): {10: (0,
         None,
         1,
         0)},
-                     loc('unknown:<untitled> #81'): {11: (0,
+                     loc('unknown:<untitled> #13'): {11: (0,
         None,
         1,
         0)},
-                     loc('unknown:<untitled> #82'): {16: (0,
+                     loc('unknown:<untitled> #14'): {16: (0,
         None,
         1,
         0)},
-                     loc('unknown:<untitled> #83'): {948: (0,
+                     loc('unknown:<untitled> #15'): {948: (0,
         None,
         1,
         0)},
-                     loc('unknown:<untitled> #84'): {6: (0,
+                     loc('unknown:<untitled> #16'): {6: (0,
         None,
         1,
         0)},
-                     loc('unknown:<untitled> #85'): {8: (0,
+                     loc('unknown:<untitled> #17'): {8: (0,
         None,
         1,
         0)},
-                     loc('unknown:<untitled> #86'): {15: (0,
+                     loc('unknown:<untitled> #18'): {15: (0,
         None,
         1,
         0)},
-                     loc('unknown:<untitled> #87'): {7: (0,
+                     loc('unknown:<untitled> #19'): {7: (0,
         None,
         1,
         0)}}
@@ -264,7 +268,6 @@ debug.err-values = {None: {'stack[11].globals': (-2,
         "onstructMap\n",
         None,
         0)},
-                    loc('../external/logview/logview2.pyw'): {},
                     loc('file:S:/pipeline/qscripts/qscripts_current/qscripts/apps/maya/startup/global_usersetup.py'): {},
                     loc('file:S:/pipeline/resources/python/pipeline/4degrees/riffle - A filesystem browser for PySide/source/riffle/browser.py'): {},
                     loc('file:S:/pipeline/resources/python/pyqt-2/Motome - note taking/Motome/__main__.py'): {},
@@ -292,6 +295,7 @@ debug.err-values = {None: {'stack[11].globals': (-2,
                          0)},
                     loc('../../qshot-compat/qshot/gui/main.py'): {},
                     loc('../dupeversiion.py'): {},
+                    loc('../external/logview/logview2.pyw'): {},
                     loc('../external/pyobfuscate.py'): {},
                     loc('QCheckableHeader.py'): {},
                     loc('_config/status.py'): {},
@@ -437,6 +441,7 @@ debug.err-values = {None: {'stack[11].globals': (-2,
                     loc('../../qshot_64/external/logview/logview2.pyw'): {},
                     loc('../../qshot_64/external/pcef/pcef/core/editor.py'): {},
                     loc('../../qshot_beta/qshot/apps/export_shots_to_mov/export_shots_to_mov2.py'): {}}
+debug.exceptions-ignored = {loc('../../deploy-local/qshot_2_6_7/qshot/qgrid/delegates_scratch.py'): {141: True}}
 debug.recent-run-args = {loc('../external/pyobfuscate.py'): [u'"C:\\qvisten_pipeline\\qshot-dev\\qshot\\gui\\pages\\entity_page.py"'],
                          loc('entities/version/purge_frames.py'): [u'purge 45569',
         u'45569',
@@ -594,12 +599,12 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'list-files-first': False,
         'tree-states': {'deep': {'expanded-nodes': [(1,),
         (4,),
-        (7,),
         (12,),
-        (12,
+        (21,),
+        (21,
          0)],
-                                 'selected-nodes': [(7,
-        14)],
+                                 'selected-nodes': [(12,
+        15)],
                                  'top-node': (1,
         4)}},
         'tree-style': 'deep'}}),
@@ -2391,10 +2396,10 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'top-node': [('function def',
                       loc('file:s:/pipeline/qscripts/qScripts_beta/qscripts/apps/maya/startup/menus/menu_render.py'),
                       'refresh')]},
-        loc('unknown:<untitled> #88'): {'expanded-nodes': [],
+        loc('unknown:<untitled> #20'): {'expanded-nodes': [],
         'selected-nodes': [],
         'top-node': None},
-        loc('unknown:<untitled> #89'): {'expanded-nodes': [],
+        loc('unknown:<untitled> #21'): {'expanded-nodes': [],
         'selected-nodes': [],
         'top-node': None},
         u'By Module': {'expanded-nodes': [],
@@ -2427,8 +2432,8 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                                {'tree-state': []})],
                  'primary_view_state': {'area': 'wide',
         'constraint': None,
-        'current_pages': [5],
-        'notebook_display': 'tabs only',
+        'current_pages': [1],
+        'notebook_display': 'normal',
         'notebook_percent': 0.3729626078619367,
         'override_title': None,
         'pagelist': [('debug-exceptions',
@@ -2450,7 +2455,7 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                                        'fRegexFlags': 46,
                                        'fReplaceText': u'shot_count',
                                        'fReverse': False,
-                                       'fSearchText': u'textColor',
+                                       'fSearchText': u'qubeinfo',
                                        'fStartPos': 0,
                                        'fStyle': 'text',
                                        'fWholeWords': False,
@@ -2481,7 +2486,7 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                                        'fRegexFlags': 46,
                                        'fReplaceText': u'PyQt4',
                                        'fReverse': False,
-                                       'fSearchText': u'2.6.3 hide columns hack',
+                                       'fSearchText': u'qubeinfo',
                                        'fStartPos': 0,
                                        'fStyle': 'text',
                                        'fWholeWords': False,
@@ -2518,891 +2523,15 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         -1,
         -1),
                        'attrib-starts': [],
-                       'first-line': 3310,
+                       'first-line': 0,
                        'folded-linenos': [],
-                       'history': {None: ["if self.projectname=='solan3':\n"\
-        "        for sn, values in puppets.items():\n                self.in"\
-        "ject_column(sn, values)\n\n",
-        'query = """\nSELECT x_Shot_Asset.Asset_id, COUNT(Shot.id), Shot.seq'\
-        'name AS shotcount\nFROM Shot, x_Shot_Asset\nWHERE x_Shot_Asset.Asse'\
-        't_id IN (%s)\nAND Shot.id = x_Shot_Asset.Shot_id\nGROUP BY x_Shot_A'\
-        'sset.Asset_id""" % ids\n\n',
-        'shotcounts = sqh.execute(query)\n',
-        "query = \"\"\"\n_Shot_Asset.Asset_id, COUNT(Shot.id), Shot.seqname "\
-        "AS seqname\nt, x_Shot_Asset\nShot_Asset.Asset_id IN (%s)\n.id = x_S"\
-        "hot_Asset.Shot_id\n x_Shot_Asset.Asset_id\"\"\" % ids\nshotcounts ="\
-        " sqh.execute(query)#, inject={'entitytype': 'Asset'})\n\n",
-        "query = \"\"\"\n_Shot_Asset.Asset_id, COUNT(Shot.id), Shot.seqname "\
-        "AS seqname\not, x_Shot_Asset\nShot_Asset.Asset_id IN (%s)\n.id = x_"\
-        "Shot_Asset.Shot_id\n x_Shot_Asset.Asset_id\"\"\" % ids\nshotcounts "\
-        "= sqh.execute(query)#, inject={'entitytype': 'Asset'})\n\n",
-        'print query\n',
-        "query = \"\"\"\nSELECT x_Shot_Asset.Asset_id, COUNT(Shot.id), Shot."\
-        "seqname AS seqname\n FROM Shot, x_Shot_Asset\nWHERE x_Shot_Asset.As"\
-        "set_id IN (%s)\nAND Shot.id = x_Shot_Asset.Shot_id\nGROUP BY x_Shot"\
-        "_Asset.Asset_id\"\"\" % ids\nshotcounts = sqh.execute(query)#, inje"\
-        "ct={'entitytype': 'Asset'})\n\n",
-        'query = """\nSELECT x_Shot_Asset.Asset_id, COUNT(Shot.id) AS shotco'\
-        'unt, Shot.seqname AS seqname\n FROM Shot, x_Shot_Asset\nWHERE x_Sho'\
-        't_Asset.Asset_id IN (%s)\nAND Shot.id = x_Shot_Asset.Shot_id\nGROUP'\
-        ' BY x_Shot_Asset.Asset_id, Shot.seqname""" % ids\n\n',
-        'result = sqh.execute(query)\n',
-        "shotcounts = dict((x['Asset_id'],0) for x in result)\n",
-        "result = dict((x['id'],{'shot_count':0}) for ass in assets)\n",
-        "result = dict((ass['id'],{'shot_count':0}) for ass in assets)\n",
-        "for row in query_result:\n        id = row['Asset_id']\n        res"\
-        "ult['shot_count'][id] += row['shot_count']\n\n",
-        "result = {'shot_count': dict((ass['id'],0) for ass in assets)}\nfor"\
-        " row in query_result:\n        id = row['Asset_id']\n        result"\
-        "['shot_count'][id] += row['shot_count']\n\n",
-        'self.CONTROLLER.COLUMNS\n',
-        'self.CONTROLLER.COLUMNS.getColumnNames()\n',
-        "self.first.sourcedata['entity_type']\n",
-        'project\n',
-        "project['code']\n",
-        'instaLoadTasks()\n',
-        'self.projectname in cnf.NO_TASKS\n',
-        'import qshot.configg.step_status_config as cnf\n',
-        'cnf.NO_TASKS\n',
-        'cnf\n',
-        "data['textColor'].qcolor\n",
-        "data['textColor'].qcolor.rgb\n",
-        "data['textColor'].rgb\n",
-        'fontColor.rgb\n',
-        'fontColor.rgb()\n',
-        'fontColor.toRgb()\n',
-        'fontColor.red()\n'],
-                                   u'file:C:/qvisten_pipeline/qshot-dev/qshot/apps/schedule/msproject_sync.py': ["c"\
-        "lass Task(object):\n\t@property\n\tdef ACWP(self):\n\t\treturn geta"\
-        "ttr(self._task, 'ACWP')\n\n\t@property\n\tdef Active(self):\n\t\tre"\
-        "turn getattr(self._task, 'Active')\n\n\t@property\n\tdef ActualCost"\
-        "(self):\n\t\treturn getattr(self._task, 'ActualCost')\n\n\t@propert"\
-        "y\n\tdef ActualDuration(self):\n\t\treturn getattr(self._task, 'Act"\
-        "ualDuration')\n\n\t@property\n\tdef ActualFinish(self):\n\t\treturn"\
-        " getattr(self._task, 'ActualFinish')\n\n\t@property\n\tdef ActualOv"\
-        "ertimeCost(self):\n\t\treturn getattr(self._task, 'ActualOvertimeCo"\
-        "st')\n\n\t@property\n\tdef ActualOvertimeWork(self):\n\t\treturn ge"\
-        "tattr(self._task, 'ActualOvertimeWork')\n\n\t@property\n\tdef Actua"\
-        "lOvertimeWorkProtected(self):\n\t\treturn getattr(self._task, 'Actu"\
-        "alOvertimeWorkProtected')\n\n\t@property\n\tdef ActualStart(self):"\
-        "\n\t\treturn getattr(self._task, 'ActualStart')\n\n\t@property\n\t"\
-        "def ActualWork(self):\n\t\treturn getattr(self._task, 'ActualWork')"\
-        "\n\n\t@property\n\tdef ActualWorkProtected(self):\n\t\treturn getat"\
-        "tr(self._task, 'ActualWorkProtected')\n\n\t@property\n\tdef Applica"\
-        "tion(self):\n\t\treturn getattr(self._task, 'Application')\n\n\t@pr"\
-        "operty\n\tdef Assignments(self):\n\t\treturn getattr(self._task, 'A"\
-        "ssignments')\n\n\t@property\n\tdef BCWP(self):\n\t\treturn getattr("\
-        "self._task, 'BCWP')\n\n\t@property\n\tdef BCWS(self):\n\t\treturn g"\
-        "etattr(self._task, 'BCWS')\n\n\t@property\n\tdef Baseline10BudgetCo"\
-        "st(self):\n\t\treturn getattr(self._task, 'Baseline10BudgetCost')\n"\
-        "\n\t@property\n\tdef Baseline10BudgetWork(self):\n\t\treturn getatt"\
-        "r(self._task, 'Baseline10BudgetWork')\n\n\t@property\n\tdef Baselin"\
-        "e10Cost(self):\n\t\treturn getattr(self._task, 'Baseline10Cost')\n"\
-        "\n\t@property\n\tdef Baseline10DeliverableFinish(self):\n\t\treturn"\
-        " getattr(self._task, 'Baseline10DeliverableFinish')\n\n\t@property"\
-        "\n\tdef Baseline10DeliverableStart(self):\n\t\treturn getattr(self."\
-        "_task, 'Baseline10DeliverableStart')\n\n\t@property\n\tdef Baseline"\
-        "10Duration(self):\n\t\treturn getattr(self._task, 'Baseline10Durati"\
-        "on')\n\n\t@property\n\tdef Baseline10DurationEstimated(self):\n\t\t"\
-        "return getattr(self._task, 'Baseline10DurationEstimated')\n\n\t@pro"\
-        "perty\n\tdef Baseline10DurationText(self):\n\t\treturn getattr(self"\
-        "._task, 'Baseline10DurationText')\n\n\t@property\n\tdef Baseline10F"\
-        "inish(self):\n\t\treturn getattr(self._task, 'Baseline10Finish')\n"\
-        "\n\t@property\n\tdef Baseline10FinishText(self):\n\t\treturn getatt"\
-        "r(self._task, 'Baseline10FinishText')\n\n\t@property\n\tdef Baselin"\
-        "e10FixedCost(self):\n\t\treturn getattr(self._task, 'Baseline10Fixe"\
-        "dCost')\n\n\t@property\n\tdef Baseline10FixedCostAccrual(self):\n\t"\
-        "\treturn getattr(self._task, 'Baseline10FixedCostAccrual')\n\n\t@pr"\
-        "operty\n\tdef Baseline10Start(self):\n\t\treturn getattr(self._task"\
-        ", 'Baseline10Start')\n\n\t@property\n\tdef Baseline10StartText(self"\
-        "):\n\t\treturn getattr(self._task, 'Baseline10StartText')\n\n\t@pro"\
-        "perty\n\tdef Baseline10Work(self):\n\t\treturn getattr(self._task, "\
-        "'Baseline10Work')\n\n\t@property\n\tdef Baseline1BudgetCost(self):"\
-        "\n\t\treturn getattr(self._task, 'Baseline1BudgetCost')\n\n\t@prope"\
-        "rty\n\tdef Baseline1BudgetWork(self):\n\t\treturn getattr(self._tas"\
-        "k, 'Baseline1BudgetWork')\n\n\t@property\n\tdef Baseline1Cost(self)"\
-        ":\n\t\treturn getattr(self._task, 'Baseline1Cost')\n\n\t@property\n"\
-        "\tdef Baseline1DeliverableFinish(self):\n\t\treturn getattr(self._t"\
-        "ask, 'Baseline1DeliverableFinish')\n\n\t@property\n\tdef Baseline1D"\
-        "eliverableStart(self):\n\t\treturn getattr(self._task, 'Baseline1De"\
-        "liverableStart')\n\n\t@property\n\tdef Baseline1Duration(self):\n\t"\
-        "\treturn getattr(self._task, 'Baseline1Duration')\n\n\t@property\n"\
-        "\tdef Baseline1DurationEstimated(self):\n\t\treturn getattr(self._t"\
-        "ask, 'Baseline1DurationEstimated')\n\n\t@property\n\tdef Baseline1D"\
-        "urationText(self):\n\t\treturn getattr(self._task, 'Baseline1Durati"\
-        "onText')\n\n\t@property\n\tdef Baseline1Finish(self):\n\t\treturn g"\
-        "etattr(self._task, 'Baseline1Finish')\n\n\t@property\n\tdef Baselin"\
-        "e1FinishText(self):\n\t\treturn getattr(self._task, 'Baseline1Finis"\
-        "hText')\n\n\t@property\n\tdef Baseline1FixedCost(self):\n\t\treturn"\
-        " getattr(self._task, 'Baseline1FixedCost')\n\n\t@property\n\tdef Ba"\
-        "seline1FixedCostAccrual(self):\n\t\treturn getattr(self._task, 'Bas"\
-        "eline1FixedCostAccrual')\n\n\t@property\n\tdef Baseline1Start(self)"\
-        ":\n\t\treturn getattr(self._task, 'Baseline1Start')\n\n\t@property"\
-        "\n\tdef Baseline1StartText(self):\n\t\treturn getattr(self._task, '"\
-        "Baseline1StartText')\n\n\t@property\n\tdef Baseline1Work(self):\n\t"\
-        "\treturn getattr(self._task, 'Baseline1Work')\n\n\t@property\n\tdef"\
-        " Baseline2BudgetCost(self):\n\t\treturn getattr(self._task, 'Baseli"\
-        "ne2BudgetCost')\n\n\t@property\n\tdef Baseline2BudgetWork(self):\n"\
-        "\t\treturn getattr(self._task, 'Baseline2BudgetWork')\n\n\t@propert"\
-        "y\n\tdef Baseline2Cost(self):\n\t\treturn getattr(self._task, 'Base"\
-        "line2Cost')\n\n\t@property\n\tdef Baseline2DeliverableFinish(self):"\
-        "\n\t\treturn getattr(self._task, 'Baseline2DeliverableFinish')\n\n"\
-        "\t@property\n\tdef Baseline2DeliverableStart(self):\n\t\treturn get"\
-        "attr(self._task, 'Baseline2DeliverableStart')\n\n\t@property\n\tdef"\
-        " Baseline2Duration(self):\n\t\treturn getattr(self._task, 'Baseline"\
-        "2Duration')\n\n\t@property\n\tdef Baseline2DurationEstimated(self):"\
-        "\n\t\treturn getattr(self._task, 'Baseline2DurationEstimated')\n\n"\
-        "\t@property\n\tdef Baseline2DurationText(self):\n\t\treturn getattr"\
-        "(self._task, 'Baseline2DurationText')\n\n\t@property\n\tdef Baselin"\
-        "e2Finish(self):\n\t\treturn getattr(self._task, 'Baseline2Finish')"\
-        "\n\n\t@property\n\tdef Baseline2FinishText(self):\n\t\treturn getat"\
-        "tr(self._task, 'Baseline2FinishText')\n\n\t@property\n\tdef Baselin"\
-        "e2FixedCost(self):\n\t\treturn getattr(self._task, 'Baseline2FixedC"\
-        "ost')\n\n\t@property\n\tdef Baseline2FixedCostAccrual(self):\n\t\t"\
-        "return getattr(self._task, 'Baseline2FixedCostAccrual')\n\n\t@prope"\
-        "rty\n\tdef Baseline2Start(self):\n\t\treturn getattr(self._task, 'B"\
-        "aseline2Start')\n\n\t@property\n\tdef Baseline2StartText(self):\n\t"\
-        "\treturn getattr(self._task, 'Baseline2StartText')\n\n\t@property\n"\
-        "\tdef Baseline2Work(self):\n\t\treturn getattr(self._task, 'Baselin"\
-        "e2Work')\n\n\t@property\n\tdef Baseline3BudgetCost(self):\n\t\tretu"\
-        "rn getattr(self._task, 'Baseline3BudgetCost')\n\n\t@property\n\tdef"\
-        " Baseline3BudgetWork(self):\n\t\treturn getattr(self._task, 'Baseli"\
-        "ne3BudgetWork')\n\n\t@property\n\tdef Baseline3Cost(self):\n\t\tret"\
-        "urn getattr(self._task, 'Baseline3Cost')\n\n\t@property\n\tdef Base"\
-        "line3DeliverableFinish(self):\n\t\treturn getattr(self._task, 'Base"\
-        "line3DeliverableFinish')\n\n\t@property\n\tdef Baseline3Deliverable"\
-        "Start(self):\n\t\treturn getattr(self._task, 'Baseline3DeliverableS"\
-        "tart')\n\n\t@property\n\tdef Baseline3Duration(self):\n\t\treturn g"\
-        "etattr(self._task, 'Baseline3Duration')\n\n\t@property\n\tdef Basel"\
-        "ine3DurationEstimated(self):\n\t\treturn getattr(self._task, 'Basel"\
-        "ine3DurationEstimated')\n\n\t@property\n\tdef Baseline3DurationText"\
-        "(self):\n\t\treturn getattr(self._task, 'Baseline3DurationText')\n"\
-        "\n\t@property\n\tdef Baseline3Finish(self):\n\t\treturn getattr(sel"\
-        "f._task, 'Baseline3Finish')\n\n\t@property\n\tdef Baseline3FinishTe"\
-        "xt(self):\n\t\treturn getattr(self._task, 'Baseline3FinishText')\n"\
-        "\n\t@property\n\tdef Baseline3FixedCost(self):\n\t\treturn getattr("\
-        "self._task, 'Baseline3FixedCost')\n\n\t@property\n\tdef Baseline3Fi"\
-        "xedCostAccrual(self):\n\t\treturn getattr(self._task, 'Baseline3Fix"\
-        "edCostAccrual')\n\n\t@property\n\tdef Baseline3Start(self):\n\t\tre"\
-        "turn getattr(self._task, 'Baseline3Start')\n\n\t@property\n\tdef Ba"\
-        "seline3StartText(self):\n\t\treturn getattr(self._task, 'Baseline3S"\
-        "tartText')\n\n\t@property\n\tdef Baseline3Work(self):\n\t\treturn g"\
-        "etattr(self._task, 'Baseline3Work')\n\n\t@property\n\tdef Baseline4"\
-        "BudgetCost(self):\n\t\treturn getattr(self._task, 'Baseline4BudgetC"\
-        "ost')\n\n\t@property\n\tdef Baseline4BudgetWork(self):\n\t\treturn "\
-        "getattr(self._task, 'Baseline4BudgetWork')\n\n\t@property\n\tdef Ba"\
-        "seline4Cost(self):\n\t\treturn getattr(self._task, 'Baseline4Cost')"\
-        "\n\n\t@property\n\tdef Baseline4DeliverableFinish(self):\n\t\tretur"\
-        "n getattr(self._task, 'Baseline4DeliverableFinish')\n\n\t@property"\
-        "\n\tdef Baseline4DeliverableStart(self):\n\t\treturn getattr(self._"\
-        "task, 'Baseline4DeliverableStart')\n\n\t@property\n\tdef Baseline4D"\
-        "uration(self):\n\t\treturn getattr(self._task, 'Baseline4Duration')"\
-        "\n\n\t@property\n\tdef Baseline4DurationEstimated(self):\n\t\tretur"\
-        "n getattr(self._task, 'Baseline4DurationEstimated')\n\n\t@property"\
-        "\n\tdef Baseline4DurationText(self):\n\t\treturn getattr(self._task"\
-        ", 'Baseline4DurationText')\n\n\t@property\n\tdef Baseline4Finish(se"\
-        "lf):\n\t\treturn getattr(self._task, 'Baseline4Finish')\n\n\t@prope"\
-        "rty\n\tdef Baseline4FinishText(self):\n\t\treturn getattr(self._tas"\
-        "k, 'Baseline4FinishText')\n\n\t@property\n\tdef Baseline4FixedCost("\
-        "self):\n\t\treturn getattr(self._task, 'Baseline4FixedCost')\n\n\t"\
-        "@property\n\tdef Baseline4FixedCostAccrual(self):\n\t\treturn getat"\
-        "tr(self._task, 'Baseline4FixedCostAccrual')\n\n\t@property\n\tdef B"\
-        "aseline4Start(self):\n\t\treturn getattr(self._task, 'Baseline4Star"\
-        "t')\n\n\t@property\n\tdef Baseline4StartText(self):\n\t\treturn get"\
-        "attr(self._task, 'Baseline4StartText')\n\n\t@property\n\tdef Baseli"\
-        "ne4Work(self):\n\t\treturn getattr(self._task, 'Baseline4Work')\n\n"\
-        "\t@property\n\tdef Baseline5BudgetCost(self):\n\t\treturn getattr(s"\
-        "elf._task, 'Baseline5BudgetCost')\n\n\t@property\n\tdef Baseline5Bu"\
-        "dgetWork(self):\n\t\treturn getattr(self._task, 'Baseline5BudgetWor"\
-        "k')\n\n\t@property\n\tdef Baseline5Cost(self):\n\t\treturn getattr("\
-        "self._task, 'Baseline5Cost')\n\n\t@property\n\tdef Baseline5Deliver"\
-        "ableFinish(self):\n\t\treturn getattr(self._task, 'Baseline5Deliver"\
-        "ableFinish')\n\n\t@property\n\tdef Baseline5DeliverableStart(self):"\
-        "\n\t\treturn getattr(self._task, 'Baseline5DeliverableStart')\n\n\t"\
-        "@property\n\tdef Baseline5Duration(self):\n\t\treturn getattr(self."\
-        "_task, 'Baseline5Duration')\n\n\t@property\n\tdef Baseline5Duration"\
-        "Estimated(self):\n\t\treturn getattr(self._task, 'Baseline5Duration"\
-        "Estimated')\n\n\t@property\n\tdef Baseline5DurationText(self):\n\t"\
-        "\treturn getattr(self._task, 'Baseline5DurationText')\n\n\t@propert"\
-        "y\n\tdef Baseline5Finish(self):\n\t\treturn getattr(self._task, 'Ba"\
-        "seline5Finish')\n\n\t@property\n\tdef Baseline5FinishText(self):\n"\
-        "\t\treturn getattr(self._task, 'Baseline5FinishText')\n\n\t@propert"\
-        "y\n\tdef Baseline5FixedCost(self):\n\t\treturn getattr(self._task, "\
-        "'Baseline5FixedCost')\n\n\t@property\n\tdef Baseline5FixedCostAccru"\
-        "al(self):\n\t\treturn getattr(self._task, 'Baseline5FixedCostAccrua"\
-        "l')\n\n\t@property\n\tdef Baseline5Start(self):\n\t\treturn getattr"\
-        "(self._task, 'Baseline5Start')\n\n\t@property\n\tdef Baseline5Start"\
-        "Text(self):\n\t\treturn getattr(self._task, 'Baseline5StartText')\n"\
-        "\n\t@property\n\tdef Baseline5Work(self):\n\t\treturn getattr(self."\
-        "_task, 'Baseline5Work')\n\n\t@property\n\tdef Baseline6BudgetCost(s"\
-        "elf):\n\t\treturn getattr(self._task, 'Baseline6BudgetCost')\n\n\t"\
-        "@property\n\tdef Baseline6BudgetWork(self):\n\t\treturn getattr(sel"\
-        "f._task, 'Baseline6BudgetWork')\n\n\t@property\n\tdef Baseline6Cost"\
-        "(self):\n\t\treturn getattr(self._task, 'Baseline6Cost')\n\n\t@prop"\
-        "erty\n\tdef Baseline6DeliverableFinish(self):\n\t\treturn getattr(s"\
-        "elf._task, 'Baseline6DeliverableFinish')\n\n\t@property\n\tdef Base"\
-        "line6DeliverableStart(self):\n\t\treturn getattr(self._task, 'Basel"\
-        "ine6DeliverableStart')\n\n\t@property\n\tdef Baseline6Duration(self"\
-        "):\n\t\treturn getattr(self._task, 'Baseline6Duration')\n\n\t@prope"\
-        "rty\n\tdef Baseline6DurationEstimated(self):\n\t\treturn getattr(se"\
-        "lf._task, 'Baseline6DurationEstimated')\n\n\t@property\n\tdef Basel"\
-        "ine6DurationText(self):\n\t\treturn getattr(self._task, 'Baseline6D"\
-        "urationText')\n\n\t@property\n\tdef Baseline6Finish(self):\n\t\tret"\
-        "urn getattr(self._task, 'Baseline6Finish')\n\n\t@property\n\tdef Ba"\
-        "seline6FinishText(self):\n\t\treturn getattr(self._task, 'Baseline6"\
-        "FinishText')\n\n\t@property\n\tdef Baseline6FixedCost(self):\n\t\t"\
-        "return getattr(self._task, 'Baseline6FixedCost')\n\n\t@property\n\t"\
-        "def Baseline6FixedCostAccrual(self):\n\t\treturn getattr(self._task"\
-        ", 'Baseline6FixedCostAccrual')\n\n\t@property\n\tdef Baseline6Start"\
-        "(self):\n\t\treturn getattr(self._task, 'Baseline6Start')\n\n\t@pro"\
-        "perty\n\tdef Baseline6StartText(self):\n\t\treturn getattr(self._ta"\
-        "sk, 'Baseline6StartText')\n\n\t@property\n\tdef Baseline6Work(self)"\
-        ":\n\t\treturn getattr(self._task, 'Baseline6Work')\n\n\t@property\n"\
-        "\tdef Baseline7BudgetCost(self):\n\t\treturn getattr(self._task, 'B"\
-        "aseline7BudgetCost')\n\n\t@property\n\tdef Baseline7BudgetWork(self"\
-        "):\n\t\treturn getattr(self._task, 'Baseline7BudgetWork')\n\n\t@pro"\
-        "perty\n\tdef Baseline7Cost(self):\n\t\treturn getattr(self._task, '"\
-        "Baseline7Cost')\n\n\t@property\n\tdef Baseline7DeliverableFinish(se"\
-        "lf):\n\t\treturn getattr(self._task, 'Baseline7DeliverableFinish')"\
-        "\n\n\t@property\n\tdef Baseline7DeliverableStart(self):\n\t\treturn"\
-        " getattr(self._task, 'Baseline7DeliverableStart')\n\n\t@property\n"\
-        "\tdef Baseline7Duration(self):\n\t\treturn getattr(self._task, 'Bas"\
-        "eline7Duration')\n\n\t@property\n\tdef Baseline7DurationEstimated(s"\
-        "elf):\n\t\treturn getattr(self._task, 'Baseline7DurationEstimated')"\
-        "\n\n\t@property\n\tdef Baseline7DurationText(self):\n\t\treturn get"\
-        "attr(self._task, 'Baseline7DurationText')\n\n\t@property\n\tdef Bas"\
-        "eline7Finish(self):\n\t\treturn getattr(self._task, 'Baseline7Finis"\
-        "h')\n\n\t@property\n\tdef Baseline7FinishText(self):\n\t\treturn ge"\
-        "tattr(self._task, 'Baseline7FinishText')\n\n\t@property\n\tdef Base"\
-        "line7FixedCost(self):\n\t\treturn getattr(self._task, 'Baseline7Fix"\
-        "edCost')\n\n\t@property\n\tdef Baseline7FixedCostAccrual(self):\n\t"\
-        "\treturn getattr(self._task, 'Baseline7FixedCostAccrual')\n\n\t@pro"\
-        "perty\n\tdef Baseline7Start(self):\n\t\treturn getattr(self._task, "\
-        "'Baseline7Start')\n\n\t@property\n\tdef Baseline7StartText(self):\n"\
-        "\t\treturn getattr(self._task, 'Baseline7StartText')\n\n\t@property"\
-        "\n\tdef Baseline7Work(self):\n\t\treturn getattr(self._task, 'Basel"\
-        "ine7Work')\n\n\t@property\n\tdef Baseline8BudgetCost(self):\n\t\tre"\
-        "turn getattr(self._task, 'Baseline8BudgetCost')\n\n\t@property\n\t"\
-        "def Baseline8BudgetWork(self):\n\t\treturn getattr(self._task, 'Bas"\
-        "eline8BudgetWork')\n\n\t@property\n\tdef Baseline8Cost(self):\n\t\t"\
-        "return getattr(self._task, 'Baseline8Cost')\n\n\t@property\n\tdef B"\
-        "aseline8DeliverableFinish(self):\n\t\treturn getattr(self._task, 'B"\
-        "aseline8DeliverableFinish')\n\n\t@property\n\tdef Baseline8Delivera"\
-        "bleStart(self):\n\t\treturn getattr(self._task, 'Baseline8Deliverab"\
-        "leStart')\n\n\t@property\n\tdef Baseline8Duration(self):\n\t\tretur"\
-        "n getattr(self._task, 'Baseline8Duration')\n\n\t@property\n\tdef Ba"\
-        "seline8DurationEstimated(self):\n\t\treturn getattr(self._task, 'Ba"\
-        "seline8DurationEstimated')\n\n\t@property\n\tdef Baseline8DurationT"\
-        "ext(self):\n\t\treturn getattr(self._task, 'Baseline8DurationText')"\
-        "\n\n\t@property\n\tdef Baseline8Finish(self):\n\t\treturn getattr(s"\
-        "elf._task, 'Baseline8Finish')\n\n\t@property\n\tdef Baseline8Finish"\
-        "Text(self):\n\t\treturn getattr(self._task, 'Baseline8FinishText')"\
-        "\n\n\t@property\n\tdef Baseline8FixedCost(self):\n\t\treturn getatt"\
-        "r(self._task, 'Baseline8FixedCost')\n\n\t@property\n\tdef Baseline8"\
-        "FixedCostAccrual(self):\n\t\treturn getattr(self._task, 'Baseline8F"\
-        "ixedCostAccrual')\n\n\t@property\n\tdef Baseline8Start(self):\n\t\t"\
-        "return getattr(self._task, 'Baseline8Start')\n\n\t@property\n\tdef "\
-        "Baseline8StartText(self):\n\t\treturn getattr(self._task, 'Baseline"\
-        "8StartText')\n\n\t@property\n\tdef Baseline8Work(self):\n\t\treturn"\
-        " getattr(self._task, 'Baseline8Work')\n\n\t@property\n\tdef Baselin"\
-        "e9BudgetCost(self):\n\t\treturn getattr(self._task, 'Baseline9Budge"\
-        "tCost')\n\n\t@property\n\tdef Baseline9BudgetWork(self):\n\t\tretur"\
-        "n getattr(self._task, 'Baseline9BudgetWork')\n\n\t@property\n\tdef "\
-        "Baseline9Cost(self):\n\t\treturn getattr(self._task, 'Baseline9Cost"\
-        "')\n\n\t@property\n\tdef Baseline9DeliverableFinish(self):\n\t\tret"\
-        "urn getattr(self._task, 'Baseline9DeliverableFinish')\n\n\t@propert"\
-        "y\n\tdef Baseline9DeliverableStart(self):\n\t\treturn getattr(self."\
-        "_task, 'Baseline9DeliverableStart')\n\n\t@property\n\tdef Baseline9"\
-        "Duration(self):\n\t\treturn getattr(self._task, 'Baseline9Duration'"\
-        ")\n\n\t@property\n\tdef Baseline9DurationEstimated(self):\n\t\tretu"\
-        "rn getattr(self._task, 'Baseline9DurationEstimated')\n\n\t@property"\
-        "\n\tdef Baseline9DurationText(self):\n\t\treturn getattr(self._task"\
-        ", 'Baseline9DurationText')\n\n\t@property\n\tdef Baseline9Finish(se"\
-        "lf):\n\t\treturn getattr(self._task, 'Baseline9Finish')\n\n\t@prope"\
-        "rty\n\tdef Baseline9FinishText(self):\n\t\treturn getattr(self._tas"\
-        "k, 'Baseline9FinishText')\n\n\t@property\n\tdef Baseline9FixedCost("\
-        "self):\n\t\treturn getattr(self._task, 'Baseline9FixedCost')\n\n\t"\
-        "@property\n\tdef Baseline9FixedCostAccrual(self):\n\t\treturn getat"\
-        "tr(self._task, 'Baseline9FixedCostAccrual')\n\n\t@property\n\tdef B"\
-        "aseline9Start(self):\n\t\treturn getattr(self._task, 'Baseline9Star"\
-        "t')\n\n\t@property\n\tdef Baseline9StartText(self):\n\t\treturn get"\
-        "attr(self._task, 'Baseline9StartText')\n\n\t@property\n\tdef Baseli"\
-        "ne9Work(self):\n\t\treturn getattr(self._task, 'Baseline9Work')\n\n"\
-        "\t@property\n\tdef BaselineBudgetCost(self):\n\t\treturn getattr(se"\
-        "lf._task, 'BaselineBudgetCost')\n\n\t@property\n\tdef BaselineBudge"\
-        "tWork(self):\n\t\treturn getattr(self._task, 'BaselineBudgetWork')"\
-        "\n\n\t@property\n\tdef BaselineCost(self):\n\t\treturn getattr(self"\
-        "._task, 'BaselineCost')\n\n\t@property\n\tdef BaselineDeliverableFi"\
-        "nish(self):\n\t\treturn getattr(self._task, 'BaselineDeliverableFin"\
-        "ish')\n\n\t@property\n\tdef BaselineDeliverableStart(self):\n\t\tre"\
-        "turn getattr(self._task, 'BaselineDeliverableStart')\n\n\t@property"\
-        "\n\tdef BaselineDuration(self):\n\t\treturn getattr(self._task, 'Ba"\
-        "selineDuration')\n\n\t@property\n\tdef BaselineDurationEstimated(se"\
-        "lf):\n\t\treturn getattr(self._task, 'BaselineDurationEstimated')\n"\
-        "\n\t@property\n\tdef BaselineDurationText(self):\n\t\treturn getatt"\
-        "r(self._task, 'BaselineDurationText')\n\n\t@property\n\tdef Baselin"\
-        "eFinish(self):\n\t\treturn getattr(self._task, 'BaselineFinish')\n"\
-        "\n\t@property\n\tdef BaselineFinishText(self):\n\t\treturn getattr("\
-        "self._task, 'BaselineFinishText')\n\n\t@property\n\tdef BaselineFix"\
-        "edCost(self):\n\t\treturn getattr(self._task, 'BaselineFixedCost')"\
-        "\n\n\t@property\n\tdef BaselineFixedCostAccrual(self):\n\t\treturn "\
-        "getattr(self._task, 'BaselineFixedCostAccrual')\n\n\t@property\n\t"\
-        "def BaselineStart(self):\n\t\treturn getattr(self._task, 'BaselineS"\
-        "tart')\n\n\t@property\n\tdef BaselineStartText(self):\n\t\treturn g"\
-        "etattr(self._task, 'BaselineStartText')\n\n\t@property\n\tdef Basel"\
-        "ineWork(self):\n\t\treturn getattr(self._task, 'BaselineWork')\n\n"\
-        "\t@property\n\tdef BudgetCost(self):\n\t\treturn getattr(self._task"\
-        ", 'BudgetCost')\n\n\t@property\n\tdef BudgetWork(self):\n\t\treturn"\
-        " getattr(self._task, 'BudgetWork')\n\n\t@property\n\tdef CPI(self):"\
-        "\n\t\treturn getattr(self._task, 'CPI')\n\n\t@property\n\tdef CV(se"\
-        "lf):\n\t\treturn getattr(self._task, 'CV')\n\n\t@property\n\tdef CV"\
-        "Percent(self):\n\t\treturn getattr(self._task, 'CVPercent')\n\n\t@p"\
-        "roperty\n\tdef Calendar(self):\n\t\treturn getattr(self._task, 'Cal"\
-        "endar')\n\n\t@property\n\tdef CalendarGuid(self):\n\t\treturn getat"\
-        "tr(self._task, 'CalendarGuid')\n\n\t@property\n\tdef CalendarObject"\
-        "(self):\n\t\treturn getattr(self._task, 'CalendarObject')\n\n\t@pro"\
-        "perty\n\tdef Confirmed(self):\n\t\treturn getattr(self._task, 'Conf"\
-        "irmed')\n\n\t@property\n\tdef ConstraintDate(self):\n\t\treturn get"\
-        "attr(self._task, 'ConstraintDate')\n\n\t@property\n\tdef Constraint"\
-        "Type(self):\n\t\treturn getattr(self._task, 'ConstraintType')\n\n\t"\
-        "@property\n\tdef Contact(self):\n\t\treturn getattr(self._task, 'Co"\
-        "ntact')\n\n\t@property\n\tdef Cost(self):\n\t\treturn getattr(self."\
-        "_task, 'Cost')\n\n\t@property\n\tdef Cost1(self):\n\t\treturn getat"\
-        "tr(self._task, 'Cost1')\n\n\t@property\n\tdef Cost10(self):\n\t\tre"\
-        "turn getattr(self._task, 'Cost10')\n\n\t@property\n\tdef Cost2(self"\
-        "):\n\t\treturn getattr(self._task, 'Cost2')\n\n\t@property\n\tdef C"\
-        "ost3(self):\n\t\treturn getattr(self._task, 'Cost3')\n\n\t@property"\
-        "\n\tdef Cost4(self):\n\t\treturn getattr(self._task, 'Cost4')\n\n\t"\
-        "@property\n\tdef Cost5(self):\n\t\treturn getattr(self._task, 'Cost"\
-        "5')\n\n\t@property\n\tdef Cost6(self):\n\t\treturn getattr(self._ta"\
-        "sk, 'Cost6')\n\n\t@property\n\tdef Cost7(self):\n\t\treturn getattr"\
-        "(self._task, 'Cost7')\n\n\t@property\n\tdef Cost8(self):\n\t\tretur"\
-        "n getattr(self._task, 'Cost8')\n\n\t@property\n\tdef Cost9(self):\n"\
-        "\t\treturn getattr(self._task, 'Cost9')\n\n\t@property\n\tdef CostV"\
-        "ariance(self):\n\t\treturn getattr(self._task, 'CostVariance')\n\n"\
-        "\t@property\n\tdef Created(self):\n\t\treturn getattr(self._task, '"\
-        "Created')\n\n\t@property\n\tdef Critical(self):\n\t\treturn getattr"\
-        "(self._task, 'Critical')\n\n\t@property\n\tdef Date1(self):\n\t\tre"\
-        "turn getattr(self._task, 'Date1')\n\n\t@property\n\tdef Date10(self"\
-        "):\n\t\treturn getattr(self._task, 'Date10')\n\n\t@property\n\tdef "\
-        "Date2(self):\n\t\treturn getattr(self._task, 'Date2')\n\n\t@propert"\
-        "y\n\tdef Date3(self):\n\t\treturn getattr(self._task, 'Date3')\n\n"\
-        "\t@property\n\tdef Date4(self):\n\t\treturn getattr(self._task, 'Da"\
-        "te4')\n\n\t@property\n\tdef Date5(self):\n\t\treturn getattr(self._"\
-        "task, 'Date5')\n\n\t@property\n\tdef Date6(self):\n\t\treturn getat"\
-        "tr(self._task, 'Date6')\n\n\t@property\n\tdef Date7(self):\n\t\tret"\
-        "urn getattr(self._task, 'Date7')\n\n\t@property\n\tdef Date8(self):"\
-        "\n\t\treturn getattr(self._task, 'Date8')\n\n\t@property\n\tdef Dat"\
-        "e9(self):\n\t\treturn getattr(self._task, 'Date9')\n\n\t@property\n"\
-        "\tdef Deadline(self):\n\t\treturn getattr(self._task, 'Deadline')\n"\
-        "\n\t@property\n\tdef DeliverableFinish(self):\n\t\treturn getattr(s"\
-        "elf._task, 'DeliverableFinish')\n\n\t@property\n\tdef DeliverableGu"\
-        "id(self):\n\t\treturn getattr(self._task, 'DeliverableGuid')\n\n\t"\
-        "@property\n\tdef DeliverableName(self):\n\t\treturn getattr(self._t"\
-        "ask, 'DeliverableName')\n\n\t@property\n\tdef DeliverableStart(self"\
-        "):\n\t\treturn getattr(self._task, 'DeliverableStart')\n\n\t@proper"\
-        "ty\n\tdef DeliverableType(self):\n\t\treturn getattr(self._task, 'D"\
-        "eliverableType')\n\n\t@property\n\tdef Duration(self):\n\t\treturn "\
-        "getattr(self._task, 'Duration')\n\n\t@property\n\tdef Duration1(sel"\
-        "f):\n\t\treturn getattr(self._task, 'Duration1')\n\n\t@property\n\t"\
-        "def Duration10(self):\n\t\treturn getattr(self._task, 'Duration10')"\
-        "\n\n\t@property\n\tdef Duration10Estimated(self):\n\t\treturn getat"\
-        "tr(self._task, 'Duration10Estimated')\n\n\t@property\n\tdef Duratio"\
-        "n1Estimated(self):\n\t\treturn getattr(self._task, 'Duration1Estima"\
-        "ted')\n\n\t@property\n\tdef Duration2(self):\n\t\treturn getattr(se"\
-        "lf._task, 'Duration2')\n\n\t@property\n\tdef Duration2Estimated(sel"\
-        "f):\n\t\treturn getattr(self._task, 'Duration2Estimated')\n\n\t@pro"\
-        "perty\n\tdef Duration3(self):\n\t\treturn getattr(self._task, 'Dura"\
-        "tion3')\n\n\t@property\n\tdef Duration3Estimated(self):\n\t\treturn"\
-        " getattr(self._task, 'Duration3Estimated')\n\n\t@property\n\tdef Du"\
-        "ration4(self):\n\t\treturn getattr(self._task, 'Duration4')\n\n\t@p"\
-        "roperty\n\tdef Duration4Estimated(self):\n\t\treturn getattr(self._"\
-        "task, 'Duration4Estimated')\n\n\t@property\n\tdef Duration5(self):"\
-        "\n\t\treturn getattr(self._task, 'Duration5')\n\n\t@property\n\tdef"\
-        " Duration5Estimated(self):\n\t\treturn getattr(self._task, 'Duratio"\
-        "n5Estimated')\n\n\t@property\n\tdef Duration6(self):\n\t\treturn ge"\
-        "tattr(self._task, 'Duration6')\n\n\t@property\n\tdef Duration6Estim"\
-        "ated(self):\n\t\treturn getattr(self._task, 'Duration6Estimated')\n"\
-        "\n\t@property\n\tdef Duration7(self):\n\t\treturn getattr(self._tas"\
-        "k, 'Duration7')\n\n\t@property\n\tdef Duration7Estimated(self):\n\t"\
-        "\treturn getattr(self._task, 'Duration7Estimated')\n\n\t@property\n"\
-        "\tdef Duration8(self):\n\t\treturn getattr(self._task, 'Duration8')"\
-        "\n\n\t@property\n\tdef Duration8Estimated(self):\n\t\treturn getatt"\
-        "r(self._task, 'Duration8Estimated')\n\n\t@property\n\tdef Duration9"\
-        "(self):\n\t\treturn getattr(self._task, 'Duration9')\n\n\t@property"\
-        "\n\tdef Duration9Estimated(self):\n\t\treturn getattr(self._task, '"\
-        "Duration9Estimated')\n\n\t@property\n\tdef DurationText(self):\n\t"\
-        "\treturn getattr(self._task, 'DurationText')\n\n\t@property\n\tdef "\
-        "DurationVariance(self):\n\t\treturn getattr(self._task, 'DurationVa"\
-        "riance')\n\n\t@property\n\tdef EAC(self):\n\t\treturn getattr(self."\
-        "_task, 'EAC')\n\n\t@property\n\tdef EarlyFinish(self):\n\t\treturn "\
-        "getattr(self._task, 'EarlyFinish')\n\n\t@property\n\tdef EarlyStart"\
-        "(self):\n\t\treturn getattr(self._task, 'EarlyStart')\n\n\t@propert"\
-        "y\n\tdef EarnedValueMethod(self):\n\t\treturn getattr(self._task, '"\
-        "EarnedValueMethod')\n\n\t@property\n\tdef EffortDriven(self):\n\t\t"\
-        "return getattr(self._task, 'EffortDriven')\n\n\t@property\n\tdef Er"\
-        "rorMessage(self):\n\t\treturn getattr(self._task, 'ErrorMessage')\n"\
-        "\n\t@property\n\tdef Estimated(self):\n\t\treturn getattr(self._tas"\
-        "k, 'Estimated')\n\n\t@property\n\tdef ExternalTask(self):\n\t\tretu"\
-        "rn getattr(self._task, 'ExternalTask')\n\n\t@property\n\tdef Finish"\
-        "(self):\n\t\treturn getattr(self._task, 'Finish')\n\n\t@property\n"\
-        "\tdef Finish1(self):\n\t\treturn getattr(self._task, 'Finish1')\n\n"\
-        "\t@property\n\tdef Finish10(self):\n\t\treturn getattr(self._task, "\
-        "'Finish10')\n\n\t@property\n\tdef Finish2(self):\n\t\treturn getatt"\
-        "r(self._task, 'Finish2')\n\n\t@property\n\tdef Finish3(self):\n\t\t"\
-        "return getattr(self._task, 'Finish3')\n\n\t@property\n\tdef Finish4"\
-        "(self):\n\t\treturn getattr(self._task, 'Finish4')\n\n\t@property\n"\
-        "\tdef Finish5(self):\n\t\treturn getattr(self._task, 'Finish5')\n\n"\
-        "\t@property\n\tdef Finish6(self):\n\t\treturn getattr(self._task, '"\
-        "Finish6')\n\n\t@property\n\tdef Finish7(self):\n\t\treturn getattr("\
-        "self._task, 'Finish7')\n\n\t@property\n\tdef Finish8(self):\n\t\tre"\
-        "turn getattr(self._task, 'Finish8')\n\n\t@property\n\tdef Finish9(s"\
-        "elf):\n\t\treturn getattr(self._task, 'Finish9')\n\n\t@property\n\t"\
-        "def FinishSlack(self):\n\t\treturn getattr(self._task, 'FinishSlack"\
-        "')\n\n\t@property\n\tdef FinishText(self):\n\t\treturn getattr(self"\
-        "._task, 'FinishText')\n\n\t@property\n\tdef FinishVariance(self):\n"\
-        "\t\treturn getattr(self._task, 'FinishVariance')\n\n\t@property\n\t"\
-        "def FixedCost(self):\n\t\treturn getattr(self._task, 'FixedCost')\n"\
-        "\n\t@property\n\tdef FixedCostAccrual(self):\n\t\treturn getattr(se"\
-        "lf._task, 'FixedCostAccrual')\n\n\t@property\n\tdef FixedDuration(s"\
-        "elf):\n\t\treturn getattr(self._task, 'FixedDuration')\n\n\t@proper"\
-        "ty\n\tdef Flag1(self):\n\t\treturn getattr(self._task, 'Flag1')\n\n"\
-        "\t@property\n\tdef Flag10(self):\n\t\treturn getattr(self._task, 'F"\
-        "lag10')\n\n\t@property\n\tdef Flag11(self):\n\t\treturn getattr(sel"\
-        "f._task, 'Flag11')\n\n\t@property\n\tdef Flag12(self):\n\t\treturn "\
-        "getattr(self._task, 'Flag12')\n\n\t@property\n\tdef Flag13(self):\n"\
-        "\t\treturn getattr(self._task, 'Flag13')\n\n\t@property\n\tdef Flag"\
-        "14(self):\n\t\treturn getattr(self._task, 'Flag14')\n\n\t@property"\
-        "\n\tdef Flag15(self):\n\t\treturn getattr(self._task, 'Flag15')\n\n"\
-        "\t@property\n\tdef Flag16(self):\n\t\treturn getattr(self._task, 'F"\
-        "lag16')\n\n\t@property\n\tdef Flag17(self):\n\t\treturn getattr(sel"\
-        "f._task, 'Flag17')\n\n\t@property\n\tdef Flag18(self):\n\t\treturn "\
-        "getattr(self._task, 'Flag18')\n\n\t@property\n\tdef Flag19(self):\n"\
-        "\t\treturn getattr(self._task, 'Flag19')\n\n\t@property\n\tdef Flag"\
-        "2(self):\n\t\treturn getattr(self._task, 'Flag2')\n\n\t@property\n"\
-        "\tdef Flag20(self):\n\t\treturn getattr(self._task, 'Flag20')\n\n\t"\
-        "@property\n\tdef Flag3(self):\n\t\treturn getattr(self._task, 'Flag"\
-        "3')\n\n\t@property\n\tdef Flag4(self):\n\t\treturn getattr(self._ta"\
-        "sk, 'Flag4')\n\n\t@property\n\tdef Flag5(self):\n\t\treturn getattr"\
-        "(self._task, 'Flag5')\n\n\t@property\n\tdef Flag6(self):\n\t\tretur"\
-        "n getattr(self._task, 'Flag6')\n\n\t@property\n\tdef Flag7(self):\n"\
-        "\t\treturn getattr(self._task, 'Flag7')\n\n\t@property\n\tdef Flag8"\
-        "(self):\n\t\treturn getattr(self._task, 'Flag8')\n\n\t@property\n\t"\
-        "def Flag9(self):\n\t\treturn getattr(self._task, 'Flag9')\n\n\t@pro"\
-        "perty\n\tdef FreeSlack(self):\n\t\treturn getattr(self._task, 'Free"\
-        "Slack')\n\n\t@property\n\tdef GroupBySummary(self):\n\t\treturn get"\
-        "attr(self._task, 'GroupBySummary')\n\n\t@property\n\tdef Guid(self)"\
-        ":\n\t\treturn getattr(self._task, 'Guid')\n\n\t@property\n\tdef Hid"\
-        "eBar(self):\n\t\treturn getattr(self._task, 'HideBar')\n\n\t@proper"\
-        "ty\n\tdef Hyperlink(self):\n\t\treturn getattr(self._task, 'Hyperli"\
-        "nk')\n\n\t@property\n\tdef HyperlinkAddress(self):\n\t\treturn geta"\
-        "ttr(self._task, 'HyperlinkAddress')\n\n\t@property\n\tdef Hyperlink"\
-        "HREF(self):\n\t\treturn getattr(self._task, 'HyperlinkHREF')\n\n\t"\
-        "@property\n\tdef HyperlinkScreenTip(self):\n\t\treturn getattr(self"\
-        "._task, 'HyperlinkScreenTip')\n\n\t@property\n\tdef HyperlinkSubAdd"\
-        "ress(self):\n\t\treturn getattr(self._task, 'HyperlinkSubAddress')"\
-        "\n\n\t@property\n\tdef ID(self):\n\t\treturn getattr(self._task, 'I"\
-        "D')\n\n\t@property\n\tdef IgnoreResourceCalendar(self):\n\t\treturn"\
-        " getattr(self._task, 'IgnoreResourceCalendar')\n\n\t@property\n\tde"\
-        "f IgnoreWarnings(self):\n\t\treturn getattr(self._task, 'IgnoreWarn"\
-        "ings')\n\n\t@property\n\tdef Index(self):\n\t\treturn getattr(self."\
-        "_task, 'Index')\n\n\t@property\n\tdef IsDurationValid(self):\n\t\t"\
-        "return getattr(self._task, 'IsDurationValid')\n\n\t@property\n\tdef"\
-        " IsFinishValid(self):\n\t\treturn getattr(self._task, 'IsFinishVali"\
-        "d')\n\n\t@property\n\tdef IsPublished(self):\n\t\treturn getattr(se"\
-        "lf._task, 'IsPublished')\n\n\t@property\n\tdef IsStartValid(self):"\
-        "\n\t\treturn getattr(self._task, 'IsStartValid')\n\n\t@property\n\t"\
-        "def LateFinish(self):\n\t\treturn getattr(self._task, 'LateFinish')"\
-        "\n\n\t@property\n\tdef LateStart(self):\n\t\treturn getattr(self._t"\
-        "ask, 'LateStart')\n\n\t@property\n\tdef LevelIndividualAssignments("\
-        "self):\n\t\treturn getattr(self._task, 'LevelIndividualAssignments'"\
-        ")\n\n\t@property\n\tdef LevelingCanSplit(self):\n\t\treturn getattr"\
-        "(self._task, 'LevelingCanSplit')\n\n\t@property\n\tdef LevelingDela"\
-        "y(self):\n\t\treturn getattr(self._task, 'LevelingDelay')\n\n\t@pro"\
-        "perty\n\tdef LinkedFields(self):\n\t\treturn getattr(self._task, 'L"\
-        "inkedFields')\n\n\t@property\n\tdef Manual(self):\n\t\treturn getat"\
-        "tr(self._task, 'Manual')\n\n\t@property\n\tdef Marked(self):\n\t\t"\
-        "return getattr(self._task, 'Marked')\n\n\t@property\n\tdef Mileston"\
-        "e(self):\n\t\treturn getattr(self._task, 'Milestone')\n\n\t@propert"\
-        "y\n\tdef Name(self):\n\t\treturn getattr(self._task, 'Name')\n\n\t"\
-        "@property\n\tdef Notes(self):\n\t\treturn getattr(self._task, 'Note"\
-        "s')\n\n\t@property\n\tdef Number1(self):\n\t\treturn getattr(self._"\
-        "task, 'Number1')\n\n\t@property\n\tdef Number10(self):\n\t\treturn "\
-        "getattr(self._task, 'Number10')\n\n\t@property\n\tdef Number11(self"\
-        "):\n\t\treturn getattr(self._task, 'Number11')\n\n\t@property\n\tde"\
-        "f Number12(self):\n\t\treturn getattr(self._task, 'Number12')\n\n\t"\
-        "@property\n\tdef Number13(self):\n\t\treturn getattr(self._task, 'N"\
-        "umber13')\n\n\t@property\n\tdef Number14(self):\n\t\treturn getattr"\
-        "(self._task, 'Number14')\n\n\t@property\n\tdef Number15(self):\n\t"\
-        "\treturn getattr(self._task, 'Number15')\n\n\t@property\n\tdef Numb"\
-        "er16(self):\n\t\treturn getattr(self._task, 'Number16')\n\n\t@prope"\
-        "rty\n\tdef Number17(self):\n\t\treturn getattr(self._task, 'Number1"\
-        "7')\n\n\t@property\n\tdef Number18(self):\n\t\treturn getattr(self."\
-        "_task, 'Number18')\n\n\t@property\n\tdef Number19(self):\n\t\tretur"\
-        "n getattr(self._task, 'Number19')\n\n\t@property\n\tdef Number2(sel"\
-        "f):\n\t\treturn getattr(self._task, 'Number2')\n\n\t@property\n\tde"\
-        "f Number20(self):\n\t\treturn getattr(self._task, 'Number20')\n\n\t"\
-        "@property\n\tdef Number3(self):\n\t\treturn getattr(self._task, 'Nu"\
-        "mber3')\n\n\t@property\n\tdef Number4(self):\n\t\treturn getattr(se"\
-        "lf._task, 'Number4')\n\n\t@property\n\tdef Number5(self):\n\t\tretu"\
-        "rn getattr(self._task, 'Number5')\n\n\t@property\n\tdef Number6(sel"\
-        "f):\n\t\treturn getattr(self._task, 'Number6')\n\n\t@property\n\tde"\
-        "f Number7(self):\n\t\treturn getattr(self._task, 'Number7')\n\n\t@p"\
-        "roperty\n\tdef Number8(self):\n\t\treturn getattr(self._task, 'Numb"\
-        "er8')\n\n\t@property\n\tdef Number9(self):\n\t\treturn getattr(self"\
-        "._task, 'Number9')\n\n\t@property\n\tdef Objects(self):\n\t\treturn"\
-        " getattr(self._task, 'Objects')\n\n\t@property\n\tdef OutlineChildr"\
-        "en(self):\n\t\treturn getattr(self._task, 'OutlineChildren')\n\n\t"\
-        "@property\n\tdef OutlineCode1(self):\n\t\treturn getattr(self._task"\
-        ", 'OutlineCode1')\n\n\t@property\n\tdef OutlineCode10(self):\n\t\t"\
-        "return getattr(self._task, 'OutlineCode10')\n\n\t@property\n\tdef O"\
-        "utlineCode2(self):\n\t\treturn getattr(self._task, 'OutlineCode2')"\
-        "\n\n\t@property\n\tdef OutlineCode3(self):\n\t\treturn getattr(self"\
-        "._task, 'OutlineCode3')\n\n\t@property\n\tdef OutlineCode4(self):\n"\
-        "\t\treturn getattr(self._task, 'OutlineCode4')\n\n\t@property\n\tde"\
-        "f OutlineCode5(self):\n\t\treturn getattr(self._task, 'OutlineCode5"\
-        "')\n\n\t@property\n\tdef OutlineCode6(self):\n\t\treturn getattr(se"\
-        "lf._task, 'OutlineCode6')\n\n\t@property\n\tdef OutlineCode7(self):"\
-        "\n\t\treturn getattr(self._task, 'OutlineCode7')\n\n\t@property\n\t"\
-        "def OutlineCode8(self):\n\t\treturn getattr(self._task, 'OutlineCod"\
-        "e8')\n\n\t@property\n\tdef OutlineCode9(self):\n\t\treturn getattr("\
-        "self._task, 'OutlineCode9')\n\n\t@property\n\tdef OutlineLevel(self"\
-        "):\n\t\treturn getattr(self._task, 'OutlineLevel')\n\n\t@property\n"\
-        "\tdef OutlineNumber(self):\n\t\treturn getattr(self._task, 'Outline"\
-        "Number')\n\n\t@property\n\tdef OutlineParent(self):\n\t\treturn get"\
-        "attr(self._task, 'OutlineParent')\n\n\t@property\n\tdef Overallocat"\
-        "ed(self):\n\t\treturn getattr(self._task, 'Overallocated')\n\n\t@pr"\
-        "operty\n\tdef OvertimeCost(self):\n\t\treturn getattr(self._task, '"\
-        "OvertimeCost')\n\n\t@property\n\tdef OvertimeWork(self):\n\t\tretur"\
-        "n getattr(self._task, 'OvertimeWork')\n\n\t@property\n\tdef Parent("\
-        "self):\n\t\treturn getattr(self._task, 'Parent')\n\n\t@property\n\t"\
-        "def PathDrivenSuccessor(self):\n\t\treturn getattr(self._task, 'Pat"\
-        "hDrivenSuccessor')\n\n\t@property\n\tdef PathDrivingPredecessor(sel"\
-        "f):\n\t\treturn getattr(self._task, 'PathDrivingPredecessor')\n\n\t"\
-        "@property\n\tdef PathPredecessor(self):\n\t\treturn getattr(self._t"\
-        "ask, 'PathPredecessor')\n\n\t@property\n\tdef PathSuccessor(self):"\
-        "\n\t\treturn getattr(self._task, 'PathSuccessor')\n\n\t@property\n"\
-        "\tdef PercentComplete(self):\n\t\treturn getattr(self._task, 'Perce"\
-        "ntComplete')\n\n\t@property\n\tdef PercentWorkComplete(self):\n\t\t"\
-        "return getattr(self._task, 'PercentWorkComplete')\n\n\t@property\n"\
-        "\tdef PhysicalPercentComplete(self):\n\t\treturn getattr(self._task"\
-        ", 'PhysicalPercentComplete')\n\n\t@property\n\tdef Placeholder(self"\
-        "):\n\t\treturn getattr(self._task, 'Placeholder')\n\n\t@property\n"\
-        "\tdef PredecessorTasks(self):\n\t\treturn getattr(self._task, 'Pred"\
-        "ecessorTasks')\n\n\t@property\n\tdef Predecessors(self):\n\t\tretur"\
-        "n getattr(self._task, 'Predecessors')\n\n\t@property\n\tdef Preleve"\
-        "ledFinish(self):\n\t\treturn getattr(self._task, 'PreleveledFinish'"\
-        ")\n\n\t@property\n\tdef PreleveledStart(self):\n\t\treturn getattr("\
-        "self._task, 'PreleveledStart')\n\n\t@property\n\tdef Priority(self)"\
-        ":\n\t\treturn getattr(self._task, 'Priority')\n\n\t@property\n\tdef"\
-        " Project(self):\n\t\treturn getattr(self._task, 'Project')\n\n\t@pr"\
-        "operty\n\tdef RecalcFlags(self):\n\t\treturn getattr(self._task, 'R"\
-        "ecalcFlags')\n\n\t@property\n\tdef Recurring(self):\n\t\treturn get"\
-        "attr(self._task, 'Recurring')\n\n\t@property\n\tdef RegularWork(sel"\
-        "f):\n\t\treturn getattr(self._task, 'RegularWork')\n\n\t@property\n"\
-        "\tdef RemainingCost(self):\n\t\treturn getattr(self._task, 'Remaini"\
-        "ngCost')\n\n\t@property\n\tdef RemainingDuration(self):\n\t\treturn"\
-        " getattr(self._task, 'RemainingDuration')\n\n\t@property\n\tdef Rem"\
-        "ainingOvertimeCost(self):\n\t\treturn getattr(self._task, 'Remainin"\
-        "gOvertimeCost')\n\n\t@property\n\tdef RemainingOvertimeWork(self):"\
-        "\n\t\treturn getattr(self._task, 'RemainingOvertimeWork')\n\n\t@pro"\
-        "perty\n\tdef RemainingWork(self):\n\t\treturn getattr(self._task, '"\
-        "RemainingWork')\n\n\t@property\n\tdef ResourceGroup(self):\n\t\tret"\
-        "urn getattr(self._task, 'ResourceGroup')\n\n\t@property\n\tdef Reso"\
-        "urceInitials(self):\n\t\treturn getattr(self._task, 'ResourceInitia"\
-        "ls')\n\n\t@property\n\tdef ResourceNames(self):\n\t\treturn getattr"\
-        "(self._task, 'ResourceNames')\n\n\t@property\n\tdef ResourcePhoneti"\
-        "cs(self):\n\t\treturn getattr(self._task, 'ResourcePhonetics')\n\n"\
-        "\t@property\n\tdef Resources(self):\n\t\treturn getattr(self._task,"\
-        " 'Resources')\n\n\t@property\n\tdef ResponsePending(self):\n\t\tret"\
-        "urn getattr(self._task, 'ResponsePending')\n\n\t@property\n\tdef Re"\
-        "sume(self):\n\t\treturn getattr(self._task, 'Resume')\n\n\t@propert"\
-        "y\n\tdef ResumeNoEarlierThan(self):\n\t\treturn getattr(self._task,"\
-        " 'ResumeNoEarlierThan')\n\n\t@property\n\tdef Rollup(self):\n\t\tre"\
-        "turn getattr(self._task, 'Rollup')\n\n\t@property\n\tdef SPI(self):"\
-        "\n\t\treturn getattr(self._task, 'SPI')\n\n\t@property\n\tdef SV(se"\
-        "lf):\n\t\treturn getattr(self._task, 'SV')\n\n\t@property\n\tdef SV"\
-        "Percent(self):\n\t\treturn getattr(self._task, 'SVPercent')\n\n\t@p"\
-        "roperty\n\tdef ScheduledDuration(self):\n\t\treturn getattr(self._t"\
-        "ask, 'ScheduledDuration')\n\n\t@property\n\tdef ScheduledFinish(sel"\
-        "f):\n\t\treturn getattr(self._task, 'ScheduledFinish')\n\n\t@proper"\
-        "ty\n\tdef ScheduledStart(self):\n\t\treturn getattr(self._task, 'Sc"\
-        "heduledStart')\n\n\t@property\n\tdef SplitParts(self):\n\t\treturn "\
-        "getattr(self._task, 'SplitParts')\n\n\t@property\n\tdef Start(self)"\
-        ":\n\t\treturn getattr(self._task, 'Start')\n\n\t@property\n\tdef St"\
-        "art1(self):\n\t\treturn getattr(self._task, 'Start1')\n\n\t@propert"\
-        "y\n\tdef Start10(self):\n\t\treturn getattr(self._task, 'Start10')"\
-        "\n\n\t@property\n\tdef Start2(self):\n\t\treturn getattr(self._task"\
-        ", 'Start2')\n\n\t@property\n\tdef Start3(self):\n\t\treturn getattr"\
-        "(self._task, 'Start3')\n\n\t@property\n\tdef Start4(self):\n\t\tret"\
-        "urn getattr(self._task, 'Start4')\n\n\t@property\n\tdef Start5(self"\
-        "):\n\t\treturn getattr(self._task, 'Start5')\n\n\t@property\n\tdef "\
-        "Start6(self):\n\t\treturn getattr(self._task, 'Start6')\n\n\t@prope"\
-        "rty\n\tdef Start7(self):\n\t\treturn getattr(self._task, 'Start7')"\
-        "\n\n\t@property\n\tdef Start8(self):\n\t\treturn getattr(self._task"\
-        ", 'Start8')\n\n\t@property\n\tdef Start9(self):\n\t\treturn getattr"\
-        "(self._task, 'Start9')\n\n\t@property\n\tdef StartDriver(self):\n\t"\
-        "\treturn getattr(self._task, 'StartDriver')\n\n\t@property\n\tdef S"\
-        "tartSlack(self):\n\t\treturn getattr(self._task, 'StartSlack')\n\n"\
-        "\t@property\n\tdef StartText(self):\n\t\treturn getattr(self._task,"\
-        " 'StartText')\n\n\t@property\n\tdef StartVariance(self):\n\t\tretur"\
-        "n getattr(self._task, 'StartVariance')\n\n\t@property\n\tdef Status"\
-        "(self):\n\t\treturn getattr(self._task, 'Status')\n\n\t@property\n"\
-        "\tdef StatusManagerName(self):\n\t\treturn getattr(self._task, 'Sta"\
-        "tusManagerName')\n\n\t@property\n\tdef Stop(self):\n\t\treturn geta"\
-        "ttr(self._task, 'Stop')\n\n\t@property\n\tdef SubProjectReadOnly(se"\
-        "lf):\n\t\treturn getattr(self._task, 'SubProjectReadOnly')\n\n\t@pr"\
-        "operty\n\tdef Subproject(self):\n\t\treturn getattr(self._task, 'Su"\
-        "bproject')\n\n\t@property\n\tdef SuccessorTasks(self):\n\t\treturn "\
-        "getattr(self._task, 'SuccessorTasks')\n\n\t@property\n\tdef Success"\
-        "ors(self):\n\t\treturn getattr(self._task, 'Successors')\n\n\t@prop"\
-        "erty\n\tdef Summary(self):\n\t\treturn getattr(self._task, 'Summary"\
-        "')\n\n\t@property\n\tdef TCPI(self):\n\t\treturn getattr(self._task"\
-        ", 'TCPI')\n\n\t@property\n\tdef TaskDependencies(self):\n\t\treturn"\
-        " getattr(self._task, 'TaskDependencies')\n\n\t@property\n\tdef Team"\
-        "StatusPending(self):\n\t\treturn getattr(self._task, 'TeamStatusPen"\
-        "ding')\n\n\t@property\n\tdef Text1(self):\n\t\treturn getattr(self."\
-        "_task, 'Text1')\n\n\t@property\n\tdef Text10(self):\n\t\treturn get"\
-        "attr(self._task, 'Text10')\n\n\t@property\n\tdef Text11(self):\n\t"\
-        "\treturn getattr(self._task, 'Text11')\n\n\t@property\n\tdef Text12"\
-        "(self):\n\t\treturn getattr(self._task, 'Text12')\n\n\t@property\n"\
-        "\tdef Text13(self):\n\t\treturn getattr(self._task, 'Text13')\n\n\t"\
-        "@property\n\tdef Text14(self):\n\t\treturn getattr(self._task, 'Tex"\
-        "t14')\n\n\t@property\n\tdef Text15(self):\n\t\treturn getattr(self."\
-        "_task, 'Text15')\n\n\t@property\n\tdef Text16(self):\n\t\treturn ge"\
-        "tattr(self._task, 'Text16')\n\n\t@property\n\tdef Text17(self):\n\t"\
-        "\treturn getattr(self._task, 'Text17')\n\n\t@property\n\tdef Text18"\
-        "(self):\n\t\treturn getattr(self._task, 'Text18')\n\n\t@property\n"\
-        "\tdef Text19(self):\n\t\treturn getattr(self._task, 'Text19')\n\n\t"\
-        "@property\n\tdef Text2(self):\n\t\treturn getattr(self._task, 'Text"\
-        "2')\n\n\t@property\n\tdef Text20(self):\n\t\treturn getattr(self._t"\
-        "ask, 'Text20')\n\n\t@property\n\tdef Text21(self):\n\t\treturn geta"\
-        "ttr(self._task, 'Text21')\n\n\t@property\n\tdef Text22(self):\n\t\t"\
-        "return getattr(self._task, 'Text22')\n\n\t@property\n\tdef Text23(s"\
-        "elf):\n\t\treturn getattr(self._task, 'Text23')\n\n\t@property\n\t"\
-        "def Text24(self):\n\t\treturn getattr(self._task, 'Text24')\n\n\t@p"\
-        "roperty\n\tdef Text25(self):\n\t\treturn getattr(self._task, 'Text2"\
-        "5')\n\n\t@property\n\tdef Text26(self):\n\t\treturn getattr(self._t"\
-        "ask, 'Text26')\n\n\t@property\n\tdef Text27(self):\n\t\treturn geta"\
-        "ttr(self._task, 'Text27')\n\n\t@property\n\tdef Text28(self):\n\t\t"\
-        "return getattr(self._task, 'Text28')\n\n\t@property\n\tdef Text29(s"\
-        "elf):\n\t\treturn getattr(self._task, 'Text29')\n\n\t@property\n\t"\
-        "def Text3(self):\n\t\treturn getattr(self._task, 'Text3')\n\n\t@pro"\
-        "perty\n\tdef Text30(self):\n\t\treturn getattr(self._task, 'Text30'"\
-        ")\n\n\t@property\n\tdef Text4(self):\n\t\treturn getattr(self._task"\
-        ", 'Text4')\n\n\t@property\n\tdef Text5(self):\n\t\treturn getattr(s"\
-        "elf._task, 'Text5')\n\n\t@property\n\tdef Text6(self):\n\t\treturn "\
-        "getattr(self._task, 'Text6')\n\n\t@property\n\tdef Text7(self):\n\t"\
-        "\treturn getattr(self._task, 'Text7')\n\n\t@property\n\tdef Text8(s"\
-        "elf):\n\t\treturn getattr(self._task, 'Text8')\n\n\t@property\n\tde"\
-        "f Text9(self):\n\t\treturn getattr(self._task, 'Text9')\n\n\t@prope"\
-        "rty\n\tdef TotalSlack(self):\n\t\treturn getattr(self._task, 'Total"\
-        "Slack')\n\n\t@property\n\tdef Type(self):\n\t\treturn getattr(self."\
-        "_task, 'Type')\n\n\t@property\n\tdef UniqueID(self):\n\t\treturn ge"\
-        "tattr(self._task, 'UniqueID')\n\n\t@property\n\tdef UniqueIDPredece"\
-        "ssors(self):\n\t\treturn getattr(self._task, 'UniqueIDPredecessors'"\
-        ")\n\n\t@property\n\tdef UniqueIDSuccessors(self):\n\t\treturn getat"\
-        "tr(self._task, 'UniqueIDSuccessors')\n\n\t@property\n\tdef UpdateNe"\
-        "eded(self):\n\t\treturn getattr(self._task, 'UpdateNeeded')\n\n\t@p"\
-        "roperty\n\tdef VAC(self):\n\t\treturn getattr(self._task, 'VAC')\n"\
-        "\n\t@property\n\tdef WBS(self):\n\t\treturn getattr(self._task, 'WB"\
-        "S')\n\n\t@property\n\tdef WBSPredecessors(self):\n\t\treturn getatt"\
-        "r(self._task, 'WBSPredecessors')\n\n\t@property\n\tdef WBSSuccessor"\
-        "s(self):\n\t\treturn getattr(self._task, 'WBSSuccessors')\n\n\t@pro"\
-        "perty\n\tdef Warning(self):\n\t\treturn getattr(self._task, 'Warnin"\
-        "g')\n\n\t@property\n\tdef Work(self):\n\t\treturn getattr(self._tas"\
-        "k, 'Work')\n\n\t@property\n\tdef WorkVariance(self):\n\t\treturn ge"\
-        "tattr(self._task, 'WorkVariance')\n\n\n",
-        'dir(Task)\n',
-        "[x for x in dir(Task) if not x.startswith('_')]\n",
-        "COLUMNS = ['ACWP',\n 'Active',\n 'ActualCost',\n 'ActualDuration',"\
-        "\n 'ActualFinish',\n 'ActualOvertimeCost',\n 'ActualOvertimeWork',"\
-        "\n 'ActualOvertimeWorkProtected',\n 'ActualStart',\n 'ActualWork',"\
-        "\n 'ActualWorkProtected',\n 'Application',\n 'Assignments',\n 'BCWP"\
-        "',\n 'BCWS',\n 'Baseline10BudgetCost',\n 'Baseline10BudgetWork',\n"\
-        " 'Baseline10Cost',\n 'Baseline10DeliverableFinish',\n 'Baseline10De"\
-        "liverableStart',\n 'Baseline10Duration',\n 'Baseline10DurationEstim"\
-        "ated',\n 'Baseline10DurationText',\n 'Baseline10Finish',\n 'Baselin"\
-        "e10FinishText',\n 'Baseline10FixedCost',\n 'Baseline10FixedCostAccr"\
-        "ual',\n 'Baseline10Start',\n 'Baseline10StartText',\n 'Baseline10Wo"\
-        "rk',\n 'Baseline1BudgetCost',\n 'Baseline1BudgetWork',\n 'Baseline1"\
-        "Cost',\n 'Baseline1DeliverableFinish',\n 'Baseline1DeliverableStart"\
-        "',\n 'Baseline1Duration',\n 'Baseline1DurationEstimated',\n 'Baseli"\
-        "ne1DurationText',\n 'Baseline1Finish',\n 'Baseline1FinishText',\n '"\
-        "Baseline1FixedCost',\n 'Baseline1FixedCostAccrual',\n 'Baseline1Sta"\
-        "rt',\n 'Baseline1StartText',\n 'Baseline1Work',\n 'Baseline2BudgetC"\
-        "ost',\n 'Baseline2BudgetWork',\n 'Baseline2Cost',\n 'Baseline2Deliv"\
-        "erableFinish',\n 'Baseline2DeliverableStart',\n 'Baseline2Duration'"\
-        ",\n 'Baseline2DurationEstimated',\n 'Baseline2DurationText',\n 'Bas"\
-        "eline2Finish',\n 'Baseline2FinishText',\n 'Baseline2FixedCost',\n '"\
-        "Baseline2FixedCostAccrual',\n 'Baseline2Start',\n 'Baseline2StartTe"\
-        "xt',\n 'Baseline2Work',\n 'Baseline3BudgetCost',\n 'Baseline3Budget"\
-        "Work',\n 'Baseline3Cost',\n 'Baseline3DeliverableFinish',\n 'Baseli"\
-        "ne3DeliverableStart',\n 'Baseline3Duration',\n 'Baseline3DurationEs"\
-        "timated',\n 'Baseline3DurationText',\n 'Baseline3Finish',\n 'Baseli"\
-        "ne3FinishText',\n 'Baseline3FixedCost',\n 'Baseline3FixedCostAccrua"\
-        "l',\n 'Baseline3Start',\n 'Baseline3StartText',\n 'Baseline3Work',"\
-        "\n 'Baseline4BudgetCost',\n 'Baseline4BudgetWork',\n 'Baseline4Cost"\
-        "',\n 'Baseline4DeliverableFinish',\n 'Baseline4DeliverableStart',\n"\
-        " 'Baseline4Duration',\n 'Baseline4DurationEstimated',\n 'Baseline4D"\
-        "urationText',\n 'Baseline4Finish',\n 'Baseline4FinishText',\n 'Base"\
-        "line4FixedCost',\n 'Baseline4FixedCostAccrual',\n 'Baseline4Start',"\
-        "\n 'Baseline4StartText',\n 'Baseline4Work',\n 'Baseline5BudgetCost'"\
-        ",\n 'Baseline5BudgetWork',\n 'Baseline5Cost',\n 'Baseline5Deliverab"\
-        "leFinish',\n 'Baseline5DeliverableStart',\n 'Baseline5Duration',\n"\
-        " 'Baseline5DurationEstimated',\n 'Baseline5DurationText',\n 'Baseli"\
-        "ne5Finish',\n 'Baseline5FinishText',\n 'Baseline5FixedCost',\n 'Bas"\
-        "eline5FixedCostAccrual',\n 'Baseline5Start',\n 'Baseline5StartText'"\
-        ",\n 'Baseline5Work',\n 'Baseline6BudgetCost',\n 'Baseline6BudgetWor"\
-        "k',\n 'Baseline6Cost',\n 'Baseline6DeliverableFinish',\n 'Baseline6"\
-        "DeliverableStart',\n 'Baseline6Duration',\n 'Baseline6DurationEstim"\
-        "ated',\n 'Baseline6DurationText',\n 'Baseline6Finish',\n 'Baseline6"\
-        "FinishText',\n 'Baseline6FixedCost',\n 'Baseline6FixedCostAccrual',"\
-        "\n 'Baseline6Start',\n 'Baseline6StartText',\n 'Baseline6Work',\n '"\
-        "Baseline7BudgetCost',\n 'Baseline7BudgetWork',\n 'Baseline7Cost',\n"\
-        " 'Baseline7DeliverableFinish',\n 'Baseline7DeliverableStart',\n 'Ba"\
-        "seline7Duration',\n 'Baseline7DurationEstimated',\n 'Baseline7Durat"\
-        "ionText',\n 'Baseline7Finish',\n 'Baseline7FinishText',\n 'Baseline"\
-        "7FixedCost',\n 'Baseline7FixedCostAccrual',\n 'Baseline7Start',\n '"\
-        "Baseline7StartText',\n 'Baseline7Work',\n 'Baseline8BudgetCost',\n"\
-        " 'Baseline8BudgetWork',\n 'Baseline8Cost',\n 'Baseline8DeliverableF"\
-        "inish',\n 'Baseline8DeliverableStart',\n 'Baseline8Duration',\n 'Ba"\
-        "seline8DurationEstimated',\n 'Baseline8DurationText',\n 'Baseline8F"\
-        "inish',\n 'Baseline8FinishText',\n 'Baseline8FixedCost',\n 'Baselin"\
-        "e8FixedCostAccrual',\n 'Baseline8Start',\n 'Baseline8StartText',\n"\
-        " 'Baseline8Work',\n 'Baseline9BudgetCost',\n 'Baseline9BudgetWork',"\
-        "\n 'Baseline9Cost',\n 'Baseline9DeliverableFinish',\n 'Baseline9Del"\
-        "iverableStart',\n 'Baseline9Duration',\n 'Baseline9DurationEstimate"\
-        "d',\n 'Baseline9DurationText',\n 'Baseline9Finish',\n 'Baseline9Fin"\
-        "ishText',\n 'Baseline9FixedCost',\n 'Baseline9FixedCostAccrual',\n"\
-        " 'Baseline9Start',\n 'Baseline9StartText',\n 'Baseline9Work',\n 'Ba"\
-        "selineBudgetCost',\n 'BaselineBudgetWork',\n 'BaselineCost',\n 'Bas"\
-        "elineDeliverableFinish',\n 'BaselineDeliverableStart',\n 'BaselineD"\
-        "uration',\n 'BaselineDurationEstimated',\n 'BaselineDurationText',"\
-        "\n 'BaselineFinish',\n 'BaselineFinishText',\n 'BaselineFixedCost',"\
-        "\n 'BaselineFixedCostAccrual',\n 'BaselineStart',\n 'BaselineStartT"\
-        "ext',\n 'BaselineWork',\n 'BudgetCost',\n 'BudgetWork',\n 'CPI',\n"\
-        " 'CV',\n 'CVPercent',\n 'Calendar',\n 'CalendarGuid',\n 'CalendarOb"\
-        "ject',\n 'Confirmed',\n 'ConstraintDate',\n 'ConstraintType',\n 'Co"\
-        "ntact',\n 'Cost',\n 'Cost1',\n 'Cost10',\n 'Cost2',\n 'Cost3',\n 'C"\
-        "ost4',\n 'Cost5',\n 'Cost6',\n 'Cost7',\n 'Cost8',\n 'Cost9',\n 'Co"\
-        "stVariance',\n 'Created',\n 'Critical',\n 'Date1',\n 'Date10',\n 'D"\
-        "ate2',\n 'Date3',\n 'Date4',\n 'Date5',\n 'Date6',\n 'Date7',\n 'Da"\
-        "te8',\n 'Date9',\n 'Deadline',\n 'DeliverableFinish',\n 'Deliverabl"\
-        "eGuid',\n 'DeliverableName',\n 'DeliverableStart',\n 'DeliverableTy"\
-        "pe',\n 'Duration',\n 'Duration1',\n 'Duration10',\n 'Duration10Esti"\
-        "mated',\n 'Duration1Estimated',\n 'Duration2',\n 'Duration2Estimate"\
-        "d',\n 'Duration3',\n 'Duration3Estimated',\n 'Duration4',\n 'Durati"\
-        "on4Estimated',\n 'Duration5',\n 'Duration5Estimated',\n 'Duration6'"\
-        ",\n 'Duration6Estimated',\n 'Duration7',\n 'Duration7Estimated',\n"\
-        " 'Duration8',\n 'Duration8Estimated',\n 'Duration9',\n 'Duration9Es"\
-        "timated',\n 'DurationText',\n 'DurationVariance',\n 'EAC',\n 'Early"\
-        "Finish',\n 'EarlyStart',\n 'EarnedValueMethod',\n 'EffortDriven',\n"\
-        " 'ErrorMessage',\n 'Estimated',\n 'ExternalTask',\n 'Finish',\n 'Fi"\
-        "nish1',\n 'Finish10',\n 'Finish2',\n 'Finish3',\n 'Finish4',\n 'Fin"\
-        "ish5',\n 'Finish6',\n 'Finish7',\n 'Finish8',\n 'Finish9',\n 'Finis"\
-        "hSlack',\n 'FinishText',\n 'FinishVariance',\n 'FixedCost',\n 'Fixe"\
-        "dCostAccrual',\n 'FixedDuration',\n 'Flag1',\n 'Flag10',\n 'Flag11'"\
-        ",\n 'Flag12',\n 'Flag13',\n 'Flag14',\n 'Flag15',\n 'Flag16',\n 'Fl"\
-        "ag17',\n 'Flag18',\n 'Flag19',\n 'Flag2',\n 'Flag20',\n 'Flag3',\n"\
-        " 'Flag4',\n 'Flag5',\n 'Flag6',\n 'Flag7',\n 'Flag8',\n 'Flag9',\n"\
-        " 'FreeSlack',\n 'GroupBySummary',\n 'Guid',\n 'HideBar',\n 'Hyperli"\
-        "nk',\n 'HyperlinkAddress',\n 'HyperlinkHREF',\n 'HyperlinkScreenTip"\
-        "',\n 'HyperlinkSubAddress',\n 'ID',\n 'IgnoreResourceCalendar',\n '"\
-        "IgnoreWarnings',\n 'Index',\n 'IsDurationValid',\n 'IsFinishValid',"\
-        "\n 'IsPublished',\n 'IsStartValid',\n 'LateFinish',\n 'LateStart',"\
-        "\n 'LevelIndividualAssignments',\n 'LevelingCanSplit',\n 'LevelingD"\
-        "elay',\n 'LinkedFields',\n 'Manual',\n 'Marked',\n 'Milestone',\n '"\
-        "Name',\n 'Notes',\n 'Number1',\n 'Number10',\n 'Number11',\n 'Numbe"\
-        "r12',\n 'Number13',\n 'Number14',\n 'Number15',\n 'Number16',\n 'Nu"\
-        "mber17',\n 'Number18',\n 'Number19',\n 'Number2',\n 'Number20',\n '"\
-        "Number3',\n 'Number4',\n 'Number5',\n 'Number6',\n 'Number7',\n 'Nu"\
-        "mber8',\n 'Number9',\n 'Objects',\n 'OutlineChildren',\n 'OutlineCo"\
-        "de1',\n 'OutlineCode10',\n 'OutlineCode2',\n 'OutlineCode3',\n 'Out"\
-        "lineCode4',\n 'OutlineCode5',\n 'OutlineCode6',\n 'OutlineCode7',\n"\
-        " 'OutlineCode8',\n 'OutlineCode9',\n 'OutlineLevel',\n 'OutlineNumb"\
-        "er',\n 'OutlineParent',\n 'Overallocated',\n 'OvertimeCost',\n 'Ove"\
-        "rtimeWork',\n 'Parent',\n 'PathDrivenSuccessor',\n 'PathDrivingPred"\
-        "ecessor',\n 'PathPredecessor',\n 'PathSuccessor',\n 'PercentComplet"\
-        "e',\n 'PercentWorkComplete',\n 'PhysicalPercentComplete',\n 'Placeh"\
-        "older',\n 'PredecessorTasks',\n 'Predecessors',\n 'PreleveledFinish"\
-        "',\n 'PreleveledStart',\n 'Priority',\n 'Project',\n 'RecalcFlags',"\
-        "\n 'Recurring',\n 'RegularWork',\n 'RemainingCost',\n 'RemainingDur"\
-        "ation',\n 'RemainingOvertimeCost',\n 'RemainingOvertimeWork',\n 'Re"\
-        "mainingWork',\n 'ResourceGroup',\n 'ResourceInitials',\n 'ResourceN"\
-        "ames',\n 'ResourcePhonetics',\n 'Resources',\n 'ResponsePending',\n"\
-        " 'Resume',\n 'ResumeNoEarlierThan',\n 'Rollup',\n 'SPI',\n 'SV',\n"\
-        " 'SVPercent',\n 'ScheduledDuration',\n 'ScheduledFinish',\n 'Schedu"\
-        "ledStart',\n 'SplitParts',\n 'Start',\n 'Start1',\n 'Start10',\n 'S"\
-        "tart2',\n 'Start3',\n 'Start4',\n 'Start5',\n 'Start6',\n 'Start7',"\
-        "\n 'Start8',\n 'Start9',\n 'StartDriver',\n 'StartSlack',\n 'StartT"\
-        "ext',\n 'StartVariance',\n 'Status',\n 'StatusManagerName',\n 'Stop"\
-        "',\n 'SubProjectReadOnly',\n 'Subproject',\n 'SuccessorTasks',\n 'S"\
-        "uccessors',\n 'Summary',\n 'TCPI',\n 'TaskDependencies',\n 'TeamSta"\
-        "tusPending',\n 'Text1',\n 'Text10',\n 'Text11',\n 'Text12',\n 'Text"\
-        "13',\n 'Text14',\n 'Text15',\n 'Text16',\n 'Text17',\n 'Text18',\n"\
-        " 'Text19',\n 'Text2',\n 'Text20',\n 'Text21',\n 'Text22',\n 'Text23"\
-        "',\n 'Text24',\n 'Text25',\n 'Text26',\n 'Text27',\n 'Text28',\n 'T"\
-        "ext29',\n 'Text3',\n 'Text30',\n 'Text4',\n 'Text5',\n 'Text6',\n '"\
-        "Text7',\n 'Text8',\n 'Text9',\n 'TotalSlack',\n 'Type',\n 'UniqueID"\
-        "',\n 'UniqueIDPredecessors',\n 'UniqueIDSuccessors',\n 'UpdateNeede"\
-        "d',\n 'VAC',\n 'WBS',\n 'WBSPredecessors',\n 'WBSSuccessors',\n 'Wa"\
-        "rning',\n 'Work',\n 'WorkVariance']\n\n\n",
-        'for t in tasks:\n        name = t.obj.Name\n        for c in COLUMN'\
-        'S:\n                print name, c, getattr(t.obj, c)\n\n',
-        'for t in tasks.values():\n        name = t.obj.Name\n        for c '\
-        'in COLUMNS:\n                print name, c, getattr(t.obj, c)\n\n',
-        "for t in tasks.values():\n        name = t.obj.Name\n        for c "\
-        "in COLUMNS:\n                print name, c, ' - ', getattr(t.obj, c"\
-        ")\n\n",
-        "for t in tasks.values():\n        name = t.obj.Name + '_' + t.obj.T"\
-        "ext4\n        for c in COLUMNS:\n                print name, c, ' -"\
-        " ', getattr(t.obj, c)\n\n"],
-                                   u'file:C:/qvisten_pipeline/qshot-dev/qshot/gui/main.py': ['c'\
-        'ell\n',
-        '[col for col in self.COLUMNS]\n',
-        'for col in self.COLUMNS:\n        if not col.saveWidth:\n          '\
-        '      print col.code\n\n',
-        'col\n',
-        'columnsWidth_saved[col.code]\n',
-        'columnsWidth_saved.get(col.code, 9999)<col.saveWidthMinimum\n',
-        'self.APP.project\n',
-        'self.APP.page().projectname\n',
-        "settings['columnsVisible']\n",
-        "settings['columnsVisible'].pop(settings['columnsVisible'].index(c))"\
-        "\n"],
-                                   u'file:c:/qvisten_pipeline/deploy/qshot_2_6_5/qshot/gui/main.py': ["d"\
-        "ata[0]['projectname']\n",
-        'cell.cell\n'],
-                                   u'file:c:/qvisten_pipeline/qshot-dev/qshot/gui/main.py': ["s"\
-        "ettings['columnsHidden']\n",
-        "settings['columnsVisible']\n",
-        'self._name\n',
-        'row =  ROWDATA[0]\n',
-        'row.id._columnConfig\n',
-        'row._ccolumnNames\n',
-        'columnNames\n',
-        'self.COLUMNS\n',
-        "[x.code for x in columnList if x.columnGroup=='Sequences']\n",
-        "seqColumns = [x.code for x in columnList if x.columnGroup=='Sequenc"\
-        "es']\n",
-        "for k in seqColumns:\n        result[k] = len([k for row in ROWDATA"\
-        " if row[k].value])\n        if not result[k]:\n                resu"\
-        "lt[k] = ''\n\n",
-        "seqColumns = [x.code for x in columnList if x.columnGroup=='Sequenc"\
-        "es']\n#result = dict((x,0) for x in CONFIG.SOLAN3_PUPPET_COUNT)\nfo"\
-        "r k in seqColumns:\n        result[k] = len([k for row in ROWDATA i"\
-        "f row[k].value])\n        if not result[k]:\n                result"\
-        "[k] = ''\n\n",
-        '[x.shot_count.value for x in ROWDATA]\n',
-        'row.shot_count.value\n',
-        "int(row.shot_count.value.split(' '))\n",
-        "int(row.shot_count.value.split(' ')[0])\n"]},
+                       'history': {None: ["data['qubeinfo']\n",
+        "info.HTML[data['entity_type']].format(**data)\n"]},
                        'launch-id': None,
-                       'sel-line': 3332,
-                       'sel-line-start': 236371,
-                       'selection_end': 236371,
-                       'selection_start': 236371}),
+                       'sel-line': 4,
+                       'sel-line-start': 758,
+                       'selection_end': 758,
+                       'selection_start': 758}),
                      ('debug-watch',
                       'wide',
                       0,
@@ -3441,76 +2570,18 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                       'wide',
                       0,
                       {})],
-        'primary_view_state': {'editor_states': ({'bookmarks': ([[loc('qgrid/delegates_base.py'),
-        {'attrib-starts': [('BaseDelegate',
-                            327)],
-         'first-line': 365,
+        'primary_view_state': {'editor_states': ({'bookmarks': ([[loc('gui/main.py'),
+        {'attrib-starts': [('QshotWindow',
+                            74),
+                           ('QshotWindow.set_project',
+                            552)],
+         'first-line': 551,
          'folded-linenos': [],
-         'sel-line': 400,
-         'sel-line-start': 14266,
-         'selection_end': 14314,
-         'selection_start': 14314},
-        1479129078.657],
-        [loc('qt/color.py'),
-         {'attrib-starts': [('Color2',
-                             81),
-                            ('Color2.qbrush',
-                             155)],
-          'first-line': 119,
-          'folded-linenos': [],
-          'sel-line': 156,
-          'sel-line-start': 4138,
-          'selection_end': 4138,
-          'selection_start': 4138},
-         1479129080.791],
-        [loc('qgrid/delegates_base.py'),
-         {'attrib-starts': [('BaseDelegate',
-                             327),
-                            ('BaseDelegate.paintText',
-                             429)],
-          'first-line': 439,
-          'folded-linenos': [],
-          'sel-line': 479,
-          'sel-line-start': 17100,
-          'selection_end': 17144,
-          'selection_start': 17144},
-         1479129099.894],
-        [loc('entities/asset/page/asset_columns.py'),
-         {'attrib-starts': [('ColumnConfig',
-                             132),
-                            ('ColumnConfig.__init__',
-                             134)],
-          'first-line': 185,
-          'folded-linenos': [],
-          'sel-line': 221,
-          'sel-line-start': 8793,
-          'selection_end': 8793,
-          'selection_start': 8793},
-         1479129138.643],
-        [loc('qgrid/delegates_base.py'),
-         {'attrib-starts': [('BaseDelegate',
-                             327),
-                            ('BaseDelegate.paintText',
-                             429)],
-          'first-line': 439,
-          'folded-linenos': [],
-          'sel-line': 467,
-          'sel-line-start': 16563,
-          'selection_end': 16605,
-          'selection_start': 16605},
-         1479129150.515],
-        [loc('gui/main.py'),
-         {'attrib-starts': [('QshotWindow',
-                             74),
-                            ('QshotWindow.set_project',
-                             552)],
-          'first-line': 551,
-          'folded-linenos': [],
-          'sel-line': 581,
-          'sel-line-start': 21795,
-          'selection_end': 21821,
-          'selection_start': 21821},
-         1479129808.546],
+         'sel-line': 581,
+         'sel-line-start': 21795,
+         'selection_end': 21821,
+         'selection_start': 21821},
+        1479129808.546],
         [loc('file:S:/pipeline/qscripts/qscripts_current/qscripts/apps/nuke2/init_plugins.py'),
          {'attrib-starts': [('install_j_ops',
                              128)],
@@ -3658,24 +2729,106 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
           'sel-line-start': 27280,
           'selection_end': 27280,
           'selection_start': 27280},
-         1479129808.714]],
+         1479129808.714],
+        [loc('gui/main.py'),
+         {'attrib-starts': [('QshotWindow',
+                             74),
+                            ('QshotWindow.set_project',
+                             597)],
+          'first-line': 596,
+          'folded-linenos': [],
+          'sel-line': 626,
+          'sel-line-start': 22858,
+          'selection_end': 22884,
+          'selection_start': 22884},
+         1491823596.199],
+        [loc('../../deploy-local/qshot_2_6_7/qshot/qgrid/delegates_scratch.py'),
+         {'attrib-starts': [('_paintCardText',
+                             73)],
+          'first-line': 100,
+          'folded-linenos': [],
+          'sel-line': 141,
+          'sel-line-start': 4339,
+          'selection_end': 4401,
+          'selection_start': 4393},
+         1491823650.599],
+        [loc('entities/render/page/scratch.py'),
+         {'attrib-starts': [],
+          'first-line': 0,
+          'folded-linenos': [],
+          'sel-line': 0,
+          'sel-line-start': 0,
+          'selection_end': 0,
+          'selection_start': 0},
+         1491823705.661],
+        [loc('api/gallery.py'),
+         {'attrib-starts': [],
+          'first-line': 0,
+          'folded-linenos': [],
+          'sel-line': 0,
+          'sel-line-start': 0,
+          'selection_end': 0,
+          'selection_start': 0},
+         1491823708.672],
+        [loc('api/gallery.py'),
+         {'attrib-starts': [('find',
+                             39)],
+          'first-line': 33,
+          'folded-linenos': [],
+          'sel-line': 56,
+          'sel-line-start': 1758,
+          'selection_end': 1772,
+          'selection_start': 1764},
+         1491823728.272]],
         20),
         'current-loc': loc('gui/main.py'),
-        'editor-state-list': [(loc('gui/main.py'),
+        'editor-state-list': [(loc('../../deploy-local/qshot_2_6_7/qshot/qgrid/delegates_scratch.py'),
+                               {'attrib-starts': [('_paintCardText',
+        73)],
+                                'first-line': 100,
+                                'folded-linenos': [],
+                                'sel-line': 141,
+                                'sel-line-start': 4339,
+                                'selection_end': 4401,
+                                'selection_start': 4393}),
+                              (loc('api/gallery.py'),
+                               {'attrib-starts': [('find',
+        39)],
+                                'first-line': 33,
+                                'folded-linenos': [],
+                                'sel-line': 56,
+                                'sel-line-start': 1758,
+                                'selection_end': 1772,
+                                'selection_start': 1764}),
+                              (loc('gui/main.py'),
                                {'attrib-starts': [('QshotWindow',
         74),
         ('QshotWindow.set_project',
-         552)],
-                                'first-line': 551,
+         597)],
+                                'first-line': 596,
                                 'folded-linenos': [],
-                                'sel-line': 581,
-                                'sel-line-start': 21795,
-                                'selection_end': 21821,
-                                'selection_start': 21821})],
+                                'sel-line': 602,
+                                'sel-line-start': 22048,
+                                'selection_end': 22055,
+                                'selection_start': 22055}),
+                              (loc('entities/render/page/scratch.py'),
+                               {'attrib-starts': [],
+                                'first-line': 0,
+                                'folded-linenos': [],
+                                'sel-line': 0,
+                                'sel-line-start': 0,
+                                'selection_end': 0,
+                                'selection_start': 0})],
         'has-focus': True,
         'locked': False},
-        [loc('gui/main.py')]),
-                               'open_files': [u'gui/main.py']},
+        [loc('../../deploy-local/qshot_2_6_7/qshot/qgrid/delegates_scratch.py'),
+         loc('api/gallery.py'),
+         loc('gui/main.py'),
+         loc('entities/render/page/scratch.py')]),
+                               'open_files': [u'../../deploy-local/qshot_2_6_7/qshot/qgrid/delegates_scratch.py',
+        u'entities/render/page/scratch.py',
+        u'api/gallery.py',
+        u'gui/main.py']},
         'saved_notebook_display': None,
         'split_percents': {0: 0.5},
         'splits': 1,
@@ -3687,7 +2840,7 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                  'tab_location': 'right',
                  'user_data': {}},
         'window-alloc': (0,
-                         0,
+                         -1,
                          1376,
                          1368)},
         {'name': 'zqNQFAfnY6fdLb6a1N7Yna0Bm3v1heVs',
@@ -3720,7 +2873,10 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                           4,
                           1007,
                           1347)}]}
-guimgr.recent-documents = [loc('gui/main.py')]
+guimgr.recent-documents = [loc('gui/main.py'),
+                           loc('api/gallery.py'),
+                           loc('entities/render/page/scratch.py'),
+                           loc('../../deploy-local/qshot_2_6_7/qshot/qgrid/delegates_scratch.py')]
 guimgr.visual-state = {loc('file://qfile01/pipeline/installers/Software/The.Foundry/Nuke/plugins/WIN_KEEN_TOOLS/NUKE10.0/manual/KeenTools/init.py'): {'a'\
         'ttrib-starts': [],
         'first-line': 0,
@@ -5436,7 +4592,8 @@ search.replace-history = [u'checkBoxCombo',
                           u'api_thumbnail',
                           u'api_query',
                           u'RECT']
-search.search-history = [u'2.6.3 hide columns hack',
+search.search-history = [u'qubeinfo',
+                         u'2.6.3 hide columns hack',
                          u'hakkebakke',
                          u'hakkebqakke',
                          u'default_project',
@@ -5454,8 +4611,7 @@ search.search-history = [u'2.6.3 hide columns hack',
                          u'comp_week',
                          u'comp?week',
                          u'minimumColumnWidth',
-                         u'layest_version',
-                         u'columnwidth']
+                         u'layest_version']
 testing.stored-results = (1,
                           [],
                           {})
