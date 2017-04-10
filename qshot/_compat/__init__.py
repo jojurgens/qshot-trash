@@ -101,6 +101,10 @@ class SavedSettings(object):
 			settings['grouping2017'] = _makeGroupingConfig(self, settings['grouping2017'])
 # /end grouping2017 ------------------------------------------------------------
 
+		if self.DADDY.APP.page()._NAME == u'elias-Shot' \
+		   and self.DADDY._name == 'elias-Assetfile/elias':
+			settings['currentView'] = 'gridView'
+
 		self._log('Read settings in %s seconds' % round(time.time()-tm, 3))
 		return settings
 
@@ -233,14 +237,24 @@ def doGroupColSummary(columnNames, ROWDATA, columnList=None):
 		return taskstatus._gridGroupColSummary(columnNames, ROWDATA, columnList=None)
 
 	if 'cpu_hours' in columnNames:#sourcedata['entity_type']=='Render':
-		result['cpu_avg']   = [x['cpu_avg'].value for x in ROWDATA if x['cpu_avg'].value]
-		result['cpu_avg']   = int(sum(result['cpu_avg']) / len(result['cpu_avg']))
+		if 'cpu_avg' in ROWDATA:
+			result['cpu_avg']   = [x['cpu_avg'].value for x in ROWDATA if x['cpu_avg'].value]
+			result['cpu_avg']   = int(sum(result['cpu_avg']) / len(result['cpu_avg']))
+
+		result['peak']   = [x['peak'].value for x in ROWDATA if x['peak'].value]
+		if result['peak']:
+			result['peak']   = max(result['peak'])
+
+		result['cpu_use']   = [x['cpu_use'].value for x in ROWDATA if x['cpu_use'].value]
+		if result['cpu_use']:
+			result['cpu_use']   = max(result['cpu_use'])
 
 		result['work_avg']  = [x['work_avg'].value  for x in ROWDATA if x['work_avg'].value]
 		result['work_avg']  = int(sum(result['work_avg']) / len(result['work_avg']))
 
 		result['cpu_hours'] = int(sum([x['cpu_hours'].value for x in ROWDATA if x['cpu_hours'].value]))
 		result['frames']    = int(sum([x['frames'].value    for x in ROWDATA if x['frames'].value]))
+
 
 		return result
 

@@ -140,18 +140,19 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		SM = projectname in ('hakkebakke','solan3')
 		_columns_config = [
 		    # code            name     datatype editable  visible  config
-		    ('status',        'Status',   'str',   False,   True,  {'cellDelegateClass': QubeStatusDelegate,}),
-		    ('id',            'id',       'str',   False,   True,  {}),
-			('code',          'SORTCOLUMN','str',  False,   False, {'private':True}),
-			('job_name',      'Name',     'str',   False,   True,  {}),
-			('type',          '',         'str',   False,   False, {}),
-			('frames',        '',         'int',   False,   True,  {}),
-		    ('cpu_avg',       '',         'int',   False,   True,  {}),
-			('cpu_hours',     '',         'int',   False,   True,  {}),
-			('work_avg',      '',         'int',   False,   True,  {}),
-			('completed',     '',         'str',   False,   True,  {'cellClass': prdate.TaskDateCell,}),
+		    ('status',        'Status',       'str',   False,   True,  {'cellDelegateClass': QubeStatusDelegate,}),
+		    ('id',            'id',           'str',   False,   True,  {}),
+			('code',          'SORTCOLUMN',   'str',   False,   False, {'private':True}),
+			('job_name',      'Name',         'str',   False,   True,  {}),
+			('type',          '',             'str',   False,   False, {}),
+			('frames',        '',             'int',   False,   True,  {}),
+			('peak',          'Memory',       'int',   False,   True,  {}),
+			('cpu_use',       'Max CPU',      'int',   False,   True,  {}),
+		    #('cpu_avg',       '',            'int',   False,   True,  {}),
+			('cpu_hours',     'Total Minutes','int',   False,   True,  {}),
+			('work_avg',      'Avg/Frame',    'int',   False,   True,  {}),
+			('completed',     '',             'str',   False,   True,  {'cellClass': prdate.TaskDateCell,}),
 		]
-
 
 		columns_width = {' ': 30,
 		                 'code': 30,

@@ -20,7 +20,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 	def load(self, entities):
 		import qshot.entities.render.page.scratch as scratch
-		reload(scratch)
 		scratch.load(self, entities)
 
 
