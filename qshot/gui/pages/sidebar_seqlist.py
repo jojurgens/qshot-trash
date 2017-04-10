@@ -102,8 +102,11 @@ class Box_SeqList(sidebar.Box):
 
 
 	def _buildSortButton(self, order_by):
-		self.gui['button_sort'] = self._makeButton(order_by.capitalize(), 55, None,
-		                                    'Order list by name or status')
+		order_by_label = order_by.capitalize()
+		if order_by_label=='Description':
+			order_by_label = 'Prod'
+		self.gui['button_sort'] = self._makeButton(order_by_label, 55, None,
+		                                           'Order list by name or status')
 		menu = QtGui.QMenu(self)
 		qth.makeAction(menu, 'Name',
 		               lambda *x: self.load('order_by', 'name'),
@@ -111,6 +114,11 @@ class Box_SeqList(sidebar.Box):
 		qth.makeAction(menu, 'Status',
 		               lambda *x: self.load('order_by', 'status'),
 		               qicons2.actions.sort_az)
+		if self.config_page['projectname'] == 'elias':
+			qth.makeAction(menu, 'Production Order',
+				           lambda *x: self.load('order_by', 'description'),
+				           qicons2.actions.sort_az)
+
 		self.gui['button_sort'].setMenu(menu)
 ##		self.gui['button_sort'].setIcon(qicons2.actions.sort_az.QIcon)
 
@@ -136,7 +144,10 @@ class Box_SeqList(sidebar.Box):
 			self.gui['button_step'].setText(value.capitalize())
 			self.content.step = value
 		else:
-			self.gui['button_sort'].setText(value.capitalize())
+			if value=='description':
+				self.gui['button_sort'].setText('Prod')
+			else:
+				self.gui['button_sort'].setText(value.capitalize())
 			self.content.order_by = value
 		self.content.load()
 

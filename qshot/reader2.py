@@ -207,11 +207,14 @@ def get_seqnames(projectname, title=True, status=True, task_status='',
 		fields.append(Q.status)
 	if projectname=='solan2':
 		fields.append(Q.old_name)
+	if projectname=='elias':
+		fields.append(Q.description)
 
 	if show_omit:
 		seqs = Q.find_columns(fields, [Q.projectname==projectname])
 	else:
 		seqs = Q.find_columns(fields, [Q.projectname==projectname, Q.exclude_omit()])
+
 	if task_status and task_status!='all':
 		tasks = T.find_columns([T.sequence_id, T.status],
 		                       [T.projectname==projectname,
@@ -227,6 +230,9 @@ def get_seqnames(projectname, title=True, status=True, task_status='',
 			status = cnft.STATUSES.get(q['status'])
 			ordered.append([status.weight, q])
 		seqs = [x[1] for x in sorted(ordered)]
+	elif order_by not in ('code','name'):
+		seqs = sorted(seqs, key=lambda x: x[order_by])
+
 	for q in seqs:
 		q['entity_type'] = 'Sequence'
 	return seqs
