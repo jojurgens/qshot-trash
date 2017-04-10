@@ -92,8 +92,8 @@ def makeCommandButton(parent, text, callback, icon=None, toolTip='', flat=True):
 
 
 def showCarlosWindow(parent):
-	import qshot.projects.solan3.CarlosThumbnails as carlos
-	parent._carlosWindow = carlos.CarlosWindow(parent, None)
+	import qshot.projects.solan3.carlos_thumbnails as carlos
+	parent._carlosWindow = carlos.CarlosDialog(parent, None)
 	parent._carlosWindow.show()
 
 def extractXsheetDialogue():
