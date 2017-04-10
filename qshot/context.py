@@ -1,64 +1,135 @@
 import time
-from qshot import Path
+import qshot
+from qshot import Path, ArgumentError
+
+#def resolve_first_argument(entity):
 
 class Context(object):
-	def __init__(self, entity, project=None, task=None, 
-	             version=None, step='', filepath=''):
-		if entity and isinstance(entity, list):
-			entity = {'entity_type': entity[0], 'code': entity[1], 'id': entity[2]}
-		if project and isinstance(project, list):
-			project = {'entity_type': project[0], 'code': project[1], 'id': project[2]}
-		if task and isinstance(task, list):
-			task = {'entity_type': task[0], 'code': task[1], 'id': task[2], 'step': task[3]}
-		if version and isinstance(version, list):
-			version = {'entity_type': version[0], 'code': version[1], 'id': version[2]}
-##		if not step and task:
-##			step = task['step']
+	if qshot.USERNAME=='j2o':
+		def __init_(self, entity, project=None, task=None,
+			         version=None, step='', path='', **kwargs):
+			if entity and isinstance(entity, list):
+				self.entity = {'entity_type': entity[0], 'code': entity[1], 'id': entity[2]}
+			else:
+				self.entity = entity
 
-		self.entity_type = entity['entity_type']
-		self.entity = entity
+			if project and isinstance(project, list):
+				self.project = {'entity_type': project[0], 'code': project[1], 'id': project[2]}
+			else:
+				self.project = project
 
-		if project:
-			self.project = project
-		else:
-			self.project = entity['project']
+			if task and isinstance(task, list):
+				self.task = {'entity_type': task[0], 'code': task[1], 'id': task[2], 'step': task[3]}
+			else:
+				self.task = task
 
-		if 'path_root' in self.project:
-			self.project_root = Path(self.project['path_root']).fslash
-		else:
-			# hm, should we raise, lookup db, use cache?
-			self.project_root = None
+			if version and isinstance(version, list):
+				self.version = {'entity_type': version[0], 'code': version[1], 'id': version[2]}
+			else:
+				self.version = version
+			del(entity, project, task, version)
 
-		self.task = task
-		if step:
-			try:
-				self.step = step['code']
-			except:
-				self.step = step or ''
-		elif task:
-			self.step = task['step']
-		else:
-			self.step = None
+			if not path and kwargs.get('filepath'):
+				path = kwargs.pop('filepath')
 
-		self.version = version
-		self.filepath = filepath or ''
+			self.entity_type = self.entity['entity_type']
 
-		#-----------------------------------------------------------------------
-		self._ID = {
-		    'project': ['Project', self.project['code'], int(self.project['id'])],
-		    'entity':  [self.entity_type, self.entity['code'],
-		                int(self.entity['id']) if self.entity['id'] else None]}
-		if self.task:
-			self._ID['task'] = ['Task', self.task['code'], int(self.task['id']), self.task['step']]
-			self._ID['step'] = self.task['step']
-		else:
-			self._ID.update({'task':[], 'step':''})
-		if self.version:
-			self._ID['version'] = ['Version', self.version['code'], int(self.version['id'])],
-		else:
-			self._ID['version'] = []
+			if 'path_root' in self.project:
+				self.project_root = Path(self.project['path_root']).fslash
+			else:
+				# hm, should we raise, lookup db, use cache?
+				self.project_root = None
+			self.path = path or ''
+			self._projectpaths = None
 
-		#print self.__repr__()
+			if step:
+				if self.task and self.task['step'] != step:
+					raise ArgumentError('Passed step does not match task step')
+				try:
+					self.step = step['code']
+				except:
+					self.step = step or ''
+			elif self.task:
+				self.step = task['step']
+			else:
+				self.step = None
+
+			#-----------------------------------------------------------------------
+			self._ID = {
+				'project': ['Project', self.project['code'], int(self.project['id'])],
+				'entity':  [self.entity_type, self.entity['code'],
+				            int(self.entity['id']) if self.entity['id'] else None]}
+			if self.task:
+				self._ID['task'] = ['Task', self.task['code'], int(self.task['id']), self.task['step']]
+				self._ID['step'] = self.task['step']
+			else:
+				self._ID.update({'task':[], 'step':''})
+			if self.version:
+				self._ID['version'] = ['Version', self.version['code'], int(self.version['id'])],
+			else:
+				self._ID['version'] = []
+	else:
+
+		def __init__(self, entity, project=None, task=None,
+			         version=None, step='', path='', **kwargs):
+			if entity and isinstance(entity, list):
+				entity = {'entity_type': entity[0], 'code': entity[1], 'id': entity[2]}
+			if project and isinstance(project, list):
+				project = {'entity_type': project[0], 'code': project[1], 'id': project[2]}
+			if task and isinstance(task, list):
+				task = {'entity_type': task[0], 'code': task[1], 'id': task[2], 'step': task[3]}
+			if version and isinstance(version, list):
+				version = {'entity_type': version[0], 'code': version[1], 'id': version[2]}
+	##		if not step and task:
+	##			step = task['step']
+
+			if not path and kwargs.get('filepath'):
+				path = kwargs.pop('filepath')
+			self.path = path
+
+			self.entity_type = entity['entity_type']
+			self.entity = entity
+
+			if project:
+				self.project = project
+			else:
+				self.project = entity['project']
+
+			if 'path_root' in self.project:
+				self.project_root = Path(self.project['path_root']).fslash
+			else:
+				# hm, should we raise, lookup db, use cache?
+				self.project_root = None
+
+			self.task = task
+			if step:
+				try:
+					self.step = step['code']
+				except:
+					self.step = step or ''
+			elif task:
+				self.step = task['step']
+			else:
+				self.step = None
+
+			self.version = version
+			self._projectpaths = None
+
+			#-----------------------------------------------------------------------
+			self._ID = {
+				'project': ['Project', self.project['code'], int(self.project['id'])],
+				'entity':  [self.entity_type, self.entity['code'],
+				            int(self.entity['id']) if self.entity['id'] else None]}
+			if self.task:
+				self._ID['task'] = ['Task', self.task['code'], int(self.task['id']), self.task['step']]
+				self._ID['step'] = self.task['step']
+			else:
+				self._ID.update({'task':[], 'step':''})
+			if self.version:
+				self._ID['version'] = ['Version', self.version['code'], int(self.version['id'])],
+			else:
+				self._ID['version'] = []
+
 
 	def __getitem__(self, key):
 		return self.__dict__[key]
@@ -70,7 +141,7 @@ class Context(object):
 			text += "\n        task = %s," % self._ID['task']
 		if self._ID['version']:
 			text += "\n        version = %s," % self._ID['version']
-		text += "\n        path = '%s')" % self.filepath
+		text += "\n        path = '%s')" % self.path
 		return text
 
 ##		for k in 'entity': ['Asset', u'brasi', 6639],
@@ -121,15 +192,15 @@ class Context(object):
 				self.to_entity('Shot')
 				if self.version:
 					self.to_entity('Version')
-		else:	
+		else:
 			if entity_type == self.entity_type:
 				data = self.entity
 			else:
 				data = getattr(self, entity_type.lower())
-	
+
 			if isinstance(data, Entity):
 				return data
-	
+
 			entity = find_one(entity_type, id=data['id'])
 			if entity_type == self.entity_type:
 				self.entity = entity
@@ -138,15 +209,15 @@ class Context(object):
 			return entity
 	@property
 	def paths(self):
-		if self._paths:
-			return self._paths
+		if self._projectpaths:
+			return self._projectpaths
 		if self.entity_type=='Asset':
 			import qshot.projectpaths.assetpath as asspath
-			self._paths = asspath.assetdir(self.project, self.entity, 
+			self._projectpaths = asspath.assetdir(self.project, self.entity,
 			                               self.step, db=True)
-	
+
 	def refresh_paths(self):
-		self._paths = None
+		self._projectpaths = None
 		self.paths
 
 	def info(self, html=False):
@@ -242,6 +313,82 @@ def _extract_from_path(path, errors='strict', entity=True, step=True, tasks=Fals
 	##print 'RESOLVED',caller, round(time.time()-tm, 3), entity
 	return entity
 
+def _api_find_one(entity_type, **kwargs):
+	import qshot.api
+	return qshot.api.find_one(entity_type, **kwargs)
+
+def _resolve_task_version(self, task, version):
+	if task and isinstance(task, list):
+		self.task = {'entity_type': task[0], 'code': task[1], 'id': task[2], 'step': task[3]}
+	elif isinstance(task, (int,long)):
+		self.task = _api_find_one('Task',id=task)
+	elif isinstance(task, basestring):
+		raise ArgumentError('Task cannot be passed as string')
+
+	if version and isinstance(version, list):
+		self.version = {'entity_type': version[0], 'code': version[1], 'id': version[2]}
+	elif isinstance(version, (int,long)):
+		self.version = _api_find_one('Version',id=version)
+	elif isinstance(version, basestring):
+		raise ArgumentError('Version cannot be passed as string')
+
+
+def resolve_entity(first, second):
+	entity, project = None, None
+	if isinstance(first, (int,long)):
+		raise ArgumentError('Must specify entity type when passing id')
+
+	elif isinstance(first, basestring) and isinstance(second, (int,long)):
+		entity = _api_find_one(first, id=second)
+		project = entity.project
+
+	elif isinstance(first, basestring) and isinstance(second, basestring):
+		raise NotImplementedError('first and second args cant be string')
+		#import qshot.api
+		#entity = qshot.api.find_one(first, code=second)
+		#project = entity.project
+
+	elif isinstance(first, list):
+		if len(first)==2:
+			if isinstance(first[0], basestring)\
+		       and isinstance(first[1], int):
+				entity = _api_find_one(first[0], id=first[1])
+				project = entity.project
+			#else:
+			#	raise ArgumentError('Cannot resolve entity')
+		elif len(first)==3:
+			if second:
+				raise ArgumentError('Cannot resolve entity')
+			if all([isinstance(x, basestring) for x in first]):
+				entity = _api_find_one(first[0], projectname=first[1], code=first[2])
+				project = entity.project
+			#else:
+			#	raise ArgumentError('Cannot resolve entity')
+		else:
+			entity = {'entity_type': first[0], 'code': first[1], 'id': first[2]}
+
+			if isinstance(second, list):
+				project = {'entity_type': second[0], 'code': second[1], 'id': second[2]}
+			elif second is not None:
+				raise ArgumentError('Second argument must be list when first argument is list')
+
+	else:
+		entity = first
+		project = second
+
+	if not entity:
+		raise qshot.ArgumentError('Could not resolve entity')
+	if not project:
+		raise qshot.ArgumentError('Could not resolve project')
+
+	return entity, project
+
+
+
+def get_context(first, second=None):
+	entity, project = resolve_entity(first, second)
+	return Context(entity, project)
+
 
 def entity_from_path(path, errors='strict', caller=''):
 	return _extract_from_path(path, errors, step=False, tasks=False, caller=caller)
@@ -254,7 +401,7 @@ def context_from_path(path, caller='', errors='strict'):
 		tasks = [None]
 	context = Context(entity, project=entity.project,
 	                  task=tasks[0], version=None, step=step,
-	                  filepath=path)
+	                  path=path)
 	return context
 
 
@@ -272,4 +419,17 @@ if __name__=='__main__':
 	context.to_entity('Asset')
 	context.to_entity('all')
 	paths = context.paths
+
+
+	context1 = get_context(['Asset', u'storeblink', 6632], ['Project', u'elias', 1001])
+	context2 = get_context(['Asset', u'storeblink', 6632])
+	context3 = get_context('Asset', 6632)
+	context4 = get_context(['Asset', 6632])
+	context5 = get_context(['Asset', 'elias', 'storeblink'])
+
+
+	for c in (context,context2,context3,context4,context5):
+		assert c.entity['id'] == 6632
+		assert c.project['id'] == 1001
+		assert c.entity_type == 'Asset'
 	coerce
