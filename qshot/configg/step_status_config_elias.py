@@ -68,6 +68,11 @@ ELIAS_TASK_STATUS = _(
                     )
 
 # Add some custom statuses
+index = ELIAS_TASK_STATUS['light'].index('view') # index = position in list to insert
+ELIAS_TASK_STATUS['light'].pop(index)
+ELIAS_TASK_STATUS['light'].insert(index, 'prv_ip')
+ELIAS_TASK_STATUS['light'].insert(index+1, 'prv_fin')
+
 index = ELIAS_TASK_STATUS['water'].index('view') # index = position in list to insert
 ELIAS_TASK_STATUS['water'].insert(index, 'prv_ip')
 ELIAS_TASK_STATUS['water'].insert(index+1, 'prv_fin')
