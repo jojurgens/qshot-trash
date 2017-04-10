@@ -666,16 +666,15 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 					has_data = True
 					break
 
-		if not has_data:
-			if TASK_DISPLAY['paint_id_on_empty_tasks']:
-				painter.setPen(self._darkGreenPen)
-				painter.drawText(r.x() + 5,
-			                     r.y() + 2,
-			                     r.width() - 30,
-			                     r.height() - 2,
-			                     Qt.AlignLeft | Qt.AlignTop,
-			                     str(task['id']))
-			return
+			if not has_data:
+				if TASK_DISPLAY['paint_id_on_empty_tasks']:
+					painter.setPen(self._darkGreenPen)
+					painter.drawText(r.x() + 5,
+				                     r.y() + 2,
+				                     r.width() - 30,
+				                     r.height() - 2,
+				                     Qt.AlignLeft | Qt.AlignTop,
+				                     str(task['id']))
 
 
 	def _paint_days_remaining(self, painter, option, task, r):

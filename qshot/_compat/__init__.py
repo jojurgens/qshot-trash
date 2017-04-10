@@ -146,7 +146,9 @@ class SavedSettings(object):
 		elif isinstance(grouping2017, dict):
 			raise TypeError('grouping2017')
 
-		if grouping2017[0]['column'] not in self.DADDY.COLUMNS:
+		if not grouping2017:
+			self.grouping2017 = None
+		elif grouping2017[0]['column'] not in self.DADDY.COLUMNS:
 			# Stupid bugfix which should be fixed upstairs:
 			# Group column does not exist. This usually happens when a column has
 			# been removed from the columnCOnfig, but it is specified as group column

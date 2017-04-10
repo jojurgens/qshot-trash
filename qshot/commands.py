@@ -3,8 +3,14 @@ import qshot
 from qshot import Path
 import qshot.projectpaths.projectpaths as prp
 
-
-
+##def resolve_args(entity_type, *args):
+##	if len(args)==1:
+##		if isinstance(args, (int,long)):
+##			from qshot.api import find
+##			entity
+##		projectname = args[0]['projectname']
+##		seqname = args[0]['seqname']
+##		shotname = args[0]['code']
 
 
 def get_shotdir(*args, **swallow):
@@ -62,12 +68,12 @@ def get_shotdir(*args, **swallow):
 
 
 if __name__=='__main__':
-	def test(*args):
+	def _test_get_shotdir(*args):
 		result = get_shotdir(*args)
 		assert result == 'N:/Odd/footage/q002.0/shots/q002.0_s001.0'
-	test('odd', 'q002.0_s001.0')
-	test('odd', 'q002.0', 'q002.0_s001.0')
-	test('odd', 'q002.0', 'q002.0_s001.0')
+	_test_get_shotdir('odd', 'q002.0_s001.0')
+	_test_get_shotdir('odd', 'q002.0', 'q002.0_s001.0')
+	_test_get_shotdir('odd', 'q002.0', 'q002.0_s001.0')
 
 
 def get_versiondir(version, *x, **xx):
@@ -99,7 +105,8 @@ def open_dir(entity_type, entity, projectpaths=None, callback=None):
 
 
 def get_asset_thumbnail(projectname, assetname, errors='warn'):
-	""" ::
+	"""
+	Returns the path to an asset's Qshot thumbnail.::
 
 	  >>> get_asset_thumbnail('knutsen', 'amanda')
 	  'S:/pipeline/qshot_storage2/thumbnails/knutsen/Asset/4217/thumbnail_320.png'
@@ -145,7 +152,7 @@ def get_task_statuses(projectname, step=''):
 
 def get_asset_steps(projectname):
 	import qshot.config_tasks as cnf
-	steps = cnf.get_steps3('Asset', 'knutsen')
+	return cnf.get_steps3('Asset', 'knutsen')
 
 def find_asset(projectname, assetname, data_only=True):
 	import qshot.api as api
@@ -193,6 +200,12 @@ def export_excel(what, headers, data, callback=None):
 	result = export_excel.write_excel(headers, data)
 	if callback:
 		callback(result)
+
+# scan versiions gui kind'a broken in 3.0. Fix later
+##def scan_versions_gui(parent, project, shots, steps):
+##	import qshot.apps.footage.scan_footage as scan
+##	gui = scan.BatchGuiApp(app=None, widget=parent, project=project,
+##	                       what=
 
 
 

@@ -29,6 +29,10 @@ def PRINT(text):
 def go_baby(projects, steps=None, shotnames=None,
             do_scan=DO_SCAN, do_thumbnails=DO_THUMBNAILS,
             metadata = None):
+	if isinstance(projects, basestring):
+		projects = [projects]
+	if isinstance(steps, basestring):
+		steps = [steps]
 	tm = time.time()
 	found_versions = []
 	if do_scan:

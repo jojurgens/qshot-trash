@@ -1,5 +1,17 @@
 import datetime as dt
 
+QUBE_STATUS = {
+    336:  'running',
+    272:  'blocked',
+    16: 'complete',
+    320: 'pending',
+    5: 'suspended',
+    32: 'failed',
+    48: 'killed',
+    8: 'waiting',
+    9: 'unknown',
+    10: 'warning',
+    11: 'badlogin'}
 
 def load(self, entities):
 	jobname_clause = (" job_name LIKE '{0}%{1}%arno%'"
@@ -49,19 +61,6 @@ WHERE {0}""".format(jobname_clause)
 			                 'id': job['id']})
 		else:
 			jobfacts[job['id']]['jobdata'] = job
-
-	QUBE_STATUS = {
-		336:  'running',
-		272:  'blocked',
-		16: 'complete',
-		320: 'pending',
-		5: 'suspended',
-		32: 'failed',
-		48: 'killed',
-		8: 'waiting',
-		9: 'unknown',
-		10: 'warning',
-		11: 'badlogin'}
 
 	all_jobs = sorted(all_jobs, key=lambda x: x['id'])
 	all_jobs.reverse()
