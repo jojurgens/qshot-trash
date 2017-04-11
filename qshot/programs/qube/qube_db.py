@@ -47,7 +47,6 @@ QUBE_STATUS = {
 }
 
 
-
 def execute_query(querystr, db='qube'):
 	"""Execute a database query. Username and password is the same as for
 	Qshot' database on QMan, database name is usually 'qube' or 'pfx_dw'"""
@@ -66,6 +65,8 @@ def execute_query(querystr, db='qube'):
 		if 'status' in x and isinstance(x['status'],(int,long)):
 			x['status'] = QUBE_STATUS.get(x['status'], x['status'])
 	return result
+
+
 
 if __name__=='__main__':
 	# C:\qvisten_pipeline\python\qube_api\qb\__init__.py
