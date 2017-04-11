@@ -147,7 +147,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('type',          '',             'str',   False,   False, {}),
 			('frames',        '',             'int',   False,   True,  {}),
 			('peak',          'Memory',       'int',   False,   True,  {}),
-			('cpu_max',       'Max CPU',      'int',   False,   True,  {}),
+			('cpu_use',       'Max CPU',      'int',   False,   True,  {}),
 		    #('cpu_avg',       '',            'int',   False,   True,  {}),
 			('cpu_hours',     'Total Minutes','int',   False,   True,  {}),
 			('work_avg',      'Avg/Frame',    'int',   False,   True,  {}),
