@@ -448,14 +448,14 @@ def _extract_qube_data(qube_label, start_time, verbosity):
 			qshot.LoggedInUser.set_user(job['user'])
 			return qube_data
 
-	if 'qshot-dev' in __file__:
-		data = DO_EXTRACT(qube_label, start_time, verbosity)
-	else:
-		try:
-			data = DO_EXTRACT(qube_label, start_time, verbosity)
-		except Exception as err:
-			_log(1, 'Failed to extract Qube info for job '+qube_label, verbosity, start_time)
-			_log(1, 'Qube jobinfo Error: ' + repr(err), verbosity, start_time)
+	##if 'qshot-dev' in __file__:
+	data = DO_EXTRACT(qube_label, start_time, verbosity)
+	##else:
+	##	try:
+	##		data = DO_EXTRACT(qube_label, start_time, verbosity)
+	##	except Exception as err:
+	##		_log(1, 'Failed to extract Qube info for job '+qube_label, verbosity, start_time)
+	##		_log(1, 'Qube jobinfo Error: ' + repr(err), verbosity, start_time)
 	return data
 
 

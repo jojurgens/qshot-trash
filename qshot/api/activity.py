@@ -688,9 +688,9 @@ def get_html(entity_type, entities, options=None):
 			     % (entity_type.lower(), ','.join(map(str, ids))))
 
 	result = execute(query, scoped_session=True)
-	print query
-	print round(time.time()-tm, 3)
-	print '-'*80
+	#print query
+	#print round(time.time()-tm, 3)
+	#print '-'*80
 	#{shotname} - <font color=#b7b7bb>{created_by_str}, {created_at} ({time_ago}):</font><BR>
 
 	# merge mess
@@ -837,9 +837,9 @@ def get_html(entity_type, entities, options=None):
 				html.append(TEMPLATE_1.format(**x))
 
 	header = '<body style="color:rgb(230,230,230); font-family:arial; font-size:12px">'
-	print 'GENERATED HTML', round(time.time()-tm, 3)
-	if 'qshot-dev' in __file__:
-		html.insert(0, '<i>%s</i><br>' % round(time.time()-tm, 3))
+	#print 'GENERATED HTML', round(time.time()-tm, 3)
+	#if 'qshot-dev' in __file__:
+	#	html.insert(0, '<i>%s</i><br>' % round(time.time()-tm, 3))
 	return header + '\n'.join(html)
 
 def _unpickle(x):

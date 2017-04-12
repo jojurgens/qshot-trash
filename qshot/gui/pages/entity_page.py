@@ -362,6 +362,9 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 				self.note_widget.box.clear()
 			#self.note_widget.headerWidget.titleLabel.show()
 		else:
+			if 'project_details_form' in str(activeTab):
+				warnings.warn('project_details_form.DetailsForm has no load method')
+				return
 			activeTab.load(selected)
 			try:
 				self.note_widget.headerWidget.titleLabel.setText('\n'+selected[0]['code'])
