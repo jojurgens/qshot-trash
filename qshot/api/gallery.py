@@ -127,7 +127,8 @@ def create(entity, dropped,
 			name = splat[0].name
 			if name[-1] in ('.','-','_'):
 				name = name[:-1]
-			name += ' (' + single_frame + ')'
+			if single_frame:
+				name += ' (' + single_frame + ')'
 		# -------------------------------------------------------------------
 
 		if entity['entity_type']=='Project':
@@ -421,11 +422,11 @@ def _get_thumbnail_source(f, record, filetype, start_time, verbosity):
 
 def _extract_qube_data(qube_label, start_time, verbosity):
 	def DO_EXTRACT(qube_label, start_time, verbosity):
-		sys.path.insert(0, r'S:\pipeline\qscripts\qscripts_current\qscripts')
-		import qshot.programs.qube.query as qq
-		sys.path.pop(0)
-		jobs = qq.jobinfo(fields=['agenda'],
-		                  filters={'label': qube_label, 'kind':'arnold'})
+		#sys.path.insert(0, r'S:\pipeline\qscripts\qscripts_current\qscripts')
+		import qshot.programs.qube.qube_jobinfo as qq
+		#sys.path.pop(0)
+		jobs = qq.qb.jobinfo(fields=['agenda','subjobs'],
+		                     filters={'label': qube_label, 'kind':'arnold'})
 		if jobs:
 			job = jobs[0]
 			dur = qq.calculate_durations(job)
@@ -439,7 +440,7 @@ def _extract_qube_data(qube_label, start_time, verbosity):
 				del(qube_data['package'][k])
 
 			_log(1, 'Found Qube Arnold job %s' % job['id'], verbosity, start_time)
-			_log(3, '   Qube time total: %s' % qube_data['duration']['total'], verbosity, start_time)
+			_log(3, '   Qube time total: %s' % qube_data['duration']['timetotal'], verbosity, start_time)
 			_log(3, '   Arnold peak: %s' % qube_data['memory']['highest'], verbosity, start_time)
 
 			# set the LoggedInUser to whoever submitted this job
@@ -447,14 +448,14 @@ def _extract_qube_data(qube_label, start_time, verbosity):
 			qshot.LoggedInUser.set_user(job['user'])
 			return qube_data
 
-	if 'qshot-dev' in __file__:
-		data = DO_EXTRACT(qube_label, start_time, verbosity)
-	else:
-		try:
-			data = DO_EXTRACT(qube_label, start_time, verbosity)
-		except Exception as err:
-			_log(1, 'Failed to extract Qube info for job '+qube_label, verbosity, start_time)
-			_log(1, 'Qube jobinfo Error: ' + repr(err), verbosity, start_time)
+	##if 'qshot-dev' in __file__:
+	data = DO_EXTRACT(qube_label, start_time, verbosity)
+	##else:
+	##	try:
+	##		data = DO_EXTRACT(qube_label, start_time, verbosity)
+	##	except Exception as err:
+	##		_log(1, 'Failed to extract Qube info for job '+qube_label, verbosity, start_time)
+	##		_log(1, 'Qube jobinfo Error: ' + repr(err), verbosity, start_time)
 	return data
 
 
@@ -625,8 +626,31 @@ if __name__=='__main__':
 	Shot knutsen q016.0_s015.0 RenderTest SviskeBalle 6666 middle
 	N:/knutsen/footage/q016.0/testrenders/qshot_test_v001/q016.0_s015.0_qshot_test_v001.5328.exr"
 	"""
-	(entity_type, projectname, code, imagetype, version,
-	 framenumber, single_frame, qube_label, path) = sys.argv[1:]
+	['Shot',
+	 'elias',
+	 'q077.0_s003.0',
+	 'RenderTest',
+	 'v009',
+	 '1601',
+	 '8a964230-1eb0-11e7-a1ae-180373326c4f',
+	 'N:/elias/footage/q077.0/shots/q077.0_s003.0/output_render/main-v009/q077.0_s003.0-main-v009-%s.1601.exr']
+	if len(sys.argv)==10:
+		(entity_type, projectname, code, imagetype, version,
+		 framenumber, single_frame, qube_label, path) = sys.argv[1:]
+	else:
+		(entity_type, projectname, code, imagetype, version,
+		 framenumber, qube_label, path) = sys.argv[1:]
+		single_frame = str(framenumber)
+	print """
+	entity_type:  {entity_type}
+	projectname:  {projectname}
+	code:   {code}
+	imagetype:  {imagetype}
+	version:  {version}
+	single_frame:  {single_frame}
+	framenumber:  {framenumber}
+	qube_label:  {qube_label}
+	path:  {path}""".format(**locals())
 
 	_log(1, 'Import database model', 1, start_time)
 
@@ -644,11 +668,11 @@ if __name__=='__main__':
 		       type = imagetype,
 		       version = version,
 	           framenumber = framenumber,
-	           single_frame=single_frame,
-	           qube_label=qube_label,
+	           single_frame = '',
+	           qube_label = qube_label,
 	           #type = 'RenderTest',
-	           errors='strict',
-	           verbosity=3,
-	           start_time=start_time,
-	           refresh=True)
+	           errors = 'strict',
+	           verbosity = 3,
+	           start_time = start_time,
+	           refresh = True)
 	_log(1, 'Done', 1, start_time)
