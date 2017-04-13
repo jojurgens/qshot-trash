@@ -131,6 +131,12 @@ def scan_versions_command(entities, steps=None, projectname='', execute=True, de
 
 
 if __name__=='__main__':
+	print '"' + '"'.join(sys.argv) + '"'
+	print '-' * 100
+	args = sys.argv
+	print '"' + '" "'.join(sys.argv) + '"'
+	print '-' * 100
+
 	if 'qshot-dev' in __file__:
 		try:
 			import qshot.lib.debug as debug

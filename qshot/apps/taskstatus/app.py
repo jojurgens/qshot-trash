@@ -9,6 +9,7 @@ print ((movie - done) / days_remaining) * 7
 
 import sys, time
 import datetime as dt
+import warnings
 # ------------------------------------------------------------------------------
 # set sys.path
 import os,sys,imp,time
@@ -318,7 +319,7 @@ class Reader(object):
 						      for status, statusdata in stepdata['tasks_by_status'].items())
 			for st in statusdata.keys():
 				if st not in statuscodes:# and st != 'wish':
-					raise Exception('Unkown status: %s' % st)
+					warnings.warn('Unkown status: %s' % st)
 
 				if self.options['use_current_shitcount']:
 					total_frames = self._cachedData['total_frames']

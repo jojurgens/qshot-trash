@@ -362,6 +362,9 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 				self.note_widget.box.clear()
 			#self.note_widget.headerWidget.titleLabel.show()
 		else:
+			if 'project_details_form' in str(activeTab):
+				warnings.warn('project_details_form.DetailsForm has no load method')
+				return
 			activeTab.load(selected)
 			try:
 				self.note_widget.headerWidget.titleLabel.setText('\n'+selected[0]['code'])
@@ -698,8 +701,15 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		tasks = api_task.create_or_update(step, entities, **kwargs)
 		tasks = [t.extract() for t in tasks]
 
+		import qshot.entities.note.create_task_status_notes as cr_notes
+		create_status_note = \
+		    cr_notes.show_taskstatus_notes_dialog(self.widget, self.pageType, step,
+		                                          self.selectedEntities(), kwargs)
+
 		if CONFIG.INJECT:
 			self.GRID.inject_task(tasks, step, key, value)
+			if create_status_note:
+				self.note_widget.reloadNotes()
 		else:
 			self.reloadGrid('after task saved', busyCursor=False)
 		self.widget.setCursor(Qt.ArrowCursor)
@@ -714,7 +724,14 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			values[str(k)] = v
 		api_task.create_or_update(step, entities, **values)
 
+		import qshot.entities.note.create_task_status_notes as cr_notes
+		create_status_note = \
+		    cr_notes.show_taskstatus_notes_dialog(self.widget, self.pageType, step,
+		                                          self.selectedEntities(), values)
+
 		self.reloadGrid('after task saved', busyCursor=False)
+		if create_status_note:
+			self.note_widget.reloadNotes()
 		self.widget.setCursor(Qt.ArrowCursor)
 
 	def __controller():pass

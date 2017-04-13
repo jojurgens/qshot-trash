@@ -1,0 +1,355 @@
+
+from qshot.qt import QtCore, QtGui
+def tr(x, text, *xxx):
+	return text
+_translate = tr
+utf8 = unicode
+utf = unicode
+_fromUtf8 = unicode
+
+class Ui_Form(object):
+	def setupUi(self, Form):
+		Form.setObjectName(_fromUtf8("Form"))
+
+		Form.resize(215, 131)
+		Form.setMaximumSize(QtCore.QSize(1220, 16777215))
+		palette = QtGui.QPalette()
+		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.WindowText, brush)
+		brush = QtGui.QBrush(QtGui.QColor(65, 65, 65))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Button, brush)
+		brush = QtGui.QBrush(QtGui.QColor(97, 97, 97))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Light, brush)
+		brush = QtGui.QBrush(QtGui.QColor(81, 81, 81))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Midlight, brush)
+		brush = QtGui.QBrush(QtGui.QColor(32, 32, 32))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Dark, brush)
+		brush = QtGui.QBrush(QtGui.QColor(43, 43, 43))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Mid, brush)
+		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Text, brush)
+		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.BrightText, brush)
+		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.ButtonText, brush)
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Base, brush)
+		brush = QtGui.QBrush(QtGui.QColor(65, 65, 65))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Window, brush)
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Shadow, brush)
+		brush = QtGui.QBrush(QtGui.QColor(32, 32, 32))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.AlternateBase, brush)
+		brush = QtGui.QBrush(QtGui.QColor(255, 255, 220))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.ToolTipBase, brush)
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.ToolTipText, brush)
+		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.WindowText, brush)
+		brush = QtGui.QBrush(QtGui.QColor(65, 65, 65))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Button, brush)
+		brush = QtGui.QBrush(QtGui.QColor(97, 97, 97))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Light, brush)
+		brush = QtGui.QBrush(QtGui.QColor(81, 81, 81))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Midlight, brush)
+		brush = QtGui.QBrush(QtGui.QColor(32, 32, 32))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Dark, brush)
+		brush = QtGui.QBrush(QtGui.QColor(43, 43, 43))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Mid, brush)
+		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Text, brush)
+		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.BrightText, brush)
+		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.ButtonText, brush)
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Base, brush)
+		brush = QtGui.QBrush(QtGui.QColor(65, 65, 65))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Window, brush)
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Shadow, brush)
+		brush = QtGui.QBrush(QtGui.QColor(32, 32, 32))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.AlternateBase, brush)
+		brush = QtGui.QBrush(QtGui.QColor(255, 255, 220))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.ToolTipBase, brush)
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.ToolTipText, brush)
+		brush = QtGui.QBrush(QtGui.QColor(32, 32, 32))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.WindowText, brush)
+		brush = QtGui.QBrush(QtGui.QColor(65, 65, 65))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Button, brush)
+		brush = QtGui.QBrush(QtGui.QColor(97, 97, 97))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Light, brush)
+		brush = QtGui.QBrush(QtGui.QColor(81, 81, 81))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Midlight, brush)
+		brush = QtGui.QBrush(QtGui.QColor(32, 32, 32))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Dark, brush)
+		brush = QtGui.QBrush(QtGui.QColor(43, 43, 43))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Mid, brush)
+		brush = QtGui.QBrush(QtGui.QColor(32, 32, 32))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Text, brush)
+		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.BrightText, brush)
+		brush = QtGui.QBrush(QtGui.QColor(32, 32, 32))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.ButtonText, brush)
+		brush = QtGui.QBrush(QtGui.QColor(65, 65, 65))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Base, brush)
+		brush = QtGui.QBrush(QtGui.QColor(65, 65, 65))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Window, brush)
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Shadow, brush)
+		brush = QtGui.QBrush(QtGui.QColor(65, 65, 65))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.AlternateBase, brush)
+		brush = QtGui.QBrush(QtGui.QColor(255, 255, 220))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.ToolTipBase, brush)
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.ToolTipText, brush)
+		Form.setPalette(palette)
+		self.verticalLayout_5 = QtGui.QVBoxLayout(Form)
+		self.verticalLayout_5.setObjectName(_fromUtf8("verticalLayout_5"))
+
+		self.checkBox = QtGui.QCheckBox(Form)
+		self.checkBox.setObjectName(_fromUtf8("checkBox"))
+
+		self.verticalLayout_5.addWidget(self.checkBox)
+		self.widget_2 = QtGui.QWidget(Form)
+		self.widget_2.setEnabled(True)
+		self.widget_2.setObjectName(_fromUtf8("widget_2"))
+
+		self.horizontalLayout = QtGui.QHBoxLayout(self.widget_2)
+		self.horizontalLayout.setMargin(0)
+		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
+
+		self.w_status_pending = QtGui.QPushButton(self.widget_2)
+		self.w_status_pending.setEnabled(False)
+		self.w_status_pending.setMinimumSize(QtCore.QSize(0, 27))
+		self.w_status_pending.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 7px;\n"
+"    background: rgb(80,80,80);\n"
+"    border: 1px solid  rgb(54,54,54);\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background: rgb(100,100,100);\n"
+" }\n"
+"QPushButton::checked {\n"
+"    /*background: rgb(50,50,50);*/\n"
+"	\n"
+"    background: #4479BA;\n"
+"    border: 1px solid rgb(34,34,34);\n"
+" }\n"
+"QPushButton::disabled {\n"
+"    background:  rgb(70,70,70);\n"
+" }"))
+		self.w_status_pending.setText(_fromUtf8(""))
+		icon = QtGui.QIcon()
+		icon.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/ball/white.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.w_status_pending.setIcon(icon)
+		self.w_status_pending.setCheckable(True)
+		self.w_status_pending.setObjectName(_fromUtf8("w_status_pending"))
+
+		self.horizontalLayout.addWidget(self.w_status_pending)
+		self.w_status_running = QtGui.QPushButton(self.widget_2)
+		self.w_status_running.setEnabled(False)
+		self.w_status_running.setMinimumSize(QtCore.QSize(0, 27))
+		self.w_status_running.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 7px;\n"
+"    background: rgb(80,80,80);\n"
+"    border: 1px solid  rgb(54,54,54);\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background: rgb(100,100,100);\n"
+" }\n"
+"QPushButton::checked {\n"
+"    /*background: rgb(50,50,50);*/\n"
+"	\n"
+"    background: #4479BA;\n"
+"    border: 1px solid rgb(34,34,34);\n"
+" }\n"
+"QPushButton::disabled {\n"
+"    background:  rgb(70,70,70);\n"
+" }"))
+		self.w_status_running.setText(_fromUtf8(""))
+		icon1 = QtGui.QIcon()
+		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/ball/green.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.w_status_running.setIcon(icon1)
+		self.w_status_running.setCheckable(True)
+		self.w_status_running.setChecked(False)
+		self.w_status_running.setObjectName(_fromUtf8("w_status_running"))
+
+		self.horizontalLayout.addWidget(self.w_status_running)
+		self.w_status_failed = QtGui.QPushButton(self.widget_2)
+		self.w_status_failed.setEnabled(False)
+		self.w_status_failed.setMinimumSize(QtCore.QSize(0, 27))
+		self.w_status_failed.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 7px;\n"
+"    background: rgb(80,80,80);\n"
+"    border: 1px solid  rgb(54,54,54);\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background: rgb(100,100,100);\n"
+" }\n"
+"QPushButton::checked {\n"
+"    /*background: rgb(50,50,50);*/\n"
+"	\n"
+"    background: #4479BA;\n"
+"    border: 1px solid rgb(34,34,34);\n"
+" }\n"
+"QPushButton::disabled {\n"
+"    background:  rgb(70,70,70);\n"
+" }"))
+		self.w_status_failed.setText(_fromUtf8(""))
+		icon2 = QtGui.QIcon()
+		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/ball/red.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.w_status_failed.setIcon(icon2)
+		self.w_status_failed.setCheckable(True)
+		self.w_status_failed.setObjectName(_fromUtf8("w_status_failed"))
+
+		self.horizontalLayout.addWidget(self.w_status_failed)
+		self.w_status_completed = QtGui.QPushButton(self.widget_2)
+		self.w_status_completed.setEnabled(False)
+		self.w_status_completed.setMinimumSize(QtCore.QSize(0, 27))
+		self.w_status_completed.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 7px;\n"
+"    background: rgb(80,80,80);\n"
+"    border: 1px solid  rgb(54,54,54);\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background: rgb(100,100,100);\n"
+" }\n"
+"QPushButton::checked {\n"
+"    /*background: rgb(50,50,50);*/\n"
+"	\n"
+"    background: #4479BA;\n"
+"    border: 1px solid rgb(34,34,34);\n"
+" }\n"
+"QPushButton::disabled {\n"
+"    background:  rgb(70,70,70);\n"
+" }"))
+		self.w_status_completed.setText(_fromUtf8(""))
+		icon3 = QtGui.QIcon()
+		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/ball/blue.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.w_status_completed.setIcon(icon3)
+		self.w_status_completed.setCheckable(True)
+		self.w_status_completed.setObjectName(_fromUtf8("w_status_completed"))
+
+		self.horizontalLayout.addWidget(self.w_status_completed)
+		self.verticalLayout_5.addWidget(self.widget_2)
+		self.line = QtGui.QFrame(Form)
+		self.line.setFrameShape(QtGui.QFrame.HLine)
+		self.line.setFrameShadow(QtGui.QFrame.Sunken)
+		self.line.setObjectName(_fromUtf8("line"))
+
+		self.verticalLayout_5.addWidget(self.line)
+		self.horizontalLayout_3 = QtGui.QHBoxLayout()
+		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
+
+		self.w_filter_by_date = QtGui.QCheckBox(Form)
+		self.w_filter_by_date.setChecked(False)
+		self.w_filter_by_date.setObjectName(_fromUtf8("w_filter_by_date"))
+
+		self.horizontalLayout_3.addWidget(self.w_filter_by_date)
+		self.w_filter_by_date_what = QtGui.QComboBox(Form)
+		self.w_filter_by_date_what.setEnabled(False)
+		self.w_filter_by_date_what.setObjectName(_fromUtf8("w_filter_by_date_what"))
+
+		self.w_filter_by_date_what.addItem(_fromUtf8(""))
+		self.w_filter_by_date_what.addItem(_fromUtf8(""))
+		self.w_filter_by_date_what.addItem(_fromUtf8(""))
+		self.w_filter_by_date_what.addItem(_fromUtf8(""))
+		self.horizontalLayout_3.addWidget(self.w_filter_by_date_what)
+		self.verticalLayout_5.addLayout(self.horizontalLayout_3)
+		self.w_filter_by_date_select_period = QtGui.QComboBox(Form)
+		self.w_filter_by_date_select_period.setEnabled(False)
+		self.w_filter_by_date_select_period.setObjectName(_fromUtf8("w_filter_by_date_select_period"))
+
+		self.w_filter_by_date_select_period.addItem(_fromUtf8(""))
+		self.w_filter_by_date_select_period.addItem(_fromUtf8(""))
+		self.w_filter_by_date_select_period.addItem(_fromUtf8(""))
+		self.w_filter_by_date_select_period.addItem(_fromUtf8(""))
+		self.w_filter_by_date_select_period.addItem(_fromUtf8(""))
+		self.verticalLayout_5.addWidget(self.w_filter_by_date_select_period)
+
+		self.retranslateUi(Form)
+		self.w_filter_by_date_what.setCurrentIndex(2)
+		QtCore.QObject.connect(self.w_filter_by_date, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_filter_by_date_what.setEnabled)
+		QtCore.QObject.connect(self.w_filter_by_date, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_filter_by_date_select_period.setEnabled)
+		QtCore.QObject.connect(self.checkBox, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.widget_2.setEnabled)
+		QtCore.QObject.connect(self.checkBox, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_status_pending.setEnabled)
+		QtCore.QObject.connect(self.checkBox, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_status_failed.setEnabled)
+		QtCore.QObject.connect(self.checkBox, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_status_completed.setEnabled)
+		QtCore.QObject.connect(self.checkBox, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_status_running.setEnabled)
+		QtCore.QMetaObject.connectSlotsByName(Form)
+
+	def retranslateUi(self, Form):
+		Form.setWindowTitle(_translate("Form", "Form", None))
+		self.checkBox.setText(_translate("Form", "Search Status", None))
+		self.w_filter_by_date.setText(_translate("Form", "Search Date", None))
+		self.w_filter_by_date_what.setItemText(0, _translate("Form", "Submitted", None))
+		self.w_filter_by_date_what.setItemText(1, _translate("Form", "Started", None))
+		self.w_filter_by_date_what.setItemText(2, _translate("Form", "Completed", None))
+		self.w_filter_by_date_what.setItemText(3, _translate("Form", "All", None))
+		self.w_filter_by_date_select_period.setItemText(0, _translate("Form", "Today", None))
+		self.w_filter_by_date_select_period.setItemText(1, _translate("Form", "Last 24 hours", None))
+		self.w_filter_by_date_select_period.setItemText(2, _translate("Form", "This Week", None))
+		self.w_filter_by_date_select_period.setItemText(3, _translate("Form", "Last 7 Days", None))
+		self.w_filter_by_date_select_period.setItemText(4, _translate("Form", "Custom", None))
+
+
+if __name__ == "__main__":
+	import sys
+	app = QtGui.QApplication(sys.argv)
+	Form = QtGui.QWidget()
+	ui = Ui_Form()
+	ui.setupUi(Form)
+	Form.show()
+	sys.exit(app.exec_())
+

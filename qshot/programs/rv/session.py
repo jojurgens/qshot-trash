@@ -181,8 +181,6 @@ def session(cutlist, write=True, path='', options=None, matte=None, rvio=False):
 				header += MATTE.format(aspect='1.85', opacity='1')
 	header += '\n}'
 
-
-
 	text = ('%s%s' % (header, '\n'.join(session_cuts)))
 	#if CONFIG.IS_DEV:
 	#	print text

@@ -53,14 +53,16 @@ class MainWindow(imageviewer.MainWindow):
 		ext = os.path.splitext(path)[-1][1:]
 		if ext.lower() not in imageFormats or self.currentEntity['format']=='imseq':
 			pix1 = QtGui.QPixmap("S:\pipeline\qshot_storage2\misc\placeholders\gallery_fileformat.jpg")
-			pix2 = QtGui.QPixmap(self.currentEntity['thumbnail']['thumbnail_path'])
-			painter = QtGui.QPainter(pix1)
-			scale = 1.5
-			painter.drawPixmap(30, 30,
-			                   (pix2.width() * scale) +30,
-			                   (pix2.height() * scale) +30,
-			                   pix2)
-			painter.end()
+			thumbnail = self.currentEntity['thumbnail']
+			if thumbnail:
+				pix2 = QtGui.QPixmap(thumbnail['thumbnail_path'])
+				painter = QtGui.QPainter(pix1)
+				scale = 1.5
+				painter.drawPixmap(30, 30,
+					               (pix2.width() * scale) +30,
+					               (pix2.height() * scale) +30,
+					               pix2)
+				painter.end()
 			self._imageViewer.pixmap = pix1
 		else:
 			self._imageViewer.pixmap = QtGui.QPixmap(path)
@@ -83,8 +85,9 @@ class MainWindow(imageviewer.MainWindow):
 			page = qshot._get_app_from_parent(self).page()
 			if self._STATUS_CHANGED:
 				page.reloadGrid()
-			page.GRID.select_rows_by_id([self.currentEntity['id']],
-			                            emit_selection_changed=True)
+			grid = page.content.GRID if page.page_type=='Overview' else page.GRID
+			grid.select_rows_by_id([self.currentEntity['id']],
+			                       emit_selection_changed=True)
 			self._STATUS_CHANGED = []
 
 	def openFile(self, rv=False):

@@ -267,12 +267,12 @@ class DetailsGrid(StatusGrid):
 			        ('weeknum',         'Week',             'str',      False,    {'align':'right'}),
 			        ('date',            'Date',             'str',      False,    {}),
 			        ('done_percent',    'Percent\nDone',    'str',      False,    {'delegate': 'ProgressBar'}),
-			        ('done_shotcount',  'Shots\nDone',      'int',      False,    {'yet_another_color_config': Color2((51, 79, 46))}),
-			        ('frames_done',     'Frames\nDone',     'int',      False,    {'yet_another_color_config': Color2((51, 79, 46))}),
 			        ('change_percent',  'Percent\nChange',  'int',      False,    {'yet_another_color_config': Color2((67,83,128))}),
 			        ('change_frames',   'Frames\nChange',   'int',      False,    {'yet_another_color_config': Color2((67,83,128))}),
-			        ('work_percent',    'Percent\nWork',    'int',      False,    {'hidden': True, 'delegate': 'ProgressBar'}),
-			        ('work_shotcount',  'Shots\nWork',      'int',      False,    {}),
+			        ('done_shotcount',  'Shots\nDone',      'int',      False,    {'yet_another_color_config': Color2((51, 79, 46))}),
+			        ('frames_done',     'Frames\nDone',     'int',      False,    {'yet_another_color_config': Color2((51, 79, 46))}),
+			        #('work_percent',    'Percent\nWork',    'int',      False,    {'hidden': True, 'delegate': 'ProgressBar'}),
+			        #('work_shotcount',  'Shots\nWork',      'int',      False,    {}),
 			        ('  ',   ' ',    'int',      False,    {}),
 			        ###{'name': 'Sequences','datatype': 'str', 'width': 80}
 			    ]
@@ -316,26 +316,35 @@ class DetailsPanel(QtGui.QWidget):
 	def __init__(self, parent, entity_type, projectname):
 		super(DetailsPanel, self).__init__(parent)
 		lay = QtGui.QVBoxLayout(self)
-		layBottom = QtGui.QHBoxLayout(self)
+		layBottom1 = QtGui.QVBoxLayout(self)
 		self.setLayout(lay)
+
+		layBottom2 = QtGui.QHBoxLayout()
+		layBottom1.addLayout(layBottom2)
+		_addSpacer(layBottom2)
+
+		layBottom3 = QtGui.QHBoxLayout()
+		layBottom1.addLayout(layBottom3)
+		_addSpacer(layBottom3)
 
 		self.grid =  DetailsGrid(self, None,
 		                         entity_type, projectname,
 		                         ('DetailsGrid', '%s/%s' % (entity_type, projectname)))
-		self.label = QtGui.QLabel(self)
-		self.label2 = QtGui.QLabel('Assume')
-		self.label3 = QtGui.QLabel('frames a week')
+		self.label_daysRemaining = QtGui.QLabel(self)
+		self.label_assume = QtGui.QLabel('Assume')
+		self.label_frames_week = QtGui.QLabel('frames a week')
 		self.frames = QtGui.QSpinBox(self)
 		self.frames.valueChanged.connect(self.updateRemaining)
 
-		layBottom.addWidget(self.label2)
-		layBottom.addWidget(self.frames)
-		layBottom.addWidget(self.label3)
-		_addSpacer(layBottom)
-		layBottom.addWidget(self.label)
+		layBottom2.addWidget(self.label_assume)
+		layBottom2.addWidget(self.frames)
+		layBottom2.addWidget(self.label_frames_week)
+		layBottom3.addWidget(self.label_daysRemaining)
+		#_addSpacer(layBottom1)
+		#layBottom1.addWidget(self.label_daysRemaining)
 
 		lay.addWidget(self.grid.views.gridView)
-		lay.addLayout(layBottom)
+		lay.addLayout(layBottom1)
 
 	def load(self, data):
 		self.data = data
@@ -632,7 +641,7 @@ class StatusWidget(QtGui.QWidget):
 		self.splitter.addWidget(self.grid.views.gridView)
 		self.splitter.addWidget(self.detailsPanel)
 		#self.splitter.setSizes([self.splitter.sizes()[0]-250, 250])
-		self.splitter.setSizes([700, 200])
+		self.splitter.setSizes([500, 400])
 
 		self.verticalLayout.addWidget(self.splitter)
 		self.verticalLayout.addWidget(self.grid.views.boxView)
@@ -1006,6 +1015,9 @@ class StatusWindow(MainWindow):
 
 	def _buildCurrentTab(self):
 		self
+
+	def page(self):
+		return None
 
 import qshot.ui.taskStatusSettings_ui as ui
 class SettingsWidget(QtGui.QDialog):
