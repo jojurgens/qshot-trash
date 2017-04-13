@@ -216,6 +216,8 @@ def get_seqnames(project, title=True, status=True, task_status='',
 		fields.append(Q.title)
 	if status:
 		fields.append(Q.status)
+	if projectname=='elias':
+		fields.append(Q.description)
 
 	if show_omit:
 		seq_query = Q.find_columns(fields,
@@ -250,6 +252,11 @@ def get_seqnames(project, title=True, status=True, task_status='',
 			status = cnft.STATUSES.get(q['status'])
 			ordered.append([status.weight, q])
 		seqs = [x[1] for x in sorted(ordered)]
+	elif order_by not in ('code','name','',None):
+		seqs = sorted(seqs, key=lambda x: x[order_by])
+	#   TODO: Human sort seqs by name
+	#	nicesort = h.natural_sort([x['code'] for x in self.sequences])
+
 	for q in seqs:
 		q['entity_type'] = 'Sequence'
 		q['project'] = project

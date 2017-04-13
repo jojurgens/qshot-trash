@@ -86,6 +86,9 @@ class SideBar(sidebar.SideBar):
 		elif self.config_page['projectname']=='knerten4':
 			scratch.knerten_boxes(self, boxes) # easier merge to 3.0
 
+		if not self._stopMotion:
+			boxes.qube = ('qube', 'Qube')
+
 		boxes.tasks = ('tasks', 'Tasks')
 
 		# Restore box order from prefs
@@ -133,6 +136,8 @@ class SideBar(sidebar.SideBar):
 			box = _Box_SmShoot(self, 'sm_shoot', self.config_page)
 		elif code == 'sm_vfx':
 			box = _Box_SmVfx(self, 'sm_vfx', self.config_page)
+		elif code == 'qube':
+			box = Box_Qube(self, 'qube', self.config_page)
 		elif code=='tasks':
 			box = sidebar.Box_TaskFilters(self, self.page_type,
 			                              self._projectname,
@@ -326,6 +331,8 @@ class _Box_SmShotData(sidebar_box2.Box_FilterRows):
 		if self.config_page['projectname']=='elias':
 			entries =  [
 				['sm_puppet',      'Chars',       ['contains','not_contains'],     self.dconfig.PUPPETS2, True]]
+		elif self.config_page['projectname']=='knerten4':
+			entries =  []
 		else:
 			#    code              label          operator                         values                 checkable
 			entries =  [
@@ -579,6 +586,32 @@ class _Box_SmVfx(sidebar_box2.Box2):
 				self.onChanged()
 				raise ArithmeticError('wasnt supposed to happen')
 
+
+
+
+
+class Box_Qube(sidebar_box2.Box2):
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.WidgetRow')
+
+	def __init__(self, parent, name, config_page, height=None, **swallow):
+		self._settings_name = parent.config_page['projectname']+'/Shot/Box_Qube'
+		super(Box_Qube, self).__init__(parent, name, config_page, height)
+
+	def build(self):
+		self._debug('')
+		super(Box_Qube, self).build()
+		import qshot.ui.sidebar_shot_qube_ui as ui
+
+		Frame = QtGui.QWidget()
+		self.mainLayout.addWidget(Frame)
+		self.gui = ui.Ui_Form()
+		self.gui.setupUi(Frame)
+
+	def getBoxFilters(self, caller='?'):
+		return None
+
+	def hasFilters(self):
+		return False
 
 
 """

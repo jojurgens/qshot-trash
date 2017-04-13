@@ -245,37 +245,6 @@ def SummaryCell_setDATA(self):
 	return text
 
 
-def RenderSummaryCell_setDATA(self):
-	#def tr(k, v):
-	#	return '<tr><td><b>%s:</b></td><td>%s</td></tr>' % (k, v)
-	if not self._rowSourceData['data']:
-		self.value_display = ''
-		return ''
-	data = self._rowSourceData['data'].copy()
-
-	data['f'] = '<b><font color=grey>'
-	data['ff'] = '<font></b>'
-
-	#import qshot.lib.helpers as h
-	#data['time'] = h.time_pretty(data['duration']['total'],shortnames=True, s=False)
-	data['time2'] = data['duration']['total']
-	data['highest'] =  data['memory']['highest']
-	if data['highest']:
-		data['highest'] = '%s mb' % data['highest']
-	else:
-		data['highest'] = ''
-	data['sampling'] =  data['package']['arnold_flags'].get('antialias','')
-
-	text = ('{f}Time:{ff} {time2}<br>'
-	        '{f}Memory:{ff} {highest}<br>'
-	        '{f}Sampling:{ff} {sampling}<br>'
-	        '{f}Qube id: {ff}{id}').format(**data)
-
-	self.value = data['id']
-	self.value_display = text
-	self.value_display = str(time2)
-	return text
-
 # slate: A056 take: C016 date: 160331 R10R
 # A056C016_160331_R10R
 def TAKE_CODE_setDATA(self):

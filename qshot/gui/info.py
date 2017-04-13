@@ -48,6 +48,12 @@ HTML = {
 {path}
 ''',
 
+    'elias_gallery':  u'''
+    <strong><font size="+1">{code}</strong></font><br>
+    <b>Created:</b> {file_modified}<br>
+{html}
+''',
+
 
     'Asset':  u'''
 <table border="0">

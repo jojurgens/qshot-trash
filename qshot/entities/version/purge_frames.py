@@ -62,23 +62,23 @@ def purge_version(action, version):
 
 	path_root = version.path_root or version.project.path_root
 	source = '%s/%s' % (path_root, version.path_base)
-	source = source.replace('\\','/')
+	source = source.replace('/','\\')
 	if action == 'move':
 		# Such shitty code
-		dest = source.replace('N:/', 'R:/moved/N/')\
-		             .replace('n:/', 'R:/moved/N/')\
-		             .replace('P:/', 'R:/moved/P/')\
-		             .replace('p:/', 'R:/moved/P/')\
-		             .replace('G:/', 'R:/moved/G/')\
-		             .replace('g:/', 'R:/moved/P/') # idiot
+		dest = source.replace('N:/', '\\\\qbackup02\\F\\moved\\N\\')\
+		             .replace('n:/', '\\\\qbackup02\\F\\moved\\N\\')\
+		             .replace('P:/', '\\\\qbackup02\\F\\moved\\P\\')\
+		             .replace('p:/', '\\\\qbackup02\\F\\moved\\P\\')\
+		             .replace('G:/', '\\\\qbackup02\\F\\moved\\G\\')\
+		             .replace('g:/', '\\\\qbackup02\\F\\moved\\P\\') # idiot
 	else:
 		# Such shitty code 2
-		dest = source.replace('N:/', 'R:/purgatory/N/')\
-		             .replace('n:/', 'R:/purgatory/N/')\
-		             .replace('P:/', 'R:/purgatory/P/')\
-		             .replace('p:/', 'R:/purgatory/P/')\
-		             .replace('G:/', 'R:/purgatory/G/')\
-		             .replace('g:/', 'R:/purgatory/G/') # idiot
+		dest = source.replace('N:/', '\\\\qbackup02\\F\\purgatory\\N\\')\
+		             .replace('n:/', '\\\\qbackup02\\F\\purgatory\\N\\')\
+		             .replace('P:/', '\\\\qbackup02\\F\\purgatory\\P\\')\
+		             .replace('p:/', '\\\\qbackup02\\F\\purgatory\\P\\')\
+		             .replace('G:/', '\\\\qbackup02\\F\\purgatory\\G\\')\
+		             .replace('g:/', '\\\\qbackup02\\F\\purgatory\\G\\') # idiot
 
 	if 'R' in source:
 		# Guess this has already been purged, unless we're moving OUT of QArchive
@@ -175,7 +175,7 @@ def purge_version(action, version):
 		version.path_base = dest
 	else:
 		version.status = 'purged'
-		#version.path_root = 'R:/purgatory/N/knutsen'
+		#version.path_root = '\\\\qbackup02\\purgatory\\N/knutsen'
 
 	version.path_base = dest#.replace(version.path_root,'')
 	version.commit()
@@ -198,9 +198,9 @@ def register_already_purged_version(version, qshot_version, dest, sourcedir, des
 		version.path_root = 'R:/moved/N/knutsen'
 	else:
 		version.status = 'purged'
-		version.path_root = 'R:/purgatory/N/knutsen'
+		version.path_root = '\\\\qbackup02\\purgatory\\N/knutsen'
 
-	version.path_root = 'R:/purgatory/N/knutsen'
+	version.path_root = '\\\\qbackup02\\purgatory\\N/knutsen'
 	version.path_base = dest
 	version.status = 'purged'
 	version.commit()

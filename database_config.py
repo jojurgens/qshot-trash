@@ -50,12 +50,12 @@ else:
 
 ##	if 	_username=='jo' and _hostname == 'stasjon70':
 ##		TEST_DB = True
-####		db_name = 'weekly_qshot4_2017-01-01'
-####		db_name = 'weekly_qshot4_2017-01-08'
-####		db_name = 'weekly_qshot4_2017-01-15'
-####		db_name = 'weekly_qshot4_2017-01-22'
-####		db_name = 'weekly_qshot4_2017-01-29'
-####		db_name = 'weekly_qshot4_2017-02-05'
+##		db_name = 'weekly_qshot4_2017-01-01'
+##		db_name = 'weekly_qshot4_2017-01-08'
+##		db_name = 'weekly_qshot4_2017-01-15'
+##		db_name = 'weekly_qshot4_2017-01-22'
+##		db_name = 'weekly_qshot4_2017-01-29'
+##		db_name = 'weekly_qshot4_2017-02-05'
 ##
 ##		db_name = 'qshot4_2017-02-13_11h00m_monday'
 ##		db_name = 'qshot4_2017-02-14'
@@ -74,6 +74,10 @@ else:
 ##		db_name = 'qshot4_2017-02-26_11h00m_sunday'
 ##
 ##		db_name = 'qshot4_2017-02-19_11h00m_sunday'
+##		db_name = 'qshot4_2017-03-07_11h00m_tuesday'
+##		db_name = 'daily_qshot4_2017-03-14'
+##		db_name = 'daily_qshot4_2017-03-21'
+##		db_name = 'daily_qshot4_2017-03-28'
 
 
 

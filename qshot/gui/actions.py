@@ -157,8 +157,8 @@ class DragDropToAsset(qshot.Command):
 		self.parent.widget.signal_command.emit('showPopupThing', args)
 
 def showCarlosWindow(parent):
-	import qshot.projects.solan3.CarlosThumbnails as carlos
-	parent._carlosWindow = carlos.CarlosWindow(parent, None)
+	import qshot.projects.solan3.carlos_thumbnails as carlos
+	parent._carlosWindow = carlos.CarlosDialog(parent, None)
 	parent._carlosWindow.show()
 
 def extractXsheetDialogue():

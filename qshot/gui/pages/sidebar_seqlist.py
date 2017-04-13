@@ -1,3 +1,4 @@
+import warnings
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.lib.helpers as h
@@ -41,8 +42,11 @@ class Box_SeqList(sidebar_box2.Box2):
 
 		settings = self.boxSettings()
 		step = settings.get('step', 'all')
-		if step == 'all' and self.config_page['projectname'] == 'solan2':
+		self._solan3hack = settings.get('solan3hack')
+		#self._solan3hack = False
+		if self.config_page['projectname']=='solan3' and not self._solan3hack:
 			step = 'shoot'
+
 		order_by = settings.get('order_by', 'name')
 
 		self.content = SeqListWidget(self,
@@ -78,7 +82,10 @@ class Box_SeqList(sidebar_box2.Box2):
 			self.gui.bottomButtons.button_step.setText(value.capitalize())
 			self.content.step = value
 		else:
-			self.gui.bottomButtons.button_sort.setText(value.capitalize())
+			if value=='description':
+				self.gui['button_sort'].setText('Prod')
+			else:
+				self.gui['button_sort'].setText(value.capitalize())
 			self.content.order_by = value
 		self.content.load()
 
@@ -133,6 +140,20 @@ class Box_SeqList(sidebar_box2.Box2):
 		elif self.content.selectedEntities():
 			self.content.clearSelection()
 
+	def saveSettings(self):
+		"""Saves the selected step (in the bottom combo) and sorting.
+		Saving/restoring selected list items is handled by SeqListWidget."""
+		values = {
+		    'selected': [x['id'] for x in self.content.selectedEntities()],
+		    'step': self.content.step,
+		    'solan3hack': True,
+		    'order_by': self.content.order_by
+		}
+		try:
+			super(Box_SeqList, self).saveSettings(values)
+		except Exception as err:
+			warnings.warn(repr(err))
+
 
 class SeqListButtons(QtGui.QWidget):
 	def __init__(self, parent, step, order_by, config_page):
@@ -154,7 +175,7 @@ class SeqListButtons(QtGui.QWidget):
 		self.button_clear = self._makeButton('Clear', 35,
 		                                     lambda *x: self.DADDY.clearSelection(),
 		                                     'Clear list selection',
-		                                         objectName=self.objectName()+'/clearSelevctionButton')
+		                                     objectName=self.objectName()+'/clearSelevctionButton')
 
 		self.buttonLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 		                                            QtGui.QSizePolicy.Minimum))
@@ -174,6 +195,9 @@ class SeqListButtons(QtGui.QWidget):
 		menu.setObjectName(name+'-menu')
 
 		steps = config_tasks.STEPS3.get('Shot', self.config_page['projectname'])
+		steps = [x for x in steps
+		         if x['name'] not in ('Animatic','Editorial','Denoise','Textless')]
+
 
 		if self.config_page['project']['technique'] == 'Stop Motion':
 			steps = [st for st in steps if st.code in ('xsheet','shoot','cleanup','comp')] # dbconfig
@@ -196,8 +220,15 @@ class SeqListButtons(QtGui.QWidget):
 
 	def _buildSortButton(self, order_by):
 		name = self.objectName()+'/sortButton'
-		butt = self._makeButton(order_by.capitalize(), 55, None,
-		                        'Order list by name or status',
+
+		order_by_label = order_by.capitalize()
+		order_by_tip = 'Order list by name or status'
+		if order_by_label=='Description':
+			order_by_label = 'Prod'
+			order_by_tip = 'Order list by name, status or production order'
+
+		butt = self._makeButton(order_by_label, 55, None,
+		                        order_by_tip,
 		                        name)
 		menu = QtGui.QMenu(self)
 		menu.setObjectName(name+'-menu')
@@ -210,6 +241,10 @@ class SeqListButtons(QtGui.QWidget):
 		               lambda *x: self.DADDY.load('order_by', 'status'),
 		               qicons2.actions.sort_az,
 		               objectName=name+'-order_by_status_action')
+		if self.config_page['projectname'] == 'elias':
+			qth.makeAction(menu, 'Production Order',
+				           lambda *x: self.load('order_by', 'description'),
+				           qicons2.actions.sort_az)
 		butt.setMenu(menu)
 		return butt
 

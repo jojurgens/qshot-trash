@@ -1,9 +1,190 @@
-3.0-beta23
-3.0-beta23
+3.0-beta24
+3.0-beta24
 doc:3.0-beta17x
 released:2016-11-07
 
 ==================================================
+2.6.6 - 2.6.7
+
+* TASKSTATUS MEGA GIGANTIC UPGRADE!!!
+  - Too much to mention. Giga rewrite of entire thing - snapshots, Elias render
+
+* ACTIVITY
+  - Show to all users
+  - Enabled on more pages
+  - Added Dragon Sequence activity entries
+  - Qthread load
+  - Added ore activities - version_updated, take_shoot
+
+* API
+  - Refactor playable steps - separate config for Knerten
+  - qshot._Constants (FPS_24m FPS_25 etc)
+  - set_sequence_prefix bugfix
+
+* KNERTEN
+  - Knerten page
+  - Hacky Knerten ShotForm, Take columns in shotlist (sm_notes, sm_passes, etc)
+  - Hacky Knerten audio fix
+  - Playback fixes; extracted _fetch_version_data() function
+
+* RV -
+  - Works with notes - passes metadata in session
+  - session - dont set sRGB2linear
+  - Playback: Added skip_omit option
+  - Submit solan3 animatic quicktimes
+  - 24/25 fps fixes
+  - MovieDrop - some fixes and refactor
+    scan and on_found_imseq moved to App. Works
+    MediaInfo: Extract milliseconds (movies less than 1 sec)
+    Repaired ui file; added Export Movie/ImSeq options
+    Separate App
+  - Restore SM stuff for Rv - matte, play raw
+  - qshot_playlist - cleaning, moved shots code into function, removed old Odd quicktime hack
+
+* COMPAT - Moved doGroupColSummary from shame to compat
+* COMPAT - Shot SideBar, moved _getClearableComboFilters() Box_SmShotData__getCondition() _m2m_query_hack() _Box_FilterRows__getClearableComboFilters()   Box_SmShotData__getClearableComboFilters()
+* COMPAT Asset path cell
+* COMPAT Shot toolbar - extracted EntityCommandsMenu
+* COMPAT: Moved grid drag/drop methods to _compat/qgrid_dragdrop.py; moved _compat.py to _compat/__init__.py
+* ELIAS - Add cache_anim to ELIAS seq tasks
+* ELIAS - ELIAS statuses
+* ELIAS - Probably fixed ELIAS shot page filter by asset
+* ELIAS - TaskStatus fixes - auto ignore some ELIAS seqs
+* GALLERY - Asset files meta maintenance rectoring. Not wukte working with files, since weve changed that
+* GALLERY - FILMSTRIP: fix delegate so painting Quicktime filmkstrip works on Assetfile
+* GALLERY - FILMSTRIP: movie - much refactor and fix, still some issues
+* GUI - AssetContextMenu set empty string, not NULL when clearing
+* GUI - Bug report - show QDialog, not popup
+* GUI - Fine tuning toolbar buttons (folder button; tried adding label to column/grouping)
+* GUI - Fixed ShotGroup load button; shotgroups on Knerten
+* GUI - Fixed tags on Take page; Take editorial column colors
+* GUI - Make NEW_TASK_STYLE the default
+* GUI - Movie page fixes - show date correctly
+* GUI - Old projects in ProjectMenu (solan odd hakkebakke)
+* GUI - Paste tags
+* GUI - Qtray use new TaskStatus
+* GUI - Render tab> Tried adding Qube plugins - failed. Made it nice instead
+* GUI - Repaired Shot SeqListBox - sorting by status; solan3 fixes
+* GUI - Restart check thread was running every 1 second
+* GUI - Scale splashscreen
+* GUI - Separate TimeCode columns; better shot/editorial column menu
+* GUI - Shot Details on Knerten. HAcky refactor - moved hasMainTabs() to config.gui
+* GUI - Show 'Status changed by' in task tooltips. Doesnt work everywhere
+* GUI - Show ACTIVITY panel to everyone
+* GUI - Ugly hack to insert tabs w webkit on Task page. Webpage didnt work anyway
+* GUI GRID - Always call App.validator when setting values, although its only used on Asset.code now. Useless setValue validator for project_id, sequence_id etc
+* GUI GRID - Both task summary versions work - bid days/worked
+* GUI GRID - Qgrid: added path_2 column; columnGroups, lots of private columns
+* GUI GRID - ShotColumns cleaning; put id columns in auditing group
+* GUI GRID - Show custom thumbnails on Knerten take page
+* GUI GRID - Starting column select gui for copying/exporting data, but that has to wait
+* GUI GRID - Stupid SeqColorDelegate
+* GUI GRID - Take columns in Shot page
+* GUI GRID - Take tags fixed
+* GUI GRID - TaskSummary - cache pens *same as 3.0, not as fast)
+* GUI GRID - Version/Shot columns cleaning; use TimeCodeCell - TimeCodeDelegate editor show timecode, not framenumber. Deprecated switch timecode/framenumber (for the most part)
+* GUI GRID - menu.getSelected() gets actual selection each time
+* GUI GRID- Show Shot.sec_per_day on all projects
+* GUI LOAD - Fixed sequence load
+* GUI LOAD - Shot tasks in Sequence tab; raw query
+* GUI LOAD - moved load_takes() to reader_compat.py
+* GUI LOAD - reader inject refactored version path (projectpaths.version_path.get_path())
+* GUI LOAD - reader2.add_master_version_to_shot() - use RAW query!
+* GUI LOGVIEW - update to refactored version - uses qcode
+* MISC - Frode still works at Qvisten
+* MISC - deprecated stupid apps
+* MISC - deprecated task_html_summary.py
+* MISC - error_handling - local_args option
+* PATHS - Big refactor of rename/change paths window and command - wont work with Assetfile at the moment
+* PATHS - Downported api.version.get_path() to projectpaths/version_path.py
+* PATHS - Explorer use refactored version path; show common ancestor on multiple selection
+* PATHS - ProjectPaths: New expand_path() method for joining project root with entity base path
+* PATHS - Stupid Solan/Knerten incompatibility hack (resolve c/qvisten/solan3/shooting folder correctly, including UNC path)
+* PATHS: Fixed a new bug on solan3/qshot - we're getting the feed folder as argument
+* QGRID - AutoCollapse groups
+* QGRID - Deprecate Controller.signal_load_called
+* QGRID - EditSummaryDelegate
+* QGRID - Filmstrip: Fixed FilmstripButton delegate errors (has no index)
+* QGRID - Fix injecting versions data in shotlist
+* QGRID - Fixed auto collapse groups
+* QGRID - Grid reload BUG: `_current_filters` may not be set on page if it's a subtab. It is also set on GridLoader. This caused Take subtab to load ALL takes ever!
+* QGRID - Improve/refactor PathColumn
+* QGRID - Model sort - avoid errors when sort value is int
+* QGRID - More auditing columns
+* QGRID - Moved qgrid_cells to misc_columns.py
+* QGRID - QTreeView collapsed/expanded - compat.grid_onCollapse()
+* QGRID - Refactoring that color horror - fixed ShotColumns.set_colors(); fontColors on cut/edit columns
+* QGRID - editorial columns colors
+* QGRID - grouping 2017 - Total refactor of grouping config; only use list of dicts
+* QGRID - grouping 2017 - compat
+* QGRID GUI - Redesigning task summary cell
+* QT - Deprecated pcef
+* QT: Fixed DPI issues (150% font size), more or less
+* QUBE - Added Jupyter Qube statistics to QLaunch
+* QUBE - Mega update Qube pandas ststistics
+* QUBE - Nuke/Qube hostorder, omitgroups, job name (solan3, not hakke)
+* QUBE - Olsen statistics
+* QUBE - Pandas/jobinfo moved to Qshot
+* QUBE - Qube pivot html page
+* QUBE - RENDER TAB
+* QUICKTIME - Starting MovieDrop refactor
+* READER - add_master_version_to_shot - cleaning and add path_proxy/fullres
+* SCAN - Stupid print bug broke scan_folders4
+* SCAN - added scan_subdirs, passing renderdir args - Knerten 4 hacky
+* SCAN - compare newest/oldest as strings, not dates (hack)
+* SCAN - compare newest/oldest as strings, not dates (hack)
+* SCAN - imseq_fast.py() use projectpaths/resolve_path - not ugly old hack shit
+* SCAN - stupid Knerten hack broke the rest of the thing
+* SM - Added Solan3 sequence task steps
+* SM - Alvaro's vfx tags
+* SM - Angel colors, time of day filter
+* SM - Angel's bug on Carlos' window
+* SM - Angel's width fix
+* SM - Fixed stupid Beyond Compare path
+* SM - Move to server/denoise appears to work
+* SM - Playable steps doesnt work with Take
+* SM - Sm move takes DIE on missing folder; pyCmdrange
+* SM - Solan3 purge shots
+* SM - Solan3 restore Shot animator/dop columns
+* SM - Started reimplementing SolanAnimaticTab, but it's a waste of time
+* SM - Todor's Solan playback bug (user version in/out)
+* SM - Updated Nuke template paths for Solan3
+* SM - Use Beyond Compare 3 if 4 not installed
+* SM - Xml read error on G:/solan3/footage/q009.0/xsheets/xsheet_q009.0.dgn/xsheet_q009.0_Take_s010-0/take.xml
+* SM - denoise omithosts
+* SM DETAILS -  Copy/paste shot data works
+* SM DETAILS -  Deprecated Shot shortname
+* SM DETAILS -  Doing copy/paste shot data
+* SM DETAILS -  Fixed Angel's save multiple bug
+* SM DETAILS -  Paste notes
+* SM DETAILS -  Stupid drag/drop copy button/label
+* SM DRAGON - Cleanup/refactor export_audio() for Solan 3
+* SM DRAGON - Damn Xsheet/audio export is just so FINISHED
+* SM DRAGON - Export audio/xsheet on q006.
+* SM DRAGON - Solan3 xsheet export seems to work
+* SM DRAGON - Update paths for Solan 3
+* SM DRAGON - Update take.xml template. Removed logicOut="" relayEvent=""
+* SM DRAGON - Updated xsheet extract dialogue for solan3
+* SM DRAGON - new get_db_audio2() - takes dragon paths as argument and exports to seq folder, not editorial
+* SM GUI - Debug help text in Take menu (show whats executed)
+* SM GUI - Depercated SolanAnimaticTab (almost worked in previous version)
+* SM GUI - Enable Shot Details on Solan3 purgatory
+* SM GUI - Fixed bug on Take menu Jump to ShotList (Shot>id no longer in use?)
+* SM GUI - Hide Solan week day and week filters
+* SM GUI - Show Nuke command in menu on solan3 tasks
+* SM GUI - SmCuts page - more columns
+* SM GUI - Vfx tag column
+* SM GUI - smcuts toolbar open Solan xsheet/audio folders, not Hakkebakke
+* VERSION - Update purging for ELIAS/Odd, etc
+* VERSION - added tags column/filterbox
+* VERSION - copy paths
+* VERSIONS - Enable Wing debugging on scan_folders_command_4
+* VERSIONS - Fixed drag drop versions onto shot; auto rename code based on step
+* VERSIONS - Fixed open Version folder commands
+* VERSIONS - Hacky fix drag drop versions
+* VERSIONS - MOVE TAKE - run filecmp trees_equal()
+
+
 
 3.0-beta23 - April 4, publish to Jonas, Arnfinn
 

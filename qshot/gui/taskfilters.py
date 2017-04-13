@@ -86,6 +86,11 @@ class TaskFilters(QtGui.QWidget):
 			if self.projectname=='solan2' \
 			   and step in ('animatic','resize','denoise'): # dbconfig
 				continue
+			if self.projectname=='elias' and step == ('animatic'):
+				continue # dbconfig
+			if self.projectname=='knerten4' and step in ('animatic','shoot'):
+				continue # dbconfig
+				
 			row = TaskFilterRow(self, 'Shot', step, self.projectname,
 		                        users = [],
 		                        useBoringCombo = self.useBoringCombo)

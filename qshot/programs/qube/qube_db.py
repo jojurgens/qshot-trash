@@ -1,0 +1,81 @@
+import os, sys, time
+tm = time.time()
+
+# ------------------------------------------------------------------------------
+if __name__=='__main__':
+	# Add this version of Qshot to top of sys.path when running this file directly
+	import imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	del(x,imp)
+# ------------------------------------------------------------------------------
+
+
+try:
+	import qb
+except:
+	sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
+	import qb
+
+import MySQLdb
+import MySQLdb.cursors
+import database_config
+
+QUBE_STATUS = {
+    336: 'running',
+    272: 'blocked',
+     16: 'complete',
+    320: 'pending',
+      5: 'suspended',
+     32: 'failed',
+     48: 'killed',
+      8: 'waiting',
+      9: 'unknown',
+     10: 'warning',
+     11: 'badlogin',
+     'running':   336,
+     'blocked':   272,
+     'complete':   16,
+     'pending':   320,
+     'suspended':   5,
+     'failed':     32,
+     'killed':     48,
+     'waiting':     8,
+     'unknown':     9,
+     'warning':    10,
+     'badlogin':   11,
+}
+
+
+def execute_query(querystr, db='qube'):
+	"""Execute a database query. Username and password is the same as for
+	Qshot' database on QMan, database name is usually 'qube' or 'pfx_dw'"""
+	db = MySQLdb.connect(host   = database_config.mysql_hostname,
+	                     port   = database_config.mysql_port,
+	                     user   = database_config.mysql_user,
+	                     passwd = database_config.mysql_password,
+	                     db     = db,
+	                     cursorclass = MySQLdb.cursors.DictCursor)
+	cursor = db.cursor()
+	cursor.execute(querystr)
+	result = cursor.fetchall()
+	cursor.close()
+	result = list(result)
+	for x in result:
+		if 'status' in x and isinstance(x['status'],(int,long)):
+			x['status'] = QUBE_STATUS.get(x['status'], x['status'])
+	return result
+
+
+
+if __name__=='__main__':
+	# C:\qvisten_pipeline\python\qube_api\qb\__init__.py
+	name = '%elias: Houdini_sim q023.0_s013.0%'
+	jobs = execute_query(("SELECT * FROM job WHERE name LIKE '{name}'"
+	                      " AND status NOT IN (16,32,48)").format(name=name))
+	if jobs:
+		text = ['q023.0_s013.0: %i Houdini sim job(s) are currently queued or running in Qube:' % len(jobs)]
+		for j in jobs:
+			text.append('    %s (%s)' % (j['name'], j['status']))
+		print text.append('\nAre you sure you want to submit this shot?')
+		print '\n'.join(text)

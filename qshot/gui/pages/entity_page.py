@@ -763,6 +763,14 @@ class EntityPage(object):
 			else:
 				self.GRID._injectTasksAfterSave(saved_tasks, args['step'],
 				                               args['key'], args['value'])
+
+		import qshot.entities.note.create_task_status_notes as cr_notes
+		create_status_note = \
+		    cr_notes.show_taskstatus_notes_dialog(self.widget, self.pageType, step,
+		                                          self.selectedEntities(), kwargs)
+		if create_status_note:
+			self.note_widget.reloadNotes()
+
 		self.widget.setCursor(Qt.ArrowCursor)
 
 
@@ -776,7 +784,14 @@ class EntityPage(object):
 			values[str(k)] = v
 		api_task.create_or_update(step, entities, **values)
 
+		import qshot.entities.note.create_task_status_notes as cr_notes
+		create_status_note = \
+		    cr_notes.show_taskstatus_notes_dialog(self.widget, self.pageType, step,
+		                                          self.selectedEntities(), values)
+
 		self.reloadGrid('set_task_multiple_values', busyCursor=False)
+		if create_status_note:
+			self.note_widget.reloadNotes()
 		self.widget.setCursor(Qt.ArrowCursor)
 
 	def __controller():pass

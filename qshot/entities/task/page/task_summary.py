@@ -692,9 +692,9 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		#if BID + ADJUST != REMAIN:
 		#	print task['code'], 'remain', REMAIN, BID + ADJUST
 
-		PRODUCTION_MANAGER = qshot.USERNAME in ('arnfinn','jonas.ny','jo','joju')\
-		    or qshot.HOSTNAME in ('stasjon68','qbrick')
-
+		#NEW_TASK_STYLE = qshot.USERNAME in ('arnfinn','jonas.ny','jo','joju')\
+		#    or qshot.HOSTNAME in ('stasjon68','qbrick')
+		NEW_TASK_STYLE = True
 		more_text = ''
 		text2 = ''
 		def number(value, suffix='', prefix=''):
@@ -709,7 +709,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			return text + suffix
 
 
-		if not PRODUCTION_MANAGER:
+		if not NEW_TASK_STYLE:
 			value = ''
 			text2 = ''
 			if task['status'] == 'fin':
@@ -750,7 +750,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			else:
 				return
 
-		if PRODUCTION_MANAGER:
+		if NEW_TASK_STYLE:
 			bid_text = ''
 			if BID:
 				bid_text += 'Bid: {0:.1f}'.format(BID)
@@ -778,7 +778,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		painter.setPen(pen)
 
 		offset_y = 0
-		if PRODUCTION_MANAGER:
+		if NEW_TASK_STYLE:
 			painter.drawText(r.x()+4,
 			                 r.y() + 18,
 			                 r.width() - 6,

@@ -70,7 +70,7 @@ class Email(object):
 		pprint.pprint(mail)
 		return mail
 
-	def send(self, mail_data=None, qthread=False, callback=None):
+	def send(self, mail_data=None, qthread=False, callback=None, error_callback=None):
 		mail_data = mail_data or self.mail_data
 		from qshot.lib.gmail import GMail, Message
 		from email.mime.text import MIMEText
@@ -79,6 +79,8 @@ class Email(object):
 			self.thread = _QtMailThread().send_mail(self.qt_widget, mail_data)
 			if callback:
 				self.thread.mailSent.connect(callback)
+			if error_callback:
+				self.thread.error.connect(error_callback)
 		else:
 			self.gmail = GMail('Qshot <qshotmail@gmail.com>','Qvisten123')
 			self.text = MIMEText(self.mail_data['text'], 'plain', _charset='utf8')
@@ -272,10 +274,11 @@ def send_mail_when_reply_added(reply_id, qt_widget=None):
 	return mail
 
 
-def send_note_mail(note_id, recipients=None, callback=None, qt_widget=None, comment=''):
+def send_note_mail(note_id, recipients=None, callback=None,
+                   error_callback=None, qt_widget=None, comment=''):
 	tm = time.time()
 	mail = NoteMail(note_id, recipients, qt_widget, comment=comment)
-	mail.send(qthread=True, callback=callback)
+	mail.send(qthread=True, callback=callback, error_callback=error_callback)
 	return mail
 
 
@@ -297,8 +300,9 @@ class _QtMailThread(object):
 			from email.mime.text import MIMEText
 
 			class SendMailThread(QtCore.QThread):
-				sendingMail = QtCore.pyqtSignal()
-				mailSent = QtCore.pyqtSignal()
+				sendingMail = QtCore.Signal()
+				mailSent = QtCore.Signal()
+				error = QtCore.Signal(object)
 
 				def __init__(self, parent, mail_data):
 					super(SendMailThread, self).__init__(parent)
@@ -319,7 +323,12 @@ class _QtMailThread(object):
 
 					self.sendingMail.emit()
 					message = Message(**data)
-					self.result = gmail.send(message)
+					try:
+						self.result = gmail.send(message)
+					except Exception as err:
+						self.error.emit(err)
+						raise type(err), err, sys.exc_info()[2]
+
 					self.done = True
 					self.mailSent.emit()
 					self.running = False

@@ -182,7 +182,7 @@ class _TaskSummaryMenu_base(object):
 
 		self.__debug('showed menu in %s'%round(time.time()-tm, 4))
 
-
+	@qshot.catch_errors
 	def _build_datewidget(self):
 		def on_set_date(x):
 			self.close()

@@ -1236,6 +1236,7 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	duration_str=sq.Column(sq.String(32))            # 48471 deprecate Task.duration/duration_str
 	duration    = sq.Column(sq.Float, nullable=True) # 48471 deprecate Task.duration/duration_str
 
+
 	@property
 	def note_count(self):
 		if self._note_count:

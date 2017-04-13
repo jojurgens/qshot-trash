@@ -30,7 +30,7 @@ class SummaryCell(qgrid_data.Cell):
 		self._cellTime = time.time()-tm
 
 
-class RenderSummaryCell(qgrid_data.Cell):
+class __RenderSummaryCell(qgrid_data.Cell): # 3.0 version
 	def setCellData(self):
 		tm = time.time()
 
@@ -71,6 +71,51 @@ class RenderSummaryCell(qgrid_data.Cell):
 			self.value_display = 'RenderSummaryCell error: '+repr(err)
 		self._cellTime = time.time()-tm
 
+def __RenderSummaryCell_setDATA(self): # 3.0
+	#def tr(k, v):
+	#	return '<tr><td><b>%s:</b></td><td>%s</td></tr>' % (k, v)
+	if not self._rowSourceData['data']:
+		self.value_display = ''
+		return ''
+	data = self._rowSourceData['data'].copy()
+
+	data['f'] = '<b><font color=grey>'
+	data['ff'] = '<font></b>'
+
+	#import qshot.lib.helpers as h
+	#data['time'] = h.time_pretty(data['duration']['total'],shortnames=True, s=False)
+	data['time2'] = data['duration']['total']
+	data['highest'] =  data['memory']['highest']
+	if data['highest']:
+		data['highest'] = '%s mb' % data['highest']
+	else:
+		data['highest'] = ''
+	data['sampling'] =  data['package']['arnold_flags'].get('antialias','')
+
+	text = ('{f}Time:{ff} {time2}<br>'
+	        '{f}Memory:{ff} {highest}<br>'
+	        '{f}Sampling:{ff} {sampling}<br>'
+	        '{f}Qube id: {ff}{id}').format(**data)
+
+	self.value = data['id']
+	self.value_display = text
+	self.value_display = str(time2)
+	return text
+
+
+
+
+class RenderSummaryCell(qgrid_data.Cell):
+	def setCellData(self):
+		tm = time.time()
+		if not self._rowSourceData['data']:
+			self.value_display = ''
+			return ''
+		self.value = self._rowSourceData['qubeinfo']
+		self.value_display = self.value['html']
+
+		self._time = time.time()-tm
+		return self.value_display
 
 
 class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate

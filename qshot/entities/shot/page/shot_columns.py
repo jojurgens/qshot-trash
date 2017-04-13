@@ -216,15 +216,16 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		elif projectname == 'knerten4':
 			self.add_knerten_columns()
 
-		index = [i for i,x in enumerate(self._columns_config)
-	             if isinstance(x, (list, tuple)) and x[0] == 'audio_offset']
-		index = index[0] + 1
-		self._columns_config.insert(index, ('sec_per_day', 'Sec/Day', 'float', True,
-	                                        {'hidden': False, 'columnGroup': 'Schedule Estimate'}))
-		self._columns_config.insert(index+1, ('anim_days', '', 'float', False,
-	                                          {'hidden': False,
+		if not SM:
+			index = [i for i,x in enumerate(self._columns_config)
+				     if isinstance(x, (list, tuple)) and x[0] == 'audio_offset']
+			index = index[0] + 1
+			self._columns_config.insert(index, ('sec_per_day', 'Sec/Day', 'float', True,
+				                                {'hidden': False, 'columnGroup': 'Schedule Estimate'}))
+			self._columns_config.insert(index+1, ('anim_days', '', 'float', False,
+				                                  {'hidden': False,
 	                                           'cellClass': qgrid_entities.AnimDaysCell,
-	                                           'columnGroup': 'Schedule Estimate'}))
+				                                   'columnGroup': 'Schedule Estimate'}))
 
 
 		return self._columns_config
@@ -426,16 +427,16 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
                                                   'private': not SM,
                                                   'columnGroup': 'Editorial'}),
 
-		    ('sec_per_day',      'Sec/Day', 'float',    True,   {'hidden': True,
+		    ##('sec_per_day',      'Sec/Day', 'float',    True,   {'hidden': True,
+		    ##                                                     'columnGroup': 'Schedule Estimate'}),
+            ##
+		    ##('anim_days',        '',        'float',    False,  {'hidden': False,
+		    ##                                                     'cellClass': qgrid.AnimDaysCell,
+		    ##                                                     'columnGroup': 'Schedule Estimate'}),
+            ##
+		    ('sched_setup_time', 'Setup Time','float',  True,   {'private': not SM,
+		                                                         'hidden': True,
 		                                                         'columnGroup': 'Schedule Estimate'}),
-
-##		    ('anim_days',        '',        'float',    False,  {'hidden': False,
-##		                                                         'cellClass': qgrid_entities.AnimDaysCell,
-##		                                                         'columnGroup': 'Schedule Estimate'}),
-##
-##		    ('sched_setup_time', 'Setup Time','float',  True,   {'private': not SM,
-##		                                                         'hidden': True,
-##		                                                         'columnGroup': 'Schedule Estimate'}),
 
 		    ('sched_light_time', 'Light Time','float',  True,   {'private': not SM,
 		                                                         'hidden': True,
@@ -493,15 +494,16 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ('sched_anim',      'Animator',             'str',      True,       {'hidden': True,
 		                                                                         'private': not SM,
 		                                                                         'columnGroup': 'Schedule'}),
+			('sched_dop',       'D.O.P.',              'str',        True,     {'hidden': not SM,
+		                                                                        'private': not SM,
+		                                                                        'columnGroup': 'Schedule'}),
+
+
 ##			('shotgroup_id',              'Group Id',        'str',       False,   {'columnGroup': 'Schedule',
 ##		                                                                            'hidden': True,'private': not SM}),
 
 ##			('sched_animator',  'Animator',  'str',    True,    {'hidden': not SM, 'private': not SM,
 ##		                                                         'columnGroup': 'Schedule'}),
-##
-			('sched_dop',       'Dop',       'str',    True,    {'hidden': not SM,
-		                                                         'private': not SM,
-		                                                        'columnGroup': 'Schedule'}),
 
 ##		    VersionInfoColumn('image_sequence_info', 'Ver Info', hidden=True),
 ##		    version_columns.VersionCountColumn('version_count', 'Count'),

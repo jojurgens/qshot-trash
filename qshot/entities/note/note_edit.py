@@ -871,16 +871,30 @@ class Emailer(object):
 	def sendMail(self):
 		import qshot.api.mail as mail
 		reload(mail)
+		try:
+			recipients = self.gui.email_recipients.getValue(error_level='crritical')
+		except Exception as err:
+			QtGui.QMessageBox.warning(self.parent,
+				                       'Error', err.message,
+			                           QtGui.QMessageBox.Ok)
+			return
+
+		if not recipients: # merge to notes
+			QtGui.QMessageBox.critical(self.parent,
+				                       'Error', 'Please add recipients',
+				                       QtGui.QMessageBox.Ok)
+			return
+
 
 		self._sendingMail(True)
 		self._restoreTimer = QtCore.QTimer.singleShot(5000, lambda: self._sendingMail(False))
 
-		recipients = self.gui.email_recipients.getValue()
 		comment = self.gui.email_comment.text()
 		obj = mail.send_note_mail(self.parent._note_values,
 				                  recipients,
 				                  qt_widget = self.parent,
 				                  callback=lambda *x: self._onMailSent(obj),
+		                          error_callback = lambda x: self._onMailSendError(x), # merge to notes
 				                  comment=comment)
 		self.emailThreads.append(weakref.proxy(obj))
 
@@ -899,6 +913,12 @@ class Emailer(object):
 		self.mailWidget.hide()
 		self.gui.email_comment.setText('')
 		self._sendingMail(False)
+
+	def _onMailSendError(self, obj): # merge to notes
+		self._sendingMail(False)
+		QtGui.QMessageBox.critical(self.parent,
+		                           'Error', repr(err),
+		                           QtGui.QMessageBox.Ok)
 
 
 

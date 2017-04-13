@@ -326,6 +326,10 @@ class EditDelegate_mixin(object):
 	pass
 
 class BaseDelegate(GridDelegate, EditDelegate_mixin):
+
+	def _debug_info(self, detailed=True):
+		return self.parent()._debug_info()
+		
 	def getData(self, index, cellOnly=False):
 # fastgrid----------------------------------------------------------------------
 		"""Equivalent to

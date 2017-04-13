@@ -275,7 +275,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 
 		self._actions_playbackFormat()
 
-		if parent.project['code'] in ("solan2","hakkebakke"):
+		if parent.project['code'] in ("solan2","solan3","hakkebakke"):
 			self._actions_dragonTakes()
 			self._actions_matte()
 
