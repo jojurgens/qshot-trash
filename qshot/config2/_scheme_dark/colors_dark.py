@@ -27,8 +27,8 @@ if _qshot.SCHEME == '2x':
 		'rowLightNot_rgb': (57,57,57),
 	}
 else:
-	_BASE   = 45     # list background, tab stripe, button borders
-	_WINDOW = 51   # general background color
+	_BASE   = 45   # list background, tab stripe, button borders
+	_WINDOW = 53   # general background color
 	_TEXT   = 220
 	_BUTTON = 80
 
@@ -86,8 +86,8 @@ _blueHighlight = {0: '#394a68', # default
 grid = _qshot.sdict(**{
     # colors must be tuples or string - if it's just a single int, Qt named colors will be used
     'gridLines':   COLORS3['window_value']-10,
-    'rowLight':    COLORS3['window_value']-4,
-    'rowDark':     COLORS3['window_value']-7,
+    'rowLight':    COLORS3['window_value'],
+    'rowDark':     COLORS3['window_value']-4,
 
     'text':        COLORS3['text_value'],
     'rowSelected': _blueHighlight[0],
@@ -145,23 +145,6 @@ task_status = dict(
 
 
 _stepColorsConfig = _odict()
-#_stepColorsConfig['editorial'] = {'rgb': (50, 60, 97),  'text': 'dark'}
-#_stepColorsConfig['layout']    = {'rgb': (39, 56, 80),  'text': 'dark'}
-#_stepColorsConfig['block']     = {'rgb':(66, 74, 93),   'text': 'dark'}
-#_stepColorsConfig['anim']      = {'rgb':(61, 89, 170),  'text': 'dark'}
-##	_stepColorsConfig['editorial'] = {'rgb': (65, 63, 84),  'text': 'dark'}
-##	_stepColorsConfig['layout']    = {'rgb': (87, 78, 142),  'text': 'dark'}
-##	_stepColorsConfig['block']     = {'rgb':(64, 71, 175),   'text': 'dark'}
-##	_stepColorsConfig['anim']      = {'rgb':(55, 99, 156),  'text': 'dark'}
-##
-##	_stepColorsConfig['cache_anim']= {'rgb': (92, 89, 100),  'text': 'light'}
-##	_stepColorsConfig['water']     = {'rgb': (104, 98, 100), 'text': 'dark'}
-##
-##	_stepColorsConfig['light']     = {'rgb': (110, 87, 84), 'text': 'dark'}
-##	_stepColorsConfig['render']    = {'rgb': (100, 85, 58), 'text': 'light'}
-##	_stepColorsConfig['comp']      = {'rgb': (113, 108, 76),'text': 'dark'}
-##	_stepColorsConfig['vfx']       = {'rgb': (100, 79, 57), 'text': 'dark'}
-
 _stepStyle = 'muted'
 if _stepStyle=='muted':
 	_stepColorsConfig['animatic']  = {'rgb': (52, 60, 60),  'text': 'dark'}

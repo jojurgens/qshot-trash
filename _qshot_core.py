@@ -397,7 +397,8 @@ class Application(object):
 		if MAYA:
 			return
 		import qshot.configg.gui
-		if qshot.configg.gui.SCHEME == 'light':
+		tm = time.time()
+		if SCHEME == 'light':
 			import qshot.configg.colors.light
 			plastique = False
 			#stylesheet = qshot.configg.colors.light.default_stylesheet()
@@ -407,10 +408,12 @@ class Application(object):
 		else:
 			import qshot
 			#if not qshot.SCHEME=='light':
-			import qshot.qt.darkscheme as darkscheme
-			darkscheme.applyScheme(self.window, style=None)
+			if 'rv' not in sys.executable:
+				import qshot.qt.darkscheme as darkscheme
+				darkscheme.applyScheme(self.window, style=None)
 		if plastique:
 			self.qapplication().setStyle('Plastique')
+		print 'APPLY SCHEME: %s sec, plastique=%s' % (round(time.time()-tm, 3), plastique)
 
 	def set_widget_stylesheet(self, name, widget, *args, **kwargs):
 		import qshot.configg.gui
@@ -1185,7 +1188,7 @@ def _init_qt():
 	return QtCore, QtGui, Qt, qapp
 
 
-def show_splashscreen(filename='qshot_2.6.6.jpg'):
+def show_splashscreen(filename='qshot_3.0.jpg'):
 	with open(_version_txt, 'r') as f:
 		_text = f.read().split('\n')
 		version	 = _text[0]
@@ -1322,7 +1325,6 @@ def background_import():
 	from qshot.qt import QtGui,Qt,QtCore
 	class BackgroundImportThread(QtCore.QThread):
 		def run(self):
-			from qshot.qt import QtGui,Qt,QtCore
 			self.tm_total = time.time()
 			self.tm = time.time()
 			import qshot

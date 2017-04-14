@@ -85,10 +85,11 @@ class Grid(entity_grid_inject.GridInject):
 		                                columnConfig = colConfig.columns,
 		                                #subtabNameHack = self._subtabNameHack,
 		                                **self.gridConfig)
-		self._views = self.CONTROLLER.viewManager
+		self.CONTROLLER.signal_modelDataEdited.connect(lambda x: self._onDataChanged(**x))
 
-		self.CONTROLLER.signal_modelDataEdited.connect(
-		    lambda *x: self._on_data_edited(*x))
+		self._views = self.CONTROLLER.viewManager
+		self.select_rows_by_id = self.CONTROLLER.viewManager.selectRowsById
+
 
 	def _getColumns(self):
 		if 'columns' in self.modules and callable(self.modules['columns']):
@@ -106,7 +107,7 @@ class Grid(entity_grid_inject.GridInject):
 	def __save(): pass
 
 	def _onDataChanged(self, column, rows, value, caller='', highlight=False):
-	"""
+		"""
 		Usually called when Mode.setData() emits DATA_EDITED. This method calls
 		APP.set_value(), then passes the result on to updateChangedColumn().
 
@@ -124,23 +125,23 @@ class Grid(entity_grid_inject.GridInject):
 		self.APP.window.setCursor(Qt.BusyCursor)
 
 		# Take hack
-##			if rowdata[0]['entity_type'] == 'Take'\
-##			   and (column=='status'):
-##				#228b status
-##				import qshot.programs.dragon.commands as take_commands
-##				changed = []
-##				for row in rowdata:
-##					changed_status = take_commands.set_take_status(row, value, widget=self.view2())
-##					if not changed_status:
-##						return
+		##	if rowdata[0]['entity_type'] == 'Take'\
+		##	   and (column=='status'):
+		##		#228b status
+		##		import qshot.programs.dragon.commands as take_commands
+		##		changed = []
+		##		for row in rowdata:
+		##			changed_status = take_commands.set_take_status(row, value, widget=self.view2())
+		##			if not changed_status:
+		##				return
 
 		# fix later:
 		# Always call App.validator when setting values, although its only used on Asset.code now.
 		##if not not all([self.APP.validate(self.page_type, column, value, rows):
-##			# Just reload whole grid, so updated value is removed.
-##			# Of course this should be done in a  better way
-##			self.reload()
-##			return
+		##	# Just reload whole grid, so updated value is removed.
+		##	# Of course this should be done in a  better way
+		##	self.reload()
+		##	return
 		result = self.APP.set_value(entity_type = rows[0]['entity_type'],
 		                            ids = [d['id'] for d in rows],
 		                            key = column,
@@ -163,10 +164,9 @@ class Grid(entity_grid_inject.GridInject):
 		#self._emit_layoutChanged()
 
 
-	def _after_data_changed(self, colName, value, changed_records, highlight=False):
-		'''Called by _on_data_edited, set_task_value,
-		set_task_comment_status, set_task_artist - after an edit has been
-		saved to the database'''
+	def __after_data_changed(self, colName, value, changed_records, highlight=False):
+		'''Called by set_task_value, set_task_comment_status, set_task_artist
+		- after an edit has been saved to the database'''
 		if changed_records:
 			self.__debug('update data after database commit: %s.%s = %s' \
 			             % (changed_records[0], colName, value))
@@ -197,13 +197,13 @@ class Grid(entity_grid_inject.GridInject):
 	def view2(self):
 		return self.CONTROLLER.views.currentView
 
-	def select_rows_by_id(self, ids,
-	                      emit_selection_changed=False,
-	                      highlight=0, highlightColor=None):
-		self.CONTROLLER.viewManager.selectRowsById(ids,
-		                                           emit_selection_changed=emit_selection_changed,
-		                                           highlight=highlight,
-		                                           highlightColor=highlightColor)
+	#def select_rows_by_id(self, ids,
+	#                      emit_selection_changed=False,
+	#                      highlight=0, highlightColor=None):
+	#	self.CONTROLLER.viewManager.selectRowsById(ids,
+	#	                                           emit_selection_changed=emit_selection_changed,
+	#	                                           highlight=highlight,
+	#	                                           highlightColor=highlightColor)
 
 	def scrollToById(self, ids):
 		if isinstance(ids, (int, long)):

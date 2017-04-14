@@ -113,19 +113,19 @@ class TreeItem(object):
 		self._store = None # @STORE_REFACTOR
 
 
-		@property
+	@property
 	def childItems(self):  # @STORE_REFACTOR
-			if self._store:
-				return self._store.items
-			return []
+		if self._store:
+			return self._store.items
+		return []
 
-		def setStore(self, store):
-			self._store = store
-			for item in store.items:
-				item.parentItem = self
+	def setStore(self, store):
+		self._store = store
+		for item in store.items:
+			item.parentItem = self
 
-		def store(self):
-			return self._store
+	def store(self):
+		return self._store
 
 	def setData(self, column, value):
 		# self.log3(loc=locals())
@@ -272,8 +272,8 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 				        Qt.DecorationRole):
 			return None
 
-			if not index.isValid():
-				return None
+		if not index.isValid():
+			return None
 
 		if not index.isValid():
 			return None
@@ -286,25 +286,25 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 				print 'TreeItem.data() got colNum',colNum
 			return None
 
-			#-----------------------------------------------------------------------
-			# avoid thousands of calls to self.getItem
+		#-----------------------------------------------------------------------
+		# avoid thousands of calls to self.getItem
 		##item = self.getItem(index) # qt
-			if index.isValid():
-				item = index.internalPointer()
-				if not item:
-					item = self.rootItem
-			else:
+		if index.isValid():
+			item = index.internalPointer()
+			if not item:
 				item = self.rootItem
-			#-----------------------------------------------------------------------
+		else:
+			item = self.rootItem
+		#-----------------------------------------------------------------------
 
-			if item.isGroupingRow:
-				try:
-					return item.rowObject.value
-				except:
-					# fastgrid whatev
-					return item.rowObject['code']['value']
+		if item.isGroupingRow:
+			try:
+				return item.rowObject.value
+			except:
+				# fastgrid whatev
+				return item.rowObject['code']['value']
 
-			cell = item.getRowCell(index.column(), eager=True, caller='Model.data>')
+		cell = item.getRowCell(index.column(), eager=True, caller='Model.data>')
 
 
 		if not cell:
@@ -583,7 +583,7 @@ class TreeModel(_TreeModelCore):
 		# this probably doesnt solve the crash problem
 		self.removeRows(0, self.rowCount())
 		if self.rootItem._store: # @STORE_REFACTOR
-				self.rootItem._store.clear()
+			self.rootItem._store.clear()
 
 		if emitLayoutChanged and SIGNALS:
 			self.layoutChanged.emit()
