@@ -282,7 +282,7 @@ def save(self, widget, colname, value):
 			LOG('save done')
 			return
 
-		# Call GRID._on_data_edited()
+		# Call GRID._onDataChanged()
 		# This performs the actual saving and injects the updated data in the grid
 		if int(self.gui.f_id.text()) != self.current_entity['id']:
 			raise Exception('id widget doesnt match current_entity')
@@ -290,12 +290,12 @@ def save(self, widget, colname, value):
 		if not self.current_entity:
 			self.APP.show_error('No shot loaded')
 
-		self.GRID._on_data_edited(column = {'code':colname},
-			                      rowdata = {
-			                          'entity_type': 'Shot',
-			                          'id': int(self.gui.f_id.text())},
-			                      value = value,
-			                      highlight = True)
+		self.GRID._onDataChanged(column = colname,
+		                         rowdata = {'entity_type': 'Shot',
+		                                    'id': int(self.gui.f_id.text())},
+		                         value = value,
+		                         highlight = True,
+		                         caller = 'details_scratch.save')
 		name = ''
 		cnf = self.pconfig
 		config = cnf.CONFIG.get('f_'+colname, cnf.CONFIG.get('vfx_'+colname))
@@ -390,11 +390,10 @@ def save_MULTI_SHITBANG(self, colname, ids, value):
 	for id in ids:
 		data.append({'entity_type': 'Shot', 'id': id})
 
-	self.GRID._on_data_edited(column = {'code':colname},
-	                          rowdata = data,
-	                          value = value,
-	                          bugfixwhore = None,
-	                          MULTI_SAVE = True)
+	self.GRID._onDataChanged(column = colname,
+	                         rowdata = data,
+	                         value = value,
+	                         caller = 'details_scratch.save_MULTI_SHITBANG')
 	name = self.GRID.CONTROLLER.COLUMNS[colname]['nicename']
 	try:
 		if len(ids)==1:

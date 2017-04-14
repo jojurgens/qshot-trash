@@ -106,7 +106,7 @@ class Controller(QtCore.QObject):
 
 	signal_afterSelectionChanged_delayed = QtCore.Signal(object, list)
 
-	signal_modelDataEdited = QtCore.Signal(object, object, object, int)
+	signal_modelDataEdited = QtCore.Signal(dict)
 ##	signal_modelSorted = QtCore.Signal(int, int, str)
 
 	signal_injectedColumn = QtCore.Signal(str, dict)
@@ -364,7 +364,7 @@ class Controller(QtCore.QObject):
 		                      objectName = self._name
 		)
 
-		model.DATA_EDITED.connect(lambda *x: self.signal_modelDataEdited.emit(*x))
+		model.DATA_EDITED.connect(lambda x: self.signal_modelDataEdited.emit(x))
 
 		model.beforeSort.connect(self.beforeSort)
 		model.afterSort.connect(self.afterSort)

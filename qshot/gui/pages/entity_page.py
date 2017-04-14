@@ -1390,11 +1390,10 @@ class EntityPage(object):
 				for id in args['ids']:
 					data.append({'entity_type': self.page_type, 'id': id})
 
-				self.GRID._on_data_edited(column = {'code': args['colname']},
-								          rowdata = data,
-								          value = args['value'],
-								          bugfixwhore = None,
-								          MULTI_SAVE = True)
+				self.GRID._onDataChanged(column = args['colname'],
+				                         rowdata = data,
+				                         value = args['value'],
+				                         caller = '_command_delegator>save_multiple')
 
 		elif what=='save_multiple_sep2014':
 ##			# [(entity_type, id), (entity_type, id)]
@@ -1417,17 +1416,18 @@ class EntityPage(object):
 ##				if 'tm' in args:
 ##					print '_command_delegator inject',round(time.time()-args['tm'], 3), 'sec'
 
-			self.GRID._onDataChanged(colName = args['key'],
+			self.GRID._onDataChanged(column = args['key'],
 			                         rows = [{'entity_type': x[0], 'id': x[1]}
 			                                 for x in args['entities']],
 			                         value = args['value'],
-			                         highlight = args.get('highlight'))
+			                         highlight = args.get('highlight'),
+			                         caller = '_command_delegator>save_multiple_sep2014')
 
 		elif what=='save_multiple_jan2017':
 			##if self.page_type=='Shot':
 			##	import qshot.gui.pages.details_scratch as scratch
 			##	scratch.save_MULTI_SHITBANG(self, **args)
-			self.GRID._onDataChanged(**args)
+			self.GRID._onDataChanged(caller='save_multiple_jan2017', **args)
 			if 'tm' in args:
 				print '_command_delegator SAVE',round(time.time()-args['tm'], 3), 'sec:'
 			# from save_multiple_sep2014

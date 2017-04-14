@@ -216,7 +216,7 @@ class GridInject(object):
 		  Grid._after_data_changed (which is called by _on_data_edited, set_task_value,
 		                            set_task_comment_status, set_task_artist)
 		"""
-		# TODO: Merge entity_grid._on_data_edited / entity_grid.inject_update_records
+		# TODO: Merge entity_grid._onDataChanged / entity_grid.inject_update_records
 		# TODO: Move to Controller
 		self.__log.debug('inject_update_records: %s %s' % (colname, len(records)))
 		sourceData = self.CONTROLLER.sourceData()
