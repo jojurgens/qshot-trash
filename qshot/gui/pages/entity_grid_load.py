@@ -397,27 +397,25 @@ class GridLoader(object):
 		              'inject %i versions'  % len(versions), time_build=True)
 			self._loadlog(TITS.message)
 
-
 	def injectAssets_callback(self, data):
 		self._loadlog('')
-		#data = dict((k, {'assets': v}) fgor k,v in data
-		self.parent.injectColumn2017('assets', data,
-		                             'GridLoader.injectAssets_callback')
-		self.parent.injectColumn2017_REFACTOR('assets', data,
-		                                      'GridLoader.injectAssets_callback')
+		inject = {}
 
 		locations = {}
 		puppets = dict((x,{}) for x in CONFIG.SOLAN3_PUPPET_COUNT)
 		for id, shotassets in data.items():
+			inject[id] = {'id':id,
+			              qshot.REL_PREFIX+'assets': shotassets}
+
 			sets = [x for x in shotassets if x['type'].lower()=='set']
-			shortnames = [x['shortname'] for x in shotassets if x['shortname']]
 			if sets:
+				inject[id]['set'] = sets[0]['code']
 				locations[id] = sets[0]['code']
-			#else:
-			#	location['id'] =
-			#dict((x['id'], x['code']) for x in data if x['type']=='set')
+
 			if self.projectname.startswith('solan'):
+				shortnames = [x['shortname'] for x in shotassets if x['shortname']]
 				for sn in CONFIG.SOLAN3_PUPPET_COUNT:
+					inject[id][sn] = sn in shortnames
 					puppets[sn][id] = sn in shortnames
 
 		if self.projectname.startswith('solan'):
@@ -425,8 +423,7 @@ class GridLoader(object):
 				self.parent.injectColumn2017(sn, values,
 				                             'GridLoader.injectAssets_callback')
 
-		self.parent.injectColumn2017('set', locations,
-		                             'GridLoader.injectAssets_callback')
+		self.parent.updateChangedColumn(inject.values())
 		self.parent.CONTROLLER.refreshGrouping()
 		self.parent.CONTROLLER.signal_delayedLoad.emit('assets', data)
 

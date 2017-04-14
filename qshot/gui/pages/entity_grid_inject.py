@@ -204,7 +204,7 @@ class GridInject(object):
 			self.inject_update_records('datetime'+key[-1], saved_tasks)
 
 
-	def inject_update_records(self, colname, records, update_others=True, highlight=False):
+	def __inject_update_records(self, colname, records, update_others=True, highlight=False):
 		"""
 		Applies updated data from list of records to corresponding rows.
 		Records that aren't already displayed are ignored.
@@ -273,7 +273,8 @@ class GridInject(object):
 		Applies updated data from list of records to corresponding rows.
 		Records that aren't already displayed are ignored.
 
-		Used by right click solan shot menus
+		[{'entity_type': 'Shot', 'id': 28272, 'title': u'titties'},
+		 {'entity_type': 'Shot', 'id': 28277, 'title': u'titties'}]
 		"""
 		#self.__log.debug('inject_update_records: %s %s' % (colname, len(entities)))
 		sourceData = self.CONTROLLER.sourceData()
