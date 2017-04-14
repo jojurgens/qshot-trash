@@ -271,7 +271,8 @@ class QshotApp(_qshot_core.Application):
 	def __gui_interaction(): pass
 
 	def page(self):
-		return self.window.page()
+		if self.window:
+			return self.window.page()
 
 	def selectedEntities(self, page=None):
 		if not page:

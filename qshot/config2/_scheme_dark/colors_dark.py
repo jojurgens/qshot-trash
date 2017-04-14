@@ -20,7 +20,7 @@ _COLORS = {
 
     # Button: The general button background color. This background can be
     # different from Window as some styles require a different background
-    # color for buttons. Not sure ifthis is in use
+    # color for buttons. Not sure if this is in use
     'button': 210,
     'text': 220
 }

@@ -483,7 +483,8 @@ class QuerySet(object):
 		return result
 
 	def add_filter(self, *args):
-		raise RuntimeError('')
+		if '"User".' not in str(args[0]): # 898989871
+			raise qshot.FUCK_THIS_SHIT('add_filter')
 		self.query = self.query.filter(*args)
 		return self.query
 

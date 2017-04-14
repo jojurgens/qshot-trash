@@ -29,7 +29,7 @@ class LoadManager(qshot.gui.pages.entity_page.LoadManager):
 		filters = filters or self.page.getUserFilters()
 		if filters.get('conditions'):
 			# HACKY SCHMACKY
-			query._queryset.add_filter(m.User.id.in_(filters['conditions']['conditions'][0][2]))
+			query._queryset.add_filter(m.User.id.in_(filters['conditions']['conditions'][0][2]))# 898989871
 			#query = query.filter(m.User.id.in_(filters['conditions']['conditions'][0][2]))
 
 		else:
@@ -40,14 +40,14 @@ class LoadManager(qshot.gui.pages.entity_page.LoadManager):
 						clauses.append(getattr(m.User, k).like('{0}%'.format(text)))
 				else:
 					clauses.append(m.User.name.like('%{0}%'.format(text)))
-				query._queryset.add_filter(m._or(*clauses))
+				query._queryset.add_filter(m._or(*clauses))# 898989871
 
 			if filters.get('active'):
-				query._queryset.add_filter(m.User.active==True)
+				query._queryset.add_filter(m.User.active==True)# 898989871
 			if filters.get('location'):
-				query._queryset.add_filter(m.User.location==filters['location'])
+				query._queryset.add_filter(m.User.location==filters['location'])# 898989871
 			if not filters.get('long_gone'):
-				query._queryset.add_filter(m.User.long_gone==False)
+				query._queryset.add_filter(m.User.long_gone==False)# 898989871
 
 		assert query._raw is None
 		#query.execute(True)

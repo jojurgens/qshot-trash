@@ -2034,6 +2034,7 @@ class ListView(QtGui.QListView, _ViewBase):
 	showingContextMenu = QtCore.pyqtSignal(object)
 	receivedDropShit = QtCore.pyqtSignal(object, object, list)
 	signal_requestResize = QtCore.pyqtSignal(int)
+	mousePressed = QtCore.pyqtSignal(object)
 
 
 	__logname = 'qgrid.view.ListView'

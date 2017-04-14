@@ -109,10 +109,10 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		self.dark = 'dark' in qshot._color_scheme()
 		self.cachedColors()
 
-		if self._DELEGATE_DRAW_GRID:
-			self._gridPen = QtGui.QPen(Qt.SolidLine)
-			self._gridPen.setColor(self.cachedColors('gridLines').qcolor)
-			self._gridPen.setWidthF(0.8)
+		#if self._DELEGATE_DRAW_GRID:
+		self._gridPen = QtGui.QPen(Qt.SolidLine)
+		self._gridPen.setColor(self.cachedColors('gridLines').qcolor)
+		self._gridPen.setWidthF(0.8)
 
 		#self.destroyed.connect(self.aboutToBeDestroyed)
 		self.closeEditor.connect(self._onCloseEditor) # Prevent crashes due to "delete loops - huh?
