@@ -112,7 +112,7 @@ if 1:#not QtGui.qt5:
 				palette.setBrush(QtGui.QPalette.Window,
 				                 self._defaultBrush)
 			else:
-				color = color or guiconfig3.Colors.miscColors['splitterHandle']
+				color = color or guiconfig3.colors.miscColors['splitterHandle']
 				palette.setBrush(QtGui.QPalette.Window,
 				                 QtGui.QBrush(QtGui.QColor(*color)))
 			self.setPalette(palette)

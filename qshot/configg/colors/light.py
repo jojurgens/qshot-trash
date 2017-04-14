@@ -2,11 +2,11 @@ from qshot.configg.colors.dark import *
 from qshot.configg.colors.dark import _NOISY, _no_chrome_combo
 import qshot.configg.colors.dark as dark
 from qshot.config2._scheme_light.colors_light import *
-from qshot.config2._scheme_light.colors_light import _COLORS, _BASE, _WINDOW
+from qshot.config2._scheme_light.colors_light import COLORS3, _BASE, _WINDOW
 
 
 a,b = _BASE, _WINDOW
-TEXT = _COLORS['text']
+TEXT = COLORS3['text_rgb']
 
 pikk = ({
             'header': '''
@@ -77,19 +77,19 @@ look = sdict(**{
         # Base: Used mostly as the background color for text
         # entry widgets,but can also be used for other painting - such as the
         # background of combobox drop down lists and toolbar handles.
-        # shotgun: 'base': [33,33,35] if DARKEST else _COLORS['base'],
-        'base': _COLORS['base'],
+        # shotgun: 'base': [33,33,35] if DARKEST else COLORS3['base'],
+        'base': COLORS3['base_rgb'],
 
-        'window': _COLORS['window'],
+        'window': COLORS3['window_rgb'],
 
         # Button: The general button background color. This background can be
         # different from Window as some styles require a different background
         # color for buttons.
         # eg
-        'button': _COLORS['button'],
+        'button': COLORS3['button_rgb'],
 
-        'text':         _COLORS['text'],
-        'textNegative': [220,20][_COLORS['text']>150],
+        'text':         COLORS3['text_rgb'],
+        'textNegative': [220,20][COLORS3['text_rgb']>150],
 
 		# WindowText
 		# Text color on labels,tab titles,pulldown/scrollbar arrows
@@ -117,7 +117,7 @@ look = sdict(**{
 ##	        'rowLight':    (_WINDOW,  _WINDOW,  _WINDOW),
 ##	        'rowDark':     (_WINDOW-5,_WINDOW-5,_WINDOW-5),
 ##
-##            'text':        (_COLORS['text'], _COLORS['text'], _COLORS['text']),
+##            'text':        (COLORS3['text'], COLORS3['text'], COLORS3['text']),
 ##	        'rowSelected': (1,1,1),
 ##	        'rowSelectedBlue': (1,1,1),
 ##	        'rowHover':    (36,50,87),
@@ -151,7 +151,7 @@ look = sdict(**{
         'taskSummary': {
             'gridBackground': (54,64,53),
             'textGrey': (175,175,175),
-            'text': _COLORS['text']
+            'text': COLORS3['text_rgb']
         },
 
         'task_status': dict(
@@ -231,7 +231,7 @@ look = sdict(**{
                 }
                 QMenu::item:selected {
                     color: orange;
-                }""" % css_color(_COLORS['base']),
+                }""" % css_color(COLORS3['base_rgb']),
 
         'tooltip': ('QToolTip { color: black; '
                     'background-color: rgb(245,234,178); '
@@ -271,7 +271,7 @@ look = sdict(**{
                 QPushButton:checked {
                     background-color: qlineargradient(x1: 0,y1: 0,x2: 0,y2: 1,
                                                       stop: 0 rgb(63,63,63),stop: 1 rgb(51,51,51));
-                }""".replace('BASE', css_color(_COLORS['base'])),
+                }""".replace('BASE', css_color(COLORS3['base_rgb'])),
 
         'noChromeCombo': ['',"""
                 QComboBox {

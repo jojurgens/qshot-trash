@@ -35,12 +35,12 @@ import qshot.loggers
 
 import qshot
 from qshot.qt.qthelpers import makeColor, makeBrush
-import qshot.configg.gui as config_gui
+#import qshot.configg.gui as config_gui
 import qshot.icons2 as qicons
-import qshot.configg.colors.dark_stylesheet as dark_stylesheet
-WHITE = config_gui.SCHEME=='light'
+#import qshot.configg.colors.dark_stylesheet as dark_stylesheet
+#WHITE = config_gui.SCHEME=='light'
 from qshot.configg.gui import look, layoutPrefs
-COLORS = look['colors']['accordion']
+from qshot.config2.color import SCHEME, ColorConfig, stylesheet, stylesheetOld
 
 LOGALOT = False
 LOGNAME = qshot.loggers.get_logname(__file__)
@@ -49,6 +49,9 @@ LOGNAME = qshot.loggers.get_logname(__file__)
 
 class AccordionItem(QGroupBox):
 	__debug = qshot.loggers.register_logger(LOGNAME+'.AccordionItem').debug
+	_colors = {
+	    'fillHeader': True,
+	}
 
 	clear_selection = pyqtSignal()
 	def __init__( self, accordion, code, title, widget, icon=''):
@@ -127,6 +130,8 @@ class AccordionItem(QGroupBox):
 		# set common properties
 		self.tits = title
 		self.setTitle( title )
+
+		self.COLORS = ColorConfig.accordion()
 
 	def accordionWidget( self ):
 		"""
@@ -335,7 +340,7 @@ class AccordionItem(QGroupBox):
 		self._paintHeader(y, w, x, painter, height_offset, h, roundness)
 
 		# draw border around title rect
-		if COLORS['show_border']:
+		if self.COLORS['show_border']:
 			self._paintBorder(painter, w, y, x)
 
 		if self._showClearButton:
@@ -351,18 +356,18 @@ class AccordionItem(QGroupBox):
 		color_bar = True
 
 		# titlebar body
-		if COLORS['fill_header']:
+		if self.COLORS['fill_header']:
 			rect = QtCore.QRect( x+1, y+1, w-1, y+25) # how to fill rounded?
 			# paint the header blue when clear button is showing
 			if self._showClearButton and color_whole_header:
-##				painter.fillRect(rect, QColor(*COLORS['highlightColor']))
+##				painter.fillRect(rect, QColor(*self.COLORS['highlightColor']))
 				painter.fillRect(rect, QColor(54,106,60))
 			else:
-				painter.fillRect(rect, makeColor(COLORS['headerColor']))
+				painter.fillRect(rect, makeColor(self.COLORS['headerColor']))
 
 		# titlebar border
-		if COLORS['show_border']:
-			pen = QtGui.QPen(QtGui.QColor(*COLORS['border_color'])) # QtGui.QPalette.Shadow
+		if self.COLORS['show_border']:
+			pen = QtGui.QPen(QtGui.QColor(*self.COLORS['border_color'])) # QtGui.QPalette.Shadow
 
 			if config_gui.SCHEME=='motif':
 				pen.setWidthF(0.8)
@@ -394,10 +399,10 @@ class AccordionItem(QGroupBox):
 			if color_whole_header:
 				color = 250,250,250
 			else:
-				color = [ COLORS['textColor'], COLORS['highlightColor'] ][self._showClearButton]
+				color = [ self.COLORS['textColor'], self.COLORS['highlightColor'] ][self._showClearButton]
 			pen = QtGui.QPen(QtGui.QColor(*color)) # QtGui.QPalette.Shadow
 		else:
-			pen = QtGui.QPen(QtGui.QColor(*COLORS['textColor_disabled']))
+			pen = QtGui.QPen(QtGui.QColor(*self.COLORS['textColor_disabled']))
 		painter.setPen(pen)
 
 		font = QtGui.QFont()
@@ -407,9 +412,9 @@ class AccordionItem(QGroupBox):
 
 
 	def _paintBorder(self, painter, w, y, x):
-		pen = QtGui.QPen(QColor(*COLORS['borderColor']))
+		pen = QtGui.QPen(QColor(*self.COLORS['borderColor']))
 		painter.setPen(pen)
-		if COLORS['show_border']:
+		if self.COLORS['show_border']:
 			painter.drawLine(x+1, y+25, w-1, y+25)
 		elif not self._collapsed or self._collapsed:
 			painter.drawLine(x+1, y, w-1, y) # top
@@ -545,10 +550,9 @@ class AccordionWidget( QScrollArea ):
 
 		self.setWidget( widget )
 
-		import qshot.configg.gui
-		if not WHITE:
-			self.setVerticalScrollBar(dark_stylesheet.ScrollBar(self))
-			self.setHorizontalScrollBar(dark_stylesheet.ScrollBar(self))
+		if SCHEME != 'light':
+			self.setVerticalScrollBar(stylesheetOld.ScrollBar(self))
+			self.setHorizontalScrollBar(stylesheetOld.ScrollBar(self))
 
 	def addItem(self, code, title, widget, collapsed = False ):
 		self.setUpdatesEnabled(False)

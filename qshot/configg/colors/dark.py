@@ -48,7 +48,7 @@ DARKEST = qshot.SCHEME=='darkest'
 ##
 ##_COLORS['text'] = 220
 
-from qshot.config2.gui import _BASE, _WINDOW, _COLORS
+from qshot.config2.gui import _BASE, _WINDOW, _COLORS, COLORS
 _NOISY = False
 
 a,b,c = 220,180,240
@@ -70,17 +70,17 @@ look = sdict(**{
         # Base: Used mostly as the background color for text
         # entry widgets,but can also be used for other painting - such as the
         # background of combobox drop down lists and toolbar handles.
-        'base': qshot.COLORS['base_rgb'], # 373737
+        'base': COLORS['base_rgb'], # 373737
 
-        'window': qshot.COLORS['window_rgb'],
+        'window': COLORS['window_rgb'],
 
         # Button: The general button background color. This background can be
         # different from Window as some styles require a different background
         # color for buttons.
         # eg
-        'button': qshot.COLORS['button_rgb'],
+        'button': COLORS['button_rgb'],
 
-        'text':  qshot.COLORS['text_rgb'],
+        'text':  COLORS['text_rgb'],
 
 		# WindowText
 		# Text color on labels,tab titles,pulldown/scrollbar arrows
@@ -102,21 +102,21 @@ look = sdict(**{
         'viewBackground': 47,# QTreeView, the part with no rows
         'viewButtonText': (222,1,1),# not in use
 
-        'accordion':{
-            'show_border':     _NOISY,
-            'border_color':    11,
-            'fill_header':     True,
-            'headerColor':     (33,33,33) if DARKEST else (50,50,50),# w (136,201,134)
-            'highlightColor':  (110,192,255),
-            'borderColor':     (58,58,58),# w (136,201,134)
-            'textColor':       (200,200,200),# w (93,174,90)
-            'textColor_disabled': (150, 150, 150),
-        },
-
+        #'accordion':{
+        #    'show_border':     _NOISY,
+        #    'border_color':    11,
+        #    'fill_header':     True,
+        #    'headerColor':     (33,33,33) if DARKEST else (50,50,50),# w (136,201,134)
+        #    'highlightColor':  (110,192,255),
+        #    'borderColor':     (58,58,58),# w (136,201,134)
+        #    'textColor':       (200,200,200),# w (93,174,90)
+        #    'textColor_disabled': (150, 150, 150),
+        #},
+        #
         'taskSummary': {
             'gridBackground': (54,64,53),
             'textGrey': (175,175,175),
-            'text': _COLORS['text']
+            'text': COLORS['text_rgb']
         },
 
         'task_status': dict(
@@ -197,7 +197,7 @@ look = sdict(**{
                 }
                 QMenu::item:selected {
                     color: orange;
-                }""" % css_color(_COLORS['base']),
+                }""" % css_color(COLORS['base_rgb']),
 
         'tooltip': ('QToolTip { color: black; '
                     'background-color: rgb(245,234,178); '
@@ -237,7 +237,7 @@ look = sdict(**{
                 QPushButton:checked {
                     background-color: qlineargradient(x1: 0,y1: 0,x2: 0,y2: 1,
                                                       stop: 0 rgb(63,63,63),stop: 1 rgb(51,51,51));
-                }""".replace('BASE', css_color(_COLORS['base'])),
+                }""".replace('BASE', css_color(COLORS['base_rgb'])),
 
         'noChromeCombo': ['',"""
                 QComboBox {
