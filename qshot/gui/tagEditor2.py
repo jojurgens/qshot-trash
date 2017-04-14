@@ -457,7 +457,8 @@ class TagDelegate(qgrid_delegates.HtmlDelegate):
 
 
 	def setEditorData(self, editor, index):
-		item = index.internalPointer()
+		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
+		value = cellDataX['edit']
 
 		value = index.model().data(index, Qt.EditRole)
 		if value:

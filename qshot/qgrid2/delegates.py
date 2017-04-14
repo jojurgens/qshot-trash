@@ -327,12 +327,15 @@ class SpinBoxDelegate(BaseDelegate):
 		self.parent().isEditing = True # must be included in all createEditor methods
 		return self.editor
 
-	def setEditorData(self, spinBox, index):
-		value = index.model().data(index, QtCore.Qt.EditRole)
+	def setEditorData(self, editor, index):
+		if self.eeditor._editing:
+			return
+		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
+		value = cellDataX['edit']
 		if value in (None, ''):
-			value = -99
+			value = -666
 ##		if isinstance(value, basestring):
-		spinBox.setValue(value)
+		editor.setValue(value)
 ##		if value == -666:
 ##			spinBox.lineEdit().setText('kik')
 
@@ -517,6 +520,14 @@ class ProgressBarDelegate(BaseDelegate):
 		return 'yellow'
 
 	def setEditorData(self, editor, index):
+		if self.eeditor._editing:
+			return
+		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
+		value = cellDataX['edit']
+		if value in (None, ''):
+			value = 0
+		editor.setValue(value)
+
 		# temp hack while editor is lineEdit
 		value = index.model().data(index, QtCore.Qt.EditRole)
 		if value == '':

@@ -365,16 +365,10 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 
 	def setEditorData(self, editor, index):
 		self.__debug('')
-		value = index.model().data(index, QtCore.Qt.EditRole)
-		if not value and not self.editable:
-			value = index.model().data(index, QtCore.Qt.DisplayRole)
 		if self.eeditor._editing:
 			return
-
-		if value is None: # original db field is NULL
-			value = ''
-
-		editor.setValue(value)
+		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
+		editor.setValue(cellDataX['edit'])
 
 ##		cursor = self._editor.textCursor()
 ##		cursor.setPosition(0)
@@ -457,12 +451,16 @@ class BaseDelegate(GridDelegate):
 
 		if value is None:
 			value_display = ''
+			value_edit = ''
 		elif colConfigX.datatype != 'str':
 			value_display = str(value)
+			value_edit = 'fuck you d30id0i0i3d'
 		else:
 			value_display = value
+			value_edit = value
 
 		cellDataX = {'value': value,
+		             'edit': value_edit,
 		             'display': value_display}
 
 ##		tm = time.time()-tm

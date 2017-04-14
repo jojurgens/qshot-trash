@@ -142,9 +142,9 @@ class Delegate(object):
 
 
 	def setEditorData(self, editor, index):
-		item = index.internalPointer()
+		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
+		value = cellDataX['edit']
 
-		value = index.model().data(index, Qt.EditRole)
 		if value:
 ##			print 'setEditorData', value
 ##			if self.fitteBANG and self.fitteBANG == value:
