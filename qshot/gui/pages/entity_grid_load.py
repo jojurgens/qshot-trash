@@ -405,7 +405,7 @@ class GridLoader(object):
 		puppets = dict((x,{}) for x in CONFIG.SOLAN3_PUPPET_COUNT)
 		for id, shotassets in data.items():
 			inject[id] = {'id':id,
-			              qshot.REL_PREFIX+'assets': shotassets}
+			              qshot.RELX+'assets': shotassets}
 
 			sets = [x for x in shotassets if x['type'].lower()=='set']
 			if sets:

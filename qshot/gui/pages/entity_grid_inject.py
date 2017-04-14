@@ -275,7 +275,7 @@ class GridInject(object):
 
 		[{'entity_type': 'Shot', 'id': 28272, 'title': u'titties'},
 		 {'entity_type': 'Shot', 'id': 28277, 'title': u'titties'}]
-		"""
+		 """
 		#self.__log.debug('inject_update_records: %s %s' % (colname, len(entities)))
 		sourceData = self.CONTROLLER.sourceData()
 		if self.ENTITY_LIST2 is not sourceData:
@@ -400,7 +400,7 @@ class GridInject(object):
 				if qshot.QGRID_ENTITY:
 					rowdata.set_relationship_attr(key, inject_data, use_list=False)
 				else:
-					rowdata['_'+key] = inject_data
+					rowdata[qshot.RELX+key] = inject_data
 
 			elif key=='assets':
 				# Cheap hack. We used to have separate html colors for this
@@ -409,7 +409,7 @@ class GridInject(object):
 				if qshot.QGRID_ENTITY:
 					rowdata.set_relationship_attr(key, inject_data, use_list=False)
 				else:
-					rowdata['_'+key] = inject_data
+					rowdata[qshot.RELX+key] = inject_data
 				continue
 
 			else:
