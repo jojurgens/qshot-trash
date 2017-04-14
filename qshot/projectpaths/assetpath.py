@@ -28,7 +28,7 @@ projectdir
 
 def projectdir(project=None, project_type='', **swallow):
 	projectname, root_dir, project_type = \
-	    _resolve_project_arguments(project, project_type)
+		_resolve_project_arguments(project, project_type)
 
 	if not project_type or not projectname:
 		raise ArithmeticError('Must pass entity or project_type/projectname')
@@ -71,24 +71,24 @@ class _AssetPathBase(Path):
 		return unicode.__new__(class_, unicode(path))
 
 	def __init__(self,
-	             projectname = '',
-	             project_type = '',
-	             projectdir = '',
-	             code = '',
-	             asset_type = '',
-	             root = '',
-	             step = '',
-	             stepdir = '',
-	             master = '',
-	             ASSET_ROOT = None,
-	             projectdata = None,
-	             assetdata = None,
-	             error_level = 'warn'
-	             ):
+		         projectname = '',
+		         project_type = '',
+		         projectdir = '',
+		         code = '',
+		         asset_type = '',
+		         root = '',
+		         step = '',
+		         stepdir = '',
+		         master = '',
+		         ASSET_ROOT = None,
+		         projectdata = None,
+		         assetdata = None,
+		         error_level = 'warn'
+		         ):
 		loc = locals().copy()
 		del(loc['self'], loc['master'])
 		if not any([project_type, projectdir, code, asset_type,
-		            root, step, stepdir, master, ASSET_ROOT, projectdata, assetdata]):
+				    root, step, stepdir, master, ASSET_ROOT, projectdata, assetdata]):
 			return
 
 		path, loc = self._init(**loc)
@@ -111,7 +111,7 @@ class _AssetPathBase(Path):
 
 		if not kwargs.get('projectdir'):
 			kwargs['projectdir'] = get_projectdir(kwargs['projectname'],
-			                                      kwargs['project_type'])
+						                          kwargs['project_type'])
 
 		kwargs['stepdir'] = ''
 		step = kwargs.get('step')
@@ -224,7 +224,7 @@ class AssetPath(_AssetPathBase):
 		#path = AssetStepDir(u'{root}/{step}'.format(**self.__dict__))
 		#path.__dict__ = self.__dict__.copy()
 		dirs = [self.design, self.sculpt, self.proxy, self.model, self.shapes,
-		        self.texture, self.look, self.rig, self.skin]
+				self.texture, self.look, self.rig, self.skin]
 		return sorted(set(dirs))
 
 	def _template_file(self):
@@ -357,7 +357,7 @@ class MayaScene(_MayaScene):
 			return _handle_error(self, OSError, "%s already exists" % self, errors)
 		#default_files_folder = Path(self.projectdir, 'asset/resources')
 		startfile = Path(self.projectdir, 'asset/resources',
-		                 'asset_startfile' + self.ext.lower())
+				         'asset_startfile' + self.ext.lower())
 
 ##		if self.ext.lower()=='.ma':
 ##			startfile = default_files_folder / 'asset_startfile.ma'
@@ -366,7 +366,7 @@ class MayaScene(_MayaScene):
 
 		if not startfile.exists():
 			startfile = Path(Path(__file__).parent,
-			                 'resources/asset_startfile' + self.ext.lower())
+						     'resources/asset_startfile' + self.ext.lower())
 
 		startfile.copy(self)
 		try:
@@ -392,7 +392,7 @@ class AssetStepDir(_AssetPathBase):
 		if hasattr(AssetPath, key):
 			raise AttributeError("The attribute '%s' is only available on the AssetPath class (the asset root folder)"%key)
 		# todo: check if there's actually a decorated property and raise a more sensible error
-		raise AttributeError("class %s has no attribute '%s'" % (self.__class__.__name__, key))
+		#raise AttributeError("class %s has no attribute '%s'" % (self.__class__.__name__, key))
 
 	def create(self):
 		self.mkdir()
@@ -425,8 +425,8 @@ class AssetStepDir(_AssetPathBase):
 
 	def default_dirs(self):
 		files = [
-		    self,
-		    Folder(u'{root}/{step}/dev'.format(**self.__dict__))]
+			self,
+			Folder(u'{root}/{step}/dev'.format(**self.__dict__))]
 		#return files
 
 		if '_master' in self.__dict__:
@@ -436,8 +436,8 @@ class AssetStepDir(_AssetPathBase):
 
 	def default_files(self):
 		files = map(MayaScene, [
-		    u'{root}/{step}/dev/{code}_{step}.ma'.format(**self.__dict__),
-		    u'{root}/{step}/{code}_{step}.mb'.format(**self.__dict__)])
+			u'{root}/{step}/dev/{code}_{step}.ma'.format(**self.__dict__),
+			u'{root}/{step}/{code}_{step}.mb'.format(**self.__dict__)])
 		return self._apply_dict(files)
 
 
@@ -482,18 +482,18 @@ class AssetLook(AssetStepDir):
 	def default_files(self):
 		#return self.master, + self.published()
 		files = [
-		    AssetFile(u'{root}/look/dev/{code}_look__{code}.xgen'.format(**self.__dict__)),
-		    MayaScene(u'{root}/look/dev/{code}_look.ma'.format(**self.__dict__)),
-		    AssetFile(u'{root}/look/{code}_assignment.yaml'.format(**self.__dict__)),
-		    AssetFile(u'{root}/look/{code}_{code}.xgen'.format(**self.__dict__)),
-		    MayaScene(u'{root}/look/{code}_materials.mb'.format(**self.__dict__)),
-		    AssetFile(u'{root}/look/{code}_pref.py'.format(**self.__dict__))]
+			AssetFile(u'{root}/look/dev/{code}_look__{code}.xgen'.format(**self.__dict__)),
+			MayaScene(u'{root}/look/dev/{code}_look.ma'.format(**self.__dict__)),
+			AssetFile(u'{root}/look/{code}_assignment.yaml'.format(**self.__dict__)),
+			AssetFile(u'{root}/look/{code}_{code}.xgen'.format(**self.__dict__)),
+			MayaScene(u'{root}/look/{code}_materials.mb'.format(**self.__dict__)),
+			AssetFile(u'{root}/look/{code}_pref.py'.format(**self.__dict__))]
 		return self._apply_dict(files)
 
 	def default_dirs(self):
 		files = [
-		    self,
-		    Folder(u'{root}/look/dev'.format(**self.__dict__))]
+			self,
+			Folder(u'{root}/look/dev'.format(**self.__dict__))]
 		if '_master' in self.__dict__:
 			KeyError('_master #3738')
 		return self._apply_dict(files)
@@ -523,13 +523,13 @@ def _resolve(project, asset, connection=None):
 	try:
 		if not isinstance(project, (basestring, int))\
 		   and all([x in project
-		            for x in ('code','id','path_root','project_type','technique')]):
+				    for x in ('code','id','path_root','project_type','technique')]):
 			resolved_project = project
 	except:
 		resolved_project = None
 
 	if isinstance(asset, (int,long,basestring)):
-	    resolved_asset = None
+		resolved_asset = None
 	else:
 		try:
 			assert all([x in asset for x in ('code','id','type')])
@@ -604,12 +604,12 @@ def assetdir(project, asset, step='', db=True):
 	##              'Resolved in %s sec' % % (round(time.time()-tm, 3))
 
 	ARGS = dict(projectname = project['code'],
-	            project_type = project['project_type'],
-	            projectdir = project['path_root'],
-	            code = asset['code'],
-	            asset_type = asset['type'],
-	            root = asset['path_root'],
-	            master = asset['path_ref'])
+		        project_type = project['project_type'],
+		        projectdir = project['path_root'],
+		        code = asset['code'],
+		        asset_type = asset['type'],
+		        root = asset['path_root'],
+		        master = asset['path_ref'])
 	#           projectdata = project,
 	#           assetdata = asset)
 	path = AssetPath(**ARGS)
@@ -624,19 +624,19 @@ def get_all(project, asset, steps=None, flatten=True, qshot_gui_hack=False):
 	steps = steps or ['design','model','look','rig']
 	assdir = assetdir(project, asset)
 	paths = {
-	    'root':          [assdir],
-	    'public':        [assdir.public],
-	    'design.dirs':   assdir.design.default_dirs(),
-	    'model.dirs':    assdir.model.default_dirs(),
-	    'model.files':   assdir.model.default_files(),
-	    'look.dirs':     assdir.look.default_dirs(),
-	    'look.files':    assdir.look.default_files(),
-	    'shapes.dirs':   assdir.shapes.default_dirs(),
-	    'shapes.files':  assdir.shapes.default_files(),
-	    'texture.dirs':  assdir.texture.default_dirs(),
-	    'texture.files': assdir.texture.default_files(),
-	    'rig.dirs':      assdir.rig.default_dirs(),
-	    'rig.files':     assdir.rig.default_files()
+		'root':          [assdir],
+		'public':        [assdir.public],
+		'design.dirs':   assdir.design.default_dirs(),
+		'model.dirs':    assdir.model.default_dirs(),
+		'model.files':   assdir.model.default_files(),
+		'look.dirs':     assdir.look.default_dirs(),
+		'look.files':    assdir.look.default_files(),
+		'shapes.dirs':   assdir.shapes.default_dirs(),
+		'shapes.files':  assdir.shapes.default_files(),
+		'texture.dirs':  assdir.texture.default_dirs(),
+		'texture.files': assdir.texture.default_files(),
+		'rig.dirs':      assdir.rig.default_dirs(),
+		'rig.files':     assdir.rig.default_files()
 	}
 
 	if flatten:
@@ -675,21 +675,21 @@ def get_all(project, asset, steps=None, flatten=True, qshot_gui_hack=False):
 		##			# set file_exists, file_created, etc for dev file
 		##			#data[-1]['file_type'] = f.ext[1:]
 		##			data[-1]['dev'] = qshot.api.publish.get_fucking_filedata(f)
-        ##
+	##
 		##			# same for published file
 		##			f = f.replace('/dev/','/').replace('.ma','.mb')
 		##			data[-1]['pub'] = qshot.api.publish.get_fucking_filedata(f)
-        ##
+	##
 		##	return data
 		return flat
 	else:
 		# haaaaaack
 		paths.update({
-		    'design': paths['design.dirs'],
-		    'model': paths['model.dirs'] + paths['model.files'],
-		    'look':  paths['look.dirs'] + paths['look.files'],
-		    'texture':  paths['texture.dirs'] + paths['texture.files'],
-		    'rig':  paths['rig.dirs'] + paths['rig.files']
+			'design': paths['design.dirs'],
+			'model': paths['model.dirs'] + paths['model.files'],
+			'look':  paths['look.dirs'] + paths['look.files'],
+			'texture':  paths['texture.dirs'] + paths['texture.files'],
+			'rig':  paths['rig.dirs'] + paths['rig.files']
 		})
 	return paths
 
@@ -697,7 +697,7 @@ def get_all(project, asset, steps=None, flatten=True, qshot_gui_hack=False):
 def create_default_files(project, entities, steps, create_dirs='NA',
                          create_master_files='NA', create_public_files='NA'):
 	result = {'exists': [],
-	          'created': []}
+		      'created': []}
 	for entity in entities:
 		paths = get_all(project, entity, steps, flatten=False)
 		for step in steps:
@@ -708,7 +708,7 @@ def create_default_files(project, entities, steps, create_dirs='NA',
 					f.create()
 					result['created'].append(f)
 	result =  {'exists': sorted(result['exists']),
-	           'created': sorted(result['created'])}
+		       'created': sorted(result['created'])}
 	return result
 
 
@@ -732,9 +732,9 @@ if __name__=='__main__':
 	#assert ass_solan     == 'N:/solan2/asset/char/solan'
 
 	ass = AssetPath(projectname='knutsen',
-	                project_type='feature',
-	                code='knutsen',
-	                asset_type='char')
+		            project_type='feature',
+		            code='knutsen',
+		            asset_type='char')
 
 	model = ass.model
 	model_DEV = ass.model.dev
@@ -742,68 +742,68 @@ if __name__=='__main__':
 	model_MA  = ass.model.master
 
 	DEMO = {
-	    'asset':                 ass,
-	    'asset.default_files':   ass.default_files(),
-	    'asset.default_dirs':    ass.default_dirs(),
-	    #'asset.dev()':          ass.dev,
-	    #'asset.master,':        ass.master,
-	    'asset.published()':     ass.published,
+		'asset':                 ass,
+		'asset.default_files':   ass.default_files(),
+		'asset.default_dirs':    ass.default_dirs(),
+		#'asset.dev()':          ass.dev,
+		#'asset.master,':        ass.master,
+		'asset.published()':     ass.published,
 
-	    'design':                ass.design,
-	    'design.default_files':  ass.design.default_files(),
-	    'design.default_dirs':   ass.design.default_dirs(),
-	    'design.dev()':          ass.design.dev,
-	    'design.master,':        ass.design.master,
-	    'design.published()':    ass.design.published,
+		'design':                ass.design,
+		'design.default_files':  ass.design.default_files(),
+		'design.default_dirs':   ass.design.default_dirs(),
+		'design.dev()':          ass.design.dev,
+		'design.master,':        ass.design.master,
+		'design.published()':    ass.design.published,
 
-	    'sculpt':                ass.sculpt,
-	    'sculpt.default_files':  ass.sculpt.default_files(),
-	    'sculpt.default_dirs':   ass.sculpt.default_dirs(),
-	    'sculpt.dev()':          ass.sculpt.dev,
-	    'sculpt.master,':        ass.sculpt.master,
-	    'sculpt.published()':    ass.sculpt.published,
+		'sculpt':                ass.sculpt,
+		'sculpt.default_files':  ass.sculpt.default_files(),
+		'sculpt.default_dirs':   ass.sculpt.default_dirs(),
+		'sculpt.dev()':          ass.sculpt.dev,
+		'sculpt.master,':        ass.sculpt.master,
+		'sculpt.published()':    ass.sculpt.published,
 
-	    'proxy':                 ass.proxy,
-	    'proxy.default_files':   ass.proxy.default_files(),
-	    'proxy.default_dirs':    ass.proxy.default_dirs(),
-	    'proxy.dev()':           ass.proxy.dev,
-	    'proxy.master,':         ass.proxy.master,
-	    'proxy.published()':     ass.proxy.published,
+		'proxy':                 ass.proxy,
+		'proxy.default_files':   ass.proxy.default_files(),
+		'proxy.default_dirs':    ass.proxy.default_dirs(),
+		'proxy.dev()':           ass.proxy.dev,
+		'proxy.master,':         ass.proxy.master,
+		'proxy.published()':     ass.proxy.published,
 
-	    'model':                 ass.model,
-	    'model.default_files':   ass.model.default_files(),
-	    'model.default_dirs':    ass.model.default_dirs(),
-	    'model.dev()':           ass.model.dev,
-	    'model.master,':         ass.model.master,
-	    'model.published()':     ass.model.published,
+		'model':                 ass.model,
+		'model.default_files':   ass.model.default_files(),
+		'model.default_dirs':    ass.model.default_dirs(),
+		'model.dev()':           ass.model.dev,
+		'model.master,':         ass.model.master,
+		'model.published()':     ass.model.published,
 
-	    'shapes':                ass.shapes,
-	    'shapes.default_files':  ass.shapes.default_files(),
-	    'shapes.default_dirs':   ass.shapes.default_dirs(),
-	    'shapes.dev()':          ass.shapes.dev,
-	    'shapes.master,':        ass.shapes.master,
-	    'shapes.published()':    ass.shapes.published,
+		'shapes':                ass.shapes,
+		'shapes.default_files':  ass.shapes.default_files(),
+		'shapes.default_dirs':   ass.shapes.default_dirs(),
+		'shapes.dev()':          ass.shapes.dev,
+		'shapes.master,':        ass.shapes.master,
+		'shapes.published()':    ass.shapes.published,
 
-	    'texture':               ass.texture,
-	    'texture.default_files': ass.texture.default_files(),
-	    'texture.default_dirs':  ass.texture.default_dirs(),
-	    'texture.dev()':         ass.texture.dev,
-	    'texture.master,':       ass.texture.master,
-	    'texture.published()':   ass.texture.published,
+		'texture':               ass.texture,
+		'texture.default_files': ass.texture.default_files(),
+		'texture.default_dirs':  ass.texture.default_dirs(),
+		'texture.dev()':         ass.texture.dev,
+		'texture.master,':       ass.texture.master,
+		'texture.published()':   ass.texture.published,
 
-	    'look':                  ass.look,
-	    'look.default_files':    ass.look.default_files(),
-	    'look.default_dirs':     ass.look.default_dirs(),
-	    'look.dev()':            ass.look.dev,
-	    'look.master,':          ass.look.master,
-	    'look.published()':      ass.look.published,
+		'look':                  ass.look,
+		'look.default_files':    ass.look.default_files(),
+		'look.default_dirs':     ass.look.default_dirs(),
+		'look.dev()':            ass.look.dev,
+		'look.master,':          ass.look.master,
+		'look.published()':      ass.look.published,
 
-	    'rig':                   ass.rig,
-	    'rig.default_files':     ass.rig.default_files(),
-	    'rig.default_dirs':      ass.rig.default_dirs(),
-	    'rig.dev()':             ass.rig.dev,
-	    'rig.master,':           ass.rig.master,
-	    'rig.published()':       ass.rig.published,
+		'rig':                   ass.rig,
+		'rig.default_files':     ass.rig.default_files(),
+		'rig.default_dirs':      ass.rig.default_dirs(),
+		'rig.dev()':             ass.rig.dev,
+		'rig.master,':           ass.rig.master,
+		'rig.published()':       ass.rig.published,
 	}
 	typ = 'asset'
 	data = []

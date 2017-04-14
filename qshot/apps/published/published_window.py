@@ -142,8 +142,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 		self.fileList.widget.signal_command.connect(
 		    lambda *x: self.APP.execute_command(*x))
-		self.fileList.widget.signal_view_doubleclicked.connect(
-		    self._onFileListDoubleClick)
+		self.fileList.CONTROLLER.signal_doubleClick.connect(self._onFileListDoubleClick)
 		layout.addWidget(self.fileList.widget)
 
 		if 'qshot-dev' in __file__:
@@ -325,7 +324,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		#self.logEntry('set_context', {'filepath': self.context.filepath,
 		#                              'context': self.context})
 		#print self.context
-		if 'qshot-dev' in __file__ and self.context.filepath:
+		if 'qshot-dev' in __file__ and self.context and self.context.filepath:
 			import qshot.context
 			#reload(qshot.context)
 			tm = time.time()

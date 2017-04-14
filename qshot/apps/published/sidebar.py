@@ -1,5 +1,7 @@
 import time
 import sys, os
+import warnings
+
 import qshot
 from qshot import Path
 from qshot.qt import QtGui,QtCore,Qt
@@ -139,9 +141,13 @@ class AssetTocWidget(xtree.XTreeWidget):
 		self.APP = MEGA
 		self._log.info('')
 		self = self
-		header = QtGui.QTreeWidgetItem(['',"Name"])
-		self.setHeaderItem(header)
-		self.header().setResizeMode(1, QtGui.QHeaderView.Stretch)
+		headerItem = QtGui.QTreeWidgetItem(['',"Name"])
+		self.setHeaderItem(headerItem)
+		try:
+			self.header().setResizeMode(1, QtGui.QHeaderView.Stretch)
+		except AttributeError:
+			warnings.warn(str(self.header()) + ' - setResizeMode')
+
 		self.header().hide()
 
 		self.setColumnWidth(0, 30)

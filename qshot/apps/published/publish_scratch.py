@@ -17,6 +17,9 @@ _DEFAULT_THUMBNAIL = {'thumbnail_date': '2016-04-26 17:12:24',
                       'thumbnail_source_date': '2016-04-26 17:12:19',
                       'thumbnail_source_dimensions': (1679, 944),
                       'thumbnail_source_filesize': 126.8}
+_DEFAULT_THUMBNAIL['thumbnail'] = dict((k.replace('thumbnail_',''),v)
+                                        for k,v in _DEFAULT_THUMBNAIL.items())
+_DEFAULT_THUMBNAIL['filmstrip'] = {}
 
 def APP_execute_command(self, operation, args, __superclass_hack):
 ##		if operation in self._commands._commands:

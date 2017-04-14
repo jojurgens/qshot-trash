@@ -7,6 +7,8 @@ import qshot.icons2 as qicons
 import qshot.entities.filestructure.page.filestructure_page as filestructure_page
 from qshot.config import default_projects
 import qshot.lib.spyder.icon_manager as ima
+from qshot.qgrid2.controller import Controller
+
 
 class ProjectFile_TabConfig(TabConfig):
 
@@ -98,7 +100,6 @@ class LogTab(EntityTab):
 				self.parent().CONTROLLER.clear()
 
 
-		from qshot.qgrid.controller import Controller
 		class Tab(QtGui.QWidget):
 			def __init__(self, parent):
 				assert parent is not None

@@ -10,29 +10,27 @@ if qshot.QGRID1:
 	import qshot.qgrid.delegates as qgrid_delegates
 else:
 	import qshot.qgrid2.data as qgrid_data
+	import qshot.qgrid2.columns as qgrid_columns
 	import qshot.qgrid2.delegates as qgrid_delegates
 
-class PublishFileDelegate(qgrid_delegates.BaseDelegate):
-	def getColors(self, painter, option, index, cell):
-		fontColor, backgroundColor = \
-		    super(PublishFileDelegate, self).getColors(painter, option, index, cell)
-##		rowData = cell._rowSourceData
-##		if rowData['entity_type'] == 'ProjectFile':
-##			if not rowData['exists']:
-##				fontColor = QtGui.QColor(133,133,133)
-##			elif rowData['category'] == 'Public':
-##				fontColor = QtGui.QColor('#75e194') # green
-##			elif rowData['category'] == 'Master':
-##				fontColor = QtGui.QColor('#7ab6f4') # blue
-
-		return fontColor, backgroundColor
 
 
+class PublishFileSummaryColumn(qgrid_columns.Column):
+	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+		data = rowDataX.copy()
+		data, filedata = projectfile_scratch._get_display_data(data)
+		display = projectfile_scratch._html(data, filedata, False)
 
-class PublishFileSummaryCell(qgrid_data.Cell):
-	def setCellData(self):
-		return projectfile_scratch.summaryCell_setCelldata(self)
-
+		entry = {
+			    'value':   data,
+			    'filedata': data,
+			    'display': display,
+			    'edit':    None,
+			    'group':   data['code'],
+			    'sort':    data['code'],
+			    'hello':   '2d3i9'
+			}
+		return entry
 
 
 ##class PublishFileThumbnailCell(qshot.gui.datatypes.thumbnail.FilmStripCell):
@@ -82,10 +80,14 @@ class ColumnConfig(fstruct_columns.ColumnConfig):
 			('id',             '',       'id',    False,  {'width':15, 'hidden': not 'qshot-2dev' in __file__}),
 		    qshot.gui.datatypes.thumbnail.FilmStripColumn(setters=_SETTERS,
 		                                                  width=128),
-			('summary',        '',       'str',   False,  {'width':350,
-		                                                   'html': True,
-		                                                   'wordwrap': True,
-		                                                   'cellClass': PublishFileSummaryCell}),
+		    PublishFileSummaryColumn(width = 350,
+		                             html = True,
+		                             wordwrap = True,
+		                             editable = False),
+			##('summary',        '',       'str',   False,  {'width':350,
+		    ##                                               'html': True,
+		    ##                                               'wordwrap': True,
+		    ##                                               'cellClass': PublishFileSummaryCell}),
 			('full_path',       'Path',   'str',   False,  {'width':350,
 		                                                   'html': True,
 		                                                   'hidden': True,

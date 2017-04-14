@@ -534,8 +534,9 @@ class EntityPage(object):
 			self.CONTROLLER.signal_command_view.connect(
 		        lambda *x: self._command_delegator(*x))
 
-			self.CONTROLLER.signal_somethingHappened.connect(
-			    lambda *x: self.somethingHappened(*x))
+			# this is completely stupid:
+			#self.CONTROLLER.signal_somethingHappened.connect(
+			#    lambda *x: self.somethingHappened(*x))
 
 			# selection changed slots in this class
 			if CONFIG.EMIT_DATA:

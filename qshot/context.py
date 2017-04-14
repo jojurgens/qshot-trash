@@ -5,8 +5,8 @@ from qshot import Path, ArgumentError
 #def resolve_first_argument(entity):
 
 class Context(object):
-	if qshot.USERNAME=='j2o':
-		def __init_(self, entity, project=None, task=None,
+	if qshot.USERNAME in ('jo','joju'):
+		def __init__(self, entity, project=None, task=None,
 			         version=None, step='', path='', **kwargs):
 			if entity and isinstance(entity, list):
 				self.entity = {'entity_type': entity[0], 'code': entity[1], 'id': entity[2]}
@@ -40,6 +40,7 @@ class Context(object):
 				# hm, should we raise, lookup db, use cache?
 				self.project_root = None
 			self.path = path or ''
+			self.filepath = self.path
 			self._projectpaths = None
 
 			if step:
@@ -86,6 +87,7 @@ class Context(object):
 			if not path and kwargs.get('filepath'):
 				path = kwargs.pop('filepath')
 			self.path = path
+			self.filepath = path
 
 			self.entity_type = entity['entity_type']
 			self.entity = entity

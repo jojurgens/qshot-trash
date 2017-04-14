@@ -3,6 +3,15 @@ from qshot import Path
 import qshot.api as api
 from qshot.sql.model import ProjectFile as Prf
 from qshot.sql.model import Asset
+import publish_scratch
+
+
+class DefaultFile(qshot.sdict):
+	pass
+class CockSucker(qshot.sdict):
+	pass
+
+
 
 def get_projectfiles2(entities, loadWhat, filters, multi_select):
 	""" Get all database records for projectfiles linked to given assets"""
@@ -43,7 +52,8 @@ def get_projectfiles2(entities, loadWhat, filters, multi_select):
 
 		# HACK HACK HACK @faen3812
 		# This shit is done on default (none existing) paths as well
-	return all_files
+	return map(CockSucker, all_files)
+
 
 
 def get_default_paths(entities):
@@ -54,8 +64,8 @@ def get_default_paths(entities):
 			import qshot.projectpaths.assetpath as asspth
 			entity_paths = asspth.get_all(entity.project, entity,
 			                              flatten=True, qshot_gui_hack=True)
-			# from 3.0 beta - probably deleted:
-			"""
+
+			# from 3.0 beta - probably deleted - list of files should be dict, not AssetPath instances
 			for f in entity_paths:
 				f_exists = f.exists()
 				if f_exists:
@@ -63,6 +73,7 @@ def get_default_paths(entities):
 				else:
 					f_date = ''
 				entry ={
+				    'thumbnail': publish_scratch._DEFAULT_THUMBNAIL,
 				    'entity_type': 'ProjectFile',
 				    'code':        f.str,
 				    'name':        f.stem,
@@ -73,6 +84,7 @@ def get_default_paths(entities):
 				    'category':    'Master' if f.is_master else ('Public' if f.is_public else ''),
 				    'type':        'File'   if f.isfile    else ('Folder' if f.isdir else ''),
 				    'path':         f,
+				    'hello':        'sodio9wsdo9',
 				    'obj':          f}
 
 				if f.isfile:
@@ -87,13 +99,8 @@ def get_default_paths(entities):
 
 				if entry['master']:
 					entry['entity'] = entity
+					entry = DefaultFile(entry)
 					paths.append(entry)
-				"""	
-			# deleted in 3.0 beta - not sure about dev		
-			for x in entity_paths:
-				if x['master']:
-					x['entity'] = entity
-					paths.append(x)
 
 		elif qshot.QLOAD_SHOTS:
 			shot = qshot._entity_dict(entities[0])

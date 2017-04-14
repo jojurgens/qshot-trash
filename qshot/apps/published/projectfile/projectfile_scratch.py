@@ -15,14 +15,6 @@ LOG = _loggers.register_logger(_LOGNAME)
 
 
 import qshot.lib.helpers as h
-def summaryCell_setCelldata(self):
-	data = self._rowSourceData.copy()
-	data, filedata = _get_display_data(data)
-	self.value = data
-	self.value_display = _html(data, filedata, False)
-	return self.value_display
-
-
 
 def _html(data, filedata, card):
 	data['card'] = '<br>' if card else ''
