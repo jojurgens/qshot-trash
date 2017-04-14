@@ -286,37 +286,27 @@ class TagColumn(qgrid_columns.Column):
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		tags = rowDataX[self.code]
 		if not tags:
-			#entry = {'value': '','display': '','group': 'none','sort': 'zzzzz', }
-			entry = self._emptyPlaceholder
+			return self._emptyPlaceholder
 		else:
-			tags2 = tags.split('#')
-			tag_display = ', '.join(tags2)
+			if isinstance(tags, basestring):
+				tag_codes = tags.split(CONFIG.tag_separator)
+			else:
+				if isinstance(tags[0], dict):
+					tag_codes = [x['code'] for x in tags]
+				else:
+					tag_codes = tags
+			#tag_codes = map(unicode, tag_codes)
+			tag_codes = sorted(tag_codes, key=lambda x: x.lower())
+			tag_display = ', '.join(tag_codes)
 			entry = {
-				'value': tags,
+				'value':   tags,
 				'display': tag_display,
-				'group': tag_display,
-				'sort': tag_display
+				'edit':    tag_codes,
+				'group':   tag_display,
+				'sort':    tag_display,
+			    'hello':   'slk0o3id03iw0odk'
 			}
 		return entry
-####		tm = time.time()
-##		item = index.internalPointer()
-##		if item.isGroupingRow:
-##			return item, None, None, None, 'item.isGroupingRow#344984'
-##
-##		rowObject = item.rowObject
-##		rowData = rowObject._rowSourceData
-##		colConfig = rowObject.LAZY[index.column()]['columnConfig']
-##
-##		if colConfig.code in rowData:
-##			value = rowData[colConfig.code]
-##			##key = (rowData['entity_type'], rowData['id'], value)
-##			##if key in self._cachedTags:
-##			##	return self._cachedTags[key]
-##			value_display = ', '.join(value.split('#'))
-##		else:
-##			value = value_display = 'col not in rowData'
-##
-##		return item, colConfig, rowData, value, value_display
 
 
 	def _onDelegateSetModelData(self, view, editor, index, values):
@@ -364,6 +354,16 @@ class EntityCell(qgrid_data.Cell):
 		self.value_display = ', '.join(names)
 
 class AssetColumn(TagColumn):
+	_emptyPlaceholder = {
+			'value': '',
+			'display': '',
+			'edit': '',
+			'group': 'none',
+			'sort': 'zzzzz',
+			'pixmap': None,
+	        'missingAssets': True,
+	        'hello': '30iedo93ui',
+		    'cellValuePlaceholder': True}
 	def _defaults(self):
 		x = super(AssetColumn, self)._defaults()
 		x.update({'code': '_assets',
@@ -372,20 +372,39 @@ class AssetColumn(TagColumn):
 		return x
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
-		tags = rowDataX.get(self.code, None)
+		tags = rowDataX.get(self.code)
 		if not tags:
-			entry = {'value': '','display': '','group': 'none','sort': 'zzzzz',
-			         'missingAssets': True}
-		else:
-			tags2 = tags.split('#')
-			tag_display = ', '.join(tags2)
-			entry = {
-				'value': tags,
-				'display': tag_display,
-				'group': tag_display,
-				'sort': tag_display
-			}
+			return self._emptyPlaceholder
+		if isinstance(tags, basestring):
+			raise TypeError('this has been refactored, dude')
+
+		display = []
+		for x in tags:
+			text = x.get('shortname') or x['code']
+			asstype = x['type'].lower()
+			if asstype == 'char':
+				text = '<font color=%s>%s</font>' % (COLORS.asset.char, text)
+##			elif 'morten' in asstype:
+##				text = '<font color=%s>%s</font>' % (COLORS.asset.prop_morten, text)
+##			elif 'bakery' in asstype:
+##				text = '<font color=%s>%s</font>' % (COLORS.asset.prop_bakery, text)
+			elif asstype.startswith('prop'):
+				text = '<font color=%s>%s</font>' % (COLORS.asset.prop2, text)
+			elif asstype == 'set':
+				text = '<font color=%s>%s</font>' % (COLORS.asset.set2, text)
+			else:
+				text = '<font color=lightgrey>%s</font>' % text
+			display.append(text)
+		entry = {
+	        'value':   tags,
+	        'display': ', '.join(display),
+	        'edit':    tags,
+	        'group':   ', '.join(display),
+	        'sort':    ', '.join(display),
+	        'hello':   'slk0o3id03iw0odk'
+	    }
 		return entry
+
 
 class __AssetListCell(qgrid_data.Cell):
 	"""Dont't display anything if value is zero or less"""
@@ -460,7 +479,6 @@ class TagDelegate(qgrid_delegates.HtmlDelegate):
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 		value = cellDataX['edit']
 
-		value = index.model().data(index, Qt.EditRole)
 		if value:
 ##			print 'setEditorData', value
 ##			if self.fitteBANG and self.fitteBANG == value:
@@ -468,7 +486,10 @@ class TagDelegate(qgrid_delegates.HtmlDelegate):
 ##			self.fitteBANG = value
 			self.eeditor.clear()
 			if isinstance(value, (list,tuple)):
-				self.eeditor.setTags([x['code'] for x in value])
+				if isinstance(value[0], dict):
+					self.eeditor.setTags([x['code'] for x in value])
+				else:
+					self.eeditor.setTags(value)
 			else:
 				self.eeditor.setTags(value.split('#'))
 			# Always create an item so we dont type into the first tag, and typing works right away

@@ -307,9 +307,11 @@ class Column(DictMixin):
 	_emptyPlaceholder = {
 			'value': '',
 			'display': '',
+			'edit': '',
 			'group': 'none',
 			'sort': 'zzzzz',
 			'pixmap': None,
+	        'hello': '30iedw3i3',
 		    'cellValuePlaceholder': True}
 
 	"""
