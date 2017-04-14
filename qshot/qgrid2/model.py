@@ -110,15 +110,11 @@ class TreeItem(object):
 		isinstance(self.rowObject, qgrid_data.Row)
 		self.isGroupingRow = isGroupingRow
 
-		if STORE_REFACTOR:
-			self._store = None
-		else:
-			self.childItems = []
+		self._store = None # @STORE_REFACTOR
 
 
-	if STORE_REFACTOR:
 		@property
-		def childItems(self):
+	def childItems(self):  # @STORE_REFACTOR
 			if self._store:
 				return self._store.items
 			return []
@@ -222,26 +218,6 @@ class TreeItem(object):
 	def columnCount(self): # qt unchanged
 		return len(self.itemData)
 
-	if not STORE_REFACTOR:
-		# 2016 - FastGrid branch has insertChildren method here
-		def insertItem(self, item, parent=None, position=None):
-			# 2016-01-02 - we DONT use standard TreeItem.insertChildren method
-			if position is None:
-				position = parent.childCount()
-			if position < 0 or position > len(self.childItems):
-				return False
-
-			self.childItems.insert(position, item)
-			if parent:
-				item.parentItem = parent
-			return item
-
-
-	def appendChild(self, item):
-		if not item:
-			item
-		self.childItems.append(item)
-
 	#@_timing2
 	def parent(self):
 		return self.parentItem
@@ -296,7 +272,6 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 				        Qt.DecorationRole):
 			return None
 
-		if FASTGRID:
 			if not index.isValid():
 				return None
 
@@ -311,11 +286,9 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 				print 'TreeItem.data() got colNum',colNum
 			return None
 
-		if FASTGRID:
-			dark = self.dark
 			#-----------------------------------------------------------------------
 			# avoid thousands of calls to self.getItem
-##-			item = self.getItem(index) # qt
+		##item = self.getItem(index) # qt
 			if index.isValid():
 				item = index.internalPointer()
 				if not item:
@@ -332,9 +305,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 					return item.rowObject['code']['value']
 
 			cell = item.getRowCell(index.column(), eager=True, caller='Model.data>')
-		else:
-			# fastgrid - is this ever reached?
-			cell = index.internalPointer().cell(colNum)
+
 
 		if not cell:
 			# fastgrid - is this ever reached?
@@ -381,62 +352,6 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 		rowObjectX = item.rowObject
 		rowDataX = rowObjectX._rowSourceData
-		colConfigX = rowObjectX.LAZY[index.column()]['columnConfig']
-
-##		if qsconfig.PRINT_SETTING_DATA:
-##			print '$edit: model.setData 1'
-##		# fastgrid removed
-##		"""
-####-		if role == Qt.FontRole: # why? probably bullshit
-####-			font = QtGui.QFont()
-####-			font.setPointSize(26)
-####-			font.setBold(True)
-####-			return font"""
-##
-##		if role != Qt.EditRole:
-##			return False
-##
-##		treeItem = self.getItem(index, 'setData') # TreeItem
-##		cell = treeItem.getRowCell(index)
-##		#cellData = self.getItem(index).itemData[index.column()]
-##		if qsconfig.PRINT_SETTING_DATA:
-##			print '$edit: model.setData 2'
-##
-##		valid, newValue, message = cell.validate(newValue)
-##		if qsconfig.PRINT_SETTING_DATA:
-##			print '$edit: model.setData 3'
-##		if not valid:
-##			QtGui.QMessageBox.warning(self.controller.VIEW, 'Validation Error',
-##			                          message, QtGui.QMessageBox.Ok)
-##			return
-##		if qsconfig.PRINT_SETTING_DATA:
-##			print '$edit: model.setData 4'
-##
-##		if cell.value_edit == newValue:
-##			return False
-##		if qsconfig.PRINT_SETTING_DATA:
-##			print '$edit: model.setData 5'
-##
-##		# qshot specific - extract
-##
-##		# Emit the data changed signal, which will be picked up by someone...?
-##		self.__debug('emit DATA_EDITED')
-		self.DATA_EDITED.emit(colConfigX,  rowDataX, newValue, int(time.time()))
-##		if qsconfig.PRINT_SETTING_DATA:
-##			print '$edit: model.setData 6'
-##
-##		# todo: wait for ok signal from EntityPage, *then* do the insert?
-##		# task deprecate
-##		# TODO: Set value here; Wait for signal when thing is saved for real
-##		if cell._columnConfig.datatype not in ('task', 'task2'):
-##			# todo: Need setValue method on cell that can take value as argument
-##			cell.value = newValue
-##			cell.setCellData()
-##			self.dataChanged.emit(index, index)
-##		if qsconfig.PRINT_SETTING_DATA:
-##			print '$edit: model.setData 7'
-##
-##		return True
 		colConfigX = self.COLUMNS.get(index.column())
 		# The model is NOT updated here, as would be the usual Qt workflow.
 		# Instead, the DATA_EDITED signal is picked up by entity_grid.Grid._onDataChanged()
@@ -545,7 +460,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 		parentItem = childItem.parent()
 		if STORE_REFACTOR and not parentItem:
-			parentItem # store refactor
+			pa2rentItem # store refactor
 		if parentItem == self.rootItem:
 			# make sure that a top level index has a parent that is an invalid
 			# QModelIndex (or did I mean *valid*?)
@@ -667,11 +582,8 @@ class TreeModel(_TreeModelCore):
 	def clear(self, emitLayoutChanged=True):
 		# this probably doesnt solve the crash problem
 		self.removeRows(0, self.rowCount())
-		if STORE_REFACTOR:
-			if self.rootItem._store:
+		if self.rootItem._store: # @STORE_REFACTOR
 				self.rootItem._store.clear()
-		else:
-			self.rootItem.childItems = []
 
 		if emitLayoutChanged and SIGNALS:
 			self.layoutChanged.emit()

@@ -102,16 +102,6 @@ class Grid(entity_grid_inject.GridInject):
 	                            gridConfig = self.gridConfig)
 		return colConfig
 
-##		def modelSorted(*x):
-##			# not sure what this does, something that happens after grouping
-##			if hasattr(self._DADDY.widget, 'model_sorted'):
-##				print DeprecationWarning("self._DADDY.widget.model_sorted.emit(*x) # does nothing")
-##		self.CONTROLLER.signal_modelSorted.connect(modelSorted)
-
-##		if CONFIG.TASK_TOTAL:
-##			self.CONTROLLER.signal_reload_no_limit_for_fucks_sake.connect(
-##			    lambda *x: self.reload())
-
 					# big bug: This query is goddamn slow if the sequences have no tasks! 2014-05-02
 	def __save(): pass
 

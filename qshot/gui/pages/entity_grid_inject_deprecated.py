@@ -1,3 +1,80 @@
+class Grid:
+
+
+##		def modelSorted(*x):
+##			# not sure what this does, something that happens after grouping
+##			if hasattr(self._DADDY.widget, 'model_sorted'):
+##				print DeprecationWarning("self._DADDY.widget.model_sorted.emit(*x) # does nothing")
+##		self.CONTROLLER.signal_modelSorted.connect(modelSorted)
+
+##		if CONFIG.TASK_TOTAL:
+##			self.CONTROLLER.signal_reload_no_limit_for_fucks_sake.connect(
+##			    lambda *x: self.reload())
+
+
+	def _on_data_edited(self, column, rowdata, value, bugfixwhore=None,
+	                    MULTI_SAVE=False, highlight=False):
+		self._onDataChanged(column.code, [rowdata], value, highlight)
+
+
+##	def _on_data_edited(self, column, rowdata, value, bugfixwhore=None,
+##	                    MULTI_SAVE=False, highlight=False):
+##		# TODO: Merge entity_grid._on_data_edited / entity_grid.inject_update_records
+
+##		if bugfixwhore and bugfixwhore in self.RECEIVED:
+##			# are we still using bugfixwhore?
+##			self.__info('_on_data_edited bugfixwhore - already received, abort')
+##			self.RECEIVED.append(bugfixwhore)
+##			# breakpoint!
+##			return
+##		self.RECEIVED.append(bugfixwhore)
+##
+##		# Always call App.validator when setting values, although its only used on Asset.code now.
+##		if not self.APP.validate(self.page_type, column, value, rowdata):
+##			# Just reload whole grid, so updated value is removed.
+##			# Of course this should be done in a  better way
+##			self.reload()
+##			return
+##
+##		if isinstance(rowdata, dict):
+##			# Appearently, this is called with list when saving multiple rows,
+##			# and just single row otherwise. Clean up later
+##			rowdata = [rowdata]
+##
+##		self.APP.window.setCursor(Qt.BusyCursor)
+##
+##		# TAKE HACK
+##		if isinstance(rowdata, list):
+##			print '#bug 38939: rowdata type 1: list' # breakpoint 2015-03-30
+##			# wtf, is this SOMETIMES passed as list and sometimes as dict or whaaaat
+##			if rowdata[0]['entity_type'] == 'Take'\
+##			   and (column=='status'\
+##			        or isinstance(column, dict) and column.get('code')=='status'):
+##				#228b status
+##				import qshot.programs.dragon.commands as take_commands
+##				changed = []
+##				for row in rowdata:
+##					changed_status = take_commands.set_take_status(row, value, widget=self.view2())
+##					if not changed_status:
+##						return
+##
+##		# sloppy coding - sometimes we get a list and sometimes just one entity
+##		import qshot.api as api # lazy import
+##		if isinstance(rowdata, api.Entity):
+##			rowdata = [rowdata]
+##
+##		changed_records = self.APP.set_value(rowdata[0]['entity_type'],
+##	                                         [d['id'] for d in rowdata],
+##	                                         column['code'],
+##	                                         value)
+##
+##		self._after_data_changed(column['code'], value, changed_records,
+##			                     highlight=highlight)
+##
+##		self.APP.window.setCursor(Qt.ArrowCursor)
+
+
+
 class GridInject:
 
 
