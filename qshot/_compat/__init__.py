@@ -102,8 +102,7 @@ class SavedSettings(object):
 # /end grouping2017 ------------------------------------------------------------
 
 		page = self.DADDY.APP.page()
-		if page and hasattr(page,  '_NAME')\
-		   and page._NAME == u'elias-Shot' \
+		if page and getattr(page, '_NAME', None) == u'elias-Shot' \
 		   and self.DADDY._name == 'elias-Assetfile/elias':
 			settings['currentView'] = 'gridView'
 

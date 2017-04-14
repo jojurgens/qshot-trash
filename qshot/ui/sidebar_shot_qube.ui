@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>215</width>
-    <height>131</height>
+    <width>192</width>
+    <height>162</height>
    </rect>
   </property>
   <property name="maximumSize">
@@ -434,13 +434,57 @@
   <property name="windowTitle">
    <string>Form</string>
   </property>
-  <layout class="QVBoxLayout" name="verticalLayout_5">
+  <layout class="QVBoxLayout" name="verticalLayout">
    <item>
-    <widget class="QCheckBox" name="checkBox">
-     <property name="text">
-      <string>Search Status</string>
-     </property>
-    </widget>
+    <widget class="ClearableLineEdit" name="w_textsearch"/>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="horizontalLayout_2">
+     <item>
+      <widget class="QCheckBox" name="w_filter_by_status">
+       <property name="text">
+        <string>Search Status</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QComboBox" name="w_rendertype">
+       <property name="currentIndex">
+        <number>0</number>
+       </property>
+       <item>
+        <property name="text">
+         <string>All</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>Render (all)</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>Render (shot)</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>Render (still)</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>Houdini</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>Nuke</string>
+        </property>
+       </item>
+      </widget>
+     </item>
+    </layout>
    </item>
    <item>
     <widget class="QWidget" name="widget_2" native="true">
@@ -536,7 +580,7 @@ QPushButton::disabled {
          <bool>true</bool>
         </property>
         <property name="checked">
-         <bool>false</bool>
+         <bool>true</bool>
         </property>
        </widget>
       </item>
@@ -584,7 +628,7 @@ QPushButton::disabled {
        </widget>
       </item>
       <item>
-       <widget class="QPushButton" name="w_status_completed">
+       <widget class="QPushButton" name="w_status_complete">
         <property name="enabled">
          <bool>false</bool>
         </property>
@@ -640,6 +684,9 @@ QPushButton::disabled {
     <layout class="QHBoxLayout" name="horizontalLayout_3">
      <item>
       <widget class="QCheckBox" name="w_filter_by_date">
+       <property name="enabled">
+        <bool>false</bool>
+       </property>
        <property name="text">
         <string>Search Date</string>
        </property>
@@ -714,6 +761,13 @@ QPushButton::disabled {
    </item>
   </layout>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>ClearableLineEdit</class>
+   <extends>QLineEdit</extends>
+   <header>qshot.qt.widgets.lineEdit</header>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections>
   <connection>
@@ -749,7 +803,7 @@ QPushButton::disabled {
    </hints>
   </connection>
   <connection>
-   <sender>checkBox</sender>
+   <sender>w_filter_by_status</sender>
    <signal>clicked(bool)</signal>
    <receiver>widget_2</receiver>
    <slot>setEnabled(bool)</slot>
@@ -765,7 +819,7 @@ QPushButton::disabled {
    </hints>
   </connection>
   <connection>
-   <sender>checkBox</sender>
+   <sender>w_filter_by_status</sender>
    <signal>clicked(bool)</signal>
    <receiver>w_status_pending</receiver>
    <slot>setEnabled(bool)</slot>
@@ -781,7 +835,7 @@ QPushButton::disabled {
    </hints>
   </connection>
   <connection>
-   <sender>checkBox</sender>
+   <sender>w_filter_by_status</sender>
    <signal>clicked(bool)</signal>
    <receiver>w_status_failed</receiver>
    <slot>setEnabled(bool)</slot>
@@ -797,9 +851,9 @@ QPushButton::disabled {
    </hints>
   </connection>
   <connection>
-   <sender>checkBox</sender>
+   <sender>w_filter_by_status</sender>
    <signal>clicked(bool)</signal>
-   <receiver>w_status_completed</receiver>
+   <receiver>w_status_complete</receiver>
    <slot>setEnabled(bool)</slot>
    <hints>
     <hint type="sourcelabel">
@@ -813,7 +867,7 @@ QPushButton::disabled {
    </hints>
   </connection>
   <connection>
-   <sender>checkBox</sender>
+   <sender>w_filter_by_status</sender>
    <signal>clicked(bool)</signal>
    <receiver>w_status_running</receiver>
    <slot>setEnabled(bool)</slot>

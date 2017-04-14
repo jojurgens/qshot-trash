@@ -94,9 +94,11 @@ class Box_SeqList(sidebar.Box):
 		qth.makeAction(menu, 'All', lambda *x: self.load('step', 'all'))
 		menu.addSeparator()
 		for st in steps:
+			stepConfig = STEPS3.Shot.get(st.lower())
+			stepIcon = stepConfig.icon if stepConfig else None
 			qth.makeAction(menu, st,
 		                   lambda x, stp=st: self.load('step', stp.lower()),
-		                   STEPS3.Shot.get(st.lower()).icon)
+		                   stepIcon)
 		self.gui['button_step'].setMenu(menu)
 ##		self.gui['button_step'].setIcon(qicons2.qshot.sg_task.QIcon)
 

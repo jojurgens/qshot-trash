@@ -32,7 +32,7 @@ QUBE_STATUS = {
       8: 'waiting',
       9: 'unknown',
      10: 'warning',
-     11: 'badlogin',
+     325: 'badlogin',
      'running':   336,
      'blocked':   272,
      'complete':   16,
@@ -43,7 +43,7 @@ QUBE_STATUS = {
      'waiting':     8,
      'unknown':     9,
      'warning':    10,
-     'badlogin':   11,
+     'badlogin':   325,
 }
 
 

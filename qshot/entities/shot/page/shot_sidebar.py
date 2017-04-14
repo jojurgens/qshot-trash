@@ -72,7 +72,7 @@ class SideBar(sidebar.SideBar):
 			scratch.knerten_boxes(self, boxes) # easier merge to 3.0
 
 		if not self._stopMotion:
-			boxes.qube = ('qube', 'Qube')
+			boxes.qube = ('qube', 'Qube (beta)')
 
 		boxes.tasks = ('tasks', 'Tasks')
 
@@ -246,6 +246,11 @@ class SideBar(sidebar.SideBar):
 		# SOLAN MISC SHOT SEARCHES
 		if 'sm_misc' in self.boxes:
 			shot_data_conditions = self.boxes['sm_misc'].get_filters('SideBar.get_filters')
+			if shot_data_conditions:
+				filters['conditions']['conditions'].append(shot_data_conditions)
+
+		if 'qube' in self.boxes:
+			shot_data_conditions = self.boxes['qube'].get_filters('SideBar.get_filters')
 			if shot_data_conditions:
 				filters['conditions']['conditions'].append(shot_data_conditions)
 
@@ -554,7 +559,7 @@ class Box_SmShotData(Box_FilterRows):
 		if self._projectname=='elias':
 			entries =  [
 				['sm_puppet',      'Chars',       ['contains','not_contains'],     self.dconfig.PUPPETS2, True]]
-		if self._projectname=='knerten4':
+		elif self._projectname=='knerten4':
 			entries =  []
 		else:
 			#    code              label          operator                         values                 checkable
@@ -831,6 +836,8 @@ class Box_Qube(sidebar_box2.Box):
 
 	def __init__(self, parent, *args, **kwargs):
 		self._settings_name = parent.config_page['projectname']+'/Shot/Box_Qube'
+		self._projectname = parent.config_page['projectname']
+		self._previousFilters =  []
 		super(Box_Qube, self).__init__(parent, *args, **kwargs)
 
 	def build(self):
@@ -843,11 +850,70 @@ class Box_Qube(sidebar_box2.Box):
 		self.gui = ui.Ui_Form()
 		self.gui.setupUi(Frame)
 
+		# stupid infinite loop on  text search. Dealt with it later
+		self.gui.w_textsearch.hide()
+
+		for w in ('w_filter_by_status',
+		          'w_filter_by_date',
+		          'w_filter_by_date_select_period',
+		          'w_filter_by_date_what',
+		          'w_rendertype',
+		          'w_status_complete',
+		          'w_status_failed',
+		          'w_status_pending',
+		          'w_status_running',):
+			w = self.gui.__dict__[w]
+			if isinstance(w, QtGui.QComboBox):
+				w.currentIndexChanged.connect(lambda *x: self.onChanged())
+			else:
+				w.clicked.connect(lambda *x: self.onChanged())
+			self.gui.w_textsearch.enterKeyPressed.connect(lambda *x: self.onChanged())
+
+	def getGuiValues(self):
+		values = {}
+		for w in ('w_filter_by_status',
+		          'w_filter_by_date',
+		          'w_filter_by_date_select_period',
+		          'w_filter_by_date_what',
+		          'w_status_complete',
+		          'w_status_failed',
+		          'w_status_pending',
+		          'w_status_running',
+		          'w_rendertype',
+		          'w_textsearch',
+		          ):
+			widget = self.gui.__dict__[w]
+			values[w[2:]] = qth.getValue(widget)
+		return values
+
+	def onChanged(self, *x):
+		##values = self.getGuiValues()
+		##hasStatusFilters = any([values[x] for x in ['status_complete',
+		##                                            'status_failed',
+		##                                            'status_pending',
+		##                                            'status_running']])
+		##if values['textsearch'] or (values['filter_by_status'] and hasStatusFilters):
+		##	self.signal_box_changed_2015.emit('abcde')
+		filters = self.get_filters()
+		self._previousFilters =  []
+		if filters != self._previousFilters:
+			self.signal_box_changed_2015.emit('')
+			self._previousFilters = filters
+
 	def get_filters(self, caller='?'):
-		return None
+		values = self.getGuiValues()
+		values['projectname'] = self._projectname
+		hasStatusFilters = any([values[x] for x in ['status_complete',
+		                                            'status_failed',
+		                                            'status_pending',
+		                                            'status_running']])
+		if values['textsearch'] or (values['filter_by_status'] and hasStatusFilters):
+			return {'custom_search': True,
+				    'code': 'qube',
+				    'filters': values}
 
 	def has_filters(self):
-		return False
+		return self.get_filters('has_filters') is not None
 
 
 
