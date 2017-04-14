@@ -9,6 +9,17 @@ import qshot.sql.model as m
 from qshot.sql.helpers import print_query as _print_query
 from qshot import FilterError
 
+def do_custom_search(E, condition):
+	import qshot.programs.qube.resolve as qubresolve
+	reload(qubresolve)
+	shotnames = qubresolve.get_jobs(**condition['filters'])
+	if shotnames:
+		clause = E.code.in_(shotnames)
+		return clause
+	else:
+		# Found no matching shotnames - make a clause that will in fact return
+		# nothing - otherwise we'll end up fetching all shots in project
+		return E.code == 'DONT RETURN SHIT'
 
 def do_condition(E, condition):
 	"""
@@ -32,13 +43,17 @@ def do_condition(E, condition):
 			return None
 		for cond in condition['conditions']:
 			# recurse each entry
-			if (isinstance(cond, dict)\
-			   and cond['conditions'] == 'RELATIONAL CONDITION HACK')\
-			   or (isinstance(cond, list)\
-			       and cond[0] == 'SOLAN_QUCKLINK_HACK'):
-				# 9786976 -relational condition removed
-				continue
-			more_conditions.append(do_condition(E, cond))
+			if isinstance(cond, dict) and cond.get('custom_search'):
+				custom_search = do_custom_search(E, cond)
+				more_conditions.append(custom_search)
+			else:
+				if (isinstance(cond, dict)\
+				   and cond['conditions'] == 'RELATIONAL CONDITION HACK')\
+				   or (isinstance(cond, list)\
+					   and cond[0] == 'SOLAN_QUCKLINK_HACK'):
+					# 9786976 -relational condition removed
+					continue
+				more_conditions.append(do_condition(E, cond))
 
 		if more_conditions is None or more_conditions == []:
 			return None
