@@ -220,9 +220,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 
 	def _onNoteOpenClose(self, what, ids, caller):
-		self.GRID.inject_column('closed',
-		                        dict((x, what=='closed') for x in ids),
-		                        highlight=True)
+		self.GRID.injectColumn2017('closed',
+		                           dict((x, what=='closed') for x in ids),
+		                           'NotePage._onNoteOpenClose',
+		                           highlight=True)
 
 
 	def _build_note_panel(self):

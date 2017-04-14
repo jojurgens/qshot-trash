@@ -286,7 +286,8 @@ class GridLoader(object):
 					          time_load=True)
 
 				# inject tasks
-				self.parent.inject_column('tasks', tasks['tasks_by_entity'])
+				self.parent.injectColumn2017('tasks', tasks['tasks_by_entity'],
+				                             caller = 'GridLoader._loadProgressively')
 				self.DADDY.CONTROLLER.refreshGrouping()
 				self.repaint()
 
@@ -364,9 +365,9 @@ class GridLoader(object):
 			for shot_id, v in versions.items():
 				if v and v['_thumbnail']:
 					thumbnails[shot_id] = v['_thumbnail']
-			parent.inject_column('_thumbnail', thumbnails)
 
-##			##parent.inject_column('version_latest', versions)
+			parent.injectColumn2017('_thumbnail', thumbnails,
+			                        'GridLoader._loadProgressively__versions>thumbnail')
 ##			if _PRINT_TIMING:
 ##				TITS.prnt('bgLoad versions inject 1', self.pageType,
 ##				          'inject %i versions'  % len(versions), time_build=True)
@@ -400,7 +401,10 @@ class GridLoader(object):
 	def injectAssets_callback(self, data):
 		self._loadlog('')
 		#data = dict((k, {'assets': v}) fgor k,v in data
-		self.parent.inject_column('assets', data)
+		self.parent.injectColumn2017('assets', data,
+		                             'GridLoader.injectAssets_callback')
+		self.parent.injectColumn2017_REFACTOR('assets', data,
+		                                      'GridLoader.injectAssets_callback')
 
 		locations = {}
 		puppets = dict((x,{}) for x in CONFIG.SOLAN3_PUPPET_COUNT)
@@ -418,9 +422,11 @@ class GridLoader(object):
 
 		if self.projectname.startswith('solan'):
 			for sn, values in puppets.items():
-				self.parent.inject_column(sn, values)
+				self.parent.injectColumn2017(sn, values,
+				                             'GridLoader.injectAssets_callback')
 
-		self.parent.inject_column('set', locations)
+		self.parent.injectColumn2017('set', locations,
+		                             'GridLoader.injectAssets_callback')
 		self.parent.CONTROLLER.refreshGrouping()
 		self.parent.CONTROLLER.signal_delayedLoad.emit('assets', data)
 
@@ -429,7 +435,8 @@ class GridLoader(object):
 		self._loadlog('')
 		for col, values in data.items():
 			if col in self.parent.CONTROLLER.COLUMNS.getColumnNames():
-				self.parent.inject_column(col, data[col])
+				self.parent.injectColumn2017(col, data[col],
+				                             'GridLoader._injectShotCount_callback')
 		# eh...
 		self.parent.CONTROLLER.refreshGrouping()
 		self.parent.CONTROLLER.signal_delayedLoad.emit('shot_count', data)

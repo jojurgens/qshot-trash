@@ -322,7 +322,7 @@ class GridInject(object):
 			self.model().layoutChanged.emit()
 
 
-	def inject_column(self, key, new_data):#, load_id=None, highlight=False):
+	def injectColumn2017(self, key, new_data, caller, highlight=NotImplemented):#, load_id=None, highlight=False):
 		"""
 		Applies updated data on cells in one specific column, for example
 		task or version columns in shotlist.
@@ -332,14 +332,41 @@ class GridInject(object):
 		For example: ``key = 'shot_count';  data = {5087: 4, 5089: 0, 5106: 10}``
 
 		key = 'version_latest'
-		data = {25773L: <VersionEntity q001.0_s001.0_comp_v002 (odd/46021)>,
-                25774L: <VersionEntity q001.0_s002.0_comp_v002 (odd/46024)>,
-				25776L: <VersionEntity q001.0_s004.0_comp_v003 (odd/46279)>,
-				25905L: <VersionEntity q001.0_s001.5_comp_v001 (odd/45953)>,
-				26293L: <VersionEntity q001.0_s005.0_comp_v001 (odd/47069)>}
+		data = {25773: <VersionEntity q001.0_s001.0_comp_v002 (odd/46021)>,
+                25774: <VersionEntity q001.0_s002.0_comp_v002 (odd/46024)>,
+				25776: <VersionEntity q001.0_s004.0_comp_v003 (odd/46279)>,
+				25905: <VersionEntity q001.0_s001.5_comp_v001 (odd/45953)>,
+				26293: <VersionEntity q001.0_s005.0_comp_v001 (odd/47069)>}
+
+		key = 'assets'
+		data = {28277: [{'code': 'Ludvig', 'entity_type': 'Asset', 'hello': 'w30ejke309', 'id': 6557L, 'shortname': 'L','type': 'Char'},
+		                 {'code': 'House Ext.', 'entity_type': 'Asset', ...
+
+		key = 'Lu'
+		data = {28272: False, 28277: False}
 		"""
-		##import entity_page_SCRATCH as scratch; reload(scratch)
-		##scratch.inject_column(self, key, data, load_id=None, highlight=False)
+		# Debug: make it possible to set breakpoint on all types of calls to this method
+		if caller == 'GridInject.injectRows':
+			cwd0oieuidiejcf
+		if caller == 'GridLoader._loadProgressively':
+			caller
+		elif caller == 'GridLoader._loadProgressively__versions>thumbnail':
+			caller
+		elif caller == 'GridLoader.injectAssets_callback':
+			caller
+		elif caller == 'NotePage._onNoteOpenClose':
+			caller
+		elif caller == 'ChangePathsAction.apply':
+			caller
+		elif caller == 'titseditor.clear':
+			caller
+		elif caller == 'showScheduleWindow.shotUpdated':
+			caller
+		else:
+			raise qshot.FUCK_THIS_SHIT('injectColumn2017')
+
+		DATA = {}
+
 		loaded_rows = dict((x['id'],x) for x in self.ENTITY_LIST2)
 
 		for row in self.CONTROLLER.DATA.rows:
@@ -433,4 +460,4 @@ class GridInject(object):
 				update_columns[k][row['id']] = v
 
 		for k, values in update_columns.items():
-			self.inject_column(k, values, ignore_errors=True)
+			self.injectColumn2017(k, values, 'GridInject.injectRows')
