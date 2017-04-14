@@ -10,7 +10,7 @@ import qshot.api.db as db
 ##NOTE_SESSION = session.init(event_logging=False)
 ##print 'INIT NOTE SESSION:', round(time.time()-tm, 4)
 
-from qshot.loggers import get_logname, register_logger
+from qshot.loggers import get_logname, register_logger, print_calls
 _logger = register_logger(get_logname(__file__))
 LOG = _logger.debug
 
@@ -270,7 +270,7 @@ def get_user_note_count(mark_as_read=False):
 
 	query = "SELECT id, _read_notes, code FROM User WHERE shortname='%s'" % user._USERNAME
 	user_record = db.execute(query,
-		                      print_query=CONFIG2.print_calls['startup'],
+		                      print_query=print_calls['startup'],
 		                      caller='get_user_note_count',
 		                      scoped_session=True)
 	if not user_record: # OmniPaln set user bug

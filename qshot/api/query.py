@@ -7,7 +7,7 @@ from copy import deepcopy
 
 import qshot
 from qshot import ArgumentError
-from qshot.loggers import register_logger, get_logname
+from qshot.loggers import register_logger, get_logname, print_calls
 _LOGNAME = get_logname(__file__)
 __debug = register_logger(_LOGNAME).debug
 
@@ -50,7 +50,7 @@ class QuerySet(object):
 
 	             caller = None,
 	             query_name = '',
-	             print_query = CONFIG2.print_calls['sql.find.find_shots - query'],
+	             print_query = print_calls['sql.find.find_shots - query'],
 	             secret_argument = None,
 
 	             query_magic = None,

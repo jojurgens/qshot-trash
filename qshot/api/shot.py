@@ -7,7 +7,6 @@ __all__ = ['apply_audio', 'create', 'get_next_shotnumber', 'linked_master_versio
 import time
 import qshot
 import qshot.config as CONFIG
-import qshot.configg.gui as CONFIG2
 import qshot.sql.model as m
 from sqlalchemy.sql.expression import _BinaryExpression
 import qshot.sql.helpers as sqh

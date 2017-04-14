@@ -6,11 +6,11 @@ import qshot.sql.model as m
 from qshot.sql.model import _or, _not, _and
 import qshot.api as api
 import qshot.configg.gui as CONFIG2
-_PRINT_QUERY_TIMING = CONFIG2.print_calls['startup']
 
 import qshot.loggers
 _LOGNAME = 'qshot.entities.project.find'
 _CRITICAL = qshot.loggers.register_logger(_LOGNAME).critical
+_PRINT_QUERY_TIMING = qshot.loggers.print_calls['startup']
 
 def find(filters, extract=True, return_query=False, count_links=True, caller='', query_name=''):
 	_CRITICAL(unicode(filters))

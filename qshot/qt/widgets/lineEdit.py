@@ -60,6 +60,8 @@ class ClearableLineEdit(QtGui.QLineEdit):
 		super(ClearableLineEdit, self).setText(text)
 
 	def _emit_textEditDone(self):
+		# We may be thrown into a loop here if user hits Enter,
+		# something happens and the widget loses focus
 		if self._textWhenFocused != self.text():
 			self.textEditDone.emit(self.text())
 		self._textWhenFocused = self.text()

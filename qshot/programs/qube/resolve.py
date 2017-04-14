@@ -2,6 +2,7 @@ import warnings
 import qshot
 #from qshot.api._base import resolve
 from fnmatch import fnmatch
+import qshot.programs.qube.qube_db as qdb
 
 def _handle_error(message, error_level='strict'):
 	if error_level=='interactive':
@@ -116,6 +117,107 @@ def _test_entities_from_jobname():
 		assert result_shotname == shot
 		assert result_step == step
 		assert result_rtype == result_rtype
+
+def get_jobs(projectname = '',
+             rendertype = '',
+             textsearch = '',
+             filter_by_date = False,
+             filter_by_date_select_period = False,
+             filter_by_date_what = False,
+             filter_by_status = False,
+             status_complete = False,
+             status_failed = False,
+             status_pending = False,
+             status_running = False):
+	reload(qdb)
+	rendertype = rendertype.lower()
+
+	statuses = []
+	if filter_by_status:
+		if status_pending:
+			statuses.extend([qdb.QUBE_STATUS['blocked'],
+			                 qdb.QUBE_STATUS['pending']])
+		if status_running:
+			statuses.append(qdb.QUBE_STATUS['running'])
+		if status_failed:
+			statuses.append(qdb.QUBE_STATUS['failed'])
+		if status_complete:
+			statuses.append(qdb.QUBE_STATUS['complete'])
+
+	# SELECT `name` FROM job  WHERE (`name` LIKE 'knerten4:%' OR `name` LIKE '%] knerten4:%')
+	# AND `status` = 32 AND `name` LIKE '%(redshift%'
+
+	querystr = ("SELECT `id`,`name`,`status` FROM job "
+	            " WHERE (`name` LIKE '{0}:%' OR `name` LIKE '%] {0}:%')")
+
+	# textsearch not implemented
+	if textsearch:
+		querystr += " AND `name` LIKE '%{0}%'".format(textsearch.replace('%','*'))
+
+	if len(statuses)>1:
+		querystr += " AND `status` IN ({1})"
+	elif statuses:
+		querystr += " AND `status` = {1}"
+
+	if 'arnold' in rendertype:
+		querystr += " AND `name` LIKE '%(arnold%'"
+	elif 'redshift' in rendertype:
+		querystr += " AND `name` LIKE '%(redshift%'"
+	elif 'houdini' in rendertype:
+		querystr += " AND `name` LIKE '%: Houdini%'"
+	elif 'nuke' in rendertype or 'comp' in rendertype:
+		querystr += " AND `name` LIKE '%(nuke%'"
+	querystr += " AND `name` NOT LIKE '%(qshot%'"
+	querystr += " AND `name` NOT LIKE '%(rvio%'"
+
+	querystr = querystr.format(projectname, ','.join(map(str, statuses)))
+	print querystr
+	jobs = qdb.execute_query(querystr)
+	resolved = []
+	ignore = []
+	for job in jobs:
+		#print '{id}/{status}: {name}'.format(**job)
+		job_projectname, job_shotname, job_step, job_rendertype = entities_from_jobname(job['name'], error_level='warn')
+		#print projectname, shotname, step, rtype
+		#print
+		# all
+		# render (all)
+		# render (shot)
+		# render (still)
+		# houdini
+		# nuke
+		# rvio
+		if job_projectname == projectname:
+			if rendertype == 'all':
+				resolved.append([job['id'], job['name'], job_shotname])
+			elif rendertype == 'render (all)' \
+			     and job_rendertype in ('arnold', 'redshift', 'arnold_still', 'redshift_still'):
+				resolved.append([job['id'], job['name'], job_shotname])
+			elif rendertype == 'render (shot)' \
+			     and job_rendertype in ('arnold', 'redshift'):
+				resolved.append([job['id'], job['name'], job_shotname])
+			elif rendertype == 'render (still)'\
+			     and job_rendertype in ('arnold_still', 'redshift_still'):
+				resolved.append([job['id'], job['name'], job_shotname])
+			elif rendertype == 'houdini' and job_rendertype == 'houdini':
+				resolved.append([job['id'], job['name'], job_shotname])
+			elif rendertype == 'nuke' and job_rendertype == 'houdini':
+				resolved.append([job['id'], job['name'], job_shotname])
+			else:
+				ignore.append([job['id'], job['name'], job_shotname])
+
+
+	print 'RESOLVED:'
+	resolved = sorted(resolved, key=lambda x: x[2])
+	for x in resolved:
+		print 'ok - {0}/{2}: {1}'.format(*x)
+
+	print 'IGNORE:'
+	ignore = sorted(ignore, key=lambda x: x[2])
+	for x in ignore:
+		print 'ignore {0}/{2}: {1}'.format(*x)
+	return [x[2] for x in resolved]
+
 
 
 if __name__=='__main__':

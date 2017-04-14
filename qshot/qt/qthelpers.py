@@ -189,10 +189,12 @@ def getValue(widget, combo2=False):#, setGetHack=False):
 	if isinstance(widget, QtGui.QLineEdit):
 		return unicode(widget.text())
 
-	elif isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox)):
+	elif isinstance(widget, (QtGui.QSpinBox,
+	                         QtGui.QDoubleSpinBox)):
 		return widget.value()
 
-	elif isinstance(widget, (QtGui.QPlainTextEdit, QtGui.QTextEdit)):
+	elif isinstance(widget, (QtGui.QPlainTextEdit,
+	                         QtGui.QTextEdit)):
 		return unicode(widget.toPlainText())
 
 	elif isinstance(widget, QtGui.QTextBrowser):
@@ -215,8 +217,13 @@ def getValue(widget, combo2=False):#, setGetHack=False):
 		if widget.lineEdit() is None:
 			print 'qthelpers.getValue(): combo has no lineEdit; currentText wont work'
 		return widget.currentText()
-	elif isinstance(widget, (QtGui.QRadioButton, QtGui.QCheckBox)):
+
+
+	elif isinstance(widget, (QtGui.QRadioButton,
+	                         QtGui.QCheckBox,
+	                         QtGui.QPushButton)):
 		return widget.isChecked()
+
 	elif widget.__class__.__name__ == 'PathWidget': # qshot widgets
 		return widget.text()
 	elif hasattr(widget, 'getValue'):

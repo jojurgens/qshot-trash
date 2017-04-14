@@ -74,6 +74,13 @@ annoying_logging = {
     'Version.cell': DEFAULT,
     'qt.widgets.CheckBoxCombo': False
 }
+print_calls = {
+    'startup': False,
+    'api.query/args': False,
+    'sql.find.find_shots - query': False
+}
+
+
 
 def nada(*x):
 	pass

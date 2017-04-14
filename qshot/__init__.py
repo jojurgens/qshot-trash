@@ -128,6 +128,7 @@ __qscripts_version__ = 'release'
 if 'qshot-dev' in __file__.lower():
 	__qscripts_version__ = 'dev'
 
+
 #-------------------------------------------------------------------------------
 def __SCRIPT_PATHS(): pass
 
@@ -141,6 +142,33 @@ if not _os.path.exists(PYTHON):
 # The table and properties will be renamed eventually
 ASSETFILE = 'Assetfile'
 GALLERY_FILES = 'files'
+
+# ==============================================================================
+def __COLORS(): pass
+
+# colors
+_BASE = 55     # list background, tab stripe, button borders
+_WINDOW = 65   # general background color
+_TEXT = 220
+_BUTTON = 80
+
+if EXECUTABLE=='rv':
+	_BASE = 45
+	_WINDOW = 50
+
+# used by grid, not by gui
+COLORS = {
+    '_base':      _BASE,
+    '_window':    _WINDOW,
+    '_text':      _TEXT,
+    '_button':    _TEXT,
+    'base_rgb':   (_BASE,_BASE,_BASE),
+    'window_rgb': (_WINDOW,_WINDOW,_WINDOW),
+    'button_rgb': (_BUTTON,_BUTTON,_BUTTON), # button, scrollbar, header
+    'text_rgb':   (_TEXT,_TEXT,_TEXT),
+    'rowDarkNot_rgb':  (65,65,65),
+    'rowLightNot_rgb': (57,57,57),
+}
 
 # ==============================================================================
 def __EXCEPTIONS(): pass
@@ -600,7 +628,7 @@ class _Constants:
 constants = _Constants()
 
 if __name__=='__main__':
-	print round(_time.time()-_tm, 3)
+	import qshot
 	#print get_environment()['text']
 	#find('Asset', projectname='knutsen', code='amanda')
 del(_tm,_time, _os)

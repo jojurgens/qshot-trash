@@ -70,19 +70,17 @@ look = sdict(**{
         # Base: Used mostly as the background color for text
         # entry widgets,but can also be used for other painting - such as the
         # background of combobox drop down lists and toolbar handles.
-        # shotgun: 'base': [33,33,35] if DARKEST else _COLORS['base'],
-        'base': _COLORS['base'],
+        'base': qshot.COLORS['base_rgb'], # 373737
 
-        'window': _COLORS['window'],
+        'window': qshot.COLORS['window_rgb'],
 
         # Button: The general button background color. This background can be
         # different from Window as some styles require a different background
         # color for buttons.
         # eg
-        'button': 80,
+        'button': qshot.COLORS['button_rgb'],
 
-        'text':         _COLORS['text'],
-        'textNegative': [220,20][_COLORS['text']>150],
+        'text':  qshot.COLORS['text_rgb'],
 
 		# WindowText
 		# Text color on labels,tab titles,pulldown/scrollbar arrows
@@ -321,7 +319,7 @@ def default_stylesheet(darkstyle=DARKSTYLE, reload_css=False):
 		                       .replace('[SCROLLBAR_HANDLE]', css_color(c.button))\
 		                       .replace('[WINDOW]',           window)\
 				               .replace('[QHEADER_BGCOLOR]',  css_color(c.button))\
-		                       .replace('[QHEADER_SECTION_HOVER]',   css_color(c.button-10))\
+		                       .replace('[QHEADER_SECTION_HOVER]',   css_color(c.button[0]-10))\
 				               .replace('[QHEADER_COLOR]',    css_color(c.button))\
 				               .replace('[QHEADER_TEXTCOLOR]',css_color(c.text))\
 		                       .replace('[DARK_TAB_LINE]',   dark_tab_line)\

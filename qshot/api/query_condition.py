@@ -81,27 +81,31 @@ def do_condition(E, condition):
 		more_conditions = []
 		for cond in condition['conditions']:
 			# Recurse each entry, but skip hack conditions
-			if (isinstance(cond, dict) and cond['conditions'] == 'RELATIONAL CONDITION HACK'):
-				cond
-# deprecated
-##			elif isinstance(cond, list) and cond[0] == 'SOLAN_QUCKLINK_HACK':
-##				cond
-			elif isinstance(cond, list) and '>#>' in cond[0]: # join2
-				# 9786976 -relational condition removed
-				# Cheap hacks galore
-				cond
+			if isinstance(cond, dict) and cond.get('custom_search'):
+				custom_search = do_custom_search(E, cond)
+				more_conditions.append(custom_search)
 			else:
-				condition.setdefault('refactor', [])
-
-				# No filthy hacks - go on
-				if isinstance(cond, list):
-					condition['refactor'].append(SingleCondition(cond))
-					append_condition = do_single_clause(E, condition['refactor'][-1])
+				if (isinstance(cond, dict) and cond['conditions'] == 'RELATIONAL CONDITION HACK'):
+					cond
+	# deprecated
+	##			elif isinstance(cond, list) and cond[0] == 'SOLAN_QUCKLINK_HACK':
+	##				cond
+				elif isinstance(cond, list) and '>#>' in cond[0]: # join2
+					# 9786976 -relational condition removed
+					# Cheap hacks galore
+					cond
 				else:
-					append_condition = do_condition(E, cond)
+					condition.setdefault('refactor', [])
 
-				if append_condition is not None:
-					more_conditions.append(append_condition)
+					# No filthy hacks - go on
+					if isinstance(cond, list):
+						condition['refactor'].append(SingleCondition(cond))
+						append_condition = do_single_clause(E, condition['refactor'][-1])
+					else:
+						append_condition = do_condition(E, cond)
+
+					if append_condition is not None:
+						more_conditions.append(append_condition)
 
 		if any([x is None for x in more_conditions]):
 			raise qshot.QueryError('predicate is None')

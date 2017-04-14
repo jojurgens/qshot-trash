@@ -11,7 +11,7 @@ class Ui_Form(object):
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
 
-		Form.resize(215, 131)
+		Form.resize(192, 162)
 		Form.setMaximumSize(QtCore.QSize(1220, 16777215))
 		palette = QtGui.QPalette()
 		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
@@ -150,13 +150,31 @@ class Ui_Form(object):
 		brush.setStyle(QtCore.Qt.SolidPattern)
 		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.ToolTipText, brush)
 		Form.setPalette(palette)
-		self.verticalLayout_5 = QtGui.QVBoxLayout(Form)
-		self.verticalLayout_5.setObjectName(_fromUtf8("verticalLayout_5"))
+		self.verticalLayout = QtGui.QVBoxLayout(Form)
+		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
-		self.checkBox = QtGui.QCheckBox(Form)
-		self.checkBox.setObjectName(_fromUtf8("checkBox"))
+		self.w_textsearch = ClearableLineEdit(Form)
+		self.w_textsearch.setObjectName(_fromUtf8("w_textsearch"))
 
-		self.verticalLayout_5.addWidget(self.checkBox)
+		self.verticalLayout.addWidget(self.w_textsearch)
+		self.horizontalLayout_2 = QtGui.QHBoxLayout()
+		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
+
+		self.w_filter_by_status = QtGui.QCheckBox(Form)
+		self.w_filter_by_status.setObjectName(_fromUtf8("w_filter_by_status"))
+
+		self.horizontalLayout_2.addWidget(self.w_filter_by_status)
+		self.w_rendertype = QtGui.QComboBox(Form)
+		self.w_rendertype.setObjectName(_fromUtf8("w_rendertype"))
+
+		self.w_rendertype.addItem(_fromUtf8(""))
+		self.w_rendertype.addItem(_fromUtf8(""))
+		self.w_rendertype.addItem(_fromUtf8(""))
+		self.w_rendertype.addItem(_fromUtf8(""))
+		self.w_rendertype.addItem(_fromUtf8(""))
+		self.w_rendertype.addItem(_fromUtf8(""))
+		self.horizontalLayout_2.addWidget(self.w_rendertype)
+		self.verticalLayout.addLayout(self.horizontalLayout_2)
 		self.widget_2 = QtGui.QWidget(Form)
 		self.widget_2.setEnabled(True)
 		self.widget_2.setObjectName(_fromUtf8("widget_2"))
@@ -220,7 +238,7 @@ class Ui_Form(object):
 		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/ball/green.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status_running.setIcon(icon1)
 		self.w_status_running.setCheckable(True)
-		self.w_status_running.setChecked(False)
+		self.w_status_running.setChecked(True)
 		self.w_status_running.setObjectName(_fromUtf8("w_status_running"))
 
 		self.horizontalLayout.addWidget(self.w_status_running)
@@ -253,10 +271,10 @@ class Ui_Form(object):
 		self.w_status_failed.setObjectName(_fromUtf8("w_status_failed"))
 
 		self.horizontalLayout.addWidget(self.w_status_failed)
-		self.w_status_completed = QtGui.QPushButton(self.widget_2)
-		self.w_status_completed.setEnabled(False)
-		self.w_status_completed.setMinimumSize(QtCore.QSize(0, 27))
-		self.w_status_completed.setStyleSheet(_fromUtf8("QPushButton {\n"
+		self.w_status_complete = QtGui.QPushButton(self.widget_2)
+		self.w_status_complete.setEnabled(False)
+		self.w_status_complete.setMinimumSize(QtCore.QSize(0, 27))
+		self.w_status_complete.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 7px;\n"
 "    background: rgb(80,80,80);\n"
 "    border: 1px solid  rgb(54,54,54);\n"
@@ -274,25 +292,26 @@ class Ui_Form(object):
 "QPushButton::disabled {\n"
 "    background:  rgb(70,70,70);\n"
 " }"))
-		self.w_status_completed.setText(_fromUtf8(""))
+		self.w_status_complete.setText(_fromUtf8(""))
 		icon3 = QtGui.QIcon()
 		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/ball/blue.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.w_status_completed.setIcon(icon3)
-		self.w_status_completed.setCheckable(True)
-		self.w_status_completed.setObjectName(_fromUtf8("w_status_completed"))
+		self.w_status_complete.setIcon(icon3)
+		self.w_status_complete.setCheckable(True)
+		self.w_status_complete.setObjectName(_fromUtf8("w_status_complete"))
 
-		self.horizontalLayout.addWidget(self.w_status_completed)
-		self.verticalLayout_5.addWidget(self.widget_2)
+		self.horizontalLayout.addWidget(self.w_status_complete)
+		self.verticalLayout.addWidget(self.widget_2)
 		self.line = QtGui.QFrame(Form)
 		self.line.setFrameShape(QtGui.QFrame.HLine)
 		self.line.setFrameShadow(QtGui.QFrame.Sunken)
 		self.line.setObjectName(_fromUtf8("line"))
 
-		self.verticalLayout_5.addWidget(self.line)
+		self.verticalLayout.addWidget(self.line)
 		self.horizontalLayout_3 = QtGui.QHBoxLayout()
 		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
 
 		self.w_filter_by_date = QtGui.QCheckBox(Form)
+		self.w_filter_by_date.setEnabled(False)
 		self.w_filter_by_date.setChecked(False)
 		self.w_filter_by_date.setObjectName(_fromUtf8("w_filter_by_date"))
 
@@ -306,7 +325,7 @@ class Ui_Form(object):
 		self.w_filter_by_date_what.addItem(_fromUtf8(""))
 		self.w_filter_by_date_what.addItem(_fromUtf8(""))
 		self.horizontalLayout_3.addWidget(self.w_filter_by_date_what)
-		self.verticalLayout_5.addLayout(self.horizontalLayout_3)
+		self.verticalLayout.addLayout(self.horizontalLayout_3)
 		self.w_filter_by_date_select_period = QtGui.QComboBox(Form)
 		self.w_filter_by_date_select_period.setEnabled(False)
 		self.w_filter_by_date_select_period.setObjectName(_fromUtf8("w_filter_by_date_select_period"))
@@ -316,22 +335,29 @@ class Ui_Form(object):
 		self.w_filter_by_date_select_period.addItem(_fromUtf8(""))
 		self.w_filter_by_date_select_period.addItem(_fromUtf8(""))
 		self.w_filter_by_date_select_period.addItem(_fromUtf8(""))
-		self.verticalLayout_5.addWidget(self.w_filter_by_date_select_period)
+		self.verticalLayout.addWidget(self.w_filter_by_date_select_period)
 
 		self.retranslateUi(Form)
+		self.w_rendertype.setCurrentIndex(0)
 		self.w_filter_by_date_what.setCurrentIndex(2)
 		QtCore.QObject.connect(self.w_filter_by_date, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_filter_by_date_what.setEnabled)
 		QtCore.QObject.connect(self.w_filter_by_date, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_filter_by_date_select_period.setEnabled)
-		QtCore.QObject.connect(self.checkBox, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.widget_2.setEnabled)
-		QtCore.QObject.connect(self.checkBox, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_status_pending.setEnabled)
-		QtCore.QObject.connect(self.checkBox, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_status_failed.setEnabled)
-		QtCore.QObject.connect(self.checkBox, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_status_completed.setEnabled)
-		QtCore.QObject.connect(self.checkBox, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_status_running.setEnabled)
+		QtCore.QObject.connect(self.w_filter_by_status, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.widget_2.setEnabled)
+		QtCore.QObject.connect(self.w_filter_by_status, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_status_pending.setEnabled)
+		QtCore.QObject.connect(self.w_filter_by_status, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_status_failed.setEnabled)
+		QtCore.QObject.connect(self.w_filter_by_status, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_status_complete.setEnabled)
+		QtCore.QObject.connect(self.w_filter_by_status, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_status_running.setEnabled)
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(_translate("Form", "Form", None))
-		self.checkBox.setText(_translate("Form", "Search Status", None))
+		self.w_filter_by_status.setText(_translate("Form", "Search Status", None))
+		self.w_rendertype.setItemText(0, _translate("Form", "All", None))
+		self.w_rendertype.setItemText(1, _translate("Form", "Render (all)", None))
+		self.w_rendertype.setItemText(2, _translate("Form", "Render (shot)", None))
+		self.w_rendertype.setItemText(3, _translate("Form", "Render (still)", None))
+		self.w_rendertype.setItemText(4, _translate("Form", "Houdini", None))
+		self.w_rendertype.setItemText(5, _translate("Form", "Nuke", None))
 		self.w_filter_by_date.setText(_translate("Form", "Search Date", None))
 		self.w_filter_by_date_what.setItemText(0, _translate("Form", "Submitted", None))
 		self.w_filter_by_date_what.setItemText(1, _translate("Form", "Started", None))
@@ -343,6 +369,7 @@ class Ui_Form(object):
 		self.w_filter_by_date_select_period.setItemText(3, _translate("Form", "Last 7 Days", None))
 		self.w_filter_by_date_select_period.setItemText(4, _translate("Form", "Custom", None))
 
+from qshot.qt.widgets.lineEdit import ClearableLineEdit
 
 if __name__ == "__main__":
 	import sys
