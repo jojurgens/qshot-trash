@@ -4,7 +4,6 @@ __all__ = ['TABLE', 'add_master_version_to_shot', 'create', 'find',
 import time
 import qshot
 import qshot.config as CONFIG
-import qshot.configg.gui as CONFIG2
 import qshot.api._base as base
 import qshot.sql.model as m
 from sqlalchemy.sql.expression import _BinaryExpression

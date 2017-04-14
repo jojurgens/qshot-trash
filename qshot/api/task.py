@@ -18,9 +18,9 @@ ENTITY_TYPE = 'Task'
 TABLE = m.Task
 SET_TASK_DURATION = False
 
-from qshot.loggers import register_logger, get_logname
-__debug = register_logger(get_logname(__file__)).debug
-__critical = register_logger(get_logname(__file__)).critical
+import qshot.loggers as _logg
+__debug = _logg.register_logger(_logg.get_logname(__file__)).debug
+__critical = _logg.register_logger(_logg.get_logname(__file__)).critical
 
 
 def find(*args, **kwargs):
@@ -588,7 +588,7 @@ def get_users_per_step(entity_type='', projectname='', step='', count=True,
 	query = '\n'.join(query)
 	result = sqh.execute(query,
 		                 print_timing = print_timing,
-		                 print_query = CONFIG2.print_calls['startup'],
+		                 print_query = _logg.print_calls['startup'],
 		                 caller = '\napi.task.task.find.CachedQueries')
 	for r in result:
 		r['entity_type'] = entity_type
