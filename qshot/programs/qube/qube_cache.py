@@ -218,22 +218,85 @@ def check_deleted():
 		if not qbjob:
 			statement = 'UPDATE renderjob SET deleted=1 WHERE id=%i' % job['id']
 			print ('{statement} /* {time} - {num} of {count} */ '
-			     .format(time=round(time.time()-tm, 3),
-			             statement = statement,
-			             num = i+1,
-			             count = len(jobs)))
+				   .format(time=round(time.time()-tm, 3),
+						   statement = statement,
+						   num = i+1,
+						   count = len(jobs)))
 			sqh.execute(statement)
 			continue
 		if i % 100 == 0:
 			print ('/*{time} - id: {id} ({num} of {count}) */ '
-			     .format(time=round(time.time()-tm, 3),
-			             id = job['id'],
-			             num = i+1,
-			             count = len(jobs)))
+				   .format(time=round(time.time()-tm, 3),
+						   id = job['id'],
+						   num = i+1,
+						   count = len(jobs)))
 
 		SESSION.commit()
 	print 'Done'
-# check_deleted()
+
+def set_dates():
+	"""Set deleted=1 on cache records that can no longer be found by Qube's api"""
+	def convertTimestampToDatetime(job, data):
+		"""Adapted from function in C:\qvisten_pipeline\python\qube_api\qb\gui\jobList.py"""
+		if data.count('.'):
+			data = data.split('.')[1]
+		if job[data] == 946702800:  # '0' converted from qube epoch to standard time epoch
+			return 'NULL'
+		else:
+			return "'%s'" % datetime.datetime.fromtimestamp(job[data])
+	#---------------------------------------------------------------------------
+	tm = time.time()
+	jobs = sqh.execute(("SELECT * FROM renderjob WHERE deleted=0"
+	                    " AND timecomplete IS NULL ORDER BY id"))
+	date_columns = ('timesubmit','timestart','timecomplete')
+	for i,j in enumerate(jobs):
+		#print '-'*100
+		qbjob = qb.jobinfo(id=j['id'])
+		if qbjob:
+			dates = {}
+			changes = []
+			#print '\n/*%i - %s*/' % (j['id'],j['name'])
+			for k in ('timesubmit', 'timestart', 'timecomplete'):
+				#print '   qube:', k.ljust(21,'.'), convertTimestampToDatetime(qbjob, k)
+				qbdate = convertTimestampToDatetime(qbjob[0], k.replace('tm_',''))
+				changes.append("%s = %s" % (k, qbdate))
+			statement = 'UPDATE renderjob SET %s WHERE id=%i' % (', '.join(changes), j['id'])
+			print ("\n/*{time} - {num} of {count} - {job[id]}: '{job[name]}' */\n{statement};"
+			       .format(time=round(time.time()-tm, 3),
+			               statement = statement,
+			               job = j,
+			               num = i+1,
+			               count = len(jobs)))
+		else:
+			statement = 'UPDATE renderjob SET deleted=1 WHERE id=%i' % j['id']
+		#print statement
+		sqh.execute(statement)
+		if i%100 == 0:
+			SESSION.commit()
+
+	SESSION.commit()
+
+	print 'Updated %i jobs in %s seconds' % (len(jobs), round(time.time()-tm, 3))
+
+	#if not qbjob:
+	#	statement = 'UPDATE renderjob SET deleted=1 WHERE id=%i' % job['id']
+	#	print ('{statement} /* {time} - {num} of {count} */ '
+	#	     .format(time=round(time.time()-tm, 3),
+	#	             statement = statement,
+	#	             num = i+1,
+	#	             count = len(jobs)))
+	#	sqh.execute(statement)
+	#	continue
+	#if i % 100 == 0:
+	#	print ('/*{time} - id: {id} ({num} of {count}) */ '
+	#	     .format(time=round(time.time()-tm, 3),
+	#	             id = job['id'],
+	#	             num = i+1,
+	#	             count = len(jobs)))
+	#
+	#SESSION.commit()
+	print 'Done'
+set_dates()
 ##	qbjob = qbjob[0]
 ##	dates = dict((k, pfx_convertTimestampToDatetime(qbjob,k)) for k in date_columns)
 ##
@@ -243,27 +306,20 @@ def check_deleted():
 
 
 
-##if __name__=='__main__':
-##	if len(sys.argv)>1:
-##		if sys.argv[1]=='active':
-##			update_active_jobs()
-##		else:
-##			main(ids=sys.argv[1:])
-##	else:
-##		while 1:
-##			main()
-##			time.sleep(60)
-##
+if __name__=='__main__':
+	if len(sys.argv)>1:
+		if sys.argv[1]=='active':
+			update_active_jobs()
+		else:
+			main(ids=sys.argv[1:])
+	else:
+		while 1:
+			main()
+			time.sleep(60)
+
 
 ##
-##def convertTimestampToDatetimeFUCKETI(job, data):
-##	'''convert timestamp to date/time format'''
-##	if data.count('.'):
-##		data = data.split('.')[1]
-##	if job[data] == 946702800:  # '0' converted from qube epoch to standard time epoch
-##		return datetime.datetime.fromtimestamp(0)
-##	else:
-##		return datetime.datetime.fromtimestamp(job[data]+946702800)
+
 ##
 ##jobs = sqh.execute(("SELECT * FROM renderjob WHERE id>161944 "
 ##                    " AND status='complete' and name LIKE '%arnold%'"))
