@@ -24,13 +24,18 @@ def get_syncpoint():
 
 	return qube_highest, cache_highest
 
-def sync_cache():
+def sync_cache(ids=None):
 	qube_highest, cache_highest = get_syncpoint()
 	qube_jobs_query = ("SELECT `id`,`user`,`name`,`groups`,`status`,"
 	                   " `timesubmit`, `timestart`, `timecomplete`, `done`"
 	                   " FROM job"
 	                   " WHERE id > %i") % cache_highest
+	if ids:
+		qube_jobs_query += " AND id IN (%s)" % ','.join(map(str, ids))
 	qube_jobs = qdb.execute_query(qube_jobs_query)
+
+	if not qube_jobs:
+		return
 
 	for job in qube_jobs:
 		statement = ("insert into `renderjob` (`id`, `name`, `user`, `groups`,"
@@ -42,20 +47,29 @@ def sync_cache():
 		print statement.replace('VALUES ','\nVALUES ')+'\n'
 		sqh.execute(statement)
 	SESSION.commit()
+	return qube_jobs
 
-def update_jobs(start_at=START_AT):
+def update_jobs(ids=None, start_at=START_AT):
 	tm = time.time()
-	qube_jobs_query = ("SELECT `id`,`status`,`done` FROM job WHERE name NOT LIKE '%qshot%'")
-	if start_at:
-		qube_jobs_query += " AND id >={0}".format(start_at)
+	if ids:
+		qube_jobs_query = ("SELECT `id`,`status`,`done` FROM job"
+		                   " WHERE id IN (%s)" % ','.join(map(str, ids)))
+	else:
+		qube_jobs_query = ("SELECT `id`,`status`,`done` FROM job WHERE name NOT LIKE '%qshot%'")
+		if start_at:
+			qube_jobs_query += " AND id >={0}".format(start_at)
 
 	qube_jobs = qdb.execute_query(qube_jobs_query)
 	qube_jobs = dict((x['id'],{'status':x['status'],'done':x['done']}) for x in qube_jobs)
 
-	cache_jobs_query = ("SELECT `id`,`status`, `done`, `name` FROM renderjob"
-	                    " WHERE name NOT LIKE '%qshot%'")
-	if start_at:
-		cache_jobs_query += " AND id >={0}".format(start_at)
+	if ids:
+		cache_jobs_query = ("SELECT `id`,`status`, `done`, `name` FROM renderjob"
+		                   " WHERE id IN (%s)" % ','.join(map(str, ids)))
+	else:
+		cache_jobs_query = ("SELECT `id`,`status`, `done`, `name` FROM renderjob"
+			                " WHERE name NOT LIKE '%qshot%'")
+		if start_at:
+			cache_jobs_query += " AND id >={0}".format(start_at)
 
 	cache_jobs = sqh.execute(cache_jobs_query)
 	print 'update_jobs - Query all', round(time.time()-tm, 3)
@@ -93,9 +107,13 @@ def update_jobs(start_at=START_AT):
 
 def extract_from_arnold_logs(ids=None):
 	"""Extract the *machine utilization* and *total peak* entries from Arnold logs"""
-	jobs = sqh.execute("SELECT id, name, dirty, status, peak FROM renderjob"
-	                   " WHERE name LIKE '%arnold%' "
-	                   " AND dirty=1")
+	querystr = ("SELECT id, name, dirty, status, peak FROM renderjob"
+	            " WHERE name LIKE '%arnold%' "
+	            " AND dirty=1")
+	if ids:
+		querystr += " AND id IN (%s)" % ','.join(map(str, ids))
+	jobs = sqh.execute(querystr)
+
 	#print 'extract_from_arnold_logs: Found %i dirty jobs' % len(jobs)
 	#for j in jobs:
 	#	print 'arnold: status:{status}, peak:{peak}, name:{name}'.format(**j)
@@ -158,14 +176,32 @@ def _extract_from_arnold_log(log, peaks, cpu_use):
 			if use>1:
 				cpu_use.append(float(use))
 
+def update_active_jobs():
+	querystr = ("SELECT `id`,`name` FROM job WHERE `status`=%s AND name NOT LIKE '%%qshot%%'"
+		        % qdb.QUBE_STATUS['running'])
+	print 'Updating active jobs:'
+	jobs = qdb.execute_query(querystr)
+	for j in jobs:
+		print '    %s (%i)' % (j['name'], j['id'])
+	ids = [j['id'] for j in jobs]
+	main(ids)
 
-def main():
-	update_jobs()
-	sync_cache()
-	extract_from_arnold_logs()
+
+def main(ids=None):
+	if ids and not isinstance(ids, (list,tuple)):
+		ids = [ids]
+	update_jobs(ids=ids)
+	sync_cache(ids=ids)
+	extract_from_arnold_logs(ids=ids)
 	print 'Done'
 
 if __name__=='__main__':
-	while 1:
-		main()
-		time.sleep(60)
+	if len(sys.argv)>1:
+		if sys.argv[1]=='active':
+			update_active_jobs()
+		else:
+			main(ids=sys.argv[1:])
+	else:
+		while 1:
+			main()
+			time.sleep(60)
