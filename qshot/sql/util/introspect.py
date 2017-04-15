@@ -3,7 +3,40 @@ import qshot.sql.model as m
 from sqlalchemy import inspect
 import sqlalchemy.sql.schema
 from sqlalchemy.orm import class_mapper, ColumnProperty, RelationshipProperty
-from qshot.api import SchemaError
+
+
+
+"""
+# attrs - a namespace of all mapped attributes. The attributes themselves are
+# instances of MapperProperty, which contain additional attributes that can
+# lead to the mapped SQL expression or column, if applicable.
+attrs = mapper.attrs
+
+# column_attrs - the mapped attribute namespace limited to column and SQL
+# expression attributes. You might want to use Mapper.columns to get at the
+# Column objects directly.
+column_attrs = mapper.column_attrs
+
+# relationships - namespace of all RelationshipProperty attributes.
+relationships = mapper.relationships
+
+# all_orm_descriptors - namespace of all mapped attributes, plus user-defined
+# attributes defined using systems such as hybrid_property, AssociationProxy
+# and others.
+all_orm_descriptors = mapper.all_orm_descriptors
+
+# columns - A namespace of Column objects and other named SQL expressions
+# associated with the mapping.
+columns = mapper.all_orm_descriptors
+
+# mapped_table - The Table or other selectable to which this mapper is mapped.
+mapped_table = mapper.mapped_table
+
+# local_table - The Table that is "local" to this mapper; this differs
+# from Mapper.mapped_table in the case of a mapper mapped using inheritance
+# to a composed selectable.
+local_table = mapper.local_table
+"""
 
 
 def get_column_metadata(class_, colname, detailed=True):
@@ -51,10 +84,7 @@ def get_column_metadata(class_, colname, detailed=True):
 			default = prop.columns[0].default # this failed for a while. Then it didn't
 
 			if default:
-				#if isinstance(default.arg, int)
 				default = default.arg
-##				else:
-##					default = default.arg(None)
 
 			"""try:
 				default = prop.columns[0].default
@@ -72,7 +102,6 @@ def get_column_metadata(class_, colname, detailed=True):
 		elif proptype is RelationshipProperty:
 			coltype = RelationshipProperty.__name__
 			m2m = prop.secondary is not None
-
 			"""
 			Appearently RelationshipProperty.local_side changed to local_columns
 			somwhere between sqlalchemy 0.7 and 0.9 (no idea about 0.8).
@@ -97,8 +126,9 @@ def get_column_metadata(class_, colname, detailed=True):
 
 			relationship = {
 				'primaryjoin': [primary_join_first, primary_join_second],
-				'_primaryjoin': str(primaryjoin_str),
+				'primaryjoin_str': str(primaryjoin_str),
 				'backref': None,
+			    'uselist': prop.uselist,
 				'back_populates': str(prop.back_populates) if prop.back_populates else None,
 				'secondary': str(prop.secondary) if prop.secondary is not None else None
 			}
@@ -109,31 +139,41 @@ def get_column_metadata(class_, colname, detailed=True):
 
 			if prop.collection_class is not None:
 				collection = type(prop.collection_class()).__name__
+				raise Exception('collection')
 			else:
 				collection = "list"
 		else:
 			return None
 
 		info = {'type':        coltype,
+		        #'reltype':     'x',
 	            'name':        str(name),
 	            'default':     default,
-	            'many_to_many':m2m,
+	            #'many_to_many':m2m,
 	            'relationship':relationship,
-	            'primaryjoin': primaryjoin_str,
+	            #'primaryjoin': primaryjoin_str,
 	            'doc':         prop.__doc__,
 	            'nullable':    nullable,
-	            'uselist':     uselist,
+	            #'uselist':     uselist,
 
-	            'collection':  collection}
+	            #'collection':  collection
+		        }
+
 		if coltype != 'RelationshipProperty':
-			info['info'] = prop.columns[0].info
+			info['column_info'] = prop.columns[0].info
 			try:
 				info['length'] = prop.columns[0].type.length
 			except:
 				info['length'] = None
 		else:
-			info.update({'info':{}, 'length': None})
-
+			info['column_info'] = None
+			reldata2 = get_relationship_type(class_, name, True)
+			info.update({#'info':{},
+			             'length': None,
+			             'type': reldata2['type']})
+		# huh?
+		if info.get('info'):
+			raise Exception("'info' in info")
 		return info
 
 	#prop = class_mapper(class_).get_property(colname)
@@ -162,99 +202,6 @@ def get_table_metadata(table, detailed=True):
 	for column_name in table.columns():
 		result[column_name] = get_column_metadata(table, column_name, detailed)
 	return result
-
-
-
-"""
-# attrs - a namespace of all mapped attributes. The attributes themselves are
-# instances of MapperProperty, which contain additional attributes that can
-# lead to the mapped SQL expression or column, if applicable.
-attrs = mapper.attrs
-
-# column_attrs - the mapped attribute namespace limited to column and SQL
-# expression attributes. You might want to use Mapper.columns to get at the
-# Column objects directly.
-column_attrs = mapper.column_attrs
-
-# relationships - namespace of all RelationshipProperty attributes.
-relationships = mapper.relationships
-
-# all_orm_descriptors - namespace of all mapped attributes, plus user-defined
-# attributes defined using systems such as hybrid_property, AssociationProxy
-# and others.
-all_orm_descriptors = mapper.all_orm_descriptors
-
-# columns - A namespace of Column objects and other named SQL expressions
-# associated with the mapping.
-columns = mapper.all_orm_descriptors
-
-# mapped_table - The Table or other selectable to which this mapper is mapped.
-mapped_table = mapper.mapped_table
-
-# local_table - The Table that is "local" to this mapper; this differs
-# from Mapper.mapped_table in the case of a mapper mapped using inheritance
-# to a composed selectable.
-local_table = mapper.local_table
-"""
-def print_table(schema):
-	from qshot.lib.prettytable import PrettyTable
-	headers = 'name type default length info uselist collection many_to_many primaryjoin nullable'.split(' ')
-	tbl = PrettyTable(headers)
-	tbl.sortby = "name"
-	for h in headers:
-		tbl.align[h] = 'l'
-	tbl.align['length'] = 'r'
-
-	for x in schema.values():
-		row = [x[k] for k in headers]
-		for i, c in enumerate(row):
-			if c in (None,{},False):
-				row[i] = ''
-			if c is True:
-				row[i] = 'x'
-			if c=='RelationshipProperty':
-				row[i] = 'Relationship'
-		tbl.add_row(row)
-	print(tbl)
-##	x.reversesort = True
-##	x.int_format["Area"] = "04d"
-##	x.float_format = "6.1f"
-##	x.align["City name"] = "l" # Left align city names
-##	x.add_row(["Adelaide", 1295, 1158259, 600.5])
-##	x.add_row(["Brisbane", 5905, 1857594, 1146.4])
-##	x.add_row(["Darwin", 112, 120900, 1714.7])
-##	x.add_row(["Hobart", 1357, 205556, 619.5])
-##	x.add_row(["Sydney", 2058, 4336374, 1214.8])
-##	x.add_row(["Melbourne", 1566, 3806092, 646.9])
-##	x.add_row(["Perth", 5386, 1554769, 869.4])
-
-def cleanup(data):
-	for col,entry in data.items():
-		#if entry['doc'].startswith('Describes an object attribute that corresponds'):
-		del(entry['doc'])
-		if entry['info'] == {}:
-			del(entry['info'])
-		if entry['nullable'] is True:
-			del(entry['nullable'])
-		if entry['many_to_many'] is False:
-			del(entry['many_to_many'])
-		if entry['uselist'] is False:
-			del(entry['uselist'])
-		if not entry['relationship']:
-			del(entry['relationship'])
-		if not entry['primaryjoin']:
-			if entry['type'] == 'RelationshipProperty':
-				entry
-		else:
-			for k,v in entry['relationship'].items():
-				if v is None:
-					del(entry['relationship'][k])
-		del(entry['primaryjoin'])
-
-		for k,v in entry.items():
-			if v is None:
-				del(entry[k])
-	return data
 
 ##def is_m2o(table, column):
 ##	"""Returns True if table.column is on the many side of a one to many
@@ -288,10 +235,11 @@ def get_relationship_type(table, colname, return_all=False):
 	prop = class_mapper(table).get_property(colname)
 	reverse_property = list(prop._reverse_property)
 
-	# Set `propdata`, the figure out type of relationship Most of the entries in
-	# in `propdata` serve no purpose and are only included for printing and
-	# unittesting. We also do a few assertions to make sure we got this thing
-	# right. This is all a big hack, Im afraid.
+	# Set `propdata`, to figure out type of relationship.
+	# Most of the entries in `propdata` serve no purpose and are only
+	# included for printing and unittesting. We also do a few assertions to make
+	# sure we got this thing right. This is all a big hack, I admit.
+
 	if not reverse_property and not prop.uselist:
 		assert not prop.back_populates
 		# no backref at all, eg `created_by
@@ -354,8 +302,8 @@ def is_one_to_many(table_name, attr_on_parent, raise_on_error=False):
 	attr = getattr(m.TABLES[table_name], attr_on_parent, None)
 	if not attr:
 		if raise_on_error:
-			raise SchemaError("Found no property named '%s' on table '%s'" \
-		                      % (attr_on_parent, table_name))
+			raise AttributeError("Found no property named '%s' on table '%s'" \
+			                     % (attr_on_parent, table_name))
 		return False
 
 	prop = class_mapper(m.TABLES[table_name])\
@@ -393,26 +341,108 @@ def is_one_to_many(table_name, attr_on_parent, raise_on_error=False):
 ##		print name, 'prp.secondary', prp.primaryjoin
 ##	property
 
-if __name__=='__main__':
-	import qshot.sql.model as m
-	for class_ in (m.Project,m.User, m.Asset, m.Sequence, m.Shot,
-		               m.Take, m.Task, m.Version):
-		print '\n' + ('*' * 150)
-		print class_.__tablename__.upper()
-		columns = sorted([name for name, prop in class_.columns().items()
-		                  if isinstance(prop, RelationshipProperty)])
-		for c in columns:
-			prop = get_relationship_type(class_, c, return_all=True)
-			print ('{key:<17}{type:<6}{secondary:<20}{uselist:<8} {reverse_class_name:<16}{reverse_key:<10} {reverse_uselist}')\
-				  .format(**prop)
+
+
+def print_table(schema):
+	from qshot.lib.prettytable import PrettyTable
+	headers = 'name type default length info uselist collection many_to_many primaryjoin nullable'.split(' ')
+	tbl = PrettyTable(headers)
+	tbl.sortby = "name"
+	for h in headers:
+		tbl.align[h] = 'l'
+	tbl.align['length'] = 'r'
+
+	for x in schema.values():
+		row = [x[k] for k in headers]
+		for i, c in enumerate(row):
+			if c in (None,{},False):
+				row[i] = ''
+			if c is True:
+				row[i] = 'x'
+			if c=='RelationshipProperty':
+				row[i] = 'Relationship'
+		tbl.add_row(row)
+	print(tbl)
+
+____RELATION_ATTRS = []
+____ATTRS = []
+
+def cleanup(data):
+	for col,entry in data.items():
+		____ATTRS.extend(entry.keys())
+		#if entry['doc'].startswith('Describes an object attribute that corresponds'):
+		del(entry['doc'])
+		#if entry['info'] == {}:
+		#	del(entry['info'])
+		if entry['nullable'] is True:
+			del(entry['nullable'])
+
+		for k in ('many_to_many', 'uselist'):
+			if k in entry:
+				raise DeprecationWarning(k)
+
+		if entry['relationship']:
+			for k,v in entry['relationship'].items():
+				____RELATION_ATTRS.append(k)
+				if v is None:
+					del(entry['relationship'][k])
+				#del(entry['relationship']['primaryjoin_str'])
+		else:
+			del(entry['relationship'])
+
+		if not entry['column_info']:
+			del(entry['column_info'])
+
+
+		for k,v in entry.items():
+			if v is None:
+				del(entry[k])
+	return data
+
+
+
+# We dont save default data to sche,a.py, in order to save some space
+# Restore any keys that have been removed
+def restore_attrs(schema):
+	for typ, columns in schema.items():
+		for name, data in columns.items():
+			if 'nullable' not in data:
+				data['nullable'] = True
+
+			if data['type']=='RelationshipProperty':
+				for k in ['_primaryjoin', 'back_populates', 'backref', 'primaryjoin', 'secondary']:
+					if k not in data['relationship']:
+						data['relationship'][k] = None
+			else:
+				data['relationship'] = None
+			for k in ['column_info', 'default', 'length']:
+				if k not in data:
+					data[k] = None
+			#if 'default' not in data:
+			#	data['default'] = None
+	return schema
+
+##if __name__=='__main__':
+##	import qshot.sql.model as m
+##	for class_ in (m.Shot,):
+##		#(m.Project,m.User, m.Asset, m.Sequence, m.Shot,
+##		# m.Take, m.Task, m.Version):
+##		print '\n' + ('*' * 150)
+##		print class_.__tablename__.upper()
+##		columns = sorted([name for name, prop in class_.columns().items()
+##		                  if isinstance(prop, RelationshipProperty)])
+##		for c in columns:
+##			prop = get_relationship_type(class_, c, return_all=True)
+##			print ('{key:<17}{type:<6}{secondary:<20}{uselist:<8} {reverse_class_name:<16}{reverse_key:<10} {reverse_uselist}')\
+##				  .format(**prop)
 
 
 
 if __name__=='__main__':
 	import qshot.sql.model as m
 	tm = time.time()
-	asset = get_table_metadata(m.Asset)
-	print 'introspect Asset', round(time.time()-tm, 3)
+	asset = get_table_metadata(m.Shot)
+	print 'introspect Shot', round(time.time()-tm, 3)
 	#table(asset)
 	data = {}
 	for t in sorted(m.TABLES):
@@ -421,44 +451,64 @@ if __name__=='__main__':
 		if 1:
 			entry = get_table_metadata(m.TABLES[t])
 			data[t] = cleanup(entry)
+	print sorted(set(____ATTRS))
+	print sorted(set(____RELATION_ATTRS))
+
 	import pprint
 	from qshot import Path
 	text = ('# Run qshot.sql.util.introspect to update this file\n\n' +\
 	        'SCHEMA = ' +\
 	        pprint.pformat(data) +\
 """\n
+
+# We dont save default data to schema.py, in order to save some space
+# Restore any keys that have been removed
+def restore_attrs(schema):
+	for typ, columns in schema.items():
+		for name, data in columns.items():
+			if 'nullable' not in data:
+				data['nullable'] = True
+
+			if data.get('relationship'):
+				for k in ['_primaryjoin', 'back_populates', 'backref',
+				          'primaryjoin', 'primaryjoin_str', 'secondary']:
+					if k not in data['relationship']:
+						data['relationship'][k] = None
+			else:
+				data['relationship'] = None
+			for k in ['column_info', 'default', 'length']:
+				if k not in data:
+					data[k] = None
+	return schema
+restore_attrs(SCHEMA)
+
 if __name__ == '__main__':
 	import sys
-	def print_schema(schema):
+	def print_schema(name, schema):
 		from qshot.lib.prettytable import PrettyTable
-		headers = 'name type length info uselist collection many_to_many primaryjoin'.split(' ')
+		headers = 'name type length uselist secondary primaryjoin'.split(' ')
 		tbl = PrettyTable(headers)
 		tbl.sortby = "name"
 		for h in headers:
 			tbl.align[h] = 'l'
 		tbl.align['length'] = 'r'
 
-		for x in schema.values():
-			row = [x.get(k, '') for k in headers[:-1]]
-			for i, c in enumerate(row):
-				if c in (None,{},False):
-					row[i] = ''
-				if c is True:
-					row[i] = 'x'
-				if c=='RelationshipProperty':
-					row[i] = 'Relationship'
-			if x['type'] == 'RelationshipProperty':
-				row.append(x['relationship']['primaryjoin'])
-			else:
-				row.append('')
-
+		for entry in schema.values():
+			rowdata = dict((k, entry.get(k)) for k in ('name', 'type', 'length', 'info'))
+			if entry['relationship']:
+				rowdata['uselist'] = entry['relationship']['uselist']
+				rowdata['primaryjoin'] = entry['relationship']['primaryjoin_str']
+				rowdata['secondary'] = entry['relationship']['secondary']
+			row = [rowdata.get(k, '') for k in headers]
 			tbl.add_row(row)
+		print name.upper()
 		print(tbl)
+
 	if len(sys.argv)>1:
-		print_schema(SCHEMA[sys.argv[1]])
+		print_schema(sys.argv[1], SCHEMA[sys.argv[1]])
 	else:
 		for k in sorted(SCHEMA.keys()):
-			print_schema(SCHEMA[k])""")
+			print_schema(k, SCHEMA[k])""")
 	print Path(Path(__file__).up(2), 'schema.py').write(text)
 ##	shot = get_table_metadata(m.Shot)
 ##	task = get_table_metadata(m.Task)
