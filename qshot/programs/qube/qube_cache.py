@@ -1,4 +1,5 @@
 import os,sys,time
+import datetime
 # ------------------------------------------------------------------------------
 # set sys.path
 import imp
@@ -10,8 +11,10 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 from qshot import Path
 import qshot.programs.qube.qube_db as qdb
+import qb
 import qshot.sql.helpers as sqh
 from qshot.sql.session import SESSION
+
 START_AT = 161904
 QUBE_JOBFOLDER = r'\\qlib\Felles\IT\qman\logs\job\%s000\%s'
 
@@ -27,9 +30,9 @@ def get_syncpoint():
 def sync_cache(ids=None):
 	qube_highest, cache_highest = get_syncpoint()
 	qube_jobs_query = ("SELECT `id`,`user`,`name`,`groups`,`status`,"
-	                   " `timesubmit`, `timestart`, `timecomplete`, `done`"
-	                   " FROM job"
-	                   " WHERE id > %i") % cache_highest
+		               " `timesubmit`, `timestart`, `timecomplete`, `done`"
+		               " FROM job"
+		               " WHERE id > %i") % cache_highest
 	if ids:
 		qube_jobs_query += " AND id IN (%s)" % ','.join(map(str, ids))
 	qube_jobs = qdb.execute_query(qube_jobs_query)
@@ -39,11 +42,11 @@ def sync_cache(ids=None):
 
 	for job in qube_jobs:
 		statement = ("insert into `renderjob` (`id`, `name`, `user`, `groups`,"
-		             " `tm_timesubmit`, `tm_timestart`, `tm_timecomplete`,"
-		             " `status`, `dirty`, `done`)"
-		             " VALUES ({id},'{name}','{user}','{groups}',"
-		             " {timesubmit}, {timestart},{timecomplete},"
-		             " '{status}', 1, {done})").format(**job)
+				     " `tm_timesubmit`, `tm_timestart`, `tm_timecomplete`,"
+				     " `status`, `dirty`, `done`)"
+				     " VALUES ({id},'{name}','{user}','{groups}',"
+				     " {timesubmit}, {timestart},{timecomplete},"
+				     " '{status}', 1, {done})").format(**job)
 		print statement.replace('VALUES ','\nVALUES ')+'\n'
 		sqh.execute(statement)
 	SESSION.commit()
@@ -53,7 +56,7 @@ def update_jobs(ids=None, start_at=START_AT):
 	tm = time.time()
 	if ids:
 		qube_jobs_query = ("SELECT `id`,`status`,`done` FROM job"
-		                   " WHERE id IN (%s)" % ','.join(map(str, ids)))
+				           " WHERE id IN (%s)" % ','.join(map(str, ids)))
 	else:
 		qube_jobs_query = ("SELECT `id`,`status`,`done` FROM job WHERE name NOT LIKE '%qshot%'")
 		if start_at:
@@ -64,10 +67,10 @@ def update_jobs(ids=None, start_at=START_AT):
 
 	if ids:
 		cache_jobs_query = ("SELECT `id`,`status`, `done`, `name` FROM renderjob"
-		                   " WHERE id IN (%s)" % ','.join(map(str, ids)))
+				            " WHERE id IN (%s)" % ','.join(map(str, ids)))
 	else:
 		cache_jobs_query = ("SELECT `id`,`status`, `done`, `name` FROM renderjob"
-			                " WHERE name NOT LIKE '%qshot%'")
+				            " WHERE name NOT LIKE '%qshot%'")
 		if start_at:
 			cache_jobs_query += " AND id >={0}".format(start_at)
 
@@ -83,13 +86,13 @@ def update_jobs(ids=None, start_at=START_AT):
 			qube_status = qube_job['status']
 			if qube_status != job['status']:
 				job_updates.append(
-				    ("UPDATE renderjob SET status='%s', dirty=1"
-				     " WHERE id=%i;") % (qube_status, job['id']))
+					("UPDATE renderjob SET status='%s', dirty=1"
+					 " WHERE id=%i;") % (qube_status, job['id']))
 				#sqh.execute(statement)
 
 			if qube_job['done'] != job['done']:
 				job_updates.append(("UPDATE renderjob SET done='%s', dirty=1"
-				                    " WHERE id=%i;") % (qube_job['done'], job['id']))
+								    " WHERE id=%i;") % (qube_job['done'], job['id']))
 
 			if job_updates:
 				updates[job['id']] = job_updates
@@ -108,8 +111,8 @@ def update_jobs(ids=None, start_at=START_AT):
 def extract_from_arnold_logs(ids=None):
 	"""Extract the *machine utilization* and *total peak* entries from Arnold logs"""
 	querystr = ("SELECT id, name, dirty, status, peak FROM renderjob"
-	            " WHERE name LIKE '%arnold%' "
-	            " AND dirty=1")
+		        " WHERE name LIKE '%arnold%' "
+		        " AND dirty=1")
 	if ids:
 		querystr += " AND id IN (%s)" % ','.join(map(str, ids))
 	jobs = sqh.execute(querystr)
@@ -195,13 +198,83 @@ def main(ids=None):
 	extract_from_arnold_logs(ids=ids)
 	print 'Done'
 
-if __name__=='__main__':
-	if len(sys.argv)>1:
-		if sys.argv[1]=='active':
-			update_active_jobs()
-		else:
-			main(ids=sys.argv[1:])
+def pfx_convertTimestampToDatetime(job, data):
+	'''convert timestamp to date/time format'''
+	if data.count('.'):
+		data = data.split('.')[1]
+	if job[data] == 946702800:  # '0' converted from qube epoch to standard time epoch
+		return datetime.datetime.fromtimestamp(0)
 	else:
-		while 1:
-			main()
-			time.sleep(60)
+		return datetime.datetime.fromtimestamp(job[data])
+
+def check_deleted():
+	"""Set deleted=1 on cache records that can no longer be found by Qube's api"""
+	tm = time.time()
+	jobs = sqh.execute(("SELECT * FROM renderjob WHERE deleted=0 ORDER BY id"))
+	date_columns = ('timesubmit','timestart','timecomplete')
+	for i,job in enumerate(jobs):
+		#print '-'*100
+		qbjob = qb.jobinfo(id=job['id'])
+		if not qbjob:
+			statement = 'UPDATE renderjob SET deleted=1 WHERE id=%i' % job['id']
+			print ('{statement} /* {time} - {num} of {count} */ '
+			     .format(time=round(time.time()-tm, 3),
+			             statement = statement,
+			             num = i+1,
+			             count = len(jobs)))
+			sqh.execute(statement)
+			continue
+		if i % 100 == 0:
+			print ('/*{time} - id: {id} ({num} of {count}) */ '
+			     .format(time=round(time.time()-tm, 3),
+			             id = job['id'],
+			             num = i+1,
+			             count = len(jobs)))
+
+		SESSION.commit()
+	print 'Done'
+# check_deleted()
+##	qbjob = qbjob[0]
+##	dates = dict((k, pfx_convertTimestampToDatetime(qbjob,k)) for k in date_columns)
+##
+##	print job['id'], job['name']
+##	for k in date_columns:
+##		print '   ',k.ljust(15),dates[k]
+
+
+
+##if __name__=='__main__':
+##	if len(sys.argv)>1:
+##		if sys.argv[1]=='active':
+##			update_active_jobs()
+##		else:
+##			main(ids=sys.argv[1:])
+##	else:
+##		while 1:
+##			main()
+##			time.sleep(60)
+##
+
+##
+##def convertTimestampToDatetimeFUCKETI(job, data):
+##	'''convert timestamp to date/time format'''
+##	if data.count('.'):
+##		data = data.split('.')[1]
+##	if job[data] == 946702800:  # '0' converted from qube epoch to standard time epoch
+##		return datetime.datetime.fromtimestamp(0)
+##	else:
+##		return datetime.datetime.fromtimestamp(job[data]+946702800)
+##
+##jobs = sqh.execute(("SELECT * FROM renderjob WHERE id>161944 "
+##                    " AND status='complete' and name LIKE '%arnold%'"))
+##for j in jobs:
+##	qbjob = qb.jobinfo(id=j['id'])[0]
+##	print j['name']
+##	for k in ('tm_timesubmit', 'tm_timestart', 'tm_timecomplete'):
+##		print '    kuk:',k.ljust(21,'.'), convertTimestampToDatetimeFUCKETI(j, k)
+##		k = k.replace('tm_','')
+##		print '   qube:', k.ljust(21,'.'), convertTimestampToDatetime(qbjob, k)
+##
+
+
+
