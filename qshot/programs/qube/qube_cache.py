@@ -1,9 +1,18 @@
-import time
+import os,sys,time
+# ------------------------------------------------------------------------------
+# set sys.path
+import imp
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+# ------------------------------------------------------------------------------
+
 from qshot import Path
 import qshot.programs.qube.qube_db as qdb
 import qshot.sql.helpers as sqh
 from qshot.sql.session import SESSION
-START_AT = 144492
+START_AT = 161904
 QUBE_JOBFOLDER = r'\\qlib\Felles\IT\qman\logs\job\%s000\%s'
 
 def get_syncpoint():
@@ -36,37 +45,49 @@ def sync_cache():
 
 def update_jobs(start_at=START_AT):
 	tm = time.time()
-	qube_jobs_query = ("SELECT `id`,`status`,`done` FROM job")
+	qube_jobs_query = ("SELECT `id`,`status`,`done` FROM job WHERE name NOT LIKE '%qshot%'")
 	if start_at:
-		qube_jobs_query += ' WHERE id >= %i' % start_at
+		qube_jobs_query += " AND id >={0}".format(start_at)
 
 	qube_jobs = qdb.execute_query(qube_jobs_query)
 	qube_jobs = dict((x['id'],{'status':x['status'],'done':x['done']}) for x in qube_jobs)
 
-	cache_jobs_query = ("SELECT `id`,`status`, `done` FROM renderjob ")
+	cache_jobs_query = ("SELECT `id`,`status`, `done`, `name` FROM renderjob"
+	                    " WHERE name NOT LIKE '%qshot%'")
 	if start_at:
-		cache_jobs_query += ' WHERE id >= %i' % start_at
+		cache_jobs_query += " AND id >={0}".format(start_at)
+
 	cache_jobs = sqh.execute(cache_jobs_query)
 	print 'update_jobs - Query all', round(time.time()-tm, 3)
 
 	tm = time.time()
+	updates = {}
 	for i, job in enumerate(cache_jobs):
 		qube_job = qube_jobs.get(job['id'])
 		if qube_job:
+			job_updates = []
 			qube_status = qube_job['status']
 			if qube_status != job['status']:
-				statement = "UPDATE renderjob SET status='%s', dirty=1 WHERE id=%i;" % (qube_status, job['id'])
-				print statement
-				sqh.execute(statement)
+				job_updates.append(
+				    ("UPDATE renderjob SET status='%s', dirty=1"
+				     " WHERE id=%i;") % (qube_status, job['id']))
+				#sqh.execute(statement)
 
 			if qube_job['done'] != job['done']:
-				statement = "UPDATE renderjob SET done='%s', dirty=1 WHERE id=%i;" % (qube_job['done'], job['id'])
-				print statement
-				sqh.execute(statement)
-				#if i % 100 == 0:
-				#	print '%i of %i: %s' % (i, len(cache_jobs), statement)
-		SESSION.commit()
-	print 'update_jobs done', round(time.time()-tm, 3)
+				job_updates.append(("UPDATE renderjob SET done='%s', dirty=1"
+				                    " WHERE id=%i;") % (qube_job['done'], job['id']))
+
+			if job_updates:
+				updates[job['id']] = job_updates
+				print '\n/*%s (%i)*/\n%s' % (job['name'], job['id'], '\n'.join(job_updates))
+				for statement in job_updates:
+					sqh.execute(statement)
+					SESSION.commit()
+			#if i % 100 == 0:
+			#	print '%i of %i: %s\n' % (i, len(cache_jobs), statement)
+			#	SESSION.commit()
+	print 'Updated %i jobs in %s seconds' % (len(updates), round(time.time()-tm, 3))
+	return updates
 
 
 
@@ -75,7 +96,7 @@ def extract_from_arnold_logs(ids=None):
 	jobs = sqh.execute("SELECT id, name, dirty, status, peak FROM renderjob"
 	                   " WHERE name LIKE '%arnold%' "
 	                   " AND dirty=1")
-	print 'extract_from_arnold_logs: Found %i dirty jobs' % len(jobs)
+	#print 'extract_from_arnold_logs: Found %i dirty jobs' % len(jobs)
 	#for j in jobs:
 	#	print 'arnold: status:{status}, peak:{peak}, name:{name}'.format(**j)
 	for i, job in enumerate(jobs):
@@ -85,6 +106,8 @@ def extract_from_arnold_logs(ids=None):
 		jobfolder = Path(QUBE_JOBFOLDER % (str(job['id'])[:3], job['id']))
 		if jobfolder.exists():
 			logs = Path(jobfolder).files('*.out')
+			if not logs:
+				continue
 			peaks = []
 			cpu_use = []
 
@@ -120,7 +143,6 @@ def extract_from_arnold_logs(ids=None):
 		else:
 			continue
 		sqh.execute(statement)
-	print 'Done'
 
 
 def _extract_from_arnold_log(log, peaks, cpu_use):
@@ -141,6 +163,9 @@ def main():
 	update_jobs()
 	sync_cache()
 	extract_from_arnold_logs()
+	print 'Done'
 
 if __name__=='__main__':
-	main()
+	while 1:
+		main()
+		time.sleep(60)
