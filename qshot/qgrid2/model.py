@@ -119,6 +119,11 @@ class TreeItem(object):
 			return self._store.items
 		return []
 
+	def appendChild(self, item):
+		if not item:
+			item
+		self.childItems.append(item)
+
 	def setStore(self, store):
 		self._store = store
 		for item in store.items:

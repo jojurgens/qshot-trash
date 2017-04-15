@@ -353,7 +353,7 @@ class GridInject(object):
 			caller
 		elif caller == 'GridLoader._loadProgressively__versions>thumbnail':
 			caller
-		elif caller == 'GridLoader.injectAssets_callback':
+		elif caller == 'GridLoader._injectShotCount_callback':
 			caller
 		elif caller == 'NotePage._onNoteOpenClose':
 			caller

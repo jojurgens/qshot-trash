@@ -226,6 +226,8 @@ class _basebase(object):
 
 
 	def _get_project(self, only_if_single=True):
+		if self.entity_type == 'Project':
+			return self
 		projects = [x.project for x in self] \
 		    if isinstance(self, EntityList) else [self.project]
 		if only_if_single and len(set(projects)) > 1:

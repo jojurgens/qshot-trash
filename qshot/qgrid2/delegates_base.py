@@ -368,7 +368,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		if self.eeditor._editing:
 			return
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
-		editor.setValue(cellDataX['edit'])
+		editor.setValue(cellDataX.get('edit', cellDataX['value']))
 
 ##		cursor = self._editor.textCursor()
 ##		cursor.setPosition(0)
