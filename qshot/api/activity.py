@@ -480,31 +480,32 @@ def take_shoot(projectname):
 		if ac.entity_id in by_take:
 			print 'ERROR: duplicate entries'
 		by_take[ac.entity_id] = ac
+	
+	new_records, updated_records = [], []
 
-	new_records = []
-
-	for entity in takes: # entity = takes[0]
+	for take in takes: # entity = takes[0]
 		#for operation in ('started', 'finished'):
-		if not entity.started and not entity.finished:
-			UPDATE = False
+		#if not take.started and not take.finished:
+		ac = by_take.get(take.id)
+		UPDATE = False
 		if not ac:
 			ac = Activity('take_shoot %s' % take.code,
-			                  group = 'take_shoot',
-			                  name        = '',
-			                  _thumbnail  = take['_thumbnail'],
-			                  entity_type = 'Take',
-			                  entity_code = take['code'],
-			                  entity_id   = take['id'],
-			                  project_id  = take['project_id'],
-			                  projectname = take['projectname'],
-			                  shot_code   = take['shotname'],
-			                  shotname    = take['shotname'],
-			                  take_code   = take['code'],
-			                  take_id     = take['id'],
-			                  #created_by_str = ake['created_by_str'],
-			                  #created_at     = ake['created_at'],
-			                  #created_by_id  = ake['created_by_id'],
-			                  )
+			              group = 'take_shoot',
+			              name        = '',
+			              _thumbnail  = take['_thumbnail'],
+			              entity_type = 'Take',
+			              entity_code = take['code'],
+			              entity_id   = take['id'],
+			              project_id  = take['project_id'],
+			              projectname = take['projectname'],
+			              shot_code   = take['shotname'],
+			              shotname    = take['shotname'],
+			              take_code   = take['code'],
+			              take_id     = take['id'],
+			              #created_by_str = ake['created_by_str'],
+			              #created_at     = ake['created_at'],
+			              #created_by_id  = ake['created_by_id'],
+			              )
 			if take.shots:
 				ac.shot_id = take.shots[0]['id']
 			UPDATE = True
@@ -512,7 +513,9 @@ def take_shoot(projectname):
 		if take.finished:
 			if not ac.name.startswith('Finished'):
 				ac.name = 'Finished shooting %s, take %i' % (take.layer, take.takenum)
-				ac.text = '{length_real} frames - Animator: {animator} - DOP: {lighting_camera}'.format(**entity)
+				ac.text = ('{length_real} frames -'
+				          ' Animator: {animator} -'
+				          ' DOP: {lighting_camera}').format(**take)
 				UPDATE = True
 			ac.created_by_str = ''
 			ac.created_at     = take.finished
@@ -520,16 +523,14 @@ def take_shoot(projectname):
 		elif take.started:
 			#if not ac.name.startswith('Shooting'):
 			ac.name = 'Shooting %s, take %i' % (take.layer, take.takenum)
-			ac.text = '{length_real} frames - Animator: {animator} - DOP: {lighting_camera}'.format(**entity)
+			ac.text = '{length_real} frames - Animator: {animator} - DOP: {lighting_camera}'.format(**take)
 
 			ac.created_by_str = ''
 			ac.created_at     = take.started
 			ac.created_by_id  = None
 
-
-
-		if UPDATE:
-			data = dict((k, entity[k]) for k in ['animator',
+		if UPDATE:	
+			data = dict((k, take[k]) for k in ['animator',
 		                                         'code',
 		                                         'finished',
 		                                         'layer',
@@ -684,9 +685,9 @@ def get_html(entity_type, entities, options=None):
 			     % (entity_type.lower(), ','.join(map(str, ids))))
 
 	result = execute(query, scoped_session=True)
-	print query
-	print round(time.time()-tm, 3)
-	print '-'*80
+	#print query
+	#print round(time.time()-tm, 3)
+	#print '-'*80
 	#{shotname} - <font color=#b7b7bb>{created_by_str}, {created_at} ({time_ago}):</font><BR>
 
 	# merge mess
@@ -833,9 +834,9 @@ def get_html(entity_type, entities, options=None):
 				html.append(TEMPLATE_1.format(**x))
 
 	header = '<body style="color:rgb(230,230,230); font-family:arial; font-size:12px">'
-	print 'GENERATED HTML', round(time.time()-tm, 3)
-	if 'qshot-dev' in __file__:
-		html.insert(0, '<i>%s</i><br>' % round(time.time()-tm, 3))
+	#print 'GENERATED HTML', round(time.time()-tm, 3)
+	#if 'qshot-dev' in __file__:
+	#	html.insert(0, '<i>%s</i><br>' % round(time.time()-tm, 3))
 	return header + '\n'.join(html)
 
 def _unpickle(x):
@@ -1020,7 +1021,7 @@ def task_status(projectname, dry_run=False):
 def main():
 	import qshot.sql.model as m
 	DRY_RUN = False
-	active_projects = ['kongsberg_protector', 'knerten4','elias','solan3']
+	active_projects = ['olsenbanden_2017', 'knerten4', 'elias', 'solan3']
 	CONFIG = {
 	    'task_status':         active_projects, # ('elias','odd','knutsen','hakkebakke')
 	    'take_shoot':          ['solan3'],
@@ -1030,7 +1031,7 @@ def main():
 	    #'take_shoot':          [],
 	    #'shot_created':        [],
 	    #'version_created':     [],
-	    'shot_length_changed': active_projects}
+	    'shot_length_changed': active_projects} 
 
 	result = dict((k, {}) for k in CONFIG.keys())
 
@@ -1049,8 +1050,8 @@ def main():
 		tm = time.time()
 		result['take_shoot'] = take_shoot(project)
 		print "\nACTIVITY: take_shoot('%s'): %s sec - Created %i, updated %i entries" \
-	          % (project, round(time.time()-tm, 3),
-		         len(result['take_shoot'][0]),
+	          % (project, round(time.time()-tm, 3), 
+		         len(result['take_shoot'][0]), 
 		         len(result['take_shoot'][1]))
 		m.Activity._replace_sessions(print_=False)
 

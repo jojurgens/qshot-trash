@@ -1,0 +1,146 @@
+import time
+from qshot import Path
+import qshot.programs.qube.qube_db as qdb
+import qshot.sql.helpers as sqh
+from qshot.sql.session import SESSION
+START_AT = 144492
+QUBE_JOBFOLDER = r'\\qlib\Felles\IT\qman\logs\job\%s000\%s'
+
+def get_syncpoint():
+	cache_highest = sqh.execute('SELECT id FROM renderjob ORDER BY id DESC LIMIT 1')
+	cache_highest = cache_highest[0]['id'] if cache_highest else None
+
+	qube_highest = qdb.execute_query('SELECT id FROM job ORDER BY id DESC LIMIT 1')
+	qube_highest = qube_highest[0]['id'] if qube_highest else None
+
+	return qube_highest, cache_highest
+
+def sync_cache():
+	qube_highest, cache_highest = get_syncpoint()
+	qube_jobs_query = ("SELECT `id`,`user`,`name`,`groups`,`status`,"
+	                   " `timesubmit`, `timestart`, `timecomplete`, `done`"
+	                   " FROM job"
+	                   " WHERE id > %i") % cache_highest
+	qube_jobs = qdb.execute_query(qube_jobs_query)
+
+	for job in qube_jobs:
+		statement = ("insert into `renderjob` (`id`, `name`, `user`, `groups`,"
+		             " `tm_timesubmit`, `tm_timestart`, `tm_timecomplete`,"
+		             " `status`, `dirty`, `done`)"
+		             " VALUES ({id},'{name}','{user}','{groups}',"
+		             " {timesubmit}, {timestart},{timecomplete},"
+		             " '{status}', 1, {done})").format(**job)
+		print statement.replace('VALUES ','\nVALUES ')+'\n'
+		sqh.execute(statement)
+	SESSION.commit()
+
+def update_jobs(start_at=START_AT):
+	tm = time.time()
+	qube_jobs_query = ("SELECT `id`,`status`,`done` FROM job")
+	if start_at:
+		qube_jobs_query += ' WHERE id >= %i' % start_at
+
+	qube_jobs = qdb.execute_query(qube_jobs_query)
+	qube_jobs = dict((x['id'],{'status':x['status'],'done':x['done']}) for x in qube_jobs)
+
+	cache_jobs_query = ("SELECT `id`,`status`, `done` FROM renderjob ")
+	if start_at:
+		cache_jobs_query += ' WHERE id >= %i' % start_at
+	cache_jobs = sqh.execute(cache_jobs_query)
+	print 'update_jobs - Query all', round(time.time()-tm, 3)
+
+	tm = time.time()
+	for i, job in enumerate(cache_jobs):
+		qube_job = qube_jobs.get(job['id'])
+		if qube_job:
+			qube_status = qube_job['status']
+			if qube_status != job['status']:
+				statement = "UPDATE renderjob SET status='%s', dirty=1 WHERE id=%i;" % (qube_status, job['id'])
+				print statement
+				sqh.execute(statement)
+
+			if qube_job['done'] != job['done']:
+				statement = "UPDATE renderjob SET done='%s', dirty=1 WHERE id=%i;" % (qube_job['done'], job['id'])
+				print statement
+				sqh.execute(statement)
+				#if i % 100 == 0:
+				#	print '%i of %i: %s' % (i, len(cache_jobs), statement)
+		SESSION.commit()
+	print 'update_jobs done', round(time.time()-tm, 3)
+
+
+
+def extract_from_arnold_logs(ids=None):
+	"""Extract the *machine utilization* and *total peak* entries from Arnold logs"""
+	jobs = sqh.execute("SELECT id, name, dirty, status, peak FROM renderjob"
+	                   " WHERE name LIKE '%arnold%' "
+	                   " AND dirty=1")
+	print 'extract_from_arnold_logs: Found %i dirty jobs' % len(jobs)
+	#for j in jobs:
+	#	print 'arnold: status:{status}, peak:{peak}, name:{name}'.format(**j)
+	for i, job in enumerate(jobs):
+		tm = time.time()
+		id = job['id'] = job.pop('id')
+
+		jobfolder = Path(QUBE_JOBFOLDER % (str(job['id'])[:3], job['id']))
+		if jobfolder.exists():
+			logs = Path(jobfolder).files('*.out')
+			peaks = []
+			cpu_use = []
+
+			for log in logs:
+				_extract_from_arnold_log(log, peaks, cpu_use)
+
+			if not peaks and not cpu_use:
+				if job['status'] in ('killed','failed'):
+					job['peak'] = -2
+					job['peaks_all'] = []
+					job['cpu_use'] = -2
+					job['cpu_use_all'] = []
+				else:
+					job
+					continue
+
+			if peaks:
+				job['peak'] = int(max(peaks))
+				job['peaks_all'] = peaks
+
+			if cpu_use:
+				job['cpu_use'] = int(max(cpu_use))
+				job['cpu_use_all'] = cpu_use
+
+			Path(jobfolder, 'qshot.pcl').write(job, pickle=True)
+			statement = ("UPDATE renderjob SET peak={peak}, cpu_use={cpu_use}, dirty=0 WHERE id={id}".format(**job))
+			print '\n%i of %i - %s sec' % (i+1, len(jobs), round(time.time()-tm, 3))
+			print '   status:{status}, peak:{peak}, name:{name}'.format(**job)
+			print '  ',jobfolder
+			print '  ',statement
+		elif job['dirty']:
+			statement = ("UPDATE renderjob SET dirty=0 WHERE id={id}".format(**job))
+		else:
+			continue
+		sqh.execute(statement)
+	print 'Done'
+
+
+def _extract_from_arnold_log(log, peaks, cpu_use):
+	for line in log.lines():
+		# I'm sure i should use a regex for this. But I'm just
+		# too stupid to know how to use regex.
+		if 'total peak' in line and not 'INFO: scanning logs' in line:
+			peak = line.split('total peak')[1].strip()
+			peaks.append(int(float(peak)))
+		if '% machine utilization)' in line:
+			use = line.split('(')[-1].strip().split('%')[0]
+			use = float(use)
+			if use>1:
+				cpu_use.append(float(use))
+
+
+def main():
+	update_jobs()
+	sync_cache()
+	extract_from_arnold_logs()
+
+if __name__=='__main__':
+	main()

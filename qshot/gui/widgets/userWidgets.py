@@ -1,3 +1,5 @@
+import warnings
+import qshot
 from qshot.qt import Qt, QtGui, QtCore
 from qshot.gui.tagEditor import Editor
 import qshot.entities.user.find as user_find
@@ -34,7 +36,7 @@ class UserTagWidget(Editor):
 			super(Editor, self).setCompleter(completer)
 		super(Editor, self).enterEvent(event)
 
-	def getValue(self):
+	def getValue(self, error_level='warn'):
 		usernames = self.tags()
 		users = []
 		for usr in self.tags():
@@ -47,7 +49,10 @@ class UserTagWidget(Editor):
 				users.append({'email': usr})
 				#if usr not in self.completer()._users:
 			else:
-				print 'Invalid:', usr
+				if error_level=='warn':
+					warnings.warn('Invalid email address: %s' % usr)
+				else:
+					raise qshot.ArgumentError('Invalid email address: %s' % usr)
 		return users
 
 if __name__=='__main__':

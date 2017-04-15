@@ -1,17 +1,22 @@
-import os
+import os, sys
 import pandas as pd, matplotlib.pyplot as plt, numpy as np
 from ipywidgets import interact, interactive, fixed, interact_manual,IntRangeSlider
 from ipywidgets import IntRangeSlider, Dropdown
 import ipywidgets as widgets
 
+if r'C:\qvisten_pipeline\python\py27-x64' not in sys.path:
+    sys.path.insert(0, r'C:\qvisten_pipeline\python\py27-x64')
+    import MySQLdb
+
+
 CSV = r"n:\elias\.config\qube_facts.csv"
 WEEKS = [5,12]
 
 
-pivot = {'values': ['work_avg', 'frames'], # 'cpu_avg','cpu_hours', 
+pivot = {'values': ['work_avg', 'frames'], # 'cpu_avg','cpu_hours',
          'aggfunc': {'work_avg':np.mean,
                      #'cpu_avg':np.mean,
-                     'frames':np.sum, 
+                     'frames':np.sum,
                      #'cpu_hours':np.sum
                      }}
 
@@ -27,40 +32,6 @@ def read_csv():
     df['seqname']  = df['job_name'].map(lambda x: x.split(' ')[1][:6])
     df['username'] = df['job_name'].map(lambda x: x.split(' (arnold, ')[-1].split(')')[0].capitalize())
     return df
-
-##def __read_db():
-##    import sys
-##    sys.path.append(r'c:\qvisten_pipeline\qshot')
-##    sys.path.append(r'c:\qvisten_pipeline\qshot\external\sqlalchemy')
-##    import database_config as dbc
-##    from sqlalchemy import create_engine
-##    engine = create_engine(dbc.mysql_url)
-##    cnx = pd.io.sql.connect(host=dbc.mysql_hostname,
-##                            user=dbc.mysql_user,
-##                            password=dbc.mysql_password,
-##                            database='pfx_status')
-##    querystr = """
-##    SELECT
-##        WEEK(DATE_FORMAT(FROM_UNIXTIME(`job_timecomplete`),'%Y-%m-%d')) AS 'week',
-##        job_id,
-##        `job_name`,
-##        `cpu_seconds`/60/60 AS 'cpu_hours',
-##        `work_count` AS frames,
-##        (`cpu_seconds` / work_count) / 60 AS cpu_avg,
-##        `worktime_avg`/60 AS 'work_avg',
-##        DATE_FORMAT(FROM_UNIXTIME(`job_timecomplete`),'%Y-%m-%d') AS 'completed'
-##    FROM job_fact
-##    WHERE job_id > 148203
-##    AND `cpu_seconds`>0
-##    AND job_name LIKE 'elias%main%arno%'""".strip().replace('\t', ' ')
-##    df = pd.read_sql_query(querystr, engine)
-##
-##    df = df.round({'cpu_avg': 1, 'work_avg': 1, 'cpu_hours':1})
-##    df['shotname'] = df['job_name'].map(lambda x: x.split(' ')[1][:13])
-##    df['seqname']  = df['job_name'].map(lambda x: x.split(' ')[1][:6])
-##    df['username'] = df['job_name'].map(lambda x: x.split(' (arnold, ')[-1].split(')')[0].capitalize())
-##
-##    return df
 
 df = read_csv()
 

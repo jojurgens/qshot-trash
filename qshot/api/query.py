@@ -5,7 +5,7 @@ import pprint
 import datetime as dt
 from datetime import date, timedelta
 import qshot
-from qshot.loggers import register_logger, get_logname
+from qshot.loggers import register_logger, get_logname,print_calls
 _LOGNAME = get_logname(__file__)
 __debug = register_logger(_LOGNAME).debug
 __critical = register_logger(_LOGNAME).critical
@@ -14,7 +14,6 @@ from sqlalchemy import or_ as OR, and_ as AND, not_ as NOT
 from sqlalchemy.orm import undefer
 
 import qshot.config as CONFIG
-import qshot.configg.gui as CONFIG2
 import qshot.lib.helpers as h
 import qshot.sql.helpers as sqh
 import qshot.sql.model as m
@@ -84,7 +83,7 @@ class QuerySet(object):
 	             project = None,
 	             all_seqs = False, # SHOT ONLY
 	             exclude_omitted = True,
-	             print_query = CONFIG2.print_calls['sql.find.find_shots - query'],
+	             print_query = print_calls['sql.find.find_shots - query'],
 	             sequences = None,
 	             comments = '', # kwargs!
 	             **kwargs
@@ -128,7 +127,7 @@ class QuerySet(object):
 
 		tm = time.time()
 
-		if PRINT or CONFIG2.print_calls['api.query/args']:
+		if PRINT or print_calls['api.query/args']:
 			print '*-'*100
 			print 'qshot.api.query.QuerySet(**%s)' % pprint.pformat(self.args)
 

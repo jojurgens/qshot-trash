@@ -1,7 +1,10 @@
 # http://web.njit.edu/~kevin/rgb.txt.html
 import socket
 NO_CHROME = False#socket.gethostname().lower() not in ('knut','stasjon70','stasjon50','sm05')
+
+import qshot
 from qshot.lib.dicts import sdict
+
 RED,GREEN,BLUE = (255,1,1),(1,255,1),(1,1,255)
 LIGHT_SLATE_GREY = (119,136,153)
 SLATE_GRAY_BLUISH = (159,182,205)
@@ -19,6 +22,7 @@ fancy_tooltip = False
 fancy_tooltip2 = False
 
 _no_chrome_combo = False
+
 
 look = sdict(**{
     'documentMode': not NOISY,
@@ -136,16 +140,16 @@ look = sdict(**{
         # Base: Used mostly as the background color for text
         # entry widgets,but can also be used for other painting - such as the
         # background of combobox drop down lists and toolbar handles.
-        'base': 55, # 373737
+        'base': qshot.COLORS['base_rgb'], # 373737
 
-        'window': 65,
+        'window': qshot.COLORS['window_rgb'],
 
         # Button: The general button background color. This background can be
         # different from Window as some styles require a different background
         # color for buttons.
-        'button': 80,
+        'button': qshot.COLORS['button_rgb'],
 
-        'text':         TEXT,# 220
+        'text':  qshot.COLORS['text_rgb'],
 
 		# WindowText
 		# Text color on labels,tab titles,pulldown/scrollbar arrows
@@ -168,9 +172,9 @@ look = sdict(**{
         'viewButtonText': (222,1,1),# not in use
 
         'grid': {
-            'gridLines':   (55,55,55),
-	        'rowDark':     (65,65,65),
-	        'rowLight':    (57,57,57),
+            'gridLines':   qshot.COLORS['base_rgb'],
+	        'rowDark':     qshot.COLORS['rowDarkNot_rgb'],
+	        'rowLight':    qshot.COLORS['rowLightNot_rgb'],
 	        #'rowSelected': (61,81,53),
 	        #'rowSelectedBlue': (57,102,157),
 	        'rowSelected': (255,1,255),

@@ -30,7 +30,9 @@ DATABASE_SNAPSHOTS = [
     [9, '2017-02-27', 'Monday',    'status_qshot4_2017-02-27_12h00m_monday']
 ]
 
-DATABASE_SNAPSHOTS_WEEKLY = [
+DATABASE_SNAPSHOTS_WEEKLY = {
+    'elias': {'root': r'N:\elias\.config\database_snapshots\snapshots',
+              'files': [
     [ 0, '2017-01-01', 'Sunday',    'status_weekly_qshot4_2017-01-01'],
     [ 1, '2017-01-08', 'Sunday',    'status_weekly_qshot4_2017-01-08'],
     [ 3, '2017-01-15', 'Sunday',    'status_weekly_qshot4_2017-01-15'],
@@ -42,7 +44,19 @@ DATABASE_SNAPSHOTS_WEEKLY = [
     [ 9, '2017-02-28', 'Tuesday',   'status_snapshot_2017-02-28_13.56.10'],
     [10, '2017-03-07', 'Tuesday',   'status_snapshot_2017-03-07_10.42.20'],
     [11, '2017-03-14', 'Tuesday',   'status_snapshot_2017-03-14_11.18.06'],
+    [12, '2017-03-21', 'Tuesday',   'status_snapshot_2017-03-21_10.52.08'],
+    [13, '2017-03-28', 'Tuesday',   'status_snapshot_2017-03-28_16.28.20'],
+    [14, '2017-04-04', 'Tuesday',   'status_snapshot_2017-04-04_12.20.18'],
 ]
+            },
+    'knerten4': {'root': r'N:\knerten4\.config\database_snapshots\snapshots',
+                 'files': [
+                     [10, '2017-03-07', 'Tuesday',   'status_qshot4_2017-03-07_11h00m_tuesday'],
+                     [11, '2017-03-14', 'Tuesday',   'status_daily_qshot4_2017-03-14'],
+                     [12, '2017-03-21', 'Tuesday',   'status_daily_qshot4_2017-03-21'],
+                     [13, '2017-03-28', 'Tuesday',   'status_daily_qshot4_2017-03-28'],]
+                }
+}
 
 SNAP_DATES =  ['2017-02-21','2017-02-14']
 

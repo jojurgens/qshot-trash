@@ -663,8 +663,13 @@ class StatusBarContents(object):
 		self.info_thingy.setText(info+'  ')
 
 	_wmi_inited = False
+
 	@qshot.swallow
 	def _setMemoryInfo(self):
+		# This can sometimes be extremely slow, so it should be disabled by default
+		# I think I tried putting it in a QThread at some point, but must have done
+		# something wrong, cause it still caused hangs
+		return
 		tm = time.time()
 		try:
 			from wmi import WMI

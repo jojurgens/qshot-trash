@@ -16,11 +16,6 @@ else:
 	SCHEME = 'dark'
 #SCHEME = 'light'
 
-print_calls = {
-    'startup': False,
-    'api.query/args': False,
-    'sql.find.find_shots - query': False
-}
 sql_echo = False
 sql_echo_updates = False
 note_space = True

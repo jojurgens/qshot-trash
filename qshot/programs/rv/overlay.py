@@ -1,3 +1,4 @@
+import qshot
 from qshot import odict
 import qshot.lib.helpers as h
 import json
@@ -42,7 +43,6 @@ class Huds(object):
 		self.step = self.version.get('step')
 		self.task = {}
 
-
 		if 'qshot.sql.model.Take' not in str(type(self.entity))\
 		   and 'tasks' in self.entity\
 		   and isinstance(self.entity['tasks'], list): # 2.3.8 maybe sometimes it's text?
@@ -50,12 +50,11 @@ class Huds(object):
 			self.task = self.task[0] if self.task else {}
 
 		self.text = {
-		    'metadata': self.get_metadata(options),
+		    'metadata': self.get_metadata(cut, options),
 		    'hud_bottom_left': self.get_bottom_left(),
 		    'hud_bottom_right': self.get_bottom_right(),
 		    'positions': self.get_positions() # not in use, i think
 		}
-		self
 
 	def compile(self, name, values):
 		properties = [
@@ -79,15 +78,36 @@ class Huds(object):
 		""".format(**locals())
 		return text
 
-	def get_metadata(self, options):
-		self.metadata = {
-		    'projectname': self.projectname,
-		    'banana': 'kuke',
-		    'SIZE_BETA': SIZE_BETA,
-		    'font_sizes': FONT_SIZES,
-		    'size': options.get('fontSize', 'medium')
-		}
+	def get_metadata(self, cut, options):
+		self.metadata = dict((x,None) for x in ('entity_id','entity_code',
+		                                        'version_id','version_code',
+		                                        'version_step'))
+		self.metadata.update({
+		    'projectname':   self.projectname,
+		    'SIZE_BETA':     SIZE_BETA,
+		    'font_sizes':    FONT_SIZES,
+		    'size':          options.get('fontSize', 'medium'),
+		    'entity_type':   '',
+		    'qshot_version': qshot.__version__,
+		})
+		self._add_more_metadata(cut, options)
+
 		return self.compile('metadata', self.metadata)
+
+	@qshot.catch_errors
+	def _add_more_metadata(self, cut, options):
+		entity, version = cut.get('_entity'), cut.get('_version')
+		if entity:
+			self.metadata.update({
+			    'project_id':  entity['project_id'],
+			    'entity_type': entity['entity_type'],
+			    'entity_id':   entity['id'],
+			    'entity_code': entity['code']})
+		if version:
+			self.metadata.update({
+			    'version_id': version['id'],
+			    'version_step': version['step'],
+			    'version_code': version['code']})
 
 	def _datestring(self, version):
 		if not version or not version.get('newest'):

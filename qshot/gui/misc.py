@@ -220,9 +220,14 @@ class ConfigMenu(QtGui.QMenu):
 			print 'RUN SCRIPT', pyfile
 			os.startfile(pyfile)
 
+		def run_alpha_script(what):
+			root = 'C:\\qvisten_pipeline\\qshot_testing\\qshot-3\\qshot\\'
+			pyfile = root + what
+			print 'RUN SCRIPT', pyfile
+			os.startfile(pyfile)
+
 		def run_ipython():
-			os.chdir('C:\\qvisten_pipeline\\qshot_beta\qshot\\apps\\schedule')
-			os.startfile('jupyter.bat')
+			os.startfile(r"C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\scripts\_START_JUPYTER.py")
 
 
 		# TaskStatus
@@ -262,7 +267,7 @@ class ConfigMenu(QtGui.QMenu):
 
 
 		qth.makeAction(schedule, 'Tripletex Sync',
-		               lambda *x: run_beta_script('/apps/schedule/tripletex_import2.py'),
+		               lambda *x: run_alpha_script('/apps/schedule/tripletex_import3.py'),
 		               icon=qicons.logos.tripletex_16)
 		qth.makeAction(schedule, 'Tripletex Jupyter',
 		               lambda *x: run_ipython(),

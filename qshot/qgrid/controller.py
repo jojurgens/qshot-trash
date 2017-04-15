@@ -789,6 +789,10 @@ class Controller(QtCore.QObject):
 
 
 	def copyData(self, visibleOnly=True, selectedOnly=False, setClipboard=False):
+		# Starting column select gui for copying/exporting data, but that has to wait
+		#import qshot._compat.qgrid_compat as compat
+		#return compat.copyData(self, None, visibleOnly, selectedOnly,
+		#                       setClipboard, selectColumns=True)
 		view = self.VIEW
 		if selectedOnly:
 			sourceData = [x.sourcedata for x in view.getSelected()]

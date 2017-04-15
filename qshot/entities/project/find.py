@@ -5,11 +5,11 @@ from qshot.sql import whore
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.configg.gui as CONFIG2
-_PRINT_QUERY_TIMING = CONFIG2.print_calls['startup']
 
 import qshot.loggers
 _LOGNAME = 'qshot.entities.project.find'
 _CRITICAL = qshot.loggers.register_logger(_LOGNAME).critical
+_PRINT_QUERY_TIMING = qshot.loggers.print_calls['startup']
 
 class CachedQueries(object):
 	__shared_state__ = {}

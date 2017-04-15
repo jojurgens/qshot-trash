@@ -561,6 +561,7 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 		imageColumns = [c for c in model.COLUMNS if c['datatype'] in ('image','filmstrip')]
 
 		img = item.getCell(imageColumns[0]['name'])['value'] or ''
+		img_datatype = type(img) # debug
 		if isinstance(img, dict):
 			# moviedrop bug
 			if 'thumbnail_path' not in img and 'thumbnail' in img:

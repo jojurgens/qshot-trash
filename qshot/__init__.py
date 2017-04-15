@@ -97,6 +97,8 @@ __qscripts_version__ = 'release'
 _pth = __file__.lower()
 if 'qshot-dev' in _pth:
 	__qscripts_version__ = 'beta'
+
+
 # ------------------------------------------------------------------------------
 def __SCRIPT_PATHS(): pass
 
@@ -129,6 +131,33 @@ del(opd,k)
 # refactor galore
 GALLERY = 'files'
 ASSETFILE = 'Assetfile'
+# ==============================================================================
+def __COLORS(): pass
+
+# colors
+_BASE = 55     # list background, tab stripe, button borders
+_WINDOW = 65   # general background color
+_TEXT = 220
+_BUTTON = 80
+
+if EXECUTABLE=='rv':
+	_BASE = 45
+	_WINDOW = 50
+
+# used by grid, not by gui
+COLORS = {
+    '_base':      _BASE,
+    '_window':    _WINDOW,
+    '_text':      _TEXT,
+    '_button':    _TEXT,
+    'base_rgb':   (_BASE,_BASE,_BASE),
+    'window_rgb': (_WINDOW,_WINDOW,_WINDOW),
+    'button_rgb': (_BUTTON,_BUTTON,_BUTTON), # button, scrollbar, header
+    'text_rgb':   (_TEXT,_TEXT,_TEXT),
+    'rowDarkNot_rgb':  (65,65,65),
+    'rowLightNot_rgb': (57,57,57),
+}
+
 
 # ==============================================================================
 def __EXCEPTIONS(): pass
@@ -751,7 +780,9 @@ constants = _Constants()
 
 
 if __name__=='__main__':
-	print get_environment()['text']
+	import qshot
+	print '\n'.join(sorted(dir(qshot)))
+##	print get_environment()['text']
 ##	import qshot
 ##	print qshot.LoggedInUser.name
 ##	print qshot.LoggedInUser.user

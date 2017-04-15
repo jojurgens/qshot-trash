@@ -18,18 +18,21 @@ from qshot.api._base import resolve
 from qshot.programs.dragon.paths import get_paths
 
 
-def create_if(entity, step='', moviefile='', commit=True):
+def create_or_update(entity, step='', moviefile='', commit=True):
 	if not moviefile:
 		raise ValueError('not step or not moviefile')
 
-	entity = resolve(entity['entity_type'], entity)
+	entity = resolve(entity['entity_type'], entity, precommit=False) # SLOW SLOW SLOW
 	moviefile = Path(moviefile).fslash
 	movie = None
 	result = ''
 
-	for m in entity.movies:
-		if m.step==step and m.path_base==moviefile:
-			movie = m
+	# Match by step and path to movies that have already been registered
+	# on this shot. If we find a match, we'll just update file size and date;
+	# otherwise, we create a new record
+	for mov in entity.movies:
+		if mov.step==step and mov.path_base == moviefile:
+			movie = mov
 			break
 
 	if not movie:
@@ -59,9 +62,9 @@ def create_if(entity, step='', moviefile='', commit=True):
 	else:
 		movie.exists = False
 
-	# you stupid twat. probably remove this - unless it's used somewhere?
-	if movie.file_date:
-		movie.age = (NOW - movie.file_date).days
+##	# you stupid twat. probably remove this - unless it's used somewhere?
+##	if movie.file_date:
+##		movie.age = (NOW - movie.file_date).days
 
 	# copy thumbnail from matching version
 	_set_thumbnail(entity, step, movie)
@@ -71,9 +74,9 @@ def create_if(entity, step='', moviefile='', commit=True):
 	return movie
 
 def _set_thumbnail(entity, step, movie):
-	if entity.projectname in ('solan2','hakkebakke'):
+	if entity.projectname in ('solan2','solan3','hakkebakke'):
 		# Comp movie may actually represent the denoise or cleanup, so use
-		# thumbnail from whichever Version is available
+		# thumbnail from whichever Version is available - ************************** JESUS CHRIST THIS IS SLOW!
 		if step=='comp':
 			step_versions = [v for v in entity.versions
 			                 if v.step in ('denoise','cleanup','comp') and v.master]
@@ -121,22 +124,22 @@ def _batch_update_solan():
 		                      'animatic/%s_animatic_v001.mov') % (s.seqname, s.code))
 		comp_path = Path('C:/qvisten/solan2/editorial/sequences/%s/shots/comp/%s_comp.mov'\
 		                 % (s.seqname, s.code))
-		#MOVIES.append(create_if(s, 'animatic', animatic_path))
+		#MOVIES.append(create_or_update(s, 'animatic', animatic_path))
 		print 'Solan %i of %i' % (i+1, len(shots))
 		if animatic_path.exists():
-			MOVIES.append(create_if(s, 'animatic', animatic_path, commit=False))
+			MOVIES.append(create_or_update(s, 'animatic', animatic_path, commit=False))
 		if comp_path.exists():
-			MOVIES.append(create_if(s, 'comp', comp_path, commit=False))
+			MOVIES.append(create_or_update(s, 'comp', comp_path, commit=False))
 		if s.code in shoot_movs:
 			for mov in shoot_movs[s.code]:
-				MOVIES.append(create_if(s, 'shoot', mov, commit=False))
+				MOVIES.append(create_or_update(s, 'shoot', mov, commit=False))
 		if i % 100 == 0:
 			Shot.commit()
 	Shot.commit()
 	return MOVIES
 
 
-def _batch_update_knutsen(projectname):
+def scan_movies(projectname):
 	import time
 	tm = TM = time.time()
 	# todo: join along path; shot.movies
@@ -144,7 +147,7 @@ def _batch_update_knutsen(projectname):
 	seqs = Sequence.find(Sequence.projectname==projectname,
 	                     Sequence.status != 'omt',
 	                     joinedload=['shots'])
-	# hack until we have join along path
+
 	shots = Shot.find(Shot.projectname==projectname,
 	                  Shot.status != 'omt',
 	                  joinedload=['movies','versions'])
@@ -156,29 +159,8 @@ def _batch_update_knutsen(projectname):
 	ORPHANS = []
 	y = 1
 	for seq in seqs:
-		print projectname, seq.code
-		seqshots = dict((s.code, s) for s in seq.shots)
-		seqmov_dir = Path(path_template % seq.code)
-		if not seqmov_dir.exists():
-			continue
-##		movies = [m for m in seqmov_dir.walk('*.mov')]
-		for mov in seqmov_dir.walk('*.mov'):
-			step = mov.parent.stem
-			if step not in ('animatic', 'shoot', 'layout','block',
-			                'anim','sim','comp','render'): # project get steps/dbconfig
-##				ORPHANS.append((seq.code, mov)); continue
-				step = None
-			shotname = mov.stem[:13]
-			shot = seqshots.get(shotname)
-			if shot:
-##				seqshots[shotname]['step_movs'].setdefault(step, [])
-##				seqshots[shotname]['step_movs'][step].append(mov)
-				if not step or not mov:
-##					step
-					continue
-				MOVIES.append([shot, step, mov])
-			else:
-				ORPHANS.append((seq.code, mov))
+		# _scan_moviedir(seq, steps, master_only, NOT_MASTER, MOVIES, ORPHANS) # separate _scan_moviedir merge down to 2.6
+		_scan_moviedir(seq, projectname, path_template, MOVIES, ORPHANS)
 	print 'Found %i movies in %s sec' % (len(MOVIES), round(time.time()-tm, 3))
 	tm = time.time()
 
@@ -186,7 +168,7 @@ def _batch_update_knutsen(projectname):
 	for i, (shot, step, mov) in enumerate(MOVIES):
 		if '_v00' in mov:
 			continue
-		movie = create_if(shot, step, mov, False)
+		movie = create_or_update(shot, step, mov, False)
 		if movie.NEW:
 			RECORDS_new.append(movie)
 		else:
@@ -208,8 +190,40 @@ def _batch_update_knutsen(projectname):
 	        'unchanged': None,
 	        'orphans':   ORPHANS}
 
+def _scan_moviedir(seq, projectname, path_template, MOVIES, ORPHANS):
+	#print projectname, seq.code
+	seqshots = dict((s.code, s) for s in seq.shots)
+	seqmov_dir = Path(path_template % seq.code)
+	if not seqmov_dir.exists():
+		return
+
+##	movies = [m for m in seqmov_dir.walk('*.mov')]
+	for mov in seqmov_dir.walk('*.mov'):
+		# cheap hack - we expect mov name to end with step
+		step = mov.parent.stem
+		if step not in ('animatic', 'shoot', 'layout', 'block',
+		                'anim', 'sim','comp','render'): # TODO: project get steps/dbconfig
+			ORPHANS.append((seq.code, mov)); continue
+			#step = None
+			return
+		shotname = mov.stem[:13]
+		shot = seqshots.get(shotname)
+		if shot:
+##			seqshots[shotname]['step_movs'].setdefault(step, [])
+##			seqshots[shotname]['step_movs'][step].append(mov)
+			if not step or not mov:
+##				step
+				continue
+			MOVIES.append([shot, step, mov])
+		else:
+			ORPHANS.append((seq.code, mov))
+
 
 def set_movie_info(movies, commit=100):
+	if not movies:
+		return
+	if not isinstance(movies, (list,set,tuple)):
+		movies = [movies]
 	import qshot.lib.video as video
 	for i, movie in enumerate(movies):
 		try:
@@ -227,7 +241,7 @@ def set_movie_info(movies, commit=100):
 	Movie.commit()
 
 
-def label_columns(columns, separator='__'):
+def _sqa_label_columns(columns, separator='__'):
 	labeled = []
 	for col in columns:
 		name = str(col)
@@ -242,7 +256,7 @@ def find_outdated_movies(projectname, step):
 	           Movie.code, Version.code,
 	           Movie.step, Version.step,
 	           Movie.file_date, Version.newest)
-	columns = label_columns(columns)
+	columns = _sqa_label_columns(columns)
 
 	shots = Movie.query(*columns)\
 	    .filter(Movie.file_date < Version.newest)\
@@ -256,7 +270,7 @@ def find_outdated_movies(projectname, step):
 	import qshot.sql.helpers as sqh
 	sqh.print_query(shots)
 	shits = shots.all()
-	shots
+
 
 if __name__=='__main__':
 	#if 'qshot-dev' in __file__:
@@ -268,21 +282,21 @@ if __name__=='__main__':
 
 	if len(sys.argv)>1:
 		projectname = sys.argv[1]
-		if 'solan' in projectname or 'solan' in projectname:
+		if 'solan' in projectname:
 			_batch_update_solan()
 			movs = Movie.find(Movie._info==None,
 					          or_(Movie.info_date==None,
 					              Movie.info_date < Movie.file_date),
 			                  Movie.projectname=='solan2')
 		else:
-			_batch_update_knutsen(projectname)
+			scan_movies(projectname)
 			movs = Movie.query().filter(or_(Movie.info_date==None,
 			                                Movie.info_date < Movie.file_date),
 			                            Movie.projectname==projectname)
 			movs = movs.all()
 	else:
 		_batch_update_solan()
-		_batch_update_knutsen()
+		scan_movies()
 		#print 'Set info on %i movies' % len(movs)
 		movs = Movie.find(Movie.projectname==projectname,
 		                  or_(Movie.info_date==None,

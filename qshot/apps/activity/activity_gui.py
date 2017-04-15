@@ -41,12 +41,14 @@ class ActivityTab(QtGui.QWidget):
 			return
 		#print page, widget, view, rows
 		self.clear()
-		entity_type = self.config_page['page_type']
-		thread = ActivityLoadThread(self, self.config_page['page_type'],
-				                    [x.sourcedata for x in rows])
-		self._threads.append(thread)
-		thread.result.connect(self._do_load)
-		thread.start()
+		if rows:
+			if not isinstance(rows[0], dict):
+				rows = [x.sourcedata for x in rows]
+			entity_type = self.config_page['page_type']
+			thread = ActivityLoadThread(self, self.config_page['page_type'], rows)
+			self._threads.append(thread)
+			thread.result.connect(self._do_load)
+			thread.start()
 
 		#if not rows:
 		#	self.clear()
@@ -55,7 +57,7 @@ class ActivityTab(QtGui.QWidget):
 		##	ids = [x.sourcedata['id'] for x in rows]
 		##except:
 		##	ids = [x['id'] for x in rows]
-        ##
+		##
 		##self._do_load(ids)
 
 	def _do_load(self, thread, html):

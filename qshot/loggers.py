@@ -43,6 +43,13 @@ EXCLUDE = []
 ##    '.main_pages',
 ##]
 
+print_calls = {
+    'startup': False,
+    'api.query/args': False,
+    'sql.find.find_shots - query': False
+}
+
+
 def time_build(*x):
 	pass # 2.4 compatibility
 
