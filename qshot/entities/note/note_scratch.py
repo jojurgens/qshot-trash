@@ -61,15 +61,54 @@ def APP_save(self,
 ##			        if x not in ('creating_new','self', 'id', 'link_type', 'all_steps_hack',
 ##		                         'loc', 'SAVED_ENTITY', 'refresh_context', 'caller', 'link_ids',
 ##		                         'auto_create_tasks', '_strip_step_from_subject'))
-		args = locals().copy()
 		if link_ids: # If given link_ids create a new note
-			args[link_type.lower()+'s'] = link_ids
-			args['subject'] = _strip_step_from_subject(self, args['subject'],
-			                                           all_steps_hack)
+			##args[link_type.lower()+'s'] = link_ids
+			##args['subject'] = _strip_step_from_subject(self, args['subject'],
+			##                                           all_steps_hack)
 
-			SAVED_ENTITY = api_note.create_note(**args)
+			#SAVED_ENTITY = api_note.create_note(**args)
+			CREATE_ARGS = dict(
+			    subject        = _strip_step_from_subject(self, subject, all_steps_hack),
+			    content        = '',
+			    #author         = '',
+			    #written_by     = '',
+			    #data           = None,
+			    #status         = '',
+			    #closed         = False,
+			    type           = type,
+			    step           = step,
+			    project        = self.context.project['ID'],
+			    #assets         = None,
+			    #sequences      = None,
+			    #shots          = None,
+			    #takes          = None,
+			    #versions       = None,
+			    ##movies         = None,
+			    #assetfiles     = None,
+			    #tasks          = None,
+                #
+			    #ticket         = False,
+			    auto_create_tasks = True, # project, shot, asset, task
+			    commit = True)
+			# Add entity we're creating note on - for example `shots`, `assets`
+			CREATE_ARGS[link_type.lower()+'s'] = link_ids
+
+			"""For example:
+			CREATE_ARGS = {'auto_create_tasks': True,
+			               'commit': True,
+			               'content': '',
+			               'project': {'code': ''},
+			               'step': None,
+			               'subject': u'asdasdasd',
+			               'type': 'todo',
+			               'versions': 18338}"""
+
+			# Do it!
+			SAVED_ENTITY = api_note.create_note(**CREATE_ARGS)
 			self.log.debug('api created note')
 		else:
+			args = locals().copy()
+			del(args['loc'])
 			SAVED_ENTITY = Note.find_one(Note.id==id)
 			for k, v in args.items():
 				if v is not qshot.NULL:
