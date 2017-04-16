@@ -500,7 +500,18 @@ def find_notes_by_linked_entity(link_type,
                                 caller='',
                                 return_query=False,
                                 force_include_notes = None):
-	'''Helper function to find notes by the ProjectEntities or tasks that they're linked to'''
+	"""
+	Helper function to find notes by the entities (Shot, Asset, Version), or the tasks
+	that they're linked to
+
+	When fetching notes on shots, a join will be added to also get versions.
+
+	When notes are loaded on the Task page, we will be getting *all* notes
+	linked to the task's parent entity; not just the notes linked to that
+	specific task. Might want to make this configgable
+	"""
+	# Todo 2017-04-16: When fething notes on tasks, we're asking for original entity, right?
+
 	# RELATIONAL QUERY #
 	#LOG(str(locals()))
 	if link_type=='Cut':
@@ -529,7 +540,11 @@ def find_notes_by_linked_entity(link_type,
 ##		                .join(table.notes)\
 ##		                .filter(table.id==linked_id)
 
-	query = Note.query().join(table.notes).filter(table.id==linked_id)
+	if link_type=='Shot':
+		query = Note.query(joinedload=['versions']).join(table.notes).filter(table.id==linked_id)
+	else:
+		query = Note.query().join(table.notes).filter(table.id==linked_id)
+
 	if force_include_notes:
 		query = query.filter(m.or_(table.id==linked_id, Note.id.in_(force_include_notes)))
 	else:
