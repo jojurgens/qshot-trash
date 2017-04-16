@@ -365,7 +365,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			self._versionButton.deleteLater()
 		reload(note_scratch)
 		butt = note_scratch.LinkedVersionButton(self)
-		butt.clicked.connect(self._addVersionButton)
 		self.gui._verticalLayout_10.addWidget(butt)
 		self._versionButton = butt
 

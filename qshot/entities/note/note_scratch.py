@@ -5,23 +5,193 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 NULL = qshot.NULL
 
-class LinkedVersionButton(QtGui.QPushButton):
+import qshot.apps.sm_schedule.schedule_board.schedule_board as smboard
+
+import qshot.qt.tank.playback_label as plb
+from qshot.qt.QtGui import QColor
+from qshot.configg.gui import look
+COLORS = look['colors']['accordion']
+
+class LinkedVersionButton(plb.ShotgunPlaybackButton):
+	config = {'dayLabelHeight': 30,
+		      'emptySucker': 20,
+		      'shotBoxHeight': 105,
+		      'shotBoxSpacing': 5,
+		      'shotBoxWidth': 138,
+		      'shotSpacing': 15,
+		      'showThumbnails': True,
+		      'thumbnailHeight': 72}
+
+	def __init__(self, parent):
+		super(LinkedVersionButton, self).__init__(parent)
+		self._version = None
+		self.setFixedHeight(105)
+
 	def load(self, version):
-		thumbnail = version['thumbnail']
-		self.setText(version['code'])
+		#thumbnail = version['thumbnail']
+		#self.setText(version['code'])
+		self._version = version
+		self._version = version
+		#self.repaint()
+
+	CALLED = 0
+	def paintEvent( self, event ):
+		if not self._version:
+			return
+		self.CALLED += 1
+
+		painter = QtGui.QPainter()
+		painter.begin(self)
+
+		RECT = self.rect()
+		x, y, w, h = RECT.x(), RECT.y(), RECT.width(), RECT.height()
+##		roundness = 4
+
+		self._paintShotName(painter, x, y, w)#, height_offset, h, roundness)
+
+		# draw border around title rect
+		#if COLORS['show_border']:
+
+		if self.config['showThumbnails']:
+			thumbnail = self._version['thumbnail']
+			if thumbnail and thumbnail['thumbnail_path']:
+				img = thumbnail['thumbnail_path']
+				if '%' in img:
+					img = img % 64
+				pixmap = QtGui.QPixmap(img)
+				painter.drawPixmap(x + self.config['shotBoxSpacing'],
+								   y + self.config['shotBoxSpacing'],
+								   pixmap)
+			else:
+				self
+		#self._paintBorder(painter, x, y, w)
+
+		if self._hover:
+			try:
+				# set up semi transparent backdrop
+				painter.setRenderHint(QtGui.QPainter.Antialiasing)
+
+				# draw image
+				painter.translate((painter.device().width() / 2) - (self._play_icon.width()/2),
+					              (painter.device().height() / 2) - (self._play_icon.height()/2) - 10)
+
+				if QtGui.QApplication.mouseButtons() == Qt.LeftButton:
+					painter.drawPixmap( QtCore.QPoint(0, 0), self._play_icon)
+				else:
+					painter.drawPixmap( QtCore.QPoint(0, 0), self._play_icon_inactive)
+
+			except:
+				pass
+
+		painter.end()
+		super(LinkedVersionButton, self).paintEvent(event)
+
+
+	def thumbnailRect(self, rect=None, upperEnd=False):
+		rect = rect or self.rect()
+		return QtCore.QRect(rect.x() + self.config['shotBoxSpacing'],
+				        rect.x() + self.config['shotBoxSpacing'],
+				        128, [77,20][upperEnd])
+
+	def playRect(self):
+		rect = self.rect()
+		return QtCore.QRect(rect.x() + (self.width() / 2) - (self._play_icon.width()/2),
+				            rect.y() + (self.height() / 2) - (self._play_icon.height()/2) - 10,
+				            41, 41)
+
+
+
+	def _paintBorder(self, painter, x, y, w):
+		pen = QtGui.QPen(QColor(40,40,40),1)
+		painter.setPen(pen)
+		yb = y+self.config['shotBoxHeight'] - 4
+		r = w-1
+		painter.drawLine(x,  y, r,  y) # top
+		painter.drawLine(x, yb, r, yb) # bottom
+		painter.drawLine(x, y, x, yb) # left
+		painter.drawLine(r, y, r, yb) # right
+
+
+	def _paintShotName(self, painter, x, y, w):
+		cnf = self.config
+		rect = QtCore.QRect( x+1, y+1, w-1, y+cnf['shotBoxHeight']-5)
+		painter.fillRect(rect, QColor(*COLORS['headerColor']))
+##		#painter.fillRect(rect, QColor('red'))
+##		if cnf['showThumbnails']:
+##			y = y + cnf['thumbnailHeight'] + cnf['shotBoxSpacing'] * 2
+##		else:
+##			y += cnf['shotBoxSpacing']
+
+		#if self._version['_SHOOT_TASK:
+		#	if 	self._version['_SHOOT_TASK.status:
+		#		status = STATUSES.get(self._version['_SHOOT_TASK.status)
+		#		if status:
+		#			pixmap = status.icon.getQPixmap()
+		#			icon_y = y+5
+		#			if self.config['showThumbnails']:
+		#				icon_y = y + cnf['thumbnailHeight'] + cnf['shotBoxSpacing'] * 2
+		#			painter.drawPixmap(x + cnf['shotBoxSpacing'], icon_y, pixmap)
+
+		pen = QtGui.QPen(QColor(*COLORS['textColor'])) # QtGui.QPalette.Shadow
+		painter.setPen(pen)
+
+		font = QtGui.QFont()
+		font.setBold(True)
+		painter.setFont(font)
+		#if cnf['showThumbnails']:
+		labelRect = self.labelRect()
+		painter.drawText(labelRect,
+				         Qt.AlignLeft | Qt.AlignTop, self._version['code'])
+
+##		# draw seconds
+##		font = QtGui.QFont()
+##		painter.setFont(font)
+##		pen = QtGui.QPen(QColor(150,150,150)) # QtGui.QPalette.Shadow
+##		painter.setPen(pen)
+##		#if cnf['showThumbnails']:
+##		painter.drawText(rect.x()+rect.width()-35,
+##				         labelRect.y(), 30, 30,
+##				         Qt.AlignRight | Qt.AlignTop,
+##				         self._version['seconds'][:-4])
+
+	def labelRect(self, rect=None):
+		rect = rect or self.rect()
+		cnf = self.config
+		if cnf['showThumbnails']:
+			y = rect.y() + cnf['thumbnailHeight'] + cnf['shotBoxSpacing'] * 2
+		else:
+			y = rect.y() + cnf['shotBoxSpacing']
+		return QtCore.QRect(rect.x() + cnf['shotBoxSpacing'] + 16, y,  self.width(),  16)
+
+	def play(self):
+		pass
+		#import qshot.gui.main_config as main_config
+		#import qshot.programs.rv.rv as rv
+		#import qshot.reader2 as read2
+	#
+		#self.config_global = main_config.Config(self)
+		#self.page_type = 'Shot'
+	#
+		#shotlist = [self._version['extract().copy()]
+		#read2.add_master_version_to_shot(shotlist, inject=True)
+	#
+		#playback, playlist = rv.get_playlist_from_shotlist(self, shotlist)
+		#rv.Rv(playlist).play()
+
+
 
 def APP_save(self,
              id = None,
              link_type = NULL,
              link_ids = None,
-	         subject = NULL,
+             subject = NULL,
              content = NULL,
              status = NULL,
              step = NULL,
-	         type = NULL,
+             type = NULL,
              author = NULL,
              save_reply = False,
-	         auto_create_tasks  =  True,
+             auto_create_tasks  =  True,
              all_steps_hack = None,
              callback  =  None,
              refresh_context = True,
@@ -44,8 +214,8 @@ def APP_save(self,
 	SAVED_ENTITY = None
 	if save_reply:
 		reply = Reply(code = str(dt.datetime.now()),
-		              content = content,
-		              author = qshot.LoggedInUser.name.capitalize())
+				      content = content,
+				      author = qshot.LoggedInUser.name.capitalize())
 
 		NOTE = self.find_one(id, joinedload=['replies'])
 		NOTE.replies.append(reply)
@@ -73,28 +243,28 @@ def APP_save(self,
 
 			#SAVED_ENTITY = api_note.create_note(**args)
 			CREATE_ARGS = dict(
-			    subject        = _strip_step_from_subject(self, subject, all_steps_hack),
-			    content        = '',
-			    #author         = '',
-			    #written_by     = '',
-			    #data           = None,
-			    #status         = '',
-			    #closed         = False,
-			    type           = type,
-			    step           = step,
-			    project        = self.context.project['ID'],
-			    #assets         = None,
-			    #sequences      = None,
-			    #shots          = None,
-			    #takes          = None,
-			    #versions       = None,
-			    ##movies         = None,
-			    #assetfiles     = None,
-			    #tasks          = None,
-                #
-			    #ticket         = False,
-			    auto_create_tasks = True, # project, shot, asset, task
-			    commit = True)
+				subject        = _strip_step_from_subject(self, subject, all_steps_hack),
+				content        = '',
+				#author         = '',
+				#written_by     = '',
+				#data           = None,
+				#status         = '',
+				#closed         = False,
+				type           = type,
+				step           = step,
+				project        = self.context.project['ID'],
+				#assets         = None,
+				#sequences      = None,
+				#shots          = None,
+				#takes          = None,
+				#versions       = None,
+				##movies         = None,
+				#assetfiles     = None,
+				#tasks          = None,
+				#
+				#ticket         = False,
+				auto_create_tasks = True, # project, shot, asset, task
+				commit = True)
 			# Add entity we're creating note on - for example `shots`, `assets`
 			CREATE_ARGS[link_type.lower()+'s'] = link_ids
 
@@ -203,14 +373,14 @@ class CopyPasteNote(object):
 		def do_it():
 			if not widget._note_values:
 				QtGui.QMessageBox.information(widget, 'Nope', 'No note selected',
-				                              QtGui.QMessageBox.Ok)
+								              QtGui.QMessageBox.Ok)
 				return
 			slef._copied_note = {'subject': gui.f_subject_edit.text(),
-			                     'content': gui.f_content_edit.toPlainText(),
-			                     'type':   'todo',
-			                     'author': qshot.LoggedInUser.name.capitalize(),
-			                     'step':   gui.combo_step.get_value(),
-			                     'attachments': widget._note_values['attachment']}
+						         'content': gui.f_content_edit.toPlainText(),
+						         'type':   'todo',
+						         'author': qshot.LoggedInUser.name.capitalize(),
+						         'step':   gui.combo_step.get_value(),
+						         'attachments': widget._note_values['attachment']}
 
 			if gui.button_type_sticky.isChecked():
 				slef._copied_note['type'] = 'sticky'
@@ -224,8 +394,8 @@ class CopyPasteNote(object):
 			except:
 				if alvaro:
 					QtGui.QMessageBox.information(widget, 'Goddamn',
-					                              'Tell Jo that the clipboard error ocurred',
-					                              QtGui.QMessageBox.Ok)
+										          'Tell Jo that the clipboard error ocurred',
+										          QtGui.QMessageBox.Ok)
 
 			from qshot import Path
 			copied_note = slef._copied_note.copy()
@@ -233,7 +403,7 @@ class CopyPasteNote(object):
 				# FIXED THAT GODDAMN COPY/PASTE BUG (i hope)
 				copied_note['step'] = copied_note['step'].code
 			pastefile = Path.gettempdir().mkfile('qshot_note_paste')\
-			    .write(copied_note, pickle=True)
+				.write(copied_note, pickle=True)
 
 			check_paste = pastefile.read(pickle=True)
 			if check_paste != copied_note:
@@ -261,8 +431,8 @@ class CopyPasteNote(object):
 			debughack.append(0)
 			if not paste.exists():
 				QtGui.QMessageBox.warning(widget, 'Paste what?',
-				                          'Could not find any paste data',
-				                          QtGui.QMessageBox.Ok)
+								          'Could not find any paste data',
+								          QtGui.QMessageBox.Ok)
 				return
 			data = paste.read(pickle=True)
 			debughack.append(1); DEBUG['paste_note']= locals()
@@ -339,7 +509,7 @@ def form_isEditing(self, breakpoint=False):
 		breakpoint
 
 	if note and (not _equal(subject_gui, subject_note)  \
-                 or not _equal(content_gui, content_note)):
+		         or not _equal(content_gui, content_note)):
 		gui.xx_label_dirty.setText('dirty')
 		gui._row3_saveCancel_newNote.setStyleSheet('border: 1px solid yellow;')
 		return True
