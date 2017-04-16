@@ -356,7 +356,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 				self._loadManager.loadNotes(selected[0])
 			else:
 				self.noteApp.clear_context()
-				note_widget.box.clearNoteEdit()
+				self.note_widget.box.clearNoteEdit() # breakpoint 2017-04-16
 			#self.note_widget.headerWidget.titleLabel.show()
 		elif activeTab.__class__.__name__=='DetailsForm':
 			self

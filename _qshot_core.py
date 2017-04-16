@@ -382,6 +382,11 @@ class Application(object):
 		self._show_messagebox('critical', message, title)
 
 	def show_traceback(self, exception):
+		"""
+		Show a big and scary dialog to the user displaying a complete traceback
+		and the exception text. Then re-raise the actual exception.
+		"""
+		# todo: Show a slightly more friendly gui, w traceback text hidden by default.
 		from qshot.qt import QtGui
 		message = u'%s: %s' % (exception.__class__.__name__,
 	                          unicode(exception))

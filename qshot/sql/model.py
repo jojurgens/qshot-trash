@@ -984,7 +984,7 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 			return
 
 		if not linked_ids:
-			raise Exception('No linked entities found')
+			warnings.warn('No linked entities found')
 
 		self.tasks = tasks
 		self.step = step
