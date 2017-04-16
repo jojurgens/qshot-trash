@@ -4,6 +4,7 @@ import os
 import datetime as dt
 from datetime import datetime
 import weakref
+import warnings
 
 import qshot
 from qshot import Path
@@ -220,6 +221,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.picture_boxes = []
 		gui.noteAttachmentsWidget_placeholder.hide()
 		gui._replyBoxes_placeholder.hide()
+		self._addVersionButton()
 
 		for i in range(5):
 			self._addAttachmentButton(i+1)
@@ -356,6 +358,17 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	signal_deleteAttachment = QtCore.pyqtSignal(list)
 	signal_revertAnnotations = QtCore.pyqtSignal(list)
 
+	def _addVersionButton(self):
+		self.log.debug2('')
+		if hasattr(self, '_versionButton'):
+			self._versionButton.hide()
+			self._versionButton.deleteLater()
+		reload(note_scratch)
+		butt = note_scratch.LinkedVersionButton(self)
+		butt.clicked.connect(self._addVersionButton)
+		self.gui._verticalLayout_10.addWidget(butt)
+		self._versionButton = butt
+
 	def _addAttachmentButton(self, index):
 		self.log.debug2('')
 		butt = note_widgets.ThumbnailButton(self)
@@ -402,37 +415,48 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def _doLoadForm(self, note):
 		self.log.info(u"_doLoadForm: '%s'" % note['code']) # note['STR']
-
+		# hide email button
 		self.gui._row7_sendMail.hide()
 
+		# Disable note form if current note belongs to an inactive project,
+		# or of it is closed. Not sure if this works
 		if _note.ENABLE_DISABLE_FORM:
 			if _note.DISABLE_INACTIVE_PROJECTS \
 			   and 'project' in note \
 			   and note['project']['status'].lower() not in ('active', 'test'):
 				self.log.debug('   Project is inactive; disable form')
-				#self.setDisabled(True)
+				self.setDisabled(True)
 			elif not note or note['closed']:
 				self.log.debug('   Note is closed; disable form')
-				#self.setDisabled(True)
+				self.setDisabled(True)
 			else:
 				if not self.isEnabled():
 					self.log.debug('   Note is open; enable form')
-				#self.setEnabled(True)
+				self.setEnabled(True)
 
+		# ----------------------------------------------------------------------
+
+		# Appearently note has replies, but they have not been loaded, so do it now.
+		# Doing this inside gui is silly, perhaps
 		if note.get('reply_count') and 'replies' not in note:
 			reply_count = note['reply_count']
 			note = self.NoteApp.find_one(note['id'], joinedload=['replies'])
 			note = note.extract()
 			note['reply_count'] = reply_count
 
+		# ----------------------------------------------------------------------
+
 ##		if self.creating_something=='note':
 ##			self.set_create_note_mode('create_note', 'load_note_in_form 1')
 ##			self.gui.f_note_id.setText('fuck no')
 ##		else:
+		# Set values on debug widgets
 		self.gui.f_note_id.setText(str(note['id'])) # QtGui.QApplication.processEvents()
 		self.set_create_note_mode('read_note', caller='NoteEditArea.load_note_in_form 1') # uh
 
-		# set input widgets text
+		# ----------------------------------------------------------------------
+
+		# Set text in subject/content widgets
 		for k, v in note.items():
 			if k=='created_at' and isinstance(v, dt.datetime):
 				v = v.strftime('%a, %b %d')
@@ -445,7 +469,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			if field:
 				qth.setValue(field, v, blockSignals=True)
 
-		# set step/type button icons
+		# ----------------------------------------------------------------------
+		# Set step/type button icons
 		icon_type, icon_status, icon_step = None, None, None
 		if note:
 			icon_type = note_cell._ICONS['type'].get(note['type'])
@@ -472,9 +497,16 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			self.gui.button_status.setVisible(note['type'] == 'todo')
 		self._refresh_step_menu(note)
 
-		# show/hide replies
+		# ----------------------------------------------------------------------
+		# Show/hide widgets for replies and attached images
 		self.load_replies(note.get('replies',[]))
 		self._load_images(note)
+
+		# show hide Version button
+		if note.get('versions'):
+			if len(note['versions'])>1:
+				warnings.warn('note is connected to more than 1 version')
+			self._versionButton.load(note['versions'][0])
 
 
 	@property

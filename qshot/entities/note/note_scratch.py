@@ -5,6 +5,11 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 NULL = qshot.NULL
 
+class LinkedVersionButton(QtGui.QPushButton):
+	def load(self, version):
+		thumbnail = version['thumbnail']
+		self.setText(version['code'])
+
 def APP_save(self,
              id = None,
              link_type = NULL,
