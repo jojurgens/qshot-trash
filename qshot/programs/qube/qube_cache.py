@@ -179,34 +179,6 @@ def _extract_from_arnold_log(log, peaks, cpu_use):
 			if use>1:
 				cpu_use.append(float(use))
 
-def update_active_jobs():
-	querystr = ("SELECT `id`,`name` FROM job WHERE `status`=%s AND name NOT LIKE '%%qshot%%'"
-		        % qdb.QUBE_STATUS['running'])
-	print 'Updating active jobs:'
-	jobs = qdb.execute_query(querystr)
-	for j in jobs:
-		print '    %s (%i)' % (j['name'], j['id'])
-	ids = [j['id'] for j in jobs]
-	main(ids)
-
-
-def main(ids=None):
-	if ids and not isinstance(ids, (list,tuple)):
-		ids = [ids]
-	update_jobs(ids=ids)
-	sync_cache(ids=ids)
-	extract_from_arnold_logs(ids=ids)
-	print 'Done'
-
-def pfx_convertTimestampToDatetime(job, data):
-	'''convert timestamp to date/time format'''
-	if data.count('.'):
-		data = data.split('.')[1]
-	if job[data] == 946702800:  # '0' converted from qube epoch to standard time epoch
-		return datetime.datetime.fromtimestamp(0)
-	else:
-		return datetime.datetime.fromtimestamp(job[data])
-
 def check_deleted():
 	"""Set deleted=1 on cache records that can no longer be found by Qube's api"""
 	tm = time.time()
@@ -246,8 +218,20 @@ def set_dates():
 			return "'%s'" % datetime.datetime.fromtimestamp(job[data])
 	#---------------------------------------------------------------------------
 	tm = time.time()
-	jobs = sqh.execute(("SELECT * FROM renderjob WHERE deleted=0"
-	                    " AND timecomplete IS NULL ORDER BY id"))
+	statement = """SELECT * FROM renderjob
+	WHERE deleted=0
+	  AND ((timecomplete IS NULL
+	        AND `status` NOT IN ('blocked', 'pending', 'running'))
+	       OR (timestart IS NULL
+	           AND `status` NOT IN ('blocked', 'pending'))
+	       OR timesubmit IS NULL)
+	  AND NOT (timecomplete IS NULL
+	           AND `status`='killed'
+	           AND timesubmit IS NOT NULL
+	           AND timestart IS NOT NULL)
+	ORDER BY id"""
+	jobs = sqh.execute(statement)
+
 	date_columns = ('timesubmit','timestart','timecomplete')
 	for i,j in enumerate(jobs):
 		#print '-'*100
@@ -261,7 +245,7 @@ def set_dates():
 				qbdate = convertTimestampToDatetime(qbjob[0], k.replace('tm_',''))
 				changes.append("%s = %s" % (k, qbdate))
 			statement = 'UPDATE renderjob SET %s WHERE id=%i' % (', '.join(changes), j['id'])
-			print ("\n/*{time} - {num} of {count} - {job[id]}: '{job[name]}' */\n{statement};"
+			print ("\n/*{time} - {num} of {count} - {job[id]}/{job[status]}: '{job[name]}' */\n{statement};"
 			       .format(time=round(time.time()-tm, 3),
 			               statement = statement,
 			               job = j,
@@ -275,34 +259,28 @@ def set_dates():
 			SESSION.commit()
 
 	SESSION.commit()
-
 	print 'Updated %i jobs in %s seconds' % (len(jobs), round(time.time()-tm, 3))
 
-	#if not qbjob:
-	#	statement = 'UPDATE renderjob SET deleted=1 WHERE id=%i' % job['id']
-	#	print ('{statement} /* {time} - {num} of {count} */ '
-	#	     .format(time=round(time.time()-tm, 3),
-	#	             statement = statement,
-	#	             num = i+1,
-	#	             count = len(jobs)))
-	#	sqh.execute(statement)
-	#	continue
-	#if i % 100 == 0:
-	#	print ('/*{time} - id: {id} ({num} of {count}) */ '
-	#	     .format(time=round(time.time()-tm, 3),
-	#	             id = job['id'],
-	#	             num = i+1,
-	#	             count = len(jobs)))
-	#
-	#SESSION.commit()
+
+def update_active_jobs():
+	querystr = ("SELECT `id`,`name` FROM job WHERE `status`=%s AND name NOT LIKE '%%qshot%%'"
+		        % qdb.QUBE_STATUS['running'])
+	print 'Updating active jobs:'
+	jobs = qdb.execute_query(querystr)
+	for j in jobs:
+		print '    %s (%i)' % (j['name'], j['id'])
+	ids = [j['id'] for j in jobs]
+	main(ids)
+
+def main(ids=None):
+	if ids and not isinstance(ids, (list,tuple)):
+		ids = [ids]
+	update_jobs(ids=ids)
+	sync_cache(ids=ids)
+	extract_from_arnold_logs(ids=ids)
+	set_dates()
 	print 'Done'
-set_dates()
-##	qbjob = qbjob[0]
-##	dates = dict((k, pfx_convertTimestampToDatetime(qbjob,k)) for k in date_columns)
-##
-##	print job['id'], job['name']
-##	for k in date_columns:
-##		print '   ',k.ljust(15),dates[k]
+
 
 
 
