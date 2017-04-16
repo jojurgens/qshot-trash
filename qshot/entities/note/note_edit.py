@@ -525,7 +525,11 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		# Call loadNote-Form which will check for unsaved changes first. It will no
 		# do more, since we're not passing any context
 		if not force_refresh_gui:
-			self.loadNoteForm('CLEAR_GRID')
+			if not self.NoteApp.context:
+				pass
+			else:
+				# this will fail:
+				self.loadNoteForm('CLEAR_GRID')
 
 		context = self.NoteApp.context
 		if context and context._open_notes:
@@ -650,9 +654,12 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				data['type'] = 'todo'
 
 			self.log.debug('Call NoteApp.save - creating new note')
-			self.set_create_note_mode('read_note')
-			note = self.NoteApp.SAVE(auto_create_tasks=True,
-						             all_steps_hack=all_steps_hack, **data)
+			self.set_create_note_mode('saving_note')
+			try:
+				note = self.NoteApp.SAVE(auto_create_tasks=True,
+					                     all_steps_hack=all_steps_hack, **data)
+			except Exception as err:
+				self.NoteApp.show_traceback(err)
 
 # Dec 2, 2015
 ##		# Usually we always load the saved note, but if user is leaving...
