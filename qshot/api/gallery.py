@@ -205,6 +205,19 @@ def create(entity, dropped,
 		AF.session.add(record)
 		records.append(record)
 
+
+	
+	
+	if qube_label:	
+		# re-add Qube info to existing records;. Temp hack
+		#for f in existing_files:
+		data = _extract_qube_data(qube_label, start_time, verbosity)
+
+		for f, record in existing_files:
+			record.data = data
+		if not records:
+			AF.commit()
+
 	if records: # todo: extract thumbnail shit to separate function
 		AF.commit()
 		_log(2, 'Comitted database record %s'%record, verbosity, start_time)
@@ -384,7 +397,7 @@ def _exclude_existing(entity, files):
 ##		if BETTER_CHECK:
 		key = (f.stem.lower(), str(file_modified).split('.')[0])
 		if key in assetfiles:
-			existing.append(f)
+			existing.append([f, assetfiles[key]])
 		else:
 			new.append(f)
 	return new, existing
@@ -437,7 +450,7 @@ def _extract_qube_data(qube_label, start_time, verbosity):
 			for k in ('id','user','label','env','package'):
 				qube_data[k] = job[k]
 			for k in ('regex_errors', 'regex_maxLines', 'regex_outputPaths', 'regex_highlights'):
-				del(qube_data['package'][k])
+				qube_data['package'].pop(k, None)
 
 			_log(1, 'Found Qube Arnold job %s' % job['id'], verbosity, start_time)
 			_log(3, '   Qube time total: %s' % qube_data['duration']['timetotal'], verbosity, start_time)
