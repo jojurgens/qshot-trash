@@ -542,7 +542,8 @@ def _is_m2o(table, column):
 	schema = SCHEMA[table][column]
 	table = m.TABLES[table]
 	column = getattr(table, column)
-	return schema.get('collection') and not schema.get('uselist')
+	#return schema.get('collection') and not schema.get('uselist')
+	return schema['relationship_type']=='m2o'
 
 def _one_to_many(table, colname, operator, value):
 	# cheap hacking - figure out a way to know if we should do a join or just filter by id

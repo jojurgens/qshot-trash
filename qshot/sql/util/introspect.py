@@ -78,6 +78,7 @@ def get_column_metadata(class_, colname, detailed=True):
 		proptype = type(prop)
 		primaryjoin_str = ''
 		relationship = {}
+		relationship_data = {}
 
 		if proptype is ColumnProperty:
 			coltype = type(prop.columns[0].type).__name__
@@ -124,6 +125,7 @@ def get_column_metadata(class_, colname, detailed=True):
 			primaryjoin_str = '%s.%s>%s.%s' % (primary_join_first[0], primary_join_first[1],
 			                                   primary_join_second[0], primary_join_second[1])
 
+			relationship_data = get_relationship_type(class_, name, True)
 			relationship = {
 				'primaryjoin': [primary_join_first, primary_join_second],
 				'primaryjoin_str': str(primaryjoin_str),
@@ -151,9 +153,11 @@ def get_column_metadata(class_, colname, detailed=True):
 	            'default':     default,
 	            #'many_to_many':m2m,
 	            'relationship':relationship,
+
 	            #'primaryjoin': primaryjoin_str,
 	            'doc':         prop.__doc__,
 	            'nullable':    nullable,
+		        'relationship_type': relationship_data.get('type'),
 	            #'uselist':     uselist,
 
 	            #'collection':  collection
@@ -167,10 +171,7 @@ def get_column_metadata(class_, colname, detailed=True):
 				info['length'] = None
 		else:
 			info['column_info'] = None
-			reldata2 = get_relationship_type(class_, name, True)
-			info.update({#'info':{},
-			             'length': None,
-			             'type': reldata2['type']})
+			info['length'] = None
 		# huh?
 		if info.get('info'):
 			raise Exception("'info' in info")
@@ -243,7 +244,7 @@ def get_relationship_type(table, colname, return_all=False):
 	if not reverse_property and not prop.uselist:
 		assert not prop.back_populates
 		# no backref at all, eg `created_by
-		propdata = {'type': 'one',
+		propdata = {'type': 'one_sided',
 	                'key':    colname,
 	                'property': prop,
 	                'other_side': prop.mapper.class_,
@@ -389,6 +390,7 @@ def cleanup(data):
 				#del(entry['relationship']['primaryjoin_str'])
 		else:
 			del(entry['relationship'])
+			del(entry['relationship_type'])
 
 		if not entry['column_info']:
 			del(entry['column_info'])
@@ -476,6 +478,7 @@ def restore_attrs(schema):
 						data['relationship'][k] = None
 			else:
 				data['relationship'] = None
+				data['relationship_type'] = None
 			for k in ['column_info', 'default', 'length']:
 				if k not in data:
 					data[k] = None
