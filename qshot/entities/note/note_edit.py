@@ -363,8 +363,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		if hasattr(self, '_versionButton'):
 			self._versionButton.hide()
 			self._versionButton.deleteLater()
-		reload(note_scratch)
-		butt = note_scratch.LinkedVersionButton(self)
+		butt = note_widgets.LinkedVersionButton(self)
 		self.gui._verticalLayout_10.addWidget(butt)
 		self._versionButton = butt
 

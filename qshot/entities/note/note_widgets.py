@@ -4,6 +4,8 @@ __all__ = ['NoteSubjectLineEdit', 'AutoSizeTextEdit', 'ButtonMenu', 'DroppableFr
            '_widgetOrQGroup_GROUP', '_widgetOrQGroup_WIDGET']
 import os
 import warnings
+import datetime as dt
+
 import qshot
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
@@ -13,6 +15,7 @@ import qshot.icons2 as qicons
 import qshot.entities.note as _note
 import qshot.entities.note.__init__ as note_init
 from qshot.entities.note.page.note_cell import _ICONS2
+
 
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = note_init.get_logname(__file__)
@@ -725,6 +728,177 @@ class ClosedNotesCheckBox(QtGui.QCheckBox):
 
 
 
+
+import qshot.qt.tank.playback_label as plb
+from qshot.qt.QtGui import QColor
+from qshot.configg.gui import look
+COLORS = look['colors']['accordion']
+
+class LinkedVersionButton(plb.ShotgunPlaybackButton):
+	config = {'dayLabelHeight': 30,
+		      'emptySucker': 20,
+		      'shotBoxHeight': 105,
+		      'shotBoxSpacing': 5,
+		      'shotBoxWidth': 138,
+		      'shotSpacing': 15,
+		      'showThumbnails': True,
+		      'thumbnailHeight': 72}
+	offset = 7
+	height = 105
+
+	def __init__(self, parent):
+		super(LinkedVersionButton, self).__init__(parent)
+		self._version = None
+		#self.setFixedWidth(140)
+		self.setFixedHeight(105)
+
+	def resizeEvent(self, e):
+		print self.width()
+		super(LinkedVersionButton, self).resizeEvent(e)
+
+	def load(self, version):
+		#thumbnail = version['thumbnail']
+		#self.setText(version['code'])
+		self._version = version
+		self._version = version
+		#self.repaint()
+
+	CALLED = 0
+	def paintEvent( self, event ):
+		if not self._version:
+			return
+		self.CALLED += 1
+
+		painter = QtGui.QPainter()
+		painter.begin(self)
+
+		RECT = self.rect()
+		x, y, w, h = RECT.x(), RECT.y(), RECT.width(), RECT.height()
+
+		rect = QtCore.QRect(x, y, w, self.height)
+		painter.fillRect(rect, QColor(*COLORS['headerColor']))
+
+		self._paintShotName(painter, x, y, w)
+		self._paintVersionInfo(painter, x, y, w)
+
+
+		thumbnail = self._version['thumbnail']
+		if thumbnail and thumbnail['thumbnail_path']:
+			img = thumbnail['thumbnail_path']
+			if '%' in img:
+				img = img % 128
+			pixmap = QtGui.QPixmap(img)
+			painter.drawPixmap(x + self.offset,
+		                       y + self.offset,
+		                       pixmap)
+
+		if self._hover:
+			x = (128/2)-(41/2) + self.offset
+			# set up semi transparent backdrop
+			painter.setRenderHint(QtGui.QPainter.Antialiasing)
+			if QtGui.QApplication.mouseButtons() == Qt.LeftButton:
+				painter.drawPixmap(x,22, self._play_icon)
+			else:
+				painter.drawPixmap(x,22, self._play_icon_inactive)
+		painter.end()
+
+
+	def _paintShotName(self, painter, x, y, w):
+		cnf = self.config
+
+		pen = QtGui.QPen(QColor(*COLORS['textColor'])) # QtGui.QPalette.Shadow
+		painter.setPen(pen)
+
+		painter.save()
+		font = QtGui.QFont()
+		font.setBold(True)
+		painter.setFont(font)
+		#if cnf['showThumbnails']:
+		labelRect = self.labelRect()
+		text = self._version['code'].replace(self._version['shotname']+'_','')
+		painter.drawText(labelRect,
+				         Qt.AlignLeft | Qt.AlignTop, text)
+		painter.restore()
+
+	def _paintVersionInfo(self, painter, x, y, w):
+		font = QtGui.QFont()
+		painter.setFont(font)
+		pen = QtGui.QPen(QColor(150,150,150)) # QtGui.QPalette.Shadow
+		painter.setPen(pen)
+		#if cnf['showThumbnails']:
+
+		import qshot.lib.helpers as h
+
+		painter.drawText(128+15, self.offset, 200, 20,
+				         Qt.AlignLeft | Qt.AlignTop,
+		                 self.pretty_date(self._version['newest']))
+
+		painter.drawText(128+15, self.offset+18, 200, 20,
+				         Qt.AlignLeft | Qt.AlignTop,
+				         '(%s)' % h.time_ago(self._version['newest']))
+
+		frames = ('1 frame' if self._version['length'] ==1 \
+		          else '%i frames' % self._version['length'])
+		painter.drawText(128+15, self.offset+36, 200, 20,
+				         Qt.AlignLeft | Qt.AlignTop,
+				         frames)
+
+
+	def labelRect(self, rect=None):
+		rect = rect or self.rect()
+		cnf = self.config
+		if cnf['showThumbnails']:
+			y = rect.y() + cnf['thumbnailHeight'] + cnf['shotBoxSpacing'] * 2
+		else:
+			y = rect.y() + cnf['shotBoxSpacing']
+		return QtCore.QRect(rect.x() + 3, y,  self.width(),  16)
+
+	def play(self):
+		pass
+		#import qshot.gui.main_config as main_config
+		#import qshot.programs.rv.rv as rv
+		#import qshot.reader2 as read2
+		#
+		#self.config_global = main_config.Config(self)
+		#self.page_type = 'Shot'
+		#
+		#shotlist = [self._version['extract().copy()]
+		#read2.add_master_version_to_shot(shotlist, inject=True)
+		#
+		#playback, playlist = rv.get_playlist_from_shotlist(self, shotlist)
+		#rv.Rv(playlist).play()
+
+
+	def is_this_week(self, day):
+		return day.isocalendar()[1] == dt.date.today().isocalendar()[1]
+
+	def is_last_week(self, day):
+		return day.isocalendar()[1] == dt.date.today().isocalendar()[1]-1
+
+	def pretty_date(self, date):
+		"""This is gonna be the one and only, man!"""
+		ddate = date.date()
+		datestring = date.strftime('%Y-%m-%d')
+		timestr = date.strftime('%H.%M.%S')
+		today = dt.datetime.now().date()
+
+		time_ago = ''
+		if ddate == today:
+			datestring = 'Today, '+timestr
+		elif ddate == today - dt.timedelta(1):
+			datestring = 'Yesterday, '+timestr
+		elif self.is_this_week(date):
+			datestring = date.strftime('%A %d,') + timestr
+		elif self.is_last_week(date):
+			datestring = date.strftime('%A %d')
+		else:
+			datestring = date.strftime('%B %d, %Y')
+			datestring = datestring.replace(', 2017','')
+		return datestring
+
+# ******************************************************************************
+
+def __QtWidgets(): pass
 
 class _Splitter(QtGui.QSplitter):
 	def createHandle(self):
