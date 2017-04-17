@@ -2,7 +2,6 @@ from __future__ import division
 import time, sys
 import datetime as dt
 import csv
-import qb
 import datetime as dt
 """
 frame_pid = 151013
@@ -17,7 +16,11 @@ if completed != 0:
 print jobs[0]['name'], agenda['host'], str(started), str(completed)
 """
 
-sys.path.append(r'C:\qvisten_pipeline\python\qube_api')
+try:	
+	import qb
+except:
+	sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
+	import qb
 ##import qb
 ##import datetime as dt
 ##jobs = qb.jobinfo(filters={'name':'[qvisten] elias: cache q067.0_anim.ma'})
@@ -573,11 +576,12 @@ def get_memory_info(job):
 		memories = []
 		if not frame['resultpackage']:
 			continue
-		highlights = frame['resultpackage']['highlights']
-		for h in highlights:
-			if 'MB ' in h:
-				mb = h.split('MB ')[0].split(' ')[-1]
-				memories.append(int(mb))
+		highlights = frame['resultpackage']['highlights'] 
+		if highlights:
+			for h in highlights:
+				if 'MB ' in h:
+					mb = h.split('MB ')[0].split(' ')[-1]
+					memories.append(int(mb))
 		if not memories:
 			continue
 		memories.sort()

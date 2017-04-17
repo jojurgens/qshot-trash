@@ -17,6 +17,7 @@ except:
 	sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
 	import qb
 
+QB_TIME_EPOCH_OFFSET = qb.QB_TIME_EPOCH_OFFSET # 946702800
 import MySQLdb
 import MySQLdb.cursors
 import database_config

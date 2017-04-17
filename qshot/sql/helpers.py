@@ -28,18 +28,18 @@ def execute(query_str, as_dict=True, scoped_session=False,
 		#print 'Init session %i:' % SESSION_COUNT, round(time.time()-tm, 4)
 	else:
 		session = SESSION
-		#if precommit:
-		# ALWAYS commit before any transaction (unless you're certain you don't
-		# want to). Otherwise, SqlAlchemy won't know about changes made in the
-		# database to already loaded records
-		try:
-			session.commit()
-		except Exception as err:
-			print repr(err)
-			if scoped_session:
-				raise type(err), err, sys.exc_info()[2]
-			else:
-				session = replace_sessions('sqh.execute')
+		if precommit:
+			# ALWAYS commit before any transaction (unless you're certain you don't
+			# want to). Otherwise, SqlAlchemy won't know about changes made in the
+			# database to already loaded records
+			try:
+				session.commit()
+			except Exception as err:
+				print repr(err)
+				if scoped_session:
+					raise type(err), err, sys.exc_info()[2]
+				else:
+					session = replace_sessions('sqh.execute')
 
 	result = session.execute(query_str)
 ##	except Exception as err:
