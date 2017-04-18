@@ -611,7 +611,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 					'rowHover':        color.hsvChange(0, 15, -10)
 				})
 
-		elif data._columnConfig.datatype == 'task':
+		elif data._columnConfig.datatype == 'task' or data._columnConfig.columnGroup=='Task Details':
 			if 'task' not in self._CACHED_COLORS:
 				import qshot.configg.gui
 				colorConfig = qshot.configg.gui.look['colors']['taskSummary']['gridBackground']
