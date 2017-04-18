@@ -5,6 +5,7 @@ __all__ = ['Box_FilterRows', 'Box_Knutsen', 'Box_SmShoot',
            'DateEdit',  'Separator', 'SideBar']
 
 import os, sys, time
+import datetime as dt
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.widgets.accordion as accordion
@@ -913,11 +914,13 @@ class Box_Qube(sidebar_box2.Box):
 
 		# stupid infinite loop on  text search. Dealt with it later
 		self.gui.w_textsearch.hide()
+		self.gui.w_filter_by_date.hide()
+		self.gui.w_filter_by_date_select_period.hide()
 
 		for w in ('w_filter_by_status',
 		          'w_filter_by_date',
-		          'w_filter_by_date_select_period',
-		          'w_filter_by_date_what',
+		          #'w_filter_by_date_select_period',
+		          #'w_filter_by_date_what',
 		          'w_rendertype',
 		          'w_status_complete',
 		          'w_status_failed',
@@ -930,11 +933,39 @@ class Box_Qube(sidebar_box2.Box):
 				w.clicked.connect(lambda *x: self.onChanged())
 			self.gui.w_textsearch.enterKeyPressed.connect(lambda *x: self.onChanged())
 
+		self.gui.w_from_date.setDate(dt.date.today())
+		self.gui.w_from_date.dateChanged.connect(self.onChanged)
+
+		#self.gui.w_filter_by_date_select_period.currentIndexChanged.connect(self.onChangeTimePeriod)
+
+		def hljhljkhuioyiouyuiy(*x):
+			what = qth.getComboValue(self.gui.w_filter_by_date_what)
+			if what=='Completed':
+				self.gui.w_status_pending.setChecked(False)
+				self.gui.w_status_running.setChecked(False)
+				self.gui.w_status_failed.setChecked(False)
+				self.gui.w_status_complete.setChecked(True)
+				self.onChanged()
+		self.gui.w_filter_by_date_what.currentIndexChanged.connect(hljhljkhuioyiouyuiy)
+
+	##def onChangeTimePeriod(self):
+	##	period = qth.getValue(self.gui.w_filter_by_date_select_period)
+	##	#self.gui.w_from_date.setEnabled(period=='Since')
+	##	today = dt.date.today()
+	##	if period=='Today':
+	##		self.gui.w_from_date.setDate(today)
+	##	elif period=='Yesterday+Today':
+	##		self.gui.w_from_date.setDate(today-dt.timedelta(days=1))
+	##	elif period=='This Week':
+	##		self.gui.w_from_date.setDate(today-dt.timedelta(days=-today.weekday()))
+	##	self.onChanged()
+
 	def getGuiValues(self):
 		values = {}
 		for w in ('w_filter_by_status',
 		          'w_filter_by_date',
 		          'w_filter_by_date_select_period',
+		          'w_from_date',
 		          'w_filter_by_date_what',
 		          'w_status_complete',
 		          'w_status_failed',
@@ -945,6 +976,9 @@ class Box_Qube(sidebar_box2.Box):
 		          ):
 			widget = self.gui.__dict__[w]
 			values[w[2:]] = qth.getValue(widget)
+		values['w_filter_by_date'] = True
+		if not isinstance(values['from_date'], dt.date):
+			values['from_date'] = values['from_date'].toPyDate()
 		return values
 
 	def onChanged(self, *x):
@@ -968,7 +1002,11 @@ class Box_Qube(sidebar_box2.Box):
 		                                            'status_failed',
 		                                            'status_pending',
 		                                            'status_running']])
-		if values['textsearch'] or (values['filter_by_status'] and hasStatusFilters):
+		values.pop('filter_by_date_select_period')
+
+		if values['textsearch'] \
+		       or (values['filter_by_status'] and hasStatusFilters):
+			values['filter_by_date'] = True
 			return {'custom_search': True,
 				    'code': 'qube',
 				    'filters': values}
