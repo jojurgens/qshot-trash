@@ -904,6 +904,8 @@ def find_dupe_tasks():
 		                 project_id=project_ids).execute()
 	tasks = {}
 	for t in all_tasks:
+		if t.id in (84708, 63880, 45705, 45706, 51854, 24819):
+			continue
 		if not t.custom_task:
 			key = (t['sequence_id'], t['shot_id'], t['asset_id'], t['step'])
 			tasks.setdefault(key, [])

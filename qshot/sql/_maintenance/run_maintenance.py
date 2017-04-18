@@ -74,7 +74,7 @@ if __name__=='__main__':
 	print sys.argv
 	tm = None
 	TM = time.time()
-	what = sys.argv[1:]
+	what = sys.argv[1:] or ['all']
 
 	PROJECTNAME = what[1] if len(what)>1 else ''
 	SKIP_PROJECTS = None if PROJECTNAME else ['solan2','hakkebakke','knutsen']
@@ -168,7 +168,7 @@ if __name__=='__main__':
 
 
 
-	if 'refresh_takes_in_progress' in what:
+	if 'refresh_takes_in_progress' in what or what==['all']:
 		import qshot.sm.footage.refresh_take_data as refresh
 		###import qshot.apps.sm_footage.refresh_take_data as refresh
 		refresh.refresh_takes('solan3', ignore_task_status=True);
