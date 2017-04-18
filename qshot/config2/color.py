@@ -14,7 +14,7 @@ if SCHEME=='light':
 else:
 	import _scheme_dark.colors_dark as colorconfig
 	import _scheme_dark.stylesheet_dark as stylesheet
-	import qshot.configg.colors.light_stylesheet as stylesheetOld
+	import qshot.configg.colors.dark_stylesheet as stylesheetOld
 	from _scheme_dark.colors_dark import (_BASE, _WINDOW, COLORS3, miscColors)
 	from _scheme_dark.colors_dark import COLORS3 as _COLORS
 	from _scheme_dark.colors_dark import COLORS3 as COLORS

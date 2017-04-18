@@ -324,7 +324,7 @@ class Entity(_basebase):
 
 		# fastgrid
 		if key in meta['schema']:
-			if 'relationship' in meta['schema'][key]\
+			if meta['schema'][key]['relationship']\
 			   and key!='project':
 				raise Exception('RELATIONSHIP ATTR: %s' % key)
 			else:
