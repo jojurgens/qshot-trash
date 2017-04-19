@@ -185,7 +185,7 @@ def update_jobs_api(ids=None, start_at=START_AT):
 
 
 
-def extract_from_arnold_logs(ids=None, start_at=None):
+def extract_from_arnold_logs(ids=None):
 	"""Extract the *machine utilization* and *total peak* entries from Arnold logs"""
 	querystr = ("SELECT id, name, dirty, status, peak FROM renderjob"
 		        " WHERE name LIKE '%arnold%' "
