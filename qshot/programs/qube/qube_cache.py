@@ -29,6 +29,8 @@ def get_syncpoint():
 
 def sync_cache(ids=None):
 	qube_highest, cache_highest = get_syncpoint()
+	print 'sync_cache - Qube: %i, Cache: %i (%i new jobs)' \
+	      % (qube_highest, cache_highest, (qube_highest-cache_highest))
 	qube_jobs_query = ("SELECT `id`,`user`,`name`,`groups`,`status`,"
 		               " `timesubmit`, `timestart`, `timecomplete`, `done`"
 		               " FROM job"
@@ -50,7 +52,12 @@ def sync_cache(ids=None):
 		print statement.replace('VALUES ','\nVALUES ')+'\n'
 		sqh.execute(statement)
 	SESSION.commit()
+
+	if qube_jobs:
+		print 'sync_cache done- Qube: %i, Cache: %i (%i new jobs)' \
+		      % (qube_highest, cache_highest, (qube_highest-cache_highest))
 	return qube_jobs
+
 
 def update_jobs(ids=None, start_at=START_AT):
 	tm = time.time()
@@ -75,7 +82,7 @@ def update_jobs(ids=None, start_at=START_AT):
 			cache_jobs_query += " AND id >={0}".format(start_at)
 
 	cache_jobs = sqh.execute(cache_jobs_query)
-	print 'update_jobs - Query all', round(time.time()-tm, 3)
+	print 'update_jobs - Found %i jobs in %s sec' % (len(qube_jobs),  round(time.time()-tm, 3))
 
 	tm = time.time()
 	updates = {}
@@ -103,12 +110,82 @@ def update_jobs(ids=None, start_at=START_AT):
 			#if i % 100 == 0:
 			#	print '%i of %i: %s\n' % (i, len(cache_jobs), statement)
 			#	SESSION.commit()
-	print 'Updated %i jobs in %s seconds' % (len(updates), round(time.time()-tm, 3))
+	print 'update_jobs - Updated %i jobs in %s seconds' % (len(updates), round(time.time()-tm, 3))
 	return updates
 
 
 
-def extract_from_arnold_logs(ids=None):
+def sync_cache(ids=None):
+	qube_highest, cache_highest = get_syncpoint()
+	print 'sync_cache - Qube: %i, Cache: %i (%i new jobs)' \
+	      % (qube_highest, cache_highest, (qube_highest-cache_highest))
+	qube_jobs_query = ("SELECT `id`,`user`,`name`,`groups`,`status`,"
+	                   " `timesubmit`, `timestart`, `timecomplete`, `done`"
+	                   " FROM job"
+	                   " WHERE id > %i") % cache_highest
+	if ids:
+		qube_jobs_query += " AND id IN (%s)" % ','.join(map(str, ids))
+	qube_jobs = qdb.execute_query(qube_jobs_query)
+
+	if not qube_jobs:
+		return
+
+	for job in qube_jobs:
+		statement = ("insert into `renderjob` (`id`, `name`, `user`, `groups`,"
+		             " `tm_timesubmit`, `tm_timestart`, `tm_timecomplete`,"
+		             " `status`, `dirty`, `done`)"
+		             " VALUES ({id},'{name}','{user}','{groups}',"
+		             " {timesubmit}, {timestart}, {timecomplete},"
+		             " '{status}', 1, {done})").format(**job)
+		statement = statement.replace("'None'",'NULL').replace(' None,','NULL,')
+		print statement.replace('VALUES ','\nVALUES ')+'\n'
+		sqh.execute(statement) # 165726L
+	SESSION.commit()
+
+	if qube_jobs:
+		print 'sync_cache done- Qube: %i, Cache: %i (%i new jobs)' \
+		      % (qube_highest, cache_highest, (qube_highest-cache_highest))
+	return qube_jobs
+
+
+def update_jobs_api(ids=None, start_at=START_AT):
+	# Fuck Qube's stupid job table
+	tm = time.time()
+	qube_jobs = qb.jobinfo(status='running', fields=['agenda'])
+	qube_jobs = dict((x['id'],x) for x in qube_jobs)
+
+	cache_jobs_query = ("SELECT `id`,`status`, `done`, `name` FROM renderjob"
+                        " WHERE id IN (%s)" % ','.join(map(str, qube_jobs.keys())))
+	cache_jobs = sqh.execute(cache_jobs_query)
+	print 'update_jobs - Found %i Qube jobs in %s sec' % (len(qube_jobs),  round(time.time()-tm, 3))
+
+	tm = time.time()
+	updates = {}
+	for i, job in enumerate(cache_jobs):
+		qube_job = qube_jobs.get(job['id'])
+		print qube_job['name'],qube_job['status']
+		if 'agenda' in qube_job:
+			frames_done = [x for x in qube_job['agenda'] if x['status'] =='complete']
+			frames_done = len(frames_done)
+		else:
+			frames_done = -1
+		if frames_done != job['done']:
+			statement = (("UPDATE renderjob SET done='%s', dirty=1"
+			              " WHERE id=%i;") % (frames_done, job['id']))
+			updates[job['id']] = frames_done
+			print '\n/*FUCK %s (%i)*/\n%s' % (job['name'], job['id'], statement)
+			#for statement in job_updates:
+			sqh.execute(statement)
+			#SESSION.commit()
+			#if i % 100 == 0:
+			#	print '%i of %i: %s\n' % (i, len(cache_jobs), statement)
+	SESSION.commit()
+	print 'update_jobs - Updated %i jobs in %s seconds' % (len(updates), round(time.time()-tm, 3))
+	return updates
+
+
+
+def extract_from_arnold_logs(ids=None, start_at=None):
 	"""Extract the *machine utilization* and *total peak* entries from Arnold logs"""
 	querystr = ("SELECT id, name, dirty, status, peak FROM renderjob"
 		        " WHERE name LIKE '%arnold%' "
@@ -117,7 +194,7 @@ def extract_from_arnold_logs(ids=None):
 		querystr += " AND id IN (%s)" % ','.join(map(str, ids))
 	jobs = sqh.execute(querystr)
 
-	#print 'extract_from_arnold_logs: Found %i dirty jobs' % len(jobs)
+	print 'extract_from_arnold_logs - Found %i dirty jobs' % len(jobs)
 	#for j in jobs:
 	#	print 'arnold: status:{status}, peak:{peak}, name:{name}'.format(**j)
 	for i, job in enumerate(jobs):
@@ -164,6 +241,8 @@ def extract_from_arnold_logs(ids=None):
 		else:
 			continue
 		sqh.execute(statement)
+	SESSION.commit()
+	print 'extract_from_arnold_logs - Updated %i jobs' % len(jobs)
 
 
 def _extract_from_arnold_log(log, peaks, cpu_use):
@@ -259,7 +338,7 @@ def set_dates():
 			SESSION.commit()
 
 	SESSION.commit()
-	print 'Updated %i jobs in %s seconds' % (len(jobs), round(time.time()-tm, 3))
+	print 'set_dates - Updated %i jobs in %s seconds' % (len(jobs), round(time.time()-tm, 3))
 
 
 def update_active_jobs():
@@ -272,12 +351,13 @@ def update_active_jobs():
 	ids = [j['id'] for j in jobs]
 	main(ids)
 
-def main(ids=None):
+def main(ids=None, start_at=None):
 	if ids and not isinstance(ids, (list,tuple)):
 		ids = [ids]
-	update_jobs(ids=ids)
+	update_jobs(ids=ids, start_at=start_at)
+	update_jobs_api(start_at=start_at)
 	sync_cache(ids=ids)
-	extract_from_arnold_logs(ids=ids)
+	extract_from_arnold_logs(ids=ids, start_at=start_at)
 	set_dates()
 	print 'Done'
 
@@ -288,11 +368,14 @@ if __name__=='__main__':
 	if len(sys.argv)>1:
 		if sys.argv[1]=='active':
 			update_active_jobs()
+		elif sys.argv[1]=='start_at':
+			main(start_at=int(sys.argv[2]))
 		else:
 			main(ids=sys.argv[1:])
 	else:
 		while 1:
 			main()
+			print datetime.datetime.now().strftime('%Y-%m-%d %H.%M.%S'),'- Sleep 1 minute'
 			time.sleep(60)
 
 
