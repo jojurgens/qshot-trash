@@ -181,16 +181,22 @@ def get_jobs(projectname = '',
 	querystr += "\nAND `name` NOT LIKE '%(qshot%' AND `name` NOT LIKE '%(rvio%'"
 
 	if filter_by_date:
+		date_clauses = ''
 		if filter_by_date_what == 'Completed':
-			querystr += "\nAND (`timecomplete` > '%s 00:00:00' AND `status`='complete')" % from_date
+			date_clauses += "(`timecomplete` > '%s 00:00:00' AND `status`='complete')" % from_date
 		elif filter_by_date_what == 'Submitted':
-			querystr += "\nAND `timesubmit` > '%s 00:00:00'" % from_date
+			date_clauses += "`timesubmit` > '%s 00:00:00'" % from_date
 		elif filter_by_date_what == 'Started':
-			querystr += "\nAND `timestart` > '%s 00:00:00'" % from_date
+			date_clauses += "`timestart` > '%s 00:00:00'" % from_date
 		else:
-			querystr += ("\nAND ((`timecomplete` > '{0} 00:00:00' OR `timecomplete` IS NULL)"
-						 "\n     OR `timesubmit` > '{0} 00:00:00'"
-						 "\n     OR (`timestart` > '{0} 00:00:00' OR `timestart` IS NULL))").format(from_date)
+			date_clauses += ("((`timecomplete` > '{0} 00:00:00' OR `timecomplete` IS NULL)"
+			                 "\n     OR `timesubmit` > '{0} 00:00:00'"
+			                 "\n     OR (`timestart` > '{0} 00:00:00' OR `timestart` IS NULL))").format(from_date)
+		if 'running' in statuses:
+			querystr += "\nAND (status='running' OR %s)" % date_clauses
+		else:
+			querystr += "\nAND %s" % date_clauses
+
 
 	querystr = querystr.format(projectname, "','".join(statuses))
 	print querystr,'\n','-'*100
