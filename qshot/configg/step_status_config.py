@@ -388,6 +388,8 @@ STATUS_CODES_NAMES = [
     ('denoised', 'Denoised'),
     ('prv_ip', 'Preview in Progress'),
     ('prv_fin', 'Preview Done'),
+    ('pend', 'Pending'),
+    ('run', 'Running'),
 
     ('audio_xsheet_error','Audio/Xsheet Error'),
     ('audio_error','Playback Audio Error'),
