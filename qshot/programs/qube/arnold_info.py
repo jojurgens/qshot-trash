@@ -229,20 +229,15 @@ def _arnold_log_read(log, peaks, cpu_use):
 			if use>1:
 				cpu_use.append(float(use))
 
-
-
-
-if __name__=='__main__':
-	#jobs = qb.jobinfo(status='running', fields=['agenda'])
-	#for job in jobs:
-	#	print '-'*100
-	#	print job['id'],job['name']
-	#	extract_arnold_info_from_agenda(job)
-	running_cache = qdb.execute_query("SELECT id FROM job WHERE status=336 AND name LIKE '%arnold%'")
-	import qb.query as qbquery
-	qbquery.jobinfo
-	#jobs = qb.jobinfo(id=165011, fields=['agenda'])
-	jobs = qb.jobinfo(id=[x['id'] for x in running_cache], fields=['agenda'])
+def main(jobs=None):
+	if not isinstance(jobs, (list,tuple)):
+		jobs = [jobs]
+	if jobs and all([isinstance(j, (int,long))] for j in jobs):
+		jobs = qb.jobinfo(id=jobs, fields=['agenda'])
+	elif not jobs:
+		jobs = qdb.execute_query("SELECT id FROM job WHERE status=336 AND name LIKE '%arnold%'")
+		jobs = qb.jobinfo(id=[x['id'] for x in running_cache], fields=['agenda'])
+		
 	for job in jobs:
 		print '-'*70
 		info = extract_arnold_info_from_agenda(job)
@@ -260,3 +255,14 @@ if __name__=='__main__':
 
 		print info['text']
 		print info['more_text']
+
+
+
+if __name__=='__main__':
+	if len(sys.argv)>1:
+		main(sys.argv[1:])
+		raw_input('')
+	else:
+		running_cache = qdb.execute_query("SELECT id FROM job WHERE status=336 AND name LIKE '%arnold%'")
+		ids = [x['id'] for x in running_cache]
+		main(ids)

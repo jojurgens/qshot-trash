@@ -10,10 +10,12 @@ while os.path.basename(x) != 'qshot':
 imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
+import qshot
 from qshot import Path
 import qshot.programs.qube.qube_db as qdb
 import qshot.programs.qube.qube_jobinfo as qbinfo
 import qb
+import qb.query
 import qshot.sql.helpers as sqh
 from qshot.sql.session import SESSION
 
@@ -68,7 +70,7 @@ def sqh_execute(statement):
 	#SESSION.commit()
 
 def setvalue(qjob, cjob, k):
-	old_value, new_value = cjob[k], qjob[k]
+	old_value, new_value = c2job[k], qjob[k]
 	if k in ['timestart', 'timesubmit', 'timecomplete']:
 		old_value, new_value = str(cjob[k]), str(qjob[k])
 		if new_value.startswith('2000'):
@@ -166,21 +168,19 @@ def _calculate_host_average(agendas, table=True):
 		for host, average, count in sorted(host_averages):
 			table.add_row([host, count, int(average/60)])
 
-
-if __name__=='__main__':
-	# get sync point
-	import qb.query
-	jobids = qb.query.jobinfo(id=160000)
-
+@qshot.fuckface		
+def main():
 	tm = time.time()
-	updatedAfter = dt.datetime.now() - dt.timedelta(hours=1)
+	updatedAfter = dt.datetime.now() - dt.timedelta(hours=12)
 	jobids = qb.query.jobinfo(updatedAfter=updatedAfter)
-	print 'RAW SQL:  %i jobs in %s sec' % (len(jobids), round(time.time()-tm, 3))
-
+	print  'qube_cache %s:  %i jobs in %s sec (updated after %s)' \
+	       % (dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S'),
+	          len(jobids), round(time.time()-tm, 3), updatedAfter)
+	
 	tm = time.time()
-	jobids = [x['id'] for x in jobids]
+	jobids = [x['id'] for x in jobids if id not in (165977,)]
 	jobs = qb.jobinfo(id=jobids, fields=['agenda'])
-	print 'QUBE API: %i jobs in %s sec' % (len(jobids), round(time.time()-tm, 3))
+	#print 'QUBE API: %i jobs in %s sec' % (len(jobids), round(time.time()-tm, 3))
 
 	#UPDATE(jobs)
 	import qshot.programs.qube.arnold_info as arnie
@@ -193,3 +193,8 @@ if __name__=='__main__':
 	arnie.extract_from_arnold_logs(dirtyjobs)
 	#for job in dirtyjobs:
 	#arnie.extract_arnold_info_from_agenda(job)
+			
+if __name__=='__main__':
+	while 1:
+		main()
+		time.sleep(60)
