@@ -17,6 +17,140 @@ import qshot.sql.helpers as sqh
 from qshot import Path
 QUBE_JOBFOLDER = r'\\qlib\Felles\IT\qman\logs\job\%s000\%s'
 
+def extract_arnold_info_from_agenda(job):
+	agendas = []
+	for work in job['agenda']:
+		peaks = []
+		cpu_max = []
+		if not work['resultpackage']:
+			continue
+		highlights = work['resultpackage']['highlights']
+		if highlights:
+			peak, cpu = _parse_highlights(job, highlights)
+			agendas.append({'host': work['host'].capitalize().replace('Rb','rb'),
+						    'name': work['name'],
+						    'id': work['id'],
+						    'peak': peak or 0,
+						    'timecumulative': work['timecumulative'],
+						    'cpu': cpu or 0})
+			#if peak:
+			#	peak.append(1)
+
+			##for h in highlights:
+			##	if 'MB ' in h:
+			##		mb = h.split('MB ')[0].split(' ')[-1]
+			##		memories.append(int(mb))
+	#if not memories:
+	#	# If this job is still running, try looking for % done messages
+	#	# Maybe also if it's killed or failed
+	#	# If it has completed, an no 'peak' highlight exists, assume that highlights are incomplete
+	#	continue
+	#memories.sort()
+	peaks = sorted([x['peak'] for x in agendas if x['peak']])
+	cpus  = sorted([x['cpu']  for x in agendas if x['cpu']])
+	if not peaks:
+		peaks = [-1]
+	if not cpus:
+		cpus = [-1]
+	peaks = map(int, peaks)
+	cpus = map(int, cpus)
+
+	result = {
+		'id': job['id'],
+		'name': job['name'],
+		#'frames_total': len(job['agenda']),
+		#'frames_counted': counted,
+		'highest_peak': max(peaks),
+		'lowest_peak':  min(peaks),
+		'average_peak': sum(peaks)/len(peaks),#reduce(lambda x, y: x + y, peaks) / len(peaks),
+
+		'highest_cpu_use': max(cpus),
+		'lowest_cpu_use':  min(cpus),
+		'average_cpu_use': sum(cpus)/len(cpus),#reduce(lambda x, y: x + y, cpus) / len(cpus),
+		#'median': numpy.median(memory_per_frame),
+		#'frames': peaks
+	}
+	table = PrettyTable(['name','host','peak','cpu','time'])
+
+	for h in ['name','host']:
+		table.align[h] = 'l'
+	for h in ['peak','cpu','time']:
+		table.align[h] = 'r'
+
+	for w in agendas:
+		row = [w['name'],w['host'],int(w['peak']),int(w['cpu']),w['timecumulative']/60]
+		table.add_row(row)
+
+	result['agendas_table'] = table
+	result['host_table'] = calculate_host_average(job['agenda'])
+
+	result['text'] = """
+Highest peak: {highest_peak}
+Lowest peak:  {lowest_peak}
+Average peak: {average_peak}
+
+Highest cpu use: {highest_cpu_use}
+Lowest cpu use:  {lowest_cpu_use}
+Average cpu use: {average_cpu_use}""".format(**result)
+
+	result['more_text'] = """
+
+{host_table}
+
+{agendas_table}
+""".format(**result)
+
+	return result
+
+
+def _parse_highlights(job, highlights):
+	peaks, cpu_uses = [],[]
+	for line in highlights:
+		# I'm sure i should use a regex for this. But I'm just
+		# too stupid to know how to use regex.
+		if 'total peak' in line and not 'INFO: scanning logs' in line:
+			peak = line.split('total peak')[1].strip()
+			peaks.append(float(peak))
+
+		if '% machine utilization)' in line:
+			use = line.split('(')[-1].strip().split('%')[0]
+			use = float(use)
+			if use>1:
+				cpu_uses.append(float(use))
+
+	if not peaks:
+		peaks = [None]
+	if not cpu_uses:
+		cpu_uses = [None]
+
+	if len(peaks) > 1:
+		print 'TOO PEASKY: %s/%s' % (job['id'],job['name'])
+	if len(cpu_uses) > 2:
+		print 'TOO USEY: %s/%s' % (job['id'],job['name'])
+	return peaks[0], cpu_uses[-1]
+
+
+def calculate_host_average(agendas, table=True):
+	hosts = {}
+	for w in agendas:
+		hosts.setdefault(w['host'], [])
+		hosts[w['host']].append(w['timecumulative'])
+
+	host_averages = []
+	for host, times in hosts.items():
+		avg = reduce(lambda x, y: x + y, times) / len(times)
+		host_averages.append([host, avg, len(times)])
+
+	if table:
+		table = PrettyTable(['host','frames','avg'])
+		table.align['host'] = 'l'
+		table.align['avg'] = 'r'
+		table.align['frames'] = 'r'
+		for host, average, frames in sorted(host_averages):
+			table.add_row([host, frames, int(average/60)])
+	return table
+
+
 def extract_from_arnold_logs(ids=None, start_at=None):
 	"""Extract the *machine utilization* and *total peak* entries from Arnold logs"""
 	querystr = ("SELECT id, name, dirty, status, peak FROM renderjob"
@@ -26,7 +160,7 @@ def extract_from_arnold_logs(ids=None, start_at=None):
 		querystr += " AND id IN (%s)" % ','.join(map(str, ids))
 	jobs = sqh.execute(querystr)
 
-	print 'extract_from_arnold_logs - Found %i dirty jobs' % len(jobs)
+	#print 'extract_from_arnold_logs - Found %i dirty jobs' % len(jobs)
 	#for j in jobs:
 	#	print 'arnold: status:{status}, peak:{peak}, job:{id}/{name}'.format(**j)
 
@@ -39,7 +173,7 @@ def extract_from_arnold_logs(ids=None, start_at=None):
 			logs = Path(jobfolder).files('*.out')
 			if not logs:
 				statement = ("UPDATE renderjob SET peak=-3, cpu_use=-3, arnold_log=-3, dirty=0"
-				             " WHERE id={id} ").format(**job)
+							 " WHERE id={id} ").format(**job)
 				sqh.execute(statement)
 			peaks = []
 			cpu_use = []
@@ -79,7 +213,7 @@ def extract_from_arnold_logs(ids=None, start_at=None):
 		else:
 			continue
 
-	print 'extract_from_arnold_logs - Updated %i jobs' % len(jobs)
+	#print 'extract_from_arnold_logs - Updated %i jobs' % len(jobs)
 
 
 def _arnold_log_read(log, peaks, cpu_use):
@@ -97,122 +231,32 @@ def _arnold_log_read(log, peaks, cpu_use):
 
 
 
-def extract_arnold_info_from_agenda(job):
-	agendas = []
-	for work in job['agenda']:
-		peaks = []
-		cpu_max = []
-		if not work['resultpackage']:
-			continue
-		highlights = work['resultpackage']['highlights']
-		if highlights:
-			peak, cpu = _parse_highlights(job, highlights)
-			agendas.append({'host': work['host'].capitalize().replace('Rb','rb'),
-			                'name': work['name'],
-			                'id': work['id'],
-			                'peak': peak,
-			                'timecumulative': work['timecumulative'],
-			                'cpu': cpu})
-			#if peak:
-			#	peak.append(1)
-
-			##for h in highlights:
-			##	if 'MB ' in h:
-			##		mb = h.split('MB ')[0].split(' ')[-1]
-			##		memories.append(int(mb))
-	#if not memories:
-	#	# If this job is still running, try looking for % done messages
-	#	# Maybe also if it's killed or failed
-	#	# If it has completed, an no 'peak' highlight exists, assume that highlights are incomplete
-	#	continue
-	#memories.sort()
-	peaks = sorted([x['peak'] for x in agendas if x['peak']])
-	cpus  = sorted([x['cpu']  for x in agendas if x['cpu']])
-	if not peaks:
-		peaks = [-1]
-	if not cpus:
-		cpus = [-1]
-	peaks = map(int, peaks)
-	cpus = map(int, cpus)
-
-	result = {
-        'id': job['id'],
-	    'name': job['name'],
-        #'frames_total': len(job['agenda']),
-        #'frames_counted': counted,
-        'highest_peak': max(peaks),
-        'lowest_peak':  min(peaks),
-        'average_peak': sum(peaks)/len(peaks),#reduce(lambda x, y: x + y, peaks) / len(peaks),
-
-        'highest_cpu_use': max(cpus),
-        'lowest_cpu_use':  min(cpus),
-        'average_cpu_use': sum(cpus)/len(cpus),#reduce(lambda x, y: x + y, cpus) / len(cpus),
-        #'median': numpy.median(memory_per_frame),
-        #'frames': peaks
-    }
-	#table = PrettyTable(['name','host','peak','cpu','time'])
-    #
-	#for h in ['name','host']:
-	#	table.align[h] = 'l'
-	#for h in ['peak','cpu','time']:
-	#	table.align[h] = 'r'
-    #
-	#for w in agendas:
-	#	row = [w['name'],w['host'],int(w['peak']),int(w['cpu']),w['timecumulative']/60]
-	#	table.add_row(row)
-	text = """
-Highest peak: {highest_peak}
-Lowest peak:  {lowest_peak}
-Average peak: {average_peak}
-
-Highest cpu use: {highest_cpu_use}
-Lowest cpu use:  {lowest_cpu_use}
-Average cpu use: {average_cpu_use}
---------------------------------------------------------------------------------
-""".format(**result)
-
-
-##Agendas:
-##[TABLE]
-##replace('[TABLE]',str(table)).format(**result)
-	print text
-	return result
-
-
-def _parse_highlights(job, highlights):
-	peaks, cpu_uses = [],[]
-	for line in highlights:
-		# I'm sure i should use a regex for this. But I'm just
-		# too stupid to know how to use regex.
-		if 'total peak' in line and not 'INFO: scanning logs' in line:
-			peak = line.split('total peak')[1].strip()
-			peaks.append(float(peak))
-
-		if '% machine utilization)' in line:
-			use = line.split('(')[-1].strip().split('%')[0]
-			use = float(use)
-			if use>1:
-				cpu_uses.append(float(use))
-
-	if not peaks:
-		peaks = [None]
-	if not cpu_uses:
-		cpu_uses = [None]
-
-	if len(peaks) > 1:
-		print 'TOO PEASKY: %s/%s' % (job['id'],job['name'])
-	if len(cpu_uses) > 2:
-		print 'TOO USEY: %s/%s' % (job['id'],job['name'])
-	return peaks[0], cpu_uses[-1]
-
-
-
-
-##ids = map(int, '165433 165423 165397 164999 164996 164993 164990 164987'.split(' '))
-##jobs = qb.jobinfo(id=ids, fields=['agenda'])
-##
-##for j in jobs:
-##	info = extract_arnold_info_from_agenda(j)
 
 if __name__=='__main__':
-	extract_from_arnold_logs()
+	#jobs = qb.jobinfo(status='running', fields=['agenda'])
+	#for job in jobs:
+	#	print '-'*100
+	#	print job['id'],job['name']
+	#	extract_arnold_info_from_agenda(job)
+	running_cache = qdb.execute_query("SELECT id FROM job WHERE status=336 AND name LIKE '%arnold%'")
+	import qb.query as qbquery
+	qbquery.jobinfo
+	#jobs = qb.jobinfo(id=165011, fields=['agenda'])
+	jobs = qb.jobinfo(id=[x['id'] for x in running_cache], fields=['agenda'])
+	for job in jobs:
+		print '-'*70
+		info = extract_arnold_info_from_agenda(job)
+
+		host_memory = 0
+		if 'host.memory' in job['reservations']:
+			host_memory = job['reservations'].split('host.memory=')[1].split(',')[0].strip()
+			host_memory = round(float(host_memory) / 1000, 1)
+
+		highest_peak = round(float(info['highest_peak']) / 1000, 1)
+		if host_memory:
+			print job['id'],job['name'], '[%s/%s]' % (highest_peak, host_memory)
+		else:
+			print job['id'],job['name'], '[%s]' % highest_peak
+
+		print info['text']
+		print info['more_text']
