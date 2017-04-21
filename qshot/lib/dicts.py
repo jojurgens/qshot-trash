@@ -414,7 +414,7 @@ class sdict(DictMixin):
 		#if any([isinstance(v, unicode) for v in self.values()]):
 		#	return u'{'+u','.join(uni(self.__dict__))+u'}'
 		#else:
-		return '{'+','.join(uni(self.__dict__))+'}'
+		return '{'+', '.join(uni(self.__dict__))+'}'
 
 	#---------------------------------------------------------------------------
 
