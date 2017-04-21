@@ -17,7 +17,7 @@ import qshot.sql.helpers as sqh
 from qshot import Path
 QUBE_JOBFOLDER = r'\\qlib\Felles\IT\qman\logs\job\%s000\%s'
 
-def extract_arnold_info_from_agenda(job):
+def extract_arnold_info_from_agenda(job, tables=True):
 	agendas = []
 	for work in job['agenda']:
 		peaks = []
@@ -27,7 +27,7 @@ def extract_arnold_info_from_agenda(job):
 		highlights = work['resultpackage']['highlights']
 		if highlights:
 			peak, cpu = _parse_highlights(job, highlights)
-			agendas.append({'host': work['host'].capitalize().replace('Rb','rb'),
+			agendas.append({'host': work['host'].capitalize(),#.replace('Rb','rb'),
 						    'name': work['name'],
 						    'id': work['id'],
 						    'peak': peak or 0,
@@ -93,12 +93,8 @@ Highest cpu use: {highest_cpu_use}
 Lowest cpu use:  {lowest_cpu_use}
 Average cpu use: {average_cpu_use}""".format(**result)
 
-	result['more_text'] = """
-
-{host_table}
-
-{agendas_table}
-""".format(**result)
+	if tables:
+		result['more_text'] = '{host_table}\n{agendas_table}'.format(**result)
 
 	return result
 
@@ -229,32 +225,50 @@ def _arnold_log_read(log, peaks, cpu_use):
 			if use>1:
 				cpu_use.append(float(use))
 
-def main(jobs=None):
+def _getjobs(jobs):
 	if not isinstance(jobs, (list,tuple)):
 		jobs = [jobs]
-	if jobs and all([isinstance(j, (int,long))] for j in jobs):
+	if jobs and all([isinstance(j, (int,long,basestring))] for j in jobs):
 		jobs = qb.jobinfo(id=jobs, fields=['agenda'])
 	elif not jobs:
-		jobs = qdb.execute_query("SELECT id FROM job WHERE status=336 AND name LIKE '%arnold%'")
+		jobs = qdb.execute_query("SELECT id FROM job WHERE status=336 AND name LIKE '%arnold%' AND id=166589")
 		jobs = qb.jobinfo(id=[x['id'] for x in running_cache], fields=['agenda'])
-		
-	for job in jobs:
-		print '-'*70
-		info = extract_arnold_info_from_agenda(job)
+	return jobs
 
+def main(jobs=None, print_=True):
+	jobs = _getjobs(jobs)
+	result = []
+	for job in jobs:
+		if print_:
+			print '-'*70
+		info = extract_arnold_info_from_agenda(job)
+		new_name = ''
 		host_memory = 0
 		if 'host.memory' in job['reservations']:
 			host_memory = job['reservations'].split('host.memory=')[1].split(',')[0].strip()
 			host_memory = round(float(host_memory) / 1000, 1)
 
 		highest_peak = round(float(info['highest_peak']) / 1000, 1)
+		memory_str = ''
 		if host_memory:
-			print job['id'],job['name'], '[%s/%s]' % (highest_peak, host_memory)
+			if highest_peak:
+				#new_name = '%s [%s/%s]' % (job['name'], highest_peak, host_memory)
+				memory_str = '[%s/%s]' % (highest_peak, host_memory)
+				if highest_peak > host_memory:
+					memory_str += ' NEED MORE RAM'
+			else:
+				memory_str = '[-/%s]' % host_memory
+		elif highest_peak:
+				memory_str = '[%s/-]' % highest_peak
 		else:
-			print job['id'],job['name'], '[%s]' % highest_peak
-
-		print info['text']
-		print info['more_text']
+			memory_str = '[-/-]'
+		info['memory_str'] = memory_str
+		if print_:
+			print job['id'], job['name'], memory_str
+			print info['text']
+			print info['more_text']
+		result.append((job, info))
+	return result
 
 
 

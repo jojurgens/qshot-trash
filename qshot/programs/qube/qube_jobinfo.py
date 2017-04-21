@@ -16,7 +16,7 @@ if completed != 0:
 print jobs[0]['name'], agenda['host'], str(started), str(completed)
 """
 
-try:	
+try:
 	import qb
 except:
 	sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
@@ -576,7 +576,7 @@ def get_memory_info(job):
 		memories = []
 		if not frame['resultpackage']:
 			continue
-		highlights = frame['resultpackage']['highlights'] 
+		highlights = frame['resultpackage']['highlights']
 		if highlights:
 			for h in highlights:
 				if 'MB ' in h:
@@ -813,3 +813,224 @@ if __name__=='__main__':
 	qubejobs.extract_job_data()
 	qubejobs.save_pickle()
 	qubejobs.save_csv()
+
+
+# the stupid shit fucntion beofre removing subjobs - such godawful code
+"""
+
+def calculate_durations(job):
+	'''Calculates various info about time spent on job, and converts Qube timestamps
+	as datetime objects. , agenda
+
+	Returns:
+##
+##	:param timedelta agenda_data['average']:
+##	:param timedelta cumulative:
+##	  Total time taken to render job. If, for example, a job renders 10 frames on
+##	  10 machines in one minute, the total cumulative time is 10 minutes.
+##	:param list agenda_data['worker_average']:
+##	  List of hosts/agenda_data['average'] time per host, order so fastets host comes first.
+##	:param datetime timesubmit:
+##	:param datetime timestart:
+##	:param datetime timecomplete:
+##	:param timedelta total:
+##	  Time taken to render job (``timecomplete`` - ``timestart``).
+##
+##	Note that this function needs to fetch the agenda and subjobs data from the
+##	data base (unless passed as part of ``job``), so running this on a lot of
+##	jobs can be quite slow.
+##
+##	Adapted from ``qb.qbCache.calculateAvgFrameDurationValue``
+	'''
+	# todo: also look at jobagendalist.calcTimeElapsed
+
+	# Convert qube timestamps to datetime, and calculate total CPU time
+	#timings = convert_timestamps(job)
+	#timings['total'] = timings.pop('timetotal')
+	# Use either Tasks or Subjobs if no tasks
+	if job['todo'] > 0:   # Use Tasks
+		#itemField = 'agenda'
+		tally_key = 'todotally'
+	else: # Use Subjobs: No agenda items, so must just have subjobs
+		itemField = 'subjobs'
+		tally_key = 'cpustally'
+		raise NotImplementedError('agenda/subjobs klaboohm')
+
+##	timings['timesubmit'] = dt.datetime.fromtimestamp(job['timesubmit'])
+##	timings['timestart'] = dt.datetime.fromtimestamp(job['timestart'])
+##	timings['timecomplete'] = dt.datetime.fromtimestamp(job['timecomplete'])
+##	timings['total'] = timings['timecomplete'] - timings['timestart']
+
+	#agenda_data['cumulative'] = 0
+	#subjob_cumulative = 0
+	#shitbang = 0
+	##elapsedSeconds_avg = 0
+	#agenda_data['workers_cumulative'] = {}
+	#subjob_data['workers_cumulative'] = {}
+	SUBJOBS = 'subjobs' in job
+
+	agenda_data = {
+	    'agendas': [x for x in job['agenda'] if x['timecumulative'] > 0],
+	    'cumulative': 0,
+	    'count': 0,
+	    'workers_cumulative': {},
+	    'worker_average': {}
+	}
+
+	##elapsedSeconds_avg = agenda_data['cumulative'] / job[tally_key]['complete']
+	if SUBJOBS:
+		subjob_data = {
+		    'subjobs': [x for x in job['subjobs']],
+		    'cumulative': 0,
+		    'count': 0,
+		    'workers_cumulative': {},
+		    'worker_average': {},
+		}
+		for x in job['subjobs']:
+			subjob_data['cumulative'] += x['timecumulative']
+
+			subjob_data['workers_cumulative'].setdefault(x['host'], [0, 0])
+			#subjob_data['worker_average'].setdefault(a['host'], [0, 0])
+			subjob_data['workers_cumulative'][x['host']][0] += x['timecumulative']
+			subjob_data['workers_cumulative'][x['host']][1] += 1
+
+
+	if job[tally_key]['complete'] > 0:
+		for x in job['agenda']:
+			if x['status'] != 'FUCK YOU complete':
+				#print x['name'], dt.timedelta(seconds = x['timecumulative'])
+				##if (x['timecomplete'] - x['timestart']) !=  x['timecumulative']:
+				##	raise Exception('cockative')
+				agenda_data['cumulative'] += x['timecumulative']
+				x['timecumulative_min'] = x['timecumulative'] / 60
+				##elapsedSeconds_avg += elapsedSeconds
+				print '{name}: {host} {mins}'\
+				      .format(name=x['name'], host=x['host'].rjust(15),
+				              mins = int(x['timecumulative_min']))
+
+				agenda_data['workers_cumulative'].setdefault(x['host'], [0, 0])
+				#agenda_data['worker_average'].setdefault(x['host'], [0, 0])
+				agenda_data['workers_cumulative'][x['host']][0] += x['timecumulative']
+				agenda_data['workers_cumulative'][x['host']][1] += 1
+			else:
+				continue
+
+
+		# ----------------------------------------------------------------------
+		# WORKER AVERAGES
+		for host, (seconds, agenda_count) in agenda_data['workers_cumulative'].items():
+			agenda_data['worker_average'][dt.timedelta(seconds = (seconds / agenda_count))] = host
+
+		timings = {}
+		timings['agenda_worker_average'] = []
+		for t in sorted(agenda_data['worker_average'].keys()):
+			timings['agenda_worker_average'].append((agenda_data['worker_average'][t], t))
+
+		if SUBJOBS:
+			for host, (seconds, subjobs_count) in subjob_data['workers_cumulative'].items():
+				subjob_data['worker_average'][dt.timedelta(seconds = (seconds / subjobs_count))] = host
+
+			timings['subjobs_worker_average'] = []
+			for t in sorted(subjob_data['worker_average'].keys()):
+				timings['subjobs_worker_average'].append((subjob_data['worker_average'][t], t))
+		# ----------------------------------------------------------------------
+
+		#timings['agenda_data_cumulative'] = agenda_data['cumulative']
+		#timings['subjob_cumulative'] = subjob_cumulative
+		get_seqs_minutes = [['agenda_cumulative', agenda_data['cumulative']]]
+		if SUBJOBS:
+			get_seqs_minutes.append(['subjob_cumulative', subjob_data['cumulative']])
+		for prefix, seconds in get_seqs_minutes:
+			timings[prefix] = dt.timedelta(seconds=seconds)
+			timings[prefix+'_sec'] = seconds
+			timings[prefix+'_min'] = round(seconds / 60, 2)
+			timings[prefix+'_hrs'] = round((seconds / 60) / 60, 2)
+
+
+		agenda_data['average'] = int(agenda_data['cumulative'] / job[tally_key]['complete'])
+		if SUBJOBS:
+			subjob_data['average'] = int(subjob_data['cumulative'] / job[tally_key]['complete']) # wrong to divide by complete
+
+		get_seqs_minutes = [['agenda_average', agenda_data['average']]]
+		if SUBJOBS:
+			get_seqs_minutes.append(['subjob_average', subjob_data['average']])
+		for prefix, seconds in get_seqs_minutes:
+			timings[prefix] = dt.timedelta(seconds=seconds)
+			timings[prefix+'_sec'] = seconds
+			timings[prefix+'_min'] = round(seconds / 60, 2)
+			timings[prefix+'_hrs'] = round((seconds / 60) / 60, 2)
+
+##		#timings['agenda_data_average'] = agenda_data['average'] #dt.timedelta(seconds=agenda_data['average'])
+##		#timings['subjob_average'] = subjob_average #dt.timedelta(seconds=subjob_average)
+##		##timings['agenda_worker_average'] = agenda_data['worker_average']
+##		##return dt.timedelta(seconds=agenda_data['cumulative']), dt.timedelta(seconds=elapsedSeconds_avg)
+##		for prefix, seconds in get_seqs_minutes):
+##			#			['total', timings.pop('timetotal')]):
+##			timings[prefix+'_sec'] = seconds
+##			timings[prefix+'_min'] = seconds / 60
+##			timings[prefix+'_hrs'] = round(seconds / 3600, 2)
+##			timings[prefix] = dt.timedelta(seconds=seconds)
+
+	else:
+		# eh, I dont think this works at all with incomplete jobs
+		for k in ['agenda_average',
+		          'agenda_average_hrs',
+		          'agenda_average_min',
+		          'agenda_average_sec',
+		          'agenda_cumulative',
+		          'agenda_cumulative_hrs',
+		          'agenda_cumulative_min',
+		          'agenda_cumulative_sec',
+		          'agenda_worker_average',
+
+		          'subjob_average',
+		          'subjob_average_hrs',
+		          'subjob_average_min',
+		          'subjob_average_sec',
+		          'subjob_cumulative',
+		          'subjob_cumulative_hrs',
+		          'subjob_cumulative_min',
+		          'subjob_cumulative_sec',
+		          'subjob_data_worker_average',
+		          ]:
+			timings[k] = 0
+
+##	if timings['agenda_average'] and  timings['subjob_average'] \
+##	   and timings['agenda_average'].seconds - timings['subjob_average'].seconds < -1000:
+##		timings
+##	print '-'*80 # timings['agenda_average'].seconds - timings['subjob_average'].seconds < -100
+
+##	for ag in job['agenda']:
+##		print 'agenda id/timecumulative:', ag['id'], ag['timecumulative'] / 60
+##		#print ag
+##
+##	for sub in job['subjobs']:
+##		print 'subjob id/timecumulative:', sub['id'], sub['timecumulative'] / 60
+##		#print sub
+
+##	for k in ['agenda_average',
+##	          #'agenda_average_hrs',
+##	          #'agenda_average_min',
+##	          #'agenda_average_sec',
+##	          'agenda_cumulative',
+##	          #'agenda_cumulative_hrs',
+##	          #'agenda_cumulative_min',
+##	          #'agenda_cumulative_sec',
+##	          'subjob_average',
+##	          #'subjob_average_hrs',
+##	          #'subjob_average_min',
+##	          #'subjob_average_sec',
+##	          'subjob_cumulative',
+##	          'subjob_cumulative_hrs',
+##	          #'subjob_cumulative_min',
+##	          #'subjob_cumulative_sec',
+##	          #'agenda_data_worker_average']
+##	          'timetotal',
+##	          ]:
+##		print k.ljust(25,'.')+str(timings[k])
+##
+##	[locals().pop(x,None) for x in ('k', 'host', 'seconds', 'agenda_count', 'agenda',
+##	                                'subjobs_count', 'prefix', 't', 'tally_key')]
+
+	return timings
+"""
