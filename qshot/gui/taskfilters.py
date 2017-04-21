@@ -436,8 +436,9 @@ class TaskFilterRow(QtGui.QWidget):
 
 class StatusCombo(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
 
-	shortcuts = ('Not started', 'Working', 'Approval', 'Work/Apr',
-                 'Work/Apr/Final', 'Not Final', 'Apr/Final')
+	shortcuts = ('Not started', 'Working', 'Approval',
+	             'Work/Approval', 'Work/Apr/Done',
+	             'Apr/Done', 'Not Done', 'Done')
 	def __init__(self, parent, projectname, step):
 		self.statuses = qshot.config_tasks.get_statuses('Task', projectname, step)
 		statuses = self.statuses[:]
@@ -473,23 +474,29 @@ class StatusCombo(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
 			setChecked('Not started', 'in', ['Not Ready','Ready','On Hold'])
 
 		elif item.text() == 'Working':
-			setChecked('Working', 'in', ['In Progress','View','Rejected','TechFix'])
+			setChecked('Working', 'in', ['In Progress','Rejected','TechFix','TechCheck','Stopped'])
 
 		elif item.text() == 'Approval':
-			setChecked('Approval', 'in', ['View', 'View', 'To Approval', 'Approved',
-			                              'Rejected', 'TechCheck'])
+			setChecked('Approval', 'in', ['View', 'To Approval',
+			                              'Preview in Progress', 'Preview Done'])
 
-		elif item.text() == 'Work/Apr':
-			setChecked('Work/Apr', 'not_in', ['Not Ready', 'Ready', 'Wishlist', 'Final', 'Omit'])
+		elif item.text() == 'Work/Approval':
+			setChecked('Work/Approval', 'not_in', ['Not Ready', 'Ready', 'Approved',
+			                                       'Wishlist', 'Final', 'Omit'])
 
-		elif item.text() == 'Work/Apr/Final':
-			setChecked('Work/Apr/Final', 'not_in', ['Not Ready', 'Ready', 'Omit'])
+		elif item.text() == 'Work/Apr/Done':
+			setChecked('Work/Apr/Done', 'not_in', ['Not Ready', 'Ready'])
 
-		elif item.text() == 'Apr/Final':
-			setChecked('Apr/Final', 'in', ['Wishlist', 'Approved','Final','Omit'])
+		elif item.text() == 'Apr/Done':
+			setChecked('Apr/Done', 'in', ['View', 'To Approval',
+			                              'Preview in Progress', 'Preview Done',
+			                              'Approved', 'Final','Wishlist', 'Omit'])
 
-		elif item.text() == 'Not Final':
-			setChecked('Not Final', 'not_in', ['Final','Wishlist', 'Omit'])
+		elif item.text() == 'Not Done':
+			setChecked('Not Done', 'not_in', ['Approved', 'Final','Wishlist', 'Omit'])
+
+		elif item.text() == 'Done':
+			setChecked('Done', 'in', ['Wishlist', 'Approved','Final','Omit'])
 
 		else:
 			super(StatusCombo, self).onClicked(index, caller)

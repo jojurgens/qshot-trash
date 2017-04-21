@@ -141,30 +141,34 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		_columns_config = [
 		    # code            name     datatype editable  visible  config
 		    ('status',        'Status',       'str',   False,   True,  {'cellDelegateClass': QubeStatusDelegate,}),
-		    ('id',            'id',           'str',   False,   True,  {}),
+		    ('id',            'id',           'int',   False,   True,  {}),
 			('code',          'SORTCOLUMN',   'str',   False,   False, {'private':True}),
-			('job_name',      'Name',         'str',   False,   True,  {}),
+			('name',          'Name',         'str',   False,   True,  {}),
 			('type',          '',             'str',   False,   False, {}),
-			('frames',        '',             'int',   False,   True,  {}),
+			('complete',      'Frames Done',  'int',   False,   True,  {}),
 			('peak',          'Memory',       'int',   False,   True,  {}),
 			('cpu_use',       'Max CPU',      'int',   False,   True,  {}),
 		    #('cpu_avg',       '',            'int',   False,   True,  {}),
-			('cpu_hours',     'Total Minutes','int',   False,   True,  {}),
+			#('cpu_hours',     'Total Minutes','int',   False,   True,  {}),
 			('work_avg',      'Avg/Frame',    'int',   False,   True,  {}),
-			('completed',     '',             'str',   False,   True,  {'cellClass': prdate.TaskDateCell,}),
+		    ('week',          'Week',         'int',   False,   True,  {'textAlign':'right'}),
+			('timesubmit',    'Submitted',    'str',   False,   True,  {'cellClass': prdate.TaskDateCell,}),
+			('timestart',     'Started',      'str',   False,   False, {'cellClass': prdate.TaskDateCell,}),
+			('timecomplete',  'Completed',    'str',   False,   True,  {'cellClass': prdate.TaskDateCell,}),
 		]
 
 		columns_width = {' ': 30,
-		                 'code': 30,
-		                 'completed': 100,
-		                 'cpu_avg': 60,
-		                 'cpu_hours': 67,
-		                 'frames': 50,
-		                 'id': 50,
-		                 'job_name': 432,
+		                 'complete': 50,
+		                 'cpu_use': 59,
+		                 'id': 48,
+		                 'name': 306,
+		                 'peak': 55,
 		                 'status': 33,
-		                 'type': 33,
-		                 'work_avg': 58}
+		                 'timecomplete': 86,
+		                 'timestart': 86,
+		                 'timesubmit': 86,
+		                 'week': 47,
+		                 'work_avg': 52}
 
 		self.columns = []
 		columnconfig = []

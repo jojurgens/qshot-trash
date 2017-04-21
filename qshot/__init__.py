@@ -235,7 +235,20 @@ def swallow(func):
 			return
 		return res
 	return wrapper
-
+	
+def fuckface(func):
+	def goddamn_idiot(*args, **kw):
+		try:
+			res = func(*args, **kw)
+		except Exception as err:			
+			import qshot.lib.error_handling as liberr
+			stakk = liberr.stacktrace(err)
+			print '\n'.join(stakk)	
+			#liberr.send_mail(subject='Fuckface made a booboo', 
+		    #                 message='\n'.join(stakk))
+			return
+		return res
+	return goddamn_idiot
 
 # ------------------------------------------------------------------------------
 

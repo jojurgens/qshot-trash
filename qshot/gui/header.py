@@ -665,30 +665,34 @@ class StatusBarContents(object):
 	_wmi_inited = False
 	@qshot.swallow
 	def _setMemoryInfo(self):
-		tm = time.time()
-		try:
-			from wmi import WMI
-			w = WMI('.')
-			query =  w.query(("SELECT WorkingSet FROM Win32_PerfRawData_PerfProc_Process "
-		                      "WHERE IDProcess=%d" % os.getpid()))
-			result = int(query[0].WorkingSet) / 1024.0 / 1024.0
-
-			if result > 1800:
-				if not hasattr(self, 'MEMORY_WARNING'):
-					self.show_message('My head is gonna explode',
-				                      'qShot is running out of memory. Please restart')
-					self.MEMORY_WARNING = True
-
-			result = str(round(result, 2))
-			self.memory_thingy.setText(
-		        '<font color=grey>Memory: %s mb (%s)</font>' % (result, round(time.time()-tm, 4)))
-			#if not 'jxj' in __file__:
-			#	self.memory_thingy.hide()
-			if not self._wmi_inited:
-				print 'wmi:', round(time.time()-tm, 4)
-				self.__class__._wmi_inited = True
-		except Exception as err:
-			self.memory_thingy.setText(str(err))
+		# This can sometimes be extremely slow, so it should be disabled by default
+		# I think I tried putting it in a QThread at some point, but must have done
+		# something wrong, cause it still caused hangs
+		return
+		#tm = time.time()
+		#try:
+		#	from wmi import WMI
+		#	w = WMI('.')
+		#	query =  w.query(("SELECT WorkingSet FROM Win32_PerfRawData_PerfProc_Process "
+		#                      "WHERE IDProcess=%d" % os.getpid()))
+		#	result = int(query[0].WorkingSet) / 1024.0 / 1024.0
+        #
+		#	if result > 1800:
+		#		if not hasattr(self, 'MEMORY_WARNING'):
+		#			self.show_message('My head is gonna explode',
+		#		                      'qShot is running out of memory. Please restart')
+		#			self.MEMORY_WARNING = True
+        #
+		#	result = str(round(result, 2))
+		#	self.memory_thingy.setText(
+		#        '<font color=grey>Memory: %s mb (%s)</font>' % (result, round(time.time()-tm, 4)))
+		#	#if not 'jxj' in __file__:
+		#	#	self.memory_thingy.hide()
+		#	if not self._wmi_inited:
+		#		print 'wmi:', round(time.time()-tm, 4)
+		#		self.__class__._wmi_inited = True
+		#except Exception as err:
+		#	self.memory_thingy.setText(str(err))
 
 
 # WMI Mmemory info QThread - seems this won't work, gui just hangs

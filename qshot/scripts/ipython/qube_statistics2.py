@@ -37,7 +37,7 @@ df = read_csv()
 
 class QubePivotTable(object):
 
-    def __init__(self, pivot_columns, slider_columns, week=None, show=True):
+    def __init__(self, pivot_columns, slider_columns, week=None, show=True,):
         self.options = {}
         self.pivot_columns = pivot_columns
         self.slider_columns = slider_columns
@@ -144,7 +144,7 @@ def plot(piv, columns):
 
 if __name__=='__main__':
     df = read_csv()
-    
+
 
     QubePivotTable(['completed'],  slider_columns=[], week=(8,11)).table()
     import matplotlib

@@ -171,6 +171,32 @@ class TaskSummaryCell(_base_classes._base_TaskSummaryCell):
 			raise KeyError('TaskSummaryCell.get_sort_value(%s)' % what)
 
 
+class TaskDetailsCell(_base_classes._base_TaskSummaryCell):
+
+	def set_data(self, task=None):
+		step, attr = self.colName.split(':')[1].split('.')
+		if not task:
+			if self._rowSourceData.get('tasks') in [None,'','deferred_load']:
+				self.value = None
+				self.value_sort = 'zzzzzz'
+				self.value_display = ''
+				return
+		task = [x for x in self._rowSourceData['tasks'] if x['step']==step]
+		if task:
+			self.value = task
+			self.value_sort = task[0].get(attr, 'zzzzzz')
+			self.value_display = task[0].get(attr) or ''
+			if attr == 'status_changed' and self.value_display:
+				self.value_grouping = self.value_display.strftime('%Y-%m-%d')
+				self.value_display = self.value_display.strftime('%Y-%m-%d\n%H:%M')
+			elif attr=='status_changed_by':
+				self.value_display = self.value_display.capitalize()
+		else:
+			self.value_sort = 'zzzzzz'
+			self.value_display = ''
+		return self.value_display
+
+
 
 class TaskSummaryDelegate(_base_classes._base_TaskSummaryDelegate):
 	_debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryDelegate').debug
