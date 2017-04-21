@@ -249,6 +249,8 @@ def _stacktrace_doPrint(frame, makeShits, errs, show_locals=False):
 			errs.append(u"%20s = " % key)
 			# Calling str() on an unknown object can cause an error. Errors are bad.
 			try:
+				if callable(value):
+					continue
 				if isinstance(value, basestring):
 					value = "'%s'" % value
 				errs[-1] = errs[-1] + unicode(value)
@@ -264,10 +266,9 @@ def send_mail(subject='', message='', recipients=None,
               mail_server=None, use_gmail=True):
 	tm = time.time()
 	from socket import gethostname
-	import qlib.mail.qmail as mail
-	import database_config as config
+	import qshot.lib.gmail as mail
 
-	recipients = recipients or config.mail['mail_to']
+	recipients = recipients or 'jo@qvisten.no'
 
 	hostname = gethostname()
 	username = os.environ.get('USER', os.environ.get('USERNAME'))
@@ -277,8 +278,6 @@ def send_mail(subject='', message='', recipients=None,
 	if isinstance(message, (list, tuple)):
 		message = '\n'.join(message)
 
-	recipients = recipients or config.mail['mail_to']
-
 	if isinstance(recipients, basestring):
 		recipients = [recipients]
 	#recipients.append('automated.massage@gmail.com')
@@ -287,8 +286,8 @@ def send_mail(subject='', message='', recipients=None,
 	body_html = '<font size=2><pre>2%s</pre></font>' % message
 
 	mail = {
-	    'recipient': 'jo@qvisten.no',
-	    'author': os.getenv('USER',os.getenv('USERNAME')),
+	    'recipient': recipients,
+	    'author': os.getenv('USERNAME', os.getenv('USER')),
 	    'subject': subject,
 	    'text': '<span style="font-size:12px"><pre>'+body+'</pre></span>'
 	}
@@ -296,16 +295,19 @@ def send_mail(subject='', message='', recipients=None,
 	from qshot import Path
 	tempfile = Path().tempfile(suffix='.qshot_bug_report').write(mail, pickle=True)
 	import subprocess
-	#import qlib.mail
-	mail_py = Path(qshot.ROOT, 'lib/mail_command.py')
-	cmd = '"%s" "%s"'%(mail_py, tempfile)
-	#print cmd
-	#process = subprocess.Popen(['"%s\\qmail.py"'%qlib.mail.__path__[0], tempfile.str], shell=0)
+	import qlib.mail
+	
+	#mail_py = Path(qshot.ROOT, 'lib/mail_command.py')
+	#cmd = '"%s" "%s"'%(mail_py, tempfile)
+	##print cmd
+	##process = subprocess.Popen(['"%s\\qmail.py"'%qlib.mail.__path__[0], tempfile.str], shell=0)
+	##process.communicate()
+	#bat = Path().tempfile(suffix='.bat').write(cmd)
+	##os.system(bat)
+	#process = subprocess.Popen(qshot.PYTHON + ' '+cmd)
 	#process.communicate()
-	bat = Path().tempfile(suffix='.bat').write(cmd)
-	#os.system(bat)
-	process = subprocess.Popen(qshot.PYTHON + ' ' + cmd, shell=1)
-	print bat
+	
+	#print bat
 
 ##	#qlib.mail.send_gmail(recipients, 'qScripts', subject, html=body)
 ##	mail.send_mail(to=recipients, sender='qScripts@qvisten.no',

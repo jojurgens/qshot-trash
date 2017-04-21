@@ -66,7 +66,15 @@ def do_shot(s):
 	else:
 		length = '? fr - ? sec'
 
-	if s['_thumbnail']=='deferred':
+	if s['projectname'] == 'hakkebakke':
+		# Truls fix - always show animatic thumbnail
+		animatic_version = [v for v in s['versions'] if v['step']=='animatic']
+		if animatic_version:
+			thumb = eval(animatic_version[0]['_thumbnail'])
+			thumb = 'file:///' + thumb['thumbnail_path'] % 240				
+		else:	
+			thumb = ''		
+	elif s['_thumbnail']=='deferred':
 		thumb = ''
 	else:
 		if s['_thumbnail']:
@@ -265,6 +273,7 @@ def write(shots, outpath='', demo=False):
 				s['extra_layers'] = ' * '.join(extra_layers2)
 				cards.append(card.format(**s))
 		else:
+			s['extra_layers'] = ''
 			cards.append(card.format(**s))
 
 		# page-break after every 3 cards when printing

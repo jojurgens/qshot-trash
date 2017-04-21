@@ -396,6 +396,9 @@ class GridInject(object):
 			# injected - probably set that in the grid's column config.
 
 			if key=='tasks':
+				# 2.6.8:
+				# for name in ['task:'+step, 'task:%s.status_changed'%step,
+				# 'task:%s.status_changed_by'%step]:
 				#for entry in inject_data:
 				if qshot.QGRID_ENTITY:
 					rowdata.set_relationship_attr(key, inject_data, use_list=False)

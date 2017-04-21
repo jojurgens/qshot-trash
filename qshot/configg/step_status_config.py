@@ -279,6 +279,7 @@ CONFIG = _(
         elias    = conf_elias.ELIAS_PIPELINE_STEPS,
         qshot_test_project = conf_test_project.PIPELINE_STEPS,
         olsenbanden_2016 = conf_olsen.PIPELINE_STEPS,
+        olsenbanden_2017 = conf_olsen.PIPELINE_STEPS,
 
         stratos_melky = _(
             steps = _(
@@ -391,6 +392,8 @@ STATUS_CODES_NAMES = [
     ('denoised', 'Denoised'),
     ('prv_ip', 'Preview in Progress'),
     ('prv_fin', 'Preview Done'),
+    ('pend', 'Pending'),
+    ('run', 'Running'),
 
     ('audio_xsheet_error','Audio/Xsheet Error'),
     ('audio_error','Playback Audio Error'),

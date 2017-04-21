@@ -82,6 +82,20 @@ ELIAS_TASK_STATUS['render'].insert(-3, 'wish')
 ELIAS_TASK_STATUS['comp'].insert(-3, 'wish')
 
 
+index = ELIAS_TASK_STATUS['cache_anim'].index('view') # index = position in list to insert
+ELIAS_TASK_STATUS['cache_anim'].insert(index, 'pend')
+ELIAS_TASK_STATUS['cache_anim'].insert(index+1, 'run')
+
+index = ELIAS_TASK_STATUS['water'].index('view') # index = position in list to insert
+ELIAS_TASK_STATUS['water'].insert(index, 'pend')
+ELIAS_TASK_STATUS['water'].insert(index+1, 'run')
+
+index = ELIAS_TASK_STATUS['render'].index('view') # index = position in list to insert
+ELIAS_TASK_STATUS['render'].insert(index, 'pend')
+ELIAS_TASK_STATUS['render'].insert(index+1, 'run')
+
+
+
 
 ELIAS_PIPELINE_STEPS = _(
     steps = _(Asset    = ('design',

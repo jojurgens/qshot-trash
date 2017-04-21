@@ -314,17 +314,30 @@ def doGroupColSummary(columnNames, ROWDATA):
 		result['peak']   = [x['peak'].value for x in ROWDATA if x['peak'].value]
 		if result['peak']:
 			result['peak']   = max(result['peak'])
+		else:
+			result['peak'] = ''
 
 		result['cpu_use']   = [x['cpu_use'].value for x in ROWDATA if x['cpu_use'].value]
 		if result['cpu_use']:
 			result['cpu_use']   = max(result['cpu_use'])
+		else:
+			result['cpu_use'] = ''
 
 		result['work_avg']  = [x['work_avg'].value  for x in ROWDATA if x['work_avg'].value]
-		result['work_avg']  = int(sum(result['work_avg']) / len(result['work_avg']))
+		if result['work_avg']:
+			result['work_avg']  = int(sum(result['work_avg']) / len(result['work_avg']))
+		else:
+			result['work_avg'] = ''
 
-		result['cpu_hours'] = int(sum([x['cpu_hours'].value for x in ROWDATA if x['cpu_hours'].value]))
+		result['cpu_hours'] = [x['cpu_hours'].value for x in ROWDATA if x['cpu_hours'].value]
+		if result['cpu_hours']:
+			result['cpu_hours'] = int(sum(result['cpu_hours']))
+		else:
+			result['cpu_hours'] = ''
+
 		result['frames']    = int(sum([x['frames'].value    for x in ROWDATA if x['frames'].value]))
-
+		if not result['frames']:
+			result['frames'] = ''
 
 		return result
 

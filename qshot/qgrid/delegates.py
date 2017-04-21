@@ -395,11 +395,12 @@ class SpinBoxDelegate(BaseDelegate):
 ##			spinBox.lineEdit().setText('kik')
 
 	def setModelData(self, spinBox, model, index):
-		if qshot_config.PRINT_SETTING_DATA:
-			print '\n$edit: setModelData (int)'
-		spinBox.interpretText()
-		value = spinBox.value()
-		model.setData(index, value, QtCore.Qt.EditRole)
+		if isinstance(spinBox, QtGui.QSpinBox):
+			if CONFIG.PRINT_SETTING_DATA:
+				print '\n$edit: setModelData (int)'
+			spinBox.interpretText()
+			value = spinBox.value()
+			model.setData(index, value, QtCore.Qt.EditRole)
 
 	def updateEditorGeometry(self, editor, option, index):
 		editor.setGeometry(option.rect)

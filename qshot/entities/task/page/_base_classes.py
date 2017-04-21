@@ -12,6 +12,9 @@ class _base_TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 		Tasks are usually loaded separately, after the main entities.
 		If entity.tasks is set to 'deferred_load', that means we're still
 		waiting for the task data to arrive."""
+		if 'TaskDetailsCell' in str(self):
+			# fix this later
+			return
 		if tasks != 'deferred_load':
 			step = self._columnConfig.step
 			tasks_by_step = dict((t['step'], t) for t in tasks)

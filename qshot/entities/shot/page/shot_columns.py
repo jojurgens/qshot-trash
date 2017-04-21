@@ -569,6 +569,29 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			if self.projectname=='solan3':
 				task_column.hidden = True
 			self._columns_config.insert(i, task_column)
+			# 'cellClass':prdate.TaskDateCell2,
+			if self.projectname=='elias'\
+			   and step in ('block','anim','water','cache_anim','light','render','comp'):
+				i += 1
+				self._columns_config.insert(i, ('task:%s.status_changed'%step,
+				                                '%s Status Changed' % step.capitalize(),
+				                                'str', True, {'hidden': True,
+				                                              'columnGroup': 'Task Details',
+				                                              'width':80,
+				                                              'cellClass': task_summary.TaskDetailsCell,
+				                                              'headerIcon': config_tasks.get_step_icon(step).getQPixmap(),
+				                                              'textColor': Color2('#B38481')}))
+				i += 1
+				self._columns_config.insert(i, ('task:%s.status_changed_by'%step,
+				                                '%s Status Changed By' % step.capitalize(),
+				                                'str', True, {'hidden': True,
+				                                              'step': step,
+				                                              'columnGroup': 'Task Details',
+				                                              'width':80,
+				                                              'cellClass': task_summary.TaskDetailsCell,
+				                                              'headerIcon': config_tasks.get_step_icon(step).getQPixmap(),
+				                                              'textColor': Color2('#B38481')}))
+
 
 	def set_colors(self):
 		import qshot._compat.qgrid_compat as compat

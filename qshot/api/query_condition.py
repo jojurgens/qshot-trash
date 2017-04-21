@@ -18,6 +18,17 @@ from _base import Keywords as kw
 import query as api_query
 
 
+def do_custom_search(E, condition):
+	import qshot.programs.qube.resolve as qubresolve
+	shotnames = qubresolve.get_jobs(**condition['filters'])
+	if shotnames:
+		clause = E.code.in_(shotnames)
+		return clause
+	else:
+		# Found no matching shotnames - make a clause that will in fact return
+		# nothing - otherwise we'll end up fetching all shots in project
+		return E.code == 'DONT RETURN SHIT'
+
 def _get_and_or(condition):
 	# More than one, combine into one expression with and/or
 	# hmm... maybe all/any is more Pythonic; and/or is Sql'ic
