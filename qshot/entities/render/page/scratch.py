@@ -32,6 +32,10 @@ def load(self, entities):
 ##
 	pfx_columns = ['week','cpu_hours','cpu_avg','work_avg']
 	for job in jobs:
+		if job['id'] in [163628,163729,163619]:
+			# Silly hack to aoid having to set the
+			job['status'] = 'complete'
+
 		if job['id'] in pfx_jobfacts:
 			for k in pfx_columns:
 				job[str(k)] = pfx_jobfacts[job['id']][k]
@@ -42,7 +46,7 @@ def load(self, entities):
 			if job['timecomplete'] and job['timecomplete'].year != dt.datetime.now().year:
 				job['week'] = '%s/%s' % (job['timecomplete'].year, job['week'])
 		else:
-			job.update({'week':-1,
+			job.update({'week': '',
 			            'cpu_hours': None,
 			            'cpu_avg': None,
 			            'work_avg': None})

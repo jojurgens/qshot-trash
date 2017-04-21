@@ -1,0 +1,47 @@
+import os,sys,time
+# ------------------------------------------------------------------------------
+# set sys.path
+import imp
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+# ------------------------------------------------------------------------------
+
+from qshot import Path
+import qshot.programs.qube.qube_db as qdb
+import qb
+import qshot.sql.helpers as sqh
+from qshot.sql.session import SESSION
+
+
+def check_deleted():
+	"""Set deleted=1 on cache records that can no longer be found by Qube's api"""
+	tm = time.time()
+	jobs = sqh.execute(("SELECT * FROM renderjob WHERE deleted=0 AND id>160000 ORDER BY id"))
+	date_columns = ('timesubmit','timestart','timecomplete')
+	for i,job in enumerate(jobs):
+		#print '-'*100
+		qjob = qb.jobinfo(id=job['id'])
+		if not qjob:
+			statement = 'UPDATE renderjob SET deleted=1 WHERE id=%i' % job['id']
+			print ('{statement} /* {time} - {num} of {count} - {name}*/ '
+				   .format(time=round(time.time()-tm, 3),
+						   statement = statement,
+						   num = i+1,
+						   count = len(jobs),
+			               name = job['name']))
+			sqh.execute(statement)
+			continue
+		if i % 500 == 0:
+			print ('/*{time} - id: {id} ({num} of {count}) */ '
+				   .format(time=round(time.time()-tm, 3),
+						   id = job['id'],
+						   num = i+1,
+						   count = len(jobs)))
+
+		SESSION.commit()
+	print 'Done'
+#job = qb.jobinfo(id='154408', fields=['agenda'])
+if __name__=='__main__':
+	check_deleted()

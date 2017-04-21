@@ -149,7 +149,8 @@ def get_jobs(projectname = '',
 	# AND `status` = 32 AND `name` LIKE '%(redshift%'
 
 	querystr = ("SELECT `id`,`name`,`status` FROM renderjob "
-		        "\nWHERE (`name` LIKE '{0}:%' OR `name` LIKE '%] {0}:%')")
+		        "\nWHERE (`name` LIKE '{0}:%' OR `name` LIKE '%] {0}:%')"
+		        "\nAND deleted=0")
 
 	# textsearch not implemented
 	if textsearch:
@@ -159,6 +160,8 @@ def get_jobs(projectname = '',
 		querystr += "\nAND `status` IN ('{1}')"
 	elif statuses:
 		querystr += "\nAND `status` = '{1}'"
+	if 'pending' in statuses:
+		querystr += "\nAND `id` NOT IN (163628,163619)"
 
 	if 'arnold' in rendertype:
 		querystr += "\nAND `name` LIKE '%(arnold%'"
@@ -215,7 +218,7 @@ def get_jobs(projectname = '',
 		# render (still)
 		# houdini
 		# nuke
-		# rvio
+		# rvio142213
 		if job_projectname == projectname:
 			if rendertype == 'all':
 				resolved.append([job['id'], job['name'], job_shotname])
@@ -230,7 +233,7 @@ def get_jobs(projectname = '',
 				resolved.append([job['id'], job['name'], job_shotname])
 			elif rendertype == 'houdini' and job_rendertype == 'houdini':
 				resolved.append([job['id'], job['name'], job_shotname])
-			elif rendertype == 'nuke' and job_rendertype == 'houdini':
+			elif rendertype == 'nuke' and job_rendertype == 'nuke':
 				resolved.append([job['id'], job['name'], job_shotname])
 			else:
 				ignore.append([job['id'], job['name'], job_shotname])
