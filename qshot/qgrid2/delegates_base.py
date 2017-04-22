@@ -445,7 +445,8 @@ class BaseDelegate(GridDelegate):
 
 		elif colConfigX.code in rowDataX:
 			value = rowDataX[colConfigX.code]
-
+		elif colConfigX.code in (' ','HACK'):
+			value = ''
 		else:
 			value = 'col not in rowDataX'
 
