@@ -35,6 +35,8 @@ import qshot.gui.pages.entity_page
 tm = loggers._time_load('entity_page', tm)
 import qshot.config as CONFIG
 
+_TOP_PAGES = ('Help', 'Project', 'User', 'MyTasks', 'Task', 'Note', 'Ticket', 'Qube')
+
 class PageManager(QtGui.QWidget):
 
 	pages = {'Help': None,
@@ -46,6 +48,7 @@ class PageManager(QtGui.QWidget):
 	         'MyTasks': None,
 	         'Ticket': None,
 	         'User': None,
+	         'Qube': None,
 
 	         'Overview': {},
 	         'Asset':{},
@@ -121,7 +124,7 @@ class PageManager(QtGui.QWidget):
 		self.stackedLayout.setCurrentWidget(self.emptyWidget)
 
 		# single pages (top bar, not project specific)
-		if etype in ('Help', 'Project', 'MyTasks', 'User', 'Note', 'Ticket'):
+		if etype in _TOP_PAGES:
 			#if etype=='Project':
 			page = self.pages[etype] = \
 			    self.add_entity_page(etype, CONFIG.default_projects['no_project'])
@@ -261,12 +264,6 @@ class PageManager(QtGui.QWidget):
 	             add_to_history=True, clear=False,
 	             select_initial_entity=None, caller=''):
 		self.__debug('')
-		if caller != 'MainWindow':
-			caller
-
-		if isinstance(project, basestring):
-			raise TypeError('project')
-
 		project = qshot.hooks.before_set_project(project)
 
 		if page_type=='Take' \
@@ -288,14 +285,13 @@ class PageManager(QtGui.QWidget):
 		def _pageAlreadySelected():
 			# dont try to load page if it is already selected
 			if previous_page:
-				top_pages = ('Help','Project','Task','User','Note','Ticket')
 				if previous_page.page_type=='Task' \
 				   and page_type=='MyTasks':# blahhrgggh - probably redundant
 					return True
-				if previous_page.page_type in top_pages \
+				if previous_page.page_type in _TOP_PAGES \
 				   and previous_page.page_type == page_type:
 					return True
-				elif page_type not in top_pages\
+				elif page_type not in _TOP_PAGES\
 				     and previous_page.page_type == page_type\
 				     and previous_page.projectname == project['code']:
 						return True
@@ -309,33 +305,31 @@ class PageManager(QtGui.QWidget):
 				headerWidget.setActive(True)
 			return previous_page
 
-		if 0:
-			if previous_page:
-				# dont try to load page if it is already selected
-				top_pages = ('Help', 'Project','Task','User','Note', 'Ticket')
-				if previous_page.page_type=='Task' and page_type=='MyTasks':# blahhrgggh - probably redundant
-					self.__debug('same page 0')
+		if previous_page:
+			# dont try to load page if it is already selected
+			if previous_page.page_type=='Task' and page_type=='MyTasks':# blahhrgggh - probably redundant
+				self.__debug('same page 0')
+				return previous_page
+			if previous_page.page_type in _TOP_PAGES:
+				if previous_page.page_type == page_type:
+					self.__debug('same page 1')
 					return previous_page
-				if previous_page.page_type in top_pages:
-					if previous_page.page_type == page_type:
-						self.__debug('same page 1')
-						return previous_page
-				elif page_type not in top_pages\
-				     and (previous_page.page_type, previous_page.projectname) == (page_type, project['code']):
-					self.__debug('same page 2')
-					return previous_page
-				else:
-					self.__debug('Previous page is emptyWidget')
+			elif page_type not in _TOP_PAGES\
+		         and (previous_page.page_type, previous_page.projectname) == (page_type, project['code']):
+				self.__debug('same page 2')
+				return previous_page
+			else:
+				self.__debug('Previous page is emptyWidget')
 
 		# hack for library projects that should only have asset page
 		if project and project['code'] in ('All', 'qvisten_assets', 'qvisten_characters',
 		                                   'assetlib', 'assetlib_demo', 'mayarigs')\
-		   and page_type not in ('Project','User','MyTasks', 'Note'):
+		   and page_type not in _TOP_PAGES:
 			self.__debug('HACK: only show Asset page on AssetLib')
 			page_type = 'Asset'
 		self.signal_set_window_title.emit('')
 
-		if page_type in ('Help', 'Project', 'User', 'MyTasks', 'Note', 'Ticket'):
+		if page_type in _TOP_PAGES:
 			if not self.pages[page_type]:
 				page = self.add_page({'code': 'HACK SHIT'}, page_type)
 			else:

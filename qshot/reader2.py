@@ -142,6 +142,11 @@ if 1:
 			result = api.gallery.find(query_name=query_name,
 			                          **filters)#query_name = 'GET_FUCKSHIT Gallery',
 
+		elif entity_type=='Qube':
+			import qshot.entities.qube.page.qube_load as qube_load
+			result = qube_load.load(query_name=query_name,
+			                        **filters)#query_name = 'GET_FUCKSHIT Gallery',
+
 ##		# MOVIE
 ##		elif entity_type=='Movie':
 ##			result = api.find('Movie', filters,
