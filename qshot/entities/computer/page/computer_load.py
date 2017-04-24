@@ -34,6 +34,11 @@ def load(qube_only=False, query_name='', **xx):
 	print 'PUTER QUERY',round(time.time()-tm, 3)
 	if qube_only:
 		puters = [x for x in puters if x['qbstate']]
+
+	for puter in puters:
+		if puter['human_readable_memory']=='0 Bytes':
+			puter['human_readable_memory'] = ''
+
 	#puters = dict((x['code'].lower(),x) for x in puters)
 	return puters
 

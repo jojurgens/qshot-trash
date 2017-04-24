@@ -50,6 +50,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):#import qshot.qgrid.grid_delegat
 		_columns_config = [
 		    ('id'                 ,   'kuk'                 , 'str', False, False, {}),
 		    ('host'               ,   'Host'                , 'str', False, True, {}),
+		    ('host_comprank'               ,   'Host\nComprank'      , 'str', False, True, {}),
+		    ('host_owner'               ,   'Host\nOwner'      , 'str', False, True, {}),
+		    ('host_ram'               ,   'Host\nRAM'      , 'str', False, True, {}),
+		    ('host_description'               ,   'Host\nDescription'      , 'str', False, True, {}),
 		    ('entity/type'        ,   'Entity/\nRender Type', 'str', False, True, {}),
 		    ('job_name'           ,   'Job\nName'           , 'str', False, True, {}),
 		    ('job_id'             ,   'Job\nId'             , 'int', False, True, {}),
