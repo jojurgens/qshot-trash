@@ -70,7 +70,7 @@ def sqh_execute(statement):
 	#SESSION.commit()
 
 def setvalue(qjob, cjob, k):
-	old_value, new_value = c2job[k], qjob[k]
+	old_value, new_value = cjob[k], qjob[k]
 	if k in ['timestart', 'timesubmit', 'timecomplete']:
 		old_value, new_value = str(cjob[k]), str(qjob[k])
 		if new_value.startswith('2000'):
@@ -168,21 +168,21 @@ def _calculate_host_average(agendas, table=True):
 		for host, average, count in sorted(host_averages):
 			table.add_row([host, count, int(average/60)])
 
-@qshot.fuckface		
+#@qshot.fuckface
 def main():
 	tm = time.time()
-	updatedAfter = dt.datetime.now() - dt.timedelta(hours=12)
+	updatedAfter = dt.datetime.now() - dt.timedelta(hours=1)
 	jobids = qb.query.jobinfo(updatedAfter=updatedAfter)
 	print  'qube_cache %s:  %i jobs in %s sec (updated after %s)' \
 	       % (dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S'),
 	          len(jobids), round(time.time()-tm, 3), updatedAfter)
-	
+
 	tm = time.time()
 	jobids = [x['id'] for x in jobids if id not in (165977,)]
 	jobs = qb.jobinfo(id=jobids, fields=['agenda'])
 	#print 'QUBE API: %i jobs in %s sec' % (len(jobids), round(time.time()-tm, 3))
 
-	#UPDATE(jobs)
+	UPDATE(jobs)
 	import qshot.programs.qube.arnold_info as arnie
 	dirtyjobs = sqh.execute("SELECT id,name FROM renderjob WHERE dirty=1 AND id>163627 AND name LIKE '%arnold%'")
 	for job in dirtyjobs:
@@ -193,7 +193,7 @@ def main():
 	arnie.extract_from_arnold_logs(dirtyjobs)
 	#for job in dirtyjobs:
 	#arnie.extract_arnold_info_from_agenda(job)
-			
+
 if __name__=='__main__':
 	while 1:
 		main()
