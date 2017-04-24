@@ -47,6 +47,7 @@ DATABASE_SNAPSHOTS_WEEKLY = [
     [14, '2017-04-04', 'Tuesday',   'status_snapshot_2017-04-04_12.20.18'],
     #[15, '2017-04-10', 'Monday',    'status_snapshot_2017-04-10_11.08.46'],
     [15, '2017-04-11', 'Tuesday',    'status_snapshot_2017-04-11_11.09.32'],
+    [16, '2017-04-18', 'Tuesday',    'status_snapshot_2017-04-18_14.52.58'],
 ]
 
 SNAP_DATES =  ['2017-02-21','2017-02-14']

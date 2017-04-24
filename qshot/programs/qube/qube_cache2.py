@@ -129,7 +129,9 @@ def _update_tally(qjob, cjob):
 		complete = [x for x in qjob['agenda'] if x['status'] =='complete']
 		complete = len(complete)
 		if complete != qjob['todotally']['complete']:
-			raise Exception('fuck your face')
+			#raise Exception('fuck your face')
+			print 'WARNING - complete agendas=%s, todotally.complete=%s' % (complete,qjob['todotally']['complete'])
+			complete = qjob['todotally']['complete']
 	elif qjob['prototype']=='pyCmdline':
 		return
 	elif qjob['status'] in ('blocked','pending'):
