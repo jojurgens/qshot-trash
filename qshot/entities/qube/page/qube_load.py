@@ -1,9 +1,17 @@
 import datetime as dt
-import qshot.entities.qube.page._testdata as _testdata
+#import qshot.entities.qube.page._testdata as _testdata
+import qshot.programs.qube.qube_jobinfo2 as jobinfo2
+import qshot.programs.qube.resolve as qresolve
+#import qb
+from qshot.api import find, execute
 import qshot.entities.computer.page.computer_load as computer_load
 
 def load(*args, **kwargs):
-	for i, d in enumerate(_testdata.DATA):
+	#running = find('Renderjob', status='running')
+	#running = execute("SELECT * FROM renderjob WHERE status='running'")
+	running = jobinfo2.read()
+	
+	for i, d in enumerate(running):
 		for k,v in d.items():
 			if isinstance(v, (int, long)):
 				d[k] = str(v)
@@ -18,9 +26,10 @@ def load(*args, **kwargs):
 		          'created_at': None,
 		          'entity_type': 'Qube',
 		          'code': '%s/%s' % (d['job_name'], d['work_name'])})
+
 	puters = computer_load.load(qube_only=True)
 	puters = dict((x['code'].lower(),x) for x in puters)
-	for entry in _testdata.DATA:
+	for entry in running:
 		host = puters.get(entry['host'].lower())
 		if host:
 			entry.update({
@@ -32,4 +41,4 @@ def load(*args, **kwargs):
 		else:
 			entry.update({
 			    'host_comprank':'','host_owner':'','host_gpuprank': '','host_ram': ''})
-	return _testdata.DATA
+	return running

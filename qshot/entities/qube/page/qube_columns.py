@@ -76,7 +76,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):#import qshot.qgrid.grid_delegat
 		    ('job_tally_pending'  ,   'Job\nPnd'            , 'int', False, True, {}),
 		    ('job_tally_failed'   ,   'Job\nFail'           , 'int', False, True, {}),
 		]
-		columns_width = {}
+		columns_width = {'shot': 100, 'seq': 55, 'work_timestart': 117, 'host_ram': 56, 'job_timetotal': 54, 'work_timetotal': 100, 'job_id': 50, 'job_tally_completed': 54, 
+		                 'job_tally_failed': 94, 'job_user': 101, 'job_tally_pending': 41, 'job_priority': 37, 'type': 100, 'job_name': 402, 'job_tally_running': 56, 
+		                 'job_timestart': 114, 'entity/type': 174, 'host_owner': 134, 'host': 100, 'host_comprank': 64, 'host_description': 89, 'step': 60, 'work_name': 63, 'project': 63, 'job_timesubmit': 119, 'work_id': 39}
+
 
 		self.columns = []
 		columnconfig = []
