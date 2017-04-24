@@ -3,7 +3,7 @@ import time
 import datetime as dt
 import qshot
 qshot.QGRID_ENTITY = False
-import qshot.entities.qube.page._testdata as _testdata
+#import qshot.entities.qube.page._testdata as _testdata
 from qshot.api import find
 import qshot.programs.qube.qube_db as qdb
 

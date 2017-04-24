@@ -39,7 +39,7 @@ import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 from qshot.qt.color import Color2
-import qshot.config2.color as color3
+import qshot.config2.color as colorconf
 
 import qshot.config_tasks as config_tasks
 import qshot.lib.timedate as timedate
@@ -385,7 +385,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		self._overduePen = QtGui.QPen(QtGui.QColor(250,70,70))
 
 	def __init__(self, *args, **kwargs):
-		self._colors = color3.ColorConfig
+		self._colors = colorconf.ColorConfig
 		self._colors.stepColors()
 
 		super(TaskSummaryDelegate, self).__init__(*args, **kwargs)
@@ -408,7 +408,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		self._darkGreenPen = QtGui.QPen(QtGui.QColor('darkgreen'))
 
 		#if guiconfig3.Colors._stepStyle=='muted'
-		if color3.SCHEME=='light':
+		if colorconf.SCHEME=='light':
 			self._grey = QtGui.QColor(80,80,80)
 			self._textColor = QtGui.QColor(20,20,20)
 			self._remainingTextColor = QtGui.QColor(80,80,80)

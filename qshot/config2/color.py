@@ -35,7 +35,7 @@ for k in dir(stylesheet):
 
 
 
-class _colorconfig(object):
+class ColorConfig(object):
 
 	##for k, v in self.COLORS3._stepColorsConfig.items():
 	##	print "_stepColorsConfig['%s']       = {'rgb': %s}" % (k,v['rgb'])
