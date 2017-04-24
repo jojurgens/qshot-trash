@@ -98,6 +98,9 @@ def create_missing_filmstrips(projectname):
 		modify_thumbnail.refresh_thumbnails2('Version', missing_thumbnails,
 		                                      refresh_thumbnail=True,
 		                                      refresh_filmstrip=False)
+	return missing_thumbnails, missing_filmstrips 
+
+
 # knutsen 55
 def main(projectname):
 	tm = time.time()
@@ -119,6 +122,7 @@ if __name__=='__main__':
 		else:
 			main('elias')
 			main('solan3')
+			main('olsenbanden_2017')
 		time.sleep(900)
 	print round(time.time()-tm, 3)
 

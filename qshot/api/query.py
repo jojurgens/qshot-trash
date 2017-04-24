@@ -454,8 +454,10 @@ class QuerySet(object):
 	def format_query(self, pretty=True):
 		return sqh.format_query(self.query, pretty=pretty)
 
-	def query_all(self, secret_argument):
+	def query_all(self, secret_argument=''):
 		"""Execute all() on SqlAlchemy query instance. Only used by EntityList.records"""
+		if secret_argument!='skdjqw9u9eu9d':
+			raise qshot.FUCK_THIS_SHIT('query_all')
 		self._result = self.query.all()
 		return self._result
 

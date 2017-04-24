@@ -14,8 +14,9 @@ all the Land there is no other Relic of the Disciplines of Geography.
 """
 __all__ = ['main','QshotWindow']
 """
-dbconfig todo
-sequence_has_tasks
+'%Y-%m-%d'
+'%Y-%m-%d %H.%M.%S'
+'%a, %B %d' - 'Fri, April 21'
 """
 
 import os, sys, time

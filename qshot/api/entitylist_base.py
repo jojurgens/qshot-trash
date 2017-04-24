@@ -880,7 +880,7 @@ class EntityList(_List_BaseClass, _basebase):
 			#self._queryset.query.count()
 			#self._timing['count'] = time.time()-tm
 			#tm = time.time()
-			self._records = self._queryset.query_all()
+			self._records = self._queryset.query_all('skdjqw9u9eu9d')
 			self._timing['query']	= time.time()-tm
 		return self._records
 

@@ -84,7 +84,7 @@ PROJECT_COMMANDS = [
 if __name__=='__main__':
 	while 1:
 		run_maintenance = r'c:\python27\python.exe ' + os.path.dirname(__file__) + '\\run_maintenance.py '
-		for cmd in SM_COMMANDS:
+		for cmd in COMMANDS:
 			now = datetime.datetime.now().strftime('%Y-%m-%d %H.%M.%S')
 			pycmd = '{run_maintenance} "{cmd}"'.format(**locals())
 			print ('-' * 80), '\n', now, '\n', cmd.upper(), '\n', pycmd
