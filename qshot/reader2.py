@@ -144,8 +144,11 @@ if 1:
 
 		elif entity_type=='Qube':
 			import qshot.entities.qube.page.qube_load as qube_load
-			result = qube_load.load(query_name=query_name,
-			                        **filters)#query_name = 'GET_FUCKSHIT Gallery',
+			result = qube_load.load(query_name=query_name, **filters)
+		# TASK
+		elif entity_type=='Computer':
+			import qshot.entities.computer.page.computer_load as computer_load
+			result = computer_load.load(query_name=query_name, **filters)
 
 ##		# MOVIE
 ##		elif entity_type=='Movie':

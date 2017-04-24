@@ -506,9 +506,8 @@ class GridLoader(object):
 			if force_load:
 				ids.extend(force_load)
 				ids = list(set(ids))
-			filters = {'conditions': {
-			    'operator': 'and',
-			    'conditions': [['id', 'is', ids]]}}
+			filters = {'conditions': {'operator': 'and',
+			                          'conditions': [['id', 'is', ids]]}}
 		elif include_ids:
 			filters['include_ids'] = include_ids
 
