@@ -146,8 +146,65 @@ def split_shot(project, shot,
 ##		print s.code
 ##Shot.commit()
 
-if __name__=='__main__':
-	split_shot('solan3', 'q014.0_s019.3',
-	           second_shot_startframe = 54457,
-	           second_shot_name = 'q014.0_s019.5',
-	           versions = [54249])
+def merge_shots(project, shots, new_shotname, versions=None, commit=True):
+	project = resolve('Project', project)
+	shots = resolve('Shot', shots, project)
+	#if not create_shot:
+	#	new_shotname = resolve('Shot', shots, project)
+
+	if versions:
+		if not isinstance(versions, (list,tuple)):
+			versions = [versions]
+		versions = resolve('Version', versions, project)
+	else:
+		versions = shot.ver2sions
+
+	if len(versions) > 50:
+		raise Exception('Too many versions. Maybe try using database id instead of version name')
+
+	shot_columns = shots[0].columns(relationships=False)
+	version_columns = versions[0].columns(relationships=False)
+
+	assets, notes = [], []
+	for s in shots:
+		assets.extend(s.assets)
+		notes.extend(s.notes)
+	assets = list(set(assets))
+	notes = list(set(notes))
+
+	# todo: compensate for play_in/play_out?
+	new_shot = Shot(code = new_shotname or shot.code+'-DUPE',
+	                assets = assets,
+	                sequence = shots[0].sequence,
+	                project = project,
+	                cut_in = shots[0].cut_in,
+	                edit_in = shots[0].edit_in,
+	                cut_out = shots[-1].cut_out,
+	                edit_out = shots[-1].edit_out)
+
+	print new_shot
+	for k in ('project','sequence','assets','cut_in','edit_in','cut_duration'):
+		try:
+			print '    ',k.ljust(20), getattr(new_shot, k)
+		except:
+			pass
+
+	new_version = duplicate.duplicate_version(versions[0], new_shot, commit=False)
+	new_version.source_in = versions[0].source_in
+	new_version.source_out = versions[-1].source_out
+
+
+	new_shot.add_to_session()
+ 	if commit:
+		Shot.commit()
+
+##if __name__=='__main__':
+##	merge_shots('solan3', shots=['q022.3_s077.3','q022.3_s077.7'],
+##	           new_shotname = 'q022.3_s077.8',
+##	           versions = [62182, 62183])
+
+##if __name__=='__main__':
+##	split_shot('solan3', 'q014.0_s019.3',
+##	           second_shot_startframe = 54457,
+##	           second_shot_name = 'q014.0_s019.5',
+##	           versions = [54249])
