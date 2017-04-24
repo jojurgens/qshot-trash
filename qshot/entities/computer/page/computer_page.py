@@ -69,8 +69,14 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	    }
 	}
 
-	def _setPageId(self, projectname=None):
-		self._pageId = 'ComPuuter'
+	def loadGrid(self, caller='', *x, **xx):
+		filters = {'qube_only': self.toolBar._qubeOnly.isChecked()}
+		self.loadManager.megaLoad(filters=filters, load_secret='Qube.reloadGrid')
+
+	def reloadGrid(self, caller='', *x, **xx):
+		filters = {'qube_only': self.toolBar._qubeOnly.isChecked()}
+		self.loadManager.megaLoad(filters=filters, load_secret='Qube.reloadGrid')
+
 
 
 class Window(QtGui.QMainWindow):
@@ -169,4 +175,5 @@ class QMachinesApp(_qshot_core.Application):
 
 if __name__=='__main__':
 	app = QMachinesApp()
+	#app.apply_dark_scheme()
 	app.exec_()

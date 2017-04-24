@@ -5,6 +5,7 @@ import qshot.entities.cut.page as cut_page
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
 #import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
+import qshot.lib.debug as debug
 
 if qshot.QGRID1:
 	import qshot.qgrid.menus as qgrid_menus
@@ -14,6 +15,12 @@ else:
 	import qshot.qgrid2.toolbar as qgrid_toolbar
 
 _LOGNAME = get_logname(__file__)
+qb_hostState_str = {
+            0 : 'none',
+            1 : 'active',
+            2 : 'panic',
+            257 : 'down',
+    }
 
 class ToolBar(ToolBar):
 	page_type = 'C'
@@ -33,10 +40,13 @@ class ToolBar(ToolBar):
 		self._syncButton.clicked.connect(self._sync)
 		layout.addWidget(self._syncButton)
 
+		self._qubeOnly = QtGui.QCheckBox("Qube Machines Only", self)
+		self._qubeOnly.clicked.connect(self.signal_reload_grid)
+		layout.addWidget(self._qubeOnly)
+
 		if 'qshot-dev' in __file__:
-			import qshot.gui.misc as misc
-			reloadButtn = QtGui.QPushButton("misc.setup_reload_button(self, __file__)")
-			layout.addWidget(reloadButtn)
+			debug.build_reload_button(self, layout)
+			debug.build_wing_button(self, layout)
 
 		if not qshot.QGRID1:
 			qgrid_toolbar._advancedGroupingButtons(self)
