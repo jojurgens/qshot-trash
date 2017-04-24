@@ -96,6 +96,7 @@ grid = _qshot.sdict(**{
 
     #'groupRowBackground': (33,33,33),
     'groupRowBackground': (_BASE,_BASE,_BASE),
+    'groupRowBorder': 70,
     'groupRowLine': (72,100,178), #(110,192,255),
 
     'note:rowLight': (255,251,209),

@@ -33,23 +33,32 @@ COLORS3 = {
     }
 
 
+_blueHighlight = {0: '#394a68', # default
+                  1: (68,121,186),
+                  2: (76,128,191),
+                  3: '#39669d', # rgb(57,102,157)
+                  4: '#394a68', # (52,74,104) # steven's color
+                  5: '#395984', # middle between 3 and 4
+                  6: '#376196'} # middle between 3 and 4
+
 grid = {
-    'gridLines':   _WINDOW-18,
-    'rowLight':    _WINDOW-5,
-    'rowDark':     _WINDOW-10,
+    # colors must be tuples or string - if it's just a single int, Qt named colors will be used
+    'gridLines':   COLORS3['window_value']-18,
+    'rowLight':    COLORS3['window_value']-5,
+    'rowDark':     COLORS3['window_value']-10,
     # shotgun colors:
     #'gridLines':   (204, 206, 210),
     #'rowLight':    (232, 234, 237),
     #'rowDark':     (230, 232, 235),
 
-    'text':        COLORS3['text_rgb'],
-    'rowSelected': (1,1,222),
+    'text':        COLORS3['text_value'],
+    'rowSelected': _blueHighlight[0],
     'rowHover':    (36,50,87),
     'hoverCells':  (62,76,52),
 
-    'groupRowBackground': COLORS3['button_rgb'],
-    'groupRowBackground': _WINDOW-5,
-    'groupRowLine': _WINDOW-18,
+    'groupRowBackground': 240,#(_BASE,_BASE,_BASE),#230
+    'groupRowBorder': _BASE,
+    'groupRowLine': 180,
 
     'note:rowLight': (255,251,209),
     'note:rowDark':  (218,234,254),

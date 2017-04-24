@@ -172,6 +172,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 				'rowDarkRefactor':    Color2(gridColors['rowDark']),
 
 				'groupRowBackground': Color2(gridColors['groupRowBackground']).qcolor,
+				'groupRowBorder':     Color2(gridColors['groupRowBorder']).qcolor,
 				'groupRowLine':       Color2(gridColors['groupRowLine']).qcolor,
 
 
@@ -911,7 +912,7 @@ class BaseDelegate(GridDelegate):
 			text += ': ' + str(index.internalPointer()).split(' ')[-1][:-1]
 			self._doc.setHtml(text)
 
-			pen = QtGui.QPen(self.cachedColors('groupRowLine')) # light if light theme
+			pen = QtGui.QPen(self.cachedColors('groupRowLine'))
 			pen.setWidthF(0.6)
 			painter.setPen(pen)
 			#painter.drawLine(x, h-1, w, h-1)
@@ -920,7 +921,7 @@ class BaseDelegate(GridDelegate):
 			#lines.append(QtCore.QLine(x, option.rect.bottom(), w, option.rect.bottom()))
 			painter.drawLine(QtCore.QLine(x, option.rect.bottom(), w+102, option.rect.bottom()))
 
-			pen = QtGui.QPen(QtGui.QColor(44,44,44)) # light if light theme
+			pen = QtGui.QPen(self.cachedColors('groupRowBorder'))
 			pen.setWidthF(0.6)
 			painter.setPen(pen)
 			painter.drawLine(QtCore.QLine(x, option.rect.top()+10, w+102, option.rect.top()+10))

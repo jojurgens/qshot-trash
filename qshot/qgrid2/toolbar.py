@@ -4,6 +4,7 @@ import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.config as QCONFIG
 import qshot.configg.gui as config_gui
+import qshot.config2.color as colorconf
 
 import menus as qgrid_menus
 
@@ -223,7 +224,8 @@ class ViewButton(QtGui.QPushButton):
 		super(ViewButton, self).__init__(parent)
 		self.DICT = self.__dict__
 		self._flat = flat
-		self.setStyleSheet(config_gui.look['stylesheets']['buttonMenu_noIndicator'])
+		#self.setStyleSheet(config_gui.look['stylesheets']['buttonMenu_noIndicator'])
+		self.setStyleSheet(colorconf.stylesheet.buttonMenu_noIndicator)
 		if flat:
 			self.setMouseTracking(True)
 		if size=='large':
@@ -357,7 +359,7 @@ class ViewWidgetMenu(QtGui.QMenu):
 def set_view_icon(button, icon_on, icon_disabled='', size=ICON_SIZE):
 	icondir = qshot.ROOT + '/qgrid/icons/' + ('10/','16/')[size=='large']
 	icon = qicons.Icon(icondir+icon_on)
-	if config_gui.SCHEME=='light':
+	if qshot.SCHEME=='light':
 		image = icon.getQImage()
 		image.invertPixels(QtGui.QImage.InvertRgb)
 		pixmap = QtGui.QPixmap(image)
@@ -409,7 +411,7 @@ def add_view_buttons(slef, layout,config_page, direction=''):
 			'border-top-left-radius: 4px;border-bottom-left-radius: 4px;',
 			'',
 			'border-top-right-radius: 4px;border-bottom-right-radius: 4px;')[i]
-		buttons[butt].setStyleSheet(config_gui.look['stylesheets']['viewButtons'] % radius)
+		buttons[butt].setStyleSheet(colorconf.stylesheet.viewButtons % radius)
 
 	return buttons
 

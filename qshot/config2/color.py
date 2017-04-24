@@ -5,21 +5,19 @@ from qshot.qt.color import Color2
 SCHEME = _qshot_core.SCHEME
 
 if SCHEME=='light':
-	import _scheme_light.colors_light as colorconfig
+	import _scheme_light.colors_light as _colorconfig
 	import _scheme_light.stylesheet_light as stylesheet
 	import qshot.configg.colors.dark_stylesheet as stylesheetOld
 	from _scheme_light.colors_light import (_BASE, _WINDOW, COLORS3, miscColors)
 	from _scheme_light.colors_light import COLORS3 as _COLORS
-	from _scheme_light.colors_light import COLORS3 as COLORS
+	from _scheme_light.colors_light import COLORS3 as COLORS3
 else:
-	import _scheme_dark.colors_dark as colorconfig
+	import _scheme_dark.colors_dark as _colorconfig
 	import _scheme_dark.stylesheet_dark as stylesheet
 	import qshot.configg.colors.dark_stylesheet as stylesheetOld
 	from _scheme_dark.colors_dark import (_BASE, _WINDOW, COLORS3, miscColors)
 	from _scheme_dark.colors_dark import COLORS3 as _COLORS
 	from _scheme_dark.colors_dark import COLORS3 as COLORS
-
-
 def css_color(color):
 	if isinstance(color, (int,long)):
 		return 'rgb(%s,%s,%s)' % (color,color,color)
@@ -29,13 +27,20 @@ def css_color(color):
 		return color
 
 
+for k in dir(stylesheet):
+	value = getattr(stylesheet, k)
+	if isinstance(value, basestring):
+		setattr(stylesheet, k, value.replace('BASE', css_color(COLORS3['base_rgb'])))
 
-class ColorConfig(object):
+
+
+
+class _colorconfig(object):
 
 	##for k, v in self.COLORS3._stepColorsConfig.items():
 	##	print "_stepColorsConfig['%s']       = {'rgb': %s}" % (k,v['rgb'])
 	_stepColors = {}
-	_stepColorsConfig = colorconfig._stepColorsConfig
+	_stepColorsConfig = _colorconfig._stepColorsConfig
 	_accordion = {}
 
 
@@ -68,8 +73,8 @@ class ColorConfig(object):
 			self._stepColors = self._stepColorsConfig.copy()
 
 			for k, data in self._stepColors.items():
-				colorConfig = self.makeConfig(k, data['rgb'])
-				data.update(colorConfig)
+				_colorconfig = self.makeConfig(k, data['rgb'])
+				data.update(_colorconfig)
 				##c = Color2(data['rgb']).hsvChange(0, 10, 10)
 				##data.update({'code':  k,
 				##	         'color': c,
@@ -93,13 +98,13 @@ class ColorConfig(object):
 	@classmethod
 	def accordion(self, refresh=False):
 		if not self._accordion or refresh:
-			self._accordion = colorconfig.accordion
+			self._accordion = _colorconfig.accordion
 		return self._accordion
 
 
 
 
-def showColorConfigGui(parent=None):
+def show_colorconfigGui(parent=None):
 	import qshot.qt.projexui
 	import projexui.widgets.xtreewidget.xtreewidget as xtree
 
@@ -241,5 +246,5 @@ def showColorConfigGui(parent=None):
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
-	dlg = showColorConfigGui()
+	dlg = show_colorconfigGui()
 	app.exec_()
