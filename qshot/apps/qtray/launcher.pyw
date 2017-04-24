@@ -186,8 +186,8 @@ PROGRAMS  = {
     'webpages': ['qWiki','Install','Licenses','Elias Wiki']
 }
 
-if os.path.exists(r"C:\qvisten_pipeline\qshot_alpha\qshot_main.pyw"):
-	PROGRAMS['qshot']['Qshot 3 beta'][1] = r"C:\qvisten_pipeline\qshot_alpha\qshot_main.pyw"
+##if os.path.exists(r"C:\qvisten_pipeline\qshot_alpha\qshot_main.pyw"):
+##	PROGRAMS['qshot']['Qshot 3 beta'][1] = r"C:\qvisten_pipeline\qshot_alpha\qshot_main.pyw"
 
 class QLaunch(_base):
 	_buttons_with_click_command=('qshot','qwiki', 'maya', 'nuke', 'houdini')

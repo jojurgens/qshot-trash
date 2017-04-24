@@ -72,10 +72,10 @@ class StatusApp(_qshot_core.Application):
 		for i, (entity_type, projectname, label) in enumerate(tabs):
 			window.addTab(entity_type, projectname, label)
 
-		from qshot.qt import QtCore, QtWebKit
-		self.webview = QtWebKit.QWebView(window)
-		self.webview.setUrl(QtCore.QUrl('file:///N:/elias/.config/statistics/qube_pivot.html'))
-		window.tabWidget.insertTab(1, self.webview, 'Elias Render')
+##		from qshot.qt import QtCore, QtWebKit
+##		self.webview = QtWebKit.QWebView(window)
+##		self.webview.setUrl(QtCore.QUrl('file:///N:/elias/.config/statistics/qube_pivot.html'))
+##		window.tabWidget.insertTab(1, self.webview, 'Elias Render')
 		window.addSolanWeeklyOutput()
 		#window.addScheduleBoard()
 

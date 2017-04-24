@@ -806,6 +806,7 @@ class StatusWidget(QtGui.QWidget):
 
 
 	def _afterSelectionChanged(self, view, rows): # @2qr2-1
+		#self._toolBar.syncQshot.isChecked
 		sourcedata = [x.sourcedata for x in rows]
 		steps_statuses = {}
 		for d in sourcedata:
