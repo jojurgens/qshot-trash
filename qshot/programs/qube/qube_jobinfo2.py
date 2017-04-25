@@ -125,11 +125,12 @@ def calculate_durations(job):
 
 	if job[tally_key]['complete'] > 0:
 		for x in job['agenda']:
-			if x['status'] != 'complete':
+			if x['status'] == 'complete':
 				#print x['name'], dt.timedelta(seconds = x['timecumulative'])
 				##if (x['timecomplete'] - x['timestart']) !=  x['timecumulative']:
 				##	raise Exception('cockative')
 				agenda_data['cumulative'] += x['timecumulative']
+				# WHAT THE FUCK IS UP W TIMECUM - 167154
 				x['timecumulative_min'] = x['timecumulative'] / 60
 				##elapsedSeconds_avg += elapsedSeconds
 				##print '{name}: {host} {mins}'\
