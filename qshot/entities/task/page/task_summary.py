@@ -387,7 +387,6 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 	def __init__(self, *args, **kwargs):
 		self._colors = colorconf.ColorConfig
 		self._colors.stepColors()
-
 		super(TaskSummaryDelegate, self).__init__(*args, **kwargs)
 ##		self._grey = self.cachedColors('grey')
 ##		self._textColor = self.cachedColors('font_QColor')
@@ -952,7 +951,8 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		pass
 
 
-	def getColors2019(self, painter, option, index, columnConfig):
+	def getColors2019(self, painter, option, index, columnConfig,
+	                  itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
 		if TIMING:
 			tm_total = time.time()
 		#if self.gridColors2016['colors_updated_by_gui']:

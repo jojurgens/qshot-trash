@@ -96,7 +96,7 @@ grid = _qshot.sdict(**{
 
     #'groupRowBackground': (33,33,33),
     'groupRowBackground': (_BASE,_BASE,_BASE),
-    'groupRowBorder': 70,
+    'groupRowBorder': _BASE,
     'groupRowLine': (72,100,178), #(110,192,255),
 
     'note:rowLight': (255,251,209),
@@ -180,3 +180,11 @@ else: # darkSaturated
 	_stepColorsConfig['comp']      = {'rgb': (108, 86, 66),'text': 'dark'}
 
 _stepColorsConfig['default']   = _stepColorsConfig['anim']
+
+
+_qubeColorsConfig = _odict()
+_qubeColorsConfig['running']    = {'rgb': (216, 255, 216),  'text': 'dark'}
+_qubeColorsConfig['locked']     = {'rgb': (255, 255, 100),  'text': 'dark'}
+_qubeColorsConfig['idle']       = {'rgb': (255, 255, 255),  'text': 'dark'}
+_qubeColorsConfig['down']       = {'rgb': (130, 130, 130),  'text': 'dark'}
+_qubeColorsConfig['none']       = {'rgb':(148, 129, 123),   'text': 'dark'}

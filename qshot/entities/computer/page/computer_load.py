@@ -21,7 +21,7 @@ class ComputerLoader(object):
 
 def load(qube_only=False, query_name='', **xx):
 	tm = time.time()
-	hosts = qdb.execute_query('SELECT name,state,description,resources,properties FROM host')
+	hosts = qdb.execute_query('SELECT name,state,description,resources,properties,total_cpus FROM host')
 	hosts = dict((x['name'].lower(),x) for x in hosts)
 	print 'HOST QUERY',round(time.time()-tm, 3)
 
@@ -55,6 +55,12 @@ def _inject_qbhost_data(computers, hosts):
 			qbhost['properties_int'] = qbhost['state']
 			qbhost['properties_str'] = qbhost['properties']
 			qbhost['state'] = qb_hostState_str.get(qbhost['state'], '')
+
+			if qbhost['state']=='active':
+				if qbhost['total_cpus'] == 0:
+					qbhost['state']='locked'
+				else:
+					qbhost['state']='idle'
 
 			for k in ('state','description','resources','properties_str'):
 				puter['qb'+k] = unicode(qbhost[k])

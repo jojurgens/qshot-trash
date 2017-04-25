@@ -39,6 +39,8 @@ class ColorConfig(object):
 
 	##for k, v in self.COLORS3._stepColorsConfig.items():
 	##	print "_stepColorsConfig['%s']       = {'rgb': %s}" % (k,v['rgb'])
+	_qubeHostColors = {}
+	_qubeHostColorsConfig = _colorconfig._qubeColorsConfig
 	_stepColors = {}
 	_stepColorsConfig = _colorconfig._stepColorsConfig
 	_accordion = {}
@@ -94,6 +96,17 @@ class ColorConfig(object):
 				##          'colorSelectedDark', 'colorSelectedHoverDark'):
 				##	data[k.replace('color','qbrush')] = data[k].qbrush
 		return self._stepColors
+
+
+	@classmethod
+	def qubeHostColors(self, refresh=False):
+		if not self._qubeHostColors or refresh:
+			self._qubeHostColors = self._qubeHostColorsConfig.copy()
+
+			for k, data in self._qubeHostColors.items():
+				_colorconfig = self.makeConfig(k, data['rgb'])
+				data.update(_colorconfig)
+		return self._qubeHostColors
 
 	@classmethod
 	def accordion(self, refresh=False):

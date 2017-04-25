@@ -7,6 +7,9 @@ import qshot.qgrid.data
 import qshot.qgrid.delegates
 import qshot.programs.dragon.cuts as cuts
 import qshot.entities.prettydate as prdate
+import qshot.qgrid2.delegates as qgrid_delegates
+import qshot.config2.color as colorconf
+from qshot.qt.color import Color2
 
 _LOGNAME = 'qshot.entities.user.page.user_columns'
 
@@ -50,7 +53,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):#import qshot.qgrid.grid_delegat
 		_columns_config = [
 		    ('id'                 ,   'kuk'                 , 'str', False, False, {}),
 		    ('host'               ,   'Host'                , 'str', False, True, {}),
-		    ('comprank_group'               ,   'Rank\nGroup'      , 'str', False, True, {}),
+		    ('state'               ,   'Qube\nState'      , 'str', False, True, {}),
+		    #('comprank_group'               ,   'Rank\nGroup'      , 'str', False, True, {}),
 		    ('host_comprank'               ,   'Comp\nRank'      , 'str', False, True, {}),
 		    ('host_owner'               ,   'Host\nOwner'      , 'str', False, True, {}),
 		    ('host_ram'               ,   'Host\nRAM'      , 'str', False, True, {}),
@@ -97,12 +101,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):#import qshot.qgrid.grid_delegat
 				col = {
 					'code':     code,
 					'name':     code,
-				    #'cellDelegateClass': CutTextDelegate,
+				    'cellDelegateClass': QubeDelegate,
 				    #'cellClass': CutTextCell,
 				    #'tooltip': cuts.HELP.get(code,''),
 				    #'toolTip': cuts.HELP.get('code',''),
 					#'grouping': code not in  no_grouping,
-
+				    'colorGetter2019': self.colorGetter2019,
 					'nicename': name,
 					'datatype': datatype,
 					'editable': editable,
@@ -126,6 +130,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):#import qshot.qgrid.grid_delegat
 
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
 		self._add_auditing_columns(private=True)
+
+
+	def colorGetter2019(self, columnConfig, index, COLORS):
+		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
+
+
 
 	def get_nicename(self, name): # not touched
 		return ' '.join([x.capitalize() for x in name.split('_')])
@@ -159,3 +169,149 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):#import qshot.qgrid.grid_delegat
 ####				self.columns.append(Column(**col))
 ##
 ##		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
+
+class QubeDelegate(qgrid_delegates.BaseDelegate):
+
+	def __init__(self, *args, **kwargs):
+		self._colors = colorconf.ColorConfig
+		self._colors.qubeHostColors()
+		super(QubeDelegate, self).__init__(*args, **kwargs)
+
+	def paint2(self, painter, option, index):
+		r = option.rect
+		item, colConfig, rowSourceData, cellDataX = self.getCellDataX(index)
+
+	def getColors2019(self, painter, option, index, columnConfig,
+	                  itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
+		if not self._cachedColors:
+			# the contents of this is lost when running qshot.lib.refresh
+			self.cachedColors()
+
+		COLORS = self._colors.qubeHostColors()
+		if not COLORS:
+			# The _stepColors dict on the Colors class may have been emptied,
+			# for example by code reload
+			COLORS = self._colors.qubeHostColors(refresh=True)
+
+		if rowDataX['job_name']:
+			COLORS = COLORS['running']
+		elif rowDataX['state']=='idle':
+			COLORS = COLORS['idle']
+			#if rowDataX['hostinfo']['total_cpus'] == 0:
+			#	COLORS = COLORS['locked']
+			#else:
+			#	COLORS = COLORS['idle']
+		elif rowDataX['state']=='locked':
+			COLORS = COLORS['locked']
+		elif rowDataX['state']=='down':
+			COLORS = COLORS['down']
+
+		HOVER = self.delegateConfig['hoverRows']\
+	        and (option.state & QtGui.QStyle.State_MouseOver)
+		SELECTED = option.state & QtGui.QStyle.State_Selected
+
+		if SELECTED:
+			if index.row() % 2==0:
+				backgroundColor = COLORS['qbrushSelectedDark']
+				if HOVER:
+					backgroundColor = COLORS['qbrushSelectedHoverDark']
+			else:
+				backgroundColor = COLORS['qbrushSelected']
+				if HOVER:
+					backgroundColor = COLORS['qbrushSelectedHover']
+
+		elif HOVER:
+			backgroundColor = COLORS['qbrushHover']
+		else:
+			# default colors
+			if self.delegateConfig['alternatingRowColors']\
+		       and self.__class__.__name__ != 'HtmlBoxDelegate':
+				# alternating light/self.dark rows
+				if index.row()%2==0:
+					# dark/light are wrong!
+					backgroundColor = COLORS['qbrushDarker']
+				else:
+					# no alternating colors in boxView
+					backgroundColor = COLORS['qbrush']
+			else:
+				backgroundColor = COLORS['qbrush']
+
+		return self._cachedColors['text'].qcolor, backgroundColor
+
+	###def cachedColors(self, color=''):
+	##	super(QubeDelegate, self).cachedColors(color)
+
+	def cachedColors(self, color=''):
+		gridColors = colorconf._colorconfig.grid
+		if self.columnSingle and 'colorOverrides2019' in self.columnSingle.__dict__.keys():
+			gridColors = gridColors.copy()
+			gridColors.update(self.columnSingle.colorOverrides2019)
+
+		if not self._cachedColors \
+		   or gridColors['colors_updated_by_gui'] not in (False, (False, False, False)):
+			#reload(config_gui)
+			self._cachedColors.update({
+				'rowSelected':        Color2(gridColors['rowSelected']),
+				#'rowHover':          Color2(gridColors['rowHover']),
+			    'rowHover':           Color2(gridColors['rowDark']).hsvChange(200, 0, 10),
+				'fontColor':          Color2(gridColors['text']).qcolor.toRgb(),
+				#'font_QColor':       QtGui.QColor(255,0,255),
+				#'textDimmed':        QtGui.QColor(175,175,175),
+
+			    # stupid old shit - refactor that was never completed
+				##'row Light':   Color2(gridColors['rowLight']),
+				##'row Dark':    Color2(gridColors['rowDark']),
+
+				'rowLightRefactor':   Color2(gridColors['rowLight']),
+				'rowDarkRefactor':    Color2(gridColors['rowDark']),
+
+				'groupRowBackground': Color2(gridColors['groupRowBackground']).qcolor,
+				'groupRowBorder':     Color2(gridColors['groupRowBorder']).qcolor,
+				'groupRowLine':       Color2(gridColors['groupRowLine']).qcolor,
+
+
+				'note:rowLight':      Color2(gridColors['rowLight']),
+				'note:rowDark':       Color2(gridColors['rowDark']),
+
+				'gridLines':        Color2((180,180,180)),
+				'text':        Color2((40,40,40)),
+				#'textDimmed':       QtGui.QColor(175,175,175),
+				'veryDimmed':       QtGui.QColor(140,140,140)
+
+			})
+			self._cachedColors.pop('rowLight',None)
+			self._cachedColors.pop('rowDark',None)
+
+			# hard coded hack to use lighter hover and selection colors if light gui
+			if gridColors['rowDark'][0] > 150 or gridColors['rowDark'][0] > 150:
+				self._cachedColors['rowHover'] = Color2(gridColors['light:rowHover'])
+				self._cachedColors['rowSelected'] = Color2(gridColors['light:rowSelected'])
+
+			self._cachedColors['rowSelectedDark']       = self._cachedColors['rowSelected'].hsvChange(200, 0, 10)
+			self._cachedColors['rowSelected_hover']     = self._cachedColors['rowSelected'].hsvChange(0, 10, 23)
+			self._cachedColors['rowSelectedDark_hover'] = self._cachedColors['rowSelectedDark'].hsvChange(0, 10, 23)
+			self._cachedColors['rowVerticalSelect']     = self._cachedColors['rowSelected'].hsvChange(0, 20, 0)
+			self._cachedColors['rowVerticalSelectDark'] = self._cachedColors['rowSelected'].hsvChange(0, 20, 10)
+
+			cached2 = {}
+			for k, v in self._cachedColors.items():
+				if isinstance(v, Color2):
+					cached2[k] = {
+						'color': v,
+						'rgb': v.rgb,
+						'qbrush': v.qbrush,
+						'qcolor': v.qcolor}
+				elif isinstance(v, QtGui.QColor):
+					rgb = v.red(), v.green(), v.blue()
+					cached2[k] = {
+						'color':  Color2(rgb),
+						'rgb':    rgb,
+						'qbrush': QtGui.QBrush(v),
+						'qcolor': v}
+
+			self._cachedColors2 = cached2
+
+		if color:
+			return self._cachedColors[color]
+		else:
+			return self._cachedColors

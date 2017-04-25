@@ -147,7 +147,6 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 
 	gridColors2016 = {'colors_updated_by_gui': False}
 	def cachedColors(self, color=''):
-
 		gridColors = confgui.colors.grid
 		if self.columnSingle and 'colorOverrides2019' in self.columnSingle.__dict__.keys():
 			gridColors = gridColors.copy()
@@ -509,7 +508,8 @@ class BaseDelegate(GridDelegate):
 		if itemX.isGroupingRow: # This must be at beginning of all sizeHint methods
 			return self.paintGroupRow(painter, option, index)
 
-		fontColor, backgroundColor = self.getColors2019(painter, option, index, colConfigX)
+		fontColor, backgroundColor = self.getColors2019(painter, option, index, colConfigX,
+		                                                itemX, colConfigX, rowDataX, cellDataX)
 		painter.fillRect(option.rect, backgroundColor)
 
 		if TIMING:
@@ -592,7 +592,8 @@ class BaseDelegate(GridDelegate):
 			TIMING['BaseDelegate.paintBackground'][1] += time.time()-tm
 
 
-	def getColors2019(self, painter, option, index, columnConfig):
+	def getColors2019(self, painter, option, index, columnConfig,
+	                  itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
 		'''Get background color and text color.
 
 		Returns the appropiate row colors for alternating, selected and hovered
