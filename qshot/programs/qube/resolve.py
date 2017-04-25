@@ -19,8 +19,9 @@ def entities_from_jobname(name, resolve_db=False, error_level='strict'):
 	"""Qvisten specific - attempt to figure out project, shot and pipeline
 	step from all the different ways Qube renders are named"""
 	if 'qshot' in name:
-		_handle_error('Please select an Arnold or Nuke job', error_level)
-		return None, None, None, None
+		name
+	#	#_handle_error('Please select an Arnold or Nuke job', error_level)
+	#	return None, None, None, None
 	if name.startswith('[qvisten] '):
 		name = name.replace('[qvisten] ','')
 

@@ -1,6 +1,6 @@
 import datetime as dt
 #import qshot.entities.qube.page._testdata as _testdata
-import qshot.programs.qube.qube_jobinfo2 as jobinfo2
+import qshot.programs.qube.qube_jobinfo3 as jobinfo3
 import qshot.programs.qube.resolve as qresolve
 #import qb
 from qshot.api import find, execute
@@ -9,8 +9,8 @@ import qshot.entities.computer.page.computer_load as computer_load
 def load(*args, **kwargs):
 	#running = find('Renderjob', status='running')
 	#running = execute("SELECT * FROM renderjob WHERE status='running'")
-	reload(jobinfo2)
-	running = jobinfo2.read()
+	reload(jobinfo3)
+	running = jobinfo3.read()
 
 ##	for i, d in enumerate(running):
 ##		for k,v in d.items():

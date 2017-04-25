@@ -17,14 +17,17 @@ import qshot.sql.helpers as sqh
 from qshot import Path
 QUBE_JOBFOLDER = r'\\qlib\Felles\IT\qman\logs\job\%s000\%s'
 
-def extract_arnold_info_from_agenda(job, tables=True):
+def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
 	agendas = []
 	for work in job['agenda']:
 		peaks = []
 		cpu_max = []
 		if not work['resultpackage']:
+			work['_arnold_peak']     = 0
+			work['_arnold_cpu_max']  = 0
 			continue
-		highlights = work['resultpackage']['highlights']
+
+		highlights = work['resultpackage'].get('highlights')
 		if highlights:
 			peak, cpu = _parse_highlights(job, highlights)
 			agendas.append({'host': work['host'].capitalize(),#.replace('Rb','rb'),
@@ -33,13 +36,14 @@ def extract_arnold_info_from_agenda(job, tables=True):
 						    'peak': peak or 0,
 						    'timecumulative': work['timecumulative'],
 						    'cpu': cpu or 0})
-			#if peak:
-			#	peak.append(1)
+			if in_place:
+				work['_arnold_peak'] = peak or 0
+				work['_arnold_cpu_max'] = cpu or 0
+		else:
+			if in_place:
+				work['_arnold_peak'] = 0
+				work['_arnold_cpu_max'] = 0
 
-			##for h in highlights:
-			##	if 'MB ' in h:
-			##		mb = h.split('MB ')[0].split(' ')[-1]
-			##		memories.append(int(mb))
 	#if not memories:
 	#	# If this job is still running, try looking for % done messages
 	#	# Maybe also if it's killed or failed
