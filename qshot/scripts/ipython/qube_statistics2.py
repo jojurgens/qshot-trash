@@ -37,7 +37,7 @@ df = read_csv()
 
 class QubePivotTable(object):
 
-    def __init__(self, pivot_columns, slider_columns, week=None, show=True,):
+    def __init__(self, pivot_columns, slider_columns, week=None, show=True):
         self.options = {}
         self.pivot_columns = pivot_columns
         self.slider_columns = slider_columns
@@ -211,7 +211,7 @@ if __name__=='__main__':
 
 """
 SELECT
-	WEEK(DATE_FORMAT(FROM_UNIXTIME(`job_timecomplete`),'%Y-%m-%d'), 1) AS 'week',
+	WEEK(DATE_FORMAT(FROM_UNIXTIME(`job_timecomplete`),'%Y-%m-%d')) AS 'week',
 	job_id,
 	`job_name`,
 	`cpu_seconds`/60/60 AS 'cpu_hours',

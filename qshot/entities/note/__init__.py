@@ -37,7 +37,7 @@ class NoteWidget:
 		if _DEBUG:
 			self.mainLayout.insertWidget(0, QtGui.QLabel('NoteWidget:8798'))
 			self.mainLayout.addWidget(QtGui.QLabel('NoteWidget:8798 end'))
-		if _DEBUG_COLORS:
+		if _DEBUGCOLORS3:
 			# apply various ugly colors to all widgets for debug purposes
 			self.setStyleSheet('background-color:rgb(60,60,60);')
 			gui = self.edit_area.gui
@@ -61,7 +61,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			debugLabel = QtGui.QLabel('NoteEditArea')
 			self.gui._scrollAreaWidgetContents.layout().insertWidget(0, debugLabel)
 			debugLabel.setStyleSheet('background-color:lightGray;color:darkMagenta;')
-		if _DEBUG_COLORS:
+		if _DEBUGCOLORS3:
 			self.gui._scrollAreaWidgetContents.setStyleSheet('background-color:darkMagenta;')
 
 
@@ -71,7 +71,7 @@ class ReplyWidget:
 		if _DEBUG:
 			replybox.gui._verticalLayout.insertWidget(
 				0, QtGui.QLabel('replyBox a971'))
-		if _DEBUG_COLORS:
+		if _DEBUGCOLORS3:
 			replybox.setStyleSheet('background-color:orange')
 
 """
