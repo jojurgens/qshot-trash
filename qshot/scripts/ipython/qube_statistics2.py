@@ -211,7 +211,7 @@ if __name__=='__main__':
 
 """
 SELECT
-	WEEK(DATE_FORMAT(FROM_UNIXTIME(`job_timecomplete`),'%Y-%m-%d')) AS 'week',
+	WEEK(DATE_FORMAT(FROM_UNIXTIME(`job_timecomplete`),'%Y-%m-%d'), 1) AS 'week',
 	job_id,
 	`job_name`,
 	`cpu_seconds`/60/60 AS 'cpu_hours',

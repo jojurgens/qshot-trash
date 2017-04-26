@@ -1,6 +1,7 @@
 import os
 notebook_path = ''
-notebook_paths = [r"C:\Python27\Miniconda2\Scripts\jupyter-notebook.exe",
+notebook_paths = [r"C:\qvisten_pipeline\Miniconda64\Scripts\jupyter-notebook.exe",
+                  r"C:\Python27\Miniconda2\Scripts\jupyter-notebook.exe",
                   r"C:\Miniconda2\Scripts\jupyter-notebook.exe",
                   r"C:\Python27x64\Scripts\jupyter-notebook.exe",
                   r"C:\Python27\Scripts\jupyter-notebook.exe"]
