@@ -66,7 +66,8 @@ def get_jobs(jobs=None, agenda=True, status=''):
 	tm = time.time()
 	for job in jobs:
 		tm = time.time()
-		add_hostinfo(job['agenda'], in_place=True)
+		if 'agenda' in job:
+			add_hostinfo(job['agenda'], in_place=True)
 	#print 'add_hostinfo: %s sec' % (round(time.time()-tm, 1))
 
 	tm = time.time()

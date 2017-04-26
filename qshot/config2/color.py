@@ -104,9 +104,35 @@ class ColorConfig(object):
 			self._qubeHostColors = self._qubeHostColorsConfig.copy()
 
 			for k, data in self._qubeHostColors.items():
-				_colorconfig = self.makeConfig(k, data['rgb'])
+				_colorconfig = self._makeQubeColorConfig(k, data['rgb'])
 				data.update(_colorconfig)
 		return self._qubeHostColors
+
+	@classmethod
+	def _makeQubeColorConfig(self, k, rgb):
+		# Qube page uses bright colors, so we need to do highlight colors differently
+		c = Color2(rgb).hsvChange(0, 10, 10)
+		brightnessChange = -10
+		if k=='idle':
+			brightnessChange = -20
+		data = {'code':  k,
+		        'color': c,
+		        'hsv':   c.hsv,
+		        'colorDarker':        c.hsvChange(0, 0, -5),
+		        #'colorBrighter':      c.hsvChange(0, 0, 5),
+		        'colorHover':         c.hsvChange(0, 10, brightnessChange+2),
+		        'colorSelected':      c.hsvChange(0, 20, brightnessChange),
+		        'colorSelectedDark':  c.hsvChange(0, 20, brightnessChange-8),
+		        #'colorSelectedHoverDark': c.hsvChange(0, 30, 15),
+		        #'colorSelectedHover': c.hsvChange(0, 30, 25),
+		        'qbrush':   c.qbrush}
+		data['colorSelectedHover']     =  data['colorSelected'].hsvChange(0, 10, -10)
+		data['colorSelectedHoverDark'] =  data['colorSelectedDark'].hsvChange(0, 10, -10)
+		for k in ('colorDarker',  'colorHover',
+                  'colorSelected', 'colorSelectedHover',
+                  'colorSelectedDark', 'colorSelectedHoverDark'):
+			data[k.replace('color','qbrush')] = data[k].qbrush
+		return data
 
 	@classmethod
 	def accordion(self, refresh=False):

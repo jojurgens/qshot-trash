@@ -274,7 +274,7 @@ class QubeDelegate(qgrid_delegates.BaseDelegate):
 				'note:rowDark':       Color2(gridColors['rowDark']),
 
 				'gridLines':        Color2((180,180,180)),
-				'text':        Color2((40,40,40)),
+				'text':             Color2((40,40,40)),
 				#'textDimmed':       QtGui.QColor(175,175,175),
 				'veryDimmed':       QtGui.QColor(140,140,140)
 
