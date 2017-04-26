@@ -458,7 +458,7 @@ def onExpandCollapse(self):
 	#for i, index in enumerate(self.getIndexes()):
 	#	if index.isValid():
 	#		print i, self.isExpanded(index)
-	indexes = self.self.model().persistentIndexList()
+	indexes = self.model().persistentIndexList()
 	collapsedGroups = {}
 	for i, index in enumerate(indexes):
 		if index.isValid():

@@ -38,7 +38,8 @@ if __name__=='__main__':
 		              columnConfig = [{'code': 'id','nicename':'id'},
 	                                  {'code': 'a', 'nicename':'Type'},
 	                                  {'code': 'b', 'nicename':'Name'},
-	                                  {'code': 'c', 'nicename':'Status'}])
+	                                  {'code': 'c', 'nicename':'Status'},
+	                                  {'code': 'created_at', 'hidden':True, 'private': True}])
 	grid.load(DATA)
 
 	import _ModelTest as m
