@@ -170,18 +170,18 @@ def _calculate_host_average(agendas, table=True):
 		for host, average, count in sorted(host_averages):
 			table.add_row([host, count, int(average/60)])
 
-#@qshot.fuckface
-def main(ids=jobids):
-	tm = time.time()
-	updatedAfter = dt.datetime.now() - dt.timedelta(hours=1)
-	jobids = qb.query.jobinfo(updatedAfter=updatedAfter)
-	print  'qube_cache %s:  %i jobs in %s sec (updated after %s)' \
-	       % (dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S'),
-	          len(jobids), round(time.time()-tm, 3), updatedAfter)
-
+@qshot.fuckface
+def main(jobids=None):
 	tm = time.time()
 	if not jobids:
+		updatedAfter = dt.datetime.now() - dt.timedelta(hours=1)
+		jobids = qb.query.jobinfo(updatedAfter=updatedAfter)
 		jobids = [x['id'] for x in jobids if id not in (165977,)]
+		print  'qube_cache %s:  %i jobs in %s sec (updated after %s)' \
+			   % (dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S'),
+			      len(jobids), round(time.time()-tm, 3), updatedAfter)
+
+	tm = time.time()
 	jobs = qb.jobinfo(id=jobids, fields=['agenda'])
 	#print 'QUBE API: %i jobs in %s sec' % (len(jobids), round(time.time()-tm, 3))
 

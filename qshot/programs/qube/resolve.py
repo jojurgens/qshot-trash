@@ -176,10 +176,13 @@ def get_jobs(projectname = '',
 				     "\n     OR `name` LIKE '%main%(redshift%')"
 				     "\nAND `name` NOT LIKE '%main main%'")
 	elif rendertype == 'render (all)':
-		querystr += "\nAND (`name` LIKE '%(arnold%' OR `name` LIKE '%(redshift%'"
+		querystr += "\nAND (`name` LIKE '%(arnold%' OR `name` LIKE '%(redshift%')"
 	elif rendertype == 'render (still)':
 		querystr += "\nAND (`name` LIKE '%still%' OR `name` LIKE '%main main%')"
-
+	elif rendertype == 'render (extra layers)':
+		querystr += ("\nAND (`name` LIKE '%(arnold%'"
+		             " OR `name` LIKE '%(redshift%')"
+		             "\nAND `name` NOT LIKE '%main%'")
 
 	querystr += "\nAND `name` NOT LIKE '%(qshot%' AND `name` NOT LIKE '%(rvio%'"
 
@@ -209,7 +212,8 @@ def get_jobs(projectname = '',
 	ignore = []
 	for job in jobs:
 		#print '{id}/{status}: {name}'.format(**job)
-		job_projectname, job_shotname, job_step, job_rendertype = entities_from_jobname(job['name'], error_level='warn')
+		job_projectname, job_shotname, job_step, job_rendertype \
+		    = entities_from_jobname(job['name'], error_level='warn')
 		#print projectname, shotname, step, rtype
 		#print
 		# all
@@ -225,7 +229,7 @@ def get_jobs(projectname = '',
 			elif rendertype == 'render (all)' \
 				 and job_rendertype in ('arnold', 'redshift', 'arnold_still', 'redshift_still'):
 				resolved.append([job['id'], job['name'], job_shotname])
-			elif rendertype == 'render (shot)' \
+			elif rendertype in ('render (shot)', 'render (extra layers)') \
 				 and job_rendertype in ('arnold', 'redshift'):
 				resolved.append([job['id'], job['name'], job_shotname])
 			elif rendertype == 'render (still)'\
