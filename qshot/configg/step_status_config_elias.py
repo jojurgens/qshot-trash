@@ -68,33 +68,34 @@ ELIAS_TASK_STATUS = _(
                     )
 
 # Add some custom statuses
-index = ELIAS_TASK_STATUS['light'].index('view') # index = position in list to insert
-ELIAS_TASK_STATUS['light'].pop(index)
-ELIAS_TASK_STATUS['light'].insert(index, 'prv_ip')
-ELIAS_TASK_STATUS['light'].insert(index+1, 'prv_fin')
+statuses = ELIAS_TASK_STATUS
+index = statuses['light'].index('view') # index = position in list to insert
+statuses['light'].pop(index)
+statuses['light'].insert(index, 'prv_ip')
+statuses['light'].insert(index+1, 'prv_fin')
 
-index = ELIAS_TASK_STATUS['water'].index('view') # index = position in list to insert
-ELIAS_TASK_STATUS['water'].insert(index, 'prv_ip')
-ELIAS_TASK_STATUS['water'].insert(index+1, 'prv_fin')
+index = statuses['water'].index('view') # index = position in list to insert
+statuses['water'].insert(index, 'prv_ip')
+statuses['water'].insert(index+1, 'prv_fin')
 
 # Add wishlist status
-ELIAS_TASK_STATUS['render'].insert(-3, 'wish')
-ELIAS_TASK_STATUS['comp'].insert(-3, 'wish')
+statuses['render'].insert(-3, 'wish')
+statuses['comp'].insert(-3, 'wish')
 
 
-index = ELIAS_TASK_STATUS['cache_anim'].index('view') # index = position in list to insert
-ELIAS_TASK_STATUS['cache_anim'].insert(index, 'pend')
-ELIAS_TASK_STATUS['cache_anim'].insert(index+1, 'run')
+index = statuses['cache_anim'].index('view') # index = position in list to insert
+statuses['cache_anim'].insert(index, 'pend')
+statuses['cache_anim'].insert(index+1, 'run')
 
-index = ELIAS_TASK_STATUS['water'].index('view') # index = position in list to insert
-ELIAS_TASK_STATUS['water'].insert(index, 'pend')
-ELIAS_TASK_STATUS['water'].insert(index+1, 'run')
+index = statuses['water'].index('view') # index = position in list to insert
+statuses['water'].insert(index, 'pend')
+statuses['water'].insert(index+1, 'run')
 
-index = ELIAS_TASK_STATUS['render'].index('view') # index = position in list to insert
-ELIAS_TASK_STATUS['render'].insert(index, 'pend')
-ELIAS_TASK_STATUS['render'].insert(index+1, 'run')
-
-
+index = statuses['render'].index('view') # index = position in list to insert
+statuses['render'].insert(index, 'pend')
+statuses['render'].insert(index+1, 'run')
+statuses['render'].pop(statuses['render'].index('ip'))
+del(statuses)
 
 
 ELIAS_PIPELINE_STEPS = _(
