@@ -40,10 +40,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		##                      ('Browse Output Dir', 'QubeMenuJobBrowser')]:
 		##	self.makeAction(label, lambda x, pl=plugin: self.executePlugin(pl))
 
-		#self.makeAction('Kill', lambda *x: self.qubeCommand('kill'))
-		#self.makeAction('Block (+ Purge)', lambda *x: self.qubeCommand('block_purge'))
-		#self.makeAction('Block (+ Finish)', lambda *x: self.qubeCommand('block_finish'))
-		#self.addSeparator()
+		self.makeAction('Kill', lambda *x: self.qubeCommand('kill'))
+		self.makeAction('Block (+ Purge)', lambda *x: self.qubeCommand('block_purge'))
+		self.makeAction('Block (+ Finish)', lambda *x: self.qubeCommand('block_finish'))
+		self.makeAction('Unblock', lambda *x: self.qubeCommand('unblock'))
+		self.addSeparator()
 
 		def copy(column):
 			values = [x[column] for x in self.selectedEntities()]
@@ -62,7 +63,15 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def qubeCommand(self, what):
 		import qshot.programs.qube.commands as qcmd
 		ids = [x['id'] for x in self.selectedEntities()]
-		qcmd._gui_command(what, ids)
+		result = qcmd._gui_command(what, ids, self)
+		if result.get('success'):
+			QtGui.QMessageBox.information(self, 'Qube',
+			                              result['message'] + '\nPlease note that it may take up to a minute before the render list in Qshot is updated',
+							  QtGui.QMessageBox.Ok)
+		else:
+			QtGui.QMessageBox.warning(self, 'Qube',
+			                          'Nothing Happened',
+			                          QtGui.QMessageBox.Ok)
 
 	def add_items(self):
 		pass
