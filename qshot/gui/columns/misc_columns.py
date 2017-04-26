@@ -12,7 +12,6 @@ class AssetCheckBoxDelegate(qgrid_delegates.CheckBoxDelegate):
 class TimeOfDayDelegate(qgrid_delegates.BaseDelegate):
 
 	def paint(self, painter, option, index):
-		painter.save()
 		r = option.rect
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 
@@ -25,6 +24,7 @@ class TimeOfDayDelegate(qgrid_delegates.BaseDelegate):
 		r = option.rect
 		fontColor, backgroundColor = self.getColors2019(painter, option, index, colConfigX)
 
+		showSquare = False # dbconfig
 		if rowDataX['projectname']=='solan3':
 			# solan3 time of day color
 			import qshot.gui.pages.details_config_solan3 as solan3
@@ -32,19 +32,11 @@ class TimeOfDayDelegate(qgrid_delegates.BaseDelegate):
 				fontColor = QtGui.QColor(solan3.ANGEL_COLORS[cellDataX['display'].lower()])
 			else:
 				fontColor = self._CACHED_COLORS['fontColor']
+			showSquare = True
 
-		WHAT = 'blocks'
-
-		if WHAT in ('fontColor','bg'):
-			if WHAT=='fontColor':
-				self.paintBackground(painter, option, index)
-				painter.setPen(fontColor.toRgb())
-			else:
-				painter.fillRect(r, fontColor)
-				if fontColor.toHsl().lightness() < 110:
-					painter.setPen(QtGui.QColor('white').toRgb())
-				else:
-					painter.setPen(QtGui.QColor('black').toRgb())
+		if not showSquare:
+			self.paintBackground(painter, option, index, colConfigX)
+			painter.setPen(fontColor.toRgb())
 
 			painter.drawText(r.x()+3,
 			                 r.y() + 2,
@@ -64,5 +56,3 @@ class TimeOfDayDelegate(qgrid_delegates.BaseDelegate):
 			                 r.height() - 2,
 			                 Qt.AlignLeft | Qt.AlignTop,
 			                 cellDataX['display'])
-
-		painter.restore()
