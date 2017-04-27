@@ -17,33 +17,39 @@ import qshot.sql.helpers as sqh
 from qshot import Path
 QUBE_JOBFOLDER = r'\\qlib\Felles\IT\qman\logs\job\%s000\%s'
 
-def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
+def extract_arnold_info_from_agenda(job, tables=True):
 	agendas = []
 	for work in job['agenda']:
+		if work['timetotal']:
+			titstotal = work['timetotal'].seconds
+		else:
+			titstotal = 0
+		work['titstotal'] = titstotal
+
 		peaks = []
 		cpu_max = []
 		if not work['resultpackage']:
-			work['_arnold_peak']     = 0
-			work['_arnold_cpu_max']  = 0
 			continue
-
-		highlights = work['resultpackage'].get('highlights')
+		highlights = work['resultpackage']['highlights']
 		if highlights:
 			peak, cpu = _parse_highlights(job, highlights)
+			# WHAT THE FUCK IS UP W TIMECUM - 167154
+
+
 			agendas.append({'host': work['host'].capitalize(),#.replace('Rb','rb'),
 						    'name': work['name'],
 						    'id': work['id'],
 						    'peak': peak or 0,
+			                'titstotal': titstotal,
 						    'timecumulative': work['timecumulative'],
 						    'cpu': cpu or 0})
-			if in_place:
-				work['_arnold_peak'] = peak or 0
-				work['_arnold_cpu_max'] = cpu or 0
-		else:
-			if in_place:
-				work['_arnold_peak'] = 0
-				work['_arnold_cpu_max'] = 0
+			#if peak:
+			#	peak.append(1)
 
+			##for h in highlights:
+			##	if 'MB ' in h:
+			##		mb = h.split('MB ')[0].split(' ')[-1]
+			##		memories.append(int(mb))
 	#if not memories:
 	#	# If this job is still running, try looking for % done messages
 	#	# Maybe also if it's killed or failed
@@ -82,7 +88,7 @@ def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
 		table.align[h] = 'r'
 
 	for w in agendas:
-		row = [w['name'],w['host'],int(w['peak']),int(w['cpu']),w['timecumulative']/60]
+		row = [w['name'],w['host'],int(w['peak']),int(w['cpu']),w['titstotal']/60]
 		table.add_row(row)
 
 	result['agendas_table'] = table
@@ -98,7 +104,7 @@ Lowest cpu use:  {lowest_cpu_use}
 Average cpu use: {average_cpu_use}""".format(**result)
 
 	if tables:
-		result['more_text'] = '{host_table}\n{agendas_table}'.format(**result)
+		result['more_text'] = '{host_table}\n\n{agendas_table}'.format(**result)
 
 	return result
 
@@ -134,7 +140,14 @@ def calculate_host_average(agendas, table=True):
 	hosts = {}
 	for w in agendas:
 		hosts.setdefault(w['host'], [])
-		hosts[w['host']].append(w['timecumulative'])
+		#if not w['timecumulative'] and w['timecomplete']:
+		#	hosts[w['host']].append(w['timecomplete']-w['timecumulative'])
+		#else:
+		##if w['timetotal']:
+		##	hosts[w['host']].append(w['timetotal'].seconds)
+		##else:
+		##	hosts[w['host']].append(0)
+		hosts[w['host']].append(w['titstotal'])
 
 	host_averages = []
 	for host, times in hosts.items():
@@ -151,13 +164,18 @@ def calculate_host_average(agendas, table=True):
 	return table
 
 
-def extract_from_arnold_logs(ids=None, start_at=None):
+def extract_from_arnold_logs(ids=None, start_at=None, force_ids=False):
 	"""Extract the *machine utilization* and *total peak* entries from Arnold logs"""
-	querystr = ("SELECT id, name, dirty, status, peak FROM renderjob"
+	if force_ids:
+		querystr = ("SELECT id, name, dirty, status, peak FROM renderjob"
+		            " WHERE id IN (%s)") % ','.join(map(str, force_ids))
+	else:
+		querystr = ("SELECT id, name, dirty, status, peak FROM renderjob"
 		        " WHERE name LIKE '%arnold%' "
 		        " AND dirty=1 AND id>90000 AND arnold_log=0")
-	if ids:
-		querystr += " AND id IN (%s)" % ','.join(map(str, ids))
+		if ids:
+			querystr += " AND id IN (%s)" % ','.join(map(str, ids))
+
 	jobs = sqh.execute(querystr)
 
 	#print 'extract_from_arnold_logs - Found %i dirty jobs' % len(jobs)
@@ -240,11 +258,13 @@ def _getjobs(jobs):
 	return jobs
 
 def main(jobs=None, print_=True):
+	import qshot.programs.qube.qube_jobinfo2 as qube_jobinfo2
 	jobs = _getjobs(jobs)
 	result = []
 	for job in jobs:
 		if print_:
 			print '-'*70
+		timing = qube_jobinfo2.calculate_durations(job)
 		info = extract_arnold_info_from_agenda(job)
 		new_name = ''
 		host_memory = 0
@@ -267,8 +287,10 @@ def main(jobs=None, print_=True):
 		else:
 			memory_str = '[-/-]'
 		info['memory_str'] = memory_str
+		info['new_name'] = job['name'].split(') [')[0] + (') '+memory_str)
 		if print_:
-			print job['id'], job['name'], memory_str
+			print job['id'], job['name']
+			print info['new_name']
 			print info['text']
 			print info['more_text']
 		result.append((job, info))

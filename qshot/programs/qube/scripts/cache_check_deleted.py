@@ -1,4 +1,5 @@
 import os,sys,time
+import datetime as dt
 # ------------------------------------------------------------------------------
 # set sys.path
 import imp
@@ -18,7 +19,7 @@ from qshot.sql.session import SESSION
 def check_deleted():
 	"""Set deleted=1 on cache records that can no longer be found by Qube's api"""
 	tm = time.time()
-	jobs = sqh.execute(("SELECT * FROM renderjob WHERE deleted=0 AND id>160000 ORDER BY id"))
+	jobs = sqh.execute(("SELECT * FROM renderjob WHERE deleted=0 AND id>120000 ORDER BY id"))
 	date_columns = ('timesubmit','timestart','timecomplete')
 	for i,job in enumerate(jobs):
 		#print '-'*100
@@ -44,4 +45,7 @@ def check_deleted():
 	print 'Done'
 #job = qb.jobinfo(id='154408', fields=['agenda'])
 if __name__=='__main__':
-	check_deleted()
+	while 1:
+		check_deleted()
+		print dt.datetime.now()
+		time.sleep(3600)

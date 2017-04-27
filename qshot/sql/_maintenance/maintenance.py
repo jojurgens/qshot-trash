@@ -927,7 +927,7 @@ def find_dupe_tasks():
 				key = (t['projectname'], t['code'], t['step'])
 				dupe_ids.setdefault(key, [])
 				dupe_ids[key].append(t)
-		raise MaintenanceError('%i duplicate tasks' % len(dupe_ids))
+		print MaintenanceError('%i duplicate tasks' % len(dupe_ids))
 	else:
 		print 'Found no dupe tasks'
 	if _DEBUG_RAISE_ON_ALL:
