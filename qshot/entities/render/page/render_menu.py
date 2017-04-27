@@ -40,10 +40,14 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		##                      ('Browse Output Dir', 'QubeMenuJobBrowser')]:
 		##	self.makeAction(label, lambda x, pl=plugin: self.executePlugin(pl))
 
-		self.makeAction('Kill', lambda *x: self.qubeCommand('kill'))
+		self.makeAction('Refresh', lambda *x: self.qubeCommand('refresh'))
+		self.makeAction('Show Info', lambda *x: self.qubeCommand('show_info'))
+		self.addSeparator()
 		self.makeAction('Block (+ Purge)', lambda *x: self.qubeCommand('block_purge'))
 		self.makeAction('Block (+ Finish)', lambda *x: self.qubeCommand('block_finish'))
 		self.makeAction('Unblock', lambda *x: self.qubeCommand('unblock'))
+		self.addSeparator()
+		self.makeAction('Kill', lambda *x: self.qubeCommand('kill'))
 		self.addSeparator()
 
 		def copy(column):
@@ -63,15 +67,27 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def qubeCommand(self, what):
 		import qshot.programs.qube.commands as qcmd
 		ids = [x['id'] for x in self.selectedEntities()]
+
+		if what=='show_info':
+			# Show dialog w host/agenda info
+			import qshot.programs.qube.arnold_info as arn
+			info = arn.main(ids[0], print_=False)
+			text = '%s\n%s' % (info[0][1]['host_table'], info[0][1]['agendas_table'])
+			import qshot.gui.misc as gmsc
+			dlg = gmsc.showTextDialog(self, text, 400, 800)
+			dlg.exec_()
+			return
+
 		result = qcmd._gui_command(what, ids, self)
-		if result.get('success'):
+		if what=='block_finish' and result.get('success'):
 			QtGui.QMessageBox.information(self, 'Qube',
-			                              result['message'] + '\nPlease note that it may take up to a minute before the render list in Qshot is updated',
-							  QtGui.QMessageBox.Ok)
-		else:
+						                  result['message'],
+						                  QtGui.QMessageBox.Ok)
+		if result.get('success') is False:
 			QtGui.QMessageBox.warning(self, 'Qube',
-			                          'Nothing Happened',
-			                          QtGui.QMessageBox.Ok)
+						              'Nothing Happened',
+						              QtGui.QMessageBox.Ok)
+		self.signal__reload_data.emit()
 
 	def add_items(self):
 		pass
