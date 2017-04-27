@@ -23,6 +23,7 @@ def JobUnblockCB(selectedJobids):
 	#checkResultsAndRefresh('unblock', selectedJobids, resultingJobs)
 	return resultingJobs + resultingJobs2
 
+
 def JobBlockPassiveCB(selectedJobids):
 	"""S:\pipeline\qube\simplecmds\menu_jobs.py"""
 	# Execute
@@ -59,6 +60,11 @@ def JobBlockPassiveCB(selectedJobids):
 		##    logging.error('Supervisor returned no information about job ids: %s' % ', '.join([str(x) for x in jobidArgs]))
 		return resultingJobs, blocked
 
+def refresh_cache(jobids):
+	tm = time.time()
+	cache.main_268(jobids)
+	print 'Refreshed %i jobs in %s seconds' % (len(jobids), round(time.time()-tm, 3))
+
 import qshot.programs.qube.qube_cache2 as cache
 def _gui_command(what, jobids, widget):
 	#print what, jobids
@@ -66,27 +72,27 @@ def _gui_command(what, jobids, widget):
 	result = {'success': False,
 	          'message': 'Nothing happened'}
 
+	if what=='refresh':
+		refresh_cache(jobids)
+		result = {'success': True}
+
 	if what=='kill':
-		work = qb.kill(job)
+		work = qb.kill(*jobids)
 		if work:
-			cache.main(jobids)
-			result = {'success': True,
-			          'work': work,
-			          'jobs': jobids,
+			refresh_cache(jobids)
+			result = {'success': True, 'work': work, 'jobs': jobids,
 			          'message': 'Killed jobs'}
 
 	if what=='block_purge':
 		work = qb.block(*jobids)
 		if work:
-			cache.main(jobids)
-			result = {'success': True,
-			          'work': work,
-			          'jobs': jobids,
+			refresh_cache(jobids)
+			result = {'success': True, 'work': work, 'jobs': jobids,
 			          'message': 'Blocked jobs'}
 
 	if what=='unblock':
 		resultingJobs = JobUnblockCB(jobids)
-		cache.main(jobids)
+		refresh_cache(jobids)
 		result['jobs'] = resultingJobs
 		if resultingJobs:
 			result.update({'success': True,
@@ -94,7 +100,7 @@ def _gui_command(what, jobids, widget):
 
 	if what=='block_finish':
 		resultingJobs, blocked = JobBlockPassiveCB(jobids)
-		cache.main(jobids)
+		refresh_cache(jobids)
 		result = {'jobs': resultingJobs,
 	              'blocked': blocked}
 		if not blocked:
