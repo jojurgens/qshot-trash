@@ -57,7 +57,7 @@ def UPDATE(qube_jobs):
 		cache_jobs = dict((x['id'],x) for x in cache_jobs)
 
 	for i, qjob in enumerate(qube_jobs):
-		if i % 1000 == 0:
+		if i > 0 and i % 1000 == 0:
 			print '\n%i/%i - %i/%s' \
 			      % (i+1,len(qube_jobs), qjob['id'],qjob['name'])
 		cjob = cache_jobs[qjob['id']]
@@ -170,9 +170,11 @@ def _calculate_host_average(agendas, table=True):
 		for host, average, count in sorted(host_averages):
 			table.add_row([host, count, int(average/60)])
 
-@qshot.fuckface
-def main(jobids=None):
+#@qshot.fuckface
+def main_268(jobids): # 2.6.8 version only takes an arg
+	"""Separate update function for Qshot GUI Refresh command"""
 	tm = time.time()
+	single_job = jobids is not None
 	if not jobids:
 		updatedAfter = dt.datetime.now() - dt.timedelta(hours=1)
 		jobids = qb.query.jobinfo(updatedAfter=updatedAfter)
@@ -186,16 +188,21 @@ def main(jobids=None):
 	#print 'QUBE API: %i jobs in %s sec' % (len(jobids), round(time.time()-tm, 3))
 
 	UPDATE(jobs)
+
 	import qshot.programs.qube.arnold_info as arnie
-	dirtyjobs = sqh.execute("SELECT id,name FROM renderjob WHERE dirty=1 AND id>163627 AND name LIKE '%arnold%'")
-	for job in dirtyjobs:
-		#arnie.extract_arnold_info_from_agenda(job)
-		print job['id'], job['name']
-	dirtyjobs = [x['id'] for x in dirtyjobs]
-	#dirtyjobs = qb.jobinfo(id=dirtyjobs, fields=['agenda'])
-	arnie.extract_from_arnold_logs(dirtyjobs)
-	#for job in dirtyjobs:
-	#arnie.extract_arnold_info_from_agenda(job)
+	#if single_job:
+	#for job in jobs:
+	#	arnie.extract_arnold_info_from_agenda(job)
+	#else:
+	#	dirtyjobs = sqh.execute("SELECT id,name FROM renderjob WHERE dirty=1 AND id>163627 AND name LIKE '%arnold%'")
+	##for job in jobs:
+	##	arnie.extract_arnold_info_from_agenda(job)
+	##	print job['id'], job['name']
+	#	dirtyjobs = [x['id'] for x in dirtyjobs]
+	#	#dirtyjobs = qb.jobinfo(id=dirtyjobs, fields=['agenda'])
+	arnie.extract_from_arnold_logs(force_ids=jobids)
+	#	#for job in dirtyjobs:
+	#	#arnie.extract_arnold_info_from_agenda(job)
 
 if __name__=='__main__':
 	while 1:
