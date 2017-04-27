@@ -62,7 +62,7 @@ def JobBlockPassiveCB(selectedJobids):
 
 def refresh_cache(jobids):
 	tm = time.time()
-	cache.main_268(jobids)
+	cache.main(jobids)
 	print 'Refreshed %i jobs in %s seconds' % (len(jobids), round(time.time()-tm, 3))
 
 import qshot.programs.qube.qube_cache2 as cache
