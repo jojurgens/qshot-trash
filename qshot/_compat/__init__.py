@@ -267,9 +267,9 @@ def doGroupColSummary(columnNames, ROWDATA, columnList=None):
 		else:
 			result['cpu_hours'] = ''
 
-		result['frames']    = int(sum([x['frames'].value    for x in ROWDATA if x['frames'].value]))
-		if not result['frames']:
-			result['frames'] = ''
+		result['complete']    = int(sum([x['complete'].value    for x in ROWDATA if x['complete'].value]))
+		if not result['complete']:
+			result['complete'] = ''
 
 		return result
 

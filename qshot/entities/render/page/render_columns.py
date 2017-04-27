@@ -152,9 +152,10 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			#('cpu_hours',     'Total Minutes','int',   False,   True,  {}),
 			('work_avg',      'Avg/Frame',    'int',   False,   True,  {}),
 		    ('week',          'Week',         'int',   False,   True,  {'textAlign':'right'}),
-			('timesubmit',    'Submitted',    'str',   False,   True,  {'cellClass': prdate.TaskDateCell,}),
-			('timestart',     'Started',      'str',   False,   False, {'cellClass': prdate.TaskDateCell,}),
-			('timecomplete',  'Completed',    'str',   False,   True,  {'cellClass': prdate.TaskDateCell,}),
+			('timesubmit',    'Submitted',    'str',   True,   True,  {'cellClass': prdate.TaskDateCell,}),
+			('timestart',     'Started',      'str',   True,   False, {'cellClass': prdate.TaskDateCell,}),
+			('timecomplete',  'Completed',    'str',   True,   True,  {'cellClass': prdate.TaskDateCell,}),
+			('cpu_hours',     'Cpu Hours',    'int',   False,   True,  {}),
 		]
 
 		columns_width = {' ': 30,
