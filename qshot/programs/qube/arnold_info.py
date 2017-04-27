@@ -164,13 +164,18 @@ def calculate_host_average(agendas, table=True):
 	return table
 
 
-def extract_from_arnold_logs(ids=None, start_at=None):
+def extract_from_arnold_logs(ids=None, start_at=None, force_ids=False):
 	"""Extract the *machine utilization* and *total peak* entries from Arnold logs"""
-	querystr = ("SELECT id, name, dirty, status, peak FROM renderjob"
+	if force_ids:
+		querystr = ("SELECT id, name, dirty, status, peak FROM renderjob"
+		            " WHERE id IN (%s)") % ','.join(map(str, force_ids))
+	else:
+		querystr = ("SELECT id, name, dirty, status, peak FROM renderjob"
 		        " WHERE name LIKE '%arnold%' "
 		        " AND dirty=1 AND id>90000 AND arnold_log=0")
-	if ids:
-		querystr += " AND id IN (%s)" % ','.join(map(str, ids))
+		if ids:
+			querystr += " AND id IN (%s)" % ','.join(map(str, ids))
+
 	jobs = sqh.execute(querystr)
 
 	#print 'extract_from_arnold_logs - Found %i dirty jobs' % len(jobs)
@@ -286,8 +291,8 @@ def main(jobs=None, print_=True):
 		if print_:
 			print job['id'], job['name']
 			print info['new_name']
-			#print info['text']
-			#print info['more_text']
+			print info['text']
+			print info['more_text']
 		result.append((job, info))
 	return result
 
