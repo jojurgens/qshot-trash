@@ -20,7 +20,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 	def load(self, entities, *x, **xx):
 		import qshot.entities.render.page.scratch as scratch
-		scratch.load(self, entities)
+		scratch.load(self, entities, self.toolBar.getFilters())
 		self._current_filters = entities
 
 
