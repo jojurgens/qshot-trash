@@ -186,7 +186,8 @@ def get_jobs(projectname = '',
 
 	querystr += "\nAND `name` NOT LIKE '%(qshot%' AND `name` NOT LIKE '%(rvio%'"
 
-	if filter_by_date:
+	if filter_by_date and statuses not in (['blocked', 'pending'], ['running'],
+	                                       ['blocked', 'pending', 'running']):
 		date_clauses = ''
 		if filter_by_date_what == 'Completed':
 			date_clauses += "(`timecomplete` > '%s 00:00:00' AND `status`='complete')" % from_date
@@ -223,7 +224,7 @@ def get_jobs(projectname = '',
 		# houdini
 		# nuke
 		# rvio142213
-		if job_projectname == projectname:
+		if job_projectname.lower() == projectname.lower():
 			if rendertype == 'all':
 				resolved.append([job['id'], job['name'], job_shotname])
 			elif rendertype == 'render (all)' \

@@ -948,6 +948,9 @@ class Box_Qube(sidebar_box2.Box):
 				self.onChanged()
 		self.gui.w_filter_by_date_what.currentIndexChanged.connect(hljhljkhuioyiouyuiy)
 
+		self.gui.w_filter_by_date_what.setEnabled(False)
+		self.gui.label.setEnabled(False)
+		self.gui.w_from_date.setEnabled(False)
 	##def onChangeTimePeriod(self):
 	##	period = qth.getValue(self.gui.w_filter_by_date_select_period)
 	##	#self.gui.w_from_date.setEnabled(period=='Since')
@@ -991,6 +994,16 @@ class Box_Qube(sidebar_box2.Box):
 		##	self.signal_box_changed_2015.emit('abcde')
 		filters = self.get_filters()
 		self._previousFilters =  []
+
+		if filters:
+			f = filters['filters']
+			enableDateFilters = not ((f['status_pending'] or f['status_running'])\
+			                         and not f['status_failed']
+			                         and not f['status_complete'])
+			self.gui.w_filter_by_date_what.setEnabled(enableDateFilters)
+			self.gui.label.setEnabled(enableDateFilters)
+			self.gui.w_from_date.setEnabled(enableDateFilters)
+
 		if filters != self._previousFilters:
 			self.signal_box_changed_2015.emit('')
 			self._previousFilters = filters
