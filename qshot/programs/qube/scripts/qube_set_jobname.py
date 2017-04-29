@@ -1,5 +1,6 @@
 import datetime as dt
 import time
+tm = time.time()
 # ------------------------------------------------------------------------------
 # set sys.path
 if __name__=='__main__':
@@ -24,8 +25,6 @@ def doSHITBANG(jobids):
 		print job['name']#,'\n',info['new_name'],'\n'
 
 if __name__=='__main__':
-	while 1:
-		jobs = [j['id'] for j in qb.jobinfo(status=['running','pending']) if 'arnold' in j['name']]
-		doSHITBANG(jobs)
-		print 'qube_set_jobname', dt.datetime.now()
-		time.sleep(60)
+	jobs = [j['id'] for j in qb.jobinfo(status=['running','pending']) if 'arnold' in j['name']]
+	doSHITBANG(jobs)
+	print '%s - qube_set_jobname - %s seconds' % (dt.datetime.now(), round(time.time()-tm, 3))

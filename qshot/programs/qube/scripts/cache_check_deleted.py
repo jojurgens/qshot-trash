@@ -19,7 +19,7 @@ from qshot.sql.session import SESSION
 def check_deleted():
 	"""Set deleted=1 on cache records that can no longer be found by Qube's api"""
 	tm = time.time()
-	jobs = sqh.execute(("SELECT * FROM renderjob WHERE deleted=0 AND id>120000 ORDER BY id"))
+	jobs = sqh.execute(("SELECT * FROM renderjob WHERE deleted=0 AND id>160000 ORDER BY id"))
 	date_columns = ('timesubmit','timestart','timecomplete')
 	for i,job in enumerate(jobs):
 		#print '-'*100

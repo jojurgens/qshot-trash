@@ -288,6 +288,7 @@ def main(jobs=None, print_=True):
 			memory_str = '[-/-]'
 		info['memory_str'] = memory_str
 		info['new_name'] = job['name'].split(') [')[0] + (') '+memory_str)
+		info['new_name'] = info['new_name'].replace(')) [',') [')
 		if print_:
 			print job['id'], job['name']
 			print info['new_name']
