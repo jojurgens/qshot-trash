@@ -462,6 +462,12 @@
      </item>
      <item>
       <widget class="QComboBox" name="w_rendertype">
+       <property name="maximumSize">
+        <size>
+         <width>120</width>
+         <height>16777215</height>
+        </size>
+       </property>
        <property name="currentIndex">
         <number>2</number>
        </property>
