@@ -863,7 +863,7 @@ class Ui_Form(object):
 
 		self.retranslateUi(Form)
 		self.combo_state.setCurrentIndex(2)
-		QtCore.QObject.connect(self.pushButton_2, QtCore.SIGNAL(_fromUtf8("clicked()")), self.frame.hide)
+		self.pushButton_2.clicked.connect(self.frame.hide)
 		QtCore.QMetaObject.connectSlotsByName(Form)
 		Form.setTabOrder(self._scrollArea, self.f_subject_edit)
 		Form.setTabOrder(self.f_subject_edit, self.f_content_edit)

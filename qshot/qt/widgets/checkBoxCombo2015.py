@@ -141,12 +141,12 @@ class CheckBoxCombo(QComboBox):
 
 		if self.completion:
 			# none of this shit works
-			self.connect(view, QtCore.SIGNAL("clicked(QModelIndex)"), self.onClicked)
-			self.connect(view.selectionModel(), QtCore.SIGNAL("activated(QModelIndex)"), self.onClicked)
-			self.connect(view.selectionModel(), QtCore.SIGNAL("clicked(QModelIndex)"), self.onClicked)
-			self.connect(view.selectionModel(), QtCore.SIGNAL("selectionChanged(QItemSelection)"), self.onClicked)
+			view.clicked.connect(self.onClicked)
+			view.selectionModel().activated.connect(self.onClicked)
+			view.selectionModel().clicked.connect(self.onClicked)
+			view.selectionModel().selectionChanged.connect(self.onClicked)
 		else:
-			#self.connect(view, QtCore.SIGNAL("clicked(QModelIndex)"), self.onClicked)
+			#self.connect(view, QtCore.SI GNAL("clicked(QModelIndex)"), self.onClicked)
 			self.view().clicked.connect(
 			    lambda QModelIndex: self.onClicked(QModelIndex, 'self.view.clicked'))
 
@@ -160,16 +160,16 @@ class CheckBoxCombo(QComboBox):
 		except Exception as err:
 			print repr(err)
 
-##		#self.connect(view, QtCore.SIGNAL("tabPressed"), self.onTabKeyPressed)
-####		self.connect(view, QtCore.SIGNAL("enterKeyPressed"), self.onEnterKey)
+##		#self.connect(view, QtCore.SI GNAL("tabPressed"), self.onTabKeyPressed)
+####		self.connect(view, QtCore.SI GNAL("enterKeyPressed"), self.onEnterKey)
 ##		self.editTextChanged.connect(self.onEditTextChanged)
-##		#self.connect(self, QtCore.SIGNAL("editTextChanged(QString)"), self.onEditTextChanged)
+##		#self.connect(self, QtCore.SI GNAL("editTextChanged(QString)"), self.onEditTextChanged)
 
 		'''
 		ed = self.lineEdit()
 		ed.filter = mouseoverEvent(ed)
 		ed.installEventFilter(ed.filter)
-		self.connect(ed.filter, QtCore.SIGNAL("QtCore.QEvent.MouseButtonDblClick"),
+		self.connect(ed.filter, QtCore.SI GNAL("QtCore.QEvent.MouseButtonDblClick"),
 		             self.onLineEditDoubleClicked)
 		ed.expandOnDoubleClick = self.expandOnDoubleClick
 		ed.stupidHack = self.onLineEditDoubleClicked
@@ -449,9 +449,7 @@ class CheckBoxCombo(QComboBox):
 		self.__debug2('')
 		if self.completion:
 			view = self.completer.popup()
-			view.connect(view.selectionModel(),
-			             QtCore.SIGNAL("clicked(QModelIndex)"),
-			             self.onClicked)
+			view.selectionModel().clicked.connect(self.onClicked)
 ##			view.connect(view.selectionModel(),
 ##			             QtCore.SI GNAL("expanded(QModelIndex)"),
 ##			             self.onExpanded)

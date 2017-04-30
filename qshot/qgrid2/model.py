@@ -680,7 +680,7 @@ class TreeModel(_TreeModelCore):
 
 		if not _initial_sort:
 			# saves grid selection etc
-			self.emit(QtCore.SIGNAL("dataChanged()")) # probably not working; takes index, index
+			self.dataChanged.emit() # probably not working; takes index, index
 			self.layoutChanged.emit()
 
 		self.modelSortConfig.update({
