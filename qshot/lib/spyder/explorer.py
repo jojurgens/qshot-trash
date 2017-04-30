@@ -36,7 +36,7 @@ is_pyqt46 = False
 from qshot.qt.QtGui import (QVBoxLayout, QLabel, QHBoxLayout, QInputDialog,
                             QFileSystemModel, QMenu, QWidget, QToolButton,
                             QLineEdit, QMessageBox, QToolBar, QTreeView, QDrag)
-from qshot.qt.QtCore import (Qt, SIGNAL, QMimeData, QSize, QDir, QUrl,
+from qshot.qt.QtCore import (Qt, QMimeData, QSize, QDir, QUrl,
                              Signal, QTimer)
 from qshot.lib.spyder.lib.qt_compat import getsavefilename, getexistingdirectory
 from qshot.qt import QtCore, QtGui, Qt

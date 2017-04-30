@@ -559,7 +559,7 @@ class ToolBar(QtGui.QToolBar):
 		self.addAction(self.previous_action)
 		self.previous_action.setEnabled(False)
 		self.treewidget.set_previous_enabled.connect(self.previous_action.setEnabled)
-##		#self.connect(self.treewidget, QtCore.SIGNAL("set_previous_enabled(bool)"),
+##		#self.connect(self.treewidget, QtCore.SI GNAL("set_previous_enabled(bool)"),
 ##	            self.previous_action.setEnabled)
 
 		self.next_action = ex.create_action(self, '',
@@ -570,7 +570,7 @@ class ToolBar(QtGui.QToolBar):
 
 		set_next_enabled = QtCore.pyqtSlot(bool)
 		self.treewidget.set_next_enabled.connect(self.next_action.setEnabled)
-##		self.connect(self.treewidget, QtCore.SIGNAL("set_next_enabled(bool)"),
+##		self.connect(self.treewidget, QtCore.SI GNAL("set_next_enabled(bool)"),
 ##				     self.next_action.setEnabled)
 
 		parent_action = ex.create_action(self, text='',

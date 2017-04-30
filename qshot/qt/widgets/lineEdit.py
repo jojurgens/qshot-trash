@@ -241,9 +241,9 @@ class ClearableLineEdit(QtGui.QLineEdit):
 		self.clearButton.clicked[bool].connect(self.reset)
 
 		return self.clearButton
-##			(self.clearButton, QtCore.SIGNAL("clicked()"),
+##			(self.clearButton, QtCore.SI GNAL("clicked()"),
 ##			             self.reset)
-##			self.connect(self, QtCore.SIGNAL("textEdited(const QString&)"),
+##			self.connect(self, QtCore.SI GNAL("textEdited(const QString&)"),
 ##			             self.updateClearButton)
 ##			#self.defaultText = 'sdkdlkasldkla'
 ##			#self.setText(self.defaultText)

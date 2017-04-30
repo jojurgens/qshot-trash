@@ -106,7 +106,7 @@ DelayedSignal = SignalProxy
     #garbage-collected immediately."""
     #sp = SignalProxy(source, signal, delay)
     #if source is None:
-        #sp.connect(sp, QtCore.SIGNAL('signal'), slot)
+        #sp.connect(sp, QtCore.SI GNAL('signal'), slot)
     #else:
         #sp.connect(sp, signal, slot)
     #return sp
@@ -129,7 +129,7 @@ if __name__ == '__main__':
 
 
     spin.valueChanged.connect(fn)
-    #proxy = proxyConnect(spin, QtCore.SIGNAL('valueChanged(int)'), fn)
+    #proxy = proxyConnect(spin, QtCore.SI GNAL('valueChanged(int)'), fn)
     proxy = SignalProxy(spin.valueChanged, delay=0.5, slot=fn2)
 
     qapp.exec_()

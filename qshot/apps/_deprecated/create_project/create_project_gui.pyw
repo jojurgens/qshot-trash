@@ -160,7 +160,7 @@ class qProject_Gui(qtwindow.MainWindow):
 		self.gui.projectdir_line.PROJECTDIR_CUSTOM_VALUE = False
 		#self.gui.projectdir_line = pathShit.lineEdit
 ##		QtCore.QObject.connect(self.gui.projectdir_line.lineEdit,
-##		                       QtCore.SIGNAL('textChanged(QString)'),
+##		                       QtCore.SI GNAL('textChanged(QS tring)'),
 ##		                       self.mainShitChanged)
 
 	def onPathFieldChanged(self, name, value, widget, CUSTOM_VALUE=False):

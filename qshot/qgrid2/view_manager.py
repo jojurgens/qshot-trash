@@ -1,7 +1,7 @@
 import os, time
 
 from qshot.qt import QtGui, QtCore
-from qshot.qt.QtCore import QSettings, QObject, SIGNAL
+from qshot.qt.QtCore import QSettings, QObject
 from qshot.qt.QtGui import QMessageBox, QVBoxLayout, QListView
 import qshot.loggers
 import qshot.config as qsconfig

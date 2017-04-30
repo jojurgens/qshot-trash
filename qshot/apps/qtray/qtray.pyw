@@ -115,7 +115,7 @@ class Menu(object):
 			action.setIcon(qicon)
 
 		if command:
-			self.connect(action, QtCore.SIGNAL('triggered()'), command)
+			self.triggered.connect(command)
 		self.actions[name] = action
 		return action
 

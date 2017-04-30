@@ -590,7 +590,7 @@ class PlaybackButtons(object):
 
 
 class StepCombo(QtGui.QComboBox):
-	changed = QtCore.pyqtSignal(QtCore.QString)
+	changed = QtCore.pyqtSignal(unicode)
 	tip = 'Select pipeline step to use for image sequence paths and Rv playback'
 
 	__logname = 'qgui.widgets.StepCombo'

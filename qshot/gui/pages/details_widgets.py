@@ -378,7 +378,7 @@ class CompletionTextEdit(QtGui.QTextEdit):
 			# ctrl or shift key on it's own
 			return
 
-		eow = QtCore.QString("~!@#$%^&*()_+{}|:\"<>?,./;'[]\\-=") #end of word
+		eow = ("~!@#$%^&*()_+{}|:\"<>?,./;'[]\\-=") #end of word
 
 		hasModifier = ((event.modifiers() != QtCore.Qt.NoModifier) and
 		               not ctrlOrShift)

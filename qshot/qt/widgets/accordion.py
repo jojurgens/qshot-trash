@@ -26,7 +26,7 @@ Changes:
 '''
 import os
 from qshot.qt import QtCore, QtGui, Qt
-from qshot.qt.QtCore import Qt, pyqtSignal, pyqtProperty, QRect, QEvent, QMimeData
+from qshot.qt.QtCore import Qt, pyqtSignal, QRect, QEvent, QMimeData
 from qshot.qt.QtGui import QApplication, QVBoxLayout, QWidget, QScrollArea, QCursor
 from qshot.qt.QtGui import QDrag, QPixmap, QPainter, QPainterPath, QPalette, QPixmap, QPen
 from qshot.qt.QtGui import QFormLayout, QLabel, QLineEdit, QComboBox, QCheckBox, QSpinBox, QGroupBox

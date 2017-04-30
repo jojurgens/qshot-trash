@@ -141,10 +141,10 @@ class GuiConfig(object):
 			qsettings2.clear()
 			return
 
-		if any ([isinstance(x, QtCore.QVariant) for x in settings1.values()]):
+		if any(['QVariant' in str(x) for x in settings1.values()]):
 			warnings.warn('Saved QSettings (1) contains QVariant. Restoring to default')
 			qsettings1.clear()
-		if any ([isinstance(x, QtCore.QVariant) for x in settings2.values()]):
+		if any (['QVariant' in str(x) for x in settings2.values()]):
 			warnings.warn('Saved QSettings (2) contains QVariant. Restoring to default')
 			qsettings2.clear()
 

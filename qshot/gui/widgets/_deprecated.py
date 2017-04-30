@@ -138,7 +138,7 @@ class SequenceComboLayout(QtGui.QFrame): # used in 2.6
 
 class ProjectCombo(QtGui.QComboBox):
 
-	projectChanged = QtCore.pyqtSignal(QtCore.QString)
+	projectChanged = QtCore.pyqtSignal(unicode)
 
 	__logname = 'qgui.widgets.ProjectCombo'
 	__debug = qshot.loggers.register_logger(__logname).debug

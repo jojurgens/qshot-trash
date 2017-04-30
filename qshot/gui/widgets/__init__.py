@@ -13,8 +13,8 @@ import qshot.config_tasks as config_tasks
 _LOGNAME = loggers.get_logname(__file__)
 
 class EntityMenu(QtGui.QMenu): # used in 2.6
-	signal_entitymenu_changed = QtCore.pyqtSignal(object)
-	signal_entitymenu_saved = QtCore.pyqtSignal(object)
+	signal_entitymenu_changed = QtCore.Signal(object)
+	signal_entitymenu_saved = QtCore.Signal(object)
 
 	def __init__(self, parent):
 		super(EntityMenu, self).__init__(parent)
@@ -175,7 +175,7 @@ class ArtistCombo(EntityCombo2): # used in 2.6
 
 
 class StepCombo(QtGui.QComboBox): # used in 2.6
-	changed = QtCore.pyqtSignal(QtCore.QString)
+	changed = QtCore.pyqtSignal(unicode)
 	tip = 'Select pipeline step to use for image sequence paths and Rv playback'
 	__debug = loggers.register_logger(_LOGNAME+'.StepCombo').debug
 

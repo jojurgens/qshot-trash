@@ -453,10 +453,10 @@ class CheckBoxCombo(QComboBox):
 			             QtCore.SIGNAL("clicked(QModelIndex)"),
 			             self.onClicked)
 ##			view.connect(view.selectionModel(),
-##			             QtCore.SIGNAL("expanded(QModelIndex)"),
+##			             QtCore.SI GNAL("expanded(QModelIndex)"),
 ##			             self.onExpanded)
 ##			view.connect(view.selectionModel(),
-##			             QtCore.SIGNAL("selectionChanged(QItemSelection, QItemSelection)"),
+##			             QtCore.SI GNAL("selectionChanged(QItemSelection, QItemSelection)"),
 ##			             self.onEntered)
 			return view
 		else:
