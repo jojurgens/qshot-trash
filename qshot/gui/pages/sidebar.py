@@ -7,7 +7,7 @@ import pprint
 import warnings
 
 import qshot
-from qshot.qt import QtGui, QtCore, Qt, PYSIDE, PYSIDE_QSETTINGS
+from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.accordion as accordion
 import qshot.qt.qtwidgets as qtwidgets
@@ -614,11 +614,12 @@ class ListWidget(QtGui.QListWidget):
 		"""
 		modifiers = QtGui.QApplication.keyboardModifiers()
 		if modifiers == QtCore.Qt.ShiftModifier:
-			if QtCore.PYSIDE:
-				print 'PYSIDE WARNING: Shift selection disabled' # may cause crash
-			else:
-				self.model().layoutChanged.emit()
-				self.signal_selectionChanged.emit(self.what)
+			# qt4/5
+			#if QtCore.PYSIDE:
+			#	print 'PYSIDE WARNING: Shift selection disabled' # may cause crash
+			#else:
+			self.model().layoutChanged.emit()
+			self.signal_selectionChanged.emit(self.what)
 			return
 		else:
 			if self.BLOCK_YOU_FUCKER:
@@ -631,11 +632,14 @@ class ListWidget(QtGui.QListWidget):
 			if len(current_selection)==1 and current_selection!=self.previous_selection:
 				self.clearSelection()
 				self.selectionModel().select(shitBang[0], QtGui.QItemSelectionModel.Select)
-		if QtCore.PYSIDE:
-			print 'PySide - Skip self.model().layoutChanged.emit()'
-			self.model()
-		else:
-			self.model().layoutChanged.emit()
+
+		# qt4/5
+		#if QtCore.PYSIDE:
+		#	print 'PySide - Skip self.model().layoutChanged.emit()'
+		#	self.model()
+		#else:
+		self.model().layoutChanged.emit()
+
 		self.blockSignals(False)
 		self.BLOCK_YOU_FUCKER = False
 		self.previous_selection = sorted([x.text() for x in self.selectedItems()])

@@ -17,8 +17,7 @@ import _qshot_core
 from qshot.apps.published import __version__
 
 def _show_splashscreen():
-	x,y,z, qapp = _qshot_core._init_qt()
-	del(x,y,z)
+	QtCore, QtGui, QtWidgets, Qt, qapp = _qshot_core._init_qt()
 	_splashscreen  = _qshot_core._show_splashscreen('qshot_loader.jpg')
 	return qapp, _splashscreen
 

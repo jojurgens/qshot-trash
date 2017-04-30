@@ -248,7 +248,7 @@ class ToolBar(QtGui.QToolBar):
 	def resizeEvent(self, event):
 		super(ToolBar, self).resizeEvent(event)
 		if hasattr(self, 'view_buttons'):#CONFIG.VIEWBUTTONS_VERSION > 0 and self.view_buttons:
-			if not QtGui.qt5:
+			if 1:#not qshot._PYQT5:
 				buttRow = self.view_buttons
 				menuButt = self.view_buttons_menuButton
 ##				print 'self.isVisible()', self.isVisible()

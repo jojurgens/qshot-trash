@@ -1,4 +1,4 @@
-import sys, os
+import s2ys, os
 import __main__
 
 DEFAULT = 'PyQt4'

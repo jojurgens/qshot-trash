@@ -39,7 +39,7 @@ del(_executable)
 
 # ------------------------------------------------------------------------------
 # Core gui configs
-SCHEME = 'light'
+SCHEME = 'dark'
 # ------------------------------------------------------------------------------
 
 _version_txt = os.path.dirname(__file__) + '/version.txt'
@@ -422,8 +422,7 @@ class Application(object):
 		print 'APPLY SCHEME: %s sec, plastique=%s' % (round(time.time()-tm, 3), plastique)
 
 	def set_widget_stylesheet(self, name, widget, *args, **kwargs):
-		import qshot.configg.gui
-		if qshot.configg.gui.SCHEME == 'light':
+		if SCHEME == 'light':
 			import qshot.configg.colors.light_stylesheet as stylesheet
 		else:
 			import qshot.configg.colors.dark_stylesheet as stylesheet
@@ -1192,7 +1191,7 @@ def _init_qt():
 		from PySide import QtCore, QtGui
 		QtWidgets = QtGui
 
-	qapp = QtWidgets.QApplication.instance() or QtGui.QApplication([])
+	qapp = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
 	return QtCore, QtGui, QtWidgets, QtCore.Qt, qapp
 
 

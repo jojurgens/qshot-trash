@@ -1,7 +1,7 @@
 """
 Qshot's ``qt`` module wraps PyQt and PySide, to minimize incompatibilities
 between the two. By default, it will select PyQt4 - except when running inside
-Maya, in which case PySide will be preferred.
+Maya, Rv or Nuke/Hiero, in which case PySide or PySide2 will be preferred.
 
    >>> from qshot.qt import QtGui
    >>> QtGui.PYSIDE
@@ -23,14 +23,8 @@ You can change the default, as long as you do it *before* importing Qt: ::
 
 When importing PyQt4, Qshot automatically sets ``sip.api`` to version 2.
 
-PyQt5 can also be used, if it is installed, thouigh this is unsupported.
-
-If you get an error with PyQt5 saying 'This appplication failed to start because
-it could not find or load the Qt platform plugin "windows"*, it may help to set
-the environment variable to
-``QT_QPA_PLATFORM_PLUGIN_PATH`` to
-*C:\Python27-64\Lib\site-packages\PyQt5\plugins\platforms* (or wherever PyQt5 is located)
-
+PyQt4 is the only oficially supported Qt binding. PySide, PySide2 and PyQt5 can
+all be used, but expect some bugs here and there.
 
 To load ui files, qshot provides a wrapper function that uses the appropiate
 PySide or PyQt equivalent (``QtUiTools.QUiLoader`` for PySide, ``uic`` for PyQt). ::
@@ -43,10 +37,6 @@ The same goes for finding the main Maya window: ::
    from qshot.qt import mayaWindow
    mayaWindow()
    # Result: <PySide.QtGui.QMainWindow object at 0x000000001FB53548> #
-
-This will use ``sip`` or ``shiboken``, depending on which Qt
-version has been chosen. It will return ``None`` when used in standalone
-Maya, so the same code can run in standalone Python.
 """
 import os, sys
 import __main__
@@ -240,6 +230,9 @@ def loadUi(path, parent):
 
 
 def mayaWindow():
+	# This will use ``sip`` or ``shiboken``, depending on which Qt
+	# version has been chosen. It will return ``None`` when used in standalone
+	# Maya, so the same code can run in standalone Python.
 	if 'maya' not in sys.executable.lower():
 		return None
 	import maya.OpenMayaUI as apiUI

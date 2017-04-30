@@ -1,7 +1,6 @@
 import qshot as _qshot
 from _QtWrapper.QtGui import *
 
-qt5 = False
 PYSIDE = _qshot.QT_VERSION.startswith('PySide')
 
 if _qshot.QT_VERSION in ('PySide2', 'PyQt5'):
