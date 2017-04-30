@@ -143,3 +143,11 @@ _stepColorsConfig['comp']       = {'rgb': (255, 244, 176)}
 _stepColorsConfig['default']       = {'rgb': (170, 223, 255)}
 
 _stepColorsConfig['default']   = _stepColorsConfig['editorial']
+
+
+_qubeColorsConfig = _odict()
+_qubeColorsConfig['running']    = {'rgb': (216, 255, 216),  'text': 'dark'}
+_qubeColorsConfig['locked']     = {'rgb': (255, 255, 100),  'text': 'dark'}
+_qubeColorsConfig['idle']       = {'rgb': (255, 255, 255),  'text': 'dark'}
+_qubeColorsConfig['down']       = {'rgb': (130, 130, 130),  'text': 'dark'}
+_qubeColorsConfig['none']       = {'rgb':(148, 129, 123),   'text': 'dark'}

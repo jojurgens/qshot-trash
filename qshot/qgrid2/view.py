@@ -939,8 +939,8 @@ class _ViewBase(_DragDropMixin):
 		return False
 
 	def selectRows(self, indexes, blockSignals=False):
-		if QtGui.qt5:
-			return
+		#if qshot._PYQT5:
+		#	return
 		self.__debug('')
 		#visibleTop = self.indexAt(self.rect().topLeft())
 		#visibleBottom = self.indexAt(self.rect().bottomRight())
@@ -1300,7 +1300,7 @@ class _TreeViewHeader(QtGui.QHeaderView):
 
 	def __init__(self, *x):
 		super(_TreeViewHeader, self).__init__(*x)
-		if not QtGui.qt5:
+		if not qshot._PYQT5:
 			self.setMovable(True)
 		self.setStretchLastSection(True)
 
@@ -1551,8 +1551,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 
 		#if self.viewConfig['sortingEnabled']:
 		header.setSortIndicatorShown(True)
-		if not QtGui.qt5:
-			header.setClickable(True)
+		header.setClickable(True) # pyqt5 deprecated
 		header.clicked.connect(self.sort)
 
 

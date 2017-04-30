@@ -104,7 +104,7 @@ if 1:#not QtGui.qt5:
 			super(SplitterHandle, self).mouseDoubleClickEvent(event)
 			splitter = self.splitter()
 			index = splitter.indexOf(self)
-			splitter.emit(QtCore.SIGNAL('doubleClicked(int,int)'), index, int(event.buttons()))
+			splitter.doubleClicked.emit(index, int(event.buttons()))
 
 		def setPaintaDoodle(self, color=None, default=False):
 			palette = self.palette()

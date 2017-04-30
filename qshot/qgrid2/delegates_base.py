@@ -230,7 +230,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		#	return
 		if 'Column' not in str(colConfigX):
 			raise RuntimeError('colConfigX')
-		if DISABLE_SHIT or QtGui.qt5 or not self.delegateConfig['showGridLines']:
+		if DISABLE_SHIT or qshot._PYQT5 or not self.delegateConfig['showGridLines']:
 			return
 		if TIMING:
 			tm = time.time()

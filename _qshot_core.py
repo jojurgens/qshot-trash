@@ -30,12 +30,16 @@ elif 'maya2017' in _executable:
 elif any([x in _executable for x in ('MAYA SCHMAYA', 'hiero', 'nuke')]):
 	QT_VERSION = 'PySide'
 
+_PYQT4 = QT_VERSION=='PyQt4'
+_PYQT5 = QT_VERSION=='PyQt5'
+_PYSIDE1 = QT_VERSION=='PySide'
+_PYSIDE2 = QT_VERSION=='PySide2'
 MAYA = 'maya' in _executable
 del(_executable)
 
 # ------------------------------------------------------------------------------
 # Core gui configs
-SCHEME = 'dark'
+SCHEME = 'light'
 # ------------------------------------------------------------------------------
 
 _version_txt = os.path.dirname(__file__) + '/version.txt'
@@ -406,13 +410,15 @@ class Application(object):
 			import qshot.qt.darkscheme as darkscheme
 			darkscheme.applyScheme(self.window, style=None)
 		else:
-			import qshot
-			#if not qshot.SCHEME=='light':
 			if 'rv' not in sys.executable:
 				import qshot.qt.darkscheme as darkscheme
-				darkscheme.applyScheme(self.window, style=None)
+				darkscheme.applyScheme(self.window)
+
 		if plastique:
-			self.qapplication().setStyle('Plastique')
+			if _PYQT5:
+				self.qapplication().setStyle('Fusion')
+			else:
+				self.qapplication().setStyle('Plastique')
 		print 'APPLY SCHEME: %s sec, plastique=%s' % (round(time.time()-tm, 3), plastique)
 
 	def set_widget_stylesheet(self, name, widget, *args, **kwargs):

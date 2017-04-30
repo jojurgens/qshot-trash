@@ -9,7 +9,7 @@ if _qshot.QT_VERSION in ('PySide2', 'PyQt5'):
 else:
 	from PyQt4.QtGui import *
 
-
+PYSIDE = _qshot.QT_VERSION.startswith('PySide2')
 
 ##import os,sys
 ##from qshot import QT_VERSION
@@ -48,29 +48,34 @@ else:
 ##__file_original__ = PyQt_or_PySide.__file__
 ##del(PyQt_or_PySide)
 ##
-##if PYSIDE or qt5:
-##	def _setMargin(self, value):
-##		"""Adds a setMargin(n) method. This is obsolete in Qt 4.3, but still available in PyQt4"""
-##		self.setContentsMargins(value,value,value,value)
-##
-##
-##	def topLevelWidget(self):
-##		"""Adds a topLevelWidget() method. This is obsolete, but still available in PyQt4"""
-##		windows = []
-##		for x in QApplication.topLevelWidgets():
-##			if isinstance(x, QMainWindow):
-##				windows.append(x)
-##		if len(windows) > 1:
-##			import qshot.gui.main
-##			for w in windows:
-##				if isinstance(w, qshot.gui.main.QshotWindow):
-##					return w
-##			raise Exception('The topLevelWidget method is not supported in PySide')
-##		return windows[0]
-##
-##	try:
-##		QVBoxLayout.setMargin = _setMargin
-##		QHBoxLayout.setMargin = _setMargin
-##		QWidget.topLevelWidget =  topLevelWidget
-##	except:
-##		print 'PYSIDE2 FAIL = QVBoxLayout.setMargin'
+if _qshot.QT_VERSION in ('PySide2', 'PyQt5'):
+	def _setMargin(self, value):
+		"""Adds a setMargin(n) method. This is obsolete in Qt 4.3, but still available in PyQt4"""
+		self.setContentsMargins(value,value,value,value)
+
+
+	def topLevelWidget(self):
+		"""Adds a topLevelWidget() method. This is obsolete, but still available in PyQt4"""
+		windows = []
+		for x in QApplication.topLevelWidgets():
+			if isinstance(x, QMainWindow):
+				windows.append(x)
+		if len(windows) > 1:
+			import qshot.gui.main
+			for w in windows:
+				if isinstance(w, qshot.gui.main.QshotWindow):
+					return w
+			raise Exception('The topLevelWidget method is not supported in PySide')
+		return windows[0]
+
+	QVBoxLayout.setMargin = _setMargin
+	QHBoxLayout.setMargin = _setMargin
+	QWidget.topLevelWidget =  topLevelWidget
+
+if _qshot.QT_VERSION =='PyQt5':
+	def deprecatedMethod(name, *x):
+		print 'PyQt5 deprecated method: '+name
+	QHeaderView.setMovable = lambda *x: deprecatedMethod('QHeaderView.setMovable', *x)
+	QHeaderView.setClickable = lambda *x: deprecatedMethod('QHeaderView.setClickable', *x)
+
+	QApplication.UnicodeUTF8 = 1

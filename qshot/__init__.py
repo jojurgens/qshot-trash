@@ -89,7 +89,7 @@ import qconfig
 # Set the default Qt version. This will be switched automatically to PySide
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone
 # Python, change this here
-from _qshot_core import QT_VERSION, connect_to_app, SCHEME
+from _qshot_core import QT_VERSION, connect_to_app, SCHEME, _PYQT4, _PYQT5, _PYSIDE1, _PYSIDE2
 _PYSIDE_CRASH = QT_VERSION == 'PySide'
 ##if _PYSIDE_CRASH:
 ##	# https://riverbankcomputing.com/pipermail/pyqt/2011-August/030378.html
@@ -229,16 +229,16 @@ def swallow(func):
 			return
 		return res
 	return swallow_wrapper
-	
+
 def fuckface(func):
 	def goddamn_idiot(*args, **kw):
 		try:
 			res = func(*args, **kw)
-		except Exception as err:			
+		except Exception as err:
 			import qshot.lib.error_handling as liberr
 			stakk = liberr.stacktrace(err)
-			print '\n'.join(stakk)	
-			#liberr.send_mail(subject='Fuckface made a booboo', 
+			print '\n'.join(stakk)
+			#liberr.send_mail(subject='Fuckface made a booboo',
 		    #                 message='\n'.join(stakk))
 			return
 		return res

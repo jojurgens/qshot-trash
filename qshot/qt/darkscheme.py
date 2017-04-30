@@ -318,14 +318,12 @@ class DarkScheme(object):
 		target.setPalette(self.palette)
 
 
-def applyScheme(gui, dark=True, style=look['style'],
+def applyScheme(gui, dark=True, style=None,
                 applyNewStyleSheet_yesReally=True):
 	if 'maya' in sys.executable.lower():
 		LOG.debug('applyScheme - abort: this is Maya')
 		return
 	import qshot
-	if style=='Plastique' and qshot.QT_VERSION=='PyQt5':
-		style = 'Fusion'
 	#register_logger(_LOGNAME+'.applyScheme').debug(
 	#    'gui=%s, dark=%s, style=%s'%(gui,dark,style))
 	TM = tm = time.time()
@@ -374,6 +372,8 @@ def applyScheme(gui, dark=True, style=look['style'],
 
 
 		if style:
+			if style=='Plastique' and qshot.QT_VERSION=='PyQt5':
+				style = 'Fusion'
 			# Apply style. Default is Plastique. This should not be done in Maya
 			QtGui.QApplication.instance().setStyle(style)
 			LOG.debug('Applied style %s' % style)

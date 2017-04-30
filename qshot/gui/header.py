@@ -297,36 +297,35 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		lay.addWidget(self.toolButton)
 
 	def _add_test_db_warning(self):
-		if 1: #not QtGui.qt5: # but what the fuck
-			import database_config
-			warnings = []
+		import database_config
+		warnings = []
 
-			path = __file__.replace('\\','/')
-			dev = ''
-			if 'qshot/qshot/' in path:
-				pass
-			elif 'qshot/qshot-dev/' in path:
-				pass
-			else:
-				dev = Path(qshot.ROOT).up(1).name.replace('qshot-','')
-			if QtGui.PYSIDE:
-				warnings.append('PySide')
-			if dev:
-				warnings.append('%s %s' % (qshot.__version__, dev))
+		path = __file__.replace('\\','/')
+		dev = ''
+		if 'qshot/qshot/' in path:
+			pass
+		elif 'qshot/qshot-dev/' in path:
+			pass
+		else:
+			dev = Path(qshot.ROOT).up(1).name.replace('qshot-','')
+		if QtGui.PYSIDE:
+			warnings.append('PySide')
+		if dev:
+			warnings.append('%s %s' % (qshot.__version__, dev))
+		if database_config.mysql_test_database:
+			warnings.append('Test DB')
+
+		if database_config.mysql_test_database:
 			if database_config.mysql_test_database:
-				warnings.append('Test DB')
+				self.test_db_warning.setStyleSheet('color:red; font-size:20; '
+						                           'font-weight:bold; text-align:right')
+			self.test_db_warning.setText(' - '.join(warnings))
+		elif dev:
+			self.test_db_warning.setStyleSheet('color:grey; font-size:18;font-weight:bold')
+			self.test_db_warning.setText(' - '.join(warnings))
 
-			if database_config.mysql_test_database:
-				if database_config.mysql_test_database:
-					self.test_db_warning.setStyleSheet('color:red; font-size:20; '
-						                               'font-weight:bold; text-align:right')
-				self.test_db_warning.setText(' - '.join(warnings))
-			elif dev:
-				self.test_db_warning.setStyleSheet('color:grey; font-size:18;font-weight:bold')
-				self.test_db_warning.setText(' - '.join(warnings))
-
-			if dev or database_config.mysql_test_database:
-				self.test_db_warning.setToolTip(path+'\n'+qshot.get_environment()['text'])
+		if dev or database_config.mysql_test_database:
+			self.test_db_warning.setToolTip(path+'\n'+qshot.get_environment()['text'])
 
 
 	def _add_projectMenu(self):

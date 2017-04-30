@@ -1,14 +1,15 @@
 import datetime as dt
-#import qshot.entities.qube.page._testdata as _testdata
+import qshot
 import qshot.programs.qube.qube_jobinfo3 as jobinfo3
 import qshot.programs.qube.resolve as qresolve
-#import qb
 from qshot.api import find, execute
 import qshot.entities.computer.page.computer_load as computer_load
 
 def load(*args, **kwargs):
 	#running = find('Renderjob', status='running')
 	#running = execute("SELECT * FROM renderjob WHERE status='running'")
+	if qshot.LOCATION not in ('oslo','grini'):
+		return []
 	reload(jobinfo3)
 	running = jobinfo3.read()
 

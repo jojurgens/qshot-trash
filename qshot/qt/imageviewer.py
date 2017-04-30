@@ -359,7 +359,10 @@ class ImageViewer(QtGui.QFrame):
 ##        self._scene.setBackgroundBrush(QtGui.QBrush(backgroundPixmap))
 		self._view.setRenderHint(QtGui.QPainter.SmoothPixmapTransform)
 
-		self._pixmapItem = QtGui.QGraphicsPixmapItem(scene=self._scene)
+		if qshot._PYQT5:
+			self._pixmapItem = QtGui.QGraphicsPixmapItem()
+		else:
+			self._pixmapItem = QtGui.QGraphicsPixmapItem(scene=self._scene)
 		if pixmap:
 			if isinstance(pixmap, basestring):
 				pixmap = QtGui.QPixmap(pixmap)

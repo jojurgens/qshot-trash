@@ -59,10 +59,10 @@ import __main__
 if sys.version.startswith('2.6') and qshot.QT_VERSION=='PySide':
 	raise NotImplementedError('PySide cannot be used with Python 2.6')
 
-if qshot.QT_VERSION.lower() == 'pyqt5':
-	#sys.path.insert(0, r'C:\qvisten_pipeline\pyblish-suite\python-qt5')
-	import tank.pyside2_patcher as _patch
-	_patch.main()
+##if qshot.QT_VERSION.lower() == 'pyqt5':
+##	#import tank.pyside2_patcher as _patch
+##	#_patch.main()
+##	#pyside2_patcher
 
 if qshot.QT_VERSION.lower() == 'pyqt4':
 	##if qshot.EXECUTABLE=='Python2x-32':
@@ -86,11 +86,11 @@ if qshot.QT_VERSION.lower() == 'pyqt4':
 
 PYSIDE_QSETTINGS = True
 
-if qshot.QT_VERSION == 'PySide2':
+if qshot.QT_VERSION in ('PySide2','PyQt5'):
 	import _QtWrapper
 	from _QtWrapper import QtGui, QtWidgets, QtCore
 	Qt = QtCore.Qt
-	QT_VERSION = _QtWrapper.__qt_version__
+	#qshot.QT_VERSION = _QtWrapper.__qt_version__
 	__version__ = _QtWrapper.__qt_version__
 	for k in dir(QtWidgets):
 		setattr(QtGui, k, getattr(QtWidgets, k))
@@ -102,7 +102,6 @@ else:
 	Qt = QtCore.Qt
 	Qg = QtGui
 	Qc = QtCore
-	QT_VERSION = qshot.QT_VERSION
 	QtCore.PYSIDE = qshot.QT_VERSION.startswith('PySide')
 
 	# Todo: Assert version info is correct
@@ -126,23 +125,27 @@ else:
 			           __file_original__)
 	else:
 		PYSIDE = False
-		if QT_VERSION=='PyQt5':
+		if qshot.QT_VERSION=='PyQt5':
 			import PyQt5 as PyQt_or_PySide
 			QtGui.QItemSelectionModel = QtCore.QItemSelectionModel
 		else:
 			import PyQt4 as PyQt_or_PySide
 
 		__file_original__ = PyQt_or_PySide.__file__
-		__version__ = (QT_VERSION,
+		__version__ = (qshot.QT_VERSION,
 			           'QtCore.PYQT_VERSION_STR',
 			           'QtCore.QT_VERSION_STR',
 			           __file_original__)
 	del(PyQt_or_PySide)
 
+QtGui.PYSIDE = qshot.QT_VERSION.startswith('PySide2')
+
 def _import_qtest():
-	if QT_VERSION=='PySide':
+	if qshot.QT_VERSION=='PySide':
 		from PySide.QtTest import QTest
-	elif QT_VERSION=='PyQt5':
+	elif qshot.QT_VERSION=='PySide2':
+		from PySide2.QtTest import QTest
+	elif qshot.QT_VERSION=='PyQt5':
 		from PyQt5.QtTest import QTest
 	else:
 		from PyQt4.QtTest import QTest
@@ -202,7 +205,7 @@ def setPasteBuffer(command, force=False):
 		clipboard.setText(command)
 
 def isdeleted(widget):
-	if QtCore.PYSIDE:
+	if qshot.QT_VERSION.startswith('PySide'):
 		try:
 			import PySide.shiboken as shiboken
 		except ImportError:
@@ -215,7 +218,7 @@ def isdeleted(widget):
 isValid = isdeleted
 
 def loadUi(path, parent):
-	if QtCore.PYSIDE:
+	if qshot.QT_VERSION.startswith('PySide'):
 		from PySide import QtUiTools
 		loader = QtUiTools.QUiLoader()
 		uifile = QtCore.QFile(path)
@@ -241,7 +244,7 @@ def mayaWindow():
 		return None
 	import maya.OpenMayaUI as apiUI
 
-	if QtCore.PYSIDE:
+	if qshot.QT_VERSION.startswith('PySide'):
 		import shiboken
 		ptr = apiUI.MQtUtil.mainWindow()
 		if ptr is not None:
@@ -255,7 +258,7 @@ def mayaWindow():
 # We load thumbnails in a separate thread, which speeds up grid scrolling a lot.
 # But this requires emitting model.dataChanged(), which will crash
 # PyQt5 5.6/5.6.2 with Python 2.7.13/Anaconda 4.3.0 on Windows, so it is disabled
-PIXMAP_THREAD = qshot.QT_VERSION.lower() != 'pyqt5'
+PIXMAP_THREAD = True#qshot.QT_VERSION.lower() != 'pyqt5'
 
 MAYA_THREADING = False
 class NoCrashThread(QtCore.QThread):
