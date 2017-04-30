@@ -48,18 +48,9 @@ class SplitTabWidget(QtGui.QSplitter):
 		self.DICT = self.__dict__#jj
 		self._tabPosition = None
 		self.removeTabWidgets()
+		self._qApp = QtGui.QApplication.instance()
 
-		if QtGui.PYSIDE:
-			Qapp = QtGui.QApplication.instance() # hmmmm
-		else:
-			Qapp = QtGui.qApp
-		try:
-			# qt4/qt5
-			QtCore.QObject.connect(Qapp,
-				                   QtCore.SIGNAL('focusChanged(QWidget *,QWidget *)'),
-				                   self._focus_changed)
-		except:
-			Qapp.focusChanged.connect(lambda *x: self._focus_changed(*x))
+		self._qApp.focusChanged.connect(lambda *x: self._focus_changed(*x))
 
 
 	def removeTabWidgets(self):
@@ -457,7 +448,7 @@ class SplitTabWidget(QtGui.QSplitter):
 				if dhs == self._HS_AFTER_LAST_TAB and stab == stab_w.count()-1:
 					return
 
-			QtGui.qApp.blockSignals(True)
+			self._qApp.blockSignals(True)
 
 			ticon, ttext, ttextcolor, twidg = self._remove_tab(stab_w, stab)
 
@@ -485,7 +476,7 @@ class SplitTabWidget(QtGui.QSplitter):
 			if stab_w is dtab_w and stab_w.count() == 1:
 				return
 
-			QtGui.qApp.blockSignals(True)
+			self._qApp.blockSignals(True)
 
 			# Remove the tab from its current tab widget and create a new one
 			# for it.
@@ -514,7 +505,7 @@ class SplitTabWidget(QtGui.QSplitter):
 		if dsplit_w != self:
 			self.tab_window_changed.emit(twidg)
 
-		QtGui.qApp.blockSignals(False)
+		self._qApp.blockSignals(False)
 
 	def _horizontal_split(self, spl, idx, hs):
 		""" Returns a tuple of the splitter and index where the new tab widget
@@ -616,10 +607,10 @@ class SplitTabWidget(QtGui.QSplitter):
 		else:
 			cloned_rect = None
 
-		# Determine which visible SplitTabWidget, if any, is under the cursor
+		# Determine which visible SplitTabWi)dget, if any, is under the cursor
 		# (compensating for the cloned QTabBar that may be rendered over it).
 		split_widget = None
-		for top_widget in QtGui.qApp.topLevelWidgets():
+		for top_widget in QtGui.QApplication.topLevelWidgets():
 			for split_widget in top_widget.findChildren(SplitTabWidget, None):
 				visible_region = split_widget.visibleRegion()
 				widget_pos = split_widget.mapFromGlobal(global_pos)

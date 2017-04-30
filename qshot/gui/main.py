@@ -348,7 +348,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self._log.debug('')
 		cnf = self.config_global
 
-		font = QtGui.qApp.font();
+		font = QtGui.QApplication.instance().font();
 		size = font.pixelSize()
 		if not x:
 			if getattr(cnf, 'fontSize', None):
