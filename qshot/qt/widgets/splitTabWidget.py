@@ -53,9 +53,14 @@ class SplitTabWidget(QtGui.QSplitter):
 			Qapp = QtGui.QApplication.instance() # hmmmm
 		else:
 			Qapp = QtGui.qApp
-		QtCore.QObject.connect(Qapp,
-				               QtCore.SIGNAL('focusChanged(QWidget *,QWidget *)'),
-				               self._focus_changed)
+		try:
+			# qt4/qt5
+			QtCore.QObject.connect(Qapp,
+				                   QtCore.SIGNAL('focusChanged(QWidget *,QWidget *)'),
+				                   self._focus_changed)
+		except:
+			Qapp.focusChanged.connect(lambda *x: self._focus_changed(*x))
+
 
 	def removeTabWidgets(self):
 		""" Restore the widget to its pristine state. """
@@ -303,8 +308,11 @@ class SplitTabWidget(QtGui.QSplitter):
 			return
 
 		if self._repeat_focus_changes:
-			self.emit(QtCore.SIGNAL('focusChanged(QWidget *,QWidget *)'),
-					  old, new)
+			try:
+				self.emit(QtCore.SIGNAL('focusChanged(QWidget *,QWidget *)'),
+				          old, new)
+			except:
+				print 'qt/qt5 focusChanged #8347837'
 
 		if isinstance(new, _DragableTabBar):
 			ntw = new.parent()
@@ -324,7 +332,11 @@ class SplitTabWidget(QtGui.QSplitter):
 			else:
 				nw = ntw.widget(ntidx)
 
-			self.emit(QtCore.SIGNAL('hasFocus'), nw)
+			try:
+				self.emit(QtCore.SIGNAL('hasFocus'), nw)
+			except:
+				# qt4/qt5
+				pass
 
 	def _tab_widget_of(self, target):
 		""" Return the tab widget and index of the widget that contains the

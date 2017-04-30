@@ -437,8 +437,6 @@ class Application(object):
 		return style
 
 	def exec_(self, exit_on_close=True, dark_scheme=True, plastique=True, splashscreen=None):
-		if MAYA:
-			raise RuntimeError('Cannot call QApplication.exec_() in Maya')
 		qapp = self.qapplication()
 		if not self.window:
 			self.build_gui()
@@ -449,8 +447,9 @@ class Application(object):
 			if splashscreen:
 				splashscreen.hide()
 			self.window.show()
-
-		if exit_on_close:
+		if MAYA:
+			warnings.warn('Cannot call QApplication.exec_() in Maya')
+		elif exit_on_close:
 			sys.exit(qapp.exec_())
 		else:
 			qapp.exec_()
@@ -1178,14 +1177,17 @@ def _init_qt():
 			# Let's just asume this has already been done; it will fail soon enough otherwise
 			pass
 		from PyQt4 import QtCore, QtGui
+		QtWidgets = QtGui
 	elif QT_VERSION=='PyQt5':
-		from PyQt5 import QtCore, QtGui
+		from PyQt5 import QtCore, QtGui, QtWidgets
+	elif QT_VERSION=='PySide2':
+		from PySide2 import QtCore, QtWidgets, QtGui
 	else:
 		from PySide import QtCore, QtGui
-	Qt = QtCore.Qt
+		QtWidgets = QtGui
 
-	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
-	return QtCore, QtGui, Qt, qapp
+	qapp = QtWidgets.QApplication.instance() or QtGui.QApplication([])
+	return QtCore, QtGui, QtWidgets, QtCore.Qt, qapp
 
 
 def show_splashscreen(filename='qshot_3.0.jpg'):
@@ -1195,7 +1197,7 @@ def show_splashscreen(filename='qshot_3.0.jpg'):
 		detailed_version  = _text[1]
 
 	VERSION_COLOR = (44,44,44)
-	QtCore, QtGui, Qt, qapp = _init_qt()
+	QtCore, QtGui, QtWidgets, Qt, qapp = _init_qt()
 	X = {'versionColor': (66,66,66),
 	     'drawLogo': False,
 	     'titleOffsetX': 20,
@@ -1309,7 +1311,7 @@ def show_splashscreen(filename='qshot_3.0.jpg'):
 	return SPLASH
 
 def _show_splashscreen(filename):
-	QtCore, QtGui, Qt, qapp = _init_qt()
+	QtCore, QtGui, QtWidgets, Qt, qapp = _init_qt()
 	SPLASH = None
 	if '\\' in filename	or '/' not in filename:
 		splash_pix_path = filename
@@ -1318,10 +1320,10 @@ def _show_splashscreen(filename):
 	#print os.path.exists(splash_pix_path), splash_pix_path
 
 	splash_pix = QtGui.QPixmap(splash_pix_path)
-	SPLASH = QtGui.QSplashScreen(splash_pix)
+	SPLASH = QtWidgets.QSplashScreen(splash_pix)
 	SPLASH.show()
 
-	QtGui.QApplication.processEvents()
+	QtWidgets.QApplication.processEvents()
 	return SPLASH
 
 _BACKGROUND_IMPORTS = False

@@ -357,14 +357,26 @@ class Ui_Form(object):
 		self.retranslateUi(Form)
 		self.w_rendertype.setCurrentIndex(2)
 		self.w_filter_by_date_what.setCurrentIndex(0)
-		QtCore.QObject.connect(self.w_filter_by_date, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_filter_by_date_what.setEnabled)
-		QtCore.QObject.connect(self.w_filter_by_date, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_filter_by_date_select_period.setEnabled)
-		QtCore.QObject.connect(self.w_filter_by_status, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.widget_2.setEnabled)
-		QtCore.QObject.connect(self.w_filter_by_status, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_status_pending.setEnabled)
-		QtCore.QObject.connect(self.w_filter_by_status, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_status_failed.setEnabled)
-		QtCore.QObject.connect(self.w_filter_by_status, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_status_complete.setEnabled)
-		QtCore.QObject.connect(self.w_filter_by_status, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_status_running.setEnabled)
-		QtCore.QObject.connect(self.w_filter_by_date, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_from_date.setEnabled)
+		
+		try:
+			QtCore.QObject.connect(self.w_filter_by_date, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_filter_by_date_what.setEnabled)
+			QtCore.QObject.connect(self.w_filter_by_date, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_filter_by_date_select_period.setEnabled)
+			QtCore.QObject.connect(self.w_filter_by_status, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.widget_2.setEnabled)
+			QtCore.QObject.connect(self.w_filter_by_status, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_status_pending.setEnabled)
+			QtCore.QObject.connect(self.w_filter_by_status, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_status_failed.setEnabled)
+			QtCore.QObject.connect(self.w_filter_by_status, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_status_complete.setEnabled)
+			QtCore.QObject.connect(self.w_filter_by_status, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_status_running.setEnabled)
+			QtCore.QObject.connect(self.w_filter_by_date, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_from_date.setEnabled)
+		
+		except:
+			self.w_filter_by_date.clicked.connect(self.w_filter_by_date_what.setEnabled)
+			self.w_filter_by_date.clicked.connect(self.w_filter_by_date_select_period.setEnabled)
+			self.w_filter_by_status.clicked.connect(self.widget_2.setEnabled)
+			self.w_filter_by_status.clicked.connect(self.w_status_pending.setEnabled)
+			self.w_filter_by_status.clicked.connect(self.w_status_failed.setEnabled)
+			self.w_filter_by_status.clicked.connect(self.w_status_complete.setEnabled)
+			self.w_filter_by_status.clicked.connect(self.w_status_running.setEnabled)
+			self.w_filter_by_date.clicked.connect(self.w_from_date.setEnabled)
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):

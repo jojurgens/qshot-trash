@@ -54,7 +54,8 @@ import qshot
 import sys, os
 import __main__
 
-
+#
+#
 if sys.version.startswith('2.6') and qshot.QT_VERSION=='PySide':
 	raise NotImplementedError('PySide cannot be used with Python 2.6')
 
@@ -83,48 +84,60 @@ if qshot.QT_VERSION.lower() == 'pyqt4':
 		# Let's just asume this has already been done; it will fail soon enough otherwise
 		pass
 
-import QtGui
-import QtCore
-
-Qt = QtCore.Qt
-Qg = QtGui
-Qc = QtCore
-QT_VERSION = QtGui.QT_VERSION
 PYSIDE_QSETTINGS = True
 
-# Todo: Assert version info is correct
-"""
-from PyQt4.QtCore import QT_VERSION_STR
-from PyQt4.pyqtconfig import Configuration
-
-print("Qt version:", QT_VERSION_STR)
-cfg = Configuration()
-print("SIP version:", cfg.sip_version_str)
-print("PyQt version:", cfg.pyqt_version_str)
-"""
-
-if QtCore.PYSIDE:
-	PYSIDE = True
-	import PySide as PyQt_or_PySide
-	__file_original__ = PyQt_or_PySide.__file__
-	__version__ = ('PySide',
-	               PyQt_or_PySide.__version__,
-	               PyQt_or_PySide.QtCore.__version__,
-	               __file_original__)
+if qshot.QT_VERSION == 'PySide2':
+	import _QtWrapper
+	from _QtWrapper import QtGui, QtWidgets, QtCore
+	Qt = QtCore.Qt
+	QT_VERSION = _QtWrapper.__qt_version__
+	__version__ = _QtWrapper.__qt_version__
+	for k in dir(QtWidgets):
+		setattr(QtGui, k, getattr(QtWidgets, k))
+	#Qt.__binding_version__ = Qt._QtCore.PYQT_VERSION_STR
 else:
-	PYSIDE = False
-	if QT_VERSION=='PyQt5':
-		import PyQt5 as PyQt_or_PySide
-		QtGui.QItemSelectionModel = QtCore.QItemSelectionModel
-	else:
-		import PyQt4 as PyQt_or_PySide
+	import QtGui
+	import QtCore
 
-	__file_original__ = PyQt_or_PySide.__file__
-	__version__ = (QT_VERSION,
-	               QtCore.PYQT_VERSION_STR,
-	               QtCore.QT_VERSION_STR,
-	               __file_original__)
-del(PyQt_or_PySide)
+	Qt = QtCore.Qt
+	Qg = QtGui
+	Qc = QtCore
+	QT_VERSION = qshot.QT_VERSION
+	QtCore.PYSIDE = qshot.QT_VERSION.startswith('PySide')
+
+	# Todo: Assert version info is correct
+	"""
+	from PyQt4.QtCore import QT_VERSION_STR
+	from PyQt4.pyqtconfig import Configuration
+
+	print("Qt version:", QT_VERSION_STR)
+	cfg = Configuration()
+	print("SIP version:", cfg.sip_version_str)
+	print("PyQt version:", cfg.pyqt_version_str)
+	"""
+
+	if QtCore.PYSIDE:
+		PYSIDE = True
+		import PySide as PyQt_or_PySide
+		__file_original__ = PyQt_or_PySide.__file__
+		__version__ = ('PySide',
+			           PyQt_or_PySide.__version__,
+			           PyQt_or_PySide.QtCore.__version__,
+			           __file_original__)
+	else:
+		PYSIDE = False
+		if QT_VERSION=='PyQt5':
+			import PyQt5 as PyQt_or_PySide
+			QtGui.QItemSelectionModel = QtCore.QItemSelectionModel
+		else:
+			import PyQt4 as PyQt_or_PySide
+
+		__file_original__ = PyQt_or_PySide.__file__
+		__version__ = (QT_VERSION,
+			           'QtCore.PYQT_VERSION_STR',
+			           'QtCore.QT_VERSION_STR',
+			           __file_original__)
+	del(PyQt_or_PySide)
 
 def _import_qtest():
 	if QT_VERSION=='PySide':

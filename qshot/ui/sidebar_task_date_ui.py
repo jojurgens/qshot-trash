@@ -91,12 +91,21 @@ class Ui_Form(object):
 		self.verticalLayout_2.addLayout(self.horizontalLayout_5)
 
 		self.retranslateUi(Form)
-		QtCore.QObject.connect(self.enable_filters, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.calendarWidget.setEnabled)
-		QtCore.QObject.connect(self.enable_filters, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.comboBox.setEnabled)
-		QtCore.QObject.connect(self.enable_filters, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.ip.setEnabled)
-		QtCore.QObject.connect(self.enable_filters, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.end.setEnabled)
-		QtCore.QObject.connect(self.enable_filters, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.selectToday.setEnabled)
-		QtCore.QObject.connect(self.enable_filters, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.start.setEnabled)
+		try:
+			QtCore.QObject.connect(self.enable_filters, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.calendarWidget.setEnabled)
+			QtCore.QObject.connect(self.enable_filters, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.comboBox.setEnabled)
+			QtCore.QObject.connect(self.enable_filters, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.ip.setEnabled)
+			QtCore.QObject.connect(self.enable_filters, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.end.setEnabled)
+			QtCore.QObject.connect(self.enable_filters, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.selectToday.setEnabled)
+			QtCore.QObject.connect(self.enable_filters, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.start.setEnabled)
+		except:
+			self.enable_filters.clicked.connect(self.calendarWidget.setEnabled)
+			self.enable_filters.clicked.connect(self.comboBox.setEnabled)
+			self.enable_filters.clicked.connect(self.ip.setEnabled)
+			self.enable_filters.clicked.connect(self.end.setEnabled)
+			self.enable_filters.clicked.connect(self.selectToday.setEnabled)
+			self.enable_filters.clicked.connect(self.start.setEnabled)
+
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):
