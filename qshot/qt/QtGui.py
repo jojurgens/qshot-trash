@@ -71,7 +71,7 @@ if _qshot.QT_VERSION in ('PySide2', 'PyQt5'):
 	QHBoxLayout.setMargin = _setMargin
 	QWidget.topLevelWidget =  topLevelWidget
 
-if _qshot.QT_VERSION =='PyQt5':
+if _qshot.QT_VERSION in ('PyQt5','PySide2'):
 	def deprecatedMethod(name, *x):
 		print 'PyQt5 deprecated method: '+name
 	QHeaderView.setMovable = lambda *x: deprecatedMethod('QHeaderView.setMovable', *x)

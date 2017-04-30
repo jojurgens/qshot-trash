@@ -1,6 +1,5 @@
 import os, sys
 from qshot.qt import QtCore, QtGui, Qt
-from qshot.qt.launch import launch
 import qshot.qt.qthelpers as qth
 
 class MainWindow(QtGui.QMainWindow):
@@ -74,6 +73,7 @@ class MainWindow(QtGui.QMainWindow):
 
 	@classmethod
 	def launch(self, *args, **kwargs):
+		from qshot.qt.launch import launch
 		return launch(self, *args, **kwargs)
 
 	def show(self):

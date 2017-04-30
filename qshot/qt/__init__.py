@@ -45,7 +45,7 @@ import sys, os
 import __main__
 
 #
-#
+# C:\Program Files\Autodesk\Maya2017\bin\mayapy.exe
 if sys.version.startswith('2.6') and qshot.QT_VERSION=='PySide':
 	raise NotImplementedError('PySide cannot be used with Python 2.6')
 
@@ -196,11 +196,10 @@ def setPasteBuffer(command, force=False):
 
 def isdeleted(widget):
 	if qshot.QT_VERSION.startswith('PySide'):
-		try:
-			import PySide.shiboken as shiboken
-		except ImportError:
-			# Probably running inside Maya
+		if qshot.QT_VERSION =='PySide':
 			import shiboken
+		else:
+			import shiboken2 as shiboken
 		return shiboken.isValid(widget)
 	else:
 		import sip
@@ -238,7 +237,10 @@ def mayaWindow():
 	import maya.OpenMayaUI as apiUI
 
 	if qshot.QT_VERSION.startswith('PySide'):
-		import shiboken
+		if qshot.QT_VERSION=='PySide':
+			import shiboken
+		else:
+			import shiboken2 as shiboken
 		ptr = apiUI.MQtUtil.mainWindow()
 		if ptr is not None:
 			return shiboken.wrapInstance(long(ptr), QtGui.QMainWindow)
@@ -251,7 +253,7 @@ def mayaWindow():
 # We load thumbnails in a separate thread, which speeds up grid scrolling a lot.
 # But this requires emitting model.dataChanged(), which will crash
 # PyQt5 5.6/5.6.2 with Python 2.7.13/Anaconda 4.3.0 on Windows, so it is disabled
-PIXMAP_THREAD = True#qshot.QT_VERSION.lower() != 'pyqt5'
+PIXMAP_THREAD = qshot.QT_VERSION.lower() != 'pyqt5'
 
 MAYA_THREADING = False
 class NoCrashThread(QtCore.QThread):

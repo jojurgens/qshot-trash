@@ -254,6 +254,13 @@ class Refresher(object):
         """
 
         for new_class in updated_classes:
+            try:
+                self.diddle_daddle(all_classes, new_class)
+                print '    refreshed',new_class
+            except Exception as err:
+                print 'ERROR', repr(err)
+
+    def diddle_daddle(self, all_classes, new_class):
             # are their any classes with the same name and module?
             matched_classes = [klass for klass in all_classes if
                                     klass.__name__ == new_class.__name__

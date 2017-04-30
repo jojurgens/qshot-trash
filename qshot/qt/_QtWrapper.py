@@ -685,6 +685,16 @@ def _pyside2():
         Qt.QtCore.QItemSelectionRange = Qt._QtCore.QItemSelectionRange
         Qt.QtCore.QItemSelectionModel = Qt._QtCore.QItemSelectionModel
 
+		# qshot
+        Qt.QtCore.pyqtSignal = Qt._QtCore.Signal
+        Qt.QtGui.QAbstractProxyModel = Qt._QtCore.QAbstractProxyModel
+        Qt.QtGui.QSortFilterProxyModel = Qt._QtCore.QSortFilterProxyModel
+        #Qt.QtGui.QStringListModel = Qt._QtCore.QStringListModel
+        Qt.QtGui.QItemSelection = Qt._QtCore.QItemSelection
+        Qt.QtGui.QItemSelectionModel = Qt._QtCore.QItemSelectionModel
+        Qt.QtGui.QItemSelectionRange = Qt._QtCore.QItemSelectionRange
+
+        Qt.QtCore.qRound = round
 
 def _pyside():
     """Initialise PySide"""
@@ -777,21 +787,6 @@ def _pyqt5():
         Qt.QtCore.qRound = round
 
 
-
-		## TANK:
-		## These classes have been moved from QtGui in Qt4 to QtCore in Qt5 and we're
-		## moving them back from QtCore to QtGui to preserve backward compability with
-		## PySide 1.
-		#for cls in  = (
-		#	"QAbstractProxyModel",
-		#	"QItemSelection",
-		#	"QItemSelectionModel",
-		#	"QItemSelectionRange",
-		#	"QSortFilterProxyModel",
-		#	"QStringListModel"
-		#)
-
-
 def _pyqt4():
     """Initialise PyQt4"""
 
@@ -869,13 +864,6 @@ def _pyqt4():
                 n)
         )
 
-	Qt.QtCore.pyqtSignal = Qt._QtCore.pyqtSignal
-	Qt.QtCore.qRound = round
-##	Qt
-	#pyqtSlot   = Slot
-	#QString    = unicode
-	#pyqtProperty = Property
-	PYSIDE  = False
 
 
 def _none():

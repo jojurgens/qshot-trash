@@ -918,7 +918,8 @@ class HelpPage(QtGui.QWidget):
 
 		layout = QtGui.QVBoxLayout(self)
 		self.webview = QtWebKit.QWebView(self)
-		self.webview.settings().setAttribute(QtWebKit.QWebSettings.PluginsEnabled, True);
+		if not qshot._PYSIDE2:
+			self.webview.settings().setAttribute(QtWebKit.QWebSettings.PluginsEnabled, True);
 		layout.addWidget(self.webview)
 		self.load()
 
