@@ -182,7 +182,7 @@ def nicestDateSetterEver(cell):
 	return cell.value_display
 
 
-def NEW_DATE_FORMATTER_2016(date, date_format='%b %d', today=None):
+def NEW_DATE_FORMATTER_2016(date, date_format='%b %d', today=None, RENDERPAGE_REFACTOR=False):
 	"""This is gonna be the one and only, man!"""
 	if not date:
 		return ''
@@ -215,54 +215,59 @@ def NEW_DATE_FORMATTER_2016(date, date_format='%b %d', today=None):
 
 	time_ago = ''
 	if ddate == today:
+		if RENDERPAGE_REFACTOR:
+			return 'Today, %s' % date.strftime('%H:%M')
 		datestring = datetimestr
 		time_ago = 'Today'
+
 	elif ddate == today - dt.timedelta(1):
+		if RENDERPAGE_REFACTOR:
+			return 'Yesterday, %s' % date.strftime('%H:%M')
 		datestring = datetimestr
 		time_ago = 'Yesterday'
+
 	elif ddate == date.today() + dt.timedelta(1):
 		time_ago = 'Tomorrow'
 	elif timedate.is_this_week(date, today):
-		time_ago = date.strftime('%A')
+		if RENDERPAGE_REFACTOR:
+			return 'Yesterday, %s' % date.strftime('%A')
+		time_ago = date.strftime('%a')
+
 	elif timedate.is_last_week(date, today):
-		time_ago = date.strftime('%A') + ' last week'
+		if RENDERPAGE_REFACTOR:
+			return date.strftime('%b %d (%a last week)')
+		time_ago = date.strftime('%a') + ' last week'
+
 	elif timedate.is_next_week(date, today):
-		time_ago = date.strftime('%A') + ' next week'
+		time_ago = date.strftime('%a') + ' next week'
 	else:
+		if RENDERPAGE_REFACTOR:
+			if date.year == 2016:
+				return date.strftime('%b %d, %Y')
+			else:
+				return date.strftime('%b %d')
 		time_ago = timedate.time_ago(date, h=False)
 		time_ago
 	return '%s\n%s' % (datestring, time_ago)
 
 
 if __name__=='__main__':
-	today = dt.date(2016, 9, 22)
+	today = dt.date(2016, 10, 19)
 	for goodtime in (
 	    #dt.datetime(2016, 9, 22,  14, 8, 30),
 	    dt.date(2016, 10, 21),
-	    dt.datetime(2016, 10, 21,  14, 8, 30),
-	    dt.datetime(2016, 10, 20,  14, 8, 30),
-	    dt.datetime(2016, 10, 19,  14, 8, 30),
-	    dt.datetime(2016, 10, 18,  14, 8, 30),
-	    dt.datetime(2016, 10, 12,  14, 8, 30),
-	    dt.datetime(2016, 10, 11,  14, 8, 30),
-	    dt.datetime(2016, 10,  8,  14, 8, 30),
-	    dt.datetime(2016, 10,  2,  14, 7, 30),
-	    dt.datetime(2016, 10,  1,  14, 7, 30),
-	    dt.datetime(2016,  9, 25,  14, 7, 30),
-	    dt.datetime(2016,  9, 18,  14, 7, 30),
-	    dt.datetime(2016,  9, 11,  14, 7, 30),
-	    dt.datetime(2016,  9,  4,  14, 7, 30),
-	    dt.datetime(2016,  8, 28,  14, 7, 30),
-	    dt.datetime(2016,  8, 25,  14, 7, 30),
-	    dt.datetime(2016,  8, 24,  14, 7, 30),
-	    dt.datetime(2016,  8, 23,  14, 7, 30),
-	    dt.datetime(2016,  8, 22,  14, 7, 30),
-	    dt.datetime(2016,  8, 21,  14, 7, 30),
-	    dt.datetime(2016,  8, 14,  14, 7, 30),
-	    dt.datetime(2014,  5,  5,  14, 8, 30),
-	    dt.datetime(2013,  7, 14,  14, 7, 30),
+	    dt.datetime(2017, 4, 27,  14, 7, 30),
+	    dt.datetime(2017, 4, 28,  14, 7, 30),
+	    dt.datetime(2017, 4, 25,  14, 7, 30),
+	    dt.datetime(2017, 4, 24,  14, 7, 30),
+	    dt.datetime(2017, 4, 23,  14, 7, 30),
+	    dt.datetime(2017, 4, 22,  14, 7, 30),
+	    dt.datetime(2017, 4, 21,  14, 7, 30),
+	    dt.datetime(2017, 4, 14,  14, 7, 30),
+	    dt.datetime(2017, 4,  5,  14, 8, 30),
+	    dt.datetime(2017, 4, 14,  14, 7, 30),
 	    ):
-		print NEW_DATE_FORMATTER_2016(goodtime, today).replace('\n', ' - ')
+		print NEW_DATE_FORMATTER_2016(goodtime, today=today).replace('\n', ' - ')
 
 ##count_weeks = {}
 ##for i in range(10):

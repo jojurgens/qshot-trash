@@ -18,6 +18,8 @@ except:
 	import qb
 
 QB_TIME_EPOCH_OFFSET = qb.QB_TIME_EPOCH_OFFSET # 946702800
+from qb.query import (MYSQL_DATE_FMT, QB_EPOCH, qb_jobStatus_id, qb_jobStatus_str, 
+                      qb_hostState_id, qb_hostState_str, qb_tallyOrder_id, qb_tallyOrder_str)
 import MySQLdb
 import MySQLdb.cursors
 import database_config

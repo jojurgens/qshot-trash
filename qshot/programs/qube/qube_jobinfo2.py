@@ -124,22 +124,23 @@ def calculate_durations(job):
 	}
 
 	if job[tally_key]['complete'] > 0:
-		for x in job['agenda']:
-			if x['status'] != 'complete':
-				#print x['name'], dt.timedelta(seconds = x['timecumulative'])
-				##if (x['timecomplete'] - x['timestart']) !=  x['timecumulative']:
+		for wrk in job['agenda']:
+			if wrk['status'] == 'complete':
+				#print wrk['name'], dt.timedelta(seconds = wrk['timecumulative'])
+				##if (wrk['timecomplete'] - wrk['timestart']) !=  wrk['timecumulative']:
 				##	raise Exception('cockative')
-				agenda_data['cumulative'] += x['timecumulative']
-				x['timecumulative_min'] = x['timecumulative'] / 60
+				agenda_data['cumulative'] += wrk['timecumulative']
+				# WHAT THE FUCK IS UP W TIMECUM - 167154
+				wrk['timecumulative_min'] = wrk['timecumulative'] / 60
 				##elapsedSeconds_avg += elapsedSeconds
 				##print '{name}: {host} {mins}'\
-				##      .format(name=x['name'], host=x['host'].rjust(15),
-				##              mins = int(x['timecumulative_min']))
+				##      .format(name=wrk['name'], host=wrk['host'].rjust(15),
+				##              mins = int(wrk['timecumulative_min']))
 
-				agenda_data['workers_cumulative'].setdefault(x['host'], [0, 0])
-				#agenda_data['worker_average'].setdefault(x['host'], [0, 0])
-				agenda_data['workers_cumulative'][x['host']][0] += x['timecumulative']
-				agenda_data['workers_cumulative'][x['host']][1] += 1
+				agenda_data['workers_cumulative'].setdefault(wrk['host'], [0, 0])
+				#agenda_data['worker_average'].setdefault(wrk['host'], [0, 0])
+				agenda_data['workers_cumulative'][wrk['host']][0] += wrk['timecumulative']
+				agenda_data['workers_cumulative'][wrk['host']][1] += 1
 			else:
 				continue
 

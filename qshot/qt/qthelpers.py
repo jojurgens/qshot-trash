@@ -253,7 +253,7 @@ def setValue(widget, value, blockSignals=False, useSetValueMethod=False):#, setG
 	elif isinstance(widget, QtGui.QComboBox):
 		setComboValue(widget, value, blockSignals)
 
-	elif isinstance(widget, (QtGui.QCheckBox, QtGui.QRadioButton)):
+	elif isinstance(widget, (QtGui.QCheckBox, QtGui.QRadioButton, QtGui.QPushButton)):
 		if value is None:
 			value = False
 		widget.setChecked(value)

@@ -63,6 +63,9 @@ def purge_version(action, version):
 	path_root = version.path_root or version.project.path_root
 	source = '%s/%s' % (path_root, version.path_base)
 	source = source.replace('/','\\')
+	# fucking hack
+	if source.startswith(r'N:\elias\N:\elias'):
+		source = source.replace(r'N:\elias\N:\elias', r'N:\elias').replace('\\','/')
 	if action == 'move':
 		# Such shitty code
 		dest = source.replace('N:/', '\\\\qbackup02\\F\\moved\\N\\')\
@@ -90,7 +93,7 @@ def purge_version(action, version):
 	destdir = Path(dest).parent
 
 	if version.status in ('purged','missing') and action != 'move':
-		# bug: What if this is set incoorectly and shit has NOT been moved
+		# bug: What if this is set incorrectly and shit has NOT been moved
 		print 'IGNORE: %s has status %s' % (version, version.status)
 		return
 

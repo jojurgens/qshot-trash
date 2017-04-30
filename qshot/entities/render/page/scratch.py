@@ -6,20 +6,45 @@ import qshot.sql.helpers as sqh
 import qshot.programs.qube.qube_db as qdb
 from decimal import Decimal
 
-def load(self, entities):
+def load(self, entities, filters=None):
+	filters = filters or {}
+	if filters.get('limit_shots'):
+		entities = entities[:filters['limit_shots']]
+
 	pfx_jobfacts = get_job_facts(entities)
 	pfx_jobfacts = dict((x['id'],x) for x in pfx_jobfacts)
 	#_execute_query(querystr, 'pfx_dw')
 	#/*`cpu_seconds`>0*/
 
-	jobname_clause2 = (" name LIKE '{0}%{1}%arno%'"
-		               " OR name LIKE '%{0}%houdini%{1}%'"
-		               " OR name LIKE '%{0}%{1}%nuke%'").format(entities[0]['projectname'],
-		                                                        entities[0]['code'])
+	jobname_clauses = []
+	for ent in entities:
+		if filters.get('arnold_only'):
+			jobname_clauses.append((" (name LIKE '{0}%{1}%arnold%'"
+				                    "  OR name LIKE '%{0}%redshift%{1}%')")\
+				                   .format(ent['projectname'], ent['code']))
+		else:
+			jobname_clauses.append((" (name LIKE '{0}%{1}%arno%'"
+				                    "  OR name LIKE '%{0}%redshift%{1}%'"
+				                    "  OR name LIKE '%{0}%houdini%{1}%'"
+				                    "  OR name LIKE '%{0}%{1}%nuke%')")\
+				                   .format(ent['projectname'], ent['code']))
+	jobname_clauses = ' OR '.join(jobname_clauses)
 
-	jobquery = ('SELECT * FROM renderjob WHERE %s ORDER BY id ASC') % jobname_clause2
+	if filters.get('last_7_days'):
+		weekago = (dt.datetime.now() - dt.timedelta(days=7)).strftime('%Y-%m-%d')
+		weekago = (" AND (timesubmit>'{0}' OR timestart>'{0}' OR timecomplete>'{0}')"\
+		           .format(weekago+' 00:00:00'))
+		jobname_clauses = '(%s)' % jobname_clauses
+	else:
+		weekago = ''
+
+	jobquery = ('SELECT * FROM renderjob WHERE %s %s ORDER BY id ASC' \
+	            % (jobname_clauses, weekago))
 	#            ' FROM job WHERE id IN (%s)') % ','.join(map(str, [x['id'] for x in data]))
 	jobs = sqh.execute(jobquery)
+
+	pfx_jobfacts = get_job_facts(jobs)
+	pfx_jobfacts = dict((x['id'],x) for x in pfx_jobfacts)
 	#qube_jobs = dict((x['id'],x) for x in qube_jobs)
 
 ##	from qshot import Path
@@ -91,11 +116,11 @@ def load(self, entities):
 
 
 
-def get_job_facts(entities):
-	jobname_clause = (" job_name LIKE '{0}%{1}%arno%'"
-		              " OR job_name LIKE '%{0}%houdini%{1}%'").format(entities[0]['projectname'],
-		                                                              entities[0]['code'])
-
+def get_job_facts(jobs):
+	#jobname_clause = (" job_name LIKE '{0}%{1}%arno%'"
+	#	              " OR job_name LIKE '%{0}%houdini%{1}%'").format(entities[0]['projectname'],
+	#	                                                              entities[0]['code'])
+    #
 	querystr = """
 	SELECT
 	    WEEK(DATE_FORMAT(FROM_UNIXTIME(`job_timecomplete`),'%Y-%m-%d'), 1) AS 'week',
@@ -107,10 +132,11 @@ def get_job_facts(entities):
 	    `worktime_avg`/60 AS 'work_avg',
 	    DATE_FORMAT(FROM_UNIXTIME(`job_timecomplete`),'%Y-%m-%d') AS 'completed'
 	FROM job_fact
-	WHERE {0}""".format(jobname_clause)
+	WHERE job_id IN ({0})""".format(','.join(map(str, [x['id'] for x in jobs])))
+
 	pfx_jobfacts = qdb.execute_query(querystr, 'pfx_dw')
 	for job in pfx_jobfacts:
 		for k in ('work_avg','cpu_hours','cpu_avg'):
-			if int(job[k])==0:
+			if job[k] is not None and int(job[k])==0:
 				job[k] =  None
 	return pfx_jobfacts

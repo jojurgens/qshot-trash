@@ -152,6 +152,24 @@ p, li { white-space: pre-wrap; }
        </item>
        <item>
         <property name="text">
+         <string>pend</string>
+        </property>
+        <property name="icon">
+         <iconset>
+          <normaloff>../../icons/applications/qube_grey.png</normaloff>../../icons/applications/qube_grey.png</iconset>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>run</string>
+        </property>
+        <property name="icon">
+         <iconset>
+          <normaloff>../../icons/applications/qube.png</normaloff>../../icons/applications/qube.png</iconset>
+        </property>
+       </item>
+       <item>
+        <property name="text">
          <string>ip</string>
         </property>
         <property name="icon">
