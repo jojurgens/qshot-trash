@@ -52,6 +52,9 @@ if _socket.gethostbyname(HOSTNAME).split('.')[1] == '2':
 elif HOSTNAME=='desktop-jbst71s' \
      or _socket.gethostbyname(HOSTNAME).split('.')[1] == '10':
 	LOCATION = 'animando'
+elif HOSTNAME=='knut':
+	LOCATION = 'home'
+	# jo@home
 else:
 	LOCATION = 'oslo'
 
@@ -331,7 +334,7 @@ def get_environment(sys_path=True):
 	            'pysideqt_version': None,
 	            'qt_version': None,
 	            'pyqt_path': None})
-		
+
 
 ##	if EVENTLOG_SESSION:
 ##		data['eventlog_connection_id'] = EVENTLOG_SESSION._CONNECTION_ID
