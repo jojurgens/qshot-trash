@@ -136,7 +136,7 @@ class MapColumnsWidget(QtGui.QWidget):
         return rows
 
 
-    @QtCore.pyqtSlot()
+    @QtCore.Slot()
     def on_pushButtonWrite_clicked(self):
         rows = self.getData(self.fileName+'2.csv')
         from qshot import Path
@@ -145,7 +145,7 @@ class MapColumnsWidget(QtGui.QWidget):
         reload(api_asset)
         api_asset.batch_create(1155, rows)
 
-    @QtCore.pyqtSlot()
+    @QtCore.Slot()
     def on_pushButtonLoad_clicked(self):
         self.loadCsv(self.fileName)
 

@@ -499,63 +499,63 @@ class ImageViewer(QtGui.QFrame):
 
 	# ------------------------------------------------------------------
 
-	@QtCore.pyqtSlot()
+	@QtCore.Slot()
 	def scrollToTop(self):
 		"""Scroll to top of image."""
 		self._view.scrollToTop()
 
-	@QtCore.pyqtSlot()
+	@QtCore.Slot()
 	def scrollToBottom(self):
 		"""Scroll to bottom of image."""
 		self._view.scrollToBottom()
 
-	@QtCore.pyqtSlot()
+	@QtCore.Slot()
 	def scrollToBegin(self):
 		"""Scroll to left side of image."""
 		self._view.scrollToBegin()
 
-	@QtCore.pyqtSlot()
+	@QtCore.Slot()
 	def scrollToEnd(self):
 		"""Scroll to right side of image."""
 		self._view.scrollToEnd()
 
-	@QtCore.pyqtSlot()
+	@QtCore.Slot()
 	def centerView(self):
 		"""Center image in view."""
 		self._view.centerView()
 
-	@QtCore.pyqtSlot(bool)
+	@QtCore.Slot(bool)
 	def enableScrollBars(self, enable):
 		"""Set visiblility of the view's scrollbars.
 
 		:param bool enable: True to enable the scrollbars """
 		self._view.enableScrollBars(enable)
 
-	@QtCore.pyqtSlot(bool)
+	@QtCore.Slot(bool)
 	def enableHandDrag(self, enable):
 		"""Set whether dragging the view with the hand cursor is allowed.
 
 		:param bool enable: True to enable hand dragging """
 		self._view.enableHandDrag(enable)
 
-	@QtCore.pyqtSlot()
+	@QtCore.Slot()
 	def zoomIn(self):
 		"""Zoom in on image."""
 		self.scaleImage(self._zoomFactorDelta)
 
-	@QtCore.pyqtSlot()
+	@QtCore.Slot()
 	def zoomOut(self):
 		"""Zoom out on image."""
 		self.scaleImage(1 / self._zoomFactorDelta)
 
-	@QtCore.pyqtSlot()
+	@QtCore.Slot()
 	def actualSize(self):
 		"""Change zoom to show image at actual size.
 
 		(image pixel is equal to screen pixel)"""
 		self.scaleImage(1.0, combine=False, anchorToMouse=False)
 
-	@QtCore.pyqtSlot()
+	@QtCore.Slot()
 	def fitToWindow(self, force=False):
 		"""Fit image within view."""
 		if (self.SCALED and not force) or not self._pixmapItem.pixmap():
@@ -570,7 +570,7 @@ class ImageViewer(QtGui.QFrame):
 		super(ImageViewer, self).resizeEvent(event)
 		self.fitToWindow()
 
-	@QtCore.pyqtSlot()
+	@QtCore.Slot()
 	def fitWidth(self):
 		"""Fit image width to view width."""
 		if not self._pixmapItem.pixmap():
@@ -581,7 +581,7 @@ class ImageViewer(QtGui.QFrame):
 		factor = viewRect.width() / self._pixmapItem.pixmap().width()
 		self.scaleImage(factor, combine=False)
 
-	@QtCore.pyqtSlot()
+	@QtCore.Slot()
 	def fitHeight(self):
 		"""Fit image height to view height."""
 		if not self._pixmapItem.pixmap():
@@ -926,7 +926,7 @@ class MainWindow(QtGui.QWidget):
 			self._imageViewer.pixmap = QtGui.QPixmap(imgPath)
 			self.setWindowTitle(os.path.basename(imgPath))
 
-	@QtCore.pyqtSlot(list)
+	@QtCore.Slot(list)
 	def sceneChanged(self, rects):
 		"""Triggered when the underlying graphics scene has changed.
 
@@ -938,7 +938,7 @@ class MainWindow(QtGui.QWidget):
 		#       r.width(), r.height()))
 		self.eventCounter += 1
 
-	@QtCore.pyqtSlot()
+	@QtCore.Slot()
 	def transformChanged(self):
 		"""Triggered when the underlying view has been scaled, translated,
 		or rotated.
@@ -948,7 +948,7 @@ class MainWindow(QtGui.QWidget):
 		self._imageViewer.dumpTransform()
 		self.eventCounter += 1
 
-	@QtCore.pyqtSlot()
+	@QtCore.Slot()
 	def scrollChanged(self):
 		"""Triggered when the views scrollbars have changed."""
 		hbar = self._imageViewer._horizontalScrollBar

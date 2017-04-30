@@ -127,7 +127,7 @@ class AdressBar(QtGui.QToolBar):
 		self.addAction(self.next_action)
 		self.next_action.setEnabled(False)
 
-		set_next_enabled = QtCore.pyqtSlot(bool)
+		set_next_enabled = QtCore.Slot(bool)
 
 		self.connect(self.treewidget, QtCore.SIGNAL("set_next_enabled(bool)"),
 				     self.next_action.setEnabled)
@@ -568,7 +568,7 @@ class ToolBar(QtGui.QToolBar):
 		self.addAction(self.next_action)
 		self.next_action.setEnabled(False)
 
-		set_next_enabled = QtCore.pyqtSlot(bool)
+		set_next_enabled = QtCore.Slot(bool)
 		self.treewidget.set_next_enabled.connect(self.next_action.setEnabled)
 ##		self.connect(self.treewidget, QtCore.SI GNAL("set_next_enabled(bool)"),
 ##				     self.next_action.setEnabled)
