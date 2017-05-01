@@ -163,7 +163,7 @@ class TaskFilterBox(QtGui.QFrame):
 		self.mainLayout.addLayout(lay)
 		debug_printing = QtGui.QCheckBox('Debug printing')
 		debug_printing.clicked[bool].connect(
-	        lambda x: setattr(self,'_debug_printing',state))
+	        lambda state: setattr(self,'_debug_printing',state))
 		lay.addWidget(debug_printing)
 
 		self._reloadButton = qtw.PushButton(self, 'Reload',
@@ -171,7 +171,8 @@ class TaskFilterBox(QtGui.QFrame):
 	                                        parentLayout=lay)
 
 	def loadTaskBox(self, taskSidebarGuiValues, blockSignals=False):
-		"""If any rows are currently selected, make sure that they're still shown
+		"""
+		If any rows are currently selected, make sure that they're still shown
 		after applying filters, even if no matches"""
 		self._debug('')
 		current_selection = self.getBoxSelected()
@@ -297,7 +298,7 @@ class TaskFilterBox(QtGui.QFrame):
 
 	_minimumHeight = 30
 	_maximumHeight = 250
-	def set_height(self):
+	def _setHeightFromContent(self):
 		self._debug3('')
 		row_height = 22
 		box_chrome = 25

@@ -72,17 +72,10 @@ class SideBar(sidebar.SideBar):
 			boxes.sm_shoot = ('sm_shoot', 'Shoot')
 			boxes.sm_vfx = ('sm_vfx', 'Vfx')
 
-			# solan offline search box - search for crop, lut, anim2, takecount,
-			# exposures no longer works, but keep it here so we dont forget about it -
-			# might need it again #if self.config_page['projectname'] == 'solan2': #
-			##boxes.sm_offline = ('sm_offline', 'Solan Offline')
-
 		elif self.config_page['projectname']=='odd':
 			scratch.odd_boxes(self, boxes) # easier merge to 3.0
 		elif self.config_page['projectname']=='elias':
 			scratch.elias_boxes(self, boxes) # easier merge to 3.0
-		elif self.config_page['projectname']=='knutsen':
-			boxes.knutsen_box = ('knutsen_box', 'Knutsen')
 		elif self.config_page['projectname']=='knerten4':
 			scratch.knerten_boxes(self, boxes) # easier merge to 3.0
 
@@ -126,8 +119,6 @@ class SideBar(sidebar.SideBar):
 		if code == 'seqlist':
 			import qshot.gui.pages.sidebar_seqlist as sb
 			box = sb.Box_SeqList(self, 'seqlist', self.config_page)
-		elif code == 'knutsen_box':
-			box = _Box_Knutsen(self, 'knutsen_box', self.config_page)
 		elif code == 'sm_offline': # merge june
 			box = _Box_SolanOffline(self, 'sm_offline', self.config_page)
 		elif code == 'sm_misc':
@@ -196,35 +187,14 @@ class SideBar(sidebar.SideBar):
 
 	def getSidebarFilters(self, caller):
 		# This is exact same as super class method. Just added it here for easier debugging
-		print('CRASH getSidebarFilters START')
-		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
-		filters = epl.getSidebarFilters(self, caller)
-		print('CRASH getSidebarFilters DONE')
+		import qshot.gui.pages.sidebar_filters as sidebar_filters; reload(sidebar_filters)
+		filters = sidebar_filters.getSidebarFilters(self, caller)
 		return filters
-
-
-class _Box_Knutsen(sidebar_box2.Box_FilterRows):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar._Box_Knutsen')
-	what = 'Knutsen TAGS'
-	def _setRows(self):
-		weeks = [str(i) for i in range(1, 15)]
-		weeks.append('666')
-		return [
-		    sidebar.RowConfig('combo', 'sm_breakdown_status', 'Fix Shots',
-		                      ['is','is_not'], qshot.KNUTSEN_FIX_SHOT)]
 
 
 class _Box_SolanOffline(sidebar_box2.Box_FilterRows):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar._Box_SolanOffline')
 	_settings_name = 'sm_offline'
-
-##	def build(self):
-##		self._debug('')
-##		super(_Box_SolanOffline, self).build()
-##
-##		# Misc search combos
-##		for entry in self.():
-##			self._buildComboWidget(*entry)
 
 	def _setRows(self):
 		cropStatuses = ['wtg', 'rdy', 'rev', 'apr', 'omt', 'use_cleanup', 'unknown']
@@ -384,16 +354,15 @@ class _Box_SmShotData(sidebar_box2.Box_FilterRows):
 	def __buildTagsRow(self, api_cache, project_id):
 		import qshot.api.cache as api_cache
 		tags = api_cache.Tags.get('Shot', project_id)
-		if CONFIG.CHECKABLE_TAGCOMBO:
-			rowConfig = self._addRow(code='tagstr', label='Tags', operator=['is','is_not'],
-			             values=tags,
-			             active = True,
-			             negate = False,
-			             viewWidth = None,
-			             anyNoneClauses = True,
-			             checkableCombo = True)
+		rowConfig = self._addRow(code='tagstr', label='Tags', operator=['is','is_not'],
+	                 values=tags,
+	                 active = True,
+	                 negate = False,
+	                 viewWidth = None,
+	                 anyNoneClauses = True,
+	                 checkableCombo = True)
 
-			self.TAGS_2016 = self._buildComboWidget(rowConfig)
+		self.TAGS_2016 = self._buildComboWidget(rowConfig)
 ##			icon = QtGui.QPushButton(self)
 ##			icon.setFlat(True)
 ##			icon.setIcon(qicons2.qshot.Tag.getQIcon())
@@ -402,25 +371,10 @@ class _Box_SmShotData(sidebar_box2.Box_FilterRows):
 ##			self.TAGS_2016.mainLayout.insertWidget(0, icon)
 ##			self.TAGS_2016.label.setFixedSize(50,15)
 
-			APP = qshot._get_app_from_parent(self.parent()) # 2.6.5 tags
-			if APP:
-				APP.register_widget('Shot', project_id,
-					                'tagCombo', self.TAGS_2016)
-		else:
-			self.f_tagstr = self._buildComboBox(tags)
-			row = self._add_label_widget_pair('Tags', self.f_tagstr, True)
-			icon = q.QPushButton('')
-			icon.setFlat(True)
-			icon.setIcon(qicons2.qshot.Tag.getQIcon())
-			icon.setMaximumWidth(16)
-			row.layout().insertWidget(0, icon)
-			row.label.setMinimumWidth(50)
-			row.label.setMaximumWidth(50)
-
-			APP = qshot._get_app_from_parent(self.parent())
-			if APP:
-				APP.register_widget('Shot', project_id,
-					                'tagCombo', row.widget)
+		APP = qshot._get_app_from_parent(self.parent()) # 2.6.5 tags
+		if APP:
+			APP.register_widget('Shot', project_id,
+		                        'tagCombo', self.TAGS_2016)
 
 	def __load_and_filters(): pass
 

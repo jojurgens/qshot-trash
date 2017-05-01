@@ -113,6 +113,8 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
 	query_result = api.find('Task', **args)
 
 	if SELF._debug_printing:
+		print '-'*100
+		print '#BuildBoxQuery.find - %s:' % SELF.what
 		query_result.print_query()
 
 	entitylist = query_result.execute(map_to_entity=False)
@@ -147,7 +149,8 @@ def getGuiValues(SELF, caller):
 	#return sb_scratch.SideBar__get_gui_values(SELF, caller='')
 
 	if caller not in ('hasFilters', '_fillBoxesAfterBuild', 'taskSideBar.filtersChanged',
-                      'BuildBoxQuery_get_filters', 'load/EntityPage.getPageFilters'):
+                      'BuildBoxQuery_get_filters', 'load/EntityPage.getPageFilters',
+	                  'TaskSideBar.filtersChanged'):
 		print ("SideBar__get_gui_values - unknown caller: '%s'" % caller)
 
 	users      = SELF.boxes[kUSERS].getBoxSelected_text()
@@ -223,7 +226,7 @@ def getSidebarFilters(taskSidebarGuiValues, caller):
 	#default_projects
 	if qshot.LOCATION=='animando':
 		# Site specific override
-		# Move to find fundtion, make configgable
+		# Move to find function, make configgable
 		conditions['conditions'].append(['projectname', 'is', 'elias'])
 	elif f[kPROJECTS]:
 		conditions['conditions'].append(['projectname', 'is', f[kPROJECTS]])

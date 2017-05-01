@@ -130,13 +130,14 @@ class SideBar(stateful.StatefulScrollArea):
 			state = box.hasFilters()
 			self.accordions[code].setShowClearButton(state, repaint=True)
 
-	def _set_box_height(self, caller=None):
-		self._debug3('_set_box_height start - called from %s'%caller)
+	def _setBoxHeightsFromContent(self, caller=None):
+		"""Auto-set height of boxes based on cvontent. Task SideBar only"""
+		self._debug3('_setBoxHeightsFromContent start - called from %s'%caller)
 		for box in self.boxes.values():
-			self._debug3(str(box))
-			if hasattr(box, 'set_height'):
-				box.set_height()
-		self._debug3('_set_box_height end')
+			#self._debug3(str(box))
+			if hasattr(box, '_setHeightFromContent'):
+				box._setHeightFromContent()
+		self._debug3('_setBoxHeightsFromContent end')
 
 
 	def __load_and_filters(): pass
@@ -178,7 +179,6 @@ class SideBar(stateful.StatefulScrollArea):
 		return filters
 
 
-
 	def getSidebarFilters(self, caller):
 		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
 		return epl.getSidebarFilters(self, caller)
@@ -187,6 +187,17 @@ class SideBar(stateful.StatefulScrollArea):
 	def hasFilters(self): # SideBar
 		self._debug3('')
 		return self.getSidebarFilters('hasFilters') != {}
+
+	def hasDefaultFilters(self):
+		"""
+		Usually equivalent to ``hasFilters()``, but in cases where a sidebar has
+		a default set of filters (active projects on the Task page, for example),
+		this method will return False when only the default filters are enabled,
+		whereas ``hasFilters()`` will still return True.``
+
+		This must be implemented on a child class. Always returns ``None`` by default."""
+		return None
+
 
 
 	def clear(self):
@@ -275,7 +286,7 @@ class SideBar(stateful.StatefulScrollArea):
 
 	def leaveEvent(self, event):
 		self._debug3('')
-		self._set_box_height()
+		self._setBoxHeightsFromContent()
 
 	def _setupBoxSignals(self):
 		for code, box in self.boxes.items():
@@ -286,6 +297,8 @@ class SideBar(stateful.StatefulScrollArea):
 				    lambda b=box: b.clearSelection(False))
 			else:
 				print 'Missing accordion:',code
+
+
 
 class Box(QtGui.QFrame):
 	signal_box_changed_2015 = QtCore.pyqtSignal()

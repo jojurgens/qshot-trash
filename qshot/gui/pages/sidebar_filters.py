@@ -157,8 +157,7 @@ if 1:
 		                               #'negate': None, 'operator': None,
 		                               'value': self.textSearchColumns.currentIndex()}
 		import qshot.config as CONFIG
-		tags = self.f_tagstr.getValue() \
-		    if CONFIG.CHECKABLE_TAGCOMBO else qth.getComboValue(self.f_tagstr)
+		tags = self.f_tagstr.getValue()
 		values['tagstr']    =  {'code': 'tagstr',
 		                        'enabled': True,
 		                        #'negate': False,
