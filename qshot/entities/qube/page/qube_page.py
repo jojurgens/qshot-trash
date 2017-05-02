@@ -28,8 +28,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		'config': {
 		    'auto_load': True,
 		    'has_toolbar': True,
-		    'has_sidebar': False,
+		    'has_right_sidebar': True,
 		    'has_subtabs': False,
+	        'gridViews-2017': ['grid']
 		}
 	}
 
