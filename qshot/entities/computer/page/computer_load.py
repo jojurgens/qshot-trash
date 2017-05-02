@@ -6,6 +6,7 @@ qshot.QGRID_ENTITY = False
 #import qshot.entities.qube.page._testdata as _testdata
 from qshot.api import find
 import qshot.programs.qube.qube_db as qdb
+import qb
 
 qb_hostState_str = {
             0 : 'none',
@@ -21,7 +22,8 @@ class ComputerLoader(object):
 
 def load(qube_only=False, query_name='', **xx):
 	tm = time.time()
-	hosts = qdb.execute_query('SELECT name,state,description,resources,properties,total_cpus FROM host')
+	hosts = qdb.execute_query(('SELECT name,state,description,resources,'
+	                           'properties,total_cpus FROM host'))
 	hosts = dict((x['name'].lower(),x) for x in hosts)
 	print 'HOST QUERY',round(time.time()-tm, 3)
 
@@ -30,10 +32,17 @@ def load(qube_only=False, query_name='', **xx):
 	#	puters = find('Computer', ['qbstate','is_not',None])
 	#else:
 	puters = find('Computer', query_name=query_name)
+
+	if qube_only:
+		puters = [x for x in puters if x['code'] in hosts]
+
+	for puter in puters:
+		for k,v in puter.items():
+			if v and not isinstance(v, basestring):
+				puter[k] = str(v)
+
 	_inject_qbhost_data(puters, hosts)
 	print 'PUTER QUERY',round(time.time()-tm, 3)
-	if qube_only:
-		puters = [x for x in puters if x['qbstate']]
 
 	for puter in puters:
 		if puter['human_readable_memory']=='0 Bytes':
@@ -44,26 +53,26 @@ def load(qube_only=False, query_name='', **xx):
 
 def _inject_qbhost_data(computers, hosts):
 	for puter in computers:
-		for k,v in puter.items():
-			if v and not isinstance(v, basestring):
-				puter[k] = str(v)
 		qbhost = hosts.get(puter['code'].lower(),'')
 		puter['qbhost'] = qbhost
-
+		if not qbhost:
+			qbhost
 		if qbhost:
 			puter['qbhost'] = qbhost
 			qbhost['properties_int'] = qbhost['state']
 			qbhost['properties_str'] = qbhost['properties']
 			qbhost['state'] = qb_hostState_str.get(qbhost['state'], '')
 
-			if qbhost['state']=='active':
-				if qbhost['total_cpus'] == 0:
-					qbhost['state']='locked'
-				else:
-					qbhost['state']='idle'
+			# The silly `state` property on host only says 'active' - no matter
+			# whether the host actually is locked, running or idle. We need to see
+			# what jobs are running to know whether it is running or idle, so only
+			# correct locked/active here
+			if qbhost['state']=='active' and qbhost['total_cpus'] == 0:
+				qbhost['state']='locked'
 
-			for k in ('state','description','resources','properties_str'):
+			for k in ('description','resources','properties_str'): # 'state',
 				puter['qb'+k] = unicode(qbhost[k])
+
 			props = {}
 			for entry in qbhost['properties'].split(','):
 				k,v = entry.split('=')
@@ -81,8 +90,8 @@ def _inject_qbhost_data(computers, hosts):
 			puter['qbproperties'] = props
 			qbhost['properties'] = props
 
-		else:
-			puter.update(dict((x,None) for x in ('qbstate','qbdescription','qbresources',
+		else:#'qbstate',
+			puter.update(dict((x,None) for x in ('qbdescription','qbresources',
 			                                     'qbproperties','gpurank','comprank')))
 
 

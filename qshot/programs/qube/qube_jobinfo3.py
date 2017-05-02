@@ -43,7 +43,10 @@ import qshot.entities.computer.page.computer_load as computer_load
 HOSTS = computer_load.load(qube_only=True)
 HOSTS = dict((x['code'].lower(),x) for x in HOSTS)
 
-
+def get_agenda(jobid):
+	jobs = qb.jobinfo(id=jobid, fields=['agenda'])
+	calculate_durations(jobs[0])
+	return jobs[0]['agenda']
 
 def get_jobs(jobs=None, agenda=True, status=''):
 	tm = time.time()
@@ -67,7 +70,7 @@ def get_jobs(jobs=None, agenda=True, status=''):
 	for job in jobs:
 		tm = time.time()
 		if 'agenda' in job:
-			add_hostinfo(job['agenda'], in_place=True)
+			add_hostinfo(HOSTS, job['agenda'], in_place=True)
 	#print 'add_hostinfo: %s sec' % (round(time.time()-tm, 1))
 
 	tm = time.time()
@@ -278,24 +281,29 @@ def convert_timestamps(typ, entry, in_place=False):
 		timings['week'] = dt.datetime.now().isocalendar()[1]
 	else:
 		timings['week'] = -1
-
-
 	return timings
 
 
-def read(hostinfo=True, all_hosts=True):
+def get_hosts_agendas(hostinfo=True, all_hosts=True):
 	tm = time.time()
 	jobs = get_jobs(status='running')
 	running = get_running_agendas(jobs)
-	print 'Git crap in', time.time()-tm
 
+	# Get complete list of Qube hosts - combining data from Qube and a whole
+	# lot of data registered about each host in Qshot through Spiceworks
+	import qshot.entities.computer.page.computer_load as computer_load
+	hosts = computer_load.load(qube_only=True)
+	hosts = dict((x['code'].lower(),x) for x in hosts)
+
+	# Combine job and agenda data
 	result = []
 	for work in running:
 		job = work['job']
 		if 'arnold' in job['name']:
 			job # breakpoint
 		tally = work['job']['todotally']
-		entry = {'host':              work['host'],
+		entry = {'work':              work,
+		         'host':              work['host'],
 		         'job_name':          job['name'],
 		         'job_id':            job['id'],
 		         'job_user':          job['user'],
@@ -318,51 +326,36 @@ def read(hostinfo=True, all_hosts=True):
 		         'job_tally_failed':  tally['failed'],}
 		result.append(entry)
 
+	# Add host entries to all running work
 	if add_hostinfo:
-		add_hostinfo(result)
+		add_hostinfo(hosts, result)
 		for entry in result:
 			host = entry['hostinfo']
-			if host:
-				entry.update({
-				    'hostinfo': host,
-			        'state': host['qbhost']['state'],
-				    'host_comprank': host['comprank'],
-				    'comprank_group': host['comprank_group'],
-				    'host_gpuprank': host['gpurank'],
-				    'host_owner': host['primary_owner_name'],
-				    'host_description': host['qbdescription'],
-				    'host_ram': host['human_readable_memory'],})
-		else:
 			entry.update({
-		        'state': 'none', 'host_comprank':'',
-			    'host_owner':'','host_gpuprank': '','host_ram': ''})
+		        'hostinfo':         host,
+		        'state':            'running', # host is specified by running agenda, so of course it is running
+		        'host_comprank':    host['comprank'],
+		        'comprank_group':   host['comprank_group'],
+		        'host_gpuprank':    host['gpurank'],
+		        'host_owner':       host['primary_owner_name'],
+		        'host_description': host['qbdescription'],
+		        'host_ram':         host['human_readable_memory'],})
+		#else:
+		#	entry.update({
+		#        'state': 'pisspunk',
+		#	    'host_comprank':'', 'host_owner':'','host_gpuprank': '','host_ram': ''})
 
-	for entry in result:
-		if 'host' not in entry:
-			entry.update({'host_comprank':'','host_owner':'',
-			              'host_gpuprank': '','host_ram': ''})
-
-
-	for i, d in enumerate(result):
-		for k,v in d.items():
-			if isinstance(v, (int, long)):
-				d[k] = str(v)
-			elif isinstance(v, (float)):
-				d[k] = str(round(v, 2))
-			elif isinstance(v, (dt.datetime, dt.timedelta)):
-				d[k] = str(v).split('.')[0]
-
-		d.update({'id': str(i),
+		d.update({'id': i,
 			      ' ': '',
 			      'entity/type': '%s: %s (%s)' % (d['project'],d['shot'],d['type']),
 			      'created_at': None,
 			      'entity_type': 'Qube',
 			      'code': '%s/%s' % (d['job_name'], d['work_name'])})
 
-	HOSTS2 = computer_load.load(qube_only=True)
-	#HOSTS2 = dict((x['code'].lower(),x) for x in HOSTS)
+	# Add hosts that are NOT running
+	#HOSTS2 = computer_load.load(qube_only=True)
 	running_hosts = dict((x['host'].lower(),x) for x in result)
-	for puter in HOSTS2:
+	for puter in hosts:
 		if puter['code'].lower() not in running_hosts and puter['qbhost']:
 			host = puter['qbhost']
 			piss = {' ': '',
@@ -371,7 +364,7 @@ def read(hostinfo=True, all_hosts=True):
 			        'entity/type': '',
 			        'entity_type': 'Qube',
 			        'host': puter['code'],
-			        'state': host['state'],
+			        #'state': host['state'],
 
 				    'hostinfo': host,
 				    #'host_comprank': host.get('comprank', host.get('properties',{}).get('comprank')),
@@ -407,11 +400,16 @@ def read(hostinfo=True, all_hosts=True):
 			        'work_name': '',
 			        'work_timestart': '',
 			        'work_timetotal': '',}
+
+			if host['state']=='active':
+				piss['state'] = 'idle'
+			else:
+				piss['state'] = host['state']
 			result.append(piss)
 
 	return result
 
-def add_hostinfo(agendas, in_place=True): # jadda jadda - this does stuff that only reader should do
+def add_hostinfo(hosts, agendas, in_place=True): # jadda jadda - this does stuff that only reader should do
 	for ag in agendas:
 		host = HOSTS.get(ag['host'].lower())
 		if host:
@@ -423,6 +421,8 @@ def add_hostinfo(agendas, in_place=True): # jadda jadda - this does stuff that o
 			host = {}
 		if in_place:
 			ag['hostinfo'] = host
+		else:
+			host
 ##if __name__=='__main__':
 ##	fuckdolly = read()
 ##	fuckdolly
