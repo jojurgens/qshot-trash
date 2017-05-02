@@ -28,6 +28,7 @@ pivot_args2 = {'values': ['work_avg', 'frames'],
 def read_csv():
     df = pd.read_csv(CSV)
     df = df.round({'cpu_avg': 1, 'work_avg': 1, 'cpu_hours':1})
+    df['projectname'] = df['job_name'].map(lambda x: x.split(':')[0])
     df['shotname'] = df['job_name'].map(lambda x: x.split(' ')[1][:13])
     df['seqname']  = df['job_name'].map(lambda x: x.split(' ')[1][:6])
     df['username'] = df['job_name'].map(lambda x: x.split(' (arnold, ')[-1].split(')')[0].capitalize())

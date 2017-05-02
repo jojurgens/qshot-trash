@@ -53,12 +53,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):#import qshot.qgrid.grid_delegat
 		_columns_config = [
 		    ('id'                 ,   'kuk'                 , 'str', False, False, {}),
 		    ('host'               ,   'Host'                , 'str', False, True, {}),
-		    ('state'               ,   'Qube\nState'      , 'str', False, True, {}),
-		    #('comprank_group'               ,   'Rank\nGroup'      , 'str', False, True, {}),
-		    ('host_comprank'               ,   'Comp\nRank'      , 'str', False, True, {}),
-		    ('host_owner'               ,   'Host\nOwner'      , 'str', False, True, {}),
-		    ('host_ram'               ,   'Host\nRAM'      , 'str', False, True, {}),
-		    ('host_description'               ,   'Host\nDescription'      , 'str', False, True, {}),
+		    ('state'              ,   'Qube\nState'         , 'str', False, True, {}),
+		    #('comprank_group'    ,   'Rank\nGroup'         , 'str', False, True, {}),
+		    ('host_comprank'      ,   'Comp\nRank'          , 'str', False, True, {}),
+		    ('host_owner'         ,   'Host\nOwner'         , 'str', False, True, {}),
+		    ('host_ram'           ,   'Host\nRAM'           , 'str', False, True, {}),
+		    ('host_description'   ,   'Host\nDescription'   , 'str', False, True, {}),
 		    ('entity/type'        ,   'Entity/\nRender Type', 'str', False, True, {}),
 		    ('job_name'           ,   'Job\nName'           , 'str', False, True, {}),
 		    ('job_id'             ,   'Job\nId'             , 'int', False, True, {}),
@@ -106,7 +106,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):#import qshot.qgrid.grid_delegat
 				    #'tooltip': cuts.HELP.get(code,''),
 				    #'toolTip': cuts.HELP.get('code',''),
 					#'grouping': code not in  no_grouping,
-				    'colorGetter2019': self.colorGetter2019,
 					'nicename': name,
 					'datatype': datatype,
 					'editable': editable,
@@ -132,43 +131,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):#import qshot.qgrid.grid_delegat
 		self._add_auditing_columns(private=True)
 
 
-	def colorGetter2019(self, columnConfig, index, COLORS):
-		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
-
-
-
-	def get_nicename(self, name): # not touched
-		return ' '.join([x.capitalize() for x in name.split('_')])
-
-##		self.columns = []
-##		columnconfig = []
-##		#steps = config_tasks.get_steps('Shot', projectname)
-##		i = [i for i,x in enumerate(_columns_config) \
-##			 if isinstance(x, (list, tuple)) and x[0]=='scene'][0]
-##		for y, step in enumerate(steps):
-##			task_column = TaskSummaryColumn('task:'+step,
-##			                         step.capitalize(),
-##			                         editable = False,
-##			                         width = 66,
-##			                         step = step,
-##			                         hidden = step in ('block','layout'),
-##			                         headerIcon = config_tasks.get_step_icon(step).getQPixmap())
-##			_columns_config.insert(i+y, task_column)
-##
-####		for code, name, datatype, editable, config in _columns_config:
-####				col = {
-####					'code':     code,
-####					'name':     code,
-####					'nicename': name or ' '.join([x.capitalize() for x in name.split('_')]),
-####				    'width':    _columnWidths.get(code, 50),
-####					'datatype': datatype,
-####					'editable': editable
-####				}
-####				if config:
-####					col.update(config)
-####				self.columns.append(Column(**col))
-##
-##		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
 
 class QubeDelegate(qgrid_delegates.BaseDelegate):
 
@@ -192,10 +154,12 @@ class QubeDelegate(qgrid_delegates.BaseDelegate):
 			# The _stepColors dict on the Colors class may have been emptied,
 			# for example by code reload
 			COLORS = self._colors.qubeHostColors(refresh=True)
-
-		if rowDataX['job_name']:
+		if (rowDataX['entity_type'] == 'Job' \
+		    and rowDataX['job_name'])\
+		   or (rowDataX['entity_type'] == 'Agenda' \
+		       and rowDataX['state']=='running'):
 			COLORS = COLORS['running']
-		elif rowDataX['state']=='idle':
+		elif rowDataX['state'] in ('idle','pending'):
 			COLORS = COLORS['idle']
 			#if rowDataX['hostinfo']['total_cpus'] == 0:
 			#	COLORS = COLORS['locked']
@@ -205,6 +169,8 @@ class QubeDelegate(qgrid_delegates.BaseDelegate):
 			COLORS = COLORS['locked']
 		elif rowDataX['state']=='down':
 			COLORS = COLORS['down']
+		elif rowDataX['state']=='complete':
+			COLORS = COLORS['complete']
 
 		HOVER = self.delegateConfig['hoverRows']\
 	        and (option.state & QtGui.QStyle.State_MouseOver)
