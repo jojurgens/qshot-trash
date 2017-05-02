@@ -28,11 +28,12 @@ If ``False``, setting aperture is enabled in gui not extracted from take.xml. ""
 
 def get_cameras():
 	cameras = ['%02d - Canon 7d' % i for i in range(2,18)]
+	cameras.extend(['%02d - Canon 7D II' % i for i in range(21,25)])
 	from qshot.sql.helpers import execute
-	cameras2 = execute(("SELECT camera FROM take where projectname='solan2' "
+	cameras2 = execute(("SELECT camera FROM take where projectname='solan3' "
 	                    "and camera is not NULL and retired=0 "
 	                    "GROUP BY camera"), as_dict=False)
-	cameras = sorted(set(cameras + [c[0] for c in cameras2]))
+	cameras = sorted(set(cameras + [c[0] for c in cameras2 if c[0]]))
 	return cameras
 
 def get_lenses():
@@ -43,39 +44,46 @@ def get_lenses():
 18 CM
 18 LT
 20 TM
-24 TM
+24 CM
 24 LT
-28 TM
+24 TM
+24 TS
+24 Q
 28 CM
 28 JH
-35 TM
+28 TM
+35 CM
 35 S11
 35 S14
 35 S15
-35 CM
-35 BG
 35 SY
+35 TM
+35 Q1
+35 Q2
+35 Q3
+35 Q4
 45 TM
-50 TM
 50 CM
-55 TM
-55 S25
-55 S27
+50 TM
 55 CM
 55 LT
+55 S25
+55 S27
+55 TM
 60 JH
-85 TM
 85 CM
-85 LT
 85 JH
+85 TM
 105 TM
-135 CM""".strip().split('\n')
+135 CM
+""".strip().split('\n')
 	from qshot.sql.helpers import execute
-	lenses2= execute(("SELECT lens FROM take where projectname='solan2' "
+	lenses2= execute(("SELECT lens FROM take where projectname='solan3' "
 	                  "and lens is not NULL and retired=0 "
 	                  "GROUP BY lens"), as_dict=False)
-	cameras = sorted(set(lenses + [c[0] for c in lenses2]))
-	return cameras
+	lenses3 = set(lenses + [c[0].strip() for c in lenses2 if c[0]])
+	import qshot.lib.helpers as h
+	return h.natural_sort(lenses3)
 
 ##PROJECT_CONFIG = {
 ##  'hakkebakke_pilot': {
