@@ -74,6 +74,10 @@ class Row(DictMixin):
 	# note: The method names are stupid, I know, but it makes it easier to
 	# locate usage of them when searching
 	def rowGet(self, key, default=-666):
+		"""Deprecate this - only used by entgridInject INJECT_PROJECT_CHANGES_LALALA,
+		__inject_update_records, store.createItems"""
+		#raise DeprecationWarning('use getRowDataX')
+
 		if key in ('',' '):
 			return PLACEHOLDER
 		if key not in self.__dict__ and default==-666:
@@ -81,6 +85,63 @@ class Row(DictMixin):
 				return None
 			raise KeyError(key)
 		return self.__dict__.get(key, default)
+
+
+	def getRowDataX(self, index, item):
+		rowDataX = self._rowSourceData
+		if self.LAZY_TUPLES:
+			colConfigX = self.LAZY[index.column()][1]
+		else:
+			if self.TOTALLY_FUCKING_REFACTOR:
+				colConfigX = self.DATA.columns[index.column()]
+			else:
+				colConfigX = self.LAZY[index.column()]['columnConfig']
+
+		if colConfigX.code in self._cachedAttributes:
+			cachedAttribute = self._cachedAttributes[colConfigX.code]
+			##if cachedAttribute.get('cellValuePlaceholder'):
+			##	self.__class__.cellValuePlaceholder += 1
+			##	#print 'cellValuePlaceholder', self.cellValuePlaceholder
+			##	self # breakpoint
+			##else:
+			return (item, colConfigX, rowDataX,
+		            self._cachedAttributes[colConfigX.code])
+
+		if getattr(colConfigX, 'dataSetter', None):
+			cellDataX = colConfigX.dataSetter(item, self, colConfigX, rowDataX)
+			if cellDataX.get('missingAssets'):
+				warnings.warn('missingAssets hack')
+			else:
+				self._cachedAttributes[colConfigX.code] = cellDataX
+			return (item, colConfigX, rowDataX, cellDataX)
+
+		elif colConfigX.code in rowDataX:
+			value = rowDataX[colConfigX.code]
+		elif colConfigX.code in (' ','HACK'):
+			value = ''
+		else:
+			value = 'col not in rowDataX'
+
+		if value is None:
+			value_display = value_edit = ''
+			value_sort = 'zzzZZZzzz'
+
+		elif colConfigX.datatype != 'str':
+			value_sort = value_display = str(value)
+			value_edit = 'fuck you d30id0i0i3d'
+		else:
+			value_display = value
+			value_edit = value
+			value_sort = value_display.lower()
+
+		cellDataX = {'value':   value,
+		             'edit':    value_edit,
+		             'display': value_display,
+		             'group':   value_display,
+				     'sort':    value_sort,
+		             'pixmap':  None}
+
+		return item, colConfigX, rowDataX, cellDataX
 
 	def rowGetCell(self, key, eager=False, caller='',
 		           _thisShouldntHaveToBeEager=False):

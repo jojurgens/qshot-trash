@@ -410,71 +410,11 @@ class BaseDelegate(GridDelegate):
 	cellValuePlaceholder = 0
 
 	def getCellDataX(self, index):
-##		tm = time.time()
 		item = index.internalPointer()
 		if item.isGroupingRow:
 			return item, None, None, None
-
-		rowObjectX = item.rowObject
-		rowDataX = rowObjectX._rowSourceData
-		if rowObjectX.LAZY_TUPLES:
-			colConfigX = rowObjectX.LAZY[index.column()][1]
 		else:
-			if rowObjectX.TOTALLY_FUCKING_REFACTOR:
-				colConfigX = rowObjectX.DATA.columns[index.column()]
-			else:
-				colConfigX = rowObjectX.LAZY[index.column()]['columnConfig']
-
-		if colConfigX.code in rowObjectX._cachedAttributes:
-			cachedAttribute = rowObjectX._cachedAttributes[colConfigX.code]
-			##if cachedAttribute.get('cellValuePlaceholder'):
-			##	self.__class__.cellValuePlaceholder += 1
-			##	#print 'cellValuePlaceholder', self.cellValuePlaceholder
-			##	self # breakpoint
-			##else:
-			return (item, colConfigX, rowDataX,
-		            rowObjectX._cachedAttributes[colConfigX.code])
-
-		if getattr(colConfigX, 'dataSetter', None):
-			cellDataX = colConfigX.dataSetter(item, rowObjectX, colConfigX, rowDataX)
-			if cellDataX.get('missingAssets'):
-				warnings.warn('missingAssets hack')
-			else:
-				rowObjectX._cachedAttributes[colConfigX.code] = cellDataX
-			return (item, colConfigX, rowDataX, cellDataX)
-
-		elif colConfigX.code in rowDataX:
-			value = rowDataX[colConfigX.code]
-		elif colConfigX.code in (' ','HACK'):
-			value = ''
-		else:
-			value = 'col not in rowDataX'
-
-		if value is None:
-			value_display = ''
-			value_edit = ''
-		elif colConfigX.datatype != 'str':
-			value_display = str(value)
-			value_edit = 'fuck you d30id0i0i3d'
-		else:
-			value_display = value
-			value_edit = value
-
-		cellDataX = {'value': value,
-		             'edit': value_edit,
-		             'display': value_display}
-
-##		tm = time.time()-tm
-##		if TIMING:
-##			TIMING['BaseDelegate.getData'][0] += 1
-##			TIMING['BaseDelegate.getData'][1] += tm
-
-##		t = qshot._timing.MAIN_TIMING['qgrid.data.setData']
-##		t[0] += 1
-##		t[1] += tm
-##		if t[0] % 1000 == 0:
-##			print 'getData', t[0], round(t[1], 3)
-		return item, colConfigX, rowDataX, cellDataX
+			return item.rowObject.getRowDataX(index, item)
 
 
 	def paint(self, painter, option, index):
