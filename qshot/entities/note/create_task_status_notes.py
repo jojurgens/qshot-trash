@@ -2,8 +2,13 @@ import qshot
 from qshot.api._base import resolve
 import qshot.entities.note.create_task_status_notes_scratch as cr_scratch
 
+
 def show_taskstatus_notes_dialog(parent, entity_type, step, entities, values):
-	if entity_type=='Shot' and values.get('status')=='rej':
+	if entity_type=='Task':
+		entity_type = entities[0]['link_type']
+		entities = resolve('Shot', [x['shot_id'] for x in entities if x['shot_id']])
+	if entity_type=='Shot'\
+	   and values.get('status') in ('rej','tchk','tfix'):
 		#entities = resolve(entity_type, entities, joinedload=)
 		for ent in entities:
 			dialog = cr_scratch.CreateTaskStatusNoteDialog(parent, step, ent)
