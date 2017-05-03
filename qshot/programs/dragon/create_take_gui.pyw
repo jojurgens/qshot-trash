@@ -633,6 +633,7 @@ class Form(QtCore.QObject, details._FormBase):
 		self.gui.f_camera_assistant.addItem('')
 		self.gui.f_camera_assistant.addItem('Maren')
 		self.gui.f_camera_assistant.addItem('Nicolai')
+		self.gui.f_camera_assistant.addItem('Maren/Nicolaiuts')
 
 	def clear(self, *x): # not in use
 		if self.gui.mode_edit.isChecked():

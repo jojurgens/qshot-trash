@@ -28,7 +28,7 @@ If ``False``, setting aperture is enabled in gui not extracted from take.xml. ""
 
 def get_cameras():
 	cameras = ['%02d - Canon 7d' % i for i in range(2,18)]
-	cameras.extend(['%02d - Canon 7D II' % i for i in range(21,25)])
+	cameras.extend(['%02d - Canon 7d II' % i for i in range(21,25)])
 	from qshot.sql.helpers import execute
 	cameras2 = execute(("SELECT camera FROM take where projectname='solan3' "
 	                    "and camera is not NULL and retired=0 "
