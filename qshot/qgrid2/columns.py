@@ -263,6 +263,12 @@ class ColumnConfig2(ColumnConfig):
 
 
 class Column(DictMixin):
+	_empty = {'value': '',
+	          'display': '',
+	          'group': 'none',
+	          'sort': 'zzzzz',
+	          'pixmap': None,
+	          'hello':'03dsldfk30i'}
 	_IS_COLUMN_CLASS = True
 	_global_defaults = {
 	    # Key                      Type         Default    Help

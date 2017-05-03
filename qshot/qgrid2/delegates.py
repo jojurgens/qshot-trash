@@ -422,8 +422,7 @@ class CheckBoxDelegate(ImageDelegate):
 		item = index.internalPointer()
 		if item.isGroupingRow:
 			return self.sizeHint_groupRow(option, index)
-		cell = item.getRowCell(index.column())
-		if cell and cell.isGroupingRow:
+		if item.isGroupingRow:
 			return self.sizeHint_groupRow(option, index)
 
 		return QtCore.QSize(1, 20)

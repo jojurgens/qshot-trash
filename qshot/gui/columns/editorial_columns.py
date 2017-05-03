@@ -78,9 +78,10 @@ class TimeCodeColumn(qgrid_columns.Column):
 		value = rowDataX[self.code.replace('_tc', '')]
 		fps = rowDataX['project']['fps'] or 24
 		value = f2t(value, fps)
-		entry = {'value': value,
-		         'display': value}
-		return entry
+		return {'value': value,
+		        'display': value,
+		        'hello':   '3-2ud91uedmk'}
+
 
 ##	def customHeaderActions(self, headerMenu):
 ##		from qshot.qt import QtGui, Qt, QtCore
@@ -201,6 +202,7 @@ class EditSummaryColumn(qgrid_columns.Column):
 		    'value': values,
 		    'group': '%s fr' % values['cut_duration'],
 		    'sort': values['edit_in'],
+		    'hello':   '42t35321t35',
 		    'display': dict(
 		        cut     = '%s - %s' % (values['cut_in'],     values['cut_out']),
 		        cut_tc  = '%s - %s' % (values['cut_in_tc'],  values['cut_out_tc']),
@@ -213,4 +215,5 @@ class EditSummaryColumn(qgrid_columns.Column):
 		        '\nCut TC:%s - %s'  % (values['cut_in_tc'], values['cut_out_tc']) +\
 		        '\nEdit TC:%s - %s' % (values['edit_in_tc'], values['edit_out_tc']) +\
 		        '\n%s fr - %s sec'  % (values['cut_duration'], values['seconds']))}
+
 		return cellDataX

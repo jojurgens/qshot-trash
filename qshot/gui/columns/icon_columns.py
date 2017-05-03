@@ -59,12 +59,6 @@ class StatusDelegate(qgrid_delegates.BaseDelegate):
 
 class IconColumn(qgrid_columns.Column):
 	def __init__(self, *args, **kwargs):
-		self._empty = {
-			'value': '',
-			'display': '',
-			'group': 'none',
-			'sort': 'zzzzz',
-			'pixmap': None,}
 		self._iconCache = {}
 		super(IconColumn, self).__init__(*args, **kwargs)
 
@@ -94,22 +88,20 @@ class StatusColumn(IconColumn):
 				                                   rowDataX['projectname'])
 		status = [st for st in statuses if st.code==status_code]
 		if not status:
-			entry = {
-				'value': '',
-				'display': '',
-				'group': 'none',
-				'sort': 'zzzzz',
-				'pixmap': None,
-			}
+			entry = {'value': '',
+			         'display': '',
+			         'group': 'none',
+			         'sort': 'zzzzz',
+			         'pixmap': None,
+			         'hello':   '142t1341tf'}
 		else:
 			#icon = self._iconCache
-			entry = {
-				'value': status[0],
-				'display': status[0].name,
-				'group': status[0].name,
-				'sort': status[0].weight,
-				'pixmap': status[0].icon.getQPixmap() if status[0].icon else None
-			}
+			entry = {'value':   status[0],
+			         'display': status[0].name,
+			         'group':   status[0].name,
+			         'sort':    status[0].weight,
+			         'pixmap':  status[0].icon.getQPixmap() if status[0].icon else None,
+			         'hello':   '42651t14t14t3'}
 		return entry
 
 
@@ -152,13 +144,14 @@ class TaskLinkColumn(IconColumn):
 					self._iconCache[rowDataX['link_type']] = step.icon.getQPixmap()
 				else:
 					self._iconCache[rowDataX['link_type']] = None
+
 			entry = {
-				'value': code,
+				'value':   code,
 				'display': code,
-				'group': code,
-				'sort': code.lower(),
-				'pixmap': self._iconCache[rowDataX['link_type']]
-			}
+				'group':   code,
+				'sort':    code.lower(),
+				'pixmap':  self._iconCache[rowDataX['link_type']],
+				'hello':   '34y5yg15er2y4'}
 		return entry
 
 
