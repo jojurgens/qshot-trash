@@ -1110,9 +1110,36 @@ class TaskSummaryColumn(qgrid_columns.Column):
 			'display': str(task),
 			'group': 'none',
 			#'sort': 'zzzzz',
-			'pixmap': task['_ICON_PIXMAP']}
+			'pixmap': task['_ICON_PIXMAP'],
+		    'hello':   'afawg3qw35t'}
 
 		return entry
+
+	# NEW SORT
+	def sortSetter(self, sortConfig, cellData): # compat  - 3.0 only
+		tm = time.time()
+		#_DEBUG = {'ID': self._rowSourceData.get('ID'),
+		#          'colName': self.colName,
+		#          'value': self.value,
+		#          'value_display': self.__dict__.get('value_display', '<NOT SET>')}
+		if not cellData['value']:
+			return 'zzzZZZzzz'
+		what = sortConfig.get('taskSort', 'assignees')
+		if what=='assignees':
+			#what = 'usernames'
+			#print self._rowSourceData['code'], cellData['value']['usernames'], '#03kd'
+			if cellData['value']['usernames']:
+				return cellData['value']['usernames']#[0]['name']
+			return 'zzzZZZzzz'
+
+		elif what=='status':
+			status = cellData['value']['status']
+			if status in ('',None,'wtg'):
+				return 'zzzZZZzzz'
+			else:
+				return '%02d' % config_tasks.STATUSES[status].weight
+		else:
+			raise KeyError('TaskSummaryCell.get_sort_value(%s)' % what)
 
 
 ##def paintTooltip(self, option, index, task):

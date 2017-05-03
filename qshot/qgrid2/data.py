@@ -87,15 +87,16 @@ class Row(DictMixin):
 		return self.__dict__.get(key, default)
 
 
-	def getRowDataX(self, index, item):
+	def getRowDataX(self, index, item, colConfigX=None):
 		rowDataX = self._rowSourceData
-		if self.LAZY_TUPLES:
-			colConfigX = self.LAZY[index.column()][1]
-		else:
-			if self.TOTALLY_FUCKING_REFACTOR:
-				colConfigX = self.DATA.columns[index.column()]
+		if not colConfigX:
+			if self.LAZY_TUPLES:
+				colConfigX = self.LAZY[index.column()][1]
 			else:
-				colConfigX = self.LAZY[index.column()]['columnConfig']
+				if self.TOTALLY_FUCKING_REFACTOR:
+					colConfigX = self.DATA.columns[index.column()]
+				else:
+					colConfigX = self.LAZY[index.column()]['columnConfig']
 
 		if colConfigX.code in self._cachedAttributes:
 			cachedAttribute = self._cachedAttributes[colConfigX.code]
@@ -122,26 +123,39 @@ class Row(DictMixin):
 		else:
 			value = 'col not in rowDataX'
 
-		if value is None:
-			value_display = value_edit = ''
-			value_sort = 'zzzZZZzzz'
-
-		elif colConfigX.datatype != 'str':
-			value_sort = value_display = str(value)
-			value_edit = 'fuck you d30id0i0i3d'
-		else:
+		# NEW SORT
+		if colConfigX.code=='version_latest':
+			#if isinstance(value, dict):
 			value_display = value
 			value_edit = value
-			value_sort = value_display.lower()
+			value_sort = value
+		elif value in ([],{},(),None):
+			value_display = ''
+			value_edit = ''
+			value_sort = 'zzzZZZzzz'
+		elif colConfigX.datatype == 'str':
+			value_display = value
+			value_sort = value.lower()
+			value_edit = value
+		elif colConfigX.datatype in ('int','float',):
+			value_display = str(value)
+			value_edit = value
+			value_sort = value
+		else:
+			value_display = str(value)
+			value_edit = value
+			value_sort = value
+		# /NEW SORT
 
 		cellDataX = {'value':   value,
 		             'edit':    value_edit,
 		             'display': value_display,
 		             'group':   value_display,
-				     'sort':    value_sort,
+				     'sort':    value_sort, # this wont actually be used if column has a sortSetter
 		             'pixmap':  None}
 
 		return item, colConfigX, rowDataX, cellDataX
+
 
 	def rowGetCell(self, key, eager=False, caller='',
 		           _thisShouldntHaveToBeEager=False):
