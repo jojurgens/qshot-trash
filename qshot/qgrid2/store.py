@@ -5,6 +5,7 @@ occurrences of a method call, and to make sure we don't have calls coming from
 places we don't know ahbout"""
 import datetime as dt
 import warnings
+import time
 from qshot.qt import Qt
 from qshot.lib.dicts import sdict
 import qshot.loggers
@@ -82,142 +83,171 @@ class RowStore(object):
 		del(args['self'], args['parent'])
 		del(numcol, direction, is_summary_column, sortConfigRefactoring)
 
-		column = self.columns.get(args['numcol'])
-
 
 		#-----------------------------------------------------------------------
-		def _sortRows(self, args, column):
+		#-----------------------------------------------------------------------
+		#-----------------------------------------------------------------------
+		def _sortRows(self, args, colConfig):
 			""" First sort the items by adding them to sortDict.
 			This is keyed by sortValue and row number"""
 ##			# parent is RootItem or GroupingItem
 ##			items = parent.childItems # recurse here
 ##			assert parent.childItems == self.items
 			if len(self.items) == 1:
-				raise Exception('Cant sort just one row')
+				#raise Exception('Cant sort just one row')
+				return
 
 			sortDict = {}
 			PENIS = 0
-
 			for i, item in enumerate(self.items): # i,item = 0, items[0]
+				##sortDict[i, i] = item
+				##continue
 				#if isinstance(item, qgrid_model.GroupItem):
 				#	return self.sort(self, parent, numcol, direction
 				row = item.rowObject # list of row's Cell instances
-				cell = row.rowGetCell(args['numcol'], eager=True) # fuck this
+				x, x, x, cellDataX = row.getRowDataX(None, item, colConfig)
 
-				if not cell:
-					warnings.warn('Sorting on column %s failed' % args['numcol'])
-					# notebranch 3 ugly hack - just make note loading work and deal with later
-					cell = row.rowGetCell('created_at', eager=True)
+				if hasattr(colConfig, 'sortSetter'):
+					sortValue = colConfig.sortSetter(args, cellDataX)
+				else:
+					sortValue = cellDataX.get('value_sort',
+					                          cellDataX.get('sort', cellDataX['value']))
 
-				_DEBUG = {'ID': cell._rowSourceData.get('ID'),
-					          'colName': cell.colName,
-					          'value': cell.value,
-					          'value_display': cell.__dict__.get('value_display', '<NOT SET>')}
+				sortDict[sortValue, i] = item
+
+				# NEW SORT
+				#if colConfig.datatype=='str' and not hetattr(colConfigX, 'dataSetter'):
+				#	sortValue =
+				#cell = row.rowGetCell(args['numcol'], eager=True) # fuck this
+				#
+				#if not cell:
+				#	warnings.warn('Sorting on column %s failed' % args['numcol'])
+				#	# notebranch 3 ugly hack - just make note loading work and deal with later
+				#	cell = row.rowGetCell('created_at', eager=True)
+				#
+				#_DEBUG = {'ID': cell._rowSourceData.get('ID'),
+				#          'colName': cell.colName,
+				#          'value': cell.value,
+				#          'value_display': cell.__dict__.get('value_display', '<NOT SET>')}
 
 				# todo: sort value getter function
-				if args['is_summary_column']:
-					if not args['sortConfigRefactoring']:
-						raise Exception('is_summary_column and not sortConfigRefactoring')
-					# task sort TODO: improve this
-					if args['sortConfigRefactoring'].get('taskSort') in (None, 'status'):
-						value = cell.get_sort_value('status', '')
-						PENIS = 1
-					else:
-						value = cell.get_sort_value('assignees', '')
-						PENIS = 2
-				else:
-					value = cell.get('value_sort', cell.value)
-					PENIS = 3
-
-					if column['name'] == 'version_latest' and value is None: # hach hack hack
-						raise Exception("value = ''")
+				##if args['is_summary_column']:
+				##	if not args['sortConfigRefactoring']:
+				##		raise Exception('is_summary_column and not sortConfigRefactoring')
+				##	# task sort TODO: improve this
+				##	#cell = row.rowGetCell(args['numcol'], eager=True) # fuck this
+				##	if args['sortConfigRefactoring'].get('taskSort') in (None, 'status'):
+				##		value = cell.get_sort_value('status', '')
+				##		PENIS = 1
+				##	else:
+				##		value = cell.get_sort_value('assignees', '')
+				##		PENIS = 2
+				##else:
+				##	value = cellDataX.get('value_sort', cellDataX['value'])
+				##	PENIS = 3
 
 				# todo: list of ok datatypes, html fields need datatype too
-				if isinstance(value, basestring):
-					# sort strings lowercase
-					value = value.lower()
-					PENIS = 4
-				elif value in ([],{},()):
-					value = ''
-					PENIS = 5
-				elif isinstance(value, (list, tuple)):
-					raise Exception('SORT VALUE IS LIST')
-				elif isinstance(value, dict):
-					if 'FilmStripCell' in str(row[args['numcol']]):
-						# breakpoint
-						# some kind of goddamn bug here - FilmStripCell.friendly_sort_hack
-						# not called yet. At least known to happen when loading MANY versions
-						value = row[args['numcol']].friendly_sort_hack()
-						PENIS = 6
-					else:
-						try:
-							raise Exception('SORT VALUE IS DICT IS DICT')
-						except:
-							value = 'faen i helvete'
-							PENIS = 7
-				elif isinstance(value, (dt.date, dt.datetime)):
-					# Just convert date and datetime to str - which is a pretty ugly hack,
-					# but otherwise we just get problems if mixing date and datetime,
-					# or if some of the values are None
-					value = str(value)
-					PENIS = 8
-				elif value is None:
-					PENIS = 9
-					pass
-				elif not isinstance(value, (type(None), int, long, float)):
-					#value = unicode(value)
-					raise TypeError('Cannot sort row of type %s' \
-				                    % str(type(value)).split("'")[1])
-
-				sortDict[value, i] = item
+				#if isinstance(value, basestring):
+				#	# sort strings lowercase
+				#	value = value.lower()
+				#	PENIS = 4
+				#elif value in ([],{},()):
+				#	value = ''
+				#	PENIS = 5
+				#elif isinstance(value, (list, tuple)):
+				#	raise Exception('SORT VALUE IS LIST')
+				#elif isinstance(value, dict):
+				#	if 'FilmStripCell' in str(row[args['numcol']]):
+				#		# breakpoint
+				#		# some kind of goddamn bug here - FilmStripCell.friendly_sort_hack
+				#		# not called yet. At least known to happen when loading MANY versions
+				#		value = row[args['numcol']].friendly_sort_hack()
+				#		PENIS = 6
+				#	else:
+				#		try:
+				#			raise Exception('SORT VALUE IS DICT IS DICT')
+				#		except:
+				#			value = 'faen i helvete'
+				#			PENIS = 7
+				#elif isinstance(value, (dt.date, dt.datetime)):
+				#	# Just convert date and datetime to str - which is a pretty ugly hack,
+				#	# but otherwise we just get problems if mixing date and datetime,
+				#	# or if some of the values are None
+				#	value = str(value)
+				#	PENIS = 8
+				#elif value is None:
+				#	PENIS = 9
+				#	pass
+				#elif not isinstance(value, (type(None), int, long, float)):
+				#	#value = unicode(value)
+				#	raise TypeError('Cannot sort row of type %s' \
+				#                    % str(type(value)).split("'")[1])
+				# /NEW SORT
 			return sortDict, PENIS
+		#-----------------------------------------------------------------------
+		#-----------------------------------------------------------------------
 		#-----------------------------------------------------------------------
 
 
-		sortDict, PENIS = _sortRows(self, args, column)
+		TM = time.time()
+		colConfig = self.columns.get(args['numcol'])
+		sortDict, PENIS = _sortRows(self, args, colConfig)
+
+		if len(sortDict)>1000:
+			print 'SORT %i ROWS in %s sec' % (len(sortDict), round(time.time()-TM, 3))
+
+		tm = time.time()
 
 		keys = sorted(sortDict.keys())
-		if args['direction'] == Qt.DescendingOrder:
+
+		if colConfig.datatype=='bool':
+			if args['direction'] == Qt.AscendingOrder:
+				# Put True first
+				keys.reverse()
+		elif args['direction'] == Qt.DescendingOrder:
 			keys.reverse()
 
 		"""Rearrange sorted rows so that rows where the sortValue is None or '' are shown last."""
 		sortedList = []
 		sortedList_None = []
 
-		if args['sortConfigRefactoring'] and column['datatype'] not in('task','task2'):
-			warnings.warn("args['sortConfigRefactoring'] and column['datatype'] not in('task','task2')")
+		# NEW SORT
+		#if args['sortConfigRefactoring'] and colConfig['datatype'] not in('task','task2'):
+		#	warnings.warn("args['sortConfigRefactoring'] and column['datatype'] not in('task','task2')")
 
-		if column['datatype'] in('task','task2')\
-		   and args['sortConfigRefactoring'].get('taskSort')=='status':
-			# TASK STATUS OSRTING IS BROKEN (empty statuses show first)
-			def taskStatusSort(keys, sortedList, sortedList_None):
-				"""Sort Task statuses by weight"""
-				# hacky status sorting
-				for i, (key, num) in enumerate(keys):
-					if key in config_tasks.STATUSES.keys():
-						keys[i] = ((config_tasks.STATUSES[key].weight, key, num))
-					else:
-						keys[i] = ((666, key, num))
+		#if colConfig['datatype'] in('task','task2')\
+		#   and args['sortConfigRefactoring'].get('taskSort')=='status':
+		#	# TASK STATUS OSRTING IS BROKEN (empty statuses show first)
+		#	def taskStatusSort(keys, sortedList, sortedList_None):
+		#		"""Sort Task statuses by weight"""
+		#		# hacky status sorting
+		#		for i, (key, num) in enumerate(keys):
+		#			if key in config_tasks.STATUSES.keys():
+		#				keys[i] = ((config_tasks.STATUSES[key].weight, key, num))
+		#			else:
+		#				keys[i] = ((666, key, num))
+		#
+		#		keys = sorted(keys)
+		#		if args['direction'] == Qt.DescendingOrder:
+		#			keys.reverse()
+		#
+		#		for k in keys:
+		#			if k[1] in (None, ''):
+		#				# push rows with no value to bottom
+		#				sortedList_None.append(sortDict[(k[1],k[2])])
+		#			else:
+		#				sortedList.append(sortDict[(k[1],k[2])])
+		#	taskStatusSort(keys, sortedList, sortedList_None)
+		#
+		#else:
+		# /NEW SORT
 
-				keys = sorted(keys)
-				if args['direction'] == Qt.DescendingOrder:
-					keys.reverse()
-
-				for k in keys:
-					if k[1] in (None, ''):
-						# push rows with no value to bottom
-						sortedList_None.append(sortDict[(k[1],k[2])])
-					else:
-						sortedList.append(sortDict[(k[1],k[2])])
-			taskStatusSort(keys, sortedList, sortedList_None)
-
-		else:
-			for k in keys:
-				if k[0] in (None, ''):
-					# push rows with value to bottom
-					sortedList_None.append(sortDict[k])
-				else:
-					sortedList.append(sortDict[k])
+		for k in keys:
+			if k[0] in (None, ''):
+				# push rows with value to bottom
+				sortedList_None.append(sortDict[k])
+			else:
+				sortedList.append(sortDict[k])
 
 		sortedList.extend(sortedList_None)
 
@@ -228,6 +258,8 @@ class RowStore(object):
 			self.items = sortedList # refactor
 		else:
 			args['parent'].childItems = sortedList
+		if len(sortDict)>1000:
+			print 'SORT DONE', round(time.time()-tm, 3)
 
 class MainRowStore(RowStore):
 	pass
@@ -312,13 +344,14 @@ class GroupingStore(object):
 		if self.modelGroupBy2:
 			#for store in self.flatGroupList.storeBangers:
 			#	store.sort(*args, **kwargs)
-			self._sortGroups(parent, numcol, direction, is_summary_column, sortConfigRefactoring)
+			self._sortGroupChildren(parent, numcol, direction, is_summary_column, sortConfigRefactoring)
 		else:
+			#raise Exception('sldklskdlskdlskdlkd')
 			assert self.mainStore.items == parent.childItems
 			self.mainStore.sort(parent, numcol, direction, is_summary_column, sortConfigRefactoring)
 		return True
 
-	def _sortGroups(self, parent, numcol, direction, is_summary_column, sortConfigRefactoring):
+	def _sortGroupChildren(self, parent, numcol, direction, is_summary_column, sortConfigRefactoring):
 		items = parent.childItems
 		for it in items:
 			it._store.sort(parent, numcol, direction, is_summary_column)
@@ -381,7 +414,7 @@ class GroupingStore(object):
 
 			if STORE_REFACTOR:
 				store_hack = GroupedRowsStore(groupEntry['children'].values(), None,
-				                              self.COLUMNS, self.savedSettings)
+								              self.COLUMNS, self.savedSettings)
 				self.flatGroupList.storeBangers.append(store_hack)
 				groupItem.setStore(store_hack)
 			else:
@@ -439,7 +472,7 @@ class GroupingStore(object):
 			groupSummaryData = compat.doGroupColSummary(columnNames, entitiesInGroup)
 			groupCellData = {
 				'isGroupingRow': True,
-			    'groupColSummary': groupSummaryData,
+				'groupColSummary': groupSummaryData,
 				'name': groupText,
 				# mouseMoveEvent expects _columnConfig['datatype'],['singleClick']
 				# todo: implement ALL data thats found on normal rows
@@ -447,12 +480,12 @@ class GroupingStore(object):
 				'value': groupText,
 				'value_display': groupText,
 				'value_edit': groupText,
-			    # 'value_sort': groupSortValue,
-			    'editable': False,
-			    'font': {'bold': True},
-			    'tooltip': '<b>%s:</b>: %s' % (path, groupValue),
-			    'textColor': None,
-			    'align': None# _QVariant(Qt.AlignLeft | Qt.AlignVCenter)
+				# 'value_sort': groupSortValue,
+				'editable': False,
+				'font': {'bold': True},
+				'tooltip': '<b>%s:</b>: %s' % (path, groupValue),
+				'textColor': None,
+				'align': None# _QVariant(Qt.AlignLeft | Qt.AlignVCenter)
 			}
 
 		import data
@@ -536,16 +569,16 @@ class _FlatGroupList(object):
 					'parent': None,
 					'key': key,
 					'debug': {'hello': 'je393j3',
-					          'group_columnName': GROUP_COLNAME,
-					          'groupValue':groupValue,
-					          'groupSortValue': groupSortValue
+							  'group_columnName': GROUP_COLNAME,
+							  'groupValue':groupValue,
+							  'groupSortValue': groupSortValue
 
-					          }
+							  }
 				}
 			if hasChildGroups:
 				childKey, entry = self._flatGroupList_createEntry(level+1, item, self.groups,
-					                                              parentGroupKey=key,
-					                                              caller='_flatGroupList_createEntry recurse >')
+								                                  parentGroupKey=key,
+								                                  caller='_flatGroupList_createEntry recurse >')
 				self.groups[key]['children'][childKey] = entry
 			else:
 				self.groups[key]['children'][id(item)] = item
@@ -567,7 +600,7 @@ class _FlatGroupList(object):
 			groupCell = row.rowGetCell(GROUP_COLNAME, eager=True)
 
 			groupValue = (groupCell.get('value_grouping')\
-			              or groupCell.value_display)
+						  or groupCell.value_display)
 
 			if groupValue == '[e413-x2]':
 				row.replacePlaceHolderCell(GROUP_COLNAME)

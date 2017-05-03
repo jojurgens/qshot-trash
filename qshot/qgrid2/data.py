@@ -123,16 +123,17 @@ class Row(DictMixin):
 		else:
 			value = 'col not in rowDataX'
 
+		value_display = value_edit = value_sort = value
+
 		# NEW SORT
 		if colConfigX.code=='version_latest':
-			#if isinstance(value, dict):
-			value_display = value
-			value_edit = value
-			value_sort = value
+			pass
 		elif value in ([],{},(),None):
 			value_display = ''
 			value_edit = ''
 			value_sort = 'zzzZZZzzz'
+		elif colConfigX.datatype in ('date','datetime'):
+			value_display = value_edit = value_sort = str(value)
 		elif colConfigX.datatype == 'str':
 			value_display = value
 			value_sort = value.lower()
