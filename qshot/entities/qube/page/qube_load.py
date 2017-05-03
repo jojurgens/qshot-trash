@@ -40,14 +40,13 @@ def load(**filters):
 		entry['entity_type'] = 'Job'
 
 		# Convert all shit to string for now, to avoid qgrid errors
-		for i, d in enumerate(entry):
-			for k,v in d.items():
-				if isinstance(v, (int, long)):
-					d[k] = str(v)
-				elif isinstance(v, (float)):
-					d[k] = str(round(v, 2))
-				elif isinstance(v, (dt.datetime, dt.timedelta)):
-					d[k] = str(v).split('.')[0]
+		for k,v in entry.items():
+			if isinstance(v, (int, long)):
+				entry[k] = str(v)
+			elif isinstance(v, (float)):
+				entry[k] = str(round(v, 2))
+			elif isinstance(v, (dt.datetime, dt.timedelta)):
+				entry[k] = str(v).split('.')[0]
 
 ##	for i, d in enumerate(running):
 ##		for k,v in d.items():

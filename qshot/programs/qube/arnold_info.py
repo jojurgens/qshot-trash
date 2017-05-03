@@ -26,10 +26,12 @@ def extract_arnold_info_from_agenda(job, tables=True):
 			titstotal = 0
 		work['titstotal'] = titstotal
 
-		peaks = []
-		cpu_max = []
-		if not work['resultpackage']:
+
+		if not work['resultpackage'] or 'highlights' not in work['resultpackage']:
 			continue
+
+		##peaks = []
+		##cpu_max = []
 		highlights = work['resultpackage']['highlights']
 		if highlights:
 			peak, cpu = _parse_highlights(job, highlights)

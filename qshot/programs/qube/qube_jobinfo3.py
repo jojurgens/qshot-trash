@@ -345,17 +345,18 @@ def get_hosts_agendas(hostinfo=True, all_hosts=True):
 		#        'state': 'pisspunk',
 		#	    'host_comprank':'', 'host_owner':'','host_gpuprank': '','host_ram': ''})
 
-		d.update({'id': i,
+	for i, x in enumerate(result):
+		x.update({'id': str(i),
 			      ' ': '',
-			      'entity/type': '%s: %s (%s)' % (d['project'],d['shot'],d['type']),
+			      'entity/type': '%s: %s (%s)' % (x['project'],x['shot'],x['type']),
 			      'created_at': None,
 			      'entity_type': 'Qube',
-			      'code': '%s/%s' % (d['job_name'], d['work_name'])})
+			      'code': '%s/%s' % (x['job_name'], x['work_name'])})
 
 	# Add hosts that are NOT running
 	#HOSTS2 = computer_load.load(qube_only=True)
 	running_hosts = dict((x['host'].lower(),x) for x in result)
-	for puter in hosts:
+	for puter in hosts.values():
 		if puter['code'].lower() not in running_hosts and puter['qbhost']:
 			host = puter['qbhost']
 			piss = {' ': '',
