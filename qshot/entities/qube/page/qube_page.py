@@ -28,12 +28,49 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		'config': {
 		    'auto_load': True,
 		    'has_toolbar': True,
-		    'has_sidebar': False,
+		    'has_right_sidebar': True,
 		    'has_subtabs': False,
+	        'gridViews-2017': ['grid']
 		}
 	}
 
+	def reloadGrid(self, caller='', load_secret='',
+		           loadRowLimit = None,
+		           clear = False,
+		           filters = None,
+		           force_load = None, # decrepating
+		           include_ids = None,
+		           select_rows = None,
+		           busyCursor = True,
+		           emit_selection_changed = False):
+		filters = self.toolBar.getToolbarFilters()
+		#args = locals().copy(); del(args['self'],args['loadRowLimit'])
+		#if loadRowLimit is not None:
+		#	self.pageConfig.loadRowLimit = loadRowLimit
+		#	args['limit'] = self.pageConfig.loadRowLimit
+		#
+		self.widget.setCursor(Qt.BusyCursor)
+		#isinstance(self.page.GRID.LOADER, entity_gridX_load.GridLoader)
+		self.GRID.LOADER.reload(filters=filters)
+		self.widget.setCursor(Qt.ArrowCursor)
 
+
+	def _after_grid_selection_changed_DATA(self, view, rows,
+	                                       thisSuckerIsCalledByDetailsTab=False):
+		# TODO: Right subtabs have no automatic loading
+		if not rows\
+		   or not rows[0].sourcedata['job_id']:
+			self.sidePanel.tabs['QubeFramesTab'].clear()
+		else:
+			import qshot.programs.qube.qube_jobinfo3 as jobinfo
+			agendas = jobinfo.get_agenda(rows[0].sourcedata['job_id'])
+			for i, ag in enumerate(agendas):
+				del(ag['job'])
+				ag['entity_type'] = 'Agenda'
+				ag['state'] = ag['status']
+				for k,v in ag.items():
+					ag[k] = str(v)
+			self.sidePanel.tabs['QubeFramesTab'].load(agendas)
 
 
 import qshot.gui.main_config as main_config

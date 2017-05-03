@@ -829,6 +829,13 @@ class TabConfig(object):
 		self.daddy.addLazyTab(NoteTab, 'NotePanelXYZ', 'Notes',
 				              qicons2.qshot.Note.getQIcon())
 
+	# SidebarRight tabs
+	def _addQubeTab(self):
+		from qshot.entities.qube.page.qube_frames_tab import QubeFramesTab
+		self.daddy.addLazyTab(QubeFramesTab, 'QubeFramesTab', 'Work/Frames',
+				              qicons2.apps.qube_grey.getQIcon())
+
+	# SidebarRight tabs
 	def _addQTakeTab(self):
 		self.daddy.addLazyTab(QTakeTab, 'QTake', 'QTake',
 				              qicons2.qshot.take.getQIcon())
@@ -868,6 +875,9 @@ class SidebarRight(EntityTabWidget):
 
 			if config['page_type'] == 'Project':
 				self.TABS.append(['Project Details', self._addProjectDetailsTab])
+
+			if config['page_type'] == 'Qube':
+				self.TABS.append(['Kuk', self._addQubeTab])
 
 			if config.get('has_notes'):
 				self.TABS.append(['Note', self._addNoteTab])

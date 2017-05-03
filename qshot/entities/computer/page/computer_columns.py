@@ -27,7 +27,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 			('comprank',              'Qube\nCompRank',         'int',    False,  {}),
 			('gpurank',               'Qube\nGpuRank',         'int',    False,  {}),
-			('qbstate',               'Qube\nState',       'str',    False,  {}),
+			#('qbstate',               'Qube\nState',       'str',    False,  {}),
 			('qbdescription',         'Qube\nDescription', 'str',    False,  {}),
 			('qbresources',           'Qube\nResources',   'str',    False,  HIDDEN),
 			('qbproperties_str',      'Qube\nProperties',  'str',    False,  HIDDEN),

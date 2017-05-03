@@ -19,7 +19,7 @@ class ViewButtonsController(QtCore.QObject):
 	signal_setThumbSize = QtCore.pyqtSignal(int)
 	signal_viewSliderPressed = QtCore.pyqtSignal()
 
-	def __init__(self, parent, viewController, has_viewButtons=True):
+	def __init__(self, parent, viewController, gridViews):
 		super(ViewButtonsController, self).__init__(parent)
 		self.APP_HACK = qshot._get_app_from_parent(parent)
 
@@ -41,7 +41,7 @@ class ViewButtonsController(QtCore.QObject):
 		# ugly hack: Call controller from here, to hook up the signals etc
 		viewController._setupViewButtons(self)
 
-		if not has_viewButtons:
+		if gridViews is None or len(gridViews)==1:
 			self.buttons['setView_grid'].hide()
 			self.buttons['setView_cards'].hide()
 			self.buttons['setviewLayout_box'].hide()
