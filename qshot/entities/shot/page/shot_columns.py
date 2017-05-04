@@ -125,11 +125,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    editorial_columns.TimeCodeColumn('edit_out_tc', editable=False, columnGroup='Editorial', hidden=not _MAYA),
 
 		    ('play_in',     'Play In',      'int',   True,  {'align': 'right',
-		                                                     'cellClass': qgrid_entities.HideZeroCell,
+		                                                     'hideZero': True,
 		                                                     'columnGroup': 'Editorial',
 		                                                     'private': not SM}),
 		    ('play_out',      'Play Out',   'int',  True,   {'align': 'right',
-		                                                     'cellClass': qgrid_entities.HideZeroCell,
+		                                                     'hideZero': True,
 		                                                     'columnGroup': 'Editorial',
 		                                                     'private': not SM}),
 		    # Only used on Solan 2, probably deprecate:
@@ -141,7 +141,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ##                                                     'clumnGroup': 'Editorial'}),
 		    ('rotate',            '',       'int',  True,    {'hidden': True,
 		                                                      'private': not SM,
-		                                                      'cellClass': qgrid_entities.HideZeroCell,
+		                                                      'hideZero': True,
 		                                                      'columnGroup': 'Editorial'}),
 		    ('splitscreen',       '',       'str',  True,    {'hidden': True,
 		                                                      'private': not SOLAN2,
@@ -447,8 +447,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                                         'tooltip': ('The unit that the shot is supposed to be shot in. This is set '
 		                                                                                     'by Hugo in the TinyBoard Schedule editor'),
 		                                                                         'columnGroup': 'Schedule'}),
-		    ('sched_date',      'Sceduled Start',       'datetime', True,       {'wordwrap': False,
-		                                                                         'cellClass': prdate.TaskDateCell2,
+		    ('sched_date',      'Sceduled Start',       'date',     True,       {'wordwrap': False,
 		                                                                         'tooltip': ('The date that the shot is supposed to start shooting. '
 		                                                                                     'This is set by Hugo in the Schedule editor. '
 		                                                                                     "This may be different from the <i>Shoot Started</i>, "
@@ -465,18 +464,17 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                                                     'automatically when the first frame is taken, so when a '
 		                                                                                     'shoot continues over the weekend, it may be necessary to '
 		                                                                                     'edit it manually.'),
-		                                                                         'cellClass': qgrid_entities.HideZeroCell,
+		                                                                         'hideZero': True,
 		                                                                         'columnGroup': 'Schedule'}),
 ##		    ('comp_week',       'Week Comp',     'int',      True, {'hidden': True,
 ##		                                                            'private': not SM,
 ##		                                                            'tooltip': ('The week that the comp was finished. This must be set manually'),
-##		                                                            'cellClass': qgrid_entities.HideZeroCell,
+##		                                                            'hideZero': True,,
 ##		                                                            'columnGroup': 'Schedule'}),
-		    ('shoot_started',   '',                     'datetime', True,       {'wordwrap': True,
+		    ('shoot_started',   '',                     'date',     True,       {'wordwrap': True,
 		                                                                         'tooltip': ('The time the <b>first</b> frame was taken on the shot. This is set '
 		                                                                                     'automatically by Qshot, and should not be confused with <i>Scheduled Start</i>, '
-		                                                                                     'which is set by Hugo'),
-		                                                                         'cellClass': prdate.TaskDateCell2,
+		                                                                                     'which is set by the production manager'),
 		                                                                         'hidden': True, 'private': not S12H,
 		                                                                         'columnGroup': 'Schedule',
 		                                                                         'width':80}),
@@ -492,9 +490,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ('sched_anim',      'Animator',             'str',      True,       {'hidden': True,
 		                                                                         'private': not SM,
 		                                                                         'columnGroup': 'Schedule'}),
-			('sched_dop',       'D.O.P.',              'str',        True,     {'hidden': not SM,
-		                                                                        'private': not SM,
-		                                                                        'columnGroup': 'Schedule'}),
+			('sched_dop',       'D.O.P.',               'str',      True,       {'hidden': not SM,
+		                                                                         'private': not SM,
+		                                                                         'columnGroup': 'Schedule'}),
 
 ##			('shotgroup_id',              'Group Id',        'str',       False,   {'columnGroup': 'Schedule',
 ##		                                                                            'hidden': True,'private': not SM}),

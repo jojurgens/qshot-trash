@@ -172,23 +172,6 @@ class IntCell(qgrid_data.Cell):
 		return self.value_display
 
 
-
-class HideZeroCell(qgrid_data.Cell):
-	"""Dont't display anything if value is zero or less"""
-
-	def setCellData(self):
-		tm = time.time()
-		self.value = self._rowSourceData.get(self._columnConfig.code)
-		self.value_sort = str(self.value)
-		if self.value in (666, -1, 0, '', None):
-			self.value_display = ''
-			self.value_grouping = 'None'
-		else:
-			self.value_display = self.value_grouping = str(self.value)
-		self._cellTime = time.time()-tm
-
-
-
 # ------------------------------------------------------------------------------
 
 
