@@ -851,11 +851,10 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 	##			##			if '.' in duration:
 	##			##				duration = str(round(duration,
 
-		datestr, icon = prdate.task_summary_pretty_date(due, '%b %d')
 		if due:
-			date, date_pretty = datestr.split('\n')
+			datestr = prdate.dataSetter(due)
 		else:
-			date, date_pretty = '', ''
+			datestr = ''
 
 	# 48471 deprecate Task.duration/duration_str
 	##	if DURATION_STR:
@@ -933,9 +932,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 	##				               option.rect.y()+line_height+2, icon.getQPixmap())
 
 		painter.drawText(r.x()+2, r.y() + line_height, r.width() - 1, r.height() - 2,
-				         Qt.AlignLeft | Qt.AlignTop, date)
-		painter.drawText(r.x()+2, r.y() + (line_height*2), r.width() - 1, r.height() - 2,
-				         Qt.AlignLeft | Qt.AlignTop, date_pretty)
+				         Qt.AlignLeft | Qt.AlignTop, datestr)
 
 		if _TIMING:
 			_TIMING['paint_dates'] += time.time()-tm

@@ -481,13 +481,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                                         'columnGroup': 'Schedule',
 		                                                                         'width':80}),
 ##		    ('shoot_approved',  '',  'datetime',  True,    {'wordwrap': True,
-##		                                                    'cellClass':task_cell.TaskDateCell2,
 ##		                                                    'hidden': True, 'private': not SM,
 ##		                                                    'columnGroup': 'Schedule',
 ##		                                                    'width':80}),
-		    ('shoot_finished',  '',                     'datetime', True,       {'wordwrap': True,
+		    ('shoot_finished',  '',                     'date',     True,       {'wordwrap': True,
 		                                                                         'tooltip': ('The time the <b>last</b> frame was taken the shot.'),
-		                                                                         'cellClass': prdate.TaskDateCell2,
 		                                                                         'hidden': True, 'private': not S12H,
 		                                                                         'columnGroup': 'Schedule',
 		                                                                         'width':80}),
@@ -497,7 +495,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('sched_dop',       'D.O.P.',              'str',        True,     {'hidden': not SM,
 		                                                                        'private': not SM,
 		                                                                        'columnGroup': 'Schedule'}),
-
 
 ##			('shotgroup_id',              'Group Id',        'str',       False,   {'columnGroup': 'Schedule',
 ##		                                                                            'hidden': True,'private': not SM}),
@@ -569,7 +566,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			if self.projectname=='solan3':
 				task_column.hidden = True
 			self._columns_config.insert(i, task_column)
-			# 'cellClass':prdate.TaskDateCell2,
+
 			if self.projectname=='elias'\
 			   and step in ('block','anim','water','cache_anim','light','render','comp'):
 				i += 1

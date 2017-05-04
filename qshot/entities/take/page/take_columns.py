@@ -179,8 +179,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('moved',                   '',                 'bool',     True,   {'hidden':False, 'private': K4}),
 		    ('machine',                 '',                 'str',      True,   {'hidden':False, 'private': K4}),
 		    ('local_purged',            '',                 'bool',     True,   {'hidden':True,  'private': K4}),
-		    ('finished',                '',                 'datetime', DEV,    {'private': K4}), #'cellClass': prdate.TaskDateCell2,
-		    ('started',                 '',                 'datetime', DEV,    {'private': K4}), #'cellClass': prdate.TaskDateCell2,
+		    ('finished',                '',                 'date',     DEV,    {'private': K4}),
+		    ('started',                 '',                 'date',     DEV,    {'private': K4}),
 
 		    version_cell.VersionColumn('version_latest',  'Latest Version', gridConfig=gridConfig, hidden=True),
 ##		    ('comment_shot',            'Shot Comments',     'str',      True,  {'wordwrap': True, 'lineBreaks': True, 'private': not K4}),

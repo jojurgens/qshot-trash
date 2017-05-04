@@ -47,7 +47,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 			('closed',          '',             'bool',   False,    {}),
 		    ('reply_count',     'Replies',      'int',    False,    {'cellClass': note_cell.ReplyCell}),
-			('created_at',      'Date',         'datetime',False,   {'cellClass': note_cell.DateCell}),
+			('created_at',      'Date',         'date',   False,    {}),
 
 			('subject',         '',             'str',    True,     {}),
 			('content',         '',             'str',    True,     {'wordwrap': True,

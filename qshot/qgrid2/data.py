@@ -123,36 +123,46 @@ class Row(DictMixin):
 		else:
 			value = 'col not in rowDataX'
 
-		value_display = value_edit = value_sort = value
+		value_display = value_edit = value_sort = value_group = value
 
 		# NEW SORT
 		if colConfigX.code=='version_latest':
 			pass
 		elif value in ([],{},(),None):
 			value_display = ''
-			value_edit = ''
 			value_sort = 'zzzZZZzzz'
+
 		elif colConfigX.datatype in ('date','datetime'):
-			value_display = value_edit = value_sort = str(value)
+			import qshot.entities.prettydate as prettydate
+			datestr = prettydate.dataSetter(item, self, colConfigX, rowDataX)
+			cellDataX = {'value':   value,
+				         'edit':    value,
+				         'display': datestr,
+				         'group':   value,
+				         'sort':    datestr,
+				         'pixmap':  None}
+			return item, colConfigX, rowDataX, cellDataX
+
 		elif colConfigX.datatype == 'str':
-			value_display = value
 			value_sort = value.lower()
-			value_edit = value
+
 		elif colConfigX.datatype in ('int','float',):
-			value_display = str(value)
-			value_edit = value
-			value_sort = value
+			if colConfigX.hideZero and value in (0,'',None):
+				value_display = ''
+				value_display = 'zzzz'
+			else:
+				value_display = str(value)
+				value_sort = value
+
 		else:
 			value_display = str(value)
-			value_edit = value
-			value_sort = value
 		# /NEW SORT
 
 		cellDataX = {'value':   value,
-		             'edit':    value_edit,
+		             'edit':    value_edit or value,
 		             'display': value_display,
-		             'group':   value_display,
-				     'sort':    value_sort, # this wont actually be used if column has a sortSetter
+		             'group':   value_group or value_display,
+				     'sort':    value_sort or value, # this wont actually be used if column has a sortSetter
 		             'pixmap':  None}
 
 		return item, colConfigX, rowDataX, cellDataX
@@ -616,7 +626,7 @@ class DisplayData(QtCore.QObject):
 ##			#	print 'NEW WAY   ', self.ROWTIME + _TIMING['Data.setRowData TUPLE 2'][1]
 ##			qshot._timing._print_table('qgrid init cells', _TIMING['all cells init'])
 
-		if 1 or qshotConfig.debug['print_load_time']:
+		if qshotConfig.debug['print_load_time'] and self.length>300:
 			print '$     ADD %i ROWS in %s seconds' % (self.length, round(self.ROW_TIME,3))
 
 	def clear(self):

@@ -189,21 +189,6 @@ class HideZeroCell(qgrid_data.Cell):
 
 
 
-class DateCell(qgrid_data.Cell):
-	_icons = qshot.config_tasks.STATUSES._icons
-
-	def setCellData(self):
-		tm = time.time()
-		self.value = self._rowSourceData.get(self._columnConfig.code)
-		if self.value:
-			datestr = self.value.strftime('%d %B')
-			self.value_display = datestr
-		else:
-			self.value_display = ''
-
-		self._cellTime = time.time()-tm
-
-
 # ------------------------------------------------------------------------------
 
 

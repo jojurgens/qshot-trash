@@ -102,7 +102,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 			('start_date',    '',          'datetime',        False,
 		            {'wordwrap': True,
-		             'cellClass': prdate.TaskDateCell,
 		             'hidden': True,
 		             'cellDelegateClass': qgrid_entities.IconTextDelegate,
 		             'cellContextMenu': task_menu.TaskDateMenu,
@@ -111,7 +110,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 			('due_date',      'Deadline',          'datetime', False,
 		            {'wordwrap': True,
-		             'cellClass': prdate.TaskDateCell,
 		             'cellDelegateClass': qgrid_entities.IconTextDelegate,
 		             'cellContextMenu': task_menu.TaskDateMenu,
 		             'showMenuOnDoubleClick': True}),
