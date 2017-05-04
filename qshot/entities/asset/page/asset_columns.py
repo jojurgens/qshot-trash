@@ -102,7 +102,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('shortname',     'Short Name', 'str',      True,  {'hidden':not SM}),
 		    #                                                    'cellDelegateClass': EntityCodeDelegate}),
 		    icon_columns.StatusColumn(gridConfig=gridConfig,
-		                              progressBar=False,
 		                              hidden=not SM_ODD),
 
 		    ('type', 'Type', 'str',  True, {

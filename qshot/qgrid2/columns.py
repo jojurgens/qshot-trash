@@ -27,7 +27,7 @@ out iin detail. These include:
 
 class ColumnArgs(sdict):
 	"""Refactor hack - all ``ColumnConfig.args`` properties will be an instance of
-	this, rather than just a dict, so tha we can track the contents better"""
+	this, rather than just a dict, so that we can track the contents better"""
 	def __init__(self, **kwargs):
 		for key, typ in [('columns_hide',list),
 		                 ('defaultColumnWidths', list),
@@ -278,18 +278,22 @@ class Column(DictMixin):
 	    'nicename': '',            # str                   Same as ``code``, but it *should* be the same as ``nicename``.
 	    'datatype': 'str',         # str                   *str, int, float, bool* - any others? Rename to dataType.
 	    'editable': False,         # bool       False      Make column editable.
-	    'cellClass': None,         # DEPRECATED
 	    'grouping': True,          # bool       True       Grouping enabled for this column.
 	    'columnGroup': None,       #
 	    'hidden': False,           # bool       False      Column is hidden by default.
 	    'private': False,          # bool       False      Column is invisible.
+	    'width': 50,               # int        50         Width of column.
 	    'saveWidth': True,         # bool       True       Save column width to preferences.
 	    'saveWidthMinimum': None,  # int                   Enforce minimum column width when saving widths.
-	    'tooltip': '',             # str                   Tooltip to display in column header. Individual tooltips for each cell are set by WHATEVER we end up with after refactor.
+	    'headerTooltip': '',       # str                   Tooltip to display in column header. Individual tooltips for each cell are set when showCellTooltip is True.
+	    'showCellTooltip': False,
+	    'showTooltip': False,      # bool       False      Show cells's text in tooltip when mouse is over it
 	    'singleClick': False,      # bool       False      Edit on single mouse click
 	    'multiEdit': True,         # bool       True       Allow setting value for cells in multiple rows (str, int, float, or custom implementation)
-	                               #
-	    # formatting               #
+
+	    # formatting
+	    'cellClass': None,         # ...
+	    'cellDelegateClass': None, # ...
 	    'textColor': None,         # mixed                 Rgb values for text color, or an instance of ``qgrid.color.Color``
 	    'backgroundColor': None,   # mixed                 Rgb values for background color, or an instance of ``qgrid.color.Color``
 	    'icon': '',                #
@@ -302,14 +306,25 @@ class Column(DictMixin):
 	    'headerIcon': None,        # str                   Path to icon to show in the column header
 
 	    'isGroupingRow': False,    # bool       False      Internal use only.
-	    'showTooltip': False,      # bool       False      Show cells's text in tooltip when mouse is over it
 	    'cellContextMenu': None,   # class                 Class to use for context menu.
 	    'draggable': False,        # bool       False      Allow dragging row when grabbing this column. Dragging must be enabled on the view
 
 	    'fontConfig': {},
 	    'setters': {'tooltip': None},
 	    'showMenuOnDoubleClick': False,
+
+	    'colorOverrides2019': None, # not in use
+	    'auditing': None, # put in auditing columnGroup. Why do we need an arg for this?
+	    'groupHack': None, # dont remember
+	    'hideZero': False,
+	    'step': None, # task columns only
+	    'offsetLeft': None, # hardly used
+	    'offsetTop': None,  # hardly used
+	    'grouping': True,
+	    'cellDelegateArgs': None,
+	    'isFileName': False, # PathCell only - but might wanna use it
 	}
+	# dataSetter
 
 	_emptyPlaceholder = {
 			'value': '',
@@ -333,25 +348,26 @@ class Column(DictMixin):
 	             editable = None,
 	             gridConfig = None,
 	             **kwargs):
-		args =  dict((k,v) for k,v in locals().items() \
-		            if v and k in ('code', 'nicename', 'datatype',
-		                           'editable', 'gridConfig'))
-		kwargs.update(args)
+		for k in kwargs:
+			if k not in self._global_defaults:
+				print 'UNKNOWN COLUMN ARGUMENT:',k
+
+		kwargs.update({'code':code, 'nicename':nicename, 'datatype':datatype, 'editable':editable, 'gridConfig':gridConfig})
 		self.gridConfig = gridConfig
 
-		slef = self.__dict__
+		selfdict = self.__dict__
 		for k, v in kwargs.items():
-			# cant do self.__dict__.update(kwargs), because passed callables
+			# Can't do self.__dict__.update(kwargs), because passed callables
 			# aren't included for some reason
-			slef[k] = v
+			selfdict[k] = v
 
 		for k,v in self._defaults.items():
-			if k not in slef or slef[k] is None:
-				slef[k] = v
+			if k not in selfdict or selfdict[k] is None:
+				selfdict[k] = v
 
 		for k,v in self._global_defaults.items():
-			if k not in slef or slef[k] is None:
-				slef[k] = v
+			if k not in selfdict or selfdict[k] is None:
+				selfdict[k] = v
 
 		self._CODE = self.code
 
@@ -386,7 +402,7 @@ class ColumnList(DictMixin):
 	__logname = 'qgrid.columns.Columns'
 	__debug = qshot.loggers.register_logger(__logname).debug
 
-	def __init__(self, columns=None, data=None, columnOrder=None, gridConfig=None):
+	def __init__(self, columns=None, data=None, columnOrder=None, gridConfig=None, secretArgument=''):
 		self.__debug('')
 		if columns[0].get('code') != ' ':
 			columns.insert(0, {'code': ' ',
@@ -396,6 +412,8 @@ class ColumnList(DictMixin):
 			                   'nicename': ' ',
 			                   'hidden': True,
 			                   'width': 30})
+		if secretArgument != 'fuckDolly':
+			raise qshot.FUCK_THIS_SHIT("secretArgument != 'fuckDolly'")
 		self.gridConfig = gridConfig
 
 		# TODO: Watch out for mismatch, dual entries in columnOrder (rulletrappen description)

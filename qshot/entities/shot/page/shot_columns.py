@@ -149,7 +149,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    path_columns.PathColumn('audio', columnGroup='Editorial', hidden=True),
 ##		    ('audio',         '',         'str',       True,    {'wordwrap': 1,
 ##		                                                         'hidden':True,
-##		                                                         'showTooltip': True,
+##		                                                         'showCellTooltip': True,
 ##		                                                         'columnGroup': 'Editorial'}),
 		    ('audio_offset',      '',       'int',  True,    {'hidden':True,
 		                                                      'columnGroup': 'Editorial'}),
@@ -157,12 +157,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ##('screenplay',        '',           'str',     edit,    {'private': projectname != 'elias',
 		    ##                                                         'width':250,
 		    ##                                                         'lineBreaks': True,
-		    ##                                                         'showTooltip': True}),
+		    ##                                                         'showCellTooltip': True}),
             ##
 		    ('description',     '',          'str', edit,   {'hidden': options['show_description'],
 		                                                     'lineBreaks': True,
 		                                                     'width':50,
-		                                                     'showTooltip': True}),
+		                                                     'showCellTooltip': True}),
 		    ('time_of_day',      'Time of Day','str',True,  {'hidden': not SM and projectname not in ('elias','dbconfig'),
 		                                                     'cellDelegateClass': misc_columns.TimeOfDayDelegate,
 		                                                     'wordwrap':  False,
@@ -194,10 +194,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			    #('Version>audio',          'Ver Audio',            'str',      False, {'wordwrap': True}),
 			    #('Version>path_root',      'Ver Path Root',        'str',      False, {'wordwrap': True}),
 			    ('Version>path_base',      'Ver Path',             'str',      False, {'textColor':grey,
-			                                                                           'showTooltip': True}),
+			                                                                           'showCellTooltip': True}),
 			    #('Version>path_proxy',      'Ver Path Proxy',             'str',      False, {'textColor':grey,
 			    #                                                                              'wordwrap': True,
-			    #                                                                              'showTooltip': True}),
+			    #                                                                              'showCellTooltip': True}),
 			    #('Version>movie_path',     'Ver Movie',            'str',     False, {'textColor':grey,
 			    #                                                                      'hidden': False})
 			]
@@ -405,7 +405,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			                              'columnGroup': ['Breakdown', 'Vfx']['vfx' in code],
 			                              #'cellContextMenu': contextmenus.get(code),
 			                              'lineBreaks': code.startswith('sm_'),
-			                              'showTooltip': code.startswith('sm_'),
+			                              'showCellTooltip': code.startswith('sm_'),
 			                              ##'cellClass': cellClass,
 			                              'width': 50}])
 
@@ -505,7 +505,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 		    ('sm_notes',    'Breakdown Notes',          'str',      True,    {'private': not S12H,
 		                                                                   'hidden': not SM,
-		                                                                   'showTooltip': True,
+		                                                                   'showCellTooltip': True,
 		                                                                   'wordwrap': True,
 		                                                                   'lineBreaks': True})]
 		start_at = 0

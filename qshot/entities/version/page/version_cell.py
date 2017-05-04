@@ -42,7 +42,7 @@ class VersionColumn(qgrid_columns.Column):
 	    'editable':   False,
 	    'FANCY_NEW':  True,
 	    'width':      230,
-	    'showTooltip':True
+	    'showCellTooltip':True
 	    #` 'cellDelegateClass': qgrid_delegates.HtmlDelegate
 	}
 	__debug = qshot.loggers.register_logger('qshot.entities.version.page.version_cell.VersionColumn').debug

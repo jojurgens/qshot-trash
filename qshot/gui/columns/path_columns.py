@@ -91,7 +91,7 @@ class PathColumn(qgrid_columns.Column):
 		#'cellDelegateClass': PathDelegate,
 		'cellClass': PathCell,
 		'cellContextMenu': PathContextMenu,
-	    'showTooltip': True,
+	    'showCellTooltip': True,
 	    'wordwrap': True,
 	}
 

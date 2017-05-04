@@ -54,7 +54,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		                                                             'html': True,
 		                                                             'cellClass': note_cell.ContentCell,
 		                                                             'lineBreaks': True,
-		                                                             'showToolTip': True}),
+		                                                             'showCellTooltip': True}),
 			]
 		return config
 

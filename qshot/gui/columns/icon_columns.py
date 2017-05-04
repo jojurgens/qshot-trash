@@ -20,13 +20,13 @@ class StatusDelegate(qgrid_delegates.BaseDelegate):
 		x, y, w, h  = r.x(), r.y(), r.width(), r.height()
 
 		DRAW_CENTERED = True
-		##if colConfigX.progressBar:
-		##	colConfigX.progressBar
+		##if colConfigX.cellProgressBar:
+		##	colConfigX.cellProgressBar
 	##
 		### todo; Statuses on  Solan1 takes
 		##if QCONFIG.NEW_STYLE_STATUSES\
 		##   and cellDataX['display'] \
-		##   and colConfigX.progressBar\
+		##   and colConfigX.cellProgressBar\
 		##   and cellDataX['cellDataX'].code not in ('rej', 'omt','hld'):
 		##	draw_progress_bar(painter, cell, x, y+16, w, 2)
 
@@ -71,7 +71,7 @@ class StatusColumn(IconColumn):
 			'nicename':    'Status',
 			'width':       25,
 			'copyable':    False,
-			'progressBar': True,
+			'cellProgressBar': True,
 			'cellDelegateClass': StatusDelegate,
 			'cellContextMenu': qshot.gui.menus.StatusContextMenu,
 			'showMenuOnDoubleClick': True,
@@ -120,7 +120,7 @@ class TaskLinkColumn(IconColumn):
 			'nicename':    'Link',
 			'width':       25,
 			'copyable':    False,
-			'progressBar': False,
+			'cellProgressBar': False,
 			'cellDelegateClass': StatusDelegate,
 			#'cellContextMenu': qshot.gui.menus.StatusContextMenu,
 			#'showMenuOnDoubleClick': True,

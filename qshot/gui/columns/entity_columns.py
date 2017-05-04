@@ -17,7 +17,7 @@ class AssetCodeColumn(qgrid_columns.Column):
 			#'showMenuOnDoubleClick': True,
 			#'width': 25,
 			#'copyable': False,
-			#'progressBar': True
+			#'cellProgressBar': True
 		}
 		super(AssetCodeColumn, self).__init__(*args, **kwargs)
 

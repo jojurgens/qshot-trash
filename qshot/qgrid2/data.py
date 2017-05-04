@@ -526,7 +526,7 @@ class Cell(DictMixin):
 		# TODO: font metrics
 		if self.__dict__.get('tooltip'):
 			return self.__dict__['tooltip']
-		if self._columnConfig.showTooltip:
+		if self._columnConfig.showCellTooltip:
 			# gotta improve this - pass tooltip as part of data, and wordwrap and stuff
 			if len(self.value_display) > 80 \
 			   and self._columnConfig.get('wrapTooltip') is not False:
