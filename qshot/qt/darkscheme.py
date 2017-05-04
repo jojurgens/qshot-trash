@@ -365,7 +365,8 @@ def applyScheme(gui, dark=True, style=look['style'],
 
 			tm = time.time()
 			gui.setStyleSheet(stylesheet)
-			print 'Apply Stylesheet to widget', round(time.time()-tm, 3)
+			if time.time()-tm > 0.1:
+				print 'SLOW: Apply Stylesheet to widget', round(time.time()-tm, 3)
 			LOG.debug('Applied stylesheet to widget in %s seconds' % round(time.time()-tm, 3))
 
 ##			tm = time.time()

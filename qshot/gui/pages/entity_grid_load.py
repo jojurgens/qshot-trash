@@ -183,7 +183,7 @@ class GridLoader(object):
 			          '*_loadProgressively-1: %i %sss' % (len(entity_list),entity_type.lower()),
 			          time_load=True)
 			self._loadlog(TITS.message)
-		else:
+		elif entity_list_obj._timing['init entities'] > 0.3:
 			print '[TIMING]: init %i entities: %s #28938-b'\
 			      % (len(entity_list), entity_list_obj._timing['init entities'])
 			print '[TIMING] db request', round(time.time()-tm, 3),' #28938-a'

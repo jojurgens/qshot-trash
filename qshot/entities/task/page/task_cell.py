@@ -12,9 +12,7 @@ import qshot.config_tasks as config_tasks
 import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.entities.task.page.task_menu as task_menu
 import task_summary
-#import qshot.entities.prettydate as prdate
-#from qshot.entities.prettydate import task_cell_pretty_date1 as prettydate
-#from qshot.entities.prettydate import task_cell_pretty_date2 as pretty_date2
+
 if qshot.QGRID1:
 	import qshot.qgrid.data as qgrid_data
 	import qshot.qgrid.delegates as qgrid_delegates
@@ -210,9 +208,6 @@ class TaskLinkSeqAssTypeCell(TaskCodeCell):
 			self.value = self.value_sort = self.value_display = ''
 
 		self._cellTime = time.time()-tm
-
-
-
 
 
 class TaskLinkDelegate(qgrid_entities.IconTextDelegate):

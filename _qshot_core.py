@@ -413,7 +413,8 @@ class Application(object):
 				darkscheme.applyScheme(self.window, style=None)
 		if plastique:
 			self.qapplication().setStyle('Plastique')
-		print 'APPLY SCHEME: %s sec, plastique=%s' % (round(time.time()-tm, 3), plastique)
+		if time.time()-tm > 0.2:
+			print 'SLOW: Apply scheme: %s sec, plastique=%s' % (round(time.time()-tm, 3), plastique)
 
 	def set_widget_stylesheet(self, name, widget, *args, **kwargs):
 		import qshot.configg.gui

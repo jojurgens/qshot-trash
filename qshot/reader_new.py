@@ -223,7 +223,8 @@ def READ_find_versions(filters, query_name='q::READ_find_versions'):
 					v.shot['entity_type'] = 'Shot'
 				else:
 					v['shot'] = shots_on_versions.get(v['shot_id'])
-					v['shot']['entity_type'] = 'Shot'
+					if v['shot']:
+						v['shot']['entity_type'] = 'Shot'
 
 		else:
 			for v in versions:

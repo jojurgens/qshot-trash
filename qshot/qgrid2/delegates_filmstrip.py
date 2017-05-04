@@ -783,8 +783,8 @@ class ImageDelegate(BaseDelegate):
 
 		# Aligned top/middle
 		left = ((option.rect.width() - pixmap.width())
-		        / 2 + option.rect.x() + self.columnSingle.get('offsetLeft', 3))
-		top = option.rect.y() + self.columnSingle.get('offsetTop', 3)
+		        / 2 + option.rect.x() + (self.columnSingle.offsetLeft or 3))
+		top = option.rect.y() + (self.columnSingle.offsetTop or 3)
 		painter.drawPixmap(left, top, pixmap)
 		if DELEGATE_TIMING:
 			DELEGATE_TIMING['paintIcon'][1] += ttime()-tm
