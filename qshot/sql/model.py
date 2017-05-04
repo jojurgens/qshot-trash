@@ -1233,8 +1233,8 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	_note_count = sq.Column(sq.Integer, nullable=True, info={'no_events': True})
 	_metadata   = sq.Column(sq.VARCHAR(9000), info={'no_events': True})
 
-	duration_str=sq.Column(sq.String(32))            # 48471 deprecate Task.duration/duration_str
-	duration    = sq.Column(sq.Float, nullable=True) # 48471 deprecate Task.duration/duration_str
+	#duration_str=sq.Column(sq.String(32))            # delete column
+	#duration    = sq.Column(sq.Float, nullable=True) # delete column
 
 
 	@property
