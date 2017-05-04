@@ -7,6 +7,8 @@ if 'nuke' in sys.executable.lower():
 else:
 	from _debug import nuke
 
+from _debug import wing
+
 LOG_LEVEL = 39
 def log(level, message):
 	if level <= LOG_LEVEL:
@@ -61,6 +63,11 @@ def onScriptLoad():
 			import qshot.sm.nuke.load_take_denoise as load
 			load.main()
 
+		if env.get('NUKE_EXECUTE_ON_STARTUP')=='knerten4_denoise':
+			import qshot.projects.knerten4.load_knerten_denoise as load
+			reload(load)
+			load.main(**env)
+
 		elif NUKE_EXECUTE_ON_STARTUP=='solan2_pushcrop':
 			# dont remember how this works
 			load_pushcrop(ARGS)
@@ -94,8 +101,6 @@ def load_pushcrop_cleanup(args):
 @qshot.catch_errors
 def load_template_shit():
 	# Look for a backdrop node called qshot_template, which is what tells us that we should run autoload on current scene (SM only)
-	#from _debug import wing
-	#wing()
 	template = [n for n in nuke.allNodes('BackdropNode') if n.name()=='qshot_template']
 	if not template:
 		template = nuke.allNodes('qshot_template.gizmo') or nuke.allNodes('qshot_template')

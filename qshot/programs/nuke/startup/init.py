@@ -1,19 +1,12 @@
 import os, sys, time
 
 print 'Load Qshot Python scripts from', __file__
-from _debug import *
+import _debug
 
 if 'nuke' in sys.executable.lower():
 	import nuke
 else:
-	from _debug import _dummy_nuke
-	nuke = _DummyNuke()
-
-@catch_errors('Installing callbacks failed.\n'
-              'Automatically loading footage into read nodes will not work.')
-def _install_callbacks():
-	import callbacks
-	callbacks.install()
+	nuke = _debug._DummyNuke()
 
 
 #-------------------------------------------------------------------------------
@@ -24,11 +17,18 @@ if qnuke_root not in sys.path:
 	sys.path.insert(0, qnuke_root)
 	sys.path.insert(1, qnuke_root+os.sep+'startup')
 
-_install_callbacks()
+##_install_callbacks()
 ##import qmenu_add
 ##qmenu_add.qmenu()
 #-------------------------------------------------------------------------------
 # some basic helper commands. Move this somewhere else
+
+
+@_debug.catch_errors('Installing callbacks failed.\n'
+                     'Automatically loading footage into read nodes will not work.')
+def _install_callbacks():
+	import callbacks
+	callbacks.install()
 
 def node(name):
 	nodes = [n for n in nuke.allNodes() if n.name()==name]
@@ -39,5 +39,10 @@ def makedir():
 	pth = os.path.dirname(nuke.filename(nuke.thisNode()))
 	if not os.path.exists(pth):
 		os.makedirs(pth)
+
+def init():
+	_install_callbacks()
+	import __main__
+	__main__.node = node
 
 nuke.pluginAddPath(r'C:\qvisten_pipeline\qshot_64\qshot\programs\nuke\startup\gizmos')

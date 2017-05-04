@@ -64,6 +64,11 @@ if USERNAME in ('frode',):#'jo','joju'):
 
 
 def startup(): # print '\n'.join(sorted(sys.path))
+	"""
+	* Cleanup sys.path - sometimes there are too many qshot entries
+	* Convert forward slash to backward slash in sys.path (should of course
+	  only do this to qshot related paths)
+	"""
 	if getattr(__main__, '__QSHOT_STARTED__', False):
 		return
 	if os.name=='nt':
@@ -71,7 +76,7 @@ def startup(): # print '\n'.join(sorted(sys.path))
 			if '/' in x:
 				sys.path[i] = x.replace('/','\\')
 
-	# remove any occurence of qshot from sys,path, in order to reset it
+	# Remove any occurence of qshot from sys.path, in order to reset it
 	syspath = sys.path[:]
 	for i, p in enumerate(sys.path):
 		if 'qshot' in p and ROOT not in p:
