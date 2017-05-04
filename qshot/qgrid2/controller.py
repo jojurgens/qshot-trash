@@ -71,6 +71,7 @@ class Controller(QtCore.QObject):
 	signal_doubleClick = QtCore.Signal(object, object)
 
 	#signal_somethingHappened = QtCore.Signal(object, object)
+	SELECTION_CHANGED_SIGNAL = QtCore.Signal(object)
 
 	if QCONFIG.EMIT_DATA:
 		signal_selectionChanged_DATA              = QtCore.Signal(object, list)
@@ -342,6 +343,7 @@ class Controller(QtCore.QObject):
 	def _initColumns(self, columnConfig):
 		self.COLUMNS = self._classes['Columns'](columnConfig, None,
 		                                        self.savedSettings.get('columnOrder'),
+		                                        secretArgument = 'fuckDolly',
 		                                        gridConfig = self.gridConfig)
 		isinstance(self.COLUMNS, _qgrid_columns.ColumnList) # wing ide
 
@@ -454,6 +456,8 @@ class Controller(QtCore.QObject):
 		self.vm = self.viewManager
 
 		for view in self.viewManager.views():
+			view.SELECTION_CHANGED_SIGNAL.connect(self.SELECTION_CHANGED_SIGNAL)
+
 			if QCONFIG.EMIT_DATA:
 				view.signal_selectionChanged_DATA.connect(
 				    lambda *x: self.emitSignal('1250 selectionChanged',

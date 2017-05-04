@@ -700,6 +700,9 @@ class QshotWindow(qtwindow.MainWindow):
 	def on_after_selection_changed_VIEW(self, page, view, selected):
 		self
 
+	def ON_SELECTION_CHANGED_SIGNAL(self, data):
+		data
+
 	def on_view_selection_changed_DATA(self, page, view, selected):
 		"""Called when Controller.signal_selectionChanged_DATA is emitted.
 		Calls ``self.statusbar_contents()`` to set the statusbar text.
@@ -707,6 +710,7 @@ class QshotWindow(qtwindow.MainWindow):
 		The same signal is picked up by EntityPage._on_grid_selection_changed_DATA"""
 		self._log.debug('')
 		self.statusbar_contents.set_info('', page) #
+
 ##		url = self.APP.copy_link(setClipboard=False)
 ##		if len(url)>160:
 ##			self.gui.url.setText(url[:150]+'...')

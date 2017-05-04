@@ -874,7 +874,6 @@ class _ViewBase(_DragDropMixin):
 
 	def _emitDelayedSignal(self):
 		self.__debug('')
-		scle = self.getSelected()
 		if SIGNALS:
 			self.signal_afterSelectionChanged_delayed.emit(self, self.getSelected())
 
@@ -1018,6 +1017,14 @@ class _ViewBase(_DragDropMixin):
 			selected = self.getSelected()
 			#_DEBUG('_emit_ON_selectionChanged() > self.signal_selectionChanged_DATA.emit(self, selected)')
 			self.signal_selectionChanged_DATA.emit(self, selected)
+
+			if qshot.QGRID_SELECTIONCHANGED_DRASTIC_REFACTOR:
+				self.SELECTION_CHANGED_SIGNAL.emit({'selected': selected,
+				                                    'time': time.time(),
+				                                    'view': self})
+			else:
+				self.SELECTION_CHANGED_SIGNAL.emit({'view':self})
+
 		if qshotConfig.EMIT_INDEXES:
 			#_DEBUG('_emit_ON_selectionChanged() > self.getSelectedIndexes()')
 			selectedIndexes = self.getSelectedIndexes('_ViewBase._emit_ON_selectionChanged')
@@ -1098,9 +1105,48 @@ class _ViewBase(_DragDropMixin):
 		return visibleRows
 
 	TIMER_GET_SELECTED = 0
-	TIMER_GET_SELECTED_whatthefuck = dict((x,0) for x in ('indexes','currentIndex',
-	                'internalPointer','colnum','columnConfig','cell','rownum', 'getRowCell'))
+	TIMER_GET_SELECTED_whatthefuck = dict((x,0) \
+	        for x in ('indexes','currentIndex','doodah','total',
+	                  'internalPointer','colnum','columnConfig',
+	                  'cell','rownum', 'getRowCell',
+	                  'count'))
 	TIMER_GET_SELECTED_whatthefuck_single = {}
+
+	#if qshot.QGRID_SELECTIONCHANGED_DRASTIC_REFACTOR:
+	def getSelected2(self):
+		def timeit(what, tm):
+			tm2 = time.time()
+			self.TIMER_GET_SELECTED_whatthefuck[what] += (tm2-tm)
+			return tm2
+
+		TM = tm = time.time()
+		indexes = self.selectionModel().selectedRows()
+		tm = timeit('indexes', tm)
+
+		rows = []
+		for index in indexes:
+			item = index.internalPointer()
+
+			if item.isGroupingRow:
+				continue
+			#colnum = currentIndex.column()
+			#tm = timeit('colnum', tm)
+
+			# this fails if grouping, i think
+			#columnConfig = item.columnConfig(colnum, caller='View.getSelected')
+			#tm = timeit('columnConfig', tm)
+			#
+			#rownum = index.row()
+			#tm = timeit('rownum', tm)
+
+			rows.append((index, item, item.itemRowSourceData))
+			tm = timeit('doodah', tm)
+
+		self.TIMER_GET_SELECTED += (time.time()-TM)
+		self.TIMER_GET_SELECTED_count += 1
+		self.TIMER_GET_SELECTED_whatthefuck['count'] += len(indexes)
+		print self.TIMER_GET_SELECTED_count, self.TIMER_GET_SELECTED
+		return rows
 
 	def getSelected(self):
 		# TODO: ? Get selected column number. This remains the same when columns
@@ -1112,7 +1158,7 @@ class _ViewBase(_DragDropMixin):
 			self.TIMER_GET_SELECTED_whatthefuck_single[what] = (tm2-tm)
 			return tm2
 
-		tm = time.time()
+		TM = tm = time.time()
 		indexes = self.selectionModel().selectedRows()
 		tm = timeit('indexes', tm)
 
@@ -1139,28 +1185,32 @@ class _ViewBase(_DragDropMixin):
 			cell = item.getRowCell(colnum)
 			tm = timeit('getRowCell', tm)
 			rows.append(sdict(
-				#item =      item,
-				#row =      item,
-				treeItemx = item,
-			    celldata   = cell,
-				#index =    index,
-				#currentIndex = currentIndex,
-				rownum =   rownum,
-				colnum =   colnum,
-				#rowdata =  item.itemData,
-				sourcedata = item.itemRowSourceData,
-				columnConfig = columnConfig,
-				#celldata = item.getRowCell[colnum]
-			))
+		        #item =      item,
+		        #row =      item,
+		        treeItemx = item,
+		        celldata   = cell,
+		        #index =    index,
+		        #currentIndex = currentIndex,
+		        #rownum =   rownum,
+		        #colnum =   colnum,
+		        #rowdata =  item.itemData,
+		        sourcedata = item.itemRowSourceData,
+		        columnConfig = columnConfig,
+		        #celldata = item.getRowCell[colnum]
+		    ))
+			tm = timeit('doodah', tm)
 			#rows[-1]['sourcedata'] = item.itemData[0]._rowSourceData
-			self.__debug('getSelected %i rows' % len(rows))
+			#self.__debug('getSelected %i rows' % len(rows))
 			#print('View.getSelected %i rows - %s sec' % (len(rows), time.time()-tm))
 
-		self.TIMER_GET_SELECTED += (time.time()-tm)
+		self.TIMER_GET_SELECTED += (time.time()-TM)
 		self.TIMER_GET_SELECTED_count += 1
-		#print self.TIMER_GET_SELECTED_count, self.TIMER_GET_SELECTED
-
+		print self.TIMER_GET_SELECTED_count, self.TIMER_GET_SELECTED
 		return rows
+
+	def __printSelection(self):
+		for k, v in self.TIMER_GET_SELECTED_whatthefuck.items():
+			print k.ljust(20), v
 
 
 	def getSelectedIndexes(self, caller=''): # rename
@@ -1367,6 +1417,8 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 	if qshotConfig.EMIT_DATA:
 		signal_selectionChanged_DATA              = QtCore.pyqtSignal(object, list) # emits self.getSelected()> items/selection data
 		signal_afterSelectionChanged_DATA         = QtCore.pyqtSignal(object, list)
+
+	SELECTION_CHANGED_SIGNAL = QtCore.Signal(object)
 
 	if qshotConfig.EMIT_INDEXES:
 		signal_selectionChanged_INDEXES      = QtCore.pyqtSignal(object, list)
@@ -1698,7 +1750,8 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 				'editable': col['editable'],
 				'underCursor': self._underCursor
 			}
-			args.update(col.get('cellDelegateArgs',{}))
+			if col.cellDelegateArgs:
+				args.update(col.cellDelegateArgs)
 
 			# fixme: using both datatype and delegate is messy
 			# eg {datatype':'entity',html:True}
@@ -2016,6 +2069,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 
 
 class ListView(QtGui.QListView, _ViewBase):
+	SELECTION_CHANGED_SIGNAL = QtCore.Signal(object)
 	if qshotConfig.EMIT_DATA:
 		signal_selectionChanged_DATA         = QtCore.pyqtSignal(object, list)
 		signal_afterSelectionChanged_DATA    = QtCore.pyqtSignal(object, list)
