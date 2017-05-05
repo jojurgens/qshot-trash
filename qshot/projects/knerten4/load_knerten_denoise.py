@@ -1,4 +1,5 @@
 import nuke
+from _debug import wing
 
 def log(level, message, prefix='', prnt=True, linenumber=True):
 	if linenumber:
@@ -26,7 +27,6 @@ def log(level, message, prefix='', prnt=True, linenumber=True):
 	return
 
 """
-
 nuke.scriptOpen('G:/hakkebakke/footage/templates/hakkebakke_denoise_template_J_OPS_v002.nk')
 import qshot.sm.nuke.load_take_denoise as load_take_denoise
 load_take_denoise.main(NUKE_INPUT = 'G:/hakkebakke/footage/q200.0/shots/q200.0_s016.0/take/q200-0_s016-0.dgn/q200-0_s016-0_Take_anim1-t4/q200-0_s016-0_anim1-t4_X1/q200-0_s016-0_anim1-t4_X1_%04d.cr2',
@@ -50,6 +50,7 @@ def main(NUKE_EXECUTE_ON_STARTUP = '',
          NUKE_DISABLE_NODES = '',
          NUKE_LUT = '',
          **swallow):
+	wing()
 	# TODO: Read env vars?
 
 	# When NUKE_EXECUTE_ON_STARTUP is 'solan2_denoise' OR sm_denoise we will have loaded the

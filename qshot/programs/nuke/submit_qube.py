@@ -142,7 +142,7 @@ if IS_NUKE and not NUKE_PATH:
 try:
 	import qrender
 except:
-	sys.path.append(r'S:\pipeline\qscripts\qScripts_beta\qscripts\packages\qrender\qrender_2_2')
+	sys.path.append(r'S:\pipeline\qscripts\qScripts_beta\qscripts\packages\qrender\qrender_2_3')
 	import qrender
 
 import qshot
@@ -274,10 +274,10 @@ def submit_from_nuke(nukefile = '',
 	logfile = nukefile.replace('.nk','.log')
 	license = '-ix' if gui_license else '-x'
 	cmdline = [r'"{nuke_exe}" ',
-	           '-t -m 8 ',             # terminal only (no gui); if <script> is a .py file it will be executed
+	           '-t ',                    # terminal only (no gui); if <script> is a .py file it will be executed
 	           '{license} "{nukefile}"', # execute the script (rather than edit it)
 	           '--X "{nukefile}"',
-	           '--Pf "{logfile}"', # set filename to write performance profile to after render. This will turn on measurement of performance metrics
+	           '--Pf "{logfile}"',       # set filename to write performance profile to after render. This will turn on measurement of performance metrics
 	           'QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP']
 	cmdline = '  '.join(cmdline).format(**locals())
 	#'-x {writeNodes_str}', #  execute the script (rather than edit it)
@@ -306,6 +306,8 @@ def submit_from_nuke(nukefile = '',
 		    #'regex_outputPaths': r'Writing (.*) took [0-9.\-]+ seconds'
 		}
 	}
+	#import wing
+	#reload(wing)
 	if gui_license:
 		qube_args['name'] += ' gui_license'
 		qube_args['prototype'] = 'pyCmdrange'
@@ -325,11 +327,15 @@ def submit_from_nuke(nukefile = '',
 ##		qube_args.update({'omitgroups':   _omitgroups})
 ##		qube_args.update({'omitgroups':   _omitgroups})
 		qube_args.update({'reservations': qrender_config2.get_setting(jobtype, 'reservations', **qube_args)})
-
+		#qube_args['reservations'] = qube_args['reservations'].replace('license.nuke', 'license_host.nuke')
 	if vray:
-		qube_args['reservations'] = 'license.nuke_r=1,global.vray=1,host.processors=1+'
+		qube_args['reservations'] = ('global.vray,' + \
+		                             qrender_config2.get_setting(jobtype, 'reservations', **qube_args))
 		qube_args['groups'] = ''
+		qube_args['priority'] = 45
 		qube_args['hosts'] = 'SM01,SM04'
+		qube_args['package']['rangeChunkSize'] = 1
+		qube_args['package']['rangeExecution'] = 'chunks:10'
 
 	if gui_license:
 		qube_args['reservations'] = qube_args['reservations'].replace('nuke_r','nuke_i')

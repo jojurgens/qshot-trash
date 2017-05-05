@@ -42,6 +42,7 @@ def onScriptLoad():
 
 	env = dict((k,v) for k,v in os.environ.items()
 	           if k.startswith('NUKE_'))
+	NUKE_EXECUTE_ON_STARTUP = env.get('NUKE_EXECUTE_ON_STARTUP')
 
 	if env.get('NUKE_EXECUTE_PYTHON'):
 		import imp
@@ -52,18 +53,18 @@ def onScriptLoad():
 		module.main()
 		return
 
-	elif env.get('NUKE_EXECUTE_ON_STARTUP'):
+	elif NUKE_EXECUTE_ON_STARTUP:
 		"""
 		If NUKE_EXECUTE_ON_STARTUP is set, it usually means that this script is
 		running in a command line session - usually through Qube - and arguments
 		are set as environment variables (which im sure can be done as arguments
 		to nuke commandline, but no time for that now)
 		"""
-		if env.get('NUKE_EXECUTE_ON_STARTUP')=='solan2_denoise':
+		if NUKE_EXECUTE_ON_STARTUP=='solan2_denoise':
 			import qshot.sm.nuke.load_take_denoise as load
-			load.main()
+			load.main(**env)
 
-		if env.get('NUKE_EXECUTE_ON_STARTUP')=='knerten4_denoise':
+		if NUKE_EXECUTE_ON_STARTUP=='knerten4_denoise' and 'knerten' in filepath:
 			import qshot.projects.knerten4.load_knerten_denoise as load
 			reload(load)
 			load.main(**env)
