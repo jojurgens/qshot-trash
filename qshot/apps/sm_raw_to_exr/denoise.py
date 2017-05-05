@@ -66,7 +66,7 @@ def submit_denoise(take, paths, exposure=1, default_args=None, five_k=False):
 			    'agenda':         qb.genchunks(chunks, framerange_str),
 			    ##'cpus':           6,
 			    'prototype':        'cmdrange',
-			    ##'priority':       rconfig.priorities['nuke_denoise'],
+			    'priority':       51,
 			    #'groups':         'nuke',
 			    'hostorder':        '+host.comprank',
 			    'reservations':   rconfig.reservations['nuke'],
