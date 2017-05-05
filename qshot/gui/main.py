@@ -709,6 +709,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		The same signal is picked up by EntityPage._on_grid_selection_changed_DATA"""
 		self._log.debug('')
+		print 'RECEIVED THE COCK', time.time()-view.TITFUCK
 		self.statusbar_contents.set_info('', page) #
 
 ##		url = self.APP.copy_link(setClipboard=False)
