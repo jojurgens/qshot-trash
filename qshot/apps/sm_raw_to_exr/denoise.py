@@ -69,7 +69,7 @@ def submit_denoise(take, paths, exposure=1, default_args=None, five_k=False):
 			    ##'priority':       rconfig.priorities['nuke_denoise'],
 			    #'groups':         'nuke',
 			    'hostorder':        '+host.comprank',
-			    ##'reservations':   rconfig.reservations['nuke'],
+			    'reservations':   rconfig.reservations['nuke'],
 		        #'notes':    'Submitted from %s\nQshot version %s' % (__file__, qshot.__detailed_version__),
 		        'package': {
 			        'executable':     nuke_exe,
