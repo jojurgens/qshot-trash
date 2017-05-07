@@ -25,8 +25,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('primary_owner_name',    'Owner',             'str',    EDIT,   {}),
 			('comments',              '',                  'str',    True,   {}),
 
-			('comprank',              'Qube\nCompRank',         'int',    False,  {}),
-			('gpurank',               'Qube\nGpuRank',         'int',    False,  {}),
+			('comprank',              'Qube\nCompRank',    'int',    False,  {}),
+			('comprank_group',        'Qube\nRankGroup',   'int',    True,  {}),
+			('gpurank',               'Qube\nGpuRank',     'int',    False,  {}),
 			#('qbstate',               'Qube\nState',       'str',    False,  {}),
 			('qbdescription',         'Qube\nDescription', 'str',    False,  {}),
 			('qbresources',           'Qube\nResources',   'str',    False,  HIDDEN),
@@ -44,7 +45,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			#('qshot',                  '',              'str',      True,   {}),
 			#('qshot_beta',             'Qshot\nBeta',   'str',      True,   {}),
 			#('qshot_64',               '',              'str',      True,   {}),
-			('python_benchmark',       'Python\nBenchmark','str',    False,  {}),
+			('python_benchmark',       'Python\nBenchmark','int',    False,  {}),
 		]
 		return columns
 

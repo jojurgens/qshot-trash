@@ -497,6 +497,7 @@ class Computer(_b.EntityBase, DeclarativeBase):
 	qshot_beta          = sq.Column(sq.String(24),  default='')  #lc
 	qshot_64            = sq.Column(sq.String(24),  default='')  #lc
 	python_benchmark    = sq.Column(sq.Float)
+	comprank_group      = sq.Column(sq.Integer)
 
 # ==============================================================================
 
