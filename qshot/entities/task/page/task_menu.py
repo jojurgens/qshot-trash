@@ -161,7 +161,7 @@ class _TaskSummaryMenu_base(object):
 
 		self._add_statuses(False)
 		if data['entity_type'] == 'Shot'\
-		   and self.first.columnConfig.step == 'shoot':
+		   and self.first.kolumnConfig.step == 'shoot':
 			return
 
 		if USER:
@@ -231,7 +231,7 @@ class _TaskSummaryMenu_base(object):
 
 
 ##	def add_header_icon(self):
-##		headerIcon = self.first.columnConfig.get('headerIcon')
+##		headerIcon = self.first.kolumnConfig.get('headerIcon')
 ##		if headerIcon:
 ##			step_icon = QtGui.QIcon(headerIcon)
 ##			self.makeAction(self.step, icon=step_icon)
@@ -350,7 +350,7 @@ class TaskSummaryMenu(_TaskSummaryMenu_base,
 		self.single = len(self.selected)==1
 		self.first = self.selected and self.selected[0] or {}
 		self.firstItem = self.selectedItems and self.selectedItems[0] or None
-		self.columnConfig = self.first.columnConfig
+		self.columnConfig = self.first.kolumnConfig
 
 		# Remove darkened background on disabled menu items
 		qshot.gui.menus.dontDarkenDisabled(self)

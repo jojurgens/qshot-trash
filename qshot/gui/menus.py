@@ -110,7 +110,7 @@ class ViewContextMenu(QtGui.QMenu):
 		self.__debug('')
 		if not self.first:
 			return
-		conf = self.first.columnConfig
+		conf = self.first.kolumnConfig
 
 		if 'ListView' in str(self.parent()):
 			if self.first.sourcedata['entity_type'] in ('Asset', 'User', 'Shot', 'Take'):
@@ -163,7 +163,7 @@ class ViewContextMenu(QtGui.QMenu):
 
 		thumbnailSubmenu = CONFIG2.thumbnails_always_submenu\
 		    and not QtGui.QApplication.keyboardModifiers() & Qt.ControlModifier
-		if self.first.columnConfig['datatype'] == 'filmstrip':
+		if self.first.kolumnConfig['datatype'] == 'filmstrip':
 ##			try:
 ##				self.addAction(versiontext())
 ##				self.addSeparator()
@@ -280,7 +280,7 @@ class ViewContextMenu(QtGui.QMenu):
 		                self.SHOW_HISTORY_FUCK_YEAH,
 		                actionName='show_row_history')
 
-		columnName = self.first.columnConfig.nicename
+		columnName = self.first.kolumnConfig.nicename
 		self.makeAction('Show History (%s)' % columnName,
 		                self.SHOW_HISTORY_FUCK_YEAH_column,
 		                actionName='show_column_history')
@@ -306,7 +306,7 @@ class ViewContextMenu(QtGui.QMenu):
 		import qshot.gui.tagEditor2 as tagEditor2
 		if dataType=='tags':
 			tagEditor2.showTagDialog(self, self.selectedEntities(),
-			                         columnName or self.first.columnConfig.code,
+			                         columnName or self.first.kolumnConfig.code,
 			                         'show_multi_edit_gui')
 		else:
 			import qshot.scratch
@@ -377,7 +377,7 @@ class ViewContextMenu(QtGui.QMenu):
 		    self.parent().topLevelWidget(),
 		    self.first.sourcedata['entity_type'],
 		    self.first.sourcedata['id'],
-		    column =  self.first.columnConfig.code)
+		    column =  self.first.kolumnConfig.code)
 
 
 	def setup_rv_actions(self):
@@ -385,7 +385,7 @@ class ViewContextMenu(QtGui.QMenu):
 		if not CONFIG.MENU_SHOW_RV_COMMANDS:
 			return
 		if self.something_selected:
-			#if self.entity_type == 'Shot' and self.first.columnConfig['name'] == 'takes'
+			#if self.entity_type == 'Shot' and self.first.kolumnConfig['name'] == 'takes'
 			self.makeAction('Play Selected in Rv',
 						lambda x: self._emit_signal('signal_play_selected', self.signal_play_selected),
 						qicons.film.play_smallArrow_darktheme)
@@ -1394,7 +1394,7 @@ class StatusContextMenu(ViewContextMenu):
 		self.addSeparator()
 		self.makeAction('Show History FUCK YEAH',
 				        self.SHOW_HISTORY_FUCK_YEAH)
-		columnName = self.first.columnConfig.nicename
+		columnName = self.first.kolumnConfig.nicename
 		self.makeAction('Show History (%s)' % columnName,
 				        self.SHOW_HISTORY_FUCK_YEAH_column)
 
@@ -1420,7 +1420,7 @@ class StatusContextMenu(ViewContextMenu):
 ##		self.__debug('emit_set_status %s' % (status_code))
 ##		entities = [(e.sourcedata['entity_type'], e.sourcedata['id'])
 ##		            for e in self.selected]
-##		args = {'key': self.first.columnConfig.code,
+##		args = {'key': self.first.kolumnConfig.code,
 ##		        'entities': entities,
 ##		        'highlight': len(entities)>1,
 ##		        'hello': 93391019,
@@ -1434,7 +1434,7 @@ class StatusContextMenu(ViewContextMenu):
 		         'code': e['code'],
 				 'entity_type': e['entity_type']}
 		        for e in self.selectedEntities()]
-		args = {'colName': self.first.columnConfig.code,
+		args = {'colName': self.first.kolumnConfig.code,
 		        'rows': rows,
 		        #'highlight': len(rows)>1,
 		        'hello': 93391019,

@@ -1176,12 +1176,12 @@ class _ViewBase(_DragDropMixin):
 
 				if item.isGroupingRow:
 					continue
-				#colnum = currentIndex.column()
-				#tm = timeit('colnum', tm)
+				colnum = currentIndex.column()
+				tm = timeit('colnum', tm)
 
 				## this fails if grouping, i think
-				#columnConfig = item.columnConfig(colnum, caller='View.getSelected')
-				#tm = timeit('columnConfig', tm)
+				columnConfig = item.columnConfig(colnum, caller='View.getSelected')
+				tm = timeit('columnConfig', tm)
 
 				rownum = index.row()
 				tm = timeit('rownum', tm)
@@ -1199,7 +1199,7 @@ class _ViewBase(_DragDropMixin):
 					#colnum =   colnum,
 					#rowdata =  item.itemData,
 					sourcedata = item.itemRowSourceData,
-					#columnConfig = columnConfig,
+					kolumnConfig = columnConfig,
 					#celldata = item.getRowCell[colnum]
 				))
 				tm = timeit('doodah', tm)
@@ -1336,9 +1336,9 @@ class _ViewBase(_DragDropMixin):
 			# isGroupingRow is set by model on each TreeItem
 			menu = self._setupViewContextMenu(self, '')
 
-		elif first.columnConfig.cellContextMenu and not controlKeyDown:
+		elif first.kolumnConfig.cellContextMenu and not controlKeyDown:
 			# Clicked column has a custom contextmenu. This is set in the column config
-			menu = first.columnConfig.cellContextMenu(self, self.APP_HACK)
+			menu = first.kolumnConfig.cellContextMenu(self, self.APP_HACK)
 
 		elif self._classes.get('GridContextMenuX'):
 			# Entity type has custom menu class. Note that this is overridden by

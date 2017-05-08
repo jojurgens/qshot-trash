@@ -355,7 +355,7 @@ def rotate_shots(shots):
 
 
 def show_multi_edit_gui(parent_menu):
-	columnConfig = parent_menu.first.columnConfig
+	columnConfig = parent_menu.first.kolumnConfig
 
 	class Dialog(QtGui.QDialog):
 		goBaby = QtCore.Signal(dict)

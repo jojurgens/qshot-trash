@@ -227,13 +227,13 @@ class StatusContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 		self.makeAction('Show History',
 				        self.SHOW_HISTORY_FUCK_YEAH)
-		columnName = self.first.columnConfig.nicename
+		columnName = self.first.kolumnConfig.nicename
 		self.makeAction('Show History (%s)' % columnName,
 				        self.SHOW_HISTORY_FUCK_YEAH_column)
 
 	def add_items(self):
 		self.__debug('')
-		if self.first.columnConfig.code == 'sm_crop':
+		if self.first.kolumnConfig.code == 'sm_crop':
 			statuses = qshot.config_tasks.get_statuses('sm_crop',
 						                               self.data['projectname'])
 		else:
@@ -258,7 +258,7 @@ class StatusContextMenu(qshot.gui.menus.ViewContextMenu):
 		#self.set_status.emit(ids, status_code)
 		ids = [e.sourcedata['id'] for e in self.selected]
 
-		self.signal_command.emit('save_multiple', {'colname': self.first.columnConfig.code,
+		self.signal_command.emit('save_multiple', {'colname': self.first.kolumnConfig.code,
 				                                   'ids': ids,
 				                                   'value':status_code})
 
