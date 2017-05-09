@@ -28,7 +28,7 @@ IGNORE = [46911, 46912, 46991, 46765, 47548, 40664, 40901, 40900, 40899,
 
 
 
-def create_missing_filmstrips(projectname):
+def create_missing_filmstrips(projectname, check_exists=True):
 	versions = api.find('Version',
 	                    [['projectname','is',projectname],
 		                 ['status','is_not',['omt','purge', 'purged', 'moved']]],
@@ -40,34 +40,43 @@ def create_missing_filmstrips(projectname):
 	missing_filmstrips = []
 	missing_thumbnails = []
 	for v in versions.records:
+		match_length = True
 		if v.length == 1: # huh, not thumbnail?
 			continue
 		if v.id in (40536,40732, 40539, 43710,40532):
 			continue
 		thumb = v.thumbnail
 		if thumb:
-			if v.length > 1:
+			if 'source_in' not in thumb:
+				print 'no source', v
+				continue
+			elif thumb['source_in'] != v.source_in or thumb['source_out'] != v.source_out:
+				print 'fuckboing', v, (thumb['source_in'], thumb['source_out']),  (v.source_in, v.source_out)
+				match_length = False
+
+			if v.length > 1 or match_length is False:
 				filmstrip = thumb['filmstrip_path']
 				if filmstrip:
 					if '%' not in filmstrip:
-						filmstrip
+						filmstrip # breakpoint
 					else:
 						filmstrip = Path(filmstrip % 320)
-					if not filmstrip.exists():
+					if not match_length or (check_exists and not filmstrip.exists()):
 						missing_filmstrips.append(v)
 						print v, filmstrip
 				else:
 					missing_filmstrips.append(v)
 
-			thumb_path = thumb['thumbnail_path']
-			if thumb_path:
-				if '%' in thumb_path:
-					thumb_path = Path(thumb_path % thumb['thumbnail_sizes'][0])
-				if not thumb_path.exists() and v not in missing_thumbnails:
+			if v not in missing_filmstrips: #
+				thumb_path = thumb['thumbnail_path']
+				if thumb_path:
+					if '%' in thumb_path:
+						thumb_path = Path(thumb_path % thumb['thumbnail_sizes'][0])
+					if check_exists and not thumb_path.exists():
+						missing_thumbnails.append(v)
+						#print v, thumb_path
+				else:
 					missing_thumbnails.append(v)
-					#print v, thumb_path
-			elif v not in missing_thumbnails:
-				missing_thumbnails.append(v)
 		else:
 			missing_filmstrips.append(v)
 			missing_thumbnails.append(v)
@@ -98,7 +107,7 @@ def create_missing_filmstrips(projectname):
 		modify_thumbnail.refresh_thumbnails2('Version', missing_thumbnails,
 		                                      refresh_thumbnail=True,
 		                                      refresh_filmstrip=False)
-	return missing_thumbnails, missing_filmstrips 
+	return missing_thumbnails, missing_filmstrips
 
 
 # knutsen 55

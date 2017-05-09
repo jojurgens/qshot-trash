@@ -225,6 +225,6 @@ SELECT
 FROM job_fact
 WHERE job_id > 148203
 AND `cpu_seconds`>0
-AND job_name LIKE 'elias%main%arno%'
+AND job_name LIKE '%arno%'
 /*and job_id=153614*/
 """

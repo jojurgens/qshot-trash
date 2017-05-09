@@ -36,10 +36,10 @@ def load(qube_only=False, query_name='', **xx):
 	if qube_only:
 		puters = [x for x in puters if x['code'] in hosts]
 
-	for puter in puters:
-		for k,v in puter.items():
-			if v and not isinstance(v, basestring):
-				puter[k] = str(v)
+	#for puter in puters:
+	#	for k,v in puter.items():
+	#		if v and not isinstance(v, basestring):
+	#			puter[k] = str(v)
 
 	_inject_qbhost_data(puters, hosts)
 	print 'PUTER QUERY',round(time.time()-tm, 3)
