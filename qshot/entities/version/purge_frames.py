@@ -68,20 +68,20 @@ def purge_version(action, version):
 		source = source.replace(r'N:\elias\N:\elias', r'N:\elias').replace('\\','/')
 	if action == 'move':
 		# Such shitty code
-		dest = source.replace('N:/', '\\\\qbackup02\\F\\moved\\N\\')\
-		             .replace('n:/', '\\\\qbackup02\\F\\moved\\N\\')\
-		             .replace('P:/', '\\\\qbackup02\\F\\moved\\P\\')\
-		             .replace('p:/', '\\\\qbackup02\\F\\moved\\P\\')\
-		             .replace('G:/', '\\\\qbackup02\\F\\moved\\G\\')\
-		             .replace('g:/', '\\\\qbackup02\\F\\moved\\P\\') # idiot
+		dest = source.replace('N:\\', '\\\\qbackup02\\F\\moved\\N\\')\
+		             .replace('n:\\', '\\\\qbackup02\\F\\moved\\N\\')\
+		             .replace('P:\\', '\\\\qbackup02\\F\\moved\\P\\')\
+		             .replace('p:\\', '\\\\qbackup02\\F\\moved\\P\\')\
+		             .replace('G:\\', '\\\\qbackup02\\F\\moved\\G\\')\
+		             .replace('g:\\', '\\\\qbackup02\\F\\moved\\P\\') # idiot
 	else:
 		# Such shitty code 2
-		dest = source.replace('N:/', '\\\\qbackup02\\F\\purgatory\\N\\')\
-		             .replace('n:/', '\\\\qbackup02\\F\\purgatory\\N\\')\
-		             .replace('P:/', '\\\\qbackup02\\F\\purgatory\\P\\')\
-		             .replace('p:/', '\\\\qbackup02\\F\\purgatory\\P\\')\
-		             .replace('G:/', '\\\\qbackup02\\F\\purgatory\\G\\')\
-		             .replace('g:/', '\\\\qbackup02\\F\\purgatory\\G\\') # idiot
+		dest = source.replace('N:\\', '\\\\qbackup02\\F\\purgatory\\N\\')\
+		             .replace('n:\\', '\\\\qbackup02\\F\\purgatory\\N\\')\
+		             .replace('P:\\', '\\\\qbackup02\\F\\purgatory\\P\\')\
+		             .replace('p:\\', '\\\\qbackup02\\F\\purgatory\\P\\')\
+		             .replace('G:\\', '\\\\qbackup02\\F\\purgatory\\G\\')\
+		             .replace('g:\\', '\\\\qbackup02\\F\\purgatory\\G\\') # idiot
 
 	if 'R' in source:
 		# Guess this has already been purged, unless we're moving OUT of QArchive
