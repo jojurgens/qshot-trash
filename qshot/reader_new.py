@@ -207,17 +207,16 @@ def READ_find_versions(filters, query_name='q::READ_find_versions'):
 	# if we're filtering by shot related data, this could be optimized even
 	# more, since we'll be asking for the same shots twice
 	if versions:
-		shot_ids = [v['shot_id'] for v in versions]
+		shot_ids = [v['shot_id'] for v in versions if v['shot_id']]
 		if shot_ids:
 			shot_ids = ','.join(map(str, set(shot_ids)))
 			tm = time.time()
 			shots_on_versions = db.execute(
 				'SELECT code,id,seqname,cut_duration FROM Shot WHERE id IN (%s)' % shot_ids)
-			print '    Shots in versions query: %s sec', round(time.time()-tm, 3)
+			##print '    Shots in versions query: %s sec' % round(time.time()-tm, 3)
 			shots_on_versions = dict((sv['id'], sv) for sv in shots_on_versions)
 			for v in versions:
 				if qshot.QGRID_ENTITY: # @ent_or_dict
-					#if isinstance(v, dict):
 					v.set_relationship_attr('shot',
 										    shots_on_versions.get(v['shot_id']))
 					v.shot['entity_type'] = 'Shot'
@@ -225,7 +224,6 @@ def READ_find_versions(filters, query_name='q::READ_find_versions'):
 					v['shot'] = shots_on_versions.get(v['shot_id'])
 					if v['shot']:
 						v['shot']['entity_type'] = 'Shot'
-
 		else:
 			for v in versions:
 				v['shot'] = None
