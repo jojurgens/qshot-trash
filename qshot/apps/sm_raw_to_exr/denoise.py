@@ -34,7 +34,7 @@ BLACK_FRAME = Path(r"\\smfile01\feature\solan2\black_hole\black_frame-dont_move.
 
 def submit_denoise(take, paths, exposure=1, default_args=None, five_k=False):
 	frameranges = _get_frameranges(take, paths)
-	nuke_exe = "S:/pipeline/programfiles/applications/Nuke9Current/Nuke9.0.exe"
+	nuke_exe = r"S:\pipeline\programfiles\applications\Nuke9.0v9\Nuke9.0.exe"
 	nukefile = paths['nuke_denoise_template']
 	output = paths['plate_dir'] / paths['plate_name'][:-3]
 	if five_k:
