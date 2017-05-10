@@ -647,7 +647,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 		for code, coldata in columns.items():
 			if code in TIPS.keys():
-				columns[code]['tooltip'] = TIPS[code]
+				columns[code]['headerTooltip'] = TIPS[code]
 
 		if 'solan' in self.projectname:
 			from qshot.gui.pages.details_config import CONFIG as sm
@@ -659,7 +659,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 				elif isinstance(entry, basestring):
 					tip = entry
 				if tip:
-					columns[code]['tooltip'] = tip
+					columns[code]['headerTooltip'] = tip
 
 
 

@@ -287,7 +287,7 @@ class Column(DictMixin):
 	    'saveWidthMinimum': None,  # int                   Enforce minimum column width when saving widths.
 	    'headerTooltip': '',       # str                   Tooltip to display in column header. Individual tooltips for each cell are set when showCellTooltip is True.
 	    'showCellTooltip': False,
-	    'showTooltip': False,      # bool       False      Show cells's text in tooltip when mouse is over it
+	    #'showTooltip': False,      # bool       False      Show cells's text in tooltip when mouse is over it
 	    'singleClick': False,      # bool       False      Edit on single mouse click
 	    'multiEdit': True,         # bool       True       Allow setting value for cells in multiple rows (str, int, float, or custom implementation)
 
@@ -323,6 +323,7 @@ class Column(DictMixin):
 	    'grouping': True,
 	    'cellDelegateArgs': None,
 	    'isFileName': False, # PathCell only - but might wanna use it
+	    'cellProgressBar': False
 	}
 	# dataSetter
 

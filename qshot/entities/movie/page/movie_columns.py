@@ -3,25 +3,23 @@ import qshot
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.entities.prettydate as prdate
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
-if qshot.QGRID1:
-	import qshot.qgrid.columns as qgrid_columns
-	import qshot.qgrid.data as qgrid_data
-else:
-	import qshot.qgrid2.columns as qgrid_columns
-	import qshot.qgrid2.data as qgrid_data
+import qshot.qgrid2.columns as qgrid_columns
+import qshot.qgrid2.data as qgrid_data
+import qshot.lib.qpath.pathstr as pathstr
 
-class FileSizeCell(qgrid_data.Cell):
 
-	def setCellData(self):
-		tm = time.time()
-		data = self._rowSourceData
-		self.value_sort = data['size_bytes']
-		if self.value:
-			self.value_display = self.value+' '
-		else:
-			self.value_display = ''
+def fileSize_dataSetter(itemX, rowObjectX, colConfigX, rowDataX):
+	entry = {'value':   rowDataX['size_bytes'],
+             'display': '',
+             'group':   'Unknown',
+             'sort':    rowDataX['size_bytes'] or 'zzzZZZzzz',
+             'pixmap':  None, #status[0].icon.getQPixmap() if status[0].icon else None,
+             'hello':   'dadasdgtqr39'}
 
-		self._cellTime = time.time()-tm
+	if rowDataX['size_bytes']:
+		entry['display'] = entry['group'] = \
+		    pathstr.size_pretty('', int(rowDataX['size_bytes']))
+	return entry
 
 
 class ColumnConfig(qgrid_columns.ColumnConfig):
@@ -49,13 +47,13 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('ratio',          'Aspect Ratio',     'str',      False,   {'hidden': True}),
 		    ('khz',            'Audio Sampling',   'str',      False,   {'hidden': True,
 		                                                                 'align': 'right'}),
-		    ('size_pretty',    'Size',             'str',      False,   {'cellClass': FileSizeCell,
+		    ('size_pretty',    'Size',             'str',      False,   {'dataSetter': fileSize_dataSetter,
 		                                                                 'align':'right'}),
 		    ('size_bytes',     'Size Bytes',       'int',      False,   {'hidden': True}),
-		    ('date_friendly',  'File Date',        'date',     False,   {}),
-		    ('date_exact',     'Exact File Date',  'date',     False,   {'hidden': True}),
-		    ('age',            '',                 '',         False,   {'hidden': True,
-		                                                                 'private': 'qshot-dev' not in __file__}),
+		    ('file_date',      'File Date',        'date',     False,   {}),
+		    #('date_exact',     'Exact File Date',  'date',     False,   {'hidden': True}),
+		    #('age',            '',                 '',         False,   {'hidden': True,
+		    #                                                             'private': 'qshot-dev' not in __file__}),
 
 		    ('created_by_str', 'Registered by',    'str',      False,   {'hidden': True,  'auditing':True}),
 			('created_at',     'Registered Date',  'date',     False,   {'hidden': False, 'auditing':True}),
