@@ -129,12 +129,12 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 
 	def __set_note_count(self, all_notes=None, new_notes=None):
-		import qshot.entities.note.page.note_page_scratch as scratch
+		import qshot.entities.note.page.note_page_scratch as note_page_scratch
 		if all_notes:
 			ARGS = all_notes[:], new_notes[:]
 
 		if all_notes is None:
-			all_notes, new_notes = scratch.get_user_note_count()
+			all_notes, new_notes = note_page_scratch.get_user_note_count()
 
 		count_all, count_new = len(all_notes), len(new_notes)
 
@@ -848,7 +848,6 @@ class NoteCountLabel(qshot.qt.widgets.LabelWithMenu):
 		self.setText('x')
 
 	def refresh(self):
-		import qshot.entities.note.page.note_page_scratch
 		all_notes, new_notes = scratch.get_user_note_count()
 		self.setCount(all_notes, new_notes)
 
@@ -900,8 +899,8 @@ class NoteCountLabel(qshot.qt.widgets.LabelWithMenu):
 
 	def markAsRead(self):
 		# Called from, note_toolbar (hacky)
-		import qshot.entities.note.page.note_page_scratch as scratch
-		all_notes, new_notes = scratch.get_user_note_count(mark_as_read=True)
+		import qshot.entities.note.page.note_page_scratch as note_page_scratch
+		all_notes, new_notes = note_page_scratch.get_user_note_count(mark_as_read=True)
 		self.set_note_count(all_notes, new_notes)
 
 
@@ -915,9 +914,9 @@ class NoteCountThread(QtCore.QThread):
 	def run(self):
 		# Do not execute queries here, just tell the main thread to do stuff?
 		while 1:
-			import qshot.entities.note.page.note_page_scratch
+			import qshot.entities.note.page.note_page_scratch as note_page_scratch
 			all_notes, new_notes = \
-				qshot.entities.note.page.note_page_scratch.get_user_note_count()
+				note_page_scratch.get_user_note_count()
 			#print 'got it', len(all_notes), len(new_notes)
 			self.got_count.emit(all_notes, new_notes)
 			time.sleep(self.sleep_seconds)

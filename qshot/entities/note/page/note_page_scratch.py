@@ -52,7 +52,7 @@ def equals_or_like(shitbang, value):
 
 
 
-def load(widget, filters=None, columns=COLUMNS, scoped_session=False,
+def loadNotes(widget, filters=None, columns=COLUMNS, scoped_session=False,
          print_=False, cheap_editorial_hack=False, add_project=False,
          *args, **kwargs):
 	filters = filters or {}

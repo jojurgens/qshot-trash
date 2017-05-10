@@ -51,6 +51,8 @@ def loadSiblings(widget, entities):
 
 import qshot.config_tasks as cnf_tasks
 def scratch_getSidebarFilters(self, filters):
+	if not filters:
+		return filters
 	guiValues = {}
 
 	#filters['conditions'] = {'operator':'all', 'conditions': []}

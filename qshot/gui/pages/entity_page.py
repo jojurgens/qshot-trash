@@ -116,8 +116,8 @@ class LoadManager(object):
 			if not filters:
 				warnings.warn('LoadManager not getting Note filters')
 				filters = self.page.sidebar.getSidebarFilters('load')
-			import qshot.entities.note.page.note_page_scratch as skratsj
-			result = skratsj.load(filters, **kwargs)
+			import qshot.entities.note.page.note_page_scratch as note_page_scratch
+			result = note_page_scratch.load(widget=None, filters=filters, **kwargs)
 			self.page.GRID._afterLoad(result, caller='note_page_scratch.load')
 		else:
 			crashprint('tagcrash', "%s.megaLoad(5)" % (self.__class__.__name__))
