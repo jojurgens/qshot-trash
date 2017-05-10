@@ -91,9 +91,9 @@ if 1:
 				details_scratch._after_grid_selection_changed(self, view, rows)
 				return
 		try:
-			self.set_load_id()
+			self.set_load_id([x['sourcedata'] for x in rows])
 		except Exception as err:
-##			print 'Failed to set load_id', repr(err)
+			print 'Failed to set load_id', repr(err)
 			self.LOAD_ID = None
 
 		if self.GUI.sub_tabs is not None:

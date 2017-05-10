@@ -593,7 +593,7 @@ class StatusBarContents(object):
 			self.memoryLabel.hide()
 
 	@qshot.swallow
-	def set_info(self, info='', page=None, caller=None):#, selected=None):
+	def set_info(self, info='', page=None, caller=None, selectedEntities=None):
 		tm = time.time()
 		if self.memoryLabel.isVisible():
 			self._setMemoryInfo()
@@ -606,7 +606,7 @@ class StatusBarContents(object):
 			page = page or self.daddy.currentPage() # calling owner class is for cowards
 			if not page or not hasattr(page, 'get_info'):
 				return
-			info = page.get_info()
+			info = page.get_info(selectedEntities)
 		self.infoLabel.setText(info+'  ')
 
 	_wmi_inited = False

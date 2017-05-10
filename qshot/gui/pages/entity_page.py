@@ -1102,17 +1102,17 @@ class EntityPage(object):
 		self.widget.signal_view_selection_changed_DATA.emit(self, view, items)
 
 
-	def set_load_id(self):
-		selected = self.get_selected_entities()
-		if not selected:
+	def set_load_id(self, selectedEntities=None):
+		selectedEntities = selectedEntities or self.get_selected_entities()
+		if not selectedEntities:
 			self.LOAD_ID = str(ttm())
 			return
-		selected = selected[0]
+		selectedEntities = selectedEntities[0]
 		page_or_tab = ['page','subtab'][self.GUI.sub_tabs is not None]
-		self.LOAD_ID = '%s/%i(%s) %s/%s %s' % (self.config_page['page_type'],
+		self.LOAD_ID = '%s/%s(%s) %s/%s %s' % (self.config_page['page_type'],
 				                               self._pageId, page_or_tab,
-				                               selected['entity_type'],
-				                               selected['id'],
+				                               selectedEntities['entity_type'],
+				                               selectedEntities['id'],
 				                               ttm())
 
 	def _after_grid_selection_changed_DATA(self, view, rows,

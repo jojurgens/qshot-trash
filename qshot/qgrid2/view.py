@@ -810,6 +810,7 @@ class _ViewBase(_DragDropMixin):
 	             groupBy, sortBy, objectName='', **swallow):
 
 		self.DICT = self.__dict__
+		self._hex = str(self).split(' ')[-1][:-1]
 		if not objectName:
 			print 'WARNING: View has no objectName'
 			self.setObjectName(str(self))
@@ -1163,7 +1164,8 @@ class _ViewBase(_DragDropMixin):
 
 			TM = tm = time.time()
 			indexes = self.selectionModel().selectedRows()
-			print('***selectionModel indexes: %s' % round(time.time()-tm, 4))
+			if time.time()-tm > 0.2:
+				print('*** %s selectionModel indexes: %s' % (self._hex, round(time.time()-tm, 4)))
 			tm = timeit('selectionModel', tm)
 
 			currentIndex = self.selectionModel().currentIndex()
@@ -1176,12 +1178,12 @@ class _ViewBase(_DragDropMixin):
 
 				if item.isGroupingRow:
 					continue
-				colnum = currentIndex.column()
-				tm = timeit('colnum', tm)
+				#colnum = currentIndex.column()
+				#tm = timeit('colnum', tm)
 
 				## this fails if grouping, i think
-				columnConfig = item.columnConfig(colnum, caller='View.getSelected')
-				tm = timeit('columnConfig', tm)
+				#columnConfig = item.columnConfig(colnum, caller='View.getSelected')
+				#tm = timeit('columnConfig', tm)
 
 				rownum = index.row()
 				tm = timeit('rownum', tm)
@@ -1199,7 +1201,7 @@ class _ViewBase(_DragDropMixin):
 					#colnum =   colnum,
 					#rowdata =  item.itemData,
 					sourcedata = item.itemRowSourceData,
-					kolumnConfig = columnConfig,
+					#columnConfig = columnConfig,
 					#celldata = item.getRowCell[colnum]
 				))
 				tm = timeit('doodah', tm)
@@ -1210,7 +1212,8 @@ class _ViewBase(_DragDropMixin):
 			self.TIMER_GET_SELECTED += (time.time()-TM)
 			self.TIMER_GET_SELECTED_count += 1
 			#print self.TIMER_GET_SELECTED_count, self.TIMER_GET_SELECTED
-			print 'Get selection', (time.time()-TM)
+			if time.time()-TM > 0.2:
+				print 'Get selection', (time.time()-TM)
 			return rows
 	else:
 		def getSelected(self):
