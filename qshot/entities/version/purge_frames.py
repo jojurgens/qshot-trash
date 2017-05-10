@@ -48,24 +48,52 @@ RESULT_CODES = {
                    on the source or destination directories.
 """
 
-def purge_version(action, version):
+def purge_version(action, entity):
 	tm = time.time()
+	WATER = action=='purge_water'
 	actioned = action+'d'
+	if WATER:
+		actioned = 'purged'
+
 	qshot_version = __version__
-	try:
-		version = resolve('Version', version)
-	except:
-		print 'ERROR: Could not resolve version', version
-		return
+	if WATER:
+		try:
+			shot = resolve('Shot', entity)
+		except:
+			print 'ERROR: Could not resolve version', entity
+			return
+		print ['PURGE','MOVE'][action=='move'], shot
+	else:
+		try:
+			version = resolve('Version', entity)
+		except:
+			print 'ERROR: Could not resolve version', entity
+			return
+		print ['PURGE','MOVE'][action=='move'], version
 
-	print ['PURGE','MOVE'][action=='move'], version
+	if WATER:
+		versions = [v for v in shot.versions if v.step=='water']
+		for v in versions:
+			purge_version('purge', v)
 
-	path_root = version.path_root or version.project.path_root
+	if WATER:
+		path_root = r'N:\elias\output\water\%s\shots\%s' % (shot.seqname, shot.code)
+	else:
+		path_root = version.path_root or version.project.path_root
+
 	source = '%s/%s' % (path_root, version.path_base)
 	source = source.replace('/','\\')
 	# fucking hack
 	if source.startswith(r'N:\elias\N:\elias'):
 		source = source.replace(r'N:\elias\N:\elias', r'N:\elias').replace('\\','/')
+
+	#if WATER:
+	#	dest = source.replace('N:\\', '\\\\qbackup02\\F\\moved\\N\\')\
+	#	             .replace('n:\\', '\\\\qbackup02\\F\\moved\\N\\')\
+	#	             .replace('P:\\', '\\\\qbackup02\\F\\moved\\P\\')\
+	#	             .replace('p:\\', '\\\\qbackup02\\F\\moved\\P\\')\
+	#	             .replace('G:\\', '\\\\qbackup02\\F\\moved\\G\\')\
+	#	             .replace('g:\\', '\\\\qbackup02\\F\\moved\\P\\') # idiot
 	if action == 'move':
 		# Such shitty code
 		dest = source.replace('N:\\', '\\\\qbackup02\\F\\moved\\N\\')\
