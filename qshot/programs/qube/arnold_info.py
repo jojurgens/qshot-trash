@@ -17,7 +17,7 @@ import qshot.sql.helpers as sqh
 from qshot import Path
 QUBE_JOBFOLDER = r'\\qlib\Felles\IT\qman\logs\job\%s000\%s'
 
-def extract_arnold_info_from_agenda(job, tables=True):
+def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
 	agendas = []
 	for work in job['agenda']:
 		if work['timetotal']:
@@ -28,6 +28,9 @@ def extract_arnold_info_from_agenda(job, tables=True):
 
 
 		if not work['resultpackage'] or 'highlights' not in work['resultpackage']:
+			work['summary'] = {'host': work['host'].capitalize(),
+			                   'peak': 0, 'cpu': 0, 'timetotal_mins': 0,
+			                   'timecumulative_mins': 0,}
 			continue
 
 		##peaks = []
@@ -36,7 +39,18 @@ def extract_arnold_info_from_agenda(job, tables=True):
 		if highlights:
 			peak, cpu = _parse_highlights(job, highlights)
 			# WHAT THE FUCK IS UP W TIMECUM - 167154
+			work['summary'] = {'host': work['host'].capitalize(),
+			                   'peak': peak or 0,
+			                   'cpu': cpu or 0}
+			if work['timetotal']==0:
+				work['summary']['timetotal_mins'] = 0
+			else:
+				work['summary']['timetotal_mins'] = work['timetotal'].seconds / 60
 
+			if work['timecumulative']==0:
+				work['summary']['timecumulative_mins'] = 0
+			else:
+				work['summary']['timecumulative_mins'] = work['timecumulative'] / 60
 
 			agendas.append({'host': work['host'].capitalize(),#.replace('Rb','rb'),
 						    'name': work['name'],
@@ -45,6 +59,11 @@ def extract_arnold_info_from_agenda(job, tables=True):
 			                'titstotal': titstotal,
 						    'timecumulative': work['timecumulative'],
 						    'cpu': cpu or 0})
+		else:
+			work['summary'] = {'host': work['host'].capitalize(),
+			                   'peak': 0, 'cpu': 0, 'timetotal_mins': 0,
+			                   'timecumulative_mins': 0,}
+
 			#if peak:
 			#	peak.append(1)
 
