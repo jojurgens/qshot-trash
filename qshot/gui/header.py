@@ -613,7 +613,7 @@ class StatusBarContents(object):
 		self.info_thingy.setStyleSheet('border: 0px solid transparent; padding:2px; margin-right:5px')
 		self.info_thingy.setAlignment(Qt.AlignRight)
 
-		self.memory_thingy = QtGui.QLabel('faen')
+		self.memory_thingy = QtGui.QLabel('')
 		self.memory_thingy.setStyleSheet('border: 0px solid transparent; padding:2px; margin-right:5px')
 		self.memory_thingy.setAlignment(Qt.AlignRight)
 		#self.memory_thingy.setMinimumWidth(1)

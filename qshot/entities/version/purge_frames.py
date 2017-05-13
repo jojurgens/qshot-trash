@@ -48,40 +48,60 @@ RESULT_CODES = {
                    on the source or destination directories.
 """
 
-def purge_version(action, version):
+def purge_version(action, entity):
 	tm = time.time()
+	WATER = action=='purge_water'
 	actioned = action+'d'
+	if WATER:
+		actioned = 'purged'
+
 	qshot_version = __version__
-	try:
-		version = resolve('Version', version)
-	except:
-		print 'ERROR: Could not resolve version', version
-		return
+	if WATER:
+		try:
+			entity = shot = resolve('Shot', entity)
+		except:
+			print 'ERROR: Could not resolve version', entity
+			return
+		print ['PURGE','MOVE'][action=='move'], shot
+	else:
+		try:
+			entity = version = resolve('Version', entity)
+		except:
+			print 'ERROR: Could not resolve version', entity
+			return
+		print ['PURGE','MOVE'][action=='move'], version
 
-	print ['PURGE','MOVE'][action=='move'], version
+	if WATER:
+		versions = [v for v in shot.versions if v.step=='water']
+		for v in versions:
+			purge_version('purge', v)
 
-	path_root = version.path_root or version.project.path_root
-	source = '%s/%s' % (path_root, version.path_base)
-	source = source.replace('/','\\')
-	# fucking hack
-	if source.startswith(r'N:\elias\N:\elias'):
-		source = source.replace(r'N:\elias\N:\elias', r'N:\elias').replace('\\','/')
+	if WATER:
+		source = r'N:\elias\output\water\%s\shots\%s' % (shot.seqname, shot.code)
+	else:
+		path_root = version.path_root or version.project.path_root
+		source = '%s/%s' % (path_root, version.path_base)
+		source = source.replace('/','\\')
+		# fucking hack
+		if source.startswith(r'N:\elias\N:\elias'):
+			source = source.replace(r'N:\elias\N:\elias', r'N:\elias').replace('\\','/')
+
 	if action == 'move':
 		# Such shitty code
-		dest = source.replace('N:/', '\\\\qbackup02\\F\\moved\\N\\')\
-		             .replace('n:/', '\\\\qbackup02\\F\\moved\\N\\')\
-		             .replace('P:/', '\\\\qbackup02\\F\\moved\\P\\')\
-		             .replace('p:/', '\\\\qbackup02\\F\\moved\\P\\')\
-		             .replace('G:/', '\\\\qbackup02\\F\\moved\\G\\')\
-		             .replace('g:/', '\\\\qbackup02\\F\\moved\\P\\') # idiot
+		dest = source.replace('N:\\', '\\\\qbackup02\\F\\moved\\N\\')\
+		             .replace('n:\\', '\\\\qbackup02\\F\\moved\\N\\')\
+		             .replace('P:\\', '\\\\qbackup02\\F\\moved\\P\\')\
+		             .replace('p:\\', '\\\\qbackup02\\F\\moved\\P\\')\
+		             .replace('G:\\', '\\\\qbackup02\\F\\moved\\G\\')\
+		             .replace('g:\\', '\\\\qbackup02\\F\\moved\\P\\') # idiot
 	else:
 		# Such shitty code 2
-		dest = source.replace('N:/', '\\\\qbackup02\\F\\purgatory\\N\\')\
-		             .replace('n:/', '\\\\qbackup02\\F\\purgatory\\N\\')\
-		             .replace('P:/', '\\\\qbackup02\\F\\purgatory\\P\\')\
-		             .replace('p:/', '\\\\qbackup02\\F\\purgatory\\P\\')\
-		             .replace('G:/', '\\\\qbackup02\\F\\purgatory\\G\\')\
-		             .replace('g:/', '\\\\qbackup02\\F\\purgatory\\G\\') # idiot
+		dest = source.replace('N:\\', '\\\\qbackup02\\F\\purgatory\\N\\')\
+		             .replace('n:\\', '\\\\qbackup02\\F\\purgatory\\N\\')\
+		             .replace('P:\\', '\\\\qbackup02\\F\\purgatory\\P\\')\
+		             .replace('p:\\', '\\\\qbackup02\\F\\purgatory\\P\\')\
+		             .replace('G:\\', '\\\\qbackup02\\F\\purgatory\\G\\')\
+		             .replace('g:\\', '\\\\qbackup02\\F\\purgatory\\G\\') # idiot
 
 	if 'R' in source:
 		# Guess this has already been purged, unless we're moving OUT of QArchive
@@ -89,10 +109,14 @@ def purge_version(action, version):
 			print version
 			version
 
-	sourcedir = Path(source).parent
-	destdir = Path(dest).parent
+	if WATER:
+		sourcedir = Path(source)
+		destdir = Path(dest)
+	else:
+		sourcedir = Path(source).parent
+		destdir = Path(dest).parent
 
-	if version.status in ('purged','missing') and action != 'move':
+	if not WATER and version.status in ('purged','missing') and action != 'move':
 		# bug: What if this is set incorrectly and shit has NOT been moved
 		print 'IGNORE: %s has status %s' % (version, version.status)
 		return
@@ -110,8 +134,9 @@ def purge_version(action, version):
 			return
 
 		return 'Source folder does not exist: '+sourcedir
+
 	files = sourcedir.files()
-	if not files:
+	if not WATER and not files:
 		if destdir.files():
 			register_already_purged_version(version, qshot_version, dest, sourcedir, destdir)
 			return
@@ -120,28 +145,34 @@ def purge_version(action, version):
 	# before we start running a purge, set status on version to 'purging'
 	# if that hasn't already been set, so that if it should fail midway, we can
 	# know that is in the middle of a purge
-	if action == 'move':
-		version.status = 'moving'
-		version.commit()
-	else:
-		version.status = 'purging'
-		version.commit()
+	if not WATER:
+		if action == 'move':
+			version.status = 'moving'
+			version.commit()
+		else:
+			version.status = 'purging'
+			version.commit()
 
+	# --------------------------------------------------------------------------
 	# DO IT!
 	command = ('robocopy /MOVE "{sourcedir}" "{destdir}" /E /R:0 /NP'.format(**locals()))
-
 	go = os.system(command)
 	go = 1
-	if go==16:
-		return
+	#if go==16:
+	#	return
 	#print 'RESULT: %i - %s' % (go, RESULT_CODES.get(go, '?'))
+	# --------------------------------------------------------------------------
 
 	username = os.getenv('USERNAME')
 	hostname = socket.gethostname()
 	tm = round(time.time()-tm, 3)
 	result_text = RESULT_CODES.get(go, '?')
 
-	name = '%s version %s/%s (%i files) - result: %i'\
+	if WATER:
+		name = '%s water on %s/%s'\
+		    % (actioned.capitalize(), shot.projectname, shot.code)
+	else:
+		name = '%s version %s/%s (%i files) - result: %i'\
 		% (actioned.capitalize(), version.projectname, version.code, len(files), go)
 
 	text = ('Source: {sourcedir}\n'
@@ -153,35 +184,48 @@ def purge_version(action, version):
 ##	print '='*80
 ##	print name
 ##	print text
+	if WATER or 'output\\water' not in source:
+		activity_args = dict(code = actioned+'_version_%i' % entity.id,
+		                     name = name,
+		                     group = 'version_purge',
+		                     project_id = entity.project_id,
+		                     projectname = entity.projectname,
+		                     entity_code = entity.code,
+		                     entity_id = entity.id,
+		                     text = text,
+		                     data = {'sourcedir': str(sourcedir),
+		                             'destdir': str(destdir),
+		                             'files': map(str,files),
+		                             'version_id': int(entity.id),
+		                             'qshot_version': qshot_version,
+		                             'result_code': go})
+		if not WATER:
+			activity_args.update({'shotname': version.shotname,
+			                      'shot_code': version.shotname,
+			                      'shot_id': version.shot_id})
+		else:
+			activity_args.update({'code': 'purge_water_%i' % shot.id,
+			                      'group': 'water_purge',
+			                      'shotname': shot.code,
+			                      'shot_code': shot.code,
+			                      'shot_id': shot.id})
 
-	activity = m.Activity(code = actioned+'_version_%i' % version.id,
-		                  name = name,
-	                      group = 'version_purge',
-		                  project_id = version.project_id,
-		                  projectname = version.projectname,
-	                      entity_code = version.code,
-	                      entity_id = version.id,
-	                      shotname = version.shotname,
-	                      shot_code = version.shotname,
-	                      shot_id = version.shot_id,
-		                  text = text,
-		                  data = {'sourcedir': str(sourcedir),
-		                          'destdir': str(destdir),
-		                          'files': map(str,files),
-		                          'version_id': int(version.id),
-		                          'qshot_version': qshot_version,
-		                          'result_code': go})
-	activity.add_to_session()
-	if action=='move':
-		version.status = 'moved'
-		#version.path_root = 'R:/moved/N/knutsen'
-		version.path_base = dest
+		activity = m.Activity(**activity_args)
+		activity.add_to_session()
+
+	if not WATER:
+		if action=='move':
+			version.status = 'moved'
+			#version.path_root = 'R:/moved/N/knutsen'
+			version.path_base = dest
+		else:
+			version.status = 'purged'
+			#version.path_root = '\\\\qbackup02\\purgatory\\N/knutsen'
+
+		version.path_base = dest#.replace(version.path_root,'')
+		version.commit()
 	else:
-		version.status = 'purged'
-		#version.path_root = '\\\\qbackup02\\purgatory\\N/knutsen'
-
-	version.path_base = dest#.replace(version.path_root,'')
-	version.commit()
+		activity.commit()
 
 def register_already_purged_version(version, qshot_version, dest, sourcedir, destdir):
 	activity = m.Activity(code = 'version_already_purged_%i' % version.id,

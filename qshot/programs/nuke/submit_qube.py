@@ -142,7 +142,7 @@ if IS_NUKE and not NUKE_PATH:
 try:
 	import qrender
 except:
-	sys.path.append(r'S:\pipeline\qscripts\qScripts_beta\qscripts\packages\qrender\qrender_2_2')
+	sys.path.append(r'S:\pipeline\qscripts\qScripts_beta\qscripts\packages\qrender\qrender_2_3')
 	import qrender
 
 import qshot
@@ -274,10 +274,10 @@ def submit_from_nuke(nukefile = '',
 	logfile = nukefile.replace('.nk','.log')
 	license = '-ix' if gui_license else '-x'
 	cmdline = [r'"{nuke_exe}" ',
-	           '-t -m 8 ',             # terminal only (no gui); if <script> is a .py file it will be executed
+	           '-t ',                    # terminal only (no gui); if <script> is a .py file it will be executed
 	           '{license} "{nukefile}"', # execute the script (rather than edit it)
 	           '--X "{nukefile}"',
-	           '--Pf "{logfile}"', # set filename to write performance profile to after render. This will turn on measurement of performance metrics
+	           '--Pf "{logfile}"',       # set filename to write performance profile to after render. This will turn on measurement of performance metrics
 	           'QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP']
 	cmdline = '  '.join(cmdline).format(**locals())
 	#'-x {writeNodes_str}', #  execute the script (rather than edit it)
@@ -289,21 +289,25 @@ def submit_from_nuke(nukefile = '',
 		'prototype': 'cmdrange',
 	    'hostorder': '+host.comprank',
 		'env':       env,
+	    'notes':    'Submitted from %s\nQshot version %s' % (__file__, qshot.__detailed_version__),
 		'package' : {
 		    'executable':     nuke_exe,
 		    'cmdline':        cmdline,
+	        'useAllCores ':   1,
 		    'simpleCmdType':  'Nuke (cmdline)',
 		    'script':         nukefile,
 		    'rangeChunkSize': 10,
 		    'rangeExecution': 'chunks:10',
 		    'range':          framerange_str,
-		    'executeNodes':    writeNodes_str, # whats this?
+		    'executeNodes':   writeNodes_str, # whats this?
 		    #'frameCount': 	  (framerange[1]-framerange[0]+1),
 		    #'regex_errors': qrender_config2.get_regex_errors('nuke'),
 		    #'regex_highlights': qrender_config2.get_regex_highlights('nuke'),
 		    #'regex_outputPaths': r'Writing (.*) took [0-9.\-]+ seconds'
 		}
 	}
+	#import wing
+	#reload(wing)
 	if gui_license:
 		qube_args['name'] += ' gui_license'
 		qube_args['prototype'] = 'pyCmdrange'
@@ -317,20 +321,27 @@ def submit_from_nuke(nukefile = '',
 ##	_omitgroups = ('hq' if ('solan2' in nukefile or 'hakkebakke' in nukefile)
 ##	               else 'sm')
 ##	_omitgroups = 'sm'
-	for i in (1,2): # why running this twice?
+	for i in (1,2): # why running this twice? Must have been some bug at some point
 		qube_args.update({'priority':     qrender_config2.get_setting(jobtype, 'priority', **qube_args)})
 		qube_args.update({'groups':       'nuke'}) # qrender_config2.get_setting(jobtype, 'groups', **qube_args)
 ##		qube_args.update({'omitgroups':   _omitgroups})
 ##		qube_args.update({'omitgroups':   _omitgroups})
 		qube_args.update({'reservations': qrender_config2.get_setting(jobtype, 'reservations', **qube_args)})
-
+		#qube_args['reservations'] = qube_args['reservations'].replace('license.nuke', 'license_host.nuke')
 	if vray:
-		qube_args['reservations'] = 'license.nuke_r=1,global.vray=1,host.processors=1+'
+		qube_args['reservations'] = ('global.vray,' + \
+		                             qrender_config2.get_setting(jobtype, 'reservations', **qube_args))
 		qube_args['groups'] = ''
+		qube_args['priority'] = 45
 		qube_args['hosts'] = 'SM01,SM04'
+		qube_args['package']['rangeChunkSize'] = 1
+		qube_args['package']['rangeExecution'] = 'chunks:10'
 
 	if gui_license:
 		qube_args['reservations'] = qube_args['reservations'].replace('nuke_r','nuke_i')
+
+	if 'solan3' in nukefile:
+		qube_args['agenda_preflights'] = r'G:\solan3\asset\Vfx\grain_plate\copyToProjectsLocal.bat'
 
 	for k,v in qube_args.items():
 		if isinstance(v, unicode):
@@ -503,7 +514,7 @@ def get_jobname(name, nukefile, projectname=''): # hackety hop
 		name = Path(nukefile).stem
 	if not projectname:
 		projectname = resolve_path.resolve_path('project', nukefile)
-	return 'hakke: %s (nuke, %s)' % (name,USERNAME)
+	return '%s: %s (nuke, %s)' % (projectname, name,USERNAME)
 	#return get_jobname(name, projectname=projectname, jobtype='nuke')
 
 
@@ -543,7 +554,7 @@ def get_meta(submitted_from):
 def launchgui(qubeguiPath='', submitDict=None, movieDict=None, guiargs=''):
 	'''launch the QubeGUI with the specified parameters'''
 	debug('')
-	import wing
+
 	# Construct command for the specific platforms
 	def build_command(qubeguiPath, cmdDict):
 		debug('build_command: '+str(locals()))

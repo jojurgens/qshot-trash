@@ -1,11 +1,24 @@
+import qshot
 from qshot.qt import QtGui,QtCore,Qt
 import qshot.qt.qthelpers as qth
 import qshot.programs.dragon.paths as take_paths
 import qshot.icons2 as qicons
 from qshot import Path
+NUKE3 = qshot.HOSTNAME in ('stasjon70','sm01')
+if NUKE3:
+	import qshot.apps.qtray.launcher2 as launcher
+else:
+	import qshot.apps.qtray.launcher as launcher
 
 
 class NukeActions(QtCore.QObject):
+	# Nuke Version, NukeX, Nuke Assist -  (9, False,True)
+	_nukeVersions = [(9,False, False), (9,True,False), (9,False,True),
+	                '',
+	                (10,False, False), (10,True,False), (10,False,True)]
+	if NUKE3:
+		_nukeVersions += ['', (11,False, False), (11,True,False), (11,False,True)]
+
 	def __init__(self, parent, parent_menu_entity_type, lazy=False):
 		super(NukeActions, self).__init__(parent)
 		self.menu = parent
@@ -16,9 +29,9 @@ class NukeActions(QtCore.QObject):
 		self.DICT = self.__dict__
 
 	def build(self):
-		self.createOrLaunchComp()
-		self.createOrLaunchCleanup()
-		self.commands()
+		self._createOrLaunchCompActions()
+		self._createOrLaunchCleanupActions()
+		self._folderActions()
 
 	def refresh(self, entity):
 		if entity['entity_type']=='Cut': # CutPage hack 38292
@@ -49,7 +62,7 @@ class NukeActions(QtCore.QObject):
 			self.comp_files    = self.paths['comp_dir'].files('*_comp*.nk')
 			self.cleanup_files = self.paths['comp_dir'].files('*_cleanup*.nk')
 
-	def createOrLaunchComp(self):
+	def _createOrLaunchCompActions(self):
 		label = 'Launch Nuke Comp'
 		icon = qicons.logos.nuke8
 		if not self.comp_files:
@@ -60,14 +73,11 @@ class NukeActions(QtCore.QObject):
 		nukeMenu.setIcon(icon.QIcon)
 		self.menu.addMenu(nukeMenu)
 
-		# Nuke Version,	 NukeX, Nuke Assist -  (9,False,True)
 		self._makePathAction(nukeMenu, 'comp', icon,
-	                        self.comp_files,
-	                        ((9,False, False), (9,True,False), (9,False,True),
-		                     (10,False, False), (10,True,False), (10,False,True)))
+		                     self.comp_files, self._nukeVersions)
 
 
-	def createOrLaunchCleanup(self):
+	def _createOrLaunchCleanupActions(self):
 		label = 'Launch Nuke Cleanup'
 		icon = qicons.apps.nuke_green
 		if not self.cleanup_files:
@@ -78,11 +88,8 @@ class NukeActions(QtCore.QObject):
 		nukeMenu.setIcon(icon.QIcon)
 		self.menu.addMenu(nukeMenu)
 
-		# Nuke Version, NukeX, Nuke Assist -  (9,False,True)
 		self._makePathAction(nukeMenu, 'cleanup', icon,
-	                        self.cleanup_files,
-	                        ((9,False, False), (9,True,False), (9,False,True),
-		                     (10,False, False), (10,True,False), (10,False,True)))
+		                     self.cleanup_files, self._nukeVersions)
 
 		resubmit_menu = QtGui.QMenu(self.menu)
 		if resubmit_menu:
@@ -90,7 +97,7 @@ class NukeActions(QtCore.QObject):
 			self.menu.addMenu(resubmit_menu)
 			# FIXME 7663 crappy signal_command
 			for create_new_version, batch in ([True, True], [True, False], ('',''),
-			                           [False, True], [False, False]):
+			                                  [False, True], [False, False]):
 				if create_new_version=='':
 					resubmit_menu.addSeparator()
 				else:
@@ -106,7 +113,7 @@ class NukeActions(QtCore.QObject):
 					               callback, icon = qicons.apps.qube,
 					               enabled = batch)
 
-	def commands(self):
+	def _folderActions(self):
 		menu = self.menu
 		menu.addSeparator()
 		qth.makeAction(menu, "Open Comp Folder",
@@ -204,6 +211,7 @@ def _open_commands(what, filepath, nuke_version=9, nukeX=False, assist=False, **
 	else:
 		raise ArithmeticError(what)
 
+
 def launch_nukefile(filepath, nuke_version=9, nukeX=False, assist=False, **swallow):
 	try:
 		# this no workie
@@ -213,22 +221,25 @@ def launch_nukefile(filepath, nuke_version=9, nukeX=False, assist=False, **swall
 			mainWindow[0].setCursor(Qt.BusyCursor)
 			#QtGui.QApplication.processEvents()
 			QtCore.QTimer.singleShot(3000,
-			                    lambda: mainWindow[0].setCursor(Qt.ArrowCursor))
+			                         lambda: mainWindow[0].setCursor(Qt.ArrowCursor))
 	except AttributeError:
 		pass # probably not running in gui in the first place
 
 	import subprocess
-	import qshot.apps.qtray.launcher as launcher
 
 	nukeX = 'X' if nukeX else ''
 	if assist:
 		nuke_version = '%s Assist' % nuke_version
-	what = 'Nuke%s %s/Qshot 3 beta' % (nukeX, nuke_version)
+	if NUKE3:
+		what = 'Nuke%s %s' % (nukeX, nuke_version)
+	else:
+		what = 'Nuke%s %s/Qshot 3 beta' % (nukeX, nuke_version)
 	batfile = launcher.PROGRAMS['nuke'][what]['execute']
 
 	cmd = r'%s "%s"' % (batfile, filepath)
 	print cmd
 	subprocess.Popen(cmd)
+
 
 def open_dir(path):
 	if not path.exists():

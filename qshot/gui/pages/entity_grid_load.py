@@ -113,6 +113,7 @@ class GridLoader(object):
 			if self.pageType == 'Sequence':
 				seq_has_tasks = self.APP.dbconfig.get_projects_with('sequence_has_tasks', True)
 				seq_has_tasks.append('solan3') # fuck you
+				seq_has_tasks.append('olsenbanden_2017') # fuck you
 				if self.projectname in seq_has_tasks: # dbconfig
 					# bug 8986: Sequence task query is very slow if the sequences have no tasks! 2014-05-02
 					entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])#, 'versions'
@@ -264,7 +265,7 @@ class GridLoader(object):
 			print 'loadProgressive         load', time_load
 			print 'loadProgressive        build', time_build
 			print 'loadProgressive    afterLoad', tm_afterLoad
-			print 'loadProgressive assets/shots', time.time() - tm_shots_assets
+			print 'loadProgressive assets/sots', time.time() - tm_shots_assets
 			print 'loadProgressive   thumbnails', CONFIG.LOAD_SETTINGS['extract_thumbs']
 			print 'loadProgressive '+entity_type+' TOTAL', time.time()-TM
 
