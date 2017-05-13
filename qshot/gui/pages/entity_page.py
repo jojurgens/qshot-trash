@@ -770,7 +770,8 @@ class EntityPage(object):
 		create_status_note = \
 		    cr_notes.show_taskstatus_notes_dialog(self.widget, self.pageType, step,
 		                                          self.selectedEntities(), kwargs)
-		if create_status_note:
+		if create_status_note and self.note_widget:
+			# todo: Reload parent when this is called from subtab
 			self.note_widget.reloadNotes()
 
 		self.widget.setCursor(Qt.ArrowCursor)
@@ -788,7 +789,7 @@ class EntityPage(object):
 
 		import qshot.entities.note.create_task_status_notes as cr_notes
 		create_status_note = \
-		    cr_notes.show_taskstatus_notes_dialog(self.widget, self.pageType, step,
+		    cr_notes.show_taskstatus_notes_dialog(self.widget, self.page_type, step,
 		                                          self.selectedEntities(), values)
 
 		self.reloadGrid('set_task_multiple_values', busyCursor=False)

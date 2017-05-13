@@ -356,7 +356,10 @@ class QLaunch(_base):
 			action.triggered[bool].connect(lambda x, v=version: \
 			                               self.set_app_version('nuke', v, True))
 
-		self.set_app_version('nuke', self.versions['nuke'])
+		if self.versions['nuke'] not in self.config['nuke']:
+			self.set_app_version('nuke', self.config['nuke_default'])
+		else:
+			self.set_app_version('nuke', self.versions['nuke'])
 		self.gui.l_nuke.setMenu(self.menu_nuke)
 #
 
@@ -495,6 +498,7 @@ class QLaunch(_base):
 		else:
 			version = self.versions[what]
 			puke = self.config[what][version]
+			print puke['execute']
 			startfile(puke['execute'], write_bat=True)
 		if POPUPWIDGET:
 			self.hide()

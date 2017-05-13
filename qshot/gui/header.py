@@ -579,7 +579,7 @@ class StatusBarContents(object):
 		self.infoLabel.setStyleSheet('border: 0px solid transparent; padding:2px; margin-right:5px')
 		self.infoLabel.setAlignment(Qt.AlignRight)
 
-		self.memoryLabel = QtGui.QLabel('')
+		self.memoryLabel = QtGui.QLabel('faen')
 		self.infoLabel.setMinimumWidth(70)
 		self.memoryLabel.setStyleSheet('border: 0px solid transparent; padding:2px; margin-right:5px')
 		self.memoryLabel.setAlignment(Qt.AlignRight)
@@ -631,15 +631,15 @@ class StatusBarContents(object):
 		#			self.MEMORY_WARNING = True
         #
 		#	result = str(round(result, 2))
-		#	self.memory_thingy.setText(
+		#	self.memoryLabel.setText(
 		#        '<font color=grey>Memory: %s mb (%s)</font>' % (result, round(time.time()-tm, 4)))
 		#	#if not 'jxj' in __file__:
-		#	#	self.memory_thingy.hide()
+		#	#	self.memoryLabel.hide()
 		#	if not self._wmi_inited:
 		#		print 'wmi:', round(time.time()-tm, 4)
 		#		self.__class__._wmi_inited = True
 		#except Exception as err:
-		#	self.memory_thingy.setText(str(err))
+		#	self.memoryLabel.setText(str(err))
 
 
 # WMI Mmemory info QThread - seems this won't work, gui just hangs
