@@ -44,7 +44,7 @@ class GridLoader(object):
 
 		self.instaBitch = False
 
-	def load(self,
+	def load17(self,
 	         filters = None,
 	         clear = False,
 	         force = False,
@@ -465,7 +465,7 @@ class GridLoader(object):
 
 
 	"""Dont make new load_id when just reloading""" # ???
-	def reload(self, caller='',
+	def reload17(self, caller='',
 	           clear = False,
 	           filters = None,
 	           force_load = None, # decrepating
@@ -509,7 +509,7 @@ class GridLoader(object):
 		elif include_ids:
 			filters['include_ids'] = include_ids
 
-		self.load(filters, caller=caller, force=True, clear=clear,
+		self.load17(filters, caller=caller, force=True, clear=clear,
 		          clear_subtabs=False, select_rows=select_rows,
 		          emit_selection_changed = emit_selection_changed,
 		          limit = limit,

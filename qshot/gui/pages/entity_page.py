@@ -152,7 +152,7 @@ class LoadManager(object):
 
 		#isinstance(self.page.GRID.LOADER, entity_gridX_load.GridLoader)
 
-		self.page.GRID.LOADER.load(filters,
+		self._doLoadGrid(filters,
 				                   loadObject = LoadObject(args),
 				                   clear = clear,
 				                   force = force,
@@ -166,8 +166,10 @@ class LoadManager(object):
 		self._loadlog(self.__class__.__name__+".load() done")
 		crashprint('tagcrash', ""+self.__class__.__name__+".load() done")
 
+	def _doLoadGrid(self, *args, **kwargs):
+		self.page.GRID.LOADER.load17(*args, **kwargs)
 
-	def reloadGrid(self, caller='', load_secret='',
+	def managerReload(self, caller='', load_secret='',
 		           loadRowLimit = None,
 		           clear = False,
 		           filters = None,
@@ -183,7 +185,7 @@ class LoadManager(object):
 
 		self.page.widget.setCursor(Qt.BusyCursor)
 		#isinstance(self.page.GRID.LOADER, entity_gridX_load.GridLoader)
-		self.page.GRID.LOADER.reload(**args)
+		self.page.GRID.LOADER.reload17(**args)
 		self.page.widget.setCursor(Qt.ArrowCursor)
 
 	def delayedLoadPanels(self, rows): # 3i93jd QuickScrub
@@ -514,7 +516,7 @@ class EntityPage(object):
 				lambda *x: self.widget.signal_data_loaded.emit(*x))
 
 			self.CONTROLLER.signal_reload_no_limit_for_fucks_sake.connect(
-				lambda *x: self.reloadGrid('Controller.signal_reload_no_limit_for_fucks_sake',
+				lambda *x: self.reloadGridFromPage('Controller.signal_reload_no_limit_for_fucks_sake',
 						                   loadRowLimit=0))
 
 			# selection changed signals:
@@ -621,12 +623,12 @@ class EntityPage(object):
 		     caller='', LOAD_ID=None):
 		raise Exception('DONT CALL THIS METHOD')
 
-	def reloadGrid (self, *args, **kwargs):
+	def reloadGridFromPage(self, *args, **kwargs):
 		# 2.6.6 Grid reload BUG: `_current_filters` may not be set on page if it's a subtab.
 		# It is also set on GridLoader. This caused Take subtab to load ALL takes ever!
-		self.loadManager.reloadGrid(*args, **kwargs)
+		self.loadManager.managerReload(*args, **kwargs)
 
-	def loadGrid(self, *args, **kwargs):
+	def megaLoadFromPage(self, *args, **kwargs):
 		self.loadManager.megaLoad(*args, **kwargs)
 
 	def reloadPanel(self, pageType, force=False):
@@ -792,7 +794,7 @@ class EntityPage(object):
 		    cr_notes.show_taskstatus_notes_dialog(self.widget, self.page_type, step,
 		                                          self.selectedEntities(), values)
 
-		self.reloadGrid('set_task_multiple_values', busyCursor=False)
+		self.reloadGridFromPage('set_task_multiple_values', busyCursor=False)
 		if create_status_note:
 			self.note_widget.reloadNotes()
 		self.widget.setCursor(Qt.ArrowCursor)
@@ -1038,7 +1040,7 @@ class EntityPage(object):
 
 		if hasattr(menu, 'signal__reload_data'):
 			menu.signal__reload_data.connect(
-				lambda: self.reloadGrid(clear=True))
+				lambda: self.reloadGridFromPage(clear=True))
 
 		if hasattr(menu, 'signal_show_message'):
 			menu.signal_show_message.connect(
@@ -1377,9 +1379,9 @@ class EntityPage(object):
 			if hasattr(self, 'PARENT_DETAILS_PAGE'):
 				# hack, if this is called from SHotForm grid
 				self.PARENT_DETAILS_PAGE.DADDY.sub_tabs\
-					.tabs[args['tab']].reloadGrid('reload_subtab')
+					.tabs[args['tab']].reloadGridFromPage('reload_subtab')
 			else:
-				self.GUI.sub_tabs.tabs[args['tab']].reloadGrid('reload_subtab')
+				self.GUI.sub_tabs.tabs[args['tab']].reloadGridFromPage('reload_subtab')
 
 		elif what == 'play':
 			self.cmd_play(**args)
@@ -1435,9 +1437,9 @@ class EntityPage(object):
 				print '_command_delegator SAVE',round(time.time()-args['tm'], 3), 'sec:'
 			# from save_multiple_sep2014
 			##		if self.page_type == 'Take' and key=='main':
-			##			self.reloadGrid('saved Take.main')
+			##			self.reloadGridFromPage('saved Take.main')
 			##			if self.GUI.subTabParent():
-			##				self.GUI.subTabParent().reloadGrid()
+			##				self.GUI.subTabParent().reloadGridFromPage()
 
 
 
@@ -1531,7 +1533,7 @@ class EntityPage(object):
 		self.__log.debug(u"EntityPage.cmd_thumbnail_command(what='%s')" % operation)
 		entities = self.selectedEntities()
 		self.APP.thumbnail_command(operation, entities)
-		self.reloadGrid(caller='cmd_thumbnail_command>%s'%operation)
+		self.reloadGridFromPage(caller='cmd_thumbnail_command>%s'%operation)
 
 
 	def cmd_open_dir(self, paths='', use_view_under_mouse=False):
@@ -1567,7 +1569,7 @@ class EntityPage(object):
 			load_ids = [x['id'] for x in self.ENTITY_LIST2]
 			load_ids.extend(new_ids)
 
-			self.loadGrid(filters = {'conditions': {'conditions': [['id', 'is', load_ids]],
+			self.megaLoadFromPage(filters = {'conditions': {'conditions': [['id', 'is', load_ids]],
 						                            'operator': 'and'},
 						             'operator': 'and'},
 						  caller = 'cmd_create',

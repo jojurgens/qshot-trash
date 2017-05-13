@@ -34,15 +34,15 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		}
 	}
 
-	def reloadGrid(self, caller='', load_secret='',
-		           loadRowLimit = None,
-		           clear = False,
-		           filters = None,
-		           force_load = None, # decrepating
-		           include_ids = None,
-		           select_rows = None,
-		           busyCursor = True,
-		           emit_selection_changed = False):
+	def reloadGridFromPage(self, caller='', load_secret='',
+	                       loadRowLimit = None,
+	                       clear = False,
+	                       filters = None,
+	                       force_load = None, # decrepating
+	                       include_ids = None,
+	                       select_rows = None,
+	                       busyCursor = True,
+	                       emit_selection_changed = False):
 		filters = self.toolBar.getToolbarFilters()
 		#args = locals().copy(); del(args['self'],args['loadRowLimit'])
 		#if loadRowLimit is not None:

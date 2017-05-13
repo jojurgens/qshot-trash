@@ -983,7 +983,7 @@ class PageLoader(object):
 
 	def reloadPage(self):
 		self._log.debug('')
-		self.w.pages.currentPage().reloadGrid()
+		self.w.pages.currentPage().reloadGridFromPage()
 
 
 	def setDirtyPage(self, page_type, projectname):
@@ -993,7 +993,7 @@ class PageLoader(object):
 		better way"""
 		page = self.w.pages[page_type].get(projectname)
 		if page:
-			page.reloadGrid('setDirtyPage', busyCursor=False)
+			page.reloadGridFromPage('setDirtyPage', busyCursor=False)
 
 	def _setInitialPage(self):
 		# add the initial page

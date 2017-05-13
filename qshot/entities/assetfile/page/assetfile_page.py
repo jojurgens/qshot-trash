@@ -47,12 +47,12 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 				self.currentEntities = entities
 
 		conditions = self.buildQuery()
-		self.page.GRID.LOADER.load(conditions,
-		                           clear = clear,
-		                           force = force,
-		                           inject = inject,
-		                           load_secret = 'sdkj233',
-		                           caller = caller)
+		self._doLoadGrid(conditions,
+		                 clear = clear,
+		                 force = force,
+		                 inject = inject,
+		                 load_secret = 'sdkj233',
+		                 caller = caller)
 		self.page.widget.setCursor(Qt.ArrowCursor)
 		return entities # emit on loaded
 
