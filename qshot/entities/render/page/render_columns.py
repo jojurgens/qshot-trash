@@ -140,35 +140,45 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		SM = projectname in ('hakkebakke','solan3')
 		_columns_config = [
 		    # code            name     datatype editable  visible  config
-		    ('status',        'Status',       'str',   False,   True,  {'cellDelegateClass': QubeStatusDelegate,}),
-		    ('id',            'id',           'int',   False,   True,  {}),
+		    ('status',        '\nStatus',       'str',   False,   True,  {'cellDelegateClass': QubeStatusDelegate,}),
+		    ('id',            '\nid',           'int',   False,   True,  {}),
 			('code',          'SORTCOLUMN',   'str',   False,   False, {'private':True}),
-			('name',          'Name',         'str',   False,   True,  {}),
+			('name',          '\nName',         'str',   False,   True,  {}),
 			('type',          '',             'str',   False,   False, {}),
-			('complete',      'Frames Done',  'int',   False,   True,  {}),
-			('peak',          'Memory',       'int',   False,   True,  {}),
-			('cpu_use',       'Max CPU',      'int',   False,   True,  {}),
+			('waiting',      'Work\nWait',  'int',   False,   True,  {}),
+			('fucked',       'Work\nFucked',  'int',   False,   True,  {}),
+			('running',      'Work\nRun',  'int',   False,   True,  {}),
+			('complete',      'Work\nDone',  'int',   False,   True,  {}),
+			('peak',          'Peak\nRAM',       'int',   False,   True,  {}),
+			('cpu_use',       'Max\nCPU',      'int',   False,   True,  {}),
 		    #('cpu_avg',       '',            'int',   False,   True,  {}),
 			#('cpu_hours',     'Total Minutes','int',   False,   True,  {}),
 			('work_avg',      'Avg/Frame',    'int',   False,   True,  {}),
 		    ('week',          'Week',         'int',   False,   True,  {'textAlign':'right'}),
-			('timesubmit',    'Submitted',    'date',  False,   True,  {}),
-			('timestart',     'Started',      'date',  False,   False, {}),
-			('timecomplete',  'Completed',    'date',  False,   True,  {}),
+			('timesubmit',    'Submitted',    'date',   True,   True,  {'cellClass': DateCell,}),
+			('timestart',     'Started',      'date',   True,   False, {'cellClass': DateCell,}),
+			('timecomplete',  'Completed',    'date',   True,   True,  {'cellClass': DateCell,}),
+			('cpu_hours',     'Cpu Hours',    'int',   False,   True,  {}),
 		]
 
 		columns_width = {' ': 30,
-		                 'complete': 50,
-		                 'cpu_use': 59,
-		                 'id': 48,
-		                 'name': 306,
-		                 'peak': 55,
+		                 'code': 0,
+		                 'complete': 36,
+		                 'cpu_hours': 452,
+		                 'cpu_use': 33,
+		                 'fucked': 46,
+		                 'id': 44,
+		                 'name': 313,
+		                 'peak': 37,
+		                 'running': 35,
 		                 'status': 33,
-		                 'timecomplete': 86,
-		                 'timestart': 86,
-		                 'timesubmit': 86,
-		                 'week': 47,
-		                 'work_avg': 52}
+		                 'timecomplete': 73,
+		                 'timestart': 75,
+		                 'timesubmit': 46,
+		                 'type': 0,
+		                 'waiting': 36,
+		                 'week': 37,
+		                 'work_avg': 38}
 
 		self.columns = []
 		columnconfig = []
@@ -197,6 +207,8 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 					'hidden':   config.get('hidden', False),
 					#'tooltip':  config.get('tooltip', tooltips.get(code, ''))
 				}
+				#if code in ('id','pending','running','fucked','complete','peak','cpu_use','work_avg','cpu_hours'):
+				#	col['cellClass'] = HideZeroCell
 				if config:
 					col.update(config)
 				#col['headerName'] = code

@@ -250,10 +250,12 @@ def _stacktrace_doPrint(frame, makeShits, errs, show_locals=False):
 			# Calling str() on an unknown object can cause an error. Errors are bad.
 			try:
 				if callable(value):
+					#print 'CALLABLE', value
 					continue
+			
 				if isinstance(value, basestring):
 					value = "'%s'" % value
-				errs[-1] = errs[-1] + unicode(value)
+				errs[-1] = errs[-1] + unicode(value)[:400]
 			except Exception, err:
 				errs[-1] = errs[-1] + str(type(err)) + ' ' + err.__str__()
 

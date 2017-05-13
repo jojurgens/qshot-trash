@@ -599,6 +599,9 @@ class Box_Qube(sidebar_box2.Box2):
 				self.onChanged()
 		self.gui.w_filter_by_date_what.currentIndexChanged.connect(hljhljkhuioyiouyuiy)
 
+		self.gui.w_filter_by_date_what.setEnabled(False)
+		self.gui.label.setEnabled(False)
+		self.gui.w_from_date.setEnabled(False)
 	##def onChangeTimePeriod(self):
 	##	period = qth.getValue(self.gui.w_filter_by_date_select_period)
 	##	#self.gui.w_from_date.setEnabled(period=='Since')
@@ -633,15 +636,9 @@ class Box_Qube(sidebar_box2.Box2):
 		return values
 
 	def onChanged(self, *x):
-		##values = self.getGuiValues()
-		##hasStatusFilters = any([values[x] for x in ['status_complete',
-		##                                            'status_failed',
-		##                                            'status_pending',
-		##                                            'status_running']])
-		##if values['textsearch'] or (values['filter_by_status'] and hasStatusFilters):
-		##	self.signal_box_changed_2015.emit('abcde')
 		filters = self.getCondition()
 		self._previousFilters =  []
+		self.updateEnabledWidgets()
 		if filters != self._previousFilters:
 			self.signal_box_changed_2015.emit('')
 			self._previousFilters = filters
@@ -672,6 +669,54 @@ class Box_Qube(sidebar_box2.Box2):
 
 	def hasFilters(self):
 		return self.getCondition('has_filters') is not None
+
+	@qshot.catch_errors
+	def save_settings(self):
+		data = self.getGuiValues()
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		qsettings.setValue('widgets///'+self._settings_name, data)
+		return qsettings, data
+
+	@qshot.catch_errors
+	def apply_settings(self, blockSignals=True):
+		import qshot.qt.qthelpers as qth
+		settings = QtCore.QSettings(*qshot.__id__)\
+			.value('widgets///'+self._settings_name, {})
+
+		self.gui.w_filter_by_status.setChecked(settings.get('filter_by_status',False))
+		if settings.get('rendertype'):
+			qth.setComboValue(self.gui.w_rendertype, settings['rendertype'], True)
+		self.gui.w_status_pending.setChecked(settings.get('status_pending',False))
+		self.gui.w_status_running.setChecked(settings.get('status_running',False))
+		self.gui.w_status_failed.setChecked(settings.get('status_failed',False))
+		self.gui.w_status_complete.setChecked(settings.get('status_complete',False))
+		if settings.get('filter_by_date_what'):
+			qth.setComboValue(self.gui.w_filter_by_date_what, settings['filter_by_date_what'], True)
+		if settings.get('from_date'):
+			qth.setValue(self.gui.w_from_date, settings['from_date'], True)
+
+		self.updateEnabledWidgets()
+
+	@qshot.catch_errors
+	def updateEnabledWidgets(self):
+		filters = self.get_filters()
+		if filters:
+			f = filters['filters']
+			enableStatusWidget = f.get('filter_by_status')
+			enableDateWidgets = not ((f['status_pending'] or f['status_running'])\
+			                         and not f['status_failed']
+			                         and not f['status_complete'])
+		else:
+			enableStatusWidget = False
+			enableDateWidgets = False
+
+		for w in ('w_rendertype', 'w_status_pending', 'w_status_running',
+		          'w_status_failed', 'w_status_complete'):
+			getattr(self.gui, w).setEnabled(enableStatusWidget)
+
+		self.gui.w_filter_by_date_what.setEnabled(enableDateWidgets)
+		self.gui.label.setEnabled(enableDateWidgets)
+		self.gui.w_from_date.setEnabled(enableDateWidgets)
 
 
 """

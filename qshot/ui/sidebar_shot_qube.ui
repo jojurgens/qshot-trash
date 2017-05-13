@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>222</width>
+    <width>233</width>
     <height>241</height>
    </rect>
   </property>
@@ -462,6 +462,12 @@
      </item>
      <item>
       <widget class="QComboBox" name="w_rendertype">
+       <property name="maximumSize">
+        <size>
+         <width>120</width>
+         <height>16777215</height>
+        </size>
+       </property>
        <property name="currentIndex">
         <number>2</number>
        </property>
@@ -478,6 +484,11 @@
        <item>
         <property name="text">
          <string>Render (shot)</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>Render (extra layers)</string>
         </property>
        </item>
        <item>

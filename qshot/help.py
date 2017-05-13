@@ -191,6 +191,16 @@ tasks for each entity/step, use the task columns
 on the Asset and Shot pages."""[1:]
 
 
+
+qube_interrupt = """
+Forces running jobs back to pending state without waiting for frames to finish."""[1:]
+
+qube_block = """
+Set job state to blocked."""[1:]
+
+qube_unblock = """
+Set job state to pending."""[1:]
+
 from qshot.lib.helpers import wordwrap
 for k,v in globals().items():
 	if isinstance(v, basestring):

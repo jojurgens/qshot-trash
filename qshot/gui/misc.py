@@ -731,6 +731,43 @@ def show_database_error(parent, APP, what, err, message='', raise_exception=True
 	win.show()
 
 
+def showTextDialog(parent, text, width=600, height=300):
+
+	class AboutDialog(QtGui.QDialog):
+		def __init__(self, parent):
+			super(AboutDialog, self).__init__(parent)
+			self.setWindowTitle("Message")
+			self.setWindowIcon(qicons2.qvisten.rails_unicorn.getQIcon())
+			self.verticalLayout_2 = QtGui.QVBoxLayout(self)
+
+			self.plainTextEdit1 = QtGui.QPlainTextEdit(self)
+			self.plainTextEdit1.setFrameShape(QtGui.QFrame.NoFrame)
+			self.plainTextEdit1.setReadOnly(True)
+			self.verticalLayout_2.addWidget(self.plainTextEdit1)
+
+			self.horizontalLayout = QtGui.QHBoxLayout()
+			spacerItem = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+			self.horizontalLayout.addItem(spacerItem)
+			self.okButton = QtGui.QPushButton(self)
+
+			self.horizontalLayout.addWidget(self.okButton)
+			self.verticalLayout_2.addLayout(self.horizontalLayout)
+			self.okButton.setText('Ok')
+			self.okButton.clicked.connect(self.close)
+
+		def resizeEvent(self, event):
+			super(AboutDialog, self).resizeEvent(event)
+			print self.width(), self.height()
+
+	message = qshot.get_environment()['text']
+	release_log = Path(qshot.ROOT_PACKAGE+'/version.txt').read().split('=====\n')[1]+'\n\n\n\n\n\n'
+	#message += '\n\n' + ('-'*100) + '\nRELEASE LOG:\n' + release_log
+	dialog = AboutDialog(parent)
+	dialog.plainTextEdit1.setPlainText(text)
+	dialog.plainTextEdit1.setStyleSheet('font: 9pt "courier";')
+	dialog.resize(width, height)
+	return dialog
+
 def show_about_qshot(parent):
 
 	class AboutDialog(QtGui.QDialog):
