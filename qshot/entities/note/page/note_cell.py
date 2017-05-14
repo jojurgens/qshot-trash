@@ -400,7 +400,7 @@ class NoteSummaryDelegate(NoteRowDelegate):
 		painter.drawText(rightTextStart, y,
 		                 rightTextOffset-2, 20,
 		                 Qt.AlignRight|Qt.AlignTop,
-		                 str(rowdata['author']))
+		                 rowdata['author'])
 
 		painter.restore()
 

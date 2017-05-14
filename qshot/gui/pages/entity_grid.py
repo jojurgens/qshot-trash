@@ -104,7 +104,7 @@ class Grid(object):
 	                            gridConfig = self.gridConfig)
 		return colConfig
 
-					# big bug: This query is goddamn slow if the sequences have no tasks! 2014-05-02
+	# big bug: This query is goddamn slow if the sequences have no tasks! 2014-05-02
 	def __save(): pass
 
 	def _onDataChanged(self, column, rows, value, caller='', highlight=False):
@@ -189,11 +189,16 @@ class Grid(object):
 		self.CONTROLLER.model().layoutChanged.emit()
 
 
-	def views(self): return self.CONTROLLER.views
-	def view(self): return self.CONTROLLER.VIEW
-	def data(self): return self.CONTROLLER.DATA
-	def model(self): return self.CONTROLLER.MODEL
-	def columns(self): return self.CONTROLLER.COLUMNS
+	def views(self):
+		return self.CONTROLLER.views
+	def view(self):
+		return self.CONTROLLER.VIEW
+	def data(self):
+		return self.CONTROLLER.DATA
+	def model(self):
+		return self.CONTROLLER.MODEL
+	def columns(self):
+		return self.CONTROLLER.COLUMNS
 
 	def view2(self):
 		return self.CONTROLLER.views.currentView
@@ -235,6 +240,7 @@ class Grid(object):
 		          'ERRLOG:daddy': self.DADDY._debug_info(detailed=False),
 		          'ERRLOG:view': self.view2()}
 		return errlog
+
 
 	# -*- coding: utf-8-*-
 

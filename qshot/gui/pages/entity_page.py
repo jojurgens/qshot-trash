@@ -102,7 +102,7 @@ class LoadManager(object):
 		crashprint('tagcrash', "%s.megaLoad(2)" % (self.__class__.__name__))
 		if not kwargs['load_secret']:
 			raise Exception('raisin')
-		self.page.CONTROLLER.VIEW.LOADING_SHABABAB  = True
+		#self.page.CONTROLLER.VIEW.LOADING_SHABABAB  = True
 		crashprint('tagcrash', "%s.megaLoad(3)" % (self.__class__.__name__))
 
 		# does emitting megaLoad serve any purpose?
@@ -129,7 +129,7 @@ class LoadManager(object):
 		     caller='', LOAD_ID=None, MEGALOAD=None, load_secret='',
 		     select_rows=None, **swallow):
 		self._loadlog2("%s.load() - caller: %s" % (self.__class__.__name__, caller))
-		caller += 'EntityPage.load > '
+		caller += 'megaLoad > '
 		if LOAD_ID:
 			print Exception('LOAD_ID')
 		if not load_secret:
@@ -139,6 +139,8 @@ class LoadManager(object):
 
 		if hasattr(self.page, 'step'):
 			self.page.GRID.STEPSTEPSTEP = self.page.step
+		if not filters and not caller.startswith('_initialLoad'):
+			filters # breakpoint 2017-05-13
 		filters = filters or self.page.getPageFilters('load')
 
 		args = dict(filters=filters,
@@ -153,15 +155,15 @@ class LoadManager(object):
 		#isinstance(self.page.GRID.LOADER, entity_gridX_load.GridLoader)
 
 		self._doLoadGrid(filters,
-				                   loadObject = LoadObject(args),
-				                   clear = clear,
-				                   force = force,
-				                   inject = inject,
-				                   caller = caller,
-				                   MEGALOAD = MEGALOAD,
-				                   load_secret = load_secret,
-				                   select_rows=select_rows,
-				                   limit = self.pageConfig.loadRowLimit)
+		                 loadObject = LoadObject(args),
+		                 clear = clear,
+		                 force = force,
+		                 inject = inject,
+		                 caller = caller,
+		                 MEGALOAD = MEGALOAD,
+		                 load_secret = load_secret,
+		                 select_rows=select_rows,
+		                 limit = self.pageConfig.loadRowLimit)
 		self.page.widget.setCursor(Qt.ArrowCursor)
 		self._loadlog(self.__class__.__name__+".load() done")
 		crashprint('tagcrash', ""+self.__class__.__name__+".load() done")
@@ -170,14 +172,14 @@ class LoadManager(object):
 		self.page.GRID.LOADER.load17(*args, **kwargs)
 
 	def managerReload(self, caller='', load_secret='',
-		           loadRowLimit = None,
-		           clear = False,
-		           filters = None,
-		           force_load = None, # decrepating
-		           include_ids = None,
-		           select_rows = None,
-		           busyCursor = True,
-		           emit_selection_changed = False):
+	                  loadRowLimit = None,
+	                  clear = False,
+	                  filters = None,
+	                  force_load = None, # decrepating
+	                  include_ids = None,
+	                  select_rows = None,
+	                  busyCursor = True,
+	                  emit_selection_changed = False):
 		args = locals().copy(); del(args['self'],args['loadRowLimit'])
 		if loadRowLimit is not None:
 			self.pageConfig.loadRowLimit = loadRowLimit
@@ -517,7 +519,7 @@ class EntityPage(object):
 
 			self.CONTROLLER.signal_reload_no_limit_for_fucks_sake.connect(
 				lambda *x: self.reloadGridFromPage('Controller.signal_reload_no_limit_for_fucks_sake',
-						                   loadRowLimit=0))
+			                                       loadRowLimit=0))
 
 			# selection changed signals:
 			# controller.selectionChanged routes all selectionChanged from grids
@@ -774,7 +776,7 @@ class EntityPage(object):
 				#    'value': 'rdy',
 				#    'values': {'status': 'rdy'}}
 				self.GRID.gridUpdater._injectTasksAfterSave(saved_tasks, args['step'],
-				                               args['key'], args['value'])
+				                                            args['key'], args['value'])
 
 		from qshot.entities.note.create_task_status_notes import show_taskstatus_notes_dialog
 		note = show_taskstatus_notes_dialog(self.widget, self.pageType,
@@ -812,15 +814,18 @@ class EntityPage(object):
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
-	def views(self): return self.CONTROLLER.views
-	def view(self): return self.CONTROLLER.VIEW
+	def views(self):
+		return self.CONTROLLER.views
+	def view(self):
+		return self.CONTROLLER.VIEW
 	def data(self):
 		data = self.CONTROLLER.DATA
 		isinstance(data, qshot.qgrid.data.DisplayData)
 		return data
-
-	def model(self): return self.CONTROLLER.MODEL
-	def columns(self): return self.CONTROLLER.COLUMNS
+	def model(self):
+		return self.CONTROLLER.MODEL
+	def columns(self):
+		return self.CONTROLLER.COLUMNS
 	def view2(self):
 		return self.CONTROLLER.views.currentView
 
@@ -830,8 +835,8 @@ class EntityPage(object):
 		self.__log.debug('')
 
 		if self._internal['built']:
-			self.views().clear()
-			self.view2().setCursor(Qt.ArrowCursor)
+			self.GRID.views().clear()
+			self.GRID.view2().setCursor(Qt.ArrowCursor)
 
 			if hasattr(self, 'clearSubtabs'):
 				self.clearSubtabs()
@@ -856,7 +861,7 @@ class EntityPage(object):
 
 		self.__log.debug('selectRows: %s'%ids)
 		indexes = []
-		view = self.view()
+		view = self.GRID.view()
 		for index in view.getRows(indexes=True):
 			item = index.internalPointer()
 			if item.isGroupingRow:
@@ -883,7 +888,7 @@ class EntityPage(object):
 			self.show_error(err)
 			return []
 
-		rows = self.view2().getSelected() # something selected signal
+		rows = self.GRID.view2().getSelected() # something selected signal
 		self.__log.debug('got selection in %s sec' % (ttm()-tm))
 		return [row.sourcedata for row in rows]
 
@@ -1249,7 +1254,7 @@ class EntityPage(object):
 			# 2.6.6
 			##or (getattr(self, 'sidebar', None)\
 			##    and self.config_page.get('auto_load_if_filters') is True\
-			self.loadManager.megaLoad(None, caller='_initialLoad()',
+			self.loadManager.megaLoad(None, caller='_initialLoad>',
 						              load_secret='sdojwsdjs2')
 			self.config_page['auto_load'] = -1 # deprecate?
 		if self.sidebar and self.sidebar.hasFilters():
@@ -1409,26 +1414,6 @@ class EntityPage(object):
 				                         caller = '_command_delegator>save_multiple')
 
 		elif what=='save_multiple_sep2014':
-##			# [(entity_type, id), (entity_type, id)]
-##			entities = args['entities']
-##			key = args['key']
-##			if not all([e[0]==entities[0][0] for e in entities]):
-##				raise Exception('only one entity type at a time')
-##			from qshot.sql.save import set_multi_value
-##			changed_records = set_multi_value(entities[0][0],
-##						                      [e[1] for e in entities], key, args['value'])
-##			if 'tm' in args:
-##				print '_command_delegator SAVE',round(time.time()-args['tm'], 3), 'sec:'
-##			if self.page_type == 'Take' and key=='main':
-##				self.reloadGrid('saved Take.main')
-##				if self.GUI.subTabParent():
-##					self.GUI.subTabParent().reloadGrid()
-##			else:
-##				self.GRID.inject_update_records(key, changed_records,
-##								                highlight=args.get('highlight',True))
-##				if 'tm' in args:
-##					print '_command_delegator inject',round(time.time()-args['tm'], 3), 'sec'
-
 			self.GRID._onDataChanged(column = args['key'],
 			                         rows = [{'entity_type': x[0], 'id': x[1]}
 			                                 for x in args['entities']],
@@ -1482,10 +1467,10 @@ class EntityPage(object):
 			ac.on_take_created(self, args['take'])
 
 		elif what in ('thumbnail_screengrab', 'gallery_screengrab'):
-			selected = self.view2().getSelected()
+			selected = self.GRID.view2().getSelected()
 			import qshot.qt.tank.thumbnail_widget as tankthumb
 			def grabbed(slef, what, path):
-				selected = self.view2().getSelected()
+				selected = self.GRID.view2().getSelected()
 				if selected:
 					selected = selected[0]
 				slef._on_received_drop(None, selected, [path])
@@ -1580,10 +1565,10 @@ class EntityPage(object):
 			self.megaLoadFromPage(filters = {'conditions': {'conditions': [['id', 'is', load_ids]],
 						                            'operator': 'and'},
 						             'operator': 'and'},
-						  caller = 'cmd_create',
-						  load_secret = 'asdkjaskdjakjd',
-						  select_rows = new_ids,
-						  emit_selection_changed = True)
+			                      caller = 'cmd_create',
+			                      load_secret = 'asdkjaskdjakjd',
+			                      select_rows = new_ids,
+			                      emit_selection_changed = True)
 
 			if self.page_type == 'Asset':
 				# stupid hack

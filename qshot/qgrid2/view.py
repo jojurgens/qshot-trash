@@ -1170,6 +1170,8 @@ class _ViewBase(_DragDropMixin):
 
 			currentIndex = self.selectionModel().currentIndex()
 			tm = timeit('currentIndex', tm)
+			colnum = currentIndex.column()
+			tm = timeit('colnum', tm)
 
 			rows = []
 			for index in indexes:
@@ -1178,12 +1180,10 @@ class _ViewBase(_DragDropMixin):
 
 				if item.isGroupingRow:
 					continue
-				#colnum = currentIndex.column()
-				#tm = timeit('colnum', tm)
 
 				## this fails if grouping, i think
-				#columnConfig = item.columnConfig(colnum, caller='View.getSelected')
-				#tm = timeit('columnConfig', tm)
+				columnConfig = item.columnConfig(colnum, caller='View.getSelected')
+				tm = timeit('columnConfig', tm)
 
 				rownum = index.row()
 				tm = timeit('rownum', tm)
@@ -1201,7 +1201,7 @@ class _ViewBase(_DragDropMixin):
 					#colnum =   colnum,
 					#rowdata =  item.itemData,
 					sourcedata = item.itemRowSourceData,
-					#columnConfig = columnConfig,
+					kolumnConfig = columnConfig,
 					#celldata = item.getRowCell[colnum]
 				))
 				tm = timeit('doodah', tm)
