@@ -37,7 +37,7 @@ def clear(parent, shot_ids, commit=True, refreshGui=True):
 	if commit:
 		m.Shot.commit()
 
-	parent.GRID.injectColumn2017('assets', refreshData, 'titseditor.clear', highlight=True)
+	parent.GRID.gridUpdater.injectColumn2017('assets', refreshData, 'titseditor.clear', highlight=True)
 	if refreshGui:
 		parent.reloadPanels()#injectColumn = {'assets', refreshData}, highlight=True)
 

@@ -30,8 +30,8 @@ class ChangePathsAction(object):
 			result = func(self.entity_type, 'replace', self.column, entities, text1, text2)
 
 		updates = dict((x['id'], x[self.column]) for x in result)
-		self.grid.injectColumn2017(self.column, updates,
-		                           'ChangePathsAction.apply')
+		self.grid.gridUpdater.injectColumn2017(self.column, updates,
+		                                       'ChangePathsAction.apply')
 
 
 class FixAssetPathDialog(QtGui.QDialog):

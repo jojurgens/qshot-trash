@@ -284,7 +284,7 @@ class GridLoader(object):
 					          time_load=True)
 
 				# inject tasks
-				self.parent.injectColumn2017('tasks', tasks['tasks_by_entity'],
+				self.parent.gridUpdater.injectColumn2017('tasks', tasks['tasks_by_entity'],
 				                             caller = 'GridLoader._loadProgressively')
 				self.DADDY.CONTROLLER.refreshGrouping()
 				self.repaint()
@@ -364,7 +364,7 @@ class GridLoader(object):
 				if v and v['_thumbnail']:
 					thumbnails[shot_id] = v['_thumbnail']
 
-			parent.injectColumn2017('_thumbnail', thumbnails,
+			parent.gridUpdater.injectColumn2017('_thumbnail', thumbnails,
 			                        'GridLoader._loadProgressively__versions>thumbnail')
 ##			if _PRINT_TIMING:
 ##				TITS.prnt('bgLoad versions inject 1', self.pageType,
@@ -418,10 +418,10 @@ class GridLoader(object):
 
 		if self.projectname.startswith('solan'):
 			for sn, values in puppets.items():
-				self.parent.injectColumn2017(sn, values,
+				self.parent.gridUpdater.injectColumn2017(sn, values,
 				                             'GridLoader.injectAssets_callback')
 
-		self.parent.updateChangedColumn(inject.values())
+		self.parent.gridUpdater.updateChangedColumn(inject.values())
 		self.parent.CONTROLLER.refreshGrouping()
 		self.parent.CONTROLLER.signal_delayedLoad.emit('assets', data)
 
@@ -430,7 +430,7 @@ class GridLoader(object):
 		self._loadlog('')
 		for col, values in data.items():
 			if col in self.parent.CONTROLLER.COLUMNS.getColumnNames():
-				self.parent.injectColumn2017(col, data[col],
+				self.parent.gridUpdater.injectColumn2017(col, data[col],
 				                             'GridLoader._injectShotCount_callback')
 		# eh...
 		self.parent.CONTROLLER.refreshGrouping()

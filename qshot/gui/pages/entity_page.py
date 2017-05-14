@@ -763,16 +763,24 @@ class EntityPage(object):
 			if self.page_type=='Task':
 				if args['key']=='artist':
 					args['key'] = 'usernames'
-				self.GRID.inject_update_records(args['key'], saved_tasks)
+				self.GRID.gridUpdater.inject_update_records(args['key'], saved_tasks)
 			else:
-				self.GRID._injectTasksAfterSave(saved_tasks, args['step'],
+				# todo 2017-05-13>
+				# This method is getting both value and values as args
+				#   {'entities': [('Task', 7700L)],
+				#    'hello': '_TaskSummaryMenu_base.emit_signal() #484012',
+				#    'key': 'status',
+				#    'step': 'block',
+				#    'value': 'rdy',
+				#    'values': {'status': 'rdy'}}
+				self.GRID.gridUpdater._injectTasksAfterSave(saved_tasks, args['step'],
 				                               args['key'], args['value'])
 
-		import qshot.entities.note.create_task_status_notes as cr_notes
-		create_status_note = \
-		    cr_notes.show_taskstatus_notes_dialog(self.widget, self.pageType, step,
-		                                          self.selectedEntities(), kwargs)
-		if create_status_note and self.note_widget:
+		from qshot.entities.note.create_task_status_notes import show_taskstatus_notes_dialog
+		note = show_taskstatus_notes_dialog(self.widget, self.pageType,
+		                                    args['step'], self.selectedEntities(),
+		                                    args['values'])
+		if note  and self.note_widget:
 			# todo: Reload parent when this is called from subtab
 			self.note_widget.reloadNotes()
 

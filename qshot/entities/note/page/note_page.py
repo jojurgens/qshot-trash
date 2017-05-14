@@ -86,7 +86,7 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 		def request_reload(ids, caller):
 			print "NoteWidget requested refresh on %s. Emitted by '%s'" % (ids, caller)
 			self.reloadGridFromPage(caller, force_load=ids,
-			                emit_selection_changed=True)
+			                        emit_selection_changed=True)
 
 		#def request_reload(ids, caller):
 		#	print "NoteWidget requested reload on %s. Emitted by '%s'" % (ids, caller)
@@ -221,10 +221,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 
 	def _onNoteOpenClose(self, what, ids, caller):
-		self.GRID.injectColumn2017('closed',
-		                           dict((x, what=='closed') for x in ids),
-		                           'NotePage._onNoteOpenClose',
-		                           highlight=True)
+		self.GRID.gridUpdater.injectColumn2017('closed',
+		                                       dict((x, what=='closed') for x in ids),
+		                                       'NotePage._onNoteOpenClose',
+		                                       highlight=True)
 
 
 	def _build_note_panel(self):
