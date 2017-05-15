@@ -115,9 +115,9 @@ class ShotCompleter(QtGui.QCompleter):
 		return ""
 
 
-class ShotOmnibar(omnibar.Omnibar):
+class EntityBar(omnibar.Omnibar):
 	somethingSelected = QtCore.pyqtSignal(object)
-	__debug = register_logger(_LOGNAME+'.ShotOmnibar').debug
+	__debug = register_logger(_LOGNAME+'.EntityBar').debug
 	__debug2 = lambda *x: x
 
 	_placeHolderText = 'Loading Shots...'
@@ -152,14 +152,14 @@ class ShotOmnibar(omnibar.Omnibar):
 
 
 
-class DataLoader(loader.LoaderThread):
+class ShotLoader(loader.LoaderThread):
 	#dataLoaded = QtCore.Signal(list)
 
-	__debug = register_logger(_LOGNAME+'.DataLoader').debug
+	__debug = register_logger(_LOGNAME+'.ShotLoader').debug
 
 	def __init__(self, root='', mask=None, func=None, parent=None,
 		         additional_columns=None, projectname=''):
-		super(DataLoader, self).__init__(func, parent)
+		super(ShotLoader, self).__init__(func, parent)
 		self.__debug('init 1')
 
 		self._root = root
@@ -184,7 +184,7 @@ class DataLoader(loader.LoaderThread):
 
 		for s in entities:
 			s['entity_type'] = 'Shot'
-			# loader adds items to model (which has been set by ShotOmnibar.setupCompletion)
+			# loader adds items to model (which has been set by EntityBar.setupCompletion)
 			# These are then accessed by ShotCompleter.update()
 			item = QtGui.QStandardItem(s['code'])
 			item.setData(s['code'], constants.FILTER_ROLE)
@@ -199,8 +199,8 @@ def main(parent, projectname, standalone=True):
 	if standalone:
 		qapp = QtGui.QApplication(sys.argv)
 
-	loader = DataLoader(projectname=projectname)
-	omnibar = ShotOmnibar(parent, loader)
+	loader = ShotLoader(projectname=projectname)
+	omnibar = EntityBar(parent, loader)
 
 	omnibar.setMaximumSize(QtCore.QSize(200,20))
 	omnibar.setMinimumSize(QtCore.QSize(200,20))
@@ -221,8 +221,8 @@ if __name__=='__main__':
 	#mainWidget = QtGui.QWidget(None)
 	#layout = QtGui.QVBoxLayout(mainWidget)
 	#
-	#loader = DataLoader(projectname='elias')
-	#omnibar1 = ShotOmnibar(mainWidget, loader=loader, autoClose=False)
+	#loader = ShotLoader(projectname='elias')
+	#omnibar1 = EntityBar(mainWidget, loader=loader, autoClose=False)
 	#
 	#layout.addWidget(omnibar1)
 	#mainWidget.show()
