@@ -42,7 +42,10 @@ class ClearableLineEdit(QtGui.QLineEdit):
 	#textEditedDelayed = QtCore.pyqtSignal(unicode)
 
 	def __init__(self, parent):
-		assert parent is not None
+		if parent==0:
+			parent = None
+		else:
+			assert parent is not None
 		super(ClearableLineEdit, self).__init__(parent)
 		self.defaultText = ''
 		self._setupClearButton()

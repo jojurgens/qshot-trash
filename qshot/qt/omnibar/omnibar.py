@@ -166,8 +166,8 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 
 		self._completer = self._completerClass(self._proxy, self)
 		self._loader.setModel(self._model)
-		self.setCompleter(self._completer)
-
+##		self.setCompleter(self._completer)
+##
 		self._completer.setModel(self._proxy)
 		self._completer.setPopup(view)
 		self._completer.setCaseSensitivity(QtCore.Qt.CaseInsensitive)

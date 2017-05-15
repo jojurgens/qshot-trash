@@ -22,7 +22,7 @@
 #WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 """Omnibar widget"""
-import os, sys, datetime
+import os, sys, datetime, time
 from fnmatch import fnmatch
 from qshot import Path
 from qshot.qt import QtGui,QtCore,Qt
@@ -59,7 +59,7 @@ class EntityDelegate(omnibar.OmnibarDelegate):
 		if url not in self.pixmaps:
 			self.pixmaps[url] = QtGui.QPixmap(data['thumbnail'])
 		doc.addResource(QtGui.QTextDocument.ImageResource,
-	                    QtCore.QUrl(url), self.pixmaps[url])
+				        QtCore.QUrl(url), self.pixmaps[url])
 
 		html = u"""
 			<table><tr>
@@ -153,12 +153,12 @@ class ShotOmnibar(omnibar.Omnibar):
 
 
 class DataLoader(loader.LoaderThread):
-	dataLoaded = QtCore.Signal(list)
+	#dataLoaded = QtCore.Signal(list)
 
 	__debug = register_logger(_LOGNAME+'.DataLoader').debug
 
 	def __init__(self, root='', mask=None, func=None, parent=None,
-	             additional_columns=None, projectname=''):
+		         additional_columns=None, projectname=''):
 		super(DataLoader, self).__init__(func, parent)
 		self.__debug('init 1')
 
@@ -169,37 +169,38 @@ class DataLoader(loader.LoaderThread):
 
 	def run(self):
 		self.__debug('')
+		tm = time.time()
 		from qshot.sql.helpers import execute
 		if self._additional_columns:
-			shots = execute(("SELECT id, code, %s, cut_duration, title, _thumbnail "
-				             "FROM Shot WHERE projectname='%s' and retired=0 "
-				             "ORDER BY code") % (self._projectname,
-			                                     ', '.join(self._additional_columns)),
-			                scoped_session=True)
+			querystr = ("SELECT id, code, %s, cut_duration, title, _thumbnail "
+						"FROM Shot WHERE projectname='%s' and retired=0 "
+						"ORDER BY code") % (self._projectname,
+						                    ', '.join(self._additional_columns))
 		else:
-			shots = execute(("SELECT id, code, cut_duration, title, _thumbnail "
-		                     "FROM Shot WHERE projectname='%s' and retired=0 "
-		                     "ORDER BY code")  % self._projectname,
-		                    scoped_session=True)
+			querystr = ("SELECT id, code, cut_duration, title, _thumbnail "
+						"FROM Shot WHERE projectname='%s' and retired=0 "
+						"ORDER BY code")  % self._projectname
+		entities = execute(querystr, scoped_session=True)
 
-		for s in shots:
+		for s in entities:
 			s['entity_type'] = 'Shot'
 			# loader adds items to model (which has been set by ShotOmnibar.setupCompletion)
 			# These are then accessed by ShotCompleter.update()
 			item = QtGui.QStandardItem(s['code'])
 			item.setData(s['code'], constants.FILTER_ROLE)
 			item.setData(s, constants.DATA_ROLE)
-
 			self._model.appendRow(item)
-		#print 'got %i in %s' % (len(assets), time.time()-tm)
+
+		self.finished.emit()
+		print 'got %i in %s' % (len(entities), time.time()-tm)
 
 
-def main(standalone=True):
+def main(parent, projectname, standalone=True):
 	if standalone:
 		qapp = QtGui.QApplication(sys.argv)
 
-	loader = DataLoader()
-	omnibar = ShotOmnibar(None, loader)
+	loader = DataLoader(projectname=projectname)
+	omnibar = ShotOmnibar(parent, loader)
 
 	omnibar.setMaximumSize(QtCore.QSize(200,20))
 	omnibar.setMinimumSize(QtCore.QSize(200,20))
@@ -215,14 +216,15 @@ def main(standalone=True):
 
 
 if __name__=='__main__':
-	qapp = QtGui.QApplication([])
-	mainWidget = QtGui.QWidget(None)
-	layout = QtGui.QVBoxLayout(mainWidget)
-
-	loader = DataLoader(projectname='hakkebakke')
-	omnibar1 = ShotOmnibar(mainWidget, loader=loader, autoClose=False)
-
-	layout.addWidget(omnibar1)
-	mainWidget.show()
-
-	qapp.exec_()
+	main(0, 'elias', True)
+	#qapp = QtGui.QApplication([])
+	#mainWidget = QtGui.QWidget(None)
+	#layout = QtGui.QVBoxLayout(mainWidget)
+	#
+	#loader = DataLoader(projectname='elias')
+	#omnibar1 = ShotOmnibar(mainWidget, loader=loader, autoClose=False)
+	#
+	#layout.addWidget(omnibar1)
+	#mainWidget.show()
+	#
+	#qapp.exec_()

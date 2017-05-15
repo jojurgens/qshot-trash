@@ -23,10 +23,10 @@ import os
 import sys
 import time
 
-from omnibar import Omnibar
-from loader import LoaderThread, QtGui, QtCore
 from qshot.qt import QtGui, QtCore
-import constants
+from qshot.qt.omnibar.omnibar import Omnibar
+from qshot.qt.omnibar.loader import LoaderThread
+import qshot.qt.omnibar.constants as constants
 
 class DataLoader(LoaderThread):
 	"""Thread to populate the initial file list"""
@@ -63,7 +63,7 @@ class DataLoader(LoaderThread):
 def main():
 	loader = DataLoader()
 	qapp = QtGui.QApplication(sys.argv)
-	omnibar = Omnibar(loader)
+	omnibar = Omnibar(0, loader)
 
 	omnibar.setMaximumSize(QtCore.QSize(300,20))
 	omnibar.setMinimumSize(QtCore.QSize(300,20))
