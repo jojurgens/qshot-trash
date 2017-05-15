@@ -117,8 +117,9 @@ class Status(sdict):
 		elif code.lower() == 'prv_fin':
 			self.icon = _qicons.shotgun.prw_apr
 		elif code.lower() == 'pend':
-			self.icon = _qicons.balls.white
 			self.icon = _qicons.apps.qube_grey
+		elif code.lower() == 'started':
+			self.icon = _qicons.apps.qube_yellow
 		elif code.lower() == 'run':
 			self.icon = _qicons.apps.qube
 		else:

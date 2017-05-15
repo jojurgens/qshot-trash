@@ -390,6 +390,7 @@ STATUS_CODES_NAMES = [
     ('prv_ip', 'Preview in Progress'),
     ('prv_fin', 'Preview Done'),
     ('pend', 'Pending'),
+    ('started', 'Started'),
     ('run', 'Running'),
 
     ('audio_xsheet_error','Audio/Xsheet Error'),
