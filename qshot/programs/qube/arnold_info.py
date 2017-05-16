@@ -26,10 +26,6 @@ def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
 			titstotal = 0
 		work['titstotal'] = titstotal
 
-		else:
-			titstotal = 0
-		work['titstotal'] = titstotal
-
 
 		if not work['resultpackage'] or 'highlights' not in work['resultpackage']:
 			work['summary'] = {'host': work['host'].capitalize(),
