@@ -90,6 +90,7 @@ class ProxyModel(QtGui.QSortFilterProxyModel):
 			return True
 		if self._path=='**':
 			return True
+		print 'filterAcceptsRow', self._path
 		if self._path not in self._searchStrings:
 			try:
 				self._searchStrings[self._path] = shot_searchstring(self._path)
@@ -101,18 +102,29 @@ class ProxyModel(QtGui.QSortFilterProxyModel):
 
 
 class ShotCompleter(QtGui.QCompleter):
-	def setModel(self, model):
-		self._sourceModel = model
-		self._sourceModel_noReally = model
-		super(ShotCompleter, self).setModel(model)
+	def __init__(self, proxy, parent=None):
+		assert parent is not None
+		super(ShotCompleter, self).__init__(parent)
+		self._proxy = proxy
+		self.setObjectName('ShotCompleter')
 
 	def splitPath(self, path):
-		self._proxyModel = ProxyModel(self)
-		self._proxyModel._path = path
-		#self.parent()._view.setModel(self._proxyModel)
-		self._proxyModel.setSourceModel(self._sourceModel_noReally)
-		#self.setModel(self._proxyModel)
-		return ""
+		self._proxy.setFilterFixedString(str(path).lower())
+		return []
+
+	#def setModel(self, model):
+	#	self._sourceModel = model
+	#	self._sourceModel_noReally = model
+	#	super(ShotCompleter, self).setModel(model)
+    #
+	#def splitPath(self, path):
+	#	self._proxyModel = ProxyModel(self)
+	#	self._proxyModel._path = path
+	#	#self.parent()._view.setModel(self._proxyModel)
+	#	self._proxyModel.setSourceModel(self._sourceModel_noReally)
+	#	#self.setModel(self._proxyModel)
+	#	self._proxyModel.setFilterFixedString(str(path).lower())
+	#	return path
 
 
 class EntityBar(omnibar.Omnibar):
@@ -138,17 +150,17 @@ class EntityBar(omnibar.Omnibar):
 		self.setText(data['code'])
 		QtGui.QApplication.processEvents()
 
-		# cheap hack:
-		# The completer is using the sourceModel when setting lineEdit text, which
-		# gives us the wrong result (original list rather than filtered one).
-		# Setting the completer's model to be the proxyModel, which some sources
-		# reccomend, doesn't seem to work.
-		# http://stackoverflow.com/questions/5129211/qcompleter-custom-completion-rules)
-		# Instead, just temporarily block all completer signals. It seems
-		# the completer emits `activated` before setting the text on parent.
-		# But this is one really ugly hack that is bound to fail at some point.
-		self._completer.blockSignals(True)
-		QtCore.QTimer.singleShot(500, lambda: self._completer.blockSignals(False))
+##		# cheap hack:
+##		# The completer is using the sourceModel when setting lineEdit text, which
+##		# gives us the wrong result (original list rather than filtered one).
+##		# Setting the completer's model to be the proxyModel, which some sources
+##		# reccomend, doesn't seem to work.
+##		# http://stackoverflow.com/questions/5129211/qcompleter-custom-completion-rules)
+##		# Instead, just temporarily block all completer signals. It seems
+##		# the completer emits `activated` before setting the text on parent.
+##		# But this is one really ugly hack that is bound to fail at some point.
+##		self._completer.blockSignals(True)
+##		QtCore.QTimer.singleShot(500, lambda: self._completer.blockSignals(False))
 
 
 

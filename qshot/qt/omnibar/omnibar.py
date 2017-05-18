@@ -29,7 +29,7 @@ import fnmatch
 import qshot.qt.omnibar.constants as constants
 import qshot.icons2 as qicons2
 from qshot import Path
-
+from qshot.lib.debug import ANIMALS
 
 
 class OmnibarDelegate(QtGui.QStyledItemDelegate):
@@ -99,12 +99,29 @@ class OmniCompleter(QtGui.QCompleter):
 	def __init__(self, proxy, parent=None):
 		assert parent is not None
 		super(OmniCompleter, self).__init__(parent)
-		self._proxy = proxy
+		self._proxyModel = proxy
 		self.setObjectName('OmniCompleter')
 
 	def splitPath(self, path):
-		self._proxy.setFilterFixedString(str(path).lower())
+		self._proxyModel._text = path
+		self._proxyModel.setFilterFixedString(path)
 		return []
+
+
+
+class ProxyModel(QtGui.QSortFilterProxyModel):
+	_searchStrings = {}
+	def __init__(self, parent):
+		super(ProxyModel, self).__init__(parent)
+		self._text = ''
+		#self.setDynamicSortFilter(True) # force re-evaluate
+
+	def filterAcceptsRow(self, sourceRow, sourceParent):
+		index = self.sourceModel().index(sourceRow, 0, sourceParent)
+		#data = self.sourceModel().data(index)
+		data = index.data(constants.FILTER_ROLE)
+		return self._text in data
+
 
 import qshot.qt.widgets.lineEdit
 class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
@@ -114,14 +131,14 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 	_viewMaximumWidth = 250
 	_viewMaximumHeight = 350
 	_sourceModelClass = QtGui.QStandardItemModel
-	_proxyModelClass = QtGui.QSortFilterProxyModel
+	_proxyModelClass = ProxyModel
 	_proxyFilterRole = constants.FILTER_ROLE
 	_completerClass = OmniCompleter
 	_delegateClass = OmnibarDelegate
 
 	def __init__(self, parent, loader=None,
 	             showSpinner=True, autoClose=False):
-		assert parent is not None
+		#assert parent is not None
 		super(Omnibar, self).__init__(parent)
 		self.setObjectName('OmniBar')
 		self._autoClose = autoClose
@@ -159,20 +176,20 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 		if self._viewMaximumHeight:
 			self._view.setMaximumHeight(self._viewMaximumHeight)
 
-		self._model = self._sourceModelClass(self)
-		self._proxy = self._proxyModelClass(self)
+		self._sourceModel = self._sourceModelClass(self)
+		self._proxyModel = self._proxyModelClass(self)
 		if self._proxyFilterRole:
-			self._proxy.setFilterRole(self._proxyFilterRole)
+			self._proxyModel.setFilterRole(self._proxyFilterRole)
 
-		self._completer = self._completerClass(self._proxy, self)
-		self._loader.setModel(self._model)
+		self._completer = self._completerClass(self._proxyModel, self)
+		self._loader.setModel(self._sourceModel)
 		self.setCompleter(self._completer)
 
-		self._completer.setModel(self._proxy)
+		self._completer.setModel(self._proxyModel)
 		self._completer.setPopup(view)
 		self._completer.setCaseSensitivity(QtCore.Qt.CaseInsensitive)
 
-		view.setModel(self._proxy)
+		view.setModel(self._proxyModel)
 		view.setItemDelegate(self._delegateClass(self, self, len(self._loader)))
 
 		# -- Events
@@ -228,7 +245,7 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 
 	def endGather(self):
 		"""Ends the gathering phase and sets up the UI for the user"""
-		self._proxy.setSourceModel(self._model)
+		self._proxyModel.setSourceModel(self._sourceModel)
 		self._label.deleteLater()
 		self.setEnabled(True)
 		self.setPlaceholderText('')
@@ -266,3 +283,33 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 ##		else:
 ##			return QtCore.QObject.eventFilter(self, obj, event)
 
+
+
+if __name__=='__main__':
+	import qshot.qt.omnibar.loader as loader
+
+	class ShitLoader(loader.LoaderThread):
+
+		def run(self):
+			for i, x in enumerate(ANIMALS):
+				item = QtGui.QStandardItem(x)
+				item.setData(constants.FILTER_ROLE)
+				item.setData({'code': x, 'id': i, 'whatever': 'xxx'},
+				             constants.DATA_ROLE)
+				self._model.appendRow(item)
+			#print 'got %i in %s' % (len(entities), time.time()-tm)
+			self.finished.emit()
+
+	qapp = QtGui.QApplication(sys.argv)
+
+
+	loader = ShitLoader(None)
+	omnibar = Omnibar(0, loader)
+
+	omnibar.setMaximumSize(QtCore.QSize(200,20))
+	omnibar.setMinimumSize(QtCore.QSize(200,20))
+	omnibar._view.setMinimumWidth(250)
+	omnibar._view.setMaximumHeight(250)
+
+	omnibar.show()
+	qapp.exec_()
