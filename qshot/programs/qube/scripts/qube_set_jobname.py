@@ -19,7 +19,7 @@ def doSHITBANG(jobids):
 	piss = arnold_info.main(jobids, print_=False)
 	for job, info in piss:
 		info['updated'] = 'Updated %s:' % dt.datetime.now().strftime('%B %d, %H:%M:%S')
-		update = {'notes': '{text}\n{updated}\n\n{more_text}'.format(**info),
+		update = {#'notes': '{text}\n{updated}\n\n{more_text}'.format(**info),
 		          'name': info['new_name']}
 		qb.modify(update, job['id'])
 		print job['name']#,'\n',info['new_name'],'\n'

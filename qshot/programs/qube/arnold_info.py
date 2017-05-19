@@ -283,6 +283,7 @@ def _getjobs(jobs):
 		jobs = qb.jobinfo(id=[x['id'] for x in running_cache], fields=['agenda'])
 	return jobs
 
+
 def main(jobs=None, print_=True):
 	import qshot.programs.qube.qube_jobinfo2 as qube_jobinfo2
 	jobs = _getjobs(jobs)

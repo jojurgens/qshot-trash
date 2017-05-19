@@ -249,9 +249,11 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 		del(seqname, seqtasks_all)
 
 		SET_SEQ_STATUS = get_sequence_status(all_shot_statuses, seq.projectname)
-		if not dry_run and seq.status!=SET_SEQ_STATUS:
-			seq.setattr('status', SET_SEQ_STATUS)
-			CHANGE_SEQSTATUS[(seq.code, int(seq.id))] = SET_SEQ_STATUS
+		if not dry_run:
+			if seq.status=='omt':
+				seq
+			else:
+				seq.setattr('status', SET_SEQ_STATUS)
 
 	if CHANGES:
 		print(_ptable)
@@ -539,29 +541,6 @@ def run(projectname, seqname=None):
 
 if __name__=='__main__':
 	#import sys
-	#run('knerten4')
-	#run('elias')
-	run('solan3')
-
-
-"""
-NO TASK FOR Animatic 1 layout
-NO TASK FOR Animatic 1 stbrd_1
-No tasks on sequence q006.0
-NO TASK FOR q013.0 edit_1
-NO TASK FOR q014.8 edit_1
-NO TASK FOR q028.0 layout
-NO TASK FOR q029.5 layout
-NO TASK FOR q033.0 layout
-NO TASK FOR q042.5 layout
-No tasks on sequence q701.0
-No tasks on sequence q903.0
-+---------------+-----------+-------+------+---------+
-|   Task code   |   Column  |  Same | Old  |   New   |
-+---------------+-----------+-------+------+---------+
-| q027.0_layout |   status  | False | rdy  |   rev   |
-| q029.0_layout |   status  | False | wtg  |    ip   |
-| q029.0_layout | usernames | False | Will | William |
-| q070.0_layout |   status  | False | rdy  |   apr   |
-+---------------+-----------+-------+------+---------+
-"""
+	#run('hakkebakke')
+	run('olsenbanden_2017')
+	#run('odd')

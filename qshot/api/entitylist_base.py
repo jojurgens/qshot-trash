@@ -505,7 +505,7 @@ class Entity(_basebase):
 		if compare and isinstance(value, float) and isinstance(self[column], float) and precision:
 			if round(value, precision) == round(self[column],precision):
 				return
-		if compare and value==self[column]:
+		elif compare and value==self[column]:
 			return
 		self._UPDATES.setdefault(entity_key, {'entity_type': self.entity_type,
 		                                      'id': self.id,})
