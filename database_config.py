@@ -42,7 +42,7 @@ else:
 		mysql_test_database = True
 
 	# Qman, when acessed over the web (outside Qvisten's network)
-	elif os.getenv('USERDOMAIN', '').lower() not in ('qvisten', 'animando')\
+	elif os.getenv('USERDOMAIN', '').lower() not in ('qvisten', 'animando', 'adnoctum')\
 		 or _hostname=='qlap01'\
 		 or os.getenv('USER', os.getenv('USERNAME'))=='TISSEFANTEN': # external users
 		mysql_hostname = '80.241.87.189'
