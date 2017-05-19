@@ -1,0 +1,215 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+	<title>Welcome to Flexmonster Pivot Table and Charts Component</title>
+	<link href="../style.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+	<div class="container">
+		<div class="header">
+			<div class="headerLogo">
+				<a href="http://www.flexmonster.com/" target="_blank"><img src="http://www.flexmonster.com/images/email/logo.svg" height="40" border="0" /></a>
+			</div>
+		</div>
+
+	<button onclick="saveReport()">Save Settings</button>
+
+	<!-- 1. Create a DIV container to insert the component -->
+	<div id="pivotContainer" style="padding-bottom: 30px;"></div>
+
+	<!-- 2. Include jquery.min.js file -->
+	<script type="text/javascript" src="static/flexmonster/lib/jquery.min.js"></script>
+	<!-- 2. Include flexmonster.js file -->
+	<script type="text/javascript" src="static/flexmonster/flexmonster.js"></script>
+
+	<!-- 3. Embed the component using flexmonster.embedPivotComponent() -->
+	<script type="text/javascript">
+
+	var pivot = $("#pivotContainer").flexmonster({
+		toolbar: true,
+		height: 666,
+		report: {
+			"dataSource": {
+			  "dataSourceType": "csv",
+			  "filename": "agendas.csv"
+			},
+			"slice": {
+			  "pages": [
+				{
+				  "uniqueName": "completed.Month"
+				},
+				{
+				  "uniqueName": "status",
+				  "filter": {
+					"members": [
+					  "status.[complete]"
+					]
+				  }
+				}
+			  ],
+			  "rows": [
+				{
+				  "uniqueName": "completed.Day"
+				},
+				{
+				  "uniqueName": "job.type"
+				},
+				{
+				  "uniqueName": "job"
+				}
+			  ],
+			  "columns": [
+				{
+				  "uniqueName": "[Measures]"
+				}
+			  ],
+			  "measures": [
+				{
+				  "uniqueName": "Frame Count",
+				  "formula": "count(\"frame\") ",
+				  "caption": "Frame Count"
+				},
+				{
+				  "uniqueName": "Average Time",
+				  "formula": "average(\"elapsed\") ",
+				  "caption": "Average Time"
+				},
+				{
+				  "uniqueName": "Average Memory",
+				  "formula": "average(\"peak\") ",
+				  "caption": "Average Memory"
+				}
+			  ]
+			},
+			"options": {
+			  "grid": {
+				"type": "classic"
+			  }
+			},
+			"conditions": [
+			  {
+				"formula": "if(#value > 40, \'trueStyle\')",
+				"measure": "Average Time",
+				"trueStyle": {
+				  "backgroundColor": "#FFFFCC",
+				  "color": "#000000",
+				  "fontFamily": "Arial",
+				  "fontSize": 12
+				}
+			  },
+			  {
+				"formula": "if(#value > 60, \'trueStyle\')",
+				"measure": "Average Time",
+				"trueStyle": {
+				  "backgroundColor": "#FFCC66",
+				  "color": "#000000",
+				  "fontFamily": "Arial",
+				  "fontSize": 12
+				}
+			  },
+			  {
+				"formula": "if(#value > 90, \'trueStyle\')",
+				"measure": "Average Time",
+				"trueStyle": {
+				  "backgroundColor": "#FF9933",
+				  "color": "#000000",
+				  "fontFamily": "Arial",
+				  "fontSize": 12
+				}
+			  }
+			],
+			"formats": [
+			  {
+				"name": "",
+				"thousandsSeparator": " ",
+				"decimalSeparator": ".",
+				"decimalPlaces": 0,
+				"currencySymbol": "",
+				"currencySymbolAlign": "left",
+				"nullValue": "",
+				"textAlign": "right",
+				"isPercent": false
+			  }
+			],
+			"tableSizes": {
+			  "columns": [
+				{
+				  "tuple": [
+
+				  ],
+				  "measure": "Frame Count",
+				  "width": 64
+				},
+				{
+				  "tuple": [
+
+				  ],
+				  "measure": "Average Time",
+				  "width": 67
+				},
+				{
+				  "tuple": [
+
+				  ],
+				  "measure": "Average Memory",
+				  "width": 57
+				}
+			  ]
+			}
+		  },
+		licenseKey: "Z7BC-XB731A-3R573B-4T4I2E",
+		componentFolder: "static/flexmonster/"
+	});
+
+	//pivot.updateData({
+	//	dataSourceType: "csv",
+	//	  filename: 'agendas.csv'
+	//  })
+
+	function saveReport() {
+		report = pivot.saveReport()
+		console.log(report);
+		$.ajax({
+			url: '/save_report',
+			type: 'POST',
+			data: JSON.stringify(report),
+			contentType: 'application/json; charset=utf-8',
+			dataType: 'json',
+			async: true,
+			success: function(msg) {
+				alert(msg);
+			}
+		});
+	}
+
+	function getRows() {
+		console.log(flexmonster.getRows());
+	}
+	function getColumns() {
+		console.log(flexmonster.getColumns());
+	}
+	function getPages() {
+		console.log(flexmonster.getPages());
+	}
+
+	</script>
+	<table class="BottomLinks">
+		<tr>
+			<td>
+				<a href="./" target="_blank">Open source folder</a>
+			</td>
+			<td>
+				<a href="http://www.flexmonster.com/doc/" target="_blank">Documentation</a>
+			</td>
+			<td>
+				<a href="http://www.flexmonster.com/forum/" target="_blank">Technical support</a>
+			</td>
+			<td>
+				<a href="http://www.flexmonster.com/feedback/" target="_blank">Give a feedback</a>
+			</td>
+		<tr>
+	</table>
+	<br/>
+</div>
+</body>
+</html>
