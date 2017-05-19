@@ -116,7 +116,7 @@ def batch_update2(changes,
                   declarative = True,
                   events = None,
                   callback = None,
-                  commit_for_real = None,
+                  commit_for_real = True,
                   batch_update_activity = None):
 	"""
 	Same as ``batch_update()``, but doesn't require an entity_type argument.
