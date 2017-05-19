@@ -130,6 +130,7 @@ def find_tasks(projectname, seqname=None):
 
 
 CHANGES = {}
+CHANGE_SEQSTATUS = {}
 def do_the_shit(TASKS, commit=False, dry_run=False):
 	if not TASKS:
 		print 'Warning: No tasks'
@@ -248,15 +249,18 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 		del(seqname, seqtasks_all)
 
 		SET_SEQ_STATUS = get_sequence_status(all_shot_statuses, seq.projectname)
-		if not dry_run:
-			seq.status = SET_SEQ_STATUS
+		if not dry_run and seq.status!=SET_SEQ_STATUS:
+			seq.setattr('status', SET_SEQ_STATUS)
+			CHANGE_SEQSTATUS[(seq.code, int(seq.id))] = SET_SEQ_STATUS
 
 	if CHANGES:
 		print(_ptable)
 
 	if CHANGES and commit and not dry_run:
-		#Sequence.commit()
 		api.batch_update2(CHANGES.values())
+
+	if CHANGE_SEQSTATUS and commit and not dry_run:
+		seq.commit()
 
 	changes = CHANGES
 	return locals()
@@ -535,9 +539,9 @@ def run(projectname, seqname=None):
 
 if __name__=='__main__':
 	#import sys
-	#run('hakkebakke')
-	run('elias')
-	#run('odd')
+	#run('knerten4')
+	#run('elias')
+	run('solan3')
 
 
 """
