@@ -474,7 +474,7 @@ def save_agenda_csv(jobs, filepaths, updated_after=None, ids=None):
 		       ' job.seq job.shot job.user job.type'
 		       ' host host_group'
 		       ' status cpu peak'
-		       ' week started completed elapsed cpu_mins').split(' ')
+		       ' week started completed date time elapsed cpu_mins').split(' ')
 	# work.name work.id
 	jobs = sorted(jobs, key=lambda x: x['id'])
 	for job in jobs:
@@ -529,6 +529,13 @@ def save_agenda_csv(jobs, filepaths, updated_after=None, ids=None):
 				'elapsed':   wrk['summary']['timetotal_mins'],
 				'cpu_mins':  wrk['summary']['timecumulative_mins']
 			})
+			if wrk['timecomplete']:
+				rows[-1]['date'] = wrk['timecomplete'].strftime('%b %d')
+				rows[-1]['time'] = wrk['timecomplete'].strftime('%H:%M:%S')
+			else:
+				rows[-1]['date'] = None
+				rows[-1]['time'] = None
+
 			if rows[-1]['host_rank']=='0144':
 				rows[-1]['host_group'] = '2 Big Beasts (rank 144)'
 			if rows[-1]['host_rank']=='0110':
@@ -536,11 +543,11 @@ def save_agenda_csv(jobs, filepaths, updated_after=None, ids=None):
 			if rows[-1]['host_rank'] in ('0055','0060','0064'):
 				rows[-1]['host_group'] = '4 Medium Render Machines (rank 60)'
 			if rows[-1]['host_rank'] in ('0027','0029','0030','0032','0036','0038','0042'):
-				rows[-1]['host_group'] = '5 Low End Machines (rank 30)'
+				rows[-1]['host_group'] = '6 Low End Machines (rank 30)'
 			if rows[-1]['host_rank'] in ('0001','0013'):
-				rows[-1]['host_group'] = '6 Crap Machines'
+				rows[-1]['host_group'] = '7 Crap Machines'
 			if rows[-1]['host_rank'] in ('0',0):
-				rows[-1]['host_group'] = '1 Cloud'
+				rows[-1]['host_group'] = '5 CLOUD'
 
 	for csvfile in filepaths:
 		with open(csvfile, 'w') as csvfile:
@@ -553,6 +560,6 @@ def save_agenda_csv(jobs, filepaths, updated_after=None, ids=None):
 
 if __name__=='__main__':
 	tm = time.time()
-	agendas = save_agenda_csv(None, [r'C:\qvisten_pipeline\qshot-dev\qshot\apps\pivot\static\flexmonster\agendas.csv',
+	agendas = save_agenda_csv(None, [r'C:\qvisten_pipeline\qshot-stable-3\qshot\apps\pivot\static\flexmonster\agendas.csv',
 	                                 r'N:\elias\.config\agendas.csv'])
 	print 'Saved %i agendas in %s sec' % (len(agendas),round(time.time()-tm, 3))

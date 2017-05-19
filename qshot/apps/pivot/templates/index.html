@@ -42,203 +42,179 @@
 		toolbar: true,
 		height: 1000,
 		report: {
-		"dataSource": {
-		  "dataSourceType": "csv",
-		  "filename": "agendas.csv"
-		},
-		"slice": {
-		  "pages": [
-			{
-			  "uniqueName": "job.projectname",
-			  "filter": {
-				"members": [
-				  "job.projectname.[elias]"
-				]
-			  }
-			},
-			{
-			  "uniqueName": "host_group",
-			  "filter": {
-				"members": [
-				  "host_group.[1 cloud]",
-				  "host_group.[4 medium render machines (rank 60)]"
-				]
-			  }
-			},
-			{
-			  "uniqueName": "host"
-			},
-			{
-			  "uniqueName": "status",
-			  "filter": {
-				"members": [
-				  "status.[complete]"
-				]
-			  }
-			},
-		  ],
-		  "rows": [
-			{
-			  "uniqueName": "completed.Day"
-			},
-			{
-			  "uniqueName": "job.type"
-			},
-			{
-			  "uniqueName": "job"
-			},
-			{
-			  "uniqueName": "job.id"
-			}
-		  ],
-		  "columns": [
-			{
-			  "uniqueName": "[Measures]"
-			}
-		  ],
-		  "measures": [
-			{
-			  "uniqueName": "frame",
-			  "aggregation": "count",
-			  "availableAggregations": [
-				"count",
-				"distinctcount"
-			  ]
-			},
-			{
-			  "uniqueName": "elapsed",
-			  "aggregation": "average"
-			},
-			{
-			  "uniqueName": "peak",
-			  "aggregation": "average"
-			},
-			{
-			  "uniqueName": "job.shot",
-			  "aggregation": "distinctcount",
-			  "availableAggregations": [
-				"count",
-				"distinctcount"
-			  ]
-			},
-			{
-			  "uniqueName": "Frame Count",
-			  "formula": "count(\"frame\") ",
-			  "caption": "Frame Count",
-			  "active": false
-			},
-			{
-			  "uniqueName": "Average of elapsed",
-			  "formula": "average(\"elapsed\") ",
-			  "caption": "Average of elapsed",
-			  "active": false
-			},
-			{
-			  "uniqueName": "Average Memory",
-			  "formula": "average(\"peak\") ",
-			  "caption": "Average Memory",
-			  "active": false
-			}
-		  ],
-		  "expands": {
-			"rows": [
-			  {
-				"tuple": [
-				  "completed.day.[19]",
-				  "job.type.[main]",
-				  "job.[q016.0_s017.0 - main v007 /174170]"
-				]
-			  }
-			]
-		  }
-		},
-		"options": {
-		  "grid": {
-			"type": "classic"
-		  }
-		},
-		"conditions": [
-		  {
-			"formula": "if(#value > 40, 'trueStyle')",
-			"measure": "elapsed",
-			"trueStyle": {
-			  "backgroundColor": "#FFFFCC",
-			  "color": "#000000",
-			  "fontFamily": "Arial",
-			  "fontSize": 11
-			}
-		  },
-		  {
-			"formula": "if(#value > 60, 'trueStyle')",
-			"measure": "elapsed",
-			"trueStyle": {
-			  "backgroundColor": "#FFCC99",
-			  "color": "#000000",
-			  "fontFamily": "Arial",
-			  "fontSize": 11
-			}
-		  },
-		  {
-			"formula": "if(#value > 90, 'trueStyle')",
-			"measure": "elapsed",
-			"trueStyle": {
-			  "backgroundColor": "#FF9999",
-			  "color": "#000000",
-			  "fontFamily": "Arial",
-			  "fontSize": 11
-			}
-		  }
-		],
-		"formats": [
-		  {
-			"name": "",
-			"thousandsSeparator": " ",
-			"decimalSeparator": ".",
-			"decimalPlaces": 0,
-			"currencySymbol": "",
-			"currencySymbolAlign": "left",
-			"nullValue": "",
-			"textAlign": "right",
-			"isPercent": false
-		  }
-		],
-		"tableSizes": {
-		  "columns": [
-			{
-			  "idx": 2,
-			  "width": 196
-			},
-			{
-			  "tuple": [
-
-			  ],
-			  "measure": "frame",
-			  "width": 95
-			},
-			{
-			  "tuple": [
-
-			  ],
-			  "measure": "elapsed",
-			  "width": 74
-			},
-			{
-			  "tuple": [
-
-			  ],
-			  "measure": "peak",
-			  "width": 60
-			},
-			{
-			  "tuple": [
-
-			  ],
-			  "measure": "job.shot",
-			  "width": 81
-			}
-		  ]
-		}
-	  },
+  "dataSource": {
+    "dataSourceType": "csv",
+    "filename": "agendas.csv"
+  },
+  "slice": {
+    "pages": [
+      {
+        "uniqueName": "job.projectname",
+        "filter": {
+          "members": [
+            "job.projectname.[elias]"
+          ]
+        }
+      },
+      {
+        "uniqueName": "host"
+      },
+      {
+        "uniqueName": "host_group"
+      },
+      {
+        "uniqueName": "status",
+        "filter": {
+          "members": [
+            "status.[complete]"
+          ]
+        }
+      },
+      {
+        "uniqueName": "job.seq"
+      },
+      {
+        "uniqueName": "job.shot"
+      }
+    ],
+    "rows": [
+      {
+        "uniqueName": "date"
+      },
+      {
+        "uniqueName": "job.type"
+      },
+      {
+        "uniqueName": "job"
+      },
+      {
+        "uniqueName": "job.id"
+      }
+    ],
+    "columns": [
+      {
+        "uniqueName": "[Measures]"
+      }
+    ],
+    "measures": [
+      {
+        "uniqueName": "Frame Count",
+        "formula": "count(\"frame\") ",
+        "caption": "Frame Count"
+      },
+      {
+        "uniqueName": "elapsed",
+        "aggregation": "average"
+      },
+      {
+        "uniqueName": "Shot Count",
+        "formula": "distinctcount(\"job.shot\") ",
+        "caption": "Shot Count"
+      },
+      {
+        "uniqueName": "job.shot",
+        "aggregation": "distinctcount",
+        "active": false,
+        "availableAggregations": [
+          "count",
+          "distinctcount"
+        ]
+      },
+      {
+        "uniqueName": "peak",
+        "aggregation": "average",
+        "active": false
+      },
+      {
+        "uniqueName": "Average of elapsed",
+        "formula": "average(\"elapsed\") ",
+        "caption": "Average of elapsed",
+        "active": false
+      },
+      {
+        "uniqueName": "Average Memory",
+        "formula": "average(\"peak\") ",
+        "caption": "Average Memory",
+        "active": false
+      }
+    ]
+  },
+  "options": {
+    "grid": {
+      "type": "classic"
+    }
+  },
+  "conditions": [
+    {
+      "formula": "if(#value > 40, 'trueStyle')",
+      "measure": "elapsed",
+      "trueStyle": {
+        "backgroundColor": "#FFFFCC",
+        "color": "#000000",
+        "fontFamily": "Arial",
+        "fontSize": 11
+      }
+    },
+    {
+      "formula": "if(#value > 60, 'trueStyle')",
+      "measure": "elapsed",
+      "trueStyle": {
+        "backgroundColor": "#FFCC99",
+        "color": "#000000",
+        "fontFamily": "Arial",
+        "fontSize": 11
+      }
+    },
+    {
+      "formula": "if(#value > 90, 'trueStyle')",
+      "measure": "elapsed",
+      "trueStyle": {
+        "backgroundColor": "#FF9999",
+        "color": "#000000",
+        "fontFamily": "Arial",
+        "fontSize": 11
+      }
+    }
+  ],
+  "formats": [
+    {
+      "name": "",
+      "thousandsSeparator": " ",
+      "decimalSeparator": ".",
+      "decimalPlaces": 0,
+      "currencySymbol": "",
+      "currencySymbolAlign": "left",
+      "nullValue": "",
+      "textAlign": "right",
+      "isPercent": false
+    }
+  ],
+  "tableSizes": {
+    "columns": [
+      {
+        "tuple": [
+          
+        ],
+        "measure": "Frame Count",
+        "width": 95
+      },
+      {
+        "tuple": [
+          
+        ],
+        "measure": "elapsed",
+        "width": 196
+      },
+      {
+        "tuple": [
+          
+        ],
+        "measure": "Shot Count",
+        "width": 60
+      }
+    ]
+  }
+},
 	licenseKey: "Z7BC-XB731A-3R573B-4T4I2E",
 		componentFolder: "static/flexmonster/"
 	});
