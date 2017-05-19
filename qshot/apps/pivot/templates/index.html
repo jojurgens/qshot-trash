@@ -2,162 +2,244 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
 	<title>Welcome to Flexmonster Pivot Table and Charts Component</title>
-	<link href="../style.css" rel="stylesheet" type="text/css" />
+	<link href="static/style.css" rel="stylesheet" type="text/css" />
+	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+
 </head>
 <body>
-	<div class="container">
-		<div class="header">
-			<div class="headerLogo">
-				<a href="http://www.flexmonster.com/" target="_blank"><img src="http://www.flexmonster.com/images/email/logo.svg" height="40" border="0" /></a>
-			</div>
-		</div>
-
-	<button onclick="saveReport()">Save Settings</button>
+  <br>
+  <br>
+	<table class="BottomLinks">
+		<tr>
+			<td style="padding-left:20px">
+				<img src="static/logo.png" height="40" border="0">
+			</td>
+			<td>
+			<td valign="bottom" style="padding-left:10px">
+				<b>Jobs by Day</b>
+			</td>
+			<td valign="bottom" style="padding-left:10px">
+				<b><a href="jobs_by_sequence.html"> Jobs by Sequence</a></b>
+			</td>
+		<tr>
+	</table>
 
 	<!-- 1. Create a DIV container to insert the component -->
-	<div id="pivotContainer" style="padding-bottom: 30px;"></div>
+	<div id="pivotContainer" style="padding: 30px;"></div>
 
 	<!-- 2. Include jquery.min.js file -->
 	<script type="text/javascript" src="static/flexmonster/lib/jquery.min.js"></script>
 	<!-- 2. Include flexmonster.js file -->
 	<script type="text/javascript" src="static/flexmonster/flexmonster.js"></script>
 
+
+
 	<!-- 3. Embed the component using flexmonster.embedPivotComponent() -->
 	<script type="text/javascript">
 
-	var pivot = $("#pivotContainer").flexmonster({
+	pivot = $("#pivotContainer").flexmonster({
 		toolbar: true,
-		height: 666,
+		height: 1000,
 		report: {
-			"dataSource": {
-			  "dataSourceType": "csv",
-			  "filename": "agendas.csv"
+		"dataSource": {
+		  "dataSourceType": "csv",
+		  "filename": "agendas.csv"
+		},
+		"slice": {
+		  "pages": [
+			{
+			  "uniqueName": "job.projectname",
+			  "filter": {
+				"members": [
+				  "job.projectname.[elias]"
+				]
+			  }
 			},
-			"slice": {
-			  "pages": [
-				{
-				  "uniqueName": "completed.Month"
-				},
-				{
-				  "uniqueName": "status",
-				  "filter": {
-					"members": [
-					  "status.[complete]"
-					]
-				  }
-				}
-			  ],
-			  "rows": [
-				{
-				  "uniqueName": "completed.Day"
-				},
-				{
-				  "uniqueName": "job.type"
-				},
-				{
-				  "uniqueName": "job"
-				}
-			  ],
-			  "columns": [
-				{
-				  "uniqueName": "[Measures]"
-				}
-			  ],
-			  "measures": [
-				{
-				  "uniqueName": "Frame Count",
-				  "formula": "count(\"frame\") ",
-				  "caption": "Frame Count"
-				},
-				{
-				  "uniqueName": "Average Time",
-				  "formula": "average(\"elapsed\") ",
-				  "caption": "Average Time"
-				},
-				{
-				  "uniqueName": "Average Memory",
-				  "formula": "average(\"peak\") ",
-				  "caption": "Average Memory"
-				}
+			{
+			  "uniqueName": "host_group",
+			  "filter": {
+				"members": [
+				  "host_group.[1 cloud]",
+				  "host_group.[4 medium render machines (rank 60)]"
+				]
+			  }
+			},
+			{
+			  "uniqueName": "host"
+			},
+			{
+			  "uniqueName": "status",
+			  "filter": {
+				"members": [
+				  "status.[complete]"
+				]
+			  }
+			},
+		  ],
+		  "rows": [
+			{
+			  "uniqueName": "completed.Day"
+			},
+			{
+			  "uniqueName": "job.type"
+			},
+			{
+			  "uniqueName": "job"
+			},
+			{
+			  "uniqueName": "job.id"
+			}
+		  ],
+		  "columns": [
+			{
+			  "uniqueName": "[Measures]"
+			}
+		  ],
+		  "measures": [
+			{
+			  "uniqueName": "frame",
+			  "aggregation": "count",
+			  "availableAggregations": [
+				"count",
+				"distinctcount"
 			  ]
 			},
-			"options": {
-			  "grid": {
-				"type": "classic"
-			  }
+			{
+			  "uniqueName": "elapsed",
+			  "aggregation": "average"
 			},
-			"conditions": [
-			  {
-				"formula": "if(#value > 40, \'trueStyle\')",
-				"measure": "Average Time",
-				"trueStyle": {
-				  "backgroundColor": "#FFFFCC",
-				  "color": "#000000",
-				  "fontFamily": "Arial",
-				  "fontSize": 12
-				}
-			  },
-			  {
-				"formula": "if(#value > 60, \'trueStyle\')",
-				"measure": "Average Time",
-				"trueStyle": {
-				  "backgroundColor": "#FFCC66",
-				  "color": "#000000",
-				  "fontFamily": "Arial",
-				  "fontSize": 12
-				}
-			  },
-			  {
-				"formula": "if(#value > 90, \'trueStyle\')",
-				"measure": "Average Time",
-				"trueStyle": {
-				  "backgroundColor": "#FF9933",
-				  "color": "#000000",
-				  "fontFamily": "Arial",
-				  "fontSize": 12
-				}
-			  }
-			],
-			"formats": [
-			  {
-				"name": "",
-				"thousandsSeparator": " ",
-				"decimalSeparator": ".",
-				"decimalPlaces": 0,
-				"currencySymbol": "",
-				"currencySymbolAlign": "left",
-				"nullValue": "",
-				"textAlign": "right",
-				"isPercent": false
-			  }
-			],
-			"tableSizes": {
-			  "columns": [
-				{
-				  "tuple": [
-
-				  ],
-				  "measure": "Frame Count",
-				  "width": 64
-				},
-				{
-				  "tuple": [
-
-				  ],
-				  "measure": "Average Time",
-				  "width": 67
-				},
-				{
-				  "tuple": [
-
-				  ],
-				  "measure": "Average Memory",
-				  "width": 57
-				}
+			{
+			  "uniqueName": "peak",
+			  "aggregation": "average"
+			},
+			{
+			  "uniqueName": "job.shot",
+			  "aggregation": "distinctcount",
+			  "availableAggregations": [
+				"count",
+				"distinctcount"
 			  ]
+			},
+			{
+			  "uniqueName": "Frame Count",
+			  "formula": "count(\"frame\") ",
+			  "caption": "Frame Count",
+			  "active": false
+			},
+			{
+			  "uniqueName": "Average of elapsed",
+			  "formula": "average(\"elapsed\") ",
+			  "caption": "Average of elapsed",
+			  "active": false
+			},
+			{
+			  "uniqueName": "Average Memory",
+			  "formula": "average(\"peak\") ",
+			  "caption": "Average Memory",
+			  "active": false
+			}
+		  ],
+		  "expands": {
+			"rows": [
+			  {
+				"tuple": [
+				  "completed.day.[19]",
+				  "job.type.[main]",
+				  "job.[q016.0_s017.0 - main v007 /174170]"
+				]
+			  }
+			]
+		  }
+		},
+		"options": {
+		  "grid": {
+			"type": "classic"
+		  }
+		},
+		"conditions": [
+		  {
+			"formula": "if(#value > 40, 'trueStyle')",
+			"measure": "elapsed",
+			"trueStyle": {
+			  "backgroundColor": "#FFFFCC",
+			  "color": "#000000",
+			  "fontFamily": "Arial",
+			  "fontSize": 11
 			}
 		  },
-		licenseKey: "Z7BC-XB731A-3R573B-4T4I2E",
+		  {
+			"formula": "if(#value > 60, 'trueStyle')",
+			"measure": "elapsed",
+			"trueStyle": {
+			  "backgroundColor": "#FFCC99",
+			  "color": "#000000",
+			  "fontFamily": "Arial",
+			  "fontSize": 11
+			}
+		  },
+		  {
+			"formula": "if(#value > 90, 'trueStyle')",
+			"measure": "elapsed",
+			"trueStyle": {
+			  "backgroundColor": "#FF9999",
+			  "color": "#000000",
+			  "fontFamily": "Arial",
+			  "fontSize": 11
+			}
+		  }
+		],
+		"formats": [
+		  {
+			"name": "",
+			"thousandsSeparator": " ",
+			"decimalSeparator": ".",
+			"decimalPlaces": 0,
+			"currencySymbol": "",
+			"currencySymbolAlign": "left",
+			"nullValue": "",
+			"textAlign": "right",
+			"isPercent": false
+		  }
+		],
+		"tableSizes": {
+		  "columns": [
+			{
+			  "idx": 2,
+			  "width": 196
+			},
+			{
+			  "tuple": [
+
+			  ],
+			  "measure": "frame",
+			  "width": 95
+			},
+			{
+			  "tuple": [
+
+			  ],
+			  "measure": "elapsed",
+			  "width": 74
+			},
+			{
+			  "tuple": [
+
+			  ],
+			  "measure": "peak",
+			  "width": 60
+			},
+			{
+			  "tuple": [
+
+			  ],
+			  "measure": "job.shot",
+			  "width": 81
+			}
+		  ]
+		}
+	  },
+	licenseKey: "Z7BC-XB731A-3R573B-4T4I2E",
 		componentFolder: "static/flexmonster/"
 	});
 
@@ -167,7 +249,8 @@
 	//  })
 
 	function saveReport() {
-		report = pivot.saveReport()
+        console.log(pivot);
+		report = pivot.getReport()
 		console.log(report);
 		$.ajax({
 			url: '/save_report',
@@ -193,6 +276,8 @@
 	}
 
 	</script>
+	<button onclick="saveReport()">Debug</button>
+  <!--
 	<table class="BottomLinks">
 		<tr>
 			<td>
@@ -208,7 +293,7 @@
 				<a href="http://www.flexmonster.com/feedback/" target="_blank">Give a feedback</a>
 			</td>
 		<tr>
-	</table>
+	</table>-->
 	<br/>
 </div>
 </body>

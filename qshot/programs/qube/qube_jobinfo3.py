@@ -109,7 +109,7 @@ def get_jobs(jobs=None, agenda=True, status=''):
 		if job['todotally']['complete']==1 \
 		   and job['todotally']['pending']==0 and job['todotally']['blocked']==0:
 			rtype = 'still'
-		print rtype, job['name']
+		##print rtype, job['name']
 
 		job['_qshot_data'] = projectname, shotname, step, rtype
 		job['_projectname'] = projectname
@@ -457,39 +457,53 @@ def filter_jobs_by_agenda(agendas):
 
 
 
-def save_agenda_csv(jobs, csvfile, updated_after=None, ids=None):
+def save_agenda_csv(jobs, filepaths, updated_after=None, ids=None):
+	IDS = False
 	if not jobs:
-		updatedAfter = dt.datetime(2017, 4, 17, 0, 0, 0)
-		#ids = '172147 172544 166663 171053 171287 170988 171299 173041 171220 171759 172425 170991 171317 169805 170994 171062 169054 172416 172189 172956 172686 171311 172422 170069 172636 172976 171447 170344 170318 170360 172413 169048 169937 164442 170338 169979 170997 172434 172364 172639 172979 173174 171466 171059 171293 170985 171056 171290 172437 171302 171489 171887 171332 172388 170112 171685 168366 171884 173044 171755 172385 171688 172651 169051 171518 172431 170192 168363 169970 171320 171512 171305 172419 171502 173032 171515 170341 172440 171893 172721 171752 169057 172428 171486 171691 172348 172642 173181 171499 172584 168372 169072 171251 171521 171942 171314 171308 171507 172410 170335 173038 170288 169943 171378 169967 169949 169946 169952 169955 169958 168387 169964 173163 171381 173217 172564 172570 172583 168381 169961 168390 168396 168375 170177 171739 169973 171656 169976 172172 172212 168401 172218 172227 172289 172829 172868 168452 169060 170618 171344 171471 172033 172039 172043 172047 172051 172055 172059 172063 172067 172071 172075 172079 172083 172087 172091 172095 172099 172103 172107 172111 172115 172119 172122 172133 172141 172152 172166 172175 172179 172184 172193 172206 172209 172215 172221 172230 172233 172242 172252 172261 172264 172354 172361 172374 172396 172400 172459 172463 172467 172471 172475 172479 172491 172495 172503 172507 172511 172515 172519 172523 172531 172536 172538 172572 172576 172580 172594 172598 172609 172625 172629 172717 172724 172728 172732 172736 172744 172752 172756 172768 172772 172776 172780 172784 172796 172805 172823 172852 172855 172858 172877 172886 172904 172908 172912 172916 172920 172924 172928 172932 172944 172948 172952 173019 173056 173061 173062 173063 173064 173065 173066 173076 173094 168378 168384 168410 168437 168443 168912 168924 168933 169866 170327 170555 170561 170573 170576 170585 170591 170597 170606 170612 170947 170951 170955 170959 171175 171179 171186 171190 171230 171235 171323 171329 171335 171338 171341 171347 171350 171353 171356 171369 171395 171399 171407 171422 171426 171442 171451 171454 171474 171493 171506 171535 171555 171564 171571 171576 171590 171594 171598 171602 171606 171610 171614 171618 171644 171647 171662 171666 171670 171674 171678 171719 171774 171792 171809 171856 171945 171949 171953 171957 171961 171965 171984 171988 171992 172000 172004 172012 172016 172021 172025 172029'
-		#ids = sorted(set(map(int, ids.split(' '))))
-		#jobs = qb.jobinfo(id=ids, fields=['agenda'])
-		jobs = qb.query.jobinfo(updatedAfter=updated_after, fields=['agenda'])
+		updated_after = dt.datetime(2017, 5, 15, 0, 0, 0)
+		if IDS:
+			ids = '173958 173911 173618 173907 169937 169943 173041 172425 173963 169961 170177 169054 172416 169955 172422 172209 172166 172169 172378 173715 170318 169063 172437 170360 172212 172413 172152 168390 172434 173666 171389 171392 173174 169072 169964 174236 169967 172206 173966 169946 173645 173691 173886 173929 171474 169057 169976 173531 173612 173697 173883 173942 174444 173044 173653 174457 173707 172361 173594 173700 173891 174436 170288 172431 170192 169970 171969 173019 174182 168387 168437 168381 169949 172419 172440 171454 172829 173609 173704 174128 174440 173487 172868 173467 170912 172428 170926 173663 171471 172633 172871 173181 173660 173932 169060 168375 169973 174158 168372 171451 173860 169958 173217 169952 171381 172172 172218 173470 174170 174191 174088 172874 173476 173657 171378 171478 174176 174149 174152 174155 174131 174212 174233 173925 174185 174143 171481 174115 174179 174221 170579 168396 170573 174081 173022 174197 174206 173163 174200 174203 170603 168404 168401 170552 171656 171641 173269 170555 174137 170570 172227 172889 170539 170591 173083 173276 173283 173380 174489 168378 168590 169066 169819 170276 170536 170558 170576 170585 170600 170963 171564 172215 172249 172252 172823 172892 173025 173106 173308 173383 173414 173417 173553 173919 173960 174078 174084 174091 174094 174107 174126 174395 174485 168452 168466 169802 169866 170597 170618 171644 172179 172221 172224 172230 172233 172236 172239 172242 172261 172264 172267 172270 172358 172832 172835 172852 172855 172877 172883 172886 172901 172959 172983 173028 173053 173068 173072 173086 173090 173098 173102 173116 173120 173177 173229 173238 173302 173305 173311 173315 173377 173386 173389 173392 173399 173402 173405 173411 173420 173432 173440 173444 173459 173463 173483 173494 173498 173502 173506 173510 173514 173518 173522 173526 173543 173550 173571 173575 173586 173621 173625 173629 173633 173637 173641 173683 173694 173702 173720 173725 173730 173736 173741 173745 173749 173753 173757 173761 173769 173773 173777 173781 173785 173789 173793 173797 173801 173805 173809 173813 173817 173821 173825 173856 173935 173936 174097 174101 174109 174113 174209 174218 174239 174241 174250 174254 174258 174262 174289 174296 174300 174315 174329 174341 174345 174349 174353 174356 174359 174368 174374 174377 174392 174414 174428 174467 174471 174475 174479 174482 174496 168384 168407 168410 168440 168443 168460 168912 168918 168924 168933 170327 170561 170564 170567 170588 170606 170612 170642'
+			ids = sorted(set(map(int, ids.split(' '))))
+			jobs = qb.jobinfo(id=ids, fields=['agenda'])
+		else:
+			jobs = qb.query.jobinfo(updatedAfter=updated_after, fields=['agenda'])
 		jobs = get_jobs(jobs)
 
 	rows = []
 	columns = ('frame job.id job.name job.status job job.projectname'
-		       ' job.seq job.shot job.user job.type job.frame_avg'
-		       ' host host_rank host_rankgroup'
-		       ' status cpu peak avg/frame total_time'
+		       ' job.seq job.shot job.user job.type'
+		       ' host host_group'
+		       ' status cpu peak'
 		       ' week started completed elapsed cpu_mins').split(' ')
 	# work.name work.id
 	jobs = sorted(jobs, key=lambda x: x['id'])
 	for job in jobs:
 
 		for wrk in job['agenda']:
-			if not wrk['timecomplete']:
+			if 'arnold' not in job['name']:
 				continue
+			if not wrk['summary']['timetotal_mins']:
+				continue
+
 			prj = {'elias': 'elias',
 				   'olsenbanden_2017': 'olsen',
 				   'knerten4': 'k'}
+
+			if not wrk['timecomplete']:
+				wrk['timecomplete']
+			if (wrk['timecomplete'] and wrk['timecomplete'] < updated_after)\
+			   or not wrk['timecomplete'] and wrk['timestart'] < updated_after:
+				wrk
+				continue
+
 			rows.append({
 				'job.id':        job['id'],
 				'job.name':      job['name'],
-			    'job':           job['name'].replace('elias: ','')\
-			                                .split('(arn')[0]\
-			                                .replace('whitewater','whwtr'),
+			    'job':           '%s/%i' % (job['name'].replace('elias: ','')\
+			                                           .split('(arn')[0]\
+			                                           .replace('whitewater','whwtr'), job['id']),
 				'job.status':    job['status'],
-				'job.frame_avg': job.get('_agenda_summary', {}).get('agenda_average_min'),
+				#'job.frame_avg': job.get('_agenda_summary', {}).get('agenda_average_min'),
 				'job.status':    job['status'],
 				'job.seq':       job['_seqname'],
 				'job.shot':      job['_shotname'],
@@ -499,7 +513,7 @@ def save_agenda_csv(jobs, csvfile, updated_after=None, ids=None):
 
 				'host':          wrk['host'] or 'nada',
 				'host_rank':     wrk['hostinfo'].get('comprank', 0),
-				'host_rankgroup':   int(wrk['hostinfo'].get('comprank_group', 0)),
+				#'host_rankgroup':   int(wrk['hostinfo'].get('comprank_group', 0)),
 				#'host_memory':  wrk['hostinfo'].get('human_readable_memory'),
 				#'work.name':     wrk['name'],
 				#'work.id':       wrk['id'],
@@ -513,30 +527,32 @@ def save_agenda_csv(jobs, csvfile, updated_after=None, ids=None):
 
 				# fix timecumulative_min on incomplete agendas!
 				'elapsed':   wrk['summary']['timetotal_mins'],
-				'avg/frame': wrk['summary']['timetotal_mins'],
-				'total_time':wrk['summary']['timetotal_mins'],
 				'cpu_mins':  wrk['summary']['timecumulative_mins']
 			})
 			if rows[-1]['host_rank']=='0144':
-				rows[-1]['host_rank'] = '2 Big Beasts (rank 144)'
+				rows[-1]['host_group'] = '2 Big Beasts (rank 144)'
 			if rows[-1]['host_rank']=='0110':
-				rows[-1]['host_rank'] = '3 Best Render Machines (rank 110)'
+				rows[-1]['host_group'] = '3 Best Render Machines (rank 110)'
 			if rows[-1]['host_rank'] in ('0055','0060','0064'):
-				rows[-1]['host_rank'] = '4 Medium Render Machines (rank 60)'
+				rows[-1]['host_group'] = '4 Medium Render Machines (rank 60)'
 			if rows[-1]['host_rank'] in ('0027','0029','0030','0032','0036','0038','0042'):
-				rows[-1]['host_rank'] = '5 Low End Machines (rank 30)'
+				rows[-1]['host_group'] = '5 Low End Machines (rank 30)'
 			if rows[-1]['host_rank'] in ('0001','0013'):
-				rows[-1]['host_rank'] = '6 Crap Machines'
+				rows[-1]['host_group'] = '6 Crap Machines'
 			if rows[-1]['host_rank'] in ('0',0):
-				rows[-1]['host_rank'] = '1 Cloud'
+				rows[-1]['host_group'] = '1 Cloud'
 
-	with open(csvfile, 'w') as csvfile:
-		writer = csv.DictWriter(csvfile, columns)
-		writer.writeheader()
-		for row in rows:
-			write_data = dict((x,row[x]) for x in columns)
-			writer.writerow(write_data)
+	for csvfile in filepaths:
+		with open(csvfile, 'w') as csvfile:
+			writer = csv.DictWriter(csvfile, columns)
+			writer.writeheader()
+			for row in rows:
+				write_data = dict((x,row[x]) for x in columns)
+				writer.writerow(write_data)
+	return rows
 
 if __name__=='__main__':
-	agendas = save_agenda_csv(None, r'N:\elias\.config\agendas.csv')
-
+	tm = time.time()
+	agendas = save_agenda_csv(None, [r'C:\qvisten_pipeline\qshot-dev\qshot\apps\pivot\static\flexmonster\agendas.csv',
+	                                 r'N:\elias\.config\agendas.csv'])
+	print 'Saved %i agendas in %s sec' % (len(agendas),round(time.time()-tm, 3))

@@ -18,6 +18,11 @@ from qshot import Path
 QUBE_JOBFOLDER = r'\\qlib\Felles\IT\qman\logs\job\%s000\%s'
 
 def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
+	try:
+		job['agenda']
+	except:
+		# 'shutdown Google Cloud' 174499 cmdline
+		return {}
 	agendas = []
 	for work in job['agenda']:
 		if work['timetotal']:
