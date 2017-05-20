@@ -24,6 +24,7 @@ from socket import gethostname
 import qshot
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
+import qshot.config2.color as colorconf
 
 class CreateTakeError(Exception):
 	pass
@@ -1070,10 +1071,10 @@ class Form(QtCore.QObject, details._FormBase):
 			self.gui.mode_edit.setChecked(True)
 			self.gui.mode_edit.clicked.emit(True)
 			del(self.HACKFUCK)
-			self.gui.b_create.setStyleSheet(BUTTON_STYLESHEET['disabled'])
-##			self.gui.b_copy_path.setStyleSheet(BUTTON_STYLESHEET['grey'])
-##			self.gui.b_open_dir.setStyleSheet(BUTTON_STYLESHEET['grey'])
-##			self.gui.b_refresh_qshot.setStyleSheet(BUTTON_STYLESHEET['grey'])
+			self.gui.b_create.setStyleSheet(colorconf.BUTTON_CSS['disabled'])
+##			self.gui.b_copy_path.setStyleSheet(colorconf.BUTTON_CSS['grey'])
+##			self.gui.b_open_dir.setStyleSheet(colorconf.BUTTON_CSS['grey'])
+##			self.gui.b_refresh_qshot.setStyleSheet(colorconf.BUTTON_CSS['grey'])
 			self.gui.label_layer_take.setStyleSheet('')
 		else:
 			#228b
@@ -1096,10 +1097,10 @@ class Form(QtCore.QObject, details._FormBase):
 			except:
 				pass
 			del(self.HACKFUCK)
-			self.gui.b_create.setStyleSheet(BUTTON_STYLESHEET['blue'])
-##			self.gui.button_finish_take.setStyleSheet(BUTTON_STYLESHEET['disabled'])
-##			self.gui.b_open_dir.setStyleSheet(BUTTON_STYLESHEET['disabled'])
-##			self.gui.b_refresh_qshot.setStyleSheet(BUTTON_STYLESHEET['disabled'])
+			self.gui.b_create.setStyleSheet(colorconf.BUTTON_CSS['blue'])
+##			self.gui.button_finish_take.setStyleSheet(colorconf.BUTTON_CSS['disabled'])
+##			self.gui.b_open_dir.setStyleSheet(colorconf.BUTTON_CSS['disabled'])
+##			self.gui.b_refresh_qshot.setStyleSheet(colorconf.BUTTON_CSS['disabled'])
 			self.gui.label_layer_take.setText('No Take Loaded')
 			self.gui.label_layer_take.setStyleSheet('color:grey')
 
@@ -1318,50 +1319,6 @@ def _write_xml(paths, i):
 		text = """%s<scen:edl>\n%s\n  </scen:edl>%s""" % (first, '\n'.join(frames), second)
 
 	paths['xml'].write(text)
-
-
-
-BUTTON_STYLESHEET = {
-    'blue': """
-        QPushButton {
-            padding: 7px;
-            font-weight: bold;
-            background: #4479BA;
-            color:  white;
-            border: solid 1px #20538D;
-            border-radius: 4px;
-         }
-        QPushButton::hover {
-             background: orange;
-             color: black;
-          }""",
-              'grey': """
-        QPushButton {
-            padding: 7px;
-            font-weight: bold;
-            background: rgb(100,100,100);
-            color: #FFF;
-            border: solid 1px #20538D;
-            border-radius: 4px;
-        }
-        QPushButton::hover {
-            background: orange;
-            color: black;
-        }
-        QPushButton::checked {
-            background: #4479BA;
-            color: white;
-         }""",
-             'disabled': """
-        QPushButton {
-            padding: 7px;
-            font-weight: bold;
-            background: rgb(110,110,110);
-            color: rgb(150,150,150);
-            border: solid 1px #20538D;
-            border-radius: 4px;
-         }"""
-}
 
 
 if __name__=='__main__':

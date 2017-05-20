@@ -30,6 +30,7 @@ from qshot import odict
 import qshot.loggers as loggers
 import qshot.config as CONFIG
 import qshot.configg.gui as config_gui
+import qshot.config2.color as colorconf
 import qshot.config_tasks as config_tasks
 import qshot.sql.model as m
 import qshot.api.db as db
@@ -76,25 +77,6 @@ def tr(x, text, *xxx):
 utf8 = unicode
 utf = unicode
 _fromUtf8 = unicode
-
-STYLESHIT = """
-QPushButton {
-	padding: 7px;
-	font-weight: bold;
-    background: rgb(100,100,100);
-    color: #FFF;
-    border: solid 1px #20538D;
-    border-radius: 4px;
- }
-QPushButton::hover {
-    background: orange;
-	color: black;
- }
-QPushButton::checked {
-    background: #4479BA;
-	color: white;
- }"""
-
 
 
 class SideBar(sidebar.SideBar):

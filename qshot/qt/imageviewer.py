@@ -21,6 +21,7 @@ import sys
 
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
+import qshot.config2.color as colorconf
 ICONDIR = os.path.dirname(__file__) + '/icons/imageviewer/'
 PARENT_TO_MAIN_WINDOW = True
 # ====================================================================
@@ -812,10 +813,9 @@ class ToolBar(QtGui.QToolBar):
 	def _addQshotButton(self):
 		butt = QtGui.QPushButton('Return to Qshot (esc) ')
 		import qshot.icons as qicons
-		import qshot.configg.gui
 		butt.setIcon(qicons.Icon(ICONDIR+'return.png').QIcon)
 		butt.clicked.connect(lambda: self.parent()._restoreMainWindow())
-		butt.setStyleSheet(qshot.configg.gui.blueButton)
+		butt.setStyleSheet(colorconf.BUTTON_CSS['blue'])
 		self.addWidget(butt)
 
 	def wheelEvent(self, wheelEvent):

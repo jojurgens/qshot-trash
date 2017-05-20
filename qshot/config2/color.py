@@ -32,11 +32,92 @@ for k in dir(stylesheet):
 	if isinstance(value, basestring):
 		setattr(stylesheet, k, value.replace('BASE', css_color(COLORS3['base_rgb'])))
 
+BUTTON_CSS = {
+    'blue': """
+        QPushButton {
+        padding: 7px;
+        font-weight: bold;
+        background: #4479BA;
+        color: #FFF;
+        border: solid 1px #20538D;
+        border-radius: 4px;
+        }
+        QPushButton::hover {
+            background: orange;
+            color: black;
+        }
+        QPushButton::checked {
+            background: #4479BA;
+            color: white;
+        }""",
+    'grey': """
+        QPushButton {
+            padding: 7px;
+            font-weight: bold;
+            background: rgb(100,100,100);
+            color: #FFF;
+            border: solid 1px #20538D;
+            border-radius: 4px;
+        }
+        QPushButton::hover {
+            background: orange;
+            color: black;
+        }
+        QPushButton::checked {
+            background: #4479BA;
+            color: white;
+         }""",
+
+    'disabled': """
+        QPushButton {
+            padding: 7px;
+            font-weight: bold;
+            background: rgb(110,110,110);
+            color: rgb(150,150,150);
+            border: solid 1px #20538D;
+            border-radius: 4px;
+         }""",
+
+    'menuIndicator': """
+        QPushButton::menu-indicator {{
+            subcontrol-origin: padding;
+            subcontrol-position: right center;
+            left:21px;
+            right:21px;
+        }}"""}
 
 
+def buttonStyle(what, radius=2, padding=4, paddingSide=6, color=80):
+	BUTTSTYLE = ("""
+        QPushButton {{
+        	padding-top: {padding}px;
+        	padding-bottom: {padding}px;
+        	padding-left: {paddingSide}px;
+        	padding-right: {paddingSide}px;
+        	font-size:11px;
+        	background: rgb({color},{color},{color});
+        	color: #FFF;
+        	border: 1px solid #373737;
+        	border-radius: {radius}px;
+         }}
+        QPushButton::hover {{
+        	background: rgb(90,90,90);
+        	border-top: 1px solid rgb(57,81,114);
+        	border-bottom: 1px solid rgb(57,81,114);
+         }}
+        QPushButton::pressed {{
+        	background: rgb(95,95,95);
+        	border: 1px solid rgb(57,81,114);
+         }}
+        QPushButton::menu-indicator {{
+        	subcontrol-origin: padding;
+        	subcontrol-position: right center;
+        	left:21px;
+        	right:21px;
+        }}""".format(**locals()))
+	return BUTTSTYLE
 
 class ColorConfig(object):
-
 	##for k, v in self.COLORS3._stepColorsConfig.items():
 	##	print "_stepColorsConfig['%s']       = {'rgb': %s}" % (k,v['rgb'])
 	_qubeHostColors = {}
@@ -282,6 +363,8 @@ def show_colorconfigGui(parent=None):
 		applyScheme(dialog)
 	dialog.show()
 	return dialog
+
+
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])

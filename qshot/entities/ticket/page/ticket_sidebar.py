@@ -1,5 +1,7 @@
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.entities.note.page.note_sidebar as note_sidebar
+import qshot.config2.color as colorconf
+
 _fromUtf8 = unicode
 
 class Ui_Form(object):
@@ -18,7 +20,7 @@ class Ui_Form(object):
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
 		self.button_inBox = QtGui.QPushButton(Form)
-		self.button_inBox.setStyleSheet(note_sidebar.STYLESHIT)
+		self.button_inBox.setStyleSheet(colorconf.BUTTON_CSS['blue'])
 		self.button_inBox.setCheckable(True)
 		self.button_inBox.setChecked(True)
 		self.button_inBox.setFlat(False)
@@ -30,7 +32,7 @@ class Ui_Form(object):
 		self.buttonGroup.addButton(self.button_inBox)
 		self.verticalLayout.addWidget(self.button_inBox)
 		self.button_sentNotes = QtGui.QPushButton(Form)
-		self.button_sentNotes.setStyleSheet(note_sidebar.STYLESHIT)
+		self.button_sentNotes.setStyleSheet(colorconf.BUTTON_CSS['blue'])
 		self.button_sentNotes.setCheckable(True)
 		self.button_sentNotes.setFlat(False)
 		self.button_sentNotes.setObjectName(_fromUtf8("pushButton_2"))
@@ -38,7 +40,7 @@ class Ui_Form(object):
 		self.buttonGroup.addButton(self.button_sentNotes)
 		self.verticalLayout.addWidget(self.button_sentNotes)
 		self.button_allNotes = QtGui.QPushButton(Form)
-		self.button_allNotes.setStyleSheet(note_sidebar.STYLESHIT)
+		self.button_allNotes.setStyleSheet(colorconf.BUTTON_CSS['blue'])
 		self.button_allNotes.setCheckable(True)
 		self.button_allNotes.setFlat(False)
 		self.button_allNotes.setObjectName(_fromUtf8("pushButton_3"))

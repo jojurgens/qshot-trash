@@ -24,6 +24,7 @@ accordion.AccordionWidget.NoDragDrop = True
 
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
+import qshot.config2.color as colorconf
 from qshot import odict
 import qshot.config_tasks as config_tasks
 import qshot.sql.model as m
@@ -39,28 +40,8 @@ _LOGNAME = loggers.get_logname(__file__)
 import qshot._timing
 _timing = qshot._timing.MAIN_TIMING['taskSideBar']
 
-import os
 MYTASKS_ONLY = True
 SHOW_DEBUG_WIDGETS = True
-
-
-_BLUE_BUTTON_CSS = """
-		QPushButton {
-		    padding: 7px;
-		    font-weight: bold;
-		    background: #4479BA;
-		    color: #FFF;
-		    border: solid 1px #20538D;
-		    border-radius: 4px;
-		 }
-		QPushButton::hover {
-		    background: orange;
-		    color: black;
-		 }
-		QPushButton::checked {
-		    background: #4479BA;
-		    color: white;
-		 }"""
 
 class _GuiMixin(object): # this ain't no implementish
 	"""Gui building related methods - just to make the main SideBar class cleaner"""
@@ -219,7 +200,7 @@ class SideBar(sidebar.SideBar):
 		self._debug2('')
 		self.clearFiltersButton = qtw.PushButton(self, 'Clear Filters',
 		                                         objectName = self._NAME+'/clearFiltersButton',
-		                                         styleSheet = _BLUE_BUTTON_CSS,
+		                                         styleSheet = colorconf.BUTTON_CSS['blue'],
 		                                         clicked=lambda *x:self.clearSidebarFilters(),
 		                                         visible=False)
 
