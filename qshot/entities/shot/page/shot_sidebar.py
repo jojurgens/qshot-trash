@@ -699,10 +699,10 @@ class Box_Qube(sidebar_box2.Box2):
 
 	@qshot.catch_errors
 	def updateEnabledWidgets(self):
-		filters = self.get_filters()
+		conditions = self.getCondition()
 		if self.gui.w_filter_by_status.isChecked():
-			if filters:
-				f = filters['filters']
+			if conditions:
+				f = conditions['filters']
 				enableStatusWidget = True
 				if ((f['status_pending'] or f['status_running'])\
 					and not f['status_failed']

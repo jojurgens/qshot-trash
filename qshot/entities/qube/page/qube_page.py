@@ -51,7 +51,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		#
 		self.widget.setCursor(Qt.BusyCursor)
 		#isinstance(self.page.GRID.LOADER, entity_gridX_load.GridLoader)
-		self.GRID.LOADER.reload(filters=filters)
+		self.GRID.LOADER.reload17(filters=filters)
 		self.widget.setCursor(Qt.ArrowCursor)
 
 
@@ -86,9 +86,6 @@ class Window(QtGui.QMainWindow):
 		self.APP = app
 		self.config_global = main_config.GuiConfig(self, APP=app,
 		                                           standalone=True)
-		#self.config_global.app_id_REFACTOR_2015 = self.APP.__id__
-
-		print 'load config', round(time.time()-tm, 3)
 		self.build()
 		self.setWindowTitle('Kuk')
 		#self.setWindowIcon(qicons.launcher.tools.QIcon)

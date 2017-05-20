@@ -341,19 +341,21 @@ def get_hosts_agendas(hostinfo=True, all_hosts=True):
 		add_hostinfo(hosts, result)
 		for entry in result:
 			host = entry['hostinfo']
-			entry.update({
-				'hostinfo':         host,
-				'state':            'running', # host is specified by running agenda, so of course it is running
-				'host_comprank':    host['comprank'],
-				'comprank_group':   host['comprank_group'],
-				'host_gpuprank':    host['gpurank'],
-				'host_owner':       host['primary_owner_name'],
-				'host_description': host['qbdescription'],
-				'host_ram':         host['human_readable_memory'],})
-		#else:
-		#	entry.update({
-		#        'state': 'pisspunk',
-		#	    'host_comprank':'', 'host_owner':'','host_gpuprank': '','host_ram': ''})
+			if host:
+				entry.update({
+					'hostinfo':         host,
+					'state':            'running', # host is specified by running agenda, so of course it is running
+					'host_comprank':    host['comprank'],
+					'comprank_group':   host['comprank_group'],
+					'host_gpuprank':    host['gpurank'],
+					'host_owner':       host['primary_owner_name'],
+					'host_description': host['qbdescription'],
+					'host_ram':         host['human_readable_memory'],})
+			else:
+				for k in ('hostinfo','host_comprank','comprank_group',
+                          'host_gpuprank','host_owner','host_description','host_ram'):
+					entry[k] = ''
+				entry['state'] = 'running'
 
 	for i, x in enumerate(result):
 		x.update({'id': str(i),

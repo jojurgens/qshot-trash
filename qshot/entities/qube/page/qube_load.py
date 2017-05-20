@@ -10,18 +10,14 @@ def load(**filters):
 	#running = execute("SELECT * FROM renderjob WHERE status='running'")
 	if qshot.LOCATION not in ('oslo','grini'):
 		return []
-	reload(jobinfo3)
 	running = jobinfo3.get_hosts_agendas()
 
 	filteredjobs = []
 	for entry in running:
 
 		if 'state' not in entry:
-			#if 'qbstate' not in entry:
-			print asdasdasd ,entry['ho2stinfo']['name'],'-',entry['job_name']
 			if entry['job_name']:
 				entry
-			#filteredjobs.append(entry)
 			entry['entity_type'] = 'Job'
 			continue
 		if filters.get('down') is False and entry['state']=='down':
