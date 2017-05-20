@@ -3,7 +3,6 @@ import warnings
 
 import qshot
 from qshot.qt import QtCore, QtGui, Qt, __version__, NoCrashThread
-import qshot.ui.qshot_header_ui as qshot_ui
 import qshot.configg.colors.dark as dark_colors
 import qshot.configg.colors.dark_stylesheet as dark_stylesheet
 import qshot.qt.widgets
@@ -18,7 +17,14 @@ import qshot.apps.qtray._launcher
 from qshot import Path
 import _qshot_core
 
-extra_header_shit = 'qshot-' in __file__ #or qshot.USERNAME in ('jo','joju')
+SHOW_MENUBAR = True
+if SHOW_MENUBAR:
+	import qshot.ui.qshot_header2_ui as qshot_ui
+else:
+	import qshot.ui.qshot_header_ui as qshot_ui
+
+
+extra_header_shit = False#'qshot-' in __file__ #or qshot.USERNAME in ('jo','joju')
 SHOW_WMI_MEMORY = False # wmi hangs qshot
 _OPTIONS = {
     'button_duplicate':  False,
@@ -89,6 +95,8 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self._hide_stuff()
 		self._setStyleSheet()
 
+		self.menuWidget.layout().addWidget(self.menuBar)
+
 		if _OPTIONS['show_db_warning']:
 			self._add_test_db_warning()
 
@@ -120,12 +128,12 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		root = Path(self._parent.project['path_root'])
 		if not root:
 			self._parent.show_error('Lost in space',
-			                        'No root folder has been registered for this project')
+						            'No root folder has been registered for this project')
 		elif root.exists():
 			root.startfile()
 		else:
 			self._parent.show_error('Lost in space',
-			                        'The registered project folder could not be found:\n%s' % root)
+						            'The registered project folder could not be found:\n%s' % root)
 
 
 	def __set_note_count(self, all_notes=None, new_notes=None):
@@ -141,8 +149,8 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		if self._note_count != (None, None) \
 		   and count_new > self._note_count[1]:
 			self.signal_command('showPopupThing', {'message': 'You have received a new note',
-			                                       'timeout': 6000,
-			                                       'closable': True})
+						                           'timeout': 6000,
+						                           'closable': True})
 			current_page = self._parent.current_page()
 			if current_page.page_type == 'Note':
 				current_page.load()
@@ -187,9 +195,9 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 	def _on_user_selected(self, user, blockSignals=False):
 
 		self.signal_command.emit('showPopupThing',
-		                         {'message': 'You have received a new note',
-		                          'timeout': 6000,
-		                          'closable': True})
+				                 {'message': 'You have received a new note',
+				                  'timeout': 6000,
+				                  'closable': True})
 		if user:
 			qshot.LoggedInUser.set_user(user)
 			self.APP.set_widget_stylesheet('loginButton', self.login_button)
@@ -209,10 +217,10 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		def button(icon, tip, clicked, fixedSize=None):
 			fixedSize = fixedSize or (30, 16)
 			return Button(self._parent, '', icon,
-		                    flat=True, fixedSize=fixedSize,
-		                    toolTip = tip,
-		                    clicked = clicked,
-		                    parentLayout = lay)
+						  flat=True, fixedSize=fixedSize,
+						  toolTip = tip,
+						  clicked = clicked,
+						  parentLayout = lay)
 
 		self.window_closeButton.hide()
 		self.window_minimizeButton.hide()
@@ -225,11 +233,11 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		Button = qtw.PushButton
 
 		helpButton = button(qicons.icons.kukmerke.QIcon, 'Show Help',
-		                    lambda x: self._parent.pages.setPageXXX(None, 'Help'))
+				            lambda x: self._parent.pages.setPageXXX(None, 'Help'))
 
 		if _OPTIONS['button_save']:
 			saveButton = button(qicons.actions.save_grey.QIcon, 'Save Preferences',
-			                    lambda *x: self._parent.settingsWrite())
+						        lambda *x: self._parent.settingsWrite())
 
 		if _OPTIONS['button_reload']:
 			reloadButtn = self.APP.build_reload_button()
@@ -237,8 +245,8 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 		if _OPTIONS['button_wing']:
 			wingButton = button(qicons.Icon(r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png").QIcon,
-			                    'WingIDE debug',
-			                    lambda: self.APP.execute_command('wing_debug'))
+						        'WingIDE debug',
+						        lambda: self.APP.execute_command('wing_debug'))
 
 		if _OPTIONS['button_debug']:
 			debugButton = button(qicons.icons.firebug_16.QIcon, 'Debug', None)
@@ -260,7 +268,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 				shot.commit(auto_reconnect=False)
 
 			reconnect = button(qicons.actions.link_break.QIcon,
-				               'Reconnect to Database', dbErrorCommand)
+						       'Reconnect to Database', dbErrorCommand)
 			lay.addWidget(reconnect)
 
 		if _OPTIONS['button_restart']:
@@ -272,8 +280,8 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			lay.addWidget(newButtn)
 
 		self.bugButton = button(qicons.icons.bug.getQIcon(), 'Report Bug',
-		                        lambda *x: misc.report_bug(self._parent, self._parent),
-		                        (30, 36))
+				                lambda *x: misc.report_bug(self._parent, self._parent),
+				                (30, 36))
 
 		qshot.apps.qtray._launcher.qlaunchButton(self.widget)
 
@@ -319,7 +327,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			if database_config.mysql_test_database:
 				if database_config.mysql_test_database:
 					self.test_db_warning.setStyleSheet('color:red; font-size:20; '
-						                               'font-weight:bold; text-align:right')
+										               'font-weight:bold; text-align:right')
 				self.test_db_warning.setText(' - '.join(warnings))
 			elif dev:
 				self.test_db_warning.setStyleSheet('color:grey; font-size:18;font-weight:bold')
@@ -331,7 +339,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 	def _add_projectMenu(self):
 		self.projectMenu = projectmenu.ProjectMenu(self.projectButton,
-		                                           self.projectButton)
+				                                   self.projectButton)
 		self.projectButton.setMenu(self.projectMenu)
 		# dont think this stylesheet works, or it's being set elsewhere as well
 		self.APP.set_widget_stylesheet('header_projectButton', self.projectButton)
@@ -348,7 +356,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self.toolMenu.signal_save_settings.connect(self._parent.config_global.save)
 
 		self.toolMenu.show_database_connections.connect(
-		    lambda: misc.show_database_connections(self._parent))
+			lambda: misc.show_database_connections(self._parent))
 
 		def show_database_queries():
 			misc.show_database_queries(self._parent)
@@ -376,7 +384,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self.toolMenu.signal_show_editorial_history.connect(show_editorial_history)
 
 		self.toolMenu.show_about_qshot.connect(
-		    lambda: misc.show_about_qshot(self._parent))
+			lambda: misc.show_about_qshot(self._parent))
 
 
 	def _setupWindowDragging(self, noChrome=False):
@@ -411,7 +419,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		bar = self.top_navBar_scrollAreaWidgetContents
 		bar.moving = False
 		bar.mouseDoubleClickEvent = \
-	        lambda *x: self._parent.toggleMaximize(restorePosition=True)
+			lambda *x: self._parent.toggleMaximize(restorePosition=True)
 
 		bar.mousePressEvent = lambda event: _mousePressEvent(bar, event)
 		bar.mouseMoveEvent = lambda event: _mouseMoveEvent(bar, event, self._parent)
@@ -426,7 +434,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 	def _hide_stuff(self):
 		for c in ('pageLink_Home', 'pageLinkSep_Home', 'pageLink_Take', 'pageLinkSep_Take',
-		          'pageLink_Task', 'pageLinkSep_Task'):
+				  'pageLink_Task', 'pageLinkSep_Task'):
 			if c in self.__dict__:
 				self.__dict__[c].hide()
 
@@ -468,8 +476,8 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 		# This makes ToolButton menu dark when torn off:
 		self.top_navBar_scrollAreaWidgetContents\
-		    .setStyleSheet('QMenu{{background-color:rgb({0},{0},{0})}}'\
-		                   .format(dark_colors.look.colors.window))
+			.setStyleSheet('QMenu{{background-color:rgb({0},{0},{0})}}'\
+				           .format(dark_colors.look.colors.window))
 
 
 	def _adjust_button_widths(self):
@@ -479,8 +487,8 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 					widget = getattr(self, k)
 					widget.setMinimumWidth(widget.width()+30)
 		elif os.name=='posix' \
-		     or 'nuke' in sys.executable.lower()\
-		     or not getattr(QtGui.QApplication.instance(), 'dark', True):
+			 or 'nuke' in sys.executable.lower()\
+			 or not getattr(QtGui.QApplication.instance(), 'dark', True):
 			for k in dir(self):
 				if 'pageLink_' in k and 'Sep' not in k:
 					widget = getattr(self, k)
@@ -623,13 +631,13 @@ class StatusBarContents(object):
 		#	query =  w.query(("SELECT WorkingSet FROM Win32_PerfRawData_PerfProc_Process "
 		#                      "WHERE IDProcess=%d" % os.getpid()))
 		#	result = int(query[0].WorkingSet) / 1024.0 / 1024.0
-        #
+	#
 		#	if result > 1800:
 		#		if not hasattr(self, 'MEMORY_WARNING'):
 		#			self.show_message('My head is gonna explode',
 		#		                      'qShot is running out of memory. Please restart')
 		#			self.MEMORY_WARNING = True
-        #
+	#
 		#	result = str(round(result, 2))
 		#	self.memoryLabel.setText(
 		#        '<font color=grey>Memory: %s mb (%s)</font>' % (result, round(time.time()-tm, 4)))
@@ -715,11 +723,11 @@ class Linkmenu(QtGui.QMenu):
 
 		from qshot.qt.qthelpers import makeAction
 		ac1 = makeAction(self, 'Copy Link',
-		                lambda *x: self.copyLink.emit(),
-		                qicons.icons.link24)
+				         lambda *x: self.copyLink.emit(),
+				         qicons.icons.link24)
 		ac2 = makeAction(self, 'Paste Link',
-		                 lambda *x: self.pasteLink.emit(),
-		                 qicons.icons.link24)
+				         lambda *x: self.pasteLink.emit(),
+				         qicons.icons.link24)
 		self.addSeparator()
 		qth.makeAction(self, 'Add Bookmark')
 		qth.makeAction(self, 'Edit Bookmarks...')
@@ -803,28 +811,28 @@ class _PagesMenu(QtGui.QMenu):
 		self._header = header
 
 		qth.makeAction(self, 'Qvisten Assets',
-		               lambda: self.setPage('Asset',
-		                                    CONFIG.default_projects['qvisten_assets']))
+				       lambda: self.setPage('Asset',
+				                            CONFIG.default_projects['qvisten_assets']))
 		qth.makeAction(self, 'Qvisten Characters',
-		               lambda: self.setPage('Asset',
-		                                    CONFIG.default_projects['qvisten_characters']))
+				       lambda: self.setPage('Asset',
+				                            CONFIG.default_projects['qvisten_characters']))
 		qth.makeAction(self, 'Qvisten Stop Motion',
-		               lambda: self.setPage('Asset',
-		                                    CONFIG.default_projects['qvisten_stopmotion']))
+				       lambda: self.setPage('Asset',
+				                            CONFIG.default_projects['qvisten_stopmotion']))
 		self.addSeparator()
 		qth.makeAction(self, 'Maya Rigs',
-		               lambda: self.setPage('Asset',
-		                                    CONFIG.default_projects['mayarigs']))
+				       lambda: self.setPage('Asset',
+				                            CONFIG.default_projects['mayarigs']))
 		qth.makeAction(self, 'Blender Assets',
-                       lambda: self.setPage('Asset',
-		                                    CONFIG.default_projects['assetlib_demo']))
+				       lambda: self.setPage('Asset',
+				                            CONFIG.default_projects['assetlib_demo']))
 		self.addSeparator()
 
 		qth.makeAction(self, 'Bug Reports',
-                       lambda: self.setPage('Ticket', None))
+				       lambda: self.setPage('Ticket', None))
 
 		qth.makeAction(self, 'Help',
-                       lambda: self.setPage('Help', None))
+				       lambda: self.setPage('Help', None))
 
 		self.setStyleSheet(CONFIG.look['stylesheets']['header_menu'])
 
@@ -926,24 +934,24 @@ class NoteCountThread(QtCore.QThread):
 def setup_restart_button(parent, APP):
 	clicked = lambda *x: APP.restart(exit=True, pyw='qshot-dev' not in __file__)
 	button = qtw.PushButton(parent,
-	                        flat=True,
-	                        fixedSize=(30, 16),
-	                        objectName = parent.objectName()+'/restart_button',
-	                        icon = qicons.actions.undo_grey_16.getQIcon(),
-	                        tip = 'Restart',
-	                        clicked = clicked,
-	                        APP = APP)
+		                    flat=True,
+		                    fixedSize=(30, 16),
+		                    objectName = parent.objectName()+'/restart_button',
+		                    icon = qicons.actions.undo_grey_16.getQIcon(),
+		                    tip = 'Restart',
+		                    clicked = clicked,
+		                    APP = APP)
 	return button
 
 
 def setup_new_qshot_button(parent, APP):
 	button = qtw.PushButton(parent, flat = True,
-	                        fixedSize = (30, 16),
-	                        objectName = parent.objectName()+'/new_qshot_button',
-	                        icon = qicons.actions.duplicate_window.getQIcon(),
-	                        tip = 'Start new Qshot',
-	                        clicked = lambda *x: APP.restart(exit=False, pyw=True),
-	                        APP = APP)
+		                    fixedSize = (30, 16),
+		                    objectName = parent.objectName()+'/new_qshot_button',
+		                    icon = qicons.actions.duplicate_window.getQIcon(),
+		                    tip = 'Start new Qshot',
+		                    clicked = lambda *x: APP.restart(exit=False, pyw=True),
+		                    APP = APP)
 	return button
 
 
@@ -985,8 +993,8 @@ def _setupRestartWarning(window):
 		gui.restartDismissButton.clicked.connect(lambda *x: gui.restartWarningWidget.hide())
 
 		QtGui.QMessageBox.warning(window, 'Restart',
-		                          'Qshot has been updated. Please restart as soon as possible.',
-		                          QtGui.QMessageBox.Ok)
+				                  'Qshot has been updated. Please restart as soon as possible.',
+				                  QtGui.QMessageBox.Ok)
 	# --------------------------------------------------------------------------
 
 	# disable VersionCheckThread until tomorrow
