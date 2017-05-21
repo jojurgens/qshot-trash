@@ -188,7 +188,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 
 	def build(self):
-		self._log.debug('')
+		self._log.debug(str)
 		SPLASH.showMessage('Building GUI', True)
 		self._log.debug('Execute ui file')
 

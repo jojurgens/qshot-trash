@@ -8,8 +8,11 @@ PROJECTCACHE = api.cache.ProjectCache()
 import qshot._timing
 _timing = qshot._timing.MAIN_TIMING['taskSideBar']
 
+import qshot.loggers as loggers
+_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.task_sidebar_load')
+
 def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
-	SELF._debug('');
+	SELF._info('FIND - '+SELF.what);
 
 	"""
 	``filters`` is kind of a mess, containing both actual filters and
@@ -143,7 +146,7 @@ def restrict_to_active_projects():
 
 
 def getGuiValues(SELF, caller):
-	SELF._debug2('')
+	_debug2('getGuiValues- caller: %s' % caller)
 	assert isinstance(caller, str)
 	#import qshot.entities.task.page.sb_scratch as scratch
 	#return sb_scratch.SideBar__get_gui_values(SELF, caller='')
@@ -203,6 +206,7 @@ def getSidebarFilters(taskSidebarGuiValues, caller):
 	calling getSidebarFilters. SideBar is already doing that. Or does it need
 	to do it, in order to NOT have filters for the box that is calling. Or no
 	the box simply isnt reloading, I think"""
+	_debug2('getSidebarFilters - caller: %s' % caller)
 	if not taskSidebarGuiValues:
 		raise qshot.ArgumentError('taskSidebarGuiValues')
 ##		gui_values = SideBar__get_gui_values(SELF.parent_sidebar, caller='BuildBoxQuery_get_filters')
@@ -290,6 +294,8 @@ def getSidebarFilters(taskSidebarGuiValues, caller):
 
 
 def dateBox_get_filters(SELF, caller='?'):
+	_debug2('dateBox_get_filters - %s, caller:%s' % (SELF.what, caller))
+
 	if not SELF.gui.enable_filters.isChecked():
 		return {}
 	started = SELF.gui.w_started.isChecked()\

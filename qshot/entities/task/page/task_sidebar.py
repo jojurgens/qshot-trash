@@ -23,52 +23,49 @@ import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
 
 import qshot.icons2 as qicons
-import qshot.config as CONFIG
 import qshot.config2.color as colorconf
 from qshot import odict
-import qshot.config_tasks as config_tasks
-import qshot.sql.model as m
-import qshot.sql.helpers as sqh
-import qshot.gui.taskfilters as taskfilters
 import qshot.gui.pages.sidebar as sidebar
 import qshot.entities.task.page.task_sidebar_box as taskbox
 import qshot.entities.task.page.task_sidebar_load as sb_load
 from qshot.entities.task.page import kUSERS, kPROJECTS
 
 import qshot.loggers as loggers
-_LOGNAME = loggers.get_logname(__file__)
 import qshot._timing
 _timing = qshot._timing.MAIN_TIMING['taskSideBar']
 
 MYTASKS_ONLY = True
 SHOW_DEBUG_WIDGETS = True
 
+
 class _GuiMixin(object): # this ain't no implementish
 	"""Gui building related methods - just to make the main SideBar class cleaner"""
 
 
-
 class SideBar(sidebar.SideBar):
 	page_type = 'Task'
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Task)')
-
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.SideBar(Task)')
 
 	def build(self):
 		super(SideBar, self).build()
+		self._debug('Finish building Task sidebar')
 		self._fillBoxesAfterBuild()
 		qth.addWidgetToolTips(self)
 
 	def _fillBoxesAfterBuild(self):
 		#filters = self.get_filters('TaskSideBar.build')
+		self._debug('')
 		saved_gui_values = self._getSavedGuiSettings()
 		if saved_gui_values:
 			saved_gui_values = dict((str(k),v) for k,v in saved_gui_values.items()) # probably redundant
 			#if not saved_gui_values['status'] and saved_gui_values['initial_load_status_hack']
 			saved_gui_values['saved_gui_values'] = True
 			saved_gui_values.pop('dates', None)
+
 			for k, box in self.boxes.items():
 				if k == 'dates':
-					coerce
+					coerce # breakpoint 2017-05-20
+
 				if isinstance(box, taskbox.TaskFilterBox):
 					self._debug("call loadTaskBox on '%s'" % k)
 
@@ -98,9 +95,9 @@ class SideBar(sidebar.SideBar):
 
 			for k, box in self.boxes.items():
 				if isinstance(box, taskbox.TaskFilterBox):
-					self._debug("call load on box '%s'" % k)
+					self._debug2("call load on box '%s'" % k)
 					box.loadTaskBox(guiValues)
-					self._debug("finished load on box '%s'" % k)
+					self._debug2("finished load on box '%s'" % k)
 
 		self._setBoxHeightsFromContent('build')
 		self._debug('task-SideBar.build done')
@@ -112,8 +109,8 @@ class SideBar(sidebar.SideBar):
 		try:
 			settings = self.get_saved_settings()
 			collapse = settings.get('collapse',{})
-		except:
-			print 'task_sidebar.get_settings() FAIL'
+		except Exception as err:
+			print 'task_sidebar.get_settings() FAIL:',repr(err)
 			settings, collapse = {}, {}
 
 		boxes = odict()
@@ -142,13 +139,12 @@ class SideBar(sidebar.SideBar):
 
 
 	def _addBox(self, code, label, height=None, collapsed=False):
+		self._debug2('')
 		if code=='project2':
 			self.boxes[code] = taskbox.ProjectBox(self, 'project')
 
 		if code == kUSERS:
 			self.boxes[code] = taskbox.UserBox(self, kUSERS, None, height)
-		elif code == 'notes':
-			self.boxes[code] = taskbox.NoteFilters(self)
 		elif code=='date':
 			self.boxes[code] = taskbox.DateBox(self)
 		elif code=='status2':
@@ -224,6 +220,7 @@ class SideBar(sidebar.SideBar):
 
 
 	def _buildDebugWidget(self):
+		self._debug2('')
 		def set_debug_printing(state):
 			self._debug_printing = state
 			for box in self.boxes.values():
@@ -237,8 +234,6 @@ class SideBar(sidebar.SideBar):
 		debug_printing.clicked[bool].connect(set_debug_printing)
 		lay1.addWidget(debug_printing)
 
-
-		import qshot.lib.debug as libdebug
 		def reloadBox():
 			guiValues = sb_load.getGuiValues(self, caller='reloadBox')
 			self._loadFilterBoxes(guiValues, caller='reloadBox')
@@ -246,6 +241,7 @@ class SideBar(sidebar.SideBar):
 	                                        clicked=reloadBox,
 	                                        parentLayout=lay1)
 
+		import qshot.lib.debug as libdebug
 		libdebug.build_reload_button(self, lay1)
 		libdebug.build_wing_button(self, lay1)
 
@@ -311,6 +307,7 @@ class SideBar(sidebar.SideBar):
 
 
 	def getSidebarFilters(self, caller):
+		self._debug2('caller:'+caller)
 		filters = self.get_standard_filters(caller)
 		if filters.get('custom_search_filter', None):
 			return filters
@@ -339,6 +336,7 @@ class SideBar(sidebar.SideBar):
 		a default set of filters (active projects on the Task page, for example),
 		this method will return False when only the default filters are enabled,
 		whereas ``hasFilters()`` will still return True.``"""
+		self._debug2('')
 		filters = self.getSidebarFilters('hasDefaultFilters')
 		user_limit = False
 		if filters['users'] and not filters['my_tasks']:
@@ -363,6 +361,7 @@ class SideBar(sidebar.SideBar):
 		of them. This will update all boxes *except* the one that was changed, so
 		that the content of that one remains the same"""
 		# giga TODO: Use thread
+		self._debug2('')
 		tm = time.time()
 		for k in self.boxes.keys():
 			if getattr(self, '_BUILDING', False):
@@ -375,6 +374,7 @@ class SideBar(sidebar.SideBar):
 
 
 	def reloadBox(self, code):
+		self._debug2('')
 		box = self.boxes[code]
 		guiValues = sb_load.getGuiValues(self, 'reloadBox')
 		box.loadTaskBox(guiValues, blockSignals=True)
@@ -384,7 +384,7 @@ class SideBar(sidebar.SideBar):
 	# ==========================================================================
 
 	def _searchTextChanged(self, text, set_clear_filters_button=True):
-		self._debug3('')
+		#self._debug3('')
 		if text:
 			if set_clear_filters_button:
 				self._setClearButtonVisibility(force_on=True)
@@ -400,7 +400,7 @@ class SideBar(sidebar.SideBar):
 
 	def _getSavedGuiSettings(self):
 		self._debug('')
-		return {}
+		return
 		cf = self.config_page['config_global']['pages']['Task'].get('filters')
 		# hack 2015-06-14 - work_only checkBox isn't set based on saved settings
 		cf['work_only'] = True
@@ -409,7 +409,7 @@ class SideBar(sidebar.SideBar):
 
 
 	def _setClearButtonVisibility(self, filters=None, force_on=False):
-		self._debug('')
+		#self._debug3('')
 		if force_on:
 			self.clearFiltersButton.show()
 			return
@@ -472,9 +472,9 @@ def _demo(sidebar_class=SideBar, **kwargs):
 			self.setCentralWidget(widget)
 			self.sidebar = sidebar_class(self,
 			                        config_page={'projectname':
-			                                     'test', 'name':'kkdkdk',
+			                                     'test', 'name':'sidebarDemo',
 			                                     'config_global': settings,
-			                                     'page_type':'dkdkdkd'})
+			                                     'page_type':'sidebarDemo'})
 			widget.setLayout(self.sidebar.mainLayout)
 			self.sidebar.mainLayout.insertWidget(0, QtGui.QLabel(''))
 
@@ -482,7 +482,7 @@ def _demo(sidebar_class=SideBar, **kwargs):
 			self.sidebar.mainLayout.insertWidget(1, QtGui.QLabel(''))
 
 			bookmark1 = qtw.PushButton(self, 'Bookmark 1')
-			bookmark2 = qtw.QPushButton(self, 'Bookmark 1')
+			bookmark2 = qtw.PushButton(self, 'Bookmark 1')
 			bookmark1.clicked.connect(lambda: self.set_bookmark(1))
 			bookmark2.clicked.connect(lambda: self.set_bookmark(2))
 			self.sidebar.mainLayout.addWidget(bookmark1)

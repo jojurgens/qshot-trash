@@ -31,7 +31,7 @@ class Ui_MainWindow(object):
 
 		self.widget = QtGui.QWidget(self.centralwidget)
 		self.widget.setMinimumSize(QtCore.QSize(0, 0))
-		self.widget.setMaximumSize(QtCore.QSize(16777215, 95))
+		self.widget.setMaximumSize(QtCore.QSize(16777215, 100))
 		self.widget.setObjectName(_fromUtf8("widget"))
 
 		self.verticalLayout_3 = QtGui.QVBoxLayout(self.widget)
@@ -52,7 +52,7 @@ class Ui_MainWindow(object):
 		self.top_navBar_scrollArea.setObjectName(_fromUtf8("top_navBar_scrollArea"))
 
 		self.top_navBar_scrollAreaWidgetContents = QtGui.QWidget()
-		self.top_navBar_scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 882, 66))
+		self.top_navBar_scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 882, 71))
 		self.top_navBar_scrollAreaWidgetContents.setObjectName(_fromUtf8("top_navBar_scrollAreaWidgetContents"))
 
 		self.horizontalLayout_6 = QtGui.QHBoxLayout(self.top_navBar_scrollAreaWidgetContents)
@@ -69,7 +69,7 @@ class Ui_MainWindow(object):
 
 		self.logoButton = QtGui.QPushButton(self.top_navBar_scrollAreaWidgetContents)
 		self.logoButton.setMinimumSize(QtCore.QSize(0, 0))
-		self.logoButton.setMaximumSize(QtCore.QSize(57, 48))
+		self.logoButton.setMaximumSize(QtCore.QSize(60, 48))
 		self.logoButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.logoButton.setStyleSheet(_fromUtf8("background-color: transparent"))
 		self.logoButton.setText(_fromUtf8(""))
@@ -95,7 +95,7 @@ class Ui_MainWindow(object):
 
 		self.horizontalLayout = QtGui.QHBoxLayout(self.menuWidget)
 		self.horizontalLayout.setSpacing(0)
-		self.horizontalLayout.setContentsMargins(3, 0, 0, 0)
+		self.horizontalLayout.setContentsMargins(5, 0, 0, 0)
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
 		spacerItem2 = QtGui.QSpacerItem(1, 18, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)

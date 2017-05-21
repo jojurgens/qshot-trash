@@ -45,7 +45,7 @@
       <property name="maximumSize">
        <size>
         <width>16777215</width>
-        <height>95</height>
+        <height>100</height>
        </size>
       </property>
       <layout class="QVBoxLayout" name="verticalLayout_3">
@@ -94,7 +94,7 @@ border-bottom-color: rgb(0, 0, 0);</string>
             <x>0</x>
             <y>0</y>
             <width>882</width>
-            <height>66</height>
+            <height>71</height>
            </rect>
           </property>
           <layout class="QHBoxLayout" name="horizontalLayout_6">
@@ -144,7 +144,7 @@ border-bottom-color: rgb(0, 0, 0);</string>
                </property>
                <property name="maximumSize">
                 <size>
-                 <width>57</width>
+                 <width>60</width>
                  <height>48</height>
                 </size>
                </property>
@@ -202,7 +202,7 @@ border-bottom-color: rgb(0, 0, 0);</string>
                  <number>0</number>
                 </property>
                 <property name="leftMargin">
-                 <number>3</number>
+                 <number>5</number>
                 </property>
                 <property name="topMargin">
                  <number>0</number>
