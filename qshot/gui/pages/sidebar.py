@@ -24,7 +24,7 @@ else:
 
 import qshot.loggers as loggers
 
-class __RowConfig(object):
+class RowConfig(object):
 	_all = []
 	def __init__(self, widgetType, code, label, operator, values,
 	             active = True,

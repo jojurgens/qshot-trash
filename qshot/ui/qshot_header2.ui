@@ -4800,10 +4800,7 @@ color: rgb(139, 139, 139); background-color:rgb(55,55,55)
      <height>21</height>
     </rect>
    </property>
-   <property name="styleSheet">
-    <string notr="true">background-color:rgb(245,245,245);color:rgb(40,40,40)</string>
-   </property>
-   <widget class="QMenu" name="menuGo">
+   <widget class="QMenu" name="menuCreate">
     <property name="title">
      <string>Create</string>
     </property>
@@ -4814,74 +4811,15 @@ color: rgb(139, 139, 139); background-color:rgb(55,55,55)
     <addaction name="actionNote"/>
     <addaction name="actionTask"/>
    </widget>
-   <widget class="QMenu" name="menuCopy">
+   <widget class="QMenu" name="menuBookmarks">
     <property name="title">
-     <string>Copy</string>
+     <string>Bookmarks</string>
     </property>
-    <addaction name="actionCopy_Link"/>
-    <addaction name="separator"/>
-    <addaction name="actionCopy_Shot_Names"/>
-    <addaction name="actionCopy_SHot_names_comma_separated"/>
-    <addaction name="actionCopy_Latest_Version_Path"/>
-    <addaction name="separator"/>
-    <addaction name="actionCopy_COlumn_Data"/>
-    <addaction name="separator"/>
-    <addaction name="actionCopy_Python_ids"/>
-    <addaction name="actionCopy_SQL_command"/>
+    <addaction name="actionElias_Shots"/>
+    <addaction name="actionSolan_SHots"/>
    </widget>
-   <widget class="QMenu" name="menuEdit">
-    <property name="title">
-     <string>Edit</string>
-    </property>
-    <addaction name="actionMove_Selected_to_Sequence"/>
-    <addaction name="actionChange_Sequence_Prefix"/>
-    <addaction name="actionApply_Audio"/>
-   </widget>
-   <widget class="QMenu" name="menuFolders">
-    <property name="title">
-     <string>Folders</string>
-    </property>
-   </widget>
-   <widget class="QMenu" name="menuCommands">
-    <property name="title">
-     <string>Commands</string>
-    </property>
-   </widget>
-   <widget class="QMenu" name="menuExport">
-    <property name="title">
-     <string>Export</string>
-    </property>
-   </widget>
-   <widget class="QMenu" name="menuTools">
-    <property name="title">
-     <string>Tools</string>
-    </property>
-   </widget>
-   <widget class="QMenu" name="menuDebug">
-    <property name="title">
-     <string>Debug</string>
-    </property>
-   </widget>
-   <widget class="QMenu" name="menuAdvanced">
-    <property name="title">
-     <string>Advanced</string>
-    </property>
-   </widget>
-   <widget class="QMenu" name="menuHelp">
-    <property name="title">
-     <string>Help</string>
-    </property>
-   </widget>
-   <addaction name="menuGo"/>
-   <addaction name="menuCopy"/>
-   <addaction name="menuEdit"/>
-   <addaction name="menuFolders"/>
-   <addaction name="menuCommands"/>
-   <addaction name="menuExport"/>
-   <addaction name="menuTools"/>
-   <addaction name="menuDebug"/>
-   <addaction name="menuAdvanced"/>
-   <addaction name="menuHelp"/>
+   <addaction name="menuCreate"/>
+   <addaction name="menuBookmarks"/>
   </widget>
   <action name="actionPlay_All">
    <property name="text">
@@ -5177,6 +5115,16 @@ color: rgb(139, 139, 139); background-color:rgb(55,55,55)
   <action name="actionApply_Audio">
    <property name="text">
     <string>Apply Audio</string>
+   </property>
+  </action>
+  <action name="actionElias_Shots">
+   <property name="text">
+    <string>Elias Shots</string>
+   </property>
+  </action>
+  <action name="actionSolan_SHots">
+   <property name="text">
+    <string>Solan Shots</string>
    </property>
   </action>
  </widget>

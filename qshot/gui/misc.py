@@ -138,37 +138,6 @@ class ConfigMenu(QtGui.QMenu):
 		self.__debug('')
 		os.startfile(qshot.ROOT_EXTERNAL+ '/logview/logview3.pyw')
 
-	def show_dicteditor(self):
-		if not any(['spyderlib-py26' in p for p in sys.path]):
-			sys.path.insert(1, qshot.ROOT_EXTERNAL+'/spyderlib-py26')
-		import spyderlib.widgets.dicteditor as dicteditor
-
-		settings = self.parent().config_global.savedQsettings
-		from copy import deepcopy
-		settingss = {'views':{},'widgets':{}}
-		for k,v in settings.items():
-			if k.startswith('views'):
-				try:
-					settingss['views'][k] = deepcopy(v)
-				except:
-					settingss['views'][k] = str(v)
-			elif k.startswith('widgets/'):
-				continue
-##				try:
-##					settingss['widgets'][k] = deepcopy(v)
-##				except:
-##					settingss['widgets'][k] = str(v)
-			else:
-				try:
-					settingss[k] = deepcopy(v)
-				except:
-					settingss[k] = str(v)
-
-
-		self._dicteditor_dialog = dicteditor.DictEditor()
-		self._dicteditor_dialog.setup(settingss)
-		self._dicteditor_dialog.show()
-
 
 	def add_items(self):
 		self.__debug('')
@@ -352,6 +321,7 @@ class ConfigMenu(QtGui.QMenu):
 
 		qth.makeAction(self, 'Report Bug',
 	                   lambda *x: report_bug(self, self.parent()), qicons.icons.bug.getQIcon())
+		self.debugMenu = submenu
 
 	def mainWindow(self):
 		return self.parent()
@@ -391,6 +361,8 @@ def show_junior(window):
 
 
 class DebugMenu(QtGui.QMenu):
+	# This stupid menu MUST be parented to ConfigMenu, or a couple of things won't
+	# work (signals, etc). Will refactor this eventually
 	def __init__(self, parent, MEGA):
 		super(DebugMenu, self).__init__(parent)
 		self.DICT = self.__dict__
@@ -399,126 +371,138 @@ class DebugMenu(QtGui.QMenu):
 		submenu.setTitle('Debug')
 		submenu.setTearOffEnabled(True)
 		self.DARKERSTYLE = True
+		self._actions = _DebugMenuActions(self, parent, MEGA)
 
-		qth.makeAction(submenu, 'Run Database Maintenance',
+class _DebugMenuActions(object):
+	def __init__(self, menu, parent, MEGA):
+		APP = self.APP = MEGA
+		self.menu = menu
+		self.parent = parent
+		mainWindow = self.mainWindow()
+
+		qth.makeAction(menu, 'Run Database Maintenance',
 		               lambda *x: parent.signal_command.emit('run_database_maintenance',
 		                                                     {'caller': 'shot toolbar'}),
 		               qicons.icons.medicine)
-		submenu.addSeparator()
+		menu.addSeparator()
 
-		qth.makeAction(submenu, 'Page Test',
-		               lambda: runPageTest(parent.parent()))
+		qth.makeAction(menu, 'Page Test',
+		               lambda: runPageTest(mainWindow))
 
-		qth.makeAction(submenu, 'Show Log Window',
-	                lambda: self.APP.execute_command('show_logwindow'),
+		qth.makeAction(menu, 'Show Log Window',
+	                lambda: APP.execute_command('show_logwindow'),
 	                qshot.ROOT_EXTERNAL+ '/logview/atagar.com__section_devLog.png')
 
-		qth.makeAction(submenu, 'Wing Debug',
-		               lambda: self.APP.engine.wing_debug(),
+		qth.makeAction(menu, 'Wing Debug',
+		               lambda: APP.engine.wing_debug(),
 		               r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png")
 
-		parent.addAction(submenu.menuAction())
-		qth.makeAction(submenu, 'Qshot Loader',
-		               self.APP.show_loader,
+		parent.addAction(menu.menuAction())
+		qth.makeAction(menu, 'Qshot Loader',
+		               APP.show_loader,
 					   qicons.qshot.load4)
 
-		qth.makeAction(submenu, 'Switch CSS',
+		qth.makeAction(menu, 'Switch CSS',
 		               lambda: parent.switchCSS())
 
-		self.addSeparator()
+		menu.addSeparator()
 
-		qth.makeAction(submenu, 'Show Shell',
-		               lambda: self.APP.execute_command('show_shell'),
+		qth.makeAction(menu, 'Show Shell',
+		               lambda: APP.execute_command('show_shell'),
 		               qshot.ROOT_EXTERNAL+ '/cmdprompt.png')
 
-		qth.makeAction(submenu, 'ObjBrowser',
+		qth.makeAction(menu, 'ObjBrowser',
 		               self.objBrowser,
 		               qshot.ROOT_EXTERNAL + '/external/cmdprompt.png')
 
-		qth.makeAction(submenu, 'DictEditor',
-	                   parent.show_dicteditor,
+		qth.makeAction(menu, 'DictEditor',
+	                   self.showDictEditor,
 		               qshot.ROOT_EXTERNAL + '/spyderlib-dictedit.png')
 
-		qth.makeAction(submenu, 'Api Docs...',
+		qth.makeAction(menu, 'Api Docs...',
 	                   lambda *x: os.startfile(r'"C:\qvisten_pipeline\qshot\external\spyderlib-py26\spyderlib\widgets\pydocgui.pyw"'),
 	                   qicons.icons.kukmerke)
 
-		self.addSeparator()
+		menu.addSeparator()
 
-		self.shitACtion = qth.makeAction(self, 'Show Timing Info',
+		menu.shitACtion = qth.makeAction(menu, 'Show Timing Info',
 		                            lambda *x: self.showTimingInfo())
 
-		self.shitACtion = qth.makeAction(self, 'app.windows()',
-		                            lambda *x: self.mainWindow().APP.windows())
+		menu.shitACtion = qth.makeAction(menu, 'app.windows()',
+		                            lambda *x: APP.windows())
 
-		self.shitACtion = qth.makeAction(self, 'app.orphans()',
-		                            lambda *x: self.mainWindow().APP.orphans())
+		menu.shitACtion = qth.makeAction(menu, 'app.orphans()',
+		                            lambda *x: APP.orphans())
 
-		submenu.addSeparator()
+		menu.addSeparator()
 
-##		qth.makeAction(submenu, 'Show Database Queries',
+##		qth.makeAction(menu, 'Show Database Queries',
 ##		               lambda x: parent.signal_show_database_queries.emit(),
 ##		               qicons.icons.database)
 
-		qth.makeAction(submenu, 'Create Database Error',
+		qth.makeAction(menu, 'Create Database Error',
 		               lambda *x: self.createDatabaseError(),
 		               qicons.icons.firebug)
 
-		qth.makeAction(submenu, 'Raise Exception',
+		qth.makeAction(menu, 'Raise Exception',
 		               lambda *x: self.raiseException(),
 		               qicons.icons.firebug)
 
-		qth.makeAction(submenu, 'Rollbar: Report Exception',
+		qth.makeAction(menu, 'Rollbar: Report Exception',
 		               lambda *x: self.reportException(),
 		               qicons.icons.firebug)
 
-		qth.makeAction(submenu, 'RollBar: Send Message',
-		               lambda *x: self.APP.report_message('hello', test=True),
+		qth.makeAction(menu, 'RollBar: Send Message',
+		               lambda *x: APP.report_message('hello', test=True),
 		               qicons.icons.firebug)
 
-		qth.makeAction(submenu, 'Show StackTrace',
+		qth.makeAction(menu, 'Show StackTrace',
 		               lambda *x: self.showStackTrace(),
 		               qicons.icons.firebug)
 
-		qth.makeAction(submenu, 'Database Connections',
-	                lambda x: parent.show_database_connections.emit(),
+		qth.makeAction(menu, 'Database Connections',
+	                lambda x: self.parent.show_database_connections.emit(),
 	                qicons.icons.database)
-		submenu.addSeparator()
+		menu.addSeparator()
 
-		qth.makeAction(submenu, 'Add Tooltips',
-		               lambda *x: self.addWidgetToolTips(),
+		qth.makeAction(menu, 'Add Tooltips',
+		               lambda *x: menu.addWidgetToolTips(),
 		               qicons.icons.info_12)
 
-##		qth.makeAction(submenu, 'Find Widget bny Address',
-##		               lambda *x: self.findByAddress(),
+##		qth.makeAction(menu, 'Find Widget bny Address',
+##		               lambda *x: menu.findByAddress(),
 ##		               qicons.icons.info_12)
-		submenu.addSeparator()
+		menu.addSeparator()
 
 
-		qth.makeAction(submenu, 'Resize 1280x994',
+		qth.makeAction(menu, 'Resize 1280x994',
 	                lambda x: parent.resize_window(1280,994))
-		qth.makeAction(submenu, 'Resize 1366x738',
+		qth.makeAction(menu, 'Resize 1366x738',
 	                lambda x: parent.resize_window(1366,738))
-		qth.makeAction(submenu, 'Resize 1680x1000',
+		qth.makeAction(menu, 'Resize 1680x1000',
 		               lambda x: parent.resize_window(1680,1000))
-		qth.makeAction(submenu, 'Resize 1920x1160',
+		qth.makeAction(menu, 'Resize 1920x1160',
 		               lambda x: parent.resize_window(1920, 1160))
 
 
 		def angelsQuickFix():
 			import qshot.gui.pages.details_scratch
 			reload(qshot.gui.pages.details_scratch)
-			self.x = qshot.gui.pages.details_scratch.AngelsQuickFix(parent.mainWindow())
+			menu.x = qshot.gui.pages.details_scratch.AngelsQuickFix(self.mainWindow())
 
-		qth.makeAction(submenu, "Angel's WidthFix",
+		qth.makeAction(menu, "Angel's WidthFix",
 	                   lambda x: angelsQuickFix())
 
-		submenu.addSeparator()
-		qth.makeAction(submenu, 'Set Gui Colors',
+		menu.addSeparator()
+		qth.makeAction(menu, 'Set Gui Colors',
 		               self.showPaletteEditor)
 
-		qth.makeAction(submenu, 'Set Task Colors',
+		qth.makeAction(menu, 'Set Task Colors',
 		               self.showPaletteEditor)
+
+
+	def mainWindow(self):
+		return self.parent.parent()
 
 	def createDatabaseError(self):
 		from qshot.sql.model import Shot
@@ -541,9 +525,9 @@ class DebugMenu(QtGui.QMenu):
 
 	def addWidgetToolTips(self):
 		try:
-			qth.addWidgetToolTips(self.parent().parent())
+			qth.addWidgetToolTips(self.mainWindow())
 		except:
-			qth.addWidgetToolTips(self.parent())
+			qth.addWidgetToolTips(self.parent)
 
 ##	def findByAddress(self):
 ##		w = qth.findByAddress(self.parent().parent())
@@ -553,21 +537,20 @@ class DebugMenu(QtGui.QMenu):
 
 	def showTimingInfo(self):
 		import qshot._timing
-		qshot._timing.showTimingInfoDialog(self)
+		qshot._timing.showTimingInfoDialog(self.parent)
 
 
 	def showPaletteEditor(self, *x):
 		import qshot.config2.gui as guiconfig3
-		self.colorConfigGui = guiconfig3.showColorConfigGui(self)
+		self.colorConfigGui = guiconfig3.showColorConfigGui(self.parent)
 
 
 	def objBrowser(self):
 		sys.path.append(r'S:\pipeline\resources\python\pyqt\objbrowser')
 		from objbrowser import ObjectBrowser
 		import qshot
-		parent = self.parent()
 		window = self.mainWindow()
-		data = {'CONFIG_MENU': parent,
+		data = {'CONFIG_MENU': self.parent,
 	            'WINDOW': window,
 	            'WINDOW_DICT': window.__dict__,
 	            'APP': window.APP,
@@ -580,8 +563,36 @@ class DebugMenu(QtGui.QMenu):
 		                                show_special_attributes=False)
 		self.objBrowser.show()
 
-	def mainWindow(self):
-		return self.parent().parent()
+	def showDictEditor(self):
+		if not any(['spyderlib-py26' in p for p in sys.path]):
+			sys.path.insert(1, qshot.ROOT_EXTERNAL+'/spyderlib-py26')
+		import spyderlib.widgets.dicteditor as dicteditor
+
+		settings = self.mainWindow().config_global.savedQsettings
+		from copy import deepcopy
+		settingss = {'views':{},'widgets':{}}
+		for k,v in settings.items():
+			if k.startswith('views'):
+				try:
+					settingss['views'][k] = deepcopy(v)
+				except:
+					settingss['views'][k] = str(v)
+			elif k.startswith('widgets/'):
+				continue
+##				try:
+##					settingss['widgets'][k] = deepcopy(v)
+##				except:
+##					settingss['widgets'][k] = str(v)
+			else:
+				try:
+					settingss[k] = deepcopy(v)
+				except:
+					settingss[k] = str(v)
+
+
+		self._dicteditor_dialog = dicteditor.DictEditor()
+		self._dicteditor_dialog.setup(settingss)
+		self._dicteditor_dialog.show()
 
 
 

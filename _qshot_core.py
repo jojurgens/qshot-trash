@@ -404,13 +404,13 @@ class Application(object):
 			#stylesheet = qshot.configg.colors.light.default_stylesheet()
 			#self.window.setStyleSheet(stylesheet)
 			import qshot.qt.darkscheme as darkscheme
-			darkscheme.applyScheme(self.window, style=None)
+			darkscheme.applyScheme(self.window.centralWidget(), style=None)
 		else:
 			import qshot
 			#if not qshot.SCHEME=='light':
 			if 'rv' not in sys.executable:
 				import qshot.qt.darkscheme as darkscheme
-				darkscheme.applyScheme(self.window, style=None)
+				darkscheme.applyScheme(self.window.centralWidget(), style=None)
 		if plastique:
 			self.qapplication().setStyle('Plastique')
 		if time.time()-tm > 0.2:

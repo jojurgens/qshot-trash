@@ -24,7 +24,7 @@ else:
 	import qshot.ui.qshot_header_ui as qshot_ui
 
 
-extra_header_shit = False#'qshot-' in __file__ #or qshot.USERNAME in ('jo','joju')
+extra_header_shit = 'qshot-' in __file__ #or qshot.USERNAME in ('jo','joju')
 SHOW_WMI_MEMORY = False # wmi hangs qshot
 _OPTIONS = {
     'button_duplicate':  False,
@@ -88,15 +88,90 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 		self._setup_login_button()
 		self._add_projectMenu()
-		self._add_toolMenuButton()
+
+		self.toolButton.setText('Tools')
+		self.toolButton.setMaximumWidth(80)
+		self.toolMenu = self._addToolMenu()
+		self.toolButton.setMenu(self.toolMenu)
+
 		self._setup_chrome()
 		self._setupWindowDragging()
 		self._debug_stuff()
 		self._hide_stuff()
 		self._setStyleSheet()
 
-		self.menuWidget.layout().addWidget(self.menuBar)
+		if SHOW_MENUBAR:
+			self.menuWidget.layout().addWidget(self.menuBar)
+			# Very hacky: Add various stuff to the menu - whether we will have a menuBar
+			# is still being tested, so won't spend too much time on it at this point
+			self._menuBar_toolmenu = self.toolMenu#self._addToolMenu()
+			self._menuBar_toolmenu.setTitle('Tools')
+			#self._menuBar_toolmenu.setStyleSheet('background-color:rgb(245,245,245);color:rgb(40,40,40)')
+			self.menuBar.addMenu(self._menuBar_toolmenu)
+			#self.menuBar.addMenu(self._menuBar_toolmenu.debugMenu)
 
+			m = QtGui.QMenu(self.menuBar); m.setTitle('Shots');     self.menuBar.addMenu(m)
+			m = QtGui.QMenu(self.menuBar); m.setTitle('Settings');  self.menuBar.addMenu(m)
+			m = QtGui.QMenu(self.menuBar); m.setTitle('Help');      self.menuBar.addMenu(m)
+
+			#self._menuBar_toolmenu.debugMenu.setStyleSheet('background-color:rgb(245,245,245);color:rgb(40,40,40)')
+			self.menuBar.setStyleSheet("""
+QMenuBar {
+    background-color: rgb(245,245,245);
+	color: rgb(60,60,60);
+}
+
+QMenuBar::item {
+    spacing: 3px; /* spacing between menu bar items */
+    padding: 1px 4px;
+    background: transparent;
+    /*border-radius: 4px;*/
+}
+
+QMenuBar::item:selected { /* when selected using mouse or keyboard */
+    background: rgb(215,215,215);
+}
+QMenuBar::item:pressed {
+    background: rgb(215,215,215);
+}
+QMenu {
+	color: rgb(60,60,60);
+    background-color: white;
+    margin: 2px; /* some spacing around the menu */
+}
+
+QMenu::item {
+    padding: 2px 25px 2px 20px;
+    border: 1px solid transparent; /* reserve space for selection border */
+}
+
+QMenu::item:selected {
+    border-color: darkblue;
+    background: rgba(100, 100, 100, 150);
+}
+
+QMenu::icon:checked { /* appearance of a 'checked' icon */
+    background: gray;
+    border: 1px inset gray;
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    bottom: 1px;
+    left: 1px;
+}
+
+QMenu::separator {
+    height: 2px;
+    background: lightblue;
+    margin-left: 10px;
+    margin-right: 5px;
+}
+
+QMenu::indicator {
+    width: 13px;
+    height: 13px;
+}
+""")
 		if _OPTIONS['show_db_warning']:
 			self._add_test_db_warning()
 
@@ -345,22 +420,18 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self.APP.set_widget_stylesheet('header_projectButton', self.projectButton)
 
 
-	def _add_toolMenuButton(self):
-		self.toolButton.setText('Tools')
-		self.toolButton.setMaximumWidth(80)
+	def _addToolMenu(self):
+		menu = misc.ConfigMenu(self._parent, MEGA=self.APP)
+		menu.signal_command.connect(self.signal_command)
+		menu.signal_restore_defaults.connect(self._parent.restore_settings)
+		menu.signal_save_settings.connect(self._parent.config_global.save)
 
-		self.toolMenu = misc.ConfigMenu(self._parent, MEGA=self.APP)
-		self.toolButton.setMenu(self.toolMenu)
-		self.toolMenu.signal_command.connect(self.signal_command)
-		self.toolMenu.signal_restore_defaults.connect(self._parent.restore_settings)
-		self.toolMenu.signal_save_settings.connect(self._parent.config_global.save)
-
-		self.toolMenu.show_database_connections.connect(
+		menu.show_database_connections.connect(
 			lambda: misc.show_database_connections(self._parent))
 
 		def show_database_queries():
 			misc.show_database_queries(self._parent)
-		self.toolMenu.signal_show_database_queries.connect(show_database_queries)
+		menu.signal_show_database_queries.connect(show_database_queries)
 
 		def show_task_history(projectname):
 			import qshot
@@ -371,7 +442,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 ##			self.task_history_window = history.show_history('Task',
 ##			                                                standalone=False,
 ##			                                                projectname=self.parent().projectname)
-		self.toolMenu.signal_show_task_history.connect(show_task_history)
+		menu.signal_show_task_history.connect(show_task_history)
 
 		def show_editorial_history(projectname):
 			pyscript = qshot.ROOT + '/apps/history/editorial_history.pyw'
@@ -381,10 +452,13 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 ##			self.editorial_history_window = history.show_history('Editorial',
 ##			                                                standalone=False,
 ##			                                                projectname=self.parent().projectname)
-		self.toolMenu.signal_show_editorial_history.connect(show_editorial_history)
+		menu.signal_show_editorial_history.connect(show_editorial_history)
 
-		self.toolMenu.show_about_qshot.connect(
+		menu.show_about_qshot.connect(
 			lambda: misc.show_about_qshot(self._parent))
+		return menu
+
+
 
 
 	def _setupWindowDragging(self, noChrome=False):
