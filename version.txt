@@ -1,12 +1,31 @@
 2.6.8
-2.6.8f
+2.6.8g
 doc:2.6
 released:2016-05-04
 
 ==================================================
 
+
 2.6.8
 =============
+* Updates a-g:
+
+  - Eva domain bugfix
+  - Version sidebar - collapse bg layers
+  - Added render priority column (fuckit, use tags for render priority)
+  - RenderTask Waiting status
+  - Purge frames/water, denoise Nuke 9 v9
+  - Goddamn xsheets
+  - Use Nuke9.0v9 for denoise
+  - Fixed purge frames (oops)
+  - Solan Nuke - update to new nuke3 folder, add Nuke 11
+  - Stupid cocksuker Nuke submit problems
+  - Synced qube Nuke submit w 3.0 stable
+  - Qube denoise reservations
+  - Doing Knerten denoise
+  - Bugfix Qube filterBox enabling
+
+
 * Mega Giga Qube improvements
 * Added qshot.fuckface() function for debugging
 * Improved group summaries for Qube renders
