@@ -1,7 +1,8 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
-	<title>Welcome to Flexmonster Pivot Table and Charts Component</title>
+	<title>QubeCounter</title>
+	<link rel="icon" href="static/qube.png">
 	<link href="static/style.css" rel="stylesheet" type="text/css" />
 	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
@@ -17,10 +18,16 @@
 			</td>
 			<td>
 			<td valign="bottom" style="padding-left:10px">
-				<b>Jobs by Day</b>
+				<b>Show renders:</b>
 			</td>
 			<td valign="bottom" style="padding-left:10px">
-				<b><a href="jobs_by_sequence.html"> Jobs by Sequence</a></b>
+				<b>By Day</b>
+			</td>
+			<td valign="bottom" style="padding-left:10px">
+				<b><a href="jobs_by_sequence.html"> By Sequence</a></b>
+			</td>
+			<td valign="bottom" style="padding-left:10px">
+				<b><a href="jobs_by_host.html"> By Machine</a></b>
 			</td>
 		<tr>
 	</table>
@@ -57,10 +64,10 @@
         }
       },
       {
-        "uniqueName": "host"
+        "uniqueName": "host_group"
       },
       {
-        "uniqueName": "host_group"
+        "uniqueName": "host"
       },
       {
         "uniqueName": "status",
@@ -75,6 +82,12 @@
       },
       {
         "uniqueName": "job.shot"
+      },
+      {
+        "uniqueName": "job.status"
+      },
+      {
+        "uniqueName": "elapsed_hrs"
       }
     ],
     "rows": [
@@ -85,10 +98,13 @@
         "uniqueName": "job.type"
       },
       {
-        "uniqueName": "job"
+        "uniqueName": "job.name"
       },
       {
         "uniqueName": "job.id"
+      },
+      {
+        "uniqueName": "elapsed"
       }
     ],
     "columns": [
@@ -137,11 +153,31 @@
         "caption": "Average Memory",
         "active": false
       }
-    ]
+    ],
+    "expands": {
+      "rows": [
+        {
+          "tuple": [
+            "date.[may 22, mon]",
+            "job.type.[main]",
+            "job.name.[elias: q003.0_s014.0 - main v007 (arnold, raymond) [13.4/16.4]]"
+          ]
+        },
+        {
+          "tuple": [
+            "date.[may 22, mon]",
+            "job.type.[main]",
+            "job.name.[elias: q003.0_s014.0 - main v007 (arnold, raymond) [13.4/16.4]]",
+            "job.id.[174113]"
+          ]
+        }
+      ]
+    }
   },
   "options": {
     "grid": {
-      "type": "classic"
+      "type": "classic",
+      "showTotals": false
     }
   },
   "conditions": [
@@ -192,23 +228,21 @@
   "tableSizes": {
     "columns": [
       {
-        "tuple": [
-          
-        ],
+        "idx": 0,
+        "width": 101
+      },
+      {
+        "tuple": [],
         "measure": "Frame Count",
-        "width": 95
+        "width": 71
       },
       {
-        "tuple": [
-          
-        ],
+        "tuple": [],
         "measure": "elapsed",
-        "width": 196
+        "width": 72
       },
       {
-        "tuple": [
-          
-        ],
+        "tuple": [],
         "measure": "Shot Count",
         "width": 60
       }

@@ -59,13 +59,17 @@ def index():
 def jobs_by_sequence():
 	return render_template("jobs_by_sequence.html")
 
+@flaskapp.route('/jobs_by_host.html')
+def jobs_by_host():
+	return render_template("jobs_by_host.html")
+
 @flaskapp.route('/save_report', methods=['POST'])
 def save_report():
 	wing()
 	return render_template("index.html")
 
 if __name__ == '__main__':
-	flaskapp.debug = False
+	flaskapp.debug = True
 	flaskapp.json_encoder = CustomJSONEncoder
 	flaskapp.run(host='10.1.1.70', port=1234)
 	#flaskapp.run()

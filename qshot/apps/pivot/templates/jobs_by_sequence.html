@@ -1,7 +1,8 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
-	<title>Welcome to Flexmonster Pivot Table and Charts Component</title>
+	<title>QubeCounter</title>
+	<link rel="icon" href="static/qube.png">
 	<link href="static/style.css" rel="stylesheet" type="text/css" />
 	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
@@ -14,12 +15,18 @@
 			<td style="padding-left:20px">
 				<img src="static/logo.png" height="40" border="0">
 			</td>
+			<td valign="bottom" style="padding-left:10px">
+				<b>Show renders:</b>
+			</td>
 			<td>
 			<td valign="bottom" style="padding-left:10px">
-				<b><a href="index.html">Jobs by Day</a></b>
+				<b><a href="index.html">By Day</a></b>
 			</td>
 			<td valign="bottom" style="padding-left:10px">
-				<b>Jobs by Sequence</b>
+				<b>By Sequence</b>
+			</td>
+			<td valign="bottom" style="padding-left:10px">
+				<b><a href="jobs_by_host.html">By Machine</a></b>
 			</td>
 		<tr>
 	</table>
@@ -49,6 +56,7 @@
     "pages": [
       {
         "uniqueName": "job.projectname",
+        "caption": "project",
         "filter": {
           "members": [
             "job.projectname.[elias]"
@@ -56,7 +64,7 @@
         }
       },
       {
-        "uniqueName": "completed.Day"
+        "uniqueName": "date"
       },
       {
         "uniqueName": "host_group"
