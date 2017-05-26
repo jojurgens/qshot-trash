@@ -1,5 +1,5 @@
 2.6.8
-2.6.8g
+2.6.8h
 doc:2.6
 released:2016-05-04
 
@@ -8,8 +8,11 @@ released:2016-05-04
 
 2.6.8
 =============
-* Updates a-g:
-
+* Updates a-h:
+  - Render page: Open folder, play in Rv commands
+  - Shots folders menu - open ass
+  - Version menu - Opan Ass Folder command
+  - Added last 2 weeks to TaskStatus (damnit)
   - Eva domain bugfix
   - Version sidebar - collapse bg layers
   - Added render priority column (fuckit, use tags for render priority)
