@@ -447,6 +447,8 @@ def extract_filesystem_version(imseqs, step='',
 
 		if not beauty:
 			# probably some strangely named shot, so use whichever files were found
+			# N:\elias\footage\q061.0\shots\q061.0_s034.0\output_render\custom_normal-v002
+			# only filename: q061.0_s034.0-custom_normal-v002.8501.exr
 			beauty = [imseqs[0]] # damnit
 		version = qversion.FileSystemVersion('code', 'name',
 		                                     beauty, render_passes,
@@ -509,6 +511,8 @@ def extract_render_passes(imseqs):
 
 	elif 'qshot-dev' in __file__:
 		# Let's see if we ever hit this
+		# Well, we finally did on N:\elias\footage\q061.0\shots\q061.0_s034.0\output_render\custom_normal-v002
+		# Folder contains q061.0_s034.0-custom_normal-v002.8501.exr - no beauty
 		id_passes = {}
 		render_passes = {}
 		beauty = []
@@ -521,8 +525,8 @@ def extract_render_passes(imseqs):
 			else:
 				render_passes.setdefault(passname, [])
 				render_passes[passname].append(imq)
-		if render_passes:
-			raise Exception('render_passes')
+		#if render_passes:
+		#	raise Exception('render_passes')
 
 	return render_passes, beauty
 
