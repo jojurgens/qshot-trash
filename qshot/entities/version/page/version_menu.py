@@ -35,7 +35,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.makeAction("Open Version Folder",
 	                    lambda x: self.signal_command.emit('open_dir_signalBanana',{}),
 	                    icon = qicons2.actions.nounproject_folder_open)
+
+		if self.selected[0].sourcedata['projectname']=='elias':
+			self.makeAction("Open Ass Folder",
+				            lambda x: self.__openAssFolderHack(),
+				            icon = qicons2.actions.nounproject_folder_open)
 		self.addSeparator()
+
 		self.makeAction('Compare Selected',
 				        lambda *x: rv_compare(self, 'wipe_selected'),
 				        icon = qicons2.apps.rv,
@@ -73,6 +79,25 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		                                     'shot_ids': shot_ids,
 		                                     'shotnames': shotnames,
 		                                     'sequences': sequence_ids})
+
+	def __openAssFolderHack(self):
+		missing = []
+		for v in self.selected:
+			v = v.sourcedata
+			asspath = Path(r'\\qtemp\rendertemp\elias\footage\{seq}\shots'
+			               '\{shot}\output_render\{vname}').format(seq=v['seqname'],
+			                                                       shot=v['shotname'],
+			                                                       vname=v['name'])
+			if asspath.exists():
+				asspath.startfile()
+			elif asspath.parent.exists():
+				asspath.parent.startfile()
+			else:
+				missing.append(asspath)
+		if missing:
+			QtGui.QMessageBox.information(self, 'AssPath',
+			                              'Could not find\n' + '\n'.join(missing),
+			                              QtGui.QMessageBox.Ok)
 
 
 	def purgeMove(self, action):
