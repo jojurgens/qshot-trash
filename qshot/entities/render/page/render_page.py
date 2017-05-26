@@ -36,10 +36,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 					                          QtGui.QMessageBox.Ok)
 		elif what=='qube_play':
 			reload(qcmd)
-			result = qcmd.play(ids)
-			if not result:
+			exists, missing = qcmd.play(ids)
+			if missing:
 				QtGui.QMessageBox.information(self.widget, 'Qube',
-					                          'Could not find footage',
+					                          'Could not find\n' + '\n'.join(missing),
 					                          QtGui.QMessageBox.Ok)
 
 		elif what=='qube_show_info':
