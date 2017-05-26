@@ -38,7 +38,7 @@ def load(self, entities, filters=None):
 	else:
 		weekago = ''
 
-	jobquery = ('SELECT * FROM renderjob WHERE %s %s ORDER BY id ASC' \
+	jobquery = ('SELECT * FROM renderjob WHERE %s %s AND deleted=0 ORDER BY id ASC' \
 	            % (jobname_clauses, weekago))
 	#            ' FROM job WHERE id IN (%s)') % ','.join(map(str, [x['id'] for x in data]))
 	jobs = sqh.execute(jobquery)
