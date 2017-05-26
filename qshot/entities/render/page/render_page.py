@@ -23,6 +23,39 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		scratch.load(self, entities, self.toolBar.getFilters())
 		self._current_filters = entities
 
+	def _command_delegator(self, what, args):
+		import qshot.programs.qube.commands as qcmd
+		ids = [x['id'] for x in self.selectedEntities()]
+
+		if what=='qube_opendir':
+			reload(qcmd)
+			found, missing = qcmd.open_outputdir(ids[:10])
+			if missing:
+				QtGui.QMessageBox.information(self.widget, 'Qube',
+					                          'Could not find\n'+'\n'.join(missing),
+					                          QtGui.QMessageBox.Ok)
+		elif what=='qube_play':
+			reload(qcmd)
+			result = qcmd.play(ids)
+			if not result:
+				QtGui.QMessageBox.information(self.widget, 'Qube',
+					                          'Could not find footage',
+					                          QtGui.QMessageBox.Ok)
+
+		elif what=='qube_show_info':
+			# Show dialog w host/agenda info
+			import qshot.programs.qube.arnold_info as arn
+			info = arn.main(ids[0], print_=False)
+			text = '%s\n%s' % (info[0][1]['host_table'], info[0][1]['agendas_table'])
+			import qshot.gui.misc as gmsc
+			dlg = gmsc.showTextDialog(self.widget, text, 400, 800)
+			dlg.exec_()
+
+		else:
+			super(Page, self)._command_delegator(what, args)
+
+
+
 
 class RenderTab(qshot.gui.pages.entity_tabs.EntityTab):
 	_widget_namex = 'RenderTab'
