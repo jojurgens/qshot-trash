@@ -240,7 +240,7 @@ if __name__=='__main__':
 
 """
 SELECT
-	WEEK(DATE_FORMAT(FROM_UNIXTIME(`job_timecomplete`),'%Y-%m-%d')) AS 'week',
+	WEEK(DATE_FORMAT(FROM_UNIXTIME(`job_timecomplete`),'%Y-%m-%d'), 1) AS 'week',
 	job_id,
 	`job_name`,
 	`cpu_seconds`/60/60 AS 'cpu_hours',
@@ -253,6 +253,6 @@ SELECT
 FROM job_fact
 WHERE job_id > 148203
 AND `cpu_seconds`>0
-AND job_name LIKE 'elias%main%arno%' AND job_name NOT LIKE '%frame%'
+AND job_name LIKE 'elias%main%arno%'
 /*and job_id=153614*/
 """
