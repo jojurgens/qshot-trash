@@ -182,7 +182,7 @@ CONFIG = _(
             status = _STATUS_DEFAULT,
             steps = _(
                 Asset    = ('design', 'model', 'look', 'rig'),
-                Shot     = ('anim', 'light', 'render', 'comp'),
+                Shot     = ('layout', 'block', 'anim', 'cache_anim', 'light', 'render', 'comp'),
                 Cut      = ('shoot', 'anim', 'light', 'render', 'comp', 'offline'),
             )
         ),
