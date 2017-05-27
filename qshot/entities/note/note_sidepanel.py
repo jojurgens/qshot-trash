@@ -77,6 +77,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 	def __LOAD(): pass
 
+
 	def loadNotePanel2(self, context):
 		self.log.info('LOAD %s' % context)
 
@@ -136,12 +137,14 @@ class NoteWidget(note_widgets._NoteWidget):
 			# fottland request 2014-09-18
 			name = '_'.join(linked_entity['code'].split('_')[:-1])
 			label.setText("Notes on %s \n'%s'" \
-			              % (linked_entity['linked_entity']['entity_type'], name))
+			              % (linked_entity['link_type'], name))
 		elif link_type == 'Note' and linked_entity:
 			label.setText("Notes on %s \n'%s'" % (linked_entity['linked_entity_type'],
 		                                          linked_entity['link_code']))
+		elif not link_type and not linked_entity:
+			label.setText('')
 		elif not linked_entity:
-			label.setText('fuck you, bitch')
+			label.setText('no linked_entity')
 		elif linked_entity['entity_type'] == 'Cut':
 			label.setText("Notes on shot \n'%s'" % (linked_entity['shotname']))
 		else:
@@ -630,8 +633,8 @@ class NoteGrid(grid.Grid):
 				# clicking right side of cell - show type menu
 				self.menu_type.exec_(pos)
 			elif x <= 20:
-				print 'is fuck 2', v.width(), x, v.width()-x
-				data = v.underCursor['data']._rowSourceData
+				print 'clickRight 2', v.width(), x, v.width()-x
+				data = v._underCursor['data']._rowSourceData
 
 				import qshot.qt
 				import qshot.entities.note.note_widgets as note_widgets
