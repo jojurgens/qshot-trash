@@ -390,6 +390,8 @@ STATUS_CODES_NAMES = [
     ('prv_ip', 'Preview in Progress'),
     ('prv_fin', 'Preview Done'),
     ('pend', 'Pending'),
+    ('cloud_pend', 'Cloud Pending'),
+    ('cloud_run', 'Cloud Running'),
     ('started', 'Started'),
     ('run', 'Running'),
 
