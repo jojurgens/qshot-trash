@@ -441,7 +441,8 @@ class EntityPage_Gui(object):
 		if not module:
 			return None
 		tm = ttm()
-		sidebar = module.SideBar(self.widget, config_page=self.config_page)
+		sidebar = module.SideBar(self.widget, config_page=self.config_page,
+		                         appSb2019=self.APP)
 
 		# HACK $$af213: The search lineEdit and button are built by
 		# page_layout.SideBarWidget, but then they're connected to the sidebar by

@@ -64,11 +64,12 @@ class SideBar(stateful.StatefulScrollArea):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.SideBar(default)')
 
 
-	def __init__(self, parent, _WIDGETNAMEX='', config_page=None): # used by task
+	def __init__(self, parent, _WIDGETNAMEX='', config_page=None, appSb2019=None): # used by task
 		self._debug('')
 		self.DICT = self.__dict__
 		self.LOAD_IDS = []
 		_WIDGETNAMEX = _WIDGETNAMEX or config_page['name'] + '/SideBar'
+		self.appSb2019 = appSb2019
 		self._info("SideBar <%s> name='%s'" % (self.__class__.__name__, _WIDGETNAMEX))
 
 		if CONFIG.BETA_DELAYED_BUILD:

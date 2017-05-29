@@ -451,10 +451,13 @@ class SideBar(sidebar.SideBar):
 def _demo(sidebar_class=SideBar, **kwargs):
 	from qshot.qt.window import MainWindow
 	import qshot.gui.main_config
-	class App(object):
+
+	from _qshot_core import Application
+	class AppSb2019(Application):
 		__id__ = ['foo','bar']
 		pass
-	app = App()
+	app = AppSb2019()
+
 	settings = qshot.gui.main_config.GuiConfig(None, APP=app)
 	from qshot.gui.widgets.searchField import SearchField
 
@@ -471,6 +474,7 @@ def _demo(sidebar_class=SideBar, **kwargs):
 			widget = QtGui.QWidget()
 			self.setCentralWidget(widget)
 			self.sidebar = sidebar_class(self,
+						                 appSb2019 = app,
 			                        config_page={'projectname':
 			                                     'test', 'name':'sidebarDemo',
 			                                     'config_global': settings,
