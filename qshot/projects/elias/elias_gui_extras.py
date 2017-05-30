@@ -19,6 +19,17 @@ class CustomColumns(object):
 		                                 'width': 50,
 		                                 'cellContextMenu': SkymapMenu})
 
+		columns.insert(2, {'code': 'shoot_week',
+		                                 #'columnGroup': 'Auditing',
+		                                 'datatype': 'int',
+		                                 'editable': True,
+		                                 'grouping': True,
+		                                 'hidden': False,
+		                                 'multiEdit': True,
+		                                 'name': 'Reel',
+		                                 'nicename': 'Reel',
+		                                 'width': 30})
+
 
 
 
