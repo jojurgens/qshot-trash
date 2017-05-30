@@ -95,8 +95,8 @@ index = statuses['render'].index('view') # index = position in list to insert
 statuses['render'].insert(index, 'pend')
 statuses['render'].insert(index+1, 'started')
 statuses['render'].insert(index+2, 'run')
-statuses['render'].insert(index,   'cloud_pend')
-statuses['render'].insert(index+2, 'cloud_run')
+#statuses['render'].insert(index,   'cloud_pend')
+#statuses['render'].insert(index+2, 'cloud_run')
 statuses['render'].pop(statuses['render'].index('ip'))
 del(statuses)
 
