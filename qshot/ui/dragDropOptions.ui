@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>210</width>
-    <height>212</height>
+    <width>248</width>
+    <height>235</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -67,6 +67,9 @@
       </item>
       <item>
        <widget class="QRadioButton" name="Shot_nukeReadNode">
+        <property name="enabled">
+         <bool>false</bool>
+        </property>
         <property name="font">
          <font>
           <weight>50</weight>
@@ -79,6 +82,19 @@
        </widget>
       </item>
       <item>
+       <widget class="QRadioButton" name="Shot_imageSequence_firstFrame_fullres">
+        <property name="font">
+         <font>
+          <weight>50</weight>
+          <bold>false</bold>
+         </font>
+        </property>
+        <property name="text">
+         <string>Current Version - First Frame (exr/dpx)</string>
+        </property>
+       </widget>
+      </item>
+      <item>
        <widget class="QRadioButton" name="Shot_imageSequence_firstFrame">
         <property name="font">
          <font>
@@ -87,7 +103,7 @@
          </font>
         </property>
         <property name="text">
-         <string>Current Version - First Frame</string>
+         <string>Current Version - First Frame (jpg/png)</string>
         </property>
        </widget>
       </item>

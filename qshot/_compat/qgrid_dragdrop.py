@@ -270,6 +270,13 @@ def qgrid_dragFile(entity_type, what, entities, mimeData):
 		if what == 'imageSequence_firstFrame':
 			if version['path_proxy']:
 				files.append(version['path_proxy'] % version['source_in'])
+			elif version['path_fullres']:
+				files.append(version['path_fullres'] % version['source_in'])
+		elif what == 'imageSequence_firstFrame_fullres':
+			if version['path_fullres']:
+				files.append(version['path_fullres'] % version['source_in'])
+			elif version['path_proxy']:
+				files.append(version['path_proxy'] % version['source_in'])
 		elif what == 'imageSequence_parentFolder':
 			if version['path_proxy']:
 				parent = Path(version['path_proxy']).parent
@@ -324,7 +331,8 @@ class DragDropDialog(QtGui.QDialog):
 	def showEvent(self, event):
 		for ent in ('Shot',):
 			for x in ('nukeReadNode', 'thumbnail_240', 'thumbnail_320', 'thumbnail_720',
-			          'imageSequence_firstFrame', 'imageSequence_parentFolder'):
+			          'imageSequence_firstFrame', 'imageSequence_firstFrame_fullres',
+			          'imageSequence_parentFolder'):
 				if dragOptions['Shot'] == x:
 					widget = getattr(self.gui, '%s_%s' % (ent, x))
 					widget.setChecked(True)
@@ -333,7 +341,8 @@ class DragDropDialog(QtGui.QDialog):
 	def accept(self):
 		for ent in ('Shot',):
 			for x in ('nukeReadNode', 'thumbnail_240', 'thumbnail_320', 'thumbnail_720',
-			          'imageSequence_firstFrame', 'imageSequence_parentFolder'):
+			          'imageSequence_firstFrame', 'imageSequence_firstFrame_fullres',
+			          'imageSequence_parentFolder'):
 				#widget = self.gui.__dict__['%s_%s' % (ent, x)]
 				widget = getattr(self.gui, '%s_%s' % (ent, x))
 				if widget.isChecked():
