@@ -11,7 +11,7 @@ class Ui_Dialog(object):
 	def setupUi(self, Dialog):
 		Dialog.setObjectName(_fromUtf8("Dialog"))
 
-		Dialog.resize(248, 235)
+		Dialog.resize(248, 253)
 		self.verticalLayout_2 = QtGui.QVBoxLayout(Dialog)
 		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
 
@@ -49,8 +49,14 @@ class Ui_Dialog(object):
 		self.Shot_thumbnail_720.setObjectName(_fromUtf8("Shot_thumbnail_720"))
 
 		self.verticalLayout.addWidget(self.Shot_thumbnail_720)
+		self.line = QtGui.QFrame(self.groupBox)
+		self.line.setFrameShape(QtGui.QFrame.HLine)
+		self.line.setFrameShadow(QtGui.QFrame.Sunken)
+		self.line.setObjectName(_fromUtf8("line"))
+
+		self.verticalLayout.addWidget(self.line)
 		self.Shot_nukeReadNode = QtGui.QRadioButton(self.groupBox)
-		self.Shot_nukeReadNode.setEnabled(False)
+		self.Shot_nukeReadNode.setEnabled(True)
 		font = QtGui.QFont()
 		font.setBold(False)
 		font.setWeight(50)
@@ -58,6 +64,20 @@ class Ui_Dialog(object):
 		self.Shot_nukeReadNode.setObjectName(_fromUtf8("Shot_nukeReadNode"))
 
 		self.verticalLayout.addWidget(self.Shot_nukeReadNode)
+		self.line_2 = QtGui.QFrame(self.groupBox)
+		self.line_2.setFrameShape(QtGui.QFrame.HLine)
+		self.line_2.setFrameShadow(QtGui.QFrame.Sunken)
+		self.line_2.setObjectName(_fromUtf8("line_2"))
+
+		self.verticalLayout.addWidget(self.line_2)
+		self.Shot_imageSequence_parentFolder = QtGui.QRadioButton(self.groupBox)
+		font = QtGui.QFont()
+		font.setBold(False)
+		font.setWeight(50)
+		self.Shot_imageSequence_parentFolder.setFont(font)
+		self.Shot_imageSequence_parentFolder.setObjectName(_fromUtf8("Shot_imageSequence_parentFolder"))
+
+		self.verticalLayout.addWidget(self.Shot_imageSequence_parentFolder)
 		self.Shot_imageSequence_firstFrame_fullres = QtGui.QRadioButton(self.groupBox)
 		font = QtGui.QFont()
 		font.setBold(False)
@@ -74,14 +94,6 @@ class Ui_Dialog(object):
 		self.Shot_imageSequence_firstFrame.setObjectName(_fromUtf8("Shot_imageSequence_firstFrame"))
 
 		self.verticalLayout.addWidget(self.Shot_imageSequence_firstFrame)
-		self.Shot_imageSequence_parentFolder = QtGui.QRadioButton(self.groupBox)
-		font = QtGui.QFont()
-		font.setBold(False)
-		font.setWeight(50)
-		self.Shot_imageSequence_parentFolder.setFont(font)
-		self.Shot_imageSequence_parentFolder.setObjectName(_fromUtf8("Shot_imageSequence_parentFolder"))
-
-		self.verticalLayout.addWidget(self.Shot_imageSequence_parentFolder)
 		self.verticalLayout_2.addWidget(self.groupBox)
 		self.buttonBox = QtGui.QDialogButtonBox(Dialog)
 		self.buttonBox.setOrientation(QtCore.Qt.Horizontal)
@@ -102,9 +114,9 @@ class Ui_Dialog(object):
 		self.Shot_thumbnail_320.setText(_translate("Dialog", "Medium Thumbnail", None))
 		self.Shot_thumbnail_720.setText(_translate("Dialog", "Large Thumbnail", None))
 		self.Shot_nukeReadNode.setText(_translate("Dialog", "ReadNode to Nuke", None))
+		self.Shot_imageSequence_parentFolder.setText(_translate("Dialog", "Current Version - Parent Folder", None))
 		self.Shot_imageSequence_firstFrame_fullres.setText(_translate("Dialog", "Current Version - First Frame (exr/dpx)", None))
 		self.Shot_imageSequence_firstFrame.setText(_translate("Dialog", "Current Version - First Frame (jpg/png)", None))
-		self.Shot_imageSequence_parentFolder.setText(_translate("Dialog", "Current Version - Parent Folder", None))
 
 
 if __name__ == "__main__":

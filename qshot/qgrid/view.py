@@ -240,6 +240,7 @@ class DragDropMixin(QtCore.QObject):
 		from qshot.gui.main_config import DRAGDROP_HACK_USJA_BUSJA as dragOptions
 		from qshot import Path
 		import qshot._compat.qgrid_dragdrop as qgrid_dragdrop
+		reload(qgrid_dragdrop)
 		DRAG_ACTION = None
 		indexAt = self._drag['indexAt']
 

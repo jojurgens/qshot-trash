@@ -165,80 +165,143 @@ if 1:
 			return
 
 
+READNODE = """
+Read {{
+ inputs 0
+ name {name}
+ file {file}
+ format "{format}"
+ first {first}
+ last {last}
+ origfirst {first}
+ origlast {last}
+ origset true
+ postage_stamp {postage}
+ ypos {i}
+}}
+"""
 
-def qgrid_drag_to_nuke(entity_type, sourcedata, mimeData):
+ELIAS_DEEP = """
+DeepRead {{
+ name {name}
+ inputs 0
+ file {file}
+ format "{format}"
+ first {first}
+ last {last}
+ origfirst {first}
+ origlast {last}
+ origset true
+ ypos {i}
+}}
+"""
+
+SM_QREAD = """
+qRead2 {
+ inputs 0
+ name qread_anim1_x1
+ label "\[value q_layer] t\[value q_take] x\[value q_exposure] v\[value q_version]"
+ note_font Verdana
+ selected true
+ xpos 2929
+ ypos -326
+ postage_stamp true
+ file G:/solan3/footage/q012.7/shots/q012.7_s077.5/plate/anim1_t1/v002/q012.7_s077.5_anim1_t1_X1_v002.%04d.exr
+ format "2103 1401 0 0 2103 1401 1 solan"
+ proxy G:/solan3/footage/q012.7/shots/q012.7_s077.5/plate/anim1_t1/v002/q012.7_s077.5_anim1_t1_X1_v002.%04d.jpeg
+ proxy_format 0
+ last 132
+ frame ""
+ auto_alpha true
+ q_custom ""
+ q_footage_loaded true
+}
+"""
+
+
+def qgrid_drag_to_nuke(entity_type, entities, mimeData):
 	i = 0
 	nuke_readNode_text = []
 	passes = []
-	if isinstance(sourcedata, list):
-		sourcedata = sourcedata[0] # TODO 2015-08-28: should be able to drag more than one
-	if entity_type=='Shot':
-		sourcedata = sourcedata['version_latest']
-		if not sourcedata:
-			return
-		if sourcedata['projectname'] == 'solan2':
-			passes = ['X1']
-		else:
-			passes = ['beauty']
-	else:
-		if sourcedata['projectname'] == 'solan2':
-			passes = ['X1']
-		else:
-			passes = sourcedata['_render_passes'] or ''
-			passes = passes.split(',')
-			if 'beauty' not in passes:
-				passes.append('beauty')
+	if not isinstance(entities, (list, tuple)):
+		entities = [entities]
 
-	for rpass in passes:
-		if sourcedata['step']=='animatic' and 'solan' in sourcedata['projectname']:
-			return
-		footage = sourcedata['path_fullres'].replace('-beauty', '-%s'%rpass).replace('\\','/')
-		layer = ''
-		if sourcedata['layer']:
-			layer = sourcedata['layer']+'_'
+	for entity in entities:
+		projectname = entity['projectname']
+		if entity_type=='Shot':
+			sourcedata = entity['version_latest']
+			if not sourcedata:
+				return
+			#else:
+			#	if sourcedata['_render_passes']:
+			#		passes = (sourcedata['_render_passes'] or '').split(',')
+			#	else:
+			#		passes = []
+		else:
+			sourcedata = entity
+			#if projectname == 'solan2':
+			#	passes = ['X1']
+			#else:
+			#	passes = sourcedata['_render_passes'] or ''
+			#	passes = passes.split(',')
 
-		# @project_config
-		if sourcedata['projectname']:
-			if sourcedata['step'] == 'shoot':
-				footage = sourcedata['path_proxy'].replace('.jpg','.cr2')
-			if sourcedata['step'] == 'comp':
-				format = "1998 1080 0 0 1998 1080 1 "
+		if sourcedata['_render_passes']:
+			passes = (sourcedata['_render_passes'] or '').split(',')
+		else:
+			passes = []
+
+
+		if passes and 'beauty' not in passes:
+			passes.insert(0,'beauty')
+		else:
+			passes = ['']
+
+		for rpass in passes:
+			if sourcedata['step']=='animatic' and 'solan' in projectname:
+				return
+			footage = sourcedata['path_fullres'].replace('-beauty', '-%s'%rpass).replace('\\','/')
+
+			# @project_config
+			readnode = READNODE
+			format = '1920 1080 0 0 1920 1080 1 HD_1080'
+
+			if projectname:
+				if sourcedata['step'] == 'shoot':
+					footage = sourcedata['path_proxy'].replace('.jpg','.cr2')
+				if projectname=='elias':
+					format = "1440 778 0 0 1440 778 1 "
+					if rpass=='beauty':
+						readnode = ELIAS_DEEP
+					else:
+						readnode = READNODE
+				elif projectname=='knerten4':
+					format = '1998 1080 0 0 1998 1080 1 KNERTEN4'
+
+			if rpass:
+				rpass += '_'
+
+			postage = 'true' if 'crypto' not in rpass else 'false'
+			layer = sourcedata['layer']+'_' if sourcedata['layer'] else ''
+
+			entry = readnode.format(file = footage,
+			                        name = '{layer}{rpass}read'.format(**locals()),
+			                        first = sourcedata['source_in'],
+			                        last = sourcedata['source_out'],
+			                        format = format,
+			                        postage = postage,
+			                        i = i)
+			#entry = entry.replace('[[', '{')
+			#entry = entry.replace(']]', '}')
+			entry = entry.replace('\n','').replace('\t','')
+			while '  ' in entry:
+				entry = entry.replace('  ', ' ')
+			if postage=='true':
+				i += 70
 			else:
-				format = "2103 1401 0 0 2103 1401 1 "
-		else:
-			format = "1440 811 0 0 1440 811 1 "
-
-
-		#   format "1440 811 0 0 1440 811 1 "
-		entry = '''Read [[
-	                     inputs 0
-	                     file {file}
-	                     first {first}
-	                     last {last}
-	                     format "{format}"
-	                     origfirst {first}
-	                     origlast {last}
-	                     name Read_{code}
-	                     origset true
-	                     selected true
-	                     xpos {i}
-	                     ypos 50
-	            ]]'''.format(
-	                 file = footage,
-	                 first = sourcedata['source_in'],
-	                 last = sourcedata['source_out'],
-		             format = format,
-	                 #code = 'Read_%s%s-%s' % (sourcedata['name'], layer, rpass),
-	                 code = sourcedata['code'],
-	                 i = i)
-		entry = entry.replace('[[', '{')
-		entry = entry.replace(']]', '}')
-		entry = entry.replace('\n','').replace('\t','')
-		while '  ' in entry:
-			entry = entry.replace('  ', ' ')
-		i += 150
-		nuke_readNode_text.append(entry)
-		print entry
+				i += 40
+			print entry
+			nuke_readNode_text.append(entry)
+			print entry
 
 	mimeData.setText('\n'.join(nuke_readNode_text))
 

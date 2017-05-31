@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>248</width>
-    <height>235</height>
+    <height>253</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -66,9 +66,16 @@
        </widget>
       </item>
       <item>
+       <widget class="Line" name="line">
+        <property name="orientation">
+         <enum>Qt::Horizontal</enum>
+        </property>
+       </widget>
+      </item>
+      <item>
        <widget class="QRadioButton" name="Shot_nukeReadNode">
         <property name="enabled">
-         <bool>false</bool>
+         <bool>true</bool>
         </property>
         <property name="font">
          <font>
@@ -78,6 +85,26 @@
         </property>
         <property name="text">
          <string>ReadNode to Nuke</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="Line" name="line_2">
+        <property name="orientation">
+         <enum>Qt::Horizontal</enum>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QRadioButton" name="Shot_imageSequence_parentFolder">
+        <property name="font">
+         <font>
+          <weight>50</weight>
+          <bold>false</bold>
+         </font>
+        </property>
+        <property name="text">
+         <string>Current Version - Parent Folder</string>
         </property>
        </widget>
       </item>
@@ -104,19 +131,6 @@
         </property>
         <property name="text">
          <string>Current Version - First Frame (jpg/png)</string>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QRadioButton" name="Shot_imageSequence_parentFolder">
-        <property name="font">
-         <font>
-          <weight>50</weight>
-          <bold>false</bold>
-         </font>
-        </property>
-        <property name="text">
-         <string>Current Version - Parent Folder</string>
         </property>
        </widget>
       </item>
