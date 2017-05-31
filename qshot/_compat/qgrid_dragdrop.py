@@ -177,6 +177,7 @@ Read {{
  origlast {last}
  origset true
  postage_stamp {postage}
+ localizationPolicy on
  ypos {i}
 }}
 """
@@ -192,6 +193,7 @@ DeepRead {{
  origfirst {first}
  origlast {last}
  origset true
+ localizationPolicy on
  ypos {i}
 }}
 """
@@ -287,13 +289,15 @@ def qgrid_drag_to_nuke(entity_type, entities, mimeData):
 				rpass += '_'
 
 			postage = 'true' if 'crypto' not in rpass else 'false'
-			layer = sourcedata['layer']+'_' if sourcedata['layer'] else ''
+			layer = sourcedata['layer'] or ''
 
 			if projectname=='knerten4':
 				#name = Path(footage).stem.split('_%')[0]+'_read'
 				name = entity.get('shotname',entity.get('code'))
 			else:
-				name = '{layer}{rpass}read'.format(**locals())
+				name = '{layer}{rpass}'.format(**locals())
+				if not name:
+					name = Path(footage).stem.split('_%')[0]
 				#if entity_type=='Shot':
 				#	name = entity['code'] +
 
