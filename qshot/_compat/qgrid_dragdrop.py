@@ -244,17 +244,20 @@ def qgrid_drag_to_nuke(entity_type, entities, mimeData):
 			#else:
 			#	passes = sourcedata['_render_passes'] or ''
 			#	passes = passes.split(',')
-
+		if '_render_passes' not in sourcedata:
+			return
 		if sourcedata['_render_passes']:
 			passes = (sourcedata['_render_passes'] or '').split(',')
 		else:
 			passes = []
 
-
-		if passes and 'beauty' not in passes:
-			passes.insert(0,'beauty')
-		else:
-			passes = ['']
+		if projectname=='knerten4' and not passes:
+			passes.append('')
+		elif projectname not in ('knerten4','solan3'):
+			if passes and 'beauty' not in passes:
+				passes.insert(0,'beauty')
+			else:
+				passes = ['']
 
 		for rpass in passes:
 			if sourcedata['step']=='animatic' and 'solan' in projectname:
@@ -266,7 +269,7 @@ def qgrid_drag_to_nuke(entity_type, entities, mimeData):
 			format = '1920 1080 0 0 1920 1080 1 HD_1080'
 
 			if projectname:
-				if sourcedata['step'] == 'shoot':
+				if sourcedata['step'] == 'shoot' and projectname=='solan3':
 					footage = sourcedata['path_proxy'].replace('.jpg','.cr2')
 				if projectname=='elias':
 					format = "1440 778 0 0 1440 778 1 "
@@ -283,8 +286,17 @@ def qgrid_drag_to_nuke(entity_type, entities, mimeData):
 			postage = 'true' if 'crypto' not in rpass else 'false'
 			layer = sourcedata['layer']+'_' if sourcedata['layer'] else ''
 
+			if projectname=='knerten4':
+				#name = Path(footage).stem.split('_%')[0]+'_read'
+				name = entity.get('shotname',entity.get('code'))
+			else:
+				name = '{layer}{rpass}read'.format(**locals())
+				#if entity_type=='Shot':
+				#	name = entity['code'] +
+
+
 			entry = readnode.format(file = footage,
-			                        name = '{layer}{rpass}read'.format(**locals()),
+			                        name = name,
 			                        first = sourcedata['source_in'],
 			                        last = sourcedata['source_out'],
 			                        format = format,
