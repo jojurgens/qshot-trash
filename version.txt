@@ -1,5 +1,5 @@
 2.6.8
-2.6.8j
+2.6.8k
 doc:2.6
 released:2016-05-04
 
@@ -8,7 +8,13 @@ released:2016-05-04
 
 2.6.8
 =============
-* Updates a-h:
+* Updates a-j:
+  - Elias drag drop readNodes to Nuke - Solan/Knerten fixes
+  - Added Reel column to Elias
+  - removed cloud statuses from render task
+  - Added Qube cloud statuses to Render task
+  - Scan folder> Stupid hack on extract_render_passes()
+  - Render page load - exclude deleted jobns
   - Make shot task default layout, block, anim, cache_anim, light, render, comp
   - Render page: Open folder, play in Rv commands
   - Shots folders menu - open ass
