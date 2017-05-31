@@ -256,8 +256,9 @@ def qgrid_drag_to_nuke(entity_type, entities, mimeData):
 		elif projectname not in ('knerten4','solan3'):
 			if passes and 'beauty' not in passes:
 				passes.insert(0,'beauty')
-			else:
-				passes = ['']
+
+		if not passes:
+			passes.append(sourcedata['step'])
 
 		for rpass in passes:
 			if sourcedata['step']=='animatic' and 'solan' in projectname:
@@ -271,6 +272,8 @@ def qgrid_drag_to_nuke(entity_type, entities, mimeData):
 			if projectname:
 				if sourcedata['step'] == 'shoot' and projectname=='solan3':
 					footage = sourcedata['path_proxy'].replace('.jpg','.cr2')
+				if projectname=='solan3' and rpass.lower() in ('x2','x3','x4','x5','x6','x7','x8'):
+					footage = footage.replace('X1',rpass)
 				if projectname=='elias':
 					format = "1440 778 0 0 1440 778 1 "
 					if rpass=='beauty':
@@ -394,6 +397,9 @@ def qgrid_dragFile(entity_type, what, entities, mimeData):
 
 
 from qshot.gui.main_config import DRAGDROP_HACK_USJA_BUSJA as dragOptions
+dragOptions.update({'Shot':    'nukeReadNode',
+                    'Version': 'nukeReadNode'})
+
 class DragDropDialog(QtGui.QDialog):
 	def __init__(self, parent):
 		super(DragDropDialog, self).__init__(parent)
