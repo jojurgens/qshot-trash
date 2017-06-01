@@ -64,6 +64,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	                    icon = qicons2.shotgun.Version,
 				        actionName = 'version_duplicate')
 
+		self.makeAction("Submit Knerten Denoise",
+	                    lambda *x: self.submitDenoise())
 ##		self.makeAction('Rvio: Exr to jpg',
 ##		                lambda *x: self.rvio_command('exr_to_jpg'),
 ##		                icon = qicons2.apps.rv)
@@ -126,6 +128,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.dupeDialog = DuplicateVersionDialog(self)
 		self.dupeDialog.show()
 
+	def submitDenoise(self, five_k=False, force=False):
+		import qshot.apps.sm_raw_to_exr.denoise as denoise
+		reload(denoise)
+		versions = [slected.sourcedata for slected in self.selected]
+		for vrs in versions:
+			denoise.submit_knerten_denoise(vrs)
 
 ##	def move(self, *x):
 ##		reply = QtGui.QMessageBox.critical(self, 'Death Murder Kill',

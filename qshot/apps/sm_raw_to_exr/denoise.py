@@ -124,6 +124,7 @@ def submit_knerten_denoise(version):
 	framerange = [version.source_in, version.source_out]
 
 	nuke_exe = "S:/pipeline/programfiles/applications/Nuke9Current/Nuke9.0.exe"
+	nuke_exe = r'S:\pipeline\programfiles\applications\Nuke10Current\Nuke10.0.exe'
 	nukefile = 'N:/knerten4/footage/templates/knerten4_denoise_template_v003_sel.nk'
 	output = Path(version.pathXX()).parent+'_denoise' + '/' + Path(version.pathXX()).name
 	#output = paths['plate_dir'] / paths['plate_name'][:-3]
@@ -140,9 +141,9 @@ def submit_knerten_denoise(version):
 	cmd = str((r'"%(nuke_exe)s" -t -x '
            '-- "%(nukefile)s"  '
            'QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP') % locals())
-	jobname = str('knerten4: denoise %s %s (nuke, %s)' % (version['shotname'],version['code'], USERNAME))
+	jobname = str('knerten4: denoise %s %s (nuke, %s)' % (version['shotname'],version['code'], 'bobby.bang'))
 
-	chunks = 5
+	chunks = 10
 	if len(framerange)==1:
 		framerange_str = str(framerange[0])
 	else:
@@ -155,9 +156,9 @@ def submit_knerten_denoise(version):
             'name':           jobname,
             'agenda':         qb.genchunks(chunks, framerange_str),
             'prototype':      'cmdrange',
-            'priority':       20,
-            'groups':         'nuke',
-            #'hosts':         'stasjon70',
+            'priority':       10,
+            #'groups':         'nuke',
+            'hosts':            ','.join(['stasjon%i'%i for i in (82,83,60,57,77,72,61,58,73,69,76)]),
             'hostorder':        '+host.comprank',
             'reservations':   'license_host.nuke_r=1,host.processors=1+',
             #'notes':    'Submitted from %s\nQshot version %s' % (__file__, qshot.__detailed_version__),
@@ -177,7 +178,7 @@ def submit_knerten_denoise(version):
                 },
             'env': {
                 #'NAP_TIME': '600', Make job run long enough for it to be killed by Qube
-                'NUKE_EXECUTE_ON_STARTUP': 'solan2_denoise',
+                'NUKE_EXECUTE_ON_STARTUP': 'knerten4_denoise',
                 'NUKE_INPUT':         str(version.pathXX()),
                 'NUKE_STARTFRAME':    str(framerange[0]),
                 'NUKE_ENDFRAME':      str(framerange[-1]),
