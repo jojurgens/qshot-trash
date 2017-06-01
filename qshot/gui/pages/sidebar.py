@@ -242,7 +242,7 @@ class SideBar(stateful.StatefulScrollArea):
 		for box in self.boxes.values():
 			if hasattr(box, 'applyBoxSettings'):
 				box.applyBoxSettings()
-			else:
+			elif 'task_sidebar_box' not in str(box):
 				print 'No applyBoxSettings method'
 		self.refreshClearButtons()
 
@@ -280,6 +280,7 @@ class SideBar(stateful.StatefulScrollArea):
 		qsettings.setValue('widgets///'+self._WIDGETNAMEX, save)
 
 
+
 	def sidebarSettings(self): # used by task
 		self._debug('')
 		qsettings = QtCore.QSettings(*qshot.__id__)
@@ -307,7 +308,7 @@ class SideBar(stateful.StatefulScrollArea):
 class Box(QtGui.QFrame):
 	signal_box_changed_2015 = QtCore.pyqtSignal()
 
-	#_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.Box(default)')
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.Box(default)')
 
 
 	def __init__(self, parent, entity_type='', projectname='', what='',

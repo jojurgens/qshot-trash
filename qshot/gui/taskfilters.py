@@ -90,7 +90,7 @@ class TaskFilters(QtGui.QWidget):
 				continue # dbconfig
 			if self.projectname=='knerten4' and step in ('animatic','shoot'):
 				continue # dbconfig
-				
+
 			row = TaskFilterRow(self, 'Shot', step, self.projectname,
 		                        users = [],
 		                        useBoringCombo = self.useBoringCombo)

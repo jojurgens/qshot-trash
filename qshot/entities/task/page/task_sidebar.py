@@ -81,7 +81,7 @@ class SideBar(sidebar.SideBar):
 					#print '#x', k, saved_gui_values[k]
 					box.select_rows(saved_gui_values[k], shitfuckbangbanana=k)
 					if saved_gui_values[k]:
-						self._showAccordionClearButton(k, True)
+					self._showAccordionClearButton(k, True)
 
 					self._debug("finished load on box '%s'" % k)
 		else:
@@ -201,10 +201,10 @@ class SideBar(sidebar.SideBar):
 	def _addClearFilterButton(self):
 		self._debug2('')
 		self.clearFiltersButton = qtw.PushButton(self, 'Clear Filters',
-		                                         objectName = self._NAME+'/clearFiltersButton',
-		                                         styleSheet = colorconf.BUTTON_CSS['blue'],
-		                                         clicked=lambda *x:self.clearSidebarFilters(),
-		                                         visible=False)
+				                                 objectName = self._NAME+'/clearFiltersButton',
+				                                 styleSheet = colorconf.BUTTON_CSS['blue'],
+				                                 clicked=lambda *x:self.clearSidebarFilters(),
+				                                 visible=False)
 
 		cleaButtonLayout = QtGui.QVBoxLayout()
 		cleaButtonLayout.setContentsMargins(20,10,40,20)
@@ -218,10 +218,10 @@ class SideBar(sidebar.SideBar):
 		saved_settings = self.config_page['config_global']['pages']['Task'].get('filters',{})
 		saved_settings = saved_settings or {}
 		self.show_what = taskbox.ShowWhatBoxes(self, self.accordions,
-		                                       self.boxes,
-		                                       self.FILTERS_CHANGED,
-		                                       self._setBoxHeightsFromContent,
-		                                       saved_settings)
+				                               self.boxes,
+				                               self.FILTERS_CHANGED,
+				                               self._setBoxHeightsFromContent,
+				                               saved_settings)
 		self.mainLayout.insertWidget(0, self.show_what)
 
 
@@ -244,39 +244,51 @@ class SideBar(sidebar.SideBar):
 			guiValues = sb_load.getGuiValues(self, caller='reloadBox')
 			self._loadFilterBoxes(guiValues, caller='reloadBox')
 		self._reloadButton = qtw.PushButton(self, 'Reload',
-	                                        clicked=reloadBox,
-	                                        parentLayout=lay1)
+				                            clicked=reloadBox,
+				                            parentLayout=lay1)
 
 		import qshot.lib.debug as libdebug
 		libdebug.build_reload_button(self, lay1)
 		libdebug.build_wing_button(self, lay1)
-
 
 		def printTiming():
 			import qshot._timing
 			qshot._timing.printTiming2016(None)
 
 		timingButton = qtw.PushButton(self, '',
-		                              clicked = printTiming,
-		                              icon = qicons.qshot.shot_retime.QIcon,
-		                              tip = 'Timing',
-		                              fixedSize = (20,20),
-		                              parentLayout = lay1)
+				                      clicked = printTiming,
+				                      icon = qicons.qshot.shot_retime.QIcon,
+				                      tip = 'Timing',
+				                      fixedSize = (20,20),
+				                      parentLayout = lay1)
 
 		lay2.setContentsMargins(20,1,40,20) # ltrb
-		self.mainLayout.addLayout(lay1)
-		self.mainLayout.addLayout(lay2)
-		for i in range(1,6):
-			qtw.PushButton(self, str(i), parentLayout=lay2, fixedSize=(25,25))
-		qtw.PushButton(self, '', parentLayout=lay2, fixedSize=(25,30),
-		               icon=qicons.icons.bookmark.QIcon)
+		self.mainLayout.insertLayout(1, lay1)
+		self.mainLayout.insertLayout(2, lay2)
+		qtw.PushButton(self, 's',
+				       parentLayout=lay2,
+				       #fixedSize=(25,25),
+		               tip = 'saveSidebarSettings_2019',
+				       clicked=self.saveSidebarSettings_2019)
+		qtw.PushButton(self, 'r',
+				       parentLayout=lay2,
+				       #fixedSize=(25,25),
+		               tip = 'restoreSidebarSettings_2019',
+				       clicked=self.restoreSidebarSettings_2019)
+
+		#for i in range(1,6):
+		#	qtw.PushButton(self, str(i), parentLayout=lay2, fixedSize=(25,25),
+		#	               clicked=self.restoreSidebarSettings_2019)
+		#qtw.PushButton(self, '', parentLayout=lay2, fixedSize=(25,30),
+		#               icon=qicons.icons.bookmark.QIcon)
 
 
 	# ==========================================================================
 	def __filters(self): pass
 	# ==========================================================================
 
-	def FILTERS_CHANGED(self, caller='', resize_boxes_after_load=False):#, changed_what):
+	def FILTERS_CHANGED(self, caller='', resize_boxes_after_load=False,
+		                forceSavedValues=None):#, changed_what):
 		self._debug('caller:'+caller)
 
 		# set self.loading to True, to avoid multiple loads. Use a timer to
@@ -284,9 +296,7 @@ class SideBar(sidebar.SideBar):
 		if self.loading:
 			return
 		self.loading = True
-		def self_loading_false():
-			self.loading = False
-		QtCore.QTimer.singleShot(1000, self_loading_false)
+		QtCore.QTimer.singleShot(2000, lambda: setattr(self, 'loading', False))
 
 		filters = self.getSidebarFilters(caller='taskSideBar.filtersChanged') #'TaskSideBar.FILTERS_CHANGED')
 
@@ -319,7 +329,7 @@ class SideBar(sidebar.SideBar):
 			return filters
 
 		self._info('%s-SideBar.get_filters() - called from: %s' \
-		             % (self.config_page['page_type'], caller))
+				   % (self.config_page['page_type'], caller))
 
 		guiValues = sb_load.getGuiValues(self, 'getSidebarFilters')
 		return sb_load.getSidebarFilters(guiValues, caller)
@@ -374,7 +384,7 @@ class SideBar(sidebar.SideBar):
 			if isinstance(self.boxes[k], taskbox.TaskFilterBox)\
 			   and not self.accordions[k].isCollapsed()\
 			   and caller != k:
-				self.boxes[k].loadTaskBox(guiValues)
+					self.boxes[k].loadTaskBox(guiValues)
 		print 'SideBar_loadFilterBoxes() -  %s sec:' % round(time.time()-tm, 3)
 
 
@@ -400,7 +410,7 @@ class SideBar(sidebar.SideBar):
 
 	def _STUPID_method__move_this(self):
 		self.SEARCH_FIELD_UGLY_HACK.textChanged.connect(
-		    lambda text: self._searchTextChanged(text))
+			lambda text: self._searchTextChanged(text))
 
 
 	def _getSavedGuiSettings(self):
@@ -419,25 +429,6 @@ class SideBar(sidebar.SideBar):
 			self.clearFiltersButton.show()
 			return
 		self.clearFiltersButton.setVisible(not self.hasDefaultFilters())
-##		filters = filters or self.getSidebarFilters('_setClearButtonVisibility')
-##		user_limit = False
-##		if filters['users'] and not filters['my_tasks']:
-##			user_limit = True
-##		if filters['default_projects']\
-##		   and not user_limit\
-##		   and not filters['asset_steps']\
-##		   and not filters['dates']\
-##		   and not filters['status']\
-##		   and not filters['status']\
-##		   and not filters['text_search']\
-##		   and not filters['step_asset']:
-##			if self.hasFilters():
-##				raise RuntimeError('hasFilters')
-##			self.clearFiltersButton.hide()
-##		else:
-##			if not self.hasFilters():
-##				raise RuntimeError('hasFilters')
-##			self.clearFiltersButton.show()
 
 
 	def _showAccordionClearButton(self, accordion, state):
@@ -480,10 +471,10 @@ def _demo(sidebar_class=SideBar, **kwargs):
 			self.setCentralWidget(widget)
 			self.sidebar = sidebar_class(self,
 						                 appSb2019 = app,
-			                        config_page={'projectname':
-			                                     'test', 'name':'sidebarDemo',
-			                                     'config_global': settings,
-			                                     'page_type':'sidebarDemo'})
+						                 config_page={'projectname':
+						                              'test', 'name':'sidebarDemo',
+						                              'config_global': settings,
+						                              'page_type':'sidebarDemo',})
 			widget.setLayout(self.sidebar.mainLayout)
 			self.sidebar.mainLayout.insertWidget(0, QtGui.QLabel(''))
 
@@ -508,19 +499,8 @@ def _demo(sidebar_class=SideBar, **kwargs):
 
 		def set_bookmark(self, x):
 			bookmarks = {
-			    1: {u'asset_only': False,
-			        u'dates': {},
-			        u'default_projects': False,
-			        u'my_tasks': False,
-			        u'project': [u'rulletrappen'],
-			        u'shot_only': True,
-			        u'status': [u'rev'],
-			        u'step_asset': [],
-			        u'step_shot': [],
-			        u'text_search': u'',
-			        u'users': [u'Lucas'],
-			        u'work_only': True},
-			    }
+				1: {},
+			}
 			self.sidebar.set_saved_filters(bookmarks[1])
 
 	Demo.launch(None, dark=True)

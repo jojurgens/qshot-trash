@@ -3,6 +3,7 @@
 import datetime as dt
 
 import qshot
+qshot.NO_SPLASHSCREEN = True
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
@@ -53,7 +54,7 @@ class TaskSidebarDelegate(delegates_base.BaseDelegate):
 		x = rect.x() + rect.width() - 27
 
 		painter.drawText(x, rect.y()+2, 25, 20,
-		                 Qt.AlignRight|Qt.AlignTop, str(rowDataX['count']))
+				         Qt.AlignRight|Qt.AlignTop, str(rowDataX['count']))
 
 
 class TaskFilterBox(QtGui.QFrame):
@@ -62,36 +63,37 @@ class TaskFilterBox(QtGui.QFrame):
 	signal_boxfilters2_changed = QtCore.Signal(str)
 	signal_box_is_dirty = QtCore.Signal(bool)
 	signal_reloadBox = QtCore.Signal()
+	signal_reloadRestore = QtCore.Signal(object)
 
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.taskbox.TaskFilterBox')
 
 	_SHOW_DEBUG_WIDGETS = True
 	_colorOverrides2019 = {'rowLight': (50,50,50),
-	                       'rowDark':  (45,45,45),}
+		                   'rowDark':  (45,45,45),}
 
 	_columns = [{
-		        'code': 'id',
-		        'name': 'id',
-		        'datatype': 'int',
-		        'hidden': True
-		    },{
-		        'code': 'icon',
-		        'datatype': 'icon',
-		        'width': 20,
-	            'colorOverrides2019': _colorOverrides2019,
+		'code': 'id',
+		'name': 'id',
+		'datatype': 'int',
+		'hidden': True
+		},{
+		    'code': 'icon',
+		    'datatype': 'icon',
+		    'width': 20,
+		    'colorOverrides2019': _colorOverrides2019,
 		    },{
 		        'code': 'code',
 		        'hidden': True
-		    },{
-		        'code': 'name',
-		        'width': 120,
-	            'colorOverrides2019': _colorOverrides2019,
-		        'cellDelegateClass': TaskSidebarDelegate,
-		    },{
-		        'code': 'weight',
-		        'datatype': 'int',
-		        'hidden': True
-		    }]
+		        },{
+		            'code': 'name',
+		            'width': 120,
+		            'colorOverrides2019': _colorOverrides2019,
+		            'cellDelegateClass': TaskSidebarDelegate,
+		            },{
+		                'code': 'weight',
+		                'datatype': 'int',
+		                'hidden': True
+		            }]
 
 
 	def __init__(self, parent, what, lazy=False, height=None,
@@ -134,12 +136,12 @@ class TaskFilterBox(QtGui.QFrame):
 		self.mainLayout.setContentsMargins(5,10,5,10) # ltrb
 
 		self.grid = Controller(self,
-		                       name = 'asdfasf',
-		                       app_id_REFACTOR_2015 = ['asdas', 'asd'],
-		                       columnConfig = self._columns,
-		                       showGridLines = False,
-		                       prettyBlue = True,
-		                       alternatingRowColors = True)
+				               name = 'asdfasf',
+				               app_id_REFACTOR_2015 = ['asdas', 'asd'],
+				               columnConfig = self._columns,
+				               showGridLines = False,
+				               prettyBlue = True,
+				               alternatingRowColors = True)
 		self.boxGridController = self.grid # use silly name while refactoring
 		self.grid.VIEW.header().hide()
 		self.grid.VIEW.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
@@ -150,11 +152,11 @@ class TaskFilterBox(QtGui.QFrame):
 			self.grid.signal_afterSelectionChanged_DATA.connect(self.set_box_dirty)
 		elif CONFIG.EMIT_INDEXES:
 			self.grid.signal_afterSelectionChanged_INDEXES.connect(
-			    lambda *x: self.signal_boxfilters2_changed.emit(self.what))
+				lambda *x: self.signal_boxfilters2_changed.emit(self.what))
 			self.grid.signal_afterSelectionChanged_INDEXES.connect(self.set_box_dirty)
 		elif CONFIG.EMIT_VIEW:
 			self.grid.signal_afterSelectionChanged_VIEW.connect(
-			    lambda *x: self.signal_boxfilters2_changed.emit(self.what))
+				lambda *x: self.signal_boxfilters2_changed.emit(self.what))
 			self.grid.signal_afterSelectionChanged_VIEW.connect(self.set_box_dirty)
 
 		self.mainLayout.addWidget(self.grid.VIEW)
@@ -167,17 +169,24 @@ class TaskFilterBox(QtGui.QFrame):
 
 
 	def _buildDebugWidget(self):
+		x = self._debugButtons = {}
+
 		lay = QtGui.QHBoxLayout()
 		lay.setContentsMargins(1,1,1,1) # ltrb
 		self.mainLayout.addLayout(lay)
-		debug_printing = QtGui.QCheckBox('Debug printing')
-		debug_printing.clicked[bool].connect(
-	        lambda state: setattr(self,'_debug_printing',state))
-		lay.addWidget(debug_printing)
 
-		self._reloadButton = qtw.PushButton(self, 'Reload',
-	                                        clicked=lambda x: self.signal_reloadBox.emit(),
-	                                        parentLayout=lay)
+		x['debugPrinting'] = QtGui.QCheckBox('Debug')
+		x['debugPrinting'].clicked[bool].connect(
+			lambda state: setattr(self,'_debug_printing',state))
+		lay.addWidget(x['debugPrinting'])
+
+		for name, icon, callback in (
+			['Reload Grid', qicons.actions.refresh.QIcon,  lambda x: self.signal_reloadBox.emit()],
+			['Save Settings', qicons.actions.save_grey.QIcon, lambda x: self.saveBoxSettings2019('debugButton')],
+			['Restore Settings', qicons.actions.undo_grey_16.QIcon, lambda x: self.restoreBoxSettings2019('debugButton')]):
+			x[name] = qtw.PushButton(self, '', tip = name, icon = icon,
+						             clicked=callback,
+						             parentLayout=lay)
 
 	def loadTaskBox(self, taskSidebarGuiValues, blockSignals=False):
 		"""
@@ -187,18 +196,18 @@ class TaskFilterBox(QtGui.QFrame):
 		current_selection = self.getBoxSelected()
 		self.gui_values = taskSidebarGuiValues.copy()
 
-##		if len(current_selection)>2:
-##			self.getBoxSelected_text()
+		##if len(current_selection)>2:
+		##	self.getBoxSelected_text()
 
 		self.querybuilder = BuildBoxQuery(self.what,
-		                                  parent_sidebar = self.parent(),
-		                                  parent_box = self,
-		                                  _debug_printing = self._debug_printing)
+				                          parent_sidebar = self.parent(),
+				                          parent_box = self,
+				                          _debug_printing = self._debug_printing)
 		self.records = self.querybuilder.FIND(taskSidebarGuiValues)
 
 		records_by_id = dict((x['id'], x) for x in self.records)
 		self.previous_selection_by_id = dict((x.sourcedata['id'], x.sourcedata) \
-		                                     for x in current_selection)
+				                             for x in current_selection)
 
 		for x in self.previous_selection_by_id:
 			if x not in records_by_id:
@@ -210,9 +219,9 @@ class TaskFilterBox(QtGui.QFrame):
 
 		self._loadGrid(blockSignals)
 
-##		q = self.querybuilder.query_new
-##		if CONFIG.debug['show_request_as_tooltip']:
-##			self.setToolTip(u'%s\n%s' % (q.time,q.print_(print_=False)))
+		##q = self.querybuilder.query_new
+		##if CONFIG.debug['show_request_as_tooltip']:
+		##	self.setToolTip(u'%s\n%s' % (q.time,q.print_(print_=False)))
 
 
 	def _loadGrid(self, blockSignals=False):
@@ -334,8 +343,8 @@ class TaskFilterBox(QtGui.QFrame):
 		self.setMaximumHeight(grid_height + box_chrome + extra_height)
 		self.show()
 		self.setToolTip('TaskFilterBox (%i*%i)+%i = %i; grid_height=%s' \
-			            % (row_height, len(self.records), box_chrome,
-			               grid_height+box_chrome, grid_height ))
+				        % (row_height, len(self.records), box_chrome,
+				           grid_height+box_chrome, grid_height ))
 
 
 # ******************************************************************************
@@ -363,9 +372,9 @@ class ShowWhatBoxes(QtGui.QFrame):
 
 		self.buttonGroup = QtGui.QButtonGroup(self)
 		for (code, label, width) in [('show_all',   'All', 30),
-		                             ('show_asset', 'Assets', 190),
-		                             ('show_shot',  'Shots', 60),
-		                             ('show_other', 'Other', 50)]:
+				                     ('show_asset', 'Assets', 190),
+				                     ('show_shot',  'Shots', 60),
+				                     ('show_other', 'Other', 50)]:
 			rb = QtGui.QRadioButton(label)
 			rb.setMinimumWidth(width)
 			rb.setMaximumWidth(width)
@@ -431,7 +440,7 @@ class ShowWhatBoxes(QtGui.QFrame):
 			self.accordions[BOXNAMES.users].setToolTip('')
 		if not blockSignals:
 			self.FILTERS_CHANGED('show_my_tasks',
-			                     resize_boxes_after_load=True)
+						         resize_boxes_after_load=True)
 
 
 	def set_highlights(self, *x):
@@ -441,12 +450,12 @@ class ShowWhatBoxes(QtGui.QFrame):
 
 		p = self.show_asset.palette()
 		p.setColor(QtGui.QPalette.Active, QtGui.QPalette.WindowText,
-	               [default_color, highlight_color][self.show_asset.isChecked()])
+				   [default_color, highlight_color][self.show_asset.isChecked()])
 		self.show_asset.setPalette(p)
 
 		p = self.show_shot.palette()
 		p.setColor(QtGui.QPalette.Active, QtGui.QPalette.WindowText,
-	               [default_color, highlight_color][self.show_shot.isChecked()])
+				   [default_color, highlight_color][self.show_shot.isChecked()])
 		self.show_shot.setPalette(p)
 
 		self.show_my_tasks.setStyleSheet(['','color:rgb(103,170,255)'][self.show_my_tasks.isChecked()])
@@ -713,13 +722,13 @@ class BuildBoxQuery(object):
 			status = config_tasks.STATUSES[record['status']]
 
 			entries.append({
-		        'id': status.code, # silly, this was probably used by some sort hack. SHou ld just be same as weight
-		        'code': status.code,
-		        'name': status.name,
-		        'icon': status.icon,
-		        'weight': status.weight,
-		        'count': int(record['count'])
-		    })
+				'id': status.code, # silly, this was probably used by some sort hack. SHou ld just be same as weight
+				'code': status.code,
+				'name': status.name,
+				'icon': status.icon,
+				'weight': status.weight,
+				'count': int(record['count'])
+			})
 		return nada, entries
 
 
@@ -735,11 +744,11 @@ class BuildBoxQuery(object):
 
 			if not step:
 				entries.append({
-				    'id': 0,
-				    'code': step_code, # cheap sort hack
-				    'name': step_code,
-				    'weight': 0,
-				    'count': int(record['count'])
+					'id': 0,
+					'code': step_code, # cheap sort hack
+					'name': step_code,
+					'weight': 0,
+					'count': int(record['count'])
 				})
 			else:
 				entries.append({
@@ -761,13 +770,13 @@ class BuildBoxQuery(object):
 			nada += record['count']
 		else:
 			entries.append({
-		        'id': ent,
-		        'code': ent,
-		        'name': ent,
-		        'icon': qicons.qshot.User,
-		        'weight': i,
-		        'count': int(record['count'])
-		    })
+				'id': ent,
+				'code': ent,
+				'name': ent,
+				'icon': qicons.qshot.User,
+				'weight': i,
+				'count': int(record['count'])
+			})
 		return nada, entries
 
 
@@ -779,13 +788,13 @@ class BuildBoxQuery(object):
 		prj = PROJECTCACHE.get(record['projectname'])
 		if prj:
 			entries.append({
-		        'id': prj['id'],
-		        'code': prj['code'],
-		        'name': prj['name'],
-		        'icon': qicons.getProjectIcon('project_type', prj['project_type']),
-		        'weight': i,
-		        'count': int(record['count'])
-		    })
+				'id': prj['id'],
+				'code': prj['code'],
+				'name': prj['name'],
+				'icon': qicons.getProjectIcon('project_type', prj['project_type']),
+				'weight': i,
+				'count': int(record['count'])
+			})
 		return nada, entries
 
 
@@ -793,13 +802,13 @@ class BuildBoxQuery(object):
 		"""Return grid data entry, with weight (for sorting) and icon"""
 		#self._debug3('')
 		entries.append({
-	        'id': 'none',
-	        'code': 'none',
-	        'name': '(none)',
-	        'icon': None,
-	        'weight': -1,
-	        'count': count
-	    })
+			'id': 'none',
+			'code': 'none',
+			'name': '(none)',
+			'icon': None,
+			'weight': -1,
+			'count': count
+		})
 
 
 if __name__=='__main__':

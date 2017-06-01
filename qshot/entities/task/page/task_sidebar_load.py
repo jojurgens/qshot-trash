@@ -22,24 +22,24 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
 	Currently, filters may look like this...
 	{'asset_only': False,
 	 'steps_asset': [],
-	'conditions': {'conditions': [['projectname', 'is', [u'big_buck_bunny']],
-								  ['status', 'is_not', ['omt', 'hld', 'fin', 'cmpt', '-1', 'none', '$NULL']],
-								  ['link_type', 'is_not', ['Sequence']],
-								  ['usernames', 'is', [u'Jo']],
-								  ['step', 'is_not',  ['breakdown', 'editorial', 'shoot', 'xsheet']]],
-				   'operator': 'and'},
-	'dates': {},
-	'default_projects': False,
-	'my_tasks': True,
-	'other_only': False,
-	'project': [u'big_buck_bunny'],
-	'shot_only': False,
+	 'conditions': {'conditions': [['projectname', 'is', [u'big_buck_bunny']],
+	 							  ['status', 'is_not', ['omt', 'hld', 'fin', 'cmpt', '-1', 'none', '$NULL']],
+	 							  ['link_type', 'is_not', ['Sequence']],
+	 							  ['usernames', 'is', [u'Jo']],
+	 							  ['step', 'is_not',  ['breakdown', 'editorial', 'shoot', 'xsheet']]],
+	 			   'operator': 'and'},
+	 'dates': {},
+	 'default_projects': False,
+	 'my_tasks': True,
+	 'other_only': False,
+	 'project': [u'big_buck_bunny'],
+	 'shot_only': False,
 	 'steps_asset': [],
 	 'steps_shot': [],
-	'status': [],
-	'text_search': u'',
-	'users': [u'Jo'],
-	'work_only': True}
+	 'status': [],
+	 'text_search': u'',
+	 'users': [u'Jo'],
+	 'work_only': True}
 
 	And args passed to api.find look like this:
 	{'columns': [<sqlalchemy.sql.functions.count at 0xbb123c8; count>,
@@ -187,7 +187,7 @@ def getGuiValues(SELF, caller):
               BOXNAMES.shot_only:   SELF.show_what.show_shot.isChecked(),
               BOXNAMES.default_projects: default_projects,
               BOXNAMES.user_tasks_only:  user_tasks_only,
-              }
+	          }
 	if hasattr(SELF, 'SEARCH_FIELD_UGLY_HACK'):
 		# initial call to this method happens BEFORE search field is added
 		result[BOXNAMES.text_search] = SELF.SEARCH_FIELD_UGLY_HACK.text()
