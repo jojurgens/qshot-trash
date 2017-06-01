@@ -69,10 +69,11 @@ def submit_denoise(take, paths, exposure=1, default_args=None, five_k=False):
 		args = {
 			    'name':           jobname,
 			    'agenda':         qb.genchunks(chunks, framerange_str),
-			    ##'cpus':           6,
+			    'cpus':           5,
 			    'prototype':        'cmdrange',
-			    'priority':       51,
+			    'priority':       20,
 			    #'groups':         'nuke',
+		        'hosts':            ','.join(['stasjon%i'%i for i in (82,83,60,57,77,72,61,58,73,69,76)]),
 			    'hostorder':        '+host.comprank',
 			    'reservations':   rconfig.reservations['nuke'],
 		        #'notes':    'Submitted from %s\nQshot version %s' % (__file__, qshot.__detailed_version__),
@@ -92,7 +93,7 @@ def submit_denoise(take, paths, exposure=1, default_args=None, five_k=False):
 			        },
 		        'env': {
 		            #'NAP_TIME': '600', Make job run long enough for it to be killed by Qube
-		            'NUKE_EXECUTE_ON_STARTUP': 'solan2_denoise',
+		            'NUKE_EXECUTE_ON_STARTUP': 'knerten4_denoise',
 		            'NUKE_INPUT':         str(paths['frame'].replace('%s','cr2')).replace('X%i', 'X%i'%exposure),
 		            'NUKE_STARTFRAME':    str(framerange[0]),
 		            'NUKE_ENDFRAME':      str(framerange[-1]),
@@ -148,7 +149,7 @@ def submit_knerten_denoise(version):
            'QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP') % locals())
 	jobname = str('knerten4: denoise %s %s (nuke, %s)' % (version['shotname'],version['code'], 'bobby.bang'))
 
-	chunks = 5
+	chunks = 10
 	if len(framerange)==1:
 		framerange_str = str(framerange[0])
 	else:
@@ -163,7 +164,7 @@ def submit_knerten_denoise(version):
             'prototype':      'cmdrange',
             'priority':       10,
             #'groups':         'nuke',
-            'hosts':            'stasjon70',
+            'hosts':            ','.join(['stasjon%i'%i for i in (82,83,60,57,77,72,61,58,73,69,76)]),
             'hostorder':        '+host.comprank',
             'reservations':   'license_host.nuke_r=1,host.processors=1+',
             #'notes':    'Submitted from %s\nQshot version %s' % (__file__, qshot.__detailed_version__),
@@ -183,7 +184,7 @@ def submit_knerten_denoise(version):
                 },
             'env': {
                 #'NAP_TIME': '600', Make job run long enough for it to be killed by Qube
-                'NUKE_EXECUTE_ON_STARTUP': 'solan2_denoise',
+                'NUKE_EXECUTE_ON_STARTUP': 'knerten4_denoise',
                 'NUKE_INPUT':         str(version.pathXX()),
                 'NUKE_STARTFRAME':    str(framerange[0]),
                 'NUKE_ENDFRAME':      str(framerange[-1]),
