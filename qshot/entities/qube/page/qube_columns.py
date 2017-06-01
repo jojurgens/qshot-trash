@@ -149,34 +149,41 @@ class QubeDelegate(qgrid_delegates.BaseDelegate):
 			# the contents of this is lost when running qshot.lib.refresh
 			self.cachedColors()
 
-		COLORS = self._colors.qubeHostColors()
-		if not COLORS:
+		colorConfig = self._colors.qubeHostColors()
+
+		if not colorConfig:
 			# The _stepColors dict on the Colors class may have been emptied,
 			# for example by code reload
-			COLORS = self._colors.qubeHostColors(refresh=True)
+			colorConfig = self._colors.qubeHostColors(refresh=True)
+		fontColor = self._cachedColors['text'].qcolor
+		fontColorSelected = colorConfig['textSelectedRow']['qcolor']
+
 		if (rowDataX['entity_type'] == 'Job' \
 		    and rowDataX['job_name'])\
 		   or (rowDataX['entity_type'] == 'Agenda' \
 		       and rowDataX['state']=='running'):
-			COLORS = COLORS['running']
+			COLORS = colorConfig['running']
+
 		elif rowDataX['state'] in ('idle','pending'):
-			COLORS = COLORS['idle']
+			COLORS = colorConfig['idle']
 			#if rowDataX['hostinfo']['total_cpus'] == 0:
 			#	COLORS = COLORS['locked']
 			#else:
 			#	COLORS = COLORS['idle']
 		elif rowDataX['state']=='locked':
-			COLORS = COLORS['locked']
+			COLORS = colorConfig['locked']
 		elif rowDataX['state']=='down':
-			COLORS = COLORS['down']
+			COLORS = colorConfig['down']
 		elif rowDataX['state']=='complete':
-			COLORS = COLORS['complete']
+			COLORS = colorConfig['complete']
 
 		HOVER = self.delegateConfig['hoverRows']\
 	        and (option.state & QtGui.QStyle.State_MouseOver)
 		SELECTED = option.state & QtGui.QStyle.State_Selected
 
 		if SELECTED:
+			fontColor = fontColorSelected
+
 			if index.row() % 2==0:
 				backgroundColor = COLORS['qbrushSelectedDark']
 				if HOVER:
@@ -202,7 +209,7 @@ class QubeDelegate(qgrid_delegates.BaseDelegate):
 			else:
 				backgroundColor = COLORS['qbrush']
 
-		return self._cachedColors['text'].qcolor, backgroundColor
+		return fontColor, backgroundColor
 
 	###def cachedColors(self, color=''):
 	##	super(QubeDelegate, self).cachedColors(color)
