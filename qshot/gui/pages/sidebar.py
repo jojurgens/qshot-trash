@@ -157,7 +157,7 @@ class SideBar(stateful.StatefulScrollArea):
 				filters.update({
 				    'url': True,
 					'custom_search_filter': True,
-				    'text_search': self.customSearch.text()})
+				    BOXNAMES.text_search: self.customSearch.text()})
 				return filters
 			else:
 				key, value = self.customSearch.text().split(':')
@@ -170,7 +170,7 @@ class SideBar(stateful.StatefulScrollArea):
 
 		if hasattr(self, 'SEARCH_FIELD_UGLY_HACK')\
 		   and self.SEARCH_FIELD_UGLY_HACK.text():
-			filters['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
+			filters[BOXNAMES.text_search] = self.SEARCH_FIELD_UGLY_HACK.text()
 
 		if 'seqlist' in self.boxes:
 			sequences = self.boxes['seqlist'].content.selectedEntities()

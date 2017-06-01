@@ -28,7 +28,7 @@ from qshot import odict
 import qshot.gui.pages.sidebar as sidebar
 import qshot.entities.task.page.task_sidebar_box as taskbox
 import qshot.entities.task.page.task_sidebar_load as sb_load
-from qshot.entities.task.page import kUSERS, kPROJECTS
+from qshot.entities.task.page import BOXNAMES
 
 import qshot.loggers as loggers
 import qshot._timing
@@ -90,7 +90,7 @@ class SideBar(sidebar.SideBar):
 			# This is initial load, so we dont expect anything to be selected.
 			# We might be deprecating passing of gui_values. but need to test first
 			for k,v in guiValues.items():
-				if k not in ('default_projects', 'work_only', 'my_tasks'):
+				if k not in (BOXNAMES.default_projects, BOXNAMES.work_only, BOXNAMES.user_tasks_only):
 					assert not v
 
 			for k, box in self.boxes.items():
@@ -114,12 +114,12 @@ class SideBar(sidebar.SideBar):
 			settings, collapse = {}, {}
 
 		boxes = odict()
-		boxes.project2   = ('project2',  'Projects',     None, collapse.get('project2'))
-		boxes.users      = (kUSERS,      'Assignees',     200, collapse.get('users'))
-		boxes.status2    = ('status2',   'Status',       None, collapse.get('status2'))
-		boxes.date       = ('date',      'Date',         None, collapse.get('date'))
-		boxes.step_asset = ('step_asset','Asset Steps',  None, collapse.get('step_asset'))
-		boxes.step_shot  = ('step_shot', 'Shot Steps',   None, collapse.get('step_shot'))
+		boxes[BOXNAMES.projects]    = (BOXNAMES.projects,   'Projects',     None, collapse.get(BOXNAMES.projects))
+		boxes[BOXNAMES.users]       = (BOXNAMES.users,      'Assignees',    200,  collapse.get(BOXNAMES.users))
+		boxes[BOXNAMES.status]      = (BOXNAMES.status,     'Status',       None, collapse.get(BOXNAMES.status))
+		boxes[BOXNAMES.dates]       = (BOXNAMES.dates,      'Date',         None, collapse.get(BOXNAMES.dates))
+		boxes[BOXNAMES.steps_asset] = (BOXNAMES.steps_asset,'Asset Steps',  None, collapse.get(BOXNAMES.steps_asset))
+		boxes[BOXNAMES.steps_shot]  = (BOXNAMES.steps_shot, 'Shot Steps',   None, collapse.get(BOXNAMES.steps_shot))
 
 		box_order = settings.get('box_order', boxes.keys())
 
@@ -131,7 +131,7 @@ class SideBar(sidebar.SideBar):
 		self._addClearFilterButton()
 		if SHOW_DEBUG_WIDGETS:
 			self._buildDebugWidget()
-		self.accordions['date'].setCollapsed(True)
+		self.accordions[BOXNAMES.dates].setCollapsed(True)
 
 		for acc in self.accordions.values():
 			acc.setMinimumWidth(210)
@@ -140,17 +140,22 @@ class SideBar(sidebar.SideBar):
 
 	def _addBox(self, code, label, height=None, collapsed=False):
 		self._debug2('')
-		if code=='project2':
-			self.boxes[code] = taskbox.ProjectBox(self, 'project')
+		if code==BOXNAMES.projects:
+			self.boxes[code] = taskbox.ProjectBox(self, BOXNAMES.projects,
+						                          appSb2019=self.appSb2019)
 
-		if code == kUSERS:
-			self.boxes[code] = taskbox.UserBox(self, kUSERS, None, height)
-		elif code=='date':
-			self.boxes[code] = taskbox.DateBox(self)
-		elif code=='status2':
-			self.boxes[code] = taskbox.StatusBox(self, 'status2')
+		if code == BOXNAMES.users:
+			self.boxes[code] = taskbox.UserBox(self, BOXNAMES.users, False, height,
+						                       appSb2019=self.appSb2019)
+		elif code==BOXNAMES.dates:
+			self.boxes[code] = taskbox.DateBox(self,
+						                       appSb2019=self.appSb2019)
+		elif code==BOXNAMES.status:
+			self.boxes[code] = taskbox.StatusBox(self, BOXNAMES.status,
+						                         appSb2019=self.appSb2019)
 		elif code.startswith('step'):
-			self.boxes[code] = taskbox.StepBox(self, code)
+			self.boxes[code] = taskbox.StepBox(self, code,
+						                       appSb2019=self.appSb2019)
 
 		BOX = self.boxes[code]
 		self.accordions[code] = \
@@ -161,14 +166,14 @@ class SideBar(sidebar.SideBar):
 			BOX.signal_reloadBox.connect(lambda: self.reloadBox(code))
 
 		if isinstance(BOX, taskbox.TaskFilterBox)\
-		     or code=='date':
+		   or code==BOXNAMES.dates:
 			BOX.signal_boxfilters2_changed.connect(self.FILTERS_CHANGED)
 			BOX.signal_box_is_dirty.connect(
 				lambda dirty: self._showAccordionClearButton(self.accordions[code], dirty))
 			self.accordions[code].clear_selection.connect(BOX.clearSelection)
 			self.accordions[code].clear_selection.connect(self._setBoxHeightsFromContent)
 
-			if code=='status2':
+			if code==BOXNAMES.status:
 				def load_statuses2():
 					gui_values = self.get_gui_values()
 					BOX.loadTaskBox(gui_values)
@@ -176,7 +181,7 @@ class SideBar(sidebar.SideBar):
 
 					# move this somewhere else: Reload grid if NO statuses already
 					# selected in box
-					if not self.boxes['status2'].get_selected_text():
+					if not self.boxes[BOXNAMES.status].get_selected_text():
 						self.FILTERS_CHANGED('load_statuses2', True)
 
 				BOX.signal_show_work_steps.connect(load_statuses2)
@@ -339,16 +344,15 @@ class SideBar(sidebar.SideBar):
 		self._debug2('')
 		filters = self.getSidebarFilters('hasDefaultFilters')
 		user_limit = False
-		if filters['users'] and not filters['my_tasks']:
+		if filters[BOXNAMES.users] and not filters[BOXNAMES.user_tasks_only]:
 			user_limit = True
-		if filters['default_projects']\
+		if filters[BOXNAMES.default_projects]\
 		   and not user_limit\
-		   and not filters['asset_steps']\
-		   and not filters['dates']\
-		   and not filters['status']\
-		   and not filters['status']\
-		   and not filters['text_search']\
-		   and not filters['step_asset']:
+		   and not filters[BOXNAMES.steps_asset]\
+		   and not filters[BOXNAMES.steps_shot]\
+		   and not filters[BOXNAMES.dates]\
+		   and not filters[BOXNAMES.status]\
+		   and not filters[BOXNAMES.text_search]:
 			return True
 		return False
 
@@ -438,10 +442,10 @@ class SideBar(sidebar.SideBar):
 	def _showAccordionClearButton(self, accordion, state):
 		self._debug2('')
 		if isinstance(accordion, basestring):
-			if accordion=='project':
-				accordion = 'project2'
-			if accordion=='status':
-				accordion = 'status2'
+			if accordion==BOXNAMES.projects:
+				raise Exception(BOXNAMES.projects)
+			if accordion==BOXNAMES.status:
+				raise Exception(BOXNAMES.status)
 			accordion = self.accordions[accordion]
 		if accordion.showClearButton() != state:
 			accordion.setShowClearButton(state)

@@ -15,7 +15,8 @@ import qshot.ui.sidebar_task_date_ui as sidebar_task_date_ui
 import qshot.ui.sidebar_version_date_ui as sidebar_version_date_ui
 from qshot.qt.widgets.separator import Separator
 import qshot.qgrid2.delegates_base as delegates_base
-from qshot.entities.task.page import kUSERS, kPROJECTS, HIDE_STEPS, NOT_WORK_STATUSES
+from qshot.entities.task.page import HIDE_STEPS, NOT_WORK_STATUSES
+from qshot.entities.task.page import BOXNAMES
 
 if qshot.QGRID1:
 	from qshot.qgrid.controller import Controller
@@ -202,7 +203,7 @@ class TaskFilterBox(QtGui.QFrame):
 		for x in self.previous_selection_by_id:
 			if x not in records_by_id:
 				x = self.previous_selection_by_id[x]
-				if self.what=='status2':
+				if self.what==BOXNAMES.status:
 					x['code'] = x['code'].split('-')[1]
 				x['count'] = 0
 				self.records.append(x)
@@ -282,7 +283,7 @@ class TaskFilterBox(QtGui.QFrame):
 ####			if id in ids:
 ####				select_indexes.append(index)
 ####
-####		#if shitfuckbangbanana=='step_shot':
+####		#if shitfuckbangbanana==BOXNAMES.steps_shot:
 ####			#print '@sdsd', select_indexes
 ####		#else:
 ####			#return
@@ -309,7 +310,7 @@ class TaskFilterBox(QtGui.QFrame):
 		#self._debug3('')
 		row_height = 22
 		box_chrome = 25
-		if self.what=='status2':
+		if self.what==BOXNAMES.status:
 			box_chrome = 50
 		rowCunt = len(self.records)
 		grid_height = (rowCunt*row_height)
@@ -394,11 +395,11 @@ class ShowWhatBoxes(QtGui.QFrame):
 		for x in ('all','asset','shot','other'):
 			getattr(self, 'show_'+x).blockSignals(blockSignals)
 
-		if gui_values.get('asset_only'):
+		if gui_values.get(BOXNAMES.asset_only):
 			self.show_asset.setChecked(True)
-		elif gui_values.get('shot_only'):
+		elif gui_values.get(BOXNAMES.shot_only):
 			self.show_shot.setChecked(True)
-		elif gui_values.get('other_only'):
+		elif gui_values.get(BOXNAMES.other_only):
 			self.show_shot.setChecked(True)
 		else:
 			self.show_all.setChecked(True)
@@ -410,24 +411,24 @@ class ShowWhatBoxes(QtGui.QFrame):
 	def set_my_tasks_only(self, gui_values, blockSignals=True):
 		self._debug('')
 		self.show_my_tasks.blockSignals(blockSignals)
-		self.show_my_tasks.setChecked(gui_values.get('my_tasks') is not False)
-		if gui_values.get('my_tasks') is False:
+		self.show_my_tasks.setChecked(gui_values.get(BOXNAMES.user_tasks_only) is not False)
+		if gui_values.get(BOXNAMES.user_tasks_only) is False:
 			self.on_toggle_show_my_tasks(False, blockSignals=True)
 		self.show_my_tasks.blockSignals(False)
 
 
 	def on_toggle_show_my_tasks(self, state, blockSignals=False):
 		self._debug('')
-		acc = self.accordions[kUSERS]
-		self.accordions[kUSERS].setCollapsed(state)
-		self.accordions[kUSERS].setDisabled(state)
-		self.boxes[kUSERS].setDisabled(state)
+		acc = self.accordions[BOXNAMES.users]
+		self.accordions[BOXNAMES.users].setCollapsed(state)
+		self.accordions[BOXNAMES.users].setDisabled(state)
+		self.boxes[BOXNAMES.users].setDisabled(state)
 		if state:
-			self.boxes[kUSERS].setToolTip('This box is disabled while <i>Show My Tasks Only</i> is on')
-			self.accordions[kUSERS].setToolTip('This box is disabled while <i>Show My Tasks Only</i> is on')
+			self.boxes[BOXNAMES.users].setToolTip('This box is disabled while <i>Show My Tasks Only</i> is on')
+			self.accordions[BOXNAMES.users].setToolTip('This box is disabled while <i>Show My Tasks Only</i> is on')
 		else:
-			self.boxes[kUSERS].setToolTip('')
-			self.accordions[kUSERS].setToolTip('')
+			self.boxes[BOXNAMES.users].setToolTip('')
+			self.accordions[BOXNAMES.users].setToolTip('')
 		if not blockSignals:
 			self.FILTERS_CHANGED('show_my_tasks',
 			                     resize_boxes_after_load=True)
@@ -679,15 +680,15 @@ class BuildBoxQuery(object):
 				elif k.startswith('Task.'):
 					rec[k.split('.')[1]] = rec.pop(k)
 
-		if self.what=='users':
+		if self.what==BOXNAMES.users:
 			records = sorted(records, key=lambda x: x['usernames'])
 
 		for i, r in enumerate(records):
-			if self.what=='status':
+			if self.what==BOXNAMES.status:
 				nada, entries = self._entry_status(i, r, nada, entries)
-			elif self.what=='users':
+			elif self.what==BOXNAMES.users:
 				nada, entries = self._entry_user(i, r, nada, entries)
-			elif self.what=='project':
+			elif self.what==BOXNAMES.projects:
 				nada, entries = self._entry_project(i, r, nada, entries)
 			elif self.what.startswith('step'):
 				nada, entries = self._entry_step(i, r, nada, entries)
