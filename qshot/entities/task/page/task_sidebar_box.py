@@ -501,9 +501,10 @@ class DateBox(QtGui.QWidget):
 	signal_boxfilters2_changed = QtCore.pyqtSignal()
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.taskbox.DateBox')
 
-	def __init__(self, parent, appSb2019):
+	def __init__(self, parent, what, appSb2019):
 		super(DateBox, self).__init__(parent)
 		self.appSb2019 = appSb2019
+		self.what = what
 		self.build()
 
 	def build(self):

@@ -586,6 +586,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 
 		self._built = True
 
+
 	def build(self):
 		self.__debug('')
 		if self._page_type == 'PublishEvent':
@@ -602,6 +603,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		self.content.HACKSHIT_EntityTabWidget = self.HACKSHIT_EntityTabWidget
 		self.content.HACKSHIT_EntityTab = self
 		self.content.build(subtabNameHack=True)
+
 
 	def load(self, parent_page_data):
 		# VERSION TAB REFACTOR THIS, MAN!
@@ -635,6 +637,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		                                  load_secret='ewujdi')
 		self.content.SUBTAB_PARENT_ENTITIES_HACK = data
 
+
 	def setGrouping(self, colName, parentEntityIds):
 		cont = self.content.GRID.CONTROLLER
 		groupColumns = cont.groupColumns()
@@ -645,12 +648,14 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			 and (groupColumns==[colName]):
 			cont.setGroupingNEW("turnOffMotherFucker")
 
+
 	def clear(self):
 		self.__debug('clear %s'%self._WIDGETNAMEX)
 		if self._built:# bug737 lazy showEvent buyild not working
 			self.content.CONTROLLER.clear()
 			#print '2.4: self.content.GRID._current_filters = None'
 			self.content.GRID.LOADER._current_filters = None
+
 
 	def mainShitWidget(self):
 		if hasattr(self, 'content'):
@@ -662,6 +667,9 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			return x
 		else:
 			return self
+
+	def parentSelectedEntities(self):
+		return self.HACKSHIT_EntityTabWidget_Page.selectedEntities()
 
 	def _debug_info(self):
 		return {'ERRLOG': 'not implemented'}
@@ -1182,7 +1190,7 @@ class LinkedVersionsTab(EntityTab):
 
 	def _on_steps_changed(self, steps):
 		#if hasattr(self.content, 'SUBTAB_PARENT_ENTITIES_HACK'):
-		parentPageSelected = self.HACKSHIT_EntityTabWidget_Page.page.selectedEntities()
+		parentPageSelected = self.parentSelectedEntities()
 		if parentPageSelected:
 			self.load(parentPageSelected)
 

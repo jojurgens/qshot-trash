@@ -129,6 +129,7 @@ def submit_knerten_denoise(version):
 	framerange = [version.source_in, version.source_out]
 
 	nuke_exe = "S:/pipeline/programfiles/applications/Nuke9Current/Nuke9.0.exe"
+	nuke_exe = r'S:\pipeline\programfiles\applications\Nuke10Current\Nuke10.0.exe'
 	nukefile = 'N:/knerten4/footage/templates/knerten4_denoise_template_v003_sel.nk'
 	output = Path(version.pathXX()).parent+'_denoise' + '/' + Path(version.pathXX()).name
 	#output = paths['plate_dir'] / paths['plate_name'][:-3]
@@ -145,7 +146,7 @@ def submit_knerten_denoise(version):
 	cmd = str((r'"%(nuke_exe)s" -t -x '
            '-- "%(nukefile)s"  '
            'QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP') % locals())
-	jobname = str('knerten4: denoise %s %s (nuke, %s)' % (version['shotname'],version['code'], USERNAME))
+	jobname = str('knerten4: denoise %s %s (nuke, %s)' % (version['shotname'],version['code'], 'bobby.bang'))
 
 	chunks = 5
 	if len(framerange)==1:
@@ -160,9 +161,9 @@ def submit_knerten_denoise(version):
             'name':           jobname,
             'agenda':         qb.genchunks(chunks, framerange_str),
             'prototype':      'cmdrange',
-            'priority':       20,
-            'groups':         'nuke',
-            #'hosts':         'stasjon70',
+            'priority':       10,
+            #'groups':         'nuke',
+            'hosts':            'stasjon70',
             'hostorder':        '+host.comprank',
             'reservations':   'license_host.nuke_r=1,host.processors=1+',
             #'notes':    'Submitted from %s\nQshot version %s' % (__file__, qshot.__detailed_version__),

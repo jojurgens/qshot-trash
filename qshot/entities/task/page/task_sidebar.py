@@ -141,20 +141,21 @@ class SideBar(sidebar.SideBar):
 	def _addBox(self, code, label, height=None, collapsed=False):
 		self._debug2('')
 		if code==BOXNAMES.projects:
-			self.boxes[code] = taskbox.ProjectBox(self, BOXNAMES.projects,
+			self.boxes[code] = taskbox.ProjectBox(self, what=BOXNAMES.projects,
 						                          appSb2019=self.appSb2019)
 
 		if code == BOXNAMES.users:
-			self.boxes[code] = taskbox.UserBox(self, BOXNAMES.users, False, height,
+			self.boxes[code] = taskbox.UserBox(self, what=BOXNAMES.users,
+			                                   height=height,
 						                       appSb2019=self.appSb2019)
 		elif code==BOXNAMES.dates:
-			self.boxes[code] = taskbox.DateBox(self,
+			self.boxes[code] = taskbox.DateBox(self, what=BOXNAMES.dates,
 						                       appSb2019=self.appSb2019)
 		elif code==BOXNAMES.status:
-			self.boxes[code] = taskbox.StatusBox(self, BOXNAMES.status,
+			self.boxes[code] = taskbox.StatusBox(self, what=BOXNAMES.status,
 						                         appSb2019=self.appSb2019)
 		elif code.startswith('step'):
-			self.boxes[code] = taskbox.StepBox(self, code,
+			self.boxes[code] = taskbox.StepBox(self, what=code,
 						                       appSb2019=self.appSb2019)
 
 		BOX = self.boxes[code]

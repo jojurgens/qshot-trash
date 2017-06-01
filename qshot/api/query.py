@@ -321,7 +321,7 @@ class QuerySet(object):
 
 
 	def add_joins(self, joins):
-		if self._query_name != 'q::fetch_many_to_many':
+		if self._query_name not in ('q::fetch_many_to_many', 'q::load_takes'):
 			raise RuntimeError('add_joins')
 		if len(joins)>1:
 			raise ArgumentError('only one join for now')

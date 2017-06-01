@@ -425,7 +425,7 @@ class FilterBox(Box):
 	# used by Version step, Project page boxes
 	#sig_filterbox_clear_selection = QtCore.pyqtSignal()
 	signal_boxfilters_changed = QtCore.pyqtSignal()
-	#_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.FilterBox')
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.FilterBox')
 
 	def __init__(self, parent,
 	             what = '',
@@ -435,7 +435,6 @@ class FilterBox(Box):
 	             objectName = '',
 	             setHeightFromItemCount = False,
 	             **swallow):
-		self._debug('FilterBox.__init__')
 		self.DICT = self.__dict__
 		assert parent is not None
 		for k in ('what','objectName'):
@@ -455,6 +454,7 @@ class FilterBox(Box):
 		self.show_count = show_count
 
 		super(FilterBox, self).__init__(parent, objectName=objectName)
+		self._debug('FilterBox.__init__')
 
 		if setHeightFromItemCount:
 			self.listWidget.setMinimumHeight(len(values)*16)
