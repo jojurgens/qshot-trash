@@ -126,7 +126,7 @@ def submit_knerten_denoise(version):
 	nuke_exe = "S:/pipeline/programfiles/applications/Nuke9Current/Nuke9.0.exe"
 	nuke_exe = r'S:\pipeline\programfiles\applications\Nuke10Current\Nuke10.0.exe'
 	nukefile = 'N:/knerten4/footage/templates/knerten4_denoise_template_v003_sel.nk'
-	output = Path(version.pathXX()).parent+'_denoise' + '/' + Path(version.pathXX()).name
+	output = Path(version.pathXX()).parent+'_denoise' + '/' + Path(version.pathXX()).splitext()[0].name
 	#output = paths['plate_dir'] / paths['plate_name'][:-3]
 	#if five_k:
 	#	# quick'n easy 5k hack
@@ -179,7 +179,7 @@ def submit_knerten_denoise(version):
             'env': {
                 #'NAP_TIME': '600', Make job run long enough for it to be killed by Qube
                 'NUKE_EXECUTE_ON_STARTUP': 'knerten4_denoise',
-                'NUKE_INPUT':         str(version.pathXX()),
+                'NUKE_INPUT':         str(version.pathXX(fullres=True)),
                 'NUKE_STARTFRAME':    str(framerange[0]),
                 'NUKE_ENDFRAME':      str(framerange[-1]),
                 'NUKE_OUTPUT_EXR':    str(output)+'.exr',
