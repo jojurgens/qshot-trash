@@ -109,7 +109,8 @@ class QreadGui(QtGui.QMainWindow):
 ##	window_height = ((540, 510)[IS_NUKE], (590, 550)[IS_NUKE])['current' not in __file__]
 ##	if 'nuke9' in sys.executable.lower():
 ##		window_height = 590
-	window_height = 490
+	window_height = 520
+
 
 	__debug    = qshot.loggers.register_logger('LoadShotGui').debug
 	__info     = qshot.loggers.register_logger('LoadShotGui').info

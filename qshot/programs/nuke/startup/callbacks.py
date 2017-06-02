@@ -122,12 +122,10 @@ def load_template_shit():
 def onScriptSave():
 	filepath = nuke.root().knob('name').value()
 	from PySide import QtCore, QtGui
-	if 'test_delete_this' in filepath:
+	if '_template' in filepath:
 		if not nuke.ask('This appears to be a template file.'
 		               '\nAre you sure you want to save this'):
 			raise Exception('Cancelled save')
-
-
 
 
 def install():
