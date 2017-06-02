@@ -463,7 +463,10 @@ class Qread(object):
 		write_lowres['file'].setValue(path_lowres)
 		#write_lowres['file_type'].setValue(self.lowres_format)
 		if self.lowres_format=='jpeg':
-			write_lowres['_jpeg_quality'].setValue(self.jpeg_quality) # yes, this starts with underscore in nuke
+			try:
+				write_lowres['_jpeg_quality'].setValue(self.jpeg_quality) # yes, this starts with underscore in nuke
+			except:
+				pass
 		write_lowres['beforeRender'].setValue("qnuke.create_output_dir('%s')" % path_lowres)
 
 		#try:
