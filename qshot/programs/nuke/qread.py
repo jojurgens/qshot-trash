@@ -440,6 +440,7 @@ class Qread(object):
 
 	def set_writer_paths(self):
 		debug('')
+		wing()
 		path_highres, path_lowres = self.get_output_paths()
 
 		writenodes = dict((n.name(), n) for n in nuke.allNodes('Write'))
@@ -452,26 +453,29 @@ class Qread(object):
 		if self.prnt:
 			print "node('%s')['file'].setValue('%s')" % (write_master.name(), path_highres)
 
+		if 'elias' in path_highres:
+			# fix stupid name later
+			path_highres = path_highres.replace('.dpx','.exr')
 		write_master['file'].setValue(path_highres)
-		write_master['file_type'].setValue(self.highres_format)
+		#write_master['file_type'].setValue(self.highres_format)
 		write_master['beforeRender'].setValue("qnuke.create_output_dir('%s')" % path_highres)
 
 		write_lowres['file'].setValue(path_lowres)
-		write_lowres['file_type'].setValue(self.lowres_format)
+		#write_lowres['file_type'].setValue(self.lowres_format)
 		if self.lowres_format=='jpeg':
 			write_lowres['_jpeg_quality'].setValue(self.jpeg_quality) # yes, this starts with underscore in nuke
 		write_lowres['beforeRender'].setValue("qnuke.create_output_dir('%s')" % path_lowres)
 
-		try:
-			write_exr = writenodes.get('qWrite_EXR_master')
-			write_tiff = writenodes.get('qWrite_Tiff_lowres')
-			write_exr['file'].setValue(path_highres.replace('.dpx', '.exr'))
-			write_tiff['file'].setValue(path_lowres.replace('.jpeg', '.tiff'))
-			write_tiff['file_type'].setValue('tiff')
-			write_tiff['datatype'].setValue('16 bit')
-			write_tiff['compression'].setValue('LZW')
-		except:
-			pass
+		#try:
+		#	write_exr = writenodes.get('qWrite_EXR_master')
+		#	write_tiff = writenodes.get('qWrite_Tiff_lowres')
+		#	write_exr['file'].setValue(path_highres.replace('.dpx', '.exr'))
+		#	write_tiff['file'].setValue(path_lowres.replace('.jpeg', '.tiff'))
+		#	write_tiff['file_type'].setValue('tiff')
+		#	write_tiff['datatype'].setValue('16 bit')
+		#	write_tiff['compression'].setValue('LZW')
+		#except:
+		#	pass
 		return path_highres
 
 
