@@ -157,7 +157,7 @@ class SideBar(stateful.StatefulScrollArea):
 				filters.update({
 				    'url': True,
 					'custom_search_filter': True,
-				    BOXNAMES.text_search: self.customSearch.text()})
+				    'text_search': self.customSearch.text()})
 				return filters
 			else:
 				key, value = self.customSearch.text().split(':')
@@ -170,7 +170,7 @@ class SideBar(stateful.StatefulScrollArea):
 
 		if hasattr(self, 'SEARCH_FIELD_UGLY_HACK')\
 		   and self.SEARCH_FIELD_UGLY_HACK.text():
-			filters[BOXNAMES.text_search] = self.SEARCH_FIELD_UGLY_HACK.text()
+			filters['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
 
 		if 'seqlist' in self.boxes:
 			sequences = self.boxes['seqlist'].content.selectedEntities()
@@ -248,7 +248,7 @@ class SideBar(stateful.StatefulScrollArea):
 
 
 	#@qshot.catch_errors
-	def saveSettings(self): # SideBar # used by task
+	def saveSidebarSettings_2019(self): # SideBar # used by task
 		"""Save filterBox order and collapse state"""
 		self._debug('')
 		# save accordion collapse state
@@ -271,10 +271,12 @@ class SideBar(stateful.StatefulScrollArea):
 			save['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
 
 		for box in self.boxes.values():
-			try:
-				box.saveBoxSettings('saveSettings')
-			except Exception as err:
-				print 'sidebar.saveSettings() ERROR: ' + repr(err)
+			if hasattr(box, 'saveBoxSettings2019'):
+				box.saveBoxSettings2019('saveSidebarSettings_2019')
+			else:
+				box.saveBoxSettings('saveSidebarSettings_2019')
+			#except Exception as err:
+			#	print 'sidebar.saveSettings() ERROR: ' + repr(err)
 
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		qsettings.setValue('widgets///'+self._WIDGETNAMEX, save)
@@ -364,8 +366,8 @@ class Box(QtGui.QFrame):
 	def Xsettings(self): # new qt naming
 		return self.qsettings().value(self.settingsId, {})
 
-	def saveBoxSettings(self, caller=''): # sidebar.Box
-		return
+##	def __saveBoxSettings(self, caller=''): # sidebar.Box
+##		return
 ##		if isinstance(values, basestring):
 ##			values
 ##		if values:

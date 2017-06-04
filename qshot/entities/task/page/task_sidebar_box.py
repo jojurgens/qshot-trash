@@ -4,7 +4,7 @@ import datetime as dt
 
 import qshot
 qshot.NO_SPLASHSCREEN = True
-from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import QtGui, QtCore, Qt, blockAppSignals
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
@@ -62,8 +62,7 @@ class TaskFilterBox(QtGui.QFrame):
 	#signal_filterBoxNEW__isDirty = QtCore.pyqtSignal(bool)
 	signal_boxfilters2_changed = QtCore.Signal(str)
 	signal_box_is_dirty = QtCore.Signal(bool)
-	signal_reloadBox = QtCore.Signal()
-	signal_reloadRestore = QtCore.Signal(object)
+	signal_reloadBox = QtCore.Signal(str)
 
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.taskbox.TaskFilterBox')
 
@@ -181,18 +180,22 @@ class TaskFilterBox(QtGui.QFrame):
 		lay.addWidget(x['debugPrinting'])
 
 		for name, icon, callback in (
-			['Reload Grid', qicons.actions.refresh.QIcon,  lambda x: self.signal_reloadBox.emit()],
+			['Reload Grid', qicons.actions.refresh.QIcon,  lambda x: self.signal_reloadBox.emit(self.what)],
 			['Save Settings', qicons.actions.save_grey.QIcon, lambda x: self.saveBoxSettings2019('debugButton')],
 			['Restore Settings', qicons.actions.undo_grey_16.QIcon, lambda x: self.restoreBoxSettings2019('debugButton')]):
 			x[name] = qtw.PushButton(self, '', tip = name, icon = icon,
 						             clicked=callback,
 						             parentLayout=lay)
 
-	def loadTaskBox(self, taskSidebarGuiValues, blockSignals=False):
+	#@blockAppSignals
+	def loadTaskBox(self, taskSidebarGuiValues, blockSignals=False,
+	                restoringSettings=False):
 		"""
 		If any rows are currently selected, make sure that they're still shown
 		after applying filters, even if no matches"""
 		self._debug('TaskFilterBox.loadTaskBox - %s' % self.what)
+		assert blockSignals is False
+
 		current_selection = self.getBoxSelected()
 		self.gui_values = taskSidebarGuiValues.copy()
 
@@ -205,34 +208,44 @@ class TaskFilterBox(QtGui.QFrame):
 				                          _debug_printing = self._debug_printing)
 		self.records = self.querybuilder.FIND(taskSidebarGuiValues)
 
-		records_by_id = dict((x['id'], x) for x in self.records)
-		self.previous_selection_by_id = dict((x.sourcedata['id'], x.sourcedata) \
-				                             for x in current_selection)
+		if restoringSettings:
+			self.previous_selection_by_id = \
+			    dict((x,x) for x in taskSidebarGuiValues.get(self.what))
+		else:
+			records_by_id = dict((x['id'], x) for x in self.records)
+			self.previous_selection_by_id = dict((x.sourcedata['id'], x.sourcedata) \
+				                                 for x in current_selection)
 
-		for x in self.previous_selection_by_id:
-			if x not in records_by_id:
-				x = self.previous_selection_by_id[x]
-				if self.what==BOXNAMES.status:
-					x['code'] = x['code'].split('-')[1]
-				x['count'] = 0
-				self.records.append(x)
+			for x in self.previous_selection_by_id:
+				if x not in records_by_id:
+					x = self.previous_selection_by_id[x]
+					if self.what==BOXNAMES.status:
+						x['code'] = x['code'].split('-')[1]
+					x['count'] = 0
+					self.records.append(x)
 
-		self._loadGrid(blockSignals)
+		self._loadGrid(blockSignals, processEvents=not restoringSettings)
 
 		##q = self.querybuilder.query_new
 		##if CONFIG.debug['show_request_as_tooltip']:
 		##	self.setToolTip(u'%s\n%s' % (q.time,q.print_(print_=False)))
 
 
-	def _loadGrid(self, blockSignals=False):
+	#@blockAppSignals
+	def _loadGrid(self, blockSignals, processEvents):
 		self._debug('TaskFilterBox._loadGrid - %s' % self.what)
-		[x['code'] for x in self.records]
-		self.grid.vm.blockSignals(blockSignals)
+		assert blockSignals is False
+		##[x['code'] for x in self.records]
+		if blockSignals:
+			self.grid.vm.blockSignals(True)
+
 		self.grid.updateView(self.records)
 		if self.previous_selection_by_id:
 			ids = self.previous_selection_by_id.keys()
 			self.boxGridController.viewManager.selectRowsById(ids)
-			QtGui.QApplication.processEvents()
+			if processEvents:
+				QtGui.QApplication.processEvents()
+
 		if blockSignals:
 			self.grid.vm.blockSignals(False)
 ##			self.select_rows(self.previous_selection_by_id) # infinite task loop here?
@@ -313,7 +326,7 @@ class TaskFilterBox(QtGui.QFrame):
 		self.signal_box_is_dirty.emit(self.dirty)
 
 
-	_minimumHeight = 30
+	_minimumHeight = 50
 	_maximumHeight = 250
 	def _setHeightFromContent(self):
 		#self._debug3('')
@@ -324,7 +337,7 @@ class TaskFilterBox(QtGui.QFrame):
 		rowCunt = len(self.records)
 		grid_height = (rowCunt*row_height)
 		#grid_height = self.grid.VIEW.viewport().sizeHint().height()
-		self._minimumHeight = 35
+
 		if grid_height < self._minimumHeight:
 			grid_height = self._minimumHeight
 		if grid_height > self._maximumHeight:
@@ -345,6 +358,24 @@ class TaskFilterBox(QtGui.QFrame):
 		self.setToolTip('TaskFilterBox (%i*%i)+%i = %i; grid_height=%s' \
 				        % (row_height, len(self.records), box_chrome,
 				           grid_height+box_chrome, grid_height ))
+
+	def __settings(self): pass
+
+	def qsettings(self, values=False):
+		return QtCore.QSettings(*qshot.__id__)
+
+	def boxSettings(self): # rename
+		try:
+			return self.qsettings().value('filterBox:'+self.objectName(), {})
+		except TypeError:
+			# Probably QVariant or PyQt/PySide error
+			return {}
+
+	def getGuiValues2019(self):
+		selected = [x.sourcedata for x in self.grid.VIEW.getSelected()]
+		guiValues = {'selected': self.getBoxSelected_text(),
+				     'items': self.grid.DATA.sourceData}
+		return guiValues
 
 
 # ******************************************************************************
@@ -380,15 +411,15 @@ class ShowWhatBoxes(QtGui.QFrame):
 			rb.setMaximumWidth(width)
 			setattr(self, code, rb)
 			rb.clicked[bool].connect(lambda *x: self.FILTERS_CHANGED(resize_boxes_after_load=True))
-			rb.clicked.connect(lambda x: self.set_highlights())
+			rb.clicked.connect(lambda x: self.setHighlights())
 			hbox.addWidget(rb)
 			self.buttonGroup.addButton(rb)
-		self.set_show_type(saved_settings)
+		self.setShowType(saved_settings)
 
 		self.show_my_tasks = QtGui.QCheckBox('Show My Tasks Only')
-		self.set_my_tasks_only(saved_settings)
-		self.show_my_tasks.clicked[bool].connect(self.on_toggle_show_my_tasks)
-		self.show_my_tasks.clicked.connect(self.set_highlights)
+		self.setUserTasksOnly(saved_settings)
+		self.show_my_tasks.clicked[bool].connect(self.showMyTasksToggled)
+		self.show_my_tasks.clicked.connect(self.setHighlights)
 
 		layout = QtGui.QVBoxLayout()
 		layout.setSpacing(10)
@@ -396,13 +427,16 @@ class ShowWhatBoxes(QtGui.QFrame):
 
 		layout.addLayout(hbox)
 		layout.addWidget(self.show_my_tasks)
-		self.set_highlights()
+		self.setHighlights()
 
 
-	def set_show_type(self, gui_values, blockSignals=True):
+	@blockAppSignals
+	def setShowType(self, gui_values, blockSignals=False):
 		self._debug('')
-		for x in ('all','asset','shot','other'):
-			getattr(self, 'show_'+x).blockSignals(blockSignals)
+		##for x in ('all','asset','shot','other'):
+		##	getattr(self, 'show_'+x).blockSignals(blockSignals)
+		#if blockSignals:
+		#	QtGui.QApplication.instance().blockSignals(True)
 
 		if gui_values.get(BOXNAMES.asset_only):
 			self.show_asset.setChecked(True)
@@ -413,20 +447,23 @@ class ShowWhatBoxes(QtGui.QFrame):
 		else:
 			self.show_all.setChecked(True)
 
-		for x in ('all','asset','shot','other'):
-			getattr(self, 'show_'+x).blockSignals(False)
+		##for x in ('all','asset','shot','other'):
+		##	getattr(self, 'show_'+x).blockSignals(False)
+		#if blockSignals:
+		#	QtGui.QApplication.instance().blockSignals(False)
 
 
-	def set_my_tasks_only(self, gui_values, blockSignals=True):
+	#@blockAppSignals
+	def setUserTasksOnly(self, gui_values, blockSignals=False):
 		self._debug('')
 		self.show_my_tasks.blockSignals(blockSignals)
 		self.show_my_tasks.setChecked(gui_values.get(BOXNAMES.user_tasks_only) is not False)
 		if gui_values.get(BOXNAMES.user_tasks_only) is False:
-			self.on_toggle_show_my_tasks(False, blockSignals=True)
+			self.showMyTasksToggled(False, blockSignals=blockSignals)
 		self.show_my_tasks.blockSignals(False)
 
 
-	def on_toggle_show_my_tasks(self, state, blockSignals=False):
+	def showMyTasksToggled(self, state, blockSignals=False):
 		self._debug('')
 		acc = self.accordions[BOXNAMES.users]
 		self.accordions[BOXNAMES.users].setCollapsed(state)
@@ -443,7 +480,7 @@ class ShowWhatBoxes(QtGui.QFrame):
 						         resize_boxes_after_load=True)
 
 
-	def set_highlights(self, *x):
+	def setHighlights(self, *x):
 		self._debug('')
 		default_color = QtGui.QColor(200,200,200)
 		highlight_color = QtGui.QColor(103,170,255)
@@ -481,14 +518,20 @@ class StatusBox(TaskFilterBox):
 		self.mainLayout.addWidget(self.work_only)
 
 
-	def _loadGrid(self, blockSignals=False):
+	def _loadGrid(self, blockSignals, processEvents):
 		# sort status by weight
 		self._debug('StatusBox._loadGrid')
 		self.records = sorted(self.records, key=lambda x: x['weight'])
 		for rec in self.records:
 			rec['code'] = 'SORTHACK:%02d-%s' % (rec['weight'], rec['code'])
 
-		super(StatusBox, self)._loadGrid(blockSignals)
+		super(StatusBox, self)._loadGrid(blockSignals, processEvents)
+
+
+	def getGuiValues2019(self):
+		guiValues = super(StatusBox, self).getGuiValues2019()
+		guiValues[BOXNAMES.work_only] = self.work_only.isChecked()
+		return guiValues
 
 class UserBox(TaskFilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.taskbox.UserBox')
@@ -508,6 +551,8 @@ class StepBox(TaskFilterBox):
 class DateBox(QtGui.QWidget):
 	signal_box_is_dirty = QtCore.pyqtSignal(bool)
 	signal_boxfilters2_changed = QtCore.pyqtSignal()
+	signal_reloadBox = QtCore.Signal(str) # not in use
+
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.taskbox.DateBox')
 
 	def __init__(self, parent, what, appSb2019):
@@ -575,6 +620,8 @@ class DateBox(QtGui.QWidget):
 				values['date'] = date
 		return values
 
+	def getGuiValues2019(self):
+		return {}
 
 	def hasFilters(self):
 		# return self.gui.enable_filters.isChecked()
@@ -592,6 +639,9 @@ class DateBox(QtGui.QWidget):
 		self.gui.enable_filters.blockSignals(False)
 		if not blockSignals:
 			self._emit_signal()
+
+	def saveBoxSettings2019(self, caller=''):
+		pass
 
 
 
@@ -788,7 +838,7 @@ class BuildBoxQuery(object):
 		prj = PROJECTCACHE.get(record['projectname'])
 		if prj:
 			entries.append({
-				'id': prj['id'],
+				'id': prj['code'],
 				'code': prj['code'],
 				'name': prj['name'],
 				'icon': qicons.getProjectIcon('project_type', prj['project_type']),

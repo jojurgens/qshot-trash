@@ -55,35 +55,43 @@ class SideBar(sidebar.SideBar):
 	def _fillBoxesAfterBuild(self):
 		#filters = self.get_filters('TaskSideBar.build')
 		self._debug('')
-		saved_gui_values = self._getSavedGuiSettings()
-		if saved_gui_values:
-			saved_gui_values = dict((str(k),v) for k,v in saved_gui_values.items()) # probably redundant
-			#if not saved_gui_values['status'] and saved_gui_values['initial_load_status_hack']
-			saved_gui_values['saved_gui_values'] = True
-			saved_gui_values.pop('dates', None)
+		settings = self._getSavedGuiSettings()
+		if settings.get('guiFilters'):
+			self.restoreSidebarSettings_2019('_fillBoxesAfterBuild')
+			##self._loadFilterBoxes(settings.get('guiFilters'),
+			##			          '_fillBoxesAfterBuild')
+			##for k, box in self.boxes.items():
+			##	if settings['guiFilters'].get(k):
+			##		self._showAccordionClearButton(k, True)
+			##		#box.selectRows(settings['guiFilters'][k], shitfuckbangbanana=k)
+			##		box.grid.viewManager.selectRowsById(settings['guiFilters'][k])
+			##saved_gui_values = dict((str(k),v) for k,v in saved_gui_values.items()) # probably redundant
+			##if not saved_gui_values[BOXNAMES.status] and saved_gui_values['initial_load_status_hack']
+			#saved_gui_values['saved_gui_values'] = True
+			#saved_gui_values.pop(BOXNAMES.dates, None)
 
-			for k, box in self.boxes.items():
-				if k == 'dates':
-					coerce # breakpoint 2017-05-20
+			#for k, box in self.boxes.items():
+			#	if k == BOXNAMES.dates:
+			#		coerce # breakpoint 2017-05-20
 
-				if isinstance(box, taskbox.TaskFilterBox):
-					self._debug("call loadTaskBox on '%s'" % k)
+			#	if isinstance(box, taskbox.TaskFilterBox):
+			#		self._debug("call loadTaskBox on '%s'" % k)
 
-					# Load the box contents. Note that we're passing previously
-					# saved gui_values, not the result of self.get_gui_values(),
-					# since not all boxes have loaded yet.
-					box.loadTaskBox(saved_gui_values)
-					if k=='project2':
-						k = 'project'
-					if k=='status2':
-						k = 'status'
-					#if k == 'step_shot':
-					#print '#x', k, saved_gui_values[k]
-					box.select_rows(saved_gui_values[k], shitfuckbangbanana=k)
-					if saved_gui_values[k]:
-					self._showAccordionClearButton(k, True)
+			#		# Load the box contents. Note that we're passing previously
+			#		# saved gui_values, not the result of self.get_gui_values(),
+			#		# since not all boxes have loaded yet.
+			#		box.loadTaskBox(saved_gui_values)
+			#		if k==BOXNAMES.projects:
+			#			k = 'project'
+			#		if k==BOXNAMES.status:
+			#			k = 'status'
+			#		#if k == BOXNAMES.steps_shot:
+			#		#print '#x', k, saved_gui_values[k]
+			#		box.select_rows(saved_gui_values[k], shitfuckbangbanana=k)
+			#		if saved_gui_values[k]:
+			#			self._showAccordionClearButton(k, True)
 
-					self._debug("finished load on box '%s'" % k)
+			#		self._debug("finished load on box '%s'" % k)
 		else:
 			guiValues = sb_load.getGuiValues(self, caller='_fillBoxesAfterBuild')
 
@@ -163,8 +171,8 @@ class SideBar(sidebar.SideBar):
 			self.accordion_widget.addItem(code, label, BOX, collapsed)
 
 		# signals
-		if hasattr(BOX, 'signal_reloadBox'):
-			BOX.signal_reloadBox.connect(lambda: self.reloadBox(code))
+		#if hasattr(BOX, 'signal_reloadBox'):
+		BOX.signal_reloadBox.connect(lambda x: self.reloadBox(code))
 
 		if isinstance(BOX, taskbox.TaskFilterBox)\
 		   or code==BOXNAMES.dates:
@@ -311,7 +319,7 @@ class SideBar(sidebar.SideBar):
 
 		# Update the filter boxes
 		guiValues = sb_load.getGuiValues(self, caller='TaskSideBar.filtersChanged')
-		self._loadFilterBoxes(guiValues, caller)
+		self._loadFilterBoxes(guiValues, caller, forceSavedValues)
 
 		self.loading = False
 		if resize_boxes_after_load:
@@ -339,12 +347,10 @@ class SideBar(sidebar.SideBar):
 		self._debug('')
 		for name, box in self.boxes.items():
 			box.clearSelection(blockSignals=True)
-		self.SEARCH_FIELD_UGLY_HACK.blockSignals(True)
-		self.SEARCH_FIELD_UGLY_HACK.setText('')
+		qth.setValue(self.SEARCH_FIELD_UGLY_HACK, '', blockSignals=True)
 		self._searchTextChanged('', set_clear_filters_button=False)
-		self.SEARCH_FIELD_UGLY_HACK.blockSignals(False)
-
 		self.FILTERS_CHANGED('clearSidebarFilters', True)
+
 
 	def hasDefaultFilters(self):
 		"""
@@ -371,20 +377,38 @@ class SideBar(sidebar.SideBar):
 	def __load(self): pass
 	# ==========================================================================
 
-	def _loadFilterBoxes(self, guiValues, caller):
-		"""Update contents of filterboxes after selection has been changed in one
-		of them. This will update all boxes *except* the one that was changed, so
-		that the content of that one remains the same"""
-		# giga TODO: Use thread
+	def _loadFilterBoxes(self, guiValues, caller,
+	                     forceSavedValues=None, restoringSettings=False):
+		"""
+		Update contents of filterboxes after selection has been changed in one
+		of them.
+
+		Normally, this will update all boxes *except* the one that was
+		changed, so that the content of that one remains the same.
+
+		When restoring saved settings, forcedValues is passed. Should explain that"""
+		########################################if getattr(self, '_BUILDING', False):
+		########################################	return
+		assert forceSavedValues is None
 		self._debug2('')
 		tm = time.time()
+		forceSavedValues = forceSavedValues or {}
 		for k in self.boxes.keys():
-			if getattr(self, '_BUILDING', False):
-				return
-			if isinstance(self.boxes[k], taskbox.TaskFilterBox)\
-			   and not self.accordions[k].isCollapsed()\
-			   and caller != k:
-					self.boxes[k].loadTaskBox(guiValues)
+			#if isinstance(self.boxes[k], taskbox.TaskFilterBox)\
+			if self.accordions[k].isCollapsed():
+				# Todo: What about loading boxes when they're uncollapsed.
+				# Perhaps should just load them no matter what
+				pass
+			else:
+				if caller == k:
+					# Current box is the one that requested the load. We won't
+					# update it, so that its contents remain unchanged
+					##if k in forceSavedValues:
+					##	self.boxes[k].loadTaskBox(guiValues, forceLoad=forceSavedValues[k])
+					#else:
+					pass
+				else:
+					self.boxes[k].loadTaskBox(guiValues, restoringSettings=restoringSettings)
 		print 'SideBar_loadFilterBoxes() -  %s sec:' % round(time.time()-tm, 3)
 
 
@@ -392,7 +416,7 @@ class SideBar(sidebar.SideBar):
 		self._debug2('')
 		box = self.boxes[code]
 		guiValues = sb_load.getGuiValues(self, 'reloadBox')
-		box.loadTaskBox(guiValues, blockSignals=True)
+		box.loadTaskBox(guiValues, blockSignals=False)
 
 	# ==========================================================================
 	def __stuff(self): pass
@@ -412,15 +436,26 @@ class SideBar(sidebar.SideBar):
 		self.SEARCH_FIELD_UGLY_HACK.textChanged.connect(
 			lambda text: self._searchTextChanged(text))
 
+	def saveSidebarSettings_2019(self, caller=''): # Box2
+		import qshot.entities.task.page.task_page_scratch as scr
+		reload(scr)
+		qsettings, save = scr.saveSidebarSettings_2019(self, caller)
+		pprnt = pprint.pformat(save)
+		self.setToolTip(pprnt)
+		print save
+		return qsettings, save
+
+
+	def restoreSidebarSettings_2019(self, caller=''): # Box2
+		import qshot.entities.task.page.task_page_scratch as scr
+		reload(scr)
+		scr.restoreSidebarSettings_2019(self, caller)
+
 
 	def _getSavedGuiSettings(self):
-		self._debug('')
-		return
-		cf = self.config_page['config_global']['pages']['Task'].get('filters')
-		# hack 2015-06-14 - work_only checkBox isn't set based on saved settings
-		cf['work_only'] = True
-		cf['helloe-_getSavedGuiSettings'] = 2982982
-		return cf
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		settings = qsettings.value('widgets///'+self.objectName())
+		return settings
 
 
 	def _setClearButtonVisibility(self, filters=None, force_on=False):
@@ -434,10 +469,10 @@ class SideBar(sidebar.SideBar):
 	def _showAccordionClearButton(self, accordion, state):
 		self._debug2('')
 		if isinstance(accordion, basestring):
-			if accordion==BOXNAMES.projects:
-				raise Exception(BOXNAMES.projects)
-			if accordion==BOXNAMES.status:
-				raise Exception(BOXNAMES.status)
+		#	if accordion==BOXNAMES.projects:
+		#		raise Exception(BOXNAMES.projects)
+		#	if accordion==BOXNAMES.status:
+		#		raise Exception(BOXNAMES.status)
 			accordion = self.accordions[accordion]
 		if accordion.showClearButton() != state:
 			accordion.setShowClearButton(state)

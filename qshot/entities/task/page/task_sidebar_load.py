@@ -67,7 +67,7 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
 	taskSidebarGuiValues = taskSidebarGuiValues.copy()
 	taskSidebarGuiValues.pop(what,'')
 
-	# Completely useless comment:
+
 	filters = getSidebarFilters(taskSidebarGuiValues,
 	                            'BuildBoxQuery (%s)' % what)
 
@@ -152,7 +152,7 @@ def getGuiValues(SELF, caller):
 
 	if caller not in ('hasFilters', '_fillBoxesAfterBuild', 'taskSideBar.filtersChanged',
                       'BuildBoxQuery_get_filters', 'load/EntityPage.getPageFilters',
-	                  'TaskSideBar.filtersChanged'):
+	                  'TaskSideBar.filtersChanged', 'reloadBox'):
 		print ("SideBar__get_gui_values - unknown caller: '%s'" % caller)
 
 	projects   = [x.sourcedata['code']
