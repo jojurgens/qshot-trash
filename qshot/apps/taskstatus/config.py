@@ -52,7 +52,8 @@ DATABASE_SNAPSHOTS_WEEKLY = [
     [18, '2017-05-02', 'Tuesday',    'status_snapshot_2017-05-02_12.27.40'],
     [19, '2017-05-09', 'Tuesday',    'status_qshot4_2017-05-09_12h00_tuesday'],
     [20, '2017-05-16', 'Tuesday',    'status_qshot4_2017-05-16_12h00m_tuesday'],
-    [21, '2017-05-13', 'Tuesday',    'status_snapshot_2017-05-23_13.26.36'],
+    [21, '2017-05-23', 'Tuesday',    'status_snapshot_2017-05-23_13.26.36'],
+    [22, '2017-05-27', 'Tuesday',    'status_snapshot_2017-05-27_10.50.37'],
 ]
 
 SNAP_DATES =  ['2017-02-21','2017-02-14']
