@@ -199,7 +199,7 @@ def set_write_paths(comp, takes, shotname):
 	if not anim_take:
 		anim_take = [t for t in takes.data if t['layer']=='anim2']
 	if not anim_take:
-		nuke.message('Could not find any animation takes. Can\t set write node paths.')
+		nuke.message('Could not find any animation takes. Can\'t set write node paths.')
 		return False
 	anim_take = anim_take[0]
 

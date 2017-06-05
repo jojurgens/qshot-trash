@@ -4,20 +4,16 @@ import qshot.qt.qthelpers as qth
 import qshot.programs.dragon.paths as take_paths
 import qshot.icons2 as qicons
 from qshot import Path
-NUKE3 = qshot.HOSTNAME in ('stasjon70','sm01')
-if NUKE3:
-	import qshot.apps.qtray.launcher2 as launcher
-else:
-	import qshot.apps.qtray.launcher as launcher
+import qshot.apps.qtray.launcher as launcher
 
 
 class NukeActions(QtCore.QObject):
 	# Nuke Version, NukeX, Nuke Assist -  (9, False,True)
 	_nukeVersions = [(9,False, False), (9,True,False), (9,False,True),
 	                '',
-	                (10,False, False), (10,True,False), (10,False,True)]
-	if NUKE3:
-		_nukeVersions += ['', (11,False, False), (11,True,False), (11,False,True)]
+	                (10,False, False), (10,True,False), (10,False,True),
+	                '',
+	                (11,False, False), (11,True,False), (11,False,True)]
 
 	def __init__(self, parent, parent_menu_entity_type, lazy=False):
 		super(NukeActions, self).__init__(parent)
@@ -227,13 +223,10 @@ def launch_nukefile(filepath, nuke_version=9, nukeX=False, assist=False, **swall
 
 	import subprocess
 
-	nukeX = 'X' if nukeX else ''
+	nukeX = 'X' if (nukeX or assist) else ''
 	if assist:
 		nuke_version = '%s Assist' % nuke_version
-	if NUKE3:
-		what = 'Nuke%s %s' % (nukeX, nuke_version)
-	else:
-		what = 'Nuke%s %s/Qshot 3 beta' % (nukeX, nuke_version)
+	what = 'Nuke%s %s' % (nukeX, nuke_version)
 	batfile = launcher.PROGRAMS['nuke'][what]['execute']
 
 	cmd = r'%s "%s"' % (batfile, filepath)
