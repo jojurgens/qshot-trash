@@ -50,8 +50,8 @@ print '-'*80
 # ------------------------------------------------------------------------------
 
 # Defaults - move to global/project config
-HIGHRES_FORMAT = 'dpx'
-LOWRES_FORMAT  = 'jpeg'
+HIGHRES_FORMAT = 'exr'
+LOWRES_FORMAT  = 'jpg'
 JPEG_QUALITY   = 0.95
 VERSION_NAME   = 'v001'
 HIGHRES_OUTPUT_PATH = ''
@@ -457,12 +457,12 @@ class Qread(object):
 			# fix stupid name later
 			path_highres = path_highres.replace('.dpx','.exr')
 		write_master['file'].setValue(path_highres)
-		#write_master['file_type'].setValue(self.highres_format)
+		write_master['file_type'].setValue(self.highres_format)
 		write_master['beforeRender'].setValue("qnuke.create_output_dir('%s')" % path_highres)
 
 		write_lowres['file'].setValue(path_lowres)
-		#write_lowres['file_type'].setValue(self.lowres_format)
-		if self.lowres_format=='jpeg':
+		write_lowres['file_type'].setValue(self.lowres_format)
+		if self.lowres_format in ('jpeg','jpg'):
 			try:
 				write_lowres['_jpeg_quality'].setValue(self.jpeg_quality) # yes, this starts with underscore in nuke
 			except:
