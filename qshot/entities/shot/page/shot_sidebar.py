@@ -85,7 +85,7 @@ class SideBar(sidebar.SideBar):
 		boxes.tasks = ('tasks', 'Tasks')
 
 		# Restore box order from prefs
-		box_order = self._settings.get('box_order', [])# or boxes.keys()
+		box_order = self.sidebarSettings().get('box_order', [])# or boxes.keys()
 		if any([x not in box_order for x in boxes]):
 			# new box has been added since last time prefs were saved
 			box_order = boxes.keys()
@@ -105,7 +105,7 @@ class SideBar(sidebar.SideBar):
 	def _add_box(self, code, title):
 		self._debug2('')
 		tm = time.time()
-		collapsed = self._settings.get('collapse',{}).get(code)
+		collapsed = self.sidebarSettings().get('collapse',{}).get(code)
 		if collapsed is None and 'qshot-dev' not in __file__:
 			# default collapse some boxes
 			collapsed = code in ('sm_vfx','sm_shoot')

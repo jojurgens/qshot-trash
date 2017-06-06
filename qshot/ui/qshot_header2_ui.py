@@ -2384,7 +2384,7 @@ class Ui_MainWindow(object):
 		self.menuBar.addAction(self.menuBookmarks.menuAction())
 
 		self.retranslateUi(MainWindow)
-		QtCore.QObject.connect(self.window_closeButton, QtCore.SIGNAL(_fromUtf8("clicked()")), MainWindow.close)
+		#QtCore.QObject.connect(self.window_closeButton, QtCore.SIGNAL(_fromUtf8("clicked()")), MainWindow.close)
 		QtCore.QMetaObject.connectSlotsByName(MainWindow)
 
 	def retranslateUi(self, MainWindow):

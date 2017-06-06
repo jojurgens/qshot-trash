@@ -1,7 +1,7 @@
 """Classes handling iconic fonts"""
 
 #from __future__ import print_function
-from qshot.qt.QtCore import Qt, QObject, QPoint, QRect, qRound, QByteArray
+from qshot.qt.QtCore import Qt, QObject, QPoint, QRect, QByteArray
 from qshot.qt.QtGui import (QIcon, QColor, QIconEngine, QPainter, QPixmap,
                                 QFontDatabase, QFont)
 import json
@@ -59,7 +59,7 @@ class CharIconPainter:
         # for font-awesome. 16 * 0.875 = 14
         # The reason for not using full-sized glyphs is the negative bearing of
         # fonts.
-        draw_size = 0.875 * qRound(rect.height() * options['scale_factor'])
+        draw_size = 0.875 * round(rect.height() * options['scale_factor'])
         prefix = options['prefix']
 
         # Animation setup hook

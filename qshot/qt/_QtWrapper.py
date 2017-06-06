@@ -694,7 +694,6 @@ def _pyside2():
         Qt.QtGui.QItemSelectionModel = Qt._QtCore.QItemSelectionModel
         Qt.QtGui.QItemSelectionRange = Qt._QtCore.QItemSelectionRange
 
-        Qt.QtCore.qRound = round
 
 def _pyside():
     """Initialise PySide"""
@@ -784,8 +783,6 @@ def _pyqt5():
         Qt.QtGui.QItemSelectionModel = Qt._QtCore.QItemSelectionModel
         Qt.QtGui.QItemSelectionRange = Qt._QtCore.QItemSelectionRange
 
-        Qt.QtCore.qRound = round
-
 
 def _pyqt4():
     """Initialise PyQt4"""
@@ -852,6 +849,10 @@ def _pyqt4():
         Qt.QtCore.Property = Qt._QtCore.pyqtProperty
         Qt.QtCore.Signal = Qt._QtCore.pyqtSignal
         Qt.QtCore.Slot = Qt._QtCore.pyqtSlot
+
+        Qt.QtCore.pyqtProperty = Qt._QtCore.pyqtProperty # joju
+        Qt.QtCore.pyqtSignal = Qt._QtCore.pyqtSignal # joju
+        Qt.QtCore.pyqtSlot = Qt._QtCore.pyqtSlot # joju
 
         QCoreApplication = Qt._QtCore.QCoreApplication
         Qt.QtCompat.translate = (

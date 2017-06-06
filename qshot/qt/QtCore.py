@@ -3,14 +3,14 @@ from qshot import QT_VERSION
 from _QtWrapper.QtCore import *
 
 ##
-##if QT_VERSION.startswith('PySide'):
-##	PYSIDE     = True
-##	pyqtSignal = Signal
-##	pyqtSlQtot   = Slot
-##	QString    = unicode
-##	pyqtProperty = Property
-##	PYSIDE  = True
-
+#if QT_VERSION.startswith('PySide'):
+#	#PYSIDE     = True
+#	pyqtSignal = Signal
+#	#pyqtSlQtot   = Slot
+#	#QString    = unicode
+#	#pyqtProperty = Property
+#	#PYSIDE  = True
+#
 
 ##	import PySide.QtCore as PyQt_or_PySide
 ##else:
