@@ -104,7 +104,14 @@ def startup(): # print '\n'.join(sorted(sys.path))
 ##	print '-'*80
 
 	if EXECUTABLE in ('nuke','hiero'):
-		_foundry_startup()
+		# Add C:\qvisten_pipeline\python\py27-x64, C:\qvisten_pipeline\python\py27-x64\PyQt-maya2014,
+		# and remove any qscripts entries, except for qscripts/apps/nuke3
+		for i, x in enumerate(sys.path):
+			if 's:\\pipeline' in x.lower() and 'nuke' not in x.lower():
+				print 'sys.path.pop(%i) - %s' % (i,x)
+				sys.path.pop(i)
+		sys.path.insert(4, r'C:\qvisten_pipeline\python\py27-x64')
+		sys.path.insert(5, r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2014')
 
 	sys.path = [x for x in sys.path if x]
 	__main__.__QSHOT_STARTED__ = dt.datetime.now()
@@ -128,16 +135,6 @@ def _maya_startup(maya_mel):
 		print 'performFileDropAction:',maya_mel.eval('whatIs performFileDropAction'),'# 39831'
 		#print qshotDrop
 
-def _foundry_startup():
-	for i, x in enumerate(sys.path):
-		if 'qscripts' in x and 'nuke' not in x:
-			print 'sys.path.pop(%i) - %s' % (i,x)
-	for i, x in enumerate(sys.path):
-		if 's:\\pipeline' in x.lower() and 'nuke' not in x.lower():
-			print 'sys.path.pop(%i) - %s' % (i,x)
-			sys.path.pop(i)
-	sys.path.insert(4, r'C:\qvisten_pipeline\python\py27-x64')
-	sys.path.insert(5, r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2014')
 
 def setup_ipython():
 	from IPython.core.display import display, HTML
