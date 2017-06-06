@@ -1,8 +1,18 @@
 from __future__ import division
-import time, sys
+import time, sys, os
 import datetime as dt
 import csv
 TM = time.time()
+# ------------------------------------------------------------------------------
+# set sys.path
+import imp
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+# ------------------------------------------------------------------------------
+
+
 """
 frame_pid = 151013
 frame_id = 1
@@ -473,10 +483,10 @@ def save_agenda_csv(jobs, filepaths, updated_after=None, ids=None):
 
 	rows = []
 	columns = ('frame job.id job.name job.status job job.projectname'
-		       ' job.seq job.shot job.user job.type'
+		       ' job.seq job.shot job.type job.frame_avg'
 		       ' host host_group'
 		       ' status cpu peak'
-		       ' week started completed date time elapsed cpu_mins').split(' ')
+		       ' completed date time elapsed elapsed_hrs cpu_mins').split(' ')
 	# work.name work.id
 	jobs = sorted(jobs, key=lambda x: x['id'])
 	for job in jobs:
@@ -491,6 +501,11 @@ def save_agenda_csv(jobs, filepaths, updated_after=None, ids=None):
 				   'olsenbanden_2017': 'olsen',
 				   'knerten4': 'k'}
 
+			# Skip a few jobs we know have the wrong elapsed value in stupid Qube
+			# Goddamn piece of shit Qube fuck you
+			if (job['id'] in (171389,169060,171389,173013,173013,173028,169973) and wrk['summary']['timetotal_mins']>500):
+				continue
+			# correct: 169069 168466 168570 168401 168466 168570
 			if not wrk['timecomplete']:
 				wrk['timecomplete']
 			if (wrk['timecomplete'] and wrk['timecomplete'] < updated_after)\
@@ -505,11 +520,11 @@ def save_agenda_csv(jobs, filepaths, updated_after=None, ids=None):
 			                                           .split('(arn')[0]\
 			                                           .replace('whitewater','whwtr'), job['id']),
 				'job.status':    job['status'],
-				#'job.frame_avg': job.get('_agenda_summary', {}).get('agenda_average_min'),
+				'job.frame_avg': int(job.get('_agenda_summary', {}).get('agenda_average_min', 0)),
 				'job.status':    job['status'],
 				'job.seq':       job['_seqname'],
 				'job.shot':      job['_shotname'],
-				'job.user':      job['user'],
+				#'job.user':      job['user'],
 				'job.type':      job['_rendertype'],
 				'job.projectname': prj.get(job['_projectname'],job['_projectname']) or 'kardemomme',
 
@@ -523,33 +538,42 @@ def save_agenda_csv(jobs, filepaths, updated_after=None, ids=None):
 				'status':       wrk['status'],
 				'cpu':          wrk['summary']['cpu'],
 				'peak':         wrk['summary']['peak'],
-				'week':         wrk['week'],
-				'started':      wrk['timestart'],
+				#'week':         wrk['week'],
+				#'started':      wrk['timestart'],
 				'completed':    wrk['timecomplete'],
 
 				# fix timecumulative_min on incomplete agendas!
 				'elapsed':   wrk['summary']['timetotal_mins'],
+				'elapsed_hrs': round(wrk['summary']['timetotal_mins'] / 60, 1),
 				'cpu_mins':  wrk['summary']['timecumulative_mins']
 			})
 			if wrk['timecomplete']:
-				rows[-1]['date'] = wrk['timecomplete'].strftime('%b %d')
-				rows[-1]['time'] = wrk['timecomplete'].strftime('%H:%M:%S')
+				#rows[-1]['date'] = wrk['timecomplete'].strftime('%b %d, %a')
+				rows[-1]['date'] = wrk['timecomplete'].strftime('%m-%d, %a')
+				rows[-1]['time'] = wrk['timecomplete'].strftime('%d - %H:%M:%S')
 			else:
 				rows[-1]['date'] = None
 				rows[-1]['time'] = None
 
-			if rows[-1]['host_rank']=='0144':
-				rows[-1]['host_group'] = '2 Big Beasts (rank 144)'
-			if rows[-1]['host_rank']=='0110':
-				rows[-1]['host_group'] = '3 Best Render Machines (rank 110)'
-			if rows[-1]['host_rank'] in ('0055','0060','0064'):
-				rows[-1]['host_group'] = '4 Medium Render Machines (rank 60)'
-			if rows[-1]['host_rank'] in ('0027','0029','0030','0032','0036','0038','0042'):
-				rows[-1]['host_group'] = '6 Low End Machines (rank 30)'
-			if rows[-1]['host_rank'] in ('0001','0013'):
-				rows[-1]['host_group'] = '7 Crap Machines'
-			if rows[-1]['host_rank'] in ('0',0):
-				rows[-1]['host_group'] = '5 CLOUD'
+			try:
+				rank = int(rows[-1]['host_rank'])
+			except:
+				rank = 0
+			if rank==144:
+				rows[-1]['host_group'] = '1 - Rank 144'
+			elif rank==110:
+				rows[-1]['host_group'] = '2 - Rank 110'
+			elif rank in (55,60,64):
+				rows[-1]['host_group'] = '3 - Rank 60'
+			elif rank in ('0',0) or wrk['host'].startswith('Az') or wrk['host'].startswith('batch'):
+				rows[-1]['host_group'] = '4 - CLOUD'
+			elif rank in (27,29,30,32,36,38,42):
+				rows[-1]['host_group'] = '5 - Rank 30'
+			elif rank in (1,2,13):
+				rows[-1]['host_group'] = '6 - Crap'
+			else:
+				rows[-1]['host_group'] = '7 - Whatever'
+
 
 	for csvfile in filepaths:
 		with open(csvfile, 'w') as csvfile:
@@ -563,5 +587,5 @@ def save_agenda_csv(jobs, filepaths, updated_after=None, ids=None):
 if __name__=='__main__':
 	tm = time.time()
 	agendas = save_agenda_csv(None, [r'C:\qvisten_pipeline\qshot-stable-3\qshot\apps\pivot\static\flexmonster\agendas.csv',
-	                                 r'N:\elias\.config\agendas.csv'])
+	                                 Path(r'\\qfile01\feature\elias\.config\qube_agendas\agendas.csv').append_date(now=True)])
 	print 'Saved %i agendas in %s sec' % (len(agendas),round(time.time()-tm, 3))
