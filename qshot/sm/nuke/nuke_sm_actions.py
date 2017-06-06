@@ -47,6 +47,9 @@ class NukeActions(QtCore.QObject):
 		try:
 			self.paths = take_paths.get_paths(**self.shot)
 		except Exception as err:
+			self.paths = None
+			self.comp_files, self.cleanup_files = [], []
+			self.comp_dir_exists = False
 			qth.makeAction(self.menu,
 			               "Error 38382: "+repr(err), enabled=False)
 			return
@@ -110,6 +113,8 @@ class NukeActions(QtCore.QObject):
 					               enabled = batch)
 
 	def _folderActions(self):
+		if not self.paths:
+			return
 		menu = self.menu
 		menu.addSeparator()
 		qth.makeAction(menu, "Open Comp Folder",
