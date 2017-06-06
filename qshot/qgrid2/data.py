@@ -728,15 +728,17 @@ class DisplayData(QtCore.QObject):
 		row.DATA = self
 		#row.ROWDATA = rowdata
 		row.ROWNUMBER = rowNum
-		if TOTALLY_FUCKING_REFACTOR:
+		if _TIMING and TOTALLY_FUCKING_REFACTOR:
 			_TIMING['Data.setRowData'][0] += 1
 			_TIMING['Data.setRowData'][1] += time.time()-tm
 			return row
 
 		#row.COLUMN_NAMES = self.columnNames
 
-		_TIMING['Row init'][1] += time.time()-tm
-		_TIMING['Row init'][0] += 1
+		if _TIMING:
+			_TIMING['Row init'][1] += time.time()-tm
+			_TIMING['Row init'][0] += 1
+			tm = time.time()
 
 ##		FASTER_SET_SHIT = {'rowSourceData': rowdata,
 ##				           'requestRefreshCallback': self.requestRefreshCallback,
@@ -745,8 +747,7 @@ class DisplayData(QtCore.QObject):
 ##				           'controller': self.controller
 ##				           }
 
-		if _TIMING:
-			tm = time.time()
+
 		if TIMING_DEBUG_SUCKERS:
 			row._lazyColumnsTuple3 = dict((cn,None) for cn in self.columnNames)
 			row._lazyColumnsTuple4 = [None for x in self.columnNames]

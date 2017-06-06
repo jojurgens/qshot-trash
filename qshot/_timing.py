@@ -5,12 +5,12 @@ import pprint
 
 OPTIONS = {
     'time_entity_grid_load':      False,
-    'print_entity_grid_load':     True,
+    'print_entity_grid_load':     False,
     'time_task_sidebar':          True ,
 
-    'qgrid.data':                 True,
+    'qgrid.data':                 False,
 
-    'task_summary':               True,
+    'task_summary':               False,
     'time_qgrid_delegates':       False,
     'filmstrip_timing':           False,
 

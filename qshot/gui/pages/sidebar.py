@@ -64,31 +64,26 @@ class SideBar(stateful.StatefulScrollArea):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.SideBar(default)')
 
 
-	def __init__(self, parent, _WIDGETNAMEX='', config_page=None, appSb2019=None): # used by task
-		self._debug('')
+	def __init__(self, parent, _WIDGETNAMEX='', config_page=None, appSb2019=None):
+
 		self.DICT = self.__dict__
 		self.LOAD_IDS = []
 		_WIDGETNAMEX = _WIDGETNAMEX or config_page['name'] + '/SideBar'
 		self.appSb2019 = appSb2019
 		self._info("SideBar <%s> name='%s'" % (self.__class__.__name__, _WIDGETNAMEX))
 
-		if CONFIG.BETA_DELAYED_BUILD:
-			self.CALLBACK_WHEN_BUILT = None
-			self.BUILT = False
-
 		super(SideBar, self).__init__(parent, _WIDGETNAMEX, config_page)
 		self._projectname = config_page['projectname']
 		self.boxes = {}
 		self.accordions = {}
 		self._debug_printing = False
-		self._settings = self.sidebarSettings()
 
 		self._BUILDING = True
 		self.build()
 		self._BUILDING = False
 
 
-	def build(self): # used by task
+	def build(self):
 		self._debug('')
 		self.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
@@ -124,14 +119,14 @@ class SideBar(stateful.StatefulScrollArea):
 		self._setupBoxSignals()
 
 
-	def refreshClearButtons(self): # used by task
+	def refreshClearButtons(self): # used by task_sidebar
 		"""Show clear button in accordion header if box has any active filters."""
 		#self._debug3('')
 		for code, box in self.boxes.items():
 			state = box.hasFilters()
 			self.accordions[code].setShowClearButton(state, repaint=True)
 
-	def _setBoxHeightsFromContent(self, caller=None): # used by task
+	def _setBoxHeightsFromContent(self, caller=None): # used by task_sidebar
 		"""Auto-set height of boxes based on content. Task SideBar only"""
 		#self._debug3('_setBoxHeightsFromContent start - called from %s'%caller)
 		for box in self.boxes.values():
@@ -143,11 +138,10 @@ class SideBar(stateful.StatefulScrollArea):
 	def __load_and_filters(): pass
 
 
-	def get_standard_filters(self, caller=''): # used by task
-		#self._debug3('')
+	def get_standard_filters(self, caller=''): # used by task_sidebar
+		#self._debug3('%s-SideBar.get_filters() - called from %s' \
+		#                % (self.config_page['page_type'], caller))
 		assert isinstance(caller, basestring), TypeError('caller')
-##		self.__critical('%s-SideBar.get_filters() - called from %s' \
-##		                % (self.config_page['page_type'], caller))
 
 		filters = {'custom_search_filter': False}
 
@@ -180,17 +174,18 @@ class SideBar(stateful.StatefulScrollArea):
 		return filters
 
 
-	def getSidebarFilters(self, caller):
+	def getSidebarFilters(self, caller): # overridden by task_sidebar
 		#self._debug3('')
 		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
 		return epl.getSidebarFilters(self, caller)
 
 
-	def hasFilters(self): # SideBar -  # used by task
+	def hasFilters(self): # SideBar - # overridden by task_sidebar
 		#self._debug3('')
 		return self.getSidebarFilters('hasFilters') != {}
 
-	def hasDefaultFilters(self): # implemented on task sidebar
+
+	def hasDefaultFilters(self): # overridden by task_sidebar
 		"""
 		Usually equivalent to ``hasFilters()``, but in cases where a sidebar has
 		a default set of filters (active projects on the Task page, for example),
@@ -201,8 +196,7 @@ class SideBar(stateful.StatefulScrollArea):
 		return None
 
 
-
-	def clear(self):
+	def clear(self): # overridden by task_sidebar
 		self._debug('')
 		for code, box in self.boxes.items():
 			box.clearSelection(blockSignals=True)
@@ -215,18 +209,10 @@ class SideBar(stateful.StatefulScrollArea):
 		if hasattr(self, 'SEARCH_FIELD_UGLY_HACK'):
 			qth.setValue(self.SEARCH_FIELD_UGLY_HACK, '', True)
 
-
-	def _emit_filters_changed(self, *x): # used by task
-		self._debug('')
-		qshot.crashprint('tagcrash', '-----EMIT sidebar_filters_changed-----')
-		self.sidebar_filters_changed.emit()
-		print 'STOP refreshClearButtons'
-		self.refreshClearButtons()
-
 	def __settings(): pass
 
 	@qshot.catch_errors
-	def applySidebarSettings(self): # used by task
+	def applySidebarSettings(self): # used by task_sidebar
 		self._debug('')
 		#super(SideBar, self).applySidebarSettings()
 ##        if 'quickfilters' in self.boxes:
@@ -242,13 +228,11 @@ class SideBar(stateful.StatefulScrollArea):
 		for box in self.boxes.values():
 			if hasattr(box, 'applyBoxSettings'):
 				box.applyBoxSettings()
-			elif 'task_sidebar_box' not in str(box):
-				print 'No applyBoxSettings method'
 		self.refreshClearButtons()
 
 
 	#@qshot.catch_errors
-	def saveSidebarSettings_2019(self): # SideBar # used by task
+	def saveSidebarSettings_2019(self): # SideBar
 		"""Save filterBox order and collapse state"""
 		self._debug('')
 		# save accordion collapse state
@@ -282,17 +266,25 @@ class SideBar(stateful.StatefulScrollArea):
 		qsettings.setValue('widgets///'+self._WIDGETNAMEX, save)
 
 
-
-	def sidebarSettings(self): # used by task
+	def sidebarSettings(self): # used by task_sidebar
 		self._debug('')
+		assert self._WIDGETNAMEX == self.objectName()
 		qsettings = QtCore.QSettings(*qshot.__id__)
-		return qsettings.value('widgets///'+self._WIDGETNAMEX, {})
+		return qsettings.value('widgets///'+self.objectName(), {})
 
 	def __signals(): pass
 
-	def leaveEvent(self, event): # used by task
+	def _emit_filters_changed(self, *x): # used by task_sidebar
+		self._debug('')
+		qshot.crashprint('tagcrash', '-----EMIT sidebar_filters_changed-----')
+		self.sidebar_filters_changed.emit()
+		self.refreshClearButtons()
+
+
+	def leaveEvent(self, event): # used by task_sidebar
 		#self._debug3('')
 		self._setBoxHeightsFromContent()
+
 
 	def _setupBoxSignals(self):
 		self._debug('')
