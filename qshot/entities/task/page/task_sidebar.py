@@ -49,13 +49,15 @@ class SideBar(sidebar.SideBar):
 	def build(self):
 		super(SideBar, self).build()
 		self._debug('Finish building Task sidebar')
-		self._fillBoxesAfterBuild()
+##		self._fillBoxesAfterBuild()
 		qth.addWidgetToolTips(self)
 
 	def _fillBoxesAfterBuild(self):
 		#filters = self.get_filters('TaskSideBar.build')
 		self._debug('')
 		settings = self._getSavedGuiSettings()
+		settings2 = self.sidebarSettings()
+		assert settings == settings2
 		if settings.get('guiFilters'):
 			self.restoreSidebarSettings_2019('_fillBoxesAfterBuild')
 			##self._loadFilterBoxes(settings.get('guiFilters'),
@@ -351,6 +353,9 @@ class SideBar(sidebar.SideBar):
 		self._searchTextChanged('', set_clear_filters_button=False)
 		self.FILTERS_CHANGED('clearSidebarFilters', True)
 
+	def clear(self):
+		raise NotImplemented('use clearSidebarFilters')
+
 
 	def hasDefaultFilters(self):
 		"""
@@ -372,6 +377,9 @@ class SideBar(sidebar.SideBar):
 		   and not filters[BOXNAMES.text_search]:
 			return True
 		return False
+
+	def hasFilters(self):
+		return super(SideBar, self).hasFilters()
 
 	# ==========================================================================
 	def __load(self): pass
