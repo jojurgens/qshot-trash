@@ -22,7 +22,7 @@ K4_PIPELINE_STEPS = _(
                           'model',
                           'rig'],
               Shot     = ['animatic', 'editorial', 'shoot', 'track', 'setup', 'block','anim','cache_anim','light','comp',],
-              Shot_playable = ['animatic','shoot','track','block','anim','cache_anim','light','comp',],
+              Shot_playable = ['animatic','shoot','denoise','track','block','anim','cache_anim','light','comp',],
               Shot_notable  = ['editorial','track','setup', 'block','anim','light','comp',],
               Sequence = ['shoot', 'track', 'setup', 'block','anim','light','comp',]
               ),

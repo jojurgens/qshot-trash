@@ -19,10 +19,22 @@ def doSHITBANG(jobids):
 	piss = arnold_info.main(jobids, print_=False)
 	for job, info in piss:
 		info['updated'] = 'Updated %s:' % dt.datetime.now().strftime('%B %d, %H:%M:%S')
-		update = {'notes': '{text}\n{updated}\n\n{more_text}'.format(**info),
-		          'name': info['new_name']}
-		qb.modify(update, job['id'])
-		print job['name']#,'\n',info['new_name'],'\n'
+		try:
+			current_note = job['notes'].split('\n\n')[-1]
+		except:
+			current_note = ''
+		update = {}
+
+		if job['notes'].split('\n\n')[-1] != info['more_text'].split('\n\n')[-1]:
+			print 'Set note', job['name']
+			update['notes'] = '{text}\n{updated}\n\n{more_text}'.format(**info)
+
+		if job['name'] != info['new_name']:
+			update['name'] = info['new_name']
+			print 'Set name', job['name']
+
+		if update:
+			qb.modify(update, job['id'])
 
 if __name__=='__main__':
 	jobs = [j['id'] for j in qb.jobinfo(status=['running','pending']) if 'arnold' in j['name']]

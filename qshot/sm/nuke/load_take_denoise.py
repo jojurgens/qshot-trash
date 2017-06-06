@@ -71,8 +71,8 @@ def main(NUKE_EXECUTE_ON_STARTUP = '',
 
 	if readNodes:
 		readNodes[0]['file'].setValue(NUKE_INPUT)
-		readNodes[0]['first'].setValue(NUKE_STARTFRAME)
-		readNodes[0]['last'].setValue(NUKE_ENDFRAME)
+		readNodes[0]['first'].setValue(int(NUKE_STARTFRAME))
+		readNodes[0]['last'].setValue(int(NUKE_ENDFRAME))
 		log(2, "qshot: readNodes[0]['file'].setValue(%s)" % NUKE_INPUT)
 		log(2, "qshot: readNodes[0]['first'].setValue(%s)" % NUKE_STARTFRAME)
 		log(2, "qshot: readNodes[0]['last'].setValue(%s)" % NUKE_ENDFRAME)
@@ -95,6 +95,7 @@ def main(NUKE_EXECUTE_ON_STARTUP = '',
 				enable_nodes = [n for n in nuke.allNodes() if n.name()==name]
 				log(2, 'enable %s %s' % (name, enable_nodes))
 				enable_nodes[0]['disable'].setValue(0)
+
 		if NUKE_DISABLE_NODES:
 			log(2, 'DISABLING NODES: %s' % NUKE_DISABLE_NODES)
 			for name in NUKE_DISABLE_NODES:

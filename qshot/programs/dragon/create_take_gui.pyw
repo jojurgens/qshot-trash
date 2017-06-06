@@ -7,7 +7,7 @@
 ##    db takename: q121.0_s349.0_anim2_t2
 
 
-VERSION = '1.1.2'
+VERSION = '1.1.3'
 # ------------------------------------------------------------------------------
 # set sys.path
 import imp, os, sys
@@ -24,6 +24,7 @@ from socket import gethostname
 import qshot
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
+import qshot.config2.color as colorconf
 
 class CreateTakeError(Exception):
 	pass
@@ -193,7 +194,6 @@ class CreateTakeGui(window2.MainWindow):
 			seqname     = self.args['seqname']
 			shotname    = self.args['shotname']
 		return projectname, seqname, shotname
-
 
 
 	def fetch_takes(self):
@@ -558,8 +558,13 @@ class Form(QtCore.QObject, details._FormBase):
 ##		#statuses = config_tasks.get_statuses('Task', self.DADDY.args['projectname'], 'shoot')
 ##		self.gui.f_status.addItems(statuses)
 
+		self.gui.f_animator.view().setMinimumWidth(100)
+		self.gui.f_animator.view().setMinimumHeight(125)
 		self.gui.f_aperture.view().setMinimumHeight(320)
-		self.gui.f_shutter.view().setMinimumHeight(450)
+		self.gui.f_shutter.view().setMinimumHeight(550)
+		self.gui.f_lens.view().setMinimumHeight(525)
+		self.gui.f_camera.view().setMinimumHeight(330)
+		self.gui.f_camera.view().setMinimumWidth(120)
 
 		self._fill_combos()
 
@@ -607,17 +612,21 @@ class Form(QtCore.QObject, details._FormBase):
 			self.gui.f_shutter.addItem(x)
 
 		self.gui.f_camera.addItem('')
-		self.gui.f_camera.view().setMinimumHeight(280)
 		for x in cameras:
 			self.gui.f_camera.addItem(x)
 		self.gui.f_lens.addItem('')
-		self.gui.f_lens.view().setMinimumHeight(250)
 		for x in lenses:
 			self.gui.f_lens.addItem(x)
 
 		self.gui.f_animator.addItem('')
 		for x in details_config.get_animators(self.DADDY.args['projectname']):
 			self.gui.f_animator.addItem(x)
+
+		self.gui.f_camera_assistant.clear()
+		self.gui.f_camera_assistant.addItem('')
+		self.gui.f_camera_assistant.addItem('Maren')
+		self.gui.f_camera_assistant.addItem('Nicolai')
+		self.gui.f_camera_assistant.addItem('Maren/Nicolaiuts')
 
 	def clear(self, *x): # not in use
 		if self.gui.mode_edit.isChecked():
@@ -865,7 +874,7 @@ class Form(QtCore.QObject, details._FormBase):
 		                     **kwargs):
 		self.DADDY.CURRENT_SHOT = locals().copy()
 		self.DADDY.CURRENT_SHOT['code'] = shotname # hacky ugly shit
-		self.DADDY.CURRENT_SHOT['projectname'] = 'solan2'
+		self.DADDY.CURRENT_SHOT['projectname'] = 'solan3'
 		if not shot_id:
 			shot_id
 		self.DADDY.CURRENT_SHOT['id'] = shot_id
@@ -1062,10 +1071,10 @@ class Form(QtCore.QObject, details._FormBase):
 			self.gui.mode_edit.setChecked(True)
 			self.gui.mode_edit.clicked.emit(True)
 			del(self.HACKFUCK)
-			self.gui.b_create.setStyleSheet(BUTTON_STYLESHEET['disabled'])
-##			self.gui.b_copy_path.setStyleSheet(BUTTON_STYLESHEET['grey'])
-##			self.gui.b_open_dir.setStyleSheet(BUTTON_STYLESHEET['grey'])
-##			self.gui.b_refresh_qshot.setStyleSheet(BUTTON_STYLESHEET['grey'])
+			self.gui.b_create.setStyleSheet(colorconf.BUTTON_CSS['disabled'])
+##			self.gui.b_copy_path.setStyleSheet(colorconf.BUTTON_CSS['grey'])
+##			self.gui.b_open_dir.setStyleSheet(colorconf.BUTTON_CSS['grey'])
+##			self.gui.b_refresh_qshot.setStyleSheet(colorconf.BUTTON_CSS['grey'])
 			self.gui.label_layer_take.setStyleSheet('')
 		else:
 			#228b
@@ -1088,10 +1097,10 @@ class Form(QtCore.QObject, details._FormBase):
 			except:
 				pass
 			del(self.HACKFUCK)
-			self.gui.b_create.setStyleSheet(BUTTON_STYLESHEET['blue'])
-##			self.gui.button_finish_take.setStyleSheet(BUTTON_STYLESHEET['disabled'])
-##			self.gui.b_open_dir.setStyleSheet(BUTTON_STYLESHEET['disabled'])
-##			self.gui.b_refresh_qshot.setStyleSheet(BUTTON_STYLESHEET['disabled'])
+			self.gui.b_create.setStyleSheet(colorconf.BUTTON_CSS['blue'])
+##			self.gui.button_finish_take.setStyleSheet(colorconf.BUTTON_CSS['disabled'])
+##			self.gui.b_open_dir.setStyleSheet(colorconf.BUTTON_CSS['disabled'])
+##			self.gui.b_refresh_qshot.setStyleSheet(colorconf.BUTTON_CSS['disabled'])
 			self.gui.label_layer_take.setText('No Take Loaded')
 			self.gui.label_layer_take.setStyleSheet('color:grey')
 
@@ -1312,50 +1321,6 @@ def _write_xml(paths, i):
 	paths['xml'].write(text)
 
 
-
-BUTTON_STYLESHEET = {
-    'blue': """
-        QPushButton {
-            padding: 7px;
-            font-weight: bold;
-            background: #4479BA;
-            color:  white;
-            border: solid 1px #20538D;
-            border-radius: 4px;
-         }
-        QPushButton::hover {
-             background: orange;
-             color: black;
-          }""",
-              'grey': """
-        QPushButton {
-            padding: 7px;
-            font-weight: bold;
-            background: rgb(100,100,100);
-            color: #FFF;
-            border: solid 1px #20538D;
-            border-radius: 4px;
-        }
-        QPushButton::hover {
-            background: orange;
-            color: black;
-        }
-        QPushButton::checked {
-            background: #4479BA;
-            color: white;
-         }""",
-             'disabled': """
-        QPushButton {
-            padding: 7px;
-            font-weight: bold;
-            background: rgb(110,110,110);
-            color: rgb(150,150,150);
-            border: solid 1px #20538D;
-            border-radius: 4px;
-         }"""
-}
-
-
 if __name__=='__main__':
 	SHOT = {'code': u'q666.6_s666.6',
 		    'entity_type': 'Shot',
@@ -1393,7 +1358,6 @@ if __name__=='__main__':
 	ARGS = {}
 	if 'qshot-dev' in __file__:
 		ARGS = take_commands.extract_args_from_shot(SHOT)
-
 	from qshot.qt.darkscheme import applyScheme
 
 	window = CreateTakeGui(**ARGS)

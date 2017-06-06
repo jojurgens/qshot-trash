@@ -204,8 +204,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		if self.page_type == 'Shot': # also used by Sequence page etc
 			def after_save(records):
 				ids = [r.id for r in records]
-				self.reloadGrid('cmd_create', filters=qshot.NO_VALUE,
-				                force_load=ids, select_rows=ids)
+				self.reloadGridFromPage('cmd_create', filters=qshot.NO_VALUE,
+				                        force_load=ids, select_rows=ids)
 			import qshot.gui.create_entities as cr
 			reload(cr)
 			slected_seq = self.sidebar.boxes['seqlist'].content.selectedEntities()
@@ -237,7 +237,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			import qshot.entities.shot.shot_commands as shtcmd
 
 			shtcmd.rotate_shots(self.get_selected_entities())
-			self.reloadGrid('ROTATE:180', emit_selection_changed=True)
+			self.reloadGridFromPage('ROTATE:180', emit_selection_changed=True)
 
 		elif what=='finish_shoot_command':
 			self._set_shoot_finished('fin')
@@ -281,10 +281,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 ##				self.sub_tabs.tabs['Take'].content.GRID._curr ent_filters = None
 ##			except:
 ##				print 'FAIL need to clear saved filters on Take ta in order to force reload to happen'
-##			self.reloadGrid('after shoot fin',
-##		                     busyCursor=False,
-##		                     include _ids = [slected[0]['id']],
-##		                     emit_selection_changed=True)
+##			self.reloadGridFromPage('after shoot fin',
+##		                             busyCursor=False,
+##		                             include _ids = [slected[0]['id']],
+##		                             emit_selection_changed=True)
 
 
 class EmbeddedPage_LoadManager(qshot.gui.pages.entity_page.LoadManager):

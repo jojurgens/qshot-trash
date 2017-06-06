@@ -28,9 +28,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('id',            '',          'id',   False,   {'hidden': True}),
 		    icon_columns.StatusColumn(width=20, gridConfig = gridConfig),
 
-			('code',          'Name',      'str',  EDIT,   {'wordwrap': False,
-		                                                    #'cellDelegateClass': entity_columns.SeqColorDelegate,
-		                                                    'delegate': 'shot'}),
+			('code',          'Name',      'str',  EDIT,   {'wordwrap': False}),
 
 			('title',         '',          'str',  EDIT,   {}),
 
@@ -52,7 +50,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 			('description',   '',          'str',  EDIT,   {'wordwrap': True,
 		                                                    'lineBreaks': True,
-		                                                    'showTooltip': True}),
+		                                                    'showCellTooltip': True}),
 			#('color1',          '',      'str',  False,   {'cellDelegateClass': entity_columns._SeqColorDelegate,}),
 			#('color2',          '',      'str',  False,   {'cellDelegateClass': entity_columns._SeqColorDelegate_BoldAgainstWhite,}),
 

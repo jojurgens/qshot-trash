@@ -35,22 +35,6 @@ class ToolBar(qshot.gui.toolbar3.ToolBar):
 		self.report_window.signal_saved_report.connect(
 		    lambda note_id: qshot.gui.misc.on_saved_bug_report(window, note_id))
 
-##		STYLESHIT = """
-##		QPushButton {
-##			padding: 4px;
-##			background: rgb(80,80,80);
-##			color: #FFF;
-##			border: 1px solid rgb(40,40,40);
-##			border-radius: 4px;
-##		 }
-##		QPushButton::clicked {
-##			background: #4479BA;
-##			color: white;
-##		}
-##		QPushButton::hover {
-##			background: orange;
-##			color: black;
-##		 }"""
 ##		self.button_mark_as_read = QtGui.QPushButton(self)
 ##		self.button_mark_as_read.setText('  Mark All as Read  ')
 ##

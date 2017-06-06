@@ -915,8 +915,9 @@ def find_dupe_tasks():
 	dupes_dict = {}
 	for key, tt in tasks.items():
 		if len(tt)>1:
-			dupes.append(tt)
-			dupes_dict[key] = tt
+			if tt[0].code not in ('vase_texture','sewer_texture','office_ext_texture'):
+				dupes.append(tt)
+				dupes_dict[key] = tt
 
 	dupe_ids = {}
 	if dupes:
@@ -1085,8 +1086,24 @@ def _update_declarative(changes, entity_type, columns, result, commit, events):
 ##result['records'] = api.find(entity_type, id=ids).records
 ##print [r._thumbnail for r in result['records']]
 
+PROJECT_COMMANDS = [
+    'cleanup_task_users',
+    'task_set_thumbnail_asset',
+    'c',
+    'note_set_thumbnail',
+    'note_set_links', # slow
+    'update_sequence_summaries',
+    'version_set_shotseqname',# fuck slow
+    'set_seq_tasks',
+]
+
 if __name__=='__main__':
-	version_set_shotseqname('knerten4')
+	cleanup_task_users('olsenbanden_2017')
+	task_set_thumbnail_asset('olsenbanden_2017')
+	task_set_thumbnail_shot('olsenbanden_2017')
+	task_set_thumbnail_shot('olsenbanden_2017')
+	note_set_thumbnail('olsenbanden_2017')
+	version_set_shotseqname('olsenbanden_2017')
 	#version_set_shotseqname('solan3')
 	#for prj in ('elias','hakkebakke'):
 	#	cleanup_task_users(prj)

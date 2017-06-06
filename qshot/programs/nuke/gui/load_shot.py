@@ -109,7 +109,8 @@ class QreadGui(QtGui.QMainWindow):
 ##	window_height = ((540, 510)[IS_NUKE], (590, 550)[IS_NUKE])['current' not in __file__]
 ##	if 'nuke9' in sys.executable.lower():
 ##		window_height = 590
-	window_height = 590
+	window_height = 520
+
 
 	__debug    = qshot.loggers.register_logger('LoadShotGui').debug
 	__info     = qshot.loggers.register_logger('LoadShotGui').info
@@ -235,16 +236,16 @@ class QreadGui(QtGui.QMainWindow):
 			('load_footage',      'Load Footage',            self.cmd_load_footage,     ic.nuke.read,       ''),
 			('clear',             'Clear Footage',           self.cmd_clear,            ic.nuke.read_clear, 'Reset qRead and qWrite nodes'),
 			('','','','',''),
+			('open_nukefile',     'Open Shot Nuke File',     self.cmd_open_shotfile,    ic.filetypes.nk,     'Open the latest Nuke file in the shot/comp folder - if it exists'),
 			('open_master_tpl',   'Open Master Template',    self.cmd_open_master_tpl,  ic.filetypes.nk,     'Open the project template'),
 			('open_seq_tpl',      'Open Seq Template',       self.cmd_open_seq_tpl,     ic.filetypes.nk,     'Open the sequence template if it exists'),
-			('open_nukefile',     'Open Shot Nuke File',     self.cmd_open_shotfile,    ic.filetypes.nk,     'Open the latest Nuke file in the shot/comp folder - if it exists'),
 			('','','','',''),
 		    ('open_shotdir',      'Open Shot Folder',        self.cmd_open_shotdir,     ic.filetypes.folder,  ''),
 		    ('open_seqtpldir',    'Open Seq Template Folder',self.cmd_open_seqtpldir,   ic.filetypes.folder,  ''),
 			('','','','',''),
 			('save_seq_template', 'Save as Seq Template',    self.cmd_save_seq_template,ic.actions.save_black, 'Save as the current sequence\'s template'),
 			('save_shot',         'Save as Shot Nuke File',  self.cmd_save_shot,        ic.actions.save_black, 'Save the currently open file to the shot/comp folder'),
-			('','','','',''),
+			#('','','','',''),
 			('submit_shot',       'Submit Shot',             self.cmd_submit_shot2,     ic.apps.qube,          'Submit slap comp of current shot to Qube'),
 			('submit_all',        u'BatchSlap ™',            self.cmd_submit_all,       ic.apps.qube,
 		     'Submit slap of all shots to Qube. Uses latest shot comp file if any exists; otherwise, uses seq or project template.'),
@@ -286,6 +287,8 @@ class QreadGui(QtGui.QMainWindow):
 				setattr(self, 'button_'+objectName, button)
 
 				self.verticalLayout.addWidget(button)
+		self.button_submit_shot.hide()
+		self.button_submit_all.hide()
 
 
 	def _on_shot_selected(self):

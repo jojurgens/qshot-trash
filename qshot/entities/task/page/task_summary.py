@@ -67,7 +67,6 @@ else:
 
 THIS_WEEK = timedate.get_days_in_week()
 NEXT_WEEK = timedate.get_days_in_week(offset=1)
-DURATION_STR = True # 48471 deprecate Task.duration/duration_str
 DONT_CREATE_IF_NO_TASK = False
 
 TASK_DISPLAY = {
@@ -471,12 +470,6 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		status = task.get('status')
 
 		if PAINT_DATES or entity_type=='Asset':
-			# 48471 deprecate Task.duration/duration_str
-			##if DURATION_STR:
-			##	duration = task.get('duration_str')
-			##else:
-			##	duration = task.get('duration')
-
 			if not TASK_DISPLAY['show_time_range']:
 				show_time_range = True
 			else:
@@ -588,14 +581,13 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			_TIMING['paint-7'] += time.time()-tm1
 
 		# draw the date
-		#if (due or duration) and status not in ('fin','omt'):
 		if (PAINT_DATES or entity_type=='Asset')\
 		   and task.get('step') == 'block' \
 		   and task['projectname']=='knutsen'\
 		   and status not in ('wtg','omt','fin',''):
 			if r.width() > 30 and show_time_range or not TASK_DISPLAY['show_time_range']:
 				self._paint_dates(painter, option, index, r,
-								  task.get('step'), duration, status, due, cell)
+								  task.get('step'), status, due, cell)
 		elif PAINT_DAYS_REMAINING\
 			 and (status not in ('wtg','omt','',None) \
 				  or task['projectname']=='olsenbanden_2016'):
@@ -683,8 +675,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 	def _paint_id_on_empty_tasks(self, task, painter, r):
 		if CONFIG.IS_DEV:
 			has_data = False
-			# 48471 deprecate Task.duration/duration_str
-			for k in ('duration_str', 'start_date', 'due_date',
+			for k in ('start_date', 'due_date',
 					  'usernames', 'status', 'worked'):
 				if task.get(k):
 					has_data = True
@@ -832,54 +823,16 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			_TIMING['paint_days_remaining'] += time.time()-tm
 
 
-	def _paint_dates(self, painter, option, index, r, step, duration, status, due, data=None):
+	def _paint_dates(self, painter, option, index, r, step, status, due, data=None):
 		if _TIMING:
 			tm = time.time()
-		#text = ''
 
-	# 48471 deprecate Task.duration/duration_str
-	##	if not DURATION_STR:
-	##		if duration:
-	##			if duration < 1:
-	##				duration = '%ih' % (duration * 8.0)
-	##			else:
-	##				duration = str(round(duration, 1)) + 'd'
-	##				if duration.endswith('.0d'):
-	##					duration = str(int(duration))+'d'
-	##		else:
-	##			duration = ''
-	##			##			if '.' in duration:
-	##			##				duration = str(round(duration,
-
-		datestr, icon = prdate.task_summary_pretty_date(due, '%b %d')
 		if due:
-			date, date_pretty = datestr.split('\n')
+			datestr = prdate.dataSetter(due)
 		else:
-			date, date_pretty = '', ''
+			datestr = ''
 
-	# 48471 deprecate Task.duration/duration_str
-	##	if DURATION_STR:
-	##		if duration:
-	##			#text = '%sd' % round(data.cockValue['duration'], 1)
-	##			if date:
-	##				date = '%s - %s' % (date, duration)
-	##			else:
-	##				date = '%s' % duration
-	##
-	##	else:
-	##		if duration:
-	##			#text = '%sd' % round(data.cockValue['duration'], 1)
-	##			if date:
-	##				date = '%s - %s' % (duration, date)
-	##			else:
-	##				date = '%s' % duration
-
-		#else:
-		#	text = ''
-
-		#date = text + ' - ' + date
 		line_height = 18
-
 		date_color = None
 		DUE_BEFORE = {
 			'default': (255,76,76),
@@ -921,29 +874,26 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 				date_color = (160,160,160)
 
 
-	##			if due < dt.date.today()\
-	##			   and data.cockValue['status'] not in ('',None,'omt','fin','cmpt','wtg'):
-	##				fontColor = QtGui.QColor(255,76,76)
-	##				painter.setPen(fontColor.toRgb())
-	##			else:
+		##if due < dt.date.today()\
+		##   and data.cockValue['status'] not in ('',None,'omt','fin','cmpt','wtg'):
+		##	fontColor = QtGui.QColor(255,76,76)
+		##	painter.setPen(fontColor.toRgb())
+		##else:
 		fontColor = QtGui.QColor(*date_color)
 		painter.setPen(fontColor.toRgb())
 
-	##			painter.drawPixmap((r.x()+5),
-	##				               option.rect.y()+line_height+2, icon.getQPixmap())
+		##painter.drawPixmap((r.x()+5),
+		##	               option.rect.y()+line_height+2, icon.getQPixmap())
 
 		painter.drawText(r.x()+2, r.y() + line_height, r.width() - 1, r.height() - 2,
-				         Qt.AlignLeft | Qt.AlignTop, date)
-		painter.drawText(r.x()+2, r.y() + (line_height*2), r.width() - 1, r.height() - 2,
-				         Qt.AlignLeft | Qt.AlignTop, date_pretty)
+				         Qt.AlignLeft | Qt.AlignTop, datestr)
 
 		if _TIMING:
 			_TIMING['paint_dates'] += time.time()-tm
-		#sourcedata = data.sourceData
 
-	##	if data.cockValue['link_type'] == 'Sequence':
-	##		painter.drawText(r.x()+40, r.y() + line_height, r.width() - 1, r.height() - 2,
-	##			             Qt.AlignLeft | Qt.AlignTop, data.cockValue['_metadata'])
+		##if data.cockValue['link_type'] == 'Sequence':
+		##	painter.drawText(r.x()+40, r.y() + line_height, r.width() - 1, r.height() - 2,
+		##		             Qt.AlignLeft | Qt.AlignTop, data.cockValue['_metadata'])
 
 
 
@@ -1110,9 +1060,36 @@ class TaskSummaryColumn(qgrid_columns.Column):
 			'display': str(task),
 			'group': 'none',
 			#'sort': 'zzzzz',
-			'pixmap': task['_ICON_PIXMAP']}
+			'pixmap': task['_ICON_PIXMAP'],
+		    'hello':   'afawg3qw35t'}
 
 		return entry
+
+	# NEW SORT
+	def sortSetter(self, sortConfig, cellData): # compat  - 3.0 only
+		tm = time.time()
+		#_DEBUG = {'ID': self._rowSourceData.get('ID'),
+		#          'colName': self.colName,
+		#          'value': self.value,
+		#          'value_display': self.__dict__.get('value_display', '<NOT SET>')}
+		if not cellData['value']:
+			return 'zzzZZZzzz'
+		what = sortConfig.get('taskSort', 'assignees')
+		if what=='assignees':
+			#what = 'usernames'
+			#print self._rowSourceData['code'], cellData['value']['usernames'], '#03kd'
+			if cellData['value']['usernames']:
+				return cellData['value']['usernames']#[0]['name']
+			return 'zzzZZZzzz'
+
+		elif what=='status':
+			status = cellData['value']['status']
+			if status in ('',None,'wtg'):
+				return 'zzzZZZzzz'
+			else:
+				return '%02d' % config_tasks.STATUSES[status].weight
+		else:
+			raise KeyError('TaskSummaryCell.get_sort_value(%s)' % what)
 
 
 ##def paintTooltip(self, option, index, task):

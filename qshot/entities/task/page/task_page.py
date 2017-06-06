@@ -87,7 +87,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	def _after_self_selected(self, previous_page, **kwargs):
 		if hasattr(self, 'ENTITY_LIST2'):
 			# always reload when going to Task page
-			self.reloadGrid('_after_page_selected')
+			self.reloadGridFromPage('_after_page_selected')
 		super(Page, self)._after_page_selected(previous_page, **kwargs)
 
 

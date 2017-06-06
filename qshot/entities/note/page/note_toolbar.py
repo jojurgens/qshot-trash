@@ -23,23 +23,6 @@ class ToolBar(shot_toolbar.ToolBar):
 		#self.add_play_button(None, self.mainLayout, label='')
 		self.add_play_selected_button(None, self.mainLayout, label='')
 		self.addPlaybackOptionsButton()
-
-		STYLESHIT = """
-		QPushButton {
-			padding: 4px;
-			background: rgb(80,80,80);
-			color: #FFF;
-			border: 1px solid rgb(40,40,40);
-			border-radius: 4px;
-		 }
-		QPushButton::clicked {
-			background: #4479BA;
-			color: white;
-		}
-		QPushButton::hover {
-			background: orange;
-			color: black;
-		 }"""
 		self.button_mark_as_read = QtGui.QPushButton(self)
 		self.button_mark_as_read.setText('  Mark All as Read  ')
 

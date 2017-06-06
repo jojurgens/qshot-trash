@@ -17,7 +17,7 @@ class AssetCodeColumn(qgrid_columns.Column):
 			#'showMenuOnDoubleClick': True,
 			#'width': 25,
 			#'copyable': False,
-			#'progressBar': True
+			#'cellProgressBar': True
 		}
 		super(AssetCodeColumn, self).__init__(*args, **kwargs)
 
@@ -43,13 +43,12 @@ class AssetCodeColumn(qgrid_columns.Column):
 		#self.value_display = text
 		#self.value_sort = self.value or 'zzzzzz'
 
-		entry = {
-				'value': text,
-				'display': html,
-				'group': html,
-				'sort': text.lower(),
-				'pixmap': None#status[0].icon.getQPixmap() if status[0].icon else None
-			}
+		entry = {'value':   text,
+		         'display': html,
+		         'group':   html,
+		         'sort':    text.lower(),
+		         'pixmap':  None, #status[0].icon.getQPixmap() if status[0].icon else None,
+		         'hello':   '23514r4r122'}
 		return entry
 
 

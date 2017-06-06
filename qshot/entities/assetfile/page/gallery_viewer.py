@@ -84,7 +84,7 @@ class MainWindow(imageviewer.MainWindow):
 			self._qshotWindow.setWindowTitle(self._qshotWindow._windowTitle)
 			page = qshot._get_app_from_parent(self).page()
 			if self._STATUS_CHANGED:
-				page.reloadGrid()
+				page.reloadGridFromPage()
 			grid = page.content.GRID if page.page_type=='Overview' else page.GRID
 			grid.select_rows_by_id([self.currentEntity['id']],
 			                       emit_selection_changed=True)

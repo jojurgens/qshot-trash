@@ -2,6 +2,7 @@ from __future__ import division
 import time, sys
 import datetime as dt
 import csv
+import datetime as dt
 TM = time.time()
 """
 frame_pid = 151013
@@ -102,6 +103,19 @@ def get_jobs(jobs=None, agenda=True, status=''):
 	print 'piss pang: %s sec' % (round(time.time()-tm, 1))
 	return jobs
 
+def get_running_agendas(jobs=None):
+	tm = time.time()
+	if not jobs:
+		jobs = get_jobs(status='running')
+	agendas = []
+	for job in jobs:
+		for ag in job['agenda']:
+			if ag['status'] == 'running':
+				agendas.append(ag)
+	print 'get_running_agendas: %i agendas in %s sec' % (len(agendas), round(time.time()-tm, 1))
+	return agendas
+
+
 #deprecated def __calculateAvgFrameDurationValue(job):
 # deprecated def _qb_joblist_calcTimeElapsed(job, data):
 
@@ -113,7 +127,7 @@ def calculate_durations(job):
 	else: # Use Subjobs: No agenda items, so must just have subjobs
 		itemField = 'subjobs'
 		tally_key = 'cpustally' # 'REBOOT RWS04' -
-		#raise NotImplementedError('agenda/subjobs klaboohm')
+		raise NotImplementedError('agenda/subjobs klaboohm')
 		return
 	for ag in job['agenda']:
 		ag['job'] = job
@@ -383,4 +397,5 @@ def save_agenda_csv(jobs, csvfile):
 
 if __name__=='__main__':
 	agendas = save_agenda_csv(None, r'N:\elias\.config\agendas.csv')
+
 

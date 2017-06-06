@@ -28,6 +28,7 @@ pivot_args2 = {'values': ['work_avg', 'frames'],
 def read_csv():
     df = pd.read_csv(CSV)
     df = df.round({'cpu_avg': 1, 'work_avg': 1, 'cpu_hours':1})
+    df['projectname'] = df['job_name'].map(lambda x: x.split(':')[0])
     df['shotname'] = df['job_name'].map(lambda x: x.split(' ')[1][:13])
     df['seqname']  = df['job_name'].map(lambda x: x.split(' ')[1][:6])
     df['username'] = df['job_name'].map(lambda x: x.split(' (arnold, ')[-1].split(')')[0].capitalize())
@@ -211,7 +212,7 @@ if __name__=='__main__':
 
 """
 SELECT
-	WEEK(DATE_FORMAT(FROM_UNIXTIME(`job_timecomplete`),'%Y-%m-%d')) AS 'week',
+	WEEK(DATE_FORMAT(FROM_UNIXTIME(`job_timecomplete`),'%Y-%m-%d'), 1) AS 'week',
 	job_id,
 	`job_name`,
 	`cpu_seconds`/60/60 AS 'cpu_hours',
@@ -224,6 +225,6 @@ SELECT
 FROM job_fact
 WHERE job_id > 148203
 AND `cpu_seconds`>0
-AND job_name LIKE 'elias%main%arno%' AND job_name NOT LIKE '%frame%'
+AND job_name LIKE '%arno%'
 /*and job_id=153614*/
 """

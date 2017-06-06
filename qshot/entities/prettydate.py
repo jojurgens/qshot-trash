@@ -2,100 +2,72 @@ import time
 import datetime as dt
 import qshot.icons2 as qicons
 import qshot.qgrid2.data as qgrid_data
+import qshot.qgrid2.columns as qgrid_columns
 import qshot.lib.timedate as timedate
 
-class MovieDateCell(qgrid_data.Cell): # based on TaskDateCell - from movie_columns - used by Movie.date_friendly
-	_lazy = True
 
-	def setCellData(self):
-		tm = time.time()
-		self.value = self._rowSourceData['file_date']
-		self.value_sort = str(self.value)
-		if self.value:
-			self.value_display = self.value.strftime('%Y-%m-%d %H.%M.%S')
-			self.value_grouping = self.value_display.split(' ')[0]
+def dataSetter(itemX, rowObjectX, colConfigX, rowDataX):
+	date = rowDataX[colConfigX.code]
+	if not date:
+		return qgrid_columns.Column._empty
+
+	if isinstance(date, dt.datetime):
+		ddate = date.date()
+	elif isinstance(date, dt.date):
+		ddate = date
+		date = dt.datetime.combine(date, dt.datetime.min.time())
+	elif isinstance(date, basestring):
+		if ' ' in date:
+			if ':' in date:
+				date = dt.datetime.strptime(date, '%Y-%m-%d %H:%M:%S')
+			else:
+				date = dt.datetime.strptime(date, '%Y-%m-%d %H.%M.%S')
+			ddate = date.date()
 		else:
-			self.value_display = ''
-			self.value_grouping = 'No date'
+			date = dt.datetime.strptime(date, '%Y-%m-%d')
+			ddate = date.date()
+	else:
+		warnings.warn('date must be instance of datetime.date or datetime.datetime - got %s' \
+		              % str(type(date)).split("'")[1])
 
-		self._cellTime = time.time()-tm
+	pretty = ''
+	datestring = date.strftime('%Y-%m-%d')
+	datetimestr = date.strftime('%Y-%m-%d %H.%M.%S')
+	now = dt.datetime.now()
+	today = now.date()
 
+	time_ago = ''
+	if ddate == today:
+		datestring = datetimestr
+		time_ago = 'Today'
+		datestring = date.strftime('Today, %H:%M')
+	elif ddate == today - dt.timedelta(1):
+		datestring = datetimestr
+		#time_ago = 'Yesterday'
+		datestring = date.strftime('Yesterday, %H:%M')
 
+	elif ddate == date.today() + dt.timedelta(1):
+		datestring = date.strftime('Tomorrow, %H:%M') # show_future_clock
+		time_ago = ''
 
-class MovieDateFriendlyCell(qgrid_data.Cell): # based on TaskDateCell - from movie_columns - Movie.used by date_exact
-	_lazy = True
+	elif timedate.is_this_week(date, today):
+		return date.strftime('%A')
 
-	def setCellData(self):
-		tm = time.time()
-		code = self._columnConfig.code
-		if code=='date_friendly':
-			code = 'file_date'
+	elif timedate.is_last_week(date, today):
+		time_ago = date.strftime('%A') + ' last week'
 
-		self.value = self._rowSourceData[code]
-		if self.value:
-			self.value_sort = str(self.value)
-		else:
-			self.value_sort = 'zzzzzz'
+	elif timedate.is_next_week(date, today):
+		time_ago = date.strftime('%A') + ' next week'
 
-		if self.value:
-			pretty_day = timedate.pretty_day(self.value)
-			datestr = self.value.strftime('%Y-%m-%d %H.%M.%S')
-			self.value_display = pretty_day + '\n' + datestr
+	elif date.year == today.year:
+		datestring = date.strftime('%b %d')
+		time_ago = timedate.time_ago(date, h=False)
 
-			self.value_grouping = '%s (%s)' % (self.value.strftime('%B %m, %Y'),
-						                       pretty_day)
-		else:
-			self.value_display = ''
-			self.value_grouping = 'No date'
+	else:
+		datestring = date.strftime('%b %d, %Y')
+		time_ago = timedate.time_ago(date, h=False)
 
-		self._cellTime = time.time()-tm
-
-
-
-
-class TaskDateCell(qgrid_data.Cell):
-
-	def setCellData(self):
-		tm = time.time()
-
-		self.value = self._rowSourceData.get(self._columnConfig.code)
-		self.value_sort = str(self.value)
-		self.value_display, icon = task_cell_pretty_date1(self.value)
-		self.value_grouping = self.value_display.split('\n')[0]
-		if icon:
-			self.pixmap = icon.getQPixmap()
-		self._cellTime = time.time()-tm
-
-
-
-class TaskDateCell2(qgrid_data.Cell): # used by Shot.sched_date
-	_lazy = True
-
-##	def setCellData(self):
-##		tm = time.time()
-##
-##		self.value = self._rowSourceData.get(self._columnConfig.code)
-##		self.value_sort = str(self.value)
-##		if self.value:
-##			self.value_display = '%s\n%s' % (self.value.strftime('%b %d'),
-##			                                 NEW_DATE_FORMATTER_2016(self.value))
-##			self.value_grouping = str(self.value.date())
-##
-####			if self.value.date() == dt.datetime.today().date():
-####				self.pixmap = qicons.icons.calendar12.getQPixmap()
-####			elif self.value.date() < dt.datetime.today().date():
-####				self.pixmap = qicons.arrow.thin_left_8.getQPixmap()
-####			else:
-####				self.pixmap = qicons.arrow.thin_right_8.getQPixmap()
-##		else:
-##			self.value_display = ''
-##			self.value_grouping = 'none'
-####			self.pixmap = None
-##
-##
-##		self._cellTime = time.time()-tm
-##		return self.value_display
-##	setGridDatax = set_data
+	return '%s\n%s' % (datestring, time_ago)
 
 
 
@@ -123,36 +95,6 @@ def task_summary_pretty_date(date, date_format='%B %d'):
 			icon = qicons.arrow.thin_right_8
 
 	return date_display, icon
-
-
-
-
-def task_cell_pretty_date1(date, date_format='%B %d'):
-	if not date:
-		return '', None
-	# TASK DATETIME SCHEMA
-	try:
-		date_display = '%s\n%s' %\
-			(date.strftime(date_format), timedate.pretty_day(date))
-		if date == dt.date.today():
-			icon = qicons.icons.calendar12
-		elif date < dt.date.today():
-			icon = qicons.arrow.thin_left_8
-		elif date:
-			icon = qicons.arrow.thin_right_8
-	except:
-		date_display = '%s\n%s' %\
-			(date.strftime(date_format), timedate.pretty_day(date))
-		if date == dt.datetime.today():
-			icon = qicons.icons.calendar12
-		elif date < dt.datetime.today():
-			icon = qicons.arrow.thin_left_8
-		elif date:
-			icon = qicons.arrow.thin_right_8
-
-	return date_display, icon
-
-
 """
 def task_cell_pretty_date2(date, date_format='%b %d'):
 	if not date:
@@ -201,7 +143,7 @@ def task_cell_pretty_date2(date, date_format='%b %d'):
 
 def nicestDateSetterEver(cell):
 	tm = time.time()
-	# 2.6.6	
+	# 2.6.6
 	##colNameStupidHack = cell._columnConfig.code
 	##if 'Version>' not in cell._columnConfig.code:
 	##	cell.value = cell._rowSourceData.get(colNameStupidHack)
@@ -220,7 +162,7 @@ def nicestDateSetterEver(cell):
 	return cell.value_display
 
 
-def NEW_DATE_FORMATTER_2016(date, date_format='%b %d', today=None):
+def NEW_DATE_FORMATTER_2016(date, date_format='%b %d', today=None, RENDERPAGE_REFACTOR=False):
 	"""This is gonna be the one and only, man!"""
 	if not date:
 		return ''
@@ -253,54 +195,59 @@ def NEW_DATE_FORMATTER_2016(date, date_format='%b %d', today=None):
 
 	time_ago = ''
 	if ddate == today:
+		if RENDERPAGE_REFACTOR:
+			return 'Today, %s' % date.strftime('%H:%M')
 		datestring = datetimestr
 		time_ago = 'Today'
+
 	elif ddate == today - dt.timedelta(1):
+		if RENDERPAGE_REFACTOR:
+			return 'Yesterday, %s' % date.strftime('%H:%M')
 		datestring = datetimestr
 		time_ago = 'Yesterday'
+
 	elif ddate == date.today() + dt.timedelta(1):
 		time_ago = 'Tomorrow'
 	elif timedate.is_this_week(date, today):
-		time_ago = date.strftime('%A')
+		if RENDERPAGE_REFACTOR:
+			return 'Yesterday, %s' % date.strftime('%A')
+		time_ago = date.strftime('%a')
+
 	elif timedate.is_last_week(date, today):
-		time_ago = date.strftime('%A') + ' last week'
+		if RENDERPAGE_REFACTOR:
+			return date.strftime('%b %d (%a last week)')
+		time_ago = date.strftime('%a') + ' last week'
+
 	elif timedate.is_next_week(date, today):
-		time_ago = date.strftime('%A') + ' next week'
+		time_ago = date.strftime('%a') + ' next week'
 	else:
+		if RENDERPAGE_REFACTOR:
+			if date.year == 2016:
+				return date.strftime('%b %d, %Y')
+			else:
+				return date.strftime('%b %d')
 		time_ago = timedate.time_ago(date, h=False)
 		time_ago
 	return '%s\n%s' % (datestring, time_ago)
 
 
 if __name__=='__main__':
-	today = dt.date(2016, 9, 22)
+	today = dt.date(2016, 10, 19)
 	for goodtime in (
 	    #dt.datetime(2016, 9, 22,  14, 8, 30),
 	    dt.date(2016, 10, 21),
-	    dt.datetime(2016, 10, 21,  14, 8, 30),
-	    dt.datetime(2016, 10, 20,  14, 8, 30),
-	    dt.datetime(2016, 10, 19,  14, 8, 30),
-	    dt.datetime(2016, 10, 18,  14, 8, 30),
-	    dt.datetime(2016, 10, 12,  14, 8, 30),
-	    dt.datetime(2016, 10, 11,  14, 8, 30),
-	    dt.datetime(2016, 10,  8,  14, 8, 30),
-	    dt.datetime(2016, 10,  2,  14, 7, 30),
-	    dt.datetime(2016, 10,  1,  14, 7, 30),
-	    dt.datetime(2016,  9, 25,  14, 7, 30),
-	    dt.datetime(2016,  9, 18,  14, 7, 30),
-	    dt.datetime(2016,  9, 11,  14, 7, 30),
-	    dt.datetime(2016,  9,  4,  14, 7, 30),
-	    dt.datetime(2016,  8, 28,  14, 7, 30),
-	    dt.datetime(2016,  8, 25,  14, 7, 30),
-	    dt.datetime(2016,  8, 24,  14, 7, 30),
-	    dt.datetime(2016,  8, 23,  14, 7, 30),
-	    dt.datetime(2016,  8, 22,  14, 7, 30),
-	    dt.datetime(2016,  8, 21,  14, 7, 30),
-	    dt.datetime(2016,  8, 14,  14, 7, 30),
-	    dt.datetime(2014,  5,  5,  14, 8, 30),
-	    dt.datetime(2013,  7, 14,  14, 7, 30),
+	    dt.datetime(2017, 4, 27,  14, 7, 30),
+	    dt.datetime(2017, 4, 28,  14, 7, 30),
+	    dt.datetime(2017, 4, 25,  14, 7, 30),
+	    dt.datetime(2017, 4, 24,  14, 7, 30),
+	    dt.datetime(2017, 4, 23,  14, 7, 30),
+	    dt.datetime(2017, 4, 22,  14, 7, 30),
+	    dt.datetime(2017, 4, 21,  14, 7, 30),
+	    dt.datetime(2017, 4, 14,  14, 7, 30),
+	    dt.datetime(2017, 4,  5,  14, 8, 30),
+	    dt.datetime(2017, 4, 14,  14, 7, 30),
 	    ):
-		print NEW_DATE_FORMATTER_2016(goodtime, today).replace('\n', ' - ')
+		print NEW_DATE_FORMATTER_2016(goodtime, today=today).replace('\n', ' - ')
 
 ##count_weeks = {}
 ##for i in range(10):

@@ -1,22 +1,30 @@
-import os, sys, time
-tm = time.time()
-
-# ------------------------------------------------------------------------------
-if __name__=='__main__':
-	# Add this version of Qshot to top of sys.path when running this file directly
-	import imp; x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-	del(x,imp)
-# ------------------------------------------------------------------------------
-
-
+import time
 try:
 	import qb
 except:
-	# probably running standalone
 	sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
 	import qb
+
+def JobUnblockCB(selectedJobids):
+	"""S:\pipeline\qube\simplecmds\menu_jobs.py"""
+	# Execute
+	#logging.debug( "Unblocking jobs %s" % selectedJobids )
+	jobidArgs = tuple(selectedJobids)
+	resultingJobs = qb.unblockwork( *jobidArgs )
+	resultingJobs2 = qb.unblock( *jobidArgs )
+
+	# unblocking a job with qb.unblock() doesn't force a re-evaluation, so shove it instead
+	# http://jira.pipelinefx.com:8080/browse/QUBE-77
+	time.sleep(1)
+	qb.shove( *jobidArgs )
+
+	# Convert to a unique list of jobs since job.subjob array is returned
+	#resultingJobs = list(set([int(float(i)) for i in resultingJobs]))  # convert from string ###.# to int
+	#checkResultsAndRefresh('unblock', selectedJobids, resultingJobs)
+	return resultingJobs + resultingJobs2
+
+
+
 
 import logging
 from fnmatch import fnmatch
@@ -197,7 +205,6 @@ def __load_notes(jobids):
 
 	#notePanel.deleteLater()
 	sys.exit(0)
-	
 def JobBlockPassiveCB(selectedJobids):
 	"""S:\pipeline\qube\simplecmds\menu_jobs.py"""
 	# Execute
@@ -205,7 +212,7 @@ def JobBlockPassiveCB(selectedJobids):
 	jobidArgs = tuple(selectedJobids)
 
 	resultingJobs = []
-
+	blocked = []
 	# get an updated view of the agenda for the selected jobs
 	infoList = qb.jobinfo(id=jobidArgs, agenda=True)
 
@@ -222,6 +229,7 @@ def JobBlockPassiveCB(selectedJobids):
 				# block all pending work in the job
 				pendingWork = ['%s:%s' %(jobid, x['name']) for x in info[jobid]['agenda'] if x['status'] == 'pending']
 				if pendingWork:
+					blocked.extend(pendingWork)
 					blockedWork = qb.blockwork( *pendingWork )
 				##if not(pendingWork and blockedWork):
 				##    logging.warning('No pending work found, unable to block job: %s' % jobid)
@@ -231,16 +239,55 @@ def JobBlockPassiveCB(selectedJobids):
 
 		##else:
 		##    logging.error('Supervisor returned no information about job ids: %s' % ', '.join([str(x) for x in jobidArgs]))
+		return resultingJobs, blocked
 
-#import qshot.programs.qube.qube_cache2 as cache
-def _gui_command(what, jobids):
-	print what, jobids
-	for job in jobids:
-		if what=='kill':
-			qb.kill(job)
-			cache.main(jobids)
+def refresh_cache(jobids):
+	tm = time.time()
+	cache.main(jobids)
+	print 'Refreshed %i jobs in %s seconds' % (len(jobids), round(time.time()-tm, 3))
 
-if __name__=='__main__':
-	operation, arg, jobids = sys.argv[1:]
-	jobids = map(int, jobids.split(','))
-	qube_gui_command(operation, arg, jobids)
+import qshot.programs.qube.qube_cache2 as cache
+def _gui_command(what, jobids, widget):
+	#print what, jobids
+	#for job in jobids:
+	result = {'success': False,
+	          'message': 'Nothing happened'}
+
+	if what=='refresh':
+		refresh_cache(jobids)
+		result = {'success': True}
+
+	if what=='kill':
+		work = qb.kill(*jobids)
+		if work:
+			refresh_cache(jobids)
+			result = {'success': True, 'work': work, 'jobs': jobids,
+			          'message': 'Killed jobs'}
+
+	if what=='block_purge':
+		work = qb.block(*jobids)
+		if work:
+			refresh_cache(jobids)
+			result = {'success': True, 'work': work, 'jobs': jobids,
+			          'message': 'Blocked jobs'}
+
+	if what=='unblock':
+		resultingJobs = JobUnblockCB(jobids)
+		refresh_cache(jobids)
+		result['jobs'] = resultingJobs
+		if resultingJobs:
+			result.update({'success': True,
+		                   'message': 'Unblocked jobs'})
+
+	if what=='block_finish':
+		resultingJobs, blocked = JobBlockPassiveCB(jobids)
+		refresh_cache(jobids)
+		result = {'jobs': resultingJobs,
+	              'blocked': blocked}
+		if not blocked:
+			result.update({'success': False,
+		                   'message': 'Nothing happened'})
+		else:
+			result.update({'success': True,
+		                   'message': 'Blocked %i render tasks' % len(blocked)})
+	return result

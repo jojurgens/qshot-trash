@@ -109,9 +109,9 @@ def duplicate_shot(entity, project, sequence, suffix='', commit=True):
 
 def duplicate_version(entity, new_shot, suffix='', commit=True):
 	new_entity = Version(entity.code + suffix,
-                          project = new_shot.project,
-                          sequence = new_shot.sequence,
-                          shot = new_shot)
+	                     project = new_shot.project,
+	                     sequence = new_shot.sequence,
+	                     shot = new_shot)
 	columns = entity.columns(relationships=False)
 	#print '-' * 80
 	print new_entity

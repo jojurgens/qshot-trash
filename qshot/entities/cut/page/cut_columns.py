@@ -36,46 +36,6 @@ class FileSizeCell(qgrid_data.Cell):
 		self._cellTime = time.time()-tm
 
 
-class DateCell(qgrid_data.Cell): # based on TaskDateCell
-
-	def setCellData(self):
-		tm = time.time()
-		self.value = self._rowSourceData['file_date']
-		self.value_sort = str(self.value)
-		if self.value:
-			self.value_display = self.value.strftime('%Y-%m-%d %H.%M.%S')
-			self.value_grouping = self.value_display.split(' ')[0]
-		else:
-			self.value_display = ''
-			self.value_grouping = 'No date'
-		self._cellTime = time.time()-tm
-
-
-class DateFriendlyCell(qgrid_data.Cell): # based on TaskDateCell
-
-	def setCellData(self):
-		tm = time.time()
-		self.value = self._rowSourceData['file_date']
-		if self.value:
-			self.value_sort = str(self.value)
-		else:
-			self.value_sort = 'zzzzzz'
-
-		if self.value:
-			pretty_day = timedate.pretty_day(self.value)
-			datestr = self.value.strftime('%Y-%m-%d %H.%M.%S')
-			self.value_display = pretty_day + '\n' + datestr
-
-			self.value_grouping = '%s (%s)' % (self.value.strftime('%B %m, %Y'),
-				                               pretty_day)
-		else:
-			self.value_display = ''
-			self.value_grouping = 'No date'
-
-		self._cellTime = time.time()-tm
-
-#('%B %m, %Y - %H.%M.%S')
-
 class ColumnConfig(qgrid_columns.ColumnConfig):
 
 	def __init__(self, projectname='', gridConfig=None, **swallow):
@@ -112,14 +72,13 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		            ('shotname',        '\nShot',               'str',  False,  {'hidden':True, 'textColor': shotnameText}),
 		            ('shot_title',      'Shot\nTitle',          'str',  False,  {'hidden':True}),
 		            ('length_edit',     'Edit\nLength',         'int',  False,  {'columnGroup': 'Reel Cut Data', 'textColor': lengthColor}),
-		            ('sched_date',      'Shoot\nDate',     'datetime',  False,  {'wordwrap':  not SOLAN,
-		                                                                         'cellClass': prdate.TaskDateCell2,
+		            ('sched_date',      'Shoot\nDate',          'date', False,  {'wordwrap':  not SOLAN,
 		                                                                         'hidden':    True,
 		                                                                         'private':   not SM,
 		                                                                         'width':      80}),
 		            ('shoot_week',      'Week\nShoot',          'int',  False,  {'hidden': True,
-		                                                                        'private': not SM,
-		                                                                        'cellClass': qgrid_cell.HideZeroCell}),
+		                                                                         'private': not SM,
+		                                                                         'hideZero': True}),
 		            ('step',            '\nStep',               'str',  False,  {'hidden':True, 'textColor': stepText}),
 		            ('version',         '\nVersion',            'str',  False,  {'hidden':True, 'textColor': versionText}),
 

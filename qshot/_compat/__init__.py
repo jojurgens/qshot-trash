@@ -239,8 +239,14 @@ class SavedSettings(object):
 		##if all([isinstance(x, (int,long)) for x in slected]):
 		##	slected = map(int, slected)
 		##	qsettings.setValue('selected', slected)
-		slected = map(int, [x.sourcedata['id'] \
-		                    for x in self.DADDY.VIEW.getSelected()])
+		try:
+			slected = map(int, [x.sourcedata['id'] \
+			                    for x in self.DADDY.VIEW.getSelected()])
+		except ValueError:
+			# fails on Task statusbox; id = 'ip', 'rej', etc
+			slected = [x.sourcedata['id'] for x in self.DADDY.VIEW.getSelected()]
+
+
 		qsettings.setValue('selected', slected)
 		# end grouping2017
 
@@ -335,9 +341,9 @@ def doGroupColSummary(columnNames, ROWDATA):
 		else:
 			result['cpu_hours'] = ''
 
-		result['frames']    = int(sum([x['frames'].value    for x in ROWDATA if x['frames'].value]))
-		if not result['frames']:
-			result['frames'] = ''
+		result['complete']    = int(sum([x['complete'].value    for x in ROWDATA if x['complete'].value]))
+		if not result['complete']:
+			result['complete'] = ''
 
 		return result
 

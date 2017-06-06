@@ -15,6 +15,7 @@ if qshot._API_ORGANIZE:
 else:
 	import db
 	import _base as base
+import task as api_task
 _log = base.register_logger(base.get_logname(__file__))
 
 
@@ -456,8 +457,7 @@ def find_notes_by_linked_entity(link_type,
 
 	if link_type == 'Task':
 		# fottland request 2014-09-18
-		link_type = parent_entity['linked_entity']['entity_type']
-		linked_id = parent_entity['linked_entity']['id']
+		link_type, linked_id = api_task.get_linked_entity(parent_entity)
 	else:
 		if parent_entity['entity_type'] == 'Cut':
 			# Cut page displays Shot notes

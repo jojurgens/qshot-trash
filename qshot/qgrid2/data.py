@@ -74,6 +74,10 @@ class Row(DictMixin):
 	# note: The method names are stupid, I know, but it makes it easier to
 	# locate usage of them when searching
 	def rowGet(self, key, default=-666):
+		"""Deprecate this - only used by entgridInject INJECT_PROJECT_CHANGES_LALALA,
+		__inject_update_records, store.createItems"""
+		#raise DeprecationWarning('use getRowDataX')
+
 		if key in ('',' '):
 			return PLACEHOLDER
 		if key not in self.__dict__ and default==-666:
@@ -81,6 +85,88 @@ class Row(DictMixin):
 				return None
 			raise KeyError(key)
 		return self.__dict__.get(key, default)
+
+
+	def getRowDataX(self, index, item, colConfigX=None):
+		rowDataX = self._rowSourceData
+		if not colConfigX:
+			if self.LAZY_TUPLES:
+				colConfigX = self.LAZY[index.column()][1]
+			else:
+				if self.TOTALLY_FUCKING_REFACTOR:
+					colConfigX = self.DATA.columns[index.column()]
+				else:
+					colConfigX = self.LAZY[index.column()]['columnConfig']
+
+		if colConfigX.code in self._cachedAttributes:
+			cachedAttribute = self._cachedAttributes[colConfigX.code]
+			##if cachedAttribute.get('cellValuePlaceholder'):
+			##	self.__class__.cellValuePlaceholder += 1
+			##	#print 'cellValuePlaceholder', self.cellValuePlaceholder
+			##	self # breakpoint
+			##else:
+			return (item, colConfigX, rowDataX,
+		            self._cachedAttributes[colConfigX.code])
+
+		if getattr(colConfigX, 'dataSetter', None):
+			cellDataX = colConfigX.dataSetter(item, self, colConfigX, rowDataX)
+			if cellDataX.get('missingAssets'):
+				warnings.warn('missingAssets hack')
+			else:
+				self._cachedAttributes[colConfigX.code] = cellDataX
+			return (item, colConfigX, rowDataX, cellDataX)
+
+		elif colConfigX.code in rowDataX:
+			value = rowDataX[colConfigX.code]
+		elif colConfigX.code in (' ','HACK'):
+			value = ''
+		else:
+			value = 'col not in rowDataX'
+
+		value_display = value_edit = value_sort = value_group = value
+
+		# NEW SORT
+		if colConfigX.code=='version_latest':
+			pass
+		elif value in ([],{},(),None):
+			value_display = ''
+			value_sort = 'zzzZZZzzz'
+
+		elif colConfigX.datatype in ('date','datetime'):
+			import qshot.entities.prettydate as prettydate
+			datestr = prettydate.dataSetter(item, self, colConfigX, rowDataX)
+			cellDataX = {'value':   value,
+				         'edit':    value,
+				         'display': datestr,
+				         'group':   value,
+				         'sort':    datestr,
+				         'pixmap':  None}
+			return item, colConfigX, rowDataX, cellDataX
+
+		elif colConfigX.datatype == 'str':
+			value_sort = value.lower()
+
+		elif colConfigX.datatype in ('int','float',):
+			if colConfigX.hideZero and value in (0,'',None):
+				value_display = ''
+				value_display = 'zzzz'
+			else:
+				value_display = str(value)
+				value_sort = value
+
+		else:
+			value_display = str(value)
+		# /NEW SORT
+
+		cellDataX = {'value':   value,
+		             'edit':    value_edit or value,
+		             'display': value_display,
+		             'group':   value_group or value_display,
+				     'sort':    value_sort or value, # this wont actually be used if column has a sortSetter
+		             'pixmap':  None}
+
+		return item, colConfigX, rowDataX, cellDataX
+
 
 	def rowGetCell(self, key, eager=False, caller='',
 		           _thisShouldntHaveToBeEager=False):
@@ -440,7 +526,7 @@ class Cell(DictMixin):
 		# TODO: font metrics
 		if self.__dict__.get('tooltip'):
 			return self.__dict__['tooltip']
-		if self._columnConfig.showTooltip:
+		if self._columnConfig.showCellTooltip:
 			# gotta improve this - pass tooltip as part of data, and wordwrap and stuff
 			if len(self.value_display) > 80 \
 			   and self._columnConfig.get('wrapTooltip') is not False:
@@ -540,7 +626,7 @@ class DisplayData(QtCore.QObject):
 ##			#	print 'NEW WAY   ', self.ROWTIME + _TIMING['Data.setRowData TUPLE 2'][1]
 ##			qshot._timing._print_table('qgrid init cells', _TIMING['all cells init'])
 
-		if 1 or qshotConfig.debug['print_load_time']:
+		if qshotConfig.debug['print_load_time'] and self.length>300:
 			print '$     ADD %i ROWS in %s seconds' % (self.length, round(self.ROW_TIME,3))
 
 	def clear(self):
@@ -642,15 +728,17 @@ class DisplayData(QtCore.QObject):
 		row.DATA = self
 		#row.ROWDATA = rowdata
 		row.ROWNUMBER = rowNum
-		if TOTALLY_FUCKING_REFACTOR:
+		if _TIMING and TOTALLY_FUCKING_REFACTOR:
 			_TIMING['Data.setRowData'][0] += 1
 			_TIMING['Data.setRowData'][1] += time.time()-tm
 			return row
 
 		#row.COLUMN_NAMES = self.columnNames
 
-		_TIMING['Row init'][1] += time.time()-tm
-		_TIMING['Row init'][0] += 1
+		if _TIMING:
+			_TIMING['Row init'][1] += time.time()-tm
+			_TIMING['Row init'][0] += 1
+			tm = time.time()
 
 ##		FASTER_SET_SHIT = {'rowSourceData': rowdata,
 ##				           'requestRefreshCallback': self.requestRefreshCallback,
@@ -659,8 +747,7 @@ class DisplayData(QtCore.QObject):
 ##				           'controller': self.controller
 ##				           }
 
-		if _TIMING:
-			tm = time.time()
+
 		if TIMING_DEBUG_SUCKERS:
 			row._lazyColumnsTuple3 = dict((cn,None) for cn in self.columnNames)
 			row._lazyColumnsTuple4 = [None for x in self.columnNames]

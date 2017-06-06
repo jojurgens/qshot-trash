@@ -337,7 +337,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 ##-			if guiConfig.fancy_tooltip2:
 ##-				self.areaTip.showItemTip(self.VIEW, index)
 ##-			elif guiConfig.fancy_tooltip2:
-##-			if cell['_columnConfig']['showTooltip']:
+##-			if cell['_columnConfig']['showCellTooltip']:
 ##-				return cell['tooltip']
 			if cell._columnConfig.setters['tooltip']:
 				return cell._columnConfig.setters['tooltip'](self, cell)

@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
 __all__ = ['DateQuery', '_any_or_none', 'date', 'do_condition', '_is_m2o', 'like',
-           '_one_to_many', '_print_clean', 'shotdata_get_filters',
+           '_one_to_many', '_cleanup_condition', 'shotdata_get_filters',
            'tag_hack', 'get_days_in_week']
 
 
@@ -76,7 +76,7 @@ def do_condition(E, condition):
 	The latter only occurs when this function is called recursively by itself.
 	"""
 	COND = []
-	clean_cond = _print_clean(condition, False)
+	clean_cond = _cleanup_condition(condition, False)
 
 	if isinstance(condition, dict):
 		condition.pop('hello', None)
@@ -525,13 +525,14 @@ def tag_hack(field, comparison, value):
 ##	print id(x)
 
 
-def _print_clean(cond, prettyprint=True):
+def _cleanup_condition(cond, prettyprint=True):
 	def clean(c):
 		if isinstance(c, dict):
 			c.pop('_hello',None)
 			if c.get('operator')=='all':
 				c.pop('operator')
-			clean(c['conditions'])
+			if not c.get('custom_search'):
+				clean(c['conditions'])
 		elif isinstance(c, list) and c and isinstance(c[0], dict):
 			for cc in c:
 				clean(cc)

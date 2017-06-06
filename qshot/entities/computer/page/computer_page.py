@@ -69,13 +69,13 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	    }
 	}
 
-	def loadGrid(self, caller='', *x, **xx):
+	def megaLoadFromPage(self, caller='', *x, **xx):
 		filters = {'qube_only': self.toolBar._qubeOnly.isChecked()}
-		self.loadManager.megaLoad(filters=filters, load_secret='Qube.reloadGrid')
+		self.loadManager.megaLoad(filters=filters, load_secret='Qube.reloadGridFromPage')
 
-	def reloadGrid(self, caller='', *x, **xx):
+	def reloadGridFromPage(self, caller='', *x, **xx):
 		filters = {'qube_only': self.toolBar._qubeOnly.isChecked()}
-		self.loadManager.megaLoad(filters=filters, load_secret='Qube.reloadGrid')
+		self.loadManager.megaLoad(filters=filters, load_secret='Qube.reloadGridFromPage')
 
 
 

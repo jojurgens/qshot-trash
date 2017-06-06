@@ -304,7 +304,7 @@ class TagColumn(qgrid_columns.Column):
 				'edit':    tag_codes,
 				'group':   tag_display,
 				'sort':    tag_display,
-			    'hello':   'slk0o3id03iw0odk'
+			    'hello':   'qr2r234rrft3rt'
 			}
 		return entry
 
@@ -401,7 +401,7 @@ class AssetColumn(TagColumn):
 	        'edit':    tags,
 	        'group':   ', '.join(display),
 	        'sort':    ', '.join(display),
-	        'hello':   'slk0o3id03iw0odk'
+		    'hello':   '233r43262t663udsgf'
 	    }
 		return entry
 

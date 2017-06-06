@@ -430,6 +430,7 @@ class NoteGuiApp(NoteApplication):
 				self.load_gui(notes=notes, panel=True, grid=True,
 				              form=True, caller='set_context')
 			else:
+				# todo: move this down to
 				# Hack: loadingGrid_blockSignals prevents NoteWidget._onGridSelectionChanged()
 				#       from firing set_current_note so that we end up with multiple calls
 				panel.loadingGrid_blockSignals = True
@@ -437,6 +438,7 @@ class NoteGuiApp(NoteApplication):
 				panel.box.clearNoteEdit(force_refresh_gui=True)
 				# clear clearNoteEdit does this: panel.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
 				del(panel.loadingGrid_blockSignals)
+				panel._setHeaderTitle('', None)
 
 			panel._refreshClosedNotesCheckbox(len(self.context._closed_notes))
 

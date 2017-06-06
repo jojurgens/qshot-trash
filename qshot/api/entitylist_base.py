@@ -505,7 +505,7 @@ class Entity(_basebase):
 		if compare and isinstance(value, float) and isinstance(self[column], float) and precision:
 			if round(value, precision) == round(self[column],precision):
 				return
-		if compare and value==self[column]:
+		elif compare and value==self[column]:
 			return
 		self._UPDATES.setdefault(entity_key, {'entity_type': self.entity_type,
 		                                      'id': self.id,})
@@ -770,73 +770,10 @@ class EntityList(_List_BaseClass, _basebase):
 
 	def _html(self, header='', footer='',
 	          columns=None, append_columns=None, insert_columns=None):
-		#if not _qshot.IPYTHON['repr_html']:
-		#	return '<pre>X%sX</pre>' % '\n'.join(map(str, self.data))
-		import jinja2
-##<style>
-##  bikkja {font-size: 10px} #responsive
-##  tr.even{background: #yellow}
-##  tr.odd {background: #f3f3f3}
-##</style>
-		template = """
-<table
- class="table table-bordered table-striped table-hover table-condensed"
- style="font-size:12px">
-    <thead style="background: lightgreen">
-    {% for h in headers %}
-        <td><b>{{ h }}</b></td>
-    {% endfor %}
-    </thead>
-    <tr>
-{% for entity in entities %}
-    <tr>
-    {% for v in entity %}
-        <td >{{ v }}</td>
-    {% endfor %}
-    </tr>
-{% endfor %}
- </table>"""
-		template = header + template + footer
-		#data = [ dict(zip(headers, [entity[h] for h in headers])) for entity in self]
-		columns = columns or self._repr_columns[:]
-		if append_columns:
-			columns.extend(append_columns)
-		if insert_columns:
-			index = insert_columns[0]
-			columns = columns[:index] + insert_columns[1] + columns[index:]
-		data = [x.__dict__.copy() for x in self]
-
-		# hacks
-		if 'project' in columns:
-			for x in data:
-				x['project'] = '%s - <font size=grey>%s</font>' % (x['projectname'],x['project_id'])
-		if 'sequence' in columns:
-			for x in data:
-				x['sequence'] = '%s - <font size=grey>%s</font>' % (x['seqname'],x['sequence_id'])
-
-		data = [ [entity[h] for h in columns] for entity in data]
-		html = jinja2.Environment().from_string(template)
-		html = html.render(headers=columns, entities=data)
-		return html
-##		import qshot.lib.prettytable as prtable
-##		headers = ["id", "code", "projectname"]
-##		if r'C:\qvisten_pipeline\qshot-dev\docs_api_build' not in sys.path:
-##			sys.path.append(r'C:\qvisten_pipeline\qshot-dev\docs_api_build')
-##		import tabulate
-##		html = tabulate.tabulate([x.__dict__ for x in self], headers)
-##		return html
-
-##		tabledata = [[row[k] for k in headers]
-##				     for row in self]
-##		from qshot.lib.prettytable import PrettyTable
-##		table = PrettyTable(headers)
-##		for h in headers:
-##			table.align[h] = 'l'
-##		for row in users:
-##			table.add_row([row[k] for k in headers])
-##		print table
-##
-##		return "<h1>" + self.text + "</h1>"
+		"""Pretty print html of EntityList children in Jupyter"""
+		import qshot._ipython
+		return qshot._ipython.entitylist_html(self, header, footer, columns,
+		                                      append_columns, insert_columns)
 
 ##	def length(self):
 ##		raw = self._iter_or_len_or_fuck(True)

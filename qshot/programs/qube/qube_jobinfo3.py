@@ -1,8 +1,18 @@
 from __future__ import division
-import time, sys
+import time, sys, os
 import datetime as dt
 import csv
 TM = time.time()
+# ------------------------------------------------------------------------------
+# set sys.path
+import imp
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+# ------------------------------------------------------------------------------
+
+
 """
 frame_pid = 151013
 frame_id = 1
@@ -43,7 +53,10 @@ import qshot.entities.computer.page.computer_load as computer_load
 HOSTS = computer_load.load(qube_only=True)
 HOSTS = dict((x['code'].lower(),x) for x in HOSTS)
 
-
+def get_agenda(jobid):
+	jobs = qb.jobinfo(id=jobid, fields=['agenda'])
+	calculate_durations(jobs[0])
+	return jobs[0]['agenda']
 
 def get_jobs(jobs=None, agenda=True, status=''):
 	tm = time.time()
@@ -67,7 +80,7 @@ def get_jobs(jobs=None, agenda=True, status=''):
 	for job in jobs:
 		tm = time.time()
 		if 'agenda' in job:
-			add_hostinfo(job['agenda'], in_place=True)
+			add_hostinfo(HOSTS, job['agenda'], in_place=True)
 	#print 'add_hostinfo: %s sec' % (round(time.time()-tm, 1))
 
 	tm = time.time()
@@ -96,9 +109,18 @@ def get_jobs(jobs=None, agenda=True, status=''):
 		#	job['_arnold'] = arnie
 		#else:
 		#	job['arnold'] = None
-
 		projectname, shotname, step, rtype = \
-		    qbresolve.entities_from_jobname(job['name'], error_level='warn')
+			qbresolve.entities_from_jobname(job['name'], error_level='warn')
+
+		if 'main' in job['name'] and rtype=='arnold':
+			rtype = 'main'
+		else:
+			rtype = 'extra'
+		if job['todotally']['complete']==1 \
+		   and job['todotally']['pending']==0 and job['todotally']['blocked']==0:
+			rtype = 'still'
+		##print rtype, job['name']
+
 		job['_qshot_data'] = projectname, shotname, step, rtype
 		job['_projectname'] = projectname
 		job['_seqname'] = shotname.split('_')[0]
@@ -126,16 +148,17 @@ def calculate_durations(job):
 		convert_timestamps('agenda', ag, in_place=True)
 
 	agenda_data = {
-	    #'agendas': [x for x in job['agenda'] if x['timecumulative'] > 0],
-	    'cumulative': 0,
-	    'count': 0,
-	    'workers_cumulative': {},
-	    'worker_average': {}
+		#'agendas': [x for x in job['agenda'] if x['timecumulative'] > 0],
+		'cumulative': 0,
+		'count': 0,
+		'workers_cumulative': {},
+		'worker_average': {}
 	}
 
 	# Currently only doing this on jobs with completed frames
-	# That makes no sense - we want values on jobs that have failed and never finsihed any frames as well
-	if job[tally_key]['complete'] > 0: # any frames completed - but why the fuck
+	# That makes no sense - we want values on jobs that have failed and never
+	# finished any frames as well
+	if job[tally_key]['complete'] > 0: # any frames completed - but why the frame
 		# eh? - 3992i8c
 		if not ag['timecomplete'] and not ag['timestart']:
 			if ag['timecumulative']:
@@ -197,14 +220,14 @@ def calculate_durations(job):
 				ag
 		timings = {}
 		for k in ['agenda_average',
-		          'agenda_average_hrs',
-		          'agenda_average_min',
-		          'agenda_average_sec',
-		          'agenda_cumulative',
-		          'agenda_cumulative_hrs',
-		          'agenda_cumulative_min',
-		          'agenda_cumulative_sec',
-		          'agenda_worker_average']:
+				  'agenda_average_hrs',
+				  'agenda_average_min',
+				  'agenda_average_sec',
+				  'agenda_cumulative',
+				  'agenda_cumulative_hrs',
+				  'agenda_cumulative_min',
+				  'agenda_cumulative_sec',
+				  'agenda_worker_average']:
 			timings[k] = 0
 		for ag in job['agenda']:
 			ag['timecumulative_min'] = 0
@@ -278,140 +301,138 @@ def convert_timestamps(typ, entry, in_place=False):
 		timings['week'] = dt.datetime.now().isocalendar()[1]
 	else:
 		timings['week'] = -1
-
-
 	return timings
 
 
-def read(hostinfo=True, all_hosts=True):
+def get_hosts_agendas(hostinfo=True, all_hosts=True):
 	tm = time.time()
 	jobs = get_jobs(status='running')
 	running = get_running_agendas(jobs)
-	print 'Git crap in', time.time()-tm
 
+	# Get complete list of Qube hosts - combining data from Qube and a whole
+	# lot of data registered about each host in Qshot through Spiceworks
+	import qshot.entities.computer.page.computer_load as computer_load
+	hosts = computer_load.load(qube_only=True)
+	hosts = dict((x['code'].lower(),x) for x in hosts)
+
+	# Combine job and agenda data
 	result = []
 	for work in running:
 		job = work['job']
 		if 'arnold' in job['name']:
 			job # breakpoint
 		tally = work['job']['todotally']
-		entry = {'host':              work['host'],
-		         'job_name':          job['name'],
-		         'job_id':            job['id'],
-		         'job_user':          job['user'],
-		         'job_priority':      job['priority'],
-		         'project':           job['_projectname'],
-		         'seq':               job['_seqname'],
-		         'shot':              job['_shotname'],
-		         'step':              job['_step'],
-		         'type':              job['_rendertype'],
-		         'work_name':         work['name'],
-		         'work_id':           work['id'],
-		         'work_timestart':    work['timestart'],
-		         'work_timetotal':    work['timetotal'],
-		         'job_timesubmit':    job['timestart'],
-		         'job_timestart':     job['timestart'],
-		         'job_timetotal':     job['timetotal'],
-		         'job_tally_running': tally['running'],
-		         'job_tally_completed':tally['complete'],
-		         'job_tally_pending': tally['pending'],
-		         'job_tally_failed':  tally['failed'],}
+		entry = {'work':              work,
+				 'host':              work['host'],
+				 'job_name':          job['name'],
+				 'job_id':            job['id'],
+				 'job_user':          job['user'],
+				 'job_priority':      job['priority'],
+				 'project':           job['_projectname'],
+				 'seq':               job['_seqname'],
+				 'shot':              job['_shotname'],
+				 'step':              job['_step'],
+				 'type':              job['_rendertype'],
+				 'work_name':         work['name'],
+				 'work_id':           work['id'],
+				 'work_timestart':    work['timestart'],
+				 'work_timetotal':    work['timetotal'],
+				 'job_timesubmit':    job['timestart'],
+				 'job_timestart':     job['timestart'],
+				 'job_timetotal':     job['timetotal'],
+				 'job_tally_running': tally['running'],
+				 'job_tally_completed':tally['complete'],
+				 'job_tally_pending': tally['pending'],
+				 'job_tally_failed':  tally['failed'],}
 		result.append(entry)
 
+	# Add host entries to all running work
 	if add_hostinfo:
-		add_hostinfo(result)
+		add_hostinfo(hosts, result)
 		for entry in result:
 			host = entry['hostinfo']
 			if host:
 				entry.update({
-				    'hostinfo': host,
-			        'state': host['qbhost']['state'],
-				    'host_comprank': host['comprank'],
-				    'comprank_group': host['comprank_group'],
-				    'host_gpuprank': host['gpurank'],
-				    'host_owner': host['primary_owner_name'],
-				    'host_description': host['qbdescription'],
-				    'host_ram': host['human_readable_memory'],})
-		else:
-			entry.update({
-		        'state': 'none', 'host_comprank':'',
-			    'host_owner':'','host_gpuprank': '','host_ram': ''})
+					'hostinfo':         host,
+					'state':            'running', # host is specified by running agenda, so of course it is running
+					'host_comprank':    host['comprank'],
+					'comprank_group':   host['comprank_group'],
+					'host_gpuprank':    host['gpurank'],
+					'host_owner':       host['primary_owner_name'],
+					'host_description': host['qbdescription'],
+					'host_ram':         host['human_readable_memory'],})
+			else:
+				for k in ('hostinfo','host_comprank','comprank_group',
+                          'host_gpuprank','host_owner','host_description','host_ram'):
+					entry[k] = ''
+				entry['state'] = 'running'
 
-	for entry in result:
-		if 'host' not in entry:
-			entry.update({'host_comprank':'','host_owner':'',
-			              'host_gpuprank': '','host_ram': ''})
+	for i, x in enumerate(result):
+		x.update({'id': str(i),
+				  ' ': '',
+				  'entity/type': '%s: %s (%s)' % (x['project'],x['shot'],x['type']),
+				  'created_at': None,
+				  'entity_type': 'Qube',
+				  'code': '%s/%s' % (x['job_name'], x['work_name'])})
 
-
-	for i, d in enumerate(result):
-		for k,v in d.items():
-			if isinstance(v, (int, long)):
-				d[k] = str(v)
-			elif isinstance(v, (float)):
-				d[k] = str(round(v, 2))
-			elif isinstance(v, (dt.datetime, dt.timedelta)):
-				d[k] = str(v).split('.')[0]
-
-		d.update({'id': str(i),
-			      ' ': '',
-			      'entity/type': '%s: %s (%s)' % (d['project'],d['shot'],d['type']),
-			      'created_at': None,
-			      'entity_type': 'Qube',
-			      'code': '%s/%s' % (d['job_name'], d['work_name'])})
-
-	HOSTS2 = computer_load.load(qube_only=True)
-	#HOSTS2 = dict((x['code'].lower(),x) for x in HOSTS)
+	# Add hosts that are NOT running
+	#HOSTS2 = computer_load.load(qube_only=True)
 	running_hosts = dict((x['host'].lower(),x) for x in result)
-	for puter in HOSTS2:
+	for puter in hosts.values():
 		if puter['code'].lower() not in running_hosts and puter['qbhost']:
 			host = puter['qbhost']
 			piss = {' ': '',
-			        'code': 'zzz-%s' % puter['code'],
-			        'created_at': None,
-			        'entity/type': '',
-			        'entity_type': 'Qube',
-			        'host': puter['code'],
-			        'state': host['state'],
+					'code': 'zzz-%s' % puter['code'],
+					'created_at': None,
+					'entity/type': '',
+					'entity_type': 'Qube',
+					'host': puter['code'],
+					#'state': host['state'],
 
-				    'hostinfo': host,
-				    #'host_comprank': host.get('comprank', host.get('properties',{}).get('comprank')),
-				    #'comprank_group': host['comprank_group'],
-				    #'host_gpuprank': puter.get('comprank', host.get('properties',{}).get('comprank')),
+					'hostinfo': host,
+					#'host_comprank': host.get('comprank', host.get('properties',{}).get('comprank')),
+					#'comprank_group': host['comprank_group'],
+					#'host_gpuprank': puter.get('comprank', host.get('properties',{}).get('comprank')),
 
-				    'host_comprank': puter['comprank'],
-				    #'comprank_group': puter['comprank_group'],
-				    'host_gpuprank': puter['gpurank'],
+					'host_comprank': puter['comprank'],
+					#'comprank_group': puter['comprank_group'],
+					'host_gpuprank': puter['gpurank'],
 
-			        'host_owner': puter['primary_owner_name'],
-				    'host_description': puter['qbdescription'],
-				    'host_ram': puter['human_readable_memory'],
+					'host_owner': puter['primary_owner_name'],
+					'host_description': puter['qbdescription'],
+					'host_ram': puter['human_readable_memory'],
 
-			        'id': '666',
-			        'job_id': '',
-			        'job_name': '',
-			        'job_priority': '',
-			        'job_tally_completed': '',
-			        'job_tally_failed': '',
-			        'job_tally_pending': '',
-			        'job_tally_running': '',
-			        'job_timestart': '',
-			        'job_timesubmit': '',
-			        'job_timetotal': '',
-			        'job_user': '',
-			        'project': '',
-			        'seq': '',
-			        'shot': '',
-			        'step': '',
-			        'type': 'NO RENDER',
-			        'work_id': '',
-			        'work_name': '',
-			        'work_timestart': '',
-			        'work_timetotal': '',}
+					'id': '666',
+					'job_id': '',
+					'job_name': '',
+					'job_priority': '',
+					'job_tally_completed': '',
+					'job_tally_failed': '',
+					'job_tally_pending': '',
+					'job_tally_running': '',
+					'job_timestart': '',
+					'job_timesubmit': '',
+					'job_timetotal': '',
+					'job_user': '',
+					'project': '',
+					'seq': '',
+					'shot': '',
+					'step': '',
+					'type': 'NO RENDER',
+					'work_id': '',
+					'work_name': '',
+					'work_timestart': '',
+					'work_timetotal': '',}
+
+			if host['state']=='active':
+				piss['state'] = 'idle'
+			else:
+				piss['state'] = host['state']
 			result.append(piss)
 
 	return result
 
-def add_hostinfo(agendas, in_place=True): # jadda jadda - this does stuff that only reader should do
+def add_hostinfo(hosts, agendas, in_place=True): # jadda jadda - this does stuff that only reader should do
 	for ag in agendas:
 		host = HOSTS.get(ag['host'].lower())
 		if host:
@@ -423,6 +444,8 @@ def add_hostinfo(agendas, in_place=True): # jadda jadda - this does stuff that o
 			host = {}
 		if in_place:
 			ag['hostinfo'] = host
+		else:
+			host
 ##if __name__=='__main__':
 ##	fuckdolly = read()
 ##	fuckdolly
@@ -441,57 +464,127 @@ def get_running_agendas(jobs=None):
 	print 'get_running_agendas: %i agendas in %s sec' % (len(agendas), round(time.time()-tm, 1))
 	return agendas
 
+def filter_jobs_by_agenda(agendas):
+	"""skdjskdj"""
 
-def save_agenda_csv(jobs, csvfile):
+
+
+def save_agenda_csv(jobs, filepaths, updated_after=None, ids=None):
+	IDS = False
 	if not jobs:
-		updatedAfter = dt.datetime(2017, 4, 24, 0, 0, 0)
-		ids = '163283 163286 163289 163292 163295 163298 163301 163304 163307 163330 163333 163336 163449 163452 163455 163458 163461 163464 163504 163507 163510 163523 163531 163538 163540 163579 163589 163603 163624 163634 163653 163663 163666 163669 163672 163675 163679 163682 163685 163688 163722 163739 163761 163767 163770 163773 163776 163789 163804 163807 163810 163816 163819 163822 163825 163828 163831 163834 163837 163840 163843 163846 163856 163860 163864 163868 163872 163876 163880 163884 163890 163893 163896 163899 163902 163905 163908 163911 163914 163917 163920 163923 163926 163929 163932 163935 163938 163941 163944 163947 163950 163953 163956 163959 163962 163965 163968 163971 163974 163977 163980 163986 163990 163994 163998 164002 164006 164010 164014 164018 164089 164091 164095 164110 164114 164118 164131 164134 164141 164148 164151 164154 164160 164170 164188 164191 164194 164197 164202 164205 164208 164212 164216 164220 164224 164228 164232 164235 164238 164244 164247 164250 164253 164256 164259 164262 164265 164268 164272 164276 164280 164284 164288 164292 164296 164300 164304 164308 164312 164316 164320 164324 164328 164332 164336 164340 164344 164348 164352 164356 164360 164364 164368 164372 164376 164380 164384 164388 164392 164396 164400 164404 164408 164412 164416 164420 164424 164427 164430 164433 164436 164439 164442 164445 164473 164476 164479 164482 164486 164489 164492 164495 164498 164501 164504 164507 164510 164513 164517 164527 164604 164654 164660 164762 164765 164768 164781 164804 164890 164893 164919 164922 164925 164928 164931 164934 164938 164941 164944 164947 164987 164990 164993 164996 164999 165005 165008 165011 165014 165017 165020 165023 165026 165029 165032 165035 165038 165041 165044 165047 165053 165056 165062 165065 165139 165143 165147 165151 165155 165159 165163 165167 165171 165175 165179 165183 165187 165191 165195 165199 165203 165239 165243 165247 165259 165263 165267 165271 165275 165279 165283 165287 165296 165300 165304 165308 165312 165316 165353 165362 165365 165368 165373 165388 165397 165423 165433 165438 165442 165445 165455 165459 165463 165467 165471 165475 165479 165551 165554 165560 165629 165632 165639 165644 165651 165674 165701 165705 165715 165719 165735 165737 165741 165745 165749 165753 165757 165761 165765 165769 165773 165777 165781 165785 165789 165793 165797 165801 165825 165909 165914 165945 165948 165951 165969 165977 165981 165990 165996 166001 166005 166012 166033 166042 166051 166054 166066 166069 166094 166098 166102 166106 166110 166114 166118 166122 166126 166130 166134 166138 166142 166237 166240 166258 166269 166289 166292 166297 166313 166318 166426 166429 166432 166435 166438 166441 166444 166447 166450 166453 166495 166498 166501 166505 166509 166513 166517 166521 166525 166529 166533 166537 166541 166545 166549 166553 166557 166561 166565 166569 166573 166577 166581 166585 166589 166593 166597 166633 166637 166641 166645 166649 166671 166673 166679 166683 166702 166725 166728 166787 166791 166795 166799 166803 166807 166811 166815 166819 166823 166827 166831 166835 166839 166843 166847 166851 166855 166859 166863 166867 166871 166875 166879 166883 166887 166891 166895 166899 166903 166907 166911 166915 166919 166923 166927 166931 166935 166939 166946 166949 166952 166956 166960 166964'
-		ids = '165050 165068 165080 166728 166731 166734 166749 166767 167136 167154 167157 156957 165388 164931 165056 165053 165427 165065 165071 166746 165639 167057 165626 166725 167091 167095 167099 167103 167139'
-		ids = ids.split(' ')
-		# ids = [162779] ag  KUK timecumulative
-		jobs = qb.jobinfo(id=ids, fields=['agenda'])
+		updated_after = dt.datetime(2017, 5, 27, 0, 0, 0)
+		if IDS:
+			ids = '173958 173911 173618 173907 169937 169943 173041 172425 173963 169961 170177 169054 172416 169955 172422 172209 172166 172169 172378 173715 170318 169063 172437 170360 172212 172413 172152 168390 172434 173666 171389 171392 173174 169072 169964 174236 169967 172206 173966 169946 173645 173691 173886 173929 171474 169057 169976 173531 173612 173697 173883 173942 174444 173044 173653 174457 173707 172361 173594 173700 173891 174436 170288 172431 170192 169970 171969 173019 174182 168387 168437 168381 169949 172419 172440 171454 172829 173609 173704 174128 174440 173487 172868 173467 170912 172428 170926 173663 171471 172633 172871 173181 173660 173932 169060 168375 169973 174158 168372 171451 173860 169958 173217 169952 171381 172172 172218 173470 174170 174191 174088 172874 173476 173657 171378 171478 174176 174149 174152 174155 174131 174212 174233 173925 174185 174143 171481 174115 174179 174221 170579 168396 170573 174081 173022 174197 174206 173163 174200 174203 170603 168404 168401 170552 171656 171641 173269 170555 174137 170570 172227 172889 170539 170591 173083 173276 173283 173380 174489 168378 168590 169066 169819 170276 170536 170558 170576 170585 170600 170963 171564 172215 172249 172252 172823 172892 173025 173106 173308 173383 173414 173417 173553 173919 173960 174078 174084 174091 174094 174107 174126 174395 174485 168452 168466 169802 169866 170597 170618 171644 172179 172221 172224 172230 172233 172236 172239 172242 172261 172264 172267 172270 172358 172832 172835 172852 172855 172877 172883 172886 172901 172959 172983 173028 173053 173068 173072 173086 173090 173098 173102 173116 173120 173177 173229 173238 173302 173305 173311 173315 173377 173386 173389 173392 173399 173402 173405 173411 173420 173432 173440 173444 173459 173463 173483 173494 173498 173502 173506 173510 173514 173518 173522 173526 173543 173550 173571 173575 173586 173621 173625 173629 173633 173637 173641 173683 173694 173702 173720 173725 173730 173736 173741 173745 173749 173753 173757 173761 173769 173773 173777 173781 173785 173789 173793 173797 173801 173805 173809 173813 173817 173821 173825 173856 173935 173936 174097 174101 174109 174113 174209 174218 174239 174241 174250 174254 174258 174262 174289 174296 174300 174315 174329 174341 174345 174349 174353 174356 174359 174368 174374 174377 174392 174414 174428 174467 174471 174475 174479 174482 174496 168384 168407 168410 168440 168443 168460 168912 168918 168924 168933 170327 170561 170564 170567 170588 170606 170612 170642'
+			ids = sorted(set(map(int, ids.split(' '))))
+			jobs = qb.jobinfo(id=ids, fields=['agenda'])
+		else:
+			jobs = qb.query.jobinfo(updatedAfter=updated_after, fields=['agenda'])
 		jobs = get_jobs(jobs)
-	rows = []
-	columns = ('fuck job.id job.name job.frame_avg job.status job.seq job.shot job.user'
-               ' host host_rank host_rankgroup'
-	           ' work_name work_id work_status cpu_max peak'
-               ' week timestart timecomplete timetotal').split(' ')
-	for job in jobs:
-		for ag in job['agenda']:
-			if not ag['timecomplete']:
-				continue
-			rows.append({
-		        'job.id':      job['id'],
-		        'job.name':    job['name'],
-		        'job.status':  job['status'],
-		        'job.frame_avg': job.get('_agenda_summary', {}).get('agenda_average_min'),
-			    'job.status':  job['status'],
-		        'job.seq':     job['_seqname'],
-		        'job.shot':    job['_shotname'],
-		        'job.user':    job['user'],
-		        'host':        ag['host'],
-		        'host_rank':   ag['hostinfo'].get('comprank'),
-		        'host_rankgroup':ag['hostinfo'].get('comprank_group'),
-		        #'host_memory': ag['hostinfo'].get('human_readable_memory'),
-		        'work_name':   ag['name'],
-		        'work_id':     ag['id'],
-		        'fuck':        '%i-%i' % (job['id'],ag['id']),
-		        'work_status': ag['status'],
-		        'cpu_max':     ag['_arnold_cpu_max'],
-		        'peak':        ag['_arnold_peak'],
-		        'week':        ag['week'],
-		        'timestart':   ag['timestart'],
-		        'timecomplete':ag['timecomplete'] or 0,
-			    # fix timecumulative_min on incoplete agendas!
-		        'timetotal':   ag.get('timecumulative_min', 0)})
 
-	with open(csvfile, 'w') as csvfile:
-		writer = csv.DictWriter(csvfile, columns)
-		writer.writeheader()
-		for row in rows:
-			write_data = dict((x,row[x]) for x in columns)
-			writer.writerow(write_data)
+	rows = []
+	columns = ('frame job.id job.name job.status job job.projectname'
+		       ' job.seq job.shot job.type job.frame_avg'
+		       ' host host_group'
+		       ' status cpu peak'
+		       ' completed date time elapsed elapsed_hrs cpu_mins').split(' ')
+	# work.name work.id
+	jobs = sorted(jobs, key=lambda x: x['id'])
+	for job in jobs:
+
+		for wrk in job['agenda']:
+			if 'arnold' not in job['name']:
+				continue
+			if not wrk['summary']['timetotal_mins']:
+				continue
+
+			prj = {'elias': 'elias',
+				   'olsenbanden_2017': 'olsen',
+				   'knerten4': 'k'}
+
+			# Skip a few jobs we know have the wrong elapsed value in stupid Qube
+			if (job['id'] in (171389,169060,171389,173013,173013,173028,169973) and wrk['summary']['timetotal_mins']>500):
+				continue
+			# correct: 169069 168466 168570 168401 168466 168570
+			if not wrk['timecomplete']:
+				wrk['timecomplete']
+			if (wrk['timecomplete'] and wrk['timecomplete'] < updated_after)\
+			   or not wrk['timecomplete'] and wrk['timestart'] < updated_after:
+				wrk
+				continue
+
+			rows.append({
+				'job.id':        job['id'],
+				'job.name':      job['name'],
+			    'job':           '%s/%i' % (job['name'].replace('elias: ','')\
+			                                           .split('(arn')[0]\
+			                                           .replace('whitewater','whwtr'), job['id']),
+				'job.status':    job['status'],
+				'job.frame_avg': int(job.get('_agenda_summary', {}).get('agenda_average_min', 0)),
+				'job.status':    job['status'],
+				'job.seq':       job['_seqname'],
+				'job.shot':      job['_shotname'],
+				#'job.user':      job['user'],
+				'job.type':      job['_rendertype'],
+				'job.projectname': prj.get(job['_projectname'],job['_projectname']) or 'kardemomme',
+
+				'host':          wrk['host'] or 'nada',
+				'host_rank':     wrk['hostinfo'].get('comprank', 0),
+				#'host_rankgroup':   int(wrk['hostinfo'].get('comprank_group', 0)),
+				#'host_memory':  wrk['hostinfo'].get('human_readable_memory'),
+				#'work.name':     wrk['name'],
+				#'work.id':       wrk['id'],
+				'frame':        '%i:%s' % (job['id'],wrk['name']),
+				'status':       wrk['status'],
+				'cpu':          wrk['summary']['cpu'],
+				'peak':         wrk['summary']['peak'],
+				#'week':         wrk['week'],
+				#'started':      wrk['timestart'],
+				'completed':    wrk['timecomplete'],
+
+				# fix timecumulative_min on incomplete agendas!
+				'elapsed':   wrk['summary']['timetotal_mins'],
+				'elapsed_hrs': round(wrk['summary']['timetotal_mins'] / 60, 1),
+				'cpu_mins':  wrk['summary']['timecumulative_mins']
+			})
+			if wrk['timecomplete']:
+				#rows[-1]['date'] = wrk['timecomplete'].strftime('%b %d, %a')
+				rows[-1]['date'] = wrk['timecomplete'].strftime('%m-%d, %a')
+				rows[-1]['time'] = wrk['timecomplete'].strftime('%d - %H:%M:%S')
+			else:
+				rows[-1]['date'] = None
+				rows[-1]['time'] = None
+
+			try:
+				rank = int(rows[-1]['host_rank'])
+			except:
+				rank = 0
+			if rank==144:
+				rows[-1]['host_group'] = '1 - Rank 144'
+			elif rank==110:
+				rows[-1]['host_group'] = '2 - Rank 110'
+			elif rank in (55,60,64):
+				rows[-1]['host_group'] = '3 - Rank 60'
+			elif rank in ('0',0) or wrk['host'].startswith('Az') or wrk['host'].startswith('batch'):
+				rows[-1]['host_group'] = '4 - CLOUD'
+			elif rank in (27,29,30,32,36,38,42):
+				rows[-1]['host_group'] = '5 - Rank 30'
+			elif rank in (1,2,13):
+				rows[-1]['host_group'] = '6 - Crap'
+			else:
+				rows[-1]['host_group'] = '7 - Whatever'
+
+
+	for csvfile in filepaths:
+		with open(csvfile, 'w') as csvfile:
+			writer = csv.DictWriter(csvfile, columns)
+			writer.writeheader()
+			for row in rows:
+				write_data = dict((x,row[x]) for x in columns)
+				writer.writerow(write_data)
+	return rows
 
 if __name__=='__main__':
-	agendas = save_agenda_csv(None, r'N:\elias\.config\agendas.csv')
-
+	tm = time.time()
+	agendas = save_agenda_csv(None, [r'C:\qvisten_pipeline\qshot-stable-3\qshot\apps\pivot\static\flexmonster\agendas.csv',
+	                                 Path(r'\\qfile01\feature\elias\.config\qube_agendas\agendas.csv').append_date(now=True)])
+	print 'Saved %i agendas in %s sec' % (len(agendas),round(time.time()-tm, 3))

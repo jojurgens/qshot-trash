@@ -13,8 +13,8 @@ if 1:
 			# 3.0:
 			for thing in scan._VERSION_DROP_HACK_(self.SUBTAB_PARENT_ENTITIES_HACK[0]['id'],
 						                          dropped):
-				self.reloadGrid('Version _on_received_drop')
-			
+				self.reloadGridFromPage('Version _on_received_drop')
+
 			# 2.6.6:
 			"""entity = self.SUBTAB_PARENT_ENTITIES_HACK[0]
 			folders = []
@@ -26,7 +26,7 @@ if 1:
 					folders.append(x)
 			for x in folders:
 				scan._VERSION_DROP_HACK_(entity, x)
-				self.reloadGrid('Version _on_received_drop')
+				self.reloadGridFromPage('Version _on_received_drop')
 			"""
 			return
 
@@ -54,14 +54,14 @@ if 1:
 				if not ass.path_root:
 					ass.path_root = Path(dropped[0]).parent
 				Asset.commit()
-				self.reloadGrid(caller='_on_received_drop')
+				self.reloadGridFromPage(caller='_on_received_drop')
 				return
 			elif Path(dropped[0]).isdir():
 				from qshot.sql.model import Asset
 				ass = Asset.find_one(Asset.id==id)
 				ass.path_root = Path(dropped[0])
 				Asset.commit()
-				self.reloadGrid(caller='_on_received_drop')
+				self.reloadGridFromPage(caller='_on_received_drop')
 				return
 			"""
 
@@ -77,7 +77,7 @@ if 1:
 ##				self.widget.signal_show_info_popup.emit("Added %s to %s '%s'"\
 ##				                                        % (Path(dropped[0]).name, sourcedata['entity_type'].lower(),
 ##				                                           sourcedata['code']), 3000)
-				self.reloadGrid('_on_received_drop')
+				self.reloadGridFromPage('_on_received_drop')
 				return
 			else:
 				self.show_error('Images only, thank you')
@@ -99,7 +99,7 @@ if 1:
 				                         error_callback = lambda *x: self.show_error(*x),
 				                         target_width = w,
 				                         target_height = h)
-		self.reloadGrid(caller='_on_received_drop')
+		self.reloadGridFromPage(caller='_on_received_drop')
 
 
 	def galleryPage_receiveDrop(self, view, cell, dropped):

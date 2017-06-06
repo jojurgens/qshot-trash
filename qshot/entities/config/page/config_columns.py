@@ -19,10 +19,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('projectname',   'Project\nName',    'str',      True,   {}),
 		    ('username',      '\nUser',           'str',      True,   {}),
 			('category',      '\nCategory',       'str',      True,   {}),
-			('code',          '\nCode',           'str',      True,   {'showTooltip':True}),
-			('value',         '\nValue',          'str',      True,   {'showTooltip':True}),
+			('code',          '\nCode',           'str',      True,   {'showCellTooltip':True}),
+			('value',         '\nValue',          'str',      True,   {'showCellTooltip':True}),
 			('datatype',      'Data\nType',       'str',      True,   {}),
-			('description',   '\nDescription',    'str',      True,   {'showTooltip':True})
+			('description',   '\nDescription',    'str',      True,   {'showCellTooltip':True})
 		]
 		#('entity_type',   'Entity\nType',          'str',      False,  {'hidden':True}),
 		self.args = {

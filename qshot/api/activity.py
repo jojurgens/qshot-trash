@@ -48,6 +48,13 @@ ACTIONS = {
 
     'take_shoot': {
         'icon': qicons.film.camera_negative},
+		
+    'water_purge': {
+        'name': 'Purged Water {entity_code}',
+        'text': ('Moved from <i>{data[sourcedir]}</i>'
+                 '<br>to <i>{data[destdir]}</i>'),
+        'icon': qicons.actions.kill,},
+
 
 
     'version_purge':     {'name': 'Purged Version {entity_code}',

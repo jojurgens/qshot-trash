@@ -1,10 +1,32 @@
-3.0-beta25
-3.0-beta25
+3.0-beta26b
+3.0-beta26b
 doc:3.0-beta17x
 released:2016-11-07
 
 ==================================================
+2.6.8
+=============
+* Mega Giga Qube improvements
+* Added qshot.fuckface() function for debugging
+* Improved group summaries for Qube renders
+* Added Qube statuses on render tasks
+* lib.error_handling fixes - mail not working
+* API movie refactor
+* API query_condition.do_custom_search() for Qube renders
+* Note email error handling (not working)
+* Render grid added Frames Done, Week, Submitted, Completed, Started
+* Render grid rewrite loading
+* Shot page: Added status changed/changed by columns
+* Shot page: Added Qube search filters
+* Seq statuses - applying on Knerten/Solan
+* Changed Task status shortcut filters in combo
+* QUBE: Giga refactor qube_jobinfo; added qube_cache
+* RV: Pass entity metadata in session
+* RV: Fixed matte/raw playback on Solan
+* sql.helpers.execute() - restore precommit option
+
 2.6.6 - 2.6.7
+=============
 
 * TASKSTATUS MEGA GIGANTIC UPGRADE!!!
   - Too much to mention. Giga rewrite of entire thing - snapshots, Elias render
@@ -14,7 +36,6 @@ released:2016-11-07
   - Enabled on more pages
   - Added Dragon Sequence activity entries
   - Qthread load
-  - Added ore activities - version_updated, take_shoot
 
 * API
   - Refactor playable steps - separate config for Knerten

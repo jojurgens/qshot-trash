@@ -62,7 +62,7 @@ class Page(shot_page.Page):
 			return qth.showMessageBox(self.widget, 'No shot selected')
 		take_actions.quick_create(shots[0], text,
 		                          lambda x: qth.showMessageBox(self.widget, x))
-		self.reloadGrid('cmd_quick_create')
+		self.reloadGridFromPage('cmd_quick_create')
 
 
 	def cmd_create(self): # deprecate

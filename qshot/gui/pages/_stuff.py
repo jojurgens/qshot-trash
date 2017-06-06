@@ -9,6 +9,7 @@ class EntityPage_mainWidget(QtGui.QWidget):
 	signal_go_to_project = pyqtSignal(object, bool)
 	signal_command = pyqtSignal(str, dict)
 
+	SELECTION_CHANGED_SIGNAL = QtCore.Signal(object)
 	signal_view_selection_changed_DATA          = QtCore.Signal(object, object, list)
 	signal_after_view_selection_changed_DATA    = QtCore.Signal(object, object, list)
 	signal_view_selection_changed_INDEXES       = QtCore.Signal(object, object, list)

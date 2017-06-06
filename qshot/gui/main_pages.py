@@ -415,12 +415,6 @@ class PageManager(QtGui.QWidget):
 			return self.stackedLayout.currentWidget()
 
 
-	def reload_page(self):
-		self.__debug('')
-		page = self.currentPage()
-		page.load('Main.reload_page', maintain_selection=True)
-
-
 	# ugly hack party
 	def _on_page_selected(self, name):
 		'''self.setPage(name) > StackedLayout.setPage(name) > StackedLayout.page_selected.emit(name)> here'''

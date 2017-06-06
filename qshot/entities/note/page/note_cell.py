@@ -49,20 +49,6 @@ _ICONS2 = {
     ]
 }
 
-class DateCell(qgrid_data.Cell): # from TaskCodeCell
-	_lazy = True
-	def set_data(self):
-		tm = time.time()
-		if self.value:
-			d = self.value
-			self.value_display = '%s\n%s' % (d.strftime('%b %d'), h.time_ago(d))
-		else:
-			self.value_display = ''
-		self.value_sort = self.value
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
-
 class AuthorDateSummary(qgrid_data.Cell):
 	_lazy = True
 	def set_data(self):
@@ -414,7 +400,7 @@ class NoteSummaryDelegate(NoteRowDelegate):
 		painter.drawText(rightTextStart, y,
 		                 rightTextOffset-2, 20,
 		                 Qt.AlignRight|Qt.AlignTop,
-		                 str(rowdata['author']))
+		                 rowdata['author'])
 
 		painter.restore()
 

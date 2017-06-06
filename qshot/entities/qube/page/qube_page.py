@@ -28,12 +28,55 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		'config': {
 		    'auto_load': True,
 		    'has_toolbar': True,
-		    'has_sidebar': False,
+		    'has_right_sidebar': True,
 		    'has_subtabs': False,
+	        'gridViews-2017': ['grid']
 		}
 	}
 
+	def reloadGridFromPage(self, caller='', load_secret='',
+	                       loadRowLimit = None,
+	                       clear = False,
+	                       filters = None,
+	                       force_load = None, # decrepating
+	                       include_ids = None,
+	                       select_rows = None,
+	                       busyCursor = True,
+	                       emit_selection_changed = False):
+		filters = self.toolBar.getToolbarFilters()
+		#args = locals().copy(); del(args['self'],args['loadRowLimit'])
+		#if loadRowLimit is not None:
+		#	self.pageConfig.loadRowLimit = loadRowLimit
+		#	args['limit'] = self.pageConfig.loadRowLimit
+		#
+		self.widget.setCursor(Qt.BusyCursor)
+		#isinstance(self.page.GRID.LOADER, entity_gridX_load.GridLoader)
+		self.GRID.LOADER.reload17(filters=filters)
+		self.widget.setCursor(Qt.ArrowCursor)
 
+
+	def _after_grid_selection_changed_DATA(self, view, rows,
+	                                       thisSuckerIsCalledByDetailsTab=False):
+		# TODO: Right subtabs have no automatic loading
+		if not rows\
+		   or not rows[0].sourcedata['job_id']:
+			self.sidePanel.tabs['QubeFramesTab'].clear()
+		else:
+			import qshot.programs.qube.qube_jobinfo3 as jobinfo
+			agendas = jobinfo.get_agenda(rows[0].sourcedata['job_id'])
+			for i, ag in enumerate(agendas):
+				del(ag['job'])
+				ag['entity_type'] = 'Agenda'
+				ag['state'] = ag['status']
+				if ag['timetotal']==0:
+					ag['time_cumulative_min'] = 0
+				else:
+					ag['time_cumulative_min'] = '%s min' % (ag['timetotal'].seconds / 60)
+			for i, ag in enumerate(agendas):
+				for k,v in ag.items():
+					ag[k] = str(v)
+			self.sidePanel.tabs['QubeFramesTab'].load(agendas)
+			self.sidePanel.tabs['ZabbixTab'].load(rows[0].sourcedata)
 
 
 import qshot.gui.main_config as main_config
@@ -49,9 +92,6 @@ class Window(QtGui.QMainWindow):
 		self.APP = app
 		self.config_global = main_config.GuiConfig(self, APP=app,
 		                                           standalone=True)
-		#self.config_global.app_id_REFACTOR_2015 = self.APP.__id__
-
-		print 'load config', round(time.time()-tm, 3)
 		self.build()
 		self.setWindowTitle('Kuk')
 		#self.setWindowIcon(qicons.launcher.tools.QIcon)

@@ -125,11 +125,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    editorial_columns.TimeCodeColumn('edit_out_tc', editable=False, columnGroup='Editorial', hidden=not _MAYA),
 
 		    ('play_in',     'Play In',      'int',   True,  {'align': 'right',
-		                                                     'cellClass': qgrid_entities.HideZeroCell,
+		                                                     'hideZero': True,
 		                                                     'columnGroup': 'Editorial',
 		                                                     'private': not SM}),
 		    ('play_out',      'Play Out',   'int',  True,   {'align': 'right',
-		                                                     'cellClass': qgrid_entities.HideZeroCell,
+		                                                     'hideZero': True,
 		                                                     'columnGroup': 'Editorial',
 		                                                     'private': not SM}),
 		    # Only used on Solan 2, probably deprecate:
@@ -141,7 +141,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ##                                                     'clumnGroup': 'Editorial'}),
 		    ('rotate',            '',       'int',  True,    {'hidden': True,
 		                                                      'private': not SM,
-		                                                      'cellClass': qgrid_entities.HideZeroCell,
+		                                                      'hideZero': True,
 		                                                      'columnGroup': 'Editorial'}),
 		    ('splitscreen',       '',       'str',  True,    {'hidden': True,
 		                                                      'private': not SOLAN2,
@@ -149,7 +149,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    path_columns.PathColumn('audio', columnGroup='Editorial', hidden=True),
 ##		    ('audio',         '',         'str',       True,    {'wordwrap': 1,
 ##		                                                         'hidden':True,
-##		                                                         'showTooltip': True,
+##		                                                         'showCellTooltip': True,
 ##		                                                         'columnGroup': 'Editorial'}),
 		    ('audio_offset',      '',       'int',  True,    {'hidden':True,
 		                                                      'columnGroup': 'Editorial'}),
@@ -157,12 +157,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ##('screenplay',        '',           'str',     edit,    {'private': projectname != 'elias',
 		    ##                                                         'width':250,
 		    ##                                                         'lineBreaks': True,
-		    ##                                                         'showTooltip': True}),
+		    ##                                                         'showCellTooltip': True}),
             ##
 		    ('description',     '',          'str', edit,   {'hidden': options['show_description'],
 		                                                     'lineBreaks': True,
 		                                                     'width':50,
-		                                                     'showTooltip': True}),
+		                                                     'showCellTooltip': True}),
 		    ('time_of_day',      'Time of Day','str',True,  {'hidden': not SM and projectname not in ('elias','dbconfig'),
 		                                                     'cellDelegateClass': misc_columns.TimeOfDayDelegate,
 		                                                     'wordwrap':  False,
@@ -194,10 +194,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			    #('Version>audio',          'Ver Audio',            'str',      False, {'wordwrap': True}),
 			    #('Version>path_root',      'Ver Path Root',        'str',      False, {'wordwrap': True}),
 			    ('Version>path_base',      'Ver Path',             'str',      False, {'textColor':grey,
-			                                                                           'showTooltip': True}),
+			                                                                           'showCellTooltip': True}),
 			    #('Version>path_proxy',      'Ver Path Proxy',             'str',      False, {'textColor':grey,
 			    #                                                                              'wordwrap': True,
-			    #                                                                              'showTooltip': True}),
+			    #                                                                              'showCellTooltip': True}),
 			    #('Version>movie_path',     'Ver Movie',            'str',     False, {'textColor':grey,
 			    #                                                                      'hidden': False})
 			]
@@ -405,7 +405,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			                              'columnGroup': ['Breakdown', 'Vfx']['vfx' in code],
 			                              #'cellContextMenu': contextmenus.get(code),
 			                              'lineBreaks': code.startswith('sm_'),
-			                              'showTooltip': code.startswith('sm_'),
+			                              'showCellTooltip': code.startswith('sm_'),
 			                              ##'cellClass': cellClass,
 			                              'width': 50}])
 
@@ -447,8 +447,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                                         'tooltip': ('The unit that the shot is supposed to be shot in. This is set '
 		                                                                                     'by Hugo in the TinyBoard Schedule editor'),
 		                                                                         'columnGroup': 'Schedule'}),
-		    ('sched_date',      'Sceduled Start',       'datetime', True,       {'wordwrap': False,
-		                                                                         'cellClass': prdate.TaskDateCell2,
+		    ('sched_date',      'Sceduled Start',       'date',     True,       {'wordwrap': False,
 		                                                                         'tooltip': ('The date that the shot is supposed to start shooting. '
 		                                                                                     'This is set by Hugo in the Schedule editor. '
 		                                                                                     "This may be different from the <i>Shoot Started</i>, "
@@ -465,39 +464,35 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                                                     'automatically when the first frame is taken, so when a '
 		                                                                                     'shoot continues over the weekend, it may be necessary to '
 		                                                                                     'edit it manually.'),
-		                                                                         'cellClass': qgrid_entities.HideZeroCell,
+		                                                                         'hideZero': True,
 		                                                                         'columnGroup': 'Schedule'}),
 ##		    ('comp_week',       'Week Comp',     'int',      True, {'hidden': True,
 ##		                                                            'private': not SM,
 ##		                                                            'tooltip': ('The week that the comp was finished. This must be set manually'),
-##		                                                            'cellClass': qgrid_entities.HideZeroCell,
+##		                                                            'hideZero': True,,
 ##		                                                            'columnGroup': 'Schedule'}),
-		    ('shoot_started',   '',                     'datetime', True,       {'wordwrap': True,
+		    ('shoot_started',   '',                     'date',     True,       {'wordwrap': True,
 		                                                                         'tooltip': ('The time the <b>first</b> frame was taken on the shot. This is set '
 		                                                                                     'automatically by Qshot, and should not be confused with <i>Scheduled Start</i>, '
-		                                                                                     'which is set by Hugo'),
-		                                                                         'cellClass': prdate.TaskDateCell2,
+		                                                                                     'which is set by the production manager'),
 		                                                                         'hidden': True, 'private': not S12H,
 		                                                                         'columnGroup': 'Schedule',
 		                                                                         'width':80}),
 ##		    ('shoot_approved',  '',  'datetime',  True,    {'wordwrap': True,
-##		                                                    'cellClass':task_cell.TaskDateCell2,
 ##		                                                    'hidden': True, 'private': not SM,
 ##		                                                    'columnGroup': 'Schedule',
 ##		                                                    'width':80}),
-		    ('shoot_finished',  '',                     'datetime', True,       {'wordwrap': True,
+		    ('shoot_finished',  '',                     'date',     True,       {'wordwrap': True,
 		                                                                         'tooltip': ('The time the <b>last</b> frame was taken the shot.'),
-		                                                                         'cellClass': prdate.TaskDateCell2,
 		                                                                         'hidden': True, 'private': not S12H,
 		                                                                         'columnGroup': 'Schedule',
 		                                                                         'width':80}),
 		    ('sched_anim',      'Animator',             'str',      True,       {'hidden': True,
 		                                                                         'private': not SM,
 		                                                                         'columnGroup': 'Schedule'}),
-			('sched_dop',       'D.O.P.',              'str',        True,     {'hidden': not SM,
-		                                                                        'private': not SM,
-		                                                                        'columnGroup': 'Schedule'}),
-
+			('sched_dop',       'D.O.P.',               'str',      True,       {'hidden': not SM,
+		                                                                         'private': not SM,
+		                                                                         'columnGroup': 'Schedule'}),
 
 ##			('shotgroup_id',              'Group Id',        'str',       False,   {'columnGroup': 'Schedule',
 ##		                                                                            'hidden': True,'private': not SM}),
@@ -510,7 +505,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 		    ('sm_notes',    'Breakdown Notes',          'str',      True,    {'private': not S12H,
 		                                                                   'hidden': not SM,
-		                                                                   'showTooltip': True,
+		                                                                   'showCellTooltip': True,
 		                                                                   'wordwrap': True,
 		                                                                   'lineBreaks': True})]
 		start_at = 0
@@ -569,7 +564,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			if self.projectname=='solan3':
 				task_column.hidden = True
 			self._columns_config.insert(i, task_column)
-			# 'cellClass':prdate.TaskDateCell2,
+
 			if self.projectname=='elias'\
 			   and step in ('block','anim','water','cache_anim','light','render','comp'):
 				i += 1
@@ -652,7 +647,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 		for code, coldata in columns.items():
 			if code in TIPS.keys():
-				columns[code]['tooltip'] = TIPS[code]
+				columns[code]['headerTooltip'] = TIPS[code]
 
 		if 'solan' in self.projectname:
 			from qshot.gui.pages.details_config import CONFIG as sm
@@ -664,7 +659,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 				elif isinstance(entry, basestring):
 					tip = entry
 				if tip:
-					columns[code]['tooltip'] = tip
+					columns[code]['headerTooltip'] = tip
 
 
 

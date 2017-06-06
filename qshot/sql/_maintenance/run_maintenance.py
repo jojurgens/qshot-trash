@@ -170,7 +170,10 @@ if __name__=='__main__':
 
 	if 'refresh_takes_in_progress' in what or what==['all']:
 		import qshot.sm.footage.refresh_take_data as refresh
-		###import qshot.apps.sm_footage.refresh_take_data as refresh
+		refresh.refresh_takes('solan3', ignore_task_status=False);
+
+	if 'refresh_all_takes' in what or what==['all']:
+		import qshot.sm.footage.refresh_take_data as refresh
 		refresh.refresh_takes('solan3', ignore_task_status=True);
 
 ##		import qshot.programs.dragon.scan_scene as scan

@@ -126,7 +126,7 @@ class Page(shot_page.Page):
 		self._orig_data = self.ENTITY_LIST2
 		self.GUI.pathWidget.setText(self.currentEdl)
 
-	def reloadGrid(self, *args, **kwargs):
+	def reloadGridFromPage(self, *args, **kwargs):
 		self.load()
 
 	def get_info(self, length_key=''):

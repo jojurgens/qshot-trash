@@ -305,7 +305,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		filepath = data['code']
 
 		self.APP.execute_command('integrator_open_file')
-		#self.fileList.reloadGrid()
+		#self.fileList.reloadGridFromPage()
 		self._log.debug('_onFileListDoubleClick done')
 
 

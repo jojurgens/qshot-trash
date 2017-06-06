@@ -212,10 +212,10 @@ def getValue(widget, combo2=False):#, setGetHack=False):
 	elif isinstance(widget, QtGui.QComboBox):
 		if combo2:
 			return getComboValue(widget)
-		# 2.3: 	if not widget.currentText():
-		# 2.4: if widget.lineEdit() is None:
-		if widget.lineEdit() is None:
-			print 'qthelpers.getValue(): combo has no lineEdit; currentText wont work'
+		## 2.3: 	if not widget.currentText():
+		## 2.4: if widget.lineEdit() is None:
+		#if widget.lineEdit() is None:
+		#	print 'qthelpers.getValue(): combo has no lineEdit; currentText wont work'
 		return widget.currentText()
 
 
@@ -273,7 +273,7 @@ def setValue(widget, value, blockSignals=False, useSetValueMethod=False):#, setG
 	elif isinstance(widget, QtGui.QComboBox):
 		setComboValue(widget, value, blockSignals)
 
-	elif isinstance(widget, (QtGui.QCheckBox, QtGui.QRadioButton)):
+	elif isinstance(widget, (QtGui.QCheckBox, QtGui.QRadioButton, QtGui.QPushButton)):
 		if value is None:
 			value = False
 		widget.setChecked(value)

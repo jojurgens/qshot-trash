@@ -20,13 +20,13 @@ class StatusDelegate(qgrid_delegates.BaseDelegate):
 		x, y, w, h  = r.x(), r.y(), r.width(), r.height()
 
 		DRAW_CENTERED = True
-		##if colConfigX.progressBar:
-		##	colConfigX.progressBar
+		##if colConfigX.cellProgressBar:
+		##	colConfigX.cellProgressBar
 	##
 		### todo; Statuses on  Solan1 takes
 		##if QCONFIG.NEW_STYLE_STATUSES\
 		##   and cellDataX['display'] \
-		##   and colConfigX.progressBar\
+		##   and colConfigX.cellProgressBar\
 		##   and cellDataX['cellDataX'].code not in ('rej', 'omt','hld'):
 		##	draw_progress_bar(painter, cell, x, y+16, w, 2)
 
@@ -59,12 +59,6 @@ class StatusDelegate(qgrid_delegates.BaseDelegate):
 
 class IconColumn(qgrid_columns.Column):
 	def __init__(self, *args, **kwargs):
-		self._empty = {
-			'value': '',
-			'display': '',
-			'group': 'none',
-			'sort': 'zzzzz',
-			'pixmap': None,}
 		self._iconCache = {}
 		super(IconColumn, self).__init__(*args, **kwargs)
 
@@ -77,7 +71,7 @@ class StatusColumn(IconColumn):
 			'nicename':    'Status',
 			'width':       25,
 			'copyable':    False,
-			'progressBar': True,
+			'cellProgressBar': True,
 			'cellDelegateClass': StatusDelegate,
 			'cellContextMenu': qshot.gui.menus.StatusContextMenu,
 			'showMenuOnDoubleClick': True,
@@ -94,22 +88,20 @@ class StatusColumn(IconColumn):
 				                                   rowDataX['projectname'])
 		status = [st for st in statuses if st.code==status_code]
 		if not status:
-			entry = {
-				'value': '',
-				'display': '',
-				'group': 'none',
-				'sort': 'zzzzz',
-				'pixmap': None,
-			}
+			entry = {'value': '',
+			         'display': '',
+			         'group': 'none',
+			         'sort': 'zzzzz',
+			         'pixmap': None,
+			         'hello':   '142t1341tf'}
 		else:
 			#icon = self._iconCache
-			entry = {
-				'value': status[0],
-				'display': status[0].name,
-				'group': status[0].name,
-				'sort': status[0].weight,
-				'pixmap': status[0].icon.getQPixmap() if status[0].icon else None
-			}
+			entry = {'value':   status[0],
+			         'display': status[0].name,
+			         'group':   status[0].name,
+			         'sort':    status[0].weight,
+			         'pixmap':  status[0].icon.getQPixmap() if status[0].icon else None,
+			         'hello':   '42651t14t14t3'}
 		return entry
 
 
@@ -128,7 +120,7 @@ class TaskLinkColumn(IconColumn):
 			'nicename':    'Link',
 			'width':       25,
 			'copyable':    False,
-			'progressBar': False,
+			'cellProgressBar': False,
 			'cellDelegateClass': StatusDelegate,
 			#'cellContextMenu': qshot.gui.menus.StatusContextMenu,
 			#'showMenuOnDoubleClick': True,
@@ -152,13 +144,14 @@ class TaskLinkColumn(IconColumn):
 					self._iconCache[rowDataX['link_type']] = step.icon.getQPixmap()
 				else:
 					self._iconCache[rowDataX['link_type']] = None
+
 			entry = {
-				'value': code,
+				'value':   code,
 				'display': code,
-				'group': code,
-				'sort': code.lower(),
-				'pixmap': self._iconCache[rowDataX['link_type']]
-			}
+				'group':   code,
+				'sort':    code.lower(),
+				'pixmap':  self._iconCache[rowDataX['link_type']],
+				'hello':   '34y5yg15er2y4'}
 		return entry
 
 

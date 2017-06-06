@@ -441,7 +441,8 @@ class EntityPage_Gui(object):
 		if not module:
 			return None
 		tm = ttm()
-		sidebar = module.SideBar(self.widget, config_page=self.config_page)
+		sidebar = module.SideBar(self.widget, config_page=self.config_page,
+		                         appSb2019=self.APP)
 
 		# HACK $$af213: The search lineEdit and button are built by
 		# page_layout.SideBarWidget, but then they're connected to the sidebar by
@@ -612,7 +613,7 @@ class EntityPage_Gui(object):
 				# How can we know it hasnt been built?
 				self.tab_details.clear()
 				if self.tab_details.DIRTY:
-					self.page.reloadGrid('_onSwitchMainTab')
+					self.page.reloadGridFromPage('_onSwitchMainTab')
 					self.tab_details.DIRTY = False
 		else:
 			lazyWidget = self.page_layout.centerTabWidget.currentWidget()
@@ -665,9 +666,9 @@ class EntityPage_Gui(object):
 			else:
 				# sidebar: toolbar.signal_reload_grid.connect(lambda: self.gridLoader.reload(caller='button', busyCursor=False))
 				toolbar.signal_reload_grid.connect(lambda: \
-				                self.page.reloadGrid(caller='jklhlkjhklj',
-				                                     #load_secret = '30i30ei30',
-				                                     busyCursor=False))
+				                self.page.reloadGridFromPage(caller='jklhlkjhklj',
+				                                             #load_secret = '30i30ei30',
+				                                             busyCursor=False))
 
 		toolbar.signal_open_dir.connect(lambda *x: self.page.cmd_open_dir(*x))
 		toolbar.signal_create.connect(  lambda *x: self.page.cmd_create(*x))

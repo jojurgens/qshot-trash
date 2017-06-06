@@ -24,9 +24,9 @@ class ColumnConfig(note_columns.ColumnConfig):
 			#('to',            '',          'str',    False,    {}),
 		    ('reply_count',   'Replies',   'int',    False,    {}),
 		    ('priority',      '',          'int',    True,    {}),
-			('subject',       '',          'str',    True,    {'showTooltip': True,
+			('subject',       '',          'str',    True,    {'showCellTooltip': True,
 		                                                         'wordwrap': True,
 		                                                         'lineBreaks': True}),
-			('content',       '',          'str',    True,    {'showTooltip': True,
+			('content',       '',          'str',    True,    {'showCellTooltip': True,
 		                                                         'wordwrap': True,
 		                                                         'lineBreaks': True})]

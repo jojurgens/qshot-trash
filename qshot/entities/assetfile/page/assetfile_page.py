@@ -47,12 +47,12 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 				self.currentEntities = entities
 
 		conditions = self.buildQuery()
-		self.page.GRID.LOADER.load(conditions,
-		                           clear = clear,
-		                           force = force,
-		                           inject = inject,
-		                           load_secret = 'sdkj233',
-		                           caller = caller)
+		self._doLoadGrid(conditions,
+		                 clear = clear,
+		                 force = force,
+		                 inject = inject,
+		                 load_secret = 'sdkj233',
+		                 caller = caller)
 		self.page.widget.setCursor(Qt.ArrowCursor)
 		return entities # emit on loaded
 
@@ -312,7 +312,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self.__log.debug('')
 		if hasattr(self, 'HACKSHIT_EntityTabWidget_Page'):
 			page = self.HACKSHIT_EntityTabWidget_Page
-			page.GRID._injectTasksAfterSave(result, kwargs['step'], 'status', kwargs['status'])
+			page.GRID.gridUpdater._injectTasksAfterSave(result, kwargs['step'],
+			                                            'status', kwargs['status'])
 			page.view2().model().layoutChanged.emit()
 		else:
 			# guess this is the main Gallery page, so attempt to reload contents

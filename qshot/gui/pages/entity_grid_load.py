@@ -44,21 +44,21 @@ class GridLoader(object):
 
 		self.instaBitch = False
 
-	def load(self,
-	         filters = None,
-	         clear = False,
-	         force = False,
-	         inject = None,
-	         maintain_selection = True,
-	         clear_subtabs = True,
-	         caller = '',
-	         select_rows = None,
-	         emit_selection_changed = False,
-	         load_secret = '',
-	         MEGALOAD = None,
-	         LOAD_ID = None,
-	         limit = None,
-	         loadObject=None):
+	def load17(self,
+	           filters = None,
+	           clear = False,
+	           force = False,
+	           inject = None,
+	           maintain_selection = True,
+	           clear_subtabs = True,
+	           caller = '',
+	           select_rows = None,
+	           emit_selection_changed = False,
+	           load_secret = '',
+	           MEGALOAD = None,
+	           LOAD_ID = None,
+	           limit = None,
+	           loadObject=None):
 		self._loadlog("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		#print("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		caller += 'Grid.load >' # deprecate
@@ -183,10 +183,8 @@ class GridLoader(object):
 			          '*_loadProgressively-1: %i %sss' % (len(entity_list),entity_type.lower()),
 			          time_load=True)
 			self._loadlog(TITS.message)
-		else:
-			print '[TIMING]: init %i entities: %s #28938-b'\
-			      % (len(entity_list), entity_list_obj._timing['init entities'])
-			print '[TIMING] db request', round(time.time()-tm, 3),' #28938-a'
+		elif time.time()-tm > 0.5:
+			print '[TIMING]: _loadProgressively db request: %s #393hr9' % round(time.time()-tm, 3)
 
 		if not entity_list:
 			self.DADDY.clear()
@@ -286,8 +284,8 @@ class GridLoader(object):
 					          time_load=True)
 
 				# inject tasks
-				self.parent.injectColumn2017('tasks', tasks['tasks_by_entity'],
-				                             caller = 'GridLoader._loadProgressively')
+				self.parent.gridUpdater.injectColumn2017('tasks', tasks['tasks_by_entity'],
+				                                         caller = 'GridLoader._loadProgressively')
 				self.DADDY.CONTROLLER.refreshGrouping()
 				self.repaint()
 
@@ -366,7 +364,7 @@ class GridLoader(object):
 				if v and v['_thumbnail']:
 					thumbnails[shot_id] = v['_thumbnail']
 
-			parent.injectColumn2017('_thumbnail', thumbnails,
+			parent.gridUpdater.injectColumn2017('_thumbnail', thumbnails,
 			                        'GridLoader._loadProgressively__versions>thumbnail')
 ##			if _PRINT_TIMING:
 ##				TITS.prnt('bgLoad versions inject 1', self.pageType,
@@ -420,10 +418,10 @@ class GridLoader(object):
 
 		if self.projectname.startswith('solan'):
 			for sn, values in puppets.items():
-				self.parent.injectColumn2017(sn, values,
-				                             'GridLoader.injectAssets_callback')
+				self.parent.gridUpdater.injectColumn2017(sn, values,
+				                                         'GridLoader.injectAssets_callback')
 
-		self.parent.updateChangedColumn(inject.values())
+		self.parent.gridUpdater.updateChangedColumn(inject.values())
 		self.parent.CONTROLLER.refreshGrouping()
 		self.parent.CONTROLLER.signal_delayedLoad.emit('assets', data)
 
@@ -432,8 +430,8 @@ class GridLoader(object):
 		self._loadlog('')
 		for col, values in data.items():
 			if col in self.parent.CONTROLLER.COLUMNS.getColumnNames():
-				self.parent.injectColumn2017(col, data[col],
-				                             'GridLoader._injectShotCount_callback')
+				self.parent.gridUpdater.injectColumn2017(col, data[col],
+				                                         'GridLoader._injectShotCount_callback')
 		# eh...
 		self.parent.CONTROLLER.refreshGrouping()
 		self.parent.CONTROLLER.signal_delayedLoad.emit('shot_count', data)
@@ -467,16 +465,16 @@ class GridLoader(object):
 
 
 	"""Dont make new load_id when just reloading""" # ???
-	def reload(self, caller='',
-	           clear = False,
-	           filters = None,
-	           force_load = None, # decrepating
-	           include_ids = None,
-	           select_rows = None,
-	           busyCursor = True,
-	           emit_selection_changed = False,
-	           load_secret = '',
-	           limit = CONFIG.TASK_TOTAL):
+	def reload17(self, caller='',
+	                 clear = False,
+	                 filters = None,
+	                 force_load = None, # decrepating
+	                 include_ids = None,
+	                 select_rows = None,
+	                 busyCursor = True,
+	                 emit_selection_changed = False,
+	                 load_secret = '',
+	                 limit = CONFIG.TASK_TOTAL):
 		"""
 		:param bool clear:       Clear grid before reloading. Default ``False``.
 		:param list filters:     Usually none, then we use ``self._current_filters``.
@@ -511,11 +509,11 @@ class GridLoader(object):
 		elif include_ids:
 			filters['include_ids'] = include_ids
 
-		self.load(filters, caller=caller, force=True, clear=clear,
-		          clear_subtabs=False, select_rows=select_rows,
-		          emit_selection_changed = emit_selection_changed,
-		          limit = limit,
-		          load_secret = load_secret)
+		self.load17(filters, caller=caller, force=True, clear=clear,
+		            clear_subtabs=False, select_rows=select_rows,
+		            emit_selection_changed = emit_selection_changed,
+		            limit = limit,
+		            load_secret = load_secret)
 		if busyCursor:
 			grid.view2().setCursor(Qt.ArrowCursor)
 

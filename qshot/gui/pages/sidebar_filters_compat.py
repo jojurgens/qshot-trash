@@ -34,13 +34,10 @@ def Box_SmShotData__getCondition(self, caller='?'):
 		else:
 			entries.append([code, 'contains', searchText])
 
-	if guiValues['tagstr']:
+	if guiValues['tagstr']['value']:
 		import qshot.config as CONFIG
-		if CONFIG.CHECKABLE_TAGCOMBO:
-			tags = [x.code for x in guiValues['tagstr']['value']]
-			entries.append(['tagstr', 'contains', tags])
-		else:
-			entries.append(['tagstr', 'contains', guiValues['tagstr']['value']])
+		tags = [x.code for x in guiValues['tagstr']['value']]
+		entries.append(['tagstr', 'contains', tags])
 
 	if hasattr(self, 'TAGS_2016_vfx'):
 		# Alvaro's vfx tag filters

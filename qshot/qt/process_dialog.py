@@ -14,24 +14,11 @@ import sys, time
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 GET_STDOUT = False
+import qshot.config2.color as colorconf
 
 class ProcessWidget(QtGui.QWidget):
 	finished = QtCore.Signal()
 
-	_buttonStyleSheet = """QPushButton {
-	                         padding: 7px;
-	                         width: 57px;
-	                         font-weight: bold;
-	                         background: #4479BA;
-	                         color:  white;
-	                         border: solid 1px #20538D;
-	                         border-radius: 4px;}
-	                     QPushButton::hover {
-	                         background: orange;
-	                         color: black;}
-	                     QPushButton::disabled {
-	                         background:  rgb(85,85,85);
-	                         color:  rgb(125,125,125);}"""
 	def __init__(self, parent,
 	             commands = None,
 	             executable = qshot.PYTHON,
@@ -76,7 +63,7 @@ class ProcessWidget(QtGui.QWidget):
 		self.horizontalLayout.addLayout(self.verticalLayout)
 
 		self.runButton = QtGui.QPushButton('Start')
-		self.runButton.setStyleSheet(self._buttonStyleSheet)
+		self.runButton.setStyleSheet(colorconf.BUTTON_CSS['blue'])
 		self.runButton.setFixedWidth(100)
 		if showStartButton:
 			self.runButton.clicked.connect(

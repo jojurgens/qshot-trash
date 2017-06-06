@@ -22,7 +22,7 @@
 #WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 """Omnibar widget"""
-import os, sys, datetime
+import os, sys, datetime, time
 from fnmatch import fnmatch
 from qshot import Path
 from qshot.qt import QtGui,QtCore,Qt
@@ -59,7 +59,7 @@ class EntityDelegate(omnibar.OmnibarDelegate):
 		if url not in self.pixmaps:
 			self.pixmaps[url] = QtGui.QPixmap(data['thumbnail'])
 		doc.addResource(QtGui.QTextDocument.ImageResource,
-	                    QtCore.QUrl(url), self.pixmaps[url])
+				        QtCore.QUrl(url), self.pixmaps[url])
 
 		html = u"""
 			<table><tr>
@@ -90,6 +90,7 @@ class ProxyModel(QtGui.QSortFilterProxyModel):
 			return True
 		if self._path=='**':
 			return True
+		print 'filterAcceptsRow', self._path
 		if self._path not in self._searchStrings:
 			try:
 				self._searchStrings[self._path] = shot_searchstring(self._path)
@@ -101,23 +102,34 @@ class ProxyModel(QtGui.QSortFilterProxyModel):
 
 
 class ShotCompleter(QtGui.QCompleter):
-	def setModel(self, model):
-		self._sourceModel = model
-		self._sourceModel_noReally = model
-		super(ShotCompleter, self).setModel(model)
+	def __init__(self, proxy, parent=None):
+		assert parent is not None
+		super(ShotCompleter, self).__init__(parent)
+		self._proxy = proxy
+		self.setObjectName('ShotCompleter')
 
 	def splitPath(self, path):
-		self._proxyModel = ProxyModel(self)
-		self._proxyModel._path = path
-		#self.parent()._view.setModel(self._proxyModel)
-		self._proxyModel.setSourceModel(self._sourceModel_noReally)
-		#self.setModel(self._proxyModel)
-		return ""
+		self._proxy.setFilterFixedString(str(path).lower())
+		return []
+
+	#def setModel(self, model):
+	#	self._sourceModel = model
+	#	self._sourceModel_noReally = model
+	#	super(ShotCompleter, self).setModel(model)
+    #
+	#def splitPath(self, path):
+	#	self._proxyModel = ProxyModel(self)
+	#	self._proxyModel._path = path
+	#	#self.parent()._view.setModel(self._proxyModel)
+	#	self._proxyModel.setSourceModel(self._sourceModel_noReally)
+	#	#self.setModel(self._proxyModel)
+	#	self._proxyModel.setFilterFixedString(str(path).lower())
+	#	return path
 
 
-class ShotOmnibar(omnibar.Omnibar):
+class EntityBar(omnibar.Omnibar):
 	somethingSelected = QtCore.pyqtSignal(object)
-	__debug = register_logger(_LOGNAME+'.ShotOmnibar').debug
+	__debug = register_logger(_LOGNAME+'.EntityBar').debug
 	__debug2 = lambda *x: x
 
 	_placeHolderText = 'Loading Shots...'
@@ -138,28 +150,28 @@ class ShotOmnibar(omnibar.Omnibar):
 		self.setText(data['code'])
 		QtGui.QApplication.processEvents()
 
-		# cheap hack:
-		# The completer is using the sourceModel when setting lineEdit text, which
-		# gives us the wrong result (original list rather than filtered one).
-		# Setting the completer's model to be the proxyModel, which some sources
-		# reccomend, doesn't seem to work.
-		# http://stackoverflow.com/questions/5129211/qcompleter-custom-completion-rules)
-		# Instead, just temporarily block all completer signals. It seems
-		# the completer emits `activated` before setting the text on parent.
-		# But this is one really ugly hack that is bound to fail at some point.
-		self._completer.blockSignals(True)
-		QtCore.QTimer.singleShot(500, lambda: self._completer.blockSignals(False))
+##		# cheap hack:
+##		# The completer is using the sourceModel when setting lineEdit text, which
+##		# gives us the wrong result (original list rather than filtered one).
+##		# Setting the completer's model to be the proxyModel, which some sources
+##		# reccomend, doesn't seem to work.
+##		# http://stackoverflow.com/questions/5129211/qcompleter-custom-completion-rules)
+##		# Instead, just temporarily block all completer signals. It seems
+##		# the completer emits `activated` before setting the text on parent.
+##		# But this is one really ugly hack that is bound to fail at some point.
+##		self._completer.blockSignals(True)
+##		QtCore.QTimer.singleShot(500, lambda: self._completer.blockSignals(False))
 
 
 
-class DataLoader(loader.LoaderThread):
-	dataLoaded = QtCore.Signal(list)
+class ShotLoader(loader.LoaderThread):
+	#dataLoaded = QtCore.Signal(list)
 
-	__debug = register_logger(_LOGNAME+'.DataLoader').debug
+	__debug = register_logger(_LOGNAME+'.ShotLoader').debug
 
 	def __init__(self, root='', mask=None, func=None, parent=None,
-	             additional_columns=None, projectname=''):
-		super(DataLoader, self).__init__(func, parent)
+		         additional_columns=None, projectname=''):
+		super(ShotLoader, self).__init__(func, parent)
 		self.__debug('init 1')
 
 		self._root = root
@@ -169,37 +181,38 @@ class DataLoader(loader.LoaderThread):
 
 	def run(self):
 		self.__debug('')
+		tm = time.time()
 		from qshot.sql.helpers import execute
 		if self._additional_columns:
-			shots = execute(("SELECT id, code, %s, cut_duration, title, _thumbnail "
-				             "FROM Shot WHERE projectname='%s' and retired=0 "
-				             "ORDER BY code") % (self._projectname,
-			                                     ', '.join(self._additional_columns)),
-			                scoped_session=True)
+			querystr = ("SELECT id, code, %s, cut_duration, title, _thumbnail "
+						"FROM Shot WHERE projectname='%s' and retired=0 "
+						"ORDER BY code") % (self._projectname,
+						                    ', '.join(self._additional_columns))
 		else:
-			shots = execute(("SELECT id, code, cut_duration, title, _thumbnail "
-		                     "FROM Shot WHERE projectname='%s' and retired=0 "
-		                     "ORDER BY code")  % self._projectname,
-		                    scoped_session=True)
+			querystr = ("SELECT id, code, cut_duration, title, _thumbnail "
+						"FROM Shot WHERE projectname='%s' and retired=0 "
+						"ORDER BY code")  % self._projectname
+		entities = execute(querystr, scoped_session=True)
 
-		for s in shots:
+		for s in entities:
 			s['entity_type'] = 'Shot'
-			# loader adds items to model (which has been set by ShotOmnibar.setupCompletion)
+			# loader adds items to model (which has been set by EntityBar.setupCompletion)
 			# These are then accessed by ShotCompleter.update()
 			item = QtGui.QStandardItem(s['code'])
 			item.setData(s['code'], constants.FILTER_ROLE)
 			item.setData(s, constants.DATA_ROLE)
-
 			self._model.appendRow(item)
-		#print 'got %i in %s' % (len(assets), time.time()-tm)
+
+		self.finished.emit()
+		print 'got %i in %s' % (len(entities), time.time()-tm)
 
 
-def main(standalone=True):
+def main(parent, projectname, standalone=True):
 	if standalone:
 		qapp = QtGui.QApplication(sys.argv)
 
-	loader = DataLoader()
-	omnibar = ShotOmnibar(None, loader)
+	loader = ShotLoader(projectname=projectname)
+	omnibar = EntityBar(parent, loader)
 
 	omnibar.setMaximumSize(QtCore.QSize(200,20))
 	omnibar.setMinimumSize(QtCore.QSize(200,20))
@@ -215,14 +228,15 @@ def main(standalone=True):
 
 
 if __name__=='__main__':
-	qapp = QtGui.QApplication([])
-	mainWidget = QtGui.QWidget(None)
-	layout = QtGui.QVBoxLayout(mainWidget)
-
-	loader = DataLoader(projectname='hakkebakke')
-	omnibar1 = ShotOmnibar(mainWidget, loader=loader, autoClose=False)
-
-	layout.addWidget(omnibar1)
-	mainWidget.show()
-
-	qapp.exec_()
+	main(0, 'elias', True)
+	#qapp = QtGui.QApplication([])
+	#mainWidget = QtGui.QWidget(None)
+	#layout = QtGui.QVBoxLayout(mainWidget)
+	#
+	#loader = ShotLoader(projectname='elias')
+	#omnibar1 = EntityBar(mainWidget, loader=loader, autoClose=False)
+	#
+	#layout.addWidget(omnibar1)
+	#mainWidget.show()
+	#
+	#qapp.exec_()

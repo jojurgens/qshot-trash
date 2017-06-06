@@ -160,6 +160,8 @@ def time_of_day(projectname):
 
 
 def get_animators(projectname):
+	if projectname=='solan3':
+		return ['Anna','Bob','Boris','Eirik','Ignacio','Marcos','Simon','Todor']
 	querystr = ("SELECT animator FROM Take "
 	            "WHERE projectname='%s' AND retired=0 AND animator IS NOT NULL "
 	            "GROUP BY animator ORDER BY animator") % projectname

@@ -352,8 +352,8 @@ class DetailsPanel(QtGui.QWidget):
 		scroll = self.grid.VIEW.verticalScrollBar()
 		scroll.setValue(scroll.maximum())
 		self.frames.setValue(data[-1]['change_frames'])
-		self.frames.setMaximum(10000)
 		self.frames.setSingleStep(500)
+		self.frames.setMaximum(99999)
 		self.updateRemaining()
 
 	def updateRemaining(self, change=None):
@@ -812,6 +812,7 @@ class StatusWidget(QtGui.QWidget):
 
 
 	def _afterSelectionChanged(self, view, rows): # @2qr2-1
+		#self._toolBar.syncQshot.isChecked
 		sourcedata = [x.sourcedata for x in rows]
 		steps_statuses = {}
 		for d in sourcedata:

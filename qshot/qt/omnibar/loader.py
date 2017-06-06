@@ -20,7 +20,7 @@
 """Item Loader"""
 from qshot.qt import QtGui,QtCore,Qt, NoCrashThread
 
-class LoaderThread(NoCrashThread):
+class LoaderThread(QtCore.QThread):
     def __init__(self, func, parent=None):
         super(LoaderThread, self).__init__(parent)
 

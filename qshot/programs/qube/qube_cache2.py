@@ -165,12 +165,12 @@ def _calculate_host_average(agendas, table=True):
 
 
 #@qshot.fuckface
-def main(jobids=None):
+def main(jobids=None, hours=1, force_arnold_update=False):
 	update_specific_ids = jobids[:] if jobids else None
 	if not update_specific_ids:
 		# Get ids from qb.query for jobs updated last 1 hour (or any other value)
 		tm = time.time()
-		updatedAfter = dt.datetime.now() - dt.timedelta(hours=1)
+		updatedAfter = dt.datetime.now() - dt.timedelta(hours=hours)
 		jobids = qb.query.jobinfo(updatedAfter=updatedAfter)
 		jobids = [x['id'] for x in jobids if id not in (165977,)]
 		print  'qube_cache %s:  %i jobs in %s sec (updated after %s)' \
@@ -196,6 +196,9 @@ def main(jobids=None):
 	# TODO: Extract from Qube's regex highlights instead
 	if update_specific_ids:
 		arnie.extract_from_arnold_logs(force_ids=update_specific_ids)
+	elif force_arnold_update:
+		print 'MAKE THE SHIT FLY'
+		arnie.extract_from_arnold_logs(force_ids=jobids)
 	else:
 		dirtyjobs = sqh.execute(("SELECT id,name FROM renderjob"
 		                         " WHERE dirty=1 AND id>163627 AND name LIKE '%arnold%'"
@@ -209,7 +212,10 @@ def main(jobids=None):
 
 if __name__=='__main__':
 	if len(sys.argv)>1:
-		main(sys.argv)
+		if sys.argv[1]=='hours':
+			main(hours=int(sys.argv[2]), force_arnold_update=True)
+		else:
+			main(sys.argv[1:])
 	else:
 		#while 1:
 		main()

@@ -2,10 +2,14 @@
 # -*- coding: utf-8-*-
 
 import os, sys
+import imp
+
 if 'nuke' in sys.executable.lower():
 	import nuke
 else:
 	from _debug import nuke
+
+from _debug import wing
 
 LOG_LEVEL = 39
 def log(level, message):
@@ -16,6 +20,7 @@ def log(level, message):
 
 import qshot
 import qshot.loggers as _loggers
+from qshot import Path
 _logname = _loggers.get_logname(__file__)
 LOG = _loggers.register_logger(_logname)
 
@@ -42,8 +47,6 @@ def onScriptLoad():
 	           if k.startswith('NUKE_'))
 
 	if env.get('NUKE_EXECUTE_PYTHON'):
-		import imp
-		from qshot import Path
 		module = Path(env['NUKE_EXECUTE_PYTHON'])
 		module = imp.load_module(module.stem,
 		                         *imp.find_module(module.stem, [module.parent]))
@@ -57,9 +60,15 @@ def onScriptLoad():
 		are set as environment variables (which im sure can be done as arguments
 		to nuke commandline, but no time for that now)
 		"""
-		if env.get('NUKE_EXECUTE_ON_STARTUP')=='solan2_denoise':
+		NUKE_EXECUTE_ON_STARTUP = env.get('NUKE_EXECUTE_ON_STARTUP')
+		if NUKE_EXECUTE_ON_STARTUP=='solan2_denoise':
 			import qshot.sm.nuke.load_take_denoise as load
-			load.main()
+			load.main(**env)
+
+		if NUKE_EXECUTE_ON_STARTUP=='knerten4_denoise' and 'knerten' in filepath:
+			import qshot.projects.knerten4.load_knerten_denoise as load
+			reload(load)
+			load.main(**env)
 
 		elif NUKE_EXECUTE_ON_STARTUP=='solan2_pushcrop':
 			# dont remember how this works
@@ -73,8 +82,21 @@ def onScriptLoad():
 ##			# dont remember how this works
 ##			load_pushcrop_cleanup(ARGS) # else raise exc UNKNOWN COMMAND
 	else:
-		#try:
-		load_template_shit()
+		####### See if any callback scripts exist for current project
+		######from qshot.projectpaths import resolve_path as res
+		######project = res.resolve_path('Project', filepath)
+		######overrides_script = Path(qshot.ROOT, 'projects', project, 'overrides_nuke.py')
+		######if overrides_script.exists():
+		######	modules = imp.find_module('overrides_nuke', [overrides_script.parent])
+		######	overrides = imp.load_module('overrides_nuke', *modules)
+		######	if hasattr(overrides, 'onScriptLoad'):
+		######		overrides.onScriptLoad()
+		if 'knerten4' in filepath:
+			import qshot.projects.knerten4.overrides_nuke as overrides_nuke
+			reload(overrides_nuke)
+			overrides_nuke.onScriptLoad()
+		else:
+			load_template_shit()
 		#except Exception as err:
 		#	print 'Qshot template load failed'
 		#	print repr(err)
@@ -94,8 +116,6 @@ def load_pushcrop_cleanup(args):
 @qshot.catch_errors
 def load_template_shit():
 	# Look for a backdrop node called qshot_template, which is what tells us that we should run autoload on current scene (SM only)
-	#from _debug import wing
-	#wing()
 	template = [n for n in nuke.allNodes('BackdropNode') if n.name()=='qshot_template']
 	if not template:
 		template = nuke.allNodes('qshot_template.gizmo') or nuke.allNodes('qshot_template')
@@ -113,8 +133,18 @@ def load_template_shit():
 			reload(load)
 			load.main('solan3')
 
+def onScriptSave():
+	filepath = nuke.root().knob('name').value()
+	from PySide import QtCore, QtGui
+	if '_template' in filepath:
+		if not nuke.ask('This appears to be a template file.'
+		               '\nAre you sure you want to save this'):
+			raise Exception('Cancelled save')
+
+
 def install():
 	LOG.debug('install callbacks')
 	nuke.addOnScriptLoad(onScriptLoad)
+	nuke.addOnScriptSave(onScriptSave)
 	LOG.info('installed callbacks')
 

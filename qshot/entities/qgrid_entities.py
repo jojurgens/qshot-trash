@@ -172,38 +172,6 @@ class IntCell(qgrid_data.Cell):
 		return self.value_display
 
 
-
-class HideZeroCell(qgrid_data.Cell):
-	"""Dont't display anything if value is zero or less"""
-
-	def setCellData(self):
-		tm = time.time()
-		self.value = self._rowSourceData.get(self._columnConfig.code)
-		self.value_sort = str(self.value)
-		if self.value in (666, -1, 0, '', None):
-			self.value_display = ''
-			self.value_grouping = 'None'
-		else:
-			self.value_display = self.value_grouping = str(self.value)
-		self._cellTime = time.time()-tm
-
-
-
-class DateCell(qgrid_data.Cell):
-	_icons = qshot.config_tasks.STATUSES._icons
-
-	def setCellData(self):
-		tm = time.time()
-		self.value = self._rowSourceData.get(self._columnConfig.code)
-		if self.value:
-			datestr = self.value.strftime('%d %B')
-			self.value_display = datestr
-		else:
-			self.value_display = ''
-
-		self._cellTime = time.time()-tm
-
-
 # ------------------------------------------------------------------------------
 
 

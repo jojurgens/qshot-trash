@@ -79,7 +79,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		elif what == 'delete_entry':
 			import qshot.api.retire as retire
 			retire.retire('Config', args['selected'])
-			self.reloadGrid('delete_entry')
+			self.reloadGridFromPage('delete_entry')
 		else:
 			super(Page, self)._command_delegator(what, args)
 

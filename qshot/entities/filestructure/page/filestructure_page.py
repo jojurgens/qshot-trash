@@ -35,5 +35,5 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		                     caller='FileStructure Page.load')
 		return paths
 
-	def reloadGrid(self, *args, **kwargs):
+	def reloadGridFromPage(self, *args, **kwargs):
 		self.load(self._parentPageAssets_hackBang)

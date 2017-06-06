@@ -23,6 +23,7 @@ import qshot.icons2 as qicons
 import qshot.lib.spyder.icon_manager as ima
 import qshot.qt.widgets.checkBoxCombo2015 as checkBoxCombo2015
 import qshot.configg.gui as guiconfig
+import qshot.config2.color as colorconf
 import qshot.qt.qtwidgets as qtw
 import qshot.qt.widgets.pathWidget2 as pathWidget2
 import qshot.lib.debug
@@ -497,7 +498,7 @@ class ToolBar(QtGui.QWidget):
 		setTip(butt1, _TIPS.sync_to_ms)
 		butt1.setFixedWidth(150)
 		butt1.setMinimumHeight(35)
-		butt1.setStyleSheet(guiconfig.blueButton)
+		butt1.setStyleSheet(colorconf.BUTTON_CSS['blue'])
 		butt1.setIcon(qicons.logos.MicrosoftProject.QIcon)
 		butt1.clicked.connect(lambda: self.signal_command.emit('sync_to_project',
 				                                               {'selectedOnly':False}))
@@ -508,7 +509,7 @@ class ToolBar(QtGui.QWidget):
 		setTip(butt2, _TIPS.sync_to_qs)
 		butt2.setFixedWidth(150)
 		butt2.setMinimumHeight(40)
-		butt2.setStyleSheet(guiconfig.blueButton)
+		butt2.setStyleSheet(colorconf.BUTTON_CSS['blue'])
 		butt2.setIcon(qicons.launcher.film_clapper_black.QIcon)
 		butt2.clicked.connect(lambda: self.signal_command.emit('sync_to_qshot',
 				                                               {'selectedOnly':False}))

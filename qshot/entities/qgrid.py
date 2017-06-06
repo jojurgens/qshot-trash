@@ -227,13 +227,13 @@ class StatusContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 		self.makeAction('Show History',
 				        self.SHOW_HISTORY_FUCK_YEAH)
-		columnName = self.first.columnConfig.nicename
+		columnName = self.first.kolumnConfig.nicename
 		self.makeAction('Show History (%s)' % columnName,
 				        self.SHOW_HISTORY_FUCK_YEAH_column)
 
 	def add_items(self):
 		self.__debug('')
-		if self.first.columnConfig.code == 'sm_crop':
+		if self.first.kolumnConfig.code == 'sm_crop':
 			statuses = qshot.config_tasks.get_statuses('sm_crop',
 						                               self.data['projectname'])
 		else:
@@ -258,7 +258,7 @@ class StatusContextMenu(qshot.gui.menus.ViewContextMenu):
 		#self.set_status.emit(ids, status_code)
 		ids = [e.sourcedata['id'] for e in self.selected]
 
-		self.signal_command.emit('save_multiple', {'colname': self.first.columnConfig.code,
+		self.signal_command.emit('save_multiple', {'colname': self.first.kolumnConfig.code,
 				                                   'ids': ids,
 				                                   'value':status_code})
 
@@ -282,23 +282,6 @@ class IntCell(qgrid_data.Cell):
 			self.value_display = ''
 		elif self.value > 9999:
 			self.value_display = self.value_grouping = "{:,}".format(self.value).replace(',',' ')
-		else:
-			self.value_display = self.value_grouping = str(self.value)
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
-
-
-class HideZeroCell(qgrid_data.Cell):
-	"""Dont't display anything if value is zero or less"""
-	_lazy = True
-	def set_data(self):
-		tm = time.time()
-		self.value = self._rowSourceData.get(self._columnConfig.code)
-		self.value_sort = str(self.value)
-		if self.value in (666, -1, 0, '', None):
-			self.value_display = ''
-			self.value_grouping = 'None'
 		else:
 			self.value_display = self.value_grouping = str(self.value)
 		self._time = time.time()-tm

@@ -188,7 +188,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 
 	def build(self):
-		self._log.debug('')
+		self._log.debug(str)
 		SPLASH.showMessage('Building GUI', True)
 		self._log.debug('Execute ui file')
 
@@ -700,13 +700,20 @@ class QshotWindow(qtwindow.MainWindow):
 	def on_after_selection_changed_VIEW(self, page, view, selected):
 		self
 
-	def on_view_selection_changed_DATA(self, page, view, selected):
+	def ON_SELECTION_CHANGED_SIGNAL(self, data):
+		data
+
+	def on_view_selection_changed_DATA(self, page, view, selectedRows):
 		"""Called when Controller.signal_selectionChanged_DATA is emitted.
 		Calls ``self.statusbar_contents()`` to set the statusbar text.
 
 		The same signal is picked up by EntityPage._on_grid_selection_changed_DATA"""
 		self._log.debug('')
-		self.statusbar_contents.set_info('', page) #
+		if time.time()-view.TITFUCK > 0.2:
+			print 'RECEIVED SELECTION SIGNAL', time.time()-view.TITFUCK
+		self.statusbar_contents.set_info('', page,
+		                    selectedRows=[x['sourcedata'] for x in selectedRows])
+
 ##		url = self.APP.copy_link(setClipboard=False)
 ##		if len(url)>160:
 ##			self.gui.url.setText(url[:150]+'...')
@@ -976,7 +983,7 @@ class PageLoader(object):
 
 	def reloadPage(self):
 		self._log.debug('')
-		self.w.pages.currentPage().reloadGrid()
+		self.w.pages.currentPage().reloadGridFromPage()
 
 
 	def setDirtyPage(self, page_type, projectname):
@@ -986,7 +993,7 @@ class PageLoader(object):
 		better way"""
 		page = self.w.pages[page_type].get(projectname)
 		if page:
-			page.reloadGrid('setDirtyPage', busyCursor=False)
+			page.reloadGridFromPage('setDirtyPage', busyCursor=False)
 
 	def _setInitialPage(self):
 		# add the initial page

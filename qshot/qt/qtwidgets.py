@@ -324,8 +324,8 @@ class PushButton(q.QPushButton, _Base):
 			self.clicked[bool].connect(clicked)
 
 		if blue and not styleSheet:
-			import qshot.configg.gui as cnfgui
-			self.setStyleSheet(cnfgui.blueButton)
+			import qshot.config2.color as colorconf
+			self.setStyleSheet(colorconf.BUTTON_CSS['blue'])
 
 
 class FlatHoverButt2(PushButton):

@@ -5,13 +5,44 @@ import qshot.programs.qube.resolve as qresolve
 from qshot.api import find, execute
 import qshot.entities.computer.page.computer_load as computer_load
 
-def load(*args, **kwargs):
+def load(**filters):
 	#running = find('Renderjob', status='running')
 	#running = execute("SELECT * FROM renderjob WHERE status='running'")
 	if qshot.LOCATION not in ('oslo','grini'):
 		return []
-	reload(jobinfo3)
-	running = jobinfo3.read()
+	running = jobinfo3.get_hosts_agendas()
+
+	filteredjobs = []
+	for entry in running:
+
+		if 'state' not in entry:
+			if entry['job_name']:
+				entry
+			entry['entity_type'] = 'Job'
+			continue
+		if filters.get('down') is False and entry['state']=='down':
+			print 'SKIP',entry['job_name'],entry['state']
+			continue
+		if filters.get('idle') is False and entry['state']=='idle':
+			continue
+		if filters.get('running') is False and entry['state']=='running':
+			print 'SKIP',entry['job_name'],entry['state']
+			continue
+		if filters.get('locked') is False and entry['state']=='locked':
+			print 'SKIP',entry['job_name'],entry['state']
+			continue
+
+		filteredjobs.append(entry)
+		entry['entity_type'] = 'Job'
+
+		# Convert all shit to string for now, to avoid qgrid errors
+		for k,v in entry.items():
+			if isinstance(v, (int, long)):
+				entry[k] = str(v)
+			elif isinstance(v, (float)):
+				entry[k] = str(round(v, 2))
+			elif isinstance(v, (dt.datetime, dt.timedelta)):
+				entry[k] = str(v).split('.')[0]
 
 ##	for i, d in enumerate(running):
 ##		for k,v in d.items():
@@ -48,4 +79,4 @@ def load(*args, **kwargs):
 ##		else:
 ##			entry.update({
 ##			    'host_comprank':'','host_owner':'','host_gpuprank': '','host_ram': ''})
-	return running
+	return filteredjobs
