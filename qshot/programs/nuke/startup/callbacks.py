@@ -2,6 +2,8 @@
 # -*- coding: utf-8-*-
 
 import os, sys
+import imp
+
 if 'nuke' in sys.executable.lower():
 	import nuke
 else:
@@ -18,6 +20,7 @@ def log(level, message):
 
 import qshot
 import qshot.loggers as _loggers
+from qshot import Path
 _logname = _loggers.get_logname(__file__)
 LOG = _loggers.register_logger(_logname)
 
@@ -42,24 +45,22 @@ def onScriptLoad():
 
 	env = dict((k,v) for k,v in os.environ.items()
 	           if k.startswith('NUKE_'))
-	NUKE_EXECUTE_ON_STARTUP = env.get('NUKE_EXECUTE_ON_STARTUP')
 
 	if env.get('NUKE_EXECUTE_PYTHON'):
-		import imp
-		from qshot import Path
 		module = Path(env['NUKE_EXECUTE_PYTHON'])
 		module = imp.load_module(module.stem,
 		                         *imp.find_module(module.stem, [module.parent]))
 		module.main()
 		return
 
-	elif NUKE_EXECUTE_ON_STARTUP:
+	elif env.get('NUKE_EXECUTE_ON_STARTUP'):
 		"""
 		If NUKE_EXECUTE_ON_STARTUP is set, it usually means that this script is
 		running in a command line session - usually through Qube - and arguments
 		are set as environment variables (which im sure can be done as arguments
 		to nuke commandline, but no time for that now)
 		"""
+		NUKE_EXECUTE_ON_STARTUP = env.get('NUKE_EXECUTE_ON_STARTUP')
 		if NUKE_EXECUTE_ON_STARTUP=='solan2_denoise':
 			import qshot.sm.nuke.load_take_denoise as load
 			load.main(**env)
@@ -81,8 +82,21 @@ def onScriptLoad():
 ##			# dont remember how this works
 ##			load_pushcrop_cleanup(ARGS) # else raise exc UNKNOWN COMMAND
 	else:
-		#try:
-		load_template_shit()
+		####### See if any callback scripts exist for current project
+		######from qshot.projectpaths import resolve_path as res
+		######project = res.resolve_path('Project', filepath)
+		######overrides_script = Path(qshot.ROOT, 'projects', project, 'overrides_nuke.py')
+		######if overrides_script.exists():
+		######	modules = imp.find_module('overrides_nuke', [overrides_script.parent])
+		######	overrides = imp.load_module('overrides_nuke', *modules)
+		######	if hasattr(overrides, 'onScriptLoad'):
+		######		overrides.onScriptLoad()
+		if 'knerten4' in filepath:
+			import qshot.projects.knerten4.overrides_nuke as overrides_nuke
+			reload(overrides_nuke)
+			overrides_nuke.onScriptLoad()
+		else:
+			load_template_shit()
 		#except Exception as err:
 		#	print 'Qshot template load failed'
 		#	print repr(err)
