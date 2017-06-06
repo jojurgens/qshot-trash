@@ -182,7 +182,7 @@ CONFIG = _(
             status = _STATUS_DEFAULT,
             steps = _(
                 Asset    = ('design', 'model', 'look', 'rig'),
-                Shot     = ('anim', 'light', 'render', 'comp'),
+                Shot     = ('layout', 'block', 'anim', 'cache_anim', 'light', 'render', 'comp'),
                 Cut      = ('shoot', 'anim', 'light', 'render', 'comp', 'offline'),
             )
         ),
@@ -390,6 +390,9 @@ STATUS_CODES_NAMES = [
     ('prv_ip', 'Preview in Progress'),
     ('prv_fin', 'Preview Done'),
     ('pend', 'Pending'),
+    ('cloud_pend', 'Cloud Pending'),
+    ('cloud_run', 'Cloud Running'),
+    ('started', 'Started'),
     ('run', 'Running'),
 
     ('audio_xsheet_error','Audio/Xsheet Error'),

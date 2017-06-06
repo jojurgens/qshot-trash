@@ -247,7 +247,7 @@ class ViewMenu(BaseMenu):
 
 		makeAction(self, "Drag'n Drop...",
 		           lambda: self.showDragnDropOptions(),
-		           qicons.icons.hand)
+		           qicons.actions.hand)
 
 
 	def showDragnDropOptions(self, *x):

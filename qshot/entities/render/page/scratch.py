@@ -20,29 +20,30 @@ def load(self, entities, filters=None):
 	for ent in entities:
 		if filters.get('arnold_only'):
 			jobname_clauses.append((" (name LIKE '{0}%{1}%arnold%'"
-				                    "  OR name LIKE '%{0}%redshift%{1}%')")\
-				                   .format(ent['projectname'], ent['code']))
+						            "  OR name LIKE '%{0}%redshift%{1}%')")\
+						           .format(ent['projectname'], ent['code']))
 		else:
 			jobname_clauses.append((" (name LIKE '{0}%{1}%arno%'"
-				                    "  OR name LIKE '%{0}%redshift%{1}%'"
-				                    "  OR name LIKE '%{0}%houdini%{1}%'"
-				                    "  OR name LIKE '%{0}%{1}%nuke%')")\
-				                   .format(ent['projectname'], ent['code']))
+						            "  OR name LIKE '%{0}%redshift%{1}%'"
+						            "  OR name LIKE '%{0}%houdini%{1}%'"
+						            "  OR name LIKE '%{0}%{1}%nuke%')")\
+						           .format(ent['projectname'], ent['code']))
 	jobname_clauses = ' OR '.join(jobname_clauses)
 
 	if filters.get('last_7_days'):
 		weekago = (dt.datetime.now() - dt.timedelta(days=7)).strftime('%Y-%m-%d')
 		weekago = (" AND (timesubmit>'{0}' OR timestart>'{0}' OR timecomplete>'{0}')"\
-		           .format(weekago+' 00:00:00'))
+				   .format(weekago+' 00:00:00'))
 		jobname_clauses = '(%s)' % jobname_clauses
 	else:
 		weekago = ''
 
-	jobquery = ('SELECT * FROM renderjob WHERE %s %s ORDER BY id ASC' \
-	            % (jobname_clauses, weekago))
+	jobquery = ('SELECT * FROM renderjob WHERE %s %s AND deleted=0 ORDER BY id ASC' \
+		        % (jobname_clauses, weekago))
 	#            ' FROM job WHERE id IN (%s)') % ','.join(map(str, [x['id'] for x in data]))
 	jobs = sqh.execute(jobquery)
-
+	if not jobs:
+		return
 	pfx_jobfacts = get_job_facts(jobs)
 	pfx_jobfacts = dict((x['id'],x) for x in pfx_jobfacts)
 	#qube_jobs = dict((x['id'],x) for x in qube_jobs)
@@ -72,9 +73,9 @@ def load(self, entities, filters=None):
 				job['week'] = '%s/%s' % (job['timecomplete'].year, job['week'])
 		else:
 			job.update({'week': '',
-			            'cpu_hours': None,
-			            'cpu_avg': None,
-			            'work_avg': None})
+						'cpu_hours': None,
+						'cpu_avg': None,
+						'work_avg': None})
 ##
 ##	# --------------------------------------------------------------------------
 ##	# Extract various data from Qube's job_facts table
@@ -120,7 +121,7 @@ def get_job_facts(jobs):
 	#jobname_clause = (" job_name LIKE '{0}%{1}%arno%'"
 	#	              " OR job_name LIKE '%{0}%houdini%{1}%'").format(entities[0]['projectname'],
 	#	                                                              entities[0]['code'])
-    #
+	#
 	querystr = """
 	SELECT
 	    WEEK(DATE_FORMAT(FROM_UNIXTIME(`job_timecomplete`),'%Y-%m-%d'), 1) AS 'week',

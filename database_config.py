@@ -42,7 +42,7 @@ else:
 		mysql_test_database = True
 
 	# Qman, when acessed over the web (outside Qvisten's network)
-	elif os.getenv('USERDOMAIN', '').lower() not in ('qvisten', 'animando')\
+	elif os.getenv('USERDOMAIN', '').lower() not in ('qvisten', 'animando', 'adnoctum')\
 		 or _hostname=='qlap01'\
 		 or os.getenv('USER', os.getenv('USERNAME'))=='TISSEFANTEN': # external users
 		mysql_hostname = '80.241.87.189'
@@ -68,6 +68,12 @@ else:
 		mysql_password = ''
 		mysql_port = 3306
 
+	##mysql_hostname = 'localhost'
+	##mysql_user = 'root'
+	##mysql_password = 'a'
+	##mysql_port = 3306
+	##mysql_test_database = True
+	##db_name = 'qshot4_2017-05-16_12h00m_tuesday'
 
 	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
 		         '@%(mysql_hostname)s:%(mysql_port)s/%(db_name)s') % locals()

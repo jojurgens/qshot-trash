@@ -221,6 +221,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 				                                  {'hidden': False,
 				                                   'cellClass': qgrid.AnimDaysCell,
 				                                   'columnGroup': 'Schedule Estimate'}))
+			#self._columns_config.insert(index+2, ('vfx_cg', 'Render Priority', 'bool', True, {}))
+
 
 
 		self.args = {
