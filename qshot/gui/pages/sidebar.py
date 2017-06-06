@@ -64,11 +64,12 @@ class SideBar(stateful.StatefulScrollArea):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.SideBar(default)')
 
 
-	def __init__(self, parent, _WIDGETNAMEX='', config_page=None): # used by task
+	def __init__(self, parent, _WIDGETNAMEX='', config_page=None, appSb2019=None): # used by task
 		self._debug('')
 		self.DICT = self.__dict__
 		self.LOAD_IDS = []
 		_WIDGETNAMEX = _WIDGETNAMEX or config_page['name'] + '/SideBar'
+		self.appSb2019 = appSb2019
 		self._info("SideBar <%s> name='%s'" % (self.__class__.__name__, _WIDGETNAMEX))
 
 		if CONFIG.BETA_DELAYED_BUILD:
@@ -241,13 +242,13 @@ class SideBar(stateful.StatefulScrollArea):
 		for box in self.boxes.values():
 			if hasattr(box, 'applyBoxSettings'):
 				box.applyBoxSettings()
-			else:
+			elif 'task_sidebar_box' not in str(box):
 				print 'No applyBoxSettings method'
 		self.refreshClearButtons()
 
 
 	#@qshot.catch_errors
-	def saveSettings(self): # SideBar # used by task
+	def saveSidebarSettings_2019(self): # SideBar # used by task
 		"""Save filterBox order and collapse state"""
 		self._debug('')
 		# save accordion collapse state
@@ -270,13 +271,16 @@ class SideBar(stateful.StatefulScrollArea):
 			save['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
 
 		for box in self.boxes.values():
-			try:
-				box.saveBoxSettings('saveSettings')
-			except Exception as err:
-				print 'sidebar.saveSettings() ERROR: ' + repr(err)
+			if hasattr(box, 'saveBoxSettings2019'):
+				box.saveBoxSettings2019('saveSidebarSettings_2019')
+			else:
+				box.saveBoxSettings('saveSidebarSettings_2019')
+			#except Exception as err:
+			#	print 'sidebar.saveSettings() ERROR: ' + repr(err)
 
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		qsettings.setValue('widgets///'+self._WIDGETNAMEX, save)
+
 
 
 	def sidebarSettings(self): # used by task
@@ -306,7 +310,7 @@ class SideBar(stateful.StatefulScrollArea):
 class Box(QtGui.QFrame):
 	signal_box_changed_2015 = QtCore.pyqtSignal()
 
-	#_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.Box(default)')
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.Box(default)')
 
 
 	def __init__(self, parent, entity_type='', projectname='', what='',
@@ -362,8 +366,8 @@ class Box(QtGui.QFrame):
 	def Xsettings(self): # new qt naming
 		return self.qsettings().value(self.settingsId, {})
 
-	def saveBoxSettings(self, caller=''): # sidebar.Box
-		return
+##	def __saveBoxSettings(self, caller=''): # sidebar.Box
+##		return
 ##		if isinstance(values, basestring):
 ##			values
 ##		if values:
@@ -424,7 +428,7 @@ class FilterBox(Box):
 	# used by Version step, Project page boxes
 	#sig_filterbox_clear_selection = QtCore.pyqtSignal()
 	signal_boxfilters_changed = QtCore.pyqtSignal()
-	#_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.FilterBox')
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.FilterBox')
 
 	def __init__(self, parent,
 	             what = '',
@@ -434,7 +438,6 @@ class FilterBox(Box):
 	             objectName = '',
 	             setHeightFromItemCount = False,
 	             **swallow):
-		self._debug('FilterBox.__init__')
 		self.DICT = self.__dict__
 		assert parent is not None
 		for k in ('what','objectName'):
@@ -454,6 +457,7 @@ class FilterBox(Box):
 		self.show_count = show_count
 
 		super(FilterBox, self).__init__(parent, objectName=objectName)
+		self._debug('FilterBox.__init__')
 
 		if setHeightFromItemCount:
 			self.listWidget.setMinimumHeight(len(values)*16)

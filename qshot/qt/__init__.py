@@ -188,6 +188,17 @@ def setPasteBuffer(command, force=False):
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(command)
 
+
+def blockAppSignals(func):
+	def wrapper(*args, **kwargs):
+		if not kwargs.get('blockSignals') is False:
+			QtGui.QApplication.instance().blockSignals(False)
+		res = func(*args, **kwargs)
+		if not kwargs.get('blockSignals') is False:
+			QtGui.QApplication.instance().blockSignals(True)
+		return res
+	return wrapper
+
 def isdeleted(widget):
 	if QtCore.PYSIDE:
 		try:

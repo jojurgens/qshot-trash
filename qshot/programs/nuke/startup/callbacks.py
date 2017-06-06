@@ -119,8 +119,18 @@ def load_template_shit():
 			reload(load)
 			load.main('solan3')
 
+def onScriptSave():
+	filepath = nuke.root().knob('name').value()
+	from PySide import QtCore, QtGui
+	if '_template' in filepath:
+		if not nuke.ask('This appears to be a template file.'
+		               '\nAre you sure you want to save this'):
+			raise Exception('Cancelled save')
+
+
 def install():
 	LOG.debug('install callbacks')
 	nuke.addOnScriptLoad(onScriptLoad)
+	nuke.addOnScriptSave(onScriptSave)
 	LOG.info('installed callbacks')
 

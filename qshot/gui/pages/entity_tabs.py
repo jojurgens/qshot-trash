@@ -586,6 +586,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 
 		self._built = True
 
+
 	def build(self):
 		self.__debug('')
 		if self._page_type == 'PublishEvent':
@@ -602,6 +603,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		self.content.HACKSHIT_EntityTabWidget = self.HACKSHIT_EntityTabWidget
 		self.content.HACKSHIT_EntityTab = self
 		self.content.build(subtabNameHack=True)
+
 
 	def load(self, parent_page_data):
 		# VERSION TAB REFACTOR THIS, MAN!
@@ -635,6 +637,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		                                  load_secret='ewujdi')
 		self.content.SUBTAB_PARENT_ENTITIES_HACK = data
 
+
 	def setGrouping(self, colName, parentEntityIds):
 		cont = self.content.GRID.CONTROLLER
 		groupColumns = cont.groupColumns()
@@ -645,12 +648,14 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			 and (groupColumns==[colName]):
 			cont.setGroupingNEW("turnOffMotherFucker")
 
+
 	def clear(self):
 		self.__debug('clear %s'%self._WIDGETNAMEX)
 		if self._built:# bug737 lazy showEvent buyild not working
 			self.content.CONTROLLER.clear()
 			#print '2.4: self.content.GRID._current_filters = None'
 			self.content.GRID.LOADER._current_filters = None
+
 
 	def mainShitWidget(self):
 		if hasattr(self, 'content'):
@@ -662,6 +667,9 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			return x
 		else:
 			return self
+
+	def parentSelectedEntities(self):
+		return self.HACKSHIT_EntityTabWidget_Page.selectedEntities()
 
 	def _debug_info(self):
 		return {'ERRLOG': 'not implemented'}
@@ -831,8 +839,12 @@ class TabConfig(object):
 
 	# SidebarRight tabs
 	def _addQubeTab(self):
-		from qshot.entities.qube.page.qube_frames_tab import QubeFramesTab
-		self.daddy.addLazyTab(QubeFramesTab, 'QubeFramesTab', 'Work/Frames',
+		import qshot.entities.qube.page.qube_frames_tab as qubetab
+		self.daddy.addLazyTab(qubetab.QubeFramesTab,
+		                      'QubeFramesTab', 'Work/Frames',
+				              qicons2.apps.qube_grey.getQIcon())
+		self.daddy.addLazyTab(qubetab.ZabbixTab,
+		                      'ZabbixTab', 'Zabbix',
 				              qicons2.apps.qube_grey.getQIcon())
 
 	# SidebarRight tabs
@@ -1178,7 +1190,7 @@ class LinkedVersionsTab(EntityTab):
 
 	def _on_steps_changed(self, steps):
 		#if hasattr(self.content, 'SUBTAB_PARENT_ENTITIES_HACK'):
-		parentPageSelected = self.HACKSHIT_EntityTabWidget_Page.page.selectedEntities()
+		parentPageSelected = self.parentSelectedEntities()
 		if parentPageSelected:
 			self.load(parentPageSelected)
 
@@ -1372,45 +1384,46 @@ class LinkedTakesTab(EntityTab):
 			entities = parentPageSelection
 			raise Exception('Take tab AFTER CREATED mismatch')
 
-		if self.parent_page_config['projectname']=='knerten4':
-			tb = self.content.toolBar
-			if tb.KNERTEN_HACK_CUT.isChecked():
-				fancyfilters = [['shots>#>Shot.id', 'is', [s['id'] for s in entities]]]
-			elif tb.KNERTEN_HACK_NAME.isChecked():
-				fancyfilters = [['name','is', [x['title'] for x in entities]],
-				                ['status', 'is_not', 'omt']]
-			else:
-				fancyfilters = [['name','is', [x['title'] for x in entities]],
-				                ['cut_in', 'smaller_or_equal', entities[0]['cut_in']],
-				                ['cut_out', 'larger_or_equal', entities[0]['cut_out']],
-				                ['shots>#>Shot.id', 'is', [s['id'] for s in entities]]]
-		else:
-			# stupid bug: reload signal passed directly to grid, not through this tab
-			fancyfilters = [['shots>#>Shot.id', 'is', [s['id'] for s in entities]],
-					        #['project_id','is', self.parent_page_config['project']['id']],
-					        ['status','is_not', 'planned']]
-		print fancyfilters
-		self.content.GRID.LOADER.load(fancyfilters)
+		# stupid deprecated knerten hack>
+		##if self.parent_page_config['projectname']=='knerten4':
+		##	tb = self.content.toolBar
+		##	if tb.KNERTEN_HACK_CUT.isChecked():
+		##		fancyfilters = [['shots>#>Shot.id', 'is', [s['id'] for s in entities]]]
+		##	elif tb.KNERTEN_HACK_NAME.isChecked():
+		##		fancyfilters = [['name','is', [x['title'] for x in entities]],
+		##		                ['status', 'is_not', 'omt']]
+		##	else:
+		##		fancyfilters = [['name','is', [x['title'] for x in entities]],
+		##		                ['cut_in', 'smaller_or_equal', entities[0]['cut_in']],
+		##		                ['cut_out', 'larger_or_equal', entities[0]['cut_out']],
+		##		                ['shots>#>Shot.id', 'is', [s['id'] for s in entities]]]
+		##else:
+		# stupid bug: reload signal passed directly to grid, not through this tab
+		fancyfilters = [['shots>#>Shot.id', 'is', [s['id'] for s in entities]],
+	                    #['project_id','is', self.parent_page_config['project']['id']],
+	                    ['status','is_not', 'planned']]
+		print 'take fancyfilters #9e494', fancyfilters
+		self.content.GRID.LOADER.load17(fancyfilters)
 
-##		if self.parent_page_config['projectname']=='knerten4':
-##			tb = self.content.toolBar
-##			if tb.KNERTEN_HACK_CUT.isChecked():
-##				fancyfilters = [['shots>Shot.id', 'is', [s['id'] for s in data]]]
-##			elif tb.KNERTEN_HACK_NAME.isChecked():
-##				fancyfilters = [['name','is', [x['title'] for x in data]],
-##				                ['status', 'is_not', 'omt']]
-##			else:
-##				fancyfilters = [['name','is', [x['title'] for x in data]],
-##				                 ['shots>Shot.id', 'is', [s['id'] for s in data]]]
-##		else:
-##			# stupid bug: reload signal passed directly to grid, not through this tab
-##			fancyfilters = [['shots>Shot.id', 'is', [s['id'] for s in data]],
-##				            #['project_id','is', self.parent_page_config['project']['id']],
-##				            ['status','is_not', 'planned']]
-####		if hasattr(self.content.toolBar, 'subtabLabel'):
-####			self.content.toolBar.subtabLabel.setText(
-####				','.join([x['code'] for x in data])[:100])
-##		self.content.GRID.load(fancyfilters, LOAD_ID=LOAD_ID)
+		##if self.parent_page_config['projectname']=='knerten4':
+		##	tb = self.content.toolBar
+		##	if tb.KNERTEN_HACK_CUT.isChecked():
+		##		fancyfilters = [['shots>Shot.id', 'is', [s['id'] for s in data]]]
+		##	elif tb.KNERTEN_HACK_NAME.isChecked():
+		##		fancyfilters = [['name','is', [x['title'] for x in data]],
+		##		                ['status', 'is_not', 'omt']]
+		##	else:
+		##		fancyfilters = [['name','is', [x['title'] for x in data]],
+		##		                 ['shots>Shot.id', 'is', [s['id'] for s in data]]]
+		##else:
+		##	# stupid bug: reload signal passed directly to grid, not through this tab
+		##	fancyfilters = [['shots>Shot.id', 'is', [s['id'] for s in data]],
+		##		            #['project_id','is', self.parent_page_config['project']['id']],
+		##		            ['status','is_not', 'planned']]
+		####	if hasattr(self.content.toolBar, 'subtabLabel'):
+		####		self.content.toolBar.subtabLabel.setText(
+		####			','.join([x['code'] for x in data])[:100])
+		##self.content.GRID.load(fancyfilters, LOAD_ID=LOAD_ID)
 
 	def reload(self):
 		raise Exception('reload')

@@ -95,14 +95,16 @@ def main(NUKE_EXECUTE_ON_STARTUP = '',
 		if NUKE_ENABLE_NODES:
 			for name in NUKE_ENABLE_NODES:
 				enable_nodes = [n for n in nuke.allNodes() if n.name()==name]
-				log(2, 'enable %s %s' % (name, enable_nodes))
-				enable_nodes[0]['disable'].setValue(0)
+				if enable_nodes:
+					log(2, 'enable %s %s' % (name, enable_nodes))
+					enable_nodes[0]['disable'].setValue(0)
 		if NUKE_DISABLE_NODES:
 			log(2, 'DISABLING NODES: %s' % NUKE_DISABLE_NODES)
 			for name in NUKE_DISABLE_NODES:
 				disable_nodes = [n for n in nuke.allNodes() if n.name()==name]
-				log(2, 'enable %s %s' % (name, enable_nodes))
-				disable_nodes[0]['disable'].setValue(1)
+				if disable_nodes:
+					log(2, 'enable %s %s' % (name, enable_nodes))
+					disable_nodes[0]['disable'].setValue(1)
 
 	print('.'*80)
 	print """

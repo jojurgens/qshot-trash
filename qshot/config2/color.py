@@ -140,7 +140,8 @@ class ColorConfig(object):
 		        'colorSelectedDark':  c.hsvChange(0, 20, 15),
 		        #'colorSelectedHoverDark': c.hsvChange(0, 30, 15),
 		        #'colorSelectedHover': c.hsvChange(0, 30, 25),
-		        'qbrush':   c.qbrush}
+		        'qbrush':   c.qbrush,
+		        'qcolor':   c.qcolor}
 		data['colorSelectedHover']     =  data['colorSelected'].hsvChange(0, 10, 10)
 		data['colorSelectedHoverDark'] =  data['colorSelectedDark'].hsvChange(0, 10, 10)
 		for k in ('colorDarker',  'colorHover',
@@ -206,7 +207,8 @@ class ColorConfig(object):
 		        'colorSelectedDark':  c.hsvChange(0, 20, brightnessChange-8),
 		        #'colorSelectedHoverDark': c.hsvChange(0, 30, 15),
 		        #'colorSelectedHover': c.hsvChange(0, 30, 25),
-		        'qbrush':   c.qbrush}
+		        'qbrush':   c.qbrush,
+		        'qcolor':   c.qcolor}
 		data['colorSelectedHover']     =  data['colorSelected'].hsvChange(0, 10, -10)
 		data['colorSelectedHoverDark'] =  data['colorSelectedDark'].hsvChange(0, 10, -10)
 		for k in ('colorDarker',  'colorHover',

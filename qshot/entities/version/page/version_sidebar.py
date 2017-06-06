@@ -100,7 +100,7 @@ class SideBar(shot_sidebar.SideBar):
 		# ----------------------------------------------------------------------
 
 		# render date
-		self.boxes['dates'] = task_sidebar_box.DateBox2(self)
+		self.boxes['dates'] = task_sidebar_box.DateBox2(self, 'dates', appSb2019=None)
 		accordions['dates'] = ADD('dates', 'Dates', boxes['dates'], False)
 
 		# ----------------------------------------------------------------------

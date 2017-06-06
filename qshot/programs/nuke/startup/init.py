@@ -27,7 +27,11 @@ if qnuke_root not in sys.path:
 @_debug.catch_errors('Installing callbacks failed.\n'
                      'Automatically loading footage into read nodes will not work.')
 def _install_callbacks():
-	import callbacks
+
+	from _debug import wing
+	wing()
+
+	import callbacks # C:\qvisten_pipeline\qshot-dev\qshot\programs\nuke\startup\callbacks.py
 	callbacks.install()
 
 def node(name):

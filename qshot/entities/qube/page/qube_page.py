@@ -68,9 +68,15 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 				del(ag['job'])
 				ag['entity_type'] = 'Agenda'
 				ag['state'] = ag['status']
+				if ag['timetotal']==0:
+					ag['time_cumulative_min'] = 0
+				else:
+					ag['time_cumulative_min'] = '%s min' % (ag['timetotal'].seconds / 60)
+			for i, ag in enumerate(agendas):
 				for k,v in ag.items():
 					ag[k] = str(v)
 			self.sidePanel.tabs['QubeFramesTab'].load(agendas)
+			self.sidePanel.tabs['ZabbixTab'].load(rows[0].sourcedata)
 
 
 import qshot.gui.main_config as main_config

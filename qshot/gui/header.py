@@ -27,10 +27,9 @@ else:
 extra_header_shit = 'qshot-' in __file__ #or qshot.USERNAME in ('jo','joju')
 SHOW_WMI_MEMORY = False # wmi hangs qshot
 _OPTIONS = {
-    'button_duplicate':  False,
+    'button_duplicate':  extra_header_shit,
     'button_reload':     extra_header_shit,
     'button_restart':    extra_header_shit,
-    'button_fullscreen': False,
     'button_save':       extra_header_shit,
     'button_wing':       extra_header_shit,
     'button_debug':      extra_header_shit,
@@ -110,8 +109,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			self.menuBar.addMenu(self._menuBar_toolmenu)
 			#self.menuBar.addMenu(self._menuBar_toolmenu.debugMenu)
 
-			m = QtGui.QMenu(self.menuBar); m.setTitle('Shots');     self.menuBar.addMenu(m)
-			m = QtGui.QMenu(self.menuBar); m.setTitle('Settings');  self.menuBar.addMenu(m)
 			m = QtGui.QMenu(self.menuBar); m.setTitle('Help');      self.menuBar.addMenu(m)
 
 			#self._menuBar_toolmenu.debugMenu.setStyleSheet('background-color:rgb(245,245,245);color:rgb(40,40,40)')
@@ -359,10 +356,6 @@ QMenu::indicator {
 				                (30, 36))
 
 		qshot.apps.qtray._launcher.qlaunchButton(self.widget)
-
-		if _OPTIONS['button_fullscreen']:
-			self.fullScreenButton = setup_fullscreen_button(self._parent)
-			lay.addWidget(self.fullScreenButton)
 		lay.addWidget(self.login_button)
 
 		for w in (self.linkButton, self.linkButton_2):
