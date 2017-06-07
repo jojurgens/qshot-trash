@@ -54,7 +54,8 @@ CLEAN = 'cleanup'
 VFX = 'vfx'
 
 # ------------------------------------------------------------------------------
-_STATUS_DEFAULT = ['wtg','rdy','ip','view', 'rev','apr','rej','tchk', 'tfix', 'fin','hld','omt']
+_STATUS_DEFAULT = ['wtg', 'hand', 'rdy', 'ip', 'view', 'rev', 'apr', 'rej',
+                   'tchk', 'tfix', 'fin','smhld', 'hld','omt']
 
 # custom solan status (delivered)
 _t = _TASK_STATUS_SOLAN = _(default   = _STATUS_DEFAULT[:],
@@ -77,8 +78,7 @@ _t['comp'].append('smhld')
 _TASK_STATUS_KNUTSEN = _(default = _STATUS_DEFAULT[:],
                          anim = _STATUS_DEFAULT[:],
                          comp = _STATUS_DEFAULT[:],
-                         offline = ['wtg','rdy','ip','rej','hld','apr','fin'],
-                            )
+                         offline = ['wtg','rdy','ip','rej','hld','apr','fin'],)
 #comp = ['wtg','rdy','ip','view', 'rev','apr','rej',
 #       'tchk', 'tfix', 'wish', 'fin','hld','omt'])),
 _TASK_STATUS_SOLAN.cleanup.insert(-3, 'wish')
@@ -181,8 +181,8 @@ CONFIG = _(
         default = _(
             status = _STATUS_DEFAULT,
             steps = _(
-                Asset    = ('design', 'model', 'look', 'rig'),
-                Shot     = ('layout', 'block', 'anim', 'cache_anim', 'light', 'render', 'comp'),
+                Asset    = ('design', 'model', 'texture', 'look', 'shapes', 'rig'),
+                Shot     = ('animatic', 'layout', 'block', 'anim', 'cache_anim', 'light', 'render', 'comp'),
                 Cut      = ('shoot', 'anim', 'light', 'render', 'comp', 'offline'),
             )
         ),
@@ -422,6 +422,7 @@ STATUS_CODES_NAMES = [
 	('purge','Purge'),
 	('purged','Purged'),
 	('moved','Moved'),
+	('redo','Redo'),
 	('anim_ready','Anim Ready')
 ]
 #23796 OMT OMIT

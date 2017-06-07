@@ -126,6 +126,8 @@ class Status(sdict):
 			self.icon = _qicons.apps.qube_yellow
 		elif code.lower() == 'run':
 			self.icon = _qicons.apps.qube
+		elif code.lower() == 'redo':
+			self.icon = _qicons.actions.redo_red
 		else:
 			self.icon = icon or _status_icons(code)
 
