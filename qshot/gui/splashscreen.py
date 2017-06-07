@@ -65,7 +65,7 @@ else:
 			r = self.rect()
 			x,y,w,h = r.x(), r.y(), self.width(), self.height()
 			painter.drawText(x + w - 80, y + h -15,  75, 15,
-			                 Qt.AlignRight | Qt.AlignBottom, qshot.__version__)
+			                 Qt.AlignRight | Qt.AlignBottom, qshot.__detailed_version__)
 ##			painter.drawText(x + w - 150, y + 5,  145, 15,
 ##						     Qt.AlignRight | Qt.AlignTop,
 ##						     "2.5.3 Beta 2")

@@ -54,7 +54,7 @@ CLEAN = 'cleanup'
 VFX = 'vfx'
 
 # ------------------------------------------------------------------------------
-_STATUS_DEFAULT = ['wtg', 'hand', 'rdy', 'ip', 'view', 'rev', 'apr', 'rej',
+_STATUS_DEFAULT = ['wtg', 'hand', 'rdy', 'urg', 'ip', 'view', 'rev', 'apr', 'rej',
                    'tchk', 'tfix', 'fin','smhld', 'hld','omt']
 
 # custom solan status (delivered)
@@ -83,13 +83,29 @@ _TASK_STATUS_KNUTSEN = _(default = _STATUS_DEFAULT[:],
 #       'tchk', 'tfix', 'wish', 'fin','hld','omt'])),
 _TASK_STATUS_SOLAN.cleanup.insert(-3, 'wish')
 _TASK_STATUS_SOLAN.comp.insert(-3, 'wish')
-_TASK_STATUS_SOLAN.comp.insert(2, 'urg')
 
 _TASK_STATUS_KNUTSEN.anim.insert(-3, 'wish')
 _TASK_STATUS_KNUTSEN.comp.insert(-3, 'wish')
 _TASK_STATUS_KNUTSEN.default.insert(-3, 'wish')
 
 
+_STATUS_DEFAULT_SOLAN3 = ['wtg', 'rdy', 'ip',  'rev', 'rej',
+                          'apr', 'fin', 'smhld', 'hld', 'omt']
+_t = _TASK_STATUS_SOLAN3 = _(default   = _STATUS_DEFAULT_SOLAN3[:],
+                             xsheet    = ['urg','rdy','ip','rev','rej','fin','omt','hld'],
+                             editorial  = ['audio_xsheet_error','audio_error',
+                                           'edit_error','conform_error',
+                                           'retime','length_change',
+                                           'merge_shots','split_shots',
+                                           'rev','apr','rej'],
+                             shoot     = ['wtg','rdy','ip','fin','omt','smhld','hld'],
+                             comp      = _STATUS_DEFAULT_SOLAN3[:],
+                             cleanup   = _STATUS_DEFAULT_SOLAN3[:],
+                             vfx       = _STATUS_DEFAULT_SOLAN3[:])
+for step in ('vfx', 'cleanup', 'comp'):
+	#_TASK_STATUS_SOLAN3[step].insert(2, 'urg')
+	_t[step].insert(_t[step].index('rev'), 'view')
+	_t[step].insert(_t[step].index('fin'), 'wish')
 
 
 # pelle slap/prw status
@@ -218,6 +234,16 @@ CONFIG = _(
             ),
         ),
 
+        solan3 = _(
+            status = _(
+                Task = _TASK_STATUS_SOLAN3
+                ),
+            steps = _(
+                Asset = ('design', ),
+                Sequence = ('xsheet', 'shoot', 'cleanup', 'vfx', 'comp'),
+                Shot = ('animatic', 'xsheet', 'shoot', 'editorial', 'denoise', 'cleanup', 'vfx', 'comp', 'textless'),)),
+
+
         hakkebakke = _(
             steps = _(
                 AssetXXX = ({'code': 'design',                'name': 'Design'},
@@ -252,15 +278,6 @@ CONFIG = _(
                 Task = _TASK_STATUS_SOLAN
             ),
         ),
-
-        solan3 = _(
-            steps = _(
-                Asset = ('design', ),
-
-                Sequence = ('xsheet', 'shoot', 'cleanup', 'vfx', 'comp'),
-
-                Shot = ('animatic', 'xsheet', 'shoot', 'editorial', 'denoise', 'cleanup', 'vfx', 'comp', 'textless'),)),
-
         knutsen = _(
             steps = _(Asset = ('design', 'model', 'proxy', 'texture', 'shading',
                                'rig', 'sim', 'setdress'),
