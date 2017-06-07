@@ -256,6 +256,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		if SM:
 			import qshot.gui.pages.details_widgets as det
 			contextmenus = {
+	            'sm_custom_light': det.AssetContextMenu ,
 	            'sm_mattepaint':   det.AssetContextMenu ,
 	            'sm_passes':       det.AssetContextMenu ,
 	            'time_of_day':     det.AssetContextMenu ,
@@ -388,6 +389,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    'sm_rig',
 		    'sm_camera',
 		    'sm_moco',
+		    'sm_custom_light',
 		    'sm_passes',
 		    'sm_mattepaint',
 		    'sm_vfx',

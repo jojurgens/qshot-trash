@@ -7,24 +7,24 @@ from qshot import Path
 import carlos_paint
 import time
 
-CACHE = Path(__file__).parent / 'shot_cache.pcl'
+_CACHE = Path(__file__).parent / 'shot_cache.pcl'
+_USE_CACHE = True
 
-
-def get_shots(seqname='', use_cache=0):
+def get_shots(seqname='', use_cache=_USE_CACHE):
 	tm = time.time()
-	if use_cache and CACHE.exists():
-		SHOTS = CACHE.read(pickle=False)
+	if use_cache and _CACHE.exists():
+		SHOTS = _CACHE.read(pickle=True)
 	else:
 		from qshot.sql.model import Shot
 		from qshot.sql.helpers import execute
 		shotdata = Shot.find(Shot.projectname=='solan3',
-		                     Shot.code.like('%001.0'),
+		                     Shot.code.like('q001.0%'),
 		                     joinedload=['assets'])
 
 		SHOTS = _extract_shotdata([s.__dict__ for s in shotdata])
-
+		SHOTS = sorted(SHOTS, key=lambda x: x['code'])
 		print 'queries', round(time.time()-tm, 3)
-		CACHE.write(SHOTS, pickle=True)
+		_CACHE.write(SHOTS, pickle=True)
 
 	return SHOTS
 
@@ -40,6 +40,7 @@ def _extract_shotdata(shotdata):
 		    'frames':  s['cut_duration'],
 		    'chars':   [],
 		    'sets':    [],
+		    'custom_light': s['sm_custom_light'] or '',
 		    'shotgroup_id': s['shotgroup_id'],
 		}
 		if 'assets' in s:
@@ -142,7 +143,7 @@ class CarlosDialog(QtGui.QDialog):
 		#centralWidget.setLayout(lay)
 
 	def refreshCache(self, *x):
-		CACHE.remove()
+		_CACHE.remove()
 		self.setCursor(Qt.BusyCursor)
 		self.setEnabled(False)
 		QtGui.QApplication.processEvents()
@@ -190,7 +191,7 @@ class CarlosDialog(QtGui.QDialog):
 ##		centralWidget.setLayout(lay)
 ##
 ##	def refreshCache(self, *x):
-##		CACHE.remove()
+##		_CACHE.remove()
 ##		self.setCursor(Qt.BusyCursor)
 ##		self.setEnabled(False)
 ##		QtGui.QApplication.processEvents()

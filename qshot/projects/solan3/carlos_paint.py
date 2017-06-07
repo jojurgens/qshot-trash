@@ -84,9 +84,14 @@ def paintImage(self, paintEvent, shot, saveImage=1):
 	painter.setFont(font)
 	painter.setPen(QtGui.QPen(QtGui.QColor('grey')))
 
-	# MOCO
+	# MOCO/CUSTOM LIGHT
+	text = shot['moco'] or ''
+	if shot['moco'] and shot['custom_light']:
+		text = '{moco}/{custom_light}'.format(**shot)
+	elif shot['custom_light']:
+		text = shot['custom_light']
 	painter.drawText(
-	    QtCore.QRect(120,LINE1_Y,320,17), Qt.AlignLeft|Qt.AlignBottom, shot['moco'])
+	    QtCore.QRect(120,LINE1_Y,320,17), Qt.AlignLeft|Qt.AlignBottom, text)
 
 	# FRAMES/DAYS
 	painter.setPen(QtGui.QPen(QtGui.QColor('black')))
@@ -105,11 +110,23 @@ def paintImage(self, paintEvent, shot, saveImage=1):
 	painter.drawText(
 	    QtCore.QRect(10,LINE2_Y,260,LINE2_H), Qt.AlignLeft|Qt.AlignTop, assets)
 
+	painter.setPen(QtGui.QPen(QtGui.QColor('grey')))
 	# SHOTGROUPS
 	if shot['shotgroup_id']:
 		text = '%s/%s' % (shot['shotgroup_id'], len(shot['shotgroup_members']))
 		painter.drawText(
 		    QtCore.QRect(0,LINE2_Y,310,LINE2_H), Qt.AlignRight|Qt.AlignTop, text)
+		#if shot['custom_light']:
+		#	painter.drawText(
+		#		QtCore.QRect(50,LINE2_Y,220,LINE2_H),
+		#	    Qt.AlignRight|Qt.AlignTop,
+		#	    shot['custom_light'])
+	#elif shot['custom_light']:
+	#	painter.drawText(
+	#        QtCore.QRect(0,LINE2_Y,310,LINE2_H),
+	#        Qt.AlignRight|Qt.AlignTop,
+	#        shot['custom_light'])
+
 
 	#painter.fillRect(0,TOTAL_HEIGHT-1,320,1, QtGui.QColor('red'))
 
