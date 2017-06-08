@@ -84,10 +84,10 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
 	elif what==BOXNAMES.projects:
 		# If showing users tasks only, simply show whatever is assigned to her.
 		# When showing all tasks, restrict to currently active projects
-		if taskSidebarGuiValues[BOXNAMES.default_projects]\
-		   and not taskSidebarGuiValues[BOXNAMES.user_tasks_only]:
-			filters['conditions']['conditions'].append(
-			    ['projectname','is', restrict_to_active_projects()])
+		##if taskSidebarGuiValues[BOXNAMES.default_projects]\
+		##   and not taskSidebarGuiValues[BOXNAMES.user_tasks_only]:
+		##	filters['conditions']['conditions'].append(
+		##	    ['projectname','is', restrict_to_active_projects()])
 		columns = [m.func.count(m.Task.projectname), m.Task.projectname]
 		qq_group_by = m.Task.projectname
 
@@ -102,6 +102,10 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
 			filters['conditions']['conditions']\
 		        .append(['link_type', 'is', 'Shot'])
 
+	# restrict to active projects hack
+	filters['conditions']['conditions'].append(
+			    ['projectname','is', restrict_to_active_projects()])
+
 	args = dict(conditions = filters['conditions'],
                 columns = columns,
                 qq_group_by = [qq_group_by],
@@ -111,6 +115,7 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
                               % SELF.parent_box.__class__.__name__))
 	# this included exclude_omitted = False
 	# why would we do that?
+
 
 	query_result = api.find('Task', **args)
 
@@ -152,7 +157,7 @@ def getGuiValues(SELF, caller):
 
 	if caller not in ('hasFilters', '_fillBoxesAfterBuild', 'taskSideBar.filtersChanged',
                       'BuildBoxQuery_get_filters', 'load/EntityPage.getPageFilters',
-	                  'TaskSideBar.filtersChanged', 'reloadBox'):
+	                  'TaskSideBar.filtersChanged', 'reloadBox', 'getSidebarFilters'):
 		print ("SideBar__get_gui_values - unknown caller: '%s'" % caller)
 
 	projects   = [x.sourcedata['code']
