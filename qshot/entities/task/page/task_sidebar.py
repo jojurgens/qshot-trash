@@ -49,7 +49,7 @@ class SideBar(sidebar.SideBar):
 	def build(self):
 		super(SideBar, self).build()
 		self._debug('Finish building Task sidebar')
-##		self._fillBoxesAfterBuild()
+		self._fillBoxesAfterBuild()
 		qth.addWidgetToolTips(self)
 
 	def _fillBoxesAfterBuild(self):
@@ -486,6 +486,8 @@ class SideBar(sidebar.SideBar):
 			accordion.setShowClearButton(state)
 			accordion.repaint()
 
+	def applySidebarSettings(self):
+		pass
 
 def _demo(sidebar_class=SideBar, **kwargs):
 	from qshot.qt.window import MainWindow

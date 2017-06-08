@@ -188,7 +188,7 @@ class Row(DictMixin):
 
 		if TOTALLY_FUCKING_REFACTOR:
 			cell = self.__dict__.get(key)
-			if key!=' ' and (cell is None or not isinstance(cell, Cell)):
+			if key!=' ' or isinstance(cell, PlaceHolderCell) or (cell is None or not isinstance(cell, Cell)):
 				#cell.__class__.__name__=='PlaceHolderCell':
 				cell = self._replacePlaceHolderCell(key, caller+'Row.rowGetCell.')
 		else:

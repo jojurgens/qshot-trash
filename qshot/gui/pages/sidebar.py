@@ -212,7 +212,7 @@ class SideBar(stateful.StatefulScrollArea):
 	def __settings(): pass
 
 	@qshot.catch_errors
-	def applySidebarSettings(self): # used by task_sidebar
+	def applySidebarSettings(self): # not used by task_sidebar
 		self._debug('')
 		#super(SideBar, self).applySidebarSettings()
 ##        if 'quickfilters' in self.boxes:
