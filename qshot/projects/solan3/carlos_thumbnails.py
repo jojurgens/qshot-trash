@@ -8,7 +8,7 @@ import carlos_paint
 import time
 
 _CACHE = Path(__file__).parent / 'shot_cache.pcl'
-_USE_CACHE = True
+_USE_CACHE = False
 
 def get_shots(seqname='', use_cache=_USE_CACHE):
 	tm = time.time()
@@ -18,7 +18,7 @@ def get_shots(seqname='', use_cache=_USE_CACHE):
 		from qshot.sql.model import Shot
 		from qshot.sql.helpers import execute
 		shotdata = Shot.find(Shot.projectname=='solan3',
-		                     Shot.code.like('q001.0%'),
+		                     #Shot.code.like('q001.0%'),
 		                     joinedload=['assets'])
 
 		SHOTS = _extract_shotdata([s.__dict__ for s in shotdata])
@@ -64,22 +64,22 @@ def _extract_shotdata(shotdata):
 
 		SHOTS[s['id']] = ss
 
-	_get_shotgroups(SHOTS)
+	#_get_shotgroups(SHOTS)
 	return sorted(SHOTS.values(), key=lambda x: x['code'])
 
 
-def _get_shotgroups(SHOTS):
-	from qshot.sql.model import Shotgroup
-	shotgroups_data = Shotgroup.find(Shotgroup.projectname=='solan3',
-                                     joinedload=['shots'])
-	SHOTGROUPS = dict((sg.id, [s.id for s in sg.shots])
-                      for sg in shotgroups_data)
-	for s in SHOTS.values():
-		if s['shotgroup_id'] \
-		   and s['shotgroup_id'] in s.get('shotgroup_members',{}):
-			s['shotgroup_members'] = SHOTGROUPS[s['shotgroup_id']]
-		else:
-			s['shotgroup_members'] = []
+##def _get_shotgroups(SHOTS):
+##	from qshot.sql.model import Shotgroup
+##	shotgroups_data = Shotgroup.find(Shotgroup.projectname=='solan3',
+##                                     joinedload=['shots'])
+##	SHOTGROUPS = dict((sg.id, [s.id for s in sg.shots])
+##                      for sg in shotgroups_data)
+##	for s in SHOTS.values():
+##		if s['shotgroup_id'] \
+##		   and s['shotgroup_id'] in s.get('shotgroup_members',{}):
+##			s['shotgroup_members'] = SHOTGROUPS[s['shotgroup_id']]
+##		else:
+##			s['shotgroup_members'] = []
 
 
 class PixMapWithText(QtGui.QWidget):
@@ -127,7 +127,7 @@ class CarlosDialog(QtGui.QDialog):
 		if not shots:
 			self.setCursor(Qt.BusyCursor)
 			self.show()
-			shots = get_shots()
+			shots = get_shots(ids=shots)
 			self.setCursor(Qt.ArrowCursor)
 
 		self.pixWidget = PixMapWithText(self, shots, saveImages)
@@ -204,7 +204,10 @@ class CarlosDialog(QtGui.QDialog):
 
 def _showInQshot(parent, shots):
 	Path('C:/qvisten_pipeline/qshot_thumbnail').mkdir()
-	shots = _extract_shotdata(shots)
+	from qshot.api._base import resolve_entities_by_id
+	shots = resolve_entities_by_id('Shot',shots, joinedload=['assets'])
+
+	shots = _extract_shotdata([s.__dict__ for s in shots])
 	widget = CarlosDialog(parent, shots, saveImages=True)
 	widget.show()
 	for i in range(widget.slider.maximum()+1):
