@@ -270,9 +270,10 @@ class SideBar(sidebar.SideBar):
 		self.loading = True
 		QtCore.QTimer.singleShot(2000, lambda: setattr(self, 'loading', False))
 
+		guiValues = sb_load.getGuiValues(self, 'FILTERS_CHANGED')
 		filters = self.getSidebarFilters(caller='taskSideBar.filtersChanged') #'TaskSideBar.FILTERS_CHANGED')
 
-		self._setClearButtonVisibility(filters)
+		self._setClearButtonVisibility()
 
 		if self._debug_printing:
 			print '\n' + ('='*80)
@@ -283,7 +284,6 @@ class SideBar(sidebar.SideBar):
 		self._emit_filters_changed()
 
 		# Update the filter boxes
-		guiValues = sb_load.getGuiValues(self, caller='TaskSideBar.filtersChanged')
 		self._debug('guiValues: %s' % guiValues)
 		self._debug('filters: %s' % filters)
 		self._debug('Load FilterBoxes')
@@ -301,10 +301,10 @@ class SideBar(sidebar.SideBar):
 			return filters
 		log = self._debug if caller!='hasDefaultFilters' else self._debug2
 		log('%s-SideBar.get_filters() - called from: %s' \
-				   % (self.config_page['page_type'], caller))
-
-		guiValues = sb_load.getGuiValues(self, 'getSidebarFilters')
-		return sb_load.getSidebarFilters(guiValues, caller)
+		    % (self.config_page['page_type'], caller))
+		if not guiValues:
+			guiValues = sb_load.getGuiValues(self, caller+'/getSidebarFilters')
+		return sb_load.getSidebarFilters(guiValues, caller=caller)
 
 
 	def clearSidebarFilters(self, *x):
@@ -418,15 +418,17 @@ class SideBar(sidebar.SideBar):
 		reload(scr)
 		scr.restoreSidebarSettings_2019(self, caller)
 
-
-	def _setClearButtonVisibility(self, filters=None, force_on=False):
+	# gui
+	def _setClearButtonVisibility(self, force=False):
 		#self._debug3('')
-		if force_on:
+		assert isinstance(force, bool), TypeError('bool')
+		if force:
 			self.clearFiltersButton.show()
-			return
-		self.clearFiltersButton.setVisible(not self.hasDefaultFilters())
+		else:
+			defaultFilters = self.hasDefaultFilters()
+			self.clearFiltersButton.setVisible(not defaultFilters)
 
-
+	# gui
 	def _showAccordionClearButton(self, accordion, state):
 		#self._debug3('')
 		if isinstance(accordion, basestring):
@@ -437,6 +439,12 @@ class SideBar(sidebar.SideBar):
 
 	def applySidebarSettings(self):
 		pass
+
+	def _setupBoxSignals(self):
+		# Overrides the original SideBar method, which normally adds
+		# signal_box_changed_2015, accordion.clear_selection
+		pass
+
 
 def _demo(sidebar_class=SideBar, **kwargs):
 	from qshot.qt.window import MainWindow

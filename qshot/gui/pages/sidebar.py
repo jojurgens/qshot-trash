@@ -56,6 +56,10 @@ class RowConfig(object):
 		return '<RowConfig %s>' % self.code
 
 
+class _GuiMixin(object): # this ain't no implementish
+	"""Gui building related methods - just to make the main SideBar class cleaner"""
+	pass
+
 # page
 class SideBar(stateful.StatefulScrollArea):
 	page_type = None

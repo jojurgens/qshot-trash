@@ -939,8 +939,6 @@ class _ViewBase(_DragDropMixin):
 		return False
 
 	def selectRows(self, indexes, blockSignals=False):
-		if QtGui.qt5:
-			return
 		self.__debug('')
 		#visibleTop = self.indexAt(self.rect().topLeft())
 		#visibleBottom = self.indexAt(self.rect().bottomRight())

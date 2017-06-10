@@ -70,29 +70,24 @@ class TaskFilterBox(QtGui.QFrame):
 	_colorOverrides2019 = {'rowLight': (50,50,50),
 		                   'rowDark':  (45,45,45),}
 
-	_columns = [{
-		'code': 'id',
-		'name': 'id',
-		'datatype': 'int',
-		'hidden': True
-		},{
-		    'code': 'icon',
-		    'datatype': 'icon',
-		    'width': 20,
-		    'colorOverrides2019': _colorOverrides2019,
-		    },{
-		        'code': 'code',
-		        'hidden': True
-		        },{
-		            'code': 'name',
-		            'width': 120,
-		            'colorOverrides2019': _colorOverrides2019,
-		            'cellDelegateClass': TaskSidebarDelegate,
-		            },{
-		                'code': 'weight',
-		                'datatype': 'int',
-		                'hidden': True
-		            }]
+	_columns = [{'code': 'id',
+	             'name': 'id',
+	             'datatype': 'int',
+	             'hidden': True
+	            },{'code': 'icon',
+	               'datatype': 'icon',
+	               'width': 20,
+	               'colorOverrides2019': _colorOverrides2019,
+	            },{'code': 'code',
+	               'hidden': True
+	            },{'code': 'name',
+	               'width': 120,
+	               'colorOverrides2019': _colorOverrides2019,
+	               'cellDelegateClass': TaskSidebarDelegate,
+	            },{'code': 'weight',
+	               'datatype': 'int',
+	               'hidden': True
+	            }]
 
 
 	def __init__(self, parent, what, lazy=False, height=None,

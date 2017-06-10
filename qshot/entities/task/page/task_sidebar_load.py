@@ -152,7 +152,7 @@ def restrict_to_active_projects():
 
 def getGuiValues(SELF, caller):
 	if caller != 'hasDefaultFilters/getSidebarFilters':
-	_debug2('getGuiValues- caller: %s' % caller)
+		_debug2('getGuiValues- caller: %s' % caller)
 	assert isinstance(caller, str)
 	#import qshot.entities.task.page.sb_scratch as scratch
 	#return sb_scratch.SideBar__get_gui_values(SELF, caller='')

@@ -985,10 +985,10 @@ class NoteTab(EntityTab):
 			noteWidget.signal_note_closed.connect(request_reload)
 			noteWidget.signal_note_opened.connect(request_reload)
 
-			# notebranch 3
-			def _onNoteUpdated(self, action, data):
-				self.GRID.injectRows([x.extract() for x in data])
-			noteApp.signals.note_updated.connect(lambda *x: _onNoteUpdated(self, *x))
+			### notebranch 3
+			##def _onNoteUpdated(self, action, data):
+			##	self.GRID.injectRows([x.extract() for x in data])
+			##noteApp.signals.note_updated.connect(lambda *x: _onNoteUpdated(self, *x))
 
 
 	def load(self, sourcedata):

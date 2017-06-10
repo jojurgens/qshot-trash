@@ -412,17 +412,20 @@ class Application(object):
 				import qshot.qt.darkscheme as darkscheme
 				darkscheme.applyScheme(self.window.centralWidget(), style=None)
 		if plastique:
-			self.qapplication().setStyle('Plastique')
+			if QT_VERSION=='PyQt5':
+				self.qapplication().setStyle('Fusion')
+			else:
+				self.qapplication().setStyle('Plastique')
 		if time.time()-tm > 0.2:
 			print 'SLOW: Apply scheme: %s sec, plastique=%s' % (round(time.time()-tm, 3), plastique)
 
 	def set_widget_stylesheet(self, name, widget, *args, **kwargs):
+		import weakref
 		import qshot.configg.gui
 		if qshot.configg.gui.SCHEME == 'light':
 			import qshot.configg.colors.light_stylesheet as stylesheet
 		else:
 			import qshot.configg.colors.dark_stylesheet as stylesheet
-		import weakref
 		self._styled_widgets.setdefault(name, {})
 		if str(widget) not in self._styled_widgets[name]:
 			self._styled_widgets[name][str(widget)] = [weakref.proxy(widget), None]
