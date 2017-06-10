@@ -193,7 +193,7 @@ class TaskFilterBox(QtGui.QFrame):
 		"""
 		If any rows are currently selected, make sure that they're still shown
 		after applying filters, even if no matches"""
-		self._debug('TaskFilterBox.loadTaskBox - %s' % self.what)
+		self._debug('[%s] TaskFilterBox.loadTaskBox' % self.what)
 		assert blockSignals is False
 
 		current_selection = self.getBoxSelected()
@@ -233,7 +233,7 @@ class TaskFilterBox(QtGui.QFrame):
 
 	#@blockAppSignals
 	def _loadGrid(self, blockSignals, processEvents):
-		self._debug('TaskFilterBox._loadGrid - %s' % self.what)
+		self._debug('[%s] TaskFilterBox._loadGrid' % self.what)
 		assert blockSignals is False
 		##[x['code'] for x in self.records]
 		if blockSignals:
@@ -705,7 +705,7 @@ class BuildBoxQuery(object):
 
 
 	def FIND(self, taskSidebarGuiValues):
-		self._debug('BuildBoxQuery %s FIND' % self.what)
+		#self._info('[%s] BuildBoxQuery.FIND' % self.what)
 		reload(sb_load)
 		return sb_load.BuildBoxQuery__FIND(self, taskSidebarGuiValues)
 

@@ -279,10 +279,14 @@ class SideBar(sidebar.SideBar):
 			print pprint.pformat(filters)
 
 		# Emit sidebar_filters_changed. This initiates main grid loading
+		self._debug('call _emit_filters_changed')
 		self._emit_filters_changed()
 
 		# Update the filter boxes
 		guiValues = sb_load.getGuiValues(self, caller='TaskSideBar.filtersChanged')
+		self._debug('guiValues: %s' % guiValues)
+		self._debug('filters: %s' % filters)
+		self._debug('Load FilterBoxes')
 		self._loadFilterBoxes(guiValues, caller, forceSavedValues)
 
 		self.loading = False
@@ -295,8 +299,8 @@ class SideBar(sidebar.SideBar):
 		filters = self.get_standard_filters(caller)
 		if filters.get('custom_search_filter', None):
 			return filters
-
-		self._info('%s-SideBar.get_filters() - called from: %s' \
+		log = self._debug if caller!='hasDefaultFilters' else self._debug2
+		log('%s-SideBar.get_filters() - called from: %s' \
 				   % (self.config_page['page_type'], caller))
 
 		guiValues = sb_load.getGuiValues(self, 'getSidebarFilters')
@@ -424,7 +428,7 @@ class SideBar(sidebar.SideBar):
 
 
 	def _showAccordionClearButton(self, accordion, state):
-		self._debug2('')
+		#self._debug3('')
 		if isinstance(accordion, basestring):
 			accordion = self.accordions[accordion]
 		if accordion.showClearButton() != state:

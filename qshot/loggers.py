@@ -318,7 +318,7 @@ def _make_sidebar_loggers(name): # qshot only
 	#        logger.debug if NAG else lambda *x: x,
 	#        logger.debug if LOGALOT else lambda *x: x)
 	logger = register_logger(name)
-	return (logger.info, logger.info, logger.debug, logger.error)
+	return (logger.warn, logger.info, logger.debug, logger.error)
 
 if LOGGING or ALWAYS_CREATE_LOGGERS:
 	setup()

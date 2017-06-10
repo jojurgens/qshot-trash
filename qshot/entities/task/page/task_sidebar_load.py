@@ -12,7 +12,7 @@ import qshot.loggers as loggers
 _info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.task_sidebar_load')
 
 def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
-	SELF._info('FIND - '+SELF.what);
+	SELF._info('[%s] FIND' % SELF.what)
 
 	"""
 	``filters`` is kind of a mess, containing both actual filters and
@@ -61,12 +61,10 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
 	 'text_search': u''}
 	"""
 	tm = time.time()
-	tm_total = time.time()
 
 	what = SELF.what
 	taskSidebarGuiValues = taskSidebarGuiValues.copy()
 	taskSidebarGuiValues.pop(what,'')
-
 
 	filters = getSidebarFilters(taskSidebarGuiValues,
 	                            'BuildBoxQuery (%s)' % what)
@@ -116,16 +114,16 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
                               % SELF.parent_box.__class__.__name__))
 	# this included exclude_omitted = False -  why would we do that?
 
+	SELF._debug("[%s] FIND - api.find('Task', **args)" % what)
 	query_result = api.find('Task', **args)
 
 	if SELF._debug_printing:
 		print '-'*100
-		print '#BuildBoxQuery.find - %s:' % SELF.what
+		print '#BuildBoxQuery.find - %s:' % what
 		query_result.print_query()
 
 	entitylist = query_result.execute(map_to_entity=False)
 	result = SELF._cleanup_results(entitylist)
-	_add_timing('query '+SELF.what, tm)
 
 	if qshot.USERNAME in ('jo','joju'):
 		import pprint
@@ -134,6 +132,10 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
 	              pprint.pformat(filters['conditions'])))
 		SELF.parent_box.setToolTip(tip)
 		SELF.parent_box.grid.VIEW.setToolTip(tip)
+
+	_add_timing('query '+what, tm)
+	SELF._debug("[%s] FIND - finished query in %s/%s sec" \
+	            % (what, round(time.time()-tm,2), round(_timing['query '+what][1],1)))
 
 	return result
 
@@ -149,6 +151,7 @@ def restrict_to_active_projects():
 
 
 def getGuiValues(SELF, caller):
+	if caller != 'hasDefaultFilters/getSidebarFilters':
 	_debug2('getGuiValues- caller: %s' % caller)
 	assert isinstance(caller, str)
 	#import qshot.entities.task.page.sb_scratch as scratch
