@@ -103,6 +103,7 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
 		        .append(['link_type', 'is', 'Shot'])
 
 	# restrict to active projects hack
+	# Double check site specific settings here - ie Animando
 	filters['conditions']['conditions'].append(
 			    ['projectname','is', restrict_to_active_projects()])
 
@@ -113,9 +114,7 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
                 text_search = filters[BOXNAMES.text_search],
                 query_name = ('q::task.sidebar.BuildBoxQuery (%s)' \
                               % SELF.parent_box.__class__.__name__))
-	# this included exclude_omitted = False
-	# why would we do that?
-
+	# this included exclude_omitted = False -  why would we do that?
 
 	query_result = api.find('Task', **args)
 
@@ -207,11 +206,9 @@ def getSidebarFilters(taskSidebarGuiValues, caller):
 	to do it, in order to NOT have filters for the box that is calling. Or no
 	the box simply isnt reloading, I think"""
 	_debug2('getSidebarFilters - caller: %s' % caller)
+	assert caller
 	if not taskSidebarGuiValues:
 		raise qshot.ArgumentError('taskSidebarGuiValues')
-##		gui_values = SideBar__get_gui_values(SELF.parent_sidebar, caller='BuildBoxQuery_get_filters')
-##	else:
-##		gui_values = taskSidebarGuiValues#SideBar__get_gui_values(SELF)
 	gui_values = taskSidebarGuiValues
 	f = taskSidebarGuiValues.copy()
 
@@ -227,7 +224,9 @@ def getSidebarFilters(taskSidebarGuiValues, caller):
 
 	has_filters = False
 	conditions = {'operator': 'and', 'conditions': []}
+
 	#default_projects
+	#
 	if qshot.LOCATION=='animando':
 		# Site specific override
 		# Move to find function, make configgable

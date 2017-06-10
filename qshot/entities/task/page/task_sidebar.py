@@ -55,45 +55,9 @@ class SideBar(sidebar.SideBar):
 	def _fillBoxesAfterBuild(self):
 		#filters = self.get_filters('TaskSideBar.build')
 		self._debug('')
-		settings = self._getSavedGuiSettings()
-		settings2 = self.sidebarSettings()
-		assert settings == settings2
+		settings = self.sidebarSettings()
 		if settings.get('guiFilters'):
 			self.restoreSidebarSettings_2019('_fillBoxesAfterBuild')
-			##self._loadFilterBoxes(settings.get('guiFilters'),
-			##			          '_fillBoxesAfterBuild')
-			##for k, box in self.boxes.items():
-			##	if settings['guiFilters'].get(k):
-			##		self._showAccordionClearButton(k, True)
-			##		#box.selectRows(settings['guiFilters'][k], shitfuckbangbanana=k)
-			##		box.grid.viewManager.selectRowsById(settings['guiFilters'][k])
-			##saved_gui_values = dict((str(k),v) for k,v in saved_gui_values.items()) # probably redundant
-			##if not saved_gui_values[BOXNAMES.status] and saved_gui_values['initial_load_status_hack']
-			#saved_gui_values['saved_gui_values'] = True
-			#saved_gui_values.pop(BOXNAMES.dates, None)
-
-			#for k, box in self.boxes.items():
-			#	if k == BOXNAMES.dates:
-			#		coerce # breakpoint 2017-05-20
-
-			#	if isinstance(box, taskbox.TaskFilterBox):
-			#		self._debug("call loadTaskBox on '%s'" % k)
-
-			#		# Load the box contents. Note that we're passing previously
-			#		# saved gui_values, not the result of self.get_gui_values(),
-			#		# since not all boxes have loaded yet.
-			#		box.loadTaskBox(saved_gui_values)
-			#		if k==BOXNAMES.projects:
-			#			k = 'project'
-			#		if k==BOXNAMES.status:
-			#			k = 'status'
-			#		#if k == BOXNAMES.steps_shot:
-			#		#print '#x', k, saved_gui_values[k]
-			#		box.select_rows(saved_gui_values[k], shitfuckbangbanana=k)
-			#		if saved_gui_values[k]:
-			#			self._showAccordionClearButton(k, True)
-
-			#		self._debug("finished load on box '%s'" % k)
 		else:
 			guiValues = sb_load.getGuiValues(self, caller='_fillBoxesAfterBuild')
 
@@ -112,7 +76,7 @@ class SideBar(sidebar.SideBar):
 		self._setBoxHeightsFromContent('build')
 		self._debug('task-SideBar.build done')
 
-
+	# gui
 	def _addItems(self):
 		self._debug2('')
 		self.loading = False
@@ -148,6 +112,7 @@ class SideBar(sidebar.SideBar):
 			acc.setMaximumWidth(210)
 
 
+	# gui
 	def _addBox(self, code, label, height=None, collapsed=False):
 		self._debug2('')
 		if code==BOXNAMES.projects:
@@ -173,7 +138,6 @@ class SideBar(sidebar.SideBar):
 			self.accordion_widget.addItem(code, label, BOX, collapsed)
 
 		# signals
-		#if hasattr(BOX, 'signal_reloadBox'):
 		BOX.signal_reloadBox.connect(lambda x: self.reloadBox(code))
 
 		if isinstance(BOX, taskbox.TaskFilterBox)\
@@ -203,11 +167,7 @@ class SideBar(sidebar.SideBar):
 			BOX.listWidget.signal_selection_changed.connect(self.FILTERS_CHANGED)
 
 
-	def _setupBoxSignals(self):
-		# Overrides the original SideBar method, which normally adds
-		# signal_box_changed_2015, accordion.clear_selection
-		pass
-
+	# gui
 	def _addClearFilterButton(self):
 		self._debug2('')
 		self.clearFiltersButton = qtw.PushButton(self, 'Clear Filters',
@@ -222,6 +182,7 @@ class SideBar(sidebar.SideBar):
 		self.mainLayout.addLayout(cleaButtonLayout)
 
 
+	# gui
 	def _addShowWhatCheckBoxes(self):
 		self._debug2('')
 		# All, Assets, Shot, Other checkboxes
@@ -235,6 +196,7 @@ class SideBar(sidebar.SideBar):
 		self.mainLayout.insertWidget(0, self.show_what)
 
 
+	# gui
 	def _buildDebugWidget(self):
 		self._debug2('')
 		def set_debug_printing(state):
@@ -301,7 +263,7 @@ class SideBar(sidebar.SideBar):
 		                forceSavedValues=None):#, changed_what):
 		self._debug('caller:'+caller)
 
-		# set self.loading to True, to avoid multiple loads. Use a timer to
+		# Set self.loading to True, to avoid multiple loads. Use a timer to
 		# reset this, in case something goes wrong
 		if self.loading:
 			return
@@ -327,13 +289,9 @@ class SideBar(sidebar.SideBar):
 		if resize_boxes_after_load:
 			self._setBoxHeightsFromContent()
 
-##	def getGuiValues(self, caller=''):
-##		self._debug2('')
-##		return sb_load.getGuiValues(self, caller)
 
-
-	def getSidebarFilters(self, caller):
-		self._debug2('caller:'+caller)
+	def getSidebarFilters(self, caller, guiValues=None):
+		assert caller
 		filters = self.get_standard_filters(caller)
 		if filters.get('custom_search_filter', None):
 			return filters
@@ -395,14 +353,11 @@ class SideBar(sidebar.SideBar):
 		changed, so that the content of that one remains the same.
 
 		When restoring saved settings, forcedValues is passed. Should explain that"""
-		########################################if getattr(self, '_BUILDING', False):
-		########################################	return
 		assert forceSavedValues is None
 		self._debug2('')
 		tm = time.time()
 		forceSavedValues = forceSavedValues or {}
 		for k in self.boxes.keys():
-			#if isinstance(self.boxes[k], taskbox.TaskFilterBox)\
 			if self.accordions[k].isCollapsed():
 				# Todo: What about loading boxes when they're uncollapsed.
 				# Perhaps should just load them no matter what
@@ -460,12 +415,6 @@ class SideBar(sidebar.SideBar):
 		scr.restoreSidebarSettings_2019(self, caller)
 
 
-	def _getSavedGuiSettings(self):
-		qsettings = QtCore.QSettings(*qshot.__id__)
-		settings = qsettings.value('widgets///'+self.objectName())
-		return settings
-
-
 	def _setClearButtonVisibility(self, filters=None, force_on=False):
 		#self._debug3('')
 		if force_on:
@@ -477,10 +426,6 @@ class SideBar(sidebar.SideBar):
 	def _showAccordionClearButton(self, accordion, state):
 		self._debug2('')
 		if isinstance(accordion, basestring):
-		#	if accordion==BOXNAMES.projects:
-		#		raise Exception(BOXNAMES.projects)
-		#	if accordion==BOXNAMES.status:
-		#		raise Exception(BOXNAMES.status)
 			accordion = self.accordions[accordion]
 		if accordion.showClearButton() != state:
 			accordion.setShowClearButton(state)
