@@ -89,7 +89,9 @@ class Row(DictMixin):
 
 	def getRowDataX(self, index, item, colConfigX=None):
 		rowDataX = self._rowSourceData
-		if not colConfigX:
+		if isinstance(colConfigX, basestring):
+			colConfigX = self.DATA.columns.get(colConfigX)
+		elif not colConfigX:
 			if self.LAZY_TUPLES:
 				colConfigX = self.LAZY[index.column()][1]
 			else:
