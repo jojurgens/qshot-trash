@@ -16,7 +16,7 @@ class CockSucker(qshot.sdict):
 def get_projectfiles2(entities, loadWhat, filters, multi_select):
 	""" Get all database records for projectfiles linked to given assets"""
 	filters = filters or {}
-	entities_by_id = dict((int(x.id),x) for x in entities)
+	entities_by_id = dict((int(x['id']),x) for x in entities)
 	query = Prf.query(Prf,
 	                  Asset.code.label('asset_path_root'),
 	                  Asset.code.label('asset_path_base'),
@@ -36,7 +36,7 @@ def get_projectfiles2(entities, loadWhat, filters, multi_select):
 	# execute the query
 	all_files = api.db.execute(querystr)
 	print 'Result: %i files\n' % len(all_files)
-	entities = dict((x.id,x) for x in entities)
+	entities = dict((x['id'],x) for x in entities)
 	for f in all_files:
 		f['HORE'] = 'siduejhde39'
 		f['entity'] = entities[f['asset_id']]
@@ -60,9 +60,9 @@ def get_default_paths(entities):
 	"""Same as ``Context.get_default_paths()``"""
 	paths = []
 	for entity in entities:
-		if entity.entity_type=='Asset':
+		if entity['entity_type']=='Asset':
 			import qshot.projectpaths.assetpath as asspth
-			entity_paths = asspth.get_all(entity.project, entity,
+			entity_paths = asspth.get_all(entity['project'], entity,
 			                              flatten=True, qshot_gui_hack=True)
 
 			# from 3.0 beta - probably deleted - list of files should be dict, not AssetPath instances

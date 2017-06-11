@@ -13,6 +13,7 @@ if __name__=='__main__':
 
 import qshot
 qshot.NO_SPLASHSCREEN = True
+qshot.QGRID_ENTITY = False
 import _qshot_core
 from qshot.apps.published import __version__
 

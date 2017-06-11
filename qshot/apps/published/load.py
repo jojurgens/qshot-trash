@@ -19,7 +19,7 @@ def load_filelist(self, entities, loadWhat, filters):
 	db_files_by_entity = {}
 	for f in db_files:
 		db_files_by_entity.setdefault(f['asset_id'], {})
-		path_root = f['entity'].project.path_root
+		path_root = f['entity']['project'].path_root
 		path_base = lib.clean_path(f['path_base'], path_root)
 		db_files_by_entity[f['asset_id']][path_base] = f
 	files = db_files
@@ -34,7 +34,7 @@ def load_filelist(self, entities, loadWhat, filters):
 	for f in default_paths:
 		if 'step' in filters and f['step'] != filters['step']:
 			continue
-		path_root = f['entity'].project.path_root
+		path_root = f['entity']['project'].path_root
 		base_path = lib.clean_path(f['code'], path_root)
 		if base_path not in db_files_by_entity.get(f['entity']['id'], {}):
 			#f['id'] = f['code']
@@ -298,13 +298,13 @@ def fetch_assets_tasks(projectname):
 	assets.execute()
 	##print 'published.sidebar: Fetch %i assets: %s sec' % (len(assets), round(time.time()-tm, 3))
 	tm = time.time()
-	tasks = assets.fetch_tasks()
+	#tasks = assets.fetch_tasks() # removed 2017-06-11
 	##print 'published.sidebar: Fetch %i tasks: %s sec' % (len(tasks), round(time.time()-tm, 3))
 	##print 'published.sidebar: Fetched Assets/Tasks in %s sec' % round(time.time()-tm_total, 3)
 
-	assets_sorted = dict((x.type, []) for x in assets)
+	assets_sorted = dict((x['type'], []) for x in assets)
 	for x in assets:
-		assets_sorted[x.type].append(x)
+		assets_sorted[x['type']].append(x)
 
 	if USE_CACHE is not False:
 		cache = Path(r'c:\qvisten_pipeline\qshot-dev\qshot\qt\projexui\assets_pickle_%s.pcl' % projectname)
