@@ -305,18 +305,21 @@ class EntityPage(object):
 		         beta = None,
 		         config_page = None,
 		         config_global = None,
-		         initialView = '',
 		         pageObjectName = '',
 		         parentPage = None, # PARENT GRID HACK
 		         select_initial_entity = None,
 		         is_subtab = False,
 		         gridConfig = None,
 		         objectName = '',
+	             initialView = 'deprecated',
 		         **swallow):
 		tm = ttm()
 		self.__log.debug('-----------------------------------------')
 		self.__log.info('%s.__init__()' % self.__class__.__name__)
 		self.DICT = self.__dict__
+
+		#if initialView:
+		#	raise qshot.ArgumentError('initialView must be passed in gridConfig dict')
 
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		# 2016 APP refactor
