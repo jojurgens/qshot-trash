@@ -15,8 +15,8 @@ if 1:
 		     % (self.config_page['page_type'], caller))
 		self._info(m)
 
-		if self.customSearch.checkBox.isChecked():
-			key, value = self.customSearch.lineEdit.text().split(':')
+		if self.gui.customSearch.checkBox.isChecked():
+			key, value = self.gui.customSearch.lineEdit.text().split(':')
 			filters = {
 			    'custom_search_filter': True,
 			    'conditions': {'operator': 'all',

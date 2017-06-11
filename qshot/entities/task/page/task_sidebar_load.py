@@ -154,6 +154,7 @@ def getGuiValues(SELF, caller):
 	if caller != 'hasDefaultFilters/getSidebarFilters':
 		_debug2('getGuiValues- caller: %s' % caller)
 	assert isinstance(caller, str)
+	gui = SELF.gui
 	#import qshot.entities.task.page.sb_scratch as scratch
 	#return sb_scratch.SideBar__get_gui_values(SELF, caller='')
 
@@ -163,8 +164,8 @@ def getGuiValues(SELF, caller):
 		print ("SideBar__get_gui_values - unknown caller: '%s'" % caller)
 
 	projects   = [x.sourcedata['code']
-                  for x in SELF.boxes[BOXNAMES.projects].getBoxSelected()]
-	user_tasks_only = SELF.show_what.show_my_tasks.isChecked()
+                  for x in gui.boxes[BOXNAMES.projects].getBoxSelected()]
+	user_tasks_only = SELF.gui.show_what.show_my_tasks.isChecked()
 
 	default_projects = projects == []
 	if not projects:
@@ -173,25 +174,25 @@ def getGuiValues(SELF, caller):
 		# filtered by value already.
 		# If showing all tasks, filter by active projects
 		if user_tasks_only:
-			projects = [x['code'] for x in SELF.boxes[BOXNAMES.projects].grid.sourceData()]
+			projects = [x['code'] for x in gui.boxes[BOXNAMES.projects].grid.sourceData()]
 		else:
 			projects = restrict_to_active_projects()
-	dates = SELF.boxes[BOXNAMES.dates].get_filters('get_gui_values')
+	dates = gui.boxes[BOXNAMES.dates].get_filters('get_gui_values')
 
-	result = {BOXNAMES.projects:     projects,
-              BOXNAMES.users:       SELF.boxes[BOXNAMES.users].getBoxSelected_text(),
+	result = {BOXNAMES.projects:    projects,
+              BOXNAMES.users:       gui.boxes[BOXNAMES.users].getBoxSelected_text(),
               BOXNAMES.status:      [st.split('-')[-1]
-	                                 for st in SELF.boxes[BOXNAMES.status].getBoxSelected_text()],
+	                                 for st in gui.boxes[BOXNAMES.status].getBoxSelected_text()],
               BOXNAMES.text_search: '',
               BOXNAMES.steps_shot:  [x.sourcedata['code']
-	                                 for x in SELF.boxes[BOXNAMES.steps_shot].getBoxSelected()],
+	                                 for x in gui.boxes[BOXNAMES.steps_shot].getBoxSelected()],
               BOXNAMES.steps_asset: [x.sourcedata['code']
-	                                 for x in SELF.boxes[BOXNAMES.steps_asset].getBoxSelected()],
+	                                 for x in gui.boxes[BOXNAMES.steps_asset].getBoxSelected()],
               BOXNAMES.dates:       dates,
-              BOXNAMES.work_only:   SELF.boxes[BOXNAMES.status].work_only.isChecked(),
-              BOXNAMES.asset_only:  SELF.show_what.show_asset.isChecked(),
-              BOXNAMES.other_only:  SELF.show_what.show_other.isChecked(),
-              BOXNAMES.shot_only:   SELF.show_what.show_shot.isChecked(),
+              BOXNAMES.work_only:   gui.boxes[BOXNAMES.status].work_only.isChecked(),
+              BOXNAMES.asset_only:  gui.show_what.show_asset.isChecked(),
+              BOXNAMES.other_only:  gui.show_what.show_other.isChecked(),
+              BOXNAMES.shot_only:   gui.show_what.show_shot.isChecked(),
               BOXNAMES.default_projects: default_projects,
               BOXNAMES.user_tasks_only:  user_tasks_only,
 	          }
@@ -215,15 +216,15 @@ def getSidebarFilters(taskSidebarGuiValues, caller):
 	gui_values = taskSidebarGuiValues
 	f = taskSidebarGuiValues.copy()
 
-	f[BOXNAMES.projects]    = gui_values.get(BOXNAMES.projects)
-	f[BOXNAMES.status]      = gui_values.get(BOXNAMES.status)
-	f[BOXNAMES.steps_shot]  = gui_values.get(BOXNAMES.steps_shot)
-	f[BOXNAMES.steps_asset] = gui_values.get(BOXNAMES.steps_asset)
-	f[BOXNAMES.work_only]   = gui_values.get(BOXNAMES.work_only)
-	f[BOXNAMES.dates]       = gui_values.get(BOXNAMES.dates)
-	f[BOXNAMES.text_search] = gui_values.get(BOXNAMES.text_search)
-	f[BOXNAMES.users]       = gui_values.get(BOXNAMES.users)
-	f[BOXNAMES.user_tasks_only]    = gui_values.get(BOXNAMES.user_tasks_only)
+	f[BOXNAMES.projects]        = gui_values.get(BOXNAMES.projects)
+	f[BOXNAMES.status]          = gui_values.get(BOXNAMES.status)
+	f[BOXNAMES.steps_shot]      = gui_values.get(BOXNAMES.steps_shot)
+	f[BOXNAMES.steps_asset]     = gui_values.get(BOXNAMES.steps_asset)
+	f[BOXNAMES.work_only]       = gui_values.get(BOXNAMES.work_only)
+	f[BOXNAMES.dates]           = gui_values.get(BOXNAMES.dates)
+	f[BOXNAMES.text_search]     = gui_values.get(BOXNAMES.text_search)
+	f[BOXNAMES.users]           = gui_values.get(BOXNAMES.users)
+	f[BOXNAMES.user_tasks_only] = gui_values.get(BOXNAMES.user_tasks_only)
 
 	has_filters = False
 	conditions = {'operator': 'and', 'conditions': []}
@@ -254,7 +255,7 @@ def getSidebarFilters(taskSidebarGuiValues, caller):
 		   'operator': 'and'})
 		has_filters = True
 
-	if f[BOXNAMES.steps_asset] and not gui_values[BOXNAMES.shot_only]:# and len(f[BOXNAMES.steps_asset]) != len(SELF.steps['Asset']):#len(SELF.boxes[BOXNAMES.steps_shot].listWidget.children()):
+	if f[BOXNAMES.steps_asset] and not gui_values[BOXNAMES.shot_only]:# and len(f[BOXNAMES.steps_asset]) != len(SELF.steps['Asset']):#len(gui.boxes[BOXNAMES.steps_shot].listWidget.children()):
 		conditions['conditions'].append({
 		   'conditions': [['step', 'is', f[BOXNAMES.steps_asset]],
 		                  ['link_type', 'is', 'Asset']],

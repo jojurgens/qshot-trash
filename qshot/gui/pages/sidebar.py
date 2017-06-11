@@ -56,56 +56,36 @@ class RowConfig(object):
 		return '<RowConfig %s>' % self.code
 
 
-class _GuiMixin(object): # this ain't no implementish
+class SideBarGui(object): # this ain't no implementish
 	"""Gui building related methods - just to make the main SideBar class cleaner"""
-	pass
-
-# page
-class SideBar(stateful.StatefulScrollArea):
-	page_type = None
-	sidebar_filters_changed = QtCore.pyqtSignal()
-
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.SideBar(default)')
 
-
-	def __init__(self, parent, _WIDGETNAMEX='', config_page=None, appSb2019=None):
-
-		self.DICT = self.__dict__
-		self.LOAD_IDS = []
-		_WIDGETNAMEX = _WIDGETNAMEX or config_page['name'] + '/SideBar'
-		self.appSb2019 = appSb2019
-		self._info("SideBar <%s> name='%s'" % (self.__class__.__name__, _WIDGETNAMEX))
-
-		super(SideBar, self).__init__(parent, _WIDGETNAMEX, config_page)
-		self._projectname = config_page['projectname']
-		self.boxes = {}
-		self.accordions = {}
-		self._debug_printing = False
-
-		self._BUILDING = True
-		self.build()
-		self._BUILDING = False
-
+	def __init__(self, daddy):#, parent, _WIDGETNAMEX, config_page):
+		self.DADDY = daddy
+		assert isinstance(daddy, SideBar)
+		self.config_page = daddy.config_page
+		self.appSb2019 = daddy.appSb2019
+		self.boxes = daddy.boxes
+		self.accordions = daddy.accordions
+		if hasattr(daddy, 'SEARCH_FIELD_UGLY_HACK'):
+			self.SEARCH_FIELD_UGLY_HACK = daddy.SEARCH_FIELD_UGLY_HACK
 
 	def build(self):
-		self._debug('')
-		self.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-		self.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-		self.setFrameShape(QtGui.QFrame.NoFrame)
+		DADDY = self.DADDY
 
-		self.mainLayout = QtGui.QVBoxLayout(self)
+		self.mainLayout = QtGui.QVBoxLayout(DADDY)
 
 		if CONFIG.debug['show_layout_labels']:
 			self.mainLayout.insertWidget(0, QtGui.QLabel('SideBar.mainLayout'))
 
 		self.mainLayout.setSpacing(0)
-		self.frame = self
+		self.frame = DADDY
 		self.mainLayout.setContentsMargins(5,5,0,5) # l t r b
-		self.setContentsMargins(0,0,0,0)
+		DADDY.setContentsMargins(0,0,0,0)
 
-		acc = self.accordion_widget = accordion.AccordionWidget(self)
+		acc = self.accordion_widget = accordion.AccordionWidget(DADDY)
 		acc.WIDGETNAME = \
-		    '{projectname}_{page_type}/AccordionWidget'.format(**self.config_page)
+		    '{projectname}_{page_type}/AccordionWidget'.format(**DADDY.config_page)
 		acc.setObjectName(acc.WIDGETNAME)
 
 		acc.setFrameShape(QtGui.QFrame.NoFrame)
@@ -113,14 +93,30 @@ class SideBar(stateful.StatefulScrollArea):
 		acc.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.mainLayout.insertWidget(0, acc)
 
-		self._addItems()
+		DADDY._addItems()
 
-		self.customSearch = CustomSearchWidget(self)
+		self.customSearch = CustomSearchWidget(DADDY)
 		self.mainLayout.insertWidget(0, self.customSearch)
 
 		self.refreshClearButtons()
-		self.applySidebarSettings()
-		self._setupBoxSignals()
+		DADDY.applySidebarSettings()
+		DADDY._setupBoxSignals()
+		DADDY._afterBuild()
+
+
+	def clearGuiFilters(self): # overridden by task_sidebar
+		self._debug('')
+		for code, box in self.boxes.items():
+			box.clearSelection(blockSignals=True)
+			#self.accordions[code].setShowClearButton(False, repaint=True)
+			self.refreshClearButtons()
+			self.customSearch.setActive(False, True)
+##		if self.customSearch.checkBox.isChecked():
+##			qth.setValue(self.customSearch.checkBox, False, True)
+
+
+		if hasattr(self.DADDY, 'SEARCH_FIELD_UGLY_HACK'):
+			qth.setValue(DADDY.SEARCH_FIELD_UGLY_HACK, '', True)
 
 
 	def refreshClearButtons(self): # used by task_sidebar
@@ -130,6 +126,7 @@ class SideBar(stateful.StatefulScrollArea):
 			state = box.hasFilters()
 			self.accordions[code].setShowClearButton(state, repaint=True)
 
+
 	def _setBoxHeightsFromContent(self, caller=None): # used by task_sidebar
 		"""Auto-set height of boxes based on content. Task SideBar only"""
 		#self._debug3('_setBoxHeightsFromContent start - called from %s'%caller)
@@ -138,6 +135,52 @@ class SideBar(stateful.StatefulScrollArea):
 				box._setHeightFromContent()
 		#self._debug3('_setBoxHeightsFromContent end')
 
+
+
+# page
+class SideBar(stateful.StatefulScrollArea):
+	_guiClass = SideBarGui
+	page_type = None
+	sidebar_filters_changed = QtCore.pyqtSignal()
+
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.SideBar(default)')
+
+
+	def _addItems(self):
+		return self.gui._addItems()
+
+
+	def __init__(self, parent, _WIDGETNAMEX='', config_page=None, appSb2019=None):
+		self.DICT = self.__dict__
+		self.LOAD_IDS = []
+		_WIDGETNAMEX = _WIDGETNAMEX or config_page['name'] + '/SideBar'
+		self.appSb2019 = appSb2019
+		self._info("SideBar <%s> name='%s'" % (self.__class__.__name__, _WIDGETNAMEX))
+
+		super(SideBar, self).__init__(parent, _WIDGETNAMEX, config_page)
+		self._projectname = config_page['projectname']
+		self.config_page = config_page
+		self.boxes = {}
+		self.accordions = {}
+		self._debug_printing = False
+
+		self._BUILDING = True
+		self.build()
+		self._BUILDING = False
+		#self.setStyleSheet('background-color:green')
+
+
+	def build(self):
+		self._debug('')
+		self.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+		self.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+		self.setFrameShape(QtGui.QFrame.NoFrame)
+
+		self.gui = self._guiClass(self)
+		self.gui.build()
+
+	def _afterBuild(self):
+		pass
 
 	def __load_and_filters(): pass
 
@@ -149,16 +192,16 @@ class SideBar(stateful.StatefulScrollArea):
 
 		filters = {'custom_search_filter': False}
 
-		if hasattr(self, 'customSearch')\
-		   and self.customSearch.checkBox.isChecked():
-			if self.customSearch.text().startswith('qshot://'):
+		customSearch = getattr(self.gui, 'customSearch')
+		if customSearch.checkBox.isChecked():
+			if customSearch.text().startswith('qshot://'):
 				filters.update({
 				    'url': True,
 					'custom_search_filter': True,
-				    'text_search': self.customSearch.text()})
+				    'text_search': customSearch.text()})
 				return filters
 			else:
-				key, value = self.customSearch.text().split(':')
+				key, value = customSearch.text().split(':')
 				filters.update({
 					'custom_search_filter': True,
 					'conditions': {'operator': 'all',
@@ -199,20 +242,6 @@ class SideBar(stateful.StatefulScrollArea):
 		This must be implemented on a child class. Always returns ``None`` by default."""
 		return None
 
-
-	def clear(self): # overridden by task_sidebar
-		self._debug('')
-		for code, box in self.boxes.items():
-			box.clearSelection(blockSignals=True)
-			#self.accordions[code].setShowClearButton(False, repaint=True)
-			self.refreshClearButtons()
-			self.customSearch.setActive(False, True)
-##		if self.customSearch.checkBox.isChecked():
-##			qth.setValue(self.customSearch.checkBox, False, True)
-
-		if hasattr(self, 'SEARCH_FIELD_UGLY_HACK'):
-			qth.setValue(self.SEARCH_FIELD_UGLY_HACK, '', True)
-
 	def __settings(): pass
 
 	@qshot.catch_errors
@@ -232,7 +261,7 @@ class SideBar(stateful.StatefulScrollArea):
 		for box in self.boxes.values():
 			if hasattr(box, 'applyBoxSettings'):
 				box.applyBoxSettings()
-		self.refreshClearButtons()
+		self.gui.refreshClearButtons()
 
 
 	#@qshot.catch_errors
@@ -246,10 +275,10 @@ class SideBar(stateful.StatefulScrollArea):
 
 		# save accordionItem order
 		box_order = []
-		for i in range(self.accordion_widget.widget().layout().count()-1):
-			itemAt = self.accordion_widget.itemAt(i)
+		for i in range(self.gui.accordion_widget.widget().layout().count()-1):
+			itemAt = self.gui.accordion_widget.itemAt(i)
 			if hasattr(itemAt, '_code'):
-				box_order.append(self.accordion_widget.itemAt(i)._code)
+				box_order.append(self.gui.accordion_widget.itemAt(i)._code)
 			else:
 				print 'ERROR accordion save'
 
@@ -282,12 +311,12 @@ class SideBar(stateful.StatefulScrollArea):
 		self._debug('')
 		qshot.crashprint('tagcrash', '-----EMIT sidebar_filters_changed-----')
 		self.sidebar_filters_changed.emit()
-		self.refreshClearButtons()
+		self.gui.refreshClearButtons()
 
 
 	def leaveEvent(self, event): # used by task_sidebar
 		#self._debug3('')
-		self._setBoxHeightsFromContent()
+		self.gui._setBoxHeightsFromContent()
 
 
 	def _setupBoxSignals(self):
@@ -736,7 +765,7 @@ class CustomSearchWidget(QtGui.QWidget):
 		                    'shot_sidebar 02w2js')
 
 ##        def onClicked(*x):
-##            self.accordion_widget.setEnabled(True)
+##            self.gui.accordion_widget.setEnabled(True)
 ##            self.lineEdit.hide()
 ##            self.checkBox.hide()
 ##            qth.setValue(self.lineEdit, '', True)
@@ -883,15 +912,16 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 			self.setCentralWidget(widget)
 			self.sidebar = sidebar_class(self,
 			                        config_page=config_page)
+			gui = self.sidebar.gui
 			self.sidebar.SEARCH_FIELD_UGLY_HACK = QtGui.QLineEdit()
 			self.sidebar.sidebar_filters_changed.connect(
 			    lambda *x: self.onChanged_filters())
-			widget.setLayout(self.sidebar.mainLayout)
-			self.sidebar.mainLayout.insertWidget(0, self.sidebar.SEARCH_FIELD_UGLY_HACK)
+			widget.setLayout(gui.mainLayout)
+			gui.mainLayout.insertWidget(0, self.sidebar.SEARCH_FIELD_UGLY_HACK)
 
 			import qshot.gui.misc
 			button = qshot.lib.debug.build_reload_button(self)
-			self.sidebar.mainLayout.insertWidget(0, button)
+			gui.mainLayout.insertWidget(0, button)
 
 			if config_page['page_type'] == 'Shot':
 				self.sidebar.boxes['seqlist'].content.load(SEQS)

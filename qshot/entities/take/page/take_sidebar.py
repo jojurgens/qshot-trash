@@ -104,7 +104,7 @@ class SideBar(shot_sidebar.SideBar):
 
 		self.boxes[code] = box
 		self.accordions[code] = \
-		    self.accordion_widget.addItem(code, label, box, collapsed)
+		    self.gui.accordion_widget.addItem(code, label, box, collapsed)
 
 
 	def get_filters(self, caller='?'):

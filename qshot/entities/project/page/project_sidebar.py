@@ -105,7 +105,7 @@ class SideBar(sidebar.SideBar):
 	def _addItems(self):
 		self._debug('')
 
-		ADD = self.accordion_widget.addItem
+		ADD = self.gui.accordion_widget.addItem
 
 		self.boxes['status'] = ProjectFilterBox(self, what = 'status',
 		                                        objectName = self._WIDGETNAMEX+'/box/status',

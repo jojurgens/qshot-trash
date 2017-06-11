@@ -13,21 +13,17 @@ import qshot.entities.task.page.task_sidebar_box as task_sidebar_box
 import qshot.config_tasks as cnf_tasks
 
 
-class SideBar(shot_sidebar.SideBar):
-	page_type = 'Version'
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Version)')
-
-	def __init__(self, *args, **kwargs):
-		super(SideBar, self).__init__(*args, **kwargs)
-		self.layers = {}
+class SideBarGui(sidebar.SideBarGui):
 
 	def _addItems(self):
-		ADD = self.accordion_widget.addItem
-		boxes, accordions = self.boxes, self.accordions
+		THIS = self
+		DADDY = self.DADDY
+		ADD = THIS.accordion_widget.addItem
+		boxes, accordions = DADDY.boxes, DADDY.accordions
 
 		# Sequences
-		boxes['seqlist'] = sidebar_seqlist.Box_SeqList(self,
-		                                               self.objectName()+'/seqlist',
+		boxes['seqlist'] = sidebar_seqlist.Box_SeqList(DADDY,
+		                                               DADDY.objectName()+'/box/seqlist',
 		                                               self.config_page)
 		accordions['seqlist'] = ADD('seqlist', 'Sequence', boxes['seqlist'], False)
 
@@ -44,12 +40,12 @@ class SideBar(shot_sidebar.SideBar):
 
 		steps3 = [(st.name, st.icon) for st in steps3]
 
-		self.boxes['step'] = StepBox(self, 'step',
-		                             objectName = self._WIDGETNAMEX+'/box/step',
+		DADDY.boxes['step'] = StepBox(DADDY, 'step',
+		                             objectName = DADDY.objectName()+'/box/step',
 		                             values = steps3,
 		                             setHeightFromItemCount=True) # used to be 90, with less steps on none-knutsen
 
-		self.accordions['step'] = ADD('step', 'Pipeline Step', self.boxes['step'], False)
+		DADDY.accordions['step'] = ADD('step', 'Pipeline Step', DADDY.boxes['step'], False)
 
 		# ----------------------------------------------------------------------
 		# Layers
@@ -79,58 +75,58 @@ class SideBar(shot_sidebar.SideBar):
 			if 'main' in layers:
 				layers.insert(0, layers.pop(layers.index('main')))
 
-			self.boxes['layer'] = LayerBox(self, 'layer',
+			DADDY.boxes['layer'] = LayerBox(DADDY, 'layer',
 										   values=layers,
-			                               objectName=self._WIDGETNAMEX+'/box/layer',
+			                               objectName=DADDY.objectName()+'/box/layer',
 			                               setHeightFromItemCount=True)
-			self.accordions['layer'] = ADD('layer', 'Render Layer', self.boxes['layer'], False)
+			DADDY.accordions['layer'] = ADD('layer', 'Render Layer', DADDY.boxes['layer'], False)
 
 		# ----------------------------------------------------------------------
 		# status
 		statuses = cnf_tasks.get_statuses('Version', self.config_page['projectname'])
 		statuses = [(st.name, st.icon) for st in statuses]
 
-		self.boxes['status'] = StatusBox(self, 'status',
+		DADDY.boxes['status'] = StatusBox(DADDY, 'status',
 		                                 values = statuses,
-		                                 objectName = self._WIDGETNAMEX+'/box/status',
+		                                 objectName = DADDY.objectName()+'/box/status',
 		                                 setHeightFromItemCount=True)
 
-		self.accordions['status'] = ADD('status', 'Status', self.boxes['status'], False)
+		DADDY.accordions['status'] = ADD('status', 'Status', DADDY.boxes['status'], False)
 
 		# ----------------------------------------------------------------------
 
 		# render date
-		self.boxes['dates'] = task_sidebar_box.DateBox2(self, 'dates', appSb2019=None)
+		DADDY.boxes['dates'] = task_sidebar_box.DateBox2(DADDY, 'dates', appSb2019=None)
 		accordions['dates'] = ADD('dates', 'Dates', boxes['dates'], False)
 
 		# ----------------------------------------------------------------------
 		# The error box causes crash every time. Deal with later
 ##		errors = ErrorBox.fetchValues(self.config_page['project']['id'])
-##		box = ErrorBox(self, '_errors', values=errors,
+##		box = ErrorBox(DADDY, '_errors', values=errors,
 ##		               objectName = self._WIDGETNAMEX+'/box/errors',
 ##		               setHeightFromItemCount=True)
 ##		box.listWidget.setSelectionMode(QtGui.QAbstractItemView.SingleSelection)
 ##		accordions['errors'] = ADD('errors', 'Errors', box, False)
-##		self.boxes['errors'] = box
+##		DADDY.boxes['errors'] = box
 
 		# ----------------------------------------------------------------------
 
 		# filetype
 		filetypes = FileTypeBox.fetchValues(self.config_page['project']['id'])
-		self.boxes['filetypes'] = FileTypeBox(self, '_filetypes',
+		DADDY.boxes['filetypes'] = FileTypeBox(DADDY, '_filetypes',
 		                                      values=filetypes,
-	                                          objectName = self._WIDGETNAMEX+'/box/filetypes',
+	                                          objectName = DADDY.objectName()+'/box/filetypes',
 		                                      setHeightFromItemCount=True)
 		accordions['filetypes'] = ADD('filetypes', 'File Types', boxes['filetypes'], False)
 
 		# ----------------------------------------------------------------------
 
 		# tasks
-		boxes['tasks'] = sidebar.Box_TaskFilters(self,
-		                                         entity_type = self.page_type,
-		                                         projectname = self._projectname,
+		boxes['tasks'] = sidebar.Box_TaskFilters(DADDY,
+		                                         entity_type = DADDY.page_type,
+		                                         projectname = DADDY._projectname,
 		                                         config_page = self.config_page,
-		                                         objectName = self.objectName()+'/TaskFilters')
+		                                         objectName  = DADDY.objectName()+'/box/TaskFilters')
 		accordions['tasks'] = ADD('tasks', 'Tasks', boxes['tasks'], False)
 		accordions['tasks'].setTitle('Shot Tasks')
 
@@ -141,11 +137,21 @@ class SideBar(shot_sidebar.SideBar):
 		import qshot.api.requests as requests
 		tags = requests._sidebar_get_stuff('Version', 'tagstr',
 		                                   self.config_page['project']['code'])
-		self.boxes['tags'] = sidebar.FilterBox(self, 'tagstr',
+		DADDY.boxes['tags'] = sidebar.FilterBox(DADDY, 'tagstr',
 		                                       values = tags,
-		                                       objectName = self._WIDGETNAMEX+'/box/tags',
+		                                       objectName = DADDY.objectName()+'/box/tags',
 		                                       setHeightFromItemCount=True)
-		self.accordions['tags'] = ADD('tags', 'Tags', self.boxes['tags'], False)
+		DADDY.accordions['tags'] = ADD('tags', 'Tags', DADDY.boxes['tags'], False)
+
+
+class SideBar(sidebar.SideBar):
+	page_type = 'Version'
+	_guiClass = SideBarGui
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Version)')
+
+	def __init__(self, *args, **kwargs):
+		super(SideBar, self).__init__(*args, **kwargs)
+		self.layers = {}
 
 
 	def _after_build(self):
@@ -256,7 +262,7 @@ class ErrorBox(sidebar.FilterBox):
 
 if __name__ == '__main__':
 	sidebar._demo(SideBar, {'projectname': 'solan2',
-	                        'project': {'code':'solan2','id':409},
+	                        'project': {'code':'solan2','id':409, 'technique':'3d'},
 	                        'name':'solan2',
 	                        'page_type':'Version'},
 	              )

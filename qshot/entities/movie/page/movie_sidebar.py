@@ -15,7 +15,7 @@ class SideBar(shot_sidebar.SideBar):
 
 	def _addItems(self, seqlist_height=120):
 		self._debug2('')
-		ADD = self.accordion_widget.addItem
+		ADD = self.gui.accordion_widget.addItem
 
 		self.boxes = odict()
 		self.boxes.seqlist = ('seqlist', 'Sequence')
