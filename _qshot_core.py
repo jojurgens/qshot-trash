@@ -423,6 +423,10 @@ class Application(object):
 			if 'rv' not in sys.executable:
 				import qshot.qt.darkscheme as darkscheme
 				darkscheme.applyScheme(self.window.centralWidget(), style=None)
+
+				import qshot.configg.colors.dark as darkcss
+				css = darkcss.default_stylesheet()
+				self.window.setStyleSheet(css)
 		if plastique:
 			if QT_VERSION=='PyQt5':
 				self.qapplication().setStyle('Fusion')
