@@ -1,5 +1,5 @@
 import os, time
-
+import warnings
 from qshot.qt import QtGui, QtCore
 from qshot.qt.QtCore import QSettings, QObject
 from qshot.qt.QtGui import QMessageBox, QVBoxLayout, QListView
@@ -270,17 +270,20 @@ class ViewManager(object):
 			raise TypeError('values must be list')
 		if any([x is None for x in values]):
 			# We can't reselect rows if id isnt set on all rows
-			return
+			raise qshot.ArgumentError('some values are None')
 
-		indexes, items = [], []
+		indexes = []
 		for index in view.getRows(indexes=True):
 			item = index.internalPointer()
 			if item.isGroupingRow:
 				continue
+			rowValueNew = item.rowObject.getRowDataX(index=None, item=item, colConfigX=key)
 			rowValue = item.getRowCellValue(key)
+			assert rowValue == rowValueNew[3]['value']
+			warnings.warn('sldlskdklsjklskjd')
 			if rowValue in values:
 				indexes.append(index)
-				items.append(item)
+##				items.append(item)
 
 ##		# OFF FOR NOW
 ##		if highlight:
