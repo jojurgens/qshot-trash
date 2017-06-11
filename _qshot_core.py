@@ -223,6 +223,7 @@ class Application(object):
 		self.PAGES = {}
 		self.SUBPAGES = {}
 		self.APP_WIDGETS = {}
+		self.project = None
 		self.window = None
 		self._styled_widgets = {}
 		self._connected_widgets = []
@@ -796,7 +797,7 @@ class Application(object):
 			warnings.warn(repr(err))
 
 	@property
-	def project(self): # move to qshot.app
+	def default_project(self): # move to qshot.app
 		if isinstance(self._default_project, basestring):
 			projectname = self._default_project
 			self._default_project = None
@@ -819,8 +820,8 @@ class Application(object):
 			elif projectname:
 				self._default_project = projectname
 			else:
-				self._default_project = {'code': 'knutsen'}
-				##	self.project = None
+				from qshot._config import default_projects
+				return default_projects['elias']
 		return self._default_project
 
 	def restart(self):
@@ -1409,7 +1410,7 @@ class ErrorLogger(object):
 	@classmethod
 	def init_rollbar(cls):
 		if cls._rollbar:
-			raise RuntimeError('Rollbar already inited')
+			warnings.warn('Rollbar already inited')
 		import qshot
 		try:
 			if qshot.ROOT_EXTERNAL not in sys.path:
