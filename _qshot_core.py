@@ -257,20 +257,32 @@ class Application(object):
 	def set_context(self, entity, project=None, task=None, version=None,
 	                step='', path='', **swallow):
 		self._log.debug('set_context %s' % entity)
-		if not path and 'filepath' in swallow:
-			warnings.warn('set_context() passed filepath instead of path')
-			path = swallow['filepath']
 		#self.logEntry('set_context')
 		if entity is None:
 			self.context = None
 		else:
-			from qshot.context import Context
-			self.context = Context(entity, project, task, version, step, path)
+			self.context = self.get_context(entity, project, task, version,
+			                                step, path, **swallow)
 
 		if self.window:
 			self.window.context = self.context
 			self.window._onContextChanged()
+
 		return self.context
+
+	def get_context(self, entity, project=None, task=None, version=None,
+	                step='', path='', **swallow):
+		"""
+		Returns a context for the given entity - and task and version when passed.
+		The context is *not* set as the app-wide context. Use ``Application.set_context()`` for that."""
+		if not project:
+			project = entity['project']
+		if not path and 'filepath' in swallow:
+			warnings.warn('set_context() passed filepath instead of path')
+			path = swallow['filepath']
+		from qshot.context import Context
+		context = Context(entity, project, task, version, step, path)
+		return context
 
 	def clear_context(self):
 		self._log.debug('')
