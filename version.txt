@@ -1,9 +1,16 @@
-3.0-beta26b
-3.0-beta26b
+3.0-beta26c
+3.0-beta26c
 doc:3.0-beta17x
 released:2016-11-07
 
 ==================================================
+3.0-beta26c
+ * Nuke knerten replace denoise
+ * Task Sidebar save/restore settings works
+
+3.0-beta26
+* Published to all. Nuke template
+
 2.6.8
 =============
 * Mega Giga Qube improvements
