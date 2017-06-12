@@ -156,18 +156,19 @@ class SideBar(sidebar.SideBar):
 
 
 	def _setupBoxSignals(self):
-		for code, box in self.boxes.items():
-			if code!='quickfilters':
-##				print '>>>',code,box
-				box.signal_box_changed_2015.connect(
-					lambda *x: self._emit_filters_changed(*x))
-			"""
-			self.accordions[code].clear_selection.connect(
-			    lambda b=box: b.clearSelection(blockSignals=False))
-			"""
-			shame._obfuscate_ShotSidebar__accordionClearSelection(self, box, code)
-			#self.accordions[code].clear_selection.connect(
-			#	lambda b=box: b.clear_selection(blockSignals=False))
+		super(SideBar, self)._setupBoxSignals()
+		##for code, box in self.boxes.items():
+		##	if code!='quickfilters':
+		##		print '>>>',code,box
+		##		box.signal_box_changed_2015.connect(
+		##			lambda *x: self._emit_filters_changed(*x))
+		##	"""
+		##	self.accordions[code].clear_selection.connect(
+		##	    lambda b=box: b.clearSelection(blockSignals=False))
+		##	"""
+		##	shame._obfuscate_ShotSidebar__accordionClearSelection(self, box, code)
+		##	#self.accordions[code].clear_selection.connect(
+		##	#	lambda b=box: b.clear_selection(blockSignals=False))
 
 
 		if 'tasks' in self.boxes and 'quickfilters' in self.boxes:

@@ -195,10 +195,11 @@ def getGuiValues(SELF, caller):
               BOXNAMES.shot_only:   gui.show_what.show_shot.isChecked(),
               BOXNAMES.default_projects: default_projects,
               BOXNAMES.user_tasks_only:  user_tasks_only,
+	          BOXNAMES.text_search: SELF.SEARCH_FIELD_UGLY_HACK.text()
 	          }
-	if hasattr(SELF, 'SEARCH_FIELD_UGLY_HACK'):
-		# initial call to this method happens BEFORE search field is added
-		result[BOXNAMES.text_search] = SELF.SEARCH_FIELD_UGLY_HACK.text()
+	##if hasattr(SELF, 'SEARCH_FIELD_UGLY_HACK'):
+	##	# initial call to this method happens BEFORE search field is added
+	#result[BOXNAMES.text_search] = SELF.SEARCH_FIELD_UGLY_HACK.text()
 	return result
 
 

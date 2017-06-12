@@ -67,8 +67,7 @@ class SideBarGui(object): # this ain't no implementish
 		self.appSb2019 = daddy.appSb2019
 		self.boxes = daddy.boxes
 		self.accordions = daddy.accordions
-		if hasattr(daddy, 'SEARCH_FIELD_UGLY_HACK'):
-			self.SEARCH_FIELD_UGLY_HACK = daddy.SEARCH_FIELD_UGLY_HACK
+		self.SEARCH_FIELD_UGLY_HACK = daddy.SEARCH_FIELD_UGLY_HACK
 
 	def build(self):
 		DADDY = self.DADDY
@@ -110,9 +109,7 @@ class SideBarGui(object): # this ain't no implementish
 ##		if self.customSearch.checkBox.isChecked():
 ##			qth.setValue(self.customSearch.checkBox, False, True)
 
-
-		if hasattr(self.DADDY, 'SEARCH_FIELD_UGLY_HACK'):
-			qth.setValue(DADDY.SEARCH_FIELD_UGLY_HACK, '', True)
+		qth.setValue(self.SEARCH_FIELD_UGLY_HACK, '', True)
 
 
 	def refreshClearButtons(self): # used by task_sidebar
@@ -121,6 +118,7 @@ class SideBarGui(object): # this ain't no implementish
 		for code, box in self.boxes.items():
 			state = box.hasFilters()
 			self.accordions[code].setShowClearButton(state, repaint=True)
+
 
 
 	def _setBoxHeightsFromContent(self, caller=None): # used by task_sidebar
@@ -146,14 +144,24 @@ class SideBar(stateful.StatefulScrollArea):
 		return self.gui._addItems()
 
 
-	def __init__(self, parent, _WIDGETNAMEX='', config_page=None, appSb2019=None):
+	def __init__(self, parent, _WIDGETNAMEX='', config_page=None,
+	             SEARCH_FIELD_UGLY_HACK = None,
+	             appSb2019=None):
 		self.DICT = self.__dict__
 		self.LOAD_IDS = []
+		self.SEARCH_FIELD_UGLY_HACK = SEARCH_FIELD_UGLY_HACK
+		assert SEARCH_FIELD_UGLY_HACK is not None
+
+		# HACK $$af213: The search lineEdit and button are built by
+		# page_layout.SideBarWidget, but then they're connected to the sidebar by
+		# entity_page._build_sidebar()
+
 		_WIDGETNAMEX = _WIDGETNAMEX or config_page['name'] + '/SideBar'
 		self.appSb2019 = appSb2019
 		self._info("SideBar <%s> name='%s'" % (self.__class__.__name__, _WIDGETNAMEX))
 
 		super(SideBar, self).__init__(parent, _WIDGETNAMEX, config_page)
+
 		self._projectname = config_page['projectname']
 		self.config_page = config_page
 		self.boxes = {}
@@ -209,8 +217,7 @@ class SideBar(stateful.StatefulScrollArea):
 					           })
 				return filters
 
-		if hasattr(self, 'SEARCH_FIELD_UGLY_HACK')\
-		   and self.SEARCH_FIELD_UGLY_HACK.text():
+		if self.SEARCH_FIELD_UGLY_HACK.text():
 			filters['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
 
 		if 'seqlist' in self.boxes:
@@ -283,9 +290,8 @@ class SideBar(stateful.StatefulScrollArea):
 				print 'ERROR accordion save'
 
 		save =  {'collapse': collapse_state,
-		         'box_order': box_order}
-		if hasattr(self, 'SEARCH_FIELD_UGLY_HACK'):
-			save['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
+		         'box_order': box_order,
+		         'text_search': self.SEARCH_FIELD_UGLY_HACK.text()}
 
 		for box in self.boxes.values():
 			if hasattr(box, 'saveBoxSettings2019'):
@@ -325,10 +331,24 @@ class SideBar(stateful.StatefulScrollArea):
 			box.signal_box_changed_2015.connect(
 			    lambda *x: self._emit_filters_changed(*x))
 			if code in self.accordions:
+				# shame._obfuscate_ShotSidebar__accordionClearSelection(self, box, code)
 				self.accordions[code].clear_selection.connect(
 				    lambda b=box: b.clearSelection(False))
 			else:
 				print 'Missing accordion:',code
+
+		self.SEARCH_FIELD_UGLY_HACK.textEditDone.connect(
+	                            lambda x: self._onSidebarTextSearch())
+
+
+	def _onSidebarTextSearch(self):
+		filters = self.getSidebarFilters('_build_sidebar')
+		filters.pop('uid', None)
+		if filters == {'custom_search_filter': False, 'text_search': u''}:
+			self.clear()
+			return
+		else:
+			self._emit_filters_changed()
 
 
 
@@ -911,9 +931,9 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 			widget = QtGui.QWidget()
 			self.setCentralWidget(widget)
 			self.sidebar = sidebar_class(self,
-			                        config_page=config_page)
+			                             SEARCH_FIELD_UGLY_HACK = QtGui.QLineEdit(),
+			                             config_page=config_page)
 			gui = self.sidebar.gui
-			self.sidebar.SEARCH_FIELD_UGLY_HACK = QtGui.QLineEdit()
 			self.sidebar.sidebar_filters_changed.connect(
 			    lambda *x: self.onChanged_filters())
 			widget.setLayout(gui.mainLayout)

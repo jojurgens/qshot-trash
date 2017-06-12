@@ -39,6 +39,11 @@ SHOW_DEBUG_WIDGETS = True
 
 
 class SideBarGui(sidebar.SideBarGui):
+	def build(self):
+		super(SideBarGui, self).build()
+		self.SEARCH_FIELD_UGLY_HACK.textChanged.connect(
+			lambda text: self._searchTextChanged(text))
+
 	def _addItems(self):
 		self._debug2('')
 		self.loading = False
@@ -224,10 +229,10 @@ class SideBarGui(sidebar.SideBarGui):
 
 
 	# gui
-	def _setClearButtonVisibility(self, force=False):
+	def _setClearButtonVisibility(self, forceVisible=False):
 		#self._debug3('')
-		assert isinstance(force, bool), TypeError('bool')
-		if force:
+		assert isinstance(forceVisible, bool), TypeError('bool')
+		if forceVisible:
 			self.clearFiltersButton.show()
 		else:
 			defaultFilters = self.DADDY.hasDefaultFilters()
@@ -241,6 +246,15 @@ class SideBarGui(sidebar.SideBarGui):
 		if accordion.showClearButton() != state:
 			accordion.setShowClearButton(state)
 			accordion.repaint()
+
+	def _searchTextChanged(self, text, set_clear_filters_button=True):
+		#self._debug3('')
+		if text:
+			if set_clear_filters_button:
+				self._setClearButtonVisibility(forceVisible=True)
+		else:
+			if set_clear_filters_button:
+				self._setClearButtonVisibility()
 
 
 	def clearGuiFilters(self, *x):
@@ -419,20 +433,6 @@ class SideBar(sidebar.SideBar):
 	def __stuff(self): pass
 	# ==========================================================================
 
-	def _searchTextChanged(self, text, set_clear_filters_button=True):
-		#self._debug3('')
-		if text:
-			if set_clear_filters_button:
-				self.gui._setClearButtonVisibility(force_on=True)
-		else:
-			if set_clear_filters_button:
-				self.gui._setClearButtonVisibility()
-
-
-	def _STUPID_method__move_this(self):
-		self.SEARCH_FIELD_UGLY_HACK.textChanged.connect(
-			lambda text: self._searchTextChanged(text))
-
 	def saveSidebarSettings_2019(self, caller=''): # Box2
 		import qshot.entities.task.page.task_page_scratch as scr
 		reload(scr)
@@ -445,7 +445,6 @@ class SideBar(sidebar.SideBar):
 
 	def restoreSidebarSettings_2019(self, caller=''): # Box2
 		import qshot.entities.task.page.task_page_scratch as scr
-		reload(scr)
 		scr.restoreSidebarSettings_2019(self, caller)
 
 
@@ -455,7 +454,8 @@ class SideBar(sidebar.SideBar):
 	def _setupBoxSignals(self):
 		# Overrides the original SideBar method, which normally adds
 		# signal_box_changed_2015, accordion.clear_selection
-		pass
+		self.SEARCH_FIELD_UGLY_HACK.textEditDone.connect(
+	                            lambda x: self._onSidebarTextSearch())
 
 
 def _demo(sidebar_class=SideBar, **kwargs):
