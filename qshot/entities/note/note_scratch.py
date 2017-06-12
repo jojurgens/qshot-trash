@@ -99,7 +99,7 @@ def _strip_step_from_subject(self, subject, steps):
 		return subject
 
 def set_step(self, note, step):
-	self._log.debug('Set step: %s' % step)
+	self.log.debug('Set step: %s' % step)
 	import qshot.api.note as note_api
 	note_api.set_step(note, step)
 	self.signal_request_reload.emit(note['id'])

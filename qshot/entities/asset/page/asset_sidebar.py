@@ -51,7 +51,7 @@ class SideBar(sidebar.SideBar):
 
 		acc = self.accordions
 		box = self.boxes
-		ADD = self.accordion_widget.addItem
+		ADD = self.gui.accordion_widget.addItem
 
 ##		acc['asset_type']    = ADD('asset_type', 'Type',         box['asset_type'], False)#settings['collapse_state'][boxname])
 		acc['assetType2']    = ADD('assetType2', 'Type',         box['assetType2'], False)#settings['collapse_state'][boxname])
@@ -83,7 +83,7 @@ class SideBar(sidebar.SideBar):
 
 		self.f_with_thumbnails = QtGui.QCheckBox('With Thumbnails')
 		self.f_with_paths = QtGui.QCheckBox('With Path')
-		layout = self.accordion_widget.widget().layout()
+		layout = self.gui.accordion_widget.widget().layout()
 		for i, cb in enumerate([self.f_with_thumbnails, self.f_with_paths]):
 			layout.insertWidget(i+3, cb)
 			cb.clicked[bool].connect(lambda: self.sidebar_filters_changed.emit())

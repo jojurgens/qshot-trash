@@ -79,7 +79,6 @@ class SideBarGui(object): # this ain't no implementish
 			self.mainLayout.insertWidget(0, QtGui.QLabel('SideBar.mainLayout'))
 
 		self.mainLayout.setSpacing(0)
-		self.frame = DADDY
 		self.mainLayout.setContentsMargins(5,5,0,5) # l t r b
 		DADDY.setContentsMargins(0,0,0,0)
 
@@ -99,9 +98,6 @@ class SideBarGui(object): # this ain't no implementish
 		self.mainLayout.insertWidget(0, self.customSearch)
 
 		self.refreshClearButtons()
-		DADDY.applySidebarSettings()
-		DADDY._setupBoxSignals()
-		DADDY._afterBuild()
 
 
 	def clearGuiFilters(self): # overridden by task_sidebar
@@ -178,6 +174,10 @@ class SideBar(stateful.StatefulScrollArea):
 
 		self.gui = self._guiClass(self)
 		self.gui.build()
+
+		self.applySidebarSettings()
+		self._setupBoxSignals()
+		self._afterBuild()
 
 	def _afterBuild(self):
 		pass

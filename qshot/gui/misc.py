@@ -466,7 +466,7 @@ class _DebugMenuActions(object):
 		menu.addSeparator()
 
 		qth.makeAction(menu, 'Add Tooltips',
-		               lambda *x: menu.addWidgetToolTips(),
+		               lambda *x: self.addWidgetToolTips(),
 		               qicons.icons.info_12)
 
 ##		qth.makeAction(menu, 'Find Widget bny Address',

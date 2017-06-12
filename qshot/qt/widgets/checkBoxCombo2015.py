@@ -27,6 +27,7 @@ class fck(QtGui.QStyledItemDelegate):
 		option.state &= ~QtGui.QStyle.State_HasFocus # fuck you, qt
 		super(fck, self).paint(painter, option, index)
 
+
 class _ComboView(QtGui.QListView):
 	tabKeyPressed = QtCore.pyqtSignal(object)
 	enterKeyPressed = QtCore.pyqtSignal(object)
@@ -39,9 +40,8 @@ class _ComboView(QtGui.QListView):
 		super(_ComboView, self).__init__(parent)
 		self.setFocusPolicy(Qt.NoFocus)
 		self.setMouseTracking(True)
-		self.setStyleSheet("""QListView::item:hover {
-		                          background: rgb(57, 102, 157)
-		                         }""")
+		self.setStyleSheet('QListView::item:hover {'
+		                   'background: rgb(57, 102, 157)}')
 		self.setItemDelegate(fck(self))
 
 	def event(self, event):

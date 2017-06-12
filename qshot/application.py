@@ -6,10 +6,14 @@ import qshot as _qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.commands as qshot_commands
 from qshot import Path
+import qshot.loggers as loggers
+_LOGNAME = loggers.get_logname(__file__)
 
 class QshotApp(_qshot_core.Application):
 	__id__ = ('qScripts','qShot_%s%s' \
 	           % (_qshot.__version__, ('', '_maya')['maya' in sys.executable]))
+
+	_log = loggers.register_logger(_LOGNAME+'.APP')
 
 	name = 'Qshot'
 
@@ -66,8 +70,9 @@ class QshotApp(_qshot_core.Application):
 			splashcreen  = _qshot_core._show_splashscreen('qshot_loader.jpg')
 		self.setBusyCursor(2000)
 
-		import qshot.apps.published.published_window as pub
-		self.pubAPP = pub.PublishApp(self, self.window)
+		import qshot.apps.published.application as pub_app
+		self.pubAPP = pub_app.PublishApp(app=self,
+		                                 parent_widget=self.window)
 		self.pubAPP.show()
 
 		self.setArrowCursor()

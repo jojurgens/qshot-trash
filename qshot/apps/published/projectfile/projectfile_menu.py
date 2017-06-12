@@ -26,7 +26,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
                                **config)
 
 	def add_items(self):
-		conf = self.first.columnConfig
+		conf = self.first.kolumnConfig
 		data = self.first.sourcedata
 		entity_arg = {'entities': self.selectedEntities()}
 		emit = self.signal_command.emit

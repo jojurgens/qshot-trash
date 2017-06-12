@@ -659,7 +659,7 @@ class EntityPage_Gui(object):
 			#toolbar.signal_reload_grid.connect(lambda: \
 			#                                   self._parentPage.GRID.reload(caller='button', busyCursor=False))
 		else:
-			# temp reload hack - gota use reload command on EntityPage 2015-04-09
+			# temp reload hack - gotta use reload command on EntityPage 2015-04-09
 			if self.page_type == 'Cut':
 				toolbar.signal_reload_grid.connect(releoelel)
 				#toolbar.signal_reload_grid.connect(lambda: self.load())

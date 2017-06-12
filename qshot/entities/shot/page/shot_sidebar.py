@@ -49,15 +49,18 @@ class SideBarGui(sidebar.SideBarGui):
 		DADDY = self.DADDY
 		self.boxes = DADDY.boxes
 
+		# hack
+		self.config_page['stopMotion'] = self.config_page['project']['technique'] == 'Stop Motion'
+
 		from qshot.lib.dicts import odict
 		boxes = odict()
-		if self._stopMotion:
+		if self.config_page['stopMotion']:
 			boxes.quickfilters = ('quickfilters', 'Schedule')
 
 		boxes.seqlist = ('seqlist', 'Sequence')
 
 		# self.config_page['project']['technique'] == 'Stop Motion'
-		if self._stopMotion:
+		if self.config_page['stopMotion']:
 			boxes.sm_misc = ('sm_misc', 'Shot Data')
 			boxes.sm_shoot = ('sm_shoot', 'Shoot')
 			boxes.sm_vfx = ('sm_vfx', 'Vfx')
@@ -69,7 +72,7 @@ class SideBarGui(sidebar.SideBarGui):
 		elif self.config_page['projectname']=='knerten4':
 			scratch.knerten_boxes(DADDY, boxes) # easier merge to 3.0
 
-		if not self._stopMotion:
+		if not self.config_page['stopMotion']:
 			boxes.qube = ('qube', 'Qube (beta)')
 
 		boxes.tasks = ('tasks', 'Tasks')

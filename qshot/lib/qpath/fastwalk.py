@@ -69,26 +69,33 @@ FindFirst/FindNext (Windows) and opendir/readdir (*nix) already return file
 type via lpFindFileData->dwFileAttributes (Windows) and dirent::d_type
 (*nix).
 
-UPDATE note that, counterintuitively perhaps, on most modern configurations (e.g. Win7 and NTFS, and even some SMB implementations) GetFileAttributesEx is twice as slow as FindFirstFile of a single file (possibly even slower than iterating over a directory with FindNextFile.)
+UPDATE note that, counterintuitively perhaps, on most modern configurations
+(e.g. Win7 and NTFS, and even some SMB implementations) GetFileAttributesEx
+is twice as slow as FindFirstFile of a single file (possibly even slower than
+iterating over a directory with FindNextFile.)
 
 
 """
 
+#from qshot import Path
+#from qshot.lib.qpath.fastwalk import fastwalk
+#gitdirs = []
+#for rootdir, subdirs, files in fastwalk(Path(__file__).parent):
+#	if rootdir.endswith('.git'):
+#		gitdirs.append(rootdir)
+#print '\n'.join(gitdirs)
 
 
-"""
-DIRSIZE
-http://stackoverflow.com/questions/2485719/very-quickly-getting-total-size-of-folder
-
-import win32com.client as com
-
-folderPath = r"D:\Software\Downloads"
-fso = com.Dispatch("Scripting.FileSystemObject")
-folder = fso.GetFolder(folderPath)
-MB=1024*1024.0
-print  "%.2f MB"%(folder.Size/MB)
-
-"""
+# DIRSIZE
+# http://stackoverflow.com/questions/2485719/very-quickly-getting-total-size-of-folder
+#
+# import win32com.client as com
+#
+# folderPath = r"D:\Software\Downloads"
+# fso = com.Dispatch("Scripting.FileSystemObject")
+# folder = fso.GetFolder(folderPath)
+# MB=1024*1024.0
+# print  "%.2f MB"%(folder.Size/MB)
 
 import ctypes
 import os
