@@ -37,7 +37,7 @@ _LOGNAME = loggers.get_logname(__file__)
 MAYA = 'maya' in sys.executable
 
 class PublishApp(_qshot_core.Application):
-	__id__ = qshot.__id__[0], qshot.__id__[1]+'-QLoad_beta3'
+	__id__ = qshot.__id__[0], qshot.__id__[1]+'-QLoad_beta32'
 	__version__ = __version__
 	_log = loggers.register_logger(_LOGNAME+'.APP')
 
@@ -49,6 +49,9 @@ class PublishApp(_qshot_core.Application):
 
 	def __init__(self, *args, **kwargs):
 		super(PublishApp, self).__init__(*args, **kwargs)
+		if not self.project:
+			from qshot.config import default_projects
+			self.project = default_projects['default']
 		self.THINGS.update({'screenGrabDialog': []})
 
 	def build_gui(self):
