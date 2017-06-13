@@ -69,12 +69,15 @@ class DataLoader(object):
 	def get_sequences(self, projectname):
 		m = self.m
 		return m.Sequence.find(
-		    m.Sequence.projectname==projectname)
+		    m.Sequence.projectname==projectname,
+		    m.Sequence.code.notlike('x%'))
 
 	def get_shots(self, projectname, seqname):
-		m = self.m
-		return m.Shot.find(m.Shot.projectname==projectname,
-		                   m.Shot.seqname==seqname)
+		m, sqh = self.m, self.sqh
+		shots = m.Shot.query().filter(m.Shot.projectname==projectname,
+		                              m.Shot.status!='omt',
+		                              m.Shot.seqname==seqname)
+		return shots.all()
 
 	def get_versions(self, projectname, shotname, as_list=False):
 		"""Fetch all versions for given shot from database. Return dict with lists
@@ -102,6 +105,34 @@ class DataLoader(object):
 			version_dict.setdefault(v.layer, [])
 			version_dict[v.layer].append(v)
 		return version_dict
+
+	def get_versions2(self, projectname, shotname, steps, as_list=False):
+		m, sqh = self.m, self.sqh
+		debug('')
+		shot = m.Shot.find_one(m.Shot.projectname==projectname,
+		                       m.Shot.code==shotname)
+		query = m.Version.query()\
+			                .filter(m.Version.step.in_(steps),
+			                        m.or_(~m.Version.status.in_(['purge','purged','omt']),
+			                               m.Version.status==None),
+			                        m.Version.shot_id==shot.id)\
+			                .order_by(m.Version.newest)
+		print '\n'+'='*80
+		sqh.print_query(query)
+		versions = query.all()
+		versions = sorted(versions, key=lambda v: v.newest)
+		print 'SQL RESULT: %s\n%s\n' % (versions, '='*80)
+
+		if as_list:
+			return versions
+
+		version_dict = {}
+		for v in versions:
+			version_dict.setdefault(v.step, {})
+			version_dict[v.step].setdefault(v.layer, [])
+			version_dict[v.step][v.layer].append(v)
+		return version_dict
+
 
 
 
@@ -204,6 +235,7 @@ class Qread(object):
 	def apply(self, quiet=False): # do the magic
 		debug('APPLY')
 		print '3922: apply()'
+		#all_steps = any([x[0].startswith('STEP') for x in get_readnodes(
 		all_versions = self.loader.get_versions(self.projectname, self.shotname)
 		self.set_all_reader_paths(all_versions, quiet=quiet)
 		self.set_root_framerange()
@@ -235,6 +267,37 @@ class Qread(object):
 		                          warnings=self.warnings,
 		                          errors=self.errors)
 		custom_readnodes = {}
+
+		if self.projectname=='knerten4':
+			# Knerten hack - will be implemented on all
+			# Get all versions, so that we can load anim and cache
+			all_versions = self.loader.get_versions2(self.projectname, self.shotname,
+			                                         ['anim','cache_anim', 'render', 'shoot'])
+			# mod readnodes
+			readnodes2 = {}
+			for key, nodes in readnodes.items():
+				if key[0].startswith('STEP'):
+					step = key[0].split(':')[1].split('/')[0]
+					layer = key[0].split('/')[1]
+				else:
+					step = 'render'
+					layer = key[0]
+				readnodes2.setdefault(step, {})
+				readnodes2[step].setdefault(layer, {})
+				readnodes2[step][layer][key[1]] = nodes
+
+			for step, nodes in readnodes2.items():
+				if step=='cache_anim':
+					self.set_reader_paths(nodes['main']['beauty'][0], all_versions['cache_anim']['main'], 'beauty')
+				elif step=='anim':
+					self.set_reader_paths(nodes['main']['beauty'][0], all_versions['anim']['main'], 'beauty')
+				elif step=='shoot':
+					self.set_reader_paths(nodes['master']['beauty'][0], all_versions['shoot']['master'], 'master')
+
+
+			import qshot.projects.knerten4.overrides_nuke as overrides
+			reload(overrides)
+			overrides.onScriptLoad(quiet=True)
 
 		# versions are lists, keyed by layer
 		# Just use the last one in each list - todo: use Master attr
@@ -323,7 +386,7 @@ class Qread(object):
 				backdropNode[0]['tile_color'].setValue(2107865087)
 			return readNode
 
-##		version = versions[-1]
+##		version = versions[-1]a
 ##		layer_shortname = layername.replace('custom_','').replace('fx_','').replace('fix_','')
 ##		paste = DEEPREAD % {'layer': layername,
 ##	                        'xpos': -235.0 -100,
@@ -553,12 +616,21 @@ def get_readnodes(as_list=False, by_layer=False, warnings=None, errors=None): # 
 			warnings.append(('Node %s has no layer/pass knobs, and so will '
 			                 'not work with Qread') % n.name())
 		else:
-			key = (n['q_layer'].value().lower(), n['q_renderpass'].value().lower())
-			if by_layer:
-				key = n['q_layer'].value().lower()
+			if 'q_step' in [x.name() for x in n.allKnobs()]:
+				step_layer = 'STEP:%s/%s' % (n['q_step'].value().lower(),
+				                           n['q_layer'].value().lower())
+				key = (step_layer, n['q_renderpass'].value().lower())
+				if by_layer:
+					raise NotImplemented('step/layer')
+			else:
+				key = (n['q_layer'].value().lower(), n['q_renderpass'].value().lower())
+				if by_layer:
+					key = n['q_layer'].value().lower()
+
 			nodes.setdefault(key, [])
 			nodes[key].append(n)
 			nodelist.append(n)
+
 	#nodes = dict([(n['q_renderpass'].value().lower(), n) for n in nodes])
 	print '8975: get_readnodes() - readNodes:',nodes.keys()
 	if as_list:

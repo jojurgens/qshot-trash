@@ -3,7 +3,7 @@ from _debug import wing
 from qshot import Path
 
 
-def onScriptLoad():
+def onScriptLoad(quiet=False):
 	print 'NUKE KNERTEN OVERRIDE'
 	readNodes = [x for x in nuke.allNodes() if x.Class()=='Read']
 	replaced = []
@@ -20,7 +20,7 @@ def onScriptLoad():
 				missing.append('%s: %s' % (rn.name(), (path.parent+'_denoise') / path.name ))
 
 	message = ''
-	if replaced:
+	if not quiet and replaced:
 		message = 'Replaced with denoised footage:\n%s' % '\n\n'.join(replaced)
 	if missing:
 		message = 'Missing denoised footage:\n%s' % '\n\n'.join(missing)

@@ -41,6 +41,8 @@ def onScriptLoad():
 	log(1, 'Executing onScriptLoad() - %s' % __file__.replace('/','\\'))
 	LOG.info('Executing onScriptLoad() - %s' % __file__)
 	filepath = nuke.root().knob('name').value()
+	if filepath=='N:/knerten4/footage/templates/knerten4_comp_template.nk':
+		return
 	log(2, 'Opened Nuke file: '+filepath)
 
 	env = dict((k,v) for k,v in os.environ.items()

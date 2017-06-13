@@ -53,7 +53,7 @@ def wing():
 	if DEV:
 		try:
 			import wing
-			wing.Ensure()
+			wing.wing()
 		except Exception as err:
 			print err
 
@@ -109,7 +109,9 @@ class QreadGui(QtGui.QMainWindow):
 ##	window_height = ((540, 510)[IS_NUKE], (590, 550)[IS_NUKE])['current' not in __file__]
 ##	if 'nuke9' in sys.executable.lower():
 ##		window_height = 590
-	window_height = 520
+	window_height = 500
+	if DEV:
+		window_height = 540
 
 
 	__debug    = qshot.loggers.register_logger('LoadShotGui').debug
@@ -191,10 +193,8 @@ class QreadGui(QtGui.QMainWindow):
 		self.projectComboBox = QtGui.QComboBox(self.centralwidget)
 		self.formLayout.setWidget(pos, QtGui.QFormLayout.FieldRole, self.projectComboBox)
 		self.projectComboBox.addItem('elias')
-		self.projectComboBox.addItem('kongsberg_ics')
-		self.projectComboBox.addItem('knutsen')
-		self.projectComboBox.addItem('odd')
-		self.projectComboBox.setCurrentIndex(0)
+		self.projectComboBox.addItem('knerten4')
+		self.projectComboBox.setCurrentIndex(1)
 
 
 		pos += 1
@@ -251,11 +251,13 @@ class QreadGui(QtGui.QMainWindow):
 		     'Submit slap of all shots to Qube. Uses latest shot comp file if any exists; otherwise, uses seq or project template.'),
 		]
 
-		if 'current' not in __file__:
-			self.buttonConfig.extend((
+		if DEV:
+			self.buttonConfig.extend([
 			    ('','','','',''),
-			    ('refresh', 'Reload', lambda: refresh(self),
-			     qicons.actions.refresh, 'Reload window')))
+			    ('refresh', 'Reload', lambda: refresh(self), qicons.actions.refresh, 'Reload window'),
+			    ('wing', 'Wing', lambda: wing(),
+			     qicons.Icon(r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png"),
+			     'Wing Debug')])
 
 		for objectName, label, callback, icon, tip in self.buttonConfig:
 			if objectName == '':
@@ -604,7 +606,7 @@ class QreadGui(QtGui.QMainWindow):
 		reload(qread)
 		self.READ = qread.Qread(projectname, seqname, shotname)
 		self.READ.reset()
-		if 'qshot-dev' in __file__:
+		if DEV:
 			self.READ.apply(quiet=True)
 			if self.READ.errors:
 				print 'FAIL', seqname, shotname
