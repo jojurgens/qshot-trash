@@ -93,8 +93,10 @@ def makeCommandButton(parent, text, callback, icon=None, toolTip='', flat=True):
 
 def showCarlosWindow(parent):
 	import qshot.projects.solan3.carlos_thumbnails as carlos
-	parent._carlosWindow = carlos.CarlosDialog(parent, None)
-	parent._carlosWindow.show()
+	shots = parent.APP.page().ENTITY_LIST2
+	shots = [x['id'] for x in shots]
+	parent._carlosWindow = carlos._showInQshot(parent, shots)
+	#parent._carlosWindow.show()
 
 def extractXsheetDialogue():
 	import os

@@ -262,6 +262,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		if SM:
 			import qshot.gui.pages.details_widgets as det
 			contextmenus = {
+	            'sm_custom_light': det.AssetContextMenu ,
 	            'sm_mattepaint':   det.AssetContextMenu ,
 	            'sm_passes':       det.AssetContextMenu ,
 	            'time_of_day':     det.AssetContextMenu ,
@@ -388,12 +389,13 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		S12H = projectname in ('solan','solan2','hakkebakke')
 		for code in (
 		    'sm_puppet_count',
+		    'sm_shoot_comment',
 		    'sm_anim',
 		    'sm_set',
-		    #'sm_prop_anim',
 		    'sm_rig',
 		    'sm_camera',
 		    'sm_moco',
+		    'sm_custom_light',
 		    'sm_passes',
 		    'sm_mattepaint',
 		    'sm_vfx',
@@ -407,7 +409,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    'vfx_roto',
 		    'vfx_prep',
 		    'vfx_deflicker',
-		    'vfx_5k',
 		    'vfx_comp'):
 			name = code.replace('sm_', '').replace('vfx_', '').replace('_', ' ').capitalize()
 			name = {

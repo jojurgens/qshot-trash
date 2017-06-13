@@ -796,7 +796,7 @@ def show_splashscreen(filename='qshot_2.6.8.jpg'):
 			r = self.rect()
 			x,y,w,h = r.x(), r.y(), self.width(), self.height()
 			painter.drawText(x + w - 80, y + h -17,  75, 15,
-			                 Qt.AlignRight | Qt.AlignBottom, version)
+			                 Qt.AlignRight | Qt.AlignBottom, detailed_version)
 			y += 17
 
 			import database_config

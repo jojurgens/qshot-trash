@@ -22,7 +22,17 @@ Some random debug printing
 
 2.6.8
 =============
-* Updates a-j:
+* Updates 2.6.8 a-p:
+  - GUI header Qvisten/Kutoppen logo
+  - Solan Vfx_3d task
+  - Carlos thumbnaol bugfixes & cleaning; removed shotgroup
+  - api.resolve_entities_by_id() - quick hack
+  - Adding Solan sm_custom_light - also to Carlos' window
+  - Changed step/status defaults; Redo task status on Elias; On Hold status
+  - Contetmenu avoid death when projectpaths fail
+  - Fixed comp commands in contextmenu on SM01
+  - 2.6.8 - Fixed App.report_exception()
+  - 2.6.8 knerten denoise
   - Elias drag drop readNodes to Nuke - Solan/Knerten fixes
   - Added Reel column to Elias
   - removed cloud statuses from render task
