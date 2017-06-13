@@ -70,7 +70,7 @@ class Huds(object):
 
 		text = '\n\t\t\t'.join(properties)
 
-		text = """
+		text = u"""
 		{name}
 		{{
 		    {text}
@@ -102,7 +102,14 @@ class Huds(object):
 			    'project_id':  entity['project_id'],
 			    'entity_type': entity['entity_type'],
 			    'entity_id':   entity['id'],
-			    'entity_code': entity['code']})
+			    'entity_code': entity['code'],
+			    'anim_comments': ''})
+
+			if cut['_entity'].get('sm_anim'):
+				import qshot.lib.helpers as h
+				comment = h.strip_silly(cut['_entity']['sm_anim'])
+				#if comment not in ('2','1 2','1 1 1 ','1 !!!', '1 !!', '|'):
+				self.metadata['anim_comments'] = comment.strip().replace('"',"'").replace('\\',"/")
 		if version:
 			self.metadata.update({
 			    'version_id': version['id'],
