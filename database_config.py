@@ -46,7 +46,7 @@ else:
 		mysql_test_database = True
 
 	# Qman, when acessed over the web (outside Qvisten's network)
-	elif os.getenv('USERDOMAIN', '').lower() not in ('qvisten', 'animando'):
+	elif os.getenv('USERDOMAIN', '').lower() not in ('qvisten', 'animando', 'adnoctum'):
 		mysql_hostname = '80.241.87.189'
 		mysql_user = 'Qvisten'
 		with open(r'C:\qvisten_pipeline\qshot\work\bench'r'mark_gui.py', 'r') as f:

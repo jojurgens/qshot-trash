@@ -572,6 +572,7 @@ QMenu::indicator {
 	def _update_projectbutton(self, project):
 		self.projectMenu.setProject(project, blockSignals=True)
 
+		self.logoButton.setIconSize(QtCore.QSize(60, 60))
 		if 'pelle' in project['code'].lower():
 			self.logoButton.setIcon(qicons.qvisten.pelle.getQIcon())
 		elif 'elias' in project['code'].lower():
@@ -596,8 +597,14 @@ QMenu::indicator {
 			self.logoButton.setIcon(qicons.qvisten.stratos.getQIcon())
 		elif 'kongsberg' in project['code']:
 			self.logoButton.setIcon(qicons.qvisten.kongsberg.getQIcon())
+		elif 'kutoppen' in project['code']:
+			self.logoButton.setIcon(qicons.qvisten.kutoppen.getQIcon())
+			self.logoButton.setIconSize(QtCore.QSize(60, 50))
 		else:
-			self.logoButton.setIcon(qicons.qvisten.cow_big.getQIcon())
+			self.logoButton.setIcon(qicons.qvisten.qvisten_logo_black.getQIcon())
+			#self.logoButton.setMinimumWidth(100)
+			self.logoButton.setIconSize(QtCore.QSize(60, 60))
+
 
 ##	def mousePressEvent(self, event): # doesnt work with Qlaunch hiding
 ##		super(QshotWindow, self).mousePressEvent(event)

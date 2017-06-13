@@ -677,7 +677,7 @@ class Application(object):
 
 	def report_exception(self, exc_info=None, extra_data=None,
 		                 request=None, payload_data=None, level=None,
-	                     print_=False, ignore_if_attached=True):
+	                     print_=False, ignore_if_attached=False):
 		"""Helper method for calling ``Engine.errorlogger.report_rollbar_exception``"""
 		args = locals().copy()
 		del(args['self'])

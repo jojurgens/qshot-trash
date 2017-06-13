@@ -928,6 +928,27 @@ class Ui_Form(object):
 		self.verticalLayout_8 = QtGui.QVBoxLayout()
 		self.verticalLayout_8.setObjectName(_fromUtf8("verticalLayout_8"))
 
+		self.focalLengthLabel_5 = QtGui.QLabel(self.box_camera)
+		font = QtGui.QFont()
+		font.setPointSize(9)
+		font.setBold(True)
+		font.setWeight(75)
+		self.focalLengthLabel_5.setFont(font)
+		self.focalLengthLabel_5.setStyleSheet(_fromUtf8("font-size:9pt; font-weight:bold"))
+		self.focalLengthLabel_5.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft|QtCore.Qt.AlignVCenter)
+		self.focalLengthLabel_5.setObjectName(_fromUtf8("focalLengthLabel_5"))
+
+		self.verticalLayout_8.addWidget(self.focalLengthLabel_5)
+		self.f_sm_custom_light = ComboBox(self.box_camera)
+		font = QtGui.QFont()
+		font.setPointSize(9)
+		self.f_sm_custom_light.setFont(font)
+		self.f_sm_custom_light.setFocusPolicy(QtCore.Qt.ClickFocus)
+		self.f_sm_custom_light.setStyleSheet(_fromUtf8("background-color: rgb(57, 57, 57);font-size:9pt;"))
+		self.f_sm_custom_light.setEditable(True)
+		self.f_sm_custom_light.setObjectName(_fromUtf8("f_sm_custom_light"))
+
+		self.verticalLayout_8.addWidget(self.f_sm_custom_light)
 		self.label_15 = QtGui.QLabel(self.box_camera)
 		font = QtGui.QFont()
 		font.setPointSize(9)
@@ -1255,7 +1276,7 @@ class Ui_Form(object):
 
 		self.thumbnailContainer = QtGui.QFrame(self.filmStripAndWebView_scrollAreaWidgetContents)
 		self.thumbnailContainer.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.thumbnailContainer.setStyleSheet(_fromUtf8("background-color: rgb(60, 60, 60);"))
+		self.thumbnailContainer.setStyleSheet(_fromUtf8("background-color: rgb(66, 66, 66);"))
 		self.thumbnailContainer.setFrameShape(QtGui.QFrame.NoFrame)
 		self.thumbnailContainer.setFrameShadow(QtGui.QFrame.Raised)
 		self.thumbnailContainer.setObjectName(_fromUtf8("thumbnailContainer"))
@@ -1274,7 +1295,7 @@ class Ui_Form(object):
 		self.verticalLayout_22.addWidget(self.thumbSucker23)
 		self.verticalLayout_21.addWidget(self.thumbnailContainer)
 		self.webView = WebView(self.filmStripAndWebView_scrollAreaWidgetContents)
-		self.webView.setStyleSheet(_fromUtf8("background-color: rgb(60, 60, 60);"))
+		self.webView.setStyleSheet(_fromUtf8("background-color: rgb(66, 66, 66);"))
 		self.webView.setObjectName(_fromUtf8("webView"))
 
 		self.verticalLayout_21.addWidget(self.webView)
@@ -1475,6 +1496,7 @@ class Ui_Form(object):
 
 		self.retranslateUi(Form)
 		self.f_location.setCurrentIndex(0)
+		self.f_sm_custom_light.setCurrentIndex(-1)
 		self.f_time_of_day.setCurrentIndex(0)
 		QtCore.QMetaObject.connectSlotsByName(Form)
 		Form.setTabOrder(self.f_title, self.f_sm_notes)
@@ -1556,6 +1578,9 @@ class Ui_Form(object):
 		self.button_showShotGroup.setText(_translate("Form", "+", None))
 		self.button_loadShotGroup.setToolTip(_translate("Form", "Load all shots belonging to same Shot Group as current", None))
 		self.button_loadShotGroup.setStatusTip(_translate("Form", "Load all shots belonging to same Shot Group as current", None))
+		self.focalLengthLabel_5.setText(_translate("Form", "Custom Light", None))
+		self.f_sm_custom_light.setStatusTip(_translate("Form", "Alt+D - Time of day", None))
+		self.f_sm_custom_light.setWhatsThis(_translate("Form", "Alt+D", None))
 		self.label_15.setText(_translate("Form", "Camera/Light", None))
 		self.f_sm_camera.setStatusTip(_translate("Form", "Alt+C - Notes for the camera crew", None))
 		self.f_sm_camera.setHtml(_translate("Form", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"

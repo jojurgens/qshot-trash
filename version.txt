@@ -1,5 +1,5 @@
-3.0-beta27
-3.0-beta27
+3.0-beta28x
+3.0-beta28x
 doc:3.0-beta17x
 released:2016-11-07
 
@@ -15,8 +15,60 @@ A lot of cleaning and task sidebar improvements and
 3.0-beta26
 * Published to all. Nuke template
 
+2.6.9
+=============
+Shot Sidebar refactor (3.0 compat):
+  sidebar_filters_compat._Box_FilterRows__getClearableComboFilters
+  Removed api.query_condition
+  sidebar_filters_compat.Box_SmShotData__getCondition
+Moved some classes to gui.columns (3.0 compat):
+ AssetPathMenu, AssetPathCell, SecondsCell, EditSummaryCell, AssetCheckBoxDelegate,
+ TimeCodeColumn, TimeCodeDelegate, TimeCodeCell
+reader_compat.load_takes()
+Disable header _setMemoryInfo()
+Some random color cleaning
+Some random debug printing
+
 2.6.8
 =============
+* Updates 2.6.8 a-p:
+  - GUI header Qvisten/Kutoppen logo
+  - Solan Vfx_3d task
+  - Carlos thumbnaol bugfixes & cleaning; removed shotgroup
+  - api.resolve_entities_by_id() - quick hack
+  - Adding Solan sm_custom_light - also to Carlos' window
+  - Changed step/status defaults; Redo task status on Elias; On Hold status
+  - Contetmenu avoid death when projectpaths fail
+  - Fixed comp commands in contextmenu on SM01
+  - 2.6.8 - Fixed App.report_exception()
+  - 2.6.8 knerten denoise
+  - Elias drag drop readNodes to Nuke - Solan/Knerten fixes
+  - Added Reel column to Elias
+  - removed cloud statuses from render task
+  - Added Qube cloud statuses to Render task
+  - Scan folder> Stupid hack on extract_render_passes()
+  - Render page load - exclude deleted jobns
+  - Make shot task default layout, block, anim, cache_anim, light, render, comp
+  - Render page: Open folder, play in Rv commands
+  - Shots folders menu - open ass
+  - Version menu - Open Ass Folder command
+  - Added last 2 weeks to TaskStatus (damnit)
+  - Eva domain bugfix
+  - Version sidebar - collapse bg layers
+  - Added render priority column (fuckit, use tags for render priority)
+  - RenderTask Waiting status
+  - Purge frames/water, denoise Nuke 9 v9
+  - Goddamn xsheets
+  - Use Nuke9.0v9 for denoise
+  - Fixed purge frames (oops)
+  - Solan Nuke - update to new nuke3 folder, add Nuke 11
+  - Stupid cocksuker Nuke submit problems
+  - Synced qube Nuke submit w 3.0 stable
+  - Qube denoise reservations
+  - Doing Knerten denoise
+  - Bugfix Qube filterBox enabling
+
+
 * Mega Giga Qube improvements
 * Added qshot.fuckface() function for debugging
 * Improved group summaries for Qube renders

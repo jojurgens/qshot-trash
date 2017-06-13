@@ -321,7 +321,8 @@ class Cell(DictMixin):
 			return self.__dict__['tooltip']
 		if self._columnConfig.showTooltip:
 			# gotta improve this - pass tooltip as part of data, and wordwrap and stuff
-			if len(self.value_display) > 80 \
+			if self.value_display \
+			   and len(self.value_display) > 80 \
 			   and self._columnConfig.get('wrapTooltip') is not False:
 				return h.wordwrap(self.value_display, 70)
 			return self.value_display

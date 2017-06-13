@@ -39,9 +39,17 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		##                      ('Retry Failed Frames', 'QubeMenuJobRetryFailedFrames'),
 		##                      ('Browse Output Dir', 'QubeMenuJobBrowser')]:
 		##	self.makeAction(label, lambda x, pl=plugin: self.executePlugin(pl))
+		self.makeAction('Play',
+		            lambda *x: self.signal_command.emit('qube_play', {}),
+		            icon = qicons.film.play_smallArrow_darktheme)
+
+		self.makeAction('Open Output Folder',
+		            lambda *x: self.signal_command.emit('qube_opendir', {}),
+		            icon = qicons.folder_open)
+		self.addSeparator()
 
 		self.makeAction('Refresh', lambda *x: self.qubeCommand('refresh'))
-		self.makeAction('Show Info', lambda *x: self.qubeCommand('show_info'))
+		self.makeAction('Show Info', lambda *x: self.signal_command.emit('qube_show_info', {}))
 		self.addSeparator()
 		self.makeAction('Block (+ Purge)', lambda *x: self.qubeCommand('block_purge'))
 		self.makeAction('Block (+ Finish)', lambda *x: self.qubeCommand('block_finish'))
@@ -67,18 +75,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def qubeCommand(self, what):
 		import qshot.programs.qube.commands as qcmd
 		ids = [x['id'] for x in self.selectedEntities()]
-
-		if what=='show_info':
-			# Show dialog w host/agenda info
-			import qshot.programs.qube.arnold_info as arn
-			info = arn.main(ids[0], print_=False)
-			text = '%s\n%s' % (info[0][1]['host_table'], info[0][1]['agendas_table'])
-			import qshot.gui.misc as gmsc
-			dlg = gmsc.showTextDialog(self, text, 400, 800)
-			dlg.exec_()
-			return
-
 		result = qcmd._gui_command(what, ids, self)
+
 		if what=='block_finish' and result.get('success'):
 			QtGui.QMessageBox.information(self, 'Qube',
 						                  result['message'],

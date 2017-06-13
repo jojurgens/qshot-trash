@@ -243,6 +243,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			columns_by_name  = self.columns_by_name
 			import qshot.gui.pages.details_widgets as det
 			contextmenus = {
+	            'sm_custom_light': det.AssetContextMenu ,
 			    'sm_mattepaint':   det.AssetContextMenu,
 	            'sm_passes':       det.AssetContextMenu,
 			    'time_of_day':     det.AssetContextMenu,
@@ -377,6 +378,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		             'sm_rig',
 		             'sm_camera',
 		             'sm_moco',
+		             'sm_custom_light',
 		             'sm_passes',
 		             'sm_mattepaint',
 		             'sm_vfx',
@@ -390,7 +392,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		             'vfx_roto',
 		             'vfx_prep',
 		             'vfx_deflicker',
-		             'vfx_5k',
 		             'vfx_comp'):
 			name = code.replace('sm_', '').replace('vfx_', '').replace('_', ' ').capitalize()
 			name = {
