@@ -99,6 +99,7 @@ _t = _TASK_STATUS_SOLAN3 = _(default   = _STATUS_DEFAULT_SOLAN3[:],
                                            'merge_shots','split_shots',
                                            'rev','apr','rej'],
                              shoot     = ['wtg','rdy','ip','fin','omt','smhld','hld'],
+                             vfx_3d    = _STATUS_DEFAULT_SOLAN3[:],
                              comp      = _STATUS_DEFAULT_SOLAN3[:],
                              cleanup   = _STATUS_DEFAULT_SOLAN3[:],
                              vfx       = _STATUS_DEFAULT_SOLAN3[:])
@@ -241,7 +242,7 @@ CONFIG = _(
             steps = _(
                 Asset = ('design', ),
                 Sequence = ('xsheet', 'shoot', 'cleanup', 'vfx', 'comp'),
-                Shot = ('animatic', 'xsheet', 'shoot', 'editorial', 'denoise', 'cleanup', 'vfx', 'comp', 'textless'),)),
+                Shot = ('animatic', 'xsheet', 'shoot', 'editorial', 'denoise', 'cleanup', 'vfx','vfx_3d', 'comp', 'textless'),)),
 
 
         hakkebakke = _(
@@ -513,6 +514,7 @@ def get_step_icon(step):
 	    'stbrd_2':       qicons2.qshot.storyboard,
 	    'stbrd_3':       qicons2.qshot.storyboard,
 	    'stbrd_3':       qicons2.qshot.storyboard,
+	    'vfx_3d':        qicons2.shotgun.Asset
 
 	}
 	for x in ('block2d','anim2d','clean2d','color2d'):
