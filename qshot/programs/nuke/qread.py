@@ -269,37 +269,37 @@ class Qread(object):
 		custom_readnodes = {}
 
 		if self.projectname=='knerten4':
-			# Knerten hack - will be implemented on all
-			# Get all versions, so that we can load anim and cache
-			all_versions = self.loader.get_versions2(self.projectname, self.shotname,
-			                                         ['anim','cache_anim', 'render', 'shoot'])
-			# mod readnodes
-			readnodes2 = {}
-			for key, nodes in readnodes.items():
-				if key[0].startswith('STEP'):
-					step = key[0].split(':')[1].split('/')[0]
-					layer = key[0].split('/')[1]
-				else:
-					step = 'render'
-					layer = key[0]
-				readnodes2.setdefault(step, {})
-				readnodes2[step].setdefault(layer, {})
-				readnodes2[step][layer][key[1]] = nodes
+			def knerten_special_hack():
+				# Knerten hack - will be implemented on all
+				# Get all versions, so that we can load anim and cache
+				all_versions = self.loader.get_versions2(self.projectname, self.shotname,
+					                                     ['anim','cache_anim', 'render', 'shoot'])
+				# mod readnodes
+				readnodes2 = {}
+				for key, nodes in readnodes.items():
+					if key[0].startswith('STEP'):
+						step = key[0].split(':')[1].split('/')[0]
+						layer = key[0].split('/')[1]
+					else:
+						step = 'render'
+						layer = key[0]
+					readnodes2.setdefault(step, {})
+					readnodes2[step].setdefault(layer, {})
+					readnodes2[step][layer][key[1]] = nodes
 
-			for step, nodes in readnodes2.items():
-				if step=='cache_anim':
-					self.set_reader_paths(nodes['main']['beauty'][0], all_versions['cache_anim']['main'], 'beauty')
-				elif step=='anim':
-					self.set_reader_paths(nodes['main']['beauty'][0], all_versions['anim']['main'], 'beauty')
-				elif step=='shoot':
-					self.set_reader_paths(nodes['master']['beauty'][0], all_versions['shoot']['master'], 'master')
+				for step, nodes in readnodes2.items():
+					if step=='cache_anim':
+						self.set_reader_paths(nodes['main']['beauty'][0], all_versions['cache_anim']['main'], 'beauty')
+					elif step=='anim':
+						self.set_reader_paths(nodes['main']['beauty'][0], all_versions['anim']['main'], 'beauty')
+					elif step=='shoot':
+						self.set_reader_paths(nodes['master']['beauty'][0], all_versions['shoot']['master'], 'master')
 
 
-			import qshot.projects.knerten4.overrides_nuke as overrides
-			reload(overrides)
-			overrides.onScriptLoad(quiet=True)
-
-		# versions are lists, keyed by layer
+				import qshot.projects.knerten4.overrides_nuke as overrides
+				reload(overrides)
+				overrides.onScriptLoad(quiet=True)
+			knerten_special_hack()		# versions are lists, keyed by layer
 		# Just use the last one in each list - todo: use Master attr
 		#layerVersions = []
 
