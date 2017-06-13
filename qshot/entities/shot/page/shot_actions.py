@@ -672,7 +672,6 @@ def clearShotData(widget, controller, what):
 
 	if what in ('clear_vfxdata', 'clear_all_shotdata'):
 		for k in ['vfx_5k',
-		          'vfx_3d',
 		          'vfx_backdrop',
 		          'vfx_cg',
 		          'vfx_chromakey',

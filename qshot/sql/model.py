@@ -639,7 +639,6 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	vfx_comp           = sq.Column(sq.Boolean, default=False)
 	vfx_deflicker      = sq.Column(sq.Boolean, default=False)
 	vfx_5k             = sq.Column(sq.Boolean, default=False)
-	vfx_3d             = sq.Column(sq.Boolean, default=False)
 
 ##	vfx_fire_smoke     = sq.Column(sq.Boolean, default=False)
 ##	vfx_ui             = sq.Column(sq.Boolean, default=False)

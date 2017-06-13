@@ -354,7 +354,6 @@ def copy_shotdata(source_shot, target_shot,
 	           'time_of_day',]
 	if vfx:
 		columns = ['vfx_5k',
-		           'vfx_3d',
 		           'sm_mattepaint',
 		           'vfx_backdrop',
 		           'vfx_cg',

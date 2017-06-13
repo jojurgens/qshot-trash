@@ -313,7 +313,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    'vfx_prep',
 		    'vfx_deflicker',
 		    'vfx_5k',
-		    'vfx_3d',
 		    'vfx_comp'):
 			name = code.replace('sm_', '').replace('vfx_', '').replace('_', ' ').capitalize()
 			name = {
@@ -404,7 +403,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    'vfx_roto',
 		    'vfx_prep',
 		    'vfx_deflicker',
-		    'vfx_3d',
 		    'vfx_comp'):
 			name = code.replace('sm_', '').replace('vfx_', '').replace('_', ' ').capitalize()
 			name = {
