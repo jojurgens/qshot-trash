@@ -28,6 +28,7 @@ extra_header_shit = 'qshot-' in __file__ #or qshot.USERNAME in ('jo','joju')
 SHOW_WMI_MEMORY = False # wmi hangs qshot
 _OPTIONS = {
     'button_duplicate':  extra_header_shit,
+    'button_tooltip':  extra_header_shit,
     'button_reload':     extra_header_shit,
     'button_restart':    extra_header_shit,
     'button_save':       extra_header_shit,
@@ -313,6 +314,12 @@ QMenu::indicator {
 
 		if _OPTIONS['button_reload']:
 			reloadButtn = self.APP.build_reload_button()
+			lay.addWidget(reloadButtn)
+
+		if _OPTIONS['button_tooltip']:
+			tooltipButton = button(qicons.icons.info_12.QIcon,
+			                       'Add widget tooltips',
+			                       lambda: qth.addWidgetToolTips(self.APP.window))
 			lay.addWidget(reloadButtn)
 
 		if _OPTIONS['button_wing']:
