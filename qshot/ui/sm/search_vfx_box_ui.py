@@ -11,7 +11,7 @@ class Ui_Form(object):
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
 
-		Form.resize(212, 218)
+		Form.resize(212, 266)
 		self.verticalLayout = QtGui.QVBoxLayout(Form)
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
@@ -65,6 +65,10 @@ class Ui_Form(object):
 		self.f_vfx_backdrop.setObjectName(_fromUtf8("f_vfx_backdrop"))
 
 		self.verticalLayout_13.addWidget(self.f_vfx_backdrop)
+		self.f_vfx_3d = QtGui.QCheckBox(Form)
+		self.f_vfx_3d.setObjectName(_fromUtf8("f_vfx_3d"))
+
+		self.verticalLayout_13.addWidget(self.f_vfx_3d)
 		spacerItem = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_13.addItem(spacerItem)
 		self.horizontalLayout_10.addLayout(self.verticalLayout_13)
@@ -147,6 +151,7 @@ class Ui_Form(object):
 		self.f_vfx_cg.setText(_translate("Form", "CG", None))
 		self.f_vfx_deflicker.setText(_translate("Form", "Deflicker", None))
 		self.f_vfx_backdrop.setText(_translate("Form", "Backdrop", None))
+		self.f_vfx_3d.setText(_translate("Form", "3d", None))
 		self.f_vfx_roto.setText(_translate("Form", "Roto", None))
 		self.f_vfx_tracking.setText(_translate("Form", "Tracking", None))
 		self.f_vfx_prep.setText(_translate("Form", "Prep", None))

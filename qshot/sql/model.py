@@ -625,6 +625,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	sm_vfx             = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Vfx notes'})
 	sm_mattepaint      = sq.Column(sq.Unicode(256),  default=u'')
 	sm_custom_light    = sq.Column(sq.Unicode(128),  default=u'')
+	sm_shoot_comment   = sq.Column(sq.Unicode(1600), default=u'')
 
 	vfx_chromakey      = sq.Column(sq.Boolean, default=False)
 	vfx_mattepainting  = sq.Column(sq.Boolean, default=False)
@@ -638,6 +639,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	vfx_comp           = sq.Column(sq.Boolean, default=False)
 	vfx_deflicker      = sq.Column(sq.Boolean, default=False)
 	vfx_5k             = sq.Column(sq.Boolean, default=False)
+	vfx_3d             = sq.Column(sq.Boolean, default=False)
 
 ##	vfx_fire_smoke     = sq.Column(sq.Boolean, default=False)
 ##	vfx_ui             = sq.Column(sq.Boolean, default=False)
