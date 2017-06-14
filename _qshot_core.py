@@ -379,7 +379,14 @@ class Application(object):
 		self._show_messagebox('warn', message, title)
 
 	def show_error(self, message, title=''):
-		self._show_messagebox('critical', message, title)
+		if isinstance(message, Exception):
+			if not title:
+				self._show_messagebox('critical', message.message, 
+				                      message.__class__.__name__)
+			else:	
+				self._show_messagebox('critical', repr(message), title)
+		else:
+			self._show_messagebox('critical', message, title)
 
 	def show_traceback(self, exception):
 		"""
