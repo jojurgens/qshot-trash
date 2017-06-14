@@ -40,8 +40,8 @@ default_page_config = {
 pages = {
 	#'has_gallery': ['Project', 'Asset', 'Sequence', 'Shot', 'Take'],
 	'has_movie': ['Movie', 'Cut', 'Task'],
-	'has_notes': ['Asset',  'Sequence', 'Scene', 'Shot', 'Take',
-                  'Version', 'Playlist', 'Cut', 'Movie', 'Assetfile', 'Task'],
+	'has_notes': ['Asset',  'Sequence', 'Shot', 'Take',
+                  'Version', 'Task'], # 'Scene', 'Playlist', 'Cut', 'Movie', 'Assetfile', 
 	'has_text_search': ['Project', 'Asset', 'Shot', 'Task', 'Note', 'Version', 'Ticket'],
     'has_add_entity': ['Shot', 'User','Asset','Sequence','Take', 'Task'],
     'has_edit_entity': ['Take'],

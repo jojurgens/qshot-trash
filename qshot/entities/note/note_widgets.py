@@ -96,7 +96,7 @@ class NoteSubjectLineEdit(QtGui.QLineEdit, _Mixin_EditWidget):
 			   and self._noteLengthWarning.isVisible():
 				return
 			else:
-				pop = show_popup_message2(noteWidget, 'subject_length_warning',
+				pop = show_popup_message(noteWidget, 'subject_length_warning',
 					                     ("%i: Subject line shouldn't be more than %i "
 					                      "characters") % (self.i, _note.SUBJECT_MAX_LENGTH),
 					                     timeout = 2000,
