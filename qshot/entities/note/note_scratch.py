@@ -69,7 +69,7 @@ def APP_save(self,
 			#SAVED_ENTITY = api_note.create_note(**args)
 			CREATE_ARGS = dict(
 				subject        = _strip_step_from_subject(self, subject, all_steps_hack),
-				content        = '',
+				content        = content,
 				#author         = '',
 				#written_by     = '',
 				#data           = None,
