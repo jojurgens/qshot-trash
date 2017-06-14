@@ -1,24 +1,106 @@
 import os
 from qshot.entities.shot.page.shot_toolbar import *
+import qshot.qt.qtwidgets as qtw
 
 class ToolBar(ToolBar):
 	page_type = 'Render'
+	def __init__(self, *args, **kwargs):
+		super(ToolBar, self).__init__(*args, **kwargs)
 
 	def add_items(self):
-		self._qubeButt = QtGui.QPushButton(' Start Qube ', self)
-		self._qubeButt.setIcon(qicons.logos.qube.getQIcon())
-		self._qubeButt.clicked.connect(lambda x: self.startQube('the_old_one_we_can_actually_use'))
-		self.addWidget(self._qubeButt)
+		self.openButton = qtw.PushButton(self, '',
+		                                 icon=qicons.folder_open.getQIcon(),
+		                                 objectName='qubeOpenDir',
+		                                 fixedSize = (24,24),
+		                                 flat = True,
+		                                 clicked=lambda x: self.signal_command.emit('qube_opendir', {}),
+		                                 parentLayout=self)
+
+		self.openButton = qtw.PushButton(self, '',
+		                                 icon=qicons.film.play_smallArrow_darktheme.getQIcon(),
+		                                 objectName='qubePlay',
+		                                 fixedSize = (24,24),
+		                                 flat = True,
+		                                 clicked=lambda x: self.signal_command.emit('qube_play', {}),
+		                                 parentLayout=self)
+
+		self.addWidget(QtGui.QLabel('  '))
+
+		self._qubeButt = qtw.PushButton(self, ' Start Qube ',
+		                                 icon=qicons.logos.qube.getQIcon(),
+		                                 objectName='startQube',
+		                                 clicked=lambda x: self.startQube('the_old_one_we_can_actually_use'),
+		                                 parentLayout=self)
+
+		#self._qubeButt = QtGui.QPushButton(' Start Qube ', self)
+		#self._qubeButt.setIcon(qicons.logos.qube.getQIcon())
+		#self._qubeButt.clicked.connect(lambda x: self.startQube('the_old_one_we_can_actually_use'))
+		#self.addWidget(self._qubeButt)
 
 		self.fartViewButt = QtGui.QPushButton(' Start ArtistView ')
 		self.fartViewButt.setIcon(qicons.logos.qube_artistview.getQIcon())
 		self.fartViewButt.clicked.connect(lambda x: self.startQube('the_useless_new_one'))
 		self.addWidget(self.fartViewButt)
 
-		self.helpButt = QtGui.QPushButton('Help')
-		self.helpButt.setIcon(qicons.icons.kukmerke.QIcon)
-		self.helpButt.clicked.connect(lambda x: self.showHelp())
-		self.addWidget(self.helpButt)
+		#self.helpButt = QtGui.QPushButton('Help')
+		#self.helpButt.setIcon(qicons.icons.kukmerke.QIcon)
+		#self.helpButt.clicked.connect(lambda x: self.showHelp())
+		#self.addWidget(self.helpButt)
+
+		self.addWidget(QtGui.QLabel('  '))
+		self.arnoldCheckBox = QtGui.QCheckBox('Render Only ')
+		self.arnoldCheckBox.setChecked(True)
+		self.addWidget(self.arnoldCheckBox)
+		self.last7daysCheckBox = QtGui.QCheckBox('Last 7 Days  ')
+		self.addWidget(self.last7daysCheckBox)
+
+		self.limitShots = QtGui.QCheckBox('Show maximum')
+		self.limitShots.setChecked(True)
+		self.limitShotsSpin = QtGui.QSpinBox()
+		self.limitShotsSpin.setValue(10)
+		self.limitShotsSpin.setMaximum(255)
+		#self.limitShotsSpin.setEnabled(False)
+		self.limitShots.clicked.connect(lambda x: self.limitShotsSpin.setEnabled(x))
+
+		self.addWidget(self.limitShots)
+		self.addWidget(self.limitShotsSpin)
+		self.addWidget(QtGui.QLabel(' shots'))
+
+		self.arnoldCheckBox.clicked.connect(lambda *x: self.signal_reload_grid.emit())
+		self.last7daysCheckBox.clicked.connect(lambda *x: self.signal_reload_grid.emit())
+		self.limitShots.clicked.connect(lambda *x: self.signal_reload_grid.emit())
+		self.limitShotsSpin.valueChanged.connect(lambda *x: self.signal_reload_grid.emit())
+
+	def getFilters(self):
+		filters = {'arnold_only': self.arnoldCheckBox.isChecked(),
+		           'last_7_days': self.last7daysCheckBox.isChecked(),
+		           'limit_shots': None,
+		           'limit_shots_value': self.limitShotsSpin.value()}
+		if self.limitShots.isChecked():
+			filters['limit_shots'] = self.limitShotsSpin.value()
+		return filters
+
+	def qubeCommand(self, what):
+		import qshot.programs.qube.commands as qcmd
+		ids = [x['id'] for x in self.APP()]
+
+		if what=='opendir':
+			reload(qcmd)
+			found, missing = qcmd.open_outputdir(ids[:10])
+			if missing:
+				QtGui.QMessageBox.information(self, 'Qube',
+					                          'Could not find\n'+'\n'.join(missing),
+					                          QtGui.QMessageBox.Ok)
+			return
+
+		if what=='play':
+			reload(qcmd)
+			result = qcmd.play(ids)
+			if not result:
+				QtGui.QMessageBox.information(self, 'Qube',
+					                          'Could not find footage',
+					                          QtGui.QMessageBox.Ok)
+			return
 
 	def startQube(self, version):
 		import os
@@ -27,6 +109,30 @@ class ToolBar(ToolBar):
 			os.startfile(stuff.PATHS['qube_wranglerview'])
 		else:
 			os.startfile(stuff.PATHS['qube_artistview'])
+
+
+	@qshot.catch_errors
+	def save_settings(self):
+		data = self.getFilters()
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		qsettings.setValue('widgets///'+self._settings_name, data)
+		return qsettings, data
+
+
+	@qshot.catch_errors
+	def apply_settings(self):
+		self._settings_name = self.project['code']+'/RenderToolBar'
+
+		settings = QtCore.QSettings(*qshot.__id__)\
+			.value('widgets///'+self._settings_name, {})
+		if settings:
+			self.arnoldCheckBox.setChecked(settings.get('arnold_only', False))
+			self.last7daysCheckBox.setChecked(settings.get('last_7_days', False))
+			self.limitShots.setChecked(settings.get('limit_shots') is not None)
+			if settings.get('limit_shots_value'):
+				self.limitShotsSpin.setValue(settings.get('limit_shots_value'))
+		return settings
+
 
 	def showHelp(self):
 		text = """

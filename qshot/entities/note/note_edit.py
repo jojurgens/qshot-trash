@@ -361,11 +361,13 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def _addVersionButton(self):
 		self.log.debug2('')
 		if hasattr(self, '_versionButton'):
+			# eh.... why are we deleting the old one instead of reusing it?
 			self._versionButton.hide()
 			self._versionButton.deleteLater()
 		butt = note_widgets.LinkedVersionButton(self)
 		self.gui._verticalLayout_10.addWidget(butt)
 		self._versionButton = butt
+		self._versionButton.hide()
 
 	def _addAttachmentButton(self, index):
 		self.log.debug2('')
@@ -505,6 +507,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			if len(note['versions'])>1:
 				warnings.warn('note is connected to more than 1 version')
 			self._versionButton.load(note['versions'][0])
+		else:
+			self._versionButton.clear()
+
 
 
 	@property

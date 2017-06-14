@@ -1,5 +1,4 @@
-
-from __future__ import division
+# from __future__ import division - let's not trisk this without testing carefully
 
 """
 {'conditions': None,

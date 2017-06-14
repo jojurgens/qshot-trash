@@ -751,6 +751,7 @@ class LinkedVersionButton(plb.ShotgunPlaybackButton):
 		self._version = None
 		#self.setFixedWidth(140)
 		self.setFixedHeight(105)
+		self.setStyleSheet('background-color:fuchsia')
 
 	def resizeEvent(self, e):
 		print self.width()
@@ -759,9 +760,14 @@ class LinkedVersionButton(plb.ShotgunPlaybackButton):
 	def load(self, version):
 		#thumbnail = version['thumbnail']
 		#self.setText(version['code'])
+		self.show()
 		self._version = version
 		self._version = version
 		#self.repaint()
+
+	def clear(self):
+		self.hide()
+		self._version = None
 
 	CALLED = 0
 	def paintEvent( self, event ):

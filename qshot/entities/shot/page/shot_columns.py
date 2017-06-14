@@ -221,6 +221,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 				                                  {'hidden': False,
 				                                   'cellClass': qgrid.AnimDaysCell,
 				                                   'columnGroup': 'Schedule Estimate'}))
+			#self._columns_config.insert(index+2, ('vfx_cg', 'Render Priority', 'bool', True, {}))
+
 
 
 		self.args = {
@@ -260,6 +262,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		if SM:
 			import qshot.gui.pages.details_widgets as det
 			contextmenus = {
+	            'sm_custom_light': det.AssetContextMenu ,
 	            'sm_mattepaint':   det.AssetContextMenu ,
 	            'sm_passes':       det.AssetContextMenu ,
 	            'time_of_day':     det.AssetContextMenu ,
@@ -386,12 +389,13 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		S12H = projectname in ('solan','solan2','hakkebakke')
 		for code in (
 		    'sm_puppet_count',
+		    'sm_shoot_comment',
 		    'sm_anim',
 		    'sm_set',
-		    #'sm_prop_anim',
 		    'sm_rig',
 		    'sm_camera',
 		    'sm_moco',
+		    'sm_custom_light',
 		    'sm_passes',
 		    'sm_mattepaint',
 		    'sm_vfx',
@@ -405,7 +409,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    'vfx_roto',
 		    'vfx_prep',
 		    'vfx_deflicker',
-		    'vfx_5k',
 		    'vfx_comp'):
 			name = code.replace('sm_', '').replace('vfx_', '').replace('_', ' ').capitalize()
 			name = {
@@ -578,6 +581,29 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			#if self.projectname in ('STOPMOTION_animatic35', ':# and step not in ('anim', 'light'):
 			#	task_column.hidden = True
 			self._columns_config.insert(i, task_column)
+
+			# 'cellClass':prdate.TaskDateCell2,
+			if self.projectname=='elias'\
+			   and step in ('block','anim','water','cache_anim','light','render','comp'):
+				i += 1
+				self._columns_config.insert(i, ('task:%s.status_changed'%step,
+				                                '%s Status Changed' % step.capitalize(),
+				                                'str', True, {'hidden': True,
+				                                              'columnGroup': 'Task Details',
+				                                              'width':80,
+				                                              'cellClass': task_summary.TaskDetailsCell,
+				                                              'headerIcon': config_tasks.get_step_icon(step).getQPixmap(),
+				                                              'textColor': Color2('#B38481')}))
+				i += 1
+				self._columns_config.insert(i, ('task:%s.status_changed_by'%step,
+				                                '%s Status Changed By' % step.capitalize(),
+				                                'str', True, {'hidden': True,
+				                                              'step': step,
+				                                              'columnGroup': 'Task Details',
+				                                              'width':80,
+				                                              'cellClass': task_summary.TaskDetailsCell,
+				                                              'headerIcon': config_tasks.get_step_icon(step).getQPixmap(),
+				                                              'textColor': Color2('#B38481')}))
 
 
 	def set_colors(self):

@@ -2193,6 +2193,53 @@ p, li { white-space: pre-wrap; }
                          <item>
                           <layout class="QVBoxLayout" name="verticalLayout_8">
                            <item>
+                            <widget class="QLabel" name="focalLengthLabel_5">
+                             <property name="font">
+                              <font>
+                               <pointsize>9</pointsize>
+                               <weight>75</weight>
+                               <bold>true</bold>
+                              </font>
+                             </property>
+                             <property name="styleSheet">
+                              <string notr="true">font-size:9pt; font-weight:bold</string>
+                             </property>
+                             <property name="text">
+                              <string>Custom Light</string>
+                             </property>
+                             <property name="alignment">
+                              <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
+                            <widget class="ComboBox" name="f_sm_custom_light">
+                             <property name="font">
+                              <font>
+                               <pointsize>9</pointsize>
+                              </font>
+                             </property>
+                             <property name="focusPolicy">
+                              <enum>Qt::ClickFocus</enum>
+                             </property>
+                             <property name="statusTip">
+                              <string>Alt+D - Time of day</string>
+                             </property>
+                             <property name="whatsThis">
+                              <string>Alt+D</string>
+                             </property>
+                             <property name="styleSheet">
+                              <string notr="true">background-color: rgb(57, 57, 57);font-size:9pt;</string>
+                             </property>
+                             <property name="editable">
+                              <bool>true</bool>
+                             </property>
+                             <property name="currentIndex">
+                              <number>-1</number>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
                             <widget class="QLabel" name="label_15">
                              <property name="font">
                               <font>

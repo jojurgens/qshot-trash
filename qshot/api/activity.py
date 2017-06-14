@@ -39,6 +39,12 @@ STEPS = get_steps_all()
 ##    'shot-change_length': {
 ##        'name': 'Changed Length'
 ACTIONS = {
+    'water_purge': {
+        'name': 'Purged Water {entity_code}',
+        'text': ('Moved from <i>{data[sourcedir]}</i>'
+                 '<br>to <i>{data[destdir]}</i>'),
+        'icon': qicons.actions.kill,},
+
     'version_purge': {
         'name': 'Purged Version {entity_code}',
         'text': ('Moved from <i>{data[sourcedir]}</i>'

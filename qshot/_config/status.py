@@ -116,6 +116,18 @@ class Status(sdict):
 			self.icon = _qicons.shotgun.prw
 		elif code.lower() == 'prv_fin':
 			self.icon = _qicons.shotgun.prw_apr
+		elif code.lower() == 'pend':
+			self.icon = _qicons.apps.qube_grey
+		elif code.lower() == 'cloud_pend':
+			self.icon = _qicons.qshot.cloud_pend
+		elif code.lower() == 'cloud_run':
+			self.icon = _qicons.qshot.cloud_run
+		elif code.lower() == 'started':
+			self.icon = _qicons.apps.qube_yellow
+		elif code.lower() == 'run':
+			self.icon = _qicons.apps.qube
+		elif code.lower() == 'redo':
+			self.icon = _qicons.actions.redo_red
 		else:
 			self.icon = icon or _status_icons(code)
 

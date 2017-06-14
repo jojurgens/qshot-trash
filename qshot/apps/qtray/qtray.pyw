@@ -1,4 +1,4 @@
-__version__ = '2.6.7'
+__version__ = '2.6.8m'
 
 import os, sys, time
 # ------------------------------------------------------------------------------
@@ -290,7 +290,7 @@ class VersionCheckThread(QtCore.QThread):
 
 	def run(self):
 		while 1:
-			with open(__file__) as f:
+			with open(__file__.replace('.pyc','.py')) as f:
 				text = f.read().split('\n')
 				current_version = text[0].split("'")[1].strip()
 			if __version__ != current_version:

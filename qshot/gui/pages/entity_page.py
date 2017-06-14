@@ -702,12 +702,13 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 		import qshot.entities.note.create_task_status_notes as cr_notes
 		create_status_note = \
-		    cr_notes.show_taskstatus_notes_dialog(self.widget, self.pageType, step,
+		    cr_notes.show_taskstatus_notes_dialog(self.widget, self.page_type, step,
 		                                          self.selectedEntities(), kwargs)
 
 		if CONFIG.INJECT:
 			self.GRID.inject_task(tasks, step, key, value)
-			if create_status_note:
+			if create_status_note and self.note_widget:
+				# todo: Reload parent when this is called from subtab
 				self.note_widget.reloadNotes()
 		else:
 			self.reloadGrid('after task saved', busyCursor=False)
@@ -725,7 +726,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 		import qshot.entities.note.create_task_status_notes as cr_notes
 		create_status_note = \
-		    cr_notes.show_taskstatus_notes_dialog(self.widget, self.pageType, step,
+		    cr_notes.show_taskstatus_notes_dialog(self.widget, self.page_type, step,
 		                                          self.selectedEntities(), values)
 
 		self.reloadGrid('after task saved', busyCursor=False)

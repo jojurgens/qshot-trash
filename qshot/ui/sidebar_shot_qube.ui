@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>192</width>
-    <height>162</height>
+    <width>233</width>
+    <height>241</height>
    </rect>
   </property>
   <property name="maximumSize">
@@ -436,6 +436,19 @@
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
+    <widget class="QCheckBox" name="w_filter_by_date">
+     <property name="enabled">
+      <bool>true</bool>
+     </property>
+     <property name="text">
+      <string>Search Date</string>
+     </property>
+     <property name="checked">
+      <bool>false</bool>
+     </property>
+    </widget>
+   </item>
+   <item>
     <widget class="ClearableLineEdit" name="w_textsearch"/>
    </item>
    <item>
@@ -443,14 +456,20 @@
      <item>
       <widget class="QCheckBox" name="w_filter_by_status">
        <property name="text">
-        <string>Search Status</string>
+        <string>Search Qube</string>
        </property>
       </widget>
      </item>
      <item>
       <widget class="QComboBox" name="w_rendertype">
+       <property name="maximumSize">
+        <size>
+         <width>120</width>
+         <height>16777215</height>
+        </size>
+       </property>
        <property name="currentIndex">
-        <number>0</number>
+        <number>2</number>
        </property>
        <item>
         <property name="text">
@@ -465,6 +484,11 @@
        <item>
         <property name="text">
          <string>Render (shot)</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>Render (extra layers)</string>
         </property>
        </item>
        <item>
@@ -506,6 +530,12 @@
           <height>27</height>
          </size>
         </property>
+        <property name="toolTip">
+         <string>Qube status: Blocked/Pending</string>
+        </property>
+        <property name="statusTip">
+         <string>Qube status: Blocked/Pending</string>
+        </property>
         <property name="styleSheet">
          <string notr="true">QPushButton {
 	padding: 7px;
@@ -531,7 +561,7 @@ QPushButton::disabled {
         </property>
         <property name="icon">
          <iconset>
-          <normaloff>../../icons/icons/ball/white.png</normaloff>../../icons/icons/ball/white.png</iconset>
+          <normaloff>../../../qshot/icons/icons/ball/white.png</normaloff>../../../qshot/icons/icons/ball/white.png</iconset>
         </property>
         <property name="checkable">
          <bool>true</bool>
@@ -549,6 +579,12 @@ QPushButton::disabled {
           <height>27</height>
          </size>
         </property>
+        <property name="toolTip">
+         <string>Qube status: Running</string>
+        </property>
+        <property name="statusTip">
+         <string>Qube status: Running</string>
+        </property>
         <property name="styleSheet">
          <string notr="true">QPushButton {
 	padding: 7px;
@@ -574,7 +610,7 @@ QPushButton::disabled {
         </property>
         <property name="icon">
          <iconset>
-          <normaloff>../../icons/icons/ball/green.png</normaloff>../../icons/icons/ball/green.png</iconset>
+          <normaloff>../../../qshot/icons/icons/ball/green.png</normaloff>../../../qshot/icons/icons/ball/green.png</iconset>
         </property>
         <property name="checkable">
          <bool>true</bool>
@@ -595,6 +631,12 @@ QPushButton::disabled {
           <height>27</height>
          </size>
         </property>
+        <property name="toolTip">
+         <string>Qube status: Failed</string>
+        </property>
+        <property name="statusTip">
+         <string>Qube status: Failed</string>
+        </property>
         <property name="styleSheet">
          <string notr="true">QPushButton {
 	padding: 7px;
@@ -620,7 +662,7 @@ QPushButton::disabled {
         </property>
         <property name="icon">
          <iconset>
-          <normaloff>../../icons/icons/ball/red.png</normaloff>../../icons/icons/ball/red.png</iconset>
+          <normaloff>../../../qshot/icons/icons/ball/red.png</normaloff>../../../qshot/icons/icons/ball/red.png</iconset>
         </property>
         <property name="checkable">
          <bool>true</bool>
@@ -638,6 +680,12 @@ QPushButton::disabled {
           <height>27</height>
          </size>
         </property>
+        <property name="toolTip">
+         <string>Qube status: Complete</string>
+        </property>
+        <property name="statusTip">
+         <string>Qube status: Complete</string>
+        </property>
         <property name="styleSheet">
          <string notr="true">QPushButton {
 	padding: 7px;
@@ -663,7 +711,7 @@ QPushButton::disabled {
         </property>
         <property name="icon">
          <iconset>
-          <normaloff>../../icons/icons/ball/blue.png</normaloff>../../icons/icons/ball/blue.png</iconset>
+          <normaloff>../../../qshot/icons/icons/ball/blue.png</normaloff>../../../qshot/icons/icons/ball/blue.png</iconset>
         </property>
         <property name="checkable">
          <bool>true</bool>
@@ -681,28 +729,55 @@ QPushButton::disabled {
     </widget>
    </item>
    <item>
-    <layout class="QHBoxLayout" name="horizontalLayout_3">
+    <layout class="QHBoxLayout" name="horizontalLayout_3"/>
+   </item>
+   <item>
+    <widget class="QComboBox" name="w_filter_by_date_select_period">
+     <property name="enabled">
+      <bool>false</bool>
+     </property>
      <item>
-      <widget class="QCheckBox" name="w_filter_by_date">
-       <property name="enabled">
-        <bool>false</bool>
-       </property>
-       <property name="text">
-        <string>Search Date</string>
-       </property>
-       <property name="checked">
-        <bool>false</bool>
-       </property>
-      </widget>
+      <property name="text">
+       <string>Today</string>
+      </property>
      </item>
+     <item>
+      <property name="text">
+       <string>Yesterday+Today</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string>This Week</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string>Last 7 Days</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string>Since</string>
+      </property>
+     </item>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="horizontalLayout_4">
      <item>
       <widget class="QComboBox" name="w_filter_by_date_what">
        <property name="enabled">
-        <bool>false</bool>
+        <bool>true</bool>
        </property>
        <property name="currentIndex">
-        <number>2</number>
+        <number>0</number>
        </property>
+       <item>
+        <property name="text">
+         <string>All</string>
+        </property>
+       </item>
        <item>
         <property name="text">
          <string>Submitted</string>
@@ -718,46 +793,41 @@ QPushButton::disabled {
          <string>Completed</string>
         </property>
        </item>
-       <item>
-        <property name="text">
-         <string>All</string>
-        </property>
-       </item>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="label">
+       <property name="text">
+        <string>since</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QDateEdit" name="w_from_date">
+       <property name="enabled">
+        <bool>true</bool>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>100</width>
+         <height>0</height>
+        </size>
+       </property>
+       <property name="locale">
+        <locale language="English" country="UnitedStates"/>
+       </property>
+       <property name="displayFormat">
+        <string>MMM dd, yyyy</string>
+       </property>
+       <property name="calendarPopup">
+        <bool>true</bool>
+       </property>
       </widget>
      </item>
     </layout>
-   </item>
-   <item>
-    <widget class="QComboBox" name="w_filter_by_date_select_period">
-     <property name="enabled">
-      <bool>false</bool>
-     </property>
-     <item>
-      <property name="text">
-       <string>Today</string>
-      </property>
-     </item>
-     <item>
-      <property name="text">
-       <string>Last 24 hours</string>
-      </property>
-     </item>
-     <item>
-      <property name="text">
-       <string>This Week</string>
-      </property>
-     </item>
-     <item>
-      <property name="text">
-       <string>Last 7 Days</string>
-      </property>
-     </item>
-     <item>
-      <property name="text">
-       <string>Custom</string>
-      </property>
-     </item>
-    </widget>
    </item>
   </layout>
  </widget>
@@ -777,12 +847,12 @@ QPushButton::disabled {
    <slot>setEnabled(bool)</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>56</x>
-     <y>92</y>
+     <x>66</x>
+     <y>123</y>
     </hint>
     <hint type="destinationlabel">
-     <x>161</x>
-     <y>94</y>
+     <x>198</x>
+     <y>125</y>
     </hint>
    </hints>
   </connection>
@@ -793,12 +863,12 @@ QPushButton::disabled {
    <slot>setEnabled(bool)</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>81</x>
-     <y>92</y>
+     <x>91</x>
+     <y>123</y>
     </hint>
     <hint type="destinationlabel">
-     <x>103</x>
-     <y>121</y>
+     <x>112</x>
+     <y>152</y>
     </hint>
    </hints>
   </connection>
@@ -809,12 +879,12 @@ QPushButton::disabled {
    <slot>setEnabled(bool)</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>40</x>
-     <y>20</y>
+     <x>50</x>
+     <y>53</y>
     </hint>
     <hint type="destinationlabel">
-     <x>157</x>
-     <y>46</y>
+     <x>166</x>
+     <y>89</y>
     </hint>
    </hints>
   </connection>
@@ -825,12 +895,12 @@ QPushButton::disabled {
    <slot>setEnabled(bool)</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>56</x>
-     <y>21</y>
+     <x>66</x>
+     <y>53</y>
     </hint>
     <hint type="destinationlabel">
-     <x>43</x>
-     <y>44</y>
+     <x>51</x>
+     <y>89</y>
     </hint>
    </hints>
   </connection>
@@ -841,12 +911,12 @@ QPushButton::disabled {
    <slot>setEnabled(bool)</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>88</x>
-     <y>13</y>
+     <x>98</x>
+     <y>50</y>
     </hint>
     <hint type="destinationlabel">
-     <x>83</x>
-     <y>38</y>
+     <x>150</x>
+     <y>89</y>
     </hint>
    </hints>
   </connection>
@@ -857,12 +927,12 @@ QPushButton::disabled {
    <slot>setEnabled(bool)</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>119</x>
-     <y>17</y>
+     <x>99</x>
+     <y>53</y>
     </hint>
     <hint type="destinationlabel">
-     <x>136</x>
-     <y>47</y>
+     <x>199</x>
+     <y>89</y>
     </hint>
    </hints>
   </connection>
@@ -873,12 +943,28 @@ QPushButton::disabled {
    <slot>setEnabled(bool)</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>110</x>
-     <y>19</y>
+     <x>99</x>
+     <y>53</y>
     </hint>
     <hint type="destinationlabel">
-     <x>180</x>
-     <y>49</y>
+     <x>101</x>
+     <y>89</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>w_filter_by_date</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>w_from_date</receiver>
+   <slot>setEnabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>28</x>
+     <y>116</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>41</x>
+     <y>171</y>
     </hint>
    </hints>
   </connection>

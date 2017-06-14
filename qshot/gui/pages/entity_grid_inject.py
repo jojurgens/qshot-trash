@@ -291,11 +291,14 @@ class GridInject(object):
 				# set the value, in order for the sorting and grouping to work
 				row['tasks'] = value
 				for task in row['tasks']:
-					taskcell = row.get('task:'+task['step'])
-					if taskcell:
-						if log_inject:
-							self.__debug('inject task')
-						taskcell.set_data(task)
+					step = task['step']
+					for name in ['task:'+step, 'task:%s.status_changed'%step,
+					             'task:%s.status_changed_by'%step]:
+						taskcell = row.get(name)
+						if taskcell:
+							if log_inject:
+								self.__debug('inject task')
+							taskcell.set_data(task)
 			else:
 				cell.cellInject(value, self.model(), highlight, log_inject)
 

@@ -531,6 +531,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 	def _update_projectbutton(self, project):
 		self.projectMenu.set_project(project, blockSignals=True)
 
+		self.logoButton.setIconSize(QtCore.QSize(60, 60))
 		if 'pelle' in project['code'].lower():
 			self.logoButton.setIcon(qicons.qvisten.pelle.getQIcon())
 		elif 'elias' in project['code'].lower():
@@ -555,8 +556,14 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			self.logoButton.setIcon(qicons.qvisten.stratos.getQIcon())
 		elif 'kongsberg' in project['code']:
 			self.logoButton.setIcon(qicons.qvisten.kongsberg.getQIcon())
+		elif 'kutoppen' in project['code']:
+			self.logoButton.setIcon(qicons.qvisten.kutoppen.getQIcon())
+			self.logoButton.setIconSize(QtCore.QSize(60, 50))
 		else:
-			self.logoButton.setIcon(qicons.qvisten.cow_big.getQIcon())
+			self.logoButton.setIcon(qicons.qvisten.qvisten_logo_black.getQIcon())
+			#self.logoButton.setMinimumWidth(100)
+			self.logoButton.setIconSize(QtCore.QSize(60, 60))
+
 
 ##	def mousePressEvent(self, event): # doesnt work with Qlaunch hiding
 ##		super(QshotWindow, self).mousePressEvent(event)
@@ -613,7 +620,7 @@ class StatusBarContents(object):
 		self.info_thingy.setStyleSheet('border: 0px solid transparent; padding:2px; margin-right:5px')
 		self.info_thingy.setAlignment(Qt.AlignRight)
 
-		self.memory_thingy = QtGui.QLabel('faen')
+		self.memory_thingy = QtGui.QLabel('')
 		self.memory_thingy.setStyleSheet('border: 0px solid transparent; padding:2px; margin-right:5px')
 		self.memory_thingy.setAlignment(Qt.AlignRight)
 		#self.memory_thingy.setMinimumWidth(1)

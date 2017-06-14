@@ -189,7 +189,14 @@ def resolve_entity(*args, **kwargs):
 	#print 'WARNING: Function renamed to resolve_one_entity'
 	return resolve_one_entity(*args, **kwargs)
 
-
+def resolve_entities_by_id(entity_type, ids, joinedload):
+	if not isinstance(ids, (list, tuple)):
+		ids = [ids]
+	if not all([isinstance(x, (int,long)) for x in ids]):
+		raise TypeError('ids must be int')
+	table = m.TABLES[entity_type]
+	result = table.find(table.id.in_(ids), joinedload=joinedload)
+	return result
 
 def resolve_entities(entity_type, patterns, project=None, records=None,
                      errors='strict', joinedload=None, precommit=True):

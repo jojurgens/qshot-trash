@@ -18,62 +18,18 @@ else:
 
 	mysql_test_database = False
 
-	TEST_DB = os.getenv('QSHOT_TEST_DATABASE', False)
+	# ==========================================================================
+	# DAAAANGEEEEROUS OH MY GOD WE ALL GONNA DIIIIIEEEEE
+	TEST_DB = False
 
-	if not TEST_DB:
-		# =================================================
-		# Change TEST_DB here to manually override env vars
-		# =================================================
-
-		# CAREFUL!!!
-		if (_username=='jo' and _hostname == 'stasjon70') \
-			   or ('qshot-test_db' in __file__ \
-		           and _username in ('carl', 'georg')\
-		           and _hostname in ('stasjon42','stasjon85')):
-			if 1:
-				if 1:
-					if 1:
-						if 1:
-							TEST_DB = False
-
-		if '/qshot/' in __file__.replace('\\','/')\
-		   or '/qshot_stable/' in __file__.replace('\\','/'):
+	if TEST_DB:
+		# Double check, in case we deployed this while drunk
+		if not ((_username=='jo' and _hostname == 'stasjon70') \
+		        or ('qshot-test_db' in __file__))\
+		   or '/qshot/' in __file__.replace('\\','/')\
+		   or 'stable' in __file__:
 			TEST_DB = False
-		# =================================================
-
-	# db snapshots hack
-
-##	if 	_username=='jo' and _hostname == 'stasjon70':
-##		TEST_DB = True
-##		db_name = 'weekly_qshot4_2017-01-01'
-##		db_name = 'weekly_qshot4_2017-01-08'
-##		db_name = 'weekly_qshot4_2017-01-15'
-##		db_name = 'weekly_qshot4_2017-01-22'
-##		db_name = 'weekly_qshot4_2017-01-29'
-##		db_name = 'weekly_qshot4_2017-02-05'
-##
-##		db_name = 'qshot4_2017-02-13_11h00m_monday'
-##		db_name = 'qshot4_2017-02-14'
-##		db_name = 'qshot4_2017-02-15_11h00m_Wednesday'
-##		db_name = 'qshot4_2017-02-16_11h00m_Thursday'
-##		db_name = 'qshot4_2017-02-17_11h00m_Friday'
-##		db_name = 'qshot4_2017-02-18_11h00m_Saturday'
-##
-##		db_name = 'qshot4_2017-02-20_11h00m_monday'
-##		db_name = 'qshot4_2017-02-21'
-##		db_name = 'qshot4_2017-02-22_11h00m_wednesday'
-##		db_name = 'qshot4_2017-02-23_11h00m_thursday'
-##		db_name = 'qshot4_2017-02-24__13_40'
-##		db_name = 'qshot4_2017-02-25_11h00m_saturday'
-##		db_name = 'qshot4_2017-02-25_11h00m_saturday'
-##		db_name = 'qshot4_2017-02-26_11h00m_sunday'
-##
-##		db_name = 'qshot4_2017-02-19_11h00m_sunday'
-##		db_name = 'qshot4_2017-03-07_11h00m_tuesday'
-##		db_name = 'daily_qshot4_2017-03-14'
-##		db_name = 'daily_qshot4_2017-03-21'
-##		db_name = 'daily_qshot4_2017-03-28'
-
+	# ==========================================================================
 
 
 	# Jo's home machine
@@ -86,7 +42,7 @@ else:
 		mysql_test_database = True
 
 	# Qman, when acessed over the web (outside Qvisten's network)
-	elif os.getenv('USERDOMAIN', '').lower() not in ('qvisten', 'animando')\
+	elif os.getenv('USERDOMAIN', '').lower() not in ('qvisten', 'animando', 'adnoctum')\
 		 or _hostname=='qlap01'\
 		 or os.getenv('USER', os.getenv('USERNAME'))=='TISSEFANTEN': # external users
 		mysql_hostname = '80.241.87.189'
@@ -112,6 +68,12 @@ else:
 		mysql_password = ''
 		mysql_port = 3306
 
+	##mysql_hostname = 'localhost'
+	##mysql_user = 'root'
+	##mysql_password = 'a'
+	##mysql_port = 3306
+	##mysql_test_database = True
+	##db_name = 'qshot4_2017-05-16_12h00m_tuesday'
 
 	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
 		         '@%(mysql_hostname)s:%(mysql_port)s/%(db_name)s') % locals()

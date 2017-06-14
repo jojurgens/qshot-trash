@@ -18,9 +18,42 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		}
 	}
 
-	def load(self, entities):
+	def load(self, entities, *x, **xx):
 		import qshot.entities.render.page.scratch as scratch
-		scratch.load(self, entities)
+		scratch.load(self, entities, self.toolBar.getFilters())
+		self._current_filters = entities
+
+	def _command_delegator(self, what, args):
+		import qshot.programs.qube.commands as qcmd
+		ids = [x['id'] for x in self.selectedEntities()]
+
+		if what=='qube_opendir':
+			reload(qcmd)
+			found, missing = qcmd.open_outputdir(ids[:10])
+			if missing:
+				QtGui.QMessageBox.information(self.widget, 'Qube',
+					                          'Could not find\n'+'\n'.join(missing),
+					                          QtGui.QMessageBox.Ok)
+		elif what=='qube_play':
+			reload(qcmd)
+			exists, missing = qcmd.play(ids)
+			if missing:
+				QtGui.QMessageBox.information(self.widget, 'Qube',
+					                          'Could not find\n' + '\n'.join(missing),
+					                          QtGui.QMessageBox.Ok)
+
+		elif what=='qube_show_info':
+			# Show dialog w host/agenda info
+			import qshot.programs.qube.arnold_info as arn
+			info = arn.main(ids[0], print_=False)
+			text = '%s\n%s' % (info[0][1]['host_table'], info[0][1]['agendas_table'])
+			import qshot.gui.misc as gmsc
+			dlg = gmsc.showTextDialog(self.widget, text, 400, 800)
+			dlg.exec_()
+
+		else:
+			super(Page, self)._command_delegator(what, args)
+
 
 
 
@@ -67,7 +100,7 @@ class RenderTab(qshot.gui.pages.entity_tabs.EntityTab):
 ##		self.addWidget(fileTabParent)
 
 
-	def load(self, entities):
+	def load(self, entities, *x, **xx):
 		self.content.load(entities)
 		#self.currentlyLoadedShit = assets
 		#asses = [{'id':x['id'],'entity_type':x['entity_type'],'code':x['code'],

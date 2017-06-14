@@ -68,6 +68,15 @@ class SideBar(shot_sidebar.SideBar):
 					if 'fix*' not in layers:
 						layers.append('fix*')
 					continue
+				if 'bg_' in lay['layer'] or '_b2g' in lay['layer'] or lay['layer']=='bg':
+					if 'bg*' not in layers:
+						layers.append('bg*')
+					continue
+				#if lay['layer'] in ('foam','smoke','splash',):
+				#	if 'misc*' not in layers:
+				#		layers.append('misc*')
+				#	continue
+
 				if 'fx' in lay['layer']:
 					if 'fx*' not in layers:
 						layers.append('fx*')

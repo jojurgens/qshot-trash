@@ -65,7 +65,7 @@ else:
 			r = self.rect()
 			x,y,w,h = r.x(), r.y(), self.width(), self.height()
 			painter.drawText(x + w - 80, y + h -15,  75, 15,
-			                 Qt.AlignRight | Qt.AlignBottom, qshot.__version__)
+			                 Qt.AlignRight | Qt.AlignBottom, qshot.__detailed_version__)
 ##			painter.drawText(x + w - 150, y + 5,  145, 15,
 ##						     Qt.AlignRight | Qt.AlignTop,
 ##						     "2.5.3 Beta 2")
@@ -109,7 +109,7 @@ else:
 			pass
 
 	if not _splash_pix:
-		f = 'qshot_2.6.7.jpg'
+		f = 'qshot_2.6.8.jpg'
 		splashdir = os.path.dirname(os.path.dirname(os.path.dirname(__file__))) + '\\splashscreens\\'
 		if os.path.exists(splashdir+f):
 			_splash_pix = QtGui.QPixmap(splashdir+f)

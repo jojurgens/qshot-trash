@@ -64,8 +64,8 @@ class Config(DictMixin):
 	    'dragDrop': {
 	        'default': 'thumbnail_240',
 	        'Asset':   'mayaMagic',
-	        'Shot':    'thumbnail_240', # nukeReadNode
-	        'Version': 'thumbnail_240', # nukeReadNode
+	        'Shot':    'nukeReadNode', # nukeReadNode
+	        'Version': 'nukeReadNode', # nukeReadNode
 	        'Take':    'thumbnail_240',
 	        'Movie':   'movie',
 	    }

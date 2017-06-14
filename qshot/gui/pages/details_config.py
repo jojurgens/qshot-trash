@@ -158,7 +158,16 @@ def time_of_day(projectname):
 	return [x['time_of_day'] for x in _tits_of_day if x['time_of_day']]
 
 
+def custom_light(projectname):
+	custom_light = sqh.execute(("SELECT sm_custom_light FROM shot "
+	                            "WHERE projectname='%s' "
+	                            "GROUP BY sm_custom_light") % projectname)
+	return [x['sm_custom_light'] for x in custom_light if x['sm_custom_light']]
+
+
 def get_animators(projectname):
+	if projectname=='solan3':
+		return ['Anna','Bob','Boris','Eirik','Ignacio','Marcos','Simon','Todor']
 	ANIMATORS = sqh.execute((
 	    "SELECT animator FROM Take "
 	    "WHERE projectname='%s' AND retired=0 AND animator IS NOT NULL "

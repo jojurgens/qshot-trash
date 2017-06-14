@@ -496,7 +496,7 @@ class Application(object):
 
 	def report_exception(self, exc_info=None, extra_data=None,
 		                 request=None, payload_data=None, level=None,
-	                     print_=False, ignore_if_attached=True):
+	                     print_=False, ignore_if_attached=False):
 		"""Helper method for calling ``Engine.errorlogger.report_rollbar_exception``"""
 		args = locals().copy()
 		del(args['self'])
@@ -1005,7 +1005,7 @@ def show_splashscreen(filename='qshot_2.6.8.jpg'):
 			r = self.rect()
 			x,y,w,h = r.x(), r.y(), self.width(), self.height()
 			painter.drawText(x + w - 80, y + h -17,  75, 15,
-			                 Qt.AlignRight | Qt.AlignBottom, version)
+			                 Qt.AlignRight | Qt.AlignBottom, detailed_version)
 			y += 17
 
 			import database_config
@@ -1030,6 +1030,10 @@ def show_splashscreen(filename='qshot_2.6.8.jpg'):
 	if filename=='qshot_2.6.7.jpg' \
 	   and QtGui.QDesktopWidget().screenGeometry().width() < 2000:
 		splash_pix = splash_pix.scaled(500, 557,
+		                               Qt.KeepAspectRatio, Qt.SmoothTransformation)
+	if filename=='qshot_2.6.8.jpg' \
+	   and QtGui.QDesktopWidget().screenGeometry().width() < 2000:
+		splash_pix = splash_pix.scaled(550, 668,
 		                               Qt.KeepAspectRatio, Qt.SmoothTransformation)
 
 	SPLASH = Splash(splash_pix)

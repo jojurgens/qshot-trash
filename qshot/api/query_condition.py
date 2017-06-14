@@ -11,7 +11,6 @@ from qshot import FilterError
 
 def do_custom_search(E, condition):
 	import qshot.programs.qube.resolve as qubresolve
-	reload(qubresolve)
 	shotnames = qubresolve.get_jobs(**condition['filters'])
 	if shotnames:
 		clause = E.code.in_(shotnames)

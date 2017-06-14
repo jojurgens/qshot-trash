@@ -33,12 +33,31 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	_qubePlugins = {}
 
 	def add_items_first(self):
-		#slected = self.selectedEntities()
-		#for label, plugin in [('Retry', 'QubeMenuJobBlock'),
-		#                      ('Kill', 'QubeMenuJobKill'),
-		#                      ('Retry Failed Frames', 'QubeMenuJobRetryFailedFrames'),
-		#                      ('Browse Output Dir', 'QubeMenuJobBrowser')]:
-		#	self.makeAction(label, lambda x, pl=plugin: self.executePlugin(pl))
+		##slected = self.selectedEntities()
+		##for label, plugin in [('Retry', 'QubeMenuJobBlock'),
+		##                      ('Kill', 'QubeMenuJobKill'),
+		##                      ('Retry Failed Frames', 'QubeMenuJobRetryFailedFrames'),
+		##                      ('Browse Output Dir', 'QubeMenuJobBrowser')]:
+		##	self.makeAction(label, lambda x, pl=plugin: self.executePlugin(pl))
+		self.makeAction('Play',
+		            lambda *x: self.signal_command.emit('qube_play', {}),
+		            icon = qicons.film.play_smallArrow_darktheme)
+
+		self.makeAction('Open Output Folder',
+		            lambda *x: self.signal_command.emit('qube_opendir', {}),
+		            icon = qicons.folder_open)
+		self.addSeparator()
+
+		self.makeAction('Refresh', lambda *x: self.qubeCommand('refresh'))
+		self.makeAction('Show Info', lambda *x: self.signal_command.emit('qube_show_info', {}))
+		self.addSeparator()
+		self.makeAction('Block (+ Purge)', lambda *x: self.qubeCommand('block_purge'))
+		self.makeAction('Block (+ Finish)', lambda *x: self.qubeCommand('block_finish'))
+		self.makeAction('Unblock', lambda *x: self.qubeCommand('unblock'))
+		self.addSeparator()
+		self.makeAction('Kill', lambda *x: self.qubeCommand('kill'))
+		self.addSeparator()
+
 		def copy(column):
 			values = [x[column] for x in self.selectedEntities()]
 			text = ' '.join(map(str, values))
@@ -47,12 +66,26 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			clipboard.setText(text)
 
 		self.makeAction('Copy Job Id(s)', lambda *x: copy('id'),
-		                qicons.actions.paste.getQIcon())
+				        qicons.actions.paste.getQIcon())
 		self.makeAction('Copy Job Names(s)', lambda *x: copy('job_name'),
-		                qicons.actions.paste.getQIcon())
+				        qicons.actions.paste.getQIcon())
 
-		self.addSeparator()
 
+
+	def qubeCommand(self, what):
+		import qshot.programs.qube.commands as qcmd
+		ids = [x['id'] for x in self.selectedEntities()]
+		result = qcmd._gui_command(what, ids, self)
+
+		if what=='block_finish' and result.get('success'):
+			QtGui.QMessageBox.information(self, 'Qube',
+						                  result['message'],
+						                  QtGui.QMessageBox.Ok)
+		if result.get('success') is False:
+			QtGui.QMessageBox.warning(self, 'Qube',
+						              'Nothing Happened',
+						              QtGui.QMessageBox.Ok)
+		self.signal__reload_data.emit()
 
 	def add_items(self):
 		pass
@@ -78,20 +111,20 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	##	    'QubeMenuJobRetryFailedFrames': QubeMenuJobRetryFailedFrames.UserUIPlugin(),
 	##	    'QubeMenuJobBrowser': QubeMenuJobBrowser.UserUIPlugin(),
 	##	})
-    ##
+	##
 	##def executePlugin(self, what):
 	##	if not self._qubePlugins:
 	##		self._loadPlugins()
-    ##
+	##
 	##	import qb
 	##	jobs = qb.jobinfo(id=[x['id'] for x in self.selectedEntities()], fields=['agenda'])
 	##	jobs[0].frames = jobs[0]['agenda']
-    ##
+	##
 	##	plugin = self._qubePlugins[what]
-    ##
+	##
 	##	if hasattr(plugin, 'askUser'):
 	##		ask = plugin.askUser(jobs=jobs)
-    ##
+	##
 	##		if not self.APP.show_question2(ask['text'],
 	##		                               title = ask['title'],
 	##		                               #detailed_text = ask['detailed_text'],

@@ -37,7 +37,7 @@ df = read_csv()
 
 class QubePivotTable(object):
 
-    def __init__(self, pivot_columns, slider_columns, week=None, show=True):
+    def __init__(self, pivot_columns, slider_columns, week=None, show=True,):
         self.options = {}
         self.pivot_columns = pivot_columns
         self.slider_columns = slider_columns
@@ -144,7 +144,7 @@ def plot(piv, columns):
 
 if __name__=='__main__':
     df = read_csv()
-    
+
 
     QubePivotTable(['completed'],  slider_columns=[], week=(8,11)).table()
     import matplotlib
@@ -211,7 +211,7 @@ if __name__=='__main__':
 
 """
 SELECT
-	WEEK(DATE_FORMAT(FROM_UNIXTIME(`job_timecomplete`),'%Y-%m-%d')) AS 'week',
+	WEEK(DATE_FORMAT(FROM_UNIXTIME(`job_timecomplete`),'%Y-%m-%d'), 1) AS 'week',
 	job_id,
 	`job_name`,
 	`cpu_seconds`/60/60 AS 'cpu_hours',
@@ -224,6 +224,6 @@ SELECT
 FROM job_fact
 WHERE job_id > 148203
 AND `cpu_seconds`>0
-AND job_name LIKE 'elias%main%arno%' AND job_name NOT LIKE '%frame%'
+AND job_name LIKE 'elias%main%arno%'
 /*and job_id=153614*/
 """
