@@ -134,8 +134,7 @@ class TaskSummaryCell(_base_classes._base_TaskSummaryCell):
 	def set_tooltip(self, task):
 		if not task:
 			return ''
-		import qshot.apps.schedule.task_summary as summary
-		#reload(scratch)
+		import qshot.entities.task.page.task_summary_tooltip as summary
 		return summary.task_summary(task)
 
 
