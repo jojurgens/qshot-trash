@@ -103,11 +103,10 @@ class NoteFormController(object):
 		form = self._form
 		if self.checkForUnsavedChanges():
 			return
-
 		if context == 'CLEAR_GRID':
 			return
-
 		form._doLoadForm(context.current_note)
+
 
 	def this_fucking_save_travesty(self):
 		return self.checkForUnsavedChanges()
@@ -137,6 +136,7 @@ class NoteFormController(object):
 			vis.set_create_note_mode(self._form, 'read_note',
 						             hide_reply_boxes=False)
 			return False
+
 
 	def _saveSomething(self):
 		if self._form.STATE=='add_reply':
@@ -634,7 +634,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		          set_focus_to_grid = None,
 		          set_focus_to_new_note = True,
 		          caller = ''):
-		self.log.info('save_note called by %s' % caller)
+		self.log.info('save_note called by %s' % caller)		
 		##self.JUST_SHUT_THE_FUCK_UP = True
 		data = {'type': type,
 				'step': step}
@@ -664,8 +664,11 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			self.log.debug('Call NoteApp.save - editing existing note')
 
 			self.set_create_note_mode('read_note')
-			note = self.NoteApp.SAVE(**data)
-
+			try:
+				note = self.NoteApp.SAVE(**data)
+			except Exception as err:
+				self.NoteApp.show_error(err)
+				self.NoteApp.raise_exception(err)
 		else:
 			data.update({'author':    qshot.LoggedInUser.name.capitalize(),
 						 'link_type': self.NoteApp.context.entity_type,
@@ -694,7 +697,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				note = self.NoteApp.SAVE(auto_create_tasks=True,
 					                     all_steps_hack=all_steps_hack, **data)
 			except Exception as err:
-				self.NoteApp.show_traceback(err)
+				# Restore state to create_note, so that gui isnt left disabled
+				self.set_create_note_mode('create_note')
+				self.NoteApp.show_error(err)
+				self.NoteApp.raise_exception(err)
 
 # Dec 2, 2015
 ##		# Usually we always load the saved note, but if user is leaving...
