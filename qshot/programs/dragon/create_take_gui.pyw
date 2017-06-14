@@ -1200,11 +1200,12 @@ class AngryBobby(QtGui.QDialog):
 		self.gui.unicorn.setPixmap(qicons2.icons.rails_unicorn.getQPixmap())
 		self.setWindowIcon(qicons2.icons.rails_unicorn.getQIcon())
 
-		self.gui.message.setText(message)
-		if more_text:
-			self.gui.plainTextEdit.setPlainText(more_text)
-		else:
-			self.gui.plainTextEdit.hide()
+		#self.gui.message.setText(message)
+		#if more_text:
+		#	self.gui.plainTextEdit.setPlainText(more_text)
+		#else:
+		#	self.gui.plainTextEdit.hide()
+		self.update(title, message, more_text)
 
 		if showOk and showCancel:
 			self.gui.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Cancel|QtGui.QDialogButtonBox.Ok)
