@@ -592,11 +592,14 @@ class EntityPage(object):
 				self._loadManager.loadNotes(selected[0])
 			else:
 				self.noteApp.clear_context()
-				note_widget.box.clearNoteEdit()
+				self.note_widget.box.clearNoteEdit() # breakpoint 2017-04-16
 			#self.note_widget.headerWidget.titleLabel.show()
 		elif activeTab.__class__.__name__=='DetailsForm':
 			self
 		else:
+			if 'project_details_form' in str(activeTab):
+				warn2ings.warn('project_details_form.DetailsForm has no load method')
+				return
 			activeTab.load(selected)
 			try:
 				self.note_widget.headerWidget.titleLabel.setText('\n'+selected[0]['code'])

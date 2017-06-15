@@ -699,6 +699,7 @@ class StatusBarContents(object):
 		self.infoLabel.setText(info+'  ')
 
 	_wmi_inited = False
+
 	@qshot.swallow
 	def _setMemoryInfo(self):
 		# This can sometimes be extremely slow, so it should be disabled by default
@@ -712,13 +713,13 @@ class StatusBarContents(object):
 		#	query =  w.query(("SELECT WorkingSet FROM Win32_PerfRawData_PerfProc_Process "
 		#                      "WHERE IDProcess=%d" % os.getpid()))
 		#	result = int(query[0].WorkingSet) / 1024.0 / 1024.0
-	#
+		#
 		#	if result > 1800:
 		#		if not hasattr(self, 'MEMORY_WARNING'):
 		#			self.show_message('My head is gonna explode',
 		#		                      'qShot is running out of memory. Please restart')
 		#			self.MEMORY_WARNING = True
-	#
+		#
 		#	result = str(round(result, 2))
 		#	self.memoryLabel.setText(
 		#        '<font color=grey>Memory: %s mb (%s)</font>' % (result, round(time.time()-tm, 4)))

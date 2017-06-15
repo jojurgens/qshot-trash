@@ -7,8 +7,16 @@ if 1:
 	def set_create_note_mode(self, state, hide_reply_boxes):
 		self.log.debug2("set_create_note_mode - state='%s'" % state)
 
+
 		panel, gui = self.DADDY, self.gui
 		isNotePage = self.config_page['page_type']=='Note'
+
+		if state == 'saving_note':
+			panel.setEnabled(False)
+			self.STATE = state
+			return
+		else:
+			panel.setEnabled(True)
 
 		# validate state and set combo
 		if isinstance(state, bool):

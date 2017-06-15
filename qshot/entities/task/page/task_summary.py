@@ -301,6 +301,7 @@ if 1:
 			return ''
 		if _TIMING:
 			import qshot.apps.schedule.task_summary as summary
+			# note merge: import qshot.entities.task.page.task_summary_tooltip as summary
 			tip = summary.task_summary(task)
 			tip += '<pre>%s</pre>' % pprint.pformat(_TIMING)
 			return tip

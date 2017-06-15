@@ -564,9 +564,21 @@ class Application(object):
 		self._show_messagebox('warn', message, title)
 
 	def show_error(self, message, title=''):
-		self._show_messagebox('critical', message, title)
+		if isinstance(message, Exception):
+			if not title:
+				self._show_messagebox('critical', message.message, 
+				                      message.__class__.__name__)
+			else:	
+				self._show_messagebox('critical', repr(message), title)
+		else:
+			self._show_messagebox('critical', message, title)
 
 	def show_traceback(self, exception):
+		"""
+		Show a big and scary dialog to the user displaying a complete traceback
+		and the exception text. Then re-raise the actual exception.
+		"""
+		# todo: Show a slightly more friendly gui, w traceback text hidden by default.
 		from qshot.qt import QtGui
 		message = u'%s: %s' % (exception.__class__.__name__,
 	                          unicode(exception))

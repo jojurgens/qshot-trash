@@ -4,6 +4,7 @@ import os
 import datetime as dt
 from datetime import datetime
 import weakref
+import warnings
 
 import qshot
 from qshot import Path
@@ -102,11 +103,10 @@ class NoteFormController(object):
 		form = self._form
 		if self.checkForUnsavedChanges():
 			return
-
 		if context == 'CLEAR_GRID':
 			return
-
 		form._doLoadForm(context.current_note)
+
 
 	def this_fucking_save_travesty(self):
 		return self.checkForUnsavedChanges()
@@ -136,6 +136,7 @@ class NoteFormController(object):
 			vis.set_create_note_mode(self._form, 'read_note',
 						             hide_reply_boxes=False)
 			return False
+
 
 	def _saveSomething(self):
 		if self._form.STATE=='add_reply':
@@ -220,6 +221,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.picture_boxes = []
 		gui.noteAttachmentsWidget_placeholder.hide()
 		gui._replyBoxes_placeholder.hide()
+		self._addVersionButton()
 
 		for i in range(5):
 			self._addAttachmentButton(i+1)
@@ -357,6 +359,17 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	signal_deleteAttachment = QtCore.pyqtSignal(list)
 	signal_revertAnnotations = QtCore.pyqtSignal(list)
 
+	def _addVersionButton(self):
+		self.log.debug2('')
+		if hasattr(self, '_versionButton'):
+			# eh.... why are we deleting the old one instead of reusing it?
+			self._versionButton.hide()
+			self._versionButton.deleteLater()
+		butt = note_widgets.LinkedVersionButton(self)
+		self.gui._verticalLayout_10.addWidget(butt)
+		self._versionButton = butt
+		self._versionButton.hide()
+
 	def _addAttachmentButton(self, index):
 		self.log.debug2('')
 		butt = note_widgets.ThumbnailButton(self)
@@ -403,37 +416,48 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def _doLoadForm(self, note):
 		self.log.info(u"_doLoadForm: '%s'" % note['code']) # note['STR']
-
+		# hide email button
 		self.gui._row7_sendMail.hide()
 
+		# Disable note form if current note belongs to an inactive project,
+		# or of it is closed. Not sure if this works
 		if _note.ENABLE_DISABLE_FORM:
 			if _note.DISABLE_INACTIVE_PROJECTS \
 			   and 'project' in note \
 			   and note['project']['status'].lower() not in ('active', 'test'):
 				self.log.debug('   Project is inactive; disable form')
-				#self.setDisabled(True)
+				self.setDisabled(True)
 			elif not note or note['closed']:
 				self.log.debug('   Note is closed; disable form')
-				#self.setDisabled(True)
+				self.setDisabled(True)
 			else:
 				if not self.isEnabled():
 					self.log.debug('   Note is open; enable form')
-				#self.setEnabled(True)
+				self.setEnabled(True)
 
+		# ----------------------------------------------------------------------
+
+		# Appearently note has replies, but they have not been loaded, so do it now.
+		# Doing this inside gui is silly, perhaps
 		if note.get('reply_count') and 'replies' not in note:
 			reply_count = note['reply_count']
 			note = self.NoteApp.find_one(note['id'], joinedload=['replies'])
 			note = note.extract()
 			note['reply_count'] = reply_count
 
+		# ----------------------------------------------------------------------
+
 ##		if self.creating_something=='note':
 ##			self.set_create_note_mode('create_note', 'load_note_in_form 1')
 ##			self.gui.f_note_id.setText('fuck no')
 ##		else:
+		# Set values on debug widgets
 		self.gui.f_note_id.setText(str(note['id'])) # QtGui.QApplication.processEvents()
 		self.set_create_note_mode('read_note', caller='NoteEditArea.load_note_in_form 1') # uh
 
-		# set input widgets text
+		# ----------------------------------------------------------------------
+
+		# Set text in subject/content widgets
 		for k, v in note.items():
 			if k=='created_at' and isinstance(v, dt.datetime):
 				v = v.strftime('%a, %b %d')
@@ -446,7 +470,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			if field:
 				qth.setValue(field, v, blockSignals=True)
 
-		# set step/type button icons
+		# ----------------------------------------------------------------------
+		# Set step/type button icons
 		icon_type, icon_status, icon_step = None, None, None
 		if note:
 			icon_type = note_cell._ICONS['type'].get(note['type'])
@@ -473,9 +498,19 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			self.gui.button_status.setVisible(note['type'] == 'todo')
 		self._refresh_step_menu(note)
 
-		# show/hide replies
+		# ----------------------------------------------------------------------
+		# Show/hide widgets for replies and attached images
 		self.load_replies(note.get('replies',[]))
 		self._load_images(note)
+
+		# show hide Version button
+		if note.get('versions'):
+			if len(note['versions'])>1:
+				warnings.warn('note is connected to more than 1 version')
+			self._versionButton.load(note['versions'][0])
+		else:
+			self._versionButton.clear()
+
 
 
 	@property
@@ -526,7 +561,11 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		# Call loadNote-Form which will check for unsaved changes first. It will no
 		# do more, since we're not passing any context
 		if not force_refresh_gui:
-			self#.loadNoteForm('CLEAR_GRID')
+			if not self.NoteApp.context:
+				pass
+			else:
+				# this will fail:
+				self.loadNoteForm('CLEAR_GRID')
 
 		context = self.NoteApp.context
 		if context and context._open_notes:
@@ -626,8 +665,11 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			self.log.debug('Call NoteApp.save - editing existing note')
 
 			self.set_create_note_mode('read_note')
-			note = self.NoteApp.SAVE(**data)
-
+			try:
+				note = self.NoteApp.SAVE(**data)
+			except Exception as err:
+				self.NoteApp.show_error(err)
+				self.NoteApp.raise_exception(err)
 		else:
 			data.update({'author':    qshot.LoggedInUser.name.capitalize(),
 						 'link_type': self.NoteApp.context.entity_type,
@@ -651,9 +693,20 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				data['type'] = 'todo'
 
 			self.log.debug('Call NoteApp.save - creating new note')
-			self.set_create_note_mode('read_note')
-			note = self.NoteApp.SAVE(auto_create_tasks=True,
-						             all_steps_hack=all_steps_hack, **data)
+			self.set_create_note_mode('saving_note')
+
+			if qshot.LoggedInUser.shortname.lower()=='jo':
+				note = self.NoteApp.SAVE(auto_create_tasks=True,
+					                     all_steps_hack=all_steps_hack, **data)
+			else:
+				try:
+					note = self.NoteApp.SAVE(auto_create_tasks=True,
+					                     all_steps_hack=all_steps_hack, **data)
+				except Exception as err:
+					# Restore state to create_note, so that gui isnt left disabled
+					self.set_create_note_mode('create_note')
+					self.NoteApp.show_error(err)
+					self.NoteApp.raise_exception(err)
 
 # Dec 2, 2015
 ##		# Usually we always load the saved note, but if user is leaving...
@@ -857,9 +910,9 @@ class Emailer(object):
 		self.mailWidget.show()
 		self.mailWidget.setEnabled(True)
 
-		from qshot.api._base import resolve_one_entity
+		from qshot.api._base import resolve_one
+		note = resolve_one('Note', self.parent._note_values)
 
-		note = resolve_one_entity('Note', self.parent._note_values)
 		recipients = {}
 		for t in note.tasks:
 			recipients.update(dict((usr.id,usr) for usr in t.users))
@@ -870,7 +923,6 @@ class Emailer(object):
 
 	def sendMail(self):
 		import qshot.api.mail as mail
-		reload(mail)
 		try:
 			recipients = self.gui.email_recipients.getValue(error_level='crritical')
 		except Exception as err:
@@ -891,9 +943,6 @@ class Emailer(object):
 
 		comment = self.gui.email_comment.text()
 		obj = mail.send_note_mail(self.parent._note_values,
-				                  recipients,
-				                  qt_widget = self.parent,
-				                  callback=lambda *x: self._onMailSent(obj),
 		                          error_callback = lambda x: self._onMailSendError(x), # merge to notes
 				                  comment=comment)
 		self.emailThreads.append(weakref.proxy(obj))
