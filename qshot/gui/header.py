@@ -110,6 +110,32 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			self.menuBar.addMenu(self._menuBar_toolmenu)
 			#self.menuBar.addMenu(self._menuBar_toolmenu.debugMenu)
 
+			def createProject():
+				import qshot.entities.project.page.project_details as prj
+				self.createProjectDialog = prj.Demo(self.centralwidget)
+				self.createProjectDialog.show()
+
+			def createThing(what, app):
+				import create_entities as cr
+				if what=='User':
+					widget = cr.CreateUsers(self.centralwidget)
+				if what=='Asset':
+					widget = cr.CreateAsset(self.centralwidget, app.projectname)
+				if what=='Sequence':
+					widget = cr.CreateSequence(self.centralwidget, app.projectname)
+				if what=='Shot':
+					widget = cr.CreateShots(self.centralwidget, app.projectname)
+				if what=='Task':
+					widget = cr.CreateConfig(self.centralwidget, app.projectname)
+				widget.show()
+
+			self.actionCreateProject.triggered.connect(createProject)
+			self.actionCreateUser.triggered.connect(lambda: createThing('User', self.APP))
+			self.actionCreateAsset.triggered.connect(lambda: createThing('Asset', self.APP))
+			self.actionCreateSequence.triggered.connect(lambda: createThing('Sequence', self.APP))
+			self.actionCreateShot.triggered.connect(lambda: createThing('Shot', self.APP))
+			self.actionCreateTask.triggered.connect(lambda: createThing('Task', self.APP))
+
 			m = QtGui.QMenu(self.menuBar); m.setTitle('Help');      self.menuBar.addMenu(m)
 
 			#self._menuBar_toolmenu.debugMenu.setStyleSheet('background-color:rgb(245,245,245);color:rgb(40,40,40)')

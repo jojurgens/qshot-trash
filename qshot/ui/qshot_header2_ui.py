@@ -2107,13 +2107,13 @@ class Ui_MainWindow(object):
 		self.pushButton_3.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 2px;\n"
 "    background: rgb(80,80,80);\n"
-"    color: rgb(222,222,222); \n"
+"    color: rgb(222,222,222);\n"
 "    border:  1px  solid rgb(55,55,55);\n"
 "    border-radius: 4px;\n"
 " }\n"
 "QPushButton::hover {\n"
 "    background: rgb(110,110,110);\n"
-"    color: rgb(239,239,239); \n"
+"    color: rgb(239,239,239);\n"
 "    border:  1px  solid rgb(80,80,80);\n"
 "   /*border: 1px solid rgb(110,192,255); blue*/\n"
 " }\n"
@@ -2129,13 +2129,13 @@ class Ui_MainWindow(object):
 		self.pushButton_4.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 2px;\n"
 "    background: rgb(80,80,80);\n"
-"    color: rgb(222,222,222); \n"
+"    color: rgb(222,222,222);\n"
 "    border:  1px  solid rgb(55,55,55);\n"
 "    border-radius: 4px;\n"
 " }\n"
 "QPushButton::hover {\n"
 "    background: rgb(110,110,110);\n"
-"    color: rgb(239,239,239); \n"
+"    color: rgb(239,239,239);\n"
 "    border:  1px  solid rgb(80,80,80);\n"
 "   /*border: 1px solid rgb(110,192,255); blue*/\n"
 " }\n"
@@ -2151,13 +2151,13 @@ class Ui_MainWindow(object):
 		self.pushButton_5.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 2px;\n"
 "    background: rgb(80,80,80);\n"
-"    color: rgb(222,222,222); \n"
+"    color: rgb(222,222,222);\n"
 "    border:  1px  solid rgb(55,55,55);\n"
 "    border-radius: 4px;\n"
 " }\n"
 "QPushButton::hover {\n"
 "    background: rgb(110,110,110);\n"
-"    color: rgb(239,239,239); \n"
+"    color: rgb(239,239,239);\n"
 "    border:  1px  solid rgb(80,80,80);\n"
 "   /*border: 1px solid rgb(110,192,255); blue*/\n"
 " }\n"
@@ -2216,9 +2216,6 @@ class Ui_MainWindow(object):
 
 		self.actionCreateProject = QtGui.QAction(MainWindow)
 		self.actionCreateProject.setObjectName(_fromUtf8("actionCreateProject"))
-
-		self.actionCreateUser = QtGui.QAction(MainWindow)
-		self.actionCreateUser.setObjectName(_fromUtf8("actionCreateUser"))
 
 		self.actionCreateSequence = QtGui.QAction(MainWindow)
 		self.actionCreateSequence.setObjectName(_fromUtf8("actionCreateSequence"))
@@ -2319,23 +2316,23 @@ class Ui_MainWindow(object):
 		self.actionHealthCheck = QtGui.QAction(MainWindow)
 		self.actionHealthCheck.setObjectName(_fromUtf8("actionHealthCheck"))
 
-		self.actionProject = QtGui.QAction(MainWindow)
-		self.actionProject.setObjectName(_fromUtf8("actionProject"))
+		self.actionCreateProject1 = QtGui.QAction(MainWindow)
+		self.actionCreateProject1.setObjectName(_fromUtf8("actionCreateProject1"))
 
-		self.actionAsset = QtGui.QAction(MainWindow)
-		self.actionAsset.setObjectName(_fromUtf8("actionAsset"))
+		self.actionCreateAsset1 = QtGui.QAction(MainWindow)
+		self.actionCreateAsset1.setObjectName(_fromUtf8("actionCreateAsset1"))
 
-		self.actionSequence = QtGui.QAction(MainWindow)
-		self.actionSequence.setObjectName(_fromUtf8("actionSequence"))
+		self.actionCreateSequence1 = QtGui.QAction(MainWindow)
+		self.actionCreateSequence1.setObjectName(_fromUtf8("actionCreateSequence1"))
 
-		self.actionShot = QtGui.QAction(MainWindow)
-		self.actionShot.setObjectName(_fromUtf8("actionShot"))
+		self.actionCreateShot1 = QtGui.QAction(MainWindow)
+		self.actionCreateShot1.setObjectName(_fromUtf8("actionCreateShot1"))
 
-		self.actionNote = QtGui.QAction(MainWindow)
-		self.actionNote.setObjectName(_fromUtf8("actionNote"))
+		self.actionCreateNote = QtGui.QAction(MainWindow)
+		self.actionCreateNote.setObjectName(_fromUtf8("actionCreateNote"))
 
-		self.actionTask = QtGui.QAction(MainWindow)
-		self.actionTask.setObjectName(_fromUtf8("actionTask"))
+		self.actionCreateTask = QtGui.QAction(MainWindow)
+		self.actionCreateTask.setObjectName(_fromUtf8("actionCreateTask"))
 
 		self.actionCopy_Link = QtGui.QAction(MainWindow)
 		self.actionCopy_Link.setObjectName(_fromUtf8("actionCopy_Link"))
@@ -2372,12 +2369,16 @@ class Ui_MainWindow(object):
 
 		self.actionSolan_SHots = QtGui.QAction(MainWindow)
 		self.actionSolan_SHots.setObjectName(_fromUtf8("actionSolan_SHots"))
-		self.menuCreate.addAction(self.actionProject)
-		self.menuCreate.addAction(self.actionAsset)
-		self.menuCreate.addAction(self.actionSequence)
-		self.menuCreate.addAction(self.actionShot)
-		self.menuCreate.addAction(self.actionNote)
-		self.menuCreate.addAction(self.actionTask)
+
+		self.actionCreateUser = QtGui.QAction(MainWindow)
+		self.actionCreateUser.setObjectName(_fromUtf8("actionCreateUser"))
+		self.menuCreate.addAction(self.actionCreateProject)
+		self.menuCreate.addAction(self.actionCreateUser)
+		self.menuCreate.addAction(self.actionCreateAsset)
+		self.menuCreate.addAction(self.actionCreateSequence)
+		self.menuCreate.addAction(self.actionCreateShot)
+		self.menuCreate.addAction(self.actionCreateNote)
+		self.menuCreate.addAction(self.actionCreateTask)
 		self.menuBookmarks.addAction(self.actionElias_Shots)
 		self.menuBookmarks.addAction(self.actionSolan_SHots)
 		self.menuBar.addAction(self.menuCreate.menuAction())
@@ -2451,7 +2452,6 @@ class Ui_MainWindow(object):
 		self.actionXml.setText(_translate("MainWindow", "Csv", None))
 		self.actionHtml.setText(_translate("MainWindow", "Html", None))
 		self.actionCreateProject.setText(_translate("MainWindow", "Project", None))
-		self.actionCreateUser.setText(_translate("MainWindow", "User", None))
 		self.actionCreateSequence.setText(_translate("MainWindow", "Sequence", None))
 		self.actionCreateShot.setText(_translate("MainWindow", "Shot", None))
 		self.actionCreateAsset.setText(_translate("MainWindow", "Asset", None))
@@ -2481,12 +2481,12 @@ class Ui_MainWindow(object):
 		self.actionQubeLocker.setText(_translate("MainWindow", "QubeLocker", None))
 		self.actionConfigure_Groups.setText(_translate("MainWindow", "Configure ", None))
 		self.actionHealthCheck.setText(_translate("MainWindow", "HealthCheck", None))
-		self.actionProject.setText(_translate("MainWindow", "Project", None))
-		self.actionAsset.setText(_translate("MainWindow", "Asset", None))
-		self.actionSequence.setText(_translate("MainWindow", "Sequence", None))
-		self.actionShot.setText(_translate("MainWindow", "Shot", None))
-		self.actionNote.setText(_translate("MainWindow", "Note", None))
-		self.actionTask.setText(_translate("MainWindow", "Task", None))
+		self.actionCreateProject1.setText(_translate("MainWindow", "Project", None))
+		self.actionCreateAsset1.setText(_translate("MainWindow", "Asset", None))
+		self.actionCreateSequence1.setText(_translate("MainWindow", "Sequence", None))
+		self.actionCreateShot1.setText(_translate("MainWindow", "Shot", None))
+		self.actionCreateNote.setText(_translate("MainWindow", "Note", None))
+		self.actionCreateTask.setText(_translate("MainWindow", "Task", None))
 		self.actionCopy_Link.setText(_translate("MainWindow", "Copy Link", None))
 		self.actionCopy_Shot_Names.setText(_translate("MainWindow", "Copy Shot Names", None))
 		self.actionCopy_SHot_names_comma_separated.setText(_translate("MainWindow", "Copy Shot names (comma separated)", None))
@@ -2499,6 +2499,7 @@ class Ui_MainWindow(object):
 		self.actionApply_Audio.setText(_translate("MainWindow", "Apply Audio", None))
 		self.actionElias_Shots.setText(_translate("MainWindow", "Elias Shots", None))
 		self.actionSolan_SHots.setText(_translate("MainWindow", "Solan Shots", None))
+		self.actionCreateUser.setText(_translate("MainWindow", "User", None))
 
 
 if __name__ == "__main__":
