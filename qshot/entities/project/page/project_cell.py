@@ -84,15 +84,18 @@ def _group(number):
 # ------------------------------------------------------------------------------
 
 class ProjectDelegate(qgrid_delegates.BaseDelegate):
-	def paint(self, painter, option, index):
+	pass
+	def paintXXXXX(self, painter, option, index):
 		'''Paints an icon on the left``'''
+		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 		r = option.rect
 		painter.drawText(r.x() + 22,
 	                     r.y() + 2,
 	                     r.width() - 6,
 	                     r.height() - 2,
 	                     Qt.AlignLeft | Qt.AlignTop,
-	                     'ProjectDelegate')
+	                     cellDataX['display'])
+		self.drawGrid(painter, option, index, colConfigX)
 
 
 ##		item, cell = self.getData(index)

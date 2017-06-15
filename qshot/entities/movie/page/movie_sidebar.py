@@ -17,9 +17,9 @@ class SideBar(shot_sidebar.SideBar):
 		self._debug2('')
 		ADD = self.gui.accordion_widget.addItem
 
-		self.boxes = odict()
-		self.boxes.seqlist = ('seqlist', 'Sequence')
-		self._add_box('seqlist', 'Sequence')
+		#self.boxes = odict()
+		#self.boxes.seqlist = ('seqlist', 'Sequence')
+		self.gui._add_box('seqlist', 'Sequence')
 
 		steps3 = cnf_tasks.get_steps3('Shot', self.config_page['projectname'], playable=True)
 		if self.config_page['project']['code'] == 'solan2':

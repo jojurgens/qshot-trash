@@ -186,7 +186,7 @@ class SideBarGui(sidebar.SideBarGui):
 
 		def reloadBox():
 			guiValues = sb_load.getGuiValues(DADDY, caller='reloadBox')
-			self._loadFilterBoxes(guiValues, caller='reloadBox')
+			self.DADDY._loadFilterBoxes(guiValues, caller='reloadBox')
 		self._reloadButton = qtw.PushButton(DADDY, 'Reload',
 				                            clicked=reloadBox,
 				                            parentLayout=lay1)
