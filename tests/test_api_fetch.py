@@ -62,11 +62,9 @@ def _test_assert_is_one_to_many(obj):
 	# ensure that we get exception when trying to fetch on none-o2m columns
 	# This uses qshot.sql.inspect.is_one_to_many(), so should be considered
 	# test for that as well
-
 	err = assert_raises(api.SchemaError,
                         obj._fetch_one_to_many, 'code',
                         error_message_match = 'Found no property named*on table*')
-
 
 	err = assert_raises(api.SchemaError,
                         obj._fetch_one_to_many, 'Sequence',
