@@ -589,3 +589,33 @@ def _QCombo_showPopup(self, *x):
 	QtGui.QComboBox.showPopup(self)
 
 # ------------------------------------------------------------------------------
+
+
+class Demo(QtGui.QDialog):
+	_app_id = ('x', 'y')
+	def __init__(self, parent):
+		super(Demo, self).__init__(parent)
+		self.setWindowTitle("Create Project")
+		self.resize(270, 1000)
+		lay = QtGui.QVBoxLayout(self)
+		widget = QtGui.QWidget()
+		lay.addWidget(widget)
+
+		import qshot.entities.project.page.ui.project_details_ui as ui
+		gui = ui.Ui_Form()
+		gui.setupUi(widget)
+
+
+		def on_save(x):
+			import pprint
+			text.setHtml('<pre>%s</pre>'%pprint.pformat(x))
+
+		#gui.button_save.clicked.disconnect(gui.save)
+		gui.button_save.clicked[bool].connect(on_save)
+
+
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+	widget = Demo(None)
+	widget.show()
+	app.exec_()
