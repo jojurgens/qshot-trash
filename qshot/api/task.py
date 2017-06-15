@@ -109,7 +109,7 @@ def create(entity,
 	entity = base.resolve_one(entity['entity_type'], entity)
 
 	if entity['entity_type'] not in ('Asset', 'Shot'):
-		raise base.SchemaError('Tasks can only be linked to shots or assets (for now)')
+		raise qshot.SchemaError('Tasks can only be linked to shots or assets (for now)')
 
 
 	if not pipeline_task:
@@ -267,7 +267,7 @@ def _check_input_arguments(args):
 	columns = m.Task.columns()
 	errors = [x for x in args.keys() if x not in columns and x != 'artist']
 	if errors:
-		raise _base.SchemaError("Task has no column%s named '%s'" \
+		raise qshot.SchemaError("Task has no column%s named '%s'" \
 		                        % (['','s'][len(errors)>1], ', '.join(errors)))
 
 	for k in ('step','status'):
