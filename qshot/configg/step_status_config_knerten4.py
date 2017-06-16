@@ -10,6 +10,8 @@ K4_STATUS_DEFAULT = ['wtg', # Not Ready
                      'rev', # To Approval
                      'apr', # Approved
                      'rej', # Rejected
+                     'tchk',# TeckCheck
+                     'tfix', # TechFix
                      'fin', # Final
                      'hld', # Stopped/On Hold
                      'omt'  # Omit
