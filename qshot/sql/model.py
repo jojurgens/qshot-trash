@@ -737,8 +737,10 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		return value
 
 	def _set_duration(self, cut_in=None, cut_out=None):
-		cut_in  = cut_in  or self.cut_in
-		cut_out = cut_out or self.cut_out
+		if cut_in is None:
+			cut_in = self.cut_in
+		if cut_out is None:
+			cut_out = self.cut_out
 
 		if cut_in is not None and cut_out is not None:
 			if (cut_in, cut_out) == (0,0):
