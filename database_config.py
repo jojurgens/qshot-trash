@@ -24,7 +24,7 @@ else:
 
 	# ==========================================================================
 	# DAAAANGEEEEROUS OH MY GOD WE ALL GONNA DIIIIIEEEEE
-	TEST_DB = False
+	TEST_DB = True
 
 	if TEST_DB:
 		# Double check, in case we deployed this while drunk

@@ -34,7 +34,7 @@ MINIMUM_AUDIO_LENGTH = 30
 
 
 #length_audio = 'DEPRECTAED',
-#offset_seconds=-1,
+#audio_offset=-1,
 
 def export_shot_audio(audio_seq    = '',
                       audio_shot   = '',
@@ -54,7 +54,7 @@ def export_shot_audio(audio_seq    = '',
     shot            record    Shot database record
     shot_start           int       Source audio in point
     length_audio    int       Length of chunk to export
-    offset_seconds  float     Start frame in seconds
+    audio_offset  float     Start frame in seconds
     callback        callable  DISABLED. Optional callback function to print or display warning messages
     skip_existing   bool      Silenty skip audio files that already exist
     overwrite       bool      Overwrite existing files, or raise OSError if ``False`` and file exists
@@ -70,7 +70,7 @@ def export_shot_audio(audio_seq    = '',
             'fps':            fps,
 	        'audio_length':   shot_end - shot_start, # NOT +1!
 	        'audio_start':    shot_start - audio_offset,
-            'offset_seconds': float(shot_start - audio_offset) / -fps,
+            'audio_offset': float(shot_start - audio_offset) / -fps,
             'audio_seq':      audio_seq,
             'audio_shot':     audio_shot}
 
@@ -83,7 +83,7 @@ def export_shot_audio(audio_seq    = '',
 	                     'end={audio_length},fps={fps}.movieproc')\
                          .format(**ARGS)
 	ARGS['rv_command'] = ('{rvio} [ "{movieproc}" 0-{audio_length} "{audio_seq}" '
-		                  '-ao {offset_seconds} ] -fps {fps} -v -o "{audio_shot}"')\
+		                  '-ao {audio_offset} ] -fps {fps} -v -o "{audio_shot}"')\
 	                      .format(**ARGS)
 	logger('Rv Command: %s' % ARGS['rv_command'])
 
@@ -165,7 +165,7 @@ def _create_audiofile_db_record(shot, audio_data, commit=True):
 	             'shot_edit_out': shot.edit_out,
 	             'shot_cut_in':   shot.cut_in,
 	             'shot_cut_out':  shot.cut_out,
-	             'audio_record_name': audio_name})
+	             'audiofile_record_name': audio_name})
 
 	for k,v in data.items():
 		if isinstance(v, Path):
@@ -187,7 +187,6 @@ def _create_audiofile_db_record(shot, audio_data, commit=True):
 		data['audio_shot_vo_name'] = Path(data['audio_shotfiles'][0]).name
 		data['audio_seq_vo_name']  = Path(data['audio_seq']).name
 
-	#audiofile.data = data
 	if 'audio_shotfiles' in data: # stop motion VoMuFx
 		data['file_created'] = Path(data['audio_shotfiles'][-1]).created().datetime
 	else:
@@ -216,8 +215,8 @@ def _create_audiofile_db_record(shot, audio_data, commit=True):
 				              path_base  = path_base,
 		                      data       = data,
 		                      file_created = data['file_created'],
-		                      offset_seconds = data['offset_seconds'],
-		                      offset_microseconds = int((data['offset_seconds'] / data['fps']) * 1000000))
+		                      audio_offset = data['audio_offset'],
+		                      offset_microseconds = int((data['audio_offset'] / data['fps']) * 1000000))
 		audiofile.add_to_session()
 
 
@@ -228,6 +227,11 @@ def _create_audiofile_db_record(shot, audio_data, commit=True):
 	        '<b>Source date:</b> {audio_seq_date_str}').format(**data)
 ##	 '<b>Head/tail:</b>{head}/{tail} - '
 
+	if commit:
+		Shot.commit()
+	data['audiofile_record_id'] = audiofile.id
+
+	[data.pop(k,None) for k in ('movieproc','rvio','result','audio_seq_date_str')]
 	activity = 	Activity('Exported audio %s/%s: %s' % (shot.projectname, shot.code, audio_name),
 	                    name='Exported audio',
 	                    project_id = shot.project_id,

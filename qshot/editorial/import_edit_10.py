@@ -288,6 +288,7 @@ class Importer(object):
 			seq_activity.commit()
 
 		for shotname, changes in self.changes.items():
+			_log('Save activity for %s' % shotname)
 			if len(changes) > 1:
 				data = {
 					'sequence_activity': seq_activity.id,
@@ -306,7 +307,7 @@ class Importer(object):
 					text2 = 'Import edl - Change shot length'
 				else:
 					text2 = 'Import edl'
-				_log('%s -- %s' % (text2, text))
+				#_log('%s -- %s' % (text2, text))
 				text2 = '%s\n%s' % (text2, text)
 
 				shot_activity = dict(code = ("Imported sequence '%s' into project '%s'"
@@ -343,10 +344,7 @@ class Importer(object):
 			if sequences:
 				_log('Use existing sequence %s' % sequences[0])
 				self.sequence = sequences[0]
-				self.shots = self.sequence.shots#Shot.find(Shot.sequence==self.sequence, precommit=False)
-				self.shots = dict((s.code,s) for s in self.shots)
 			else:
-				self.shots = {}
 				if auto_create:
 					self.sequence = Sequence(code=self._seqname,
 										     project=self.project, precommit=False)
@@ -356,6 +354,8 @@ class Importer(object):
 				else:
 					self.sequence = None
 
+		if not self.shots:
+			self.shots = dict((s.code,s) for s in self.sequence.shots)
 		return self.project, self.sequence, self.shots
 
 
@@ -975,7 +975,7 @@ class ExportAudio(object):
 					'shot_end':      s.edit_out+1,
 					#'length_audio':  s.cut_duration,
 					'fps':           self.project.fps,
-					'offset_seconds':float(s.edit_in) / self.project.fps * -1,
+					'audio_offset':float(s.edit_in) / self.project.fps * -1,
 					'overwrite':     overwrite,
 					'skip_existing': skip_existing,
 					'dry_run':       dry_run,
@@ -985,13 +985,13 @@ class ExportAudio(object):
 				_log('')
 				_log(('Export {shotname}'
 				      '\n  "{audio_shot}" - {shot_start}-{shot_end}'
-				      '\n  length: {length} - offset_seconds: {offset_seconds}'
+				      '\n  length: {length} - audio_offset: {audio_offset}'
 				      ).format(length=s.cut_duration, shotname=s.code, **args))
 			elif verbosity==2:
 				args['print_'] = True
 				_log('-'*100)
 				_log(('EXPORTING "{audio_shot}" - {shot_start}-{shot_end}'
-				      ' (length: {length} - offset_seconds: {offset_seconds}').format(length=s.cut_durationm **args))
+				      ' (length: {length} - audio_offset: {audio_offset}').format(length=s.cut_durationm **args))
 				args['print_'] = True
 
 			export_result = self.export_shot(**args)
@@ -1009,7 +1009,7 @@ class ExportAudio(object):
 
 
 	def export_shot(self, audio_seq='', audio_shot='',
-		            shot_start=None, shot_end=None, offset_seconds=None, fps=None,
+		            shot_start=None, shot_end=None, audio_offset=None, fps=None,
 		            skip_existing=True, overwrite=False,
 		            callback=None, dry_run=False, logger=None):
 		args = locals().copy(); del(args['self'])
@@ -1022,7 +1022,7 @@ class ExportAudio(object):
 
 		def _repr_html_(self):
 			import jinja2
-			headers = ['id','shotname','start','end','fps','offset_seconds',
+			headers = ['id','shotname','start','end','fps','audio_offset',
 					   'result','result_message','audio_shot']
 
 			#data = data or self.result
@@ -1124,13 +1124,17 @@ class ImportEdlApp(Application):
 		self._changelist = ChangeList(self, self.importer, *args, **kwargs)
 		return self._changelist
 
-	def export_audio(self, execute=True, **kwargs):
+	def export_audio(self, execute=True, overwrite=False, skip_existing=True, **kwargs):
 		# (self, app, project, sequence, shots, import_dir, custom_edit_name=False,
 		#        path_movie='', path_audio='', path_edl='', version = None):
 		if not self.importer:
 			self.importer = self.get_importer()
 		if not self.importer.shots:
 			self.importer._get_database_records()
+		shots = sorted(self.importer.shots.values(), key=lambda s: s['code'])
+		if not shots:
+			warnings.warn('No shots found. Cannot create audio')
+			return
 		args = dict(project = self.importer.project,
 				    sequence = self.importer.sequence,
 		            shots = sorted(self.importer.shots.values(), key=lambda s: s['code']),
@@ -1140,11 +1144,13 @@ class ImportEdlApp(Application):
 		            #path_movie = self.paths.movie,
 		            #path_audio = self.paths.audio,
 		            #path_edl = self.paths.edl,
+
 		            version = None)
 		args.update(kwargs)
 		self.audio_exporter = ExportAudio(self, **args)
 		if execute:
-			self.audio_exporter.execute()
+			self.audio_exporter.execute(overwrite=overwrite,
+			                            skip_existing=skip_existing)
 		return self.audio_exporter
 
 	def create_version(self, *args, **kwargs):
@@ -1267,7 +1273,7 @@ def _extract_shotdata(shots, strip_thumbnails=False):
 	return pickleshots
 
 if __name__=='__main__':
-	SEQNAME = 'q001.0'
+	SEQNAME = 'q024.0'
 	while not SEQNAME:
 		seq = raw_input('Please enter sequence name:')
 		import qconfig.naming
@@ -1298,8 +1304,8 @@ if __name__=='__main__':
 	#---------------------------------------------------------------------------
 	app = ImportEdlApp(**ARGS)
 	app.preview()
-	app.export_audio()
-	#app.import_sequence(dry_run=False)
+	app.import_sequence(dry_run=False, create_thumbnails=False)
+	app.export_audio(overwrite=True)
 	#---------------------------------------------------------------------------
 
 	print '\n\n' + ('-=+=' * 50)
