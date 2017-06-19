@@ -52,9 +52,9 @@ def export_shot_audio(audio_seq    = '',
     audio_seq       str       Source
     audio_shot      str       Destination
     shot            record    Shot database record
-    shot_start           int       Source audio in point
+    shot_start      int       Source audio in point
     length_audio    int       Length of chunk to export
-    audio_offset  float     Start frame in seconds
+    audio_offset    float     Offset in seconds
     callback        callable  DISABLED. Optional callback function to print or display warning messages
     skip_existing   bool      Silenty skip audio files that already exist
     overwrite       bool      Overwrite existing files, or raise OSError if ``False`` and file exists
@@ -70,14 +70,15 @@ def export_shot_audio(audio_seq    = '',
             'fps':            fps,
 	        'audio_length':   shot_end - shot_start, # NOT +1!
 	        'audio_start':    shot_start - audio_offset,
-            'audio_offset': float(shot_start - audio_offset) / -fps,
+            'audio_offset-WRONG': float(shot_start - audio_offset) / -fps,
+            'audio_offset':   audio_offset,
             'audio_seq':      audio_seq,
             'audio_shot':     audio_shot}
 
 	# Rv has a bug with extracting very short audio, so enforce minimum length
 	# TODO: Test if this still is the case
-	if ARGS['audio_start'] < MINIMUM_AUDIO_LENGTH:
-		ARGS['audio_start'] = MINIMUM_AUDIO_LENGTH
+	##if ARGS['audio_start'] < MINIMUM_AUDIO_LENGTH:
+	##	ARGS['audio_start'] = MINIMUM_AUDIO_LENGTH
 
 	ARGS['movieproc'] = ('solid,red=1,green=1,blue=1,start=0,'
 	                     'end={audio_length},fps={fps}.movieproc')\
@@ -254,13 +255,13 @@ if __name__=='__main__':
 	FPS = 25
 	MOVIE_START = 899875
 	AUDIO_OFFSET = 899875
-	AUDIO_SEQ  = r"N:\knerten4\editorial\qshot_import\q000.0_movie\KNERTEN_PICTURELOCK_20170113_VO_CAM\KNERTEN_PICTURELOCK_20170113_VO.wav"
-	AUDIO_SHOT = r'N:\knerten4\footage\{seqname}\audio\{code}_v001.wav'
-	#AUDIO_SHOT = r'N:\knerten4\footage\audio_test\{code}_v001-{edit_in}.wav'
+	AUDIO_SEQ  = r"N:\kutoppen\editorial\qshot_import\q000.0_movie\KNERTEN_PICTURELOCK_20170113_VO_CAM\KNERTEN_PICTURELOCK_20170113_VO.wav"
+	AUDIO_SHOT = r'N:\kutoppen\footage\{seqname}\audio\{code}_v001.wav'
+	#AUDIO_SHOT = r'N:\kutoppen\footage\audio_test\{code}_v001-{edit_in}.wav'
 
 	from qshot import api
 	shots = api.find('Shot', [['status','is_not','omt'],
-	                          ['projectname','is','knerten4']])
+	                          ['projectname','is','kutoppen']])
 
 	# We need to use sqa records, not qshot entities for now, so that Activity
 	# saving works. Will refactor
