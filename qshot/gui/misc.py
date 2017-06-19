@@ -2,7 +2,7 @@
 import os, time, sys
 
 import qshot
-import _qshot_core
+import qshot.core
 from qshot.qt import QtGui, QtCore, Qt, NoCrashThread
 import qshot.icons2 as qicons
 from qshot.lib.qpath import Path
@@ -521,7 +521,7 @@ class _DebugMenuActions(object):
 			self.raiseException()
 		except Exception as err:
 			import qshot.lib.debug
-			qshot.lib.debug.show_stacktrace(self, err)
+			qshot.lib.debug.show_stacktrace(self.menu, err)
 
 	def addWidgetToolTips(self):
 		try:

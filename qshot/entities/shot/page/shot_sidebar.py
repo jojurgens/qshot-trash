@@ -383,8 +383,8 @@ class _Box_SmShotData(sidebar_box2.Box_FilterRows):
 
 		APP = qshot._get_app_from_parent(self.parent()) # 2.6.5 tags
 		if APP:
-			APP.register_widget('Shot', project_id,
-		                        'tagCombo', self.TAGS_2016)
+			APP.gui.register_widget('Shot', project_id,
+			                        'tagCombo', self.TAGS_2016)
 
 	def __load_and_filters(): pass
 
@@ -777,8 +777,8 @@ def tagFiltersHack(self, api_cache, project_id):
 
 	APP = qshot._get_app_from_parent(self.parent())
 	if APP:
-		APP.register_widget('Shot', project_id,
-	                        'tagCombo', self.TAGS_2016)
+		APP.gui.register_widget('Shot', project_id,
+		                        'tagCombo', self.TAGS_2016)
 
 	if self.config_page.projectname=='solan3': # dbconfig
 		tagstrings = [{'code': t, 'id': t}
@@ -806,8 +806,8 @@ def tagFiltersHack(self, api_cache, project_id):
 
 		APP = qshot._get_app_from_parent(self.parent())
 		if APP:
-			APP.register_widget('Shot', project_id,
-		                        'tagCombo_vfx', self.TAGS_2016_vfx)
+			APP.gui.register_widget('Shot', project_id,
+			                        'tagCombo_vfx', self.TAGS_2016_vfx)
 
 
 if __name__ == '__main__':

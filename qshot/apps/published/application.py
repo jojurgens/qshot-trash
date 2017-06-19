@@ -14,13 +14,14 @@ if __name__=='__main__':
 import qshot
 qshot.NO_SPLASHSCREEN = True
 qshot.QGRID_ENTITY = False
-import _qshot_core
+import qshot.core
 from qshot.apps.published import __version__
 
 def _show_splashscreen():
-	x,y,z, qapp = _qshot_core._init_qt()
+	from qshot.core.application import _show_splashscreen
+	x,y,z, qapp = qshot.core._init_qt()
 	del(x,y,z)
-	_splashscreen  = _qshot_core._show_splashscreen('qshot_loader.jpg')
+	_splashscreen  = _show_splashscreen('qshot_loader.jpg')
 	return qapp, _splashscreen
 
 if __name__=='__main__':
@@ -36,7 +37,7 @@ import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 MAYA = 'maya' in sys.executable
 
-class PublishApp(_qshot_core.Application):
+class PublishApp(qshot.core.Application):
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-QLoad_beta32'
 	__version__ = __version__
 	_log = loggers.register_logger(_LOGNAME+'.APP')
@@ -109,7 +110,7 @@ class PublishApp(_qshot_core.Application):
 			# This should have been picked up elsewhere, so if thiis signal;
 			# made it all the way here, something is wrong
 			raise FloatingPointError('sdjskjdksjkdjskjd')
-		publish_scratch.APP_execute_command(self, operation, args, _qshot_core.Application)
+		publish_scratch.APP_execute_command(self, operation, args, qshot.core.Application)
 
 
 	def show_qpublish(self):
@@ -246,8 +247,8 @@ def _launch_parented_single_instance(parent):
 			sys.path.append(r'C:\qvisten_pipeline\python\py27-x64')
 			sys.path.append(r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2016')
 
-		import _qshot_core
-		splashscreen  = _qshot_core._show_splashscreen('qshot_loader.jpg')
+		import qshot.core
+		splashscreen  = qshot.core._show_splashscreen('qshot_loader.jpg')
 
 		import qshot.apps.published.application as pub_app
 		print 'QLOAD imports',round(time.time()-tm, 3)

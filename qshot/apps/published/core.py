@@ -13,24 +13,24 @@ def start():
 
 def gui(parent=None, app=None):
 	import sys, warnings
-	import _qshot_core
+	import qshot.core
 	import qshot
 	qshot.NO_SPLASHSCREEN = True
 
-	if parent or _qshot_core.MAYA:
+	if parent or qshot.core.MAYA:
 		if r'C:\qvisten_pipeline\python\py27-x64' not in sys.path:
 			warnings.warn(r"WARNING: Adding r'C:\qvisten_pipeline\python\py27-x64' to sys.path")
 			sys.path.append(r'C:\qvisten_pipeline\python\py27-x64')
 			sys.path.append(r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2016')
 
-	if not parent and _qshot_core.MAYA:
+	if not parent and qshot.core.MAYA:
 		import qshot.qt
 		parent = qshot.qt.mayaWindow
 
 	if parent and getattr(parent, '_QLOAD'):
 		return parent._QLOAD
 
-	splashscreen  = _qshot_core._show_splashscreen('qshot_loader.jpg')
+	splashscreen  = qshot.core._show_splashscreen('qshot_loader.jpg')
 	if not app:
 		app = start()
 	splashscreen.hide()
@@ -44,8 +44,8 @@ def gui(parent=None, app=None):
 def launch():
 	TM = _time.time()
 	GUI = gui()
-	import _qshot_core
-	if _qshot_core.MAYA:
+	import qshot.core
+	if qshot.core.MAYA:
 		GUI.show()
 		return GUI
 	else:

@@ -14,17 +14,17 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 _tm = time.time()
-import _qshot_core
-print 'Import _qshot_core', round(time.time()-_tm, 3); _tm = time.time()
+import qshot.core
+print 'Import qshot.core', round(time.time()-_tm, 3); _tm = time.time()
 import qshot
 qshot.NO_SPLASHSCREEN = True
 print 'Import qshot', round(time.time()-_tm, 3); _tm = time.time()
 
 import config as appconfig
 def _show_splashscreen():
-	x,y,z, qapp = _qshot_core._init_qt()
+	x,y,z, qapp = qshot.core._init_qt()
 	del(x,y,z)
-	_splashscreen  = _qshot_core._show_splashscreen(appconfig._splashscreen)
+	_splashscreen  = qshot.core._show_splashscreen(appconfig._splashscreen)
 	return qapp, _splashscreen
 
 if __name__=='__main__':
@@ -42,7 +42,7 @@ import gui as ms_gui
 
 _LOGNAME = loggers.get_logname(__file__)
 
-class MsSyncApp(_qshot_core.Application):
+class MsSyncApp(qshot.core.Application):
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-MsSync'
 	__version__ = qshot.__id__
 	_log = loggers.register_logger(_LOGNAME+'.APP')

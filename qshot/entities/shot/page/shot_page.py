@@ -114,7 +114,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			self.__log.debug('no shotlist; abort')
 			return
 
-		self.GRID.LOADER.reload('set_step')
+		self.GRID.LOADER.reload17('set_step')
 
 
 	def get_info(self, length_key=''):

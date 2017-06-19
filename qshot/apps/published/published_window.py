@@ -50,12 +50,12 @@ if __name__=='__main__':
 #os.environ['QSHOT_SQLITE'] = 'True'
 
 ##import database_config as main_config
-##import _qshot_core
+##import qshot.core
 ##
 ##if __name__=='__main__':
-##	x,y,z, qapp = _qshot_core._init_qt()
+##	x,y,z, qapp = qshot.core._init_qt()
 ##	del(x,y,z)
-##	_splashscreen  = _qshot_core._show_splashscreen('qshot_loader.jpg')
+##	_splashscreen  = qshot.core._show_splashscreen('qshot_loader.jpg')
 TIME_TOTAL = time.time()
 import qshot
 qshot.NO_SPLASHSCREEN = True

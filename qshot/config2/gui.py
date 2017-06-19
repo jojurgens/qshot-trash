@@ -1,5 +1,5 @@
-import _qshot_core
-SCHEME = _qshot_core.SCHEME
+import qshot.core
+SCHEME = qshot.core.SCHEME
 
 if SCHEME=='light':
 	import _scheme_light.colors_light as colors

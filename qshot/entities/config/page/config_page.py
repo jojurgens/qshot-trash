@@ -175,7 +175,7 @@ class ConfigEditorApp(qshot.application.QshotApp):
 
 
 if __name__=='__main__':
-	import _qshot_core as core
+	import qshot.core as core
 	splashcreen  = core._show_splashscreen('qconfig.jpg')
 	import qshot
 	qshot.NO_SPLASHSCREEN = True

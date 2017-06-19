@@ -9,7 +9,7 @@ while os.path.basename(x) != 'qshot':
 imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
-import _qshot_core
+import qshot.core
 from qshot.qt import QtGui,QtCore, Qt
 import qshot.gui.pages.entity_page
 import qshot.gui.pages.entity_tabs
@@ -161,7 +161,7 @@ class Window(QtGui.QMainWindow):
 ##	print 'Total      ', round(time.time()-TM_TOTAL, 3)
 ##	return gui
 
-class QMachinesApp(_qshot_core.Application):
+class QMachinesApp(qshot.core.Application):
 	__id__ = ('qScripts','QMachines')
 
 	name = 'QMachines'

@@ -462,7 +462,7 @@ def _demo(sidebar_class=SideBar, **kwargs):
 	from qshot.qt.window import MainWindow
 	import qshot.gui.main_config
 
-	from _qshot_core import Application
+	from qshot.core import Application
 	class AppSb2019(Application):
 		__id__ = ['foo','bar']
 		pass

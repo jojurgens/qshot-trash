@@ -6,7 +6,7 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
 # ------------------------------------------------------------------------------
-import _qshot_core as core
+import qshot.core as core
 
 _APP = None
 

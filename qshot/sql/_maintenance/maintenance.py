@@ -39,8 +39,8 @@ _DEBUG_RAISE_ON_ALL = False
 class MaintenanceError(Exception):
 	pass
 
-import _qshot_core
-class MaintenanceApp(_qshot_core.Application):
+import qshot.core
+class MaintenanceApp(qshot.core.Application):
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-MaintenanceApp'
 	def __init__(self, errorlogging=True, *args, **kwargs):
 		super(MaintenanceApp, self).__init__(errorlogger = '',

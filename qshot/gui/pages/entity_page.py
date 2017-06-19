@@ -8,6 +8,7 @@ import warnings
 ttm = time.time
 
 import qshot
+import qshot.core
 from qshot import Path
 import qshot.application
 import qshot.config as CONFIG
@@ -339,8 +340,7 @@ class EntityPage(object):
 		config_global = self.APP.global_config
 
 		# WingIDE auto completion:
-		import _qshot_core
-		isinstance(self.APP, _qshot_core.Application) # WingIDE
+		isinstance(self.APP, qshot.core.Application) # WingIDE
 		#import qshot.application
 		#isinstance(self.APP, qshot.application.QshotApp) # WingIDE
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
@@ -1556,7 +1556,7 @@ class EntityPage(object):
 			return
 
 		entities = [x.sourcedata for x in rows]
-		self.APP.open_dir(entities)
+		self.APP.gui.open_dir(entities)
 
 
 	def cmd_create(self):

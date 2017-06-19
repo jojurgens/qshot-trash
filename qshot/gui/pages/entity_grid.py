@@ -138,7 +138,7 @@ class Grid(object):
 
 		# fix later:
 		# Always call App.validator when setting values, although its only used on Asset.code now.
-		##if not not all([self.APP.validate(self.page_type, column, value, rows):
+		##if not not all([self.APP.gui.validate(self.page_type, column, value, rows):
 		##	# Just reload whole grid, so updated value is removed.
 		##	# Of course this should be done in a  better way
 		##	self.reload()

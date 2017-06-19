@@ -303,7 +303,7 @@ def _extract_from_path(path, errors='strict', entity=True, step=True, tasks=Fals
 		step2 = resolve.asset_step(path, project, errors='warn')
 
 	if step2 and tasks:
-		tasks2  = find('Task', asset_id=entity.id, step=step2)
+		tasks2  = find('Task', asset_id=entity['id'], step=step2)
 
 	if tasks:
 		##print 'RESOLVED',caller, round(time.time()-tm, 3), step, entity, tasks

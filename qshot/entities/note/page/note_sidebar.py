@@ -152,6 +152,9 @@ class SideBar(sidebar.SideBar):
 		}
 		return filters
 
+	def saveSidebarSettings_2019(self): # SideBar
+		return
+
 
 if __name__ == '__main__':
 	PEKKA = True

@@ -653,7 +653,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 
 	def clear(self):
 		self.__debug('clear %s'%self._WIDGETNAMEX)
-		if self._built:# bug737 lazy showEvent buyild not working
+		if self._built and hasattr(self.content, 'CONTROLLER'):# bug737 lazy showEvent buyild not working
 			self.content.CONTROLLER.clear()
 			#print '2.4: self.content.GRID._current_filters = None'
 			self.content.GRID.LOADER._current_filters = None

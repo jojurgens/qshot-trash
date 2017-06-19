@@ -33,6 +33,7 @@ OVERWRITE_MOV = True
 PROJECT_ROOT_HACKBANG = {
     'solan2': 'C:/QVISTEN/solan2',
     'hakkebakke': 'N:/hakkebakke',
+    'kutoppen': 'N:/kutoppen',
     'olsenbanden_2016': 'P:/olsenbanden_2016',
     'elias': 'N:/elias',
     'solan3': 'N:/elias',
@@ -179,10 +180,10 @@ class ImportSequence(object):
 		# TODO: Check if names are correct already
 		seqname = seqname or self._seqname
 		names = []
-		for i, cut in enumerate(cuts):			
+		for i, cut in enumerate(cuts):
 			if self._projectname=='knerten4':
 				cut.CODE = '%s %s %s' % (cut.lines[0].split(' ')[0], cut.reel, cut.clip_name)
-			else:	
+			else:
 				num = i + 1
 				cut.CODE = '{seqname}_s{num:03d}.0'.format(**locals())
 			names.append(cut.CODE)
@@ -709,16 +710,16 @@ def _extract_shotdata(shots, strip_thumbnails=False):
 
 
 if __name__=='__main__':
-	SEQNAME = '000_movie'
+	SEQNAME = 'q001.0'
 	ARGS = {
-		'project':          'knerten4',
+		'project':          'kutoppen',
 		'sequence':         SEQNAME,
-		'import_dir':       r'N:\knerten4\editorial\qshot_import\q000.0_movie',
-		'enforce_start_on_zero': False, 
+		'import_dir':       r'N:\kutoppen\editorial\qshot_import\%s_animatic_v001' % SEQNAME,
+		'enforce_start_on_zero': False,
 		# path override arguments are only needed when import folder contains more than one
 		# file of that type. If only file exists, Qshot finds it automatically
-		'path_movie':      'KNERTEN_09_20161027 til QVISTEN m TC.mp4', # eg SEQNAME+'_animatic1_v001.mov',
-		'path_audio':      '',
+		#'path_movie':      'KNERTEN_09_20161027 til QVISTEN m TC.mp4', # eg SEQNAME+'_animatic1_v001.mov',
+		#'path_audio':      '',
 	}
 
 	importer = ImportSequence(**ARGS)

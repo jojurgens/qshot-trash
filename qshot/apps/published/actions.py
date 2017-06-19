@@ -7,7 +7,7 @@ import warnings
 
 import qshot
 from qshot import Path
-import _qshot_core
+import qshot.core
 from qshot.qt import QtCore, QtGui, Qt, mayaWindow
 import qshot.icons2 as qicons
 import integrator
@@ -269,7 +269,7 @@ class Command(QtCore.QObject):
 			raise Exception('no parent')
 		super(Command, self).__init__(widget)
 		self.APP = APP
-		isinstance(self.APP, _qshot_core.Application)
+		isinstance(self.APP, qshot.core.Application)
 		self._integrator = integrator
 		self._manager = manager
 		self._options = kwargs

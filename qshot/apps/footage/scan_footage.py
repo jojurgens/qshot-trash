@@ -390,8 +390,8 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 
 
 
-import _qshot_core
-class BatchGuiApp(_qshot_core.Application):
+import qshot.core
+class BatchGuiApp(qshot.core.Application):
 	__id__ = ('qshot', 'scan_versions')
 	def __init__(self, app, widget, project, what,
 	             seqs=None, shots=None):
@@ -402,7 +402,7 @@ class BatchGuiApp(_qshot_core.Application):
 		super(BatchGuiApp, self).__init__(app, widget)
 		self.__dict__.update(self._initial_args)
 		del(self._initial_args)
-		#isinstance(self, _qshot_core.Application)
+		#isinstance(self, qshot.core.Application)
 
 
 	def build_gui(self):

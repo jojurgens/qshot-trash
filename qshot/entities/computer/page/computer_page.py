@@ -9,7 +9,7 @@ if __name__=='__main__':
 	del(x,imp)
 # ------------------------------------------------------------------------------
 
-import _qshot_core
+import qshot.core
 import qshot
 qshot.QGRID1  = False
 from qshot.qt import QtGui,QtCore,Qt
@@ -163,7 +163,7 @@ class Window(QtGui.QMainWindow):
 ##	print 'Total      ', round(time.time()-TM_TOTAL, 3)
 ##	return gui
 
-class QMachinesApp(_qshot_core.Application):
+class QMachinesApp(qshot.core.Application):
 	__id__ = ('qScripts','QMachines')
 
 	name = 'QMachines'

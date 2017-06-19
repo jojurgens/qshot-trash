@@ -90,7 +90,7 @@ import qconfig
 # Set the default Qt version. This will be switched automatically to PySide
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone
 # Python, change this here
-from _qshot_core import QT_VERSION, connect_to_app, SCHEME
+from qshot.core import QT_VERSION, connect_to_app, SCHEME
 _PYSIDE_CRASH = QT_VERSION == 'PySide'
 ##if _PYSIDE_CRASH:
 ##	# https://riverbankcomputing.com/pipermail/pyqt/2011-August/030378.html
@@ -114,8 +114,8 @@ BETA_26 = {
     'copy_paste':    'qshot-dev' in __file__,
     'copy_paste_hotkeys': False
 }
-from _qshot_core import (__version__, __detailed_version__, __version_string__,
-                         __doc_version__, __release_date__, __previous_version__)
+from qshot.core.application import (__version__, __detailed_version__, __version_string__,
+                                    __doc_version__, __release_date__, __previous_version__)
 
 
 # Used when saving qt settings. Only update this when the settings need to be cleared
@@ -246,8 +246,8 @@ def fuckface(func):
 	return goddamn_idiot
 
 def get_rollbar():
-	import _qshot_core
-	return _qshot_core.ErrorLogger.rollbar
+	import qshot.core
+	return qshot.core.ErrorLogger.rollbar
 
 #-------------------------------------------------------------------------------
 

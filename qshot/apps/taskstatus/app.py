@@ -26,7 +26,7 @@ if __name__=='__main__':
 	from qshot.qt import QtGui
 	qapp = QtGui.QApplication([])
 
-import _qshot_core
+import qshot.core
 import qshot
 from qshot import Path
 import qshot.apps.taskstatus.gui as gui
@@ -43,7 +43,7 @@ def timing(func):
 		return result
 	return wrapper
 
-class StatusApp(_qshot_core.Application):
+class StatusApp(qshot.core.Application):
 	__id__ = ('qScripts','StatusApp_%s%s' \
 		      % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
 

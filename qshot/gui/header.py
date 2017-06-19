@@ -15,7 +15,7 @@ import qshot.configg.gui as config_gui
 import qshot.qt.qtwidgets as qtw
 import qshot.apps.qtray._launcher
 from qshot import Path
-import _qshot_core
+import qshot.core
 
 SHOW_MENUBAR = True
 if SHOW_MENUBAR:
@@ -1075,7 +1075,7 @@ def _setupRestartWarning(window):
 			window._version_on_startup = window._version_check
 
 		def getVersion(window):
-			import _qshot_core
+			import qshot.core
 			files = Path(qshot.ROOT_PACKAGE).files('version_*')
 			if files:
 				window.machines = [f.strip().lower() for f in files[0].read().split('\n') if f]

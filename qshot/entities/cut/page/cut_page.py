@@ -516,7 +516,7 @@ class ConformApp(qshot.application.QshotApp):
 ##		super(BatchGuiApp, self).__init__(app, widget)
 ##		self.__dict__.update(self._initial_args)
 ##		del(self._initial_args)
-##		#isinstance(self, _qshot_core.Application)
+##		#isinstance(self, qshot.core.Application)
 ##
 ##
 ##	def build_gui(self):

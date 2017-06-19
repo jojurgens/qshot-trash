@@ -53,9 +53,9 @@ class Details(QtGui.QWidget):
 		self._standalone = standalone
 
 
-		import _qshot_core
+		import qshot.core
 		import entity_page
-		assert isinstance(MEGA, _qshot_core.Application)
+		assert isinstance(MEGA, qshot.core.Application)
 		assert isinstance(DADDY, entity_page.EntityPage)
 
 

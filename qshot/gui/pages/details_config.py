@@ -160,7 +160,7 @@ def time_of_day(projectname):
 
 
 def custom_light(projectname):
-	custom_light = sqh.execute(("SELECT sm_custom_light FROM shot "
+	custom_light = db.execute(("SELECT sm_custom_light FROM shot "
 	                            "WHERE projectname='%s' "
 	                            "GROUP BY sm_custom_light") % projectname)
 	return [x['sm_custom_light'] for x in custom_light if x['sm_custom_light']]

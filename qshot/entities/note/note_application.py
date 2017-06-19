@@ -12,7 +12,7 @@ import time
 import warnings
 import qshot
 NULL = qshot.NULL
-import _qshot_core
+import qshot.core
 import qshot.context
 import qshot.application
 from qshot import Path
@@ -102,7 +102,7 @@ class NoteContext(qshot.context.Context):
 
 
 
-class NoteApplication(_qshot_core.Application):
+class NoteApplication(qshot.core.Application):
 	"""This is set on App as self._notes"""
 	# how to do this whole app, engine controller structure
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-NoteApplication'
@@ -113,7 +113,7 @@ class NoteApplication(_qshot_core.Application):
 
 	def __init__(self, parent_app=None, parent_widget=None):
 		self._log.info('NoteApplication(%s, %s' % (parent_app, parent_widget))
-		_qshot_core.Application.__init__(self, parent_app, parent_widget)
+		qshot.core.Application.__init__(self, parent_app, parent_widget)
 
 		if parent_widget:
 			self.signals = NoteApplicationSignals(parent_widget)

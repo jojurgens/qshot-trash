@@ -7,13 +7,13 @@ if __name__=='__main__':
 	del(x,imp)
 # ------------------------------------------------------------------------------
 
-import _qshot_core
+import qshot.core
 import qshot
 if __name__=='__main__':
 	def _show_splashscreen():
-		x,y,z, qapp = _qshot_core._init_qt()
+		x,y,z, qapp = qshot.core._init_qt()
 		del(x,y,z)
-		_splashscreen  = _qshot_core._show_splashscreen('schedule.jpg')
+		_splashscreen  = qshot.core._show_splashscreen('schedule.jpg')
 		return qapp, _splashscreen
 	qapp, _splashscreen = _show_splashscreen()
 

@@ -7,15 +7,15 @@ def gui(show_splashscreen=True):
 		del(x,imp)
 	# ------------------------------------------------------------------------------
 
-	import _qshot_core
+	import qshot.core
 	import qshot
 	qshot.NO_SPLASHSCREEN = True
 
-	import _qshot_core
-	x,y,z, qapp = _qshot_core._init_qt()
+	import qshot.core
+	x,y,z, qapp = qshot.core._init_qt()
 
 	if show_splashscreen:
-		_splashscreen  = _qshot_core._show_splashscreen('schedule.jpg')
+		_splashscreen  = qshot.core._show_splashscreen('schedule.jpg')
 	else:
 		_splashscreen = None
 
