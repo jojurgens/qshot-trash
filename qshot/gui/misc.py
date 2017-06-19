@@ -521,7 +521,7 @@ class _DebugMenuActions(object):
 			self.raiseException()
 		except Exception as err:
 			import qshot.lib.debug
-			qshot.lib.debug.show_stacktrace(self, err)
+			qshot.lib.debug.show_stacktrace(self.menu, err)
 
 	def addWidgetToolTips(self):
 		try:

@@ -76,7 +76,8 @@ class CreateThumbnailFilmstrip(object):
 			if not self.length:
 				PRINT('Version %s has no length' % ent)
 				if ent.source_in is not None and ent.source_out is not None:
-					print 'Warning: Version %i has no length' % ent.id
+					length = ent.source_out - ent.source_in + 1
+					print 'Warning: Version %i has no length - setting it to %s' % (ent.id, length)
 					self.length = ent.source_out - ent.source_in + 1
 				else:
 					return

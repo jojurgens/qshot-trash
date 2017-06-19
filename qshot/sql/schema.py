@@ -545,7 +545,6 @@ SCHEMA = {'Activity': {'_thumbnail': {'column_info': {'no_events': True},
                            'length': 2048,
                            'name': 'comments',
                            'type': 'Unicode'},
-              'comprank_group': {'name': 'comprank_group', 'type': 'Integer'},
               'created_at': {'column_info': {'no_events': True},
                              'name': 'created_at',
                              'type': 'DateTime'},
@@ -2782,10 +2781,6 @@ SCHEMA = {'Activity': {'_thumbnail': {'column_info': {'no_events': True},
                         'length': 1000,
                         'name': 'sm_camera',
                         'type': 'Unicode'},
-          'sm_custom_light': {'default': u'',
-                              'length': 128,
-                              'name': 'sm_custom_light',
-                              'type': 'Unicode'},
           'sm_mattepaint': {'default': u'',
                             'length': 256,
                             'name': 'sm_mattepaint',
@@ -2821,10 +2816,6 @@ SCHEMA = {'Activity': {'_thumbnail': {'column_info': {'no_events': True},
                      'length': 512,
                      'name': 'sm_set',
                      'type': 'Unicode'},
-          'sm_shoot_comment': {'default': u'',
-                               'length': 1600,
-                               'name': 'sm_shoot_comment',
-                               'type': 'Unicode'},
           'sm_vfx': {'column_info': {'name': 'Vfx notes'},
                      'default': u'',
                      'length': 1000,
@@ -3716,7 +3707,7 @@ SCHEMA = {'Activity': {'_thumbnail': {'column_info': {'no_events': True},
 
 # We dont save default data to schema.py, in order to save some space
 # Restore any keys that have been removed
-def _restore_attrs(schema):
+def restore_attrs(schema):
 	for typ, columns in schema.items():
 		for name, data in columns.items():
 			if 'nullable' not in data:
@@ -3728,14 +3719,13 @@ def _restore_attrs(schema):
 					if k not in data['relationship']:
 						data['relationship'][k] = None
 			else:
-				data['relationship'] = {}
+				data['relationship'] = None
 				data['relationship_type'] = None
-
 			for k in ['column_info', 'default', 'length']:
 				if k not in data:
 					data[k] = None
 	return schema
-_restore_attrs(SCHEMA)
+restore_attrs(SCHEMA)
 
 if __name__ == '__main__':
 	import sys

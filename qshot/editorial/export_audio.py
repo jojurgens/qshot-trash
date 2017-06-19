@@ -45,7 +45,8 @@ def export_shot_audio(audio_seq    = '',
                       skip_existing= True,
                       overwrite    = False,
                       callback     = None,
-                      dry_run      = False):
+                      dry_run      = False,
+                      logger       = None):
 	"""
 	-------------   --------  -----------------------------------------------------------------------
     audio_seq       str       Source
@@ -63,7 +64,8 @@ def export_shot_audio(audio_seq    = '',
 	# Rv has a bug with extracting very short audio, so enforce minimum length
 	##if (shot_end-shot_start+1) < MINIMUM_AUDIO_LENGTH:
 	##	shot_end = MINIMUM_AUDIO_LENGTH
-
+	if not logger:
+		logger = lambda *x, **xx: x
 	ARGS = {'rvio':           RVIO,
             'fps':            fps,
 	        'audio_length':   shot_end - shot_start, # NOT +1!
@@ -83,6 +85,7 @@ def export_shot_audio(audio_seq    = '',
 	ARGS['rv_command'] = ('{rvio} [ "{movieproc}" 0-{audio_length} "{audio_seq}" '
 		                  '-ao {offset_seconds} ] -fps {fps} -v -o "{audio_shot}"')\
 	                      .format(**ARGS)
+	logger('Rv Command: %s' % ARGS['rv_command'])
 
 	if dry_run:
 		ARGS['result'] = True
@@ -92,12 +95,14 @@ def export_shot_audio(audio_seq    = '',
 
 	if audio_shot.exists(): # Skip if audio already exists and skip_existing is False (whats the point w the overwrite arg?)
 		if skip_existing:
+			logger('Audio exists; skip')
 			return {'result': False, 'skip_existing': True}
 		elif not overwrite:
 ##			if callback:
 ##				return callback('Warning', 'Shot audio already exists: ' + Path(audio_shot).name)
 			raise OSError('Shot audio already exists: ' + audio_shot)
 		else:
+			logger('Audio exists; overwrite')
 			ARGS['overwrite'] = True
 			ARGS['overwrite_previous_date'] = audio_shot.modified().datetime
 
@@ -106,16 +111,21 @@ def export_shot_audio(audio_seq    = '',
 		#	return error_callback('Sequence audio missing: ' + audio_seq)
 		raise OSError('Sequence audio missing: ' + audio_seq)
 
-	audio_shot.parent.mkdir()
+	if not audio_shot.parent.exists():
+		logger('Create output folder')
+		audio_shot.parent.mkdir()
 
 	# Run the Rvio command
 	pr = subprocess.Popen(ARGS['rv_command'],
 	                      stdout=subprocess.PIPE,
 	                      stderr=subprocess.STDOUT,
 	                      creationflags=0x08000000)
-	print ARGS['rv_command']
+	#print ARGS['rv_command']
 	ARGS['stdout'],ARGS['stderr'] = pr.communicate()
-	print ARGS['stdout'],ARGS['stderr']
+	#print ARGS['stdout'],ARGS['stderr']
+
+	if ARGS['stderr']:
+		logger('ERROR: %s' % ARGS['stderr'])
 
 ##	if callback:
 ##		callback('Info', 'Exported ' + Path(audio_shot).name)
