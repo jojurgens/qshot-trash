@@ -258,6 +258,8 @@ def create_note( subject        = '',
 		real_note.commit()
 
 	return real_note
+create = create_note
+
 
 def _get_linked_entity_from_tasks(tasks, linked):
 	if len(tasks)==1:

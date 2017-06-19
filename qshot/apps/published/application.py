@@ -168,7 +168,7 @@ class PublishApp(_qshot_core.Application):
 		                 '',
 		                 ''):
 			# may get two reloads on integrator_create_file/register_workfile
-			self.window.fileList.reloadGrid(highlight=1000)
+			self.window.fileList.reloadGridFromPage(highlight=1000)
 
 
 	def assets_created(self, records):
