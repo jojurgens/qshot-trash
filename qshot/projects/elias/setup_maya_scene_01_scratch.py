@@ -12,8 +12,8 @@ def save_activity(self):
 	project, seq, x = self.db_project, self.db_seq, self.db_shots
 	shotdata = []
 	for shotName, entry in self.shots.items(): # s = self.shots.values()[0]
-		shot_entry = dict((k,entry['data'][k]) for k in ['audio_offset',
-		                                                 'audio_path',
+		shot_entry = dict((k,entry['data'][k]) for k in ['audioOffset',
+		                                                 'audioPath',
 		                                                 'endFrame',
 		                                                 'currentCamera',
 		                                                 'mute',
@@ -29,7 +29,10 @@ def save_activity(self):
 		                                                 'transitionInType',
 		                                                 'transitionOutLength',
 		                                                 'transitionOutType'])
-		shot_entry['shot_id'] = entry['entity'].id
+		#try:
+		shot_entry['shot_id'] = entry['entity']['id']
+		#except:
+		#	shot_entry['shot_id'] = self.db_shots._by_code_[entry['data']['shotName']]
 		shot_entry['currentCamera'] = shot_entry['currentCamera'].name()
 		shotdata.append(shot_entry)
 

@@ -176,13 +176,13 @@ def saveScene(projectName, seqName):
 	p.mel.eval('file -f -save  -options "v=0" -type "mayaAscii";')
 	filePath.parent.startfile()
 
-	import qshot
-	svn_py = qshot.rootdir +  r"/programs/subversion/svn.py"
-	cmd = '%s "Qshot add" %s' % (svn_py, filePath)
-
-	bat = Path().tempfile(suffix='.bat').write(cmd)
-	print bat
-	print cmd
-	bat.startfile()
+##	import qshot
+##	svn_py = qshot.ROOT +  r"/programs/subversion/svn.py"
+##	cmd = '%s "Qshot add" %s' % (svn_py, filePath)
+##
+##	bat = Path().tempfile(suffix='.bat').write(cmd)
+##	print bat
+##	print cmd
+##	bat.startfile()
 
 

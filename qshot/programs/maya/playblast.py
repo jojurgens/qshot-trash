@@ -466,7 +466,7 @@ class PlayBlast(object):
 # temp hack - yhis hould be hooked up with db and probably be set somewhere else - DBCONFIG
 RESOLUTIONS = {'knerten4': (1980,1080),
                'elias':(1440,778),
-               'default': (1280,720)}
+               'default': (1440,778),}
 
 def blastSetup(panel=None,
                imageFormat=IMAGEFORMAT,

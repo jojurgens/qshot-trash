@@ -1273,7 +1273,7 @@ def _extract_shotdata(shots, strip_thumbnails=False):
 	return pickleshots
 
 if __name__=='__main__':
-	SEQNAME = 'q024.0'
+	SEQNAME = 'q001.0'
 	while not SEQNAME:
 		seq = raw_input('Please enter sequence name:')
 		import qconfig.naming
@@ -1298,13 +1298,13 @@ if __name__=='__main__':
 	}
 	logpath = Path(r'N:\kutoppen\editorial\qshot_import\%s_animatic_v001\logs\log.txt' % SEQNAME).append_date(now=True)
 	logpath.parent.mkdir()
-	sys.stdout = Stdout(logpath)
+	#sys.stdout = Stdout(logpath)
 	print __file__
 
 	#---------------------------------------------------------------------------
 	app = ImportEdlApp(**ARGS)
-	app.preview()
-	app.import_sequence(dry_run=False, create_thumbnails=False)
+	#app.preview()
+	#app.import_sequence(dry_run=False, create_thumbnails=False)
 	app.export_audio(overwrite=True)
 	#---------------------------------------------------------------------------
 
