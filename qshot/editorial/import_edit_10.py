@@ -482,7 +482,7 @@ class Importer(object):
 				'edit_out': cut.edit_out.frame-1}
 
 		changes = {}
-		length = shot.cut_duration
+		length = shot.cut_duration # store length BEFORE any cut changes are applied
 		#changed['length'] =  [shot.cut_duration]
 
 		for key, new_value in change_values.items():
@@ -497,7 +497,7 @@ class Importer(object):
 		if changes and not self.dry_run:
 			if isinstance(length, long):
 				length = int(length)
-			changes['length'] = (length, shot.cut_out-shot.cut_in+1)
+			changes['length'] = (length, shot.cut_duration)
 ##		print shot['code'], changed
 		return changes
 
@@ -969,52 +969,52 @@ class ExportAudio(object):
 	def execute(self, skip_existing=True, overwrite=False, dry_run=False, verbosity=1, save_db=True):
 		self.result = []
 		for s in self.shots: # s= se
-			args = {'shotname':      s.code,
-					'audio_seq':     self.paths.audio,
+			args = {'audio_seq':     self.paths.audio,
 					'audio_shot':    self.paths.audio_output.replace('SHOTNAME', s.code),
-					'start':         s.edit_in,
-					'end':           s.edit_out+1,
-					'length_audio':  s.cut_duration,
+					'shot_start':    s.edit_in,
+					'shot_end':      s.edit_out+1,
+					#'length_audio':  s.cut_duration,
 					'fps':           self.project.fps,
-					'offset_sec':    float(s.edit_in) / self.project.fps * -1,
+					'offset_seconds':float(s.edit_in) / self.project.fps * -1,
 					'overwrite':     overwrite,
 					'skip_existing': skip_existing,
 					'dry_run':       dry_run,
-					'print_':        False}
+					'logger':        _log}
 
 			if verbosity==1:
-				_log('Export "{audio_shot}" - {start}-{end}'
-					 ' (length: {length_audio})- offset_sec: {offset_sec}').format(**args)
+				_log('')
+				_log(('Export {shotname}'
+				      '\n  "{audio_shot}" - {shot_start}-{shot_end}'
+				      '\n  length: {length} - offset_seconds: {offset_seconds}'
+				      ).format(length=s.cut_duration, shotname=s.code, **args))
 			elif verbosity==2:
 				args['print_'] = True
 				_log('-'*100)
-				_log('EXPORTING %s' % s.code)
-				_log('{start}-{end} (length: {length_audio})- offset_sec: {offset_sec}'.format(**args))
+				_log(('EXPORTING "{audio_shot}" - {shot_start}-{shot_end}'
+				      ' (length: {length} - offset_seconds: {offset_seconds}').format(length=s.cut_durationm **args))
 				args['print_'] = True
 
 			export_result = self.export_shot(**args)
-			reload(export_audio)
 
 			if dry_run:
 				export_result['id'] = None
-			elif save_db:
-				result_db = export_audio._create_audiofile_db_record(s, export_result,
-								                                     commit=True)
-				export_result['id'] = result_db.id
-			self.result.append(export_result)
+			elif save_db and export_result['result']:
+				audio_record, activity = \
+				    export_audio._create_audiofile_db_record(s, export_result, commit=True)
+				export_result['id'] = audio_record.id
+				self.result.append(audio_record)
 		if dry_run:
 			_log('WARNING: `dry_run` is True. Nothing has been changed')
 		return self._AudioExportResult(self.result)
 
 
-	def export_shot(self, shotname, audio_seq='', audio_shot='',
-		            start=None, end=None, length_audio=None, offset_sec=None, fps=None,
+	def export_shot(self, audio_seq='', audio_shot='',
+		            shot_start=None, shot_end=None, offset_seconds=None, fps=None,
 		            skip_existing=True, overwrite=False,
-		            callback=None, dry_run=False, print_=True):
-		args = locals().copy()
-		del(args['self'])
+		            callback=None, dry_run=False, logger=None):
+		args = locals().copy(); del(args['self'])
 		reload(export_audio)
-		return export_audio.export_single_shot_audio(**args)
+		return export_audio.export_shot_audio(**args)
 
 	class _AudioExportResult(object):
 		def __init__(self, data):
@@ -1022,7 +1022,7 @@ class ExportAudio(object):
 
 		def _repr_html_(self):
 			import jinja2
-			headers = ['id','shotname','start','end','fps','offset_sec',
+			headers = ['id','shotname','start','end','fps','offset_seconds',
 					   'result','result_message','audio_shot']
 
 			#data = data or self.result
@@ -1299,7 +1299,7 @@ if __name__=='__main__':
 	app = ImportEdlApp(**ARGS)
 	app.preview()
 	app.export_audio()
-	app.import_sequence(dry_run=False)
+	#app.import_sequence(dry_run=False)
 	#---------------------------------------------------------------------------
 
 	print '\n\n' + ('-=+=' * 50)
