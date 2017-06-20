@@ -12,8 +12,8 @@ def save_activity(self):
 	project, seq, x = self.db_project, self.db_seq, self.db_shots
 	shotdata = []
 	for shotName, entry in self.shots.items(): # s = self.shots.values()[0]
-		shot_entry = dict((k,entry['data'][k]) for k in ['audioOffset',
-		                                                 'audioPath',
+		shot_entry = dict((k,entry['data'][k]) for k in ['audio_offset',
+		                                                 'audio_path',
 		                                                 'endFrame',
 		                                                 'currentCamera',
 		                                                 'mute',

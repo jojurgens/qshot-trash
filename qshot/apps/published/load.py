@@ -191,48 +191,7 @@ if 1:
 
 
 		if qshot.QLOAD_SHOTS and qshot.USERNAME in ('jo','joju'):
-			from qshot.api import find
-			shots = find('Shot', [['status','is_not','omt'],
-			                      ['projectname','is',projectname]])
-			seqs = {}
-			for s in shots:
-				seq_entry = {'id': s['sequence_id'], 'code': s['seqname']}
-				seqs.setdefault(s['seqname'], {'shots':[], 'seq': seq_entry})
-				seqs[s['seqname']]['shots'].append(s)
-
-			seqFolderItem = QtGui.QTreeWidgetItem(widget)
-			seqFolderItem.setIcon(0, qicons.actions.nounproject_folder_open.QIcon)
-			#seqFolderItem.setData(0, Qt.DisplayRole, 'Sequences')
-			seqFolderItem.setData(1, Qt.DisplayRole, 'Shots')
-
-			allShotsItem = QtGui.QTreeWidgetItem(seqFolderItem)
-			allShotsItem.setIcon(0, qicons.actions.nounproject_folder_open.QIcon)
-			#seqFolderItem.setData(0, Qt.DisplayRole, 'Sequences')
-			allShotsItem.setData(1, Qt.DisplayRole, 'All Shots')
-
-			#widget.setFirstItemColumnSpanned(seqFolderItem, True)
-
-			#seqs = qshot.reader2.get_seqnames(projectname)
-			for seqname in sorted(seqs.keys()):
-				data = seqs[seqname]
-				stupidHack = ('Sequence', data['seq']['id'],data['seq']['code'])
-				seqItem = QtGui.QTreeWidgetItem(seqFolderItem)
-				seqItem.setIcon(1, qicons.shotgun.MocapTake.QIcon)
-				seqItem.setData(1, Qt.DisplayRole, seqname)
-				seqItem.setData(1, Qt.EditRole, stupidHack)
-				self.lazyAssModelHack[stupidHack] = data['seq']
-
-				for s in data['shots']:
-					stupidHack = ('Shot',s['id'],s['code'])
-					shotItem = QtGui.QTreeWidgetItem(seqItem)
-					shotItem.setData(1, Qt.DisplayRole, s['code'])
-					shotItem.setData(1, Qt.EditRole, stupidHack)
-					self.lazyAssModelHack[stupidHack] = s
-
-					shotItem2 = QtGui.QTreeWidgetItem(allShotsItem)
-					shotItem2.setData(1, Qt.DisplayRole, s['code'])
-					shotItem2.setData(1, Qt.EditRole, stupidHack)
-
+			load_seqlist(projectname, widget, self)
 
 
 		if qshot.USERNAME in ('jo','joju'):
@@ -278,6 +237,49 @@ if 1:
 
 		widget.expandToDepth(0)
 		return assets
+
+def load_seqlist(projectname, widget, self):
+	from qshot.api import find
+	shots = find('Shot', [['status','is_not','omt'],
+	                      ['projectname','is',projectname]])
+	seqs = {}
+	for s in shots:
+		seq_entry = {'id': s['sequence_id'], 'code': s['seqname']}
+		seqs.setdefault(s['seqname'], {'shots':[], 'seq': seq_entry})
+		seqs[s['seqname']]['shots'].append(s)
+
+	seqFolderItem = QtGui.QTreeWidgetItem(widget)
+	seqFolderItem.setIcon(0, qicons.actions.nounproject_folder_open.QIcon)
+	#seqFolderItem.setData(0, Qt.DisplayRole, 'Sequences')
+	seqFolderItem.setData(1, Qt.DisplayRole, 'Shots')
+
+	allShotsItem = QtGui.QTreeWidgetItem(seqFolderItem)
+	allShotsItem.setIcon(0, qicons.actions.nounproject_folder_open.QIcon)
+	#seqFolderItem.setData(0, Qt.DisplayRole, 'Sequences')
+	allShotsItem.setData(1, Qt.DisplayRole, 'All Shots')
+
+	#widget.setFirstItemColumnSpanned(seqFolderItem, True)
+
+	#seqs = qshot.reader2.get_seqnames(projectname)
+	for seqname in sorted(seqs.keys()):
+		data = seqs[seqname]
+		stupidHack = ('Sequence', data['seq']['id'],data['seq']['code'])
+		seqItem = QtGui.QTreeWidgetItem(seqFolderItem)
+		seqItem.setIcon(1, qicons.shotgun.MocapTake.QIcon)
+		seqItem.setData(1, Qt.DisplayRole, seqname)
+		seqItem.setData(1, Qt.EditRole, stupidHack)
+		self.lazyAssModelHack[stupidHack] = data['seq']
+
+		for s in data['shots']:
+			stupidHack = ('Shot',s['id'],s['code'])
+			shotItem = QtGui.QTreeWidgetItem(seqItem)
+			shotItem.setData(1, Qt.DisplayRole, s['code'])
+			shotItem.setData(1, Qt.EditRole, stupidHack)
+			self.lazyAssModelHack[stupidHack] = s
+
+			shotItem2 = QtGui.QTreeWidgetItem(allShotsItem)
+			shotItem2.setData(1, Qt.DisplayRole, s['code'])
+			shotItem2.setData(1, Qt.EditRole, stupidHack)
 
 USE_CACHE = None
 def fetch_assets_tasks(projectname):
