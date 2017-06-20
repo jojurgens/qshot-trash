@@ -43,6 +43,7 @@ TASK_LIMIT_BANG = False # reader_new
 # 2.3.7
 SPLITTABWIDGET = True # entity_tabs
 QUICKFILTERS = False
+FLICKCHARM = False
 
 ASSET_SUBTASKS = False
 TOTAL_THUMBNAIL_REFACTOR = 'qshot-dev' in __file__
