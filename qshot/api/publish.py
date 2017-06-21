@@ -1,6 +1,7 @@
 import datetime as dt
 import qshot
 from qshot import Path
+from qshot import api
 import qshot.sql.model as m
 from qshot.sql.model import PublishEvent, ProjectFile, Project
 import qshot.projectpaths.resolve_path as resolve_path
@@ -118,7 +119,7 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 
 	if parent_file:
 		# Should workfiles have parent files? If the file is v002, should v001
-		# be the parent, or should that be the original parent file? Oh, and what 
+		# be the parent, or should that be the original parent file? Oh, and what
 		# if the workfile has been defined previously? Decisions, decisions...
 		if parent_file not in workfile.parents:
 			if not isinstance(parent_file, ProjectFile):

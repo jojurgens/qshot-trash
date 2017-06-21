@@ -22,6 +22,7 @@ _DEFAULT_THUMBNAIL['thumbnail'] = dict((k.replace('thumbnail_',''),v)
 _DEFAULT_THUMBNAIL['filmstrip'] = {}
 
 def APP_execute_command(self, operation, args, __superclass_hack):
+	print "APP_execute_command '%s', %s" % (operation, args))
 ##		if operation in self._commands._commands:
 ##			if operation in ('integrator_open_file', 'integrator_create_file'):
 ##				raise RuntimeError(operation)
@@ -147,6 +148,7 @@ def screenGrab(APP, entities):
 def register_new_workfile(filepath, context, operation, message='', thumbnail_path=''):
 	LOG.debug("register_new_workfile: '%s' '%s'" % (filepath, context))
 	import qshot.api.publish as publish
+	reload(publish)
 
 	message = message.strip()
 	if operation=='register_default_file':
