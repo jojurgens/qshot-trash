@@ -29,7 +29,7 @@ if _executable.endswith('rv.exe'): # os.name!
 	import qshot_rv.rv_gui # ...rv\plugins\Python\qshot_rv\rv_qshot.py
 	QT_VERSION = qshot_rv.rv_gui.QT_VERSION
 
-elif 'maya2017' in _executable:
+elif any([x in _executable for x in ('maya2017', 'maya2018', 'nuke11')]):
 	QT_VERSION = 'PySide2'
 
 elif any([x in _executable for x in ('MAYA SCHMAYA', 'hiero', 'nuke')]):
@@ -1261,10 +1261,14 @@ def _init_qt():
 			# Let's just asume this has already been done; it will fail soon enough otherwise
 			pass
 		from PyQt4 import QtCore, QtGui
+		QtWidgets = QtGui
 	elif QT_VERSION=='PyQt5':
-		from PyQt5 import QtCore, QtGui
+		from PyQt5 import QtCore, QtGui, QtWidgets
+	elif QT_VERSION=='PySide2':
+		from PySide2 import QtCore, QtWidgets, QtGui
 	else:
 		from PySide import QtCore, QtGui
+		QtWidgets = QtGui
 	Qt = QtCore.Qt
 
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
