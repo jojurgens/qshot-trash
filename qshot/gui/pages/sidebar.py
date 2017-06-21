@@ -56,52 +56,34 @@ class RowConfig(object):
 		return '<RowConfig %s>' % self.code
 
 
-# page
-class SideBar(stateful.StatefulScrollArea):
-	page_type = None
-	sidebar_filters_changed = QtCore.pyqtSignal()
-
+class SideBarGui(object): # this ain't no implementish
+	"""Gui building related methods - just to make the main SideBar class cleaner"""
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.SideBar(default)')
 
-
-	def __init__(self, parent, _WIDGETNAMEX='', config_page=None, appSb2019=None):
-
-		self.DICT = self.__dict__
-		self.LOAD_IDS = []
-		_WIDGETNAMEX = _WIDGETNAMEX or config_page['name'] + '/SideBar'
-		self.appSb2019 = appSb2019
-		self._info("SideBar <%s> name='%s'" % (self.__class__.__name__, _WIDGETNAMEX))
-
-		super(SideBar, self).__init__(parent, _WIDGETNAMEX, config_page)
-		self._projectname = config_page['projectname']
-		self.boxes = {}
-		self.accordions = {}
-		self._debug_printing = False
-
-		self._BUILDING = True
-		self.build()
-		self._BUILDING = False
-
+	def __init__(self, daddy):#, parent, _WIDGETNAMEX, config_page):
+		self.DADDY = daddy
+		assert isinstance(daddy, SideBar)
+		self.config_page = daddy.config_page
+		self.appSb2019 = daddy.appSb2019
+		self.boxes = daddy.boxes
+		self.accordions = daddy.accordions
+		self.SEARCH_FIELD_UGLY_HACK = daddy.SEARCH_FIELD_UGLY_HACK
 
 	def build(self):
-		self._debug('')
-		self.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-		self.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-		self.setFrameShape(QtGui.QFrame.NoFrame)
+		DADDY = self.DADDY
 
-		self.mainLayout = QtGui.QVBoxLayout(self)
+		self.mainLayout = QtGui.QVBoxLayout(DADDY)
 
 		if CONFIG.debug['show_layout_labels']:
 			self.mainLayout.insertWidget(0, QtGui.QLabel('SideBar.mainLayout'))
 
 		self.mainLayout.setSpacing(0)
-		self.frame = self
 		self.mainLayout.setContentsMargins(5,5,0,5) # l t r b
-		self.setContentsMargins(0,0,0,0)
+		DADDY.setContentsMargins(0,0,0,0)
 
-		acc = self.accordion_widget = accordion.AccordionWidget(self)
+		acc = self.accordion_widget = accordion.AccordionWidget(DADDY)
 		acc.WIDGETNAME = \
-		    '{projectname}_{page_type}/AccordionWidget'.format(**self.config_page)
+		    '{projectname}_{page_type}/AccordionWidget'.format(**DADDY.config_page)
 		acc.setObjectName(acc.WIDGETNAME)
 
 		acc.setFrameShape(QtGui.QFrame.NoFrame)
@@ -109,14 +91,25 @@ class SideBar(stateful.StatefulScrollArea):
 		acc.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.mainLayout.insertWidget(0, acc)
 
-		self._addItems()
+		DADDY._addItems()
 
-		self.customSearch = CustomSearchWidget(self)
+		self.customSearch = CustomSearchWidget(DADDY)
 		self.mainLayout.insertWidget(0, self.customSearch)
 
 		self.refreshClearButtons()
-		self.applySidebarSettings()
-		self._setupBoxSignals()
+
+
+	def clearGuiFilters(self): # overridden by task_sidebar
+		self._debug('')
+		for code, box in self.boxes.items():
+			box.clearSelection(blockSignals=True)
+			#self.accordions[code].setShowClearButton(False, repaint=True)
+			self.refreshClearButtons()
+			self.customSearch.setActive(False, True)
+##		if self.customSearch.checkBox.isChecked():
+##			qth.setValue(self.customSearch.checkBox, False, True)
+
+		qth.setValue(self.SEARCH_FIELD_UGLY_HACK, '', True)
 
 
 	def refreshClearButtons(self): # used by task_sidebar
@@ -126,6 +119,8 @@ class SideBar(stateful.StatefulScrollArea):
 			state = box.hasFilters()
 			self.accordions[code].setShowClearButton(state, repaint=True)
 
+
+
 	def _setBoxHeightsFromContent(self, caller=None): # used by task_sidebar
 		"""Auto-set height of boxes based on content. Task SideBar only"""
 		#self._debug3('_setBoxHeightsFromContent start - called from %s'%caller)
@@ -134,6 +129,66 @@ class SideBar(stateful.StatefulScrollArea):
 				box._setHeightFromContent()
 		#self._debug3('_setBoxHeightsFromContent end')
 
+
+
+# page
+class SideBar(stateful.StatefulScrollArea):
+	_guiClass = SideBarGui
+	page_type = None
+	sidebar_filters_changed = QtCore.pyqtSignal()
+
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.SideBar(default)')
+
+
+	def _addItems(self):
+		return self.gui._addItems()
+
+
+	def __init__(self, parent, _WIDGETNAMEX='', config_page=None,
+	             SEARCH_FIELD_UGLY_HACK = None,
+	             appSb2019=None):
+		self.DICT = self.__dict__
+		self.LOAD_IDS = []
+		self.SEARCH_FIELD_UGLY_HACK = SEARCH_FIELD_UGLY_HACK
+		assert SEARCH_FIELD_UGLY_HACK is not None
+
+		# HACK $$af213: The search lineEdit and button are built by
+		# page_layout.SideBarWidget, but then they're connected to the sidebar by
+		# entity_page._build_sidebar()
+
+		_WIDGETNAMEX = _WIDGETNAMEX or config_page['name'] + '/SideBar'
+		self.appSb2019 = appSb2019
+		self._info("SideBar <%s> name='%s'" % (self.__class__.__name__, _WIDGETNAMEX))
+
+		super(SideBar, self).__init__(parent, _WIDGETNAMEX, config_page)
+
+		self._projectname = config_page['projectname']
+		self.config_page = config_page
+		self.boxes = {}
+		self.accordions = {}
+		self._debug_printing = False
+
+		self._BUILDING = True
+		self.build()
+		self._BUILDING = False
+		#self.setStyleSheet('background-color:green')
+
+
+	def build(self):
+		self._debug('')
+		self.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+		self.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+		self.setFrameShape(QtGui.QFrame.NoFrame)
+
+		self.gui = self._guiClass(self)
+		self.gui.build()
+
+		self.applySidebarSettings()
+		self._setupBoxSignals()
+		self._afterBuild()
+
+	def _afterBuild(self):
+		pass
 
 	def __load_and_filters(): pass
 
@@ -145,16 +200,16 @@ class SideBar(stateful.StatefulScrollArea):
 
 		filters = {'custom_search_filter': False}
 
-		if hasattr(self, 'customSearch')\
-		   and self.customSearch.checkBox.isChecked():
-			if self.customSearch.text().startswith('qshot://'):
+		customSearch = getattr(self.gui, 'customSearch')
+		if customSearch.checkBox.isChecked():
+			if customSearch.text().startswith('qshot://'):
 				filters.update({
 				    'url': True,
 					'custom_search_filter': True,
-				    'text_search': self.customSearch.text()})
+				    'text_search': customSearch.text()})
 				return filters
 			else:
-				key, value = self.customSearch.text().split(':')
+				key, value = customSearch.text().split(':')
 				filters.update({
 					'custom_search_filter': True,
 					'conditions': {'operator': 'all',
@@ -162,8 +217,7 @@ class SideBar(stateful.StatefulScrollArea):
 					           })
 				return filters
 
-		if hasattr(self, 'SEARCH_FIELD_UGLY_HACK')\
-		   and self.SEARCH_FIELD_UGLY_HACK.text():
+		if self.SEARCH_FIELD_UGLY_HACK.text():
 			filters['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
 
 		if 'seqlist' in self.boxes:
@@ -195,24 +249,10 @@ class SideBar(stateful.StatefulScrollArea):
 		This must be implemented on a child class. Always returns ``None`` by default."""
 		return None
 
-
-	def clear(self): # overridden by task_sidebar
-		self._debug('')
-		for code, box in self.boxes.items():
-			box.clearSelection(blockSignals=True)
-			#self.accordions[code].setShowClearButton(False, repaint=True)
-			self.refreshClearButtons()
-			self.customSearch.setActive(False, True)
-##		if self.customSearch.checkBox.isChecked():
-##			qth.setValue(self.customSearch.checkBox, False, True)
-
-		if hasattr(self, 'SEARCH_FIELD_UGLY_HACK'):
-			qth.setValue(self.SEARCH_FIELD_UGLY_HACK, '', True)
-
 	def __settings(): pass
 
 	@qshot.catch_errors
-	def applySidebarSettings(self): # used by task_sidebar
+	def applySidebarSettings(self): # not used by task_sidebar
 		self._debug('')
 		#super(SideBar, self).applySidebarSettings()
 ##        if 'quickfilters' in self.boxes:
@@ -228,7 +268,7 @@ class SideBar(stateful.StatefulScrollArea):
 		for box in self.boxes.values():
 			if hasattr(box, 'applyBoxSettings'):
 				box.applyBoxSettings()
-		self.refreshClearButtons()
+		self.gui.refreshClearButtons()
 
 
 	#@qshot.catch_errors
@@ -242,17 +282,16 @@ class SideBar(stateful.StatefulScrollArea):
 
 		# save accordionItem order
 		box_order = []
-		for i in range(self.accordion_widget.widget().layout().count()-1):
-			itemAt = self.accordion_widget.itemAt(i)
+		for i in range(self.gui.accordion_widget.widget().layout().count()-1):
+			itemAt = self.gui.accordion_widget.itemAt(i)
 			if hasattr(itemAt, '_code'):
-				box_order.append(self.accordion_widget.itemAt(i)._code)
+				box_order.append(self.gui.accordion_widget.itemAt(i)._code)
 			else:
 				print 'ERROR accordion save'
 
 		save =  {'collapse': collapse_state,
-		         'box_order': box_order}
-		if hasattr(self, 'SEARCH_FIELD_UGLY_HACK'):
-			save['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
+		         'box_order': box_order,
+		         'text_search': self.SEARCH_FIELD_UGLY_HACK.text()}
 
 		for box in self.boxes.values():
 			if hasattr(box, 'saveBoxSettings2019'):
@@ -278,12 +317,12 @@ class SideBar(stateful.StatefulScrollArea):
 		self._debug('')
 		qshot.crashprint('tagcrash', '-----EMIT sidebar_filters_changed-----')
 		self.sidebar_filters_changed.emit()
-		self.refreshClearButtons()
+		self.gui.refreshClearButtons()
 
 
 	def leaveEvent(self, event): # used by task_sidebar
 		#self._debug3('')
-		self._setBoxHeightsFromContent()
+		self.gui._setBoxHeightsFromContent()
 
 
 	def _setupBoxSignals(self):
@@ -292,10 +331,24 @@ class SideBar(stateful.StatefulScrollArea):
 			box.signal_box_changed_2015.connect(
 			    lambda *x: self._emit_filters_changed(*x))
 			if code in self.accordions:
+				# shame._obfuscate_ShotSidebar__accordionClearSelection(self, box, code)
 				self.accordions[code].clear_selection.connect(
 				    lambda b=box: b.clearSelection(False))
 			else:
 				print 'Missing accordion:',code
+
+		self.SEARCH_FIELD_UGLY_HACK.textEditDone.connect(
+	                            lambda x: self._onSidebarTextSearch())
+
+
+	def _onSidebarTextSearch(self):
+		filters = self.getSidebarFilters('_build_sidebar')
+		filters.pop('uid', None)
+		if filters == {'custom_search_filter': False, 'text_search': u''}:
+			self.clear()
+			return
+		else:
+			self._emit_filters_changed()
 
 
 
@@ -736,7 +789,7 @@ class CustomSearchWidget(QtGui.QWidget):
 		                    'shot_sidebar 02w2js')
 
 ##        def onClicked(*x):
-##            self.accordion_widget.setEnabled(True)
+##            self.gui.accordion_widget.setEnabled(True)
 ##            self.lineEdit.hide()
 ##            self.checkBox.hide()
 ##            qth.setValue(self.lineEdit, '', True)
@@ -771,106 +824,107 @@ class CustomSearchWidget(QtGui.QWidget):
 		return self.lineEdit.text().strip()
 
 
+
+_SEQS = [
+    {'status': u'rej', 'code': u'q001.0', 'id': 1680L, 'title': u'Intro tunnel - K L appear'},
+    {'status': u'wish', 'code': u'q002.0', 'id': 2045L, 'title': u'Grevling i taket'},
+    {'status': u'wish', 'code': u'q002.5', 'id': 1677L, 'title': u'Go to bed'},
+    {'status': u'fin', 'code': u'q003.0', 'id': 1682L, 'title': u'Trainyard action, A leaves on train'},
+    {'status': u'wish', 'code': u'q004.0', 'id': 1689L, 'title': u'A on train - hit by light'},
+    {'status': u'wish', 'code': u'q005.0', 'id': 1672L, 'title': u'Wake up and fight'},
+    {'status': u'fin', 'code': u'q006.0', 'id': 1673L, 'title': u'Into tunell w flash lights'},
+    {'status': u'fin', 'code': u'q008.0', 'id': 1852L, 'title': u'Amanda awakes'},
+    {'status': u'fin', 'code': u'q008.4', 'id': 1853L, 'title': u'Rocking chair'},
+    {'status': u'wish', 'code': u'q008.7', 'id': 1854L, 'title': u'KL decide to help A'},
+    {'status': u'ip', 'code': u'q009.0', 'id': 2318L, 'title': u'Intro of Bergen'},
+    {'status': u'fin', 'code': u'q010.0', 'id': 1679L, 'title': u'R falls down stairs'},
+    {'status': u'ip', 'code': u'q011.0', 'id': 2001L, 'title': u'Ras enters lab with RoPzFe'},
+    {'status': u'wish', 'code': u'q012.0', 'id': 1683L, 'title': u'KL packing draisine'},
+    {'status': u'ip', 'code': u'q014.0', 'id': 2361L, 'title': u'God Morgen Norge'},
+    {'status': u'fin', 'code': u'q015.0', 'id': 1851L, 'title': u'KL brag about saving'},
+    {'status': u'fin', 'code': u'q015.5', 'id': 1671L, 'title': u'On draisine in tunell'},
+    {'status': u'wish', 'code': u'q016.0', 'id': 1674L, 'title': u'Train chase 1'},
+    {'status': u'rev', 'code': u'q016.5', 'id': 1675L, 'title': u'Train chase 2, railroad shift'},
+    {'status': u'ip', 'code': u'q017.0', 'id': 2374L, 'title': u'K forgot breaks'},
+    {'status': u'ip', 'code': u'q017.5', 'id': 2375L, 'title': u'INT train PizzRor see draisine'},
+    {'status': u'paused', 'code': u'q018.0', 'id': 2376L, 'title': u'train crash PizzRor follow tracks'},
+    {'status': u'rev', 'code': u'q019.0', 'id': 2092L, 'title': u'Draisine has no breaks'},
+    {'status': u'ip', 'code': u'q020.0', 'id': 2519L, 'title': u'Draisine lands enters whale'},
+    {'status': u'paused', 'code': u'q021.0', 'id': 2422L, 'title': u'Whale intestine after entry'},
+    {'status': u'paused', 'code': u'q022.0', 'id': 2423L, 'title': u' Roret Pizz on hill top'},
+    {'status': u'ip', 'code': u'q023.0', 'id': 2424L, 'title': u'Whale intesine shark'},
+    {'status': u'paused', 'code': u'q023.5', 'id': 2520L, 'title': u'Shark spits follow skeleton'},
+    {'status': u'ip', 'code': u'q025.0', 'id': 2490L, 'title': u'Ghost skjellet follow to exit'},
+    {'status': u'paused', 'code': u'q026.0', 'id': 2491L, 'title': u'Pizz Ror run out of whale'},
+    {'status': u'ip', 'code': u'q027.0', 'id': 2492L, 'title': u'Knutsen calls grevling behind bars'},
+    {'status': u'hld', 'code': u'q028.0', 'id': 2392L, 'title': u'Pizzatrynet and Roret enters castle'},
+    {'status': u'rev', 'code': u'q029.0', 'id': 1685L, 'title': u'G bites off nose'},
+    {'status': u'ip', 'code': u'q029.5', 'id': 1686L, 'title': u'G thrown down toilet'},
+    {'status': u'ip', 'code': u'q030.0', 'id': 2425L, 'title': u'Graater naar jeg vil part1'},
+    {'status': u'ip', 'code': u'q031.0', 'id': 2426L, 'title': u'Amanda looks for exit'},
+    {'status': u'rev', 'code': u'q032.0', 'id': 2427L, 'title': u'Graater naar jeg vil part2'},
+    {'status': u'ip', 'code': u'q033.0', 'id': 2521L, 'title': u'Amanda outside Tivoli'},
+    {'status': u'paused', 'code': u'q034.0', 'id': 2522L, 'title': u'KandL look for Amanda'},
+    {'status': u'paused', 'code': u'q035.0', 'id': 2493L, 'title': u'Ext whale pre-kick'},
+    {'status': u'paused', 'code': u'q036.0', 'id': 2494L, 'title': u'Knutsen kicks uvula'},
+    {'status': u'paused', 'code': u'q037.0', 'id': 2495L, 'title': u'Lud flies out of whale'},
+    {'status': u'ip', 'code': u'q038.0', 'id': 2496L, 'title': u'K and L land'},
+    {'status': u'ip', 'code': u'q039.0', 'id': 2097L, 'title': u'K&L and A discover Bergen'},
+    {'status': u'ip', 'code': u'q040.0', 'id': 2099L, 'title': u'KL fight on hill'},
+    {'status': u'ip', 'code': u'q041.0', 'id': 2428L, 'title': u'Rats find sack'},
+    {'status': u'ip', 'code': u'q042.0', 'id': 2429L, 'title': u'Rat colony capture'},
+    {'status': u'paused', 'code': u'q044.0', 'id': 2104L, 'title': u'K hurts his toes'},
+    {'status': u'rev', 'code': u'q046.0', 'id': 2337L, 'title': u'rat colony - crowning of grevling'},
+    {'status': u'ip', 'code': u'q047.0', 'id': 2294L, 'title': u'harpoon G rats A onto castle'},
+    {'status': u'paused', 'code': u'q049.0', 'id': 2295L, 'title': u'Rat prison EXT INT'},
+    {'status': u'rev', 'code': u'q052.0', 'id': 2081L, 'title': u'A sneaks into lab'},
+    {'status': u'rev', 'code': u'q052.3', 'id': 2082L, 'title': u'R serum on 1 rat'},
+    {'status': u'rev', 'code': u'q052.7', 'id': 2083L, 'title': u'R calls in rat army'},
+    {'status': u'rev', 'code': u'q053.0', 'id': 2055L, 'title': u'A saves Felle'},
+    {'status': u'ip', 'code': u'q054.0', 'id': 2378L, 'title': u'L cant enter castle no cash'},
+    {'status': u'paused', 'code': u'q055.0', 'id': 2379L, 'title': u'Pizza sees L telescope'},
+    {'status': u'ip', 'code': u'q056.0', 'id': 2377L, 'title': u'L fights Felle - L KO'},
+    {'status': u'ip', 'code': u'q058.0', 'id': 2391L, 'title': u'Savnevise 1'},
+    {'status': u'ip', 'code': u'q058.5', 'id': 2557L, 'title': u'Savnevise 2'},
+    {'status': u'ip', 'code': u'q059.0', 'id': 1684L, 'title': u'Urine Sample'},
+    {'status': u'ip', 'code': u'q060.0', 'id': 2338L, 'title': u'Dum og deilig'},
+    {'status': u'wtg', 'code': u'q061.0', 'id': 2339L, 'title': u'Eg vil te Bergen 1'},
+    {'status': u'wtg', 'code': u'q062.0', 'id': 2340L, 'title': u'Eg vil te Bergen 2'},
+    {'status': u'ip', 'code': u'q065.0', 'id': 2359L, 'title': u'Pizza on tower'},
+    {'status': u'rev', 'code': u'q067.0', 'id': 2096L, 'title': u'R is informed of mob arriving'},
+    {'status': u'ip', 'code': u'q068.0', 'id': 2113L, 'title': u'KL buy ticket into castle'},
+    {'status': u'rev', 'code': u'q071.0', 'id': 2091L, 'title': u'K L on torture target'},
+    {'status': u'ip', 'code': u'q072.0', 'id': 2110L, 'title': u'Statue used as ram'},
+    {'status': u'paused', 'code': u'q073.0', 'id': 2111L, 'title': u'R puts drill to A'},
+    {'status': u'ip', 'code': u'q075.0', 'id': 2115L, 'title': u'Bergensers over bridge'},
+    {'status': u'paused', 'code': u'q076.0', 'id': 2114L, 'title': u'KL hanging countdown'},
+    {'status': u'paused', 'code': u'q077.0', 'id': 2100L, 'title': u'Bergensers in stairs'},
+    {'status': u'hld', 'code': u'q085.0', 'id': 2101L, 'title': u'R sprays teh Bergensers'},
+    {'status': u'paused', 'code': u'q086.0', 'id': 2116L, 'title': u'Explot- Grevl emerges'},
+    {'status': u'ip', 'code': u'q087.0', 'id': 2117L, 'title': u'Grev steals serum'},
+    {'status': u'ip', 'code': u'q089.0', 'id': 2523L, 'title': u'L throws serum Rasp is KOd'},
+    {'status': u'ip', 'code': u'q091.0', 'id': 2524L, 'title': u'Amanda cures Bergensers'},
+    {'status': u'fin', 'code': u'q093.0', 'id': 2109L, 'title': u'rat prison liberation'},
+    {'status': u'ip', 'code': u'q095.0', 'id': 2105L, 'title': u'R kicks grevling runs off'},
+    {'status': u'paused', 'code': u'q097.0', 'id': 2525L, 'title': u'down stairs into space ship'},
+    {'status': u'rev', 'code': u'q098.0', 'id': 2334L, 'title': u'spaceship fight Ras turns to poop'},
+    {'status': u'paused', 'code': u'q099.0', 'id': 2380L, 'title': u'KL alone in space'},
+    {'status': u'hld', 'code': u'q100.0', 'id': 2526L, 'title': u'Felle turns off machine'},
+    {'status': u'ip', 'code': u'q102.0', 'id': 2527L, 'title': u'Bergensers bridge see Sun'},
+    {'status': u'paused', 'code': u'q104.0', 'id': 2528L, 'title': u'Int Lab shaking'},
+    {'status': u'rev', 'code': u'q106.0', 'id': 2529L, 'title': u'Rocket landed Big reunion'},
+    {'status': u'paused', 'code': u'q110.0', 'id': 2106L, 'title': u'Kanskje kommer KL part1'},
+    {'status': u'paused', 'code': u'q111.0', 'id': 2107L, 'title': u'Kanskje kommer KL grevling part2'},
+    {'status': u'ip', 'code': u'q112.0', 'id': 2108L, 'title': u'Kanskje kommer end shot part3'},
+    {'status': u'fin', 'code': u'q666.0', 'id': 2516L, 'title': u'Cycles Rats'},
+    {'status': u'fin', 'code': u'q667.0', 'id': 2517L, 'title': u'Cycles Bergensere'},
+    {'status': u'fin', 'code': u'q668.0', 'id': 2564L, 'title': u'Plakat Tunellhjem'}]
+
 def _demo(sidebar_class, config_page, launch=True, **kwargs):
+	from qshot.qt.widgets.lineEdit import ClearableLineEdit
 	from qshot.qt.window import MainWindow
 	import qshot
 	import pprint
-
-	SEQS = [
-	    {'status': u'rej', 'code': u'q001.0', 'id': 1680L, 'title': u'Intro tunnel - K L appear'},
-	    {'status': u'wish', 'code': u'q002.0', 'id': 2045L, 'title': u'Grevling i taket'},
-	    {'status': u'wish', 'code': u'q002.5', 'id': 1677L, 'title': u'Go to bed'},
-	    {'status': u'fin', 'code': u'q003.0', 'id': 1682L, 'title': u'Trainyard action, A leaves on train'},
-	    {'status': u'wish', 'code': u'q004.0', 'id': 1689L, 'title': u'A on train - hit by light'},
-	    {'status': u'wish', 'code': u'q005.0', 'id': 1672L, 'title': u'Wake up and fight'},
-	    {'status': u'fin', 'code': u'q006.0', 'id': 1673L, 'title': u'Into tunell w flash lights'},
-	    {'status': u'fin', 'code': u'q008.0', 'id': 1852L, 'title': u'Amanda awakes'},
-	    {'status': u'fin', 'code': u'q008.4', 'id': 1853L, 'title': u'Rocking chair'},
-	    {'status': u'wish', 'code': u'q008.7', 'id': 1854L, 'title': u'KL decide to help A'},
-	    {'status': u'ip', 'code': u'q009.0', 'id': 2318L, 'title': u'Intro of Bergen'},
-	    {'status': u'fin', 'code': u'q010.0', 'id': 1679L, 'title': u'R falls down stairs'},
-	    {'status': u'ip', 'code': u'q011.0', 'id': 2001L, 'title': u'Ras enters lab with RoPzFe'},
-	    {'status': u'wish', 'code': u'q012.0', 'id': 1683L, 'title': u'KL packing draisine'},
-	    {'status': u'ip', 'code': u'q014.0', 'id': 2361L, 'title': u'God Morgen Norge'},
-	    {'status': u'fin', 'code': u'q015.0', 'id': 1851L, 'title': u'KL brag about saving'},
-	    {'status': u'fin', 'code': u'q015.5', 'id': 1671L, 'title': u'On draisine in tunell'},
-	    {'status': u'wish', 'code': u'q016.0', 'id': 1674L, 'title': u'Train chase 1'},
-	    {'status': u'rev', 'code': u'q016.5', 'id': 1675L, 'title': u'Train chase 2, railroad shift'},
-	    {'status': u'ip', 'code': u'q017.0', 'id': 2374L, 'title': u'K forgot breaks'},
-	    {'status': u'ip', 'code': u'q017.5', 'id': 2375L, 'title': u'INT train PizzRor see draisine'},
-	    {'status': u'paused', 'code': u'q018.0', 'id': 2376L, 'title': u'train crash PizzRor follow tracks'},
-	    {'status': u'rev', 'code': u'q019.0', 'id': 2092L, 'title': u'Draisine has no breaks'},
-	    {'status': u'ip', 'code': u'q020.0', 'id': 2519L, 'title': u'Draisine lands enters whale'},
-	    {'status': u'paused', 'code': u'q021.0', 'id': 2422L, 'title': u'Whale intestine after entry'},
-	    {'status': u'paused', 'code': u'q022.0', 'id': 2423L, 'title': u' Roret Pizz on hill top'},
-	    {'status': u'ip', 'code': u'q023.0', 'id': 2424L, 'title': u'Whale intesine shark'},
-	    {'status': u'paused', 'code': u'q023.5', 'id': 2520L, 'title': u'Shark spits follow skeleton'},
-	    {'status': u'ip', 'code': u'q025.0', 'id': 2490L, 'title': u'Ghost skjellet follow to exit'},
-	    {'status': u'paused', 'code': u'q026.0', 'id': 2491L, 'title': u'Pizz Ror run out of whale'},
-	    {'status': u'ip', 'code': u'q027.0', 'id': 2492L, 'title': u'Knutsen calls grevling behind bars'},
-	    {'status': u'hld', 'code': u'q028.0', 'id': 2392L, 'title': u'Pizzatrynet and Roret enters castle'},
-	    {'status': u'rev', 'code': u'q029.0', 'id': 1685L, 'title': u'G bites off nose'},
-	    {'status': u'ip', 'code': u'q029.5', 'id': 1686L, 'title': u'G thrown down toilet'},
-	    {'status': u'ip', 'code': u'q030.0', 'id': 2425L, 'title': u'Graater naar jeg vil part1'},
-	    {'status': u'ip', 'code': u'q031.0', 'id': 2426L, 'title': u'Amanda looks for exit'},
-	    {'status': u'rev', 'code': u'q032.0', 'id': 2427L, 'title': u'Graater naar jeg vil part2'},
-	    {'status': u'ip', 'code': u'q033.0', 'id': 2521L, 'title': u'Amanda outside Tivoli'},
-	    {'status': u'paused', 'code': u'q034.0', 'id': 2522L, 'title': u'KandL look for Amanda'},
-	    {'status': u'paused', 'code': u'q035.0', 'id': 2493L, 'title': u'Ext whale pre-kick'},
-	    {'status': u'paused', 'code': u'q036.0', 'id': 2494L, 'title': u'Knutsen kicks uvula'},
-	    {'status': u'paused', 'code': u'q037.0', 'id': 2495L, 'title': u'Lud flies out of whale'},
-	    {'status': u'ip', 'code': u'q038.0', 'id': 2496L, 'title': u'K and L land'},
-	    {'status': u'ip', 'code': u'q039.0', 'id': 2097L, 'title': u'K&L and A discover Bergen'},
-	    {'status': u'ip', 'code': u'q040.0', 'id': 2099L, 'title': u'KL fight on hill'},
-	    {'status': u'ip', 'code': u'q041.0', 'id': 2428L, 'title': u'Rats find sack'},
-	    {'status': u'ip', 'code': u'q042.0', 'id': 2429L, 'title': u'Rat colony capture'},
-	    {'status': u'paused', 'code': u'q044.0', 'id': 2104L, 'title': u'K hurts his toes'},
-	    {'status': u'rev', 'code': u'q046.0', 'id': 2337L, 'title': u'rat colony - crowning of grevling'},
-	    {'status': u'ip', 'code': u'q047.0', 'id': 2294L, 'title': u'harpoon G rats A onto castle'},
-	    {'status': u'paused', 'code': u'q049.0', 'id': 2295L, 'title': u'Rat prison EXT INT'},
-	    {'status': u'rev', 'code': u'q052.0', 'id': 2081L, 'title': u'A sneaks into lab'},
-	    {'status': u'rev', 'code': u'q052.3', 'id': 2082L, 'title': u'R serum on 1 rat'},
-	    {'status': u'rev', 'code': u'q052.7', 'id': 2083L, 'title': u'R calls in rat army'},
-	    {'status': u'rev', 'code': u'q053.0', 'id': 2055L, 'title': u'A saves Felle'},
-	    {'status': u'ip', 'code': u'q054.0', 'id': 2378L, 'title': u'L cant enter castle no cash'},
-	    {'status': u'paused', 'code': u'q055.0', 'id': 2379L, 'title': u'Pizza sees L telescope'},
-	    {'status': u'ip', 'code': u'q056.0', 'id': 2377L, 'title': u'L fights Felle - L KO'},
-	    {'status': u'ip', 'code': u'q058.0', 'id': 2391L, 'title': u'Savnevise 1'},
-	    {'status': u'ip', 'code': u'q058.5', 'id': 2557L, 'title': u'Savnevise 2'},
-	    {'status': u'ip', 'code': u'q059.0', 'id': 1684L, 'title': u'Urine Sample'},
-	    {'status': u'ip', 'code': u'q060.0', 'id': 2338L, 'title': u'Dum og deilig'},
-	    {'status': u'wtg', 'code': u'q061.0', 'id': 2339L, 'title': u'Eg vil te Bergen 1'},
-	    {'status': u'wtg', 'code': u'q062.0', 'id': 2340L, 'title': u'Eg vil te Bergen 2'},
-	    {'status': u'ip', 'code': u'q065.0', 'id': 2359L, 'title': u'Pizza on tower'},
-	    {'status': u'rev', 'code': u'q067.0', 'id': 2096L, 'title': u'R is informed of mob arriving'},
-	    {'status': u'ip', 'code': u'q068.0', 'id': 2113L, 'title': u'KL buy ticket into castle'},
-	    {'status': u'rev', 'code': u'q071.0', 'id': 2091L, 'title': u'K L on torture target'},
-	    {'status': u'ip', 'code': u'q072.0', 'id': 2110L, 'title': u'Statue used as ram'},
-	    {'status': u'paused', 'code': u'q073.0', 'id': 2111L, 'title': u'R puts drill to A'},
-	    {'status': u'ip', 'code': u'q075.0', 'id': 2115L, 'title': u'Bergensers over bridge'},
-	    {'status': u'paused', 'code': u'q076.0', 'id': 2114L, 'title': u'KL hanging countdown'},
-	    {'status': u'paused', 'code': u'q077.0', 'id': 2100L, 'title': u'Bergensers in stairs'},
-	    {'status': u'hld', 'code': u'q085.0', 'id': 2101L, 'title': u'R sprays teh Bergensers'},
-	    {'status': u'paused', 'code': u'q086.0', 'id': 2116L, 'title': u'Explot- Grevl emerges'},
-	    {'status': u'ip', 'code': u'q087.0', 'id': 2117L, 'title': u'Grev steals serum'},
-	    {'status': u'ip', 'code': u'q089.0', 'id': 2523L, 'title': u'L throws serum Rasp is KOd'},
-	    {'status': u'ip', 'code': u'q091.0', 'id': 2524L, 'title': u'Amanda cures Bergensers'},
-	    {'status': u'fin', 'code': u'q093.0', 'id': 2109L, 'title': u'rat prison liberation'},
-	    {'status': u'ip', 'code': u'q095.0', 'id': 2105L, 'title': u'R kicks grevling runs off'},
-	    {'status': u'paused', 'code': u'q097.0', 'id': 2525L, 'title': u'down stairs into space ship'},
-	    {'status': u'rev', 'code': u'q098.0', 'id': 2334L, 'title': u'spaceship fight Ras turns to poop'},
-	    {'status': u'paused', 'code': u'q099.0', 'id': 2380L, 'title': u'KL alone in space'},
-	    {'status': u'hld', 'code': u'q100.0', 'id': 2526L, 'title': u'Felle turns off machine'},
-	    {'status': u'ip', 'code': u'q102.0', 'id': 2527L, 'title': u'Bergensers bridge see Sun'},
-	    {'status': u'paused', 'code': u'q104.0', 'id': 2528L, 'title': u'Int Lab shaking'},
-	    {'status': u'rev', 'code': u'q106.0', 'id': 2529L, 'title': u'Rocket landed Big reunion'},
-	    {'status': u'paused', 'code': u'q110.0', 'id': 2106L, 'title': u'Kanskje kommer KL part1'},
-	    {'status': u'paused', 'code': u'q111.0', 'id': 2107L, 'title': u'Kanskje kommer KL grevling part2'},
-	    {'status': u'ip', 'code': u'q112.0', 'id': 2108L, 'title': u'Kanskje kommer end shot part3'},
-	    {'status': u'fin', 'code': u'q666.0', 'id': 2516L, 'title': u'Cycles Rats'},
-	    {'status': u'fin', 'code': u'q667.0', 'id': 2517L, 'title': u'Cycles Bergensere'},
-	    {'status': u'fin', 'code': u'q668.0', 'id': 2564L, 'title': u'Plakat Tunellhjem'}]
-
 
 	class Demo(MainWindow):
 		_app_id = ('x', 'y')
@@ -882,16 +936,17 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 			widget = QtGui.QWidget()
 			self.setCentralWidget(widget)
 			self.sidebar = sidebar_class(self,
-			                        config_page=config_page)
-			self.sidebar.SEARCH_FIELD_UGLY_HACK = QtGui.QLineEdit()
+			                             SEARCH_FIELD_UGLY_HACK = ClearableLineEdit(parent),
+			                             config_page=config_page)
+			gui = self.sidebar.gui
 			self.sidebar.sidebar_filters_changed.connect(
 			    lambda *x: self.onChanged_filters())
-			widget.setLayout(self.sidebar.mainLayout)
-			self.sidebar.mainLayout.insertWidget(0, self.sidebar.SEARCH_FIELD_UGLY_HACK)
+			widget.setLayout(gui.mainLayout)
+			gui.mainLayout.insertWidget(0, self.sidebar.SEARCH_FIELD_UGLY_HACK)
 
 			import qshot.gui.misc
 			button = qshot.lib.debug.build_reload_button(self)
-			self.sidebar.mainLayout.insertWidget(0, button)
+			gui.mainLayout.insertWidget(0, button)
 
 			if config_page['page_type'] == 'Shot':
 				self.sidebar.boxes['seqlist'].content.load(SEQS)

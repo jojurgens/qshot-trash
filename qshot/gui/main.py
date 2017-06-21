@@ -88,7 +88,6 @@ class QshotWindow(qtwindow.MainWindow):
 	             seqname = '',
 	             step = '',
 	             clear_settings = False,
-	             loadEntity = None,
 	             junior = False,
 	             **kwargs):
 		self._log.info('START')
@@ -128,15 +127,6 @@ class QshotWindow(qtwindow.MainWindow):
 		                                                      'sm_schedule_board':[],
 		                                                      'exportMovieWindow': []}
 
-		if loadEntity:
-			# not in use (I think)
-			from qshot.sql.helpers import execute
-			query = 'SELECT id, project_id, sequence_id, code from Shot WHERE id=%i' % loadEntity[1]
-			entity = execute(query, scoped_session=True)
-			if entity:
-				loadEntity = entity[0]
-				loadEntity['entity_type'] = loadEntity[0]
-
 		# Popup info-widget. This is stored all over the place app wide -
 		# should just be in App
 		self.popup = None
@@ -174,13 +164,9 @@ class QshotWindow(qtwindow.MainWindow):
 		# select what to show initially
 		self.project = None
 		self.projectname = ''
-		if loadEntity: # 2014-08-21 not finished
-			self.setProject(CONFIG.default_projects['solan2'], setPage=False)
-			self.pages.setPage(self.project, 'Shot',
-			                    select_initial_entity=self._load_entity)
-		else:
-			self.setProject(setPage=False)
-			self.pageLoader._setInitialPage()
+
+		self.setProject(setPage=False)
+		self.pageLoader._setInitialPage()
 
 		self.setWindowTitle(self._windowTitle)
 		self.setWindowIcon(qicons.film.clapper_red.QIcon)
@@ -766,19 +752,18 @@ class QshotWindow(qtwindow.MainWindow):
 			if self.currentPage().page_type == 'Shot':
 				page = self.currentPage()
 			else:
-				page = self.set_page(self.project, 'Shot',
-					                 set_project = True,
-					                 processEvents = False,
-					                 clear = True,
-				                     after_switch_args = {'cancel_initial_load': True})
+				page = self.setPage('Shot', self.project,
+				                    setProject = True,
+				                    clear = True,
+				                    after_switch_args = {'cancel_initial_load': True})
 
 			if what=='jump_to':
 				seqs = [q for q in args['sequences']]
-				page.sidebar.clear()
+				page.sidebar.gui.clearGuiFilters()
 				page.sidebar.accordions['seqlist'].setShowClearButton(True, repaint=True)
 
-				page.sidebar.boxes['seqlist'].content.select_items(seqs)
-				page.load(caller='jump_to')
+				page.sidebar.boxes['seqlist'].content.selectEntListShit(seqs)
+				page.megaLoadFromPage(caller='jump_to', load_secret='QshotWindow.jump_to')
 				if args.get('shot_ids'):
 					page.CONTROLLER.viewManager.selectRowsById(args['shot_ids'],
 						                                       emit_selection_changed = True,

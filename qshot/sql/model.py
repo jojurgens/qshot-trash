@@ -644,6 +644,8 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	sm_moco            = sq.Column(sq.Unicode(1111), default=u'', info={'name': 'Moco'})
 	sm_vfx             = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Vfx notes'})
 	sm_mattepaint      = sq.Column(sq.Unicode(256),  default=u'')
+	sm_custom_light    = sq.Column(sq.Unicode(128),  default=u'')
+	sm_shoot_comment   = sq.Column(sq.Unicode(1600), default=u'')
 
 	vfx_chromakey      = sq.Column(sq.Boolean, default=False)
 	vfx_mattepainting  = sq.Column(sq.Boolean, default=False)
@@ -735,8 +737,10 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		return value
 
 	def _set_duration(self, cut_in=None, cut_out=None):
-		cut_in  = cut_in  or self.cut_in
-		cut_out = cut_out or self.cut_out
+		if cut_in is None:
+			cut_in = self.cut_in
+		if cut_out is None:
+			cut_out = self.cut_out
 
 		if cut_in is not None and cut_out is not None:
 			if (cut_in, cut_out) == (0,0):
@@ -967,7 +971,7 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 			return
 
 		if not linked_ids:
-			raise Exception('No linked entities found')
+			warnings.warn('No linked entities found')
 
 		self.tasks = tasks
 		self.step = step

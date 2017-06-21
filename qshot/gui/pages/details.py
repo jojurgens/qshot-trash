@@ -1022,18 +1022,19 @@ class Form(_FormBase):
 		#if self.DADDY.projectname=='knerten4':
 			def fillCombo(name, data):
 				widget =  getattr(self.gui, name, None)
-				if widget and isinstance(widget, QtGui.QComboBox):
-					if name in ('f_time_of_day', 'f_sm_mattepaint'):
-						widget.fill(data)
-					else:
-						widget.blockSignals(True)
-						widget.clear()
-						widget.addItem('')
-						for x in data:
-							widget.addItem(x)
-						widget.blockSignals(False)
+				#if widget:# and isinstance(widget, QtGui.QComboBox):
+				if name in ('f_time_of_day', 'f_sm_mattepaint', 'f_sm_custom_light'):
+					widget.fill(data)
+				else:
+					widget.blockSignals(True)
+					widget.clear()
+					widget.addItem('')
+					for x in data:
+						widget.addItem(x)
+					widget.blockSignals(False)
 
 			fillCombo('f_location', self.pconfig.SETS)
+			fillCombo('f_sm_custom_light', self.pconfig.CUSTOM_LIGHT)
 			fillCombo('puppet_combo', self.pconfig.PUPPETS)
 			fillCombo('f_time_of_day', self.pconfig.TIME_OF_DAY)
 			fillCombo('f_sm_mattepaint', self.pconfig.MATTEPAINT)

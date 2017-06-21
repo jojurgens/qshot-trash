@@ -117,7 +117,7 @@ class LoadManager(object):
 				warnings.warn('LoadManager not getting Note filters')
 				filters = self.page.sidebar.getSidebarFilters('load')
 			import qshot.entities.note.page.note_page_scratch as note_page_scratch
-			result = note_page_scratch.load(widget=None, filters=filters, **kwargs)
+			result = note_page_scratch.loadNotes(widget=None, filters=filters, **kwargs)
 			self.page.GRID._afterLoad(result, caller='note_page_scratch.load')
 		else:
 			crashprint('tagcrash', "%s.megaLoad(5)" % (self.__class__.__name__))
@@ -305,18 +305,21 @@ class EntityPage(object):
 		         beta = None,
 		         config_page = None,
 		         config_global = None,
-		         initialView = '',
 		         pageObjectName = '',
 		         parentPage = None, # PARENT GRID HACK
 		         select_initial_entity = None,
 		         is_subtab = False,
 		         gridConfig = None,
 		         objectName = '',
+	             initialView = 'deprecated',
 		         **swallow):
 		tm = ttm()
 		self.__log.debug('-----------------------------------------')
 		self.__log.info('%s.__init__()' % self.__class__.__name__)
 		self.DICT = self.__dict__
+
+		#if initialView:
+		#	raise qshot.ArgumentError('initialView must be passed in gridConfig dict')
 
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		# 2016 APP refactor
@@ -589,11 +592,14 @@ class EntityPage(object):
 				self._loadManager.loadNotes(selected[0])
 			else:
 				self.noteApp.clear_context()
-				note_widget.box.clearNoteEdit()
+				self.note_widget.box.clearNoteEdit() # breakpoint 2017-04-16
 			#self.note_widget.headerWidget.titleLabel.show()
 		elif activeTab.__class__.__name__=='DetailsForm':
 			self
 		else:
+			if 'project_details_form' in str(activeTab):
+				warn2ings.warn('project_details_form.DetailsForm has no load method')
+				return
 			activeTab.load(selected)
 			try:
 				self.note_widget.headerWidget.titleLabel.setText('\n'+selected[0]['code'])

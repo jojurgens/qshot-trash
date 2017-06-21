@@ -12,7 +12,7 @@ import qshot.loggers as loggers
 _info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.task_sidebar_load')
 
 def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
-	SELF._info('FIND - '+SELF.what);
+	SELF._info('[%s] FIND' % SELF.what)
 
 	"""
 	``filters`` is kind of a mess, containing both actual filters and
@@ -61,12 +61,10 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
 	 'text_search': u''}
 	"""
 	tm = time.time()
-	tm_total = time.time()
 
 	what = SELF.what
 	taskSidebarGuiValues = taskSidebarGuiValues.copy()
 	taskSidebarGuiValues.pop(what,'')
-
 
 	filters = getSidebarFilters(taskSidebarGuiValues,
 	                            'BuildBoxQuery (%s)' % what)
@@ -84,10 +82,10 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
 	elif what==BOXNAMES.projects:
 		# If showing users tasks only, simply show whatever is assigned to her.
 		# When showing all tasks, restrict to currently active projects
-		if taskSidebarGuiValues[BOXNAMES.default_projects]\
-		   and not taskSidebarGuiValues[BOXNAMES.user_tasks_only]:
-			filters['conditions']['conditions'].append(
-			    ['projectname','is', restrict_to_active_projects()])
+		##if taskSidebarGuiValues[BOXNAMES.default_projects]\
+		##   and not taskSidebarGuiValues[BOXNAMES.user_tasks_only]:
+		##	filters['conditions']['conditions'].append(
+		##	    ['projectname','is', restrict_to_active_projects()])
 		columns = [m.func.count(m.Task.projectname), m.Task.projectname]
 		qq_group_by = m.Task.projectname
 
@@ -102,6 +100,11 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
 			filters['conditions']['conditions']\
 		        .append(['link_type', 'is', 'Shot'])
 
+	# restrict to active projects hack
+	# Double check site specific settings here - ie Animando
+	filters['conditions']['conditions'].append(
+			    ['projectname','is', restrict_to_active_projects()])
+
 	args = dict(conditions = filters['conditions'],
                 columns = columns,
                 qq_group_by = [qq_group_by],
@@ -109,19 +112,18 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
                 text_search = filters[BOXNAMES.text_search],
                 query_name = ('q::task.sidebar.BuildBoxQuery (%s)' \
                               % SELF.parent_box.__class__.__name__))
-	# this included exclude_omitted = False
-	# why would we do that?
+	# this included exclude_omitted = False -  why would we do that?
 
+	SELF._debug("[%s] FIND - api.find('Task', **args)" % what)
 	query_result = api.find('Task', **args)
 
 	if SELF._debug_printing:
 		print '-'*100
-		print '#BuildBoxQuery.find - %s:' % SELF.what
+		print '#BuildBoxQuery.find - %s:' % what
 		query_result.print_query()
 
 	entitylist = query_result.execute(map_to_entity=False)
 	result = SELF._cleanup_results(entitylist)
-	_add_timing('query '+SELF.what, tm)
 
 	if qshot.USERNAME in ('jo','joju'):
 		import pprint
@@ -130,6 +132,10 @@ def BuildBoxQuery__FIND(SELF, taskSidebarGuiValues):
 	              pprint.pformat(filters['conditions'])))
 		SELF.parent_box.setToolTip(tip)
 		SELF.parent_box.grid.VIEW.setToolTip(tip)
+
+	_add_timing('query '+what, tm)
+	SELF._debug("[%s] FIND - finished query in %s/%s sec" \
+	            % (what, round(time.time()-tm,2), round(_timing['query '+what][1],1)))
 
 	return result
 
@@ -145,19 +151,21 @@ def restrict_to_active_projects():
 
 
 def getGuiValues(SELF, caller):
-	_debug2('getGuiValues- caller: %s' % caller)
+	if caller != 'hasDefaultFilters/getSidebarFilters':
+		_debug2('getGuiValues- caller: %s' % caller)
 	assert isinstance(caller, str)
+	gui = SELF.gui
 	#import qshot.entities.task.page.sb_scratch as scratch
 	#return sb_scratch.SideBar__get_gui_values(SELF, caller='')
 
 	if caller not in ('hasFilters', '_fillBoxesAfterBuild', 'taskSideBar.filtersChanged',
                       'BuildBoxQuery_get_filters', 'load/EntityPage.getPageFilters',
-	                  'TaskSideBar.filtersChanged', 'reloadBox'):
+	                  'TaskSideBar.filtersChanged', 'reloadBox', 'getSidebarFilters'):
 		print ("SideBar__get_gui_values - unknown caller: '%s'" % caller)
 
 	projects   = [x.sourcedata['code']
-                  for x in SELF.boxes[BOXNAMES.projects].getBoxSelected()]
-	user_tasks_only = SELF.show_what.show_my_tasks.isChecked()
+                  for x in gui.boxes[BOXNAMES.projects].getBoxSelected()]
+	user_tasks_only = SELF.gui.show_what.show_my_tasks.isChecked()
 
 	default_projects = projects == []
 	if not projects:
@@ -166,31 +174,32 @@ def getGuiValues(SELF, caller):
 		# filtered by value already.
 		# If showing all tasks, filter by active projects
 		if user_tasks_only:
-			projects = [x['code'] for x in SELF.boxes[BOXNAMES.projects].grid.sourceData()]
+			projects = [x['code'] for x in gui.boxes[BOXNAMES.projects].grid.sourceData()]
 		else:
 			projects = restrict_to_active_projects()
-	dates = SELF.boxes[BOXNAMES.dates].get_filters('get_gui_values')
+	dates = gui.boxes[BOXNAMES.dates].get_filters('get_gui_values')
 
-	result = {BOXNAMES.projects:     projects,
-              BOXNAMES.users:       SELF.boxes[BOXNAMES.users].getBoxSelected_text(),
+	result = {BOXNAMES.projects:    projects,
+              BOXNAMES.users:       gui.boxes[BOXNAMES.users].getBoxSelected_text(),
               BOXNAMES.status:      [st.split('-')[-1]
-	                                 for st in SELF.boxes[BOXNAMES.status].getBoxSelected_text()],
+	                                 for st in gui.boxes[BOXNAMES.status].getBoxSelected_text()],
               BOXNAMES.text_search: '',
               BOXNAMES.steps_shot:  [x.sourcedata['code']
-	                                 for x in SELF.boxes[BOXNAMES.steps_shot].getBoxSelected()],
+	                                 for x in gui.boxes[BOXNAMES.steps_shot].getBoxSelected()],
               BOXNAMES.steps_asset: [x.sourcedata['code']
-	                                 for x in SELF.boxes[BOXNAMES.steps_asset].getBoxSelected()],
+	                                 for x in gui.boxes[BOXNAMES.steps_asset].getBoxSelected()],
               BOXNAMES.dates:       dates,
-              BOXNAMES.work_only:   SELF.boxes[BOXNAMES.status].work_only.isChecked(),
-              BOXNAMES.asset_only:  SELF.show_what.show_asset.isChecked(),
-              BOXNAMES.other_only:  SELF.show_what.show_other.isChecked(),
-              BOXNAMES.shot_only:   SELF.show_what.show_shot.isChecked(),
+              BOXNAMES.work_only:   gui.boxes[BOXNAMES.status].work_only.isChecked(),
+              BOXNAMES.asset_only:  gui.show_what.show_asset.isChecked(),
+              BOXNAMES.other_only:  gui.show_what.show_other.isChecked(),
+              BOXNAMES.shot_only:   gui.show_what.show_shot.isChecked(),
               BOXNAMES.default_projects: default_projects,
               BOXNAMES.user_tasks_only:  user_tasks_only,
+	          BOXNAMES.text_search: SELF.SEARCH_FIELD_UGLY_HACK.text()
 	          }
-	if hasattr(SELF, 'SEARCH_FIELD_UGLY_HACK'):
-		# initial call to this method happens BEFORE search field is added
-		result[BOXNAMES.text_search] = SELF.SEARCH_FIELD_UGLY_HACK.text()
+	##if hasattr(SELF, 'SEARCH_FIELD_UGLY_HACK'):
+	##	# initial call to this method happens BEFORE search field is added
+	#result[BOXNAMES.text_search] = SELF.SEARCH_FIELD_UGLY_HACK.text()
 	return result
 
 
@@ -202,27 +211,27 @@ def getSidebarFilters(taskSidebarGuiValues, caller):
 	to do it, in order to NOT have filters for the box that is calling. Or no
 	the box simply isnt reloading, I think"""
 	_debug2('getSidebarFilters - caller: %s' % caller)
+	assert caller
 	if not taskSidebarGuiValues:
 		raise qshot.ArgumentError('taskSidebarGuiValues')
-##		gui_values = SideBar__get_gui_values(SELF.parent_sidebar, caller='BuildBoxQuery_get_filters')
-##	else:
-##		gui_values = taskSidebarGuiValues#SideBar__get_gui_values(SELF)
 	gui_values = taskSidebarGuiValues
 	f = taskSidebarGuiValues.copy()
 
-	f[BOXNAMES.projects]    = gui_values.get(BOXNAMES.projects)
-	f[BOXNAMES.status]      = gui_values.get(BOXNAMES.status)
-	f[BOXNAMES.steps_shot]  = gui_values.get(BOXNAMES.steps_shot)
-	f[BOXNAMES.steps_asset] = gui_values.get(BOXNAMES.steps_asset)
-	f[BOXNAMES.work_only]   = gui_values.get(BOXNAMES.work_only)
-	f[BOXNAMES.dates]       = gui_values.get(BOXNAMES.dates)
-	f[BOXNAMES.text_search] = gui_values.get(BOXNAMES.text_search)
-	f[BOXNAMES.users]       = gui_values.get(BOXNAMES.users)
-	f[BOXNAMES.user_tasks_only]    = gui_values.get(BOXNAMES.user_tasks_only)
+	f[BOXNAMES.projects]        = gui_values.get(BOXNAMES.projects)
+	f[BOXNAMES.status]          = gui_values.get(BOXNAMES.status)
+	f[BOXNAMES.steps_shot]      = gui_values.get(BOXNAMES.steps_shot)
+	f[BOXNAMES.steps_asset]     = gui_values.get(BOXNAMES.steps_asset)
+	f[BOXNAMES.work_only]       = gui_values.get(BOXNAMES.work_only)
+	f[BOXNAMES.dates]           = gui_values.get(BOXNAMES.dates)
+	f[BOXNAMES.text_search]     = gui_values.get(BOXNAMES.text_search)
+	f[BOXNAMES.users]           = gui_values.get(BOXNAMES.users)
+	f[BOXNAMES.user_tasks_only] = gui_values.get(BOXNAMES.user_tasks_only)
 
 	has_filters = False
 	conditions = {'operator': 'and', 'conditions': []}
+
 	#default_projects
+	#
 	if qshot.LOCATION=='animando':
 		# Site specific override
 		# Move to find function, make configgable
@@ -247,7 +256,7 @@ def getSidebarFilters(taskSidebarGuiValues, caller):
 		   'operator': 'and'})
 		has_filters = True
 
-	if f[BOXNAMES.steps_asset] and not gui_values[BOXNAMES.shot_only]:# and len(f[BOXNAMES.steps_asset]) != len(SELF.steps['Asset']):#len(SELF.boxes[BOXNAMES.steps_shot].listWidget.children()):
+	if f[BOXNAMES.steps_asset] and not gui_values[BOXNAMES.shot_only]:# and len(f[BOXNAMES.steps_asset]) != len(SELF.steps['Asset']):#len(gui.boxes[BOXNAMES.steps_shot].listWidget.children()):
 		conditions['conditions'].append({
 		   'conditions': [['step', 'is', f[BOXNAMES.steps_asset]],
 		                  ['link_type', 'is', 'Asset']],

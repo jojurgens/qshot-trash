@@ -939,8 +939,6 @@ class _ViewBase(_DragDropMixin):
 		return False
 
 	def selectRows(self, indexes, blockSignals=False):
-		#if qshot._PYQT5:
-		#	return
 		self.__debug('')
 		#visibleTop = self.indexAt(self.rect().topLeft())
 		#visibleBottom = self.indexAt(self.rect().bottomRight())
@@ -1615,6 +1613,12 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 			                        'courier': QtGui.QFont('courier'),
 			                        'timing': ''}
 			self._paintEventTest['greyPen'].setWidthF(0.8)
+
+		if qshotConfig.FLICKCHARM:
+			import qshot.qt.gpl.flickcharm.flickcharm as flickcharm
+			charm = flickcharm.FlickCharm()
+			charm.activateOn(self)
+			self.setVerticalScrollMode(QtGui.QAbstractItemView.ScrollPerPixel)
 
 
 	if not DELEGATE_DRAW_GRID:

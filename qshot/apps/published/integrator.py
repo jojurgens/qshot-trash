@@ -248,7 +248,7 @@ class SceneOperation(object):
 			filepath = self.ma_mb_hack(filepath)
 
 		if operation=='integrator_reference_pubfile' and '_rig' in filepath:
-			namespace = context.entity.code
+			namespace = context.entity['code']
 
 		print ("pymel.core.createReference('%s', namespace='%s', ignoreVersion=True)"
 		       % (filepath, namespace))
@@ -264,11 +264,11 @@ class SceneOperation(object):
 				scene = Path(p.sceneName())
 				from qshot.sql.model import Activity
 				#from qshot.api import resolve_one
-				data ={'entity':    {'code': context.entity.code,
+				data ={'entity':    {'code': context.entity['code'],
 								     'id': context.entity['id'],
 				                     'type': context.entity['entity_type']},
-				       'task':      {'code': context.task.code,
-				                     'step': context.task.step,
+				       'task':      {'code': context.task['code'],
+				                     'step': context.task['step'],
 				                     'id': context.task['id']},
 				       'reference_file':  str(filepath),
 				       'reference_file_date': filepath.modified().datetime,

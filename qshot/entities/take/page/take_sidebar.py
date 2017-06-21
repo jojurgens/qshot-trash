@@ -61,7 +61,7 @@ class SideBar(shot_sidebar.SideBar):
 
 		# ----------------------------------------------------------------------
 
-		box_order = self._settings.get('box_order', [])# or boxes.keys()
+		box_order = self.sidebarSettings().get('box_order', [])# or boxes.keys()
 		if len(box_order) != len(boxes) or any([x not in box_order for x in boxes]):
 			box_order = boxes.keys()
 
@@ -97,14 +97,14 @@ class SideBar(shot_sidebar.SideBar):
 
 
 	def _addBoxWidget(self, code, label, box):
-		collapsed = self._settings.get('collapse',{}).get(code)
+		collapsed = self.sidebarSettings().get('collapse',{}).get(code)
 		if collapsed is None:
 			# default collapse some boxes
 			collapsed = code in ('shoot','camera','tagstr')
 
 		self.boxes[code] = box
 		self.accordions[code] = \
-		    self.accordion_widget.addItem(code, label, box, collapsed)
+		    self.gui.accordion_widget.addItem(code, label, box, collapsed)
 
 
 	def get_filters(self, caller='?'):

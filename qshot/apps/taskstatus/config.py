@@ -52,6 +52,10 @@ DATABASE_SNAPSHOTS_WEEKLY = {
     [16, '2017-04-18', 'Tuesday',    'status_snapshot_2017-04-18_14.52.58'],
     [17, '2017-04-25', 'Tuesday',    'status_snapshot_2017-04-25_12.40.31'],
     [18, '2017-05-02', 'Tuesday',    'status_snapshot_2017-05-02_12.27.40'],
+    [19, '2017-05-09', 'Tuesday',    'status_qshot4_2017-05-09_12h00_tuesday'],
+    [20, '2017-05-16', 'Tuesday',    'status_qshot4_2017-05-16_12h00m_tuesday'],
+    [21, '2017-05-23', 'Tuesday',    'status_snapshot_2017-05-23_13.26.36'],
+    [22, '2017-05-27', 'Tuesday',    'status_snapshot_2017-05-27_10.50.37'],
 ]
             },
     'knerten4': {'root': r'N:\knerten4\.config\database_snapshots\snapshots',

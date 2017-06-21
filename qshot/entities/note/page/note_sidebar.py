@@ -88,7 +88,7 @@ class SideBar(sidebar.SideBar):
 
 		from qshot.qt.widgets.separator import Separator
 		layout = QtGui.QVBoxLayout(self)
-		self.mainLayout.insertLayout(0, layout)
+		self.gui.mainLayout.insertLayout(0, layout)
 
 		Form = QtGui.QWidget()
 		import qshot.ui.notes_sidebar_ui as ui
@@ -151,6 +151,9 @@ class SideBar(sidebar.SideBar):
 		    'subject':         self.gui.f_subject.text(),
 		}
 		return filters
+
+	def saveSidebarSettings_2019(self): # SideBar
+		return
 
 
 if __name__ == '__main__':

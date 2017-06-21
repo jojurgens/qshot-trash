@@ -441,13 +441,15 @@ class EntityPage_Gui(object):
 		if not module:
 			return None
 		tm = ttm()
-		sidebar = module.SideBar(self.widget, config_page=self.config_page,
+		sidebar = module.SideBar(self.widget,
+		                         config_page=self.config_page,
+		                         SEARCH_FIELD_UGLY_HACK = self.page_layout.sidebar_widget.search_lineedit_UGLY,
 		                         appSb2019=self.APP)
 
 		# HACK $$af213: The search lineEdit and button are built by
 		# page_layout.SideBarWidget, but then they're connected to the sidebar by
 		# entity_page._build_sidebar()
-		sidebar.SEARCH_FIELD_UGLY_HACK = self.page_layout.sidebar_widget.search_lineedit_UGLY
+		#sidebar.SEARCH_FIELD_UGLY_HACK = self.page_layout.sidebar_widget.search_lineedit_UGLY
 		if qshot.EXECUTABLE == 'rv': # possible conflict w 2.3.8
 			sidebar.mainLayout.insertWidget(0, self.page_layout.sidebar_widget.search_frame)
 		b = sidebar.SEARCH_BUTTON_UGLY_HACK = self.page_layout.sidebar_widget.searchButton_UGLY
@@ -464,46 +466,10 @@ class EntityPage_Gui(object):
 			# todo 2015-06-02: completely wrong place for this to happen
 			qth.setValue(sidebar.SEARCH_FIELD_UGLY_HACK, saved_text, True)
 			sidebar.SEARCH_FIELD_UGLY_HACK.updateClearButton(saved_text)
+
 		if qshot.PRINTING['build_main_gui']:
 			print 'BUILD SIDEBAR: %s sec # 83jhd' % round(ttm()-tm, 3)
-
-		if CONFIG.IS_MAYA:
-			sidebar.hide()
-
-		# oh my GOD HOW HACKY. At least pass the search field to the sidebar
-
-		if self.page_type=='Task':
-			# connect sidebar.SEARCH_FIELD_UGLY_HACK.textChanged > sidebar._searchTextChanged
-			sidebar._STUPID_method__move_this()
-
-		# sidebar.sidebar_filters_changed initiates reload of main grid
-##		if CONFIG.TEXT_SEARCH_DELAY:
-##			sidebar.SEARCH_FIELD_UGLY_HACK.textEditedDelayed.connect(
-##			    sidebar.sidebar_filters_changed)
-##			sidebar.SEARCH_FIELD_UGLY_HACK.textEditedUndelayed.connect(
-##			    sidebar.sidebar_filters_changed)
-##
-##			if self.page_type=='Task':
-##				sidebar.SEARCH_FIELD_UGLY_HACK.textEditedDelayed.connect(
-##				    sidebar.FILTERS_CHANGED)
-##				sidebar.SEARCH_FIELD_UGLY_HACK.textEditedUndelayed.connect(
-##				    sidebar.FILTERS_CHANGED)
-##		else:
-		sidebar.SEARCH_FIELD_UGLY_HACK.textEditDone.connect(
-	                            lambda x: self._onSidebarTextSearch())
-
 		return sidebar
-
-
-
-	def _onSidebarTextSearch(self):
-		filters = self.sidebar.getSidebarFilters('_build_sidebar')
-		filters.pop('uid', None)
-		if filters == {'custom_search_filter': False, 'text_search': u''}:
-			self.clear()
-			return
-		else:
-			self.sidebar._emit_filters_changed()
 
 
 	def _build_details_tab(self):
@@ -659,7 +625,7 @@ class EntityPage_Gui(object):
 			#toolbar.signal_reload_grid.connect(lambda: \
 			#                                   self._parentPage.GRID.reload(caller='button', busyCursor=False))
 		else:
-			# temp reload hack - gota use reload command on EntityPage 2015-04-09
+			# temp reload hack - gotta use reload command on EntityPage 2015-04-09
 			if self.page_type == 'Cut':
 				toolbar.signal_reload_grid.connect(releoelel)
 				#toolbar.signal_reload_grid.connect(lambda: self.load())

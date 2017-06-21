@@ -34,7 +34,7 @@ MINIMUM_AUDIO_LENGTH = 30
 
 
 #length_audio = 'DEPRECTAED',
-#offset_seconds=-1,
+#audio_offset=-1,
 
 def export_shot_audio(audio_seq    = '',
                       audio_shot   = '',
@@ -45,15 +45,16 @@ def export_shot_audio(audio_seq    = '',
                       skip_existing= True,
                       overwrite    = False,
                       callback     = None,
-                      dry_run      = False):
+                      dry_run      = False,
+                      logger       = None):
 	"""
 	-------------   --------  -----------------------------------------------------------------------
     audio_seq       str       Source
     audio_shot      str       Destination
     shot            record    Shot database record
-    shot_start           int       Source audio in point
+    shot_start      int       Source audio in point
     length_audio    int       Length of chunk to export
-    offset_seconds  float     Start frame in seconds
+    audio_offset    float     Offset in seconds
     callback        callable  DISABLED. Optional callback function to print or display warning messages
     skip_existing   bool      Silenty skip audio files that already exist
     overwrite       bool      Overwrite existing files, or raise OSError if ``False`` and file exists
@@ -63,26 +64,29 @@ def export_shot_audio(audio_seq    = '',
 	# Rv has a bug with extracting very short audio, so enforce minimum length
 	##if (shot_end-shot_start+1) < MINIMUM_AUDIO_LENGTH:
 	##	shot_end = MINIMUM_AUDIO_LENGTH
-
+	if not logger:
+		logger = lambda *x, **xx: x
 	ARGS = {'rvio':           RVIO,
             'fps':            fps,
 	        'audio_length':   shot_end - shot_start, # NOT +1!
 	        'audio_start':    shot_start - audio_offset,
-            'offset_seconds': float(shot_start - audio_offset) / -fps,
+            'audio_offset-WRONG': float(shot_start - audio_offset) / -fps,
+            'audio_offset':   audio_offset,
             'audio_seq':      audio_seq,
             'audio_shot':     audio_shot}
 
 	# Rv has a bug with extracting very short audio, so enforce minimum length
 	# TODO: Test if this still is the case
-	if ARGS['audio_start'] < MINIMUM_AUDIO_LENGTH:
-		ARGS['audio_start'] = MINIMUM_AUDIO_LENGTH
+	##if ARGS['audio_start'] < MINIMUM_AUDIO_LENGTH:
+	##	ARGS['audio_start'] = MINIMUM_AUDIO_LENGTH
 
 	ARGS['movieproc'] = ('solid,red=1,green=1,blue=1,start=0,'
 	                     'end={audio_length},fps={fps}.movieproc')\
                          .format(**ARGS)
 	ARGS['rv_command'] = ('{rvio} [ "{movieproc}" 0-{audio_length} "{audio_seq}" '
-		                  '-ao {offset_seconds} ] -fps {fps} -v -o "{audio_shot}"')\
+		                  '-ao {audio_offset} ] -fps {fps} -v -o "{audio_shot}"')\
 	                      .format(**ARGS)
+	logger('Rv Command: %s' % ARGS['rv_command'])
 
 	if dry_run:
 		ARGS['result'] = True
@@ -92,12 +96,14 @@ def export_shot_audio(audio_seq    = '',
 
 	if audio_shot.exists(): # Skip if audio already exists and skip_existing is False (whats the point w the overwrite arg?)
 		if skip_existing:
+			logger('Audio exists; skip')
 			return {'result': False, 'skip_existing': True}
 		elif not overwrite:
 ##			if callback:
 ##				return callback('Warning', 'Shot audio already exists: ' + Path(audio_shot).name)
 			raise OSError('Shot audio already exists: ' + audio_shot)
 		else:
+			logger('Audio exists; overwrite')
 			ARGS['overwrite'] = True
 			ARGS['overwrite_previous_date'] = audio_shot.modified().datetime
 
@@ -106,16 +112,21 @@ def export_shot_audio(audio_seq    = '',
 		#	return error_callback('Sequence audio missing: ' + audio_seq)
 		raise OSError('Sequence audio missing: ' + audio_seq)
 
-	audio_shot.parent.mkdir()
+	if not audio_shot.parent.exists():
+		logger('Create output folder')
+		audio_shot.parent.mkdir()
 
 	# Run the Rvio command
 	pr = subprocess.Popen(ARGS['rv_command'],
 	                      stdout=subprocess.PIPE,
 	                      stderr=subprocess.STDOUT,
 	                      creationflags=0x08000000)
-	print ARGS['rv_command']
+	#print ARGS['rv_command']
 	ARGS['stdout'],ARGS['stderr'] = pr.communicate()
-	print ARGS['stdout'],ARGS['stderr']
+	#print ARGS['stdout'],ARGS['stderr']
+
+	if ARGS['stderr']:
+		logger('ERROR: %s' % ARGS['stderr'])
 
 ##	if callback:
 ##		callback('Info', 'Exported ' + Path(audio_shot).name)
@@ -155,7 +166,7 @@ def _create_audiofile_db_record(shot, audio_data, commit=True):
 	             'shot_edit_out': shot.edit_out,
 	             'shot_cut_in':   shot.cut_in,
 	             'shot_cut_out':  shot.cut_out,
-	             'audio_record_name': audio_name})
+	             'audiofile_record_name': audio_name})
 
 	for k,v in data.items():
 		if isinstance(v, Path):
@@ -177,7 +188,6 @@ def _create_audiofile_db_record(shot, audio_data, commit=True):
 		data['audio_shot_vo_name'] = Path(data['audio_shotfiles'][0]).name
 		data['audio_seq_vo_name']  = Path(data['audio_seq']).name
 
-	#audiofile.data = data
 	if 'audio_shotfiles' in data: # stop motion VoMuFx
 		data['file_created'] = Path(data['audio_shotfiles'][-1]).created().datetime
 	else:
@@ -206,8 +216,8 @@ def _create_audiofile_db_record(shot, audio_data, commit=True):
 				              path_base  = path_base,
 		                      data       = data,
 		                      file_created = data['file_created'],
-		                      offset_seconds = data['offset_seconds'],
-		                      offset_microseconds = int((data['offset_seconds'] / data['fps']) * 1000000))
+		                      audio_offset = data['audio_offset'],
+		                      offset_microseconds = int((data['audio_offset'] / data['fps']) * 1000000))
 		audiofile.add_to_session()
 
 
@@ -218,6 +228,11 @@ def _create_audiofile_db_record(shot, audio_data, commit=True):
 	        '<b>Source date:</b> {audio_seq_date_str}').format(**data)
 ##	 '<b>Head/tail:</b>{head}/{tail} - '
 
+	if commit:
+		Shot.commit()
+	data['audiofile_record_id'] = audiofile.id
+
+	[data.pop(k,None) for k in ('movieproc','rvio','result','audio_seq_date_str')]
 	activity = 	Activity('Exported audio %s/%s: %s' % (shot.projectname, shot.code, audio_name),
 	                    name='Exported audio',
 	                    project_id = shot.project_id,
@@ -240,13 +255,13 @@ if __name__=='__main__':
 	FPS = 25
 	MOVIE_START = 899875
 	AUDIO_OFFSET = 899875
-	AUDIO_SEQ  = r"N:\knerten4\editorial\qshot_import\q000.0_movie\KNERTEN_PICTURELOCK_20170113_VO_CAM\KNERTEN_PICTURELOCK_20170113_VO.wav"
-	AUDIO_SHOT = r'N:\knerten4\footage\{seqname}\audio\{code}_v001.wav'
-	#AUDIO_SHOT = r'N:\knerten4\footage\audio_test\{code}_v001-{edit_in}.wav'
+	AUDIO_SEQ  = r"N:\kutoppen\editorial\qshot_import\q000.0_movie\KNERTEN_PICTURELOCK_20170113_VO_CAM\KNERTEN_PICTURELOCK_20170113_VO.wav"
+	AUDIO_SHOT = r'N:\kutoppen\footage\{seqname}\audio\{code}_v001.wav'
+	#AUDIO_SHOT = r'N:\kutoppen\footage\audio_test\{code}_v001-{edit_in}.wav'
 
 	from qshot import api
 	shots = api.find('Shot', [['status','is_not','omt'],
-	                          ['projectname','is','knerten4']])
+	                          ['projectname','is','kutoppen']])
 
 	# We need to use sqa records, not qshot entities for now, so that Activity
 	# saving works. Will refactor

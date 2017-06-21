@@ -466,7 +466,7 @@ class _DebugMenuActions(object):
 		menu.addSeparator()
 
 		qth.makeAction(menu, 'Add Tooltips',
-		               lambda *x: menu.addWidgetToolTips(),
+		               lambda *x: self.addWidgetToolTips(),
 		               qicons.icons.info_12)
 
 ##		qth.makeAction(menu, 'Find Widget bny Address',
@@ -521,7 +521,7 @@ class _DebugMenuActions(object):
 			self.raiseException()
 		except Exception as err:
 			import qshot.lib.debug
-			qshot.lib.debug.show_stacktrace(self, err)
+			qshot.lib.debug.show_stacktrace(self.menu, err)
 
 	def addWidgetToolTips(self):
 		try:

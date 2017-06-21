@@ -38,80 +38,11 @@ MYTASKS_ONLY = True
 SHOW_DEBUG_WIDGETS = True
 
 
-class _GuiMixin(object): # this ain't no implementish
-	"""Gui building related methods - just to make the main SideBar class cleaner"""
-
-
-class SideBar(sidebar.SideBar):
-	page_type = 'Task'
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.SideBar(Task)')
-
+class SideBarGui(sidebar.SideBarGui):
 	def build(self):
-		super(SideBar, self).build()
-		self._debug('Finish building Task sidebar')
-##		self._fillBoxesAfterBuild()
-		qth.addWidgetToolTips(self)
-
-	def _fillBoxesAfterBuild(self):
-		#filters = self.get_filters('TaskSideBar.build')
-		self._debug('')
-		settings = self._getSavedGuiSettings()
-		settings2 = self.sidebarSettings()
-		assert settings == settings2
-		if settings.get('guiFilters'):
-			self.restoreSidebarSettings_2019('_fillBoxesAfterBuild')
-			##self._loadFilterBoxes(settings.get('guiFilters'),
-			##			          '_fillBoxesAfterBuild')
-			##for k, box in self.boxes.items():
-			##	if settings['guiFilters'].get(k):
-			##		self._showAccordionClearButton(k, True)
-			##		#box.selectRows(settings['guiFilters'][k], shitfuckbangbanana=k)
-			##		box.grid.viewManager.selectRowsById(settings['guiFilters'][k])
-			##saved_gui_values = dict((str(k),v) for k,v in saved_gui_values.items()) # probably redundant
-			##if not saved_gui_values[BOXNAMES.status] and saved_gui_values['initial_load_status_hack']
-			#saved_gui_values['saved_gui_values'] = True
-			#saved_gui_values.pop(BOXNAMES.dates, None)
-
-			#for k, box in self.boxes.items():
-			#	if k == BOXNAMES.dates:
-			#		coerce # breakpoint 2017-05-20
-
-			#	if isinstance(box, taskbox.TaskFilterBox):
-			#		self._debug("call loadTaskBox on '%s'" % k)
-
-			#		# Load the box contents. Note that we're passing previously
-			#		# saved gui_values, not the result of self.get_gui_values(),
-			#		# since not all boxes have loaded yet.
-			#		box.loadTaskBox(saved_gui_values)
-			#		if k==BOXNAMES.projects:
-			#			k = 'project'
-			#		if k==BOXNAMES.status:
-			#			k = 'status'
-			#		#if k == BOXNAMES.steps_shot:
-			#		#print '#x', k, saved_gui_values[k]
-			#		box.select_rows(saved_gui_values[k], shitfuckbangbanana=k)
-			#		if saved_gui_values[k]:
-			#			self._showAccordionClearButton(k, True)
-
-			#		self._debug("finished load on box '%s'" % k)
-		else:
-			guiValues = sb_load.getGuiValues(self, caller='_fillBoxesAfterBuild')
-
-			# This is initial load, so we dont expect anything to be selected.
-			# We might be deprecating passing of gui_values. but need to test first
-			for k,v in guiValues.items():
-				if k not in (BOXNAMES.default_projects, BOXNAMES.work_only, BOXNAMES.user_tasks_only):
-					assert not v
-
-			for k, box in self.boxes.items():
-				if isinstance(box, taskbox.TaskFilterBox):
-					self._debug2("call load on box '%s'" % k)
-					box.loadTaskBox(guiValues)
-					self._debug2("finished load on box '%s'" % k)
-
-		self._setBoxHeightsFromContent('build')
-		self._debug('task-SideBar.build done')
-
+		super(SideBarGui, self).build()
+		self.SEARCH_FIELD_UGLY_HACK.textChanged.connect(
+			lambda text: self._searchTextChanged(text))
 
 	def _addItems(self):
 		self._debug2('')
@@ -148,24 +79,27 @@ class SideBar(sidebar.SideBar):
 			acc.setMaximumWidth(210)
 
 
+	# gui
 	def _addBox(self, code, label, height=None, collapsed=False):
 		self._debug2('')
+		DADDY = self.DADDY
+
 		if code==BOXNAMES.projects:
-			self.boxes[code] = taskbox.ProjectBox(self, what=BOXNAMES.projects,
+			self.boxes[code] = taskbox.ProjectBox(DADDY, what=BOXNAMES.projects,
 						                          appSb2019=self.appSb2019)
 
 		if code == BOXNAMES.users:
-			self.boxes[code] = taskbox.UserBox(self, what=BOXNAMES.users,
+			self.boxes[code] = taskbox.UserBox(DADDY, what=BOXNAMES.users,
 			                                   height=height,
 						                       appSb2019=self.appSb2019)
 		elif code==BOXNAMES.dates:
-			self.boxes[code] = taskbox.DateBox(self, what=BOXNAMES.dates,
+			self.boxes[code] = taskbox.DateBox(DADDY, what=BOXNAMES.dates,
 						                       appSb2019=self.appSb2019)
 		elif code==BOXNAMES.status:
-			self.boxes[code] = taskbox.StatusBox(self, what=BOXNAMES.status,
+			self.boxes[code] = taskbox.StatusBox(DADDY, what=BOXNAMES.status,
 						                         appSb2019=self.appSb2019)
 		elif code.startswith('step'):
-			self.boxes[code] = taskbox.StepBox(self, what=code,
+			self.boxes[code] = taskbox.StepBox(DADDY, what=code,
 						                       appSb2019=self.appSb2019)
 
 		BOX = self.boxes[code]
@@ -173,12 +107,11 @@ class SideBar(sidebar.SideBar):
 			self.accordion_widget.addItem(code, label, BOX, collapsed)
 
 		# signals
-		#if hasattr(BOX, 'signal_reloadBox'):
-		BOX.signal_reloadBox.connect(lambda x: self.reloadBox(code))
+		BOX.signal_reloadBox.connect(lambda x: DADDY.reloadBox(code))
 
 		if isinstance(BOX, taskbox.TaskFilterBox)\
 		   or code==BOXNAMES.dates:
-			BOX.signal_boxfilters2_changed.connect(self.FILTERS_CHANGED)
+			BOX.signal_boxfilters2_changed.connect(DADDY.FILTERS_CHANGED)
 			BOX.signal_box_is_dirty.connect(
 				lambda dirty: self._showAccordionClearButton(self.accordions[code], dirty))
 			self.accordions[code].clear_selection.connect(BOX.clearSelection)
@@ -200,18 +133,15 @@ class SideBar(sidebar.SideBar):
 
 		elif code != 'notes':
 			self.accordions[code].clear_selection.connect(BOX.listWidget.clearSelection)
-			BOX.listWidget.signal_selection_changed.connect(self.FILTERS_CHANGED)
+			BOX.listWidget.signal_selection_changed.connect(DADDY.FILTERS_CHANGED)
 
 
-	def _setupBoxSignals(self):
-		# Overrides the original SideBar method, which normally adds
-		# signal_box_changed_2015, accordion.clear_selection
-		pass
-
+	# gui
 	def _addClearFilterButton(self):
 		self._debug2('')
-		self.clearFiltersButton = qtw.PushButton(self, 'Clear Filters',
-				                                 objectName = self._NAME+'/clearFiltersButton',
+		DADDY = self.DADDY
+		self.clearFiltersButton = qtw.PushButton(DADDY, 'Clear Filters',
+				                                 objectName = self.DADDY.objectName()+'/clearFiltersButton',
 				                                 styleSheet = colorconf.BUTTON_CSS['blue'],
 				                                 clicked=lambda *x:self.clearSidebarFilters(),
 				                                 visible=False)
@@ -222,21 +152,25 @@ class SideBar(sidebar.SideBar):
 		self.mainLayout.addLayout(cleaButtonLayout)
 
 
+	# gui
 	def _addShowWhatCheckBoxes(self):
 		self._debug2('')
+		DADDY = self.DADDY
 		# All, Assets, Shot, Other checkboxes
 		saved_settings = self.config_page['config_global']['pages']['Task'].get('filters',{})
 		saved_settings = saved_settings or {}
-		self.show_what = taskbox.ShowWhatBoxes(self, self.accordions,
+		self.show_what = taskbox.ShowWhatBoxes(DADDY, self.accordions,
 				                               self.boxes,
-				                               self.FILTERS_CHANGED,
+				                               DADDY.FILTERS_CHANGED,
 				                               self._setBoxHeightsFromContent,
 				                               saved_settings)
 		self.mainLayout.insertWidget(0, self.show_what)
 
 
+	# gui
 	def _buildDebugWidget(self):
 		self._debug2('')
+		DADDY = self.DADDY
 		def set_debug_printing(state):
 			self._debug_printing = state
 			for box in self.boxes.values():
@@ -251,21 +185,21 @@ class SideBar(sidebar.SideBar):
 		lay1.addWidget(debug_printing)
 
 		def reloadBox():
-			guiValues = sb_load.getGuiValues(self, caller='reloadBox')
-			self._loadFilterBoxes(guiValues, caller='reloadBox')
-		self._reloadButton = qtw.PushButton(self, 'Reload',
+			guiValues = sb_load.getGuiValues(DADDY, caller='reloadBox')
+			self.DADDY._loadFilterBoxes(guiValues, caller='reloadBox')
+		self._reloadButton = qtw.PushButton(DADDY, 'Reload',
 				                            clicked=reloadBox,
 				                            parentLayout=lay1)
 
 		import qshot.lib.debug as libdebug
-		libdebug.build_reload_button(self, lay1)
-		libdebug.build_wing_button(self, lay1)
+		libdebug.build_reload_button(DADDY, lay1)
+		libdebug.build_wing_button(DADDY, lay1)
 
 		def printTiming():
 			import qshot._timing
 			qshot._timing.printTiming2016(None)
 
-		timingButton = qtw.PushButton(self, '',
+		timingButton = qtw.PushButton(DADDY, '',
 				                      clicked = printTiming,
 				                      icon = qicons.qshot.shot_retime.QIcon,
 				                      tip = 'Timing',
@@ -275,77 +209,55 @@ class SideBar(sidebar.SideBar):
 		lay2.setContentsMargins(20,1,40,20) # ltrb
 		self.mainLayout.insertLayout(1, lay1)
 		self.mainLayout.insertLayout(2, lay2)
-		qtw.PushButton(self, 's',
+		qtw.PushButton(DADDY, 's',
 				       parentLayout=lay2,
 				       #fixedSize=(25,25),
 		               tip = 'saveSidebarSettings_2019',
-				       clicked=self.saveSidebarSettings_2019)
-		qtw.PushButton(self, 'r',
+				       clicked=DADDY.saveSidebarSettings_2019)
+		qtw.PushButton(DADDY, 'r',
 				       parentLayout=lay2,
 				       #fixedSize=(25,25),
 		               tip = 'restoreSidebarSettings_2019',
-				       clicked=self.restoreSidebarSettings_2019)
+				       clicked=DADDY.restoreSidebarSettings_2019)
 
 		#for i in range(1,6):
-		#	qtw.PushButton(self, str(i), parentLayout=lay2, fixedSize=(25,25),
+		#	qtw.PushButton(DADDY, str(i), parentLayout=lay2, fixedSize=(25,25),
 		#	               clicked=self.restoreSidebarSettings_2019)
-		#qtw.PushButton(self, '', parentLayout=lay2, fixedSize=(25,30),
+		#qtw.PushButton(DADDY, '', parentLayout=lay2, fixedSize=(25,30),
 		#               icon=qicons.icons.bookmark.QIcon)
 
 
-	# ==========================================================================
-	def __filters(self): pass
-	# ==========================================================================
 
-	def FILTERS_CHANGED(self, caller='', resize_boxes_after_load=False,
-		                forceSavedValues=None):#, changed_what):
-		self._debug('caller:'+caller)
+	# gui
+	def _setClearButtonVisibility(self, forceVisible=False):
+		#self._debug3('')
+		assert isinstance(forceVisible, bool), TypeError('bool')
+		if forceVisible:
+			self.clearFiltersButton.show()
+		else:
+			defaultFilters = self.DADDY.hasDefaultFilters()
+			self.clearFiltersButton.setVisible(not defaultFilters)
 
-		# set self.loading to True, to avoid multiple loads. Use a timer to
-		# reset this, in case something goes wrong
-		if self.loading:
-			return
-		self.loading = True
-		QtCore.QTimer.singleShot(2000, lambda: setattr(self, 'loading', False))
+	# gui
+	def _showAccordionClearButton(self, accordion, state):
+		#self._debug3('')
+		if isinstance(accordion, basestring):
+			accordion = self.accordions[accordion]
+		if accordion.showClearButton() != state:
+			accordion.setShowClearButton(state)
+			accordion.repaint()
 
-		filters = self.getSidebarFilters(caller='taskSideBar.filtersChanged') #'TaskSideBar.FILTERS_CHANGED')
-
-		self._setClearButtonVisibility(filters)
-
-		if self._debug_printing:
-			print '\n' + ('='*80)
-			print pprint.pformat(filters)
-
-		# Emit sidebar_filters_changed. This initiates main grid loading
-		self._emit_filters_changed()
-
-		# Update the filter boxes
-		guiValues = sb_load.getGuiValues(self, caller='TaskSideBar.filtersChanged')
-		self._loadFilterBoxes(guiValues, caller, forceSavedValues)
-
-		self.loading = False
-		if resize_boxes_after_load:
-			self._setBoxHeightsFromContent()
-
-##	def getGuiValues(self, caller=''):
-##		self._debug2('')
-##		return sb_load.getGuiValues(self, caller)
+	def _searchTextChanged(self, text, set_clear_filters_button=True):
+		#self._debug3('')
+		if text:
+			if set_clear_filters_button:
+				self._setClearButtonVisibility(forceVisible=True)
+		else:
+			if set_clear_filters_button:
+				self._setClearButtonVisibility()
 
 
-	def getSidebarFilters(self, caller):
-		self._debug2('caller:'+caller)
-		filters = self.get_standard_filters(caller)
-		if filters.get('custom_search_filter', None):
-			return filters
-
-		self._info('%s-SideBar.get_filters() - called from: %s' \
-				   % (self.config_page['page_type'], caller))
-
-		guiValues = sb_load.getGuiValues(self, 'getSidebarFilters')
-		return sb_load.getSidebarFilters(guiValues, caller)
-
-
-	def clearSidebarFilters(self, *x):
+	def clearGuiFilters(self, *x):
 		self._debug('')
 		for name, box in self.boxes.items():
 			box.clearSelection(blockSignals=True)
@@ -355,6 +267,100 @@ class SideBar(sidebar.SideBar):
 
 	def clear(self):
 		raise NotImplemented('use clearSidebarFilters')
+
+
+class SideBar(sidebar.SideBar):
+	page_type = 'Task'
+	_guiClass = SideBarGui
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.SideBar(Task)')
+
+	def __init__(self, *args, **kwargs):
+		self.loading = False
+		super(SideBar, self).__init__(*args, **kwargs)
+
+	def _afterBuild(self):
+		self._fillBoxesAfterBuild()
+		qth.addWidgetToolTips(self)
+
+	def _fillBoxesAfterBuild(self):
+		#filters = self.get_filters('TaskSideBar.build')
+		self._debug('')
+		settings = self.sidebarSettings()
+		if settings.get('guiFilters'):
+			self.restoreSidebarSettings_2019('_fillBoxesAfterBuild')
+		else:
+			guiValues = sb_load.getGuiValues(self, caller='_fillBoxesAfterBuild')
+
+			# This is initial load, so we dont expect anything to be selected.
+			# We might be deprecating passing of gui_values. but need to test first
+			for k,v in guiValues.items():
+				if k not in (BOXNAMES.default_projects, BOXNAMES.work_only, BOXNAMES.user_tasks_only):
+					assert not v
+
+			for k, box in self.boxes.items():
+				if isinstance(box, taskbox.TaskFilterBox):
+					self._debug2("call load on box '%s'" % k)
+					box.loadTaskBox(guiValues)
+					self._debug2("finished load on box '%s'" % k)
+
+		self.gui._setBoxHeightsFromContent('build')
+		self._debug('task-SideBar.build done')
+
+
+	def __getattr__(self, key):
+		if key not in self.__dict__ and 'gui' in self.__dict__:
+			return self.gui.__dict__[key]
+
+	# ==========================================================================
+	def __filters(self): pass
+	# ==========================================================================
+
+	def FILTERS_CHANGED(self, caller='', resize_boxes_after_load=False,
+		                forceSavedValues=None):#, changed_what):
+		self._debug('caller:'+caller)
+
+		# Set self.loading to True, to avoid multiple loads. Use a timer to
+		# reset this, in case something goes wrong
+		if self.loading:
+			return
+		self.loading = True
+		QtCore.QTimer.singleShot(2000, lambda: setattr(self, 'loading', False))
+
+		guiValues = sb_load.getGuiValues(self, 'FILTERS_CHANGED')
+		filters = self.getSidebarFilters(caller='taskSideBar.filtersChanged') #'TaskSideBar.FILTERS_CHANGED')
+
+		self.gui._setClearButtonVisibility()
+
+		if self._debug_printing:
+			print '\n' + ('='*80)
+			print pprint.pformat(filters)
+
+		# Emit sidebar_filters_changed. This initiates main grid loading
+		self._debug('call _emit_filters_changed')
+		self._emit_filters_changed()
+
+		# Update the filter boxes
+		self._debug('guiValues: %s' % guiValues)
+		self._debug('filters: %s' % filters)
+		self._debug('Load FilterBoxes')
+		self._loadFilterBoxes(guiValues, caller, forceSavedValues)
+
+		self.loading = False
+		if resize_boxes_after_load:
+			self.gui._setBoxHeightsFromContent()
+
+
+	def getSidebarFilters(self, caller, guiValues=None):
+		assert caller
+		filters = self.get_standard_filters(caller)
+		if filters.get('custom_search_filter', None):
+			return filters
+		log = self._debug if caller!='hasDefaultFilters' else self._debug2
+		log('%s-SideBar.get_filters() - called from: %s' \
+		    % (self.config_page['page_type'], caller))
+		if not guiValues:
+			guiValues = sb_load.getGuiValues(self, caller+'/getSidebarFilters')
+		return sb_load.getSidebarFilters(guiValues, caller=caller)
 
 
 	def hasDefaultFilters(self):
@@ -395,14 +401,11 @@ class SideBar(sidebar.SideBar):
 		changed, so that the content of that one remains the same.
 
 		When restoring saved settings, forcedValues is passed. Should explain that"""
-		########################################if getattr(self, '_BUILDING', False):
-		########################################	return
 		assert forceSavedValues is None
 		self._debug2('')
 		tm = time.time()
 		forceSavedValues = forceSavedValues or {}
 		for k in self.boxes.keys():
-			#if isinstance(self.boxes[k], taskbox.TaskFilterBox)\
 			if self.accordions[k].isCollapsed():
 				# Todo: What about loading boxes when they're uncollapsed.
 				# Perhaps should just load them no matter what
@@ -430,20 +433,6 @@ class SideBar(sidebar.SideBar):
 	def __stuff(self): pass
 	# ==========================================================================
 
-	def _searchTextChanged(self, text, set_clear_filters_button=True):
-		#self._debug3('')
-		if text:
-			if set_clear_filters_button:
-				self._setClearButtonVisibility(force_on=True)
-		else:
-			if set_clear_filters_button:
-				self._setClearButtonVisibility()
-
-
-	def _STUPID_method__move_this(self):
-		self.SEARCH_FIELD_UGLY_HACK.textChanged.connect(
-			lambda text: self._searchTextChanged(text))
-
 	def saveSidebarSettings_2019(self, caller=''): # Box2
 		import qshot.entities.task.page.task_page_scratch as scr
 		reload(scr)
@@ -456,35 +445,17 @@ class SideBar(sidebar.SideBar):
 
 	def restoreSidebarSettings_2019(self, caller=''): # Box2
 		import qshot.entities.task.page.task_page_scratch as scr
-		reload(scr)
 		scr.restoreSidebarSettings_2019(self, caller)
 
 
-	def _getSavedGuiSettings(self):
-		qsettings = QtCore.QSettings(*qshot.__id__)
-		settings = qsettings.value('widgets///'+self.objectName())
-		return settings
+	def applySidebarSettings(self):
+		pass
 
-
-	def _setClearButtonVisibility(self, filters=None, force_on=False):
-		#self._debug3('')
-		if force_on:
-			self.clearFiltersButton.show()
-			return
-		self.clearFiltersButton.setVisible(not self.hasDefaultFilters())
-
-
-	def _showAccordionClearButton(self, accordion, state):
-		self._debug2('')
-		if isinstance(accordion, basestring):
-		#	if accordion==BOXNAMES.projects:
-		#		raise Exception(BOXNAMES.projects)
-		#	if accordion==BOXNAMES.status:
-		#		raise Exception(BOXNAMES.status)
-			accordion = self.accordions[accordion]
-		if accordion.showClearButton() != state:
-			accordion.setShowClearButton(state)
-			accordion.repaint()
+	def _setupBoxSignals(self):
+		# Overrides the original SideBar method, which normally adds
+		# signal_box_changed_2015, accordion.clear_selection
+		self.SEARCH_FIELD_UGLY_HACK.textEditDone.connect(
+	                            lambda x: self._onSidebarTextSearch())
 
 
 def _demo(sidebar_class=SideBar, **kwargs):

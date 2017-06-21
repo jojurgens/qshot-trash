@@ -686,17 +686,17 @@ def clearShotData(widget, controller, what):
 
 	if what in ('clear_vfxdata', 'clear_all_shotdata'):
 		for k in ['vfx_5k',
-		           'vfx_backdrop',
-		           'vfx_cg',
-		           'vfx_chromakey',
-		           'vfx_comp',
-		           'vfx_deflicker',
-		           'vfx_mattepainting',
-		           'vfx_prep',
-		           'vfx_rigremoval',
-		           'vfx_roto',
-		           'vfx_setextension',
-		           'vfx_tracking']:
+		          'vfx_backdrop',
+		          'vfx_cg',
+		          'vfx_chromakey',
+		          'vfx_comp',
+		          'vfx_deflicker',
+		          'vfx_mattepainting',
+		          'vfx_prep',
+		          'vfx_rigremoval',
+		          'vfx_roto',
+		          'vfx_setextension',
+		          'vfx_tracking']:
 				shot[k] = False
 		shot.sm_vfx = ''
 		shot.sm_mattepaint = ''

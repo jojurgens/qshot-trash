@@ -242,7 +242,7 @@ class SavedSettings(object):
 		try:
 			slected = map(int, [x.sourcedata['id'] \
 			                    for x in self.DADDY.VIEW.getSelected()])
-		except ValueError:
+		except ValueError, TypeError:
 			# fails on Task statusbox; id = 'ip', 'rej', etc
 			slected = [x.sourcedata['id'] for x in self.DADDY.VIEW.getSelected()]
 

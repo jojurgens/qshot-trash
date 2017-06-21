@@ -328,7 +328,7 @@ class SpinBoxDelegate(BaseDelegate):
 		return self.editor
 
 	def setEditorData(self, editor, index):
-		if self.eeditor._editing:
+		if getattr(self.editor, '_editing'):
 			return
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 		value = cellDataX['edit']

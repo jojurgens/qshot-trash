@@ -1,5 +1,6 @@
 import time
 import datetime as dt
+import warnings
 import qshot.icons2 as qicons
 import qshot.qgrid2.data as qgrid_data
 import qshot.qgrid2.columns as qgrid_columns
@@ -7,6 +8,9 @@ import qshot.lib.timedate as timedate
 
 
 def dataSetter(itemX, rowObjectX, colConfigX, rowDataX):
+	if colConfigX.code not in rowDataX:
+		warnings.warn('rowdata missing key %s' % colConfigX.code)
+		return ''
 	date = rowDataX[colConfigX.code]
 	if not date:
 		return qgrid_columns.Column._empty

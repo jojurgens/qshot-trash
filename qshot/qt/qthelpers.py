@@ -371,7 +371,6 @@ def findTopParent(widget):
 			return papa
 
 
-
 def showMessageBox(widget, level, title='', message=''):
 	if not title and not message:
 		message = level
@@ -385,6 +384,7 @@ def showMessageBox(widget, level, title='', message=''):
 	else:
 		box = QtGui.QMessageBox.information
 	box = box(widget, title, message)
+
 
 def addWidgetToolTips(parentWidget):
 	"""Add a tooltip to all children of ``parentWidget``, showing the objectName and
@@ -405,11 +405,18 @@ def addWidgetToolTips(parentWidget):
 		while i < 20 and daddy is not None:
 			daddy = daddy.parent()
 			if daddy is not None:
-				daddies.append('%s <b>%s</b>' % (widgetShortName(daddy), daddy.objectName() or '?'))
+				entry = ('{shortname}'
+						   '<b> {objectName}</b'
+				           ).format(shortname  = widgetShortName(daddy),
+				                    objectName =  daddy.objectName() or '...')
+				daddies.append(entry)
 				i += 1
 
-		tooltip = '%s "<b>%s</b>"<br>' % (widgetShortName(w), w.objectName() or '?')
-		tooltip += '<br>'.join(daddies)
+		tooltip = ('{shortname}'
+		           '<b> {objectName}</b><br><br>'
+		           ).format(shortname  = widgetShortName(w),
+		                    objectName =  w.objectName() or '...')
+		tooltip += '<br><br>'.join(daddies)
 		w.setToolTip(tooltip)
 
 ##def findByAddress(parentWidget, address='', found=None):

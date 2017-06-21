@@ -312,7 +312,7 @@ class PushButton(q.QPushButton, _Base):
 	             #onChanged = None,
 	             parentLayout = None,
 	             blue = False,
-	             debugColor = 'pink'):
+	             debugColor = 'orange'):
 		q.QPushButton.__init__(self, parent)
 		args = locals().copy();del(args['self'],args['blue'])
 		_Base.__init__(self, **args)

@@ -1,5 +1,6 @@
 import os
 from qshot.entities.shot.page.shot_toolbar import *
+import qshot.qt.qtwidgets as qtw
 
 class ToolBar(ToolBar):
 	page_type = 'Render'
@@ -7,10 +8,34 @@ class ToolBar(ToolBar):
 		super(ToolBar, self).__init__(*args, **kwargs)
 
 	def add_items(self):
-		self._qubeButt = QtGui.QPushButton(' Start Qube ', self)
-		self._qubeButt.setIcon(qicons.logos.qube.getQIcon())
-		self._qubeButt.clicked.connect(lambda x: self.startQube('the_old_one_we_can_actually_use'))
-		self.addWidget(self._qubeButt)
+		self.openButton = qtw.PushButton(self, '',
+		                                 icon=qicons.folder_open.getQIcon(),
+		                                 objectName='qubeOpenDir',
+		                                 fixedSize = (24,24),
+		                                 flat = True,
+		                                 clicked=lambda x: self.signal_command.emit('qube_opendir', {}),
+		                                 parentLayout=self)
+
+		self.openButton = qtw.PushButton(self, '',
+		                                 icon=qicons.film.play_smallArrow_darktheme.getQIcon(),
+		                                 objectName='qubePlay',
+		                                 fixedSize = (24,24),
+		                                 flat = True,
+		                                 clicked=lambda x: self.signal_command.emit('qube_play', {}),
+		                                 parentLayout=self)
+
+		self.addWidget(QtGui.QLabel('  '))
+
+		self._qubeButt = qtw.PushButton(self, ' Start Qube ',
+		                                 icon=qicons.logos.qube.getQIcon(),
+		                                 objectName='startQube',
+		                                 clicked=lambda x: self.startQube('the_old_one_we_can_actually_use'),
+		                                 parentLayout=self)
+
+		#self._qubeButt = QtGui.QPushButton(' Start Qube ', self)
+		#self._qubeButt.setIcon(qicons.logos.qube.getQIcon())
+		#self._qubeButt.clicked.connect(lambda x: self.startQube('the_old_one_we_can_actually_use'))
+		#self.addWidget(self._qubeButt)
 
 		self.fartViewButt = QtGui.QPushButton(' Start ArtistView ')
 		self.fartViewButt.setIcon(qicons.logos.qube_artistview.getQIcon())
@@ -54,6 +79,28 @@ class ToolBar(ToolBar):
 		if self.limitShots.isChecked():
 			filters['limit_shots'] = self.limitShotsSpin.value()
 		return filters
+
+	def qubeCommand(self, what):
+		import qshot.programs.qube.commands as qcmd
+		ids = [x['id'] for x in self.APP()]
+
+		if what=='opendir':
+			reload(qcmd)
+			found, missing = qcmd.open_outputdir(ids[:10])
+			if missing:
+				QtGui.QMessageBox.information(self, 'Qube',
+					                          'Could not find\n'+'\n'.join(missing),
+					                          QtGui.QMessageBox.Ok)
+			return
+
+		if what=='play':
+			reload(qcmd)
+			result = qcmd.play(ids)
+			if not result:
+				QtGui.QMessageBox.information(self, 'Qube',
+					                          'Could not find footage',
+					                          QtGui.QMessageBox.Ok)
+			return
 
 	def startQube(self, version):
 		import os

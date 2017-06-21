@@ -132,8 +132,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		# FileList (main gui area)
 		self.fileList = projectfile_page.Page(self,
 		                                      app_id = None,
-		                                      project = default_projects['no_project'],
-		                                      projectname = default_projects['no_project']['code'],
+		                                      project = self.APP.project,
+		                                      projectname = self.APP.project['code'],
 		                                      config_global = None,
 		                                      MEGA = self.APP,
 		                                      gridConfig = {'tiss': 'promp'})
@@ -197,16 +197,18 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		bar = sidebar.SideBar(self, self.APP)
 		bar.projectButton.changed.connect(lambda prj: self.APP.set_project(prj))
 
-		projectname = self.APP.project.get('code')
-		if projectname:
-			bar.assetList.load(self.APP.project.get('code'))
-			if self.APP._gui_settings['multi_select']:
-				bar.assetList.entitySelectionChanged.connect(
-					lambda x: self._onAssetListSelectionChanged(x))
-			else:
-				bar.assetList.itemClicked.connect(
-					lambda *x: self._onAssetListClicked(bar.assetList, *x))
-		self._log.debug('_buildSidebar done')
+		if self.APP._gui_settings['multi_select']:
+			bar.assetList.entitySelectionChanged.connect(
+	            lambda x: self._onAssetListSelectionChanged(x))
+		else:
+			bar.assetList.itemClicked.connect(
+	            lambda *x: self._onAssetListClicked(bar.assetList, *x))
+
+		#project = self.APP.project
+		#if project:
+		#	projectname = self.APP.project.get('code')
+		#	bar.assetList.load(project['code'])
+		#self._log.debug('_buildSidebar done')
 		return bar
 
 	def _setupHotkeys(self):
@@ -251,7 +253,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			if len(entities)==1:
 				self.currentEntity = self.APP.find_one(entities[0]['entity_type'],
 				                                       id=entities[0]['id'])
-				self.APP.set_context(self.currentEntity, self.currentEntity.project)
+				self.APP.set_context(self.currentEntity)
 				self.loadFileList([self.currentEntity])
 			else:
 				self.currentEntity = None
@@ -279,10 +281,10 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 				# Strange bug - tuple is transformed to list
 				key = tuple(key)
 
-			# refetch the asset from db, sincve it may have changed since the asset toc list was loaded
+			# refetch the asset from db, since it may have changed since the asset toc list was loaded
 			ent_id = widget.listWidget.lazyAssModelHack[key]['id']
 			self.currentEntity = self.APP.find_one('Asset', id=ent_id)
-			self.APP.set_context(self.currentEntity, self.currentEntity.project)
+			self.APP.set_context(self.currentEntity, self.currentEntity['project'])
 			self.loadFileList([self.currentEntity])
 		else:
 			self.fileList.clear()

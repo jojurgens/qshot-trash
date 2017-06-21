@@ -497,7 +497,8 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		         sortBy = '',
 	             MEGA = None,
 		         #config_page = None,
-		         toolbar_module = None):
+		         toolbar_module = None,
+	             gridConfig = None):
 		# DEBUG 2016-02-20: all the derrived classes only pass parent, page_type,
 		# parent_page_config and page_type is already set as _widget_namex
 		# 2016-03-04 - ALSO pass APP
@@ -535,17 +536,18 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		self.HACKSHIT_EntityTabWidget = parent
 		self.parent_page_config = parent_page_config
 
+		gridConfig = gridConfig or {}
+		gridConfig.setdefault('sortBy', sortBy)
+		gridConfig.setdefault('defaultGrouping', defaultGrouping)
+		gridConfig.setdefault('columnOverrides', {'widthOverride': {'thumbnail': 30}})
+
 		config_page = {
 			'has_sidebar': False,
 			'has_details': False,
 			'has_subtabs': False,
 			'has_notes': False,
 			'main_area_tabs': False,
-			'gridConfig':{
-				'sortBy': sortBy,
-				'defaultGrouping': defaultGrouping, # grouping2017
-		        'columnOverrides': {'widthOverride': {'thumbnail': 30}}
-		    }
+			'gridConfig': gridConfig
 		}
 
 		if toolbar_module:
@@ -651,7 +653,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 
 	def clear(self):
 		self.__debug('clear %s'%self._WIDGETNAMEX)
-		if self._built:# bug737 lazy showEvent buyild not working
+		if self._built and hasattr(self.content, 'CONTROLLER'):# bug737 lazy showEvent build not working
 			self.content.CONTROLLER.clear()
 			#print '2.4: self.content.GRID._current_filters = None'
 			self.content.GRID.LOADER._current_filters = None
@@ -776,6 +778,12 @@ class TabConfig(object):
 								                  'icon': qicons2.shotgun.Asset.QIcon}])
 
 		elif self.parentPageType == 'Asset':
+			import qshot.apps.published.published_tab as tab
+			TABS.append(['qload', {'class': tab.ProjectFilesTab,
+		                           'code': 'qload',
+		                           'name': 'QLoad',
+		                           'icon': qicons2.qshot.load4.QIcon}])
+
 			# Asset oage Seq/Shpt tabs 'Sequences'
 			if track_asset_sequence:#self.config_page['projectname'] in self.has_asset_shot:
 				TABS.append([TABNAMES['SEQLIST_ON_ASSPAGE'], {'class': SeqList_on_AssPage,
@@ -785,9 +793,9 @@ class TabConfig(object):
 
 			if track_asset_shot:
 				TABS.append([TABNAMES['SHOTLIST_ON_ASSPAGE'], {'class': ShotList_on_AssPage,
-								                   'code': TABNAMES['SHOTLIST_ON_ASSPAGE'],
-								                   'name': 'Shots',
-								                   'icon': qicons2.shotgun.Shot.QIcon}])
+				                                               'code': TABNAMES['SHOTLIST_ON_ASSPAGE'],
+				                                               'name': 'Shots',
+				                                               'icon': qicons2.shotgun.Shot.QIcon}])
 
 
 	def _addExploreTab(self):
@@ -985,17 +993,15 @@ class NoteTab(EntityTab):
 			noteWidget.signal_note_closed.connect(request_reload)
 			noteWidget.signal_note_opened.connect(request_reload)
 
-			# notebranch 3
-			def _onNoteUpdated(self, action, data):
-				self.GRID.injectRows([x.extract() for x in data])
-			noteApp.signals.note_updated.connect(lambda *x: _onNoteUpdated(self, *x))
+			### notebranch 3
+			##def _onNoteUpdated(self, action, data):
+			##	self.GRID.injectRows([x.extract() for x in data])
+			##noteApp.signals.note_updated.connect(lambda *x: _onNoteUpdated(self, *x))
 
 
 	def load(self, sourcedata):
 		# TODO: Better testing of whether it's visible
 		import qshot.entities.note.note_sidepanel_scratch as note_sidepanel_scratch
-		if CONFIG.debug['reload_notes']:
-			reload(note_sidepanel_scratch)#
 		if not sourcedata:
 			self.page.notePanel().clearNotes()
 ##			note_sidepanel_scratch.PANEL_clear(self.page.note_widget)

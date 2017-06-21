@@ -75,6 +75,7 @@ class ToolBar(QtGui.QToolBar):
 		self.config_page = config_page or {'page_type':''}
 		self.project = project
 		self._WIDGET_NAME = config_page['name'] + '/ToolBar'
+		self.setObjectName(self._WIDGET_NAME)
 
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		self.saved_settings = qsettings.value('widgets///'+self._WIDGET_NAME, {})
@@ -325,7 +326,7 @@ if __name__=='__main__':
 
 def make_iconbutton(owner, layout, text, iconPath, signal=None,
                     flat=True, iconWidth=16, iconHeight=16, enabled=True, tooltip='',
-                    width=None, height=None, focusPolicy=Qt.NoFocus):
+                    width=None, height=None, focusPolicy=Qt.NoFocus, objectName=''):
 	#self.__debug('')
 	button = FlatHoverButt(owner)
 	button.setText(text)
@@ -342,6 +343,9 @@ def make_iconbutton(owner, layout, text, iconPath, signal=None,
 
 	button.setFlat(flat)
 	button.setEnabled(enabled)
+
+
+	button.setObjectName(objectName)
 
 	if width:
 		button.setMinimumWidth(width)

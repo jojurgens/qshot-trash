@@ -30,20 +30,22 @@ class SideBar(QtGui.QWidget):
 		self.build()
 
 	def build(self):
+		project = self.APP.project
+		if not project:
+			project = self.APP.default_project
 		self.projectButton = projectmenu.ProjectMenuButton(self)
-		if WITH(self.projectButton):
-			if self.APP.project:
-				self.projectButton.setProject(self.APP.project['code'])
-				self.projectButton.setText(self.APP.project.get('name', self.APP.project['code']))
-				self.projectButton.changed.connect(lambda prj: self.APP.set_project(prj))
+		if project:
+			self.projectButton.setProject(project['code'])
+			self.projectButton.setText(project.get('name', project['code']))
+			self.projectButton.changed.connect(lambda project: self.APP.set_project(project))
 
 
 		self.assetList = SearchListWidget(self, self.APP)
-		if WITH(self.assetList):
-			projectname = self.APP.project.get('code')
-			if projectname:
-				self.assetList.load(self.APP.project.get('code'))
-			#self.assetList.itemClicked.connect(lambda *x: self._onAssetListClicked(self.assetList, *x))
+		##if WITH(self.assetList):
+		##	self.assetList.itemClicked.connect(lambda *x: self._onAssetListClicked(self.assetList, *x))
+		if project:
+			self.assetList.load(project['code'])
+			#
 		#self._log.debug('_buildSidebar done')
 		mainLayout = QtGui.QVBoxLayout(self)
 

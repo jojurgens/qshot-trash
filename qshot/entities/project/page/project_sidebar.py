@@ -105,7 +105,7 @@ class SideBar(sidebar.SideBar):
 	def _addItems(self):
 		self._debug('')
 
-		ADD = self.accordion_widget.addItem
+		ADD = self.gui.accordion_widget.addItem
 
 		self.boxes['status'] = ProjectFilterBox(self, what = 'status',
 		                                        objectName = self._WIDGETNAMEX+'/box/status',
@@ -161,4 +161,18 @@ statuses = ('Pitch', 'Active', 'On Hold', 'Done', 'Cleanup',
 
 
 if __name__ == '__main__':
-	sidebar._demo(SideBar)
+	qshot.NO_SPLASHSCREEN = True
+	from qshot.qt.window import MainWindow
+	import qshot.gui.main_config
+
+	from _qshot_core import Application
+	class AppSb2019(Application):
+		__id__ = ['foo','bar']
+		pass
+	app = AppSb2019()
+
+	config_page={'projectname': 'test',
+                 'name':'sidebarDemo',
+                 'config_global': qshot.gui.main_config.GuiConfig(None, APP=app),
+                 'page_type':'sidebarDemo',}
+	sidebar._demo(SideBar, config_page)

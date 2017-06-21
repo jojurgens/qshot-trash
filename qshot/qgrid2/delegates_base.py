@@ -221,7 +221,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			return self._cachedColors
 
 
-	def drawGrid(self, painter, option, index, colConfigX=None,
+	def drawGrid(self, painter, option, index, colConfigX,
 	             drawTopGridLine=False, drawBottomLine=False):
 		""" draw grid lines for this item """
 		if not DELEGATE_DRAW_GRID:

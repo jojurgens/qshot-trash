@@ -144,7 +144,7 @@ default_projects = {
 for x in default_projects.values():
 	x['ID'] = {'code':x['code'],'id':x['id']}
 
-default_projects['default'] = default_projects['hakkebakke']
+default_projects['default'] = default_projects['qshot_test_project']
 if os.getenv('QSHOT_SQLITE'):
 	default_projects['default'] = default_projects['big_buck_bunny']
 if qshot.LOCATION=='animando':

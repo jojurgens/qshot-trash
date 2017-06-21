@@ -2,6 +2,7 @@ import time
 from qshot.gui.pages.details_config import *
 
 TIME_OF_DAY = time_of_day('elias')
+CUSTOM_LIGHT= custom_light('elias')
 ANIMATORS   = []#get_animators('elias')
 ASSETS      = get_assets('elias')
 PUPPETS     = get_puppets('elias', assets=ASSETS)

@@ -558,6 +558,7 @@ class PlaybackButtons(object):
 		                                       qicons2.film.play_darktheme,
 		                                       lambda *x: self.play.emit(),
 		                                       #iconWidth=18, iconHeight=18,
+		                                       objectName = self.objectName()+'/playButton',
 		                                       tooltip = 'Play All in Rv (Control+Spacebar)')
 		return self.play_button
 
@@ -567,6 +568,7 @@ class PlaybackButtons(object):
 		                                owner, layout, label,
 		                                qicons2.film.play_smallArrow_darktheme,
 		                                lambda *x: self.play_selected.emit(),
+		                                objectName = self.objectName()+'/playSelectedButton',
 		                                tooltip = 'Play Selected in Rv (Spacebar)')
 		return self.play_selected_button
 

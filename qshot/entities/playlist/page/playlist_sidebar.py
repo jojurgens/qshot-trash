@@ -14,7 +14,7 @@ class SideBar(sidebar.SideBar):
 		                                 objectName = self._WIDGETNAMEX+'/box/playlist',
 		                                 values = ['a','b','c'],
 		                                 height = 130)
-		self.accordions['playlist'] = self.accordion_widget.addItem(
+		self.accordions['playlist'] = self.gui.accordion_widget.addItem(
 		    'playlist', 'PlayLists', self.boxes['playlist'], False)
 
 		self.boxes['playlist'].load([{'code': 'a', 'name': 'A', 'id': 1},

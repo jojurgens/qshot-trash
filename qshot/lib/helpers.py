@@ -748,7 +748,7 @@ def assert_raises(exception, function, *args, **kw):
 			return err
 		except Exception as err:
 			raise AssertionError("expected %s; got %s"
-						         % (exception.__name__, err.__class__.__name__))
+						         % (exception.__name__, repr(err)))
 		raise AssertionError("Function didn't raise any exceptions")
 raises = assert_raises
 

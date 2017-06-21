@@ -2,6 +2,7 @@ import time
 from qshot.gui.pages.details_config import *
 
 TIME_OF_DAY = time_of_day('solan3')
+CUSTOM_LIGHT= custom_light('solan3')
 ANIMATORS   = get_animators('solan3')
 ASSETS      = get_assets('solan3')
 SETS        = get_sets('solan3', assets=ASSETS)

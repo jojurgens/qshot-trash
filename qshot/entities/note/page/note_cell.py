@@ -226,7 +226,7 @@ class NoteRowDelegate(qgrid_entities.IconTextDelegate):
 		lines = []
 		rect = option.rect
 		x,y,r,b = rect.x(),rect.y(),rect.right(),rect.bottom()
-		lines.append(QtCore.QLine(x, b, r, b))
+		lines.append(QtCore.QLineF(x, b, r, b))
 
 		painter.drawLines(lines)
 		painter.restore()

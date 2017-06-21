@@ -9,14 +9,14 @@ def APP_save(self,
              id = None,
              link_type = NULL,
              link_ids = None,
-	         subject = NULL,
+             subject = NULL,
              content = NULL,
              status = NULL,
              step = NULL,
-	         type = NULL,
+             type = NULL,
              author = NULL,
              save_reply = False,
-	         auto_create_tasks  =  True,
+             auto_create_tasks  =  True,
              all_steps_hack = None,
              callback  =  None,
              refresh_context = True,
@@ -39,8 +39,8 @@ def APP_save(self,
 	SAVED_ENTITY = None
 	if save_reply:
 		reply = Reply(code = str(dt.datetime.now()),
-		              content = content,
-		              author = qshot.LoggedInUser.name.capitalize())
+				      content = content,
+				      author = qshot.LoggedInUser.name.capitalize())
 
 		NOTE = self.find_one(id, joinedload=['replies'])
 		NOTE.replies.append(reply)
@@ -61,15 +61,54 @@ def APP_save(self,
 ##			        if x not in ('creating_new','self', 'id', 'link_type', 'all_steps_hack',
 ##		                         'loc', 'SAVED_ENTITY', 'refresh_context', 'caller', 'link_ids',
 ##		                         'auto_create_tasks', '_strip_step_from_subject'))
-		args = locals().copy()
 		if link_ids: # If given link_ids create a new note
-			args[link_type.lower()+'s'] = link_ids
-			args['subject'] = _strip_step_from_subject(self, args['subject'],
-			                                           all_steps_hack)
+			##args[link_type.lower()+'s'] = link_ids
+			##args['subject'] = _strip_step_from_subject(self, args['subject'],
+			##                                           all_steps_hack)
 
-			SAVED_ENTITY = api_note.create_note(**args)
+			#SAVED_ENTITY = api_note.create_note(**args)
+			CREATE_ARGS = dict(
+				subject        = _strip_step_from_subject(self, subject, all_steps_hack),
+				content        = content,
+				#author         = '',
+				#written_by     = '',
+				#data           = None,
+				#status         = '',
+				#closed         = False,
+				type           = type,
+				step           = step,
+				project        = self.context.project['_ID'],
+				#assets         = None,
+				#sequences      = None,
+				#shots          = None,
+				#takes          = None,
+				#versions       = None,
+				##movies         = None,
+				#assetfiles     = None,
+				#tasks          = None,
+				#
+				#ticket         = False,
+				auto_create_tasks = True, # project, shot, asset, task
+				commit = True)
+			# Add entity we're creating note on - for example `shots`, `assets`
+			CREATE_ARGS[link_type.lower()+'s'] = link_ids
+
+			"""For example:
+			CREATE_ARGS = {'auto_create_tasks': True,
+			               'commit': True,
+			               'content': '',
+			               'project': {'code': ''},
+			               'step': None,
+			               'subject': u'asdasdasd',
+			               'type': 'todo',
+			               'versions': 18338}"""
+
+			# Do it!
+			SAVED_ENTITY = api_note.create_note(**CREATE_ARGS)
 			self._log.debug('api created note')
 		else:
+			args = locals().copy()
+			del(args['loc'])
 			SAVED_ENTITY = Note.find_one(Note.id==id)
 			for k, v in args.items():
 				if v is not qshot.NULL:
@@ -99,7 +138,7 @@ def _strip_step_from_subject(self, subject, steps):
 		return subject
 
 def set_step(self, note, step):
-	self._log.debug('Set step: %s' % step)
+	self.log.debug('Set step: %s' % step)
 	import qshot.api.note as note_api
 	note_api.set_step(note, step)
 	self.signal_request_reload.emit(note['id'])
@@ -159,14 +198,14 @@ class CopyPasteNote(object):
 		def do_it():
 			if not widget._note_values:
 				QtGui.QMessageBox.information(widget, 'Nope', 'No note selected',
-				                              QtGui.QMessageBox.Ok)
+								              QtGui.QMessageBox.Ok)
 				return
 			slef._copied_note = {'subject': gui.f_subject_edit.text(),
-			                     'content': gui.f_content_edit.toPlainText(),
-			                     'type':   'todo',
-			                     'author': qshot.LoggedInUser.name.capitalize(),
-			                     'step':   gui.combo_step.get_value(),
-			                     'attachments': widget._note_values['attachment']}
+						         'content': gui.f_content_edit.toPlainText(),
+						         'type':   'todo',
+						         'author': qshot.LoggedInUser.name.capitalize(),
+						         'step':   gui.combo_step.get_value(),
+						         'attachments': widget._note_values['attachment']}
 
 			if gui.button_type_sticky.isChecked():
 				slef._copied_note['type'] = 'sticky'
@@ -180,8 +219,8 @@ class CopyPasteNote(object):
 			except:
 				if alvaro:
 					QtGui.QMessageBox.information(widget, 'Goddamn',
-					                              'Tell Jo that the clipboard error ocurred',
-					                              QtGui.QMessageBox.Ok)
+										          'Tell Jo that the clipboard error ocurred',
+										          QtGui.QMessageBox.Ok)
 
 			from qshot import Path
 			copied_note = slef._copied_note.copy()
@@ -189,7 +228,7 @@ class CopyPasteNote(object):
 				# FIXED THAT GODDAMN COPY/PASTE BUG (i hope)
 				copied_note['step'] = copied_note['step'].code
 			pastefile = Path.gettempdir().mkfile('qshot_note_paste')\
-			    .write(copied_note, pickle=True)
+				.write(copied_note, pickle=True)
 
 			check_paste = pastefile.read(pickle=True)
 			if check_paste != copied_note:
@@ -217,8 +256,8 @@ class CopyPasteNote(object):
 			debughack.append(0)
 			if not paste.exists():
 				QtGui.QMessageBox.warning(widget, 'Paste what?',
-				                          'Could not find any paste data',
-				                          QtGui.QMessageBox.Ok)
+								          'Could not find any paste data',
+								          QtGui.QMessageBox.Ok)
 				return
 			data = paste.read(pickle=True)
 			debughack.append(1); DEBUG['paste_note']= locals()
@@ -295,7 +334,7 @@ def form_isEditing(self, breakpoint=False):
 		breakpoint
 
 	if note and (not _equal(subject_gui, subject_note)  \
-                 or not _equal(content_gui, content_note)):
+		         or not _equal(content_gui, content_note)):
 		gui.xx_label_dirty.setText('dirty')
 		gui._row3_saveCancel_newNote.setStyleSheet('border: 1px solid yellow;')
 		return True

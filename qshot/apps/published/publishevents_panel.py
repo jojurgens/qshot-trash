@@ -72,11 +72,11 @@ class ColumnConfig(fcolumns.ColumnConfig):
 		    qshot.gui.datatypes.thumbnail.FilmStripColumn(width=40),
 		    # `code` column shows  publish/snapshot state - not actual code column.
 		    # Just a cheap hack in order to get default sort working
-		    ('code',          'Type',     'str',   False,  {'hidden': False,
+		    ('code',          'Type',     'int',   False,  {'hidden': False,
 		                                                    'width':30,
 		                                                    'cellClass': IconCell,
 		                                                    'cellDelegateClass': qgrid_entities.IconTextDelegate}),
-		    ('created_at',    'Date',     'str',   False,  {'hidden':False}),
+		    ('created_at',    'Date',     'date',   False,  {'hidden':False}),
 		    ('created_by_str','Artist',   'str',   False,  {'hidden':False}),
 			##('code',          '',         'str',   False,  {'hidden': True,
 		    ##                                                'width':250,

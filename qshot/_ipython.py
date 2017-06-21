@@ -1,8 +1,10 @@
 # -*- coding: utf-8-*-
 
 PROPERTY_LIST_TEMPLATE = u"""
+PROPERTY_LIST_TEMPLATE
 <!--<font style="font-size:16px; font-weight:bold">{title}</font> <tt>{{ slef }}</tt>-->
 <table
+ width={{ width }}
  class="table table-bordered table-striped table-hover table-condensed"
  style="font-size:12px">
  {% for k, v in rows %}
@@ -17,33 +19,19 @@ PROPERTY_LIST_TEMPLATE = u"""
 
 def property_list(data, columns,
                   title='',  object_name='',
-                  header_text='', footer_text=''):
+                  header_text='', footer_text='', width='666px'):
 	import jinja2
 	rows = []
 	for k in columns:
 		rows.append((k, unicode(data[k])))
 
 	html = jinja2.Environment().from_string(PROPERTY_LIST_TEMPLATE)
-	html = html.render(rows=rows, title='CockSucker')
+	html = html.render(rows=rows, width=width, title='CockSucker')
 	return html
-
-
-
 
 
 def import_animatic__ImportSequence(self):
 	import jinja2
-	template = """
-<table class="table table-bordered table-striped table-hover table-condensed"
- style="font-size:12px">
-    <tr>
-{% for row in rows %}
-    <tr>
-	<td style="text-align:right; font-weight:bold">{{ row[0] }}</td>
-	<td >{{ row[1] }}</td>
-    </tr>
-{% endfor %}
- </table>"""
 	rows = []
 	for k,v in self.__dict__.items():
 		if k.startswith('_'):
@@ -58,10 +46,10 @@ def import_animatic__ImportSequence(self):
 	return html
 
 LIST_TABLE_TEMPLATE = u"""
-<!--<font style="font-size:16px; font-weight:bold">EditPaths</font> <tt>{{ slef }}</tt>-->
+<!--LIST_TABLE_TEMPLATE-->
 <table
  class="table table-bordered table-striped table-hover table-condensed"
- style="font-size:12px">
+ style="font-size:12px; width={{width}}">
     <thead style="background: lightgreen">
     {% for h in headers %}
         <td><b>{{ h }}</b></td>
@@ -71,13 +59,15 @@ LIST_TABLE_TEMPLATE = u"""
 {% for row in rows %}
     <tr>
     {% for v in row %}
-        <td >{{ v }}</td>
+        <td style="width:auto">{{ v }}</td>
     {% endfor %}
     </tr>
 {% endfor %}
- </table>"""
+ </table>
+"""
 
 LIST_TABLE_TEMPLATE_ROWCOLORS = u"""
+LIST_TABLE_TEMPLATE_ROWCOLORS
 <!--<font style="font-size:16px; font-weight:bold">EditPaths</font> <tt>{{ slef }}</tt>-->
 <table
  class="table table-bordered table-striped table-hover table-condensed"
@@ -126,7 +116,7 @@ def edl__EditList(self):
 	import jinja2
 	template = """
 <table
- class="table table-bordered table-striped table-hover table-condensed"
+ class="table table-bordered table-striped table-hover"
  style="font-size:12px">
     <thead style="background: lightgreen">
     {% for h in headers %}
@@ -137,11 +127,12 @@ def edl__EditList(self):
 {% for row in rows %}
     <tr>
     {% for v in row %}
-        <td >{{ v }}</td>
+        <td style="overflow-wrap: break-word;">{{ v }}</td>
     {% endfor %}
     </tr>
 {% endfor %}
  </table>"""
+	# td style="word-wrap: break-word"
 	columns = ('number CODE clip_name edit_in edit_out edit_in_fr edit_out_fr '
 	           'source_in source_out source_in_fr source_out_fr').split(' ')
 	headers = ('num shot cut edit_in_tc edit_out_tc edit_in edit_out '

@@ -28,6 +28,7 @@ extra_header_shit = 'qshot-' in __file__ #or qshot.USERNAME in ('jo','joju')
 SHOW_WMI_MEMORY = False # wmi hangs qshot
 _OPTIONS = {
     'button_duplicate':  extra_header_shit,
+    'button_tooltip':  extra_header_shit,
     'button_reload':     extra_header_shit,
     'button_restart':    extra_header_shit,
     'button_save':       extra_header_shit,
@@ -108,6 +109,32 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			#self._menuBar_toolmenu.setStyleSheet('background-color:rgb(245,245,245);color:rgb(40,40,40)')
 			self.menuBar.addMenu(self._menuBar_toolmenu)
 			#self.menuBar.addMenu(self._menuBar_toolmenu.debugMenu)
+
+			def createProject():
+				import qshot.entities.project.page.project_details as prj
+				self.createProjectDialog = prj.Demo(self.centralwidget)
+				self.createProjectDialog.show()
+
+			def createThing(what, app):
+				import create_entities as cr
+				if what=='User':
+					widget = cr.CreateUsers(self.centralwidget)
+				if what=='Asset':
+					widget = cr.CreateAsset(self.centralwidget, app.projectname)
+				if what=='Sequence':
+					widget = cr.CreateSequence(self.centralwidget, app.projectname)
+				if what=='Shot':
+					widget = cr.CreateShots(self.centralwidget, app.projectname)
+				if what=='Task':
+					widget = cr.CreateConfig(self.centralwidget, app.projectname)
+				widget.show()
+
+			self.actionCreateProject.triggered.connect(createProject)
+			self.actionCreateUser.triggered.connect(lambda: createThing('User', self.APP))
+			self.actionCreateAsset.triggered.connect(lambda: createThing('Asset', self.APP))
+			self.actionCreateSequence.triggered.connect(lambda: createThing('Sequence', self.APP))
+			self.actionCreateShot.triggered.connect(lambda: createThing('Shot', self.APP))
+			self.actionCreateTask.triggered.connect(lambda: createThing('Task', self.APP))
 
 			m = QtGui.QMenu(self.menuBar); m.setTitle('Help');      self.menuBar.addMenu(m)
 
@@ -313,6 +340,12 @@ QMenu::indicator {
 
 		if _OPTIONS['button_reload']:
 			reloadButtn = self.APP.build_reload_button()
+			lay.addWidget(reloadButtn)
+
+		if _OPTIONS['button_tooltip']:
+			tooltipButton = button(qicons.icons.info_12.QIcon,
+			                       'Add widget tooltips',
+			                       lambda: qth.addWidgetToolTips(self.APP.window))
 			lay.addWidget(reloadButtn)
 
 		if _OPTIONS['button_wing']:
@@ -563,6 +596,7 @@ QMenu::indicator {
 	def _update_projectbutton(self, project):
 		self.projectMenu.setProject(project, blockSignals=True)
 
+		self.logoButton.setIconSize(QtCore.QSize(60, 60))
 		if 'pelle' in project['code'].lower():
 			self.logoButton.setIcon(qicons.qvisten.pelle.getQIcon())
 		elif 'elias' in project['code'].lower():
@@ -587,8 +621,14 @@ QMenu::indicator {
 			self.logoButton.setIcon(qicons.qvisten.stratos.getQIcon())
 		elif 'kongsberg' in project['code']:
 			self.logoButton.setIcon(qicons.qvisten.kongsberg.getQIcon())
+		elif 'kutoppen' in project['code']:
+			self.logoButton.setIcon(qicons.qvisten.kutoppen.getQIcon())
+			self.logoButton.setIconSize(QtCore.QSize(60, 50))
 		else:
-			self.logoButton.setIcon(qicons.qvisten.cow_big.getQIcon())
+			self.logoButton.setIcon(qicons.qvisten.qvisten_logo_black.getQIcon())
+			#self.logoButton.setMinimumWidth(100)
+			self.logoButton.setIconSize(QtCore.QSize(60, 60))
+
 
 ##	def mousePressEvent(self, event): # doesnt work with Qlaunch hiding
 ##		super(QshotWindow, self).mousePressEvent(event)
@@ -683,6 +723,7 @@ class StatusBarContents(object):
 		self.infoLabel.setText(info+'  ')
 
 	_wmi_inited = False
+
 	@qshot.swallow
 	def _setMemoryInfo(self):
 		# This can sometimes be extremely slow, so it should be disabled by default
@@ -696,13 +737,13 @@ class StatusBarContents(object):
 		#	query =  w.query(("SELECT WorkingSet FROM Win32_PerfRawData_PerfProc_Process "
 		#                      "WHERE IDProcess=%d" % os.getpid()))
 		#	result = int(query[0].WorkingSet) / 1024.0 / 1024.0
-	#
+		#
 		#	if result > 1800:
 		#		if not hasattr(self, 'MEMORY_WARNING'):
 		#			self.show_message('My head is gonna explode',
 		#		                      'qShot is running out of memory. Please restart')
 		#			self.MEMORY_WARNING = True
-	#
+		#
 		#	result = str(round(result, 2))
 		#	self.memoryLabel.setText(
 		#        '<font color=grey>Memory: %s mb (%s)</font>' % (result, round(time.time()-tm, 4)))

@@ -62,12 +62,7 @@ class Email(object):
 		    'html':       body_html,
 		    'attachments': data['attachments'],
 		}
-
-##		mail['to'] = ','.join(['"Qshot" <qshotmail@gmail.com>',
-##		                       '"HerrBolle" <jo@qvisten.no>',
-##		                       '"SugahDaddy" <jojurgens@gmail.com>',
-##		                       '"TerjeTorsk" <jojurgens@hotmail.com>'])
-		pprint.pprint(mail)
+		#pprint.pprint(mail)
 		return mail
 
 	def send(self, mail_data=None, qthread=False, callback=None, error_callback=None):

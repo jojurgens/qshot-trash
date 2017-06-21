@@ -52,7 +52,7 @@ QScrollBar:vertical
 
 /*
 QScrollBar::sub-line,QScrollBar::add-line{
-    background-color: pink;}
+    background-color: rgb(1, 222, 123);}
 */
 QScrollBar::up-arrow, QScrollBar::down-arrow{
     background-color: transparent;

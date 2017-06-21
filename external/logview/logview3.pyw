@@ -138,7 +138,8 @@ class MainWindow(logview.MainWindow):
 		try:
 			self.logViewModel.clear()
 			##self.treeModel.clear()
-			self.propertySheetModel.reset()
+			if not QtGui.qt5:
+				self.propertySheetModel.reset()
 		finally:
 			self._lock.release()
 			self.validate()

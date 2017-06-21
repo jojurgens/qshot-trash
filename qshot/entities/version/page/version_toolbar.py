@@ -73,7 +73,8 @@ class ToolBar(tb3.ToolBar,
 
 	def addStepCombo(self):
 		self.__debug('')
-		steps = config_tasks.get_steps3('Shot', self.config_page['projectname'], 
+		steps = config_tasks.get_steps3('Shot',
+		                                self.config_page['projectname'],
 		                                playable=True)
 		combo = statusCombo.IconCheckBoxCombo(self, steps)
 		combo.finishedEditing.connect(lambda *x: self._onStepsSelected())

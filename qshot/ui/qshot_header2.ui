@@ -4680,13 +4680,13 @@ QPushButton:hover{color:orange;}</string>
          <string notr="true">QPushButton {
 	padding: 2px;
     background: rgb(80,80,80);
-    color: rgb(222,222,222); 
+    color: rgb(222,222,222);
     border:  1px  solid rgb(55,55,55);
     border-radius: 4px;
  }
 QPushButton::hover {
     background: rgb(110,110,110);
-    color: rgb(239,239,239); 
+    color: rgb(239,239,239);
     border:  1px  solid rgb(80,80,80);
    /*border: 1px solid rgb(110,192,255); blue*/
  }
@@ -4717,13 +4717,13 @@ color: rgb(139, 139, 139); background-color:rgb(55,55,55)
          <string notr="true">QPushButton {
 	padding: 2px;
     background: rgb(80,80,80);
-    color: rgb(222,222,222); 
+    color: rgb(222,222,222);
     border:  1px  solid rgb(55,55,55);
     border-radius: 4px;
  }
 QPushButton::hover {
     background: rgb(110,110,110);
-    color: rgb(239,239,239); 
+    color: rgb(239,239,239);
     border:  1px  solid rgb(80,80,80);
    /*border: 1px solid rgb(110,192,255); blue*/
  }
@@ -4754,13 +4754,13 @@ color: rgb(139, 139, 139); background-color:rgb(55,55,55)
          <string notr="true">QPushButton {
 	padding: 2px;
     background: rgb(80,80,80);
-    color: rgb(222,222,222); 
+    color: rgb(222,222,222);
     border:  1px  solid rgb(55,55,55);
     border-radius: 4px;
  }
 QPushButton::hover {
     background: rgb(110,110,110);
-    color: rgb(239,239,239); 
+    color: rgb(239,239,239);
     border:  1px  solid rgb(80,80,80);
    /*border: 1px solid rgb(110,192,255); blue*/
  }
@@ -4804,12 +4804,13 @@ color: rgb(139, 139, 139); background-color:rgb(55,55,55)
     <property name="title">
      <string>Create</string>
     </property>
-    <addaction name="actionProject"/>
-    <addaction name="actionAsset"/>
-    <addaction name="actionSequence"/>
-    <addaction name="actionShot"/>
-    <addaction name="actionNote"/>
-    <addaction name="actionTask"/>
+    <addaction name="actionCreateProject"/>
+    <addaction name="actionCreateUser"/>
+    <addaction name="actionCreateAsset"/>
+    <addaction name="actionCreateSequence"/>
+    <addaction name="actionCreateShot"/>
+    <addaction name="actionCreateNote"/>
+    <addaction name="actionCreateTask"/>
    </widget>
    <widget class="QMenu" name="menuBookmarks">
     <property name="title">
@@ -4873,11 +4874,6 @@ color: rgb(139, 139, 139); background-color:rgb(55,55,55)
   <action name="actionCreateProject">
    <property name="text">
     <string>Project</string>
-   </property>
-  </action>
-  <action name="actionCreateUser">
-   <property name="text">
-    <string>User</string>
    </property>
   </action>
   <action name="actionCreateSequence">
@@ -5037,32 +5033,32 @@ color: rgb(139, 139, 139); background-color:rgb(55,55,55)
     <string>HealthCheck</string>
    </property>
   </action>
-  <action name="actionProject">
+  <action name="actionCreateProject">
    <property name="text">
     <string>Project</string>
    </property>
   </action>
-  <action name="actionAsset">
+  <action name="actionCreateAsset">
    <property name="text">
     <string>Asset</string>
    </property>
   </action>
-  <action name="actionSequence">
+  <action name="actionCreateSequence">
    <property name="text">
     <string>Sequence</string>
    </property>
   </action>
-  <action name="actionShot">
+  <action name="actionCreateShot">
    <property name="text">
     <string>Shot</string>
    </property>
   </action>
-  <action name="actionNote">
+  <action name="actionCreateNote">
    <property name="text">
     <string>Note</string>
    </property>
   </action>
-  <action name="actionTask">
+  <action name="actionCreateTask">
    <property name="text">
     <string>Task</string>
    </property>
@@ -5125,6 +5121,11 @@ color: rgb(139, 139, 139); background-color:rgb(55,55,55)
   <action name="actionSolan_SHots">
    <property name="text">
     <string>Solan Shots</string>
+   </property>
+  </action>
+  <action name="actionCreateUser">
+   <property name="text">
+    <string>User</string>
    </property>
   </action>
  </widget>

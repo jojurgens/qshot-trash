@@ -16,7 +16,7 @@ C:\qvisten_pipeline\programfiles\rv\src\python\sgtk\bundle_cache\manual\tk-core\
 # Python, change this here
 _executable = sys.executable.lower()
 QT_VERSION = 'PyQt5' if ('python27x64' in _executable
-                         or 'miniconda' in _executable) else 'PyQt4'
+                         or 'minicondaXXX' in _executable) else 'PyQt4'
 if 'miniconda2-qt4' in _executable:
 	QT_VERSION = 'PyQt4'
 
@@ -225,6 +225,7 @@ class Application(object):
 		self.PAGES = {}
 		self.SUBPAGES = {}
 		self.APP_WIDGETS = {}
+		self.project = None
 		self.window = None
 		self._styled_widgets = {}
 		self._connected_widgets = []
@@ -259,20 +260,32 @@ class Application(object):
 	def set_context(self, entity, project=None, task=None, version=None,
 	                step='', path='', **swallow):
 		self._log.debug('set_context %s' % entity)
-		if not path and 'filepath' in swallow:
-			warnings.warn('set_context() passed filepath instead of path')
-			path = swallow['filepath']
 		#self.logEntry('set_context')
 		if entity is None:
 			self.context = None
 		else:
-			from qshot.context import Context
-			self.context = Context(entity, project, task, version, step, path)
+			self.context = self.get_context(entity, project, task, version,
+			                                step, path, **swallow)
 
 		if self.window:
 			self.window.context = self.context
 			self.window._onContextChanged()
+
 		return self.context
+
+	def get_context(self, entity, project=None, task=None, version=None,
+	                step='', path='', **swallow):
+		"""
+		Returns a context for the given entity - and task and version when passed.
+		The context is *not* set as the app-wide context. Use ``Application.set_context()`` for that."""
+		if not project:
+			project = entity['project']
+		if not path and 'filepath' in swallow:
+			warnings.warn('set_context() passed filepath instead of path')
+			path = swallow['filepath']
+		from qshot.context import Context
+		context = Context(entity, project, task, version, step, path)
+		return context
 
 	def clear_context(self):
 		self._log.debug('')
@@ -413,6 +426,10 @@ class Application(object):
 			if 'rv' not in sys.executable:
 				import qshot.qt.darkscheme as darkscheme
 				darkscheme.applyScheme(self.window.centralWidget(), style=None)
+
+				import qshot.configg.colors.dark as darkcss
+				css = darkcss.default_stylesheet()
+				self.window.setStyleSheet(css)
 		if plastique:
 			if _PYQT5:
 				self.qapplication().setStyle('Fusion')
@@ -422,11 +439,11 @@ class Application(object):
 			print 'SLOW: Apply scheme: %s sec, plastique=%s' % (round(time.time()-tm, 3), plastique)
 
 	def set_widget_stylesheet(self, name, widget, *args, **kwargs):
+		import weakref
 		if SCHEME == 'light':
 			import qshot.configg.colors.light_stylesheet as stylesheet
 		else:
 			import qshot.configg.colors.dark_stylesheet as stylesheet
-		import weakref
 		self._styled_widgets.setdefault(name, {})
 		if str(widget) not in self._styled_widgets[name]:
 			self._styled_widgets[name][str(widget)] = [weakref.proxy(widget), None]
@@ -547,9 +564,21 @@ class Application(object):
 		self._show_messagebox('warn', message, title)
 
 	def show_error(self, message, title=''):
-		self._show_messagebox('critical', message, title)
+		if isinstance(message, Exception):
+			if not title:
+				self._show_messagebox('critical', message.message,
+				                      message.__class__.__name__)
+			else:
+				self._show_messagebox('critical', repr(message), title)
+		else:
+			self._show_messagebox('critical', message, title)
 
 	def show_traceback(self, exception):
+		"""
+		Show a big and scary dialog to the user displaying a complete traceback
+		and the exception text. Then re-raise the actual exception.
+		"""
+		# todo: Show a slightly more friendly gui, w traceback text hidden by default.
 		from qshot.qt import QtGui
 		message = u'%s: %s' % (exception.__class__.__name__,
 	                          unicode(exception))
@@ -660,7 +689,7 @@ class Application(object):
 
 	def report_exception(self, exc_info=None, extra_data=None,
 		                 request=None, payload_data=None, level=None,
-	                     print_=False, ignore_if_attached=True):
+	                     print_=False, ignore_if_attached=False):
 		"""Helper method for calling ``Engine.errorlogger.report_rollbar_exception``"""
 		args = locals().copy()
 		del(args['self'])
@@ -780,7 +809,7 @@ class Application(object):
 			warnings.warn(repr(err))
 
 	@property
-	def project(self): # move to qshot.app
+	def default_project(self): # move to qshot.app
 		if isinstance(self._default_project, basestring):
 			projectname = self._default_project
 			self._default_project = None
@@ -803,8 +832,8 @@ class Application(object):
 			elif projectname:
 				self._default_project = projectname
 			else:
-				self._default_project = {'code': 'knutsen'}
-				##	self.project = None
+				from qshot._config import default_projects
+				return default_projects['elias']
 		return self._default_project
 
 	def restart(self):
@@ -1396,7 +1425,7 @@ class ErrorLogger(object):
 	@classmethod
 	def init_rollbar(cls):
 		if cls._rollbar:
-			raise RuntimeError('Rollbar already inited')
+			warnings.warn('Rollbar already inited')
 		import qshot
 		try:
 			if qshot.ROOT_EXTERNAL not in sys.path:

@@ -42,50 +42,43 @@ _LOGNAME = loggers.get_logname(__file__)
 from qshot._timing import print_timing2 as PRTIME
 
 
-class SideBar(sidebar.SideBar):
-	page_type = 'Shot'
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Shot)')
-
-	def __init__(self, *args, **kwargs):
-		tm = time.time()
-		self._debug2('shot_sidebar.SideBar.__init__')
-		self._stopMotion = kwargs['config_page']['project']['technique'] == 'Stop Motion'
-		super(SideBar, self).__init__(*args, **kwargs)
-		self._debug('')
-		self._debug2('shot_sidebar.SideBar.__init__ DONE')
-
-		PRTIME('build_sidebar', self.objectName(), 'Sidebar DONE', tm)
-
+class SideBarGui(sidebar.SideBarGui):
 
 	def _addItems(self, seqlist_height=120):
 		self._debug2('')
+		DADDY = self.DADDY
+		self.boxes = DADDY.boxes
+
+		# hack
+		self.config_page['stopMotion'] = self.config_page['project']['technique'] == 'Stop Motion'
+
 		from qshot.lib.dicts import odict
 		boxes = odict()
-		if self._stopMotion:
+		if self.config_page['stopMotion']:
 			boxes.quickfilters = ('quickfilters', 'Schedule')
 
 		boxes.seqlist = ('seqlist', 'Sequence')
 
 		# self.config_page['project']['technique'] == 'Stop Motion'
-		if self._stopMotion:
+		if self.config_page['stopMotion']:
 			boxes.sm_misc = ('sm_misc', 'Shot Data')
 			boxes.sm_shoot = ('sm_shoot', 'Shoot')
 			boxes.sm_vfx = ('sm_vfx', 'Vfx')
 
 		elif self.config_page['projectname']=='odd':
-			scratch.odd_boxes(self, boxes) # easier merge to 3.0
+			scratch.odd_boxes(DADDY, boxes) # easier merge to 3.0
 		elif self.config_page['projectname']=='elias':
-			scratch.elias_boxes(self, boxes) # easier merge to 3.0
+			scratch.elias_boxes(DADDY, boxes) # easier merge to 3.0
 		elif self.config_page['projectname']=='knerten4':
-			scratch.knerten_boxes(self, boxes) # easier merge to 3.0
+			scratch.knerten_boxes(DADDY, boxes) # easier merge to 3.0
 
-		if not self._stopMotion:
+		if not self.config_page['stopMotion']:
 			boxes.qube = ('qube', 'Qube (beta)')
 
 		boxes.tasks = ('tasks', 'Tasks')
 
 		# Restore box order from prefs
-		box_order = self.sidebarSettings().get('box_order', [])# or boxes.keys()
+		box_order = DADDY.sidebarSettings().get('box_order', [])# or boxes.keys()
 		if any([x not in box_order for x in boxes]):
 			# new box has been added since last time prefs were saved
 			box_order = boxes.keys()
@@ -105,7 +98,8 @@ class SideBar(sidebar.SideBar):
 	def _add_box(self, code, title):
 		self._debug2('')
 		tm = time.time()
-		collapsed = self.sidebarSettings().get('collapse',{}).get(code)
+		DADDY, pageConfig = self.DADDY, self.config_page
+		collapsed = DADDY.sidebarSettings().get('collapse',{}).get(code)
 		if collapsed is None and 'qshot-dev' not in __file__:
 			# default collapse some boxes
 			collapsed = code in ('sm_vfx','sm_shoot')
@@ -113,52 +107,68 @@ class SideBar(sidebar.SideBar):
 		if code == 'quickfilters':
 			# 2016-09-04 moved quicksearch
 			import qshot.entities.shot.page.shot_sidebar_sm_quicksearch as quicksearch
-			box = quicksearch.Box_SmQuickFilters(self, 'solan2_quickfilters', self.config_page)
-			box.signal_box_changed_2015.connect(self._smQuickSearch_setTaskStatus)
+			box = quicksearch.Box_SmQuickFilters(DADDY, 'solan2_quickfilters', pageConfig)
+			box.signal_box_changed_2015.connect(DADDY._smQuickSearch_setTaskStatus)
 
 		if code == 'seqlist':
 			import qshot.gui.pages.sidebar_seqlist as sb
-			box = sb.Box_SeqList(self, 'seqlist', self.config_page)
+			box = sb.Box_SeqList(DADDY, 'seqlist', pageConfig)
 		elif code == 'sm_offline': # merge june
-			box = _Box_SolanOffline(self, 'sm_offline', self.config_page)
+			box = _Box_SolanOffline(DADDY, 'sm_offline', pageConfig)
 		elif code == 'sm_misc':
-			box = _Box_SmShotData(self, 'sm_misc', self.config_page)
+			box = _Box_SmShotData(DADDY, 'sm_misc', pageConfig)
 		elif code == 'sm_shoot':
-			box = _Box_SmShoot(self, 'sm_shoot', self.config_page)
+			box = _Box_SmShoot(DADDY, 'sm_shoot', pageConfig)
 		elif code == 'sm_vfx':
-			box = _Box_SmVfx(self, 'sm_vfx', self.config_page)
+			box = _Box_SmVfx(DADDY, 'sm_vfx', pageConfig)
 		elif code == 'qube':
-			box = Box_Qube(self, 'qube', self.config_page)
+			box = Box_Qube(DADDY, 'qube', pageConfig)
 		elif code=='tasks':
-			box = sidebar.Box_TaskFilters(self, self.page_type,
-			                              self._projectname,
-			                              objectName = self._WIDGETNAMEX+'/TaskBox')
+			box = sidebar.Box_TaskFilters(DADDY, DADDY.page_type,
+			                              DADDY._projectname,
+			                              objectName = DADDY._WIDGETNAMEX+'/TaskBox')
 
 		self.boxes[code] = box
-		acc = self.accordions[code] = \
+		acc = DADDY.accordions[code] = \
 		    self.accordion_widget.addItem(code, title, box, collapsed)
 
 		if code=='tasks':
 			acc.setContentsMargins(0,0,0,0)
 			acc.layout().setContentsMargins(5,0,0,0)
 
-		PRTIME('build_sidebar', self.objectName(),
+		PRTIME('build_sidebar', DADDY.objectName(),
 		       'Sidebar added box '+code, tm)
 
 
+class SideBar(sidebar.SideBar):
+	page_type = 'Shot'
+	_guiClass = SideBarGui
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Shot)')
+
+	def __init__(self, *args, **kwargs):
+		tm = time.time()
+		self._debug2('shot_sidebar.SideBar.__init__')
+		super(SideBar, self).__init__(*args, **kwargs)
+		self._debug('')
+		self._debug2('shot_sidebar.SideBar.__init__ DONE')
+
+		PRTIME('build_sidebar', self.objectName(), 'Sidebar DONE', tm)
+
+
 	def _setupBoxSignals(self):
-		for code, box in self.boxes.items():
-			if code!='quickfilters':
-##				print '>>>',code,box
-				box.signal_box_changed_2015.connect(
-					lambda *x: self._emit_filters_changed(*x))
-			"""
-			self.accordions[code].clear_selection.connect(
-			    lambda b=box: b.clearSelection(blockSignals=False))
-			"""
-			shame._obfuscate_ShotSidebar__accordionClearSelection(self, box, code)
-			#self.accordions[code].clear_selection.connect(
-			#	lambda b=box: b.clear_selection(blockSignals=False))
+		super(SideBar, self)._setupBoxSignals()
+		##for code, box in self.boxes.items():
+		##	if code!='quickfilters':
+		##		print '>>>',code,box
+		##		box.signal_box_changed_2015.connect(
+		##			lambda *x: self._emit_filters_changed(*x))
+		##	"""
+		##	self.accordions[code].clear_selection.connect(
+		##	    lambda b=box: b.clearSelection(blockSignals=False))
+		##	"""
+		##	shame._obfuscate_ShotSidebar__accordionClearSelection(self, box, code)
+		##	#self.accordions[code].clear_selection.connect(
+		##	#	lambda b=box: b.clear_selection(blockSignals=False))
 
 
 		if 'tasks' in self.boxes and 'quickfilters' in self.boxes:

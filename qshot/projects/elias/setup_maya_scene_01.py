@@ -18,6 +18,7 @@ setup.save_activity()
 """
 
 import qshot
+qshot.QGRID_ENTITY = True
 import qshot.api as api
 from qshot import Path, sdict
 import database_config as dbc
@@ -47,7 +48,8 @@ class SetupScene(object):
 			print s['entity'], s['node']
 
 	def _get_entities(self, projectname, seqname):
-		project = api.find_one('Project', code=projectname)
+		qshot.QGRID_ENTITY = True
+		project  = api.find_one('Project', code=projectname)
 		seq      = api.find_one('Sequence', code=seqname, project=projectname)
 		shots    = seq.shots
 		return project, seq, shots

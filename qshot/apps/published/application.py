@@ -13,6 +13,7 @@ if __name__=='__main__':
 
 import qshot
 qshot.NO_SPLASHSCREEN = True
+qshot.QGRID_ENTITY = False
 import _qshot_core
 from qshot.apps.published import __version__
 
@@ -35,7 +36,7 @@ _LOGNAME = loggers.get_logname(__file__)
 MAYA = 'maya' in sys.executable
 
 class PublishApp(_qshot_core.Application):
-	__id__ = qshot.__id__[0], qshot.__id__[1]+'-QLoad_beta3'
+	__id__ = qshot.__id__[0], qshot.__id__[1]+'-QLoad_beta32'
 	__version__ = __version__
 	_log = loggers.register_logger(_LOGNAME+'.APP')
 
@@ -47,6 +48,9 @@ class PublishApp(_qshot_core.Application):
 
 	def __init__(self, *args, **kwargs):
 		super(PublishApp, self).__init__(*args, **kwargs)
+		if not self.project:
+			from qshot.config import default_projects
+			self.project = default_projects['default']
 		self.THINGS.update({'screenGrabDialog': []})
 
 	def build_gui(self):
@@ -163,7 +167,7 @@ class PublishApp(_qshot_core.Application):
 		                 '',
 		                 ''):
 			# may get two reloads on integrator_create_file/register_workfile
-			self.window.fileList.reloadGrid(highlight=1000)
+			self.window.fileList.reloadGridFromPage(highlight=1000)
 
 
 	def assets_created(self, records):

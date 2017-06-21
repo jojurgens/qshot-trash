@@ -1,5 +1,6 @@
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
+import qshot.qt.qthelpers as qth
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.delegates as qgrid_delegates
 

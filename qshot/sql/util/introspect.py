@@ -1,4 +1,5 @@
 import time
+from qshot import SchemaError
 import qshot.sql.model as m
 from sqlalchemy import inspect
 import sqlalchemy.sql.schema
@@ -303,8 +304,8 @@ def is_one_to_many(table_name, attr_on_parent, raise_on_error=False):
 	attr = getattr(m.TABLES[table_name], attr_on_parent, None)
 	if not attr:
 		if raise_on_error:
-			raise AttributeError("Found no property named '%s' on table '%s'" \
-			                     % (attr_on_parent, table_name))
+			raise SchemaError("Found no property named '%s' on table '%s'" \
+			                  % (attr_on_parent, table_name))
 		return False
 
 	prop = class_mapper(m.TABLES[table_name])\

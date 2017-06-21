@@ -86,6 +86,8 @@ The session itself will be created the moment we import session.py
 Note that the connection to the database is only established once we actually do
 something with the session, like querying or committing."""
 import qshot
+from qshot import SchemaError # hm - test_api_fetch.py fails otherwise, because introspect.py is using qshot.SchemaError
+
 import qshot.sql.config as _config
 #import qshot.sql.session as _session # not in use here; just need to import in order to init the session
 import qshot.sql.base as _base
@@ -109,8 +111,6 @@ class DatabaseError(qshot.QshotError):
 class UniqueNameError(qshot.QshotError):
 	pass
 class QueryError(qshot.QshotError):
-	pass
-class SchemaError(qshot.QshotError):
 	pass
 class QueryRefactorError(qshot.QshotError):
 	pass
@@ -255,7 +255,17 @@ def resolve_one(entity_type, argument, project=None, records=None, errors='stric
 		raise FindOneError('Found more than one matching entity')
 
 	return entities[0]
-resolve_one = resolve_one
+
+
+def resolve_entities_by_id(entity_type, ids, joinedload):
+	if not isinstance(ids, (list, tuple)):
+		ids = [ids]
+	if not all([isinstance(x, (int,long)) for x in ids]):
+		raise TypeError('ids must be int')
+	table = m.TABLES[entity_type]
+	result = table.find(table.id.in_(ids), joinedload=joinedload)
+	return result
+
 
 def resolve_entity(*args, **kwargs):
 	if qshot.WARNINGS['api']:

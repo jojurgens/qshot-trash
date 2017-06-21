@@ -33,32 +33,32 @@ def CRASH(x):
 
 class ScreenGrabber(QtGui.QDialog):
 	"""
-    A transparent tool dialog for selecting an area (QRect) on the screen.
+	A transparent tool dialog for selecting an area (QRect) on the screen.
 
-    This tool does not by itself perform a screen capture. The resulting
-    capture rect can be used (e.g. with the get_desktop_pixmap function) to
-    blit the selected portion of the screen into a pixmap.
-    """
+	This tool does not by itself perform a screen capture. The resulting
+	capture rect can be used (e.g. with the get_desktop_pixmap function) to
+	blit the selected portion of the screen into a pixmap.
+	"""
 
-    def __init__(self, parent, restrict_1_1, restrict_16_9):
-        """
-        Constructor
-        """
-        assert parent is not None
-        CRASH('ScreenGrabber 1')
-        super(ScreenGrabber, self).__init__(parent)
-        self._restrict_1_1 = restrict_1_1
-        self._restrict_16_9 = restrict_16_9
+	def __init__(self, parent, restrict_1_1, restrict_16_9):
+		"""
+		Constructor
+		"""
+		assert parent is not None
+		CRASH('ScreenGrabber 1')
+		super(ScreenGrabber, self).__init__(parent)
+		self._restrict_1_1 = restrict_1_1
+		self._restrict_16_9 = restrict_16_9
 
-        self._opacity = 1
+		self._opacity = 1
 		self._click_pos = None
 		self._capture_rect = QtCore.QRect()
 
 		CRASH('ScreenGrabber 2')
 		self.setWindowFlags(QtCore.Qt.FramelessWindowHint |
-				            QtCore.Qt.WindowStaysOnTopHint |
-				            QtCore.Qt.CustomizeWindowHint |
-				            QtCore.Qt.Tool)
+	                        QtCore.Qt.WindowStaysOnTopHint |
+	                        QtCore.Qt.CustomizeWindowHint |
+	                        QtCore.Qt.Tool)
 		CRASH('ScreenGrabber 3')
 		self.setAttribute(QtCore.Qt.WA_TranslucentBackground)
 		self.setCursor(QtCore.Qt.CrossCursor)
@@ -72,15 +72,15 @@ class ScreenGrabber(QtGui.QDialog):
 
 	@property
 	def capture_rect(self):
-        """
-        The resulting QRect from a previous capture operation.
-        """
-        return self._capture_rect
+		"""
+		The resulting QRect from a previous capture operation.
+		"""
+		return self._capture_rect
 
-    def paintEvent(self, event):
-        """
-        Paint event
-        """
+	def paintEvent(self, event):
+		"""
+		Paint event
+		"""
 		# Convert click and current mouse positions to local space.
 		mouse_pos = self.mapFromGlobal(QtGui.QCursor.pos())
 		click_pos = None
@@ -99,14 +99,14 @@ class ScreenGrabber(QtGui.QDialog):
 		if click_pos is not None:
 			if self._restrict_16_9:# or _controlKeyDown():
 				capture_rect = QtCore.QRect(click_pos.x(),
-								            click_pos.y(),
-								            mouse_pos.x()-click_pos.x(),
-								            ((mouse_pos.x()-click_pos.x())/16)*9)
+			                                click_pos.y(),
+			                                mouse_pos.x()-click_pos.x(),
+			                                ((mouse_pos.x()-click_pos.x())/16)*9)
 			elif self._restrict_1_1:
 				capture_rect = QtCore.QRect(click_pos.x(),
-								            click_pos.y(),
-								            mouse_pos.x()-click_pos.x(),
-								            mouse_pos.x()-click_pos.x())
+			                                click_pos.y(),
+			                                mouse_pos.x()-click_pos.x(),
+			                                mouse_pos.x()-click_pos.x())
 			else:
 				capture_rect = QtCore.QRect(click_pos, mouse_pos)
 
@@ -120,16 +120,16 @@ class ScreenGrabber(QtGui.QDialog):
 		# Draw cropping markers at click position
 		if click_pos is not None:
 			painter.drawLine(event.rect().left(), click_pos.y(),
-						     event.rect().right(), click_pos.y())
+		                     event.rect().right(), click_pos.y())
 			painter.drawLine(click_pos.x(), event.rect().top(),
-						     click_pos.x(), event.rect().bottom())
+		                     click_pos.x(), event.rect().bottom())
 
 		# Draw cropping markers at current mouse position
 		# todo: Maybe draw them at 1:1 and/or 16:9
 		painter.drawLine(event.rect().left(), mouse_pos.y(),
-				         event.rect().right(), mouse_pos.y())
+	                     event.rect().right(), mouse_pos.y())
 		painter.drawLine(mouse_pos.x(), event.rect().top(),
-				         mouse_pos.x(), event.rect().bottom())
+	                     mouse_pos.x(), event.rect().bottom())
 
 		# paint address
 ##        pen = QtGui.QPen(QtGui.QColor('yellow'))
@@ -158,30 +158,30 @@ class ScreenGrabber(QtGui.QDialog):
 ##
 ##            painter.drawText(textRect, Qt.AlignLeft|Qt.AlignTop, text)
 
-    def keyPressEvent(self, event):
-        """
-        Key press event
-        """
-        # for some reason I am not totally sure about, it looks like
-        # pressing escape while this dialog is active crashes Maya.
-        # I tried subclassing closeEvent, but it looks like the crashing
-        # is triggered before the code reaches this point.
-        # by sealing the keypress event and not allowing any further processing
-        # of the escape key (or any other key for that matter), the
-        # behaviour can be successfully avoided.
+	def keyPressEvent(self, event):
+		"""
+		Key press event
+		"""
+		# for some reason I am not totally sure about, it looks like
+		# pressing escape while this dialog is active crashes Maya.
+		# I tried subclassing closeEvent, but it looks like the crashing
+		# is triggered before the code reaches this point.
+		# by sealing the keypress event and not allowing any further processing
+		# of the escape key (or any other key for that matter), the
+		# behaviour can be successfully avoided.
 
-        # TODO: See if we can get the behacior with hitting escape back
-        # maybe by manually handling the closing of the window? I tried
-        # some obvious things and weren't successful, but didn't dig very
-        # deep as it felt like a nice-to-have and not a massive priority.
+		# TODO: See if we can get the behacior with hitting escape back
+		# maybe by manually handling the closing of the window? I tried
+		# some obvious things and weren't successful, but didn't dig very
+		# deep as it felt like a nice-to-have and not a massive priority.
 
-        # Qshot todo: How to get that control key state has changed
-        pass
+		# Qshot todo: How to get that control key state has changed
+		pass
 
-    def mousePressEvent(self, event):
-        """
-        Mouse click event
-        """
+	def mousePressEvent(self, event):
+		"""
+		Mouse click event
+		"""
 		CRASH('ScreenGrabber.mousePressEvent 1')
 		if event.button() == QtCore.Qt.LeftButton:
 			# Begin click drag operation
@@ -199,11 +199,11 @@ class ScreenGrabber(QtGui.QDialog):
 				click_pos = self._click_pos
 				mouse_pos = QtGui.QCursor.pos()
 				self._capture_rect = QtCore.QRect(click_pos.x(), click_pos.y(),
-								                  mouse_pos.x()-click_pos.x(),
-								                  ((mouse_pos.x()-click_pos.x())/16)*9)
+			                                      mouse_pos.x()-click_pos.x(),
+			                                      ((mouse_pos.x()-click_pos.x())/16)*9)
 			else:
 				self._capture_rect = QtCore.QRect(self._click_pos,
-								                  event.globalPos()).normalized()
+			                                      event.globalPos()).normalized()
 			self._click_pos = None
 		CRASH('ScreenGrabber.mouseReleaseEvent 2')
 		self.close()

@@ -4,6 +4,8 @@ try:
 except:
 	sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
 	import qb
+from qshot import Path
+
 
 def JobUnblockCB(selectedJobids):
 	"""S:\pipeline\qube\simplecmds\menu_jobs.py"""
@@ -291,3 +293,40 @@ def _gui_command(what, jobids, widget):
 			result.update({'success': True,
 		                   'message': 'Blocked %i render tasks' % len(blocked)})
 	return result
+
+def open_outputdir(ids):
+	exists = []
+	missing = []
+	jobs = qb.jobinfo(id=ids[:10], fields=['agenda'])
+	for job in jobs:
+		try:
+			filepath = Path(job['agenda'][0]['resultpackage']['outputPaths']).parent
+		except:
+			continue
+		if filepath.exists():
+			filepath.startfile()
+			exists.append(filepath)
+		else:
+			missing.append(filepath)
+	return exists, missing
+
+
+def play(ids):
+	exists = []
+	missing = []
+	jobs = qb.jobinfo(id=ids[:10], fields=['agenda'])
+	for job in jobs:
+		try:
+			filepath = Path(job['agenda'][0]['resultpackage']['outputPaths'])
+		except:
+			continue
+		if filepath.exists():
+			exists.append(filepath.splitnum('#',join=True))
+		else:
+			missing.append(filepath)
+
+	if exists:
+		cmd = r'C:\qvisten_pipeline\programfiles\rv\bin\rv.exe %s' % ' '.join(exists)
+		import subprocess
+		subprocess.Popen(cmd)
+	return exists, missing

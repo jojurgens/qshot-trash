@@ -136,14 +136,11 @@ class _TaskSummaryMenu_base(object):
 			   and data['project']['technique']=='Stop Motion':
 				import qshot.sm.nuke.nuke_sm_actions as nukeactions
 				nukeactions.buildMenu(self.parent_menu, data)
-				self.parent_menu
-		except:
+		except Exception as err:
 			qth.makeAction(self.parent_menu,
 			               'Comp menu error. Please tell Jo')
-##		if step in ('comp','cleanup') and data['projectname']=='solan2':
-##			task = [t for t in data['tasks'] if t['step'] == step]
-##			if task:
-##				sm_comp_actions('Task', self, task[0])
+			app = qshot._get_app_from_parent(self)
+			app.report_exception(sys.exc_info())
 
 		# asset actions refactor
 		# file_operations_menu(self, parent_menu)

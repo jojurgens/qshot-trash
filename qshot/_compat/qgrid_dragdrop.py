@@ -181,80 +181,162 @@ if 1:
 				self.GRID.reload('Version _on_received_drop')
 			return
 
+READNODE = """
+Read {{
+ inputs 0
+ name {name}
+ file {file}
+ format "{format}"
+ first {first}
+ last {last}
+ origfirst {first}
+ origlast {last}
+ origset true
+ postage_stamp {postage}
+ localizationPolicy on
+ ypos {i}
+}}
+"""
 
-def qgrid_drag_to_nuke(entity_type, sourcedata, mimeData):
+ELIAS_DEEP = """
+DeepRead {{
+ name {name}
+ inputs 0
+ file {file}
+ format "{format}"
+ first {first}
+ last {last}
+ origfirst {first}
+ origlast {last}
+ origset true
+ localizationPolicy on
+ ypos {i}
+}}
+"""
+
+SM_QREAD = """
+qRead2 {
+ inputs 0
+ name qread_anim1_x1
+ label "\[value q_layer] t\[value q_take] x\[value q_exposure] v\[value q_version]"
+ note_font Verdana
+ selected true
+ xpos 2929
+ ypos -326
+ postage_stamp true
+ file G:/solan3/footage/q012.7/shots/q012.7_s077.5/plate/anim1_t1/v002/q012.7_s077.5_anim1_t1_X1_v002.%04d.exr
+ format "2103 1401 0 0 2103 1401 1 solan"
+ proxy G:/solan3/footage/q012.7/shots/q012.7_s077.5/plate/anim1_t1/v002/q012.7_s077.5_anim1_t1_X1_v002.%04d.jpeg
+ proxy_format 0
+ last 132
+ frame ""
+ auto_alpha true
+ q_custom ""
+ q_footage_loaded true
+}
+"""
+
+
+def qgrid_drag_to_nuke(entity_type, entities, mimeData):
 	i = 0
 	nuke_readNode_text = []
 	passes = []
-	if isinstance(sourcedata, list):
-		sourcedata = sourcedata[0] # TODO 2015-08-28: should be able to drag more than one
-	if entity_type=='Shot':
-		sourcedata = sourcedata['version_latest']
-		if not sourcedata:
-			return
-		if sourcedata['projectname'] == 'solan2':
-			passes = ['X1']
-		else:
-			passes = ['beauty']
-	else:
-		if sourcedata['projectname'] == 'solan2':
-			passes = ['X1']
-		else:
-			passes = sourcedata['_render_passes'] or ''
-			passes = passes.split(',')
-			if 'beauty' not in passes:
-				passes.append('beauty')
+	if not isinstance(entities, (list, tuple)):
+		entities = [entities]
 
-	for rpass in passes:
-		if sourcedata['step']=='animatic' and 'solan' in sourcedata['projectname']:
+	for entity in entities:
+		projectname = entity['projectname']
+		if entity_type=='Shot':
+			sourcedata = entity['version_latest']
+			if not sourcedata:
+				return
+			#else:
+			#	if sourcedata['_render_passes']:
+			#		passes = (sourcedata['_render_passes'] or '').split(',')
+			#	else:
+			#		passes = []
+		else:
+			sourcedata = entity
+			#if projectname == 'solan2':
+			#	passes = ['X1']
+			#else:
+			#	passes = sourcedata['_render_passes'] or ''
+			#	passes = passes.split(',')
+		if '_render_passes' not in sourcedata:
 			return
-		footage = sourcedata['path_fullres'].replace('-beauty', '-%s'%rpass).replace('\\','/')
-		layer = ''
-		if sourcedata['layer']:
-			layer = sourcedata['layer']+'_'
+		if sourcedata['_render_passes']:
+			passes = (sourcedata['_render_passes'] or '').split(',')
+		else:
+			passes = []
 
-		# @project_config
-		if sourcedata['projectname']:
-			if sourcedata['step'] == 'shoot':
-				footage = sourcedata['path_proxy'].replace('.jpg','.cr2')
-			if sourcedata['step'] == 'comp':
-				format = "1998 1080 0 0 1998 1080 1 "
+		if projectname=='knerten4' and not passes:
+			passes.append('')
+		elif projectname not in ('knerten4','solan3'):
+			if passes and 'beauty' not in passes:
+				passes.insert(0,'beauty')
+
+		if not passes:
+			passes.append(sourcedata['step'])
+
+		for rpass in passes:
+			if sourcedata['step']=='animatic' and 'solan' in projectname:
+				return
+			footage = sourcedata['path_fullres'].replace('-beauty', '-%s'%rpass).replace('\\','/')
+
+			# @project_config
+			readnode = READNODE
+			format = '1920 1080 0 0 1920 1080 1 HD_1080'
+
+			if projectname:
+				if sourcedata['step'] == 'shoot' and projectname=='solan3':
+					footage = sourcedata['path_proxy'].replace('.jpg','.cr2')
+				if projectname=='solan3' and rpass.lower() in ('x2','x3','x4','x5','x6','x7','x8'):
+					footage = footage.replace('X1',rpass)
+				if projectname=='elias':
+					format = "1440 778 0 0 1440 778 1 "
+					if rpass=='beauty':
+						readnode = ELIAS_DEEP
+					else:
+						readnode = READNODE
+				elif projectname=='knerten4':
+					format = '1998 1080 0 0 1998 1080 1 KNERTEN4'
+
+			if rpass:
+				rpass += '_'
+
+			postage = 'true' if 'crypto' not in rpass else 'false'
+			layer = sourcedata['layer'] or ''
+
+			if projectname=='knerten4':
+				#name = Path(footage).stem.split('_%')[0]+'_read'
+				name = entity.get('shotname',entity.get('code'))
 			else:
-				format = "2103 1401 0 0 2103 1401 1 "
-		else:
-			format = "1440 811 0 0 1440 811 1 "
+				name = '{layer}{rpass}'.format(**locals())
+				if not name:
+					name = Path(footage).stem.split('_%')[0]
+				#if entity_type=='Shot':
+				#	name = entity['code'] +
 
 
-		#   format "1440 811 0 0 1440 811 1 "
-		entry = '''Read [[
-	                     inputs 0
-	                     file {file}
-	                     first {first}
-	                     last {last}
-	                     format "{format}"
-	                     origfirst {first}
-	                     origlast {last}
-	                     name Read_{code}
-	                     origset true
-	                     selected true
-	                     xpos {i}
-	                     ypos 50
-	            ]]'''.format(
-	                 file = footage,
-	                 first = sourcedata['source_in'],
-	                 last = sourcedata['source_out'],
-		             format = format,
-	                 #code = 'Read_%s%s-%s' % (sourcedata['name'], layer, rpass),
-	                 code = sourcedata['code'],
-	                 i = i)
-		entry = entry.replace('[[', '{')
-		entry = entry.replace(']]', '}')
-		entry = entry.replace('\n','').replace('\t','')
-		while '  ' in entry:
-			entry = entry.replace('  ', ' ')
-		i += 150
-		nuke_readNode_text.append(entry)
-		print entry
+			entry = readnode.format(file = footage,
+			                        name = name,
+			                        first = sourcedata['source_in'],
+			                        last = sourcedata['source_out'],
+			                        format = format,
+			                        postage = postage,
+			                        i = i)
+			#entry = entry.replace('[[', '{')
+			#entry = entry.replace(']]', '}')
+			entry = entry.replace('\n','').replace('\t','')
+			while '  ' in entry:
+				entry = entry.replace('  ', ' ')
+			if postage=='true':
+				i += 70
+			else:
+				i += 40
+			print entry
+			nuke_readNode_text.append(entry)
+			print entry
 
 	mimeData.setText('\n'.join(nuke_readNode_text))
 
@@ -286,6 +368,13 @@ def qgrid_dragFile(entity_type, what, entities, mimeData):
 
 		if what == 'imageSequence_firstFrame':
 			if version['path_proxy']:
+				files.append(version['path_proxy'] % version['source_in'])
+			elif version['path_fullres']:
+				files.append(version['path_fullres'] % version['source_in'])
+		elif what == 'imageSequence_firstFrame_fullres':
+			if version['path_fullres']:
+				files.append(version['path_fullres'] % version['source_in'])
+			elif version['path_proxy']:
 				files.append(version['path_proxy'] % version['source_in'])
 		elif what == 'imageSequence_parentFolder':
 			if version['path_proxy']:
@@ -329,6 +418,9 @@ def qgrid_dragFile(entity_type, what, entities, mimeData):
 
 
 from qshot.gui.main_config import DRAGDROP_HACK_USJA_BUSJA as dragOptions
+dragOptions.update({'Shot':    'nukeReadNode',
+                    'Version': 'nukeReadNode'})
+
 class DragDropDialog(QtGui.QDialog):
 	def __init__(self, parent):
 		super(DragDropDialog, self).__init__(parent)
@@ -341,7 +433,8 @@ class DragDropDialog(QtGui.QDialog):
 	def showEvent(self, event):
 		for ent in ('Shot',):
 			for x in ('nukeReadNode', 'thumbnail_240', 'thumbnail_320', 'thumbnail_720',
-			          'imageSequence_firstFrame', 'imageSequence_parentFolder'):
+			          'imageSequence_firstFrame', 'imageSequence_firstFrame_fullres',
+			          'imageSequence_parentFolder'):
 				if dragOptions['Shot'] == x:
 					widget = getattr(self.gui, '%s_%s' % (ent, x))
 					widget.setChecked(True)
@@ -350,7 +443,8 @@ class DragDropDialog(QtGui.QDialog):
 	def accept(self):
 		for ent in ('Shot',):
 			for x in ('nukeReadNode', 'thumbnail_240', 'thumbnail_320', 'thumbnail_720',
-			          'imageSequence_firstFrame', 'imageSequence_parentFolder'):
+			          'imageSequence_firstFrame', 'imageSequence_firstFrame_fullres',
+			          'imageSequence_parentFolder'):
 				#widget = self.gui.__dict__['%s_%s' % (ent, x)]
 				widget = getattr(self.gui, '%s_%s' % (ent, x))
 				if widget.isChecked():

@@ -45,8 +45,8 @@ if os.path.exists('c:/python27/qvisten_pythons/qtake.exe'):
 
 QSHOT = qshot.ROOT
 OMNIBAR = False
-NUKE_BAT = r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'
-
+NUKE_BAT = r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE-jotest.bat'
+NUKE3 = True
 
 PROGRAMS  = {
     'nuke_versions': ['Nuke 9', 'NukeX 9', 'NukeX 9 Assist',
@@ -55,13 +55,12 @@ PROGRAMS  = {
                       'Nuke 10', 'NukeX 10', 'NukeX 10 Assist',
                       'Nuke 10 (no scripts/plugins)',
                       '-',
+                      'Nuke 11', 'NukeX 11', 'NukeX 11 Assist',
+                      'Nuke 11 (no scripts/plugins)',
+                      '-',
                       'Nuke Studio',
-                      'HieroPlayer',
-                      '-',
-                      'Nuke 9/Qshot 3 beta', 'NukeX 9/Qshot 3 beta', 'Nuke 9 Assist/Qshot 3 beta',
-                      '-',
-                      'Nuke 10/Qshot 3 beta', 'NukeX 10/Qshot 3 beta', 'Nuke 10 Assist/Qshot 3 beta'],
-    'nuke_default': 'Nuke 9',
+                      'HieroPlayer'],
+    'nuke_default': 'Nuke 10',
     'nuke': {
         'Nuke 9':  {
             'icon': qicons.logos.nuke9,
@@ -110,36 +109,23 @@ PROGRAMS  = {
             'icon': qicons.logos.hiero,
             'execute': NUKE_BAT + ' nuke10 --player'},
 
-        'Nuke 9/Qshot 3 beta': {
-            'buttonLabel': 'N9-beta',
+        'Nuke 11':  {
             'icon': qicons.logos.nuke9,
-            'execute': NUKE_BAT + ' nuke9beta'},
+            'execute': NUKE_BAT + ' nuke11beta'},
 
-        'NukeX 9/Qshot 3 beta': {
-            'buttonLabel': 'N9X-beta',
+        'NukeX 11': {
             'icon': qicons.logos.nukeX9,
-            'execute': NUKE_BAT + ' nuke9beta --nukex'},
+            'execute': NUKE_BAT + ' nuke11beta --nukex'},
 
-        'Nuke 9 Assist/Qshot 3 beta': {
-            'buttonLabel': 'N9-a bta',
-            'icon': qicons.logos.nukeX9,
-            'execute': NUKE_BAT + ' nuke9beta --nukeassist'},
-
-
-        'Nuke 10/Qshot 3 beta': {
-            'buttonLabel': 'N10-beta',
+        'NukeX 11 Assist': {
             'icon': qicons.logos.nuke9,
-            'execute': NUKE_BAT + ' nuke10beta'},
+            'execute': NUKE_BAT + ' nuke11beta --nukeassist'},
 
-        'NukeX 10/Qshot 3 beta': {
-            'buttonLabel': 'N10X-beta',
-            'icon': qicons.logos.nukeX9,
-            'execute': NUKE_BAT + ' nuke10beta --nukex'},
+        'Nuke 11 (no scripts/plugins)': {
+            'buttonLabel': 'N Default',
+            'icon': qicons.logos.nuke9grey,
+            'execute': NUKE_BAT + ' nuke11beta --safe -V'},
 
-        'Nuke 10 Assist/Qshot 3 beta': {
-            'buttonLabel': 'N10 asst',
-            'icon': qicons.logos.nukeX9,
-            'execute': NUKE_BAT + ' nuke10beta --nukeassist'},
       },
 
 
@@ -185,7 +171,6 @@ PROGRAMS  = {
     },
     'webpages': ['qWiki','Install','Licenses','Elias Wiki']
 }
-
 ##if os.path.exists(r"C:\qvisten_pipeline\qshot_alpha\qshot_main.pyw"):
 ##	PROGRAMS['qshot']['Qshot 3 beta'][1] = r"C:\qvisten_pipeline\qshot_alpha\qshot_main.pyw"
 

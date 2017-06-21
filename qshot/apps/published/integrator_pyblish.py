@@ -53,7 +53,7 @@ def _process(self, context, instance):
 	# cheap step hack
 	step = Path(workfile).up(2).name
 
-	entity_context = Context(entity, entity.project, step=step)
+	entity_context = Context(entity, entity['project'], step=step)
 
 
 

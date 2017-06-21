@@ -450,8 +450,8 @@ class Entity(_basebase):
 		link_column = parent_type.lower()
 		schema = self._meta['schema'][link_column]
 		assert schema['type'] == 'RelationshipProperty'
-		assert schema['collection'] == 'list'
-		assert not schema.get('many_to_many') == 'list'
+		assert schema['relationship_type'] == 'm2o'#in ('m2o','o2o','m2m')
+		#assert not schema.get('many_to_many') == 'list'
 
 		if not use_cache or not hasattr(self, RELX+link_column):
 			parent_ent = _find_one(parent_type,
