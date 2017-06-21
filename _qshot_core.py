@@ -32,6 +32,7 @@ _PYQT4 = QT_VERSION=='PyQt4'
 _PYQT5 = QT_VERSION=='PyQt5'
 _PYSIDE1 = QT_VERSION=='PySide'
 _PYSIDE2 = QT_VERSION=='PySide2'
+_QT5 = _PYQT5 or _PYSIDE1
 MAYA = 'maya' in _executable
 del(_executable)
 

@@ -215,7 +215,10 @@ class _DragDropMixin(QtCore.QObject):
 					if dataAt._columnConfig.datatype=='bool': # 2.6.5 gridCheckBox
 						# Todo: Having to emit dataChanged constantly while hovering
 						# checkbox columns - otherwise, cell may not refresh when mouse leaves hover area
-						self.model().dataChanged.emit(indexAt, indexAt)
+						if qshot._QT5:
+							self.model().dataChanged.emit(indexAt, indexAt, [Qt.DisplayRole])
+						else:
+							self.model().dataChanged.emit(indexAt, indexAt)
 
 				# deprecated in dev branch
 				#def restoreCursor():
@@ -240,13 +243,19 @@ class _DragDropMixin(QtCore.QObject):
 				else:
 					# Emit dataChanged, so that the filmstrip updates (perhaps we can use repaint?)
 					if dataAt.__class__.__name__=='FilmStripCell':
-						self.model().dataChanged.emit(indexAt, indexAt)
+						if qshot._QT5:
+							self.model().dataChanged.emit(indexAt, indexAt, [Qt.DisplayRole])
+						else:
+							self.model().dataChanged.emit(indexAt, indexAt)
 					self._underCursor['index'] = indexAt
 					self._underCursor['data'] = dataAt
 
 					# Emit dataChanged, so that the filmstrip updates (perhaps we can use repaint?)
 					if SIGNALS:
-						self.model().dataChanged.emit(indexAt, indexAt)
+						if qshot._QT5:
+							self.model().dataChanged.emit(indexAt, indexAt, [Qt.DisplayRole])
+						else:
+							self.model().dataChanged.emit(indexAt, indexAt)
 
 		if self._resizingColumns:
 			self._updateThumbnailSize()
@@ -827,7 +836,7 @@ class _ViewBase(_DragDropMixin):
 		self.isEditing = False
 
 		# 0: Not focused, 1: focused, 2: set after first mousePress
-		self_focused = 0
+		self._focused = 0
 
 		self.groupBy = groupBy
 		self.sortBy = sortBy
