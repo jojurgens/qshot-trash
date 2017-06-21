@@ -144,6 +144,12 @@ class _AssetPathBase(Path):
 
 		return path, kwargs
 
+	def __getitem__(self, key):
+		return self.__dict__[key]
+
+	def __setitem__(self, key, value):
+		self.__dict__[key] = value
+
 	def _apply_dict(self, paths):
 		if isinstance(paths, basestring):
 			paths.__dict__.update(self.__dict__)
