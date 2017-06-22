@@ -340,7 +340,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	"""
 	def scan_scene(self, refresh_thumbnail):
-		import qshot.sm.footage.scan_footage as scan
+		import qshot.sm.footage.scan_plate_footage as scan
 		errors = []
 		for t in self.selected:
 			try:
