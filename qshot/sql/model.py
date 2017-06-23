@@ -66,13 +66,13 @@ class Project(_b.EntityBase, DeclarativeBase):
 	description = sq.Column(sq.Unicode(2000), default=u'')   #uc
 	status      = sq.Column(sq.String(32),    default='')    #make lc
 	pitch       = sq.Column(sq.Boolean,       default=False)
-	due         = sq.Column(sq.Date,          default='')
+	due         = sq.Column(sq.Date,          ) # sqlite default None
 	name        = sq.Column(sq.Unicode(256),  default=u'')   #uc
 	resolution  = sq.Column(sq.String(32),    default='')    #lc
 	fps         = sq.Column(sq.Integer,       default=0)
 	shortname   = sq.Column(sq.String(256),   default='')    #lc
-	start_date  = sq.Column(sq.Date,          default='')
-	due_date    = sq.Column(sq.Date,          default='')
+	start_date  = sq.Column(sq.Date,          ) # sqlite default None
+	due_date    = sq.Column(sq.Date,          ) # sqlite default None
 	year        = sq.Column(sq.Integer,       default='')
 	technique   = sq.Column(sq.String(32),    default='')    #make lc
 	project_type= sq.Column(sq.String(32),    default='')    #make lc
@@ -573,6 +573,8 @@ Scene.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Sequence.id')))
 
 class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Shot')
+	id = sq.Column(sq.Integer, primary_key=True, doc="Primary key", info={'no_events': True})
+
 
 	#projectname = sq.Column(sq.String(64), nullable=True)
 	seqname     = sq.Column(sq.String(64), nullable=True)
@@ -665,6 +667,33 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	dialogue           = sq.Column(sq.Unicode(1000), nullable=True)
 	dialogue_english   = sq.Column(sq.Unicode(1000), nullable=True)
 
+##	parent_id = sq.Column(sq.Integer, sq.ForeignKey(id))
+##	_cache_parent_child = sq.Column(sq.String(1024), default='')
+##	#_parent   = sq.Column(sq.String(256), default='')
+##	parent = sq.orm.relation('Shot', remote_side=[id], backref="children", lazy='select')
+
+##	# many2many link to same table
+##	# http://docs.sqlalchemy.org/en/latest/orm/join_conditions.html#self-referential-many-to-many-relationship
+##	"""
+##	CREATE TABLE x_shot_2_shot (
+##	    parent_id INTEGER NOT NULL,
+##		child_id INTEGER NOT NULL,
+##		PRIMARY KEY (parent_id, child_id),
+##		FOREIGN KEY(parent_id) REFERENCES `Shot` (id),
+##		FOREIGN KEY(child_id) REFERENCES `Shot` (id)
+##	)
+##	"""
+##	_relationship_shot_shot = sq.Table('x_shot_2_shot', DeclarativeBase.metadata,
+##	                                   sq.Column("parent_id", sq.Integer, sq.ForeignKey("Shot.id"), primary_key=True),
+##	                                   sq.Column("child_id",  sq.Integer, sq.ForeignKey("Shot.id"), primary_key=True))
+##
+##	right_nodes = relationship("Node",
+##	                           secondary=node_to_node,
+##	                           primaryjoin=id==node_to_node.c.left_node_id,
+##	                           secondaryjoin=id==node_to_node.c.right_node_id,
+##	                           backref="left_nodes"
+##	)
+
 	_duplicate = {
 	    'exclude': ['_thumbnail','code','created_at','created_by_id','created_by_str',
 	                'cut_duration','cut_in','cut_order','cut_out', 'edit_in','edit_out',
@@ -736,6 +765,91 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 			value = None
 		return value
 
+	@sq.orm.validates('_cache_parent_child')
+	def _validate_cache_parent_child(self, key, value):
+		print '_cache_parent_child', self, "'%s'" % value
+		return value
+
+##	@sq.orm.validates('parent')
+##	def _setting_parent_id(self, key, value):
+##		if value is None:
+##			# When setting value on self to None, self.parent has already been
+##			# set to None, so need to find the parent in another way, in order
+##			# to change the corresponding value on the parent and siblings
+##			parent = self.find(Shot.id==self.parent_id)
+##		else:
+##			parent = self.parent
+##
+##		data = {'parent': {'id': parent.id, 'code': parent.code},
+##		        'children': [{'id': c.id, 'code': c.code}
+##		                     for c in parent.children]}
+##		import json
+##		jsondata = json.dumps(data)
+##
+##		parent._cache_parent_child = jsondata
+##		#parent.code += ' %s' % id(parent)
+##		for c in self.parent.children:
+##			#c.code += ' %s' % id(c)
+##			c._cache_parent_child = jsondata
+##		#print parent
+##		#print '   ', parent.children[0]
+##		#print '   ', parent.children[1]
+##		return value
+
+	@sq.orm.validates('parent')
+	def _validate_parent(self, key, parent):
+		if parent is None:
+			self._cache_parent_child = ''
+##			# When setting value on self to None, self.parent has already been
+##			# set to None, so need to find the parent in another way, in order
+##			# to change the corresponding value on the parent and siblings
+##			parent = self.find(Shot.id==self.parent_id)
+##		#else:
+##		#	parent = self.parent
+##		CHILDREN = parent.children
+##		data = {'parent': {'id': parent.id, 'code': parent.code},
+##		        'children': [{'id': c.id, 'code': c.code}
+##		                     for c in parent.children]}
+##		import json
+##		jsondata = json.dumps(data)
+##
+##		#parent._cache_parent_child = jsondata
+##		#parent.code += ' %s' % id(parent)
+##		##for c in self.parent.children:
+##		##	c._cache_parent_child = jsondata
+##		###print parent
+##		#print '   ', parent.children[0]
+##		#print '   ', parent.children[1]
+		return parent
+
+	@sq.orm.validates('children')
+	def _validate_children(self, key, value):
+##		##if value is None:
+##		##	# When setting value on self to None, self.parent has already been
+##		##	# set to None, so need to find the parent in another way, in order
+##		##	# to change the corresponding value on the parent and siblings
+##		##	parent = self.find(Shot.id==self.parent_id)
+##		##else:
+##		##	parent = self.parent
+##        ##
+		children = self.children[:]
+		children.append(value)
+
+		data = {'parent': {'id': self.id, 'code': self.code},
+		        'children': [{'id': c.id, 'code': c.code}
+		                     for c in children]}
+		import json
+		jsondata = json.dumps(data)
+
+		self._cache_parent_child = jsondata
+		###parent.code += ' %s' % id(parent)
+		for c in children:
+			##c.code += ' %s' % id(c)
+			c._cache_parent_child = jsondata
+		###print parent
+		###print '   ', parent.children[0]
+		###print '   ', parent.children[1]
+		return value
 
 
 ##	@sq.orm.validates('shotgroup_id')
