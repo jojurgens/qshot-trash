@@ -126,6 +126,7 @@ class FileSystemVersion(object):
 
 	def _detect_errors(self):
 		HAKKEBAKKE = self.metadata.get('projectname')=='hakkebakke'
+		SOLAN3 = self.metadata.get('projectname')=='solan3'
 		step = self.metadata.get('step')
 		if self.missing_frames and step not in ('cleanup','denoise'):
 			# todo: missing frames in proxy/fullres
@@ -152,6 +153,8 @@ class FileSystemVersion(object):
 
 		if not HAKKEBAKKE and step=='shoot'\
 		   and 'knerten4/footage/takes' not in self.path_base:
+			# Dont check for version number on knerten
+			# todo 2017 - why is there an exception for Hakkebakke here?
 			version_numbers = extract_version_number(self.path_full, False)
 			if not isinstance(version_numbers, int):
 				if not version_numbers:
@@ -181,7 +184,7 @@ class FileSystemVersion(object):
 
 		if self.args['requires_one_imseq_per_type']:
 			# hack - dont do this with stop motion, because of X1 X2 X3 takes
-			if not HAKKEBAKKE:
+			if not HAKKEBAKKE and not SOLAN3:
 				if len(self._fullres)>1:
 					print '    More than one fullres image sequence', self.path_full
 					self.errors.append('#1:More than one fullres image sequence')

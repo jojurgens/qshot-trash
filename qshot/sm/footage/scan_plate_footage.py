@@ -487,7 +487,7 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 	            shot = shot,
 	            take = TAKE,
 	            commit=False)
-	# print a giddamn lot of stuff:
+	# print a goddamn lot of stuff:
 	## _log_dict(2, args, verbosity)
 
 	db_versions_new, db_versions_updated = scan.save_versions(**args)

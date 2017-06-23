@@ -649,6 +649,10 @@ def save_versions(projectdir,
 			if commit:
 				Version.session.add(db_version)
 		else:
+			# solan 5k version name fi
+			if '5k' in db_version.code and '5k' not in v.path_base:
+				db_version.code = db_version.code.replace('_5k','')
+
 			db_version.__NEW__ = False
 			db_versions_updated.append(db_version)
 
@@ -749,9 +753,9 @@ def save_versions(projectdir,
 
 	if commit:
 		Version.session.commit()
-	SAVED_NEW.extend(db_versions_new)
+	if db_versions_new:
+		SAVED_NEW.extend(db_versions_new)
 
-##	if db_versions_new:
 ##		PRINT('\n'.join(['[SCAN_VERSIONS] Created %s' % v for v in db_versions_new]), flush=True)
 
 	return db_versions_new, db_versions_updated
