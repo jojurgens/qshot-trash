@@ -94,7 +94,7 @@ Yes, yes, I'm sure there's a better way
 
 """
 
-if 0 and 'qshot-dev' in __file__:
+if 0:# and 'qshot-dev' in __file__:
 	from sqlalchemy.engine.default import DefaultDialect
 	_DO_EXECUTE_ORIG = DefaultDialect.do_execute
 	_DO_EXECUTE_MANY_ORIG = DefaultDialect.do_executemany
@@ -121,11 +121,15 @@ if 0 and 'qshot-dev' in __file__:
 
 	# maybe dont need this?
 	def do_executemany(self, cursor, statement, parameters, context=None):
-		statement_str = statement % parameters
+		try:
+			statement_str = statement % parameters
+		except Exception as err:
+			print 'SQL STATEMENT PRINT ERROR'
 
 		if ECHO:
 			try:
-				print '\ndo_executemany', self, statement
+				if ECHO:
+					print '\ndo_executemany', self, statement
 			except:
 				pass
 		result = cursor.execute(statement, parameters)
