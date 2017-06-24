@@ -209,7 +209,6 @@ def extract_args_from_shot(shot):
 
 
 class FinishShoot(object):
-	_SHOW_MESSAGES = True#'qshot-dev' not in __file__
 
 	def __init__(self, shot, callback=None, widget=None, lazy=False):
 		from qshot.qt import QtGui
@@ -217,6 +216,7 @@ class FinishShoot(object):
 		self.status_codes = dict((st[0],st[1]) for st in STATUS_CODES_NAMES)
 		self.callback = callback
 		self.widget = widget
+		self._SHOW_MESSAGES = True#'qshot-dev' not in __file__
 		self.message = ''
 		self.saved = None
 
@@ -231,30 +231,13 @@ class FinishShoot(object):
 		if not lazy:
 			self.main()
 
-	def create_task(self):
-		import qshot.api.task as api_task
-		self.shoot_tasks = [api_task.create(self.shot, 'shoot')]
-
-	def validate_has_takes(self):
-		if not self.takes:
-			from qshot.qt import QtGui
-			QtGui.QMessageBox.critical(self.widget, 'Error',
-			        ('%s has no takes.\n'
-			         'If this is correct, set the Shoot task to Omit.' % self.shot.code),
-			         QtGui.QMessageBox.Ok)
-			return False
-		return True
 
 	def main(self):
+		self._SHOW_MESSAGES = 'qshot-dev' in __file__
 		if self._SHOW_MESSAGES:
-			from qshot.qt import QtGui
-			reply = QtGui.QMessageBox.question(self.widget, 'Finish Shoot',
-			            ('Do you want to finish shooting %s?\n'
-			             'This will set the Shoot task to final on the shot, \n'
-			             'and set all takes (except omitted ones) to Final.') % self.shot.code,
-			            QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-			            QtGui.QMessageBox.Yes)
-			if reply == QtGui.QMessageBox.No:
+			from qshot.qt import QtGui, Qt
+			reply = self.show_question('finish_shoot', shotname=self.shot.code)
+			if not reply:
 				self.saved = False
 				return
 
@@ -272,17 +255,59 @@ class FinishShoot(object):
 				take.status = 'Shoot Done'
 
 		# do qube
-		# ...
-		self._show_note_dialog()
+		if self._SHOW_MESSAGES:
+			self._show_note_dialog()
+			self.widget.setCursor(Qt.BusyCursor)
 
-		if self.widget and self._SHOW_MESSAGES:
-			from qshot.qt import QtGui
-			QtGui.QMessageBox.information(self.widget, 'Done',
-			                              'Finished shoot on '+self.shot.code,
-			                              QtGui.QMessageBox.Ok)
-		elif self.callback:
+		try:
+			import qshot.sm.footage.move_takes as move_takes
+			import qshot.apps.sm_raw_to_exr.denoise as raw2exr
+			move_job = move_takes.submit_move_job(self.shot.projectname, self.shot.code)
+			jobs = [move_job[0]['id']]
+
+			for take in self.shot.takes:
+				take = take.extract()
+				submitjobs = raw2exr.submit(take, dependencies=jobs[0], local_take=False)
+				jobs.extend(submitjobs)
+
+			if self._SHOW_MESSAGES:
+				self.show_message('done', shotname=self.shot.code,
+				                  job_ids=', '.join(map(str, jobs)))
+				self.widget.setCursor(Qt.ArrowCursor)
+		except Exception as err:
+			if self.widget and self._SHOW_MESSAGES:
+				from qshot.qt import QtGui
+				QtGui.QMessageBox.information(self.widget, 'Done',
+					                          ('Finished shoot on %s, but failed to submit'
+					                          ' move/denoise jobs.\n\n%s') % (self.shot.code, repr(err)),
+					                          QtGui.QMessageBox.Ok)
+				self.widget.setCursor(Qt.BusyCursor)
+			raise type(err), err, sys.exc_info()[2]
+
+##		if self._SHOW_MESSAGES and self.widget:
+##			from qshot.qt import QtGui
+##			QtGui.QMessageBox.information(self.widget, 'Done',
+##			                              'Finished shoot on '+self.shot.code,
+##			                              QtGui.QMessageBox.Ok)
+		if self.callback:
 			self.callback('info', 'Finished shoot on '+self.shot)
 		self.saved = True
+
+
+	def create_task(self):
+		import qshot.api.task as api_task
+		self.shoot_tasks = [api_task.create(self.shot, 'shoot')]
+
+
+	def validate_has_takes(self):
+		if not self.takes:
+			from qshot.qt import QtGui
+			QtGui.QMessageBox.critical(self.widget, 'Error',
+			        ('%s has no takes.\n'
+			         'If this is correct, set the Shoot task to Omit.' % self.shot.code),
+			         QtGui.QMessageBox.Ok)
+			return False
+		return True
 
 	@qshot.catch_errors
 	def _show_note_dialog(self):
@@ -290,6 +315,75 @@ class FinishShoot(object):
 		dialog = note_widgets.CreateNoteDialog(self.widget, self.shot,
 	                                           self.shoot_tasks[0])
 		dialog.exec_()
+
+	messages = {
+	    'finish_shoot': {
+	        'title': 'Finish Shoot',
+	        'message': ('Do you want to finish shooting {shotname}? '
+	                    'This will set the Shoot task to final on the shot, '
+	                    'and set all takes (except omitted ones) to Final.\n\n'
+	                    'Please note that the takes will be sent to denoise immediately,'
+	                    'so making any further changes to this shot must be avoided')},
+	    'done': {
+	        'title': 'Done',
+	        'message': 'Finished shoot on {shotname}, and submitted move/denoise jobs {job_ids}'},
+
+		'done_but_qube_failed': {'title': 'Done',
+		                         'message': ('Finished shoot on {shotname}, but failed'
+		                                    ' to submit move/denoise jobs.\n\n{error}')}
+	}
+
+	def show_question(self, what, **kwargs):
+		if not self.widget:
+			raise NotImplemented('show_question can only be used in gui mode')
+		from qshot.qt import QtGui, Qt
+		msg = self.messages[what]
+		if kwargs:
+			msg['title'] = msg['title'].format(**kwargs)
+			msg['message'] = msg['message'].format(**kwargs)
+
+		reply = QtGui.QMessageBox.question(self.widget, msg['title'], msg['message'],
+		                                   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+		                                   QtGui.QMessageBox.Yes)
+		return reply == QtGui.QMessageBox.Yes
+
+
+	def show_message(self, what, title='', message='', level='information',  **kwargs):
+		from qshot.qt import QtGui, Qt
+		box = getattr(QtGui.QMessageBox, level)
+		if message:
+			msg = {'title': title, 'message': message}
+		else:
+			msg = self.messages[what].copy()
+
+		if kwargs:
+			msg['title'] = msg['title'].format(**kwargs)
+			msg['message'] = msg['message'].format(**kwargs)
+
+		box(self.widget, msg['title'], msg['message'],  QtGui.QMessageBox.Ok)
+
+
+	def _validate_conform(self, widget):
+		not_conformed = []
+		for t in self.takes:
+			if t.retired or (not t.layer and not t.takenum):
+				continue
+			if needs_conform(t):
+				not_conformed.append(t.code)
+		if not_conformed and widget:
+			message = ('It looks like %i take%s %s not been conformed. Please fix this.\n\n'
+				       'You can ignore this message if you know for a fact that everything\n'
+				       'has been conformed, and you\'re certain that Qshot is wrong about this.\n\n'
+				       'Do you want to finish the shoot without conforming?') % (len(not_conformed),
+				                                             ['','s'][len(not_conformed)>1],
+				                                             ['has','have'][len(not_conformed)>1])
+			from qshot.qt import QtGui
+			ask = QtGui.QMessageBox.question(self.widget, 'Conform', message,
+				                   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+				                   QtGui.QMessageBox.No)
+			if ask == QtGui.QMessageBox.No:
+				return False
+		return True
 
 	"""
 	def _validate_take_status(self):
@@ -360,33 +454,9 @@ class FinishShoot(object):
 		return True
 
 	"""
-	def _validate_conform(self, widget):
-		not_conformed = []
-		for t in self.takes:
-			if t.retired or (not t.layer and not t.takenum):
-				continue
-			if needs_conform(t):
-				not_conformed.append(t.code)
-		if not_conformed and widget:
-			message = ('It looks like %i take%s %s not been conformed. Please fix this.\n\n'
-				       'You can ignore this message if you know for a fact that everything\n'
-				       'has been conformed, and you\'re certain that Qshot is wrong about this.\n\n'
-				       'Do you want to finish the shoot without conforming?') % (len(not_conformed),
-				                                             ['','s'][len(not_conformed)>1],
-				                                             ['has','have'][len(not_conformed)>1])
-			from qshot.qt import QtGui
-			ask = QtGui.QMessageBox.question(self.widget, 'Conform', message,
-				                   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-				                   QtGui.QMessageBox.No)
-			if ask == QtGui.QMessageBox.No:
-				return False
-		return True
 
 
 class ApproveShoot(FinishShoot):
-	_SHOW_MESSAGES = 'qshot-dev' not in __file__
-
-
 	def main(self):
 		if not self.shoot_tasks:
 			self.create_task()

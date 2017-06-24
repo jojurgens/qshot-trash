@@ -32,7 +32,8 @@ CHUNKS  = 1
 BLACK_FRAME = Path(r"\\smfile01\feature\solan2\black_hole\black_frame-dont_move.cr2")
 
 
-def submit_denoise(take, paths, exposure=1, default_args=None, five_k=False):
+def submit_denoise(take, paths, exposure=1, default_args=None,
+                   five_k=False, dependencies=None):
 	frameranges = _get_frameranges(take, paths)
 	nuke_exe = r"S:\pipeline\programfiles\applications\Nuke9.0v9\Nuke9.0.exe"
 	nukefile = paths['nuke_denoise_template']
@@ -62,44 +63,44 @@ def submit_denoise(take, paths, exposure=1, default_args=None, five_k=False):
 			jobname += ' frames %s' % framerange_str
 
 		args = {
-			    'name':           jobname,
-			    'agenda':         qb.genchunks(chunks, framerange_str),
-			    ##'cpus':           6,
-			    'prototype':        'cmdrange',
-			    'priority':       51,
-			    #'groups':         'nuke',
-			    'hostorder':        '+host.comprank',
-			    'reservations':   rconfig.reservations['nuke'],
-		        #'notes':    'Submitted from %s\nQshot version %s' % (__file__, qshot.__detailed_version__),
-		        'package': {
-			        'executable':     nuke_exe,
-			        'cmdline':        cmd,
-			        'simpleCmdType':  'Nuke (cmdline)',
-		            'useAllCores ':   1,
-			        'script':         nukefile,
-			        'rangeChunkSize': chunks,
-			        'rangeExecution': 'chunks:%i'%chunks,
-			        'range':          framerange_str,
-			        'allNodes_Write': 'WriteEXR,WriteJPEG',
-		            #'regex_outputPaths': r'Writing (.*).(jpg|jpeg|png) took [0-9.\-]+ seconds',
-		            'regex_outputPaths': r'Writing (.*.(jpg|jpeg|png|SwedishIT)) took [0-9.\-]+ seconds',
-		            ##'regex_outputPaths': r'Writing (.*) took [0-9.\-]+ seconds',
-			        },
-		        'env': {
-		            #'NAP_TIME': '600', Make job run long enough for it to be killed by Qube
-		            'NUKE_EXECUTE_ON_STARTUP': 'solan2_denoise',
-		            'NUKE_INPUT':         str(paths['frame'].replace('%s','cr2')).replace('X%i', 'X%i'%exposure),
-		            'NUKE_STARTFRAME':    str(framerange[0]),
-		            'NUKE_ENDFRAME':      str(framerange[-1]),
-		            'NUKE_OUTPUT_EXR':    str(output)+'.exr',
-		            'NUKE_OUTPUT_JPEG':   str(output)+'.jpeg',
-		            'NUKE_ROTATE':        ['0','1'][take['rotate']==180],
-		            'NUKE_PATH':         'S:/pipeline/qscripts/qscripts_current/qscripts/apps/nuke',
-		            'NUKE_ENABLE_NODES':  ['', 'TURN'][0], # not implemented, but should work in hakke template
-		            ##'NUKE_DISABLE_NODES': ['','Reformat1'][five_k],
-		            'FOUNDRY_LICENSE':    '\\\\qlicense\\license\\foundry_client.lic',
-		            'qshot_version':      qshot.__detailed_version__,
-		            },
+		    'name':           jobname,
+		    'agenda':         qb.genchunks(chunks, framerange_str),
+		    ##'cpus':           6,
+		    'prototype':        'cmdrange',
+		    'priority':       51,
+		    #'groups':         'nuke',
+		    'hostorder':        '+host.comprank',
+		    'reservations':   rconfig.reservations['nuke'],
+		    #'notes':    'Submitted from %s\nQshot version %s' % (__file__, qshot.__detailed_version__),
+		    'package': {
+		        'executable':     nuke_exe,
+		        'cmdline':        cmd,
+		        'simpleCmdType':  'Nuke (cmdline)',
+		        'useAllCores ':   1,
+		        'script':         nukefile,
+		        'rangeChunkSize': chunks,
+		        'rangeExecution': 'chunks:%i'%chunks,
+		        'range':          framerange_str,
+		        'allNodes_Write': 'WriteEXR,WriteJPEG',
+		        #'regex_outputPaths': r'Writing (.*).(jpg|jpeg|png) took [0-9.\-]+ seconds',
+		        'regex_outputPaths': r'Writing (.*.(jpg|jpeg|png|SwedishIT)) took [0-9.\-]+ seconds',
+		        ##'regex_outputPaths': r'Writing (.*) took [0-9.\-]+ seconds',
+		        },
+		    'env': {
+		        #'NAP_TIME': '600', Make job run long enough for it to be killed by Qube
+		        'NUKE_EXECUTE_ON_STARTUP': 'solan2_denoise',
+		        'NUKE_INPUT':         str(paths['frame'].replace('%s','cr2')).replace('X%i', 'X%i'%exposure),
+		        'NUKE_STARTFRAME':    str(framerange[0]),
+		        'NUKE_ENDFRAME':      str(framerange[-1]),
+		        'NUKE_OUTPUT_EXR':    str(output)+'.exr',
+		        'NUKE_OUTPUT_JPEG':   str(output)+'.jpeg',
+		        'NUKE_ROTATE':        ['0','1'][take['rotate']==180],
+		        'NUKE_PATH':         'S:/pipeline/qscripts/qscripts_current/qscripts/apps/nuke',
+		        'NUKE_ENABLE_NODES':  ['', 'TURN'][0], # not implemented, but should work in hakke template
+		        ##'NUKE_DISABLE_NODES': ['','Reformat1'][five_k],
+		        'FOUNDRY_LICENSE':    '\\\\qlicense\\license\\foundry_client.lic',
+		        'qshot_version':      qshot.__detailed_version__,
+		        },
 		}
 		if 'rotate90' in take['comment']:
 			args['env'].update({'NUKE_ROTATE': '1',
@@ -110,6 +111,9 @@ def submit_denoise(take, paths, exposure=1, default_args=None, five_k=False):
 		                 'FRAMERANGE: {NUKE_STARTFRAME}-{NUKE_ENDFRAME}').format(**args['env'])
 		args['notes'] += '\n\nSubmitted from %s\nQshot version %s' % (__file__, qshot.__detailed_version__)
 		_add_to_args('denoise_nuke', args, default_args)
+
+		if dependencies:
+			args['dependency'] =  'link-complete-job-%s' % dependencies
 
 		job = qb.submit(args)[0]
 		jobs.append(job)
@@ -192,6 +196,8 @@ def submit_knerten_denoise(version):
                 'qshot_version':      qshot.__detailed_version__,
                 },
     }
+	if dependencies:
+		args['dependency'] =  'link-complete-job-%s' % dependencies
 
 	args['notes'] = ('{NUKE_INPUT}\n\n'
                      'OUTPUT:\n{NUKE_OUTPUT_EXR}\n\n'
@@ -329,7 +335,11 @@ def _get_frameranges(take, paths):
 
 
 
-def submit(take, nuke=True, rvio=True, qshot=True, exposures=None, five_k=False):
+def submit(take,
+           nuke = True, rvio = True, qshot = True,
+           exposures = None, five_k = False,
+           dependencies = None,
+           local_take = True):
 	if not exposures:
 		if take['exposures']:
 			exposures = [x+1 for x in range(take['exposures'])]
@@ -357,35 +367,38 @@ def submit(take, nuke=True, rvio=True, qshot=True, exposures=None, five_k=False)
 	        'prod_custom4':   'Shot:%s' % take.get('Shot>id', '')}}
 
 	jobs = []
-##	nuke = False
-##	rvio=False
-##	qshot=False
-
 	for exposure in exposures:
 		args = take.copy()
 		args['exposure_num'] = exposure
+		if not local_take:
+			# Take.moved may currently be False - meaning it resides on the local
+			# shoot machine. But the denoise jobs are preceeded by a move job, so
+			# by the time the job runs, it has already been moved to the server.
+			args['moved'] = True
 		paths = take_paths.get_paths(**args)
 		movie_path = paths['editorial_dir'] / 'shots/comp/%s_comp.mov' % paths['shotname']
 
-		try:
-			audio = take['shots'][0]['audio']
-			if ':' not in audio:
-				audio = '%s/%s' % (take['project']['path_root'], take['shots'][0]['audio'])
-			audio = audio.replace('[Vo|VoMu]', 'VoMu')
-
-			audio_offset = take['shots'][0]['audio_offset'] or 0
-			audio_offset = audio_offset / -24
-		except:
-			audio, audio_offset = '', 0
-
-		if not Path(audio).exists():
-			audio, audio_offset = '', 0
-
-		exr_frame = paths['plate_dir'] / paths['plate_name'].replace('%s','jpeg')
+		# Add audio. This doesnt work when using default gui command,
+		# but guess we dont need it anyway
+		##try:
+		##	audio = take['shots'][0]['audio']
+		##	if ':' not in audio:
+		##		audio = '%s/%s' % (take['project']['path_root'], take['shots'][0]['audio'])
+		##	audio = audio.replace('[Vo|VoMu]', 'VoMu')
+        ##
+		##	audio_offset = take['shots'][0]['audio_offset'] or 0
+		##	audio_offset = audio_offset / -24
+		##except:
+		##	audio, audio_offset = '', 0
+        ##
+		##if not Path(audio).exists():
+		##	audio, audio_offset = '', 0
+		audio, audio_offset = '', 0
 
 		if nuke:
 			# SUBMIT NUKE JOB
-			jobs_nuke = submit_denoise(take, paths, exposure, default_render_args, five_k=five_k)
+			jobs_nuke = submit_denoise(take, paths, exposure, default_render_args,
+			                           five_k=five_k, dependencies=dependencies)
 			if jobs_nuke in (False, []):
 				continue
 			jobs.extend([j['id'] for j in jobs_nuke])
@@ -394,10 +407,10 @@ def submit(take, nuke=True, rvio=True, qshot=True, exposures=None, five_k=False)
 		else:
 			nuke_job_id = None
 
-
-		if exposure == 1: # todo: what if x2 s main?
+		if exposure == 1:
 			if rvio and 'anim1' in take['code'] and not five_k:
 				# SUBMIT RVIO JOB
+				exr_frame = paths['plate_dir'] / paths['plate_name'].replace('%s','jpeg')
 				job_rvio  = submit_movie(take['code'], exr_frame, movie_path,
 			                             audio, audio_offset,
 				                         dependencies = nuke_job_id,
@@ -406,7 +419,6 @@ def submit(take, nuke=True, rvio=True, qshot=True, exposures=None, five_k=False)
 				jobs.append(rvio_job_id)
 			else:
 				rvio_job_id = None
-
 
 			if qshot:
 				# SUBMIT QSHOT JOB
@@ -417,17 +429,9 @@ def submit(take, nuke=True, rvio=True, qshot=True, exposures=None, five_k=False)
 				                         parent_jobs = ('nuke:%s/rvio:%s'
 				                                        % (nuke_job_id,rvio_job_id)))
 				jobs.append(job_qshot['id'])
-##		else:
-##			if rvio and exposure == 1 and 'anim1' in take['code']:
-##				# SUBMIT RVIO JOB (no Nuke job)
-##				job_rvio  = submit_movie(take['code'], exr_frame, movie_path,
-##					                     audio, audio_offset)
-##				jobs.append(job_rvio['id'])
-##			if not q200 and qshot:
-##				job_qshot = submit_qshot('hakkebakke', take['code'],
-##				                         exposure=exposure)
-##				jobs.append(job_qshot['id'])
 	return jobs
+
+
 
 ##if __name__=='__main__':
 ##	"""
