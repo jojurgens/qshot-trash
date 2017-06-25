@@ -32,7 +32,7 @@ tm = _time_load('color', tm)
 import qshot.configg.gui as config2
 tm = _time_load('qshot.configg.gui', tm)
 
-#SPLASH.showMess_onDataLoadedage('Loaded _loggers', True)
+#SPLASHSCREEN.showMess_onDataLoadedage('Loaded _loggers', True)
 
 import qshot.qgrid.controller
 tm = _time_load('qgrid.controller', tm)
@@ -82,8 +82,7 @@ if __name__=='__main__':
 	from qshot.qt import QtCore, QtGui, Qt, __version__
 	_tm_import_qt = round(ttm()-_tm_import_qt, 3)
 
-	QtGui.SHOW_SPLASHSCREEN = True
-	from qshot.gui.splashscreen import SPLASH
+	from qshot.core._qt import SPLASHSCREEN
 
 	# ------------------------------------------------------------------------------
 	tm = ttm()
@@ -188,7 +187,7 @@ if __name__=='__main__':
 	tm = _time_load('MAIN PAGES', tm)
 
 	tm = _time_load('MAIN IMPORTS', TOTAL_TIME)
-	SPLASH.showMessage('Loaded Scripts', True)
+	SPLASHSCREEN.showMessage('Loaded Scripts', True)
 	TTTTT = _loggers.TIMING['startup']
 
 	for text, tm in _loggers.TIMING['startup']:

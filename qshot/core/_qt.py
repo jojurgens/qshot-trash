@@ -27,7 +27,7 @@ del(_executable)
 
 
 
-def _init_qt():
+def _init_qt(get_qt_modules=False):
 	"""
 	Quick and dirty way of importing the correct version of Qt. This is
 	currently only used by show_spalshscreen(), so that we can show it as
@@ -60,8 +60,18 @@ def _init_qt():
 	Qt = QtCore.Qt
 
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
-	return QtCore, QtGui, Qt, qapp
+	if get_qt_modules:
+		return QtCore, QtGui, Qt, qapp
+	return qapp
 
+
+class _SplashScreenDummy:
+	VISIBLE = False
+	def showMessage(self, *x, **xx): pass
+	def show(self, *x, **xx): pass
+	def hide(self, *x, **xx): pass
+
+SPLASHSCREEN = _SplashScreenDummy()
 
 def show_splashscreen(filename='qshot_3.0.jpg'):
 	with open(ROOTDIR+'/version.txt', 'r') as f:
@@ -70,7 +80,8 @@ def show_splashscreen(filename='qshot_3.0.jpg'):
 		detailed_version  = _text[1]
 
 	VERSION_COLOR = (44,44,44)
-	QtCore, QtGui, Qt, qapp = _init_qt()
+	QtCore, QtGui, Qt, qapp = _init_qt(get_qt_modules)
+
 	X = {'versionColor': (66,66,66),
 	     'drawLogo': False,
 	     'titleOffsetX': 20,
@@ -81,7 +92,7 @@ def show_splashscreen(filename='qshot_3.0.jpg'):
 	    }
 
 	class Splash(QtGui.QSplashScreen):
-		VISIBLE = True
+		VISIBLE = None
 		def __init__(self, parent, filename=filename):
 			assert parent is not None
 			super(Splash, self).__init__(parent)
@@ -149,6 +160,15 @@ def show_splashscreen(filename='qshot_3.0.jpg'):
 			painter.end()
 
 
+		def showEvent(self, event):
+			super(Splash, self).showEvent(event)
+			self.__class__.VISIBLE = True
+
+		def hideEvent(self, event):
+			super(Splash, self).hideEvent(event)
+			self.__class__.VISIBLE = False
+
+
 	splashdir = ROOTDIR + '/splashscreens/'
 	if os.path.exists(splashdir+filename):
 		splash_pix = QtGui.QPixmap(splashdir+filename)
@@ -172,10 +192,13 @@ def show_splashscreen(filename='qshot_3.0.jpg'):
 		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 		qapp.processEvents()
 		qapp.SPLASH_SCREEN_FUCK = True
+
+	global SPLASHSCREEN
+	SPLASHSCREEN = SPLASH
 	return SPLASH
 
 def _show_splashscreen(filename):
-	QtCore, QtGui, Qt, qapp = _init_qt()
+	QtCore, QtGui, Qt, qapp = _init_qt(True)
 	SPLASH = None
 	if '\\' in filename	or '/' in filename:
 		splash_pix_path = filename
@@ -189,6 +212,10 @@ def _show_splashscreen(filename):
 
 	QtGui.QApplication.processEvents()
 	return qapp, SPLASH
+
+def _showSplashScreenMessage(msg, really_show=False):
+	if SPLASHSCREEN:
+		SPLASHSCREEN.showMessage(msg, really_show)
 
 
 _BACKGROUND_IMPORTS = False

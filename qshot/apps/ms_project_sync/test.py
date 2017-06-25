@@ -8,14 +8,11 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 import qshot.core
+
 import qshot
 if __name__=='__main__':
-	def _show_splashscreen():
-		x,y,z, qapp = qshot.core._init_qt()
-		del(x,y,z)
-		_splashscreen  = qshot.core._show_splashscreen('schedule.jpg')
-		return qapp, _splashscreen
-	qapp, _splashscreen = _show_splashscreen()
+	import qshot.core._qt as _qt
+	qapp, _splashscreen = _qt._show_splashscreen('schedule.jpg')
 
 import sync as ms_sync
 import app as ms_app

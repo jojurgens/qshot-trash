@@ -1,7 +1,6 @@
 __all__ = ('QT_VERSION','MAYA','SCHEME','AppRegistry','Application','restart_app',
            'connect_to_app','Gui','ApiConnector','Commands','context_from_path',
-           'entity_from_path','Cache','show_splashscreen','background_import','ErrorLogger',
-           '_init_qt')
+           'entity_from_path','Cache','ErrorLogger')
 
 
 import os, sys, time
@@ -9,8 +8,16 @@ import UserDict
 import inspect
 import UserDict
 import warnings
+from _qt import QT_VERSION, MAYA
 
 """
+C:\qvisten_pipeline\qshot-dev\qshot\entities\note\note_application.py
+C:\qvisten_pipeline\qshot-dev\qshot\apps\ms_project_sync\app.py
+C:\qvisten_pipeline\qshot-dev\qshot\apps\taskstatus\app.py
+C:\qvisten_pipeline\qshot-dev\qshot\entities\computer\page\computer_page.py
+C:\qvisten_pipeline\qshot-dev\qshot\sql\_maintenance\maintenance.py
+C:\qvisten_pipeline\qshot-dev\qshot\apps\footage\scan_footage.py
+
 C:\qvisten_pipeline\programfiles\rv\src\python\sgtk\bundle_cache\manual\tk-multi-importcut\v1.0.33\python\tk_multi_importcut\edl_cut.py
 C:\qvisten_pipeline\programfiles\rv\src\python\sgtk\bundle_cache\manual\tk-core\v1.0.33\python\tank\context.py
 """
@@ -1311,17 +1318,6 @@ class ErrorLogger(object):
 		"""
 		self.rollbar.report_message(message, level, request, extra_data, payload_data)
 
-
-if __name__=='__main__':
-	from qshot.qt import QtGui,Qt,QtCore
-	app = QtGui.QApplication([])
-	#widget = QtGui.QWidget()
-	#widget.show()
-	print 123
-	thread = background_import()
-	thread2 = background_import()
-	print 234
-	app.exec_()
 
 ##if __name__=='__main__':
 ##	context = Context(['Project', u'elias', 1001],

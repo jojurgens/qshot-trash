@@ -23,7 +23,7 @@ BETA  = 'qshot-dev' in __file__   # Enable unstable features
 ALPHA = 'qshot-dev' in __file__   # Enable bleeding edge features
 
 STANDALONE = True
-NO_SPLASHSCREEN = False
+NO_SPLASHSCREEN = True
 EXECUTABLE = 'python26-32'
 
 if '2.7' in sys.version:

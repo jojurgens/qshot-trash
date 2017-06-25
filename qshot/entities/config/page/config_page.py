@@ -19,8 +19,8 @@ if __name__=='__main__':
 			super(Splash, self).showMessage(message, QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft, QtCore.Qt.blue)
 	_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot_beta\splashscreens\plunkert_config.jpeg")
 
-	SPLASH = Splash(_splash_pix)#, QtCore.Qt.WindowStaysOnTopHint)
-	SPLASH.show()
+	_SPLASHSCREEN = Splash(_splash_pix)#, QtCore.Qt.WindowStaysOnTopHint)
+	_SPLASHSCREEN.show()
 
 import qshot.application
 import qshot.config as CONFIG
@@ -136,7 +136,7 @@ class ConfigWindow(QtGui.QMainWindow):
 	def show(self):
 		self.restoreSettings()
 		super(ConfigWindow, self).show()
-		#SPLASH.hide()
+		#_SPLASHSCREEN.hide()
 
 	def closeEvent(self, event):
 		qsettings = self.config_global.save()
@@ -175,8 +175,8 @@ class ConfigEditorApp(qshot.application.QshotApp):
 
 
 if __name__=='__main__':
-	import qshot.core as core
-	splashcreen  = core._show_splashscreen('qconfig.jpg')
+	import qshot.core._qt as _qt
+	qapp, splashcreen  = _qt._show_splashscreen('qconfig.jpg')
 	import qshot
 	qshot.NO_SPLASHSCREEN = True
 	app = ConfigEditorApp()

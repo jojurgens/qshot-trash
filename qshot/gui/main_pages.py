@@ -20,16 +20,16 @@ import qshot.hooks
 from qshot.qt import QtCore, QtGui
 import qshot.qt.qthelpers as qth
 from qshot.qt.QtCore import Qt
-from qshot.gui.splashscreen import SPLASH
+from qshot.core._qt import SPLASHSCREEN
 
-SPLASH.showMessage('Loading qshot.qgrid')
+SPLASHSCREEN.showMessage('Loading qshot.qgrid')
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 import qshot.config as CONFIG
 import qshot.configg.gui as config_gui
 STUPID_WEBKIT_SHITHACK = False
 
-SPLASH.showMessage('qshot.gui.pages.entity_page')
+SPLASHSCREEN.showMessage('qshot.gui.pages.entity_page')
 tm = time.time()
 import qshot.gui.pages.entity_page
 tm = loggers._time_load('entity_page', tm)
@@ -254,9 +254,9 @@ class PageManager(QtGui.QWidget):
 		    'config_global': self.config_global}
 		args.update(kwargs)
 
-		SPLASH.showMessage('Build %s page' % entity_type, True)
+		SPLASHSCREEN.showMessage('Build %s page' % entity_type, True)
 		page = module.Page(self.gui.centralwidget, **args)
-		SPLASH.showMessage('Built %s page' % entity_type, True)
+		SPLASHSCREEN.showMessage('Built %s page' % entity_type, True)
 		self.__debug('add_entity_page done')
 		return page
 

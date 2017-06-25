@@ -12,13 +12,12 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 import qshot
-qshot.NO_SPLASHSCREEN = True
 qshot.QGRID_ENTITY = False
 
 if __name__=='__main__':
 	# Show the splashscreen as early as possible, before importing all of Qshot
-	from qshot.core._qt import _show_splashscreen
-	qapp, _splashscreen = _show_splashscreen('qshot_loader.jpg')
+	import qshot.core._qt as _qt
+	qapp, _splashscreen = _qt._show_splashscreen('qshot_loader.jpg')
 
 import qshot.core
 from qshot.apps.published import __version__
@@ -243,8 +242,8 @@ def _launch_parented_single_instance(parent):
 			sys.path.append(r'C:\qvisten_pipeline\python\py27-x64')
 			sys.path.append(r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2016')
 
-		import qshot.core
-		splashscreen  = qshot.core._show_splashscreen('qshot_loader.jpg')
+		import qshot.core._qt
+		splashscreen  = qshot.core._qt._show_splashscreen('qshot_loader.jpg')
 
 		import qshot.apps.published.application as pub_app
 		print 'QLOAD imports',round(time.time()-tm, 3)

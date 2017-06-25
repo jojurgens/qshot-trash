@@ -14,6 +14,7 @@ def start():
 def gui(parent=None, app=None):
 	import sys, warnings
 	import qshot.core
+	import qshot.core._qt as _qt
 	import qshot
 	qshot.NO_SPLASHSCREEN = True
 
@@ -30,7 +31,7 @@ def gui(parent=None, app=None):
 	if parent and getattr(parent, '_QLOAD'):
 		return parent._QLOAD
 
-	splashscreen  = qshot.core._show_splashscreen('qshot_loader.jpg')
+	qapp, splashscreen  = _qt._show_splashscreen('qshot_loader.jpg')
 	if not app:
 		app = start()
 	splashscreen.hide()
@@ -62,8 +63,8 @@ if __name__=='__main__':
 	launch()
 
 
-
-# Do actual imports last, so that the timing prints in start() and gui() are more precise
+# Eh?
+## Do actual imports last, so that the timing prints in start() and gui() are more precise
 import actions
 import application
 PublishApp = application.PublishApp

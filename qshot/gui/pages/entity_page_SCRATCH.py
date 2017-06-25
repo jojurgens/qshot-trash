@@ -17,8 +17,6 @@ import warnings
 from qshot.qt import QtCore, QtGui#, QtWebKit
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 
-from qshot.gui.splashscreen import SPLASH
-
 import qshot
 
 import qshot.config_tasks

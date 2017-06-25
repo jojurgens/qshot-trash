@@ -17,18 +17,13 @@ _tm = time.time()
 import qshot.core
 print 'Import qshot.core', round(time.time()-_tm, 3); _tm = time.time()
 import qshot
-qshot.NO_SPLASHSCREEN = True
 print 'Import qshot', round(time.time()-_tm, 3); _tm = time.time()
 
 import config as appconfig
-def _show_splashscreen():
-	x,y,z, qapp = qshot.core._init_qt()
-	del(x,y,z)
-	_splashscreen  = qshot.core._show_splashscreen(appconfig._splashscreen)
-	return qapp, _splashscreen
 
 if __name__=='__main__':
-	qapp, _splashscreen = _show_splashscreen()
+	import qshot.core._qt
+	qapp, _splashscreen = qshot.core._qt._show_splashscreen(appconfig._splashscreen)
 
 _tm = time.time()
 import qshot.loggers as loggers

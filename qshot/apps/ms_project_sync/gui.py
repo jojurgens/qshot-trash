@@ -576,3 +576,28 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items_last(self):
 		pass
+
+
+def launch(show_splashscreen=True):
+	# ------------------------------------------------------------------------------
+	if __name__=='__main__':
+		import os, sys, imp; x = os.path.dirname(__file__)
+		while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+		imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+		del(x,imp)
+	# ------------------------------------------------------------------------------
+
+	import qshot.core._qt as _qt
+	import qshot
+	qshot.NO_SPLASHSCREEN = True
+	import config as appconfig
+
+	if show_splashscreen:
+		qapp, _splashscreen  = _qt._show_splashscreen('schedule.jpg')
+	else:
+		_splashscreen = None
+		qapp = qshot.core._qt._init_qt()
+
+	import app
+	gui = app.show_gui(_splashscreen)
+	return app

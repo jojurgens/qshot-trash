@@ -38,8 +38,6 @@ qshot.QGRID_ENTITY = False
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt, __version__
 
-QtGui.SHOW_SPLASHSCREEN = True
-from qshot.gui.splashscreen import SPLASH
 import qshot.startup
 import qshot.application
 
@@ -47,8 +45,8 @@ _tm = time.time()
 import qshot
 import qshot.startup
 
-from qshot.gui.splashscreen import SPLASH
-SPLASH.showMessage('Loading Scripts', True)
+from qshot.core._qt import SPLASHSCREEN
+SPLASHSCREEN.showMessage('Loading Scripts', True)
 
 import qshot.config as CONFIG
 import qshot.configg.gui as config_gui
@@ -147,7 +145,7 @@ class QshotWindow(qtwindow.MainWindow):
 		if qshot.QT_VERSION != 'PyQt5':
 			check_db = misc.test_database_connection(self)
 			if not check_db:
-				SPLASH.hide()
+				SPLASHSCREEN.hide()
 				self.DATABASE_ERROR = True
 				return
 
@@ -170,12 +168,12 @@ class QshotWindow(qtwindow.MainWindow):
 
 		self.setWindowTitle(self._windowTitle)
 		self.setWindowIcon(qicons.film.clapper_red.QIcon)
-		SPLASH.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
+		SPLASHSCREEN.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
 
 
 	def build(self):
 		self._log.debug(str)
-		SPLASH.showMessage('Building GUI', True)
+		SPLASHSCREEN.showMessage('Building GUI', True)
 		self._log.debug('Execute ui file')
 
 		# execute the Qt Designer UI file
@@ -269,7 +267,7 @@ class QshotWindow(qtwindow.MainWindow):
 		print msg,'\n', ('-'*80)
 		if hasattr(self, 'BUILDING_WINDOW'):
 			del(self.BUILDING_WINDOW)
-		SPLASH.hide()
+		SPLASHSCREEN.hide()
 
 		## Repaint the window in order to show it before load starts -
 		## QtGui.QApplication may cause crashing

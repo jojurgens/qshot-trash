@@ -43,7 +43,7 @@ def qshot_main():
 		print 'Import Qshot Loader', round(time.time()-tm, 3)
 
 		tm = time.time()
-		_MAIN = qshot.gui.main.QshotGuiApp(errorlogger=None)
+		_MAIN = qshot.gui.main.QshotGuiApp(errorlogger='rollbar')
 		_MAIN.show()
 
 		print 'Load Qshot', round(time.time()-tm, 3)
@@ -56,7 +56,7 @@ def qshot_main():
 	return _MAIN
 
 if __name__=='__main__':
-	import _qshot_core as core
-	QtCore, QtGui, Qt, qapp = core._init_qt()
-	qshot_main()
-	sys.exit(qapp.exec_())
+	#import qshot.core._qt as _qt
+	#QtCore, QtGui, Qt, qapp = _qt._init_qt()
+	app = qshot_main()
+	sys.exit(app.gui.qapplication.exec_())
