@@ -460,21 +460,22 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			self._logEntriesHACK.append(data)
 
 
-if __name__=='__main__':
-	tm = time.time()
-	import application
-	qapp, _splashscreen = application._show_splashscreen()
-	app = application.PublishApp()
-	app.show()
+##if __name__=='__main__':
+##	tm = time.time()
+##	import application
+##	from qshot.core._qt import _show_splashscreen
+##	_splashscreen = application._show_splashscreen()
+##	app = application.PublishApp()
+##	app.show()
 
 ##	window = app.window
 ##	window.sidebar.projectButton.setProject('elias')
 ##	bar.assetList.load(self.APP.project.get('code'))
-
-	if _splashscreen:
-		_splashscreen.hide()
-		_splashscreen.deleteLater()
-	app.show()
-	print 'Showed Publish window in %s seconds' % round(time.time()-tm, 3)
-	print 'Total load time: %s seconds' % round(time.time()-TIME_TOTAL, 3)
-	qapp.exec_()
+##
+##	if _splashscreen:
+##		_splashscreen.hide()
+##		_splashscreen.deleteLater()
+##	app.show()
+##	print 'Showed Publish window in %s seconds' % round(time.time()-tm, 3)
+##	print 'Total load time: %s seconds' % round(time.time()-TIME_TOTAL, 3)
+##	qapp.exec_()

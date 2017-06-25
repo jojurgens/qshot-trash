@@ -15,15 +15,16 @@ else:
 """
 
 import os, sys, time
-import _qshot_core as core
+#import qshot.core as qsc
+import qshot.core._qt as _qt
 
 _MAIN = None
 
 def qshot_main():
-	QtCore, QtGui, Qt, qapp = core._init_qt()
+	QtCore, QtGui, Qt, qapp = _qt._init_qt()
 	global _MAIN
 	if not _MAIN:
-		splashcreen  = core.show_splashscreen('qshot_3.0.jpg')
+		splashcreen  = _qt.show_splashscreen('qshot_3.0.jpg')
 		TM = time.time()
 		import qshot
 		qshot.QGRID_ENTITY = False

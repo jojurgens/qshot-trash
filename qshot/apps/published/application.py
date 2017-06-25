@@ -14,19 +14,14 @@ if __name__=='__main__':
 import qshot
 qshot.NO_SPLASHSCREEN = True
 qshot.QGRID_ENTITY = False
-import qshot.core
-from qshot.apps.published import __version__
-
-def _show_splashscreen():
-	from qshot.core.application import _show_splashscreen
-	x,y,z, qapp = qshot.core._init_qt()
-	del(x,y,z)
-	_splashscreen  = _show_splashscreen('qshot_loader.jpg')
-	return qapp, _splashscreen
 
 if __name__=='__main__':
-	qapp, _splashscreen = _show_splashscreen()
+	# Show the splashscreen as early as possible, before importing all of Qshot
+	from qshot.core._qt import _show_splashscreen
+	qapp, _splashscreen = _show_splashscreen('qshot_loader.jpg')
 
+import qshot.core
+from qshot.apps.published import __version__
 import published_window
 import context
 import actions
@@ -231,6 +226,7 @@ def screenGrab(APP, entities):
 	actions.screenGrab(APP, entities)
 
 def _launch_parented_single_instance(parent):
+	"""Used to show QLoad inside Maya (I think)"""
 	import time, sys, weakref
 	print 'import qshot; qshot.qload()'
 	import qshot
