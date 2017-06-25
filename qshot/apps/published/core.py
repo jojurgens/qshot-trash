@@ -16,7 +16,6 @@ def gui(parent=None, app=None):
 	import qshot.core
 	import qshot.core._qt as _qt
 	import qshot
-	qshot.NO_SPLASHSCREEN = True
 
 	if parent or qshot.core.MAYA:
 		if r'C:\qvisten_pipeline\python\py27-x64' not in sys.path:

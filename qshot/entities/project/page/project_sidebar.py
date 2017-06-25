@@ -161,7 +161,6 @@ statuses = ('Pitch', 'Active', 'On Hold', 'Done', 'Cleanup',
 
 
 if __name__ == '__main__':
-	qshot.NO_SPLASHSCREEN = True
 	from qshot.qt.window import MainWindow
 	import qshot.gui.main_config
 

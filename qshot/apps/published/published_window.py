@@ -49,7 +49,6 @@ if __name__=='__main__':
 
 TIME_TOTAL = time.time()
 import qshot
-qshot.NO_SPLASHSCREEN = True
 from qshot.qt import QtGui, QtCore, QtWebKit, Qt, set_windows_app_id
 
 import qshot.icons2 as qicons

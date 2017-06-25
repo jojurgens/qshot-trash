@@ -12,7 +12,6 @@ if __name__=='__main__':
 from qshot.qt import QtGui,QtCore,Qt
 if __name__=='__main__':
 	import qshot
-	qshot.NO_SPLASHSCREEN = True
 	qapp = QtGui.QApplication([])
 	class Splash(QtGui.QSplashScreen):
 		def showMessage(self, message):
@@ -178,7 +177,6 @@ if __name__=='__main__':
 	import qshot.core._qt as _qt
 	qapp, splashcreen  = _qt._show_splashscreen('qconfig.jpg')
 	import qshot
-	qshot.NO_SPLASHSCREEN = True
 	app = ConfigEditorApp()
 	app.show()
 	splashcreen.hide()

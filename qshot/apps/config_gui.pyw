@@ -19,8 +19,6 @@ def launch():
 	global _APP
 	if not _APP:
 		import qshot
-		qshot.NO_SPLASHSCREEN = True
-
 		import qshot.entities.config.page.config_page as config_page
 		print 'Import Qshot Config', round(time.time()-TM, 3)
 		tm = time.time()

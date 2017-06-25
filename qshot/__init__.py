@@ -76,7 +76,7 @@ import qshot.startup as _startup
 from qshot.startup import (LoggedInUser, get_environment,
                            USERNAME, HOSTNAME, EXECUTABLE, STANDALONE,
                            _SESSION, ROOT, ROOT_PACKAGE, ROOT_EXTERNAL,
-                           NO_SPLASHSCREEN, DEV, BETA, ALPHA, LOCATION,
+                           DEV, BETA, ALPHA, LOCATION,
                            setup_ipython)
 _startup.startup()
 del(_startup)

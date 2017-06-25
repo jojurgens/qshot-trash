@@ -21,17 +21,13 @@ import qshot.core._qt as _qt
 _MAIN = None
 
 def qshot_main():
-	QtCore, QtGui, Qt, qapp = _qt._init_qt()
+	QtCore, QtGui, Qt, qapp = _qt._init_qt(True)
 	global _MAIN
 	if not _MAIN:
 		splashcreen  = _qt.show_splashscreen('qshot_3.0.jpg')
 		TM = time.time()
 		import qshot
 		qshot.QGRID_ENTITY = False
-
-		# hack to make splashscreen messages update
-		import qshot.gui.splashscreen
-		qshot.gui.splashscreen.SPLASH = splashcreen
 
 		print 'Import Qshot', round(time.time()-TM, 3)
 		tm = time.time()
@@ -40,7 +36,7 @@ def qshot_main():
 
 		tm = time.time()
 		import qshot.gui.main
-		print 'Import Qshot Loader', round(time.time()-tm, 3)
+		print 'Import qshot.gui.main', round(time.time()-tm, 3)
 
 		tm = time.time()
 		_MAIN = qshot.gui.main.QshotGuiApp(errorlogger='rollbar')
@@ -56,7 +52,7 @@ def qshot_main():
 	return _MAIN
 
 if __name__=='__main__':
-	#import qshot.core._qt as _qt
-	#QtCore, QtGui, Qt, qapp = _qt._init_qt()
+	import qshot.core._qt as _qt
+	qapp = _qt._init_qt()
 	app = qshot_main()
-	sys.exit(app.gui.qapplication.exec_())
+	app.exec_()

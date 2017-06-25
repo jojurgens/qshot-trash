@@ -80,7 +80,7 @@ def show_splashscreen(filename='qshot_3.0.jpg'):
 		detailed_version  = _text[1]
 
 	VERSION_COLOR = (44,44,44)
-	QtCore, QtGui, Qt, qapp = _init_qt(get_qt_modules)
+	QtCore, QtGui, Qt, qapp = _init_qt(get_qt_modules=True)
 
 	X = {'versionColor': (66,66,66),
 	     'drawLogo': False,

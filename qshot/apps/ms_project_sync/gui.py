@@ -589,7 +589,6 @@ def launch(show_splashscreen=True):
 
 	import qshot.core._qt as _qt
 	import qshot
-	qshot.NO_SPLASHSCREEN = True
 	import config as appconfig
 
 	if show_splashscreen:

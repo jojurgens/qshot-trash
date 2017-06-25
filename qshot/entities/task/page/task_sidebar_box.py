@@ -3,7 +3,6 @@
 import datetime as dt
 
 import qshot
-qshot.NO_SPLASHSCREEN = True
 from qshot.qt import QtGui, QtCore, Qt, blockAppSignals
 import qshot.icons2 as qicons
 import qshot.config as CONFIG

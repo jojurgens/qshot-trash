@@ -235,7 +235,6 @@ def _launch_parented_single_instance(parent):
 
 	if not hasattr(parent, '_qload2_app'):
 		tm = tm_total = time.time()
-		qshot.NO_SPLASHSCREEN = True
 
 		if r'C:\qvisten_pipeline\python\py27-x64' not in sys.path:
 			print r"WARNING: Adding r'C:\qvisten_pipeline\python\py27-x64' to sys.path"

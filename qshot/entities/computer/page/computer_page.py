@@ -19,7 +19,6 @@ import qshot.lib.spyder.icon_manager as ima
 
 if __name__=='__main__':
 	import  qshot
-	qshot.NO_SPLASHSCREEN = True
 	qapp = QtGui.QApplication([])
 	class Splash(QtGui.QSplashScreen):
 		def showMessage(self, message):

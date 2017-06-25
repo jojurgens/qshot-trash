@@ -5,7 +5,6 @@ import socket as _socket
 __all__ = ['USERNAME',
            'HOSTNAME',
            'EXECUTABLE',
-           'NO_SPLASHSCREEN',
            'LoggedInUser',
            'get_environment',
            'ROOT',
@@ -23,7 +22,6 @@ BETA  = 'qshot-dev' in __file__   # Enable unstable features
 ALPHA = 'qshot-dev' in __file__   # Enable bleeding edge features
 
 STANDALONE = True
-NO_SPLASHSCREEN = True
 EXECUTABLE = 'python26-32'
 
 if '2.7' in sys.version:
@@ -36,7 +34,6 @@ for k in ('maya','hiero','nuke','rv'):
 	if k in sys.executable.lower():
 		EXECUTABLE = k
 		STANDALONE = False
-		NO_SPLASHSCREEN = False
 
 ROOT = os.path.dirname(__file__)
 ROOT_PACKAGE = os.path.dirname(ROOT)

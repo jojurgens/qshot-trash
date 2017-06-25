@@ -1048,7 +1048,9 @@ class QshotGuiApp(qshot.application.QshotApp):
 		self.window = QshotWindow(parent, self, **self.gui_args)
 
 
-def main():
+def launch():
+	import qshot.core._qt as _qt
+	qapp = _qt._init_qt()
 	app = QshotGuiApp()
 	app.exec_()
 
@@ -1069,7 +1071,7 @@ if __name__=='__main__':
 			cov = coverage.coverage()
 			cov.start()
 
-	main()
+	launch()
 
 	if 'coverage' in sys.argv:
 		print 'Writing coverage report'
