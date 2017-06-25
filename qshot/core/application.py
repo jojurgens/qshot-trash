@@ -66,8 +66,7 @@ class Engine(object):
 
 		# If running from a pyw file, disable stdout, as this can sometimes cause
 		# 'Bad File Descriptor' errors
-		if 'pythonw' in sys.executable:
-			self._swallow_stdout()
+		if 'pythonw' in sys.executable: zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
 
 
 	@property
@@ -105,21 +104,6 @@ class Engine(object):
 		self.errorlogger = ErrorLogger(**kwargs)
 		if attach:
 			self.errorlogger.attach_rollbar(swallow_stdout=swallow_stdout)
-
-
-	def _swallow_stdout(self):
-		"""
-		Disable stdout (printing). This is the default when running with pythonw,
-		as printing can sometimes cause 'Bad File Descriptor' errors."""
-		class SwallowStdOut:
-			def write(self, string):
-				string #breakpoint
-			def close(self):
-				pass
-			def flush(self):
-				pass
-		self._original_sys_stdout = sys.stdout
-		sys.stdout = SwallowStdOut()
 
 
 
@@ -1261,33 +1245,15 @@ class ErrorLogger(object):
 			cls._rollbar = False
 
 	def attach_rollbar(self, swallow_stdout=False):
-##		import qshot
 		if self._rollbar is False:
 			raise RuntimeError("Rollbar wasn't inited correctly")
 		if self.__class__._original_sys_stdout:
 			raise RuntimeError('Rollbar already attached')
 
-##		def excepthook(exctype, value, traceback):
-##			print '-'*100
-##			print 'FAIL'
-##			print exctype, value, traceback
-##			print '-'*100
-##			print self.report_rollbar_exception((exctype, value, traceback))
-##			print '-'*100
-
-		class SwallowStdOut:
-			def write(self, string):
-				pass
-			def close(self):
-				pass
-			def flush(self):
-				pass
-
 		if swallow_stdout:
-			self.__class__._original_sys_stdout = sys.stdout
-			sys.stdout = SwallowStdOut()
+			import qshot.lib.debug as debug
+			debug.swallow_stdout()
 
-		self.__class__._original_sys_stderr = sys.stderr
 		sys.excepthook = lambda *x: self.report_rollbar_exception(x, print_=True)
 
 
