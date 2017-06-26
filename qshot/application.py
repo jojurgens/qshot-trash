@@ -26,11 +26,7 @@ class QshotApp(_qshot_core.Application):
 		self.id = self.__id__
 		self.gui_args = gui_args
 		super(QshotApp, self).__init__(app, widget, projectname, errorlogger=errorlogger)
-
-		self.THINGS.update({'BatchGuiApp':[],
-		                    'tagCombo': {},
-		                    'tagListWidget': {}})
-		self.APPS = {'BatchGuiApp':[]}
+		#self.APPS = {'BatchGuiApp':[]}
 
 		# WingIDE helpers
 		import qshot.gui.main
@@ -129,6 +125,14 @@ class QshotApp(_qshot_core.Application):
 
 
 class Gui(_qshot_core.Gui):
+	def __init__(self, *args, **kwargs):
+		super(Gui, self).__init__(*args, **kwargs)
+
+		self._things.update({'BatchGuiApp':[],
+		                     'tagCombo': {},
+		                     'tagListWidget': {},
+		                     'import_take': None})
+
 	@property
 	def notes(self): # note branch
 		if not hasattr(self, '_notes'):
@@ -149,6 +153,7 @@ class Gui(_qshot_core.Gui):
 		app = scan_footage.BatchGuiApp(self.app, self.window, project,
 		                               what = operation,
 		                               shots = entities)
+		self.register_thing('BatchGuiApp', app)
 		app.show()
 
 	def scan_versions(self, args):
@@ -159,8 +164,9 @@ class Gui(_qshot_core.Gui):
 
 	def import_take(self, args):
 		from qshot.sm.footage.import_take_gui import ImportTakeDialog
-		gui = self.THINGS['import_take'] = ImportTakeDialog(self.window,
-		                                                    args['target_take'])
+		gui = ImportTakeDialog(self.window,
+		                       args['target_take'])
+		self.register_thing('import_take', gui)
 		gui.resize(1000,700)
 		gui.show()
 
@@ -168,8 +174,7 @@ class Gui(_qshot_core.Gui):
 		#self.APPS.setdefault(name, [])
 		# use weakref here?
 		# some kind of handling when closing?
-		self.THINGS['BatchGuiApp'].append(app.window)
-		self.APPS['BatchGuiApp'].append(app)
+		self.register_thing('BatchGuiApp', app.window)
 		return app
 
 	def show_loader(self, parent, showSplashScreen=True, exec_=True):

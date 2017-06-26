@@ -64,8 +64,7 @@ class _Base(object):
 			self.setFixedSize(*fixedSize)
 
 		if APP:
-##			print 'ADD APP WIDGET', self, self.objectName()
-			APP.THINGS[objectName] = self
+			APP.gui._whatever_widgets[objectName] = self
 
 		if DRAW_OBJECTNAME:
 			self.setMouseTracking(True)

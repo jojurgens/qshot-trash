@@ -168,12 +168,12 @@ class Application(object):
 		if not self.__id__:
 			raise Exception('Application.__id__ not set')
 
-		# notebranch
-		self._preserve_attrs = ['_parent_app', '_parent_widget', 'THINGS',
-		                        'PAGES', 'SUBPAGES', 'APP_WIDGETS', 'window',
-		                        '_styled_widgets', 'window', 'project',
-		                        '_connected_widgets']
-		# /notebranch
+		### notebranch
+		##self._preserve_attrs = ['_parent_app', '_parent_widget', 'THINGS',
+		##                        'PAGES', 'SUBPAGES', 'APP_WIDGETS', 'window',
+		##                        '_styled_widgets', 'window', 'project',
+		##                        '_connected_widgets']
+		### /notebranch
 
 		if app:
 			self._parent_app = app
@@ -193,18 +193,15 @@ class Application(object):
 		else:
 			self._parent_widget = parent_widget
 
-		self.THINGS = {'popupThing':None}
-		self.PAGES = {}
-		self.SUBPAGES = {}
-		self.APP_WIDGETS = {}
-		self.project = None
 		self.window = None
-		self._styled_widgets = {}
-		self._connected_widgets = []
+		self.project = None
 		self._dbconfig = None
 		self._commands = {}
 
-		setattr(self, 'gui', self._gui_class(self))
+		if self._gui_class:
+			self.gui = self._gui_class(self)
+			isinstance(self.gui, Gui)
+
 		self.api = ApiConnector(self)
 		# Let's see what happens if we delay this
 		self.api = ApiConnector(self)
@@ -608,11 +605,48 @@ class Application(object):
 class Gui(object):
 	def __init__(self, app):
 		self.app = app
-		self.THINGS = app.THINGS
+
+		self._things = {'popupThing':None,
+		                'screenGrabDialog': None,
+		                'qpublish': []}
+		self._whatever_widgets = {}
+		#self._apps = {}
+		self._pages = {}
+		self._subpages = {}
+		##self.PAGES = {}
+		#self.SUBPAGES = {}
+		##self.APP_WIDGETS = {}
+		##self.project = None
+		self._styled_widgets = {}
+		self._connected_widgets = []
+
 
 	@property
 	def window(self):
 		return self.app.window
+
+	def register_thing(self, what, widget, weakref=False):
+		if isinstance(self._things['what'], list):
+			self._things['what'].append(widget)
+		else:
+			self._things['what'] = widget
+
+	#def register_app(self, what, app, widget):
+	#	if what in self._apps:
+	#		raise Exception('already have that app')
+	#	self.apps[what] = app
+
+	def register_widget(self, page_type, project_id, name, widget):
+		self.THINGS.setdefault(name, {})
+		self.THINGS[name].setdefault((page_type, project_id), [])
+		self.THINGS[name][(page_type, project_id)].append(widget)
+
+
+	def qapplication(self):
+		from qshot.qt import QtGui, QtCore, Qt
+		return QtGui.QApplication.instance() or QtGui.QApplication([])
+
+	def __dialogs(self): pass
 
 	def show_question(self, question, title='Question', default_yes=True):
 		from qshot.qt.QtGui import QMessageBox
@@ -726,11 +760,11 @@ class Gui(object):
 
 
 	def hidePopupThing(self):
-		if self.THINGS['popupThing']:
+		if self._things['popupThing']:
 			from qshot.qt import isdeleted
-			if not isdeleted(self.THINGS['popupThing']):
-				self.THINGS['popupThing'].hide()
-				self.THINGS['popupThing'].deleteLater()
+			if not isdeleted(self._things['popupThing']):
+				self._things['popupThing'].hide()
+				self._things['popupThing'].deleteLater()
 
 
 	def showPopupThing(self, message, timeout=4000, parent=None,
@@ -771,7 +805,7 @@ class Gui(object):
 				popup.updatePosition(point=point)
 			else:
 				popup.updatePosition(underMouse=True)
-			self.THINGS['popupThing'] = popup
+			self._things['popupThing'] = popup
 
 		else:
 			# Fix later: this will only work with Qshot mainWindow
@@ -781,7 +815,7 @@ class Gui(object):
 			left_pos = (parent.width()/2) - (popup.width()/2)
 			popup.updatePosition(QtCore.QPoint(left_pos, 10))
 
-		self.THINGS['popupThing'] = popup
+		self._things['popupThing'] = popup
 
 		if undoable and undo_callback:
 			popup.linkActivated.connect(lambda *x: self.showPopupThing(''))

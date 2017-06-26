@@ -47,7 +47,6 @@ class PublishApp(qshot.core.Application):
 		if not self.project:
 			from qshot.config import default_projects
 			self.project = default_projects['default']
-		self.THINGS.update({'screenGrabDialog': []})
 
 	def build_gui(self):
 		self._log.debug('')
@@ -113,8 +112,7 @@ class PublishApp(qshot.core.Application):
 		widget = qp.QPublish()
 		widget.update_publish_plugin_list()
 		widget.show()
-		self.THINGS.setdefault('qpublish', [])
-		self.THINGS['qpublish'].append(weakref.proxy(widget))
+		self.gui._things['qpublish'].append(weakref.proxy(widget))
 		return widget
 
 

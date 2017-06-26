@@ -518,14 +518,14 @@ def application_refreshTagWidgets(APP, colname, rowdata, values): # 2.6.5 tags
 		                                                       'values': values})
 		tags = cache.get(etype, pid)
 
-		combos = APP.THINGS['tagCombo'][(etype, pid)]
-		for combo in APP.THINGS['tagCombo'][(etype, pid)]:
+		combos = APP.gui._things['tagCombo'][(etype, pid)]
+		for combo in APP.gui._things['tagCombo'][(etype, pid)]:
 			try:
 				combo.setComboData(tags)
 			except:
 				print 'TAG ERROR: combo.setComboData()'
 	elif etype=='Asset':
-		listWidgets = APP.THINGS['tagListWidget'][(etype, pid)]
+		listWidgets = APP.gui._things['tagListWidget'][(etype, pid)]
 		import qshot.api.requests as api_requests
 		tags = api_requests._asset_sidebar__get_stuff('tags', rowdata['projectname'])
 		listWidgets[0].load(tags)

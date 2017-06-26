@@ -1766,9 +1766,9 @@ class Wrapper(object):
 		if p.APP:
 			key = '%s/%s' % (p.projectname, p.page_type)
 			if p.GUI.isSubTab():
-				p.APP.SUBPAGES[key] = p, self
+				p.APP.gui._subpages[key] = p, self
 			else:
-				p.APP.PAGES[key] = p, self
+				p.APP.gui._pages[key] = p, self
 
 
 """
