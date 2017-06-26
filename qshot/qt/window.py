@@ -505,7 +505,7 @@ def internalShell(parent, commands=None):
 		def refreshGlobals(*x):
 			glob['app'] = glob['qs'].APP
 			glob['gui'] = glob['qs'].APP
-			glob['page'] = glob['qs'].currentPage()
+			glob['page'] = glob['qs'].page()
 			glob['data'] = glob['page'].ENTITY_LIST2 if hasattr(glob['page'], 'ENTITY_LIST2') else None
 			glob['grid'] = glob['page'].GRID if hasattr(glob['page'], 'GRID') else None
 			if glob['grid']:

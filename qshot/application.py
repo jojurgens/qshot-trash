@@ -346,8 +346,8 @@ viewManager() viewManager
 
 	def open_dir(self, entities):
 		#self.__log.debug(u"EntityPage.cmd_open_dir(paths='%s')" % paths)
-		page = self.window.currentPage()
-		entity_type = self.get_entity_type(entities)
+		page = self.window.page()
+		entity_type = self.app.get_entity_type(entities)
 
 		if entity_type in ('Shot', 'Version','Cut'):
 			if entity_type == 'Shot' \

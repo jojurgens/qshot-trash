@@ -428,20 +428,20 @@ class CutListWindow(QtGui.QMainWindow):
 	def _setupHotkeys(self):
 		# we just use functions instead of lambdas a few places so we can set breakpoint
 		def seqPromp(*x):
-			page = self.currentPage()
+			page = self.page()
 			page.set_focus_searchfield()
 
 		def open_dir(*x):
-			page = self.currentPage()
+			page = self.page()
 			page.cmd_open_dir()
 
 		def hotkey_pressed(key):
 			# pass on to current page
-			if hasattr(self.currentPage(), '_on_hotkey_pressed'):
-				self.currentPage()._on_hotkey_pressed(key)
+			if hasattr(self.page(), '_on_hotkey_pressed'):
+				self.page()._on_hotkey_pressed(key)
 
 		def clear_grid_selection():
-			self.currentPage().GRID.CONTROLLER.clearSelection(True)
+			self.page().GRID.CONTROLLER.clearSelection(True)
 
 
 		self._hotkeyActions = [
@@ -466,7 +466,7 @@ class CutListWindow(QtGui.QMainWindow):
 
 		def set_thumbnail_size(sz):
 			self.__log.debug('set_thumbnail_size %i'%sz)
-			self.currentPage()._set_thumbnail_size(sz)
+			self.page()._set_thumbnail_size(sz)
 
 	def cmd_play(self, slectedOnly):
 		self._page.cmd_play(slectedOnly)

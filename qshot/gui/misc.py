@@ -347,7 +347,7 @@ def show_junior(window):
 		window.JUNIOR_HACK = False
 		#pageLayout.mainContentLayout.setContentsMargins(10,0,0,0)
 
-	page = window.currentPage()
+	page = window.page()
 	try:
 		det = page.detailsTab()
 		det2 = page.tab_details
@@ -554,8 +554,8 @@ class _DebugMenuActions(object):
 	            'WINDOW': window,
 	            'WINDOW_DICT': window.__dict__,
 	            'APP': window.APP,
-	            'PAGE': window.currentPage(),
-	            'PAGE_DICT': window.currentPage().__dict__,
+	            'PAGE': window.page(),
+	            'PAGE_DICT': window.page().__dict__,
 	            'QSHOT': qshot,
 	            'CONFIG': CONFIG}
 		self.objBrowser = ObjectBrowser(data,
@@ -1141,7 +1141,7 @@ def runPageTest(window):
 	#page = window.setPage('Asset')
 	def testAsset():
 		QTest.mouseClick(window.gui.pageLink_Asset, Qt.LeftButton)
-		page = window.currentPage()
+		page = window.page()
 		page.sidebar.boxes['assetType2'].listWidget.selectByValue(1, 'Char', emitSignals=True)
 		setPage('Asset')
 		QTest.mouseClick(page.toolBar.createButton, Qt.LeftButton)
@@ -1161,8 +1161,8 @@ def runPageTest(window):
 	setPage('Movie')
 
 def runClickTest(window, clicks=100, doubleClick=False):
-	window.currentPage()
-	view = window.currentPage().GRID.view2()
+	window.page()
+	view = window.page().GRID.view2()
 	w = view.width()
 	h = view.height()
 	thumbCol = view.columns().get('thumbnail').num

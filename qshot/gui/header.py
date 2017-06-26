@@ -271,7 +271,7 @@ QMenu::indicator {
 				self.noteCountLabel.show()
 
 	def copyPasteUrlCommand(self, what):
-		self._parent.currentPage()._command_delegator(what, {})
+		self._parent.page()._command_delegator(what, {})
 
 	def _showTakesLink(self, state):
 		self.pageLink_Take.setVisible(state)
