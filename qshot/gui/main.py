@@ -156,7 +156,7 @@ class QshotWindow(qtwindow.MainWindow):
 		# SET UP SIGNALS AND STUFF
 		self._setupSignals()
 		self._setup_page_signals()
-		self._setup_database_error_callbacks()
+		#self._setup_database_error_callbacks()
 		self._setupHotkeys()
 
 		# select what to show initially
@@ -826,13 +826,6 @@ class QshotWindow(qtwindow.MainWindow):
 
 		else:
 			self.APP.execute_command(what, args)
-
-
-	def _setup_database_error_callbacks(self):
-		def exception_callback_hack(what, err):
-			misc.show_database_error(self, self.APP, what, err)
-		import qshot.sql.base as b
-		b.EXCEPTION_CALLBACK = exception_callback_hack
 
 	def _debug_info(self):
 		return self.page()._debug_info()
