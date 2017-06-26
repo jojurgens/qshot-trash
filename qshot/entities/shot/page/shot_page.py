@@ -213,7 +213,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 				self.show_error('No sequence selected')
 				return
 			if len(slected_seq) > 1:
-				self.APP.show_error('More than one sequence loaded')
+				self.showAppMessage('error','','More than one sequence loaded')
 				return
 			gui = cr.show_dialog(self.widget, self.page_type,
 				                 project = self.projectname,

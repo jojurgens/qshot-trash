@@ -358,7 +358,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		qsettings = QtCore.QSettings(*self._app_id_refactor)
 		qsettings.clear()
 		self._RESTORED_DEFAULTS = True
-		self.APP.show_info('Restored defaults. Restart for changes to take effect')
+		self.APP.gui.show_info('Restored defaults. Restart for changes to take effect')
 
 
 	def __misc_gui(self): pass

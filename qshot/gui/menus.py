@@ -1,6 +1,7 @@
 # -*- coding: utf-8-*-
 
 import os, sys, time
+from functools import partial
 from qshot.qt import QtCore as Qc
 from qshot.qt import QtGui as Qu
 from qshot.qt import Qt
@@ -113,12 +114,9 @@ class ViewContextMenu(QtGui.QMenu):
 		conf = self.first.kolumnConfig
 
 		# test passing appCommand signals to app
-		##for level in ('info', 'warn', 'error'):
-		##	self.makeAction('Show %s Message' % level.capitalize(),
-		##	                partial(self.appCommand.emit, 'showAppMessage',
-		##	                        {'level': level, 'title': level,
-		##	                         'caller': (self, 'add_items_first'),
-		##	                         'message': level}))
+		for level in ('info', 'warn', 'error'):
+			self.makeAction('Show %s Message' % level.capitalize(),
+			                partial(self.showAppMessage, level, '',level))
 
 		if 'ListView' in str(self.parent()):
 			if self.first.sourcedata['entity_type'] in ('Asset', 'User', 'Shot', 'Take'):
@@ -303,6 +301,10 @@ class ViewContextMenu(QtGui.QMenu):
 	def parent_is_subtab(self):
 		page = self.parent_page()
 		return page.config_page['is_subtab']
+
+	def showAppMessage(self, level, title, message):
+		self.appCommand.emit('showAppMessage', {'level': level,
+		                                        'message': level})
 
 	def load_url(self, url):
 		self.__debug('')
@@ -1245,7 +1247,7 @@ class FolderMenu(QtGui.QMenu):
 			else:
 				os.startfile(unicode(pth))
 		else:
-			daddy.show_error.emit('Oh darn', 'File/folder not found')
+			daddy.showAppMessage('error', 'Oh darn', 'File/folder not found')
 
 
 ##		def open_version_folder(*x):

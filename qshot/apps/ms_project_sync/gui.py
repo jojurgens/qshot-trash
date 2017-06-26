@@ -364,7 +364,7 @@ class ChangeList(QtGui.QMainWindow):
 				syncable_column_names = appconfig.map_column_names('sync_to_project', syncable_columns)
 				message = ('No syncable columns selected.\nFor syncing from {0}, these are: {1}'\
 						   .format(direction, ', '.join(syncable_column_names)))
-				self.APP.show_warning(message, title='Nothing to do here')
+				self.APP.gui.show_warning(message, title='Nothing to do here')
 				return
 
 		if appconfig.SHOW_QUESTIONS:

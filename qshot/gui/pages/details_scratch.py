@@ -288,7 +288,7 @@ def save(self, widget, colname, value):
 			raise Exception('id widget doesnt match current_entity')
 
 		if not self.current_entity:
-			self.APP.show_error('No shot loaded')
+			self.APP.gui.show_warning('No shot loaded')
 
 		self.GRID._onDataChanged(column = colname,
 		                         rowdata = {'entity_type': 'Shot',

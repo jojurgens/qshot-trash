@@ -890,8 +890,8 @@ class EntityPage(object):
 		if not self.ENTITY_LIST2:
 			if quiet:
 				return []
-			err = qshot.UserError('No %ss loaded' % self.page_type.lower())
-			self.show_error(err)
+			self.appCommand('showAppMessage', {'level': 'warn',
+			                                   'message': 'No %ss loaded' % self.page_type.lower()})
 			return []
 
 		rows = self.GRID.view2().getSelected() # something selected signal
@@ -1061,15 +1061,11 @@ class EntityPage(object):
 			menu.signal__reload_data.connect(
 				lambda: self.reloadGridFromPage(clear=True))
 
-		if hasattr(menu, 'signal_show_message'):
-			menu.signal_show_message.connect(
-				lambda *x: self.widget.signal_show_message.emit(*x))
+		menu.appCommand.connect(
+				lambda *x: self.appCommand(*x))
 
 		if hasattr(menu, 'show_panel'):
 			menu.show_panel.connect(lambda x: self.widget.show_panel.emit(x)) # decr
-
-		if hasattr(menu, 'show_error'):
-			menu.show_error.connect(lambda t, m: self.show_error(m, t))
 
 		if hasattr(menu, 'signal_thumbnail_command'):
 			menu.signal_thumbnail_command.connect(self.cmd_thumbnail_command)
@@ -1313,25 +1309,6 @@ class EntityPage(object):
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
-	def __load_subPanels(): pass
-
-	def __show_stuff():pass
-
-
-	def show_error(self, err, title='Error'):
-		self.__log.debug('')
-
-		if isinstance(err, Exception):
-			title = err.__class__.__name__
-			message = str(err)
-		else:
-			message = err
-
-		QtGui.QMessageBox.critical(self.widget, title,  message,
-				                   QtGui.QMessageBox.Ok)
-
-
-
 	def __commands():pass
 
 	def somethingHappened(self, what, args):
@@ -1514,6 +1491,10 @@ class EntityPage(object):
 		args['page'] = self
 		self.APP.app_command(what, args)
 
+	def showAppMessage(self, level, title, message):
+		self.APP.app_command('showAppMessage',
+		                     {'level':level, 'title':title, 'message':message})
+
 
 	def copyLink(self, slectedOnly=False):
 		if slectedOnly:
@@ -1551,10 +1532,10 @@ class EntityPage(object):
 			rows = self.views().currentView.getSelected()
 
 		if not rows:
-			self.APP.show_warning('Nothing selected.')
+			self.showAppMessage('warn', '', 'Nothing selected.')
 			return
 
-		if len(rows) > 10 and not self.APP.show_question(
+		if len(rows) > 10 and not self.APP.gui.show_question(
 			'Are you sure you want to open %i folders?' % len(rows),
 			'Lots of folders'):
 			return
