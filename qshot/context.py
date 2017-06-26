@@ -342,20 +342,20 @@ def resolve_entity(first, second):
 
 	elif isinstance(first, basestring) and isinstance(second, (int,long)):
 		entity = _api_find_one(first, id=second)
-		project = entity.project
+		project = entity['project']
 
 	elif isinstance(first, basestring) and isinstance(second, basestring):
 		raise NotImplementedError('first and second args cant be string')
 		#import qshot.api
 		#entity = qshot.api.find_one(first, code=second)
-		#project = entity.project
+		#project = entity['project']
 
 	elif isinstance(first, list):
 		if len(first)==2:
 			if isinstance(first[0], basestring)\
 		       and isinstance(first[1], int):
 				entity = _api_find_one(first[0], id=first[1])
-				project = entity.project
+				project = entity['project']
 			#else:
 			#	raise ArgumentError('Cannot resolve entity')
 		elif len(first)==3:
@@ -363,7 +363,7 @@ def resolve_entity(first, second):
 				raise ArgumentError('Cannot resolve entity')
 			if all([isinstance(x, basestring) for x in first]):
 				entity = _api_find_one(first[0], projectname=first[1], code=first[2])
-				project = entity.project
+				project = entity['project']
 			#else:
 			#	raise ArgumentError('Cannot resolve entity')
 		else:
@@ -404,7 +404,7 @@ def context_from_path(path, caller='', errors='strict'):
 	if not entity:
 		print '3ie3jdo context_from_path - entity is None'
 		return None
-	context = Context(entity, project=entity.project,
+	context = Context(entity, project=entity['project'],
 	                  task=tasks[0], version=None, step=step,
 	                  path=path)
 	return context

@@ -19,7 +19,9 @@ from qshot import Path
 from qshot.qt import QtCore, QtGui
 
 if __name__=='__main__':
-	qapp = QtGui.QApplication([])
+	import qshot.core._qt as _qt
+	qapp = _qt._init_qt()
+	splashscreen = _qt.show_splashscreen('notes.jpg')
 
 import qshot.entities.note.__init__ as _note
 import qshot.entities.note.note_sidepanel as note_sidepanel
@@ -330,9 +332,11 @@ def __send_reply_mail(note, reply_text, reply_id, widget=None):
 		raise Exception('reply mail')
 
 
-
-
 class NoteGuiApp(NoteApplication):
+	# Subclass of NoteApplication that is used when running in gui mode.
+	# This is *not* the same as `qshot.core.application.Gui` - which is a
+	# collection of gui related methods owned by the app
+
 	_log = register_logger(_LOGNAME+'NoteGuiApp')
 	_log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
 
@@ -380,7 +384,6 @@ class NoteGuiApp(NoteApplication):
 
 		# Call the main set_context method
 		super(NoteGuiApp, self).set_context(entity)
-
 
 		# Set the current note on context. This doesn't serve any purpose
 		# when not running in gui
@@ -627,6 +630,9 @@ class NoteGuiApp(NoteApplication):
 	def __attachments(self): pass
 
 
+
+
+#NoteApplication._gui_class = NoteGuiApp
 class Attachments(object):
 	_log = register_logger(_LOGNAME+'.Attachments')
 	_log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
@@ -802,6 +808,10 @@ class _NoteDemoWindow(QtGui.QWidget):
 		super(_NoteDemoWindow, self).__init__(parent)
 		self.APP = NoteGuiApp(parent_widget=self, config_page=config_page)
 		self.config_page = config_page
+
+
+
+
 		self.noteWidget = self.APP.build(self)
 
 		lay = QtGui.QHBoxLayout(self)

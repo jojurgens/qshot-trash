@@ -114,29 +114,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.signal_command.emit('jump_to', {'what': 'Shot', 'sequences': seqs})
 
 
-##	def open_version_folders(self, versions): # 58ej31 - this function exists in two places
-##		# todo: move to cmd_open_dir?
-##		if len(versions)>10:
-##			self.signal_show_message.emit('warn', 'Too many folders selected',
-##		                                  'Can\'t open more than 10 folders at a time')
-##			return
-##
-##		missing = []
-##		for version in versions:
-##			pth = Path(version['path_root'],
-##		               version['path_base']).parent
-##			if pth.exists():
-##				pth.startfile()
-##			else:
-##				missing.append(pth)
-##			if missing:
-##				missing = sorted(set(missing))
-##				s = ['','s'][len(missing)>1]
-##				self.signal_show_message.emit('warn', 'Not found',
-##				                              'Could not find folder%s:\n%s' \
-##				                             % (s, '\n'.join(missing)))
-
-
 	def search_for_takes_hacky(self):
 		self.parent().setCursor(Qt.BusyCursor)
 		QtCore.QTimer.singleShot(10000, lambda: self.parent().setCursor(Qt.ArrowCursor))

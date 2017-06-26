@@ -287,7 +287,7 @@ class SideBar(stateful.StatefulScrollArea):
 			if hasattr(itemAt, '_code'):
 				box_order.append(self.gui.accordion_widget.itemAt(i)._code)
 			else:
-				print 'ERROR accordion save'
+				warnings.warn('accordion save error')
 
 		save =  {'collapse': collapse_state,
 		         'box_order': box_order,

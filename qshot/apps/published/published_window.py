@@ -364,13 +364,14 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def __misc_gui(self): pass
 
 	def closeEvent(self, event):
-		"""Hide window if running inside Maya, Nuke or similar. If running
-		standalone, call App.shutdown() to remove refrences to Qt objects, them
-		save prefrences and exit"""
+		"""
+		Hide window if running inside Maya, Nuke or similar. If running
+		standalone, call App.shutdown() to remove references to Qt objects, then
+		save preferences and exit
+		"""
 		self._log.debug('')
 		if 'maya' in sys.executable:
 			self.hide()
-			print 'DONT DIE ON ME, ARGENTINA'
 			event.ignore()
 		else:
 			self.APP.shutdown()

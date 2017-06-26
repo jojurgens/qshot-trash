@@ -224,7 +224,8 @@ class QshotWindow(qtwindow.MainWindow):
 		    lambda *x: self._command_delegator(*x))
 
 		# todo: get rid of signal_set_window_title
-		self.pages.signal_set_window_title.connect(lambda *x: self.statusbar_contents.set_info)
+		self.pages.signal_set_window_title.connect(
+		    lambda *x: self.statusbar_contents.set_info)
 
 		self.gui.previousButton.clicked.connect(lambda *x: self.pageLoader.go(-1))
 		self.gui.nextButton.clicked.connect(lambda *x: self.pageLoader.go(1))
@@ -831,8 +832,6 @@ class QshotWindow(qtwindow.MainWindow):
 		return self.page()._debug_info()
 
 
-
-
 class PageLoader(object):
 	_log  = _loggers.register_logger(_LOGNAME+'.PageLoader')
 	def __init__(self, window):
@@ -1041,11 +1040,15 @@ class QshotGuiApp(qshot.application.QshotApp):
 		self.window = QshotWindow(parent, self, **self.gui_args)
 
 
-def launch():
+def launch(show_splashscreen=True, exit_on_close=True):
 	import qshot.core._qt as _qt
 	qapp = _qt._init_qt()
-	app = QshotGuiApp()
-	app.exec_()
+	if show_splashscreen:
+		splashscreen = _qt.show_splashscreen('qshot_3.0.jpg')
+	else:
+		splashscreen = None
+	app = QshotGuiApp(exit_on_close=exit_on_close)
+	app.exec_(splashscreen=splashscreen)
 
 
 ROLLBAR = False

@@ -364,7 +364,7 @@ class CreateCommand(Command):
 		self.__log.info('%s - %s' % (filepath, context))
 		filepath = Path(filepath)
 		if filepath.exists():
-			self.APP.show_messagebox('info', 'File already exists: %s' % filepath)
+			self.APP.gui.show_info('File already exists: %s' % filepath)
 			return False
 		self.result = self._integrator.execute('integrator_create_file', filepath, context)
 		self.shit_created.emit(filepath, context)
@@ -413,7 +413,7 @@ class _SnapShot_Register_base(Command):
 
 		if 1:
 			# TODO: should only show thumbnail dialog if registering curently open file
-			if not self.APP.THINGS['screenGrabDialog']:
+			if not self.APP.gui._things['screenGrabDialog']:
 				import snapshot_widget
 				dlg = snapshot_widget.SaveSnapShotDialog(self.parent(),
 					                                     restrict_16_9=True,
@@ -424,9 +424,9 @@ class _SnapShot_Register_base(Command):
 				dlg._gui.screenGrabButton.endGrab.connect(lambda: self._on_end_grab(dlg))
 				#dlg._gui.screenGrabButton.after_grab = self._on_end_grab
 				dlg.ok.connect(lambda *x: self._do_it(*x))
-				self.APP.THINGS['screenGrabDialog'].append(weakref.proxy(dlg))
+				self.APP.gui._things['screenGrabDialog'].append(weakref.proxy(dlg))
 			else:
-				dlg = self.APP.THINGS['screenGrabDialog'][-1]
+				dlg = self.APP.gui._things['screenGrabDialog'][-1]
 
 			if MAYA:
 				# We need a little bit of time to hide the main gui, so run the remaining
@@ -474,7 +474,7 @@ class _SnapShot_Register_base(Command):
 		self.__log.debug('%s, %s, %s' % (operation, filepath, context))
 		# make sure the file actually exists
 		if not Path(filepath).exists():
-			self.APP.show_error('File does not exist or is not accessible')
+			self.APP.gui.show_error('File does not exist or is not accessible')
 			return False
 
 		# Find any matching WorkFile record first, just to make sure it
@@ -485,12 +485,12 @@ class _SnapShot_Register_base(Command):
 
 		if workfile and operation=='register':
 			if not quiet:
-				self.APP.show_error('File has already been registered')
+				self.APP.gui.show_error('File has already been registered')
 			return False
 		elif not workfile and operation=='save_snapshot':
 			if not quiet:
-				self.APP.show_error('Found no matching database record for file.\n'
-				                    'This may be because it hasn\'t been registered.')
+				self.APP.gui.show_error('Found no matching database record for file.\n'
+				                        'This may be because it hasn\'t been registered.')
 			return FILE_NOT_REGISTERED
 
 		return True
@@ -564,9 +564,9 @@ class SnapShotCommand(_SnapShot_Register_base):
 		self.__log.info('%s - %s' % (filepath, context))
 		validate = self.validate('save_snapshot', filepath, context, quiet=True)
 		if validate == FILE_NOT_REGISTERED:
-			reply = self.APP.show_question2('File must be added to the database '
-			                               ' before snapshots can be saved.'
-			                               ' Do you want to do that now?')
+			reply = self.APP.gui.show_question2('File must be added to the database '
+			                                    ' before snapshots can be saved.'
+			                                    ' Do you want to do that now?')
 			if reply == QtGui.QMessageBox.Yes:
 				qshot.crashprint('qload_thumbnail', 'reload %s'%publish_scratch)
 				reload(publish_scratch)
@@ -686,7 +686,7 @@ class SaveAsCommand(_SnapShot_Register_base):
 	_screengrabWindowTitle = 'Save As'
 
 	def _do_it(self, message, thumbnail_path, save_file):
-		self.APP.show_info('Not implemented', 'Save As')
+		self.APP.gui.show_info('Not implemented', 'Save As')
 
 
 class ImportCommand(Command):
@@ -715,7 +715,7 @@ class RemoveReferenceCommand(Command):
 
 	def execute(self, filepath, context):
 		self.__log.info('%s - %s' % (filepath, context))
-		if self.APP.show_question(
+		if self.APP.gui.show_question(
 			('Are you sure you want to remove the reference to %s. '
 			 'This can not be undone') % Path(filepath).name):
 			self.result = self._integrator.execute(self._options['operation'],

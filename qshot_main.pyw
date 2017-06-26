@@ -20,11 +20,11 @@ import qshot.core._qt as _qt
 
 _MAIN = None
 
-def qshot_main():
+def launch():
 	QtCore, QtGui, Qt, qapp = _qt._init_qt(True)
 	global _MAIN
 	if not _MAIN:
-		splashcreen  = _qt.show_splashscreen('qshot_3.0.jpg')
+		splashscreen  = _qt.show_splashscreen('qshot_3.0.jpg')
 		TM = time.time()
 		import qshot
 		qshot.QGRID_ENTITY = False
@@ -46,7 +46,7 @@ def qshot_main():
 		print 'Total:', round(time.time()-TM, 3)
 
 		# Hide, don't delete it, a few scripts will continue calling it, so just keep it hidden
-		splashcreen.hide()
+		splashscreen.hide()
 	else:
 		_MAIN.show()
 	return _MAIN
@@ -54,5 +54,5 @@ def qshot_main():
 if __name__=='__main__':
 	import qshot.core._qt as _qt
 	qapp = _qt._init_qt()
-	app = qshot_main()
+	app = launch()
 	app.exec_()

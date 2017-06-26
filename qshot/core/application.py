@@ -419,6 +419,7 @@ class Application(object):
 		else:
 			qapp.exec_()
 
+
 	def orphan_widgets(self, print_=True):
 		widgets = []
 		from qshot.qt import QtGui
@@ -591,6 +592,7 @@ class Application(object):
 		# in order to avoid crashes when Python exits.
 		# Todo? Close threads?
 		self.__dict__  = {}
+		self.gui.__dict__ = {}
 		#from qshot.qt import QtGui, QtCore
 ##		def remove_qt_refs(data):
 ##			if isinstance(data, list):
@@ -822,7 +824,7 @@ class Gui(object):
 			popup.linkActivated.connect(undo_callback)
 		return popup
 
-
+	def __misc_gui(self): pass
 
 	def setBusyCursor(self, restore=None):
 		"""Set the cursor to BusyCursor on App's window. Optionally run a timer
@@ -981,18 +983,6 @@ engine
 	def build_wing_button(self, parent=None):
 		import qshot.lib.debug
 		return qshot.lib.debug.build_wing_button(parent or self.window)
-
-	def __behind_the_scenes(self):pass
-
-
-	def qapplication(self):
-		from qshot.qt import QtGui, QtCore, Qt
-		return QtGui.QApplication.instance() or QtGui.QApplication([])
-
-	def register_widget(self, page_type, project_id, name, widget):
-		self.THINGS.setdefault(name, {})
-		self.THINGS[name].setdefault((page_type, project_id), [])
-		self.THINGS[name][(page_type, project_id)].append(widget)
 
 Application._gui_class = Gui
 

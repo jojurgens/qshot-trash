@@ -64,7 +64,7 @@ class NukeActions(QtCore.QObject):
 				entity = table.find_one(table.id==entity['id'], joinedload=['shot'])
 				self.shot = entity.shot.extract()
 
-		self.paths = take_paths.get_paths(**self.shot)
+			self.paths = take_paths.get_paths(**self.shot)
 			self.paths = None
 			self.comp_files, self.cleanup_files = [], []
 			self.comp_dir_exists = False

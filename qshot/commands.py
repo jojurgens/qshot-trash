@@ -83,7 +83,7 @@ def get_versiondir(version, *x, **xx):
 	#s4 = get_shotdir('knutsen', 'q002.0', 'q002.0_s001.0', projectpaths=pp)
 
 
-def open_dir(entity_type, entity, projectpaths=None, callback=None):
+def open_dir(entity_type, entity, projectpaths=None, callback=None, widget=None):
 	if entity_type == 'Shot':
 		path = get_shotdir(entity, projectpaths)
 	if entity_type == 'Version':
