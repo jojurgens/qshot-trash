@@ -30,9 +30,9 @@ class ViewContextMenu(QtGui.QMenu):
 
 	signal_set_task_value = QtCore.pyqtSignal(dict)
 	signal_set_task_multiple_values = QtCore.pyqtSignal(dict)
-	show_error = QtCore.pyqtSignal(unicode, unicode) #$  decrepating; replace with signal_show_message
 
-	signal_show_message = QtCore.pyqtSignal(str, str, str)
+	appCommand = QtCore.pyqtSignal(str, dict)
+	"""A signal that is passed all the way up to the App and executed there"""
 
 	signal_thumbnail_command = QtCore.pyqtSignal(str)
 	#signal_set_dirty = QtCore.pyqtSignal(dict)
@@ -111,6 +111,14 @@ class ViewContextMenu(QtGui.QMenu):
 		if not self.first:
 			return
 		conf = self.first.kolumnConfig
+
+		# test passing appCommand signals to app
+		##for level in ('info', 'warn', 'error'):
+		##	self.makeAction('Show %s Message' % level.capitalize(),
+		##	                partial(self.appCommand.emit, 'showAppMessage',
+		##	                        {'level': level, 'title': level,
+		##	                         'caller': (self, 'add_items_first'),
+		##	                         'message': level}))
 
 		if 'ListView' in str(self.parent()):
 			if self.first.sourcedata['entity_type'] in ('Asset', 'User', 'Shot', 'Take'):

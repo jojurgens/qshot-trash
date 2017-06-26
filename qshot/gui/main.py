@@ -225,7 +225,6 @@ class QshotWindow(qtwindow.MainWindow):
 
 		# todo: get rid of signal_set_window_title
 		self.pages.signal_set_window_title.connect(lambda *x: self.statusbar_contents.set_info)
-		self.pages.signal_show_message.connect(lambda *x: self.show_message2)
 
 		self.gui.previousButton.clicked.connect(lambda *x: self.pageLoader.go(-1))
 		self.gui.nextButton.clicked.connect(lambda *x: self.pageLoader.go(1))

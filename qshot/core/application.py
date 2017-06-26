@@ -294,6 +294,13 @@ class Application(object):
 		"""Implement in subclass"""
 		self._commands = Commands()
 
+	def app_command(self, operation, args):
+		args.pop
+		if operation=='showAppMessage':
+			[args.pop(x, None) for x in ('caller','page')]
+			self.gui._show_messagebox(**args)
+
+
 	def execute_command(self, operation, args=None):
 		# Very hacky way of extracting debug info from window/pages
 		if hasattr(self, 'window') and hasattr(self.window, '_debug_info'):

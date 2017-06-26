@@ -1510,6 +1510,10 @@ class EntityPage(object):
 			"""
 			self.APP.window._command_delegator(what, args)
 
+	def appCommand(self, what, args):
+		args['page'] = self
+		self.APP.app_command(what, args)
+
 
 	def copyLink(self, slectedOnly=False):
 		if slectedOnly:
