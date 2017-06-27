@@ -29,7 +29,10 @@ def save_activity(self):
 		                                                 'transitionInType',
 		                                                 'transitionOutLength',
 		                                                 'transitionOutType'])
-		shot_entry['shot_id'] = entry['entity'].id
+		#try:
+		shot_entry['shot_id'] = entry['entity']['id']
+		#except:
+		#	shot_entry['shot_id'] = self.db_shots._by_code_[entry['data']['shotName']]
 		shot_entry['currentCamera'] = shot_entry['currentCamera'].name()
 		shotdata.append(shot_entry)
 

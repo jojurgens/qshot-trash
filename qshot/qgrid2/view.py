@@ -1614,6 +1614,12 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 			                        'timing': ''}
 			self._paintEventTest['greyPen'].setWidthF(0.8)
 
+		if qshotConfig.FLICKCHARM:
+			import qshot.qt.gpl.flickcharm.flickcharm as flickcharm
+			charm = flickcharm.FlickCharm()
+			charm.activateOn(self)
+			self.setVerticalScrollMode(QtGui.QAbstractItemView.ScrollPerPixel)
+
 
 	if not DELEGATE_DRAW_GRID:
 		def paintEvent(self, event):

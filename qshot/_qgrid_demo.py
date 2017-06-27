@@ -110,8 +110,14 @@ def _demo(standalone=False):
 
 	qshot.qt.darkscheme.applyScheme(grid.gridView)
 
-	dialog.move(800,100)
-	dialog.resize(300,40)
+	dialog.move(400,100)
+	dialog.resize(555,700)
+
+	import qshot.qt.gpl.flickcharm.flickcharm as flickcharm
+
+	charm = flickcharm.FlickCharm()
+	charm.activateOn(grid.VIEW)
+	grid.VIEW.setVerticalScrollMode(QtGui.QAbstractItemView.ScrollPerPixel)
 	dialog.show()
 
 	tm = time.time()

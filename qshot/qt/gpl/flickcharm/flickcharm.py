@@ -7,18 +7,18 @@ Licensed under GNU GPL version 2 or later.
 import copy
 from PyQt4.QtCore import *
 from PyQt4.QtGui import *
-from PyQt4.pyqtconfig import *
-from PyQt4.QtWebKit import *
+##from PyQt4.pyqtconfig import *
+##from PyQt4.QtWebKit import *
 import sys
 
 class FlickData:
-    
+
     Steady = 0
     Pressed = 1
     ManualScroll = 2
     AutoScroll = 3
     Stop = 4
-    
+
     def __init__(self):
         self.state = FlickData.Steady
         self.widget = None
@@ -30,75 +30,75 @@ class FlickData:
 
 
 class FlickCharmPrivate:
-    
+
     def __init__(self):
         self.flickData = {}
         self.ticker = QBasicTimer()
 
 
 class FlickCharm(QObject):
-    
+
     def __init__(self, parent = None):
         QObject.__init__(self, parent)
         self.d = FlickCharmPrivate()
-        
-    
+
+
     def activateOn(self, widget):
-        if isinstance(widget, QWebView):
-            frame = widget.page().mainFrame()
-##            frame.setScrollBarPolicy(Qt.Vertical, Qt.ScrollBarAlwaysOff)
-##            frame.setScrollBarPolicy(Qt.Horizontal, Qt.ScrollBarAlwaysOff)
-            widget.installEventFilter(self)
-            self.d.flickData[widget] = FlickData()
-            self.d.flickData[widget].widget = widget
-            self.d.flickData[widget].state = FlickData.Steady
-        else:
-##            widget.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-##            widget.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-            viewport = widget.viewport()
-            viewport.installEventFilter(self)
-            widget.installEventFilter(self)
-            self.d.flickData[viewport] = FlickData()
-            self.d.flickData[viewport].widget = widget
-            self.d.flickData[viewport].state = FlickData.Steady
+##        if isinstance(widget, QWebView):
+##            frame = widget.page().mainFrame()
+####            frame.setScrollBarPolicy(Qt.Vertical, Qt.ScrollBarAlwaysOff)
+####            frame.setScrollBarPolicy(Qt.Horizontal, Qt.ScrollBarAlwaysOff)
+##            widget.installEventFilter(self)
+##            self.d.flickData[widget] = FlickData()
+##            self.d.flickData[widget].widget = widget
+##            self.d.flickData[widget].state = FlickData.Steady
+##        else:
+####            widget.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+####            widget.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        viewport = widget.viewport()
+        viewport.installEventFilter(self)
+        widget.installEventFilter(self)
+        self.d.flickData[viewport] = FlickData()
+        self.d.flickData[viewport].widget = widget
+        self.d.flickData[viewport].state = FlickData.Steady
 
-    
+
     def deactivateFrom(self, widget):
-        if isinstance(widget, QWebView):
-            widget.removeEventFilter(self)
-            del(self.d.flickData[widget])
-        else:
-            viewport = widget.viewport()
-            viewport.removeEventFilter(self)
-            widget.removeEventFilter(self)
-            del(self.d.flickData[viewport])
+##        if isinstance(widget, QWebView):
+##            widget.removeEventFilter(self)
+##            del(self.d.flickData[widget])
+##        else:
+        viewport = widget.viewport()
+        viewport.removeEventFilter(self)
+        widget.removeEventFilter(self)
+        del(self.d.flickData[viewport])
 
-    
+
     def eventFilter(self, object, event):
-        
+
         if not object.isWidgetType():
             return False;
-    
+
         eventType = event.type()
         if eventType != QEvent.MouseButtonPress and \
            eventType != QEvent.MouseButtonRelease and \
            eventType != QEvent.MouseMove:
             return False
-    
+
         if event.modifiers() != Qt.NoModifier:
             return False
-    
+
         if not self.d.flickData.has_key(object):
             return False
-        
+
         data = self.d.flickData[object]
         found, newIgnored = removeAll(data.ignored, event)
         if found:
             data.ignored = newIgnored
             return False
-    
+
         consumed = False
-        
+
         if data.state == FlickData.Steady:
             if eventType == QEvent.MouseButtonPress:
                 if event.buttons() == Qt.LeftButton:
@@ -106,7 +106,7 @@ class FlickCharm(QObject):
                     data.state = FlickData.Pressed
                     data.pressPos = copy.copy(event.pos())
                     data.offset = scrollOffset(data.widget)
-        
+
         elif data.state == FlickData.Pressed:
             if eventType == QEvent.MouseButtonRelease:
                 consumed = True
@@ -119,23 +119,23 @@ class FlickCharm(QObject):
                 data.ignored.append(event2)
                 QApplication.postEvent(object, event1)
                 QApplication.postEvent(object, event2)
-            elif eventType == QEvent.MouseMove: 
+            elif eventType == QEvent.MouseMove:
                 consumed = True
                 data.state = FlickData.ManualScroll
                 data.dragPos = QCursor.pos()
                 if not self.d.ticker.isActive():
                     self.d.ticker.start(20, self)
-    
+
         elif data.state == FlickData.ManualScroll:
             if eventType == QEvent.MouseMove:
                 consumed = True
                 pos = event.pos()
                 delta = pos - data.pressPos
                 setScrollOffset(data.widget, data.offset - delta)
-            elif eventType == QEvent.MouseButtonRelease: 
+            elif eventType == QEvent.MouseButtonRelease:
                 consumed = True
                 data.state = FlickData.AutoScroll
-    
+
         elif data.state == FlickData.AutoScroll:
             if eventType == QEvent.MouseButtonPress:
                 consumed = True
@@ -145,7 +145,7 @@ class FlickCharm(QObject):
                 consumed = True
                 data.state = FlickData.Steady
                 data.speed = QPoint(0, 0)
-    
+
         elif data.state == FlickData.Stop:
             if eventType == QEvent.MouseButtonRelease:
                 consumed = True
@@ -156,10 +156,10 @@ class FlickCharm(QObject):
                 data.dragPos = QCursor.pos()
                 if not self.d.ticker.isActive():
                     self.d.ticker.start(20, self)
-    
+
         return consumed
 
-    
+
     def timerEvent(self, event):
         count = 0
         for data in self.d.flickData.values():
@@ -167,7 +167,7 @@ class FlickCharm(QObject):
                 count += 1
                 cursorPos = QCursor.pos()
                 data.speed = cursorPos - data.dragPos
-                data.dragPos = cursorPos    
+                data.dragPos = cursorPos
             elif data.state == FlickData.AutoScroll:
                 count += 1
                 data.speed = deaccelerate(data.speed)
@@ -175,32 +175,32 @@ class FlickCharm(QObject):
                 setScrollOffset(data.widget, p - data.speed)
                 if data.speed == QPoint(0, 0):
                     data.state = FlickData.Steady
-    
+
         if count == 0:
             self.d.ticker.stop()
-    
+
         QObject.timerEvent(self, event);
-    
-    
+
+
 def scrollOffset(widget):
-    if isinstance(widget, QWebView):
-        frame = widget.page().mainFrame()
-        x = frame.evaluateJavaScript("window.scrollX").toInt()[0]
-        y = frame.evaluateJavaScript("window.scrollY").toInt()[0]
-    else:
-        x = widget.horizontalScrollBar().value()
-        y = widget.verticalScrollBar().value()
+##    if isinstance(widget, QWebView):
+##        frame = widget.page().mainFrame()
+##        x = frame.evaluateJavaScript("window.scrollX").toInt()[0]
+##        y = frame.evaluateJavaScript("window.scrollY").toInt()[0]
+##    else:
+    x = widget.horizontalScrollBar().value()
+    y = widget.verticalScrollBar().value()
     return QPoint(x, y)
-        
-        
+
+
 def setScrollOffset(widget, p):
-    if isinstance(widget, QWebView):
-        frame = widget.page().mainFrame()
-        frame.evaluateJavaScript("window.scrollTo(%d,%d);" % (p.x(), p.y()))
-    else:
-        widget.horizontalScrollBar().setValue(p.x())
-        widget.verticalScrollBar().setValue(p.y())
-      
+##    if isinstance(widget, QWebView):
+##        frame = widget.page().mainFrame()
+##        frame.evaluateJavaScript("window.scrollTo(%d,%d);" % (p.x(), p.y()))
+##    else:
+    widget.horizontalScrollBar().setValue(p.x())
+    widget.verticalScrollBar().setValue(p.y())
+
 
 def deaccelerate(speed, a=1, maxVal=64):
     x = qBound(-maxVal, speed.x(), maxVal)
@@ -218,7 +218,7 @@ def deaccelerate(speed, a=1, maxVal=64):
 
 def qBound(minVal, current, maxVal):
     return max(min(current, maxVal), minVal)
-    
+
 
 def removeAll(list, val):
     found = False

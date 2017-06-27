@@ -51,7 +51,8 @@ def load_takes(self, projectname, filters, step, load_id):
 			                       fancyfilters = [['take_id', 'is',  [x['id'] for x in result_takes]],
 			                                       ['step', 'is', ['shoot','denoise']]],
 			                       load_id = load_id,
-			                       columns = columns)
+			                       columns = columns,
+		                           query_name='q::reader2.load_takes>versions')
 
 		versions = {}
 		for v in result_versions.data:
@@ -61,7 +62,8 @@ def load_takes(self, projectname, filters, step, load_id):
 			take_versions = sorted(take_versions, key=lambda x: x['newest'])
 			versions[take_id] = take_versions[-1]
 
-		self.parent.inject_column('version_latest', versions)
+		self.parent.gridUpdater.injectColumn2017('version_latest', versions,
+		                                         'reader.load_takes')
 
 		# inject version thumbnails
 		__tm_inject = time.time()
@@ -69,5 +71,6 @@ def load_takes(self, projectname, filters, step, load_id):
 		for take_id, v in versions.items():
 			if v and v['_thumbnail']:
 				thumbnails[take_id] = v['_thumbnail']
-		self.parent.inject_column('_thumbnail', thumbnails)
+		self.parent.gridUpdater.injectColumn2017('_thumbnail', thumbnails,
+		                                         'reader.load_takes')
 		__tm_inject = time.time()-__tm_inject

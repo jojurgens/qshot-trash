@@ -611,6 +611,8 @@ class GridInject(object):
 			caller
 		elif caller == 'GridLoader.injectAssets_callback':
 			caller
+		elif caller == 'reader.load_takes':
+			caller
 		else:
 			raise qshot.FUCK_THIS_SHIT('injectColumn2017')
 

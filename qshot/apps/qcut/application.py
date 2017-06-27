@@ -11,6 +11,7 @@ if __name__=='__main__':
 
 import _qshot_core
 import qshot
+from qshot import Path
 from qshot.projectpaths.projectpaths import ProjectPaths
 
 class QcutApp(_qshot_core.Application):
@@ -31,17 +32,25 @@ class QcutApp(_qshot_core.Application):
 
 
 	def get_xmls(self, first_empty=True, name_only=False):
+##		sequences = []
+##		pth = self.paths()
+##		if not pth.xml_dir.exists():
+##			return []
+##		for xml in pth.xml_dir.listdir('*.xml'):
+##			#if name_only:
+##			sequences.append(xml)
+##			#else:
+##			#	#sequences.append(xml.stem)
+##		sequences.insert(0, '')
+##		return sequences
+		dirs = Path(r'N:\kutoppen\editorial\qshot_import').dirs()
 		sequences = []
-		pth = self.paths()
-		if not pth.xml_dir.exists():
-			return []
-		for xml in pth.xml_dir.listdir('*.xml'):
-			#if name_only:
-			sequences.append(xml)
-			#else:
-			#	#sequences.append(xml.stem)
-		sequences.insert(0, '')
+		for dr in dirs:
+			xml = dr.files('*.xml')
+			if xml:
+				sequences.extend(xml)
 		return sequences
+
 
 
 	def paths(self):#, seqname, shotname, cut_in):
@@ -72,7 +81,7 @@ class QcutApp(_qshot_core.Application):
 
 if __name__=='__main__':
 	app = QcutApp(None)
-	app.PROJECT = {'code': u'olsenbanden_2016',
+	app.PROJECT = {'code': u'kutoppen',
 	               'config': {'': 337637643764L,
 	                          'HIERO_PATH': u'C:\\qvisten_pipeline\\qshot-dev\\qshot\\programs\\hiero',
 	                          'NUKE_PATH': u'S:/pipeline/qscripts/qscripts_current/qscripts/apps/nuke',
@@ -120,7 +129,7 @@ if __name__=='__main__':
 	               'fps': 25L,
 	               'id': 1160L,
 	               'name': u'Olsenbanden 2016',
-	               'path_root': u'P:/olsenbanden_2016',
+	               'path_root': u'P:/kutoppen',
 	               'project_type': u'Commercial',
 	               'status': u'Active',
 	               'technique': u'3d'}

@@ -7,7 +7,7 @@ if os.getenv('QSHOT_SQLITE', False) in ('True','1'):
 	DATABASE = 'sqlite'
 	SQLITE_PATH = os.getenv('QSHOT_SQLITE_URL', None)
 	IN_MEMORY = not SQLITE_PATH
-	TEST_DB = True
+	_TEST_DB = True
 	db_name = 'sqlite'
 	mysql_url = 'sqlite:///:memory:'
 	mysql_hostname, mysql_user, mysql_password, = '','',''
@@ -20,21 +20,20 @@ else:
 	# Select MySQL server
 	db_name = 'qshot4'
 
-	mysql_test_database = False
-
 	# ==========================================================================
 	# DAAAANGEEEEROUS OH MY GOD WE ALL GONNA DIIIIIEEEEE
-	TEST_DB = False
+	_TEST_DB = False
 
-	if TEST_DB:
+	if _TEST_DB:
 		# Double check, in case we deployed this while drunk
 		if not ((_username=='jo' and _hostname == 'stasjon70') \
 		        or ('qshot-test_db' in __file__))\
 		   or '/qshot/' in __file__.replace('\\','/')\
 		   or 'stable' in __file__:
-			TEST_DB = False
+			_TEST_DB = False
 	# ==========================================================================
 
+	mysql_test_database = False
 
 	# Jo's home machine
 	if os.getenv('USERDOMAIN', '').lower() == 'knut': # joju at home
@@ -55,7 +54,7 @@ else:
 		mysql_test_database = False
 		print 'QVISTEN USER'
 
-	elif TEST_DB:
+	elif _TEST_DB:
 		# Jo's Qvisten machine
 		mysql_hostname = 'localhost'
 		mysql_user = 'root'
@@ -110,7 +109,7 @@ def get_config():
 	    'DATABASE':      DATABASE,
 	    'IN_MEMORY':     IN_MEMORY,
 	    'SQLITE_PATH':   SQLITE_PATH,
-	    'TEST_DB':       TEST_DB,
+	    '_TEST_DB':       _TEST_DB,
 	    'db_name':       db_name,
 	    'mysql_hostname':mysql_hostname,
 	    'mysql_password':mysql_password,

@@ -34,14 +34,13 @@ MINIMUM_AUDIO_LENGTH = 30
 
 
 #length_audio = 'DEPRECTAED',
-#offset_seconds=-1,
-def _logger_dummy(*x,**xx):
-	pass
+#audio_offset=-1,
+
 def export_shot_audio(audio_seq    = '',
                       audio_shot   = '',
                       shot_start   = None,
                       shot_end     = None,
-                      offset_seconds = None,
+                      audio_offset = None,
                       fps          = None,
                       skip_existing= True,
                       overwrite    = False,
@@ -53,9 +52,9 @@ def export_shot_audio(audio_seq    = '',
     audio_seq       str       Source
     audio_shot      str       Destination
     shot            record    Shot database record
-    shot_start           int       Source audio in point
+    shot_start      int       Source audio in point
     length_audio    int       Length of chunk to export
-    offset_seconds  float     Start frame in seconds
+    audio_offset    float     Offset in seconds
     callback        callable  DISABLED. Optional callback function to print or display warning messages
     skip_existing   bool      Silenty skip audio files that already exist
     overwrite       bool      Overwrite existing files, or raise OSError if ``False`` and file exists
@@ -70,21 +69,22 @@ def export_shot_audio(audio_seq    = '',
 	ARGS = {'rvio':           RVIO,
             'fps':            fps,
 	        'audio_length':   shot_end - shot_start, # NOT +1!
-	        'audio_start':    shot_start - offset_seconds,
-            'offset_seconds': float(shot_start - offset_seconds) / -fps,
+	        'audio_start':    shot_start - audio_offset,
+            'audio_offset-WRONG': float(shot_start - audio_offset) / -fps,
+            'audio_offset':   audio_offset,
             'audio_seq':      audio_seq,
             'audio_shot':     audio_shot}
 
 	# Rv has a bug with extracting very short audio, so enforce minimum length
 	# TODO: Test if this still is the case
-	if ARGS['audio_start'] < MINIMUM_AUDIO_LENGTH:
-		ARGS['audio_start'] = MINIMUM_AUDIO_LENGTH
+	##if ARGS['audio_start'] < MINIMUM_AUDIO_LENGTH:
+	##	ARGS['audio_start'] = MINIMUM_AUDIO_LENGTH
 
 	ARGS['movieproc'] = ('solid,red=1,green=1,blue=1,start=0,'
 	                     'end={audio_length},fps={fps}.movieproc')\
                          .format(**ARGS)
 	ARGS['rv_command'] = ('{rvio} [ "{movieproc}" 0-{audio_length} "{audio_seq}" '
-		                  '-ao {offset_seconds} ] -fps {fps} -v -o "{audio_shot}"')\
+		                  '-ao {audio_offset} ] -fps {fps} -v -o "{audio_shot}"')\
 	                      .format(**ARGS)
 	logger('Rv Command: %s' % ARGS['rv_command'])
 
@@ -166,7 +166,7 @@ def _create_audiofile_db_record(shot, audio_data, commit=True):
 	             'shot_edit_out': shot.edit_out,
 	             'shot_cut_in':   shot.cut_in,
 	             'shot_cut_out':  shot.cut_out,
-	             'audio_record_name': audio_name})
+	             'audiofile_record_name': audio_name})
 
 	for k,v in data.items():
 		if isinstance(v, Path):
@@ -188,14 +188,13 @@ def _create_audiofile_db_record(shot, audio_data, commit=True):
 		data['audio_shot_vo_name'] = Path(data['audio_shotfiles'][0]).name
 		data['audio_seq_vo_name']  = Path(data['audio_seq']).name
 
-	#audiofile.data = data
 	if 'audio_shotfiles' in data: # stop motion VoMuFx
 		data['file_created'] = Path(data['audio_shotfiles'][-1]).created().datetime
 	else:
 		data['file_created'] = Path(data['audio_shot']).created().datetime
 
 	shot.audio = path_base
-	shot.offset_seconds = data.get('head', 0)
+	shot.audio_offset = data.get('head', 0)
 ##	shot.audio_created = data['file_created'] deprecated Shot column
 
 	if shot.audio_file \
@@ -217,8 +216,8 @@ def _create_audiofile_db_record(shot, audio_data, commit=True):
 				              path_base  = path_base,
 		                      data       = data,
 		                      file_created = data['file_created'],
-		                      offset_seconds = data['offset_seconds'],
-		                      offset_microseconds = int((data['offset_seconds'] / data['fps']) * 1000000))
+		                      audio_offset = data['audio_offset'],
+		                      offset_microseconds = int((data['audio_offset'] / data['fps']) * 1000000))
 		audiofile.add_to_session()
 
 
@@ -229,6 +228,11 @@ def _create_audiofile_db_record(shot, audio_data, commit=True):
 	        '<b>Source date:</b> {audio_seq_date_str}').format(**data)
 ##	 '<b>Head/tail:</b>{head}/{tail} - '
 
+	if commit:
+		Shot.commit()
+	data['audiofile_record_id'] = audiofile.id
+
+	[data.pop(k,None) for k in ('movieproc','rvio','result','audio_seq_date_str')]
 	activity = 	Activity('Exported audio %s/%s: %s' % (shot.projectname, shot.code, audio_name),
 	                    name='Exported audio',
 	                    project_id = shot.project_id,
@@ -250,14 +254,14 @@ if __name__=='__main__':
 	# Export Knerten 4 shot audio
 	FPS = 25
 	MOVIE_START = 899875
-	offset_seconds = 899875
-	AUDIO_SEQ  = r"N:\knerten4\editorial\qshot_import\q000.0_movie\KNERTEN_PICTURELOCK_20170113_VO_CAM\KNERTEN_PICTURELOCK_20170113_VO.wav"
-	AUDIO_SHOT = r'N:\knerten4\footage\{seqname}\audio\{code}_v001.wav'
-	#AUDIO_SHOT = r'N:\knerten4\footage\audio_test\{code}_v001-{edit_in}.wav'
+	AUDIO_OFFSET = 899875
+	AUDIO_SEQ  = r"N:\kutoppen\editorial\qshot_import\q000.0_movie\KNERTEN_PICTURELOCK_20170113_VO_CAM\KNERTEN_PICTURELOCK_20170113_VO.wav"
+	AUDIO_SHOT = r'N:\kutoppen\footage\{seqname}\audio\{code}_v001.wav'
+	#AUDIO_SHOT = r'N:\kutoppen\footage\audio_test\{code}_v001-{edit_in}.wav'
 
 	from qshot import api
 	shots = api.find('Shot', [['status','is_not','omt'],
-	                          ['projectname','is','knerten4']])
+	                          ['projectname','is','kutoppen']])
 
 	# We need to use sqa records, not qshot entities for now, so that Activity
 	# saving works. Will refactor
@@ -270,7 +274,7 @@ if __name__=='__main__':
 		            audio_shot     = shot_audio_path,
 		            shot_start     = s.edit_in,
 		            shot_end       = s.edit_out,
-		            offset_seconds   = offset_seconds,
+		            audio_offset   = AUDIO_OFFSET,
 		            fps            = s.project.fps,
 		            skip_existing  = False,
 		            overwrite      = True,

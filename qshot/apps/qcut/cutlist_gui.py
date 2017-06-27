@@ -206,7 +206,7 @@ class CutListController(object):
 		print 'cmd_createShots', self.xmlFile
 		self.CREATE_SHOTS = self.getCutList(xmlFile=self.xmlFile, maya=True)
 
-	def cmd_importAudio(self):	
+	def cmd_importAudio(self):
 		import qshot
 		import pymel.all as p
 		import qshot.programs.maya.commands as qmc
@@ -215,16 +215,16 @@ class CutListController(object):
 		import database_config as dbc
 		print 'mysql_hostname: %s:%s - user: %s' % (dbc.mysql_hostname,
 				                                    dbc.mysql_port, dbc.mysql_user)
-		
-		seq = p.sceneName().name
-		assert '%s/%s/%s' % (seq[0], seq[4], seq[7:11]) == 'q/./anim'
-		seq = seq[:6]
-		reload(setup_maya_scene_01)
-		setup = setup_maya_scene_01.SetupScene('elias',seq)
-		setup.import_shot_audio(audio_version=1, delete_audio=True)	
-		setup.add_qshot_info()	
 
-	def cmd_finalShit(self):	
+		seq = p.sceneName().name
+		assert '%s/%s/%s' % (seq[0], seq[4], seq[7:11]) == 'q/./anim'
+		seq = seq[:6]
+		reload(setup_maya_scene_01)
+		setup = setup_maya_scene_01.SetupScene('kutoppen',seq)
+		setup.import_shot_audio(audio_version=1, delete_audio=True)
+		setup.add_qshot_info()
+
+	def cmd_finalShit(self):
 		import qshot
 		import pymel.all as p
 		import qshot.programs.maya.commands as qmc
@@ -233,19 +233,19 @@ class CutListController(object):
 		import database_config as dbc
 		print 'mysql_hostname: %s:%s - user: %s' % (dbc.mysql_hostname,
 				                                    dbc.mysql_port, dbc.mysql_user)
-		
+
 		seq = p.sceneName().name
 		assert '%s/%s/%s' % (seq[0], seq[4], seq[7:11]) == 'q/./anim'
 		seq = seq[:6]
 		reload(setup_maya_scene_01)
-		setup = setup_maya_scene_01.SetupScene('elias',seq)
+		setup = setup_maya_scene_01.SetupScene('kutoppen',seq)
 
 		setup.add_qshot_info()
 		setup.save_activity()
-		
+
 		import qshot.programs.maya.publish_shots as pub
 		published = pub.mayaPublish()
-		
+
 		configDir = p.sceneName().parent.parent / '.config'
 		for f in configDir.files():
 			f.remove()
@@ -409,7 +409,7 @@ class CutListGui(treeview.TreeGui, CutListController):
 
 	def __init__(self, parent,
 		         project='',
-		         xmlFile=r"P:\olsenbanden_2016\editorial\publish\xml\q004.0_tog_v001.xml",
+		         xmlFile=r"N:\kutoppen\editorial\qshot_import\q001.0_animatic_v001\q001.0_animatic_v001.xml",
 		         cutList=None,
 		         errors='strict',
 		         columnOrder=None,
@@ -423,7 +423,7 @@ class CutListGui(treeview.TreeGui, CutListController):
 
 		self.readOnly = readOnly
 		self.CUTLIST = None
-		self.PROJECT = project or {'code': 'olsenbanden_2016'}
+		self.PROJECT = project or {'code': 'kutoppen'}
 		self.xmlFile = xmlFile
 		self.errors = errors
 		self.progressBar = None
@@ -545,7 +545,6 @@ class CutListGui(treeview.TreeGui, CutListController):
 				                message,
 				                qg.QMessageBox.Ok)
 		self.enableGui()
-
 
 
 	def enableGui(self):
@@ -685,7 +684,7 @@ class CutListGui(treeview.TreeGui, CutListController):
 		return self.textWindow('Cuts', data)
 
 
-def main(projectname='olsenbanden_2016', demo=0, fps=24, **kwargs):
+def main(projectname='kutoppen', demo=0, fps=24, **kwargs):
 	return CutListGui.launch(projectname=projectname, dark='maya' not in sys.executable)
 
 
