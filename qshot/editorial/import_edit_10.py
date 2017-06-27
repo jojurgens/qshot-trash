@@ -225,8 +225,8 @@ class Importer(object):
 ##			self.result.save_pickle()
 
 
-		if not dry_run and create_thumbnails:
-			self.create_thumbnails()
+		#if not dry_run and create_thumbnails:
+		#	self.create_thumbnails()
 
 
 	def save_activity(self):
@@ -354,8 +354,10 @@ class Importer(object):
 				else:
 					self.sequence = None
 
-		if not self.shots:
-			self.shots = dict((s.code,s) for s in self.sequence.shots)
+		if not self.shots and self.sequence.id:
+			self.shots = Shot.find(Shot.sequence_id==self.sequence.id,
+			                       joinedload=['versions'], precommit=False)
+			self.shots = dict((s.code,s) for s in self.shots)
 		return self.project, self.sequence, self.shots
 
 
@@ -530,7 +532,7 @@ def create_version(app, project, sequence, shot, cut, paths, dry_run, changes):
 	# todo: Check if version exists
 	movie = Path(paths['movie'])
 	version_code = app.get_versionname(project, sequence, shot, cut, paths, movie)
-	version_code.replace('_v001','')
+	version_code.replace('_v001','') # why remove v001?
 	#version_code = '%s_%s' % (shot['code'], movie.stem[7:]) # goddamn hack whore
 	version = None
 	if shot.versions:
@@ -1124,6 +1126,16 @@ class ImportEdlApp(Application):
 		self._changelist = ChangeList(self, self.importer, *args, **kwargs)
 		return self._changelist
 
+	def create_thumbnails(self, overwrite=False):
+		if not self.importer:
+			self.importer = self.get_importer()
+		if not self.importer.shots_all:
+			if not self.importer.shots:
+				self.importer._get_database_records()
+			self.importer.shots_all = sorted(self.importer.shots.values(), key=lambda s: s.code) # hack
+		self.importer.create_thumbnails(overwrite=overwrite)
+
+
 	def export_audio(self, execute=True, overwrite=False, skip_existing=True, **kwargs):
 		# (self, app, project, sequence, shots, import_dir, custom_edit_name=False,
 		#        path_movie='', path_audio='', path_edl='', version = None):
@@ -1303,9 +1315,11 @@ if __name__=='__main__':
 
 	#---------------------------------------------------------------------------
 	app = ImportEdlApp(**ARGS)
+	#app.cuts
 	#app.preview()
-	#app.import_sequence(dry_run=False, create_thumbnails=False)
+	app.import_sequence(dry_run=False, create_thumbnails=False)
 	app.export_audio(overwrite=True)
+	app.create_thumbnails(overwrite=False)
 	#---------------------------------------------------------------------------
 
 	print '\n\n' + ('-=+=' * 50)

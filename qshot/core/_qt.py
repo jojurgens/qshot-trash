@@ -7,10 +7,7 @@ import sys, time, os
 ROOTDIR = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
 
 _executable = sys.executable.lower()
-QT_VERSION = 'PyQt5' if ('python27x64' in _executable
-                         or 'pyqt5' in _executable) else 'PyQt4'
-if 'miniconda2-qt4' in _executable:
-	QT_VERSION = 'PyQt4'
+QT_VERSION = 'PyQt5' if 'qt5' in _executable else 'PyQt4'
 
 if _executable.endswith('rv.exe'): # os.name!
 	import qshot_rv.rv_gui # ...rv\plugins\Python\qshot_rv\rv_qshot.py
