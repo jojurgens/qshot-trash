@@ -208,8 +208,10 @@ class MayaScene(Path):
 		return read_ascii.readRange(self)
 
 	def getCameras(self):
-		'''Returns cameras in scene by reading Maya Ascii file as text.
-		Can be run from outside Maya.'''
+		"""
+		Gets cameras in scene, as list of tuples with transform and shape node. 
+		This is done by by reading the Maya Ascii file as text. Can be run from outside Maya.
+		"""
 		return read_ascii.readCameras(self)
 
 	def getFileInfo(self):
