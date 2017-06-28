@@ -2696,7 +2696,11 @@ proj.file-list = [loc('../database_config.py'),
                   loc('../qshot_command.py'),
                   loc('../_qshot_core.py')]
 proj.file-type = 'shared'
-proj.launch-config = {loc('api/movie.py'): ('project',
+proj.launch-config = {loc('../../qshot-stable/qshot/sm/footage/refresh_take_data.py'): ('p'\
+        'roject',
+        (u' hakkebakke 1',
+         '')),
+                      loc('api/movie.py'): ('project',
         (u'odd',
          '')),
                       loc('apps/export_shots_to_mov/export_shots_to_mov.py'): ('p'\
@@ -2720,8 +2724,4 @@ proj.launch-config = {loc('api/movie.py'): ('project',
          '')),
                       loc('../web/django/manage.py'): ('project',
         (u'runserver',
-         '')),
-                      loc('../../qshot-stable/qshot/sm/footage/refresh_take_data.py'): ('p'\
-        'roject',
-        (u' hakkebakke 1',
          ''))}

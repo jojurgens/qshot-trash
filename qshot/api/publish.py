@@ -1,7 +1,6 @@
 import datetime as dt
 import qshot
 from qshot import Path
-from qshot import api
 import qshot.sql.model as m
 from qshot.sql.model import PublishEvent, ProjectFile, Project
 import qshot.projectpaths.resolve_path as resolve_path
@@ -11,6 +10,7 @@ if qshot._API_ORGANIZE:
 	from .. _base import resolve, resolve_one
 else:
 	from entitylist import EntityList
+	from _base import resolve, resolve_one
 
 def register_workfile(entity_type='', project='', entity='', category='', step='',
                       workfile='',  data=None, thumbnail='', parent_file=None,
@@ -82,8 +82,8 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 			workfile = workfile[0] # huh, why list? Must be wrongness
 		else:
 			# No record exists - create it
-			project = api.resolve('Project', project, precommit=False)
-			entity  = api.resolve(entity_type, entity, project, precommit=False)
+			project = resolve('Project', project, precommit=False)
+			entity  = resolve(entity_type, entity, project, precommit=False)
 
 			# Try to extract version number from file name
 			# Just an ugly temp hack

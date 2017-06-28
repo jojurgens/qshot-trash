@@ -147,7 +147,7 @@ class _AssetPathBase(Path):
 ##	def __getitem__(self, key):
 ##		if isinstance(object, class_or_type_or_tuple)
 ##		return self.__dict__[key]
-##
+
 ##	def __setitem__(self, key, value):
 ##		self.__dict__[key] = value
 

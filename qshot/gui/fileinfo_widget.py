@@ -46,18 +46,18 @@ class FileInfoWidget(QtGui.QWidget):
 
 		tm = time.time()
 		import qshot.qt.imageviewer as imageviewer
-		images = [(r"C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/"
-		           "packages/qshot/qshot_2_1/qshot/lib/Ida_Lupino_03.jpg")]
+		reload(imageviewer)
+		images = [(r"C:\qvisten_pipeline\GIGAPY\indifferent-cats-in-amateur-porn-10-559373.jpg")]
 
-		if not qshot._PYQT5:
-			self.image = imageviewer.MainWindow(self, images, app_id=app_id)
-			self.image.setContentsMargins(0,0,0,0)
-			self.image.toolbar.hide()
-			self.image.layout().setContentsMargins(0,0,0,0)
-			#self.image.setFixedSize(320, 240)
-			self.setMaximumWidth(700)
-		else:
-			self.image = QtGui.QWidget(self)
+		##if not qshot._PYQT5:
+		self.image = imageviewer.MainWindow(self, images, app_id=app_id)
+		self.image.setContentsMargins(0,0,0,0)
+		self.image.toolbar.hide()
+		self.image.layout().setContentsMargins(0,0,0,0)
+		#self.image.setFixedSize(320, 240)
+		self.setMaximumWidth(700)
+		##else:
+		##	self.image = QtGui.QWidget(self)
 
 		self.main_layout.addWidget(self.image)
 		self.movie = None#VideoPlayer(self, '')
@@ -441,4 +441,4 @@ def mayaInfoWidget(path=''):
 	return widget
 
 if __name__=='__main__':
-	mayaInfoWidget('N:/knutsen/footage/q002.0/anim/q002.0_anim.ma')
+	mayaInfoWidget(r"N:\kutoppen\footage\q012.0\anim\q012.0_anim.ma")

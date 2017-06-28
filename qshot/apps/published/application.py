@@ -30,6 +30,14 @@ import context
 import actions
 import publish_scratch
 import qshot.loggers as loggers
+
+def refresh():
+	reload(published_window)
+	reload(context)
+	reload(actions)
+	reload(publish_scratch)
+	published_window.refresh()
+
 # ------------------------------------------------------------------------------
 
 _LOGNAME = loggers.get_logname(__file__)
@@ -264,6 +272,22 @@ def _launch_parented_single_instance(parent):
 	else:
 		parent._qload2_app.show()
 	return parent._qload2_app
+
+"""
+import sys
+sys.path.insert(0, r'c:\qvisten_pipeline\qshot_testing\qshot_3_0_pyside2')
+sys.path.insert(1, r'c:\qvisten_pipeline\python\py27-x64')
+import wing
+import qshot.apps.published.application as qload
+qload.refresh()
+
+app = qload.PublishApp()
+app.show()
+
+import _qshot_core
+_qshot_core.QT_VERSION = 'PySide2'
+"""
+
 
 
 if __name__=='__main__':

@@ -228,6 +228,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 	def addLazyTab(self, class_, tabname, label, icon, **kwargs):
 		self.__debug('%s %s' % (class_.__name__, tabname))
 		def build_method():
+			self.__debug('Lazy build subtab - %s/%s' % (class_.__name__, tabname))
 			self.tabs[tabname] = class_(self, config_page=self.config_page, **kwargs)
 			self.tabs[tabname].fuckName = tabname
 			return self.tabs[tabname]
@@ -1523,7 +1524,6 @@ class ShotCardTab(EntityTab):
 _base = qshot.qt.widgets.stateful.StatefulFrame
 if CONFIG.SPLITTABWIDGET:
 	_base = _TabWidget
-
 class ExploreTab(_base):
 	_widget_namex = 'Explore'
 	__debug = loggers.register_logger(_LOGNAME+'.ExploreTab').debug

@@ -15,9 +15,7 @@ C:\qvisten_pipeline\programfiles\rv\src\python\sgtk\bundle_cache\manual\tk-core\
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone
 # Python, change this here
 _executable = sys.executable.lower()
-QT_VERSION = 'PyQt5' if 'miniconda_qt5' in _executable else 'PyQt4'
-if 'miniconda2-qt4' in _executable:
-	QT_VERSION = 'PyQt4'
+QT_VERSION = 'PyQt5' if 'qt5' in _executable else 'PyQt4'
 
 if _executable.endswith('rv.exe'): # os.name!
 	import qshot_rv.rv_gui # ...rv\plugins\Python\qshot_rv\rv_qshot.py

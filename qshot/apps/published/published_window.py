@@ -79,6 +79,14 @@ import sidebar
 import toolbar
 import paths
 import qshot.loggers as loggers
+
+def refresh():
+	#reload(projectfile_page)
+	reload(load)
+	#reload(sidebar)
+	#reload(toolbar)
+	reload(paths)
+
 _LOGNAME = loggers.get_logname(__file__)
 ##print 'TIME imports',round(time.time()-TIME_TOTAL, 3)
 
@@ -461,6 +469,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 
 if __name__=='__main__':
+	# c:\qvisten_pipeline\miniconda_qt5\python.exe
 	tm = time.time()
 	import application
 	qapp, _splashscreen = application._show_splashscreen()
