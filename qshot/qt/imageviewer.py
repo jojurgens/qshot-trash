@@ -20,6 +20,11 @@ import platform
 import sys
 
 import qshot
+
+# avoid total Maya 2017 crash on QGraphicsScene.sceneChanged signal
+_SCENE_CHANGED_SIGNAL = qshot.QT_VERSION!='PySide2'
+_ENABLE_METHODS_THAT_DO_NOTHING = False
+
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.config2.color as colorconf
 ICONDIR = os.path.dirname(__file__) + '/icons/imageviewer/'
@@ -53,25 +58,26 @@ class SynchableGraphicsView(QtGui.QGraphicsView):
 
 	#Signals
 
-	transformChanged = QtCore.pyqtSignal()
+	if _ENABLE_METHODS_THAT_DO_NOTHING:
+		transformChanged = QtCore.Signal()
 	"""Transformed Changed **Signal**.
 
     Emitted whenever the |QGraphicsView| Transform matrix has been
     changed."""
 
-	scrollChanged = QtCore.pyqtSignal()
+	scrollChanged = QtCore.Signal()
 	"""Scroll Changed **Signal**.
 
     Emitted whenever the scrollbar position or range has changed."""
 
-	wheelNotches = QtCore.pyqtSignal(float)
+	wheelNotches = QtCore.Signal(float)
 	"""Wheel Notches **Signal** (*float*).
 
     Emitted whenever the mouse wheel has been rolled. A wheelnotch is
     equal to wheel delta / 240""" # NO< FIX
 
 
-	wheelChange = QtCore.pyqtSignal(int)
+	wheelChange = QtCore.Signal(int)
 
 
 	def connectSbarSignals(self, slot):
@@ -176,15 +182,15 @@ class SynchableGraphicsView(QtGui.QGraphicsView):
 		super(SynchableGraphicsView, self).mouseReleaseEvent(event)
 
 	def mouseMoveEvent(self, event):
-		#if event.button()==Qt.RightButton:
-		#prinxt ('self.mousePressPos',self.mousePressPos)
+##		if event.button()==Qt.RightButton:
+##		prinxt ('self.mousePressPos',self.mousePressPos)
 		if self.mousePressPos is not None:
 			distanceTravelled = event.pos().x() - self.mousePressPos
-			#prinxt (event.pos().x() - self.mousePressPos)
-			#if distanceTravelled > 0:
+##			prinxt (event.pos().x() - self.mousePressPos)
+##			if distanceTravelled > 0:
 			self.wheelNotches.emit(0.02 * distanceTravelled)
-			#else:
-			#    self.wheelNotches.emit(-0.1)
+##			#else:
+##			   self.wheelNotches.emit(-0.1)
 			self.mousePressPos  = event.pos().x()
 		else:
 			super(SynchableGraphicsView, self).mouseMoveEvent(event)
@@ -196,10 +202,10 @@ class SynchableGraphicsView(QtGui.QGraphicsView):
 
 		:param QKeyEvent keyEvent: instance of |QKeyEvent|"""
 		assert isinstance(keyEvent, QtGui.QKeyEvent)
-		#prinxt("graphicsView keyRelease count=%d, autoRepeat=%s" %
-				#(keyEvent.count(), keyEvent.isAutoRepeat()))
+##		prinxt("graphicsView keyRelease count=%d, autoRepeat=%s" %
+##				(keyEvent.count(), keyEvent.isAutoRepeat()))
 		keyEvent.ignore()
-		#super(SynchableGraphicsView, self).keyReleaseEvent(keyEvent)
+##		super(SynchableGraphicsView, self).keyReleaseEvent(keyEvent)
 
 	# ------------------------------------------------------------------
 
@@ -224,11 +230,11 @@ class SynchableGraphicsView(QtGui.QGraphicsView):
 		u = self._transform
 
 		if False:
-			#prinxt("t = ")
+##			prinxt("t = ")
 			self.dumpTransform(t, "    ")
-			#prinxt("u = ")
+##			prinxt("u = ")
 			self.dumpTransform(u, "    ")
-			#prinxt("")
+##			prinxt("")
 
 		if (different(t.m11(), u.m11()) or
 			different(t.m22(), u.m22()) or
@@ -237,7 +243,8 @@ class SynchableGraphicsView(QtGui.QGraphicsView):
 			different(t.m31(), u.m31()) or
 			different(t.m32(), u.m32())):
 			self._transform = t
-			self.transformChanged.emit()
+			if _ENABLE_METHODS_THAT_DO_NOTHING:
+				self.transformChanged.emit()
 			result = True
 		return result
 
@@ -296,13 +303,11 @@ class SynchableGraphicsView(QtGui.QGraphicsView):
 				self._handDrag = False
 				self.setDragMode(QtGui.QGraphicsView.NoDrag)
 
-	# ------------------------------------------------------------------
-
-	def dumpTransform(self, t, padding=""):
-		"""Dump the transform t to stdout.
-
-		:param t: the transform to dump
-		:param str padding: each line is preceded by padding"""
+##	def dumpTransform(self, t, padding=""):
+##		"""Dump the transform t to stdout.
+##
+##		:param t: the transform to dump
+##		:param str padding: each line is preceded by padding"""
 ##        print("%s%5.3f %5.3f %5.3f" % (padding, t.m11(), t.m12(), t.m13()))
 ##        print("%s%5.3f %5.3f %5.3f" % (padding, t.m21(), t.m22(), t.m23()))
 ##        print("%s%5.3f %5.3f %5.3f" % (padding, t.m31(), t.m32(), t.m33()))
@@ -333,19 +338,21 @@ class ImageViewer(QtGui.QFrame):
 		self._view = SynchableGraphicsView(self._scene)
 
 		self._view.setInteractive(False)
-		#self._view.setCacheMode(QtGui.QGraphicsView.CacheBackground)
+		self._view.setCacheMode(QtGui.QGraphicsView.CacheBackground)
 		self._view.setViewportUpdateMode(QtGui.QGraphicsView.MinimalViewportUpdate)
 		#self._view.setViewportUpdateMode(QtGui.QGraphicsView.SmartViewportUpdate)
 		#self._view.setTransformationAnchor(QtGui.QGraphicsView.NoAnchor)
 		self._view.setTransformationAnchor(QtGui.QGraphicsView.AnchorViewCenter)
 
-		# doesnt work
-		# self._view.setResizeAnchor(QtGui.QGraphicsView.AnchorUnderMouse)
+##		doesnt work
+##		self._view.setResizeAnchor(QtGui.QGraphicsView.AnchorUnderMouse)
 
 		#pass along underlying signals
-		self._scene.changed.connect(self.sceneChanged)
-		self._view.transformChanged.connect(self.transformChanged)
-		self._view.scrollChanged.connect(self.scrollChanged)
+		if _SCENE_CHANGED_SIGNAL:
+			self._scene.changed.connect(self.sceneChanged)
+		if _ENABLE_METHODS_THAT_DO_NOTHING:
+			self._view.transformChanged.connect(self.transformChanged)
+			self._view.scrollChanged.connect(self.scrollChanged)
 		self._view.wheelNotches.connect(self.handleWheelNotches)
 
 ##        gridSize = 10
@@ -360,7 +367,10 @@ class ImageViewer(QtGui.QFrame):
 ##        self._scene.setBackgroundBrush(QtGui.QBrush(backgroundPixmap))
 		self._view.setRenderHint(QtGui.QPainter.SmoothPixmapTransform)
 
-		self._pixmapItem = QtGui.QGraphicsPixmapItem(scene=self._scene)
+		if qshot._QT5:
+			self._pixmapItem = QtGui.QGraphicsPixmapItem()
+		else:
+			self._pixmapItem = QtGui.QGraphicsPixmapItem(scene=self._scene)
 		if pixmap:
 			if isinstance(pixmap, basestring):
 				pixmap = QtGui.QPixmap(pixmap)
@@ -372,7 +382,7 @@ class ImageViewer(QtGui.QFrame):
 
 		layout = QtGui.QGridLayout()
 		layout.setContentsMargins(0, 0, 0, 0)
-		#layout.setSpacing(0)
+##		layout.setSpacing(0)
 
 ##        self._label = QtGui.QLabel()
 ##        #self._label.setFrameStyle(QtGui.QFrame.Panel | QtGui.QFrame.Raised)
@@ -382,7 +392,7 @@ class ImageViewer(QtGui.QFrame):
 ##        self.viewName = name
 
 		layout.addWidget(self._view, 0, 0)
-		#layout.addWidget(self._label, 0, 0, QtCore.Qt.AlignTop | QtCore.Qt.AlignLeft)
+##		layout.addWidget(self._label, 0, 0, QtCore.Qt.AlignTop | QtCore.Qt.AlignLeft)
 		self.setLayout(layout)
 
 		self.enableScrollBars(False)
@@ -393,18 +403,23 @@ class ImageViewer(QtGui.QFrame):
 
 	# ------------------------------------------------------------------
 
-	sceneChanged = QtCore.pyqtSignal('QList<QRectF>')
-	"""Scene Changed **Signal**.
 
-    Emitted whenever the |QGraphicsScene| content changes."""
+	if _SCENE_CHANGED_SIGNAL:
+		sceneChanged = QtCore.Signal('QList<QRectF>')
+		#sceneChanged = QtCore.Signal(QtCore.QRectF)
+		"""Scene Changed **Signal**.
 
-	transformChanged = QtCore.pyqtSignal()
-	"""Transformed Changed **Signal**.
+		Emitted whenever the |QGraphicsScene| content changes."""
+
+	if _ENABLE_METHODS_THAT_DO_NOTHING:
+		transformChanged = QtCore.Signal()
+		"""Transformed Changed **Signal**.
 
     Emitted whenever the |QGraphicsView| Transform matrix has been changed."""
 
-	scrollChanged = QtCore.pyqtSignal()
-	"""Scroll Changed **Signal**.
+	if _ENABLE_METHODS_THAT_DO_NOTHING:
+		scrollChanged = QtCore.Signal()
+		"""Scroll Changed **Signal**.
 
     Emitted whenever the scrollbar position or range has changed."""
 
@@ -500,63 +515,63 @@ class ImageViewer(QtGui.QFrame):
 
 	# ------------------------------------------------------------------
 
-	@QtCore.pyqtSlot()
+	@QtCore.Slot()
 	def scrollToTop(self):
 		"""Scroll to top of image."""
 		self._view.scrollToTop()
 
-	@QtCore.pyqtSlot()
+	@QtCore.Slot()
 	def scrollToBottom(self):
 		"""Scroll to bottom of image."""
 		self._view.scrollToBottom()
 
-	@QtCore.pyqtSlot()
+	@QtCore.Slot()
 	def scrollToBegin(self):
 		"""Scroll to left side of image."""
 		self._view.scrollToBegin()
 
-	@QtCore.pyqtSlot()
+	@QtCore.Slot()
 	def scrollToEnd(self):
 		"""Scroll to right side of image."""
 		self._view.scrollToEnd()
 
-	@QtCore.pyqtSlot()
+	@QtCore.Slot()
 	def centerView(self):
 		"""Center image in view."""
 		self._view.centerView()
 
-	@QtCore.pyqtSlot(bool)
+	@QtCore.Slot(bool)
 	def enableScrollBars(self, enable):
 		"""Set visiblility of the view's scrollbars.
 
 		:param bool enable: True to enable the scrollbars """
 		self._view.enableScrollBars(enable)
 
-	@QtCore.pyqtSlot(bool)
+	@QtCore.Slot(bool)
 	def enableHandDrag(self, enable):
 		"""Set whether dragging the view with the hand cursor is allowed.
 
 		:param bool enable: True to enable hand dragging """
 		self._view.enableHandDrag(enable)
 
-	@QtCore.pyqtSlot()
+	@QtCore.Slot()
 	def zoomIn(self):
 		"""Zoom in on image."""
 		self.scaleImage(self._zoomFactorDelta)
 
-	@QtCore.pyqtSlot()
+	@QtCore.Slot()
 	def zoomOut(self):
 		"""Zoom out on image."""
 		self.scaleImage(1 / self._zoomFactorDelta)
 
-	@QtCore.pyqtSlot()
+	@QtCore.Slot()
 	def actualSize(self):
 		"""Change zoom to show image at actual size.
 
 		(image pixel is equal to screen pixel)"""
 		self.scaleImage(1.0, combine=False, anchorToMouse=False)
 
-	@QtCore.pyqtSlot()
+	@QtCore.Slot()
 	def fitToWindow(self, force=False):
 		"""Fit image within view."""
 		if (self.SCALED and not force) or not self._pixmapItem.pixmap():
@@ -571,7 +586,7 @@ class ImageViewer(QtGui.QFrame):
 		super(ImageViewer, self).resizeEvent(event)
 		self.fitToWindow()
 
-	@QtCore.pyqtSlot()
+	@QtCore.Slot()
 	def fitWidth(self):
 		"""Fit image width to view width."""
 		if not self._pixmapItem.pixmap():
@@ -582,7 +597,7 @@ class ImageViewer(QtGui.QFrame):
 		factor = viewRect.width() / self._pixmapItem.pixmap().width()
 		self.scaleImage(factor, combine=False)
 
-	@QtCore.pyqtSlot()
+	@QtCore.Slot()
 	def fitHeight(self):
 		"""Fit image height to view height."""
 		if not self._pixmapItem.pixmap():
@@ -776,7 +791,7 @@ class ImageViewer(QtGui.QFrame):
 
 import qshot.qt.qthelpers as qth
 class ToolBar(QtGui.QToolBar):
-	wheelChange = QtCore.pyqtSignal(int)
+	wheelChange = QtCore.Signal(int)
 
 	def __init__(self, parent, viewer, qshotWindow=None):
 		super(ToolBar, self).__init__(parent)
@@ -855,17 +870,17 @@ class MainWindow(QtGui.QWidget):
 		layout.addWidget(self._imageViewer)
 
 		#self._imageViewer.sceneChanged.connect(self.sceneChanged)
-		self._imageViewer.transformChanged.connect(self.transformChanged)
-		self._imageViewer.scrollChanged.connect(self.scrollChanged)
+		if _ENABLE_METHODS_THAT_DO_NOTHING:
+			self._imageViewer.transformChanged.connect(self.transformChanged)
+			self._imageViewer.scrollChanged.connect(self.scrollChanged)
 		self._imageViewer._view.wheelChange.connect(self.switchImage)
 		self.toolbar.wheelChange.connect(self.switchImage)
 
-		#self.
-		#self._imageViewer.enableScrollBars(True)
-		#self._imageViewer.enableHandDrag(True)
-
-		#self.createActions()
-		#self.createMenus()
+##		self._imageViewer.enableScrollBars(True)
+##		self._imageViewer.enableHandDrag(True)
+##
+##		self.createActions()
+##		self.createMenus()
 
 		self.eventCounter = 0
 		self._imageViewer.enableHandDrag(True)
@@ -926,44 +941,47 @@ class MainWindow(QtGui.QWidget):
 			self._imageViewer.pixmap = QtGui.QPixmap(imgPath)
 			self.setWindowTitle(os.path.basename(imgPath))
 
-	@QtCore.pyqtSlot(list)
-	def sceneChanged(self, rects):
-		"""Triggered when the underlying graphics scene has changed.
+	# has no side effects
+	if _SCENE_CHANGED_SIGNAL:
+		@QtCore.Slot(list)
+		def sceneChanged(self, rects):
+			"""Triggered when the underlying graphics scene has changed.
 
-		:param list rects: scene rectangles that indicate the area that
-		                   has been changed."""
-		r = self._imageViewer._sceneRect
-		#prinxt("%3d Scene changed = (%.2f,%.2f,%.2f,%.2f %.2fx%.2f)" %
-		#      (self.eventCounter, r.left(), r.top(), r.right(), r.bottom(),
-		#       r.width(), r.height()))
-		self.eventCounter += 1
+			:param list rects: scene rectangles that indicate the area that
+							   has been changed."""
+			r = self._imageViewer._sceneRect
+##			prinxt("%3d Scene changed = (%.2f,%.2f,%.2f,%.2f %.2fx%.2f)" %
+##			     (self.eventCounter, r.left(), r.top(), r.right(), r.bottom(),
+##			      r.width(), r.height()))
+			self.eventCounter += 1
 
-	@QtCore.pyqtSlot()
-	def transformChanged(self):
-		"""Triggered when the underlying view has been scaled, translated,
-		or rotated.
+	if _ENABLE_METHODS_THAT_DO_NOTHING:
+		@QtCore.Slot()
+		def transformChanged(self):
+			"""Triggered when the underlying view has been scaled, translated,
+			or rotated.
 
-		In practice, only scaling occurs."""
-		#prinxt("%3d transform changed = " % self.eventCounter)
-		self._imageViewer.dumpTransform()
-		self.eventCounter += 1
+			In practice, only scaling occurs."""
+			#prinxt("%3d transform changed = " % self.eventCounter)
+			self._imageViewer.dumpTransform()
+			self.eventCounter += 1
 
-	@QtCore.pyqtSlot()
-	def scrollChanged(self):
-		"""Triggered when the views scrollbars have changed."""
-		hbar = self._imageViewer._horizontalScrollBar
-		hpos = hbar.value()
-		hmin = hbar.minimum()
-		hmax = hbar.maximum()
+		@QtCore.Slot()
+		def scrollChanged(self):
+			"""Triggered when the views scrollbars have changed."""
+			hbar = self._imageViewer._horizontalScrollBar
+			hpos = hbar.value()
+			hmin = hbar.minimum()
+			hmax = hbar.maximum()
 
-		vbar = self._imageViewer._verticalScrollBar
-		vpos = vbar.value()
-		vmin = vbar.minimum()
-		vmax = vbar.maximum()
+			vbar = self._imageViewer._verticalScrollBar
+			vpos = vbar.value()
+			vmin = vbar.minimum()
+			vmax = vbar.maximum()
 
-		#prinxt("%3d scroll changed h=(%d,%d,%d) v=(%d,%d,%d)" %
-		#      (self.eventCounter, hpos,hmin,hmax, vpos,vmin,vmax))
-		self.eventCounter += 1
+			#prinxt("%3d scroll changed h=(%d,%d,%d) v=(%d,%d,%d)" %
+			#      (self.eventCounter, hpos,hmin,hmax, vpos,vmin,vmax))
+			self.eventCounter += 1
 
 	# ------------------------------------------------------------------
 
@@ -1057,10 +1075,6 @@ class MainWindow(QtGui.QWidget):
 	def _addToolBar(self):
 		self.toolbar = ToolBar(self, self._imageViewer, self._qshotWindow)
 
-
-
-#    sys.exit(app.exec_())
-
 ##def imageWindow(parent, paths):#, maxWidth, maxHeight):
 ####    pixmap = QtGui.QPixmap(path)
 ####    if (not pixmap or
@@ -1144,8 +1158,8 @@ if __name__ == '__main__':
 	from qshot import Path
 	from qshot.qt.launch import launch
 	launch(MainWindow, parent=None,
-		   images=Path(r"D:\Google Drive\pix_SATAN\pulp2").files('*.jpg'),
-		   dark=True)
+		   images = Path(r'C:\qvisten_pipeline\GIGAPY\pix').files('*.jpg'),
+		   dark = True)
 ##
 ##    app = QtGui.QApplication(sys.argv)
 ##    win = imageWindow(None, Path(r"D:\Google Drive\pix").files('*.jpg'))
@@ -1154,43 +1168,40 @@ if __name__ == '__main__':
 ##    app.exec_()
 
 
-"""
-    def mousePressEvent(self, event):
-#		prinxt "self.image.width() = %d" % self.image.width()
-#		prinxt "self.image.height() = %d" % self.image.height()
-#		prinxt "self.image.size() = %s" % self.image.size()
-#		prinxt "self.size() = %s" % self.size()
-#		prinxt "event.pos() = %s" % event.pos()
-	if event.button() == QtCore.Qt.LeftButton:
-	    self.lastPoint = event.pos()
-	    self.scribbling = True
 
-    def mouseMoveEvent(self, event):
-	    if (event.buttons() & QtCore.Qt.LeftButton) and self.scribbling:
-		    self.drawLineTo(event.pos())
+##    def mousePressEvent(self, event):
+###		prinxt "self.image.width() = %d" % self.image.width()
+###		prinxt "self.image.height() = %d" % self.image.height()
+###		prinxt "self.image.size() = %s" % self.image.size()
+###		prinxt "self.size() = %s" % self.size()
+###		prinxt "event.pos() = %s" % event.pos()
+##	if event.button() == QtCore.Qt.LeftButton:
+##	    self.lastPoint = event.pos()
+##	    self.scribbling = True
+##
+##    def mouseMoveEvent(self, event):
+##	    if (event.buttons() & QtCore.Qt.LeftButton) and self.scribbling:
+##		    self.drawLineTo(event.pos())
+##
+##    def mouseReleaseEvent(self, event):
+##	    if event.button() == QtCore.Qt.LeftButton and self.scribbling:
+##		    self.drawLineTo(event.pos())
+##		    self.scribbling = False
 
-    def mouseReleaseEvent(self, event):
-	    if event.button() == QtCore.Qt.LeftButton and self.scribbling:
-		    self.drawLineTo(event.pos())
-		    self.scribbling = False
-"""
 
-
-"""
-http://stackoverflow.com/questions/19113532/qgraphicsview-zooming-in-and-out-under-mouse-position-using-mouse-wheel
-	def wheelEvent(self, evt):
-		#Remove possible Anchors
-		self.setTransformationAnchor(QtGui.QGraphicsView.NoAnchor)
-		self.setResizeAnchor(QtGui.QGraphicsView.NoAnchor)
-		#Get Scene Pos
-		target_viewport_pos = self.mapToScene(evt.pos())
-		#Translate Scene
-		self.translate(target_viewport_pos.x(),target_viewport_pos.y())
-		# ZOOM
-		if evt.delta() > 0:
-			self.zoomFactor = (1.2)
-		else:
-			self.zoomFactor = (0.83333)
-		# Translate back
-		self.translate(-target_viewport_pos.x(),-target_viewport_pos.y())
-"""
+##http://stackoverflow.com/questions/19113532/qgraphicsview-zooming-in-and-out-under-mouse-position-using-mouse-wheel
+##	def wheelEvent(self, evt):
+##		#Remove possible Anchors
+##		self.setTransformationAnchor(QtGui.QGraphicsView.NoAnchor)
+##		self.setResizeAnchor(QtGui.QGraphicsView.NoAnchor)
+##		#Get Scene Pos
+##		target_viewport_pos = self.mapToScene(evt.pos())
+##		#Translate Scene
+##		self.translate(target_viewport_pos.x(),target_viewport_pos.y())
+##		# ZOOM
+##		if evt.delta() > 0:
+##			self.zoomFactor = (1.2)
+##		else:
+##			self.zoomFactor = (0.83333)
+##		# Translate back
+##		self.translate(-target_viewport_pos.x(),-target_viewport_pos.y())
