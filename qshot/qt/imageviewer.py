@@ -20,17 +20,10 @@ import platform
 import sys
 
 import qshot
-##SCENE_CHANGED_SIGNAL = False # avoid total Maya 2017 crash
-##if qshot.QT_VERSION=='PyQt5':
-##	from PyQt5.QtWidgets import QFrame
-##elif  qshot.QT_VERSION=='PySide2':
-##	from PySide2.QtWidgets import QFrame
-##else:
-##	from QtGui.QFrame import QFrame
-##	SCENE_CHANGED_SIGNAL = True
 
 # avoid total Maya 2017 crash on QGraphicsScene.sceneChanged signal
-SCENE_CHANGED_SIGNAL = qshot.QT_VERSION!='PySide2'
+_SCENE_CHANGED_SIGNAL = qshot.QT_VERSION!='PySide2'
+_ENABLE_METHODS_THAT_DO_NOTHING = False
 
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.config2.color as colorconf
@@ -65,7 +58,8 @@ class SynchableGraphicsView(QtGui.QGraphicsView):
 
 	#Signals
 
-	transformChanged = QtCore.Signal()
+	if _ENABLE_METHODS_THAT_DO_NOTHING:
+		transformChanged = QtCore.Signal()
 	"""Transformed Changed **Signal**.
 
     Emitted whenever the |QGraphicsView| Transform matrix has been
@@ -249,7 +243,8 @@ class SynchableGraphicsView(QtGui.QGraphicsView):
 			different(t.m31(), u.m31()) or
 			different(t.m32(), u.m32())):
 			self._transform = t
-			self.transformChanged.emit()
+			if _ENABLE_METHODS_THAT_DO_NOTHING:
+				self.transformChanged.emit()
 			result = True
 		return result
 
@@ -333,8 +328,8 @@ class ImageViewer(QtGui.QFrame):
 
 		self.SCALED = False
 
-		#self.setFrameStyle(QFrame.Sunken | QFrame.StyledPanel)
-		self.setFrameStyle(QFrame.NoFrame)
+		#self.setFrameStyle(QtGui.QFrame.Sunken | QtGui.QFrame.StyledPanel)
+		self.setFrameStyle(QtGui.QFrame.NoFrame)
 
 		self._relativeScale = 1.0 #scale relative to other ImageViewer instances
 		self._zoomFactorDelta = 1.25
@@ -353,10 +348,11 @@ class ImageViewer(QtGui.QFrame):
 ##		self._view.setResizeAnchor(QtGui.QGraphicsView.AnchorUnderMouse)
 
 		#pass along underlying signals
-		if SCENE_CHANGED_SIGNAL:
+		if _SCENE_CHANGED_SIGNAL:
 			self._scene.changed.connect(self.sceneChanged)
-		self._view.transformChanged.connect(self.transformChanged)
-		self._view.scrollChanged.connect(self.scrollChanged)
+		if _ENABLE_METHODS_THAT_DO_NOTHING:
+			self._view.transformChanged.connect(self.transformChanged)
+			self._view.scrollChanged.connect(self.scrollChanged)
 		self._view.wheelNotches.connect(self.handleWheelNotches)
 
 ##        gridSize = 10
@@ -371,7 +367,7 @@ class ImageViewer(QtGui.QFrame):
 ##        self._scene.setBackgroundBrush(QtGui.QBrush(backgroundPixmap))
 		self._view.setRenderHint(QtGui.QPainter.SmoothPixmapTransform)
 
-		if qshot._PYQT5:
+		if qshot._QT5:
 			self._pixmapItem = QtGui.QGraphicsPixmapItem()
 		else:
 			self._pixmapItem = QtGui.QGraphicsPixmapItem(scene=self._scene)
@@ -389,8 +385,8 @@ class ImageViewer(QtGui.QFrame):
 ##		layout.setSpacing(0)
 
 ##        self._label = QtGui.QLabel()
-##        #self._label.setFrameStyle(QFrame.Panel | QFrame.Raised)
-##        self._label.setFrameStyle(QFrame.Panel)
+##        #self._label.setFrameStyle(QtGui.QFrame.Panel | QtGui.QFrame.Raised)
+##        self._label.setFrameStyle(QtGui.QFrame.Panel)
 ##        self._label.setAutoFillBackground(True);
 ##        self._label.setBackgroundRole(QtGui.QPalette.ToolTipBase)
 ##        self.viewName = name
@@ -408,20 +404,22 @@ class ImageViewer(QtGui.QFrame):
 	# ------------------------------------------------------------------
 
 
-	if SCENE_CHANGED_SIGNAL:
+	if _SCENE_CHANGED_SIGNAL:
 		sceneChanged = QtCore.Signal('QList<QRectF>')
 		#sceneChanged = QtCore.Signal(QtCore.QRectF)
 		"""Scene Changed **Signal**.
 
 		Emitted whenever the |QGraphicsScene| content changes."""
 
-	transformChanged = QtCore.Signal()
-	"""Transformed Changed **Signal**.
+	if _ENABLE_METHODS_THAT_DO_NOTHING:
+		transformChanged = QtCore.Signal()
+		"""Transformed Changed **Signal**.
 
     Emitted whenever the |QGraphicsView| Transform matrix has been changed."""
 
-	scrollChanged = QtCore.Signal()
-	"""Scroll Changed **Signal**.
+	if _ENABLE_METHODS_THAT_DO_NOTHING:
+		scrollChanged = QtCore.Signal()
+		"""Scroll Changed **Signal**.
 
     Emitted whenever the scrollbar position or range has changed."""
 
@@ -671,8 +669,7 @@ class ImageViewer(QtGui.QFrame):
 
 	def dumpTransform(self):
 		"""Dump view transform to stdout."""
-		pass
-##		self._view.dumpTransform(self._view.transform(), " "*4)
+		self._view.dumpTransform(self._view.transform(), " "*4)
 
 	def createActions(self):
 		"""Create actions for the menus."""
@@ -873,8 +870,9 @@ class MainWindow(QtGui.QWidget):
 		layout.addWidget(self._imageViewer)
 
 		#self._imageViewer.sceneChanged.connect(self.sceneChanged)
-		self._imageViewer.transformChanged.connect(self.transformChanged)
-		self._imageViewer.scrollChanged.connect(self.scrollChanged)
+		if _ENABLE_METHODS_THAT_DO_NOTHING:
+			self._imageViewer.transformChanged.connect(self.transformChanged)
+			self._imageViewer.scrollChanged.connect(self.scrollChanged)
 		self._imageViewer._view.wheelChange.connect(self.switchImage)
 		self.toolbar.wheelChange.connect(self.switchImage)
 
@@ -943,7 +941,8 @@ class MainWindow(QtGui.QWidget):
 			self._imageViewer.pixmap = QtGui.QPixmap(imgPath)
 			self.setWindowTitle(os.path.basename(imgPath))
 
-	if SCENE_CHANGED_SIGNAL:
+	# has no side effects
+	if _SCENE_CHANGED_SIGNAL:
 		@QtCore.Slot(list)
 		def sceneChanged(self, rects):
 			"""Triggered when the underlying graphics scene has changed.
@@ -956,32 +955,33 @@ class MainWindow(QtGui.QWidget):
 ##			      r.width(), r.height()))
 			self.eventCounter += 1
 
-	@QtCore.Slot()
-	def transformChanged(self):
-		"""Triggered when the underlying view has been scaled, translated,
-		or rotated.
+	if _ENABLE_METHODS_THAT_DO_NOTHING:
+		@QtCore.Slot()
+		def transformChanged(self):
+			"""Triggered when the underlying view has been scaled, translated,
+			or rotated.
 
-		In practice, only scaling occurs."""
-		#prinxt("%3d transform changed = " % self.eventCounter)
-		self._imageViewer.dumpTransform()
-		self.eventCounter += 1
+			In practice, only scaling occurs."""
+			#prinxt("%3d transform changed = " % self.eventCounter)
+			self._imageViewer.dumpTransform()
+			self.eventCounter += 1
 
-	@QtCore.Slot()
-	def scrollChanged(self):
-		"""Triggered when the views scrollbars have changed."""
-		hbar = self._imageViewer._horizontalScrollBar
-		hpos = hbar.value()
-		hmin = hbar.minimum()
-		hmax = hbar.maximum()
+		@QtCore.Slot()
+		def scrollChanged(self):
+			"""Triggered when the views scrollbars have changed."""
+			hbar = self._imageViewer._horizontalScrollBar
+			hpos = hbar.value()
+			hmin = hbar.minimum()
+			hmax = hbar.maximum()
 
-		vbar = self._imageViewer._verticalScrollBar
-		vpos = vbar.value()
-		vmin = vbar.minimum()
-		vmax = vbar.maximum()
+			vbar = self._imageViewer._verticalScrollBar
+			vpos = vbar.value()
+			vmin = vbar.minimum()
+			vmax = vbar.maximum()
 
-		#prinxt("%3d scroll changed h=(%d,%d,%d) v=(%d,%d,%d)" %
-		#      (self.eventCounter, hpos,hmin,hmax, vpos,vmin,vmax))
-		self.eventCounter += 1
+			#prinxt("%3d scroll changed h=(%d,%d,%d) v=(%d,%d,%d)" %
+			#      (self.eventCounter, hpos,hmin,hmax, vpos,vmin,vmax))
+			self.eventCounter += 1
 
 	# ------------------------------------------------------------------
 
@@ -1158,7 +1158,7 @@ if __name__ == '__main__':
 	from qshot import Path
 	from qshot.qt.launch import launch
 	launch(MainWindow, parent=None,
-		   images = Path('C:/Users/jo/Pictures').files('*.jpg'),
+		   images = Path(r'C:\qvisten_pipeline\GIGAPY\pix').files('*.jpg'),
 		   dark = True)
 ##
 ##    app = QtGui.QApplication(sys.argv)

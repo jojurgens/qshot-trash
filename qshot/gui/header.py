@@ -24,7 +24,7 @@ else:
 	import qshot.ui.qshot_header_ui as qshot_ui
 
 
-extra_header_shit = 'qshot-' in __file__ #or qshot.USERNAME in ('jo','joju')
+extra_header_shit = qshot.USERNAME in ('jo','joju')
 SHOW_WMI_MEMORY = False # wmi hangs qshot
 _OPTIONS = {
     'button_duplicate':  extra_header_shit,
@@ -692,7 +692,7 @@ class StatusBarContents(object):
 		self.infoLabel.setStyleSheet('border: 0px solid transparent; padding:2px; margin-right:5px')
 		self.infoLabel.setAlignment(Qt.AlignRight)
 
-		self.memoryLabel = QtGui.QLabel('faen')
+		self.memoryLabel = QtGui.QLabel('memory usage')
 		self.infoLabel.setMinimumWidth(70)
 		self.memoryLabel.setStyleSheet('border: 0px solid transparent; padding:2px; margin-right:5px')
 		self.memoryLabel.setAlignment(Qt.AlignRight)
@@ -729,31 +729,32 @@ class StatusBarContents(object):
 		# This can sometimes be extremely slow, so it should be disabled by default
 		# I think I tried putting it in a QThread at some point, but must have done
 		# something wrong, cause it still caused hangs
-		return
-		#tm = time.time()
-		#try:
-		#	from wmi import WMI
-		#	w = WMI('.')
-		#	query =  w.query(("SELECT WorkingSet FROM Win32_PerfRawData_PerfProc_Process "
-		#                      "WHERE IDProcess=%d" % os.getpid()))
-		#	result = int(query[0].WorkingSet) / 1024.0 / 1024.0
-		#
-		#	if result > 1800:
-		#		if not hasattr(self, 'MEMORY_WARNING'):
-		#			self.show_message('My head is gonna explode',
-		#		                      'qShot is running out of memory. Please restart')
-		#			self.MEMORY_WARNING = True
-		#
-		#	result = str(round(result, 2))
-		#	self.memoryLabel.setText(
-		#        '<font color=grey>Memory: %s mb (%s)</font>' % (result, round(time.time()-tm, 4)))
-		#	#if not 'jxj' in __file__:
-		#	#	self.memoryLabel.hide()
-		#	if not self._wmi_inited:
-		#		print 'wmi:', round(time.time()-tm, 4)
-		#		self.__class__._wmi_inited = True
-		#except Exception as err:
-		#	self.memoryLabel.setText(str(err))
+		if not SHOW_WMI_MEMORY:
+			return
+		tm = time.time()
+		try:
+			from wmi import WMI
+			w = WMI('.')
+			query =  w.query(("SELECT WorkingSet FROM Win32_PerfRawData_PerfProc_Process "
+		                      "WHERE IDProcess=%d" % os.getpid()))
+			result = int(query[0].WorkingSet) / 1024.0 / 1024.0
+
+			if result > 1800:
+				if not hasattr(self, 'MEMORY_WARNING'):
+					self.show_message('My head is gonna explode',
+				                      'qShot is running out of memory. Please restart')
+					self.MEMORY_WARNING = True
+
+			result = str(round(result, 2))
+			self.memoryLabel.setText(
+		        '<font color=grey>Memory: %s mb (%s)</font>' % (result, round(time.time()-tm, 4)))
+			#if not 'jxj' in __file__:
+			#	self.memoryLabel.hide()
+			if not self._wmi_inited:
+				print 'wmi:', round(time.time()-tm, 4)
+				self.__class__._wmi_inited = True
+		except Exception as err:
+			self.memoryLabel.setText(str(err))
 
 
 # WMI Mmemory info QThread - seems this won't work, gui just hangs
