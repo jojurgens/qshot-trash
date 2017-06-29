@@ -2,8 +2,8 @@
 The saving is done by qshot.gui.main_config, while the settings are applied
 when the widgets are built *or is it shown_ dont remember)
 """
-
 import sys, time
+import warnings
 import qshot
 from qshot.qt import QtCore, QtGui
 import qshot.config as CONFIG
@@ -76,6 +76,9 @@ def _statefulWidget_qsettings(self):
 
 def _statefulWidget_applySettings(self):
 	try:
+		if not hasattr(self, 'get_settings'):
+			warnings.warn('Stateful widget has no get_settings method: %s' % self)
+			return False
 		settings = self.get_qsettings()
 		if not settings:
 			return False

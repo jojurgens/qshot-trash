@@ -41,7 +41,7 @@ OMINIBAR_SHOTSEARCH = False # page_layout
 
 TASK_LIMIT_BANG = False # reader_new
 # 2.3.7
-SPLITTABWIDGET = True # entity_tabs
+SPLITTABWIDGET = False # entity_tabs
 QUICKFILTERS = False
 FLICKCHARM = False
 

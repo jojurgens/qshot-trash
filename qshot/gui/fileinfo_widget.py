@@ -19,8 +19,8 @@ import qshot.config as CONFIG
 import qshot.projectpaths
 import qshot.gui.explorer_widget_scratch as scratch
 
-from qshot.loggers import get_logname, register_logger
-_LOGNAME = get_logname(__file__)
+import qshot.loggers as _loggers
+_LOGNAME = _loggers.get_logname(__file__)
 ADRESSBAR = False
 
 
@@ -29,15 +29,24 @@ TEXTFILES = ('.py .pyw .mel .txt .js .html .yaml .ini .editMA .rv'
              ' .log .nfo .xml .obj .mtl .xgen').split(' ')
 MOVIES = '.mov .mp4 .m4v .mpg .mpeg .avi'.split(' ')
 SHOW_MOV = True
+
+
+
 class FileInfoWidget(QtGui.QWidget):
+	#_log = _loggers.register_logger(_LOGNAME+'.FileInfoWidget')
+	_info, _debug, _debug2, _debug3 = \
+	    _loggers._make_sidebar_loggers2('_EXPLORER', '_EXPLORER.FileInfoWidget')
 	def __init__(self, parent, app_id):
 		super(FileInfoWidget, self).__init__(parent)
+		self._debug('')
 		self.main_layout = QtGui.QVBoxLayout(self)
 		self.setContentsMargins(0,0,0,0)
 		self.main_layout.setContentsMargins(0,0,0,0)
 		self.setLayout(self.main_layout)
 
+		self._debug2('build InfoTreeWidget')
 		self.treewidget = InfoTreeWidget(self)
+		self._debug2('build InfoTreeWidget done')
 
 		self.text = QtGui.QTextEdit(self)
 		self.text.setFont(QtGui.QFont('courier'))
@@ -49,17 +58,19 @@ class FileInfoWidget(QtGui.QWidget):
 		reload(imageviewer)
 		images = [(r"C:\qvisten_pipeline\GIGAPY\indifferent-cats-in-amateur-porn-10-559373.jpg")]
 
-		##if not qshot._PYQT5:
-		self.image = imageviewer.MainWindow(self, images, app_id=app_id)
-		self.image.setContentsMargins(0,0,0,0)
-		self.image.toolbar.hide()
-		self.image.layout().setContentsMargins(0,0,0,0)
-		#self.image.setFixedSize(320, 240)
+		if not qshot._QT5:
+			self.image = imageviewer.MainWindow(self, images, app_id=app_id)
+			self.image.setContentsMargins(0,0,0,0)
+			self.image.toolbar.hide()
+			self.image.layout().setContentsMargins(0,0,0,0)
+			self.main_layout.addWidget(self.image)
+			#self.image.setFixedSize(320, 240)
+		else:
+			self.image = None
 		self.setMaximumWidth(700)
 		##else:
 		##	self.image = QtGui.QWidget(self)
 
-		self.main_layout.addWidget(self.image)
 		self.movie = None#VideoPlayer(self, '')
 		self.main_layout.addWidget(self.text)
 		self.main_layout.addWidget(self.treewidget)
@@ -67,15 +78,17 @@ class FileInfoWidget(QtGui.QWidget):
 		self.showWidget('nada')
 		#print 'IMAGEVIEWER', round(time.time()-tm, 3)
 
-
 	def showWidget(self, which):
+		self._debug('')
 		self.text.setVisible(which=='text')
 		if self.movie:
 			self.movie.setVisible(which=='movie')
-		self.image.setVisible(which=='image')
+		if self.image:
+			self.image.setVisible(which=='image')
 		self.treewidget.setVisible(which=='treewidget')
 
 	def load(self, path):
+		self._debug(path)
 		if os.path.isdir(path):
 			return True
 
@@ -92,8 +105,9 @@ class FileInfoWidget(QtGui.QWidget):
 			self.showWidget('text')
 
 		elif any ([path.lower().endswith(x) for x in IMGFILES]):
-			self.showWidget('image')
-			self.image._imageViewer.pixmap = QtGui.QPixmap(path)
+			if self.image:
+				self.showWidget('image')
+				self.image._imageViewer.pixmap = QtGui.QPixmap(path)
 
 		elif path.endswith('.ma'):
 			self.set_maya_info(path)
@@ -158,6 +172,7 @@ class FileInfoWidget(QtGui.QWidget):
 
 
 	def set_maya_info(self, path):
+		self._debug(path)
 		import qshot.programs.maya.scene as scene
 		mscene = scene.MayaScene(path)
 		tm = time.time()
@@ -197,6 +212,7 @@ class FileInfoWidget(QtGui.QWidget):
 		self.text.hide()
 
 	def set_nuke_info(self, path):
+		self._debug(path)
 		from qshot.programs.nuke import nukefile
 		nf = nukefile.NukeFile(path)
 		writenodes = nf.get_writenodes()
@@ -210,7 +226,7 @@ class FileInfoWidget(QtGui.QWidget):
 		self.text.hide()
 
 	def set_movie_info(self, path):
-
+		self._debug(path)
 		self.text.hide()
 		self.image.hide()
 		self.treewidget.hide()
@@ -232,6 +248,8 @@ class FileInfoWidget(QtGui.QWidget):
 			self.movie.player.play()
 
 
+
+
 class DebugTab(QtGui.QWidget):
 	def __init__(self, parent):
 		super(DebugTab, self).__init__(parent)
@@ -249,13 +267,17 @@ class DebugTab(QtGui.QWidget):
 ROTFYLLING = 0
 from qshot.lib.dicts import sdict
 class InfoTreeWidget(QtGui.QTreeWidget):
+	_log = _loggers.register_logger(_LOGNAME+'.InfoTreeWidget')
+
 	def __init__(self, *args, **kwargs):
 		super(InfoTreeWidget, self).__init__(*args, **kwargs)
+		self._log.debug('')
 		#self.header().setHidden(True)
 		self.setSelectionMode(QtGui.QTreeWidget.SingleSelection)
 		self.header().setHorizontalScrollMode(QtGui.QAbstractItemView.ScrollPerPixel)
 		#self.header().setResizeMode(0, QHeaderView.ResizeToContents)
 		self.header().setStretchLastSection(True)
+		self.setColumnWidth(0, 150)
 		#self.setFirstColumnSpanned(True)
 		self.setColumnCount([2,3][ROTFYLLING])
 
@@ -273,6 +295,7 @@ class InfoTreeWidget(QtGui.QTreeWidget):
 		#self.setSortingEnabled(True)
 
 	def fill_maya(self, fileinfo, framerange, cameras, references, requires):
+		self._log.debug('')
 		self.clear()
 		fileinfo = sdict(dict((k, v) for k,v in fileinfo.items() \
 		                if k not in ('osv', 'application', '_file', '_initing', 'cutIdentifier')))
@@ -300,6 +323,7 @@ class InfoTreeWidget(QtGui.QTreeWidget):
 		self.fill([('Requires', requires)], 'list')
 
 	def fill_nuke(self, root, readnodes, writenodes, plugins):
+		self._log.debug('')
 		self.clear()
 
 		root.pop('userKnobs','')
@@ -348,6 +372,7 @@ class InfoTreeWidget(QtGui.QTreeWidget):
 
 
 	def fill(self, entries, datatype='dict'):
+		self._log.debug('')
 		for category, data in entries:
 			if category:
 				groupitem = QtGui.QTreeWidgetItem();
@@ -377,6 +402,7 @@ class InfoTreeWidget(QtGui.QTreeWidget):
 
 
 	def select_items(self, seqnames, blockSignals=True):
+		self._log.debug('')
 		if blockSignals:
 			self.blockSignals(True)
 		seqnames = map(unicode, seqnames)
@@ -393,7 +419,10 @@ class InfoTreeWidget(QtGui.QTreeWidget):
 		self.blockSignals(False)
 
 class SvnTab(QtGui.QWidget):
+	_log = _loggers.register_logger(_LOGNAME+'.SvnTab')
+
 	def __init__(self, parent):
+		self._log.debug('')
 		super(SvnTab, self).__init__(parent)
 		self.main_layout = QtGui.QVBoxLayout(self)
 		self.setLayout(self.main_layout)
@@ -408,6 +437,7 @@ class SvnTab(QtGui.QWidget):
 		self.main_layout.addWidget(self.text)
 
 	def load(self, path):
+		self._log.debug(path)
 		try:
 			try:
 				import qsvn.svnlog2 as svnlog

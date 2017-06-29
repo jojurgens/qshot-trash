@@ -55,6 +55,7 @@ else:
 
 class LazyWidget(__LazyWidgetBase):
 	signal_lazyWidgetBuilt = QtCore.Signal(str, str, object, object)
+	_debug = loggers.register_logger(_LOGNAME+'.LazyWidget').debug
 
 	def __init__(self, parent, build_method, whatsThisShit=''):#, widget_class_, **build_arguments):
 		super(LazyWidget, self).__init__(parent)
@@ -63,6 +64,7 @@ class LazyWidget(__LazyWidgetBase):
 		self._whatsThisShit = whatsThisShit
 
 	def showEvent(self, event):
+		self._debug('')
 		if not self._built and self.height() > 100: # and parent stackedlayaout lalala
 			self.build()
 		# PySide keeps doing this silly thing:
@@ -74,7 +76,8 @@ class LazyWidget(__LazyWidgetBase):
 		try:
 			super(LazyWidget, self).showEvent(event)
 		except TypeError as err:
-			print repr(err)
+			warnings.warn(repr(err))
+			self._debug(repr(err))
 
 	def isVisibleEnough(self):
 		if not self.isVisible():
@@ -90,6 +93,7 @@ class LazyWidget(__LazyWidgetBase):
 	def build(self):
 		tm = time.time()
 		if not self._built:
+			self._debug('LazyWidget.build')
 			tm = time.time()
 			self.child_widget = self._build_method()
 			self._built = True
@@ -104,6 +108,7 @@ class LazyWidget(__LazyWidgetBase):
 
 			self.signal_lazyWidgetBuilt.emit(self._whatsThisShit[0], self._whatsThisShit[1],
 						                     self, self.child_widget)
+			self._debug('LazyWidget.build done')
 		return self.child_widget
 
 
@@ -182,7 +187,9 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			self.__debug('expand subTabs')
 			splitter = self.parent().parent()
 			splitter.setSizes([splitter.height()-300, 300])
-			QtGui.QApplication.processEvents()
+			if not qshot._QT5:
+				self.__debug('processEvents')
+				QtGui.QApplication.processEvents()
 
 	def _getTabConfig(self):
 		return self._TabConfig_class(self)
@@ -228,16 +235,20 @@ class EntityTabWidget(__EntityTabWidgetBase):
 	def addLazyTab(self, class_, tabname, label, icon, **kwargs):
 		self.__debug('%s %s' % (class_.__name__, tabname))
 		def build_method():
-			self.__debug('Lazy build subtab - %s/%s' % (class_.__name__, tabname))
+			self.__debug('#837823 Lazy build subtab - %s/%s' % (class_.__name__, tabname))
 			self.tabs[tabname] = class_(self, config_page=self.config_page, **kwargs)
 			self.tabs[tabname].fuckName = tabname
+			self.__debug('#837823 Lazy build subtab DONE - %s/%s' % (class_.__name__, tabname))
 			return self.tabs[tabname]
 
+		self.__debug('#837823 Build LazyWidget - %s/%s' % (class_.__name__, tabname))
 		lazyWidget = LazyWidget(self, build_method, (tabname, label))
+
 		def ghgh(*x):
+			self.__debug('#837823 Emit signal_subTabs_lazyWidgetBuilt - %s/%s' % (class_.__name__, tabname))
 			self.signal_subTabs_lazyWidgetBuilt.emit(*x)
-		lazyWidget.signal_lazyWidgetBuilt.connect(
-			lambda *x: ghgh(self, *x))
+		lazyWidget.signal_lazyWidgetBuilt.connect(lambda *x: ghgh(self, *x))
+
 		self.addTab(lazyWidget, icon, label)
 		self.tabs[tabname] = lazyWidget
 		self.lazyTabs[tabname] = lazyWidget
@@ -1529,7 +1540,7 @@ class ExploreTab(_base):
 	__debug = loggers.register_logger(_LOGNAME+'.ExploreTab').debug
 
 	def __init__(self, parent, config_page):
-		self.__debug('')
+		self.__debug('Build ExploreTab')
 		tm = time.time()
 		self._WIDGETNAMEX = config_page['name']+'/ExploreTab'
 		super(ExploreTab, self).__init__(parent)
@@ -1546,8 +1557,10 @@ class ExploreTab(_base):
 		self.content = ExplorerWidget(self, SUBTAB_ARGS=config_page)
 		layout.addWidget(self.content)
 		loggers.timing('Build', 'EntTab built ExploreTab', tm)
+		self.__debug('Build ExploreTab done')
 
 	def clear(self):
+		self.__debug('Build ExploreTab done')
 		self.content.hide_widgets()
 
 

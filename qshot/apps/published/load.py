@@ -188,8 +188,6 @@ if 1:
 		if not assets_sorted:
 			return []
 
-
-
 		if qshot.QLOAD_SHOTS and qshot.USERNAME in ('jo','joju'):
 			load_seqlist(projectname, widget, self)
 

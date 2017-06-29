@@ -23,10 +23,10 @@ _DEFAULT_THUMBNAIL['filmstrip'] = {}
 
 def APP_execute_command(self, operation, args, __superclass_hack):
 	print "APP_execute_command '%s', %s" % (operation, args)
+	self._log.debug("APP_execute_command '%s', %s" % (operation, args))
 ##		if operation in self._commands._commands:
 ##			if operation in ('integrator_open_file', 'integrator_create_file'):
 ##				raise RuntimeError(operation)
-##			else:
 		#self._commands._execute_command(operation, self.context.filepath, self.context)
 
 	if operation in ('integrator_launch_file',):

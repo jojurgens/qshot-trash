@@ -440,23 +440,23 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def _addWidgetToolTips(self):
 		qth._addWidgetToolTips(self)
 
-
 	def _onSubtabBuilt(self, tabWidget, code, label, lazyWidget, widget):
 		# @8474874 goddamm laziness: Connect signals later
+		self._log.debug('')
 		if code == 'log' and hasattr(self, '_logEntriesHACK'):
 			for entry in self._logEntriesHACK:
 				self.fileList.sub_tabs.tabs['log'].load(entry)
 			del(self._logEntriesHACK)
 
-
 	def __misc(self): pass
 
 	def logEntry(self, operation, data):
+		self._log.debug('logEntry %s' % operation)
 		data = data or {}
 		data = data.copy()
 		data.update({'operation': operation,
 		             'filepath': data.get('filepath',''),
-		             'time': dt.datetime.now()})
+		             'time': dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')})
 		logTab = self.getTab('log')
 		if 'LazyWidget' not in str(logTab):
 			logTab.load(data)

@@ -14,7 +14,7 @@ from _timing import _time_load
 # TODO 2015-06-11: Refactor this so that we just use loglevel?
 if 'maya' in sys.executable.lower():
 	import pymel.all as p
-	LOGGING = p.optionVar.get('qscripts_logging', False)
+	LOGGING = qshot.USERNAME in ('jo','joju') or  p.optionVar.get('qscripts_logging', False)
 elif 'nuke' in sys.executable.lower():
 	LOGGING = True
 else:
@@ -317,6 +317,13 @@ def _make_sidebar_loggers(name): # qshot only
 	#        logger.debug,
 	#        logger.debug if NAG else lambda *x: x,
 	#        logger.debug if LOGALOT else lambda *x: x)
+	logger = register_logger(name)
+	return (logger.warn, logger.info, logger.debug, logger.error)
+
+
+def _make_sidebar_loggers2(what, name):
+	#NAG     = annoying_logging[what] > 1
+	#LOGALOT = annoying_logging['Sidebar-debug3']
 	logger = register_logger(name)
 	return (logger.warn, logger.info, logger.debug, logger.error)
 
