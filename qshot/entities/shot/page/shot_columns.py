@@ -218,6 +218,12 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			#self._columns_config.insert(index+2, ('vfx_cg', 'Render Priority', 'bool', True, {}))
 
 
+			index = [i for i,x in enumerate(self._columns_config)
+				     if isinstance(x, (list, tuple)) and x[0] == 'description']
+			index = index[0] + 1
+			self._columns_config.insert(index, ('sm_anim', 'Rv Comment', 'str', True, {'hidden': True}))
+
+
 
 		self.args = {
 		    'gridConfig': gridConfig or {},
