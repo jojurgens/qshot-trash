@@ -667,10 +667,10 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	dialogue           = sq.Column(sq.Unicode(1000), nullable=True)
 	dialogue_english   = sq.Column(sq.Unicode(1000), nullable=True)
 
-##	parent_id = sq.Column(sq.Integer, sq.ForeignKey(id))
-##	_cache_parent_child = sq.Column(sq.String(1024), default='')
-##	#_parent   = sq.Column(sq.String(256), default='')
-##	parent = sq.orm.relation('Shot', remote_side=[id], backref="children", lazy='select')
+	parent_id = sq.Column(sq.Integer, sq.ForeignKey(id))
+	_cache_parent_child = sq.Column(sq.String(1024), default='')
+	#_parent   = sq.Column(sq.String(256), default='')
+	parent = sq.orm.relation('Shot', remote_side=[id], backref="children", lazy='select')
 
 ##	# many2many link to same table
 ##	# http://docs.sqlalchemy.org/en/latest/orm/join_conditions.html#self-referential-many-to-many-relationship
@@ -694,6 +694,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 ##	                           backref="left_nodes"
 ##	)
 
+	# dont think this is in use
 	_duplicate = {
 	    'exclude': ['_thumbnail','code','created_at','created_by_id','created_by_str',
 	                'cut_duration','cut_in','cut_order','cut_out', 'edit_in','edit_out',
@@ -800,6 +801,17 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	def _validate_parent(self, key, parent):
 		if parent is None:
 			self._cache_parent_child = ''
+			#self.parent._validate_children('', self.parent.children)
+
+			data = {'parent': {'id': self.parent.id, 'code': self.parent.code},
+				    'children': [{'id': c.id, 'code': c.code}
+				                 for c in self.parent.children]}
+			import json
+			jsondata = json.dumps(data)
+
+			self.parent._cache_parent_child = jsondata
+			for s in self.parent.children:
+				s._cache_parent_child = jsondata
 ##			# When setting value on self to None, self.parent has already been
 ##			# set to None, so need to find the parent in another way, in order
 ##			# to change the corresponding value on the parent and siblings
@@ -834,6 +846,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 ##        ##
 		children = self.children[:]
 		children.append(value)
+		children = sorted(children, key=lambda x: x.id)
 
 		data = {'parent': {'id': self.id, 'code': self.code},
 		        'children': [{'id': c.id, 'code': c.code}

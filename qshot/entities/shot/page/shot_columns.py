@@ -19,6 +19,7 @@ import qshot.gui.columns.path_columns as path_columns
 from qshot.qt.color import Color2
 from qshot.configg.gui import look
 import qshot.gui.columns.misc_columns as misc_columns
+import qshot.gui.columns.entity_columns as entity_columns
 
 DEV = os.getenv('USERNAME', os.getenv('USER')).lower() in ('carl','hugo','jo','joju')
 
@@ -59,9 +60,11 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('sequence_id',    '',          'int',      DEV,    _audit_column),
 		    ('project_id',     '',          'int',      DEV,    _audit_column),
 		    ('_thumbnail',     'Thumbnail Text','str',  True,   _audit_column),
+
 		    ('seqname',        'Sequence',  'str',      DEV,    {'hidden': True,
 		                                                         'columnGroup': 'Main'}),
 		    ('shotgroup_id',   '',          'id',       True,   {'hidden': True}),
+
 		    ('scenename',      'Scene',     'str',      True,   {'hidden': not _MAYA,
 		                                                         'wordwrap': WORDWRAP,
 		                                                         'private': SM,
@@ -69,7 +72,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 
 		    ('code',          'Name',      'str',       SM,    {'wordwrap': False,
-		                                                        'cellDelegateClass': qgrid.EntityCodeDelegate,
+		                                                        'cellDelegateClass': entity_columns.ShotNameDelegate,
 		                                                        'multiEdit': False,
 		                                                        'font': {'bold': True},
 		                                                        'columnGroup': 'Main'}),

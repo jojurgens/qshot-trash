@@ -161,6 +161,8 @@ def _add_version_data(v):
 	return v
 
 def duplicate_version(version, shot, commit=True):
+	# Similar functions: api.duplicate.duplicate_version, api.version.duplicate_version
+	# This function is used by C:\qvisten_pipeline\qshot-dev\qshot\editorial\modify_shots.py
 	from qshot.api._base import resolve
 	from qshot.sql.model import Version
 	version = resolve('Version', version)
