@@ -133,7 +133,8 @@ class PlaybackMixin(object):
 			print prc.communicate()
 
 
-	def cmd_play(self, slectedOnly=False, step='', I_MEAN_CONVERT=False):
+	def cmd_play(self, slectedOnly=False, step='', I_MEAN_CONVERT=False,
+	             play_neighbors=False):
 		self._debug('PLAY')
 		slected = self.get_selected_entities()
 		if self.page_type=='Task':
@@ -160,7 +161,15 @@ class PlaybackMixin(object):
 			self.show_error('Nothing selected')
 			return
 
-		entities = self.get_selected_entities() if slectedOnly else self.ENTITY_LIST2
+		if play_neighbors:
+			entities = self.get_selected_entities()
+			import qshot.api.shot as api_shot
+			neighbors = api_shot.get_neighbours(entities[0], versions=True)
+			entities = [neighbors[0], entities[0], neighbors[1]]
+		else:
+			entities = self.get_selected_entities() \
+			    if slectedOnly else self.ENTITY_LIST2
+
 		try:
 			if any([x['version_latest'] == 'deferred_load' for x in entities]):
 				QtGui.QMessageBox.warning(self.widget, 'No Versions Loaded',
@@ -169,10 +178,12 @@ class PlaybackMixin(object):
 				return
 		except:
 			pass
+
 		if self.page_type=='Cut':
 			quicktime_TEMP_HACK2 = self.toolBar.playQuicktimeCheckBox.isChecked()
 		else:
 			quicktime_TEMP_HACK2 = False
+
 		rrvv = do_rv(self.page_type, entities,
 		             quicktime_TEMP_HACK2=quicktime_TEMP_HACK2,
 	                 playback_settings=self.config_global['playback'],

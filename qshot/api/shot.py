@@ -610,6 +610,46 @@ class _ShotNameMatch(object):
 def shot_searchstring(text):
 	return _ShotNameMatch(text).wildcard_text
 
+def get_neighbours(shot, versions=False):
+	"""Return the shot before and after given shot"""
+	if isinstance(shot, (int,long)):
+		shot = base.resolve('Shot', shot)
+	import qshot.reader2 as rd
+	shots = rd.find_shots(fancyfilters=[['project_id','is',shot['project_id']],
+	                                    ['sequence_id','is',shot['sequence_id']]],
+	                       joinedload=['versions'])
+
+	current_shot = [s for s in shots if s['id']==shot['id']]
+	idx = shots.index(current_shot[0])
+	if len(shots)==1:
+		return (None,None)
+	elif len(shots)==2:
+		return (None, shots[1]) if idx==0 else (shots[0],None)
+	elif idx==0:
+		return (None, shots[1])
+	elif idx==len(shots)-1:
+		return shots[-2], None
+	else:
+		return shots[idx-1], shots[idx+1]
+
+if __name__=='__main__':
+	def _test_get_neighbours(shot, expect):
+		before, after = get_neighbours(shot)
+		if expect[0]:
+			assert before['id']==expect[0]
+		else:
+			assert before is None
+		if expect[1]:
+			assert after['id']==expect[1]
+		else:
+			assert after is None
+	_test_get_neighbours(28439, (None, 28440))
+	_test_get_neighbours(28440, (28439, 28441))
+	_test_get_neighbours(32802, (32801, 28465))
+	_test_get_neighbours(28465, (32802, None))
+	_test_get_neighbours(26453, (None, None))
+	_test_get_neighbours(27929, (None, 27930))
+	_test_get_neighbours(27930, (27929, None))
 # 21 s01*
 # 21 1* - not 10 11 2
 # 6.5
