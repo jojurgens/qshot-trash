@@ -715,6 +715,7 @@ def find_takes(fancyfilters, text_search='', joinedload=None):
 	takes = query.extract()
 	for t in takes:
 		if not t['shotname']:
+			# This assumes standard shot name length, so will break on eg q001.0_s001.0b
 			t['shotname'] = t['code'][:13]
 
 	#versions = add_master_version('Take', takes,

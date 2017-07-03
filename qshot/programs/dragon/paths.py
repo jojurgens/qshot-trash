@@ -180,7 +180,7 @@ def get_paths(projectname = '',
 	args['hostname'] = hostname
 	args['shotname'] = shotname
 
-# qvisten naming convention
+	# qvisten naming convention
 	# - todo: setting for whether to split shotname
 	args['seq-name']       = seqname.replace('.','-')
 	args['seqname']        = seqname.replace('-','.')
