@@ -244,8 +244,8 @@ class MayaPublish(object):
 			                   "attribute in the Attribute Editor") % ', '.join(dupes))
 			raise Exception('Duplicate shot names')
 
-		from qconfig.naming import is_shotname
-		wrong  = [s for s in shotNames if not is_shotname(s)]
+		import qconfig.naming as qname
+		wrong  = [s for s in shotNames if not qname.is_shotname(s)]
 		if wrong:
 			ask = p.confirmDialog(
 			    t = 'Naming Error',

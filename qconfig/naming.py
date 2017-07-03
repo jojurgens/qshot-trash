@@ -1,4 +1,4 @@
-import os, sys
+import os, sys, warnings
 from qshot import Path
 
 # subfolders we may expect to find in an asset's folder
@@ -23,21 +23,17 @@ def _is_seq_shot_name(prefix, name):
        and name[4]=='.' \
        and name[5].isdigit()
 
-##	return all([len(name) == 6,
-##	            name[0]==prefix,
-##	            all([x.isdigit() for x in name[1:4]]),
-##	            name[4]=='.',
-##	            name[5].isdigit()])
-
 def is_seqname(name):
 	prefix = get('Sequence', 'prefix')
 	return _is_seq_shot_name(prefix, name)
+
 
 def is_shot_shortname(name):
 	# Good programmers would have used regular expressions.
 	# I'm not a good programmer.
 	prefix = get('Shot', 'prefix')
 	return _is_seq_shot_name(prefix, name)
+
 
 def is_shotname(name):
 	# todo: fail if name contains MORE than shotname?
@@ -46,9 +42,10 @@ def is_shotname(name):
 	splat = name.split('_')
 	return is_seqname(splat[0]) and is_shot_shortname(splat[1])
 
-##def startswith_shotname(name):
-##	return is_shotname(name[:13])
-
+if __name__=='__main__':
+	assert is_shotname('q001.0_s001.0')
+	assert is_shotname('q001.0_s001.0a')
+	assert is_shotname('q001.0_s0001.0a')
 
 
 def pad(num, errors='strict'):
@@ -75,7 +72,6 @@ def pad(num, errors='strict'):
 		raise ValueError(num)
 	return numstring
 
-#-------------------------------------------------------------------------------
 
 # NOT TESTED!
 def get_versionname_from_path(path):

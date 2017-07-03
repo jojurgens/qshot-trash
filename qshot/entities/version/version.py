@@ -2,7 +2,7 @@ from __future__ import division
 import os
 import re
 import datetime as dt
-import qconfig.naming as naming
+import qconfig.naming as qname
 from qshot.lib.timedate import epoch_to_datetime
 from qshot.lib.qpath import Path
 import qshot.lib.qpath.imseq
@@ -444,7 +444,7 @@ def is_versionname(name, steps=None):
 	if not len(splat)>2:
 		return False
 
-	if not naming.is_shotname('{0}_{1}'.format(*splat)): # no no, assumes too much
+	if not qname.is_shotname('{0}_{1}'.format(*splat)): # no no, assumes too much
 		return False
 
 	if not splat[2].split('-')[0] in steps: # cleanup pelle solan version names xxx-v001 or xxx_v001

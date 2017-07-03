@@ -789,9 +789,9 @@ def get_next_shotnumber(shots, insert_after=None):
 ##			return
 	if not shots:
 		return 1
-	import qconfig.naming as nm
+	import qconfig.naming as qname
 	if not insert_after:
-		shotnum = nm.shotnum(shots[-1])
+		shotnum = qname.shotnum(shots[-1])
 		shotnum = int(str(shotnum).split('.')[0]) + 1
 		return shotnum
 	raise NotImplementedError('insert_after')
