@@ -20,6 +20,7 @@ import warnings
 tm = time.time()
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.color import Color2
+import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.config as CONFIG
@@ -1100,10 +1101,8 @@ class ComboDelegate(BaseDelegate):
 
 	def createEditor(self, parent, option, index):
 		import qshot.qt.widgets.completer as cmpl
-##		self.model = self.parent().model()
 		self.index = index
 
-##		import qshot.qt.qthelpers as qth
 		combo = self.widget = FuckDolly(parent)
 
 		entries = [x for x in self.listGetter(parent, option, index) if x!='']
@@ -1209,6 +1208,8 @@ class FuckDolly(QtGui.QComboBox):
 	            }
 
 	    """)
+	def setValue(self, value):
+		qth.setComboValue(self, value, blockSignals=True)
 
 	def close(self):
 		"""Can be closed by TreeView.clickEvent, or self.keyReleaseEvent"""

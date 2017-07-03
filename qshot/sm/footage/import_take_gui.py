@@ -129,11 +129,12 @@ if __name__ == '__main__':
 	commands = [[__file__, x] for x in list('abcdefg')]
 	from qshot.qt.darkscheme import applyScheme
 	app = QtGui.QApplication([])
-	ui = ImportTakeDialog(None, {'projectname': 'hakkebakke',
-	                             'seqname':  'q100.0',
-	                             'shotname': 'q100.0_s005.0',
+	# G:/solan3/footage/q001.0/shots/q001.0_s019.0/take/q001-0_s019-0.dgn/q001-0_s019-0_Take_anim1-t1/take.xml
+	ui = ImportTakeDialog(None, {'projectname': 'solan3',
+	                             'seqname':  'q020.0',
+	                             'shotname': 'q020.0_s018.0',
 	                             'layer':    'anim1',
-	                             'takenum': 2})
+	                             'takenum': 1})
 	ui.resize(1000,700)
 	ui.show()
 	applyScheme(ui)
