@@ -161,7 +161,7 @@ class Importer(object):
 		self.project = None
 		self.sequence = None
 		self.result = None
-		self.shots = []
+		self.shots = {}
 		self.fps = fps
 		#self.args = {'enforce_start_on_zero': enforce_start_on_zero,
 		#             'fps': fps}
@@ -1273,7 +1273,9 @@ class SolanImportApp(ImportEdlApp):
 
 def _extract_shotdata(shots, strip_thumbnails=False):
 	pickleshots = {}
-	for k,s in shots.items():
+	if isinstance(shots, dict):
+		shots = shots.values()
+	for s in shots:
 		s = s.extract()
 		#s['CUT'] = s['CUT'].__dict__
 		s.pop('CUT', None)
