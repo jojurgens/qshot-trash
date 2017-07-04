@@ -30,7 +30,7 @@ To export audio for individual shots: ::
 
 # ...
 # NEWER VERSION OF THIS SCRIPT IN C:\qvisten_pipeline\qshot-dev\qshot\editorial\export_audio.py
-# ...
+# This one is used for stopmotion audio export (DragonFrame tab in Qshot sequence page)
 
 # ------------------------------------------------------------------------------
 # set sys.path

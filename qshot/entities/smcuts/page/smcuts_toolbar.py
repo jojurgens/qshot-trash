@@ -53,22 +53,29 @@ class ToolBar(tb3.ToolBar):
 		                               tip, self)
 		self.addWidget(QtGui.QLabel(' '))
 
-		bts['open_audiodir']  = button(self, 'Open Audio Folder',
-		                               self._open_audiodir, qicons2.folder_open,
+		bts['open_audiodir']  = button(self, 'Open Audio Source Folder',
+		                               self._openAudioSourceDir, qicons2.folder_open,
+		                               'Open Audio Folder', self)
+		self.addWidget(QtGui.QLabel(' '))
+
+		bts['open_audiodir']  = button(self, 'Open Audio Output Folder',
+		                               self._openAudioOutputDir, qicons2.folder_open,
 		                               'Open Audio Folder', self)
 		self.addWidget(QtGui.QLabel(' '))
 
 		bts['open_xsheetdir']  = button(self, 'Open X-Sheet Folder',
-		                               self._open_xsheets_dir, qicons2.folder_open,
+		                               self._openXsheetDir, qicons2.folder_open,
 		                               'Open X-Sheet Folder', self)
 		self.addWidget(QtGui.QLabel(' '))
-
+		self.seqNameLabel = QtGui.QLabel()
+		self.seqNameLabel.setStyleSheet('color:grey')
+		self.addWidget(self.seqNameLabel)
 
 
 
 ##		b = QtGui.QPushButton(self)
 ##		#b.clicked[bool].connect(lambda x: self.signal_open_xsheets_dir.emit())
-##		b.clicked[bool].connect(self._open_xsheets_dir)
+##		b.clicked[bool].connect(self._openXsheetDir)
 ##		b.setIcon(qicons2.folder_open.getQIcon())
 ##		b.setText('Open X-Sheet Folder')
 ##		self.addWidget(b)
@@ -89,7 +96,7 @@ class ToolBar(tb3.ToolBar):
 ##
 ##
 ####		b = QtGui.QPushButton(self)
-####		b.clicked[bool].connect(self._open_audiodir)
+####		b.clicked[bool].connect(self._openAudioSourceDir)
 ####		b.setIcon(qicons2.folder_open.getQIcon())
 ####		b.setText('Open Audio Folder')
 ####		self.addWidget(b)
@@ -122,7 +129,7 @@ class ToolBar(tb3.ToolBar):
 			dractions.CreateXsheet(self)
 			self.setCursor(Qt.ArrowCursor)
 
-	def _open_audiodir(self, *x):
+	def _openAudioSourceDir(self, *x):
 		if hasattr(qshot, 'QWAV_HACK'):
 			self.signal_command2.emit('open_audiodir')
 		else:
@@ -152,12 +159,25 @@ class ToolBar(tb3.ToolBar):
 			   and audio_shot_dir.exists():
 					paths['audio_dir'].startfile()
 
-	def _open_xsheets_dir(self, *x):
+	def _openAudioOutputDir(self, *x):
+		if hasattr(qshot, 'QWAV_HACK'):
+			self.signal_command2.emit('audio_output_dir')
+		else:
+			paths = take_paths.get_paths('solan3', self.SEQNAME)
+			xdir = paths['audio_output_dir']
+			if not xdir.exists():
+				QtGui.QMessageBox.critical(self, 'Error',  'Could not find '+xdir,
+					                       QtGui.QMessageBox.Ok)
+				return
+			xdir.startfile()
+
+
+	def _openXsheetDir(self, *x):
 		if hasattr(qshot, 'QWAV_HACK'):
 			self.signal_command2.emit('open_xsheet_dir')
 		else:
 			paths = take_paths.get_paths('solan3', self.SEQNAME)
-			xdir = paths['xsheet_root']
+			xdir = paths.xsheet_dir.parent
 			if not xdir.exists():
 				QtGui.QMessageBox.critical(self, 'Error',  'Could not find '+xdir,
 					                       QtGui.QMessageBox.Ok)
