@@ -164,9 +164,9 @@ PROGRAMS  = {
         },
 
     'web': {
-        'qWiki':      [qicons.logos.wiki, 'http://qwiki/index.php?title=Main_Page'],
-        'Install':    [qicons.actions.install, 'http://install'],
-        'Licenses':   [qicons.icons.info_12, 'http://license_usage/'],
+        'qWiki':      [qicons.logos.wiki, 'https://sites.google.com/a/qvisten.no/qwiki/'],
+        'Install':    [qicons.actions.install, 'http://install.qvisten.no/'],
+        'Licenses':   [qicons.icons.info_12, 'http://license_usage.qvisten.no/'],
         'Elias Wiki': [qicons.qvisten.elias, 'https://sites.google.com/a/qvisten.no/elias-wiki/']
     },
     'webpages': ['qWiki','Install','Licenses','Elias Wiki']
@@ -632,35 +632,39 @@ class ToolsMenu(QtGui.QMenu):
 		#self.addAction(acs['Render HealthCheck'])
 		#self.addAction(acs['Create Project'])
 
-		self.addSeparator()
-		qth.makeAction(self, 'Tripletex Sync',
-		               lambda *x: os.startfile(r"C:\qvisten_pipeline\qshot_beta\qshot\apps\schedule\tripletex_import.py"),
-		               icon=qicons2.logos.tripletex_16)
-
-		def run_ipython(*x):
-			os.chdir('C:\\qvisten_pipeline\\qshot_beta\qshot\\apps\\schedule')
-			os.startfile('jupyter.bat')
-		qth.makeAction(self, 'Tripletex Jupyter',
-		               run_ipython,
-		               icon=qicons2.logos.tripletex_16)
-		self.addSeparator()
-		qth.makeAction(self, 'Qube Statistics',
-		               lambda *x: os.startfile(QSHOT + "/scripts/_START_JUPYTER.py"),
-		               icon=qicons.logos.qube)
-		self.addSeparator()
-
+##		self.addSeparator()
+##		qth.makeAction(self, 'Tripletex Sync',
+##		               lambda *x: os.startfile(r"C:\qvisten_pipeline\qshot_beta\qshot\apps\schedule\tripletex_import.py"),
+##		               icon=qicons2.logos.tripletex_16)
+##
+##		def run_ipython(*x):
+##			os.chdir('C:\\qvisten_pipeline\\qshot_beta\qshot\\apps\\schedule')
+##			os.startfile('jupyter.bat')
+##		qth.makeAction(self, 'Tripletex Jupyter',
+##		               run_ipython,
+##		               icon=qicons2.logos.tripletex_16)
+##		self.addSeparator()
+##		qth.makeAction(self, 'Qube Statistics',
+##		               lambda *x: os.startfile(QSHOT + "/scripts/_START_JUPYTER.py"),
+##		               icon=qicons.logos.qube)
+##		self.addSeparator()
 
 		qth.makeAction(self, 'QConfig',
-		               lambda *x: os.startfile("C:\qvisten_pipeline\qshot_beta\qshot\entities\config\page\config_page.py"),
+		               lambda *x: os.startfile(r"C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\entities\config\page\config_page.py"),
 		               icon=qicons2.actions.config_dark)
-		qth.makeAction(self, 'QConfig',
-		               lambda *x: os.startfile("C:\qvisten_pipeline\qshot_beta\qshot\entities\config\page\config_page.py"),
-		               icon=qicons2.actions.config_dark)
+
 		qth.makeAction(self, 'QPuters',
-		               lambda *x: os.startfile("C:\qvisten_pipeline\qshot_beta\qshot\entities\computer\page\computer_page.py"),
+		               lambda *x: os.startfile(r"C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\entities\computer\page\computer_page.py"),
 		               icon=qicons2.actions.config_dark)
+
+		self.addSeparator()
+		qth.makeAction(self, 'Update Qshot', 
+		               lambda *x: os.startfile(r"S:\pipeline\qscripts\deploy\deploy.py"),
+		               icon = qicons.film.clapper_blue)
+
 		qth.makeAction(self, 'Restore Qshot defaults', self._qshot_restore,
 		               icon = qicons.film.clapper_red)
+
 		self.addSeparator()
 		self.addMenu(self._qtrayMenu.menus['Rv'])
 		self.addMenu(self._qtrayMenu.menus['Programs'])
