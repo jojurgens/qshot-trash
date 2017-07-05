@@ -40,6 +40,9 @@ class NoteFormController(object):
 		self.fuckDirty = False
 		self.NoteApp = app
 
+		import qshot.entities.note.note_application as note_application
+		isinstance(self.NoteApp, note_application.NoteApplication)
+
 		gui.f_subject_edit.textChanged.connect(
 			lambda text: self._onEditingStuff('edit_subject'))
 		gui.f_subject_edit.enterKeyPressed.connect(
@@ -634,7 +637,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		          set_focus_to_grid = None,
 		          set_focus_to_new_note = True,
 		          caller = ''):
-		self.log.info('save_note called by %s' % caller)		
+		self.log.info('save_note called by %s' % caller)
 		##self.JUST_SHUT_THE_FUCK_UP = True
 		data = {'type': type,
 				'step': step}
@@ -860,7 +863,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##				button.setIcon(QtGui.QIcon(pixmap))
 				button.show()
 				self.gui.noteAttachmentsWidget.show()
-				#self.gui.noteAttachmentsWidget.setStyleSheet('background-color:green')
+##				self.gui.noteAttachmentsWidget.setStyleSheet('background-color:green')
+##			self.log.debug('Showed %i attachments' % len(note['attachment']))
 		else:
 			self.gui.noteAttachmentsWidget.hide()
 

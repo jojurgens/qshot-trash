@@ -1,11 +1,12 @@
 # -*- coding: utf-8-*-
 
 """BUGS:
-When reverting/deleting note, doesnæt update until switch entity (sometimes)
-Step not saved on Sequence notes, or not shown in grid
-Craete Note step combo not always showing steps
-q007.0_s001.0 imageviewer not showing all
-imgaeviewer exc/close
+* When reverting/deleting attachments, doesn't update until switch entity (sometimes)
+* Step not saved on Sequence notes, or not shown in grid
+* Craete Note step combo not always showing steps
+* q007.0_s001.0 imageviewer not showing all
+* imageviewer esc/close
+* Copy/paste doesnt paste linked version
 """
 
 import time
