@@ -143,15 +143,15 @@ PROGRAMS  = {
 
     'qshot': {
         'Qshot':        [qicons.launcher.qshot,
-                        r'"%s\qshot_main.pyw"' % qshot.ROOT_PACKAGE],
+                        r'%s\qshot_main.pyw' % qshot.ROOT_PACKAGE],
         'Qshot Debug':  [qicons.launcher.qshot,
-                         r'"%s\gui\main.py log"' % qshot.ROOT],
+                         r'%s\gui\main.py log' % qshot.ROOT],
         'Qshot 3 alpha':[qicons.launcher.qshot,
-                         r'"C:\qvisten_pipeline\qshot_testing\qshot-3\qshot_main.pyw"'],
-        'Qshot Notes Beta':[qicons.launcher.qshot,
-                            r'"C:\qvisten_pipeline\qshot_testing\qshot_note_beta\qshot_main.pyw"'],
+                         r'C:\qvisten_pipeline\qshot_testing\qshot-3\qshot_main.pyw'],
+        'Qshot Notes':  [qicons.launcher.qshot,
+                            r'C:\qvisten_pipeline\qshot_testing\qshot_notes\qshot_main.pyw'],
         'Qshot Dev':    [qicons.launcher.qshot,
-                         r'"C:\qvisten_pipeline\qshot-dev\qshot\MAIN.pyw"'],
+                         r'"C:\qvisten_pipeline\qshot-dev\qshot\MAIN.pyw'],
         },
 
     #'maya': dict((name, [qicons.logos.maya, path]) for name,path in MAYA_VERSIONS),
@@ -272,7 +272,7 @@ class QLaunch(_base):
 		# qshot
 		self.menu_qshot = QtGui.QMenu(self)
 		qshot_versions = ['Qshot', '-', 'Qshot Debug',
-		                  'Qshot Notes Beta', 'Qshot 3 alpha']
+		                  'Qshot Notes', 'Qshot 3 alpha']
 
 
 
@@ -287,13 +287,14 @@ class QLaunch(_base):
 			if version not in self.config['qshot']:
 				continue
 			icon, path = self.config['qshot'][version]
-			if i == 0:
-				action = qth.makeAction(self.menu_qshot, 'Qshot (default)')
-			else:
-				label = version.replace(' (old)', '')
-				action = qth.makeAction(self.menu_qshot, label)
-			action.triggered[bool].connect(lambda x, v=version: \
-			                               self.set_app_version('qshot', v, True))
+			if Path(path).exists():
+				if i == 0:
+					action = qth.makeAction(self.menu_qshot, 'Qshot (default)')
+				else:
+					label = version.replace(' (old)', '')
+					action = qth.makeAction(self.menu_qshot, label)
+				action.triggered[bool].connect(lambda x, v=version: \
+					                           self.set_app_version('qshot', v, True))
 		self.set_app_version('qshot', self.versions['qshot'])
 		self.gui.l_qshot.setMenu(self.menu_qshot)
 
