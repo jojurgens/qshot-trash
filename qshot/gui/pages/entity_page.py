@@ -1235,7 +1235,8 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		bar = self.sidebar
 		if hasattr(self, 'note_widget') \
 		   and hotkey in ('Ctrl+S','Ctrl+R','Ctrl+N','Ctrl+D','Ctrl+K'):
-			# todo: ensure note_widget is visible when pressing Control-N
+			if hotkey=='Ctrl+N':
+				self._ensureNotepanelVisible()
 			self.note_widget._on_hotkey_pressed(hotkey)
 		elif hotkey in ('Escape','Esc','esc'):
 			if self.custom_filter():
