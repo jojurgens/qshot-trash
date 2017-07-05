@@ -168,6 +168,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.setObjectName('NoteEditArea')
 
 		self.NoteApp = qshot.connect_to_app(self, app)
+		import qshot.entities.note.note_application as napp
+		isinstance(self.NoteApp, napp.NoteApplication)
 
 		self.config_page = config_page
 		self.DICT = self.__dict__
@@ -368,6 +370,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			self._versionButton.hide()
 			self._versionButton.deleteLater()
 		butt = note_widgets.LinkedVersionButton(self)
+		butt.clicked.connect(self.NoteApp.play)
 		self.gui._verticalLayout_10.addWidget(butt)
 		self._versionButton = butt
 		self._versionButton.hide()
