@@ -293,7 +293,6 @@ class EntityPage_Gui(object):
 			notewidget.headerWidget.tearoffButton.clicked.connect(TAB.tearOff)
 
 
-
 	# notebranch
 	def __build_note_panel(self):
 		# TOTAL GODDAMN REFACTOR 2016-09-14
@@ -707,10 +706,26 @@ class EntityPage_Gui(object):
 		self.widget.setCursor(Qt.ArrowCursor)
 
 
+
+
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
 	def __PANELS(self): pass
+
+	def _ensureNotepanelVisible(self):
+		if (self.sidebar_right_tabwidget\
+		   and 'qshot.entities.note' not in str(self.sidebar_right_tabwidget.currentWidget()))\
+		   or (not self.note_widget \
+			   or self.note_widget.width() < 50):
+			# Ensure that panel is showing
+			splitter = self.note_widget.parent().parent().parent().parent().parent()
+			sizes = splitter.sizes()
+			splitter.setSizes([sizes[0]-300, 300])
+			self.sidebar_right_tabwidget.setCurrentWidget(self.note_widget)
+			self.noteApp.set_context(self.selectedEntities()[0])
+			#self.note_widget._on_hotkey_pressed(hotkey)
+			#QtGui.QApplication.processEvents()
 
 	def _paneContainers(self):#, sideBarX=False, detailsX=False, editPaneX=False, subTabsX=False):
 		lay = self.page_layout

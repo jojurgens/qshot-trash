@@ -1,11 +1,12 @@
 # -*- coding: utf-8-*-
 
 """BUGS:
-When reverting/deleting note, doesn't update until switch entity (sometimes)
-Step not saved on Sequence notes, or not shown in grid
-Create Note step combo not always showing steps
-q007.0_s001.0 imageviewer not showing all
-ImageViewer exc/close
+* When reverting/deleting attachments, doesn't update until switch entity (sometimes)
+* Step not saved on Sequence notes, or not shown in grid
+* Craete Note step combo not always showing steps
+* q007.0_s001.0 imageviewer not showing all
+* ImageViewer exc/close
+* Copy/paste doesnt paste linked version
 """
 
 import time
@@ -276,6 +277,15 @@ class NoteApplication(_qshot_core.Application):
 		note = api_note.create(**data)
 		return note
 
+	def play(self):
+		note = self.context.current_note
+		if note['linked_entity_type'] == 'Shot':
+			version = note['versions'][0]
+			import qshot.fs as fs
+			versionpath = fs.versionpath(version)
+			import qshot.lib.helpers as h
+			self.setBusyCursor(restore=1000)
+			h.subprocess(r'c:\qvisten_pipeline\programfiles\rv\bin\rv.exe -play "%s"' % versionpath)
 
 def __send_reply_mail(note, reply_text, reply_id, widget=None):
 	self._log.info('')
