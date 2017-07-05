@@ -498,7 +498,8 @@ def note_set_links(commit=True, events=False, active_projects=True):
 			if n.shots or n.assets:
 				_link_note_to_task(link_type, n)
 		else:
-			PRINT('Not linked to task %s %s %s %s' % (n.link_code, n.step, n.projectname, n))
+			PRINT('Not linked to task %s %s %s %s' % (n.link_code, n.step, n.projectname, n),
+			      error_text='Not linked to task %s' % n.id)
 
 	for n in no_project:
 		#prinxt n.subject, n.shots, n.assets, n.tasks

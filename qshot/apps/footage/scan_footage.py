@@ -59,14 +59,16 @@ class Window(Qg.QDialog):
 
 	def build(self):
 		settings = self.settings()
-		self.verticalLayout = Qg.QHBoxLayout(self)
-		self.setLayout(self.verticalLayout)
+		self.mainLayout = Qg.QVBoxLayout(self)
+		self.horLayout = Qg.QHBoxLayout()
+		self.mainLayout.addLayout(self.horLayout)
+		self.setLayout(self.mainLayout)
 
 		self.buttonBox = Qg.QDialogButtonBox(self)
 		self.buttonBox.setOrientation(Qt.Vertical)
 		self.buttonBox.setStandardButtons(Qg.QDialogButtonBox.Ok |  Qg.QDialogButtonBox.Close)
 
-		self.verticalLayout.addWidget(self.buttonBox)
+		self.horLayout.addWidget(self.buttonBox)
 		self.buttonBox.accepted.connect(self.accept)
 		self.buttonBox.rejected.connect(self.reject)
 
@@ -79,7 +81,16 @@ class Window(Qg.QDialog):
 		#self.processWidget.setStyleSheet('background-color:pink')
 		#if self.processWidget:
 ##		self.processWidget.setMinimumWidth(800)
-		self.verticalLayout.addWidget(self.processWidget)
+		self.horLayout.addWidget(self.processWidget)
+		if 'qshot-dev' in __file__:
+			if len(sys.argv) > 1:
+				text = ' '.join(sys.argv)
+			else:
+				text = __file__
+			self._sysArgvLineEdit = Qg.QLineEdit(text)
+			self._sysArgvLineEdit.setReadOnly(True)
+			self.mainLayout.addWidget(self._sysArgvLineEdit)
+
 		#self.processWidget.layout().addItem(Qg.QSpacerItem(1, 1, Qg.QSizePolicy.Expanding,
 		#                                          Qg.QSizePolicy.Minimum))
 
@@ -113,7 +124,7 @@ class Window(Qg.QDialog):
 		self.controlPanel = Qg.QWidget()
 		if self.controlPanel:
 			self.controlPanel.setFixedWidth(145)
-			self.verticalLayout.addWidget(self.controlPanel)
+			self.horLayout.addWidget(self.controlPanel)
 			lay2 = Qg.QVBoxLayout()
 			self.controlPanel.setLayout(lay2)
 

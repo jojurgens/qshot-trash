@@ -1,9 +1,10 @@
 import qshot.config as CONFIG
+import qconfig.naming as qname
+import datetime as dt
+from qshot.lib.helpers import time_ago
 
 def time2datetime(job):
 	'''Converts qube timestamps to datetime. Also calculates total'''
-	import datetime as dt
-	from qshot.lib.helpers import time_ago
 	fromtimestamp = dt.datetime.fromtimestamp
 	timings = {}
 	def wtf(t):
@@ -60,7 +61,6 @@ def pelle_render_info(seq):
 	Job.session.close()
 
 	jobs_sorted = {}
-	from qconfig.naming import is_shotname
 
 	#if not jobs:
 	#	return {}
@@ -68,7 +68,7 @@ def pelle_render_info(seq):
 	for j in jobs:
 		shotname = j['name'].split(' ')[1]
 		running = None
-		if is_shotname(shotname):
+		if qname.is_shotname(shotname):
 			jobs_sorted.setdefault(shotname, [])#{'ass':[], 'arn':[], 'nuke':[]})
 			jobs_sorted[shotname].append(j)
 	## jjobs = [(j['name'],j['status']) for j in jobs]

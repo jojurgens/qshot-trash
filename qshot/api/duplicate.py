@@ -63,7 +63,7 @@ def duplicate_sequence(entity, project, suffix='', commit=True):
 
 	message = 'Duplicate of %s/%s (%s)' % (entity.projectname, entity.code, entity.id)
 	if entity.description:
-				message = '%s\n%s' % (entity.description, message)
+		message = '%s\n%s' % (entity.description, message)
 	entity.description = message
 	if commit:
 		entity.add_to_session()
@@ -72,36 +72,51 @@ def duplicate_sequence(entity, project, suffix='', commit=True):
 
 
 
-def duplicate_shot(entity, project, sequence, suffix='', commit=True):
-	new_entity = Shot(entity.code + suffix,
-	                  project = project,
-	                  sequence = sequence)
-	columns = entity.columns(relationships=False)
-	print '-' * 80
-	print new_entity
+def duplicate_shot(shot, project=None, sequence=None, suffix='', commit=True, **kwargs):
+	project = project or shot.project
+	sequence = sequence or shot.sequence
 
-	for code in sorted(columns.keys()):
-		column = columns[code]
-		if code in DONT_COPY_COLUMNS:
-			continue
-		value = getattr(entity, code)
-		if value not in (None, ''):
-##			try:
-##				print '    ',code.ljust(20), value
-##			except:
-##				print code.ljust(20), 'unicode print error (doesnt matter)'
-			setattr(new_entity, code, value)
+	if 'code' in kwargs:
+		shots = m.Shot.find(m.Shot.project_id==project.id, m.Shot.code==kwargs['code'])
+		if shots:
+			raise qshot.UniqueNameError("A shot named '%s' already exists in project '%s'"
+			                            % (kwargs['code'], project.code))
 
-	if entity.projectname=='solan'and entity.audio:
-		new_entity.audio = 'R:/feature/solan1/' + new_entity.audio
+	new_entity = Shot(shot.code + suffix,
+	                  project = project or shot.project,
+	                  sequence = sequence or shot.sequence)
+	#print '-' * 80
+	#print new_entity
+	skip_columns = DONT_COPY_COLUMNS + ['sequence_id']
+	columns = Shot.columns(relationships=False)
+	columns = dict((x, columns[x]) for x in columns.keys() if x not in skip_columns)
 
-	message = 'Duplicate of %s/%s (%s)' % (entity.projectname, entity.code, entity.id)
-	if entity.description:
-		message = '%s\n%s' % (entity.description, message)
-	entity.description = message
+	for name in sorted(columns.keys()):
+		colums = columns[name]
+		if name in kwargs:
+			setattr(new_entity, name, kwargs[name])
+		else:
+			value = getattr(shot, name)
+			if value not in (None, ''):
+				try:
+					print '    ',name.ljust(20), value
+				except:
+					print name.ljust(20), 'unicode print error (doesnt matter)'
+				setattr(new_entity, name, value)
+
+	if 'code' in kwargs:
+		new_entity.code = kwargs['code']
+	else:
+		new_entity.code += '-duplicate'
+
+	message = 'Duplicate of %s/%s (%s)' % (shot.projectname, shot.code, shot.id)
+	if shot.description:
+		message = '%s\n%s' % (shot.description, message)
+	shot.description = message
+
 	if commit:
-		entity.add_to_session()
-		entity.commit()
+		shot.add_to_session()
+		shot.commit()
 	return new_entity
 
 
@@ -112,22 +127,16 @@ def duplicate_version(entity, new_shot, suffix='', commit=True):
 	                     shot = new_shot)
 	columns = entity.columns(relationships=False)
 	#print '-' * 80
-	print new_entity
+	#print new_entity
+	skip_columns = DONT_COPY_COLUMNS + ['shot_id']
+	columns = [x for x in sorted(columns.keys()) if x  not in skip_columns]
 
-	for code in sorted(columns.keys()):
+	for code in columns:
 		column = columns[code]
-		if code in DONT_COPY_COLUMNS:
-			continue
 		value = getattr(entity, code)
 		if value not in (None, ''):
 			#print '    ',code.ljust(20), value
 			setattr(new_entity, code, value)
-
-	if entity.projectname=='solan':
-		new_entity.path_root = 'R:/feature/solan1'
-		new_entity.path_base = 'R:/feature/solan1/' + entity.path_base
-		if entity.audio:
-			new_entity.audio = 'R:/feature/solan1/' + entity.audio
 
 	message = 'Duplicate of %s/%s (%s)' % (entity.projectname, entity.code, entity.id)
 	if entity.comment:

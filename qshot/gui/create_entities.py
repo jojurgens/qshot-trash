@@ -16,6 +16,7 @@ from qshot.qt import QtCore, QtGui
 from qshot.qt.QtCore import Qt
 import qshot.lib.helpers as h
 import qshot
+import qconfig.naming as qname
 import qshot.loggers as logger
 import qshot.qt.window as qtwindow
 import qshot.icons2 as qicons
@@ -647,9 +648,8 @@ class CreateSequence(CreateEntity):
 		code = kwargs.pop('code')
 		codes = [x.strip() for x in code.split(',')]
 
-		import qconfig.naming
 		for c in codes:
-			if not qconfig.naming.is_seqname(c):
+			if not qname.is_seqname(c):
 				reply = QtGui.QMessageBox.question(self,
 		                        'Wrong name',
 				                ("'%s' does not follow the Qvisten naming conventions.\n"
@@ -743,12 +743,11 @@ class CreateShots(CreateEntity):
 
 
 	def save(self):
-		import qconfig.naming as nm
 		shotnames = self.gui.f_preview.toPlainText().split('\n')
-		wrong_names = []
-		exist = []
+
+		exist, wrong_names = [], []
 		for s in shotnames:
-			if not nm.is_shotname(s):
+			if not qname.is_shotname(s):
 				wrong_names.append(s)
 			if s in self.shots_by_name:
 				exist.append(s)

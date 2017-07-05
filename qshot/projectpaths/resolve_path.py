@@ -1,3 +1,12 @@
+"""
+Functions related to figuring out project name, asset type and name, sequences
+and shots by parsing file paths. This is very dependent on the file structure used
+at Qvisten, and will need extensive rewriting to make it work elsewhere.
+
+We should eventually make all of this a lot more abstract, so it can work
+based on some kind of filepath template system.
+"""
+
 import os
 import warnings
 import qshot
@@ -143,7 +152,7 @@ def project(path, projectdir=''):
 	if projectdir:
 		projectdir = _normpath(projectdir)
 		return projectdir.split('/')[-1]
-	
+
 	# Temp goddamn Solan3 local shoot hack
 	if 'qvisten/solan3/shooting' in path:
 		return 'solan3'
@@ -357,6 +366,9 @@ if __name__=='__main__':
 	# get shot name
 	assert shot('N:/prj/footage/q001/s001')                                            == 's001'
 	assert shot('N:/prj/footage/q001/shots/s001')                                      == 's001'
+	assert shot('N:/prj/footage/q001/shots/q001.0_s001.0')                             == 'q001.0_s001.0'
+	assert shot('N:/prj/footage/q001/shots/q001.0_s001.0b')                            == 'q001.0_s001.0b'
+	assert shot('N:/prj/footage/q001/shots/q001.0_s0001.0')                            == 'q001.0_s0001.0'
 
 	from qshot.lib.helpers import assert_raises
 

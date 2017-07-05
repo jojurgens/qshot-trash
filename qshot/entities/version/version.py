@@ -2,7 +2,7 @@ from __future__ import division
 import os
 import re
 import datetime as dt
-import qconfig.naming as naming
+import qconfig.naming as qname
 from qshot.lib.timedate import epoch_to_datetime
 from qshot.lib.qpath import Path
 import qshot.lib.qpath.imseq
@@ -126,6 +126,7 @@ class FileSystemVersion(object):
 
 	def _detect_errors(self):
 		HAKKEBAKKE = self.metadata.get('projectname')=='hakkebakke'
+		SOLAN3 = self.metadata.get('projectname')=='solan3'
 		step = self.metadata.get('step')
 		if self.missing_frames and step not in ('cleanup','denoise'):
 			# todo: missing frames in proxy/fullres
@@ -152,6 +153,8 @@ class FileSystemVersion(object):
 
 		if not HAKKEBAKKE and step=='shoot'\
 		   and 'knerten4/footage/takes' not in self.path_base:
+			# Dont check for version number on knerten
+			# todo 2017 - why is there an exception for Hakkebakke here?
 			version_numbers = extract_version_number(self.path_full, False)
 			if not isinstance(version_numbers, int):
 				if not version_numbers:
@@ -181,7 +184,7 @@ class FileSystemVersion(object):
 
 		if self.args['requires_one_imseq_per_type']:
 			# hack - dont do this with stop motion, because of X1 X2 X3 takes
-			if not HAKKEBAKKE:
+			if not HAKKEBAKKE and not SOLAN3:
 				if len(self._fullres)>1:
 					print '    More than one fullres image sequence', self.path_full
 					self.errors.append('#1:More than one fullres image sequence')
@@ -441,7 +444,7 @@ def is_versionname(name, steps=None):
 	if not len(splat)>2:
 		return False
 
-	if not naming.is_shotname('{0}_{1}'.format(*splat)): # no no, assumes too much
+	if not qname.is_shotname('{0}_{1}'.format(*splat)): # no no, assumes too much
 		return False
 
 	if not splat[2].split('-')[0] in steps: # cleanup pelle solan version names xxx-v001 or xxx_v001

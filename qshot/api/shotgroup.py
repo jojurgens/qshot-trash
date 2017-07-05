@@ -4,7 +4,7 @@ import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.api._base as api
 from qshot.sql.helpers import print_query
-import qconfig.naming as qnaming
+import qconfig.naming as qname
 
 def create(first, *others):
 	'''Add all ``others`` shot to the same collections as ``first``.
@@ -74,7 +74,7 @@ def update_name(group, commit=True, projectname=''):
 			import qshot.lib.helpers as h
 			group.name = h.range_str(numbers)
 		else:
-			shotranges = qnaming.shotnum_groups(shotcodes, range_str=True)
+			shotranges = qname.shotnum_groups(shotcodes, range_str=True)
 			entries = []
 			for k in sorted(shotranges.keys()):
 				if k.endswith('.0'):
@@ -100,7 +100,6 @@ def update_name(group, commit=True, projectname=''):
 ##			s.shotgroup_name =
 
 
-from qconfig.naming import shotnum
 ##def add_entity(group, shot, commit=True):
 ##	group = api.resolve('Shotgroup', group)
 ##	shot = api.resolve('Shot', shot)

@@ -145,29 +145,30 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		#import qshot.entities.shot.page.shot_actions as shot_actions
 		#shot_actions.solan_search_for_comp_versions(self)
 
-	# moved in 3.0
+	# moved in 3.0 - but screw that and do it over again
 	def submit_denoise(self, five_k=False, force=False):
 		takes = [slected.sourcedata for slected in self.selected]
-		result, errors = take_actions.submit_denoise(takes, five_k, force)
-		text = ''
-		if errors:
-			text = (errors + '\n\n' + result) if result else errors
-			if '*9898*/*/*/*/The footage has not been copied to the server' in text:
-				QtGui.QMessageBox.warning(self, 'Submit Denoise', text,
-				                          QtGui.QMessageBox.Ok)
-			else:
-				msg = ("\n\nDo you still want to submit the job? Please be very "
-				       "careful if you do this - this can easily cause all kinds of grief.")
-				reply = QtGui.QMessageBox.question(self,
-					                               'Error',
-					                               errors + msg,
-					                               QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-					                               QtGui.QMessageBox.Yes)
-				if reply == QtGui.QMessageBox.Yes:
-					self.submit_denoise(five_k, True)
-		elif result:
-			QtGui.QMessageBox.information(self, 'Submit Denoise', result,
-						                  QtGui.QMessageBox.Ok)
+		take_actions.submit_denoise_guicommand(self, takes, five_k, force)
+		#result, errors = take_actions.submit_denoise(takes, five_k, force)
+		#text = ''
+		#if errors:
+		#	text = (errors + '\n\n' + result) if result else errors
+		#	if '*9898*/*/*/*/The footage has not been copied to the server' in text:
+		#		QtGui.QMessageBox.warning(self, 'Submit Denoise', text,
+		#		                          QtGui.QMessageBox.Ok)
+		#	else:
+		#		msg = ("\n\nDo you still want to submit the job? Please be very "
+		#		       "careful if you do this - this can easily cause all kinds of grief.")
+		#		reply = QtGui.QMessageBox.question(self,
+		#			                               'Error',
+		#			                               errors + msg,
+		#			                               QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+		#			                               QtGui.QMessageBox.Yes)
+		#		if reply == QtGui.QMessageBox.Yes:
+		#			self.submit_denoise(five_k, True)
+		#elif result:
+		#	QtGui.QMessageBox.information(self, 'Submit Denoise', result,
+		#				                  QtGui.QMessageBox.Ok)
 
 	if TAKE_RESIZE:
 		def rv_compare(self, *x):
@@ -340,7 +341,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	"""
 	def scan_scene(self, refresh_thumbnail):
-		import qshot.sm.footage.scan_footage as scan
+		import qshot.sm.footage.scan_plate_footage as scan
 		errors = []
 		for t in self.selected:
 			try:
@@ -394,12 +395,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 
 	def move_to_server(self, *x):
-		import qshot.sm.footage.move_takes as move
 		shotnames = set([x['shotname'] for x in self.selectedEntities()])
 		projectname = self.selectedEntities()[0]['projectname']
-		for shotname in shotnames:
-			move.submit_move_job(projectname, shotname)
-		QtGui.QMessageBox.information(self, 'Move Takes',
-				                      'Submitted %i move job%s to Qube' \
-				                      % (len(shotnames), ['','s'][len(shotnames)>1]),
-				                      QtGui.QMessageBox.Ok)
+		take_actions.move_to_server_guicommand(self, projectname, shotnames)
