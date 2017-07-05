@@ -30,6 +30,7 @@ def entities_from_jobname(name, resolve_db=False, error_level='strict'):
 		projectname  = name.split(':')[0]
 
 	if 'denoise ' in name:
+		# This assumes standard shot name length, so will break on eg q001.0_s001.0b
 		shotname = name.replace('denoise ', '').split(': ')[1][:13]
 		return projectname, shotname, 'denoise', 'nuke_denoise'
 	elif 'solan3 move ' in name:

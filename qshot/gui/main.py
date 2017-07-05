@@ -721,7 +721,7 @@ class QshotWindow(qtwindow.MainWindow):
 	def __commands(self): pass
 
 
-	def cmd_play(self, slected_only=False):
+	def cmd_play(self, slected_only=False, **kwargs):
 		self._log.debug('')
 		page = self.currentPage()
 		if CONFIG.use_view_under_mouse:
@@ -729,7 +729,7 @@ class QshotWindow(qtwindow.MainWindow):
 			viewUnderMouse.signal_command.emit('play', {'slectedOnly':slected_only})
 		else:
 			if hasattr(page, 'cmd_play'):
-				page.cmd_play(slected_only)
+				page.cmd_play(slected_only, **kwargs)
 			else:
 				print('%s pages do not support playback' % page.page_type)
 

@@ -23,6 +23,11 @@ def move(projectname, seqname, shotname):
 	shot = api.find('Shot', project=projectname, code=shotname,
 	                joinedload=['takes']).records[0]
 	shot_takes = [t for t in shot.takes if t.status.lower() not in ('omt','planned')]
+	if not shot_takes:
+		if shot.takes:
+			raise Exception('All takes on shot %s have status Omit' % shotname)
+		else:
+			raise Exception('No takes on shot %s' % shotname)
 
 	local_paths = takepaths.get_paths(projectname=projectname,
 	                                  seqname=shot.seqname, shotname=shot.code,
@@ -114,7 +119,6 @@ def submit_move_job(projectname, shotname):
 	            'submitted_from': this_file + ' (03jkd02)',
 	            'regex_errors': 'OSError*',
 	            },
-
 		}
 	args = dict((k, str(v) if isinstance(v, unicode) else v) for k,v in args.items())
 	args['package'] = dict((k, str(v) if isinstance(v, unicode) else v)

@@ -9,7 +9,6 @@ from qshot.lib.qpath import FILETYPES_IMAGE
 import qshot.loggers as loggers
 import qshot.lib.helpers as hlp
 import qshot.lib.timedate as timedate
-import qconfig.naming
 import qconfig.environment as qenv
 
 FILETYPES = ('jpg','jpeg','exr','png','tif','tiff','tga','dpx','iff')

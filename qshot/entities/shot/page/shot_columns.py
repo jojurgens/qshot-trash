@@ -17,13 +17,10 @@ import qshot.gui.columns.misc_columns as misc_columns
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 from qshot.qt.color import Color2
 from qshot.configg.gui import look
-if qshot.QGRID1:
-	import qshot.qgrid_entities.data as qgrid_data
-	import qshot.qgrid_entities.columns as qgrid_columns
-else:
-	import qshot.qgrid2.data as qgrid_data
-	import qshot.qgrid2.columns as qgrid_columns
-	import qshot.qgrid2.delegates as qgrid_delegates
+import qshot.gui.columns.entity_columns as entity_columns
+import qshot.qgrid2.data as qgrid_data
+import qshot.qgrid2.columns as qgrid_columns
+import qshot.qgrid2.delegates as qgrid_delegates
 
 DEV = qshot.USERNAME.lower() in ('carl','hugo','jo','joju')
 
@@ -75,8 +72,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                         'columnGroup': 'Main'}),
 
 		    ('code',            'Name',     'str',      True,  	{'wordwrap': False,
-		                                                         'html': False,
-		                                                         ##'cellDelegateClass': qgrid_entities.EntityCodeDelegate,
+		                                                        'cellDelegateClass': entity_columns.ShotNameDelegate,
 		                                                         'multiEdit': False}),
 
 		    ('title',          '',         'str',      True,    {'hidden': options['show_title'],
@@ -224,8 +220,14 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 				                                {'hidden': False, 'columnGroup': 'Schedule Estimate'}))
 			self._columns_config.insert(index+1, ('anim_days', '', 'float', False,
 				                                  {'hidden': False,
-	                                           'cellClass': qgrid_entities.AnimDaysCell,
+	                                               'cellClass': qgrid_entities.AnimDaysCell,
 				                                   'columnGroup': 'Schedule Estimate'}))
+
+
+			index = [i for i,x in enumerate(self._columns_config)
+				     if isinstance(x, (list, tuple)) and x[0] == 'description']
+			index = index[0] + 1
+			self._columns_config.insert(index, ('sm_anim', 'Rv Comment', 'str', True, {'hidden': True}))
 
 
 		return self._columns_config

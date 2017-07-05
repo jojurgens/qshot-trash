@@ -404,9 +404,12 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		if qsconfig.PRINT_SETTING_DATA:
 			print '$edit: model.setData 3'
 		if not valid:
-			QtGui.QMessageBox.warning(self.controller.VIEW, 'Validation Error',
-			                          message, QtGui.QMessageBox.Ok)
-			return
+			message += '\nDo you still want to use this name?'
+			reply = QtGui.QMessageBox.question(self.controller.VIEW,
+			                                   'Validation Error', message,
+			                                   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No)
+			if reply == QtGui.QMessageBox.No:
+				return
 		if qsconfig.PRINT_SETTING_DATA:
 			print '$edit: model.setData 4'
 

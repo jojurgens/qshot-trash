@@ -557,7 +557,7 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 	            shot = shot,
 	            take = TAKE,
 	            commit=False)
-	# print a giddamn lot of stuff:
+	# print a goddamn lot of stuff:
 	## _log_dict(2, args, verbosity)
 
 	db_versions_new, db_versions_updated = scan.save_versions(**args)
@@ -639,6 +639,9 @@ def _create_thumbnail(project, TAKE, db_versions, refresh,
 
 if __name__=='__main__':
 	print '\n%s\n' % ' '.join(['"%s"' % x for x in sys.argv])
+	if 'qshot-dev' in __file__:
+		import qshot.lib.debug
+		qshot.lib.debug.wing()
 	what, projectname, shots, takes, uuid = sys.argv[1:]
 
 	if shots != 'x':
@@ -675,8 +678,8 @@ if __name__=='__main__':
 
 """
 entities/version/scan_folders_command_4.py  hakkebakke comp q007.0_s010.0
-sm/footage/scan_footage.py denoise hakkebakke q007.0_s010.0 x x
-sm/footage/scan_footage.py cleanup hakkebakke q007.0_s010.0 x x
+sm/footage/scan_plate_footage.py denoise hakkebakke q007.0_s010.0 x x
+sm/footage/scan_plate_footage.py cleanup hakkebakke q007.0_s010.0 x x
 
 """
 

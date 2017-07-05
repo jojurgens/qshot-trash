@@ -174,7 +174,7 @@ CONFIG = _(
                             'rig', 'facerig', 'customrig', 'skin',
                             'uv', 'texture', 'shading', 'look',
                             'hair', 'fur', 'cloth', 'sim', 'setdress', 'assembly'),
-                Sequence = ('animatic', 'animatic1', 'animatic2', 'animatic3',
+                Sequence = ('animatic', 'animatic1', 'animatic2', 'animatic3', 'editorial',
                             'setup', 'solve', 'layout','block','anim','focus',
                             'light','render',CLEAN, 'fx', VFX,'comp'),
                 Shot     = ('editorial','edit',
@@ -200,7 +200,8 @@ CONFIG = _(
             status = _STATUS_DEFAULT,
             steps = _(
                 Asset    = ('design', 'model', 'texture', 'look', 'shapes', 'rig'),
-                Shot     = ('animatic', 'layout', 'block', 'anim', 'cache_anim', 'light', 'render', 'comp'),
+                Shot     = ('animatic', 'editorial', 'layout', 'block', 'anim', 'cache_anim', 'light', 'render', 'comp'),
+                Sequence = ('animatic', 'editorial', 'layout', 'block', 'anim', 'cache_anim', 'light', 'render', 'comp'),
                 Cut      = ('shoot', 'anim', 'light', 'render', 'comp', 'offline'),
             )
         ),

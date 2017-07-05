@@ -135,3 +135,86 @@ class _SeqColorDelegate_BoldAgainstWhite(qgrid_delegates.BaseDelegate):
 
 	def getColors(self, *args, **kwargs):
 		return QtGui.QColor('red'),QtGui.QColor('white')
+
+
+class ShotNameDelegate(qgrid_delegates.BaseDelegate):
+	_colors = {}
+	def paint(self, painter, option, index):
+##		import qshot.entities.qgrid
+##		qshot.entities.qgrid.paint(self, painter, option, index)
+##
+##def paint(self, painter, option, index):
+##	if 1:
+		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
+		painter.save()
+
+		if itemX.isGroupingRow:
+			return self.paintGroupRow(painter, option, index, data)
+
+		self.paintBackground(painter, option, index, colConfigX)
+
+		font = QtGui.QFont()
+		font.setBold(True)
+		painter.setFont(font)
+
+		is_parent, is_child, suffix = False, False, ''
+		if rowDataX['_cache_parent_child']:
+			if rowDataX['parent_id']:
+				is_child = True
+				suffix = ' (subshot)'
+				fontColor = QtGui.QColor('pink')
+			else:
+				is_parent = True
+				suffix = ' (parent)'
+				fontColor = QtGui.QColor('orange')
+		else:
+			fontColor = QtGui.QColor(*COLORS['text'])
+		#fontColor = QtGui.QColor(235,235,235)
+		painter.setPen(fontColor.toRgb())
+
+		r = option.rect
+
+		painter.drawText(r.x()+3,
+				         r.y() + 2,
+				         r.width() - 6,
+				         r.height() - 2,
+				         Qt.AlignLeft | Qt.AlignTop,
+				         cellDataX['display']+suffix)
+
+		painter.restore()
+
+		if is_parent or is_child:
+			import json
+			parentchild = json.loads(rowDataX['_cache_parent_child'])
+			parent_name = parentchild['parent']['code']
+			child_names = [x['code'] for x in parentchild['children']]
+			text = 'Parent: %s\nSubshots: %s' % (parent_name, ', '.join(child_names))
+			fontColor = QtGui.QColor('grey')
+			painter.setPen(fontColor.toRgb())
+
+			painter.drawText(r.x() + 6,
+				             r.y() + 20,
+				             r.width() - 6,
+				             r.height() - 2,
+				             Qt.AlignLeft | Qt.AlignTop,
+				             text)
+		self.drawGrid(painter, option, index, colConfigX)
+
+
+##	note_count = {'open_sticky':0, 'open':0, 'open_todo':0,
+##	               'open_comment':0, 'closed':0}
+##	tasks = data._rowSourceData.get('tasks')
+##	if isinstance(tasks, list):
+##		for t in tasks:
+##			if t['note_count']:
+##				for k in ['open_sticky', 'open', 'open_todo', 'open_comment', 'closed']:
+##					note_count[k] += t['note_count'][k]
+##	if note_count['open']:
+##		if note_count['open_todo']:
+##			note_icon = qicons.qshot.note_yellow_10.getQPixmap()
+##		else:
+##			note_icon = qicons.qshot.note_10.getQPixmap()
+##		painter.drawPixmap((r.x()+5),
+##		                   option.rect.y()+23, note_icon)
+##
+##		note_count

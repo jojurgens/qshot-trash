@@ -619,6 +619,7 @@ class Details(QtGui.QWidget):
 	def _debug_info(self):
 		data = {'ERRLOG: dirty': self.dirty,
 		        'ERRLOG: projectname': self.projectname,
+		        'ERRLOG: step': self.entity_page.step,
 		        'ERRLOG: setting_initial_values': self.setting_initial_values}
 		#if self.current_entity:
 		data['ERRLOG: current_entity'] = (self.current_entity['ID']
@@ -1343,6 +1344,9 @@ class Form(_FormBase):
 		self.gui.f_title.setFocus()
 
 		self.form._set_breakdown_status_buttons(False, False, False)
+
+	def _debug_info(self):
+		return self.DADDY._debug_info()
 
 PRINT_SET_VALUE = False
 def prent2(x, value, widget):
