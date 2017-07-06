@@ -403,7 +403,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 	#@_timing2
 	def index(self, row, colNum, parent=QtCore.QModelIndex()):
 		if parent.isValid() and parent.column() != 0:
-			raise exception('invalid 1') #return QtCore.QModelIndex()
+			raise Exception('invalid 1') #return QtCore.QModelIndex()
 
 		if row < 0 or colNum < 0: # ModelTest
 			# Return empty index when called with negative row and column numbers.

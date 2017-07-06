@@ -262,38 +262,9 @@ class ViewManager(object):
 	                   highlight=0, highlightColor=None):
 		"""Select rows by index or row number"""
 		self.__debug('selectRowsByKey %s, %s' % (key, values[:10]))
-		view = self.currentView
-		if not values:
-			view.clearSelection(blockSignals=blockSignals)
-			return
-		if not isinstance(values, (list, tuple)):
-			raise TypeError('values must be list')
-		if any([x is None for x in values]):
-			# We can't reselect rows if id isnt set on all rows
-			raise qshot.ArgumentError('some values are None')
-
-		indexes = []
-		for index in view.getRows(indexes=True):
-			item = index.internalPointer()
-			if item.isGroupingRow:
-				continue
-			rowValueNew = item.rowObject.getRowDataX(index=None, item=item, colConfigX=key)
-			rowValue = item.getRowCellValue(key)
-			assert rowValue == rowValueNew[3]['value']
-			warnings.warn('sldlskdklsjklskjd')
-			if rowValue in values:
-				indexes.append(index)
-##				items.append(item)
-
-##		# OFF FOR NOW
-##		if highlight:
-##			for it in items:
-##				for cell in it.itemData:
-##					cell.highlightCell(self.model(), color=highlightColor,
-##					                   duration=highlight, blockSignals=True)
-
-		view.clearSelection(blockSignals=True)
-		view.selectRows(indexes, blockSignals=blockSignals)
+		import qshot._compat.qgrid_compat as qgrid_compat
+		qgrid_compat.selectRowsByKey(self, key, values, blockSignals,
+		                             highlight, highlightColor)
 
 
 	def selectAll(self):
