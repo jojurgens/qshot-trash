@@ -402,6 +402,9 @@ def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 	"""Extracts data from the path to a Dragon take folder.
 	This *only* works with Qvisten naming conventions."""
 	x = {}
+	if takedir.endswith('.dgn'):
+		raise ArgumentError('resolve_takedata_from_path() does not accept the main Dragon dgn folder as argument')
+
 	takedir = Path(takedir).fslash
 	x['local_shoot'], x['hostname'] = False, ''
 
@@ -434,11 +437,12 @@ def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 	if basedir[-3:-1] == '_X' and basedir[-1].isdigit():
 		raise ArgumentError('resolve_takedata_from_path() does not accept the exposure folder as argument')
 
+	# $93u3yh support extra letter in shotnames
 	x.update(dict(
 	    takedir      = takedir.bslash if takedir.isunc() else takedir,
 	    projectname  = basedir.splitall()[1], # ugly hack
 	    seqname      = basedir.name[:6].replace('-','.'),
-	    shotname     = basedir.name[:13].replace('-','.'),
+	    shotname     = '{0}_{1}'.format(*basedir.name.split('_')).replace('-','.'),
 	    layer        = basedir.split('Take_')[-1].split('-')[0],
 	    takenum      = int(basedir[-1]),
 	    code         = basedir.name.replace('_Take_', '_'),
@@ -452,6 +456,7 @@ def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 	x['name'] = x['code'][14:].lower()
 
 	if 'xsheet' in basedir:
+		#raise ArgumentError('resolve_takedata_from_path() does not accept the xsheet folder as argument')
 		x.update(dict(
 		    seqname  = basedir.name[7:13].replace('-','.'),
 		    shotname = seqname + '_' + basedir.name[14:20].replace('-','.'),
@@ -465,10 +470,22 @@ def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 	return x
 
 if __name__=='__main__':
-	paap = resolve_takedata_from_path(r'\\Smunit06\qvisten\hakkebakke\shooting\q008-0_s008-0.dgn\q008-0_s008-0_Take_anim1-t1')
+	paths1 = resolve_takedata_from_path('C:/qvisten/solan3/SHOOTING/q019-0_s032-6b.dgn/q019-0_s032-6b_Take_anim1-t3')
+	assert paths1['shotname'] == 'q019.0_s032.6b'
+	#paths1 = resolve_takedata_from_path(r'G:\solan3\footage\q001.0\shots\q001.0_s001.0\take\q001-0_s001-0.dgn')
+	#paths2 = resolve_takedata_from_path(r'G:\solan3\footage\q005.7\xsheets\xsheet_q005.7.dgn\xsheet_q005.7_Take_s049-0\xsheet_q005.7_s049-0_X1')
+	#paths2 = resolve_takedata_from_path(r'G:\solan3\footage\q005.7\xsheets\xsheet_q005.7.dgn\xsheet_q005.7_Take_s049-0')
+	paths2 = resolve_takedata_from_path(r'\\Smunit06\qvisten\hakkebakke\shooting\q008-0_s008-0.dgn\q008-0_s008-0_Take_anim1-t1')
+	assert paths2['shotname'] == 'q008.0_s008.0'
+
+	paths3 = resolve_takedata_from_path(r'G:\solan3\footage\q001.0\shots\q001.0_s001.0\take\q001-0_s001-0.dgn\q001-0_s001-0_Take_anim1-t1')
+	assert paths3['shotname'] == 'q001.0_s001.0'
+
+
+
 	import pprint
-	pprint.pprint(paap)
-	paap
+	pprint.pprint(paths2)
+
 
 if __name__=='__main__':
 	tpaths  = get_paths('XXX',
