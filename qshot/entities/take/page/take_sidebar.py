@@ -4,7 +4,7 @@ import qshot.sql.helpers as sqh
 import qshot.api.requests as requests
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar
 import qshot.gui.pages.sidebar_seqlist as sidebar_seqlist
-import qshot.config_tasks as cnf_tasks
+import qshot.config_tasks as config_tasks
 import qshot.gui.pages.sidebar as sidebar
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
@@ -41,7 +41,7 @@ class SideBar(shot_sidebar.SideBar):
 		# ----------------------------------------------------------------------
 
 		# STATUS
-		values = cnf_tasks.get_statuses('Take', 'solan2')
+		values = config_tasks.get_statuses('Take', 'solan2')
 		values = [(st.name, st.icon) for st in values]
 		boxes['status'] = self._addBoxEntry('status', 'Status', 150, Box_Status,
 		                                    values = values)
@@ -185,7 +185,7 @@ class SideBar(shot_sidebar.SideBar):
 class Box_Status(sidebar.FilterBox):
 	def get_selected(self):
 		statuses = self.listWidget.selectedItems()
-		statuses = [cnf_tasks.STATUSES.get(x.text()) for x in statuses]
+		statuses = [config_tasks.STATUSES.get(x.text()) for x in statuses]
 		statuses = [x.code for x in statuses]
 		for i, x in enumerate(statuses):
 			# wrong status name hack 2014-12-05

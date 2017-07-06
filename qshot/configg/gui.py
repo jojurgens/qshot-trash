@@ -16,7 +16,6 @@ else:
 	SCHEME = 'dark'
 #SCHEME = 'light'
 
-sql_echo = False
 sql_echo_updates = False
 note_space = True
 

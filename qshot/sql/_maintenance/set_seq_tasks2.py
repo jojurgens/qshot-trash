@@ -11,7 +11,6 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
 from qshot.sql.helpers import print_query
-import qshot.config_tasks
 from qshot.config_tasks import STATUSES, STATUS_WAITING, STATUS_WORKING, STATUS_FINAL, STATUS_NOT_FINAL
 from qshot.sql.model import Sequence, Shot, Activity, Task
 import qshot.lib.prettytable as pretty

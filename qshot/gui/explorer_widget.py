@@ -18,6 +18,7 @@ import qshot.icons2 as qicons2
 from qshot.lib.qpath import Path
 import qshot.lib.spyder.explorer as ex
 import qshot.config as CONFIG
+import qshot.config_tasks as config_tasks
 import qshot.projectpaths
 import qshot.qt.widgets.stateful as stateful
 import qshot.gui.explorer_widget_scratch as scratch

@@ -15,7 +15,7 @@ from qshot.qt.qthelpers import makeAction
 import qshot.qgrid.menus
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
-import qshot.config_tasks
+import qshot.config_tasks as config_tasks
 from qshot import Path
 
 from qshot.loggers import register_logger, get_logname
@@ -939,8 +939,7 @@ class CopyMenu(QtGui.QMenu):
 		task_by_shot_step
 
 
-		import qshot.config_tasks as cnft
-		steps = cnft.get_steps3(what, e['projectname'])
+		steps = config_tasks.get_steps3(what, e['projectname'])
 		steps = dict((st.code, st) for st in steps)
 
 		def extract_info(task, step):
@@ -949,7 +948,7 @@ class CopyMenu(QtGui.QMenu):
 			else:
 				task = task.copy()
 				task['step'] = task['step'].capitalize()
-				task['status'] = cnft.STATUSES.get(task['status']).name
+				task['status'] = config_tasks.STATUSES.get(task['status']).name
 				if task['remaining']:
 					task['remaining'] = ('%s d' % task['remaining'])#.rjust(10)
 				else:

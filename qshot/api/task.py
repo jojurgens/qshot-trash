@@ -605,7 +605,6 @@ def get_user_task_count_by_step(entity_type, projectname, print_timing=False):
 	in given ``project``.'''
 	#_debug('%s, %s' % (entity_type, projectname))
 	tm = time.time()
-	import qshot.config_tasks as cfg
 	users = {}
 	#tm = time.time()
 	for step in config_tasks.get_steps(entity_type,projectname):

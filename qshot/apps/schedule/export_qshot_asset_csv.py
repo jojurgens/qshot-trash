@@ -10,7 +10,7 @@ if __name__=='__main__':
 from qshot import sdict, odict
 from qshot.sql.model import Task, User, Asset
 from qshot.config_tasks import Steps3
-import qshot.config_tasks as cnft
+import qshot.config_tasks as config_tasks
 import qshot.api as api
 import qshot.api.cache as api_cache
 
@@ -49,7 +49,7 @@ def _delete_locals(loc, keys):
 class TaskList(object):
 	def __init__(self, entity_type):
 		self.steps = odict()
-		for step in cnft.get_steps3(entity_type, PROJECTNAME):
+		for step in config_tasks.get_steps3(entity_type, PROJECTNAME):
 			self.steps[step.code] = step
 		del(step)
 

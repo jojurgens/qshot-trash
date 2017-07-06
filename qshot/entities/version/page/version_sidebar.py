@@ -10,7 +10,7 @@ import qshot.gui.pages.sidebar_seqlist as sidebar_seqlist
 import qshot.entities.project.page.project_sidebar as project_sidebar
 import qshot.entities.task.page.task_sidebar_box as task_sidebar_box
 import qshot.sql.helpers as sqh
-import qshot.config_tasks as cnf_tasks
+import qshot.config_tasks as config_tasks
 
 NEW_BOXES = True
 
@@ -34,14 +34,14 @@ class SideBar(shot_sidebar.SideBar):
 
 		# ----------------------------------------------------------------------
 		# Step
-		steps3 = cnf_tasks.get_steps3('Shot', self.config_page['projectname'], playable=True)
+		steps3 = config_tasks.get_steps3('Shot', self.config_page['projectname'], playable=True)
 
 		# HACK @049231 - show render step, not light
 		if not any([x['code']=='render' for x in steps3])\
 		   and any([x['code']=='light' for x in steps3]):
 			for i, x in enumerate(steps3):
 				if x['code']=='light':
-					steps3[i] = cnf_tasks.STEPS['render']
+					steps3[i] = config_tasks.STEPS['render']
 
 		steps3 = [(st.name, st.icon) for st in steps3]
 
@@ -98,7 +98,7 @@ class SideBar(shot_sidebar.SideBar):
 
 		# ----------------------------------------------------------------------
 		# status
-		statuses = cnf_tasks.get_statuses('Version', self.config_page['projectname'])
+		statuses = config_tasks.get_statuses('Version', self.config_page['projectname'])
 		statuses = [(st.name, st.icon) for st in statuses]
 
 		self.boxes['status'] = StatusBox(self, 'status',
@@ -196,7 +196,7 @@ class SideBar(shot_sidebar.SideBar):
 			            for x in self.boxes['layer'].listWidget.selectedItems()]
 
 		if 'status' in self.boxes:
-			statuses = [cnf_tasks.STATUSES.get(x.text()).code \
+			statuses = [config_tasks.STATUSES.get(x.text()).code \
 			            for x in self.boxes['status'].listWidget.selectedItems()]
 			statuses
 			#23796 OMT OMIT

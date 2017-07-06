@@ -14,7 +14,6 @@ Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 
 from qshot.lib.qpath import Path
 import qshot.qt.qthelpers as hlp
-import qshot.config_tasks
 import qshot.config as CONFIG
 import qshot.icons2 as qicons2
 import qshot.gui.toolbar3 as tb3

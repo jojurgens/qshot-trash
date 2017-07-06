@@ -42,7 +42,7 @@ import qshot.sql.model as m
 from qshot.sql.session import SESSION
 import qshot.entities.version.version as version
 import qshot.config as CONFIG
-import qshot.config_tasks as cnft
+import qshot.config_tasks as config_tasks
 import qshot.api.project as api_project
 import qshot.sql.helpers as sqh
 NO_VALUE = qshot.NO_VALUE
@@ -227,7 +227,7 @@ def get_seqnames(projectname, title=True, status=True, task_status='',
 	if order_by == 'status':
 		ordered = []
 		for q in seqs:
-			status = cnft.STATUSES.get(q['status'])
+			status = config_tasks.STATUSES.get(q['status'])
 			ordered.append([status.weight, q])
 		seqs = [x[1] for x in sorted(ordered)]
 	elif order_by not in ('code','name','',None):

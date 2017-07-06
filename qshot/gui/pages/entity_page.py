@@ -16,7 +16,7 @@ SPLASH.showMessage('Loading entity_page ', True)
 import qshot
 import qshot.application
 SPLASH.showMessage('Loaded qshot', True)
-import qshot.config_tasks
+import qshot.config_tasks as config_tasks
 SPLASH.showMessage('Loaded config_tasks', True)
 from qshot import _get_page_module
 SPLASH.showMessage('Loaded _get_page_module', True)
@@ -1189,7 +1189,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			return ''
 			return QtCore.toString(settings.value(self.projectname+'/seqname', default))
 		elif what=='step':
-			default_steps = qshot.config_tasks.get_steps('Shot', self.projectname)
+			default_steps = config_tasks.get_steps('Shot', self.projectname)
 			step = settings.value(self.projectname+'/step') # hmm
 			if not step:
 				step = default_steps[0]

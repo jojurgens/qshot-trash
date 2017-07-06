@@ -3,7 +3,7 @@ from qshot.qt import QtGui, QtCore
 
 import qshot.loggers
 from qshot.gui.menus import ViewContextMenu
-import qshot.config_tasks
+import qshot.config_tasks as config_tasks
 from qshot.qgrid.data import Cell
 from qshot.qgrid.columns import Column
 from qshot.qgrid.delegates_base import BaseDelegate
@@ -29,7 +29,7 @@ class StatusColumn(Column):
 		pass
 
 class StatusCell(Cell):
-	_icons = qshot.config_tasks.STATUSES._icons
+	_icons = config_tasks.STATUSES._icons
 
 	def set_data(self):
 		tm = time.time()
@@ -65,13 +65,13 @@ class StatusCell(Cell):
 			self.pixmap = ''
 
 		status_nicename = ''
-		if status not in qshot.config_tasks.STATUSES:
-			if status.lower() in qshot.config_tasks.STATUSES:
-				status_nicename = qshot.config_tasks.STATUSES[status.lower()].name
+		if status not in config_tasks.STATUSES:
+			if status.lower() in config_tasks.STATUSES:
+				status_nicename = config_tasks.STATUSES[status.lower()].name
 			else:
 				status_nicename = status
 		else:
-			status_nicename = qshot.config_tasks.STATUSES.get(status).name
+			status_nicename = config_tasks.STATUSES.get(status).name
 
 		return status_icon if iconOnly_ohButWhy__bugfix_blahhrgg \
 		       else (status_icon, status_nicename)
@@ -111,7 +111,7 @@ class StatusContextMenu(ViewContextMenu):
 	def setup_menu(self):
 		self.__debug('')
 		projectname = self.data['projectname']
-		statuses = qshot.config_tasks.get_statuses('Shot', projectname, self.step)
+		statuses = config_tasks.get_statuses('Shot', projectname, self.step)
 
 		for status in statuses:
 			self.makeAction(status.name + ' (%s)' % status.code,

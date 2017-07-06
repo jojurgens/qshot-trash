@@ -72,8 +72,7 @@ class NoteWidget(_widgetOrQGroup):
 		self.config_page = config_page
 
 		self.noteWidgetLayout = qvBoxLayout(self, 'noteWidgetLayout')
-		if qgui.note_space:
-			self.noteWidgetLayout.setContentsMargins(0,0,0,0)
+		self.noteWidgetLayout.setContentsMargins(0,0,0,0)
 		self.setLayout(self.noteWidgetLayout)
 
 		self.note_edit_0_frame = _widgetOrQGroup(self, 'note_edit_0_frame')

@@ -1,7 +1,7 @@
 import qshot
 import qshot.gui.pages.sidebar as sidebar
 from qshot.entities.shot.page.shot_sidebar import *
-import qshot.config_tasks as cnf_tasks
+import qshot.config_tasks as config_tasks
 
 import qshot.config as CONFIG
 import qshot.loggers as loggers
@@ -30,7 +30,7 @@ class SideBar(SideBar):
 		self.boxes.seqlist = ('seqlist', 'Sequence')
 		self._add_box('seqlist', 'Sequence')
 
-		steps3 = cnf_tasks.get_steps3('Shot', self.config_page['projectname'], playable=True)
+		steps3 = config_tasks.get_steps3('Shot', self.config_page['projectname'], playable=True)
 		if self.config_page['project']['code'] == 'solan2':
 			steps3 = [(st.name, st.icon) for st in steps3 if st.code in ('animatic','shoot','comp')]
 		else:
@@ -43,7 +43,7 @@ class SideBar(SideBar):
 
 
 
-		statuses = cnf_tasks.get_statuses('Movie', '')
+		statuses = config_tasks.get_statuses('Movie', '')
 		statuses = [(st.name, st.icon) for st in statuses]
 
 		self.boxes['status'] = Box_Status(self, 'status',
@@ -101,7 +101,7 @@ class SideBar(SideBar):
 class Box_Status(sidebar.FilterBox):
 	def get_selected(self):
 		statuses = self.listWidget.selectedItems()
-		statuses = [cnf_tasks.STATUSES.get(x.text()) for x in statuses]
+		statuses = [config_tasks.STATUSES.get(x.text()) for x in statuses]
 		statuses = [x.code for x in statuses]
 		return statuses
 

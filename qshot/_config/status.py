@@ -6,7 +6,6 @@ __all__ = ['Status', 'Statuses', 'GalleryStatuses', 'get_statuses', 'get_all_sta
 from qshot.lib.dicts import sdict, odict
 _ = sdict
 import qshot.icons2 as _qicons
-import qshot._config as _config
 from qshot.configg.step_status_config import CONFIG, get_step_icon, STATUS_CODES_NAMES
 
 NEW_STYLE_STATUSES = False
