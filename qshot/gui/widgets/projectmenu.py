@@ -44,7 +44,7 @@ class ProjectMenu(QtGui.QMenu):
 		projects1 = project_cache.active_projects
 		testprojects = project_cache.get_testprojects()
 
-		main_projects =  [x for x in projects1 if 'delete' not in x['code']]
+		main_projects =  [x for x in projects1 if x['code'] and 'delete' not in x['code']]
 		more_projects = []
 		show_last = []
 		self.addSeparator()

@@ -203,8 +203,10 @@ def merge_shots(project, shots, new_shotname, versions=None, commit=True):
 ##	           new_shotname = 'q022.3_s077.8',
 ##	           versions = [62182, 62183])
 
-##if __name__=='__main__':
-##	split_shot('solan3', 'q014.0_s019.3',
-##	           second_shot_startframe = 54457,
-##	           second_shot_name = 'q014.0_s019.5',
-##	           versions = [54249])
+
+
+if __name__=='__main__':
+	split_shot('solan3', 'q019.0_s032.6',
+	           second_shot_startframe = 3750,
+	           second_shot_name = 'q019.0_s032.6b',
+	           versions = [62543])

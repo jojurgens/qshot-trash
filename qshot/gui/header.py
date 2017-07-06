@@ -673,6 +673,7 @@ class StatusBarContents(object):
 	@qshot.swallow
 	def _setMemoryInfo(self):
 		tm = time.time()
+		return
 		try:
 			from wmi import WMI
 			w = WMI('.')
