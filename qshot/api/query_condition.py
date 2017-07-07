@@ -161,6 +161,8 @@ def do_condition(E, condition):
 					clause = field.in_(values)
 				elif comparison == 'is_not':
 					clause = NOT(field.in_(values))
+				elif comparison =='contains':
+					clause = OR(*[field.like('%'+x+'%') for x in values])
 				else:
 					raise FilterError("Unsupported comparison operator: '%s'"%comparison)
 

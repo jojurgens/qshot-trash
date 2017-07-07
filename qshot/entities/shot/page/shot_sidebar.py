@@ -565,13 +565,13 @@ class Box_SmShotData(Box_FilterRows):
 		else:
 			#    code              label          operator                         values                 checkable
 			entries =  [
-				['location',       'Set',         ['is','is_not'],                 self.dconfig.SETS2,    False],
+				['location',       'Set',         ['contains','not_contains'],     self.dconfig.SETS2,    True],
 				['sm_puppet',      'Puppet',      ['contains','not_contains'],     self.dconfig.PUPPETS2, True],
 				['sm_puppet_not',  'Not Puppet',  ['not_contains','not_contains'], self.dconfig.PUPPETS2, True],
 				['sm_prop_anim',   'Prop',        ['contains','not_contains'],     self.dconfig.PROPS2,   True],
-				['sm_puppet_count','Pup. Count',  ['is','is_not'],                 map(str, range(0,15)), False],
-				['sm_passes',      'Layers',      ['contains','not_contains'],     self.dconfig.LAYERS, False],
-				['time_of_day',    'Time of Day', ['is','is_not'],                 self.dconfig.TIME_OF_DAY, False],
+				['sm_puppet_count','Pup. Count',  ['is','is_not'],                 map(str, range(0,15)), True],
+				['sm_passes',      'Layers',      ['contains','not_contains'],     self.dconfig.LAYERS, True],
+				['time_of_day',    'Time of Day', ['is','is_not'],                 self.dconfig.TIME_OF_DAY, True],
 			]
 			#['time_of_day',    'Time of Day', ['is','is_not'],             self.dconfig.TIME_OF_DAY]]
 		return entries # self._add_any_none_to_entries(entries)
@@ -1118,10 +1118,10 @@ if __name__ == '__main__':
 				  and callable(globals()[x])])
 
 if __name__ == '__main__':
-	sidebar._demo(SideBar, {'projectname': 'knutsen',
-		                    'project': {'code':'solan2','id':958,
+	sidebar._demo(SideBar, {'projectname': 'solan3',
+		                    'project': {'code':'solan3','id':1000,
 		                                'technique':'Stop Motion'},
-		                    'name':'solan2',
+		                    'name':'solan3',
 		                    'page_type':'Shot'},
 		          )
 # bitnami exo user/qvisten123 - root/Qvisten123
