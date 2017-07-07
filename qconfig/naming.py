@@ -1,4 +1,4 @@
-import os, sys, warnings
+import os, sys
 from qshot import Path
 
 # subfolders we may expect to find in an asset's folder
@@ -66,6 +66,7 @@ class ResolveError(Exception):
 	pass
 
 
+#-------------------------------------------------------------------------------
 
 ##def _is_seq_shot_name(prefix, name):
 ##	import string
@@ -91,10 +92,16 @@ def _is_seq_shot_name(prefix, name):
        and name[4]=='.' \
        and name[5].isdigit()
 
+
+##	return all([len(name) == 6,
+##	            name[0]==prefix,
+##	            all([x.isdigit() for x in name[1:4]]),
+##	            name[4]=='.',
+##	            name[5].isdigit()])
+
 def is_seqname(name):
 	prefix = get('Sequence', 'prefix')
 	return _is_seq_shot_name(prefix, name)
-
 
 def is_shot_shortname(name):
 	# Good programmers would have used regular expressions.
@@ -152,7 +159,6 @@ if __name__=='__main__':
 	assert re.match(REGEX_SHOTNAME, 'q001.0_s001.0_') is not None
 
 
-
 def pad(num, errors='strict'):
 	'''Pad a sequence or shot number.'''
 	if isinstance(num, basestring):
@@ -177,6 +183,7 @@ def pad(num, errors='strict'):
 		raise ValueError(num)
 	return numstring
 
+#-------------------------------------------------------------------------------
 
 # NOT TESTED!
 def get_versionname_from_path(path):
@@ -236,6 +243,7 @@ def get_assetname(pth):
 	if name=='Bitten':
 		name = 'bitten' # temp hack - todo: list of overrides
 	return name
+
 
 
 def _seqshot_num(what, name, always_float):

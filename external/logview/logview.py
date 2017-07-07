@@ -174,8 +174,9 @@ class LogRecordModel(QtCore.QAbstractTableModel):
 	}
 
 	background_map = {
-		logging.DEBUG: QtGui.QColor(192, 255, 255),
-		logging.WARNING: QtGui.QColor(255, 255, 192),
+		logging.INFO: QtGui.QColor(255, 255, 192),
+		logging.DEBUG: QtGui.QColor(199, 231, 249),
+		logging.WARNING: QtGui.QColor(220,220,220),
 		#logging.ERROR: QtGui.QColor(255, 192, 192),
 		logging.CRITICAL: QtGui.QColor(255, 0, 0),
 	}
@@ -277,7 +278,8 @@ class LogRecordModel(QtCore.QAbstractTableModel):
 			self._records.clear()
 		else:
 			del self._records[:]
-		self.reset()
+		if not QtGui.qt5:
+			self.reset()
 
 	def get_record(self, pos):
 		return self._records[pos]
@@ -321,7 +323,8 @@ class PropertySheetModel(QtCore.QAbstractTableModel):
 			self._keys = []
 		else:
 			self._keys = sorted(vars(value), cmp=attrcmp)
-		self.reset()
+		if not QtGui.qt5:
+			self.reset()
 
 	record = property(_get_record, _set_record)
 
@@ -483,11 +486,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 		if not sys.platform.startswith('darwin'):
 			self.setWindowIcon(QtGui.QIcon('logview.ico'))
 
-		connect = self.connect
-		SIGNAL = QtCore.SIGNAL
-		QHeaderView = QtGui.QHeaderView
-
-		connect(self.action_About, SIGNAL('triggered(bool)'), self.on_help_about)
+		self.action_About.triggered.connect(self.on_help_about)
 		split = self.cSplit
 		split.setStretchFactor(0, 2)
 		split.setStretchFactor(1, 5)
@@ -518,46 +517,50 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 		self.detail.setModel(self.pmodel)
 
 		h = self.stretch_last(self.master)
-		h.setMovable(True)
+		if not QtGui.qt5:
+			h.setMovable(True)
 
-		h = self.detail.horizontalHeader()
-		h.setResizeMode(1, QHeaderView.Stretch)
-		h.setResizeMode(2, QHeaderView.Fixed)
-		h.resizeSection(2, 30)
-		h.resizeSection(0, 120)
-##		#self.tbmaster.hide()
+			h = self.detail.horizontalHeader()
+			h.setResizeMode(1, QtGui.QHeaderView.Stretch)
+			h.setResizeMode(2, QtGui.QHeaderView.Fixed)
+			h.resizeSection(2, 30)
+			h.resizeSection(0, 120)
+	##		#self.tbmaster.hide()
 
 
 
 
 		self.tbtree.hide()
 
-		self.connect(self.master.selectionModel(), SIGNAL('selectionChanged(QItemSelection,QItemSelection)'), self.on_master_selection_changed)
+
+		self.master.selectionModel().selectionChanged.connect(self.on_master_selection_changed)
 		self.mvbar = vbar = self.master.verticalScrollBar()
-		connect(vbar, SIGNAL('rangeChanged(int,int)'), self.on_master_range)
-		connect(vbar, SIGNAL('sliderMoved(int)'), self.on_master_slide)
-		connect(self.lmodel, SIGNAL('modelReset()'), self.on_lmodel_reset)
-		connect(self.lmodel, SIGNAL('rowsInserted(QModelIndex,int,int)'), self.on_master_data_change)
-		connect(self.tmodel, SIGNAL('rowsInserted(QModelIndex,int,int)'), self.on_tree_rows_inserted)
-		connect(self.tree.selectionModel(), SIGNAL('selectionChanged(QItemSelection,QItemSelection)'), self.on_tree_selection_changed)
+		vbar.rangeChanged.connect(self.on_master_range)
+		vbar.sliderMoved.connect(self.on_master_slide)
+		self.lmodel.modelReset.connect(self.on_lmodel_reset)
+		self.lmodel.rowsInserted.connect(self.on_master_data_change)
+		self.tmodel.rowsInserted.connect(self.on_tree_rows_inserted)
+		self.tree.selectionModel().selectionChanged.connect(self.on_tree_selection_changed)
 
-		connect(self.detail, SIGNAL('clicked(QModelIndex)'), self.on_detail_click)
-		connect(self.wantDebug, SIGNAL('stateChanged(int)'), self.on_want_changed)
-		connect(self.wantInfo, SIGNAL('stateChanged(int)'), self.on_want_changed)
-		connect(self.wantWarning, SIGNAL('stateChanged(int)'), self.on_want_changed)
-		connect(self.wantError, SIGNAL('stateChanged(int)'), self.on_want_changed)
-		connect(self.wantCritical, SIGNAL('stateChanged(int)'), self.on_want_changed)
-		connect(self.wantAll, SIGNAL('stateChanged(int)'), self.on_want_changed)
+		self.detail.clicked.connect(self.on_detail_click)
+		self.wantDebug.stateChanged.connect(self.on_want_changed)
+		self.wantInfo.stateChanged.connect(self.on_want_changed)
+		self.wantWarning.stateChanged.connect(self.on_want_changed)
+		self.wantError.stateChanged.connect(self.on_want_changed)
+		self.wantCritical.stateChanged.connect(self.on_want_changed)
+		self.wantAll.stateChanged.connect(self.on_want_changed)
 
-		connect(self.clearAll, SIGNAL('clicked(bool)'), self.on_clear)
-		connect(self.colprefs, SIGNAL('clicked(bool)'), self.on_columns)
+		self.clearAll.clicked.connect(self.on_clear)
+		self.colprefs.clicked.connect(self.on_columns)
 
-		connect(self.match, SIGNAL('textEdited(QString)'), self.on_text_changed)
-		connect(self.match, SIGNAL('returnPressed()'), self.on_search)
-		connect(self.search, SIGNAL('clicked(bool)'), self.on_search)
-
-		connect(self.cSplit, SIGNAL('doubleClicked(int,int)'), self.on_csplit_dclick)
-		connect(self.mSplit, SIGNAL('doubleClicked(int,int)'), self.on_msplit_dclick)
+		self.match.textEdited.connect(self.on_text_changed)
+		self.match.returnPressed.connect(self.on_search)
+		self.search.clicked.connect(self.on_search)
+		try:
+			self.cSplit.doubleClicked.connect(self.on_csplit_dclick)
+			self.mSplit.doubleClicked.connect(self.on_msplit_dclick)
+		except Exception as err:
+			print('self.cSplit.doubleClicked - %s' % repr(err))
 
 		self.validate()
 
@@ -748,7 +751,8 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 	def reset_master(self):
 		self.master.setCurrentIndex(invindex)
 		self._sindex = 0
-		self.lmodel.reset()
+		if not QtGui.qt5:
+			self.lmodel.reset()
 
 	def on_text_changed(self, s):
 		self.validate()

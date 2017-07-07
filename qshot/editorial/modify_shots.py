@@ -24,10 +24,13 @@ DONT_COPY_COLUMNS = ['id','sg','code','project_id', 'projectname', 'retired',
 # todo: still some bugs with Version out etc
 # update thumbnail?
 def split_shot(project, shot,
-               second_shot_startframe=1897,
-               second_shot_name='', versions=None, commit=True):
+               second_shot_startframe=-1,
+               second_shot_name='',
+               versions=None,
+               commit=True):
 	project = resolve('Project', project)
 	shot = resolve('Shot', shot, project)
+
 	if versions:
 		if not isinstance(versions, (list,tuple)):
 			versions = [versions]
@@ -41,19 +44,33 @@ def split_shot(project, shot,
 	shot_columns = shot.columns(relationships=False)
 	version_columns = versions[0].columns(relationships=False)
 
+	if second_shot_name:
+		if Shot.find(Shot.code==second_shot_name,
+	                 Shot.project_id==project['id']):
+			raise qshot.UniqueNameError('A shot named %s in project %s already exists' \
+		                                % (second_shot_name, project['code']))
+
+	import qconfig.naming as qname
+	if not qname.is_shotname(second_shot_name):
+		raise qshot.ArgumentError('Shot name not correctly formatted')
+
+	if second_shot_startframe <= shot['edit_in'] \
+	   or second_shot_startframe > shot['edit_out']:
+		raise qshot.ArgumentError('Start frame must be within the bounds of'
+				                  ' shot being split (%i-%i)' % (shot['edit_in'], shot['edit_out']))
+
 	# todo: compensate for play_in/play_out?
 	new_shot = Shot(code = second_shot_name or shot.code+'-DUPE',
-	                assets = shot.assets,
-	                sequence = shot.sequence,
-	                project = project,
-	                cut_in = second_shot_startframe,
-	                edit_in = second_shot_startframe,
-	                cut_out = shot.cut_out,
-	                edit_out = shot.edit_out)
+		            assets = shot.assets,
+		            sequence = shot.sequence,
+		            project = project,
+		            cut_in = second_shot_startframe,
+		            edit_in = second_shot_startframe,
+		            cut_out = shot.cut_out,
+		            edit_out = shot.edit_out)
 	shot.cut_out = second_shot_startframe - 1
 	shot.edit_out = second_shot_startframe - 1
 
-	print new_shot
 	for k in ('project','sequence','assets','cut_in','edit_in','cut_duration'):
 		try:
 			print '    ',k.ljust(20), getattr(new_shot, k)
@@ -64,20 +81,20 @@ def split_shot(project, shot,
 		column = shot_columns[code]
 		if code in DONT_COPY_COLUMNS\
 		   or code in ['title','cut_in','edit_in','cut_out','edit_out',
-		               'play_in','play_out',
-		               'cut_duration']:
+				       'play_in','play_out',
+				       'cut_duration']:
 			continue
 		value = getattr(shot, code)
 		if value not in (None, ''):
-			print '    ',code.ljust(20), value
+			qshot.PRINT('    %s %s' % (code.ljust(20), value))
 			setattr(new_shot, code, value)
 
 
 	new_versions = []
 	for version in versions:
 		new_version = Version(version.code + '-duplicate',
-		                      shot = new_shot,
-		                      project = project)
+				              shot = new_shot,
+				              project = project)
 		new_versions.append(new_version)
 ##		print new_version
 
@@ -137,6 +154,7 @@ def split_shot(project, shot,
 	new_shot.add_to_session()
 	if commit:
 		Shot.commit()
+	return new_shot
 
 ##shots = Shot.find(Shot.projectname=='hakkebakke',
 ##                  Shot.seqname=='q018.0')
@@ -174,13 +192,13 @@ def merge_shots(project, shots, new_shotname, versions=None, commit=True):
 
 	# todo: compensate for play_in/play_out?
 	new_shot = Shot(code = new_shotname or shot.code+'-DUPE',
-	                assets = assets,
-	                sequence = shots[0].sequence,
-	                project = project,
-	                cut_in = shots[0].cut_in,
-	                edit_in = shots[0].edit_in,
-	                cut_out = shots[-1].cut_out,
-	                edit_out = shots[-1].edit_out)
+		            assets = assets,
+		            sequence = shots[0].sequence,
+		            project = project,
+		            cut_in = shots[0].cut_in,
+		            edit_in = shots[0].edit_in,
+		            cut_out = shots[-1].cut_out,
+		            edit_out = shots[-1].edit_out)
 
 	print new_shot
 	for k in ('project','sequence','assets','cut_in','edit_in','cut_duration'):
@@ -195,16 +213,20 @@ def merge_shots(project, shots, new_shotname, versions=None, commit=True):
 
 
 	new_shot.add_to_session()
- 	if commit:
+	if commit:
 		Shot.commit()
 
 ##if __name__=='__main__':
-##	merge_shots('solan3', shots=['q022.3_s077.3','q022.3_s077.7'],
-##	           new_shotname = 'q022.3_s077.8',
-##	           versions = [62182, 62183])
+##	split_shot('solan3', 'q019.0_s032.6',
+##	           second_shot_startframe = 3750,
+##	           second_shot_name = 'q019.0_s032.6b',
+##	           versions = [62543])
 
-##if __name__=='__main__':
-##	split_shot('solan3', 'q014.0_s019.3',
-##	           second_shot_startframe = 54457,
-##	           second_shot_name = 'q014.0_s019.5',
-##	           versions = [54249])
+if __name__=='__main__':
+	import qshot.api._base as base
+	shot = base.resolve_one_entity('Shot', 28945)
+	from qshot.qt import QtGui, QtCore, Qt
+	app = QtGui.QApplication([])
+	widget = spilt_shot_dialog(None, shot)
+	widget.show()
+	app.exec_()

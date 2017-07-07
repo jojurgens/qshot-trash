@@ -1,17 +1,23 @@
 import os, sys
 from _qt import QtCore, QtGui, Qt
 sys.path.insert(0, os.path.dirname(__file__))
+try:
+	import qtpy
+except:
+	sys.path.append(r'C:\qvisten_pipeline\qshot\external\qtpy')
+	sys.path.append(r'C:\qvisten_pipeline\qshot-dev\external\qtpy')
+	import qtpy
 import logview
 import ui_mainwindow as ui
 
 
 DEFAULT_COLUMNS = [
     logview.Column('pathname', 'Path name', False),
-    logview.Column('filename', 'File name', True),
+    logview.Column('filename', 'File name', False),
     logview.Column('name', 'Logger name'),
-    logview.Column('lineno', 'Line no.', False),
+    logview.Column('lineno', 'Line no.', True),
     logview.Column('funcName', 'Function', True),
-    logview.Column('time_passed', 'Time Passed', True),
+    logview.Column('time_passed', 'Time Passed', False),
     logview.Column('message', 'Message'),
     logview.Column('LOCALS', 'Locals', False), # jj column
     logview.Column('module', 'Module', False),
@@ -132,7 +138,8 @@ class MainWindow(logview.MainWindow):
 		try:
 			self.logViewModel.clear()
 			##self.treeModel.clear()
-			self.propertySheetModel.reset()
+			if not QtGui.qt5:
+				self.propertySheetModel.reset()
 		finally:
 			self._lock.release()
 			self.validate()
@@ -175,6 +182,75 @@ class MainWindow(logview.MainWindow):
 				with open(record.pathname_full,'r') as f:
 					self.editor.setPlainText(f.read())
 
+# pyqode may need this change in C:\qvisten_pipeline\qshot-dev\external\pyqode.core\pyqode\core\managers\file.py
+
+
+##    def open(self, path, encoding=None, use_cached_encoding=True):
+##        ret_val = False
+##        if encoding is None:
+##            encoding = locale.getpreferredencoding()
+##        self.opening = True
+##        settings = Cache()
+##        self._path = path
+##        # get encoding from cache
+##        if use_cached_encoding:
+##            try:
+##                cached_encoding = settings.get_file_encoding(
+##                    path, preferred_encoding=encoding)
+##            except KeyError:
+##                pass
+##            else:
+##                encoding = cached_encoding
+##        enable_modes = os.path.getsize(path) < self._limit
+##        for m in self.editor.modes:
+##            if m.enabled:
+##                m.enabled = enable_modes
+##
+##        # open file and get its content
+##        try:
+##            # jj: Fix strange open(x, encoding) bug that suddenly popped up
+##            try:
+##                file = open(path, 'Ur', encoding=encoding)
+##            except:
+##                file = open(path, 'Ur')
+##            with file:
+##                content = file.read()
+##                if self.autodetect_eol:
+##                    self._eol = file.newlines
+##                    if isinstance(self._eol, tuple):
+##                        self._eol = self._eol[0]
+##                    if self._eol is None:
+##                        # empty file has no newlines
+##                        self._eol = self.EOL.string(self.preferred_eol)
+##                else:
+##                    self._eol = self.EOL.string(self.preferred_eol)
+##            file.close()
+##        except (UnicodeDecodeError, UnicodeError) as e:
+##            try:
+##                from pyqode.core.panels import EncodingPanel
+##                panel = self.editor.panels.get(EncodingPanel)
+##            except KeyError:
+##                raise e  # panel not found, not automatic error management
+##            else:
+##                panel.on_open_failed(path, encoding)
+##        else:
+##            # success! Cache the encoding
+##            settings.set_file_encoding(path, encoding)
+##            self._encoding = encoding
+##            # replace tabs by spaces
+##            if self.replace_tabs_by_spaces:
+##                content = content.replace("\t", " " * self.editor.tab_length)
+##            # set plain text
+##            self.editor.setPlainText(
+##                content, self.get_mimetype(path), self.encoding)
+##            self.editor.setDocumentTitle(self.editor.file.name)
+##            ret_val = True
+##            _logger().debug('file open: %s', path)
+##        self.opening = False
+##        if self.restore_cursor:
+##            self._restore_cached_pos()
+##        self._check_for_readonly()
+##        return ret_val
 
 
 if __name__=='__main__':

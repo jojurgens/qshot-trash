@@ -45,6 +45,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 ##				            lambda: tits.menu_clear_assets(self),
 ##				            icon = qicons.actions.clear_small)
 ##			self.addSeparator()
+
+		makeAction(self, 'Split Shot...',
+	               lambda: shot_actions.split_shot(self, self.firstEntity()),
+	               qicons.qshot.shot_split.getQIcon())
+
 		is_shot = self.first.sourcedata['entity_type']=='Shot' # not Cut or something - CutPage hack 38292
 		if is_shot:
 			self.makeAction("Load All Shots in Sequence",
@@ -106,6 +111,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	               lambda: shot_actions.rename_shots(self),
 	               qicons.view.stack_123.getQIcon())
 		editMenu.addSeparator()
+
+		makeAction(editMenu, 'Split Shot...',
+	               lambda: shot_actions.split_shot(self, self.firstEntity()),
+	               qicons.qshot.shot_split.getQIcon())
+
 		makeAction(editMenu, 'Apply Audio...',
 	               lambda: shot_actions.apply_audio(self),
 	               qicons.filetypes.wav.getQIcon(),

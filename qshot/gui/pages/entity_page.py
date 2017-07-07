@@ -584,10 +584,10 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		               caller=caller, **kwargs)
 		self.widget.setCursor(Qt.ArrowCursor)
 
-	def reloadGrid(self, *args, **kwargs):
+	def reloadGrid(self, **kwargs):
 		# Grid reload BUG: `_current_filters` may not be set on page if it's a subtab.
 		# It is also set on GridLoader. This caused Take subtab to load ALL takes ever!
-		self.load(self._current_filters, force=True)
+		self.load(self._current_filters, force=True, **kwargs)
 
 	def _onDataLoaded(self, sourceData):
 		if self.hasMainTabs():
@@ -1261,8 +1261,11 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		self.__log.debug(what)
 		if 'tm' in args:
 			print '_command_delegator',round(time.time()-args['tm'], 3), 'sec:', what, args
+
 		if what in ('jump_to', 'jump_to2'):
 			self.widget.signal_command.emit(what, args)
+		elif what=='reloadPage':
+			self.reloadGrid(**args)
 
 		elif what == 'hiero:build_reel':# 2.37 CutPage
 			import qshot.programs.hiero.build_reel as build_reel

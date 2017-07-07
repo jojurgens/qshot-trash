@@ -351,37 +351,10 @@ class ViewManager(object):
 	@qshot.catch_errors
 	def selectRowsById(self, ids, emit_selection_changed=False,
 	                   highlight=0, highlightColor=None, limit=666):
-		# this doesnt work when grouping!
-		self.__debug('maintain selection: %s'%ids)
-		view = self.currentView
-		if not ids:
-			view.clearSelection(blockSignals=not emit_selection_changed)
-			return
-
-		# goddamn bug
-		ids = map(int, ids)
-
-		indexes, items = [], []
-		for index in view.getRows(indexes=True):
-			item = index.internalPointer()
-			if item.isGroupingRow:
-				continue
-			id = item.getCell('id')['value']
-			if id in ids:
-				indexes.append(index)
-				items.append(item)
-
-		# Disabled for now
-		highlight = 0
-		if highlight:
-			for it in items:
-				for cell in it.itemData:
-					cell.highlightCell(self.model(), color=highlightColor,
-					                   duration=highlight)
-
-		view.clearSelection(blockSignals=True)
-		if limit is None or len(indexes) <= limit:
-			view.selectRows(indexes, blockSignals=not emit_selection_changed)
+		import qshot._compat.qgrid_compat as compat
+		reload(compat)
+		compat.selectColumnsById(self, ids, emit_selection_changed,
+	                   highlight, highlightColor, limit=666)
 
 
 ##import menus

@@ -464,7 +464,7 @@ class ViewContextMenu(QtGui.QMenu):
 
 	def firstEntity(self):
 		if self.first:
-			return self.first.soucedata
+			return self.first.sourcedata
 		return {}
 
 
