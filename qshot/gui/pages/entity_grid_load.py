@@ -37,7 +37,8 @@ class GridLoader(object):
 	         load_secret = '',
 	         LOAD_ID = None,
 	         limit = CONFIG.TASK_TOTAL,
-	         loadObject=None):
+	         loadObject=None,
+	         **swallow):
 		self._loadlog("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		#print("#45454 %s.load() - caller: %s" % (self.__class__.__name__, caller))
 		caller += 'Grid.load >'
