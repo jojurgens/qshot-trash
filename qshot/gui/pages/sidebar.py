@@ -784,8 +784,9 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 			button = qshot.lib.debug.build_reload_button(self)
 			self.sidebar.mainLayout.insertWidget(0, button)
 
-			if config_page['page_type'] == 'Shot':
-				self.sidebar.boxes['seqlist'].content.load(SEQS)
+			# load demo seqs
+			#if config_page['page_type'] == 'Shot':
+			#	self.sidebar.boxes['seqlist'].content.load(SEQS)
 
 		def sequence_selected(self, selected):
 			print 'sequence_selected', map(str, selected)

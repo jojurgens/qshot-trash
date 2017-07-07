@@ -10,3 +10,4 @@ import qshot.configg.colors.dark as style
 
 
 CHECKABLE_TAGCOMBO = True
+PRINT_SETTING_DATA = False

@@ -145,7 +145,7 @@ class ClearableComboWidget(QtGui.QWidget):
 		self._build_comboBox(comboValues, comboWidth, firstEmpty)
 		self.combo.setObjectName('%s-QCombo' % objectName)
 		self.combo.WIDTH = comboWidth + 15
-		if comboViewWidth:			
+		if comboViewWidth:
 			self.combo.view().setMinimumWidth(200)
 		layout.addWidget(self.combo)
 
@@ -159,6 +159,18 @@ class ClearableComboWidget(QtGui.QWidget):
 
 		# operator button ( is / is_not )
 		self.operatorButton = OperatorButton(self)
+		##menu = QtGui.QMenu(self)
+        ##
+		##		# shots WITH Lu Plo re
+		##		# shots WITHOUT Lu Plo Re
+		##		# shots d EITHER Lu Plo Re
+		##		# shots with EITHER Lu Plo Re
+		##qth.makeAction(menu, 'Contains all')
+		##qth.makeAction(menu, 'Contains any')
+		##qth.makeAction(menu, 'Does not contain')
+		###qth.makeAction(menu, 'Missing any')
+		##self.operatorButton.setMenu(menu)
+
 		self.operatorButton.setObjectName('%s-OperatorButton' % objectName)
 		self.operatorButton.setCheckable(True)
 		self.operatorButton.clicked.connect(lambda x: self.setOperator(x))
@@ -170,7 +182,7 @@ class ClearableComboWidget(QtGui.QWidget):
 			layout.addWidget(but)
 		self.label.setFixedSize(labelWidth, 15)
 		self.combo.setFixedWidth(self.combo.WIDTH)
-		
+
 		#self.comboWidth2016 = comboWidth+17
 
 	def __repr__(self):
@@ -179,7 +191,7 @@ class ClearableComboWidget(QtGui.QWidget):
 	def setComboData(self, comboValues): # 2.6.5 tags
 		data = map(Bobby, comboValues)
 		self.combo.clear()
-		self.combo.addItems(data)	
+		self.combo.addItems(data)
 
 
 	def _build_comboBox(self, comboValues, comboWidth, firstEmpty): # 2.6.5 tags

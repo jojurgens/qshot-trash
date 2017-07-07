@@ -287,7 +287,7 @@ def add_master_version_to_shot(entities, step='date', inject=False,
 			print 'qshot.reader - step what the fuck 2', step
 			return {}
 
-	PRINT = True
+	PRINT = False
 ##	tm = time.time()
 ##	if FLUSH:
 ##		SESSION.flush()

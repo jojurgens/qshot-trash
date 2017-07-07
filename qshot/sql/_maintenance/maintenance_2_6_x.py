@@ -144,4 +144,5 @@ def check_assetpaths(projectname, asset_ids=None, commit=True, events=False):
 	qshot.sql.events.NO_EVENTS2 = False
 
 if __name__=='__main__':
+	solan_puppet_count()
 	check_assetpaths('knerten4', [7076])

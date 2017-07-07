@@ -12,7 +12,6 @@ import entity_grid_inject
 
 _LOGNAME = get_logname(__file__)
 LOAD_LOGGING = False
-LOAD_LOGGING = True
 PRINT_TIMING_OH_YEAH = LOAD_LOGGING
 
 class GridLoader(object):

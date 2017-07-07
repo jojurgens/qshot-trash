@@ -984,15 +984,15 @@ class ViewBase(DragDropMixin):
 		#_DEBUG('_selectionChanged() > self._emit_ON_selectionChanged()')
 		self._emit_ON_selectionChanged()
 
-	if qshotConfig.ASSTOOL_TEST:
-		def setActiveCell(self, index):
-			if len(self.getSelectedIndexes()) != 1:
-				self.ACTIVE_ITEM = None
-			else:
-				row, col = index.row(), index.column()
-				if self.ACTIVE_ITEM != [row, col]:
-					self.ACTIVE_ITEM = [row, col]#, item, columnConfig
-					self.model().layoutChanged.emit()
+##	if qshotConfig.ASSTOOL_TEST:
+##		def setActiveCell(self, index):
+##			if len(self.getSelectedIndexes()) != 1:
+##				self.ACTIVE_ITEM = None
+##			else:
+##				row, col = index.row(), index.column()
+##				if self.ACTIVE_ITEM != [row, col]:
+##					self.ACTIVE_ITEM = [row, col]#, item, columnConfig
+##					self.model().layoutChanged.emit()
 
 
 	def _emit_ON_selectionChanged(self):
@@ -1614,8 +1614,8 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 			self.contextMenu(None)
 			return
 
-		if qshotConfig.ASSTOOL_TEST:
-			self.setActiveCell(index)
+##		if qshotConfig.ASSTOOL_TEST:
+##			self.setActiveCell(index)
 
 		if CHECKBOX_BETA:
 			data = index.internalPointer().itemData[index.column()]
