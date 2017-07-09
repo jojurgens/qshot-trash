@@ -10,9 +10,21 @@ ttm = time.time
 import qshot
 from qshot import Path
 import qshot.application
+<<<<<<< HEAD
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 from qshot.qt import QtCore, QtGui
+=======
+SPLASH.showMessage('Loaded qshot', True)
+import qshot.config_tasks as config_tasks
+SPLASH.showMessage('Loaded config_tasks', True)
+from qshot import _get_page_module
+SPLASH.showMessage('Loaded _get_page_module', True)
+import qshot.lib.helpers as h
+SPLASH.showMessage('Loaded helpers', True)
+import qshot.qt.qthelpers as qth
+SPLASH.showMessage('Loaded qthelpers', True)
+>>>>>>> 85a9ee4a2486dc4943365c9fd831c60844dc843b
 from qshot.qt.color import Color2
 import qshot.qt.qthelpers as qth
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
@@ -1327,7 +1339,51 @@ class EntityPage(object):
 			message = err
 
 		QtGui.QMessageBox.critical(self.widget, title,  message,
+<<<<<<< HEAD
 				                   QtGui.QMessageBox.Ok)
+=======
+		                           QtGui.QMessageBox.Ok)
+
+	def show_error2(self, title, err):
+		self.show_error(err, title)
+
+	#---------------------------------------------------------------------------
+	#---------------------------------------------------------------------------
+
+	def __settings():pass
+
+	def _view_Qsettings(self, etype='', projectname=''):
+		self.__log.debug('')
+		etype = etype or self.page_type
+		projectname = projectname or getattr(self, 'projectname', '')
+		settings = QtCore.QSettings(*self._app_id)
+		settings.beginGroup('views')
+		settings.beginGroup('%s/%s' % (etype, projectname))
+		return settings
+
+	def get_setting(self, what):
+		self.__log.debug('')
+		settings = QtCore.QSettings(*self._app_id)
+		settings.beginGroup(self.page_type)
+
+		if what=='seqname':
+			self.__error('storing seqname disabled')
+			return ''
+			return QtCore.toString(settings.value(self.projectname+'/seqname', default))
+		elif what=='step':
+			default_steps = config_tasks.get_steps('Shot', self.projectname)
+			step = settings.value(self.projectname+'/step') # hmm
+			if not step:
+				step = default_steps[0]
+			return step
+		raise ValueError('Unknown QSettings key: %s' % what)
+
+
+	def settings_save(self):
+		self.__log.debug('')
+		settings = QtCore.QSettings(*self._app_id)
+		settings.beginGroup(self.page_type)
+>>>>>>> 85a9ee4a2486dc4943365c9fd831c60844dc843b
 
 
 

@@ -125,8 +125,6 @@ class StatusCell(qgrid_data.Cell):
 	def __init__(self, *args, **kwargs):
 		self.pixmap = ''
 		super(StatusCell, self).__init__(*args, **kwargs)
-		#import config_tasks
-		#st = config_tasks.STATUSES
 
 
 	def set_data(self):
