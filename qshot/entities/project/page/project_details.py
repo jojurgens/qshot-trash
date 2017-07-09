@@ -122,7 +122,6 @@ class ProjectDetails(QtGui.QWidget):
 		"""
 		def on_path_root_changed(*x):
 			import qshot.entities.project.page.project_details_scratch as scratch
-			reload(scratch)
 			scratch.on_path_root_changed(self)
 
 		self._signalProxy_rootChanged = \

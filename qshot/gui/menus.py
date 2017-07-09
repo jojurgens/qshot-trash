@@ -1331,7 +1331,6 @@ class ExportMenuController(QtCore.QObject):
 ##			                          'Please wait until assets have loaded',
 ##			                          QtGui.QMessageBox.Ok)
 		import qshot.projects.solan3.carlos_thumbnails as carlos
-		reload(carlos)
 		carlos._showInQshot(self.APP.window, shots)
 		self.APP.setArrowCursor()
 

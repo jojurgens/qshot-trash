@@ -16,6 +16,7 @@ accordion.AccordionWidget.NoDragDrop = True
 import qshot
 import qshot.config as CONFIG
 import qshot.gui.taskfilters as taskfilters
+import qshot.gui.pages.sidebar_filters as sbf
 
 if qshot.QGRID1:
 	import qshot.qgrid.methods as qgrid_methods
@@ -230,8 +231,7 @@ class SideBar(stateful.StatefulScrollArea):
 
 	def getSidebarFilters(self, caller): # overridden by task_sidebar
 		#self._debug3('')
-		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
-		return epl.getSidebarFilters(self, caller)
+		return sbf.getSidebarFilters(self, caller)
 
 
 	def hasFilters(self): # SideBar - # overridden by task_sidebar
@@ -516,8 +516,7 @@ class FilterBox(Box):
 	# same as Box2
 	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
 		#self._debug3('')
-		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
-		return epl.Box_FilterRows__getCondition(self, caller, ignore=ignore,
+		return sbf.Box_FilterRows__getCondition(self, caller, ignore=ignore,
 		                                        returnEmpty=returnEmpty)
 
 	def __join_path(self):

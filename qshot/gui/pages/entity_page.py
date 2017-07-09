@@ -1449,7 +1449,6 @@ class EntityPage(object):
 
 		elif what == 'create_xsheet':
 			import qshot.entities.shot.page.shot_actions as ac
-			reload(ac)
 			ac.create_xsheets(self, args)
 
 		elif what == 'show_qtake_called_from_takepage':
@@ -1474,7 +1473,6 @@ class EntityPage(object):
 
 		elif what == 'take_created':
 			import qshot.entities.shot.page.shot_actions as ac
-			reload(ac)
 			ac.on_take_created(self, args['take'])
 
 		elif what in ('thumbnail_screengrab', 'gallery_screengrab'):
@@ -1494,8 +1492,8 @@ class EntityPage(object):
 			self.copyLink(what == 'copyLink_selected')
 
 		elif what=='updateStatusColumn':
+			raise DeprecationWarning('hakketasks')
 			import qshot.entities.hakketasks.page.hakketasks_cell as cell
-			reload(cell);print 'reload hakketasks_cell'
 			cell.updateStatusColumn(self, **args)
 			self.reloadPanel('Task')
 		else:

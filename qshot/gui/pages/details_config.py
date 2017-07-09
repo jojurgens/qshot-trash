@@ -14,7 +14,7 @@ def getPageConfig(projectname, refresh=False):
 	else:
 		import qshot.gui.pages.details_config_odd as pageConfig
 	if refresh:
-		reload(pageConfig)
+		reload(pageConfig) # ok
 	return pageConfig
 
 

@@ -467,7 +467,6 @@ if 1:
 	                    projectpaths=None, change_shot=True, step='', caller=''):
 		DEBUG(VATT)
 		import qshot.programs.dragon.paths
-		reload(qshot.programs.dragon.paths)
 		VATT = VATT or self.what
 		self.what = VATT or 'shot_dir'
 		paths = qshot.programs.dragon.paths.get_paths(projectname=projectname,

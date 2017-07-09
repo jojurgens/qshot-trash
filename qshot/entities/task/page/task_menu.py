@@ -45,7 +45,6 @@ def file_operations_menu(self, parent_menu=None, task_specific=True):
 	def load_footage(self):
 		data = self.firstEntity()
 		import qshot.sm.nuke.load_takes_comp as load
-		reload(load)
 		load.main(data['projectname'], data['code'])
 
 	def open_template(self, what='comp'):

@@ -13,7 +13,6 @@ def wing():
 		except Exception as err:
 			print err
 import qshot.loggers as qlog
-reload(qlog)
 debug = qlog.register_logger('qread').debug
 
 def debug(x):
@@ -297,7 +296,7 @@ class Qread(object):
 
 
 				import qshot.projects.knerten4.overrides_nuke as overrides
-				reload(overrides)
+				reload(overrides) # ok
 				overrides.onScriptLoad(quiet=True)
 			knerten_special_hack()		# versions are lists, keyed by layer
 		# Just use the last one in each list - todo: use Master attr

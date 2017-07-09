@@ -378,8 +378,6 @@ class ProjectMenu_SeqList(QtGui.QWidget):
 
 		import qshot.gui.widgets.projectmenu as prjmenu
 		import qshot.gui.pages.sidebar_seqlist as seqlist
-		reload(prjmenu)
-		reload(seqlist)
 
 		self.projectButton = prjmenu.ProjectMenuButton2(self)
 		self.projectButton.setMinimumWidth(150)

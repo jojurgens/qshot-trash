@@ -196,7 +196,6 @@ class ScheduleBoard(QtGui.QMainWindow):
 		self.gui.moveShotsButton.hide()
 		def move_shots(slef):
 			import qshot.apps.sm_schedule.schedule_board_scratch as scra
-			reload(scra)
 			scra.move_shots(slef)
 		self.gui.moveShotsButton.clicked.connect(lambda *x: move_shots(self))
 

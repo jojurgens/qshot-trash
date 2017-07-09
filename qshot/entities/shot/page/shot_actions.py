@@ -73,7 +73,6 @@ class launch_dragonframe(open_takefolder):
 ##	def get_paths():
 ##		take = menu.first.sourcedata
 ##		import qshot.programs.dragon.paths as dragpaths
-##		reload(dragpaths)
 ##		return dragpaths.get_paths(**menu.first.sourcedata)
 
 	def main(self):
@@ -93,8 +92,8 @@ def launch_xsheet(menu, kill=False, texteditor=False):
 	def get_paths():
 		take = menu.first.sourcedata
 		import qshot.programs.dragon.paths as dragpaths
-		reload(dragpaths)
 		return dragpaths.get_paths(**menu.first.sourcedata)
+
 	paths = get_paths()
 	if not paths['xsheet'].exists():
 		QtGui.QMessageBox.warning(menu, 'Error',
@@ -235,7 +234,6 @@ def apply_audio(menu):
 
 def submit_pushcrop(menu): # 2.37 pushCrop
 	import qshot.apps.sm_nuke.submit_pushcrop_to_qube as submitpush
-	reload(submitpush)
 	reply = QtGui.QMessageBox.question(menu,
 	                                   'Are you sure you want to_',
 	                                   'Are you sure you want to submit a crop/pushin job?\nThis is NOT the same as a denoise job!',
@@ -342,7 +340,6 @@ def _create_take_action(menu):
 
 def copy_shit(menu):
 	import qshot.scratch
-	reload(qshot.scratch)
 	qshot.scratch.copy_shit(menu)
 
 
@@ -366,7 +363,6 @@ def copy_shit(menu):
 ##			shots = parent.entities
 ##
 ##	import qshot.apps.export_shots_to_mov.export_shots_to_mov_gui as gui
-##	#reload(gui)
 ##	window = gui.Window(parent, shots=shots)
 ##	#parent._EXPORT_MOVIES_GUI.show()
 ##	window.show()
@@ -375,7 +371,6 @@ def copy_shit(menu):
 
 ##def batchExportMoviesWindow2(parent, shots):
 ##	import qshot.apps.export_shots_to_mov.export_shots_to_mov_gui as gui
-##	reload(gui)
 ##	parent._EXPORT_MOVIES_GUI = gui.Window(parent, shots=shots)
 ##	parent._EXPORT_MOVIES_GUI.show()
 
@@ -386,7 +381,6 @@ def copy_shit(menu):
 ##	    else page.selectedEntities()
 ##
 ##	import qshot.apps.export_shots_to_mov.export_shots_to_mov_gui as gui
-##	reload(gui)
 ##	window = gui.Window(page.widget, shots=shots)
 ##	window.show()
 ##	page._pageWindows.setdefault('ExportMovieWindow', [])
@@ -536,9 +530,7 @@ def validateSelection(daddy, daddyWidget=None):
 
 
 def move_to_sequence(daddy, daddyWidget=None):
-	#from qshot.sql.model import Shot, Sequence
 	import qshot.entities.shot.shot_commands as shot_commands
-	reload(shot_commands)
 
 	daddyWidget = daddyWidget or daddy
 	slected = daddy.selectedEntities()
@@ -564,7 +556,6 @@ def move_to_sequence(daddy, daddyWidget=None):
 
 def set_sequence_prefix(daddy, daddyWidget=None, showWarning=True):
 	import qshot.entities.shot.shot_commands as shot_commands
-	reload(shot_commands)
 
 	daddyWidget = daddyWidget or daddy
 	entities = daddy.entities()
@@ -592,10 +583,8 @@ def set_sequence_prefix(daddy, daddyWidget=None, showWarning=True):
 
 def rename_shots(daddy, daddyWidget=None):
 	import qshot.entities.shot.shot_commands as shot_commands
-	reload(shot_commands)
 
 	daddyWidget = daddyWidget or daddy
-
 	view = daddy.parent()
 	#if view.CONTROLLER.grouping():
 	#	errorMessage(daddyWidget, "Please turn off grouping in the shot list first")
@@ -758,7 +747,6 @@ def clearShotData(widget, controller, what):
 
 def pasteShotData(widget, source_shot, target_shot, vfx=False, tags_only=False):
 	import qshot.api.shot as api_shot
-	reload(api_shot)
 	api_shot.copy_shotdata(source_shot, target_shot, vfx, tags_only,
 	                       copy_tasks=None,
 	                       copy_notes=True,

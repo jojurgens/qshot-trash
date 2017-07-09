@@ -328,7 +328,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		#print self.context
 		if 'qshot-dev' in __file__ and self.context and self.context.filepath:
 			import qshot.context
-			#reload(qshot.context)
 			tm = time.time()
 			context = qshot.context.context_from_path(self.context.filepath)
 			print round(time.time()-tm, 3), '\n',context

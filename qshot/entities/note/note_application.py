@@ -174,7 +174,7 @@ class NoteApplication(_qshot_core.Application):
 	         type=NULL, author=NULL, save_reply = False,
 	         auto_create_tasks = True, all_steps_hack=None,
 	         callback = None, refresh_context=True, caller=''):
-		reload(note_scratch)
+
 		result = note_scratch.APP_save(**locals())
 
 		if self.signals:
@@ -459,7 +459,6 @@ class NoteGuiApp(NoteApplication):
 		""" FUCK YOU# ehhh...
 		# Super calls self.context.set_current_note(note)
 		# Maybe this is too complicated, having separate gui and controller methods
-		reload(note_scratch)
 		note_scratch.APP_gui_set_current_note(self, note)
 
 		super(NoteGuiApp, self).set_current_note(note)"""
@@ -614,7 +613,7 @@ class NoteGuiApp(NoteApplication):
 		self._log.info('')
 		current = self
 		import qshot.entities.note.note_application as note_application
-		reload(note_application)
+		reload(note_application) # ok
 
 		app = note_application.NoteGuiApp()
 		for k in app._preserve_attrs:

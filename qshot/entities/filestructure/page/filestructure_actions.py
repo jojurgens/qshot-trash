@@ -58,7 +58,7 @@ class CreateFilesDialog(QtGui.QDialog):
 
 def createFilesAction(parent, entities, steps):
 	import qshot.projectpaths.assetpath as assetpath
-	reload(assetpath)
+
 	result = assetpath.create_default_files(entities[0]['projectname'],
 	                                        [entities[0]], steps)
 	message = []

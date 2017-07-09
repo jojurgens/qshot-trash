@@ -61,7 +61,6 @@ class CreateEntity(qtwindow.MainWindow):
 
 	def get_config(self, code):
 		import qshot.api.config2 as api_config2
-		reload(api_config2)
 		self._dbconfig = api_config2.Config2()
 		return self._dbconfig.get(code)
 ##		if not self.APP:

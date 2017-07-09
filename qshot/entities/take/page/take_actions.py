@@ -10,7 +10,7 @@ def show_gui(parent, **args):
 	import qshot.programs.dragon.create_take_gui as cr
 
 	if CONFIG.reload_dragon:
-		reload(cr)
+		reload(cr) # ok
 
 	gui = cr.CreateTakeGui(parent, **args)
 
@@ -72,7 +72,6 @@ def show_create_gui__receive_shot_arg(parent, daddy, shot_record, load_take=None
 
 def quick_create(shot, text, error_callback=None):
 	import qshot.programs.dragon.create_take as cr
-	reload(cr)
 	cr.quick_create(shot, text=text)
 
 

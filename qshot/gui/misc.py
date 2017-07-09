@@ -487,7 +487,6 @@ class _DebugMenuActions(object):
 
 		def angelsQuickFix():
 			import qshot.gui.pages.details_scratch
-			reload(qshot.gui.pages.details_scratch)
 			menu.x = qshot.gui.pages.details_scratch.AngelsQuickFix(self.mainWindow())
 
 		qth.makeAction(menu, "Angel's WidthFix",
@@ -613,7 +612,6 @@ def report_bug(self, window):
 
 def export_solan_shotlist():
 	import qshot.projects.solan2.export_breakdown_shotlist as ex
-	reload(ex)
 	ex.gui(standalone=False)
 
 def on_saved_bug_report(mainwindow, note_id):
@@ -1034,11 +1032,9 @@ class FontSizeMenu(QtGui.QMenu):
 ##		self._parent_window.setPage(page, project)
 ##
 ##	def addBookmark(self, *x):
-##		reload(misc)
 ##		misc._BookmarkMenu__addBookmark(self)
 ##
 ##	def editBookmarks(self, *x):
-##		reload(misc)
 ##		misc._BookmarkMenu__editBookmarks(self)
 ##def _BookmarkMenu__showEvent(self):
 ##

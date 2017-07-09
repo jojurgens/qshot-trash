@@ -197,8 +197,8 @@ class SideBar(sidebar.SideBar):
 
 	def getSidebarFilters(self, caller):
 		# This is exact same as super class method. Just added it here for easier debugging
-		import qshot.gui.pages.sidebar_filters as sidebar_filters; reload(sidebar_filters)
-		filters = sidebar_filters.getSidebarFilters(self, caller)
+		import qshot.gui.pages.sidebar_filters as sbf
+		filters = sbf.getSidebarFilters(self, caller)
 		return filters
 
 
@@ -486,7 +486,7 @@ class _Box_SmVfx(sidebar_box2.Box2):
 	def __load_and_filters(): pass
 
 	def getCondition(self, caller='?'):
-		import qshot.gui.pages.sidebar_filters as sbf; reload(sbf)
+		import qshot.gui.pages.sidebar_filters as sbf
 		return sbf.Box_SmVfx__getCondition(self, caller)
 
 
@@ -526,7 +526,7 @@ class _Box_SmVfx(sidebar_box2.Box2):
 	def getGuiValues(self):
 		"""Gathers up all data from gui that is needed in order to save/restore
 		settings and build filters"""
-		import qshot.gui.pages.sidebar_filters as sbf; reload(sbf)
+		import qshot.gui.pages.sidebar_filters as sbf
 		return sbf.Box_SmVfx__getGuiValues(self)
 
 

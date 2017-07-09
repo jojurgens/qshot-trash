@@ -2,7 +2,7 @@ import warnings
 import qshot
 #from qshot.api._base import resolve
 from fnmatch import fnmatch
-import qshot.programs.qube.qube_db as qdb
+import qshot.programs.qube.qube_db as qdb # unused import, but sets sys.path
 import qshot.sql.helpers as sqh
 
 def _handle_error(message, error_level='strict'):
@@ -133,7 +133,6 @@ def get_jobs(projectname = '',
              status_failed = False,
              status_pending = False,
              status_running = False, ** swallow):
-	reload(qdb)
 	rendertype = rendertype.lower()
 
 	statuses = []

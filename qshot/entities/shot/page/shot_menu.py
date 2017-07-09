@@ -20,7 +20,7 @@ import qshot.gui.menus
 import qshot.entities.shot.page.shot_actions as shot_actions
 import qshot.help as qhelp
 if CONFIG.debug['reload_menu']:
-	reload(qshot.gui.menus)
+	reload(qshot.gui.menus) # ok
 
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
@@ -152,7 +152,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		QtCore.QTimer.singleShot(10000, lambda: self.parent().setCursor(Qt.ArrowCursor))
 
 		import qshot.programs.dragon.scan_scene as scan
-		reload(scan)
+
 		for sl in self.selected:
 			scan.find_takes([sl.sourcedata])
 		self.signal_command.emit('reload_subtab', {'tab': 'Take'})

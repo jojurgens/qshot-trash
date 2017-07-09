@@ -111,9 +111,9 @@ def refresh(*modules):
 	for md in modules:
 		import __main__
 		if __main__.__dict__.get('STARTUP', {}).get('print_reloads'):
-			print 'reload', md
+			print('reload %s' % md)
 
-		reload(md)
+		reload(md) # ok
 
 		try:
 			md.refresh()

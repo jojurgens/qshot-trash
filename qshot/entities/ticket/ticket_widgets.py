@@ -143,7 +143,6 @@ class DroppableFrame(QtGui.QFrame):
 		super(slef.__class__, slef).dragLeaveEvent(e)
 
 	def dropEvent(self, e):
-		if RELOAD:reload(widget_scratch)
 		widget_scratch.droppableFrame_dropEvent(self, e)
 
 	def resizeEvent(self, event):
@@ -173,7 +172,6 @@ class ThumbnailButton(QtGui.QPushButton):
 			self.imageViewer.setImage(self.THUMBNAIL[-1]['thumbnail_path'])
 
 	def resizeThumbnail(self):
-		if RELOAD:reload(widget_scratch)
 		# TODO: DelayedSignalProxy
 		widget_scratch.THUMBNAIL_resizeThumbnail(self)
 
@@ -218,7 +216,6 @@ class ThumbnailButton(QtGui.QPushButton):
 			painter.end()
 
 	def scribble(self):
-		if RELOAD:reload(widget_scratch)
 		widget_scratch.THUMBNAIL_scribble(self)
 
 	def save_annotated_image(self):

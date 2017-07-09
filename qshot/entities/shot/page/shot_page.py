@@ -207,7 +207,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 				self.reloadGridFromPage('cmd_create', filters=qshot.NO_VALUE,
 				                        force_load=ids, select_rows=ids)
 			import qshot.gui.create_entities as cr
-			reload(cr)
+
 			slected_seq = self.sidebar.boxes['seqlist'].content.selectedEntities()
 			if len(slected_seq) == 0:
 				self.show_error('No sequence selected')
@@ -254,7 +254,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			                                     {'entities': entities})
 
 ##			import qshot.entities.shot.page.shot_actions as shot_actions
-##			reload(shot_actions)
 ##			shot_actions.showExportMovieWindow2016(self, what)
 		else:
 			super(Page, self)._command_delegator(what, args)

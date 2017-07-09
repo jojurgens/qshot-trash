@@ -75,7 +75,7 @@ class Page(shot_page.Page):
 
 	def show_create_gui2(self, shot): # deprecate
 		if CONFIG.reload_dragon:
-			reload(take_actions)
+			reload(take_actions) # ok
 		if shot == {}:
 			shots = self.get_selected_entities(quiet=True)
 			shot = shots[0] if shots else None
@@ -86,7 +86,7 @@ class Page(shot_page.Page):
 
 	def show_edit_gui(self):
 		if CONFIG.reload_dragon:
-			reload(take_actions)
+			reload(take_actions) # ok
 		gui = take_actions.show_edit_gui(self)
 
 	def show_qtake(self): # ok 2014-09-09

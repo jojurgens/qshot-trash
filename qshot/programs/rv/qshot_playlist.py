@@ -202,8 +202,6 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 
 				if not no_fucking_handles:
 					handles = 0
-					import qshot.scratch as scratch
-					reload(scratch)
 					if BETA:
 						listlength = (len(entities) if isinstance(entities, list) \
 						              else entities.length())

@@ -9,7 +9,7 @@ import database_config as dbc
 print 'mysql_hostname: %s:%s - user: %s' % (dbc.mysql_hostname,
 											dbc.mysql_port, dbc.mysql_user)
 
-reload(setup_maya_scene_01)
+reload(setup_maya_scene_01) # ok
 setup = setup_maya_scene_01.SetupScene('elias','q002.0')
 setup.import_shot_audio(1)
 setup.add_qshot_info()
@@ -124,5 +124,5 @@ class SetupScene(object):
 
 	def save_activity(self):
 		import setup_maya_scene_01_scratch
-		reload(setup_maya_scene_01_scratch)
+		reload(setup_maya_scene_01_scratch) # ok
 		setup_maya_scene_01_scratch.save_activity(self)

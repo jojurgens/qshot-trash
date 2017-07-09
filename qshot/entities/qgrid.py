@@ -131,7 +131,6 @@ class StatusCell(qgrid_data.Cell):
 		tm = time.time()
 
 		import qshot.scratch
-		#reload(qshot.scratch)
 		qshot.scratch.StatusCell_set_data(self)
 
 		self._time = time.time()-tm
@@ -148,7 +147,7 @@ class StatusCell(qgrid_data.Cell):
 class StatusDelegate(qgrid_delegates.BaseDelegate):
 	def paint(self, painter, option, index, data=None):
 		if qshot.scratch.RELOAD_STATUS_PAINT:
-			reload(qshot.scratch)
+			reload(qshot.scratch) # ok
 		qshot.scratch.StatusDelegate__paint(self, painter, option, index, data)
 
 

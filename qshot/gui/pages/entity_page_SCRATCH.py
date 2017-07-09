@@ -3,7 +3,8 @@ __all__ = ['_after_grid_selection_changed_DATA', '_on_received_drop',
            'addDragonframeTab', 'addScreenplayTab']
 
 
-"""This contains various methods that are used by entity_page.py. We put
+"""
+This contains various methods that are used by entity_page.py. We put
 them here, so we can just reload this module instead of having to restart
 Qshot all the time."""
 
@@ -161,7 +162,6 @@ class DragonTab(QtGui.QWidget):
 
 ##	def parentPageSelectionChanged(self, view, rows):
 ##		#import qshot.gui.pages.entity_page_SCRATCH as bab
-##		#reload(bab)
 ##		self.load(view, rows)
 
 	def load(self, view, rows):

@@ -317,7 +317,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		if isinstance(caller, bool):
 			raise TypeError('caller')
 		self.log.debug2("state='%s', caller='%s'" % (state, caller))
-		reload(vis)
+
 		if not state:
 			if self._note_values:
 				state = 'read_note'

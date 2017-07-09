@@ -738,7 +738,6 @@ class QshotWindow(qtwindow.MainWindow):
 		self._log.debug(what)
 		if what == 'show_qtake':
 			import qshot.entities.take.page.take_actions as take_actions
-			reload(take_actions)
 			gui = take_actions.show_qtake_ONE_AND_ONLY(self, **args)
 			import weakref
 			self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT['QTake'].append(weakref.proxy(gui))

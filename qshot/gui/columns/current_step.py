@@ -36,7 +36,6 @@ class CurrentStepColumn(qgrid_columns.Column):
 ##	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 ##
 ##		import qshot.scratch
-##		#reload(qshot.scratch)
 ##		try:
 ##			qshot.scratch.CurrentStepCell_setCellData(self)
 ##		except:

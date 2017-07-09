@@ -149,7 +149,7 @@ class AppRegistry(object):
 
 def restart_app(current):
 	import qshot.entities.note.note_application as note_application
-	reload(note_application)
+	reload(note_application) # ok
 	app = note_application.NoteGuiApp()
 	for k in app._preserve_attrs:
 		setattr(app, k, getattr(current, k))

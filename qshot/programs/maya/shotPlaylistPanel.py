@@ -48,9 +48,9 @@ import qshot.programs.maya.commands as qmc
 import qshot.programs.maya.sequencer_setup as qmc2
 import qshot.programs.maya.menus as qc_menus
 import qshot.programs.maya.playlist as qplaylist
-reload(qmc)
-reload(qc_menus)
-reload(qplaylist)
+reload(qmc) # ok
+reload(qc_menus) # ok
+reload(qplaylist) # ok
 
 qmc.refresh()
 qc_menus.refresh()

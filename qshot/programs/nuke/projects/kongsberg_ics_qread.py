@@ -5,7 +5,6 @@
       sys.path.insert(0, r'C:\qvisten_pipeline\rv\qvisten')
 	  sys.path.insert(0, r'C:\qvisten_pipeline\rv\qvisten\pyqt_maya')
   import qshot.programs.nuke.gui.load_shot as qload
-  reload(qload)
   qload.QreadGui()
 """
 import os
@@ -19,7 +18,6 @@ def wing():
 		except Exception as err:
 			print err
 import qshot.loggers as qlog
-reload(qlog)
 debug = qlog.register_logger('qread').debug
 
 

@@ -397,7 +397,7 @@ def _read_xml_data(st, vrb, TAKE, takedata, local_shoot=None):
 
 	if 1:
 		if CONFIG.reload_dragon:
-			reload(xml_read)
+			reload(xml_read) # ok
 
 		paths = take_paths.get_paths(**takedata)
 		xml_path = paths['xml']

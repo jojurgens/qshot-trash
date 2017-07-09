@@ -317,7 +317,6 @@ class ExplorerWidget(QtGui.QWidget):
 					self.__debug('setChecked compdir button')
 					self.toolbar.buttons['compdir'].setChecked(True)
 					self.what = 'compdir'
-		reload(scratch)
 		scratch.set_shitfucker(self, entity_type, what, data, **kwargs)
 		# removed fix_stupid_buttons() in 2.4 from here - some kind of shit_dir fix
 

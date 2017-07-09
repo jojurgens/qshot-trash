@@ -129,7 +129,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def submitDenoise(self, five_k=False, force=False):
 		import qshot.apps.sm_raw_to_exr.denoise as denoise
-		reload(denoise)
 		versions = [slected.sourcedata for slected in self.selected]
 		for vrs in versions:
 			denoise.submit_knerten_denoise(vrs)

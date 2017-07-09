@@ -1359,7 +1359,7 @@ class _ViewBase(_DragDropMixin):
 
 	def _setupViewContextMenu(self, parent, colname, itemAt=None):
 		if qshotConfig.debug['reload_menu']:
-			reload(menus) #r
+			reload(menus) # ok
 
 		menu = menus.ViewMenu(
 	                   parent,
