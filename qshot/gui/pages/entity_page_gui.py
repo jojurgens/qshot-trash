@@ -884,7 +884,7 @@ class EntityPage_Gui(object):
 
 	def __SETTINGS():pass
 
-	def _view_Qsettings(self, etype='', projectname=''):
+	def __view_Qsettings(self, etype='', projectname=''):
 		self.__log.debug('')
 		etype = etype or self.page_type
 		projectname = projectname or getattr(self, 'projectname', '')
@@ -893,7 +893,7 @@ class EntityPage_Gui(object):
 		settings.beginGroup('%s/%s' % (etype, projectname))
 		return settings
 
-	def get_setting(self, what):
+	def __get_setting(self, what):
 		self.__log.debug('')
 		settings = QtCore.QSettings(*self._app_id)
 		settings.beginGroup(self.page_type)
@@ -909,7 +909,7 @@ class EntityPage_Gui(object):
 			return step
 		raise ValueError('Unknown QSettings key: %s' % what)
 
-	def settings_save(self):
+	def __settings_save(self):
 		self.__log.debug('')
 		settings = QtCore.QSettings(*self._app_id)
 		settings.beginGroup(self.page_type)

@@ -74,7 +74,7 @@ def duplicate_sequence(entity, project, suffix='', commit=True):
 
 
 
-def duplicate_shot(shot, project=None, sequence=None, suffix='', commit=True, **kwargs):
+def duplicate_shot(shot, project=None, sequence=None, suffix='-duplicate', commit=True, **kwargs):
 	project = project or shot.project
 	sequence = sequence or shot.sequence
 
@@ -84,7 +84,7 @@ def duplicate_shot(shot, project=None, sequence=None, suffix='', commit=True, **
 			raise qshot.UniqueNameError("A shot named '%s' already exists in project '%s'"
 			                            % (kwargs['code'], project.code))
 
-	new_entity = Shot(shot.code + suffix,
+	new_entity = Shot(kwargs.get('code', shot.code + suffix),
 	                  project = project or shot.project,
 	                  sequence = sequence or shot.sequence)
 	#print '-' * 80
@@ -106,10 +106,10 @@ def duplicate_shot(shot, project=None, sequence=None, suffix='', commit=True, **
 					print name.ljust(20), 'unicode print error (doesnt matter)'
 				setattr(new_entity, name, value)
 
-	if 'code' in kwargs:
-		new_entity.code = kwargs['code']
-	else:
-		new_entity.code += '-duplicate'
+	#if 'code' in kwargs:
+	#	new_entity.code = kwargs['code']
+	#else:
+	#	new_entity.code += '-duplicate'
 
 	message = 'Duplicate of %s/%s (%s)' % (shot.projectname, shot.code, shot.id)
 	if shot.description:
@@ -215,3 +215,7 @@ if __name__=='__main__':
 ##				setattr(new_version, code, value)
 ##		new_version.source_in = second_shot_startframe
 ##		new_version.shot = new_shot
+
+if __name__=='__main__':
+	shot = resolve_entity('Shot', 33079)
+	duplicate_shot(shot, code='q019.0_s032.7')

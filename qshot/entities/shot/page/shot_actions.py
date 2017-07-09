@@ -121,6 +121,59 @@ def kill_dragonframe(widget):
 			launch_dragonframe(widget)
 
 
+def split_shot(parent, shot):
+	import qshot.editorial.modify_shots as modify_shots
+	from qshot.qt import QtGui, QtCore, Qt
+	import qshot.qt.qthelpers as qth
+	import qshot.ui.shot_split_ui
+	new_shotname = ''
+	if shot['code'].endswith('.0'):
+		from qshot.api.find import find
+		dot_5 = find('Shot', code=shot['code'][:-1]+'5',
+		             project_id=shot['project_id'])
+		if not dot_5['records']:
+			new_shotname = shot['code'][:-1] + '5'
+
+	class SplitShotDialog(QtGui.QDialog):
+		shotCreated = QtCore.Signal(object)
+		def __init__(self, parent, shot, new_name=''):
+			super(SplitShotDialog, self).__init__(parent)
+			self.shot = shot
+			self.gui = qshot.ui.shot_split_ui.Ui_Dialog()
+			self.gui.setupUi(self)
+
+			self.gui.l_source_shot.setText('Split Shot %s' % shot['code'])
+			self.gui.w_shotname.setText(new_name)
+			self.gui.w_startframe.setValue(-1)
+			if shot.get('version_latest'):
+				self.gui.w_version_id.setValue(shot['version_latest']['id'])
+
+		def accept(self):
+			code = qth.getValue(self.gui.w_shotname)
+			startframe = qth.getValue(self.gui.w_startframe)
+			versions = qth.getValue(self.gui.w_version_id)
+			#try:
+			shot = modify_shots.split_shot(self.shot['project'], self.shot,
+			                               second_shot_startframe = startframe,
+			                               second_shot_name = code,
+			                               versions = versions)
+			##except Exception as err:
+			##	QtGui.QMessageBox.critical(self, 'Error', str(err),
+			##				  QtGui.QMessageBox.Ok)
+			##	return
+			self.shotCreated.emit(shot)
+			self.close()
+
+	dialog = SplitShotDialog(parent, shot, new_shotname)
+	dialog.setModal(False)
+	def callback(new_shot):
+		parent.signal_command.emit('reloadPage',
+		                           {'select_rows': [shot['id'], new_shot['id']]})
+	dialog.shotCreated.connect(callback)
+	parent._split_shot_dialog = dialog
+	dialog.show()
+
+
 def apply_audio(menu):
 
 	class Dialog(QtGui.QDialog):

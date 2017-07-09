@@ -271,6 +271,8 @@ def do_single_clause(E, condition):
 						clause = attr.in_(values)
 					elif comparison == 'is_not':
 						clause = NOT(attr.in_(values))
+					elif comparison =='contains': # 2.6.9 alvaro's shotfilters - multiple LIKE clauses
+						clause = OR(*[field.like('%'+x+'%') for x in values])
 					elif comparison in kw.like_operators:
 						clause = OR(*[like(attr, comparison, v) for v in values])
 

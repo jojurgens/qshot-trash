@@ -208,15 +208,16 @@ def Box_SmShotData__getClearableComboFilters(self):
 		assets_not_contains = []
 		for i, entry in enumerate(entries):
 			if entry[2]:
-				#if entry[0] == 'sm_passes':
-				#	other_filters.append([entry])
+				if entry[0] in ('sm_passes','time_of_day', 'sm_puppet_count'):
+					entry[2] = [x.code for x in entry[2]]
+
 				if entry[0] == 'sm_puppet_not':
 					assets_not_contains.extend(entry[2])
-				elif entry[0] == 'location':
-					if entry[1] == 'is':
-						assets_contains.append(entry[2])
-					else:
-						assets_not_contains.append(entry[2])
+				#elif entry[0] == 'location':
+				#	if entry[1] == 'is':
+				#		assets_contains.append(entry[2])
+				#	else:
+				#		assets_not_contains.append(entry[2])
 				elif entry[0] in ('sm_puppet', 'sm_prop_anim', 'location'):
 					# hugo's happy refactor (no idea what it was)
 					if entry[1] in ('is', 'contains'):

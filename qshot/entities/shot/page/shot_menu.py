@@ -104,6 +104,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	               lambda: shot_actions.rename_shots(self),
 	               qicons.view.stack_123.getQIcon())
 		editMenu.addSeparator()
+
+		makeAction(editMenu, 'Split Shot...',
+	               lambda: shot_actions.split_shot(self, self.firstEntity()),
+	               qicons.qshot.shot_split.getQIcon())
+
 		makeAction(editMenu, 'Apply Audio...',
 	               lambda: shot_actions.apply_audio(self),
 	               qicons.filetypes.wav.getQIcon(),

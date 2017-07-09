@@ -300,4 +300,3 @@ def selectRowsByKey(self, key, values, blockSignals=False,
 ##					                   duration=highlight, blockSignals=True)
 
 	view.clearSelection(blockSignals=True)
-	view.selectRows(indexes, blockSignals=blockSignals)
