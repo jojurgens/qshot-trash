@@ -44,23 +44,11 @@ import qshot
 import sys, os
 import __main__
 
-#
-# C:\Program Files\Autodesk\Maya2017\bin\mayapy.exe
-if sys.version.startswith('2.6') and qshot.QT_VERSION=='PySide':
-	raise NotImplementedError('PySide cannot be used with Python 2.6')
-
 ##if qshot.QT_VERSION.lower() == 'pyqt5':
 ##	#import tank.pyside2_patcher as _patch
 ##	#_patch.main()
-##	#pyside2_patcher
 
-if qshot.QT_VERSION.lower() == 'pyqt4':
-	##if qshot.EXECUTABLE=='Python2x-32':
-	##	if r'C:\Python2x\Lib\site-packages\PyQt4' not in sys.path\
-	##	   and os.path.exists(r'C:\Python2x\Lib\site-packages\PyQt4')\
-	##	   and not getattr(__main__, 'AVOID_IMPORT_STUPIDITY', None): # rv
-	##		sys.path.insert(0, r'C:\Python2x\Lib\site-packages')
-
+if qshot.QT_VERSION == 'PyQt4':
 	try:
 		import sip
 		sip.setapi(u'QDate', 2)
@@ -76,23 +64,28 @@ if qshot.QT_VERSION.lower() == 'pyqt4':
 
 PYSIDE_QSETTINGS = True
 
-if qshot.QT_VERSION in ('PySide2','PyQt5'):
-	import _QtWrapper
-	from _QtWrapper import QtGui, QtWidgets, QtCore
-	Qt = QtCore.Qt
-	#qshot.QT_VERSION = _QtWrapper.__qt_version__
-	__version__ = _QtWrapper.__qt_version__
-	for k in dir(QtWidgets):
-		setattr(QtGui, k, getattr(QtWidgets, k))
-	#Qt.__binding_version__ = Qt._QtCore.PYQT_VERSION_STR
-else:
+##if qshot.QT_VERSION in ('PySide2','PyQt5'):
+##	import _QtWrapper
+##	from _QtWrapper import QtGui, QtWidgets, QtCore
+##	Qt = QtCore.Qt
+##	#qshot.QT_VERSION = _QtWrapper.__qt_version__
+##	__version__ = _QtWrapper.__qt_version__
+##	for k in dir(QtWidgets):
+##		setattr(QtGui, k, getattr(QtWidgets, k))
+##	#Qt.__binding_version__ = Qt._QtCore.PYQT_VERSION_STR
+##else:
+if 1:
 	import QtGui
 	import QtCore
 
 	Qt = QtCore.Qt
-	Qg = QtGui
-	Qc = QtCore
-	QtCore.PYSIDE = qshot.QT_VERSION.startswith('PySide')
+
+##	if qshot.QT_VERSION.startswith('PySide'):
+##		QtCore.PYSIDE = True
+##		QtGui.PYSIDE = True
+##	else:
+##		QtCore.PYSIDE = True
+##		QtGui.PYSIDE = True
 
 	# Todo: Assert version info is correct
 	"""
@@ -105,30 +98,28 @@ else:
 	print("PyQt version:", cfg.pyqt_version_str)
 	"""
 
-	if QtCore.PYSIDE:
-		PYSIDE = True
+	if qshot.QT_VERSION=='PySide':
 		import PySide as PyQt_or_PySide
-		__file_original__ = PyQt_or_PySide.__file__
-		__version__ = ('PySide',
-			           PyQt_or_PySide.__version__,
-			           PyQt_or_PySide.QtCore.__version__,
-			           __file_original__)
+		__versiondata__ = {'binding_version': PyQt_or_PySide.__version__,
+		                   'qt_version': PyQt_or_PySide.QtCore.__version__}
 	else:
-		PYSIDE = False
 		if qshot.QT_VERSION=='PyQt5':
 			import PyQt5 as PyQt_or_PySide
-			QtGui.QItemSelectionModel = QtCore.QItemSelectionModel
 		else:
 			import PyQt4 as PyQt_or_PySide
 
-		__file_original__ = PyQt_or_PySide.__file__
-		__version__ = (qshot.QT_VERSION,
-			           'QtCore.PYQT_VERSION_STR',
-			           'QtCore.QT_VERSION_STR',
-			           __file_original__)
+		__versiondata__ = {'binding_version': PyQt_or_PySide.QtCore.PYQT_VERSION_STR,
+		                   'qt_version': PyQt_or_PySide.QtCore.QT_VERSION_STR}
+
+	__versiondata__.update({'binding': qshot.QT_VERSION,
+	                        'binding_path': os.path.dirname(PyQt_or_PySide.__file__)})
+
 	del(PyQt_or_PySide)
 
-QtGui.PYSIDE = qshot.QT_VERSION.startswith('PySide2')
+# PySide 1.2.4 (Qt 4.8.7)
+# PyQt4 4.11.3 (Qt 4.8.6)
+__version__ = '{binding} {binding_version} (Qt {qt_version})'.format(**__versiondata__)
+
 
 def _import_qtest():
 	if qshot.QT_VERSION=='PySide':
@@ -141,10 +132,10 @@ def _import_qtest():
 		from PyQt4.QtTest import QTest
 	return QTest
 
-"""Init Statuses
-
-This is only done here, so that we dont waste time (0.2 sec) on it
-while just importing the API"""
+##"""Init Statuses
+##
+#This is only done here, so that we dont waste time (0.2 sec) on it
+#while just importing the API"""
 import qshot.config_tasks as _cnft
 _cnft.STATUSES._init()
 
@@ -205,10 +196,11 @@ def blockAppSignals(func):
 		return res
 	return wrapper
 
+
 def isdeleted(widget):
 	if qshot.QT_VERSION.startswith('PySide'):
 		if qshot.QT_VERSION =='PySide':
-			import shiboken
+			import PySide.shiboken as shiboken
 		else:
 			import shiboken2 as shiboken
 		return shiboken.isValid(widget)
@@ -216,6 +208,7 @@ def isdeleted(widget):
 		import sip
 		return sip.isdeleted(widget)
 isValid = isdeleted
+
 
 def loadUi(path, parent):
 	if qshot.QT_VERSION.startswith('PySide'):
