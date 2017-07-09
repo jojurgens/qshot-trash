@@ -562,7 +562,7 @@ class CompleterDelegate(BaseDelegate):
 
 	def createEditor(self, parent, option, index):
 		import qshot.scratch
-		reload(qshot.scratch)
+		reload(qshot.scratch) # ok
 		qshot.scratch.CompleterDelegate_createEditor(self, parent, option, index)
 
 	def onItemSelected(self, text):

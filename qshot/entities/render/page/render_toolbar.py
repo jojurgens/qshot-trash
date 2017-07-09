@@ -85,7 +85,6 @@ class ToolBar(ToolBar):
 		ids = [x['id'] for x in self.APP()]
 
 		if what=='opendir':
-			reload(qcmd)
 			found, missing = qcmd.open_outputdir(ids[:10])
 			if missing:
 				QtGui.QMessageBox.information(self, 'Qube',
@@ -94,7 +93,6 @@ class ToolBar(ToolBar):
 			return
 
 		if what=='play':
-			reload(qcmd)
 			result = qcmd.play(ids)
 			if not result:
 				QtGui.QMessageBox.information(self, 'Qube',

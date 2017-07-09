@@ -92,12 +92,12 @@ def set_task_status(status, jobs):
 			print 'No changes to apply on %s' % task.code
 			continue
 
-		import qshot.config_tasks as qst
-		new_status,x,y = qst.get_status_name_icon_weight(arg)
+		import qshot.config_tasks as config_tasks
+		new_status,x,y = config_tasks.get_status_name_icon_weight(arg)
 		if not task.status:
 			old_status = '<None>'
 		else:
-			old_status,x,y = qst.get_status_name_icon_weight(task.status)
+			old_status,x,y = config_tasks.get_status_name_icon_weight(task.status)
 		message = ("\nQube job '%s' (%i)\nSubmitted: %s, Completed: %s\n\nDo you want to change the task\n'%s' in '%s'\n"
 		           "from '%s' to '%s'? (Last changed %s)") \
 		    % (job['name'], job['id'],

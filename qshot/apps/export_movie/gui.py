@@ -218,7 +218,7 @@ class ExportMovieWindow(MainWindow):
 
 		# BUILD
 		super(ExportMovieWindow, self).__init__(parent)
-		self.gui.field_sequence_filename.setEnabled(True)
+		#self.gui.f_sequence_filename.setEnabled(True)
 
 		# todo: self.check_rv()
 		self.settings_override = kwargs
@@ -302,10 +302,10 @@ class ExportMovieWindow(MainWindow):
 		self.setWindowTitle()
 
 		if self.standalone:
-			self.gui.field_output_default.setDisabled(True)
-			#self.gui.field_output_common.setChecked(True)
+			self.gui.f_output_default.setDisabled(True)
+			#self.gui.f_output_common.setChecked(True)
 			if not self.args['project_root']:
-				self.gui.field_output_dailies.setDisabled(True)
+				self.gui.f_output_dailies.setDisabled(True)
 
 		settings = QtCore.QSettings(*self._app_id)
 		settings.beginGroup("MainWindow")
@@ -366,9 +366,9 @@ class ExportMovieWindow(MainWindow):
 
 		#self.getWidget('single_file').setDisabled(True)
 
-		self.gui.field_prefix.textEdited.connect(self.load)
-		self.gui.field_subdir.textEdited.connect(self.load)
-		self.gui.field_prefix_parentdir.clicked.connect(self.load)
+		self.gui.f_prefix.textEdited.connect(self.load)
+		self.gui.f_subdir.textEdited.connect(self.load)
+		self.gui.f_prefix_parentdir.clicked.connect(self.load)
 
 		#self.views().connect('receivedDropShit', self.onReceivedDrop)
 		self.CONTROLLER.viewManager.connect('receivedDropShit', self.onReceivedDrop)
@@ -378,11 +378,11 @@ class ExportMovieWindow(MainWindow):
 		self.gui.button_refresh.clicked[bool].connect(self.rescan)
 		self.gui.button_restore_rvio_settings.clicked[bool].connect(self.restore_rvio_settings)
 
-		self.gui.field_scan_all.clicked[bool].connect(self.rescan)
-		self.gui.field_use_proxy.clicked[bool].connect(self.rescan)
-		self.gui.field_scan_fullres.clicked[bool].connect(self.rescan)
-		self.gui.field_scan_proxy.clicked[bool].connect(self.rescan)
-		self.gui.field_scan_movies.clicked[bool].connect(self.rescan)
+		self.gui.f_scan_all.clicked[bool].connect(self.rescan)
+		self.gui.f_use_proxy.clicked[bool].connect(self.rescan)
+		self.gui.f_scan_fullres.clicked[bool].connect(self.rescan)
+		self.gui.f_scan_proxy.clicked[bool].connect(self.rescan)
+		self.gui.f_scan_movies.clicked[bool].connect(self.rescan)
 		self.gui.sequence_refresh.clicked[bool].connect(self.load)
 
 		#self.gui.button_slate_overlay.clicked[bool].connect(self.show_overlay_dialog)
@@ -673,7 +673,7 @@ class ExportMovieWindow(MainWindow):
 		if LOG_ALL: self.__debug('')
 		if k=='sequence_path':
 			return self.sequence_pathWidget
-		return self.gui.__dict__['field_'+k]
+		return self.gui.__dict__['f_'+k]
 
 	# --------------------------------------------------------------------------
 
@@ -716,10 +716,10 @@ class ExportMovieWindow(MainWindow):
 
 		if self.getValue('single_file'):
 			self.sequence_pathWidget.setText(self.shot_paths.sequence_path)
-			self.gui.field_sequence_filename.setText(self.shot_paths.sequence_filename)
+			self.gui.f_sequence_filename.setText(self.shot_paths.sequence_filename)
 		else:
 			self.sequence_pathWidget.setText('')
-			self.gui.field_sequence_filename.setText('')
+			self.gui.f_sequence_filename.setText('')
 
 		shots__ = self.shots
 
@@ -967,7 +967,7 @@ class ExportMovieWindow(MainWindow):
 			self.setValue('output_'+self.args['output'], True)
 
 		if values.get('output_default') or values.get('output_dailies'):
-			self.setValue(self.gui.field_output_same, True)
+			self.setValue(self.gui.f_output_same, True)
 
 
 	def closeEvent(self, event):

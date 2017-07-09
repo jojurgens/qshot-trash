@@ -53,7 +53,7 @@ if __prnt__: tm = _print_time('query', tm)
 import query_condition
 if __prnt__: tm = _print_time('query_condition', tm)
 
-import qshot.config_tasks as _config_tasks
+import qshot.config_tasks as config_tasks
 if __prnt__: tm = _print_time('qshot.config_tasks', tm)
 
 

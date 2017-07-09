@@ -1,4 +1,4 @@
-
+import warnings
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.color import Color2
 
@@ -10,18 +10,18 @@ def setColumnColors(self):
 	##for colData in self.columns:
 	##	if colData.get('columnGroup') == 'Editorial':
 	##		colData['backgroundColor2016'] = {'dark': (72,63,77)}
-    ##
+
 	##	if colData.get('columnGroup') == 'Shoot Data': # knerten hack
 	##		colData['backgroundColor2016'] = {'dark': (64,59,51)}
 
 	# Should have some way to distinguish frame numbers from timecode, but never mind
 	for cn in ('edit_in edit_out edit_in_tc edit_out_tc'
-              ' edit_in edit_out edit_in_tc edit_out_tc').split(' '):
+	           ' edit_in edit_out edit_in_tc edit_out_tc').split(' '):
 		if cn in named:
 			named[cn]['textColor'] = Color2('lightBlue')
 
 	for cn in ('cut_in cut_out source_in source_out'
-               ' cut_in_tc cut_out_tc source_in_tc source_out_tc').split(' '):
+	           ' cut_in_tc cut_out_tc source_in_tc source_out_tc').split(' '):
 		if cn in named:
 			named[cn]['textColor'] = Color2('#99ff99')
 
@@ -56,8 +56,8 @@ def copyData(self, copyColumns=None, visibleOnly=True, selectedOnly=False,
 	columns = []
 	for c in columnConfigs:
 		if c.datatype in ('filmstrip','task')\
-	       or c.code in ('version_latest','Summary','Project/Entity','Auth/Date')\
-	       or '_html_summary_' in c.code:
+		   or c.code in ('version_latest','Summary','Project/Entity','Auth/Date')\
+		   or '_html_summary_' in c.code:
 			continue
 		else:
 			columns.append(c)
@@ -69,15 +69,15 @@ def copyData(self, copyColumns=None, visibleOnly=True, selectedOnly=False,
 	if entity_type=='Note':
 		headers, codes = [], []
 		force_columns = [('id','id'),
-	                     ('linked_entity_type', 'Ent.Type'),
-	                     ('link_code', 'Entity'),
-	                     ('author','Author'),
-	                     ('created_at', 'Date'),
-	                     ('step','Step'),
-	                     ('type','Type'),
-	                     ('subject','Subject'),
-	                     ('content', 'Content'),
-	                     ('closed', 'Closed')]
+		                 ('linked_entity_type', 'Ent.Type'),
+		                 ('link_code', 'Entity'),
+		                 ('author','Author'),
+		                 ('created_at', 'Date'),
+		                 ('step','Step'),
+		                 ('type','Type'),
+		                 ('subject','Subject'),
+		                 ('content', 'Content'),
+		                 ('closed', 'Closed')]
 		for c, h in force_columns:
 			codes.append(c)
 			headers.append(h)
@@ -85,19 +85,19 @@ def copyData(self, copyColumns=None, visibleOnly=True, selectedOnly=False,
 	elif entity_type=='Task':
 		headers, codes = [], []
 		force_columns = [('id','id'),
-	                     #('link_code', 'Entity'),
-	                     ('step', 'Step'),
-	                     ('code', 'Name'),
-	                     ('usernames', 'Artist'),
-	                     ('status', 'Status'),
-	                     ('bid_days','Default Days'),
-	                     #('duration','Estimated Days'),
-	                     ('worked', 'Worked Days'),
-	                     ('remaining', 'Remaining Days'),
-	                     ('start_date', 'Start Date'),
-	                     ('due_date', 'Deadline'),
-	                     ('projectname', 'Project'),
-	                     ('link_type', 'Ent.Type'),]
+		                 #('link_code', 'Entity'),
+		                 ('step', 'Step'),
+		                 ('code', 'Name'),
+		                 ('usernames', 'Artist'),
+		                 ('status', 'Status'),
+		                 ('bid_days','Default Days'),
+		                 #('duration','Estimated Days'),
+		                 ('worked', 'Worked Days'),
+		                 ('remaining', 'Remaining Days'),
+		                 ('start_date', 'Start Date'),
+		                 ('due_date', 'Deadline'),
+		                 ('projectname', 'Project'),
+		                 ('link_type', 'Ent.Type'),]
 		for c, h in force_columns:
 			codes.append(c)
 			headers.append(h)
@@ -195,3 +195,108 @@ def showSelectColumns(controller):
 
 	dialog = Dialog(controller.VIEW)
 	dialog.exec_()
+
+###def _selectChildrenById(
+##def selectColumnsById(self, ids, emit_selection_changed=False,
+##                      highlight=0, highlightColor=None, limit=666):
+##	# this doesnt work when grouping!
+##	#self.__debug('maintain selection: %s'%ids)
+##	view = self.currentView
+##	if not ids:
+##		view.clearSelection(blockSignals=not emit_selection_changed)
+##		return
+##
+##	if not isinstance(ids[0], (int,long)):
+##		raise TypeError('ids')
+##
+##	model = view.model()
+##	indexes, items = [], []
+##
+##	for index in view.getIndexes():
+##		item = index.internalPointer()
+##		if item.isGroupingRow:
+##			_selectChildrenById(view, item, index, indexes)
+##			continue
+##
+##			#print childRowNum, colNum, index.child(childRowNum,colNum).internalPointer()
+##		#	continue
+##		#id = item.getCell('id')['value']
+##		#if id in ids:
+##		#	indexes.append(index)
+##		#	items.append(item)
+##
+##	# Disabled for now
+##	highlight = 0
+##	if highlight:
+##		for it in items:
+##			for cell in it.itemData:
+##				cell.highlightCell(self.model(), color=highlightColor,
+##				                   duration=highlight)
+##
+##	view.clearSelection(blockSignals=True)
+##	if limit is None or len(indexes) <= limit:
+##		view.selectRows(indexes, blockSignals=not emit_selection_changed)
+
+def _selectChildrenById(view, item, index, indexes, ids):
+	m = view.model()
+	for childRowNum in range(item.childCount()):
+		child = m.index(childRowNum, 0, index)
+		#if child.isValid():
+		#	child_isValid
+		item = child.internalPointer()
+		if item:
+			rowValueNew = item.rowObject.getRowDataX(index=None, item=item, colConfigX='id')
+			if rowValueNew[3]['value'] in ids:
+				indexes.append(child)
+		#child = index.child(childRowNum,colNum)
+		#print childRowNum, colNum, child.isValid(), child.data(), child.internalPointer()
+		#indexes.append(child)
+		##if 0:
+		##	QtGui.QApplication.processEvents()
+		##	persistentIndexes = model.persistentIndexList()
+		##	for index in persistentIndexes:
+		##		item = index.internalPointer()
+		##		if not item.isGroupingRow:
+		##			if item.getCell('id')['value'] in ids:
+		##				indexes.append(index)
+		##				items.append(item)
+		##
+
+def selectRowsByKey(self, key, values, blockSignals=False,
+                    highlight=0, highlightColor=None):
+	"""Select rows by index or row number"""
+	view = self.currentView
+	if not values:
+		view.clearSelection(blockSignals=blockSignals)
+		return
+	if not isinstance(values, (list, tuple)):
+		raise TypeError('values must be list')
+
+	if any([x is None for x in values]):
+		# We can't reselect rows if id isnt set on all rows
+		raise qshot.ArgumentError('Some values are None')
+
+	indexes = []
+	for index in view.getRows(indexes=True):
+		item = index.internalPointer()
+		if item.isGroupingRow:
+			# selecting children REALLY doesnt work
+			#if key=='id':
+			#	_selectChildrenById(view, item, index, indexes, values)
+			continue
+		rowValueNew = item.rowObject.getRowDataX(index=None, item=item, colConfigX=key)
+		rowValue = item.getRowCellValue(key)
+		assert rowValue == rowValueNew[3]['value']
+		warnings.warn('sldlskdklsjklskjd')
+		if rowValue in values:
+			indexes.append(index)
+##			items.append(item)
+
+##		# OFF FOR NOW
+##		if highlight:
+##			for it in items:
+##				for cell in it.itemData:
+##					cell.highlightCell(self.model(), color=highlightColor,
+##					                   duration=highlight, blockSignals=True)
+
+	view.clearSelection(blockSignals=True)

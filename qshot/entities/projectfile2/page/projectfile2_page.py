@@ -24,7 +24,6 @@ class Page(page.Page):
 
 	def load(self, parentEntity):
 		return
-		reload(scratch)
 		filters = self.toolBar.getFilters()
 		files = scratch.load(parentEntity, **filters)
 		self.GRID._afterLoad(files, emit_selection_changed=True,

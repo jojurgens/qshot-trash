@@ -45,7 +45,6 @@ def file_operations_menu(self, parent_menu=None, task_specific=True):
 	def load_footage(self):
 		data = self.firstEntity()
 		import qshot.sm.nuke.load_takes_comp as load
-		reload(load)
 		load.main(data['projectname'], data['code'])
 
 	def open_template(self, what='comp'):
@@ -269,7 +268,8 @@ class _TaskSummaryMenu_base(object):
 
 
 	def _add_statuses(self, show_clear=True):
-		statuses = qshot.config_tasks.get_statuses('Task', self.projectname, self.step)
+		import qshot.config_tasks as config_tasks
+		statuses = config_tasks.get_statuses('Task', self.projectname, self.step)
 
 		for status in statuses:
 			qth.makeAction(self.parent_menu,

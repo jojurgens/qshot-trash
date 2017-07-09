@@ -466,7 +466,6 @@ def explorer_load(operation, files):
 		pathstr = unicode(path).replace('\\','/')
 		if path.filetype == 'image':
 			import apps.maya.tools.texPlate as texPlate
-			reload(texPlate)
 			texPlate.create(str(path))
 			texPlate.TexPlate()
 

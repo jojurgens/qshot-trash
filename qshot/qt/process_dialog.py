@@ -47,10 +47,18 @@ class ProcessWidget(QtGui.QWidget):
 		if commands and startImmediately:
 			self.run(self.commands.pop(0))
 
+
 	def setCommands(self, commands):
+		# bug: Setting text when adding the commands isnt working
+		self.addLine(self.output, __file__.replace('.pyc','.py'), True)
+		self.addLine(self.output, 'Set commands:', True)
+		for c in commands:
+			self.addLine(self.output, ' '.join(c), True)
+		self.addLine(self.output, '<hr>', True)
 		self.commands = commands
 		self.count = len(self.commands)
 		self.progressBar.setMaximum(self.count)
+
 
 	def build(self, showStartButton=True):
 		centralWidget = self#QtGui.QWidget(self)

@@ -122,7 +122,6 @@ class NoteMail(Email):
 		return text
 
 	def body(self, data):
-		reload(tmpl)
 		text = tmpl.NOTE_TEMPLATE.format(**data)
 		return text, text
 
@@ -224,7 +223,6 @@ class ReplyMail(NoteMail):
 		#self.older_replies = [x for x in self.note.replies if x.id != self.reply.id]
 
 	def body(self, data):
-		reload(tmpl)
 		data['previous_reply'] = ''
 		if data['previous_reply_id']:
 			data['previous_reply'] = tmpl.PREVIOUS_REPLY.format(**data)

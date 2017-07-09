@@ -79,7 +79,7 @@ class ScheduleBoard(QtGui.QMainWindow):
 	def __init__(self, parent=None, setFixedWidth=True, projectname='hakkebakke'):
 		super(ScheduleBoard, self).__init__(parent)
 		self._projectname = projectname
-		
+
 		if projectname=='hakkebakke':
 			import qshot.apps.sm_schedule.schedule_weeks_hakkebakke as chedule_weeks
 		elif projectname=='solan2':
@@ -196,7 +196,6 @@ class ScheduleBoard(QtGui.QMainWindow):
 		self.gui.moveShotsButton.hide()
 		def move_shots(slef):
 			import qshot.apps.sm_schedule.schedule_board_scratch as scra
-			reload(scra)
 			scra.move_shots(slef)
 		self.gui.moveShotsButton.clicked.connect(lambda *x: move_shots(self))
 

@@ -1,12 +1,12 @@
-3.0-beta28x
-3.0-beta28x
+3.0-PySide2
+3.0-PySide2
 doc:3.0-beta17x
 released:2016-11-07
 
 ==================================================
 3.0-beta27
 Nuke Knerten qread
-A lot of cleaning and task sidebar improvements and 
+A lot of cleaning and task sidebar improvements and
 
 3.0-beta26c
  * Nuke knerten replace denoise

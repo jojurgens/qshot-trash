@@ -271,8 +271,8 @@ class Box_FilterRows(Box2):
 		return values
 
 	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
-		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
-		return epl.Box_FilterRows__getCondition(self, caller,
+		import qshot.gui.pages.sidebar_filters as sbf
+		return sbf.Box_FilterRows__getCondition(self, caller,
 		                                    ignore=ignore, returnEmpty=returnEmpty)
 
 

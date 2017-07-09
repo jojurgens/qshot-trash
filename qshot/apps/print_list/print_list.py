@@ -12,7 +12,7 @@ if __name__=='__main__':
 import qshot
 from qshot import Path
 from qshot.api import find
-import qshot.config_tasks as conftasks
+import qshot.config_tasks as config_tasks
 
 HERE = Path(__file__).parent
 ASSET_HEADER   = HERE / 'tpl/assetlist_page.html'
@@ -182,7 +182,7 @@ def _task_summary_cell(ent, entry, projectname):
 			task = tasks.get(step)
 		if task:
 			status_name, status_icon, x = \
-			    conftasks.get_status_name_icon_weight(task['status'], imgsrc=True)
+			    config_tasks.get_status_name_icon_weight(task['status'], imgsrc=True)
 
 			taskdata = dict(code = task['code'],
 			                step = task['step'],

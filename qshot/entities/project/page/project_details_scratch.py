@@ -204,7 +204,6 @@ def on_taskbox_something_changed(self, what, step, data):
 		                          step, what, data)
 
 ##	import qshot.api.task as task_api
-##	reload(task_api)
 ##
 ##	if what=='artist':
 ##		if data:

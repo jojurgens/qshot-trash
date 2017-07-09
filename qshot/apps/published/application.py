@@ -121,7 +121,6 @@ class PublishApp(_qshot_core.Application):
 
 	def show_qpublish(self):
 		import qpublish.qpublish as qp
-		reload (qp)
 		widget = qp.QPublish()
 		widget.update_publish_plugin_list()
 		widget.show()
@@ -233,7 +232,6 @@ class PublishApp(_qshot_core.Application):
 
 
 def screenGrab(APP, entities):
-	reload(actions)
 	actions.screenGrab(APP, entities)
 
 def _launch_parented_single_instance(parent):

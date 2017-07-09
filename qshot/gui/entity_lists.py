@@ -5,7 +5,7 @@ import qshot
 from qshot import Path
 from qshot.qt import QtGui,QtCore,Qt
 from qshot.qt.projexui.xwidgets import xtreewidget
-import qshot.config_tasks as cnf_tasks
+import qshot.config_tasks as config_tasks
 import qshot._config.status as cnf_status
 from qshot.loggers import register_logger, get_logname
 
@@ -207,13 +207,13 @@ if __name__=='__main__':
 ##			for task in ass._tasks:
 ##				# move this to task entity
 ##
-##				task['step_icon'] = cnf_tasks.get_step_icon(task['step'])
+##				task['step_icon'] = config_tasks.get_step_icon(task['step'])
 ##				try:
 ##					task['step_icon'].QPixmap
 ##				except:
 ##					task['step_icon']
 ##
-##				name, icon, weight = cnf_tasks.get_status_name_icon_weight(task['status'])
+##				name, icon, weight = config_tasks.get_status_name_icon_weight(task['status'])
 ##				task['status_icon'] = icon
 ##
 ####		# Use dicts with only main data, instead of complete entities
@@ -229,18 +229,18 @@ if __name__=='__main__':
 ####					taskdata = dict((k,task[k]) for k in ('id','code','step','status',
 ####										                  'usernames','link_type', 'entity_type'))
 ####					assetdata['tasks'].append(taskdata)
-####				assetdata['tasks'] = cnf_tasks.sort_tasks_by_step(assetdata['tasks'])
+####				assetdata['tasks'] = config_tasks.sort_tasks_by_step(assetdata['tasks'])
 ####				assets[i] = assetdata
 ####
 ##	for assets1 in assets_sorted.values():
 ##		for ass in assets1:
 ##			for task in ass['tasks']:
-##				task['step_icon'] = cnf_tasks.get_step_icon(task['step'])
+##				task['step_icon'] = config_tasks.get_step_icon(task['step'])
 ##				try:
 ##					task['step_icon'].QPixmap
 ##				except:
 ##					task['step_icon']
 ##
-##				name, icon, weight = cnf_tasks.get_status_name_icon_weight(task['status'])
+##				name, icon, weight = config_tasks.get_status_name_icon_weight(task['status'])
 ##				task['status_icon'] = icon
 ##	return assets_sorted

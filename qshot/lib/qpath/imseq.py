@@ -10,7 +10,6 @@ import qshot.loggers as loggers
 import qshot.lib.helpers as h
 from qshot.lib.helpers import group_ranges, range_str
 import qshot.lib.timedate as timedate
-import qconfig.naming
 import qconfig.environment as qenv
 
 #FILETYPES = ('jpg','jpeg','exr','png','tif','tiff','tga','dpx','iff')

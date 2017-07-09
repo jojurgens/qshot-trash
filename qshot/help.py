@@ -170,6 +170,9 @@ shot_load_all_shots_in_seq = """
 Set the sequence filter box to show the sequences
 that the currently selected shots belong to"""[1:]
 
+play_neighbors = """
+Play the selected shot together with the shots before and after"""[1:]
+
 shot_export_mov_selected = """
 Export all selected shots to Quicktime. Conversion will be run though Qube,
 and the Quicktimes will be saved to the Editorial folder."""[1:]

@@ -173,7 +173,6 @@ p.mel.source("S:/pipeline/qscripts/qScripts_beta/qscripts/apps/maya-packages/svn
 p.mel.source("S:/pipeline/qscripts/qScripts_beta/qscripts/apps/maya-packages/svn_integration/svnSave.mel")
 
 import qshot.apps.published.actions as ac
-reload(ac)
 
 def dialogCallback(files):
 	print files[-1]

@@ -320,6 +320,5 @@ def errorMessage(text):
 
 """
 import qshot.apps.sm_nuke.load_footage as load
-reload(load)
 load.load_footage()
 """

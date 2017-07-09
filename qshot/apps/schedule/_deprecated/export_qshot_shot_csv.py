@@ -12,16 +12,16 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 import time, datetime
-import qshot.config_tasks as cnftsk
+import qshot.config_tasks as config_tasks
 import qshot.lib.helpers as h
-from qconfig.naming import shotnum
+import qconfig.naming as qname
 from qshot.sql.model import Shot, User
 tm = time.time()
 import qshot.api.all as api
 print 'Import api:', round(time.time()-tm, 3)
 from qshot.api._base import resolve_user
 import qshot.api as api
-import qshot.api import db
+from qshot.api import db
 
 IGNORE_STEPS = ['edit'] # set to [] if not ignoring anything
 
@@ -34,7 +34,7 @@ TOTAL_FRAMES = 14576
 # ------------------------------------------------------------------------------
 
 
-STEPS = dict((st.code,st) for st in cnftsk.get_steps3('Shot', 'odd'))
+STEPS = dict((st.code,st) for st in config_tasks.get_steps3('Shot', 'odd'))
 
 
 # ANIM CALCULATION:
@@ -68,9 +68,9 @@ def calculate_task_average(step, shots, print_=False):
 		task = shot.get_task_by_step(step)
 		if not task:
 			print 'NO TASK ON', shot
-		elif not task.status or task.status in cnftsk.STATUS_WAITING:
+		elif not task.status or task.status in config_tasks.STATUS_WAITING:
 			not_started[shot.code] = [shot.cut_duration, task.worked]
-		elif task.status in cnftsk.STATUS_WORKING:
+		elif task.status in config_tasks.STATUS_WORKING:
 			in_progress[shot.code] = [shot.cut_duration, task.worked]
 		elif task.status == 'fin':
 			finished[shot.code] = [shot.cut_duration, task.worked]
@@ -257,7 +257,7 @@ def set_bid_days(projectname, steps=None):
 ##				#
 ##				# Some shots may have been retired, so we need to deal with that:
 ##				# If shot 3 is gone, we dont want the text to be 1-2,4-5
-##				shotnums = map(shotnum, shots)
+##				shotnums = map(qname.shotnum, shots)
 ##				full_range = range(shotnums[0], shotnums[-1]+1)
 ##
 ##				if len(shotnums) != len(full_range):
@@ -283,14 +283,14 @@ def set_bid_days(projectname, steps=None):
 ##
 ##		# put this into YET another dict, in order to sort by step
 ##		seq_steps_sorted.setdefault(seqname, {})
-##		if not cnftsk.STEPS3['Shot'].get(step):
+##		if not config_tasks.STEPS3['Shot'].get(step):
 ##			print 'Skip', step
 ##			continue
-##		seq_steps_sorted[seqname].setdefault(cnftsk.STEPS3['Shot'][step], {})
+##		seq_steps_sorted[seqname].setdefault(config_tasks.STEPS3['Shot'][step], {})
 ##		if len(seq_step_users_shots[key])==1:
-##			seq_steps_sorted[seqname][cnftsk.STEPS3['Shot'][step]][seqname] = '\n'.join(lines)
+##			seq_steps_sorted[seqname][config_tasks.STEPS3['Shot'][step]][seqname] = '\n'.join(lines)
 ##		else:
-##			seq_steps_sorted[seqname][cnftsk.STEPS3['Shot'][step]][shotnums[0]] = '\n'.join(lines)
+##			seq_steps_sorted[seqname][config_tasks.STEPS3['Shot'][step]][shotnums[0]] = '\n'.join(lines)
 ##
 ##
 ##	lines = ['Name\tResource_Names\tRemaining\tSequence\tSeconds\tStep\tStatus\tAll_Statuses']
@@ -318,7 +318,7 @@ def order_seq_step_users_shots(shots, steps):
 	all_shotnums = {}
 	for s in shots:
 		all_shotnums.setdefault(s.seqname, [])
-		all_shotnums[s.seqname].append(shotnum(s.code))
+		all_shotnums[s.seqname].append(qname.shotnum(s.code))
 		for t in s.tasks:
 			if not steps or t.step in steps:
 				key =  (s.seqname, t.step)                                  # ('q001.0', 'anim')
@@ -369,7 +369,7 @@ def _get_summed_status(shots, step):
 	if summed_status:
 		if summed_status == 'n/a':
 			return '', all_statuses, remaining
-		return '%02d-%s' % (cnftsk.STATUSES.get(summed_status).weight, summed_status), all_statuses, remaining
+		return '%02d-%s' % (config_tasks.STATUSES.get(summed_status).weight, summed_status), all_statuses, remaining
 	else:
 		return '', all_statuses, remaining
 
@@ -391,7 +391,7 @@ def _get_summed_bid_days(shots, step):
 		summed_status = 'ip'
 		all_statuses = ' '.join(step_tasks)
 	if summed_status:
-		return '%02d-%s' % (cnftsk.STATUSES[summed_status].weight, summed_status), all_statuses
+		return '%02d-%s' % (config_tasks.STATUSES[summed_status].weight, summed_status), all_statuses
 	else:
 		return '', all_statuses
 

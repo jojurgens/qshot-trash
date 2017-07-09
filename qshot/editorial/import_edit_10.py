@@ -1013,7 +1013,6 @@ class ExportAudio(object):
 		            skip_existing=True, overwrite=False,
 		            callback=None, dry_run=False, logger=None):
 		args = locals().copy(); del(args['self'])
-		reload(export_audio)
 		return export_audio.export_shot_audio(**args)
 
 	class _AudioExportResult(object):

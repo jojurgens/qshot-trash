@@ -40,6 +40,9 @@ class NoteFormController(object):
 		self.fuckDirty = False
 		self.NoteApp = app
 
+		import qshot.entities.note.note_application as note_application
+		isinstance(self.NoteApp, note_application.NoteApplication)
+
 		gui.f_subject_edit.textChanged.connect(
 			lambda text: self._onEditingStuff('edit_subject'))
 		gui.f_subject_edit.enterKeyPressed.connect(
@@ -165,6 +168,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.setObjectName('NoteEditArea')
 
 		self.NoteApp = qshot.connect_to_app(self, app)
+		import qshot.entities.note.note_application as napp
+		isinstance(self.NoteApp, napp.NoteApplication)
 
 		self.config_page = config_page
 		self.DICT = self.__dict__
@@ -312,7 +317,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		if isinstance(caller, bool):
 			raise TypeError('caller')
 		self.log.debug2("state='%s', caller='%s'" % (state, caller))
-		reload(vis)
+
 		if not state:
 			if self._note_values:
 				state = 'read_note'
@@ -366,6 +371,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			self._versionButton.hide()
 			self._versionButton.deleteLater()
 		butt = note_widgets.LinkedVersionButton(self)
+		butt.clicked.connect(self.NoteApp.play)
 		self.gui._verticalLayout_10.addWidget(butt)
 		self._versionButton = butt
 		self._versionButton.hide()
@@ -866,7 +872,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##				button.setIcon(QtGui.QIcon(pixmap))
 				button.show()
 				self.gui.noteAttachmentsWidget.show()
-				#self.gui.noteAttachmentsWidget.setStyleSheet('background-color:green')
+##				self.gui.noteAttachmentsWidget.setStyleSheet('background-color:green')
+##			self.log.debug('Showed %i attachments' % len(note['attachment']))
 		else:
 			self.gui.noteAttachmentsWidget.hide()
 

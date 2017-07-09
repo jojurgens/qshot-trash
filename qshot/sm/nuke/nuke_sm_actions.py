@@ -205,7 +205,6 @@ class NukeActions(QtCore.QObject):
 
 	def load_footage(self):
 		import qshot.sm.nuke.load_takes_comp as load
-		reload(load)
 		load.main(self.shot['projectname'], self.shot['code'], force=True)
 
 	def open_template(self, what='comp'):

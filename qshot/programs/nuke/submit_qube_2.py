@@ -110,7 +110,6 @@ Usage: ./Nuke (--nukex) <switches> <script> <argv>
 
 '''
 import qshot.programs.nuke.submit_qube as sub
-reload(sub)
 sub.submit_from_nuke(gui=True, submitted_from='nuke_gui')
 '''
 

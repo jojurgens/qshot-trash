@@ -256,7 +256,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		sel = current_selection[0]
 
 		import qshot.scratch
-		reload(qshot.scratch)
+
 		launch, path = qshot.scratch.openFileComand2016(sel, force_external_app=False)
 		if launch=='missing':
 			filepath_widgets.show_missing_file_warning(self.widget, path,

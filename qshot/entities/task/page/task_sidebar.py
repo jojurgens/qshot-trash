@@ -435,7 +435,6 @@ class SideBar(sidebar.SideBar):
 
 	def saveSidebarSettings_2019(self, caller=''): # Box2
 		import qshot.entities.task.page.task_page_scratch as scr
-		reload(scr)
 		qsettings, save = scr.saveSidebarSettings_2019(self, caller)
 		pprnt = pprint.pformat(save)
 		self.setToolTip(pprnt)

@@ -200,7 +200,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		# Sequence > SmCuts
 		if page_type == 'Shot' and projectname in \
 		   ('elias','knutsen','olsenbanden_2016', 'odd', 'rulletrappen',
-		    'olsenbanden_2017','kongsberg_protector'): # dbconfig
+		    'olsenbanden_2017','kongsberg_protector','kutoppen'): # dbconfig
 			## or self.config_page['projectname'] == 'odd': what the...?
 			# todo 2015-03-06 make sure tecchnique is included in project dict
 			import qshot.entities.render.page.render_page as page

@@ -724,7 +724,6 @@ def extract_job_data(job, agenda=None, columns=None):
 ##	jobinfo['worker_count'] = len(dur.pop('agenda_data_worker_average'))
 	jobinfo['timing'] = calculate_durations(job)
 	jobinfo['week'] = jobinfo['timing']['timecomplete'].isocalendar()[1]
-	import qconfig.naming as naming
 
 	jobinfo['seq'], jobinfo['shot'], jobinfo['version'] = extract_seq_shot(job)
 	return jobinfo
@@ -735,10 +734,10 @@ def extract_seq_shot(job):
 	# 'elias: q034.0_s011.0 - main
 	# 'elias_q034.0_s011.0_kaboom
 	# 'shmenck_ploink-kuk-q034.0_s011.0.kaboom
-	import qconfig.naming as naming
+	import qconfig.naming as qname
 	try:
 		shotname = job['name'].split(': ')[1][:13]
-		if not naming.is_shotname(shotname):
+		if not qname.is_shotname(shotname):
 			return 'NA','NA','NA'
 		seqname = shotname.split('_')[0]
 		try:

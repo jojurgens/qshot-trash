@@ -5,7 +5,6 @@
       sys.path.insert(0, r'C:\qvisten_pipeline\rv\qvisten')
 	  sys.path.insert(0, r'C:\qvisten_pipeline\rv\qvisten\pyqt_maya')
   import qshot.programs.nuke.gui.load_shot as qload
-  reload(qload)
   qload.QreadGui()
 """
 

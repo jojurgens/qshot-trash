@@ -20,7 +20,7 @@ import qshot.gui.menus
 import qshot.entities.shot.page.shot_actions as shot_actions
 import qshot.help as qhelp
 if CONFIG.debug['reload_menu']:
-	reload(qshot.gui.menus)
+	reload(qshot.gui.menus) # ok
 
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
@@ -49,6 +49,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			                self.load_siblings,
 			                icon = qicons2.arrow.thin_down_12,
 			                tooltip = qhelp.shot_load_all_shots_in_seq)
+			self.makeAction("Play with Neighbor Shots",
+			                lambda: self.signal_command.emit('play', {'play_neighbors': True}),
+			                icon = qicons2.film.play_smallArrow_darktheme,
+			                tooltip = qhelp.play_neighbors,
+			                enabled = len(self.selectedEntities())==1)
 
 		if self.first.sourcedata['project'].get('technique').lower()=='stop motion':
 			self.addSeparator()
@@ -99,6 +104,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	               lambda: shot_actions.rename_shots(self),
 	               qicons.view.stack_123.getQIcon())
 		editMenu.addSeparator()
+
+		makeAction(editMenu, 'Split Shot...',
+	               lambda: shot_actions.split_shot(self, self.firstEntity()),
+	               qicons.qshot.shot_split.getQIcon())
+
 		makeAction(editMenu, 'Apply Audio...',
 	               lambda: shot_actions.apply_audio(self),
 	               qicons.filetypes.wav.getQIcon(),
@@ -142,7 +152,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		QtCore.QTimer.singleShot(10000, lambda: self.parent().setCursor(Qt.ArrowCursor))
 
 		import qshot.programs.dragon.scan_scene as scan
-		reload(scan)
+
 		for sl in self.selected:
 			scan.find_takes([sl.sourcedata])
 		self.signal_command.emit('reload_subtab', {'tab': 'Take'})

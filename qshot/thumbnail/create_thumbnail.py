@@ -112,7 +112,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 	if ext in thumb_config.FILEICONS_HACK:
 		entity = apply_file_icon(entity_type, entity, entity_id, ext)
 	# /2.6.6 gfs
-	
+
 	thumbpaths = shame.thumbnail_path_2015(entity_type, projectname, entity_id, source)
 	if not target:
 		target = thumbpaths['path'] % target_width
@@ -307,13 +307,15 @@ def __convert_image(source, target, fit='16:9',
 ##		crop = ''
 		if fit=='match_source':
 			if source_width==source_height:
-				args['size'] = '320x320'
-				args['extent'] = '320x320'
+				#args['size'] = '320x320'
+				#args['extent'] = '320x320'
+				flagstring = ' -thumbnail 320x320'
 			elif source_width > source_height:
 				flagstring = ' -thumbnail 320x'
 			else:
 				flagstring = ' -thumbnail x320'
-			image.convert(source, target, define = 'jpeg:size=720x720', flagstring = flagstring, overwrite = True, prnt=False)
+			image.convert(source, target, define='jpeg:size=720x720',
+			              flagstring=flagstring, overwrite=True, prnt=False)
 			return target
 
 		elif fit == '16:9':# or fit == 'width':

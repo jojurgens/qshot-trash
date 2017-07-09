@@ -60,10 +60,9 @@ def do_submit(nukefile, shot, version, app, create_new_version):
 	source_in = version.source_in
 	source_out = version.source_out
 
-	reload(sub)
-	fucketi = sub.submit_nuke(nukefile,
+	result = sub.submit_nuke(nukefile,
 	                               start = source_in,
 	                               end = source_out,
 	                               qshot_resubmit = True,
 	                               submitted_from = 'qshot resubmit_comp_render')
-	return fucketi
+	return result

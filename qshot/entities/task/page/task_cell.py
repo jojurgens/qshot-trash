@@ -28,11 +28,11 @@ class StatusCell(qgrid_data.Cell):
 	_setDataForSorting = False
 
 	_listOfShit = dict((st.code, st) \
-	                 for st in qshot.config_tasks.get_statuses('Task', '',  ''))
+	                 for st in config_tasks.get_statuses('Task', '',  ''))
 
 	#2.6.6
 	_listOfShit_266 = dict((st.code, st) \
-	                 for st in qshot.config_tasks.get_all_statuses())
+	                 for st in config_tasks.get_all_statuses())
 
 	def setCellData(self):
 		tm = time.time()
@@ -59,7 +59,7 @@ class StatusCell(qgrid_data.Cell):
 class StepCell3(qgrid_data.Cell):
 	"""Uses get_steps3, not 1. Makes for happier sorting and grouping"""
 	_setDataForSorting = False
-	_steps = qshot.config_tasks.get_steps_all()
+	_steps = config_tasks.get_steps_all()
 	_hakkestepshack = None
 
 	def setCellData(self):

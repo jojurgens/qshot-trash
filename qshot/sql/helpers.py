@@ -121,7 +121,7 @@ def replace_sessions(caller='', print_=True):
 					                   extra_data = qshot.get_environment())
 
 
-	reload(session)
+	reload(session) # ok
 	if Base._SESSION:
 		Base._SESSION[0] = session.SESSION
 	else:
