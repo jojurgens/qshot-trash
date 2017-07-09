@@ -16,7 +16,7 @@ _ = sdict
 import qshot.icons2 as _qicons
 ## import qshot._config as config - circular import
 import qshot.loggers as _loggers
-from qshot.configg.step_status_config import CONFIG, CLEAN, VFX, get_step_icon
+from qshot.configg.step_status_config import STEP_STATUS_CONFIG, CLEAN, VFX, get_step_icon
 NEW_STYLE_STATUSES = False
 
 class Step(str):
@@ -137,9 +137,9 @@ class Steps3(_Steps):
 
 		for entity_type in ('Asset', 'Sequence', 'Shot', 'Take'):#, 'Take'):
 			# Set the sort order on all steps, so that they'll sort chronologically.
-			# # this depends on how they're listed in CONFIG.tasks['all']['steps']['Shot'] etc
+			# # this depends on how they're listed in STEP_STATUS_CONFIG.tasks['all']['steps']['Shot'] etc
 			# Todo: How to handle project specific steps
-			steps = CONFIG.tasks['all']['steps'][entity_type]
+			steps = STEP_STATUS_CONFIG.tasks['all']['steps'][entity_type]
 			for i, code in enumerate(steps):
 				step = Step(code)
 				step.used_in = entity_type
@@ -210,17 +210,17 @@ class Steps3(_Steps):
 
 		if playable and projectcode=='knerten4' and entity_type=='Shot':
 			# refactoring so that we can have playable steps completely separate from pipeline steps
-			playable_steps = CONFIG.playable_steps_2[projectcode]
+			playable_steps = STEP_STATUS_CONFIG.playable_steps_2[projectcode]
 			steps = self._map_steps(playable_steps, entity_type)
 			return steps
 
 		if projectcode:
-			steps = CONFIG.tasks.get(projectcode, {}).get('steps',{}).get(entity_type)
+			steps = STEP_STATUS_CONFIG.tasks.get(projectcode, {}).get('steps',{}).get(entity_type)
 
 			if steps is False:
 				return []
 			if not steps:
-				steps = CONFIG.tasks['default'].get('steps', {}).get(entity_type, [])
+				steps = STEP_STATUS_CONFIG.tasks['default'].get('steps', {}).get(entity_type, [])
 
 ##			if projectcode == 'hakkebakke' and entity_type=='Asset':
 ##				return self.get_NEW_steps(entity_type, steps, playable)
@@ -234,9 +234,9 @@ class Steps3(_Steps):
 			steps = self[entity_type].values()
 
 		if playable and entity_type=='Shot':
-			if projectcode in CONFIG.playable_steps_2:
-				return [s for s in steps if s.code in CONFIG.playable_steps_2[projectcode]]
-			return [s for s in steps if s.code in CONFIG.playable_steps]
+			if projectcode in STEP_STATUS_CONFIG.playable_steps_2:
+				return [s for s in steps if s.code in STEP_STATUS_CONFIG.playable_steps_2[projectcode]]
+			return [s for s in steps if s.code in STEP_STATUS_CONFIG.playable_steps]
 
 		for st in steps:
 			if 'Step' not in str(type(st)):
@@ -318,7 +318,7 @@ def get_steps_all():
 	return STEPS3._all
 
 def get_artists(entity_type, projectname, step=None):
-	return CONFIG.tasks.get(projectname,{}).get('assignees', {}).get(step)
+	return STEP_STATUS_CONFIG.tasks.get(projectname,{}).get('assignees', {}).get(step)
 
 tm = time.time()
 STEPS3 = Steps3()

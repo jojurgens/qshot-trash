@@ -9,6 +9,7 @@ __all__.append('ENTITY_TYPES')
 
 import time
 import qshot
+import qshot.config_tasks as config_tasks
 from entitylist_base import EntityList, Entity
 import find as _find
 import _base
@@ -134,7 +135,7 @@ class ProjectEntity(Entity):
 
 	def get_steps(self, entity_type, playable_only=False):
 		"""
-		Returns a list of ``qshot.config_tasks.Step`` instances for the
+		Returns a list of ``config_tasks.Step`` instances for the
 		pipeline steps that are in use for given ``entity_type`` on this project.
 		::
 
@@ -146,8 +147,8 @@ class ProjectEntity(Entity):
 		"""
 		if playable_only and entity_type == 'Asset':
 			raise qshot.ArgumentError('Asset steps have no playable setting')
-		import qshot.config_tasks
-		return qshot.config_tasks.STEPS3.get(entity_type, self.code, playable_only)
+		import qshot.config_tasks as config_tasks
+		return config_tasks.STEPS3.get(entity_type, self.code, playable_only)
 
 
 
@@ -695,10 +696,9 @@ class TaskEntity(Entity):
 	}
 	def __init__(self, *args, **kwargs):
 		super(TaskEntity, self).__init__(*args, **kwargs)
-		import qshot.config_tasks
 		self.status_name, self.status_icon, self.weight = \
-		    qshot.config_tasks.get_status_name_icon_weight(self.status)
-		self.step_icon = qshot.config_tasks.get_step_icon(self.step)
+		    config_tasks.get_status_name_icon_weight(self.status)
+		self.step_icon = config_tasks.get_step_icon(self.step)
 		self
 
 	@property
@@ -710,18 +710,18 @@ class TaskEntity(Entity):
 
 ##	@property
 ##	def step_icon(self):
-##		import qshot.config_tasks
-##		return qshot.config_tasks.get_step_icon(self.step)
+##		import qshot.con fig_tasks
+##		return config_tasks.get_step_icon(self.step)
 ##
 ##	@property
 ##	def status_icon(self):
-##		import qshot.config_tasks as cnf
+##		import qshot.con fig_tasks as cnf
 ##		name, icon, weight = cnf.get_status_name_icon_weight(self.status)
 ##		return icon
 ##
 ##	@property
 ##	def weight(self):
-##		import qshot.config_tasks as cnf
+##		import qshot.con fig_tasks as cnf
 ##		name, icon, weight = cnf.get_status_name_icon_weight(self.status)
 ##		return weight
 

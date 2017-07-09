@@ -498,7 +498,7 @@ def get_user_task_count_by_step(entity_type, projectname,
 	"""Calls ``get_users_per_step`` for each task step on given ``entity_type``
 	in given ``project``."""
 	#_debug('%s, %s' % (entity_type, projectname))
-	import qshot.config_tasks as cfg
+	import qshot.config_tasks as config_tasks
 	users = {}
 	for step in config_tasks.get_steps(entity_type,projectname):
 		users[step] = get_users_per_step(entity_type, projectname, step,

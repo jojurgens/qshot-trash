@@ -18,7 +18,6 @@ import qshot.qt.qthelpers as qth
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 import qshot.icons2 as qicons
 
-import qshot.config_tasks
 import qshot.lib.helpers as h
 import qshot.configg.gui as GUI_CONFIG
 import qshot.gui.menus

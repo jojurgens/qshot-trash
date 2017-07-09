@@ -1,13 +1,13 @@
 # -*- coding: utf-8-*-
 
 import sys
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 import qshot.loggers as loggers
 import qshot.config as CONFIG
-import qshot.config_tasks
 import qshot.config as qshconfig
 import qshot.config_tasks as config_tasks
 _LOGNAME = loggers.get_logname(__file__)

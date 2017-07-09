@@ -49,7 +49,7 @@ def loadSiblings(widget, entities):
 	sidebar._emit_filters_changed()
 
 
-import qshot.config_tasks as cnf_tasks
+import qshot.config_tasks as config_tasks
 def scratch_getSidebarFilters(self, filters):
 	if not filters:
 		return filters
@@ -84,7 +84,7 @@ def scratch_getSidebarFilters(self, filters):
 			clauses.append(['layer','is', guiValues['layer']])
 
 	if 'status' in self.boxes:
-		statuses = [cnf_tasks.STATUSES.get(x.text()).code \
+		statuses = [config_tasks.STATUSES.get(x.text()).code \
 	                for x in self.boxes['status'].listWidget.selectedItems()]
 		#23796 OMT OMIT
 		for i, st in enumerate(statuses):

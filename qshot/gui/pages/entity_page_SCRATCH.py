@@ -21,8 +21,6 @@ from qshot.gui.splashscreen import SPLASH
 
 import qshot
 
-import qshot.config_tasks
-
 from qshot import _get_page_module
 
 import qshot.lib.helpers as h

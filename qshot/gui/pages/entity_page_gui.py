@@ -13,7 +13,7 @@ Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 
 import qshot
 import qshot.application
-import qshot.config_tasks
+import qshot.config_tasks as config_tasks
 import qshot.lib.helpers as h
 import qshot.qt.qthelpers as qth
 from qshot.qt.color import Color2
@@ -902,7 +902,7 @@ class EntityPage_Gui(object):
 			warnings.warn('storing seqname disabled')
 			return ''
 		elif what=='step':
-			default_steps = qshot.config_tasks.get_steps('Shot', self.projectname)
+			default_steps = config_tasks.get_steps('Shot', self.projectname)
 			step = settings.value(self.projectname+'/step') # hmm
 			if not step:
 				step = default_steps[0]

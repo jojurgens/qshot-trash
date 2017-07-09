@@ -207,8 +207,8 @@ class ButtonMenu(QtGui.QMenu):
 				return
 			# this so ugly - almost same as NOTEEDIT_setup_step_menus
 			# clean up later, and get rid of projectname argument
-			import qshot.config_tasks
-			steps = qshot.config_tasks.get_steps3(page_type, projectname)
+			import qshot.config_tasks as config_tasks
+			steps = config_tasks.get_steps3(page_type, projectname)
 			self.values = steps
 			for step in steps:
 				callback = lambda x, c=step.code: self.on_changed(c)

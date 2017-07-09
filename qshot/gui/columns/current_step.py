@@ -3,6 +3,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.delegates as qgrid_delegates
+import qshot.config_tasks as config_tasks
 
 
 
@@ -144,7 +145,7 @@ class CurrentContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items(self):
 		self.__debug('')
-		statuses = qshot.config_tasks.get_statuses(self.data['entity_type'],
+		statuses = config_tasks.get_statuses(self.data['entity_type'],
 		                                           self.data['projectname'])
 
 		for status in statuses:

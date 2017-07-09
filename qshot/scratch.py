@@ -414,7 +414,6 @@ if qshot.QGRID1:
 	import qshot.qgrid.config as QGRID_CONFIG2
 else:
 	import qshot.qgrid2.config as QGRID_CONFIG2
-import qshot.config_tasks
 """ ISSUES
 first hld; rest wtg
 """

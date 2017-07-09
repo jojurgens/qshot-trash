@@ -1,4 +1,4 @@
-
+import warnings
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.color import Color2
 

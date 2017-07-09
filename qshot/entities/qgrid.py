@@ -118,15 +118,15 @@ class StatusColumn(qgrid_columns.Column):
 
 
 class StatusCell(qgrid_data.Cell):
-	_icons = qshot.config_tasks.STATUSES._icons
+	_icons = config_tasks.STATUSES._icons
 	_lazy = False
 	#pixmaps = {}
 
 	def __init__(self, *args, **kwargs):
 		self.pixmap = ''
 		super(StatusCell, self).__init__(*args, **kwargs)
-		#import qshot.config_tasks
-		#st = qshot.config_tasks.STATUSES
+		#import config_tasks
+		#st = config_tasks.STATUSES
 
 
 	def set_data(self):
@@ -175,10 +175,10 @@ class StatusContextMenu(qshot.gui.menus.ViewContextMenu):
 	def add_items(self):
 		self.__debug('')
 		if self.first.kolumnConfig.code == 'sm_crop':
-			statuses = qshot.config_tasks.get_statuses('sm_crop',
+			statuses = config_tasks.get_statuses('sm_crop',
 						                               self.data['projectname'])
 		else:
-			statuses = qshot.config_tasks.get_statuses(self.data['entity_type'],
+			statuses = config_tasks.get_statuses(self.data['entity_type'],
 						                               self.data['projectname'])
 
 		for status in statuses:

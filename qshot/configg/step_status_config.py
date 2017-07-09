@@ -122,7 +122,7 @@ del(_t)
 
 # ------------------------------------------------------------------------------
 
-CONFIG = _(
+STEP_STATUS_CONFIG = _(
     # pipeline steps that have footage which can be played in rv
     playable_steps = ['animatic', 'animatic1', 'animatic2', 'animatic3',
                       'layout','block','anim','sim','light','render',CLEAN,
@@ -373,7 +373,7 @@ NO_TASKS = ['assetlib','assetlib_demo', 'knutsen_animatic', 'mayarigs',
             'solan2_animatic2', 'solan2_animatic3', 'solan2_animatic4',
             'qvisten_assets','qvisten_characters']
 for prj in NO_TASKS:
-	CONFIG['tasks'][prj] = {'steps': {'Asset': False, 'Shot': False}}
+	STEP_STATUS_CONFIG['tasks'][prj] = {'steps': {'Asset': False, 'Shot': False}}
 del(prj, _TASK_STATUS_SOLAN, _pelle2_task_statuses_2, _STATUS_DEFAULT)
 
 #-------------------------------------------------------------------------------
