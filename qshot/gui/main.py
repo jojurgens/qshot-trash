@@ -752,7 +752,7 @@ class QshotWindow(qtwindow.MainWindow):
 			if self.currentPage().page_type == 'Shot':
 				page = self.currentPage()
 			else:
-				page = self.setPage('Shot', self.project,
+				page = self.setPage('Shotw', self.project,
 				                    setProject = True,
 				                    clear = True,
 				                    after_switch_args = {'cancel_initial_load': True})

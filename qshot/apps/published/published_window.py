@@ -285,7 +285,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 				self.fileList.clear()
 				return
 
-			if QtGui.PYSIDE:
+			if qshot.PYSIDE1:
 				# Strange bug - tuple is transformed to list
 				key = tuple(key)
 

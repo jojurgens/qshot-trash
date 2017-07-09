@@ -1,5 +1,6 @@
 import time
 import sys, os
+
 import qshot
 from qshot import Path
 from qshot.qt import QtGui,QtCore,Qt
@@ -105,7 +106,7 @@ class EntityListDelegate (QtGui.QItemDelegate):
 			#data = m.data(index, QtCore.Qt.EditRole)
 		elif column == 1:
 			key = index.model().data(index, QtCore.Qt.EditRole)
-			if QtGui.PYSIDE:
+			if qshot._PYSIDE1:
 				# Strange bug - tuple is transformed to list
 				key = tuple(key)
 

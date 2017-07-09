@@ -22,11 +22,11 @@ import sys
 import qshot
 ##SCENE_CHANGED_SIGNAL = False # avoid total Maya 2017 crash
 ##if qshot.QT_VERSION=='PyQt5':
-##	from PyQt5.QtWidgets import QFrame
+##	from PyQt5.QtWidgets import QtGui.QFrame
 ##elif  qshot.QT_VERSION=='PySide2':
-##	from PySide2.QtWidgets import QFrame
+##	from PySide2.QtWidgets import QtGui.QFrame
 ##else:
-##	from QtGui.QFrame import QFrame
+##	from QtGui.QFrame import QtGui.QFrame
 ##	SCENE_CHANGED_SIGNAL = True
 
 # avoid total Maya 2017 crash on QGraphicsScene.sceneChanged signal
@@ -333,8 +333,8 @@ class ImageViewer(QtGui.QFrame):
 
 		self.SCALED = False
 
-		#self.setFrameStyle(QFrame.Sunken | QFrame.StyledPanel)
-		self.setFrameStyle(QFrame.NoFrame)
+		#self.setFrameStyle(QtGui.QFrame.Sunken | QtGui.QFrame.StyledPanel)
+		self.setFrameStyle(QtGui.QFrame.NoFrame)
 
 		self._relativeScale = 1.0 #scale relative to other ImageViewer instances
 		self._zoomFactorDelta = 1.25
@@ -389,8 +389,8 @@ class ImageViewer(QtGui.QFrame):
 ##		layout.setSpacing(0)
 
 ##        self._label = QtGui.QLabel()
-##        #self._label.setFrameStyle(QFrame.Panel | QFrame.Raised)
-##        self._label.setFrameStyle(QFrame.Panel)
+##        #self._label.setFrameStyle(QtGui.QFrame.Panel | QtGui.QFrame.Raised)
+##        self._label.setFrameStyle(QtGui.QFrame.Panel)
 ##        self._label.setAutoFillBackground(True);
 ##        self._label.setBackgroundRole(QtGui.QPalette.ToolTipBase)
 ##        self.viewName = name
@@ -583,9 +583,15 @@ class ImageViewer(QtGui.QFrame):
 		self._view.checkTransformChanged()
 		self.SCALED = False
 
+##	def resizeEvent(self, event):
+##		try:
+##			super(ImageViewer, self).resizeEvent(event) # PyQt5 fail
+##		except Exception as err:
+##			print('ERROR: ImageViewer resizeEvent - %s' % repr(err)
+##		self.fitToWindow()
 
 	def resizeEvent(self, event):
-		super(ImageViewer, self).resizeEvent(event)
+		super(ImageViewer, self).resizeEvent(event) # PyQt5 fail
 		self.fitToWindow()
 
 	@QtCore.Slot()
