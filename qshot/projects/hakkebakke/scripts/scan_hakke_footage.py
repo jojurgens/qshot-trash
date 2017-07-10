@@ -1,6 +1,6 @@
 import time
 from qshot.sql.model import Shot
-import qshot.sm.footage.scan_footage as smscan
+import qshot.sm.footage.scan_plate_footage as smscan
 import qshot.entities.version.scan_folders4 as vscan
 
 

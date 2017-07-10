@@ -327,7 +327,6 @@ look['stylesheets']['header_menu'] = \
 
 def default_stylesheet(*args, **kwargs):
 	import dark_stylesheet  as css
-	reload(css)
 	import qshot.ui.icons_gui.gui_qrc
 	stylesheet = css.DARK_SCROLLBAR + css.DARK_COMBO + css.QHEADER
 

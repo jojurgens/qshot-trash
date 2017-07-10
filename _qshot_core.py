@@ -25,11 +25,14 @@ elif any([x in _executable for x in ('maya2017', 'maya2018', 'nuke11')]):
 elif any([x in _executable for x in ('MAYA SCHMAYA', 'hiero', 'nuke')]):
 	QT_VERSION = 'PySide'
 
-_PYQT4 = QT_VERSION=='PyQt4'
-_PYQT5 = QT_VERSION=='PyQt5'
+_PYQT    = QT_VERSION.startswith('PyQt')
+_PYQT4   = QT_VERSION=='PyQt4'
+_PYQT5   = QT_VERSION=='PyQt5'
+_PYSIDE  = QT_VERSION.startswith('PySide')
 _PYSIDE1 = QT_VERSION=='PySide'
 _PYSIDE2 = QT_VERSION=='PySide2'
 _QT5 = _PYQT5 or _PYSIDE2
+
 MAYA = 'maya' in _executable
 del(_executable)
 
@@ -41,7 +44,6 @@ SCHEME = 'dark'
 _version_txt = os.path.dirname(__file__) + '/version.txt'
 if not os.path.exists(_version_txt):
 	_version_txt = os.path.dirname(os.path.dirname(__file__)) + '/version.txt' # cxfreeze
-
 
 def _get_version_info():
 	try:
@@ -149,7 +151,7 @@ class AppRegistry(object):
 
 def restart_app(current):
 	import qshot.entities.note.note_application as note_application
-	reload(note_application)
+	reload(note_application) # ok
 	app = note_application.NoteGuiApp()
 	for k in app._preserve_attrs:
 		setattr(app, k, getattr(current, k))
@@ -1332,6 +1334,10 @@ def show_splashscreen(filename='qshot_3.0.jpg'):
 	if filename=='qshot_2.6.8.jpg' \
 	   and QtGui.QDesktopWidget().screenGeometry().width() < 2000:
 		splash_pix = splash_pix.scaled(550, 668,
+		                               Qt.KeepAspectRatio, Qt.SmoothTransformation)
+	if filename=='qshot_2.6.9.jpg' \
+	   and QtGui.QDesktopWidget().screenGeometry().width() < 22000:
+		splash_pix = splash_pix.scaled(700, 668,
 		                               Qt.KeepAspectRatio, Qt.SmoothTransformation)
 	SPLASH = Splash(splash_pix)
 	SPLASH.show()

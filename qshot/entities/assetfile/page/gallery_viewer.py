@@ -92,7 +92,6 @@ class MainWindow(imageviewer.MainWindow):
 
 	def openFile(self, rv=False):
 		import qshot.scratch
-		reload(qshot.scratch)
 		launch, path = qshot.scratch.openFileComand2016(self.currentEntity, rv=rv,
 		                                                force_external_app=True)
 		if launch=='missing':
@@ -167,7 +166,6 @@ class ToolBar(imageviewer.ToolBar):
 
 	def setStatus(self, status):
 		import qshot.scratch
-		reload(qshot.scratch)
 		self.setCheckedStatusButton(status)
 		qshot.scratch.setGalleryStatus(self, status)
 

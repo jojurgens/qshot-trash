@@ -121,8 +121,8 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 		followed by the parent folder. This way, ``/shot1/render/v001/shot1.#.exr``
 		becomes ``shot1-v001``.
 		''' # todo: is this used?
-		import qconfig.naming
-		return qconfig.naming.get_versionname_from_path(path)
+		import qconfig.naming as qname
+		return qname.get_versionname_from_path(path)
 
 ##	@classmethod
 ##	def get_main_path(cls, path=None):

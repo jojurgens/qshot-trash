@@ -69,7 +69,6 @@ if 1:
 					import qshot.entities.project.page.project_menu as module
 				else:
 					import qshot.gui.menus as module
-				reload(module)
 				menu = module.ViewContextMenu(self, position)
 			else:
 				menu = self.classes['GridContextMenuX'](self, position)

@@ -1,56 +1,86 @@
-import qshot as _qshot
-from _QtWrapper.QtGui import *
+import os
+import qshot
 
-PYSIDE = _qshot.QT_VERSION.startswith('PySide')
-
-if _qshot.QT_VERSION in ('PySide2', 'PyQt5'):
-	from _QtWrapper.QtWidgets import *
-else:
+if qshot.QT_VERSION == 'PyQt4':
 	from PyQt4.QtGui import *
 
-PYSIDE = _qshot.QT_VERSION.startswith('PySide2')
+elif qshot.QT_VERSION == 'PyQt5':
+	from PyQt5.QtGui import *
+	from PyQt5.QtWidgets import *
+	from PyQt5 import QtCore
 
-##import os,sys
-##from qshot import QT_VERSION
+	QAbstractProxyModel = QtCore.QAbstractProxyModel
+	QSortFilterProxyModel = QtCore.QSortFilterProxyModel
+	QStringListModel = QtCore.QStringListModel
+	QItemSelection = QtCore.QItemSelection
+	QItemSelectionModel = QtCore.QItemSelectionModel
+	QItemSelectionRange = QtCore.QItemSelectionRange
+	del(QtCore)
+
+elif qshot.QT_VERSION == 'PySide':
+	from PySide.QtGui import *
+
+elif qshot.QT_VERSION == 'PySide2':
+	from PySide2.QtGui import *
+	from PySide2.QtWidgets import *
+
+
+##import qshot as _qshot
+##from _QtWrapper.QtGui import *
 ##
-##if QT_VERSION.lower() == 'pyside':
-##	print 'PySide.QtGui'
-##	from PySide.QtGui import *
-##	qt5 = False
-##	PYSIDE = True
-##	import PySide.QtGui as PyQt_or_PySide
+##PYSIDE = _qshot.qshot.QT_VERSION.startswith('PySide')
 ##
-##elif QT_VERSION.lower() == 'pyside2':
-##	print 'PySide2.QtGui'
-##	from PySide2.QtGui import *
-##	qt5 = True
-##	PYSIDE = True
-##	import PySide2.QtGui as PyQt_or_PySide
-##
+##if _qshot.qshot.QT_VERSION in ('PySide2', 'PyQt5'):
+##	from _QtWrapper.QtWidgets import *
 ##else:
-##	if QT_VERSION=='PyQt5':
-##		from PyQt5.QtGui import *
-##		import PyQt5.QtGui as PyQt_or_PySide
-##		qt5 = True
+##	from PyQt4.QtGui import *
 ##
-##		class QApplication(QApplication):
-##			@classmethod
-##			def translate(class_, objectName, text, *xx):
-##				return text
-##			UnicodeUTF8 = None
-##	else:
-##		from PyQt4.QtGui import *
-##		import PyQt4.QtGui as PyQt_or_PySide
-##		qt5 = False
-##	PYSIDE = False
+##PYSIDE = _qshot.qshot.QT_VERSION.startswith('PySide2')
 ##
-##__file_original__ = PyQt_or_PySide.__file__
-##del(PyQt_or_PySide)
-##
-if _qshot.QT_VERSION in ('PySide2', 'PyQt5'):
+####import os,sys
+####from qshot import qshot.QT_VERSION
+####
+####if qshot.QT_VERSION.lower() == 'pyside':
+####	print 'PySide.QtGui'
+####	from PySide.QtGui import *
+####	qt5 = False
+####	PYSIDE = True
+####	import PySide.QtGui as PyQt_or_PySide
+####
+####elif qshot.QT_VERSION.lower() == 'pyside2':
+####	print 'PySide2.QtGui'
+####	from PySide2.QtGui import *
+####	qt5 = True
+####	PYSIDE = True
+####	import PySide2.QtGui as PyQt_or_PySide
+####
+####else:
+####	if qshot.QT_VERSION=='PyQt5':
+####		from PyQt5.QtGui import *
+####		import PyQt5.QtGui as PyQt_or_PySide
+####		qt5 = True
+####
+####		class QApplication(QApplication):
+####			@classmethod
+####			def translate(class_, objectName, text, *xx):
+####				return text
+####			UnicodeUTF8 = None
+####	else:
+####		from PyQt4.QtGui import *
+####		import PyQt4.QtGui as PyQt_or_PySide
+####		qt5 = False
+####	PYSIDE = False
+####
+####__file_original__ = PyQt_or_PySide.__file__
+####del(PyQt_or_PySide)
+####
+
+if  qshot.QT_VERSION in ('PySide', 'PySide2', 'PyQt5'):
 	def _setMargin(self, value):
 		"""Adds a setMargin(n) method. This is obsolete in Qt 4.3, but still available in PyQt4"""
 		self.setContentsMargins(value,value,value,value)
+	QVBoxLayout.setMargin = _setMargin
+	QHBoxLayout.setMargin = _setMargin
 
 
 	def topLevelWidget(self):
@@ -71,10 +101,34 @@ if _qshot.QT_VERSION in ('PySide2', 'PyQt5'):
 	QHBoxLayout.setMargin = _setMargin
 	QWidget.topLevelWidget =  topLevelWidget
 
-if _qshot.QT_VERSION in ('PyQt5','PySide2'):
+
+if qshot.QT_VERSION in ('PyQt5','PySide2'):
+	import warnings
 	def deprecatedMethod(name, *x):
-		print 'PyQt5 deprecated method: '+name
+		warnings.warn('PyQt5/PySide2 deprecated method: '+name)
+
 	QHeaderView.setMovable = lambda *x: deprecatedMethod('QHeaderView.setMovable', *x)
 	QHeaderView.setClickable = lambda *x: deprecatedMethod('QHeaderView.setClickable', *x)
 
-	QApplication.UnicodeUTF8 = 1
+if qshot.QT_VERSION == 'PyQt5':
+	# Monkeypatch a few things. This is safer than subclassing, to avoid wrong
+	# results when calling isisnstace(x, QApplication) etc
+	QApplication.UnicodeUTF8 = 111
+
+	@classmethod
+	def translate(class_, objectName, text, *xx):
+		return text
+	QApplication.translate = translate
+
+##	# It would be safer to monkeypathch this, to avoid wrong
+##	# results when calling isinstance(x, QApplication) etc
+##
+##	class QApplication(QApplication):
+##		UnicodeUTF8 = 111
+##
+##		@classmethod
+##		def translate(cls, objectName, text, *xx):
+##			return text
+
+
+del(os,qshot)

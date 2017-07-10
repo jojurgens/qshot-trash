@@ -2,7 +2,7 @@ import time
 import qshot
 from qshot.qt import QtGui,QtCore,Qt
 import qshot.entities.qgrid_entities as qgrid_entities
-import qshot.config_tasks as conftasks
+import qshot.config_tasks as config_tasks
 import qshot.icons2 as qicons
 if qshot.QGRID1:
 	import qshot.qgrid.data as qgrid_data
@@ -15,7 +15,7 @@ else:
 class ProjectFilesIconCell(qgrid_data.Cell):
 
 	def __init__(self, *args, **kwargs):
-		self._steps = conftasks.get_steps_all()
+		self._steps = config_tasks.get_steps_all()
 		self.PIXMAP = {}
 		super(ProjectFilesIconCell, self).__init__(*args, **kwargs)
 

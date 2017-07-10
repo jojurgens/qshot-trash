@@ -93,10 +93,10 @@ def scan_versions_command(entities, steps=None, projectname='', execute=True, de
 ##				command += ('{python} {root}/entities/version/scan_folders_command_4.py '
 ##				            ' {projectname} {steps} {shotnames}').format(**args)
 ##			if 'denoise' in steps:
-##				command += ('\n{python} {root}/sm/footage/scan_footage.py '
+##				command += ('\n{python} {root}/sm/footage/scan_plate_footage.py '
 ##					       'denoise {projectname} {shotnames} x x').format(**args)
 ##			if 'cleanup' in steps:
-##				command += ('\n{python} {root}/sm/footage/scan_footage.py '
+##				command += ('\n{python} {root}/sm/footage/scan_plate_footage.py '
 ##					       'cleanup {projectname} {shotnames} x x').format(**args)
 ##		else:
 ##			command = ('{python} {root}/entities/version/scan_folders_command_4.py '
@@ -115,14 +115,14 @@ def scan_versions_command(entities, steps=None, projectname='', execute=True, de
 
 		if projectname  in ('solan2','solan3','hakkebakke'):
 ##			if 'denoise' in steps:
-##				commands.append([qshot.ROOT+'/sm/footage/scan_footage.py',
+##				commands.append([qshot.ROOT+'/sm/footage/scan_plate_footage.py',
 ##			                 'denoise {projectname} {shotnames} x x'.format(**args)])
 			if 'denoise' in steps:
-				commands.append([qshot.ROOT+'/sm/footage/scan_footage.py',
+				commands.append([qshot.ROOT+'/sm/footage/scan_plate_footage.py',
 				                 'denoise',
 				                 args['projectname'], args['shotnames'], 'x', 'x'])
 			if 'cleanup' in steps:
-				commands.append([qshot.ROOT+'/sm/footage/scan_footage.py',
+				commands.append([qshot.ROOT+'/sm/footage/scan_plate_footage.py',
 				                 'cleanup',
 				                 args['projectname'], args['shotnames'], 'x', 'x'])
 			if 'comp' in steps:

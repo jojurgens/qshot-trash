@@ -28,14 +28,12 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		ids = [x['id'] for x in self.selectedEntities()]
 
 		if what=='qube_opendir':
-			reload(qcmd)
 			found, missing = qcmd.open_outputdir(ids[:10])
 			if missing:
 				QtGui.QMessageBox.information(self.widget, 'Qube',
 					                          'Could not find\n'+'\n'.join(missing),
 					                          QtGui.QMessageBox.Ok)
 		elif what=='qube_play':
-			reload(qcmd)
 			exists, missing = qcmd.play(ids)
 			if missing:
 				QtGui.QMessageBox.information(self.widget, 'Qube',

@@ -7,7 +7,6 @@ except:
 
 import qshot.projectpaths as prp
 from qshot import Path
-reload(prp)
 
 def helpWindow():
 	p = nuke.Panel('HesteHyl')

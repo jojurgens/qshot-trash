@@ -143,7 +143,6 @@ class Page(shot_page.Page):
 			mov.startfile()
 		if what == 'hiero:build_reel':# 2.37 CutPage
 			import qshot.programs.hiero.build_reel as build_reel
-			reload(build_reel)
 			from qshot import Path
 			Path(self.currentEdl).stem.replace('knutsen_','').replace('Knutsen_','')
 			args['cutlist'] = self.ENTITY_LIST2
@@ -199,7 +198,6 @@ def filterData(self, filters):
 		if not edl:
 			self.clear()
 		else:
-			reload(load_edl)
 			data = load_edl.load(projectname,
 								 edl,
 								 load_tasks = True,

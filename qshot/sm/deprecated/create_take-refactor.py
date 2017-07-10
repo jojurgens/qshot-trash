@@ -143,7 +143,7 @@ def create_take_db(arg1, seqname='', shotname='',
 	# actual take. This is just a dirty old hack.
 	import qshot.programs.dragon.scan_scene as scan
 	if CONFIG.reload_dragon:
-		reload(scan)
+		reload(scan) # ok
 
 	# TODO: Dont use resolve_takedata_from_path - just pass the exact values
 	takedata = take_paths.resolve_takedata_from_path(paths['take_dir']) # fixme: resolves takenum wrong

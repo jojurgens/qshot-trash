@@ -13,7 +13,7 @@ Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 
 import qshot
 import qshot.application
-import qshot.config_tasks
+import qshot.config_tasks as config_tasks
 import qshot.lib.helpers as h
 import qshot.qt.qthelpers as qth
 from qshot.qt.color import Color2
@@ -293,7 +293,6 @@ class EntityPage_Gui(object):
 			notewidget.headerWidget.tearoffButton.clicked.connect(TAB.tearOff)
 
 
-
 	# notebranch
 	def __build_note_panel(self):
 		# TOTAL GODDAMN REFACTOR 2016-09-14
@@ -306,8 +305,8 @@ class EntityPage_Gui(object):
 			config_page = self.config_page
 
 		import qshot.entities.note.note_application as note_application
-		# hacky - whn on note page, pass the main app, in order to do reload and stuff
-		# maybe apps hould just be QObject and pass signals. Nooo
+		# hacky - when on note page, pass the main app, in order to do reload and stuff
+		# maybe apps should just be QObject and pass signals. Nooo
 		parentApp = parent_app = self.APP if self._NAME == 'HACK SHIT-Note' else None
 		self.noteApp = note_application.NoteGuiApp(config_page = config_page,
 		                                           parent_app = parentApp,
@@ -707,10 +706,26 @@ class EntityPage_Gui(object):
 		self.widget.setCursor(Qt.ArrowCursor)
 
 
+
+
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
 	def __PANELS(self): pass
+
+	def _ensureNotepanelVisible(self):
+		if (self.sidebar_right_tabwidget\
+		   and 'qshot.entities.note' not in str(self.sidebar_right_tabwidget.currentWidget()))\
+		   or (not self.note_widget \
+			   or self.note_widget.width() < 50):
+			# Ensure that panel is showing
+			splitter = self.note_widget.parent().parent().parent().parent().parent()
+			sizes = splitter.sizes()
+			splitter.setSizes([sizes[0]-300, 300])
+			self.sidebar_right_tabwidget.setCurrentWidget(self.note_widget)
+			self.noteApp.set_context(self.selectedEntities()[0])
+			#self.note_widget._on_hotkey_pressed(hotkey)
+			#QtGui.QApplication.processEvents()
 
 	def _paneContainers(self):#, sideBarX=False, detailsX=False, editPaneX=False, subTabsX=False):
 		lay = self.page_layout
@@ -869,7 +884,7 @@ class EntityPage_Gui(object):
 
 	def __SETTINGS():pass
 
-	def _view_Qsettings(self, etype='', projectname=''):
+	def __view_Qsettings(self, etype='', projectname=''):
 		self.__log.debug('')
 		etype = etype or self.page_type
 		projectname = projectname or getattr(self, 'projectname', '')
@@ -878,7 +893,7 @@ class EntityPage_Gui(object):
 		settings.beginGroup('%s/%s' % (etype, projectname))
 		return settings
 
-	def get_setting(self, what):
+	def __get_setting(self, what):
 		self.__log.debug('')
 		settings = QtCore.QSettings(*self._app_id)
 		settings.beginGroup(self.page_type)
@@ -887,14 +902,14 @@ class EntityPage_Gui(object):
 			warnings.warn('storing seqname disabled')
 			return ''
 		elif what=='step':
-			default_steps = qshot.config_tasks.get_steps('Shot', self.projectname)
+			default_steps = config_tasks.get_steps('Shot', self.projectname)
 			step = settings.value(self.projectname+'/step') # hmm
 			if not step:
 				step = default_steps[0]
 			return step
 		raise ValueError('Unknown QSettings key: %s' % what)
 
-	def settings_save(self):
+	def __settings_save(self):
 		self.__log.debug('')
 		settings = QtCore.QSettings(*self._app_id)
 		settings.beginGroup(self.page_type)

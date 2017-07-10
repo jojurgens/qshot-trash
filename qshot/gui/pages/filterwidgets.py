@@ -184,6 +184,18 @@ class ClearableComboWidget(QtGui.QWidget):
 		                                     checkable = True)
 		self.operatorButton.setStyleSheet('QPushButton:checked{background-color:transparent}')
 
+		##menu = QtGui.QMenu(self)
+        ##
+		##		# shots WITH Lu Plo re
+		##		# shots WITHOUT Lu Plo Re
+		##		# shots d EITHER Lu Plo Re
+		##		# shots with EITHER Lu Plo Re
+		##qth.makeAction(menu, 'Contains all')
+		##qth.makeAction(menu, 'Contains any')
+		##qth.makeAction(menu, 'Does not contain')
+		###qth.makeAction(menu, 'Missing any')
+		##self.operatorButton.setMenu(menu)
+
 
 	def __repr__(self):
 		return '<%s at %s>' % (self.objectName(), hex(id(self)))

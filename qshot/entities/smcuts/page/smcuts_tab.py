@@ -66,6 +66,7 @@ class SmCutsTab(qshot.gui.pages.entity_tabs.EntityTab):
 			self.xsheetFileView.setRoot('')
 		self.content.toolBar.PROJECTNAME = projectname
 		self.content.toolBar.SEQNAME = seqname
+		self.content.toolBar.seqNameLabel.setText(seqname)
 
 	def _cleanup(self):
 		"""Hide some gui stuff when running in new standalone mode. This is called by app"""

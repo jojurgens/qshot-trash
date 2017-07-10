@@ -19,7 +19,7 @@ import qshot.loggers
 import qshot.config as CONFIG
 import qshot.gui.menus
 if CONFIG.debug['reload_menu']:
-	reload(qshot.gui.menus)
+	reload(qshot.gui.menus) # ok
 
 TAKE_RESIZE = False
 

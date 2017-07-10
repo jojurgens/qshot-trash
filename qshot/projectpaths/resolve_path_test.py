@@ -84,6 +84,43 @@ def _test_both_shot(m):
 	assert_raises(ResolvePathError, m.shot, 'N:/knutsen/footage/q001.0/myFilthyShot')
 	assert_raises(ResolvePathError, m.shot, 'N:/knutsen/asset/char/bobbyBang')
 
+
+### get shot name
+##assert shot('N:/prj/footage/q001/s001')                                            == 's001'
+##assert shot('N:/prj/footage/q001/shots/s001')                                      == 's001'
+##assert shot('N:/prj/footage/q001/shots/q001.0_s001.0')                             == 'q001.0_s001.0'
+##assert shot('N:/prj/footage/q001/shots/q001.0_s001.0b')                            == 'q001.0_s001.0b'
+##assert shot('N:/prj/footage/q001/shots/q001.0_s0001.0')
+
+
+
+##if __name__=='__main__':
+##	print chop_project('s:/folder/something/test_projects/qshot_test_project/asset/char/bob/',
+##	                   r'S:\folder\something\test_projects/qshot_test_project')
+##	print chop_project('asset/char/bob/model/dev/bob_model.ma',
+##	                   u'S:/pipeline/test_projects/qshot_test_project')
+##
+##	assert_raises(ResolveError, project, 'N:')
+##	assert_raises(ResolveError, project, 'knutsen/footage/q001.0')
+##	assert_raises(ResolveError, project, '\\qfile01\feature\knutsen')
+##	assert_raises(ResolveError, asset_type, 'N:/knutsen/asset')
+##	assert_raises(ResolveError, asset_type, 'N:/knutsen/footage')
+##	assert_raises(ResolveError, asset, 'N:/knutsen/asset')
+##	assert_raises(ResolveError, asset, 'N:/knutsen/asset/char')
+##	assert_raises(ResolveError, asset, 'N:/knutsen/footage')
+##	assert_raises(ResolveError, sequence, 'N:/knutsen/footage')
+##	assert_raises(ResolveError, sequence, 'N:/knutsen/footage/myFilthySequence')
+##	assert_raises(ResolveError, sequence, 'N:/knutsen/asset/char/bobbyBang')
+##	assert_raises(ResolveError, shot, 'N:/knutsen/footage/q001.0/shots')
+##	assert_raises(ResolveError, shot, 'N:/knutsen/footage/q001.0/shots/myFilthyShot')
+##	assert_raises(ResolveError, shot, 'N:/knutsen/footage/q001.0/myFilthyShot')
+##	assert_raises(ResolveError, shot, 'N:/knutsen/asset/char/bobbyBang')
+##	assert_raises(ResolveError, shot, 'N:/knutsen/footage/q001.0')
+##	assert_raises(ResolveError, shot, 'N:/knutsen/footage/q001.0/shots')
+##	assert_raises(ResolveError, shot, 'N:/knutsen/footage/q001.0/shots/myFilthyShot')
+##	assert_raises(ResolveError, shot, 'N:/knutsen/footage/q001.0/myFilthyShot')
+##	assert_raises(ResolveError, shot, 'N:/knutsen/asset/char/bobbyBang')
+
 if __name__=='__main__':
 	_test_project(r1)
 	_test_asset(r1)

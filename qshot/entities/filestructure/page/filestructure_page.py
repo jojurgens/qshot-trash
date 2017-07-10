@@ -23,7 +23,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	def load(self, assets):
 		self._parentPageAssets_hackBang = assets
 		import qshot.projectpaths.assetpath as assetpath
-		reload(assetpath)
+
 		paths = assetpath.get_all(assets[0]['projectname'], assets[0]['code'],
 		                          flatten=True, qshot_gui_hack=True)
 

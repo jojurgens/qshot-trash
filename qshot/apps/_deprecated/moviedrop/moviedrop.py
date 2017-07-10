@@ -8,7 +8,6 @@ from qshot import Path
 import qshot.lib.qpath.scandir
 from qshot import loggers
 
-RELOAD = False
 class MovieDrop(QtCore.QObject):
 	snabel = QtCore.Signal(str)
 	__debug = loggers.register_logger('mov.moviedrop.MovieDrop').debug
@@ -186,7 +185,6 @@ class Scanner(object):
 		self.dropped.extend(files)
 		self.dropped = sorted(set(self.dropped))
 		import qshot.apps.moviedrop.imseq as imseq
-		if RELOAD: reload(imseq)
 
 		#if gui.getValue('scan_movies'):
 		#	filetypes.extend(['mov','mp4', 'm4v', 'avi', 'mpg', 'mpeg'])

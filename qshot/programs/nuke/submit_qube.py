@@ -109,7 +109,6 @@ Usage: ./Nuke (--nukex) <switches> <script> <argv>
 
 '''
 import qshot.programs.nuke.submit_qube as sub
-reload(sub)
 sub.submit_from_nuke(gui=True, submitted_from='nuke_gui')
 '''
 
@@ -306,8 +305,7 @@ def submit_from_nuke(nukefile = '',
 		    #'regex_outputPaths': r'Writing (.*) took [0-9.\-]+ seconds'
 		}
 	}
-	#import wing
-	#reload(wing)
+
 	if gui_license:
 		qube_args['name'] += ' gui_license'
 		qube_args['prototype'] = 'pyCmdrange'

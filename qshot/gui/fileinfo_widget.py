@@ -55,7 +55,6 @@ class FileInfoWidget(QtGui.QWidget):
 
 		tm = time.time()
 		import qshot.qt.imageviewer as imageviewer
-		reload(imageviewer)
 		images = [(r"C:\qvisten_pipeline\GIGAPY\indifferent-cats-in-amateur-porn-10-559373.jpg")]
 
 		if not qshot._QT5:

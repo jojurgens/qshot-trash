@@ -1,5 +1,5 @@
 from qshot.qt import QtCore,Qt,QtGui
-import qshot.config_tasks as cnft
+import qshot.config_tasks as config_tasks
 
 class RadioMenu(QtGui.QMenu):
 	signal_radioMenu_changed = QtCore.pyqtSignal(object)
@@ -90,8 +90,8 @@ class StatusRadioMenu(RadioMenu):
 		for i, v in enumerate(values):
 			if not v:
 				continue
-			if not isinstance(v, cnft.Status):
-				values[i] = cnft.STATUSES[v]
+			if not isinstance(v, config_tasks.Status):
+				values[i] = config_tasks.STATUSES[v]
 		return values
 
 
@@ -110,7 +110,7 @@ class StatusMenuButton(QtGui.QLabel):
 
 		if currentStatus:
 			if isinstance(currentStatus, basestring):
-				currentStatus = cnft.STATUSES[currentStatus]
+				currentStatus = config_tasks.STATUSES[currentStatus]
 			self._menu.setChecked(currentStatus)
 			self.setText(currentStatus.name)
 			self.setIcon(currentStatus.icon.getQIcon())
@@ -248,8 +248,8 @@ class StatusCombo(EntityComboNEW):
 		for i, v in enumerate(values):
 			if not v:
 				continue
-			if not isinstance(v, cnft.Status):
-				values[i] = cnft.STATUSES[v]
+			if not isinstance(v, config_tasks.Status):
+				values[i] = config_tasks.STATUSES[v]
 		return values
 
 	def addItems(self, statuses):

@@ -359,7 +359,6 @@ QMenu::indicator {
 
 			def printTiming():
 				import qshot._timing
-				#reload(qshot.scratch)
 				qshot._timing.printTiming2016(self.APP)
 
 			timingButton = button(qicons.qshot.shot_retime.QIcon, 'Timing', printTiming)
@@ -417,8 +416,8 @@ QMenu::indicator {
 			pass
 		else:
 			dev = Path(qshot.ROOT).up(1).name.replace('qshot-','')
-		if QtGui.PYSIDE:
-			warnings.append('PySide')
+		if not qshot._PYQT4:
+			warnings.append(qshot.QT_VERSION)
 		if dev:
 			warnings.append('%s %s' % (qshot.__version__, dev))
 		if database_config.mysql_test_database:

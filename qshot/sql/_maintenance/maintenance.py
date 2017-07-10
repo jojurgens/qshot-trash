@@ -690,10 +690,9 @@ def note_set_links(projectname='', skip_projects=None,
 			if n.shots or n.assets:
 				_link_note_to_task(link_type, n, print_=print_)
 		elif print_:
-			try:
-				print 'Not linked to task',n
-			except:
-				print 'Not linked to task',n.id
+		else:
+			qshot.PRINT('Not linked to task %s %s %s %s' % (n.link_code, n.step, n.projectname, n),
+			             error_text='Not linked to task %s' % n.id)
 
 	for n in no_project:
 		#prinxt n.subject, n.shots, n.assets, n.tasks

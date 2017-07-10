@@ -8,7 +8,6 @@ from qshot.qt import QtGui,QtCore,Qt
 import qshot.icons2 as qicons
 import qshot.qt.projexui
 import projexui.widgets.xtreewidget.xtreewidget as xtree
-import qshot.config_tasks as cnf_tasks
 import qshot._config.status as cnf_status
 from qshot.loggers import register_logger, get_logname
 import qshot.gui.widgets.projectmenu as projectmenu
@@ -174,7 +173,7 @@ class AssetTocWidget(xtree.XTreeWidget):
 		entities = []
 		for it in items: # it = items[0]
 			key = it.data(1, QtCore.Qt.EditRole)
-			if QtGui.PYSIDE:
+			if qshot._PYSIDE1:
 				# Strange bug - tuple is transformed to list
 				key = tuple(key)
 			entities.append(self.lazyAssModelHack[key])
@@ -206,9 +205,10 @@ class QCustomDelegate (QtGui.QItemDelegate):
 			#data = m.data(index, QtCore.Qt.EditRole)
 		elif column == 1:
 			key = index.model().data(index, QtCore.Qt.EditRole)
-			if QtGui.PYSIDE:
+			if qshot._PYSIDE1:
 				# Strange bug - tuple is transformed to list
 				key = tuple(key)
+
 			if key in ('Favorites','Recent','References','Sequences'):
 				#painter.drawText(x+5, y+10, key)
 				return

@@ -69,7 +69,7 @@ def onScriptLoad():
 
 		if NUKE_EXECUTE_ON_STARTUP=='knerten4_denoise' and 'knerten' in filepath:
 			import qshot.projects.knerten4.load_knerten_denoise as load
-			reload(load)
+			reload(load) # ok
 			load.main(**env)
 
 		elif NUKE_EXECUTE_ON_STARTUP=='solan2_pushcrop':
@@ -95,7 +95,7 @@ def onScriptLoad():
 		######		overrides.onScriptLoad()
 		if 'knerten4' in filepath:
 			import qshot.projects.knerten4.overrides_nuke as overrides_nuke
-			reload(overrides_nuke)
+			reload(overrides_nuke) # ok
 			overrides_nuke.onScriptLoad()
 		else:
 			load_template_shit()
@@ -106,13 +106,13 @@ def onScriptLoad():
 def load_pushcrop(args):
 	LOG('load_pushcrop()')
 	import qshot.apps.sm_nuke.load_footage as load_footage
-	reload(load_footage)
+	reload(load_footage) # ok
 	load_footage.load_pushcrop(args)
 
 def load_pushcrop_cleanup(args):
 	LOG('load_pushcrop_cleanup()')
 	import qshot.apps.sm_nuke.load_footage as load_footage
-	reload(load_footage)
+	reload(load_footage) # ok
 	load_footage.load_footage()
 
 @qshot.catch_errors
@@ -126,13 +126,12 @@ def load_template_shit():
 			qWrite_master = [n for n in nuke.allNodes() if n.name()=='qWrite_master']
 			if qWrite_master[0]['file'].value().lower().endswith('.dpx'):
 				import qshot.projects.hakkebakke.rerender_exr as rerender_exr
-				reload(rerender_exr)
 				rerender_exr.main()
 
 			print 'Qshot template: Footage already loaded'
 		else:
 			import qshot.sm.nuke.load_takes_comp as load
-			reload(load)
+			reload(load) # ok
 			load.main('solan3')
 
 def onScriptSave():

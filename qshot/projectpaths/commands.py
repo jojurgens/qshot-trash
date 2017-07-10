@@ -252,7 +252,6 @@ class __TaskCommands(object):
 			path = Path(path)
 			if path.filetype == 'image':
 				import apps.maya.tools.texPlate as texPlate
-				reload(texPlate)
 				texPlate.create(str(path))
 				texPlate.TexPlate()
 

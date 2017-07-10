@@ -145,5 +145,4 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def _show_spyder_form(self):
 		import projectfile_form
-		reload(projectfile_form)
 		self._formWidget = projectfile_form.create_form(self, self.first.treeItemx)

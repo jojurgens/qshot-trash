@@ -9,7 +9,6 @@ if __name__=='__main__':
 
 import qshot
 from qshot import Path
-import qshot.config_tasks as conftasks
 
 HEADERS = ['Name',
            'Title',

@@ -137,7 +137,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 
 				if version['step'] == 'animatic' \
 				   and version['projectname'] in ('hakkebakke', 'solan2'):
-					# PROJECT OVERRIDE
+					# PROJECT OVERRIDE dbconfig
 					if version['audio'] == 'x':
 						# Goddamn Hakkebakke animatic audio bug on q016.0_s002.0 q016.0_s003.0, q012.0_s002.0
 						audio, audio_offset = None, None
@@ -152,9 +152,11 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 				# This is sometimes the case with animatics, for example
 				# Todo: dbconfig
 				if (version['step'] == 'animatic' \
-				   and version['project']['code'] == 'elias')\
+				   and version['project']['code'] in ('elias','knerten4','kutoppen'))\
 				   or (version['step'] == 'shoot' \
-				   and version['project']['code'] == 'knerten4'):
+				   and version['project']['code'] == 'KNARKEN'):
+					# PROJECT OVERRIDE dbconfig
+					# perhaps this ought to be the default
 					no_fucking_handles = True
 					#if version['projectname'] != 'knerten4':
 					# oh lord
@@ -200,8 +202,6 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 
 				if not no_fucking_handles:
 					handles = 0
-					import qshot.scratch as scratch
-					reload(scratch)
 					if BETA:
 						listlength = (len(entities) if isinstance(entities, list) \
 						              else entities.length())

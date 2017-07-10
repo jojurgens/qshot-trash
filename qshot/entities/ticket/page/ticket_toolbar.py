@@ -27,7 +27,6 @@ class ToolBar(qshot.gui.toolbar3.ToolBar):
 
 	def report_bug(self):
 		import qshot.apps.bug_report.bug_report as bug_report
-		reload(bug_report)
 		window = self.config_global.mainwindow_instance
 		#if not self.report_window:
 		self.report_window = bug_report.MainWindow(window, window)

@@ -298,12 +298,9 @@ class SplitTabWidget(QtGui.QSplitter):
 		if isdeleted(self):
 			return
 
-		if self._repeat_focus_changes:
-			try:
-				self.emit(QtCore.SIGNAL('focusChanged(QWidget *,QWidget *)'),
-				          old, new)
-			except:
-				print 'qt/qt5 focusChanged #8347837'
+		# Dont think this has any effect, and it fails in PyQt5, so removed it:
+##		if self._repeat_focus_changes:
+##			self.emit(QtCore.SIGNAL('focusChanged(QWidget *,QWidget *)'), old, new)
 
 		if isinstance(new, _DragableTabBar):
 			ntw = new.parent()

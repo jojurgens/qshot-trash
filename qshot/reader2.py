@@ -47,7 +47,7 @@ import qshot.config as CONFIG
 import qshot.api as api
 import qshot.api.db as db
 import qshot.sql.model as m
-import qshot.config_tasks as cnft
+import qshot.config_tasks as config_tasks
 import qshot.reader_new as read3
 
 import qshot.loggers as loggers
@@ -259,7 +259,7 @@ def get_seqnames(project, title=True, status=True, task_status='',
 	if order_by == 'status':
 		ordered = []
 		for q in seqs:
-			status = cnft.STATUSES.get(q['status'])
+			status = config_tasks.STATUSES.get(q['status'])
 			ordered.append([status.weight, q])
 		seqs = [x[1] for x in sorted(ordered)]
 	elif order_by not in ('code','name','',None):

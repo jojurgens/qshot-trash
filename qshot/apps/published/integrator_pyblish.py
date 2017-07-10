@@ -10,7 +10,6 @@
 ##import pyblish.api
 ##import qshot.api
 ###import qshot.projectpaths.work.published_files_3 as qspub
-###reload(qspub)
 import qshot
 import qshot.api as api
 from qshot import Path

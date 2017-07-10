@@ -755,11 +755,12 @@ class Rv(object):
 		input_string = self.playlist.get_input(head=head, tail=tail, rvpush=True)
 		if input_string ==-1: # no_value break
 			print 'no_value break 989898'
+
 		if input_string in (-1, qshot.NO_VALUE):
 			return
+
 		if 'rv/bin' in sys.executable.replace('\\','/').lower():
 			# Play command executed inside Rv
-			reload(qshot.scratch)
 			qshot.scratch.rv_play(input_string)
 		elif self.args['rvpush']:
 			return self._rvpush(input_string)

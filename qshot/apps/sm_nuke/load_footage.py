@@ -32,7 +32,6 @@ os.environ['NUKE_FILENAME'] = r"C:\QVISTEN\solan2\footage\q004.0\shots\q004.0_s0
 os.getenv('NUKE_FILENAME')
 
 import qshot.apps.sm_nuke.load_footage as load
-reload(load)
 load.load_footage()
 """
 
@@ -302,6 +301,5 @@ def errorMessage(text):
 
 """
 import qshot.apps.sm_nuke.load_footage as load
-reload(load)
 load.load_footage()
 """

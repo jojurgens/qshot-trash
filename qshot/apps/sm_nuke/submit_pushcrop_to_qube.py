@@ -9,7 +9,6 @@ from qshot import Path
 
 """
 import callbacks
-reload(callbacks)
 callbacks.ON_SCRIPT_LOAD.update({
     'NUKE_EXECUTE_ON_STARTUP': 'solan2_pushcrop',
     'NUKE_INPUT': 'C:/qvisten/solan2/footage/q002.0/shots/q002.0_s003.0/plate/anim1_t1/v001/q002.0_s003.0_anim1_t1_X1.%04d.exr',

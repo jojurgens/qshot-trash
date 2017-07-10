@@ -154,7 +154,6 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 
 		if not self._cachedColors \
 		   or gridColors['colors_updated_by_gui'] not in (False, (False, False, False)):
-			#reload(config_gui)
 			self._cachedColors.update({
 				'rowSelected':        Color2(gridColors['rowSelected']),
 				#'rowHover':          Color2(gridColors['rowHover']),

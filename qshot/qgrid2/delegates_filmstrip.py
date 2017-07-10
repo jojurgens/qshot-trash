@@ -629,7 +629,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 	def _get_html__infoBox(self, img, item, doc):
 		import delegates_scratch as scratch
 		if QCONFIG.debug['reload_paint_thumbnail']:
-			reload(scratch)#
+			reload(scratch) # ok
 		return scratch.paint_info_fucker(self, img, item, doc)
 
 
@@ -1139,7 +1139,7 @@ if 1:
 ##				   and rowSourceData.get('entity_type') == 'Shot'\
 ##				   and QCONFIG.NEW_STYLE_STATUSES:
 ##					if qshot.scratch.RELOAD_CURRENTSTEP_PAINT:
-##						reload(qshot.scratch)
+##						reload(qshot.scratch) # ok
 ##					qshot.scratch.draw_progress_bar(painter,
 ##													item.get('status'),
 ##													66,

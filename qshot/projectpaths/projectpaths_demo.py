@@ -45,7 +45,6 @@ class ProjectPathsDemo(QtGui.QDialog, ui.Ui_Dialog):
 		self.setWindowSize()
 
 	def setTemplate(self):
-		reload(projectpaths_template)
 		self._template = projectpaths_template.Template()
 
 	@classmethod

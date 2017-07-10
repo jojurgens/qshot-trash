@@ -28,7 +28,6 @@ class ActivityTab(QtGui.QWidget):
 
 ##	def parentPageSelectionChanged(self, view, rows):
 ##		#import qshot.gui.pages.entity_page_SCRATCH as bab
-##		#reload(bab)
 ##		self.load(view, rows)
 
 	def isVisible(self):
@@ -61,7 +60,6 @@ class ActivityTab(QtGui.QWidget):
 		##self._do_load(ids)
 
 	def _do_load(self, thread, html):
-		#reload(api_activity)
 		self.textEdit.setHtml('')
 		self.textEdit.setHtml(html)
 		thread.deleteLater()

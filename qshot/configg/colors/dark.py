@@ -279,7 +279,7 @@ DARKSTYLE = True
 def default_stylesheet(darkstyle=DARKSTYLE, reload_css=False):
 	import dark_stylesheet as css
 	if reload_css:
-		reload(css)
+		reload(css) # ok
 	#import qshot
 	#qshot.wing()
 	# qrc is imported inside this function, instead of the module,

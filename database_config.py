@@ -25,7 +25,8 @@ else:
 	_TEST_DB = False
 
 	if _TEST_DB:
-		# Double check, in case we deployed this while drunk
+		# Make absolutely sure that we're actually supposed to run with test db,
+		# in case we deployed this while drunk
 		if not ((_username=='jo' and _hostname == 'stasjon70') \
 		        or ('qshot-test_db' in __file__))\
 		   or '/qshot/' in __file__.replace('\\','/')\
@@ -34,7 +35,6 @@ else:
 	# ==========================================================================
 
 	mysql_test_database = False
-
 	# Jo's home machine
 	if os.getenv('USERDOMAIN', '').lower() == 'knut': # joju at home
 		# apache: 81/a
@@ -104,6 +104,7 @@ else:
 ##                 '@%(mysql_hostname)s:%(mysql_port)s/%(db_name)s') % globals()
 ##	print 'USING TEST DATABASE', mysql_url
 
+
 def get_config():
 	return {
 	    'DATABASE':      DATABASE,
@@ -118,8 +119,8 @@ def get_config():
 	    'mysql_user':    mysql_user,
 	    'mysql_test_database':mysql_test_database}
 
-# avoid annoying decrepation warning from MySqlDb in Python 2.6
-import warnings as _war
-_war.filterwarnings('ignore', '.*the sets module is deprecated.*',
-                    DeprecationWarning, 'MySQLdb')
+# avoid annoying deprecation warning from MySqlDb in Python 2.6
+##import warnings as _war
+##_war.filterwarnings('ignore', '.*the sets module is deprecated.*',
+##                    DeprecationWarning, 'MySQLdb')
 

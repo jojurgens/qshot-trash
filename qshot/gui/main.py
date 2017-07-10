@@ -721,7 +721,7 @@ class QshotWindow(qtwindow.MainWindow):
 	def __commands(self): pass
 
 
-	def cmd_play(self, slected_only=False):
+	def cmd_play(self, slected_only=False, **kwargs):
 		self._log.debug('')
 		page = self.currentPage()
 		if CONFIG.use_view_under_mouse:
@@ -729,7 +729,7 @@ class QshotWindow(qtwindow.MainWindow):
 			viewUnderMouse.signal_command.emit('play', {'slectedOnly':slected_only})
 		else:
 			if hasattr(page, 'cmd_play'):
-				page.cmd_play(slected_only)
+				page.cmd_play(slected_only, **kwargs)
 			else:
 				print('%s pages do not support playback' % page.page_type)
 
@@ -738,7 +738,6 @@ class QshotWindow(qtwindow.MainWindow):
 		self._log.debug(what)
 		if what == 'show_qtake':
 			import qshot.entities.take.page.take_actions as take_actions
-			reload(take_actions)
 			gui = take_actions.show_qtake_ONE_AND_ONLY(self, **args)
 			import weakref
 			self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT['QTake'].append(weakref.proxy(gui))
@@ -752,7 +751,7 @@ class QshotWindow(qtwindow.MainWindow):
 			if self.currentPage().page_type == 'Shot':
 				page = self.currentPage()
 			else:
-				page = self.setPage('Shot', self.project,
+				page = self.setPage('Shotw', self.project,
 				                    setProject = True,
 				                    clear = True,
 				                    after_switch_args = {'cancel_initial_load': True})

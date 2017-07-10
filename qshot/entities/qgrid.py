@@ -90,65 +90,6 @@ class IconTextDelegate(qgrid_delegates.BaseDelegate):
 		painter.restore()
 		self.drawGrid(painter, option, index)
 
-
-class EntityCodeDelegate(qgrid_delegates.BaseDelegate):
-	def paint(self, painter, option, index):
-##		import qshot.entities.qgrid
-##		qshot.entities.qgrid.paint(self, painter, option, index)
-##
-##def paint(self, painter, option, index):
-##	if 1:
-		painter.save()
-
-		data = index.internalPointer().itemData[index.column()]
-		value = data['value']
-
-		if data['isGroupingRow']:
-			return self.paintGroupRow(painter, option, index, data)
-
-		self.paintBackground(painter, option, index)
-
-		font = QtGui.QFont()
-		font.setBold(True)
-		painter.setFont(font)
-
-		fontColor = QtGui.QColor(*COLORS['text'][1])
-		#fontColor = QtGui.QColor(235,235,235)
-		painter.setPen(fontColor.toRgb())
-
-		r = option.rect
-
-		painter.drawText(r.x()+3,
-				         r.y() + 2,
-				         r.width() - 6,
-				         r.height() - 2,
-				         Qt.AlignLeft | Qt.AlignTop,
-				         data['value_display'])
-
-		painter.restore()
-		self.drawGrid(painter, option, index)
-
-
-
-##	note_count = {'open_sticky':0, 'open':0, 'open_todo':0,
-##	               'open_comment':0, 'closed':0}
-##	tasks = data._rowSourceData.get('tasks')
-##	if isinstance(tasks, list):
-##		for t in tasks:
-##			if t['note_count']:
-##				for k in ['open_sticky', 'open', 'open_todo', 'open_comment', 'closed']:
-##					note_count[k] += t['note_count'][k]
-##	if note_count['open']:
-##		if note_count['open_todo']:
-##			note_icon = qicons.qshot.note_yellow_10.getQPixmap()
-##		else:
-##			note_icon = qicons.qshot.note_10.getQPixmap()
-##		painter.drawPixmap((r.x()+5),
-##		                   option.rect.y()+23, note_icon)
-##
-##		note_count
-
-
 # ==============================================================================
 
 def __status(): pass
@@ -177,22 +118,19 @@ class StatusColumn(qgrid_columns.Column):
 
 
 class StatusCell(qgrid_data.Cell):
-	_icons = qshot.config_tasks.STATUSES._icons
+	_icons = config_tasks.STATUSES._icons
 	_lazy = False
 	#pixmaps = {}
 
 	def __init__(self, *args, **kwargs):
 		self.pixmap = ''
 		super(StatusCell, self).__init__(*args, **kwargs)
-		#import qshot.config_tasks
-		#st = qshot.config_tasks.STATUSES
 
 
 	def set_data(self):
 		tm = time.time()
 
 		import qshot.scratch
-		#reload(qshot.scratch)
 		qshot.scratch.StatusCell_set_data(self)
 
 		self._time = time.time()-tm
@@ -209,7 +147,7 @@ class StatusCell(qgrid_data.Cell):
 class StatusDelegate(qgrid_delegates.BaseDelegate):
 	def paint(self, painter, option, index, data=None):
 		if qshot.scratch.RELOAD_STATUS_PAINT:
-			reload(qshot.scratch)
+			reload(qshot.scratch) # ok
 		qshot.scratch.StatusDelegate__paint(self, painter, option, index, data)
 
 
@@ -234,10 +172,10 @@ class StatusContextMenu(qshot.gui.menus.ViewContextMenu):
 	def add_items(self):
 		self.__debug('')
 		if self.first.kolumnConfig.code == 'sm_crop':
-			statuses = qshot.config_tasks.get_statuses('sm_crop',
+			statuses = config_tasks.get_statuses('sm_crop',
 						                               self.data['projectname'])
 		else:
-			statuses = qshot.config_tasks.get_statuses(self.data['entity_type'],
+			statuses = config_tasks.get_statuses(self.data['entity_type'],
 						                               self.data['projectname'])
 
 		for status in statuses:

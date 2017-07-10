@@ -701,7 +701,6 @@ class BuildBoxQuery(object):
 
 	def FIND(self, taskSidebarGuiValues):
 		#self._info('[%s] BuildBoxQuery.FIND' % self.what)
-		reload(sb_load)
 		return sb_load.BuildBoxQuery__FIND(self, taskSidebarGuiValues)
 
 

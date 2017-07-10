@@ -38,7 +38,7 @@ def load_shot(*x):
 						                  QtGui.QMessageBox.Ok)
 
 		import qshot.sm.nuke.load_takes_comp as load
-		reload(load)
+		reload(load) # ok
 		import qshot.api as api
 		#shot = api.find_one('Shot', projectname='hakkebakke', code=shot)
 		load.main('hakkebakke', shotname, force=True)

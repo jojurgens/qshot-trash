@@ -1,9 +1,34 @@
 import os
-from qshot import QT_VERSION
-from _QtWrapper.QtCore import *
+import qshot
+#os.environ.pop('QT_QPA_PLATFORM_PLUGIN_PATH','')
+
+if qshot.QT_VERSION == 'PyQt4':
+	from PyQt4.QtCore import *
+
+if qshot.QT_VERSION == 'PyQt5':
+	from PyQt5.QtCore import *
+	#from PyQt5 import QtCore
+	# Assuming the PyQt5 build in use is the Anaconda version:
+	os.environ['QT_QPA_PLATFORM_PLUGIN_PATH'] = r'C:\qvisten_pipeline\miniconda_27-64_qt5\Library\plugins\platforms'
+	#os.environ.pop('QT_QPA_PLATFORM_PLUGIN_PATH','')
+
+if qshot.QT_VERSION == 'PySide':
+	from PySide.QtCore import *
+	pyqtSignal = Signal
+	pyqtSlot = Slot
+	pyqtProperty = Property
+
+	QDate.toPyDate = QDate.toPython
+
+if qshot.QT_VERSION.startswith('PyQt'):
+	Signal = pyqtSignal
+	Slot = pyqtSlot
+	Property = pyqtProperty
+
+#from _QtWrapper.QtCore import *
 
 ##
-#if QT_VERSION.startswith('PySide'):
+#if qshot.QT_VERSION.startswith('PySide'):
 #	#PYSIDE     = True
 #	pyqtSignal = Signal
 #	#pyqtSlQtot   = Slot
@@ -14,7 +39,7 @@ from _QtWrapper.QtCore import *
 
 ##	import PySide.QtCore as PyQt_or_PySide
 ##else:
-##	if QT_VERSION=='PyQt5':
+##	if qshot.QT_VERSION=='PyQt5':
 ##		from PyQt5.QtCore import *
 ##
 ##		class QObject(QObject):

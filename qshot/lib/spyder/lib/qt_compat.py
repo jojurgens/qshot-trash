@@ -20,7 +20,7 @@ This module should be fully compatible with:
 import os
 import sys
 
-from qshot.qt.QtGui import QFileDialog, PYSIDE
+from qshot.qt.QtGui import QFileDialog
 
 #===============================================================================
 # QVariant conversion utilities

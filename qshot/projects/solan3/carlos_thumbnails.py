@@ -91,7 +91,6 @@ class PixMapWithText(QtGui.QWidget):
 		self.setFixedHeight(carlos_paint.TOTAL_HEIGHT)
 
 	def paintEvent(self, paintEvent):
-		reload(carlos_paint)
 		carlos_paint.paintImage(self, paintEvent,
 		                        self.shots[self.currentShot], self.saveImages)
 

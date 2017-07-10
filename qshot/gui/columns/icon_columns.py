@@ -1,6 +1,7 @@
 # Collecting all columns that use icons. Not much in use yet
 import time
 import qshot
+import qshot.config_tasks as config_tasks
 import qshot.icons2 as qicons
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qgrid2.columns as qgrid_columns
@@ -84,7 +85,7 @@ class StatusColumn(IconColumn):
 		if not status_code:
 			return self._empty
 
-		statuses = qshot.config_tasks.get_statuses(rowDataX['entity_type'],
+		statuses = config_tasks.get_statuses(rowDataX['entity_type'],
 				                                   rowDataX['projectname'])
 		status = [st for st in statuses if st.code==status_code]
 		if not status:
@@ -138,7 +139,7 @@ class TaskLinkColumn(IconColumn):
 			entry = self._empty
 		else:
 			if rowDataX['link_type'] not in self._iconCache:
-				steps = qshot.config_tasks.get_steps_all()
+				steps = config_tasks.get_steps_all()
 				step = steps.get(rowDataX['step'])
 				if step:
 					self._iconCache[rowDataX['link_type']] = step.icon.getQPixmap()
