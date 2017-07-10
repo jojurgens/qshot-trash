@@ -75,11 +75,7 @@ class ClearableLineEdit(QtGui.QLineEdit):
 		from qshot.qt.delayedSignalProxy import SignalProxy
 
 		self._signalProxy_textEdited = \
-	        SignalProxy(self.textEdited, delay=delay,
-		                slot=self.onTextEditedDelayed)
-
-		self._signalProxy_textEdited = \
-	        SignalProxy(self.textEdited, delay=delay,
+	        SignalProxy(self, self.textEdited, delay=delay,
 		                slot=self.onTextEditedDelayed)
 
 	def setMinimumLength(self, value):

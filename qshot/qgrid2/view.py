@@ -858,9 +858,9 @@ class _ViewBase(_DragDropMixin):
 			    'isDragging': False
 			}
 		if KEYPRESS:
-			self._delayedSignalProxy = \
-				qshot.qt.delayedSignalProxy.SignalProxy(
-				        self._delayedSignalReceiver, 0.2, self._emitDelayedSignal)
+			from qshot.qt.delayedSignalProxy import SignalProxy
+			self._delayedSignalProxy =SignalProxy(self,
+			                                      self._delayedSignalReceiver, 0.2, self._emitDelayedSignal)
 
 		self.setContextMenuPolicy(Qt.CustomContextMenu)
 		self.customContextMenuRequested.connect(self.contextMenu)

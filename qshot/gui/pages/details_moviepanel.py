@@ -4,7 +4,7 @@ import qshot
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt import QtWebKit
 import qshot.qt.qthelpers as qth
-import qshot.qt.delayedSignalProxy
+from qshot.qt.delayedSignalProxy import SignalProxy
 from qshot.config import FEATURE, COMMERCIAL
 from qshot import Path
 import qshot.lib.helpers as h
@@ -19,10 +19,9 @@ class _AutoResizeScrollArera(QtGui.QScrollArea):
 	def __init__(self, parent):
 		super(_AutoResizeScrollArera, self).__init__(parent)
 
-		self._signalProxy_resized = \
-	        qshot.qt.delayedSignalProxy.SignalProxy(self.resized,
-		                                            delay = 0.01,
-		                                            slot = self._delayedResizeEvent)
+		self._signalProxy_resized = SignalProxy(self, self.resized,
+		                                        delay = 0.01,
+		                                        slot = self._delayedResizeEvent)
 
 	def _setup(self, daddy, splitter):
 		self.webView = daddy.gui.webView

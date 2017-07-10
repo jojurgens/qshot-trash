@@ -493,12 +493,11 @@ class EntityPage_Gui(object):
 
 			_loggers.timing('Build', 'details_tab', tm)
 
-			import qshot.qt.delayedSignalProxy as proxy
+			from qshot.qt.delayedSignalProxy import SignalProxy
 			# 3i93jd QuickScrub
-			self._delayedSubPanelLoad = \
-			    proxy.SignalProxy(tab_details.signal_detailsPageLoaded,
-			                      delay = 0.3,
-			                      slot = lambda *x: self.DADDY.loadManager.delayedLoadPanels(*x))
+			self._delayedSubPanelLoad = SignalProxy(tab_details,
+			                                        tab_details.signal_detailsPageLoaded,
+			                                        0.3, lambda *x: self.DADDY.loadManager.delayedLoadPanels(*x))
 
 			selected = self.page.get_selected_entities(quiet=True)
 			if selected:

@@ -704,14 +704,13 @@ class Form(QtCore.QObject, details._FormBase):
 			widget.currentIndexChanged.connect(lambda *x: self.signal_save.emit())
 			def oh_but_for_fucks_sake(*x):
 				self.signal_save.emit()
-			import qshot.qt.delayedSignalProxy
-			delayedSignal = qshot.qt.delayedSignalProxy.SignalProxy(
-				widget.lineEdit().textEdited,
-				delay=0.9,
-				slot=oh_but_for_fucks_sake)
+			from qshot.qt.delayedSignalProxy import SignalProxy
+			delayedSignal = SignalProxy(self,
+			                            widget.lineEdit().textEdited,
+			                            delay=0.9,
+			                            slot=oh_but_for_fucks_sake)
 			self._signalProxies.append(delayedSignal)
 
-			#import qshot.qt.delayedSignalProxy
 			#widget.lineEdit().textChanged.connect(lambda *x: self.signal_save.emit())
 
 ##		self.gui.f_status.signal_combo_changed.connect(lambda *x: self.signal_save.emit())

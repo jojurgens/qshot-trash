@@ -9,7 +9,7 @@ from qshot.lib.qpath import Path
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.sql.model as m
-import qshot.qt.delayedSignalProxy
+from qshot.qt.delayedSignalProxy import SignalProxy
 
 import qshot.gui.datatypes.thumbnail as thumbnail2
 import project_details_scratch as scratch
@@ -48,10 +48,9 @@ class ProjectDetails(QtGui.QWidget):
 		isinstance(self.APP, qshot.application.QshotApp)
 		self._standalone = standalone
 
-		self._signalProxy_resized = \
-	        qshot.qt.delayedSignalProxy.SignalProxy(self._resized,
-		                                         delay=0.2,
-		                                         slot=self._delayed_resizeEvent)
+		self._signalProxy_resized = SignalProxy(self, self._resized,
+		                                        delay=0.2,
+		                                        slot=self._delayed_resizeEvent)
 
 		self.CONFIG = DETAILS_CONFIG_DEFAULTS.copy()
 		for k,v in self._details_config_overides.items():
@@ -125,7 +124,7 @@ class ProjectDetails(QtGui.QWidget):
 			scratch.on_path_root_changed(self)
 
 		self._signalProxy_rootChanged = \
-	        qshot.qt.delayedSignalProxy.SignalProxy(fields['path_root'].textChanged,
+	        qshot.qt.delayedSignalProxy.Signal Proxy(fields['path_root'].textChanged,
 		                                            0.2, on_path_root_changed)
 		def on_path_root_changed(self):
 			path_root    = self.gui.f_path_root.text()
