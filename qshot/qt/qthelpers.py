@@ -203,8 +203,8 @@ def getValue(widget, combo2=False):#, setGetHack=False):
 	elif isinstance(widget, QtGui.QLabel):
 		return unicode(widget.text())
 
-	elif isinstance(widget, QtGui.QDateTimeEdit):
-		return widget.date()
+	elif isinstance(widget, (QtGui.QDateEdit, QtGui.QDateTimeEdit)):
+		return widget.date() # datetime
 
 	elif isinstance(widget, QtGui.QCalendarWidget):
 		return widget.selectedDate().toPyDate()

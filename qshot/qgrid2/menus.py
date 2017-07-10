@@ -215,11 +215,10 @@ class ViewMenu(BaseMenu):
 
 			self.addSeparator()
 
-
 		# GRID SETTINGS
 		settings = (self.APP_HACK.global_config.savedQsettings.get('qgrid',{})\
 		            if self.APP_HACK else {})
-		actionGroup_click = QtGui.QActionGroup(self, enabled=True)
+		actionGroup_click = QtGui.QActionGroup(self)
 		actionGroup_click.setExclusive(True)
 
 		emit = self.sig_setGlobalGridOption.emit

@@ -79,7 +79,6 @@ class GridLoader(object):
 		if filters == self._current_filters and not force:
 			# todo: make sure we're passing `force` when doing reload from gui
 			self._loadlog('filters havent changed- abort load')
-			print ('filters havent changed- abort load')
 			return # breakpoint 2015-05-31
 		else:
 			self._current_filters = filters

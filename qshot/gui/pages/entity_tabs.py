@@ -131,9 +131,10 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		self.APP = MEGA
 
 		self._stopMotion = self.config_page['project'].get('technique') == 'Stop Motion'
-
-		super(EntityTabWidget, self).__init__(parent,
-				                              objectName=self._WIDGETNAMEX)
+		if CONFIG.SPLITTABWIDGET:
+			super(EntityTabWidget, self).__init__(parent, objectName=self._WIDGETNAMEX)
+		else:
+			super(EntityTabWidget, self).__init__(parent)
 
 		if not CONFIG.SPLITTABWIDGET:
 			self.tabBar().setObjectName('EntityTabs-tabBar')

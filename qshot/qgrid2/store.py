@@ -193,8 +193,8 @@ class RowStore(object):
 		colConfig = self.columns.get(args['numcol'])
 		sortDict, PENIS = _sortRows(self, args, colConfig)
 
-		if len(sortDict)>1000:
-			print 'SORT %i ROWS in %s sec' % (len(sortDict), round(time.time()-TM, 3))
+		##if len(sortDict)>1000:
+		##	print 'SORT %i ROWS in %s sec' % (len(sortDict), round(time.time()-TM, 3))
 
 		tm = time.time()
 
@@ -258,8 +258,8 @@ class RowStore(object):
 			self.items = sortedList # refactor
 		else:
 			args['parent'].childItems = sortedList
-		if len(sortDict)>1000:
-			print 'SORT DONE', round(time.time()-tm, 3)
+		##if len(sortDict)>1000:
+		##	print 'SORT DONE', round(time.time()-tm, 3)
 
 class MainRowStore(RowStore):
 	pass

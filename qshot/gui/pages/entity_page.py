@@ -1217,7 +1217,7 @@ class EntityPage(object):
 			initial_load_ok = False
 
 		if initial_load_ok:
-			print 'do initial load'
+			self._loadlog('Do initial load')
 			self.widget.setCursor(Qt.BusyCursor)
 			QtCore.QTimer.singleShot(5000, lambda: self.widget.setCursor(Qt.ArrowCursor))
 

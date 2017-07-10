@@ -1,5 +1,6 @@
 import os, pprint, time
 import qshot
+import qshot.config as CONFIG
 import qshot.api as api
 import qshot.sql.model as m
 from qshot.entities.task.page import BOXNAMES, HIDE_STEPS, NOT_WORK_STATUSES
@@ -160,7 +161,10 @@ def getGuiValues(SELF, caller):
 
 	if caller not in ('hasFilters', '_fillBoxesAfterBuild', 'taskSideBar.filtersChanged',
                       'BuildBoxQuery_get_filters', 'load/EntityPage.getPageFilters',
-	                  'TaskSideBar.filtersChanged', 'reloadBox', 'getSidebarFilters'):
+	                  'TaskSideBar.filtersChanged', 'reloadBox', 'getSidebarFilters')\
+	   and CONFIG.debug['print_unknown_callers']:
+		# FILTERS_CHANGED taskSideBar.filtersChanged/getSidebarFilters  hasDefaultFilters/getSidebarFilters
+		# EntityPage._on_sidebar_filters_changed/getSidebarFilters
 		print ("SideBar__get_gui_values - unknown caller: '%s'" % caller)
 
 	projects   = [x.sourcedata['code']

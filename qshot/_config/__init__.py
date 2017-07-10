@@ -172,6 +172,8 @@ debug = {
     'load_time_total':     False,
     'show_layout_labels':  False,
     'show_menu_labels':    LOCATE,
+
+    'print_unknown_callers': False,
     #'joinload_entities_with_notes': False, depr
 
     'rightTabs_border': False

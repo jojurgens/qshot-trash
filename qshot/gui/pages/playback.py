@@ -313,7 +313,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 			qth.makeAction(self, 'm-2232')
 
 	def _actions_handles(self, parent):
-		actionGroup_range = QtGui.QActionGroup(self, enabled=True)
+		actionGroup_range = QtGui.QActionGroup(self)
 		actionGroup_range.setExclusive(True)
 		projectname = parent.project['code']
 
@@ -350,7 +350,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 
 	def _actions_rvpush(self):
 		PLAYBACK = self.config_global['playback']
-		actionGroup_rvpush = QtGui.QActionGroup(self, enabled=True)
+		actionGroup_rvpush = QtGui.QActionGroup(self)
 		actionGroup_rvpush.setExclusive(True)
 
 		# rvpush_new
@@ -376,7 +376,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		PLAYBACK = self.config_global['playback']
 
 		if 1:#parent.config_page['page_type'] in ('Shot','Sequence'):
-			actionGroup_proxy_quicktime_rv = QtGui.QActionGroup(self, enabled=True)
+			actionGroup_proxy_quicktime_rv = QtGui.QActionGroup(self)
 			actionGroup_proxy_quicktime_rv.setExclusive(True)
 
 			if PLAYBACK.get('play_with') is None:
@@ -403,7 +403,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 
 	def _actions_matte(self):
 		PLAYBACK = self.config_global['playback']
-		actionGroup_matte = QtGui.QActionGroup(self, enabled=True)
+		actionGroup_matte = QtGui.QActionGroup(self)
 		actionGroup_matte.setExclusive(True)
 
 		matteMenu = QtGui.QMenu(self)
@@ -431,7 +431,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 
 ##	def _actions_overlay(self):
 ##		PLAYBACK = self.config_global['playback']
-##		actionGroup_fontSize = QtGui.QActionGroup(self, enabled=True)
+##		actionGroup_fontSize = QtGui.QActionGroup(self)
 ##		actionGroup_fontSize.setExclusive(True)
 ##
 ##		matteMenu = QtGui.QMenu(self)
@@ -449,7 +449,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 
 	def _actions_dragonTakes(self):
 		PLAYBACK = self.config_global['playback']
-		actionGroup_1k_5k_raw = QtGui.QActionGroup(self, enabled=True)
+		actionGroup_1k_5k_raw = QtGui.QActionGroup(self)
 		actionGroup_1k_5k_raw.setExclusive(True)
 
 		dragonMenu = QtGui.QMenu(self)
@@ -473,7 +473,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 
 	def _actions_playbackFormat(self):
 		PLAYBACK = self.config_global['playback']
-		actionGroup_proxy_fullres = QtGui.QActionGroup(self, enabled=True)
+		actionGroup_proxy_fullres = QtGui.QActionGroup(self)
 		actionGroup_proxy_fullres.setExclusive(True)
 
 		formatMenu =  QtGui.QMenu(self)

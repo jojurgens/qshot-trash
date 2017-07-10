@@ -1794,7 +1794,6 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		"""http://doc.qt.io/qt-4.8/qabstractitemview.html#clearSelection"""
 		# this must be set on both classes. Putting it on _ViewBase didnt work. Investigate.
 		super(TreeView, self).clearSelection()
-		print 'CLEAR SELECTION BLOCKED'
 		if not blockSignals:
 			self._emit_ON_selectionChanged()
 
@@ -2258,7 +2257,6 @@ class ListView(QtGui.QListView, _ViewBase):
 
 	def clearSelection(self, blockSignals=False):
 		super(ListView, self).clearSelection()
-		print 'CLEAR SELECTION BLOCKED'
 		if not blockSignals:
 			self._emit_ON_selectionChanged()
 
