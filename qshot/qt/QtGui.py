@@ -6,7 +6,10 @@ if qshot.QT_VERSION == 'PyQt4':
 
 elif qshot.QT_VERSION == 'PyQt5':
 	from PyQt5.QtGui import *
-	from PyQt5.QtWidgets import *
+	if qshot._PYSIDE_CRASH:
+		from _qt5_monkeypatch import *
+	else:
+		from PyQt5.QtWidgets import *
 	from PyQt5 import QtCore
 
 elif qshot.QT_VERSION == 'PySide':

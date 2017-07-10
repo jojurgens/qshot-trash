@@ -1,6 +1,5 @@
 import sys
 import gc
-from qshot.qt import QtGui
 
 # from C:\tank\polly\tank\install\apps\app_store\tk-multi-workfiles2\v0.7.21\python\tk_multi_workfiles\work_files.py
 
@@ -141,13 +140,18 @@ def _on_qobject_destroyed(name, uid):
     """
 ##    sg_app = sgtk.platform.current_bundle()
 ##    sg_app.log_debug("%s destroyed" % name)
-#     print("DESTROYED %s" % name)
+    if hasattr(name, 'objectName'):
+        objectName = name.objectName() or str(name)
+    else:
+        objectName = name
+    print("DESTROYED %s" % objectName)
     if qshot._PYSIDE_CRASH:
         KEEP_ALIVE.append(name)
         return
     global _g_monitored_qobjects
     if uid in _g_monitored_qobjects:
         del _g_monitored_qobjects[uid]
+
     _g_destroyed_qobjects.append((uid,str(name)))
 
 def report_non_destroyed_qobjects(clear_list = True):
@@ -159,6 +163,7 @@ def report_non_destroyed_qobjects(clear_list = True):
     :param clear_list:  If true then the list of monitored QObjects will be cleared after
                         this function has reported them.
     """
+    from qshot.qt import QtGui
     qapp = QtGui.QApplication.instance()
     global _g_monitored_qobjects
     print("%d monitored QObjects have been destroyed" % len(_g_destroyed_qobjects))
