@@ -98,8 +98,11 @@ if 1:
 	print("PyQt version:", cfg.pyqt_version_str)
 	"""
 
-	if qshot.QT_VERSION=='PySide':
-		import PySide as PyQt_or_PySide
+	if qshot.QT_VERSION.startswith('PySide'):
+		if qshot.QT_VERSION=='PySide':
+			import PySide as PyQt_or_PySide
+		else:
+			import PySide2 as PyQt_or_PySide
 		__versiondata__ = {'binding_version': PyQt_or_PySide.__version__,
 		                   'qt_version': PyQt_or_PySide.QtCore.__version__}
 	else:

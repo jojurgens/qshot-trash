@@ -14,16 +14,21 @@ if qshot.QT_VERSION == 'PyQt5':
 
 if qshot.QT_VERSION == 'PySide':
 	from PySide.QtCore import *
-	pyqtSignal = Signal
-	pyqtSlot = Slot
-	pyqtProperty = Property
 
-	QDate.toPyDate = QDate.toPython
+if qshot.QT_VERSION == 'PySide2':
+	from PySide2.QtCore import *
 
 if qshot.QT_VERSION.startswith('PyQt'):
 	Signal = pyqtSignal
 	Slot = pyqtSlot
 	Property = pyqtProperty
+
+if qshot.QT_VERSION.startswith('PySide'):
+	pyqtSignal = Signal
+	pyqtSlot = Slot
+	pyqtProperty = Property
+
+	QDate.toPyDate = QDate.toPython
 
 #from _QtWrapper.QtCore import *
 

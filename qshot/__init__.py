@@ -93,7 +93,9 @@ import qconfig
 from _qshot_core import (QT_VERSION, connect_to_app, SCHEME,
                          _PYQT, _PYQT4, _PYQT5,
                          _PYSIDE, _PYSIDE1, _PYSIDE2, _QT5)
-_PYSIDE_CRASH = QT_VERSION == 'PySide'
+_PYSIDE_CRASH = QT_VERSION != 'PyQt4'
+_PYSIDE_CRASH = False
+
 ##if _PYSIDE_CRASH:
 ##	# https://riverbankcomputing.com/pipermail/pyqt/2011-August/030378.html
 ##	import gc

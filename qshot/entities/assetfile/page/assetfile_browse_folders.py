@@ -258,8 +258,8 @@ class AssetTocWidget(xtree.XTreeWidget):
 		entities = []
 		for it in items: # it = items[0]
 			key = it.data(1, QtCore.Qt.EditRole)
-			if qshot._PYSIDE1:
-				# Strange bug - tuple is transformed to list
+			if qshot._PYSIDE:
+				# PySide/PyQt incmpatibility - tuple is cast to list
 				key = tuple(key)
 			if key:
 				entities.append(self.lazyAssModelHack[key])
@@ -292,8 +292,8 @@ class QCustomDelegate (QtGui.QItemDelegate):
 ##			#data = m.data(index, QtCore.Qt.EditRole)
 ##		elif column == 1:
 		key = index.model().data(index, QtCore.Qt.EditRole)
-		if qshot._PYSIDE1:
-			# Strange bug - tuple is transformed to list
+		if qshot._PYSIDE:
+			# PySide/PyQt incmpatibility - tuple is cast to list
 			key = tuple(key)
 
 			data = self.parent().lazyAssModelHack[key]

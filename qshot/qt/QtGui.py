@@ -9,21 +9,23 @@ elif qshot.QT_VERSION == 'PyQt5':
 	from PyQt5.QtWidgets import *
 	from PyQt5 import QtCore
 
-	QAbstractProxyModel = QtCore.QAbstractProxyModel
-	QSortFilterProxyModel = QtCore.QSortFilterProxyModel
-	QStringListModel = QtCore.QStringListModel
-	QItemSelection = QtCore.QItemSelection
-	QItemSelectionModel = QtCore.QItemSelectionModel
-	QItemSelectionRange = QtCore.QItemSelectionRange
-	del(QtCore)
-
 elif qshot.QT_VERSION == 'PySide':
 	from PySide.QtGui import *
 
 elif qshot.QT_VERSION == 'PySide2':
 	from PySide2.QtGui import *
 	from PySide2.QtWidgets import *
+	from PySide2 import QtCore
 
+if qshot.QT_VERSION in ('PyQt5', 'PySide2'):
+	QAbstractProxyModel = QtCore.QAbstractProxyModel
+	QSortFilterProxyModel = QtCore.QSortFilterProxyModel
+	QItemSelection = QtCore.QItemSelection
+	QItemSelectionModel = QtCore.QItemSelectionModel
+	QItemSelectionRange = QtCore.QItemSelectionRange
+	if qshot.QT_VERSION=='PyQt5':
+		QStringListModel = QtCore.QStringListModel
+	del(QtCore)
 
 ##import qshot as _qshot
 ##from _QtWrapper.QtGui import *
