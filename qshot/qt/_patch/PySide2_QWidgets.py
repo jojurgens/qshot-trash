@@ -6,8 +6,24 @@ if qshot.QT_VERSION=='PyQt5':
 else:
 	from PySide2.QtWidgets import *
 	import PySide2.QtWidgets as _QtWidgets
-
 from qshot.qt.tank.debug import monitor_qobject_lifetime
+
+
+
+class QWidget(_QtWidgets.QWidget):
+	def __init__(self, parent=None):
+		super(_QtWidgets.QWidget, self).__init__(parent)
+		monitor_qobject_lifetime(self)
+
+		if parent is None:
+			tb = traceback.extract_stack()[-2]
+			if not tb[0].endswith('_ui.py'):
+				print 'Orphan QWidget - called by {2} - {0}, line {1}'.format(*tb)
+				self
+		if 'QshotWindow' in str(parent):
+			tb = traceback.extract_stack()[-2]
+			if not tb[0].endswith('_ui.py'):
+				parent
 
 class QAbstractButton(_QtWidgets.QAbstractButton):
 	def __init__(self, *args):
@@ -117,9 +133,6 @@ class QDateEdit(_QtWidgets.QDateEdit):
 	def __init__(self, *args):
 		super(_QtWidgets.QDateEdit, self).__init__(*args)
 		monitor_qobject_lifetime(self)
-	@classmethod
-	def __instancecheck__(cls, instance):
-		return isinstance(instance, _QtWidgets.QDateEdit)
 
 class QDateTimeEdit(_QtWidgets.QDateTimeEdit):
 	def __init__(self, *args):
@@ -218,11 +231,10 @@ class QGestureRecognizer(_QtWidgets.QGestureRecognizer):
 	def __init__(self, *args):
 		super(_QtWidgets.QGestureRecognizer, self).__init__(*args)
 
-if qshot._PYQT5:
-	class QGraphicsAnchor(_QtWidgets.QGraphicsAnchor):
-		def __init__(self, *args):
-			super(_QtWidgets.QGraphicsAnchor, self).__init__(*args)
-			monitor_qobject_lifetime(self)
+class QGraphicsAnchor(_QtWidgets.QGraphicsAnchor):
+	def __init__(self, *args):
+		super(_QtWidgets.QGraphicsAnchor, self).__init__(*args)
+		monitor_qobject_lifetime(self)
 
 class QGraphicsAnchorLayout(_QtWidgets.QGraphicsAnchorLayout):
 	def __init__(self, *args):
@@ -259,6 +271,11 @@ class QGraphicsGridLayout(_QtWidgets.QGraphicsGridLayout):
 class QGraphicsItem(_QtWidgets.QGraphicsItem):
 	def __init__(self, *args):
 		super(_QtWidgets.QGraphicsItem, self).__init__(*args)
+
+class QGraphicsItemAnimation(_QtWidgets.QGraphicsItemAnimation):
+	def __init__(self, *args):
+		super(_QtWidgets.QGraphicsItemAnimation, self).__init__(*args)
+		monitor_qobject_lifetime(self)
 
 class QGraphicsItemGroup(_QtWidgets.QGraphicsItemGroup):
 	def __init__(self, *args):
@@ -497,11 +514,6 @@ class QMouseEventTransition(_QtWidgets.QMouseEventTransition):
 		super(_QtWidgets.QMouseEventTransition, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QOpenGLWidget(_QtWidgets.QOpenGLWidget):
-	def __init__(self, *args):
-		super(_QtWidgets.QOpenGLWidget, self).__init__(*args)
-		monitor_qobject_lifetime(self)
-
 class QPanGesture(_QtWidgets.QPanGesture):
 	def __init__(self, *args):
 		super(_QtWidgets.QPanGesture, self).__init__(*args)
@@ -532,11 +544,6 @@ class QProgressDialog(_QtWidgets.QProgressDialog):
 		super(_QtWidgets.QProgressDialog, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QProxyStyle(_QtWidgets.QProxyStyle):
-	def __init__(self, *args):
-		super(_QtWidgets.QProxyStyle, self).__init__(*args)
-		monitor_qobject_lifetime(self)
-
 class QPushButton(_QtWidgets.QPushButton):
 	def __init__(self, *args):
 		super(_QtWidgets.QPushButton, self).__init__(*args)
@@ -561,15 +568,6 @@ class QScrollBar(_QtWidgets.QScrollBar):
 	def __init__(self, *args):
 		super(_QtWidgets.QScrollBar, self).__init__(*args)
 		monitor_qobject_lifetime(self)
-
-class QScroller(_QtWidgets.QScroller):
-	def __init__(self, *args):
-		super(_QtWidgets.QScroller, self).__init__(*args)
-		monitor_qobject_lifetime(self)
-
-class QScrollerProperties(_QtWidgets.QScrollerProperties):
-	def __init__(self, *args):
-		super(_QtWidgets.QScrollerProperties, self).__init__(*args)
 
 class QShortcut(_QtWidgets.QShortcut):
 	def __init__(self, *args):
@@ -813,6 +811,10 @@ class QTextEdit(_QtWidgets.QTextEdit):
 		super(_QtWidgets.QTextEdit, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
+class QTileRules(_QtWidgets.QTileRules):
+	def __init__(self, *args):
+		super(_QtWidgets.QTileRules, self).__init__(*args)
+
 class QTimeEdit(_QtWidgets.QTimeEdit):
 	def __init__(self, *args):
 		super(_QtWidgets.QTimeEdit, self).__init__(*args)
@@ -877,21 +879,6 @@ class QVBoxLayout(_QtWidgets.QVBoxLayout):
 class QWhatsThis(_QtWidgets.QWhatsThis):
 	def __init__(self, *args):
 		super(_QtWidgets.QWhatsThis, self).__init__(*args)
-
-class QWidget(_QtWidgets.QWidget):
-	def __init__(self, parent=None):
-		super(_QtWidgets.QWidget, self).__init__(parent)
-		monitor_qobject_lifetime(self)
-
-		if parent is None:
-			tb = traceback.extract_stack()[-2]
-			if not tb[0].endswith('_ui.py'):
-				print 'Orphan QWidget - called by {2} - {0}, line {1}'.format(*tb)
-				self
-		if 'QshotWindow' in str(parent):
-			tb = traceback.extract_stack()[-2]
-			if not tb[0].endswith('_ui.py'):
-				parent
 
 class QWidgetAction(_QtWidgets.QWidgetAction):
 	def __init__(self, *args):

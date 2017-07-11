@@ -148,7 +148,7 @@ def _on_qobject_destroyed(name, uid):
         objectName = name
         print("DESTROYED %s - parent: %s; children: %s" % (objectName, name.parent(), name.children()))
 
-    if not name.parent():
+    if name.parent() is None:
         print 'DESTROYING A POOR ORPHAN!'
 
     if qshot._PYSIDE_CRASH:

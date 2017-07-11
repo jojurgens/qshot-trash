@@ -71,6 +71,7 @@ class AudioFileView(QtGui.QTreeView):
 		index = self.model().setRootPath(path)
 		self.setRootIndex(index)
 
+	@QSHO
 	def selectionChanged(self, *x):
 		super(AudioFileView, self).selectionChanged(*x)
 		files = [self.model().filePath(idx) for idx in self.selectedIndexes()]

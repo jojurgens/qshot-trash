@@ -1,6 +1,6 @@
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
-	import imp; x = os.path.dirname(__file__)
+	import os,sys,imp; x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
@@ -56,5 +56,6 @@ if __name__=='__main__':
 	text = header
 	text += '\n'.join(entries)
 	from qshot import Path
-	f = Path(qshot.ROOT+'\qt\_path\%s_qtwidgets.py' % qshot.QT_VERSION.lower())
+	f = Path(qshot.ROOT+'\qt\_patch\%s_qtwidgets.py' % qshot.QT_VERSION.lower())
+	print f
 	f.write(text)
