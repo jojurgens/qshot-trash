@@ -62,7 +62,7 @@ class WebView(QtWebKit.QWebView):
 		super(WebView, self).__init__(parent)
 		self.__debug('')
 		self.DICT = self.__dict__
-		self.setUrl(Qc.QUrl(''))
+		self.setUrl(Qc.QUrl('file://'))
 		self.settings().setAttribute(QtWebKit.QWebSettings.PluginsEnabled, True)
 		self.page().mainFrame().setScrollBarPolicy(Qc.Qt.Vertical, Qc.Qt.ScrollBarAlwaysOff)
 		self.page().mainFrame().setScrollBarPolicy(Qc.Qt.Horizontal, Qc.Qt.ScrollBarAlwaysOff)

@@ -220,7 +220,7 @@ def selectColumnsById(self, ids, emit_selection_changed=False,
 				if 1:#for colNum in range(item.columnCount()):
 					#child = m.index(childRowNum,colNum, index)
 					child = index.child(childRowNum,colNum)
-					print childRowNum, colNum, child.isValid(), hild.data(), child.internalPointer()
+					print childRowNum, colNum, child.isValid(), child.data(), child.internalPointer()
 					indexes.append(child)
 					#print childRowNum, colNum, index.child(childRowNum,colNum).internalPointer()
 		#	continue

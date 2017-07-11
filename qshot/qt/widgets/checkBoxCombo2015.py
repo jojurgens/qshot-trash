@@ -211,7 +211,7 @@ class CheckBoxCombo(QComboBox):
 
 ##		if data is not self.DATA:
 ##			raise Exception('clap face')
-		
+
 		item = QtGui.QStandardItem('')
 		item.setFlags(Qt.ItemIsEnabled)
 		item.DATA = None
@@ -574,7 +574,7 @@ def comboDemo(parent, data):
 		labels[signal].setMaximumWidth(180)
 		verticalLayout.addWidget(labels[signal])
 
-	class Bobby:
+	class Billy:
 		def __init__(self, code):
 			self.name = ' '.join([x.capitalize() for x in code.split('_')])
 			self.code = code
@@ -583,7 +583,7 @@ def comboDemo(parent, data):
 		def __getitem__(self, key):
 			return self.__dict__[key]
 
-	data = map(Bobby, data)
+	data = map(Billy, data)
 
 	combo = CheckBoxCombo(dialog, data)#, completion=True)
 	lineEdit = MyMagicLineEdit(combo)

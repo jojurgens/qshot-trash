@@ -4,9 +4,12 @@ import qshot.qt.QtGui as q
 import qshot.api.query_condition as query_condition
 import qshot.api.query_custom as query_custom
 import qshot.lib.debug
-
+import qshot.loggers as _loggers
+import qshot.gui.pages.filterwidgets as filterwidgets
+LOG = _loggers.register_logger(_loggers.get_logname(__file__))
 
 def Box_SmShotData__getCondition(self, caller):
+	LOG.debug('')
 	entries = []
 	asset_entries, other_filters = Box_SmShotData__getClearableComboFilters(self)
 	if asset_entries \
@@ -18,21 +21,21 @@ def Box_SmShotData__getCondition(self, caller):
 
 	# filter refactor $2017-07-11-multiChoiceCombo
 	if hasattr(self, 'textSearch'):
-	searchText = self.textSearch.text()
-	if searchText:
-		name = qth.getValue(self.textSearchCombo)
-		code = [c for n,c in self.dconfig.TEXTSEARCH_COLUMNS if n==name][0]
+		searchText = self.textSearch.text()
+		if searchText:
+			name = qth.getValue(self.textSearchCombo)
+			code = [c for n,c in self.dconfig.TEXTSEARCH_COLUMNS if n==name][0]
 
-		if searchText=='/':
-			entries.append([code, 'is_null', None])
-		else:
-			entries.append([code, 'contains', searchText])
+			if searchText=='/':
+				entries.append([code, 'is_null', None])
+			else:
+				entries.append([code, 'contains', searchText])
 
 	# filter refactor $2017-07-11-multiChoiceCombo
 	if hasattr(self, 'TAGS_2016'):
-	TAGS_2016 = _getTAGS_clearableComboFilters(self, self.TAGS_2016)
-	if TAGS_2016:
-		entries.append(TAGS_2016)
+		TAGS_2016 = _getTAGS_clearableComboFilters(self, self.TAGS_2016)
+		if TAGS_2016:
+			entries.append(TAGS_2016)
 
 	if hasattr(self, 'TAGS_2016_vfx'):
 		# Alvaro's vfx tag filters
@@ -60,6 +63,7 @@ def Box_SmShotData__getCondition(self, caller):
 
 
 def _Box_FilterRows__getClearableComboFilters(self):
+	LOG.debug('')
 	from qshot.qt.qthelpers import getValue
 
 	values = {}
@@ -92,9 +96,10 @@ def _Box_FilterRows__getClearableComboFilters(self):
 
 
 def Box_SmShotData__getClearableComboFilters(self):
+	LOG.debug('')
 	entries = _Box_FilterRows__getClearableComboFilters(self)
 	#_DEBUG(unicode(entries))
-	entries_cleaned = []
+	entries_cleaned	= []
 	other_filters = []
 
 	if entries:
@@ -138,6 +143,7 @@ def Box_SmShotData__getClearableComboFilters(self):
 
 
 def _getTAGS_clearableComboFilters(self, widget):
+	LOG.debug('')
 	from qshot.qt.qthelpers import getValue
 
 	values = {}

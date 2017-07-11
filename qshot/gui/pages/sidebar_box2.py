@@ -29,19 +29,15 @@ class Box(QtGui.QFrame):
 		if not lazy:
 			self.build()
 
-
 	def build(self):
 		#raise Exception('The build method must be implemented on the subclass')
 		pass
 
-
 	def load(self, gui_values):
 		raise Exception('The load method must be implemented on the subclass')
 
-
 	def onChanged(self, *x):
 		self.signal_box_changed_2015.emit('abcde')
-
 
 	def clear_selection(self, blockSignals=False):
 		#print 'clear_selection', self
@@ -62,13 +58,11 @@ class Box(QtGui.QFrame):
 		if not blockSignals:
 			self.onChanged()
 
-
 	def get_filters(self, caller='?'):
 		raise Exception('The get_filters method must be implemented on the subclass')
 
 	def has_filters(self):
 		raise Exception('The has_filters method must be implemented on the subclass')
-
 
 	def _add_label_widget_pair(self, label, widget, clearButton=False):
 ##		label = QtGui.QLabel(text+' ')

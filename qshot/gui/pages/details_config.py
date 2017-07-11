@@ -277,6 +277,7 @@ TEXTSEARCH_COLUMNS = [
     ['Animation',     'sm_anim'],
     ['Layers',        'sm_passes'],
     ['Set Comments',  'sm_set'],
+    ['Description',   'description'],
     ['Location',      'location'],
     ['Camera',        'sm_camera'],
     ['Camera Move',   'sm_moco'],

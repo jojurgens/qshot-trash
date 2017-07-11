@@ -204,6 +204,29 @@ Set job state to blocked."""[1:]
 qube_unblock = """
 Set job state to pending."""[1:]
 
+##shot_sidebar_shotdata_textsearch = """
+##Search for text in given field.
+##<ul>
+##<li>Use * for wildcards - for example <i>L*dvig<i>.</li>
+##<li>Enter * to search for all shots with any text in selected field.</li>
+##<li>Enter / to search for all shots with no text in selected field.</li>
+##</ul>
+##"""[1:]
+
+shot_sidebar_shotdata_textsearch = """
+Search for text in given field.
+<br>
+<br> - Use * for wildcards - for example <i>L*dvig<i>.
+<br> - Enter * to search for all shots with any text in selected field.
+<br> - Enter / to search for all shots with no text in selected field.
+"""[1:]
+
+def strip_html(text):
+	text = text.replace('<br>', ' -- ')
+	text = text.replace('<li>', ' -- ')
+	import re
+	return re.sub('<[^<]+?>', ' ', text)
+
 from qshot.lib.helpers import wordwrap
 for k,v in globals().items():
 	if isinstance(v, basestring):
