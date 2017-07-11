@@ -140,14 +140,22 @@ def _on_qobject_destroyed(name, uid):
     """
 ##    sg_app = sgtk.platform.current_bundle()
 ##    sg_app.log_debug("%s destroyed" % name)
+
     if hasattr(name, 'objectName'):
         objectName = name.objectName() or str(name)
+        print("DESTROYED %s" % objectName)
     else:
         objectName = name
-    print("DESTROYED %s" % objectName)
-    #if qshot._PYSIDE_CRASH:
-    #    KEEP_ALIVE.append(name)
-    #    return
+        print("DESTROYED %s - parent: %s; children: %s" % (objectName, name.parent(), name.children()))
+
+    if not name.parent():
+        print 'DESTROYING A POOR ORPHAN!'
+
+    if qshot._PYSIDE_CRASH:
+        # Keep a reference to all destroyed objects, to try to avoid crashes in Maya 2017
+        KEEP_ALIVE.append(name)
+        return
+
     global _g_monitored_qobjects
     if uid in _g_monitored_qobjects:
         del _g_monitored_qobjects[uid]

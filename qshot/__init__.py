@@ -207,8 +207,8 @@ class QueryRefactorError(QshotError):
 	pass
 
 
-_DIE_ON_ALL  = 'qshot-dev' in __file__ or 'qshot-3' in __file__ or USERNAME in ('jo','joju')
-_DIE_ON_ALL2 = 'qshot-dev' in __file__ or 'qshot-3' in __file__ or USERNAME in ('jo','joju')
+_DIE_ON_ALL  = USERNAME in ('jo','joju')
+_DIE_ON_ALL2 = USERNAME in ('jo','joju')
 def catch_errors(func):
 	def catch_errors_wrapper(*args, **kw):
 		try:

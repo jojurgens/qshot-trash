@@ -137,10 +137,11 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 	_delegateClass = OmnibarDelegate
 
 	def __init__(self, parent, loader=None,
-	             showSpinner=True, autoClose=False):
+	             showSpinner=True, autoClose=False, objectName=''):
 		#assert parent is not None
 		super(Omnibar, self).__init__(parent)
-		self.setObjectName('OmniBar')
+		self.NAME = objectName or 'OmniBar'
+		self.setObjectName(self.NAME)
 		self._autoClose = autoClose
 		self._showSpinner = showSpinner
 
@@ -169,8 +170,9 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 		self._loader = loader
 
 		view = QtGui.QListView(self)
-		view.setObjectName('OmniBar-view')
+		view.setObjectName(self.NAME+'/view')
 		self._view = view
+
 		if self._viewMaximumWidth:
 			self._view.setMinimumWidth(self._viewMaximumWidth)
 		if self._viewMaximumHeight:
@@ -178,10 +180,14 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 
 		self._sourceModel = self._sourceModelClass(self)
 		self._proxyModel = self._proxyModelClass(self)
+		self._sourceModel.setObjectName(self.NAME+'/sourceModel')
+		self._proxyModel.setObjectName(self.NAME+'/proxyModel')
+
 		if self._proxyFilterRole:
 			self._proxyModel.setFilterRole(self._proxyFilterRole)
 
 		self._completer = self._completerClass(self._proxyModel, self)
+		self._proxyModel.setObjectName(self.NAME+'/completer')
 		self._loader.setModel(self._sourceModel)
 		self.setCompleter(self._completer)
 
@@ -190,7 +196,9 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 		self._completer.setCaseSensitivity(QtCore.Qt.CaseInsensitive)
 
 		view.setModel(self._proxyModel)
-		view.setItemDelegate(self._delegateClass(self, self, len(self._loader)))
+		delegate = self._delegateClass(self, self, len(self._loader))
+		delegate.setObjectName(self.NAME+'/delegate')
+		view.setItemDelegate(delegate)
 
 		# -- Events
 		self._completer.activated[QtCore.QModelIndex].connect(lambda x: self.doit(x))
@@ -257,15 +265,16 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 	def _buildSpinner(self):
 		self._movie = QtGui.QMovie(self)
 		self._movie.setFileName(str(Path(__file__).parent / 'spinner.gif'))
-		self._movie.setObjectName('OmniBar-spinner')
+		self._movie.setObjectName(self.NAME+'/spinner-QMovie')
+
 		self.button = QtGui.QToolButton(self)
-		self.button.setObjectName('OmniBar-searchButton')
+		self.button.setObjectName(self.NAME+'/searchButton')
 		self.button.setIcon(qicons2.actions.search.getQIcon())
 		self.button.setStyleSheet('border: 3px; padding: 3px;')
 		self.button.setCursor(QtCore.Qt.ArrowCursor)
 
 		self._label = QtGui.QLabel(self)
-		self._label.setObjectName('OmniBar-spinnerLabel')
+		self._label.setObjectName(self.NAME+'/spinnerLabel')
 		self._label.setMovie(self._movie)
 		self._label.move(self.width() - 18, 2)
 		self._label_hidden = False
