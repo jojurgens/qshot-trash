@@ -2,20 +2,17 @@ import qshot
 import qshot.qt.qthelpers as qth
 import qshot.qt.QtGui as q
 import qshot.api.query_condition as query_condition
+import qshot.api.query_custom as query_custom
 import qshot.lib.debug
-
-
-
-
 
 
 def Box_SmShotData__getCondition(self, caller):
 	entries = []
 	asset_entries, other_filters = Box_SmShotData__getClearableComboFilters(self)
 	if asset_entries \
-       and caller not in ('has_filters','save_settings>setToolTip'):
+	   and caller not in ('has_filters','save_settings>setToolTip'):
 		# should have and/or toggle here
-		entries = m2m_query_hack(asset_entries, self._project_id)
+		entries = query_custom.filter_shots_by_assets(asset_entries, self._project_id)
 	if other_filters:
 		entries.extend(other_filters)
 
@@ -41,10 +38,10 @@ def Box_SmShotData__getCondition(self, caller):
 
 	if entries:
 		filters = {
-	        'operator': 'all',
-	        'hello': 'Box_SmShotData.filters',
-	        'conditions': entries
-	    }
+			'operator': 'all',
+			'hello': 'Box_SmShotData.filters',
+			'conditions': entries
+		}
 	else:
 		filters = {}
 
@@ -55,104 +52,6 @@ def Box_SmShotData__getCondition(self, caller):
 	return filters
 
 
-from qshot.api.db import execute
-def m2m_query_hack(filters, project_id, previous_result=None):
-	#asset_ids = [x['id'] for x in filters[0][2] if isinstance(x, dict)]
-	shots_include = []
-	shots_exclude = []
-	exlude_ids_bye_bye = []
-	filter_count = 0
-
-	for flter in filters:
-		for entry in flter[2]:
-			operator = ['!=','='][flter[1]=='contains']
-			if project_id==1001:
-				# stupid elias shithack need dbconfig for seq/shot asset linking
-				seq_query = ('SELECT Sequence.id, Sequence.code FROM Sequence \n'
-			                 '   INNER JOIN x_Sequence_Asset AS x_Sequence_Asset_1 ON Sequence.id = x_Sequence_Asset_1.Sequence_id \n'
-			                 '   INNER JOIN Asset ON Asset.id = x_Sequence_Asset_1.Asset_id \n'
-			                 'WHERE Sequence.retired = 0 \n'
-			                 '   AND Sequence.project_id={project_id}  \n'
-			                 '   AND `Asset`.id = {asset_id}  \n'
-			                 'GROUP BY Sequence.id ORDER BY Sequence.code')\
-			         .format(project_id = project_id,
-			                 asset_id = entry['id'])
-				seqs = execute(seq_query)
-				seqs = [x['id'] for x in seqs]
-				shot_query = 'SELECT id FROM Shot WHERE sequence_id IN (%s)' % ','.join(map(str, seqs))
-			else:
-				shot_query = ('SELECT Shot.id, Shot.code FROM Shot \n'
-			                '   INNER JOIN x_Shot_Asset AS x_Shot_Asset_1 ON Shot.id = x_Shot_Asset_1.Shot_id \n'
-			                '   INNER JOIN Asset ON Asset.id = x_Shot_Asset_1.Asset_id \n'
-			                'WHERE Shot.retired = 0 \n'
-			                '   AND Shot.project_id={project_id}  \n'
-			                '   AND `Asset`.id = {asset_id}  \n'
-			                'GROUP BY Shot.id ORDER BY Shot.code')\
-			        .format(project_id = project_id,
-			                asset_id = entry['id'])
-
-			result = execute(shot_query)
-
-##			print 'ASS QUERY', round(time.time()-tm, 3)
-
-			if flter[1]=='contains':
-				shots_include.extend(result)
-				filter_count += 1
-			else:
-				shots_exclude.extend(result)
-
-	esxclude_ids = set([x['id'] for x in shots_exclude])
-	if not shots_include:
-		if esxclude_ids:
-			return  [['id','is_not', list(esxclude_ids)]]
-		return []
-
-	id_count = {}
-	for shot in shots_include:
-		id = shot['id']
-		if id not in esxclude_ids:
-			id_count.setdefault(id, 0)
-			id_count[id] += 1
-
-	shots_ids_with_max_count = [id for id, count in id_count.items()
-                                if count==filter_count]
-	shots_ids_with_max_count = [x for x in shots_ids_with_max_count
-                                if x not in esxclude_ids]
-	return  [['id','is',shots_ids_with_max_count]]
-
-def _m2m_3_0_argument_compat_fix(filters):
-	"""
-	2.5 and 3.0 use different format for filters - convert to 2.5 format
-
-	2.5 examples:
-	[['assets', 'contains',
-		[{u'code': u'BearFather', u'id': 5083, u'type': u'Char'},
-		 {u'code': u'Bakery ext', u'id': 5102, u'type': u'Set'}]]]
-
-	   [['assets', 'contains',     [{u'code': u'Bakery ext', u'id': 5102, u'type': u'Set'}]],
-		['assets', 'not_contains', [{u'code': u'BearFather', u'id': 5083, u'type': u'Char'}]]]
-	"""
-	compat = [['assets','contains',[]],
-              ['assets','not_contains',[]]]
-	for entry in filters:
-		if entry['operator'] == 'is':
-			if isinstance(entry['value'], list):
-				compat[0][2].extend(entry['value'])
-			else:
-				compat[0][2].append(entry['value'])
-		else:
-			if isinstance(entry['value'], list):
-				compat[1][2].extend(entry['value'])
-			else:
-				compat[1][2].append(entry['value'])
-	filters = []
-	if compat[0][2]:
-		filters.append(compat[0])
-	if compat[1][2]:
-		filters.append(compat[1])
-
-##	print filters
-	return filters
 
 
 
