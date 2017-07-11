@@ -14,6 +14,7 @@ accordion.AccordionWidget.NoDragDrop = True
 
 import qshot.config as CONFIG
 import qshot.icons2 as qicons2
+import qshot.help
 import qshot.qt.widgets.lineEdit as qLineEdit
 import qshot.qt.qtwidgets as qtwidgets
 import qshot.qt.qthelpers as qth
@@ -525,7 +526,6 @@ class Box_SmShoot(Box_FilterRows):
 		# filter refactor $2017-07-11-multiChoiceCombo
 		filters_newStyle = sidebar_filters_compat.Box_SmShotData__getCondition(self, caller)
 		filters_oldStyle = super(Box_SmShoot, self).get_filters(caller)
-		filters_newStyle['hello'] += ' $djeue'
 		return filters_newStyle
 
 
@@ -545,15 +545,15 @@ class Box_SmShotData(Box_FilterRows):
 
 		super(Box_SmShotData, self).build()
 
-		# TEXT SEARCH
+		# Text search combo/lineEdit
+		self._build_textSearchj_field()
+		self.mainLayout.addWidget(Separator())
+
+		# Tags
 		import qshot.api.cache as api_cache
 		project_id = self.parent().config_page['project']['id']
 
-		# Tags
 		self._build_tags_field(api_cache, project_id)
-
-		# Text search combo
-		self._build_textSearchj_field()
 		self.mainLayout.addWidget(Separator())
 
 		# Misc search combos
@@ -591,7 +591,6 @@ class Box_SmShotData(Box_FilterRows):
 
 	def get_filters(self, caller='?'):
 		self._debug('')
-		reload(sidebar_filters_compat)
 		return sidebar_filters_compat.Box_SmShotData__getCondition(self, caller)
 
 
@@ -601,13 +600,13 @@ class Box_SmShotData(Box_FilterRows):
 		for name, code in self.dconfig.TEXTSEARCH_COLUMNS:
 			self.textSearchCombo.addItem(name)
 		self.textSearchCombo.setCurrentIndex(1)
-		self._add_label_widget_pair('Search Text', self.textSearchCombo)
+		row = self._add_label_widget_pair('Search Text', self.textSearchCombo)
 
 		# text search ClearableLineEdit
 		self.textSearch = qLineEdit.ClearableLineEdit()
 		self.textSearch.setPlaceholderText('Text search')
 		self.textSearch.setDelay(0.3)
-		self.textSearch.textEditedDelayed.connect(lambda *x: self.onChanged())
+		self.textSearch.textEditDone.connect(lambda *x: self.onChanged())
 		self.mainLayout.addWidget(self.textSearch)
 		self.widgets.append(self.textSearch)
 
@@ -617,12 +616,10 @@ class Box_SmShotData(Box_FilterRows):
 				self.onChanged()
 		self.textSearchCombo.currentIndexChanged.connect(onChangeSearchColumn)
 
-		tip = ('Search for text in given field.\n'
-			   'Use * for wildards.\n'
-			   'Enter * to search for all shots with text in given field.\n'
-			   'Enter / to search for all shots with no text in given field.')
-		self.textSearch.setToolTip(tip)
-		self.textSearchCombo.setToolTip(tip)
+		for widget in (row, row.label, self.textSearch, self.textSearchCombo):
+			tip = qshot.help.shot_sidebar_shotdata_textsearch
+			widget.setToolTip(tip)
+			widget.setStatusTip(qshot.help.strip_html(tip))
 
 
 	def _build_tags_field(self, api_cache, project_id):
