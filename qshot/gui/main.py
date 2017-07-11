@@ -1,7 +1,7 @@
 # -*- coding: utf-
 """
 In that Empire, the Art of Cartography attained such Perfection that the map
-of a single Province occupied the entirety of a City, and the map of the
+of a single Province occupied the entirety of a City, and the mmap of the
 Empire, the entirety of a Province. In time, those Unconscionable Maps no
 longer satisfied, and the Cartographers Guilds struck a Map of the Empire
 whose size was that of the Empire, and which coincided point for point with

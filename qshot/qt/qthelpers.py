@@ -115,7 +115,7 @@ def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
 def createSpacer(parent, width, height, expanding):
 	sizePolicy = (QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Expanding)[expanding]
 	if isinstance(parent, QtGui.QToolBar):
-		spacer = QtGui.QWidget()
+		spacer = QtGui.QWidget(parent)
 		spacer.setSizePolicy(sizePolicy, QtGui.QSizePolicy.Fixed)
 		if parent:
 			parent.addWidget(spacer)

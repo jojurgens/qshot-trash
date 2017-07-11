@@ -86,7 +86,7 @@ class Details(QtGui.QWidget):
 		self.setting_initial_values = False
 		self.form.main()
 ##		self._signalProxy_resized = \
-##	        qshot.qt.delayedSignalProxy.SignalProxy(self._resized,
+##	        qshot.qt.delayedSignalProxy.Signal Proxy(self._resized,
 ##		                                         delay=0.2,
 ##		                                         slot=self._delayed_resizeEvent)
 

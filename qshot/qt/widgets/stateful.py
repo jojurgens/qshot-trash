@@ -76,10 +76,10 @@ def _statefulWidget_qsettings(self):
 
 def _statefulWidget_applySettings(self):
 	try:
-		if not hasattr(self, 'get_settings'):
-			warnings.warn('Stateful widget has no get_settings method: %s' % self)
+		if not hasattr(self, 'settings'):
+			warnings.warn('Stateful widget has no settings method: %s' % self)
 			return False
-		settings = self.get_qsettings()
+		settings = self.settings()
 		if not settings:
 			return False
 		self.restoreGeometry(settings['geometry'])

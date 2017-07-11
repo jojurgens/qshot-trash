@@ -145,9 +145,9 @@ def _on_qobject_destroyed(name, uid):
     else:
         objectName = name
     print("DESTROYED %s" % objectName)
-    if qshot._PYSIDE_CRASH:
-        KEEP_ALIVE.append(name)
-        return
+    #if qshot._PYSIDE_CRASH:
+    #    KEEP_ALIVE.append(name)
+    #    return
     global _g_monitored_qobjects
     if uid in _g_monitored_qobjects:
         del _g_monitored_qobjects[uid]

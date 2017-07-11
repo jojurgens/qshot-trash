@@ -36,7 +36,8 @@ if 1:
 					what = what.text().lower()
 				else:
 					what = 'asset'
-			dev = self.toolbar.dev_checkBox.isChecked()
+			dev = hasattr(self.toolbar, 'dev_checkBox') \
+			    and self.toolbar.dev_checkBox.isChecked()
 			if what=='assetdir':
 				what = 'asset'
 

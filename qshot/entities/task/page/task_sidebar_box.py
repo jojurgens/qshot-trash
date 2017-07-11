@@ -96,7 +96,7 @@ class TaskFilterBox(QtGui.QFrame):
 		super(TaskFilterBox, self).__init__(parent)
 		self._debug2('')
 
-		assert isinstance(parent, QtGui.QWidget)
+		#assert isinstance(parent, QtGui.QWidget)
 		assert isinstance(lazy, bool)
 		assert isinstance(what, basestring)
 		assert appSb2019 is not None
