@@ -1,6 +1,12 @@
 import traceback
-from PyQt5.QtWidgets import *
-import PyQt5.QtWidgets as _QtWidgets
+import qshot
+if qshot.QT_VERSION=='PyQt5':
+	from PyQt5.QtWidgets import *
+	import PyQt5.QtWidgets as _QtWidgets
+else:
+	from PySide2.QtWidgets import *
+	import PySide2.QtWidgets as _QtWidgets
+
 from qshot.qt.tank.debug import monitor_qobject_lifetime
 
 class QAbstractButton(_QtWidgets.QAbstractButton):
@@ -212,10 +218,11 @@ class QGestureRecognizer(_QtWidgets.QGestureRecognizer):
 	def __init__(self, *args):
 		super(_QtWidgets.QGestureRecognizer, self).__init__(*args)
 
-class QGraphicsAnchor(_QtWidgets.QGraphicsAnchor):
-	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsAnchor, self).__init__(*args)
-		monitor_qobject_lifetime(self)
+if qshot._PYQT5:
+	class QGraphicsAnchor(_QtWidgets.QGraphicsAnchor):
+		def __init__(self, *args):
+			super(_QtWidgets.QGraphicsAnchor, self).__init__(*args)
+			monitor_qobject_lifetime(self)
 
 class QGraphicsAnchorLayout(_QtWidgets.QGraphicsAnchorLayout):
 	def __init__(self, *args):
@@ -420,11 +427,6 @@ class QItemEditorFactory(_QtWidgets.QItemEditorFactory):
 class QKeyEventTransition(_QtWidgets.QKeyEventTransition):
 	def __init__(self, *args):
 		super(_QtWidgets.QKeyEventTransition, self).__init__(*args)
-		monitor_qobject_lifetime(self)
-
-class QKeySequenceEdit(_QtWidgets.QKeySequenceEdit):
-	def __init__(self, *args):
-		super(_QtWidgets.QKeySequenceEdit, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
 class QLCDNumber(_QtWidgets.QLCDNumber):
