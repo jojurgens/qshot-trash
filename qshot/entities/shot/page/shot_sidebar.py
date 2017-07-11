@@ -510,9 +510,9 @@ class Box_SmShoot(Box_FilterRows):
 		weeks = [str(i) for i in range(1, 15)]
 		weeks.append('666')
 		entries = [
-			['sched_anim',  'Animator',     ['is','is_not'], self.dconfig.ANIMATORS,         False],
-			['sched_unit',  'Unit',         ['is','is_not'], [str(i) for i in range(1, 12)], False],
-			['shoot_week',  'Shoot Week',   ['is','is_not'], [str(i) for i in range(1, 41)], False],
+			['sched_anim',  'Animator',     ['is','is_not'], self.dconfig.ANIMATORS,         True],
+##			['sched_unit',  'Unit',         ['is','is_not'], [str(i) for i in range(1, 12)], False],
+			['shoot_week',  'Shoot Week',   ['is','is_not'], [str(i) for i in range(1, 41)], True],
 ##			['comp_week',   'Comp Week',    ['is','is_not'], [str(i) for i in range(8, 20)]],
 ##			['xsheet_audio_offset',  'XsheetOffset',         ['is','is_not'], ['0','10']]
 		]
