@@ -1,7 +1,6 @@
 import time, os, sys
 import socket as _socket
 from qshot.configg.gui import look, NO_CHROME
-#IS_DEV = _socket.gethostname().lower() in ('knut', 'stasjon70')
 SHITBANG_SPLITTER = True
 
 SYMLINK = 'C:/qvisten/'
@@ -46,7 +45,6 @@ CREATE_TAKE_REFACTOR = False #'qshot-dev' in __file__
 NOTE_REDESIGN = False
 VERSION_PATHXX_SPLIT_ROOT = True
 
-
 RV_FULLSCREEN = False #'qshot-dev' in __file__
 VERSIONS_IN_SHOTLIST = True # shit, this was off all this time!
 MENU_SHOW_RV_COMMANDS = False
@@ -65,14 +63,14 @@ SINGLECLICK_CHECKBOX = _socket.gethostname().lower() in ('knut','stasjon75','sm0
 RAISE_ON_THUMBNAIL_FAIL = False
 database = 'mysql' # changed to sqlite when running unittests
 IS_DEV = False
-IS_DEV2 = 'qshot-dev' in __file__
+IS_DEV2 = _socket.gethostname().lower() in ('knut', 'stasjon70')
 IS_MAYA = False
 
 # debug stuff
 DEMO = False
 GUI_DEBUG = False
-GUI_TIPS = 'qshot-dev' in __file__
-LOCATE = 'qshot-dev' in __file__
+GUI_TIPS = IS_DEV2
+LOCATE = IS_DEV2
 COLOR_WIDGETS = False
 PRINT_TIMING = False
 
@@ -164,7 +162,9 @@ debug = {
     'show_menu_labels':    LOCATE,
     'joinload_entities_with_notes': False,
 
-    'show_request_as_tooltip': False
+    'show_request_as_tooltip': False,
+
+    'print_query_filter_shots_by_assets': True
 }
 reload_dragon = debug['reload_dragon_create']
 
