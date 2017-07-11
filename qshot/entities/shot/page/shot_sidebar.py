@@ -520,6 +520,13 @@ class Box_SmShoot(Box_FilterRows):
 			entries.append(['rotate', 'Rotate', ['is','is_not'], ['0','180'], False],)
 		return self._add_any_none_to_entries(entries)
 
+	def get_filters(self, caller='?'):
+		self._debug('')
+		# filter refactor $2017-07-11-multiChoiceCombo
+		filters_newStyle = sidebar_filters_compat.Box_SmShotData__getCondition(self, caller)
+		filters_oldStyle = super(Box_SmShoot, self).get_filters(caller)
+		filters_newStyle['hello'] += ' $djeue'
+		return filters_newStyle
 
 
 class Box_SmShotData(Box_FilterRows):

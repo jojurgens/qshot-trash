@@ -46,6 +46,7 @@ class Bobby:
 			data = {'code': data}
 		self.data = data
 		self.code = data['code']
+		self.value = self.code # filter refactor $2017-07-11-multiChoiceCombo
 		if 'name' not in data:
 			self.name = ' '.join([x.capitalize()
 		                          for x in self.code.split('_')])
