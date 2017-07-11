@@ -1555,7 +1555,7 @@ class ExploreTab(_base):
 		self.setLayout(layout)
 
 		from qshot.gui.explorer_widget import ExplorerWidget
-		self.content = ExplorerWidget(self, SUBTAB_ARGS=config_page)
+		self.content = ExplorerWidget(self, SUBTAB_ARGS=config_page, objectName=self._WIDGETNAMEX)
 		layout.addWidget(self.content)
 		loggers.timing('Build', 'EntTab built ExploreTab', tm)
 		self.__debug('Build ExploreTab done')

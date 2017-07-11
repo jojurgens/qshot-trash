@@ -21,9 +21,9 @@ class Box2(q.QFrame):
 
 	def __init__(self, parent, name, config_page, height=None, **swallow):
 		super(Box2, self).__init__(parent)
-		assert isinstance(parent, QtGui.QWidget)
+		##assert isinstance(parent, QtGui.QWidget), str(parent)
 		assert isinstance(name, basestring)
-		#assert isinstance(config_page, dict)
+		##assert isinstance(config_page, dict)
 
 		self._name = '%s/%s/%s' % (config_page['page_type'],
 		                           config_page['projectname'], name)

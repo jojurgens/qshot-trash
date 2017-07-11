@@ -180,7 +180,13 @@ class ExplorerWidget(QtGui.QWidget):
 		self.DICT = self.__dict__
 
 		self.setWindowTitle('suppestua')
+		if objectName:
+			objectName += '/ExplorerWidget'
+		else:
+			objectName += 'ExplorerWidget'
+		self.NAME = objectName
 		self.setObjectName(objectName)
+
 		projectname = projectname_HACK
 		self.projectname, self.seqname, self.shotname, self.what = '','','',''
 		self.projectpaths = None
@@ -196,7 +202,7 @@ class ExplorerWidget(QtGui.QWidget):
 	def build(self, show_cd_only, show_all, name_filters, valid_types, rootdir, SUBTAB_ARGS):
 		self._debug('')
 		self.treewidget = ex.ExplorerTreeWidget(self, show_cd_only=show_cd_only)
-		self.treewidget.setObjectName(self.objectName()+'-treewidget')
+		self.treewidget.setObjectName(self.NAME+'/treewidget')
 		self.treewidget.on_selection_changed.connect(self.on_selection_changed)
 		self.treewidget.setup(name_filters=name_filters,
 	                          valid_types=valid_types,
@@ -209,7 +215,8 @@ class ExplorerWidget(QtGui.QWidget):
 	        lambda: _override__create_context_menu_actions(self.treewidget)
 
 		# Setup toolbar
-		self.toolbar = ToolBar(self, self.treewidget, SUBTAB_ARGS)
+		self.toolbar = ToolBar(self, self.treewidget, SUBTAB_ARGS,
+		                       objectName=self.NAME+'/toolbar')
 
 		vlayout = QtGui.QVBoxLayout()
 		self.setLayout(vlayout)
@@ -219,9 +226,11 @@ class ExplorerWidget(QtGui.QWidget):
 			vlayout.addWidget(self.adress_bar)
 		vlayout.addWidget(self.toolbar)
 
-		splitter = stateful.StatefulSplitter(self, self.objectName()+'-splitter')
+		splitter = stateful.StatefulSplitter(self, self.NAME+'/splitter')
 		vlayout.addWidget(splitter)
+
 		self.spacer = QtGui.QWidget(self)
+		self.spacer.setObjectName(self.NAME+'/spacer')
 		self.spacer.setSizePolicy(QtGui.QSizePolicy.Fixed,
 		                          QtGui.QSizePolicy.Expanding)
 		vlayout.addWidget(self.spacer)
@@ -491,8 +500,11 @@ class ToolBar(QtGui.QToolBar):
 	_info, _debug, _debug2, _debug3 = \
 	    _loggers._make_sidebar_loggers2('_EXPLORER', '_EXPLORER.ToolBar')
 
-	def __init__(self, parent, treeWidget, SUBTAB_ARGS):
+	def __init__(self, parent, treeWidget, SUBTAB_ARGS, objectName=''):
 		super(ToolBar, self).__init__(parent)
+		self.NAME = objectName
+		self.setObjectName(objectName)
+
 		self._debug('')
 		self.DICT = self.__dict__
 		self.treewidget = treeWidget # hack
@@ -758,17 +770,21 @@ class ToolBar(QtGui.QToolBar):
 class SideBar(QtGui.QFrame):
 	_info, _debug, _debug2, _debug3 = \
 	    _loggers._make_sidebar_loggers2('_EXPLORER', '_EXPLORER.SideBar')
-	def __init__(self, parent):
+	def __init__(self, parent, objectName):
 		super(SideBar, self).__init__(parent)
+		self.NAME = objectName
+		self.setObjectname(objectName)
 
 		sidebar = self
 		sidebar.setFixedWidth(20)
 		sidebar.setContentsMargins(0,0,0,0)
+
 		sidebarLayout = QtGui.QVBoxLayout()
 		sidebarLayout.setMargin(0)
 		sidebar.setLayout(sidebarLayout)
-		butt1 = QtGui.QPushButton()
-		butt2 = QtGui.QPushButton()
+
+		butt1 = QtGui.QPushButton(self)
+		butt2 = QtGui.QPushButton(self)
 		butt1.setIcon(QtGui.QIcon(r"S:\pipeline\qscripts\qscripts_jj2\qscripts\packages\gui\resources\applications\maya.png"))
 		butt2.setIcon(QtGui.QIcon(r"S:\pipeline\qscripts\qscripts_jj2\qscripts\packages\gui\resources\applications\maya_new.png"))
 
@@ -779,6 +795,7 @@ class SideBar(QtGui.QFrame):
 		self.hide()
 
 		spacer = QtGui.QWidget(self)
+		spacer.setObjectName(self.NAME+'/spacer')
 		spacer.setSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Expanding)
 		sidebarLayout.addWidget(spacer)
 

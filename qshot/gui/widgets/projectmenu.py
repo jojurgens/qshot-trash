@@ -44,7 +44,7 @@ class ProjectMenu(QtGui.QMenu):
 
 		project_cache = api_cache.ProjectCache()
 		main_projects = project_cache.active_projects
-		main_projects = [x for x in main_projects 
+		main_projects = [x for x in main_projects
 						 if x['code'] and x['code'] not in ('z delete','delete','kill')]
 		more_projects = project_cache._get_more_projects_hack()
 		test_projects = project_cache._get_testprojects()
@@ -159,7 +159,7 @@ class ProjectMenu(QtGui.QMenu):
 
 	def _build_omnibar(self):
 		loader = DataLoader()
-		omnbar = omnibar.Omnibar(self, loader)
+		omnbar = omnibar.Omnibar(self, loader, objectName=self.objectName()+'/OmniBar')
 		omnbar._view.setMinimumWidth(250)
 		omnbar._view.setMaximumHeight(600)
 
