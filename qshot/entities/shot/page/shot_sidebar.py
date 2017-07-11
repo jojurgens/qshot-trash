@@ -273,8 +273,7 @@ class SideBar(sidebar.SideBar):
 		if self._stopMotion and self.config_page['page_type']=='Shot':
 			# very hacky
 			import qshot.entities.shot.page.shot_sidebar_scratch as scr
-			reload(scr)
-			quickfilters = scr.solan_lalala(self, filters)
+			quickfilters = scr.get_sm_quickFilters(self, filters)
 			if quickfilters:
 				filters['conditions']['conditions'].extend(quickfilters[0])
 				if quickfilters[1]:
