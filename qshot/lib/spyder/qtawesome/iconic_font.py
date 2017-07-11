@@ -116,6 +116,7 @@ class IconicFont(QObject):
               provided, the files will be looked up in ./fonts/
         """
         super(IconicFont, self).__init__()
+        self.setObjectName('IconicFont:%s' % args[1][1])
         self.painter = CharIconPainter()
         self.painters = {}
         self.fontname = {}

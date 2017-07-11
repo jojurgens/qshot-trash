@@ -1,3 +1,4 @@
+import traceback
 from PyQt5.QtWidgets import *
 import PyQt5.QtWidgets as _QtWidgets
 from qshot.qt.tank.debug import monitor_qobject_lifetime
@@ -876,9 +877,19 @@ class QWhatsThis(_QtWidgets.QWhatsThis):
 		super(_QtWidgets.QWhatsThis, self).__init__(*args)
 
 class QWidget(_QtWidgets.QWidget):
-	def __init__(self, *args):
-		super(_QtWidgets.QWidget, self).__init__(*args)
+	def __init__(self, parent=None):
+		super(_QtWidgets.QWidget, self).__init__(parent)
 		monitor_qobject_lifetime(self)
+
+		if parent is None:
+			tb = traceback.extract_stack()[-2]
+			if not tb[0].endswith('_ui.py'):
+				print 'Orphan QWidget - called by {2} - {0}, line {1}'.format(*tb)
+				self
+		if 'QshotWindow' in str(parent):
+			tb = traceback.extract_stack()[-2]
+			if not tb[0].endswith('_ui.py'):
+				parent
 
 class QWidgetAction(_QtWidgets.QWidgetAction):
 	def __init__(self, *args):

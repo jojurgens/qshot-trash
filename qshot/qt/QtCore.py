@@ -23,6 +23,20 @@ if qshot.QT_VERSION.startswith('PyQt'):
 	Slot = pyqtSlot
 	Property = pyqtProperty
 
+	QTAWESOME = [] # temp hack
+	from qshot.qt.tank.debug import monitor_qobject_lifetime
+	class QObject(QObject):
+		def __init__(self, parent=None):
+			if parent=='orphan qobject':
+				parent = None
+			elif self.__class__.__name__ == 'IconicFont':
+				QTAWESOME.append(self)
+			elif parent is None:
+				print 'ORPHAN QOBJECT'
+
+			super(QObject, self).__init__(parent)
+			monitor_qobject_lifetime(self)
+
 if qshot.QT_VERSION.startswith('PySide'):
 	pyqtSignal = Signal
 	pyqtSlot = Slot
