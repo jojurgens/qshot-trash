@@ -13,6 +13,7 @@ from qshot.configg.gui import look
 from qshot.qt.widgets.misc import FlatHoverButt
 import qshot.config as CONFIG
 import qshot.configg.gui as config_gui
+import qshot.config2.gui as guiconfig
 from qshot.configg.gui import scheme
 import qshot.lib.spyder.icon_manager as ima
 
@@ -41,13 +42,18 @@ LOAD_FIRST = True
 LOAD_LAST = False
 SPACE = 0
 
-if CONFIG.SPLITTABWIDGET:
+_SPLITTABWIDGET = guiconfig.splitTabWidget
+
+if _SPLITTABWIDGET:
 	from qshot.qt.widgets.splitTabWidget import SplitTabWidget, _TabWidget
 	class __LazyWidgetBase(_TabWidget):
 		pass
 	class __EntityTabWidgetBase(SplitTabWidget):
 		pass
 else:
+	# Use standard QTabWidget instead of funky SplitTabWidget with PyQt5/PySide2
+	# Todo: Implement auto expand on tab click when using standard QTabWidget
+	# Todo: Should probably use standard widget inside Maya
 	class __LazyWidgetBase(QtGui.QWidget):
 		pass
 	class __EntityTabWidgetBase(QtGui.QTabWidget):
@@ -131,12 +137,12 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		self.APP = MEGA
 
 		self._stopMotion = self.config_page['project'].get('technique') == 'Stop Motion'
-		if CONFIG.SPLITTABWIDGET:
+		if _SPLITTABWIDGET:
 			super(EntityTabWidget, self).__init__(parent, objectName=self._WIDGETNAMEX)
 		else:
 			super(EntityTabWidget, self).__init__(parent)
 
-		if not CONFIG.SPLITTABWIDGET:
+		if not _SPLITTABWIDGET:
 			self.tabBar().setObjectName('EntityTabs-tabBar')
 			self.setDocumentMode(True) ##self.setFrameStyle(QtGui.QFrame.NoFrame)
 
@@ -1534,7 +1540,7 @@ class ShotCardTab(EntityTab):
 		webbrowser.open_new_tab(page)
 
 _base = qshot.qt.widgets.stateful.StatefulFrame
-if CONFIG.SPLITTABWIDGET:
+if _SPLITTABWIDGET:
 	_base = _TabWidget
 class ExploreTab(_base):
 	_widget_namex = 'Explore'
@@ -1567,7 +1573,7 @@ class ExploreTab(_base):
 
 
 _base = QtGui.QWidget
-if CONFIG.SPLITTABWIDGET:
+if _SPLITTABWIDGET:
 	_base = _TabWidget
 class ProjectUsersTab(_base):
 	_widget_namex = 'ProjectUsers'
@@ -1646,7 +1652,7 @@ class ProjectFileSizes(_base):
 def demo():
 	mainWidget = QtGui.QWidget(None)
 	layout = QtGui.QVBoxLayout(mainWidget)
-	if CONFIG.SPLITTABWIDGET:
+	if _SPLITTABWIDGET:
 		tabWidget = TearOffableTabWidget(mainWidget)
 	else:
 		tabWidget = TearOffableTabWidget(mainWidget, _WIDGETNAMEX='sdlsdkjsd')
@@ -1654,12 +1660,12 @@ def demo():
 	layout.addWidget(tabWidget)
 
 	tabWidget.setContentsMargins(5,5,5,5)
-	if not CONFIG.SPLITTABWIDGET:
+	if not _SPLITTABWIDGET:
 		tabBar = tabWidget.tabBar()
 		tabBar.setExpanding(True)
 
 	qwidget = QtGui.QWidget
-	if CONFIG.SPLITTABWIDGET:
+	if _SPLITTABWIDGET:
 		qwidget = _TabWidget
 	#widget.setDocumentMode(True)
 	for x in ('a','b','c','d','e'):

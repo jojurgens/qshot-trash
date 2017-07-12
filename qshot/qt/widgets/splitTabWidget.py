@@ -42,7 +42,6 @@ class SplitTabWidget(QtGui.QSplitter):
 
 	def __init__(self, parent, objectName):#jj
 		""" Initialise the instance. """
-
 		QtGui.QSplitter.__init__(self, parent)#jj
 		self.setObjectName(objectName)#jj
 		self.DICT = self.__dict__#jj
