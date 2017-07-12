@@ -109,29 +109,31 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 					   actionName = 'take_submit_denoise_5k')
 			menu.addSeparator()
 
-			tpl = "\\smfile01\feature\solan3\footage\templates\solan3_denoise_template_J_OPS_clip_v001.nk"
+			tpl = r"\\smfile01\feature\solan3\footage\templates\solan3_denoise_template_J_OPS_clip_v001.nk"
 			makeAction(menu, 'Submit Nuke Denoise (clip)',
 					   lambda *x: self.submit_denoise(five_k=False, template=tpl),
 					   icon = qicons2.apps.qube_noise,
 		                actionName = 'take_submit_denoise_clip')
 
-			tpl = "\\smfile01\feature\solan3\footage\templates\solan3_denoise_template_J_OPS_5k_clip_v001.nk"
+			tpl = r"\\smfile01\feature\solan3\footage\templates\solan3_denoise_template_J_OPS_5k_clip_v001.nk"
 			makeAction(menu, 'Submit Nuke 5k Denoise (clip)',
 					   lambda *x: self.submit_denoise(five_k=True, template=tpl),
 					   icon = qicons2.apps.qube_noise,
 		                actionName = 'take_submit_denoise_clip')
-			menu.addSeparator()
 
-			makeAction(menu, 'Submit Nuke Denoise - Rotate 90',
-				       lambda *x: self.submit_denoise(five_k=False, rotate=90),
-				       icon = qicons2.apps.qube_noise,
-			           actionName = 'take_submit_denoise')
-
-			makeAction(menu, 'Submit Nuke 5k Denoise - Rotate 90',
-				       lambda *x: self.submit_denoise(five_k=True, rotate=90),
-				       icon = qicons2.apps.qube_noise,
-			           actionName = 'take_submit_denoise_5k')
-
+			# Submit rotated denoise. This died at some point
+			##menu.addSeparator()
+            ##
+			##makeAction(menu, 'Submit Nuke Denoise - Rotate 90',
+			##	       lambda *x: self.submit_denoise(five_k=False, rotate=90),
+			##	       icon = qicons2.apps.qube_noise,
+			##           actionName = 'take_submit_denoise')
+            ##
+			##makeAction(menu, 'Submit Nuke 5k Denoise - Rotate 90',
+			##	       lambda *x: self.submit_denoise(five_k=True, rotate=90),
+			##	       icon = qicons2.apps.qube_noise,
+			##           actionName = 'take_submit_denoise_5k')
+            ##
 
 		if TAKE_RESIZE:
 			self.makeAction('Compare Resize/Denoise',

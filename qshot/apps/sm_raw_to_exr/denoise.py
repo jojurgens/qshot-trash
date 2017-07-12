@@ -33,8 +33,14 @@ BLACK_FRAME = Path(r"\\smfile01\feature\solan2\black_hole\black_frame-dont_move.
 
 
 def submit_denoise(take, paths, exposure=1, default_args=None,
-                   five_k=False, dependencies=None, template=''):
-	frameranges = _get_frameranges(take, paths)
+                   five_k=False, dependencies=None, template='',
+                   paths_local = None, movejob_not_run=False):
+
+	if movejob_not_run:
+		frameranges = _get_frameranges(take, paths_local)
+	else:
+		frameranges = _get_frameranges(take, paths)
+
 	nuke_exe = r"S:\pipeline\programfiles\applications\Nuke9.0v9\Nuke9.0.exe"
 	nukefile = template or paths['nuke_denoise_template']
 	output = paths['plate_dir'] / paths['plate_name'][:-3]
@@ -45,13 +51,19 @@ def submit_denoise(take, paths, exposure=1, default_args=None,
 		if 'plate_5k' not in output:
 			raise Exception("'plate_5k' not in output")
 	output.parent.mkdir()
-	return
+
 	jobs = []
 	for framerange in frameranges:
 		cmd = str((r'"%(nuke_exe)s" -t -x '
 				   '-- "%(nukefile)s"  '
 				   'QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP') % locals())
 		jobname = str('solan3: denoise %s_x%s (nuke, %s)' % (take['code'],exposure, USERNAME))
+		if '5k_clip' in nukefile:
+			jobname += ' 5k clip'
+		elif 'clip' in nukefile:
+			jobname += ' clip'
+		elif '5k' in nukefile:
+			jobname += ' 5k'
 
 		chunks = 1
 		if len(framerange)==1:
@@ -336,10 +348,14 @@ def _get_frameranges(take, paths):
 
 
 def submit(take,
-           nuke = True, rvio = True, qshot = True,
-           exposures = None, five_k = False,
+           nuke = True,
+		   rvio = True,
+		   qshot = True,
+           exposures = None,
+		   five_k = False,
            dependencies = None,
            local_take = True,
+		   movejob_not_run = False,
            template=''):
 	if not exposures:
 		if take['exposures']:
@@ -348,24 +364,24 @@ def submit(take,
 			exposures = [1]
 
 	default_render_args = {
-##	    'omitgroups':     'hq',
-##	    'agenda_timeout': 120,
-##	    'retrysubjob':     -1,
-##	    'retrywork_delay':  5,
-##	    'retrywork':       -1,
-##	    'callbacks': [{'code': 'fail-subjob-self',
-##	                   'language': 'qube',
-##	                   'triggers': 'timeout-subjob-self-*'},
-##	                  {'code': 'fail-work-self',
-##	                   'language': 'qube',
-##	                   'triggers': 'timeout-work-self-*'}],
-'package_defaults': {
-	'prod_show':      str(take.get('projectname','')),
-	'prod_seq':       str(take.get('seqname','')),
-	'prod_shot':      str(take.get('shotname','')),
-	'prod_dept':      'denoise',
-	'prod_custom3':   'Take:%i' % take.get('id',''),
-	'prod_custom4':   'Shot:%s' % take.get('Shot>id', '')}}
+	    #'omitgroups':     'hq',
+	    #'agenda_timeout': 120,
+	    #'retrysubjob':     -1,
+	    #'retrywork_delay':  5,
+	    #'retrywork':       -1,
+	    #'callbacks': [{'code': 'fail-subjob-self',
+	    #               'language': 'qube',
+	    #               'triggers': 'timeout-subjob-self-*'},
+	    #              {'code': 'fail-work-self',
+	    #               'language': 'qube',
+	    #               'triggers': 'timeout-work-self-*'}],
+	    'package_defaults': {
+	        'prod_show':      str(take.get('projectname','')),
+	        'prod_seq':       str(take.get('seqname','')),
+	        'prod_shot':      str(take.get('shotname','')),
+	        'prod_dept':      'denoise',
+	        'prod_custom3':   'Take:%i' % take.get('id',''),
+	        'prod_custom4':   'Shot:%s' % take.get('Shot>id', '')}}
 
 	jobs = []
 	for exposure in exposures:
@@ -377,6 +393,13 @@ def submit(take,
 			# by the time the job runs, it has already been moved to the server.
 			args['moved'] = True
 		paths = take_paths.get_paths(**args)
+
+		if movejob_not_run:
+			args2 = args.copy()
+			args2['moved'] = False
+			paths_local = take_paths.get_paths(**args2)
+		else:
+			paths_local = None
 		movie_path = paths['editorial_dir'] / 'shots/comp/%s_comp.mov' % paths['shotname']
 
 		# Add audio. This doesnt work when using default gui command,
@@ -400,6 +423,8 @@ def submit(take,
 			# SUBMIT NUKE JOB
 			jobs_nuke = submit_denoise(take, paths, exposure, default_render_args,
 						               five_k=five_k, dependencies=dependencies,
+			                           paths_local=paths_local,
+						               movejob_not_run=movejob_not_run,
 						               template=template)
 			if jobs_nuke in (False, []):
 				continue

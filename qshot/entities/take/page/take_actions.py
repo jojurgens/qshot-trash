@@ -230,7 +230,7 @@ def submit_denoise(takes, five_k=False, force=False, template=''):
 				continue
 
 			take_db = scan.scan_takedir(take)
-			jobs = denoise.submit(take, five_k=five_k)
+			jobs = denoise.submit(take, five_k=five_k, template=template)
 			result.extend(map(str, jobs))
 	if result:
 		result = ('Submitted %i Qube job(s) %s'\
