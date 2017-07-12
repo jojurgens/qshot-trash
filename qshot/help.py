@@ -44,6 +44,8 @@ if _DEV:
 	take_submit_denoise    = '<b>TakeMenu.submit_denoise > take_actions.submit_denoise > qshot.apps.sm_raw_to_exr.denoise</b> - ' + take_submit_denoise
 	take_submit_denoise_5k = '<b>TakeMenu.submit_denoise > take_actions.submit_denoise > qshot.apps.sm_raw_to_exr.denoise</b> - ' + take_submit_denoise_5k
 
+take_submit_denoise_clip = take_submit_denoise
+take_submit_denoise_clip_5k = take_submit_denoise
 #--------------------------------------------------
 
 take_check_conform = """

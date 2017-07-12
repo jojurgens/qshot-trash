@@ -102,10 +102,25 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addAction(menu.menuAction())
 
 		if menu:
+
 			makeAction(menu, 'Submit Nuke 5k Denoise',
 					   lambda *x: self.submit_denoise(five_k=True),
 					   icon = qicons2.apps.qube_noise,
 					   actionName = 'take_submit_denoise_5k')
+			menu.addSeparator()
+
+			tpl = "\\smfile01\feature\solan3\footage\templates\solan3_denoise_template_J_OPS_clip_v001.nk"
+			makeAction(menu, 'Submit Nuke Denoise (clip)',
+					   lambda *x: self.submit_denoise(five_k=False, template=tpl),
+					   icon = qicons2.apps.qube_noise,
+		                actionName = 'take_submit_denoise_clip')
+
+			tpl = "\\smfile01\feature\solan3\footage\templates\solan3_denoise_template_J_OPS_5k_clip_v001.nk"
+			makeAction(menu, 'Submit Nuke 5k Denoise (clip)',
+					   lambda *x: self.submit_denoise(five_k=True, template=tpl),
+					   icon = qicons2.apps.qube_noise,
+		                actionName = 'take_submit_denoise_clip')
+			menu.addSeparator()
 
 			makeAction(menu, 'Submit Nuke Denoise - Rotate 90',
 				       lambda *x: self.submit_denoise(five_k=False, rotate=90),
@@ -146,9 +161,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		#shot_actions.solan_search_for_comp_versions(self)
 
 	# moved in 3.0 - but screw that and do it over again
-	def submit_denoise(self, five_k=False, force=False):
+	def submit_denoise(self, five_k=False, force=False, template=''):
 		takes = [slected.sourcedata for slected in self.selected]
-		take_actions.submit_denoise_guicommand(self, takes, five_k, force)
+		take_actions.submit_denoise_guicommand(self, takes, five_k, force, template)
 		#result, errors = take_actions.submit_denoise(takes, five_k, force)
 		#text = ''
 		#if errors:
