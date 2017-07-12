@@ -23,6 +23,7 @@ if qshot.QT_VERSION.startswith('PyQt'):
 	Slot = pyqtSlot
 	Property = pyqtProperty
 
+if qshot._QT5:
 	QTAWESOME = [] # temp hack
 	from qshot.qt.tank.debug import monitor_qobject_lifetime
 	class QObject(QObject):

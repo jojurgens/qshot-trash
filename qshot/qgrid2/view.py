@@ -825,7 +825,7 @@ class _ViewBase(_DragDropMixin):
 			self.setObjectName(str(self))
 		else:
 			self.setObjectName('%s-%s' % (objectName, self.__class__.__name__))
-		qtdb.monitor_qobject_lifetime(self, self.objectName())
+		qtdb.monitor_qobject_lifetime(self)
 
 
 		self.CONTROLLER = controller

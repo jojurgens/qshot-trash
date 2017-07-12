@@ -575,7 +575,11 @@ class DisplayData(QtCore.QObject):
 
 	def __init__(self, data, columns, controller, requestRefreshCallback=None,
 		         gridConfig=None, **kwargs):
-		super(DisplayData, self).__init__('orphan qobject')
+		if qshot._QT5:
+			super(DisplayData, self).__init__('orphan qobject')
+		else:
+			super(DisplayData, self).__init__()
+
 		if _TIMING:
 			self._timing = _TIMING
 			# reset timing. Bad idea - the filter box grids override the main grids

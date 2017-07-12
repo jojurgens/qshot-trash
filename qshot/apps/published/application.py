@@ -276,9 +276,9 @@ import sys
 sys.path.insert(0, r'c:\qvisten_pipeline\qshot_testing\qshot_3_0_pyside2')
 sys.path.insert(1, r'c:\qvisten_pipeline\python\py27-x64')
 import wing
-import qshot.apps.published.application as qload
-qload.refresh()
+wing.wing()
 
+import qshot.apps.published.application as qload
 app = qload.PublishApp()
 app.show()
 

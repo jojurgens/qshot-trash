@@ -56,6 +56,6 @@ if __name__=='__main__':
 	text = header
 	text += '\n'.join(entries)
 	from qshot import Path
-	f = Path(qshot.ROOT+'\qt\_patch\%s_qtwidgets.py' % qshot.QT_VERSION.lower())
-	print f
+	f = Path(qshot.ROOT+'\qt\_patch\%s_QWidgets.py' % qshot.QT_VERSION)
 	f.write(text)
+	print(f)

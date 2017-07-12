@@ -560,7 +560,7 @@ class TreeModel(_TreeModelCore):
 		self.savedSettings = savedSettings
 
 		self.setObjectName(objectName+'-Model' or str(self))
-		qtdb.monitor_qobject_lifetime(self, self.objectName())
+		qtdb.monitor_qobject_lifetime(self)
 
 		self.modelGroupBy2 = modelGroupByFORFUCKSSAKE
 		self.modelSortConfig = sortConfig

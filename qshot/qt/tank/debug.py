@@ -108,7 +108,8 @@ def dbg_info(func):
 _g_monitored_qobjects = {}
 _g_destroyed_qobjects = []
 
-def monitor_qobject_lifetime(obj, name=""):
+from functools import partial
+def monitor_qobject_lifetime(obj, *x, **xx):
     """
     Debug method to help track the lifetime of a QObject derived instance.  Hooks into
     the instances destroyed signal to report when the QObject has been destroyed.
@@ -117,50 +118,69 @@ def monitor_qobject_lifetime(obj, name=""):
     :param name:    An optional name to be appended to the debug output, useful for identifying
                     a specific instance of a class.
     """
-    msg = type(obj).__name__
-    if name:
-        msg = "%s [%s]" % (msg, name)
-    global _g_monitored_qobjects
-    uid = len(_g_monitored_qobjects)
-    _g_monitored_qobjects[uid] = msg
-    if hasattr(obj, 'destroyed') and hasattr(obj.destroyed, 'connect'):
-        obj.destroyed.connect(lambda m=msg, u=uid: _on_qobject_destroyed(m, u))
+    typeString = str(type(obj)).split("'")[-2]
+    if hasattr(obj, 'objectName') and obj.objectName():
+        objectName = '%s <%s>' % (obj.objectName(), typeString)
     else:
-        print '%s has no destroyed' % name
+        objectName = '<%s>' % typeString
+
+    try:
+        parent = obj.parent()
+        if parent is not None:
+            typeString = str(type(parent)).split("'")[-2]
+            if hasattr(parent, 'objectName') and parent.objectName():
+                parentName = '%s <%s>' % (parent.objectName(), typeString)
+            else:
+                parentName = '<%s>' % typeString
+        else:
+            parentName = '<NONE>'
+    except:
+        # QAbstractItemModel - and probably others doesn't have parents, but
+        # it does have a `parent` method
+        parentName = '<NONE>'
+
+    ##msg = type(obj).__name__
+    ##if name:
+    ##    msg = "%s [%s]" % (msg, name)
+    ##global _g_monitored_qobjects
+    ##uid = len(_g_monitored_qobjects)
+    ##_g_monitored_qobjects[uid] = msg
+    if hasattr(obj, 'destroyed') and hasattr(obj.destroyed, 'connect'):
+        obj.destroyed.connect(
+            partial(_on_qobject_destroyed,obj, objectName, parentName, 0))
+    else:
+        print '%s has no destroyed method' % name
 
 import qshot
 KEEP_ALIVE = []
-def _on_qobject_destroyed(name, uid):
+def _on_qobject_destroyed(obj, objectName, parentName, uid):
     """
-    Slot triggered whenever a monitored qobject is destroyed - reports to debug that the object
-    was destroyed.
+    Slot triggered whenever a monitored qobject is destroyed - reports to debug
+    that the object was destroyed.
 
     :param name:    Name of the instance that was destroyed
     :param uid:     Unique id of the QObject used to look it up in the monitored list
     """
-##    sg_app = sgtk.platform.current_bundle()
-##    sg_app.log_debug("%s destroyed" % name)
+    if not parentName:
+        print 'DESTROYING A POOR ORPHAN: '+objectName
 
-    if hasattr(name, 'objectName'):
-        objectName = name.objectName() or str(name)
-        print("DESTROYED %s" % objectName)
+    if qshot.QT_VERSION=='PySide2':
+        # In PySide2, we get 'Internal C++ object (QLabel) already deleted'
+        # when calling obj.parent() or obj.children()
+        print("DESTROYED %s - parent: %s" % (objectName, parentName))
     else:
-        objectName = name
-        print("DESTROYED %s - parent: %s; children: %s" % (objectName, name.parent(), name.children()))
-
-    if name.parent() is None:
-        print 'DESTROYING A POOR ORPHAN!'
+        print("DESTROYED %s - parent: %s; children: %s"
+              % (objectName, parentName, obj.children()))
 
     if qshot._PYSIDE_CRASH:
         # Keep a reference to all destroyed objects, to try to avoid crashes in Maya 2017
-        KEEP_ALIVE.append(name)
-        return
+        KEEP_ALIVE.append(obj)
 
-    global _g_monitored_qobjects
-    if uid in _g_monitored_qobjects:
-        del _g_monitored_qobjects[uid]
-
-    _g_destroyed_qobjects.append((uid,str(name)))
+    ##global _g_monitored_qobjects
+    ##if uid in _g_monitored_qobjects:
+    ##    del _g_monitored_qobjects[uid]
+    ##
+    ##_g_destroyed_qobjects.append((uid,str(obj)))
 
 def report_non_destroyed_qobjects(clear_list = True):
     """

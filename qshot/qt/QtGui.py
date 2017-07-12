@@ -20,15 +20,30 @@ elif qshot.QT_VERSION == 'PySide':
 	from PySide.QtGui import *
 
 elif qshot.QT_VERSION == 'PySide2':
+	from PySide2.QtGui import *
+	from PySide2.QtWidgets import *
+
 	if qshot._PYSIDE_CRASH:
 		import _patch
 		patchpath = os.path.dirname(_patch.__file__)
 		if patchpath not in sys.path:
 			sys.path.append(patchpath)
 		from PySide2_QWidgets import *
-	else:
-		from PySide2.QtGui import *
-		from PySide2.QtWidgets import *
+		##class QWidget(QWidget):
+		##	def __init__(self, parent=None):
+		##		super(QWidget, self).__init__(parent)
+		##		monitor_qobject_lifetime(self)
+        ##
+		##		if parent is None:
+		##			tb = traceback.extract_stack()[-2]
+		##			if not tb[0].endswith('_ui.py'):
+		##				print 'Orphan QWidget - called by {2} - {0}, line {1}'.format(*tb)
+		##				self
+		##		if 'QshotWindow' in str(parent):
+		##			tb = traceback.extract_stack()[-2]
+		##			if not tb[0].endswith('_ui.py'):
+		##				parent
+
 	from PySide2 import QtCore
 
 if qshot.QT_VERSION in ('PyQt5', 'PySide2'):

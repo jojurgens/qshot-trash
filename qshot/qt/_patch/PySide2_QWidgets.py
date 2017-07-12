@@ -1,18 +1,11 @@
 import traceback
 import qshot
-if qshot.QT_VERSION=='PyQt5':
-	from PyQt5.QtWidgets import *
-	import PyQt5.QtWidgets as _QtWidgets
-else:
-	from PySide2.QtWidgets import *
-	import PySide2.QtWidgets as _QtWidgets
+from PySide2.QtWidgets import *
 from qshot.qt.tank.debug import monitor_qobject_lifetime
 
-
-
-class QWidget(_QtWidgets.QWidget):
+class QWidget(QWidget):
 	def __init__(self, parent=None):
-		super(_QtWidgets.QWidget, self).__init__(parent)
+		super(QWidget, self).__init__(parent)
 		monitor_qobject_lifetime(self)
 
 		if parent is None:
@@ -25,876 +18,876 @@ class QWidget(_QtWidgets.QWidget):
 			if not tb[0].endswith('_ui.py'):
 				parent
 
-class QAbstractButton(_QtWidgets.QAbstractButton):
+class QAbstractButton(QAbstractButton):
 	def __init__(self, *args):
-		super(_QtWidgets.QAbstractButton, self).__init__(*args)
+		super(QAbstractButton, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QAbstractGraphicsShapeItem(_QtWidgets.QAbstractGraphicsShapeItem):
+class QAbstractGraphicsShapeItem(QAbstractGraphicsShapeItem):
 	def __init__(self, *args):
-		super(_QtWidgets.QAbstractGraphicsShapeItem, self).__init__(*args)
+		super(QAbstractGraphicsShapeItem, self).__init__(*args)
 
-class QAbstractItemDelegate(_QtWidgets.QAbstractItemDelegate):
+class QAbstractItemDelegate(QAbstractItemDelegate):
 	def __init__(self, *args):
-		super(_QtWidgets.QAbstractItemDelegate, self).__init__(*args)
+		super(QAbstractItemDelegate, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QAbstractItemView(_QtWidgets.QAbstractItemView):
+class QAbstractItemView(QAbstractItemView):
 	def __init__(self, *args):
-		super(_QtWidgets.QAbstractItemView, self).__init__(*args)
+		super(QAbstractItemView, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QAbstractScrollArea(_QtWidgets.QAbstractScrollArea):
+class QAbstractScrollArea(QAbstractScrollArea):
 	def __init__(self, *args):
-		super(_QtWidgets.QAbstractScrollArea, self).__init__(*args)
+		super(QAbstractScrollArea, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QAbstractSlider(_QtWidgets.QAbstractSlider):
+class QAbstractSlider(QAbstractSlider):
 	def __init__(self, *args):
-		super(_QtWidgets.QAbstractSlider, self).__init__(*args)
+		super(QAbstractSlider, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QAbstractSpinBox(_QtWidgets.QAbstractSpinBox):
+class QAbstractSpinBox(QAbstractSpinBox):
 	def __init__(self, *args):
-		super(_QtWidgets.QAbstractSpinBox, self).__init__(*args)
+		super(QAbstractSpinBox, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QAction(_QtWidgets.QAction):
+class QAction(QAction):
 	def __init__(self, *args):
-		super(_QtWidgets.QAction, self).__init__(*args)
+		super(QAction, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QActionGroup(_QtWidgets.QActionGroup):
+class QActionGroup(QActionGroup):
 	def __init__(self, *args):
-		super(_QtWidgets.QActionGroup, self).__init__(*args)
+		super(QActionGroup, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QApplication(_QtWidgets.QApplication):
+class QApplication(QApplication):
 	def __init__(self, *args):
-		super(_QtWidgets.QApplication, self).__init__(*args)
+		super(QApplication, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QBoxLayout(_QtWidgets.QBoxLayout):
+class QBoxLayout(QBoxLayout):
 	def __init__(self, *args):
-		super(_QtWidgets.QBoxLayout, self).__init__(*args)
+		super(QBoxLayout, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QButtonGroup(_QtWidgets.QButtonGroup):
+class QButtonGroup(QButtonGroup):
 	def __init__(self, *args):
-		super(_QtWidgets.QButtonGroup, self).__init__(*args)
+		super(QButtonGroup, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QCalendarWidget(_QtWidgets.QCalendarWidget):
+class QCalendarWidget(QCalendarWidget):
 	def __init__(self, *args):
-		super(_QtWidgets.QCalendarWidget, self).__init__(*args)
+		super(QCalendarWidget, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QCheckBox(_QtWidgets.QCheckBox):
+class QCheckBox(QCheckBox):
 	def __init__(self, *args):
-		super(_QtWidgets.QCheckBox, self).__init__(*args)
+		super(QCheckBox, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QColorDialog(_QtWidgets.QColorDialog):
+class QColorDialog(QColorDialog):
 	def __init__(self, *args):
-		super(_QtWidgets.QColorDialog, self).__init__(*args)
+		super(QColorDialog, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QColumnView(_QtWidgets.QColumnView):
+class QColumnView(QColumnView):
 	def __init__(self, *args):
-		super(_QtWidgets.QColumnView, self).__init__(*args)
+		super(QColumnView, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QComboBox(_QtWidgets.QComboBox):
+class QComboBox(QComboBox):
 	def __init__(self, *args):
-		super(_QtWidgets.QComboBox, self).__init__(*args)
+		super(QComboBox, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QCommandLinkButton(_QtWidgets.QCommandLinkButton):
+class QCommandLinkButton(QCommandLinkButton):
 	def __init__(self, *args):
-		super(_QtWidgets.QCommandLinkButton, self).__init__(*args)
+		super(QCommandLinkButton, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QCommonStyle(_QtWidgets.QCommonStyle):
+class QCommonStyle(QCommonStyle):
 	def __init__(self, *args):
-		super(_QtWidgets.QCommonStyle, self).__init__(*args)
+		super(QCommonStyle, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QCompleter(_QtWidgets.QCompleter):
+class QCompleter(QCompleter):
 	def __init__(self, *args):
-		super(_QtWidgets.QCompleter, self).__init__(*args)
+		super(QCompleter, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QDataWidgetMapper(_QtWidgets.QDataWidgetMapper):
+class QDataWidgetMapper(QDataWidgetMapper):
 	def __init__(self, *args):
-		super(_QtWidgets.QDataWidgetMapper, self).__init__(*args)
+		super(QDataWidgetMapper, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QDateEdit(_QtWidgets.QDateEdit):
+class QDateEdit(QDateEdit):
 	def __init__(self, *args):
-		super(_QtWidgets.QDateEdit, self).__init__(*args)
+		super(QDateEdit, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QDateTimeEdit(_QtWidgets.QDateTimeEdit):
+class QDateTimeEdit(QDateTimeEdit):
 	def __init__(self, *args):
-		super(_QtWidgets.QDateTimeEdit, self).__init__(*args)
+		super(QDateTimeEdit, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QDesktopWidget(_QtWidgets.QDesktopWidget):
+class QDesktopWidget(QDesktopWidget):
 	def __init__(self, *args):
-		super(_QtWidgets.QDesktopWidget, self).__init__(*args)
+		super(QDesktopWidget, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QDial(_QtWidgets.QDial):
+class QDial(QDial):
 	def __init__(self, *args):
-		super(_QtWidgets.QDial, self).__init__(*args)
+		super(QDial, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QDialog(_QtWidgets.QDialog):
+class QDialog(QDialog):
 	def __init__(self, *args):
-		super(_QtWidgets.QDialog, self).__init__(*args)
+		super(QDialog, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QDialogButtonBox(_QtWidgets.QDialogButtonBox):
+class QDialogButtonBox(QDialogButtonBox):
 	def __init__(self, *args):
-		super(_QtWidgets.QDialogButtonBox, self).__init__(*args)
+		super(QDialogButtonBox, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QDirModel(_QtWidgets.QDirModel):
+class QDirModel(QDirModel):
 	def __init__(self, *args):
-		super(_QtWidgets.QDirModel, self).__init__(*args)
+		super(QDirModel, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QDockWidget(_QtWidgets.QDockWidget):
+class QDockWidget(QDockWidget):
 	def __init__(self, *args):
-		super(_QtWidgets.QDockWidget, self).__init__(*args)
+		super(QDockWidget, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QDoubleSpinBox(_QtWidgets.QDoubleSpinBox):
+class QDoubleSpinBox(QDoubleSpinBox):
 	def __init__(self, *args):
-		super(_QtWidgets.QDoubleSpinBox, self).__init__(*args)
+		super(QDoubleSpinBox, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QErrorMessage(_QtWidgets.QErrorMessage):
+class QErrorMessage(QErrorMessage):
 	def __init__(self, *args):
-		super(_QtWidgets.QErrorMessage, self).__init__(*args)
+		super(QErrorMessage, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QFileDialog(_QtWidgets.QFileDialog):
+class QFileDialog(QFileDialog):
 	def __init__(self, *args):
-		super(_QtWidgets.QFileDialog, self).__init__(*args)
+		super(QFileDialog, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QFileIconProvider(_QtWidgets.QFileIconProvider):
+class QFileIconProvider(QFileIconProvider):
 	def __init__(self, *args):
-		super(_QtWidgets.QFileIconProvider, self).__init__(*args)
+		super(QFileIconProvider, self).__init__(*args)
 
-class QFileSystemModel(_QtWidgets.QFileSystemModel):
+class QFileSystemModel(QFileSystemModel):
 	def __init__(self, *args):
-		super(_QtWidgets.QFileSystemModel, self).__init__(*args)
+		super(QFileSystemModel, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QFocusFrame(_QtWidgets.QFocusFrame):
+class QFocusFrame(QFocusFrame):
 	def __init__(self, *args):
-		super(_QtWidgets.QFocusFrame, self).__init__(*args)
+		super(QFocusFrame, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QFontComboBox(_QtWidgets.QFontComboBox):
+class QFontComboBox(QFontComboBox):
 	def __init__(self, *args):
-		super(_QtWidgets.QFontComboBox, self).__init__(*args)
+		super(QFontComboBox, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QFontDialog(_QtWidgets.QFontDialog):
+class QFontDialog(QFontDialog):
 	def __init__(self, *args):
-		super(_QtWidgets.QFontDialog, self).__init__(*args)
+		super(QFontDialog, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QFormLayout(_QtWidgets.QFormLayout):
+class QFormLayout(QFormLayout):
 	def __init__(self, *args):
-		super(_QtWidgets.QFormLayout, self).__init__(*args)
+		super(QFormLayout, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QFrame(_QtWidgets.QFrame):
+class QFrame(QFrame):
 	def __init__(self, *args):
-		super(_QtWidgets.QFrame, self).__init__(*args)
+		super(QFrame, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QGesture(_QtWidgets.QGesture):
+class QGesture(QGesture):
 	def __init__(self, *args):
-		super(_QtWidgets.QGesture, self).__init__(*args)
+		super(QGesture, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QGestureEvent(_QtWidgets.QGestureEvent):
+class QGestureEvent(QGestureEvent):
 	def __init__(self, *args):
-		super(_QtWidgets.QGestureEvent, self).__init__(*args)
+		super(QGestureEvent, self).__init__(*args)
 
-class QGestureRecognizer(_QtWidgets.QGestureRecognizer):
+class QGestureRecognizer(QGestureRecognizer):
 	def __init__(self, *args):
-		super(_QtWidgets.QGestureRecognizer, self).__init__(*args)
+		super(QGestureRecognizer, self).__init__(*args)
 
-class QGraphicsAnchor(_QtWidgets.QGraphicsAnchor):
-	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsAnchor, self).__init__(*args)
-		monitor_qobject_lifetime(self)
+##class QGraphicsAnchor(QGraphicsAnchor):
+##	def __init__(self, *args):
+##		super(QGraphicsAnchor, self).__init__(*args)
+##		monitor_qobject_lifetime(self)
 
-class QGraphicsAnchorLayout(_QtWidgets.QGraphicsAnchorLayout):
+class QGraphicsAnchorLayout(QGraphicsAnchorLayout):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsAnchorLayout, self).__init__(*args)
+		super(QGraphicsAnchorLayout, self).__init__(*args)
 
-class QGraphicsBlurEffect(_QtWidgets.QGraphicsBlurEffect):
+class QGraphicsBlurEffect(QGraphicsBlurEffect):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsBlurEffect, self).__init__(*args)
+		super(QGraphicsBlurEffect, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QGraphicsColorizeEffect(_QtWidgets.QGraphicsColorizeEffect):
+class QGraphicsColorizeEffect(QGraphicsColorizeEffect):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsColorizeEffect, self).__init__(*args)
+		super(QGraphicsColorizeEffect, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QGraphicsDropShadowEffect(_QtWidgets.QGraphicsDropShadowEffect):
+class QGraphicsDropShadowEffect(QGraphicsDropShadowEffect):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsDropShadowEffect, self).__init__(*args)
+		super(QGraphicsDropShadowEffect, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QGraphicsEffect(_QtWidgets.QGraphicsEffect):
+class QGraphicsEffect(QGraphicsEffect):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsEffect, self).__init__(*args)
+		super(QGraphicsEffect, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QGraphicsEllipseItem(_QtWidgets.QGraphicsEllipseItem):
+class QGraphicsEllipseItem(QGraphicsEllipseItem):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsEllipseItem, self).__init__(*args)
+		super(QGraphicsEllipseItem, self).__init__(*args)
 
-class QGraphicsGridLayout(_QtWidgets.QGraphicsGridLayout):
+class QGraphicsGridLayout(QGraphicsGridLayout):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsGridLayout, self).__init__(*args)
+		super(QGraphicsGridLayout, self).__init__(*args)
 
-class QGraphicsItem(_QtWidgets.QGraphicsItem):
+class QGraphicsItem(QGraphicsItem):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsItem, self).__init__(*args)
+		super(QGraphicsItem, self).__init__(*args)
 
-class QGraphicsItemAnimation(_QtWidgets.QGraphicsItemAnimation):
+class QGraphicsItemAnimation(QGraphicsItemAnimation):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsItemAnimation, self).__init__(*args)
+		super(QGraphicsItemAnimation, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QGraphicsItemGroup(_QtWidgets.QGraphicsItemGroup):
+class QGraphicsItemGroup(QGraphicsItemGroup):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsItemGroup, self).__init__(*args)
+		super(QGraphicsItemGroup, self).__init__(*args)
 
-class QGraphicsLayout(_QtWidgets.QGraphicsLayout):
+class QGraphicsLayout(QGraphicsLayout):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsLayout, self).__init__(*args)
+		super(QGraphicsLayout, self).__init__(*args)
 
-class QGraphicsLayoutItem(_QtWidgets.QGraphicsLayoutItem):
+class QGraphicsLayoutItem(QGraphicsLayoutItem):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsLayoutItem, self).__init__(*args)
+		super(QGraphicsLayoutItem, self).__init__(*args)
 
-class QGraphicsLineItem(_QtWidgets.QGraphicsLineItem):
+class QGraphicsLineItem(QGraphicsLineItem):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsLineItem, self).__init__(*args)
+		super(QGraphicsLineItem, self).__init__(*args)
 
-class QGraphicsLinearLayout(_QtWidgets.QGraphicsLinearLayout):
+class QGraphicsLinearLayout(QGraphicsLinearLayout):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsLinearLayout, self).__init__(*args)
+		super(QGraphicsLinearLayout, self).__init__(*args)
 
-class QGraphicsObject(_QtWidgets.QGraphicsObject):
+class QGraphicsObject(QGraphicsObject):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsObject, self).__init__(*args)
+		super(QGraphicsObject, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QGraphicsOpacityEffect(_QtWidgets.QGraphicsOpacityEffect):
+class QGraphicsOpacityEffect(QGraphicsOpacityEffect):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsOpacityEffect, self).__init__(*args)
+		super(QGraphicsOpacityEffect, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QGraphicsPathItem(_QtWidgets.QGraphicsPathItem):
+class QGraphicsPathItem(QGraphicsPathItem):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsPathItem, self).__init__(*args)
+		super(QGraphicsPathItem, self).__init__(*args)
 
-class QGraphicsPixmapItem(_QtWidgets.QGraphicsPixmapItem):
+class QGraphicsPixmapItem(QGraphicsPixmapItem):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsPixmapItem, self).__init__(*args)
+		super(QGraphicsPixmapItem, self).__init__(*args)
 
-class QGraphicsPolygonItem(_QtWidgets.QGraphicsPolygonItem):
+class QGraphicsPolygonItem(QGraphicsPolygonItem):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsPolygonItem, self).__init__(*args)
+		super(QGraphicsPolygonItem, self).__init__(*args)
 
-class QGraphicsProxyWidget(_QtWidgets.QGraphicsProxyWidget):
+class QGraphicsProxyWidget(QGraphicsProxyWidget):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsProxyWidget, self).__init__(*args)
+		super(QGraphicsProxyWidget, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QGraphicsRectItem(_QtWidgets.QGraphicsRectItem):
+class QGraphicsRectItem(QGraphicsRectItem):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsRectItem, self).__init__(*args)
+		super(QGraphicsRectItem, self).__init__(*args)
 
-class QGraphicsRotation(_QtWidgets.QGraphicsRotation):
+class QGraphicsRotation(QGraphicsRotation):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsRotation, self).__init__(*args)
+		super(QGraphicsRotation, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QGraphicsScale(_QtWidgets.QGraphicsScale):
+class QGraphicsScale(QGraphicsScale):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsScale, self).__init__(*args)
+		super(QGraphicsScale, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QGraphicsScene(_QtWidgets.QGraphicsScene):
+class QGraphicsScene(QGraphicsScene):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsScene, self).__init__(*args)
+		super(QGraphicsScene, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QGraphicsSceneContextMenuEvent(_QtWidgets.QGraphicsSceneContextMenuEvent):
+class QGraphicsSceneContextMenuEvent(QGraphicsSceneContextMenuEvent):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsSceneContextMenuEvent, self).__init__(*args)
+		super(QGraphicsSceneContextMenuEvent, self).__init__(*args)
 
-class QGraphicsSceneDragDropEvent(_QtWidgets.QGraphicsSceneDragDropEvent):
+class QGraphicsSceneDragDropEvent(QGraphicsSceneDragDropEvent):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsSceneDragDropEvent, self).__init__(*args)
+		super(QGraphicsSceneDragDropEvent, self).__init__(*args)
 
-class QGraphicsSceneEvent(_QtWidgets.QGraphicsSceneEvent):
+class QGraphicsSceneEvent(QGraphicsSceneEvent):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsSceneEvent, self).__init__(*args)
+		super(QGraphicsSceneEvent, self).__init__(*args)
 
-class QGraphicsSceneHelpEvent(_QtWidgets.QGraphicsSceneHelpEvent):
+class QGraphicsSceneHelpEvent(QGraphicsSceneHelpEvent):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsSceneHelpEvent, self).__init__(*args)
+		super(QGraphicsSceneHelpEvent, self).__init__(*args)
 
-class QGraphicsSceneHoverEvent(_QtWidgets.QGraphicsSceneHoverEvent):
+class QGraphicsSceneHoverEvent(QGraphicsSceneHoverEvent):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsSceneHoverEvent, self).__init__(*args)
+		super(QGraphicsSceneHoverEvent, self).__init__(*args)
 
-class QGraphicsSceneMouseEvent(_QtWidgets.QGraphicsSceneMouseEvent):
+class QGraphicsSceneMouseEvent(QGraphicsSceneMouseEvent):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsSceneMouseEvent, self).__init__(*args)
+		super(QGraphicsSceneMouseEvent, self).__init__(*args)
 
-class QGraphicsSceneMoveEvent(_QtWidgets.QGraphicsSceneMoveEvent):
+class QGraphicsSceneMoveEvent(QGraphicsSceneMoveEvent):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsSceneMoveEvent, self).__init__(*args)
+		super(QGraphicsSceneMoveEvent, self).__init__(*args)
 
-class QGraphicsSceneResizeEvent(_QtWidgets.QGraphicsSceneResizeEvent):
+class QGraphicsSceneResizeEvent(QGraphicsSceneResizeEvent):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsSceneResizeEvent, self).__init__(*args)
+		super(QGraphicsSceneResizeEvent, self).__init__(*args)
 
-class QGraphicsSceneWheelEvent(_QtWidgets.QGraphicsSceneWheelEvent):
+class QGraphicsSceneWheelEvent(QGraphicsSceneWheelEvent):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsSceneWheelEvent, self).__init__(*args)
+		super(QGraphicsSceneWheelEvent, self).__init__(*args)
 
-class QGraphicsSimpleTextItem(_QtWidgets.QGraphicsSimpleTextItem):
+class QGraphicsSimpleTextItem(QGraphicsSimpleTextItem):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsSimpleTextItem, self).__init__(*args)
+		super(QGraphicsSimpleTextItem, self).__init__(*args)
 
-class QGraphicsTextItem(_QtWidgets.QGraphicsTextItem):
+class QGraphicsTextItem(QGraphicsTextItem):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsTextItem, self).__init__(*args)
+		super(QGraphicsTextItem, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QGraphicsTransform(_QtWidgets.QGraphicsTransform):
+class QGraphicsTransform(QGraphicsTransform):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsTransform, self).__init__(*args)
+		super(QGraphicsTransform, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QGraphicsView(_QtWidgets.QGraphicsView):
+class QGraphicsView(QGraphicsView):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsView, self).__init__(*args)
+		super(QGraphicsView, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QGraphicsWidget(_QtWidgets.QGraphicsWidget):
+class QGraphicsWidget(QGraphicsWidget):
 	def __init__(self, *args):
-		super(_QtWidgets.QGraphicsWidget, self).__init__(*args)
+		super(QGraphicsWidget, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QGridLayout(_QtWidgets.QGridLayout):
+class QGridLayout(QGridLayout):
 	def __init__(self, *args):
-		super(_QtWidgets.QGridLayout, self).__init__(*args)
+		super(QGridLayout, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QGroupBox(_QtWidgets.QGroupBox):
+class QGroupBox(QGroupBox):
 	def __init__(self, *args):
-		super(_QtWidgets.QGroupBox, self).__init__(*args)
+		super(QGroupBox, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QHBoxLayout(_QtWidgets.QHBoxLayout):
+class QHBoxLayout(QHBoxLayout):
 	def __init__(self, *args):
-		super(_QtWidgets.QHBoxLayout, self).__init__(*args)
+		super(QHBoxLayout, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QHeaderView(_QtWidgets.QHeaderView):
+class QHeaderView(QHeaderView):
 	def __init__(self, *args):
-		super(_QtWidgets.QHeaderView, self).__init__(*args)
+		super(QHeaderView, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QInputDialog(_QtWidgets.QInputDialog):
+class QInputDialog(QInputDialog):
 	def __init__(self, *args):
-		super(_QtWidgets.QInputDialog, self).__init__(*args)
+		super(QInputDialog, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QItemDelegate(_QtWidgets.QItemDelegate):
+class QItemDelegate(QItemDelegate):
 	def __init__(self, *args):
-		super(_QtWidgets.QItemDelegate, self).__init__(*args)
+		super(QItemDelegate, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QItemEditorCreatorBase(_QtWidgets.QItemEditorCreatorBase):
+class QItemEditorCreatorBase(QItemEditorCreatorBase):
 	def __init__(self, *args):
-		super(_QtWidgets.QItemEditorCreatorBase, self).__init__(*args)
+		super(QItemEditorCreatorBase, self).__init__(*args)
 
-class QItemEditorFactory(_QtWidgets.QItemEditorFactory):
+class QItemEditorFactory(QItemEditorFactory):
 	def __init__(self, *args):
-		super(_QtWidgets.QItemEditorFactory, self).__init__(*args)
+		super(QItemEditorFactory, self).__init__(*args)
 
-class QKeyEventTransition(_QtWidgets.QKeyEventTransition):
+class QKeyEventTransition(QKeyEventTransition):
 	def __init__(self, *args):
-		super(_QtWidgets.QKeyEventTransition, self).__init__(*args)
+		super(QKeyEventTransition, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QLCDNumber(_QtWidgets.QLCDNumber):
+class QLCDNumber(QLCDNumber):
 	def __init__(self, *args):
-		super(_QtWidgets.QLCDNumber, self).__init__(*args)
+		super(QLCDNumber, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QLabel(_QtWidgets.QLabel):
+class QLabel(QLabel):
 	def __init__(self, *args):
-		super(_QtWidgets.QLabel, self).__init__(*args)
+		super(QLabel, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QLayout(_QtWidgets.QLayout):
+class QLayout(QLayout):
 	def __init__(self, *args):
-		super(_QtWidgets.QLayout, self).__init__(*args)
+		super(QLayout, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QLayoutItem(_QtWidgets.QLayoutItem):
+class QLayoutItem(QLayoutItem):
 	def __init__(self, *args):
-		super(_QtWidgets.QLayoutItem, self).__init__(*args)
+		super(QLayoutItem, self).__init__(*args)
 
-class QLineEdit(_QtWidgets.QLineEdit):
+class QLineEdit(QLineEdit):
 	def __init__(self, *args):
-		super(_QtWidgets.QLineEdit, self).__init__(*args)
+		super(QLineEdit, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QListWidget(_QtWidgets.QListWidget):
+class QListWidget(QListWidget):
 	def __init__(self, *args):
-		super(_QtWidgets.QListWidget, self).__init__(*args)
+		super(QListWidget, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QListWidgetItem(_QtWidgets.QListWidgetItem):
+class QListWidgetItem(QListWidgetItem):
 	def __init__(self, *args):
-		super(_QtWidgets.QListWidgetItem, self).__init__(*args)
+		super(QListWidgetItem, self).__init__(*args)
 
-class QMainWindow(_QtWidgets.QMainWindow):
-	def __init__(self, *args):
-		super(_QtWidgets.QMainWindow, self).__init__(*args)
-		monitor_qobject_lifetime(self)
+##class QMainWindow(QMainWindow):
+##	def __init__(self, *args):
+##		super(QMainWindow, self).__init__(*args)
+##		monitor_qobject_lifetime(self)
 
-class QMdiArea(_QtWidgets.QMdiArea):
+class QMdiArea(QMdiArea):
 	def __init__(self, *args):
-		super(_QtWidgets.QMdiArea, self).__init__(*args)
+		super(QMdiArea, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QMdiSubWindow(_QtWidgets.QMdiSubWindow):
+class QMdiSubWindow(QMdiSubWindow):
 	def __init__(self, *args):
-		super(_QtWidgets.QMdiSubWindow, self).__init__(*args)
+		super(QMdiSubWindow, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QMenu(_QtWidgets.QMenu):
+class QMenu(QMenu):
 	def __init__(self, *args):
-		super(_QtWidgets.QMenu, self).__init__(*args)
+		super(QMenu, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QMenuBar(_QtWidgets.QMenuBar):
+class QMenuBar(QMenuBar):
 	def __init__(self, *args):
-		super(_QtWidgets.QMenuBar, self).__init__(*args)
+		super(QMenuBar, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QMessageBox(_QtWidgets.QMessageBox):
+class QMessageBox(QMessageBox):
 	def __init__(self, *args):
-		super(_QtWidgets.QMessageBox, self).__init__(*args)
+		super(QMessageBox, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QMouseEventTransition(_QtWidgets.QMouseEventTransition):
+class QMouseEventTransition(QMouseEventTransition):
 	def __init__(self, *args):
-		super(_QtWidgets.QMouseEventTransition, self).__init__(*args)
+		super(QMouseEventTransition, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QPanGesture(_QtWidgets.QPanGesture):
+class QPanGesture(QPanGesture):
 	def __init__(self, *args):
-		super(_QtWidgets.QPanGesture, self).__init__(*args)
+		super(QPanGesture, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QPinchGesture(_QtWidgets.QPinchGesture):
+class QPinchGesture(QPinchGesture):
 	def __init__(self, *args):
-		super(_QtWidgets.QPinchGesture, self).__init__(*args)
+		super(QPinchGesture, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QPlainTextDocumentLayout(_QtWidgets.QPlainTextDocumentLayout):
+class QPlainTextDocumentLayout(QPlainTextDocumentLayout):
 	def __init__(self, *args):
-		super(_QtWidgets.QPlainTextDocumentLayout, self).__init__(*args)
+		super(QPlainTextDocumentLayout, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QPlainTextEdit(_QtWidgets.QPlainTextEdit):
+class QPlainTextEdit(QPlainTextEdit):
 	def __init__(self, *args):
-		super(_QtWidgets.QPlainTextEdit, self).__init__(*args)
+		super(QPlainTextEdit, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QProgressBar(_QtWidgets.QProgressBar):
+class QProgressBar(QProgressBar):
 	def __init__(self, *args):
-		super(_QtWidgets.QProgressBar, self).__init__(*args)
+		super(QProgressBar, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QProgressDialog(_QtWidgets.QProgressDialog):
+class QProgressDialog(QProgressDialog):
 	def __init__(self, *args):
-		super(_QtWidgets.QProgressDialog, self).__init__(*args)
+		super(QProgressDialog, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QPushButton(_QtWidgets.QPushButton):
+class QPushButton(QPushButton):
 	def __init__(self, *args):
-		super(_QtWidgets.QPushButton, self).__init__(*args)
+		super(QPushButton, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QRadioButton(_QtWidgets.QRadioButton):
+class QRadioButton(QRadioButton):
 	def __init__(self, *args):
-		super(_QtWidgets.QRadioButton, self).__init__(*args)
+		super(QRadioButton, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QRubberBand(_QtWidgets.QRubberBand):
+class QRubberBand(QRubberBand):
 	def __init__(self, *args):
-		super(_QtWidgets.QRubberBand, self).__init__(*args)
+		super(QRubberBand, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QScrollArea(_QtWidgets.QScrollArea):
+class QScrollArea(QScrollArea):
 	def __init__(self, *args):
-		super(_QtWidgets.QScrollArea, self).__init__(*args)
+		super(QScrollArea, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QScrollBar(_QtWidgets.QScrollBar):
+class QScrollBar(QScrollBar):
 	def __init__(self, *args):
-		super(_QtWidgets.QScrollBar, self).__init__(*args)
+		super(QScrollBar, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QShortcut(_QtWidgets.QShortcut):
+class QShortcut(QShortcut):
 	def __init__(self, *args):
-		super(_QtWidgets.QShortcut, self).__init__(*args)
+		super(QShortcut, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QSizeGrip(_QtWidgets.QSizeGrip):
+class QSizeGrip(QSizeGrip):
 	def __init__(self, *args):
-		super(_QtWidgets.QSizeGrip, self).__init__(*args)
+		super(QSizeGrip, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QSizePolicy(_QtWidgets.QSizePolicy):
+class QSizePolicy(QSizePolicy):
 	def __init__(self, *args):
-		super(_QtWidgets.QSizePolicy, self).__init__(*args)
+		super(QSizePolicy, self).__init__(*args)
 
-class QSlider(_QtWidgets.QSlider):
+class QSlider(QSlider):
 	def __init__(self, *args):
-		super(_QtWidgets.QSlider, self).__init__(*args)
+		super(QSlider, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QSpacerItem(_QtWidgets.QSpacerItem):
+class QSpacerItem(QSpacerItem):
 	def __init__(self, *args):
-		super(_QtWidgets.QSpacerItem, self).__init__(*args)
+		super(QSpacerItem, self).__init__(*args)
 
-class QSpinBox(_QtWidgets.QSpinBox):
+class QSpinBox(QSpinBox):
 	def __init__(self, *args):
-		super(_QtWidgets.QSpinBox, self).__init__(*args)
+		super(QSpinBox, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QSplashScreen(_QtWidgets.QSplashScreen):
+class QSplashScreen(QSplashScreen):
 	def __init__(self, *args):
-		super(_QtWidgets.QSplashScreen, self).__init__(*args)
+		super(QSplashScreen, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QSplitter(_QtWidgets.QSplitter):
+class QSplitter(QSplitter):
 	def __init__(self, *args):
-		super(_QtWidgets.QSplitter, self).__init__(*args)
+		super(QSplitter, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QSplitterHandle(_QtWidgets.QSplitterHandle):
+class QSplitterHandle(QSplitterHandle):
 	def __init__(self, *args):
-		super(_QtWidgets.QSplitterHandle, self).__init__(*args)
+		super(QSplitterHandle, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QStackedLayout(_QtWidgets.QStackedLayout):
+class QStackedLayout(QStackedLayout):
 	def __init__(self, *args):
-		super(_QtWidgets.QStackedLayout, self).__init__(*args)
+		super(QStackedLayout, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QStackedWidget(_QtWidgets.QStackedWidget):
+class QStackedWidget(QStackedWidget):
 	def __init__(self, *args):
-		super(_QtWidgets.QStackedWidget, self).__init__(*args)
+		super(QStackedWidget, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QStatusBar(_QtWidgets.QStatusBar):
+class QStatusBar(QStatusBar):
 	def __init__(self, *args):
-		super(_QtWidgets.QStatusBar, self).__init__(*args)
+		super(QStatusBar, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QStyle(_QtWidgets.QStyle):
+class QStyle(QStyle):
 	def __init__(self, *args):
-		super(_QtWidgets.QStyle, self).__init__(*args)
+		super(QStyle, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QStyleFactory(_QtWidgets.QStyleFactory):
+class QStyleFactory(QStyleFactory):
 	def __init__(self, *args):
-		super(_QtWidgets.QStyleFactory, self).__init__(*args)
+		super(QStyleFactory, self).__init__(*args)
 
-class QStyleHintReturn(_QtWidgets.QStyleHintReturn):
+class QStyleHintReturn(QStyleHintReturn):
 	def __init__(self, *args):
-		super(_QtWidgets.QStyleHintReturn, self).__init__(*args)
+		super(QStyleHintReturn, self).__init__(*args)
 
-class QStyleHintReturnMask(_QtWidgets.QStyleHintReturnMask):
+class QStyleHintReturnMask(QStyleHintReturnMask):
 	def __init__(self, *args):
-		super(_QtWidgets.QStyleHintReturnMask, self).__init__(*args)
+		super(QStyleHintReturnMask, self).__init__(*args)
 
-class QStyleHintReturnVariant(_QtWidgets.QStyleHintReturnVariant):
+class QStyleHintReturnVariant(QStyleHintReturnVariant):
 	def __init__(self, *args):
-		super(_QtWidgets.QStyleHintReturnVariant, self).__init__(*args)
+		super(QStyleHintReturnVariant, self).__init__(*args)
 
-class QStyleOption(_QtWidgets.QStyleOption):
+class QStyleOption(QStyleOption):
 	def __init__(self, *args):
-		super(_QtWidgets.QStyleOption, self).__init__(*args)
+		super(QStyleOption, self).__init__(*args)
 
-class QStyleOptionButton(_QtWidgets.QStyleOptionButton):
+class QStyleOptionButton(QStyleOptionButton):
 	def __init__(self, *args):
-		super(_QtWidgets.QStyleOptionButton, self).__init__(*args)
+		super(QStyleOptionButton, self).__init__(*args)
 
-class QStyleOptionComboBox(_QtWidgets.QStyleOptionComboBox):
+class QStyleOptionComboBox(QStyleOptionComboBox):
 	def __init__(self, *args):
-		super(_QtWidgets.QStyleOptionComboBox, self).__init__(*args)
+		super(QStyleOptionComboBox, self).__init__(*args)
 
-class QStyleOptionComplex(_QtWidgets.QStyleOptionComplex):
+class QStyleOptionComplex(QStyleOptionComplex):
 	def __init__(self, *args):
-		super(_QtWidgets.QStyleOptionComplex, self).__init__(*args)
+		super(QStyleOptionComplex, self).__init__(*args)
 
-class QStyleOptionDockWidget(_QtWidgets.QStyleOptionDockWidget):
+class QStyleOptionDockWidget(QStyleOptionDockWidget):
 	def __init__(self, *args):
-		super(_QtWidgets.QStyleOptionDockWidget, self).__init__(*args)
+		super(QStyleOptionDockWidget, self).__init__(*args)
 
-class QStyleOptionFocusRect(_QtWidgets.QStyleOptionFocusRect):
+class QStyleOptionFocusRect(QStyleOptionFocusRect):
 	def __init__(self, *args):
-		super(_QtWidgets.QStyleOptionFocusRect, self).__init__(*args)
+		super(QStyleOptionFocusRect, self).__init__(*args)
 
-class QStyleOptionFrame(_QtWidgets.QStyleOptionFrame):
+class QStyleOptionFrame(QStyleOptionFrame):
 	def __init__(self, *args):
-		super(_QtWidgets.QStyleOptionFrame, self).__init__(*args)
+		super(QStyleOptionFrame, self).__init__(*args)
 
-class QStyleOptionGraphicsItem(_QtWidgets.QStyleOptionGraphicsItem):
+class QStyleOptionGraphicsItem(QStyleOptionGraphicsItem):
 	def __init__(self, *args):
-		super(_QtWidgets.QStyleOptionGraphicsItem, self).__init__(*args)
+		super(QStyleOptionGraphicsItem, self).__init__(*args)
 
-class QStyleOptionGroupBox(_QtWidgets.QStyleOptionGroupBox):
+class QStyleOptionGroupBox(QStyleOptionGroupBox):
 	def __init__(self, *args):
-		super(_QtWidgets.QStyleOptionGroupBox, self).__init__(*args)
+		super(QStyleOptionGroupBox, self).__init__(*args)
 
-class QStyleOptionHeader(_QtWidgets.QStyleOptionHeader):
+class QStyleOptionHeader(QStyleOptionHeader):
 	def __init__(self, *args):
-		super(_QtWidgets.QStyleOptionHeader, self).__init__(*args)
+		super(QStyleOptionHeader, self).__init__(*args)
 
-class QStyleOptionMenuItem(_QtWidgets.QStyleOptionMenuItem):
+class QStyleOptionMenuItem(QStyleOptionMenuItem):
 	def __init__(self, *args):
-		super(_QtWidgets.QStyleOptionMenuItem, self).__init__(*args)
+		super(QStyleOptionMenuItem, self).__init__(*args)
 
-class QStyleOptionProgressBar(_QtWidgets.QStyleOptionProgressBar):
+class QStyleOptionProgressBar(QStyleOptionProgressBar):
 	def __init__(self, *args):
-		super(_QtWidgets.QStyleOptionProgressBar, self).__init__(*args)
+		super(QStyleOptionProgressBar, self).__init__(*args)
 
-class QStyleOptionRubberBand(_QtWidgets.QStyleOptionRubberBand):
+class QStyleOptionRubberBand(QStyleOptionRubberBand):
 	def __init__(self, *args):
-		super(_QtWidgets.QStyleOptionRubberBand, self).__init__(*args)
+		super(QStyleOptionRubberBand, self).__init__(*args)
 
-class QStyleOptionSizeGrip(_QtWidgets.QStyleOptionSizeGrip):
+class QStyleOptionSizeGrip(QStyleOptionSizeGrip):
 	def __init__(self, *args):
-		super(_QtWidgets.QStyleOptionSizeGrip, self).__init__(*args)
+		super(QStyleOptionSizeGrip, self).__init__(*args)
 
-class QStyleOptionSlider(_QtWidgets.QStyleOptionSlider):
+class QStyleOptionSlider(QStyleOptionSlider):
 	def __init__(self, *args):
-		super(_QtWidgets.QStyleOptionSlider, self).__init__(*args)
+		super(QStyleOptionSlider, self).__init__(*args)
 
-class QStyleOptionSpinBox(_QtWidgets.QStyleOptionSpinBox):
+class QStyleOptionSpinBox(QStyleOptionSpinBox):
 	def __init__(self, *args):
-		super(_QtWidgets.QStyleOptionSpinBox, self).__init__(*args)
+		super(QStyleOptionSpinBox, self).__init__(*args)
 
-class QStyleOptionTab(_QtWidgets.QStyleOptionTab):
+class QStyleOptionTab(QStyleOptionTab):
 	def __init__(self, *args):
-		super(_QtWidgets.QStyleOptionTab, self).__init__(*args)
+		super(QStyleOptionTab, self).__init__(*args)
 
-class QStyleOptionTabBarBase(_QtWidgets.QStyleOptionTabBarBase):
+class QStyleOptionTabBarBase(QStyleOptionTabBarBase):
 	def __init__(self, *args):
-		super(_QtWidgets.QStyleOptionTabBarBase, self).__init__(*args)
+		super(QStyleOptionTabBarBase, self).__init__(*args)
 
-class QStyleOptionTabWidgetFrame(_QtWidgets.QStyleOptionTabWidgetFrame):
+class QStyleOptionTabWidgetFrame(QStyleOptionTabWidgetFrame):
 	def __init__(self, *args):
-		super(_QtWidgets.QStyleOptionTabWidgetFrame, self).__init__(*args)
+		super(QStyleOptionTabWidgetFrame, self).__init__(*args)
 
-class QStyleOptionTitleBar(_QtWidgets.QStyleOptionTitleBar):
+class QStyleOptionTitleBar(QStyleOptionTitleBar):
 	def __init__(self, *args):
-		super(_QtWidgets.QStyleOptionTitleBar, self).__init__(*args)
+		super(QStyleOptionTitleBar, self).__init__(*args)
 
-class QStyleOptionToolBar(_QtWidgets.QStyleOptionToolBar):
+class QStyleOptionToolBar(QStyleOptionToolBar):
 	def __init__(self, *args):
-		super(_QtWidgets.QStyleOptionToolBar, self).__init__(*args)
+		super(QStyleOptionToolBar, self).__init__(*args)
 
-class QStyleOptionToolBox(_QtWidgets.QStyleOptionToolBox):
+class QStyleOptionToolBox(QStyleOptionToolBox):
 	def __init__(self, *args):
-		super(_QtWidgets.QStyleOptionToolBox, self).__init__(*args)
+		super(QStyleOptionToolBox, self).__init__(*args)
 
-class QStyleOptionToolButton(_QtWidgets.QStyleOptionToolButton):
+class QStyleOptionToolButton(QStyleOptionToolButton):
 	def __init__(self, *args):
-		super(_QtWidgets.QStyleOptionToolButton, self).__init__(*args)
+		super(QStyleOptionToolButton, self).__init__(*args)
 
-class QStyleOptionViewItem(_QtWidgets.QStyleOptionViewItem):
+class QStyleOptionViewItem(QStyleOptionViewItem):
 	def __init__(self, *args):
-		super(_QtWidgets.QStyleOptionViewItem, self).__init__(*args)
+		super(QStyleOptionViewItem, self).__init__(*args)
 
-class QStylePainter(_QtWidgets.QStylePainter):
+class QStylePainter(QStylePainter):
 	def __init__(self, *args):
-		super(_QtWidgets.QStylePainter, self).__init__(*args)
+		super(QStylePainter, self).__init__(*args)
 
-class QStyledItemDelegate(_QtWidgets.QStyledItemDelegate):
+class QStyledItemDelegate(QStyledItemDelegate):
 	def __init__(self, *args):
-		super(_QtWidgets.QStyledItemDelegate, self).__init__(*args)
+		super(QStyledItemDelegate, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QSwipeGesture(_QtWidgets.QSwipeGesture):
+class QSwipeGesture(QSwipeGesture):
 	def __init__(self, *args):
-		super(_QtWidgets.QSwipeGesture, self).__init__(*args)
+		super(QSwipeGesture, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QSystemTrayIcon(_QtWidgets.QSystemTrayIcon):
+class QSystemTrayIcon(QSystemTrayIcon):
 	def __init__(self, *args):
-		super(_QtWidgets.QSystemTrayIcon, self).__init__(*args)
+		super(QSystemTrayIcon, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QTabBar(_QtWidgets.QTabBar):
+class QTabBar(QTabBar):
 	def __init__(self, *args):
-		super(_QtWidgets.QTabBar, self).__init__(*args)
+		super(QTabBar, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QTabWidget(_QtWidgets.QTabWidget):
+class QTabWidget(QTabWidget):
 	def __init__(self, *args):
-		super(_QtWidgets.QTabWidget, self).__init__(*args)
+		super(QTabWidget, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QTableView(_QtWidgets.QTableView):
+class QTableView(QTableView):
 	def __init__(self, *args):
-		super(_QtWidgets.QTableView, self).__init__(*args)
+		super(QTableView, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QTableWidget(_QtWidgets.QTableWidget):
+class QTableWidget(QTableWidget):
 	def __init__(self, *args):
-		super(_QtWidgets.QTableWidget, self).__init__(*args)
+		super(QTableWidget, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QTableWidgetItem(_QtWidgets.QTableWidgetItem):
+class QTableWidgetItem(QTableWidgetItem):
 	def __init__(self, *args):
-		super(_QtWidgets.QTableWidgetItem, self).__init__(*args)
+		super(QTableWidgetItem, self).__init__(*args)
 
-class QTableWidgetSelectionRange(_QtWidgets.QTableWidgetSelectionRange):
+class QTableWidgetSelectionRange(QTableWidgetSelectionRange):
 	def __init__(self, *args):
-		super(_QtWidgets.QTableWidgetSelectionRange, self).__init__(*args)
+		super(QTableWidgetSelectionRange, self).__init__(*args)
 
-class QTapAndHoldGesture(_QtWidgets.QTapAndHoldGesture):
+class QTapAndHoldGesture(QTapAndHoldGesture):
 	def __init__(self, *args):
-		super(_QtWidgets.QTapAndHoldGesture, self).__init__(*args)
+		super(QTapAndHoldGesture, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QTapGesture(_QtWidgets.QTapGesture):
+class QTapGesture(QTapGesture):
 	def __init__(self, *args):
-		super(_QtWidgets.QTapGesture, self).__init__(*args)
+		super(QTapGesture, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QTextBrowser(_QtWidgets.QTextBrowser):
+class QTextBrowser(QTextBrowser):
 	def __init__(self, *args):
-		super(_QtWidgets.QTextBrowser, self).__init__(*args)
+		super(QTextBrowser, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QTextEdit(_QtWidgets.QTextEdit):
+class QTextEdit(QTextEdit):
 	def __init__(self, *args):
-		super(_QtWidgets.QTextEdit, self).__init__(*args)
+		super(QTextEdit, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QTileRules(_QtWidgets.QTileRules):
+class QTileRules(QTileRules):
 	def __init__(self, *args):
-		super(_QtWidgets.QTileRules, self).__init__(*args)
+		super(QTileRules, self).__init__(*args)
 
-class QTimeEdit(_QtWidgets.QTimeEdit):
+class QTimeEdit(QTimeEdit):
 	def __init__(self, *args):
-		super(_QtWidgets.QTimeEdit, self).__init__(*args)
+		super(QTimeEdit, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QToolBar(_QtWidgets.QToolBar):
+class QToolBar(QToolBar):
 	def __init__(self, *args):
-		super(_QtWidgets.QToolBar, self).__init__(*args)
+		super(QToolBar, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QToolBox(_QtWidgets.QToolBox):
+class QToolBox(QToolBox):
 	def __init__(self, *args):
-		super(_QtWidgets.QToolBox, self).__init__(*args)
+		super(QToolBox, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QToolButton(_QtWidgets.QToolButton):
+class QToolButton(QToolButton):
 	def __init__(self, *args):
-		super(_QtWidgets.QToolButton, self).__init__(*args)
+		super(QToolButton, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QToolTip(_QtWidgets.QToolTip):
-	def __init__(self, *args):
-		super(_QtWidgets.QToolTip, self).__init__(*args)
+##class QToolTip(QToolTip):
+##	def __init__(self, *args):
+##		super(QToolTip, self).__init__(*args)
 
-class QTreeWidget(_QtWidgets.QTreeWidget):
+class QTreeWidget(QTreeWidget):
 	def __init__(self, *args):
-		super(_QtWidgets.QTreeWidget, self).__init__(*args)
+		super(QTreeWidget, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QTreeWidgetItem(_QtWidgets.QTreeWidgetItem):
+class QTreeWidgetItem(QTreeWidgetItem):
 	def __init__(self, *args):
-		super(_QtWidgets.QTreeWidgetItem, self).__init__(*args)
+		super(QTreeWidgetItem, self).__init__(*args)
 
-class QTreeWidgetItemIterator(_QtWidgets.QTreeWidgetItemIterator):
+class QTreeWidgetItemIterator(QTreeWidgetItemIterator):
 	def __init__(self, *args):
-		super(_QtWidgets.QTreeWidgetItemIterator, self).__init__(*args)
+		super(QTreeWidgetItemIterator, self).__init__(*args)
 
-class QUndoCommand(_QtWidgets.QUndoCommand):
+class QUndoCommand(QUndoCommand):
 	def __init__(self, *args):
-		super(_QtWidgets.QUndoCommand, self).__init__(*args)
+		super(QUndoCommand, self).__init__(*args)
 
-class QUndoGroup(_QtWidgets.QUndoGroup):
+class QUndoGroup(QUndoGroup):
 	def __init__(self, *args):
-		super(_QtWidgets.QUndoGroup, self).__init__(*args)
+		super(QUndoGroup, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QUndoStack(_QtWidgets.QUndoStack):
+class QUndoStack(QUndoStack):
 	def __init__(self, *args):
-		super(_QtWidgets.QUndoStack, self).__init__(*args)
+		super(QUndoStack, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QUndoView(_QtWidgets.QUndoView):
+class QUndoView(QUndoView):
 	def __init__(self, *args):
-		super(_QtWidgets.QUndoView, self).__init__(*args)
+		super(QUndoView, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QVBoxLayout(_QtWidgets.QVBoxLayout):
+class QVBoxLayout(QVBoxLayout):
 	def __init__(self, *args):
-		super(_QtWidgets.QVBoxLayout, self).__init__(*args)
+		super(QVBoxLayout, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QWhatsThis(_QtWidgets.QWhatsThis):
-	def __init__(self, *args):
-		super(_QtWidgets.QWhatsThis, self).__init__(*args)
+##class QWhatsThis(QWhatsThis):
+##	def __init__(self, *args):
+##		super(QWhatsThis, self).__init__(*args)
 
-class QWidgetAction(_QtWidgets.QWidgetAction):
+class QWidgetAction(QWidgetAction):
 	def __init__(self, *args):
-		super(_QtWidgets.QWidgetAction, self).__init__(*args)
+		super(QWidgetAction, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QWidgetItem(_QtWidgets.QWidgetItem):
+class QWidgetItem(QWidgetItem):
 	def __init__(self, *args):
-		super(_QtWidgets.QWidgetItem, self).__init__(*args)
+		super(QWidgetItem, self).__init__(*args)
 
-class QWizard(_QtWidgets.QWizard):
+class QWizard(QWizard):
 	def __init__(self, *args):
-		super(_QtWidgets.QWizard, self).__init__(*args)
+		super(QWizard, self).__init__(*args)
 		monitor_qobject_lifetime(self)
 
-class QWizardPage(_QtWidgets.QWizardPage):
+class QWizardPage(QWizardPage):
 	def __init__(self, *args):
-		super(_QtWidgets.QWizardPage, self).__init__(*args)
+		super(QWizardPage, self).__init__(*args)
 		monitor_qobject_lifetime(self)
