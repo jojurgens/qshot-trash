@@ -66,7 +66,6 @@ class MainWindow(qshot.qt.window.MainWindow, bug_report_ui.Ui_MainWindow):
 		self.setValue(self.field_subject, subject)
 
 	def send(self):
-		reload(bug_report_scratch)
 		bug_report_scratch.send(self)
 
 

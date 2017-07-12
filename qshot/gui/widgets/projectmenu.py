@@ -44,7 +44,8 @@ class ProjectMenu(QtGui.QMenu):
 
 		project_cache = api_cache.ProjectCache()
 		main_projects = project_cache.active_projects
-		main_projects = [x for x in main_projects if x['code'] != 'z delete']
+		main_projects = [x for x in main_projects 
+						 if x['code'] and x['code'] not in ('z delete','delete','kill')]
 		more_projects = project_cache._get_more_projects_hack()
 		test_projects = project_cache._get_testprojects()
 

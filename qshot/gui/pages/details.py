@@ -554,7 +554,7 @@ class Details(QtGui.QWidget):
 		self.__debug('')
 		if self.setting_initial_values:
 			return
-		if RELOAD: reload(scratch)
+		if RELOAD: reload(scratch) # ok
 		scratch.save(self, widget, widget.objectName().replace('f_',''), value)
 
 ##	def _after_save_new(self, entities):
@@ -576,7 +576,7 @@ class Details(QtGui.QWidget):
 
 	def _receive_command_from_view(self, what, kwargs):
 		if what=='save_multiple':
-			if RELOAD: reload(scratch)
+			if RELOAD: reload(scratch) # ok
 			scratch.save_MULTI_SHITBANG(self, **kwargs)
 		elif what=='show_qtake':
 			self.DADDY.widget.signal_command.emit('show_qtake', kwargs)
@@ -608,7 +608,7 @@ class Details(QtGui.QWidget):
 			self.reloadPanels(reloadGrid=True, caller='save_multiple_sep2014')
 
 		elif what=='save_multiple':
-			if RELOAD: reload(scratch)
+			if RELOAD: reload(scratch) # ok
 			scratch.save_MULTI_SHITBANG(self, **args)
 		else:
 			#def pass_on_command(what, args):
@@ -619,6 +619,7 @@ class Details(QtGui.QWidget):
 	def _debug_info(self):
 		data = {'ERRLOG: dirty': self.dirty,
 		        'ERRLOG: projectname': self.projectname,
+		        'ERRLOG: step': self.entity_page.step,
 		        'ERRLOG: setting_initial_values': self.setting_initial_values}
 		#if self.current_entity:
 		data['ERRLOG: current_entity'] = (self.current_entity['ID']
@@ -1290,7 +1291,7 @@ class Form(_FormBase):
 		self._set_breakdown_status_buttons(reject=what=='reject',
 		                                   missing=what=='missing',
 		                                   same=what=='same')
-		if RELOAD: reload(scratch)
+		if RELOAD: reload(scratch) # ok
 		ids = [e.sourcedata['id'] for e in self.DADDY.GRID.views().getSelected()]
 		scratch.save_MULTI_SHITBANG(self.DADDY, 'sm_breakdown_status', ids, what)
 
@@ -1343,6 +1344,9 @@ class Form(_FormBase):
 		self.gui.f_title.setFocus()
 
 		self.form._set_breakdown_status_buttons(False, False, False)
+
+	def _debug_info(self):
+		return self.DADDY._debug_info()
 
 PRINT_SET_VALUE = False
 def prent2(x, value, widget):

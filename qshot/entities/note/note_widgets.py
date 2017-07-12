@@ -10,6 +10,7 @@ import qshot
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
+import qshot.lib.helpers as h
 import qshot.icons2 as qicons
 import qshot.entities.note as _note
 import qshot.entities.note.__init__ as note_init
@@ -206,8 +207,8 @@ class ButtonMenu(QtGui.QMenu):
 				return
 			# this so ugly - almost same as NOTEEDIT_setup_step_menus
 			# clean up later, and get rid of projectname argument
-			import qshot.config_tasks
-			steps = qshot.config_tasks.get_steps3(page_type, projectname)
+			import qshot.config_tasks as config_tasks
+			steps = config_tasks.get_steps3(page_type, projectname)
 			self.values = steps
 			for step in steps:
 				callback = lambda x, c=step.code: self.on_changed(c)
@@ -457,16 +458,16 @@ class ThumbnailButton(QtGui.QPushButton):
 		try:
 			filedate = dt.datetime.strptime(attached[0]['thumbnail_source_date'],
 			                                '%Y-%m-%d %H:%M:%S')
-			pretty_date = filedate.strftime('%B %d, %Y - %H:%M')
+			_prettyDate = filedate.strftime('%B %d, %Y - %H:%M')
 			age = h.time_ago(filedate)
 		except TypeError:
-			pretty_date = attached[0].get('thumbnail_source_date')
+			_prettyDate = attached[0].get('thumbnail_source_date')
 			age = ''
 
 		tooltip = ('{thumbnail_origin}<br>'
-		           '{pretty_date} ({age})')\
+		           '{_prettyDate} ({age})')\
 		    .format(thumbnail_origin = attached[0]['thumbnail_origin'],
-		            pretty_date = pretty_date,
+		            _prettyDate = _prettyDate,
 		            age = age)
 		if 'qshot-dev' in __file__:
 			tooltip += '<br><pre>%s</pre>' % pprint.pformat(attached[0])
@@ -759,27 +760,27 @@ class LinkedVersionButton(plb.ShotgunPlaybackButton):
 		self.setFixedHeight(105)
 		self.setStyleSheet('background-color:fuchsia')
 
-	def resizeEvent(self, e):
-		print self.width()
-		super(LinkedVersionButton, self).resizeEvent(e)
+		boldFont = QtGui.QFont()
+		boldFont.setBold(True)
+		self._painting = {
+		    'rectColor': QColor(*_COLORS['headerColor']),
+		    'shotNamePen': QtGui.QPen(QColor('lightBlue')),
+		    'shotNameFont': boldFont,
+		    'infoPen': QtGui.QPen(QColor(150,150,150)) # QtGui.QPalette.Shadow
+		    }
 
 	def load(self, version):
-		#thumbnail = version['thumbnail']
-		#self.setText(version['code'])
 		self.show()
 		self._version = version
-		self._version = version
-		#self.repaint()
+		##self.repaint()
 
 	def clear(self):
 		self.hide()
 		self._version = None
 
-	CALLED = 0
 	def paintEvent( self, event ):
 		if not self._version:
 			return
-		self.CALLED += 1
 
 		painter = QtGui.QPainter()
 		painter.begin(self)
@@ -788,25 +789,26 @@ class LinkedVersionButton(plb.ShotgunPlaybackButton):
 		x, y, w, h = RECT.x(), RECT.y(), RECT.width(), RECT.height()
 
 		rect = QtCore.QRect(x, y, w, self.height)
-		painter.fillRect(rect, QColor(*_COLORS['headerColor']))
-
-		self._paintShotName(painter, x, y, w)
-		self._paintVersionInfo(painter, x, y, w)
-
+		painter.fillRect(rect, self._painting['rectColor'])
 
 		thumbnail = self._version['thumbnail']
 		if thumbnail and thumbnail['thumbnail_path']:
 			img = thumbnail['thumbnail_path']
 			if '%' in img:
-				img = img % 128
+				img = img % 64
 			pixmap = QtGui.QPixmap(img)
+			pixmap = pixmap.scaled(pixmap.width()*2, pixmap.height()*2)\
+			                .scaled(120, 120, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+
 			painter.drawPixmap(x + self.offset,
 		                       y + self.offset,
 		                       pixmap)
 
+		self._paintShotName(painter, x, y, w)
+		self._paintVersionInfo(painter, pixmap.width())
+
 		if self._hover:
 			x = (128/2)-(41/2) + self.offset
-			# set up semi transparent backdrop
 			painter.setRenderHint(QtGui.QPainter.Antialiasing)
 			if QtGui.QApplication.mouseButtons() == Qt.LeftButton:
 				painter.drawPixmap(x,22, self._play_icon)
@@ -816,47 +818,47 @@ class LinkedVersionButton(plb.ShotgunPlaybackButton):
 
 
 	def _paintShotName(self, painter, x, y, w):
-		cnf = self.config
-
-		pen = QtGui.QPen(QColor(*_COLORS['textColor'])) # QtGui.QPalette.Shadow
-		painter.setPen(pen)
-
 		painter.save()
-		font = QtGui.QFont()
-		font.setBold(True)
-		painter.setFont(font)
-		#if cnf['showThumbnails']:
-		labelRect = self.labelRect()
-		text = self._version['code'].replace(self._version['shotname']+'_','')
-		painter.drawText(labelRect,
-				         Qt.AlignLeft | Qt.AlignTop, text)
+		painter.setPen(self._painting['shotNamePen'])
+		painter.setFont(self._painting['shotNameFont'])
+
+		text = self._version['code']
+
+		# Ellide text from left, since usually that will be the shot name
+		rect = self._shotNameRect()
+		vis = self.visibleRegion().rects()[0]
+		metrics = QtGui.QFontMetrics(self._painting['shotNameFont'])
+		elided  = metrics.elidedText(self._version['code'],
+		                             Qt.ElideLeft, vis.width())
+
+		painter.drawText(rect,  Qt.AlignLeft | Qt.AlignTop, elided)
 		painter.restore()
 
-	def _paintVersionInfo(self, painter, x, y, w):
-		font = QtGui.QFont()
-		painter.setFont(font)
-		pen = QtGui.QPen(QColor(150,150,150)) # QtGui.QPalette.Shadow
-		painter.setPen(pen)
-		#if cnf['showThumbnails']:
 
-		import qshot.lib.helpers as h
+	def _paintVersionInfo(self, painter, thumbnailWidth):
+		painter.setPen(self._painting['infoPen'])
+		x,y,w,ht = self._versionInfoRect(thumbnailWidth)
 
-		painter.drawText(128+15, self.offset, 200, 20,
+		painter.drawText(x, y-20, w, ht,
 				         Qt.AlignLeft | Qt.AlignTop,
-		                 self.pretty_date(self._version['newest']))
+		                 str(self.width()))
 
-		painter.drawText(128+15, self.offset+18, 200, 20,
+		painter.drawText(x, y, w, ht,
+				         Qt.AlignLeft | Qt.AlignTop,
+		                 self._prettyDate(self._version['newest']))
+
+		painter.drawText(x, y+18, w, ht,
 				         Qt.AlignLeft | Qt.AlignTop,
 				         '(%s)' % h.time_ago(self._version['newest']))
 
 		frames = ('1 frame' if self._version['length'] ==1 \
 		          else '%i frames' % self._version['length'])
-		painter.drawText(128+15, self.offset+36, 200, 20,
+		painter.drawText(x, y+36, w, ht,
 				         Qt.AlignLeft | Qt.AlignTop,
 				         frames)
 
 
-	def labelRect(self, rect=None):
+	def _shotNameRect(self, rect=None):
 		rect = rect or self.rect()
 		cnf = self.config
 		if cnf['showThumbnails']:
@@ -865,30 +867,35 @@ class LinkedVersionButton(plb.ShotgunPlaybackButton):
 			y = rect.y() + cnf['shotBoxSpacing']
 		return QtCore.QRect(rect.x() + 3, y,  self.width(),  16)
 
-	def play(self):
-		pass
-		#import qshot.gui.main_config as main_config
-		#import qshot.programs.rv.rv as rv
-		#import qshot.reader2 as read2
-		#
-		#self.config_global = main_config.Config(self)
-		#self.page_type = 'Shot'
-		#
+	def _versionInfoRect(self, thumbnailWidth):
+		return (thumbnailWidth+15, self.offset+18, 200, 20)
+
+
+	def playCommand(self):
+		import qshot.gui.main_config as main_config
+		import qshot.programs.rv.rv as rv
+		import qshot.reader2 as read2
+
+		self.config_global = main_config.Config(self)
+		self.page_type = 'Shot'
+
 		#shotlist = [self._version['extract().copy()]
-		#read2.add_master_version_to_shot(shotlist, inject=True)
-		#
-		#playback, playlist = rv.get_playlist_from_shotlist(self, shotlist)
-		#rv.Rv(playlist).play()
+		read2.add_master_version_to_shot(shotlist, inject=True)
+
+		playback, playlist = rv.get_playlist_from_shotlist(self, shotlist)
+		rv.Rv(playlist).play()
 
 
 	def is_this_week(self, day):
 		return day.isocalendar()[1] == dt.date.today().isocalendar()[1]
 
-	def is_last_week(self, day):
+
+	def _isLastWeek(self, day):
 		return day.isocalendar()[1] == dt.date.today().isocalendar()[1]-1
 
-	def pretty_date(self, date):
-		"""This is gonna be the one and only, man!"""
+
+	def _prettyDate(self, date):
+		# This code is repeated in so many places
 		ddate = date.date()
 		datestring = date.strftime('%Y-%m-%d')
 		timestr = date.strftime('%H.%M.%S')
@@ -901,7 +908,7 @@ class LinkedVersionButton(plb.ShotgunPlaybackButton):
 			datestring = 'Yesterday, '+timestr
 		elif self.is_this_week(date):
 			datestring = date.strftime('%A %d,') + timestr
-		elif self.is_last_week(date):
+		elif self._isLastWeek(date):
 			datestring = date.strftime('%A %d')
 		else:
 			datestring = date.strftime('%B %d, %Y')

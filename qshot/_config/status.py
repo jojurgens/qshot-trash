@@ -17,7 +17,7 @@ import qshot.icons2 as _qicons
 # import qshot._config as _config - circular import
 from . import step as cnfstep # circular import
 import qshot.loggers as _loggers
-from qshot.configg.step_status_config import CONFIG, get_step_icon, STATUS_CODES_NAMES
+from qshot.configg.step_status_config import STEP_STATUS_CONFIG, get_step_icon, STATUS_CODES_NAMES
 
 NEW_STYLE_STATUSES = False
 STATUS_WAITING = ['wtg','rdy']
@@ -306,10 +306,10 @@ def get_statuses(entity_type, projectname, step='', caller=''):
 ##		status_list = _get_cached_statuses('Shot', projectname) # figure out statuses.
 
 	if entity_type=='Task':
-		task_statuses = CONFIG.tasks.get(projectname, {}).get('status', {}).get('Task',{})
+		task_statuses = STEP_STATUS_CONFIG.tasks.get(projectname, {}).get('status', {}).get('Task',{})
 		codes = task_statuses.get(step)
 		if not codes:
-			codes = CONFIG.tasks.default.status
+			codes = STEP_STATUS_CONFIG.tasks.default.status
 		status_list = _map_statuslist(codes, step=step)
 
 	elif entity_type=='Version':
@@ -321,7 +321,7 @@ def get_statuses(entity_type, projectname, step='', caller=''):
 ##		STATUSES._projects.setdefault(projectname, sdict())
 ##		status_list = STATUSES._projects[projectname].get('Take', [])
 ##		if not status_list:
-##			status_list = CONFIG.status.default.Take
+##			status_list = STEP_STATUS_CONFIG.status.default.Take
 ##			status_list = _map_statuslist(status_list)
 ##			for i, st in enumerate(status_list):
 ##				print i, st, st.code, st.progress
@@ -356,13 +356,13 @@ def _get_cached_statuses(entity_type, projectname):
 	if projectname=='ALL':
 		status_list = STATUSES._status_by_weight # 2.6.5
 	else:
-		status_list = CONFIG.status.get(projectname, {}).get(entity_type)
+		status_list = STEP_STATUS_CONFIG.status.get(projectname, {}).get(entity_type)
 	# was in get_statuses
-	#status_list = CONFIG.status.get(projectname, {}).get(entity_type)
+	#status_list = STEP_STATUS_CONFIG.status.get(projectname, {}).get(entity_type)
 	if status_list:
 		status_list = status_list[:]
 	else: # Just use the default statuses, if any have been defined
-		status_list = CONFIG.status.get('default', {}).get(entity_type)
+		status_list = STEP_STATUS_CONFIG.status.get('default', {}).get(entity_type)
 		if not status_list:
 			# on most none-task entity types, we use the task steps as statuses
 			tm = str(time.time()).split('.')[0]

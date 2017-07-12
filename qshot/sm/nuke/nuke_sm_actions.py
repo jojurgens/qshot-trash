@@ -64,11 +64,7 @@ class NukeActions(QtCore.QObject):
 				entity = table.find_one(table.id==entity['id'], joinedload=['shot'])
 				self.shot = entity.shot.extract()
 
-			self.paths = take_paths.get_paths(**self.shot)
-			self.paths = None
-			self.comp_files, self.cleanup_files = [], []
-			self.comp_dir_exists = False
-
+		self.paths = take_paths.get_paths(**self.shot)
 		self.comp_files, self.cleanup_files = [], []
 		self.comp_dir_exists = self.paths['comp_dir'].exists()
 
@@ -195,8 +191,8 @@ class NukeActions(QtCore.QObject):
 		try:
 			nukefile = create_nuke_files(step, self.shot, **args)
 		except Exception as err:
-			QtGui.QMessageBox.create(self, 'Error', repr(err),
-			                         QtGui.QMessageBox.Ok)
+			QtGui.QMessageBox.critical(parentMenu, 'Error', repr(err),
+			                           QtGui.QMessageBox.Ok)
 			raise type(err), err, sys.exc_info()[2]
 
 		launch_nukefile(nukefile, nuke_version=args['nuke_version'],
@@ -205,7 +201,6 @@ class NukeActions(QtCore.QObject):
 
 	def load_footage(self):
 		import qshot.sm.nuke.load_takes_comp as load
-		reload(load)
 		load.main(self.shot['projectname'], self.shot['code'], force=True)
 
 	def open_template(self, what='comp'):

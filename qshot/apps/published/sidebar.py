@@ -8,7 +8,6 @@ from qshot.qt import QtGui,QtCore,Qt
 import qshot.icons2 as qicons
 import qshot.qt.projexui
 import projexui.widgets.xtreewidget.xtreewidget as xtree
-import qshot.config_tasks as cnf_tasks
 import qshot._config.status as cnf_status
 from qshot.loggers import register_logger, get_logname
 import qshot.gui.widgets.projectmenu as projectmenu

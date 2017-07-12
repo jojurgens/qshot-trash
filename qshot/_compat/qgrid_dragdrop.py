@@ -175,7 +175,6 @@ if 1:
 		if self.page_type == 'Version'\
 		   and hasattr(self, 'SUBTAB_PARENT_ENTITIES_HACK'):
 			import qshot.entities.version.scan_folders4 as scan
-			reload(scan)
 			for thing in scan._VERSION_DROP_HACK_(self.SUBTAB_PARENT_ENTITIES_HACK[0],
 			                                      dropped):
 				self.GRID.reload('Version _on_received_drop')

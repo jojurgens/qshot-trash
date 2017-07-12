@@ -1,9 +1,8 @@
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.widgets.checkBoxCombo as checkBoxCombo
 
-import qshot.config_tasks
-##steps = qshot.config_tasks.get_steps('Shot', 'solan')
-##statuses = qshot.config_tasks.get_statuses('Shot', 'solan', 'comp')
+##steps = config_tasks.get_steps('Shot', 'solan')
+##statuses = config_tasks.get_statuses('Shot', 'solan', 'comp')
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
@@ -167,9 +166,9 @@ def demo():
 		Entry('mov', 'Quicktime Movie', qicons.filetypes.mov)]
 
 	from qshot.qt.window import MainWindow
-##	import qshot.config_tasks
-##	steps = qshot.config_tasks.get_steps('Shot', 'solan')
-##	statuses = qshot.config_tasks.get_statuses('Shot', 'solan', 'comp')
+##	import config_tasks
+##	steps = config_tasks.get_steps('Shot', 'solan')
+##	statuses = config_tasks.get_statuses('Shot', 'solan', 'comp')
 
 
 	class Demo(MainWindow):

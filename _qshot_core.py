@@ -146,7 +146,7 @@ class AppRegistry(object):
 
 def restart_app(current):
 	import qshot.entities.note.note_application as note_application
-	reload(note_application)
+	reload(note_application) # ok
 	app = note_application.NoteGuiApp()
 	for k in app._preserve_attrs:
 		setattr(app, k, getattr(current, k))
@@ -420,7 +420,10 @@ class Application(object):
 			#if not qshot.SCHEME=='light':
 			if 'rv' not in sys.executable:
 				import qshot.qt.darkscheme as darkscheme
-				darkscheme.applyScheme(self.window.centralWidget(), style=None)
+				widget = self.window
+				if hasattr(self.window, 'centralWidget'):
+					widget = self.window.centralWidget()
+				darkscheme.applyScheme(widget, style=None)
 
 				import qshot.configg.colors.dark as darkcss
 				css = darkcss.default_stylesheet()
@@ -1328,6 +1331,10 @@ def show_splashscreen(filename='qshot_3.0.jpg'):
 	if filename=='qshot_2.6.8.jpg' \
 	   and QtGui.QDesktopWidget().screenGeometry().width() < 2000:
 		splash_pix = splash_pix.scaled(550, 668,
+		                               Qt.KeepAspectRatio, Qt.SmoothTransformation)
+	if filename=='qshot_2.6.9.jpg' \
+	   and QtGui.QDesktopWidget().screenGeometry().width() < 22000:
+		splash_pix = splash_pix.scaled(700, 668,
 		                               Qt.KeepAspectRatio, Qt.SmoothTransformation)
 	SPLASH = Splash(splash_pix)
 	SPLASH.show()

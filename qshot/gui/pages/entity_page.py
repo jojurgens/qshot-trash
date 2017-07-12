@@ -19,7 +19,6 @@ import qshot.qt.qthelpers as qth
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 import qshot.icons2 as qicons
 
-import qshot.config_tasks
 import qshot.lib.helpers as h
 import qshot.configg.gui as GUI_CONFIG
 import qshot.gui.menus
@@ -1330,7 +1329,8 @@ class EntityPage(object):
 			return
 		if self.notePanel() \
 		   and hotkey in ('Ctrl+S','Ctrl+R','Ctrl+N','Ctrl+D','Ctrl+K'):
-			# todo: ensure note_widget is visible when pressing Control-N
+			if hotkey=='Ctrl+N':
+				self.gui._ensureNotepanelVisible()
 			self.notePanel()._on_hotkey_pressed(hotkey)
 		elif hotkey in ('Escape','Esc','esc'):
 			if hasattr(self, 'custom_filter') and self.custom_filter():
@@ -1357,7 +1357,8 @@ class EntityPage(object):
 			print '_command_delegator',round(time.time()-args['tm'], 3), 'sec:', what, args
 		if what in ('jump_to', 'jump_to2'):
 			self.widget.signal_command.emit(what, args)
-
+		elif what=='reloadPage':
+			self.reloadGrid(**args)
 		elif what=='rename_shots':
 			import qshot.gui.pages.details_scratch as details_scratch
 			details_scratch.rename_shots(self)
@@ -1421,7 +1422,6 @@ class EntityPage(object):
 
 		elif what == 'create_xsheet':
 			import qshot.entities.shot.page.shot_actions as ac
-			reload(ac)
 			ac.create_xsheets(self, args)
 
 		elif what == 'show_qtake_called_from_takepage':
@@ -1446,7 +1446,6 @@ class EntityPage(object):
 
 		elif what == 'take_created':
 			import qshot.entities.shot.page.shot_actions as ac
-			reload(ac)
 			ac.on_take_created(self, args['take'])
 
 		elif what in ('thumbnail_screengrab', 'gallery_screengrab'):
@@ -1466,8 +1465,8 @@ class EntityPage(object):
 			self.copyLink(what == 'copyLink_selected')
 
 		elif what=='updateStatusColumn':
+			raise DeprecationWarning('hakketasks')
 			import qshot.entities.hakketasks.page.hakketasks_cell as cell
-			reload(cell);print 'reload hakketasks_cell'
 			cell.updateStatusColumn(self, **args)
 			self.reloadPanel('Task')
 		else:

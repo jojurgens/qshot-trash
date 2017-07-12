@@ -498,7 +498,6 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 	#_LOG.debug(h.unicode_hack(task_filters))
 	from sqlalchemy.orm import aliased
 	import query_condition as query_condition
-	reload(query_condition)
 	table = m.TABLES[entity_type]
 
 	none_user_clauses = []

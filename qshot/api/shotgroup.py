@@ -2,7 +2,7 @@
 import qshot
 import qshot.sql.model as m
 from qshot.sql.helpers import print_query
-import qconfig.naming as qnaming
+import qconfig.naming as qname
 from qconfig.naming import shotnum
 
 if qshot._API_ORGANIZE:
@@ -80,7 +80,7 @@ def update_name(group, commit=True, projectname=''):
 			import qshot.lib.helpers as h
 			group.name = h.range_str(numbers)
 		else:
-			shotranges = qnaming.shotnum_groups(shotcodes, range_str=True)
+			shotranges = qname.shotnum_groups(shotcodes, range_str=True)
 			entries = []
 			for k in sorted(shotranges.keys()):
 				if k.endswith('.0'):

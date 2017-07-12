@@ -139,8 +139,8 @@ def _import_qtest():
 
 This is only done here, so that we dont waste time (0.2 sec) on it
 while just importing the API"""
-import qshot.config_tasks as _cnft
-_cnft.STATUSES._init()
+import qshot.config_tasks as config_tasks
+config_tasks.STATUSES._init()
 
 def set_windows_app_id(name):
 	"""

@@ -10,7 +10,7 @@ def show_gui(parent, **args):
 	import qshot.programs.dragon.create_take_gui as cr
 
 	if CONFIG.reload_dragon:
-		reload(cr)
+		reload(cr) # ok
 
 	gui = cr.CreateTakeGui(parent, **args)
 
@@ -72,7 +72,6 @@ def show_create_gui__receive_shot_arg(parent, daddy, shot_record, load_take=None
 
 def quick_create(shot, text, error_callback=None):
 	import qshot.programs.dragon.create_take as cr
-	reload(cr)
 	cr.quick_create(shot, text=text)
 
 
@@ -186,7 +185,7 @@ def show_qtake__called_from_takepage(page, noisy=True):
 ##	return gui
 
 
-def submit_denoise(takes, five_k=False, force=False):
+def submit_denoise(takes, five_k=False, force=False, template=''):
 	import qshot.apps.sm_raw_to_exr.denoise as denoise
 	import qshot.programs.dragon.scan_scene as scan
 	from qshot.config_tasks import STATUSES
@@ -195,7 +194,7 @@ def submit_denoise(takes, five_k=False, force=False):
 	if force:
 		for take in takes:
 			take_db = scan.scan_takedir(take)
-			jobs = denoise.submit(take, five_k=five_k)
+			jobs = denoise.submit(take, five_k=five_k, template=template)
 			result.extend(map(str, jobs))
 	else:
 		for take in takes:
@@ -224,13 +223,46 @@ def submit_denoise(takes, five_k=False, force=False):
 				continue
 
 			take_db = scan.scan_takedir(take)
-			jobs = denoise.submit(take, five_k=five_k)
+			jobs = denoise.submit(take, five_k=five_k, template=template)
 			result.extend(map(str, jobs))
 	if result:
 		result = ('Submitted %i Qube job(s) %s'\
 		          % (len(result), ', '.join(result)))
 
 	return result, '\n'.join(errors)
+
+
+def move_to_server_guicommand(parent, projectname, shotnames):
+	from qshot.qt import QtGui
+	import qshot.sm.footage.move_takes as move
+
+	for shotname in shotnames:
+		move.submit_move_job(projectname, shotname)
+
+	QtGui.QMessageBox.information(parent, 'Move Takes',
+                                  'Submitted %i move job%s to Qube' \
+                                  % (len(shotnames), ['','s'][len(shotnames)>1]),
+                                  QtGui.QMessageBox.Ok)
+
+def submit_denoise_guicommand(parent, takes, five_k=False, force=False, template=''):
+	from qshot.qt import QtGui
+	result, errors = submit_denoise(takes, five_k, force, template)
+	text = ''
+	if errors:
+		text = (errors + '\n\n' + result) if result else errors
+		msg = errors + ("\n\nDo you still want to submit the job? Doing so can easily"
+		                " cause all sorts of chaos, so think hard before you press that yes button.")
+		reply = QtGui.QMessageBox.question(parent,
+	                                       'Take not moved', msg,
+	                                       QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+	                                       QtGui.QMessageBox.Yes)
+		if reply == QtGui.QMessageBox.Yes:
+			submit_denoise_guicommand(parent, five_k, True)
+	elif result:
+		QtGui.QMessageBox.information(parent, 'Submit Denoise', result,
+	                                  QtGui.QMessageBox.Ok)
+
+
 
 # 3.0
 # def move_to_server(takes, widget=None):

@@ -359,7 +359,6 @@ QMenu::indicator {
 
 			def printTiming():
 				import qshot._timing
-				#reload(qshot.scratch)
 				qshot._timing.printTiming2016(self.APP)
 
 			timingButton = button(qicons.qshot.shot_retime.QIcon, 'Timing', printTiming)

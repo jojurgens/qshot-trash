@@ -5,7 +5,6 @@
 import os, sys
 import time
 import qshot
-import qshot.qt.all as q
 from qshot.qt import QtCore as Qc
 from qshot.qt import QtGui as Qu
 from qshot.qt import Qt
@@ -27,11 +26,11 @@ TAKE_RESIZE = False
 
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
-	export = q.Signal()
-	export_data = q.Signal(str)
-	send_mail = q.Signal(unicode)
-	show_panel = q.Signal(unicode)
-	switch_to = q.Signal(unicode)
+	export = QtCore.Signal()
+	export_data = QtCore.Signal(str)
+	send_mail = QtCore.Signal(unicode)
+	show_panel = QtCore.Signal(unicode)
+	switch_to = QtCore.Signal(unicode)
 
 	__logname = 'qgui.menus.ViewContextMenu'
 	__debug = qshot.loggers.register_logger(__logname).debug
@@ -100,21 +99,38 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addAction(menu.menuAction())
 
 		if menu:
+
 			makeAction(menu, 'Submit Nuke 5k Denoise',
 					   lambda *x: self.submit_denoise(five_k=True),
 					   icon = qicons2.apps.qube_noise,
 					   actionName = 'take_submit_denoise_5k')
+			menu.addSeparator()
 
-			makeAction(menu, 'Submit Nuke Denoise - Rotate 90',
-				       lambda *x: self.submit_denoise(five_k=False, rotate=90),
-				       icon = qicons2.apps.qube_noise,
-			           actionName = 'take_submit_denoise')
+			tpl = r"\\smfile01\feature\solan3\footage\templates\solan3_denoise_template_J_OPS_clip_v001.nk"
+			makeAction(menu, 'Submit Nuke Denoise (clip)',
+					   lambda *x: self.submit_denoise(five_k=False, template=tpl),
+					   icon = qicons2.apps.qube_noise,
+		                actionName = 'take_submit_denoise_clip')
 
-			makeAction(menu, 'Submit Nuke 5k Denoise - Rotate 90',
-				       lambda *x: self.submit_denoise(five_k=True, rotate=90),
-				       icon = qicons2.apps.qube_noise,
-			           actionName = 'take_submit_denoise_5k')
+			tpl = r"\\smfile01\feature\solan3\footage\templates\solan3_denoise_template_J_OPS_5k_clip_v001.nk"
+			makeAction(menu, 'Submit Nuke 5k Denoise (clip)',
+					   lambda *x: self.submit_denoise(five_k=True, template=tpl),
+					   icon = qicons2.apps.qube_noise,
+		                actionName = 'take_submit_denoise_clip')
 
+			# Submit rotated denoise. This died at some point
+			##menu.addSeparator()
+            ##
+			##makeAction(menu, 'Submit Nuke Denoise - Rotate 90',
+			##	       lambda *x: self.submit_denoise(five_k=False, rotate=90),
+			##	       icon = qicons2.apps.qube_noise,
+			##           actionName = 'take_submit_denoise')
+            ##
+			##makeAction(menu, 'Submit Nuke 5k Denoise - Rotate 90',
+			##	       lambda *x: self.submit_denoise(five_k=True, rotate=90),
+			##	       icon = qicons2.apps.qube_noise,
+			##           actionName = 'take_submit_denoise_5k')
+            ##
 
 		if TAKE_RESIZE:
 			self.makeAction('Compare Resize/Denoise',
@@ -145,29 +161,30 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		#import qshot.entities.shot.page.shot_actions as shot_actions
 		#shot_actions.solan_search_for_comp_versions(self)
 
-	# moved in 3.0
-	def submit_denoise(self, five_k=False, force=False):
+	# moved in 3.0 - but screw that and do it over again
+	def submit_denoise(self, five_k=False, force=False, template=''):
 		takes = [slected.sourcedata for slected in self.selected]
-		result, errors = take_actions.submit_denoise(takes, five_k, force)
-		text = ''
-		if errors:
-			text = (errors + '\n\n' + result) if result else errors
-			if '*9898*/*/*/*/The footage has not been copied to the server' in text:
-				QtGui.QMessageBox.warning(self, 'Submit Denoise', text,
-				                          QtGui.QMessageBox.Ok)
-			else:
-				msg = ("\n\nDo you still want to submit the job? Please be very "
-				       "careful if you do this - this can easily cause all kinds of grief.")
-				reply = QtGui.QMessageBox.question(self,
-					                               'Error',
-					                               errors + msg,
-					                               QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-					                               QtGui.QMessageBox.Yes)
-				if reply == QtGui.QMessageBox.Yes:
-					self.submit_denoise(five_k, True)
-		elif result:
-			QtGui.QMessageBox.information(self, 'Submit Denoise', result,
-						                  QtGui.QMessageBox.Ok)
+		take_actions.submit_denoise_guicommand(self, takes, five_k, force, template)
+		#result, errors = take_actions.submit_denoise(takes, five_k, force)
+		#text = ''
+		#if errors:
+		#	text = (errors + '\n\n' + result) if result else errors
+		#	if '*9898*/*/*/*/The footage has not been copied to the server' in text:
+		#		QtGui.QMessageBox.warning(self, 'Submit Denoise', text,
+		#		                          QtGui.QMessageBox.Ok)
+		#	else:
+		#		msg = ("\n\nDo you still want to submit the job? Please be very "
+		#		       "careful if you do this - this can easily cause all kinds of grief.")
+		#		reply = QtGui.QMessageBox.question(self,
+		#			                               'Error',
+		#			                               errors + msg,
+		#			                               QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+		#			                               QtGui.QMessageBox.Yes)
+		#		if reply == QtGui.QMessageBox.Yes:
+		#			self.submit_denoise(five_k, True)
+		#elif result:
+		#	QtGui.QMessageBox.information(self, 'Submit Denoise', result,
+		#				                  QtGui.QMessageBox.Ok)
 
 	if TAKE_RESIZE:
 		def rv_compare(self, *x):
@@ -336,7 +353,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	# 3.0 version
 	"""
 	def scan_scene(self, refresh_thumbnail):
-		import qshot.sm.footage.scan_footage as scan
+		import qshot.sm.footage.scan_plate_footage as scan
 		errors = []
 		for t in self.selected:
 			try:
@@ -374,7 +391,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 ##	def refresh_thumbnails(self, *x):
 ##		import qshot.programs.dragon.scan_scene as scan
-##		reload(scan)
 ##		for t in self.selected:
 ##			scan.scan_takedir(t.sourcedata, refresh_thumbnail=True)
 ##			self.signal__reload_data.emit()
@@ -391,12 +407,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 
 	def move_to_server(self, *x):
-		import qshot.sm.footage.move_takes as move
 		shotnames = set([x['shotname'] for x in self.selectedEntities()])
 		projectname = self.selectedEntities()[0]['projectname']
-		for shotname in shotnames:
-			move.submit_move_job(projectname, shotname)
-		QtGui.QMessageBox.information(self, 'Move Takes',
-				                      'Submitted %i move job%s to Qube' \
-				                      % (len(shotnames), ['','s'][len(shotnames)>1]),
-				                      QtGui.QMessageBox.Ok)
+		take_actions.move_to_server_guicommand(self, projectname, shotnames)

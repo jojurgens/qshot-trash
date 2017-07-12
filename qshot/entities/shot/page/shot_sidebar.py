@@ -15,17 +15,18 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 import qshot
+import qshot.help
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.QtGui as q
 import qshot.qt.qthelpers as qth
-import qshot.qt.widgets.accordion as accordion
-accordion.AccordionWidget.NoDragDrop = True
 
-import qshot.icons2 as qicons2
+
 import qshot.qt.widgets.lineEdit as qLineEdit
 import qshot.qt.qtwidgets as qtwidgets
-import qshot.qt.qthelpers as qth
 from qshot.qt.widgets.separator import Separator
+import qshot.qt.widgets.accordion as accordion
+accordion.AccordionWidget.NoDragDrop = True
+import qshot.icons2 as qicons2
 import qshot.gui.taskfilters as taskfilters
 import qshot.gui.pages.sidebar as sidebar
 import qshot.gui.pages.sidebar_widgets as sbwidgets
@@ -197,8 +198,8 @@ class SideBar(sidebar.SideBar):
 
 	def getSidebarFilters(self, caller):
 		# This is exact same as super class method. Just added it here for easier debugging
-		import qshot.gui.pages.sidebar_filters as sidebar_filters; reload(sidebar_filters)
-		filters = sidebar_filters.getSidebarFilters(self, caller)
+		import qshot.gui.pages.sidebar_filters as sbf
+		filters = sbf.getSidebarFilters(self, caller)
 		return filters
 
 
@@ -274,12 +275,14 @@ class _Box_SmShoot(sidebar_box2.Box_FilterRows):
 		return entries
 
 
-# 2.5
-"""
-		if self._projectname=='elias':
-		entries =  [
-				['sm_puppet',      'Chars',      ['contains','not_contains'], self.dconfig.PUPPETS2]]
-"""
+	# 2.6.9 merge
+	def __get_filters(self, caller='?'):
+		self._debug('')
+		# filter refactor $2017-07-11-multiChoiceCombo
+		filters_newStyle = sidebar_filters_compat.Box_SmShotData__getCondition(self, caller)
+		filters_oldStyle = super(Box_SmShoot, self).get_filters(caller)
+		return filters_newStyle
+
 class _Box_SmShotData(sidebar_box2.Box_FilterRows):
 	"""Filterbox for stop motion projects"""
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar._Box_SmShotData')
@@ -290,17 +293,39 @@ class _Box_SmShotData(sidebar_box2.Box_FilterRows):
 		self._project_id = parent.config_page['project']['id']
 
 
-	def build(self):
-		self._debug2('')
-		# TEXT SEARCH
+	def __build(self):
+		self._debug('')
+		import qshot.gui.pages.details_config as dconfig
+		self.dconfig = dconfig.getPageConfig(self.config_page['projectname'])
+
+		super(_Box_SmShotData, self).build()
+
+		# Text search combo/lineEdit
+		self._buildTextSearchWidget()
+		self.mainLayout.addWidget(Separator(self))
+
+		# Tags
 		import qshot.api.cache as api_cache
 		project_id = self.parent().config_page['project']['id']
 
-		# Tags
 		self._buildTagsRow(api_cache, project_id)
+		self.mainLayout.addWidget(Separator(self))
 
+		# Misc search combos
+		for entry in self.entries():
+			comboWidget = self._buildComboWidget(entry)
+		super(_Box_SmShotData, self).build()
+
+	def build(self):
+		self._debug2('')
 		# Text search combo
 		self._buildTextSearchWidget()
+		self.mainLayout.addWidget(Separator(self))
+
+		# Tags
+		import qshot.api.cache as api_cache
+		project_id = self.parent().config_page.project['id']
+		self._buildTagsRow(api_cache, project_id)
 		self.mainLayout.addWidget(Separator(self))
 
 		# Misc search combos
@@ -316,13 +341,13 @@ class _Box_SmShotData(sidebar_box2.Box_FilterRows):
 		else:
 			#    code              label          operator                         values                 checkable
 			entries =  [
-				['location',       'Set',         ['is','is_not'],                 self.dconfig.SETS2,    False],
+				['location',       'Set',         ['contains','not_contains'],     self.dconfig.SETS2,    True],
 				['sm_puppet',      'Puppet',      ['contains','not_contains'],     self.dconfig.PUPPETS2, True],
 				['sm_puppet_not',  'Not Puppet',  ['not_contains','not_contains'], self.dconfig.PUPPETS2, True],
 				['sm_prop_anim',   'Prop',        ['contains','not_contains'],     self.dconfig.PROPS2,   True],
-				['sm_puppet_count','Pup. Count',  ['is','is_not'],                 map(str, range(0,15)), False],
-				['sm_passes',      'Layers',      ['contains','not_contains'],     self.dconfig.LAYERS, False],
-				['time_of_day',    'Time of Day', ['is','is_not'],                 self.dconfig.TIME_OF_DAY, False],
+				['sm_puppet_count','Pup. Count',  ['is','is_not'],                 map(str, range(0,15)), True],
+				['sm_passes',      'Layers',      ['contains','not_contains'],     self.dconfig.LAYERS, True],
+				['time_of_day',    'Time of Day', ['is','is_not'],                 self.dconfig.TIME_OF_DAY, True],
 			]
 			#['time_of_day',    'Time of Day', ['is','is_not'],             self.dconfig.TIME_OF_DAY]]
 		return entries
@@ -334,13 +359,13 @@ class _Box_SmShotData(sidebar_box2.Box_FilterRows):
 		for name, code in self.dconfig.TEXTSEARCH_COLUMNS:
 			self.textSearchColumns.addItem(name)
 		self.textSearchColumns.setCurrentIndex(1)
-		self._add_label_widget_pair('Search Text', self.textSearchColumns)
+		row = self._add_label_widget_pair('Search Text', self.textSearchColumns)
 
 		# text search ClearableLineEdit
 		self.textSearch = qLineEdit.ClearableLineEdit(self)
 		self.textSearch.setPlaceholderText('Text search')
 		self.textSearch.setDelay(0.3)
-		self.textSearch.textEditedDelayed.connect(lambda *x: self.onChanged())
+		self.textSearch.textEditDone.connect(lambda *x: self.onChanged())
 		self.mainLayout.addWidget(self.textSearch)
 		self.widgets.append(self.textSearch)
 
@@ -350,12 +375,10 @@ class _Box_SmShotData(sidebar_box2.Box_FilterRows):
 				self.onChanged()
 		self.textSearchColumns.currentIndexChanged.connect(onChangeSearchColumn)
 
-		tip = ('Search for text in given field.\n'
-		       'Use * for wildards.\n'
-		       'Enter * to search for all shots with text in given field.\n'
-		       'Enter / to search for all shots with no text in given field.')
-		self.textSearch.setToolTip(tip)
-		self.textSearchColumns.setToolTip(tip)
+		for widget in (row, row.label, self.textSearch, self.textSearchColumns):
+			tip = qshot.help.shot_sidebar_shotdata_textsearch
+			widget.setToolTip(tip)
+			widget.setStatusTip(qshot.help.strip_html(tip))
 
 
 	def _buildTagsRow(self, api_cache, project_id):
@@ -486,7 +509,7 @@ class _Box_SmVfx(sidebar_box2.Box2):
 	def __load_and_filters(): pass
 
 	def getCondition(self, caller='?'):
-		import qshot.gui.pages.sidebar_filters as sbf; reload(sbf)
+		import qshot.gui.pages.sidebar_filters as sbf
 		return sbf.Box_SmVfx__getCondition(self, caller)
 
 
@@ -526,7 +549,7 @@ class _Box_SmVfx(sidebar_box2.Box2):
 	def getGuiValues(self):
 		"""Gathers up all data from gui that is needed in order to save/restore
 		settings and build filters"""
-		import qshot.gui.pages.sidebar_filters as sbf; reload(sbf)
+		import qshot.gui.pages.sidebar_filters as sbf
 		return sbf.Box_SmVfx__getGuiValues(self)
 
 
@@ -811,26 +834,16 @@ def tagFiltersHack(self, api_cache, project_id):
 
 
 if __name__ == '__main__':
-	import qshot.api as api
-	api.find('Project',code='knerten4')
-	api.find('Project',code='knerten4')
-	SideBar._debug('CLEAR_LOGVIEW!')
-##	sidebar._demo(SideBar, {'projectname': 'knutsen',
-##	                        'project': {'code':'knutsen','id':409},
-##	                        'name':'knutsen',
-##	                        'page_type':'Shot'},
-##	              )
+	print sorted([x for x in globals().copy()\
+				  if not x.startswith('_')
+				  and any([x.startswith(c) for c in list('ABCDEFGHIHJKLMNOPQRSTUVWXYZ')])
+				  and callable(globals()[x])])
 
-	sidebar._demo(SideBar, {'projectname': 'solan2',
-	                        'project': {'code':'solan2','id':408,
-	                                    'technique': 'Stop Motion'},
-	                        'name':'solan2',
-	                        'page_type':'Shot'},
-	              )
-
-	sidebar._demo(SideBar, {'projectname': 'solan2',
-	                        'project': {'code':'solan2','id':408,
-	                                    'technique': 'Stop Motion'},
-	                        'name':'solan2',
-	                        'page_type':'Shot'},
-	              )
+if __name__ == '__main__':
+	sidebar._demo(SideBar, qshot.sdict(**{'projectname': 'solan3',
+	                                      'project': {'code':'solan3','id':1000,
+	                                                  'technique':'Stop Motion'},
+	                                      'name':'solan3',
+	                                      'page_type':'Shot'}),
+		          )
+# bitnami exo user/qvisten123 - root/Qvisten123

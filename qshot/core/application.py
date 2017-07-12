@@ -627,6 +627,53 @@ class Gui(object):
 	def window(self):
 		return self.app.window
 
+	def _GUI_build(self, class_, parent=None, dark_scheme=True, **kwargs):
+		"""Implement in subclass"""
+		if self.app.window:
+			raise RuntimeError('Gui already built')
+
+		if not parent and 'maya' in sys.executable:
+			from qshot.qt import mayaWindow
+			parent = mayaWindow()
+
+		self.app.window = class_(parent, APP=self.app, **kwargs)
+		if dark_scheme:
+			self.app.apply_dark_scheme()
+
+		def _setup_database_error_callbacks(window):
+			def exception_callback_hack(what, err):
+				misc.show_database_error(window, self.APP, what, err)
+			import qshot.sql.base as b
+			b.EXCEPTION_CALLBACK = exception_callback_hack
+		_setup_database_error_callbacks(self.window)
+
+		return self.window
+
+
+	def _GUI_exec_(self, exit_on_close=True, dark_scheme=True, splashscreen=None):
+		if MAYA:
+			raise RuntimeError('Cannot call QApplication.exec_() in Maya')
+		if not self.app.window:
+			raise RuntimeError('gui not built')
+		self.window.show()
+		qapp = self.qapplication()
+		if exit_on_close:
+			sys.exit(qapp.exec_())
+		else:
+			qapp.exec_()
+
+		#if not self.window:
+		#	self._GUI_build(dark_scheme)
+		#	#if not self.window:
+		#	#	raise RuntimeError('The build_gui() method did not return a Qt widget')
+		#	#if dark_scheme:
+		#	#	self.apply_dark_scheme()
+		#	if splashscreen:
+		#		splashscreen.hide()
+		#
+
+
+
 	def register_thing(self, what, widget, weakref=False):
 		if isinstance(self._things['what'], list):
 			self._things['what'].append(widget)
@@ -862,14 +909,17 @@ class Gui(object):
 			#if not qshot.SCHEME=='light':
 			if 'rv' not in sys.executable:
 				import qshot.qt.darkscheme as darkscheme
-
 				import qshot.configg.colors.dark as darkcss
-				css = darkcss.default_stylesheet()
+
+				widget = self.window
 				if hasattr(self.window, 'centralWidget'):
-					darkscheme.applyScheme(self.window.centralWidget(), style=None)
-				else:
-					darkscheme.applyScheme(self.window, style=None)
-				self.window.setStyleSheet(css)
+					widget = self.window.centralWidget()
+
+				darkscheme.applyScheme(widget, style=None)
+
+				css = darkcss.default_stylesheet()
+				widget.setStyleSheet(css)
+
 		if plastique:
 			if QT_VERSION=='PyQt5':
 				self.qapplication().setStyle('Fusion')

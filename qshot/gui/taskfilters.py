@@ -5,7 +5,7 @@ import qshot.loggers as loggers
 import qshot.icons2 as qicons2
 import qshot.config as CONFIG
 import qshot.loggers
-import qshot.config_tasks
+import qshot.config_tasks as config_tasks
 import qshot.qt.qthelpers as qth
 import qshot.gui.widgets as widgets
 import qshot.gui.pages.filterwidgets as filterwidgets
@@ -238,7 +238,7 @@ class TaskFilters(QtGui.QWidget):
 		return values
 
 	def getSteps(self):
-		return qshot.config_tasks.get_steps3(self.entity_type, self.projectname)
+		return config_tasks.get_steps3(self.entity_type, self.projectname)
 
 	def saveSettings(self): # TaskFilters
 		settings = self.getCondition(newStyleBitch=True)
@@ -318,7 +318,7 @@ class TaskFilterRow(QtGui.QWidget):
 		self.icon.setFixedSize(16, 14)
 		#if self.step.lower() not in ('pedri_build','qvisten_build'):
 
-		img = qshot.config_tasks.get_step_icon(self.step).getQPixmap()
+		img = config_tasks.get_step_icon(self.step).getQPixmap()
 		self.icon.setPixmap(self.step.icon.QPixmap)
 		layout.addWidget(self.icon)
 
@@ -490,7 +490,7 @@ class StatusCombo(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
 	             'Work/Approval', 'Work/Apr/Done',
 	             'Apr/Done', 'Not Done', 'Done')
 	def __init__(self, parent, projectname, step):
-		self.statuses = qshot.config_tasks.get_statuses('Task', projectname, step)
+		self.statuses = config_tasks.get_statuses('Task', projectname, step)
 		statuses = self.statuses[:]
 
 		class Bobby:

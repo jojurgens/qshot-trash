@@ -122,7 +122,7 @@ def rv(x32, revolver=False):
 
 def adobe_cc(parent):
 	import webbrowser
-	webbrowser.open_new_tab('http://qwiki/index.php?title=Adobe_CC')
+	webbrowser.open_new_tab('https://sites.google.com/a/qvisten.no/qwiki/it-related/software/adobe')
 ##	PASSWORD = 'kn4o9skn4o9s' # now, that's security for you
 ##	from qshot.qt import QtGui
 ##	dlg = QtGui.QDialog(parent)
@@ -150,7 +150,7 @@ def kill_all_rvs(*x):
 def qwiki(*x):
 	"""Open Qvisten Wiki"""
 	import webbrowser
-	webbrowser.open_new_tab('http://qwiki')
+	webbrowser.open_new_tab('https://sites.google.com/a/qvisten.no/qwiki/')
 
 
 class __PATHS: pass # ide navigation hack

@@ -59,27 +59,38 @@ class Window(QtGui.QDialog):
 
 	def build(self):
 		settings = self.settings()
-		self.verticalLayout = QtGui.QHBoxLayout(self)
-		self.setLayout(self.verticalLayout)
+		self.mainLayout = QtGui.QVBoxLayout(self)
+		self.horLayout = QtGui.QHBoxLayout()
+		self.mainLayout.addLayout(self.horLayout)
+		self.setLayout(self.mainLayout)
 
 		self.buttonBox = QtGui.QDialogButtonBox(self)
 		self.buttonBox.setOrientation(Qt.Vertical)
 		self.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Ok |  QtGui.QDialogButtonBox.Close)
 
-		self.verticalLayout.addWidget(self.buttonBox)
+		self.horLayout.addWidget(self.buttonBox)
 		self.buttonBox.accepted.connect(self.accept)
 		self.buttonBox.rejected.connect(self.reject)
 
 		self.processWidget = process_dialog.ProcessWidget(self,
 		                                                  commands=None,
 		                                                  showProgressBar=False,
-		                                                  showReport=True)
+		                                                  showReport=False)
 		self.processWidget.setSizePolicy(QtGui.QSizePolicy.Expanding,
 		                                 QtGui.QSizePolicy.Expanding)
 		#self.processWidget.setStyleSheet('background-color:pink')
 		#if self.processWidget:
 ##		self.processWidget.setMinimumWidth(800)
-		self.verticalLayout.addWidget(self.processWidget)
+		self.horLayout.addWidget(self.processWidget)
+		if 'qshot-dev' in __file__:
+			if len(sys.argv) > 1:
+				text = ' '.join(sys.argv)
+			else:
+				text = __file__
+			self._sysArgvLineEdit = QtGui.QLineEdit(text)
+			self._sysArgvLineEdit.setReadOnly(True)
+			self.mainLayout.addWidget(self._sysArgvLineEdit)
+
 		#self.processWidget.layout().addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 		#                                          QtGui.QSizePolicy.Minimum))
 
@@ -113,7 +124,7 @@ class Window(QtGui.QDialog):
 		self.controlPanel = QtGui.QWidget()
 		if self.controlPanel:
 			self.controlPanel.setFixedWidth(145)
-			self.verticalLayout.addWidget(self.controlPanel)
+			self.horLayout.addWidget(self.controlPanel)
 			lay2 = QtGui.QVBoxLayout()
 			self.controlPanel.setLayout(lay2)
 

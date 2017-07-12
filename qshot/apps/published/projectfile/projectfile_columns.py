@@ -33,19 +33,6 @@ class PublishFileSummaryColumn(qgrid_columns.Column):
 		return entry
 
 
-##class PublishFileThumbnailCell(qshot.gui.datatypes.thumbnail.FilmStripCell):
-##	def get_tooltip(self):
-##		import kuksuger
-##		reload(kuksuger)
-##		return kuksuger.pisspunk(self)
-##
-##class ToolTippableCellHack(qgrid_data.Cell):
-##	def get_tooltip(self):
-##		import kuksuger
-##		reload(kuksuger)
-##		return kuksuger.pisspunk(self)
-
-
 def tooltip_setter(model, cell):
 	data = cell._rowSourceData
 	entry = """

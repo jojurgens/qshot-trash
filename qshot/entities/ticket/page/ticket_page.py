@@ -7,7 +7,6 @@ class ThisIsSuchShit(entity_page.LoadManager):
 
 	def load(self, *args, **kwargs):
 		import qshot.entities.ticket.page.ticket_page_scratch as scratch
-		#reload(scratch)
 		scratch.load(self, **kwargs)
 
 		if kwargs.get('force'):
@@ -48,7 +47,6 @@ class Page(note_page.Page):
 
 	def load(self, *args, **kwargs):
 		import qshot.entities.ticket.page.ticket_page_scratch as scratch
-		#reload(scratch)
 		scratch.load(self, **kwargs)
 
 		if kwargs.get('force'):

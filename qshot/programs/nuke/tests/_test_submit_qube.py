@@ -35,7 +35,6 @@ qRead/Qube submit updates:
 
 '''
 import qrender.submit.submit_nuke as sub
-reload(sub)
 sub.submit_from_nuke(gui=True, submitted_from='skurkefitta')
 '''
 import qshot.programs.nuke.dummy_nuke as dummy_nuke

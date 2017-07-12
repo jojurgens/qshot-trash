@@ -1,3 +1,12 @@
+"""
+Functions related to figuring out project name, asset type and name, sequences
+and shots by parsing file paths. This is very dependent on the file structure used
+at Qvisten, and will need extensive rewriting to make it work elsewhere.
+
+We should eventually make all of this a lot more abstract, so it can work
+based on some kind of filepath template system.
+"""
+
 import os
 import warnings
 from qshot import Path
@@ -146,7 +155,7 @@ def project(path, projectdir=''):
 	if projectdir:
 		projectdir = _normpath(projectdir)
 		return projectdir.split('/')[-1]
-	
+
 	# Temp goddamn Solan3 local shoot hack
 	if 'qvisten/solan3/shooting' in path:
 		return 'solan3'
@@ -299,30 +308,6 @@ def chop_project(path, projectdir=''):
 	"""
 	return split_project(path, projectdir)[1]
 
-if __name__=='__main__':
-	print chop_project('s:/folder/something/test_projects/qshot_test_project/asset/char/bob/',
-	                   r'S:\folder\something\test_projects/qshot_test_project')
-	print chop_project('asset/char/bob/model/dev/bob_model.ma',
-	                   u'S:/pipeline/test_projects/qshot_test_project')
+
 def chop_asset_root(path):
 	return split_asset_root(path)[1]
-	assert_raises(ResolveError, project, 'N:')
-	assert_raises(ResolveError, project, 'knutsen/footage/q001.0')
-	assert_raises(ResolveError, project, '\\qfile01\feature\knutsen')
-	assert_raises(ResolveError, asset_type, 'N:/knutsen/asset')
-	assert_raises(ResolveError, asset_type, 'N:/knutsen/footage')
-	assert_raises(ResolveError, asset, 'N:/knutsen/asset')
-	assert_raises(ResolveError, asset, 'N:/knutsen/asset/char')
-	assert_raises(ResolveError, asset, 'N:/knutsen/footage')
-	assert_raises(ResolveError, sequence, 'N:/knutsen/footage')
-	assert_raises(ResolveError, sequence, 'N:/knutsen/footage/myFilthySequence')
-	assert_raises(ResolveError, sequence, 'N:/knutsen/asset/char/bobbyBang')
-	assert_raises(ResolveError, shot, 'N:/knutsen/footage/q001.0/shots')
-	assert_raises(ResolveError, shot, 'N:/knutsen/footage/q001.0/shots/myFilthyShot')
-	assert_raises(ResolveError, shot, 'N:/knutsen/footage/q001.0/myFilthyShot')
-	assert_raises(ResolveError, shot, 'N:/knutsen/asset/char/bobbyBang')
-	assert_raises(ResolveError, shot, 'N:/knutsen/footage/q001.0')
-	assert_raises(ResolveError, shot, 'N:/knutsen/footage/q001.0/shots')
-	assert_raises(ResolveError, shot, 'N:/knutsen/footage/q001.0/shots/myFilthyShot')
-	assert_raises(ResolveError, shot, 'N:/knutsen/footage/q001.0/myFilthyShot')
-	assert_raises(ResolveError, shot, 'N:/knutsen/asset/char/bobbyBang')

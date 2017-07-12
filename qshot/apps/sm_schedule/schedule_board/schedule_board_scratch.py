@@ -1,8 +1,7 @@
 from qshot.qt import QtCore,QtGui,Qt
 import qshot.api as api
 import qshot.apps.sm_schedule.schedule_weeks_hakkebakke as chedule_weeks
-import qshot.config_tasks as cnf_tasks
-reload(cnf_tasks)
+import qshot.config_tasks as config_tasks
 
 import datetime as dt
 TODAY = dt.datetime.combine(dt.date.today(), dt.datetime.min.time())
@@ -83,9 +82,9 @@ class MoveShots_ListWidget(QtGui.QTreeWidget):
 			#if task:
 			#	item.setText(0, task[0].status)
 			if task and task[0].status:
-				item.setIcon(0, cnf_tasks.STATUSES.get(task[0].status).icon.QIcon)
+				item.setIcon(0, config_tasks.STATUSES.get(task[0].status).icon.QIcon)
 				for i in range(0,5):
-					color = cnf_tasks.get_status_color(task[0].status)
+					color = config_tasks.get_status_color(task[0].status)
 					item.setForeground(i, QtGui.QBrush(QtGui.QColor(*color)))
 			item.SHOT = s
 

@@ -587,13 +587,15 @@ class Bobby:
 			data = {'code': data}
 		self.data = data
 		self.code = data['code']
+		self.value = data['code'] # filter refactor $2017-07-11-multiChoiceCombo
+
 		if 'name' not in data:
 			self.name = ' '.join([x.capitalize()
 		                          for x in self.code.split('_')])
 		else:
 			self.name = data['name']
 		self.shortText = data.get('shortText', data.get('shorttext'))
-		self.code = data['code']
+
 		self.icon = None # qicons.arrow.thin_right_8
 		self.checkBox = True
 		self.id = data.get('id')

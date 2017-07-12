@@ -24,7 +24,7 @@ class ToolBar(tb3.ToolBar):
 			b.setStatusTip(tip)
 			b.setIcon(icon.getQIcon())
 			parentLayout.addWidget(b)
-			b.setStyleSheet(qgui.buttonStyle())
+			#b.setStyleSheet(qgui.buttonStyle())
 			return b
 
 		bts = self.buttons

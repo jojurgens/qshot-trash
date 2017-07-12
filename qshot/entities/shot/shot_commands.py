@@ -126,7 +126,8 @@ def rename_shots(shots, parentWidgetFucker):
 	from qshot.api._base import resolve, NothingFoundError
 
 	seq = resolve('Sequence', shots[0]['sequence_id'])
-	shots = resolve('Shot', shots)
+	#shots = resolve('Shot', shots, force_return_list=True)
+	shots = seq.shots
 	preview = []
 	for i, shot in enumerate(shots):
 		name = '%s_s%03d.0' % (seq.code, i+1)
@@ -148,7 +149,7 @@ def rename_shots(shots, parentWidgetFucker):
 
 def set_sequence_prefix(shots):
 	from qshot.api._base import resolve
-	shots = resolve('Shot', shots)
+	shots = resolve('Shot', shots, force_return_list=True)
 	sequence = shots[0].sequence
 	seqshots = [x.code for x in sequence.shots if not x.retired]
 	for s in shots:

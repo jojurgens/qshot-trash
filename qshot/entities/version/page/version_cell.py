@@ -68,10 +68,9 @@ class VersionCountColumn(qgrid_columns.Column):
 class VersionCodeCell(qgrid_data.Cell):
 	def setCellData(self):
 		tm = time.time()
-		import qshot.entities.version.page.version_columns as kuk
-		#reload(kuk)
+		import qshot.entities.version.page.version_columns as version_columns
 		try:
-			kuk.CODE_setDATA(self)
+			version_columns.CODE_setDATA(self)
 		except:
 			self.value_display = self._rowSourceData['code']
 
@@ -81,10 +80,9 @@ class VersionCodeCell(qgrid_data.Cell):
 class TakeCodeCell(qgrid_data.Cell):
 	def setCellData(self):
 		tm = time.time()
-		import qshot.entities.version.page.version_columns as kuk
-		#reload(kuk)
+		import qshot.entities.version.page.version_columns as version_columns
 		try:
-			kuk.TAKE_CODE_setDATA(self)
+			version_columns.TAKE_CODE_setDATA(self)
 		except:
 			self.value_display = self._rowSourceData['code']
 		self._cellTime = time.time()-tm

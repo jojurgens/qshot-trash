@@ -66,68 +66,24 @@ class ResolvePathError(Exception):
 	pass
 
 
-
-class Name(unicode):
-	def __new__(cls, name, entity_type=''):
-		if '/' in name or '\\' in name:
-			name, entity_type = cls.resolve_path(name, entity_type)
-		return unicode.__new__(cls, name)
-
-	def __init__(self, name, entity_type=''):
-		self.path = ('/' in name or '\\' in name) and name or ''
-		self._entity_type = entity_type
-
-	@classmethod
-	def resolve_path(cls, path, entity_type=''):
-		'''Attempt to figure out assetname, shotname, or seqname from path'''
-		assetname = get_assetname(path)
-		if entity_type:
-			if entity_type.lower()=='asset':
-				assetname = get_assetname(path)
-			else:
-				raise ValueError('Unsupported entity type: '+entity_type)
-
-		if assetname:
-			return assetname, 'Asset'
-		else:
-			raise ResolvePathError("Could not resolve path '%s'" % path)
-
-	@property
-	def entity_type(self):
-		if not self._entity_type:
-			if self.path:
-				name, entity_type = self.resolve_path(self.path)
-				self._entity_type = entity_type
-			else:
-				if self.is_seq():
-					self._entity_type = 'Sequence'
-				elif self.is_shot():
-					self._entity_type = 'Shot'
-			# todo: how the hell to figure out if it's asset
-			# nah, can only do if type or path is passed
-
-		return self._entity_type
-
-	@property
-	def str(self):
-		return repr(self)
-
-	def is_seq(self):
-		'''Returns True if shot name is correctly formatted.
-		Expects formatting to be ``q000.0``'''
-		return is_seqname(self)
-
-	def is_shot(self):
-		'''Returns True if shot name is correctly formatted.
-		Expects formatting to be ``q000.0_s000.0``'''
-		return is_shotname(self)
-
-	def is_asset(self):
-		if self.entity_type:
-			return self.entity_type == 'Asset'
-		return None
-
 #-------------------------------------------------------------------------------
+
+##def _is_seq_shot_name(prefix, name):
+##	import string
+##	if len(name) == 6 \
+##       and name[0]==prefix\
+##       and all([x.isdigit() for x in name[1:4]])\
+##       and name[4]=='.' \
+##       and name[5].isdigit():
+##		return True
+##	elif len(name) == 7 \
+##       and name[0]==prefix\
+##       and all([x.isdigit() for x in name[1:4]])\
+##       and name[4]=='.' \
+##       and name[5].isdigit()\
+##	   and name[6] in list(string.ascii_lowercase):
+##		return True
+
 
 def _is_seq_shot_name(prefix, name):
 	return len(name) == 6 \
@@ -135,6 +91,7 @@ def _is_seq_shot_name(prefix, name):
        and all([x.isdigit() for x in name[1:4]])\
        and name[4]=='.' \
        and name[5].isdigit()
+
 
 ##	return all([len(name) == 6,
 ##	            name[0]==prefix,
@@ -152,16 +109,54 @@ def is_shot_shortname(name):
 	prefix = get('Shot', 'prefix')
 	return _is_seq_shot_name(prefix, name)
 
-def is_shotname(name):
+def _is_shotname_old(name):
 	# todo: fail if name contains MORE than shotname?
 	if '_' not in name or not len(name.partition('_')) == 3:
 		return False
 	splat = name.split('_')
 	return is_seqname(splat[0]) and is_shot_shortname(splat[1])
 
-##def startswith_shotname(name):
-##	return is_shotname(name[:13])
+if __name__=='__main__':
+	assert _is_shotname_old('q001.0_s001.0')
+	assert _is_shotname_old('q001.0_s001.0_')
+	assert _is_shotname_old('q001.0_s001.0_ssdsdsd')
+	assert _is_shotname_old('q001.0_s001.0-') is False
 
+
+REGEX_SHOTNAME = r'^q\d{3}\.\d\_s\d{3,4}\.\d\w{0,1}$'
+
+def is_shotname(name):
+	if len(name.split('_')) != 2:
+		return False
+	import re
+	return re.match(REGEX_SHOTNAME, name) is not None
+
+
+##REGEX_SHOTNAME = r'^q\d{3}\.\d\_s\d{3,4}\.\d\w{0,1}$'
+##import re
+##re.match(REGEX_SHOTNAME, 'q001.0_s001.0')
+##re.match(REGEX_SHOTNAME, 'q001.0_s001.0-') # None
+##re.match(REGEX_SHOTNAME, 'q001.0_s001.0_') # Shou
+##re.match(REGEX_SHOTNAME, 'q001.0_s001.0a')
+##re.match(REGEX_SHOTNAME, 'q001.0_s001.0abcdefg')
+
+if __name__=='__main__':
+	assert is_shotname('q001.0_s001.0')
+	assert not is_shotname('q001.0_s001.0_')
+	assert not is_shotname('q001.0_s001.0-')
+	assert     is_shotname('q001.0_s001.0a')
+	assert not is_shotname('q001.0_s001.a')
+	assert not is_shotname('q001.0_s001.0ab')
+	assert     is_shotname('q001.0_s0001.0a')
+	assert not is_shotname('q0001.0_s0001.0a')
+	assert     is_shotname('q001.0_s0001.0')
+	assert not is_shotname('q01.0_s001.0')
+	assert not is_shotname('q001_s001.0')
+
+	import re
+	assert re.match(REGEX_SHOTNAME, 'q001.0_s001.0-') is None
+	assert re.match(REGEX_SHOTNAME, 'q001.0_s001.0?') is None
+	assert re.match(REGEX_SHOTNAME, 'q001.0_s001.0_') is not None
 
 
 def pad(num, errors='strict'):
@@ -250,66 +245,6 @@ def get_assetname(pth):
 	return name
 
 
-
-class JobName(unicode):
-	'''Represents the name of a render manager job'''
-	def __new__(cls, name):
-		return unicode.__new__(cls, name)
-
-	def get_rendertype(self):
-		'''Needs user override'''
-		from fnmatch import fnmatch
-		if 'playblast (mov)' in self:
-			if fnmatch(self, '*q*.*_s*.0*'):
-				return 'playblast_shot_mov'
-			else:
-				return 'playblast_seq_mov'
-		elif 'playblast' in self:
-			return 'playblast'
-		elif '(ass,' in self:
-			return 'prerender'
-		elif '(arnold,' in self:
-			return 'render'
-		elif '(nuke,' in self:
-			return 'comp'
-
-
-	def get_projectname(self):
-		'''Needs user override'''
-		project = ''
-		if ':' in self:
-			project = self.split(':')[0].strip()
-			if project=='p2':
-				project = 'pelle2'
-		return project
-
-
-	def get_shotname(self):
-		'''Needs user override'''
-		from qconfig.naming import Name
-		splat = self.split(':')[1].strip()
-		if Name(splat[:13]).is_shot(): # todo: resolve shotname from string
-			return splat[:13]
-
-
-	def get_versionname(self): # hack
-		'''Needs user override'''
-		import re
-		name = self
-		project = self.get_projectname()
-		rendertype = self.get_rendertype()
-
-		if 'blast' in self:
-			return 'block'
-		words = re.findall(r'\w+', name.replace('v',' v').replace('_',' '))
-		for word in words:
-			if word.startswith('v') and all([x.isdigit() for x in word[1:]]):
-				return word
-		# stupid pelle hack
-		if '2012-' in name:
-			return '2012' + name.split('2012')[1].split(' ')[0]
-
-		return ''
 
 def _seqshot_num(what, name, always_float):
 	if 'qshot.sql.model.Shot' in str(type(name)):

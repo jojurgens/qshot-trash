@@ -4,6 +4,7 @@ from qshot.qt import QtGui,QtCore,Qt
 from qshot import Path
 import qshot.lib.helpers as h
 import qshot.config as CONFIG
+import database_config
 import qshot.loggers as _loggers
 import qshot.loggers as _loggers
 _logger = _loggers.register_logger('shame')
@@ -47,6 +48,10 @@ def thumbnail_path_2015(entity_type, projectname, id,
 	else:
 		data['cache'] = None
 	data['path'] = data['root'] + '/' + data['base']
+
+	if database_config.mysql_test_database:
+		data['path'] = data['path'].replace('/qshot_storage2/',
+		                                    '/qshot_storage2/test/')
 	return data
 
 

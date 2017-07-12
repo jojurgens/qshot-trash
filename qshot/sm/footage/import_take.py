@@ -65,7 +65,7 @@ def import_take(target_take, sourcedir, dry_run=False):
 
 	if feed:
 ##		print 'Move feed:%s\n%s\n' % (backup[0], targetpaths['feed_dir'])
-		MOVE['feed'] = [backup[0], targetpaths['feed_dir']]
+		MOVE['feed'] = [feed[0], targetpaths['feed_dir']]
 
 	if exposures:
 		MOVE['exposures'] = []
@@ -95,17 +95,17 @@ def import_take(target_take, sourcedir, dry_run=False):
 	if not dry_run and take:
 		take = take[0]; isinstance(take, Take)
 		comment = 'Footage copied from %s' % sourcedir
-		if take.comment and take.comment.strip(): 
+		if take.comment and take.comment.strip():
 			take.comment += '\n'+comment
 		else:
-			take.comment = comment			
-			
+			take.comment = comment
+
 		take.moved = True
 		take.commit()
-	
+
 		import qshot.programs.dragon.scan_scene as scan
 		scan.scan_takedir(take, refresh_thumbnail=True)
-		
+
 
 
 def _copy_take_xml(targetpaths, sourcedir, dry_run):
@@ -202,6 +202,8 @@ def _copy_exposures(exposures, targetpaths, dry_run):
 
 if __name__=='__main__':
 	print sys.argv
+	# 'solan3', 'q020.0', 'q020.0_s018.0', 'anim1', '1', 'G:/solan3/footage/q001.0/shots/q001.0_s019.0/take/q001-0_s019-0.dgn/q001-0_s019-0_Take_anim1-t1', 'True']
+	# solan3 q020.0 q020.0_s018.0 anim1 1 G:/solan3/footage/q001.0/shots/q001.0_s019.0/take/q001-0_s019-0.dgn/q001-0_s019-0_Take_anim1-t1 True
 	projectname, seqname, shotname, layer, takenum, sourcedir, dry_run = sys.argv[1:]
 	targettake = {'projectname': projectname,
 	              'seqname':  seqname,
@@ -212,14 +214,14 @@ if __name__=='__main__':
 	dry_run = dry_run in ('True','1')
 	import_take(targettake, sourcedir, dry_run)
 	if dry_run:
-		print '\n', '-' * 80 
+		print '\n', '-' * 80
 		print 'The above is just a preview of what files will be imported.'
 		print 'If all looks good, go ahead and do it for real\n'
-		print '-' * 80 
+		print '-' * 80
 	else:
-		print '\n', '-' * 80 
+		print '\n', '-' * 80
 		print 'DONE!'
 		print 'Please run Refresh Take in Qshot and check the footage in Rv'
 		print 'Also not that the source footage has been copied, not moved, '
 		print 'so you should delete it if you\'re absolutely sure it\'s safe.'
-		print '-' * 80 
+		print '-' * 80

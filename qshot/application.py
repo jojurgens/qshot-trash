@@ -39,7 +39,6 @@ class QshotApp(_qshot_core.Application):
 			self.show_warning('Gui render on farm not implemented')
 			return
 		import qshot.sm.nuke.resubmit_comp_render as resubmit
-		reload(resubmit)
 		resubmit.resubmit_comp_render(entities, batch, create_new_version, self)
 
 
@@ -231,7 +230,6 @@ class Gui(_qshot_core.Gui):
 			self.show_warning('Nothing Selected', 'Copy Error')
 			return
 ##		##import qshot.scratch
-##		##reload(qshot.scratch)
 ##		##return qshot.scratch.copyLink(self, entities, setClipboard)
 ##
 ##		#if not all([e['entity_type'] in ('Shot','Asset','Version')]
@@ -295,7 +293,6 @@ class Gui(_qshot_core.Gui):
 ##		if secretArgument!=2309309:
 ##			raise Exception('Not supposed to happen')
 ##		import qshot.scratch
-##		reload(qshot.scratch)
 ##		return qshot.scratch.pasteLink(self)
 
 	def parse_link(self, url):

@@ -72,7 +72,7 @@ IS_MAYA = False
 # debug stuff
 DEMO = False
 GUI_DEBUG = False
-GUI_TIPS = 'qshot-dev' in __file__
+GUI_TIPS = IS_DEV
 
 LOCATE = False
 PRINT_TIMING = False
@@ -81,7 +81,7 @@ PRINT_TIMING = False
 SESSION_ERROR_CALLBACK = True
 CONNECTION_POOLING = True
 SESSION_EVENTS = True
-CATCH_SQL_COMMIT_ERRORS = 'qshot-dev' not in __file__
+CATCH_SQL_COMMIT_ERRORS = IS_DEV
 
 # refactor 2.4
 
@@ -174,7 +174,9 @@ debug = {
     'show_menu_labels':    LOCATE,
     #'joinload_entities_with_notes': False, depr
 
-    'rightTabs_border': False
+    'rightTabs_border': False,
+
+    'print_query_filter_shots_by_assets': True
 }
 reload_dragon = debug['reload_dragon_create']
 

@@ -140,7 +140,6 @@ def _demo(standalone=False):
 	import scratch
 
 	def injectRow(*x):
-		reload(scratch)
 		scratch.injectRow(grid)
 	butt.clicked.connect(injectRow)
 
@@ -243,7 +242,6 @@ if __name__=='__main__':
 ##	import scratch
 ##
 ##	def injectRow(*x):
-##		reload(scratch)
 ##		scratch.injectRow(grid)
 ##	butt.clicked.connect(injectRow)
 ##

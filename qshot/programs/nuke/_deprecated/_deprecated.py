@@ -55,12 +55,6 @@ def get_nuke_version(render=True):
 	return (qsconfig.nuke.exe, qsconfig.nuke.render_exe)[render]
 
 
-##def pelle_load_shot():
-##	import qshot.programs.nuke.gui.load_shot as gui
-##	reload(gui)
-##	gui.LoadShotGui()
-
-
 def get_pelle2_template(projectname='pelle2', seqname='', projectpaths=None):
 	if projectname!='pelle2':
 		raise ValueError('Only works with pelle2 for now')

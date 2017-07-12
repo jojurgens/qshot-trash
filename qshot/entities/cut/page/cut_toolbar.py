@@ -57,7 +57,7 @@ class ToolBar(ToolBar):
 		#self.__dict__.setdefault('buildWindow', None)
 		#if not self.buildWindow:
 		import qshot.programs.hiero.build_reel_gui as gui
-		reload(gui)
+
 		self.buildWindow = gui.BuildWindow(self)
 		self.buildWindow.show()
 

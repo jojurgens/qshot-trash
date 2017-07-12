@@ -19,6 +19,14 @@ elif any([x in _executable for x in ('maya2017', 'maya2018', 'nuke11')]):
 elif any([x in _executable for x in ('MAYA SCHMAYA', 'hiero', 'nuke')]):
 	QT_VERSION = 'PySide'
 
+_PYQT    = QT_VERSION.startswith('PyQt')
+_PYQT4   = QT_VERSION=='PyQt4'
+_PYQT5   = QT_VERSION=='PyQt5'
+_PYSIDE  = QT_VERSION.startswith('PySide')
+_PYSIDE1 = QT_VERSION=='PySide'
+_PYSIDE2 = QT_VERSION=='PySide2'
+_QT5 = _PYQT5 or _PYSIDE2
+
 MAYA = 'maya' in _executable
 del(_executable)
 

@@ -487,7 +487,6 @@ class _DebugMenuActions(object):
 
 		def angelsQuickFix():
 			import qshot.gui.pages.details_scratch
-			reload(qshot.gui.pages.details_scratch)
 			menu.x = qshot.gui.pages.details_scratch.AngelsQuickFix(self.mainWindow())
 
 		qth.makeAction(menu, "Angel's WidthFix",
@@ -613,7 +612,6 @@ def report_bug(self, window):
 
 def export_solan_shotlist():
 	import qshot.projects.solan2.export_breakdown_shotlist as ex
-	reload(ex)
 	ex.gui(standalone=False)
 
 def on_saved_bug_report(mainwindow, note_id):
@@ -956,8 +954,10 @@ def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, col
 
 class HelpPage(QtGui.QWidget):
 	project = None
+	_url = 'file:///%s/docs/index.html' % qshot.ROOT_PACKAGE
 	def __init__(self, parent):
 		super(HelpPage, self).__init__(parent)
+		assert parent is not None
 		self.config_page = {'auto_load': True} # hacky schmacky
 		self.page_type = 'Help'
 		self.setObjectName('HelpPage')
@@ -968,16 +968,12 @@ class HelpPage(QtGui.QWidget):
 		self.webview = QtWebKit.QWebView(self)
 		self.webview.settings().setAttribute(QtWebKit.QWebSettings.PluginsEnabled, True);
 		layout.addWidget(self.webview)
-		self.load()
+		self.webview.setUrl(QtCore.QUrl(self._url))
 
-	def load(self, *x, **xx):
-		import qshot
-		url = qshot.ROOT_PACKAGE + '/docs/index.html'
-		self.webview.setUrl(QtCore.QUrl(url))
-
-	def _swallow(self, *args, **kwargs):
-		pass
-	hotkey_pressed = _swallow
+##	def _swallow(self, *args, **kwargs):
+##		pass
+##
+##	hotkey_pressed = _swallow
 
 
 
@@ -1034,11 +1030,9 @@ class FontSizeMenu(QtGui.QMenu):
 ##		self._parent_window.setPage(page, project)
 ##
 ##	def addBookmark(self, *x):
-##		reload(misc)
 ##		misc._BookmarkMenu__addBookmark(self)
 ##
 ##	def editBookmarks(self, *x):
-##		reload(misc)
 ##		misc._BookmarkMenu__editBookmarks(self)
 ##def _BookmarkMenu__showEvent(self):
 ##

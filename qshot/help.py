@@ -44,6 +44,8 @@ if _DEV:
 	take_submit_denoise    = '<b>TakeMenu.submit_denoise > take_actions.submit_denoise > qshot.apps.sm_raw_to_exr.denoise</b> - ' + take_submit_denoise
 	take_submit_denoise_5k = '<b>TakeMenu.submit_denoise > take_actions.submit_denoise > qshot.apps.sm_raw_to_exr.denoise</b> - ' + take_submit_denoise_5k
 
+take_submit_denoise_clip = take_submit_denoise
+take_submit_denoise_clip_5k = take_submit_denoise
 #--------------------------------------------------
 
 take_check_conform = """
@@ -170,6 +172,9 @@ shot_load_all_shots_in_seq = """
 Set the sequence filter box to show the sequences
 that the currently selected shots belong to"""[1:]
 
+play_neighbors = """
+Play the selected shot together with the shots before and after"""[1:]
+
 shot_export_mov_selected = """
 Export all selected shots to Quicktime. Conversion will be run though Qube,
 and the Quicktimes will be saved to the Editorial folder."""[1:]
@@ -200,6 +205,29 @@ Set job state to blocked."""[1:]
 
 qube_unblock = """
 Set job state to pending."""[1:]
+
+##shot_sidebar_shotdata_textsearch = """
+##Search for text in given field.
+##<ul>
+##<li>Use * for wildcards - for example <i>L*dvig<i>.</li>
+##<li>Enter * to search for all shots with any text in selected field.</li>
+##<li>Enter / to search for all shots with no text in selected field.</li>
+##</ul>
+##"""[1:]
+
+shot_sidebar_shotdata_textsearch = """
+Search for text in given field.
+<br>
+<br> - Use * for wildcards - for example <i>L*dvig<i>.
+<br> - Enter * to search for all shots with any text in selected field.
+<br> - Enter / to search for all shots with no text in selected field.
+"""[1:]
+
+def strip_html(text):
+	text = text.replace('<br>', ' -- ')
+	text = text.replace('<li>', ' -- ')
+	import re
+	return re.sub('<[^<]+?>', ' ', text)
 
 from qshot.lib.helpers import wordwrap
 for k,v in globals().items():

@@ -1308,7 +1308,6 @@ def qshotCommand(operation, status, jobids):
     ##            sys.path.append(r'c:\qvisten_pipeline\qshot-dev')
     ##
     ##    import qshot.programs.qube.commands as qc
-    ##    reload(qc)
     ##    import wing
     ##    wing.wing()
     ##    qc.qube_gui_command(operation, status, jobids)

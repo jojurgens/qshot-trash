@@ -1,11 +1,12 @@
 # -*- coding: utf-8-*-
 
 """BUGS:
-When reverting/deleting note, doesn't update until switch entity (sometimes)
-Step not saved on Sequence notes, or not shown in grid
-Create Note step combo not always showing steps
-q007.0_s001.0 imageviewer not showing all
-ImageViewer exc/close
+* When reverting/deleting attachments, doesn't update until switch entity (sometimes)
+* Step not saved on Sequence notes, or not shown in grid
+* Craete Note step combo not always showing steps
+* q007.0_s001.0 imageviewer not showing all
+* ImageViewer exc/close
+* Copy/paste doesnt paste linked version
 """
 
 import time
@@ -175,7 +176,7 @@ class NoteApplication(qshot.core.Application):
 	         type=NULL, author=NULL, save_reply = False,
 	         auto_create_tasks = True, all_steps_hack=None,
 	         callback = None, refresh_context=True, caller=''):
-		reload(note_scratch)
+
 		result = note_scratch.APP_save(**locals())
 
 		if self.signals:
@@ -278,6 +279,15 @@ class NoteApplication(qshot.core.Application):
 		note = api_note.create(**data)
 		return note
 
+	def play(self):
+		note = self.context.current_note
+		if note['linked_entity_type'] == 'Shot':
+			version = note['versions'][0]
+			import qshot.fs as fs
+			versionpath = fs.versionpath(version)
+			import qshot.lib.helpers as h
+			self.setBusyCursor(restore=1000)
+			h.subprocess(r'c:\qvisten_pipeline\programfiles\rv\bin\rv.exe -play "%s"' % versionpath)
 
 def __send_reply_mail(note, reply_text, reply_id, widget=None):
 	self._log.info('')
@@ -452,7 +462,6 @@ class NoteGuiApp(NoteApplication):
 		""" FUCK YOU# ehhh...
 		# Super calls self.context.set_current_note(note)
 		# Maybe this is too complicated, having separate gui and controller methods
-		reload(note_scratch)
 		note_scratch.APP_gui_set_current_note(self, note)
 
 		super(NoteGuiApp, self).set_current_note(note)"""
@@ -607,7 +616,7 @@ class NoteGuiApp(NoteApplication):
 		self._log.info('')
 		current = self
 		import qshot.entities.note.note_application as note_application
-		reload(note_application)
+		reload(note_application) # ok
 
 		app = note_application.NoteGuiApp()
 		for k in app._preserve_attrs:

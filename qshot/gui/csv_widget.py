@@ -69,7 +69,6 @@ class MapColumnsWidget(QtGui.QWidget):
 
     def fuckYeah(self):
         import qshot.api.util.import_data as impdata
-        reload(impdata)
         impdata.import_rows
         mergeOn = 'id' if self.toolbar.mergeOnId.isChecked() else 'code'
         mapping = ['code','sec_per_day']
@@ -142,7 +141,6 @@ class MapColumnsWidget(QtGui.QWidget):
         from qshot import Path
         print Path(self.fileName+'2.csv').read()
         import qshot.api.asset as api_asset
-        reload(api_asset)
         api_asset.batch_create(1155, rows)
 
     @QtCore.pyqtSlot()

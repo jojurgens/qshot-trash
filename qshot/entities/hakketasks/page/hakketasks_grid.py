@@ -11,7 +11,6 @@ class Grid(grid.Grid):
     def GET_FUCKSHIT(self, filters, limit=CONFIG.TASK_TOTAL,
                      caller='', reader_call_balooba=''):
         import qshot.entities.hakketasks.page.hakketasks_read as read
-        reload(read)
         return read.read()
 
     def add_view(self):

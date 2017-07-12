@@ -108,7 +108,6 @@ class ViewMenu(BaseMenu):
 
 		def Skremmefitte(*x):
 			import scratch
-			reload(scratch)
 			dlg = scratch.GroupingDialog(self, self.VIEW)
 			dlg.show()
 
@@ -262,7 +261,6 @@ class ViewMenu(BaseMenu):
 
 	def showDragnDropOptions(self, *x):
 		import view_drag_drop as drag
-		reload(drag)
 		dlg = drag.DragDropDialog(self)
 		dlg.show()
 
@@ -585,7 +583,6 @@ class ViewContextMenu(QtGui.QMenu):
 
 	def photoshop_jalla_balla(self):
 		import qshot.gui.thumbnail as thumbnail
-		reload(thumbnail)
 		entities = [x['sourcedata'] for x in self.selected]
 		thumbnail.photoshop_jalla_balla(entities)
 		self.signal__reload_data.emit()

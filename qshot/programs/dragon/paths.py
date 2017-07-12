@@ -65,6 +65,8 @@ import time, re
 from socket import gethostname
 from qshot import Path, ArgumentError, odict
 from qshot.config import FEATURE, GRINI, COMMERCIAL, SYMLINK, TAKES_IN_SHOTDIR
+import database_config
+TEST_DB = database_config.mysql_test_database
 
 #LOCALDIR = 'C:/solan2/shooting/%s' % gethostname().lower()
 LOCALDIR = 'C:/qvisten/%s/SHOOTING'
@@ -81,7 +83,27 @@ def get_drive(projectname):
 	else:
 		return GRINI
 
-def get_db_audio1(shot, x):
+
+
+def get_db_audio(paths, shot, replacement_string):
+	dgn_parent = ROOT+'editorial/sequences/'
+	#AUDIO_SEQ  = dgn_parent+"{0}/audio/q006.0_animatic1_v003_%s.wav".format(shot.seqname)
+	AUDIO_SEQ  = shot['sequence']['audio']
+	if not AUDIO_SEQ:
+		return ('','')
+	AUDIO_SEQ = AUDIO_SEQ.replace('VoMuFx', '%s').replace('VoMu', '%s').replace('Vo', '%s')
+	if shot['projectname'] in ('solan','solan2','hakkebakke'):
+		AUDIO_SHOT = dgn_parent+"{0}/audio/shots/%s_v%03d_%s.wav".format(shot.seqname)
+	else:
+		AUDIO_SHOT = "{audio_output_dir}/%s_v%03d_%s.wav".format(**paths)
+
+	audio_version = re.search( '_v[0-9][0-9][0-9]_', AUDIO_SEQ).group(0)
+	audio_version = int(audio_version[2:5])
+	return [AUDIO_SEQ % replacement_string,
+	        AUDIO_SHOT % (shot['code'], audio_version, replacement_string)]
+
+
+def __get_db_audio1(shot, x):
 	dgn_parent = ROOT+'editorial/sequences/'
 	#AUDIO_SEQ  = dgn_parent+"{0}/audio/q006.0_animatic1_v003_%s.wav".format(shot.seqname)
 	AUDIO_SEQ  = shot['sequence']['audio']
@@ -94,20 +116,21 @@ def get_db_audio1(shot, x):
 	return [AUDIO_SEQ % x,
 	        AUDIO_SHOT % (shot['code'], audio_version, x)]
 
-def get_db_audio2(paths, shot, x):
+def __get_db_audio2(paths, shot, x):
 	dgn_parent = ROOT+'editorial/sequences/'
 	#AUDIO_SEQ  = dgn_parent+"{0}/audio/q006.0_animatic1_v003_%s.wav".format(shot.seqname)
 	AUDIO_SEQ  = shot['sequence']['audio']
 	if not AUDIO_SEQ:
 		return ('','')
 	AUDIO_SEQ = AUDIO_SEQ.replace('VoMuFx', '%s').replace('VoMu', '%s').replace('Vo', '%s')
-	AUDIO_SHOT = "{seqdir}/audio/%s_v%03d_%s.wav".format(seqdir = paths['seq_dir'])
+	AUDIO_SHOT = "{audio_output_dir}/%s_v%03d_%s.wav".format(**paths)
 	audio_version = re.search( '_v[0-9][0-9][0-9]_', AUDIO_SEQ).group(0)
 	audio_version = int(audio_version[2:5])
 	return [AUDIO_SEQ % x,
 	        AUDIO_SHOT % (shot['code'], audio_version, x)]
 
 # todo: FIX: Wrong if not shotname passed. Either raise or set everything below shotdir to none
+
 
 class TakePathCache(object):
 	_cached_shots = {}
@@ -271,7 +294,14 @@ def get_paths(projectname = '',
 	args['plate_name']     = '{shotname}_{layer}_t{takenum}_X{exposure_num}.%04d.%s'.format(**args)
 
 	# xsheet
-	args['xsheet_root']    = '{seq_dir}/xsheets'.format(**args)
+	if TEST_DB:
+		args['seq_dir_test']   = '{footage_dir}/.test/{seqname}'.format(**args)
+		args['xsheet_root']    = '{seq_dir_test}/xsheets'.format(**args)
+		args['audio_output_dir']='{seq_dir_test}/audio'.format(**args)
+	else:
+		args['xsheet_root']    = '{seq_dir}/xsheets'.format(**args)
+		args['audio_output_dir']='{seq_dir}/audio'.format(**args)
+
 	args['xsheet_dir']     = '{xsheet_root}/xsheet_{seqname}.dgn/xsheet_{seqname}_Take_{shot_shortname}'.format(**args)
 	args['xsheet']         = '{xsheet_dir}/take.xml'.format(**args)
 
@@ -297,10 +327,16 @@ def get_paths(projectname = '',
 				                 Shot.code==shotname,
 				                 joinedload=['sequence'],
 			                     precommit=False)
-		if projectname in ('solan','solan2','hakkebakke'):
-			audio_seq, audio_shot = map(Path, get_db_audio1(shot, '%s'))
-		else:
-			audio_seq, audio_shot = map(Path, get_db_audio2(args, shot, '%s'))
+		audio_seq, audio_shot =  map(Path, get_db_audio(args, shot, '%s'))
+
+		if not TEST_DB:
+			# check backwards compat
+			if projectname in ('solan','solan2','hakkebakke'):
+				test_audio_seq, test_audio_shot = map(Path, __get_db_audio1(shot, '%s'))
+			else:
+				test_audio_seq, test_audio_shot = map(Path, __get_db_audio2(args, shot, '%s'))
+			assert audio_seq == test_audio_seq
+			assert audio_shot == test_audio_shot
 
 		args['audio_seq']  = audio_seq
 		args['audio_shot'] = audio_shot
@@ -368,6 +404,9 @@ def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 	"""Extracts data from the path to a Dragon take folder.
 	This *only* works with Qvisten naming conventions."""
 	x = {}
+	if takedir.endswith('.dgn'):
+		raise ArgumentError('resolve_takedata_from_path() does not accept the main Dragon dgn folder as argument')
+
 	takedir = Path(takedir).fslash
 	x['local_shoot'], x['hostname'] = False, ''
 
@@ -400,11 +439,12 @@ def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 	if basedir[-3:-1] == '_X' and basedir[-1].isdigit():
 		raise ArgumentError('resolve_takedata_from_path() does not accept the exposure folder as argument')
 
+	# $93u3yh support extra letter in shotnames
 	x.update(dict(
 	    takedir      = takedir.bslash if takedir.isunc() else takedir,
 	    projectname  = basedir.splitall()[1], # ugly hack
 	    seqname      = basedir.name[:6].replace('-','.'),
-	    shotname     = basedir.name[:13].replace('-','.'),
+	    shotname     = '{0}_{1}'.format(*basedir.name.split('_')).replace('-','.'),
 	    layer        = basedir.split('Take_')[-1].split('-')[0],
 	    takenum      = int(basedir[-1]),
 	    code         = basedir.name.replace('_Take_', '_'),
@@ -418,6 +458,7 @@ def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 	x['name'] = x['code'][14:].lower()
 
 	if 'xsheet' in basedir:
+		#raise ArgumentError('resolve_takedata_from_path() does not accept the xsheet folder as argument')
 		x.update(dict(
 		    seqname  = basedir.name[7:13].replace('-','.'),
 		    shotname = seqname + '_' + basedir.name[14:20].replace('-','.'),
@@ -431,10 +472,22 @@ def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 	return x
 
 if __name__=='__main__':
-	paap = resolve_takedata_from_path(r'\\Smunit06\qvisten\hakkebakke\shooting\q008-0_s008-0.dgn\q008-0_s008-0_Take_anim1-t1')
+	paths1 = resolve_takedata_from_path('C:/qvisten/solan3/SHOOTING/q019-0_s032-6b.dgn/q019-0_s032-6b_Take_anim1-t3')
+	assert paths1['shotname'] == 'q019.0_s032.6b'
+	#paths1 = resolve_takedata_from_path(r'G:\solan3\footage\q001.0\shots\q001.0_s001.0\take\q001-0_s001-0.dgn')
+	#paths2 = resolve_takedata_from_path(r'G:\solan3\footage\q005.7\xsheets\xsheet_q005.7.dgn\xsheet_q005.7_Take_s049-0\xsheet_q005.7_s049-0_X1')
+	#paths2 = resolve_takedata_from_path(r'G:\solan3\footage\q005.7\xsheets\xsheet_q005.7.dgn\xsheet_q005.7_Take_s049-0')
+	paths2 = resolve_takedata_from_path(r'\\Smunit06\qvisten\hakkebakke\shooting\q008-0_s008-0.dgn\q008-0_s008-0_Take_anim1-t1')
+	assert paths2['shotname'] == 'q008.0_s008.0'
+
+	paths3 = resolve_takedata_from_path(r'G:\solan3\footage\q001.0\shots\q001.0_s001.0\take\q001-0_s001-0.dgn\q001-0_s001-0_Take_anim1-t1')
+	assert paths3['shotname'] == 'q001.0_s001.0'
+
+
+
 	import pprint
-	pprint.pprint(paap)
-	paap
+	pprint.pprint(paths2)
+
 
 if __name__=='__main__':
 	tpaths  = get_paths('XXX',

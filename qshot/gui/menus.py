@@ -8,6 +8,7 @@ from qshot.qt import Qt
 QtCore, QtGui = Qc, Qu
 
 import qshot
+import qshot.config_tasks as config_tasks
 import qshot.lib.helpers as h
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
@@ -16,7 +17,6 @@ import qshot.qt.qthelpers as qth
 from qshot.qt.qthelpers import makeAction
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
-import qshot.config_tasks
 from qshot import Path
 
 from qshot.loggers import register_logger, get_logname
@@ -1080,6 +1080,8 @@ class CopyMenu(QtGui.QMenu):
 
 	def copyPython(self, key):
 		values = [x[key] for x in self.getData()]
+		if all([isinstance(x, long) for x in values]):
+			values = map(int, values)
 		self.setClipBoard(str(values))
 
 	def copyPaths(self, what):
@@ -1145,8 +1147,8 @@ class CopyMenu(QtGui.QMenu):
 		task_by_shot_step
 
 
-		import qshot.config_tasks as cnft
-		steps = cnft.get_steps3(what, e['projectname'])
+		import qshot.config_tasks as config_tasks
+		steps = config_tasks.get_steps3(what, e['projectname'])
 		steps = dict((st.code, st) for st in steps)
 
 		def extract_info(task, step):
@@ -1155,7 +1157,7 @@ class CopyMenu(QtGui.QMenu):
 			else:
 				task = task.copy()
 				task['step'] = task['step'].capitalize()
-				task['status'] = cnft.STATUSES.get(task['status']).name
+				task['status'] = config_tasks.STATUSES.get(task['status']).name
 				if task['remaining']:
 					task['remaining'] = ('%s d' % task['remaining'])#.rjust(10)
 				else:
@@ -1341,7 +1343,6 @@ class ExportMenuController(QtCore.QObject):
 ##			                          'Please wait until assets have loaded',
 ##			                          QtGui.QMessageBox.Ok)
 		import qshot.projects.solan3.carlos_thumbnails as carlos
-		reload(carlos)
 		carlos._showInQshot(self.APP.window, shots)
 		self.APP.setArrowCursor()
 
@@ -1410,7 +1411,7 @@ class StatusContextMenu(ViewContextMenu):
 
 	def add_items(self):
 		self.__debug('')
-		statuses = qshot.config_tasks.get_statuses(self.data['entity_type'],
+		statuses = config_tasks.get_statuses(self.data['entity_type'],
 		                                           self.data['projectname'])
 
 		for status in statuses:

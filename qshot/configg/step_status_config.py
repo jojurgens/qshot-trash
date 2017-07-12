@@ -94,6 +94,8 @@ _STATUS_DEFAULT_SOLAN3 = ['wtg', 'rdy', 'ip',  'rev', 'rej',
                           'apr', 'fin', 'smhld', 'hld', 'omt']
 _t = _TASK_STATUS_SOLAN3 = _(default   = _STATUS_DEFAULT_SOLAN3[:],
                              xsheet    = ['urg','rdy','ip','rev','rej','fin','omt','hld'],
+                             geotrack  = ['wtg', 'rdy', 'ip',  'rev', 'rej',
+                                          'apr', 'wish', 'fin', 'smhld', 'hld', 'omt'],
                              editorial  = ['audio_xsheet_error','audio_error',
                                            'edit_error','conform_error',
                                            'retime','length_change',
@@ -122,7 +124,7 @@ del(_t)
 
 # ------------------------------------------------------------------------------
 
-CONFIG = _(
+STEP_STATUS_CONFIG = _(
     # pipeline steps that have footage which can be played in rv
     playable_steps = ['animatic', 'animatic1', 'animatic2', 'animatic3',
                       'layout','block','anim','sim','light','render',CLEAN,
@@ -174,7 +176,7 @@ CONFIG = _(
                             'rig', 'facerig', 'customrig', 'skin',
                             'uv', 'texture', 'shading', 'look',
                             'hair', 'fur', 'cloth', 'sim', 'setdress', 'assembly'),
-                Sequence = ('animatic', 'animatic1', 'animatic2', 'animatic3',
+                Sequence = ('animatic', 'animatic1', 'animatic2', 'animatic3', 'editorial',
                             'setup', 'solve', 'layout','block','anim','focus',
                             'light','render',CLEAN, 'fx', VFX,'comp'),
                 Shot     = ('editorial','edit',
@@ -200,7 +202,8 @@ CONFIG = _(
             status = _STATUS_DEFAULT,
             steps = _(
                 Asset    = ('design', 'model', 'texture', 'look', 'shapes', 'rig'),
-                Shot     = ('animatic', 'layout', 'block', 'anim', 'cache_anim', 'light', 'render', 'comp'),
+                Shot     = ('animatic', 'editorial', 'layout', 'block', 'anim', 'cache_anim', 'light', 'render', 'comp'),
+                Sequence = ('animatic', 'editorial', 'layout', 'block', 'anim', 'cache_anim', 'light', 'render', 'comp'),
                 Cut      = ('shoot', 'anim', 'light', 'render', 'comp', 'offline'),
             )
         ),
@@ -242,8 +245,9 @@ CONFIG = _(
                 ),
             steps = _(
                 Asset = ('design', ),
-                Sequence = ('xsheet', 'shoot', 'cleanup', 'vfx', 'comp'),
-                Shot = ('animatic', 'xsheet', 'shoot', 'editorial', 'denoise', 'cleanup', 'vfx','vfx_3d', 'comp', 'textless'),)),
+                Sequence = ('xsheet', 'shoot', 'cleanup', 'geotrack', 'vfx', 'comp'),
+                Shot = ('animatic', 'xsheet', 'shoot', 'editorial', 'denoise',
+                        'cleanup', 'geotrack', 'vfx','vfx_3d', 'comp', 'textless'),)),
 
 
         hakkebakke = _(
@@ -372,7 +376,7 @@ NO_TASKS = ['assetlib','assetlib_demo', 'knutsen_animatic', 'mayarigs',
             'solan2_animatic2', 'solan2_animatic3', 'solan2_animatic4',
             'qvisten_assets','qvisten_characters']
 for prj in NO_TASKS:
-	CONFIG['tasks'][prj] = {'steps': {'Asset': False, 'Shot': False}}
+	STEP_STATUS_CONFIG['tasks'][prj] = {'steps': {'Asset': False, 'Shot': False}}
 del(prj, _TASK_STATUS_SOLAN, _pelle2_task_statuses_2, _STATUS_DEFAULT)
 
 #-------------------------------------------------------------------------------
@@ -516,7 +520,8 @@ def get_step_icon(step):
 	    'stbrd_2':       qicons2.qshot.storyboard,
 	    'stbrd_3':       qicons2.qshot.storyboard,
 	    'stbrd_3':       qicons2.qshot.storyboard,
-	    'vfx_3d':        qicons2.shotgun.Asset
+	    'vfx_3d':        qicons2.shotgun.Asset,
+	    'geotrack':      qicons2.qshot.model
 
 	}
 	for x in ('block2d','anim2d','clean2d','color2d'):

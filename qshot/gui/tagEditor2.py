@@ -471,7 +471,6 @@ class TagDelegate(qgrid_delegates.HtmlDelegate):
 
 	def createEditor(self, parent, option, index):
 		import qshot.scratch
-		reload(qshot.scratch)
 		return qshot.scratch.tageditorCraete(self, index, parent, option)
 
 

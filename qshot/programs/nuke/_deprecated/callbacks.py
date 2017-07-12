@@ -35,8 +35,6 @@ def onScriptLoad():
 			if 'solan' in filepath:
 				print '[qread] - callbacks.onScriptLoad() - call  qnuke.qread.set_all_reads(), qnuke.qread.set_all_writes()'
 				import qnuke.qread
-				if is_dev:
-					reload(qnuke.qread)
 				qnuke.qread.set_all_reads()
 				qnuke.qread.set_all_writes()
 			else:

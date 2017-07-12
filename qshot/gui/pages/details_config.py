@@ -14,7 +14,7 @@ def getPageConfig(projectname, refresh=False):
 	else:
 		import qshot.gui.pages.details_config_odd as pageConfig
 	if refresh:
-		reload(pageConfig)
+		reload(pageConfig) # ok
 	return pageConfig
 
 
@@ -280,6 +280,7 @@ TEXTSEARCH_COLUMNS = [
     ['Animation',     'sm_anim'],
     ['Layers',        'sm_passes'],
     ['Set Comments',  'sm_set'],
+    ['Description',   'description'],
     ['Location',      'location'],
     ['Camera',        'sm_camera'],
     ['Camera Move',   'sm_moco'],

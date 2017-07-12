@@ -788,6 +788,23 @@ def extract_sys_argv(args=None):
 			y = y+2
 	return dct
 
+def subprocess(cmd, shell=False, communicate=False):
+	"""
+	Helper function to call ``subprocess``, with the proper arguments set to
+	avoid having a command window pop up when called from inside Maya or
+	similar. If ``communicate`` is True, returns the process instance, stdin
+	and stdout. Otheriwse, returns only the process."""
+	import subprocess
+	process = subprocess.Popen(cmd.strip(), shell=shell,
+	                           stdin = subprocess.PIPE,
+	                           stdout = subprocess.PIPE,
+	                           stderr = subprocess.PIPE,
+	                           creationflags = 0x08000000)
+	if communicate:
+		stdout, stderr = process.communicate()
+		return process, stdout, stderr
+	return process
+
 def address(obj, address_only=True):
 	"""Return object address as a string: '<classname @ address>'"""
 	if address_only:
