@@ -209,7 +209,8 @@ def resolve(entity_type, argument,
             joinedload=None,
             declarative=_RESOLVE_DECLARATIVE,
             connection = None,
-            precommit=True):
+            precommit=True,
+            force_return_list=False):
 	if argument is None:
 		return None
 	elif argument in ([], (), set()):
@@ -227,8 +228,16 @@ def resolve(entity_type, argument,
 	                            declarative=declarative, connection=connection)
 	if isinstance(argument, (list, tuple, set)):
 		return entities
+
 	if entities:
-		return entities[0]
+		if force_return_list:
+			return entities
+		else:
+			return entities[0]
+
+	if force_return_list:
+		return []
+	return None
 
 resolve_db = resolve
 
@@ -332,7 +341,7 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 		return []
 
 	if isinstance(patterns, entitylist.EntityList):
-		return table.find(table.id.in_([x.id for x in patterns]),
+		return table.find(table.id.in_([x['id'] for x in patterns]),
 		                  joinedload=joinedload)
 
 	if not isinstance(patterns, (list, tuple)):
@@ -340,7 +349,7 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 	resolved = []
 
 	if all([isinstance(x, entitylist.Entity) for x in patterns]):
-		return table.find(table.id.in_([x.id for x in patterns]),
+		return table.find(table.id.in_([x['id'] for x in patterns]),
 		                  joinedload=joinedload)
 
 
