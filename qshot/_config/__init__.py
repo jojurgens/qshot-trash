@@ -40,8 +40,6 @@ TEXT_SEARCH_DELAY = None # entity_page_gui, page_layout
 OMINIBAR_SHOTSEARCH = False # page_layout
 
 TASK_LIMIT_BANG = False # reader_new
-# 2.3.7
-SPLITTABWIDGET = False # entity_tabs
 QUICKFILTERS = False
 FLICKCHARM = False
 

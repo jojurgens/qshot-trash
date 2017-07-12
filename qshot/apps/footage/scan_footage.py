@@ -87,7 +87,7 @@ class Window(QtGui.QDialog):
 				text = ' '.join(sys.argv)
 			else:
 				text = __file__
-			self._sysArgvLineEdit = Qg.QLineEdit(text)
+			self._sysArgvLineEdit = QtGui.QLineEdit(text)
 			self._sysArgvLineEdit.setReadOnly(True)
 			self.mainLayout.addWidget(self._sysArgvLineEdit)
 

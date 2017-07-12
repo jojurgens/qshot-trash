@@ -425,7 +425,10 @@ class Application(object):
 			#if not qshot.SCHEME=='light':
 			if 'rv' not in sys.executable:
 				import qshot.qt.darkscheme as darkscheme
-				darkscheme.applyScheme(self.window.centralWidget(), style=None)
+				widget = self.window
+				if hasattr(self.window, 'centralWidget'):
+					widget = self.window.centralWidget()
+				darkscheme.applyScheme(widget, style=None)
 
 				import qshot.configg.colors.dark as darkcss
 				css = darkcss.default_stylesheet()

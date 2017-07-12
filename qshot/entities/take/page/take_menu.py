@@ -5,7 +5,6 @@
 import os, sys
 import time
 import qshot
-import qshot.qt.all as q
 from qshot.qt import QtCore as Qc
 from qshot.qt import QtGui as Qu
 from qshot.qt import Qt
@@ -27,11 +26,11 @@ TAKE_RESIZE = False
 
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
-	export = q.Signal()
-	export_data = q.Signal(str)
-	send_mail = q.Signal(unicode)
-	show_panel = q.Signal(unicode)
-	switch_to = q.Signal(unicode)
+	export = QtCore.Signal()
+	export_data = QtCore.Signal(str)
+	send_mail = QtCore.Signal(unicode)
+	show_panel = QtCore.Signal(unicode)
+	switch_to = QtCore.Signal(unicode)
 
 	__logname = 'qgui.menus.ViewContextMenu'
 	__debug = qshot.loggers.register_logger(__logname).debug
