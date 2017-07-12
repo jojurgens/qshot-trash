@@ -242,8 +242,9 @@ CONFIG = _(
                 ),
             steps = _(
                 Asset = ('design', ),
-                Sequence = ('xsheet', 'shoot', 'cleanup', 'vfx', 'comp'),
-                Shot = ('animatic', 'xsheet', 'shoot', 'editorial', 'denoise', 'cleanup', 'vfx','vfx_3d', 'comp', 'textless'),)),
+                Sequence = ('xsheet', 'shoot', 'cleanup', 'geotrack', 'vfx', 'comp'),
+                Shot = ('animatic', 'xsheet', 'shoot', 'editorial', 'denoise',
+                        'cleanup', 'geotrack', 'vfx','vfx_3d', 'comp', 'textless'),)),
 
 
         hakkebakke = _(
@@ -515,7 +516,8 @@ def get_step_icon(step):
 	    'stbrd_2':       qicons2.qshot.storyboard,
 	    'stbrd_3':       qicons2.qshot.storyboard,
 	    'stbrd_3':       qicons2.qshot.storyboard,
-	    'vfx_3d':        qicons2.shotgun.Asset
+	    'vfx_3d':        qicons2.shotgun.Asset,
+	    'geotrack':      qicons2.qshot.model
 
 	}
 	for x in ('block2d','anim2d','clean2d','color2d'):
