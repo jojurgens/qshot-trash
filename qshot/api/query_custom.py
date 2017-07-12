@@ -2,14 +2,17 @@
 from qshot.api.db import execute
 import qshot.config as CONFIG
 
-def filter_shots_by_assets(filters, project_id, previous_result=None):
+def filter_shots_by_assets(filters, project_id, caller=''):
 	# Renamed from
 	#asset_ids = [x['id'] for x in filters[0][2] if isinstance(x, dict)]
 	shots_include = []
 	shots_exclude = []
 	exlude_ids_bye_bye = []
 	filter_count = 0
+
 	print_queries = CONFIG.debug['print_query_filter_shots_by_assets']
+	if caller in ('hasFilters', 'save_settings>setToolTip'):
+		print_queries = False
 
 	for flter in filters:
 		for entry in flter[2]:
@@ -78,11 +81,11 @@ def filter_shots_by_assets(filters, project_id, previous_result=None):
 			id_count.setdefault(id, 0)
 			id_count[id] += 1
 
-	shots_ids_with_max_count = [id for id, count in id_count.items()
+	shots_ids_with_max_count1 = [id for id, count in id_count.items()
 		                        if count==filter_count]
-	shots_ids_with_max_count = [x for x in shots_ids_with_max_count
+	shots_ids_with_max_count2 = [x for x in shots_ids_with_max_count1
 		                        if x not in exclude_ids]
-	return  [['id','is',shots_ids_with_max_count]]
+	return  [['id','is',shots_ids_with_max_count2]]
 
 
 def _m2m_3_0_argument_compat_fix(filters):

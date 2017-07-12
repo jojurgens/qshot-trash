@@ -24,7 +24,7 @@ def Box_SmShotData__getCondition(self, caller):
 	if asset_entries \
 	   and caller not in ('has_filters','save_settings>setToolTip'):
 		# should have and/or toggle here
-		entries = query_custom.filter_shots_by_assets(asset_entries, self._project_id)
+		entries = query_custom.filter_shots_by_assets(asset_entries, self._project_id, caller)
 	if other_filters:
 		entries.extend(other_filters)
 
@@ -65,6 +65,7 @@ def Box_SmShotData__getCondition(self, caller):
 	##	print 'Box_SmShotData.filters:'
 	##	import pprint
 	##	pprint.pprint(filters)
+	replace_bobby(filters)
 	return filters
 
 
@@ -110,14 +111,6 @@ def Box_SmShotData__getClearableComboFilters(self):
 	other_filters = []
 
 	if entries:
-		# Bad place to fix this, but gotta do it somwhere: Replace Bobby instances with just its value
-		for i, entry in enumerate(entries):
-			if isinstance(entry[2], checkBoxCombo2015.Bobby):
-				entry[2] = entry[2].value
-			elif (entry[2]
-			      and isinstance(entry[2], list)
-			      and isinstance(entry[2][0], checkBoxCombo2015.Bobby)):
-				entry[2] = map(lambda x: x.value, entry[2])
 		assets_contains = []
 		assets_not_contains = []
 		for i, entry in enumerate(entries):
@@ -148,6 +141,18 @@ def Box_SmShotData__getClearableComboFilters(self):
 	#print '\n'.join(map(str, entries_cleaned))
 	return entries_cleaned, other_filters
 
+def replace_bobby(filters):
+	if not filters:
+		return
+	for cond in filters['conditions']:
+		if isinstance(cond, dict):
+			replace_bobby(cond)
+		elif isinstance(cond[2], checkBoxCombo2015.Bobby):
+			cond[2] = cond[2].value
+		elif (cond[2]
+              and isinstance(cond[2], list)
+              and isinstance(cond[2][0], checkBoxCombo2015.Bobby)):
+			cond[2] = map(lambda x: x.value, cond[2])
 
 def _getTAGS_clearableComboFilters(self, widget):
 	LOG.debug('')
