@@ -93,6 +93,8 @@ _STATUS_DEFAULT_SOLAN3 = ['wtg', 'rdy', 'ip',  'rev', 'rej',
                           'apr', 'fin', 'smhld', 'hld', 'omt']
 _t = _TASK_STATUS_SOLAN3 = _(default   = _STATUS_DEFAULT_SOLAN3[:],
                              xsheet    = ['urg','rdy','ip','rev','rej','fin','omt','hld'],
+                             geotrack  = ['wtg', 'rdy', 'ip',  'rev', 'rej',
+                                          'apr', 'wish', 'fin', 'smhld', 'hld', 'omt'],
                              editorial  = ['audio_xsheet_error','audio_error',
                                            'edit_error','conform_error',
                                            'retime','length_change',
