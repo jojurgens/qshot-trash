@@ -1361,7 +1361,7 @@ class FileOperations(object):
 		elif os.path.isfile(newdir):
 			raise OSError("A file with the same name already exists (%s)." % newdir)
 		else:
-			head, tail = os.path.split(newdir)
+			head, tail = os.path.split(newdir) # Fixme: Fails if path is c:/ etc
 			if head and not os.path.isdir(head):
 				# DIE IF NO DRIVE!
 				if head in ('//', r'\\'):

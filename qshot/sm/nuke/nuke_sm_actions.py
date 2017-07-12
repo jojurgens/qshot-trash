@@ -65,10 +65,6 @@ class NukeActions(QtCore.QObject):
 				self.shot = entity.shot.extract()
 
 		self.paths = take_paths.get_paths(**self.shot)
-			self.paths = None
-			self.comp_files, self.cleanup_files = [], []
-			self.comp_dir_exists = False
-
 		self.comp_files, self.cleanup_files = [], []
 		self.comp_dir_exists = self.paths['comp_dir'].exists()
 
@@ -195,8 +191,8 @@ class NukeActions(QtCore.QObject):
 		try:
 			nukefile = create_nuke_files(step, self.shot, **args)
 		except Exception as err:
-			QtGui.QMessageBox.create(self, 'Error', repr(err),
-			                         QtGui.QMessageBox.Ok)
+			QtGui.QMessageBox.critical(parentMenu, 'Error', repr(err),
+			                           QtGui.QMessageBox.Ok)
 			raise type(err), err, sys.exc_info()[2]
 
 		launch_nukefile(nukefile, nuke_version=args['nuke_version'],

@@ -586,21 +586,7 @@ def rename_shots(daddy, daddyWidget=None):
 
 	daddyWidget = daddyWidget or daddy
 	view = daddy.parent()
-	#if view.CONTROLLER.grouping():
-	#	errorMessage(daddyWidget, "Please turn off grouping in the shot list first")
-	#	return
-	#try:
-	try:
-		entities = [x._sourceData_ for x in view.getItems()]
-		print '\n'.join([e['code'] for e in entities])
-	except KeyError:
-		# hack bang: lots of things can probably cause this
-		errorMessage(daddyWidget, "Please turn off grouping in the shot list first")
-
-	print '-'*80
-	#entities = daddy.entities()
-	#print '\n'.join([e['code'] for e in entities])
-	#return
+	entities = view.CONTROLLER.sourceData()
 
 	seq_id = set([x['sequence_id'] for x in entities])
 	if len(seq_id)>1:

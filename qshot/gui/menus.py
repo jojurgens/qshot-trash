@@ -1070,6 +1070,8 @@ class CopyMenu(QtGui.QMenu):
 
 	def copyPython(self, key):
 		values = [x[key] for x in self.getData()]
+		if all([isinstance(x, long) for x in values]):
+			values = map(int, values)
 		self.setClipBoard(str(values))
 
 	def copyPaths(self, what):
