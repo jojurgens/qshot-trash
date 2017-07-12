@@ -18,83 +18,128 @@ A lot of cleaning and task sidebar improvements and
 2.6.9
 =============
 Shot Sidebar refactor (3.0 compat):
-  sidebar_filters_compat._Box_FilterRows__getClearableComboFilters
-  Removed api.query_condition
-  sidebar_filters_compat.Box_SmShotData__getCondition
-Moved some classes to gui.columns (3.0 compat):
- AssetPathMenu, AssetPathCell, SecondsCell, EditSummaryCell, AssetCheckBoxDelegate,
- TimeCodeColumn, TimeCodeDelegate, TimeCodeCell
-reader_compat.load_takes()
-Disable header _setMemoryInfo()
-Some random color cleaning
-Some random debug printing
-
+  - checkBox combo in Shotdata filters box (alvaro request)
+  - sidebar_filters_compat._Box_FilterRows__getClearableComboFilters
+  - Removed api.query_condition
+  - sidebar_filters_compat.Box_SmShotData__getCondition
+  -  MultiChoice filtering (filter refactor $2017-07-11-multiChoiceCombo
+     in ShootData box)
+* Auto denoise when completing shoot tasks (Alvaro request)
+* Refactoring to support extra character in shot names
+* Moved some classes to gui.columns (3.0 compat):
+*  AssetPathMenu, AssetPathCell, SecondsCell, EditSummaryCell, AssetCheckBoxDelegate,
+*  TimeCodeColumn, TimeCodeDelegate, TimeCodeCell
+* reader_compat.load_takes()
+* Disable header _setMemoryInfo()
+* Some random color cleaning
+* Some random debug printing
+* Clean imports - config_tasks
+* Create subshots
+  - model parent/child works (kind'a)
+  - improved api duplicate_shot()
+  - show parent/child shots in gui
+* Thumbnail path: Use test folder when running test db
+* Solan scan footage fixes - avoid '_5k' in all denoise version names
+* Repaired MovieDrop again
+* RV play neighbours (alvaro request) - api.shot.get_neighbours()
+* Unittest sql schema
+* Added api.query_custom.py - moved/renamed m2m_query_hack() > filter_shots_by_assets()
 2.6.8
 =============
-* Updates 2.6.8 a-p:
-  - GUI header Qvisten/Kutoppen logo
-  - Solan Vfx_3d task
-  - Carlos thumbnaol bugfixes & cleaning; removed shotgroup
-  - api.resolve_entities_by_id() - quick hack
-  - Adding Solan sm_custom_light - also to Carlos' window
-  - Changed step/status defaults; Redo task status on Elias; On Hold status
-  - Contetmenu avoid death when projectpaths fail
-  - Fixed comp commands in contextmenu on SM01
-  - 2.6.8 - Fixed App.report_exception()
-  - 2.6.8 knerten denoise
-  - Elias drag drop readNodes to Nuke - Solan/Knerten fixes
-  - Added Reel column to Elias
-  - removed cloud statuses from render task
-  - Added Qube cloud statuses to Render task
-  - Scan folder> Stupid hack on extract_render_passes()
-  - Render page load - exclude deleted jobns
-  - Make shot task default layout, block, anim, cache_anim, light, render, comp
-  - Render page: Open folder, play in Rv commands
-  - Shots folders menu - open ass
-  - Version menu - Open Ass Folder command
-  - Added last 2 weeks to TaskStatus (damnit)
-  - Eva domain bugfix
-  - Version sidebar - collapse bg layers
-  - Added render priority column (fuckit, use tags for render priority)
-  - RenderTask Waiting status
-  - Purge frames/water, denoise Nuke 9 v9
-  - Goddamn xsheets
-  - Use Nuke9.0v9 for denoise
-  - Fixed purge frames (oops)
-  - Solan Nuke - update to new nuke3 folder, add Nuke 11
-  - Stupid cocksuker Nuke submit problems
-  - Synced qube Nuke submit w 3.0 stable
-  - Qube denoise reservations
-  - Doing Knerten denoise
-  - Bugfix Qube filterBox enabling
+May-July 2017
+Used on Elias, Solan3, Knerten4, beginning of Kutoppen
 
+**FEATURES**
+ * Sho anim comments in Rv - pass entity metadata in session
+ * Qube Hammer (retry denoise jobs)
+ * Mega Giga Qube improvements
+ * QUBE: Giga refactor qube_jobinfo; added qube_cache
+ * Split Shot gui
+ * Knerten denoise
+ * Denoise use Nuke 9 v9
+ * Goddamn xsheets
+ * Solan Nuke - update to new nuke3 folder, add Nuke 11
 
-* Mega Giga Qube improvements
-* Added qshot.fuckface() function for debugging
-* Improved group summaries for Qube renders
-* Added Qube statuses on render tasks
-* lib.error_handling fixes - mail not working
-* API movie refactor
-* API query_condition.do_custom_search() for Qube renders
-* Note email error handling (not working)
-* Render grid added Frames Done, Week, Submitted, Completed, Started
-* Render grid rewrite loading
-* Shot page: Added status changed/changed by columns
-* Shot page: Added Qube search filters
-* Seq statuses - applying on Knerten/Solan
-* Changed Task status shortcut filters in combo
-* QUBE: Giga refactor qube_jobinfo; added qube_cache
-* RV: Pass entity metadata in session
-* RV: Fixed matte/raw playback on Solan
-* sql.helpers.execute() - restore precommit option
+**SM**
+ * Added Solan3 geotrack task step
+ * Show Rv Comments column (sm_anim)
+ * RV - backported Play Neighbors to 2.6.8
+ * fixed Import Take
+ * DragonFrame - export audio/xsheet finetuning
+ * DragonFrame paths - cleanup get_db_audio()
+   use .test folder for audio and xsheet if usingtest database
+ * Solan3 vfx3d task* Carlos thumbnail bugfixes & cleaning; removed shotgroup
+ * Adding Solan sm_custom_light - also to Carlos' window
+ * Grini task status fixes
+ * RV: Fixed matte/raw playback on Solan
+
+**GUI**
+ * signal_command 'reloadPage'
+ * QGRID stupid selectRowsByKey() doesn't work on group children
+ * 2.6.8 FuckDolly.setValue - allow none-standard version layer names
+ * GUI header Qvisten/Kutoppen logo
+ * Restore HieroPlayer/NukeStudio to QLaunch
+ * Switch QLaunch to new Nuke version
+ * Contextmenu avoid death when projectpaths fail
+ * Shots folders menu - open ass
+ * Version menu - Open Ass Folder command
+ * Version sidebar - collapse bg layers
+ * Render grid added Frames Done, Week, Submitted, Completed, Started
+ * Render grid rewrite loading
+
+**FIXES**
+ * Scan folder> Stupid hack on extract_render_passes()
+ * Fixed purge frames (oops)
+ * Eva domain bugfix
+ * Fixed App.report_exception()
+ * Added qshot.fuckface() function for debugging
+
+**API**
+* api.resolve_entities_by_id() - quick hack
+ * API movie refactor
+ * sql.helpers.execute() - restore precommit option
+
+**RV**
+* submit_rvio_batch - updated to work with Knerten image sequences
+* Repaired MovieDrop again
+
+**QUBE**
+  * Render page load - exclude deleted jobs
+  * Render page: Open folder, play in Rv commands
+  * Added render priority column (fuckit, use tags for render priority)
+  * RenderTask Waiting status
+  * Purge frames/water
+  * Qube denoise reservations
+  * Added Qube statuses on render tasks
+
+**NUKE**
+  * Elias drag drop readNodes to Nuke - Solan/Knerten fixes
+  * Stupid cocksuker Nuke submit problems
+  * Synced qube Nuke submit w 3.0 stable
+
+**KUTOPPEN**
+* Kutoppen Seq tasks; added Editorial step to shot task
+* Kutoppen animatic playback
+
+**MISC**
+ * Changed step/status defaults; Redo task status on Elias; On Hold status
+ * Added Reel column to Elias
+ * Make shot task default layout, block, anim, cache_anim, light, render, comp
+ * lib.error_handling fixes - mail not working
+ * API query_condition.do_custom_search() for Qube renders
+ * Note email error handling (not working)
+ * Shot page: Added status changed/changed by columns
+ * Shot page: Added Qube search filters
+ * Seq statuses - applying on Knerten/Solan
+ * Changed Task status shortcut filters in combo
 
 2.6.6 - 2.6.7
 =============
 
-* TASKSTATUS MEGA GIGANTIC UPGRADE!!!
-  - Too much to mention. Giga rewrite of entire thing - snapshots, Elias render
+**TASKSTATUS MEGA GIGANTIC UPGRADE!!!**
+Too much to mention. Giga rewrite of entire thing - snapshots, Elias render
 
-* ACTIVITY
+**ACTIVITY**
   - Show to all users
   - Enabled on more pages
   - Added Dragon Sequence activity entries
@@ -2440,58 +2485,60 @@ Fixed single frame audio bug in Rv
 --------------------------------------------------------------------------------
 
 2.2.9 - Sep 2013
-  FEATURES
-    * Local shooting
-    * Mega overhaul of gui for setting take/shoot status
-    * Solan weekly schedule web page
-    * Added Jump to Seqs/Shots to shotlist menu
-    * Rotate thumbnails
-    * Rv:
-      - Rotate playback
-      - Rv switch 1k/5k/raw
-      - Play with 1.85 matte
-    * Hold down the control key to show default menu
-    * Multiedit cells (str int float)
-    * Show check/uncheck actions on checkBox (bool) cells
-    * Show ALL notes on task
-    * Show related shot data in Take grid (join along path)
-    * Added shoot_started, shoot_approved, shoot_finished
-    * Very basic weekly reports on Solan
-    * Cleaning Open Shot folder command
-    * API: Query.include_ids - add union to query to force loading specified ids.
-      Passed down from EntityGrid.load/reload - needs to be implemented on all reader functions
-    * Bug reports with email and screengrabs
-    * New gmail mmodule.
-    * API: note attach_image()
+=======================
+**FEATURES**
+ * Local shooting
+ * Mega overhaul of gui for setting take/shoot status
+ * Solan weekly schedule web page
+ * Added Jump to Seqs/Shots to shotlist menu
+ * Rotate thumbnails
+ * Rv:
+   - Rotate playback
+   - Rv switch 1k/5k/raw
+   - Play with 1.85 matte
+  * Hold down the control key to show default menu
+  * Multiedit cells (str int float)
+  * Show check/uncheck actions on checkBox (bool) cells
+  * Show ALL notes on task
+  * Show related shot data in Take grid (join along path)
+  * Added shoot_started, shoot_approved, shoot_finished
+  * Very basic weekly reports on Solan
+  * Cleaning Open Shot folder command
+  * API: Query.include_ids - add union to query to force loading specified ids.
+    Passed down from EntityGrid.load/reload - needs to be implemented on all reader functions
+ * Bug reports with email and screengrabs
+ * New gmail mmodule.
+ * API: note attach_image()
 
-  BUGFIXES
-    * Rename selectionChanged signals to selectionChanged_DATA. Waste of time.
-      Adding selectionChanged_VIEW; only passes view
-    * Refactoring getColors, using cached colors
-    * Timing main delegates methods
-    * Highlight updated cells when injecting from Solan popupmenus (tod, loc etc)
-    * Calls from qshot to open qtake all go to one place
-    * Solan1 play takes fix
-    * Rv play takes fixes, play hq
-    * Details subpage pass on signal_command
-    * Solan Shot Details subpage grid pass on signal_command
-    * Cleaning columnConfigs, auditing, inject
-    * Api Task create_if()
-    * API: note attach_image()
-    * Version master, show checkbox
-    * Use status as default task sort
-    * Solan: Status Buttons set taskfilters (hacky)
-    * Grid.load_progressively > emit_data_changed
-    * Loading in Note page sidepanel had dies. Hacky fix
-    * ProjectPaths: Hack fix solan2 rootdir
-    * Fixed reload when solan quickfilters are active
-    * Reload shot grid AND take subtab after finishing shoot
+**BUGFIXES**
+  * Rename selectionChanged signals to selectionChanged_DATA. Waste of time.
+    Adding selectionChanged_VIEW; only passes view
+  * Refactoring getColors, using cached colors
+  * Timing main delegates methods
+  * Highlight updated cells when injecting from Solan popupmenus (tod, loc etc)
+  * Calls from qshot to open qtake all go to one place
+  * Solan1 play takes fix
+  * Rv play takes fixes, play hq
+  * Details subpage pass on signal_command
+  * Solan Shot Details subpage grid pass on signal_command
+  * Cleaning columnConfigs, auditing, inject
+  * Api Task create_if()
+  * API: note attach_image()
+  * Version master, show checkbox
+  * Use status as default task sort
+  * Solan: Status Buttons set taskfilters (hacky)
+  * Grid.load_progressively > emit_data_changed
+  * Loading in Note page sidepanel had dies. Hacky fix
+  * ProjectPaths: Hack fix solan2 rootdir
+  * Fixed reload when solan quickfilters are active
+  * Reload shot grid AND take subtab after finishing shoot
     * Thumbnails/filmstrip rotate
     * Make cells NOT copyable option (not tested much)
 
 --------------------------------------------------------------------------------
 
 2.2.8b
+=======================
 
   * Qtake remember settings
   * Lots of QuickLink fixes
@@ -2503,6 +2550,8 @@ Fixed single frame audio bug in Rv
 
 
 BACK IN THE DAY (svn):
+=======================
+
 6626 - 2012-02-01 - qCut first beta release
 6716 - 2012-02-17 - publish to beta (filmtracker qCut)
 6791 - 2012-02-27 - publish, fix svn url

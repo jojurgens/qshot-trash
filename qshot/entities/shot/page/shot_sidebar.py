@@ -15,17 +15,18 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 import qshot
+import qshot.help
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.QtGui as q
 import qshot.qt.qthelpers as qth
-import qshot.qt.widgets.accordion as accordion
-accordion.AccordionWidget.NoDragDrop = True
 
-import qshot.icons2 as qicons2
+
 import qshot.qt.widgets.lineEdit as qLineEdit
 import qshot.qt.qtwidgets as qtwidgets
-import qshot.qt.qthelpers as qth
 from qshot.qt.widgets.separator import Separator
+import qshot.qt.widgets.accordion as accordion
+accordion.AccordionWidget.NoDragDrop = True
+import qshot.icons2 as qicons2
 import qshot.gui.taskfilters as taskfilters
 import qshot.gui.pages.sidebar as sidebar
 import qshot.gui.pages.sidebar_widgets as sbwidgets
@@ -274,12 +275,14 @@ class _Box_SmShoot(sidebar_box2.Box_FilterRows):
 		return entries
 
 
-# 2.5
-"""
-		if self._projectname=='elias':
-		entries =  [
-				['sm_puppet',      'Chars',      ['contains','not_contains'], self.dconfig.PUPPETS2]]
-"""
+	# 2.6.9 merge
+	def __get_filters(self, caller='?'):
+		self._debug('')
+		# filter refactor $2017-07-11-multiChoiceCombo
+		filters_newStyle = sidebar_filters_compat.Box_SmShotData__getCondition(self, caller)
+		filters_oldStyle = super(Box_SmShoot, self).get_filters(caller)
+		return filters_newStyle
+
 class _Box_SmShotData(sidebar_box2.Box_FilterRows):
 	"""Filterbox for stop motion projects"""
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar._Box_SmShotData')
@@ -290,17 +293,39 @@ class _Box_SmShotData(sidebar_box2.Box_FilterRows):
 		self._project_id = parent.config_page['project']['id']
 
 
-	def build(self):
-		self._debug2('')
-		# TEXT SEARCH
+	def __build(self):
+		self._debug('')
+		import qshot.gui.pages.details_config as dconfig
+		self.dconfig = dconfig.getPageConfig(self.config_page['projectname'])
+
+		super(_Box_SmShotData, self).build()
+
+		# Text search combo/lineEdit
+		self._buildTextSearchWidget()
+		self.mainLayout.addWidget(Separator(self))
+
+		# Tags
 		import qshot.api.cache as api_cache
 		project_id = self.parent().config_page['project']['id']
 
-		# Tags
 		self._buildTagsRow(api_cache, project_id)
+		self.mainLayout.addWidget(Separator(self))
 
+		# Misc search combos
+		for entry in self.entries():
+			comboWidget = self._buildComboWidget(entry)
+		super(_Box_SmShotData, self).build()
+
+	def build(self):
+		self._debug2('')
 		# Text search combo
 		self._buildTextSearchWidget()
+		self.mainLayout.addWidget(Separator(self))
+
+		# Tags
+		import qshot.api.cache as api_cache
+		project_id = self.parent().config_page.project['id']
+		self._buildTagsRow(api_cache, project_id)
 		self.mainLayout.addWidget(Separator(self))
 
 		# Misc search combos
@@ -334,13 +359,13 @@ class _Box_SmShotData(sidebar_box2.Box_FilterRows):
 		for name, code in self.dconfig.TEXTSEARCH_COLUMNS:
 			self.textSearchColumns.addItem(name)
 		self.textSearchColumns.setCurrentIndex(1)
-		self._add_label_widget_pair('Search Text', self.textSearchColumns)
+		row = self._add_label_widget_pair('Search Text', self.textSearchColumns)
 
 		# text search ClearableLineEdit
 		self.textSearch = qLineEdit.ClearableLineEdit(self)
 		self.textSearch.setPlaceholderText('Text search')
 		self.textSearch.setDelay(0.3)
-		self.textSearch.textEditedDelayed.connect(lambda *x: self.onChanged())
+		self.textSearch.textEditDone.connect(lambda *x: self.onChanged())
 		self.mainLayout.addWidget(self.textSearch)
 		self.widgets.append(self.textSearch)
 
@@ -350,12 +375,10 @@ class _Box_SmShotData(sidebar_box2.Box_FilterRows):
 				self.onChanged()
 		self.textSearchColumns.currentIndexChanged.connect(onChangeSearchColumn)
 
-		tip = ('Search for text in given field.\n'
-		       'Use * for wildards.\n'
-		       'Enter * to search for all shots with text in given field.\n'
-		       'Enter / to search for all shots with no text in given field.')
-		self.textSearch.setToolTip(tip)
-		self.textSearchColumns.setToolTip(tip)
+		for widget in (row, row.label, self.textSearch, self.textSearchColumns):
+			tip = qshot.help.shot_sidebar_shotdata_textsearch
+			widget.setToolTip(tip)
+			widget.setStatusTip(qshot.help.strip_html(tip))
 
 
 	def _buildTagsRow(self, api_cache, project_id):
@@ -817,10 +840,10 @@ if __name__ == '__main__':
 				  and callable(globals()[x])])
 
 if __name__ == '__main__':
-	sidebar._demo(SideBar, {'projectname': 'solan3',
-		                    'project': {'code':'solan3','id':1000,
-		                                'technique':'Stop Motion'},
-		                    'name':'solan3',
-		                    'page_type':'Shot'},
+	sidebar._demo(SideBar, qshot.sdict(**{'projectname': 'solan3',
+	                                      'project': {'code':'solan3','id':1000,
+	                                                  'technique':'Stop Motion'},
+	                                      'name':'solan3',
+	                                      'page_type':'Shot'}),
 		          )
 # bitnami exo user/qvisten123 - root/Qvisten123
