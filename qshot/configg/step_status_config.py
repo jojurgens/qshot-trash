@@ -89,7 +89,7 @@ _TASK_STATUS_KNUTSEN.comp.insert(-3, 'wish')
 _TASK_STATUS_KNUTSEN.default.insert(-3, 'wish')
 
 
-_STATUS_DEFAULT_SOLAN3 = ['rdy', 'ip',  'rev', 'rej',
+_STATUS_DEFAULT_SOLAN3 = ['wtg', 'rdy', 'ip',  'rev', 'rej',
                           'apr', 'fin', 'smhld', 'hld', 'omt']
 _t = _TASK_STATUS_SOLAN3 = _(default   = _STATUS_DEFAULT_SOLAN3[:],
                              xsheet    = ['urg','rdy','ip','rev','rej','fin','omt','hld'],
