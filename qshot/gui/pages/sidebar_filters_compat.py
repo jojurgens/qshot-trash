@@ -2,6 +2,10 @@ import qshot
 import qshot.qt.qthelpers as qth
 import qshot.qt.QtGui as q
 import qshot.lib.debug
+import qshot.api.query_custom as query_custom
+import qshot.qt.widgets.checkBoxCombo2015 as checkBoxCombo2015
+import qshot.loggers as _loggers
+LOG = _loggers.register_logger(_loggers.get_logname(__file__))
 
 
 import sidebar_filters
@@ -10,34 +14,37 @@ sidebar_filters.Box_SmVfx__getGuiValues
 sidebar_filters.Box_SmVfx__getFiltersSHITBANG
 sidebar_filters.Box_SmVfx__getCondition
 
+# 2.6.9 merge
+MERGE = 0
 
-def Box_SmShotData__getCondition(self, caller='?'):
-	guiValues = self.getGuiValues()
+def Box_SmShotData__getCondition(self, caller):
+	LOG.debug('')
 	entries = []
-	for k in ('sm_prop_anim','sm_puppet','location'):
-		if k in guiValues and guiValues[k]['value']:
-			entries.append(guiValues[k])
-	if entries \
-       and caller == 'SideBar.getSidebarFilters':
+	asset_entries, other_filters = Box_SmShotData__getClearableComboFilters(self)
+	if asset_entries \
+	   and caller not in ('has_filters','save_settings>setToolTip'):
 		# should have and/or toggle here
-		entries = _m2m_query_hack(entries, self._project_id)
+		entries = query_custom.filter_shots_by_assets(asset_entries, self._project_id, caller)
+	if other_filters:
+		entries.extend(other_filters)
 
-	searchText = self.textSearch.text()
-	if searchText:
-		name = qth.getValue(self.textSearchColumns)
-		code = [c for n,c in self.dconfig.TEXTSEARCH_COLUMNS if n==name][0]
+	# filter refactor $2017-07-11-multiChoiceCombo
+	if hasattr(self, 'textSearch'):
+		searchText = self.textSearch.text()
+		if searchText:
+			name = qth.getValue(self.textSearchCombo)
+			code = [c for n,c in self.dconfig.TEXTSEARCH_COLUMNS if n==name][0]
 
-		if searchText=='/':
-			entries.append([code, 'is', '$NULL']) # i3ww-a21
-		elif searchText=='*':
-			entries.append([code, 'is_not', '$NULL']) # i3ww-a21
-		else:
-			entries.append([code, 'contains', searchText])
+			if searchText=='/':
+				entries.append([code, 'is_null', None])
+			else:
+				entries.append([code, 'contains', searchText])
 
-	if guiValues['tagstr']['value']:
-		import qshot.config as CONFIG
-		tags = [x.code for x in guiValues['tagstr']['value']]
-		entries.append(['tagstr', 'contains', tags])
+	# filter refactor $2017-07-11-multiChoiceCombo
+	if hasattr(self, 'TAGS_2016'):
+		TAGS_2016 = _getTAGS_clearableComboFilters(self, self.TAGS_2016)
+		if TAGS_2016:
+			entries.append(TAGS_2016)
 
 	if hasattr(self, 'TAGS_2016_vfx'):
 		# Alvaro's vfx tag filters
@@ -47,126 +54,24 @@ def Box_SmShotData__getCondition(self, caller='?'):
 
 	if entries:
 		filters = {
-	        'operator': 'all',
-	        'hello': 'Box_SmShotData.filters',
-	        'conditions': entries
-	    }
+			'operator': 'all',
+			'hello': 'Box_SmShotData.filters',
+			'conditions': entries
+		}
 	else:
 		filters = {}
 
-##	if filters and caller not in ('hasFilters','save_settings>setToolTip'):
-##		print 'Box_SmShotData.filters:'
-##		import pprint
-##		pprint.pprint(filters)
-	return filters
-
-
-from qshot.api.db import execute
-def _m2m_query_hack(filters, project_id, previous_result=None):
-	# only used by Box_SmShotData__getCondition
-	#asset_ids = [x['id'] for x in filters[0][2] if isinstance(x, dict)]
-	shots_include = []
-	shots_exclude = []
-	exlude_ids_bye_bye = []
-	filter_count = 0
-	filters = _m2m_3_0_argument_compat_fix(filters)
-
-	for flter in filters:
-		for entry in flter[2]:
-			operator = ['!=','='][flter[1]=='contains']
-			if project_id==1001:
-				# stupid elias shithack need dbconfig for seq/shot asset linking
-				seq_query = ('SELECT Sequence.id, Sequence.code FROM Sequence \n'
-			                 '   INNER JOIN x_Sequence_Asset AS x_Sequence_Asset_1 ON Sequence.id = x_Sequence_Asset_1.Sequence_id \n'
-			                 '   INNER JOIN Asset ON Asset.id = x_Sequence_Asset_1.Asset_id \n'
-			                 'WHERE Sequence.retired = 0 \n'
-			                 '   AND Sequence.project_id={project_id}  \n'
-			                 '   AND `Asset`.id = {asset_id}  \n'
-			                 'GROUP BY Sequence.id ORDER BY Sequence.code')\
-			         .format(project_id = project_id,
-			                 asset_id = entry['id'])
-				seqs = execute(seq_query)
-				seqs = [x['id'] for x in seqs]
-				shot_query = 'SELECT id FROM Shot WHERE sequence_id IN (%s)' % ','.join(map(str, seqs))
-			else:
-				shot_query = ('SELECT Shot.id, Shot.code FROM Shot \n'
-			                '   INNER JOIN x_Shot_Asset AS x_Shot_Asset_1 ON Shot.id = x_Shot_Asset_1.Shot_id \n'
-			                '   INNER JOIN Asset ON Asset.id = x_Shot_Asset_1.Asset_id \n'
-			                'WHERE Shot.retired = 0 \n'
-			                '   AND Shot.project_id={project_id}  \n'
-			                '   AND `Asset`.id = {asset_id}  \n'
-			                'GROUP BY Shot.id ORDER BY Shot.code')\
-			        .format(project_id = project_id,
-			                asset_id = entry['id'])
-
-			result = execute(shot_query)
-
-##			print 'ASS QUERY', round(time.time()-tm, 3)
-
-			if flter[1]=='contains':
-				shots_include.extend(result)
-				filter_count += 1
-			else:
-				shots_exclude.extend(result)
-
-	esxclude_ids = set([x['id'] for x in shots_exclude])
-	if not shots_include:
-		if esxclude_ids:
-			return  [['id','is_not', list(esxclude_ids)]]
-		return []
-
-	id_count = {}
-	for shot in shots_include:
-		id = shot['id']
-		if id not in esxclude_ids:
-			id_count.setdefault(id, 0)
-			id_count[id] += 1
-
-	shots_ids_with_max_count = [id for id, count in id_count.items()
-                                if count==filter_count]
-	shots_ids_with_max_count = [x for x in shots_ids_with_max_count
-                                if x not in esxclude_ids]
-	return  [['id','is',shots_ids_with_max_count]]
-
-
-
-def _m2m_3_0_argument_compat_fix(filters):
-	"""
-	2.5 and 3.0 use different format for filters - convert to 2.5 format
-
-	2.5 examples:
-	[['assets', 'contains',
-		[{u'code': u'BearFather', u'id': 5083, u'type': u'Char'},
-		 {u'code': u'Bakery ext', u'id': 5102, u'type': u'Set'}]]]
-
-	   [['assets', 'contains',     [{u'code': u'Bakery ext', u'id': 5102, u'type': u'Set'}]],
-		['assets', 'not_contains', [{u'code': u'BearFather', u'id': 5083, u'type': u'Char'}]]]
-	"""
-	compat = [['assets','contains',[]],
-              ['assets','not_contains',[]]]
-	for entry in filters:
-		if entry['operator'] == 'is':
-			if isinstance(entry['value'], list):
-				compat[0][2].extend(entry['value'])
-			else:
-				compat[0][2].append(entry['value'])
-		else:
-			if isinstance(entry['value'], list):
-				compat[1][2].extend(entry['value'])
-			else:
-				compat[1][2].append(entry['value'])
-	filters = []
-	if compat[0][2]:
-		filters.append(compat[0])
-	if compat[1][2]:
-		filters.append(compat[1])
-
-##	print filters
+	##if filters and caller not in ('hasFilters','save_settings>setToolTip'):
+	##	print 'Box_SmShotData.filters:'
+	##	import pprint
+	##	pprint.pprint(filters)
+	replace_bobby(filters)
 	return filters
 
 
 
 def _Box_FilterRows__getClearableComboFilters(self):
+	LOG.debug('')
 	from qshot.qt.qthelpers import getValue
 
 	values = {}
@@ -199,27 +104,29 @@ def _Box_FilterRows__getClearableComboFilters(self):
 
 
 def Box_SmShotData__getClearableComboFilters(self):
+	LOG.debug('')
 	entries = _Box_FilterRows__getClearableComboFilters(self)
 	#_DEBUG(unicode(entries))
-	entries_cleaned = []
+	entries_cleaned	= []
 	other_filters = []
+
 	if entries:
 		assets_contains = []
 		assets_not_contains = []
 		for i, entry in enumerate(entries):
 			if entry[2]:
-				if entry[0] in ('sm_passes','time_of_day', 'sm_puppet_count'):
-					entry[2] = [x.code for x in entry[2]]
+				##if entry[0] in ('sm_passes','time_of_day', 'sm_puppet_count'):
+				##	entry[2] = [x.code for x in entry[2]]
 
 				if entry[0] == 'sm_puppet_not':
 					assets_not_contains.extend(entry[2])
-				#elif entry[0] == 'location':
-				#	if entry[1] == 'is':
-				#		assets_contains.append(entry[2])
-				#	else:
-				#		assets_not_contains.append(entry[2])
+				##elif entry[0] == 'location':
+				##	if entry[1] == 'is':
+				##		assets_contains.append(entry[2])
+				##	else:
+				##		assets_not_contains.append(entry[2])
 				elif entry[0] in ('sm_puppet', 'sm_prop_anim', 'location'):
-					# hugo's happy refactor (no idea what it was)
+					# Fixed Hugo's request (no idea what it was, 2017-07-11)
 					if entry[1] in ('is', 'contains'):
 						assets_contains.extend(entry[2])
 					else:
@@ -234,8 +141,21 @@ def Box_SmShotData__getClearableComboFilters(self):
 	#print '\n'.join(map(str, entries_cleaned))
 	return entries_cleaned, other_filters
 
+def replace_bobby(filters):
+	if not filters:
+		return
+	for cond in filters['conditions']:
+		if isinstance(cond, dict):
+			replace_bobby(cond)
+		elif isinstance(cond[2], checkBoxCombo2015.Bobby):
+			cond[2] = cond[2].value
+		elif (cond[2]
+              and isinstance(cond[2], list)
+              and isinstance(cond[2][0], checkBoxCombo2015.Bobby)):
+			cond[2] = map(lambda x: x.value, cond[2])
 
 def _getTAGS_clearableComboFilters(self, widget):
+	LOG.debug('')
 	from qshot.qt.qthelpers import getValue
 
 	values = {}

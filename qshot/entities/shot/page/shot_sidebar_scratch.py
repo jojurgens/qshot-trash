@@ -1,7 +1,7 @@
 import datetime as dt
 
 
-def solan_lalala(self, filters):
+def get_sm_quickFilters(self, filters):
 	today = dt.datetime.now().strftime('%A').lower()
 	quick_conditions = self.boxes['quickfilters'].get_filters('SideBar.get_filters')
 	#if quick_conditions:

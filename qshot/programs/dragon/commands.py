@@ -267,7 +267,10 @@ class FinishShoot(object):
 
 			for take in self.shot.takes:
 				take = take.extract()
-				submitjobs = raw2exr.submit(take, dependencies=jobs[0], local_take=False)
+				submitjobs = raw2exr.submit(take,
+				                            dependencies=jobs[0],
+				                            local_take=False,
+				                            movejob_not_run=True)
 				jobs.extend(submitjobs)
 
 			if self._SHOW_MESSAGES:

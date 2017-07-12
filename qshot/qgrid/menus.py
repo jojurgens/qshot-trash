@@ -403,22 +403,29 @@ class ColumnsMenu(BaseMenu):
 
 
 	def showHideAllMenu(self, menu, colgroup=''):
-		def emit(what, columns):
-			print what, columns
-			self.sig_showHideMultipleColumns.emit(what, columns)
-		action1 = QtGui.QAction(menu)
-		action2 = QtGui.QAction(menu)
-		action1.setText('Show All')
-		action2.setText('Hide All')
-		action1.triggered[bool].connect(
+		#def emit(what, columns):
+		emit = self.sig_showHideMultipleColumns.emit
+
+		showAction = QtGui.QAction(menu)
+		hideAction = QtGui.QAction(menu)
+		showAction.setText('Show All')
+		hideAction.setText('Hide All')
+		showAction.triggered[bool].connect(
 	        lambda x, m=menu._MEMBERS: emit('show', m))
-		action2.triggered[bool].connect(
+		hideAction.triggered[bool].connect(
 	        lambda x, m=menu._MEMBERS: emit('hide', m))
-		menu.addAction(action1)
-		menu.addAction(action2)
+		menu.addAction(showAction)
+		menu.addAction(hideAction)
 		menu.addSeparator()
 		#try:
 		if colgroup=='Editorial' and 'cut_in' in self.columns:
+			def showOnlySummary(*x):
+				emit('hide', [x for x in menu._MEMBERS if x!='edit_summary'])
+				emit('show', ['edit_summary'])
+
+			ac = makeAction(menu, 'Show Summary Only', showOnlySummary)
+			menu.addSeparator()
+
 			fnumbers = ['cut_in','cut_out','edit_in','edit_out']
 			tcodes = [x+'_tc' for x in fnumbers]
 			ac = makeAction(menu, 'Show Frame Numbers',
