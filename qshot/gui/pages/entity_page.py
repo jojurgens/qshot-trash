@@ -349,7 +349,7 @@ class EntityPage(object):
 		self._setObjectName(objectName, pageObjectName, project, projectname)
 		self._setPageId(projectname)
 
-		self.APP.PAGES_COMPLETE[self._pageId] = self
+		self.APP.registry.pages_complete[self._pageId] = self
 		self._app_id = app_id or config_global['app_id']
 		self.project = project
 		self.projectname = projectname
@@ -404,17 +404,17 @@ class EntityPage(object):
 ##			self._NAME = 'x-%s' % (self.page_type)
 ##			pageId = [self.page_type, None]
 ##
-##		siblingPages = [x for x in self.APP.PAGES_COMPLETE.keys()
+##		siblingPages = [x for x in self.APP.registry.pages_complete.keys()
 ##		                if x[0]==pageId[0] and x[1]==pageId[1]]
 ##		pageId.append(len(siblingPages))
 ##		self._pageId = tuple(pageId)
-##		self.APP.PAGES_COMPLETE[self._pageId] = self
+##		self.APP.registry.pages_complete[self._pageId] = self
 
 	def _setPageId(self, projectname=None):
 		if not projectname:
 			self
 		pageId = [self.page_type, projectname]
-		siblingPages = [x for x in self.APP.PAGES_COMPLETE.keys()
+		siblingPages = [x for x in self.APP.registry.pages_complete.keys()
 				        if x[0]==pageId[0] and x[1]==pageId[1]]
 		pageId.append(len(siblingPages))
 		self._pageId = tuple(pageId)
@@ -1765,9 +1765,9 @@ class Wrapper(object):
 		if p.APP:
 			key = '%s/%s' % (p.projectname, p.page_type)
 			if p.GUI.isSubTab():
-				p.APP.gui._subpages[key] = p, self
+				p.APP.gui.registry.subpages[key] = p, self
 			else:
-				p.APP.gui._pages[key] = p, self
+				p.APP.registry.pages[key] = p, self
 
 
 """

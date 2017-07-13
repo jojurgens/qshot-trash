@@ -64,7 +64,7 @@ class _Base(object):
 			self.setFixedSize(*fixedSize)
 
 		if APP:
-			APP.gui._whatever_widgets[objectName] = self
+			APP.registry.qtwidgets[objectName] = self
 
 		if DRAW_OBJECTNAME:
 			self.setMouseTracking(True)

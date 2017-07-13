@@ -121,7 +121,7 @@ class PublishApp(qshot.core.Application):
 		widget = qp.QPublish()
 		widget.update_publish_plugin_list()
 		widget.show()
-		self.gui._things['qpublish'].append(weakref.proxy(widget))
+		self.registry.things['qpublish'].append(weakref.proxy(widget))
 		return widget
 
 

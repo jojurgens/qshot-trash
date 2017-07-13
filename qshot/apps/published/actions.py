@@ -417,7 +417,7 @@ class _SnapShot_Register_base(Command):
 
 		if 1:
 			# TODO: should only show thumbnail dialog if registering curently open file
-			if not self.APP.gui._things['screenGrabDialog']:
+			if not self.APP.registry.things['screenGrabDialog']:
 				import snapshot_widget
 				dlg = snapshot_widget.SaveSnapShotDialog(self.parent(),
 					                                     restrict_16_9=True,
@@ -428,9 +428,9 @@ class _SnapShot_Register_base(Command):
 				dlg._gui.screenGrabButton.endGrab.connect(lambda: self._on_end_grab(dlg))
 				#dlg._gui.screenGrabButton.after_grab = self._on_end_grab
 				dlg.ok.connect(lambda *x: self._do_it(*x))
-				self.APP.gui._things['screenGrabDialog'].append(weakref.proxy(dlg))
+				self.APP.registry.things['screenGrabDialog'].append(weakref.proxy(dlg))
 			else:
-				dlg = self.APP.gui._things['screenGrabDialog'][-1]
+				dlg = self.registry.things['screenGrabDialog'][-1]
 
 			if MAYA:
 				# We need a little bit of time to hide the main gui, so run the remaining

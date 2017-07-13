@@ -124,13 +124,9 @@ class QshotApp(_qshot_core.Application):
 
 
 class Gui(_qshot_core.Gui):
-	def __init__(self, *args, **kwargs):
-		super(Gui, self).__init__(*args, **kwargs)
-
-		self._things.update({'BatchGuiApp':[],
-		                     'tagCombo': {},
-		                     'tagListWidget': {},
-		                     'import_take': None})
+	#def __init__(self, *args, **kwargs):
+	#	super(Gui, self).__init__(*args, **kwargs)
+	#	isinstance(self.app, QshotApp)
 
 	@property
 	def notes(self): # note branch

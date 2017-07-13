@@ -119,6 +119,39 @@ class Engine(object):
 class AppRegistry(object):
 	def __init__(self, app):
 		self.app = app
+		self.connected_widgets = {}
+		self.connected_signals = []
+
+		self.things = {'popupThing':None,
+		               'screenGrabDialog': None,
+		               'qpublish': [],
+		               'popupThing': None,
+
+		               'tags': None, # cache
+
+		               # qshot main gui only
+		               'BatchGuiApp':[],
+		               'tagCombo': {},
+		               'import_take': None
+
+		               }
+		#
+		self.pagewidgets = {'tagListWidget': {}}
+		self.qtwidgets = {} # only used by qshot.qt.qtwidgets
+		#self._apps = {}
+		self.pages = {} # only used by entity_page.Wrapper
+		self.subpages = {} # entity_page.Wrapper
+		##self.PAGES = {}
+		#self.SUBPAGES = {}
+		##self.APP_WIDGETS = {}
+		##self.project = None
+		self.styled_widgets = {}
+		self._connected_widgets = []
+
+
+		# Stupid thing that Qshot gui needs. Don't remember what it's for
+		self.pages_complete = {}
+
 
 
 def restart_app(current):
@@ -182,10 +215,9 @@ class Application(object):
 			self._parent_app = None
 			self.engine = Engine(errorlogger=errorlogger)
 		self.engine._applications.append(self)
-		self._default_project = projectname
+		self.registry = AppRegistry(self)
 
-		# Stupid dict that Qshot gui needs. Dont remember
-		self.PAGES_COMPLETE = {}
+		self._default_project = projectname
 
 		if MAYA and not parent_widget:
 			from qshot.qt import mayaWindow
@@ -589,6 +621,7 @@ class Application(object):
 		# Todo? Close threads?
 		self.gui.__dict__ = {}
 		self.__dict__  = {}
+
 		#from qshot.qt import QtGui, QtCore
 ##		def remove_qt_refs(data):
 ##			if isinstance(data, list):
@@ -603,21 +636,8 @@ class Application(object):
 class Gui(object):
 	def __init__(self, app):
 		self.app = app
-
-		self._things = {'popupThing':None,
-		                'screenGrabDialog': None,
-		                'qpublish': []}
-		self._whatever_widgets = {}
-		#self._apps = {}
-		self._pages = {}
-		self._subpages = {}
-		##self.PAGES = {}
-		#self.SUBPAGES = {}
-		##self.APP_WIDGETS = {}
-		##self.project = None
-		self._styled_widgets = {}
-		self._connected_widgets = []
-
+		self.registry = app.registry
+		isinstance(app, Application)
 
 	@property
 	def window(self):
@@ -678,20 +698,20 @@ class Gui(object):
 
 
 	def register_thing(self, what, widget, weakref=False):
-		if isinstance(self._things['what'], list):
-			self._things['what'].append(widget)
+		if isinstance(self.registry.things['what'], list):
+			self.registry.things['what'].append(widget)
 		else:
-			self._things['what'] = widget
+			self.registry.things['what'] = widget
 
 	#def register_app(self, what, app, widget):
 	#	if what in self._apps:
 	#		raise Exception('already have that app')
 	#	self.apps[what] = app
 
-	def register_widget(self, page_type, project_id, name, widget):
-		self.THINGS.setdefault(name, {})
-		self.THINGS[name].setdefault((page_type, project_id), [])
-		self.THINGS[name][(page_type, project_id)].append(widget)
+##	def register_widget(self, page_type, project_id, name, widget):
+##		self.THINGS.setdefault(name, {})
+##		self.THINGS[name].setdefault((page_type, project_id), [])
+##		self.THINGS[name][(page_type, project_id)].append(widget)
 
 
 	def qapplication(self):
@@ -812,11 +832,11 @@ class Gui(object):
 
 
 	def hidePopupThing(self):
-		if self._things['popupThing']:
+		if self.registry.things['popupThing']:
 			from qshot.qt import isdeleted
-			if not isdeleted(self._things['popupThing']):
-				self._things['popupThing'].hide()
-				self._things['popupThing'].deleteLater()
+			if not isdeleted(self.registry.things['popupThing']):
+				self.registry.things['popupThing'].hide()
+				self.registry.things['popupThing'].deleteLater()
 
 
 	def showPopupThing(self, message, timeout=4000, parent=None,
@@ -857,7 +877,7 @@ class Gui(object):
 				popup.updatePosition(point=point)
 			else:
 				popup.updatePosition(underMouse=True)
-			self._things['popupThing'] = popup
+			self.registry.things['popupThing'] = popup
 
 		else:
 			# Fix later: this will only work with Qshot mainWindow
@@ -867,7 +887,7 @@ class Gui(object):
 			left_pos = (parent.width()/2) - (popup.width()/2)
 			popup.updatePosition(QtCore.QPoint(left_pos, 10))
 
-		self._things['popupThing'] = popup
+		self.registry.things['popupThing'] = popup
 
 		if undoable and undo_callback:
 			popup.linkActivated.connect(lambda *x: self.showPopupThing(''))
@@ -938,9 +958,14 @@ class Gui(object):
 			import qshot.configg.colors.light_stylesheet as stylesheet
 		else:
 			import qshot.configg.colors.dark_stylesheet as stylesheet
-		self.app._styled_widgets.setdefault(name, {})
-		if str(widget) not in self.app._styled_widgets[name]:
-			self.app._styled_widgets[name][str(widget)] = [weakref.proxy(widget), None]
+
+		# This is too much: Register the widget so that we can dynamically change the stylesheet.
+		# Im sure we should use a global stylesheet for this and just reapply it
+		# Deal with later - keeping this as a reminder
+		styled = self.registry.styled_widgets
+		styled.setdefault(name, {})
+		if str(widget) not in styled[name]:
+			styled[name][str(widget)] = [weakref.proxy(widget), None]
 
 		style = getattr(stylesheet, name, None)
 		if not style:
@@ -949,7 +974,7 @@ class Gui(object):
 			if callable(style):
 				style = style(*args, **kwargs)
 			widget.setStyleSheet(style)
-		self.app._styled_widgets[name][str(widget)][1] = style
+		self.registry.styled_widgets[name][str(widget)][1] = style
 		return style
 
 	# debug things
@@ -1049,6 +1074,7 @@ engine
 		import qshot.lib.debug
 		return qshot.lib.debug.build_wing_button(parent or self.window)
 
+
 Application._gui_class = Gui
 
 
@@ -1057,8 +1083,8 @@ class ApiConnector(object):
 	data_source = 'api'
 	def __init__(self, app):
 		self.app = app
-		self._registry_find = []
-		self._registry_set_value = []
+		self.registry_find = []
+		self.registry_set_value = []
 
 	def select(self, table, columns, where, group_by='', order_by='code'):
 		"""Execute an Sql query - table, columns, where, group_by, order_by"""
@@ -1068,18 +1094,18 @@ class ApiConnector(object):
 
 	def set_value(self, entity_type, ids, key, value):
 		"""Set value on given column on one or many rows"""
-		self._registry_set_value.append([entity_type, ids, key, value])
+		self.registry_set_value.append([entity_type, ids, key, value])
 		import qshot.api as api
 		return api.requests.set_value(entity_type, ids, key, value,
 		                              _secret_arg='3jkedjeie')
 
 	def find(self, *args, **kwargs):
-		self._registry_find.append([args, kwargs])
+		self.registry_find.append([args, kwargs])
 		kwargs['_secret_arg'] = '3jkedjeie'
 		import qshot.api as api
 		return api.find(*args, **kwargs)
 	def find_one(self, *args, **kwargs):
-		self._registry_find.append([args, kwargs])
+		self.registry_find.append([args, kwargs])
 		kwargs['_secret_arg'] = '3jkedjeie'
 		import qshot.api as api
 		return api.find_one(*args, **kwargs)
@@ -1291,26 +1317,25 @@ def entity_from_path(path, errors='strict', caller=''):
 class Cache(object):
 	def __init__(self, app):
 		self.APP = app
-		self._things = {
-		    'tags': None
-		}
+		isinstance(app, Application)
+		self.registry = app.registry
 
 	@property
 	def tags(self):
-		if not self._things['tags']:
+		if not self.registry.things['tags']:
 			import qshot.api.cache as api_cache
-			self._things['tags'] = api_cache.Tags
-		return self._things['tags']
+			self.registry.things['tags'] = api_cache.Tags
+		return self.registry.things['tags']
 
 	# notebranch
 	def update_and_get_and_stuff(self, what, insert_values=None):
 		if what=='tags':
-			if not self._things['tags'] or insert_values:
+			if not self.registry.things['tags'] or insert_values:
 				import qshot.api.cache as api_cache
-				self._things['tags'] = api_cache.Tags
+				self.registry.things['tags'] = api_cache.Tags
 				if insert_values:
 					api_cache.Tags.insert(**insert_values)
-			return self._things['tags']
+			return self.registry.things['tags']
 
 
 	def get(self, what):
