@@ -37,16 +37,17 @@ def launch():
 		tm = time.time()
 		import qshot.gui.main
 		print 'Import qshot.gui.main', round(time.time()-tm, 3)
-
-		tm = time.time()
-		_MAIN = qshot.gui.main.QshotGuiApp(errorlogger='rollbar')
-		_MAIN.show()
-
-		print 'Load Qshot', round(time.time()-tm, 3)
-		print 'Total:', round(time.time()-TM, 3)
-
-		# Hide, don't delete it, a few scripts will continue calling it, so just keep it hidden
-		splashscreen.hide()
+		qshot.gui.main.launch(splashscreen=splashscreen)
+		#                      errorlogger='rollbar')
+##		tm = time.time()
+##		_MAIN = qshot.gui.main.QshotGuiApp(errorlogger='rollbar')
+##		_MAIN.show()
+##
+##		print 'Load Qshot', round(time.time()-tm, 3)
+##		print 'Total:', round(time.time()-TM, 3)
+##
+##		# Hide, don't delete it, a few scripts will continue calling it, so just keep it hidden
+##		splashscreen.hide()
 	else:
 		_MAIN.show()
 	return _MAIN

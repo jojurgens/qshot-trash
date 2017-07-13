@@ -1029,25 +1029,28 @@ class PageLoader(object):
 		self.exec_(QtGui.QCursor.pos())
 
 
-class QshotGuiApp(qshot.application.QshotApp):
-	def build_gui(self):
-		if 'maya' in sys.executable:
-			from qshot.qt import mayaWindow
-			parent = mayaWindow()
-		else:
-			parent = None
-		self.window = QshotWindow(parent, self, **self.gui_args)
+#class QshotGuiApp(qshot.application.QshotApp):
+#	def build_gui(self):
+#		if 'maya' in sys.executable:
+#			from qshot.qt import mayaWindow
+#			parent = mayaWindow()
+#		else:
+#			parent = None
+#		self.window = QshotWindow(parent, self, **self.gui_args)
 
 
-def launch(show_splashscreen=True, exit_on_close=True):
+def launch(show_splashscreen=True,
+           exit_on_close=True,
+           errorlogger='',
+           splashscreen=None):
 	import qshot.core._qt as _qt
 	qapp = _qt._init_qt()
-	if show_splashscreen:
+	if splashscreen is None and show_splashscreen:
 		splashscreen = _qt.show_splashscreen('qshot_3.0.jpg')
-	else:
-		splashscreen = None
-	app = QshotGuiApp(exit_on_close=exit_on_close)
-	app.exec_(splashscreen=splashscreen)
+
+	app = qshot.application.QshotApp()
+	app.gui._GUI_build(QshotWindow)
+	app.gui._GUI_exec_(splashscreen=splashscreen)
 
 
 ROLLBAR = False
