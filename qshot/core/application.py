@@ -223,6 +223,14 @@ class Application(object):
 		else:
 			raise KeyError(k)
 
+	def register_widget(self, name, child):
+		self.registry.connected_widgets.setdefault(name, [])
+		self.registry.connected_widgets[name].append(child)
+
+	def connect_signal(self, signal, slot=None):
+		self.registry.connected_signals.append(signal)
+		signal.connect(lambda *x: self.execute_command(*x))
+
 
 	@property
 	def dbconfig(self):

@@ -49,11 +49,11 @@ if __name__=='__main__':
 
 TIME_TOTAL = time.time()
 import qshot
+import qshot.core
 from qshot.qt import QtGui, QtCore, QtWebKit, Qt, set_windows_app_id
 
 import qshot.icons2 as qicons
 from qshot.config import default_projects
-import qshot.gui.main_config as main_config
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.stateful as stateful
 import qshot.qt.window
@@ -77,21 +77,35 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	_log = loggers.register_logger(_LOGNAME+'.PublishedWindow')
 	#_closed = QtCore.Signal()
 
-	def __init__(self, parent, APP, project=None):
+	def __init__(self, parent, project=None):
 		super(PublishedWindow, self).__init__(parent)
 		self._log.info('')
 		set_windows_app_id('PublishedWindow')
 
 		self.DICT = self.__dict__
-		self.config_global = main_config.GuiConfig(self, APP=APP)
-		self.APP = APP
-		self._app_id_refactor = APP.__id__
+		#self._app_id_refactor = app.__id__
 		self.context = None
 
 		self.page_type = 'Asset'
 		self.currentEntity = None
+
+	def bootstrap(self, app):# restart app refactor
+		self._app_id_refactor = app.__id__ # damnit
+
+		import qshot.gui.main_config as main_config
+		self.config_global = main_config.GuiConfig(self, APP=app)
+
+		self.app = self.APP = app
+		app.window = self
+		app.register_widget('PublishedWindow', self)
+		isinstance(self.app, qshot.core.Application)
+
+
+	def __build(self): pass
+
+	def _build(self):
 		version = '%s (qshot %s)' % (__version__, qshot.__detailed_version__)
-		if self.APP.engine.database_config['mysql_test_database']:
+		if self.app.engine.database_config['mysql_test_database']:
 			self.setWindowTitle('QLoad 2 - TEST DATABASE - ' + version)
 		else:
 			self.setWindowTitle('QLoad 2 - ' + version)
@@ -103,14 +117,13 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.setCentralWidget(self.widget)
 		self.resize(1000, 600)
 		self.restoreSettings()
-		self.build()
+
+		# Call the main gui building method
+		self._buildGui()
+
 		self._setupHotkeys()
 
-
-	def __build(self): pass
-
-
-	def build(self):
+	def _buildGui(self):
 		"""Build the gui"""
 		self._log.debug('build start')
 		layout = qtw.qHBoxLayout(self.widget, 'mainLayout')
@@ -130,8 +143,11 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.fileList.build()
 		#self.fileList.widget.setContentsMargins(0,0,0,22)
 
-		self.fileList.widget.signal_command.connect(
-		    lambda *x: self.APP.execute_command(*x))
+		self.app.register_widget('fileList', self.fileList) # restart app refactor
+		self.app.connect_signal(self.fileList.widget.signal_command) # restart app refactor
+		#self.fileList.widget.signal_command.connect(
+		#    lambda *x: self.APP.execute_command(*x))
+
 		self.fileList.CONTROLLER.signal_doubleClick.connect(self._onFileListDoubleClick)
 		layout.addWidget(self.fileList.widget)
 

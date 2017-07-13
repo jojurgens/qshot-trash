@@ -1,0 +1,38 @@
+import os, sys
+
+if __name__=='__main__':
+	import imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	del(x,imp)
+
+	import qshot.core._qt as _qt
+	_qapp, _splashscreen = _qt._show_splashscreen('qshot_loader.jpg')
+
+import qshot.core.application
+import published_window
+import application
+
+def launch():
+	# First initialize the application
+	app = application.PublishApp()
+
+	# Start
+	# Initialize the gui
+	gui = published_window.PublishedWindow(parent=None)
+
+	# Connect app and gui
+	gui.bootstrap(app)
+
+	# Build the gui
+	gui._build()
+
+	# Show it
+	gui.show()
+	return app, gui
+
+if __name__=='__main__':
+	APP, GUI = launch()
+	_splashscreen.hide()
+	_splashscreen.deleteLater()
+	sys.exit(_qapp.exec_())
