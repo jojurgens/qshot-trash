@@ -104,7 +104,7 @@ def show_splashscreen(filename='qshot_3.0.jpg'):
 			self.time_passed = None
 
 		def showMessage(self, message, really_show=False):
-			if really_show:
+			if really_show and self.VISIBLE:
 				super(Splash, self).showMessage(message, X['messageAlign'],
 				                                QtGui.QColor(*X['messageColor']))
 
