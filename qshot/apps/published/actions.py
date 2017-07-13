@@ -188,6 +188,10 @@ class CommandManager(QtCore.QObject):
 		self._create_file.shit_created.connect(
 			lambda *x: self.on_shit_created(*x))
 
+	def __iter__(self):
+		# keys = [k for k in self.rows if k not in ('_ROWNUM','_SOURCE_DATA')]:
+		for row in self._commands:
+			yield row
 
 	def _execute_command(self, operation, filepath, context):
 		if operation.startswith('register'):

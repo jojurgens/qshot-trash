@@ -49,13 +49,13 @@ class PublishApp(qshot.core.Application):
 		if not self.project:
 			from qshot.config import default_projects
 			self.project = default_projects['default']
-		self._install_commands()
 		isinstance(self.gui, qshot.core.Gui)
 
 
 	def launch(self, splashscreen=None):
 		self._log.debug('')
 		self.gui._GUI_build(published_window.PublishedWindow)
+		self._install_commands()
 		self.window.show()
 		self.gui._GUI_exec_(splashscreen=splashscreen)
 
@@ -67,7 +67,8 @@ class PublishApp(qshot.core.Application):
 
 	def _install_commands(self):
 		self._log.debug('')
-		# delay adding commands until we have the gui
+		# Delay adding commands until we have the gui, since CommandManager is a
+		# QObjet instance.This needs to be fixed so that it works when running without gui as well
 		if not self.window:
 			return
 		self._commands = actions.CommandManager(self.window, self)

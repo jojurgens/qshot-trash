@@ -639,8 +639,6 @@ class Gui(object):
 
 
 	def _GUI_exec_(self, exit_on_close=True, dark_scheme=True, splashscreen=None):
-		if MAYA:
-			raise RuntimeError('Cannot call QApplication.exec_() in Maya')
 		if not self.app.window:
 			raise RuntimeError('gui not built')
 		if splashscreen:
@@ -649,11 +647,15 @@ class Gui(object):
 
 		self.window.show()
 
-		qapp = self.qapplication()
-		if exit_on_close:
-			sys.exit(qapp.exec_())
+		if MAYA:
+			warnings.warn('Cannot call QApplication.exec_() in Maya')
+			return
 		else:
-			qapp.exec_()
+			qapp = self.qapplication()
+			if exit_on_close:
+				sys.exit(qapp.exec_())
+			else:
+				qapp.exec_()
 
 		#if not self.window:
 		#	self._GUI_build(dark_scheme)
