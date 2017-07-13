@@ -167,7 +167,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.log.debug('')
 		self.setObjectName('NoteEditArea')
 
-		self.NoteApp = qshot.connect_to_app(self, app)
+		self.NoteApp = qshot.connect_to_app('NoteEditArea', self, app)
 		import qshot.entities.note.note_application as napp
 		isinstance(self.NoteApp, napp.NoteApplication)
 

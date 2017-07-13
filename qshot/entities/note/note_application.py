@@ -353,7 +353,7 @@ class NoteGuiApp(NoteApplication):
 	def __init__(self, config_page=None, parent_app=None,
 	             parent_widget=None):
 		super(NoteGuiApp, self).__init__(parent_app, parent_widget)
-		self._preserve_attrs.extend(['form','config_page'])
+		#self.registry_preserve_attrs.extend(['form','config_page'])
 		self.config_page = config_page
 		self.attachments = Attachments(self)
 

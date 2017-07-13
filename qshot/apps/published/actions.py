@@ -8,7 +8,7 @@ import warnings
 import qshot
 from qshot import Path
 import qshot.core
-from qshot.qt import QtCore, QtGui, Qt, mayaWindow
+from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import integrator
 import context

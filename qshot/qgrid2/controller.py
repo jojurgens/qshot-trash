@@ -190,16 +190,12 @@ class Controller(QtCore.QObject):
 			raise DeprecationWarning('overrides')
 
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
-		if qshot.MEGA:
-			if MEGA:
-				self.APP = MEGA
-			else:
-				self.APP = qshot._get_app_from_parent(parent)
-			if not self.APP:
-				print 'No App instance'
+		if MEGA:
+			self.APP = MEGA
 		else:
-			assert not MEGA
-			self.APP = 0.0
+			self.APP = qshot._get_app_from_parent(parent)
+		if not self.APP:
+			print 'No App instance'
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 		super(Controller, self).__init__(parent)

@@ -10,10 +10,18 @@ if __name__=='__main__':
 	_qapp, _splashscreen = _qt._show_splashscreen('qshot_loader.jpg')
 
 import qshot.core.application
+import qshot.qt
+import qshot.gui.misc
 import published_window
 import application
 
-def launch():
+def launch(parent=None):
+	if not qshot.gui.misc.test_database_connection('noparent'):
+		return None, None
+
+	if parent is None:
+		parent = qshot.qt.getWindowParent()
+
 	# First initialize the application
 	app = application.PublishApp()
 

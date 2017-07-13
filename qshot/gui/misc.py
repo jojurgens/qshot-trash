@@ -689,7 +689,7 @@ def test_database_connection(parent):
 		execute('SHOW PROCESSLIST', scoped_session=True)
 		return True
 	except Exception as err:
-		show_database_error(parent, parent.APP, 'connection', err)
+		show_database_error(parent, 'connection', err)
 		return False
 ##		import qshot.qt.window as qtwin
 ##		win = qtwin.MessageDialog(parent, 'Database Error',
@@ -702,7 +702,7 @@ def test_database_connection(parent):
 ##		win.buttonClicked.connect(lambda *x: sys.exit(0))
 
 
-def show_database_error(parent, APP, what, err, message='', raise_exception=True):
+def show_database_error(parent, what, err, message='', raise_exception=True):
 	_LOG('show_database_error')
 	if isinstance(err, (list, tuple)):
 		err = err[0]

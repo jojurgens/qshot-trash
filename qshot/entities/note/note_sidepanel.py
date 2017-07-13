@@ -56,7 +56,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.name = config_page['name']+'/NoteWidget'
 		self.setObjectName(self.name+'-kwu78')
 
-		self.NoteApp = qshot.connect_to_app(self, MEGA)
+		self.NoteApp = qshot.connect_to_app('NoteWidget', self, MEGA)
 
 		import qshot.entities.note.note_application as note_application
 		isinstance(self.NoteApp, note_application.NoteApplication)

@@ -112,10 +112,6 @@ class Engine(object):
 		if attach:
 			self.errorlogger.attach_rollbar(swallow_stdout=swallow_stdout)
 
-
-
-
-# notebranch -----------------------------------------------------------------------
 class AppRegistry(object):
 	def __init__(self, app):
 		self.app = app
@@ -151,38 +147,6 @@ class AppRegistry(object):
 
 		# Stupid thing that Qshot gui needs. Don't remember what it's for
 		self.pages_complete = {}
-
-
-
-def restart_app(current):
-	import qshot.entities.note.note_application as note_application
-	reload(note_application)
-	app = note_application.NoteGuiApp()
-	for k in app._preserve_attrs:
-		setattr(app, k, getattr(current, k))
-	current.window.NoteApp = app
-	current.form.NoteApp = app
-
-	if app._parent_widget:
-		app._parent_widget.APP = app
-
-	for widget in app._connected_widgets:
-		if hasattr(widget, 'note_signal'):
-			widget.note_signal.disconnect()
-			widget.note_signal.connect(lambda x: app.execute_command(x))
-	current.__dict__ = {}
-
-	return app
-
-
-def connect_to_app(widget, app, mega=None):
-	if not app:
-		import qshot
-		qshot._get_app_from_parent(widget)
-	app._connected_widgets.append(widget)
-	if mega:
-		assert app is mega
-	return app
 # /notebranch -----------------------------------------------------------------------
 
 
@@ -621,6 +585,7 @@ class Application(object):
 		# Todo? Close threads?
 		self.gui.__dict__ = {}
 		self.__dict__  = {}
+		self.registry.__dict__ = {}
 
 		#from qshot.qt import QtGui, QtCore
 ##		def remove_qt_refs(data):
@@ -927,6 +892,7 @@ class Gui(object):
 			#self.window.setStyleSheet(stylesheet)
 			import qshot.qt.darkscheme as darkscheme
 			darkscheme.applyScheme(self.window.centralWidget(), style=None)
+			QtGui.QApplication.instance().dark = True
 		else:
 			import qshot
 			#if not qshot.SCHEME=='light':
@@ -1446,6 +1412,65 @@ class ErrorLogger(object):
 		payload_data: param names to pass in the 'data' level of the payload; overrides defaults.
 		"""
 		self.rollbar.report_message(message, level, request, extra_data, payload_data)
+
+
+
+def __helpers(): pass
+
+def _get_app_from_parent(parent):
+	upstairs = parent
+	i = 0
+	while 1:
+		if hasattr(upstairs, 'app'):
+			APP = upstairs.app
+			if not APP:
+				raise RuntimeError('APP')
+			return APP
+
+		if hasattr(upstairs, 'APP'):
+			APP = upstairs.APP
+			if not APP:
+				raise RuntimeError('APP')
+			return APP
+
+		if upstairs is None:
+			return None
+
+		upstairs = upstairs.parent()
+		i += 1
+		if i==100:
+			raise RuntimeError('APP')
+
+
+def connect_to_app(name, widget, app, mega=None):
+	if not app:
+		import qshot
+		qshot._get_app_from_parent(widget)
+	app.register_widget(name, widget)
+	if mega:
+		assert app is mega
+	return app
+
+
+def restart_app(current):
+	import qshot.entities.note.note_application as note_application
+	reload(note_application)
+	app = note_application.NoteGuiApp()
+	for k in app.registry.preserve_attributes:
+		setattr(app, k, getattr(current, k))
+	current.window.NoteApp = app
+	current.form.NoteApp = app
+
+	if app._parent_widget:
+		app._parent_widget.APP = app
+
+	for widget in app._connected_widgets:
+		if hasattr(widget, 'note_signal'):
+			widget.note_signal.disconnect()
+			widget.note_signal.connect(lambda x: app.execute_command(x))
+	current.__dict__ = {}
+
+	return app
 
 
 ##if __name__=='__main__':

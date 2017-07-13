@@ -79,7 +79,8 @@ class QshotWindow(qtwindow.MainWindow):
 
 	bump_to_parent = QtCore.Signal(str, object)
 
-	def __init__(self,
+
+	def OLD_INIT(self,
 	             parent=None,
 	             APP = None,
 	             projectname = '',
@@ -88,66 +89,6 @@ class QshotWindow(qtwindow.MainWindow):
 	             clear_settings = False,
 	             junior = False,
 	             **kwargs):
-		self._log.info('START')
-		tm = time.time()
-		self.APP = APP
-		isinstance(APP, qshot.application.QshotApp)
-
-		if not parent and qshot.EXECUTABLE=='nuke':
-			# attach to Nuke window
-			parent = QtGui.QApplication.activeWindow()
-
-		self.DICT = self.__dict__
-		qshot.qt.set_windows_app_id('Qshot')
-
-		# Used by self._hideThings(); keeps track of whether gui elements
-		# have been temporarily hidden
-		self.parts_of_gui_hidden = False
-
-		if not hasattr(QtGui.QApplication.instance(), 'dark'):
-			QtGui.QApplication.instance().dark = True
-		QtGui.QApplication.setEffectEnabled(Qt.UI_AnimateCombo, True) # don't animate combo dropdown
-
-		self._hotkeyActions = None
-		self._unMaximisedSize = None
-		self.BUILDING_WINDOW = True
-		self._imageViewers = {'gallery':None, 'note':None, 'explorer': None}
-		self.pasteBuffer = {}
-
-		# DEPRECATED
-		# Stores child windows that have been opened.
-		# Todo 2015-05-13: How to store page and project specific things
-		# Todo 2016-06-01: Yeah I'm gonna deprecate this
-		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH = []
-		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[],
-		                                                      'TaskStatus': [],
-		                                                      'QTake': [],
-		                                                      'sm_schedule_board':[],
-		                                                      'exportMovieWindow': []}
-
-		# Popup info-widget. This is stored all over the place app wide -
-		# should just be in App
-		self.popup = None
-
-		# CONFIG
-		self.config_global = main_config.GuiConfig(self, clear_settings, APP=self.APP)
-		self.config_global.mainwindow_instance = self
-		self.config_global.junior = junior
-		self.pageLoader = PageLoader(self)
-
-		# INIT SUPER
-		qtwindow.MainWindow.__init__(self, parent, **kwargs)
-		# show tooltips when hovering, even if window doesn't have focus
-		self.setAttribute(Qt.WA_AlwaysShowToolTips)
-
-		# make sure database connection works. If not, an error message will be
-		# shown, and the mainWindow won't be built
-		if qshot.QT_VERSION != 'PyQt5':
-			check_db = misc.test_database_connection(self)
-			if not check_db:
-				SPLASHSCREEN.hide()
-				self.DATABASE_ERROR = True
-				return
 
 		# BUILD GUI
 		self.build()
@@ -170,8 +111,105 @@ class QshotWindow(qtwindow.MainWindow):
 		self.setWindowIcon(qicons.film.clapper_red.QIcon)
 		SPLASHSCREEN.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
 
+	def __init__(self, parent=None, junior=False):
+		self._log.info('START')
+		self.DICT = self.__dict__
 
-	def build(self):
+		super(QshotWindow, self).__init__(parent)
+
+		# Group windows separately in Windows Taskbar, instead of under one Python icon
+		qshot.qt.set_windows_app_id('Qshot3')
+
+		self._hotkeyActions = None
+		self._unMaximisedSize = None
+		self.BUILDING_WINDOW = True
+		self._imageViewers = {'gallery':None, 'note':None, 'explorer': None}
+		self.pasteBuffer = {}
+
+		self.project = None
+		self.projectname = ''
+		self._junior = junior
+
+		# Used by self._hideThings(); keeps track of whether gui elements
+		# have been temporarily hidden
+		self.parts_of_gui_hidden = False
+
+		# DEPRECATED
+		# Stores child windows that have been opened.
+		# Todo 2015-05-13: How to store page and project specific things
+		# Todo 2016-06-01: Yeah I'm gonna deprecate this
+		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH = []
+		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[],
+		                                                      'TaskStatus': [],
+		                                                      'QTake': [],
+		                                                      'sm_schedule_board':[],
+		                                                      'exportMovieWindow': []}
+
+		# Popup info-widget. This is stored all over the place app wide -
+		# should just be in App
+		self.popup = None
+
+
+	def bootstrap(self, app, clear_settings=False):# restart app refactor
+		#self._app_id_refactor = app.__id__ # damnit
+		import qshot.gui.main_config as main_config
+		self.config_global = main_config.GuiConfig(self, APP=app,
+		                                           clear_settings=clear_settings)
+
+		self.config_global.mainwindow_instance = self
+		self.config_global.junior = self._junior
+		del(self._junior)
+
+		self.app = self.APP = app
+		app.window = self
+		app.register_widget('PublishedWindow', self)
+		import qshot.application
+		isinstance(self.app, qshot.application.QshotApp)
+
+	def _build(self):
+		tm = time.time()
+
+
+		self.pageLoader = PageLoader(self)
+
+		# INIT SUPER
+		#qtwindow.MainWindow.__init__(self, parent, **kwargs)
+
+
+		# make sure database connection works. If not, an error message will be
+		# shown, and the mainWindow won't be built
+		if qshot.QT_VERSION != 'PyQt5':
+			check_db = misc.test_database_connection(self)
+			if not check_db:
+				SPLASHSCREEN.hide()
+				self.DATABASE_ERROR = True
+				return
+
+		# BUILD GUI
+		self._buildGui()
+
+		self.restoreWindowSettings()
+
+		# SET UP SIGNALS AND STUFF
+		self._setupSignals()
+		self._setup_page_signals()
+		#self._setup_database_error_callbacks()
+		self._setupHotkeys()
+
+		# select what to show initially
+
+		self.setProject(setPage=False)
+		self.pageLoader._setInitialPage()
+		SPLASHSCREEN.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
+
+		# Qt options:
+		# Show tooltips when hovering, even if window doesn't have focus
+		self.setAttribute(Qt.WA_AlwaysShowToolTips)
+
+		# Don't animate combo dropdown
+		QtGui.QApplication.setEffectEnabled(Qt.UI_AnimateCombo, True)
+
+	def _buildGui(self):
 		self._log.debug(str)
 		SPLASHSCREEN.showMessage('Building GUI', True)
 		self._log.debug('Execute ui file')
@@ -186,6 +224,8 @@ class QshotWindow(qtwindow.MainWindow):
 		self.gui.verticalLayout.addWidget(self.pages)
 		self.gui.restartWarningWidget.hide()
 
+		self.setWindowTitle(self._windowTitle)
+		self.setWindowIcon(qicons.film.clapper_red.QIcon)
 
 	def _setup_page_signals(self):
 		self._log.debug('')

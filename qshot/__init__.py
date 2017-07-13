@@ -90,7 +90,8 @@ import qconfig
 # Set the default Qt version. This will be switched automatically to PySide
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone
 # Python, change this here
-from qshot.core import QT_VERSION, connect_to_app, SCHEME
+from qshot.core import QT_VERSION, connect_to_app, SCHEME, _get_app_from_parent
+MEGA = True
 _PYSIDE_CRASH = QT_VERSION == 'PySide'
 ##if _PYSIDE_CRASH:
 ##	# https://riverbankcomputing.com/pipermail/pyqt/2011-August/030378.html
@@ -559,31 +560,6 @@ def storage(what=''):
 	if what in ('placeholders', 'project_banners', 'filetypes'):
 		return Path(storage + '/misc/' + what)
 	return Path(storage)
-
-
-# -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
-# APP/ENGINE/BUNDLE
-MEGA = True
-
-def _get_app_from_parent(parent):
-	if not MEGA:
-		return False
-	upstairs = parent
-	i = 0
-	while 1:
-		if hasattr(upstairs, 'APP'):
-			APP = upstairs.APP
-			if not APP:
-				raise RuntimeError('APP')
-			return APP
-		if upstairs is None:
-			return None
-		upstairs = upstairs.parent()
-		i += 1
-		if i==100:
-			raise RuntimeError('APP')
-# -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
-
 
 
 def PRINT(text, error_text='', flush=False, what='', dev=False):
