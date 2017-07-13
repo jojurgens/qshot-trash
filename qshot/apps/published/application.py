@@ -18,6 +18,8 @@ if __name__=='__main__':
 	# Show the splashscreen as early as possible, before importing all of Qshot
 	import qshot.core._qt as _qt
 	qapp, _splashscreen = _qt._show_splashscreen('qshot_loader.jpg')
+else:
+	_splashscreen = None
 
 import qshot.core
 from qshot.apps.published import __version__
@@ -47,13 +49,20 @@ class PublishApp(qshot.core.Application):
 		if not self.project:
 			from qshot.config import default_projects
 			self.project = default_projects['default']
-
-	def build_gui(self):
-		self._log.debug('')
-		self.window = published_window.PublishedWindow(self._parent_widget, self)
 		self._install_commands()
-		self.window._closed.connect(self.shutdown)
+		isinstance(self.gui, qshot.core.Gui)
+
+
+	def launch(self, splashscreen=None):
+		self._log.debug('')
+		self.gui._GUI_build(published_window.PublishedWindow)
 		self.window.show()
+		self.gui._GUI_exec_(splashscreen=splashscreen)
+
+##	def build_gui(self):
+##		self.window = published_window.PublishedWindow(self._parent_widget, self)
+##		self.window._closed.connect(self.shutdown)
+##		self.window.show()
 
 
 	def _install_commands(self):
@@ -86,7 +95,7 @@ class PublishApp(qshot.core.Application):
 			self.show_qpublish()
 			return
 
-		if operation in self._commands._commands\
+		if operation in self._commands \
 		   or operation.startswith('register'):
 			if not self.context:
 				self.show_warning('Nothing selected')
@@ -108,7 +117,6 @@ class PublishApp(qshot.core.Application):
 
 	def show_qpublish(self):
 		import qpublish.qpublish as qp
-		reload (qp)
 		widget = qp.QPublish()
 		widget.update_publish_plugin_list()
 		widget.show()
@@ -219,7 +227,6 @@ class PublishApp(qshot.core.Application):
 
 
 def screenGrab(APP, entities):
-	reload(actions)
 	actions.screenGrab(APP, entities)
 
 def _launch_parented_single_instance(parent):
@@ -260,11 +267,18 @@ def _launch_parented_single_instance(parent):
 	return parent._qload2_app
 
 
-if __name__=='__main__':
+def launch():
+	import qshot.core._qt as _qt
 	app = PublishApp()
-	app.show()
-	if _splashscreen:
-		_splashscreen.hide()
-		_splashscreen.deleteLater()
-	print 'Showed Publish window in %s seconds' % round(time.time()-_TM, 3)
-	app.exec_()
+	app.launch(splashscreen=_splashscreen)
+
+
+if __name__=='__main__':
+	launch()
+	#app = PublishApp()
+	#app.show()
+	#if _splashscreen:
+	#	_splashscreen.hide()
+	#	_splashscreen.deleteLater()
+	#print 'Showed Publish window in %s seconds' % round(time.time()-_TM, 3)
+	#app.exec_()

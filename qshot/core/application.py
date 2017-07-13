@@ -377,11 +377,11 @@ class Application(object):
 
 	def __gui(): pass
 
-	def build_gui(self, parent=None):
+	def __build_gui(self, parent=None):
 		"""Implement in subclass"""
 		raise Exception('No gui implemented on %s' % self)
 
-	def show(self):
+	def __show(self):
 		if not self.window:
 			self.build_gui()
 			self.apply_dark_scheme()
@@ -392,7 +392,7 @@ class Application(object):
 		##self.window.raise_()
 
 
-	def exec_(self, exit_on_close=True, dark_scheme=True, plastique=True, splashscreen=None):
+	def __exec_(self, exit_on_close=True, dark_scheme=True, plastique=True, splashscreen=None):
 		if MAYA:
 			raise RuntimeError('Cannot call QApplication.exec_() in Maya')
 		qapp = self.qapplication()
@@ -418,18 +418,6 @@ class Application(object):
 			sys.exit(qapp.exec_())
 		else:
 			qapp.exec_()
-
-
-	def orphan_widgets(self, print_=True):
-		widgets = []
-		from qshot.qt import QtGui
-		for x in QtGui.QApplication.topLevelWidgets():
-			if not isinstance(x, (QtGui.QMenu, QtGui.QMainWindow)):
-				if print_:
-					print str(x).ljust(60,'.')+x.objectName()
-				widgets.append(x)
-		if not print_:
-			return widgets
 
 
 	def __rollbar(self): pass
@@ -591,8 +579,8 @@ class Application(object):
 		# Reset self.__dict__ to remove any references to Qt objects,
 		# in order to avoid crashes when Python exits.
 		# Todo? Close threads?
-		self.__dict__  = {}
 		self.gui.__dict__ = {}
+		self.__dict__  = {}
 		#from qshot.qt import QtGui, QtCore
 ##		def remove_qt_refs(data):
 ##			if isinstance(data, list):
@@ -655,7 +643,12 @@ class Gui(object):
 			raise RuntimeError('Cannot call QApplication.exec_() in Maya')
 		if not self.app.window:
 			raise RuntimeError('gui not built')
+		if splashscreen:
+			splashscreen.hide()
+			splashscreen.deleteLater()
+
 		self.window.show()
+
 		qapp = self.qapplication()
 		if exit_on_close:
 			sys.exit(qapp.exec_())
@@ -1009,7 +1002,19 @@ class Gui(object):
 			window.show()
 			self.THINGS['shell'] = window
 
-	# debug things
+	def __debug_stuff(self): pass
+
+	def orphan_widgets(self, print_=True):
+		widgets = []
+		from qshot.qt import QtGui
+		for x in QtGui.QApplication.topLevelWidgets():
+			if not isinstance(x, (QtGui.QMenu, QtGui.QMainWindow)):
+				if print_:
+					print str(x).ljust(60,'.')+x.objectName()
+				widgets.append(x)
+		if not print_:
+			return widgets
+
 	def _shell_globals(self, print_=False):
 		glob = {}
 		glob['gui'] = self
