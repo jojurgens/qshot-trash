@@ -141,30 +141,30 @@ class CommandManager(QtCore.QObject):
 	__log = _loggers.register_logger(_LOGNAME+'.Manager')
 	something_happened = QtCore.Signal(str, dict)
 
-	def __init__(self, widget, APP):
+	def __init__(self, widget, APPX):
 		super(CommandManager, self).__init__(widget)
-		self.APP = APP
+		self.appx = APPX
 		self._integrator         = integrator.SceneOperation()
-		self._open_file          = OpenCommand(     widget, self, self.APP, self._integrator)
-		self._create_file        = CreateCommand(   widget, self, self.APP, self._integrator)
-		self._save_snapshot      = SnapShotCommand( widget, self, self.APP, self._integrator)
-		self._save_as            = SaveAsCommand(   widget, self, self.APP, self._integrator)
-		self._register_file      = RegisterCommand( widget, self, self.APP, None)
-		self._launch_file        = LaunchFile(      widget, self, self.APP, None)
-		self._import_file        = ImportCommand(   widget, self, self.APP, self._integrator)
-		self._reference_file     = ReferenceCommand(widget, self, self.APP, self._integrator,
+		self._open_file          = OpenCommand(     widget, self, self.appx, self._integrator)
+		self._create_file        = CreateCommand(   widget, self, self.appx, self._integrator)
+		self._save_snapshot      = SnapShotCommand( widget, self, self.appx, self._integrator)
+		self._save_as            = SaveAsCommand(   widget, self, self.appx, self._integrator)
+		self._register_file      = RegisterCommand( widget, self, self.appx, None)
+		self._launch_file        = LaunchFile(      widget, self, self.appx, None)
+		self._import_file        = ImportCommand(   widget, self, self.appx, self._integrator)
+		self._reference_file     = ReferenceCommand(widget, self, self.appx, self._integrator,
 		                                            operation='integrator_reference_file')
-		self._reference_workfile = ReferenceCommand(widget, self, self.APP, self._integrator,
+		self._reference_workfile = ReferenceCommand(widget, self, self.appx, self._integrator,
 		                                            operation='integrator_reference_workfile')
-		self._reference_pubfile  = ReferenceCommand(widget, self, self.APP, self._integrator,
+		self._reference_pubfile  = ReferenceCommand(widget, self, self.appx, self._integrator,
 		                                            operation='integrator_reference_pubfile')
-		self._reference_default  = ReferenceCommand(widget, self, self.APP, self._integrator,
+		self._reference_default  = ReferenceCommand(widget, self, self.appx, self._integrator,
 		                                            operation='integrator_reference_default')
-		self._unload_reference   = ReferenceCommand(widget, self, self.APP, self._integrator,
+		self._unload_reference   = ReferenceCommand(widget, self, self.appx, self._integrator,
 		                                            operation='integrator_unload_reference')
-		self._load_reference     = ReferenceCommand(widget, self, self.APP, self._integrator,
+		self._load_reference     = ReferenceCommand(widget, self, self.appx, self._integrator,
 		                                            operation='integrator_load_reference')
-		self._remove_reference   = RemoveReferenceCommand(widget, self, self.APP, self._integrator,
+		self._remove_reference   = RemoveReferenceCommand(widget, self, self.appx, self._integrator,
 		                                                  operation='integrator_remove_reference')
 
 		self._commands = {
@@ -267,13 +267,15 @@ class Command(QtCore.QObject):
 	QObject instance. This gonna be refactored"""
 	__log = _loggers.register_logger(_LOGNAME+'.Command')
 
-	def __init__(self, widget, manager, APP, integrator, **kwargs):
+	def __init__(self, widget, manager, APPX, integrator, **kwargs):
 		self.__log.debug('')
 		if not widget:
 			raise Exception('no parent')
 		super(Command, self).__init__(widget)
-		self.APP = APP
-		isinstance(self.APP, qshot.core.Application)
+
+		# Domt register to App - this is recreated on App restart
+		self.appx = APPX
+		isinstance(self.appx, qshot.core.Application)
 		self._integrator = integrator
 		self._manager = manager
 		self._options = kwargs
@@ -368,7 +370,7 @@ class CreateCommand(Command):
 		self.__log.info('%s - %s' % (filepath, context))
 		filepath = Path(filepath)
 		if filepath.exists():
-			self.APP.gui.show_info('File already exists: %s' % filepath)
+			self.appx.gui.show_info('File already exists: %s' % filepath)
 			return False
 		self.result = self._integrator.execute('integrator_create_file', filepath, context)
 		self.shit_created.emit(filepath, context)
@@ -380,7 +382,7 @@ class _SnapShot_Register_base(Command):
 	_screengrabWindowTitle = ''
 ##	def __init__(self, *args, **kwargs):
 ##		super(_SnapShot_Register_base, self).__init__(*args, **kwargs)
-##		self.APP
+##		self.appx
 
 
 	def logEntry(self, operation, **args):
@@ -417,7 +419,7 @@ class _SnapShot_Register_base(Command):
 
 		if 1:
 			# TODO: should only show thumbnail dialog if registering curently open file
-			if not self.APP.registry.things['screenGrabDialog']:
+			if not self.appx.registry.things['screenGrabDialog']:
 				import snapshot_widget
 				dlg = snapshot_widget.SaveSnapShotDialog(self.parent(),
 					                                     restrict_16_9=True,
@@ -428,7 +430,7 @@ class _SnapShot_Register_base(Command):
 				dlg._gui.screenGrabButton.endGrab.connect(lambda: self._on_end_grab(dlg))
 				#dlg._gui.screenGrabButton.after_grab = self._on_end_grab
 				dlg.ok.connect(lambda *x: self._do_it(*x))
-				self.APP.registry.things['screenGrabDialog'].append(weakref.proxy(dlg))
+				self.appx.registry.things['screenGrabDialog'].append(weakref.proxy(dlg))
 			else:
 				dlg = self.registry.things['screenGrabDialog'][-1]
 
@@ -478,7 +480,7 @@ class _SnapShot_Register_base(Command):
 		self.__log.debug('%s, %s, %s' % (operation, filepath, context))
 		# make sure the file actually exists
 		if not Path(filepath).exists():
-			self.APP.gui.show_error('File does not exist or is not accessible')
+			self.appx.gui.show_error('File does not exist or is not accessible')
 			return False
 
 		# Find any matching WorkFile record first, just to make sure it
@@ -489,11 +491,11 @@ class _SnapShot_Register_base(Command):
 
 		if workfile and operation=='register':
 			if not quiet:
-				self.APP.gui.show_error('File has already been registered')
+				self.appx.gui.show_error('File has already been registered')
 			return False
 		elif not workfile and operation=='save_snapshot':
 			if not quiet:
-				self.APP.gui.show_error('Found no matching database record for file.\n'
+				self.appx.gui.show_error('Found no matching database record for file.\n'
 				                        'This may be because it hasn\'t been registered.')
 			return FILE_NOT_REGISTERED
 
@@ -518,7 +520,7 @@ class RegisterCommand(_SnapShot_Register_base):
 		# todo: Make snapshot of initial register?
 
 		self.__log.debug('accept SaveSnapShotDialog')
-		self.APP.setBusyCursor()
+		self.appx.setBusyCursor()
 
 		qshot.crashprint('qload_thumbnail', 'reload %s'%publish_scratch)
 ##		reload(publish_scratch)
@@ -531,7 +533,7 @@ class RegisterCommand(_SnapShot_Register_base):
 			'workfile_record': wf_record,
 			'publish_record': pub_record}
 
-		self.APP.setArrowCursor()
+		self.appx.setArrowCursor()
 		self._manager.something_happened.emit(self.operation,
 		                                      {'context': self.context,
 		                                       'filepath': self.filepath})
@@ -541,9 +543,9 @@ class RegisterCommand(_SnapShot_Register_base):
 ##		import publish_scratch
 ##		reload(publish_scratch)
 ##		pub_record = \
-##			publish_scratch.register_snapshot(self.APP.context.filepath,
+##			publish_scratch.register_snapshot(self.appx.context.filepath,
 ##				                              self.snapshot_file,
-##				                              self.APP.context,
+##				                              self.appx.context,
 ##				                              message, thumbnail_path)
 ##		# do thumbnail here?
 ##		self.result = {
@@ -568,7 +570,7 @@ class SnapShotCommand(_SnapShot_Register_base):
 		self.__log.info('%s - %s' % (filepath, context))
 		validate = self.validate('save_snapshot', filepath, context, quiet=True)
 		if validate == FILE_NOT_REGISTERED:
-			reply = self.APP.gui.show_question2('File must be added to the database '
+			reply = self.appx.gui.show_question2('File must be added to the database '
 			                                    ' before snapshots can be saved.'
 			                                    ' Do you want to do that now?')
 			if reply == QtGui.QMessageBox.Yes:
@@ -592,7 +594,7 @@ class SnapShotCommand(_SnapShot_Register_base):
 
 		# Do a save of the file, then copy it to snapshot folder
 		self.logEntry('accept SaveSnapShotDialog')
-		#self.APP.setBusyCursor() # QtCore.QTimer.singleShot(100, lambda: grab())
+		#self.appx.setBusyCursor() # QtCore.QTimer.singleShot(100, lambda: grab())
 		self._manager.something_happened.emit('integrator_save_snapshot-START',
 	                                          {'context': self.context,
 		                                       'filepath': self.context.filepath})
@@ -678,7 +680,7 @@ class SnapShotCommand(_SnapShot_Register_base):
 		self.logEntry(msg, filepath=self.snapshot_file)
 
 		self.register(self._message, self._thumbnail_path)
-		self.APP.setArrowCursor()
+		self.appx.setArrowCursor()
 
 		self._manager.something_happened.emit('integrator_save_snapshot',
 	                                          {'context': self.context,
@@ -690,7 +692,7 @@ class SaveAsCommand(_SnapShot_Register_base):
 	_screengrabWindowTitle = 'Save As'
 
 	def _do_it(self, message, thumbnail_path, save_file):
-		self.APP.gui.show_info('Not implemented', 'Save As')
+		self.appx.gui.show_info('Not implemented', 'Save As')
 
 
 class ImportCommand(Command):
@@ -719,7 +721,7 @@ class RemoveReferenceCommand(Command):
 
 	def execute(self, filepath, context):
 		self.__log.info('%s - %s' % (filepath, context))
-		if self.APP.gui.show_question(
+		if self.appx.gui.show_question(
 			('Are you sure you want to remove the reference to %s. '
 			 'This can not be undone') % Path(filepath).name):
 			self.result = self._integrator.execute(self._options['operation'],

@@ -89,23 +89,22 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.page_type = 'Asset'
 		self.currentEntity = None
 
-	def bootstrap(self, app):# restart app refactor
-		self._app_id_refactor = app.__id__ # damnit
+	def bootstrap(self, APPX):
+		self._app_id_refactor = APPX.__id__ # damnit
 
 		import qshot.gui.main_config as main_config
-		self.config_global = main_config.GuiConfig(self, APP=app)
+		self.config_global = main_config.GuiConfig(self, APPX) # bootstrap
 
-		self.app = self.APP = app
-		app.window = self
-		app.register_widget('PublishedWindow', self)
-		isinstance(self.app, qshot.core.Application)
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'PublishedWindow')
+		APPX.window = self
+		isinstance(self.appx, qshot.core.Application)
 
 
 	def __build(self): pass
 
 	def _build(self):
 		version = '%s (qshot %s)' % (__version__, qshot.__detailed_version__)
-		if self.app.engine.database_config['mysql_test_database']:
+		if self.appx.engine.database_config['mysql_test_database']:
 			self.setWindowTitle('QLoad 2 - TEST DATABASE - ' + version)
 		else:
 			self.setWindowTitle('QLoad 2 - ' + version)
@@ -133,20 +132,19 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		layout.addWidget(self.sidebar)
 
 		# FileList (main gui area)
-		self.fileList = projectfile_page.Page(self,
+		self.fileList = projectfile_page.Page(self, APPX = self.appx,
 		                                      app_id = None,
-		                                      project = self.APP.project,
-		                                      projectname = self.APP.project['code'],
+		                                      project = self.appx.project,
+		                                      projectname = self.appx.project['code'],
 		                                      config_global = None,
-		                                      MEGA = self.APP,
 		                                      gridConfig = {'tiss': 'promp'})
 		self.fileList.build()
 		#self.fileList.widget.setContentsMargins(0,0,0,22)
 
-		self.app.register_widget('fileList', self.fileList) # restart app refactor
-		self.app.connect_signal(self.fileList.widget.signal_command) # restart app refactor
+		self.appx.register_widget('fileList', self.fileList)
+		self.appx.connect_signal(self.fileList.widget.signal_command)
 		#self.fileList.widget.signal_command.connect(
-		#    lambda *x: self.APP.execute_command(*x))
+		#    lambda *x: self.appx.execute_command(*x))
 
 		self.fileList.CONTROLLER.signal_doubleClick.connect(self._onFileListDoubleClick)
 		layout.addWidget(self.fileList.widget)
@@ -173,7 +171,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 	def _buildToolBar(self):
 		def toolbarCommand(what):
-			self.APP.execute_command(what, {'entities': self.fileList.selectedEntities(),
+			self.appx.execute_command(what, {'entities': self.fileList.selectedEntities(),
 			                                'caller': 'toolbar'})
 		self._toolBar = toolbar.ToolBar(self)
 
@@ -194,25 +192,25 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		if 'qshot-dev' in __file__ and hasattr(self.fileList.toolBar, 'debugButton'):
 			self._debugMenu = toolbar.DebugMenu(self)
 			self._debugMenu.signal_command.connect(
-				lambda *x: self.APP.execute_command(*x))
+				lambda *x: self.appx.execute_command(*x))
 			self.fileList.toolBar.debugButton.setMenu(self._debugMenu)
 
 
 	def _buildSidebar(self):
 		self._log.debug('_buildSidebar start')
-		bar = sidebar.SideBar(self, self.APP)
-		bar.projectButton.changed.connect(lambda prj: self.APP.set_project(prj))
+		bar = sidebar.SideBar(self, self.appx)
+		bar.projectButton.changed.connect(lambda prj: self.appx.set_project(prj))
 
-		if self.APP._gui_settings['multi_select']:
+		if self.appx._gui_settings['multi_select']:
 			bar.assetList.entitySelectionChanged.connect(
 	            lambda x: self._onAssetListSelectionChanged(x))
 		else:
 			bar.assetList.itemClicked.connect(
 	            lambda *x: self._onAssetListClicked(bar.assetList, *x))
 
-		#project = self.APP.project
+		#project = self.appx.project
 		#if project:
-		#	projectname = self.APP.project.get('code')
+		#	projectname = self.appx.project.get('code')
 		#	bar.assetList.load(project['code'])
 		#self._log.debug('_buildSidebar done')
 		return bar
@@ -257,13 +255,13 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self._multiLoad_entitities_refactor = entities
 		if entities:
 			if len(entities)==1:
-				self.currentEntity = self.APP.find_one(entities[0]['entity_type'],
+				self.currentEntity = self.appx.find_one(entities[0]['entity_type'],
 				                                       id=entities[0]['id'])
-				self.APP.set_context(self.currentEntity)
+				self.appx.set_context(self.currentEntity)
 				self.loadFileList([self.currentEntity])
 			else:
 				self.currentEntity = None
-				self.APP.set_context(None, None)
+				self.appx.set_context(None, None)
 				self.loadFileList(entities)
 		else:
 			self.fileList.clear()
@@ -279,7 +277,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			key = item.data(1,Qt.EditRole)
 
 			if not key:
-				self.APP.clear_context()
+				self.appx.clear_context()
 				self.fileList.clear()
 				return
 
@@ -289,8 +287,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 			# refetch the asset from db, since it may have changed since the asset toc list was loaded
 			ent_id = widget.listWidget.lazyAssModelHack[key]['id']
-			self.currentEntity = self.APP.find_one('Asset', id=ent_id)
-			self.APP.set_context(self.currentEntity, self.currentEntity['project'])
+			self.currentEntity = self.appx.find_one('Asset', id=ent_id)
+			self.appx.set_context(self.currentEntity, self.currentEntity['project'])
 			self.loadFileList([self.currentEntity])
 		else:
 			self.fileList.clear()
@@ -309,10 +307,10 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self._log.debug('_onFileListDoubleClick')
 		item = index.internalPointer()
 		data = item.sourceData()
-		self.APP.set_context(**data['context_data'])
+		self.appx.set_context(**data['context_data'])
 		filepath = data['code']
 
-		self.APP.execute_command('integrator_open_file')
+		self.appx.execute_command('integrator_open_file')
 		#self.fileList.reloadGridFromPage()
 		self._log.debug('_onFileListDoubleClick done')
 
@@ -367,13 +365,13 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.config_global.save_grids(qsettings)
 		self.sidebar.assetList.saveSettings(qsettings)
 		qsettings.setValue('mainWindow_toolBar_orientation', self._toolBar.orientation())
-		self.APP.saveSettings()
+		self.appx.saveSettings()
 
 	def restoreDefaults(self):
 		qsettings = QtCore.QSettings(*self._app_id_refactor)
 		qsettings.clear()
 		self._RESTORED_DEFAULTS = True
-		self.APP.gui.show_info('Restored defaults. Restart for changes to take effect')
+		self.appx.gui.show_info('Restored defaults. Restart for changes to take effect')
 
 
 	def __misc_gui(self): pass
@@ -389,7 +387,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			self.hide()
 			event.ignore()
 		else:
-			self.APP.shutdown()
+			self.appx.shutdown()
 			super(PublishedWindow, self).closeEvent(event)
 
 
@@ -471,12 +469,12 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 ##	import application
 ##	from qshot.core._qt import _show_splashscreen
 ##	_splashscreen = application._show_splashscreen()
-##	app = application.PublishApp()
-##	app.show()
+##	appi = application.PublishApp()
+##	appi.show()
 
 ##	window = app.window
 ##	window.sidebar.projectButton.setProject('elias')
-##	bar.assetList.load(self.APP.project.get('code'))
+##	bar.assetList.load(self.appx.project.get('code'))
 ##
 ##	if _splashscreen:
 ##		_splashscreen.hide()

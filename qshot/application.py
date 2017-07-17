@@ -21,11 +21,11 @@ class QshotApp(_qshot_core.Application):
 	    'use_view_under_mouse': False
 	}
 
-	def __init__(self, app=None, widget=None, projectname='', errorlogger='', **gui_args):
+	def __init__(self, appx=None, widget=None, projectname='', errorlogger='', **gui_args):
 		self.app_id = self.__id__
 		self.id = self.__id__
 		self.gui_args = gui_args
-		super(QshotApp, self).__init__(app, widget, projectname, errorlogger=errorlogger)
+		super(QshotApp, self).__init__(appx, widget, projectname, errorlogger=errorlogger)
 		#self.APPS = {'BatchGuiApp':[]}
 
 		# WingIDE helpers
@@ -126,7 +126,7 @@ class QshotApp(_qshot_core.Application):
 class Gui(_qshot_core.Gui):
 	#def __init__(self, *args, **kwargs):
 	#	super(Gui, self).__init__(*args, **kwargs)
-	#	isinstance(self.app, QshotApp)
+	#	isinstance(self.appx, QshotApp)
 
 	@property
 	def notes(self): # note branch
@@ -145,11 +145,11 @@ class Gui(_qshot_core.Gui):
 		entities = [{'id':x['id'],
 		             'code':x['code']} for x in entities]
 
-		app = scan_footage.BatchGuiApp(self.app, self.window, project,
+		appx = scan_footage.BatchGuiApp(self.appx, self.window, project,
 		                               what = operation,
 		                               shots = entities)
-		self.register_thing('BatchGuiApp', app)
-		app.show()
+		self.register_thing('BatchGuiApp', appx)
+		appx.show()
 
 	def scan_versions(self, args):
 		return self._show_shabang_kaboohm('export_versions_dialog', args)
@@ -169,8 +169,8 @@ class Gui(_qshot_core.Gui):
 		#self.APPS.setdefault(name, [])
 		# use weakref here?
 		# some kind of handling when closing?
-		self.register_thing('BatchGuiApp', app.window)
-		return app
+		self.register_thing('BatchGuiApp', appx.window)
+		return appx
 
 	def show_loader(self, parent, showSplashScreen=True, exec_=True):
 		if showSplashScreen:
@@ -180,7 +180,7 @@ class Gui(_qshot_core.Gui):
 			self.setBusyCursor(2000)
 
 		import qshot.apps.published.application as pub_app
-		self.pubAPP = pub_app.PublishApp(app=self.app,
+		self.pubAPP = pub_app.PublishApp(appx=self.appx,
 		                                 parent_widget=self.window)
 		self.pubAPP.show()
 
@@ -308,7 +308,7 @@ class Gui(_qshot_core.Gui):
 	# debug things
 	def _shell_globals(self, print_=False):
 		glob = super(Gui, self)._shell_globals(print_=False)
-		#glob['app']  = self.app
+		#glob['appx']  = self.appx
 		#glob['gui']  = self
 		glob['qs']   = self.window
 		glob['qshot']   = _qshot
@@ -322,7 +322,7 @@ class Gui(_qshot_core.Gui):
 		if print_:
 			print ("""Welcome to the Qshot Shell.
 A couple of globals - press the Refresh Globals button to update:
-app
+appx
 engine
 qs          qshot window
 qs          qshot package
@@ -345,7 +345,7 @@ viewManager() viewManager
 	def open_dir(self, entities):
 		#self.__log.debug(u"EntityPage.cmd_open_dir(paths='%s')" % paths)
 		page = self.window.page()
-		entity_type = self.app.get_entity_type(entities)
+		entity_type = self.appx.get_entity_type(entities)
 
 		if entity_type in ('Shot', 'Version','Cut'):
 			if entity_type == 'Shot' \
@@ -441,11 +441,11 @@ viewManager() viewManager
 QshotApp._gui_class = Gui
 
 class DataReader(QtCore.QObject):
-	def __init__(self, app):
-		self.app = app
-		isinstance(app, QshotApp)
-		self.engine = app.engine
-		self.api = app.api
+	def __init__(self, appx):
+		self.appOld = appx
+		isinstance(appx, QshotApp)
+		self.engine = appx.engine
+		self.api = appx.api
 
 
 	def load(self, entity_type, project, basicfilters, conditions,
@@ -576,14 +576,13 @@ class EntityWindow(QtGui.QMainWindow):
 		class App(QshotApp):
 			__id__ = ('qScripts','AssetWindow')
 			name = 'AssetWindow'
-		self.APP = App()
+		self.appx = qshot.core.connect_to_app2(self, App(), 'EntityWindow')
 
 		from qshot.gui.main_config import GuiConfig
-		self.config_global = GuiConfig(self, APP=self.APP)
+		self.config_global = GuiConfig(self, self.appx)
 		self.config_global.mainwindow_instance = self
 
-		self.page = pageClass(self,
-		                      MEGA = self.APP,
+		self.page = pageClass(self, self.appx,
 		                      project = {'code': 'hakkebakke', 'id':958,
 		                                 'config': {}, 'technique': 'Stop Motion'},
 		                      projectname = 'hakkebakke',
@@ -613,6 +612,7 @@ class EntityWindow(QtGui.QMainWindow):
 	def shot(cls):
 		import qshot.entities.shot.page.shot_page as page
 		cls.launch(page.Page)
+
 
 class FuckYourFace:
 	def set_task_value(self, link_type, link_id, step, **kwargs):

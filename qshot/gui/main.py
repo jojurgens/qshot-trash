@@ -31,6 +31,8 @@ if __name__=='__main__':
 	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
+	import qshot.core._qt as _qt
+	_qapp, _splashscreen = _qt._show_splashscreen()
 # ------------------------------------------------------------------------------
 
 import qshot
@@ -79,38 +81,6 @@ class QshotWindow(qtwindow.MainWindow):
 
 	bump_to_parent = QtCore.Signal(str, object)
 
-
-	def OLD_INIT(self,
-	             parent=None,
-	             APP = None,
-	             projectname = '',
-	             seqname = '',
-	             step = '',
-	             clear_settings = False,
-	             junior = False,
-	             **kwargs):
-
-		# BUILD GUI
-		self.build()
-		self.restoreWindowSettings()
-
-		# SET UP SIGNALS AND STUFF
-		self._setupSignals()
-		self._setup_page_signals()
-		#self._setup_database_error_callbacks()
-		self._setupHotkeys()
-
-		# select what to show initially
-		self.project = None
-		self.projectname = ''
-
-		self.setProject(setPage=False)
-		self.pageLoader._setInitialPage()
-
-		self.setWindowTitle(self._windowTitle)
-		self.setWindowIcon(qicons.film.clapper_red.QIcon)
-		SPLASHSCREEN.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
-
 	def __init__(self, parent=None, junior=False):
 		self._log.info('START')
 		self.DICT = self.__dict__
@@ -150,21 +120,21 @@ class QshotWindow(qtwindow.MainWindow):
 		self.popup = None
 
 
-	def bootstrap(self, app, clear_settings=False):# restart app refactor
-		#self._app_id_refactor = app.__id__ # damnit
+	def bootstrap(self, APPX, clear_settings=False):
+		#self._app_id_refactor = APPX.__id__ # damnit
 		import qshot.gui.main_config as main_config
-		self.config_global = main_config.GuiConfig(self, APP=app,
+		self.config_global = main_config.GuiConfig(self, APPX,
 		                                           clear_settings=clear_settings)
 
 		self.config_global.mainwindow_instance = self
 		self.config_global.junior = self._junior
 		del(self._junior)
 
-		self.app = self.APP = app
-		app.window = self
-		app.register_widget('PublishedWindow', self)
+		self.appx = APPX
+		APPX.window = self
+		APPX.register_widget('PublishedWindow', self)
 		import qshot.application
-		isinstance(self.app, qshot.application.QshotApp)
+		isinstance(self.appx, qshot.application.QshotApp)
 
 	def _build(self):
 		tm = time.time()
@@ -186,7 +156,18 @@ class QshotWindow(qtwindow.MainWindow):
 				return
 
 		# BUILD GUI
-		self._buildGui()
+		SPLASHSCREEN.showMessage('Building GUI', True)
+		self._log.debug('Execute ui file')
+
+		# execute the Qt Designer UI file
+		self.gui = header.Header(self, self.appx)
+		self.gui.signal_command.connect(self._command_delegator)
+
+		self.statusbar_contents = header.StatusBarContents(self, self.statusBar())
+
+		self.pages = qshot.gui.main_pages.PageManager(self.gui.centralwidget, self.appx)
+		self.gui.verticalLayout.addWidget(self.pages)
+		self.gui.restartWarningWidget.hide()
 
 		self.restoreWindowSettings()
 
@@ -209,23 +190,10 @@ class QshotWindow(qtwindow.MainWindow):
 		# Don't animate combo dropdown
 		QtGui.QApplication.setEffectEnabled(Qt.UI_AnimateCombo, True)
 
-	def _buildGui(self):
-		self._log.debug(str)
-		SPLASHSCREEN.showMessage('Building GUI', True)
-		self._log.debug('Execute ui file')
-
-		# execute the Qt Designer UI file
-		self.gui = header.Header(self, self.APP)
-		self.gui.signal_command.connect(self._command_delegator)
-
-		self.statusbar_contents = header.StatusBarContents(self, self.statusBar())
-
-		self.pages = qshot.gui.main_pages.PageManager(self.gui.centralwidget, self.APP)
-		self.gui.verticalLayout.addWidget(self.pages)
-		self.gui.restartWarningWidget.hide()
-
 		self.setWindowTitle(self._windowTitle)
 		self.setWindowIcon(qicons.film.clapper_red.QIcon)
+		SPLASHSCREEN.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
+
 
 	def _setup_page_signals(self):
 		self._log.debug('')
@@ -332,7 +300,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def restart(self):
 		self._log.debug('')
-		self.APP.restart(self)
+		self.appx.restart(self)
 
 	# ==========================================================================
 
@@ -488,8 +456,8 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('-','-','-'),
 
 
-		    ('Alt+C',         lambda: self.APP.copy_link(),   'Copy Link'),
-		    ('Alt+V',         lambda: self.APP.paste_link(),  'Paste Link'),
+		    ('Alt+C',         lambda: self.appx.copy_link(),   'Copy Link'),
+		    ('Alt+V',         lambda: self.appx.paste_link(),  'Paste Link'),
 		    ('Control+Alt+A', lambda: self.setPage('Asset'    , self.project), 'Go to Asset page'),
 		    ('Control+Alt+Q', lambda: self.setPage('Sequence' , self.project), 'Go to Sequence page'),
 		    ('Control+Alt+S', lambda: self.setPage('Shot'     , self.project), 'Go to Shot page'),
@@ -525,8 +493,8 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Ctrl++',     lambda: self.setFontSize('+'), 'Increase Font Size'),
 		    ('Ctrl+-',     lambda: self.setFontSize('-'), 'Decrease Font Size'),
 
-##		    ('Ctrl+C', lambda: self.APP.execute_command('copy_link'), 'Copy Link'),
-##		    ('Ctrl+V', lambda: self.APP.execute_command('paste_link'), 'Paste Link')
+##		    ('Ctrl+C', lambda: self.appx.execute_command('copy_link'), 'Copy Link'),
+##		    ('Ctrl+V', lambda: self.appx.execute_command('paste_link'), 'Paste Link')
 		]
 		if qshot.BETA_26['copy_paste']:
 			self._hotkeyActions.extend([
@@ -625,11 +593,11 @@ class QshotWindow(qtwindow.MainWindow):
 			event.ignore()
 			self.hide()
 		else:
-			self.APP.shutdown()
+			self.appx.shutdown()
 			event.accept()
 			qshot.startup._update_session_info('result', 'closed')
 			# SYS_EXIT 3.0
-			if not self.APP\
+			if not self.appx\
 			   and 'profile' not in sys.argv \
 			   and 'coverage' not in sys.argv\
 			   and 'python' in qshot.EXECUTABLE:
@@ -739,7 +707,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.statusbar_contents.set_info('', page,
 		                    selectedRows=[x['sourcedata'] for x in selectedRows])
 
-##		url = self.APP.copy_link(setClipboard=False)
+##		url = self.appx.copy_link(setClipboard=False)
 ##		if len(url)>160:
 ##			self.gui.url.setText(url[:150]+'...')
 ##		else:
@@ -865,7 +833,7 @@ class QshotWindow(qtwindow.MainWindow):
 			qshot.commands.export_excel(what, headers, data, callback)
 
 		else:
-			self.APP.execute_command(what, args)
+			self.appx.execute_command(what, args)
 
 	def _debug_info(self):
 		return self.page()._debug_info()
@@ -1010,26 +978,25 @@ class PageLoader(object):
 			page.reloadGridFromPage('setDirtyPage', busyCursor=False)
 
 	def _setInitialPage(self):
-		# add the initial page
-		initial_page = self.w.config_global.get('initial_page')
-		self._log.debug(initial_page)
+		page = self.w.config_global.get('page')
+		self._log.debug(page)
 ##		if w.gui._note_count[1]:
-##			if initial_page!='Help':
-##				initial_page = 'Note'
+##			if page!='Help':
+##				page = 'Note'
 ##			#self.w.show_infXXo_popup('You have %i unread notes'%w.gui._note_count[1], 10)
 		if 'rv' in sys.executable:
-			initial_page = 'Shot'
+			page = 'Shot'
 		else:# or  # default initial page> move
-			if 'maya' in sys.executable and not initial_page:
+			if 'maya' in sys.executable and not page:
 				# maya silliness: default value isnt used
-				initial_page = 'Project'
-			if initial_page=='Task':
-				initial_page = 'MyTasks' # hahaha
+				page = 'Project'
+			if page=='Task':
+				page = 'MyTasks' # hahaha
 
-		if initial_page=='emptyWidget':
-			initial_page = 'Help'
-		self._log.debug('set initial page: %s' % initial_page)
-		self.x_setPage(initial_page)
+		if page in ('emptyWidget', None, ''):
+			page = 'Help'
+		self._log.debug('set initial page: %s' % page)
+		self.x_setPage(page)
 
 	def pasteLink(self, url=''):
 		url, valid = QtGui.QInputDialog.getText(self.w, 'Paste Url', 'Paste Url:',
@@ -1068,31 +1035,6 @@ class PageLoader(object):
 
 		self.exec_(QtGui.QCursor.pos())
 
-
-#class QshotGuiApp(qshot.application.QshotApp):
-#	def build_gui(self):
-#		if 'maya' in sys.executable:
-#			from qshot.qt import mayaWindow
-#			parent = mayaWindow()
-#		else:
-#			parent = None
-#		self.window = QshotWindow(parent, self, **self.gui_args)
-
-
-def launch(show_splashscreen=True,
-           exit_on_close=True,
-           errorlogger='',
-           splashscreen=None):
-	import qshot.core._qt as _qt
-	qapp = _qt._init_qt()
-	if splashscreen is None and show_splashscreen:
-		splashscreen = _qt.show_splashscreen('qshot_3.0.jpg')
-
-	app = qshot.application.QshotApp()
-	app.gui._GUI_build(QshotWindow)
-	app.gui._GUI_exec_(splashscreen=splashscreen)
-
-
 ROLLBAR = False
 if __name__=='__main__':
 	if len(sys.argv) > 1:
@@ -1109,7 +1051,9 @@ if __name__=='__main__':
 			cov = coverage.coverage()
 			cov.start()
 
-	launch()
+	import manage
+	app, gui = manage.launch(None, _splashscreen)
+	_qapp.exec_()
 
 	if 'coverage' in sys.argv:
 		print 'Writing coverage report'

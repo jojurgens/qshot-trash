@@ -1,6 +1,7 @@
-__all__ = ('QT_VERSION','MAYA','SCHEME','AppRegistry','Application','restart_app',
-           'connect_to_app','Gui','ApiConnector','Commands','context_from_path',
-           'entity_from_path','Cache','ErrorLogger')
+__all__ = ('QT_VERSION','MAYA','SCHEME','AppRegistry','Application',
+           'Gui','ApiConnector','Commands','context_from_path',
+           'entity_from_path','Cache','ErrorLogger',
+           'connect_to_app', 'connect_to_app2', 'connect_to_app2', 'get_app_from_parent', 'restart_app')
 
 
 import os, sys, time
@@ -142,7 +143,6 @@ class AppRegistry(object):
 		##self.APP_WIDGETS = {}
 		##self.project = None
 		self.styled_widgets = {}
-		self._connected_widgets = []
 
 
 		# Stupid thing that Qshot gui needs. Don't remember what it's for
@@ -156,7 +156,8 @@ class Application(object):
 	#_log = loggers.register_logger(_LOGNAME+'.Application')
 
 
-	def __init__(self, app=None,
+	def __init__(self,
+	             parent_app=None,
 	             parent_widget=None,
 	             projectname='',
 				 engine=None, errorlogger='',
@@ -172,14 +173,16 @@ class Application(object):
 		##                        '_connected_widgets']
 		### /notebranch
 
-		if app:
-			self._parent_app = app
-			self.engine = engine or app.engine
+		if parent_app:
+			self._parent_app = parent_app
+			self.engine = engine or parent_app.engine
 		else:
 			self._parent_app = None
 			self.engine = Engine(errorlogger=errorlogger)
+
 		self.engine._applications.append(self)
 		self.registry = AppRegistry(self)
+		self.WIDGETS = self.registry.connected_widgets
 
 		self._default_project = projectname
 
@@ -219,9 +222,12 @@ class Application(object):
 		else:
 			raise KeyError(k)
 
-	def register_widget(self, name, child):
+	def register_widget(self, name, widget, persistent=True):
+		if not persistent:
+			self # not implemented
 		self.registry.connected_widgets.setdefault(name, [])
-		self.registry.connected_widgets[name].append(child)
+		self.registry.connected_widgets[name].append(widget)
+		widget._app_registered = True
 
 	def connect_signal(self, signal, slot=None):
 		self.registry.connected_signals.append(signal)
@@ -411,7 +417,7 @@ class Application(object):
 
 			def _setup_database_error_callbacks(window):
 				def exception_callback_hack(what, err):
-					misc.show_database_error(window, self.APP, what, err)
+					misc.show_database_error(window, self.appx, what, err)
 				import qshot.sql.base as b
 				b.EXCEPTION_CALLBACK = exception_callback_hack
 			_setup_database_error_callbacks(self.window)
@@ -584,8 +590,8 @@ class Application(object):
 		# in order to avoid crashes when Python exits.
 		# Todo? Close threads?
 		self.gui.__dict__ = {}
-		self.__dict__  = {}
 		self.registry.__dict__ = {}
+		self.__dict__  = {}
 
 		#from qshot.qt import QtGui, QtCore
 ##		def remove_qt_refs(data):
@@ -617,13 +623,13 @@ class Gui(object):
 			from qshot.qt import mayaWindow
 			parent = mayaWindow()
 
-		self.app.window = class_(parent, APP=self.app, **kwargs)
+		self.app.window = class_(parent, **kwargs)
 		if dark_scheme:
 			self.app.apply_dark_scheme()
 
 		def _setup_database_error_callbacks(window):
 			def exception_callback_hack(what, err):
-				misc.show_database_error(window, self.APP, what, err)
+				misc.show_database_error(window, self.appx, what, err)
 			import qshot.sql.base as b
 			b.EXCEPTION_CALLBACK = exception_callback_hack
 		_setup_database_error_callbacks(self.window)
@@ -1282,7 +1288,7 @@ def entity_from_path(path, errors='strict', caller=''):
 
 class Cache(object):
 	def __init__(self, app):
-		self.APP = app
+		self.app = app
 		isinstance(app, Application)
 		self.registry = app.registry
 
@@ -1417,60 +1423,66 @@ class ErrorLogger(object):
 
 def __helpers(): pass
 
-def _get_app_from_parent(parent):
-	upstairs = parent
+def get_app_from_parent(widget):
 	i = 0
 	while 1:
-		if hasattr(upstairs, 'app'):
-			APP = upstairs.app
+		if hasattr(widget, 'appx'):
+			APP = widget.appx
 			if not APP:
 				raise RuntimeError('APP')
 			return APP
 
-		if hasattr(upstairs, 'APP'):
-			APP = upstairs.APP
-			if not APP:
-				raise RuntimeError('APP')
-			return APP
-
-		if upstairs is None:
+		widget = widget.parent()
+		if widget is None:
 			return None
-
-		upstairs = upstairs.parent()
 		i += 1
 		if i==100:
 			raise RuntimeError('APP')
 
 
+
 def connect_to_app(name, widget, app, mega=None):
 	if not app:
 		import qshot
-		qshot._get_app_from_parent(widget)
+		_get_app_from_parent(widget)
 	app.register_widget(name, widget)
 	if mega:
 		assert app is mega
 	return app
 
 
+def connect_to_app2(widget, app=None, name='', persistent=True):
+	#if not app:
+	#	app = get_app_from_parent(widget)
+	if not app:
+		raise TypeError('app is None')
+	if not isinstance(app, Application):
+		raise TypeError('app')
+	if not name:
+		name = str(widget).split(' ')[0]
+	app.register_widget(name, widget, persistent)
+	return app
+
+
 def restart_app(current):
 	import qshot.entities.note.note_application as note_application
 	reload(note_application)
-	app = note_application.NoteGuiApp()
-	for k in app.registry.preserve_attributes:
-		setattr(app, k, getattr(current, k))
-	current.window.NoteApp = app
-	current.form.NoteApp = app
+	appi = note_application.NoteGuiApp()
+	for k in appi.registry.preserve_attributes:
+		setattr(appi, k, getattr(current, k))
+	current.window.NoteApp = appi
+	current.form.NoteApp = appi
 
-	if app._parent_widget:
-		app._parent_widget.APP = app
+	if appi._parent_widget:
+		appi._parent_widget.appi = appi
 
-	for widget in app._connected_widgets:
+	for widget in appi._connected_widgets:
 		if hasattr(widget, 'note_signal'):
 			widget.note_signal.disconnect()
-			widget.note_signal.connect(lambda x: app.execute_command(x))
+			widget.note_signal.connect(lambda x: appi.execute_command(x))
 	current.__dict__ = {}
 
-	return app
+	return appi
 
 
 ##if __name__=='__main__':

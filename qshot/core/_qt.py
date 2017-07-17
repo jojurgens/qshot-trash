@@ -202,7 +202,7 @@ def show_splashscreen(filename='qshot_3.0.jpg'):
 	SPLASHSCREEN = SPLASH
 	return SPLASH
 
-def _show_splashscreen(filename):
+def _show_splashscreen(filename='qshot3.0.jpg'):
 	QtCore, QtGui, Qt, qapp = _init_qt(True)
 	SPLASH = None
 	if '\\' in filename	or '/' in filename:
@@ -272,11 +272,11 @@ def background_import():
 
 if __name__=='__main__':
 	from qshot.qt import QtGui,Qt,QtCore
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	#widget = QtGui.QWidget()
 	#widget.show()
 	print 123
 	thread = background_import()
 	thread2 = background_import()
 	print 234
-	app.exec_()
+	qapp.exec_()
