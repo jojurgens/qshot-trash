@@ -133,6 +133,7 @@ import sys
 import gc
 import logging
 import compiler
+import fnmatch
 from types import UnboundMethodType, FunctionType, ClassType
 import linecache
 
@@ -173,6 +174,7 @@ def refresh(logger=None):
     """
     refresher = Refresher(logger)
     refresher.refresh()
+    print 'Done'
 
 #############################################################################
 # Public classes
@@ -190,6 +192,9 @@ class Refresher(object):
             self.logger = logging.root
         else:
             self.logger = logger
+##        self.whitelist = whitelist or []
+##        self.blacklist = blacklist or []
+
 ##        # no logging
 ##        class NoLog(object):
 ##            def debug(*x): pass
@@ -594,7 +599,8 @@ def filter_classes(items):
 # Functions for searching for modules that have been updated on disk.
 #############################################################################
 
-def out_of_date_modules():
+##def out_of_date_modules(whitelist=None, blacklist=None):
+def out_of_date_modules(whitelist=None, blacklist=None):
     """ Find loaded modules that have been modified since they were loaded.
 
         Searches the modules in sys.modules looks for py files that have
@@ -602,34 +608,65 @@ def out_of_date_modules():
         are ignored.
     """
     out_of_date = []
+##    out_of_date_dict = {}
+##    if whitelist:
+##        whitelist_wc = [x for x in whitelist if '*' in x]
+##        whitelist = [x for x in whitelist if '*' not in x]
+##    else:
+##        whitelist_wc, whitelist = [], []
 
+##    for mod_name in sorted(sys.modules):
+##        if  mod_name.startswith('qshot') and hasattr(mod,'__file__'):
+##            try:
+##                print mod_name.ljust(30),  sys.modules[mod_name].__file__ 
+##            except:
+##               pass 
+    
     for mod_name, mod in sys.modules.items():
         if mod_name == "__main__":
             continue
-
+##        if whitelist or whitelist_wc:
+##            if mod_name not in whitelist \
+##               and not any([fnmatch.fnmatch(mod_name, pat) for pat in whitelist_wc]):
+##               # print 'not whitelisted:',mod_name
+##                continue
+        
         if hasattr(mod,'__file__'):
             base,ext = os.path.splitext(mod.__file__)
         else:
             # fixme: why would this happen...
-            ext = None
-
+            ext = None 
         # pyd, dll, and so files are all ignored
         if ext in ['.pyc','.py']:
             py_time = _timestamp(base+'.py')
-            pyc_time = _timestamp(base+'.pyc')
+            if os.path.exists(base+'.pyc'):
+                pyc_time = _timestamp(base+'.pyc')
+            #elif 'maya' not in sys.executable.lower() and os.path.exists(base+'.pyo'):
+            #    pyc_time = _timestamp(base+'.pyo')
+            else:
+                pyc_time = None
 
             if py_time is None:
                 # strange case where someone has deleted the py file.
                 pass
             else:
                 if pyc_time is None:
-                    # case where pyc file has been deleted.
-                    out_of_date.append(mod)
+                    if 'autodesk' in base.lower() or 'wingdbstub' in base:
+                        # joju: Original version would add all modules for which no 
+                        # pyc file exists to list of moduoles to refresh. But that 
+                        # won't work inside Maya
+                        pass
+                    else:
+                        out_of_date.append(mod)
+##                        out_of_date_dict[mod_name] = mod
                 elif pyc_time <= py_time:
                     # module out of date
                     out_of_date.append(mod)
+##                    out_of_date_dict[mod_name] = mod
 
-    return out_of_date
+##    for mod_name in sorted(out_of_date_dict):
+##        print 'reload', mod_name        
+    return out_of_date  
 
 def _timestamp(pathname):
     """Return the file modification time as a Long.
@@ -640,3 +677,6 @@ def _timestamp(pathname):
         return None
     return long(s.st_mtime)
 
+
+if __name__=='__main__':
+    refresh()
