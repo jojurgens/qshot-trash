@@ -181,6 +181,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		# set toolbar orientation to saved or default (on the left, icons only)
 		orientation = QtCore.QSettings(*self._app_id_refactor)\
 		    .value('mainWindow_toolBar_orientation')
+		orientation = 1
 		if not orientation:
 			orientation = 2 # default vertical
 		if orientation==2:
