@@ -16,8 +16,8 @@ qshot.QGRID_ENTITY = False
 
 if __name__=='__main__':
 	# Show the splashscreen as early as possible, before importing all of Qshot
-	import qshot.core._qt as _qt
-	qapp, _splashscreen = _qt._show_splashscreen('qshot_loader.jpg')
+	from _qshot_bootstrap import _show_splashscreen
+	qapp, _splashscreen = _show_splashscreen('qshot_loader.jpg')
 else:
 	_splashscreen = None
 
@@ -26,19 +26,11 @@ from qshot.apps.published import __version__
 import actions
 import publish_scratch
 import qshot.loggers as loggers
-
-def refresh():
-	reload(qshot.core.application)
-	reload(actions)
-	reload(publish_scratch)
-	actions.refresh()
-	publish_scratch.refresh()
-
-
-# ------------------------------------------------------------------------------
+import qshot.lib.helpers as h
 
 _LOGNAME = loggers.get_logname(__file__)
 MAYA = 'maya' in sys.executable
+
 
 class PublishApp(qshot.core.application.Application):
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-QLoad_beta32'
@@ -57,14 +49,14 @@ class PublishApp(qshot.core.application.Application):
 		if not self.project:
 			self.set_project()
 		isinstance(self.gui, qshot.core.application.Gui)
-		#self._install_commands()
 
-	def _install_commands(self):
+	def _install_commands(self, command_manager=None):
 		self._log.debug('')
 		# Delay adding commands until we have the gui, since CommandManager is a
 		# QObjet instance.This needs to be fixed so that it works when running without gui as well
 		if not self.window:
 			return#raise RuntimeError('no window')
+
 		self._commands = actions.CommandManager(self.window, self)
 		self._commands.something_happened.connect(
 		    lambda *x: self._something_happened(*x))
@@ -137,14 +129,11 @@ class PublishApp(qshot.core.application.Application):
 			##QtGui.QApplication.processEvents()
 			window.SAVING_SNAPSHOT_DONT_ENABLE_BUTTON = True
 
-
-
 		if operation=='integrator_save_snapshot':
 			window._toolBar._busySpinnner.hide()
 			window._toolBar._busySpinnner.setVisible(False)
 			window._toolBar._actions['integrator_save_snapshot'].setDisabled(False)
 			del(window.SAVING_SNAPSHOT_DONT_ENABLE_BUTTON)
-
 
 		# hackbang because of silly scratch module
 		if operation == 'log':
@@ -211,17 +200,18 @@ class PublishApp(qshot.core.application.Application):
 			self.window.fileList.reloadGrid(highlight=1000)
 
 	def restart(self, pyw='qshot-dev' not in __file__, **swallow):
-		self._log.debug('')
-		self.setBusyCursor()
-		#QtCore.QTimer.singleShot(1000, lambda: window.setCursor(Qt.ArrowCursor))
-		#QtGui.QApplication.processEvents() # ok
-		self.window.settingsWrite()
-		if pyw:
-			pyfile = qshot.ROOT_PACKAGE + "/qshot_loader.pyw"
-		else:
-			pyfile = __file__.replace('.pyc','.py')
-		os.startfile(pyfile)
-		sys.exit(0)
+		raise NotImplemented('restart')
+##		self._log.debug('')
+##		self.setBusyCursor()
+##		#QtCore.QTimer.singleShot(1000, lambda: window.setCursor(Qt.ArrowCursor))
+##		#QtGui.QApplication.processEvents() # ok
+##		self.window.settingsWrite()
+##		if pyw:
+##			pyfile = qshot.ROOT_PACKAGE + "/qshot_loader.pyw"
+##		else:
+##			pyfile = __file__.replace('.pyc','.py')
+##		os.startfile(pyfile)
+##		sys.exit(0)
 
 	def reload_app(self):
 		import manage
@@ -247,8 +237,8 @@ def _launch_parented_single_instance(parent):
 			sys.path.append(r'C:\qvisten_pipeline\python\py27-x64')
 			sys.path.append(r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2016')
 
-		import qshot.core._qt
-		splashscreen  = qshot.core._qt._show_splashscreen('qshot_loader.jpg')
+		from _qshot_bootstrap import _show_splashscreen
+		splashscreen = _show_splashscreen('qshot_loader.jpg')
 
 		import qshot.apps.published.application as pub_app
 		print 'QLOAD imports',round(time.time()-tm, 3)

@@ -799,9 +799,6 @@ def tagFiltersHack(self, api_cache, project_id):
 	#self.TAGS_2016.label.setFixedSize(50,15)
 
 	appi = qshot._get_app_from_parent(self.parent())
-	if appi:
-		appi.gui.register_widget('Shot', project_id,
-		                        'tagCombo', self.TAGS_2016)
 
 	if self.config_page.projectname=='solan3': # dbconfig
 		tagstrings = [{'code': t, 'id': t}
@@ -828,9 +825,6 @@ def tagFiltersHack(self, api_cache, project_id):
 		#self.TAGS_2016_vfx.label.setText('Vfx ')
 
 		appi = qshot._get_app_from_parent(self.parent())
-		if appi:
-			appi.gui.register_widget('Shot', project_id,
-			                        'tagCombo_vfx', self.TAGS_2016_vfx)
 
 
 if __name__ == '__main__':

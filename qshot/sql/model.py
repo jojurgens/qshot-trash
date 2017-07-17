@@ -592,7 +592,8 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Shot')
 	_force_project = True
 	
-	id = sq.Column(sq.Integer, primary_key=True, doc="Primary key", info={'no_events': True})
+	id = sq.Column(sq.Integer, primary_key=True, doc="Primary key", 
+	               info={'no_events': True})
 
 	#projectname = sq.Column(sq.String(64))
 	seqname     = sq.Column(sq.String(64))
@@ -1145,7 +1146,7 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 class Recipient(DeclarativeBase):
 	__tablename__ =  cap('Recipient')
 
-	id = sq.Column(sq.Integer, primary_key=True)
+	id = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
 	user_name      = sq.Column(sq.String(256))
 	user_shortname = sq.Column(sq.String(256))
 	read           = sq.Column(sq.Boolean)
@@ -1568,7 +1569,7 @@ class ProjectFile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		super(ProjectFile, self).__init__(*args, **kwargs)
 
 
-	id = sq.Column(sq.Integer, primary_key=True)
+	id = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
 	name           = sq.Column(sq.Unicode(256),
                                doc = ('Friendly representation of the file path. '
                                       'Usually just the file name, '

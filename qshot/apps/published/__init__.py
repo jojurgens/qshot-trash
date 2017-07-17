@@ -1,4 +1,7 @@
-__version__ = 'beta 4b'
+__version__ = 'beta 5'
+def launch():
+	from manage import launch
+	return launch()
 
 # to run in Maya:
 '''

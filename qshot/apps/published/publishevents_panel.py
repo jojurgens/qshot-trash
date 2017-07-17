@@ -121,8 +121,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        }
 	    }
 	}
-	def __init__(self, parent, **kwargs):
-		super(Page, self).__init__(parent, **kwargs)
+	def __init__(self, *args, **kwargs):
+		super(Page, self).__init__(*args, **kwargs)
 
 	def load(self, projectfile):
 		raise Exception('sljksdksldlskldksldlk')

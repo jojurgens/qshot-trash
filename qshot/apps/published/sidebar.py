@@ -30,8 +30,8 @@ class SideBar(QtGui.QWidget):
 
 	def build(self):
 		project = self.appx.project
-		if not project:
-			project = self.appx.default_project
+		#if not project:
+		#	project = self.appx.default_project
 		self.projectButton = projectmenu.ProjectMenuButton(self)
 		if project:
 			self.projectButton.setProject(project['code'])

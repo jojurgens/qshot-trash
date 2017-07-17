@@ -28,8 +28,6 @@ def launch(parent=None):
 	appi = application.PublishApp()
 	application.PublishApp.reload_app = reload_app
 
-	#appi.set_project()
-
 	# Initialize the gui
 	gui = published_window.PublishedWindow(parent)
 
@@ -52,28 +50,23 @@ def launch(parent=None):
 
 def reload_app(current):
 	qshot.lib.refresh.refresh()
-	##qshot.lib.refresh.refresh(['qshot.api*',
-	##                           'qshot.core*',
-	##                           'qshot.apps.published.actions',
-	##                           'qshot.apps.published.integrator',
-	##                           'qshot.apps.published.lib',
-	##                           'qshot.apps.published.publish_scratch',])
-    ##
-	import application
-
 	restarts = application.PublishApp.__restarts__
 
 	appi = application.PublishApp(parent_app = current._parent_app,
-	                       parent_widget = current._parent_widget,
-	                       projectname = current._default_project,
-	                       registry=current.registry)
+		                          parent_widget = current._parent_widget,
+		                          projectname = current._default_project,
+		                          registry=current.registry)
 	application.PublishApp.__restarts__ = restarts + 1
 
-	for k in ('registry', 'window', 'project', 'context'):
+	for k in ('registry', 'window', 'project', 'context', 'config_global'):
 		setattr(appi, k, getattr(current, k))
 
 	application
 	appi._install_commands()
+
+	#import qshot.gui.main_config as cnf
+	#cnf.__shared_state = {}
+	#appi.config_global = cnf.GuiConfig(appi.window, appi) # bootstrap
 
 	for name, things in appi.registry.connected_widgets.items():
 		#print 'REPLACE APP: ',name
@@ -87,12 +80,12 @@ def reload_app(current):
 				print('Widget %s has no appx attribute' % thing)
 
 	for  k in ['engine',
-	           '_commands',
-	           '_dbconfig',
-	           'cache',
-	           '_default_project',
-	           'api',
-	           'gui']: # clearing global_config fails
+		       '_commands',
+		       '_dbconfig',
+		       'cache',
+		       '_default_project',
+		       'api',
+		       'gui']: # clearing global_config fails
 		thing = getattr(current, k, None)
 		if thing is not None and hasattr(thing, '__dict__'):
 			thing.__dict__ = {}

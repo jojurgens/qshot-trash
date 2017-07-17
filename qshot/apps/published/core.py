@@ -14,7 +14,7 @@
 ##def gui(parent=None, appx=None):
 ##	import sys, warnings
 ##	import qshot.core
-##	import qshot.core._qt as _qt
+##	import _qshot_bootstrap as _qt
 ##	import qshot
 ##
 ##	if parent or qshot.core.MAYA:

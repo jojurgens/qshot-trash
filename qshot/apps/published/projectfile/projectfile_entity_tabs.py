@@ -75,9 +75,9 @@ class ChildFilesTab(EntityTab):
 class PublishEventTab(EntityTab):
 	_widget_namex = 'PublishEvent'
 
-	def __init__(self, parent, config_page):
+	def __init__(self, parent, APPX, config_page):
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/PublishEvent'
-		super(PublishEventTab, self).__init__(parent, 'PublishEvent', config_page)
+		super(PublishEventTab, self).__init__(parent, APPX, 'PublishEvent', config_page)
 
 
 class LogTab(EntityTab):

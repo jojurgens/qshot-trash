@@ -41,6 +41,7 @@ def _get_references(to_dict=False):
 
 
 def is_referenced_in_hostapp(projectfile):
+	print 'PISS','is_referenced_in_hostapp'
 	#import __main__
 	filepath_dev = Path(projectfile['dev_path'])
 	filepath_pub = Path(projectfile['pub_path'])

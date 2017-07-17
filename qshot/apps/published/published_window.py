@@ -53,7 +53,6 @@ import qshot.core
 from qshot.qt import QtGui, QtCore, QtWebKit, Qt, set_windows_app_id
 
 import qshot.icons2 as qicons
-from qshot.config import default_projects
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.stateful as stateful
 import qshot.qt.window
@@ -471,7 +470,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 ##if __name__=='__main__':
 ##	tm = time.time()
 ##	import application
-##	from qshot.core._qt import _show_splashscreen
+##	from _qshot_bootstrap import _show_splashscreen
 ##	_splashscreen = application._show_splashscreen()
 ##	appi = application.PublishApp()
 ##	appi.show()

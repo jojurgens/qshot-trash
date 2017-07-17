@@ -33,13 +33,15 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 		#self._commands._execute_command(operation, self.context.filepath, self.context)
 
 	if operation in ('integrator_launch_file',):
+
 		# Show the busyCursor briefly, to indicate to the user that stuff is happening
 		self.window.setCursor(Qt.BusyCursor)
 		QtGui.QApplication.processEvents()
 		QtCore.QTimer.singleShot(2000, lambda: self.window.setCursor(Qt.ArrowCursor))
 
 	if args.get('entities'):
-		assert args['entities'][0]['full_path'] == self.context.filepath
+		if args['entities'][0]['full_path'] != self.context.filepath:
+			print 'WRONG PATH OR EMPTY CONTEXT'
 
 	if operation=='integrator_create_thumbnail':
 		screenGrab(self, args['entities'])
@@ -168,13 +170,13 @@ def register_new_workfile(filepath, context, operation, message='', thumbnail_pa
 	                                          step = context.step,
 	                                          workfile = filepath)
 
-	pub_record = api_publish.register_api_publish(workfile = wf_record,
-	                                              release_files = None,
-	                                              public_files = None,
-	                                              #name = '{step}-{i:>03d}'.format(code=code, step=step,i=i+1),
-	                                              message = message)
+	pub_record = api_publish.register_publish(workfile = wf_record,
+		                                      release_files = None,
+		                                      public_files = None,
+		                                      #name = '{step}-{i:>03d}'.format(code=code, step=step,i=i+1),
+		                                      message = message)
 
-	LOG.debug("register_new_workfile done: workfile: %s, api_publish=%s" % (wf_record, pub_record))
+	LOG.debug("register_new_workfile done: workfile: %s, publish=%s" % (wf_record, pub_record))
 	#self.loadFileList([self.currentEntity]) # reload
 	if thumbnail_path:
 		# thumbnail will be done in QThread eventually
@@ -188,7 +190,6 @@ def register_new_workfile(filepath, context, operation, message='', thumbnail_pa
 
 def register_snapshot(filepath, snapshot_file, context, message='', thumbnail=None):
 	LOG.debug("register_new_workfile: '%s' '%s'" % (filepath, context))
-	print 'tiss'
 
 	workfile = api_base.resolve_one('ProjectFile', filepath,
 	                                project=context.project)
@@ -199,7 +200,7 @@ def register_snapshot(filepath, snapshot_file, context, message='', thumbnail=No
 	                                          public_files = None,
 	                                          #name = '{step}-{i:>03d}'.format(code=code, step=step,i=i+1),
 	                                          message = message)
-	LOG.debug("register_snapshot done: workfile: %s, %s, api_publish=%s" \
+	LOG.debug("register_snapshot done: workfile: %s, %s, publish=%s" \
 	          % (filepath, snapshot_file, pub_record))
 	#self.loadFileList([self.currentEntity]) # reload
 
@@ -212,17 +213,17 @@ def register_snapshot(filepath, snapshot_file, context, message='', thumbnail=No
 
 
 
-def create_thumbnail(api_publish_record, workfile, context, thumbnail):
-	thumbnail = thumb.create_workfile_thumbnail(entity = api_publish_record,
+def create_thumbnail(publish_record, workfile, context, thumbnail):
+	thumbnail = thumb.create_workfile_thumbnail(entity = publish_record,
 	                                            projectname = context.project.code,
-	                                            entity_type = 'api_publishEvent',
+	                                            entity_type = 'PublishEvent',
 	                                            source = thumbnail,
 	                                            save_to_database = True)
 
 	# the thumbnail is created for the api_publishEvent recod. In order to always
 	# show the latest thumbnail on the WorkFile, just copy the data from
 	# api_publish to WorkFile
-	workfile._thumbnail = api_publish_record._thumbnail
+	workfile._thumbnail = publish_record._thumbnail
 	workfile.commit()
 	return thumbnail
 

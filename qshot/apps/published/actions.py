@@ -270,7 +270,6 @@ class CommandManager(QtCore.QObject):
 		return command.execute(filepath, context, operation)
 
 
-
 class Command(QtCore.QObject):
 	"""Not actually an action, but uses Qt signals, so it has to be a
 	QObject instance. This gonna be refactored"""
@@ -441,7 +440,7 @@ class _SnapShot_Register_base(Command):
 				dlg.ok.connect(lambda *x: self._do_it(*x))
 				self.appx.registry.things['screenGrabDialog'].append(weakref.proxy(dlg))
 			else:
-				dlg = self.registry.things['screenGrabDialog'][-1]
+				dlg = self.appx.registry.things['screenGrabDialog'][-1]
 
 			if MAYA:
 				# We need a little bit of time to hide the main gui, so run the remaining
@@ -529,7 +528,7 @@ class RegisterCommand(_SnapShot_Register_base):
 		# todo: Make snapshot of initial register?
 
 		self.__log.debug('accept SaveSnapShotDialog')
-		self.appx.setBusyCursor()
+		self.appx.gui.setBusyCursor()
 
 		qshot.crashprint('qload_thumbnail', 'reload %s'%publish_scratch)
 ##		reload(publish_scratch)
@@ -542,7 +541,7 @@ class RegisterCommand(_SnapShot_Register_base):
 			'workfile_record': wf_record,
 			'publish_record': pub_record}
 
-		self.appx.setArrowCursor()
+		self.appx.gui.setArrowCursor()
 		self._manager.something_happened.emit(self.operation,
 		                                      {'context': self.context,
 		                                       'filepath': self.filepath})
@@ -714,7 +713,6 @@ class ImportCommand(Command):
 ##		                                       filepath, context, self._options)
 ##		return self.result
 
-
 class ReferenceCommand(Command):
 	__log = _loggers.register_logger(_LOGNAME+'.ReferenceCommand')
 
@@ -748,17 +746,6 @@ class LaunchFile(Command):
 		return publish_scratch.launch_maya(filepath, context)
 
 
-
-def _set_actions_enable(self, sourceData):
-	enable = enabled_actions(sourceData, self.context)
-	for k,v in self._toolBar._actions.items():
-		if k=='integrator_save_snapshot'\
-		   and hasattr(self, 'SAVING_SNAPSHOT_DONT_ENABLE_BUTTON'):
-			v.setEnabled(False)
-		else:
-			v.setEnabled(k in enable)
-
-
 def enabled_actions(entity, context):
 	enabled = ['open_parent']
 	current_selected = lib.is_loaded_in_hostapp(entity)
@@ -773,31 +760,41 @@ def enabled_actions(entity, context):
 	if entity['dev']['exists']:
 		if current_selected:
 			enabled.extend(['integrator_launch_file',
-			                'integrator_publish',
-			                'integrator_save_snapshot',])
+		                    'integrator_publish',
+		                    'integrator_save_snapshot',])
 		elif current_referenced:
 			enabled.extend(['integrator_launch_file',
-			                'integrator_unreference_file',])
+		                    'integrator_unreference_file',])
 		else:
 			if MAYA:
 				enabled.extend(['integrator_import_file',
-				                'integrator_reference_file',
-				                'integrator_reference_default',
-				                'integrator_reference_workfile',
-				                'integrator_reference_pubfile',
-				                'integrator_open_file',
-				                'integrator_save_as'])
+			                    'integrator_reference_file',
+			                    'integrator_reference_default',
+			                    'integrator_reference_workfile',
+			                    'integrator_reference_pubfile',
+			                    'integrator_open_file',
+			                    'integrator_save_as'])
 			enabled.append('integrator_launch_file')
 	elif entity['pub']['exists']:
 		if MAYA:
 			enabled.extend(['integrator_import_file',
-			                'integrator_reference_file',
-			                'integrator_reference_default',
-			                'integrator_reference_pubfile',
-			                'integrator_open_file',
-			                'integrator_save_as'])
+		                    'integrator_reference_file',
+		                    'integrator_reference_default',
+		                    'integrator_reference_pubfile',
+		                    'integrator_open_file',
+		                    'integrator_save_as'])
 			enabled.append('integrator_create_file')
 	return enabled
+
+
+def _set_actions_enable(self, sourceData):
+	enable = enabled_actions(sourceData, self.context)
+	for k,v in self._toolBar._actions.items():
+		if k=='integrator_save_snapshot'\
+		   and hasattr(self, 'SAVING_SNAPSHOT_DONT_ENABLE_BUTTON'):
+			v.setEnabled(False)
+		else:
+			v.setEnabled(k in enable)
 
 if __name__=='__main__':
 	from qshot.qt.darkscheme import applyScheme

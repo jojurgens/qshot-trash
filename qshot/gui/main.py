@@ -31,8 +31,8 @@ if __name__=='__main__':
 	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
-	import qshot.core._qt as _qt
-	_qapp, _splashscreen = _qt._show_splashscreen()
+	from _qshot_bootstrap import _show_splashscreen
+	_qapp, _splashscreen = _show_splashscreen()
 # ------------------------------------------------------------------------------
 
 import qshot
@@ -47,7 +47,7 @@ _tm = time.time()
 import qshot
 import qshot.startup
 
-from qshot.core._qt import SPLASHSCREEN
+from _qshot_bootstrap import SPLASHSCREEN
 SPLASHSCREEN.showMessage('Loading Scripts', True)
 
 import qshot.config as CONFIG

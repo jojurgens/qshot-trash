@@ -230,7 +230,8 @@ class EntityTabWidget(__EntityTabWidgetBase):
 	def addLazyTab(self, class_, tabname, label, icon, **kwargs):
 		self.__debug('%s %s' % (class_.__name__, tabname))
 		def build_method():
-			self.tabs[tabname] = class_(self, self.appx, config_page=self.config_page, **kwargs)
+			self.tabs[tabname] = class_(self, self.appx, 
+			                            config_page=self.config_page, **kwargs)
 			self.tabs[tabname].fuckName = tabname
 			return self.tabs[tabname]
 
