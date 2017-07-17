@@ -6,14 +6,16 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
 
-	import qshot.core._qt as _qt
-	_qapp, _splashscreen = _qt._show_splashscreen('qshot_loader.jpg')
+	from _qshot_bootstrap import _show_splashscreen
+	_qapp, _splashscreen = _show_splashscreen('qshot_loader.jpg')
 
 import qshot.core.application
+import qshot.lib.refresh
 import qshot.qt
 import qshot.gui.misc
 import published_window
 import application
+import actions
 
 def launch(parent=None):
 	if not qshot.gui.misc.test_database_connection('noparent'):
@@ -24,10 +26,12 @@ def launch(parent=None):
 
 	# First initialize the application
 	appi = application.PublishApp()
+	application.PublishApp.reload_app = reload_app
 
-	# Start
+	#appi.set_project()
+
 	# Initialize the gui
-	gui = published_window.PublishedWindow(parent=None)
+	gui = published_window.PublishedWindow(parent)
 
 	# Connect app and gui
 	gui.bootstrap(appi)
@@ -40,7 +44,71 @@ def launch(parent=None):
 
 	# Show it
 	gui.show()
+
+	# set project again, so that gui updates
+	appi.set_project(appi.project, force=True)
 	return appi, gui
+
+
+def reload_app(current):
+	qshot.lib.refresh.refresh()
+	##qshot.lib.refresh.refresh(['qshot.api*',
+	##                           'qshot.core*',
+	##                           'qshot.apps.published.actions',
+	##                           'qshot.apps.published.integrator',
+	##                           'qshot.apps.published.lib',
+	##                           'qshot.apps.published.publish_scratch',])
+    ##
+	import application
+
+	restarts = application.PublishApp.__restarts__
+
+	appi = application.PublishApp(parent_app = current._parent_app,
+	                       parent_widget = current._parent_widget,
+	                       projectname = current._default_project,
+	                       registry=current.registry)
+	application.PublishApp.__restarts__ = restarts + 1
+
+	for k in ('registry', 'window', 'project', 'context'):
+		setattr(appi, k, getattr(current, k))
+
+	application
+	appi._install_commands()
+
+	for name, things in appi.registry.connected_widgets.items():
+		#print 'REPLACE APP: ',name
+		for thing in things:
+			#print '\t%s' % thing
+			if hasattr(thing, 'appx'):
+				thing.appx = appi
+			elif hasattr(thing, 'APP_HACK'):
+				thing.APP_HACK = appi
+			else:
+				print('Widget %s has no appx attribute' % thing)
+
+	for  k in ['engine',
+	           '_commands',
+	           '_dbconfig',
+	           'cache',
+	           '_default_project',
+	           'api',
+	           'gui']: # clearing global_config fails
+		thing = getattr(current, k, None)
+		if thing is not None and hasattr(thing, '__dict__'):
+			thing.__dict__ = {}
+	current.__dict__ = {}
+
+	title = appi.window.windowTitle().split(' [App restart: ')[0]
+	appi.window.setWindowTitle('%s [App restart: %i]' % (title, restarts))
+
+	print 'Reloaded', appi
+	appi.__dict__.setdefault('_deleted', [])
+	for weak in appi.registry.things['screenGrabDialog']:
+		appi._deleted.append(weak)
+		weak.deleteLater()
+	appi.registry.things['screenGrabDialog'] = []
+
+	return appi
 
 if __name__=='__main__':
 	appi, gui = launch()

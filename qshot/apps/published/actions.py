@@ -15,12 +15,11 @@ import lib
 import qshot.loggers as _loggers
 import publish_scratch
 
-def refresh():
-	reload(publish_scratch)
-	publish_scratch.refresh()
+##def refresh():
+##	reload(integrator)
+##	#reload(lib)
+##	reload(publish_scratch)
 
-	reload(integrator)
-	integrator.refresh()
 
 _LOGNAME = _loggers.get_logname(__file__)
 MAYA = 'maya' in sys.executable

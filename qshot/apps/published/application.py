@@ -124,6 +124,7 @@ class PublishApp(qshot.core.application.Application):
 	def __slots(self): pass
 
 	def _something_happened(self, operation, data):
+		print '_something_happened', h.address(self)
 		window = self.window
 		if operation!='log':
 			self._log.debug(operation)
@@ -223,49 +224,8 @@ class PublishApp(qshot.core.application.Application):
 		sys.exit(0)
 
 	def reload_app(self):
-		_reload_app(self)
-
-def _reload_app(current):
-	#import qshot.entities.note.note_application as note_application
-	import qshot.apps.published.application as this
-	reload(this)
-	this.refresh()
-	restarts = current.__restarts__
-
-	appi = this.PublishApp(parent_app = current._parent_app,
-	                       parent_widget = current._parent_widget,
-	                       projectname = current._default_project,
-	                       registry=current.registry)
-	appi.__restarts__ += 1
-
-	for k in ('registry', 'window', 'project', 'context'):
-		setattr(appi, k, getattr(current, k))
-	appi._install_commands()
-
-	for name, things in appi.registry.connected_widgets.items():
-		#print 'REPLACE APP: ',name
-		for thing in things:
-			#print '\t%s' % thing
-			if hasattr(thing, 'appx'):
-				thing.appx = appi
-			elif hasattr(thing, 'APP_HACK'):
-				thing.APP_HACK = appi
-			else:
-				print('Widget %s has no appx attribute' % thing)
-
-	for  k in ['engine',
-	           '_commands',
-	           '_dbconfig',
-	           'cache',
-	           '_default_project',
-	           'api',
-	           'gui']: # clearing global_config fails
-		thing = getattr(current, k, None)
-		if thing is not None and hasattr(thing, '__dict__'):
-			thing.__dict__ = {}
-	current.__dict__ = {}
-
-	return appi
+		import manage
+		manage.reload_app(self)
 
 def screenGrab(APPX, entities):
 	actions.screenGrab(APPX, entities)

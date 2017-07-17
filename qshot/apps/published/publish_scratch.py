@@ -6,11 +6,6 @@ import qshot.api._base as api_base
 import qshot.api.publish as api_publish
 import qshot.thumbnail_party as thumb
 
-def refresh():
-	reload(api_base)
-	reload(api_publish)
-	reload(thumb)
-
 MAYA = 'maya' in sys.executable
 
 import qshot.loggers as _loggers

@@ -14,9 +14,6 @@ import qshot
 from qshot import Path
 import lib
 
-def refresh():
-	reload(lib)
-
 MAYA, NUKE, RV, PYTHON = False, False, False, False
 if qshot.EXECUTABLE == 'maya':
 	MAYA = True

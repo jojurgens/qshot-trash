@@ -68,13 +68,17 @@ import load
 import sidebar
 import toolbar
 import paths
+import actions
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 ##print 'TIME imports',round(time.time()-TIME_TOTAL, 3)
 
+##def refresh():
+##	reload(actions)
 
 class PublishedWindow(qshot.qt.window.MainWindow):
 	_log = loggers.register_logger(_LOGNAME+'.PublishedWindow')
+	requestUpdate = QtCore.Signal(str, dict)
 	#_closed = QtCore.Signal()
 
 	def __init__(self, parent, project=None):
