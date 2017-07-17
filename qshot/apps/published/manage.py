@@ -32,6 +32,9 @@ def launch(parent=None):
 	# Connect app and gui
 	gui.bootstrap(appi)
 
+	# actions.CommandManager needs window (crap)
+	appi._install_commands()
+
 	# Build the gui
 	gui._build()
 

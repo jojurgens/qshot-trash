@@ -172,14 +172,14 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def _buildToolBar(self):
 		def toolbarCommand(what):
 			self.appx.execute_command(what, {'entities': self.fileList.selectedEntities(),
-			                                'caller': 'toolbar'})
+			                                 'caller': 'toolbar'})
 		self._toolBar = toolbar.ToolBar(self)
 
 		# set toolbar orientation to saved or default (on the left, icons only)
 		orientation = QtCore.QSettings(*self._app_id_refactor)\
 		    .value('mainWindow_toolBar_orientation')
 		if not orientation:
-			orientation = 1 # default vertical
+			orientation = 2 # default vertical
 		if orientation==2:
 			self.addToolBar(Qt.LeftToolBarArea, self._toolBar)
 			self._toolBar._onOrientationChanged(2)

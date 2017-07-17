@@ -21,22 +21,30 @@ if __name__=='__main__':
 else:
 	_splashscreen = None
 
-import qshot.core
+import qshot.core.application
 from qshot.apps.published import __version__
-import published_window
-import context
 import actions
 import publish_scratch
 import qshot.loggers as loggers
+
+def refresh():
+	reload(qshot.core.application)
+	reload(actions)
+	reload(publish_scratch)
+	actions.refresh()
+	publish_scratch.refresh()
+
+
 # ------------------------------------------------------------------------------
 
 _LOGNAME = loggers.get_logname(__file__)
 MAYA = 'maya' in sys.executable
 
-class PublishApp(qshot.core.Application):
+class PublishApp(qshot.core.application.Application):
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-QLoad_beta32'
 	__version__ = __version__
 	_log = loggers.register_logger(_LOGNAME+'.APP')
+	__restarts__= 0
 
 	_gui_settings = {
 	    'multi_select': True,
@@ -49,14 +57,15 @@ class PublishApp(qshot.core.Application):
 		if not self.project:
 			from qshot.config import default_projects
 			self.project = default_projects['default']
-		isinstance(self.gui, qshot.core.Gui)
+		isinstance(self.gui, qshot.core.application.Gui)
+		#self._install_commands()
 
 	def _install_commands(self):
 		self._log.debug('')
 		# Delay adding commands until we have the gui, since CommandManager is a
 		# QObjet instance.This needs to be fixed so that it works when running without gui as well
 		if not self.window:
-			return
+			return#raise RuntimeError('no window')
 		self._commands = actions.CommandManager(self.window, self)
 		self._commands.something_happened.connect(
 		    lambda *x: self._something_happened(*x))
@@ -96,10 +105,11 @@ class PublishApp(qshot.core.Application):
 		                 'integrator_reference_pubfile', 'integrator_reference_default',
 		                 'integrator_launch_file',
 		                 'integrator_create_file', 'register_existing_file'):
-			# This should have been picked up elsewhere, so if thiis signal;
+			# This should have been picked up elsewhere, so if this signal;
 			# made it all the way here, something is wrong
 			raise FloatingPointError('sdjskjdksjkdjskjd')
-		publish_scratch.APP_execute_command(self, operation, args, qshot.core.Application)
+		publish_scratch.APP_execute_command(self, operation, args,
+		                                    qshot.core.application.Application)
 
 
 	def show_qpublish(self):
@@ -212,6 +222,50 @@ class PublishApp(qshot.core.Application):
 		os.startfile(pyfile)
 		sys.exit(0)
 
+	def reload_app(self):
+		_reload_app(self)
+
+def _reload_app(current):
+	#import qshot.entities.note.note_application as note_application
+	import qshot.apps.published.application as this
+	reload(this)
+	this.refresh()
+	restarts = current.__restarts__
+
+	appi = this.PublishApp(parent_app = current._parent_app,
+	                       parent_widget = current._parent_widget,
+	                       projectname = current._default_project,
+	                       registry=current.registry)
+	appi.__restarts__ += 1
+
+	for k in ('registry', 'window', 'project', 'context'):
+		setattr(appi, k, getattr(current, k))
+	appi._install_commands()
+
+	for name, things in appi.registry.connected_widgets.items():
+		#print 'REPLACE APP: ',name
+		for thing in things:
+			#print '\t%s' % thing
+			if hasattr(thing, 'appx'):
+				thing.appx = appi
+			elif hasattr(thing, 'APP_HACK'):
+				thing.APP_HACK = appi
+			else:
+				print('Widget %s has no appx attribute' % thing)
+
+	for  k in ['engine',
+	           '_commands',
+	           '_dbconfig',
+	           'cache',
+	           '_default_project',
+	           'api',
+	           'gui']: # clearing global_config fails
+		thing = getattr(current, k, None)
+		if thing is not None and hasattr(thing, '__dict__'):
+			thing.__dict__ = {}
+	current.__dict__ = {}
+
+	return appi
 
 def screenGrab(APPX, entities):
 	actions.screenGrab(APPX, entities)

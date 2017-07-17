@@ -2,6 +2,15 @@ import sys
 from qshot import Path
 from qshot.qt import QtGui,QtCore,Qt
 
+import qshot.api._base as api_base
+import qshot.api.publish as api_publish
+import qshot.thumbnail_party as thumb
+
+def refresh():
+	reload(api_base)
+	reload(api_publish)
+	reload(thumb)
+
 MAYA = 'maya' in sys.executable
 
 import qshot.loggers as _loggers
@@ -65,10 +74,11 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 	                   'integrator_create_file', 'register_existing_file'):
 		self._commands._execute_command(operation, self.context.filepath, self.context)
 
-
 	elif operation == 'register_existing_file':
 		self._commands.register_file('', self.context, 'register_existing_file')
 
+	elif operation=='reload_app':
+		self.reload_app()
 
 	elif operation=='delete_files':
 		self._death_murder_kill(files=True)
@@ -146,8 +156,6 @@ def screenGrab(appi, entities):
 
 def register_new_workfile(filepath, context, operation, message='', thumbnail_path=''):
 	LOG.debug("register_new_workfile: '%s' '%s'" % (filepath, context))
-	import qshot.api.publish as publish
-
 	message = message.strip()
 	if operation=='register_default_file':
 		message = message or 'Default file created by Qshot Loader'
@@ -158,20 +166,20 @@ def register_new_workfile(filepath, context, operation, message='', thumbnail_pa
 	else:
 		raise qshot.ArgumentError('Unknown operation: %s' % operation)
 
-	wf_record = publish.register_workfile(entity_type = context.entity_type,
-	                                      project = context.project,
-	                                      entity = context.entity,
-	                                      category = 'workfile',
-	                                      step = context.step,
-	                                      workfile = filepath)
+	wf_record = api_publish.register_workfile(entity_type = context.entity_type,
+	                                          project = context.project,
+	                                          entity = context.entity,
+	                                          category = 'workfile',
+	                                          step = context.step,
+	                                          workfile = filepath)
 
-	pub_record = publish.register_publish(workfile = wf_record,
-	                                      release_files = None,
-	                                      public_files = None,
-	                                      #name = '{step}-{i:>03d}'.format(code=code, step=step,i=i+1),
-	                                      message = message)
+	pub_record = api_publish.register_api_publish(workfile = wf_record,
+	                                              release_files = None,
+	                                              public_files = None,
+	                                              #name = '{step}-{i:>03d}'.format(code=code, step=step,i=i+1),
+	                                              message = message)
 
-	LOG.debug("register_new_workfile done: workfile: %s, publish=%s" % (wf_record, pub_record))
+	LOG.debug("register_new_workfile done: workfile: %s, api_publish=%s" % (wf_record, pub_record))
 	#self.loadFileList([self.currentEntity]) # reload
 	if thumbnail_path:
 		# thumbnail will be done in QThread eventually
@@ -185,18 +193,18 @@ def register_new_workfile(filepath, context, operation, message='', thumbnail_pa
 
 def register_snapshot(filepath, snapshot_file, context, message='', thumbnail=None):
 	LOG.debug("register_new_workfile: '%s' '%s'" % (filepath, context))
-	import qshot.api as api
+	print 'tiss'
 
-	workfile = api.resolve_one('ProjectFile', filepath,
-	                                  project=context.project)
+	workfile = api_base.resolve_one('ProjectFile', filepath,
+	                                project=context.project)
 
-	pub_record = api.publish.register_publish(workfile,
+	pub_record = api_publish.register_publish(workfile,
 	                                          snapshot_file = snapshot_file,
 	                                          release_files = None,
 	                                          public_files = None,
 	                                          #name = '{step}-{i:>03d}'.format(code=code, step=step,i=i+1),
 	                                          message = message)
-	LOG.debug("register_snapshot done: workfile: %s, %s, publish=%s" \
+	LOG.debug("register_snapshot done: workfile: %s, %s, api_publish=%s" \
 	          % (filepath, snapshot_file, pub_record))
 	#self.loadFileList([self.currentEntity]) # reload
 
@@ -209,19 +217,17 @@ def register_snapshot(filepath, snapshot_file, context, message='', thumbnail=No
 
 
 
-def create_thumbnail(publish_record, workfile, context, thumbnail):
-	import qshot.thumbnail_party as thumb
-
-	thumbnail = thumb.create_workfile_thumbnail(entity = publish_record,
+def create_thumbnail(api_publish_record, workfile, context, thumbnail):
+	thumbnail = thumb.create_workfile_thumbnail(entity = api_publish_record,
 	                                            projectname = context.project.code,
-	                                            entity_type = 'PublishEvent',
+	                                            entity_type = 'api_publishEvent',
 	                                            source = thumbnail,
 	                                            save_to_database = True)
 
-	# the thumbnail is created for the PublishEvent recod. In order to always
+	# the thumbnail is created for the api_publishEvent recod. In order to always
 	# show the latest thumbnail on the WorkFile, just copy the data from
-	# Publish to WorkFile
-	workfile._thumbnail = publish_record._thumbnail
+	# api_publish to WorkFile
+	workfile._thumbnail = api_publish_record._thumbnail
 	workfile.commit()
 	return thumbnail
 

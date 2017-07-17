@@ -161,6 +161,7 @@ class Application(object):
 	             parent_widget=None,
 	             projectname='',
 				 engine=None, errorlogger='',
+	             registry = None,
 	             save_settings_on_close=False):
 		tm = time.time()
 		if not self.__id__:
@@ -181,7 +182,10 @@ class Application(object):
 			self.engine = Engine(errorlogger=errorlogger)
 
 		self.engine._applications.append(self)
-		self.registry = AppRegistry(self)
+		if not registry:
+			self.registry = AppRegistry(self)
+		else:
+			self.registry = registry
 		self.WIDGETS = self.registry.connected_widgets
 
 		self._default_project = projectname
@@ -346,9 +350,8 @@ class Application(object):
 		elif self._commands and operation in self._commands._commands:
 			self._execute_with_catch(self._commands._execute_command, operation, **args)
 
-		elif operation == 'restart_app':
-			# notebranch
-			restart_app(self)
+		elif operation == 'reload_app':
+			self.reload_app()
 		else:
 			self._execute_with_catch(self.engine.execute_command, operation, args, self)
 
@@ -1456,8 +1459,11 @@ def connect_to_app2(widget, app=None, name='', persistent=True):
 	#	app = get_app_from_parent(widget)
 	if not app:
 		raise TypeError('app is None')
-	if not isinstance(app, Application):
+
+	# this doesnt work properly with restarting:
+	if not isinstance(app, Application) and 'PublishApp' not in str(app):
 		raise TypeError('app')
+
 	if not name:
 		name = str(widget).split(' ')[0]
 	app.register_widget(name, widget, persistent)

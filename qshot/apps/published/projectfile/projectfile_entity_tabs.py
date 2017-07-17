@@ -37,9 +37,9 @@ EntityTabWidget._TabConfig_class = ProjectFile_TabConfig
 class ChildFilesTab(EntityTab):
 	_widget_namex = 'ProjectFile2'
 
-	def __init__(self, parent, config_page):
+	def __init__(self, parent, APPX, config_page):
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/ProjectFile2'
-		super(ChildFilesTab, self).__init__(parent, 'ProjectFile2', config_page)
+		super(ChildFilesTab, self).__init__(parent, APPX, 'ProjectFile2', config_page)
 
 	def build(self):
 		config_global = self.HACKSHIT_EntityTabWidget_Page.config_global

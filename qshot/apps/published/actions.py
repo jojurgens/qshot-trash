@@ -11,10 +11,17 @@ import qshot.core
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import integrator
-import context
 import lib
 import qshot.loggers as _loggers
 import publish_scratch
+
+def refresh():
+	reload(publish_scratch)
+	publish_scratch.refresh()
+
+	reload(integrator)
+	integrator.refresh()
+
 _LOGNAME = _loggers.get_logname(__file__)
 MAYA = 'maya' in sys.executable
 
@@ -194,6 +201,9 @@ class CommandManager(QtCore.QObject):
 			yield row
 
 	def _execute_command(self, operation, filepath, context):
+		import qshot.lib.helpers as h
+		print 'EXECUTE', h.address(self), operation
+
 		if operation.startswith('register'):
 			result =  self.register_file(filepath, context, operation)
 			command = None
@@ -620,6 +630,7 @@ class SnapShotCommand(_SnapShot_Register_base):
 
 	def register(self, message, thumbnail_path):
 		self.__log.debug('%s - %s' % (message, thumbnail_path))
+		print 'basj'
 
 		pub_record = \
 			publish_scratch.register_snapshot(self.context.filepath,
@@ -734,8 +745,6 @@ class LaunchFile(Command):
 	__log = _loggers.register_logger(_LOGNAME+'.LaunchFile')
 
 	def execute(self, filepath, context):
-		import publish_scratch
-		reload(publish_scratch)
 		self.__log.info('%s - %s' % (filepath, context))
 		return publish_scratch.launch_maya(filepath, context)
 

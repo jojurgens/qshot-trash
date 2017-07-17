@@ -47,7 +47,7 @@ class ViewContextMenu(QtGui.QMenu):
 		self.DICT = self.__dict__
 
 		# This is rebuilt every time it's shown, so don't connect to App
-		self.APP_HACK = qshot.core.connect_to_app2(self, APP_HACK, self.__class__.__name__,
+		self.APP_HACK = qshot.core.connect_to_app2(self, APPX, self.__class__.__name__,
 		                                           persistent=False)
 
 		self._mouseClickPosition = QtGui.QCursor.pos()
