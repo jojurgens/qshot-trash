@@ -173,10 +173,10 @@ class ConfigEditorApp(qshot.application.QshotApp):
 
 
 if __name__=='__main__':
-	import qshot.core._qt as _qt
-	qapp, splashcreen  = _qt._show_splashscreen('qconfig.jpg')
+	from _qshot_bootstrap import _show_splashscreen
+	qapp, splashcreen = _show_splashscreen('qconfig.jpg')
 	import qshot
 	appx = ConfigEditorApp()
-	appx.show()
+	appx.window.show()
 	splashcreen.hide()
 	appx.exec_()

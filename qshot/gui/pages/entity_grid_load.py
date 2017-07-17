@@ -9,7 +9,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.lib.helpers as h
-from qshot.core._qt import SPLASHSCREEN
+from _qshot_bootstrap import SPLASHSCREEN
 
 import qshot.loggers as loggers
 import qshot._timing as _timing

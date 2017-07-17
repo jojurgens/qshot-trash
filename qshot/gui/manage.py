@@ -6,8 +6,8 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
 
-	import qshot.core._qt as _qt
-	_qapp, _splashscreen = _qt._show_splashscreen()
+	from _qshot_bootstrap import _show_splashscreen
+	_qapp, _splashscreen = _show_splashscreen()
 else:
 	_splashscreen = None
 

@@ -1,10 +1,146 @@
+import os, sys, socket
+
+class DababaseConfig:
+	_hostname = socket.gethostname().lower()
+	_username = os.getenv('USER', os.getenv('USERNAME')).lower()
+	
+	if os.getenv('QSHOT_SQLITE', False) in ('True','1'):
+		# Use SqLite instead of MySql. This is only used by unit tests
+		DATABASE = 'sqlite'
+		SQLITE_PATH = os.getenv('QSHOT_SQLITE_URL', None)
+		IN_MEMORY = not SQLITE_PATH
+		_TEST_DB = True
+		db_name = 'sqlite'
+		mysql_url = 'sqlite:///:memory:'
+		mysql_hostname, mysql_user, mysql_password, = '','',''
+		mysql_test_database, mysql_port = True, -1
+	else:
+		DATABASE = 'MySql'
+		SQLITE_PATH = ''
+		IN_MEMORY = False
+	
+		# Select MySQL server
+		db_name = 'qshot4'
+	
+		# ==========================================================================
+		# DAAAANGEEEEROUS OH MY GOD WE ALL GONNA DIIIIIEEEEE
+		_TEST_DB = False
+	
+		if _TEST_DB:
+			# Make absolutely sure that we're actually supposed to run with test db,
+			# in case we deployed this while drunk
+			if not ((_username=='jo' and _hostname == 'stasjon70') \
+				    or ('qshot-test_db' in __file__))\
+			   or '/qshot/' in __file__.replace('\\','/')\
+			   or 'stable' in __file__:
+				_TEST_DB = False
+		# ==========================================================================
+	
+		mysql_test_database = False
+		# Jo's home machine
+		if os.getenv('USERDOMAIN', '').lower() == 'knut': # joju at home
+			# apache: 81/a
+			mysql_hostname = 'localhost'
+			mysql_user = 'root'
+			mysql_password = 'a'
+			mysql_port = 3306
+			mysql_test_database = True
+	
+		# Qman, when acessed over the web (outside Qvisten's network)
+		elif os.getenv('USERDOMAIN', '').lower() not in ('qvisten', 'animando', 'adnoctum'):
+			mysql_hostname = '80.241.87.189'
+			mysql_user = 'Qvisten'
+			with open(r'C:\qvisten_pipeline\qshot\work\bench'r'mark_gui.py', 'r') as f:
+				mysql_password = f.read().strip().decode('ro''t13')
+			mysql_port = 3306
+			mysql_test_database = False
+			print 'QVISTEN USER'
+	
+		elif _TEST_DB:
+			# Jo's Qvisten machine
+			mysql_hostname = 'localhost'
+			mysql_user = 'root'
+			mysql_password = 'a'
+			mysql_port = 3306
+			mysql_test_database = True
+	
+		else:
+			# DEFAULT (qman on network)
+			mysql_hostname = 'qman.qvisten.no'
+			mysql_user = 'Qshot_root'
+			mysql_password = ''
+			mysql_port = 3306
+	
+	
+		mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
+			         '@%(mysql_hostname)s:%(mysql_port)s/%(db_name)s') % locals()
+		print 'mysql_hostname: %s:%s - user: %s, db:%s' % (mysql_hostname, mysql_port, mysql_user, db_name)
+		if mysql_hostname in ('stasjon70','localhost'):
+			import warnings
+			warnings.warn('Using test database')
+
+	@classmethod	
+	def get_config(cls):
+		return {
+	        'DATABASE':      cls.DATABASE,
+	        'IN_MEMORY':     cls.IN_MEMORY,
+	        'SQLITE_PATH':   cls.SQLITE_PATH,
+	        '_TEST_DB':      cls._TEST_DB,
+	        'db_name':       cls.db_name,
+	        'mysql_hostname':cls.mysql_hostname,
+	        'mysql_password':cls.mysql_password,
+	        'mysql_port':    cls.mysql_port,
+	        'mysql_url':     cls.mysql_url,
+	        'mysql_user':    cls.mysql_user,
+	        'mysql_test_database':cls.mysql_test_database}
+
+
+
+
+##def force_qvisten():
+##	global mysql_hostname, mysql_user, mysql_password, mysql_port, mysql_test_database, mysql_url
+##	mysql_hostname = '80.241.87.189'
+##	mysql_user = 'Qvisten'
+##	mysql_password = 'Dnab3XwygY0OlIkc6oKNcof56cRnmY'
+##	mysql_port = 3307
+##	mysql_test_database = False
+##
+##	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
+##                 '@%(mysql_hostname)s:%(mysql_port)s/%(db_name)s') % globals()
+
+# Ohnly used by C:\qvisten_pipeline\qshot-dev\tests\_tst_sql_model__events.py
+##def force_debug_db():
+##	global mysql_hostname, mysql_user, mysql_password, mysql_port, mysql_test_database, mysql_url
+##	mysql_hostname = 'stasjon70'
+##	mysql_user = 'root'
+##	mysql_password = 'a'
+##	mysql_port = 3307
+##	mysql_test_database = True
+##
+##	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
+##                 '@%(mysql_hostname)s:%(mysql_port)s/%(db_name)s') % globals()
+##	print 'USING TEST DATABASE', mysql_url
+
+
+
+# avoid annoying deprecation warning from MySqlDb in Python 2.6
+##import warnings as _war
+##_war.filterwarnings('ignore', '.*the sets module is deprecated.*',
+##                    DeprecationWarning, 'MySQLdb')
+
+
+
+# ------------------------------------------------------------------------------
+
+def _QT(): pass
+
 """
 Set the default Qt version. This will be switched automatically to PySide
 inside Maya/Nuke when Qt is imported. To force using PySide with standalone
 Python, change this here
 """
 import sys, time, os
-ROOTDIR = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+ROOTDIR = os.path.dirname(__file__)
 
 _executable = sys.executable.lower()
 QT_VERSION = 'PyQt5' if 'qt5' in _executable else 'PyQt4'
@@ -25,11 +161,10 @@ _PYQT5   = QT_VERSION=='PyQt5'
 _PYSIDE  = QT_VERSION.startswith('PySide')
 _PYSIDE1 = QT_VERSION=='PySide'
 _PYSIDE2 = QT_VERSION=='PySide2'
-_QT5 = _PYQT5 or _PYSIDE2
+_QT5     = _PYQT5 or _PYSIDE2
 
 MAYA = 'maya' in _executable
 del(_executable)
-
 
 
 def _init_qt(get_qt_modules=False):
@@ -133,8 +268,7 @@ def show_splashscreen(filename='qshot_3.0.jpg'):
 					             Qt.AlignRight | Qt.AlignBottom, detailed_version)
 				y -= 30
 
-			import database_config
-			if database_config.mysql_test_database:
+			if DababaseConfig.mysql_test_database:
 				if TEXT_TOP:
 					painter.drawText(x + w - 80, y,  75, 15,
 						             Qt.AlignRight | Qt.AlignTop,

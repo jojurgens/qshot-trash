@@ -82,7 +82,7 @@ if __name__=='__main__':
 	from qshot.qt import QtCore, QtGui, Qt, __version__
 	_tm_import_qt = round(ttm()-_tm_import_qt, 3)
 
-	from qshot.core._qt import SPLASHSCREEN
+	from _qshot_bootstrap import SPLASHSCREEN
 
 	# ------------------------------------------------------------------------------
 	tm = ttm()

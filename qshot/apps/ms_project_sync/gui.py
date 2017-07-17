@@ -587,15 +587,15 @@ def launch(show_splashscreen=True):
 		del(x,imp)
 	# ------------------------------------------------------------------------------
 
-	import qshot.core._qt as _qt
+	from _qshot_bootstrap import _show_splashscreen, _init_qt
 	import qshot
 	import config as appconfig
 
 	if show_splashscreen:
-		qapp, _splashscreen  = _qt._show_splashscreen('schedule.jpg')
+		qapp, _splashscreen  = _show_splashscreen('schedule.jpg')
 	else:
 		_splashscreen = None
-		qapp = qshot.core._qt._init_qt()
+		qapp = _init_qt()
 
 	import app
 	gui = app.show_gui(_splashscreen)

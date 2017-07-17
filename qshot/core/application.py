@@ -80,8 +80,8 @@ class Engine(object):
 	@property
 	def database_config(self):
 		if not self._database_config:
-			import database_config
-			self._database_config = database_config.get_config()
+			from _qshot_bootstrap import DababaseConfig
+			self._database_config = DababaseConfig.get_config()
 		return self._database_config
 
 	def execute_command(self, operation, args, app):
@@ -120,7 +120,7 @@ class AppRegistry(object):
 		self.connected_signals = []
 
 		self.things = {'popupThing':None,
-		               'screenGrabDialog': None,
+		               'screenGrabDialog': [],
 		               'qpublish': [],
 		               'popupThing': None,
 
@@ -143,7 +143,6 @@ class AppRegistry(object):
 		##self.APP_WIDGETS = {}
 		##self.project = None
 		self.styled_widgets = {}
-
 
 		# Stupid thing that Qshot gui needs. Don't remember what it's for
 		self.pages_complete = {}
@@ -191,8 +190,8 @@ class Application(object):
 		self._default_project = projectname
 
 		if MAYA and not parent_widget:
-			from qshot.qt import mayaWindow
-			self._parent_widget = mayaWindow()
+			from qshot.qt import getWindowParent
+			self._parent_widget = getWindowParent()
 		else:
 			self._parent_widget = parent_widget
 
@@ -291,12 +290,22 @@ class Application(object):
 		import qshot.context
 		return qshot.context.context_from_path(path, caller=caller, errors=errors)
 
-	def set_project(self, project):
+	def set_project(self, project=None):
 		self._log.info(str(project))
 		if isinstance(project, basestring):
 			raise TypeError('project')
-		self.project = project
-		self.set_context(project, project)
+
+		if not project:
+			self.project = self.default_project
+		else:
+			self.project = project
+
+		if isinstance(self.project, dict):
+			import qshot.api.cache as api_cache
+			projectcache = api_cache.ProjectCache()
+			self.project = projectcache.get(self.project.get('id', self.project.get('code')))
+
+		self.set_context(self.project, self.project)
 		self.saveSettings()
 
 	def __commands(self): pass
@@ -557,7 +566,7 @@ class Application(object):
 			warnings.warn(repr(err))
 
 	@property
-	def default_project(self): # move to qshot.app
+	def default_project(self): # move to qshot.app? Also used by qload
 		if isinstance(self._default_project, basestring):
 			projectname = self._default_project
 			self._default_project = None
@@ -581,7 +590,7 @@ class Application(object):
 				self._default_project = projectname
 			else:
 				from qshot._config import default_projects
-				return default_projects['elias']
+				self._default_project = default_projects['elias']
 		return self._default_project
 
 	def restart(self):

@@ -22,8 +22,8 @@ print 'Import qshot', round(time.time()-_tm, 3); _tm = time.time()
 import config as appconfig
 
 if __name__=='__main__':
-	import qshot.core._qt
-	qapp, _splashscreen = qshot.core._qt._show_splashscreen(appconfig._splashscreen)
+	from _qshot_bootstrap import _show_splashscreen
+	qapp, _splashscreen = _show_splashscreen(appconfig._splashscreen)
 
 _tm = time.time()
 import qshot.loggers as loggers

@@ -20,9 +20,8 @@ from qshot import Path
 from qshot.qt import QtCore, QtGui
 
 if __name__=='__main__':
-	import qshot.core._qt as _qt
-	qapp = _qt._init_qt()
-	splashscreen = _qt.show_splashscreen('notes.jpg')
+	from _qshot_bootstrap import _show_splashscreen
+	qapp, splashscreen = _show_splashscreen('notes.jpg')
 
 import qshot.entities.note.__init__ as _note
 import qshot.entities.note.note_sidepanel as note_sidepanel

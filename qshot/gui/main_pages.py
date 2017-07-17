@@ -20,7 +20,7 @@ import qshot.hooks
 from qshot.qt import QtCore, QtGui
 import qshot.qt.qthelpers as qth
 from qshot.qt.QtCore import Qt
-from qshot.core._qt import SPLASHSCREEN
+from _qshot_bootstrap import SPLASHSCREEN
 
 SPLASHSCREEN.showMessage('Loading qshot.qgrid')
 import qshot.loggers as loggers
