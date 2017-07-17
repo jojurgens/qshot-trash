@@ -55,8 +55,7 @@ class PublishApp(qshot.core.application.Application):
 	def __init__(self, *args, **kwargs):
 		super(PublishApp, self).__init__(*args, **kwargs)
 		if not self.project:
-			from qshot.config import default_projects
-			self.project = default_projects['default']
+			self.set_project()
 		isinstance(self.gui, qshot.core.application.Gui)
 		#self._install_commands()
 
@@ -71,16 +70,17 @@ class PublishApp(qshot.core.application.Application):
 		    lambda *x: self._something_happened(*x))
 
 
-	def set_project(self, project):
+	def set_project(self, project=None, force=False):
 		self._log.debug('')
-		if project is self.project:
+		if project and project is self.project and not force:
 			# bug: projectButton.changed is emitted twice
 			return
-		self.window.logEntry('set_project',
-		                     {'context': '%s/%s' % (project['code'],project['id'])})
 		super(PublishApp, self).set_project(project)
-		self._log.info(str(project))
-		self.window.sidebar.assetList.load(project['code'])
+		if self.window:
+			self.window.logEntry('set_project',
+				                 {'context': '%s/%s' % (self.project['code'],self.project['id'])})
+			self._log.info(str(project))
+			self.window.sidebar.assetList.load(project['code'])
 
 
 	def execute_command(self, operation, args=None):
