@@ -123,7 +123,7 @@ class TreeGui(qtlib_window.q_MainWindow):
 		self.class_displaydata = class_displaydata
 		self._groupBy = groupBy
 		self.kwargs = kwargs
-		self.app = app
+		self.appOld = app
 
 		# Set size of window, using size when window was closed last time, if that has been aved.
 		# Do this before loading data; faster with really long lists
@@ -221,7 +221,7 @@ class TreeGui(qtlib_window.q_MainWindow):
 		                            data=data,
 				                    class_model = self.class_model,
 				                    class_displaydata = self.class_displaydata,
-				                    app = self.app,
+				                    app = self.appOld,
 				                    groupBy=groupBy,
 		                            #fps = self.fps,
 		                            **kwargs)

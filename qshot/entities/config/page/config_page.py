@@ -83,13 +83,13 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			super(Page, self)._command_delegator(what, args)
 
 class ConfigWindow(QtGui.QMainWindow):
-	def __init__(self, parent, MEGA):
+	def __init__(self, parent, APPX):
 		super(ConfigWindow, self).__init__(None)#app_id = qshot.__id__)
 		tm = time.time()
 		self.DICT = self.__dict__
-		self.APP = MEGA
-		self._app_id = self.APP.__id__
-		self.config_global = main_config.GuiConfig(self, APP=self.APP, standalone=True)
+		self.appx = qshot.core.connect_to_app2(self, APPX, '')
+		self._app_id = self.appx.__id__
+		self.config_global = main_config.GuiConfig(self, self.appx, standalone=True)
 		print 'load config', round(time.time()-tm, 3)
 		#self.build()
 		self.setWindowTitle('QConfig')
@@ -104,10 +104,9 @@ class ConfigWindow(QtGui.QMainWindow):
 		    'config_global': self.config_global}
 
 		tm = TM = time.time()
-		self.page = Page(self,
+		self.page = Page(self, self.appx,
 		                 projectname='',
 		                 project = CONFIG.default_projects['solan2'],
-		                 MEGA = self.APP,
 		                 app_id = self._app_id,
 		                 config_global = self.config_global,
 		                 gridConfig = {'defaultGrouping': 'category'}
@@ -177,7 +176,7 @@ if __name__=='__main__':
 	import qshot.core._qt as _qt
 	qapp, splashcreen  = _qt._show_splashscreen('qconfig.jpg')
 	import qshot
-	app = ConfigEditorApp()
-	app.show()
+	appx = ConfigEditorApp()
+	appx.show()
 	splashcreen.hide()
-	app.exec_()
+	appx.exec_()

@@ -297,9 +297,8 @@ class EntityPage(object):
 	_loadManagerClass = LoadManager
 	_PAGES_BY_NAMES = {}
 
-	def __init__(self, parent,
+	def __init__(self, parent, APPX,
 		         project = None,
-		         MEGA = None,
 		         projectname = '',
 		         app_id = None,
 		         beta = None,
@@ -317,31 +316,28 @@ class EntityPage(object):
 		self.__log.debug('-----------------------------------------')
 		self.__log.info('%s.__init__()' % self.__class__.__name__)
 		self.DICT = self.__dict__
+		if swallow:
+			print 'Swallowed args to page:',swallow
 
 		#if initialView:
 		#	raise qshot.ArgumentError('initialView must be passed in gridConfig dict')
 
-		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
-		# 2016 APP refactor
-		if MEGA:
-			self.APP = MEGA
-		else:
-			self.APP = qshot._get_app_from_parent(parent)
+		# We register each page as widgets in the app, even though they're not
+		# actually QWidgets. Doesnt matter (for now)
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'Page')
+		isinstance(APPX, qshot.application.QshotApp)
 
-		# WingIDE helpers
-		isinstance(self.APP, qshot.application.QshotApp)
-
-		if app_id and app_id != self.APP.__id__:
+		if app_id and app_id != self.appx.__id__:
 			raise qshot.ArgumentError('app_id')
-		if config_global and config_global is not self.APP.global_config:
+		if config_global and config_global is not self.appx.global_config:
 			raise qshot.ArgumentError('config_global')
-		app_id = self.APP.__id__
-		config_global = self.APP.global_config
+		app_id = self.appx.__id__
+		config_global = self.appx.global_config
 
 		# WingIDE auto completion:
-		isinstance(self.APP, qshot.core.Application) # WingIDE
+		isinstance(self.appx, qshot.core.Application) # WingIDE
 		#import qshot.application
-		#isinstance(self.APP, qshot.application.QshotApp) # WingIDE
+		#isinstance(self.appx, qshot.application.QshotApp) # WingIDE
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 		self._pageWindows = {}
@@ -349,7 +345,7 @@ class EntityPage(object):
 		self._setObjectName(objectName, pageObjectName, project, projectname)
 		self._setPageId(projectname)
 
-		self.APP.registry.pages_complete[self._pageId] = self
+		self.appx.registry.pages_complete[self._pageId] = self
 		self._app_id = app_id or config_global['app_id']
 		self.project = project
 		self.projectname = projectname
@@ -379,6 +375,9 @@ class EntityPage(object):
 		self._internal['built'] = False
 		_loggers.timing('Built', 'Init page %s' % self.page_type, tm)
 
+	def parent(self):
+		return self.widget.parent()
+
 	def _setObjectName(self, objectName, pageObjectName, project, projectname):
 		# trashy merge mess SHIT
 		if objectName:
@@ -404,17 +403,17 @@ class EntityPage(object):
 ##			self._NAME = 'x-%s' % (self.page_type)
 ##			pageId = [self.page_type, None]
 ##
-##		siblingPages = [x for x in self.APP.registry.pages_complete.keys()
+##		siblingPages = [x for x in self.appx.registry.pages_complete.keys()
 ##		                if x[0]==pageId[0] and x[1]==pageId[1]]
 ##		pageId.append(len(siblingPages))
 ##		self._pageId = tuple(pageId)
-##		self.APP.registry.pages_complete[self._pageId] = self
+##		self.appx.registry.pages_complete[self._pageId] = self
 
 	def _setPageId(self, projectname=None):
 		if not projectname:
 			self
 		pageId = [self.page_type, projectname]
-		siblingPages = [x for x in self.APP.registry.pages_complete.keys()
+		siblingPages = [x for x in self.appx.registry.pages_complete.keys()
 				        if x[0]==pageId[0] and x[1]==pageId[1]]
 		pageId.append(len(siblingPages))
 		self._pageId = tuple(pageId)
@@ -428,7 +427,7 @@ class EntityPage(object):
 	def build(self, subtabNameHack=False):
 		guiClass = self._config_overrides.get('classes',{}).get('gui')\
 			or entity_page_gui.EntityPage_Gui
-		self.GUI = guiClass(self, MEGA=self.APP)
+		self.GUI = guiClass(self, APPX=self.appx)
 		self.gui = self.GUI
 		self.GUI.build()
 
@@ -1484,14 +1483,14 @@ class EntityPage(object):
 					raise qshot.FUCK_THIS_SHIT("Cannot pass signal '%s' up to mainWindow" % what)
 
 			"""
-			self.APP.window._command_delegator(what, args)
+			self.appx.window._command_delegator(what, args)
 
 	def appCommand(self, what, args):
 		args['page'] = self
-		self.APP.app_command(what, args)
+		self.appx.app_command(what, args)
 
 	def showAppMessage(self, level, title, message):
-		self.APP.app_command('showAppMessage',
+		self.appx.app_command('showAppMessage',
 		                     {'level':level, 'title':title, 'message':message})
 
 
@@ -1515,7 +1514,7 @@ class EntityPage(object):
 	def cmd_thumbnail_command(self, operation):
 		self.__log.debug(u"EntityPage.cmd_thumbnail_command(what='%s')" % operation)
 		entities = self.selectedEntities()
-		self.APP.thumbnail_command(operation, entities)
+		self.appx.thumbnail_command(operation, entities)
 		self.reloadGridFromPage(caller='cmd_thumbnail_command>%s'%operation)
 
 
@@ -1534,13 +1533,13 @@ class EntityPage(object):
 			self.showAppMessage('warn', '', 'Nothing selected.')
 			return
 
-		if len(rows) > 10 and not self.APP.gui.show_question(
+		if len(rows) > 10 and not self.appx.gui.show_question(
 			'Are you sure you want to open %i folders?' % len(rows),
 			'Lots of folders'):
 			return
 
 		entities = [x.sourcedata for x in rows]
-		self.APP.gui.open_dir(entities)
+		self.appx.gui.open_dir(entities)
 
 
 	def cmd_create(self):
@@ -1567,8 +1566,8 @@ class EntityPage(object):
 
 
 		import qshot.gui.create_entities as cr
-		gui = cr.show_dialog(self.widget, self.page_type,
-				             project=self.projectname, app=self.APP)
+		gui = cr.show_dialog(self.widget, self.appx, self.page_type,
+				             project=self.projectname)
 		gui.after_save.connect(after_save)
 		self._pageWindows.setdefault('createEntity',[])
 		self._pageWindows['createEntity'].append(gui)
@@ -1748,7 +1747,6 @@ class PageConfig(sdict):
 class Wrapper(object):
 	def __init__(self, page):
 		p = self.page = page
-		#self.APP = p.APP
 		self.pageWidget = page.widget
 		self.pageConfig = page.config_page
 		self.project = p.project
@@ -1762,12 +1760,12 @@ class Wrapper(object):
 		self.toolBar = page.toolBar
 		self.sidePanelLayout = page.GUI.page_layout.mainSplitter_rightLayout
 
-		if p.APP:
+		if p.appx:
 			key = '%s/%s' % (p.projectname, p.page_type)
 			if p.GUI.isSubTab():
-				p.APP.gui.registry.subpages[key] = p, self
+				p.appx.gui.registry.subpages[key] = p, self
 			else:
-				p.APP.registry.pages[key] = p, self
+				p.appx.registry.pages[key] = p, self
 
 
 """

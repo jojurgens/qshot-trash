@@ -147,7 +147,7 @@ class TreeView(QtGui.QTreeView, GroupingMixin):
 
 		self.setIconSize(_QSize(360, 620))
 
-		self.app = app
+		self.appOld = app
 		self._dataCurrent = self.data
 		self.groupBy = groupBy
 		self.sortBy = sortBy
@@ -386,7 +386,7 @@ class TreeView(QtGui.QTreeView, GroupingMixin):
 			raise Exception('This view already has a model')
 
 		tm = time.time()
-		self.MODEL = self.class_model(self.data, groupBy, app=self.app, **self.kwargs)
+		self.MODEL = self.class_model(self.data, groupBy, app=self.appOld, **self.kwargs)
 		tm = log('TreeView.initModel > instance Model: %s' % h.sec2str(time.time()-tm))
 
 		self.MODEL.initialLoad = True

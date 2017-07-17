@@ -41,11 +41,14 @@ class ViewContextMenu(QtGui.QMenu):
 	__debug = register_logger(_LOGNAME+'.ViewContextMenu').debug
 
 	#signal__reload_data
-	def __init__(self, parent, MEGA):# mouseClickPosition=None, *args, **kwargs):
+	def __init__(self, parent, APPX):# mouseClickPosition=None, *args, **kwargs):
 		tm = time.time()
 		self.__debug('menu init start')
 		self.DICT = self.__dict__
-		self.APP = MEGA
+
+		# This is rebuilt every time it's shown, so don't connect to App
+		self.APP_HACK = qshot.core.connect_to_app2(self, APP_HACK, self.__class__.__name__,
+		                                           persistent=False)
 
 		self._mouseClickPosition = QtGui.QCursor.pos()
 		#self._mouseClickGlobalPosition = parent.mapToGlobal(mouseClickPosition)
@@ -243,7 +246,7 @@ class ViewContextMenu(QtGui.QMenu):
 
 		if self.entity_type in ('Project', 'User', 'Asset', 'Shot', 'Sequence',
 		                        'Note', 'Task', 'Version'):
-			self.exportMenu = ExportMenuController(self, self.entity_type, 'contextMenu', self.APP)
+			self.exportMenu = ExportMenuController(self, self.entity_type, 'contextMenu', self.appx)
 			self.exportMenu.signal_command.connect(
 			    lambda *x: self.signal_command.emit(*x))
 			self.addMenu(self.exportMenu.menu)
@@ -1270,10 +1273,13 @@ class ExportMenuController(QtCore.QObject):
 	signal_command = QtCore.Signal(str, dict)
 
 	# hosts the copy menu, which acts slightly differently in context menus and toolbar menus
-	def __init__(self, parent, entity_type, where, MEGA):
+	def __init__(self, parent, APPX, entity_type, where):
 		super(ExportMenuController, self).__init__(parent)
 		self.DICT = self.__dict__
-		self.APP = MEGA
+
+		# This is rebuilt every time it's shown, so don't connect to App
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'ExportMenuController',
+		                                       persistent=False)
 		self.where = where
 		self.entity_type = entity_type
 		self.makeActions()
@@ -1321,7 +1327,7 @@ class ExportMenuController(QtCore.QObject):
 			    'icon':     qicons.logos.MicrosoftExcel,
 			    'tooltip':  ('Export visible data to an Excel spreadsheet')},
 			}
-		#if self.entity_type=='Shot' and self.APP.projectname=='solan3':
+		#if self.entity_type=='Shot' and self.appx.projectname=='solan3':
 		# This shouldnt be visible in toolbar menu - only selected?
 		self.actions['carlos_window'] = {
 	        'label':    'Export Annotated Thumbnails',
@@ -1336,15 +1342,15 @@ class ExportMenuController(QtCore.QObject):
 
 
 	def exportAnnotatedThumbnails(self):
-		self.APP.setBusyCursor()
-		shots = self.APP.selectedEntities(None)
+		self.appx.setBusyCursor()
+		shots = self.appx.selectedEntities(None)
 ##		if 'assets' not in shots[0]:
 ##			QtGui.QMessageBox.warning(self, 'Not so fast',
 ##			                          'Please wait until assets have loaded',
 ##			                          QtGui.QMessageBox.Ok)
 		import qshot.projects.solan3.carlos_thumbnails as carlos
-		carlos._showInQshot(self.APP.window, shots)
-		self.APP.setArrowCursor()
+		carlos._showInQshot(self.appx.window, shots)
+		self.appx.setArrowCursor()
 
 
 	def showPopupMessage(self, message):
@@ -1393,10 +1399,6 @@ class StatusContextMenu(ViewContextMenu):
 	# TODO 2015-06-07: Several status menus - task_menu.TaskStatusMenu, status.StatusContextMenu, qgrid.StatusContextMenu
 
 	__debug = qshot.loggers.register_logger('StatusContextMenu').debug
-
-	def __init__(self, parent, MEGA):
-		self.__debug('')
-		super(StatusContextMenu, self).__init__(parent, MEGA)
 
 	def add_items_first(self):
 		pass

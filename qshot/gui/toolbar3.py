@@ -52,17 +52,16 @@ class ToolBar(QtGui.QToolBar):
 	                                    .replace('left:    7px;',
 	                                             'left:    3px;')
 
-	def __init__(self, parent, page,
+	def __init__(self, parent, APPX, page,
 	             page_type = '',
 	             project = '',
-	             MEGA = None,
 	             config_global = None,
 	             config_page = None,
 	             view_controller = None,
 	             toolbarParentPage = None, # 2016-01-23 # e38378973
 	             ):#, projectname_deprecate=''):
 		super(ToolBar, self).__init__(parent)
-		self.APP = MEGA or qshot._get_app_from_parent(parent)
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'ToolBar')
 
 		self.DICT = self.__dict__
 		self.view_controller = view_controller
@@ -198,9 +197,9 @@ class ToolBar(QtGui.QToolBar):
 			if self.config_page['page_type']=='Shot':
 				import qshot.entities.shot.page.shot_menu as shot_menu
 				if self.config_page['project']['technique'] == 'Stop Motion':
-					self.folderMenu = shot_menu.SmFolderButtonMenu(self)
+					self.folderMenu = shot_menu.SmFolderButtonMenu(self, self.appx)
 				else:
-					self.folderMenu = shot_menu.FolderButtonMenu(self)
+					self.folderMenu = shot_menu.FolderButtonMenu(self, self.appx)
 				butt.setMenu(self.folderMenu)
 				butt.setFixedWidth(80)
 			else:
@@ -239,7 +238,7 @@ class ToolBar(QtGui.QToolBar):
 		gridViews = self.config_page.get('gridViews-2017',
 		                                 ['grid','box','card'])
 		v = self.view_buttons_controller = \
-	        qgrid_toolbar.ViewButtonsController(self, self.view_controller, gridViews)
+	        qgrid_toolbar.ViewButtonsController(self, self.appx, self.view_controller, gridViews)
 		self.view_buttons = v.buttonWidget
 		self.view_buttons_menuButton = v.menuButton
 		self.mainLayout.addWidget(v.menuButton)
@@ -319,10 +318,10 @@ class TripleTexLabel(QtGui.QPushButton):
 
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	widget = TripleTexLabel(None)
 	widget.show()
-	app.exec_()
+	qapp.exec_()
 
 def make_iconbutton(owner, layout, text, iconPath, signal=None,
                     flat=True, iconWidth=16, iconHeight=16, enabled=True, tooltip='',

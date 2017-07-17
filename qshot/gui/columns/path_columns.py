@@ -73,12 +73,12 @@ class PathContextMenu(qshot.gui.menus.ViewContextMenu):
 			                          QtGui.QMessageBox.Ok)
 
 	def changePaths(self):
-		app = qshot._get_app_from_parent(self)
+		appi = qshot._get_app_from_parent(self)
 		if not self._changePathsAction:
 			from qshot.gui.widgets.filepath_widgets import ChangePathsAction
 			entities = self.selectedEntities()
 			self.changePathsAction = \
-			    ChangePathsAction(app, self.first.sourcedata['entity_type'],
+			    ChangePathsAction(appi, self.first.sourcedata['entity_type'],
 			                      self.first.columnConfig.code,
 			                      getEntitiesFunction=self.selectedEntities)
 		self.changePathsAction.showGui(self)

@@ -399,11 +399,13 @@ def entity_from_path(path, errors='strict', caller=''):
 def context_from_path(path, caller='', errors='strict'):
 	entity, step, tasks = _extract_from_path(path, errors,
 	                                         tasks=True, caller=caller)
+
+	if not entity:
+		return None
+
 	if not tasks:
 		tasks = [None]
-	if not entity:
-		print '3ie3jdo context_from_path - entity is None'
-		return None
+
 	context = Context(entity, project=entity['project'],
 	                  task=tasks[0], version=None, step=step,
 	                  path=path)

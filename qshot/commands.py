@@ -204,7 +204,7 @@ def export_excel(what, headers, data, callback=None):
 # scan versiions gui kind'a broken in 3.0. Fix later
 ##def scan_versions_gui(parent, project, shots, steps):
 ##	import qshot.apps.footage.scan_footage as scan
-##	gui = scan.BatchGuiApp(app=None, widget=parent, project=project,
+##	gui = scan.BatchGuiApp(ap p=None, widget=parent, project=project,
 ##	                       what=
 
 

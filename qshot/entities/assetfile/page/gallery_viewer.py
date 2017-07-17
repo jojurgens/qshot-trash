@@ -180,8 +180,8 @@ class TaskStatusMenu(assetfile_menu.TaskStatusMenu):
 
 if imageviewer.PARENT_TO_MAIN_WINDOW:
 	def load(parent, images, startAt, closeOnEscapePressed=True, launchNewOnDoubleClick=False):
-		app = qshot._get_app_from_parent(parent)
-		qshotWindow = app.window
+		appi = qshot._get_app_from_parent(parent)
+		qshotWindow = appi.window
 		import time;tm = time.time()
 		print('make new ImageViewer')
 

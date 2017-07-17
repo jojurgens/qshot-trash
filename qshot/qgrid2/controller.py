@@ -120,7 +120,7 @@ class Controller(QtCore.QObject):
 	             subtabNameHack = None,
 		         app_id = None,
 	             app_id_REFACTOR_2015 = None,
-	             MEGA = None,
+	             APPX = None,
 		         data = None,
 		         columnConfig = None,
 	             config_page = None,
@@ -176,32 +176,18 @@ class Controller(QtCore.QObject):
 	             # SWALLOW
 	             columnWidth_overrideShitbang = qshot.NULL,
 	             #overrides = qshot.NULL,
-		         fiskeFett = qshot.NULL,
 
 
 	             **swallow
 		         ):
 		self.__debug('')
-##		#if app_id            not in ('', None, qshot.NULL): raise qshot.ArgumentError('app_id')
-##		if sortBy            not in ('SORT_FIELD', '', None, qshot.None): raise qshot.ArgumentError('sortBy')
-##		if groupBy           not in ('', None, qshot.NO_VALUE): raise qshot.ArgumentError('groupBy')
-##		if columnWidth_overrideShitbang not in (None, qshot.NULL): raise qshot.ArgumentError('columnWidth_overrideShitbang')
-		if 'overrides' in swallow:
-			raise DeprecationWarning('overrides')
-
-		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
-		if MEGA:
-			self.APP = MEGA
-		else:
-			self.APP = qshot._get_app_from_parent(parent)
-		if not self.APP:
-			print 'No App instance'
-		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
-
-		super(Controller, self).__init__(parent)
-		del(fiskeFett)
-
 		self.DICT = self.__dict__
+		super(Controller, self).__init__(parent)
+
+		if APPX:
+			self.appx = qshot.core.connect_to_app2(self, APPX, 'Controller')
+		else:
+			self.appx = None
 		self._initialArguments = locals().copy()
 		del(self._initialArguments['self'])
 
@@ -440,7 +426,7 @@ class Controller(QtCore.QObject):
 			groupBy = self.savedSettings.grouping(),
 			gridConfig = self.gridConfig, # merge
 		    objectName = self._name,
-		    MEGA = self.APP
+		    APPX = self.appx
 		)
 		if self.savedSettings.get('currentView'):
 			args['initialView'] = self.savedSettings['currentView']

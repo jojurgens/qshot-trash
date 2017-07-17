@@ -24,7 +24,7 @@ class Archiver(object):
 
     This works differently directly on Maya ASCII files, with no need to load
     them in Maya. It only exports references, and should not be confused with
-    the ARchigve Scene tool in Maya (``maya.app.general.zipScene``).
+    the Archive Scene tool in Maya (``maya.app.general.zipScene``).
 
     Adapted from the Archiver class in Anima by Erkan Ozgur Yilmaz -
     https://github.com/eoyilmaz/anima/blob/master/anima/env/mayaEnv/archive.py ::

@@ -33,9 +33,9 @@ class CompleterPopup(qg.QListView):
 
 class Completer(qg.QCompleter):
 
-	def __init__(self, words, parent, APP, column = ''):
+	def __init__(self, words, parent, APPX, column = ''):
 		super(Completer, self).__init__(words, parent)
-		self.APP = APP
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'TagCompleter')
 		self.setCaseSensitivity(Qt.CaseInsensitive)
 		self.setPopup(CompleterPopup(parent))
 
@@ -56,11 +56,12 @@ class Editor2(xmultitagedit.XMultiTagEdit):
 	valueChanged = qc.pyqtSignal(object, unicode)
 	__debug = register_logger(_LOGNAME + '.Editor2').debug
 
-	def __init__(self, parent, APP=None):## , column=None):#, completer_class, entity_type=None, project_id=None):
+	def __init__(self, parent, APPX=None):## , column=None):#, completer_class, entity_type=None, project_id=None):
 		super(Editor2, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.__debug('')
-		self.APP = APP or qshot._get_app_from_parent(parent)
+		if APPX:
+			self.appx = qshot.core.connect_to_app2(self, APPX, 'TagEditor2')
 
 		self.tagCreated.connect(self._emitValueChanged)
 		self.tagRemoved.connect(self._emitValueChanged)
@@ -111,7 +112,7 @@ class Editor2(xmultitagedit.XMultiTagEdit):
 		# SmAssetCompleter(words, parent, column, pconfig)
 		# AssetCompleter(words, parent, APP, entity_type = '', project_id = None, column = '')
 		if completer is None:
-			completer = self._completerClass(None, self, self.APP, **self._completer_arguments)
+			completer = self._completerClass(None, self, self.appx, **self._completer_arguments)
 		super(Editor2, self).setCompleter(completer)
 		return
 
@@ -136,18 +137,21 @@ class Dialog(qg.QDialog):
 	with Add, remove and Replace radioButtons"""
 	valueChanged = qc.Signal(str, list)
 
-	def __init__(self, parent = None, MEGA = None, column = None,
-	             entity_type = None, project_id = None,
-	             dataClass = None, setDefaultCompleter = True, **kwargs):
+	def __init__(self, parent, APPX,
+	             column = None,
+	             entity_type = None,
+	             project_id = None,
+	             dataClass = None,
+	             setDefaultCompleter = True, **kwargs):
 		super(Dialog, self).__init__(parent)
-		self.APP = MEGA
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'TagDialog')
 ##		self._project_id = project_id
 ##
 ##		if dataClass:
 ##			self._data
 ##		else:
 ##			self._data = scratch.DataDildo(entity_type, project_id)
-##		self.APP = qshot._get_app_from_parent(parent)
+
 		self.resize(197, 143)
 		self.setWindowTitle('Edit Tags')
 		self.verticalLayout = qg.QVBoxLayout(self)
@@ -163,7 +167,7 @@ class Dialog(qg.QDialog):
 		self.f_remove.setText('Remove')
 		self.horizontalLayout.addWidget(self.f_remove)
 		self.verticalLayout.addLayout(self.horizontalLayout)
-		self.tagEdit = Editor2(self, self.APP)
+		self.tagEdit = Editor2(self, self.appx)
 		self.tagEdit.setCompleterClass(None, column,
 		                               instaLoad=True,
 		                               entity_type=entity_type,

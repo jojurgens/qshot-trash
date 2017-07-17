@@ -131,14 +131,13 @@ def standalone(parent, config_global):
 		__id__ = ('qScripts', 'FcpCutList')
 		PAGES = {}
 
-	APP = App()
+	APPX = App()
 
 	if not config_global:
 		from qshot.gui.main_config import GuiConfig
-		config_global = GuiConfig(parent, APP=APP)
+		config_global = GuiConfig(parent, FUCKFAIL)
 
-	page = Page(parent,
-	            MEGA = APP,
+	page = Page(parent, APPX,
                 #app_id = ('qScripts', 'FcpCutList'),
                 project = _default_projects['no_project'],
                 projectname = _default_projects['no_project']['code'],

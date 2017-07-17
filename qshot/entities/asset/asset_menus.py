@@ -80,7 +80,7 @@ def assetmenu_file_operations(self):
 ##		def changePaths(parent):
 ##			if not getattr(parent,'_changePathsAction', None):
 ##				from qshot.gui.widgets.filepath_widgets import ChangePathsAction
-##				parent.changePathsAction = ChangePathsAction(parent.APP, 'Asset', 'path_root',
+##				parent.changePathsAction = ChangePathsAction(parent.appx, 'Asset', 'path_root',
 ##				                                             getEntitiesFunction=parent.selectedEntities)
 ##			parent.changePathsAction.showGui(self)
 ##

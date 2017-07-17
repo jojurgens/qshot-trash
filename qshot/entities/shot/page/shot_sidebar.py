@@ -404,9 +404,9 @@ class _Box_SmShotData(sidebar_box2.Box_FilterRows):
 ##			self.TAGS_2016.mainLayout.insertWidget(0, icon)
 ##			self.TAGS_2016.label.setFixedSize(50,15)
 
-		APP = qshot._get_app_from_parent(self.parent()) # 2.6.5 tags
-		if APP:
-			APP.gui.register_widget('Shot', project_id,
+		appi = qshot._get_app_from_parent(self.parent()) # 2.6.5 tags
+		if appi:
+			appi.gui.register_widget('Shot', project_id,
 			                        'tagCombo', self.TAGS_2016)
 
 	def __load_and_filters(): pass
@@ -798,9 +798,9 @@ def tagFiltersHack(self, api_cache, project_id):
 	#self.TAGS_2016.mainLayout.insertWidget(0, icon)
 	#self.TAGS_2016.label.setFixedSize(50,15)
 
-	APP = qshot._get_app_from_parent(self.parent())
-	if APP:
-		APP.gui.register_widget('Shot', project_id,
+	appi = qshot._get_app_from_parent(self.parent())
+	if appi:
+		appi.gui.register_widget('Shot', project_id,
 		                        'tagCombo', self.TAGS_2016)
 
 	if self.config_page.projectname=='solan3': # dbconfig
@@ -827,9 +827,9 @@ def tagFiltersHack(self, api_cache, project_id):
 		#self.TAGS_2016_vfx.label.setFixedSize(50,15)
 		#self.TAGS_2016_vfx.label.setText('Vfx ')
 
-		APP = qshot._get_app_from_parent(self.parent())
-		if APP:
-			APP.gui.register_widget('Shot', project_id,
+		appi = qshot._get_app_from_parent(self.parent())
+		if appi:
+			appi.gui.register_widget('Shot', project_id,
 			                        'tagCombo_vfx', self.TAGS_2016_vfx)
 
 

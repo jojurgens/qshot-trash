@@ -678,7 +678,7 @@ class EditMenu(QtGui.QMenu):
 		current_shot = daddy.current_entity
 		if what=='copy_shotdata':
 			if not current_shot:
-				daddy.APP.show_warning('No shot loaded')
+				daddy.appx.show_warning('No shot loaded')
 				return
 			QtGui.QApplication.clipboard().setText('PASTE SHOT: %s' % current_shot['id'])
 			return
@@ -691,7 +691,7 @@ class EditMenu(QtGui.QMenu):
 ##			clipboard = QtGui.QApplication.clipboard()
 			text = QtGui.QApplication.clipboard().text()
 			if not text.startswith('PASTE SHOT:'):
-				self.parent().APP.show_warning('No shot in paste buffer')
+				daddy.appx.show_warning('No shot in paste buffer')
 				return
 			source_shot_id = int(text.split(' ')[-1])
 			shot_actions.pasteShotData(self.parent(), source_shot_id, current_shot,
@@ -707,8 +707,7 @@ class EditMenu(QtGui.QMenu):
 
 
 class SmAssetCompleter(tagEditor2.Completer):
-	def __init__(self, words, parent, APP, column, pconfig):
-		self.APP = APP
+	def __init__(self, words, parent, APPX, column, pconfig):
 		if column=='prop':
 			words = pconfig.PROPS
 		elif column=='puppet':

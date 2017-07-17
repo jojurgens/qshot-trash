@@ -23,7 +23,7 @@ class LinkedTasksTab(LinkedTasksTab):
         # better way. But just testing import mechanism anyway
         #self.args['config_page']['gridConfig']['grouping_NEW_CONFIG'] = 'parent_step'
         #self.args['config_page']['gridConfig']['squad diddley'] = 'digga digga dooh'
-        self.content = self.page_module.Page(self, **self.args)
+        self.content = self.page_module.Page(self, self.appx, **self.args)
 
         self.content.HACKSHIT_EntityTabWidget_Page = self.HACKSHIT_EntityTabWidget_Page
         self.content.HACKSHIT_EntityTabWidget = self.HACKSHIT_EntityTabWidget

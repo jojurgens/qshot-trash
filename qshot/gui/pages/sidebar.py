@@ -65,7 +65,7 @@ class SideBarGui(object): # this ain't no implementish
 		self.DADDY = daddy
 		assert isinstance(daddy, SideBar)
 		self.config_page = daddy.config_page
-		self.appSb2019 = daddy.appSb2019
+		self.appx = qshot.core.connect_to_app2(self, daddy.appx, 'SideBarGui')
 		self.boxes = daddy.boxes
 		self.accordions = daddy.accordions
 		self.SEARCH_FIELD_UGLY_HACK = daddy.SEARCH_FIELD_UGLY_HACK
@@ -147,7 +147,7 @@ class SideBar(stateful.StatefulScrollArea):
 
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None,
 	             SEARCH_FIELD_UGLY_HACK = None,
-	             appSb2019=None):
+	             APPX=None):
 		self.DICT = self.__dict__
 		self.LOAD_IDS = []
 		self.SEARCH_FIELD_UGLY_HACK = SEARCH_FIELD_UGLY_HACK
@@ -158,7 +158,7 @@ class SideBar(stateful.StatefulScrollArea):
 		# entity_page._build_sidebar()
 
 		_WIDGETNAMEX = _WIDGETNAMEX or config_page['name'] + '/SideBar'
-		self.appSb2019 = appSb2019
+		self.appx = self.appx = qshot.core.connect_to_app2(self, APPX, 'SideBar')
 		self._info("SideBar <%s> name='%s'" % (self.__class__.__name__, _WIDGETNAMEX))
 
 		super(SideBar, self).__init__(parent, _WIDGETNAMEX, config_page)

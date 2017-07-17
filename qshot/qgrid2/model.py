@@ -360,7 +360,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		colConfigX = self.COLUMNS.get(index.column())
 		# The model is NOT updated here, as would be the usual Qt workflow.
 		# Instead, the DATA_EDITED signal is picked up by entity_grid.Grid._onDataChanged()
-		# which calls APP.set_value(). The result is passed on to entity_grid_inject.updateChangedColumn()
+		# which calls App.set_value(). The result is passed on to entity_grid_inject.updateChangedColumn()
 		# In the future we should reimplement normal updating of the model here,
 		# to make it work outside Qshot
 		# args: colName, rows, value, caller

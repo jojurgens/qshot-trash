@@ -254,8 +254,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 	def _set_toolbar(self):#, width=None, height=None):
 		self.__debug('')
-		toolbar = note_toolbar.ToolBar(self.widget,
-		                               MEGA = self.APP,
+		toolbar = note_toolbar.ToolBar(self.widget, self.appx,
 		                               page_type = self.page_type,
 		                               project = {'code': self.projectname},
 		                               config_global = self.config_global,

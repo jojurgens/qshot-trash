@@ -19,9 +19,9 @@ class DetailsForm(details.ProjectDetails):
 	page_type = 'Project'
 	__debug = qshot.loggers.register_logger(_LOGNAME).debug
 
-	def __init__(self, parent, projectname='', ui=project_details_ui, *swallow):
+	def __init__(self, parent, APPX, projectname='', ui=project_details_ui, *swallow):
 		self.__debug('')
-		super(DetailsForm, self).__init__(parent, ui)
+		super(DetailsForm, self).__init__(parent, APPX, ui)
 
 		for k in ('root', 'online', 'offline', 'movie', 'archive', 'tape'):
 			lineEdit     = getattr(self.gui, 'f_path_'+k, None)

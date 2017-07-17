@@ -79,7 +79,7 @@ class MsSyncApp(qshot.core.Application):
 
 
 	def load(self, entity_type, project, lazy=True):
-		self.tasklist = ms_sync.MsToQshot(entity_type, project, lazy=True, MEGA=self)
+		self.tasklist = ms_sync.MsToQshot(entity_type, project, lazy=True, APPX=self)
 		self.tasklist.connect()
 
 		self.tasklist.main()
@@ -141,8 +141,8 @@ class MsSyncApp(qshot.core.Application):
 
 
 def show_gui(_splashscreen=None):
-	app = MsSyncApp()
-	app.show()
+	appx = MsSyncApp()
+	appx.show()
 	if _splashscreen:
 		_splashscreen.hide()
 		_splashscreen.deleteLater()
@@ -152,7 +152,7 @@ def show_gui(_splashscreen=None):
 	print 'Import api: %s' % round(time.time()-_tm, 3); _tm = time.time()
 	qshot.api.find('Project', code='pelle2')
 	print 'Find stuff: %s seconds' % round(time.time()-_tm, 3)
-	app.exec_()
+	appx.exec_()
 	print 'Total balooba: %s seconds' % round(time.time()-_TM, 3)
 
 if __name__=='__main__':

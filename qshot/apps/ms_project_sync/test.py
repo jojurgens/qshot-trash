@@ -27,7 +27,7 @@ class Test_MsSyncApp(ms_app.MsSyncApp):
 		self.window.signal_command.connect(self.execute_command)
 
 	def load(self, entity_type, project, lazy=True):
-		self.tasklist = Test_TaskList('Asset', 'elias', MEGA=self, lazy=True)
+		self.tasklist = Test_TaskList('Asset', 'elias', APPX=self, lazy=True)
 		self.tasklist.connect()
 
 		#if 'qshot-dev' in __file__:
@@ -214,9 +214,9 @@ CHANGES = [qshot.sdict(**{'atttribute': u'anchor_rusty Priority > priority',
 
 if __name__=='__main__':
 	ms_app
-	app = Test_MsSyncApp()
-	app.show()
+	appx = Test_MsSyncApp()
+	appx.show()
 	if _splashscreen:
 		_splashscreen.hide()
 		_splashscreen.deleteLater()
-	app.exec_()
+	appx.exec_()

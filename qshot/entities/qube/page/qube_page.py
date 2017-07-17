@@ -85,13 +85,12 @@ import qshot.lib.spyder.icon_manager as ima
 import qshot.qt.darkscheme as scheme
 
 class Window(QtGui.QMainWindow):
-	def __init__(self, app):
+	def __init__(self, APPX):
 		super(Window, self).__init__(None)#app_id = qshot.__id__)
 		tm = time.time()
 		self.DICT = self.__dict__
-		self.APP = app
-		self.config_global = main_config.GuiConfig(self, APP=app,
-		                                           standalone=True)
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'QubeWindow')
+		self.config_global = main_config.GuiConfig(self, self.appx, standalone=True)
 		self.build()
 		self.setWindowTitle('Kuk')
 		#self.setWindowIcon(qicons.launcher.tools.QIcon)
@@ -102,8 +101,7 @@ class Window(QtGui.QMainWindow):
 	def build(self):
 		tm = TM = time.time()
 		no_project = default_projects['no_project']
-		self.page = Page(None,
-		                 MEGA = self.APP,
+		self.page = Page(self, self.appx,
 		                 project = no_project,
 		                 projectname = no_project['code'],
 				         config_global = self.config_global,
@@ -134,7 +132,7 @@ class Window(QtGui.QMainWindow):
 		qsettings.setValue('Window_state', self.saveState())
 
 	def restoreSettings(self):
-		qsettings = QtCore.QSettings(*self.APP.__id__)
+		qsettings = QtCore.QSettings(*self.appx.__id__)
 		if not qsettings.allKeys():
 			self.resize(1500, 800)
 		if qsettings.value('Window_geo'):
@@ -172,6 +170,6 @@ class QMachinesApp(qshot.core.Application):
 		self.window.page.loadManager.load()
 
 if __name__=='__main__':
-	app = QMachinesApp()
+	appx = QMachinesApp()
 	#app.apply_dark_scheme()
-	app.exec_()
+	appx.exec_()

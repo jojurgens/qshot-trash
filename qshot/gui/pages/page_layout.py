@@ -38,14 +38,11 @@ def WITH(x):
 class PageLayout(qtw.qWidget):
 	__debug = register_logger(_LOGNAME+'.PageLayout').debug
 
-	def __init__(self, parent, config_page, classes=None, page=None, MEGA=None):
+	def __init__(self, parent, APPX, config_page, classes=None, page=None):
 		super(PageLayout, self).__init__(parent, 'PageLayout')
 		self.__debug('')
-		self.APP = MEGA
-		if qshot.MEGA and not MEGA:
-			raise RuntimeError('MEGA')
-		if not qshot.MEGA and MEGA:
-			raise RuntimeError('MEGA')
+
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'PageLayout')
 
 		if _DEBUG_COLORS:
 			color = [int(x*255) for x in _COLORS['colors'][0]]
@@ -126,7 +123,7 @@ class PageLayout(qtw.qWidget):
 	def _add_splitter_main_vertical__rightSplitter(self):
 		self.mainSplitter_rightWidget = _MainSplitterRight(self, 'mainSplitter_right', 'vertical',
 		                                                   'mainSplitter_right #384 parent: splitter_main_vertical',
-		                                                   self.APP)
+		                                                   self.appx)
 		self.mainSplitter_rightLayout = self.mainSplitter_rightWidget.layout()
 		self.splitter_main_vertical.addWidget(self.mainSplitter_rightWidget)
 
@@ -393,13 +390,10 @@ class SidebarWidget(qtw.qWidget):
 
 
 class _MainSplitterRight(qtw.qWidget):
-	def __init__(self, parent, objectName, direction, tip, MEGA):
+	def __init__(self, parent, objectName, direction, tip, APPX):
 		super(_MainSplitterRight, self).__init__(parent, objectName)
-		self.APP = MEGA
-		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
-		if qshot.MEGA and not MEGA:
-			raise RuntimeError('MEGA')
-		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		self.appx = qshot.core.connect_to_app2(self, APPX, '_MainSplitterRight')
+
 		self._stuff = {}
 		self.setObjectName(objectName)
 		if direction == 'vertical':
@@ -429,15 +423,15 @@ class _MainSplitterRight(qtw.qWidget):
 	def insertTabWidget(self, config, HACK_SHIT_daddy_Page=None,
 	                    tabPosition=QtGui.QTabWidget.North):
 		import qshot.gui.pages.entity_tabs as entity_tabs
-		self.tabWidget = entity_tabs.SidebarRight(self, config,
-		                                          HACK_SHIT_daddy_Page, MEGA=self.APP)
+		self.tabWidget = entity_tabs.SidebarRight(self, self.appx, config,
+		                                          HACK_SHIT_daddy_Page)
 		self.tabWidget.setTabPosition(tabPosition)
 		return self.tabWidget
 
 	def _uglyHack_injectSplitter(self, pageLayout, objectName):
 		"""
 		Unbelievably ugly hack: Creating the splitter for right side panel here.
-		This makes no sense, but thew hole pageLayout class just gives me nose bleeds,
+		This makes no sense, but the whole pageLayout class just gives me nose bleeds,
 		so leave as is for now"""
 		self._splitter = \
 		    stfl.StatefulSplitter(pageLayout, objectName,

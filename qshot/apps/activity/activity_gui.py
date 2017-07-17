@@ -1,12 +1,13 @@
 
+import qshot
 from qshot.qt import QtCore, QtGui, QtWebKit
 
 
 class ActivityTab(QtGui.QWidget):
-	def __init__(self, parent, addTabCallback, config_page, app):
+	def __init__(self, parent, APPX, addTabCallback, config_page):
 		super(ActivityTab, self).__init__(parent)
 		self.config_page = config_page
-		self.APP = app
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'ActivityTab')
 		lay = QtGui.QVBoxLayout(self)
 		self.textEdit = QtWebKit.QWebView(self)
 		self._threads = []
@@ -82,7 +83,7 @@ class ActivityLoadThread(QtCore.QThread):
 		self.result.emit(self, html)
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	widget = ActivityTab(None, None)
 	widget.show()
-	app.exec_()
+	qapp.exec_()

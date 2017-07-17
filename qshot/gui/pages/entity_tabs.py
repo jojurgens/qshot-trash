@@ -115,20 +115,22 @@ class EntityTabWidget(__EntityTabWidgetBase):
 	signal_subTabs_lazyWidgetBuilt = QtCore.Signal(object, str, str, object, object)
 	"""Emits TabWidget, code, label, LazyWidget, Widget"""
 
-	def __init__(self, parent, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None,
-	             MEGA=None, tabConfig=None, **kwargs):
+	def __init__(self, parent, APPX, SUBTAB_ARGS,
+	             HACK_SHIT_daddy_Page=None,
+	             tabConfig=None, **kwargs):
 		self.__debug('')
 		self._DICT = self.__dict__
 		self.config_page = SUBTAB_ARGS.pop('config_page')
 		self._WIDGETNAMEX = self.config_page['name'] + '/SubTabs'
-		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
-		self.LOAD_ID = None
-		self.APP = MEGA
-
-		self._stopMotion = self.config_page['project'].get('technique') == 'Stop Motion'
 
 		super(EntityTabWidget, self).__init__(parent,
 				                              objectName=self._WIDGETNAMEX)
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'EntityTabWidget')
+
+		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
+		self.LOAD_ID = None
+
+		self._stopMotion = self.config_page['project'].get('technique') == 'Stop Motion'
 
 		if not CONFIG.SPLITTABWIDGET:
 			self.tabBar().setObjectName('EntityTabs-tabBar')
@@ -228,7 +230,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 	def addLazyTab(self, class_, tabname, label, icon, **kwargs):
 		self.__debug('%s %s' % (class_.__name__, tabname))
 		def build_method():
-			self.tabs[tabname] = class_(self, config_page=self.config_page, **kwargs)
+			self.tabs[tabname] = class_(self, self.appx, config_page=self.config_page, **kwargs)
 			self.tabs[tabname].fuckName = tabname
 			return self.tabs[tabname]
 
@@ -488,27 +490,22 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 	_OVERRIDE_TOOLBAR_FIX_THIS = None
 	__debug = loggers.register_logger(_LOGNAME+'.EntityTab').debug
 
-	def __init__(self,
-		         parent,
-		         page_type,
+	def __init__(self, parent, APPX, page_type,
 		         parent_page_config,
 		         initialView = 'boxView',
 	             defaultGrouping = None, # grouping2017
 		         sortBy = '',
-	             MEGA = None,
 		         #config_page = None,
 		         toolbar_module = None,
 	             gridConfig = None):
 		# DEBUG 2016-02-20: all the derrived classes only pass parent, page_type,
 		# parent_page_config and page_type is already set as _widget_namex
 		# 2016-03-04 - ALSO pass APP
-
-		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
-		if not MEGA:
-			# fuckit, deal w later
-			self.APP = qshot._get_app_from_parent(parent)
-		else:
-			self.APP = MEGA
+		assert isinstance(parent, QtGui.QWidget)
+		assert isinstance(APPX, qshot.core.Application)
+		assert isinstance(page_type, basestring)
+		#assert 'PageConfig' in type(self.config_page)
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'EntityTab')
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 		if page_type != self._widget_namex:
@@ -599,7 +596,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			                                     self.parent_page_config['projectname'],
 			                                     'page')
 
-		self.content = page_module.Page(self, **self.args)
+		self.content = page_module.Page(self, self.appx, **self.args)
 
 		self.content.HACKSHIT_EntityTabWidget_Page = self.HACKSHIT_EntityTabWidget_Page
 		self.content.HACKSHIT_EntityTabWidget = self.HACKSHIT_EntityTabWidget
@@ -935,10 +932,10 @@ class SidebarRight(EntityTabWidget):
 
 class QTakeTab(EntityTab):
 	_widget_namex = 'Qtake'
-	def __init__(self, parent, config_page):
+	def __init__(self, parent, APPX, config_page):
 		#self.__debug('')
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/QTakeTab'
-		super(QTakeTab, self).__init__(parent, 'Shot', config_page)
+		super(QTakeTab, self).__init__(parent, APPX, 'Shot', config_page)
 
 	def build(self):
 		import qshot.ui.take_panel_ui as take
@@ -949,9 +946,9 @@ class QTakeTab(EntityTab):
 
 class NoteTab(EntityTab):
 	_widget_namex = 'NoteTab'
-	def __init__(self, parent, config_page):
+	def __init__(self, parent, APPX, config_page):
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/NoteTab'
-		super(NoteTab, self).__init__(parent, 'NoteTab', config_page)
+		super(NoteTab, self).__init__(parent, APPX, 'NoteTab', config_page)
 
 	def build(self):
 		pageType = self.parent_page_config.page_type
@@ -965,7 +962,7 @@ class NoteTab(EntityTab):
 		tm = time.time()
 
 		import qshot.entities.note.note_application as note_application
-		noteApp = note_application.NoteGuiApp(parent_app = self.APP,
+		noteApp = note_application.NoteGuiApp(parent_app = self.appx,
 	                                          parent_widget = self,
 		                                      config_page = config_page)
 		noteWidget = noteApp.build(self)
@@ -1036,10 +1033,10 @@ class LinkedShotsTab(EntityTab):
 	_widget_namex = 'LinkedShotsTab'
 	__debug = loggers.register_logger(_LOGNAME+'.LinkedShotsTab').debug
 
-	def __init__(self, parent, config_page):
+	def __init__(self, parent, APPX, config_page):
 		self.__debug('')
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/LinkedShotsTab'
-		super(LinkedShotsTab, self).__init__(parent, 'Shot', config_page)
+		super(LinkedShotsTab, self).__init__(parent, APPX, 'Shot', config_page)
 
 
 	def load(self, entities):
@@ -1054,10 +1051,10 @@ class SeqList_on_AssPage(EntityTab):
 	_widget_namex = 'Linked_Asset_to_Seqs'
 	__debug = loggers.register_logger(_LOGNAME+'.SeqList_on_AssPage').debug
 
-	def __init__(self, parent, config_page):
+	def __init__(self, parent, APPX, config_page):
 		self.__debug('')
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/SeqList_on_AssPage'
-		super(SeqList_on_AssPage, self).__init__(parent, 'Sequence', config_page)
+		super(SeqList_on_AssPage, self).__init__(parent, APPX, 'Sequence', config_page)
 
 
 	def load(self, data):
@@ -1103,10 +1100,10 @@ class SeqTab_Linked_Assets(EntityTab):
 	_widget_namex = 'SeqTab_Linked_Assets'
 	__debug = loggers.register_logger(_LOGNAME+'.SeqTab_Linked_Assets').debug
 
-	def __init__(self, parent, config_page):
+	def __init__(self, parent, APPX, config_page):
 		self.__debug('')
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/SeqTab_Linked_Assets'
-		super(SeqTab_Linked_Assets, self).__init__(parent, 'Asset', config_page)
+		super(SeqTab_Linked_Assets, self).__init__(parent, APPX, 'Asset', config_page)
 
 
 	def load(self, data):
@@ -1140,10 +1137,10 @@ class ShotList_on_AssPage(EntityTab):
 	_widget_namex = 'ShotList_on_AssPage'
 	__debug = loggers.register_logger(_LOGNAME+'.ShotList_on_AssPage').debug
 
-	def __init__(self, parent, config_page):
+	def __init__(self, parent, APPX, config_page):
 		self.__debug('')
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/ShotList_on_AssPage'
-		super(ShotList_on_AssPage, self).__init__(parent, 'Shot', config_page)
+		super(ShotList_on_AssPage, self).__init__(parent, APPX, 'Shot', config_page)
 
 
 	def load(self, data):
@@ -1171,10 +1168,10 @@ class LinkedVersionsTab(EntityTab):
 	_widget_namex = TABNAMES['version']
 	__debug = loggers.register_logger(_LOGNAME+'.LinkedVersionsTab').debug
 
-	def __init__(self, parent, config_page):
+	def __init__(self, parent, APPX, config_page):
 		self.__debug('')
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/' + TABNAMES['version']
-		super(LinkedVersionsTab, self).__init__(parent, TABNAMES['version'], config_page)
+		super(LinkedVersionsTab, self).__init__(parent, APPX, TABNAMES['version'], config_page)
 
 		if SHOW_SUBPANEL:
 			self.sub_panel = VersionSubPanel(self, config_page)
@@ -1206,12 +1203,12 @@ class LinkedTasksTab(EntityTab):
 	_widget_namex = 'Task'
 	__debug = loggers.register_logger(_LOGNAME+'.LinkedTasksTab').debug
 
-	def __init__(self, parent, config_page):
+	def __init__(self, parent, APPX, config_page):
 		self.__debug('')
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/LinkedTasksTab'
 		self.__debug(self._WIDGETNAMEX)
 		self._last_loaded_data = None # 2.6.6
-		super(LinkedTasksTab, self).__init__(parent, 'Task', config_page,
+		super(LinkedTasksTab, self).__init__(parent, APPX, 'Task', config_page,
 				                             initialView='gridView', sortBy='SORT_FIELD')
 
 	def load(self, data):
@@ -1311,10 +1308,10 @@ class TabBar(QtGui.QTabBar):
 class AssetfileTab(EntityTab):
 	_widget_namex = TABNAMES['gallery']
 
-	def __init__(self, parent, config_page, link_type):
+	def __init__(self, parent, APPX, config_page, link_type):
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/' + TABNAMES['gallery']
 		self._link_type = link_type
-		super(AssetfileTab, self).__init__(parent, TABNAMES['gallery'], config_page)
+		super(AssetfileTab, self).__init__(parent, APPX, TABNAMES['gallery'], config_page)
 
 	def build(self):# bug737 lazy showEvent buyild not working
 		super(AssetfileTab, self).build()
@@ -1331,11 +1328,11 @@ class AssetfileTab(EntityTab):
 class LinkedAssetsTab(EntityTab):
 	_widget_namex = 'LinkedAssetsTab'
 
-	def __init__(self, parent, linked_entity_type, config_page):
+	def __init__(self, parent, APPX, linked_entity_type, config_page):
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/LinkedAssetsTab'
 		import qshot.entities.asset.page.linked_assets_toolbar as module
 		self.linked_entity_type = linked_entity_type
-		super(LinkedAssetsTab, self).__init__(parent, 'Asset', config_page,
+		super(LinkedAssetsTab, self).__init__(parent, APPX, 'Asset', config_page,
 				                              initialView='gridView',
 				                              toolbar_module = module)
 
@@ -1372,10 +1369,10 @@ class LinkedTakesTab(EntityTab):
 	_widget_namex = 'LinkedTakesTab'
 	__debug = loggers.register_logger(_LOGNAME+'.LinkedTakesTab').debug
 
-	def __init__(self, parent, config_page):
+	def __init__(self, parent, APPX, config_page):
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/LinkedTakesTab'
 		#import qshot.entities.asset.page.linked_assets_toolbar as module
-		super(LinkedTakesTab, self).__init__(parent, 'Take', config_page,
+		super(LinkedTakesTab, self).__init__(parent, APPX, 'Take', config_page,
 				                             initialView='gridView',
 				                             toolbar_module = None)
 
@@ -1438,9 +1435,9 @@ class LinkedTakesTab(EntityTab):
 
 class ShotCardTab(EntityTab):
 	_widget_namex = 'ShotCardTab'
-	def __init__(self, parent, config_page):
+	def __init__(self, parent, APPX, config_page):
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/ShotCardTab'
-		super(ShotCardTab, self).__init__(parent, 'ShotCard', config_page,
+		super(ShotCardTab, self).__init__(parent, APPX, 'ShotCard', config_page,
 				                          initialView = None,
 				                          toolbar_module = None)
 
@@ -1528,12 +1525,12 @@ class ExploreTab(_base):
 	_widget_namex = 'Explore'
 	__debug = loggers.register_logger(_LOGNAME+'.ExploreTab').debug
 
-	def __init__(self, parent, config_page):
+	def __init__(self, parent, APPX, config_page):
 		self.__debug('')
 		tm = time.time()
 		self._WIDGETNAMEX = config_page['name']+'/ExploreTab'
 		super(ExploreTab, self).__init__(parent)
-		self.APP = qshot._get_app_from_parent(parent)
+		self.appx = qshot.core.connect_to_app2(parent, APPX, 'ExploreTab')
 
 		for k in ('projectname', 'app_id', 'config_global'):
 			assert k in config_page
@@ -1543,7 +1540,7 @@ class ExploreTab(_base):
 		self.setLayout(layout)
 
 		from qshot.gui.explorer_widget import ExplorerWidget
-		self.content = ExplorerWidget(self, SUBTAB_ARGS=config_page)
+		self.content = ExplorerWidget(self, self.appx, SUBTAB_ARGS=config_page)
 		layout.addWidget(self.content)
 		loggers.timing('Build', 'EntTab built ExploreTab', tm)
 

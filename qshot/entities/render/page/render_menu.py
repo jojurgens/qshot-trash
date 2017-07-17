@@ -125,7 +125,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	##	if hasattr(plugin, 'askUser'):
 	##		ask = plugin.askUser(jobs=jobs)
 	##
-	##		if not self.APP.gui.show_question2(ask['text'],
+	##		if not self.appx.gui.show_question2(ask['text'],
 	##		                               title = ask['title'],
 	##		                               #detailed_text = ask['detailed_text'],
 	##		                               informative_text = ask['info_text']):

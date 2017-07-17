@@ -51,20 +51,6 @@ class PublishApp(qshot.core.Application):
 			self.project = default_projects['default']
 		isinstance(self.gui, qshot.core.Gui)
 
-
-	def launch(self, splashscreen=None):
-		self._log.debug('')
-		self.gui._GUI_build(published_window.PublishedWindow)
-		self._install_commands()
-		self.window.show()
-		self.gui._GUI_exec_(splashscreen=splashscreen)
-
-##	def build_gui(self):
-##		self.window = published_window.PublishedWindow(self._parent_widget, self)
-##		self.window._closed.connect(self.shutdown)
-##		self.window.show()
-
-
 	def _install_commands(self):
 		self._log.debug('')
 		# Delay adding commands until we have the gui, since CommandManager is a
@@ -227,8 +213,8 @@ class PublishApp(qshot.core.Application):
 		sys.exit(0)
 
 
-def screenGrab(APP, entities):
-	actions.screenGrab(APP, entities)
+def screenGrab(APPX, entities):
+	actions.screenGrab(APPX, entities)
 
 def _launch_parented_single_instance(parent):
 	"""Used to show QLoad inside Maya (I think)"""
@@ -254,32 +240,15 @@ def _launch_parented_single_instance(parent):
 		print 'QLOAD imports',round(time.time()-tm, 3)
 		tm = time.time()
 
-		app = pub_app.PublishApp()
-		app.show()
+		appx = pub_app.PublishApp()
+		appx.show()
 
 		splashscreen.hide()
 		splashscreen.deleteLater()
-		parent._qload2_app = weakref.proxy(app)
+		parent._qload2_app = weakref.proxy(appx)
 
 		print 'QLOAD build',round(time.time()-tm, 3)
 		print 'QLOAD total',round(time.time()-tm_total, 3)
 	else:
 		parent._qload2_app.show()
 	return parent._qload2_app
-
-
-def launch():
-	import qshot.core._qt as _qt
-	app = PublishApp()
-	app.launch(splashscreen=_splashscreen)
-
-
-if __name__=='__main__':
-	launch()
-	#app = PublishApp()
-	#app.show()
-	#if _splashscreen:
-	#	_splashscreen.hide()
-	#	_splashscreen.deleteLater()
-	#print 'Showed Publish window in %s seconds' % round(time.time()-_TM, 3)
-	#app.exec_()

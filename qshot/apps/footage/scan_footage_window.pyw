@@ -18,5 +18,5 @@ if __name__ == "__main__":
 	#print sys.argv
 	#ARGS = eval(sys.argv[1])
 	#_project = {'code': u'odd', 'id': 977, 'path_root': u'N:/Odd'}
-	app = scan_footage.BatchGuiApp(None, None, **args)
-	app.exec_()
+	appx = scan_footage.BatchGuiApp(None, None, **args)
+	appx.exec_()

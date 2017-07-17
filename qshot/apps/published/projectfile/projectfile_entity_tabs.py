@@ -90,10 +90,10 @@ class LogTab(EntityTab):
 	def build(self):
 		import qshot.qt.qthelpers as qth
 		class Menu(QtGui.QMenu):
-			def __init__(self, parent, MEGA):
+			def __init__(self, parent, APPX):
 				assert parent is not None
 				super(Menu, self).__init__(parent)
-				self.APP = MEGA
+				self.appx = qshot.core.connect_to_app2(self, APPX, 'LogTab/menu')
 				qth.makeAction(self, 'Clear', self.clearLog)
 
 			def clearLog(self):

@@ -90,7 +90,7 @@ class TaskFilterBox(QtGui.QFrame):
 
 
 	def __init__(self, parent, what, lazy=False, height=None,
-		         values=None, show_count=False, appSb2019=None,
+		         values=None, show_count=False, APPX=None,
 		         _debug_printing=False):
 		super(TaskFilterBox, self).__init__(parent)
 		self._debug2('')
@@ -98,8 +98,8 @@ class TaskFilterBox(QtGui.QFrame):
 		assert isinstance(parent, QtGui.QWidget)
 		assert isinstance(lazy, bool)
 		assert isinstance(what, basestring)
-		assert appSb2019 is not None
-		self.appSb2019 = appSb2019
+		assert APPX is not None
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'TaskFilterBox')
 
 		assert parent.objectName()
 		self.setObjectName(parent.objectName()+'/gridFilterBox:'+what)
@@ -532,9 +532,9 @@ class DateBox(QtGui.QWidget):
 
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.taskbox.DateBox')
 
-	def __init__(self, parent, what, appSb2019):
+	def __init__(self, parent, what, APPX):
 		super(DateBox, self).__init__(parent)
-		self.appSb2019 = appSb2019
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'DateBox')
 		self.what = what
 		self.build()
 

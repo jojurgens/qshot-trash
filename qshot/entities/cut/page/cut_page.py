@@ -155,11 +155,11 @@ class Page(shot_page.Page):
 		# this really belongs to, EntityPage_Gui, but just keep it here to make a few things easier
 		gui = self.GUI
 		tagWidget = TagEditPanel(self.widget, self.config_page,
-		                         'Shot Tags', MEGA=self.APP)
+		                         'Shot Tags', APPX=self.appx)
 		injectWidget_notePanel(self, tagWidget)
 		tagWidget.hide()
 
-		gui.filterBar = cut_toolbar.FilterWidget(self.widget, self.APP)
+		gui.filterBar = cut_toolbar.FilterWidget(self.widget, APPX=self.appx)
 		gui.filterBar.filters_changed.connect(self.filterData) # emit something
 		gui.filterBar.loadEdl.connect(self.load)
 
@@ -267,9 +267,10 @@ def filterData(page, text='', **swallow):
 class TagEditPanel(QtGui.QWidget):
 	from qshot.gui.tagEditor2 import TagEditor as _TagWidget
 	from qshot.gui.tagEditor2 import TagCompleter as _DictionaryCompleter
-	def __init__(self, parent, config_page, label='', fixedHeight=70, MEGA=None):
+	def __init__(self, parent, APPX, config_page, label='', fixedHeight=70):
 		super(TagEditPanel, self).__init__(parent)
-		self.APP = MEGA
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'TagEditPanel')
+
 		lay = QtGui.QVBoxLayout(self)
 		self.setContentsMargins(0,0,0,0)
 		lay.setContentsMargins(0,0,0,0)
@@ -280,7 +281,7 @@ class TagEditPanel(QtGui.QWidget):
 			lay.addWidget(self.label)
 ##		self.setTitle('Shot Tags')
 		# 2.6.3 - broken
-		tagWidget = self._TagWidget(self, self.APP)
+		tagWidget = self._TagWidget(self, self.appx)
 		lay.addWidget(tagWidget)
 
 		# tags completer
@@ -288,8 +289,8 @@ class TagEditPanel(QtGui.QWidget):
 		tags = api.cache.Tags.get('Shot', project_id)
 
 		tagWidget.setCompleter(
-			self._DictionaryCompleter(tags, self, MEGA, 'Shot'))
-		# words, parent, APP, entity_type
+			self._DictionaryCompleter(tags, self, self.appx, 'Shot'))
+		# words, parent, App, entity_type
 		tagWidget.minimumCompletionLength = 1
 		self.widget = tagWidget
 
@@ -321,9 +322,9 @@ class CutListWindow(QtGui.QMainWindow):
 
 	def __init__(self, app):
 		super(CutListWindow, self).__init__(None)#app_id = qshot.__id__)
-		self.APP = app
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'CutListWindow')
 		tm = time.time()
-		self.config_global = main_config.GuiConfig(self, APP=app)
+		self.config_global = main_config.GuiConfig(self, self.appx)
 		self.build()
 		self.setWindowTitle('Qshot Conform - %s' % qshot.__detailed_version__)
 		self.setWindowIcon(qicons.qshot.cut.QIcon)
@@ -345,10 +346,9 @@ class CutListWindow(QtGui.QMainWindow):
 		from qshot._config._default_projects import default_projects
 
 		tm = TM = time.time()
-		self._page = Page(None,
+		self._page = Page(None, APPX = self.appx,
 		                 projectname='hakkebakke',
 		                 project=default_projects['hakkebakke'],
-		                 MEGA = self.APP,
 		                 config_global = self.config_global)
 		scheme.applyScheme(self._page.widget)
 		self._page.build()
@@ -409,7 +409,7 @@ class CutListWindow(QtGui.QMainWindow):
 
 	@qshot.swallow
 	def restoreSettings(self):
-		qsettings = QtCore.QSettings(*self.APP.__id__)
+		qsettings = QtCore.QSettings(*self.appx.__id__)
 		if qsettings.value('window_geo'):
 			tabWidget, splitter = self._sidePanel()
 			if tabWidget:
@@ -480,9 +480,9 @@ def cutlistWindow(SPLASH=None):
 	#
 	tm_build = time.time()
 
-	app = ConformApp(app=None, widget=None, projectname='', errorlogger='')
-	gui = CutListWindow(app=app)
-	app.window = gui
+	appi = ConformApp(appi=None, widget=None, projectname='', errorlogger='')
+	gui = CutListWindow(appi)
+	appi.window = gui
 	#gui.show()
 	QtGui.QApplication.processEvents()
 	tm_build = round(time.time()-TM_TOTAL, 3)
@@ -508,7 +508,7 @@ class ConformApp(qshot.application.QshotApp):
 ##	def __init__(self, app, widget, project, what,
 ##	             seqs=None, shots=None):
 ##		self._initial_args = {'project':project,
-##		                      'WHAT': what,
+##		                      s'WHAT': what,
 ##		                      'seqs': seqs,
 ##		                      'shots': shots}
 ##		super(BatchGuiApp, self).__init__(app, widget)

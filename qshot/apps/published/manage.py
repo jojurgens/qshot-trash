@@ -23,24 +23,24 @@ def launch(parent=None):
 		parent = qshot.qt.getWindowParent()
 
 	# First initialize the application
-	app = application.PublishApp()
+	appi = application.PublishApp()
 
 	# Start
 	# Initialize the gui
 	gui = published_window.PublishedWindow(parent=None)
 
 	# Connect app and gui
-	gui.bootstrap(app)
+	gui.bootstrap(appi)
 
 	# Build the gui
 	gui._build()
 
 	# Show it
 	gui.show()
-	return app, gui
+	return appi, gui
 
 if __name__=='__main__':
-	APP, GUI = launch()
+	appi, gui = launch()
 	_splashscreen.hide()
 	_splashscreen.deleteLater()
 	sys.exit(_qapp.exec_())

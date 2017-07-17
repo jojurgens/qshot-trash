@@ -87,21 +87,14 @@ class PageManager(QtGui.QWidget):
 		signal_view_selection_changed_VIEW       = QtCore.pyqtSignal(object)
 		signal_after_view_selection_changed_VIEW = QtCore.pyqtSignal(object)
 
-	def __init__(self, parent, APP):
+	def __init__(self, parent, APPX):
 		super(PageManager, self).__init__(parent)
 		self.__debug('')
-
-		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
-		self.APP = APP
-		if qshot.MEGA:
-			self._app_id = APP.app_id
-			self.config_global = APP.global_config
-		else:
-			assert not APP
-			self._app_id = parent.parent()._app_id
-			self.config_global = parent.parent().config_global
-		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		self.DICT = self.__dict__
+
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'PageManager')
+		self._app_id = APPX.app_id
+		self.config_global = APPX.global_config
 
 		self.stackedLayout = QtGui.QStackedLayout(self)
 		self.emptyWidget = QtGui.QWidget(self)
@@ -242,7 +235,6 @@ class PageManager(QtGui.QWidget):
 
 		# default_args
 		args = {
-		    'MEGA': self.APP,
 		    'app_id': self._app_id,
 		    'project': project,
 		    'projectname': project['code'],
@@ -250,7 +242,7 @@ class PageManager(QtGui.QWidget):
 		args.update(kwargs)
 
 		SPLASHSCREEN.showMessage('Build %s page' % entity_type, True)
-		page = module.Page(self.gui.centralwidget, **args)
+		page = module.Page(self.gui.centralwidget, self.appx, **args)
 		SPLASHSCREEN.showMessage('Built %s page' % entity_type, True)
 		self.__debug('add_entity_page done')
 		return page

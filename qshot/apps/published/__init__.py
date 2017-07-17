@@ -18,6 +18,6 @@ pub.refresh()
 
 """
 
-app = pub.PublishApp()
-app.show()
+appx = pub.PublishApp()
+appx.show()
 '''

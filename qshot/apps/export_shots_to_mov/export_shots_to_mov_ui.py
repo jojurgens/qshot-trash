@@ -137,10 +137,10 @@ class Ui_Form(object):
 
 if __name__ == "__main__":
 	import sys
-	app = QtGui.QApplication(sys.argv)
+	qapp = QtGui.QApplication(sys.argv)
 	Form = QtGui.QWidget()
 	ui = Ui_Form()
 	ui.setupUi(Form)
 	Form.show()
-	sys.exit(app.exec_())
+	sys.exit(qapp.exec_())
 

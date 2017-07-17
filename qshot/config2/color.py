@@ -369,6 +369,6 @@ def show_colorconfigGui(parent=None):
 
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	dlg = show_colorconfigGui()
-	app.exec_()
+	qapp.exec_()

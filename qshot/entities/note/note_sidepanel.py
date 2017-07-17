@@ -50,13 +50,13 @@ class NoteWidget(note_widgets._NoteWidget):
 	log = register_logger(_LOGNAME+'.NoteWidget')
 	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
 
-	def __init__(self, parent, config_page, MEGA, DEMO=False):
+	def __init__(self, parent, APPX, config_page, DEMO=False):
 		self.log.info('')
 		super(NoteWidget, self).__init__(parent)
+		self.NoteApp = qshot.connect_to_app('NoteWidget', self, APPX)
+
 		self.name = config_page['name']+'/NoteWidget'
 		self.setObjectName(self.name+'-kwu78')
-
-		self.NoteApp = qshot.connect_to_app('NoteWidget', self, MEGA)
 
 		import qshot.entities.note.note_application as note_application
 		isinstance(self.NoteApp, note_application.NoteApplication)
@@ -371,7 +371,7 @@ class NoteWidget(note_widgets._NoteWidget):
 	def _build_grid(self): # gui
 		self.log.debug('')
 		args = dict(DADDY          = self,
-				    MEGA           = self.NoteApp,
+				    APPX           = self.NoteApp,
 				    parent_widget  = self,
 				    page_type      = 'Note',
 				    projectname    = 'bolla',
@@ -406,7 +406,8 @@ class NoteWidget(note_widgets._NoteWidget):
 
 	def _build_editbox(self): # gui
 		self.log.debug2('')
-		self.form = note_edit.NoteFormController(self, self, self.config_page, self.NoteApp)
+		self.form = note_edit.NoteFormController(self, self.NoteApp,
+				                                 daddy=self, config_page=self.config_page)
 		self.edit_area = self.box = self.form._form
 
 		#noteEditArea = note_edit.NoteEditArea(self, self, self.config_page,

@@ -138,8 +138,8 @@ class _TaskSummaryMenu_base(object):
 		except Exception as err:
 			qth.makeAction(self.parent_menu,
 			               'Comp menu error. Please tell Jo')
-			app = qshot._get_app_from_parent(self)
-			app.report_exception(sys.exc_info())
+			appi = qshot._get_app_from_parent(self)
+			appi.report_exception(sys.exc_info())
 
 		# asset actions refactor
 		# file_operations_menu(self, parent_menu)
@@ -337,7 +337,7 @@ class TaskSummaryMenu(_TaskSummaryMenu_base,
 
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryMenu').debug
 
-	def __init__(self, parent, MEGA, **kwargs):
+	def __init__(self, parent, **kwargs):
 		QtGui.QMenu.__init__(self, parent)
 		self.__debug('')
 		self.parent_menu = self

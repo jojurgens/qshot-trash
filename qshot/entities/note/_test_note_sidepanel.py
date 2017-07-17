@@ -240,7 +240,7 @@ if __name__=='__main__':
 	from qshot.qt.darkscheme import applyScheme
 	from qshot.entities.note.note_sidepanel import *
 
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 
 	def build_bitch(horizontal, pos):
 		CONFIG.NOTE_HORIZONTAL = horizontal
@@ -265,4 +265,4 @@ if __name__=='__main__':
 	build_bitch(False, 1500)
 	#build_bitch(True, 800)
 	print 'BUILD', round(time.time()-tm, 3)
-	app.exec_()
+	qapp.exec_()

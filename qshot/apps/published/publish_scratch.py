@@ -101,45 +101,45 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 ##			self.show_traceback(err)
 ##			self.raise_exception(err)
 
-def screenGrab(APP, entities):
+def screenGrab(appi, entities):
 	if MAYA:
 		import qshot.programs.maya.gui as mayagui
 
 	def onGrabbedImage(dlg, filepath):
 		print 'GRABBED', filepath
-		#APP.window.show()
+		#appi.window.show()
 		dlg.raise_()
 		dlg.show()
 
 	def onStartGrab():
 		if MAYA:
 			mayagui.toggleWindows(True, True)
-		APP.window.hide()
+		appi.window.hide()
 		QtGui.QApplication.processEvents()
 
 	def saveImage(images):
 		if MAYA:
 			mayagui.toggleWindows(False, True)
-		APP.window.show()
+		appi.window.show()
 		grab.hide()
 		QtGui.QApplication.processEvents()
 		import qshot.thumbnail.create_thumbnail as cr_thumb
 		cr_thumb.create(entities[0], source=images[-1])
-		APP._something_happened('integrator_create_thumbnail',
+		appi._something_happened('integrator_create_thumbnail',
 				                {'filepath':images[-1],
 				                 'context':None,
 				                 'entity': entities[0]})
 
-##	if 'screen_grabX' not in APP.app_widgets:
+##	if 'screen_grabX' not in appi.app_widgets:
 	if 1:
 		import qshot.qt.tank.screen_grab as screen_grab
-		grab = screen_grab.ScreenGrabDialog(APP.window, restrict_16_9=True)
+		grab = screen_grab.ScreenGrabDialog(appi.window, restrict_16_9=True)
 		grab._gui.screenGrabButton.grabbedImage.connect(lambda x:onGrabbedImage(grab, x))
 		grab._gui.screenGrabButton.startGrab.connect(onStartGrab)
 		grab.grabbedImages.connect(saveImage)
-		grab.rejected.connect(APP.window.show)
-		#APP.window.leftLayout.addWidget(grab)
-##		APP.app_widgets['screen_grab'] = grab
+		grab.rejected.connect(appi.window.show)
+		#appi.window.leftLayout.addWidget(grab)
+##		appi.app_widgets['screen_grab'] = grab
 
 		grab.capture()
 

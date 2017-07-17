@@ -76,7 +76,7 @@ class StartButton(QtGui.QPushButton):
 		self.setCheckable(True)
 		icon = QtGui.QIcon()
 		icon.addPixmap(QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\qshot\apps\timelog\ui\stopwatch.png"))
-		self.setIcon(icon) 
+		self.setIcon(icon)
 
 class TimeField(QtGui.QDoubleSpinBox):
 	def __init__(self, parent):
@@ -253,12 +253,12 @@ QDoubleSpinBox:focus:!read-only {
 """
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	window = TimeLogWindow()
 	#from qshot.qt.darkscheme import applyScheme
 	#applyScheme(window)
 	window.show()
-	app.exec_()
+	qapp.exec_()
 
 
 

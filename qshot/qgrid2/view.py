@@ -1523,7 +1523,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		         classes = None,
 		         model = None,
 
-		         MEGA = None,
+		         APPX = None,
 		         groupBy = None,
 		         sortBy=None,
 
@@ -1544,7 +1544,10 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		_ViewBase.__init__(self, **loc)
 
 		self.__debug('')
-		self.APP_HACK = MEGA or qshot._get_app_from_parent(parent)
+		if APPX:
+			self.APP_HACK = qshot.core.connect_to_app2(self, APPX, 'TreeView')
+		else:
+			self.APP_HACK = None
 		self.DELEGATE_WITH_EDITOR = None
 
 		self.setModel(model)
@@ -1824,7 +1827,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 			args = {
 			    'parent': self,
 				'delegateConfig': self.gridConfig['delegates'],
-				'MEGA': self.APP_HACK,
+				'app': self.APP_HACK,
 			    'columnSingle': col,
 				'editable': col['editable'],
 				'underCursor': self._underCursor
@@ -2180,13 +2183,17 @@ class ListView(QtGui.QListView, _ViewBase):
 	             gridConfig = None,
 	             columnConfig = None,
 	             objectName = '',
-	             ):
+	             APPX = None,
+	             **swallow):
 		loc = locals().copy()
 		del(loc['self'])
 		QtGui.QListView.__init__(self, parent)
 		_ViewBase.__init__(self, groupBy=None, sortBy=None, **loc)
-		self.APP_HACK = qshot._get_app_from_parent(parent)
 
+		if APPX:
+			self.APP_HACK = qshot.core.connect_to_app2(self, APPX, 'ListView')
+		else:
+			self.APP_HACK = None
 		self._selectedRowsOnMouseDown = []
 		self._classes = classes or {}
 

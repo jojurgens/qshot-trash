@@ -168,10 +168,10 @@ if __name__ == '__main__':
 	class AppSb2019(Application):
 		__id__ = ['foo','bar']
 		pass
-	app = AppSb2019()
+	appSb2019 = AppSb2019()
 
 	config_page={'projectname': 'test',
                  'name':'sidebarDemo',
-                 'config_global': qshot.gui.main_config.GuiConfig(None, APP=app),
+                 'config_global': qshot.gui.main_config.GuiConfig(None, appSb2019),
                  'page_type':'sidebarDemo',}
 	sidebar._demo(SideBar, config_page)

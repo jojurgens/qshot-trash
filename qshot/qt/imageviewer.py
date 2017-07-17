@@ -752,11 +752,11 @@ class ImageViewer(QtGui.QFrame):
 
 	def toggleFullscreen(self, escape=False):
 		if self._parentedToMainWindow:
-			app = qshot._get_app_from_parent(self)
-			if app.window.isFullScreen():
-				app.window.showNormal()
+			appi = qshot._get_app_from_parent(self)
+			if appi.window.isFullScreen():
+				appi.window.showNormal()
 			else:
-				app.window.showFullScreen()
+				appi.window.showFullScreen()
 
 		elif escape and self.parent().closeOnEscapePressed:
 			self.parent().close() # hacky

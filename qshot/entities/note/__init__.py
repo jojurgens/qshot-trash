@@ -33,7 +33,7 @@ INPUT_WIDGETS_STYLE = ''
 # debug colors
 """
 class NoteWidget:
-	def __init__(self, parent, config_page, MEGA, DEMO=False):
+	def __init__(self, parent, config_page, app, DEMO=False):
 		if _DEBUG:
 			self.mainLayout.insertWidget(0, QtGui.QLabel('NoteWidget:8798'))
 			self.mainLayout.addWidget(QtGui.QLabel('NoteWidget:8798 end'))

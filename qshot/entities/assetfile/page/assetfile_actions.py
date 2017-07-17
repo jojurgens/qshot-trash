@@ -53,7 +53,6 @@ def export_quicktime(self, rows):
 	#cutlist = cache.read(pickle=True)
 
 	ARGS = dict(#parent = self,
-	            MEGA = self.APP,
 	            projectname=data['project']['code'],
 	            #seqname='q019.0',
 	            shots=cutlist,
@@ -68,7 +67,7 @@ def export_quicktime(self, rows):
 	            project_root = data['project']['path_root'],
 	            dark=True)
 
-	self.export_gui = export_movie_gui.ExportMovieWindow(**ARGS)
+	self.export_gui = export_movie_gui.ExportMovieWindow(None, self.appx, **ARGS)
 	self.export_gui.show()
 
 

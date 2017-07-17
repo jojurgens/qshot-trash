@@ -34,9 +34,8 @@ class SideBar(sidebar.SideBar):
 		                                          values = tags,
 		                                          height = 140)
 
-		APP = qshot._get_app_from_parent(self.parent())
 		key = ('Asset', self.config_page['project']['id'])
-		APP.registry.pagewidgets['tagListWidget'][key] = self.boxes['tags'].listWidget
+		self.appx.registry.pagewidgets['tagListWidget'][key] = self.boxes['tags'].listWidget
 
 		subtypes = getdata('subtype', self._projectname)
 		subtypes = [a['value'] for a in subtypes if a['value']]
