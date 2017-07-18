@@ -163,11 +163,17 @@ class FileInfoWidget(QtGui.QWidget):
 		tm = time.time()
 		cameras = mscene.getCameras()
 		cameras2 = qshot.sdict()
-		for name, data in cameras.items():
+		for name, data in cameras:
 			camstr = []
-			for k in sorted(data.keys()):
-				camstr.append('%s: %s' % (k, data[k]))
-			cameras2[name] = ' - '.join(camstr)
+			# Oh man, can data be both string or dict?
+			# Let's try one thing and wait for it to fail if the other happens
+			if isinstance(data, basestring):
+				cameras2[name] = data
+			else:	
+				raise TypeError('camera data')
+			#for k in sorted(data.keys()):
+			#	camstr.append('%s: %s' % (k, data[k]))
+			#cameras2[name] = ' - '.join(camstr)
 		#shots = mscene.readShots()
 
 		references = mscene.getReferences()

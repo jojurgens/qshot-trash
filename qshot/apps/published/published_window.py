@@ -90,23 +90,9 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.currentEntity = None
 
 		## auto completion helper
-		#import qshot.context
-		#self.ctx = self.appx.context
-		#isinstance(self.ctx, qshot.context.Context)
-
-	# some silly debug, to ensure no other calsses try to set context here:
-	@property
-	def context(self):
-		return self.appx.context
-
-	@property
-	def ctx(self):
-		return self.appx.context
-
-	def _set_context(self, context):
-		billybob_debugging = True
-		self._onContextChanged()
-
+		import qshot.context
+		self.ctx = None
+		isinstance(self.ctx, qshot.context.Context)
 
 	def bootstrap(self, APPX):
 		self._app_id_refactor = APPX.__id__ # damnit
@@ -117,6 +103,19 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'PublishedWindow')
 		APPX.window = self
 		isinstance(self.appx, qshot.core.Application)
+
+	# some silly debug, to ensure no other calsses try to set context here:
+	@property
+	def context(self):
+		return self.appx.context
+
+	#@property
+	#def ctx(self):
+	#	return self.appx.context
+
+	def _set_context(self, context):
+		self.ctx = context
+		self._onContextChanged()
 
 	def __build(self): pass
 
