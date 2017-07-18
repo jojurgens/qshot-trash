@@ -5,8 +5,9 @@ import qshot.projectpaths.fix_paths as fix_paths
 
 
 class ChangePathsAction(object):
-	def __init__(self, app, entity_type, column, getEntitiesFunction):
-		self.grid = app.page().GRID
+	def __init__(self, appi, entity_type, column, getEntitiesFunction):
+		self.appx = qshot.core.connect_to_app2(self, appi, 'ChangePathsAction')
+		self.grid = self.appx.page().GRID
 		self.entity_type = entity_type
 		self.column = column
 		self.getEntitiesFunction = getEntitiesFunction
@@ -75,7 +76,7 @@ def show_missing_file_warning(parent, path, what='File', showing_cache=True, tit
 
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	widget = FixAssetPathDialog(None, None)
 	widget.show()
-	app.exec_()
+	qapp.exec_()

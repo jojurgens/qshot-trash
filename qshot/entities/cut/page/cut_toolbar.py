@@ -26,9 +26,9 @@ class ToolBar(ToolBar):
 
 		if 'qshot-dev' in __file__:
 			import qshot.gui.misc as misc
-			reloadButtn = self.APP.build_reload_button()
+			reloadButtn = self.appx.build_reload_button()
 			layout.addWidget(reloadButtn)
-			wingButtn = self.APP.build_wing_button()
+			wingButtn = self.appx.build_wing_button()
 			layout.addWidget(wingButtn)
 
 		self.add_spacer(20,1,False)
@@ -78,9 +78,10 @@ class ToolBar(ToolBar):
 
 class ReelCombo(q.QComboBox):
 	signal_reelChanged = QtCore.Signal(str)
-	def __init__(self, parent, MEGA):
+	def __init__(self, parent, APPX):
 		super(ReelCombo, self).__init__(parent)
-		self.APP = MEGA
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'ReelCombo')
+
 		self.addItem('')
 		for project, name, edl in cut_page.EDLS:
 			self.addItem(name.replace('_',' '))
@@ -103,11 +104,11 @@ class ReelCombo(q.QComboBox):
 			return [cut_page.EDLS[index-1][0], cut_page.EDLS[index-1][2]]
 
 	def saveSettings(self):
-		qsettings = QtCore.QSettings(*self.APP.__id__)
+		qsettings = QtCore.QSettings(*self.appx.__id__)
 		qsettings.setValue('ReelComboIndex', self.currentIndex())
 
 	def restoreSettings(self):
-		qsettings = QtCore.QSettings(*self.APP.__id__)
+		qsettings = QtCore.QSettings(*self.appx.__id__)
 		selectedReel = qsettings.value('ReelComboIndex', None)
 		if selectedReel:
 			self.setCurrentIndex(selectedReel)
@@ -131,9 +132,9 @@ class _OptionsMenu(q.QMenu):
 class FilterWidget(QtGui.QWidget):
 	filters_changed = QtCore.Signal(dict)
 	loadEdl = QtCore.Signal()
-	def __init__(self, parent, MEGA):
+	def __init__(self, parent, APPX):
 		super(FilterWidget, self).__init__(parent)
-		self.APP = MEGA
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'FilterWidget')
 		self.setContentsMargins(0,0,0,0)
 		lay = QtGui.QHBoxLayout()
 		lay.setContentsMargins(0,0,0,0)
@@ -141,7 +142,7 @@ class FilterWidget(QtGui.QWidget):
 		#self.filterBar.setStyleSheet('background-color:rgb(50,50,50)')
 
 		lay.addWidget(QtGui.QLabel('Select Reel: '))
-		self.reel_combo = ReelCombo(self, self.APP)
+		self.reel_combo = ReelCombo(self, self.appx)
 		self.reel_combo.signal_reelChanged.connect(self.loadEdl)
 		lay.addWidget(self.reel_combo)
 

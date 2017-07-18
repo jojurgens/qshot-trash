@@ -154,10 +154,8 @@ class ExportMovieWindow(MainWindow):
 
 	)
 
-	def __init__(self, parent = None,
-		         app = None,
+	def __init__(self, parent, APPX,
 		         #projectname = 'PROJECT',
-	             #MEGA = None,
 		         ##seqname = 'SEQ',
 		         ##step = 'STEP',
 		         #shots = None,
@@ -176,13 +174,7 @@ class ExportMovieWindow(MainWindow):
 	             output = '', # default custom same parent common dailies
 		         **kwargs):
 		set_windows_app_id('MovieDrop')
-		#if MEGA:
-		#	self.APP = MEGA
-		#elif parent:
-		#	self.APP = parent.APP
-		#else:
-		#	raise qshot.ArgumentError('app')
-		self.APP = app
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'ExportMovieWindow')
 		self.DICT = self.__dict__
 		self.args = {
 		    'output': output,
@@ -232,20 +224,20 @@ class ExportMovieWindow(MainWindow):
 
 
 	@property
-	def imseq_parser(self): return self.APP.imseq_parser
+	def imseq_parser(self): return self.appx.imseq_parser
 	@property
-	def projectname(self): return self.APP.projectname
+	def projectname(self): return self.appx.projectname
 
 	@property
-	def shots(self): return self.APP.shots
+	def shots(self): return self.appx.shots
 	@property
-	def imseqs(self): return self.APP.imseqs
+	def imseqs(self): return self.appx.imseqs
 	@property
-	def imseqs_all(self): return self.APP.imseqs_all
+	def imseqs_all(self): return self.appx.imseqs_all
 	@property
-	def current_jobs(self): return self.APP.current_jobs
+	def current_jobs(self): return self.appx.current_jobs
 	@property
-	def dropped(self): return self.APP.dropped
+	def dropped(self): return self.appx.dropped
 
 
 
@@ -269,8 +261,7 @@ class ExportMovieWindow(MainWindow):
 		#self.view_layout = self.CONTROLLER.views.setupLayout(None)
 		#self.layout_views.addLayout(self.view_layout)
 
-		self.toolbar = ToolBar(self,
-		                       MEGA = self.APP,
+		self.toolbar = ToolBar(self, self.appx,
 		                       config_global = self.config_global,
 		                       config_page = self.config_page,
 		                       view_controller=self.CONTROLLER)
@@ -297,7 +288,7 @@ class ExportMovieWindow(MainWindow):
 		if self.standalone:
 			self.gui.f_output_default.setDisabled(True)
 			#self.gui.f_output_common.setChecked(True)
-			if not self.APP.project_root:
+			if not self.appx.project_root:
 				self.gui.f_output_dailies.setDisabled(True)
 
 		settings = QtCore.QSettings(*self._app_id)
@@ -499,7 +490,7 @@ class ExportMovieWindow(MainWindow):
 ##		#	filetypes.extend(['mov','mp4', 'm4v', 'avi', 'mpg', 'mpeg'])
 ##
 ##		self.setCursor(Qt.BusyCursor)
-##		self.APP.scan(files, filetypes)
+##		self.appx.scan(files, filetypes)
 ##		self.setCursor(Qt.ArrowCursor)
 ##
 ##		#self.imseq_parser = imseq.GetImSeqs(files,
@@ -908,7 +899,7 @@ class ExportMovieWindow(MainWindow):
 		self.progressBar.setMaximum(count)
 		self.progressBar.setValue(0)
 		try:
-			self.progressBar.killThisBitch.connect(self.APP.exporter.cancel)
+			self.progressBar.killThisBitch.connect(self.appx.exporter.cancel)
 		except Exception as err:
 			print err
 		self.progressBar.show()
@@ -1434,10 +1425,10 @@ class DisplayData(qshot.qgrid.data.DisplayData):
 
 		return row
 
-def main(splashscreen=None, MEGA=None):
+def main(splashscreen=None, APPX=None):
 	ExportMovieWindow.launch(standalone=True,
 	                         dark=True,
-	                         MEGA = MEGA,
+	                         APPX = APPX,
 	                         splashscreen=splashscreen)
 
 ##def motif():

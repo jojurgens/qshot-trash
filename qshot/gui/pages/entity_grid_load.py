@@ -9,7 +9,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.lib.helpers as h
-from qshot.gui.splashscreen import SPLASH
+from _qshot_bootstrap import SPLASHSCREEN
 
 import qshot.loggers as loggers
 import qshot._timing as _timing
@@ -33,14 +33,14 @@ class GridLoader(object):
 	_loadlog = loggers.LOADLOG
 	_loadlog2 = loggers.LOADLOG2
 
-	def __init__(self, grid, APP, project):
+	def __init__(self, grid, APPX, project):
 		self.parent = grid
 		import entity_grid
 		isinstance(grid, entity_grid.Grid)
 
-		self.APP = APP
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'GridLoader', False) # make restartable?
 		self.project = project
-		isinstance(self.APP, qshot.application.QshotApp)
+		isinstance(self.appx, qshot.application.QshotApp)
 
 		self.instaBitch = False
 
@@ -65,8 +65,8 @@ class GridLoader(object):
 		if load_secret: load_secret # 3.0 only - deprecate
 		if loadObject: loadObject # 3.0 only - deprecate
 
-		if SPLASH.VISIBLE:
-			SPLASH.showMessage('Loading data', True)
+		if SPLASHSCREEN.VISIBLE:
+			SPLASHSCREEN.showMessage('Loading data', True)
 
 		if filters in (None, qshot.NO_VALUE, qshot.NULL):
 			filters = {}
@@ -317,7 +317,7 @@ class GridLoader(object):
 		Tasks are USUALLY loaded after main entity data, but if user is
 		sorting or grouping by a task column, we need it right away"""
 		#grouping, sorting = self.parent.CONTROLLER.grouping(), "parent.CONTROLLER.sorting()"
-		# seq_has_tasks = self.APP.dbconfig.get_projects_with('sequence_has_tasks', True)
+		# seq_has_tasks = self.appx.dbconfig.get_projects_with('sequence_has_tasks', True)
 		import qshot.configg.step_status_config as cnf
 		if self.projectname in cnf.NO_TASKS:
 			return None
@@ -669,8 +669,8 @@ class GridLoader(object):
 			                       '5B - Grid._afterLoad - process'+'Events', tm)
 		self._loadlog(message)
 
-		if SPLASH.VISIBLE:
-			SPLASH.showMessage('Loaded data', True)
+		if SPLASHSCREEN.VISIBLE:
+			SPLASHSCREEN.showMessage('Loaded data', True)
 		#parent.CONTROLLER.signal_dataLoaded.emit(entitylist)
 
 

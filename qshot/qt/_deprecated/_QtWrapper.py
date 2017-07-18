@@ -1007,7 +1007,7 @@ def _install():
 ##        raise ImportError("No Qt binding were found.")
 
     # qshot hackadoodle
-    from _qshot_core import QT_VERSION
+    from qshot import QT_VERSION
     if QT_VERSION == 'PyQt4':
         _pyqt4()
     elif QT_VERSION == 'PyQt5':

@@ -15,9 +15,9 @@ class ToolBar(ToolBar):
 
 	__debug = register_logger(_LOGNAME+'.ToolBar').debug
 
-	def __init__(self, parent, MEGA=None, **kwargs): # 2.6
-		self.APP = qshot._get_app_from_parent(parent)
-		assert self.APP is MEGA
+	def __init__(self, parent, APPX, **kwargs): # 2.6
+		#appx = qshot._get_app_from_parent(parent)
+		#self.appx = qshot.core.connect_to_app2(self, APPX, 'ToolBar')
 		super(ToolBar, self).__init__(parent, **kwargs)
 
 	def add_items(self):

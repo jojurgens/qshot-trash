@@ -16,8 +16,7 @@ class ViewManager(object):
 	__info    = qshot.loggers.register_logger(__logname).info
 	__debug   = qshot.loggers.register_logger(__logname).debug
 
-	def __init__(self,
-	             parent,
+	def __init__(self, parent, APPX,
 	             classes=None,
 	             controller = None,
 	             model = None,
@@ -27,26 +26,22 @@ class ViewManager(object):
 	             setupLayout = True,
 	             initialView = 'gridView',
 	             objectName = '',
-	             MEGA = None,
 	             **kwargs):
 		self.__debug('')
 		#assert parent is not None # oh but why
 		if kwargs:
 			self.__debug('ViewManager kwargs:' + unicode(kwargs))
+
 		self._parent = parent
 		self.classes = classes
 		self.controller = controller
-		self.APP = MEGA
-
 		self.gridConfig = gridConfig
-
-##		self.controller.MODEL = model
 		self.which = ''
 		self.GROUPINGCOCK = None
 		self.currentView = None
 		self._objectName = objectName
 
-		self.setupTreeViews(**kwargs)
+		self.setupTreeViews(APPX, **kwargs)
 
 		if setupLayout:
 			self.setupLayout(parent)
@@ -56,7 +51,7 @@ class ViewManager(object):
 		self.__debug('')
 		return self.gridView, self.boxView
 
-	def setupTreeViews(self, **kwargs):
+	def setupTreeViews(self, APPX, **kwargs):
 		self.__debug('')
 		args = {
 			'parent': self._parent,
@@ -66,18 +61,14 @@ class ViewManager(object):
 			'model': self.controller.MODEL,
 		    'gridConfig': self.gridConfig,
 		    'objectName': self._objectName,
-		    'MEGA': self.APP
-			}
-		self.gridView = self.classes['View'](**args)
+		    'APPX': APPX}
+		klass = self.classes['View']
+		self.gridView = klass(**args)
 
 		self.controller.MODEL.initialLoad = False
 		self.gridView._updateThumbnailSize()
 
-		self.boxView = qgrid_view.ListView(parent = self._parent,
-		                                   controller = self.controller,
-		                                   classes = self.classes,
-		                                   gridConfig = self.gridConfig,
-		                                   objectName = self._objectName)
+		self.boxView = qgrid_view.ListView(**args)
 		self.boxView.setModel(self.controller.MODEL)
 
 

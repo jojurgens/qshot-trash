@@ -401,19 +401,19 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 
 
 
-import _qshot_core
-class BatchGuiApp(_qshot_core.Application):
+import qshot.core
+class BatchGuiApp(qshot.core.Application):
 	__id__ = ('qshot', 'scan_versions')
-	def __init__(self, app, widget, project, what,
+	def __init__(self, parent_app, parent_widget, project, what,
 	             seqs=None, shots=None):
 		self._initial_args = {'project':project,
 		                      'WHAT': what,
 		                      'seqs': seqs,
 		                      'shots': shots}
-		super(BatchGuiApp, self).__init__(app, widget)
+		super(BatchGuiApp, self).__init__(parent_app, parent_widget)
 		self.__dict__.update(self._initial_args)
 		del(self._initial_args)
-		#isinstance(self, _qshot_core.Application)
+		#isinstance(self, qshot.core.Application)
 
 
 	def build_gui(self):
@@ -468,8 +468,8 @@ if __name__ == "__main__":
 	        'seqs': None,
 	        'shots': [{'code': u'q001.0_s006.0', 'id': 28149}],
 	        'what': 'export_movie_dialog'} # export_movie_dialog
-	app = BatchGuiApp(None, None, **ARGS)
-	app.exec_()
+	appx = BatchGuiApp(None, None, **ARGS)
+	appx.exec_()
 
 # C:\qvisten_pipeline\qshot_beta\qshot\apps\export_shots_to_mov\export_shots_to_mov2.py
 #  {'project': u'solan3', 'overwrite_unchanged': False, 'steps': ['animatic'], 'output_dir': '', 'shots': [u'q001.0_s006.0'], 'seqs': None, 'update_changed': True, 'create_new': True}

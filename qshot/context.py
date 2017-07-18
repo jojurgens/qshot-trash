@@ -298,13 +298,19 @@ def _extract_from_path(path, errors='strict', entity=True, step=True, tasks=Fals
 	project = resolve.project(path)
 
 	entity = find_one('Asset', projectname=project, code=asset)
+	#if not entity:
+	#	raise ArithmeticError('Could not resolve entity from path %s' % path)
 
 	if step or tasks:
 		step2 = resolve.asset_step(path, project, errors='warn')
+	else:	
+		step2 = ''
 
 	if step2 and tasks:
 		tasks2  = find('Task', asset_id=entity['id'], step=step2)
-
+	else:
+		tasks2 = None
+		
 	if tasks:
 		##print 'RESOLVED',caller, round(time.time()-tm, 3), step, entity, tasks
 		return entity, step2, tasks2
@@ -397,13 +403,15 @@ def entity_from_path(path, errors='strict', caller=''):
 
 
 def context_from_path(path, caller='', errors='strict'):
-	entity, step, tasks = _extract_from_path(path, errors,
+	entity, step, tasks = _extract_from_path(path=path, errors=errors,
 	                                         tasks=True, caller=caller)
+
+	if not entity:
+		return None
+
 	if not tasks:
 		tasks = [None]
-	if not entity:
-		print '3ie3jdo context_from_path - entity is None'
-		return None
+
 	context = Context(entity, project=entity['project'],
 	                  task=tasks[0], version=None, step=step,
 	                  path=path)

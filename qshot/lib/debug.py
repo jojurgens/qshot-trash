@@ -45,6 +45,21 @@ def show_logwindow():
 	qshot.loggers.LOGGING = True
 	os.startfile(qshot.ROOT_EXTERNAL + '/logview/logview3.pyw')
 
+def swallow_stdout():
+	"""
+	Disable stdout (printing). This is reccomended when running with Pythonw,
+	as printing can sometimes cause 'Bad File Descriptor' errors.
+	"""
+	class SwallowStdOut:
+		def write(self, string):
+			string #breakpoint
+		def close(self):
+			pass
+		def flush(self):
+			pass
+	sys._original_sys_stdout = sys.stdout
+	sys.stdout = SwallowStdOut()
+
 
 def build_reload_button(parent, parentLayout=None):
 	import qshot.qt.qtwidgets as qtw

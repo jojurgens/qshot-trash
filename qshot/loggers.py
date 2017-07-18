@@ -222,6 +222,7 @@ def setup(force=False, log_to_stdout=LOG_TO_STDOUT):
 	rootLogger.addHandler(handler)
 
 def _setup_log_to_file():
+	import logging
 	logdir = r'C:\qvisten_pipeline\qshot_logs'
 	if not os.path.exists(logdir):
 		try:
@@ -230,16 +231,26 @@ def _setup_log_to_file():
 			qshot.LOG_TO_FILE = False
 			return
 
-	logfile =  ('%s/qshot_%s_%s_%s_%s.txt' \
-		        % (logdir, qshot.__version__,
-	               socket.gethostname(),
-		           os.environ.get('USER', os.environ.get('USERNAME')),
-		           time.strftime("%Y-%m-%d %I-%M%p")))
+		rootLogger = logging.getLogger('')
 
-	logging.basicConfig(filename=logfile,
-	                    level=0,
-	                    #format = '%(levelname)s %(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s')
-	                    format='%(asctime)s %(message)s')
+		fileHandler = logging.FileHandler(r"N:\kutoppen\editorial\qshot_import\q001.0_animatic_v001\log.log".format(logPath, fileName))
+		fileHandler.setFormatter(logFormatter)
+		rootLogger.addHandler(fileHandler)
+
+		consoleHandler = logging.StreamHandler()
+		consoleHandler.setFormatter(logFormatter)
+		rootLogger.addHandler(consoleHandler)
+
+#logfile =  ('%s/qshot_%s_%s_%s_%s.txt' \
+#	        % (logdir, qshot.__version__,
+#               socket.gethostname(),
+#	           os.environ.get('USER', os.environ.get('USERNAME')),
+#	           time.strftime("%Y-%m-%d %I-%M%p")))
+#
+#logging.basicConfig(filename=logfile,
+#                    level=0,
+#                    #format = '%(levelname)s %(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s')
+#                    format='%(asctime)s %(message)s')
 
 def stop():
 	global LOGGING

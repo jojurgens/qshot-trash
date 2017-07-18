@@ -226,7 +226,7 @@ if __name__=='__main__':
 	import qshot.api._base as base
 	shot = base.resolve_one_entity('Shot', 28945)
 	from qshot.qt import QtGui, QtCore, Qt
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	widget = spilt_shot_dialog(None, shot)
 	widget.show()
-	app.exec_()
+	qapp.exec_()

@@ -20,7 +20,7 @@ if __name__=='__main__':
 	import qshot
 	class BoffaBoffa(_qshot_core.Application):
 		__id__ = ('qScripts','asdfasdf%s' % qshot.__version__)
-	APP = BoffaBoffa()
+	APPX = BoffaBoffa()
 
 	SPLASH = None
 ##	if not any([x.lower() in sys.executable.lower() for x in ('maya','nuke','hiero')]):
@@ -51,5 +51,5 @@ if __name__=='__main__':
 	except:
 		pass
 
-	gui.main(SPLASH, MEGA=APP)
+	gui.main(SPLASH, APPX=APPX)
 	#gui.motif()

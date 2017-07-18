@@ -15,22 +15,19 @@ else:
 """
 
 import os, sys, time
-import _qshot_core as core
+#import qshot.core as qsc
+import qshot.core._qt as _qt
 
 _MAIN = None
 
-def qshot_main():
-	QtCore, QtGui, Qt, qapp = core._init_qt()
+def launch():
+	QtCore, QtGui, Qt, qapp = _qt._init_qt(True)
 	global _MAIN
 	if not _MAIN:
-		splashcreen  = core.show_splashscreen('qshot_3.0.jpg')
+		splashscreen  = _qt.show_splashscreen('qshot_3.0.jpg')
 		TM = time.time()
 		import qshot
 		qshot.QGRID_ENTITY = False
-
-		# hack to make splashscreen messages update
-		import qshot.gui.splashscreen
-		qshot.gui.splashscreen.SPLASH = splashcreen
 
 		print 'Import Qshot', round(time.time()-TM, 3)
 		tm = time.time()
@@ -39,23 +36,24 @@ def qshot_main():
 
 		tm = time.time()
 		import qshot.gui.main
-		print 'Import Qshot Loader', round(time.time()-tm, 3)
-
-		tm = time.time()
-		_MAIN = qshot.gui.main.QshotGuiApp(errorlogger=None)
-		_MAIN.show()
-
-		print 'Load Qshot', round(time.time()-tm, 3)
-		print 'Total:', round(time.time()-TM, 3)
-
-		# Hide, don't delete it, a few scripts will continue calling it, so just keep it hidden
-		splashcreen.hide()
+		print 'Import qshot.gui.main', round(time.time()-tm, 3)
+		qshot.gui.main.launch(splashscreen=splashscreen)
+		#                      errorlogger='rollbar')
+##		tm = time.time()
+##		_MAIN = qshot.gui.main.QshotGuiApp(errorlogger='rollbar')
+##		_MAIN.show()
+##
+##		print 'Load Qshot', round(time.time()-tm, 3)
+##		print 'Total:', round(time.time()-TM, 3)
+##
+##		# Hide, don't delete it, a few scripts will continue calling it, so just keep it hidden
+##		splashscreen.hide()
 	else:
 		_MAIN.show()
 	return _MAIN
 
 if __name__=='__main__':
-	import _qshot_core as core
-	QtCore, QtGui, Qt, qapp = core._init_qt()
-	qshot_main()
-	sys.exit(qapp.exec_())
+	import qshot.core._qt as _qt
+	qapp = _qt._init_qt()
+	app = launch()
+	app.exec_()

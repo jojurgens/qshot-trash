@@ -1,8 +1,8 @@
-import _qshot_core
+import qshot.core
 from qshot import odict as _odict
 from qshot.qt import QtGui,QtCore,Qt
 from qshot.qt.color import Color2
-SCHEME = _qshot_core.SCHEME
+SCHEME = qshot.core.SCHEME
 
 if SCHEME=='light':
 	import _scheme_light.colors_light as _colorconfig
@@ -369,6 +369,6 @@ def show_colorconfigGui(parent=None):
 
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	dlg = show_colorconfigGui()
-	app.exec_()
+	qapp.exec_()

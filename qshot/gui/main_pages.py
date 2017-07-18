@@ -20,16 +20,16 @@ import qshot.hooks
 from qshot.qt import QtCore, QtGui
 import qshot.qt.qthelpers as qth
 from qshot.qt.QtCore import Qt
-from qshot.gui.splashscreen import SPLASH
+from _qshot_bootstrap import SPLASHSCREEN
 
-SPLASH.showMessage('Loading qshot.qgrid')
+SPLASHSCREEN.showMessage('Loading qshot.qgrid')
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 import qshot.config as CONFIG
 import qshot.configg.gui as config_gui
 STUPID_WEBKIT_SHITHACK = False
 
-SPLASH.showMessage('qshot.gui.pages.entity_page')
+SPLASHSCREEN.showMessage('qshot.gui.pages.entity_page')
 tm = time.time()
 import qshot.gui.pages.entity_page
 tm = loggers._time_load('entity_page', tm)
@@ -73,7 +73,6 @@ class PageManager(QtGui.QWidget):
 	signal_command                = QtCore.pyqtSignal(str, dict)
 	signal_set_window_title       = QtCore.pyqtSignal(str)
 	signal_set_url                = QtCore.pyqtSignal(dict)
-	signal_show_message           = QtCore.pyqtSignal(str, str, str)
 
 	signal_data_loaded                          = QtCore.pyqtSignal(object)
 	signal_somethingHappened      = QtCore.pyqtSignal(str, object)
@@ -88,21 +87,14 @@ class PageManager(QtGui.QWidget):
 		signal_view_selection_changed_VIEW       = QtCore.pyqtSignal(object)
 		signal_after_view_selection_changed_VIEW = QtCore.pyqtSignal(object)
 
-	def __init__(self, parent, APP):
+	def __init__(self, parent, APPX):
 		super(PageManager, self).__init__(parent)
 		self.__debug('')
-
-		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
-		self.APP = APP
-		if qshot.MEGA:
-			self._app_id = APP.app_id
-			self.config_global = APP.global_config
-		else:
-			assert not APP
-			self._app_id = parent.parent()._app_id
-			self.config_global = parent.parent().config_global
-		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		self.DICT = self.__dict__
+
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'PageManager')
+		self._app_id = APPX.app_id
+		self.config_global = APPX.global_config
 
 		self.stackedLayout = QtGui.QStackedLayout(self)
 		self.emptyWidget = QtGui.QWidget(self)
@@ -212,10 +204,6 @@ class PageManager(QtGui.QWidget):
 		page.widget.signal_set_url.connect(
 		    lambda *x: EMIT('signal_set_url', self.signal_set_url, *x))
 
-		page.widget.signal_show_message.connect(
-	        lambda *x: EMIT('signal_show_message',
-		                    self.signal_show_message, *x))
-
 
 	def emit_signal(self, name, signal, *args):
 		try:
@@ -247,16 +235,15 @@ class PageManager(QtGui.QWidget):
 
 		# default_args
 		args = {
-		    'MEGA': self.APP,
 		    'app_id': self._app_id,
 		    'project': project,
 		    'projectname': project['code'],
 		    'config_global': self.config_global}
 		args.update(kwargs)
 
-		SPLASH.showMessage('Build %s page' % entity_type, True)
-		page = module.Page(self.gui.centralwidget, **args)
-		SPLASH.showMessage('Built %s page' % entity_type, True)
+		SPLASHSCREEN.showMessage('Build %s page' % entity_type, True)
+		page = module.Page(self.gui.centralwidget, self.appx, **args)
+		SPLASHSCREEN.showMessage('Built %s page' % entity_type, True)
 		self.__debug('add_entity_page done')
 		return page
 

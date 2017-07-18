@@ -15,7 +15,7 @@ import qshot.configg.gui as config_gui
 import qshot.qt.qtwidgets as qtw
 import qshot.apps.qtray._launcher
 from qshot import Path
-import _qshot_core
+import qshot.core
 
 SHOW_MENUBAR = True
 if SHOW_MENUBAR:
@@ -45,11 +45,11 @@ _OPTIONS = {
 class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 	signal_command = QtCore.Signal(str, object)
 
-	def __init__(self, parent, MEGA):
+	def __init__(self, parent, APPX):
 		super(Header, self).__init__(parent)
 		self._parent = parent
-		self.APP = MEGA
-		isinstance(self.APP, qshot.application.QshotApp)
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'Header')
+		isinstance(self.appx, qshot.application.QshotApp)
 		self._shown = False
 		self._active = True
 		self.launcher = None
@@ -64,7 +64,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			raise Exception('Header._afterShow called twice')
 		self._shown = True
 		try:
-			self.noteCountLabel.setup(self.APP)
+			self.noteCountLabel.setup(self.appx)
 			if _OPTIONS['note_count_thread']:
 				self.noteCountLabel.noteCountThread.start()
 		except:
@@ -115,26 +115,26 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 				self.createProjectDialog = prj.Demo(self.centralwidget)
 				self.createProjectDialog.show()
 
-			def createThing(what, app):
+			def createThing(what, appx):
 				import create_entities as cr
 				if what=='User':
-					widget = cr.CreateUsers(self.centralwidget)
+					widget = cr.CreateUsers(self.centralwidget, appx)
 				if what=='Asset':
-					widget = cr.CreateAsset(self.centralwidget, app.projectname)
+					widget = cr.CreateAsset(self.centralwidget, appx, appx.projectname)
 				if what=='Sequence':
-					widget = cr.CreateSequence(self.centralwidget, app.projectname)
+					widget = cr.CreateSequence(self.centralwidget, appx, appx.projectname)
 				if what=='Shot':
-					widget = cr.CreateShots(self.centralwidget, app.projectname)
+					widget = cr.CreateShots(self.centralwidget, appx, appx.projectname)
 				if what=='Task':
-					widget = cr.CreateConfig(self.centralwidget, app.projectname)
+					widget = cr.CreateConfig(self.centralwidget, appx, appx.projectname)
 				widget.show()
 
 			self.actionCreateProject.triggered.connect(createProject)
-			self.actionCreateUser.triggered.connect(lambda: createThing('User', self.APP))
-			self.actionCreateAsset.triggered.connect(lambda: createThing('Asset', self.APP))
-			self.actionCreateSequence.triggered.connect(lambda: createThing('Sequence', self.APP))
-			self.actionCreateShot.triggered.connect(lambda: createThing('Shot', self.APP))
-			self.actionCreateTask.triggered.connect(lambda: createThing('Task', self.APP))
+			self.actionCreateUser.triggered.connect(lambda: createThing('User', self.appx))
+			self.actionCreateAsset.triggered.connect(lambda: createThing('Asset', self.appx))
+			self.actionCreateSequence.triggered.connect(lambda: createThing('Sequence', self.appx))
+			self.actionCreateShot.triggered.connect(lambda: createThing('Shot', self.appx))
+			self.actionCreateTask.triggered.connect(lambda: createThing('Task', self.appx))
 
 			m = QtGui.QMenu(self.menuBar); m.setTitle('Help');      self.menuBar.addMenu(m)
 
@@ -271,7 +271,7 @@ QMenu::indicator {
 				self.noteCountLabel.show()
 
 	def copyPasteUrlCommand(self, what):
-		self._parent.currentPage()._command_delegator(what, {})
+		self._parent.page()._command_delegator(what, {})
 
 	def _showTakesLink(self, state):
 		self.pageLink_Take.setVisible(state)
@@ -299,7 +299,7 @@ QMenu::indicator {
 				                  'closable': True})
 		if user:
 			qshot.LoggedInUser.set_user(user)
-			self.APP.set_widget_stylesheet('loginButton', self.login_button)
+			self.appx.set_widget_stylesheet('loginButton', self.login_button)
 			self.login_button.setText(qshot.LoggedInUser.name.capitalize())
 
 			# ask daddy to change page that depends on which user is selected
@@ -339,30 +339,30 @@ QMenu::indicator {
 						        lambda *x: self._parent.settingsWrite())
 
 		if _OPTIONS['button_reload']:
-			reloadButtn = self.APP.build_reload_button()
+			reloadButtn = self.appx.build_reload_button()
 			lay.addWidget(reloadButtn)
 
 		if _OPTIONS['button_tooltip']:
 			tooltipButton = button(qicons.icons.info_12.QIcon,
 			                       'Add widget tooltips',
-			                       lambda: qth.addWidgetToolTips(self.APP.window))
+			                       lambda: qth.addWidgetToolTips(self.appx.window))
 			lay.addWidget(reloadButtn)
 
 		if _OPTIONS['button_wing']:
 			wingButton = button(qicons.Icon(r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png").QIcon,
 						        'WingIDE debug',
-						        lambda: self.APP.execute_command('wing_debug'))
+						        lambda: self.appx.execute_command('wing_debug'))
 
 		if _OPTIONS['button_debug']:
 			debugButton = button(qicons.icons.firebug_16.QIcon, 'Debug', None)
-			debugButton.setMenu(misc.DebugMenu(self.toolMenu, self.APP))
+			debugButton.setMenu(misc.DebugMenu(self.toolMenu, self.appx))
 
 			def printTiming():
 				import qshot._timing
-				qshot._timing.printTiming2016(self.APP)
+				qshot._timing.printTiming2016(self.appx)
 
 			timingButton = button(qicons.qshot.shot_retime.QIcon, 'Timing', printTiming)
-			debugButton.setMenu(misc.DebugMenu(self.toolMenu, self.APP))
+			debugButton.setMenu(misc.DebugMenu(self.toolMenu, self.appx))
 
 		if _OPTIONS['button_reconnect']:
 			def dbErrorCommand():
@@ -376,11 +376,11 @@ QMenu::indicator {
 			lay.addWidget(reconnect)
 
 		if _OPTIONS['button_restart']:
-			restartButtn = setup_restart_button(self.parent(), self.APP)
+			restartButtn = setup_restart_button(self.parent(), self.appx)
 			lay.addWidget(restartButtn)
 
 		if _OPTIONS['button_duplicate']:
-			newButtn = setup_new_qshot_button(self.parent(), self.APP)
+			newButtn = setup_new_qshot_button(self.parent(), self.appx)
 			lay.addWidget(newButtn)
 
 		self.bugButton = button(qicons.icons.bug.getQIcon(), 'Report Bug',
@@ -393,8 +393,8 @@ QMenu::indicator {
 		for w in (self.linkButton, self.linkButton_2):
 			w.setIcon(qicons.icons.link24.QIcon)
 			w.linkMenu = Linkmenu(w)
-			w.linkMenu.copyLink.connect( lambda: self.APP.copy_link())
-			w.linkMenu.pasteLink.connect(lambda: self.APP.paste_link())
+			w.linkMenu.copyLink.connect( lambda: self.appx.copy_link())
+			w.linkMenu.pasteLink.connect(lambda: self.appx.paste_link())
 			w.setMenu(w.linkMenu)
 
 		if _OPTIONS['button_link_1']:
@@ -440,11 +440,11 @@ QMenu::indicator {
 				                                   self.projectButton)
 		self.projectButton.setMenu(self.projectMenu)
 		# dont think this stylesheet works, or it's being set elsewhere as well
-		self.APP.set_widget_stylesheet('header_projectButton', self.projectButton)
+		self.appx.set_widget_stylesheet('header_projectButton', self.projectButton)
 
 
 	def _addToolMenu(self):
-		menu = misc.ConfigMenu(self._parent, MEGA=self.APP)
+		menu = misc.ConfigMenu(self._parent, self.appx)
 		menu.signal_command.connect(self.signal_command)
 		menu.signal_restore_defaults.connect(self._parent.restore_settings)
 		menu.signal_save_settings.connect(self._parent.config_global.save)
@@ -554,14 +554,14 @@ QMenu::indicator {
 			#self.horizontalLayout_4.addWidget(self.loginButton)
 			self.horizontalLayout_4.addWidget(self.toolButton)
 			self.toolButton.setIcon(qicons.actions.config.QIcon)
-			self.APP.set_widget_stylesheet('header_toolButton', self.toolButton)
+			self.appx.set_widget_stylesheet('header_toolButton', self.toolButton)
 
 		self.pageLink_Scene.hide()
 		self.pageLinkSep_Scene.hide()
 
 
 	def _setStyleSheet(self):
-		setStyle = self.APP.set_widget_stylesheet
+		setStyle = self.appx.set_widget_stylesheet
 		setStyle('headerStyle',  self.top_navBar_scrollArea, 'topHeader')
 		setStyle('headerStyle',  self.subTopBar,             'subHeader')
 		setStyle('headerStyle',  self.subTopBar_scrollArea,  'subHeaderButtons')
@@ -949,10 +949,10 @@ class _PagesMenu(QtGui.QMenu):
 
 class NoteCountLabel(qshot.qt.widgets.LabelWithMenu):
 
-	def setup(self, MEGA):
-		self.APP = MEGA
+	def setup(self, APPX):
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'NoteCountLabel')
 		self._noteCount = None,None
-		sleep_seconds = self.APP.dbconfig.get('NoteCountThread-sleep')
+		sleep_seconds = self.appx.dbconfig.get('NoteCountThread-sleep')
 		self.noteCountThread = NoteCountThread(self, sleep_seconds)
 		self.noteCountThread.got_count.connect(self.setCount)
 
@@ -1037,27 +1037,30 @@ class NoteCountThread(QtCore.QThread):
 
 
 
-def setup_restart_button(parent, APP):
-	clicked = lambda *x: APP.restart(exit=True, pyw='qshot-dev' not in __file__)
+def setup_restart_button(parent, APPX):
+	# egg, will this mapped to correct app on restart?
 	button = qtw.PushButton(parent,
 		                    flat=True,
 		                    fixedSize=(30, 16),
 		                    objectName = parent.objectName()+'/restart_button',
 		                    icon = qicons.actions.undo_grey_16.getQIcon(),
 		                    tip = 'Restart',
-		                    clicked = clicked,
-		                    APP = APP)
+		                    APPX = APPX)
+	APPX.connect_signal(button.clicked,
+	                    lambda *x: APPX.restart(exit=True, pyw='qshot-dev' not in __file__))
 	return button
 
 
-def setup_new_qshot_button(parent, APP):
+def setup_new_qshot_button(parent, APPX):
+	# egg, will this mapped to correct app on restart?
 	button = qtw.PushButton(parent, flat = True,
 		                    fixedSize = (30, 16),
 		                    objectName = parent.objectName()+'/new_qshot_button',
 		                    icon = qicons.actions.duplicate_window.getQIcon(),
 		                    tip = 'Start new Qshot',
-		                    clicked = lambda *x: APP.restart(exit=False, pyw=True),
-		                    APP = APP)
+		                    APPX = APPX)
+	APPX.connect_signal(button.clicked,
+	                    lambda *x: APPX.restart(exit=False, pyw=True))
 	return button
 
 
@@ -1073,7 +1076,7 @@ def _setupRestartWarning(window):
 			window._version_on_startup = window._version_check
 
 		def getVersion(window):
-			import _qshot_core
+			import qshot.core
 			files = Path(qshot.ROOT_PACKAGE).files('version_*')
 			if files:
 				window.machines = [f.strip().lower() for f in files[0].read().split('\n') if f]

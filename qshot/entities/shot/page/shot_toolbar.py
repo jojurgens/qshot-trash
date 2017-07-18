@@ -94,7 +94,7 @@ class ToolBar(tb3.ToolBar,
 	def addExportMenu(self):
 		import qshot.gui.menus as menus
 		self.exportMenu	= \
-		    menus.ExportMenuController(self, self.config_page['page_type'], 'toolbar', tb.APP)
+		    menus.ExportMenuController(self, tb.appx, self.config_page['page_type'], 'toolbar')
 		self.exportMenu.menu.signal_command.connect(
 		    lambda *x: self.signal_command.emit(*x))
 		#self.addMenu(self.exportMenu)
@@ -239,9 +239,8 @@ class EntityCommandsMenu(QtGui.QMenu):
 	def addExportMenu(self):
 		import qshot.gui.menus as menus
 		tb = self.parent()
-		self.exportMenu	= \
-            menus.ExportMenuController(self, tb.config_page['page_type'],
-                                       'toolbar', tb.APP)
+		self.exportMenu	= menus.ExportMenuController(self, tb.appx,
+		                                tb.config_page['page_type'], 'toolbar')
 		def dang(*x):
 			tb.signal_command.emit(*x)
 		self.exportMenu.signal_command.connect(

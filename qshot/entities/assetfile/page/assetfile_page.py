@@ -278,7 +278,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		import qshot.entities.assetfile.page.gallery_viewer as viewer
 		self.__log.debug('load %i images in ImageViewer' % len(images))
 		viewer.load(self, images, startAt)
-		self.APP.window.settingsWrite()
+		self.appx.window.settingsWrite()
 
 
 	def get_info(self):

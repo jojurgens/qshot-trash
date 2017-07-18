@@ -19,21 +19,21 @@ class Grid(object):
 	_loadlog = loggers.LOADLOG
 	_loadlog2 = loggers.LOADLOG2
 
-	def __init__(self,
-	             DADDY = None,
+	def __init__(self, APPX, DADDY,
 	             page_type = '',
 	             project = None,
 	             projectname = '',
 	             name = '',
-	             MEGA = None,
 	             app_id_REFACTOR_2015 = None,
 	             parent_widget = None,
 	             modules = None,
 	             gridConfig = None,
 	             subtabNameHack = None):
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'Grid')
+		assert self in self.appx.registry.connected_widgets['Grid']
+
 		self._DADDY = DADDY # never accessed?
 		self.gridUpdater = GridInject(self)
-		self.APP = MEGA
 		self._pageGui = DADDY
 		if hasattr(DADDY, 'DADDY'):
 			self._parentPage = DADDY.DADDY
@@ -52,7 +52,7 @@ class Grid(object):
 		self._selected_rows = []
 		self._subtabNameHack = subtabNameHack
 
-		self.LOADER = entity_grid_load1.GridLoader(self, self.APP, project)
+		self.LOADER = entity_grid_load1.GridLoader(self, self.appx, project)
 		self.LOADER.parent = self
 		self.LOADER.pageType = self.page_type
 		self.LOADER.projectname = self.projectname
@@ -80,6 +80,7 @@ class Grid(object):
 		colConfig = self._getColumns()
 		self.CONTROLLER = qgrid_controller.Controller(
 		                                name = '%s/%s' % (self._name, self.projectname),
+		                                APPX = self.appx,
 		                                app_id_REFACTOR_2015 = self._app_id_REFACTOR_2015,
 		                                parent = self._parent_widget,
 		                                classes = self.modules,
@@ -123,7 +124,7 @@ class Grid(object):
 		assert isinstance(highlight, (bool, type(None))),       TypeError("'highlight' must be bool")
 		assert isinstance(value, (basestring,int,float,bool)), TypeError("value")
 
-		self.APP.window.setCursor(Qt.BusyCursor)
+		self.appx.window.setCursor(Qt.BusyCursor)
 
 		# Take hack
 		##	if rowdata[0]['entity_type'] == 'Take'\
@@ -138,12 +139,12 @@ class Grid(object):
 
 		# fix later:
 		# Always call App.validator when setting values, although its only used on Asset.code now.
-		##if not not all([self.APP.validate(self.page_type, column, value, rows):
+		##if not not all([self.appx.gui.validate(self.page_type, column, value, rows):
 		##	# Just reload whole grid, so updated value is removed.
 		##	# Of course this should be done in a  better way
 		##	self.reload()
 		##	return
-		result = self.APP.set_value(entity_type = rows[0]['entity_type'],
+		result = self.appx.set_value(entity_type = rows[0]['entity_type'],
 		                            ids = [d['id'] for d in rows],
 		                            key = column,
 		                            value = value)
@@ -161,7 +162,7 @@ class Grid(object):
 
 		#for entry in changed_records:
 		#	self._after_data_changed(column, value, changed, highlight=highlight)
-		self.APP.window.setCursor(Qt.ArrowCursor)
+		self.appx.window.setCursor(Qt.ArrowCursor)
 		#self._emit_layoutChanged()
 
 

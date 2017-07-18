@@ -7,15 +7,12 @@ if __name__=='__main__':
 	del(x,imp)
 # ------------------------------------------------------------------------------
 
-import _qshot_core
+import qshot.core
+
 import qshot
 if __name__=='__main__':
-	def _show_splashscreen():
-		x,y,z, qapp = _qshot_core._init_qt()
-		del(x,y,z)
-		_splashscreen  = _qshot_core._show_splashscreen('schedule.jpg')
-		return qapp, _splashscreen
-	qapp, _splashscreen = _show_splashscreen()
+	from _qshot_bootstrap import _show_splashscreen
+	qapp, _splashscreen = _show_splashscreen('schedule.jpg')
 
 import sync as ms_sync
 import app as ms_app
@@ -30,7 +27,7 @@ class Test_MsSyncApp(ms_app.MsSyncApp):
 		self.window.signal_command.connect(self.execute_command)
 
 	def load(self, entity_type, project, lazy=True):
-		self.tasklist = Test_TaskList('Asset', 'elias', MEGA=self, lazy=True)
+		self.tasklist = Test_TaskList('Asset', 'elias', APPX=self, lazy=True)
 		self.tasklist.connect()
 
 		#if 'qshot-dev' in __file__:
@@ -217,9 +214,9 @@ CHANGES = [qshot.sdict(**{'atttribute': u'anchor_rusty Priority > priority',
 
 if __name__=='__main__':
 	ms_app
-	app = Test_MsSyncApp()
-	app.show()
+	appx = Test_MsSyncApp()
+	appx.show()
 	if _splashscreen:
 		_splashscreen.hide()
 		_splashscreen.deleteLater()
-	app.exec_()
+	appx.exec_()

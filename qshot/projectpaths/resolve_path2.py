@@ -1,5 +1,6 @@
 import os
 import warnings
+import qshot
 from qshot import Path
 
 class ResolveError(Exception):

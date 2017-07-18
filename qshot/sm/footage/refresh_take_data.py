@@ -128,7 +128,7 @@ def refresh_SPECIFIC_takes_2016(take_ids): # 3.0 only
 	m.Take.commit()
 
 def report_error():
-	import _qshot_core as qs
+	import qshot.core as qs
 	err = qs.ErrorLogger()
 	err.report_rollbar_exception()
 

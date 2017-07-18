@@ -26,11 +26,12 @@ _icons = os.path.dirname(__file__) + '/ui/icons/'
 
 
 class BaseMenu(QtGui.QMenu):
-	'''Menu with modified palette, where disabled actions only have dimmed text,
-	 not dark background'''
 	def __init__(self, parent, APP_HACK):
 		super(BaseMenu, self).__init__(parent)
-		self.APP_HACK = APP_HACK
+
+		# This is rebuilt every time it's shown, so don't connect to App
+		self.APP_HACK = qshot.core.connect_to_app2(self, APP_HACK, self.__class__.__name__,
+		                                           persistent=False)
 		self.setTearOffEnabled(True)
 		self.setSeparatorsCollapsible(True)
 

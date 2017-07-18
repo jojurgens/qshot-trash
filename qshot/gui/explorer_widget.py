@@ -1,7 +1,7 @@
 # -*- coding: utf-8-*-
 
 import os, time, sys
-from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import QtGui, QtCore, Qt, assertParent
 tm = time.time()
 # ------------------------------------------------------------------------------
 # set sys.path
@@ -161,8 +161,7 @@ class ExplorerWidget(QtGui.QWidget):
 
 
 	# jj: added rootdir; argument; default name_filters and valid_types to None
-	def __init__(self, parent,
-	             MEGA  = None,
+	def __init__(self, parent, APPX,
 		         rootdir = '',
 		         name_filters = None,
 		         valid_types = None,
@@ -173,11 +172,12 @@ class ExplorerWidget(QtGui.QWidget):
 		         projectname_HACK = '',
 	             SUBTAB_ARGS=None,
 	             objectName = ''):
-		assert parent is not None
 		super(ExplorerWidget, self).__init__(parent)
 		self._debug('')
-		self.APP = MEGA or qshot._get_app_from_parent(parent)
 		self.DICT = self.__dict__
+		assert parent is not None
+		assert isinstance(APPX, qshot.core.Application)
+		self.appx = qshot.core.connect_to_app2(parent, APPX, 'ExplorerWidget') # only needed for popup, should fix
 
 		self.setWindowTitle('suppestua')
 		if objectName:
@@ -402,7 +402,7 @@ class ExplorerWidget(QtGui.QWidget):
 			if go_up_to_existing_parent:
 				path = self._go_up_to_existing_parent(path)
 				if not path:
-					self.window().APP.hidePopupThing()
+					self.appx.hidePopupThing()
 				self.set_url_field(path, blockSignals=True)
 				warning_text = ('  Missing folder: <b>%s</b><br>'
 			                    '(Showing nearest existing parent)') % self.requested_path
@@ -414,7 +414,7 @@ class ExplorerWidget(QtGui.QWidget):
 				self.set_url_field(path)
 				return False
 		else:
-			self.window().APP.hidePopupThing()
+			self.appx.hidePopupThing()
 
 		try:
 			self.treewidget.chdir(path)
@@ -440,9 +440,9 @@ class ExplorerWidget(QtGui.QWidget):
 
 	def show_message(self, text='Shit ass', timeout=1000, closable=True):
 		self._debug(text)
-		self.APP.hidePopupThing()
+		self.appx.hidePopupThing()
 
-		popup = self.APP.showPopupThing(text,
+		popup = self.appx.showPopupThing(text,
 		                                point=QtCore.QPoint(0,0),
 		                                closable=True)
 		popup.linkClicked.connect(self._on_link_clicked)
@@ -457,7 +457,7 @@ class ExplorerWidget(QtGui.QWidget):
 
 	def _on_link_clicked(self, link):
 		self._debug(link)
-		self.APP.hidePopupThing()
+		self.appx.hidePopupThing()
 		if link=='x':
 			return
 

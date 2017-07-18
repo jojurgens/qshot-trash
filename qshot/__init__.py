@@ -76,7 +76,7 @@ import qshot.startup as _startup
 from qshot.startup import (LoggedInUser, get_environment,
                            USERNAME, HOSTNAME, EXECUTABLE, STANDALONE,
                            _SESSION, ROOT, ROOT_PACKAGE, ROOT_EXTERNAL,
-                           NO_SPLASHSCREEN, DEV, BETA, ALPHA, LOCATION,
+                           DEV, BETA, ALPHA, LOCATION,
                            setup_ipython)
 _startup.startup()
 del(_startup)
@@ -90,9 +90,12 @@ import qconfig
 # Set the default Qt version. This will be switched automatically to PySide
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone
 # Python, change this here
-from _qshot_core import (QT_VERSION, connect_to_app, SCHEME,
-                         _PYQT, _PYQT4, _PYQT5,
-                         _PYSIDE, _PYSIDE1, _PYSIDE2, _QT5)
+
+from _qshot_bootstrap import (QT_VERSION, _PYQT, _PYQT4, _PYQT5,
+                              _PYSIDE, _PYSIDE1, _PYSIDE2, _QT5)
+from qshot.core import connect_to_app,  SCHEME, get_app_from_parent
+def _get_app_from_parent(x):
+	return get_app_from_parent(x)
 _PYSIDE_CRASH = _QT5
 
 ##if _PYSIDE_CRASH:
@@ -117,8 +120,8 @@ BETA_26 = {
     'copy_paste':    'qshot-dev' in __file__,
     'copy_paste_hotkeys': False
 }
-from _qshot_core import (__version__, __detailed_version__, __version_string__,
-                         __doc_version__, __release_date__, __previous_version__)
+from qshot.core.application import (__version__, __detailed_version__, __version_string__,
+                                    __doc_version__, __release_date__, __previous_version__)
 
 
 # Used when saving qt settings. Only update this when the settings need to be cleared
@@ -249,8 +252,8 @@ def fuckface(func):
 	return goddamn_idiot
 
 def get_rollbar():
-	import _qshot_core
-	return _qshot_core.ErrorLogger.rollbar
+	import qshot.core
+	return qshot.core.ErrorLogger.rollbar
 
 #-------------------------------------------------------------------------------
 
@@ -562,31 +565,6 @@ def storage(what=''):
 	if what in ('placeholders', 'project_banners', 'filetypes'):
 		return Path(storage + '/misc/' + what)
 	return Path(storage)
-
-
-# -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
-# APP/ENGINE/BUNDLE
-MEGA = True
-
-def _get_app_from_parent(parent):
-	if not MEGA:
-		return False
-	upstairs = parent
-	i = 0
-	while 1:
-		if hasattr(upstairs, 'APP'):
-			APP = upstairs.APP
-			if not APP:
-				raise RuntimeError('APP')
-			return APP
-		if upstairs is None:
-			return None
-		upstairs = upstairs.parent()
-		i += 1
-		if i==100:
-			raise RuntimeError('APP')
-# -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
-
 
 
 def PRINT(text, error_text='', flush=False, what='', dev=False):

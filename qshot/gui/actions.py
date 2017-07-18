@@ -160,7 +160,7 @@ class DragDropToAsset(qshot.Command):
 
 def showCarlosWindow(parent):
 	import qshot.projects.solan3.carlos_thumbnails as carlos
-	shots = parent.APP.page().ENTITY_LIST2
+	shots = parent.appx.page().ENTITY_LIST2
 	shots = [x['id'] for x in shots]
 	parent._carlosWindow = carlos._showInQshot(parent, shots)
 	#parent._carlosWindow.show()

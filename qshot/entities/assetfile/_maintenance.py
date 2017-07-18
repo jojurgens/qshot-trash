@@ -1,5 +1,5 @@
 from qshot.qt import QtGui
-app = QtGui.QApplication([])
+qapp = QtGui.QApplication([])
 
 from qshot.sql.model import Asset, Assetfile, not_, or_, sqh
 from qshot import Path
@@ -7,24 +7,24 @@ import qshot.gui.thumbnail.thumbnail as thumbnail
 
 def set_project_on_assetfiles():
 	ASSETFILES = Assetfile.query(joinedload=['asset','project'])\
-	    .filter(or_(Assetfile.projectname=='', 
-	                Assetfile.projectname==None, 
-	                Assetfile.code=='', 
+	    .filter(or_(Assetfile.projectname=='',
+	                Assetfile.projectname==None,
+	                Assetfile.code=='',
 	                Assetfile.code==None))
 	ASSETFILES = sorted(ASSETFILES, key=lambda af: (af.projectname, af.path))
-	
-	
+
+
 	changed = False
 	for af in ASSETFILES:
 		if not af.project_id:
 			af.project = af.asset.project
 			changed = True
-	
+
 		if not af.projectname:
 			af.projectname = af.project.code
 			print af.projectname, af
 			changed = True
-	
+
 		if not af.code:
 			af.code = Path(af.path).name
 			changed = True
@@ -62,7 +62,7 @@ if __name__=='__main__':
 
 # auto update from knutsen design folders
 ##from qshot.qt import QtGui
-##app = QtGui.QApplication([])
+##qapp = QtGui.QApplication([])
 ##
 ##from qshot.sql.model import Asset, Assetfile, not_
 ##from qshot import Path

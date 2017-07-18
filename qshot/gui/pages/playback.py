@@ -126,9 +126,8 @@ class PlaybackMixin(object):
 			#if all([x['link_type'] in ('Sequence','Asset') or
 			slected = [x for x in slected if x['shot_id']]
 			if not slected:
-				QtGui.QMessageBox.warning(self.widget, 'Rv Playback',
-				                          'No shot tasks selected',
-				                          QtGui.QMessageBox.Ok)
+				self.showAppMessage('warn', 'Rv Playback',
+				                    'No shot tasks selected')
 				return
 
 		# solan quicktime playback
@@ -139,11 +138,11 @@ class PlaybackMixin(object):
 			return
 
 		if not self.ENTITY_LIST2:
-			self.show_error('No shots loaded')
+			self.showAppMessage('warn', 'Rv Playback', 'No shots loaded')
 			return
 
 		if slectedOnly and not self.get_selected_entities():
-			self.show_error('Nothing selected')
+			self.showAppMessage('warn', 'Rv Playback', 'Nothing selected')
 			return
 
 		if play_neighbors:
@@ -157,9 +156,9 @@ class PlaybackMixin(object):
 
 		try:
 			if any([x['version_latest'] == 'deferred_load' for x in entities]):
-				QtGui.QMessageBox.warning(self.widget, 'No Versions Loaded',
-					                      'Please wait until the Versions have loaded',
-					                      QtGui.QMessageBox.Ok)
+
+				self.showAppMessage('warn', 'No Versions Loaded',
+				                    'Please wait until the Versions have loaded')
 				return
 		except:
 			pass

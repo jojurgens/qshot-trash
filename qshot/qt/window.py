@@ -1,5 +1,5 @@
 import os, sys
-from qshot.qt import QtCore, QtGui, Qt
+from qshot.qt import QtCore, QtGui, Qt, assertParent
 import qshot.qt.qthelpers as qth
 
 class MainWindow(QtGui.QMainWindow):
@@ -379,8 +379,9 @@ class MessageDialog(QtGui.QDialog):
 	             exitOnClose = False,
 	             showDetails= False
 	             ):
-		assert parent is not None
+		parent = assertParent(parent)
 		super(MessageDialog, self).__init__(parent)
+
 		self.setWindowModality(QtCore.Qt.ApplicationModal)
 		self.resultText = ''
 		self.resultCodes = {
@@ -505,7 +506,7 @@ def internalShell(parent, commands=None):
 		def refreshGlobals(*x):
 			glob['app'] = glob['qs'].APP
 			glob['gui'] = glob['qs'].APP
-			glob['page'] = glob['qs'].currentPage()
+			glob['page'] = glob['qs'].page()
 			glob['data'] = glob['page'].ENTITY_LIST2 if hasattr(glob['page'], 'ENTITY_LIST2') else None
 			glob['grid'] = glob['page'].GRID if hasattr(glob['page'], 'GRID') else None
 			if glob['grid']:

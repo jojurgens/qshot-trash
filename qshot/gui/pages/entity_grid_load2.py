@@ -135,15 +135,15 @@ class GridLoader(entity_grid_load.GridLoader):
 		self.parent = grid
 		import entity_grid
 		isinstance(grid, entity_grid.Grid)
-		self.APP = APP
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'GridLoader', False) # make restartable?
 		self.project = project
 
-		self.loader = DataLoader(self.APP.window, self.APP)
+		self.loader = DataLoader(self.appx.window, self.appx)
 		self.loader = DataLoader(None, None)
 		self.loader.received_data.connect(self.onDataLoaded)
 
-		#self.APP.loader.data_loaded.connect(self.onDataLoaded
-		isinstance(self.APP, qshot.application.QshotApp)
+		#self.appx.loader.data_loaded.connect(self.onDataLoaded
+		isinstance(self.appx, qshot.application.QshotApp)
 
 	def load(self,
 	         filters = None,

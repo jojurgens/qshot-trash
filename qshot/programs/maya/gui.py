@@ -79,7 +79,7 @@ def getVisiblePanels(panelType='', PySide=False):
 
 
 def grabWindow(filepath=''): # grabWindow()
-	import qshot_loader
+	#import qshot_loader
 	toggleWindows(True, True)
 ##	if qshot_loader._LOADER:
 ##		qshot_loader._LOADER.window.setWindowOpacity(0)

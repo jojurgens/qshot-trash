@@ -118,13 +118,13 @@ if 1:
 				panel.clear()
 
 		if not itemData:
-			self.APP.clear_context()
+			self.appx.clear_context()
 			for widget in self._toolBar._actions.values():
 				widget.setEnabled(False)
 			return
 
 		sourceData = itemData[0]['sourcedata']
-		self.APP.set_context(**sourceData['context_data'])
+		self.appx.set_context(**sourceData['context_data'])
 
 		actions._set_actions_enable(self, sourceData)
 

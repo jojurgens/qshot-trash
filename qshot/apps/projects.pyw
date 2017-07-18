@@ -21,8 +21,6 @@ if __name__=='__main__':
 	SPLASH = Splash(_splash_pix)#, QtCore.Qt.WindowStaysOnTopHint)
 	SPLASH.show()
 
-	qshot.NO_SPLASHSCREEN = True
-
 	import qshot.qt.darkscheme as scheme
 	import qshot.entities.project.page.project_page as prpage
 	import time

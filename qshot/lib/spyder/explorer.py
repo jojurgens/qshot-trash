@@ -1255,9 +1255,9 @@ class ExplorerTreeWidget(DirView):
 
 		if 'qshot-dev' in __file__ and paths:
 			import qshot
-			APP = qshot._get_app_from_parent(self)
+			appi = qshot._get_app_from_parent(self)
 			# cheap debug hack boom
-			APP.entity_from_path(paths[0], caller='Explorer', errors='ignore')
+			appi.entity_from_path(paths[0], caller='Explorer', errors='ignore')
 
 	def getSelectedItems(self): # rename
 		#self.__debug('')

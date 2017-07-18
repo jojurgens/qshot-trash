@@ -1,19 +1,19 @@
 import os, sys, time
 import warnings
 
-import _qshot_core
+import qshot.core
 import qshot as _qshot
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.commands as qshot_commands
+import qshot.commands as _qshot_commands
 from qshot import Path
-import qshot.loggers as loggers
-_LOGNAME = loggers.get_logname(__file__)
+import qshot.loggers as _loggers
+_LOGNAME = _loggers.get_logname(__file__)
 
-class QshotApp(_qshot_core.Application):
+class QshotApp(qshot.core.Application):
 	__id__ = ('qScripts','qShot_%s%s' \
 	           % (_qshot.__version__, ('', '_maya')['maya' in sys.executable]))
 
-	_log = loggers.register_logger(_LOGNAME+'.APP')
+	_log = _loggers.register_logger(_LOGNAME+'.APP')
 
 	name = 'Qshot'
 
@@ -21,94 +21,19 @@ class QshotApp(_qshot_core.Application):
 	    'use_view_under_mouse': False
 	}
 
-	def __init__(self, app=None, widget=None, projectname='', errorlogger='', **gui_args):
+	def __init__(self, appx=None, widget=None, projectname='', errorlogger='', **gui_args):
 		self.app_id = self.__id__
 		self.id = self.__id__
 		self.gui_args = gui_args
-		super(QshotApp, self).__init__(app, widget, projectname, errorlogger=errorlogger)
-
-		self.THINGS.update({'BatchGuiApp':[],
-		                    'tagCombo': {},
-		                    'tagListWidget': {}})
-		self.APPS = {'BatchGuiApp':[]}
+		super(QshotApp, self).__init__(appx, widget, projectname, errorlogger=errorlogger)
+		#self.APPS = {'BatchGuiApp':[]}
 
 		# WingIDE helpers
 		import qshot.gui.main
 		isinstance(self.window, qshot.gui.main.QshotWindow)
 
-	#---------------------------------------------------------------------------
-	# App guis
-	#---------------------------------------------------------------------------
-	def __apps(self): pass
 
-	def _show_shabang_kaboohm(self, operation, args):
-		entities = args['entities']
-		import qshot.apps.footage.scan_footage as scan_footage
-
-		project = {'id':entities[0]['project']['id'],
-		           'code':entities[0]['project']['code'],
-		           'path_root':entities[0]['project']['path_root']}
-		entities = [{'id':x['id'],
-		             'code':x['code']} for x in entities]
-
-		app = scan_footage.BatchGuiApp(self, self.window, project,
-		                               what = operation,
-		                               shots = entities)
-		app.show()
-
-		#self.THINGS.setdefault(name, [])
-		#self.APPS.setdefault(name, [])
-		# use weakref here?
-		# some kind of handling when closing?
-		self.THINGS['BatchGuiApp'].append(app.window)
-		self.APPS['BatchGuiApp'].append(app)
-		return app
-
-	def show_loader(self, parent, showSplashScreen=True):
-		if showSplashScreen:
-			import _qshot_core
-			splashcreen  = _qshot_core._show_splashscreen('qshot_loader.jpg')
-		self.setBusyCursor(2000)
-
-		import qshot.apps.published.application as pub_app
-		self.pubAPP = pub_app.PublishApp(app=self,
-		                                 parent_widget=self.window)
-		self.pubAPP.show()
-
-		self.setArrowCursor()
-		if showSplashScreen:
-			import _qshot_core
-			splashcreen.hide()
-			splashcreen.deleteLater()
-
-	def scan_versions(self, args):
-		return self._show_shabang_kaboohm('export_versions_dialog', args)
-
-	def export_movies(self, args):
-		return self._show_shabang_kaboohm('export_movie_dialog', args)
-
-	def import_take(self, args):
-		from qshot.sm.footage.import_take_gui import ImportTakeDialog
-		gui = self.THINGS['import_take'] = ImportTakeDialog(self.window,
-		                                                    args['target_take'])
-		gui.resize(1000,700)
-		gui.show()
-
-
-	def scan_movies(self, project=None, entities=None, page=None, **xx):
-		entities = entities or self.selectedEntities(page)
-		project = project or entities[0]['project']
-		cmd = (qshot.PYTHON + _qshot.ROOT + '/api/movie.py ' + project['code'])
-
-		bat = Path().tempfile(suffix='.bat').write(cmd)
-		print bat
-		if _qshot.USERNAME in ('jo','joju'):
-			clipboard = QtGui.QApplication.clipboard()
-			clipboard.setText(cmd)
-		bat.startfile()
-
-
-	def resubmit_comp_render(self, entities, batch, create_new_version): # FIXME 7663 crappy signal_command
+	def __resubmit_comp_render(self, entities, batch, create_new_version): # FIXME 7663 crappy signal_command
 		#entities = kwargs['entities']#.get('entities', self.selectedEntities(page))
 		if not batch:
 			self.show_warning('Gui render on farm not implemented')
@@ -121,77 +46,6 @@ class QshotApp(_qshot_core.Application):
 	# COMMANDS
 	#---------------------------------------------------------------------------
 	def __commands(self): pass
-
-	def open_dir(self, entities):
-		#self.__log.debug(u"EntityPage.cmd_open_dir(paths='%s')" % paths)
-		page = self.window.currentPage()
-		entity_type = self.get_entity_type(entities)
-
-		if entity_type in ('Shot', 'Version','Cut'):
-			if entity_type == 'Shot' \
-			   and page.project['technique'] == 'Stop Motion':
-				import qshot.entities.take.page.take_actions as take_actions
-				take_actions.open_shot_folder(page.widget, page.get_selected_entities())
-				return
-			elif entity_type == 'Cut': # CutPage hack 38292
-				import qshot.entities.take.page.take_actions as take_actions
-				entities = [x['shot'] for x in page.get_selected_entities()]
-				take_actions.open_shot_folder(page.widget, entities)
-				return
-			missing = []
-
-			def callback(missing, entity_type, entity, projectpaths, path, result):
-				if not result:
-					missing.append(path)
-
-			for e in entities:
-				self._command_open_dir(entity_type, e,
-				                       callback = lambda *x: callback(missing, *x))
-			if missing:
-				if len(missing)==1:
-					self.show_warning('Could not find folder\n' + missing[0])
-				else:
-					self.show_warning('Could not find folders\n' + '\n'.join(missing))
-			return
-
-		if entity_type == 'Sequence':
-			paths = []
-			for e in entities:
-				paths.append('%s/footage/%s' % (e['project']['path_root'],
-				                                e['code']))
-
-		elif entity_type == 'Take':
-			import qshot
-			import qshot.programs.dragon.paths as dragon_paths
-			paths = []
-			for e in entities:
-				takedata = qshot.compatibility.entity_dict(e)
-				takedir = dragon_paths.get_paths(**takedata)['take_dir']
-				paths.append(takedir)
-
-		else:
-			paths = [e['path_root'] for e in entities]
-			paths = [p for p in paths if p]
-
-		if not paths:
-			self.show_error('The root folder has not been set for any of the selected items')
-			return
-
-		missing = []
-		for path in paths:
-			if os.path.exists(path):
-				if path.startswith('//'):
-					path = path.replace('/','\\')
-				os.startfile(path)
-			else:
-				missing.append(path)
-
-		if missing:
-			self.show_error('Could not find\n.%s' % '\n'.join(missing))
-
-	def _command_open_dir(self, entity_type, entity, projectpaths=None, callback=None):
-		qshot_commands.open_dir(entity_type, entity, projectpaths, callback)
-
 
 	def thumbnail_command(self, operation, entities):
 		#self.__log.debug(u"EntityPage.cmd_thumbnail_command(operation='%s')" % operation)
@@ -228,31 +82,6 @@ class QshotApp(_qshot_core.Application):
 			raise qshot.ArgumentError('More than one entity type in list')
 		return typ[0]
 
-	def validate(self, entity_type, column, value, entity=None):
-		# validate_save entity_type  key
-		#               Asset        code
-		#               Take         status
-		if entity_type=='Asset' and column=='code':
-			message = ('Are you absolutely sure that you want to rename this asset?\n'
-			           'If any work has been done on it, or tasks have already been\n'
-			           'this may cause a lot of problems.\n\n'
-			           'If you\'re currently setting up a new project, or are simply \n'
-			           'adding some thingamaboob that you\'ve just modeled, you\'ll\n'
-			           'probably be fine. Otherwise, talk to Jo first.')
-			if not self.show_question(message):
-				self.page().reloadGrid()
-				return False
-
-##		if column.endswith('_id') or column in ('seqname','shotname','projectname'):
-##			message = ("Are you absolutely sure that you want to change the value"
-##			           " of '%s'? Please only do this if you know what you're doing."
-##			           " Otherwise, you may make Qshot explode") % column
-##			if not self.show_question(message):
-##				self.page().reloadGrid()
-##				return False
-
-		return True
-
 
 	def set_task_value(self, link_type, link_id, step, callback=None, **kwargs):
 		result = self.api.set_task_value(link_type, link_id, step, **kwargs)
@@ -260,14 +89,6 @@ class QshotApp(_qshot_core.Application):
 			callback(result, link_type=link_type, link_id=link_id, step=step, **kwargs)
 	def load(self, *args, **kwargs):
 		return self.reader.load(*args, **kwargs)
-
-	# notebranch
-	@property
-	def notes(self): # note branch
-		if not hasattr(self, '_notes'):
-			import qshot.entities.note.note_application as nt
-			self._notes = nt.NoteApplication(self)
-		return self._notes
 
 	#---------------------------------------------------------------------------
 	# GUI interaction
@@ -282,41 +103,6 @@ class QshotApp(_qshot_core.Application):
 		if not page:
 			page = self.window.page()
 		return page.selectedEntities()
-
-	def register_widget(self, page_type, project_id, name, widget):
-		self.THINGS.setdefault(name, {})
-		self.THINGS[name].setdefault((page_type, project_id), [])
-		self.THINGS[name][(page_type, project_id)].append(widget)
-
-	# debug things
-	def _shell_globals(self, print_=False):
-		glob = {}#globals().copy()
-		glob['app']  = self
-		glob['qs']   = self.window
-		glob['qshot']   = _qshot
-		glob['page'] = lambda: self.window.current_page()
-		glob['grid'] = lambda: self.window.current_page().GRID
-		glob['controller'] = lambda: self.window.current_page().GRID.CONTROLLER
-		glob['view'] = lambda: self.window.current_page().GRID.CONTROLLER.VIEW
-		glob['subtabs'] = lambda: self.window.current_page().subtabs
-		glob['noteWidget'] = lambda: self.window.current_page().note_edit
-		glob['refreshGlobals'] = self._shell_globals
-		if print_:
-			print ("""Welcome to the Qshot Shell.
-A couple of globals - press the Refresh Global to update:
-app
-engine
-qs          qshot window
-qs          qshot package
-page()      currently loaded page
-data()        afffafa
-subtabs()     {subtabs}
-noteWidget()  noteWidget
-controller()  controller
-view()        view
-viewManager() viewManager
-""").format(**glob)
-		return glob
 
 	def restart(self, exit=True, pyw=True, caller=''):
 		self.window.setCursor(Qt.BusyCursor)
@@ -335,6 +121,91 @@ viewManager() viewManager
 		os.startfile(pyfile)
 		if exit:
 			sys.exit(0)
+
+
+class Gui(qshot.core.Gui):
+	#def __init__(self, *args, **kwargs):
+	#	super(Gui, self).__init__(*args, **kwargs)
+	#	isinstance(self.appx, QshotApp)
+
+	@property
+	def notes(self): # note branch
+		if not hasattr(self, '_notes'):
+			import qshot.entities.note.note_application as nt
+			self._notes = nt.NoteApplication(self)
+		return self._notes
+
+	def _show_shabang_kaboohm(self, operation, args):
+		entities = args['entities']
+		import qshot.apps.footage.scan_footage as scan_footage
+
+		project = {'id':entities[0]['project']['id'],
+		           'code':entities[0]['project']['code'],
+		           'path_root':entities[0]['project']['path_root']}
+		entities = [{'id':x['id'],
+		             'code':x['code']} for x in entities]
+
+		appx = scan_footage.BatchGuiApp(self.appx, self.window, project,
+		                               what = operation,
+		                               shots = entities)
+		self.register_thing('BatchGuiApp', appx)
+		appx.show()
+
+	def scan_versions(self, args):
+		return self._show_shabang_kaboohm('export_versions_dialog', args)
+
+	def export_movies(self, args):
+		return self._show_shabang_kaboohm('export_movie_dialog', args)
+
+	def import_take(self, args):
+		from qshot.sm.footage.import_take_gui import ImportTakeDialog
+		gui = ImportTakeDialog(self.window,
+		                       args['target_take'])
+		self.register_thing('import_take', gui)
+		gui.resize(1000,700)
+		gui.show()
+
+		#self.THINGS.setdefault(name, [])
+		#self.APPS.setdefault(name, [])
+		# use weakref here?
+		# some kind of handling when closing?
+		self.register_thing('BatchGuiApp', appx.window)
+		return appx
+
+	def show_loader(self, parent, showSplashScreen=True, exec_=True):
+		if showSplashScreen:
+			from qshot.core.application import _show_splashscreen
+			splashcreen  = _show_splashscreen('qshot_loader.jpg')
+		if self.window:
+			self.setBusyCursor(2000)
+
+		import qshot.apps.published.application as pub_app
+		self.pubAPP = pub_app.PublishApp(appx=self.appx,
+		                                 parent_widget=self.window)
+		self.pubAPP.show()
+
+		if self.window:
+			self.setArrowCursor()
+
+		if showSplashScreen:
+			import qshot.core
+			splashcreen.hide()
+			splashcreen.deleteLater()
+		if exec_:
+			self.qapplication().exec_()
+
+
+	def scan_movies(self, project=None, entities=None, page=None, **xx):
+		entities = entities or self.selectedEntities(page)
+		project = project or entities[0]['project']
+		cmd = (qshot.PYTHON + _qshot.ROOT + '/api/movie.py ' + project['code'])
+
+		bat = Path().tempfile(suffix='.bat').write(cmd)
+		print bat
+		if _qshot.USERNAME in ('jo','joju'):
+			clipboard = QtGui.QApplication.clipboard()
+			clipboard.setText(cmd)
+		bat.startfile()
 
 
 	#---------------------------------------------------------------------------
@@ -434,14 +305,147 @@ viewManager() viewManager
 		import qshot.gui.tagEditor2 as tageditor
 		tageditor.application_refreshTagWidgets(self, colname, rowdata, values)
 
+	# debug things
+	def _shell_globals(self, print_=False):
+		glob = super(Gui, self)._shell_globals(print_=False)
+		#glob['appx']  = self.appx
+		#glob['gui']  = self
+		glob['qs']   = self.window
+		glob['qshot']   = _qshot
+		glob['page'] = lambda: self.window.current_page()
+		glob['grid'] = lambda: self.window.current_page().GRID
+		glob['controller'] = lambda: self.window.current_page().GRID.CONTROLLER
+		glob['view'] = lambda: self.window.current_page().GRID.CONTROLLER.VIEW
+		glob['subtabs'] = lambda: self.window.current_page().subtabs
+		glob['noteWidget'] = lambda: self.window.current_page().note_edit
+		#glob['refreshGlobals'] = self._shell_globals
+		if print_:
+			print ("""Welcome to the Qshot Shell.
+A couple of globals - press the Refresh Globals button to update:
+appx
+engine
+qs          qshot window
+qs          qshot package
+page()      currently loaded page
+data()        afffafa
+subtabs()     {subtabs}
+noteWidget()  noteWidget
+controller()  controller
+view()        view
+viewManager() viewManager
+""").format(**glob)
+		return glob
 
+
+	#---------------------------------------------------------------------------
+	# COMMANDS
+	#---------------------------------------------------------------------------
+	def __commands(self): pass
+
+	def open_dir(self, entities):
+		#self.__log.debug(u"EntityPage.cmd_open_dir(paths='%s')" % paths)
+		page = self.window.page()
+		entity_type = self.appx.get_entity_type(entities)
+
+		if entity_type in ('Shot', 'Version','Cut'):
+			if entity_type == 'Shot' \
+			   and entities[0]['project']['technique'] == 'Stop Motion':
+				import qshot.entities.take.page.take_actions as take_actions
+				take_actions.open_shot_folder(page.widget, page.get_selected_entities())
+				return
+			elif entity_type == 'Cut': # CutPage hack 38292
+				import qshot.entities.take.page.take_actions as take_actions
+				entities = [x['shot'] for x in page.get_selected_entities()]
+				take_actions.open_shot_folder(self.window, entities)
+				return
+			missing = []
+
+			def callback(missing, entity_type, entity, projectpaths, path, result):
+				if not result:
+					missing.append(path)
+
+			for e in entities:
+				self._command_open_dir(entity_type, e,
+				                       callback = lambda *x: callback(missing, *x))
+			if missing:
+				if len(missing)==1:
+					self.show_warning('Could not find folder\n' + missing[0])
+				else:
+					self.show_warning('Could not find folders\n' + '\n'.join(missing))
+			return
+
+		if entity_type == 'Sequence':
+			paths = []
+			for e in entities:
+				paths.append('%s/footage/%s' % (e['project']['path_root'],
+				                                e['code']))
+
+		elif entity_type == 'Take':
+			import qshot
+			import qshot.programs.dragon.paths as dragon_paths
+			paths = []
+			for e in entities:
+				takedata = qshot.compatibility.entity_dict(e)
+				takedir = dragon_paths.get_paths(**takedata)['take_dir']
+				paths.append(takedir)
+
+		else:
+			paths = [e['path_root'] for e in entities]
+			paths = [p for p in paths if p]
+
+		if not paths:
+			self.show_error('The root folder has not been set for any of the selected items')
+			return
+
+		missing = []
+		for path in paths:
+			if os.path.exists(path):
+				if path.startswith('//'):
+					path = path.replace('/','\\')
+				os.startfile(path)
+			else:
+				missing.append(path)
+
+		if missing:
+			self.show_error('Could not find\n.%s' % '\n'.join(missing))
+
+	def _command_open_dir(self, entity_type, entity, projectpaths=None, callback=None):
+		_qshot_commands.open_dir(entity_type, entity, projectpaths, callback)
+
+
+	def validate(self, entity_type, column, value, entity=None):
+		# validate_save entity_type  key
+		#               Asset        code
+		#               Take         status
+		if entity_type=='Asset' and column=='code':
+			message = ('Are you absolutely sure that you want to rename this asset?\n'
+			           'If any work has been done on it, or tasks have already been\n'
+			           'this may cause a lot of problems.\n\n'
+			           'If you\'re currently setting up a new project, or are simply \n'
+			           'adding some thingamaboob that you\'ve just modeled, you\'ll\n'
+			           'probably be fine. Otherwise, talk to Jo first.')
+			if not self.show_question(message):
+				self.page().reloadGrid()
+				return False
+
+##		if column.endswith('_id') or column in ('seqname','shotname','projectname'):
+##			message = ("Are you absolutely sure that you want to change the value"
+##			           " of '%s'? Please only do this if you know what you're doing."
+##			           " Otherwise, you may make Qshot explode") % column
+##			if not self.show_question(message):
+##				self.page().reloadGrid()
+##				return False
+
+		return True
+
+QshotApp._gui_class = Gui
 
 class DataReader(QtCore.QObject):
-	def __init__(self, app):
-		self.app = app
-		isinstance(app, QshotApp)
-		self.engine = app.engine
-		self.api = app.api
+	def __init__(self, appx):
+		self.appOld = appx
+		isinstance(appx, QshotApp)
+		self.engine = appx.engine
+		self.api = appx.api
 
 
 	def load(self, entity_type, project, basicfilters, conditions,
@@ -572,14 +576,13 @@ class EntityWindow(QtGui.QMainWindow):
 		class App(QshotApp):
 			__id__ = ('qScripts','AssetWindow')
 			name = 'AssetWindow'
-		self.APP = App()
+		self.appx = qshot.core.connect_to_app2(self, App(), 'EntityWindow')
 
 		from qshot.gui.main_config import GuiConfig
-		self.config_global = GuiConfig(self, APP=self.APP)
+		self.config_global = GuiConfig(self, self.appx)
 		self.config_global.mainwindow_instance = self
 
-		self.page = pageClass(self,
-		                      MEGA = self.APP,
+		self.page = pageClass(self, self.appx,
 		                      project = {'code': 'hakkebakke', 'id':958,
 		                                 'config': {}, 'technique': 'Stop Motion'},
 		                      projectname = 'hakkebakke',
@@ -609,6 +612,7 @@ class EntityWindow(QtGui.QMainWindow):
 	def shot(cls):
 		import qshot.entities.shot.page.shot_page as page
 		cls.launch(page.Page)
+
 
 class FuckYourFace:
 	def set_task_value(self, link_type, link_id, step, **kwargs):

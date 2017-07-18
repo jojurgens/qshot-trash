@@ -73,10 +73,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		# cheap hack, should use signals and fanciness
 		if 'entities' not in args:
 			args['entities'] = self.selectedEntities()
-		self.APP.execute_command(what, args)
+		self.appx.execute_command(what, args)
 
 ##	def _command_dele gator2(self, what, args=None):
-##		self.APP.execute_command(what, args)
+##		self.appx.execute_command(what, args)
 
 
 

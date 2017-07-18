@@ -31,6 +31,8 @@ if __name__=='__main__':
 	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
+	from _qshot_bootstrap import _show_splashscreen
+	_qapp, _splashscreen = _show_splashscreen()
 # ------------------------------------------------------------------------------
 
 import qshot
@@ -38,8 +40,6 @@ qshot.QGRID_ENTITY = False
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt, __version__
 
-QtGui.SHOW_SPLASHSCREEN = True
-from qshot.gui.splashscreen import SPLASH
 import qshot.startup
 import qshot.application
 
@@ -47,8 +47,8 @@ _tm = time.time()
 import qshot
 import qshot.startup
 
-from qshot.gui.splashscreen import SPLASH
-SPLASH.showMessage('Loading Scripts', True)
+from _qshot_bootstrap import SPLASHSCREEN
+SPLASHSCREEN.showMessage('Loading Scripts', True)
 
 import qshot.config as CONFIG
 import qshot.configg.gui as config_gui
@@ -81,40 +81,28 @@ class QshotWindow(qtwindow.MainWindow):
 
 	bump_to_parent = QtCore.Signal(str, object)
 
-	def __init__(self,
-	             parent=None,
-	             APP = None,
-	             projectname = '',
-	             seqname = '',
-	             step = '',
-	             clear_settings = False,
-	             junior = False,
-	             **kwargs):
+	def __init__(self, parent=None, junior=False):
 		self._log.info('START')
-		tm = time.time()
-		self.APP = APP
-		isinstance(APP, qshot.application.QshotApp)
-
-		if not parent and qshot.EXECUTABLE=='nuke':
-			# attach to Nuke window
-			parent = QtGui.QApplication.activeWindow()
-
 		self.DICT = self.__dict__
-		qshot.qt.set_windows_app_id('Qshot')
 
-		# Used by self._hideThings(); keeps track of whether gui elements
-		# have been temporarily hidden
-		self.parts_of_gui_hidden = False
+		super(QshotWindow, self).__init__(parent)
 
-		if not hasattr(QtGui.QApplication.instance(), 'dark'):
-			QtGui.QApplication.instance().dark = True
-		QtGui.QApplication.setEffectEnabled(Qt.UI_AnimateCombo, True) # don't animate combo dropdown
+		# Group windows separately in Windows Taskbar, instead of under one Python icon
+		qshot.qt.set_windows_app_id('Qshot3')
 
 		self._hotkeyActions = None
 		self._unMaximisedSize = None
 		self.BUILDING_WINDOW = True
 		self._imageViewers = {'gallery':None, 'note':None, 'explorer': None}
 		self.pasteBuffer = {}
+
+		self.project = None
+		self.projectname = ''
+		self._junior = junior
+
+		# Used by self._hideThings(); keeps track of whether gui elements
+		# have been temporarily hidden
+		self.parts_of_gui_hidden = False
 
 		# DEPRECATED
 		# Stores child windows that have been opened.
@@ -131,62 +119,80 @@ class QshotWindow(qtwindow.MainWindow):
 		# should just be in App
 		self.popup = None
 
-		# CONFIG
-		self.config_global = main_config.GuiConfig(self, clear_settings, APP=self.APP)
+
+	def bootstrap(self, APPX, clear_settings=False):
+		#self._app_id_refactor = APPX.__id__ # damnit
+		import qshot.gui.main_config as main_config
+		self.config_global = main_config.GuiConfig(self, APPX,
+		                                           clear_settings=clear_settings)
+
 		self.config_global.mainwindow_instance = self
-		self.config_global.junior = junior
+		self.config_global.junior = self._junior
+		del(self._junior)
+
+		self.appx = APPX
+		APPX.window = self
+		APPX.register_widget('PublishedWindow', self)
+		import qshot.application
+		isinstance(self.appx, qshot.application.QshotApp)
+
+	def _build(self):
+		tm = time.time()
+
+
 		self.pageLoader = PageLoader(self)
 
 		# INIT SUPER
-		qtwindow.MainWindow.__init__(self, parent, **kwargs)
-		# show tooltips when hovering, even if window doesn't have focus
-		self.setAttribute(Qt.WA_AlwaysShowToolTips)
+		#qtwindow.MainWindow.__init__(self, parent, **kwargs)
+
 
 		# make sure database connection works. If not, an error message will be
 		# shown, and the mainWindow won't be built
 		if qshot.QT_VERSION != 'PyQt5':
 			check_db = misc.test_database_connection(self)
 			if not check_db:
-				SPLASH.hide()
+				SPLASHSCREEN.hide()
 				self.DATABASE_ERROR = True
 				return
 
 		# BUILD GUI
-		self.build()
+		SPLASHSCREEN.showMessage('Building GUI', True)
+		self._log.debug('Execute ui file')
+
+		# execute the Qt Designer UI file
+		self.gui = header.Header(self, self.appx)
+		self.gui.signal_command.connect(self._command_delegator)
+
+		self.statusbar_contents = header.StatusBarContents(self, self.statusBar())
+
+		self.pages = qshot.gui.main_pages.PageManager(self.gui.centralwidget, self.appx)
+		self.gui.verticalLayout.addWidget(self.pages)
+		self.gui.restartWarningWidget.hide()
+
 		self.restoreWindowSettings()
 
 		# SET UP SIGNALS AND STUFF
 		self._setupSignals()
 		self._setup_page_signals()
-		self._setup_database_error_callbacks()
+		#self._setup_database_error_callbacks()
 		self._setupHotkeys()
 
 		# select what to show initially
-		self.project = None
-		self.projectname = ''
 
 		self.setProject(setPage=False)
 		self.pageLoader._setInitialPage()
+		SPLASHSCREEN.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
+
+		# Qt options:
+		# Show tooltips when hovering, even if window doesn't have focus
+		self.setAttribute(Qt.WA_AlwaysShowToolTips)
+
+		# Don't animate combo dropdown
+		QtGui.QApplication.setEffectEnabled(Qt.UI_AnimateCombo, True)
 
 		self.setWindowTitle(self._windowTitle)
 		self.setWindowIcon(qicons.film.clapper_red.QIcon)
-		SPLASH.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
-
-
-	def build(self):
-		self._log.debug(str)
-		SPLASH.showMessage('Building GUI', True)
-		self._log.debug('Execute ui file')
-
-		# execute the Qt Designer UI file
-		self.gui = header.Header(self, self.APP)
-		self.gui.signal_command.connect(self._command_delegator)
-
-		self.statusbar_contents = header.StatusBarContents(self, self.statusBar())
-
-		self.pages = qshot.gui.main_pages.PageManager(self.gui.centralwidget, self.APP)
-		self.gui.verticalLayout.addWidget(self.pages)
-		self.gui.restartWarningWidget.hide()
+		SPLASHSCREEN.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
 
 
 	def _setup_page_signals(self):
@@ -226,8 +232,8 @@ class QshotWindow(qtwindow.MainWindow):
 		    lambda *x: self._command_delegator(*x))
 
 		# todo: get rid of signal_set_window_title
-		self.pages.signal_set_window_title.connect(lambda *x: self.statusbar_contents.set_info)
-		self.pages.signal_show_message.connect(lambda *x: self.show_message2)
+		self.pages.signal_set_window_title.connect(
+		    lambda *x: self.statusbar_contents.set_info)
 
 		self.gui.previousButton.clicked.connect(lambda *x: self.pageLoader.go(-1))
 		self.gui.nextButton.clicked.connect(lambda *x: self.pageLoader.go(1))
@@ -269,7 +275,7 @@ class QshotWindow(qtwindow.MainWindow):
 		print msg,'\n', ('-'*80)
 		if hasattr(self, 'BUILDING_WINDOW'):
 			del(self.BUILDING_WINDOW)
-		SPLASH.hide()
+		SPLASHSCREEN.hide()
 
 		## Repaint the window in order to show it before load starts -
 		## QtGui.QApplication may cause crashing
@@ -278,7 +284,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.gui._afterShow()
 
 		# 2.6.5: def on_window_shown():
-		page = self.currentPage()
+		page = self.page()
 		if hasattr(page, '_initialLoad'):
 			# Page._initialLoad() is always called after a page has been build.
 			# However, if the MainWindow is still being built, we delay loading
@@ -294,7 +300,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def restart(self):
 		self._log.debug('')
-		self.APP.restart(self)
+		self.appx.restart(self)
 
 	# ==========================================================================
 
@@ -317,7 +323,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def _hideThings(self):
 		# Bug: self.parts_of_gui_hidden is an app wide setting; should be page specific
-		page_layout = self.currentPage().GUI.page_layout
+		page_layout = self.page().GUI.page_layout
 		showhide = not self.parts_of_gui_hidden
 
 		for name in ('centerSplitter_bottomWidget', 'mainSplitter_rightWidget'):
@@ -397,18 +403,18 @@ class QshotWindow(qtwindow.MainWindow):
 	def _setupHotkeys(self):
 		# we just use functions instead of lambdas a few places so we can set breakpoint
 		def seqPromp(*x):
-			page = self.currentPage()
+			page = self.page()
 			if hasattr(page, 'set_focus_searchfield'):
 				page.set_focus_searchfield()
 
 		def open_dir(*x):
-			page = self.currentPage()
+			page = self.page()
 			if hasattr(page, 'cmd_open_dir'):
 				page.cmd_open_dir()
 
 		def hotkey_pressed(key):
 			# pass on to current page
-			page = self.currentPage()
+			page = self.page()
 			if hasattr(page, '_on_hotkey_pressed'):
 				page._on_hotkey_pressed(key)
 
@@ -450,8 +456,8 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('-','-','-'),
 
 
-		    ('Alt+C',         lambda: self.APP.copy_link(),   'Copy Link'),
-		    ('Alt+V',         lambda: self.APP.paste_link(),  'Paste Link'),
+		    ('Alt+C',         lambda: self.appx.copy_link(),   'Copy Link'),
+		    ('Alt+V',         lambda: self.appx.paste_link(),  'Paste Link'),
 		    ('Control+Alt+A', lambda: self.setPage('Asset'    , self.project), 'Go to Asset page'),
 		    ('Control+Alt+Q', lambda: self.setPage('Sequence' , self.project), 'Go to Sequence page'),
 		    ('Control+Alt+S', lambda: self.setPage('Shot'     , self.project), 'Go to Shot page'),
@@ -463,8 +469,8 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('-','-','-'),
 
 		    #('F1',         self.show_help, 'Show Help'),
-		    ('F5',         self.reload_page, 'Reload'),
-		    ('Ctrl-R',     self.reload_page, 'Reload'),
+		    ('F5',         self.reloadPage, 'Reload'),
+		    ('Ctrl-R',     self.reloadPage, 'Reload'),
 		    ('-','-','-'),
 
 		    ('Esc', escPressed, 'Hide Qtray, disable custom filter or deselect all rows'),
@@ -487,8 +493,8 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Ctrl++',     lambda: self.setFontSize('+'), 'Increase Font Size'),
 		    ('Ctrl+-',     lambda: self.setFontSize('-'), 'Decrease Font Size'),
 
-##		    ('Ctrl+C', lambda: self.APP.execute_command('copy_link'), 'Copy Link'),
-##		    ('Ctrl+V', lambda: self.APP.execute_command('paste_link'), 'Paste Link')
+##		    ('Ctrl+C', lambda: self.appx.execute_command('copy_link'), 'Copy Link'),
+##		    ('Ctrl+V', lambda: self.appx.execute_command('paste_link'), 'Paste Link')
 		]
 		if qshot.BETA_26['copy_paste']:
 			self._hotkeyActions.extend([
@@ -516,30 +522,31 @@ class QshotWindow(qtwindow.MainWindow):
 	def _afterLoad(self, data):
 		self._log.debug('')
 		self.signal_data_loaded.emit(data)
-		self.statusbar_contents.set_info('', self.currentPage())
+		self.statusbar_contents.set_info('', self.page())
 
 	# ==========================================================================
 
 	def __pages(self): pass
 
 	def setProject(self, project=None, setPage=True):
-		self.pageLoader.setProject(project, setPage)
+		self.pageLoader.x_setProject(project, setPage)
 
 	def setPage(self, pageType, project=None, setProject=True,
 	            after_switch_args=None, add_to_history=True, clear=False,
 	            select_initial_entity=None, caller='MainWindow'):
 		kwargs = locals().copy(); del(kwargs['self'])
-		return self.pageLoader.setPage(**kwargs)
+		return self.pageLoader.x_setPage(**kwargs)
 
 	def currentPage(self):
-		return self.pageLoader.page()
+		warnings.warn('Deprecated method: QshotWindow.currentPage()')
+		return self.pageLoader.x_page()
 
 	def page(self):
 		#print 'DEPRECATED METHOD: page()'
-		return self.pageLoader.page()
+		return self.pageLoader.x_page()
 
-	def reload_page(self):
-		self.pageLoader.reloadPage()
+	def reloadPage(self):
+		self.pageLoader.x_reloadPage()
 
 
 	def setDirtyPage(self, page_type, projectname):
@@ -548,7 +555,7 @@ class QshotWindow(qtwindow.MainWindow):
 		the project gallery. Quick hack that ought to be implemented in a much
 		better way"""
 		self._log.debug('')
-		self.pageLoader.setDirtyPage(page_type, projectname)
+		self.pageLoader.x_setDirtyPage(page_type, projectname)
 
 	def pasteLink(self, url=''):
 		self.pageLoader.pasteLink(url)
@@ -586,11 +593,11 @@ class QshotWindow(qtwindow.MainWindow):
 			event.ignore()
 			self.hide()
 		else:
-			self.APP.shutdown()
+			self.appx.shutdown()
 			event.accept()
 			qshot.startup._update_session_info('result', 'closed')
 			# SYS_EXIT 3.0
-			if not self.APP\
+			if not self.appx\
 			   and 'profile' not in sys.argv \
 			   and 'coverage' not in sys.argv\
 			   and 'python' in qshot.EXECUTABLE:
@@ -700,7 +707,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.statusbar_contents.set_info('', page,
 		                    selectedRows=[x['sourcedata'] for x in selectedRows])
 
-##		url = self.APP.copy_link(setClipboard=False)
+##		url = self.appx.copy_link(setClipboard=False)
 ##		if len(url)>160:
 ##			self.gui.url.setText(url[:150]+'...')
 ##		else:
@@ -723,7 +730,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def cmd_play(self, slected_only=False, **kwargs):
 		self._log.debug('')
-		page = self.currentPage()
+		page = self.page()
 		if CONFIG.use_view_under_mouse:
 			viewUnderMouse = page.CONTROLLER.viewUnderMouse()
 			viewUnderMouse.signal_command.emit('play', {'slectedOnly':slected_only})
@@ -748,8 +755,8 @@ class QshotWindow(qtwindow.MainWindow):
 			shot_actions.after_shoot_finished(self)
 
 		elif what  in ('jump_to', 'jump_to2'):
-			if self.currentPage().page_type == 'Shot':
-				page = self.currentPage()
+			if self.page().page_type == 'Shot':
+				page = self.page()
 			else:
 				page = self.setPage('Shotw', self.project,
 				                    setProject = True,
@@ -777,7 +784,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		elif what == 'TaskStatuSelectionChanged': # @2qr21
 			entity_type, projectname, steps_statuses = args
-			page = self.currentPage()
+			page = self.page()
 			if page.page_type == entity_type and page.projectname==projectname\
 			   and entity_type=='Shot':
 				page.sidebar._change_task_status2(steps_statuses)
@@ -789,7 +796,7 @@ class QshotWindow(qtwindow.MainWindow):
 				# Don't run this when gui is still being built
 				return
 			# todo: How does this work w page being built
-			page = self.currentPage()
+			page = self.page()
 			projectname = ''
 			if page not in ('Project','Task','Note','People'):
 				projectname = self.project['name']
@@ -797,14 +804,14 @@ class QshotWindow(qtwindow.MainWindow):
 				import qshot
 				self.setWindowTitle('Qshot %s - %s %ss' \
 			                    	% (qshot.__version_string__.replace('_', ' '),
-			                      	   projectname, self.currentPage().page_type))
+			                      	   projectname, self.page().page_type))
 			self.settingsWrite()
 
 		elif what == 'pasteLink':
 			self.pasteLink()
 
 		elif what == 'setDirtyPage':
-			self.pageLoader.setDirtyPage(**args)
+			self.pageLoader._setDirtyPage(**args)
 
 		elif what == 'setFontSize':
 			self.setFontSize(args)
@@ -826,19 +833,10 @@ class QshotWindow(qtwindow.MainWindow):
 			qshot.commands.export_excel(what, headers, data, callback)
 
 		else:
-			self.APP.execute_command(what, args)
-
-
-	def _setup_database_error_callbacks(self):
-		def exception_callback_hack(what, err):
-			misc.show_database_error(self, self.APP, what, err)
-		import qshot.sql.base as b
-		b.EXCEPTION_CALLBACK = exception_callback_hack
+			self.appx.execute_command(what, args)
 
 	def _debug_info(self):
 		return self.page()._debug_info()
-
-
 
 
 class PageLoader(object):
@@ -850,7 +848,7 @@ class PageLoader(object):
 		self.history_current = 0
 
 
-	def setProject(self, project=None, setPage=True):
+	def x_setProject(self, project=None, setPage=True):
 		self._log.info(unicode(project))
 		w = self.w
 		self._log.debug('')
@@ -871,8 +869,8 @@ class PageLoader(object):
 		w.gui._showTakesLink(project['code'] in config_gui.projects['has_takes'])
 
 		if setPage:
-			#self._log.debug('call self.page().setPage(%s, %s)' % (project['code'], curentPage.page_type))
-			curentPage = self.page()
+			#self._log.debug('call self.x_page().setPage(%s, %s)' % (project['code'], curentPage.page_type))
+			curentPage = self.x_page()
 
 			if curentPage is None:
 				self._log.debug('')
@@ -881,13 +879,13 @@ class PageLoader(object):
 			elif curentPage.page_type in ('Project', 'Task', 'MyTasks',
 			                                'Note', 'User', 'Help', 'Ticket'):
 				self._log.debug('')
-				self.setPage('Overview', project)
+				self.x_setPage('Overview', project)
 			elif curentPage.page_type in ('User', 'Render', 'Machines'):
 				self._log.debug('')
 				pass # single page (use setting)
 			else:
 				self._log.debug('')
-				self.setPage(curentPage.page_type, project)
+				self.x_setPage(curentPage.page_type, project)
 
 		if hasattr(w, 'url_field'):
 			w.url_field.setText('p=%s'%project['id'])
@@ -897,7 +895,7 @@ class PageLoader(object):
 			w.gui.pageLinkSep_Take.show()
 
 
-	def setPage(self, pageType, project=None, setProject=True,
+	def x_setPage(self, pageType, project=None, setProject=True,
 	            caller='PageLoader', addToHistory=True, **kwargs):
 		self._log.info('%s, %s' % (pageType, unicode(project)))
 		"""Now, THIS is the way to do it"""
@@ -909,10 +907,10 @@ class PageLoader(object):
 		if isinstance(project, basestring):
 			project = CONFIG.default_projects[project]
 		if setProject: # todo 2015-04-09: Check if this resets already set project
-			self.setProject(project, setPage=False)
+			self.x_setProject(project, setPage=False)
 
 		try:
-			currPage = self.page()
+			currPage = self.x_page()
 			currPage.sub_tabs._window.hide()
 		except:
 			pass
@@ -958,19 +956,19 @@ class PageLoader(object):
 
 		page, project = self.history[self.history_current + where]
 		print '%s/%s -- %s/%s' % (self.history_current + where, len(self.history), project, page)
-		self.setPage(page, project, addToHistory=False)
+		self.x_setPage(page, project, addToHistory=False)
 		self.history_current = self.history_current + where
 
 
-	def page(self):
+	def x_page(self):
 		return self.w.pages.currentPage()
 
-	def reloadPage(self):
+	def x_reloadPage(self):
 		self._log.debug('')
 		self.w.pages.currentPage().reloadGridFromPage()
 
 
-	def setDirtyPage(self, page_type, projectname):
+	def x_setDirtyPage(self, page_type, projectname):
 		"""This is only used right now to update the sequence page when the user
 		sets a sequence thumbnail in the shot page - and when adding stuff to
 		the project gallery. Quick hack that ought to be implemented in a much
@@ -980,26 +978,25 @@ class PageLoader(object):
 			page.reloadGridFromPage('setDirtyPage', busyCursor=False)
 
 	def _setInitialPage(self):
-		# add the initial page
-		initial_page = self.w.config_global.get('initial_page')
-		self._log.debug(initial_page)
+		page = self.w.config_global.get('page')
+		self._log.debug(page)
 ##		if w.gui._note_count[1]:
-##			if initial_page!='Help':
-##				initial_page = 'Note'
+##			if page!='Help':
+##				page = 'Note'
 ##			#self.w.show_infXXo_popup('You have %i unread notes'%w.gui._note_count[1], 10)
 		if 'rv' in sys.executable:
-			initial_page = 'Shot'
+			page = 'Shot'
 		else:# or  # default initial page> move
-			if 'maya' in sys.executable and not initial_page:
+			if 'maya' in sys.executable and not page:
 				# maya silliness: default value isnt used
-				initial_page = 'Project'
-			if initial_page=='Task':
-				initial_page = 'MyTasks' # hahaha
+				page = 'Project'
+			if page=='Task':
+				page = 'MyTasks' # hahaha
 
-		if initial_page=='emptyWidget':
-			initial_page = 'Help'
-		self._log.debug('set initial page: %s' % initial_page)
-		self.setPage(initial_page)
+		if page in ('emptyWidget', None, ''):
+			page = 'Help'
+		self._log.debug('set initial page: %s' % page)
+		self.x_setPage(page)
 
 	def pasteLink(self, url=''):
 		url, valid = QtGui.QInputDialog.getText(self.w, 'Paste Url', 'Paste Url:',
@@ -1013,11 +1010,11 @@ class PageLoader(object):
 		default = CONFIG.default_projects['solan3']
 		alternate = CONFIG.default_projects['elias']
 		if self.w.projectname not in (default['code'],alternate['code']):
-			self.setProject(default)
+			self.x_setProject(default)
 		elif self.w.projectname==alternate['code']:
-			self.setProject(default)
+			self.x_setProject(default)
 		else:
-			self.setProject(alternate)
+			self.x_setProject(alternate)
 
 
 	def __historyMenu__showMenu(self, pos):
@@ -1038,22 +1035,6 @@ class PageLoader(object):
 
 		self.exec_(QtGui.QCursor.pos())
 
-
-class QshotGuiApp(qshot.application.QshotApp):
-	def build_gui(self):
-		if 'maya' in sys.executable:
-			from qshot.qt import mayaWindow
-			parent = mayaWindow()
-		else:
-			parent = None
-		self.window = QshotWindow(parent, self, **self.gui_args)
-
-
-def main():
-	app = QshotGuiApp()
-	app.exec_()
-
-
 ROLLBAR = False
 if __name__=='__main__':
 	if len(sys.argv) > 1:
@@ -1070,7 +1051,9 @@ if __name__=='__main__':
 			cov = coverage.coverage()
 			cov.start()
 
-	main()
+	import manage
+	app, gui = manage.launch(None, _splashscreen)
+	_qapp.exec_()
 
 	if 'coverage' in sys.argv:
 		print 'Writing coverage report'

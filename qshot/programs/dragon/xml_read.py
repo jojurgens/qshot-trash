@@ -117,12 +117,12 @@ def _extract_node(node, data, NOTES, xmlfile=''):
             if 'name' not in entry:
                 # something strange in G:/solan3/footage/q009.0/xsheets/xsheet_q009.0.dgn/xsheet_q009.0_Take_s010-0/take.xml
                 # copied to "C:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\takefuckfail.xml"
-                import _qshot_core
+                import qshot.core
                 msg = 'xml read fail: %s' % xmlfile
                 print msg
                 # Got 33 000 of these on messages on Rollbar, so let's turn it off
                 # and wait for the SM people to complain about Qshot not updating
-                ##_qshot_core.ErrorLogger().report_rollbar_message(msg)
+                ##qshot.core.ErrorLogger().report_rollbar_message(msg)
             else:
                 name = entry['name'].lower()
                 NOTES.setdefault(name, [])

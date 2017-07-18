@@ -138,8 +138,8 @@ class CutListController(object):
 		self._log.info("CutListController.loadXml('%s')" % filename)
 
 		self.setCursor(self.window, True)
-		if self.app:
-			self.app.processEvents()
+		if self.appOld:
+			self.appOld.processEvents()
 
 		#def _doLoad(filename):
 		if not filename:
@@ -449,10 +449,11 @@ class CutListGui(treeview.TreeGui, CutListController):
 		# Call init on controller explicitely. Note: This sets projectShit, at least for now
 		CutListController.__init__(self)
 
-		self.APP = application.QcutApp()
+		self.appOld = application.QcutApp()
+		self.appx = qshot.core.connect_to_app2(self, self.appOld, 'CutListGui')
 		# Call parent class TreeGui which then q_mainWindow constructor
 		super(CutListGui, self).__init__(**winArgs)
-		self.APP._after_build(self)
+		self.appOld._after_build(self)
 
 ##		isinstance(self.CUTLIST, cutlist.CutList)
 ##		isinstance(self.MODEL, treeview.TreeModel)
@@ -517,7 +518,7 @@ class CutListGui(treeview.TreeGui, CutListController):
 		#if self.PROJECT:
 		#	sequences = self.projectShit.getSequences(self.PROJECT['code'])#) # controller
 
-		toolbar = cutlist_gui_stuff.ToolbarTop(self.window, self, self.APP)
+		toolbar = cutlist_gui_stuff.ToolbarTop(self.window, self, self.appOld)
 		toolbar.setProject.connect(lambda x: self.setProject(x))
 		#toolbar.fillSequenceCombo(seqName, sequences)
 		self.window.addToolBar(toolbar)
@@ -525,12 +526,12 @@ class CutListGui(treeview.TreeGui, CutListController):
 
 
 	def populateSequenceCombo(self):
-		sequences = self.APP.get_xmls(name_only=True)
+		sequences = self.appOld.get_xmls(name_only=True)
 		self.toolbar.seqCombo.fill(sequences)
 
 	def setProject(self, project):
 		self.PROJECT = project
-		self.APP.PROJECT = project
+		self.appOld.PROJECT = project
 		self.toolbar.PROJECT = project
 		self.populateSequenceCombo()
 

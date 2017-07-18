@@ -34,7 +34,7 @@ class HakkeWindow(QtGui.QMainWindow):
 		tm = time.time()
 		self.DICT = self.__dict__
 		self._app_id = ('Qshot HakkeWindow', '2.4')
-		self.config_global = main_config.Config(self, standalone=True)
+		self.config_global = main_config.GuiConfig(self, FUCKFAIL, standalone=True)
 		print 'load config', round(time.time()-tm, 3)
 		self.build()
 		self.setWindowTitle('QConfig')

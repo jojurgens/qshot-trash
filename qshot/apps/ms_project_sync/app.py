@@ -14,21 +14,16 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 _tm = time.time()
-import _qshot_core
-print 'Import _qshot_core', round(time.time()-_tm, 3); _tm = time.time()
+import qshot.core
+print 'Import qshot.core', round(time.time()-_tm, 3); _tm = time.time()
 import qshot
-qshot.NO_SPLASHSCREEN = True
 print 'Import qshot', round(time.time()-_tm, 3); _tm = time.time()
 
 import config as appconfig
-def _show_splashscreen():
-	x,y,z, qapp = _qshot_core._init_qt()
-	del(x,y,z)
-	_splashscreen  = _qshot_core._show_splashscreen(appconfig._splashscreen)
-	return qapp, _splashscreen
 
 if __name__=='__main__':
-	qapp, _splashscreen = _show_splashscreen()
+	from _qshot_bootstrap import _show_splashscreen
+	qapp, _splashscreen = _show_splashscreen(appconfig._splashscreen)
 
 _tm = time.time()
 import qshot.loggers as loggers
@@ -42,7 +37,7 @@ import gui as ms_gui
 
 _LOGNAME = loggers.get_logname(__file__)
 
-class MsSyncApp(_qshot_core.Application):
+class MsSyncApp(qshot.core.Application):
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-MsSync'
 	__version__ = qshot.__id__
 	_log = loggers.register_logger(_LOGNAME+'.APP')
@@ -84,7 +79,7 @@ class MsSyncApp(_qshot_core.Application):
 
 
 	def load(self, entity_type, project, lazy=True):
-		self.tasklist = ms_sync.MsToQshot(entity_type, project, lazy=True, MEGA=self)
+		self.tasklist = ms_sync.MsToQshot(entity_type, project, lazy=True, APPX=self)
 		self.tasklist.connect()
 
 		self.tasklist.main()
@@ -146,8 +141,8 @@ class MsSyncApp(_qshot_core.Application):
 
 
 def show_gui(_splashscreen=None):
-	app = MsSyncApp()
-	app.show()
+	appx = MsSyncApp()
+	appx.show()
 	if _splashscreen:
 		_splashscreen.hide()
 		_splashscreen.deleteLater()
@@ -157,7 +152,7 @@ def show_gui(_splashscreen=None):
 	print 'Import api: %s' % round(time.time()-_tm, 3); _tm = time.time()
 	qshot.api.find('Project', code='pelle2')
 	print 'Find stuff: %s seconds' % round(time.time()-_tm, 3)
-	app.exec_()
+	appx.exec_()
 	print 'Total balooba: %s seconds' % round(time.time()-_TM, 3)
 
 if __name__=='__main__':

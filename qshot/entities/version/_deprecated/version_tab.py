@@ -11,7 +11,7 @@ class VersionTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		self.config_page = config_page
 
 		super(VersionTab, self).__init__(parent)
-		self.content = version_page.Page(self,
+		self.content = version_page.Page(self, self.appx,
 		                                 project = config_page['project'],
 		                                 projectname = config_page['projectname'],
 		                                 app_id = config_page['app_id'],
@@ -108,8 +108,8 @@ class MediaTab(QtGui.QFrame):
 
 		import qshot.entities.media.page.media_page as media_page
 
-		self.page = media_page.Page(self, projectname=projectname, app_id=app_id,
-		                            globalGridConfig=globalGridConfig)
+		self.page = media_page.Page(self, self.appx, projectname=projectname,
+		                            app_id=app_id, globalGridConfig=globalGridConfig)
 		self.page.build()
 		layout.addWidget(self.page.widget)
 

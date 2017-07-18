@@ -401,10 +401,10 @@ class Command(object):
 	_extra_report_data = ['entity_info', 'takefolder']
 	_report = False
 
-	def __init__(self, parent=None, app=None, lazy=False, **kwargs):
+	def __init__(self, parent=None, appXXX=None, lazy=False, **kwargs):
 		# todo 2015-09-02 - equivalent action in take_menu; merge it
 		self.parent = parent
-		self.app = None
+		self.appXXX = None
 		self.args = kwargs
 		if not lazy:
 ##			self.before()

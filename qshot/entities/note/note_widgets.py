@@ -559,16 +559,16 @@ class ThumbnailButton(QtGui.QPushButton):
 			self.onClicked(event)
 
 	def _deleteAttachment(self):
-		app = qshot._get_app_from_parent(self)
-		reply = app.show_question2('Are you sure you want to remove this attachment?',
+		appi = qshot._get_app_from_parent(self)
+		reply = appi.show_question2('Are you sure you want to remove this attachment?',
 		                           'Delete attachment',
 		                           move_to_cursor=True)
 		if reply == QtGui.QMessageBox.Yes:
 			self.signal_deleteAttachment.emit(self.THUMBNAIL)
 
 	def _removeAnnotation(self):
-		app = qshot._get_app_from_parent(self)
-		reply = app.show_question2('Are you sure you want to remove all annotations?',
+		appi = qshot._get_app_from_parent(self)
+		reply = appi.show_question2('Are you sure you want to remove all annotations?',
 		                           'Restore original',
 		                           move_to_cursor=True)
 		if reply == QtGui.QMessageBox.Yes:
@@ -1043,13 +1043,13 @@ class _widgetOrQGroup_WIDGET(QtGui.QWidget):
 
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	widget = create_note_dialog()
 	widget.show()
-	app.exec_()
+	qapp.exec_()
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	widget = QtGui.QWidget()
 	lay = QtGui.QVBoxLayout(widget)
 	text = AutoSizeTextEdit(None)
@@ -1065,4 +1065,4 @@ if __name__=='__main__':
 	lay.addWidget(frame)
 
 	widget.show()
-	app.exec_()
+	qapp.exec_()

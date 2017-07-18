@@ -7,7 +7,6 @@ if qshot.QT_VERSION == 'PyQt4':
 
 if qshot.QT_VERSION == 'PyQt5':
 	from PyQt5.QtCore import *
-	#from PyQt5 import QtCore
 	# Assuming the PyQt5 build in use is the Anaconda version:
 	os.environ['QT_QPA_PLATFORM_PLUGIN_PATH'] = r'C:\qvisten_pipeline\miniconda_27-64_qt5\Library\plugins\platforms'
 	#os.environ.pop('QT_QPA_PLATFORM_PLUGIN_PATH','')

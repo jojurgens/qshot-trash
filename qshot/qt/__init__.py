@@ -145,7 +145,7 @@ del(config_tasks)
 
 def set_windows_app_id(name):
 	"""
-	Don't group windows under one Python icon in Windows Taskbar.
+	Group windows separately in Windows Taskbar, instead of under one Python icon.
 
 	http://stackoverflow.com/questions/1551605/how-to-set-applications-taskbar-icon-in-windows-7
 
@@ -235,28 +235,38 @@ def loadUi(path, parent):
 		#qshot.loggers.register_logger('BANANA BOOGIE').debug("loadUi('%s'" % path)
 		return widget
 
+def getWindowParent():
+	"""
+	Figures out the default parent widget for a widget or window. If gui is
+	running inside Maya, Nuke, Rv etc, the parent will be the main application
+	window. When running standalone, the default parent is ``None``."""
+	if qshot.EXECUTABLE=='nuke':
+		return QtGui.QApplication.activeWindow()
 
-def mayaWindow():
-	# This will use ``sip`` or ``shiboken``, depending on which Qt
-	# version has been chosen. It will return ``None`` when used in standalone
-	# Maya, so the same code can run in standalone Python.
-	if 'maya' not in sys.executable.lower():
-		return None
-	import maya.OpenMayaUI as apiUI
+	if qshot.EXECUTABLE=='maya':
+		import maya.OpenMayaUI as apiUI
 
-	if qshot.QT_VERSION.startswith('PySide'):
 		if qshot.QT_VERSION=='PySide':
-			import shiboken
+			if qshot.QT_VERSION=='PySide':
+				import shiboken
+			else:
+				import shiboken2 as shiboken
+			ptr = apiUI.MQtUtil.mainWindow()
+			if ptr is not None:
+				return shiboken.wrapInstance(long(ptr), QtGui.QMainWindow)
 		else:
-			import shiboken2 as shiboken
-		ptr = apiUI.MQtUtil.mainWindow()
-		if ptr is not None:
-			return shiboken.wrapInstance(long(ptr), QtGui.QMainWindow)
-	else:
-		import sip
-		mainWindow = apiUI.MQtUtil.mainWindow()
-		return sip.wrapinstance(long(mainWindow), Qc.QObject)
+			import sip
+			mainWindow = apiUI.MQtUtil.mainWindow()
+			return sip.wrapinstance(long(mainWindow), Qc.QObject)
 
+def assertParent(parent):
+	if parent=='noparent':
+		parent = None
+	elif parent is None:
+		raise RuntimeError('parent is None')
+	elif not isinstance(parent, QtGui.QWidget):
+		raise TypeError("parent isn't QWidget instance")
+	return parent
 
 # We load thumbnails in a separate thread, which speeds up grid scrolling a lot.
 # But this requires emitting model.dataChanged(), which will crash

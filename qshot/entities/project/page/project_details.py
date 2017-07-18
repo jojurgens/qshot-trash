@@ -39,13 +39,13 @@ class ProjectDetails(QtGui.QWidget):
 	_resized  = QtCore.pyqtSignal()
 
 
-	def __init__(self, parent, config_page=None, sidebar=True, standalone=False, **swallow):
+	def __init__(self, parent, APPX, config_page=None, sidebar=True, standalone=False, **swallow):
 		self.__debug('')
 		self.DICT = self.__dict__
 		super(ProjectDetails, self).__init__(parent)
 		self.SIDEBAR = sidebar
-		self.APP = qshot._get_app_from_parent(parent)
-		isinstance(self.APP, qshot.application.QshotApp)
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'ProjectDetails')
+		isinstance(self.appx, qshot.application.QshotApp)
 		self._standalone = standalone
 
 		self._signalProxy_resized = SignalProxy(self, self._resized,
@@ -182,7 +182,7 @@ class ProjectDetails(QtGui.QWidget):
 			try:
 				self._connect_slots_to_parents()
 			except:
-				self.APP.showPopupThing('ProjectDetails._connect_slots_to_parents failed')
+				self.appx.showPopupThing('ProjectDetails._connect_slots_to_parents failed')
 		else:
 			warnings.warn('ProjectDetails._connect_slots_to_parents not called')
 		self.setting_initial_values = False
@@ -402,7 +402,7 @@ class ProjectDetails(QtGui.QWidget):
 			else:
 				self.gui.button_revert.setEnabled(False)
 		if dirty:
-			self.APP.hidePopupThing()
+			self.appx.hidePopupThing()
 
 
 	def load(self, rows, check_for_unsaved_changes=True):
@@ -412,7 +412,7 @@ class ProjectDetails(QtGui.QWidget):
 		if check_for_unsaved_changes:
 			self.check_for_unsaved_changes()
 		self.set_dirty(False, 'load')
-		self.APP.hidePopupThing()
+		self.appx.hidePopupThing()
 		self.setting_initial_values = True # dont signal set_dirty while setting values
 
 		if RELOAD: reload(scratch)
@@ -613,7 +613,7 @@ class Demo(QtGui.QDialog):
 
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	widget = Demo(None)
 	widget.show()
-	app.exec_()
+	qapp.exec_()

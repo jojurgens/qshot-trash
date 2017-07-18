@@ -18,13 +18,6 @@ class GuiConfig(object):
 	#projects = api_cache.ProjectCache()
 	_projects = None
 
-	@property
-	def projects(self):
-		if not self._projects:
-			import qshot.api.cache as api_cache # lazy import
-			self.__class__._projects = api_cache.ProjectCache()
-		return self._projects
-
 	_defaults = {
 	    'initial_page':  CONFIG.default_page,
 	    'initial_project': CONFIG.default_projects['default'],
@@ -83,25 +76,18 @@ class GuiConfig(object):
 	    }
     }
 
-	def __init__(self, parent,
+	def __init__(self, parent, APPX,
 	             clear_settings=False,
 	             standalone=False,
-	             app_id=None,
-	             APP=None):
+	             app_id=None):
 		self.__dict__ = self.__shared_state
-##		if self.__shared_state:
-##			self.APP.global_config = self
-##			if APP.__id__ != self.app_id:
-##				raise qshot.FUCK_THIS_SHIT('app_id')
-##		else:
-##			self.__debug('')
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'GuiConfig')
+		self.appx.global_config = self
 
 		self._parent = parent
 		self._standalone = standalone
 
-		self.APP = APP
-		self.APP.global_config = self
-		self.app_id = APP.__id__
+		self.app_id = self.appx.__id__
 
 		if clear_settings:
 			self.savedQsettings = {}
@@ -147,6 +133,13 @@ class GuiConfig(object):
 		if any (['QVariant' in str(x) for x in settings2.values()]):
 			warnings.warn('Saved QSettings (2) contains QVariant. Restoring to default')
 			qsettings2.clear()
+
+	@property
+	def projects(self):
+		if not self._projects:
+			import qshot.api.cache as api_cache # lazy import
+			self.__class__._projects = api_cache.ProjectCache()
+		return self._projects
 
 
 	def get_saved_settings(self):
@@ -277,7 +270,7 @@ class GuiConfig(object):
 		qsettings = QtCore.QSettings(*self.app_id)
 
 		if not self._standalone:
-			SAVE['initial_page'] = self.APP.page().page_type
+			SAVE['initial_page'] = self.appx.page().page_type
 			if hasattr(self._parent, 'project'):
 				SAVE['initial_project'] = (self._parent.project['code']
 				                           if self._parent.project else '')

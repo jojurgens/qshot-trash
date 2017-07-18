@@ -2,7 +2,7 @@
 import os, time, sys
 
 import qshot
-import _qshot_core
+import qshot.core
 from qshot.qt import QtGui, QtCore, Qt, NoCrashThread
 import qshot.icons2 as qicons
 from qshot.lib.qpath import Path
@@ -99,18 +99,12 @@ class ConfigMenu(QtGui.QMenu):
 
 	__debug = register_logger(_LOGNAME+'.ConfigMenu').debug
 
-	def __init__(self, parent, MEGA):
+	def __init__(self, parent, APPX):
 		self.__debug('')
 		QtGui.QMenu.__init__(self, parent)
 		self._DICT = self.__dict__
-
-		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
-		if qshot.MEGA:
-			self.APP = MEGA
-			self._app_id = MEGA.__id__
-		else:
-			self._app_id = MEGA.__id__
-		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'ConfigMenu')
+		self._app_id = self.appx.__id__
 
 		self.report_window = None
 		self.setTearOffEnabled(True)
@@ -152,11 +146,11 @@ class ConfigMenu(QtGui.QMenu):
 
 		if 'qshot-dev' in __file__:
 			qth.makeAction(self, 'Show Shell',
-				           lambda: self.APP.execute_command('show_shell'),
+				           lambda: self.appx.execute_command('show_shell'),
 			               qicons.icons.command_prompt_16)
 
 			qth.makeAction(self, 'Show Log Window',
-			               lambda: self.APP.execute_command('show_logwindow'),
+			               lambda: self.appx.execute_command('show_logwindow'),
 			               qshot.ROOT_EXTERNAL+ '/logview/atagar.com__section_devLog.png')
 
 			qth.makeAction(self, 'Page Test',
@@ -277,12 +271,12 @@ class ConfigMenu(QtGui.QMenu):
 		if CONFIG.SHOW_DUPE_BUTTON:
 			qth.makeAction(self,
 				    'Start new Qshot',
-				    lambda *x: self.APP.restart(exit=False),
+				    lambda *x: self.appx.restart(exit=False),
 		            qicons.actions.duplicate_window_darkbg)
 
 		qth.makeAction(self,
 				    'Restart Qshot',
-				    lambda *x: self.APP.restart(exit=True),
+				    lambda *x: self.appx.restart(exit=True),
 				    qicons.actions.undo_grey_16)
 		self.addSeparator()
 
@@ -316,7 +310,7 @@ class ConfigMenu(QtGui.QMenu):
 
 
 	def add_debug_menu(self):
-		submenu = DebugMenu(self, self.APP)
+		submenu = DebugMenu(self, self.appx)
 		submenu.shitACtion.setShortcut('Alt+1')
 
 		qth.makeAction(self, 'Report Bug',
@@ -347,7 +341,7 @@ def show_junior(window):
 		window.JUNIOR_HACK = False
 		#pageLayout.mainContentLayout.setContentsMargins(10,0,0,0)
 
-	page = window.currentPage()
+	page = window.page()
 	try:
 		det = page.detailsTab()
 		det2 = page.tab_details
@@ -363,43 +357,43 @@ def show_junior(window):
 class DebugMenu(QtGui.QMenu):
 	# This stupid menu MUST be parented to ConfigMenu, or a couple of things won't
 	# work (signals, etc). Will refactor this eventually
-	def __init__(self, parent, MEGA):
+	def __init__(self, parent, APPX):
 		super(DebugMenu, self).__init__(parent)
 		self.DICT = self.__dict__
-		self.APP = MEGA
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'DebugMenu')
 		submenu = self
 		submenu.setTitle('Debug')
 		submenu.setTearOffEnabled(True)
 		self.DARKERSTYLE = True
-		self._actions = _DebugMenuActions(self, parent, MEGA)
+		self._actions = _DebugMenuActions(self, parent, self.appx)
 
 class _DebugMenuActions(object):
-	def __init__(self, menu, parent, MEGA):
-		APP = self.APP = MEGA
+	def __init__(self, menu, parent, APPX):
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'ConfigMenu', False)
 		self.menu = menu
 		self.parent = parent
 		mainWindow = self.mainWindow()
+
+		qth.makeAction(menu, 'Page Test',
+		               lambda: runPageTest(mainWindow))
+		qth.makeAction(menu, 'Show Log Window',
+	                lambda: self.appx.execute_command('show_logwindow'),
+	                qshot.ROOT_EXTERNAL+ '/logview/atagar.com__section_devLog.png')
+
+		qth.makeAction(menu, 'Wing Debug',
+		               lambda: self.appx.engine.wing_debug(),
+		               r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png")
+
+		menu.addSeparator()
 
 		qth.makeAction(menu, 'Run Database Maintenance',
 		               lambda *x: parent.signal_command.emit('run_database_maintenance',
 		                                                     {'caller': 'shot toolbar'}),
 		               qicons.icons.medicine)
-		menu.addSeparator()
-
-		qth.makeAction(menu, 'Page Test',
-		               lambda: runPageTest(mainWindow))
-
-		qth.makeAction(menu, 'Show Log Window',
-	                lambda: APP.execute_command('show_logwindow'),
-	                qshot.ROOT_EXTERNAL+ '/logview/atagar.com__section_devLog.png')
-
-		qth.makeAction(menu, 'Wing Debug',
-		               lambda: APP.engine.wing_debug(),
-		               r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png")
 
 		parent.addAction(menu.menuAction())
 		qth.makeAction(menu, 'Qshot Loader',
-		               APP.show_loader,
+		               self.appx.show_loader,
 					   qicons.qshot.load4)
 
 		qth.makeAction(menu, 'Switch CSS',
@@ -408,7 +402,7 @@ class _DebugMenuActions(object):
 		menu.addSeparator()
 
 		qth.makeAction(menu, 'Show Shell',
-		               lambda: APP.execute_command('show_shell'),
+		               lambda: self.appx.execute_command('show_shell'),
 		               qshot.ROOT_EXTERNAL+ '/cmdprompt.png')
 
 		qth.makeAction(menu, 'ObjBrowser',
@@ -429,10 +423,10 @@ class _DebugMenuActions(object):
 		                            lambda *x: self.showTimingInfo())
 
 		menu.shitACtion = qth.makeAction(menu, 'app.windows()',
-		                            lambda *x: APP.windows())
+		                            lambda *x: self.appx.windows())
 
 		menu.shitACtion = qth.makeAction(menu, 'app.orphans()',
-		                            lambda *x: APP.orphans())
+		                            lambda *x: self.appx.orphans())
 
 		menu.addSeparator()
 
@@ -453,7 +447,7 @@ class _DebugMenuActions(object):
 		               qicons.icons.firebug)
 
 		qth.makeAction(menu, 'RollBar: Send Message',
-		               lambda *x: APP.report_message('hello', test=True),
+		               lambda *x: self.appx.report_message('hello', test=True),
 		               qicons.icons.firebug)
 
 		qth.makeAction(menu, 'Show StackTrace',
@@ -513,7 +507,7 @@ class _DebugMenuActions(object):
 		raise OverflowError('Oh my GODD!')
 
 	def reportException(self):
-		self.APP.report_exception((qshot.FUCK_THIS_SHIT, 'ljhljkhlkjhlujhuih'))
+		self.appx.report_exception((qshot.FUCK_THIS_SHIT, 'ljhljkhlkjhlujhuih'))
 
 	def showStackTrace(self):
 		try:
@@ -552,9 +546,9 @@ class _DebugMenuActions(object):
 		data = {'CONFIG_MENU': self.parent,
 	            'WINDOW': window,
 	            'WINDOW_DICT': window.__dict__,
-	            'APP': window.APP,
-	            'PAGE': window.currentPage(),
-	            'PAGE_DICT': window.currentPage().__dict__,
+	            'self.appx': window.self.appx,
+	            'PAGE': window.page(),
+	            'PAGE_DICT': window.page().__dict__,
 	            'QSHOT': qshot,
 	            'CONFIG': CONFIG}
 		self.objBrowser = ObjectBrowser(data,
@@ -623,8 +617,8 @@ def on_saved_bug_report(mainwindow, note_id):
 
 def show_database_connections(parent):
 	# FOUND THIS IN A STASH #834937
-	# APP = qshot._get_app_from_parent(parent)
-	# APP.engine.errorlogger.report_rollbar_message('go fuck yourself, mama bear')
+	# self.appi = qshot._get_app_from_parent(parent)
+	# self.appi.engine.errorlogger.report_rollbar_message('go fuck yourself, mama bear')
 
 	import database_config
 	if database_config.DATABASE=='sqlite':
@@ -689,7 +683,7 @@ def test_database_connection(parent):
 		execute('SHOW PROCESSLIST', scoped_session=True)
 		return True
 	except Exception as err:
-		show_database_error(parent, parent.APP, 'connection', err)
+		show_database_error(parent, 'connection', err)
 		return False
 ##		import qshot.qt.window as qtwin
 ##		win = qtwin.MessageDialog(parent, 'Database Error',
@@ -702,7 +696,7 @@ def test_database_connection(parent):
 ##		win.buttonClicked.connect(lambda *x: sys.exit(0))
 
 
-def show_database_error(parent, APP, what, err, message='', raise_exception=True):
+def show_database_error(parent, what, err, message='', raise_exception=True):
 	_LOG('show_database_error')
 	if isinstance(err, (list, tuple)):
 		err = err[0]
@@ -1136,7 +1130,7 @@ def runPageTest(window):
 	#page = window.setPage('Asset')
 	def testAsset():
 		QTest.mouseClick(window.gui.pageLink_Asset, Qt.LeftButton)
-		page = window.currentPage()
+		page = window.page()
 		page.sidebar.boxes['assetType2'].listWidget.selectByValue(1, 'Char', emitSignals=True)
 		setPage('Asset')
 		QTest.mouseClick(page.toolBar.createButton, Qt.LeftButton)
@@ -1156,8 +1150,8 @@ def runPageTest(window):
 	setPage('Movie')
 
 def runClickTest(window, clicks=100, doubleClick=False):
-	window.currentPage()
-	view = window.currentPage().GRID.view2()
+	window.page()
+	view = window.page().GRID.view2()
 	w = view.width()
 	h = view.height()
 	thumbCol = view.columns().get('thumbnail').num

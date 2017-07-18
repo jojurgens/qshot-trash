@@ -18,8 +18,6 @@ import warnings
 from qshot.qt import QtCore, QtGui#, QtWebKit
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 
-from qshot.gui.splashscreen import SPLASH
-
 import qshot
 
 from qshot import _get_page_module
@@ -226,13 +224,11 @@ def addActivityTab(page, TAB, showDuplicateButton=True):
 	def addTab(*x):
 		import qshot.apps.activity.activity_gui as gui
 		if showDuplicateButton:
-			widget = gui.ActivityTab(TAB, addTabCallback=addTab,
-			                         config_page=page.config_page,
-			                         app=page.APP)
+			widget = gui.ActivityTab(TAB, page.appx, addTabCallback=addTab,
+			                         config_page=page.config_page)
 		else:
-			widget = gui.ActivityTab(TAB, addTabCallback=addTab,
-			                         config_page=page.config_page,
-			                         app=page.APP)
+			widget = gui.ActivityTab(TAB, page.appx, addTabCallback=addTab,
+			                         config_page=page.config_page)
 
 		TAB.addTab(widget,
 	               qicons.icons.history.QIcon, 'Activity')

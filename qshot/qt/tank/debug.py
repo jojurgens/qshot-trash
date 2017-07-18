@@ -163,14 +163,14 @@ def _on_qobject_destroyed(obj, objectName, parentName, uid):
     """
     if not parentName:
         print 'DESTROYING A POOR ORPHAN: '+objectName
-
-    if qshot.QT_VERSION=='PySide2':
-        # In PySide2, we get 'Internal C++ object (QLabel) already deleted'
-        # when calling obj.parent() or obj.children()
-        print("DESTROYED %s - parent: %s" % (objectName, parentName))
-    else:
-        print("DESTROYED %s - parent: %s; children: %s"
-              % (objectName, parentName, obj.children()))
+    print("DESTROYED %s - parent: %s" % (objectName, parentName))
+##    if qshot.QT_VERSION=='PySide2':
+##        # In PySide2, we get 'Internal C++ object (QLabel) already deleted'
+##        # when calling obj.parent() or obj.children()
+##        print("DESTROYED %s - parent: %s" % (objectName, parentName))
+##    else:
+##        print("DESTROYED %s - parent: %s; children: %s"
+##              % (objectName, parentName, obj.children()))
 
     if qshot._PYSIDE_CRASH:
         # Keep a reference to all destroyed objects, to try to avoid crashes in Maya 2017

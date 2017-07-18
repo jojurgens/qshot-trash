@@ -68,7 +68,6 @@ class MovieDropApp(_qshot_core.Application):
 	def __init__(self,
 		         parent_widget = None,
 		         projectname = 'PROJECT',
-		         #MEGA = None,
 		         #seqname = 'SEQ',
 		         #step = 'STEP',
 		         shots = None,

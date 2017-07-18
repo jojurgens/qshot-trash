@@ -18,16 +18,15 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 		#self.__log.debug('')
 		toolbar_module = self._get_module(self.projectname, 'toolbar')
 		if toolbar_module:
-			toolbar = toolbar_module.ToolBar(self.widget,
+			toolbar = toolbar_module.ToolBar(self.widget, self.appx,
 			                                 page_type = self.page_type,
 			                                 project = {'code': self.projectname},
 			                                 config_global = self.config_global,
 			                                 config_page = self.config_page,
-			                                 view_controller = self.CONTROLLER,
-			                                 MEGA = self.APP) # todo: self.classes
+			                                 view_controller = self.CONTROLLER) # todo: self.classes
 		else:
 			import qshot.gui.toolbar3 as tb3
-			toolbar = tb3.ToolBar(self.widget,  page=self.page,
+			toolbar = tb3.ToolBar(self.widget, self.appx, page=self.page,
 			                      config_page = self.config_page,
 			                      view_controller=self.CONTROLLER)# todo: self.classes
 
