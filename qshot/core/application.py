@@ -1,4 +1,4 @@
-__all__ = ('QT_VERSION','MAYA','SCHEME','AppRegistry','Application',
+__all__ = ('SCHEME','AppRegistry','Application',
            'Gui','ApiConnector','Commands','context_from_path',
            'entity_from_path','Cache','ErrorLogger',
            'connect_to_app', 'connect_to_app2', 'connect_to_app2', 'get_app_from_parent', 'restart_app')
@@ -9,7 +9,7 @@ import UserDict
 import inspect
 import UserDict
 import warnings
-from _qt import QT_VERSION, MAYA
+from _qshot_bootstrap import QT_VERSION, MAYA
 
 """
 C:\qvisten_pipeline\qshot-dev\qshot\entities\note\note_application.py
@@ -151,6 +151,7 @@ class AppRegistry(object):
 
 class Application(object):
 	__version__ = __detailed_version__
+	__name__ = None
 	__id__ = None #qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
 	#_log = loggers.register_logger(_LOGNAME+'.Application')
 
@@ -161,10 +162,16 @@ class Application(object):
 	             projectname='',
 				 engine=None, errorlogger='',
 	             registry = None,
-	             save_settings_on_close=False):
+	             save_settings_on_close=False,
+	             overrides = None,
+	             application_name=''):
 		tm = time.time()
 		if not self.__id__:
 			raise Exception('Application.__id__ not set')
+		if application_name:
+			self.__name__ = application_name
+		elif not self.__name__:
+			raise Exception('Application.__name__ not set')
 
 		### notebranch
 		##self._preserve_attrs = ['_parent_app', '_parent_widget', 'THINGS',
@@ -218,6 +225,9 @@ class Application(object):
 			def widgetCloseEvent(app, event):
 				app.saveSettings(window=True)
 			widget.closeEvent = lambda ev: widgetCloseEvent(self, ev)
+
+		self.overrides = overrides or {}
+
 
 	def __getattr__(self, k):
 		if hasattr(self, 'gui') and hasattr(self.gui, k):

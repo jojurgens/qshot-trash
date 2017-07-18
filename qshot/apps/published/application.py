@@ -37,6 +37,7 @@ class PublishApp(qshot.core.application.Application):
 	__version__ = __version__
 	_log = loggers.register_logger(_LOGNAME+'.APP')
 	__restarts__= 0
+	__name__ = 'qload'
 
 	_gui_settings = {
 	    'multi_select': True,

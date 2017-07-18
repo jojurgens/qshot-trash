@@ -16,6 +16,9 @@ import qshot.gui.misc
 import published_window
 import application
 import actions
+import overrides
+
+
 
 def launch(parent=None):
 	if not qshot.gui.misc.test_database_connection('noparent'):
@@ -25,7 +28,7 @@ def launch(parent=None):
 		parent = qshot.qt.getWindowParent()
 
 	# First initialize the application
-	appi = application.PublishApp()
+	appi = application.PublishApp(overrides=overrides.OVERRIDES)
 	application.PublishApp.reload_app = reload_app
 
 	# Initialize the gui
@@ -56,7 +59,8 @@ def reload_app(current):
 	appi = application.PublishApp(parent_app = current._parent_app,
 		                          parent_widget = current._parent_widget,
 		                          projectname = current._default_project,
-		                          registry=current.registry)
+	                              registry=current.registry,
+	                              overrides=overrides.OVERRIDES)
 	application.PublishApp.__restarts__ = restarts + 1
 
 	for k in ('registry', 'window', 'project', 'context'):

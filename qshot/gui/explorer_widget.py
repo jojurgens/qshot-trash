@@ -798,11 +798,12 @@ def _override__create_context_menu_actions(self):
 		actions.append(None)
 	return actions
 
-def _override_create_file_manage_actions(self, fnames):
+@qshot.core.override
+def _override_create_file_manage_actions(self, fnames, actions=None):
 	"""Return file management actions"""
 	_log('')
 
-	actions = []
+	actions = actions or []
 
 	if 'maya' in sys.executable.lower():
 		fileTypeIcon = [qicons.filetypes.ma,qicons.filetypes.mb][fnames[0].endswith('.mb')].getQIcon()
