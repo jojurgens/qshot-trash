@@ -5,132 +5,69 @@ from qshot import Path, ArgumentError
 #def resolve_first_argument(entity):
 
 class Context(object):
-	if qshot.USERNAME in ('jo','joju'):
-		def __init__(self, entity, project=None, task=None,
-			         version=None, step='', path='', **kwargs):
-			if entity and isinstance(entity, list):
-				self.entity = {'entity_type': entity[0], 'code': entity[1], 'id': entity[2]}
-			else:
-				self.entity = entity
-
-			if project and isinstance(project, list):
-				self.project = {'entity_type': project[0], 'code': project[1], 'id': project[2]}
-			else:
-				self.project = project
-
-			if task and isinstance(task, list):
-				self.task = {'entity_type': task[0], 'code': task[1], 'id': task[2], 'step': task[3]}
-			else:
-				self.task = task
-
-			if version and isinstance(version, list):
-				self.version = {'entity_type': version[0], 'code': version[1], 'id': version[2]}
-			else:
-				self.version = version
-			del(entity, project, task, version)
-
-			if not path and kwargs.get('filepath'):
-				path = kwargs.pop('filepath')
-
-			self.entity_type = self.entity['entity_type']
-
-			if 'path_root' in self.project:
-				self.project_root = Path(self.project['path_root']).fslash
-			else:
-				# hm, should we raise, lookup db, use cache?
-				self.project_root = None
-			self.path = path or ''
-			self.filepath = self.path
-			self._projectpaths = None
-
-			if step:
-				if self.task and self.task['step'] != step:
-					raise ArgumentError('Passed step does not match task step')
-				try:
-					self.step = step['code']
-				except:
-					self.step = step or ''
-			elif self.task:
-				self.step = task['step']
-			else:
-				self.step = None
-
-			#-----------------------------------------------------------------------
-			self._ID = {
-				'project': ['Project', self.project['code'], int(self.project['id'])],
-				'entity':  [self.entity_type, self.entity['code'],
-				            int(self.entity['id']) if self.entity['id'] else None]}
-			if self.task:
-				self._ID['task'] = ['Task', self.task['code'], int(self.task['id']), self.task['step']]
-				self._ID['step'] = self.task['step']
-			else:
-				self._ID.update({'task':[], 'step':''})
-			if self.version:
-				self._ID['version'] = ['Version', self.version['code'], int(self.version['id'])],
-			else:
-				self._ID['version'] = []
-	else:
-
-		def __init__(self, entity, project=None, task=None,
-			         version=None, step='', path='', **kwargs):
-			if entity and isinstance(entity, list):
-				entity = {'entity_type': entity[0], 'code': entity[1], 'id': entity[2]}
-			if project and isinstance(project, list):
-				project = {'entity_type': project[0], 'code': project[1], 'id': project[2]}
-			if task and isinstance(task, list):
-				task = {'entity_type': task[0], 'code': task[1], 'id': task[2], 'step': task[3]}
-			if version and isinstance(version, list):
-				version = {'entity_type': version[0], 'code': version[1], 'id': version[2]}
-	##		if not step and task:
-	##			step = task['step']
-
-			if not path and kwargs.get('filepath'):
-				path = kwargs.pop('filepath')
-			self.path = path
-			self.filepath = path
-
-			self.entity_type = entity['entity_type']
+	def __init__(self, entity, project=None, task=None,
+                 version=None, step='', path='', **kwargs):
+		if entity and isinstance(entity, list):
+			self.entity = {'entity_type': entity[0], 'code': entity[1], 'id': entity[2]}
+		else:
 			self.entity = entity
 
-			if project:
-				self.project = project
-			else:
-				self.project = entity['project']
+		if project and isinstance(project, list):
+			self.project = {'entity_type': project[0], 'code': project[1], 'id': project[2]}
+		else:
+			self.project = project
 
-			if 'path_root' in self.project:
-				self.project_root = Path(self.project['path_root']).fslash
-			else:
-				# hm, should we raise, lookup db, use cache?
-				self.project_root = None
-
+		if task and isinstance(task, list):
+			self.task = {'entity_type': task[0], 'code': task[1], 'id': task[2], 'step': task[3]}
+		else:
 			self.task = task
-			if step:
-				try:
-					self.step = step['code']
-				except:
-					self.step = step or ''
-			elif task:
-				self.step = task['step']
-			else:
-				self.step = None
 
+		if version and isinstance(version, list):
+			self.version = {'entity_type': version[0], 'code': version[1], 'id': version[2]}
+		else:
 			self.version = version
-			self._projectpaths = None
+		del(entity, project, task, version)
 
-			#-----------------------------------------------------------------------
-			self._ID = {
-				'project': ['Project', self.project['code'], int(self.project['id'])],
-				'entity':  [self.entity_type, self.entity['code'],
-				            int(self.entity['id']) if self.entity['id'] else None]}
-			if self.task:
-				self._ID['task'] = ['Task', self.task['code'], int(self.task['id']), self.task['step']]
-				self._ID['step'] = self.task['step']
-			else:
-				self._ID.update({'task':[], 'step':''})
-			if self.version:
-				self._ID['version'] = ['Version', self.version['code'], int(self.version['id'])],
-			else:
-				self._ID['version'] = []
+		if not path and kwargs.get('filepath'):
+			path = kwargs.pop('filepath')
+
+		self.entity_type = self.entity['entity_type']
+
+		if 'path_root' in self.project:
+			self.project_root = Path(self.project['path_root']).fslash
+		else:
+			# hm, should we raise, lookup db, use cache?
+			self.project_root = None
+		self.path = path or ''
+		self.filepath = self.path
+		self._projectpaths = None
+
+		if step:
+			if self.task and self.task['step'] != step:
+				raise ArgumentError('Passed step does not match task step')
+			try:
+				self.step = step['code']
+			except:
+				self.step = step or ''
+		elif self.task:
+			self.step = task['step']
+		else:
+			self.step = None
+
+		#-----------------------------------------------------------------------
+		self._ID = {
+	        'project': ['Project', self.project['code'], int(self.project['id'])],
+	        'entity':  [self.entity_type, self.entity['code'],
+	                    int(self.entity['id']) if self.entity['id'] else None]}
+		if self.task:
+			self._ID['task'] = ['Task', self.task['code'], int(self.task['id']), self.task['step']]
+			self._ID['step'] = self.task['step']
+		else:
+			self._ID.update({'task':[], 'step':''})
+		if self.version:
+			self._ID['version'] = ['Version', self.version['code'], int(self.version['id'])],
+		else:
+			self._ID['version'] = []
 
 
 	def __getitem__(self, key):
