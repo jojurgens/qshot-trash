@@ -975,7 +975,9 @@ class _ViewBase(_DragDropMixin):
 		selectionModel.blockSignals(False)
 
 		if not blockSignals:
-			self._emit_ALL_selectionChanged()
+			# deprecated 2017-07 self._emit_ALL_selectionChanged()
+			self._emit_AFTER_selectionChanged()
+
 
 		if SIGNALS:
 			self.model().layoutChanged.emit()
@@ -1047,20 +1049,20 @@ class _ViewBase(_DragDropMixin):
 			#_DEBUG('_emit_AFTER_selectionChanged() > self.signal_afterSelectionChanged_INDEXES.emit(self, selectedIndexes)')
 			self.signal_afterSelectionChanged_INDEXES.emit(self, selectedIndexes)
 
-	def _emit_ALL_selectionChanged(self):
-		return
-		if not SIGNALS:
-			return
-		self.__debug('')
-
-		if qshotConfig.EMIT_DATA:
-			selected = self.getSelected()
-			self.signal_selectionChanged_DATA.emit(self, selected)
-			self.signal_afterSelectionChanged_DATA.emit(self, selected)
-		if qshotConfig.EMIT_INDEXES:
-			selectedIndexes = self.getSelectedIndexes('_ViewBase._emit_ALL_selectionChanged')
-			self.signal_selectionChanged_INDEXES.emit(self, selectedIndexes)
-			self.signal_afterSelectionChanged_INDEXES.emit(self, selectedIndexes)
+# deprecated 2017-07
+##	def _emit_ALL_selectionChanged(self):
+##		if not SIGNALS:
+##			return
+##		self.__debug('')
+##
+##		if qshotConfig.EMIT_DATA:
+##			selected = self.getSelected()
+##			self.signal_selectionChanged_DATA.emit(self, selected)
+##			self.signal_afterSelectionChanged_DATA.emit(self, selected)
+##		if qshotConfig.EMIT_INDEXES:
+##			selectedIndexes = self.getSelectedIndexes('_ViewBase._emit_ALL_selectionChanged')
+##			self.signal_selectionChanged_INDEXES.emit(self, selectedIndexes)
+##			self.signal_afterSelectionChanged_INDEXES.emit(self, selectedIndexes)
 
 	def __getRows(): pass
 
