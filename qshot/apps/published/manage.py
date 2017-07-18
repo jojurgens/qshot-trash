@@ -39,6 +39,7 @@ def launch(parent=None):
 
 	# Build the gui
 	gui._build()
+	appi.gui.apply_dark_scheme()
 
 	# Show it
 	gui.show()

@@ -165,10 +165,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		#self.notePanel    = self.fileList.sidePanel.tabs['NotePanelXYZ']
 		self._buildToolBar()
 
-		if qshot.STANDALONE and qshot.SCHEME!='light':
-			import qshot.qt.darkscheme as dar
-			dar.applyScheme(self)
-
 		self._log.debug('build done')
 
 

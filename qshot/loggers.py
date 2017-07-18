@@ -20,8 +20,6 @@ elif 'nuke' in sys.executable.lower():
 else:
 	LOGGING = qshot.LOG_TO_FILE #or qshot.USERNAME in ('jo','joju')
 
-##if qshot.QT_VERSION=='PyQt5':
-##	LOGGING = False # Getting weird QApplication AttributeEror
 
 # The following probably doesnt work:
 # If ALWAYS_CREATE_LOGGERS is True, we always create the loggers, so that we

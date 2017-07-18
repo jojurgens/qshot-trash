@@ -246,7 +246,7 @@ class ViewContextMenu(QtGui.QMenu):
 
 		if self.entity_type in ('Project', 'User', 'Asset', 'Shot', 'Sequence',
 		                        'Note', 'Task', 'Version'):
-			self.exportMenu = ExportMenuController(self, self.entity_type, 'contextMenu', self.appx)
+			self.exportMenu = ExportMenuController(self, self.APP_HACK, self.entity_type, 'contextMenu')
 			self.exportMenu.signal_command.connect(
 			    lambda *x: self.signal_command.emit(*x))
 			self.addMenu(self.exportMenu.menu)
