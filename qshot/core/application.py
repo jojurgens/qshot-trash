@@ -9,7 +9,7 @@ import UserDict
 import inspect
 import UserDict
 import warnings
-from _qt import QT_VERSION, MAYA
+from _qshot_bootstrap import QT_VERSION, MAYA
 
 """
 C:\qvisten_pipeline\qshot-dev\qshot\entities\note\note_application.py

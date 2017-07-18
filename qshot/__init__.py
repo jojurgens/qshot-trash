@@ -332,8 +332,8 @@ def qshot(*args, **kwargs):
 	return gui.main.main(*args, **kwargs)
 
 def qload():
-	import qshot.core
-	qshot.core.show_qload_gui()
+	import qshot.apps.published.manage as mng
+	return mng.launch()
 
 def wing():
 	import qshot.lib.debug

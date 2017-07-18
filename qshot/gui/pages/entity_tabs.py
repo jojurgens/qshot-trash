@@ -524,7 +524,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		# DEBUG 2016-02-20: all the derrived classes only pass parent, page_type,
 		# parent_page_config and page_type is already set as _widget_namex
 		# 2016-03-04 - ALSO pass APP
-		assert isinstance(parent, QtGui.QWidget)
+		assert parent is not None
 		assert isinstance(APPX, qshot.core.Application)
 		assert isinstance(page_type, basestring)
 		#assert 'PageConfig' in type(self.config_page)

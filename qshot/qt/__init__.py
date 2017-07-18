@@ -246,7 +246,7 @@ def getWindowParent():
 	if qshot.EXECUTABLE=='maya':
 		import maya.OpenMayaUI as apiUI
 
-		if qshot.QT_VERSION=='PySide':
+		if qshot._PYSIDE:
 			if qshot.QT_VERSION=='PySide':
 				import shiboken
 			else:
@@ -257,7 +257,7 @@ def getWindowParent():
 		else:
 			import sip
 			mainWindow = apiUI.MQtUtil.mainWindow()
-			return sip.wrapinstance(long(mainWindow), Qc.QObject)
+			return sip.wrapinstance(long(mainWindow), QtGui.QObject)
 
 def assertParent(parent):
 	if parent=='noparent':
