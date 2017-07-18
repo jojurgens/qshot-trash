@@ -680,7 +680,10 @@ class TreeModel(_TreeModelCore):
 
 		if not _initial_sort:
 			# saves grid selection etc
-			self.dataChanged.emit() # probably not working; takes index, index
+			try:
+				self.dataChanged.emit() # probably not working; takes index, index
+			except Exception as err:
+				warnings.warn(repr(err))
 			self.layoutChanged.emit()
 
 		self.modelSortConfig.update({
