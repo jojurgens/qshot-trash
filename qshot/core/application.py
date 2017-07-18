@@ -257,8 +257,7 @@ class Application(object):
 			                                step, path, **swallow)
 
 		if self.window:
-			self.window.context = self.context
-			self.window._onContextChanged()
+			self.window._set_context(self.context)
 
 		return self.context
 

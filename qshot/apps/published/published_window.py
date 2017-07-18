@@ -86,11 +86,27 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		set_windows_app_id('PublishedWindow')
 
 		self.DICT = self.__dict__
-		#self._app_id_refactor = app.__id__
-		self.context = None
-
 		self.page_type = 'Asset'
 		self.currentEntity = None
+
+		## auto completion helper
+		#import qshot.context
+		#self.ctx = self.appx.context
+		#isinstance(self.ctx, qshot.context.Context)
+
+	# some silly debug, to ensure no other calsses try to set context here:
+	@property
+	def context(self):
+		return self.appx.context
+
+	@property
+	def ctx(self):
+		return self.appx.context
+
+	def _set_context(self, context):
+		billybob_debugging = True
+		self._onContextChanged()
+
 
 	def bootstrap(self, APPX):
 		self._app_id_refactor = APPX.__id__ # damnit
@@ -101,7 +117,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'PublishedWindow')
 		APPX.window = self
 		isinstance(self.appx, qshot.core.Application)
-
 
 	def __build(self): pass
 
@@ -227,7 +242,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		"""Load given list of entities into FileList"""
 		self._log.debug('')
 		page = self.fileList
-		self.fileList.load(entities, self.context)
+		self.fileList.load(entities, self.ctx)
 
 	def reloadFileLists(self):
 		self._log.debug('')
@@ -246,6 +261,38 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 				self._toolBar.launcher.hide()
 		super(PublishedWindow, self).keyPressEvent(event)
 
+	def clear_context(self):
+		self.currentEntity = None
+		self.appx.clear_context()
+		self.fileList.clear()
+
+
+	def context_change_does_everything(self, what, **kwargs):
+		"""Refactoring so that all context changing and filelist loading happens from one place"""
+		if what=='assetListSelectionChanged':
+			entities = kwargs['entities']
+			if entities:
+				if len(entities)==1:
+					self.currentEntity = self.appx.find_one(entities[0]['entity_type'],
+						                                   id=entities[0]['id'])
+					self.appx.set_context(None)
+					self.loadFileList([self.currentEntity])
+				else:
+					self.clear_context()
+					#self.currentEntity = None
+					#self.appx.set_context(None)
+					#self.loadFileList(entities)
+			else:
+				self.clear_context()
+
+		elif what=='assetListClicked':
+			self.currentEntity = self.appx.find_one('Asset', id=kwargs['ent_id'])
+			self.appx.set_context(self.currentEntity, self.currentEntity['project'])
+			self.loadFileList([self.currentEntity])
+
+		elif what=='assetListClicked-clear':
+			self.clear_context()
+
 
 	def _onAssetListSelectionChanged(self, entities):
 		"""
@@ -253,18 +300,9 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		loads the FileList and subtabs"""
 		self._log.debug('')
 		self._multiLoad_entitities_refactor = entities
-		if entities:
-			if len(entities)==1:
-				self.currentEntity = self.appx.find_one(entities[0]['entity_type'],
-				                                       id=entities[0]['id'])
-				self.appx.set_context(self.currentEntity)
-				self.loadFileList([self.currentEntity])
-			else:
-				self.currentEntity = None
-				self.appx.set_context(None, None)
-				self.loadFileList(entities)
-		else:
-			self.fileList.clear()
+		self.context_change_does_everything('assetListSelectionChanged',
+		                                    entities=entities)
+
 
 
 	def _onAssetListClicked(self, widget, item, column):
@@ -277,8 +315,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			key = item.data(1,Qt.EditRole)
 
 			if not key:
-				self.appx.clear_context()
-				self.fileList.clear()
+				self.context_chzange_does_everything('assetListClicked-clear')
 				return
 
 			if QtGui.PYSIDE:
@@ -287,11 +324,9 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 			# refetch the asset from db, since it may have changed since the asset toc list was loaded
 			ent_id = widget.listWidget.lazyAssModelHack[key]['id']
-			self.currentEntity = self.appx.find_one('Asset', id=ent_id)
-			self.appx.set_context(self.currentEntity, self.currentEntity['project'])
-			self.loadFileList([self.currentEntity])
+			self.context_change_does_everything('assetListClicked', ent_id=ent_id)
 		else:
-			self.fileList.clear()
+			self.context_change_does_everything('assetListClicked-clear')
 
 
 	def _onFileListFiltersChanged(self):
@@ -319,27 +354,26 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		load._onFileListClicked(self, view, itemData)
 		if self.panelVisible('explorer'):
 			panel = self.getPanel('explorer')
-			paths.setExplorerWidgetPath(panel, self.context, itemData)
-
+			paths.setExplorerWidgetPath(panel, self.ctx, itemData)
 
 	def _onPublishEventSelected(self, view, rowdata):
 		self._log.debug('')
 
 
 	def _onContextChanged(self):
-		#self.logEntry('set_context', {'filepath': self.context.filepath,
-		#                              'context': self.context})
-		#print self.context
-		if 'qshot-dev' in __file__ and self.context and self.context.filepath:
+		#self.logEntry('set_context', {'filepath': self.ctx.filepath,
+		#                              'context': self.ctx})
+		#print self.ctx
+		if 'qshot-dev' in __file__ and self.ctx and self.ctx.filepath:
 			import qshot.context
 			tm = time.time()
-			context = qshot.context.context_from_path(self.context.filepath)
+			context = qshot.context.context_from_path(self.ctx.filepath)
 			print round(time.time()-tm, 3), '\n',context
 
 		if hasattr(self, 'contextLabel'):
-			if self.context:
-				self.contextLabel.setText(self.context.info(html=False))
-				self.contextLabel.setToolTip(self.context.info(html=True))
+			if self.ctx:
+				self.contextLabel.setText(self.ctx.info(html=False))
+				self.contextLabel.setToolTip(self.ctx.info(html=True))
 			else:
 				self.contextLabel.setText('None')
 				self.contextLabel.setToolTip('')
