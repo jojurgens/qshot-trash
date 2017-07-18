@@ -55,7 +55,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 		# Select first, unless a previously saved selection has already been applied
 		if selectFirstRow and not self.GRID.CONTROLLER.selectedItems():
-			self.GRID.view().selectRows(0)
+			v = self.GRID.view()
+			v.selectRows(0)
 
 	def reloadGridFromPage(self, highlight=None, caller='', busyCursor='NOT IMPLEMENTED'):
 		if not isinstance(caller, basestring):

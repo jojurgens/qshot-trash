@@ -1,3 +1,4 @@
+import qshot
 import qshot.core
 SCHEME = qshot.core.SCHEME
 
@@ -13,3 +14,5 @@ else:
 	from _scheme_dark.colors_dark import (_BASE, _WINDOW, COLORS3, miscColors)
 	from _scheme_dark.colors_dark import COLORS3 as _COLORS
 	from _scheme_dark.colors_dark import COLORS3 as COLORS
+
+splitTabWidget = not qshot._QT5

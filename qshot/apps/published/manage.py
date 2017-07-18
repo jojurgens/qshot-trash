@@ -59,15 +59,15 @@ def reload_app(current):
 		                          registry=current.registry)
 	application.PublishApp.__restarts__ = restarts + 1
 
-	for k in ('registry', 'window', 'project', 'context', 'config_global'):
+	for k in ('registry', 'window', 'project', 'context'):
 		setattr(appi, k, getattr(current, k))
 
 	application
 	appi._install_commands()
 
-	#import qshot.gui.main_config as cnf
+	import qshot.gui.main_config as cnf
 	#cnf.__shared_state = {}
-	#appi.config_global = cnf.GuiConfig(appi.window, appi) # bootstrap
+	appi.config_global = cnf.GuiConfig(appi.window, appi) # bootstrap
 
 	for name, things in appi.registry.connected_widgets.items():
 		#print 'REPLACE APP: ',name
