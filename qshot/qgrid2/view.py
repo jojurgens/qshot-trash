@@ -604,13 +604,18 @@ class _DragDropMixin(QtCore.QObject):
 
 		for url in event.mimeData().urls():
 			if isinstance(url, QtCore.QUrl): # probably dont need this
-				url_str = url.toString()
-				if 'http:' in url_str.lower() or 'https:' in url_str.lower():
-					filename = self._downloadImage(url_str)
+				urlString = url.toString()
+				if 'http:' in urlString.lower() or 'https:' in urlString.lower():
+					filename = self._downloadImage(urlString)
 					if filename:
 						filepaths.append(filename)
 				else:
-					filepaths.append(unicode(url.toLocalFile()))
+					localFile = unicode(url.toLocalFile())
+					if not localFile and qshot._QT5:
+						# QUrl.toLocalFile() just returns an empty string (at least in PyQt5)
+						import urllib
+						localFile = urllib.unquote(urlString)
+					filepaths.append(localFile)
 			else:
 				filepaths.append(unicode(url.toLocalFile()))
 
