@@ -229,7 +229,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		#	return
 		if 'Column' not in str(colConfigX):
 			raise RuntimeError('colConfigX')
-		if DISABLE_SHIT or qshot._PYQT5 or not self.delegateConfig['showGridLines']:
+		if DISABLE_SHIT or not self.delegateConfig['showGridLines']: #  or qshot._PYQT5
 			return
 		if TIMING:
 			tm = time.time()
@@ -246,10 +246,16 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		lines = []
 		rect = option.rect
 
+
+		if qshot._QT5:
+			QLine_F = QtCore.QLineF
+		else:
+			QLine_F = QtCore.QLine
+
 		# add the column line
 		if self.delegateConfig['showColumnBorders']:
-			lines.append(QtCore.QLine(rect.right(), rect.y(),
-						              rect.right(), rect.bottom()))
+			lines.append(QLine_F(rect.right(), rect.y(),
+			                     rect.right(), rect.bottom()))
 
 		# determine if this line should be drawn to the 0 mark
 		x = rect.x()
@@ -257,13 +263,13 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 				 and self.delegateConfig['showColumnBorders']) or index.column()):
 			x = 0
 		elif not index.column() and x:
-			lines.append(QtCore.QLine(x, rect.y(), x, rect.bottom()))
+			lines.append(QLine_F(x, rect.y(), x, rect.bottom()))
 
 		# add the bottom line
 		if drawBottomLine:# or getattr(colConfigX, 'step', None):
-			lines.append(QtCore.QLine(x, rect.bottom(), rect.right(), rect.bottom()))
+			lines.append(QLine_F(x, rect.bottom(), rect.right(), rect.bottom()))
 		if drawTopGridLine:
-			lines.append(QtCore.QLine(x, rect.y(), rect.right(), rect.y()))
+			lines.append(QLine_F(x, rect.y(), rect.right(), rect.y()))
 
 		painter.drawLines(lines)
 		if TIMING:
