@@ -531,7 +531,7 @@ class _DragDropMixin(QtCore.QObject):
 		       in ('filmstrip','thumbnail','image')
 
 
-	def dragEnterEvent(self, event):
+	def _dragEnterEvent(self, event):
 		if event.mimeData().hasUrls()\
 		   or str(event.mimeData().data('entity_type'))=='Note':
 			# only accept drags that have urls - ie dragged from
@@ -543,7 +543,7 @@ class _DragDropMixin(QtCore.QObject):
 			event.ignore()
 
 
-	def dragMoveEvent(self, event):
+	def _dragMoveEvent(self, event):
 		if str(event.mimeData().data('dragSource')) == str(id(self)):
 			event.ignore()
 			return
@@ -562,7 +562,7 @@ class _DragDropMixin(QtCore.QObject):
 			}
 
 
-	def dropEvent(self, event):
+	def _dropEvent(self, event):
 		self.__debug('')
 		if str(event.mimeData().data('entity_type'))=='Note':
 			# cheap Note drag hack
@@ -610,12 +610,17 @@ class _DragDropMixin(QtCore.QObject):
 					if filename:
 						filepaths.append(filename)
 				else:
+					# Possible solution if this won't work on OsX, not tested:
+					#     from Foundation import NSURL
+					#     localFile = str(NSURL.URLWithString_(str(url.toString())).filePathURL().path())
+					#     https://gist.github.com/benjaminirving/f45de3bbabbcacd3ca29
 					localFile = unicode(url.toLocalFile())
-					if not localFile and qshot._QT5:
-						# QUrl.toLocalFile() just returns an empty string (at least in PyQt5)
+					if not localFile:
+						# QUrl.toLocalFile() just returns an empty string (in PySide and PyQt5)
 						import urllib
 						localFile = urllib.unquote(urlString)
-					filepaths.append(localFile)
+					if localFile:
+						filepaths.append(localFile)
 			else:
 				filepaths.append(unicode(url.toLocalFile()))
 
@@ -862,7 +867,7 @@ class _ViewBase(_DragDropMixin):
 			self.setSty2leSheet('{noFocus}{header}'.format(**self._styleSheets))
 
 		self.setMouseTracking(True)
-		self.setAcceptDrops(gridConfig['acceptDropXXX'])
+		self.setAcceptDrops(bool(gridConfig['acceptDropXXX']))
 		self._drag = {
 			    'mouseDown': False,
 			    'indexAt': None,
@@ -880,13 +885,13 @@ class _ViewBase(_DragDropMixin):
 ##			colorScheme = qshot.qt.darkscheme.DarkScheme(lazy=True)
 ##			colorScheme.applyViewScheme(self)
 
-	def focusInEvent(self, event):
+	def _focusInEvent(self, event):
 		if qshotConfig.SHOW_GRID_FOCUS or 'qshot-dev' in __file__:
 			self.setStyleSheet('{focused}{header}'.format(**self._styleSheets))
 		# 0: Not focused, 1: focused, 2: set after first mousePress
 		self._focused = 1
 
-	def focusOutEvent(self, event):
+	def _focusOutEvent(self, event):
 		if qshotConfig.SHOW_GRID_FOCUS or 'qshot-dev' in __file__:
 			self.setStyleSheet('{focused}{noFocus}'.format(**self._styleSheets))
 		# 0: Not focused, 1: focused, 2: set after first mousePress
@@ -2120,10 +2125,10 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 	# _ViewBase or DragDrop_mixin, but we still have to override the actual slots
 	# on the QTreeView/QList View classes, as they won't work in stupid PySide
 	# otherwise.
-
-	def mousePressEvent(self, event):
-		"""http://doc.qt.io/qt-4.8/qwidget.html#mousePressEvent"""
-		self._mousePressEvent(event)
+##
+##	def mousePressEvent(self, event):
+##		"""http://doc.qt.io/qt-4.8/qwidget.html#mousePressEvent"""
+##		self._mousePressEvent(event)
 
 	def _super_mousePressEvent(self, event):
 		import model
@@ -2132,26 +2137,26 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		model.MOUSE_PRESSED = True
 		super(TreeView, self).mousePressEvent(event)
 
-	def mouseReleaseEvent(self, event):
-		"""http://doc.qt.io/qt-4.8/qwidget.html#mouseReleaseEvent"""
-		self._mouseReleaseEvent(event)
+##	def mouseReleaseEvent(self, event):
+##		"""http://doc.qt.io/qt-4.8/qwidget.html#mouseReleaseEvent"""
+##		self._mouseReleaseEvent(event)
 
 	def _super_mouseReleaseEvent(self, event):
 		import model
 		model.MOUSE_PRESSED = False
 		super(TreeView, self).mouseReleaseEvent(event)
 
-	def mouseMoveEvent(self, event):
-		"""http://doc.qt.io/qt-4.8/qwidget.html#mouseMoveEvent"""
-		self._mouseMoveEvent(event)
+##	def mouseMoveEvent(self, event):
+##		"""http://doc.qt.io/qt-4.8/qwidget.html#mouseMoveEvent"""
+##		self._mouseMoveEvent(event)
 
 	def _super_mouseMoveEvent(self, event):
 		super(QTreeView, self).mouseMoveEvent(event)
 
-	def selectionChanged(self, deselected, selected):
-		"""http://doc.qt.io/qt-4.8/qabstractitemview.html#selectionChanged"""
-		super(TreeView, self).selectionChanged(deselected, selected) # ha! 2015-06-04
-		self._selectionChanged(deselected, selected)
+##	def selectionChanged(self, deselected, selected):
+##		"""http://doc.qt.io/qt-4.8/qabstractitemview.html#selectionChanged"""
+##		super(TreeView, self).selectionChanged(deselected, selected) # ha! 2015-06-04
+##		self._selectionChanged(deselected, selected)
 
 	def closeEditor(self, editor, endEditHint):
 		"""http://doc.qt.io/qt-4.8/qabstractitemview.html#closeEditor"""
@@ -2163,6 +2168,20 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		self.isEditing = False
 		super(TreeView, self).editorDestroyed(editor)
 
+
+# Various slots that exist on both views. Most of these are implemented on
+# _ViewBase or DragDrop_mixin, but we still have to override the actual slots
+# on the QTreeView/QList View classes, as PySide doesn't notice overriden methods
+# in inherited classes.
+TreeView.selectionChanged = TreeView._selectionChanged
+TreeView.mousePressEvent = TreeView._mousePressEvent
+TreeView.mouseReleaseEvent = TreeView._mouseReleaseEvent
+TreeView.mouseMoveEvent = TreeView._mouseMoveEvent
+TreeView.dragEnterEvent = TreeView._dragEnterEvent
+TreeView.dragMoveEvent = TreeView._dragMoveEvent
+TreeView.dropEvent = TreeView._dropEvent
+TreeView.focusInEvent = TreeView._focusInEvent
+TreeView.focusOutEvent = TreeView._focusOutEvent
 
 
 
@@ -2290,24 +2309,40 @@ class ListView(QtGui.QListView, _ViewBase):
 	# on the QTreeView/QList View classes, as they won't work in stupid PySide
 	# otherwise.
 
-	def mousePressEvent(self, event):
-		self._mousePressEvent(event)
+##	def mousePressEvent(self, event):
+##		self._mousePressEvent(event)
 
 	def _super_mousePressEvent(self, event):
 		super(ListView, self).mousePressEvent(event)
 
-	def mouseReleaseEvent(self, event):
-		self._mouseReleaseEvent(event)
+##	def mouseReleaseEvent(self, event):
+##		self._mouseReleaseEvent(event)
 
 	def _super_mouseReleaseEvent(self, event):
 		super(ListView, self).mouseReleaseEvent(event)
 
-	def mouseMoveEvent(self, event):
-		self._mouseMoveEvent(event)
+##	def mouseMoveEvent(self, event):
+##		self._mouseMoveEvent(event)
 
 	def _super_mouseMoveEvent(self, event):
 		super(ListView, self).mouseMoveEvent(event)
 
-	def selectionChanged(self, deselected, selected):
-		super(ListView, self).selectionChanged(deselected, selected) # ha! 2015-06-04
-		self._selectionChanged(deselected, selected)
+##	def selectionChanged(self, deselected, selected):
+##		super(ListView, self).selectionChanged(deselected, selected) # ha! 2015-06-04
+##		self._selectionChanged(deselected, selected)
+
+
+
+# Various slots that exist on both views. Most of these are implemented on
+# _ViewBase or DragDrop_mixin, but we still have to override the actual slots
+# on the QTreeView/QList View classes, as PySide doesn't notice overriden methods
+# in inherited classes.
+ListView.selectionChanged = TreeView._selectionChanged
+ListView.mousePressEvent = TreeView._mousePressEvent
+ListView.mouseReleaseEvent = TreeView._mouseReleaseEvent
+ListView.mouseMoveEvent = TreeView._mouseMoveEvent
+ListView.dragEnterEvent = TreeView._dragEnterEvent
+ListView.dragMoveEvent = TreeView._dragMoveEvent
+ListView.dropEvent = TreeView._dropEvent
+ListView.focusInEvent = TreeView._focusInEvent
+ListView.focusOutEvent = TreeView._focusOutEvent
