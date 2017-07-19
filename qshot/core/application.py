@@ -29,25 +29,22 @@ C:\qvisten_pipeline\programfiles\rv\src\python\sgtk\bundle_cache\manual\tk-core\
 SCHEME = 'dark'
 # ------------------------------------------------------------------------------
 
-_version_txt = os.path.dirname(__file__) + '/version.txt'
-if not os.path.exists(_version_txt):
-	_version_txt = os.path.dirname(os.path.dirname(__file__)) + '/version.txt' # cxfreeze
+_version_txt = os.path.dirname(os.path.dirname(os.path.dirname(__file__))) + '/version.txt' # cxfreeze
 
 
 def _get_version_info():
-	try:
-		_FILE = open(_version_txt, 'r')
-		_text = _FILE.read().split('\n')
-		_FILE.close()
-		__version__	 = _text[0].strip()
-		__detailed_version__  = _text[1].strip()
-		__doc_version__  = _text[2].split(':')[-1].strip()
-		__release_date__  = _text[3].split(':')[-1].strip()
-	except:
-		__version__ = '3.0-beta13'
-		__detailed_version__  = '3.0-FUCK'
-		__doc_version__ = '3.0'
-		__release_date__ = '?'
+	_FILE = open(_version_txt, 'r')
+	_text = _FILE.read().split('\n')
+	_FILE.close()
+	__version__	 = _text[0].strip()
+	__detailed_version__  = _text[1].strip()
+	__doc_version__  = _text[2].split(':')[-1].strip()
+	__release_date__  = _text[3].split(':')[-1].strip()
+##	except:
+##		__version__ = '3.0-read_version_error'
+##		__detailed_version__   = '3.0-read_version_error'
+##		__doc_version__ = '3.0'
+##		__release_date__ = '?'
 	return (__version__, __detailed_version__,
 	        __doc_version__, __release_date__)
 (__version__, __detailed_version__,

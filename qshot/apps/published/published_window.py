@@ -122,9 +122,9 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def _build(self):
 		version = '%s (qshot %s)' % (__version__, qshot.__detailed_version__)
 		if self.appx.engine.database_config['mysql_test_database']:
-			self.setWindowTitle('QLoad 2 - TEST DATABASE - ' + version)
+			self.setWindowTitle('QLoad 2 - TEST DATABASE - %s - %s' % (version, qshot.QT_VERSION))
 		else:
-			self.setWindowTitle('QLoad 2 - ' + version)
+			self.setWindowTitle('QLoad 2 - %s - %s' % (versio, qshot.QT_VERSION))
 
 		self.setWindowIcon(qicons.qshot.load4.QIcon)
 		# http://icons.iconarchive.com/icons/designbolts/thin-download/512/Download-Button-icon.png

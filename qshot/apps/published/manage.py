@@ -1,4 +1,5 @@
 import os, sys
+import warnings
 
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
@@ -53,6 +54,7 @@ def launch(parent=None):
 
 
 def reload_app(current):
+	from qshot.qt import QtCore
 	qshot.lib.refresh.refresh()
 	restarts = application.PublishApp.__restarts__
 
@@ -97,7 +99,12 @@ def reload_app(current):
 		       'gui']: # clearing global_config fails
 		thing = getattr(current, k, None)
 		if thing is not None and hasattr(thing, '__dict__'):
-			thing.__dict__ = {}
+			if qshot.QT_VERSION=='PySide' and isinstance(thing, QtCore.QObject):
+				continue
+			try:
+				thing.__dict__ = {}
+			except Exception as err:
+				warnings.warn(repr(err))
 	current.__dict__ = {}
 
 	title = appi.window.windowTitle().split(' [App restart: ')[0]
