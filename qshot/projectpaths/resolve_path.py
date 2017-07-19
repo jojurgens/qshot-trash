@@ -192,7 +192,10 @@ def split_project(path, projectdir=''):
 		return 'S:/pipeline/test_projects/qshot_test_project', path.split('qshot_test_project/')[1]
 
 	path, projectdir = _normpath(path), _normpath(projectdir)
-	if projectdir and projectdir not in path:
+
+	# Hacky: Compare split result and original path with lowercase only.
+	# That might not work well on Linux
+	if projectdir and projectdir.lower() not in path.lower():
 		if ':' in path:
 			raise ResolvePathError("Could not separate project root '%s' from path '%s'" % (projectdir, path))
 		# most likely this is a relative path already
