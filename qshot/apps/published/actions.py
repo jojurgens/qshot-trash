@@ -579,6 +579,9 @@ class RegisterCommand(_SnapShot_Register_base):
 
 		qshot.crashprint('qload_thumbnail', 'reload %s'%publish_scratch)
 ##		reload(publish_scratch)
+		from qshot.lib.qpath import FILETYPES_IMAGE
+		if not thumbnail_path and os.path.splitext(self.filepath)[1][1:] in FILETYPES_IMAGE:
+			thumbnail_path = self.filepath
 
 		wf_record, pub_record = \
 			publish_scratch.register_new_workfile(self.filepath, self.context,
