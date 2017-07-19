@@ -339,7 +339,6 @@ class Application(object):
 				ERRLOG_error = err
 
 		if operation=='subTabs_lazyWidgetBuilt':
-			print '3939329 subTabs_lazyWidgetBuilt'
 			return
 
 		func = None

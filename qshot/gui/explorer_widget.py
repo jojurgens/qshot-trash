@@ -146,6 +146,7 @@ class ExplorerWidget(QtGui.QWidget):
 	"""Explorer widget"""
 	sig_option_changed = QtCore.Signal(str, object)
 	sig_open_file = QtCore.Signal(str)
+	signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)
 
 	def _debug_info(self):
 		exploreTab = self.parent()

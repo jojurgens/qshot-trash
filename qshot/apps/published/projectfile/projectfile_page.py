@@ -70,11 +70,17 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        .selectRowsByKey('code', selectedCodes,
 	                         blockSignals=False, highlight=highlight)
 
+	def signal_from_subtab_2019(self, what, args):
+		print what, args
+		self._command_delegator(what, args)
+
 	def _command_delegator(self, what, args):
 		# cheap hack, should use signals and fanciness
 		if 'entities' not in args:
 			args['entities'] = self.selectedEntities()
+		args['page'] = self
 		self.appx.execute_command(what, args)
+
 
 ##	def _command_dele gator2(self, what, args=None):
 ##		self.appx.execute_command(what, args)
