@@ -78,6 +78,10 @@ def reload_app(current):
 		for thing in things:
 			#print '\t%s' % thing
 			if hasattr(thing, 'appx'):
+				if name=='ExplorerWidget':
+					tits = thing.toolTip()
+					import qshot.lib.helpers as h
+					thing.setToolTip(tits+' - '+h.address(appi))
 				thing.appx = appi
 			elif hasattr(thing, 'APP_HACK'):
 				thing.APP_HACK = appi

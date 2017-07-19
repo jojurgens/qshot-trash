@@ -75,6 +75,10 @@ class PublishApp(qshot.core.application.Application):
 			self._log.info(str(project))
 			self.window.sidebar.assetList.load(project['code'])
 
+	def register_custom_file(self, **kwargs):
+		self._log.info('')
+		print 'register_custom_file', kwargs
+
 
 	def execute_command(self, operation, args=None):
 		self._log.info(operation)
@@ -82,9 +86,11 @@ class PublishApp(qshot.core.application.Application):
 
 		if operation == 'integrator_publish':
 			self.show_qpublish()
-			return
 
-		if operation in self._commands \
+		elif operation=='register_custom_file':
+			self.register_custom_file(**args)
+
+		elif operation in self._commands \
 		   or operation.startswith('register'):
 			if not self.context:
 				self.show_warning('Nothing selected')
@@ -93,7 +99,7 @@ class PublishApp(qshot.core.application.Application):
 			                                               {'filepath': self.context.filepath,
 			                                                'context': self.context})
 
-		if operation in ('integrator_open_file', 'integrator_import_file',
+		elif operation in ('integrator_open_file', 'integrator_import_file',
 		                 'integrator_reference_file', 'integrator_reference_workfile',
 		                 'integrator_reference_pubfile', 'integrator_reference_default',
 		                 'integrator_launch_file',
@@ -101,7 +107,8 @@ class PublishApp(qshot.core.application.Application):
 			# This should have been picked up elsewhere, so if this signal;
 			# made it all the way here, something is wrong
 			raise FloatingPointError('sdjskjdksjkdjskjd')
-		publish_scratch.APP_execute_command(self, operation, args,
+		else:
+			publish_scratch.APP_execute_command(self, operation, args,
 		                                    qshot.core.application.Application)
 
 
