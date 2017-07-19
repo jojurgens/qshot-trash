@@ -226,6 +226,26 @@ class PublishApp(qshot.core.application.Application):
 		manage.reload_app(self)
 
 
+	def register_custom_file(self, **kwargs):
+		#self._log.info('')
+		files = kwargs['files']
+		filestr = "', '".join([Path(f).name for f in files])
+		filestr = "%s '%s'" % (['','s'][len(files)>1], filestr)
+		message = ("Are you sure you want to register the file%s."
+		           "\n\nThe pipeline step will be set to '%s' (select a"
+		           " different step in the main file list first to change this)"
+		           ) % (filestr.replace('\\','/'), self.app.context.step)
+		reply = self.app.gui.show_question(message, 'Register Custom File')
+		result = []
+		if reply:
+			for f in files:
+				args =  {'filepath': f,
+					     'context': self.app.context}
+				x = self.app._commands._execute_command('register_existing_file',
+				                                        f, self.app.context)
+				result.append(x)
+			return result
+
 	# --------------------------------------------------------------------------
 	# Just testing the following to see how it looks - not in use yet.
 	# Same code exists on App, AppCommands, CommandManager
@@ -282,6 +302,20 @@ class AppCommands(object):
 		         'context': self.app.context}
 		return self.app._commands._execute_command(operation, filepath,
 		                                           self.app.context)
+
+
+	def register_custom_file(self, **kwargs):
+		#self._log.info('')
+		message = ("Are you sure you want to register the file '%s'."
+		           "\n\nThe pipeline step will be set to '%s' (select a"
+		           " different step in the main file list first to change this)"
+		           ) % (kwargs['files'][0].replace('\\','/'), self.app.context.step)
+		reply = self.app.gui.show_question(message, 'Register Custom File')
+		if reply:
+			args =  {'filepath': filepath or self.app.context.filepath,
+                     'context': self.app.context}
+			return self.app._commands._execute_command(operation, filepath,
+			                                           self.app.context)
 
 	def launch_file(self, *args, **kwargs):
 		raise NotImplementedError('launch_file')
