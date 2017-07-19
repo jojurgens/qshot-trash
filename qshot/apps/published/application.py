@@ -51,6 +51,10 @@ class PublishApp(qshot.core.application.Application):
 			self.set_project()
 		isinstance(self.gui, qshot.core.application.Gui)
 
+		# Just testing the following to see how it looks - not in use yet.
+		# Same code exists on App, AppCommands, CommandManager
+		self.cmd = AppCommands(self) # Just testing this - not in use yet
+
 	def _install_commands(self, command_manager=None):
 		self._log.debug('')
 		# Delay adding commands until we have the gui, since CommandManager is a
@@ -74,10 +78,6 @@ class PublishApp(qshot.core.application.Application):
 				                 {'context': '%s/%s' % (self.project['code'],self.project['id'])})
 			self._log.info(str(project))
 			self.window.sidebar.assetList.load(project['code'])
-
-	def register_custom_file(self, **kwargs):
-		self._log.info('')
-		print 'register_custom_file', kwargs
 
 
 	def execute_command(self, operation, args=None):
@@ -224,6 +224,101 @@ class PublishApp(qshot.core.application.Application):
 	def reload_app(self):
 		import manage
 		manage.reload_app(self)
+
+
+	# --------------------------------------------------------------------------
+	# Just testing the following to see how it looks - not in use yet.
+	# Same code exists on App, AppCommands, CommandManager
+
+	def launch_file(self, *args, **kwargs):
+		raise NotImplementedError('launch_file')
+
+	def open_file(self, *args, **kwargs):
+		raise NotImplementedError('open_file')
+
+	def reference_file(self, *args, **kwargs):
+		raise NotImplementedError('reference_file')
+
+	def reference_workfile(self, *args, **kwargs):
+		raise NotImplementedError('reference_workfile')
+
+	def reference_default(self, *args, **kwargs):
+		raise NotImplementedError('reference_default')
+
+	def reference_pubfile(self, *args, **kwargs):
+		raise NotImplementedError('reference_pubfile')
+
+	def unload_reference(self, *args, **kwargs):
+		raise NotImplementedError('unload_reference')
+
+	def load_reference(self, *args, **kwargs):
+		raise NotImplementedError('load_reference')
+
+	def remove_reference(self, *args, **kwargs):
+		raise NotImplementedError('remove_reference')
+
+	def register_existing_file(self, *args, **kwargs):
+		raise NotImplementedError('register_existing_file')
+
+	def save_snapshot(self, *args, **kwargs):
+		raise NotImplementedError('save_snapshot')
+
+	def publish(self, *args, **kwargs):
+		raise NotImplementedError('publish')
+
+
+class AppCommands(object):
+	"""
+	Just testing the following to see how it looks - not in use yet.
+	Same code exists on App, AppCommands, CommandManager
+	"""
+	def __init__(self, app):
+		self.app = app
+		isinstance(self.app, PublishApp)
+		self._commands = app._commands
+
+	def _execute_integrator_command(self, operation, filepath=''):
+		args =  {'filepath': filepath or self.app.context.filepath,
+		         'context': self.app.context}
+		return self.app._commands._execute_command(operation, filepath,
+		                                           self.app.context)
+
+	def launch_file(self, *args, **kwargs):
+		raise NotImplementedError('launch_file')
+
+	def open_file(self, *args, **kwargs):
+		raise NotImplementedError('open_file')
+
+	def reference_file(self, *args, **kwargs):
+		raise NotImplementedError('reference_file')
+
+	def reference_workfile(self, *args, **kwargs):
+		raise NotImplementedError('reference_workfile')
+
+	def reference_default(self, *args, **kwargs):
+		raise NotImplementedError('reference_default')
+
+	def reference_pubfile(self, *args, **kwargs):
+		raise NotImplementedError('reference_pubfile')
+
+	def unload_reference(self, *args, **kwargs):
+		raise NotImplementedError('unload_reference')
+
+	def load_reference(self, *args, **kwargs):
+		raise NotImplementedError('load_reference')
+
+	def remove_reference(self, *args, **kwargs):
+		raise NotImplementedError('remove_reference')
+
+	def register_existing_file(self, *args, **kwargs):
+		raise NotImplementedError('register_existing_file')
+
+	def save_snapshot(self, *args, **kwargs):
+		raise NotImplementedError('save_snapshot')
+
+	def publish(self, *args, **kwargs):
+		raise NotImplementedError('publish')
+
 
 def screenGrab(APPX, entities):
 	actions.screenGrab(APPX, entities)
