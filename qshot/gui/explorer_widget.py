@@ -173,7 +173,8 @@ class ExplorerWidget(QtGui.QWidget):
 		self.DICT = self.__dict__
 		assert isinstance(parent, QtGui.QWidget)
 		assert isinstance(APPX, qshot.core.Application)
-		self.appx = qshot.core.connect_to_app2(parent, APPX, 'ExplorerWidget') # only needed for popup, should fix
+
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'ExplorerWidget') # only needed for popup, should fix
 
 		self.setWindowTitle('suppestua')
 		self.setObjectName(objectName)

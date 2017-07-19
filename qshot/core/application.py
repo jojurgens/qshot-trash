@@ -368,7 +368,7 @@ class Application(object):
 			self._execute_with_catch(self._commands._execute_command, operation, **args)
 
 		elif operation == 'reload_app':
-			self.reload_app()
+			self._reload_app()
 		else:
 			self._execute_with_catch(self.engine.execute_command, operation, args, self)
 
