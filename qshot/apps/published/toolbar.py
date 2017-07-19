@@ -205,7 +205,7 @@ class ToolBar(QtGui.QToolBar):
 ##			#                      force_load=ids, select_rows=ids)
 		import qshot.gui.create_entities as cr
 		gui = cr.show_dialog(self, 'Asset', project=self.parent().appi.project['code'])
-		gui.after_save.connect(lambda x: appi.assets_created(x))
+		gui.after_save.connect(lambda x: appi._on_assets_created(x))
 		self.createEntity = []
 		self.createEntity.append(gui)
 

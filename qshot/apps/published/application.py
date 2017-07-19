@@ -23,6 +23,7 @@ else:
 
 import qshot.core.application
 from qshot.apps.published import __version__
+from qshot import Path
 import actions
 import publish_scratch
 import qshot.loggers as loggers
@@ -100,10 +101,10 @@ class PublishApp(qshot.core.application.Application):
 			                                                'context': self.context})
 
 		elif operation in ('integrator_open_file', 'integrator_import_file',
-		                 'integrator_reference_file', 'integrator_reference_workfile',
-		                 'integrator_reference_pubfile', 'integrator_reference_default',
-		                 'integrator_launch_file',
-		                 'integrator_create_file', 'register_existing_file'):
+		                   'integrator_reference_file', 'integrator_reference_workfile',
+		                   'integrator_reference_pubfile', 'integrator_reference_default',
+		                   'integrator_launch_file',
+		                   'integrator_create_file', 'register_existing_file'):
 			# This should have been picked up elsewhere, so if this signal;
 			# made it all the way here, something is wrong
 			raise FloatingPointError('sdjskjdksjkdjskjd')
@@ -167,7 +168,7 @@ class PublishApp(qshot.core.application.Application):
 			self.window.fileList.reloadGridFromPage(highlight=1000)
 
 
-	def assets_created(self, records):
+	def _on_assets_created(self, records):
 		self._log.debug('')
 		self.window.assetList.load(self.project['code'])
 
@@ -221,7 +222,7 @@ class PublishApp(qshot.core.application.Application):
 ##		os.startfile(pyfile)
 ##		sys.exit(0)
 
-	def reload_app(self):
+	def _reload_app(self):
 		import manage
 		manage.reload_app(self)
 

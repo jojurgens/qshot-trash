@@ -83,9 +83,9 @@ class PublishEventTab(EntityTab):
 class LogTab(EntityTab):
 	_widget_namex = 'EventLog'
 
-	def __init__(self, parent, config_page):
+	def __init__(self, parent, APPX, config_page):
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/EventLog'
-		super(LogTab, self).__init__(parent, 'EventLog', config_page)
+		super(LogTab, self).__init__(parent, APPX, 'EventLog', config_page)
 
 	def build(self):
 		import qshot.qt.qthelpers as qth

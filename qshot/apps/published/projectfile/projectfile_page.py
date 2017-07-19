@@ -77,7 +77,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		print what, args
 		self._command_delegator(what, args)
 
-	def _command_delegator(self, what, args):
+	def _command_delegator(self, operation, args):
 		# cheap hack, should use signals and fanciness
 		if 'entities' not in args:
 			args['entities'] = self.selectedEntities()

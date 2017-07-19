@@ -29,7 +29,7 @@ def launch(parent=None):
 
 	# First initialize the application
 	appi = application.PublishApp(overrides=overrides.OVERRIDES)
-	application.PublishApp.reload_app = reload_app
+	application.PublishApp._reload_app = reload_app
 
 	# Initialize the gui
 	gui = published_window.PublishedWindow(parent)
