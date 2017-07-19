@@ -30,8 +30,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'has_notes': False,
 	        'has_subtabs': True,
 	        'gridConfig': {
+	            'enableDragXXX': 123,
+	            'acceptDropXXX': 123,
 	            'thumbnailRatio': 1.77777777,
 	            'hello_0': 'Page._config_overrides'
+
 	        }
 	    }
 	}
@@ -79,7 +82,27 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		if 'entities' not in args:
 			args['entities'] = self.selectedEntities()
 		args['page'] = self
-		self.appx.execute_command(what, args)
+		self.appx.execute_command(operation, args)
+
+
+	def _on_received_drop(self, view, cell, dropped):
+		if cell is None:
+			self
+		rowdata = cell._rowSourceData
+		ctx = self.appx.context
+		ctx.entity['id'] == rowdata['id']
+		if ctx.step != rowdata['step']:
+			self.GRID.CONTROLLER.viewManager.currentView.clearSelection(blockSignals=True)
+			self.appx.set_context(rowdata)
+		if dropped[0].startswith('qshot_drag'):
+			# Hack: drop from ExplorerWidget contains custom text to facilitate dropping to Maya
+			x, entity_type, operation, args, entries = dropped[0].split('|')
+			entries = eval(entries)
+			dropped = [x['path'] for x in entries]
+		#self.appx.cmd.register_custom_file(files=dropped)
+
+		self.appx.execute_command('register_custom_file', {'files':dropped})
+
 
 
 ##	def _command_dele gator2(self, what, args=None):

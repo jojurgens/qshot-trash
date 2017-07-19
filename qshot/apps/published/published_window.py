@@ -154,7 +154,9 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		                                      project = self.appx.project,
 		                                      projectname = self.appx.project['code'],
 		                                      config_global = None,
-		                                      gridConfig = {'tiss': 'promp'})
+		                                      gridConfig = {'tiss': 'promp',
+		                                                    'enableDragXXX': 1,
+		                                                    'acceptDropXXX': 123,})
 		self.fileList.build()
 		#self.fileList.widget.setContentsMargins(0,0,0,22)
 
