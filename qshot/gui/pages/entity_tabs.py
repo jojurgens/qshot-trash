@@ -112,7 +112,8 @@ class LazyWidget(__LazyWidgetBase):
 			loggers.MAIN_TIMING['subTabs'].setdefault(self._whatsThisShit[0], [])
 			loggers.MAIN_TIMING['subTabs'][self._whatsThisShit[0]].append(time.time()-tm)
 
-			self.signal_lazyWidgetBuilt.emit(self._whatsThisShit[0], self._whatsThisShit[1],
+			self.signal_lazyWidgetBuilt.emit(self._whatsThisShit[0],
+			                                 self._whatsThisShit[1],
 						                     self, self.child_widget)
 			self._debug('LazyWidget.build done')
 		return self.child_widget
@@ -124,6 +125,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 	__info  = loggers.register_logger(_LOGNAME+'.EntityTabWidget').info
 
 	signal_subTabs_lazyWidgetBuilt = QtCore.Signal(object, str, str, object, object)
+	signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)
 	"""Emits TabWidget, code, label, LazyWidget, Widget"""
 
 	def __init__(self, parent, APPX, SUBTAB_ARGS,
@@ -248,11 +250,14 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		self.__debug('%s %s' % (class_.__name__, tabname))
 		def build_method():
 			self.__debug('#837823 Lazy build subtab - %s/%s' % (class_.__name__, tabname))
-			self.tabs[tabname] = class_(self, self.appx,
-			                            config_page=self.config_page, **kwargs)
-			self.tabs[tabname].fuckName = tabname
+			tab = class_(self, self.appx, config_page=self.config_page, **kwargs)
+##			tab.fuckName = tabname
+			tab.signal_subtab_to_parent_2019.connect(
+			    lambda *x: self.signal_subtab_to_parent_2019.emit(*x))
+			self.tabs[tabname] = tab
 			self.__debug('#837823 Lazy build subtab DONE - %s/%s' % (class_.__name__, tabname))
-			return self.tabs[tabname]
+
+			return tab
 
 		self.__debug('#837823 Build LazyWidget - %s/%s' % (class_.__name__, tabname))
 		lazyWidget = LazyWidget(self, build_method, (tabname, label))
@@ -509,6 +514,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 	_widget_namex = 'SET IN SUBCLASS'
 	after_grid_selection_changed = QtCore.pyqtSignal
+	signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)
 
 	_OVERRIDE_TOOLBAR_FIX_THIS = None
 	__debug = loggers.register_logger(_LOGNAME+'.EntityTab').debug
@@ -1546,13 +1552,14 @@ if _SPLITTABWIDGET:
 class ExploreTab(_base):
 	_widget_namex = 'Explore'
 	__debug = loggers.register_logger(_LOGNAME+'.ExploreTab').debug
+	signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)
 
 	def __init__(self, parent, APPX, config_page):
 		self.__debug('Build ExploreTab')
 		tm = time.time()
 		self._WIDGETNAMEX = config_page['name']+'/ExploreTab'
 		super(ExploreTab, self).__init__(parent)
-		self.appx = qshot.core.connect_to_app2(parent, APPX, 'ExploreTab')
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'ExploreTab')
 
 		for k in ('projectname', 'app_id', 'config_global'):
 			assert k in config_page
@@ -1563,6 +1570,8 @@ class ExploreTab(_base):
 
 		from qshot.gui.explorer_widget import ExplorerWidget
 		self.content = ExplorerWidget(self, self.appx, SUBTAB_ARGS=config_page, objectName=self._WIDGETNAMEX)
+		self.content.signal_subtab_to_parent_2019.connect(
+		    lambda *x: self.signal_subtab_to_parent_2019.emit(*x))
 		layout.addWidget(self.content)
 		loggers.timing('Build', 'EntTab built ExploreTab', tm)
 		self.__debug('Build ExploreTab done')
@@ -1578,6 +1587,8 @@ if _SPLITTABWIDGET:
 	_base = _TabWidget
 class ProjectUsersTab(_base):
 	_widget_namex = 'ProjectUsers'
+	signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)
+
 	def __init__(self, parent, page_type, projectname, app_id, config_global):
 		tm = time.time()
 		super(ProjectUsersTab, self).__init__(parent)
@@ -1624,6 +1635,8 @@ class ProjectUserTabGui(qshot.entities.user.page.user_page.Page):
 class ProjectFileSizes(_base):
 	_widget_namex = 'ProjectFileSizes'
 	_WIDGETNAMEX = 'ProjectFileSizes'
+	signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)
+
 	def __init__(self, parent, config_page):
 		tm = time.time()
 		super(ProjectFileSizes, self).__init__(parent)

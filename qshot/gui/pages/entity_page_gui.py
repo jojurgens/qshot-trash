@@ -411,10 +411,16 @@ class EntityPage_Gui(object):
 			                                  parentLayout = parent_layout,
 			                                  positionInLayout = 0)
 			parent_layout.addWidget(sub_tabs)
-			#def bhsghgdgshdgshgd():
-			#	self._onLazyWidgetBuilt(*x)
+
 			sub_tabs.signal_subTabs_lazyWidgetBuilt.connect(
 			    lambda *x: self._onLazyWidgetBuilt(*x))
+
+			# 2017-07-18: Yet another way of doing stuff - allow passing signals
+			# from the subtab up to the parent page. I'm sure this has been
+			# implemented in various ways already, but I can't remember
+			sub_tabs.signal_subtab_to_parent_2019.connect(
+			    lambda *x: self.page.signal_from_subtab_2019(*x))
+
 ##			sub_tabs.debugLabelHack = QtGui.QLabel('fuckshit')
 ##			parent_layout.addWidget(sub_tabs.debugLabelHack)
 

@@ -211,7 +211,6 @@ class DirView(QTreeView):
 			if self.last_clicked_index:
 				indexes = [self.last_clicked_index]
 		else:
-			event.ignore()
 			return
 
 		paths = []
@@ -1412,6 +1411,9 @@ class _ExplorerWidget(QWidget):
 	sig_open_file = Signal(str)
 	sig_new_file = Signal(str)
 	redirect_stdio = Signal(bool)
+
+	signal_subtab_to_parent_2019 = Signal(str, dict)
+
 	# jj: added rootdir; argument; default name_filters and valid_types to None
 	def __init__(self, parent, rootdir=os.path.dirname(__file__), name_filters=None,
 		         valid_types=None, show_all=False,

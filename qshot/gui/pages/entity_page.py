@@ -1350,6 +1350,9 @@ class EntityPage(object):
 				'project': self.project}
 		self.widget.signal_command.emit(operation, args)
 
+	def signal_from_subtab_2019(self, what, args):
+		raise NotImplementedError('signal_from_subtab_2019')
+
 	def _command_delegator(self, what, args):
 		self.__log.debug(what)
 		if 'tm' in args:

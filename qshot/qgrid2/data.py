@@ -463,7 +463,7 @@ class Cell(DictMixin):
 			self._pixmaps[str(image)] = image.getQPixmap()
 		return self._pixmaps[str(image)]
 
-	def placeHolderThumbnail(self):
+	def __placeHolderThumbnail(self):
 		rowData = self._rowSourceData
 		if rowData.get('entity_type') == 'ProjectFile':
 			thumbnail = {'date': '2016-04-26 17:12:24',

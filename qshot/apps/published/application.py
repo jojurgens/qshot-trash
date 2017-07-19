@@ -23,6 +23,7 @@ else:
 
 import qshot.core.application
 from qshot.apps.published import __version__
+from qshot import Path
 import actions
 import publish_scratch
 import qshot.loggers as loggers
@@ -37,6 +38,7 @@ class PublishApp(qshot.core.application.Application):
 	__version__ = __version__
 	_log = loggers.register_logger(_LOGNAME+'.APP')
 	__restarts__= 0
+	__name__ = 'qload'
 
 	_gui_settings = {
 	    'multi_select': True,
@@ -49,6 +51,10 @@ class PublishApp(qshot.core.application.Application):
 		if not self.project:
 			self.set_project()
 		isinstance(self.gui, qshot.core.application.Gui)
+
+		# Just testing the following to see how it looks - not in use yet.
+		# Same code exists on App, AppCommands, CommandManager
+		self.cmd = AppCommands(self) # Just testing this - not in use yet
 
 	def _install_commands(self, command_manager=None):
 		self._log.debug('')
@@ -81,9 +87,11 @@ class PublishApp(qshot.core.application.Application):
 
 		if operation == 'integrator_publish':
 			self.show_qpublish()
-			return
 
-		if operation in self._commands \
+		elif operation=='register_custom_file':
+			self.register_custom_file(**args)
+
+		elif operation in self._commands \
 		   or operation.startswith('register'):
 			if not self.context:
 				self.show_warning('Nothing selected')
@@ -92,15 +100,16 @@ class PublishApp(qshot.core.application.Application):
 			                                               {'filepath': self.context.filepath,
 			                                                'context': self.context})
 
-		if operation in ('integrator_open_file', 'integrator_import_file',
-		                 'integrator_reference_file', 'integrator_reference_workfile',
-		                 'integrator_reference_pubfile', 'integrator_reference_default',
-		                 'integrator_launch_file',
-		                 'integrator_create_file', 'register_existing_file'):
+		elif operation in ('integrator_open_file', 'integrator_import_file',
+		                   'integrator_reference_file', 'integrator_reference_workfile',
+		                   'integrator_reference_pubfile', 'integrator_reference_default',
+		                   'integrator_launch_file',
+		                   'integrator_create_file', 'register_existing_file'):
 			# This should have been picked up elsewhere, so if this signal;
 			# made it all the way here, something is wrong
 			raise FloatingPointError('sdjskjdksjkdjskjd')
-		publish_scratch.APP_execute_command(self, operation, args,
+		else:
+			publish_scratch.APP_execute_command(self, operation, args,
 		                                    qshot.core.application.Application)
 
 
@@ -159,7 +168,7 @@ class PublishApp(qshot.core.application.Application):
 			self.window.fileList.reloadGridFromPage(highlight=1000)
 
 
-	def assets_created(self, records):
+	def _on_assets_created(self, records):
 		self._log.debug('')
 		self.window.assetList.load(self.project['code'])
 
@@ -213,9 +222,138 @@ class PublishApp(qshot.core.application.Application):
 ##		os.startfile(pyfile)
 ##		sys.exit(0)
 
-	def reload_app(self):
+	def _reload_app(self):
 		import manage
 		manage.reload_app(self)
+
+
+	def register_custom_file(self, **kwargs):
+		#self._log.info('')
+		files = kwargs['files']
+		filestr = "', '".join([Path(f).name for f in files])
+		filestr = "%s '%s'" % (['','s'][len(files)>1], filestr)
+		message = ("Are you sure you want to register the file%s."
+		           "\n\nThe pipeline step will be set to '%s' (select a"
+		           " different step in the main file list first to change this)"
+		           ) % (filestr.replace('\\','/'), self.app.context.step)
+		reply = self.app.gui.show_question(message, 'Register Custom File')
+		result = []
+		if reply:
+			for f in files:
+				args =  {'filepath': f,
+					     'context': self.app.context}
+				x = self.app._commands._execute_command('register_existing_file',
+				                                        f, self.app.context)
+				result.append(x)
+			return result
+
+	# --------------------------------------------------------------------------
+	# Just testing the following to see how it looks - not in use yet.
+	# Same code exists on App, AppCommands, CommandManager
+
+	def launch_file(self, *args, **kwargs):
+		raise NotImplementedError('launch_file')
+
+	def open_file(self, *args, **kwargs):
+		raise NotImplementedError('open_file')
+
+	def reference_file(self, *args, **kwargs):
+		raise NotImplementedError('reference_file')
+
+	def reference_workfile(self, *args, **kwargs):
+		raise NotImplementedError('reference_workfile')
+
+	def reference_default(self, *args, **kwargs):
+		raise NotImplementedError('reference_default')
+
+	def reference_pubfile(self, *args, **kwargs):
+		raise NotImplementedError('reference_pubfile')
+
+	def unload_reference(self, *args, **kwargs):
+		raise NotImplementedError('unload_reference')
+
+	def load_reference(self, *args, **kwargs):
+		raise NotImplementedError('load_reference')
+
+	def remove_reference(self, *args, **kwargs):
+		raise NotImplementedError('remove_reference')
+
+	def register_existing_file(self, *args, **kwargs):
+		raise NotImplementedError('register_existing_file')
+
+	def save_snapshot(self, *args, **kwargs):
+		raise NotImplementedError('save_snapshot')
+
+	def publish(self, *args, **kwargs):
+		raise NotImplementedError('publish')
+
+
+class AppCommands(object):
+	"""
+	Just testing the following to see how it looks - not in use yet.
+	Same code exists on App, AppCommands, CommandManager
+	"""
+	def __init__(self, app):
+		self.app = app
+		isinstance(self.app, PublishApp)
+		self._commands = app._commands
+
+	def _execute_integrator_command(self, operation, filepath=''):
+		args =  {'filepath': filepath or self.app.context.filepath,
+		         'context': self.app.context}
+		return self.app._commands._execute_command(operation, filepath,
+		                                           self.app.context)
+
+
+	def register_custom_file(self, **kwargs):
+		#self._log.info('')
+		message = ("Are you sure you want to register the file '%s'."
+		           "\n\nThe pipeline step will be set to '%s' (select a"
+		           " different step in the main file list first to change this)"
+		           ) % (kwargs['files'][0].replace('\\','/'), self.app.context.step)
+		reply = self.app.gui.show_question(message, 'Register Custom File')
+		if reply:
+			args =  {'filepath': filepath or self.app.context.filepath,
+                     'context': self.app.context}
+			return self.app._commands._execute_command(operation, filepath,
+			                                           self.app.context)
+
+	def launch_file(self, *args, **kwargs):
+		raise NotImplementedError('launch_file')
+
+	def open_file(self, *args, **kwargs):
+		raise NotImplementedError('open_file')
+
+	def reference_file(self, *args, **kwargs):
+		raise NotImplementedError('reference_file')
+
+	def reference_workfile(self, *args, **kwargs):
+		raise NotImplementedError('reference_workfile')
+
+	def reference_default(self, *args, **kwargs):
+		raise NotImplementedError('reference_default')
+
+	def reference_pubfile(self, *args, **kwargs):
+		raise NotImplementedError('reference_pubfile')
+
+	def unload_reference(self, *args, **kwargs):
+		raise NotImplementedError('unload_reference')
+
+	def load_reference(self, *args, **kwargs):
+		raise NotImplementedError('load_reference')
+
+	def remove_reference(self, *args, **kwargs):
+		raise NotImplementedError('remove_reference')
+
+	def register_existing_file(self, *args, **kwargs):
+		raise NotImplementedError('register_existing_file')
+
+	def save_snapshot(self, *args, **kwargs):
+		raise NotImplementedError('save_snapshot')
+
+	def publish(self, *args, **kwargs):
+		raise NotImplementedError('publish')
+
 
 def screenGrab(APPX, entities):
 	actions.screenGrab(APPX, entities)

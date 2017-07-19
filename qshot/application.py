@@ -15,14 +15,14 @@ class QshotApp(qshot.core.Application):
 
 	_log = _loggers.register_logger(_LOGNAME+'.APP')
 
-	name = 'Qshot'
-
 	_beta = {
 	    'use_view_under_mouse': False
 	}
 
-	def __init__(self, appx=None, widget=None, projectname='', errorlogger='', **gui_args):
+	def __init__(self, appx=None, widget=None, projectname='', errorlogger='', name='', **gui_args):
 		self.app_id = self.__id__
+		if name:
+			self.__name__ = name
 		self.id = self.__id__
 		self.gui_args = gui_args
 		super(QshotApp, self).__init__(appx, widget, projectname, errorlogger=errorlogger)

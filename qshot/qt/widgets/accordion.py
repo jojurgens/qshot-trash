@@ -386,7 +386,7 @@ class AccordionItem(QGroupBox):
 
 		# draw the collapse triangle
 		if not self.custom_icon and not self.isCollapsed():
-			if not qshot._PYQT5 and not qshot._PYSIDE2:
+			if not qshot._QT5:
 				pixmap = self._pixmap.transformed(QtGui.QMatrix().rotate(90))
 				painter.drawPixmap( x + 10, y + 4, pixmap)
 			else:

@@ -1,4 +1,4 @@
-__all__ = ('QT_VERSION','MAYA','SCHEME','AppRegistry','Application',
+__all__ = ('SCHEME','AppRegistry','Application',
            'Gui','ApiConnector','Commands','context_from_path',
            'entity_from_path','Cache','ErrorLogger',
            'connect_to_app', 'connect_to_app2', 'connect_to_app2', 'get_app_from_parent', 'restart_app')
@@ -151,6 +151,7 @@ class AppRegistry(object):
 
 class Application(object):
 	__version__ = __detailed_version__
+	__name__ = None
 	__id__ = None #qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
 	#_log = loggers.register_logger(_LOGNAME+'.Application')
 
@@ -161,10 +162,16 @@ class Application(object):
 	             projectname='',
 				 engine=None, errorlogger='',
 	             registry = None,
-	             save_settings_on_close=False):
+	             save_settings_on_close=False,
+	             overrides = None,
+	             application_name=''):
 		tm = time.time()
 		if not self.__id__:
 			raise Exception('Application.__id__ not set')
+		if application_name:
+			self.__name__ = application_name
+		elif not self.__name__:
+			raise Exception('Application.__name__ not set')
 
 		### notebranch
 		##self._preserve_attrs = ['_parent_app', '_parent_widget', 'THINGS',
@@ -219,6 +226,9 @@ class Application(object):
 				app.saveSettings(window=True)
 			widget.closeEvent = lambda ev: widgetCloseEvent(self, ev)
 
+		self.overrides = overrides or {}
+
+
 	def __getattr__(self, k):
 		if hasattr(self, 'gui') and hasattr(self.gui, k):
 			return getattr(self.gui, k)
@@ -257,8 +267,7 @@ class Application(object):
 			                                step, path, **swallow)
 
 		if self.window:
-			self.window.context = self.context
-			self.window._onContextChanged()
+			self.window._set_context(self.context)
 
 		return self.context
 
@@ -330,7 +339,6 @@ class Application(object):
 				ERRLOG_error = err
 
 		if operation=='subTabs_lazyWidgetBuilt':
-			print '3939329 subTabs_lazyWidgetBuilt'
 			return
 
 		func = None
@@ -360,7 +368,7 @@ class Application(object):
 			self._execute_with_catch(self._commands._execute_command, operation, **args)
 
 		elif operation == 'reload_app':
-			self.reload_app()
+			self._reload_app()
 		else:
 			self._execute_with_catch(self.engine.execute_command, operation, args, self)
 

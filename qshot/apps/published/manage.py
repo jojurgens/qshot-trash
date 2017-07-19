@@ -16,6 +16,9 @@ import qshot.gui.misc
 import published_window
 import application
 import actions
+import overrides
+
+
 
 def launch(parent=None):
 	if not qshot.gui.misc.test_database_connection('noparent'):
@@ -25,8 +28,8 @@ def launch(parent=None):
 		parent = qshot.qt.getWindowParent()
 
 	# First initialize the application
-	appi = application.PublishApp()
-	application.PublishApp.reload_app = reload_app
+	appi = application.PublishApp(overrides=overrides.OVERRIDES)
+	application.PublishApp._reload_app = reload_app
 
 	# Initialize the gui
 	gui = published_window.PublishedWindow(parent)
@@ -56,24 +59,29 @@ def reload_app(current):
 	appi = application.PublishApp(parent_app = current._parent_app,
 		                          parent_widget = current._parent_widget,
 		                          projectname = current._default_project,
-		                          registry=current.registry)
+	                              registry=current.registry,
+	                              overrides=overrides.OVERRIDES)
 	application.PublishApp.__restarts__ = restarts + 1
 
-	for k in ('registry', 'window', 'project', 'context', 'config_global'):
+	for k in ('registry', 'window', 'project', 'context'):
 		setattr(appi, k, getattr(current, k))
 
 	application
 	appi._install_commands()
 
-	#import qshot.gui.main_config as cnf
+	import qshot.gui.main_config as cnf
 	#cnf.__shared_state = {}
-	#appi.config_global = cnf.GuiConfig(appi.window, appi) # bootstrap
+	appi.config_global = cnf.GuiConfig(appi.window, appi) # bootstrap
 
 	for name, things in appi.registry.connected_widgets.items():
 		#print 'REPLACE APP: ',name
 		for thing in things:
 			#print '\t%s' % thing
 			if hasattr(thing, 'appx'):
+				if name=='ExplorerWidget':
+					tits = thing.toolTip()
+					import qshot.lib.helpers as h
+					thing.setToolTip(tits+' - '+h.address(appi))
 				thing.appx = appi
 			elif hasattr(thing, 'APP_HACK'):
 				thing.APP_HACK = appi

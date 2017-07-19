@@ -151,6 +151,7 @@ class ExplorerWidget(QtGui.QWidget):
 	"""Explorer widget"""
 	sig_option_changed = QtCore.Signal(str, object)
 	sig_open_file = QtCore.Signal(str)
+	signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)
 
 	def _debug_info(self):
 		exploreTab = self.parent()
@@ -177,7 +178,7 @@ class ExplorerWidget(QtGui.QWidget):
 		self.DICT = self.__dict__
 		assert parent is not None
 		assert isinstance(APPX, qshot.core.Application)
-		self.appx = qshot.core.connect_to_app2(parent, APPX, 'ExplorerWidget') # only needed for popup, should fix
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'ExplorerWidget') # only needed for popup, should fix
 
 		self.setWindowTitle('suppestua')
 		if objectName:
@@ -823,11 +824,12 @@ def _override__create_context_menu_actions(self):
 		actions.append(None)
 	return actions
 
-def _override_create_file_manage_actions(self, fnames):
+@qshot.core.override
+def _override_create_file_manage_actions(self, fnames, actions=None):
 	"""Return file management actions"""
 	_log('')
 
-	actions = []
+	actions = actions or []
 
 	if 'maya' in sys.executable.lower():
 		fileTypeIcon = [qicons.filetypes.ma,qicons.filetypes.mb][fnames[0].endswith('.mb')].getQIcon()

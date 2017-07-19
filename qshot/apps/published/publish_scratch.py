@@ -25,6 +25,12 @@ _DEFAULT_THUMBNAIL['thumbnail'] = dict((k.replace('thumbnail_',''),v)
                                         for k,v in _DEFAULT_THUMBNAIL.items())
 _DEFAULT_THUMBNAIL['filmstrip'] = {}
 
+MISSING_FILES_THUMBNAIL = _DEFAULT_THUMBNAIL.copy()
+MISSING_FILES_THUMBNAIL['thumbnail'].update(
+    {'imageHeight': 135,
+     'path': 'S:/pipeline/qshot_storage2/animando/misc/placeholders/x.png',
+     'sizes': [64, 128, 240, 320, 512, 720]})
+
 def APP_execute_command(self, operation, args, __superclass_hack):
 	print "APP_execute_command '%s', %s" % (operation, args)
 	self._log.debug("APP_execute_command '%s', %s" % (operation, args))
@@ -75,7 +81,7 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 		self._commands.register_file('', self.context, 'register_existing_file')
 
 	elif operation=='reload_app':
-		self.reload_app()
+		self._reload_app()
 
 	elif operation=='delete_files':
 		self._death_murder_kill(files=True)

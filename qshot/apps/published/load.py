@@ -7,6 +7,7 @@ from qshot._config.step import STEPS3
 import qshot.apps.published.lib as lib
 import qshot.apps.published.paths as paths
 import qshot.sql.model as m
+from publish_scratch import MISSING_FILES_THUMBNAIL
 
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
@@ -60,6 +61,9 @@ def load_filelist(self, entities, loadWhat, filters):
 			if not f['dev']['exists'] and not f['pub']['exists']:
 				continue
 
+		if not f['dev']['exists'] and not f['pub']['exists']:
+			f['thumbnail'] = MISSING_FILES_THUMBNAIL
+
 		entity = f['entity']
 		if qshot.QLOAD_SHOTS:
 			f['step'] = STEPS3[entity['entity_type']][f['step']]
@@ -102,6 +106,7 @@ def load_filelist(self, entities, loadWhat, filters):
 				f['asset_'+k] = f['entity'][k]
 
 	return files
+
 
 if 1:
 	import actions
