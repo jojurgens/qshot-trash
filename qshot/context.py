@@ -83,6 +83,18 @@ class Context(object):
 		text += "\n        path = '%s')" % self.path
 		return text
 
+	def text(self):
+		text = ('{project[1]}/{entity[1]}'.format(**self._ID))
+		if self.step:
+			text += ' - step: %s' % self.step
+		else:
+			text += ' - step: None'
+		if self._ID['task']:
+			text += ", task:%i" % self._ID['task'][2]
+		if self._ID['version']:
+			text += ", version:%i" % self._ID['version'][2]
+		#text += " - '%s')" % self.path
+		return text
 ##		for k in 'entity': ['Asset', u'brasi', 6639],
 ## 'project': ['Project', u'elias', 1001],
 ## 'step': '',
@@ -240,14 +252,14 @@ def _extract_from_path(path, errors='strict', entity=True, step=True, tasks=Fals
 
 	if step or tasks:
 		step2 = resolve.asset_step(path, project, errors='warn')
-	else:	
+	else:
 		step2 = ''
 
 	if step2 and tasks:
 		tasks2  = find('Task', asset_id=entity['id'], step=step2)
 	else:
 		tasks2 = None
-		
+
 	if tasks:
 		##print 'RESOLVED',caller, round(time.time()-tm, 3), step, entity, tasks
 		return entity, step2, tasks2
@@ -316,7 +328,6 @@ def resolve_entity(first, second):
 				project = {'entity_type': second[0], 'code': second[1], 'id': second[2]}
 			elif second is not None:
 				raise ArgumentError('Second argument must be list when first argument is list')
-
 	else:
 		entity = first
 		project = second
