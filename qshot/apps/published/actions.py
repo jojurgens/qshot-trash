@@ -473,7 +473,17 @@ class _SnapShot_Register_base(Command):
 ##			#self._do_it('', 'S:/pipeline/qshot_storage2/animando/placeholders/maya_default_thumbnail_16.9')
 
 		if 1:
+			REUSE_SCREENGRAB_DLG = False
 			# TODO: should only show thumbnail dialog if registering curently open file
+			if not REUSE_SCREENGRAB_DLG \
+			   and self.appx.registry.things['screenGrabDialog']:
+				# just delet each sucker for now
+				dlg = self.appx.registry.things['screenGrabDialog'][0]
+				self.appx.__dict__.setdefault('_deleted', [])
+				self.appx._deleted.append(dlg)
+				dlg.deleteLater()
+				self.appx.registry.things['screenGrabDialog'] = []
+
 			if not self.appx.registry.things['screenGrabDialog']:
 				import snapshot_widget
 				dlg = snapshot_widget.SaveSnapShotDialog(self.parent(),
@@ -490,18 +500,24 @@ class _SnapShot_Register_base(Command):
 				dlg = self.appx.registry.things['screenGrabDialog'][-1]
 
 			if MAYA:
-				# We need a little bit of time to hide the main gui, so run the remaining
-				# with a QTimer that waits a tenth of a second before doing anything
-				def grab():
-					qshot.crashprint('qload_thumbnail', 'dlg.grabImage')
-					dlg.grabImage()
-					self._on_end_grab(dlg)
-					self.logEntry('show SaveSnapShotDialog')
-					qshot.crashprint('qload_thumbnail', 'dlg.grabImage done')
-				# Grab a default screenshot of the whole screen, or the Maya/Nuke window
-				# First Hide parent gui, this dialog and Maya/Nuke windows (when applicabole)
-				self._on_start_grab(dlg)
-				QtCore.QTimer.singleShot(100, lambda: grab())
+				if self.SCREENGRAB:
+					# We need a little bit of time to hide the main gui, so run the remaining
+					# with a QTimer that waits a tenth of a second before doing anything
+					def grab():
+						##__crashprint('qload_thumbnail', 'dlg.grabImage')
+						dlg.grabImage()
+						self._on_end_grab(dlg)
+						self.logEntry('show SaveSnapShotDialog')
+						##__crashprint('qload_thumbnail', 'dlg.grabImage done')
+					# Grab a default screenshot of the whole screen, or the Maya/Nuke window
+					# First Hide parent gui, this dialog and Maya/Nuke windows (when applicable)
+					self._on_start_grab(dlg)
+					QtCore.QTimer.singleShot(100, lambda: grab())
+				else:
+					dlg.grabImage(self.context.step)
+					dlg.show()
+					dlg._gui.commit_message.setFocus()
+
 			else:
 				pixmap = QtGui.QPixmap('S:/pipeline/qshot_storage2/animando/placeholders/maya_default_thumbnail_16.9')
 				dlg._gui.screenGrabButton.setImage(pixmap)
@@ -511,6 +527,8 @@ class _SnapShot_Register_base(Command):
 
 
 	def _on_start_grab(self, dialog):
+		if not self.SCREENGRAB:
+			return
 		self.__log.debug('')
 		qshot.crashprint('qload_thumbnail', '_on_start_grab 1')
 		dialog.hide()

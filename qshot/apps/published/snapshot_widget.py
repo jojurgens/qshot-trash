@@ -6,13 +6,12 @@ import qshot.loggers as _loggers
 import qshot.icons2 as qicons
 import qshot.qt.tank.screen_grab as screen_grab
 import qshot.ui.screengrab_dialog_ui
+##__crashprint = qshot.crashprint
 
 MAYA = 'maya' in sys.executable
 _LOGNAME = _loggers.get_logname(__file__)
 
 
-def CRASH(x):
-	pass # print x
 
 class ScreenGrabDialog(QtGui.QDialog):
 	grabbedImages = QtCore.Signal(list)
@@ -24,7 +23,7 @@ class ScreenGrabDialog(QtGui.QDialog):
 	             showTextEdit = False,
 	             showAspectRationCheckBoxes=True):
 		super(ScreenGrabDialog, self).__init__(parent)
-		CRASH('ScreenGrabDialog 1')
+		##__crashprint('qload_thumbnail', 'ScreenGrabDialog 1')
 		set_windows_app_id('ScreenGrab')
 		self._images = []
 		self._restrict_1_1  = restrict_1_1
@@ -59,31 +58,31 @@ class ScreenGrabDialog(QtGui.QDialog):
 		self._gui.screenGrabButton.grabbedImage.connect(self._onCapture)
 
 	def capture(self):
-		CRASH('ScreenGrabDialog.capture 1')
+		##__crashprint('qload_thumbnail', 'ScreenGrabDialog.capture 1')
 		self._gui.screenGrabButton.capture()
-		CRASH('ScreenGrabDialog.capture 2')
+		##__crashprint('qload_thumbnail', 'ScreenGrabDialog.capture 2')
 
 	def _onCapture(self, filepath):
-		CRASH('ScreenGrabDialog.capture 1')
+		##__crashprint('qload_thumbnail', 'ScreenGrabDialog.capture 1')
 		self._images.append(filepath)
 
 	def accept(self):
-		CRASH('ScreenGrabDialog.accept 1')
+		##__crashprint('qload_thumbnail', 'ScreenGrabDialog.accept 1')
 		self.grabbedImages.emit(self._images)
-		CRASH('ScreenGrabDialog.accept 2')
+		##__crashprint('qload_thumbnail', 'ScreenGrabDialog.accept 2')
 		super(ScreenGrabDialog, self).accept()
-		CRASH('ScreenGrabDialog.accept 3')
+		##__crashprint('qload_thumbnail', 'ScreenGrabDialog.accept 3')
 
 	def reject(self):
-		CRASH('ScreenGrabDialog.reject 1')
+		##__crashprint('qload_thumbnail', 'ScreenGrabDialog.reject 1')
 		for f in self._images:
 			try:
-				CRASH('ScreenGrabDialog.reject 2')
+				##__crashprint('qload_thumbnail', 'ScreenGrabDialog.reject 2')
 				Path(f).remove()
-				CRASH('ScreenGrabDialog.reject 3')
+				##__crashprint('qload_thumbnail', 'ScreenGrabDialog.reject 3')
 			except Exception as err:
 				print 'Error 349389:',repr(err)
-		CRASH('ScreenGrabDialog.reject 4')
+		##__crashprint('qload_thumbnail', 'ScreenGrabDialog.reject 4')
 		super(ScreenGrabDialog, self).reject()
 
 	def resizeEvent(self, event):
@@ -99,38 +98,47 @@ class SaveSnapShotDialog(ScreenGrabDialog):
 	             restrict_16_9 = False,
 	             hideParent = False,
 	             message = '',
-	             windowTitle = 'Save Snapshot'):
+	             windowTitle = 'Save Snapshot',
+	             screenGrab = False):
 		self.__log.debug('')
-		CRASH('SaveSnapShotDialog 1')
+		self._screenGrab = screenGrab
+		self._snapfile = None
+		##__crashprint('qload_thumbnail', 'SaveSnapShotDialog 1')
 		super(SaveSnapShotDialog, self).__init__(parent,  restrict_1_1,
 		                                         restrict_16_9, showTextEdit=True)
-		CRASH('SaveSnapShotDialog 4')
+		##__crashprint('qload_thumbnail', 'SaveSnapShotDialog 4')
 		self._hideParent = hideParent
 		self.setWindowTitle(windowTitle + ' [%s]' \
 		                    % hex(id(self)).upper().replace('X', 'x'))
 		self.setWindowIcon(qicons.actions.save_grey.QIcon)
-		CRASH('SaveSnapShotDialog 5')
+		##__crashprint('qload_thumbnail', 'SaveSnapShotDialog 5')
 
 		self._gui.commit_message.setPlainText(message)
-		CRASH('SaveSnapShotDialog 6')
+		##__crashprint('qload_thumbnail', 'SaveSnapShotDialog 6')
 		self._gui.commit_message.setFocus()
-		CRASH('SaveSnapShotDialog 7')
+		##__crashprint('qload_thumbnail', 'SaveSnapShotDialog 7')
 
 
-	def grabImage(self):
+	def grabImage(self, step='', screengrab=False):
 		self.__log.debug('')
-		CRASH('SaveSnapShotDialog.grabImage 1')
+		##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.grabImage 1')
 		if MAYA:
-			import qshot.programs.maya.gui as mayagui
-			CRASH('SaveSnapShotDialog.grabImage 1')
-			self.pixmap = mayagui.grabWindow()
-			CRASH('SaveSnapShotDialog.grabImage 2')
+			if screengrab:
+				import qshot.programs.maya.gui as mayagui
+				##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.grabImage 1')
+				self.pixmap = mayagui.grabWindow()
+				##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.grabImage 2')
+			else:
+				import publish_scratch
+				reload(publish_scratch)
+				self._snapfile = publish_scratch.snap(step)
+				self.pixmap = QtGui.QPixmap(self._snapfile)
 		else:
-			CRASH('SaveSnapShotDialog.grabImage 3')
+			##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.grabImage 3')
 			winId = QtGui.QApplication.instance().desktop().winId()
-			CRASH('SaveSnapShotDialog.grabImage 4')
+			##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.grabImage 4')
 			self.pixmap = QtGui.QPixmap.grabWindow(winId)
-			CRASH('SaveSnapShotDialog.grabImage 5')
+			##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.grabImage 5')
 		self._gui.screenGrabButton.setImage(self.pixmap)
 
 
@@ -138,15 +146,23 @@ class SaveSnapShotDialog(ScreenGrabDialog):
 		self.__log.debug('')
 		filepath = ''
 		if self._images:
-			CRASH('SaveSnapShotDialog.accept 1')
+			# Not sure if this is ever called
+			##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.accept 1')
 			self.grabbedImages.emit(self._images)
-			CRASH('SaveSnapShotDialog.accept 2')
+			##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.accept 2')
 			filepath = str(self._images[-1])
-			CRASH('SaveSnapShotDialog.accept 3')
+			##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.accept 3')
 			self.ok.emit(self._gui.commit_message.toPlainText(), self._images[-1],
 			             self._gui.checkBox_saveFile.isChecked())
-			CRASH('SaveSnapShotDialog.accept 4')
+			##__crashprint('qload_thumbnail', 'SaveSnapShotDialog.accept 4')
+		elif self._snapfile:
+			# capture.snap() image has already been saved to file
+			# Todo: Maybe just create QPixMap from clipboard
+			self.ok.emit(self._gui.commit_message.toPlainText(),
+			             self._snapfile,
+			             self._gui.checkBox_saveFile.isChecked())
 		elif self.pixmap:
+			# Shotgun screengrab only stores image as pixmap, so it needs to be saved first
 			tempfile = Path().tempfile(suffix='.png')
 			self.pixmap.save(tempfile, 'png')
 			filepath = tempfile.str
