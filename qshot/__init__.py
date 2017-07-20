@@ -90,7 +90,7 @@ import qconfig
 # Set the default Qt version. This will be switched automatically to PySide
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone
 # Python, change this here
-from _qshot_bootstrap import QT_VERSION, _QT5, _PYSIDE
+from _qshot_bootstrap import QT_VERSION, _QT5, _PYSIDE, MAYA
 
 from qshot.core import connect_to_app, SCHEME, get_app_from_parent
 def _get_app_from_parent(x):

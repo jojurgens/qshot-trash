@@ -1,4 +1,5 @@
 import sys
+from copy import deepcopy
 from qshot import Path
 from qshot.qt import QtGui,QtCore,Qt
 
@@ -66,15 +67,15 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 		path = Path(self.context.filepath).parent
 		if not path.exists():
 			if self.show_question(('Folder does not exist: %s'
-		                           '\nDo you want to create it?') % path):
+						           '\nDo you want to create it?') % path):
 				path.mkdir()
 			else:
 				return
 		path.startfile()
 
 	elif operation in ('integrator_open_file', 'integrator_import_file',
-	                   'integrator_reference_file', 'integrator_launch_file',
-	                   'integrator_create_file', 'register_existing_file'):
+		               'integrator_reference_file', 'integrator_launch_file',
+		               'integrator_create_file', 'register_existing_file'):
 		self._commands._execute_command(operation, self.context.filepath, self.context)
 
 	elif operation == 'register_existing_file':
@@ -139,9 +140,9 @@ def screenGrab(appi, entities):
 		import qshot.thumbnail.create_thumbnail as cr_thumb
 		cr_thumb.create(entities[0], source=images[-1])
 		appi._something_happened('integrator_create_thumbnail',
-				                {'filepath':images[-1],
-				                 'context':None,
-				                 'entity': entities[0]})
+				                 {'filepath':images[-1],
+				                  'context':None,
+				                  'entity': entities[0]})
 
 ##	if 'screen_grabX' not in appi.app_widgets:
 	if 1:
@@ -170,11 +171,11 @@ def register_new_workfile(filepath, context, operation, message='', thumbnail_pa
 		raise qshot.ArgumentError('Unknown operation: %s' % operation)
 
 	wf_record = api_publish.register_workfile(entity_type = context.entity_type,
-	                                          project = context.project,
-	                                          entity = context.entity,
-	                                          category = 'workfile',
-	                                          step = context.step,
-	                                          workfile = filepath)
+		                                      project = context.project,
+		                                      entity = context.entity,
+		                                      category = 'workfile',
+		                                      step = context.step,
+		                                      workfile = filepath)
 
 	pub_record = api_publish.register_publish(workfile = wf_record,
 		                                      release_files = None,
@@ -198,16 +199,16 @@ def register_snapshot(filepath, snapshot_file, context, message='', thumbnail=No
 	LOG.debug("register_new_workfile: '%s' '%s'" % (filepath, context))
 
 	workfile = api_base.resolve_one('ProjectFile', filepath,
-	                                project=context.project)
+		                            project=context.project)
 
 	pub_record = api_publish.register_publish(workfile,
-	                                          snapshot_file = snapshot_file,
-	                                          release_files = None,
-	                                          public_files = None,
-	                                          #name = '{step}-{i:>03d}'.format(code=code, step=step,i=i+1),
-	                                          message = message)
+		                                      snapshot_file = snapshot_file,
+		                                      release_files = None,
+		                                      public_files = None,
+		                                      #name = '{step}-{i:>03d}'.format(code=code, step=step,i=i+1),
+		                                      message = message)
 	LOG.debug("register_snapshot done: workfile: %s, %s, publish=%s" \
-	          % (filepath, snapshot_file, pub_record))
+		      % (filepath, snapshot_file, pub_record))
 	#self.loadFileList([self.currentEntity]) # reload
 
 
@@ -221,10 +222,10 @@ def register_snapshot(filepath, snapshot_file, context, message='', thumbnail=No
 
 def create_thumbnail(publish_record, workfile, context, thumbnail):
 	thumbnail = thumb.create_workfile_thumbnail(entity = publish_record,
-	                                            projectname = context.project.code,
-	                                            entity_type = 'PublishEvent',
-	                                            source = thumbnail,
-	                                            save_to_database = True)
+		                                        projectname = context.project.code,
+		                                        entity_type = 'PublishEvent',
+		                                        source = thumbnail,
+		                                        save_to_database = True)
 
 	# the thumbnail is created for the api_publishEvent recod. In order to always
 	# show the latest thumbnail on the WorkFile, just copy the data from
@@ -253,11 +254,36 @@ def launch_maya(filepath, context):
 	subprocess.Popen('%s %s' % (startfile, filepath))
 	return ('%s %s' % (startfile, filepath))
 
+
+
+def snap(step='', **kwargs):
+	import qshot.programs.maya.capture as capture
+	snop = capture.snap(compression='jpg',
+	                    off_screen=True,
+	                    width=999,
+	                    height=999,
+	                    camera_options=None,
+	                    display_options = {'displayGradient': False,
+	                                       'background': (0.36,0.36,0.36)},
+	                    viewport_options={'wireframeOnShaded':True,
+	                                      'headsUpDisplay': False,
+	                                      'imagePlane': False,
+	                                      'nurbsSurfaces': True,
+	                                      'nurbsCurves': step=='model',
+	                                      'locators': step=='rig',
+	                                      'ikHandles': step=='model',
+	                                      'joints': step=='model'},
+	                    viewport2_options=None,
+	                    **kwargs)
+	return snop
+
+
+
 if __name__=='__main__':
 	from qshot.core import Context
 	context = Context(['Project', u'elias', 1001],
-	                  ['Asset', u'big_blinky', 6632], [], [],
-	                  'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')
+		              ['Asset', u'big_blinky', 6632], [], [],
+		              'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')
 	register_snapshot('N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma',
-	                  'big_blinky_look_29292.292.zip',
-	                  context, '', 'Hello you person')
+		              'big_blinky_look_29292.292.zip',
+		              context, '', 'Hello you person')
