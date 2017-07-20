@@ -1561,6 +1561,7 @@ class ExploreTab(_base):
 
 		self.contextLabel = qtw.Label(self, 'contextLabel', text=' ',
 		                              parentLayout=self._qtw['layout'])
+		self.contextLabel.setFixedHeight(20)
 		self.content.treewidget.on_selection_changed\
 		    .connect(self._resolveContextTest)
 

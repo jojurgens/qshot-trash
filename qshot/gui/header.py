@@ -24,7 +24,7 @@ else:
 	import qshot.ui.qshot_header_ui as qshot_ui
 
 
-extra_header_shit = 'qshot-' in __file__ #or qshot.USERNAME in ('jo','joju')
+extra_header_shit = qshot.USERNAME in ('jo','joju')
 SHOW_WMI_MEMORY = False # wmi hangs qshot
 _OPTIONS = {
     'button_duplicate':  extra_header_shit,

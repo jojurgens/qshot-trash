@@ -110,6 +110,7 @@ class NoteApplication(qshot.core.Application):
 	"""This is set on App as self._notes"""
 	# how to do this whole app, engine controller structure
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-NoteApplication'
+	__name__ = 'NoteApp'
 
 	_log = register_logger(_LOGNAME+'.NoteApplication')
 	_log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x

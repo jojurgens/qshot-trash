@@ -390,8 +390,10 @@ class Application(object):
 					self.raise_exception(err)
 
 	def raise_exception(self, err):
+		"""Re-raise an exception with the original message and traceback."""
 		#self.__log.error(repr(err))
 		raise type(err), err, sys.exc_info()[2]
+
 
 	def run_database_maintenance(self, *args, **kwargs):
 		import qshot
