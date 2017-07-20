@@ -218,6 +218,8 @@ class CommandManager(QtCore.QObject):
 		             and operation=='integrator_open_file')
 		if result:
 			if joju_hack:
+				# CURRENT_FILE is a hack used while debugging, to pretend that
+				# selected file is loaded in Maya
 				import __main__
 				__main__.CURRENT_FILE = filepath
 			self.something_happened.emit(operation, {'filepath':filepath,
@@ -452,7 +454,7 @@ class _SnapShot_Register_base(Command):
 
 		if operation == 'register_default_file':
 			return self._do_it('', '')
-		elif MAYA:
+		elif MAYA and Path(p.sceneName()).equal(filepath):
 			self._show_thumbnail_dialog()
 		else:
 			self._do_it('', '')
