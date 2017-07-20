@@ -7,7 +7,7 @@ from qshot._config.step import STEPS3
 import qshot.apps.published.lib as lib
 import qshot.apps.published.paths as paths
 import qshot.sql.model as m
-from publish_scratch import MISSING_FILES_THUMBNAIL
+from publish_scratch import MISSING_FILES_THUMBNAIL, _DEFAULT_THUMBNAIL
 
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
@@ -15,6 +15,7 @@ LOG = _loggers.register_logger(_LOGNAME)
 
 
 def load_filelist(self, entities, loadWhat, filters):
+	"""Goddamn hack"""
 	filters = filters or {}
 	db_files = paths.get_projectfiles2(entities, loadWhat, filters, multi_select=True)
 	db_files_by_entity = {}
@@ -23,14 +24,14 @@ def load_filelist(self, entities, loadWhat, filters):
 		path_root = f['entity']['project'].path_root
 		path_base = lib.clean_path(f['path_base'], path_root)
 		db_files_by_entity[f['asset_id']][path_base] = f
-	files = db_files
+	#files = db_files
 
 	dict((f['path_base'],f) for f in db_files)
 
 	# Can't use context.get_default_paths(), since we may have multiple
 	# entities selected
-	files2 = files[:]
-	del(files)
+	files2 = db_files[:]
+	#del(files)
 	default_paths = paths.get_default_paths(entities)
 	for f in default_paths:
 		if 'step' in filters and f['step'] != filters['step']:
@@ -45,7 +46,10 @@ def load_filelist(self, entities, loadWhat, filters):
 				f['link_type'] = f['entity']['entity_type']
 			else:
 				f['link_type'] = 'Asset'
+			f['placeholder'] = True
 			files2.append(f)
+		else:
+			f['placeholder'] = False
 
 
 	"""HACKY CODE ALERT 1"""
@@ -54,6 +58,9 @@ def load_filelist(self, entities, loadWhat, filters):
 	# This is just soooo hacky
 	files3 = []
 	for f in files2:
+		only_pub_exists = not f['dev']['exists'] and f['pub']['exists']
+		is_maya_file = f.get('file_ext','ma') in ('ma','mb')
+
 		if filters.get('published'):
 			if not f['pub']['exists']:
 				continue
@@ -61,8 +68,19 @@ def load_filelist(self, entities, loadWhat, filters):
 			if not f['dev']['exists'] and not f['pub']['exists']:
 				continue
 
-		if not f['dev']['exists'] and not f['pub']['exists']:
-			f['thumbnail'] = MISSING_FILES_THUMBNAIL
+		#if f['placeholder']:
+		#	f['thumbnail'] = MISSING_FILES_THUMBNAIL
+		_thumbnail_hack(f, is_maya_file, only_pub_exists)
+
+		# goddamn hacking:
+		#if f.get('file_ext','ma') != 'ma' or only_pub_exists:
+		if 'file_ext' not in f:
+			if only_pub_exists:
+				f['name'] += '.' + Path(f['pub']['path']).ext2
+			else:
+				f['name'] += '.' + Path(f['dev']['path']).ext2
+		else:
+			f['name'] += '.'+f['file_ext']
 
 		entity = f['entity']
 		if qshot.QLOAD_SHOTS:
@@ -106,6 +124,20 @@ def load_filelist(self, entities, loadWhat, filters):
 				f['asset_'+k] = f['entity'][k]
 
 	return files
+
+def _thumbnail_hack(f, is_maya_file, only_pub_exists):
+	if f.get('thumbnail'):
+		current_thumbnail = Path(f['thumbnail']['thumbnail_path'])
+		default_thumbnail = current_thumbnail.name in (Path(_DEFAULT_THUMBNAIL['thumbnail']['path']).name,
+		                                               Path(MISSING_FILES_THUMBNAIL['thumbnail']['path']).name)
+	else:
+		current_thumbnail, default_thumbnail = None, True
+
+	if is_maya_file:
+		if only_pub_exists and default_thumbnail:
+			f['thumbnail'] = _DEFAULT_THUMBNAIL
+		elif not f['dev']['exists']:
+			f['thumbnail'] = MISSING_FILES_THUMBNAIL
 
 
 if 1:

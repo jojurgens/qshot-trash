@@ -22,10 +22,10 @@ _DEFAULT_THUMBNAIL = {'thumbnail_date': '2016-04-26 17:12:24',
                       'thumbnail_source_dimensions': (1679, 944),
                       'thumbnail_source_filesize': 126.8}
 _DEFAULT_THUMBNAIL['thumbnail'] = dict((k.replace('thumbnail_',''),v)
-                                        for k,v in _DEFAULT_THUMBNAIL.items())
+                                       for k,v in _DEFAULT_THUMBNAIL.items())
 _DEFAULT_THUMBNAIL['filmstrip'] = {}
 
-MISSING_FILES_THUMBNAIL = _DEFAULT_THUMBNAIL.copy()
+MISSING_FILES_THUMBNAIL = deepcopy(_DEFAULT_THUMBNAIL)
 MISSING_FILES_THUMBNAIL['thumbnail'].update(
     {'imageHeight': 135,
      'path': 'S:/pipeline/qshot_storage2/animando/misc/placeholders/x.png',
