@@ -329,8 +329,11 @@ class EntityPage(object):
 
 		if app_id and app_id != self.appx.__id__:
 			raise qshot.ArgumentError('app_id')
-		if config_global and config_global is not self.appx.global_config:
-			raise qshot.ArgumentError('config_global')
+
+		# Don't think this matters - self.appx.global_config will have changed after restart
+		##if config_global and config_global is not self.appx.global_config:
+		##	warnings.warn(qshot.ArgumentError('config_global'))
+
 		app_id = self.appx.__id__
 		config_global = self.appx.global_config
 
