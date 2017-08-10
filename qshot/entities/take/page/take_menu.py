@@ -4,6 +4,7 @@
 # knut
 import os, sys
 import time
+from functools import partial
 import qshot
 from qshot.qt import QtCore as Qc
 from qshot.qt import QtGui as Qu
@@ -54,25 +55,25 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.makeAction('Compare Selected', # Compare, not Wipe. Alvaro got nervous
 				        lambda *x: take_actions.rv_compare(self, 'wipe_selected'),
 				        icon = qicons2.apps.rv,
-		                enabled = len(self.selected)==2,
-		                actionName = 'take_wipe_selected')
+				        enabled = len(self.selected)==2,
+				        actionName = 'take_wipe_selected')
 		self.makeAction('Compare Denoise/Cleanup',
 				        lambda *x: take_actions.rv_compare(self, 'wipe_denoise_cleanup'),
 				        icon = qicons2.apps.rv,
-		                enabled = len(self.selected)==1,
-		                actionName = 'take_denoise_cleanup')
+				        enabled = len(self.selected)==1,
+				        actionName = 'take_denoise_cleanup')
 		self.addSeparator()
 
 
 		self.makeAction('Refresh Take Data',
 				        lambda: self.scan_scene(),
 				        icon = qicons2.actions.search,
-		                actionName = 'take_refresh_take_data')
+				        actionName = 'take_refresh_take_data')
 
 		self.makeAction('Force Refresh Take Data',
 				        lambda: self.scan_scene(force=True),
 				        icon = qicons2.actions.search,
-		                actionName = 'take_refresh_take_data')
+				        actionName = 'take_refresh_take_data')
 
 ##		self.makeAction('Refresh Thumbnail',
 ##				        self.refresh_thumbnails,
@@ -81,7 +82,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.makeAction('Check Conform',
 				        self.check_conform,
 				        icon = qicons.qshot.conform,
-		                actionName = 'take_check_conform')
+				        actionName = 'take_check_conform')
 
 ##		self.makeAction('Set as Main Take',
 ##		                self.set_as_main_take,
@@ -96,7 +97,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.makeAction('Submit Nuke Denoise',
 				        lambda *x: self.submit_denoise(False),
 				        icon = qicons2.apps.qube_noise,
-		                actionName = 'take_submit_denoise')
+				        actionName = 'take_submit_denoise')
 
 		menu = QtGui.QMenu('Submit Special Denoise', self)
 		self.addAction(menu.menuAction())
@@ -111,29 +112,29 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 			tpl = r"\\smfile01\feature\solan3\footage\templates\solan3_denoise_template_J_OPS_clip_v001.nk"
 			makeAction(menu, 'Submit Nuke Denoise (clip)',
-					   lambda *x: self.submit_denoise(five_k=False, template=tpl),
+			           partial(self.submit_denoise, five_k=False, template=tpl),
 					   icon = qicons2.apps.qube_noise,
-		                actionName = 'take_submit_denoise_clip')
+					   actionName = 'take_submit_denoise_clip')
 
 			tpl = r"\\smfile01\feature\solan3\footage\templates\solan3_denoise_template_J_OPS_5k_clip_v001.nk"
 			makeAction(menu, 'Submit Nuke 5k Denoise (clip)',
-					   lambda *x: self.submit_denoise(five_k=True, template=tpl),
+			           partial(self.submit_denoise, five_k=True, template=tpl),
 					   icon = qicons2.apps.qube_noise,
-		                actionName = 'take_submit_denoise_clip')
+					   actionName = 'take_submit_denoise_clip')
 
 			# Submit rotated denoise. This died at some point
 			##menu.addSeparator()
-            ##
+	##
 			##makeAction(menu, 'Submit Nuke Denoise - Rotate 90',
 			##	       lambda *x: self.submit_denoise(five_k=False, rotate=90),
 			##	       icon = qicons2.apps.qube_noise,
 			##           actionName = 'take_submit_denoise')
-            ##
+	##
 			##makeAction(menu, 'Submit Nuke 5k Denoise - Rotate 90',
 			##	       lambda *x: self.submit_denoise(five_k=True, rotate=90),
 			##	       icon = qicons2.apps.qube_noise,
 			##           actionName = 'take_submit_denoise_5k')
-            ##
+	##
 
 		if TAKE_RESIZE:
 			self.makeAction('Compare Resize/Denoise',
@@ -142,19 +143,19 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 		self.addSeparator()
 		self.makeAction('Copy to Server',
-		                self.move_to_server,
-		                icon = qicons.actions.move_files,
-		                actionName = 'take_copy_take')
+				        self.move_to_server,
+				        icon = qicons.actions.move_files,
+				        actionName = 'take_copy_take')
 
 		# BeyondCompare
 		self.makeAction('Compare Local/Server',
-		                self.beyond_compare,
-		                icon = qicons.apps.beyond_compare,
-		                actionName = 'take_beyond_compare')
+				        self.beyond_compare,
+				        icon = qicons.apps.beyond_compare,
+				        actionName = 'take_beyond_compare')
 
 		self.makeAction('Import Take',
-		                self.import_take,
-		                icon = qicons.actions.install,
+				        self.import_take,
+				        icon = qicons.actions.install,
 				        actionName = 'take_import')
 		self.addSeparator()
 
@@ -208,15 +209,15 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		import qshot.sm.footage.move_takes as move_takes
 		try:
 			move_takes.beyond_compare(take['projectname'],'',
-				                      take['shotname'],
-				                      take['machine'])
+						              take['shotname'],
+						              take['machine'])
 		except OSError:
 			msgBox = QtGui.QMessageBox(self)
 			msgBox.setWindowTitle('Goddamn')
 			msgBox.setTextFormat(Qt.RichText)
 			msgBox.setText(('Beyond Compare is not installed. Download from '
-			                '<a href="http://www.scootersoftware.com/download.php" style="color:lightBlue">'
-			                'http://www.scootersoftware.com/download.php</a>'))
+						    '<a href="http://www.scootersoftware.com/download.php" style="color:lightBlue">'
+						    'http://www.scootersoftware.com/download.php</a>'))
 			msgBox.exec_()
 
 	def import_take(self):
@@ -232,8 +233,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			for x in self.selected:
 				shot_ids.extend([s['id'] for s in x.sourcedata['shots']])
 		self.signal_command.emit('jump_to2', {'what': 'Shot',
-		                                      'shot_ids': shot_ids,
-		                                      'sequences': sequence_ids})
+				                              'shot_ids': shot_ids,
+				                              'sequences': sequence_ids})
 	def get_paths(self):
 		take = self.first.sourcedata
 		import qshot.programs.dragon.paths as dragpaths
@@ -276,9 +277,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		for t in self.selected:
 			if 1:
 				result = scan.scan_takedir(t.sourcedata,
-				                           return_refactor = True,
-				                           force = force,
-				                           refresh_thumbnail=['maybe',True][force])
+								           return_refactor = True,
+								           force = force,
+								           refresh_thumbnail=['maybe',True][force])
 				results.append(result)
 				self.signal__reload_data.emit()
 ##			except Exception as err:
@@ -288,16 +289,16 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		if errors:
 			error_text = '\n\n'.join(['<b>%s</b><br>%s' % (x[0], repr(x[1]))
-			                          for x in errors])
+						              for x in errors])
 			QtGui.QMessageBox.critical(self.parent(),
-			                              'Scan Takes Error',
-			                              'Errors occurred:<br><br>'+error_text,
-			                              QtGui.QMessageBox.Ok)
+						               'Scan Takes Error',
+						               'Errors occurred:<br><br>'+error_text,
+						               QtGui.QMessageBox.Ok)
 
 
 		if results:
 			result_dict = {'updated':[], 'missing_folder': [],
-			               'no_files_found': [], 'filecount_unchanged':[]}
+						   'no_files_found': [], 'filecount_unchanged':[]}
 			for x in results:
 				result_dict[x['result']].append(x)
 
@@ -310,24 +311,24 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 			if result_dict['updated']:
 				messages.append(
-				    makemessage('Refreshed %i takeSSS',  result_dict['updated']))
+					makemessage('Refreshed %i takeSSS',  result_dict['updated']))
 
 			if result_dict['missing_folder']:
 				messages.append(
-				    makemessage('Could not find take folder for %i takeSSS',
-				                result_dict['missing_folder']))
+					makemessage('Could not find take folder for %i takeSSS',
+								result_dict['missing_folder']))
 
 			if result_dict['no_files_found']:
 				messages.append(
-				    makemessage('Found %i empty take folderSSS',
-				                result_dict['no_files_found']))
+					makemessage('Found %i empty take folderSSS',
+								result_dict['no_files_found']))
 
 			if result_dict['filecount_unchanged']:
 				messages.append(
-				    makemessage(("File count on %i takeSSS hasn't changed, "
-				                 "so skipped updating. Use 'Force Refresh Take' "
-				                 "to override this"),
-				                result_dict['filecount_unchanged']))
+					makemessage(("File count on %i takeSSS hasn't changed, "
+								 "so skipped updating. Use 'Force Refresh Take' "
+								 "to override this"),
+								result_dict['filecount_unchanged']))
 
 
 ##			if result_dict['missing_folder']:
@@ -351,7 +352,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 			message = '\n\n'.join(messages).strip()
 			QtGui.QMessageBox.information(self.parent(), 'Scan Takes', message,
-			                              QtGui.QMessageBox.Ok)
+						                  QtGui.QMessageBox.Ok)
 
 		if errors:
 			raise type(err), err, sys.exc_info()[2]
