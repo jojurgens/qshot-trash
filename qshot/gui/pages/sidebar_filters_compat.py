@@ -103,21 +103,29 @@ def Box_SmShotData__getClearableComboFilters(self):
 	other_filters = []
 
 	if entries:
-		# Bad place to fix this, but gotta do it somwhere: Replace Bobby instances with just its value
+		# Bad place to fix this, but gotta do it somwhere: Replace Bobby instances
+		# with just its value, UNLESS it's asset search (t
 		for i, entry in enumerate(entries):
 			if isinstance(entry[2], filterwidgets.Bobby):
 				entry[2] = entry[2].value
 			elif (entry[2]
-			      and isinstance(entry[2], list)
-			      and isinstance(entry[2][0], filterwidgets.Bobby)):
-				entry[2] = map(lambda x: x.value, entry[2])
+				  and isinstance(entry[2], list)
+				  and isinstance(entry[2][0], filterwidgets.Bobby)):
+
+				# asset search hack $9383df
+				if entry[0] not in ('sm_prop_anim','sm_puppet','sm_puppet_not','location'):
+					entry[2] = map(lambda x: x.value, entry[2])
+
+			#if entry[0] == 'location':
+			#	entries
+
 		assets_contains = []
 		assets_not_contains = []
 		for i, entry in enumerate(entries):
 			if entry[2]:
 				##if entry[0] in ('sm_passes','time_of_day', 'sm_puppet_count'):
 				##	entry[2] = [x.code for x in entry[2]]
-                ##
+				##
 				if entry[0] == 'sm_puppet_not':
 					assets_not_contains.extend(entry[2])
 				##elif entry[0] == 'location':
