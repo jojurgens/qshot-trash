@@ -40,6 +40,12 @@ class Bobby:
 	def __init__(self, data):
 		if data:
 			self._init(data)
+		else:
+			self.code = ''
+			self.name = ''
+			self.id = None
+			self.icon = None
+			self.checkBox = False
 
 	def _init(self, data):
 		if isinstance(data, basestring):
@@ -49,7 +55,7 @@ class Bobby:
 		self.value = self.code # filter refactor $2017-07-11-multiChoiceCombo
 		if 'name' not in data:
 			self.name = ' '.join([x.capitalize()
-		                          for x in self.code.split('_')])
+						          for x in self.code.split('_')])
 		else:
 			self.name = data['name']
 		self.code = data['code']
@@ -102,18 +108,18 @@ class ClearableComboWidget(QtGui.QWidget):
 	currentIndexChanged = QtCore.Signal(int)
 
 	def __init__(self, parent,
-	             labelText = '',
-	             comboValues=None,
-	             checkable = False,
-	             labelWidth = LABEL_WIDTH,
-	             comboWidth = 135,
-	             comboViewWidth = 200,
-	             showClearButton=True,
-	             showOperatorButton=True,
-	             firstEmpty = True,
-	             operator = None,
-	             objectName = 'ClearableComboWidget',
-	             code = ''):
+		         labelText = '',
+		         comboValues=None,
+		         checkable = False,
+		         labelWidth = LABEL_WIDTH,
+		         comboWidth = 135,
+		         comboViewWidth = 200,
+		         showClearButton=True,
+		         showOperatorButton=True,
+		         firstEmpty = True,
+		         operator = None,
+		         objectName = 'ClearableComboWidget',
+		         code = ''):
 		super(ClearableComboWidget, self).__init__(parent)
 		for k,v in locals().items():
 			if k!='self':
@@ -161,7 +167,7 @@ class ClearableComboWidget(QtGui.QWidget):
 		# operator button ( is / is_not )
 		self.operatorButton = OperatorButton(self)
 		##menu = QtGui.QMenu(self)
-        ##
+	##
 		##		# shots WITH Lu Plo re
 		##		# shots WITHOUT Lu Plo Re
 		##		# shots d EITHER Lu Plo Re
@@ -205,9 +211,9 @@ class ClearableComboWidget(QtGui.QWidget):
 			lineEdit = cb.MyMagicLineEdit(combo)
 			combo.setLineEdit(lineEdit)
 			combo.checkStateChanged.connect(
-			    lambda entries: self.setClearButtonVisibility(state=len(entries)>0))
+				lambda entries: self.setClearButtonVisibility(state=len(entries)>0))
 			combo.finishedEditing.connect(
-			    lambda entries: self.onChanged())
+				lambda entries: self.onChanged())
 			self.setComboData(comboValues)
 		else:
 			# Build a regular QComboBox
@@ -266,8 +272,8 @@ class ClearableComboWidget(QtGui.QWidget):
 		if isinstance(value, dict):
 			# newstyle asset combo - 2.5.3: setComboValue bugfix
 			qth.setComboValue(self.combo,
-			                  value.get('name',value['code']),
-			                  blockSignals, skipMissing=True)
+						      value.get('name',value['code']),
+						      blockSignals, skipMissing=True)
 		if setClearButton and blockSignals:
 			self.setClearButtonVisibility()
 
