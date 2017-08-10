@@ -2,6 +2,7 @@
 from qshot.api.db import execute
 import qshot.config as CONFIG
 
+# asset search hack $9383df
 def filter_shots_by_assets(filters, project_id, previous_result=None):
 	# Renamed from
 	#asset_ids = [x['id'] for x in filters[0][2] if isinstance(x, dict)]
@@ -10,16 +11,29 @@ def filter_shots_by_assets(filters, project_id, previous_result=None):
 	exlude_ids_bye_bye = []
 	filter_count = 0
 	print_queries = CONFIG.debug['print_query_filter_shots_by_assets']
+	print_queries = True
 
 	for flter in filters:
-		for entry in flter[2]:
-			operator = ['!=','='][flter[1]=='contains']
+		if 1:#for entry in flter[2]:
+			##operator1 = ['!=', '='][flter[1]=='contains']
+			##operator2 = ['NOT IN', 'IN'][flter[1]=='contains']
+			##operator1 = '='
+			##operator2 = 'IN'
 
 			# When printing these queries, we search by asset code instead of
 			# asset id, since it's easier to tell what we're actually doing then
-			asset_clause = ("AND `Asset`.code = '%s" % entry['code']
-			                if print_queries
-			                else "AND `Asset`.id = %i" % entry['id'])
+			if print_queries:
+				if len(flter[2])==1:
+					asset_clause = "AND `Asset`.code = '%s'" % (flter[2][0]['code'])
+				else:
+					values = [x['code'] for x in flter[2]]
+					asset_clause = "AND `Asset`.code IN ('%s')" % ("', '".join(values))
+			else:
+				if len(flter[2])==1:
+					asset_clause = "AND `Asset`.id = %s" % (flter[2][0]['id'])
+				else:
+					values = map(str, [x['id'] for x in flter[2]])
+					asset_clause = "AND `Asset`.code IN (%s)" % (','.join(values))
 
 			if project_id==1001:
 				# Some projects - eg Elias, Knutsen - only have assets linked,
