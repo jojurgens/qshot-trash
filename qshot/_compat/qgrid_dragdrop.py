@@ -38,7 +38,7 @@ if 1:
 			if any([dropped[0].endswith(x) for x in ('.ma','.mb','.blend','.obj','.ztl')]):
 				from qshot.sql.model import Asset
 				ass = Asset.find_one(Asset.id==id)
-				ass.path_ref = Path(dropped[0]).name
+				ass.path_ref = dropped[0]
 				if not ass.path_root:
 					ass.path_root = Path(dropped[0]).parent
 				Asset.commit()

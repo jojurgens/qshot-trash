@@ -389,10 +389,14 @@ class Asset(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		if not value:
 			self.set_path_meta(path_ref=None)
 			return None
-		import os
-		value = os.path.basename(value)
-		self.set_path_meta(path_ref=value)
-
+		value = value.replace('\\','/')
+		if self.path_root:
+			value = value.replace(self.path_root,'')
+		##if not value.startswith('rig/'):
+		##	# too much magic?
+		##	import os
+		##	value = os.path.basename(value)
+		##	self.set_path_meta(path_ref=value)
 		return value
 
 # ==============================================================================
