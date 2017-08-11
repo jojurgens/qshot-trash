@@ -79,6 +79,7 @@ ACTIONS = {
         'show_thumbnail': True,
         'icon': qicons.shotgun.Version},
 
+    'link_shots':       {'icon': qicons.shotgun.Cut},
     'import_edl':       {'icon': qicons.shotgun.Cut},
     'take_created':     {'icon': qicons.film.camera_negative},
     'take_shoot':       {'icon': qicons.film.camera_negative},
@@ -248,13 +249,13 @@ def shot_renamed(projectname='', events=False):
 			continue
 
 		activity = 	Activity(code,
-				                name           = action['name'],
-				                group          = group,
-				                event_id       = event['id'],
-				                created_by_str = event['user'],
-				                created_at     = event['created_at'],
-				                #created_by_id = event['created_by_id'],
-				                text           = text)
+		                    name           = action['name'],
+		                    group          = group,
+		                    event_id       = event['id'],
+		                    created_by_str = event['user'],
+		                    created_at     = event['created_at'],
+		                    #created_by_id = event['created_by_id'],
+		                    text           = text)
 		data = _add_shot_data(activity, shot)
 
 		activity.add_to_session()

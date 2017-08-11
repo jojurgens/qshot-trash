@@ -38,13 +38,12 @@ def find(*args, **kwargs): # i hink qshot calls reader.find_shots most of the ti
 ##		return _find(*args, **kwargs)
 
 
-def create(
-    code        = '',
-    project = None,
-    sequence = None,
-    assert_unique = True,
-    commit = True,
-    **kwargs):
+def create(code = '',
+           project = None,
+           sequence = None,
+           assert_unique = True,
+           commit = True,
+           **kwargs):
 
 	args = kwargs.copy()
 	args['code'] = code
@@ -630,6 +629,44 @@ def get_neighbours(shot, versions=False):
 		return shots[-2], None
 	else:
 		return shots[idx-1], shots[idx+1]
+	
+	
+	
+
+
+def link_shots(parent, children, commit=True):
+	parent = base.resolve('Shot', parent)
+	children = base.resolve('Shot', children)
+	# Collection was loaded during event handling.
+	## for c in children:
+	##	c.parent = parent
+	parent.children = children
+
+	for s in [parent] + children:
+		activity = 	m.Activity('link_shots_%s_%s' % (parent.id, '_'.join(map(str, [x.id for x in children]))),
+	                              group = 'link_shots',
+	                              #_thumbnail = versions.get(shot['id'], ''),
+	                              name = 'Link Shots',
+	                              text = 'Linked shots %s, %s' % (parent.code, ', '.join([x.code for x in children])),
+	                              data = {'parent': parent.ID,
+	                                      'children': [c.ID for c in children]},		                        
+	                              entity_type = 'Shot',
+	                              entity_code = s['code'],
+	                              entity_id   = s['id'],
+	                              project_id  = s['project_id'],
+	                              projectname = s['projectname'],
+	                              shot_code   = s['code'],
+	                              shotname    = s['code'],
+	                              shot_id     = s['id'],)	
+		activity.add_to_session()
+	if commit:
+		parent.commit()
+
+
+if __name__=='__main__':
+	link_shots(20056, [20059, 20060])
+
+	
 
 if __name__=='__main__':
 	def _test_get_neighbours(shot, expect):
@@ -649,6 +686,7 @@ if __name__=='__main__':
 	_test_get_neighbours(26453, (None, None))
 	_test_get_neighbours(27929, (None, 27930))
 	_test_get_neighbours(27930, (27929, None))
+
 
 # 21 s01*
 # 21 1* - not 10 11 2
@@ -796,7 +834,6 @@ def get_next_shotnumber(shots, insert_after=None):
 		return shotnum
 	raise NotImplementedError('insert_after')
 
-##if __name__=='__main__':
 ####	test_clean_searchtext()
 ####	test_split_seq_shot()
 ##	test_wildcard_text(True)
