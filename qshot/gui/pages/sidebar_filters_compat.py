@@ -100,6 +100,7 @@ def Box_SmShotData__getClearableComboFilters(self):
 	entries = _Box_FilterRows__getClearableComboFilters(self)
 	#_DEBUG(unicode(entries))
 	entries_cleaned	= []
+	entries_cleaned2 = []
 	other_filters = []
 
 	if entries:
@@ -128,6 +129,7 @@ def Box_SmShotData__getClearableComboFilters(self):
 				##
 				if entry[0] == 'sm_puppet_not':
 					assets_not_contains.extend(entry[2])
+					entries_cleaned2.append(['assets', 'not_contains', entry[2]])
 				##elif entry[0] == 'location':
 				##	if entry[1] == 'is':
 				##		assets_contains.append(entry[2])
@@ -137,8 +139,10 @@ def Box_SmShotData__getClearableComboFilters(self):
 					# Fixed Hugo's request (no idea what it was, 2017-07-11)
 					if entry[1] in ('is', 'contains'):
 						assets_contains.extend(entry[2])
+						entries_cleaned2.append(['assets', 'contains', entry[2]])
 					else:
 						assets_not_contains.extend(entry[2])
+						entries_cleaned2.append(['assets', 'not_contains', entry[2]])
 				else:
 					other_filters.append(entry)
 
@@ -147,7 +151,7 @@ def Box_SmShotData__getClearableComboFilters(self):
 		if assets_not_contains:
 			entries_cleaned.append(['assets', 'not_contains', sorted(set(assets_not_contains))])
 	#print '\n'.join(map(str, entries_cleaned))
-	return entries_cleaned, other_filters
+	return entries_cleaned2, other_filters
 
 
 def _getTAGS_clearableComboFilters(self, widget):

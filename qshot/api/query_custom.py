@@ -11,7 +11,6 @@ def filter_shots_by_assets(filters, project_id, previous_result=None):
 	exlude_ids_bye_bye = []
 	filter_count = 0
 	print_queries = CONFIG.debug['print_query_filter_shots_by_assets']
-	print_queries = True
 
 	for flter in filters:
 		if 1:#for entry in flter[2]:
@@ -53,7 +52,7 @@ def filter_shots_by_assets(filters, project_id, previous_result=None):
 				seqs = [x['id'] for x in seqs]
 				shot_query = 'SELECT id FROM Shot WHERE sequence_id IN (%s)' % ','.join(map(str, seqs))
 				if print_queries:
-					print('\nfilter_shots_by_assets:\n%s\n%s' % (seq_query, shot_query))
+					print('\nfilter_shots_by_assets 1:\n%s\n%s' % (seq_query, shot_query))
 			else:
 				shot_query = (
 				    '\t SELECT Shot.id, Shot.code FROM Shot'
@@ -67,36 +66,56 @@ def filter_shots_by_assets(filters, project_id, previous_result=None):
 				             asset_clause = asset_clause)
 
 			if print_queries:
-				print('\nfilter_shots_by_assets:\n%s' % shot_query)
+				print('\nfilter_shots_by_assets 2:\n%s' % shot_query)
 
 			result = execute(shot_query.replace('\t','').replace('\n',''))
 
 			#print 'ASS QUERY', round(time.time()-tm, 3)
 
-			if flter[1]=='contains':
-				shots_include.extend(result)
-				filter_count += 1
-			else:
-				shots_exclude.extend(result)
+			if result:
+				if flter[1]=='contains':
+					shots_include.append(result)
+					filter_count += 1
+				else:
+					shots_exclude.append(result)
 
-	exclude_ids = set([x['id'] for x in shots_exclude])
+	def shots_that_match_all(all_shots):
+		if len(all_shots)==1:
+			result = [x['id'] for x in all_shots[0]]
+		else:
+			suckyhack = {}
+			for shots in all_shots:
+				for s in shots:
+					suckyhack.setdefault(s['id'], 0)
+					suckyhack[s['id']] += 1
+			result = [k for k,v in suckyhack.items() if v==len(shots_include)]
+		return result
+	shots_include = shots_that_match_all(shots_include)
+	shots_exclude = shots_that_match_all(shots_exclude)
+	print 'shots_include: %i, shots_exclude: %i' % (len(shots_include),len(shots_exclude))
+	print 'shots_include: %s, shots_exclude: %s' % (shots_include, shots_exclude)
+	print '-'*100
+	if not shots_include and not shots_exclude:
+		return [['id', 'is', -1]]
+
+	#exclude_ids = set([x['id'] for x in shots_exclude])
 	if not shots_include:
 		if exclude_ids:
-			return  [['id','is_not', list(exclude_ids)]]
+			return  [['id','is_not', shots_exclude]]
 		return []
 
-	id_count = {}
-	for shot in shots_include:
-		id = shot['id']
-		if id not in exclude_ids:
-			id_count.setdefault(id, 0)
-			id_count[id] += 1
-
-	shots_ids_with_max_count = [id for id, count in id_count.items()
-		                        if count==filter_count]
-	shots_ids_with_max_count = [x for x in shots_ids_with_max_count
-		                        if x not in exclude_ids]
-	return  [['id','is',shots_ids_with_max_count]]
+##	id_count = {}
+##	for shot in shots_include:
+##		if shot['id'] not in shots_exclude:
+##			id_count.setdefault(shot['id'], 0)
+##			id_count[shot['id']] += 1
+##
+##	shots_ids_with_max_count = [id for id, count in id_count.items()
+##		                        if count==filter_count]
+##	shots_ids_with_max_count = [x for x in shots_ids_with_max_count
+##		                        if x not in exclude_ids]
+	shot_ids = [x for x in shots_include if x not in shots_exclude]
+	return [['id', 'is', shot_ids]]
 
 
 def _m2m_3_0_argument_compat_fix(filters):
