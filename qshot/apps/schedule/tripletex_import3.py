@@ -35,6 +35,20 @@ like this: ::
                   'user': 'Frode'}],
         'text': [],
         'total_hours': 3.75}}}
+		
+Update Qshot
+============
+
+    * Extract the relevant Tripletex entry for each shot's sequence. Each
+      entry shows all the hours worked and all the artists for each step on
+      the sequence, and is formatted like this:
+    
+    * Note that we will set the *same* values for each step's task on all
+      shots in the sequence - since we're tracking work on a sequence by
+      sequence basis, while the actual tasks are on a shot by shot basis. We
+      should support both sequence based and shot-based workflows at some
+      point in the future
+
 """
 
 from __future__ import division
@@ -116,7 +130,7 @@ print __file__
 if __name__=='__main__':
 	# Check for duplicate tasks. Old Qshot bug
 	check_dupes = db.execute(("SELECT COUNT(code), code, projectname FROM  task"
-                              " WHERE projectname in ('elias','knerten4')"
+                              " WHERE projectname in ('kutoppen')"
                               " AND LINK_TYPE='Shot'"
                               " AND retired=0"
                               " GROUP BY projectname, code"))
@@ -188,7 +202,8 @@ class TruckerTexas(object):
 				# Ignore rows with no comment
 				self.logentries_ignored.append(row)
 			elif not any([row[NAME].lower().startswith(x) for x in NAME_CAN_START_WITH]):
-				# Ignore rows where the Activity name doesnt start with ('asset','sequence','seq','shot','char:','prop:','set:')
+				# Ignore rows where the Activity name doesnt start with 
+				# ('asset','sequence','seq','shot','char:','prop:','set:')
 				self.logentries_ignored.append(row)
 			else:
 				# --------------------------------------------------------------
@@ -210,6 +225,7 @@ class TruckerTexas(object):
 					self.logentries_resolved.append(logentry)
 				del(logentry)
 			del(row)
+
 
 		for logentry in self.logentries_resolved:
 			# Split `TripleRow` into separate task entries
@@ -468,9 +484,9 @@ class TripleRow(sdict):
 	*'ASSET 01 model'* or *'SEQ: 03 anim'*. The artist then enters the name of the
 	asset or sequence worked on in the Tripletex task's comment field.
 
-		>>> reader = TruckerTexas('elias',
-		...                          'S:/schedule/tripletex_elias.csv',
-		...                          steps=['layout','block','anim'])
+		>>> reader = TruckerTexas('kutoppen',
+		...                       'S:/schedule/tripletex_kutoppen.csv',
+		...                        steps=['layout','block','anim'])
 		>>> reader.logentries_resolved
 		[<TripleRow(layout:q002.0 - Frode, 2016-05-26)>,
 		 <TripleRow(layout:q001.0,q002.0 - Frode, 2016-05-26)>,
@@ -538,14 +554,12 @@ class TripleRow(sdict):
 	def __repr__(self):
 		return "<TripleRow({tasks} - {user}, {date}) at {address}>"\
 			   .format(tasks    = ','.join([x['code'] for x in self._tasks]),
-				       user     = self._user['shortname'],
+				       user     = self._user['shortname'] if self._user else 'NONE',
 				       date     = self.data[DATE],
 				       address = hex(id(self)).upper().replace('X', 'x'))
 
 
 	def _parse_comment(self, all_tasks, task_linked_entities):
-		# First clean up commas - they're used as separators, but users may
-		# accidentally use commas for decimals instead of dot.
 		"""
 		* First clean up commas - they're used as separators, but users may
 		  accidentally use commas for decimals instead of dot.
@@ -687,7 +701,8 @@ class TripleRow(sdict):
 		For entities that have no hours entered in the coment, decide average
 		by first subtracting hours entered on any other entities in comment,
 		then divide the remaining task hours by number of entities without
-		hours in comment."""
+		hours in comment.
+		"""
 		entries_w_hours  = [x for x in self._tasks if x['hours'] is not None]
 		entries_wo_hours = [x for x in self._tasks if x['hours'] is None]
 		specified_hours  = sum([float(x['hours']) for x in entries_w_hours])
@@ -699,8 +714,10 @@ class TripleRow(sdict):
 
 
 	def _set_user(self, users):
-		"""All Qvisten employees have an id number that is used in Tripletex,
-		and is added to the user record in Qshot as well."""
+		"""
+		All Qvisten employees have an id number that is used in Tripletex,
+		and is added to the user record in Qshot as well.
+		"""
 		self._user = users.get(self[EMPLOYEE_ID])
 		if not self._user:
 			try:
@@ -966,7 +983,7 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 ##	if 'qshot-dev' in __file__:
 ##		# debug days_adjust fail
 ##		db_tasks = m.Task.find(m.Task.code=='q002.0_anim',
-##		                       m.Task.projectname=='elias',
+##		                       m.Task.projectname=='kutoppen',
 ##		                       joinedload=['shot'],
 ##		                       precommit=False)
 	if options['entity_type']=='Asset':
@@ -1012,9 +1029,6 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 ##				continue
 
 			# BID DAYS ---------------------------------------------------------
-			if dbtask.link_type != 'Sequence':
-				continue
-
 			if dbtask.link_type=='Sequence':
 				if dbtask.status=='omt':
 					continue # fix this
@@ -1310,7 +1324,7 @@ def update_bid_days(projectname, commit=True):
 	       % (len(seqs), len(shot_ids), round(time.time()-tm, 3)))
 	set_seq_length(projectname, seqs)
 
-	#shottasks = m.Task.find(m.Task.projectname=='elias', m.Task.shot_id!=None, precommit=False)
+	#shottasks = m.Task.find(m.Task.projectname=='kutoppen', m.Task.shot_id!=None, precommit=False)
 	changes = []
 	for i, seq in enumerate(seqs):
 		seqchanges = False
@@ -1394,7 +1408,7 @@ def hackfix_days_adjust(seqtask):
 
 
 ##if __name__=='__main__':
-##	reader = TruckerTexas('elias', CSV_DIR + '/tripletex_Elias.csv')
+##	reader = TruckerTexas('kutoppen', CSV_DIR + '/tripletex_kutoppen.csv')
 ##	shot_tasks = reader.shot_tasks
 ##	asset_tasks = reader.asset_tasks()
 ##	shot_tasks.write_csv()
@@ -1421,7 +1435,7 @@ def main(projectname, csv_path):
                               raw_input_= RAW_INPUT,
                               print_changes = True)
 	# todo: pass changed sequences to this function
-	copy_seq_to_shot('elias')
+	copy_seq_to_shot('kutoppen')
 
 	if RAW_INPUT:
 		raw_input('Done')
@@ -1429,8 +1443,8 @@ def main(projectname, csv_path):
 if __name__=='__main__':
 	import time
 	if 'qshot-dev' in __file__:
-		#main('knerten4', CSV_DIR + '/tripletex_Elias.csv')
-		main('elias', CSV_DIR + '/tripletex_Elias.csv')
+		#main('knerten4', CSV_DIR + '/tripletex_kutoppen.csv')
+		main('kutoppen', CSV_DIR + '/tripletex_kutoppen.csv')
 	else:
 		try:
 			main()
