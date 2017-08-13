@@ -573,7 +573,7 @@ class Box_SmShotData(Box_FilterRows):
 			entries =  [
 				['location',       'Set',         ['contains','not_contains'],     self.dconfig.SETS2,    True],
 				['sm_puppet',      'Puppet',      ['contains','not_contains'],     self.dconfig.PUPPETS2, True],
-				['sm_puppet_not',  'Not Puppet',  ['not_contains','not_contains'], self.dconfig.PUPPETS2, True],
+##				['sm_puppet_not',  'Not Puppet',  ['not_contains','not_contains'], self.dconfig.PUPPETS2, True],
 				['sm_prop_anim',   'Prop',        ['contains','not_contains'],     self.dconfig.PROPS2,   True],
 				['sm_puppet_count','Pup. Count',  ['is','is_not'],                 map(str, range(0,15)), True],
 				['sm_passes',      'Layers',      ['contains','not_contains'],     self.dconfig.LAYERS, True],
@@ -625,6 +625,13 @@ class Box_SmShotData(Box_FilterRows):
 	def _build_tags_field(self, api_cache, project_id):
 		tagFiltersHack(self, api_cache, project_id)
 
+	def clear_selection(self, blockSignals=False):
+		textSearch = qth.getValue(self.textSearchCombo)
+		sidebar_box2.Box.clear_selection
+		super(Box_SmShotData, self).clear_selection(blockSignals)
+		# Restore value in TextSearch combo
+		qth.setComboValue(self.textSearchCombo, textSearch, True)
+
 	@qshot.catch_errors
 	def save_settings(self):
 		qsettings, data = super(Box_SmShotData, self).save_settings()
@@ -635,7 +642,6 @@ class Box_SmShotData(Box_FilterRows):
 			if v[0]:
 				data[k] = v
 		qsettings.setValue('widgets///'+self._settings_name, data)
-
 
 		import pprint
 		self.setToolTip('<pre>%s\n\n%s</pre>' % (pprint.pformat(self.get_filters()),
