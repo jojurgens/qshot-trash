@@ -2,12 +2,17 @@ from qshot.qt import QtGui, Qt, QtCore
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.lineEdit as qtline
 
+import qshot.loggers as loggers
+_LOGNAME = loggers.get_logname(__file__)
+
 class Box(QtGui.QFrame):
 ##	signal_box2_changed = QtCore.pyqtSignal(object)
 	signal_box_changed_2015 = QtCore.Signal(object)
+	_debug = loggers.register_logger(_LOGNAME+'SideBar').debug
 
 	def __init__(self, parent=None, what='', values=None, height=None,
 	             show_count=False, lazy=False, **swallow):
+		self._debug('')
 		super(Box, self).__init__(parent)
 		assert isinstance(what, basestring)
 		self.DICT = self.__dict__
@@ -37,9 +42,11 @@ class Box(QtGui.QFrame):
 		raise Exception('The load method must be implemented on the subclass')
 
 	def onChanged(self, *x):
+		self._debug('')
 		self.signal_box_changed_2015.emit('abcde')
 
 	def clear_selection(self, blockSignals=False):
+		self._debug('')
 		#print 'clear_selection', self
 		for widget in self.widgets:
 			if isinstance(widget, qtline.ClearableLineEdit):

@@ -32,7 +32,7 @@ def filter_shots_by_assets(filters, project_id, previous_result=None):
 					asset_clause = "AND `Asset`.id = %s" % (flter[2][0]['id'])
 				else:
 					values = map(str, [x['id'] for x in flter[2]])
-					asset_clause = "AND `Asset`.code IN (%s)" % (','.join(values))
+					asset_clause = "AND `Asset`.id IN (%s)" % (','.join(values))
 
 			if project_id==1001:
 				# Some projects - eg Elias, Knutsen - only have assets linked,
