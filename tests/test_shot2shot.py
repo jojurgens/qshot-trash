@@ -9,6 +9,7 @@ import qshot.sql.events
 import qshot.api._base as api_base
 from qshot.lib.helpers import assert_raises, run_test
 
+
 class test_Shot2shot(unittest.TestCase):
 
 	def setUp(self):

@@ -6,7 +6,7 @@ released:2016-11-07
 ==================================================
 3.0-beta27
 Nuke Knerten qread
-A lot of cleaning and task sidebar improvements and 
+A lot of cleaning and task sidebar improvements
 
 3.0-beta26c
  * Nuke knerten replace denoise
@@ -24,26 +24,29 @@ Shot Sidebar refactor (3.0 compat):
   - sidebar_filters_compat.Box_SmShotData__getCondition
   -  MultiChoice filtering (filter refactor $2017-07-11-multiChoiceCombo
      in ShootData box)
-* Auto denoise when completing shoot tasks (Alvaro request)
-* Refactoring to support extra character in shot names
-* Moved some classes to gui.columns (3.0 compat):
-*  AssetPathMenu, AssetPathCell, SecondsCell, EditSummaryCell, AssetCheckBoxDelegate,
-*  TimeCodeColumn, TimeCodeDelegate, TimeCodeCell
-* reader_compat.load_takes()
-* Disable header _setMemoryInfo()
-* Some random color cleaning
-* Some random debug printing
-* Clean imports - config_tasks
 * Create subshots
+  - Refactoring to support extra character in shot names
   - model parent/child works (kind'a)
   - improved api duplicate_shot()
   - show parent/child shots in gui
+* SM
+  - Auto denoise when completing shoot tasks (Alvaro request)
+  - Solan scan footage fixes - avoid '_5k' in all denoise version names
+  - Submit denoise with custom templates (clipping)
+* Moved some classes to gui.columns (3.0 compat):
+  AssetPathMenu, AssetPathCell, SecondsCell, EditSummaryCell, AssetCheckBoxDelegate,
+  TimeCodeColumn, TimeCodeDelegate, TimeCodeCell
+* reader_compat.load_takes()
+* Disable header _setMemoryInfo()
+* Some random color cleaning and debug printing
+* Clean imports - config_tasks
 * Thumbnail path: Use test folder when running test db
-* Solan scan footage fixes - avoid '_5k' in all denoise version names
 * Repaired MovieDrop again
 * RV play neighbours (alvaro request) - api.shot.get_neighbours()
 * Unittest sql schema
 * Added api.query_custom.py - moved/renamed m2m_query_hack() > filter_shots_by_assets()
+
+
 2.6.8
 =============
 May-July 2017

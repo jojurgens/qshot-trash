@@ -275,7 +275,7 @@ LAYERS = []
 LOCATIONS = []
 
 TEXTSEARCH_COLUMNS = [
-    ['Title',         'title'],
+    #['Title',         'title'],
     ['Notes',         'sm_notes'],
     ['Animation',     'sm_anim'],
     ['Layers',        'sm_passes'],
@@ -287,7 +287,6 @@ TEXTSEARCH_COLUMNS = [
     ['Dialogue Norw', 'dialogue'],
     ['Dialogue Eng',  'dialogue_english']
 ]
-
 
 # Which columns to show by default in Shot Form's grid
 GRID_VISIBLE_COLUMNS = ['thumbnail',

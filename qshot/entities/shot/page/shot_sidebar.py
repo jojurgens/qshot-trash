@@ -316,6 +316,7 @@ class _Box_SmShotData(sidebar_box2.Box_FilterRows):
 			comboWidget = self._buildComboWidget(entry)
 		super(_Box_SmShotData, self).build()
 
+
 	def build(self):
 		self._debug2('')
 		# Text search combo
@@ -331,6 +332,7 @@ class _Box_SmShotData(sidebar_box2.Box_FilterRows):
 		# Misc search combos
 		super(_Box_SmShotData, self).build()
 
+
 	def entries(self):
 		"""Config for what combos to show in box"""
 		if self.config_page['projectname']=='elias':
@@ -343,7 +345,7 @@ class _Box_SmShotData(sidebar_box2.Box_FilterRows):
 			entries =  [
 				['location',       'Set',         ['contains','not_contains'],     self.dconfig.SETS2,    True],
 				['sm_puppet',      'Puppet',      ['contains','not_contains'],     self.dconfig.PUPPETS2, True],
-				['sm_puppet_not',  'Not Puppet',  ['not_contains','not_contains'], self.dconfig.PUPPETS2, True],
+##				['sm_puppet_not',  'Not Puppet',  ['not_contains','not_contains'], self.dconfig.PUPPETS2, True],
 				['sm_prop_anim',   'Prop',        ['contains','not_contains'],     self.dconfig.PROPS2,   True],
 				['sm_puppet_count','Pup. Count',  ['is','is_not'],                 map(str, range(0,15)), True],
 				['sm_passes',      'Layers',      ['contains','not_contains'],     self.dconfig.LAYERS, True],
@@ -358,7 +360,6 @@ class _Box_SmShotData(sidebar_box2.Box_FilterRows):
 		self.textSearchColumns.setFocusPolicy(Qt.NoFocus)
 		for name, code in self.dconfig.TEXTSEARCH_COLUMNS:
 			self.textSearchColumns.addItem(name)
-		self.textSearchColumns.setCurrentIndex(1)
 		row = self._add_label_widget_pair('Search Text', self.textSearchColumns)
 
 		# text search ClearableLineEdit
@@ -370,7 +371,7 @@ class _Box_SmShotData(sidebar_box2.Box_FilterRows):
 		self.widgets.append(self.textSearch)
 
 		def onChangeSearchColumn(*x):
-			self.__debug('')
+			self._debug('')
 			if self.textSearch.text():
 				self.onChanged()
 		self.textSearchColumns.currentIndexChanged.connect(onChangeSearchColumn)
@@ -383,6 +384,7 @@ class _Box_SmShotData(sidebar_box2.Box_FilterRows):
 
 	def _buildTagsRow(self, api_cache, project_id):
 		tagFiltersHack(self, api_cache, project_id)
+
 
 	def __buildTagsRow(self, api_cache, project_id):
 		import qshot.api.cache as api_cache
@@ -440,6 +442,15 @@ class _Box_SmShotData(sidebar_box2.Box_FilterRows):
 
 	def getCondition(self, caller='?'):
 		return sidebar_filters_compat.Box_SmShotData__getCondition(self, caller)
+
+
+	def clearSelection(self, blockSignals=False):
+		sidebar_box2.Box2.clearSelection
+		textSearch = qth.getValue(self.textSearchColumns)
+		super(_Box_SmShotData, self).clearSelection(blockSignals)
+		# Restore value in TextSearch combo
+		qth.setComboValue(self.textSearchColumns, textSearch, True)
+
 
 	def saveBoxSettings(self, caller=''):
 		super(_Box_SmShotData, self).saveBoxSettings(caller)

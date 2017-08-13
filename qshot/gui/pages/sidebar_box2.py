@@ -11,15 +11,17 @@ import qshot.lib.debug
 import sidebar_widgets as sbwidgets
 import filterwidgets
 
-COMBO_WIDTH = 1
+_LOGNAME = loggers.get_logname(__file__)
 
 class Box2(q.QFrame):
 ##    signal_box2_changed = QtCore.pyqtSignal(object)
 	signal_box_changed_2015 = QtCore.Signal(object)
+	_debug = loggers.register_logger(_LOGNAME+'SideBar').debug
 	_boxType = None
 
 
 	def __init__(self, parent, name, config_page, height=None, **swallow):
+		self._debug('')
 		super(Box2, self).__init__(parent)
 		assert isinstance(parent, QtGui.QWidget)
 		assert isinstance(name, basestring)

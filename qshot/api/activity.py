@@ -92,8 +92,7 @@ ACTIONS = {
         'show_thumbnail': True,
         'icon': qicons.shotgun.Version},
 
-    'take_created':{
-    'icon': qicons.film.camera_negative},
+    'take_created':{'icon': qicons.film.camera_negative},
     'xsheet_create':     {'icon': qicons.filetypes.csv},
     'audio_create':      {'icon': qicons.filetypes.wav},
     'maya_scene_setup':  {'icon': qicons.filetypes.ma},
@@ -101,6 +100,7 @@ ACTIONS = {
 
     'take_create':       {'icon': qicons.film.camera_negative},
 
+    'link_shots':       {'icon': qicons.shotgun.Cut},
     #'update_bid_days'
     # editorial_change_shot_length
     # import_shots

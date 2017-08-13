@@ -25,7 +25,6 @@ def wing(ignore_errors=True):
 			sys.path.append(pth)
 		import wingdbstub
 		wingdbstub.Ensure()
-		print "Wing'a Ding Ding", __file__
 	except Exception as err:
 		if not ignore_errors:
 			raise(err)
@@ -43,7 +42,8 @@ def show_logwindow():
 	if not qshot.loggers.LOGGING:
 		raise UserWarning('Logging is disabled')
 	qshot.loggers.LOGGING = True
-	os.startfile(qshot.ROOT_EXTERNAL + '/logview/logview3.pyw')
+	import subprocess
+	subprocess.Popen('"%s" "%s/logview/logview3.pyw"' % (qshot.PYTHONW, qshot.ROOT_EXTERNAL))
 
 
 def build_reload_button(parent, parentLayout=None):
