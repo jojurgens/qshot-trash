@@ -1,3 +1,23 @@
+
+
+def seq_per_day(projectname, step):
+	# dbconfig
+	SEC_PER_DAY = {
+	    'default': {'layout': 140,
+	                'anim': 15},
+	    'elias': {'layout': 40,
+	              'anim': 5.3,},
+	    'knerten4': {'anim': 5}}
+
+	conf = SEC_PER_DAY.get(projectname, SEC_PER_DAY['default'])
+	return conf.get(step, conf.get('anim', SEC_PER_DAY['default']['anim']))
+
+if __name__=='__main__':
+	for prj, step in [('elias', 'layout'), ('elias', 'block'),
+	                  ('kutoppen', 'layout'), ('kutoppen', 'block'),
+	                  ('knerten4', 'layout'), ('knerten4', 'anim')]:
+		print prj, step, seq_per_day(prj, step)
+
 if __name__=='__main__':
 	def slash(pr):
 		if pr.path_root:
