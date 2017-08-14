@@ -93,7 +93,7 @@ class ColumnConfig(object):
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
 
 		self.set_colors()
-		self.set_tooltip()
+		self.setHeaderToolTips()
 
 
 	def _add_auditing_columns(self, DEPRECATE_datatype=None, defaultWidths=None,
@@ -165,9 +165,9 @@ class ColumnConfig(object):
 	def set_colors(self):
 		pass
 
-	def set_tooltip(self):
+	def setHeaderToolTips(self):
 		pass
-	setToolTip = set_tooltip
+
 
 
 class ColumnConfig2(ColumnConfig):
@@ -190,7 +190,7 @@ class ColumnConfig2(ColumnConfig):
 			self.insert_task_columns(insert_after=self._insert_tasks_after_column)
 		self.do_that_thing()
 		self.addExtraStuff()
-		self.setToolTip()
+		self.setHeaderToolTips()
 
 	def addExtraStuff(self):
 		pass

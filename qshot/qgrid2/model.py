@@ -269,7 +269,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 	afterSort = QtCore.pyqtSignal(int, int, bool)
 
 
-	def data(self, index, role):
+	def data(self, index, role, secretArgument=''):
 		# Most data() functionality is unused. This is never called with DisplayRole
 		# or EditRole - only tooltip role. We're changing this to use
 		#``item.rowObject.getRowDataX``, and should probably allow using this
@@ -280,8 +280,11 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 				        Qt.DecorationRole):
 			return None
 
-		if role != Qt.ToolTipRole:
-			raise qshot.FUCK_THIS_SHIT('semen')
+		if role == Qt.DisplayRole:
+			if secretArgument != 'DisplayRole':
+				raise qshot.FUCK_THIS_SHIT('wrong role')
+		elif role != Qt.ToolTipRole:
+				raise qshot.FUCK_THIS_SHIT('wrong role')
 
 		if not index.isValid():
 			return None

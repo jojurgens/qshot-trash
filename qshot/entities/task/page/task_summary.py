@@ -185,7 +185,7 @@ if 1:
 			raise KeyError('TaskSummaryCell.get_sort_value(%s)' % what)
 
 class __TaskDetailsCell(qgrid_data.Cell):
-
+	"""
 	def set_data(self, task=None):
 		step, attr = self.colName.split(':')[1].split('.')
 		if not task:
@@ -207,7 +207,7 @@ class __TaskDetailsCell(qgrid_data.Cell):
 		else:
 			self.value_sort = 'zzzzzz'
 			self.value_display = ''
-		return self.value_display
+		return self.value_display"""
 
 
 class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
@@ -972,6 +972,8 @@ import qshot.entities.task.page.ui.task_summary_html as crap
 
 class TaskHtmlSummary(object):
 	def task_summary(self, task, webpage=False):
+		if not task:
+			return ''
 		if '_metadata' not in task:
 			task.update(read._fetch_more_taskdata(task['id']))
 		if 'metadata' not in task:

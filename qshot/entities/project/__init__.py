@@ -7,6 +7,8 @@ def seq_per_day(projectname, step):
 	                'anim': 15},
 	    'elias': {'layout': 40,
 	              'anim': 5.3,},
+	    'kutoppen': {'layout': 30,
+	                 'anim': 5.5,},
 	    'knerten4': {'anim': 5}}
 
 	conf = SEC_PER_DAY.get(projectname, SEC_PER_DAY['default'])

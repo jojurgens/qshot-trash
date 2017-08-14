@@ -576,7 +576,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 				                                'str', True, {'hidden': True,
 				                                              'columnGroup': 'Task Details',
 				                                              'width':80,
-				                                              'cellClass': task_summary.TaskDetailsCell,
+				                                              #'cellClass': task_summary.TaskDetailsCell,
 				                                              'headerIcon': config_tasks.get_step_icon(step).getQPixmap(),
 				                                              'textColor': Color2('#B38481')}))
 				i += 1
@@ -586,7 +586,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 				                                              'step': step,
 				                                              'columnGroup': 'Task Details',
 				                                              'width':80,
-				                                              'cellClass': task_summary.TaskDetailsCell,
+				                                              #'cellClass': task_summary.TaskDetailsCell,
 				                                              'headerIcon': config_tasks.get_step_icon(step).getQPixmap(),
 				                                              'textColor': Color2('#B38481')}))
 
@@ -616,7 +616,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 		# ------------------------------------------------------------------------------
 
-	def setToolTip(self):
+	def setHeaderToolTips(self):
 		columns = self.columns_by_name
 		TIPS = {
 		    'version_latest': ('The most recent playblast/render of the shot, depending on what '
@@ -665,46 +665,45 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 					columns[code]['headerTooltip'] = tip
 
 
+		# Editorial columns
+		_tip = '''\
+	    The in/out point of the shot in the Maya timeline.
 
-##	def set_tooltip(self):
-##		_tip = '''\
-##	    The in/out point of the shot in the Maya timeline.
-##
-##	    The Maya frame numbers will (normally) correspond with
-##	    the frame numbering when rendering.
-##
-##	    source_in | <-------------------------------------------------------------------------------> | source_out
-##	      head_in |----> <-------cut_in  --------------------------------------  cut_out-----> | <----| tail_out
-##	              |      <-------edit_in --------------------------------------  edit_out----->|
-##	                           |--------------|------------------------------------------------|-------------|
-##	                           |--------------|------------------------------------------------|-------------|
-##	    '''
-##
-##		if 'cut_in' in self.columns_by_name:
-##			_tip = '''\
-##The in/out point of the shot in the Maya timeline. These are usually
-##different than the frame numbers in the final edit (Premiere/FinalCut)
-##and Maya's Camera Sequencer. They are usually the same as the frame
-##numbers that are used when rendering.'''
-##			self.columns_by_name['cut_in']['tooltip'] = _tip
-##			self.columns_by_name['cut_out']['tooltip'] = _tip
-##
-##		if 'edit_in' in self.columns_by_name:
-##			_tip = '''\
-##The shot's in/out in the sequence. These numbers
-##are used in the Maya Camera Sequencer.'''
-##			self.columns_by_name['edit_in']['tooltip'] = _tip
-##			self.columns_by_name['edit_out']['tooltip'] = _tip
-##
-##		if 'scenename' in self.columns_by_name:
-##			self.columns_by_name['scenename']['tooltip'] = 'The Maya scene file that contains this shot'
-##
-##
-##		if 'solan' in self.projectname:
-##			import qshot.gui.pages.details_config as cnf
-##			for code, col in self.columns_by_name.items():
-##				if 'f_'+code in cnf.CONFIG:
-##					col['tooltip'] = cnf.CONFIG['f_'+code].get('help', '')
+	    The Maya frame numbers will (normally) correspond with
+	    the frame numbering when rendering.
+
+	    source_in | <-------------------------------------------------------------------------------> | source_out
+	      head_in |----> <-------cut_in  --------------------------------------  cut_out-----> | <----| tail_out
+	              |      <-------edit_in --------------------------------------  edit_out----->|
+	                           |--------------|------------------------------------------------|-------------|
+	                           |--------------|------------------------------------------------|-------------|
+	    '''
+
+		if 'cut_in' in self.columns_by_name:
+			_tip = '''\
+The in/out point of the shot in the Maya timeline. These are usually
+different than the frame numbers in the final edit (Premiere/FinalCut)
+and Maya's Camera Sequencer. They are usually the same as the frame
+numbers that are used when rendering.'''
+			self.columns_by_name['cut_in']['tooltip'] = _tip
+			self.columns_by_name['cut_out']['tooltip'] = _tip
+
+		if 'edit_in' in self.columns_by_name:
+			_tip = '''\
+The shot's in/out in the sequence. These numbers
+are used in the Maya Camera Sequencer.'''
+			self.columns_by_name['edit_in']['tooltip'] = _tip
+			self.columns_by_name['edit_out']['tooltip'] = _tip
+
+		if 'scenename' in self.columns_by_name:
+			self.columns_by_name['scenename']['tooltip'] = 'The Maya scene file that contains this shot'
+
+
+		if 'solan' in self.projectname:
+			import qshot.gui.pages.details_config as cnf
+			for code, col in self.columns_by_name.items():
+				if 'f_'+code in cnf.CONFIG:
+					col['tooltip'] = cnf.CONFIG['f_'+code].get('help', '')
 
 if __name__=='__main__':
 	from qshot.qt import QtGui

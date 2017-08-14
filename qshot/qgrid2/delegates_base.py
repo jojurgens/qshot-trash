@@ -848,7 +848,7 @@ class BaseDelegate(GridDelegate):
 			self._doc.setDefaultFont(option.font)
 			option.displayAlignment = Qt.AlignTop
 
-			text = model.data(index, QtCore.Qt.DisplayRole)
+			text = model.data(index, QtCore.Qt.DisplayRole, 'DisplayRole')
 			text += ': ' + str(index.internalPointer()).split(' ')[-1][:-1]
 			self._doc.setHtml(text)
 
