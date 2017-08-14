@@ -268,14 +268,20 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 	beforeSort = QtCore.pyqtSignal(int, int, bool)
 	afterSort = QtCore.pyqtSignal(int, int, bool)
 
-	# most data() functionality removed in grouping branch
-	#@_timing2
+
 	def data(self, index, role):
+		# Most data() functionality is unused. This is never called with DisplayRole
+		# or EditRole - only tooltip role. We're changing this to use
+		#``item.rowObject.getRowDataX``, and should probably allow using this
+		# for getting display, edit and real value (UserRole)
 		if role not in (Qt.DisplayRole,
 				        Qt.EditRole,
 				        Qt.ToolTipRole,
 				        Qt.DecorationRole):
 			return None
+
+		if role != Qt.ToolTipRole:
+			raise qshot.FUCK_THIS_SHIT('semen')
 
 		if not index.isValid():
 			return None
@@ -311,26 +317,33 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 		cell = item.getRowCell(index.column(), eager=True, caller='Model.data>')
 
+		# QGRID2 REFACTOR 2019 - no longer instance cell!
+		itemX, colConfigX, rowDataX, cellDataX =  item.rowObject.getRowDataX(index, item)
 
 		if not cell:
 			# fastgrid - is this ever reached?
 			if role == Qt.DisplayRole:
-				return 'fuck whaaaaaat'
+				raise qshot.FUCK_THIS_SHIT('this aint supposed to happen 1')
 			if role == Qt.EditRole:
-				return 'fuck whaaaaaat'
-			return None
+				raise qshot.FUCK_THIS_SHIT('this aint supposed to happen 2')
+			raise qshot.FUCK_THIS_SHIT('this aint supposed to happen 3')
 
 
 		if role == Qt.DisplayRole:
 			# The actual text that will be shown in the field
 			if qgrid_config.MODELTEST:
 				if isinstance(cell, basestring):
-					return cell
+					raise TypeError('cell is string')
+			if cell.value_display != 'MISSING DATA PLACEHOLDER' \
+			   and cell.value_display != cellDataX['display']:
+				raise RuntimeError('cell.value_display mismatch')
 			return cell.value_display
 
 		elif role == Qt.EditRole:
 			# The data to show when editing the field
-			return cell.get('value_edit', cell.get('value'))
+			editValue = cell.get('value_edit', cell.get('value'))
+			if editValue != cellDataX['edit']:
+				raise RuntimeError('cell.value_edit mismatch')
 
 		elif role == Qt.ToolTipRole:
 ##-			# tooltip - this is done in too many ways
@@ -341,6 +354,9 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 ##-				return cell['tooltip']
 			if cell._columnConfig.setters['tooltip']:
 				return cell._columnConfig.setters['tooltip'](self, cell)
+			elif hasattr(cell._columnConfig, 'toolTipSetter2019'):
+				return cell._columnConfig.toolTipSetter2019(self, itemX, colConfigX, rowDataX, cellDataX)
+
 			elif cell['tooltip']:
 				return cell['tooltip']
 			else:
@@ -459,9 +475,8 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 		childItem = self.getItem(index, 'parent')
 
-		if not isinstance(childItem, TreeItem):
-			raise Exception('fuck fuck fuck')
-			return QtCore.QModelIndex()
+		if childItem.__class__.__name__ not in ('TreeItem','RootItem','GroupItem'):
+			raise TypeError('childItem isnt instance of TreeItem')
 
 		parentItem = childItem.parent()
 		if STORE_REFACTOR and not parentItem:
