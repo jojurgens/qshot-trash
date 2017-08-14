@@ -914,8 +914,10 @@ class TaskHtmlSummary(object):
 
 		tooltip = html.format(**data)
 		tooltip = tooltip.replace('`','<').replace('^','>')
+		if 'qshot-dev' in __file__:
+			import cgi
+			tooltip =  '%s<pre>%s</pre>' % (tooltip, cgi.escape(tooltip))
 		return tooltip
-
 
 	def _create_entry(self, task, data, delegates_scratch, webpage=False):
 		html = """
