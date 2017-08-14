@@ -308,6 +308,8 @@ class UpdatePreview(UserList):
 						entry[k.capitalize()+' (new value)'] = x[k]
 				rows.append(entry)
 		rows = sorted(rows, key=lambda x: (x['entity_type'],x['Task']))
+		if not rows:
+			return 'No changes'
 
 		import jinja2
 		table = jinja2.Environment().from_string(qshot._ipython.LIST_TABLE_TEMPLATE)

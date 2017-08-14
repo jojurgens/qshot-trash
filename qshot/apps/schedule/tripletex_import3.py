@@ -1483,7 +1483,7 @@ def main(projectname, csv_path):
 
 	if 'qshot-dev' in __file__:
 		RAW_INPUT = False
-		reader.rows()
+		reader.rows(entity='fishnet_trap_rig')
 		reader.tasks.changes()
 
 	updates = update_db_tasks('', projectname, reader.tasks,
