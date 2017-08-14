@@ -35,14 +35,14 @@ like this: ::
                   'user': 'Frode'}],
         'text': [],
         'total_hours': 3.75}}}
-		
+
 Update Qshot
 ============
 
     * Extract the relevant Tripletex entry for each shot's sequence. Each
       entry shows all the hours worked and all the artists for each step on
       the sequence, and is formatted like this:
-    
+
     * Note that we will set the *same* values for each step's task on all
       shots in the sequence - since we're tracking work on a sequence by
       sequence basis, while the actual tasks are on a shot by shot basis. We
@@ -121,6 +121,7 @@ import qshot._ipython
 import qshot.config_tasks as config_tasks
 import _tripletex_import_repr as tx_repr
 from qshot.lib.debug import wing
+import qshot.entities.project as projectconfig
 
 print 'Qshot', qshot.__version__
 print __file__
@@ -202,7 +203,7 @@ class TruckerTexas(object):
 				# Ignore rows with no comment
 				self.logentries_ignored.append(row)
 			elif not any([row[NAME].lower().startswith(x) for x in NAME_CAN_START_WITH]):
-				# Ignore rows where the Activity name doesnt start with 
+				# Ignore rows where the Activity name doesnt start with
 				# ('asset','sequence','seq','shot','char:','prop:','set:')
 				self.logentries_ignored.append(row)
 			else:
@@ -353,6 +354,46 @@ class TruckerTexas(object):
 	         step=None, user=None, entity='', link_type='', unresolved=False,
 	         min_hours=None, max_hours=None, hours=None, days=None,
 	         min_date=None, max_date=None, date=None, week=None, this_week=False):
+		"""
+		Generates HTML table showing all Tripletex rows that contain Qshot tasks.
+
+		This can called with a number of filtering arguments, to limit which rows
+		are shown. For example:
+
+		 `reader.rows(entity='stella', user='randi')`
+		 `reader.rows(entity=['stella',hagbart'], user='randi')`
+		 `reader.rows(min_date='2016-07-01')`
+		 `reader.rows(step='model', week=25, min_hours=4)`
+
+		 `reader.rows(entity = ['elias_lunvik','kula'],
+					step = ['rig','shapes'],
+					user = 'frode',
+					min_date = '2016-06-01',
+					max_date = '2016-06-30',
+					order_by='entity')`
+
+		`order_by` specifies how to sort the table. Possible values are *'entity'* (the linked entity's name), *'date_newest'* to sort by date with the newest first, and *'date_oldest'* to sort by date with the oldest first. The default is date_newest.
+
+		The following filters are supported:
+
+
+		| Argument      | Type       | Comment                                                         |
+		|---------------|------------|-----------------------------------------------------------------|
+		| `entity`      | str/list   | Asset or sequence name(s)                                       |
+		| `step`        | str/list   | For example *'model'*, or *['model','rig']*                     |
+		| `link_type`   | str        | *'Asset'* or *'Sequence'*                                       |
+		| `unresolved`  | bool       | All rows with unknown words in comment                          |
+		| `user`        | str        | The Qshot username (usually the first name)                     |
+		| `min_hours`   | float      | Minimum number of hours worked (rounded off to nearest integer) |
+		| `max_hours`   | float      | Maximum number of hours worked (rounded off to nearest integer) |
+		| `week`        | int        | Calendar week number                                            |
+		| `this_week`   | bool       | Nobody can remember which week this is                          |
+		| `date`        | str        | For example `'2016-05-35'`                                      |
+		| `min_date`    | str        | For example `'2016-05-35'`                                      |
+		| `max_date`    | str        | For example `'2016-05-35'`                                      |
+
+
+		"""
 		if self._critical_errors():
 			return
 		filters = locals().copy()
@@ -428,6 +469,7 @@ def _get_tasks_from_db(entity_types, projectname, filters=''):
 	tasks = db.execute(querystr)
 
 	task_linked_entities = []
+
 	for t in tasks:
 		task_linked_entities.append('_'.join(t['code'].split('_')[:-1]))
 	task_linked_entities = sorted(set(task_linked_entities))
@@ -946,7 +988,7 @@ def set_seq_length(projectname, seqs=None, commit=True):
 
 
 def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_path='',
-                    raw_input_=False, print_changes=True):
+                    raw_input_=False, print_changes=True, preview=False):
 	"""
 	Takes a ``TaskSummaryList`` containing ``TaskSummary`` instances.
 	Each ``TaskSummary`` represents all TripleRow entries for ONE task. It shows all
@@ -957,11 +999,13 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 	while the actual tasks are on a shot by shot basis. We should support both
 	sequence based and shot-based workflows at some point in the future
 	"""
+	if preview:
+		commit, print_changes = False, True
 	options = {'commit': commit, 'csv_path': csv_path, 'entity_type': entity_type,
-	           'raw_input': raw_input_, 'print_changes': print_changes}
+	           'raw_input': raw_input_, 'print_changes': print_changes, 'preview': preview}
 	del(commit, csv_path, raw_input_, print_changes, entity_type)
 
-	if not options['commit']:
+	if not options['commit'] and not options['preview']:
 		warnings.warn('commit is False, so no changes will be applied')
 
 	#---------------------------------------------------------------------------
@@ -980,12 +1024,6 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 
 	# `task_summaries` is dict of `TaskSummary` entries, keyed by dbtask id
 	task_summaries = dict((x['id'],x) for x in task_summaries)
-##	if 'qshot-dev' in __file__:
-##		# debug days_adjust fail
-##		db_tasks = m.Task.find(m.Task.code=='q002.0_anim',
-##		                       m.Task.projectname=='kutoppen',
-##		                       joinedload=['shot'],
-##		                       precommit=False)
 	if options['entity_type']=='Asset':
 		db_tasks = m.Task.find(m.Task.id.in_(task_ids),
 		                       m.Task.asset_id != None,
@@ -994,11 +1032,11 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 	elif options['entity_type']=='Sequence':
 		db_tasks = m.Task.find(m.Task.id.in_(task_ids),
 		                       m.Task.sequence_id != None,
-		                       joinedload=['shot'],
+		                       joinedload=['shot','sequence'],
 		                       precommit=False)
 	else:
 		db_tasks = m.Task.find(m.Task.id.in_(task_ids),
-		                       joinedload=['shot','asset'],
+		                       joinedload=['shot','asset','sequence'],
 		                       precommit=False)
 
 	if any([x.sequence_id for x in db_tasks]):
@@ -1012,7 +1050,10 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 		# `tasksummary` is a `TaskSummary` instance, which contains
 		# all log entries for one task, and the `total_task_hours` value
 		tasksummary = task_summaries.get(dbtask.id)
-		if tasksummary:
+		if not tasksummary:
+			raise Exception('Failed to get task summary for %s' % dbtask)
+
+		if 1:
 			# WORKED -----------------------------------------------------------
 			# `total_task_hours` is the sum of all `TripleRow` instances per task,
 			# which gives us the total number of days worked on it
@@ -1029,32 +1070,44 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 ##				continue
 
 			# BID DAYS ---------------------------------------------------------
-			if dbtask.link_type=='Sequence':
+			if dbtask.link_type == 'Asset':
+				# Asset was disabled for a while. Let's see if it still works...
+
+				# If this is an asset task, we'll use the bid_days that have
+				# been set manually
+				bid_days = dbtask.bid_days
+
+			elif dbtask.link_type=='Sequence':
 				if dbtask.status=='omt':
-					continue # fix this
+					continue # fix this - and should this only be on Sequence tasks?
+
 				# Just set seq bid_days right away if needed and fuck all,
 				# since seq length may have changed since last time
 				seq = dbtask.sequence
 				x, seq_shots = None, None
+				fps = seq.project.fps or 24
+
 				# Use default for layout; Shot.sec_per_day OR default for anim
 				if dbtask.step=='layout':
-					bid_days = seq.cut_duration / 24 / SEC_PER_DAY['layout']
+					seq_per_day = projectconfig.seq_per_day(projectname, 'layout')
+					bid_days = seq.cut_duration / fps / seq_per_day
 				elif dbtask.step=='anim':
 					seq_shots = shots.get(seq.id)
 					if seq_shots:
 						if projectname=='knerten4':
-							shot_bid_days = [(x['cut_duration'] / 24) / 5
+							shot_bid_days = [(x['cut_duration'] / fps) / 5
 							                 for x in seq_shots]
 							bid_days = sum(shot_bid_days)
 						elif all([x['sec_per_day'] for x in seq_shots]):
-							shot_bid_days = [(x['cut_duration'] / 24) / x['sec_per_day']
+							shot_bid_days = [(x['cut_duration'] / fps) / x['sec_per_day']
 								             for x in seq_shots]
 							bid_days = sum(shot_bid_days)
 						else:
+							seq_per_day = projectconfig.seq_per_day(projectname, 'layout')
 							warnings.warn('`sec_per_day` not set on all shots.'
-							              ' Using default to calculate anim bid_days')
+							              ' Using default value to calculate anim bid_days')
 							print ('`sec_per_day` not set on all shots in sequence %s' % seq.code)
-							bid_days = seq.cut_duration / 24 / SEC_PER_DAY['anim']
+							bid_days = seq.cut_duration / fps / seq_per_day
 					else:
 						# No shots on sequence. Skipping.
 						continue
@@ -1075,13 +1128,9 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 						or round(dbtask.bid_days, ROUND) != round(bid_days, ROUND))\
 						and not (dbtask.bid_days==0 and bid_days==0):
 						ADD_BATCH_ENTRY(dbtask, 'bid_days', bid_days, BATCH_UPDATES)
+			else:
+				raise Exception('Unknown entity type')
 
-# ASSET DISABLED
-##			else:
-##				# If this is an asset task, we'll use the bid_days that have
-##				# been set manually
-####				worked   = dbtask.worked or 0
-##				bid_days = dbtask.bid_days
 			# DAYS ADJUST-------------------------------------------------------
 			if dbtask.step in ('layout','anim'):
 				days_adjust = hackfix_days_adjust(dbtask)
@@ -1102,8 +1151,19 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 			del(days_adjust, worked)
 
 			metadata = {'total_hours': tasksummary['total_task_hours'],
-			            'days': tasksummary['days'],
-			            'summary': tasksummary['summary']}
+			            'days': tasksummary['days'][:],
+			            'summary': tasksummary['summary'][:]}
+
+			# cast datetime instances to string, so we can compare with saved dict
+			for i, day in enumerate(metadata['days']):
+				day = metadata['days'][i] = day.copy()
+				day['date'] = day['date'].strftime('%Y-%m-%d')
+
+			for i, summary in enumerate(metadata['summary']):
+				summary = metadata['summary'][i] = summary.copy()
+				summary['start'] = summary['start'].strftime('%Y-%m-%d')
+				summary['end'] = summary['end'].strftime('%Y-%m-%d')
+
 			if dbtask._metadata:
 				if eval(dbtask._metadata) != metadata:
 					ADD_BATCH_ENTRY(dbtask, '_metadata', str(metadata), BATCH_UPDATES)
@@ -1111,9 +1171,6 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 				ADD_BATCH_ENTRY(dbtask, '_metadata', str(metadata), BATCH_UPDATES)
 			del(tasksummary, metadata)
 
-		else:
-			# Not sure if this is actually reached.
-			raise Exception('Made it Ma, top of the world')
 
 ##			bid_days    = dbtask.bid_days or 0
 ##			days_adjust = dbtask.days_adjust or 0
@@ -1150,96 +1207,105 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 ##			UPDATES2.append(changes)
 ##		del(batch_entry, changes)
 
-	if not BATCH_UPDATES:
-		print '\n' + '-'*80
-		print 'No changes to save on asset or sequence tasks'
-		if options['raw_input'] and (not options['entity_type']
-		                             or options['entity_type']=='Sequence'):
-
-			copy_seq_to_shot(projectname) # HACK
-			raw_input('Press Enter to quit')
-			sys.exit(0)
-
-		elif options['print_changes']:
-			print 'No changes to save'
-			return False
-	else:
-		# add changes to text list for printing. Note that there may be cases where
-		# we only update the metadata, which we won't print
-		updates_text = []
-		for key in sorted(BATCH_UPDATES.keys()):
-			for x in BATCH_UPDATES[key]['__text']:
-				updates_text.append(x)
-
-		if options['print_changes']:
-			# Glitch: Metadata gets written no matter what, even if it doesn't have any changes
-			print 'CHANGES:' if options['commit'] else 'PREVIEW:'
-##			print '\n'.join(sorted([x for x in updates_text if 'remaining' not in x]))
-			print '\n'.join(sorted(updates_text))
-
-		if updates_text and options['raw_input'] \
-		   and options['raw_input'] and not options['entity_type']:
+	if not options['preview']:
+		if not BATCH_UPDATES:
 			print '\n' + '-'*80
-			raw_input('\nPress Enter to submit changes to the database')
+			print 'No changes to save on asset or sequence tasks'
+			if options['raw_input'] and (not options['entity_type']
+				                         or options['entity_type']=='Sequence'):
 
-	if BATCH_UPDATES and options['commit']:
-		if updates_text:
-			date = Path(options['csv_path']).modified().datetime
-			activity = m.Activity(code = 'tripletex_update_task_'+date.strftime('%Y-%m-%d_%H.%M.%S'),
-			                      name = 'Tripletex update task',
-			                      group= 'tripletex_update',
-			                      project_id = db_tasks[0].project_id,
-			                      projectname = db_tasks[0].projectname,
-			                      text = ('Exported from Tripletex %s - %i changes.'
-			                              % (date.strftime('%Y-%m-%d %H.%M.%S'),
-			                                 len(updates_text))),
-			                      data = {'source': options['csv_path'],
-			                              'source_date': date,
-			                              'changes': updates_text})
-			activity.add_to_session()
+				copy_seq_to_shot(projectname) # HACK
+				raw_input('Press Enter to quit')
+				sys.exit(0)
+
+			elif options['print_changes']:
+				print 'No changes to save'
+				return False
+		else:
+			# add changes to text list for printing. Note that there may be cases where
+			# we only update the metadata, which we won't print
+			updates_text = []
+			for key in sorted(BATCH_UPDATES.keys()):
+				for x in BATCH_UPDATES[key]['__text']:
+					updates_text.append(x)
+
+			if options['print_changes']:
+				# Glitch: Metadata gets written no matter what, even if it doesn't
+				# have any changes. 2017-08-13: may have been fixed now
+				print 'CHANGES:' if options['commit'] else 'PREVIEW:'
+	##			print '\n'.join(sorted([x for x in updates_text if 'remaining' not in x]))
+				print '\n'.join(sorted(updates_text))
+
+			if updates_text and options['raw_input'] \
+			   and options['raw_input'] and not options['entity_type']:
+				print '\n' + '-'*80
+				raw_input('\nPress Enter to submit changes to the database')
+
+		if BATCH_UPDATES and options['commit']:
+			if updates_text:
+				date = Path(options['csv_path']).modified().datetime
+				activity = m.Activity(code = 'tripletex_update_task_'+date.strftime('%Y-%m-%d_%H.%M.%S'),
+					                  name = 'Tripletex update task',
+					                  group= 'tripletex_update',
+					                  project_id = db_tasks[0].project_id,
+					                  projectname = db_tasks[0].projectname,
+					                  text = ('Exported from Tripletex %s - %i changes.'
+					                          % (date.strftime('%Y-%m-%d %H.%M.%S'),
+					                             len(updates_text))),
+					                  data = {'source': options['csv_path'],
+					                          'source_date': date,
+					                          'changes': updates_text})
+				activity.add_to_session()
 
 
-##		result = db.batch_update2(UPDATES)
-		print '\n' + '-'*80
-		print 'Updating database...\n'
-		for key, entry in BATCH_UPDATES.items():
-			for k, v in entry.items():
-				if k not in ('entity_type','id',) and not k.startswith('__'):
-					setattr(entry['__record'], k, v)
-					if entry['entity_type'] == 'Task' and k!='_metadata':
-						print 'UPDATE Task SET `%s` = "%s" WHERE id=%s;' % (k, v, entry['id'])
+	##		result = db.batch_update2(UPDATES)
+			print '\n' + '-'*80
+			print 'Updating database...\n'
+			for key, entry in BATCH_UPDATES.items():
+				for k, v in entry.items():
+					if k not in ('entity_type','id',) and not k.startswith('__'):
+						setattr(entry['__record'], k, v)
+						if entry['entity_type'] == 'Task' and k!='_metadata':
+							print 'UPDATE Task SET `%s` = "%s" WHERE id=%s;' % (k, v, entry['id'])
 
-		m.Task.commit()
-	else:
-		result = None
-	#return BATCH_UPDATES
+			m.Task.commit()
+		else:
+			result = None
+
+	return tx_repr.UpdatePreview(BATCH_UPDATES.values())
 
 
 def _add_batch_entry(entity, column, value, BATCH_UPDATES):
 	# Just set value straight away on entity
 	# We might want to use db.batch_update() later after the NEXT refactor
-	if value in (0,None,'',False) and getattr(entity, column) in (0,None,'',False):
+	old_value = getattr(entity, column)
+	if value in (0,None,'',False) and old_value in (0,None,'',False):
 		return
 
 	key = (entity.entity_type, entity.id)
 
 	BATCH_UPDATES.setdefault(key, {'entity_type': entity.entity_type,
 	                               'id': entity.id,
+	                               '__changed_columns': [],
 	                               '__record': entity,
 	                               '__entity_code': entity.code,
 	                               '__old_values':{},
 	                               '__text': []})
 
-
 	entry = BATCH_UPDATES[key]
 	entry[column] = value
-	if column != '_metadata':
-		entry['__old_values'][column] = getattr(entity, column)
+	if column == '_metadata':
+		entry['__old_values']['_metadata'] = eval(entity._metadata) if entity._metadata else {}
+		entry['__changed_columns'].append('_metadata')
+	else:
+		entry['__old_values'][column] = old_value
+		entry['__changed_columns'].append(column)
 		entry['__text'].append("{code:<20} Change '{column}' from {old} to {new}"\
 	                           .format(code = entity.code+':',
 	                                   column = column,
-	                                   old = getattr(entity, column),
+	                                   old = old_value,
 	                                   new = value))
+	pass
 
 
 #def update_sec_per_day(projectname):
@@ -1324,7 +1390,7 @@ def update_bid_days(projectname, commit=True):
 	       % (len(seqs), len(shot_ids), round(time.time()-tm, 3)))
 	set_seq_length(projectname, seqs)
 
-	#shottasks = m.Task.find(m.Task.projectname=='kutoppen', m.Task.shot_id!=None, precommit=False)
+	#shottasks = m.Task.find(m.Task.projectname==projectname, m.Task.shot_id!=None, precommit=False)
 	changes = []
 	for i, seq in enumerate(seqs):
 		seqchanges = False
@@ -1405,16 +1471,6 @@ def hackfix_days_adjust(seqtask):
 	return days_adjust
 
 
-
-
-##if __name__=='__main__':
-##	reader = TruckerTexas('kutoppen', CSV_DIR + '/tripletex_kutoppen.csv')
-##	shot_tasks = reader.shot_tasks
-##	asset_tasks = reader.asset_tasks()
-##	shot_tasks.write_csv()
-##	asset_tasks.write_csv()
-##	asset_tasks
-
 RAW_INPUT = True
 def main(projectname, csv_path):
 	kwargs = {}
@@ -1426,6 +1482,7 @@ def main(projectname, csv_path):
 	                      path=csv_path, **kwargs)
 
 	if 'qshot-dev' in __file__:
+		RAW_INPUT = False
 		reader.rows()
 		reader.tasks.changes()
 
@@ -1433,18 +1490,19 @@ def main(projectname, csv_path):
                               commit = True, #'qshot-dev' not in __file__,
                               csv_path = reader._csv_path,
                               raw_input_= RAW_INPUT,
+	                          preview = False,
                               print_changes = True)
 	# todo: pass changed sequences to this function
-	copy_seq_to_shot('kutoppen')
+	copy_seq_to_shot(projectname)
 
 	if RAW_INPUT:
 		raw_input('Done')
 
 if __name__=='__main__':
+	PROJECTNAME = 'elias'
 	import time
 	if 'qshot-dev' in __file__:
-		#main('knerten4', CSV_DIR + '/tripletex_kutoppen.csv')
-		main('kutoppen', CSV_DIR + '/tripletex_kutoppen.csv')
+		main(PROJECTNAME, '%s/tripletex_%s.csv' % (CSV_DIR, PROJECTNAME))
 	else:
 		try:
 			main()

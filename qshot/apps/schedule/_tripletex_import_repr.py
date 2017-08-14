@@ -28,7 +28,8 @@ def repr_tripletext_reader(self):
 
 
 class ReaderRowsPreview(object):
-	"""Generates HTML table showing all Tripletex rows that contain Qshot tasks.
+	"""
+	Generates HTML table showing all Tripletex rows that contain Qshot tasks.
 
 	This can called with a number of filtering arguments, to limit which rows
 	are shown. For example:
@@ -39,11 +40,11 @@ class ReaderRowsPreview(object):
 	 ``reader.rows(step='model', week=25, min_hours=4)``
 
 	 ``reader.rows(entity = ['elias_lunvik','kula'],
-	            step = ['rig','shapes'],
-	            user = 'frode',
-	            min_date = '2016-06-01',
-	            max_date = '2016-06-30',
-	            order_by='entity')``
+	             step = ['rig','shapes'],
+	             user = 'frode',
+	             min_date = '2016-06-01',
+	             max_date = '2016-06-30',
+	             order_by='entity')``
 
 	``order_by`` specifies how to sort the table. Possible values are *'entity'*
 	(the linked entity's name), *'date_newest'* to sort by date with the
@@ -279,6 +280,44 @@ def TaskData_repr_html(self):
 ####				    date     = entry['dato'],
 ####				    entities = ','.join(entry['_entities']))
 ##		print text.format(data)
+
+from UserList import UserList
+class UpdatePreview(UserList):
+	columns = ['Task', 'Id',
+	           'Remaining (old value)', 'Remaining (new value)',
+	           'Worked (old value)', 'Worked (new value)']
+
+	def _repr_html_(self):
+		return self.html()
+
+	def html(self):
+		rows = []
+		for x in self:
+			if x['__changed_columns'] != ['_metadata']:
+				entry = {'Task': x['__entity_code'],
+					     'Id': x['id'],
+					     'entity_type': x['entity_type'],
+					     'Remaining (old value)':'',
+				         'Remaining (new value)':'',
+					     'Worked (old value)':'',
+				         'Worked (new value)':''}
+
+				for k in ['remaining', 'worked']:
+					if k in x or k in x['__old_values']:
+						entry[k.capitalize()+' (old value)'] = x['__old_values'][k]
+						entry[k.capitalize()+' (new value)'] = x[k]
+				rows.append(entry)
+		rows = sorted(rows, key=lambda x: (x['entity_type'],x['Task']))
+
+		import jinja2
+		table = jinja2.Environment().from_string(qshot._ipython.LIST_TABLE_TEMPLATE)
+		table = table.render(headers=self.columns,
+		                     rows=[[row[h] for h in self.columns] for row in rows])
+		table = table.replace('table-condensed"',' table-condensed; table-layout:fixed" ')
+		table = table.replace('<td ','<td ')
+		table = table.replace('"font-size:12px"', '"font-size:12px; width:400px"')
+		return table
+
 
 def strptime(date):
 	if isinstance(date, dt.date):
