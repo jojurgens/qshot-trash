@@ -192,7 +192,10 @@ class User(_b.EntityBase, DeclarativeBase):
 	lastname      = sq.Column(sq.Unicode(64))
 	shortname     = sq.Column(sq.Unicode(64))
 	ms_project_name=sq.Column(sq.Unicode(64))
-	login         = sq.Column(sq.String(256))
+	name_os       = sq.Column(sq.Unicode(256),
+	                          doc=('User name in Active Directory - or similar on Linux/Mac.'))
+	login         = sq.Column(sq.String(256),
+	                          doc=('Login name in Active Directory - or similar on Linux/Mac.'))
 	employee_id   = sq.Column(sq.Integer)
 	name          = sq.Column(sq.Unicode(77))
 	active        = sq.Column(sq.Boolean, default=1)
@@ -595,7 +598,7 @@ Scene.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Sequence.id')))
 class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Shot')
 	_force_project = True
-	
+
 	id = sq.Column(sq.Integer, primary_key=True, doc="Primary key", info={'no_events': True})
 
 	#projectname = sq.Column(sq.String(64))
