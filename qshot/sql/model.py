@@ -176,7 +176,10 @@ class User(_b.EntityBase, DeclarativeBase):
 	lastname      = sq.Column(sq.Unicode(64), nullable=True)
 	shortname     = sq.Column(sq.Unicode(64), nullable=True)
 	ms_project_name=sq.Column(sq.Unicode(64), nullable=True)
-	login         = sq.Column(sq.String(256), nullable=True)
+	name_os       = sq.Column(sq.Unicode(256),
+	                          doc=('User name in Active Directory - or similar on Linux/Mac.'))
+	login         = sq.Column(sq.String(256),
+	                          doc=('Login name in Active Directory - or similar on Linux/Mac.'))
 	employee_id   = sq.Column(sq.Integer)
 	name          = sq.Column(sq.Unicode(77), nullable=True)
 	active        = sq.Column(sq.Boolean, default=1)
