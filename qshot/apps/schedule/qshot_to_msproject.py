@@ -1,3 +1,5 @@
+# -*- coding: utf-8-*-
+
 import qshot
 from qshot import sdict
 from qshot.sql.model import Task, User
@@ -19,32 +21,35 @@ STATUS = {
     'fin':	100}
 
 
-def get_steps(entity_type):
-	STEPS = {}
-	if entity_type == 'Asset':
-		step_codes = ('design', 'model', 'proxy', 'texture', 'shading',
-		              'shapes', 'rig', 'sim', 'setdress')
-	else:
-		step_codes = ('layout', 'block', 'anim', 'sim', 'light', 'render', 'fx', 'vfx', 'comp')
-	for _i, _step in enumerate(step_codes):
-		STEPS[_step] = '%02d %s' % (_i, _step)
-	return STEPS
+##def get_steps(entity_type):
+##	STEPS = {}
+##	if entity_type == 'Asset':
+##		step_codes = ('design', 'model', 'proxy', 'texture', 'shading',
+##		              'shapes', 'rig', 'sim', 'setdress')
+##	else:
+##		step_codes = ('layout', 'block', 'anim', 'sim', 'light', 'render', 'fx', 'vfx', 'comp')
+##	for _i, _step in enumerate(step_codes):
+##		STEPS[_step] = '%02d %s' % (_i, _step)
+##	return STEPS
 
 #STEPS = get_steps('Shot')
 IGNORE_STEPS = ('edit','editorial', 'focus')
 PROJECTNAME = 'kutoppen'
-CUSTOM_FIELDS = False
+CUSTOM_FIELDS = True
 CATEGORY = False
 
 
 class TaskList(object):
 
 	def __init__(self, entity_type):
-		self.steps = [Steps3().Asset, Steps3().Shot][entity_type=='Shot']
+		self.entity_type = entity_type
+		self.steps = (Steps3().Shot if entity_type in ('Sequence','Shot')
+		              else Steps3().Asset)
+
 		users = User.find()
 		users = dict((u.shortname, u) for u in users)
+
 		self.project_id = None
-		self.entity_type = entity_type
 		self.TEXT = []
 
 		if entity_type=='Asset':
@@ -54,64 +59,75 @@ class TaskList(object):
 				              order_by=[Task.code])
 		else:
 			tasks = Task.find(Task.projectname==PROJECTNAME,
-				              Task.shot_id != None,
+				              Task.sequence_id!= None,
 				              joinedload=['sequence'],
 				              order_by=[Task.code])
 
 		#print '\t'.join('Name Task Status Artist Duration'.split(' '))
 		#self.TEXT.append('\t'.join('Name Task Status Artist Duration'.split(' ')))
 		rows = sdict()
+##		resolve = []
+##		for t in tasks:
+##			if t.usernames: # username
+##				user = get_user(t.usernames, users.values())
+##				resolve.append( '%s %s' % (t.usernames, user))
+##				#print t.usernames, '>', username
+##		for x in sorted(list(set(resolve))):
+##			print x
+
+		resolve = []
 		for t in tasks:
 			username = ''
 			if t.usernames:
-				username = get_user(t.usernames, users.values())
-##				if t.usernames == 'Otto': # elias hack
-##					username = users['Svein.Otto'].name
-##				else:
-##					username = users[t.usernames].name
+				user = get_user(t.usernames, users.values())
+				if user:
+					username = user.name_os
 
 			project_id  = '999'#str(t.project.project_id)
 			#entity_type = t.link_type
 			if entity_type=='Asset':
 				category    = t.asset.type.split(' ')[0]
-				entity      = t.asset.code
+				entity_name      = t.asset.code
+			elif entity_type=='Sequence':
+				category    = ''
+				entity_name      = t.sequence.code
 			else:
 				category    = t.shot.seqname
-				entity      = t.shot.code
+				entity_name      = t.shot.code
 
 			task        = '%s-%s' % (project_id, t.code)
 			status      = t.status or ''
-			duration    = t.worked or ''
-			if duration:
-				#duration = '%s hrs' % (duration*7.5)
-				duration = '%s days' % duration
 			if status in ('wtg','-1'):
 				status = ''
 			status_int = STATUS.get(status, 0)
 
 			#prinxt '\t'.join([t.asset.code, t.code, status, username, str(duration)])
 			rows.setdefault(project_id, {'Asset':sdict(),
-			                             'Shot': sdict()})
+			                             'Shot': sdict(),
+			                             'Sequence': sdict()})
+
 			if CATEGORY or self.entity_type=='Shot':
 				rows[project_id][self.entity_type].setdefault(category, sdict())
-				rows[project_id][self.entity_type][category].setdefault(entity, [])
+				rows[project_id][self.entity_type][category].setdefault(entity_name, [])
 			else:
-				rows[project_id][self.entity_type].setdefault(entity, [])
+				rows[project_id][self.entity_type].setdefault(entity_name, [])
 
 			entry = {
 				'project':      t.project,
 				'project_code': t.project.code,
 				'project_id':   t.project.project_id,
 				'entity_type':  self.entity_type,
-				'task':         '%s-%s' % (project_id, t.code),
-				'weight':       999,
+				'task':         t.code, #'%s-%s' % (project_id, t.code),
+				'weight':       self.steps[t.step].weight,
 				'step':         t.step,
 				'status':       str(status_int),
 				'status_text':  status,
 				'start_date':   t.start_date,
 				'due_date':     t.due_date,
 				'status_text':  status,
-			    'duration':     duration,
+			    'worked':       t.worked or 0,
+			    'days_adjust':  t.days_adjust or 0,
+			    'bid_days':     t.bid_days or 0,
 				'usernames':    username,
 				'entity_type':    'Asset',
 			    'task_id':      t.id
@@ -121,88 +137,99 @@ class TaskList(object):
 
 			if entity_type=='Asset':
 				entry.update({
-				    'key': (project_id, entity_type, category, entity),
+				    'key': (project_id, entity_type, category, entity_name),
 				    'entity': t.asset,
 				    'entity_code': t.asset.code,
 				    'asset_type': t.asset.type.split(' ')[0]
 				})
+			elif entity_type=='Sequence':
+				entry.update({
+				    'key': (project_id, entity_type, t.sequence.code, entity_name),
+				    'entity': t.shot,
+				    'entity_code': t.shot.code,
+				    'category': t.shot.seqname
+				})
 			else:
 				entry.update({
-				    'key': (project_id, entity_type, t.shot.seqname, entity),
+				    'key': (project_id, entity_type, t.shot.seqname, entity_name),
 				    'entity': t.shot,
 				    'entity_code': t.shot.code,
 				    'category': t.shot.seqname
 				})
 
+			for k,v in entry.items():
+				if v is None:
+					entry[k] = ''
+
 
 			if CATEGORY or self.entity_type=='Shot':
-				rows[project_id][entity_type][category][entity].append(entry)
+				rows[project_id][entity_type][category][entity_name].append(entry)
 			else:
-				rows[project_id][entity_type][entity].append(entry)
+				rows[project_id][entity_type][entity_name].append(entry)
 
 		self.tasks = rows
 
-		#for category, entities in self.iter_categories():
+		#for category, entities in self._iter_categories():
 		for entity_code, tasks in self.iter_entities():
 			if not tasks:
 				continue
 
-			project_id, entity_type, category, entity = tasks[0]['key']
+			project_id, entity_type, category, entity_name = tasks[0]['key']
 			tasks_sorted = sorted(tasks, key=lambda t: (t['weight'],t['task']))
 
 			if CATEGORY or self.entity_type=='Shot':
 				self.tasks[project_id][entity_type][category][entity_code] = tasks_sorted
 			else:
 				self.tasks[project_id][entity_type][entity_code] = tasks_sorted
-			#category[entity] = tasks_sorted
+			#category[entity_name] = tasks_sorted
 				#sort_by_step = dict(((self.steps[task['step'].weight], task['code']), task) for task in tasks)
 
 				#entities
-		#for t in self.iter_tasks():
+		#for t in self._iter_tasks():
 		#	prinxt t['task'], t['step']
 
 
 	def __getitem__(self, key):
 		return self.tasks[key]
 
-	def iter_projects(self):
+	def _iter_projects(self):
 		for project_id, entity_types in self.tasks.items():
 			yield project_id, entity_types
 
-	def iter_entity_types(self):
-		for project_id, entity_types in self.iter_projects():
+	def _iter_entity_types(self):
+		for project_id, entity_types in self._iter_projects():
 			for entity_type, entity_data in entity_types.items():
 				yield entity_type, entity_data
 
-	def iter_categories(self):
-		for entity_type, entity_data in self.iter_entity_types():
-			for category, category_data in entity_data.items():
-				yield category, category_data
+##	def _iter_categories(self):
+##		for entity_type, entity_data in self._iter_entity_types():
+##			for category, category_data in entity_data.items():
+##				yield category, category_data
 
-	def iter_sequences(self):
-		for entity_type, entity_data in self.iter_entity_types():
+	def _iter_sequences(self):
+		for entity_type, entity_data in self._iter_entity_types():
 			for seqname, shots in entity_data.items():
 				yield seqname, shots
 
 	def iter_entities(self):
 		if self.entity_type=='Shot':
-			for seqname, shotlist in self.iter_sequences():
+			for seqname, shotlist in self._iter_sequences():
 				for shotname, tasks in shotlist.items():
 					yield shotname, tasks
 		else:
-			for entity_type, entity_list in self.iter_entity_types():
+			for entity_type, entity_list in self._iter_entity_types():
 				for entity_code, task_list in entity_list.items():
 					#for entity_code, task in task_data
 					yield entity_code, task_list
 		# IF SHOT: ITER SEQS
-##		for category, category_data in self.iter_categories():
+##		for category, category_data in self._iter_categories():
 ##			for entity_code, tasks in category_data.items():
 ##				yield entity_code, tasks
 
-	def iter_tasks(self):
-		for entity, tasks in self.iter_entities():
-			for t in tasks:
-				yield t
+##	def _iter_tasks(self):
+##		for entity, tasks in self.iter_entities():
+##			for t in tasks:
+##				yield t
 
 
 	def print_line(self, *args):
@@ -221,12 +248,13 @@ class TaskList(object):
 				print 'UNSUPPORTED STEP', step, t
 				return
 			row = [t['task'],           # Name
-			       self.steps[t['step']],    # Text1
+			       self.steps[t['step']],# Text1
 			       t['status_text'],    # Text2
 			       t['asset_type'],     # Text3
 			       t['entity_code'],    # Text4
 			       t['task_id'],        # Text5
-			       t['duration'],       # Scheduled_Work
+			       t['bid_days'] + t['days_adjust'], # Scheduled_Work
+			       t['worked'],
 			       t['start_date'],     # Start_Date
 			       t['due_date'],       # Finish_Date
 			       t['status'],         # Percent_Complete
@@ -235,7 +263,7 @@ class TaskList(object):
 			#t['status_text'], t['project_code'], 'Asset', t['asset_type'], t['entity_code'])
 			#if CUSTOM_FIELDS:
 			#	row.extend((t['project_code'], 'Asset', t['asset_type'], t['entity_code'], t['task_id'] ))
-			line = '\t'.join(map(str, row))
+			line = u'\t'.join(map(unicode, row))
 		else:
 			line = '\t'.join([args[-1], '', '', ''])
 
@@ -249,20 +277,21 @@ class TaskList(object):
 
 		headers = ['Outline_Level',
 		           'Name',
-		           'Text1',
-		           'Text2',
-		           'Text3',
-		           'Text4',
-		           'Text5',
+		           'Step',        # Text1
+		           'Status Name', # Text2
+		           'Asset Type',  # Text3
+		           'Entity',      # Text4
+		           'Qshot Id',
 		           'Scheduled_Work',
+		           'Worked',
 		           'Start_Date',
 		           'Finish_Date',
 		           'Percent_Complete',
 		           'Resource_Names'
 		           #'Status Text', 'Project Name', 'Entity Type', 'Asset Type', 'Asset Name'
 		           ]
-		if CUSTOM_FIELDS:
-			headers.extend(['Status Text', 'Project Name', 'Entity Type', 'Asset Type', 'Asset Name', 'Qshot Id'])
+		##if CUSTOM_FIELDS:
+		##	headers.extend(['Status Text', 'Project Name', 'Entity Type', 'Asset Type', 'Asset Name', 'Qshot Id'])
 
 		print '\t'.join(headers)
 		self.TEXT.append('\t'.join(headers))

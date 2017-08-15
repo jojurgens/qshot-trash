@@ -25,11 +25,12 @@ STATUS = {
     'view':	51,
     'rev':	90,
     'apr':	95,
-    'tfix':	'96%',
-    'tchk':	'99%',
+    'tfix':	96,
+    'tchk':	97,
+    'wish':	99,
     'fin':	100}
 
-PROJECTNAME = 'elias'
+PROJECTNAME = 'kutoppen'
 PROJECT_ID = '009' # Qvisten project id, not database id!
 CUSTOM_FIELDS = False
 SHOW_SHOTS = True
@@ -56,12 +57,13 @@ class TaskList(object):
 
 		users = User.find()
 		users = dict((u.shortname, u) for u in users)
+
 		self.project = api_cache.ProjectCache().get(PROJECTNAME)
 		self.entity_type = entity_type
 		self.TEXT = []
 
 		if entity_type=='Asset':
-			#api3_assets = find('Asset', projectname='elias')
+			#api3_assets = find('Asset', projectname='kutoppen')
 			#api3_assets.fetch_shots()
 			# Fetch all tasks with assets
 			#qshot 3 api version
@@ -111,13 +113,19 @@ class TaskList(object):
 					continue
 
 			else:
+				username = ''
 				if t.usernames:
-					username = users[t.usernames].name
-					for qs, win in REPLACE_USERNAMES.items():
-						if t.usernames==qs:
-							username = qs
-				else:
-					username = ''
+					user = get_user(t.usernames, users.values())
+					if user:
+						username = user.name_os
+
+##				if t.usernames:
+##					username = users[t.usernames].name
+##					for qs, win in REPLACE_USERNAMES.items():
+##						if t.usernames==qs:
+##							username = qs
+##				else:
+##					username = ''
 
 ##				PROJECT_ID  = str(t.project.PROJECT_ID)
 ##				entity_type = t.link_type
@@ -132,10 +140,10 @@ class TaskList(object):
 
 				task        ='%s-%s' % (PROJECT_ID, t.code)
 				status      = t.status or ''
-				duration    = t.duration or ''
-				if duration:
-##					duration = '%s hrs' % (duration*7.5)
-					duration = '%s days' % duration
+##				duration    = t.duration or ''
+##				if duration:
+####					duration = '%s hrs' % (duration*7.5)
+##					duration = '%s days' % duration
 				if status in ('wtg','-1'):
 					status = ''
 				status_int = STATUS.get(status, 0)
@@ -152,7 +160,7 @@ class TaskList(object):
 				entry = {
 					'project':     t.project,
 					'project_code':t.project.code,
-					'project_id':  PROJECT_ID,
+				    'project_id':   t.project.project_id,
 					'entity_type': self.entity_type,
 					'task':       '%s-%s' % (PROJECT_ID, t.code),
 					'weight':      self.steps[t.step].weight,
@@ -163,8 +171,9 @@ class TaskList(object):
 					'due_date':    t.due_date,
 					'due_date':    t.due_date,
 					'status_text': status,
-					'duration':    duration,
-					'bid_days':    t.bid_days or '',
+				    'worked':       t.worked or 0,
+				    'days_adjust':  t.days_adjust or 0,
+				    'bid_days':     t.bid_days or 0,
 					'usernames':   username,
 					'entity_type': 'Asset',
 					'task_id':     t.id
