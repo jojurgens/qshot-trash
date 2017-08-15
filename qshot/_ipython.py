@@ -46,7 +46,7 @@ def import_animatic__ImportSequence(self):
 	return html
 
 LIST_TABLE_TEMPLATE = u"""
-<!--LIST_TABLE_TEMPLATE-->
+<!--qshot._ipython.LIST_TABLE_TEMPLATE-->
 <table
  class="table table-bordered table-striped table-hover table-condensed"
  style="font-size:12px; width={{width}}">
@@ -67,7 +67,7 @@ LIST_TABLE_TEMPLATE = u"""
 """
 
 LIST_TABLE_TEMPLATE_ROWCOLORS = u"""
-LIST_TABLE_TEMPLATE_ROWCOLORS
+<!--qshot._ipython.LIST_TABLE_TEMPLATE_ROWCOLORS-->
 <!--<font style="font-size:16px; font-weight:bold">EditPaths</font> <tt>{{ slef }}</tt>-->
 <table
  class="table table-bordered table-striped table-hover table-condensed"
@@ -115,6 +115,7 @@ def import_animatic__EditPath(self):
 def edl__EditList(self):
 	import jinja2
 	template = """
+<!--qshot._ipython.edl__EditList()-->
 <table
  class="table table-bordered table-striped table-hover"
  style="font-size:12px">
@@ -150,6 +151,7 @@ def edl__EditList(self):
 def edl__Cut(self):
 	import jinja2
 	template = """
+<!--qshot._ipython.edl__Cut()-->
 <table
  class="table table-bordered table-striped table-hover table-condensed"
  style="font-size:12px">
@@ -210,6 +212,7 @@ def entitylist_html(self, header='', footer='',
 ##  tr.odd {background: #f3f3f3}
 ##</style>
 	template = """
+<!--qshot._ipython.entitylist_html()-->
 <table
  class="table table-bordered table-striped table-hover table-condensed"
  style="font-size:12px">

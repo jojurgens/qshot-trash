@@ -231,7 +231,6 @@ class TruckerTexas(object):
 				del(logentry)
 			del(row)
 
-
 		for logentry in self.logentries_resolved:
 			# Split `TripleRow` into separate task entries
 			logentry._task_entries = []
@@ -517,9 +516,22 @@ class EntityCache(object):
 		print 'FETCH CACHE DATA: %s sec total' % round(time.time()-TM, 3)
 		self
 
-if __name__=='__main__':
-	EntityCache('kutoppen')
+##if __name__=='__main__':
+##	EntityCache('kutoppen')
 
+##{
+##    'model': ['design'],
+##    'shading': ['model'],
+##    'texture': ['
+
+parent_child = {
+    'design': ['model'],
+    'model': ['texture','look','shapes','rig'],
+    'layout': ['block'],
+    'block': ['anim'],
+    'anim': ['light','fx'],
+    'light': ['comp'],
+}
 
 def _get_tasks_from_db(entity_types, projectname, filters=''):
 	"""
@@ -616,7 +628,7 @@ class TripleRow(sdict):
 
 
 		>>> reader.logentries_resolved[3].__dict__
-		{'_critical_errors': [],
+		   {'_critical_errors': [],
 			'_entities': ['q002.0', 'q003.0'],
 			'_entities_unresolved': ['q004.0'],
 			'_entity_type': 'Sequence',
@@ -650,12 +662,11 @@ class TripleRow(sdict):
 		self._warnings = []
 		self._step = data[NAME].split(' ')[-1].lower()
 		self._entities_unresolved = []
-		self._tasks_unresolved = []
+		##self._tasks_unresolved = []
 		self._no_task_found = []
-		self._import_steps = import_steps
 		self._words = []
 		self._row_number = row_number
-		self._warning = ''
+		##self._resolved_hours = None
 
 		# cast data to float or int where applicable
 		self._cast_to_int_or_float(data)
@@ -673,11 +684,17 @@ class TripleRow(sdict):
 		self
 
 	def __repr__(self):
-		return "<TripleRow({tasks} - {user}, {date}) at {address}>"\
-			   .format(tasks    = ','.join([x['code'] for x in self._tasks]),
-				       user     = self._user['shortname'] if self._user else 'NONE',
-				       date     = self.data[DATE],
-				       address = hex(id(self)).upper().replace('X', 'x'))
+		x = self
+		x = "<TripleRow({tasks} - {user}, {date}, {numtasks} task{s}/{hours} hours \"{comment}\") at {address}>"\
+	       .format(tasks    = ','.join([t['code'] for t in x._tasks]),
+	               user     = x._user['shortname'] if x._user else 'NONE',
+	               date     = x.data[DATE],
+	               hours    = x[HOURS],
+	               numtasks = len(x._tasks),
+	               s        = '' if len(x._tasks) == 1 else 's',
+	               comment  = x[COMMENT],
+	               address = hex(id(x)).upper().replace('X', 'x'))
+		return x
 
 
 	def _parse_comment(self, all_tasks, task_linked_entities):
@@ -714,6 +731,7 @@ class TripleRow(sdict):
 		self._words = words
 		self._words_resolved = []
 		self._words_unresolved = []
+
 		for w in words:
 			if ':' in w:
 				splat = [x.strip() for x in w.lower().split(':')]
@@ -734,13 +752,16 @@ class TripleRow(sdict):
 			else:
 				# single entity mentioned in comment
 				entity, hours = w, None
+
 			if entity.endswith(self._step):
 				entity = entity.replace('_'+self._step, '')
+
 			if entity in task_linked_entities:
 				# Entity mentioned in comments found in list of db task entities
+				# Add the hours value to entities hours - eg {'q050.0': '0.5'}
 				entities_hours[entity] = hours
 				self._words_resolved.append(w)
-			else:##if entity.lower() != self._step:
+			else:
 				self._words_unresolved.append(w)
 				self._entities_unresolved.append(entity)
 
@@ -752,34 +773,52 @@ class TripleRow(sdict):
 		for entity, hours in entities_hours.items():
 			if hours:
 				if not all([x in DIGITS for x in hours]):
-##					print (u'\nERROR line %i - Failed to extract hours from comment by %s on %s:\n    "%s"'
-##					       % (self._row_number, self[USER], self.dato, self[COMMENT]))
-##					self._warning = u'Failed to extract hours - got %s' % hours
+					##print (u'\nERROR line %i - Failed to extract hours from comment by %s on %s:\n    "%s"'
+					##       % (self._row_number, self[USER], self.dato, self[COMMENT]))
+					##self._warnings.append(u'Failed to extract hours - got %s' % hours)
 					hours = None
 				else:
 					hours = float(hours)
 			else:
 				hours = None
+
 			task_code = entity + '_' + self._step
 			if task_code not in all_tasks.keys():
 				self._no_task_found.append([entity, hours])
-				self._warning = 'No matching task'
 				try:
-					print '\nWARNING line %i - No matching task: %s %s, %s - "%s"'\
-					      % (self._row_number, self[NAME], self[USER], self.dato, self[COMMENT])
+					wrn = ('WARNING line %i - No matching task: %s %s, %s - "%s"'\
+					       % (self._row_number, self[NAME], self[USER], self.dato, self[COMMENT]))
+					print '\n'+wrn
 				except:
-					print '\nWARNING line %i - No matching task: %s - "%s"' \
-					      % (self._row_number, self.dato, self[COMMENT])
-				continue
+					wrn = 'WARNING line %i - No matching task: %s - "%s"' \
+					    % (self._row_number, self.dato, self[COMMENT])
+					print '\n'+wrn
+				self._warnings.append(wrn)
 
-			self._tasks.append({'entity': entity,
-			                    'hours': hours,
-			                    'step': self._step,
-			                    'date': self.data[DATE]})
-			if task_code in all_tasks.keys():
-				self._tasks[-1].update(all_tasks[task_code])
-##			print self.kommentar, '-', entity, '/', hours, '-', self['aktivitet navn'], self._step
+			else:
+##				if hours:
+##					if self._resolved_hours is None:
+##						self._resolved_hours = 0
+##					self._resolved_hours += hours
 
+				self._tasks.append({'entity': entity,
+					                'hours': hours,
+					                'step': self._step,
+					                'date': self.data[DATE]})
+				if task_code in all_tasks.keys():
+					self._tasks[-1].update(all_tasks[task_code])
+				##print self.kommentar, '-', entity, '/', hours, '-', self['aktivitet navn'], self._step
+
+##		if self._resolved_hours and self[HOURS] != self._resolved_hours:
+##			print '-'*80
+##			print 'WARNING'
+##			print (u"    Failed to resolve all hour entries in line %s." % self._row_number)
+##			print self[HOURS] , self._resolved_hours
+##			print '   ',self[NAME], '-', self[USER], '-', self[DATE]
+##			print "    User comment: '%s'" % self[COMMENT].strip()
+##			self._warnings.append("Failed to resolve all hour entries in line %s." % self._row_number)
+##			print '-'*80
+		self
 
 	def _highlight_comment_words(self):
 		# Hack to highlight unresolved words in Ipython table
@@ -790,8 +829,6 @@ class TripleRow(sdict):
 		"""
 		fy_faen = self[COMMENT].strip().replace(',',', ').replace('   ',' ').replace('  ',' ').split(' ')
 		for x in self._words_unresolved:
-##			if x in ('model','uv'):
-##				continue
 			for i, w in enumerate(fy_faen):
 				if x==w.replace(',',''):
 					fy_faen[i] = '<font color=red>%s</font>' % x
@@ -819,7 +856,7 @@ class TripleRow(sdict):
 
 	def _set_hours(self):
 		"""
-		For entities that have no hours entered in the coment, decide average
+		For entities that have no hours entered in the comment, decide average
 		by first subtracting hours entered on any other entities in comment,
 		then divide the remaining task hours by number of entities without
 		hours in comment.
@@ -856,11 +893,12 @@ class TripleRow(sdict):
 				data_updates[k] = tx_repr.strptime(v)
 				continue
 
-##			if k==HOURS:
-##				data_updates[HOURS] = float(data[HOURS].replace(',','.')) # hour entry for whole record
-			if v and all([x.isdigit() for x in v]): # cast to int
+			##if k==HOURS:
+			##	data_updates[HOURS] = float(data[HOURS].replace(',','.')) # hour entry for whole record
+
+			if v and all([x.isdigit() for x in v]):
 				data_updates[k] = int(v)
-			elif v and all([x in DIGITS for x in list(v)]): # cast to float
+			elif v and all([x in DIGITS for x in list(v)]):
 				# floats may be written as 1.0 or 1,0 - so we're checking for both
 				data_updates[k] = float(v.replace(',','.'))
 		data.update(data_updates)
@@ -1472,6 +1510,10 @@ def update_bid_days(projectname, commit=True):
 	#shottasks = m.Task.find(m.Task.projectname==projectname, m.Task.shot_id!=None, precommit=False)
 	changes = []
 	for i, seq in enumerate(seqs):
+		if (projectname=='elias' and seq.code in ('q501.0','q504.0','q505.0','q901.0',
+                                                  'q902.0','q903.0','xAnimatic 1'))\
+           or (projectname=='kutoppen' and seq.code in [u'q501.0', u'q502.0']):
+			continue
 		seqchanges = False
 		ttm = time.time()
 		anim_tasks = m.Task.find(m.Task.sequence_id==seq.id, m.Task.step=='anim')
@@ -1479,24 +1521,26 @@ def update_bid_days(projectname, commit=True):
 		#print 'Seq %i of %i: %s - %s sec' % (i+1, len(seqs), seq.code, round(time.time()-ttm, 3))
 		zerodivision = False
 		if anim_tasks:
-			try:
-				if any([s.sec_per_day==0 and s.cut_duration>0 for s in seq.shots]):
-					zero = [s.code for s in seq.shots if s.sec_per_day==0]
-					print 'WARNING: sec_per_day has value 0 on %s' % ','.join(zero)
+			if 1:
+				# Show warning for shots with sec_per_day==0 - not really any point
+				##if any([s.sec_per_day==0 and s.cut_duration>0 for s in seq.shots]):
+				##	zero = [s.code for s in seq.shots if s.sec_per_day==0]
+				##	print 'WARNING: sec_per_day has value 0 on %s' % ','.join(zero)
 				shot_bid_days = [(s.cut_duration / 24) / s.sec_per_day
 				                 for s in seq.shots
 				                 if s.cut_duration > 0 and  s.sec_per_day>0]
 				bid_days = sum(shot_bid_days)
+				if anim_tasks[0].bid_days is None:
+					anim_tasks[0].bid_days = 0
+
 				if round(bid_days, ROUND) != round(anim_tasks[0].bid_days, ROUND):
 					seqchanges = True
 					print 'Change bid days on %s from %s to %s' % (seq, anim_tasks[0].bid_days, bid_days)
 					if commit:
 						anim_tasks[0].bid_days = bid_days
 					changes.append(seq)
-			except Exception as err:
-				if seq.code not in ('q501.0','q504.0','q505.0','q901.0',
-				                    'q902.0','q903.0','xAnimatic 1'):
-					print 'Error on %s: %s' % (seq.code, err)
+			#except Exception as err:
+			#	print 'Error on %s: %s' % (seq.code, err)
 
 	if changes:
 		if commit:
@@ -1506,8 +1550,6 @@ def update_bid_days(projectname, commit=True):
 		else:
 			print '\nFound changes on %i sequence tasks' % len(changes)
 			print 'COMMIT is False, so no changes saved'
-			m.commit()
-
 	else:
 		print '\nFound no changes on sequence tasks, but checking shots in any case'
 
@@ -1556,14 +1598,15 @@ def main(projectname, csv_path):
 	#if 'qshot-dev' in __file__:
 	#	kwargs['entity_types'] = 'Sequence'
 	#	kwargs['task_query_filters'] = "(code LIKE 'q008.0_%anim')"# OR code LIKE 'q014.4')"
+	update_bid_days(PROJECTNAME, True)
 
 	reader = TruckerTexas(projectname=projectname,
 	                      path=csv_path, **kwargs)
 
-	if 'qshot-dev' in __file__:
-		RAW_INPUT = False
-		reader.rows(entity='fishnet_trap_rig')
-		reader.tasks.changes()
+	##if 'qshot-dev' in __file__:
+	##	RAW_INPUT = False
+	##	reader.rows(entity='fishnet_trap_rig')
+	##	reader.tasks.changes()
 
 	updates = update_db_tasks('', projectname, reader.tasks,
                               commit = True, #'qshot-dev' not in __file__,
@@ -1578,7 +1621,7 @@ def main(projectname, csv_path):
 		raw_input('Done')
 
 if __name__=='__main__':
-	PROJECTNAME = 'elias'
+	PROJECTNAME = 'kutoppen'
 	import time
 	if 'qshot-dev' in __file__:
 		main(PROJECTNAME, '%s/tripletex_%s.csv' % (CSV_DIR, PROJECTNAME))
