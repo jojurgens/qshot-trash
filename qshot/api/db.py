@@ -84,8 +84,8 @@ def batch_update(entity_type,
 			activity['code'] = activity['name']
 		if not activity.get('name'):
 			activity['name'] = activity['code']
-		from qshot.sql.model import Activity	
-		
+		from qshot.sql.model import Activity
+
 		activity_record = Activity(**activity)
 		activity_record.add_to_session()
 
@@ -248,9 +248,14 @@ def _update_declarative(entity_type, changes, events, commit=False, precommit=Tr
 					                                     'entity_type': kwargs['entity_type']})
 
 				if colname in result['changed'][record.id]:
-					# Todo: Check for this *before* we start modifying the SqlAlchemy records
-					raise qshot.ArgumentError('got multiple entries for column %s on %s %i' \
-						                      % (colname, kwargs['entity_type'], record.id))
+					if colname=='code':
+						# Stupid bug - we're setting code above, but what if we
+						# actually want to change the code?
+						result['changed']['code'] = value
+					else:
+						# Todo: Check for this *before* we start modifying the SqlAlchemy records
+						raise qshot.ArgumentError('got multiple entries for column %s on %s %i' \
+						                          % (colname, kwargs['entity_type'], record.id))
 
 				result['changed'][record.id][colname] = {'old_value': value_orig,
 					                                     'new_value': value}

@@ -10,7 +10,7 @@ import os,sys,time
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	imp.load_module('startu', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
 # ------------------------------------------------------------------------------
 
@@ -156,7 +156,7 @@ def retire(entity_type, records):
 		else:
 			for r in records:
 				r.retired = 1
-	records[0].commit()
+	records[0].commit(catch_errors=False)
 
 
 def retire_asset(rec, commit=True):
@@ -192,7 +192,7 @@ def retire_asset(rec, commit=True):
 	rec.project = None
 	rec.retired = True
 	rec.code =  rec.code+'(RETIRED)'
-	rec.commit()
+	rec.commit(catch_errors=False)
 
 
 def retire_assetfile(rec, commit=True):
@@ -213,7 +213,7 @@ def retire_assetfile(rec, commit=True):
 	_unlink_parents(rec)
 	rec.retired = True
 	rec.code =  rec.code+'(RETIRED)'
-	rec.commit()
+	rec.commit(catch_errors=False)
 
 
 
@@ -246,7 +246,7 @@ def retire_sequence(rec, commit=True):
 	rec.project = None
 	rec.retired = True
 	rec.code =  rec.code+'(RETIRED)'
-	rec.commit()
+	rec.commit(catch_errors=False)
 
 
 def retire_shot(rec, commit=True):
@@ -281,7 +281,7 @@ def retire_shot(rec, commit=True):
 	_retire_children(rec)
 
 	if commit:
-		rec.commit()
+		rec.commit(catch_errors=False)
 
 def purge_shots(shots, purgeproject='solan3_purgatory'):
 	purgeproject = resolve_entity('Project', purgeproject)
@@ -311,7 +311,7 @@ def purge_shots(shots, purgeproject='solan3_purgatory'):
 			x.sequence = purgeseq
 		for x in shot.notes:
 			x.project = purgeproject
-		m.Shot.commit()
+		m.Shot.commit(catch_errors=False)
 
 ##if __name__=='__main__':
 ##	for x in [24774, 25528, 25510, 25368, 25536, 25487, 25521, 25488, 25607, 25444, 25445, 25462, 25362, 25181, 25356, 24734, 25167, 25527, 25496, 25157, 25533, 25646, 24729, 25361, 25393, 25531, 25532, 25534, 25958, 25493, 25156, 25355, 25443, 25076, 25513, 25600, 25165, 25582, 25460, 25448, 25063, 25440, 25461, 25465, 25447, 25047, 25081, 25168, 25502, 25446, 25373, 25449, 25441, 25663, 25043, 25580, 25044, 25174]:
@@ -355,7 +355,7 @@ def retire_task(rec, commit=True):
 	assert values_after == [None, None, None, None, []]
 
 	if commit:
-		rec.commit()
+		rec.commit(catch_errors=False)
 
 
 def retire_note(rec, commit=True):
@@ -382,7 +382,7 @@ def retire_note(rec, commit=True):
 	rec.tasks = []
 
 	if commit:
-		rec.commit()
+		rec.commit(catch_errors=False)
 
 
 
@@ -408,7 +408,7 @@ def retire_version(rec, commit=True):
 	after = [rec.project,rec.sequence,rec.shot,rec.take]
 
 	if commit:
-		rec.commit()
+		rec.commit(catch_errors=False)
 
 
 def retire_take(rec, commit=True, totally=True):
@@ -435,7 +435,7 @@ def retire_take(rec, commit=True, totally=True):
 	rec.retired = True
 
 	if commit:
-		rec.commit()
+		rec.commit(catch_errors=False)
 
 	if totally:
 		return retire
@@ -460,7 +460,7 @@ def restore_take(id):
 	retiree.restored = True
 	take.retired = False
 	take.code = take.code.replace('(RETIRED)','')
-	take.commit()
+	take.commit(catch_errors=False)
 
 
 def retire_message(entity_type, code, operation='delete', wrap_length=79):
@@ -558,7 +558,7 @@ def restore_shots():
 			version.retired = False
 			print shot.code, version
 		r.restored = True
-		Shot.commit()
+		Shot.commit(catch_errors=False)
 		Shot
 
 
@@ -569,7 +569,7 @@ if __name__=='__main__':
 ##	    .filter(m.Version.retired==1, m.Version.shot_id!=None).all()
 ##	for v in retireds:
 ##		retire_version(v, False)
-##	m.Version.commit()
+##	m.Version.commit(catch_errors=False)
 ##	retireds_version_take = m.Version.query_include_retired(m.Version)\
 ##	                                 .filter(m.Version.retired==1, m.Version.sequence!=None).all()
 ##	for v in retireds_version_take:

@@ -703,6 +703,8 @@ class TaskEntity(Entity):
 
 	@property
 	def entity(self):
+		if self.link_type=='stupid_tasknote_hack':
+			return None
 		if self.link_type=='Asset':
 			return self.asset
 		elif self.link_type=='Sequence':
