@@ -317,6 +317,25 @@ def task_set_note_count(tasks=None, prnt=True, commit=True, events=False, precom
 		raise MaintenanceError('task_set_note_count')
 
 
+def set_task_code(projectname):
+	tasks = api.find('Task', projectname=projectname)
+	tasks.fetch_assets()
+	tasks.fetch_sequences()
+	tasks.fetch_shots()
+	mismatch = []
+	for t in tasks:
+		entity = t.entity
+		if entity:
+			code = entity.code+'_'+t.step
+			if t.code != code:
+				print 'set_task_code:', t.code, '>', code
+				mismatch.append({'task': t, 'entity': entity,
+				                 'old_name': t.code, 'new_name': code})
+				t.setattr('code', code)
+	if mismatch:
+		t.commit()
+	return mismatch
+
 @timing
 def _project_tasks_query(projectname, precommit=True):
 	projects_query = ('SELECT Project.project_type, Project.name, Project.code, Project.id,'
@@ -690,7 +709,6 @@ def note_set_links(projectname='', skip_projects=None,
 			if n.shots or n.assets:
 				_link_note_to_task(link_type, n, print_=print_)
 		elif print_:
-		else:
 			qshot.PRINT('Not linked to task %s %s %s %s' % (n.link_code, n.step, n.projectname, n),
 			             error_text='Not linked to task %s' % n.id)
 
@@ -974,8 +992,6 @@ def find_dupe_tasks():
 	gmail.send(message)
 	"""
 
-if __name__=='__main__':
-	find_dupe_tasks()
 
 def _commit():
 	m.Project.commit()
@@ -1096,7 +1112,10 @@ PROJECT_COMMANDS = [
     'set_seq_tasks',
 ]
 
+
 if __name__=='__main__':
+	set_task_code('kutoppen')
+	find_dupe_tasks()
 	cleanup_task_users('olsenbanden_2017')
 	task_set_thumbnail_asset('olsenbanden_2017')
 	task_set_thumbnail_shot('olsenbanden_2017')
