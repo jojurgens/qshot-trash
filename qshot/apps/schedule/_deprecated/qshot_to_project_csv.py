@@ -13,8 +13,9 @@ STATUS = {
     'ip':	50,
     'rev':	90,
     'apr':	95,
-    'tfix':	'96%',
-    'tchk':	'99%',
+    'tfix':	96,
+    'tchk':	97,
+    'wish':	97,
     'fin':	100}
 
 
@@ -22,25 +23,24 @@ def get_steps(entity_type):
 	STEPS = {}
 	if entity_type == 'Asset':
 		step_codes = ('design', 'model', 'proxy', 'texture', 'shading',
-				                    'shapes', 'rig', 'sim', 'setdress')
+		              'shapes', 'rig', 'sim', 'setdress')
 	else:
 		step_codes = ('layout', 'block', 'anim', 'sim', 'light', 'render', 'fx', 'vfx', 'comp')
 	for _i, _step in enumerate(step_codes):
 		STEPS[_step] = '%02d %s' % (_i, _step)
 	return STEPS
 
-STEPS = get_steps('Shot')
+#STEPS = get_steps('Shot')
 IGNORE_STEPS = ('edit','editorial', 'focus')
-PROJECTNAME = 'elias'
+PROJECTNAME = 'kutoppen'
 CUSTOM_FIELDS = False
-OMNICODE = '666'
 CATEGORY = False
 
 
 class TaskList(object):
 
 	def __init__(self, entity_type):
-		steps = [Steps3().Asset, Steps3().Shot][entity_type=='Shot']
+		self.steps = [Steps3().Asset, Steps3().Shot][entity_type=='Shot']
 		users = User.find()
 		users = dict((u.shortname, u) for u in users)
 		self.project_id = None
@@ -52,20 +52,16 @@ class TaskList(object):
 				              Task.asset_id != None,
 				              joinedload=['asset'],
 				              order_by=[Task.code])
-			#
 		else:
 			tasks = Task.find(Task.projectname==PROJECTNAME,
 				              Task.shot_id != None,
-				              joinedload=['shot'],
+				              joinedload=['sequence'],
 				              order_by=[Task.code])
-			#
 
 		#print '\t'.join('Name Task Status Artist Duration'.split(' '))
 		#self.TEXT.append('\t'.join('Name Task Status Artist Duration'.split(' ')))
 		rows = sdict()
 		for t in tasks:
-			if t.step in ('fur','sim'): # global config
-				continue
 			username = ''
 			if t.usernames:
 				username = get_user(t.usernames, users.values())
@@ -74,7 +70,7 @@ class TaskList(object):
 ##				else:
 ##					username = users[t.usernames].name
 
-			project_id  = '666'#str(t.project.project_id)
+			project_id  = '999'#str(t.project.project_id)
 			#entity_type = t.link_type
 			if entity_type=='Asset':
 				category    = t.asset.type.split(' ')[0]
@@ -85,7 +81,7 @@ class TaskList(object):
 
 			task        = '%s-%s' % (project_id, t.code)
 			status      = t.status or ''
-			duration    = t.duration or ''
+			duration    = t.worked or ''
 			if duration:
 				#duration = '%s hrs' % (duration*7.5)
 				duration = '%s days' % duration
@@ -108,7 +104,7 @@ class TaskList(object):
 				'project_id':   t.project.project_id,
 				'entity_type':  self.entity_type,
 				'task':         '%s-%s' % (project_id, t.code),
-				'weight':       666,
+				'weight':       999,
 				'step':         t.step,
 				'status':       str(status_int),
 				'status_text':  status,
@@ -120,8 +116,8 @@ class TaskList(object):
 				'entity_type':    'Asset',
 			    'task_id':      t.id
 			}
-			if t.step in steps:
-				entry['weight'] = steps[t.step]
+			if t.step in self.steps:
+				entry['weight'] = self.steps[t.step]
 
 			if entity_type=='Asset':
 				entry.update({
@@ -159,7 +155,7 @@ class TaskList(object):
 			else:
 				self.tasks[project_id][entity_type][entity_code] = tasks_sorted
 			#category[entity] = tasks_sorted
-				#sort_by_step = dict(((steps[task['step'].weight], task['code']), task) for task in tasks)
+				#sort_by_step = dict(((self.steps[task['step'].weight], task['code']), task) for task in tasks)
 
 				#entities
 		#for t in self.iter_tasks():
@@ -221,11 +217,11 @@ class TaskList(object):
 			step = t['step']
 			if step in IGNORE_STEPS:
 				return
-			if step not in STEPS:
+			if step not in self.steps:
 				print 'UNSUPPORTED STEP', step, t
 				return
 			row = [t['task'],           # Name
-			       STEPS[t['step']],    # Text1
+			       self.steps[t['step']],    # Text1
 			       t['status_text'],    # Text2
 			       t['asset_type'],     # Text3
 			       t['entity_code'],    # Text4
@@ -318,7 +314,7 @@ class TaskList(object):
 		return path
 
 if __name__=='__main__':
-	tasks = TaskList('Shot')
+	tasks = TaskList('Asset')
 	tasks.print_()
 	tasks.save()
 ##	try:
