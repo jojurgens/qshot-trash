@@ -702,11 +702,27 @@ class TaskEntity(Entity):
 		self
 
 	@property
-	def asset(self): return self._get_parent('Asset', True, 'Task.asset')
+	def entity(self):
+		if self.link_type=='Asset':
+			return self.asset
+		elif self.link_type=='Sequence':
+			return self.sequence
+		elif self.link_type=='Shot':
+			return self.shot
+		else:
+			raise NotImplementedError(self.link_type)
+
 	@property
-	def sequence(self): return self._get_parent('Sequence', True, 'Task.sequence')
+	def asset(self):
+		return self._get_parent('Asset', True, 'Task.asset')
+
 	@property
-	def shot(self): return self._get_parent('Shot', True, 'Task.shot')
+	def sequence(self):
+		return self._get_parent('Sequence', True, 'Task.sequence')
+
+	@property
+	def shot(self):
+		return self._get_parent('Shot', True, 'Task.shot')
 
 ##	@property
 ##	def step_icon(self):
@@ -765,8 +781,6 @@ class TaskList(EntityList):
 	def fetch_assets(self):
 		other_side = self._fetch_many_other_side('Asset', AssetList, 'asset_id')
 		_base.merge_parents_children(other_side, 'tasks', self, 'asset', 'asset_id')
-
-		other_side2 = self._fetch_many_other_side_helper('Asset')
 		return other_side
 
 	def fetch_sequences(self):
