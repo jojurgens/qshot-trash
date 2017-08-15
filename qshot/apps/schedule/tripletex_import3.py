@@ -178,12 +178,16 @@ class TruckerTexas(object):
 
 
 	def read(self):
+		# Get database records for all users with employee_id set
 		self._users = _get_users()
+
+		# Get task records, steps and linked entities (name only)
 		task_query = _get_tasks_from_db(self._entity_types,
-		                                projectname=self._projectname,
-		                                filters = self._task_query_filters)
+		                       projectname=self._projectname,
+		                       filters = self._task_query_filters)
 		(self._tasks_by_name, self._steps_in_csv, self._entities) = task_query
 
+		# Extract lines from csv
 		with open(self._csv_path, 'rt') as f:
 			reader = csv.reader(f, dialect='Tripletex')
 			raw_rows = [row for row in reader]
@@ -444,8 +448,83 @@ class TruckerTexas(object):
 
 
 
+class EntityCache(object):
+	def __init__(self, projectname, print_timing=True):
+
+		self._task_columns = ('id,code,step,status,link_type,worked,remaining,asset_id,'
+		                     'sequence_id,shot_id').split(',')
+
+		api.find('Project', projectname='kutoppen') # init connection, to get more precise timing info
+
+		TM = tm = time.time()
+		tasks = api.find('Task', projectname=projectname,
+			             columns=self._task_columns,
+			             query_name='q::tripletex')
+		print 'FETCH %i TASKS: %s' % (len(tasks), round(time.time()-tm, 3))
+		tm = time.time()
+
+
+##		tasks = api.find('Task', projectname=projectname,
+##			             query_name='q::tripletex')
+##		print 'FETCH %i TASKS 1: %s' % (len(tasks), round(time.time()-tm, 3)); tm = time.time()
+##
+##		tm = time.time()
+##		tasks = api.find('Task', projectname=projectname,
+##			             columns=self._task_columns,
+##			             query_name='q::tripletex')
+##		print 'FETCH %i TASKS 2c: %s' % (len(tasks), round(time.time()-tm, 3)); tm = time.time()
+##
+##		tm = time.time()
+##		tasks = api.find('Task', projectname=projectname,
+##			             query_name='q::tripletex')
+##		print 'FETCH %i TASKS 3: %s' % (len(tasks), round(time.time()-tm, 3)); tm = time.time()
+##
+##		tasks = api.find('Task', projectname=projectname,
+##			             columns=self._task_columns,
+##			             query_name='q::tripletex')
+##		print 'FETCH %i TASKS 4c: %s' % (len(tasks), round(time.time()-tm, 3)); tm = time.time()
+##
+##		tasks = api.find('Task', projectname=projectname,
+##			             columns=self._task_columns,
+##			             query_name='q::tripletex')
+##		print 'FETCH %i TASKS 5c: %s' % (len(tasks), round(time.time()-tm, 3)); tm = time.time()
+##
+##		tasks = api.find('Task', projectname=projectname,
+##			             query_name='q::tripletex')
+##		print 'FETCH %i TASKS 6: %s' % (len(tasks), round(time.time()-tm, 3)); tm = time.time()
+
+
+		for t in tasks:
+			t.__dict__['_curent_value_worked'] = t.worked
+			t.__dict__['_current_value_remaining'] = t.remaining
+
+		assets = tasks.fetch_assets()
+		print 'FETCH %i ASSETS: %s' % (len(assets), round(time.time()-tm, 3)); tm = time.time()
+
+		seqs = tasks.fetch_sequences()
+		print 'FETCH %i SEQS: %s' % (len(seqs), round(time.time()-tm, 3)); tm = time.time()
+
+
+		shots = tasks.fetch_shots()
+		print 'FETCH %i SHOTS: %s' % (len(shots), round(time.time()-tm, 3)); tm = time.time()
+
+		self.tasks = tasks
+		t.link_type
+		self.taskdict = dict(((t.entity.code, t.step), t) for t in tasks)
+		self.assets = assets
+		self.sequences = seqs
+		self.shots = shots
+		print 'FETCH CACHE DATA: %s sec total' % round(time.time()-TM, 3)
+		self
+
+if __name__=='__main__':
+	EntityCache('kutoppen')
+
 
 def _get_tasks_from_db(entity_types, projectname, filters=''):
+	"""
+	Get task records, steps and linked entities (name only).
+	This assumes that task are named correctly - things may fail otherwise"""
 	assert isinstance(entity_types, (list, tuple)), TypeError('entity_types')
 	link_type = "= '%s'"%entity_types[0] if len(entity_types)==1 \
 	    else "IN ('Sequence','Asset')"
@@ -481,7 +560,7 @@ def _get_tasks_from_db(entity_types, projectname, filters=''):
 	return tasks_by_name, steps, task_linked_entities
 
 
-def _get_users():
+def _get_users():#"""Get database records for all users with employee_id set"""
 	import qshot.sql.helpers as sqh
 	users = sqh.execute(("SELECT id,code,shortname,employee_id FROM User"
 			             " WHERE employee_id IS NOT NULL"
