@@ -45,6 +45,7 @@ tasks:
 
 from qshot.lib.dicts import sdict, odict
 _ = sdict
+import step_status_config_2017 as conf2017
 import step_status_config_ODD as conf_odd
 import step_status_config_knerten4 as conf_k4
 import step_status_config_elias as conf_elias
@@ -172,28 +173,39 @@ STEP_STATUS_CONFIG = _(
             # The following is used to set the weight on each step, so that
             # they're sorted chronologically:
             steps = _(
-                Asset    = ('design', 'sculpt', 'model', 'proxy',
-                            'uv', 'texture', 'shading', 'look',
-                            'hair', 'fur', 'cloth', 'sim',
-                            'shapes', 'rig', 'facerig', 'customrig', 'skin',
-                            'setdress', 'assembly'),
+                Asset    = conf2017.STEP2017.keys(),
+
                 Sequence = ('animatic', 'animatic1', 'animatic2', 'animatic3', 'editorial',
                             'setup', 'solve', 'layout','block','anim','focus',
                             'light','render',CLEAN, 'fx', VFX,'comp'),
-                Shot     = ('editorial','edit',
-                            'animatic', 'animatic1', 'animatic2', 'animatic3',
-                            'setup', 'solve',
-                            'layout', 'block',
-                            'bgsketch', 'projection',
-                            'anim', 'cache_anim', 'water',
-                            'stbrd_1','edit_1',
-                            'block2d', 'anim2d', 'clean2d', 'color2d', 'bglayout', 'bgcolor',
+                Shot     = ('editorial',
+                            'edit',
+                            'animatic',
+                            'animatic1', 'animatic2', 'animatic3',
+                            'setup',
+                            'solve',
+                            'layout',
+                            'block',
+                            'bgsketch',
+                            'projection',
+                            'anim',
+                            'cache_anim',
+                            'water',
+                            'stbrd_1',
+                            'edit_1',
+                            'block2d',
+                            'anim2d',
+                            'clean2d',
+                            'color2d',
+                            'bglayout',
+                            'bgcolor',
 
                             'focus', 'sim',
                             # sm specific
                             'breakdown','xsheet','shoot', 'denoise',
                             # light/render/comp
                             'light','render', 'fx', CLEAN, VFX, 'slap','comp'),
+
                 Cut =      ('shoot', 'anim', 'light','render', CLEAN, 'comp'),
                 Take     = ('anim', 'render', CLEAN)
             )
@@ -549,5 +561,4 @@ if __name__=='__main__':
 			for k, v in data.items():
 				print "\n%s%s: " % (tabs,k),
 				print_config(v, level+1)
-	print_config(CONFIG)
-	CONFIG
+	print_config(STEP_STATUS_CONFIG)
