@@ -1,12 +1,14 @@
 # -*- coding: utf-8-*-
 
 import qshot
-from qshot import sdict
+from qshot import sdict, odict
 from qshot.sql.model import Task, User
-from qshot.config_tasks import Steps3
+from qshot.config_tasks import Steps3, STEP_STATUS_CONFIG
+ASSETSTEP_WEIGHTS = STEP_STATUS_CONFIG.tasks.all.steps.Asset_numbers
 from qshot.api.user import get_user
+import qshot.sql.model as m
 
-STATUS = {
+STATUS_WEIGHT = {
     'omt':	0,
     'wtg':	0,
     'hld':	0,
@@ -35,14 +37,50 @@ STATUS = {
 #STEPS = get_steps('Shot')
 IGNORE_STEPS = ('edit','editorial', 'focus')
 PROJECTNAME = 'kutoppen'
-CUSTOM_FIELDS = True
 CATEGORY = False
+
+##STEPS = {
+##    'Asset': {
+##        'design': 110,
+##        'model': 120,
+##        'texture': 130,
+##        'look': 140,
+##        'shapes': 150,
+##        'rig': 160
+##    },
+##    'Sequence': {
+##        'layout': 110,
+##        'block': 120,
+##        'anim': 130,
+##        'cache_anim': 140,
+##        'light': 150,
+##        'render': 160,
+##        'comp': 170}
+##}
+
+##STEPS = {
+##    'design':  110,
+##    'model':   120,
+##    'texture': 130,
+##    'look':    140,
+##    'shapes':  150,
+##    'rig':     160,
+##
+##    'layout':   210,
+##    'block':    220,
+##    'anim':     230,
+##    'cache_anim': 240,
+##    'light':    250,
+##    'render':   260,
+##    'comp':     270
+##}
 
 
 class TaskList(object):
 
-	def __init__(self, entity_type):
+	def __init__(self, projectname, entity_type):
 		self.entity_type = entity_type
+		self.projectname = projectname
 		self.steps = (Steps3().Shot if entity_type in ('Sequence','Shot')
 		              else Steps3().Asset)
 
@@ -99,7 +137,7 @@ class TaskList(object):
 			status      = t.status or ''
 			if status in ('wtg','-1'):
 				status = ''
-			status_int = STATUS.get(status, 0)
+			#status_int = STATUS_WEIGHT.get(status, 0)
 
 			#prinxt '\t'.join([t.asset.code, t.code, status, username, str(duration)])
 			rows.setdefault(project_id, {'Asset':sdict(),
@@ -111,33 +149,37 @@ class TaskList(object):
 				rows[project_id][self.entity_type][category].setdefault(entity_name, [])
 			else:
 				rows[project_id][self.entity_type].setdefault(entity_name, [])
-
+			isinstance(t, m.Task)
+			entity = t.asset
+			stepnum = ASSETSTEP_WEIGHTS.get(t.step)
 			entry = {
 				'project':      t.project,
 				'project_code': t.project.code,
 				'project_id':   t.project.project_id,
 				'entity_type':  self.entity_type,
-				'task':         t.code, #'%s-%s' % (project_id, t.code),
-				'weight':       self.steps[t.step].weight,
+				'name':         entity.code, #'%s-%s' % (project_id, t.code),
+				#'weight':       self.steps[t.step].weight,
 				'step':         t.step,
-				'status':       str(status_int),
-				'status_text':  status,
+				'stepnum':      stepnum,
+				'status_weight': STATUS_WEIGHT.get(status, 0),
+				'status':       t.status,
 				'start_date':   t.start_date,
 				'due_date':     t.due_date,
 				'status_text':  status,
 			    'worked':       t.worked or 0,
 			    'days_adjust':  t.days_adjust or 0,
 			    'bid_days':     t.bid_days or 0,
+			    'remaining':    t.remaining or 0,
 				'usernames':    username,
-				'entity_type':    'Asset',
+				'entity_type':  'Asset',
 			    'task_id':      t.id
 			}
-			if t.step in self.steps:
-				entry['weight'] = self.steps[t.step]
+			#if t.step in self.steps:
+			#	entry['weight'] = self.steps[t.step]
 
 			if entity_type=='Asset':
 				entry.update({
-				    'key': (project_id, entity_type, category, entity_name),
+				    'key': (project_id, entity_type, category, entity_name, stepnum),
 				    'entity': t.asset,
 				    'entity_code': t.asset.code,
 				    'asset_type': t.asset.type.split(' ')[0]
@@ -174,8 +216,8 @@ class TaskList(object):
 			if not tasks:
 				continue
 
-			project_id, entity_type, category, entity_name = tasks[0]['key']
-			tasks_sorted = sorted(tasks, key=lambda t: (t['weight'],t['task']))
+			project_id, entity_type, category, entity_name, x = tasks[0]['key']
+			tasks_sorted = sorted(tasks, key=lambda t: t['key'])
 
 			if CATEGORY or self.entity_type=='Shot':
 				self.tasks[project_id][entity_type][category][entity_code] = tasks_sorted
@@ -244,52 +286,82 @@ class TaskList(object):
 			step = t['step']
 			if step in IGNORE_STEPS:
 				return
-			if step not in self.steps:
+			if step not in ASSETSTEP_WEIGHTS:
 				print 'UNSUPPORTED STEP', step, t
 				return
-			row = [t['task'],           # Name
-			       self.steps[t['step']],# Text1
-			       t['status_text'],    # Text2
-			       t['asset_type'],     # Text3
-			       t['entity_code'],    # Text4
-			       t['task_id'],        # Text5
-			       t['bid_days'] + t['days_adjust'], # Scheduled_Work
-			       t['worked'],
-			       t['start_date'],     # Start_Date
-			       t['due_date'],       # Finish_Date
-			       t['status'],         # Percent_Complete
-			       t['usernames']       # Resource_Names
-			    ]
-			#t['status_text'], t['project_code'], 'Asset', t['asset_type'], t['entity_code'])
-			#if CUSTOM_FIELDS:
-			#	row.extend((t['project_code'], 'Asset', t['asset_type'], t['entity_code'], t['task_id'] ))
-			line = u'\t'.join(map(unicode, row))
+
+
+			MAPPING = {'task_id':   'Text2',
+				       'entity_id': 'Text1',
+				       'step':      'Text4',
+				       'frames':    'Text20',
+				       'shotcount': 'Text21',
+				       'bid_days':  'Text10',
+				       'adjust':    'Number12',
+				       'worked':    'Text11',
+				       'remaining': 'Text13',}
+
+			row = odict()
+			row['Name']              = t['entity']['code']
+			row['Active']            = 'Yes'
+			row['Priority']          = '500'
+			row[MAPPING['task_id']]  = t['task_id'] # Text2 > Qshot Task Id
+			row['Unique Id']         = '' # Ms Project row id
+			row[MAPPING['entity_id']]= t['entity']['id'] # Qshot Asset/Seq/Shot id
+			row[MAPPING['step']]     = '%s %s' % (t['stepnum'], t['step'].capitalize())
+			row['Resource Names']    = t['usernames']
+			row[MAPPING['bid_days']] = str(t['bid_days']).replace('.',',')
+			row[MAPPING['adjust']]   = str(t['days_adjust']).replace('.',',')
+			row[MAPPING['worked']]   = str(t['worked']).replace('.',',')
+			row['Percent_Complete'] = t['status_weight']
+			row[MAPPING['frames']]   = ''
+			row[MAPPING['shotcount']]= ''
+
+##			#if CUSTOM_FIELDS:
+##			#	row.extend((t['project_code'], 'Asset', t['asset_type'], t['entity_code'], t['task_id'] ))
+			line = u'\t'.join(map(unicode, row.values()))
 		else:
 			line = '\t'.join([args[-1], '', '', ''])
 
-		print '%s\t%s' % (number, line)
-		self.TEXT.append('%s\t%s' % (number, line))
+		print u'%s\t%s' % (number, line)
+		self.TEXT.append(u'%s\t%s' % (number, line))
 
 	def print_(self):
 		level_project = 0
 		#print '\t'.join(['WBS Number', 'Title', 'Assigned', 'Duration', '%Done', 'Status Text'])
 		#Outline_Number	Name	Scheduled_Work	Start_Date	Finish_Date	Resource_Names
 
-		headers = ['Outline_Level',
-		           'Name',
-		           'Step',        # Text1
-		           'Status Name', # Text2
-		           'Asset Type',  # Text3
-		           'Entity',      # Text4
-		           'Qshot Id',
-		           'Scheduled_Work',
-		           'Worked',
-		           'Start_Date',
-		           'Finish_Date',
-		           'Percent_Complete',
-		           'Resource_Names'
-		           #'Status Text', 'Project Name', 'Entity Type', 'Asset Type', 'Asset Name'
-		           ]
+		# shitcock hack
+
+		MAPPING = {'task_id':   'Text2',
+	               'entity_id': 'Text1',
+	               'step':      'Text4',
+	               'frames':    'Text20',
+	               'shotcount': 'Text21',
+	               'bid_days':  'Text10',
+	               'adjust':    'Number12',
+	               'worked':    'Text11',
+	               'remaining': 'Text13',
+	               }
+
+		row = odict()
+		row['Outline_Level']     = 0
+		row['Name']              = 0
+		row['Active']            = 0
+		row['Priority']          = 0
+		row[MAPPING['task_id']]  = 0
+		row['Unique Id']         = 0
+		row[MAPPING['entity_id']]= 0
+		row[MAPPING['step']]     = 0
+		row['Resource Names']    = 0
+		row[MAPPING['bid_days']] = 0
+		row[MAPPING['adjust']]   = 0
+		row[MAPPING['worked']]   = 0
+		row['Percent_Complete']  = 0
+		row[MAPPING['frames']]   = 0
+		row[MAPPING['shotcount']]= 0
+		headers = row.keys()
+
 		##if CUSTOM_FIELDS:
 		##	headers.extend(['Status Text', 'Project Name', 'Entity Type', 'Asset Type', 'Asset Name', 'Qshot Id'])
 
@@ -334,16 +406,15 @@ class TaskList(object):
 	def save(self):
 		from qshot import Path
 		import socket, os
-		path = Path(r'S:\pipeline\resources\msproject\csv\qshot_%s_%s.csv'\
-		            % (qshot.USERNAME, socket.gethostname().lower()))
-		path = path.append_date(now=True)
+		path = Path(r'S:\pipeline\resources\msproject\csv\qshot_%s_%s.csv' % (self.entity_type, self.projectname))
+		path = path.append_date(now=True, format='%Y-%m-%d_%H.%M')
 		path.write('\n'.join(self.TEXT))
 		print path
 		path.parent.startfile()
 		return path
 
 if __name__=='__main__':
-	tasks = TaskList('Asset')
+	tasks = TaskList(PROJECTNAME, 'Asset')
 	tasks.print_()
 	tasks.save()
 ##	try:
