@@ -77,18 +77,26 @@ def create(firstname, lastname='', code='', assert_unique=True, commit=True, **k
 
 
 def get_user(arg, users):
-	"""Trying to make a single function here to get hold of a user from given list
-	of users. ``args`` may be Qshot username, shortname, employee id, emial or Windows login."""
+	"""
+	Attempt to locate a specific user in given list of users.
+	``args`` may be Windows display name or login - or Qshot username, shortname, first name etc"""
+	#employee id or email."""
 	arg = arg.lower()
-	users_by_code       = dict((usr['code'].lower(), usr) for usr in users)
+	users_by_login      = dict((usr['login'].lower(),     usr) for usr in users)
+	users_by_name_os    = dict((usr['name_os'].lower(),   usr) for usr in users)
+	users_by_code       = dict((usr['code'].lower(),      usr) for usr in users)
 	users_by_shortname  = dict((usr['shortname'].lower(), usr) for usr in users)
-	users_by_name       = dict((usr['name'].lower(), usr) for usr in users)
+	users_by_name       = dict((usr['name'].lower(),      usr) for usr in users)
 	users_by_firstname  = dict((unicode(usr['firstname']).lower(), usr) for usr in users)
 
 	# --------------------------------------------------------------------------
 	# Qvisten hacks
-	if arg.lower() == 'otto':
-		return users_by_shortname['Svein.Otto']
+	if arg in users_by_name_os:
+		return users_by_name_os[arg]
+	elif arg in users_by_login:
+		return users_by_login[arg]
+	elif arg in users_by_shortname:
+		return users_by_shortname[arg]
 	elif arg in users_by_code:
 		return users_by_code[arg]
 	elif arg in users_by_name:

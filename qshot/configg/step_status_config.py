@@ -172,10 +172,11 @@ STEP_STATUS_CONFIG = _(
             # The following is used to set the weight on each step, so that
             # they're sorted chronologically:
             steps = _(
-                Asset    = ('design', 'sculpt', 'model', 'proxy', 'shapes',
-                            'rig', 'facerig', 'customrig', 'skin',
+                Asset    = ('design', 'sculpt', 'model', 'proxy',
                             'uv', 'texture', 'shading', 'look',
-                            'hair', 'fur', 'cloth', 'sim', 'setdress', 'assembly'),
+                            'hair', 'fur', 'cloth', 'sim',
+                            'shapes', 'rig', 'facerig', 'customrig', 'skin',
+                            'setdress', 'assembly'),
                 Sequence = ('animatic', 'animatic1', 'animatic2', 'animatic3', 'editorial',
                             'setup', 'solve', 'layout','block','anim','focus',
                             'light','render',CLEAN, 'fx', VFX,'comp'),
