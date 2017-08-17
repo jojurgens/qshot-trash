@@ -61,15 +61,17 @@ class StatusApp(_qshot_core.Application):
 				                  defaultWidth=700,
 				                  defaultHeight=900)
 		tabs = [
-			['Shot',  'knerten4', 'Knerten Shots'],
-			['Shot',  'elias', 'Elias Shots'],
-			['Asset', 'elias', 'Elias Assets'],
-			#['Shot',  'solan3','Solan3 Shots'],
-			#['Shot',  'knerten4','Knerten4 Shots'],
-			#['Asset', 'odd', 'Odd Assets'],
-			#['Shot',  'odd', 'Odd Shots'],
-			#['Shot',  'hakkebakke',  'Hakke Shots',
-		]
+				['Asset', 'kutoppen', 'Kutoppen Assets'],
+		        #['Shot',  'kutoppen', 'Kutoppen Seqs'],
+		        #['Shot',  'solan', 'Solan Seqs'],
+				['Asset', 'elias', 'Elias Assets'],
+				['Shot',  'elias', 'Elias Seqs'],
+				#['Shot',  'solan3','Solan3 Shots'],
+				#['Shot',  'knerten4','Knerten4 Shots'],
+				#['Asset', 'odd', 'Odd Assets'],
+				#['Shot',  'odd', 'Odd Shots'],
+				#['Shot',  'hakkebakke',  'Hakke Shots',
+				]
 
 		for i, (entity_type, projectname, label) in enumerate(tabs):
 			window.addTab(entity_type, projectname, label)

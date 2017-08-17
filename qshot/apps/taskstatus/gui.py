@@ -969,7 +969,7 @@ class StatusWindow(MainWindow):
 		import qshot.apps.sm_schedule.weekly_output.weekly_output_gui as weekly_output
 		self.solanWeekly = weekly_output.WeeklyOutputWidget(self.tabWidget)
 		self.tabs.append([' Solan Output ', 'Weekly', 'hakkebakke', self.solanWeekly])
-		self.tabWidget.addTab(self.solanWeekly, 'Hakke Output')
+		self.tabWidget.addTab(self.solanWeekly, 'Solan Output')
 
 
 	def addScheduleBoard(self):

@@ -16,7 +16,7 @@ else:
 	# Select MySQL server
 	db_name = 'qshot4'
 
-	mysql_test_database = False
+	mysql_test_database = True
 
 	# ==========================================================================
 	# DAAAANGEEEEROUS OH MY GOD WE ALL GONNA DIIIIIEEEEE
