@@ -71,10 +71,94 @@ def duplicate_sequence(entity, project, suffix='', commit=True):
 	return new_entity
 
 
+class DuplicateEntity(object):
 
-def duplicate_shot(shot, project=None, sequence=None, suffix='-duplicate', commit=True, **kwargs):
+	def __init__(self, shot, project=None, sequence=None, suffix='-duplicate',
+	             columns=None, skip_columns=None, **kwargs):
+
+		self.columns = self._get_columns(columns, skip_columns)
+
+		self.original = resolve_entity(self.entity_type, shot)
+		self.suffix = suffix
+		self.values = kwargs
+
+		if hasattr(self.original, 'project'):
+			self.project = project or self.original.project
+		if hasattr(self.original, 'sequence'):
+			self.sequence = sequence or self.original.sequence
+
+		self._assert_unique()
+
+	def _assert_unique(self):
+		if 'code' in self.values:
+			table = self.table
+			ents_w_same_name = table.find(table.project_id==self.project.id,
+			                   table.code==self.values['code'])
+			if ents_w_same_name:
+				raise qshot.UniqueNameError("A %s named '%s' already exists in project '%s'"
+					                        % (self.entity_type.lower(), self.values['code'], self.project.code))
+
+
+	@property
+	def table(self):
+		return  m.TABLES[self.entity_type]
+
+
+	def _get_columns(self, columns, skip_columns):
+		db_columns = self.table.columns(relationships=False)
+
+		if columns:
+			if skip_columns:
+				raise qshot.ArgumentError("Cannot pass 'skip_columns' when also passing 'columns'")
+			columns = dict((x, db_columns[x]) for x in db_columns.keys() if x in columns)
+
+		if not columns:
+			skip_columns = skip_columns or DONT_COPY_COLUMNS
+			if 'sequence_id' not in skip_columns:
+				skip_columns.append('sequence_id')
+			columns = dict((x, db_columns[x]) for x in db_columns.keys() if x not in skip_columns)
+
+		return columns
+
+
+class DuplicateShot(DuplicateEntity):
+	entity_type = 'Shot'
+
+	def execute(self, commit=True):
+		self
+
+
+
+if __name__=='__main__':
+	from qshot.lib.helpers import assert_raises
+	assert_raises(qshot.UniqueNameError, DuplicateShot, 21716, code='q021.0_s001.1')
+
+	dupe = DuplicateShot(21716, columns=['code','id'])
+	dupe = DuplicateShot(21716, columns=['code','id'], skip_columns=[1,2,3])
+	assert len(dupe.columns)==2
+
+	assert_raises(qshot.UniqueNameError, DuplicateShot, 21716, code='q021.0_s001.1')
+
+	skip = ['audio','cut_in','cut_out','cut_duration']
+	dupe = DuplicateShot(21716, skip_columns=skip)
+	for x in skip:
+		assert x not in dupe.columns
+		assert len(dupe.columns)>40
+
+
+	dupe
+
+
+def duplicate_shot(shot, project=None, sequence=None, suffix='-duplicate',
+                   columns=None, skip_columns=None, commit=True, **kwargs):
+	kwargs.update(locals())
+	del(kwargs['kwargs'])
+	dupe = DuplicateShot(**locals())
+	return dupe.execute()
+if 0:
 	project = project or shot.project
 	sequence = sequence or shot.sequence
+	s
 
 	if 'code' in kwargs:
 		shots = m.Shot.find(m.Shot.project_id==project.id, m.Shot.code==kwargs['code'])
@@ -87,9 +171,6 @@ def duplicate_shot(shot, project=None, sequence=None, suffix='-duplicate', commi
 	                  sequence = sequence or shot.sequence)
 	#print '-' * 80
 	#print new_entity
-	skip_columns = DONT_COPY_COLUMNS + ['sequence_id']
-	columns = Shot.columns(relationships=False)
-	columns = dict((x, columns[x]) for x in columns.keys() if x not in skip_columns)
 
 	for name in sorted(columns.keys()):
 		colums = columns[name]

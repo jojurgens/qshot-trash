@@ -629,9 +629,9 @@ def get_neighbours(shot, versions=False):
 		return shots[-2], None
 	else:
 		return shots[idx-1], shots[idx+1]
-	
-	
-	
+
+
+
 
 
 def link_shots(parent, children, commit=True):
@@ -644,29 +644,39 @@ def link_shots(parent, children, commit=True):
 
 	for s in [parent] + children:
 		activity = 	m.Activity('link_shots_%s_%s' % (parent.id, '_'.join(map(str, [x.id for x in children]))),
-	                              group = 'link_shots',
-	                              #_thumbnail = versions.get(shot['id'], ''),
-	                              name = 'Link Shots',
-	                              text = 'Linked shots %s, %s' % (parent.code, ', '.join([x.code for x in children])),
-	                              data = {'parent': parent.ID,
-	                                      'children': [c.ID for c in children]},		                        
-	                              entity_type = 'Shot',
-	                              entity_code = s['code'],
-	                              entity_id   = s['id'],
-	                              project_id  = s['project_id'],
-	                              projectname = s['projectname'],
-	                              shot_code   = s['code'],
-	                              shotname    = s['code'],
-	                              shot_id     = s['id'],)	
+		                          group = 'link_shots',
+		                          #_thumbnail = versions.get(shot['id'], ''),
+		                          name = 'Link Shots',
+		                          text = 'Linked shots %s, %s' % (parent.code, ', '.join([x.code for x in children])),
+		                          data = {'parent': parent.ID,
+		                                  'children': [c.ID for c in children]},
+		                          entity_type = 'Shot',
+		                          entity_code = s['code'],
+		                          entity_id   = s['id'],
+		                          project_id  = s['project_id'],
+		                          projectname = s['projectname'],
+		                          shot_code   = s['code'],
+		                          shotname    = s['code'],
+		                          shot_id     = s['id'],)
 		activity.add_to_session()
 	if commit:
 		parent.commit()
 
 
-if __name__=='__main__':
-	link_shots(20056, [20059, 20060])
+##if __name__=='__main__':
+##	link_shots(20056, [20059, 20060])
 
-	
+def create_subshots(parent, childnames, copy_animatic=True):
+	parent = base.resolve('Shot', parent)
+	from qshot.api.duplicate import duplicate_shot
+	children = []
+	for childname in childnames:
+		dupe = duplicate_shot(parent, commit=False, code=childname)
+		dupe.code = childname
+	childname
+
+if __name__=='__main__':
+	create_subshots(21716, ['q021.0_s001.0b','q021.0_s001.0c'], True)
 
 if __name__=='__main__':
 	def _test_get_neighbours(shot, expect):
