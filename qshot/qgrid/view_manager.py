@@ -352,8 +352,7 @@ class ViewManager(object):
 	def selectRowsById(self, ids, emit_selection_changed=False,
 	                   highlight=0, highlightColor=None, limit=666):
 		import qshot._compat.qgrid_compat as compat
-		reload(compat)
-		compat.selectColumnsById(self, ids, emit_selection_changed,
+ 		compat.selectColumnsById(self, ids, emit_selection_changed,
 	                   highlight, highlightColor, limit=666)
 
 

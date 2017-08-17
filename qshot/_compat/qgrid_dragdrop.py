@@ -92,6 +92,7 @@ if 1:
 	def galleryPage_receiveDrop(self, view, cell, dropped):
 		"""Handle dropped thumbnail"""
 		#self.__log.debug('')
+		import qshot
 		import qshot.config as CONFIG
 		import qshot.api.gallery as api_gallery
 

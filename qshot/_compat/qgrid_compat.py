@@ -200,7 +200,7 @@ def showSelectColumns(controller):
 def selectColumnsById(self, ids, emit_selection_changed=False,
 	                   highlight=0, highlightColor=None, limit=666):
 	# this doesnt work when grouping!
-	#self.__debug('maintain selection: %s'%ids)
+	##self.__debug('maintain selection: %s'%ids)
 	view = self.currentView
 	if not ids:
 		view.clearSelection(blockSignals=not emit_selection_changed)
@@ -217,17 +217,17 @@ def selectColumnsById(self, ids, emit_selection_changed=False,
 			m = view.model()
 			for childRowNum in range(item.childCount()):
 				colNum = 1
-				if 1:#for colNum in range(item.columnCount()):
-					#child = m.index(childRowNum,colNum, index)
+				if 1:##for colNum in range(item.columnCount()):
+					##child = m.index(childRowNum,colNum, index)
 					child = index.child(childRowNum,colNum)
-					print childRowNum, colNum, child.isValid(), hild.data(), child.internalPointer()
+					##print childRowNum, colNum, child.isValid(), child.data(), child.internalPointer()
 					indexes.append(child)
-					#print childRowNum, colNum, index.child(childRowNum,colNum).internalPointer()
-		#	continue
-		#id = item.getCell('id')['value']
-		#if id in ids:
-		#	indexes.append(index)
-		#	items.append(item)
+					##print childRowNum, colNum, index.child(childRowNum,colNum).internalPointer()
+		##	continue
+		##id = item.getCell('id')['value']
+		##if id in ids:
+		##	indexes.append(index)
+		##	items.append(item)
 	if 1:
 		QtGui.QApplication.processEvents()
 		persistentIndexes = model.persistentIndexList()
