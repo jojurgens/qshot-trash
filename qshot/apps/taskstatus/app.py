@@ -60,8 +60,12 @@ class StatusApp(_qshot_core.Application):
 		window = gui.StatusWindow(parent, app=self,
 				                  defaultWidth=700,
 				                  defaultHeight=900)
-		tabs = [['Shot',  'elias', 'Elias Shots'],
+		tabs = [
+				['Asset', 'kutoppen', 'Kutoppen Assets'],
+		        #['Shot',  'kutoppen', 'Kutoppen Seqs'],
+		        #['Shot',  'solan', 'Solan Seqs'],
 				['Asset', 'elias', 'Elias Assets'],
+				['Shot',  'elias', 'Elias Seqs'],
 				#['Shot',  'solan3','Solan3 Shots'],
 				#['Shot',  'knerten4','Knerten4 Shots'],
 				#['Asset', 'odd', 'Odd Assets'],
