@@ -228,7 +228,7 @@ def selectColumnsById(self, ids, emit_selection_changed=False,
 		#if id in ids:
 		#	indexes.append(index)
 		#	items.append(item)
-	if 0:
+	if 1:
 		QtGui.QApplication.processEvents()
 		persistentIndexes = model.persistentIndexList()
 		for index in persistentIndexes:

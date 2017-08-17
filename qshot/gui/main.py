@@ -684,7 +684,7 @@ class QshotWindow(qtwindow.MainWindow):
 		implemented in a much better way"""
 		page = self.pages.pages[args['page_type']].get(args['projectname'])
 		if page:
-			page.GRID.reload('set_dirty', busyCursor=False)
+			page.reloadGrid(caller='set_dirty', busyCursor=False)
 
 	def _set_initial_page(self):
 		# add the initial page

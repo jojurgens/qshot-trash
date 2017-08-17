@@ -83,6 +83,8 @@ class MainWindow(imageviewer.MainWindow):
 			page = qshot._get_app_from_parent(self).page()
 			if self._STATUS_CHANGED:
 				page.reloadGrid()
+			if page.page_type=='Overview':
+				page = page.content
 			page.GRID.select_rows_by_id([self.currentEntity['id']],
 			                            emit_selection_changed=True)
 			self._STATUS_CHANGED = []
