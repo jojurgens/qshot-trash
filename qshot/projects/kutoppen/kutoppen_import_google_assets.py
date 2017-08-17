@@ -1,6 +1,6 @@
 import csv
 csv.register_dialect('piss', delimiter=',', quotechar='"')
-csvpath = r'C:\qvisten_pipeline\qshot-dev\qshot\projects\kutoppen\Kutoppen - Biddays 020517 - Characters.csv'
+csvpath = r'C:\qvisten_pipeline\qshot-dev\qshot\projects\kutoppen\Kutoppen - Biddays 020517 - Sets4Jo.csv'
 
 with open(csvpath, 'rt') as f:
 	reader = csv.reader(f, dialect='piss')
@@ -12,9 +12,9 @@ rows = [dict(zip(headers, [x for x in row]))
 
 entity_rows = {}
 for row in rows:
-	if row['qsid']:
+	if row.get('qsid'):
 		for col in ['qsid', 'fur', 'look', 'shapes', 'proxy', 'rig fix', 'rig', 'model']:
-			if row[col]:
+			if row.get(col):
 				if '.' in row[col]:
 					row[col] = float(row[col])
 				else:
@@ -22,22 +22,30 @@ for row in rows:
 			else:
 				row[col] = None
 		entity_rows[row['qsid']] = row
-		for k in ('anim/rigtest','','Description','idx','Importance','Character','Lines','Totals','proxy','rig fix','cloth?'):
-			row.pop(k)
-
+		for k in ('anim/rigtest','','Description','idx','Importance','Character',
+		          'Lines','Totals','proxy','rig fix','cloth?','Notes','Brukes av','Importance',
+		          'Notes','Prop'):
+			row.pop(k, None)
 
 from qshot.sql.model import Asset
-assets = Asset.find(Asset.projectname=='kutoppen', Asset.type=='char', joinedload=['tasks'])
+assets = Asset.find(Asset.projectname=='kutoppen',
+                    Asset.type=='set',
+                    joinedload=['tasks'])
 for ass in assets:
 	entry = entity_rows.get(ass.id)
 	if entry:
-		assert (ass.code,ass.id) == (entry['Asset Name'],entry['qsid'])
+		if ass.code not in ('teacup_w_saucer',):
+			assert (ass.code,ass.id) == (entry['Asset Name'],entry['qsid'])
 		print '\n',(ass.code,ass.id)
 		tasks = dict((t.step, t) for t in ass.tasks)
 		for step in ['fur', 'look', 'shapes', 'rig', 'model']:
 			if entry[step]:
 				task = tasks.get(step)
 				if task:
-					print '   ',task, entry[step], entry
+					if task.bid_days != entry[step]:
+						print '   ',task, entry[step], entry
+						task.bid_days = entry[step]
 	else:
 		print 'MISSING csv entry for %s' % ass
+
+Asset.commit()

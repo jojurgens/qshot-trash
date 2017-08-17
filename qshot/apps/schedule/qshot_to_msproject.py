@@ -3,8 +3,9 @@
 import qshot
 from qshot import sdict, odict
 from qshot.sql.model import Task, User
-from qshot.config_tasks import Steps3, STEP_STATUS_CONFIG
-ASSETSTEP_WEIGHTS = STEP_STATUS_CONFIG.tasks.all.steps.Asset_numbers
+#from qshot.config_tasks import Steps3, STEP_STATUS_CONFIG
+from qshot.configg.step_status_config_2017 import STEP2017
+#ASSETSTEP_WEIGHTS = STEP_STATUS_CONFIG.tasks.all.steps.Asset_numbers
 from qshot.api.user import get_user
 import qshot.sql.model as m
 
@@ -81,8 +82,8 @@ class TaskList(object):
 	def __init__(self, projectname, entity_type):
 		self.entity_type = entity_type
 		self.projectname = projectname
-		self.steps = (Steps3().Shot if entity_type in ('Sequence','Shot')
-		              else Steps3().Asset)
+##		self.steps = (Steps3().Shot if entity_type in ('Sequence','Shot')
+##		              else Steps3().Asset)
 
 		users = User.find()
 		users = dict((u.shortname, u) for u in users)
@@ -93,6 +94,7 @@ class TaskList(object):
 		if entity_type=='Asset':
 			tasks = Task.find(Task.projectname==PROJECTNAME,
 				              Task.asset_id != None,
+			                  #Task.code.like('klara%'),
 				              joinedload=['asset'],
 				              order_by=[Task.code])
 		else:
@@ -151,7 +153,7 @@ class TaskList(object):
 				rows[project_id][self.entity_type].setdefault(entity_name, [])
 			isinstance(t, m.Task)
 			entity = t.asset
-			stepnum = ASSETSTEP_WEIGHTS.get(t.step)
+			stepnum = STEP2017.get(t.step,{}).get('weight', 9999)
 			entry = {
 				'project':      t.project,
 				'project_code': t.project.code,
@@ -161,7 +163,7 @@ class TaskList(object):
 				#'weight':       self.steps[t.step].weight,
 				'step':         t.step,
 				'stepnum':      stepnum,
-				'status_weight': STATUS_WEIGHT.get(status, 0),
+				'status_weight': STEP2017.get(status, 0),
 				'status':       t.status,
 				'start_date':   t.start_date,
 				'due_date':     t.due_date,
@@ -286,7 +288,7 @@ class TaskList(object):
 			step = t['step']
 			if step in IGNORE_STEPS:
 				return
-			if step not in ASSETSTEP_WEIGHTS:
+			if step not in STEP2017:
 				print 'UNSUPPORTED STEP', step, t
 				return
 

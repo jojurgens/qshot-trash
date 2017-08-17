@@ -1,3 +1,5 @@
+from qshot import odict, sdict
+_ = sdict
 _ASSET_STEPS = [
     _(code='design'    , weight=1000, default=True , parent=[]        , icon='qshot.design'),
 	_(code='sculpt'    , weight=1010, default=False, parent=['design'], icon='qshot.sculpt'),
