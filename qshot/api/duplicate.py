@@ -1,47 +1,22 @@
+# -*- coding: utf-8-*-
+
 import qshot.sql.model as m
 import qshot.sql.events
 qshot.sql.events.NO_EVENTS2 = True
 from qshot.sql.model import Project, Shot, Sequence, Version
 from qshot.api._base import resolve_entity, resolve_entities
 
-DONT_COPY_COLUMNS = ['id','sg','code','project_id', 'projectname', 'retired',
-                     'created_at', 'created_by_id','created_by_str',
-                     'updated_at','updated_by_id','updated_by_str',
-
-                     '__path_thumbnail', '__path_thumbnail_source']
-
-
-
-##def purge_shots(shots, purgeproject='hakkebakke_purgatory'):
-##	purgeproject = resolve_entity('Project', purgeproject)
-##	shots = resolve('Shot', shots, joinedload=['versions','tasks','sequence'])
-##	purgeseqs = dict((q.code, q) for q in purgeproject.sequences)
-##	if not isinstance(shots, list):
-##		shots = [shots]
-##	for shot in shots: # shot = shots[0]
-##		if shot.seqname in purgeseqs:
-##			purgeseq = purgeseqs[shot.seqname]
-##		else:
-##			purgeseq = m.Sequence(shot.seqname, project=purgeproject)
-##			purgeseq.add_to_session()
-##
-##		shot.sequence = purgeseq
-##		shot.project = purgeproject
-##		shot.assets = []
-##
-##		for x in shot.versions:
-##			x.project = purgeproject
-##			x.sequence = purgeseq
-##		for x in shot.tasks:
-##			x.project = purgeproject
-##		for x in shot.takes:
-##			x.project = purgeproject
-##			x.sequence = purgeseq
-##		for x in shot.notes:
-##			x.project = purgeproject
-##		m.Shot.commit()
-
-
+COLUMNS_IGNORE = {
+    'all': ['id','sg','code','retired',
+            'project_id', 'projectname',
+            'created_at', 'created_by_id','created_by_str',
+            'updated_at','updated_by_id','updated_by_str',
+            '__path_thumbnail', '__path_thumbnail_source'],
+    'Shot': ['_cache_parent_child', 'parent_id',
+             'sequence_id', 'seqname',
+             'scene_id', 'scenename',
+             'shotgroup_id',]
+}
 
 
 
@@ -54,7 +29,7 @@ def duplicate_sequence(entity, project, suffix='', commit=True):
 
 	for code in sorted(columns.keys()):
 		column = columns[code]
-		if code in DONT_COPY_COLUMNS:
+		if code in COLUMNS_IGNORE:
 			continue
 		value = getattr(entity, code)
 		if value not in (None, ''):
@@ -72,31 +47,54 @@ def duplicate_sequence(entity, project, suffix='', commit=True):
 
 
 class DuplicateEntity(object):
+	"""Duplicate a shot with all data"""
 
-	def __init__(self, shot, project=None, sequence=None, suffix='-duplicate',
-	             columns=None, skip_columns=None, **kwargs):
+	def __init__(self, entity, project=None, suffix='-duplicate',
+	             #shot = None, # Version only
+	             #sequence = None, # Shot only
+	             columns=None, columns_ignore=None, **kwargs):
 
-		self.columns = self._get_columns(columns, skip_columns)
+		self.columns, self.columns_ignore = self._get_columns(columns, columns_ignore)
 
-		self.original = resolve_entity(self.entity_type, shot)
+		self.original = resolve_entity(self.entity_type, entity)
+		self.duplicate = None
 		self.suffix = suffix
 		self.values = kwargs
 
+		if 'code' in self.values:
+			self._assert_unique()
+
 		if hasattr(self.original, 'project'):
 			self.project = project or self.original.project
-		if hasattr(self.original, 'sequence'):
-			self.sequence = sequence or self.original.sequence
 
-		self._assert_unique()
+		relations = {'shot': ('Shot', kwargs.pop('shot', None)),
+		             'sequence': ('Sequence', kwargs.pop('sequence', None))}
 
-	def _assert_unique(self):
-		if 'code' in self.values:
-			table = self.table
-			ents_w_same_name = table.find(table.project_id==self.project.id,
-			                   table.code==self.values['code'])
-			if ents_w_same_name:
-				raise qshot.UniqueNameError("A %s named '%s' already exists in project '%s'"
-					                        % (self.entity_type.lower(), self.values['code'], self.project.code))
+		for relcolumn, (etype, rel) in relations.items():
+			if hasattr(self.original, relcolumn):
+				if rel:
+					rel = resolve_entity(etype, rel, project=self.project)
+					qshot.PRINT('resolve relation: %s = %s' % (relcolumn, rel))
+				else:
+					rel = getattr(self.original, relcolumn)
+					qshot.PRINT('copy relation: %s = %s' % (relcolumn, rel))
+				if rel:
+					self.values[relcolumn] = rel
+			elif rel:
+				raise qshot.ArgumentError("%s has no '%s' column" % (self.entity_type,relcolumn))
+		self
+
+	def _assert_unique(self, code):
+		table = self.table
+		ents_w_same_name = table.find(table.project_id==self.project.id,
+	                       table.code==code)
+		if ents_w_same_name:
+			msg = ("A{n} {entity_type} named '{code}' already exists in project '{projectname}'"
+		           .format(n = any([self.entity_type.startswith(x) for x in ('A','E','I','O')]),
+		                   entity_type = self.entity_type.lower(),
+		                   code = code,
+		                   projectname = self.project.code))
+			raise qshot.UniqueNameError(msg)
 
 
 	@property
@@ -104,43 +102,138 @@ class DuplicateEntity(object):
 		return  m.TABLES[self.entity_type]
 
 
-	def _get_columns(self, columns, skip_columns):
+	def _get_columns(self, columns, columns_ignore):
 		db_columns = self.table.columns(relationships=False)
 
 		if columns:
-			if skip_columns:
-				raise qshot.ArgumentError("Cannot pass 'skip_columns' when also passing 'columns'")
+			if columns_ignore:
+				raise qshot.ArgumentError("Cannot pass 'columns_ignore' when also passing 'columns'")
 			columns = dict((x, db_columns[x]) for x in db_columns.keys() if x in columns)
 
 		if not columns:
-			skip_columns = skip_columns or DONT_COPY_COLUMNS
-			if 'sequence_id' not in skip_columns:
-				skip_columns.append('sequence_id')
-			columns = dict((x, db_columns[x]) for x in db_columns.keys() if x not in skip_columns)
+			if not columns_ignore:
+				columns_ignore = (COLUMNS_IGNORE['all']
+				                  + COLUMNS_IGNORE.get(self.entity_type, []))
+			columns = dict((x, db_columns[x]) for x in db_columns.keys() if x not in columns_ignore)
 
-		return columns
+		return columns, columns_ignore
+
+
+	def get_data(self):
+		data = {}
+		for code, column in self.columns.items():
+			data[code] = self.original[code]
+		return data
+
+
+	def create_duplicate(self):
+		code = self.values.get('code', self.original.code + self.suffix)
+		duplicate = self.table(code = code,
+		                       project = self.project)
+		isinstance(self.duplicate, m._b.EntityBase)
+		return duplicate
+
+
+	def execute(self):
+		dupe = self.duplicate = self.create_duplicate()
+
+		data = self.get_data()
+		data.update(self.values)
+
+		print '-' * 120
+		print self.duplicate
+		for colname in sorted(self.columns.keys()):
+			value = data.get(colname)
+			if value not in ('', None) and value != getattr(self.duplicate, colname):
+				print_value = unicode(value).replace('\n','\\n')
+				if len(print_value)>120:
+					print_value = print_value[:100] + '...'
+				qshot.PRINT(u'    {etype}.{colname}{value}'.format(etype=self.entity_type,
+								                                   colname=colname.ljust(22,'.'),
+								                                   value=print_value))
+
+		dupe.project = self.project
+		return dupe
+
+	def commit(self):
+		self.duplicate.add_to_session()
+		self.duplicate.commit()
 
 
 class DuplicateShot(DuplicateEntity):
 	entity_type = 'Shot'
 
-	def execute(self, commit=True):
+	def duplicate_versions(self, steps=None, master=False):
+		if isinstance(steps, basestring):
+			steps = [steps]
+		#V = m.Version
+		#query = m.Version.query().filter(V.shot
+		orig_versions = self.original.versions
+		if steps:
+			orig_versions = [v for v in orig_versions if v.step in steps]
+		if master:
+			orig_versions = [v for v in orig_versions if v.master]
+
+		versions = []
+		for v in orig_versions:
+			dupeversion = DuplicateVersion(v, shot=self.duplicate)
+			dupeversion.execute()
+			versions.append(dupeversion.duplicate)
+
+
+##	def __init__(self, shot, project=None, sequence=None, suffix='-duplicate',
+##	            columns=None, columns_ignore=None, **kwargs):
+##		super(DuplicateShot, self).__init__(shot, project, suffix, columns, columns_ignore, **kwargs)
+##		if sequence:
+##			self.sequence = resolve_entity('Sequence', sequence, project=self.project)
+##		else:
+##			self.sequence = self.original.sequence
+##
+##	def execute(self, commit=True):
+##		dupe = super(DuplicateShot, self).execute(commit=False)
+##		dupe.sequence = self.sequence
+##		if commit:
+##			self.commit()
+
+
+class DuplicateVersion(DuplicateEntity):
+	entity_type = 'Version'
+
+	def execute(self):
+		dupe = super(DuplicateVersion, self).execute()
+
+
+		message = 'Duplicate of %s/%s (%s)' % (entity.projectname, entity.code, entity.id)
+		if entity.comment:
+			message = '%s\n%s' % (entity.comment, message)
+		entity.comment = message
 		self
 
-
-
 if __name__=='__main__':
+	DuplicateEntity.__init__
+	dupe = DuplicateShot(21716)
+	dupe.execute()
+	dupe.duplicate_versions(steps='animatic')
+	data
+
+
+
+	# misc testing
+	# Error when new shot has duplicate name
 	from qshot.lib.helpers import assert_raises
 	assert_raises(qshot.UniqueNameError, DuplicateShot, 21716, code='q021.0_s001.1')
 
+	# pass columns or columns_ignore
 	dupe = DuplicateShot(21716, columns=['code','id'])
-	dupe = DuplicateShot(21716, columns=['code','id'], skip_columns=[1,2,3])
-	assert len(dupe.columns)==2
+	assert dupe.columns.keys() == ['code','id']
+	assert dupe.get_data() == {'code': dupe.original.code,
+	                           'id': dupe.original.id}
 
-	assert_raises(qshot.UniqueNameError, DuplicateShot, 21716, code='q021.0_s001.1')
+	assert_raises(qshot.ArgumentError, DuplicateShot, 21716,
+	              columns=['code','id'], columns_ignore=[1,2,3])
 
 	skip = ['audio','cut_in','cut_out','cut_duration']
-	dupe = DuplicateShot(21716, skip_columns=skip)
+	dupe = DuplicateShot(21716, columns_ignore=skip)
 	for x in skip:
 		assert x not in dupe.columns
 		assert len(dupe.columns)>40
@@ -209,7 +302,7 @@ def duplicate_version(entity, new_shot, suffix='', commit=True):
 	columns = entity.columns(relationships=False)
 	#print '-' * 80
 	#print new_entity
-	skip_columns = DONT_COPY_COLUMNS + ['shot_id']
+	skip_columns = COLUMNS_IGNORE + ['shot_id']
 	columns = [x for x in sorted(columns.keys()) if x  not in skip_columns]
 
 	for code in columns:
@@ -236,7 +329,7 @@ if __name__=='__main__':
 	                        joinedload=['sequence','versions'])
 	new_seqs  = dict((x.code,x) for x in PROJECT.sequences)
 	new_shots = dict((x.code,x) for x in PROJECT.shots)
-	old_seqs = sorted(set([x.sequence for x in old_shots]))
+	old_seqs  = sorted(set([x.sequence for x in old_shots]))
 
 	create_seqs = {}
 	for seq in old_seqs:
@@ -285,7 +378,7 @@ if __name__=='__main__':
 ##		#print '\nVERSION', version
 ##		for code in sorted(version_columns.keys()):
 ##			column = version_columns[code]
-##			if code in DONT_COPY_COLUMNS\
+##			if code in COLUMNS_IGNORE\
 ##			   or code in ('length','shot_id','source_in'):
 ##				continue
 ##			value = getattr(version, code)
@@ -295,6 +388,34 @@ if __name__=='__main__':
 ##		new_version.source_in = second_shot_startframe
 ##		new_version.shot = new_shot
 
-if __name__=='__main__':
-	shot = resolve_entity('Shot', 33079)
-	duplicate_shot(shot, code='q019.0_s032.7')
+
+
+
+##def purge_shots(shots, purgeproject='hakkebakke_purgatory'):
+##	purgeproject = resolve_entity('Project', purgeproject)
+##	shots = resolve('Shot', shots, joinedload=['versions','tasks','sequence'])
+##	purgeseqs = dict((q.code, q) for q in purgeproject.sequences)
+##	if not isinstance(shots, list):
+##		shots = [shots]
+##	for shot in shots: # shot = shots[0]
+##		if shot.seqname in purgeseqs:
+##			purgeseq = purgeseqs[shot.seqname]
+##		else:
+##			purgeseq = m.Sequence(shot.seqname, project=purgeproject)
+##			purgeseq.add_to_session()
+##
+##		shot.sequence = purgeseq
+##		shot.project = purgeproject
+##		shot.assets = []
+##
+##		for x in shot.versions:
+##			x.project = purgeproject
+##			x.sequence = purgeseq
+##		for x in shot.tasks:
+##			x.project = purgeproject
+##		for x in shot.takes:
+##			x.project = purgeproject
+##			x.sequence = purgeseq
+##		for x in shot.notes:
+##			x.project = purgeproject
+##		m.Shot.commit()

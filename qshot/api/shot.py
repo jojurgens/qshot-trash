@@ -244,13 +244,14 @@ def _find(conditions = None,  # args to queryset
 		return queryset.all()
 
 
-def add_master_version_to_shot(shots, step, inject=False):
+def add_master_version_to_shot(shots, step, inject=False, precommit=True):
 	import qshot.api.version as api_version
 	tm = time.time()
 	ids = [s['id'] for s in shots]
 	versions = m.Version.find(m.Version.shot_id.in_(ids),
 		                      m.Version.step==step,
-		                      m.Version.master==True)
+		                      m.Version.master==True,
+	                          precommit=precommit)
 	print 'VERSION QUERY',round(time.time()-tm, 4)
 	#versions = [v.extract() for v in versions]
 	versions = map(api_version._add_version_data, versions)
@@ -635,6 +636,7 @@ def get_neighbours(shot, versions=False):
 
 
 def link_shots(parent, children, commit=True):
+	"""Set up a parent/child relationship between shots"""
 	parent = base.resolve('Shot', parent)
 	children = base.resolve('Shot', children)
 	# Collection was loaded during event handling.
@@ -667,6 +669,7 @@ def link_shots(parent, children, commit=True):
 ##	link_shots(20056, [20059, 20060])
 
 def create_subshots(parent, childnames, copy_animatic=True):
+	"""Create shots that are parented to main shots"""
 	parent = base.resolve('Shot', parent)
 	from qshot.api.duplicate import duplicate_shot
 	children = []
