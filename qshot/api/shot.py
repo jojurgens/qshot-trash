@@ -671,15 +671,21 @@ def link_shots(parent, children, commit=True):
 def create_subshots(parent, childnames, copy_animatic=True):
 	"""Create shots that are parented to main shots"""
 	parent = base.resolve('Shot', parent)
-	from qshot.api.duplicate import duplicate_shot
+	import qshot.api.duplicate as api_duplicate
 	children = []
 	for childname in childnames:
-		dupe = duplicate_shot(parent, commit=False, code=childname)
-		dupe.code = childname
-	childname
+		dupe = api_duplicate.DuplicateShot(parent, code=childname)
+		dupe.execute(add_comment=False)
+		children.append(dupe)
+		if copy_animatic:
+			versions = dupe.duplicate_versions(steps='animatic', master=True)
+			if not versions:
+				dupe.duplicate_versions(steps='animatic', master=False)
+	parent.children = children
+	return children
 
 if __name__=='__main__':
-	create_subshots(21716, ['q021.0_s001.0b','q021.0_s001.0c'], True)
+	create_subshots(26490, ['q003.0_s006.0b','q003.0_s006.0c'], True)
 
 if __name__=='__main__':
 	def _test_get_neighbours(shot, expect):

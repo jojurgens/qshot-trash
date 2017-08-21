@@ -4,17 +4,21 @@ import qshot.sql.model as m
 import qshot.sql.events
 qshot.sql.events.NO_EVENTS2 = True
 from qshot.sql.model import Project, Shot, Sequence, Version
-from qshot.api._base import resolve_entity, resolve_entities
+from qshot.api._base import resolve_one_entity, resolve_entities
 
 COLUMNS_IGNORE = {
     'all': ['id','sg','code','retired',
             'project_id', 'projectname',
             'created_at', 'created_by_id','created_by_str',
             'updated_at','updated_by_id','updated_by_str',
-            '__path_thumbnail', '__path_thumbnail_source'],
+            '__path_thumbnail', '__path_thumbnail_source',
+
+
+             'sequence_id', 'seqname', # shot, version
+             'scene_id', 'scenename', # shot
+             'shot_id', 'shotname', # version
+             ],
     'Shot': ['_cache_parent_child', 'parent_id',
-             'sequence_id', 'seqname',
-             'scene_id', 'scenename',
              'shotgroup_id',]
 }
 
@@ -48,32 +52,69 @@ def duplicate_sequence(entity, project, suffix='', commit=True):
 
 class DuplicateEntity(object):
 	"""Duplicate a shot with all data"""
+	_comment_column = None
 
 	def __init__(self, entity, project=None, suffix='-duplicate',
-	             #shot = None, # Version only
-	             #sequence = None, # Shot only
 	             columns=None, columns_ignore=None, **kwargs):
 
+		# Get columns whose data will be copied (in addition to any column values
+		# passed through kwargs)
 		self.columns, self.columns_ignore = self._get_columns(columns, columns_ignore)
-
-		self.original = resolve_entity(self.entity_type, entity)
+		# Get SqlAlchemy instance
+		self.original = resolve_one_entity(self.entity_type, entity)
 		self.duplicate = None
 		self.suffix = suffix
 		self.values = kwargs
+		isinstance(entity, m._b.EntityBase)
 
+		#if hasattr(self.original, 'project'):
+		self.project = project or self.original.project
+		isinstance(entity, m._b.EntityBase)
+		isinstance(self.project, m.Project)
+
+		# Ensure that no existing entity in current project has the same code
 		if 'code' in self.values:
-			self._assert_unique()
+			self._assert_unique(self.values['code'])
+		else:
+			self._assert_unique(self.original.code + self.suffix)
 
-		if hasattr(self.original, 'project'):
-			self.project = project or self.original.project
-
+		# Copying relations is disabled by default. The following is a hack.
+		# Perhaps with m2m we should always copy, then deal with o2o manually?
 		relations = {'shot': ('Shot', kwargs.pop('shot', None)),
 		             'sequence': ('Sequence', kwargs.pop('sequence', None))}
+
+		"""
+		TODO: We really need to deal with relations, particularly on shots
+		'assets',
+		'tasks',
+		'versions'
+		#'audio_file',
+		#'children',
+		##'created_by',
+		#'files',
+		#'media',
+		#'movies',
+		#'notes',
+		#'parent',
+		#'playlistentries',
+		#'playlists',
+		##'project',
+		#'project_files',
+		#'publish_events',
+		#'scene',
+		##'sequence',
+		#'shotgroup',
+		#'takes',
+		##'updated_by',
+		"""
+		if entity.entity_type=='Shot' \
+		   and 'assets' not in self.columns_ignore and 'assets' not in kwargs:
+			relations['assets'] = ('Shot', self.original.assets)
 
 		for relcolumn, (etype, rel) in relations.items():
 			if hasattr(self.original, relcolumn):
 				if rel:
-					rel = resolve_entity(etype, rel, project=self.project)
+					rel = resolve_one_entity(etype, rel, project=self.project)
 					qshot.PRINT('resolve relation: %s = %s' % (relcolumn, rel))
 				else:
 					rel = getattr(self.original, relcolumn)
@@ -85,9 +126,10 @@ class DuplicateEntity(object):
 		self
 
 	def _assert_unique(self, code):
+		"""Ensure that no existing entity in current project has the same code"""
 		table = self.table
 		ents_w_same_name = table.find(table.project_id==self.project.id,
-	                       table.code==code)
+		                              table.code==code, precommit=False)
 		if ents_w_same_name:
 			msg = ("A{n} {entity_type} named '{code}' already exists in project '{projectname}'"
 		           .format(n = any([self.entity_type.startswith(x) for x in ('A','E','I','O')]),
@@ -103,6 +145,13 @@ class DuplicateEntity(object):
 
 
 	def _get_columns(self, columns, columns_ignore):
+		"""
+		Get columns whose data will be copied (in addition to any column values
+		# passed through kwargs).
+
+		TODO: Copying relations is disabled by default. The following is a hack.
+		Perhaps with m2m we should always copy, then deal with o2o manually?
+		"""
 		db_columns = self.table.columns(relationships=False)
 
 		if columns:
@@ -134,7 +183,7 @@ class DuplicateEntity(object):
 		return duplicate
 
 
-	def execute(self):
+	def execute(self, add_comment=True):
 		dupe = self.duplicate = self.create_duplicate()
 
 		data = self.get_data()
@@ -142,7 +191,8 @@ class DuplicateEntity(object):
 
 		print '-' * 120
 		print self.duplicate
-		for colname in sorted(self.columns.keys()):
+		columns = sorted(set(self.columns.keys()+self.values.keys()))
+		for colname in columns:# sorted(self.columns.keys()):
 			value = data.get(colname)
 			if value not in ('', None) and value != getattr(self.duplicate, colname):
 				print_value = unicode(value).replace('\n','\\n')
@@ -151,8 +201,17 @@ class DuplicateEntity(object):
 				qshot.PRINT(u'    {etype}.{colname}{value}'.format(etype=self.entity_type,
 								                                   colname=colname.ljust(22,'.'),
 								                                   value=print_value))
+				dupe[colname] = value
 
 		dupe.project = self.project
+
+		if add_comment and self._comment_column:
+			orig = self.original
+			message = 'Duplicate of %s/%s(%s)' % (orig.projectname, orig.code, orig.id)
+			if orig[self._comment_column]:
+				message = '%s\n%s' % (orig[self._comment_column], message)
+			orig[self._comment_column] = message
+
 		return dupe
 
 	def commit(self):
@@ -162,8 +221,11 @@ class DuplicateEntity(object):
 
 class DuplicateShot(DuplicateEntity):
 	entity_type = 'Shot'
+	_comment_column = 'description'
 
 	def duplicate_versions(self, steps=None, master=False):
+		if not self.duplicate:
+			raise Exception('execute() must be run first')
 		if isinstance(steps, basestring):
 			steps = [steps]
 		#V = m.Version
@@ -176,43 +238,39 @@ class DuplicateShot(DuplicateEntity):
 
 		versions = []
 		for v in orig_versions:
-			dupeversion = DuplicateVersion(v, shot=self.duplicate)
+			dupeversion = DuplicateVersion(v, shot=self.duplicate,
+			                               sequence=self.duplicate.sequence)
 			dupeversion.execute()
 			versions.append(dupeversion.duplicate)
+		return versions
 
 
-##	def __init__(self, shot, project=None, sequence=None, suffix='-duplicate',
-##	            columns=None, columns_ignore=None, **kwargs):
-##		super(DuplicateShot, self).__init__(shot, project, suffix, columns, columns_ignore, **kwargs)
-##		if sequence:
-##			self.sequence = resolve_entity('Sequence', sequence, project=self.project)
-##		else:
-##			self.sequence = self.original.sequence
-##
-##	def execute(self, commit=True):
-##		dupe = super(DuplicateShot, self).execute(commit=False)
-##		dupe.sequence = self.sequence
-##		if commit:
-##			self.commit()
+
 
 
 class DuplicateVersion(DuplicateEntity):
 	entity_type = 'Version'
+	_comment_column = 'description'
 
 	def execute(self):
 		dupe = super(DuplicateVersion, self).execute()
+##		dupe.shot = self.values['shot']
+##		dupe.shotname = self.shot.code
+##		dupe.sequence = self.shot.sequence
+##		dupe.project = self.shot.project
+##		dupe.projectname = self.shot.projectname
 
-
-		message = 'Duplicate of %s/%s (%s)' % (entity.projectname, entity.code, entity.id)
-		if entity.comment:
-			message = '%s\n%s' % (entity.comment, message)
-		entity.comment = message
+		orig = self.original
+		message = 'Duplicate of %s/%s(%s)' % (orig.projectname, orig.code, orig.id)
+		if orig.comment:
+			message = '%s\n%s' % (orig.comment, message)
+		orig.comment = message
 		self
 
 if __name__=='__main__':
 	DuplicateEntity.__init__
 	dupe = DuplicateShot(21716)
-	dupe.execute()
+	#dupe.execute()
 	dupe.duplicate_versions(steps='animatic')
 	data
 
@@ -239,87 +297,6 @@ if __name__=='__main__':
 		assert len(dupe.columns)>40
 
 
-	dupe
-
-
-def duplicate_shot(shot, project=None, sequence=None, suffix='-duplicate',
-                   columns=None, skip_columns=None, commit=True, **kwargs):
-	kwargs.update(locals())
-	del(kwargs['kwargs'])
-	dupe = DuplicateShot(**locals())
-	return dupe.execute()
-if 0:
-	project = project or shot.project
-	sequence = sequence or shot.sequence
-	s
-
-	if 'code' in kwargs:
-		shots = m.Shot.find(m.Shot.project_id==project.id, m.Shot.code==kwargs['code'])
-		if shots:
-			raise qshot.UniqueNameError("A shot named '%s' already exists in project '%s'"
-			                            % (kwargs['code'], project.code))
-
-	new_entity = Shot(kwargs.get('code', shot.code + suffix),
-	                  project = project or shot.project,
-	                  sequence = sequence or shot.sequence)
-	#print '-' * 80
-	#print new_entity
-
-	for name in sorted(columns.keys()):
-		colums = columns[name]
-		if name in kwargs:
-			setattr(new_entity, name, kwargs[name])
-		else:
-			value = getattr(shot, name)
-			if value not in (None, ''):
-				try:
-					print '    ',name.ljust(20), value
-				except:
-					print name.ljust(20), 'unicode print error (doesnt matter)'
-				setattr(new_entity, name, value)
-
-	#if 'code' in kwargs:
-	#	new_entity.code = kwargs['code']
-	#else:
-	#	new_entity.code += '-duplicate'
-
-	message = 'Duplicate of %s/%s (%s)' % (shot.projectname, shot.code, shot.id)
-	if shot.description:
-		message = '%s\n%s' % (shot.description, message)
-	shot.description = message
-
-	if commit:
-		shot.add_to_session()
-		shot.commit()
-	return new_entity
-
-
-def duplicate_version(entity, new_shot, suffix='', commit=True):
-	new_entity = Version(entity.code + suffix,
-	                     project = new_shot.project,
-	                     sequence = new_shot.sequence,
-	                     shot = new_shot)
-	columns = entity.columns(relationships=False)
-	#print '-' * 80
-	#print new_entity
-	skip_columns = COLUMNS_IGNORE + ['shot_id']
-	columns = [x for x in sorted(columns.keys()) if x  not in skip_columns]
-
-	for code in columns:
-		column = columns[code]
-		value = getattr(entity, code)
-		if value not in (None, ''):
-			#print '    ',code.ljust(20), value
-			setattr(new_entity, code, value)
-
-	message = 'Duplicate of %s/%s (%s)' % (entity.projectname, entity.code, entity.id)
-	if entity.comment:
-		message = '%s\n%s' % (entity.comment, message)
-	entity.comment = message
-	if commit:
-		entity.add_to_session()
-		entity.commit()
-	return new_entity
 
 
 if __name__=='__main__':
@@ -392,7 +369,7 @@ if __name__=='__main__':
 
 
 ##def purge_shots(shots, purgeproject='hakkebakke_purgatory'):
-##	purgeproject = resolve_entity('Project', purgeproject)
+##	purgeproject = resolve_one_entity('Project', purgeproject)
 ##	shots = resolve('Shot', shots, joinedload=['versions','tasks','sequence'])
 ##	purgeseqs = dict((q.code, q) for q in purgeproject.sequences)
 ##	if not isinstance(shots, list):
