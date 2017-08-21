@@ -1751,6 +1751,17 @@ class Activity(_b.EntityBase, DeclarativeBase):
 		except:
 			return value
 
+	def _set_stupid_shotdata(self, shot):
+		"""Activity shot names will be refactored, so until then we use this to makle sure we fill everything"""
+		self.entity_type = 'Shot'
+		self.entity_code = shot['code']
+		self.entity_id   = shot['id']
+		self.project_id  = shot['project_id']
+		self.projectname = shot['projectname']
+		self.shot_code   = shot['code']
+		self.shotname    = shot['code']
+		self.shot_id     = shot['id']
+
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
 def __relations():pass
