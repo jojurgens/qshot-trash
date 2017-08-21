@@ -24,7 +24,7 @@ RELOAD = CONFIG.debug['reload_details_scratch']
 
 import qshot.ui.icons_gui.gui_qrc
 
-class SaveError(BaseException):
+class SaveError(Exception):
 	pass
 ##import qshot.qt
 ##class OddStatefulSplitter(QtGui.StatefulSplitter):

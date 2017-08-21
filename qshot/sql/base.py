@@ -48,7 +48,7 @@ SHOTS = [s.extract() for s in SHOTS]
 """
 
 
-class RequiredFieldMissing(BaseException):
+class RequiredFieldMissing(Exception):
 	"""Raised when attempting to commit a record with required values not set
 	(usually ``project`` and ``code``)."""
 	pass
@@ -739,6 +739,7 @@ class EntityBase(Base):
 			self.ID['projectname'] = self.projectname
 		elif 'name' in columns:
 			self.ID['name'] = self.name
+		return self.ID
 
 ##	@property
 ##	def thumbnail(self):

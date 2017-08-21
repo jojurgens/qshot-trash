@@ -33,7 +33,7 @@ class UserError(Exception):
 	pass
 class ShotgunError(Exception):
 	pass
-class DatabaseError(BaseException):
+class DatabaseError(Exception):
 	pass
 
 # ------------------------------------------------------------------------------
