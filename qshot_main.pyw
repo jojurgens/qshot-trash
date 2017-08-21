@@ -31,7 +31,7 @@ def qshot_main():
 		tm = time.time()
 		import qshot.api
 		print 'Import Qshot API', round(time.time()-tm, 3)
-
+		
 		# hack to make splashscreen messages update
 		import qshot.gui.splashscreen
 		qshot.gui.splashscreen.SPLASH = splashcreen
