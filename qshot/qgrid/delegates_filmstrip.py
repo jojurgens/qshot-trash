@@ -75,6 +75,11 @@ if 1:
 		#filmstrip = {}
 		is_filmstrip = filmstrip.get('path') and self.isUnderCursor(index)
 		is_thumbnail = not is_filmstrip
+		if not is_filmstrip:
+			if not is_thumbnail or (is_thumbnail and not thumbnail):
+				if index:
+					self.drawGrid(painter, option, index)
+				return
 
 		#-----------------------------------------------------------------------
 

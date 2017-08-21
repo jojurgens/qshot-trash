@@ -177,7 +177,7 @@ def imagemagick_convert(source, dest, define='', resize=None, flagstring='',
 		if error_handling=='strict':
 			raise err
 		else:
-			if errors=='warn':
+			if error_handling=='warn':
 				print err
 			return err
 
