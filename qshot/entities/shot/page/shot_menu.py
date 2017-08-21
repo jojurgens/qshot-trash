@@ -112,6 +112,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	               qicons.view.stack_123.getQIcon())
 		editMenu.addSeparator()
 
+		makeAction(editMenu, 'Create Subshots...',
+	               lambda: shot_actions.create_subshots(self, self.firstEntity()),
+	               qicons.shotgun.Shot_duplicate.getQIcon())
+
 		makeAction(editMenu, 'Split Shot...',
 	               lambda: shot_actions.split_shot(self, self.firstEntity()),
 	               qicons.qshot.shot_split.getQIcon())

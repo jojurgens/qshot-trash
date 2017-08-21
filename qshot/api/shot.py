@@ -642,7 +642,9 @@ def link_shots(parent, children, commit=True):
 	# Collection was loaded during event handling.
 	## for c in children:
 	##	c.parent = parent
-	parent.children = children
+	parent.children.extend(children)
+	#def entity_id(ent):
+	#	if hasattr(ent)
 
 	for s in [parent] + children:
 		activity = 	m.Activity('link_shots_%s_%s' % (parent.id, '_'.join(map(str, [x.id for x in children]))),
@@ -681,11 +683,39 @@ def create_subshots(parent, childnames, copy_animatic=True):
 			versions = dupe.duplicate_versions(steps='animatic', master=True)
 			if not versions:
 				dupe.duplicate_versions(steps='animatic', master=False)
-	parent.children = children
+	parent.commit()
+
+
+	[c.duplicate._set_id() for c in children]
+
+	activity = 	m.Activity('duplicate_shot_%s_%s' % (parent.id, '_'.join(map(str, [c.duplicate.id for c in children]))),
+	                        group = 'duplicate_shot',
+	                        name = 'Duplicate Shot',
+	                        text = 'Duplicated shot %s as %s' % (parent.code, ', '.join([c.duplicate.code for c in children])),
+	                        data = {'parent': parent.ID,
+	                                'children': [c.duplicate.ID for c in children]})
+	activity._set_stupid_shotdata(parent)
+	activity.add_to_session()
+
+	link_shots(parent, [c.duplicate for c in children])
+	for child in children:
+		s = child.duplicate
+		activity = 	m.Activity('duplicate_shot_%s_%s' % (parent.id, s.id),
+                              group = 'duplicate_shot',
+                              #_thumbnail = versions.get(shot['id'], ''),
+                              name = 'Duplicate Shots',
+                              text = 'Duplicated shot %s. New shot: %s' % (parent.code, s.code),
+                              data = {'parent': parent.ID,
+		                              'shot': s.ID,
+                                      'children': [c.duplicate.ID for c in children]})
+		activity._set_stupid_shotdata(s)
+		activity.add_to_session()
+
+	parent.commit()
 	return children
 
 if __name__=='__main__':
-	create_subshots(26490, ['q003.0_s006.0b','q003.0_s006.0c'], True)
+	create_subshots(26490, ['q003.0_s006.0f','q003.0_s006.0g'], True)
 
 if __name__=='__main__':
 	def _test_get_neighbours(shot, expect):

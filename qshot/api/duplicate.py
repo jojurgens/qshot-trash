@@ -109,7 +109,7 @@ class DuplicateEntity(object):
 		"""
 		if entity.entity_type=='Shot' \
 		   and 'assets' not in self.columns_ignore and 'assets' not in kwargs:
-			relations['assets'] = ('Shot', self.original.assets)
+			relations['assets'] = ('Asset', self.original.assets)
 
 		for relcolumn, (etype, rel) in relations.items():
 			if hasattr(self.original, relcolumn):
@@ -132,7 +132,7 @@ class DuplicateEntity(object):
 		                              table.code==code, precommit=False)
 		if ents_w_same_name:
 			msg = ("A{n} {entity_type} named '{code}' already exists in project '{projectname}'"
-		           .format(n = any([self.entity_type.startswith(x) for x in ('A','E','I','O')]),
+		           .format(n = 's' if any([self.entity_type.startswith(x) for x in ('A','E','I','O')]) else '',
 		                   entity_type = self.entity_type.lower(),
 		                   code = code,
 		                   projectname = self.project.code))
@@ -221,7 +221,7 @@ class DuplicateEntity(object):
 
 class DuplicateShot(DuplicateEntity):
 	entity_type = 'Shot'
-	_comment_column = 'description'
+	_comment_column = 'comment'
 
 	def duplicate_versions(self, steps=None, master=False):
 		if not self.duplicate:
@@ -238,7 +238,8 @@ class DuplicateShot(DuplicateEntity):
 
 		versions = []
 		for v in orig_versions:
-			dupeversion = DuplicateVersion(v, shot=self.duplicate,
+			code = self.duplicate.code + v.code.replace(self.original.code,'')
+			dupeversion = DuplicateVersion(v, code=code, shot=self.duplicate,
 			                               sequence=self.duplicate.sequence)
 			dupeversion.execute()
 			versions.append(dupeversion.duplicate)
@@ -250,7 +251,7 @@ class DuplicateShot(DuplicateEntity):
 
 class DuplicateVersion(DuplicateEntity):
 	entity_type = 'Version'
-	_comment_column = 'description'
+	_comment_column = 'comment'
 
 	def execute(self):
 		dupe = super(DuplicateVersion, self).execute()
