@@ -14,23 +14,29 @@ _ = sdict
 # ------------------------------------------------------------------------------
 
 
-STATUS_ASSET = ['wtg', # Not Ready
-                'hand',# Handout
-                'rdy', # Ready
-                'ip',  # In Progress
-                'view',# View
-                'rev', # To Approval
-                'apr', # Approved
-                'rej', # Rejected
-                'wish',# WishList
-                'fin', # Final
-                'hld', # Stopped/On Hold
-                'omt'  # Omit
+STATUS_ASSET = ['wtg',   # Not Ready
+                'hand',  # Handout
+                'rdy',   # Ready
+                'urg',   # Ready
+                'ip',    # In Progress
+                'smhld', # On Hold
+                'view',  # View
+                'rev',   # To Approval
+                'apr',   # Approved
+                'rej',   # Rejected
+                'tchk',  # TeckCheck
+                'tfix',  # TechFix
+                'wish',  # WishList
+                'fin',   # Final
+                #'hld',  # Stopped
+                'omt'    # Omit
                 ]
 
 STATUS_SHOT = ['wtg', # Not Ready
                'rdy', # Ready
+               'urg', # Ready
                'ip',  # In Progress
+               'smhld', # Stopped/On Hold
                'view',# View
                'rev', # To Approval
                'apr', # Approved
@@ -38,19 +44,20 @@ STATUS_SHOT = ['wtg', # Not Ready
                'tchk',# TeckCheck
                'tfix', # TechFix
                'fin', # Final
-               'hld', # Stopped/On Hold
                'omt'  # Omit
                ]
 
 
-TASK_STATUS = _(
-    design  = STATUS_ASSET[:],
-    model   = STATUS_ASSET[:],
-    #texture = STATUS_ASSET[:],
-    look    = STATUS_ASSET[:],
-    fur     = STATUS_ASSET[:],
-    default = STATUS_ASSET[:],
-    rig     = STATUS_ASSET[:],
+TASK_STATUS  = _(
+    design   = STATUS_ASSET[:],
+    model    = STATUS_ASSET[:],
+    #texture  = STATUS_ASSET[:],
+    look     = STATUS_ASSET[:],
+    fur      = STATUS_ASSET[:],
+    shapes   = STATUS_ASSET[:],
+    setdress = STATUS_ASSET[:],
+    default  = STATUS_ASSET[:],
+    rig      = STATUS_ASSET[:],
     #stbrd_1 = STATUS_ASSET[:],
     #edit_1  = STATUS_ASSET[:],
 
@@ -66,6 +73,9 @@ TASK_STATUS = _(
     render   = STATUS_SHOT[:],
     comp     = STATUS_SHOT[:],
    )
+
+for x in ('tchk','tfix'):
+    TASK_STATUS.design.pop(TASK_STATUS.design.index(x))
 
 # Add some custom statuses
 statuses = TASK_STATUS
@@ -113,7 +123,7 @@ PIPELINE_STEPS = _(
                           'look',
                           'fur',
                           'shapes',
-                          #'setdress',
+                          'setdress',
                           'rig'),
               Shot     = ('animatic',
                           'editorial',

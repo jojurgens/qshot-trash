@@ -106,8 +106,9 @@ _t = _TASK_STATUS_SOLAN3 = _(default   = _STATUS_DEFAULT_SOLAN3[:],
                              comp      = _STATUS_DEFAULT_SOLAN3[:],
                              cleanup   = _STATUS_DEFAULT_SOLAN3[:],
                              vfx       = _STATUS_DEFAULT_SOLAN3[:])
-for step in ('vfx', 'cleanup', 'comp'):
-	#_TASK_STATUS_SOLAN3[step].insert(2, 'urg')
+
+for step in ('cleanup', 'geotrack', 'vfx','vfx_3d', 'comp'):
+	_t[step].insert(2, 'urg')
 	_t[step].insert(_t[step].index('rev'), 'view')
 	_t[step].insert(_t[step].index('fin'), 'wish')
 
@@ -245,7 +246,7 @@ CONFIG = _(
                 ),
             steps = _(
                 Asset = ('design', ),
-                Sequence = ('xsheet', 'shoot', 'cleanup', 'geotrack', 'vfx', 'comp'),
+                Sequence = ('xsheet', 'shoot', 'cleanup', 'geotrack', 'vfx', 'vfx_3d', 'comp'),
                 Shot = ('animatic', 'xsheet', 'shoot', 'editorial', 'denoise',
                         'cleanup', 'geotrack', 'vfx','vfx_3d', 'comp', 'textless'),)),
 
