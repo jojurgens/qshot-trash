@@ -35,7 +35,7 @@ def _html(data, filedata, card):
 	return text
 
 
-def _get_display_data(data, siblingsHACK):
+def _get_display_data(data, siblingsHACK=None):
 	data['code'] = data['code'].replace('\\','/')
 	data['step_icon'] = (qicons.getStepIcon(data['step'], html=False)\
 	                     if data['step'] else '')

@@ -424,8 +424,9 @@ class qWidget(_QWidget_QLayout_base, QtGui.QWidget):
 class Label(_Base, QtGui.QLabel):
 	# args can be text, parent- or just parent
 	def __init__(self, *args, **kwargs):
-		QtGui.QLabel.__init__(self, *args)
-		_Base.__init__(self, **kwargs)
+		args = list(args) # in case called with (parent, 'objectName', x=1)
+		QtGui.QLabel.__init__(self, args.pop(0))
+		_Base.__init__(self, *args, **kwargs)
 ##		if len(args)==2:
 ##			assert isinstance(args[0], basestring)
 ##			assert isinstance(args[1], QtGui.QWidget)

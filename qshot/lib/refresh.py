@@ -406,7 +406,7 @@ class Refresher(object):
                 setattr(mod, name, old_function)
 
     def _update_function(self, old_function, new_function):
-        """ Update thbe old_function to have the same implementation
+        """ Update the old_function to have the same implementation
             code as new_function.  old_function is modified inplace !
         """
 

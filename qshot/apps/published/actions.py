@@ -14,6 +14,7 @@ import integrator
 import lib
 import qshot.loggers as _loggers
 import publish_scratch
+##__crashprint = qshot.crashprint
 
 ##def refresh():
 ##	reload(integrator)
@@ -27,7 +28,6 @@ MAYA = 'maya' in sys.executable
 FILE_NOT_REGISTERED = 'FILE_NOT_REGISTERED'
 SNAPSHOT_SAVE_FIRST = True
 ZIP_SUBPROCESS = True
-crashprint = qshot.crashprint
 
 if MAYA:
 	import pymel.all as p
@@ -218,6 +218,8 @@ class CommandManager(QtCore.QObject):
 		             and operation=='integrator_open_file')
 		if result:
 			if joju_hack:
+				# CURRENT_FILE is a hack used while debugging, to pretend that
+				# selected file is loaded in Maya
 				import __main__
 				__main__.CURRENT_FILE = filepath
 			self.something_happened.emit(operation, {'filepath':filepath,
@@ -452,7 +454,7 @@ class _SnapShot_Register_base(Command):
 
 		if operation == 'register_default_file':
 			return self._do_it('', '')
-		elif MAYA:
+		elif MAYA and Path(p.sceneName()).equal(filepath):
 			self._show_thumbnail_dialog()
 		else:
 			self._do_it('', '')
@@ -465,6 +467,8 @@ class _SnapShot_Register_base(Command):
 		return False
 
 
+	SCREENGRAB = False
+
 	def _show_thumbnail_dialog(self):
 		self.__log.debug('')
 ##		if not MAYA:
@@ -473,7 +477,17 @@ class _SnapShot_Register_base(Command):
 ##			#self._do_it('', 'S:/pipeline/qshot_storage2/animando/placeholders/maya_default_thumbnail_16.9')
 
 		if 1:
+			REUSE_SCREENGRAB_DLG = False
 			# TODO: should only show thumbnail dialog if registering curently open file
+			if not REUSE_SCREENGRAB_DLG \
+			   and self.appx.registry.things['screenGrabDialog']:
+				# just delet each sucker for now
+				dlg = self.appx.registry.things['screenGrabDialog'][0]
+				self.appx.__dict__.setdefault('_deleted', [])
+				self.appx._deleted.append(dlg)
+				dlg.deleteLater()
+				self.appx.registry.things['screenGrabDialog'] = []
+
 			if not self.appx.registry.things['screenGrabDialog']:
 				import snapshot_widget
 				dlg = snapshot_widget.SaveSnapShotDialog(self.parent(),
@@ -490,18 +504,24 @@ class _SnapShot_Register_base(Command):
 				dlg = self.appx.registry.things['screenGrabDialog'][-1]
 
 			if MAYA:
-				# We need a little bit of time to hide the main gui, so run the remaining
-				# with a QTimer that waits a tenth of a second before doing anything
-				def grab():
-					qshot.crashprint('qload_thumbnail', 'dlg.grabImage')
-					dlg.grabImage()
-					self._on_end_grab(dlg)
-					self.logEntry('show SaveSnapShotDialog')
-					qshot.crashprint('qload_thumbnail', 'dlg.grabImage done')
-				# Grab a default screenshot of the whole screen, or the Maya/Nuke window
-				# First Hide parent gui, this dialog and Maya/Nuke windows (when applicabole)
-				self._on_start_grab(dlg)
-				QtCore.QTimer.singleShot(100, lambda: grab())
+				if self.SCREENGRAB:
+					# We need a little bit of time to hide the main gui, so run the remaining
+					# with a QTimer that waits a tenth of a second before doing anything
+					def grab():
+						##__crashprint('qload_thumbnail', 'dlg.grabImage')
+						dlg.grabImage()
+						self._on_end_grab(dlg)
+						self.logEntry('show SaveSnapShotDialog')
+						##__crashprint('qload_thumbnail', 'dlg.grabImage done')
+					# Grab a default screenshot of the whole screen, or the Maya/Nuke window
+					# First Hide parent gui, this dialog and Maya/Nuke windows (when applicable)
+					self._on_start_grab(dlg)
+					QtCore.QTimer.singleShot(100, lambda: grab())
+				else:
+					dlg.grabImage(self.context.step)
+					dlg.show()
+					dlg._gui.commit_message.setFocus()
+
 			else:
 				pixmap = QtGui.QPixmap('S:/pipeline/qshot_storage2/animando/placeholders/maya_default_thumbnail_16.9')
 				dlg._gui.screenGrabButton.setImage(pixmap)
@@ -511,24 +531,35 @@ class _SnapShot_Register_base(Command):
 
 
 	def _on_start_grab(self, dialog):
+		if not self.SCREENGRAB:
+			return
 		self.__log.debug('')
-		qshot.crashprint('qload_thumbnail', '_on_start_grab 1')
+		##__crashprint('qload_thumbnail', '_on_start_grab 1')
 		dialog.hide()
-		qshot.crashprint('qload_thumbnail', '_on_start_grab 2')
+		##__crashprint('qload_thumbnail', '_on_start_grab 2')
 		self.parent().hide()
 		self.parent().setWindowOpacity(0)
-		qshot.crashprint('qload_thumbnail', '_on_start_grab 4')
+		##__crashprint('qload_thumbnail', '_on_start_grab 4')
 		QtGui.QApplication.processEvents()
-		qshot.crashprint('qload_thumbnail', '_on_start_grab 5')
+		##__crashprint('qload_thumbnail', '_on_start_grab 5')
+
+##		import qshot.programs.maya.playblast as blast
+##		blast.blastSetup(hud=False,
+##		                 loadReferences=False,
+##		                 quality='',
+##		                 imageFormat='jpeg')
 
 	def _on_end_grab(self, dialog):
 		self.__log.debug('')
-		qshot.crashprint('qload_thumbnail', '_on_end_grab 1')
+		##__crashprint('qload_thumbnail', '_on_end_grab 1')
 		self.parent().show()
 		self.parent().setWindowOpacity(100)
 		dialog.show()
 		dialog._gui.commit_message.setFocus()
-		qshot.crashprint('qload_thumbnail', '_on_end_grab 5')
+		##__crashprint('qload_thumbnail', '_on_end_grab 5')
+
+##		import qshot.programs.maya.playblast as blast
+##		blast.blastRestore()
 
 
 	def validate(self, operation, filepath, context, quiet=False):
@@ -577,8 +608,7 @@ class RegisterCommand(_SnapShot_Register_base):
 		self.__log.debug('accept SaveSnapShotDialog')
 		self.appx.gui.setBusyCursor()
 
-		qshot.crashprint('qload_thumbnail', 'reload %s'%publish_scratch)
-##		reload(publish_scratch)
+		##__crashprint('qload_thumbnail', 'reload %s'%publish_scratch)
 		from qshot.lib.qpath import FILETYPES_IMAGE
 		if not thumbnail_path and os.path.splitext(self.filepath)[1][1:] in FILETYPES_IMAGE:
 			thumbnail_path = self.filepath
@@ -632,7 +662,7 @@ class SnapShotCommand(_SnapShot_Register_base):
 			                                    ' before snapshots can be saved.'
 			                                    ' Do you want to do that now?')
 			if reply == QtGui.QMessageBox.Yes:
-				qshot.crashprint('qload_thumbnail', 'reload %s'%publish_scratch)
+				##__crashprint('qload_thumbnail', 'reload %s'%publish_scratch)
 				reload(publish_scratch)
 
 				publish_scratch.register_new_workfile(filepath, context,

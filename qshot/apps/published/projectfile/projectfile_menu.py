@@ -98,7 +98,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	                   lambda: self.signal_command.emit('copy_path', {'what': 'file'}),
 	                   ima.icon('editpaste'))
 
-		if 'qshot-dev' in __file__:
+		if qshot.USERNAME in ('jo','joju'):
 			self.addSeparator()
 			qth.makeAction(self, 'Set as current file', self._set_current_file)
 			qth.makeAction(self, 'Remove from database', self._delete_db_record)

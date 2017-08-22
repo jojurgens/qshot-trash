@@ -50,6 +50,7 @@ def launch(parent=None):
 
 	# set project again, so that gui updates
 	appi.set_project(appi.project, force=True)
+
 	return appi, gui
 
 
@@ -73,17 +74,13 @@ def reload_app(current):
 
 	import qshot.gui.main_config as cnf
 	#cnf.__shared_state = {}
-	appi.config_global = cnf.GuiConfig(appi.window, appi) # bootstrap
+	appi.config_global = cnf.GuiConfig(appi.window, appi)
 
 	for name, things in appi.registry.connected_widgets.items():
-		#print 'REPLACE APP: ',name
+		##print 'REPLACE APP: ',name
 		for thing in things:
-			#print '\t%s' % thing
+			##print '\t%s' % thing
 			if hasattr(thing, 'appx'):
-				if name=='ExplorerWidget':
-					tits = thing.toolTip()
-					import qshot.lib.helpers as h
-					thing.setToolTip(tits+' - '+h.address(appi))
 				thing.appx = appi
 			elif hasattr(thing, 'APP_HACK'):
 				thing.APP_HACK = appi
@@ -112,9 +109,9 @@ def reload_app(current):
 
 	print 'Reloaded', appi
 	appi.__dict__.setdefault('_deleted', [])
-	for weak in appi.registry.things['screenGrabDialog']:
-		appi._deleted.append(weak)
-		weak.deleteLater()
+	for dlg in appi.registry.things['screenGrabDialog']:
+		appi._deleted.append(dlg)
+		dlg.deleteLater()
 	appi.registry.things['screenGrabDialog'] = []
 
 	return appi

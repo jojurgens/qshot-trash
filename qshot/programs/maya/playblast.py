@@ -541,7 +541,7 @@ def blastSetup(panel=None,
 		# gamma correction (little bit lighter)
 		p.setAttr("hardwareRenderingGlobals.gammaCorrectionEnable", 1)
 		p.setAttr("hardwareRenderingGlobals.gammaValue", 1.2)
-	else:
+	elif quality:
 		p.mel.setRendererInModelPanel(quality, panel)
 
 
