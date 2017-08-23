@@ -267,7 +267,7 @@ class Asset(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	_thumbnail  = sq.Column(sq.VARCHAR(2048))
 	_path_meta  = sq.Column(sq.VARCHAR(2048), doc='Decrepating')
 	animatable  = sq.Column(sq.String(256), default=False)
-	track_shots = _DEFERRED(sq.Column(sq.Boolean, default=True))
+##	track_shots = _DEFERRED(sq.Column(sq.Boolean, default=True))
 
 	def ppaths(self):
 		from qshot import Path

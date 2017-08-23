@@ -176,7 +176,6 @@ def assetCombo(parent):
                ('subtype', 'SubType'),
                ('description', 'Description'),
                #('animatable', 'Animatable'),
-               #('track_shots', 'Track Shots'),
                #('tagstr', 'Tags'),
                ('technique', 'Technique'),
                ('path_root', 'Root Folder'),
@@ -197,7 +196,6 @@ def seqCombo(parent):
                ('time_of_day', 'Time of day'),
                ('description', 'Description'),
                #('animatable', 'Animatable'),
-               #('track_shots', 'Track Shots'),
                ('mood', 'Mood'),
                ('water', 'Water'),]
     combo = QtGui.QComboBox(parent)
