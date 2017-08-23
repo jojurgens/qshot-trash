@@ -11,6 +11,8 @@ def getPageConfig(projectname, refresh=False):
 		import qshot.gui.pages.details_config_hakke as pageConfig
 	elif 'elias' in projectname:
 		import qshot.gui.pages.details_config_elias as pageConfig
+	elif 'kutoppen' in projectname:
+		import qshot.gui.pages.details_config_kutoppen as pageConfig
 	else:
 		import qshot.gui.pages.details_config_odd as pageConfig
 	if refresh:
@@ -182,7 +184,6 @@ def get_animators(projectname):
 def get_assets(projectname):
 	assets = sqh.execute(("SELECT id, code, shortname,type FROM Asset "
 		                   "WHERE projectname='%s' AND retired=0 "
-		                   "AND track_shots=1 "
 	                       "ORDER BY code") % projectname)
 	return [x for x in assets if x['type']]
 

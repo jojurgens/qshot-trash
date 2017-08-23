@@ -63,7 +63,7 @@ def hasMainTabs(config_page):
 			   and not config_page['is_subtab']\
 		       and config_page['projectname'] in ('solan2','solan3','hakkebakke', 'odd',
 	                                              'hakkebakke_purgatory', 'solan3_purgatory',
-	                                              'knerten4')
+	                                              'knerten4','kutoppen')
 
 grids = {
     'enableDragXXX': ['Asset','Assetfile', 'Version', 'Shot', 'Note', 'Movie', 'Take'],

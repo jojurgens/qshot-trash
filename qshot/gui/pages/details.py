@@ -3,6 +3,8 @@ __all__ = ['Details', 'Form', 'prent2']
 
 import os
 import datetime as dt
+import warnings
+
 from qshot.qt import QtCore, QtGui, Qt, QtWebKit
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
@@ -1006,9 +1008,9 @@ class Form(_FormBase):
 
 
 	def _fill_combos(self):
-		#if self.DADDY.projectname=='knerten4':
-			def fillCombo(name, data):
-				widget =  getattr(self.gui, name, None)
+		def fillCombo(name, data):
+			if hasattr(self.gui, name):
+				widget = getattr(self.gui, name, None)
 				#if widget:# and isinstance(widget, QtGui.QComboBox):
 				if name in ('f_time_of_day', 'f_sm_mattepaint', 'f_sm_custom_light'):
 					widget.fill(data)
@@ -1135,7 +1137,8 @@ class Form(_FormBase):
 		self.gui.f_tagstr._entity_type = 'Shot'
 		self.gui.f_tagstr._project_id = pid
 
-		tags, props, puppets = (self.gui.f_tagstr, self.gui.f_sm_prop_anim,
+		tags, props, puppets = (self.gui.f_tagstr,
+		                        self.gui.f_sm_prop_anim,
 		                        self.gui.f_sm_puppet)
 		tags.APP = props.APP = puppets.APP = self.APP
 		if not which or 'tags' in which:
