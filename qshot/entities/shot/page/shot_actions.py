@@ -213,14 +213,19 @@ def create_subshots(parent, shot):
 		try:
 			qshot.api.shot.create_subshots(shot, childnames)
 		except Exception as err:
-			QtGui.QMessageBox.critical(parent, 'Error', unicode(err),
-			                           QtGui.QMessageBox.Ok)
-			raise type(err), err, sys.exc_info()[2]
+			if isinstance(err, (qshot.UserError, qshot.ArgumentError, qshot.UniqueNameError)):
+				QtGui.QMessageBox.critical(parent, err.__class__.__name__,
+				                           unicode(err), QtGui.QMessageBox.Ok)
+				return
+			else:
+				QtGui.QMessageBox.critical(parent, 'Error', repr(err),
+				                           QtGui.QMessageBox.Ok)
+				raise type(err), err, sys.exc_info()[2]
+
 		QtGui.QMessageBox.information(parent, 'Done',
 		                              'Created %i subshots' % len(childnames),
 			                           QtGui.QMessageBox.Ok)
 		parent.signal__reload_data.emit()
-
 
 	dialog = CreateSubshotDialog(parent)
 	dialog.setWindowTitle(shot['code'])

@@ -673,11 +673,11 @@ def create_subshots(parent, childnames, copy_animatic=True):
 	"""Create shots that are parented to main shots"""
 	# TODO: Copy tasks
 	import qconfig.naming as nam
-	for c in childname:
+	for c in childnames:
 		if not nam.is_shotname(c):
-			raise NameError("'%s' is not a legal shot name" % c)
+			raise qshot.ArgumentError("'%s' is not a legal shot name" % c)
 		if c.endswith('a'):
-			raise NameError("Subshot names can't end with 'a'")
+			raise qshot.ArgumentError("Subshot names can't end with 'a'")
 
 	import qshot.api.duplicate as api_duplicate
 	parent = base.resolve('Shot', parent)
