@@ -174,6 +174,8 @@ class AssetTocWidget(xtree.XTreeWidget):
 		entities = []
 		for it in items: # it = items[0]
 			key = it.data(1, QtCore.Qt.EditRole)
+			if not key:
+				continue
 			if qshot._PYSIDE:
 				# PySide/PyQt incmpatibility - tuple is cast to list
 				key = tuple(key)

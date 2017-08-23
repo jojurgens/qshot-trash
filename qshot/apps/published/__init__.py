@@ -1,4 +1,4 @@
-__version__ = 'beta 5'
+__version__ = 'beta 1'
 def launch():
 	from manage import launch
 	return launch()

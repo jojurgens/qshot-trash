@@ -54,7 +54,7 @@ class PublishApp(qshot.core.application.Application):
 
 		# Just testing the following to see how it looks - not in use yet.
 		# Same code exists on App, AppCommands, CommandManager
-		self.cmd = AppCommands(self) # Just testing this - not in use yet
+		self.cmd = AppCommands(self)
 
 	def _install_commands(self, command_manager=None):
 		self._log.debug('')
@@ -251,40 +251,40 @@ class PublishApp(qshot.core.application.Application):
 	# Just testing the following to see how it looks - not in use yet.
 	# Same code exists on App, AppCommands, CommandManager
 
-	def launch_file(self, *args, **kwargs):
+	def __launch_file(self, *args, **kwargs):
 		raise NotImplementedError('launch_file')
 
-	def open_file(self, *args, **kwargs):
+	def __open_file(self, *args, **kwargs):
 		raise NotImplementedError('open_file')
 
-	def reference_file(self, *args, **kwargs):
+	def __reference_file(self, *args, **kwargs):
 		raise NotImplementedError('reference_file')
 
-	def reference_workfile(self, *args, **kwargs):
+	def __reference_workfile(self, *args, **kwargs):
 		raise NotImplementedError('reference_workfile')
 
-	def reference_default(self, *args, **kwargs):
+	def __reference_default(self, *args, **kwargs):
 		raise NotImplementedError('reference_default')
 
-	def reference_pubfile(self, *args, **kwargs):
+	def __reference_pubfile(self, *args, **kwargs):
 		raise NotImplementedError('reference_pubfile')
 
-	def unload_reference(self, *args, **kwargs):
+	def __unload_reference(self, *args, **kwargs):
 		raise NotImplementedError('unload_reference')
 
-	def load_reference(self, *args, **kwargs):
+	def __load_reference(self, *args, **kwargs):
 		raise NotImplementedError('load_reference')
 
-	def remove_reference(self, *args, **kwargs):
+	def __remove_reference(self, *args, **kwargs):
 		raise NotImplementedError('remove_reference')
 
-	def register_existing_file(self, *args, **kwargs):
+	def __register_existing_file(self, *args, **kwargs):
 		raise NotImplementedError('register_existing_file')
 
-	def save_snapshot(self, *args, **kwargs):
+	def __save_snapshot(self, *args, **kwargs):
 		raise NotImplementedError('save_snapshot')
 
-	def publish(self, *args, **kwargs):
+	def __publish(self, *args, **kwargs):
 		raise NotImplementedError('publish')
 
 

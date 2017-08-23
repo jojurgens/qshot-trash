@@ -338,6 +338,9 @@ def wing():
 	import qshot.lib.debug
 	qshot.lib.debug.wing()
 
+def refresh():
+	from qshot.lib.refresh import refresh
+	refresh()
 
 def moviedrop(startfile=True):
 	import os

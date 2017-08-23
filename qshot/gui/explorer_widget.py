@@ -176,7 +176,7 @@ class ExplorerWidget(QtGui.QWidget):
 		super(ExplorerWidget, self).__init__(parent)
 		self._debug('')
 		self.DICT = self.__dict__
-		assert parent is not None
+		#assert parent is not None
 		assert isinstance(APPX, qshot.core.Application)
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'ExplorerWidget') # only needed for popup, should fix
 
@@ -943,23 +943,51 @@ def demo(rootdir):
 
 	Demo.launch(dark=True)
 
-if __name__ == "__main__":
-	import time
-	tm = time.time()
-	from qshot.lib.spyder.lib.qthelpers import qapplication
-	print 'import shit:',time.time()-tm
-	tm = time.time()
-	qapp = qapplication()
-	test = ExplorerWidget(rootdir=os.path.dirname(os.path.dirname(ex.__file__)),
+##if __name__ == "__main__":
+##	import time
+##	tm = time.time()
+##	from qshot.lib.spyder.lib.qthelpers import qapplication
+##	from qshot.core import Application
+##	print 'import shit:',time.time()-tm
+##	tm = time.time()
+##	qapp = qapplication()
+##
+##	class APP(Application):
+##		__id__ = ('dsd','sd')
+##		__name__ = 'sdsldkslkd'
+##	
+##	test = ExplorerWidget(None, APPX=qapp,
+##	                      rootdir=os.path.dirname(os.path.dirname(ex.__file__)),
+##		                  SUBTAB_ARGS={'page_type':'Shot',
+##		                               'app_id': 's;ldkslk',
+##		                               'projectname':'pelle2'})
+##	test.resize(900, 900)
+##	test.show()
+##
+##	from qshot.qt.darkscheme import applyScheme
+##	applyScheme(test)
+##
+##	print 'show shit:',time.time()-tm
+##
+##	qapp.exec_()
+
+"""
+from qshot.core import Application
+
+class APP(Application):
+	__id__ = ('dsd','sd')
+	__name__ = 'sdsldkslkd'
+	
+app = APP()
+import qshot.gui.explorer_widget as ex
+reload(ex)
+test = ex.ExplorerWidget(None, APPX=app,
+	                      rootdir=os.path.dirname(os.path.dirname(ex.__file__)),
 		                  SUBTAB_ARGS={'page_type':'Shot',
 		                               'app_id': 's;ldkslk',
-		                               'projectname':'pelle2'})
-	test.resize(900, 900)
-	test.show()
-
-	from qshot.qt.darkscheme import applyScheme
-	applyScheme(test)
-
-	print 'show shit:',time.time()-tm
-
-	qapp.exec_()
+		                               'project': {'code':'solan3',
+		                                           'id':1000,
+	                                               'technique':'Stop Motion'},
+		                               'projectname':'solan3'})
+test.show()
+"""
