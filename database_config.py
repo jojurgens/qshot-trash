@@ -16,8 +16,6 @@ else:
 	# Select MySQL server
 	db_name = 'qshot4'
 
-	mysql_test_database = False
-
 	# ==========================================================================
 	# DAAAANGEEEEROUS OH MY GOD WE ALL GONNA DIIIIIEEEEE
 	TEST_DB = False
@@ -67,6 +65,7 @@ else:
 		mysql_user = 'Qshot_root'
 		mysql_password = ''
 		mysql_port = 3306
+		mysql_test_database = False
 
 	##mysql_hostname = 'localhost'
 	##mysql_user = 'root'

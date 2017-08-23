@@ -307,7 +307,7 @@ def CODE_setDATA(self):
 	# highlight shotname
 	if shotname not in text:
 		if (text[0],text[4],text[6:8],text[11]) == ('q', '.', '_s', '.'):
-			shotname = text[:13]
+			shotname = text[:13]# @SHOTNAME_FAIL
 
 	if text == shotname:
 		text = '<FONTCOLOR=lightblue>%s</font>' % text

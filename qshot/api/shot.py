@@ -672,12 +672,19 @@ def link_shots(parent, children, commit=True):
 def create_subshots(parent, childnames, copy_animatic=True):
 	"""Create shots that are parented to main shots"""
 	# TODO: Copy tasks
+	childnames = [c.strip() for c in childnames if c]
+	if not childnames:
+		raise qshot.ArgumentError("No subshots specified")
+	if len(childnames) != len(set(childnames)):
+		raise qshot.ArgumentError("Duplicate subshot names")
+
 	import qconfig.naming as nam
 	for c in childnames:
 		if not nam.is_shotname(c):
 			raise qshot.ArgumentError("'%s' is not a legal shot name" % c)
 		if c.endswith('a'):
 			raise qshot.ArgumentError("Subshot names can't end with 'a'")
+
 
 	import qshot.api.duplicate as api_duplicate
 	parent = base.resolve('Shot', parent)
@@ -699,8 +706,8 @@ def create_subshots(parent, childnames, copy_animatic=True):
 		for step in ('animatic', 'xsheet', 'shoot', 'editorial', 'denoise',
 		             'cleanup', 'geotrack', 'vfx','vfx_3d', 'comp', 'textless'):
 			for child in children:
-				status = 'wtg' if step=='shoot' else 'omt'
-				api_task.create(child, step=step, status=status, commit=False)
+				status = 'omt' if step in ('animatic','editorial','xsheet') else 'omt'
+				api_task.create(child.duplicate, step=step, status=status, commit=False)
 
 	child_ids =  '_'.join(map(str, [c.duplicate.id for c in children]))
 	child_names = ', '.join([c.duplicate.code for c in children])

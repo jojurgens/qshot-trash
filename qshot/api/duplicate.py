@@ -4,7 +4,7 @@ import qshot.sql.model as m
 import qshot.sql.events
 qshot.sql.events.NO_EVENTS2 = True
 from qshot.sql.model import Project, Shot, Sequence, Version
-from qshot.api._base import resolve_one_entity, resolve_entities
+from qshot.api._base import resolve
 
 COLUMNS_IGNORE = {
     'all': ['id','sg','code','retired',
@@ -61,7 +61,7 @@ class DuplicateEntity(object):
 		# passed through kwargs)
 		self.columns, self.columns_ignore = self._get_columns(columns, columns_ignore)
 		# Get SqlAlchemy instance
-		self.original = resolve_one_entity(self.entity_type, entity)
+		self.original = resolve(self.entity_type, entity)
 		self.duplicate = None
 		self.suffix = suffix
 		self.values = kwargs
@@ -114,7 +114,7 @@ class DuplicateEntity(object):
 		for relcolumn, (etype, rel) in relations.items():
 			if hasattr(self.original, relcolumn):
 				if rel:
-					rel = resolve_one_entity(etype, rel, project=self.project)
+					rel = resolve(etype, rel, project=self.project)
 					qshot.PRINT('resolve relation: %s = %s' % (relcolumn, rel))
 				else:
 					rel = getattr(self.original, relcolumn)
@@ -370,7 +370,7 @@ if __name__=='__main__':
 
 
 ##def purge_shots(shots, purgeproject='hakkebakke_purgatory'):
-##	purgeproject = resolve_one_entity('Project', purgeproject)
+##	purgeproject = resolve('Project', purgeproject)
 ##	shots = resolve('Shot', shots, joinedload=['versions','tasks','sequence'])
 ##	purgeseqs = dict((q.code, q) for q in purgeproject.sequences)
 ##	if not isinstance(shots, list):

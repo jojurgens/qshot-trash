@@ -47,7 +47,7 @@ class MovieView(QtWebKit.QWebView):
 				import qshot.projectpaths.projectpaths_new as prpnew
 				ppaths = prpnew.ProjectPaths(entity['projectname'],
 				                             entity['code'][:6],
-				                             entity['code'][:13],
+				                             entity['code'][:13], # ok
 				                             step=entity['step'])
 				movie_path = ppaths.movie_shot
 

@@ -458,8 +458,8 @@ def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 	if 'xsheet' in basedir:
 		#raise ArgumentError('resolve_takedata_from_path() does not accept the xsheet folder as argument')
 		x.update(dict(
-		    seqname  = basedir.name[7:13].replace('-','.'),
-		    shotname = seqname + '_' + basedir.name[14:20].replace('-','.'),
+		    seqname  = basedir.name[7:13].replace('-','.'), # @SHOTNAME_FAIL
+		    shotname = seqname + '_' + basedir.name[14:20].replace('-','.'), # @SHOTNAME_FAIL
 		    layer    = 'xsheet',
 		    takenum  = 0,
 		    code     = shotname + '_xsheet',
