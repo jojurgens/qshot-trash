@@ -281,7 +281,6 @@ class Asset(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 	_path_meta     = sq.Column(sq.VARCHAR(2048), doc='Decrepating')
 	animatable     = sq.Column(sq.String(256), default=False)
-	track_shots    = _DEFERRED(sq.Column(sq.Boolean, default=True))
 
 	def ppaths(self):
 		from qshot import Path
@@ -1758,6 +1757,17 @@ class Activity(_b.EntityBase, DeclarativeBase):
 			return path2str(value)
 		except:
 			return value
+
+	def _set_stupid_shotdata(self, shot):
+		"""Activity shot names will be refactored, so until then we use this to makle sure we fill everything"""
+		self.entity_type = 'Shot'
+		self.entity_code = shot['code']
+		self.entity_id   = shot['id']
+		self.project_id  = shot['project_id']
+		self.projectname = shot['projectname']
+		self.shot_code   = shot['code']
+		self.shotname    = shot['code']
+		self.shot_id     = shot['id']
 
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------

@@ -164,15 +164,21 @@ PROGRAMS  = {
         },
 
     'web': {
-        'qWiki':      [qicons.logos.wiki, 'https://sites.google.com/a/qvisten.no/qwiki/'],
-        'Install':    [qicons.actions.install, 'http://install.qvisten.no/'],
-        'Licenses':   [qicons.icons.info_12, 'http://license_usage.qvisten.no/'],
-        'Elias Wiki': [qicons.qvisten.elias, 'https://sites.google.com/a/qvisten.no/elias-wiki/']
+        'qWiki':      [qicons.logos.wiki,
+                       'https://sites.google.com/a/qvisten.no/qwiki/'],
+        'Install':    [qicons.actions.install,
+                       'http://install.qvisten.no/'],
+        'Licenses':   [qicons.icons.info_12,
+                       'http://license_usage.qvisten.no/'],
+        'Kutoppen Wiki': [qicons.qvisten.elias,
+                          'https://sites.google.com/a/qvisten.no/kutoppen-wiki/home?pli=1'],
+        'Elias Wiki': [qicons.qvisten.elias,
+                       'https://sites.google.com/a/qvisten.no/elias-wiki/'],
+        'Rv Docs': [qicons.apps.rv,
+                    'http://www.tweaksoftware.com/static/documentation/rv/current/html/rv_manual.html']
     },
-    'webpages': ['qWiki','Install','Licenses','Elias Wiki']
+    'webpages': ['qWiki','Install','Licenses','Kutoppen Wiki','Elias Wiki']
 }
-##if os.path.exists(r"C:\qvisten_pipeline\qshot_alpha\qshot_main.pyw"):
-##	PROGRAMS['qshot']['Qshot 3 beta'][1] = r"C:\qvisten_pipeline\qshot_alpha\qshot_main.pyw"
 
 class QLaunch(_base):
 	_buttons_with_click_command=('qshot','qwiki', 'maya', 'nuke', 'houdini')
@@ -397,9 +403,12 @@ class QLaunch(_base):
 		self.menu_web = QtGui.QMenu(self)
 		self.gui.l_qwiki.setMenu(self.menu_web)
 		for thing in PROGRAMS['webpages']:
-			icon, path = PROGRAMS['web'][thing]
-			action = qth.makeAction(self.menu_web, thing, icon=icon)
-			action.triggered.connect(lambda x, t=path: opentab(t))
+			if thing=='-':
+				self.menu_web.addSeparator()
+			else:
+				icon, path = PROGRAMS['web'][thing]
+				action = qth.makeAction(self.menu_web, thing, icon=icon)
+				action.triggered.connect(lambda x, t=path: opentab(t))
 
 
 	def set_app_version(self, what, version=None, launch=False):
@@ -475,7 +484,8 @@ class QLaunch(_base):
 		if what=='qshot':
 			self._launch_qshot()
 		elif what=='qwiki':
-			os.system(r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" http://qwiki')
+			os.system(r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" %s'\
+			          % PROGRAMS['web']['qWiki'][1])
 		elif what=='maya':
 			version = self.versions['maya']
 			mayas = dict((name, path)
@@ -659,7 +669,7 @@ class ToolsMenu(QtGui.QMenu):
 		               icon=qicons2.actions.config_dark)
 
 		self.addSeparator()
-		qth.makeAction(self, 'Update Qshot', 
+		qth.makeAction(self, 'Update Qshot',
 		               lambda *x: os.startfile(r"S:\pipeline\qscripts\deploy\deploy.py"),
 		               icon = qicons.film.clapper_blue)
 

@@ -216,7 +216,7 @@ class DuplicateVersionDialog(QtGui.QDialog):
 
 	def accept(self):
 		shotID = self.idBox.value()
-		if not shotID:
+		if shotID in (None, -1, 0):
 			QtGui.QMessageBox.critical(self, 'Buuuaaargggh',
 		                               'Enter the database id, you bozo',
 		                               QtGui.QMessageBox.Ok)

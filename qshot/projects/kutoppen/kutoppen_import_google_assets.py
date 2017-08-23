@@ -13,7 +13,7 @@ rows = [dict(zip(headers, [x for x in row]))
 entity_rows = {}
 for row in rows:
 	if row.get('qsid'):
-		for col in ['qsid', 'fur', 'look', 'shapes', 'proxy', 'rig fix', 'rig', 'model']:
+		for col in ['qsid', 'fur', 'look', 'shapes', 'proxy', 'rig fix', 'rig', 'setdress', 'model']:
 			if row.get(col):
 				if '.' in row[col]:
 					row[col] = float(row[col])
@@ -38,7 +38,7 @@ for ass in assets:
 			assert (ass.code,ass.id) == (entry['Asset Name'],entry['qsid'])
 		print '\n',(ass.code,ass.id)
 		tasks = dict((t.step, t) for t in ass.tasks)
-		for step in ['fur', 'look', 'shapes', 'rig', 'model']:
+		for step in ['fur', 'look', 'shapes', 'rig', 'model', 'setdress']:
 			if entry[step]:
 				task = tasks.get(step)
 				if task:

@@ -106,6 +106,7 @@ if 1:
 		"""Handle dropped thumbnail"""
 		# Moved from C:\qvisten_pipeline\qshot-dev\qshot\entities\assetfile\page\assetfile_page.py
 		#self.__log.debug('')
+		import qshot
 		import qshot.config as CONFIG
 		import qshot.api.gallery as api_gallery
 

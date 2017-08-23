@@ -92,6 +92,8 @@ ACTIONS = {
         'show_thumbnail': True,
         'icon': qicons.shotgun.Version},
 
+    'link_shots':       {'icon': qicons.shotgun.Cut},
+    'duplicate_shot':   {'icon': qicons.shotgun.Shot_duplicate},
     'take_created':{'icon': qicons.film.camera_negative},
     'xsheet_create':     {'icon': qicons.filetypes.csv},
     'audio_create':      {'icon': qicons.filetypes.wav},

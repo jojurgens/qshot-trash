@@ -39,9 +39,9 @@ except:
 	sys.path.append(r's:\pipeline\external\python\site-packages')
 	import pysvn
 
-class SvnError(BaseException):
+class SvnError(Exception):
 	pass
-class UserError(BaseException):
+class UserError(Exception):
 	pass
 def handleException2(ex):
 	raise ex

@@ -120,7 +120,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ('subtype',  'SubType',  'str', True,  {'hidden':True}),
 			('description',   '',           'str',      True,  {'hidden': not SM}),
 			('animatable',    '',           'str',      True,  {'hidden': not SM, 'private': not SM}),
-			#('track_shots',   'Track Shots','bool', True,  {'hidden': not SM}),
 
 		    tagEditor2.TagColumn(),
 

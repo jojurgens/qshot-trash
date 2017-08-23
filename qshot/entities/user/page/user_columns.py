@@ -37,6 +37,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		    ('assign_tasks',  '',             'bool',  True,    {}),
 		    ('location',      '',             'str',  True,     {}),
 		    ('employee_id',   '',             'int',  True,     {'hidden':True}),
+			('login',         'Windows Login','str',  True,     {'hidden':True}),
+			('name_os',       'Windows Name', 'str',  True,     {'hidden':True}),
 		    ('info',          '',             'str',  True,     {'wordwrap':True})
 		]
 

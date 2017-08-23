@@ -719,23 +719,24 @@ class ThumbnailMenu(QtGui.QMenu):
 			           qicons.gui.thumbnail_refresh,
 			           enabled=True)
 
-			if self.entity_type in ('Shot','Version','Take'):
-				self._actions['refresh_filmstrip_only'] = \
-			    makeAction(self, 'Refresh FilmStrip Only',
-				           lambda x: DADDY.signal_thumbnail_command.emit('refresh_filmstrip_only'),
-				           qicons.gui.thumbnail_refresh,
-				           enabled=True)
+##			if self.entity_type in ('Shot','Version','Take'):
+##				self._actions['refresh_filmstrip_only'] = \
+##			    makeAction(self, 'Refresh FilmStrip Only',
+##				           lambda x: DADDY.signal_thumbnail_command.emit('refresh_filmstrip_only'),
+##				           qicons.gui.thumbnail_refresh,
+##				           enabled=True)
 
 		makeAction(self, 'Clear Thumbnail',
 		           lambda x: DADDY.signal_thumbnail_command.emit('clear_thumbnail'),
 		           qicons2.actions.kill,
 		           enabled=True)
 
-		if self.entity_type == 'Version':
-			makeAction(self, 'Clear Filmstrip',
-			           lambda x: DADDY.signal_thumbnail_command.emit('clear_filmstrip'),
-			           qicons2.actions.kill,
-			           enabled=True)
+##		if self.entity_type == 'Version':
+##			makeAction(self, 'Clear Filmstrip',
+##			           lambda x: DADDY.signal_thumbnail_command.emit('clear_filmstrip'),
+##			           qicons2.actions.kill,
+##			           enabled=True)
+		self.addSeparator()
 
 		makeAction(self, 'Open Thumbnail Folder',
 		           lambda: self.open_thumbnail_parent('thumbnail'),

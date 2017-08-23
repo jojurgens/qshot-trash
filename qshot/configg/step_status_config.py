@@ -49,6 +49,7 @@ import step_status_config_2017 as conf2017
 import step_status_config_ODD as conf_odd
 import step_status_config_knerten4 as conf_k4
 import step_status_config_elias as conf_elias
+import qshot.configg.step_status_config_kutoppen as conf_kutoppen
 import step_status_config_olsenbanden_2016 as conf_olsen
 import step_status_config_test_project as conf_test_project
 
@@ -107,8 +108,9 @@ _t = _TASK_STATUS_SOLAN3 = _(default   = _STATUS_DEFAULT_SOLAN3[:],
                              comp      = _STATUS_DEFAULT_SOLAN3[:],
                              cleanup   = _STATUS_DEFAULT_SOLAN3[:],
                              vfx       = _STATUS_DEFAULT_SOLAN3[:])
-for step in ('vfx', 'cleanup', 'comp'):
-	#_TASK_STATUS_SOLAN3[step].insert(2, 'urg')
+
+for step in ('cleanup', 'geotrack', 'vfx','vfx_3d', 'comp'):
+	_t[step].insert(2, 'urg')
 	_t[step].insert(_t[step].index('rev'), 'view')
 	_t[step].insert(_t[step].index('fin'), 'wish')
 
@@ -258,7 +260,7 @@ STEP_STATUS_CONFIG = _(
                 ),
             steps = _(
                 Asset = ('design', ),
-                Sequence = ('xsheet', 'shoot', 'cleanup', 'geotrack', 'vfx', 'comp'),
+                Sequence = ('xsheet', 'shoot', 'cleanup', 'geotrack', 'vfx', 'vfx_3d', 'comp'),
                 Shot = ('animatic', 'xsheet', 'shoot', 'editorial', 'denoise',
                         'cleanup', 'geotrack', 'vfx','vfx_3d', 'comp', 'textless'),)),
 
@@ -311,7 +313,7 @@ STEP_STATUS_CONFIG = _(
         odd      = conf_odd.ODD_PIPELINE_STEPS,
         knerten4 = conf_k4.K4_PIPELINE_STEPS,
         elias    = conf_elias.ELIAS_PIPELINE_STEPS,
-        qshot_test_project = conf_test_project.PIPELINE_STEPS,
+        kutoppen = conf_kutoppen.PIPELINE_STEPS,
         olsenbanden_2016 = conf_olsen.PIPELINE_STEPS,
         olsenbanden_2017 = conf_olsen.PIPELINE_STEPS,
 
