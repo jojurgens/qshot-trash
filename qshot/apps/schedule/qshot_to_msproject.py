@@ -1,4 +1,4 @@
-# -*- coding: utf-8-*-
+# -*- coding: latin1-*-
 
 import qshot
 from qshot import sdict, odict
@@ -410,7 +410,7 @@ class TaskList(object):
 		import socket, os
 		path = Path(r'S:\pipeline\resources\msproject\csv\qshot_%s_%s.csv' % (self.entity_type, self.projectname))
 		path = path.append_date(now=True, format='%Y-%m-%d_%H.%M')
-		path.write('\n'.join(self.TEXT))
+		path.write('\n'.join(self.TEXT), encoding='latin1')
 		print path
 		path.parent.startfile()
 		return path
