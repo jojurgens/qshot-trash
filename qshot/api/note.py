@@ -161,8 +161,11 @@ def create(
 				if all([t.step==tasks[0].step for t in tasks]):
 					NOTE.step = tasks[0].step
 
-	if isinstance(author, m.User):
-		NOTE.author = author.shortname # temphack
+	if author is not None \
+	   and (hasattr(author, 'shortname') or isinstance(author, dict)):
+		NOTE.author = author['shortname']
+	else:
+		NOTE.author = author
 
 	for k,v in args.items():
 		if v:
