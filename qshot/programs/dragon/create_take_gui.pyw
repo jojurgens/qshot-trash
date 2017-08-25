@@ -30,6 +30,7 @@ DEMO = False
 from socket import gethostname
 import qshot
 from qshot import Path
+import qshot.api.shot as api_shot
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 
 class CreateTakeError(Exception):
@@ -314,8 +315,10 @@ class CreateTakeGui(window2.MainWindow):
 				return
 
 		if 'q666' not in self.args['seqname']:
+			# Stupid SubShot hack - no time to dfeal with this properly
 			if not self._validate_xsheet(paths['xsheet']):# and :
 				return
+
 		if not self.form.gui.f_layer.currentText():
 			QtGui.QMessageBox.warning(self, 'Error', 'Please select layer',
 						              QtGui.QMessageBox.Ok)

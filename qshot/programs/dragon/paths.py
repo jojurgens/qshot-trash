@@ -376,6 +376,12 @@ def get_paths(projectname = '',
 ##			del(args[k])
 	#print 'GET TAKE PATHS', round(time.time()-tm, 3)
 	CACHE.add_shot(projectname, shotname, args)
+
+
+	# STUPID SUBSHOT HACK - improve later
+	import qshot.api.shot as api_shot
+	if api_shot.is_subshot(shotname):
+		paths = api_shot._subshot_ugly_xsheet_hack(args)
 	return args
 
 # fixme: resolves takenum wrong

@@ -47,7 +47,7 @@
            <widget class="QLabel" name="label_shotname">
             <property name="minimumSize">
              <size>
-              <width>152</width>
+              <width>168</width>
               <height>0</height>
              </size>
             </property>
@@ -68,7 +68,7 @@
              <enum>Qt::NoFocus</enum>
             </property>
             <property name="text">
-             <string>q888.8_s888.8</string>
+             <string>q888.8_s888.8x</string>
             </property>
             <property name="alignment">
              <set>Qt::AlignBottom|Qt::AlignLeading|Qt::AlignLeft</set>

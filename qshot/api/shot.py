@@ -742,8 +742,19 @@ def create_subshots(parent, childnames, copy_animatic=True):
 	parent.commit()
 	return children
 
-if __name__=='__main__':
-	create_subshots(26515, ['q007.0_s001.0b','q007.0_s001.0c'], True)
+##if __name__=='__main__':
+##	create_subshots(26515, ['q007.0_s001.0b','q007.0_s001.0c'], True)
+
+def is_subshot(shotname):
+	"""Cheap hack that just checks if shot is correctly named, and if last character is a-z"""
+	import string
+	import qconfig.naming as nam
+	return nam.is_shotname(shotname) and shotname[-1] in list(string.ascii_letters)
+
+def _subshot_ugly_xsheet_hack(paths):
+	from qshot import Path
+	paths['xsheet'] = Path(paths['xsheet'].parent[:-1], paths['xsheet'].name)
+	return paths
 
 if __name__=='__main__':
 	def _test_get_neighbours(shot, expect):
