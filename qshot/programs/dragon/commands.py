@@ -495,6 +495,7 @@ def set_take_status(take, status, shot=None, widget=None):
 				shoot_task[0].status = status
 				changed_shot = True
 
+	changed_status =  take.status != status
 	take.status = status
 
 	if widget and status=='apr':# and take.layer.startswith('anim'):
@@ -508,7 +509,7 @@ def set_take_status(take, status, shot=None, widget=None):
 ##		                              QtGui.QMessageBox.Yes)
 ##		if reply == QtGui.QMessageBox.Yes:
 		changed_shot = approve_take(take)
-	return changed_shot
+	return changed_shot, changed_status
 
 
 

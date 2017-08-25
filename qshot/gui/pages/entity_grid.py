@@ -159,11 +159,14 @@ class Grid(entity_grid_inject.GridInject,
 			        or isinstance(column, dict) and column.get('code')=='status'):
 				#228b status
 				import qshot.programs.dragon.commands as take_commands
-				changed = []
+				changed = False
 				for row in rowdata:
-					changed_status = take_commands.set_take_status(row, value, widget=self.view2())
-					if not changed_status:
-						return
+					changed_shot, changed_status = \
+					    take_commands.set_take_status(row, value, widget=self.view2())
+					if changed_shot or changed_status:
+						changed = True
+				if not changed:
+					return
 
 		if not MULTI_SAVE:
 			rowdata = [rowdata]
