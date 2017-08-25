@@ -43,20 +43,20 @@ from qshot.gui.splashscreen import SPLASH
 import qshot.application
 SPLASH.showMessage('Loading Scripts', True)
 import qshot.config as CONFIG
-SPLASH.showMessage('Loaded config', True)
+SPLASH.showMessage('Loaded config', False)
 import qshot.configg.gui as config_gui
-SPLASH.showMessage('Loaded config_gui', True)
+SPLASH.showMessage('Loaded config_gui', False)
 from qshot.lib.qpath import Path
-SPLASH.showMessage('Loaded qpath', True)
+SPLASH.showMessage('Loaded qpath', False)
 import qshot.qt.window as qtwindow
-SPLASH.showMessage('Loaded qtwindow', True)
+SPLASH.showMessage('Loaded qtwindow', False)
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
-SPLASH.showMessage('Loaded qicons', True)
+SPLASH.showMessage('Loaded qicons', False)
 import qshot.gui.main_pages
-SPLASH.showMessage('Loaded main_pages', True)
+SPLASH.showMessage('Loaded main_pages', False)
 import qshot.gui.misc as misc
-SPLASH.showMessage('Loaded misc', True)
+SPLASH.showMessage('Loaded misc', False)
 
 from qshot.lib.dicts import DictMixin
 import qshot.gui.scratch as scrath

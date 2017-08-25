@@ -1,4 +1,4 @@
-import os
+import os, sys
 from qshot.qt import QtCore as Qc
 from qshot.qt import QtGui as Qu
 from qshot.qt import Qt
@@ -228,7 +228,17 @@ class DuplicateVersionDialog(QtGui.QDialog):
 		                               QtGui.QMessageBox.Ok)
 		else:
 			import qshot.api.version as version
-			version.duplicate_version(self.parent().selectedEntities()[0], shotID)
+			try:
+				if not self.parent().selectedEntities():
+					QtGui.QMessageBox.critical(self, 'Seriously...', 'Select a version first',
+							                   QtGui.QMessageBox.Ok)
+					return
+				version.duplicate_version(self.parent().selectedEntities()[0], shotID)
+			except Exception as err:
+				QtGui.QMessageBox.critical(self, err.__class__.__name__,
+				                           unicode(err), QtGui.QMessageBox.Ok)
+				raise type(err), err, sys.exc_info()[2]
+
 			super(DuplicateVersionDialog, self).accept()
 
 

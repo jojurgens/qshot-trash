@@ -763,12 +763,12 @@ def show_splashscreen(filename='qshot_2.6.9.jpg'):
 
 	VERSION_COLOR = (44,44,44)
 	QtCore, QtGui, Qt, qapp = _init_qt()
-	X = {'versionColor': (222,222,222),
+	X = {'versionColor': (55,55,55),
 	     'drawLogo': False,
 	     'titleOffsetX': 20,
 	     'titleOffsetY': 20,
 	     'messageAlign': QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft,
-	     'messageColor': (180,180,180),
+	     'messageColor': (55,55,55),
 	     'fontSize':     11
 	    }
 
@@ -779,7 +779,6 @@ def show_splashscreen(filename='qshot_2.6.9.jpg'):
 			self.time_passed = None
 
 		def showMessage(self, message, really_show=False):
-			return
 			if really_show:
 				super(Splash, self).showMessage(message, X['messageAlign'],
 				                                QtGui.QColor(*X['messageColor']))

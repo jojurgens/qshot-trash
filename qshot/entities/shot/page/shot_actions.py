@@ -190,7 +190,7 @@ def create_subshots(parent, shot):
 				self.shotLineEdits.append(QtGui.QLineEdit(self))
 				lay.addWidget(self.shotLineEdits[-1])
 
-
+			#self.copyAnimatic = QtGui.QCheckBox('Copy All Versions')
 			self.buttonBox = QtGui.QDialogButtonBox(self)
 			#self.buttonBox.setOrientation(Qt.Vertical)
 			self.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Ok |  QtGui.QDialogButtonBox.Cancel)

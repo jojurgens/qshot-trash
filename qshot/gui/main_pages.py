@@ -267,9 +267,8 @@ class PageManager(QtGui.QWidget):
 		    'config_global': self.config_global}
 		args.update(kwargs)
 
-		SPLASH.showMessage('Build %s page' % entity_type, True)
+		SPLASH.showMessage('Building %s page' % entity_type, True)
 		page = module.Page(self.gui.centralwidget, **args)
-		SPLASH.showMessage('Built %s page' % entity_type, True)
 		self.__debug('add_entity_page done')
 		return page
 

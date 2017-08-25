@@ -660,7 +660,7 @@ Move all of Sm QuickFilters to single file - also refactored in 3.0 branch
     - Rv huh? Fps error on Knutsen
     - Fetch Task.status_changed for shot/asset page tasks
     - Cleanup task_summary, works w new Tripletex format; added Task.status_changed
-    - Shotcards weekly overview print: Fixed ��� error; join extra_layers to string
+    - Shotcards weekly overview print: Fixed æøå error; join extra_layers to string
     - User/login menu improved - show local users on top, separate task and none-task users
     - Goddamn asset type completer - better, but gets hidden in bottom of view
     - Removed redundant emit_filters_changed() methods from sidebar subclasses -
@@ -794,7 +794,7 @@ Move all of Sm QuickFilters to single file - also refactored in 3.0 branch
 
 2.6.1b - 2016-05-30
 * Fixed ShotCards weekly overview print:
-  - Fixed ��� error
+  - Fixed æøå error
   - join extra_layers to string
 * Refactor/cleanup:
   - Moved date cells
@@ -955,7 +955,7 @@ This is the first Animando/Elias Qshot version
   - shot details widgets: A lot of cleanup, remove/comment trash
   - Add cut_data column (solan2); show summary html
   - Step icons can be used for statuses with same name.
-  - Do allow ��� in asset names
+  - Do allow ÆØÅ in asset names
   - Shot name search - MULTI SHOT SEARCH - comma or space separated
   - Removed a LOT of old Rv shit
   - Project fps/resolution
@@ -991,9 +991,9 @@ This is the first Animando/Elias Qshot version
   - Version lightBlue
   - Enforce using render as step, not light
   - Improve batch setting Version layer
-  - ScheduleBoard - goddamn unicode KNEKKEBR�D
+  - ScheduleBoard - goddamn unicode KNEKKEBRØD
   - Elias status wishlist on all
-  - retire ���
+  - retire (something)
   - Finish Shoot Note box
   - setComboValue skipMissing argument
 
@@ -1757,7 +1757,7 @@ Nuke QRead for Kongsberg probably works
 * v8 - 2015-06-08
   - Use Nuke 9/3 chunks for denoise
 * v7 - 2015-06-03
-  - Fixed copy command - ��� and visible columns
+  - Fixed copy command - ÆØÅ and visible columns
   - Intro docs
 * v6 - 2015-05-27
   - Copy Scan For Versions command to clipboard

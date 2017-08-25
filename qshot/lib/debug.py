@@ -52,8 +52,6 @@ def reload_scripts():
 
 def show_logwindow():
 	import qshot.loggers
-	if not qshot.loggers.LOGGING:
-		raise UserWarning('Logging is disabled')
 	qshot.loggers.LOGGING = True
 	import subprocess
 	subprocess.Popen('"%s" "%s/logview/logview3.pyw"' % (qshot.PYTHONW, qshot.ROOT_EXTERNAL))

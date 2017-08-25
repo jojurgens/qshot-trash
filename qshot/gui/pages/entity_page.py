@@ -12,35 +12,35 @@ from qshot.qt import QtCore, QtGui#, QtWebKit
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 
 from qshot.gui.splashscreen import SPLASH
-SPLASH.showMessage('Loading entity_page ', True)
+SPLASH.showMessage('Loading entity_page ', False)
 import qshot
 import qshot.application
-SPLASH.showMessage('Loaded qshot', True)
+SPLASH.showMessage('Loaded qshot', False)
 import qshot.config_tasks as config_tasks
-SPLASH.showMessage('Loaded config_tasks', True)
+SPLASH.showMessage('Loaded config_tasks', False)
 from qshot import _get_page_module
-SPLASH.showMessage('Loaded _get_page_module', True)
+SPLASH.showMessage('Loaded _get_page_module', False)
 import qshot.lib.helpers as h
-SPLASH.showMessage('Loaded helpers', True)
+SPLASH.showMessage('Loaded helpers', False)
 import qshot.qt.qthelpers as qth
-SPLASH.showMessage('Loaded qthelpers', True)
+SPLASH.showMessage('Loaded qthelpers', False)
 from qshot.qt.color import Color2
-SPLASH.showMessage('Loaded color', True)
+SPLASH.showMessage('Loaded color', False)
 
 import qshot.loggers as loggers
 import qshot.loggers as _loggers
 _LOGNAME = loggers.get_logname(__file__)
-SPLASH.showMessage('Loaded loggers', True)
+SPLASH.showMessage('Loaded loggers', False)
 
 import qshot.qgrid.controller
-SPLASH.showMessage('Loaded qgrid.controller', True)
+SPLASH.showMessage('Loaded qgrid.controller', False)
 
 import qshot.gui.menus
-SPLASH.showMessage('Loaded gui.menus', True)
+SPLASH.showMessage('Loaded gui.menus', False)
 import qshot.gui.toolbar3 as toolbar
-SPLASH.showMessage('Loaded toolbar', True)
+SPLASH.showMessage('Loaded toolbar', False)
 import qshot.qt.widgets.stateful
-SPLASH.showMessage('Loaded toolbar', True)
+SPLASH.showMessage('Loaded toolbar', False)
 
 LABELS = False
 from qshot.gui.widgets import RotatedLabel
