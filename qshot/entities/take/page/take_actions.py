@@ -264,7 +264,7 @@ def submit_denoise_guicommand(parent, takes, five_k=False, force=False, template
 	                                       QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 	                                       QtGui.QMessageBox.Yes)
 		if reply == QtGui.QMessageBox.Yes:
-			submit_denoise_guicommand(parent, five_k, True)
+			submit_denoise_guicommand(parent, takes, five_k=five_k, force=True)
 	elif result:
 		QtGui.QMessageBox.information(parent, 'Submit Denoise', result,
 	                                  QtGui.QMessageBox.Ok)
