@@ -200,7 +200,8 @@ def find(entity_type,
 
 	queryset = _do_query(entity_type, QUERY_ARGS, ARGS, master_versions)
 
-	return _do_return(queryset, return_settings, columns, total_time, query_start_date, initial_args)
+	return _do_return(queryset, return_settings, columns,
+	                  total_time, query_start_date, initial_args)
 
 
 def _resolve_magic_argument(magic, fancyfilters, conditions, text_search):
