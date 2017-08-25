@@ -807,18 +807,38 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	@sq.orm.validates('parent')
 	def _validate_parent(self, key, parent):
 		if parent is None:
-			self._cache_parent_child = ''
-			#self.parent._validate_children('', self.parent.children)
+			if self.parent:
+				# TODO: Looks like we're removing the current shot, so we need to
+				# update the parent and other children as well. But maybe that's
+				# hard, cause this shot is still a child of the parent
+				children = [c for c in self.parent.children if c is not self]
+				removed_parent = self.parent
+				self.parent.children = children
+				#self.parent._validate_children(None, None)
 
-			data = {'parent': {'id': self.parent.id, 'code': self.parent.code},
+				data = {'parent': {'id': self.id, 'code': self.code},
+						'children': [{'id': c.id, 'code': c.code}
+						             for c in children]}
+				import json
+				jsondata = json.dumps(data)
+
+				removed_parent._cache_parent_child = jsondata
+				for c in children:
+					c._cache_parent_child = jsondata
+
+			self._cache_parent_child = ''
+		else:
+			#self.parent._validate_children('', self.parent.children)
+			children = sorted(set(parent.children + [self]), key=lambda x: x.code)
+			data = {'parent': {'id': parent.id, 'code': parent.code},
 				    'children': [{'id': c.id, 'code': c.code}
-				                 for c in self.parent.children]}
+				                 for c in children]}
 			import json
 			jsondata = json.dumps(data)
 
-			self.parent._cache_parent_child = jsondata
-			for s in self.parent.children:
-				s._cache_parent_child = jsondata
+			parent._cache_parent_child = jsondata
+			for c in children:
+				c._cache_parent_child = jsondata
 ##			# When setting value on self to None, self.parent has already been
 ##			# set to None, so need to find the parent in another way, in order
 ##			# to change the corresponding value on the parent and siblings
