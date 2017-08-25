@@ -454,9 +454,8 @@ def add_master_version_to_shot(entities, step='date', inject=False,
 	versions = map(summary.get_version_summary2, versions)
 	if PRINT:
 		print 'VERSION SUMMARY', time.time()-tm
-
-	if PRINT:
 		print 'VERSION TOTAL  ', tmq+tme
+
 	versions_by_shot_id = dict((v['shot_id'],v) for v in versions)
 	versions = {}
 	for s in entities:
@@ -532,9 +531,8 @@ def add_master_version(entity_type, shots, step, inject=False):
 	versions = map(summary.get_version_summary2, versions)
 	if PRINT:
 		print 'VERSION SUMMARY', time.time()-tm
-
-	if PRINT:
 		print 'VERSION TOTAL  ', tmq+tme
+
 	if entity_type=='Shot':
 		versions_by_parent_id = dict((v['shot_id'],v) for v in versions)
 	else:
@@ -618,12 +616,9 @@ def find_versions(project=None, sequences=None, linked=None, text_search='',
                   step=None, layer=None, status='', uid=None, **swallow):
 	import qshot.api.version as version
 	import qshot.entities.version.summary as summary
+	import qshot.projectpaths.version_path as vpath
 
 	versions = version.find(extract=True, **locals())
-
-
-	import qshot.projectpaths.version_path as vpath
-	reload(vpath)
 	for v in versions:
 		new_path = vpath.get_path(v, fullres=True, splitroot=False, compatibility = True)
 		v['path_2'] = new_path.replace('\\','/')
