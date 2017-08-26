@@ -380,6 +380,11 @@ class _DebugMenuActions(object):
 		self.parent = parent
 		mainWindow = self.mainWindow()
 
+		qth.makeAction(menu, 'Edit Colors...',
+		               lambda *x: self.showColorEditor(),
+		               qicons.icons.colorwheel)
+		menu.addSeparator()
+
 		qth.makeAction(menu, 'Run Database Maintenance',
 		               lambda *x: parent.signal_command.emit('run_database_maintenance',
 		                                                     {'caller': 'shot toolbar'}),
@@ -499,6 +504,10 @@ class _DebugMenuActions(object):
 		qth.makeAction(menu, 'Set Task Colors',
 		               self.showPaletteEditor)
 
+	def showColorEditor(self):
+		import qshot.config2.editors as ed
+		self._colorEditor = ed.ColorEditor(self.parent)
+		self._colorEditor.show()
 
 	def mainWindow(self):
 		return self.parent.parent()

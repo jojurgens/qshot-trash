@@ -145,43 +145,6 @@ task_status = dict(
     show_status_icons = True
 )
 
-
-_stepColorsConfig = _odict()
-_stepStyle = 'muted'
-if _stepStyle=='muted':
-	_stepColorsConfig['animatic']  = {'rgb': (52, 60, 60),  'text': 'dark'}
-	_stepColorsConfig['editorial'] = {'rgb': (55, 60, 66),  'text': 'dark'}
-	_stepColorsConfig['layout']    = {'rgb': (65, 61, 86),  'text': 'dark'}
-	_stepColorsConfig['block']     = {'rgb':(73, 73, 100),   'text': 'dark'}
-	_stepColorsConfig['anim']      = {'rgb':(68, 85, 110),  'text': 'dark'}
-	_stepColorsConfig['shoot']     = _stepColorsConfig['anim'].copy()
-
-	_stepColorsConfig['cache_anim']= {'rgb': (93, 79, 99),  'text': 'light'}
-	_stepColorsConfig['water']     = {'rgb': (92, 89, 104), 'text': 'dark'}
-
-	_stepColorsConfig['vfx']       = {'rgb': (63, 96, 92), 'text': 'dark'}
-	_stepColorsConfig['light']     = {'rgb': (72, 104, 77), 'text': 'dark'}
-	_stepColorsConfig['cleanup']    = {'rgb': (107, 108, 75), 'text': 'light'}
-	_stepColorsConfig['render']    = {'rgb': (107, 108, 75), 'text': 'light'}
-	_stepColorsConfig['comp']      = {'rgb': (114, 89, 72),'text': 'dark'}
-else: # darkSaturated
-	# slightly more saturated
-	_stepColorsConfig['editorial'] = {'rgb': (61, 60, 76),  'text': 'dark'}
-	_stepColorsConfig['layout']    = {'rgb': (87, 78, 141), 'text': 'dark'}
-	_stepColorsConfig['block']     = {'rgb':(54, 99, 156),  'text': 'dark'}
-	_stepColorsConfig['anim']      = {'rgb':(64, 71, 175),  'text': 'dark'}
-
-	_stepColorsConfig['cache_anim']= {'rgb': (92, 106, 81), 'text': 'light'}
-	_stepColorsConfig['water']     = {'rgb': (92, 106, 81),  'text': 'dark'}
-
-	_stepColorsConfig['vfx']       = {'rgb': (79, 104, 84), 'text': 'dark'}
-	_stepColorsConfig['light']     = {'rgb': (108, 72, 92), 'text': 'dark'}
-	_stepColorsConfig['render']    = {'rgb': (111, 71, 72), 'text': 'light'}
-	_stepColorsConfig['comp']      = {'rgb': (108, 86, 66),'text': 'dark'}
-
-_stepColorsConfig['default']   = _stepColorsConfig['anim']
-
-
 _qubeColorsConfig = _odict()
 _qubeColorsConfig['running']    = {'rgb': (216, 255, 216),  'text': 'dark'}
 _qubeColorsConfig['locked']     = {'rgb': (255, 255, 100),  'text': 'dark'}

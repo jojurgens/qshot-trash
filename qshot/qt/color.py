@@ -147,6 +147,7 @@ class Color2(object):
 		else:
 			self.mouseOver = None
 			self.alternateRow = None
+		self
 
 	if not CACHE_COLORS:
 		@property
