@@ -120,7 +120,7 @@ def buttonStyle(what, radius=2, padding=4, paddingSide=6, color=80):
 
 
 
-class StepColorConfig(object):
+class _StepColorConfig(object):
 	##for k, v in self.COLORS3._stepColorsConfig.items():
 	##	print "_stepColorsConfig['%s']       = {'rgb': %s}" % (k,v['rgb'])
 	_qubeHostColors = {}
@@ -151,45 +151,18 @@ class StepColorConfig(object):
 			if not k.startswith('_') and k not in cls.schemeOrder:
 				cls.schemeOrder.append(k)
 
-
-##	@classmethod
-##	def _getStepColors(cls, scheme=''):
-##		from qshot.config2.settings.color_settings import COLORS
-##		from qshot.configg.step_status_config_2017 import STEP2017
-##		scheme = scheme or COLORS['step']['_default']
-##		colors = COLORS['step'][scheme]
-##		#steps = stepconf._ASSET_STEPS  + stepconf._SHOT_STEPS
-##		sorted_colors = []#[(0, STEP_COLORS['default'])]
-##
-##		weighted_config = _odict(default=colors['default'])
-##		for step, color in colors.items():
-##			if step != 'default':
-##				sorted_colors.append((STEP2017[step].weight, step, color))
-##		for (weight, code, configDict) in sorted(sorted_colors):
-##			entry =  ColorEntry(code, configDict)
-##			weighted_config[code] = entry
-##
-##		weighted_config.__dict__['_config'] = COLORS['step']
-##		weighted_config.__dict__['_code'] = scheme
-##
-##		schemes = COLORS['step']['_schemes']
-##
-##		for k in sorted(COLORS['step']):
-##			if not k.startswith('_') and k not in schemes:
-##				schemes.append(name)
-##
-##		return weighted_config
-
 	@classmethod
-	def stepColors(cls, scheme='', refresh=False):
+	def stepColors(cls, schemeName='', refresh=False):
+		# Called by c:\qvisten_pipeline\qshot-dev\qshot\entities\task\page\task_summary.py getColors2019
 		if not cls.SCHEMES:
 			cls._init()
 
-		if isinstance(scheme, bool):
-			raise TypeError('scheme')
-		if not scheme:
-			scheme = cls._config['_default']
-		return cls.SCHEMES[scheme]
+		if isinstance(schemeName, bool):
+			raise TypeError('schemeName')
+		if not schemeName:
+			schemeName = cls._config['_default']
+		cls.currentScheme = schemeName
+		return cls.SCHEMES[schemeName]
 
 #		if not cls._stepColors or refresh or scheme != cls.currentScheme:
 #			#colorConfigDicts, scheme, config, schemeList = cls._getStepColors(scheme)
@@ -204,8 +177,8 @@ class StepColorConfig(object):
 
 	@classmethod
 	def setStepColor(cls, step, rgb):
-		stepColors = cls._stepColors
-		cls._stepColors[step].setColor(rgb)
+		scheme = cls.stepColors()
+		scheme.setColor(step, rgb)
 
 	@classmethod
 	def qubeHostColors(cls, refresh=False):
@@ -249,11 +222,16 @@ class StepColorConfig(object):
 		if not self._accordion or refresh:
 			self._accordion = _colorconfig.accordion
 		return self._accordion
+
+StepColorConfig = _StepColorConfig()
 ColorConfig = StepColorConfig
 
 
 class ColorSheme(_odict):
 	def __init__(self, code, scheme):
+		self.init(code, scheme)
+
+	def init(self, code, scheme):
 		from qshot.configg.step_status_config_2017 import STEP2017
 		#super(ColorSheme, self)
 		sorted_colors = []#[(0, STEP_COLORS['default'])]
@@ -271,6 +249,19 @@ class ColorSheme(_odict):
 
 		#weighted_config.__dict__['_config'] = COLORS['step']
 		self.__dict__['_code'] = code
+		self.__dict__['_config'] = scheme
+		self.__dict__['_original'] = {}
+
+	def restore(self):
+		self.__dict__.clear()
+		self.init(self.code, self.scheme)
+
+	def setColor(self, step, rgb):
+		self._original[step] = self[step]
+		colorDict = self._config[step].copy()
+		colorDict['rgb'] = rgb
+		self[step] = ColorEntry(step, colorDict)
+
 
 class ColorEntry(object):
 	def __init__(self, code, colorDict):
@@ -292,13 +283,20 @@ class ColorEntry(object):
 	                          #'colorSelectedHoverDark': c.hsvChange(0, 30, 15),
 	                          #'colorSelectedHover': c.hsvChange(0, 30, 25),
 	                          'qbrush':   c.qbrush,
-	                          'qcolor':   c.qcolor})
+	                          'qcolor':   c.qcolor,
+		                      'lightness': c.qcolor.toHsl().lightness()})
+		if self.lightness > 150:
+			self.textColor = QtGui.QColor(40,40,40)
+		else:
+			self.textColor = QtGui.QColor(220,220,220)
+
 		self.colorSelectedHover     =  self.colorSelected.hsvChange(0, 10, 10)
 		self.colorSelectedHoverDark =  self.colorSelectedDark.hsvChange(0, 10, 10)
 		for k in ('colorDarker',  'colorHover',
 	              'colorSelected', 'colorSelectedHover',
 	              'colorSelectedDark', 'colorSelectedHoverDark'):
 			setattr(self, k.replace('color','qbrush'), self[k].qbrush)
+
 
 	def __getitem__(self, k):
 		return self.__dict__[k]

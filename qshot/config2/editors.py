@@ -36,8 +36,11 @@ class QgridColorDelegate(xtree.XTreeWidgetDelegate):
 			displayRect = QtCore.QRect(x+3,y,w,h)
 			self.drawDisplay(painter, opt, displayRect, step)
 
-class QgridColorList(xtree.XTreeWidget):
 
+	def sizeHint(self, option, index):
+		return QtCore.QSize(1, 30)
+
+class QgridColorList(xtree.XTreeWidget):
 	def __init__(self, parent, lazy=False):
 		super(QgridColorList, self).__init__(parent, delegateClass=QgridColorDelegate)
 		self._showHighlights = False

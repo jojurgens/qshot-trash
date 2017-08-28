@@ -215,58 +215,39 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 	_stepColorTest = True
 	_taskColors = {}
 
-	def __init_267__(self, *args, **kwargs):
-		super(TaskSummaryDelegate, self).__init__(*args, **kwargs)
-		self._grey = QtGui.QColor(175,175,175)
-		self._textColor = QtGui.QColor(175,175,175)
-		self._textColor = QtGui.QColor(*COLORS['text'][1]) # (220, 220, 220)
-
-		self._remainingTextColor = QtGui.QColor(150,150,150)
-		self._overdueTextColor = QtGui.QColor(250,70,70)
-
-		self._greyPen = QtGui.QPen(self._grey)
-		self._textPen = QtGui.QPen(self._textColor)
-		self._daysRemainingPen = QtGui.QPen(QtGui.QColor(150,150,150))
-		self._overduePen = QtGui.QPen(QtGui.QColor(250,70,70))
-
 	def __init__(self, *args, **kwargs):
 		self._colors = colorconf.StepColorConfig
 		self._colors.stepColors()
 		super(TaskSummaryDelegate, self).__init__(*args, **kwargs)
-##		self._grey = self.cachedColors('grey')
-##		self._textColor = self.cachedColors('font_QColor')
-##		self._remainingTextColor = QtGui.QColor(150,150,150)
-##		self._overdueTextColor = QtGui.QColor(250,70,70)
-##
-##		self._daysRemainingPen = QtGui.QPen(QtGui.QColor(150,150,150))
-##		self._overduePen = QtGui.QPen(QtGui.QColor(150,150,150))
-##		self._darkGreenPen = QtGui.QPen(QtGui.QColor('darkgreen'))
 
-		self._grey = QtGui.QColor(180,180,180)
-		self._textColor = self.cachedColors('font_QColor')
-		self._remainingTextColor = QtGui.QColor(180,180,180)
-		self._overdueTextColor = QtGui.QColor(250,70,70)
+		self.textColors = {'light': {
+		                       'grey':               QtGui.QColor(80,80,80),
+		                       'text':               QtGui.QColor(20,20,20),
+		                       #'remainingTextColor': QtGui.QColor(180,180,180),
+		                       #'overdueTextColor':   QtGui.QColor(250,70,70),
+		                       'daysRemainingPen':   QtGui.QPen(QtGui.QColor(50,50,50)),
+		                       'overduePen':         QtGui.QPen(QtGui.QColor(180,180,180)),
+		                       #'darkGreenPen':       QtGui.QPen(QtGui.QColor('darkgreen'))}
+		                   },
+		                   'dark': {
+		                       'grey':               QtGui.QColor(180,180,180),
+		                       'text':               self.cachedColors('font_QColor'),
+		                       'remainingTextColor': QtGui.QColor(180,180,180),
+		                       'overdueTextColor':   QtGui.QColor(250,70,70),
+		                       'daysRemainingPen':   QtGui.QPen(QtGui.QColor(180,180,180)),
+		                       'overduePen':         QtGui.QPen(QtGui.QColor(180,180,180)),
+		                       'darkGreenPen':       QtGui.QPen(QtGui.QColor('darkgreen'))}
+		                   }
 
-		self._daysRemainingPen = QtGui.QPen(QtGui.QColor(180,180,180))
-		self._overduePen = QtGui.QPen(QtGui.QColor(180,180,180))
-		self._darkGreenPen = QtGui.QPen(QtGui.QColor('darkgreen'))
-
-		#if guiconfig3.Colors._stepStyle=='muted'
 		if colorconf.SCHEME=='light':
 			self._grey = QtGui.QColor(80,80,80)
-			self._textColor = QtGui.QColor(20,20,20)
+			TEXTCOLORS['text'] = QtGui.QColor(20,20,20)
 			self._remainingTextColor = QtGui.QColor(80,80,80)
 			self._overdueTextColor = QtGui.QColor(250,70,70)
 
 			self._daysRemainingPen = QtGui.QPen(QtGui.QColor(80,80,80))
-			self._overduePen = QtGui.QPen(QtGui.QColor(80,80,80))
+			TEXTCOLORS['overduePen'] = QtGui.QPen(QtGui.QColor(80,80,80))
 			self._darkGreenPen = QtGui.QPen(QtGui.QColor('darkgreen'))
-
-
-##		if self._stepColorTest:
-##			self._textColor = QtGui.QColor(22,22,22)
-##			self._remainingTextColor = QtGui.QColor(80,80,80)
-##			self._overdueTextColor = QtGui.QColor(250,70,70)
 
 
 	def paint(self, painter, option, index):
@@ -278,6 +259,12 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 		item, colConfig, rowSourceData, cellDataX = self.getCellDataX(index)
 		task = cellDataX['value']
+
+		STEPCOLOR = self.colorConfig(colConfig)
+		if STEPCOLOR.lightness > 150:
+			TEXTCOLORS = self.textColors['light']
+		else:
+			TEXTCOLORS = self.textColors['dark']
 
 		if item.isGroupingRow:
 			return self.paintGroupRow(painter, option, index)
@@ -350,7 +337,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			_TIMING['paint-3b statusIcon'] += time.time()-tm1
 			tm1 = time.time()
 
-		painter.setPen(self._textColor)
+		painter.setPen(TEXTCOLORS['text'])
 		name_offset = 18
 		notes_new_line = 1230
 		bold = False
@@ -362,7 +349,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 		if r.width() > 30:
 			if status in ('fin','omt'):
-				painter.setPen(self._grey)
+				painter.setPen(TEXTCOLORS['grey'])
 			else:
 				GREY_WTG = False
 				try:
@@ -379,7 +366,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 					font.setBold(True)
 					painter.setFont(font)
 					bold = True
-					painter.setPen(self._textColor)
+					painter.setPen(TEXTCOLORS['text'])
 
 			if _TIMING:
 				_TIMING['paint-5'] += time.time()-tm1
@@ -414,7 +401,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 					_w = r.width() - 30
 				painter.drawText(_x, _y, _w, _h,
 								 Qt.AlignLeft | Qt.AlignTop,
-								 task['usernames'])
+								 '%s-%s' % (STEPCOLOR.lightness, task['usernames']))
 
 			if _TIMING:
 				_TIMING['paint-6 username'] += time.time()-tm1
@@ -438,7 +425,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			 and (status not in ('wtg','omt','',None) \
 				  or task['projectname']=='olsenbanden_2016'):
 			# DRAW DAYS REMAINING
-			self._paint_days_remaining(painter, option, task, r)
+			self._paint_days_remaining(painter, option, task, r, TEXTCOLORS)
 
 		if _TIMING:
 			tm1 = time.time()
@@ -538,11 +525,11 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 				                     str(task['id']))
 
 
-	def _paint_days_remaining(self, painter, option, task, r):
+	def _paint_days_remaining(self, painter, option, task, r, TEXTCOLORS):
 		if _TIMING:
 			tm = time.time()
 		#fontColor = QtGui.QColor(150,150,150)
-		pen = self._daysRemainingPen
+		pen = TEXTCOLORS['daysRemainingPen']
 
 		for k in ('bid_days','days_adjust','worked','remaining'):
 			if task[k] is None:
@@ -587,7 +574,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 					return
 
 				if task['remaining'] < 0:
-					pen = self._overduePen
+					pen = TEXTCOLORS['overduePen']
 
 			elif WORKED>0 and task['remaining']:
 				if round(BID + ADJUST - WORKED, 2) != round(REMAIN,2):
@@ -599,7 +586,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 					if task['remaining'] < 0:
 						#fontColor = QtGui.QColor(250,70,70)
-						pen = self._overduePen
+						pen = TEXTCOLORS['overduePen']
 					if BID or ADJUST:
 						text2 += ' of %s\nworked' % number(BID+ADJUST, ' d')
 
@@ -633,7 +620,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 					bid_text += '\nResult: {0:.1f}'.format(result)
 
 			if task['remaining'] < 0 and task['status'] not in ('apr','wish','fin'):
-				pen = self._overduePen
+				pen = TEXTCOLORS['overduePen']
 
 
 		painter.setPen(pen)
@@ -746,31 +733,35 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 	def createEditor(self, parent, option, index):
 		pass
 
+	def colorConfig(self, columnConfig):
+##		#COLORS = self._colors.stepColors(refresh=True)
+##		COLORS = self._colors._stepColors
+##		if not COLORS:
+##			# The _stepColors dict on the Colors class may have been emptied,
+##			# for example by code reload
+##			COLORS = self._colors.stepColors(refresh=True)
+
+		# Refactoring how colors work, so disable caching for now
+		COLORS = self._colors.stepColors(refresh=True)
+		if columnConfig.step in COLORS and self._stepColorTest:
+			STEPCOLOR = COLORS[columnConfig.step]
+		else:
+			STEPCOLOR = COLORS['default']
+		return STEPCOLOR
 
 	def getColors2019(self, painter, option, index, columnConfig,
 	                  itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
 		if TIMING:
 			tm_total = time.time()
-		#if self.gridColors2016['colors_updated_by_gui']:
-		#	self.cachedColors()
-		if not self._cachedColors:
-			# the contents of this is lost when running qshot.lib.refresh
-			self.cachedColors()
-
-		#COLORS = self._colors.stepColors(refresh=True)
-		COLORS = self._colors._stepColors
-		if not COLORS:
-			# The _stepColors dict on the Colors class may have been emptied,
-			# for example by code reload
-			COLORS = self._colors.stepColors(refresh=True)
-
-		if columnConfig.step in COLORS and self._stepColorTest:
-			COLORS = COLORS[columnConfig.step]
-		else:
-			COLORS = COLORS['default']
+##		#if self.gridColors2016['colors_updated_by_gui']:
+##		#	self.cachedColors()
+##		if not self._cachedColors:
+##			# the contents of this is lost when running qshot.lib.refresh
+##			self.cachedColors()
 
 		if TIMING:
 			tm1 = time.time()
+
 		HOVER = self.delegateConfig['hoverRows']\
 	        and (option.state & QtGui.QStyle.State_MouseOver)
 		SELECTED = option.state & QtGui.QStyle.State_Selected
@@ -779,15 +770,17 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			TIMING['getColors']['option.state'][0] += 1
 			tm1 = time.time()
 
+		STEPCOLOR = self.colorConfig(columnConfig)
+
 		if SELECTED:
 			if index.row() % 2==0:
-				backgroundColor = COLORS['qbrushSelectedDark']
+				backgroundColor = STEPCOLOR['qbrushSelectedDark']
 				if HOVER:
-					backgroundColor = COLORS['qbrushSelectedHoverDark']
+					backgroundColor = STEPCOLOR['qbrushSelectedHoverDark']
 			else:
-				backgroundColor = COLORS['qbrushSelected']
+				backgroundColor = STEPCOLOR['qbrushSelected']
 				if HOVER:
-					backgroundColor = COLORS['qbrushSelectedHover']
+					backgroundColor = STEPCOLOR['qbrushSelectedHover']
 
 			self.__colorWhere = 2
 			if TIMING:
@@ -797,9 +790,9 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 		elif HOVER:
 			#if index.row() % 2==0:
-			backgroundColor = COLORS['qbrushHover']
+			backgroundColor = STEPCOLOR['qbrushHover']
 			#else:
-			#	backgroundColor = COLORS['qbrushHoverDark']
+			#	backgroundColor = STEPCOLOR['qbrushHoverDark']
 			self.__colorWhere = 8
 			if TIMING:
 				TIMING['getColors']['hover'][1] += time.time()-tm1
@@ -811,17 +804,17 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 				# alternating light/self.dark rows
 				if index.row()%2==0:
 					# dark/light are wrong!
-					backgroundColor = COLORS['qbrushDarker']
+					backgroundColor = STEPCOLOR['qbrushDarker']
 					self.__colorWhere = 9
 				else:
 					# no alternating colors in boxView
-					backgroundColor = COLORS['qbrush']
+					backgroundColor = STEPCOLOR['qbrush']
 					self.__colorWhere = 10
 				if TIMING:
 					TIMING['getColors']['default backgroundColor'][1] += time.time()-tm1
 					TIMING['getColors']['default backgroundColor'][0] += 1
 			else:
-				backgroundColor = COLORS['qbrush']
+				backgroundColor = STEPCOLOR['qbrush']
 				self.__colorWhere = 11
 
 		if TIMING:
@@ -830,7 +823,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			TIMING['BaseDelegate.getColors-total'][1] += time.time()-tm_total
 			TIMING['BaseDelegate.getColors-total'][0] += 1
 
-		return self._cachedColors['fontColor'], backgroundColor
+		return STEPCOLOR['textColor'], backgroundColor
 
 
 	def cachedColors(self, color=''):
