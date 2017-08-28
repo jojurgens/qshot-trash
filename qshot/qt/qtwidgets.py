@@ -286,6 +286,32 @@ class DateEdit(q.QDateEdit, _Base):
 			self.active = True
 			self.lineEdit().repaint()
 
+
+class ComboBox(q.QComboBox, _Base):
+	def __init__(self, parent,
+                 objectName = '',
+                 minimumWidth = None,
+                 minimumHeight = None,
+                 maximumWidth = None,
+                 maximumHeight = None,
+                 fixedSize = None,
+                 styleSheet = '',
+                 tip = None,
+                 toolTip = None,
+                 statusTip = None,
+                 enabled = None,
+                 disabled = None,
+                 visible = True,
+                 noFocus = True,
+                 #onChanged = None,
+                 parentLayout = None,
+                 blue = False,
+                 debugColor = 'orange'):
+		q.QComboBox.__init__(self, parent)
+		args = locals().copy();del(args['self'],args['blue'])
+		_Base.__init__(self, **args)
+
+
 class PushButton(q.QPushButton, _Base):
 	def __init__(self, parent,
 	             text = '',

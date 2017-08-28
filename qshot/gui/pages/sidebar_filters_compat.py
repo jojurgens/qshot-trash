@@ -35,7 +35,7 @@ def Box_SmShotData__getCondition(self, caller):
 	if hasattr(self, 'textSearch'):
 		searchText = self.textSearch.text()
 		if searchText:
-			name = qth.getValue(self.textSearchCombo)
+			name = qth.getValue(self.textSearchColumns)
 			code = [c for n,c in self.dconfig.TEXTSEARCH_COLUMNS if n==name][0]
 
 			if searchText=='/':
