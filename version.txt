@@ -1,9 +1,13 @@
-3.0-beta28x
-3.0-beta28x
+3.0-beta29
+3.0-beta29
 doc:3.0-beta17x
-released:2016-11-07
+released:2017-08-28
 
 ==================================================
+
+3.0-beta29
+Mega much stuff. Started releasing August 2017
+
 3.0-beta27
 Nuke Knerten qread
 A lot of cleaning and task sidebar improvements
@@ -534,11 +538,12 @@ PlayBlast
   * timedate.time_ago() - show 'long ago' dates as months, years
   * status.get_all_statuses()
   * Downported set_seq_tasks2 from 3.0
+  * SQL validate int - set 0 to None
   * Deleted MAIN.pyw
   * Implemented qshot_core.ErrorLogger - RollBar class
   * CheckBoxCombo - mega refactor and cleanup taskBox status combo
   * SQL: Fixed EventLog bugs with _set_ids_names() on set_one2many, append_many2many, remove_many2many
-* Qube submit gui license
+
 
 **2.6.3 b-f**
 * SQL set Version._errors hack
@@ -547,6 +552,7 @@ PlayBlast
 * Hakke scan folders detect date errors
 * Swallow thumbnail errors
 * Improve/repair Jump to ShotList comand - just use custom search
+* Hakkebakke file date error - only play by step and sort by name, not newest
 * rotate90 denoise takes
 * Take version scanning had died
 * SM: Fixed rotate/turn in submit denoise (load_take_denoise)
@@ -566,6 +572,7 @@ Hakke scan - better error detection, cleaning
 fixpaths - set_project_root() completely change to relative paths everywhere
 Search/replace path on Assetfiles; relative paths on projects, lots of fixing
 SCAN VERSIONS - SCANDIR REFACTOR - giganormous upgrade - TEN TIME FASTER
+Hakke footage scan - removed imseq.group_ranges(), range_str() - only use the one in qlib helpers
 Hakke footage scan - improving Version errors; show in gui
 Doing Gallery FileBrowser - not released
 Embed ImageViewer in MainWindow
@@ -596,6 +603,7 @@ Move all of Sm QuickFilters to single file - also refactored in 3.0 branch
   - Ugly errors when getting m2m by using relational table
     if one side is retired but connection not broken, and THEN another error when
     running set_sm_animator_dop() on solan2
+  - fetch_one_to_many() - cleanup and careful unittest
   - Moved Entity._is_one_to_many() to sql.util.introspect
   - Query.do_condition - doing m2m filters
   - query: Pass `query_magic` argument *like if we want to apply project specific
@@ -771,6 +779,7 @@ MERGE 3.0 BETA BRANCH (QLoad) into 3.0 beta 17
 2.6.2
 
 2.6.2c
+* Restore animatic as step on Elias
 * Hide Playlist header button
   And fixed api.movie VideoInfo
 2.6.2b
@@ -796,6 +805,7 @@ MERGE 3.0 BETA BRANCH (QLoad) into 3.0 beta 17
 * Excellent new FolderMenu & FolderButtonMenu
 * Explorer Panel:
     Go to parent when requested path does not exist; improved contextmenu; etc
+    chdir() always go to nearest parent
     Hide sidePanel tabs - only show FileInfo
     Downport App.showPopupThing() - used by ExplorerWidget
     bugfix shot folder loading - commercials seq/shot based anim dir
@@ -803,7 +813,7 @@ MERGE 3.0 BETA BRANCH (QLoad) into 3.0 beta 17
   - Only read first 1000 lines (much faster)
   - extract more camera data (aspectRatio, focalLength)
 * TripleTex label in toolbar
-DING DANG DONG
+
 * Hotfixes:
     - Tripletex commands in Tools menu, QLaunch
     - Config2 get_projects_with() - seq_has_tasks
@@ -1230,31 +1240,35 @@ Create Nuke comp file: Removed old hack - comp files MUST be named comp
 Fix Overview page fail if trying to load none-existent project
 
 # 2.5.4b - 2016-02-10
-**2.5.4 - 2016-02-08**
- - Much improved Qucktime export
- - Improved searching for shots by partial name, wildcards
- - Search for takes by name, animator, dop, etc
- - Merged some code with Qshot 3.0, for easier coding
- - Maya:
-   - Major redesign of the Maya script loading system that runs on startup
-   - Starting redesign of the shot publishing system for Maya
-   - Support for single shot audio files; porting the audio system used on Solan2
-     and Hakkebakke for use with Maya
- - ToolTips in right click menus, with correct offsets
- - Audio export system from Hakke/Solan being tested on Odd.
- - Project page: Auto switch project when selecting rows
- - Added projexui.xlistwidget
- - Explorer tab bugfixes and improvements. Link buttons work better
- - Hakke 5k submit separate file
- - Debug logging to file
+* Hide stuff from Animondo
 
-* **BETA (not released yet), except to test users**
-  - Copy/Paste URL commands - QshotWindow.copyUrl()/pasteUrl()
-  - Send email when someone replies to notes
-  - ProjectFiles tab
-  - Obfuscated code
-  - CSV import widget
-  - Search: Use OmniBar in shot search lineEdit
+# 2.5.4 - 2016-02-08
+* Much improved Qucktime export
+* Improved searching for shots by partial name, wildcards
+* Search for takes by name, animator, dop, etc
+* Merged some code with Qshot 3.0, for easier coding
+* Maya:
+  - Major redesign of the Maya script loading system that runs on startup
+  - Starting redesign of the shot publishing system for Maya
+  - Support for single shot audio files; porting the audio system used on Solan2
+    and Hakkebakke for use with Maya
+
+* ToolTips in right click menus, with correct offsets
+* Audio export system from Hakke/Solan being tested on Odd.
+* Project page: Auto switch project when selecting rows
+* Added projexui.xlistwidget
+* Explorer tab bugfixes and improvements. Link buttons work better
+* Hakke 5k submit separate file
+* Debug logging to file
+
+
+BETA (not released yet), except to test users
+ * Copy/Paste URL commands - QshotWindow.copyUrl()/pasteUrl()
+ * Send email when someone replies to notes
+ * ProjectFiles tab
+ * Obfuscated code
+ * CSV import widget
+ * Search: Use OmniBar in shot search lineEdit
 * **Editorial/Audio:**
   - Hakkebakke audio export works, but a few singleshot hacks
   - Hakkebakke audio refactored to work with Odd
@@ -1717,9 +1731,9 @@ Odd custom Task statuses
   - use ffmpeg for quicktime thumbnail extraction
   - Shot Form:
     - Cleaning/taking out the trash
-    - gathered up most thumbnail functionality to one method
-    - extracted more set wigdet value methods on Form
-    - omnibar Shots takes project argument
+    - Gathered up most thumbnail functionality to one method
+    - Extracted more set wigdet value methods on Form
+    - Omnibar Shots takes project argument
 * Added resolve_path.py
 * Tank ThumbnailWidget - append H.M.S to filename
 * Added vfx mattepaint and backdrop checkboxes
@@ -1754,6 +1768,7 @@ Odd custom Task statuses
 
 
 **2.5.0**
+
 * PlayLists (basic version)
 * Hakke Animatic:
   - Much improved system for importing animatics.
@@ -2120,22 +2135,22 @@ A shitload of stuff
   - Load all sub panels
   - Highlight selected rows
 
-- ProjectCache refactor - get all projects that are active, not just those with tasks
-- Fixed sorting seconds (Shot.seconds cell class)
-- Fixed instaLoadTasks when grouping by tasks in Shot/Asset list (not sorting)
-- Improved CreateUser gui. Show location and info fields etc. Made new ui file
-- No annoying Unsaved Changes message when filling Project details form
-- Stupid Christmas mp3 player
-- Solan Week Schedule: Compensate for Christmas vacation; first shooting week of
+* ProjectCache refactor - get all projects that are active, not just those with tasks
+* Fixed sorting seconds (Shot.seconds cell class)
+* Fixed instaLoadTasks when grouping by tasks in Shot/Asset list (not sorting)
+* Improved CreateUser gui. Show location and info fields etc. Made new ui file
+* No annoying Unsaved Changes message when filling Project details form
+* Stupid Christmas mp3 player
+* Solan Week Schedule: Compensate for Christmas vacation; first shooting week of
    2015 is 17. Moved logic from schedule.py to scedule_weeks.py
-- Qshot shottasks csv dump - include remaining day
-- Fixed instacrash when passing reference to page in page_selected signal
-- Submit renders with Nuke 9
-- Parent TaskHistory to MainWindow; index on EventLog.entity_id - add to model!
-- Removed Project.name from repr(); too many unicode problems
-- Cleaned Qtray/Qlaunch
-- Refactored ConfigMenu/scheduling stuff a little; moved to submenu
-- Nuke 9
+* Qshot shottasks csv dump - include remaining day
+* Fixed instacrash when passing reference to page in page_selected signal
+* Submit renders with Nuke 9
+* Parent TaskHistory to MainWindow; index on EventLog.entity_id - add to model!
+* Removed Project.name from repr(); too many unicode problems
+* Cleaned Qtray/Qlaunch
+* Refactored ConfigMenu/scheduling stuff a little; moved to submenu
+* Nuke 9
 
 
 
