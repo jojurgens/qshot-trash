@@ -230,7 +230,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		self._overduePen = QtGui.QPen(QtGui.QColor(250,70,70))
 
 	def __init__(self, *args, **kwargs):
-		self._colors = colorconf.ColorConfig
+		self._colors = colorconf.StepColorConfig
 		self._colors.stepColors()
 		super(TaskSummaryDelegate, self).__init__(*args, **kwargs)
 ##		self._grey = self.cachedColors('grey')
@@ -990,21 +990,21 @@ class TaskHtmlSummary(object):
 		data = task.copy()
 
 		if data['start_date']:
-			datestr, icon = prdate.task_cell_pretty_date1(data['start_date'], '%b %d')
+			datestr, icon = prdate.task_summary_pretty_date(data['start_date'], '%b %d')
 			datestr = datestr.replace('\n', '`br^')
 			data['start_date_pretty'] = datestr
 		else:
 			data['start_date_pretty'] = ''
 
 		if data['due_date']:
-			datestr, icon = prdate.task_cell_pretty_date1(data['due_date'], '%b %d')
+			datestr, icon = prdate.task_summary_pretty_date(data['due_date'], '%b %d')
 			datestr = datestr.replace('\n', '`br^')
 			data['due_date_pretty'] = datestr
 		else:
 			data['due_date_pretty'] = ''
 
 		if data['status_changed']:
-			#statchanged = prdate.task_cell_pretty_date1(data['status_changed'], '%b %d')[0].replace('\n','<br>')
+			#statchanged = prdate.task_summary_pretty_date(data['status_changed'], '%b %d')[0].replace('\n','<br>')
 			data['status_changed_str'] = data['status_changed'].strftime('%b %d, %Y')
 			if data['status_changed_by']:
 				data['status_changed_str'] += '<br>by %s' % data['status_changed_by']

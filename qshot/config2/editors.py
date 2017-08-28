@@ -2,14 +2,14 @@ from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 import qshot.icons2 as qicons
 import qshot.qt.projexui
 import projexui.widgets.xtreewidget.xtreewidget as xtree
-from color import ColorConfig
+from color import StepColorConfig as StepColorConfig
 
 class QgridColorDelegate(xtree.XTreeWidgetDelegate):
 	def __init__(self, parent):
 		super(QgridColorDelegate, self).__init__(parent)
 		self._white = QtGui.QBrush(QtGui.QColor('white'))
 		self._grey = QtGui.QBrush(QtGui.QColor('grey'))
-		self.COLORS3 = ColorConfig.stepColors()
+		self.COLORS3 = StepColorConfig.stepColors()
 
 	def paint(self, painter, opt, index):
 		super(QgridColorDelegate, self).paint(painter, opt, index)
@@ -67,11 +67,12 @@ class QgridColorList(xtree.XTreeWidget):
 
 	def load(self, scheme=''):
 		self.clear()
-		colors = self.colors = ColorConfig.stepColors(scheme)
-		self._currentScheme = colors['_name']
+		colors = self.colors = StepColorConfig.stepColors(scheme)
+		self._currentScheme = StepColorConfig._defaultScheme
 		colNums = self._columnNumbers
+
 		for name, data in colors.items():
-			color = data['color']
+			color = data['qshotColor']
 			lightness = color.qcolor.toHsl().lightness()
 
 			item = QtGui.QTreeWidgetItem(self)
@@ -122,33 +123,53 @@ class QgridColorList(xtree.XTreeWidget):
 			newColor = QtGui.QColorDialog().getColor(QtGui.QColor(*color['rgb']), self)
 			newColor = newColor.red(),newColor.green(),newColor.blue()
 			if newColor != (0, 0, 0):
-				ColorConfig.setStepColor(step, newColor)
+				StepColorConfig.setStepColor(step, newColor)
 			self.load(self._currentScheme)
-			#ColorConfig.stepColors(refresh=True)
+			#StepColorConfig.stepColors(refresh=True)
 			QtGui.QApplication.processEvents()
 		#self.colorDialog.setCustomColor(0, stepColor)
 		return super(QgridColorList, self).mouseDoubleClickEvent(event)
 
 
-
+import qshot.qt.qtwidgets as qtw
 class ColorEditor(QtGui.QDialog):
 	def __init__(self, parent):
 		super(ColorEditor, self).__init__(parent)
 		self.setWindowIcon(qicons.icons.colorwheel.QIcon)
 		self.setWindowTitle('Color Editor')
 		set_windows_app_id('ColorEditor')
+		self.DICT = self.__dict__
 
 		self.widget = QgridColorList(self)
 		self.lay = QtGui.QVBoxLayout(self)
-		colors = ColorConfig.stepColors()
+		colors = StepColorConfig.stepColors()
 
-		self.combo = QtGui.QComboBox(parent)
+		self.lay2 = QtGui.QHBoxLayout()
+		self.comboLabel = qtw.Label(parent=self,
+		                            text='Select Scheme:',
+		                            enabled=False,
+		                            parentLayout=self.lay2)
 
-		for name in colors._config['_schemes']:
+		self.combo = qtw.ComboBox(parent,
+		                          parentLayout=self.lay2)
+
+		for name in StepColorConfig.schemeOrder:
 			self.combo.addItem(name)
 		self.combo.currentIndexChanged.connect(self.switchScheme)
 
-		self.lay.addWidget(self.combo)
+		self.saveSchemeButton = qtw.PushButton(self, text='Save Scheme',
+		                                       enabled=False,
+		                                       parentLayout=self.lay2)
+
+		self.restorSchemeButton = qtw.PushButton(parent=self,
+		                                         text='Restore Scheme',
+		                                         clicked=self.restoreScheme,
+		                                         parentLayout=self.lay2)
+		self.lay2.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+		                                    QtGui.QSizePolicy.Minimum))
+
+		#self.lay.addWidget(self.combo)
+		self.lay.addLayout(self.lay2)
 		self.lay.addWidget(self.widget)
 		self.setLayout(self.lay)
 
@@ -158,7 +179,13 @@ class ColorEditor(QtGui.QDialog):
 			applyScheme(self)
 
 	def switchScheme(self):
-		self.widget.load(self.combo.currentText())
+		self.widget.load(scheme=self.combo.currentText())
+
+	def restoreScheme(self):
+		scheme = self.widget._currentScheme
+		self.widget._currentScheme = None
+		self.widget._clo
+		self.widget.load(scheme=scheme)
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])

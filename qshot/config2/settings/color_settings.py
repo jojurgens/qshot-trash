@@ -4,8 +4,7 @@ COLORS = {
         '_schemes': ['Dark Muted (default)',
                      'Dark Strong'],
         'Dark Muted (default)': {
-            #'anim':      {'rgb': (68, 85, 110), 'text': 'dark'},
-            'anim':      {'rgb': (1, 2, 3), 'text': 'dark'},
+            'anim':      {'rgb': (68, 85, 110), 'text': 'dark'},
             'animatic':  {'rgb': (52, 60, 60), 'text': 'dark'},
             'block':     {'rgb': (73, 73, 100), 'text': 'dark'},
             'cache_anim' : {'rgb': (93, 79, 99), 'text': 'light'},
@@ -21,8 +20,7 @@ COLORS = {
             'water':     {'rgb': (92, 89, 104), 'text': 'dark'}
         },
         'Dark Strong':  {
-            #'anim':       {'rgb': (64, 71, 175), 'text': 'dark'},
-            'anim':       {'rgb': (100, 200, 300), 'text': 'dark'},
+            'anim':       {'rgb': (64, 71, 175), 'text': 'dark'},
             'block':      {'rgb': (54, 99, 156), 'text': 'dark'},
             'cache_anim': {'rgb': (92, 106, 81), 'text': 'light'},
             'comp':       {'rgb': (108, 86, 66), 'text': 'dark'},
@@ -32,8 +30,9 @@ COLORS = {
             'light':      {'rgb': (108, 72, 92), 'text': 'dark'},
             'render':     {'rgb': (111, 71, 72), 'text': 'light'},
             'vfx':        {'rgb': (79, 104, 84), 'text': 'dark'},
-            'water':      {'rgb': (92, 106, 81), 'text': 'dark'}}
-	}
+            'water':      {'rgb': (92, 106, 81), 'text': 'dark'}
+        }
+    }
 }
 for k, cnf in COLORS['step'].items():
 	if not k.startswith('_'):
