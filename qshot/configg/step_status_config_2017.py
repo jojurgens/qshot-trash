@@ -64,21 +64,21 @@ _SHOT_STEPS = [
 	_(code='bgcolor'    , weight=2150, default=False, parent=[], icon='' ),
 
     # Prep, cache, etc
-	_(code='prep'       , weight=2222, default=False, parent=[], icon='' ),
-	_(code='focus'      , weight=2222, default=False, parent=[], icon='' ),
-	_(code='cache_anim' , weight=2222, default=True,  parent=[], icon='' ),
-	_(code='water'      , weight=2222, default=False, parent=[], icon='' ),
-	_(code='sim'        , weight=2222, default=False, parent=[], icon='' ),
+	_(code='prep'       , weight=2200, default=False, parent=[], icon='' ),
+	_(code='focus'      , weight=2220, default=False, parent=[], icon='' ),
+	_(code='cache_anim' , weight=2230, default=True,  parent=[], icon='' ),
+	_(code='water'      , weight=2250, default=False, parent=[], icon='' ),
+	_(code='sim'        , weight=2300, default=False, parent=[], icon='' ),
 
-	_(code='vfx'        , weight=2222, default=False, parent=[], icon='' ),
-	_(code='vfx_3d'     , weight=2222, default=False, parent=[], icon='' ),
-	_(code='geotrack'   , weight=2222, default=False, parent=[], icon='' ),
+	_(code='vfx'        , weight=2350, default=False, parent=[], icon='' ),
+	_(code='vfx_3d'     , weight=2360, default=False, parent=[], icon='' ),
+	_(code='geotrack'   , weight=2370, default=False, parent=[], icon='' ),
 
     # Light & render
-	_(code='light'      , weight=2222, default=True , parent=[], icon='' ),
-	_(code='render'     , weight=2222, default=True , parent=[], icon='' ),
-	_(code='comp'       , weight=2222, default=True , parent=[], icon='' ),
-	_(code='offline'    , weight=2222, default=False, parent=[], icon='' ),
+	_(code='light'      , weight=2400, default=True , parent=[], icon='' ),
+	_(code='render'     , weight=2450, default=True , parent=[], icon='' ),
+	_(code='comp'       , weight=2500, default=True , parent=[], icon='' ),
+	_(code='offline'    , weight=2550, default=False, parent=[], icon='' ),
 ]
 
 for _step in _SHOT_STEPS:

@@ -1,5 +1,6 @@
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 import qshot.icons2 as qicons
+from qshot.qt.widgets.separator import Separator
 import qshot.qt.projexui
 import projexui.widgets.xtreewidget.xtreewidget as xtree
 from color import StepColorConfig as StepColorConfig
@@ -20,7 +21,7 @@ class QgridColorDelegate(xtree.XTreeWidgetDelegate):
 		rect = opt.rect
 		x,y,w,h = (opt.rect.x(), opt.rect.y(),
 	               opt.rect.width(), opt.rect.height())
-		if index.column() in (0,1):# and tree.selectionModel().isSelected(index):
+		if index.column() in (0, 1,2):# and tree.selectionModel().isSelected(index):
 			step = index.data(QtCore.Qt.DisplayRole)
 			bg = self.COLORS3[step]['qbrush']
 
@@ -45,25 +46,33 @@ class QgridColorList(xtree.XTreeWidget):
 		super(QgridColorList, self).__init__(parent, delegateClass=QgridColorDelegate)
 		self._showHighlights = False
 		#self.setMouseTracking(False)
-		self._columns = ['color',
-	                     'color2',
-	                     'textColor',
-	                     'on white',
-	                     'rgb',
-	                     'h','s','v',
-	                     'lightness']
-		self._columnNumbers = dict((k,i) for i,k in enumerate(self._columns))
+		self._columns = [
+		                 ('preview',     '\nPreview',   ),
+		                 ('color',     'Preview color\nw light text',   ),
+	                     ('color2',    'Preview color\nw dark text'   ),
+	                     ('textColor', 'Text on\ndark bg'),
+	                     ('on white',  'Text on\nwhite bg' ),
+	                     ('rgb',       '\nRGB',     ),
+	                     ('h',         '\nHue',       ),
+		                 ('s',         '\nSaturation',),
+		                 ('v',         '\nBrightness',       ),
+	                     ('lightness', 'Lightness\nValue'),
 
-		self.setColumnCount(7)
-		self.setColumnWidth(0, 120)
-		self.setColumnWidth(1, 120)
-		self.setColumnWidth(2, 50)
-		self.setColumnWidth(3, 50)
-		self.setColumnWidth(4, 80)
-		self.setColumnWidth(5, 30)
-		self.setColumnWidth(6, 30)
-		self.setColumnWidth(7, 30)
-		self.setHeaderLabels(self._columns)
+		                 ]
+		c = self._columnNumbers = dict((k[0],i) for i,k in enumerate(self._columns))
+
+		self.setColumnCount(len(self._columns))
+		self.setColumnWidth(c['preview'], 150)
+		self.setColumnWidth(c['color'], 100)
+		self.setColumnWidth(c['color2'], 100)
+		self.setColumnWidth(c['textColor'], 60)
+		self.setColumnWidth(c['on white'], 60)
+		self.setColumnWidth(c['rgb'], 80)
+		self.setColumnWidth(c['h'], 30)
+		self.setColumnWidth(c['s'], 30)
+		self.setColumnWidth(c['v'], 30)
+		self.setColumnWidth(c['lightness'], 50)
+		self.setHeaderLabels([x[1] for x in self._columns])
 
 		if not lazy:
 			self.load()
@@ -98,6 +107,7 @@ class QgridColorList(xtree.XTreeWidget):
 
 ##			if lightness > 180:
 			#item.setData(0, Qt.DisplayRole, k)
+			item.setData(colNums['preview'], Qt.DisplayRole, name)
 			item.setData(colNums['color'], Qt.DisplayRole, name)
 			item.setData(colNums['color2'], Qt.DisplayRole, name)
 			item.setData(colNums['textColor'], Qt.DisplayRole, name)
@@ -135,7 +145,7 @@ class QgridColorList(xtree.XTreeWidget):
 
 
 import qshot.qt.qtwidgets as qtw
-class ColorEditor(QtGui.QDialog):
+class ColorEditor(QtGui.QMainWindow ):
 	def __init__(self, parent):
 		super(ColorEditor, self).__init__(parent)
 		self.setWindowIcon(qicons.icons.colorwheel.QIcon)
@@ -143,18 +153,25 @@ class ColorEditor(QtGui.QDialog):
 		set_windows_app_id('ColorEditor')
 		self.DICT = self.__dict__
 
-		self.widget = QgridColorList(self)
-		self.lay = QtGui.QVBoxLayout(self)
+		self.build()
+
+	def build(self):
+		self.centralwidget = QtGui.QWidget(self)
+		self.setCentralWidget(self.centralwidget)
+
+
+		self.colorList = QgridColorList(self)
+		self.commandPanel = ColorCommandPanel(self)
+
+		self.lay = QtGui.QVBoxLayout(self.centralwidget)
 		colors = StepColorConfig.stepColors()
 
 		self.lay2 = QtGui.QHBoxLayout()
 		self.comboLabel = qtw.Label(parent=self,
 		                            text='Select Scheme:',
-		                            enabled=False,
 		                            parentLayout=self.lay2)
 
-		self.combo = qtw.ComboBox(parent,
-		                          parentLayout=self.lay2)
+		self.combo = qtw.ComboBox(self, parentLayout=self.lay2)
 
 		for name in StepColorConfig.schemeOrder:
 			self.combo.addItem(name)
@@ -166,6 +183,7 @@ class ColorEditor(QtGui.QDialog):
 
 		self.restorSchemeButton = qtw.PushButton(parent=self,
 		                                         text='Restore Scheme',
+		                                         enabled=False,
 		                                         clicked=self.restoreScheme,
 		                                         parentLayout=self.lay2)
 		self.lay2.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
@@ -173,25 +191,33 @@ class ColorEditor(QtGui.QDialog):
 
 		#self.lay.addWidget(self.combo)
 		self.lay.addLayout(self.lay2)
-		self.lay.addWidget(self.widget)
-		self.setLayout(self.lay)
+		self.lay.addWidget(Separator(self))
+		self.lay.addWidget(self.commandPanel)
 
-		self.resize(700,250)
-		if not parent:
-			from qshot.qt.darkscheme import applyScheme
-			applyScheme(self)
+		self.lay.addWidget(self.colorList)
+		self.centralwidget.setLayout(self.lay)
+
+		self.resize(700,600)
 
 	def switchScheme(self):
-		self.widget.load(scheme=self.combo.currentText())
+		self.colorList.load(scheme=self.combo.currentText())
 
 	def restoreScheme(self):
-		scheme = self.widget._currentScheme
-		self.widget._currentScheme = None
-		self.widget._clo
-		self.widget.load(scheme=scheme)
+		scheme = self.colorList._currentScheme
+		self.colorList._currentScheme = None
+		self.colorList.load(scheme=scheme)
+
+class ColorCommandPanel(QtGui.QWidget):
+	def __init__(self, parent):
+		super(ColorCommandPanel, self).__init__(parent)
+		import qshot.ui.colorEditor_ui as ui
+		self.ui = ui.Ui_Form()
+		self.ui.setupUi(self)
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
 	dlg = ColorEditor(None)
 	dlg.show()
+	from qshot.qt.darkscheme import applyScheme
+	applyScheme(dlg)
 	app.exec_()
