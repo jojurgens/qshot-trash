@@ -38,6 +38,7 @@ for k, cnf in COLORS['step'].items():
 	if not k.startswith('_'):
 		for step, entry in cnf.items():
 			entry.update({'step': step,
+			              'textColorScheme': 'light',
 			              'entity_type':'Shot',
 			              'scheme': k})
 

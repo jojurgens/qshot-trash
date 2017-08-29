@@ -219,39 +219,32 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		self._colors = colorconf.StepColorConfig
 		self._colors.stepColors()
 		super(TaskSummaryDelegate, self).__init__(*args, **kwargs)
-
-		self.textColors = {'light': {
-		                       'grey':               QtGui.QColor(80,80,80),
-		                       'text':               QtGui.QColor(20,20,20),
-		                       #'remainingTextColor': QtGui.QColor(180,180,180),
-		                       #'overdueTextColor':   QtGui.QColor(250,70,70),
-		                       'daysRemainingPen':   QtGui.QPen(QtGui.QColor(50,50,50)),
-		                       'overduePen':         QtGui.QPen(QtGui.QColor(180,180,180)),
-		                       #'darkGreenPen':       QtGui.QPen(QtGui.QColor('darkgreen'))}
-		                   },
-		                   'dark': {
-		                       'grey':               QtGui.QColor(180,180,180),
-		                       'text':               self.cachedColors('font_QColor'),
-		                       'remainingTextColor': QtGui.QColor(180,180,180),
-		                       'overdueTextColor':   QtGui.QColor(250,70,70),
-		                       'daysRemainingPen':   QtGui.QPen(QtGui.QColor(180,180,180)),
-		                       'overduePen':         QtGui.QPen(QtGui.QColor(180,180,180)),
-		                       'darkGreenPen':       QtGui.QPen(QtGui.QColor('darkgreen'))}
-		                   }
-
-		if colorconf.SCHEME=='light':
-			self._grey = QtGui.QColor(80,80,80)
-			TEXTCOLORS['text'] = QtGui.QColor(20,20,20)
-			self._remainingTextColor = QtGui.QColor(80,80,80)
-			self._overdueTextColor = QtGui.QColor(250,70,70)
-
-			self._daysRemainingPen = QtGui.QPen(QtGui.QColor(80,80,80))
-			TEXTCOLORS['overduePen'] = QtGui.QPen(QtGui.QColor(80,80,80))
-			self._darkGreenPen = QtGui.QPen(QtGui.QColor('darkgreen'))
+		#from qshot.qt import QtCore, QtGui, Qt, blockAppSignals
+		COLORS = {'light': {
+			'grey':               QtGui.QColor(70,70,70),
+			'text':               QtGui.QColor(20,20,20),
+			#'remainingTextColor': QtGui.QColor(180,180,180),
+			#'overdueTextColor':   QtGui.QColor(250,70,70),
+			'daysRemainingPen':   QtGui.QPen(QtGui.QColor(120,120,120)),
+			'overduePen':         QtGui.QPen(QtGui.QColor(80,80,80)),
+			#'darkGreenPen':       QtGui.QPen(QtGui.QColor('darkgreen'))}
+		},
+		'dark': {
+			'grey':               QtGui.QColor(180,180,180),
+			'text':               QtGui.QColor(220,220,220),
+			'remainingTextColor': QtGui.QColor(180,180,180),
+			'overdueTextColor':   QtGui.QColor(250,70,70),
+			'daysRemainingPen':   QtGui.QPen(QtGui.QColor(180,180,180)),
+			'overduePen':         QtGui.QPen(QtGui.QColor(180,180,180)),
+			'darkGreenPen':       QtGui.QPen(QtGui.QColor('darkgreen'))}
+		}
 
 
 	def paint(self, painter, option, index):
 		'''Paints an icon on the left of the text'''
+##		import task_page_scratch
+##		reload(task_page_scratch)
+##		self.textColors = task_page_scratch.COLORS
 
 		r = option.rect
 		if _TIMING:
@@ -261,10 +254,10 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		task = cellDataX['value']
 
 		STEPCOLOR = self.colorConfig(colConfig)
-		if STEPCOLOR.lightness > 150:
-			TEXTCOLORS = self.textColors['light']
-		else:
+		if STEPCOLOR.textColorScheme=='light':
 			TEXTCOLORS = self.textColors['dark']
+		else:
+			TEXTCOLORS = self.textColors['light']
 
 		if item.isGroupingRow:
 			return self.paintGroupRow(painter, option, index)
@@ -400,8 +393,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 				if h < notes_new_line and has_notes:
 					_w = r.width() - 30
 				painter.drawText(_x, _y, _w, _h,
-								 Qt.AlignLeft | Qt.AlignTop,
-								 '%s-%s' % (STEPCOLOR.lightness, task['usernames']))
+								 Qt.AlignLeft | Qt.AlignTop, task['usernames'])
 
 			if _TIMING:
 				_TIMING['paint-6 username'] += time.time()-tm1
@@ -621,7 +613,6 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 			if task['remaining'] < 0 and task['status'] not in ('apr','wish','fin'):
 				pen = TEXTCOLORS['overduePen']
-
 
 		painter.setPen(pen)
 
