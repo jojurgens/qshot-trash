@@ -1,4 +1,5 @@
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
+import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 from qshot.qt.widgets.separator import Separator
 import qshot.qt.projexui
@@ -10,14 +11,14 @@ from qshot.gui.columns.icon_columns import IconColumn
 COLUMNS = [
     ('preview',     '\nPreview',   ),
    # ('icons',        '\nIcons',   ),
+    ('h',         '\nHue',       ),
+    ('s',         '\nSaturation',),
+    ('v',         '\nBrightness',),
     ('color',     'Preview color\nw light text',   ),
     ('color2',    'Preview color\nw dark text'   ),
     ('textColor', 'Text on\ndark bg'),
     ('on white',  'Text on\nwhite bg' ),
     ('rgb',       '\nRGB',     ),
-    ('h',         '\nHue',       ),
-    ('s',         '\nSaturation',),
-    ('v',         '\nBrightness',),
     ('lightness', 'Lightness\nValue'),
     ('textColorScheme', 'Text\nScheme')]
 
@@ -233,9 +234,6 @@ class ColorEditor(QtGui.QMainWindow ):
 		                            parentLayout=self.lay2)
 
 		self.combo = qtw.ComboBox(self, parentLayout=self.lay2)
-
-		for name in self.colorConfig.schemeOrder:
-			self.combo.addItem(name)
 		self.combo.currentIndexChanged.connect(self.switchScheme)
 
 		self.saveSchemeButton = qtw.PushButton(self, text='Save',
@@ -243,8 +241,13 @@ class ColorEditor(QtGui.QMainWindow ):
 		                                       clicked=self.saveScheme,
 		                                       parentLayout=self.lay2)
 
+		self.saveSchemeAsButton = qtw.PushButton(self, text='Save As',
+		                                         clicked=lambda: self.saveScheme(saveAs=True),
+		                                         parentLayout=self.lay2)
+
 		self.restorSchemeButton = qtw.PushButton(parent=self,
 		                                         text='Restore',
+		                                         enabled=False,
 		                                         clicked=self.restoreScheme,
 		                                         parentLayout=self.lay2)
 		self.lay2.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
@@ -260,10 +263,22 @@ class ColorEditor(QtGui.QMainWindow ):
 		self.centralwidget.setLayout(self.lay)
 		self.lay.addWidget(self.commandPanel)
 
+		self.fill()
 		self.resize(800,600)
 
-	def switchScheme(self):
-		self.colorList.load(scheme=self.combo.currentText())
+	def fill(self):
+		self.combo.blockSignals(True)
+		self.combo.clear()
+		for name in self.colorConfig.schemeOrder:
+			self.combo.addItem(name)
+		qth.setValue(self.combo, self.colorConfig.currentScheme)
+		self.combo.blockSignals(False)
+
+	def switchScheme(self, schemeName=''):
+		if not schemeName or isinstance(schemeName, int):
+			schemeName = self.combo.currentText()
+		self.colorList.load(scheme=schemeName)
+		self.fill()
 
 	def restoreScheme(self):
 		currentScheme = self.colorList._currentScheme
@@ -273,7 +288,7 @@ class ColorEditor(QtGui.QMainWindow ):
 		self.colorList.load(scheme=currentScheme)
 		self.saveSchemeButton.setEnabled(False)
 
-	def saveScheme(self):
+	def saveScheme(self, saveAs=False):
 		class NewNameDialog(QtGui.QDialog):
 			def __init__(self, parent, name):
 				super(NewNameDialog, self).__init__(parent)
@@ -295,12 +310,13 @@ class ColorEditor(QtGui.QMainWindow ):
 
 			def accept(self):
 				name = self.idBox.text()
-				doSave(schemeName)
+				doSave(name)
 				super(NewNameDialog, self).accept()
 
 		def doSave(newName):
 			scheme = self.colorConfig.SCHEMES[self.colorList._currentScheme]
 			self.colorConfig.save(self.colorList._currentScheme, newName)
+			self.switchScheme(newName)
 
 		schemeName = self.colorList._currentScheme
 		if schemeName in self.colorConfig._config['_default_schemes']:
@@ -317,14 +333,13 @@ class ColorEditor(QtGui.QMainWindow ):
 				i += 1
 				if i>100:
 					raise Exception('Too many iterations on scheme name')
-
+			dlg = NewNameDialog(self, schemeName)
+			dlg.exec_()
+		elif saveAs:
 			dlg = NewNameDialog(self, schemeName)
 			dlg.exec_()
 		else:
 			doSave(schemeName)
-
-
-
 
 
 	def command(self, what):
@@ -349,6 +364,7 @@ class ColorEditor(QtGui.QMainWindow ):
 
 	def listSelectionChanged(self, deselected, selected):
 		self.saveSchemeButton.setEnabled(self.colorList._colorScheme._changed)
+		self.restorSchemeButton.setEnabled(self.colorList._colorScheme._changed)
 		colorEntry = self.colorList.selected()
 		if colorEntry:
 			self.commandPanel.setEnabled(True)
