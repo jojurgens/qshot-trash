@@ -37,7 +37,7 @@ _SHOT_STEPS = [
 	_(code='animatic'   , weight=2010, default=True , parent=[], icon=''),
 	_(code='animatic1'  , weight=2011, default=False, parent=[], icon=''),
 	_(code='animatic2'  , weight=2012, default=False, parent=[], icon=''),
-	_(code='animatic3'  , weight=2013, default=False, parent=[], icon=''),
+    _(code='animatic3'  , weight=2013, default=False, parent=[], icon=''),
 
 	_(code='setup'      , weight=2020, default=False, parent=[], icon=''),
 	_(code='track'      , weight=2030, default=False, parent=[], icon='', help='Tracking of live action footage'),
@@ -48,7 +48,8 @@ _SHOT_STEPS = [
 	_(code='anim'       , weight=2070, default=True , parent=[], icon=''),
 
     # Stop motion steps
-	_(code='shoot_rig'  , weight=2080, default=False, parent=[], icon='', sm=True),
+    _(code='xsheet'     , weight=2075, default=False, parent=[], icon='', sm=True),
+    _(code='shoot_rig'  , weight=2080, default=False, parent=[], icon='', sm=True),
 	_(code='shoot_light', weight=2085, default=False, parent=[], icon='', sm=True),
 	_(code='shoot'      , weight=2090, default=False, parent=['shoot_rig', 'shoot_light'],
                                                                  icon='', sm=True),

@@ -124,37 +124,54 @@ def buttonStyle(what, radius=2, padding=4, paddingSide=6, color=80):
 class _StepColorConfig(object):
 	##for k, v in self.COLORS3._stepColorsConfig.items():
 	##	print "_stepColorsConfig['%s']       = {'rgb': %s}" % (k,v['rgb'])
-	_qubeHostColors = {}
-	_qubeHostColorsConfig = _colorconfig._qubeColorsConfig
 	_stepColors = _odict()
 	#_stepColorsConfig = _colorconfig._stepColorsConfig
-	_accordion = {}
 	SCHEMES = {}
 	currentScheme = ''
 	schemeOrder = []
 	_stepColors = {}
+	__saved_state = {}
+
+	def __init__(self):
+		if not self.__saved_state:
+			self._init()
+			self.__saved_state = self.__dict__
 
 
-	@classmethod
-	def _init(cls):
-		from qshot.config2.settings.color_settings import COLORS
-		cls._config = COLORS['step']
-		cls._defaultScheme = cls._config['_default']
 
-		for k, v in COLORS['step'].items():
-			if not k.startswith('_'):
-				cls.SCHEMES[k] = ColorSheme(k, v)
+	##@classmethod
+	def _init(cls, refresh=False):
+		import qshot.config2.settings.color_settings as color_settings
+		cls._orig_config = color_settings.COLORS
+##		if refresh:
+##			reload(cnf)
+		cls._config = deepcopy(color_settings.COLORS['step'])
+		#cls._defaultScheme = cls._config['_default']
+		cls.currentScheme = cls._config['_default']
 
+		for k, cnf in cls._config['schemes'].items():
+			if 'default' not in cnf:
+				cnf['default'] =  {'rgb': (88, 88, 88)}
+			for step, entry in cnf.items():
+				if 'textColorScheme' not in entry:
+					entry['textColorScheme']  = 'darkbg'
+				entry.update({'step': step,
+			                  'entity_type':'Shot',
+			                  'scheme': k})
 
-		#schemes = COLORS['step']['_schemes']
+		for k, v in cls._config['schemes'].items():
+			cls.SCHEMES[k] = ColorSheme(k, v)
 
-		for k in sorted(COLORS['step']):
-			if not k.startswith('_') and k not in cls.schemeOrder:
+		for k in sorted(cls._config['schemes']):
+			if k not in cls.schemeOrder:
 				cls.schemeOrder.append(k)
+
+##	def readSCheme(self):
+##		from qshot.config2.settings.color_settings import COLORS
 
 	callCounter = 0
 	callTime = 0
-	@classmethod
+	#@classmethod
 	def stepColors(cls, schemeName='', refresh=False):
 		# Called by c:\qvisten_pipeline\qshot-dev\qshot\entities\task\page\task_summary.py getColors2019
 		tm = time.time()
@@ -163,42 +180,62 @@ class _StepColorConfig(object):
 
 		if isinstance(schemeName, bool):
 			raise TypeError('schemeName')
-		if not schemeName:
-			schemeName = cls._config['_default']
-		cls.currentScheme = schemeName
 
-		if schemeName not in cls.SCHEMES:
-			from qshot.config2.settings.color_settings import COLORS
-			cls.SCHEMES[schemeName] = ColorSheme(schemeName, COLORS['step'][schemeName])
+		if schemeName:
+			cls.currentScheme = schemeName
+		else:
+			schemeName = cls.currentScheme
+
+##		if schemeName not in cls.SCHEMES:
+##			from qshot.config2.settings.color_settings import COLORS
+##			cls.SCHEMES[schemeName] = ColorSheme(schemeName, COLORS['step']['schemes'][schemeName])
 
 		cls.callCounter += 1
 		cls.callTime += time.time()-tm
-		if cls.callCounter % 100 == 0:
+		if cls.callCounter % 1000 == 0:
 			print 'stepColors calls: %i, time: %s' % (cls.callCounter, round(cls.callTime, 3))
 		return cls.SCHEMES[schemeName]
 
-#		if not cls._stepColors or refresh or scheme != cls.currentScheme:
-#			#colorConfigDicts, scheme, config, schemeList = cls._getStepColors(scheme)
-##			cls._stepColors.clear()
-##			data = cls.SCHEMES[scheme]
-##			cls._stepColors.__dict__.update(data.__dict__)
-##			#cls._stepColors._keys = data._keys
-####			for k, data in colorConfigDicts.items():
-####				entry = ColorEntry(k, data)
-####				cls._stepColors[k] = entry
-#		return cls._stepColors
-
-	@classmethod
+	#@classmethod
 	def setStepColor(cls, step, rgb):
 		scheme = cls.stepColors()
 		isinstance(scheme, ColorSheme)
 		scheme.setColor(step, rgb)
 
-	@classmethod
+	#@classmethod
 	def setTextColor(cls, step, textColorScheme):
 		scheme = cls.stepColors()
 		isinstance(scheme, ColorSheme)
 		scheme.setTextColor(step, textColorScheme)
+
+	def save(self, schemename, rename=''):
+		scheme = self.SCHEMES[schemename]
+
+		data = {}
+		for k, v in scheme.items():
+			data[k] = {'rgb': v.rgb,
+		               'textColorScheme': v.textColorScheme}
+
+		orig = self._orig_config
+		if rename:
+			orig['step']['schemes'][rename] = data
+		else:
+			COLORS['step']['schemes'][schemename] = data
+
+		import pprint
+		from qshot import Path
+		settingspath = r'c:\qvisten_pipeline\qshot-dev\qshot\config2\settings\color_settings.py'
+
+		text = 'COLORS = %s' % pprint.pformat(orig)
+		Path(settingspath).write(text)
+		self._init(refresh=True)
+
+
+
+class ColorConfig2(object):
+	_qubeHostColors = {}
+	_qubeHostColorsConfig = _colorconfig._qubeColorsConfig
+	_accordion = {}
 
 	@classmethod
 	def qubeHostColors(cls, refresh=False):
@@ -209,6 +246,7 @@ class _StepColorConfig(object):
 				_colorconfig = cls._makeQubeColorConfig(k, data['rgb'])
 				data.update(_colorconfig)
 		return cls._qubeHostColors
+
 
 	@classmethod
 	def _makeQubeColorConfig(cls, k, rgb):
@@ -243,13 +281,12 @@ class _StepColorConfig(object):
 			self._accordion = _colorconfig.accordion
 		return self._accordion
 
-StepColorConfig = _StepColorConfig()
-ColorConfig = StepColorConfig
 
 
 class ColorSheme(_odict):
 	def __init__(self, code, scheme):
 		self.init(code, scheme)
+		self.__dict__['_changed'] = False
 
 	def init(self, code, scheme):
 		from qshot.configg.step_status_config_2017 import STEP2017
@@ -258,8 +295,8 @@ class ColorSheme(_odict):
 		sorted_colors = []#[(0, STEP_COLORS['default'])]
 
 		#self.default = scheme['default']
-		super(ColorSheme, self).__init__(default=scheme['default'])
-
+		super(ColorSheme, self).__init__()
+		self.default = ColorEntry(code, scheme['default'])
 
 		for step, color in scheme.items():
 			if step != 'default':
@@ -278,16 +315,14 @@ class ColorSheme(_odict):
 		self.init(self.code, self.scheme)
 
 	def setColor(self, step, rgb):
-		#self._original[step] = self[step]
 		colorDict = self._config[step].copy()
 		colorDict['rgb'] = rgb
 		self[step] = ColorEntry(step, colorDict)
+		self.__dict__['_changed'] = True
 
 	def setTextColor(self, step, textColorScheme):
-		#self._original[step] = self[step]
-##		colorDict = self._config[step].copy()
-##		colorDict['textColorScheme'] = textColorScheme
 		self[step].setTextColor(textColorScheme)
+		self.__dict__['_changed'] = True
 
 
 class ColorEntry(object):
@@ -326,7 +361,7 @@ class ColorEntry(object):
 			setattr(self, k.replace('color','qbrush'), self[k].qbrush)
 
 	def setTextColor(self, textColorScheme):
-		if textColorScheme=='dark':
+		if textColorScheme=='lightbg':
 			self.textColor = QtGui.QColor(40,40,40)
 		else:
 			self.textColor = QtGui.QColor(220,220,220)
@@ -335,6 +370,9 @@ class ColorEntry(object):
 
 	def __getitem__(self, k):
 		return self.__dict__[k]
+
+# global instance
+StepColorConfig = _StepColorConfig()
 
 if __name__=='__main__':
 	cnf = StepColorConfig()

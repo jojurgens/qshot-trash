@@ -5,29 +5,45 @@ import qshot.qt.projexui
 import projexui.widgets.xtreewidget.xtreewidget as xtree
 from color import StepColorConfig as StepColorConfig
 import editors_scratch
+from qshot.gui.columns.icon_columns import IconColumn
 
-class QgridColorDelegate(xtree.XTreeWidgetDelegate):
+COLUMNS = [
+    ('preview',     '\nPreview',   ),
+   # ('icons',        '\nIcons',   ),
+    ('color',     'Preview color\nw light text',   ),
+    ('color2',    'Preview color\nw dark text'   ),
+    ('textColor', 'Text on\ndark bg'),
+    ('on white',  'Text on\nwhite bg' ),
+    ('rgb',       '\nRGB',     ),
+    ('h',         '\nHue',       ),
+    ('s',         '\nSaturation',),
+    ('v',         '\nBrightness',),
+    ('lightness', 'Lightness\nValue'),
+    ('textColorScheme', 'Text\nScheme')]
+
+class Delegate(xtree.XTreeWidgetDelegate):
 	def __init__(self, parent):
-		super(QgridColorDelegate, self).__init__(parent)
+		super(Delegate, self).__init__(parent)
 		self._white = QtGui.QBrush(QtGui.QColor('white'))
 		self._grey = QtGui.QBrush(QtGui.QColor('grey'))
 
 		self._gridPen = QtGui.QPen(Qt.SolidLine)
 		self._gridPen.setColor(QtGui.QColor(44,44,44))
 		self._gridPen.setWidthF(0.8)
+		self._columnNumbers = dict((k[0],i) for i,k in enumerate(COLUMNS))
 
-		#self.COLORS3 = StepColorConfig.stepColors()
+		#self._colorScheme = StepColorConfig.stepColors()
 
-	def getColors2019(self, painter, option, index, columnConfig,
-	                  itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
-		reload(editors_scratch)
-		args = locals().copy; del(args['self'])
-		editors_scratch.getColors2019(**args)
+##	def getColors2019(self, painter, option, index, columnConfig,
+##	                  itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
+##		reload(editors_scratch)
+##		args = locals().copy; del(args['self'])
+##		editors_scratch.getColors2019(**args)
 
 	def paint(self, painter, opt, index):
-		super(QgridColorDelegate, self).paint(painter, opt, index)
-		self.COLORS3 = StepColorConfig.stepColors()
-		painter.save()
+		super(Delegate, self).paint(painter, opt, index)
+		self._colorScheme = StepColorConfig.stepColors()
+		#painter.save()
 		tree = self.parent()
 		item = tree.itemFromIndex(index)
 		index.data(QtCore.Qt.CheckStateRole)
@@ -35,15 +51,16 @@ class QgridColorDelegate(xtree.XTreeWidgetDelegate):
 		x,y,w,h = (opt.rect.x(), opt.rect.y(),
 	               opt.rect.width(), opt.rect.height())
 
-		if index.column() in (0, 1,2):# and tree.selectionModel().isSelected(index):
+		c = self._columnNumbers
+		if index.column() in (c['preview'],  c['color'], c['color2'],):
 			step = index.data(QtCore.Qt.DisplayRole)
 
 			backgroundRect = QtCore.QRect(x,y,w,h)
 			self.drawBackground(painter, opt, backgroundRect,
-			                    self.COLORS3[step]['qbrush'])
+			                    self._colorScheme[step]['qbrush'])
 
 			if index.column()==0:
-				textColor = self.COLORS3[step]['textColor']
+				textColor = self._colorScheme[step]['textColor']
 			elif index.column()==1:
 				textColor = self._white.color()
 			else:
@@ -52,41 +69,52 @@ class QgridColorDelegate(xtree.XTreeWidgetDelegate):
 			painter.setBrush(QtCore.Qt.NoBrush)
 			painter.setPen(textColor)
 			displayRect = QtCore.QRect(x+3,y,w,h)
-			self.drawDisplay(painter, opt, displayRect, step)
+
+			if index.column() == c['preview']:
+				self.paintIcons(painter, opt, displayRect, step)
+			else:
+				self.drawDisplay(painter, opt, displayRect, step)
 
 		painter.setPen(self._gridPen)
 		line = QtCore.QLine(x, y, x+w, y)
 		painter.drawLine(line)
 
+	def paintIcons(self, painter, opt, displayRect, step):
+		offset = 0
+		for icon in (qicons.qshot.waiting_to_start,
+		             qicons.shotgun.rdy, qicons.shotgun.ip,
+		             qicons.qshot.handout,
+		             qicons.shotgun.apr,
+		             qicons.shotgun.rej,
+		             qicons.shotgun.hld,
+		             qicons.shotgun.omt,
+		             qicons.shotgun.fin):
+			painter.drawPixmap(displayRect.x()+offset, displayRect.y()+7,
+			                   14, 14, icon.QPixmap)
+			offset += 16
+		displayRect = QtCore.QRect(displayRect.x()+offset,displayRect.y(),
+		                           displayRect.width(), displayRect.height())
+		self.drawDisplay(painter, opt, displayRect, step)
 
 	def sizeHint(self, option, index):
 		return QtCore.QSize(1, 30)
+
+
 
 class QgridColorList(xtree.XTreeWidget):
 	listSelectionChanged = QtCore.Signal(object, object)
 
 	def __init__(self, parent, lazy=False):
-		super(QgridColorList, self).__init__(parent, delegateClass=QgridColorDelegate)
+		super(QgridColorList, self).__init__(parent, delegateClass=Delegate)
+		self.DICT = self.__dict__
+
 		self._showHighlights = False
 		#self.setMouseTracking(False)
-		self._columns = [
-		                 ('preview',     '\nPreview',   ),
-		                 ('color',     'Preview color\nw light text',   ),
-	                     ('color2',    'Preview color\nw dark text'   ),
-	                     ('textColor', 'Text on\ndark bg'),
-	                     ('on white',  'Text on\nwhite bg' ),
-	                     ('rgb',       '\nRGB',     ),
-	                     ('h',         '\nHue',       ),
-		                 ('s',         '\nSaturation',),
-		                 ('v',         '\nBrightness',),
-	                     ('lightness', 'Lightness\nValue'),
-	                     ('textColorScheme', 'Text\nScheme'),
-
-		                 ]
+		self._columns = COLUMNS
 		c = self._columnNumbers = dict((k[0],i) for i,k in enumerate(self._columns))
 
 		self.setColumnCount(len(self._columns))
-		self.setColumnWidth(c['preview'], 150)
+		self.setColumnWidth(c['preview'], 250)
 		self.setColumnWidth(c['color'], 100)
 		self.setColumnWidth(c['color2'], 100)
 		self.setColumnWidth(c['textColor'], 60)
@@ -98,14 +126,16 @@ class QgridColorList(xtree.XTreeWidget):
 		self.setColumnWidth(c['lightness'], 50)
 		self.setColumnWidth(c['textColorScheme'], 50)
 		self.setHeaderLabels([x[1] for x in self._columns])
-
 		if not lazy:
 			self.load()
 
 	def load(self, scheme=''):
 		self.clear()
-		colors = self.colors = StepColorConfig.stepColors(scheme)
-		self._currentScheme = StepColorConfig._defaultScheme
+		if scheme:
+			self._currentScheme = scheme
+		else:
+			self._currentScheme = StepColorConfig.currentScheme
+		colors = self._colorScheme = StepColorConfig.stepColors(scheme)
 		colNums = self._columnNumbers
 
 		for name, data in colors.items():
@@ -130,8 +160,6 @@ class QgridColorList(xtree.XTreeWidget):
 			#item.setForeground(3, Color2(c).qcolor)
 			#item.setBackgroundColor(colNums['on white'], QtGui.QColor('white'))
 
-##			if lightness > 180:
-			#item.setData(0, Qt.DisplayRole, k)
 			item.setData(colNums['preview'], Qt.DisplayRole, name)
 			item.setData(colNums['color'], Qt.DisplayRole, name)
 			item.setData(colNums['color2'], Qt.DisplayRole, name)
@@ -145,9 +173,6 @@ class QgridColorList(xtree.XTreeWidget):
 			item.setData(colNums['textColorScheme'], Qt.DisplayRole, data.textColorScheme)
 			item.setFlags( Qt.ItemIsEditable|Qt.ItemIsSelectable|Qt.ItemIsEnabled)
 
-##		def edit(self, index, trigger, event):
-##			return
-##
 	def isColumnEditingEnabled(self, column):
 		return self._columns[column] == 'rgb'
 
@@ -156,21 +181,27 @@ class QgridColorList(xtree.XTreeWidget):
 		col  = self.columnAt(event.pos().x())
 		if not self._columns[col] == 'rgb':
 			step = item.data(0,0)
-			color = self.colors[step]
-			#newColor = QtGui.QColorDialog.getColor()
-			stepColor = QtGui.QColor(*color['rgb']).rgba()
+			color = self._colorScheme[step]
+##			newColor = QtGui.QColorDialog.getColor()
+##			stepColor = QtGui.QColor(*color['rgb']).rgba()
 			newColor = QtGui.QColorDialog().getColor(QtGui.QColor(*color['rgb']), self)
 			newColor = newColor.red(),newColor.green(),newColor.blue()
 			if newColor != (0, 0, 0):
 				StepColorConfig.setStepColor(step, newColor)
 			self.load(self._currentScheme)
-			#StepColorConfig.stepColors(refresh=True)
+			##StepColorConfig.stepColors(refresh=True)
 			QtGui.QApplication.processEvents()
-		#self.colorDialog.setCustomColor(0, stepColor)
+		##self.colorDialog.setCustomColor(0, stepColor)
 		return super(QgridColorList, self).mouseDoubleClickEvent(event)
 
 	def selectionChanged(self, deselected, selected):
 		self.listSelectionChanged.emit(deselected, selected)
+
+	def selected(self):
+		items = self.selectedItems()
+		if items:
+			step = items[0].data(0,0)
+			return self._colorScheme[step]
 
 
 import qshot.qt.qtwidgets as qtw
@@ -181,7 +212,7 @@ class ColorEditor(QtGui.QMainWindow ):
 		self.setWindowTitle('Color Editor')
 		set_windows_app_id('ColorEditor')
 		self.DICT = self.__dict__
-
+		self.colorConfig = StepColorConfig
 		self.build()
 
 	def build(self):
@@ -194,7 +225,7 @@ class ColorEditor(QtGui.QMainWindow ):
 		self.commandPanel.command.connect(self.command)
 
 		self.lay = QtGui.QVBoxLayout(self.centralwidget)
-		colors = StepColorConfig.stepColors()
+		colors = self.colorConfig.stepColors()
 
 		self.lay2 = QtGui.QHBoxLayout()
 		self.comboLabel = qtw.Label(parent=self,
@@ -203,16 +234,17 @@ class ColorEditor(QtGui.QMainWindow ):
 
 		self.combo = qtw.ComboBox(self, parentLayout=self.lay2)
 
-		for name in StepColorConfig.schemeOrder:
+		for name in self.colorConfig.schemeOrder:
 			self.combo.addItem(name)
 		self.combo.currentIndexChanged.connect(self.switchScheme)
 
-		self.saveSchemeButton = qtw.PushButton(self, text='Save Scheme',
+		self.saveSchemeButton = qtw.PushButton(self, text='Save',
 		                                       enabled=False,
+		                                       clicked=self.saveScheme,
 		                                       parentLayout=self.lay2)
 
 		self.restorSchemeButton = qtw.PushButton(parent=self,
-		                                         text='Restore Scheme',
+		                                         text='Restore',
 		                                         clicked=self.restoreScheme,
 		                                         parentLayout=self.lay2)
 		self.lay2.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
@@ -223,10 +255,10 @@ class ColorEditor(QtGui.QMainWindow ):
 		#self.lay.addWidget(self.combo)
 		self.lay.addLayout(self.lay2)
 		self.lay.addWidget(Separator(self))
-		self.lay.addWidget(self.commandPanel)
 
 		self.lay.addWidget(self.colorList)
 		self.centralwidget.setLayout(self.lay)
+		self.lay.addWidget(self.commandPanel)
 
 		self.resize(800,600)
 
@@ -237,36 +269,90 @@ class ColorEditor(QtGui.QMainWindow ):
 		currentScheme = self.colorList._currentScheme
 		self.colorList._currentScheme = None
 		#StepColorConfig.SCHEMES[currentScheme].FORCE_REFRESH = True
-		del(StepColorConfig.SCHEMES[currentScheme])
+		del(self.colorConfig.SCHEMES[currentScheme])
 		self.colorList.load(scheme=currentScheme)
+		self.saveSchemeButton.setEnabled(False)
+
+	def saveScheme(self):
+		class NewNameDialog(QtGui.QDialog):
+			def __init__(self, parent, name):
+				super(NewNameDialog, self).__init__(parent)
+				lay = QtGui.QVBoxLayout(self)
+				self.setLayout(lay)
+
+				self.label = QtGui.QLabel('Cannot overwrite the default color schemes.\nPlease use a different name.', self)
+				self.idBox = QtGui.QLineEdit(self)
+				self.idBox.setText(name)
+				lay.addWidget(self.label)
+				lay.addWidget(self.idBox)
+
+				self.buttonBox = QtGui.QDialogButtonBox(self)
+				#self.buttonBox.setOrientation(Qt.Vertical)
+				self.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Ok |  QtGui.QDialogButtonBox.Cancel)
+				self.buttonBox.accepted.connect(self.accept)
+				self.buttonBox.rejected.connect(self.reject)
+				lay.addWidget(self.buttonBox)
+
+			def accept(self):
+				name = self.idBox.text()
+				doSave(schemeName)
+				super(NewNameDialog, self).accept()
+
+		def doSave(newName):
+			scheme = self.colorConfig.SCHEMES[self.colorList._currentScheme]
+			self.colorConfig.save(self.colorList._currentScheme, newName)
+
+		schemeName = self.colorList._currentScheme
+		if schemeName in self.colorConfig._config['_default_schemes']:
+			i = 0
+			while 1:
+				if schemeName[-1].isdigit():
+					num = int(schemeName[-1]) + 1
+					schemeName = schemeName[:-1] + str(num)
+				else:
+					schemeName += ' 1'
+				print i, schemeName
+				if schemeName not in self.colorConfig.schemeOrder:
+					break
+				i += 1
+				if i>100:
+					raise Exception('Too many iterations on scheme name')
+
+			dlg = NewNameDialog(self, schemeName)
+			dlg.exec_()
+		else:
+			doSave(schemeName)
+
+
+
+
 
 	def command(self, what):
-		cl =  self.colorList
-		item = cl.selectedItems()[0]
-		step = item.data(0,0)
+		cl = self.colorList
+		slected = cl.selected()
+		step = slected.step
 		if what=='copy':
-			color = cl.colors[step]
-			self.COPY = cl.colors[step].rgb, cl.colors[step].textColorScheme
+			color = cl._colorScheme[step]
+			self.COPY = color.rgb, color.textColorScheme
 			self.commandPanel.ui.pasteButton.setEnabled(True)
 		elif what=='paste':
 			StepColorConfig.setStepColor(step, self.COPY[0])
 			StepColorConfig.setTextColor(step, self.COPY[1])
 			cl.load(cl._currentScheme)
 		elif what=='darkText':
-			StepColorConfig.setTextColor(step, 'dark')
+			StepColorConfig.setTextColor(step, 'lightbg')
 			cl.load(cl._currentScheme)
 		elif what=='lightText':
-			StepColorConfig.setTextColor(step, 'light')
+			StepColorConfig.setTextColor(step, 'darkbg')
 			cl.load(cl._currentScheme)
 
 
 	def listSelectionChanged(self, deselected, selected):
-		items = self.colorList.selectedItems()
-		if items:
+		self.saveSchemeButton.setEnabled(self.colorList._colorScheme._changed)
+		colorEntry = self.colorList.selected()
+		if colorEntry:
 			self.commandPanel.setEnabled(True)
-			step = items[0].data(0,0)
-			colorEntry = self.colorList.colors[step]
-			if colorEntry.textColorScheme=='dark':
+			if colorEntry.textColorScheme=='lightbg':
 				self.commandPanel.ui.darkTextRB.setChecked(True)
 			else:
 				self.commandPanel.ui.lightTextRB.setChecked(True)
@@ -285,6 +371,7 @@ class ColorCommandPanel(QtGui.QWidget):
 		self.ui.pasteButton.clicked.connect(lambda: self.command.emit('paste'))
 		self.ui.darkTextRB.clicked.connect(lambda: self.command.emit('darkText'))
 		self.ui.lightTextRB.clicked.connect(lambda: self.command.emit('lightText'))
+
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
