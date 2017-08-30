@@ -135,7 +135,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):#import qshot.qgrid.grid_delegat
 class QubeDelegate(qgrid_delegates.BaseDelegate):
 
 	def __init__(self, *args, **kwargs):
-		self._colors = colorconf.ColorConfig
+		self._colors = colorconf.ColorConfig2
 		self._colors.qubeHostColors()
 		super(QubeDelegate, self).__init__(*args, **kwargs)
 

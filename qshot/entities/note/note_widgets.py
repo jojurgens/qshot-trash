@@ -738,8 +738,8 @@ class ClosedNotesCheckBox(QtGui.QCheckBox):
 import qshot.qt.tank.playback_label as plb
 from qshot.qt.QtGui import QColor
 from qshot.configg.gui import look
-from qshot.config2.color import ColorConfig
-_COLORS = ColorConfig.accordion()
+from qshot.config2.color import ColorConfig2
+_COLORS = ColorConfig2.accordion()
 
 class LinkedVersionButton(plb.ShotgunPlaybackButton):
 	config = {'dayLabelHeight': 30,

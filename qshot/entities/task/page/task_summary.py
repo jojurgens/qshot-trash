@@ -219,26 +219,26 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		self._colors = colorconf.StepColorConfig
 		self._colors.stepColors()
 		super(TaskSummaryDelegate, self).__init__(*args, **kwargs)
-		#from qshot.qt import QtCore, QtGui, Qt, blockAppSignals
-		COLORS = {'light': {
-			'grey':               QtGui.QColor(70,70,70),
-			'text':               QtGui.QColor(20,20,20),
-			#'remainingTextColor': QtGui.QColor(180,180,180),
-			#'overdueTextColor':   QtGui.QColor(250,70,70),
-			'daysRemainingPen':   QtGui.QPen(QtGui.QColor(120,120,120)),
-			'overduePen':         QtGui.QPen(QtGui.QColor(80,80,80)),
-			#'darkGreenPen':       QtGui.QPen(QtGui.QColor('darkgreen'))}
-		},
-		'dark': {
-			'grey':               QtGui.QColor(180,180,180),
-			'text':               QtGui.QColor(220,220,220),
-			'remainingTextColor': QtGui.QColor(180,180,180),
-			'overdueTextColor':   QtGui.QColor(250,70,70),
-			'daysRemainingPen':   QtGui.QPen(QtGui.QColor(180,180,180)),
-			'overduePen':         QtGui.QPen(QtGui.QColor(180,180,180)),
-			'darkGreenPen':       QtGui.QPen(QtGui.QColor('darkgreen'))}
-		}
 
+		self.textColors = {
+		    'sillyGeorg': QtGui.QColor(32,95,66).toRgb(),
+		    'lightbg': {
+		        'grey':               QtGui.QColor(255,70,70),
+		        'text':               QtGui.QColor(20,20,20),
+		        #'overdueTextColor':   QtGui.QColor(250,70,70),
+		        'daysRemainingPen':   QtGui.QPen(QtGui.QColor(50,50,50)),
+		        'overduePen':         QtGui.QPen(QtGui.QColor(255,80,80)),
+		        #'darkGreenPen':       QtGui.QPen(QtGui.QColor('darkgreen'))}
+		    },
+		    'darkbg': {
+		        'grey':               QtGui.QColor(180,180,180),
+		        'text':               QtGui.QColor(220,220,220),
+		        'overdueTextColor':   QtGui.QColor(250,70,70),
+		        'daysRemainingPen':   QtGui.QPen(QtGui.QColor(180,180,180)),
+		        'overduePen':         QtGui.QPen(QtGui.QColor(180,180,180)),
+		        'darkGreenPen':       QtGui.QPen(QtGui.QColor('darkgreen'))
+		    }
+		}
 
 	def paint(self, painter, option, index):
 		'''Paints an icon on the left of the text'''
@@ -254,10 +254,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		task = cellDataX['value']
 
 		STEPCOLOR = self.colorConfig(colConfig)
-		if STEPCOLOR.textColorScheme=='light':
-			TEXTCOLORS = self.textColors['dark']
-		else:
-			TEXTCOLORS = self.textColors['light']
+		TEXTCOLORS = self.textColors[STEPCOLOR.textColorScheme]
 
 		if item.isGroupingRow:
 			return self.paintGroupRow(painter, option, index)
@@ -445,7 +442,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 		if PAINT_EMPTY and \
 	       (CONFIG.IS_DEV or qshot.USERNAME in ('jo','joju','georg')):
-			painter.setPen(self.cachedColors('sillyGeorg'))
+			painter.setPen(self.textColors['sillyGeorg'])
 			painter.drawText(r.x() + 5,
 		                     r.y() + 2,
 		                     r.width() - 30,
@@ -815,21 +812,6 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			TIMING['BaseDelegate.getColors-total'][0] += 1
 
 		return STEPCOLOR['textColor'], backgroundColor
-
-
-	def cachedColors(self, color=''):
-		colors = super(TaskSummaryDelegate, self).cachedColors()
-		#self._taskColors = {}
-		if not self._taskColors:
-			grey = qshot.configg.gui.look['colors']['taskSummary']['textGrey']
-			self._taskColors['grey']          = QtGui.QColor(*grey).toRgb()
-			self._taskColors['font_QColor']   = QtGui.QColor(222,222,222).toRgb()
-			self._taskColors['sillyGeorg']    = QtGui.QColor(32,95,66).toRgb()
-			self._taskColors['daysRemaining'] = QtGui.QColor(150,150,150).toRgb()
-		self._cachedColors.update(self._taskColors)
-		if color:
-			return colors[color]
-		return colors
 
 
 

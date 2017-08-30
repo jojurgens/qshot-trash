@@ -99,6 +99,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		self._viewport = parent.viewport()
 		self._cachedColors = {}
 		self._cachedColors2 = {}
+		self._hover2020 = None
 
 		self.delegateConfig = delegateConfig
 		self.columnSingle = columnSingle
@@ -113,6 +114,11 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		self._gridPen = QtGui.QPen(Qt.SolidLine)
 		self._gridPen.setColor(self.cachedColors('gridLines').qcolor)
 		self._gridPen.setWidthF(0.8)
+		self._gridPen2 = None
+
+##		self._gridPen2 = QtGui.QPen(Qt.SolidLine)
+##		self._gridPen2.setColor(QtGui.QColor(90,90,90))
+##		self._gridPen2.setWidthF(0.5)
 
 		#self.destroyed.connect(self.aboutToBeDestroyed)
 		self.closeEditor.connect(self._onCloseEditor) # Prevent crashes due to "delete loops - huh?
@@ -235,11 +241,6 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			tm = time.time()
 
 		painter.setBrush(Qt.NoBrush)
-		##if getattr(colConfigX, 'step', None):
-		##	pen = QtGui.QPen(QtGui.QColor(55,55,55))
-
-		##pen = QtGui.QPen(self.cachedColors('gridLines').qcolor)
-		##pen.setWidthF(0.8)
 		painter.setPen(self._gridPen)
 
 		# draw the lines
@@ -266,6 +267,23 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			lines.append(QtCore.QLine(x, rect.y(), rect.right(), rect.y()))
 
 		painter.drawLines(lines)
+
+		if self._gridPen2:
+			lines2 = []
+			if option.state & QtGui.QStyle.State_Selected:
+				lines2.append(QtCore.QLine(x, rect.bottom(), rect.right(), rect.bottom()))
+			elif option.state & QtGui.QStyle.State_MouseOver:
+				lines2.append(QtCore.QLine(x, rect.y(), rect.right(), rect.y()))
+				lines2.append(QtCore.QLine(x, rect.bottom(), rect.right(), rect.bottom()))
+			if lines2:
+				painter.setPen(self._gridPen2)
+				painter.drawLines(lines2)
+##			if not drawBottomLine:
+##				lines2.append(QtCore.QLine(x, rect.bottom(), rect.right(), rect.bottom()))
+##			if not drawTopGridLine:
+##				lines2.append(QtCore.QLine(x, rect.y(), rect.right(), rect.y()))
+			painter.drawLines(lines2)
+
 		if TIMING:
 			TIMING['drawGrid'][0] += 1
 			TIMING['drawGrid'][1] += time.time()-tm
@@ -617,6 +635,7 @@ class BaseDelegate(GridDelegate):
 			tm1 = time.time()
 		HOVER = self.delegateConfig['hoverRows']\
 			and (option.state & QtGui.QStyle.State_MouseOver)
+		self._hover2020 = HOVER
 		#	and not (isinstance(cell.value, dict) and 'filmstrip' in cell.value)
 		SELECTED = option.state & QtGui.QStyle.State_Selected
 		if TIMING:

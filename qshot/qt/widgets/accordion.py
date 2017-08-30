@@ -40,7 +40,7 @@ import qshot.icons2 as qicons
 #import qshot.configg.colors.dark_stylesheet as dark_stylesheet
 #WHITE = config_gui.SCHEME=='light'
 from qshot.configg.gui import look, layoutPrefs
-from qshot.config2.color import SCHEME, ColorConfig, stylesheet, stylesheetOld
+from qshot.config2.color import SCHEME, ColorConfig2, stylesheet, stylesheetOld
 
 LOGALOT = False
 LOGNAME = qshot.loggers.get_logname(__file__)
@@ -131,7 +131,7 @@ class AccordionItem(QGroupBox):
 		self.tits = title
 		self.setTitle( title )
 
-		self.COLORS = ColorConfig.accordion()
+		self.COLORS = ColorConfig2.accordion()
 
 	def accordionWidget( self ):
 		"""
