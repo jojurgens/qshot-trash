@@ -217,7 +217,7 @@ class Details(QtGui.QWidget):
 			brush.setStyle(QtCore.Qt.SolidPattern)
 			palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Base, brush)
 			w.setPalette(palette)
-			print 'SET PALETTE', palette
+
 		editWidgetPalette(self.gui.f_sm_moco)
 		editWidgetPalette(self.gui.f_sm_puppet)
 
@@ -236,6 +236,12 @@ class Details(QtGui.QWidget):
 					if 'rgb(57, 57, 57);' in styleSheet:
 						w.setStyleSheet(
 							styleSheet.replace('rgb(57, 57, 57)', 'rgb(250, 250, 250);'))
+
+		if self.projectname=='kutoppen':
+			self.gui.demoWarningLabel = QtGui.QLabel(self)
+			self.gui.demoWarningLabel.setText("This is just a demo. Please don't change anything here")
+			self.gui.demoWarningLabel.setStyleSheet('color:yellow')
+			self.gui.verticalLayout_23.addWidget(self.gui.demoWarningLabel)
 
 		return self.gui
 

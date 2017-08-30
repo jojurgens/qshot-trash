@@ -706,7 +706,7 @@ def create_subshots(parent, childnames, copy_animatic=True):
 		for step in ('animatic', 'xsheet', 'shoot', 'editorial', 'denoise',
 		             'cleanup', 'geotrack', 'vfx','vfx_3d', 'comp', 'textless'):
 			for child in children:
-				status = 'omt' if step in ('animatic','editorial','xsheet') else 'omt'
+				status = 'omt' if step in ('animatic','editorial','xsheet') else 'wtg'
 				api_task.create(child.duplicate, step=step, status=status, commit=False)
 
 	child_ids =  '_'.join(map(str, [c.duplicate.id for c in children]))
