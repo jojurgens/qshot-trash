@@ -237,7 +237,7 @@ def setup_many_to_many(First, Second,
 	return join_table
 
 
-def setup_one_to_many(One, Many, print_=False, backref='', one_attr='', many_attr=''):
+def setup_one_to_many(One, Many, print_=False, backref='', one_attr='', many_attr='', **kwargs):
 	"""
 	Set up a one to many relationship.
 
@@ -266,8 +266,17 @@ def setup_one_to_many(One, Many, print_=False, backref='', one_attr='', many_att
 	"""
 	# todo: Check import sqlalchemy.util.langhelpers.public_factory
 	# c:\Python27\Lib\site-packages\sqlalchemy\util\langhelpers.py
+
+	# C:\qvisten_pipeline\python\py27-x64\sqlalchemy\orm\relationships.py
+
+	# Inverstigate these arguments:
+
+	# ForeignKey - use_alter
+	# http://docs.sqlalchemy.org/en/latest/core/constraints.html#sqlalchemy.schema.ForeignKeyConstraint.params.use_alter
+	# Changed in version 1.0.0: Automatic resolution of foreign key cycles has been added, removing the need to use the ForeignKeyConstraint.use_alter in typical use cases.
+
 	from sqlalchemy import Column, Integer, ForeignKey
-	from sqlalchemy.orm import relationship, backref
+	from sqlalchemy.orm import relationship
 	import qshot.sql.events as _events
 
 	x = {}
@@ -290,8 +299,9 @@ def setup_one_to_many(One, Many, print_=False, backref='', one_attr='', many_att
 		x['many_plural']  = x['many_lower']
 	else:
 		x['many_plural']  = '%ss' % x['many_lower']
-	#backref = backref or x['many_plural']
-
+	if backref:
+		x['many_plural']  = backref
+		
 	if print_:
 		prent = "{many_name}.{one_lower}_id = Column('".format(**x)
 		x['space'] = ' '*len(prent)
@@ -316,6 +326,8 @@ def setup_one_to_many(One, Many, print_=False, backref='', one_attr='', many_att
 		          "\n{space}backref = '{many_plural}'))").format(**x)
 		print prent
 	# --------------------------------------------------------------------------
+	# TODO: Should we infact use post_update here? The default is False. Will it affect events?
+	# TODO: What's the deal with ChildrenAttributeExtension?
 	setattr(Many, x['one_lower'],
 	        relationship(x['one_name'],
 	                     primaryjoin = '{many_name}.{one_lower}_id=={one_name}.id'.format(**x),
