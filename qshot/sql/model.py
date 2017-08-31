@@ -161,6 +161,8 @@ class Project(_b.EntityBase, DeclarativeBase):
 	@sq.orm.validates('code')
 	def _validate_code(self, key, value):
 		"""Update ``projectname`` value on all entitities that are linked to this project"""
+		if value=='default':
+			raise qshot.ArgumentError("A project's code cannot be 'default'")
 		from qshot.sql.schema import SCHEMA
 		import qshot.sql.events as ev
 		events = ev.NO_EVENTS2
@@ -465,6 +467,7 @@ class Config(_b.EntityBase, DeclarativeBase):
 	key              = sq.Column(sq.String(256),  default='')  #uc
 	code             = sq.Column(sq.String(256),  default='')  #uc
 	value            = sq.Column(sq.Unicode(9999),default=u'') #uc
+	data             = sq.Column(sq.PickleType)
 	datatype         = sq.Column(sq.Unicode(16),  default=u'') #uc
 	qshot            = sq.Column(sq.Boolean,      default=False)
 	project_config   = sq.Column(sq.Boolean,      default=False)
@@ -474,9 +477,47 @@ class Config(_b.EntityBase, DeclarativeBase):
 	type             = sq.Column(sq.Unicode(64),  default=u'') #uc
 	username         = sq.Column(sq.Unicode(64),  default=u'') #uc
 	description      = sq.Column(sq.Unicode(9999),default=u'') #uc
-	#ALTER TABLE `qshot3`.`config` ADD COLUMN `qshot` TINYINT(1) DEFAULT 0 NULL AFTER `username`,
-	#ADD COLUMN `project_config` TINYINT(1) DEFAULT 0 NULL AFTER `qshot`,
-	#ADD COLUMN `environment` TINYINT(1) DEFAULT 0 NULL AFTER `project_config`;
+
+	project_id  = sq.Column(sq.Integer, sq.ForeignKey(cap('Project.id')))
+	project     = sq.orm.relationship(cap('Project'),
+	                                  primaryjoin='Config.project_id==Project.id',
+	                                  backref='dconfig',
+	                                  lazy='select')
+	user_id = sq.Column(sq.Integer, sq.ForeignKey(cap('User.id')))
+	user    = sq.orm.relationship(User, # can use both table class and just name here
+	                              primaryjoin='Config.user_id==User.id',
+	                              backref='dconfig',
+	                              lazy='select')
+
+# $787844
+#Using sqh.setup_one_to_many breaks in a strange way:
+##sqh.setup_one_to_many(Project, Config, backref='dconfig', print_=True)
+##sqh.setup_one_to_many(User,  Config, backref='dconfig', print_=True)
+"""
+--------------------------------------------------------------------------------
+#setup_one_to_many
+config.project_id = Column('project_id', Integer,
+                            ForeignKey('Project.id', use_alter=True,
+                                        name='config_Project'))
+config.project = relationship(Project,
+                              primaryjoin = 'config.project_id==Project.id',
+                              post_update = True, uselist = False,
+                              backref = 'dconfig'))
+
+#setup_one_to_many
+config.user_id = Column('user_id', Integer,
+                         ForeignKey('User.id', use_alter=True,
+                                     name='config_User'))
+config.user = relationship(User,
+                           primaryjoin = 'config.user_id==User.id',
+                           post_update = True, uselist = False,
+                           backref = 'dconfig'))
+
+The following suddenly stops working
+
+Project.find_one(Project.id==1000)
+> Table has no property `code`
+"""
 
 # ==============================================================================
 
@@ -1872,6 +1913,7 @@ Assetfile.take_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Take.id')))
 ##		                                 primaryjoin='Assetfile.user_id==User.id',
 ##		                                 lazy=True)
 ##	Assetfile.user_id = sq.Column(sq.Integer, sq.ForeignKey(cap('User.id')))
+
 
 # ------------------------------------------------------------------------------
 
