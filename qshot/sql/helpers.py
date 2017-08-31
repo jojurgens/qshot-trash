@@ -301,7 +301,42 @@ def setup_one_to_many(One, Many, print_=False, backref='', one_attr='', many_att
 		x['many_plural']  = '%ss' % x['many_lower']
 	if backref:
 		x['many_plural']  = backref
-		
+
+	# $787844
+	"""
+	Strange bug with Config.project - trying to change the below to what works
+
+	if print_:
+		prent = "{many_name}.{one_lower}_id = Column('".format(**x)
+		x['space'] = ' '*len(prent)
+		prent += ("{one_lower}_id', Integer,"
+		          "\n{space}ForeignKey('{one_name}.id'))").format(**x)
+		print ('-'*80),'\n#setup_one_to_many\n',prent
+
+	# --------------------------------------------------------------------------
+	setattr(Many, x['one_lower']+'_id',
+	        Column(x['one_lower']+'_id', Integer,
+	               ForeignKey(x['one_name']+'.id')))
+	# --------------------------------------------------------------------------
+	if print_:
+		prent = '{many_name}.{one_lower} = relationship('.format(**x)
+		x['space'] = ' '*len(prent)
+		prent += ("{one_name},"
+		          "\n{space}primaryjoin = '{many_name}.{one_lower}_id=={one_name}.id',"
+		          #"\n{space}extension = _events.ChildrenAttributeExtension(),"
+		          #"\n{space}post_update = True, uselist = False,"
+		          "\n{space}backref = '{many_plural}'))").format(**x)
+		print prent
+	# --------------------------------------------------------------------------
+	# TODO: Should we infact use post_update here? The default is False. Will it affect events?
+	# TODO: What's the deal with ChildrenAttributeExtension?
+	setattr(Many, x['one_lower'],
+	        relationship(x['one_name'],
+	                     primaryjoin = '{many_name}.{one_lower}_id=={one_name}.id'.format(**x),
+	                     #extension = _events.ChildrenAttributeExtension(),
+	                     backref = x['many_plural'])) # @3922 order_by doesnt work
+	# --------------------------------------------------------------------------
+	"""
 	if print_:
 		prent = "{many_name}.{one_lower}_id = Column('".format(**x)
 		x['space'] = ' '*len(prent)
