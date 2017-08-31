@@ -137,8 +137,6 @@ class _StepColorConfig(object):
 			self._init()
 			self.__saved_state = self.__dict__
 
-
-
 	##@classmethod
 	def _init(cls, refresh=False):
 		import qshot.config2.settings.color_settings as color_settings
@@ -231,6 +229,61 @@ class _StepColorConfig(object):
 		self._init(refresh=True)
 
 
+class DbColorConfig(object):
+	def __init__(self):
+		from  qshot.sql.model import Config as C
+		self._default = None
+		self.project_configs = {}
+		self.user_configs = {}
+
+	@property
+	def default(self):
+		from  qshot.sql.model import Config as C
+		if not self._default:
+			self._default = C.find(C.code=='step_colors', C.projectname=='default')
+			if self._default:
+				self._default = self._default[0]
+			else:
+				self._default = create_default_dconfig()
+		return self._default
+
+	def get_config(self, projectname='default', username=''):
+		if projectname and username:
+			conf = self.user_configs.get('username', {}).get('projectname')
+		from  qshot.sql.model import Config as C
+		query = C.query().filter(C.code=='step_colors')
+		if projectname:
+			query = query.filter(C.projectname=='default')
+		if username:
+			query = query.filter(C.username=='default')
+
+
+
+
+
+
+
+def create_default_dconfig(replace=False, commit=True):
+	import qshot.config2.settings.color_settings as color_settings
+	from  qshot.sql.model import Config as C
+	from qshot.sql.model import Project
+
+	pp = Project.find_one(Project.id==1000)
+	c = C(code='asdasdasd', project=pp)
+	c.commit()
+
+	default_config = C.find(C.code=='step_colors', C.projectname=='default')
+	if replace and default_config:
+		default_config[0].retired = True
+	if replace or not default_config:
+		default_config = C(code=='step_colors', projectname=='default')
+	default_config.data = color_settings.COLORS
+	if commit:
+		default_config.commit()
+	return default_config
+
+if __name__=='__main__':
+	create_default_dconfig()
 
 class ColorConfig2(object):
 	_qubeHostColors = {}
