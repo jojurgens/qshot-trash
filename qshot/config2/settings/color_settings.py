@@ -24,12 +24,12 @@ COLORS = {
 
             'AssWhipe': {
                 'anim': {'rgb': (156, 179, 255), 'textColorScheme': 'lightbg'},
-                'animatic': {'rgb': (170, 0, 127), 'textColorScheme': 'lightbg'},
+                'animatic': {'rgb': (213, 233, 255), 'textColorScheme': 'lightbg'},
+                'editorial': {'rgb': (213, 233, 255), 'textColorScheme': 'lightbg'},
                 'block': {'rgb': (160, 166, 255), 'textColorScheme': 'lightbg'},
                 'cache_anim': {'rgb': (240, 204, 255), 'textColorScheme': 'lightbg'},
                 'comp': {'rgb': (255, 228, 157), 'textColorScheme': 'lightbg'},
                 'default': {'rgb': (190, 201, 255), 'textColorScheme': 'lightbg'},
-                'editorial': {'rgb': (213, 233, 255), 'textColorScheme': 'lightbg'},
                 'layout': {'rgb': (192, 181, 255), 'textColorScheme': 'lightbg'},
                 'light': {'rgb': (255, 252, 164), 'textColorScheme': 'lightbg'},
                 'render': {'rgb': (255, 231, 174), 'textColorScheme': 'lightbg'},

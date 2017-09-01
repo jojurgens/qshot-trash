@@ -139,23 +139,24 @@ class _StepColorConfig(object):
 
 	##@classmethod
 	def _init(cls, refresh=False):
-		import qshot.config2.settings.color_settings as color_settings
-		cls._orig_config = color_settings.COLORS
-##		if refresh:
-##			reload(cnf)
-		cls._config = deepcopy(color_settings.COLORS['step'])
-		#cls._defaultScheme = cls._config['_default']
-		cls.currentScheme = cls._config['_default']
+		USE_DB = False
+		if USE_DB:
+			pass
+		else:
+			import qshot.config2.settings.color_settings as color_settings
+			cls._orig_config = color_settings.COLORS
+			cls._config = deepcopy(color_settings.COLORS['step'])
+			cls.currentScheme = cls._config['_default']
 
-		for k, cnf in cls._config['schemes'].items():
-			if 'default' not in cnf:
-				cnf['default'] =  {'rgb': (88, 88, 88)}
-			for step, entry in cnf.items():
-				if 'textColorScheme' not in entry:
-					entry['textColorScheme']  = 'darkbg'
-				entry.update({'step': step,
-			                  'entity_type':'Shot',
-			                  'scheme': k})
+			for k, cnf in cls._config['schemes'].items():
+				if 'default' not in cnf:
+					cnf['default'] =  {'rgb': (88, 88, 88)}
+				for step, entry in cnf.items():
+					if 'textColorScheme' not in entry:
+						entry['textColorScheme']  = 'darkbg'
+					entry.update({'step': step,
+						          'entity_type':'Shot',
+						          'scheme': k})
 
 		for k, v in cls._config['schemes'].items():
 			cls.SCHEMES[k] = ColorSheme(k, v)
@@ -276,7 +277,9 @@ def create_default_dconfig(replace=False, commit=True):
 	if replace and default_config:
 		default_config[0].retired = True
 	if replace or not default_config:
-		default_config = C(code=='step_colors', projectname=='default')
+		default_config = C(code='step_colors', projectname='default')
+		if commit:
+			default_config.add_to_session()
 	default_config.data = color_settings.COLORS
 	if commit:
 		default_config.commit()

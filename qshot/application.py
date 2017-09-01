@@ -276,7 +276,10 @@ class QshotApp(_qshot_core.Application):
 
 	def page(self):
 		if self.window:
-			return self.window.page()
+			try:
+				return self.window.page()
+			except TypeError:
+				return self.window.page
 
 	def selectedEntities(self, page=None):
 		if not page:
