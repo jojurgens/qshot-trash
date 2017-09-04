@@ -21,7 +21,7 @@ else:
 	from _scheme_dark.colors_dark import COLORS3 as _COLORS
 	from _scheme_dark.colors_dark import COLORS3 as COLORS
 
-_SAVE_TO_DB = False
+_SAVE_TO_DB = 1
 
 def css_color(color):
 	if isinstance(color, (int,long)):
@@ -199,6 +199,45 @@ class StepColorConfig(object):
 		if self.callCounter % 1000 == 0:
 			print 'stepColors calls: %i, time: %s' % (self.callCounter, round(self.callTime, 3))
 		return self.SCHEMES[schemeName]
+
+	def loadPROJECTSPECIFIC(self, project='', user='', schemeName=None):
+
+		stepconfig = self.dbconfig._default['step']
+		default = stepconfig['schemes'][stepconfig['_default']]
+
+		steps = _odict()
+		if 'default' in default:
+			steps['default'] = default['default']
+		else:
+			steps['default'] = {'rgb': (88, 88, 88)}
+		steps['default'].update({'step': '', 'entity_type': '',
+		                         'textColorScheme': default['default'].get('textColorScheme','darkbg')})
+
+		from qshot._config.step import get_steps3
+		all_steps = {'Asset': get_steps3('Asset', project['code']),
+			         'Shot': get_steps3('Shot', project['code'])}
+
+		for typ, enttyp_steps in all_steps.items():
+			for step in enttyp_steps:
+				step_entry = {'entity_type': typ,
+					          'step': step}
+
+				step = str(step)
+				if step in default:
+					step_entry = default[step]
+				elif 'default' in default:
+					step_entry = default['default'].copy()
+				else:
+					step_entry = steps[typ]['default'].copy()
+
+				if 'textColorScheme' not in step_entry:
+					step_entry['textColorScheme']  = 'darkbg'
+				step_entry.update({'step': step, 'entity_type': typ})
+				steps[step] = step_entry
+
+		return ColorSheme('%s default' % project['code'], steps)
+
+
 
 	#@classmethod
 	def setStepColor(self, step, rgb):
@@ -381,7 +420,10 @@ class ColorSheme(_odict):
 
 		for step, color in scheme.items():
 			if step != 'default':
-				sorted_colors.append((STEP2017[step].weight, step, color))
+				if step in STEP2017:
+					sorted_colors.append((STEP2017[step].weight, step, color))
+				else:
+					sorted_colors.append((99999, step, color))
 		for (weight, code, configDict) in sorted(sorted_colors):
 			entry =  ColorEntry(code, configDict)
 			self[code] = entry
