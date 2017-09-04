@@ -20,6 +20,9 @@ else:
 	from _scheme_dark.colors_dark import (_BASE, _WINDOW, COLORS3, miscColors)
 	from _scheme_dark.colors_dark import COLORS3 as _COLORS
 	from _scheme_dark.colors_dark import COLORS3 as COLORS
+
+_SAVE_TO_DB = False
+
 def css_color(color):
 	if isinstance(color, (int,long)):
 		return 'rgb(%s,%s,%s)' % (color,color,color)
@@ -139,6 +142,11 @@ class StepColorConfig(object):
 
 	##@classmethod
 	def _init(self, refresh=False):
+		if _SAVE_TO_DB:
+			self.dbconfig = DbColorConfig()
+			self._orig_config = self.dbconfig.default
+			self._config = deepcopy(self.dbconfig.default['step'])
+			self.currentScheme = self._config['_default']
 		else:
 			import qshot.config2.settings.color_settings as color_settings
 			self._orig_config = color_settings.COLORS
@@ -218,42 +226,64 @@ class StepColorConfig(object):
 		else:
 			COLORS['step']['schemes'][schemename] = data
 
-		import pprint
-		from qshot import Path
-		settingspath = r'c:\qvisten_pipeline\qshot-dev\qshot\config2\settings\color_settings.py'
+		if _SAVE_TO_DB:
+			self.dbconfig.save(orig)
+		else:
+			import pprint
+			from qshot import Path
+			settingspath = r'c:\qvisten_pipeline\qshot-dev\qshot\config2\settings\color_settings.py'
 
-		text = 'COLORS = %s' % pprint.pformat(orig)
-		Path(settingspath).write(text)
+			text = 'COLORS = %s' % pprint.pformat(orig)
+			Path(settingspath).write(text)
 		self._init(refresh=True)
 
 
 class DbColorConfig(object):
+	__saved_state = {}
 	def __init__(self):
-		from  qshot.sql.model import Config as C
-		self._default = None
-		self.project_configs = {}
-		self.user_configs = {}
+		if not self.__saved_state:
+			from  qshot.sql.model import Config as C
+			self.__saved_state = {
+			    '_default': None,
+			    'project_configs': {},
+			    'user_configs': {}}
+		self.__dict__ = self.__saved_state
 
 	@property
 	def default(self):
-		from  qshot.sql.model import Config as C
+		from qshot.sql.model import Config as C
 		if not self._default:
-			self._default = C.find(C.code=='step_colors', C.projectname=='default')
-			if self._default:
-				self._default = self._default[0]
+			default = C.find(C.code=='step_colors', C.projectname=='default')
+			if default:
+				default = default[0]
 			else:
-				self._default = create_default_dconfig()
+				default = create_default_dconfig()
+			self._default = default.data
+			self._default['id'] = default.id
 		return self._default
 
-	def get_config(self, projectname='default', username=''):
-		if projectname and username:
-			conf = self.user_configs.get('username', {}).get('projectname')
-		from  qshot.sql.model import Config as C
-		query = C.query().filter(C.code=='step_colors')
-		if projectname:
-			query = query.filter(C.projectname=='default')
-		if username:
-			query = query.filter(C.username=='default')
+	def save(self, scheme):
+		from qshot.sql.model import Config as C; scheme = scheme.copy(); scheme.pop('id',None)
+		dbscheme = C.find(C.code=='step_colors', C.projectname=='default')
+		if dbscheme:
+			dbscheme = dbscheme[0]
+			dbscheme.retired = True
+		dbscheme = C(code='step_colors', projectname='default', data=scheme)
+		dbscheme.add_to_session()
+		dbscheme.commit()
+		self._default = dbscheme.data
+		self._default['id'] = dbscheme.id
+		return dbscheme
+
+##	def get_config(self, projectname='default', username=''):
+##		if projectname and username:
+##			conf = self.user_configs.get('username', {}).get('projectname')
+##		from  qshot.sql.model import Config as C
+##		query = C.query().filter(C.code=='step_colors')
+##		if projectname:
+##			query = query.filter(C.projectname=='default')
+##		if username:
+##			query = query.filter(C.username=='default')
 
 
 
@@ -266,9 +296,9 @@ def create_default_dconfig(replace=False, commit=True):
 	from  qshot.sql.model import Config as C
 	from qshot.sql.model import Project
 
-	pp = Project.find_one(Project.id==1000)
-	c = C(code='asdasdasd', project=pp)
-	c.commit()
+##	pp = Project.find_one(Project.id==1000)
+##	c = C(code='asdasdasd', project=pp)
+##	c.commit()
 
 	default_config = C.find(C.code=='step_colors', C.projectname=='default')
 	if replace and default_config:
@@ -282,8 +312,6 @@ def create_default_dconfig(replace=False, commit=True):
 		default_config.commit()
 	return default_config
 
-if __name__=='__main__':
-	create_default_dconfig()
 
 class ColorConfig2(object):
 	_qubeHostColors = {}
@@ -425,9 +453,4 @@ class ColorEntry(object):
 		return self.__dict__[k]
 
 # global instance
-StepColorConfig = _StepColorConfig()
-
-if __name__=='__main__':
-	cnf = StepColorConfig()
-	colors = cnf.stepColors()
-	cnf
+COLORCONFIG_STEP = StepColorConfig()
