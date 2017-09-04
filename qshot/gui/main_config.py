@@ -308,6 +308,10 @@ class GuiConfig(object):
 		qsettings.setValue('dragDrop', self.savedQsettings['dragDrop'])
 		qsettings.setValue('fontSize', getattr(self,'fontSize', None))
 		print('Saved settings in %s seconds'%round(time.time()-tm, 4))
+
+		# New style DbSettings. This is still being tested, only implemented for a couple of things
+		#self.dbsettings = DbSettings(self)
+
 		return qsettings
 
 
@@ -406,6 +410,7 @@ class GuiConfig(object):
 				import qshot.qgrid.view as qgrid_view
 			else:
 				import qshot.qgrid2.view as qgrid_view
+
 			grids = []
 			def recurse_children(widget):
 				if isinstance(widget, qgrid_view.TreeView):
@@ -418,6 +423,7 @@ class GuiConfig(object):
 						pass
 			recurse_children(self._parent)#, is_stateful)
 			return grids
+
 		grids = getGrids(self._parent)
 		for grid in grids:
 			grid.CONTROLLER.savedSettings.save()
@@ -428,6 +434,32 @@ class GuiConfig(object):
 		settings = QtCore.QSettings(*self.app_id)
 		settings.clear()
 		self._RESTORED_DEFAULTS = True
+
+
+class __DbSettings(object):
+
+	def save(self):
+		# Save color settings on a per project and per user basis, although
+		# this hasnt actually beeen implemented yet
+		data = {
+		    'user': {
+		        'project': {
+		            'step_colors': {
+		                '_default': 'Dark Muted (default)',
+		                '_schemes': ['Dark Muted (default)',
+		                             'Dark Strong'],
+		                '_default_schemes': ['Dark Muted (default)',
+		                                     'Dark Strong'],
+
+		                'schemes': {
+		                    'Dark Muted (default)': {
+		                        'default':   {'rgb': (87, 92, 117)},
+		                    }
+		                }
+		            }
+		        }
+		    }
+		}
 
 
 ##		def recurseWidgets(topWidget):

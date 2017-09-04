@@ -25,17 +25,16 @@ for k,v in _view_IcOnS.items():
 _icons = os.path.dirname(__file__) + '/ui/icons/'
 
 
-class BaseMenu(QtGui.QMenu):
-	'''Menu with modified palette, where disabled actions only have dimmed text,
-	 not dark background'''
+class _BaseMenu(QtGui.QMenu):
 	def __init__(self, parent, APP_HACK):
-		super(BaseMenu, self).__init__(parent)
+		super(_BaseMenu, self).__init__(parent)
 		self.APP_HACK = APP_HACK
 		self.setTearOffEnabled(True)
 		self.setSeparatorsCollapsible(True)
+		self.DICT = self.__dict__
 
 
-class ViewMenu(BaseMenu):
+class ViewMenu(_BaseMenu):
 	'''Menu with commands for hiding and showing columns, turning grouping on
 	and off, and restoring defaults.
 
@@ -65,7 +64,6 @@ class ViewMenu(BaseMenu):
 				 tearOff=True, itemAt=None):
 		tm = time.time()
 		self._debug('')
-		self.DICT = self.__dict__
 		super(ViewMenu, self).__init__(parent, APP_HACK)
 		self.setTitle('View')
 
@@ -153,7 +151,9 @@ class ViewMenu(BaseMenu):
 		self.addSeparator()
 
 		# Task sorting
-		if columnConfig.get('datatype') in ('task','task2'):
+		if columnConfig.get('datatype') =='task2':
+			raise qshot.FUCK_THIS_SHIT('task2')
+		if columnConfig.get('datatype') == 'task':
 			qth.makeAction(self, 'Sort by Artist',
 		               lambda x: self.sig_sortTaskColumn.emit(
 			                                    columnConfig['step'], 'artist'),
@@ -173,7 +173,7 @@ class ViewMenu(BaseMenu):
 				lambda n: self.emit_signal('setGrouping', n))
 
 			if clicked_column_name:
-				if columnConfig['datatype'] in ('task','task2'):
+				if columnConfig.get('datatype') == 'task':
 					qth.makeAction(self, 'Group by Artist',
 						       lambda x: self.sig_setTaskGrouping.emit(
 					                             columnConfig['step'], 'artist'),
@@ -223,16 +223,22 @@ class ViewMenu(BaseMenu):
 		actionGroup_click.setExclusive(True)
 
 		emit = self.sig_setGlobalGridOption.emit
-		ac1 = qth.makeAction(self, 'Single Click to Edit',
-		                     lambda: emit({'singleClickEdit': True}),
-		                     actionGroup = actionGroup_click,
-		                     checkable = True,
-		                     checked = settings.get('singleClickEdit', False))
-		ac2 = qth.makeAction(self, 'Double Click to Edit',
-		                     lambda: emit({'singleClickEdit': False}),
-		                     actionGroup = actionGroup_click,
-		                     checkable = True,
-		                     checked = not settings.get('singleClickEdit', True))
+		qth.makeAction(self, 'Single Click to Edit',
+		               lambda: emit({'singleClickEdit': True}),
+		               actionGroup = actionGroup_click,
+		               checkable = True,
+		               checked = settings.get('singleClickEdit', False))
+		qth.makeAction(self, 'Double Click to Edit',
+		               lambda: emit({'singleClickEdit': False}),
+		               actionGroup = actionGroup_click,
+		               checkable = True,
+		               checked = not settings.get('singleClickEdit', True))
+
+		if columnConfig.get('datatype') == 'task':
+			ac2 = qth.makeAction(self, 'Edit Task Column Colors...',
+				                 self.editColumnColors,
+			                     icon=qicons.icons.colorwheel)
+
 		self.addSeparator()
 
 		# BUG #37371 Task display options are broken (show_all_tasks etc)
@@ -261,8 +267,16 @@ class ViewMenu(BaseMenu):
 
 	def showDragnDropOptions(self, *x):
 		import view_drag_drop as drag
-		dlg = drag.DragDropDialog(self)
-		dlg.show()
+		self._dragDropDialog = drag.DragDropDialog(self)
+		self._dragDropDialog.show()
+
+	def editColumnColors(self):
+		import qshot.config2.editors as ed
+		self._colorEditor = ed.ColorEditor(self,
+	                                       self.APP_HACK.page().project['id'],
+		                                   qshot.LoggedInUser.id)
+		self._colorEditor.show()
+
 
 
 ##	def set_task_display_option(self, what):
@@ -318,7 +332,7 @@ class ViewMenu(BaseMenu):
 		return gmenu
 
 
-class ColumnsMenu(BaseMenu):
+class ColumnsMenu(_BaseMenu):
 	__logname = 'qgrid.menus.ColumnsMenu'
 	_debug = qshot.loggers.register_logger(__logname).debug
 
@@ -431,7 +445,7 @@ class ColumnsMenu(BaseMenu):
 		#	pass
 
 
-class GroupingMenu(BaseMenu):
+class GroupingMenu(_BaseMenu):
 	sig_setGrouping     = QtCore.pyqtSignal(str)
 	sig_setGrouping_emitColumn     = QtCore.pyqtSignal(object)
 	sig_setGroupingOff  = QtCore.pyqtSignal()

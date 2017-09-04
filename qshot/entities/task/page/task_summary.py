@@ -216,7 +216,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 	_taskColors = {}
 
 	def __init__(self, *args, **kwargs):
-		self._colors = colorconf.StepColorConfig
+		self._colors = colorconf.COLORCONFIG_STEP
 		self._colors.stepColors()
 		super(TaskSummaryDelegate, self).__init__(*args, **kwargs)
 
