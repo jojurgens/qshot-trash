@@ -7,6 +7,7 @@ import projexui.widgets.xtreewidget.xtreewidget as xtree
 from color import COLORCONFIG_STEP
 import editors_scratch
 from qshot.gui.columns.icon_columns import IconColumn
+import qshot.api.cache as cache
 
 COLUMNS = [
     ('preview',     '\nPreview',   ),
@@ -43,7 +44,7 @@ class Delegate(xtree.XTreeWidgetDelegate):
 
 	def paint(self, painter, opt, index):
 		super(Delegate, self).paint(painter, opt, index)
-		self._colorScheme = COLORCONFIG_STEP.stepColors()
+		self._colorScheme = COLORCONFIG_STEP._currentSchemeFucker
 		#painter.save()
 		tree = self.parent()
 		item = tree.itemFromIndex(index)
@@ -55,6 +56,9 @@ class Delegate(xtree.XTreeWidgetDelegate):
 		c = self._columnNumbers
 		if index.column() in (c['preview'],  c['color'], c['color2'],):
 			step = index.data(QtCore.Qt.DisplayRole)
+			if step is None or step in ('Asset','Shot','Default'):
+				super(Delegate, self).paint(painter, opt, index)
+				return
 
 			backgroundRect = QtCore.QRect(x,y,w,h)
 			self.drawBackground(painter, opt, backgroundRect,
@@ -128,56 +132,62 @@ class QgridColorList(xtree.XTreeWidget):
 		self.setColumnWidth(c['textColorScheme'], 50)
 		self.setHeaderLabels([x[1] for x in self._columns])
 
-	def loadPROJECTSPECIFIC(self, project, user, scheme=None):
+	def loadShitFucker(self, scheme=None):
 		self.clear()
-		if scheme:
-			self._currentScheme = scheme
-		else:
-			self._currentScheme = COLORCONFIG_STEP.currentScheme
 
-		self._colorScheme = COLORCONFIG_STEP.loadPROJECTSPECIFIC(project, user)
+		self._currentScheme = scheme
 		colNums = self._columnNumbers
 
-##		for enttyp in ('Asset','Shot'):
-##			parent = QtGui.QTreeWidgetItem(self)
-##			parent.setData(0, Qt.DisplayRole, enttyp)
-##			KRISEPUNG = self._colorScheme[enttyp]
-		if 1:
-			parent = self
-			for name, data in self._colorScheme.items():
-				color = data['qshotColor']
-				lightness = color.qcolor.toHsl().lightness()
+		parentRows = {}
+		for parentRow in ('Default', 'Asset','Shot'):
+			item = QtGui.QTreeWidgetItem(self)
+			item.setData(0, Qt.DisplayRole, parentRow)
+			item.setExpanded(True)
+			item.setFirstColumnSpanned(True)
+			parentRows[parentRow] = item
 
-				item = QtGui.QTreeWidgetItem(parent)
-				for k in ('color','color2'):
-					item.setBackgroundColor(colNums[k], color.qcolor)
-				if lightness < 180:
-					item.setForeground(colNums['color'], QtGui.QColor('white'))
-				else:
-					item.setForeground(colNums['color'], QtGui.QColor('white'))
-				item.setForeground(colNums['color2'], QtGui.QColor('grey'))
+		for name, data in self._currentScheme.items():
+			if name is None:
+				name = ''
+			color = data['qshotColor']
+			lightness = color.qcolor.toHsl().lightness()
 
-				item.setForeground(colNums['textColor'], color.qcolor)
+			if data['entity_type']:
+				parent = parentRows[data['entity_type']]
+			else:
+				parent = parentRows['Default']
 
-				item.setForeground(colNums['on white'], color.qcolor)
-				item.setBackgroundColor(colNums['on white'], QtGui.QColor('white'))
+			item = QtGui.QTreeWidgetItem(parent)
+			for k in ('color','color2'):
+				item.setBackgroundColor(colNums[k], color.qcolor)
+			if lightness < 180:
+				item.setForeground(colNums['color'], QtGui.QColor('white'))
+			else:
+				item.setForeground(colNums['color'], QtGui.QColor('white'))
+			item.setForeground(colNums['color2'], QtGui.QColor('grey'))
 
-				#item.setForeground(colNums['textColor'], Color2(c).qcolor)
-				#item.setForeground(3, Color2(c).qcolor)
-				#item.setBackgroundColor(colNums['on white'], QtGui.QColor('white'))
+			item.setForeground(colNums['textColor'], color.qcolor)
 
-				item.setData(colNums['preview'], Qt.DisplayRole, name)
-				item.setData(colNums['color'], Qt.DisplayRole, name)
-				item.setData(colNums['color2'], Qt.DisplayRole, name)
-				item.setData(colNums['textColor'], Qt.DisplayRole, name)
-				item.setData(colNums['on white'], Qt.DisplayRole, name)
-				item.setData(colNums['rgb'], Qt.DisplayRole, '{0}, {1}, {2}'.format(*color.rgb))
-				item.setData(colNums['h'], Qt.DisplayRole, str(color.hsv[0]))
-				item.setData(colNums['s'], Qt.DisplayRole, str(color.hsv[1]))
-				item.setData(colNums['v'], Qt.DisplayRole, str(color.hsv[2]))
-				item.setData(colNums['lightness'], Qt.DisplayRole, str(lightness))
-				item.setData(colNums['textColorScheme'], Qt.DisplayRole, data.textColorScheme)
-				item.setFlags( Qt.ItemIsEditable|Qt.ItemIsSelectable|Qt.ItemIsEnabled)
+			item.setForeground(colNums['on white'], color.qcolor)
+			item.setBackgroundColor(colNums['on white'], QtGui.QColor('white'))
+
+			#item.setForeground(colNums['textColor'], Color2(c).qcolor)
+			#item.setForeground(3, Color2(c).qcolor)
+			#item.setBackgroundColor(colNums['on white'], QtGui.QColor('white'))
+
+			item.setData(colNums['preview'], Qt.DisplayRole, name)
+			item.setData(colNums['color'], Qt.DisplayRole, name)
+			item.setData(colNums['color2'], Qt.DisplayRole, name)
+			item.setData(colNums['textColor'], Qt.DisplayRole, name)
+			item.setData(colNums['on white'], Qt.DisplayRole, name)
+			item.setData(colNums['rgb'], Qt.DisplayRole, '{0}, {1}, {2}'.format(*color.rgb))
+			item.setData(colNums['h'], Qt.DisplayRole, str(color.hsv[0]))
+			item.setData(colNums['s'], Qt.DisplayRole, str(color.hsv[1]))
+			item.setData(colNums['v'], Qt.DisplayRole, str(color.hsv[2]))
+			item.setData(colNums['lightness'], Qt.DisplayRole, str(lightness))
+			item.setData(colNums['textColorScheme'], Qt.DisplayRole, data.textColorScheme)
+			item.setFlags( Qt.ItemIsEditable|Qt.ItemIsSelectable|Qt.ItemIsEnabled)
+
 
 	def isColumnEditingEnabled(self, column):
 		return self._columns[column] == 'rgb'
@@ -194,7 +204,7 @@ class QgridColorList(xtree.XTreeWidget):
 			newColor = newColor.red(),newColor.green(),newColor.blue()
 			if newColor != (0, 0, 0):
 				COLORCONFIG_STEP.setStepColor(step, newColor)
-			self.load(self._currentScheme)
+			self.loadShitFucker(self._currentScheme)
 			##COLORCONFIG_STEP.stepColors(refresh=True)
 			QtGui.QApplication.processEvents()
 		##self.colorDialog.setCustomColor(0, stepColor)
@@ -207,16 +217,20 @@ class QgridColorList(xtree.XTreeWidget):
 		items = self.selectedItems()
 		if items:
 			step = items[0].data(0,0)
-			return self._colorScheme[step]
+			if step and step not in ('Asset','Shot'):
+				return self._currentScheme[step]
+
 
 
 import qshot.qt.qtwidgets as qtw
 class ColorEditor(QtGui.QMainWindow ):
-	def __init__(self, parent, project=0, user_id=0):
+	def __init__(self, parent, project='Default', user_id=0):
 		super(ColorEditor, self).__init__(parent)
 		if isinstance(project, (int,long,basestring)):
-			import qshot.api.cache as cache
-			self.project = cache.ProjectCache.get(project)
+			if project.lower()=='default':
+				self.project = 'default'
+			else:
+				self.project = cache.ProjectCache.get(project)
 		else:
 			self.project = project_
 		self.user_id = user_id
@@ -233,20 +247,34 @@ class ColorEditor(QtGui.QMainWindow ):
 		self.setCentralWidget(self.centralwidget)
 
 		self.colorList = QgridColorList(self)
-		self.colorList.loadPROJECTSPECIFIC(self.project, self.user_id)
+		self.colorConfig.loadPROJECTSPECIFIC(self.project, self.user_id)
+		self.colorList.loadShitFucker(self.colorConfig._currentSchemeFucker)
 
 		self.colorList.listSelectionChanged.connect(self.listSelectionChanged)
 		self.commandPanel = ColorCommandPanel(self)
 		self.commandPanel.command.connect(self.command)
 
 		self.lay = QtGui.QVBoxLayout(self.centralwidget)
-		colors = self.colorConfig.stepColors()
+		#colors = self.colorConfig.stepColors()
 
 		self.lay2 = QtGui.QHBoxLayout()
+
+		self.comboLabel = qtw.Label(parent=self,
+	                                text='Project:',
+	                                parentLayout=self.lay2)
+		self.projectCombo = qtw.ComboBox(self, parentLayout=self.lay2)
+		self.projectCombo.addItem('default')
+		for prj in cache.ProjectCache.get_active_projects():
+			self.projectCombo.addItem(prj.code)
+		if self.project != 'default':
+			qth.setComboValue(self.projectCombo, self.project.code,
+			                  blockSignals=True, addMissing=True)
+		self.projectCombo.currentIndexChanged.connect(self.switchScheme)
+
+
 		self.comboLabel = qtw.Label(parent=self,
 		                            text='Select Scheme:',
 		                            parentLayout=self.lay2)
-
 		self.combo = qtw.ComboBox(self, parentLayout=self.lay2)
 		self.combo.currentIndexChanged.connect(self.switchScheme)
 
@@ -268,6 +296,7 @@ class ColorEditor(QtGui.QMainWindow ):
 		                                    QtGui.QSizePolicy.Minimum))
 		import qshot.lib.debug
 		self.reloadButton = qshot.lib.debug.build_reload_button(self, self.lay2)
+		self.wingButton = qshot.lib.debug.build_wing_button(self, self.lay2)
 
 		#self.lay.addWidget(self.combo)
 		self.lay.addLayout(self.lay2)
@@ -291,7 +320,8 @@ class ColorEditor(QtGui.QMainWindow ):
 	def switchScheme(self, schemeName=''):
 		if not schemeName or isinstance(schemeName, int):
 			schemeName = self.combo.currentText()
-		self.colorList.load(scheme=schemeName)
+		COLORCONFIG_STEP.loadPROJECTSPECIFIC(self.project, self.user_id, schemeName)
+		self.colorList.loadShitFucker(COLORCONFIG_STEP._currentSchemeFucker)
 		self.fill()
 		QtGui.QApplication.processEvents()
 
@@ -378,8 +408,8 @@ class ColorEditor(QtGui.QMainWindow ):
 
 
 	def listSelectionChanged(self, deselected, selected):
-		self.saveSchemeButton.setEnabled(self.colorList._colorScheme._changed)
-		self.restorSchemeButton.setEnabled(self.colorList._colorScheme._changed)
+		self.saveSchemeButton.setEnabled(self.colorList._currentScheme._changed)
+		self.restorSchemeButton.setEnabled(self.colorList._currentScheme._changed)
 		colorEntry = self.colorList.selected()
 		if colorEntry:
 			self.commandPanel.setEnabled(True)
@@ -406,7 +436,7 @@ class ColorCommandPanel(QtGui.QWidget):
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
-	dlg = ColorEditor(None, project='hakkebakke')
+	dlg = ColorEditor(None)
 	dlg.show()
 	from qshot.qt.darkscheme import applyScheme
 	applyScheme(dlg)

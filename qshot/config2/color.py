@@ -144,31 +144,32 @@ class StepColorConfig(object):
 	def _init(self, refresh=False):
 		if _SAVE_TO_DB:
 			self.dbconfig = DbColorConfig()
-			self._orig_config = self.dbconfig.default
-			self._config = deepcopy(self.dbconfig.default['step'])
-			self.currentScheme = self._config['_default']
-		else:
-			import qshot.config2.settings.color_settings as color_settings
-			self._orig_config = color_settings.COLORS
-			self._config = deepcopy(color_settings.COLORS['step'])
-			self.currentScheme = self._config['_default']
-
-		for k, cnf in self._config['schemes'].items():
-			if 'default' not in cnf:
-				cnf['default'] =  {'rgb': (88, 88, 88)}
-			for step, entry in cnf.items():
-				if 'textColorScheme' not in entry:
-					entry['textColorScheme']  = 'darkbg'
-				entry.update({'step': step,
-			                  'entity_type':'Shot',
-			                  'scheme': k})
-
-		for k, v in self._config['schemes'].items():
-			self.SCHEMES[k] = ColorSheme(k, v)
-
-		for k in sorted(self._config['schemes']):
-			if k not in self.schemeOrder:
-				self.schemeOrder.append(k)
+			return
+##			self._orig_config = self.dbconfig.default
+##			self._config = deepcopy(self.dbconfig.default['step'])
+##			self.currentScheme = self._config['_default']
+##		else:
+##			import qshot.config2.settings.color_settings as color_settings
+##			self._orig_config = color_settings.COLORS
+##			self._config = deepcopy(color_settings.COLORS['step'])
+##			self.currentScheme = self._config['_default']
+##
+##		for k, cnf in self._config['schemes'].items():
+##			if 'default' not in cnf:
+##				cnf['default'] =  {'rgb': (88, 88, 88)}
+##			for step, entry in cnf.items():
+##				if 'textColorScheme' not in entry:
+##					entry['textColorScheme']  = 'darkbg'
+##				entry.update({'step': step,
+##			                  'entity_type':'Shot',
+##			                  'scheme': k})
+##
+##		for k, v in self._config['schemes'].items():
+##			self.SCHEMES[k] = ColorSheme(k, v)
+##
+##		for k in sorted(self._config['schemes']):
+##			if k not in self.schemeOrder:
+##				self.schemeOrder.append(k)
 
 ##	def readSCheme(self):
 ##		from qshot.config2.settings.color_settings import COLORS
@@ -176,7 +177,7 @@ class StepColorConfig(object):
 	callCounter = 0
 	callTime = 0
 	#@classmethod
-	def stepColors(self, schemeName='', refresh=False):
+	def __stepColors(self, schemeName='', refresh=False):
 		# Called by c:\qvisten_pipeline\qshot-dev\qshot\entities\task\page\task_summary.py getColors2019
 		tm = time.time()
 		if not self.SCHEMES:
@@ -201,42 +202,52 @@ class StepColorConfig(object):
 		return self.SCHEMES[schemeName]
 
 	def loadPROJECTSPECIFIC(self, project='', user='', schemeName=None):
-
-		stepconfig = self.dbconfig._default['step']
-		default = stepconfig['schemes'][stepconfig['_default']]
-
-		steps = _odict()
-		if 'default' in default:
-			steps['default'] = default['default']
-		else:
-			steps['default'] = {'rgb': (88, 88, 88)}
-		steps['default'].update({'step': '', 'entity_type': '',
-		                         'textColorScheme': default['default'].get('textColorScheme','darkbg')})
-
 		from qshot._config.step import get_steps3
-		all_steps = {'Asset': get_steps3('Asset', project['code']),
-			         'Shot': get_steps3('Shot', project['code'])}
+		projectname = 'default' if project=='default' else project['code']
 
-		for typ, enttyp_steps in all_steps.items():
-			for step in enttyp_steps:
-				step_entry = {'entity_type': typ,
-					          'step': step}
-
-				step = str(step)
-				if step in default:
-					step_entry = default[step]
-				elif 'default' in default:
-					step_entry = default['default'].copy()
+		default = self.dbconfig.default['step']
+		if _SAVE_TO_DB:
+			if projectname=='default':
+				stepconfig = default
+			else:
+				stepconfig = self.dbconfig.get_config(project, user)
+				if stepconfig:
+					stepconfig = stepconfig['step']
 				else:
-					step_entry = steps[typ]['default'].copy()
+					stepconfig = default
+		else:
+			stepconfig =  self._orig_config['step']
 
-				if 'textColorScheme' not in step_entry:
-					step_entry['textColorScheme']  = 'darkbg'
-				step_entry.update({'step': step, 'entity_type': typ})
-				steps[step] = step_entry
+		for schemename, scheme in stepconfig['schemes'].items():
+			steps = _odict()
+			if 'default' in scheme:
+				steps['default'] = scheme['default']
+			else:
+				steps['default'] = {'rgb': (88, 88, 88)}
+			steps['default'].update({'step': '', 'entity_type': '',
+				                     'textColorScheme': steps['default'].get('textColorScheme','darkbg')})
 
-		return ColorSheme('%s default' % project['code'], steps)
+			all_steps = {'Asset': get_steps3('Asset', projectname),
+				         'Shot': get_steps3('Shot', projectname)}
 
+			for typ, enttyp_steps in all_steps.items():
+				for step in enttyp_steps:
+					step_entry = {'entity_type': typ,
+						          'step': step}
+
+					step = str(step)
+					if step in default:
+						step_entry = default[step]
+					else:
+						step_entry = steps['default'].copy()
+
+					if 'textColorScheme' not in step_entry:
+						step_entry['textColorScheme']  = 'darkbg'
+					step_entry.update({'step': step, 'entity_type': typ})
+					steps[step] = step_entry
+
+		self._currentSchemeFucker = ColorSheme('%s/%s' % (projectname, stepconfig['_default']), steps)
+		return self._currentSchemeFucker
 
 
 	#@classmethod
@@ -287,6 +298,24 @@ class DbColorConfig(object):
 			    'project_configs': {},
 			    'user_configs': {}}
 		self.__dict__ = self.__saved_state
+
+	def get_config(self, project, user_id):
+##		if projectname and username:
+##			conf = self.user_configs.get('username', {}).get('projectname')
+		from  qshot.sql.model import Config as C
+		query = C.query().filter(C.code=='step_colors')
+		if project:
+			if isinstance(project, (int,long)):
+				query = query.filter(C.project_id==project)
+			elif isinstance(project, basestring):
+				query = query.filter(C.projectname==project)
+			else:
+				raise TypeError('project')
+
+		if user_id:
+			query = query.filter(C.user_id==user_id)
+		return query.one()
+
 
 	@property
 	def default(self):
