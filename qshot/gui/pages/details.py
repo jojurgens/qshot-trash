@@ -119,6 +119,8 @@ class Details(QtGui.QWidget):
 		self.__debug('Details._setupUi')
 		if self.projectname == 'knerten4':
 			import qshot.ui.sm.shot_form_knerten4_ui as shot_form_ui
+		elif self.projectname == 'kutoppen':
+			import qshot.ui.sm.shot_form_kutoppen_formRight_ui as shot_form_ui
 		elif self.projectname == 'odd':
 			if CONFIG.SHITBANG_SPLITTER:
 				import qshot.ui.sm.shot_form_odd2_ui as shot_form_ui
@@ -169,7 +171,8 @@ class Details(QtGui.QWidget):
 		self._build_entity_subpage()
 
 		self.gui.f_id.setVisible(CONFIG.IS_DEV)
-		self.gui.f_sm_breakdown_status.setVisible(CONFIG.IS_DEV)
+		if hasattr(self.gui, 'f_sm_breakdown_status'):
+			self.gui.f_sm_breakdown_status.setVisible(CONFIG.IS_DEV)
 		self.gui.f_id.setMinimumWidth(80)
 		self.gui.puppet_combo.view().setMinimumWidth(120)
 
@@ -192,7 +195,8 @@ class Details(QtGui.QWidget):
 		if self.projectname=='knerten4':
 			self.gui.frame_2_set_prop_camera_puppet_vfx.hide()
 
-		self.gui.button_loadShotGroup.setIcon(qicons2.arrow.thin_right_8.getQIcon())
+		if hasattr(self.gui, 'button_loadShotGroup'):
+			self.gui.button_loadShotGroup.setIcon(qicons2.arrow.thin_right_8.getQIcon())
 
 		# why this not workie
 		def editWidgetPalette(w):
@@ -218,7 +222,8 @@ class Details(QtGui.QWidget):
 			palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Base, brush)
 			w.setPalette(palette)
 
-		editWidgetPalette(self.gui.f_sm_moco)
+		if hasattr(self.gui, 'f_sm_moco'):
+			editWidgetPalette(self.gui.f_sm_moco)
 		editWidgetPalette(self.gui.f_sm_puppet)
 
 		for w in self.gui.__dict__.values():
@@ -638,6 +643,7 @@ class _FormBase(object):
 		self._popup_messages = []
 		self._popup_messages_showing = False
 		self._saved_popupmessage = None
+		self.sm = self.DADDY.config_page['project']['technique'] == 'Stop Motion'
 
 	def main(self):
 		self._setupUi()
@@ -978,7 +984,8 @@ class Form(_FormBase):
 			if widget:
 				widget.setVisible(False)
 
-		self.gui.f_title.setFocus()
+		if hasattr(self.gui, 'f_title'):
+			self.gui.f_title.setFocus()
 		self.clear()
 
 		def override_wheelEvent(event):
@@ -991,16 +998,20 @@ class Form(_FormBase):
 		import qshot.configg.gui as config_gui
 		if config_gui.SCHEME == 'light':
 			self.gui.f_code.setStyleSheet('color: rgb(22, 22, 22);')
-			self.gui.f_title.setStyleSheet('color: rgb(22, 22, 22);')
+			if hasattr(self.gui, 'f_title'):
+				self.gui.f_title.setStyleSheet('color: rgb(22, 22, 22);')
 
 		self.gui.button_cameraAttachment.hide()
 
 		if UI3:
 			self.gui.shitScroll.hide()
 
-		self.shotGroup = details_widgets.ShotGroupHackParty(self)
+		if self.sm:
+			self.shotGroup = details_widgets.ShotGroupHackParty(self)
+			self.gui.button_create_take.clicked[bool].connect(self.create_take)
+		else:
+			self.shotGroup = None
 
-		self.gui.button_create_take.clicked[bool].connect(self.create_take)
 
 		if hasattr(self.gui, 'button_edit'):
 			self.editMenu = details_widgets.EditMenu(self.DADDY)
@@ -1075,11 +1086,12 @@ class Form(_FormBase):
 		self._connect_copyPasteButtons()
 		self._connect_puppet_widgets()
 
-		self.gui.button_showShotGroup.clicked.connect(
-		    lambda: self.shotGroup.showDialog())
+		if self.shotGroup:
+			self.gui.button_showShotGroup.clicked.connect(
+			    lambda: self.shotGroup.showDialog())
 
-		self.gui.button_loadShotGroup.clicked.connect(
-		    lambda: self.shotGroup.loadGroupInGrid())
+			self.gui.button_loadShotGroup.clicked.connect(
+				lambda: self.shotGroup.loadGroupInGrid())
 
 
 	def _connect_help(self, DADDY):
@@ -1184,7 +1196,8 @@ class Form(_FormBase):
 		# dialogue radioButtons
 		self._set_dialogue_radioButtons(ent['has_dialogue'])
 
-		self.shotGroup.setText(sourcedata[0])
+		if self.shotGroup:
+			self.shotGroup.setText(sourcedata[0])
 		self.DADDY.setting_initial_values = None
 
 		# Refresh gui and end busyCursor before loading webView.
@@ -1288,7 +1301,8 @@ class Form(_FormBase):
 		current_entity = [e for e in self.DADDY.entity_page.GRID.ENTITY_LIST2 \
 			              if e['id']==this.id][0]
 		self.DADDY.set_entity(current_entity, force=True)
-		self.gui.f_title.setFocus()
+		if hasattr(self.gui, 'f_title'):
+			self.gui.f_title.setFocus()
 
 		self.form._set_breakdown_status_buttons(False, False, False)
 
