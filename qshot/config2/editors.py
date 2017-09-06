@@ -44,7 +44,7 @@ class Delegate(xtree.XTreeWidgetDelegate):
 
 	def paint(self, painter, opt, index):
 		super(Delegate, self).paint(painter, opt, index)
-		self._colorScheme = COLORCONFIG_STEP._currentSchemeFucker
+		self._currentScheme = COLORCONFIG_STEP._currentSchemeFucker
 		#painter.save()
 		tree = self.parent()
 		item = tree.itemFromIndex(index)
@@ -62,10 +62,10 @@ class Delegate(xtree.XTreeWidgetDelegate):
 
 			backgroundRect = QtCore.QRect(x,y,w,h)
 			self.drawBackground(painter, opt, backgroundRect,
-			                    self._colorScheme[step]['qbrush'])
+			                    self._currentScheme[step]['qbrush'])
 
 			if index.column()==0:
-				textColor = self._colorScheme[step]['textColor']
+				textColor = self._currentScheme[step]['textColor']
 			elif index.column()==1:
 				textColor = self._white.color()
 			else:
@@ -197,7 +197,7 @@ class QgridColorList(xtree.XTreeWidget):
 		col  = self.columnAt(event.pos().x())
 		if not self._columns[col] == 'rgb':
 			step = item.data(0,0)
-			color = self._colorScheme[step]
+			color = self._currentScheme[step]
 ##			newColor = QtGui.QColorDialog.getColor()
 ##			stepColor = QtGui.QColor(*color['rgb']).rgba()
 			newColor = QtGui.QColorDialog().getColor(QtGui.QColor(*color['rgb']), self)
@@ -259,6 +259,7 @@ class ColorEditor(QtGui.QMainWindow ):
 
 		self.lay2 = QtGui.QHBoxLayout()
 
+		# Project combo
 		self.comboLabel = qtw.Label(parent=self,
 	                                text='Project:',
 	                                parentLayout=self.lay2)
@@ -272,11 +273,13 @@ class ColorEditor(QtGui.QMainWindow ):
 		self.projectCombo.currentIndexChanged.connect(self.switchScheme)
 
 
+		# Scheme combo
 		self.comboLabel = qtw.Label(parent=self,
 		                            text='Select Scheme:',
 		                            parentLayout=self.lay2)
 		self.combo = qtw.ComboBox(self, parentLayout=self.lay2)
 		self.combo.currentIndexChanged.connect(self.switchScheme)
+
 
 		self.saveSchemeButton = qtw.PushButton(self, text='Save',
 		                                       enabled=False,
@@ -309,20 +312,40 @@ class ColorEditor(QtGui.QMainWindow ):
 		self.fill()
 		self.resize(800,600)
 
-	def fill(self):
+	def fill(self, selectScheme=None):
 		self.combo.blockSignals(True)
 		self.combo.clear()
-		for name in self.colorConfig.schemeOrder:
+		for name in self.colorConfig._scheme_order:
 			self.combo.addItem(name)
-		qth.setValue(self.combo, self.colorConfig.currentScheme)
+		if selectScheme:
+			qth.setValue(self.combo, selectScheme)
+		else:
+			qth.setValue(self.combo, self.colorConfig._currentSchemeFucker._code)
 		self.combo.blockSignals(False)
 
+	def setProject(self):
+		self.project = self.projectCombo.currentText()
+		if self.project != 'default':
+			self.project = cache.ProjectCache.get(self.project)
+		return self.project
+
 	def switchScheme(self, schemeName=''):
+		currentProject = self.project
+		self.setProject()
 		if not schemeName or isinstance(schemeName, int):
-			schemeName = self.combo.currentText()
-		COLORCONFIG_STEP.loadPROJECTSPECIFIC(self.project, self.user_id, schemeName)
+			schemeName = qth.getComboValue(self.combo)
+
+		if self.project != currentProject:
+			COLORCONFIG_STEP.loadPROJECTSPECIFIC(self.project, self.user_id)
+		else:
+			# Redundant, except when having savwd a new scheme
+			COLORCONFIG_STEP.loadPROJECTSPECIFIC(self.project, self.user_id, schemeName)
+
 		self.colorList.loadShitFucker(COLORCONFIG_STEP._currentSchemeFucker)
-		self.fill()
+		if self.project != currentProject:
+			self.fill(COLORCONFIG_STEP._default_scheme)
+		else:
+			self.fill()
 		QtGui.QApplication.processEvents()
 
 	def restoreScheme(self):
@@ -330,7 +353,7 @@ class ColorEditor(QtGui.QMainWindow ):
 		self.colorList._currentScheme = None
 		#COLORCONFIG_STEP.SCHEMES[currentScheme].FORCE_REFRESH = True
 		del(self.colorConfig.SCHEMES[currentScheme])
-		self.colorList.load(scheme=currentScheme)
+		self.colorList.loadShitFucker(scheme=currentScheme)
 		self.saveSchemeButton.setEnabled(False)
 
 	def saveScheme(self, saveAs=False):
@@ -359,12 +382,12 @@ class ColorEditor(QtGui.QMainWindow ):
 				super(NewNameDialog, self).accept()
 
 		def doSave(newName):
-			scheme = self.colorConfig.SCHEMES[self.colorList._currentScheme]
-			self.colorConfig.save(self.colorList._currentScheme, newName)
+			self.colorConfig.save(self.project, self.user_id,
+			                      self.colorConfig._currentSchemeFucker._code, newName)
 			self.switchScheme(newName)
 
-		schemeName = self.colorList._currentScheme
-		if schemeName in self.colorConfig._config['_default_schemes']:
+		schemeName = self.colorConfig._currentSchemeFucker._code
+		if schemeName in self.colorConfig._protected_schemes:
 			i = 0
 			while 1:
 				if schemeName[-1].isdigit():
@@ -392,19 +415,19 @@ class ColorEditor(QtGui.QMainWindow ):
 		slected = cl.selected()
 		step = slected.step
 		if what=='copy':
-			color = cl._colorScheme[step]
+			color = cl._currentScheme[step]
 			self.COPY = color.rgb, color.textColorScheme
 			self.commandPanel.ui.pasteButton.setEnabled(True)
 		elif what=='paste':
 			COLORCONFIG_STEP.setStepColor(step, self.COPY[0])
 			COLORCONFIG_STEP.setTextColor(step, self.COPY[1])
-			cl.load(cl._currentScheme)
+			cl.loadShitFucker(cl._currentScheme)
 		elif what=='darkText':
 			COLORCONFIG_STEP.setTextColor(step, 'lightbg')
-			cl.load(cl._currentScheme)
+			cl.loadShitFucker(cl._currentScheme)
 		elif what=='lightText':
 			COLORCONFIG_STEP.setTextColor(step, 'darkbg')
-			cl.load(cl._currentScheme)
+			cl.loadShitFucker(cl._currentScheme)
 
 
 	def listSelectionChanged(self, deselected, selected):

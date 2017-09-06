@@ -1,26 +1,43 @@
 COLORS = {
     'step': {
-        '_default': 'Dark Muted (default)',
-        '_schemes': ['Dark Muted (default)',
-                     'Dark Strong'],
-        '_default_schemes': ['Dark Muted (default)',
-                             'Dark Strong'],
+        '_default': 'Default',
+        ##'_schemes': ['Default',
+        ##             'Dark Strong'],
+        '_protected_schemes': ['Default',
+                               'Dark Strong'],
 
         'schemes': {
-            'Dark Muted (default)': {
-                'default':   {'rgb': (87, 92, 117)},
+##            'Default': {
+##                'default':   {'rgb': (87, 92, 117)},
+##                'editorial': {'rgb': (55, 60, 66)},
+##                'anim':      {'rgb': (68, 85, 110)},
+##                'animatic':  {'rgb': (52, 60, 60)},
+##                'block':     {'rgb': (73, 73, 100)},
+##                'cache_anim' : {'rgb': (93, 79, 99)},
+##                'comp':      {'rgb': (114, 89, 72)},
+##                'layout':    {'rgb': (65, 61, 86)},
+##                'light':     {'rgb': (72, 104, 77)},
+##                'render':    {'rgb': (107, 108, 75)},
+##                'vfx':       {'rgb': (63, 96, 92)},
+##                'water':     {'rgb': (92, 89, 104)}
+##                },
+
+            'Default': {
+                'anim': {'rgb': (68, 85, 110)},
+                'animatic': {'rgb': (52, 60, 60)},
+                'block': {'rgb': (73, 76, 100)},
+                'cache_anim': {'rgb': (93, 79, 99)},
+                'comp': {'rgb': (114, 89, 72)},
+                'default': {'rgb': (55, 60, 66)},
+                'design': {'rgb': (77, 73, 101)},
                 'editorial': {'rgb': (55, 60, 66)},
-                'anim':      {'rgb': (68, 85, 110)},
-                'animatic':  {'rgb': (52, 60, 60)},
-                'block':     {'rgb': (73, 73, 100)},
-                'cache_anim' : {'rgb': (93, 79, 99)},
-                'comp':      {'rgb': (114, 89, 72)},
-                'layout':    {'rgb': (65, 61, 86)},
-                'light':     {'rgb': (72, 104, 77)},
-                'render':    {'rgb': (107, 108, 75)},
-                'vfx':       {'rgb': (63, 96, 92)},
-                'water':     {'rgb': (92, 89, 104)}
-                },
+                'layout': {'rgb': (77, 73, 101)},
+                'light': {'rgb': (72, 104, 77)},
+                'look': {'rgb': (72, 104, 77)},
+                'model': {'rgb': (68, 85, 110)},
+                'render': {'rgb': (107, 108, 75)},
+                'rig': {'rgb': (114, 89, 72)},
+                'shapes': {'rgb': (107, 108, 75)}},
 
             'AssWhipe': {
                 'anim': {'rgb': (156, 179, 255), 'textColorScheme': 'lightbg'},
@@ -36,7 +53,7 @@ COLORS = {
                 'vfx': {'rgb': (167, 255, 244), 'textColorScheme': 'lightbg'},
                 'water': {'rgb': (227, 219, 255), 'textColorScheme': 'lightbg'}},
 
-            'Dark Muted (Stop Motion)':  {
+            'Default (Stop Motion)':  {
                 'animatic': {'rgb': (89, 101, 145)},
                 'cleanup': {'rgb': (68, 76, 126)},
                 'comp': {'rgb': (68, 76, 126)},

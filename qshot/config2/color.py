@@ -174,51 +174,59 @@ class StepColorConfig(object):
 ##	def readSCheme(self):
 ##		from qshot.config2.settings.color_settings import COLORS
 
-	callCounter = 0
-	callTime = 0
-	#@classmethod
-	def __stepColors(self, schemeName='', refresh=False):
-		# Called by c:\qvisten_pipeline\qshot-dev\qshot\entities\task\page\task_summary.py getColors2019
-		tm = time.time()
-		if not self.SCHEMES:
-			self._init()
-
-		if isinstance(schemeName, bool):
-			raise TypeError('schemeName')
-
-		if schemeName:
-			self.currentScheme = schemeName
-		else:
-			schemeName = self.currentScheme
-
-##		if schemeName not in self.SCHEMES:
-##			from qshot.config2.settings.color_settings import COLORS
-##			self.SCHEMES[schemeName] = ColorSheme(schemeName, COLORS['step']['schemes'][schemeName])
-
-		self.callCounter += 1
-		self.callTime += time.time()-tm
-		if self.callCounter % 1000 == 0:
-			print 'stepColors calls: %i, time: %s' % (self.callCounter, round(self.callTime, 3))
-		return self.SCHEMES[schemeName]
+##	callCounter = 0
+##	callTime = 0
+##	#@classmethod
+##	def __stepColors(self, schemeName='', refresh=False):
+##		# Called by c:\qvisten_pipeline\qshot-dev\qshot\entities\task\page\task_summary.py getColors2019
+##		tm = time.time()
+##		if not self.SCHEMES:
+##			self._init()
+##
+##		if isinstance(schemeName, bool):
+##			raise TypeError('schemeName')
+##
+##		if schemeName:
+##			self.currentScheme = schemeName
+##		else:
+##			schemeName = self.currentScheme
+##
+####		if schemeName not in self.SCHEMES:
+####			from qshot.config2.settings.color_settings import COLORS
+####			self.SCHEMES[schemeName] = ColorSheme(schemeName, COLORS['step']['schemes'][schemeName])
+##
+##		self.callCounter += 1
+##		self.callTime += time.time()-tm
+##		if self.callCounter % 1000 == 0:
+##			print 'stepColors calls: %i, time: %s' % (self.callCounter, round(self.callTime, 3))
+##		return self.SCHEMES[schemeName]
 
 	def loadPROJECTSPECIFIC(self, project='', user='', schemeName=None):
+		self.SCHEMES.clear()
 		from qshot._config.step import get_steps3
 		projectname = 'default' if project=='default' else project['code']
 
-		default = self.dbconfig.default['step']
+		default = self.dbconfig.default
 		if _SAVE_TO_DB:
 			if projectname=='default':
 				stepconfig = default
 			else:
 				stepconfig = self.dbconfig.get_config(project, user)
 				if stepconfig:
-					stepconfig = stepconfig['step']
+					stepconfig = stepconfig.data
 				else:
 					stepconfig = default
 		else:
-			stepconfig =  self._orig_config['step']
+			stepconfig =  self._orig_config
 
-		for schemename, scheme in stepconfig['schemes'].items():
+		self._currentSchemeListWhatev = deepcopy(stepconfig)
+		stepconfig = stepconfig['step']
+
+		for name, scheme in stepconfig['schemes'].items():
+			print name;
+			for k,v in scheme.items():
+				print '   ',k, v['rgb']
+
 			steps = _odict()
 			if 'default' in scheme:
 				steps['default'] = scheme['default']
@@ -232,37 +240,39 @@ class StepColorConfig(object):
 
 			for typ, enttyp_steps in all_steps.items():
 				for step in enttyp_steps:
-					step_entry = {'entity_type': typ,
-						          'step': step}
+					step_entry = {'entity_type': typ, 'step': step}
 
 					step = str(step)
-					if step in default:
-						step_entry = default[step]
-					else:
-						step_entry = steps['default'].copy()
+					step_entry = scheme.get(step) or steps['default'].copy()
 
 					if 'textColorScheme' not in step_entry:
 						step_entry['textColorScheme']  = 'darkbg'
 					step_entry.update({'step': step, 'entity_type': typ})
 					steps[step] = step_entry
+					print '    >', step_entry['step'], step_entry['rgb']
 
-		self._currentSchemeFucker = ColorSheme('%s/%s' % (projectname, stepconfig['_default']), steps)
+			self.SCHEMES[name] = ColorSheme(name, steps) #  for k,v in steps.items():print k, v['rgb']
+
+		setScheme = schemeName or stepconfig['_default']
+		self._currentSchemeFucker = self.SCHEMES[setScheme]
+		self._scheme_order = sorted(self.SCHEMES.keys())
+		self._protected_schemes = stepconfig['_protected_schemes']
+		self._default_scheme = stepconfig['_default']
+
 		return self._currentSchemeFucker
 
 
 	#@classmethod
 	def setStepColor(self, step, rgb):
-		scheme = self.stepColors()
-		isinstance(scheme, ColorSheme)
-		scheme.setColor(step, rgb)
+		self._currentSchemeFucker.setColor(step, rgb)
 
 	#@classmethod
 	def setTextColor(self, step, textColorScheme):
-		scheme = self.stepColors()
-		isinstance(scheme, ColorSheme)
-		scheme.setTextColor(step, textColorScheme)
+		self._currentSchemeFucker.setTextColor(step, textColorScheme)
 
-	def save(self, schemename, rename=''):
+	def save(self, project, user, schemename, rename=''):
+		schemeListWhatev = self._currentSchemeListWhatev
+		schemeListWhatev.pop('id', None) # jadda jadda
 		scheme = self.SCHEMES[schemename]
 
 		data = {}
@@ -270,14 +280,14 @@ class StepColorConfig(object):
 			data[k] = {'rgb': v.rgb,
 		               'textColorScheme': v.textColorScheme}
 
-		orig = self._orig_config
+		orig = self._currentSchemeListWhatev
 		if rename:
 			orig['step']['schemes'][rename] = data
 		else:
 			COLORS['step']['schemes'][schemename] = data
 
 		if _SAVE_TO_DB:
-			self.dbconfig.save(orig)
+			self.dbconfig.save(project, user, orig)
 		else:
 			import pprint
 			from qshot import Path
@@ -310,11 +320,11 @@ class DbColorConfig(object):
 			elif isinstance(project, basestring):
 				query = query.filter(C.projectname==project)
 			else:
-				raise TypeError('project')
+				query = query.filter(C.project_id==project['id'])
 
 		if user_id:
 			query = query.filter(C.user_id==user_id)
-		return query.one()
+		return query.first()
 
 
 	@property
@@ -330,17 +340,30 @@ class DbColorConfig(object):
 			self._default['id'] = default.id
 		return self._default
 
-	def save(self, scheme):
+	def save(self, project, user, scheme):
 		from qshot.sql.model import Config as C; scheme = scheme.copy(); scheme.pop('id',None)
-		dbscheme = C.find(C.code=='step_colors', C.projectname=='default')
+		dbscheme = self.get_config(project, user)
 		if dbscheme:
-			dbscheme = dbscheme[0]
 			dbscheme.retired = True
-		dbscheme = C(code='step_colors', projectname='default', data=scheme)
+
+		dbscheme = C(code='step_colors', data=scheme)
+		if isinstance(project, (basestring, int, long)):
+			import qshot.api.cache as cache
+			project = cache.ProjectCache.get(project)
+		if project in (None, 'default'):
+			dbscheme.projectname='default'
+		elif project:
+			dbscheme.project_id = project['id']
+			dbscheme.projectname = project['code']
+		if user:
+			raise NotImplementedError('user')
+
 		dbscheme.add_to_session()
 		dbscheme.commit()
-		self._default = dbscheme.data
-		self._default['id'] = dbscheme.id
+
+		if project in (None, 'default'):
+			self._default = dbscheme.data
+			self._default['id'] = dbscheme.id
 		return dbscheme
 
 ##	def get_config(self, projectname='default', username=''):
@@ -453,9 +476,9 @@ class ColorSheme(_odict):
 					sorted_colors.append((STEP2017[step].weight, step, color))
 				else:
 					sorted_colors.append((99999, step, color))
-		for (weight, code, configDict) in sorted(sorted_colors):
-			entry =  ColorEntry(code, configDict)
-			self[code] = entry
+		for (weight, stepcode, configDict) in sorted(sorted_colors):
+			entry =  ColorEntry(stepcode, configDict)
+			self[stepcode] = entry
 
 		#weighted_config.__dict__['_config'] = COLORS['step']
 		self.__dict__['_code'] = code
@@ -467,18 +490,22 @@ class ColorSheme(_odict):
 		self.init(self.code, self.scheme)
 
 	def setColor(self, step, rgb):
+		if step=='':
+			step = 'default' # hmmm
 		colorDict = self._config[step].copy()
 		colorDict['rgb'] = rgb
 		self[step] = ColorEntry(step, colorDict)
 		self.__dict__['_changed'] = True
 
 	def setTextColor(self, step, textColorScheme):
+		step = step or 'default' # hmm, maybe just set default as step name on ColorEntry
 		self[step].setTextColor(textColorScheme)
 		self.__dict__['_changed'] = True
 
 
 class ColorEntry(object):
 	def __init__(self, code, colorDict):
+		#print  '        ColorEntry',code,colorDict
 		self.__originalConfig = colorDict
 		self.code = code
 		self.__dict__.update(colorDict)
@@ -525,3 +552,4 @@ class ColorEntry(object):
 
 # global instance
 COLORCONFIG_STEP = StepColorConfig()
+
