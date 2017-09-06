@@ -204,7 +204,7 @@ class StepColorConfig(object):
 	def loadPROJECTSPECIFIC(self, project='', user='', schemeName=None):
 		self.SCHEMES.clear()
 		from qshot._config.step import get_steps3
-		projectname = 'default' if project=='default' else project['code']
+		projectname = 'default' if project in ('default','',None) else project['code']
 
 		default = self.dbconfig.default
 		if _SAVE_TO_DB:

@@ -12,6 +12,7 @@ from qshot import Path
 import qshot.application
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
+from qshot.config2.color import COLORCONFIG_STEP
 from qshot.qt import QtCore, QtGui
 from qshot.qt.color import Color2
 import qshot.qt.qthelpers as qth
@@ -1178,21 +1179,24 @@ class EntityPage(object):
 
 
 	def _after_page_selected(self, previous_page, setUrl=None, **kwargs):
-		'''Called by Main.setPage. Page has already been switched when we get here.
+		"""
+		Called by PageManager.setPageXXX(). Page has already been switched to and built when this is called.
 
-		Automatic loading of data when showing a page for the first time is
-		usually done from here.
+		If a page is supposed to load data after having been built, that is done from here.
 
-		:param EntityPage previous_page: The previously shown page. NOT IN USE
-		This may be used to synchronize selection/entities between pages.'''
+		Also sets the
+
+		The argument `previous_page` is not in use yet, but may be  The previously shown page. NOT IN USE
+		This may be used to synchronize selection/entities between pages.
+		"""
 		self.__log.debug('')
 
-		#self.widget.set_debug_text.emit('')
+
 
 		if not self.widget.children():
-			# TODO: DO WE WANT TO CALL BUILD HERE OR FROM SELF.ADD_PAGE
-			# this messes up with load - initial load is always a pain
-			# todo: autoload yeah no
+
+
+
 			tm = ttm()
 			self.build(subtabNameHack=False)
 
@@ -1204,7 +1208,6 @@ class EntityPage(object):
 
 		if setUrl:
 			self.setUrl(setUrl)
-
 		else:
 			initial_load_ok = True
 			if kwargs.get('cancel_initial_load'):
@@ -1217,7 +1220,6 @@ class EntityPage(object):
 			initial_load_ok = False
 
 		if initial_load_ok:
-			print 'do initial load'
 			self.widget.setCursor(Qt.BusyCursor)
 			QtCore.QTimer.singleShot(5000, lambda: self.widget.setCursor(Qt.ArrowCursor))
 
@@ -1231,18 +1233,22 @@ class EntityPage(object):
 
 			self._initialLoad()
 
-		self.SAVE_PREFERENCES_AND_MAYBE_CRASH()
-		self._initialLoadDone = True
-		# ----------------------------------------------------------------------
-
-
-	def SAVE_PREFERENCES_AND_MAYBE_CRASH(self):
-		"""
-		Emitting `page_selected` will make Qshot save preferences. This made Qshot
+		# Emitting `page_selected` will make Qshot save preferences. This made Qshot
 		# crash on some machines with 2.3.7 - possibly caused by saving state/geometry.
-		Let's see how it goes."""
-		#if not qshot._PYSIDE_CRASH:
+		# Let's see how it goes.
 		self.widget.signal_command.emit('page_selected', {})
+		self._initialLoadDone = True
+
+		# Set the color scheme for grids on this page. This can be set on a project
+		# and user basis, so we do it each time to be on the safe side.
+		# For the time being, we haven't implemented saving which color scheme
+		# to use, so just load the defaults
+		if self.project['technique'] == 'Stop Motion':
+			COLORCONFIG_STEP.loadPROJECTSPECIFIC(None, None, 'Default (Stop Motion)')
+		else:
+			COLORCONFIG_STEP.loadPROJECTSPECIFIC(None, None, 'Default')
+
+		# ----------------------------------------------------------------------
 
 	def _initialLoad(self, force=False):
 		"""Called by _after_page_selected() and by MainWindow._afterShow()"""

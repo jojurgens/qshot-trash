@@ -216,8 +216,6 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 	_taskColors = {}
 
 	def __init__(self, *args, **kwargs):
-		self._colors = colorconf.COLORCONFIG_STEP
-		self._colors.stepColors()
 		super(TaskSummaryDelegate, self).__init__(*args, **kwargs)
 
 		self.textColors = {
@@ -730,7 +728,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 ##			COLORS = self._colors.stepColors(refresh=True)
 
 		# Refactoring how colors work, so disable caching for now
-		COLORS = self._colors.stepColors(refresh=True)
+		COLORS = colorconf.COLORCONFIG_STEP._currentSchemeFucker
 		if columnConfig.step in COLORS and self._stepColorTest:
 			STEPCOLOR = COLORS[columnConfig.step]
 		else:

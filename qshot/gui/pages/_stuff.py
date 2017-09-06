@@ -33,7 +33,6 @@ class EntityPage_mainWidget(QtGui.QWidget):
 	show_panel               = pyqtSignal(str)
 	model_sorted             = pyqtSignal(int, int, str) # does nothing
 
-	#set_debug_text = QtCore.Signal(str)
 
 	switch_to = QtCore.Signal(str, list)
 
