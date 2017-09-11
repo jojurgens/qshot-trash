@@ -122,16 +122,18 @@ if 1:
 
 		text = '%i %s' % (shots_by_type['main']['count'], what)
 		approx = ''
-		if shots_by_type['child']:
-			if not slected:
-				for category, data in shots_by_type.items():
-					for x in data['shots']:
-						if x[length_key]:
-							data['length'] += x[length_key]
-						else:
-							data['atleast'] = 'At least '
+		#if shots_by_type['child']:
+		#	if not slected:
+		for category, data in shots_by_type.items():
+			if data:
+				for x in data['shots']:
+					if x[length_key]:
+						data['length'] += x[length_key]
+					else:
+						data['atleast'] = 'At least '
 
-		if shots_by_type['main'] and shots_by_type['child'] and not slected:
+		if shots_by_type['main'] and shots_by_type['child']\
+		   and (not slected or len(slected)==len(self.ENTITY_LIST2)):
 				fps = 24
 				shots_by_type['main']['seconds'] = int(shots_by_type['main']['length']) / fps
 				shots_by_type['child']['seconds'] = int(shots_by_type['child']['length']) / fps

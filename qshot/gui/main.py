@@ -1,3 +1,4 @@
+
 # -*- coding: utf-
 # 2.6
 __all__ = ['main','QshotWindow']
@@ -1047,6 +1048,7 @@ class QshotWindow(qtwindow.MainWindow):
 _INSTANCE = None
 def main(*args, **kwargs):
 	qshot._save_session_info()
+
 	args = list(args)
 	args.append('load:Shot/21716')
 	load_entity = []
