@@ -475,6 +475,23 @@ def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 
 	return x
 
+def local_machine_hack(paths):
+	"""
+	QShot uses UNC paths by default for local take folder paths. If the dgn
+	folder in question exists in local shoot folder, use that instead.
+	"""
+##	for k,v in paths.items():
+##		if 'qvisten' in str(v):
+##			print k.ljust(20), v
+	import socket
+	hostname = socket.gethostname().lower()
+	unc = r'\\%s\qvisten' % hostname
+	for k, v in	paths.items():
+		if isinstance(v, basestring) and v.lower().startswith(unc):
+			paths[k] = v.lower().replace(unc, r'C:\qvisten')
+	return paths
+
+
 if __name__=='__main__':
 	paths1 = resolve_takedata_from_path('C:/qvisten/solan3/SHOOTING/q019-0_s032-6b.dgn/q019-0_s032-6b_Take_anim1-t3')
 	assert paths1['shotname'] == 'q019.0_s032.6b'

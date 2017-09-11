@@ -53,7 +53,7 @@ class open_takefolder(qshot.Command):
 
 		import qshot.programs.dragon.paths as dragpaths
 		paths = dragpaths.get_paths(**take)
-
+		paths = dragpaths.local_machine_hack(paths)
 		self.take, self.entity, self.filters, self.paths = take, entity, filters, paths
 		return paths
 

@@ -151,8 +151,9 @@ class QshotApp(_qshot_core.Application):
 			paths = []
 			for e in entities:
 				takedata = qshot.compatibility.entity_dict(e)
-				takedir = dragon_paths.get_paths(**takedata)['take_dir']
-				paths.append(takedir)
+				drpath = dragon_paths.get_paths(**takedata)
+				drpath = dragon_paths.local_machine_hack(paths)
+				paths.append(drpath['take_dir'])
 
 		else:
 			paths = [e['path_root'] for e in entities]
