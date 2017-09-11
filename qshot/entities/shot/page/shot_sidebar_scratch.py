@@ -115,7 +115,8 @@ if 1:
 		slected_childshots = 0
 		items = self.get_selected_entities()
 		count_selected = len(items)
-		count_all = shots_by_type['main']['count'] + shots_by_type['child']['count']
+		count_all = (shots_by_type['main'].get('count',0)
+		             + shots_by_type['child'].get('count',0))
 
 		#for s in self.ENTITY_LIST2:
 
