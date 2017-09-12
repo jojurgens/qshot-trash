@@ -20,7 +20,7 @@ def wing(ignore_errors=True):
 		print t
 	if 'wingide' in traceback.extract_stack()[0][0].lower():
 		return
-	W6 = True
+	W6 = os.path.exists(r'C:\qvisten_pipeline\programfiles\WingIDE')
 	if W6:
 		if r'C:\qvisten_pipeline\programfiles\WingIDE' not in sys.path:
 			os.environ['WINGHOME']='C:\qvisten_pipeline\programfiles\WingIDE'
