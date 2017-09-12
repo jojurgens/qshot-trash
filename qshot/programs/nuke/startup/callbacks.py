@@ -44,7 +44,7 @@ def onScriptLoad():
 	if filepath=='N:/knerten4/footage/templates/knerten4_comp_template.nk':
 		return
 	log(2, 'Opened Nuke file: '+filepath)
-
+	wing()
 	env = dict((k,v) for k,v in os.environ.items()
 	           if k.startswith('NUKE_'))
 
@@ -84,21 +84,21 @@ def onScriptLoad():
 ##			# dont remember how this works
 ##			load_pushcrop_cleanup(ARGS) # else raise exc UNKNOWN COMMAND
 	else:
-		####### See if any callback scripts exist for current project
-		######from qshot.projectpaths import resolve_path as res
-		######project = res.resolve_path('Project', filepath)
-		######overrides_script = Path(qshot.ROOT, 'projects', project, 'overrides_nuke.py')
-		######if overrides_script.exists():
-		######	modules = imp.find_module('overrides_nuke', [overrides_script.parent])
-		######	overrides = imp.load_module('overrides_nuke', *modules)
-		######	if hasattr(overrides, 'onScriptLoad'):
-		######		overrides.onScriptLoad()
+##		# See if any callback scripts exist for current project
+##		from qshot.projectpaths import resolve_path as res
+##		project = res.resolve_path('Project', filepath)
+##		overrides_script = Path(qshot.ROOT, 'projects', project, 'overrides_nuke.py')
+##		if overrides_script.exists():
+##			modules = imp.find_module('overrides_nuke', [overrides_script.parent])
+##			overrides = imp.load_module('overrides_nuke', *modules)
+##			if hasattr(overrides, 'onScriptLoad'):
+##				overrides.onScriptLoad()
 		if 'knerten4' in filepath:
 			import qshot.projects.knerten4.overrides_nuke as overrides_nuke
 			reload(overrides_nuke) # ok
 			overrides_nuke.onScriptLoad()
 		else:
-			load_template_shit()
+			load_qshot_template()
 		#except Exception as err:
 		#	print 'Qshot template load failed'
 		#	print repr(err)
@@ -116,7 +116,7 @@ def load_pushcrop_cleanup(args):
 	load_footage.load_footage()
 
 @qshot.catch_errors
-def load_template_shit():
+def load_qshot_template():
 	# Look for a backdrop node called qshot_template, which is what tells us that we should run autoload on current scene (SM only)
 	template = [n for n in nuke.allNodes('BackdropNode') if n.name()=='qshot_template']
 	if not template:
@@ -127,12 +127,27 @@ def load_template_shit():
 			if qWrite_master[0]['file'].value().lower().endswith('.dpx'):
 				import qshot.projects.hakkebakke.rerender_exr as rerender_exr
 				rerender_exr.main()
-
+			# TODO: Replace cleanup_paths w
 			print 'Qshot template: Footage already loaded'
 		else:
 			import qshot.sm.nuke.load_takes_comp as load
 			reload(load) # ok
 			load.main('solan3')
+
+	# Quick hackfix for Solan3 geotrack comps - just change the output path.
+	# We'll do this more properly on the next movie
+	scenepath = Path(os.getenv('NUKE_FILENAME', nuke.root().knob('name').value()))
+	if 'geotrack' in scenepath and 'solan3' in scenepath:
+		qwrites = [n for n in nuke.allNodes() if n.name() in ('qWrite_master', 'qWrite_jpeg')]
+		for w in qwrites:
+			if 'geotrack' not in w['file'].value():
+				shotname = '_'.join(scenepath.name.split('_')[:2])
+				seqname = shotname.split('_')[0]
+				ext = Path(w['file'].value()).ext
+				path = ('G:/solan3/footage/{seqname}/shots/{shotname}/'
+				        'output_geotrack/v001/{shotname}_geotrack_v001.%04d{ext}').format(**locals())
+				w['file'].setValue(path)
+	scenepath
 
 def onScriptSave():
 	filepath = nuke.root().knob('name').value()

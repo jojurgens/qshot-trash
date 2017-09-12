@@ -31,7 +31,8 @@ def main(projectname, shotname='',
 	filepath = Path(os.getenv('NUKE_FILENAME',
 	                          nuke.root().knob('name').value()))
 
-	shotname = shotname or filepath.name[:13]
+	#shotname = shotname or filepath.name[:13]
+	shotname = shotname or '_'.join(filepath.name.split('_')[:2])
 
 	if comp is None: # BUG: comp variable isnt used!
 		comp = 'comp' in filepath.name
