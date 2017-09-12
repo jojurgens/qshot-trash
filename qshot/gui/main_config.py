@@ -34,6 +34,7 @@ class Config(DictMixin):
             'play_audio':      True,
             'rvpush':          'set',
             'skip_omit':       False,
+            'skip_subshots':   False,
 	        'audio_offset':     0,
 	        'take_version':     '1k',
 	        'matte':            (None,None),
