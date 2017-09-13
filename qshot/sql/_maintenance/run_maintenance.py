@@ -134,7 +134,7 @@ if __name__=='__main__':
 		APP.set_seq_tasks(PROJECTNAME)
 
 	if ('set_shot_thumbnail' in what or what==['all']):# and PROJECTNAME:
-		LOG('set_seq_tasks')
+		LOG('set_shot_thumbnail')
 		import maintenance_files
 		maintenance_files.set_shot_thumbnail('elias')
 

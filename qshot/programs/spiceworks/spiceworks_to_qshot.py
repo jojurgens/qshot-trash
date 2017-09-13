@@ -1,4 +1,7 @@
+# -*- coding: utf-8-*-
+
 import datetime as dt
+import qshot
 import qshot.programs.spiceworks as sp
 from qshot.sql.model import Computer
 
@@ -22,8 +25,10 @@ def main():
 			old, new = getattr(db_cmp, k), spice_cmp[k]
 			if old != new\
 			   and not (old,new)==('',None):
-				if k != 'last_boot_up_time':
-					print code,'%s: %s > %s' % (k, old, new)
+				if k != 'last_boot_up_time':					
+					qshot.PRINT('qshot.PRINT %s %s: %s > %s' % (code, k, old, new),
+					            '%s %s: ? > ?' % (code, k))
+					#print code,'%s: %s > %s' % (k, old, new)
 				setattr(db_cmp, k, spice_cmp[k])
 		db_cmp.spiceworks_id = spice_cmp.id
 		if code in PRODUCTION_MACHINES:

@@ -130,39 +130,44 @@ class CreateThumbnailFilmstrip(object):
 
 		x = self._get_frames_framenums(self.create_filmstrip, self.length,
 		                               ent, self.ext, self.path)
-		self.gapsize, self.frames, self.framenums = x
 
-		#prinxt ent, self.length, len(self.frames)#, '-', self.length / 15, self.length / 15
-		self.entry = ent.thumbnail.copy()
-		self.entry.update({'source': self.path,
-		                   'ext': self.ext})
-
-		if self.entity_type=='Version':# 2.6.6 gfs
-			self.entry.update({'source_in': ent.source_in,
-			                   'source_out': ent.source_out})
-
-		if self.create_thumbnail:
-			self.entry.update({
-			    'thumbnail_path':    self.path_thumbnail,
-			    'thumbnail_sourceframe':  None,
-			    'thumbnail_sizes':   ','.join(map(str, [64, 128, 240, 320, 512, 720])),
-			    'thumbnail_created_at': datetime.datetime.now(),
-			    't-rev': qshot.__detailed_version__})
-			#'thumbnail_source_date':
-			#'thumbnail_source_modified': None,
-
-		if self.create_filmstrip:
-			self.entry.update({
-			    'filmstrip_path':    self.path_filmstrip if len(self.frames)> 0 else '',
-			    'filmstrip_frames':  len(self.frames),
-			    'filmstrip_sizes':   '320',
-			    'filmstrip_gapsize': self.gapsize,
-			    'filmstrip_framenums': self.framenums,
-			    'filmstrip_created_at': datetime.datetime.now(),
-			    'f-rev': qshot.__detailed_version__})
-
-		if not lazy:
-			self.main()
+		if x == (0,0,0):			
+			# todo: Some kind of error reporting here
+			qshot.PRINT('FAIL: %s' % self.entity)	
+		else:
+			self.gapsize, self.frames, self.framenums = x
+	
+			#prinxt ent, self.length, len(self.frames)#, '-', self.length / 15, self.length / 15
+			self.entry = ent.thumbnail.copy()
+			self.entry.update({'source': self.path,
+				               'ext': self.ext})
+	
+			if self.entity_type=='Version':# 2.6.6 gfs
+				self.entry.update({'source_in': ent.source_in,
+					               'source_out': ent.source_out})
+	
+			if self.create_thumbnail:
+				self.entry.update({
+					'thumbnail_path':    self.path_thumbnail,
+					'thumbnail_sourceframe':  None,
+					'thumbnail_sizes':   ','.join(map(str, [64, 128, 240, 320, 512, 720])),
+					'thumbnail_created_at': datetime.datetime.now(),
+					't-rev': qshot.__detailed_version__})
+				#'thumbnail_source_date':
+				#'thumbnail_source_modified': None,
+	
+			if self.create_filmstrip:
+				self.entry.update({
+					'filmstrip_path':    self.path_filmstrip if len(self.frames)> 0 else '',
+					'filmstrip_frames':  len(self.frames),
+					'filmstrip_sizes':   '320',
+					'filmstrip_gapsize': self.gapsize,
+					'filmstrip_framenums': self.framenums,
+					'filmstrip_created_at': datetime.datetime.now(),
+					'f-rev': qshot.__detailed_version__})
+		
+			if not lazy:
+				self.main() 
 
 	def main(self):
 		if self.create_filmstrip and len(self.frames) > 1:
@@ -273,9 +278,18 @@ class CreateThumbnailFilmstrip(object):
 				#	frames.append((i, (self.path % ('%04d' % i))))
 				#frames = [self.path % (i,'%s') for i in range(ent.source_in, ent.source_out+1)[0::gapsize]]
 			else:
-				frames = [self.path % i
-				          for i in range(ent.source_in, ent.source_out+1)[0::gapsize]]
-				framenums = range(ent.source_in, ent.source_out+1)[0::gapsize]
+				try:
+					# error on Version(code='q005.0_s078.0_comp_v001', id=74279)
+					# N:\knerten4\footage\q005.0\shots\q005.0_s078.0\output_comp\v001\q005.0_s078.0_alpha_v001.%05d.%jpg
+					frames = [self.path % i
+						      for i in range(ent.source_in, ent.source_out+1)[0::gapsize]]
+					framenums = range(ent.source_in, ent.source_out+1)[0::gapsize]
+				except TypeError:
+					import qshot
+					qshot.PRINT(('ERROR $3725: Incorrectly formatted path'
+					             '\n\t{path}\n\t{ent}')
+					            .format(sep='-'*100, path=self.path, ent=self.entity))
+					return 0, 0, 0
 		else:
 			# dont make filmstrip; not enough frames
 			frames = []

@@ -261,7 +261,7 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 	if CHANGES and commit and not dry_run:
 		api.batch_update2(CHANGES.values())
 
-	if CHANGE_SEQSTATUS and commit and not dry_run:
+	if commit and not dry_run: # CHANGE_SEQSTATUS and 
 		seq.commit()
 
 	changes = CHANGES
@@ -542,5 +542,5 @@ def run(projectname, seqname=None):
 if __name__=='__main__':
 	#import sys
 	#run('hakkebakke')
-	run('olsenbanden_2017')
+	run('elias')
 	#run('odd')

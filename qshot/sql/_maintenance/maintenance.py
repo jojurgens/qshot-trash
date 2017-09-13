@@ -86,10 +86,7 @@ class MaintenanceApp(_qshot_core.Application):
 
 	def set_seq_tasks(self, projectname):
 		import qshot.sql._maintenance.set_seq_tasks2 as set_seq_tasks2
-		if projectname=='solan3':
-			print 'No seq tasks on solan3 yet'
-			return
-		#LOG('set_seq_tasks: '+projectname)
+		##LOG('set_seq_tasks: '+projectname)
 		set_seq_tasks2.run(projectname)
 
 	def set_sm_dop_animator(self, projectname):
