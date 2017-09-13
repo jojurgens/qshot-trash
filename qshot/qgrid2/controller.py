@@ -472,10 +472,9 @@ class Controller(QtCore.QObject):
 		    lambda *x: self.setGroupingNEW(caller='gridView.signal', *x))
 		vm.gridView.sig_setTaskGrouping.connect(lambda *x: self.setTaskGrouping(*x))
 
-		##for what, view, signal in (['viewDoubleClicked', vm.gridView, vm.gridView.doubleClicked],
-		#for view in (vm.gridView, vm.boxView):
-		#	getattr(view, 'doubleClicked').connect(
-		#	    lambda index: self.somethingHappened('viewDoubleClicked', {'view': view, 'index': index}))
+		for view in (vm.gridView, vm.boxView):
+			signal = view.doubleClicked
+			signal.connect(lambda x, v=view: self.signal_doubleClick.emit(v, x))
 
 		self.mainLayout = self.views.mainLayout
 
@@ -485,11 +484,11 @@ class Controller(QtCore.QObject):
 		if not self.savedSettings.grouping():
 			vm.gridView.hideColumn(' ')
 
-	##def somethingHappened(self, what, args):
-	##	# This is stupid. Only used by view.doubleClicked
-	##	print "Controller.somethingHappened('%s' **%s)" % (what, args)
-	##	args['coontroller'] = self
-	##	self.signal_somethingHappened.emit(what, args)
+##	def somethingHappened(self, what, args):
+##		# This is stupid. Only used by view.doubleClicked
+##		print "Controller.somethingHappened('%s' **%s)" % (what, args)
+##		args['coontroller'] = self
+##		self.signal_somethingHappened.emit(what, args)
 
 
 	def onSelectionChanged(self, which, indexes):
