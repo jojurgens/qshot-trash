@@ -300,7 +300,6 @@ class Application(object):
 		self._log.info(str(project))
 		if isinstance(project, basestring):
 			raise TypeError('project')
-
 		if not project:
 			self.project = self.default_project
 		else:
@@ -309,7 +308,11 @@ class Application(object):
 		if isinstance(self.project, dict):
 			import qshot.api.cache as api_cache
 			projectcache = api_cache.ProjectCache()
-			self.project = projectcache.get(self.project.get('id', self.project.get('code')))
+			project = self.project.get('id', self.project.get('code'))
+			if not project:
+				# WHAAAAAAAAT - bug on Randi's machine. Fix later, just hack it now
+				project = 'kutoppen'
+			self.project = projectcache.get(project)
 
 		self.set_context(self.project, self.project)
 		self.saveSettings()
