@@ -316,7 +316,7 @@ def get_paths(projectname = '',
 		args['nuke_denoise_template_5k'] = "G:/solan3/footage/templates/solan3_denoise_template_J_OPS_5k_v001.nk"
 		args['nuke_cleanup_template']    = "G:/solan3/footage/templates/solan3_cleanup_template_v001.nk"
 		args['nuke_geotrack_template']    = "G:/solan3/footage/templates/solan3_cleanup_template_v001.nk"
-		args['nuke_comp_template']       = "G:/solan3/footage/templates/solan3_geotrack_template_v001.nk"
+		args['nuke_comp_template']       = "G:/solan3/footage/templates/solan3_comp_template_v001.nk"
 
 	# audio
 	if get_audio and not dont_use_db:
