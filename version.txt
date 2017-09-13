@@ -1,5 +1,5 @@
-3.0-PySide2
-3.0-PySide2
+3.0-PySide2-beta2
+3.0-PySide2-beta2
 doc:3.0-beta17x
 released:2016-11-07
 
@@ -813,7 +813,7 @@ DING DANG DONG
     - Rv huh? Fps error on Knutsen
     - Fetch Task.status_changed for shot/asset page tasks
     - Cleanup task_summary, works w new Tripletex format; added Task.status_changed
-    - Shotcards weekly overview print: Fixed æøå error; join extra_layers to string
+    - Shotcards weekly overview print: Fixed ï¿½ï¿½ï¿½ error; join extra_layers to string
     - User/login menu improved - show local users on top, separate task and none-task users
     - Goddamn asset type completer - better, but gets hidden in bottom of view
     - Removed redundant emit_filters_changed() methods from sidebar subclasses -
@@ -947,7 +947,7 @@ DING DANG DONG
 
 2.6.1b - 2016-05-30
 * Fixed ShotCards weekly overview print:
-  - Fixed æøå error
+  - Fixed ï¿½ï¿½ï¿½ error
   - join extra_layers to string
 * Refactor/cleanup:
   - Moved date cells
@@ -1108,7 +1108,7 @@ This is the first Animando/Elias Qshot version
   - shot details widgets: A lot of cleanup, remove/comment trash
   - Add cut_data column (solan2); show summary html
   - Step icons can be used for statuses with same name.
-  - Do allow ÆØÅ in asset names
+  - Do allow ï¿½ï¿½ï¿½ in asset names
   - Shot name search - MULTI SHOT SEARCH - comma or space separated
   - Removed a LOT of old Rv shit
   - Project fps/resolution
@@ -1144,9 +1144,9 @@ This is the first Animando/Elias Qshot version
   - Version lightBlue
   - Enforce using render as step, not light
   - Improve batch setting Version layer
-  - ScheduleBoard - goddamn unicode KNEKKEBRØD
+  - ScheduleBoard - goddamn unicode KNEKKEBRï¿½D
   - Elias status wishlist on all
-  - retire æøå
+  - retire ï¿½ï¿½ï¿½
   - Finish Shoot Note box
   - setComboValue skipMissing argument
 
@@ -1893,7 +1893,7 @@ Nuke QRead for Kongsberg probably works
 * v8 - 2015-06-08
   - Use Nuke 9/3 chunks for denoise
 * v7 - 2015-06-03
-  - Fixed copy command - æøå and visible columns
+  - Fixed copy command - ï¿½ï¿½ï¿½ and visible columns
   - Intro docs
 * v6 - 2015-05-27
   - Copy Scan For Versions command to clipboard
