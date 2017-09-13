@@ -47,7 +47,8 @@ if CONFIG.VERSIONS_IN_SHOTLIST:
 	LOAD_COLUMNS['Version']['main'].append('Version.movie_path')
 
 
-def add_master_version_to_shot(entities, step,
+def add_master_version_to_shot(entities,
+                               step='date',
                                inject=False,
                                inject_thumbnail=None,
                                columns = False,
@@ -66,12 +67,11 @@ def add_master_version_to_shot(entities, step,
 		return []
 	caller += 'reader_new.add_master_version_to_shot >'
 
-	step = step or 'date'
 	if isinstance(step, basestring) and '{' in step:
-		raise qshot.ArgumentError('This is NOT supposed to happen any longer, you shit')
+		raise qshot.ArgumentError('This is NOT supposed to happen any longer')
 
 	if isinstance(step, dict):
-		raise qshot.ArgumentError('This is NOT supposed to happen any longer, you shit')
+		raise qshot.ArgumentError('This is NOT supposed to happen any longer')
 ##		# oh what the fuck fuck
 ##		# todo: solve this!
 ##		if 'code' in step:

@@ -815,6 +815,13 @@ class QshotWindow(qtwindow.MainWindow):
 			import qshot.commands
 			qshot.commands.export_webpage(what, entities)
 
+		elif what=='set_dirty':
+			page = self.page()
+			if page.pageType==args['page_type'] and page.projectname==args['projectname']:
+				page.reloadGridFromPage()
+			else:
+				warnings.warn('set_dirty not implemented on hidden pages')
+
 		elif what == 'export_excel':
 			page = self.page()
 			controller = self.parent().parent().CONTROLLER

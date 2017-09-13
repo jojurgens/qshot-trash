@@ -398,6 +398,7 @@ class ViewContextMenu(QtGui.QMenu):
 		self.__debug('')
 		self.thumbnailMenu = ThumbnailMenu(self)
 		self.thumbnailMenu.setTitle('Thumbnails')
+		self.thumbnailMenu.signal_command.connect(self.signal_command)
 
 		#subMenu = CONFIG2.thumbnails_always_submenu\
 		#    and not QtGui.QApplication.keyboardModifiers() & Qt.ControlModifier
@@ -529,7 +530,6 @@ class ThumbnailMenu(QtGui.QMenu):
 		signal_thumbnail_command = parent.signal_thumbnail_command
 		signal_refresh_thumbnails = parent.signal_refresh_thumbnails
 		single = parent.single
-		self.DADDY = parent
 
 
 		if entity_type=='Shot':
@@ -682,28 +682,32 @@ class ThumbnailMenu(QtGui.QMenu):
 
 
 class ThumbnailMenu(QtGui.QMenu):
+	__debug = register_logger(_LOGNAME+'.ThumbnailMenu').debug
+	signal_command = QtCore.Signal(str, dict)
+
 	def __init__(self, parent):
 		super(ThumbnailMenu, self).__init__(parent)
 		self._mouseClickPosition = QtGui.QCursor.pos()
-		DADDY = parent
+		self.DICT = self.__dict__
+		self.DADDY = parent
 		subMenu = self
 		self._actions = {}
 
 		# this was extracted from main menu class, so still using some
 		# functionality from DADDY, cause I'm lazy
-		self.entity_type = DADDY.entity_type
-		self.first = DADDY.first
+		self.entity_type = self.DADDY.entity_type
+		self.first = self.DADDY.first
 
 		if self.entity_type=='Shot':
 			makeAction(self, 'Use as Sequence Thumbnail',
 				        lambda x, kuk=self.first: self.use_as_seqthumb(kuk),
 				        qicons.gui.jpg,
-				        enabled=DADDY.single)
+				        enabled=self.DADDY.single)
 			self.addSeparator()
 
 		if self.entity_type=='Sequence':
 			def refresh_seqthumbs(*x):
-				py = r"c:\qvisten_pipeline\qshot_beta\qshot\thumbnail\maintenance\sequence_thumbnails.py"
+				py = r"C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\thumbnail\maintenance\sequence_thumbnails.py"
 				os.startfile(py)
 
 			self._actions['refresh_all_sequence_thumbnails'] = \
@@ -712,10 +716,9 @@ class ThumbnailMenu(QtGui.QMenu):
 			               qicons.gui.thumbnail_refresh,
 			               enabled=True)
 		else:
-
 			self._actions['refresh_thumbnail'] = \
 			    makeAction(self, 'Refresh Thumbnail',
-			           lambda x: DADDY.signal_thumbnail_command.emit('refresh'),
+			           lambda x: self.DADDY.signal_thumbnail_command.emit('refresh'),
 			           qicons.gui.thumbnail_refresh,
 			           enabled=True)
 
@@ -789,6 +792,7 @@ class ThumbnailMenu(QtGui.QMenu):
 ##			           qicons.gui.thumbnail_refresh, enabled=True)
 
 	def open_thumbnail_parent(self, what):
+		self.__debug('')
 		import datetime # *may* need it for thummbnail eval
 		# hack 2016-03-10
 		data = self.first.sourcedata
@@ -867,8 +871,9 @@ class ThumbnailMenu(QtGui.QMenu):
 		latest_version = qshot.reader2.add_master_version_to_shot([shot])
 		seq._thumbnail = latest_version.values()[0]['_thumbnail']
 		seq.session.commit()
-		self.signal_set_dirty.emit({'page_type': 'Sequence',
-		                            'projectname': data['projectname']})
+		self.signal_command.emit('set_dirty', {'page_type': 'Sequence',
+		                                       'projectname': data['projectname'],
+		                                       'signal_to_gui': 'NOT IMPLEMENTED'})
 		self.setCursor(Qt.ArrowCursor)
 
 
