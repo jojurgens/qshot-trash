@@ -157,7 +157,7 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None)
 			'groups':        'rvio',
 			'omitgroups':    'sm',#['sm','hq'][projectname=='solan2'],# yeah yeah watev
 			'kind':          'rvio',
-			'notes':         '\n'.join([x['movie'] for x in entries]),
+			'notes':         '\n'.join([x['output'] for x in entries]),
 			#'hosts': 'rb25,Stasjon78',
 			'reservations':  'host.processors=1+,global.rvio=1',
 			'package' : {

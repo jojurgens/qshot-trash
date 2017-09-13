@@ -329,6 +329,7 @@ def _get_rvio_command_AND_check_date(entity, output_dir,
 	         'movie': outpath,
 	         'movie_date': None,
 	         'command': cmd,
+	         'delete_existing': False, # not implemented
 	         'edit_info': version.edit_info()}
 
 	# add to NEW, UPDATE or SAME, depending on whether file exists etc
