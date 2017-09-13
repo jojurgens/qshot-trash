@@ -96,7 +96,7 @@ if __name__=='__main__':
         if not entry.get('overwrite') and output.exists(): # this gonna fail on imseq %04d etc
             print 'Skip job %i of %i - %s' % (i+1, len(BATCH_COMMANDS), output)
         else:
-            if entry['delete_existing']:
+            if entry.get('delete_existing'):
                 delete_existing_files(entry['delete_existing'])
             output.parent.mkdir()
             #output.parent.startfile()
