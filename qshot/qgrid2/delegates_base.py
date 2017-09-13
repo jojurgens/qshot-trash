@@ -301,12 +301,15 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 
 		if not self.columnSingle:
 			return
+		if not any([self.columnSingle.editable, self.columnSingle.copyText]):
+			return
 		if self.columnSingle.datatype in ('filmstrip','thumbnail', 'bool'):
 			return
 		if self.columnSingle.showMenuOnDoubleClick:
 			return
 		if not self.editable and self.columnSingle.datatype == 'bool':
 			return
+
 		if item.isGroupingRow:
 			return
 
