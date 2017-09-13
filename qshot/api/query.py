@@ -272,6 +272,7 @@ class QuerySet(object):
 		else:
 			self.order_by(CLS.code)
 
+		self.print_query()
 
 
 	def FANCY_NEW_QUERY(self, conditions):
@@ -450,7 +451,7 @@ class QuerySet(object):
 				undefer = 'cut_data'
 		return defer, undefer
 
-	def print_(self, separator='', print_=True):
+	def print_(self, separator='', print_=False):
 		formatted = sqh.format_query(self.query)
 		if print_:
 			if separator:

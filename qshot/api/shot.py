@@ -38,13 +38,12 @@ def find(*args, **kwargs): # i hink qshot calls reader.find_shots most of the ti
 ##		return _find(*args, **kwargs)
 
 
-def create(
-    code        = '',
-    project = None,
-    sequence = None,
-    assert_unique = True,
-    commit = True,
-    **kwargs):
+def create(code = '',
+           project = None,
+           sequence = None,
+           assert_unique = True,
+           commit = True,
+           **kwargs):
 
 	args = kwargs.copy()
 	args['code'] = code
@@ -245,13 +244,14 @@ def _find(conditions = None,  # args to queryset
 		return queryset.all()
 
 
-def add_master_version_to_shot(shots, step, inject=False):
+def add_master_version_to_shot(shots, step, inject=False, precommit=True):
 	import qshot.api.version as api_version
 	tm = time.time()
 	ids = [s['id'] for s in shots]
 	versions = m.Version.find(m.Version.shot_id.in_(ids),
 		                      m.Version.step==step,
-		                      m.Version.master==True)
+		                      m.Version.master==True,
+	                          precommit=precommit)
 	print 'VERSION QUERY',round(time.time()-tm, 4)
 	#versions = [v.extract() for v in versions]
 	versions = map(api_version._add_version_data, versions)
@@ -631,6 +631,131 @@ def get_neighbours(shot, versions=False):
 	else:
 		return shots[idx-1], shots[idx+1]
 
+
+
+
+
+def link_shots(parent, children, commit=True):
+	"""Set up a parent/child relationship between shots"""
+	parent = base.resolve('Shot', parent)
+	children = base.resolve('Shot', children)
+
+	# INVESTIGATE: Got an SqlAlchemyError setting `child.parent` instead of
+	#`parent.children`: Collection was loaded during event handling.
+	parent.children.extend(children)
+
+	for s in [parent] + children:
+		activity = 	m.Activity('link_shots_%s_%s' % (parent.id, '_'.join(map(str, [x.id for x in children]))),
+		                        group = 'link_shots',
+		                        #_thumbnail = versions.get(shot['id'], ''),
+		                        name = 'Link Shots',
+		                        text = 'Linked shots %s, %s' % (parent.code, ', '.join([x.code for x in children])),
+		                        data = {'parent': parent.ID,
+		                                'children': [c.ID for c in children]},
+		                        entity_type = 'Shot',
+		                        entity_code = s['code'],
+		                        entity_id   = s['id'],
+		                        project_id  = s['project_id'],
+		                        projectname = s['projectname'],
+		                        shot_code   = s['code'],
+		                        shotname    = s['code'],
+		                        shot_id     = s['id'],)
+		activity.add_to_session()
+
+	if commit:
+		parent.commit()
+
+
+##if __name__=='__main__':
+##	link_shots(20056, [20059, 20060])
+
+def create_subshots(parent, childnames, copy_animatic=True):
+	"""Create shots that are parented to main shots"""
+	# TODO: Copy tasks
+	childnames = [c.strip() for c in childnames if c]
+	if not childnames:
+		raise qshot.ArgumentError("No subshots specified")
+	if len(childnames) != len(set(childnames)):
+		raise qshot.ArgumentError("Duplicate subshot names")
+
+	import qconfig.naming as nam
+	for c in childnames:
+		if not nam.is_shotname(c):
+			raise qshot.ArgumentError("'%s' is not a legal shot name" % c)
+		if c.endswith('a'):
+			raise qshot.ArgumentError("Subshot names can't end with 'a'")
+
+
+	import qshot.api.duplicate as api_duplicate
+	parent = base.resolve('Shot', parent)
+
+	children = []
+	for childname in childnames:
+		dupe = api_duplicate.DuplicateShot(parent, code=childname)
+		dupe.execute(add_comment=False)
+		children.append(dupe)
+		if copy_animatic:
+			versions = dupe.duplicate_versions(steps='animatic', master=True)
+			if not versions:
+				dupe.duplicate_versions(steps='animatic', master=False)
+	parent.commit()
+
+	# Project specific hack to make this work on Solan 3
+	if parent.projectname=='solan3':
+		import qshot.api.task as api_task
+		for step in ('animatic', 'xsheet', 'shoot', 'editorial', 'denoise',
+		             'cleanup', 'geotrack', 'vfx','vfx_3d', 'comp', 'textless'):
+			for child in children:
+				status = 'omt' if step in ('animatic','editorial','xsheet') else 'wtg'
+				api_task.create(child.duplicate, step=step, status=status, commit=False)
+
+	child_ids =  '_'.join(map(str, [c.duplicate.id for c in children]))
+	child_names = ', '.join([c.duplicate.code for c in children])
+
+	# Investigate - seems model.Entity.init_on_load() isnt called when creating new records
+	[c.duplicate._set_id() for c in children] # This
+	child_hashes = [c.duplicate.ID for c in children]
+
+	activity = 	m.Activity('duplicate_shot_%s_%s' % (parent.id, child_ids),
+	                        group = 'duplicate_shot',
+	                        name = 'Duplicate Shot',
+	                        text = 'Duplicated shot %s as %s' % (parent.code, child_names),
+	                        data = {'parent': parent.ID,
+	                                'children': child_hashes})
+	activity._set_stupid_shotdata(parent)
+	activity.add_to_session()
+
+	link_shots(parent, [c.duplicate for c in children])
+
+	for child in children:
+		s = child.duplicate
+		activity = 	m.Activity('duplicate_shot_%s_%s' % (parent.id, s.id),
+                              group = 'duplicate_shot',
+                              name = 'Duplicate Shots',
+                              text = 'Duplicated shot %s. New shot: %s' % (parent.code, s.code),
+                              data = {'parent': parent.ID,
+		                              'shot': s.ID,
+                                      'children': child_hashes})
+		activity._set_stupid_shotdata(s)
+		activity.add_to_session()
+
+	parent.commit()
+	return children
+
+##if __name__=='__main__':
+##	create_subshots(26515, ['q007.0_s001.0b','q007.0_s001.0c'], True)
+
+def is_subshot(shotname):
+	"""Cheap hack that just checks if shot is correctly named, and if last character is a-z"""
+	import string
+	import qconfig.naming as nam
+	return nam.is_shotname(shotname) and shotname[-1] in list(string.ascii_letters)
+
+def _subshot_ugly_xsheet_hack(paths):
+	from qshot import Path
+	paths['xsheet'] = Path(paths['xsheet'].parent[:-1], paths['xsheet'].name)
+	return paths
+
 if __name__=='__main__':
 	def _test_get_neighbours(shot, expect):
 		before, after = get_neighbours(shot)
@@ -649,6 +774,7 @@ if __name__=='__main__':
 	_test_get_neighbours(26453, (None, None))
 	_test_get_neighbours(27929, (None, 27930))
 	_test_get_neighbours(27930, (27929, None))
+
 
 # 21 s01*
 # 21 1* - not 10 11 2
@@ -796,7 +922,6 @@ def get_next_shotnumber(shots, insert_after=None):
 		return shotnum
 	raise NotImplementedError('insert_after')
 
-##if __name__=='__main__':
 ####	test_clean_searchtext()
 ####	test_split_seq_shot()
 ##	test_wildcard_text(True)

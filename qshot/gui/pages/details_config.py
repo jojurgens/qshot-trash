@@ -11,6 +11,8 @@ def getPageConfig(projectname, refresh=False):
 		import qshot.gui.pages.details_config_hakke as pageConfig
 	elif 'elias' in projectname:
 		import qshot.gui.pages.details_config_elias as pageConfig
+	elif 'kutoppen' in projectname:
+		import qshot.gui.pages.details_config_kutoppen as pageConfig
 	else:
 		import qshot.gui.pages.details_config_odd as pageConfig
 	if refresh:
@@ -182,7 +184,6 @@ def get_animators(projectname):
 def get_assets(projectname):
 	assets = sqh.execute(("SELECT id, code, shortname,type FROM Asset "
 		                   "WHERE projectname='%s' AND retired=0 "
-		                   "AND track_shots=1 "
 	                       "ORDER BY code") % projectname)
 	return [x for x in assets if x['type']]
 
@@ -237,6 +238,12 @@ def get_locations(projectname):
 	         " GROUP BY location ORDER BY location") % projectname
 	return [x['location'].strip() for x in sqh.execute(query) if x['location']]
 
+def get_shoot_machines(projectname):
+	query = ("SELECT machine FROM Take WHERE projectname='solan3'"
+	         " AND take.retired=0 AND machine!='' AND machine IS NOT NULL"
+	         " AND machine NOT IN ('smunit11','stasjon70','stasjon75')"
+	         " GROUP BY machine ORDER  BY machine")
+	return [x['machine'].strip() for x in sqh.execute(query) if x['machine']]
 
 LUT = ['Interior', 'Exterior', 'Night']
 MOCO = '''
@@ -277,6 +284,7 @@ TEXTSEARCH_COLUMNS = [
     ['Animation',     'sm_anim'],
     ['Layers',        'sm_passes'],
     ['Set Comments',  'sm_set'],
+    ['Description',   'description'],
     ['Location',      'location'],
     ['Camera',        'sm_camera'],
     ['Camera Move',   'sm_moco'],

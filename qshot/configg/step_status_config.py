@@ -48,6 +48,7 @@ _ = sdict
 import qshot.configg.step_status_config_ODD as conf_odd
 import qshot.configg.step_status_config_knerten4 as conf_k4
 import qshot.configg.step_status_config_elias as conf_elias
+import qshot.configg.step_status_config_kutoppen as conf_kutoppen
 import qshot.configg.step_status_config_olsenbanden_2016 as conf_olsen
 
 CLEAN = 'cleanup'
@@ -93,6 +94,8 @@ _STATUS_DEFAULT_SOLAN3 = ['wtg', 'rdy', 'ip',  'rev', 'rej',
                           'apr', 'fin', 'smhld', 'hld', 'omt']
 _t = _TASK_STATUS_SOLAN3 = _(default   = _STATUS_DEFAULT_SOLAN3[:],
                              xsheet    = ['urg','rdy','ip','rev','rej','fin','omt','hld'],
+                             geotrack  = ['wtg', 'rdy', 'ip',  'rev', 'rej',
+                                          'apr', 'wish', 'fin', 'smhld', 'hld', 'omt'],
                              editorial  = ['audio_xsheet_error','audio_error',
                                            'edit_error','conform_error',
                                            'retime','length_change',
@@ -103,8 +106,9 @@ _t = _TASK_STATUS_SOLAN3 = _(default   = _STATUS_DEFAULT_SOLAN3[:],
                              comp      = _STATUS_DEFAULT_SOLAN3[:],
                              cleanup   = _STATUS_DEFAULT_SOLAN3[:],
                              vfx       = _STATUS_DEFAULT_SOLAN3[:])
-for step in ('vfx', 'cleanup', 'comp'):
-	#_TASK_STATUS_SOLAN3[step].insert(2, 'urg')
+
+for step in ('cleanup', 'geotrack', 'vfx','vfx_3d', 'comp'):
+	_t[step].insert(2, 'urg')
 	_t[step].insert(_t[step].index('rev'), 'view')
 	_t[step].insert(_t[step].index('fin'), 'wish')
 
@@ -125,7 +129,7 @@ CONFIG = _(
     # pipeline steps that have footage which can be played in rv
     playable_steps = ['animatic', 'animatic1', 'animatic2', 'animatic3',
                       'layout','block','anim','sim','light','render',CLEAN,
-                      'denoise', 'fx', VFX,'comp','plate','mocap',
+                      'denoise', 'fx', VFX,'comp','geotrack','plate','mocap',
                       'shoot', 'clean','slap', 'offline', 'color2d',
                       'water','cache_anim'],
 
@@ -242,8 +246,9 @@ CONFIG = _(
                 ),
             steps = _(
                 Asset = ('design', ),
-                Sequence = ('xsheet', 'shoot', 'cleanup', 'vfx', 'comp'),
-                Shot = ('animatic', 'xsheet', 'shoot', 'editorial', 'denoise', 'cleanup', 'vfx','vfx_3d', 'comp', 'textless'),)),
+                Sequence = ('xsheet', 'shoot', 'cleanup', 'geotrack', 'vfx', 'vfx_3d', 'comp'),
+                Shot = ('animatic', 'xsheet', 'shoot', 'editorial', 'denoise',
+                        'cleanup', 'geotrack', 'vfx','vfx_3d', 'comp', 'textless'),)),
 
 
         hakkebakke = _(
@@ -294,6 +299,7 @@ CONFIG = _(
         odd      = conf_odd.ODD_PIPELINE_STEPS,
         knerten4 = conf_k4.K4_PIPELINE_STEPS,
         elias    = conf_elias.ELIAS_PIPELINE_STEPS,
+        kutoppen = conf_kutoppen.PIPELINE_STEPS,
         olsenbanden_2016 = conf_olsen.PIPELINE_STEPS,
         olsenbanden_2017 = conf_olsen.PIPELINE_STEPS,
 
@@ -515,7 +521,8 @@ def get_step_icon(step):
 	    'stbrd_2':       qicons2.qshot.storyboard,
 	    'stbrd_3':       qicons2.qshot.storyboard,
 	    'stbrd_3':       qicons2.qshot.storyboard,
-	    'vfx_3d':        qicons2.shotgun.Asset
+	    'vfx_3d':        qicons2.shotgun.Asset,
+	    'geotrack':      qicons2.qshot.model
 
 	}
 	for x in ('block2d','anim2d','clean2d','color2d'):

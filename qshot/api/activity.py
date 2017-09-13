@@ -79,6 +79,8 @@ ACTIONS = {
         'show_thumbnail': True,
         'icon': qicons.shotgun.Version},
 
+    'link_shots':       {'icon': qicons.actions.link},
+    'duplicate_shot':   {'icon': qicons.shotgun.Shot_duplicate},
     'import_edl':       {'icon': qicons.shotgun.Cut},
     'take_created':     {'icon': qicons.film.camera_negative},
     'take_shoot':       {'icon': qicons.film.camera_negative},
@@ -248,13 +250,13 @@ def shot_renamed(projectname='', events=False):
 			continue
 
 		activity = 	Activity(code,
-				                name           = action['name'],
-				                group          = group,
-				                event_id       = event['id'],
-				                created_by_str = event['user'],
-				                created_at     = event['created_at'],
-				                #created_by_id = event['created_by_id'],
-				                text           = text)
+		                    name           = action['name'],
+		                    group          = group,
+		                    event_id       = event['id'],
+		                    created_by_str = event['user'],
+		                    created_at     = event['created_at'],
+		                    #created_by_id = event['created_by_id'],
+		                    text           = text)
 		data = _add_shot_data(activity, shot)
 
 		activity.add_to_session()
@@ -486,7 +488,7 @@ def take_shoot(projectname):
 		if ac.entity_id in by_take:
 			print 'ERROR: duplicate entries'
 		by_take[ac.entity_id] = ac
-	
+
 	new_records, updated_records = [], []
 
 	for take in takes: # entity = takes[0]
@@ -535,7 +537,7 @@ def take_shoot(projectname):
 			ac.created_at     = take.started
 			ac.created_by_id  = None
 
-		if UPDATE:	
+		if UPDATE:
 			data = dict((k, take[k]) for k in ['animator',
 		                                         'code',
 		                                         'finished',
@@ -1037,7 +1039,7 @@ def main():
 	    #'take_shoot':          [],
 	    #'shot_created':        [],
 	    #'version_created':     [],
-	    'shot_length_changed': active_projects} 
+	    'shot_length_changed': active_projects}
 
 	result = dict((k, {}) for k in CONFIG.keys())
 
@@ -1056,8 +1058,8 @@ def main():
 		tm = time.time()
 		result['take_shoot'] = take_shoot(project)
 		print "\nACTIVITY: take_shoot('%s'): %s sec - Created %i, updated %i entries" \
-	          % (project, round(time.time()-tm, 3), 
-		         len(result['take_shoot'][0]), 
+	          % (project, round(time.time()-tm, 3),
+		         len(result['take_shoot'][0]),
 		         len(result['take_shoot'][1]))
 		m.Activity._replace_sessions(print_=False)
 

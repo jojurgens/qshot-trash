@@ -19,7 +19,6 @@ import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
 
 import qshot.config as CONFIG
-import qshot.configg.gui as config2
 import qshot.config_tasks as config_tasks
 import qshot.api.requests as requests
 import qshot.api.asset as api_asset

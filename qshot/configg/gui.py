@@ -3,7 +3,7 @@ import qshot
 from qshot.lib.dicts import sdict
 class UserError(Exception):
 	pass
-class DatabaseError(BaseException):
+class DatabaseError(Exception):
 	pass
 
 
@@ -16,7 +16,6 @@ else:
 	SCHEME = 'dark'
 #SCHEME = 'light'
 
-sql_echo = False
 sql_echo_updates = False
 note_space = True
 
@@ -61,11 +60,16 @@ projects = {
 }
 
 def hasMainTabs(config_page):
-	return config_page['page_type']=='Shot'\
-			   and not config_page['is_subtab']\
-		       and config_page['projectname'] in ('solan2','solan3','hakkebakke', 'odd',
-	                                              'hakkebakke_purgatory', 'solan3_purgatory',
-	                                              'knerten4')
+	if config_page['page_type']=='Shot'\
+			   and not config_page['is_subtab']:
+		if config_page['projectname'] in ('solan2','solan3','hakkebakke', 'odd',
+		                                  'hakkebakke_purgatory', 'solan3_purgatory'):
+			return True
+		else:
+			return config_page['projectname']=='kutoppen' \
+			       and qshot.USERNAME in ('jo','arnfinn','morten')
+
+
 
 grids = {
     'enableDragXXX': ['Asset','Assetfile', 'Version', 'Shot', 'Note', 'Movie', 'Take'],

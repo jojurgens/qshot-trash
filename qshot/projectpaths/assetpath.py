@@ -435,7 +435,12 @@ class AssetStepDir(_AssetPathBase):
 		files = [
 			self,
 			Folder('{root}/{step}/dev'.format(**self.__dict__))]
-		#return files
+
+		if self.projectname=='kutoppen' and self.step in ('model','look'):
+			# Qvisten project hack
+			files.append(Folder('{root}/texture/dev/fbx'.format(**self.__dict__)))
+			files.append(Folder('{root}/output/model'.format(**self.__dict__)))
+			files.append(Folder('{root}/output/look'.format(**self.__dict__)))
 
 		if '_master' in self.__dict__:
 			KeyError('_master #9790')

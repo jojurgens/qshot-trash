@@ -103,7 +103,7 @@ FISK FJERT KUK
 </div-->
 <br><br>
 
-<strong><font size="+4"><img src="images/logo.png" width="148" height="51"></font><font size="+1"> 2.6.7</font></strong>
+<strong><font size="+4"><img src="images/logo.png" width="148" height="51"></font><font size="+1"> 2.6.9</font></strong>
 <hr style="
     border: 0;
     height: 0;
@@ -122,6 +122,61 @@ FISK FJERT KUK
 <br>
 <br>
 <!-- end top links-->
+<h1><!-- end top links-->
+  Qshot 2.6.9 beta 5</h1>
+<p>Added an option to create shots that are children of other shots. The main use for these is when we have split screens or TV screens, where we need to animate each layer separately. </p>
+<p>Qshot now allows having an extra character in shot names. So when you run out of decimals, you can name a shot q001.0_s001.0b, q001.0_s001.0c, etc</p>
+<p>Grini:<br>
+  - 
+Shots are automatically copied to server and submitted to denoise when Shoot task is set to Final.<br>
+- Fixed the Check Conform command<br>
+- Various bugfixes on 
+auto-setting take statu when finishing a shoot
+</p>
+<p>Changed the behaviour of the Shot Data filter box in the Shot page. Previously, when serach for shots with Solan and Ludvig, for example, Qshot would show only shots containing <em>both</em> characters. Now it shows shots containing <em>either</em>.</p>
+<p>Updated Tripletex sync for Kutoppen.</p>
+<p>When creating folders for the Model step, Qshot also creates the Texture folders.</p>
+<p>Good old MovieDrop works again (open it from QLaunch). You can use this to generate Quicktimes from image sequences. Just drag and drop a folder into the window.</p>
+<p>The TaskStatus window shows status summaries for Kutoppen assets. </p>
+<pre style="background-color:rgb(51,51,51); font-size:11px" >
+* Stop Motion
+  - Auto denoise when completing shoot tasks (Alvaro request)
+  - Solan scan footage fixes - avoid '_5k' in all denoise version names
+  - Submit denoise with custom templates (clipping)
+
+* Shot Sidebar
+  Changed search behaviour when searching for Chars, Props, Sets in ShotList.
+  Match is OR, not AND (eg shots with Solan OR Ludvig)
+  - CheckBox combo in Shotdata filters box (alvaro request)
+  - sidebar_filters_compat._Box_FilterRows__getClearableComboFilters
+  - Removed api.query_condition
+  - sidebar_filters_compat.Box_SmShotData__getCondition
+  -  MultiChoice filtering (filter refactor $2017-07-11-multiChoiceCombo
+     in ShootData box)
+  - 3.0 compat
+
+* Create subshots 
+  - Refactoring to support extra character in shot names
+  - model parent/child works (kind'a)
+  - improved api duplicate_shot()
+  - show parent/child shots in gui
+
+* RV play neighbours (alvaro request) - api.shot.get_neighbours()
+* Moved some classes to gui.columns (3.0 compat):
+  AssetPathMenu, AssetPathCell, SecondsCell, EditSummaryCell, AssetCheckBoxDelegate,
+  TimeCodeColumn, TimeCodeDelegate, TimeCodeCell
+* reader_compat.load_takes()
+* Disable header _setMemoryInfo()
+* Some random color cleaning and debug printing
+* Clean imports - config_tasks
+* Thumbnail path: Use test folder when running test db
+* Repaired MovieDrop again
+* Unittest sql schema
+* Added api.query_custom.py - moved/renamed m2m_query_hack() > filter_shots_by_assets()
+
+
+</pre>
+<p>
 
 
 <h1><!-- end top links-->

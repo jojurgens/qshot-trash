@@ -102,6 +102,10 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 					# Skip shots whose status has been set to Omit
 					return
 
+				if OPTIONS.get('skip_subshots')\
+				   and e.get('parent_id') and len(entities) > 1:
+					return
+
 				source = ''
 				version = e.get('version_latest', {})
 				audio, audio_offset = e['audio'], e['audio_offset'] # 2014-10-13 - use audio from shot

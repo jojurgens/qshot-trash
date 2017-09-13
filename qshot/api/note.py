@@ -265,6 +265,7 @@ def _get_linked_entity_from_tasks(tasks, linked):
 ##		NOTE.link_code = ','.join([x.code for x in linked])
 ##		NOTE.linked_entity_type = linked[0]['entity_type']
 
+
 def _link_note_to_version(note, versions, auto_create_tasks):
 	note.shots = [x.shot for x in versions]
 	note.linked_entity_type = 'Shot' # eggghh
@@ -301,12 +302,19 @@ def update_note(note,
 		# session if an exception is raised at any point while creating the note
 		note = base.resolve('Note', note)
 
-	if isinstance(d['author'], m.User):
-		# Man, this sucks - arent Note.author linked to users for real?
-		d['author'] = d['author'].shortname
+	##if isinstance(d['author'], m.User):
+	##	# Man, this sucks - arent Note.author linked to users for real?
+	##	d['author'] = d['author'].shortname
+
+	# 2.2.9 merge - I think this is the Espen fix
+	if d['author'] is not None \
+	   and (hasattr(d['author'], 'shortname') or isinstance(d['author'], dict)):
+		note.author = d['author']['shortname']
+	else:
+		note.author = d['author']
 
 	for k,v in d.items():
-		if v:
+		if k!='author' and v:
 			if not hasattr(m.Note, k):
 				raise qshot.SchemaError(k)
 			if v == qshot.NULL:

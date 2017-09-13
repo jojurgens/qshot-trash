@@ -1,3 +1,4 @@
+
 # -*- coding: utf-
 # 2.6
 __all__ = ['main','QshotWindow']
@@ -43,20 +44,20 @@ from qshot.gui.splashscreen import SPLASH
 import qshot.application
 SPLASH.showMessage('Loading Scripts', True)
 import qshot.config as CONFIG
-SPLASH.showMessage('Loaded config', True)
+SPLASH.showMessage('Loaded config', False)
 import qshot.configg.gui as config_gui
-SPLASH.showMessage('Loaded config_gui', True)
+SPLASH.showMessage('Loaded config_gui', False)
 from qshot.lib.qpath import Path
-SPLASH.showMessage('Loaded qpath', True)
+SPLASH.showMessage('Loaded qpath', False)
 import qshot.qt.window as qtwindow
-SPLASH.showMessage('Loaded qtwindow', True)
+SPLASH.showMessage('Loaded qtwindow', False)
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
-SPLASH.showMessage('Loaded qicons', True)
+SPLASH.showMessage('Loaded qicons', False)
 import qshot.gui.main_pages
-SPLASH.showMessage('Loaded main_pages', True)
+SPLASH.showMessage('Loaded main_pages', False)
 import qshot.gui.misc as misc
-SPLASH.showMessage('Loaded misc', True)
+SPLASH.showMessage('Loaded misc', False)
 
 from qshot.lib.dicts import DictMixin
 import qshot.gui.scratch as scrath
@@ -361,7 +362,7 @@ class QshotWindow(qtwindow.MainWindow):
 		def _toggle_project(*x):
 			self.__debug('')
 			default = CONFIG.default_projects['solan3']
-			alternate = CONFIG.default_projects['elias']
+			alternate = CONFIG.default_projects['kutoppen']
 			if self.project['code'] not in (default['code'],alternate['code']):
 				self.set_project(default)
 			elif self.projectname==alternate['code']:
@@ -686,7 +687,7 @@ class QshotWindow(qtwindow.MainWindow):
 		implemented in a much better way"""
 		page = self.pages.pages[args['page_type']].get(args['projectname'])
 		if page:
-			page.GRID.reload('set_dirty', busyCursor=False)
+			page.reloadGrid(caller='set_dirty', busyCursor=False)
 
 	def _set_initial_page(self):
 		# add the initial page
@@ -1049,6 +1050,7 @@ class QshotWindow(qtwindow.MainWindow):
 _INSTANCE = None
 def main(*args, **kwargs):
 	qshot._save_session_info()
+
 	args = list(args)
 	args.append('load:Shot/21716')
 	load_entity = []

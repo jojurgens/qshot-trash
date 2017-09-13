@@ -559,7 +559,8 @@ class Ui_MainWindow(object):
 
 		self.verticalLayout_2.addWidget(self.l_maya)
 		self.l_maya2 = QtGui.QLabel(self.widget_2)
-		self.l_maya2.setMaximumSize(QtCore.QSize(16777215, 13))
+		self.l_maya2.setMinimumSize(QtCore.QSize(0, 25))
+		self.l_maya2.setMaximumSize(QtCore.QSize(16777215, 25))
 		self.l_maya2.setStyleSheet(_fromUtf8("color:gray"))
 		self.l_maya2.setText(_fromUtf8(""))
 		self.l_maya2.setAlignment(QtCore.Qt.AlignCenter)
@@ -605,7 +606,8 @@ class Ui_MainWindow(object):
 
 		self.verticalLayout_4.addWidget(self.l_houdini)
 		self.label_2 = QtGui.QLabel(self.widget_2)
-		self.label_2.setMaximumSize(QtCore.QSize(16777215, 9))
+		self.label_2.setMinimumSize(QtCore.QSize(0, 25))
+		self.label_2.setMaximumSize(QtCore.QSize(16777215, 26))
 		self.label_2.setText(_fromUtf8(""))
 		self.label_2.setObjectName(_fromUtf8("label_2"))
 
@@ -649,7 +651,8 @@ class Ui_MainWindow(object):
 
 		self.verticalLayout_9.addWidget(self.l_nuke)
 		self.label_3 = QtGui.QLabel(self.widget_2)
-		self.label_3.setMaximumSize(QtCore.QSize(16777215, 9))
+		self.label_3.setMinimumSize(QtCore.QSize(0, 25))
+		self.label_3.setMaximumSize(QtCore.QSize(16777215, 18))
 		self.label_3.setText(_fromUtf8(""))
 		self.label_3.setObjectName(_fromUtf8("label_3"))
 
@@ -687,17 +690,17 @@ class Ui_MainWindow(object):
 		self.b_rv.setObjectName(_fromUtf8("b_rv"))
 
 		self.verticalLayout_5.addWidget(self.b_rv)
-		self.ll_nuk_3 = QtGui.QPushButton(self.widget_2)
-		self.ll_nuk_3.setMaximumSize(QtCore.QSize(16777215, 18))
-		self.ll_nuk_3.setStyleSheet(_fromUtf8("QPushButton{\n"
+		self.l_rv = QtGui.QPushButton(self.widget_2)
+		self.l_rv.setMaximumSize(QtCore.QSize(16777215, 18))
+		self.l_rv.setStyleSheet(_fromUtf8("QPushButton{\n"
 "    color:white;\n"
 " }QPushButton::pressed {\n"
 "    border: 1px transparent;\n"
 " }"))
-		self.ll_nuk_3.setFlat(True)
-		self.ll_nuk_3.setObjectName(_fromUtf8("ll_nuk_3"))
+		self.l_rv.setFlat(True)
+		self.l_rv.setObjectName(_fromUtf8("l_rv"))
 
-		self.verticalLayout_5.addWidget(self.ll_nuk_3)
+		self.verticalLayout_5.addWidget(self.l_rv)
 		self.label_4 = QtGui.QLabel(self.widget_2)
 		self.label_4.setMaximumSize(QtCore.QSize(16777215, 9))
 		self.label_4.setText(_fromUtf8(""))
@@ -778,17 +781,17 @@ class Ui_MainWindow(object):
 		self.b_qubelocker.setObjectName(_fromUtf8("b_qubelocker"))
 
 		self.verticalLayout_11.addWidget(self.b_qubelocker)
-		self.l_nukex = QtGui.QPushButton(self.widget_2)
-		self.l_nukex.setMaximumSize(QtCore.QSize(65, 18))
-		self.l_nukex.setStyleSheet(_fromUtf8("QPushButton{\n"
+		self.l_qubelocker = QtGui.QPushButton(self.widget_2)
+		self.l_qubelocker.setMaximumSize(QtCore.QSize(65, 18))
+		self.l_qubelocker.setStyleSheet(_fromUtf8("QPushButton{\n"
 "    color:white;\n"
 " }QPushButton::pressed {\n"
 "    border: 1px transparent;\n"
 " }"))
-		self.l_nukex.setFlat(True)
-		self.l_nukex.setObjectName(_fromUtf8("l_nukex"))
+		self.l_qubelocker.setFlat(True)
+		self.l_qubelocker.setObjectName(_fromUtf8("l_qubelocker"))
 
-		self.verticalLayout_11.addWidget(self.l_nukex)
+		self.verticalLayout_11.addWidget(self.l_qubelocker)
 		self.l_qwiki2_2 = QtGui.QLabel(self.widget_2)
 		self.l_qwiki2_2.setMaximumSize(QtCore.QSize(16777215, 9))
 		self.l_qwiki2_2.setText(_fromUtf8(""))
@@ -819,9 +822,9 @@ class Ui_MainWindow(object):
 		self.l_maya.setText(_translate("MainWindow", "Maya", None))
 		self.l_houdini.setText(_translate("MainWindow", "Houdini", None))
 		self.l_nuke.setText(_translate("MainWindow", "Nuke", None))
-		self.ll_nuk_3.setText(_translate("MainWindow", "Rv", None))
+		self.l_rv.setText(_translate("MainWindow", "Rv", None))
 		self.l_qube.setText(_translate("MainWindow", "Qube", None))
-		self.l_nukex.setText(_translate("MainWindow", "QubeLocker", None))
+		self.l_qubelocker.setText(_translate("MainWindow", "QubeLocker", None))
 
 
 if __name__ == "__main__":

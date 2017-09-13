@@ -193,7 +193,7 @@ def show_qtake__called_from_takepage(page, noisy=True):
 ##	return gui
 
 
-def submit_denoise(takes, five_k=False, force=False):
+def submit_denoise(takes, five_k=False, force=False, template=''):
 	import qshot.apps.sm_raw_to_exr.denoise as denoise
 	import qshot.programs.dragon.scan_scene as scan
 	from qshot.config_tasks import STATUSES
@@ -202,7 +202,7 @@ def submit_denoise(takes, five_k=False, force=False):
 	if force:
 		for take in takes:
 			take_db = scan.scan_takedir(take)
-			jobs = denoise.submit(take, five_k=five_k)
+			jobs = denoise.submit(take, five_k=five_k, template=template)
 			result.extend(map(str, jobs))
 	else:
 		for take in takes:
@@ -230,7 +230,7 @@ def submit_denoise(takes, five_k=False, force=False):
 				continue
 
 			take_db = scan.scan_takedir(take)
-			jobs = denoise.submit(take, five_k=five_k)
+			jobs = denoise.submit(take, five_k=five_k, template=template)
 			result.extend(map(str, jobs))
 	if result:
 		result = ('Submitted %i Qube job(s) %s'\
@@ -251,9 +251,9 @@ def move_to_server_guicommand(parent, projectname, shotnames):
                                   % (len(shotnames), ['','s'][len(shotnames)>1]),
                                   QtGui.QMessageBox.Ok)
 
-def submit_denoise_guicommand(parent, takes, five_k=False, force=False):
+def submit_denoise_guicommand(parent, takes, five_k=False, force=False, template=''):
 	from qshot.qt import QtGui
-	result, errors = submit_denoise(takes, five_k, force)
+	result, errors = submit_denoise(takes, five_k, force, template)
 	text = ''
 	if errors:
 		text = (errors + '\n\n' + result) if result else errors
@@ -264,7 +264,7 @@ def submit_denoise_guicommand(parent, takes, five_k=False, force=False):
 	                                       QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 	                                       QtGui.QMessageBox.Yes)
 		if reply == QtGui.QMessageBox.Yes:
-			submit_denoise_guicommand(parent, five_k, True)
+			submit_denoise_guicommand(parent, takes, five_k=five_k, force=True)
 	elif result:
 		QtGui.QMessageBox.information(parent, 'Submit Denoise', result,
 	                                  QtGui.QMessageBox.Ok)

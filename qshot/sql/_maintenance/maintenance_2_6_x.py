@@ -83,18 +83,17 @@ def check_assetpaths(projectname, asset_ids=None, commit=True, events=False):
 	#prinxt '\n'.join([a.path_root for a in assets if a.path_root])
 
 	for ass in assets:
-		assname = ass.code
-		if assname.endswith('_props'):
+		isinstance(ass, m.Asset)
+		if projectname=='knutsen' and ass.code.endswith('_props'):
 			continue
-		if 'EXTW' in assname:
+		if 'EXTW' in ass.code:
 			ass
-		# get template path
-		from qshot.projectpaths.resolve_path import expand_basepath
-		default_root = expand_basepath(ass.project.path_root, ass.path_root)
-		default_ref  = ass.ppaths().ref
 
 		meta = ass.path_meta
 
+		# get template path
+		from qshot.projectpaths.resolve_path import expand_basepath
+		default_root = expand_basepath(ass.project.path_root, ass.path_root)
 		if not ass.path_root and default_root and default_root.exists():
 			ass.path_root = default_root
 			#prinxt 'DEFAULT ROOT', ass.path_root
@@ -106,6 +105,12 @@ def check_assetpaths(projectname, asset_ids=None, commit=True, events=False):
 			meta['root_exists'] = Path(path_root).exists()
 		else:
 			path_root = ''
+
+		default_ref  = ass.ppaths().ref
+		if projectname in ('elias','olsenbanden_2017','kutoppen'):
+			default_ref = 'rig/%s_rig.mb' % ass.code
+			#if 'rig/' not in ass.path_ref:
+			ass.path_ref = default_ref
 
 
 		#if ass.path_root and ass.path_ref:
@@ -120,6 +125,7 @@ def check_assetpaths(projectname, asset_ids=None, commit=True, events=False):
 			meta['ref_exists'] = Path(ass.path_root, ass.path_ref).exists()
 
 		ass._path_meta = str(meta)
+		print ass, ass._path_meta
 
 
 ##	for ass in assets:
@@ -144,4 +150,5 @@ def check_assetpaths(projectname, asset_ids=None, commit=True, events=False):
 	qshot.sql.events.NO_EVENTS2 = False
 
 if __name__=='__main__':
-	check_assetpaths('knerten4', [7076])
+	check_assetpaths('elias')
+	solan_puppet_count()

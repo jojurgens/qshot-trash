@@ -14,7 +14,6 @@ Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 
 from qshot.lib.qpath import Path
 import qshot.qt.qthelpers as hlp
-import qshot.config_tasks
 import qshot.config as CONFIG
 import qshot.icons2 as qicons2
 import qshot.gui.toolbar3 as tb3
@@ -314,6 +313,10 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		           lambda x: self.set_rv_option('skip_omit', x),
 		           tooltip="Don't play shots with status Omit.",
 		           checked = self.config_global.playback.get('skip_omit'))
+		self.addFuckAction('Skip SubShots', 'skip_subshots', None,
+		           lambda x: self.set_rv_option('skip_subshots', x),
+		           tooltip="Don't play subshots.",
+		           checked = self.config_global.playback.get('skip_subshots'))
 
 
 		# quicktime_in_rv
@@ -564,6 +567,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		self.actions['proxy'].setChecked(options['format']!='fullres')
 		self.actions['fullres'].setChecked(options['format']=='fullres')
 		self.actions['skip_omit'].setChecked(options.get('skip_omit') is True)
+		self.actions['skip_subshots'].setChecked(options.get('skip_subshots') is True)
 
 	def showEvent(self, event):
 		self.update()

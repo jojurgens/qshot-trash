@@ -195,3 +195,57 @@ def showSelectColumns(controller):
 
 	dialog = Dialog(controller.VIEW)
 	dialog.exec_()
+
+
+def selectColumnsById(self, ids, emit_selection_changed=False,
+	                   highlight=0, highlightColor=None, limit=666):
+	# this doesnt work when grouping!
+	##self.__debug('maintain selection: %s'%ids)
+	view = self.currentView
+	if not ids:
+		view.clearSelection(blockSignals=not emit_selection_changed)
+		return
+
+	# goddamn bug
+	ids = map(int, ids)
+	model = view.model()
+	indexes, items = [], []
+
+	for index in view.getIndexes():
+		item = index.internalPointer()
+		if item.isGroupingRow:
+			m = view.model()
+			for childRowNum in range(item.childCount()):
+				colNum = 1
+				if 1:##for colNum in range(item.columnCount()):
+					##child = m.index(childRowNum,colNum, index)
+					child = index.child(childRowNum,colNum)
+					print childRowNum, colNum, child.isValid(), child.data(), child.internalPointer()
+					indexes.append(child)
+					##print childRowNum, colNum, index.child(childRowNum,colNum).internalPointer()
+		##	continue
+		##id = item.getCell('id')['value']
+		##if id in ids:
+		##	indexes.append(index)
+		##	items.append(item)
+	if 0:
+		QtGui.QApplication.processEvents()
+		persistentIndexes = model.persistentIndexList()
+		for index in persistentIndexes:
+			item = index.internalPointer()
+			if not item.isGroupingRow:
+				if item.getCell('id')['value'] in ids:
+					indexes.append(index)
+					items.append(item)
+
+	# Disabled for now
+	highlight = 0
+	if highlight:
+		for it in items:
+			for cell in it.itemData:
+				cell.highlightCell(self.model(), color=highlightColor,
+			                       duration=highlight)
+
+	view.clearSelection(blockSignals=True)
+	if limit is None or len(indexes) <= limit:
+		view.selectRows(indexes, blockSignals=not emit_selection_changed)

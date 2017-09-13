@@ -841,6 +841,8 @@ def set_master(versions, step, take=None, commit=False):
 ##				v.master = False
 	else:
 		if versions[0].project.technique.lower() == 'stop motion' and take:
+			# Always set master version to the main take.
+			# Bug on solan3/q001.0_s004.7: anim2 was main but omitted
 			try:
 				versions[0].master = take.main
 			except:

@@ -1,10 +1,60 @@
-import os, sys, warnings
+import os, sys
 from qshot import Path
 
 # subfolders we may expect to find in an asset's folder
 ASSET_SUBDIRS = ('assetdev', 'design', 'texture')
 
-def __get(entity_type, what, projectname='', projecttype='', technique=''):
+
+CONFIG = {
+    'common':{
+        'padding':{
+            'default': 3
+        },
+        'float':{
+            'default': True,
+            'always': True,
+            'func': None,
+            'projects':{}
+        },
+        'title': { # Use title string as part of name
+            'default': False,
+            'separator':'_', # ie q01_bunny_wake_up, q01_s01_establishing_shot
+            'projects':[ # projects that have this(optional)
+                'pombar',
+                'felleskjopet'
+            ]
+        }
+    },
+
+    'Sequence':{
+        'prefix':{
+            'default': 'q',
+            'type': {'commercial':'c'},
+            #'technique': {'2d_cel':'sq'},
+            'projecs':{
+                'kurt':'Q',
+                'whatev':'Seq'
+            }
+        }
+    },
+
+    'Shot':{
+        'seq':{ # prefix each shot with seq
+            'default': True
+        },
+        'prefix':{
+            'default': 's',
+            'type': {'commercial':'c'}, # project type specific overrides
+            'technique': {'2d_cel':'sh'}, # technique specific overrides
+            'projecs':{
+                'kurt':'C',
+                'whatev':'Shot'
+            }
+        }
+    }
+}
+
+def get(entity_type, what, projectname='', projecttype='', technique=''):
 	return CONFIG[entity_type][what]['default']
 
 sep = '_'
@@ -16,6 +66,25 @@ class ResolveError(Exception):
 	pass
 
 
+#-------------------------------------------------------------------------------
+
+##def _is_seq_shot_name(prefix, name):
+##	import string
+##	if len(name) == 6 \
+##       and name[0]==prefix\
+##       and all([x.isdigit() for x in name[1:4]])\
+##       and name[4]=='.' \
+##       and name[5].isdigit():
+##		return True
+##	elif len(name) == 7 \
+##       and name[0]==prefix\
+##       and all([x.isdigit() for x in name[1:4]])\
+##       and name[4]=='.' \
+##       and name[5].isdigit()\
+##	   and name[6] in list(string.ascii_lowercase):
+##		return True
+
+
 def _is_seq_shot_name(prefix, name):
 	return len(name) == 6 \
        and name[0]==prefix\
@@ -23,10 +92,16 @@ def _is_seq_shot_name(prefix, name):
        and name[4]=='.' \
        and name[5].isdigit()
 
+
+##	return all([len(name) == 6,
+##	            name[0]==prefix,
+##	            all([x.isdigit() for x in name[1:4]]),
+##	            name[4]=='.',
+##	            name[5].isdigit()])
+
 def is_seqname(name):
 	prefix = get('Sequence', 'prefix')
 	return _is_seq_shot_name(prefix, name)
-
 
 def is_shot_shortname(name):
 	# Good programmers would have used regular expressions.
@@ -34,8 +109,7 @@ def is_shot_shortname(name):
 	prefix = get('Shot', 'prefix')
 	return _is_seq_shot_name(prefix, name)
 
-
-def is_shotname(name):
+def _is_shotname_old(name):
 	# todo: fail if name contains MORE than shotname?
 	if '_' not in name or not len(name.partition('_')) == 3:
 		return False
@@ -43,9 +117,46 @@ def is_shotname(name):
 	return is_seqname(splat[0]) and is_shot_shortname(splat[1])
 
 if __name__=='__main__':
+	assert _is_shotname_old('q001.0_s001.0')
+	assert _is_shotname_old('q001.0_s001.0_')
+	assert _is_shotname_old('q001.0_s001.0_ssdsdsd')
+	assert _is_shotname_old('q001.0_s001.0-') is False
+
+
+REGEX_SHOTNAME = r'^q\d{3}\.\d\_s\d{3,4}\.\d\w{0,1}$'
+
+def is_shotname(name):
+	if len(name.split('_')) != 2:
+		return False
+	import re
+	return re.match(REGEX_SHOTNAME, name) is not None
+
+
+##REGEX_SHOTNAME = r'^q\d{3}\.\d\_s\d{3,4}\.\d\w{0,1}$'
+##import re
+##re.match(REGEX_SHOTNAME, 'q001.0_s001.0')
+##re.match(REGEX_SHOTNAME, 'q001.0_s001.0-') # None
+##re.match(REGEX_SHOTNAME, 'q001.0_s001.0_') # Shou
+##re.match(REGEX_SHOTNAME, 'q001.0_s001.0a')
+##re.match(REGEX_SHOTNAME, 'q001.0_s001.0abcdefg')
+
+if __name__=='__main__':
 	assert is_shotname('q001.0_s001.0')
-	assert is_shotname('q001.0_s001.0a')
-	assert is_shotname('q001.0_s0001.0a')
+	assert not is_shotname('q001.0_s001.0_')
+	assert not is_shotname('q001.0_s001.0-')
+	assert     is_shotname('q001.0_s001.0a')
+	assert not is_shotname('q001.0_s001.a')
+	assert not is_shotname('q001.0_s001.0ab')
+	assert     is_shotname('q001.0_s0001.0a')
+	assert not is_shotname('q0001.0_s0001.0a')
+	assert     is_shotname('q001.0_s0001.0')
+	assert not is_shotname('q01.0_s001.0')
+	assert not is_shotname('q001_s001.0')
+
+	import re
+	assert re.match(REGEX_SHOTNAME, 'q001.0_s001.0-') is None
+	assert re.match(REGEX_SHOTNAME, 'q001.0_s001.0?') is None
+	assert re.match(REGEX_SHOTNAME, 'q001.0_s001.0_') is not None
 
 
 def pad(num, errors='strict'):
@@ -72,6 +183,7 @@ def pad(num, errors='strict'):
 		raise ValueError(num)
 	return numstring
 
+#-------------------------------------------------------------------------------
 
 # NOT TESTED!
 def get_versionname_from_path(path):
@@ -131,6 +243,7 @@ def get_assetname(pth):
 	if name=='Bitten':
 		name = 'bitten' # temp hack - todo: list of overrides
 	return name
+
 
 
 def _seqshot_num(what, name, always_float):

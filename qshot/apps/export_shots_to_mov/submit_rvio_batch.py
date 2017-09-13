@@ -270,9 +270,25 @@ def submit_rvio_to_qube(projectname, cmd):
 
 if __name__=='__main__':
 	entries = []
-	for versionpath in """N:/knerten4/footage/q001.0/shots/q001.0_s005.0/output_render/custom_ground_shadow_only-v001/q001.0_s005.0-custom_ground_shadow_only-v001-beauty.00001.exr
-N:/knerten4/footage/q012.0/shots/q012.0_s312.0/output_render/main-v003/q012.0_s312.0-main-v003-beauty.32694.exr
-N:/knerten4/footage/q021.0/shots/q021.0_s549.0/output_render/main-v001/q021.0_s549.0-main-v001-beauty.54579.exr""".split('\n'):
+	for versionpath in """N:/knerten4/footage/q066.0/shots/q066.0_s015.0/output_render/main-v005/q066.0_s015.0-main-v005-beauty.04101.exr
+N:/knerten4/footage/q066.0/shots/q066.0_s014.0/output_render/main-v004/q066.0_s014.0-main-v004-beauty.03901.exr
+N:/knerten4/footage/q066.0/shots/q066.0_s006.0/output_render/main-v012/q066.0_s006.0-main-v012-beauty.02201.exr
+N:/knerten4/footage/q066.0/shots/q066.0_s007.0/output_render/main-v012/q066.0_s007.0-main-v012-beauty.02401.exr
+N:/knerten4/footage/q066.0/shots/q066.0_s020.0/output_render/main-v005/q066.0_s020.0-main-v005-beauty.05501.exr
+N:/knerten4/footage/takes/storyline_2017-26-04/2A_C3/master/SC2AS001/SC2AS001_1383640.exr
+N:/knerten4/footage/takes/storyline_2017-26-04/full_shots/A023C003_160310_R10R/A023C003_160310_R10R_1116807.exr
+N:/knerten4/footage/takes/storyline_2017-26-04/full_shots/A032C004_160314_R10R/A032C004_160314_R10R_1860830.exr
+N:/knerten4/footage/takes/storyline_2017-26-04/full_shots/A052C005_160329_R10R/A052C005_160329_R10R_1272984.exr
+N:/knerten4/footage/takes/storyline_2017-26-04/full_shots/A052C007_160329_R10R/A052C007_160329_R10R_1283298.exr
+N:/knerten4/footage/takes/storyline_2017-26-04/full_shots/A054C011_160330_R10R/A054C011_160330_R10R_1233039.exr
+N:/knerten4/footage/takes/storyline_2017-26-04/full_shots/A056C018_160331_R10R/A056C018_160331_R10R_1443165.exr
+N:/knerten4/footage/takes/storyline_2017-26-04/full_shots/A056C019_160331_R10R/A056C019_160331_R10R_1452901.exr
+N:/knerten4/footage/takes/storyline_2017-26-04/full_shots/A069C013_160409_R10R/A069C013_160409_R10R_1232877.exr
+N:/knerten4/footage/takes/storyline_2017-26-04/full_shots/B009C001_160303_R4OS/B009C001_160303_R4OS_1013193.exr
+N:/knerten4/footage/takes/storyline_2017-26-04/54_2/master/SC54_2S002/SC54_2S002_1170131.exr
+\\qbackup02\F\purgatory\N\knerten4\footage\q024.0\shots\q024.0_s638.0\output_render\custom_babyknerten_only-v005\q024.0_s638.0-custom_babyknerten_only-v005-beauty.61597.exr
+N:/knerten4/footage/q008.0/shots/q008.0_s155.0/output_comp/v001/q008.0_s155.0_comp_v001.17092.exr
+N:/knerten4/footage/q035.0/shots/q035.0_s959.0/output_render/main-v007/q035.0_s959.0-main-v007-beauty.98174.exr""".split('\n'):
 		source = Path(versionpath).splitnum('%', join=True)
 		dest = source.splitext()
 		shotname = source.splitall()[5]

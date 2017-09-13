@@ -38,7 +38,7 @@ if 1:
 			if any([dropped[0].endswith(x) for x in ('.ma','.mb','.blend','.obj','.ztl')]):
 				from qshot.sql.model import Asset
 				ass = Asset.find_one(Asset.id==id)
-				ass.path_ref = Path(dropped[0]).name
+				ass.path_ref = dropped[0]
 				if not ass.path_root:
 					ass.path_root = Path(dropped[0]).parent
 				Asset.commit()
@@ -92,6 +92,7 @@ if 1:
 	def galleryPage_receiveDrop(self, view, cell, dropped):
 		"""Handle dropped thumbnail"""
 		#self.__log.debug('')
+		import qshot
 		import qshot.config as CONFIG
 		import qshot.api.gallery as api_gallery
 

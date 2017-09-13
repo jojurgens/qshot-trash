@@ -874,8 +874,10 @@ def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, col
 
 class HelpPage(QtGui.QWidget):
 	project = None
+	_url = 'file:///%s/docs/index.html' % qshot.ROOT_PACKAGE
 	def __init__(self, parent):
 		super(HelpPage, self).__init__(parent)
+		assert parent is not None
 		self.config_page = {'auto_load': True} # hacky schmacky
 		self.page_type = 'Help'
 
@@ -885,16 +887,12 @@ class HelpPage(QtGui.QWidget):
 		self.webview = QtWebKit.QWebView(self)
 		self.webview.settings().setAttribute(QtWebKit.QWebSettings.PluginsEnabled, True);
 		layout.addWidget(self.webview)
-		self.load()
+		self.webview.setUrl(QtCore.QUrl(self._url))
 
-	def load(self, *x, **xx):
-		import qshot
-		url = qshot.ROOT_PACKAGE + '/docs/index.html'
-		self.webview.setUrl(QtCore.QUrl(url))
-
-	def _swallow(self, *args, **kwargs):
-		pass
-	hotkey_pressed = _swallow
+##	def _swallow(self, *args, **kwargs):
+##		pass
+##
+##	hotkey_pressed = _swallow
 
 
 

@@ -12,7 +12,7 @@ Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 
 
 import qshot
-import qshot.config_tasks
+import qshot.config_tasks as config_tasks
 import qshot.lib.helpers as h
 import qshot.qt.qthelpers as qth
 from qshot.qt.color import Color2
@@ -209,11 +209,6 @@ class EntityPage_Gui(object):
 		if has_activity:
 			SCRATCH.addActivityTab(self, TAB)
 			prefs = self.config_global._saved_settings
-
-		if self.projectname =='odd'\
-		   and self.page_type=='Asset'\
-		   and CONFIG.ASSTOOL_TEST:
-			SCRATCH.addAssToolTab(self, TAB)
 
 		if self.page_type == 'Cut':# 2.37 CutPage
 			import qshot.entities.cut.page.cut_widgets as cut_widgets
@@ -503,10 +498,10 @@ class EntityPage_Gui(object):
 		# if this has a parent grid, reroute requests for refresh to the parent
 		if self._parentPage:
 			toolbar.signal_reload_grid.connect(lambda: \
-			                                   self._parentPage.GRID.reload(caller='button', busyCursor=False))
+			                                   self._parentPage.GRID.reload(caller='button'))
 		else:
 			toolbar.signal_reload_grid.connect(lambda: \
-			                                   self.reloadGrid(caller='button', busyCursor=False))
+			                                   self.reloadGrid(caller='button'))
 
 		toolbar.signal_open_dir.connect(lambda *x: self.cmd_open_dir(*x))
 		toolbar.signal_create.connect(  lambda *x: self.cmd_create(*x))
@@ -685,7 +680,7 @@ class EntityPage_Gui(object):
 			return ''
 			return QtCore.toString(settings.value(self.projectname+'/seqname', default))
 		elif what=='step':
-			default_steps = qshot.config_tasks.get_steps('Shot', self.projectname)
+			default_steps = config_tasks.get_steps('Shot', self.projectname)
 			step = settings.value(self.projectname+'/step') # hmm
 			if not step:
 				step = default_steps[0]

@@ -28,7 +28,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		    ('shortname',     'Short Name',   'str',  True,     {'hidden': not IS_DEV, 'multiEdit':False}),
 		    ('ms_project_name','',            'str',  True,     {'hidden': True, 'multiEdit':False}),
 		    #('signature',     'Signature',    'str',  True,     {'hidden': not IS_DEV, 'multiEdit':False}),
-			('login',         'Windows Login','str',  True,     {'multiEdit':True}),
 			('email',         '',            'str',   True,     {'multiEdit':True}),
 			('email_private', 'Email Private','str',  True,     {'multiEdit':True}),
 			('phone',         '',             'str',  True,     {'multiEdit':True}),
@@ -39,6 +38,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		    ('assign_tasks',  '',             'bool',  True,    {}),
 		    ('location',      '',             'str',  True,     {}),
 		    ('employee_id',   '',             'int',  True,     {'hidden':True}),
+			('login',         'Windows Login','str',  True,     {'hidden':True}),
+			('name_os',       'Windows Name', 'str',  True,     {'hidden':True}),
 		    ('info',          '',             'str',  True,     {'wordwrap':True})
 		]
 

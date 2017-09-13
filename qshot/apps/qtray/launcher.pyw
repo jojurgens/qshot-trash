@@ -143,15 +143,15 @@ PROGRAMS  = {
 
     'qshot': {
         'Qshot':        [qicons.launcher.qshot,
-                        r'"%s\qshot_main.pyw"' % qshot.ROOT_PACKAGE],
+                        r'%s\qshot_main.pyw' % qshot.ROOT_PACKAGE],
         'Qshot Debug':  [qicons.launcher.qshot,
-                         r'"%s\gui\main.py log"' % qshot.ROOT],
+                         r'%s\gui\main.py log' % qshot.ROOT],
         'Qshot 3 alpha':[qicons.launcher.qshot,
-                         r'"C:\qvisten_pipeline\qshot_testing\qshot-3\qshot_main.pyw"'],
-        'Qshot Notes Beta':[qicons.launcher.qshot,
-                            r'"C:\qvisten_pipeline\qshot_testing\qshot_note_beta\qshot_main.pyw"'],
+                         r'C:\qvisten_pipeline\qshot_testing\qshot-3\qshot_main.pyw'],
+        'Qshot Notes':  [qicons.launcher.qshot,
+                            r'C:\qvisten_pipeline\qshot_testing\qshot_notes\qshot_main.pyw'],
         'Qshot Dev':    [qicons.launcher.qshot,
-                         r'"C:\qvisten_pipeline\qshot-dev\qshot\MAIN.pyw"'],
+                         r'"C:\qvisten_pipeline\qshot-dev\qshot\MAIN.pyw'],
         },
 
     #'maya': dict((name, [qicons.logos.maya, path]) for name,path in MAYA_VERSIONS),
@@ -164,15 +164,21 @@ PROGRAMS  = {
         },
 
     'web': {
-        'qWiki':      [qicons.logos.wiki, 'http://qwiki/index.php?title=Main_Page'],
-        'Install':    [qicons.actions.install, 'http://install'],
-        'Licenses':   [qicons.icons.info_12, 'http://license_usage/'],
-        'Elias Wiki': [qicons.qvisten.elias, 'https://sites.google.com/a/qvisten.no/elias-wiki/']
+        'qWiki':      [qicons.logos.wiki,
+                       'https://sites.google.com/a/qvisten.no/qwiki/'],
+        'Install':    [qicons.actions.install,
+                       'http://install.qvisten.no/'],
+        'Licenses':   [qicons.icons.info_12,
+                       'http://license_usage.qvisten.no/'],
+        'Kutoppen Wiki': [qicons.qvisten.elias,
+                          'https://sites.google.com/a/qvisten.no/kutoppen-wiki/home?pli=1'],
+        'Elias Wiki': [qicons.qvisten.elias,
+                       'https://sites.google.com/a/qvisten.no/elias-wiki/'],
+        'Rv Docs': [qicons.apps.rv,
+                    'http://www.tweaksoftware.com/static/documentation/rv/current/html/rv_manual.html']
     },
-    'webpages': ['qWiki','Install','Licenses','Elias Wiki']
+    'webpages': ['qWiki','Install','Licenses','Kutoppen Wiki','Elias Wiki']
 }
-##if os.path.exists(r"C:\qvisten_pipeline\qshot_alpha\qshot_main.pyw"):
-##	PROGRAMS['qshot']['Qshot 3 beta'][1] = r"C:\qvisten_pipeline\qshot_alpha\qshot_main.pyw"
 
 class QLaunch(_base):
 	_buttons_with_click_command=('qshot','qwiki', 'maya', 'nuke', 'houdini')
@@ -272,7 +278,7 @@ class QLaunch(_base):
 		# qshot
 		self.menu_qshot = QtGui.QMenu(self)
 		qshot_versions = ['Qshot', '-', 'Qshot Debug',
-		                  'Qshot Notes Beta', 'Qshot 3 alpha']
+		                  'Qshot Notes', 'Qshot 3 alpha']
 
 
 
@@ -287,13 +293,14 @@ class QLaunch(_base):
 			if version not in self.config['qshot']:
 				continue
 			icon, path = self.config['qshot'][version]
-			if i == 0:
-				action = qth.makeAction(self.menu_qshot, 'Qshot (default)')
-			else:
-				label = version.replace(' (old)', '')
-				action = qth.makeAction(self.menu_qshot, label)
-			action.triggered[bool].connect(lambda x, v=version: \
-			                               self.set_app_version('qshot', v, True))
+			if Path(path).exists():
+				if i == 0:
+					action = qth.makeAction(self.menu_qshot, 'Qshot (default)')
+				else:
+					label = version.replace(' (old)', '')
+					action = qth.makeAction(self.menu_qshot, label)
+				action.triggered[bool].connect(lambda x, v=version: \
+					                           self.set_app_version('qshot', v, True))
 		self.set_app_version('qshot', self.versions['qshot'])
 		self.gui.l_qshot.setMenu(self.menu_qshot)
 
@@ -396,9 +403,12 @@ class QLaunch(_base):
 		self.menu_web = QtGui.QMenu(self)
 		self.gui.l_qwiki.setMenu(self.menu_web)
 		for thing in PROGRAMS['webpages']:
-			icon, path = PROGRAMS['web'][thing]
-			action = qth.makeAction(self.menu_web, thing, icon=icon)
-			action.triggered.connect(lambda x, t=path: opentab(t))
+			if thing=='-':
+				self.menu_web.addSeparator()
+			else:
+				icon, path = PROGRAMS['web'][thing]
+				action = qth.makeAction(self.menu_web, thing, icon=icon)
+				action.triggered.connect(lambda x, t=path: opentab(t))
 
 
 	def set_app_version(self, what, version=None, launch=False):
@@ -438,6 +448,11 @@ class QLaunch(_base):
 			if version == 'Maya 2014':
 				self.gui.l_maya2.setText('')
 			else:
+				splat = version.split(' ')
+				if len(version.split(' ')) > 2:
+					version = '%s %s\n%s' % (splat[0], splat[1], ' '.join(splat[2:]))
+				else:
+					version += '\n'
 				self.gui.l_maya2.setText(version)
 
 		if what == 'qshot':
@@ -474,7 +489,8 @@ class QLaunch(_base):
 		if what=='qshot':
 			self._launch_qshot()
 		elif what=='qwiki':
-			os.system(r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" http://qwiki')
+			os.system(r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" %s'\
+			          % PROGRAMS['web']['qWiki'][1])
 		elif what=='maya':
 			version = self.versions['maya']
 			mayas = dict((name, path)
@@ -632,35 +648,39 @@ class ToolsMenu(QtGui.QMenu):
 		#self.addAction(acs['Render HealthCheck'])
 		#self.addAction(acs['Create Project'])
 
-		self.addSeparator()
-		qth.makeAction(self, 'Tripletex Sync',
-		               lambda *x: os.startfile(r"C:\qvisten_pipeline\qshot_beta\qshot\apps\schedule\tripletex_import.py"),
-		               icon=qicons2.logos.tripletex_16)
-
-		def run_ipython(*x):
-			os.chdir('C:\\qvisten_pipeline\\qshot_beta\qshot\\apps\\schedule')
-			os.startfile('jupyter.bat')
-		qth.makeAction(self, 'Tripletex Jupyter',
-		               run_ipython,
-		               icon=qicons2.logos.tripletex_16)
-		self.addSeparator()
-		qth.makeAction(self, 'Qube Statistics',
-		               lambda *x: os.startfile(QSHOT + "/scripts/_START_JUPYTER.py"),
-		               icon=qicons.logos.qube)
-		self.addSeparator()
-
+##		self.addSeparator()
+##		qth.makeAction(self, 'Tripletex Sync',
+##		               lambda *x: os.startfile(r"C:\qvisten_pipeline\qshot_beta\qshot\apps\schedule\tripletex_import.py"),
+##		               icon=qicons2.logos.tripletex_16)
+##
+##		def run_ipython(*x):
+##			os.chdir('C:\\qvisten_pipeline\\qshot_beta\qshot\\apps\\schedule')
+##			os.startfile('jupyter.bat')
+##		qth.makeAction(self, 'Tripletex Jupyter',
+##		               run_ipython,
+##		               icon=qicons2.logos.tripletex_16)
+##		self.addSeparator()
+##		qth.makeAction(self, 'Qube Statistics',
+##		               lambda *x: os.startfile(QSHOT + "/scripts/_START_JUPYTER.py"),
+##		               icon=qicons.logos.qube)
+##		self.addSeparator()
 
 		qth.makeAction(self, 'QConfig',
-		               lambda *x: os.startfile("C:\qvisten_pipeline\qshot_beta\qshot\entities\config\page\config_page.py"),
+		               lambda *x: os.startfile(r"C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\entities\config\page\config_page.py"),
 		               icon=qicons2.actions.config_dark)
-		qth.makeAction(self, 'QConfig',
-		               lambda *x: os.startfile("C:\qvisten_pipeline\qshot_beta\qshot\entities\config\page\config_page.py"),
-		               icon=qicons2.actions.config_dark)
+
 		qth.makeAction(self, 'QPuters',
-		               lambda *x: os.startfile("C:\qvisten_pipeline\qshot_beta\qshot\entities\computer\page\computer_page.py"),
+		               lambda *x: os.startfile(r"C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\entities\computer\page\computer_page.py"),
 		               icon=qicons2.actions.config_dark)
+
+		self.addSeparator()
+		qth.makeAction(self, 'Update Qshot',
+		               lambda *x: os.startfile(r"S:\pipeline\qscripts\deploy\deploy.py"),
+		               icon = qicons.film.clapper_blue)
+
 		qth.makeAction(self, 'Restore Qshot defaults', self._qshot_restore,
 		               icon = qicons.film.clapper_red)
+
 		self.addSeparator()
 		self.addMenu(self._qtrayMenu.menus['Rv'])
 		self.addMenu(self._qtrayMenu.menus['Programs'])

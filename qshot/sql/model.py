@@ -177,7 +177,10 @@ class User(_b.EntityBase, DeclarativeBase):
 	lastname      = sq.Column(sq.Unicode(64), nullable=True)
 	shortname     = sq.Column(sq.Unicode(64), nullable=True)
 	ms_project_name=sq.Column(sq.Unicode(64), nullable=True)
-	login         = sq.Column(sq.String(256), nullable=True)
+	name_os       = sq.Column(sq.Unicode(256),
+	                          doc=('User name in Active Directory - or similar on Linux/Mac.'))
+	login         = sq.Column(sq.String(256),
+	                          doc=('Login name in Active Directory - or similar on Linux/Mac.'))
 	employee_id   = sq.Column(sq.Integer)
 	name          = sq.Column(sq.Unicode(77), nullable=True)
 	active        = sq.Column(sq.Boolean, default=1)
@@ -265,7 +268,7 @@ class Asset(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	_thumbnail  = sq.Column(sq.VARCHAR(2048))
 	_path_meta  = sq.Column(sq.VARCHAR(2048), doc='Decrepating')
 	animatable  = sq.Column(sq.String(256), default=False)
-	track_shots = _DEFERRED(sq.Column(sq.Boolean, default=True))
+##	track_shots = _DEFERRED(sq.Column(sq.Boolean, default=True))
 
 	def ppaths(self):
 		from qshot import Path
@@ -390,10 +393,14 @@ class Asset(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		if not value:
 			self.set_path_meta(path_ref=None)
 			return None
-		import os
-		value = os.path.basename(value)
-		self.set_path_meta(path_ref=value)
-
+		value = value.replace('\\','/')
+		if self.path_root:
+			value = value.replace(self.path_root,'')
+		##if not value.startswith('rig/'):
+		##	# too much magic?
+		##	import os
+		##	value = os.path.basename(value)
+		##	self.set_path_meta(path_ref=value)
 		return value
 
 # ==============================================================================
@@ -801,18 +808,38 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	@sq.orm.validates('parent')
 	def _validate_parent(self, key, parent):
 		if parent is None:
-			self._cache_parent_child = ''
-			#self.parent._validate_children('', self.parent.children)
+			if self.parent:
+				# TODO: Looks like we're removing the current shot, so we need to
+				# update the parent and other children as well. But maybe that's
+				# hard, cause this shot is still a child of the parent
+				children = [c for c in self.parent.children if c is not self]
+				removed_parent = self.parent
+				self.parent.children = children
+				#self.parent._validate_children(None, None)
 
-			data = {'parent': {'id': self.parent.id, 'code': self.parent.code},
+				data = {'parent': {'id': self.id, 'code': self.code},
+						'children': [{'id': c.id, 'code': c.code}
+						             for c in children]}
+				import json
+				jsondata = json.dumps(data)
+
+				removed_parent._cache_parent_child = jsondata
+				for c in children:
+					c._cache_parent_child = jsondata
+
+			self._cache_parent_child = ''
+		else:
+			#self.parent._validate_children('', self.parent.children)
+			children = sorted(set(parent.children + [self]), key=lambda x: x.code)
+			data = {'parent': {'id': parent.id, 'code': parent.code},
 				    'children': [{'id': c.id, 'code': c.code}
-				                 for c in self.parent.children]}
+				                 for c in children]}
 			import json
 			jsondata = json.dumps(data)
 
-			self.parent._cache_parent_child = jsondata
-			for s in self.parent.children:
-				s._cache_parent_child = jsondata
+			parent._cache_parent_child = jsondata
+			for c in children:
+				c._cache_parent_child = jsondata
 ##			# When setting value on self to None, self.parent has already been
 ##			# set to None, so need to find the parent in another way, in order
 ##			# to change the corresponding value on the parent and siblings
@@ -1779,6 +1806,17 @@ class Activity(_b.EntityBase, DeclarativeBase):
 			return path2str(value)
 		except:
 			return value
+
+	def _set_stupid_shotdata(self, shot):
+		"""Activity shot names will be refactored, so until then we use this to makle sure we fill everything"""
+		self.entity_type = 'Shot'
+		self.entity_code = shot['code']
+		self.entity_id   = shot['id']
+		self.project_id  = shot['project_id']
+		self.projectname = shot['projectname']
+		self.shot_code   = shot['code']
+		self.shotname    = shot['code']
+		self.shot_id     = shot['id']
 
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------

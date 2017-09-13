@@ -2396,7 +2396,7 @@ class WalkList(object):
 		"""
 		# do not start dir if file exists
 		if not fast and not os.path.exists(self):
-			raise PathMissing(self, locals())
+			raise PathMissing(unicode(self), locals())
 
 		filelist = self.listdir(pattern, types, fast)
 		if guess:

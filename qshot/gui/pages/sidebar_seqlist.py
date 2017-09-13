@@ -6,6 +6,7 @@ import qshot.gui.pages.sidebar as sidebar
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
+import qshot.config_tasks as config_tasks
 import qshot.reader2 as qr
 from qshot.qt.widgets.splitterWidget import SplitterWidget
 from qshot.config_tasks import STEPS3
@@ -13,7 +14,6 @@ from qshot.config_tasks import STEPS3
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 import qshot.gui.widgets as widgets
-
 
 class Gui(object):
 	def __getitem__(self, key):
@@ -328,8 +328,7 @@ class SeqListWidget(QtGui.QListWidget):
 
 
 	def load(self, sequences=None, step='', order_by=''):
-		import qshot.config_tasks as cnf
-		c = cnf.STATUS_COLORS
+		c = config_tasks.STATUS_COLORS
 		step = step or self.step
 		order_by = order_by or self.order_by
 		sequences = sequences or self.fetchSequences(step, order_by)
@@ -345,11 +344,11 @@ class SeqListWidget(QtGui.QListWidget):
 			item.DATA = seq
 			status = seq.get('status')
 
-			color = cnf.get_status_color(status, self.config_page['projectname'])
+			color = config_tasks.get_status_color(status, self.config_page['projectname'])
 			item.setForeground(QtGui.QColor(*color))
 
 			if c['show_status_icons'] and status:
-				item.setIcon(cnf.STATUSES.get(status).icon.QIcon)
+				item.setIcon(config_tasks.STATUSES.get(status).icon.QIcon)
 
 			self.items.append(item)
 

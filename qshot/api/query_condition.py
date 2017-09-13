@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
 __all__ = [ 'AND' , 'BooleanClauseList' , 'FilterError' , 'NOT' , 'OR' , 'any_or_none' ,
-		 'date' , 'do_condition' , 'execute' , 'm2m_query_hack' , 'relational_clause' ,
+		 'date' , 'do_condition' , 'execute' , 'relational_clause' ,
 		 'shotdata_get_filters' , 'tag_hack' ]
 import datetime as dt
 from sqlalchemy.sql.expression import BooleanClauseList
@@ -161,6 +161,8 @@ def do_condition(E, condition):
 					clause = field.in_(values)
 				elif comparison == 'is_not':
 					clause = NOT(field.in_(values))
+				elif comparison =='contains':
+					clause = OR(*[field.like('%'+x+'%') for x in values])
 				else:
 					raise FilterError("Unsupported comparison operator: '%s'"%comparison)
 

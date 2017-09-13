@@ -110,7 +110,7 @@ def _batch_update_solan():
 	shoot_movs_files = Path(r'C:\QVISTEN\solan2\editorial\bins\shoot').files('*mp4')
 	shoot_movs = {}
 	for mov in shoot_movs_files:
-		shotname = mov.name[:13].replace('-','.')
+		shotname = mov.name[:13].replace('-','.')# @SHOTNAME_FAIL
 		shoot_movs.setdefault(shotname, [])
 		shoot_movs[shotname].append(mov)
 
@@ -206,7 +206,7 @@ def _scan_moviedir(seq, projectname, path_template, MOVIES, ORPHANS):
 			ORPHANS.append((seq.code, mov)); continue
 			#step = None
 			return
-		shotname = mov.stem[:13]
+		shotname = mov.stem[:13]# @SHOTNAME_FAIL
 		shot = seqshots.get(shotname)
 		if shot:
 ##			seqshots[shotname]['step_movs'].setdefault(step, [])

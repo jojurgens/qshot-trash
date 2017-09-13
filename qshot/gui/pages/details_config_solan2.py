@@ -10,6 +10,7 @@ SETS     = get_sets('solan2', assets=ASSETS)
 SETS2    = get_sets('solan2', assets=ASSETS, newStyle=True)
 PUPPETS  = get_puppets('solan2', assets=ASSETS)
 PUPPETS2 = get_puppets('solan2', assets=ASSETS, newStyle=True)
+SHOOT_MACHINES= get_shoot_machines('solan2')
 
 PROPS = '''
 code

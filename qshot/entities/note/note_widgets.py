@@ -205,8 +205,8 @@ class ButtonMenu(QtGui.QMenu):
 				return
 			# this so ugly - almost same as NOTEEDIT_setup_step_menus
 			# clean up later, and get rid of projectname argument
-			import qshot.config_tasks
-			steps = qshot.config_tasks.get_steps3(page_type, projectname)
+			import qshot.config_tasks as config_tasks
+			steps = config_tasks.get_steps3(page_type, projectname)
 			self.values = steps
 			for step in steps:
 				callback = lambda x, c=step.code: self.on_changed(c)
@@ -684,17 +684,17 @@ class CreateNoteDialog(QtGui.QDialog):
 				print 'USERNAME ERROR:',repr(err)
 				user = None
 		import qshot.api.note as api_note
-		api_note.create(subject = self.gui.f_subject.text(),
-		                content = self.gui.f_content.toPlainText(),
-		                author = user,
-		                type = ('comment' if self.gui.button_type_info.isChecked()\
-		                        else ('todo' if self.gui.button_type_todo.isChecked()\
-		                              else 'sticky')),
-		                step = 'shoot',
-		                shots = [self.shot],
-		                tasks = [self.task],
-		                project = self.shot['project'],
-		                commit = True)
+		subject, content = self.gui.f_subject.text(), self.gui.f_content.toPlainText()
+		if subject or content:
+			api_note.create(subject, content, author = user,
+				            type = ('comment' if self.gui.button_type_info.isChecked()\
+			                        else ('todo' if self.gui.button_type_todo.isChecked()\
+			                              else 'sticky')),
+			                step = 'shoot',
+			                shots = [self.shot],
+			                tasks = [self.task],
+			                project = self.shot['project'],
+			                commit = True)
 		super(CreateNoteDialog, self).accept()
 
 

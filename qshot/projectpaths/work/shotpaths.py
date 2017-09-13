@@ -350,8 +350,8 @@ def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 	x.update(dict(
 	    takedir      = takedir.bslash if takedir.isunc() else takedir,
 	    projectname  = basedir.splitall()[1], # ugly hack
-	    seqname      = basedir.name[:6].replace('-','.'),
-	    shotname     = basedir.name[:13].replace('-','.'),
+	    seqname      = basedir.name[:6].replace('-','.'), # @SHOTNAME_FAIL
+	    shotname     = basedir.name[:13].replace('-','.'), # @SHOTNAME_FAIL
 	    layer        = basedir.split('Take_')[-1].split('-')[0],
 	    takenum      = int(basedir[-1]),
 	    code         = basedir.name.replace('_Take_', '_'),
@@ -361,7 +361,7 @@ def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 
 	if 'xsheet' in basedir:
 		x.update(dict(
-		    seqname  = basedir.name[7:13].replace('-','.'),
+		    seqname  = basedir.name[7:13].replace('-','.'),# @SHOTNAME_FAIL
 		    shotname = seqname + '_' + basedir.name[14:20].replace('-','.'),
 		    layer    = 'xsheet',
 		    takenum  = 0,

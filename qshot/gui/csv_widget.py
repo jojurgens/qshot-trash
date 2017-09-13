@@ -14,6 +14,23 @@ def unicode_csv_reader(utf8_data, dialect='google', **kwargs):
 ##for field1, field2, field3 in reader:
 ##  print field1, field2, field3
 
+"""
+PROJECT
+    bobby_bang_goes_swimming   3d   ip
+ASSETS
+        bobby   char   design/artist  design/status  design/bid  model/...
+        billy   char   design/artist  design/status  design/bid  model/...
+        benny   char   design/artist  design/status  design/bid  model/...
+
+SEQUENCES
+   q001.0  name shotcount:3
+   q002.0  name shotcount:16
+
+SHOTS
+   q001.0 q001.0_s001.0  length
+"""
+
+
 from qshot.qt import QtGui, QtCore, Qt
 
 class MyWindow(QtGui.QWidget):
@@ -159,7 +176,6 @@ def assetCombo(parent):
                ('subtype', 'SubType'),
                ('description', 'Description'),
                #('animatable', 'Animatable'),
-               #('track_shots', 'Track Shots'),
                #('tagstr', 'Tags'),
                ('technique', 'Technique'),
                ('path_root', 'Root Folder'),
@@ -180,7 +196,6 @@ def seqCombo(parent):
                ('time_of_day', 'Time of day'),
                ('description', 'Description'),
                #('animatable', 'Animatable'),
-               #('track_shots', 'Track Shots'),
                ('mood', 'Mood'),
                ('water', 'Water'),]
     combo = QtGui.QComboBox(parent)

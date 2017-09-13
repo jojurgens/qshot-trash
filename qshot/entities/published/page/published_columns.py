@@ -6,7 +6,7 @@ import qshot.qgrid.data
 import qshot.qgrid.delegates
 import qshot.entities.qgrid as qqgrid
 import qshot.qgrid.data as qdata
-import qshot.config_tasks as conftasks
+import qshot.config_tasks as config_tasks
 import qshot.icons2 as qicons
 _LOGNAME = get_logname(__file__)
 
@@ -14,7 +14,7 @@ _LOGNAME = get_logname(__file__)
 class PublishedIconCell(qdata.Cell):
 
 	def __init__(self, *args, **kwargs):
-		self._steps = conftasks.get_steps_all()
+		self._steps = config_tasks.get_steps_all()
 		self.PIXMAP = {}
 		super(PublishedIconCell, self).__init__(*args, **kwargs)
 	def set_data(self):
@@ -68,7 +68,7 @@ def _delegate_getColors(data, fontColor, backgroundColor):
 			fontColor = QtGui.QColor('#75e194') # green
 		elif rowData['category'] == 'Master':
 			fontColor = QtGui.QColor('#7ab6f4') # blue
-			
+
 		return fontColor, backgroundColor
 
 class ProjectFileDelegate(qshot.qgrid.delegates.BaseDelegate):

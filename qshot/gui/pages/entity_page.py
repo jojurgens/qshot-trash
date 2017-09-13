@@ -12,35 +12,35 @@ from qshot.qt import QtCore, QtGui#, QtWebKit
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 
 from qshot.gui.splashscreen import SPLASH
-SPLASH.showMessage('Loading entity_page ', True)
+SPLASH.showMessage('Loading entity_page ', False)
 import qshot
 import qshot.application
-SPLASH.showMessage('Loaded qshot', True)
-import qshot.config_tasks
-SPLASH.showMessage('Loaded config_tasks', True)
+SPLASH.showMessage('Loaded qshot', False)
+import qshot.config_tasks as config_tasks
+SPLASH.showMessage('Loaded config_tasks', False)
 from qshot import _get_page_module
-SPLASH.showMessage('Loaded _get_page_module', True)
+SPLASH.showMessage('Loaded _get_page_module', False)
 import qshot.lib.helpers as h
-SPLASH.showMessage('Loaded helpers', True)
+SPLASH.showMessage('Loaded helpers', False)
 import qshot.qt.qthelpers as qth
-SPLASH.showMessage('Loaded qthelpers', True)
+SPLASH.showMessage('Loaded qthelpers', False)
 from qshot.qt.color import Color2
-SPLASH.showMessage('Loaded color', True)
+SPLASH.showMessage('Loaded color', False)
 
 import qshot.loggers as loggers
 import qshot.loggers as _loggers
 _LOGNAME = loggers.get_logname(__file__)
-SPLASH.showMessage('Loaded loggers', True)
+SPLASH.showMessage('Loaded loggers', False)
 
 import qshot.qgrid.controller
-SPLASH.showMessage('Loaded qgrid.controller', True)
+SPLASH.showMessage('Loaded qgrid.controller', False)
 
 import qshot.gui.menus
-SPLASH.showMessage('Loaded gui.menus', True)
+SPLASH.showMessage('Loaded gui.menus', False)
 import qshot.gui.toolbar3 as toolbar
-SPLASH.showMessage('Loaded toolbar', True)
+SPLASH.showMessage('Loaded toolbar', False)
 import qshot.qt.widgets.stateful
-SPLASH.showMessage('Loaded toolbar', True)
+SPLASH.showMessage('Loaded toolbar', False)
 
 LABELS = False
 from qshot.gui.widgets import RotatedLabel
@@ -583,10 +583,10 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		               caller=caller, **kwargs)
 		self.widget.setCursor(Qt.ArrowCursor)
 
-	def reloadGrid(self, *args, **kwargs):
+	def reloadGrid(self, **kwargs):
 		# Grid reload BUG: `_current_filters` may not be set on page if it's a subtab.
 		# It is also set on GridLoader. This caused Take subtab to load ALL takes ever!
-		self.load(self._current_filters, force=True)
+		self.load(self._current_filters, force=True, **kwargs)
 
 	def _onDataLoaded(self, sourceData):
 		if self.hasMainTabs():
@@ -1188,7 +1188,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			return ''
 			return QtCore.toString(settings.value(self.projectname+'/seqname', default))
 		elif what=='step':
-			default_steps = qshot.config_tasks.get_steps('Shot', self.projectname)
+			default_steps = config_tasks.get_steps('Shot', self.projectname)
 			step = settings.value(self.projectname+'/step') # hmm
 			if not step:
 				step = default_steps[0]
@@ -1261,8 +1261,11 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		self.__log.debug(what)
 		if 'tm' in args:
 			print '_command_delegator',round(time.time()-args['tm'], 3), 'sec:', what, args
+
 		if what in ('jump_to', 'jump_to2'):
 			self.widget.signal_command.emit(what, args)
+		elif what=='reloadPage':
+			self.reloadGrid(**args)
 
 		elif what == 'hiero:build_reel':# 2.37 CutPage
 			import qshot.programs.hiero.build_reel as build_reel
@@ -1311,7 +1314,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			if 'tm' in args:
 				print '_command_delegator SAVE',round(time.time()-args['tm'], 3), 'sec:'
 			if self.page_type == 'Take' and key=='main':
-				self.reloadGrid('saved Take.main')
+				self.reloadGrid(caller='save_multiple_sep2014(take)')
 				if self.subTabParent():
 					self.subTabParent().reloadGrid()
 

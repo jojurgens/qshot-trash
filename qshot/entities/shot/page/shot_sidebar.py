@@ -14,6 +14,7 @@ accordion.AccordionWidget.NoDragDrop = True
 
 import qshot.config as CONFIG
 import qshot.icons2 as qicons2
+import qshot.help
 import qshot.qt.widgets.lineEdit as qLineEdit
 import qshot.qt.qtwidgets as qtwidgets
 import qshot.qt.qthelpers as qth
@@ -273,8 +274,7 @@ class SideBar(sidebar.SideBar):
 		if self._stopMotion and self.config_page['page_type']=='Shot':
 			# very hacky
 			import qshot.entities.shot.page.shot_sidebar_scratch as scr
-			reload(scr)
-			quickfilters = scr.solan_lalala(self, filters)
+			quickfilters = scr.get_sm_quickFilters(self, filters)
 			if quickfilters:
 				filters['conditions']['conditions'].extend(quickfilters[0])
 				if quickfilters[1]:
@@ -511,9 +511,9 @@ class Box_SmShoot(Box_FilterRows):
 		weeks = [str(i) for i in range(1, 15)]
 		weeks.append('666')
 		entries = [
-			['sched_anim',  'Animator',     ['is','is_not'], self.dconfig.ANIMATORS,         False],
-			['sched_unit',  'Unit',         ['is','is_not'], [str(i) for i in range(1, 12)], False],
-			['shoot_week',  'Shoot Week',   ['is','is_not'], [str(i) for i in range(1, 41)], False],
+			['sched_anim',  'Animator',     ['is','is_not'], self.dconfig.ANIMATORS,         True],
+##			['sched_unit',  'Unit',         ['is','is_not'], [str(i) for i in range(1, 12)], False],
+			['shoot_week',  'Shoot Week',   ['is','is_not'], [str(i) for i in range(1, 41)], True],
 ##			['comp_week',   'Comp Week',    ['is','is_not'], [str(i) for i in range(8, 20)]],
 ##			['xsheet_audio_offset',  'XsheetOffset',         ['is','is_not'], ['0','10']]
 		]
@@ -521,6 +521,12 @@ class Box_SmShoot(Box_FilterRows):
 			entries.append(['rotate', 'Rotate', ['is','is_not'], ['0','180'], False],)
 		return self._add_any_none_to_entries(entries)
 
+	def get_filters(self, caller='?'):
+		self._debug('')
+		# filter refactor $2017-07-11-multiChoiceCombo
+		filters_newStyle = sidebar_filters_compat.Box_SmShotData__getCondition(self, caller)
+		filters_oldStyle = super(Box_SmShoot, self).get_filters(caller)
+		return filters_newStyle
 
 
 class Box_SmShotData(Box_FilterRows):
@@ -539,15 +545,15 @@ class Box_SmShotData(Box_FilterRows):
 
 		super(Box_SmShotData, self).build()
 
-		# TEXT SEARCH
+		# Text search combo/lineEdit
+		self._build_textSearchj_field()
+		self.mainLayout.addWidget(Separator())
+
+		# Tags
 		import qshot.api.cache as api_cache
 		project_id = self.parent().config_page['project']['id']
 
-		# Tags
 		self._build_tags_field(api_cache, project_id)
-
-		# Text search combo
-		self._build_textSearchj_field()
 		self.mainLayout.addWidget(Separator())
 
 		# Misc search combos
@@ -565,13 +571,13 @@ class Box_SmShotData(Box_FilterRows):
 		else:
 			#    code              label          operator                         values                 checkable
 			entries =  [
-				['location',       'Set',         ['is','is_not'],                 self.dconfig.SETS2,    False],
+				['location',       'Set',         ['contains','not_contains'],     self.dconfig.SETS2,    True],
 				['sm_puppet',      'Puppet',      ['contains','not_contains'],     self.dconfig.PUPPETS2, True],
-				['sm_puppet_not',  'Not Puppet',  ['not_contains','not_contains'], self.dconfig.PUPPETS2, True],
+##				['sm_puppet_not',  'Not Puppet',  ['not_contains','not_contains'], self.dconfig.PUPPETS2, True],
 				['sm_prop_anim',   'Prop',        ['contains','not_contains'],     self.dconfig.PROPS2,   True],
-				['sm_puppet_count','Pup. Count',  ['is','is_not'],                 map(str, range(0,15)), False],
-				['sm_passes',      'Layers',      ['contains','not_contains'],     self.dconfig.LAYERS, False],
-				['time_of_day',    'Time of Day', ['is','is_not'],                 self.dconfig.TIME_OF_DAY, False],
+				['sm_puppet_count','Pup. Count',  ['is','is_not'],                 map(str, range(0,15)), True],
+				['sm_passes',      'Layers',      ['contains','not_contains'],     self.dconfig.LAYERS, True],
+				['time_of_day',    'Time of Day', ['is','is_not'],                 self.dconfig.TIME_OF_DAY, True],
 			]
 			#['time_of_day',    'Time of Day', ['is','is_not'],             self.dconfig.TIME_OF_DAY]]
 		return entries # self._add_any_none_to_entries(entries)
@@ -585,7 +591,6 @@ class Box_SmShotData(Box_FilterRows):
 
 	def get_filters(self, caller='?'):
 		self._debug('')
-		reload(sidebar_filters_compat)
 		return sidebar_filters_compat.Box_SmShotData__getCondition(self, caller)
 
 
@@ -595,13 +600,13 @@ class Box_SmShotData(Box_FilterRows):
 		for name, code in self.dconfig.TEXTSEARCH_COLUMNS:
 			self.textSearchCombo.addItem(name)
 		self.textSearchCombo.setCurrentIndex(1)
-		self._add_label_widget_pair('Search Text', self.textSearchCombo)
+		row = self._add_label_widget_pair('Search Text', self.textSearchCombo)
 
 		# text search ClearableLineEdit
 		self.textSearch = qLineEdit.ClearableLineEdit()
 		self.textSearch.setPlaceholderText('Text search')
 		self.textSearch.setDelay(0.3)
-		self.textSearch.textEditedDelayed.connect(lambda *x: self.onChanged())
+		self.textSearch.textEditDone.connect(lambda *x: self.onChanged())
 		self.mainLayout.addWidget(self.textSearch)
 		self.widgets.append(self.textSearch)
 
@@ -611,16 +616,21 @@ class Box_SmShotData(Box_FilterRows):
 				self.onChanged()
 		self.textSearchCombo.currentIndexChanged.connect(onChangeSearchColumn)
 
-		tip = ('Search for text in given field.\n'
-			   'Use * for wildards.\n'
-			   'Enter * to search for all shots with text in given field.\n'
-			   'Enter / to search for all shots with no text in given field.')
-		self.textSearch.setToolTip(tip)
-		self.textSearchCombo.setToolTip(tip)
+		for widget in (row, row.label, self.textSearch, self.textSearchCombo):
+			tip = qshot.help.shot_sidebar_shotdata_textsearch
+			widget.setToolTip(tip)
+			widget.setStatusTip(qshot.help.strip_html(tip))
 
 
 	def _build_tags_field(self, api_cache, project_id):
 		tagFiltersHack(self, api_cache, project_id)
+
+	def clear_selection(self, blockSignals=False):
+		textSearch = qth.getValue(self.textSearchCombo)
+		sidebar_box2.Box.clear_selection
+		super(Box_SmShotData, self).clear_selection(blockSignals)
+		# Restore value in TextSearch combo
+		qth.setComboValue(self.textSearchCombo, textSearch, True)
 
 	@qshot.catch_errors
 	def save_settings(self):
@@ -632,7 +642,6 @@ class Box_SmShotData(Box_FilterRows):
 			if v[0]:
 				data[k] = v
 		qsettings.setValue('widgets///'+self._settings_name, data)
-
 
 		import pprint
 		self.setToolTip('<pre>%s\n\n%s</pre>' % (pprint.pformat(self.get_filters()),
@@ -1126,10 +1135,10 @@ if __name__ == '__main__':
 				  and callable(globals()[x])])
 
 if __name__ == '__main__':
-	sidebar._demo(SideBar, {'projectname': 'knutsen',
-		                    'project': {'code':'solan2','id':958,
+	sidebar._demo(SideBar, {'projectname': 'solan3',
+		                    'project': {'code':'solan3','id':1000,
 		                                'technique':'Stop Motion'},
-		                    'name':'solan2',
+		                    'name':'solan3',
 		                    'page_type':'Shot'},
 		          )
 # bitnami exo user/qvisten123 - root/Qvisten123

@@ -260,7 +260,7 @@ def init(database = config.DATABASE,
 
 	return session
 
-class SessionError(BaseException):
+class SessionError(Exception):
 	pass
 
 def fetch_all(query): # NOT IN USE

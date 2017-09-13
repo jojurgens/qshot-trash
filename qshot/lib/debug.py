@@ -15,19 +15,32 @@ def list_pyfiles():
 
 
 def wing(ignore_errors=True):
-	try:
-		if not any(['Wing Ide' in x for x in sys.path]):
-			pth = r'C:\Program Files (x86)\Wing IDE 5.1'
-			if not os.path.exists(pth):
-				pth = r'C:\Program Files (x86)\Wing IDE 5.0'
-			if not os.path.exists(pth):
-				raise UserWarning('Wing IDE is not installed')
-			sys.path.append(pth)
+	import traceback
+	for t in traceback.extract_stack():
+		print t
+	if 'wingide' in traceback.extract_stack()[0][0].lower():
+		return
+	W6 = os.path.exists(r'C:\qvisten_pipeline\programfiles\WingIDE')
+	if W6:
+		if r'C:\qvisten_pipeline\programfiles\WingIDE' not in sys.path:
+			os.environ['WINGHOME']='C:\qvisten_pipeline\programfiles\WingIDE'
+			sys.path.insert(0,r'C:\qvisten_pipeline\programfiles\WingIDE')
 		import wingdbstub
 		wingdbstub.Ensure()
-	except Exception as err:
-		if not ignore_errors:
-			raise(err)
+	else:
+		try:
+			if not any(['Wing Ide' in x for x in sys.path]):
+				pth = r'C:\Program Files (x86)\Wing IDE 5.1'
+				if not os.path.exists(pth):
+					pth = r'C:\Program Files (x86)\Wing IDE 5.0'
+				if not os.path.exists(pth):
+					raise UserWarning('Wing IDE is not installed')
+				sys.path.append(pth)
+			import wingdbstub
+			wingdbstub.Ensure()
+		except Exception as err:
+			if not ignore_errors:
+				raise(err)
 
 
 def reload_scripts():
@@ -39,10 +52,9 @@ def reload_scripts():
 
 def show_logwindow():
 	import qshot.loggers
-	if not qshot.loggers.LOGGING:
-		raise UserWarning('Logging is disabled')
 	qshot.loggers.LOGGING = True
-	os.startfile(qshot.ROOT_EXTERNAL + '/logview/logview3.pyw')
+	import subprocess
+	subprocess.Popen('"%s" "%s/logview/logview3.pyw"' % (qshot.PYTHONW, qshot.ROOT_EXTERNAL))
 
 
 def build_reload_button(parent):

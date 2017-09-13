@@ -213,7 +213,7 @@ class FinishShoot(object):
 	def __init__(self, shot, callback=None, widget=None, lazy=False):
 		from qshot.qt import QtGui
 		from qshot.configg.step_status_config import STATUS_CODES_NAMES
-		self.status_codes = dict((st[0],st[1]) for st in STATUS_CODES_NAMES)
+		#self.status_codes = dict((st[0],st[1]) for st in STATUS_CODES_NAMES)
 		self.callback = callback
 		self.widget = widget
 		self._SHOW_MESSAGES = True#'qshot-dev' not in __file__
@@ -233,7 +233,11 @@ class FinishShoot(object):
 
 
 	def main(self):
-		self._SHOW_MESSAGES = 'qshot-dev' in __file__
+##		self._SHOW_MESSAGES = True#'qshot-dev' in __file__
+		if not self._validate_conform(self.widget):
+			self.saved = False
+			return
+
 		if self._SHOW_MESSAGES:
 			from qshot.qt import QtGui, Qt
 			reply = self.show_question('finish_shoot', shotname=self.shot.code)
@@ -241,48 +245,18 @@ class FinishShoot(object):
 				self.saved = False
 				return
 
-		if self._SHOW_MESSAGES and not self._validate_conform(self.widget):
-			self.saved = False
-			return
-
 		if not self.shoot_tasks:
 			self.create_task()
 
-		self.shoot_tasks[0].status = 'fin'
-
-		for take in self.takes:
-			if take.status in ('apr','ip'):
-				take.status = 'Shoot Done'
+		self.set_take_status()
 
 		# do qube
-		if self._SHOW_MESSAGES:
+		if self._SHOW_MESSAGES:# and 'qshot-dev' not in __file__:
 			self._show_note_dialog()
 			self.widget.setCursor(Qt.BusyCursor)
-
-		try:
-			import qshot.sm.footage.move_takes as move_takes
-			import qshot.apps.sm_raw_to_exr.denoise as raw2exr
-			move_job = move_takes.submit_move_job(self.shot.projectname, self.shot.code)
-			jobs = [move_job[0]['id']]
-
-			for take in self.shot.takes:
-				take = take.extract()
-				submitjobs = raw2exr.submit(take, dependencies=jobs[0], local_take=False)
-				jobs.extend(submitjobs)
-
-			if self._SHOW_MESSAGES:
-				self.show_message('done', shotname=self.shot.code,
-				                  job_ids=', '.join(map(str, jobs)))
-				self.widget.setCursor(Qt.ArrowCursor)
-		except Exception as err:
-			if self.widget and self._SHOW_MESSAGES:
-				from qshot.qt import QtGui
-				QtGui.QMessageBox.information(self.widget, 'Done',
-					                          ('Finished shoot on %s, but failed to submit'
-					                          ' move/denoise jobs.\n\n%s') % (self.shot.code, repr(err)),
-					                          QtGui.QMessageBox.Ok)
-				self.widget.setCursor(Qt.BusyCursor)
-			raise type(err), err, sys.exc_info()[2]
+		SUBMIT_DENOISE = True#'qshot-dev' not in __file__
+		if SUBMIT_DENOISE:
+			self.submit_denoise()
 
 ##		if self._SHOW_MESSAGES and self.widget:
 ##			from qshot.qt import QtGui
@@ -292,6 +266,64 @@ class FinishShoot(object):
 		if self.callback:
 			self.callback('info', 'Finished shoot on '+self.shot)
 		self.saved = True
+
+	# These three methods overlap: `FinishShoot._validate_take_status` (deprecated),
+	# FinishShoot.set_take_status() and  set_take_status()
+	def set_take_status(self):
+		self.shoot_tasks[0].status = 'fin'
+		for take in self.takes:
+			if take.status in ('apr','ip'):
+				take.status = 'Shoot Done'
+			elif take.status in (None, '', 'wtg','rdy', 'hld')\
+				and take.length_real > 0:
+					if take.status	in ('', None):
+						status = 'no status'
+					elif take.status=='wtg':
+						status = "status 'Waiting'"
+					elif take.status=='rdy':
+						status = "status 'Ready'"
+					elif take.status=='hld':
+						status = "status 'Stopped'"
+
+					if self.show_question('take_status', takename=take.code,
+					                     status=status, length=take.length_real):
+						take.status = 'Shoot Done'
+
+
+
+	def submit_denoise(self):
+		from qshot.qt import QtGui, Qt
+		# Solan 3 hack - Alvaro wanted to make the clipped denoise template default
+		# Should have dbconfig for selecting template!
+		tpl = r"\\smfile01\feature\solan3\footage\templates\solan3_denoise_template_J_OPS_clip_v001.nk"
+
+		try:
+			import qshot.sm.footage.move_takes as move_takes
+			import qshot.apps.sm_raw_to_exr.denoise as raw2exr
+			move_job = move_takes.submit_move_job(self.shot.projectname, self.shot.code)
+			jobs = [move_job[0]['id']]
+
+			for take in self.shot.takes:
+				take = take.extract()
+				submitjobs = raw2exr.submit(take,
+			                                dependencies=jobs[0],
+			                                local_take=False,
+				                            template = tpl,
+			                                movejob_not_run=True)
+				jobs.extend(submitjobs)
+
+			if self._SHOW_MESSAGES:
+				self.show_message('done', shotname=self.shot.code,
+			                      job_ids=', '.join(map(str, jobs)))
+				self.widget.setCursor(Qt.ArrowCursor)
+		except Exception as err:
+			if self.widget and self._SHOW_MESSAGES:
+				QtGui.QMessageBox.information(self.widget, 'Done',
+			                                  ('Finished shoot on %s, but failed to submit'
+			                                  ' move/denoise jobs.\n\n%s') % (self.shot.code, repr(err)),
+			                                  QtGui.QMessageBox.Ok)
+				self.widget.setCursor(Qt.BusyCursor)
+			raise type(err), err, sys.exc_info()[2]
 
 
 	def create_task(self):
@@ -319,18 +351,32 @@ class FinishShoot(object):
 	messages = {
 	    'finish_shoot': {
 	        'title': 'Finish Shoot',
-	        'message': ('Do you want to finish shooting {shotname}? '
+	        'message': ('<h3>Finish Shoot:</h3><p>'
+	                    'Do you want to finish shooting {shotname}? '
 	                    'This will set the Shoot task to final on the shot, '
-	                    'and set all takes (except omitted ones) to Final.\n\n'
-	                    'Please note that the takes will be sent to denoise immediately,'
+	                    'and set all takes (except omitted ones) to Final.<br><br>'
+	                    'Please note that the takes will be sent to denoise immediately, '
 	                    'so making any further changes to this shot must be avoided')},
 	    'done': {
 	        'title': 'Done',
 	        'message': 'Finished shoot on {shotname}, and submitted move/denoise jobs {job_ids}'},
 
-		'done_but_qube_failed': {'title': 'Done',
-		                         'message': ('Finished shoot on {shotname}, but failed'
-		                                    ' to submit move/denoise jobs.\n\n{error}')}
+	    'take_status': {'title': 'Take status',
+	                    'message': ("<h3>Take Status:</h3><p>"
+	                                "Take '{takename}' has {status} but has {length} frames."
+	                                "<br>Do you want to set its status to 'Shoot Done'?")},
+
+		'done_but_qube_failed': {
+	        'title': 'Done',
+	        'message': ('Finished shoot on {shotname}, but failed'
+	                    ' to submit move/denoise jobs.<br><br>{error}')},
+	    'conform_error': {
+	        'title': 'Conform',
+	        'message': ('<h3>Conform</h3><p>'
+			           'It looks like %i take%s %s not been conformed.<br><br>'
+				       'You can ignore this message if you know for a fact that everything<br>'
+				       'has been conformed, and you\'re certain that Qshot is wrong about this.<br><br>'
+				       'Do you want to finish the shoot without conforming?')}
 	}
 
 	def show_question(self, what, **kwargs):
@@ -371,20 +417,21 @@ class FinishShoot(object):
 			if needs_conform(t):
 				not_conformed.append(t.code)
 		if not_conformed and widget:
-			message = ('It looks like %i take%s %s not been conformed. Please fix this.\n\n'
-				       'You can ignore this message if you know for a fact that everything\n'
-				       'has been conformed, and you\'re certain that Qshot is wrong about this.\n\n'
-				       'Do you want to finish the shoot without conforming?') % (len(not_conformed),
-				                                             ['','s'][len(not_conformed)>1],
-				                                             ['has','have'][len(not_conformed)>1])
+			message = self.messages['conform_error']['message'] % (len(not_conformed),
+			                                                       ['','s'][len(not_conformed)>1],
+			                                                       ['has','have'][len(not_conformed)>1])
 			from qshot.qt import QtGui
-			ask = QtGui.QMessageBox.question(self.widget, 'Conform', message,
-				                   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-				                   QtGui.QMessageBox.No)
+			ask = QtGui.QMessageBox.question(self.widget,
+			                                 self.messages['conform_error']['title'],
+			                                 message,
+			                                 QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+			                                 QtGui.QMessageBox.No)
 			if ask == QtGui.QMessageBox.No:
 				return False
 		return True
 
+	# These three methods overlap: `FinishShoot._validate_take_status` (deprecated),
+	# FinishShoot.set_take_status() and  set_take_status()
 	"""
 	def _validate_take_status(self):
 		# check statuses on takes
@@ -394,39 +441,7 @@ class FinishShoot(object):
 				continue
 			if t.status not in ('apr','rej','omt','Shoot Done','processing',
 			                    'converted', 'denoised', 'cleanup', 'fin',):
-				status_name = self.status_codes.get(t.status, t.status)
-				other_statuses.append((t.code, status_name))
-
-		if other_statuses:
-			# strict take status checking failed
-			if len(other_statuses)==1:
-				message = '<b>{0}</b> has status <i>{1}</i><br>'.format(*other_statuses[0])
-			else:
-				message = ''
-				for code, status in other_statuses:
-					message += '<b>{0}</b> has status <i>{1}</i><br>'.format(code, status)
-			message += ('<br>The shoot can\'t be finished unless all takes <br>'
-				        'have status <i>Shoot Done, Rejected</i> or <i>Omit</i>')
-			if self.widget:
-				from qshot.qt import QtGui
-				QtGui.QMessageBox.information(self.widget, 'Error', message,
-				                              QtGui.QMessageBox.Ok)
-			elif callback:
-				self.callback('error', message)
-			else:
-				raise Exception(message)
-			return False
-		return True
-
-	def _validate_take_status(self):
-		# check statuses on takes
-		other_statuses = []
-		for t in self.takes:
-			if t.retired or (not t.layer and not t.takenum):
-				continue
-			if t.status not in ('apr','rej','omt','Shoot Done','processing',
-			                    'converted', 'denoised', 'cleanup', 'fin',)\
-			   and t.length_xsheet==0:
+			   ##and t.length_xsheet==0:
 				status_name = self.status_codes.get(t.status, t.status)
 				other_statuses.append((t.code, status_name))
 
@@ -439,7 +454,7 @@ class FinishShoot(object):
 				codes = ', '.join([x[0].code for x in other_statuses])
 				message = '<b>%s</b> have zero frames.' % codes
 
-			# NOT< IT MAY NEED TO E RESCANNED FIRST, SO JUST FUCK THIS FOR NOW
+			# IT MAY NEED TO E RESCANNED FIRST, SO JUST FUCK THIS FOR NOW
 			message += ('<br>Do you want to set these takes  shoot can\'t be finished unless all takes <br>'
 				        'have status <i>Shoot Done, Rejected</i> or <i>Omit</i>')
 			if self.widget:
@@ -463,7 +478,8 @@ class ApproveShoot(FinishShoot):
 		self.shoot_tasks[0].status = 'apr'
 		self.saved = True
 
-
+# These three methods overlap: `FinishShoot._validate_take_status` (deprecated),
+# FinishShoot.set_take_status() and  set_take_status()
 def set_take_status(take, status, shot=None, widget=None):
 	"""Auto-set status on take. If Dragonframe scene folder exists,
 	set it to Ready; or to In Progress if the folder contains frames."""
@@ -492,6 +508,7 @@ def set_take_status(take, status, shot=None, widget=None):
 				shoot_task[0].status = status
 				changed_shot = True
 
+	changed_status =  take.status != status
 	take.status = status
 
 	if widget and status=='apr':# and take.layer.startswith('anim'):
@@ -505,7 +522,7 @@ def set_take_status(take, status, shot=None, widget=None):
 ##		                              QtGui.QMessageBox.Yes)
 ##		if reply == QtGui.QMessageBox.Yes:
 		changed_shot = approve_take(take)
-	return changed_shot
+	return changed_shot, changed_status
 
 
 
@@ -562,16 +579,15 @@ def approve_take(take, widget=None, ask=True):
 def verify_take_status(take, new_status):
 	pass
 
-
+@qshot.catch_errors
 def needs_conform(take):
-	try:
-		paths = take_paths.get_paths(take['projectname'], take['seqname'],take['shotname'],
-		                             take['layer'], take['takenum'])
-		import qshot.programs.dragon.xml_read as xml_read
-		data = xml_read.read(paths['xml'])
-		return not all([x==y for x,y in data['edl']])
-	except:
-		return False
+	paths = take_paths.get_paths(take['projectname'], take['seqname'],
+	                             take['shotname'],
+                                 take['layer'], take['takenum'],
+	                             local_shoot=take['local_shoot'])
+	import qshot.programs.dragon.xml_read as xml_read
+	data = xml_read.read(paths['xml'])
+	return not all([x==y for x,y in data['edl']])
 
 
 if __name__=='__main__':

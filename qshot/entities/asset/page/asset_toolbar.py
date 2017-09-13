@@ -9,7 +9,7 @@ class ToolBar(tb3.ToolBar):
 	def add_items(self):
 		super(ToolBar, self).add_items()
 		projectname = self.config_page['project']['code']
-		if projectname in ('knutsen','odd','elias'):
+		if projectname in ('knutsen','odd','elias','kutoppen'):
 			def callback():
 				actions.showScheduleWindow(self.mainWindow(),
 				                           entity_type='Shot',

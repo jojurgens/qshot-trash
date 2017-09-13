@@ -45,17 +45,17 @@ LOG = _logger.debug
 CRITICAL = _logger.critical
 
 
-class UniqueNameError(BaseException):
+class UniqueNameError(Exception):
 	pass
-class FindOneError(BaseException):
+class FindOneError(Exception):
 	pass
-class FindNothing(BaseException):
+class FindNothing(Exception):
 	pass
-class IntegrityError(BaseException):
+class IntegrityError(Exception):
 	pass
-class QueryError(BaseException):
+class QueryError(Exception):
 	pass
-class NothingFoundError(BaseException):
+class NothingFoundError(Exception):
 	pass
 
 def _auto_session(func):

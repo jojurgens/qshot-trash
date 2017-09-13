@@ -275,7 +275,11 @@ def _do_cut(cut, options, i, rvio=False):
 
 	cut['source'] = cut['source'].replace('\\','/')
 	cut['source'] = cut['source'].replace('%06d','%05d')
-	cut['audio']  = cut['audio'].replace('\\','/')
+	if options['play_audio']:
+		cut['audio']  = cut['audio'].replace('\\','/')
+	else:
+		cut['audio']  = ''
+
 	_debug_cut_source5 = cut['source']
 
 
