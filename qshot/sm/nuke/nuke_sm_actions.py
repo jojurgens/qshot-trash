@@ -204,6 +204,7 @@ def create_nuke_files(what, data, paths, **args):
 	from qshot import Path, LoggedInUser
 	signature = LoggedInUser.signature or ''
 	shotname = data.get('shotname', data['code'])
+	template = ''
 	if what == 'comp':
 		template = paths['nuke_comp_template']
 		target = paths['comp_dir'] / shotname+'_comp_v001_%s.nk' % signature
@@ -211,11 +212,13 @@ def create_nuke_files(what, data, paths, **args):
 		template = paths['nuke_cleanup_template']
 		target = paths['comp_dir'] / shotname+'_cleanup_v001_%s.nk' % signature
 	elif what=='geotrack':
-		cleanup = Path(paths['comp_dir']).files(shotname+'_cleanup_v*.nk')
-		if cleanup:
-			template = cleanup[-1]
-		else:
-			template = paths['nuke_cleanup_template']
+		compdir = Path(paths['comp_dir'])
+		if compdir.exists():
+			cleanup = compdir.files(shotname+'_cleanup_v*.nk')
+			if cleanup:
+				template = cleanup[-1]
+		if not template:
+			template = paths['nuke_geotrack_template']
 		target = paths['comp_dir'] / shotname+'_geotrack_v001_%s.nk' % signature
 	template.copy(target)
 	target.touch()
