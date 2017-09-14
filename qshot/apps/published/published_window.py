@@ -70,6 +70,9 @@ import paths
 import actions
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
+
+SHOW_SUBTABS = False
+
 ##print 'TIME imports',round(time.time()-TIME_TOTAL, 3)
 
 ##def refresh():
@@ -181,7 +184,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 		#self.notePanel    = self.fileList.sidePanel.tabs['NotePanelXYZ']
 		self._buildToolBar()
-
+		if not SHOW_SUBTABS:
+			self.fileList.bottomPane.hide()
 		self._log.debug('build done')
 
 
