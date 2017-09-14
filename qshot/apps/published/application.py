@@ -206,7 +206,7 @@ class PublishApp(qshot.core.application.Application):
 
 	def reload(self, **args):
 		if args['what'] == 'filelist':
-			self.window.fileList.reloadGrid(highlight=1000)
+			self.window.fileList.reloadGridFromPage(highlight=1000)
 
 	def restart(self, pyw='qshot-dev' not in __file__, **swallow):
 		raise NotImplemented('restart')

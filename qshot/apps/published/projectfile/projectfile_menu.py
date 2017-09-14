@@ -154,7 +154,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.signal_command.emit('reload', {'what':'filelist'})
 
 	def _delete_db_record(self):
-		if self.appx.gui.show_question('Are you really sure you want to do this? This can not be undone!'):
+		if self.APP_HACK.gui.show_question('Are you really sure you want to do this? This can not be undone!'):
 			from qshot.sql.model import ProjectFile
 			pfile = ProjectFile.find_one(ProjectFile.id==self.first.sourcedata['id'])
 			for pub in pfile.publish_events:

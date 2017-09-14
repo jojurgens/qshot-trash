@@ -866,6 +866,12 @@ def enabled_actions(projectfile, context):
 		                    'integrator_open_file',
 		                    'integrator_save_as'])
 			enabled.append('integrator_create_file')
+
+	default_paths = paths.get_default_paths([context.entity])
+	rigfile = [x for x in default_paths if x['step'] == 'rig']
+	if rigfile and rigfile!=projectfile and rigfile[0]['pub']['exists']:
+		enabled.append('integrator_reference_default')
+
 	return enabled
 
 

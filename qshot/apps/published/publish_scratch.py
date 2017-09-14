@@ -269,10 +269,10 @@ def snap(step='', **kwargs):
 	                                      'headsUpDisplay': False,
 	                                      'imagePlane': False,
 	                                      'nurbsSurfaces': True,
-	                                      'nurbsCurves': step=='model',
+	                                      'nurbsCurves': step=='rig',
 	                                      'locators': step=='rig',
-	                                      'ikHandles': step=='model',
-	                                      'joints': step=='model'},
+	                                      'ikHandles': step=='rig',
+	                                      'joints': step=='rig'},
 	                    viewport2_options=None,
 	                    **kwargs)
 	return snop

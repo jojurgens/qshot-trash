@@ -24,7 +24,7 @@ class DababaseConfig:
 
 		# ==========================================================================
 		# DAAAANGEEEEROUS OH MY GOD WE ALL GONNA DIIIIIEEEEE
-		_TEST_DB = False
+		_TEST_DB = 1
 
 		if _TEST_DB:
 			# Make absolutely sure that we're actually supposed to run with test db,
