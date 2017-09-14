@@ -47,7 +47,18 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 		filters = self.toolBar.getFilters()
 		# filter hack @9e4901
-		files = load.load_filelist(self, parentEntities, context,
+		# Simplify entity data so that it only contains what is needed.
+		# Not really necessary, but makes debugging easier
+		data = []
+		for ent in parentEntities:
+			entry = {}
+			data.append(entry)
+			for k in ('id','code','type','type','entity_type',
+			          'project', 'path_root', 'path_ref'):
+				entry[k] = ent.get(k)
+			print entry
+
+		files = load.load_filelist(self, data, context,
 		                           filters=filters)
 
 		#self.GRID.LOADER._beforeLoad(maintain_selection=True)

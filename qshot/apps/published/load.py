@@ -125,6 +125,42 @@ def load_filelist(self, entities, loadWhat, filters):
 
 	return files
 
+def load_custom_filelist(window):
+	import qshot.api.cache as cache
+	prj = cache.ProjectCache.get('qshot_test_project')
+	entities = [
+	    {'code': u'arild',      'step':'model', 'entity_type': 'Asset', 'path_root': None, 'project': prj, 'type': u'Char', 'id': 6658L, 'path_ref': None},
+	    {'code': u'dog',        'step':'rig',   'entity_type': 'Asset', 'path_root': None, 'project': prj, 'type': u'Animal', 'id': 7048L, 'path_ref': u'fitta'},
+	    {'code': u'bartek',     'step':'look',  'entity_type': 'Asset', 'path_root': None, 'project': prj, 'type': u'Char', 'id': 6659L, 'path_ref': None},
+	    {'code': u'billy',      'step':'look',  'entity_type': 'Asset', 'path_root': None, 'project': prj, 'type': u'Char', 'id': 6666L, 'path_ref': None},
+	    {'code': u'bob',        'step':'model', 'entity_type': 'Asset', 'path_root': None, 'project': prj, 'type': u'Char', 'id': 6665L, 'path_ref': None},
+	    {'code': u'jaran',      'step':'rig',   'entity_type': 'Asset', 'path_root': None, 'project': prj, 'type': u'Char', 'id': 6657L, 'path_ref': None},
+	    {'code': u'leif',       'step':'rig',   'entity_type': 'Asset', 'path_root': None, 'project': prj, 'type': u'Char', 'id': 6594L, 'path_ref': u'leif.mb'}
+	]
+	entities_by_step = {}
+	for ent in entities:
+		entities_by_step.setdefault(ent['step'],[])
+		entities_by_step[ent['step']].append(ent)
+
+	files = []
+	for step, entities in entities_by_step.items():
+		step_records = load_filelist(window, entities, None,
+		                             {'step': u'model'})
+		files.extend(step_records)
+	#window.fileList.load(records, window.ctx)
+	#self.GRID.LOADER._beforeLoad(maintain_selection=True)
+	selectFirstRow = True
+	window.fileList.GRID.LOADER._afterLoad(files,
+	                                emit_selection_changed = not selectFirstRow,
+	                                caller = 'load_custom_filelist')
+
+
+	# Select first, unless a previously saved selection has already been applied
+	if selectFirstRow and not window.fileList.GRID.CONTROLLER.selectedItems():
+		v = window.fileList.GRID.view()
+		v.selectRows(0)
+
+
 def _thumbnail_hack(f, is_maya_file, only_pub_exists):
 	if f.get('thumbnail'):
 		current_thumbnail = Path(f['thumbnail']['thumbnail_path'])
@@ -235,12 +271,11 @@ if 1:
 				assetItem.setIcon(0, {'Favorites': qicons.icons.heart.QIcon,
 				                      'Recent': qicons.icons.history.QIcon,
 				                      'References': qicons.qshot.maya3_reference.QIcon}[k])
-				#assetItem.setIcon(1, {'Favorites': qicons.icons.heart.QIcon,
-				#                      'Recent': qicons.icons.history.QIcon,
-				#                      'References': qicons.qshot.maya3_reference.QIcon}[k])
 				widget.setFirstItemColumnSpanned(assetItem, True)
 				assetItem.setData(0, Qt.DisplayRole, k)
 				assetItem.setData(1, Qt.DisplayRole, k)
+				# that stupid item data hack keeps getting stupider, oh my
+				#self.lazyAssModelHack[('Asset','HACK',k)] = k
 
 		for asstype in sorted(assets_sorted.keys()):
 			assets = assets_sorted[asstype]

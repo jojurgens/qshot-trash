@@ -120,11 +120,13 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def __build(self): pass
 
 	def _build(self):
+		testdb = (' - TEST DATABASE' if self.appx.engine.database_config['mysql_test_database']\
+		          else '')
 		version = '%s (qshot %s)' % (__version__, qshot.__detailed_version__)
-		if self.appx.engine.database_config['mysql_test_database']:
-			self.setWindowTitle('QLoad 2.1 - TEST DATABASE - %s - %s' % (version, qshot.QT_VERSION))
-		else:
-			self.setWindowTitle('QLoad 2.1 - %s - %s' % (version, qshot.QT_VERSION))
+		title = ('QLoad %s%s' % (version, testdb))
+		if qshot.USERNAME=='jo':
+			title += ' '+qshot.QT_VERSION
+		self.setWindowTitle(title)
 
 		self.setWindowIcon(qicons.qshot.load4.QIcon)
 		# http://icons.iconarchive.com/icons/designbolts/thin-download/512/Download-Button-icon.png
@@ -136,7 +138,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 		# Call the main gui building method
 		self._buildGui()
-
 		self._setupHotkeys()
 
 	def _buildGui(self):
@@ -301,8 +302,13 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		loads the FileList and subtabs"""
 		self._log.debug('')
 		self._multiLoad_entitities_refactor = entities
-		self.context_change_does_everything('assetListSelectionChanged',
-		                                    entities=entities)
+		if entities and entities[0] in ('Favorites', 'Recent', 'References'):
+			# Cheap and ugly - will totally refactor later, but for now just
+			# load the relevant  stuff
+			entities = load.load_custom_filelist(self)
+		else:
+			self.context_change_does_everything('assetListSelectionChanged',
+			                                    entities=entities)
 
 
 
