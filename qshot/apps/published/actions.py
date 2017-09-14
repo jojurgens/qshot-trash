@@ -150,28 +150,26 @@ class CommandManager(QtCore.QObject):
 	def __init__(self, widget, APPX):
 		super(CommandManager, self).__init__(widget)
 		self.appx = APPX
-		self._integrator         = integrator.SceneOperation()
-		self._open_file          = OpenCommand(     widget, self, self.appx, self._integrator)
-		self._create_file        = CreateCommand(   widget, self, self.appx, self._integrator)
-		self._save_snapshot      = SnapShotCommand( widget, self, self.appx, self._integrator)
-		self._save_as            = SaveAsCommand(   widget, self, self.appx, self._integrator)
-		self._register_file      = RegisterCommand( widget, self, self.appx, None)
-		self._launch_file        = LaunchFile(      widget, self, self.appx, None)
-		self._import_file        = ImportCommand(   widget, self, self.appx, self._integrator)
-		self._reference_file     = ReferenceCommand(widget, self, self.appx, self._integrator,
-		                                            operation='integrator_reference_file')
-		self._reference_workfile = ReferenceCommand(widget, self, self.appx, self._integrator,
-		                                            operation='integrator_reference_workfile')
-		self._reference_pubfile  = ReferenceCommand(widget, self, self.appx, self._integrator,
-		                                            operation='integrator_reference_pubfile')
-		self._reference_default  = ReferenceCommand(widget, self, self.appx, self._integrator,
-		                                            operation='integrator_reference_default')
-		self._unload_reference   = ReferenceCommand(widget, self, self.appx, self._integrator,
-		                                            operation='integrator_unload_reference')
-		self._load_reference     = ReferenceCommand(widget, self, self.appx, self._integrator,
-		                                            operation='integrator_load_reference')
-		self._remove_reference   = RemoveReferenceCommand(widget, self, self.appx, self._integrator,
-		                                                  operation='integrator_remove_reference')
+		self._integrator = integrator.SceneOperation()
+		args = {'widget': widget,
+		        'manager': self,
+		        'APPX': self.appx,
+		        'integrator': self._integrator}
+
+		self._open_file          = OpenCommand(operation='integrator_open_file', **args)
+		self._create_file        = CreateCommand(operation='integrator_create_file', **args)
+		self._save_snapshot      = SnapShotCommand(operation='integrator_create_file', **args)
+		self._save_as            = SaveAsCommand(operation='NOT IMPLEMENTED', **args)
+		self._register_file      = RegisterCommand(operation='', **args)
+		self._launch_file        = LaunchFile(operation='integrator_launch_file', **args)
+		self._import_file        = ImportCommand(operation='integrator_import_file', **args)
+		self._reference_file     = ReferenceCommand(operation='integrator_reference_file', **args)
+		self._reference_workfile = ReferenceCommand(operation='integrator_reference_workfile', **args)
+		self._reference_pubfile  = ReferenceCommand(operation='integrator_reference_pubfile', **args)
+		self._reference_default  = ReferenceCommand(operation='integrator_reference_default', **args)
+		self._unload_reference   = ReferenceCommand(operation='integrator_unload_reference', **args)
+		self._load_reference     = ReferenceCommand(operation='integrator_load_reference', **args)
+		self._remove_reference   = RemoveReferenceCommand(operation='integrator_remove_reference', **args)
 
 		self._commands = {
 			'integrator_open_file':          self._open_file,
@@ -324,7 +322,7 @@ class Command(QtCore.QObject):
 	QObject instance. This gonna be refactored"""
 	__log = _loggers.register_logger(_LOGNAME+'.Command')
 
-	def __init__(self, widget, manager, APPX, integrator, **kwargs):
+	def __init__(self, widget, manager, APPX, integrator, operation='', **kwargs):
 		self.__log.debug('')
 		if not widget:
 			raise Exception('no parent')
@@ -336,6 +334,7 @@ class Command(QtCore.QObject):
 		self._integrator = integrator
 		self._manager = manager
 		self._options = kwargs
+		self._operation = operation
 		self._name = self.__class__.__name__
 		self.DICT = self.__dict__
 
@@ -347,8 +346,8 @@ class Command(QtCore.QObject):
 
 	def execute(self, filepath, context):
 		self.__log.info('%s - %s' % (filepath, context))
-		self.result = self._integrator.execute(self._options['operation'],
-		                                       filepath, context, self._options)
+		self.result = self._integrator.execute(self._operation, filepath,
+		                                       context, self._options)
 		return self.result
 
 
@@ -359,7 +358,7 @@ class OpenCommand(Command):
 	def execute(self, path, context, errors='interactive'):
 		self.__log.info('%s %s' % (path, context))
 		if Path(path).exists():
-			self._integrator.execute('integrator_open_file', path, context)
+			self._integrator.execute(self._operation, path, context)
 			return True
 		else:
 			if self.parent():
@@ -369,7 +368,7 @@ class OpenCommand(Command):
 					self._manager.integrator_create_file(path, context)
 
 					# okay, now open it
-					self._integrator.execute('integrator_open_file', path, context)
+					self._integrator.execute(self._operation, path, context)
 				else:
 					return False
 			else:
@@ -429,7 +428,7 @@ class CreateCommand(Command):
 		if filepath.exists():
 			self.appx.gui.show_info('File already exists: %s' % filepath)
 			return False
-		self.result = self._integrator.execute('integrator_create_file', filepath, context)
+		self.result = self._integrator.execute(self._operation, filepath, context)
 		self.shit_created.emit(filepath, context)
 		return self.result
 
@@ -812,7 +811,7 @@ class RemoveReferenceCommand(Command):
 		if self.appx.gui.show_question(
 			('Are you sure you want to remove the reference to %s. '
 			 'This can not be undone') % Path(filepath).name):
-			self.result = self._integrator.execute(self._options['operation'],
+			self.result = self._integrator.execute(self._operation,
 				                                   filepath, context, self._options)
 			return self.result
 		return False
