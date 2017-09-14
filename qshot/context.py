@@ -211,9 +211,15 @@ class Context(object):
 			paths = asspth.get_all(self.project, self.entity,
 			                       flatten=True, qshot_gui_hack=True)
 			if what=='master':
-				paths = [f for f in paths if f['master']]
+				for f in paths:
+					if not hasattr(f, 'is_master'):
+						print type(f), f
+				paths = [f for f in paths if f['is_master']]
 			elif what=='public':
-				paths = [f for f in paths if f['category'].lower()=='public']
+				for f in paths:
+					if not hasattr(f, 'is_public'):
+						print type(f), f
+				paths = [f for f in paths if f['is_public']]
 
 			if steps:
 				if isinstance(steps, basestring):

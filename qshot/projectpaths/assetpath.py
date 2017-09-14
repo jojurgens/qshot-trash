@@ -101,6 +101,12 @@ class _AssetPathBase(Path):
 			self.root = self
 		self.ID = id(self.root)
 
+	def __getitem__(self, key):
+		if isinstance(key, int):
+			return unicode(self)[key]
+		#if key in ('is_master', 'is_public', 'is_dir', 'is_file'):
+		#	return getattr(self, key)
+		return self.__dict__[key]
 
 	@classmethod
 	def _init(class_, **kwargs):
@@ -331,6 +337,18 @@ class AssetFile(Path):
 			return _handle_error(self, OSError, "%s already exists" % self, error_level)
 		self.parent.mkdir()
 		return self.write('')
+
+	def __getitem__(self, key):
+		if isinstance(key, int):
+			return unicode(self)[key]
+		if key in ('is_master', 'is_public', 'is_dir', 'is_file'):
+			return getattr(self, key)
+		return self.__dict__[key]
+
+##	def __setitem__(self, key, value):
+##		if isinstance(key, int):
+##			return unicode(self)[key]
+##		self.__dict__[key]
 
 class Folder(Path):
 	is_dir, is_file = True, False
