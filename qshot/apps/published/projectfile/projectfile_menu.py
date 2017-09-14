@@ -26,13 +26,18 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
                                **config)
 
 	def add_items(self):
+		from .. import actions
+		reload(actions)
+
+		print self.APP_HACK.context
 		conf = self.first.kolumnConfig
 		data = self.first.sourcedata
 		entity_arg = {'entities': self.selectedEntities()}
+		enabled_actions = actions.enabled_actions(data, self.APP_HACK.context)
 		emit = self.signal_command.emit
 
 		file_exists = Path(data['full_path']).exists()
-		is_current_file = lib.is_loaded_in_hostapp(data)
+		#is_current_file = lib.is_loaded_in_hostapp(data)
 
 		if conf.code=='thumbnail':
 			qth.makeAction(self, 'Update Thumbnail',
@@ -53,23 +58,38 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		if data['dev']['exists']:
 			self.createAction('integrator_launch_file')
 
-		#if MAYA:
-		dev_exists = data['dev']['exists']
-		pub_exists = data['pub']['exists']
+		##if MAYA:
+		##dev_exists = data['dev']['exists']
+		##pub_exists = data['pub']['exists']
+		##open_reference_import = [
+	    ##    ['integrator_open_file',          dev_exists, ''],
+	    ##    ['integrator_import_file',        not is_current_file and pub_exists, ''],
+	    ##    #['integrator_reference_file',    not is_current_file],
+	    ##    ['integrator_reference_default',  not is_current_file and pub_exists,  'Reference rig.mb'],
+	    ##    ['integrator_reference_workfile', not is_current_file and dev_exists, ''],
+	    ##    ['integrator_reference_pubfile',  not is_current_file and pub_exists, 'Reference Published File (mb)'],
+	    ##    ['','','']]
 		open_reference_import = [
-	        ['integrator_open_file',          dev_exists, ''],
-	        ['integrator_import_file',        not is_current_file and pub_exists, ''],
+	        ['integrator_open_file',          None, ''],
+	        ['integrator_import_file',        None, ''],
+		    ['','',''],
 	        #['integrator_reference_file',    not is_current_file],
-	        ['integrator_reference_default',  not is_current_file and pub_exists,  'Reference rig.mb'],
-	        ['integrator_reference_workfile', not is_current_file and dev_exists, ''],
-	        ['integrator_reference_pubfile',  not is_current_file and pub_exists, 'Reference Published File (mb)'],
+	        ['integrator_reference_default',  None,  'Reference rig.mb'],
+	        ['integrator_reference_workfile', None, ''],
+	        ['integrator_reference_pubfile',  None, 'Reference Published File (mb)'],
 	        ['','','']]
+		for entry in open_reference_import:
+			entry[1] = entry[0] in enabled_actions
+
 		if lib.is_referenced_in_hostapp(data):
 			if lib.reference_is_loaded(data):
-				open_reference_import.append(['integrator_unload_reference', True, 'Unload Reference'])
+				open_reference_import.append(['integrator_unload_reference',
+				                              True, 'Unload Reference'])
 			else:
-				open_reference_import.append(['integrator_load_reference', True, 'Load Reference'])
-			open_reference_import.append(['integrator_remove_reference', True, 'Remove Reference'])
+				open_reference_import.append(['integrator_load_reference',
+				                              True, 'Load Reference'])
+			open_reference_import.append(['integrator_remove_reference',
+			                              True, 'Remove Reference'])
 
 		open_reference_import.append(['','',''])
 

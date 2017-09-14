@@ -826,36 +826,39 @@ class LaunchFile(Command):
 		return publish_scratch.launch_maya(filepath, context)
 
 
-def enabled_actions(entity, context):
+import qshot.apps.published.paths as paths
+def enabled_actions(projectfile, context):
 	enabled = ['open_parent']
-	current_selected = lib.is_loaded_in_hostapp(entity)
-	current_referenced = lib.is_referenced_in_hostapp(entity)
+	current_selected = lib.is_loaded_in_hostapp(projectfile)
+	current_referenced = lib.is_referenced_in_hostapp(projectfile)
 
-	if not entity['id'] and entity['dev']['exists']:
+	if not projectfile['id'] and projectfile['dev']['exists']:
 		if not MAYA or current_selected:
 			enabled.append('register')
 	else:
 		enabled.append('integrator_create_thumbnail')
 
-	if entity['dev']['exists']:
+	if projectfile['dev']['exists']:
+		enabled.append('integrator_launch_file')
 		if current_selected:
 			enabled.extend(['integrator_launch_file',
 		                    'integrator_publish',
+			                'integrator_open_file',
+		                    'integrator_import_file',
 		                    'integrator_save_snapshot',])
 		elif current_referenced:
-			enabled.extend(['integrator_launch_file',
-		                    'integrator_unreference_file',])
+			enabled.extend(['integrator_unreference_file',])
 		else:
 			if MAYA:
-				enabled.extend(['integrator_import_file',
-			                    'integrator_reference_file',
-			                    'integrator_reference_default',
-			                    'integrator_reference_workfile',
-			                    'integrator_reference_pubfile',
-			                    'integrator_open_file',
-			                    'integrator_save_as'])
-			enabled.append('integrator_launch_file')
-	elif entity['pub']['exists']:
+				enabled.append('integrator_import_file')
+				if projectfile['dev']['exists']:
+					#'integrator_reference_file',
+					enabled.extend(['integrator_reference_workfile',
+					                'integrator_open_file',
+					                'integrator_save_as'])
+				if projectfile['pub']['exists']:
+					enabled.append('integrator_reference_pubfile')
+	elif projectfile['pub']['exists']:
 		if MAYA:
 			enabled.extend(['integrator_import_file',
 		                    'integrator_reference_file',
