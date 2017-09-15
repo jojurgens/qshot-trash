@@ -204,6 +204,18 @@ class Context(object):
 				text = text.replace(x, '')
 		return text
 
+	# FUCKING PILE OF POO
+	"""
+		def get_default_paths(self, what='master', steps=None):
+		import qshot.apps.published.paths as paths
+		paths = paths.get_default_paths([self.entity])
+		# Stupid old shit not working
+		#self._log.debug('')
+		if self.entity_type=='Asset':
+			##import qshot.projectpaths.assetpath as asspth
+			##paths = asspth.get_all(self.project, self.entity,
+			##                       flatten=True, qshot_gui_hack=True)
+	"""
 	def get_default_paths(self, what='master', steps=None):
 		#self._log.debug('')
 		if self.entity_type=='Asset':
