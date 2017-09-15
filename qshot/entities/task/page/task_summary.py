@@ -226,7 +226,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		        #'overdueTextColor':   QtGui.QColor(250,70,70),
 		        'daysRemainingPen':   QtGui.QPen(QtGui.QColor(50,50,50)),
 		        'overduePen':         QtGui.QPen(QtGui.QColor(255,80,80)),
-		        #'darkGreenPen':       QtGui.QPen(QtGui.QColor('darkgreen'))}
+		        'darkGreenPen':       QtGui.QPen(QtGui.QColor('darkgreen')),
 		    },
 		    'darkbg': {
 		        'grey':               QtGui.QColor(180,180,180),
@@ -284,7 +284,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			_TIMING['paint-2 paintBackground'] += time.time()-tm1
 			tm1 = time.time()
 
-		if self._paint_id_on_empty_tasks(task, painter, r):
+		if self._paint_id_on_empty_tasks(task, painter, r, TEXTCOLORS):
 			return
 
 		due = task.get('due_date')
@@ -492,7 +492,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 								 Qt.AlignLeft | Qt.AlignTop,
 								 '2/'+str(task['note_count'])+' notes')
 
-	def _paint_id_on_empty_tasks(self, task, painter, r):
+	def _paint_id_on_empty_tasks(self, task, painter, r, TEXTCOLORS):
 		if CONFIG.IS_DEV:
 			has_data = False
 			for k in ('start_date', 'due_date',
@@ -503,7 +503,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 			if not has_data:
 				if TASK_DISPLAY['paint_id_on_empty_tasks']:
-					painter.setPen(self._darkGreenPen)
+					painter.setPen(TEXTCOLORS['darkGreenPen'])
 					painter.drawText(r.x() + 5,
 				                     r.y() + 2,
 				                     r.width() - 30,
