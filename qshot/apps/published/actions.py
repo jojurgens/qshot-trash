@@ -861,7 +861,7 @@ def enabled_actions(projectfile, context):
 		if MAYA:
 			enabled.extend(['integrator_import_file',
 		                    'integrator_reference_file',
-		                    'integrator_reference_default',
+		                    'integrator_reference_default-FUCKNO',
 		                    'integrator_reference_pubfile',
 		                    'integrator_open_file',
 		                    'integrator_save_as'])
@@ -870,7 +870,7 @@ def enabled_actions(projectfile, context):
 	default_paths = paths.get_default_paths([context.entity])
 	rigfile = [x for x in default_paths if x['step'] == 'rig']
 	if rigfile and rigfile!=projectfile and rigfile[0]['pub']['exists']:
-		enabled.append('integrator_reference_default')
+		enabled.append('integrator_reference_default-FUCKNO')
 
 	return enabled
 

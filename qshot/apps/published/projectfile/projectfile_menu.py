@@ -73,8 +73,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	        ['integrator_open_file',          None, ''],
 	        ['integrator_import_file',        None, ''],
 		    ['','',''],
-	        #['integrator_reference_file',    not is_current_file],
-	        ['integrator_reference_default',  None,  'Reference rig.mb'],
+	        ##['integrator_reference_file',    not is_current_file],
+	        ##['integrator_reference_default',  None,  'Reference rig.mb'],
 	        ['integrator_reference_workfile', None, ''],
 	        ['integrator_reference_pubfile',  None, 'Reference Published File (mb)'],
 	        ['','','']]
