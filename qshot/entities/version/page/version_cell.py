@@ -32,24 +32,6 @@ _LOGNAME = qshot.loggers.get_logname(__file__)
 NAG = qshot.loggers.annoying_logging['Version.cell']
 
 
-class VersionColumn(qgrid_columns.Column):
-	_defaults = {
-	    'datatype':   'str',
-	    'name':       'image_sequence',
-	    'nicename':   'Current Version',
-	    'html':       True,
-	    'wordwrap':   False,
-	    'editable':   False,
-	    'FANCY_NEW':  True,
-	    'width':      230,
-	    'showCellTooltip':True
-	    #` 'cellDelegateClass': qgrid_delegates.HtmlDelegate
-	}
-	__debug = qshot.loggers.register_logger('qshot.entities.version.page.version_cell.VersionColumn').debug
-	def __init__(self, *args, **kwargs):
-		if NAG:
-			self.__debug('')
-		super(VersionColumn, self).__init__(*args, **kwargs)
 
 class VersionCountColumn(qgrid_columns.Column):
 	_defaults = {
@@ -108,26 +90,42 @@ class VersionErrorsColumn(qgrid_columns.Column):
 		super(VersionErrorsColumn, self).__init__(*args, **kwargs)
 
 
+class VersionColumn(qgrid_columns.Column):
+	__debug = qshot.loggers.register_logger('qshot.entities.version.page.version_cell.VersionColumn').debug
 
-class VersionSummaryCell(qgrid_data.Cell):
-	_required_keys = ('backgroundColor',)
-	_lazySetData = True # TODO: GOTTA LOAD ALL WHEN SORTING
-	__debug = qshot.loggers.register_logger('qshot.entities.version.page.version_cell.VersionSummaryCell').debug
+	_defaults = {
+	    'datatype':   'str',
+	    'name':       'image_sequence',
+	    'nicename':   'Current Version',
+	    'html':       True,
+	    'wordwrap':   False,
+	    'editable':   False,
+	    'FANCY_NEW':  True,
+	    'width':      230,
+	    'showCellTooltip':True
+	    #` 'cellDelegateClass': qgrid_delegates.HtmlDelegate
+	}
 
+	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+		data = rowDataX.copy()
 
-	def setCellData(self):
 		tm = time.time()
-		key = self._columnConfig.code
-		if key not in self._rowSourceData:
-			self.value_display = 'no version'
-			return self.value_display
-		VERSION = self._rowSourceData[key]
-		if VERSION=='deferred_load':
-			return ''
+		key = colConfigX.code
+		if key not in rowDataX:
+			return self._empty
+
+		VERSION = rowDataX[key]
 
 		if VERSION in (None, [], {}):
-			self.value, self.value_sort,  self.value_display = None, '',''
-			return
+			return self._empty
+		if VERSION == 'deferred_load':
+			return {'value':   'deferred_load',
+			        'display': 'deferred_load',
+			        'edit':    'deferred_load',
+			        'group':   'deferred_load',
+			        'sort':    'deferred_load',
+			        'hello':   'qewr2r21'
+			}
 		#print VERSION['code']
 
 		self.value = VERSION
@@ -135,25 +133,46 @@ class VersionSummaryCell(qgrid_data.Cell):
 
 		# todo: Default version sorting is by date - add more sort options, like Tasks used to have
 		self.value_sort = str(VERSION['newest'])
-		summary_html, summary_data = self.get_version_summary()
+		#summary_html, summary_data = self.get_version_summary(rowDataX)
+
+		if 'versions' in rowDataX:
+			all_versions = rowDataX['versions']
+		else:
+			all_versions = rowDataX[colConfigX.code]
+
+		summary_html, summary_data = \
+		    summary.get_version_summary(rowDataX[colConfigX.code], all_versions)
+
+
 		#self.value_display = str(round(time.time()-tm, 4)) + ' !@! ' + summary_html
-		self.value_display = summary_html
+		#self.value_display = summary_html
 
 		self.set_color()
 		self._cellTime = time.time()-tm
 
+		entry = {
+			    'value':   VERSION,
+		        'summary_data': summary_data,
+			    'display': summary_html,
+		        'edit':    None,
+		        'group':   data['code'],
+		        'sort':    data['code'],
+		        'hello':   'qewr2r2'
+			}
+		return entry
 
-	def get_version_summary(self):
-		text = ''
-		if 'versions' in self._rowSourceData:
-			all_versions = self._rowSourceData['versions']
-		else:
-			all_versions = self._rowSourceData[self._columnConfig.code]
 
-		text, data = summary.get_version_summary(self.value, all_versions)
-		if NAG:
-			self.__debug('Summary length: %i' % len(text))
-		return text, data
+##	def get_version_summary(self, colConfigX, rowDataX):
+##		text = ''
+##		if 'versions' in rowDataX:
+##			all_versions = rowDataX['versions']
+##		else:
+##			all_versions = rowDataX[colConfigX.code]
+##
+##		text, data = summary.get_version_summary(rowDataX[colConfigX.code], all_versions)
+##		if NAG:
+##			self.__debug('Summary length: %i' % len(text))
+##		return text, data
 
 
 	def set_color(self):
@@ -321,7 +340,7 @@ class VersionMasterDelegate(qgrid_delegates.CheckBoxDelegate):
 
 
 
-VersionColumn._defaults['cellClass'] = VersionSummaryCell
+#VersionColumn._defaults['cellClass'] = VersionSummaryCell
 VersionErrorsColumn._defaults['cellClass'] = VersionErrorsCell
 VersionCountColumn._defaults['cellClass'] = VersionCountCell
 

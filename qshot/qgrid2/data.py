@@ -101,21 +101,19 @@ class Row(DictMixin):
 					colConfigX = self.LAZY[index.column()]['columnConfig']
 
 		if colConfigX.code in self._cachedAttributes:
-			cachedAttribute = self._cachedAttributes[colConfigX.code]
-			##if cachedAttribute.get('cellValuePlaceholder'):
-			##	self.__class__.cellValuePlaceholder += 1
-			##	#print 'cellValuePlaceholder', self.cellValuePlaceholder
-			##	self # breakpoint
-			##else:
-			return (item, colConfigX, rowDataX,
-		            self._cachedAttributes[colConfigX.code])
+				return (item, colConfigX, rowDataX,
+					    self._cachedAttributes[colConfigX.code])
 
 		if getattr(colConfigX, 'dataSetter', None):
 			cellDataX = colConfigX.dataSetter(item, self, colConfigX, rowDataX)
 			if cellDataX.get('missingAssets'):
 				warnings.warn('missingAssets hack')
 			else:
-				self._cachedAttributes[colConfigX.code] = cellDataX
+				# If value is 'deferred_load', it means data still hasn't loaded
+				# for this column, so don't cache it, and just keep banging
+				# until it's loaded.
+				if cellDataX['value'] != 'deferred_load':
+					self._cachedAttributes[colConfigX.code] = cellDataX
 			return (item, colConfigX, rowDataX, cellDataX)
 
 		elif colConfigX.code in rowDataX:
@@ -151,7 +149,6 @@ class Row(DictMixin):
 		elif colConfigX.datatype in ('int','float',):
 			if colConfigX.hideZero and value in (0,'',None):
 				value_display = ''
-				value_display = 'zzzz'
 			else:
 				value_display = str(value)
 				value_sort = value

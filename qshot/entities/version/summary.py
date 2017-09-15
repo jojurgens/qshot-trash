@@ -170,7 +170,10 @@ def get_tooltip(version):
 		more_data = execute('SELECT _filetypes, _render_passes, path_root, path_base, '
 		                    'source_in, source_out '
 		                    'FROM Version WHERE id=%i' % version['id'])
-		version.update_data(more_data[0])
+		if isinstance(version, dict):
+			version.update(more_data[0])
+		else:
+			version.update_data(more_data[0])
 
 	if isinstance(version, dict):
 		data = version.copy()

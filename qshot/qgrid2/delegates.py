@@ -206,6 +206,7 @@ class HtmlDelegate(BaseDelegate):
 	def __paintText_Qdoc(self, painter, option, columnConfig, fontColor, text):
 		"""Use a QTextDocument for drawing text, rather than calculating wordwrap manually"""
 		tm = time.time()
+
 		rect = option.rect
 		width, height = rect.width(), rect.height()
 
@@ -227,14 +228,14 @@ class HtmlDelegate(BaseDelegate):
 			warnings.warn('%s: Cannot use textColor with html and wordwrap' % columnConfig.__class__.__name__)
 
 		if self.columnSingle['html']:
-			#text = '<div style="background-color:grey">%s</span>' % text or 'piss'
-			if columnConfig.code == 'version_latest':
-				if text=='deferred_load':
-					doc.setHtml('... #81673')
-				else:
-					doc.setHtml('%s #81673' % text['code'])
-			else:
-				doc.setHtml(text)
+##			#text = '<div style="background-color:grey">%s</span>' % text or 'piss'
+##			if columnConfig.code == 'version_latest':
+##				if text=='deferred_load':
+##					doc.setHtml('... #81673')
+##				else:
+##					doc.setHtml('%s #81673' % text['code'])
+##			else:
+			doc.setHtml(text)
 		else:
 			print 'FUCK YOU'
 			doc.setPlainText(text)
