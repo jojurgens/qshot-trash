@@ -99,13 +99,6 @@ class _AssetPathBase(Path):
 			self.root = self
 		self.ID = id(self.root)
 
-	def __getitem__(self, key):
-		if isinstance(key, int):
-			return unicode(self)[key]
-		#if key in ('is_master', 'is_public', 'is_dir', 'is_file'):
-		#	return getattr(self, key)
-		return self.__dict__[key]
-
 	@classmethod
 	def _init(class_, **kwargs):
 ##		if not kwargs:
@@ -148,12 +141,12 @@ class _AssetPathBase(Path):
 
 		return path, kwargs
 
-##	def __getitem__(self, key):
-##		if isinstance(object, class_or_type_or_tuple)
-##		return self.__dict__[key]
-
-##	def __setitem__(self, key, value):
-##		self.__dict__[key] = value
+	def __getitem__(self, key):
+		if isinstance(key, int):
+			return unicode(self)[key]
+		if key in ('is_master', 'is_public', 'is_dir', 'is_file'):
+			return getattr(self, key)
+		return self.__dict__[key]
 
 	def _apply_dict(self, paths):
 		if isinstance(paths, basestring):
@@ -343,10 +336,6 @@ class AssetFile(Path):
 			return getattr(self, key)
 		return self.__dict__[key]
 
-##	def __setitem__(self, key, value):
-##		if isinstance(key, int):
-##			return unicode(self)[key]
-##		self.__dict__[key]
 
 class Folder(Path):
 	is_dir, is_file = True, False
@@ -358,11 +347,24 @@ class Folder(Path):
 	def parent(self):
 		return self._parent
 
+	def __getitem__(self, key):
+		if isinstance(key, int):
+			return unicode(self)[key]
+		if key in ('is_master', 'is_public', 'is_dir', 'is_file'):
+			return getattr(self, key)
+		return self.__dict__[key]
+
 class Image(Path):
 	is_dir, is_file = False, True
 	is_master, is_public = False, False
-	pass
 
+
+	def __getitem__(self, key):
+		if isinstance(key, int):
+			return unicode(self)[key]
+		if key in ('is_master', 'is_public', 'is_dir', 'is_file'):
+			return getattr(self, key)
+		return self.__dict__[key]
 
 class MayaScene(_MayaScene):
 	is_dir, is_file = False, True
@@ -380,8 +382,8 @@ class MayaScene(_MayaScene):
 	def __getitem__(self, key):
 		if isinstance(key, int):
 			return unicode(self)[key]
-		#if key in ('is_master', 'is_public', 'is_dir', 'is_file'):
-		#	return getattr(self, key)
+		if key in ('is_master', 'is_public', 'is_dir', 'is_file'):
+			return getattr(self, key)
 		return self.__dict__[key]
 
 	def create(self, errors='warn'):
@@ -425,6 +427,13 @@ class AssetStepDir(_AssetPathBase):
 			raise AttributeError("The attribute '%s' is only available on the AssetPath class (the asset root folder)"%key)
 		# todo: check if there's actually a decorated property and raise a more sensible error
 		#raise AttributeError("class %s has no attribute '%s'" % (self.__class__.__name__, key))
+
+	def __getitem__(self, key):
+		if isinstance(key, int):
+			return unicode(self)[key]
+		if key in ('is_master', 'is_public', 'is_dir', 'is_file'):
+			return getattr(self, key)
+		return self.__dict__[key]
 
 	def create(self):
 		self.mkdir()
