@@ -185,9 +185,9 @@ def timing(what, text, tm): # 2.4 only
 	return time.time()
 
 def print_timing(what, page_type, text, tm, bugfix='',
-                 time_build=None, time_load=None, print_=False):
+                 time_build=None, time_load=None, print_=True):
 	if bugfix:
-		bugfix
+		raise Exception('no idea what this is')
 
 	time_passed = time.time()-tm
 	MAIN_TIMING['load'].setdefault(what, 0.0)
