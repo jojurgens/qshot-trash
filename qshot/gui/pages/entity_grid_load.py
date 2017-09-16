@@ -209,6 +209,13 @@ class GridLoader(object):
 		# main data loaded - fill grid
 		if not _PRINT_TIMING:
 			tm = time.time()
+
+		if not self._instaLoad('Version', entity_list):
+			# Don't show default shot thumbnails, since it will often be different
+			# from the Version thumbnail, so we get annoying 'flashing' in the gui
+			for e in entity_list:
+				e['_thumbnail'] = ''
+
 		self._afterLoad(entity_list, caller='Grid._loadProgressively',
 		                emit_selection_changed=emit_selection_changed)
 		_print_timing_9134(entity_list, tm)
@@ -220,7 +227,7 @@ class GridLoader(object):
 			self._loadlog(TITS.message)
 
 		#-----------------------------------------------------------------------
-		# load versions/tasks
+		# load versions
 
 		# Do it AFTER loading shots (unless sorting or grouping by a task column),
 		# to speed up the initial load. This is real dirty and must be refactored
@@ -229,6 +236,7 @@ class GridLoader(object):
 				self._loadProgressively__versions(entity_list, inject=True,
 				                                  TITS=TITS)
 				self.repaint()
+
 			if _TIMING:
 				TITS.tm = time.time()
 
@@ -306,10 +314,7 @@ class GridLoader(object):
 		if not versions:
 			return
 
-		if _PRINT_TIMING:
-			TITS.prnt('bgLoad versions', self.pageType, 'fetch %i versions' \
-			          % len(versions), time_load=True)
-			self._loadlog(TITS.message)
+		_print_timing_9312(versions, self, TITS)
 
 		if inject:
 			thumbnails = {}
@@ -318,11 +323,17 @@ class GridLoader(object):
 					thumbnails[shot_id] = v['_thumbnail']
 
 			parent.gridUpdater.injectColumn2017('_thumbnail', thumbnails,
-			                        'GridLoader._loadProgressively__versions>thumbnail')
+			                                    'GridLoader._loadProgressively__versions>thumbnail')
+
+			parent.gridUpdater.injectColumn2017('version_latest', versions,
+			                                    'GridLoader._loadProgressively__versions>version')
+			#QtGui.QApplication.processEvents()
+
 ##			if _PRINT_TIMING:
 ##				TITS.prnt('bgLoad versions inject 1', self.pageType,
 ##				          'inject %i versions'  % len(versions), time_build=True)
 		else:
+			# Not progressive loading. Should merge this with the above
 			shots_by_id = dict((e['id'],e) for e in entity_list)
 			for shot_id, version in versions.items():
 				shots_by_id[shot_id]['version_latest'] = version
@@ -769,7 +780,11 @@ def _print_timing_5621(TITS, entity_type):
 				##pprint.pprint(loggers.MAIN_TIMING['qgrid.data'])
 		print ('-'*80) + '# 8788','\n'
 
-
+def _print_timing_9312(versions, self, TITS):
+	if _PRINT_TIMING:
+		TITS.prnt('bgLoad versions', self.pageType, 'fetch %i versions' \
+		          % len(versions), time_load=True)
+		self._loadlog(TITS.message)
 
 
 

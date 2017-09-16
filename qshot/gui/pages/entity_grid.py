@@ -597,6 +597,8 @@ class GridInject(object):
 			cwd0oieuidiejcf
 		if caller == 'GridLoader._loadProgressively':
 			caller
+		elif caller == 'GridLoader._loadProgressively__versions>version':
+			caller
 		elif caller == 'GridLoader._loadProgressively__versions>thumbnail':
 			caller
 		elif caller == 'GridLoader._injectShotCount_callback':

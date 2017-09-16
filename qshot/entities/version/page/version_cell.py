@@ -120,7 +120,7 @@ class VersionColumn(qgrid_columns.Column):
 			return self._empty
 		if VERSION == 'deferred_load':
 			return {'value':   'deferred_load',
-			        'display': 'deferred_load',
+			        'display': '',
 			        'edit':    'deferred_load',
 			        'group':   'deferred_load',
 			        'sort':    'deferred_load',
