@@ -36,7 +36,7 @@ else:
 
 	mysql_test_database = False
 	# Jo's home machine
-	if os.getenv('USERDOMAIN', '').lower() == 'knut': # joju at home
+	if os.getenv('USERDOMAIN', '') == '--JOJU': # working at home
 		# apache: 81/a
 		mysql_hostname = 'localhost'
 		mysql_user = 'root'

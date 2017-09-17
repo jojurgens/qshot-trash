@@ -345,7 +345,7 @@ class GridInject(object):
 		import datetime as dt
 		def update_existing_tasks():
 			log_inject = True
-			for e in self.GRID.EENTITY_LIST2():
+			for e in self.GRID.ENTITY_LIST2:
 				entity_tasks = e['tasks']
 				if e['tasks']!='deferred_load':
 					raise Exception('not deferred_load')
@@ -594,12 +594,12 @@ class GridInject(object):
 		"""
 		# Debug: make it possible to set breakpoint on all types of calls to this method
 		if caller == 'GridInject.injectRows':
-			cwd0oieuidiejcf
-		if caller == 'GridLoader._loadProgressively':
 			caller
-		elif caller == 'GridLoader._loadProgressively__versions>version':
+		if caller == 'GridLoader._loadTasks':
 			caller
-		elif caller == 'GridLoader._loadProgressively__versions>thumbnail':
+		elif caller == 'GridLoader._loadVersions>version':
+			caller
+		elif caller == 'GridLoader._loadVersions>thumbnail':
 			caller
 		elif caller == 'GridLoader._injectShotCount_callback':
 			caller
@@ -616,7 +616,7 @@ class GridInject(object):
 		elif caller == 'reader.load_takes':
 			caller
 		else:
-			raise qshot.FUCK_THIS_SHIT('injectColumn2017')
+			raise qshot.FUCK_THIS_SHIT('injectColumn2017: %s' % caller)
 
 		DATA = {}
 

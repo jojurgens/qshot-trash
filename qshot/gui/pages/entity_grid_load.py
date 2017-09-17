@@ -167,13 +167,13 @@ class GridLoader(object):
 		# InstaLoad versions number of entities are less than whatever (default 100).
 		# If it's more, we'll load the main entity data into the
 		# grid first
-		if self._instaLoad('Version', entity_list):
-			self._loadVersions(entity_list, inject=False, TITS=TITS)
+		if self._instantLoadRelations('Version', entity_list):
+			self._loadVersions(instantLoad=True, entity_list=entity_list, TITS=TITS)
 			if _TIMING:
 				TITS.tm = time.time()
 
 		#-----------------------------------------------------------------------
-		if self._instaLoad('Task', entity_list):
+		if self._instantLoadRelations('Task', entity_list):
 			self._loadTasks(instantLoad=True, TITS=TITS, entity_list=entity_list,
 			                read=read, entity_type=entity_type)
 		else:
@@ -191,7 +191,7 @@ class GridLoader(object):
 		if not _PRINT_TIMING:
 			tm = time.time()
 
-		if not self._instaLoad('Version', entity_list):
+		if not self._instantLoadRelations('Version', entity_list):
 			# Don't show default shot thumbnails, since it will often be different
 			# from the Version thumbnail, so we get annoying 'flashing' in the gui
 			for e in entity_list:
@@ -209,14 +209,14 @@ class GridLoader(object):
 
 		#-----------------------------------------------------------------------
 		# Delayed loading versions/tasks
-		if entity_type=='Shot' and not self._instaLoad('Version', entity_list):
+		if entity_type=='Shot' and not self._instantLoadRelations('Version', entity_list):
 			self._loadVersions(instantLoad=False, entity_list=entity_list,  TITS=TITS)
 			self.repaint()
 
 		if _TIMING:
 			TITS.tm = time.time()
 
-		if not self._instaLoad('Task', entity_list):
+		if not self._instantLoadRelations('Task', entity_list):
 			self._loadTasks(instantLoad=False, entity_list=entity_list,
 		                    read=read, entity_type=entity_type,
 		                    caller=caller, TITS=TITS)
@@ -232,7 +232,7 @@ class GridLoader(object):
 			                                    self._injectShotCount_callback)
 
 
-	def _instaLoad(self, what, entity_list):
+	def _instantLoadRelations(self, what, entity_list):
 		"""
 		Decide whether to load versions or tasks right away, rather than in a
 		separate thread. When showing a small amount of shots, this is generally a
