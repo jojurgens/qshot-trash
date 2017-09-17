@@ -106,24 +106,29 @@ class GridLoader(object):
 		else:
 			if _TIMING:
 				TITS = _TIMING()
+			else:
+				TITS = None
 			entity_list = self.GET_FUCKSHIT(filters,
 			                                limit = limit,
 			                                loadObject = loadObject,
 			                                load_secret = load_secret,
 			                                query_name = 'q::GridLoader.load %s' % self.pageType)
-			entity_list2 = extract_entitylist(entity_list)
 
-			if entity_list2 == 'FUCK OFF': # take hack
+			if entity_list == 'FUCK OFF': # take hack
 				warnings.warn("breakpoint 2015-07-06 - entity_list2 == 'FUCK OFF'")
 				return
+			else:
+				entity_list2 = extract_entitylist(entity_list)
 
 			if loadObject:
+				# This does absolutely nothing - just some aborted refactor atttempt.
+				# Leaving it here so I don't forget to get rid of it
 				loadObject.grid_got_thing('gridLoader.load',
 				                          gridLoader=self, entity_list2=entity_list2)
 
 			_print_timing_9281(self, TITS, entity_list2)
 
-			# Load search results in grid
+			# Load results in grid
 			self._afterLoad(entity_list2,
 			                caller='Grid.load',
 			                emit_selection_changed=emit_selection_changed)
@@ -163,47 +168,23 @@ class GridLoader(object):
 		# If it's more, we'll load the main entity data into the
 		# grid first
 		if self._instaLoad('Version', entity_list):
-			self._loadProgressively__versions(entity_list, inject=False, TITS=TITS)
+			self._loadVersions(entity_list, inject=False, TITS=TITS)
 			if _TIMING:
 				TITS.tm = time.time()
 
-		#-------------------	----------------------------------------------------
-		_DEBUG_INSTALOADED_TASKS = False
+		#-----------------------------------------------------------------------
 		if self._instaLoad('Task', entity_list):
-			_DEBUG_INSTALOADED_TASKS = True
-			if _TIMING:
-				TITS.tm = time.time()
-
-			self._log.debug('fetch tasks right away; sorting by '+\
-			                self.parent.model().modelSortConfig['name'].split(':')[-1])
-			tasks = read._fetch_linked_tasks(entity_type, entity_list,
-			                                 caller='_loadProgressively (instaLoadTasks)')
-			if qshot.QGRID2:
-				relerr = False
-				for e in entity_list:
-					if qshot.QGRID_ENTITY:
-						e.set_relationship_attr('tasks', tasks.get(e['id']), [])
-					else:
-						e['tasks'] = tasks.get(e['id'], [])
-
-##					try:
-##						e['_tasks'] =  tasks.get(e['id'])
-##					except:
-##						e.__dict__['_tasks'] =  tasks.get(e['id'])
-##						relerr = True
-##					if relerr:
-##						print 'RelErr set tasks'
-			else:
-				for e in entity_list:
-					e['tasks'] =  tasks.get(e['id'])
-
-				_print_timing_8371(entity_list, self, TITS)
+			self._loadTasks(instantLoad=True, TITS=TITS, entity_list=entity_list,
+			                read=read, entity_type=entity_type)
 		else:
 			for e in entity_list:
-				if 'tasks' not in e:
-					if not qshot.QGRID_ENTITY:
-						# Using plain dicts, not Entity - havent quite decided yet
-						e['tasks'] = 'deferred_load' # @qshot.QGRID_ENTITY
+				# reader_new.find_shots() adds tasks = 'deferred_load'
+				# This does not happen on assets. Maybe fix some day
+				if 'tasks' in e:
+					if e['tasks'] != 'deferred_load':
+						raise qshot.FUCK_THIS_SHIT('entity has tasks')
+					else:
+						e['tasks'] = 'deferred_load'
 
 		#-----------------------------------------------------------------------
 		# main data loaded - fill grid
@@ -227,36 +208,20 @@ class GridLoader(object):
 			self._loadlog(TITS.message)
 
 		#-----------------------------------------------------------------------
-		# load versions
+		# Delayed loading versions/tasks
+		if entity_type=='Shot' and not self._instaLoad('Version', entity_list):
+			self._loadVersions(instantLoad=False, entity_list=entity_list,  TITS=TITS)
+			self.repaint()
 
-		# Do it AFTER loading shots (unless sorting or grouping by a task column),
-		# to speed up the initial load. This is real dirty and must be refactored
-		if 1:#entity_list: # redundant
-			if entity_type=='Shot' and not self._instaLoad('Version', entity_list):
-				self._loadProgressively__versions(entity_list, inject=True,
-				                                  TITS=TITS)
-				self.repaint()
+		if _TIMING:
+			TITS.tm = time.time()
 
-			if _TIMING:
-				TITS.tm = time.time()
+		if not self._instaLoad('Task', entity_list):
+			self._loadTasks(instantLoad=False, entity_list=entity_list,
+		                    read=read, entity_type=entity_type,
+		                    caller=caller, TITS=TITS)
 
-			if not self._instaLoad('Task', entity_list):
-				if _DEBUG_INSTALOADED_TASKS:
-					raise Exception('_DEBUG_INSTALOADED_TASKS')
-				tasks = read._fetch_linked_tasks(entity_type, entity_list, # fastgrid dont copy entity_list
-				                                 caller='Grid._loadProgressively')
-
-				_print_timing_0931(tasks, self, caller, TITS)
-
-				# inject tasks
-				self.parent.gridUpdater.injectColumn2017('tasks', tasks['tasks_by_entity'],
-				                                         caller = 'GridLoader._loadProgressively')
-				self.DADDY.CONTROLLER.refreshGrouping()
-				self.repaint()
-
-				_print_timing_1267(self, tasks, TITS)
-
-			_print_timing_5621(TITS, entity_type)
+		_print_timing_5621(TITS, entity_type)
 
 		if entity_type=='Shot' and self.projectname != 'knutsen': # dbconfig
 			assets = read.shot_fetch_assets(entity_list, self.injectAssets_callback)
@@ -265,15 +230,14 @@ class GridLoader(object):
 		   and self.projectname in ('elias','solan','solan1','solan2','solan3','knutsen','odd'):
 			assets = read.asset_fetch_shotcount(self.projectname, entity_list,
 			                                    self._injectShotCount_callback)
-		# 2.6.5 GridLoader._loadProgressively
 
 
 	def _instaLoad(self, what, entity_list):
 		"""
-		Load versions or tasks right away, rather than in a separate thread.
-		When showing a small amount of shots, this is generally a lot faster, but
-		for hundreds of shots, delayed loading is better because the actual shots
-		will appear faster.
+		Decide whether to load versions or tasks right away, rather than in a
+		separate thread. When showing a small amount of shots, this is generally a
+		lot faster, but for hundreds of shots, delayed loading is better because
+		the actual shots will appear faster.
 
 		When sorting by any task/version columns, we'll need to fetch the tasks at the
 		same time as shots or the sorting will be wrong.
@@ -293,13 +257,48 @@ class GridLoader(object):
 				else:
 					return any([c['column'].startswith('task') for c in grouping])
 			return False
-		else:
+		elif what=='Version':
 			if (self.pageType=='Shot' and CONFIG.FANCY_FASTLOAD_VERSIONS \
 				and len(entity_list) <= CONFIG.FANCY_FASTLOAD_VERSIONS):
 				return True
 			return False
+		raise NotImplementedError('adkjasdkjfkdjf')
 
-	def _loadProgressively__versions(self, entity_list, inject, TITS):
+
+	def _loadTasks(self, instantLoad, entity_list, read, entity_type, caller, TITS):
+		if instantLoad:
+			if _TIMING:
+				TITS.tm = time.time()
+
+			self._log.debug('fetch tasks right away; sorting by '+\
+			                self.parent.model().modelSortConfig['name'].split(':')[-1])
+
+			tasks = read._fetch_linked_tasks(entity_type, entity_list,
+			                                 caller='_loadTasks2')
+			for e in entity_list:
+				if qshot.QGRID_ENTITY:
+					e.set_relationship_attr('tasks', tasks.get(e['id']), [])
+				else:
+					e['tasks'] = tasks.get(e['id'], [])
+
+				_print_timing_8371(entity_list, self, TITS)
+
+		else:
+			tasks = read._fetch_linked_tasks(entity_type, entity_list, # fastgrid dont copy entity_list
+			                                 caller='Grid._loadTasks')
+
+			_print_timing_0931(tasks, self, caller, TITS)
+
+			# inject tasks
+			self.parent.gridUpdater.injectColumn2017('tasks', tasks['tasks_by_entity'],
+				                                     caller = 'GridLoader._loadTasks')
+			self.DADDY.CONTROLLER.refreshGrouping()
+			self.repaint()
+
+			_print_timing_1267(self, tasks, TITS)
+
+
+	def _loadVersions(self, instantLoad, entity_list, TITS):
 		parent = self.parent
 		self._loadlog('')
 		tm = time.time()
@@ -310,29 +309,13 @@ class GridLoader(object):
 		                                            inject = False,
 		                                            inject_thumbnail = False,
 		                                            columns = columns,
-		                                            caller = '_loadProgressively__versions')
+		                                            caller = '_loadVersions')
 		if not versions:
 			return
 
 		_print_timing_9312(versions, self, TITS)
 
-		if inject:
-			thumbnails = {}
-			for shot_id, v in versions.items():
-				if v and v['_thumbnail']:
-					thumbnails[shot_id] = v['_thumbnail']
-
-			parent.gridUpdater.injectColumn2017('_thumbnail', thumbnails,
-			                                    'GridLoader._loadProgressively__versions>thumbnail')
-
-			parent.gridUpdater.injectColumn2017('version_latest', versions,
-			                                    'GridLoader._loadProgressively__versions>version')
-			#QtGui.QApplication.processEvents()
-
-##			if _PRINT_TIMING:
-##				TITS.prnt('bgLoad versions inject 1', self.pageType,
-##				          'inject %i versions'  % len(versions), time_build=True)
-		else:
+		if instantLoad:
 			# Not progressive loading. Should merge this with the above
 			shots_by_id = dict((e['id'],e) for e in entity_list)
 			for shot_id, version in versions.items():
@@ -353,11 +336,28 @@ class GridLoader(object):
 						shots_by_id[shot_id]['_thumbnail'] = 'no thumbnail on version'
 				else:
 					shots_by_id[shot_id]['_thumbnail'] = 'no damn version'
+		else:
+			thumbnails = {}
+			for shot_id, v in versions.items():
+				if v and v['_thumbnail']:
+					thumbnails[shot_id] = v['_thumbnail']
+
+			parent.gridUpdater.injectColumn2017('_thumbnail', thumbnails,
+			                                    'GridLoader._loadVersions>thumbnail')
+
+			parent.gridUpdater.injectColumn2017('version_latest', versions,
+			                                    'GridLoader._loadVersions>version')
+			#QtGui.QApplication.processEvents()
+
+##			if _PRINT_TIMING:
+##				TITS.prnt('bgLoad versions inject 1', self.pageType,
+##				          'inject %i versions'  % len(versions), time_build=True)
 
 		if _PRINT_TIMING:
 			TITS.prnt('bgLoad versions (inject = %s)' % inject, self.pageType,
 		              'inject %i versions'  % len(versions), time_build=True)
 			self._loadlog(TITS.message)
+
 
 	def injectAssets_callback(self, data):
 		self._loadlog('')
@@ -430,23 +430,23 @@ class GridLoader(object):
 
 	"""Dont make new load_id when just reloading""" # ???
 	def reload17(self, caller='',
-	                 clear = False,
-	                 filters = None,
-	                 force_load = None, # decrepating
-	                 include_ids = None,
-	                 select_rows = None,
-	                 busyCursor = True,
-	                 emit_selection_changed = False,
-	                 load_secret = '',
-	                 limit = CONFIG.TASK_TOTAL):
+	             clear = False,
+	             filters = None,
+	             force_load = None, # decrepating
+	             include_ids = None,
+	             select_rows = None,
+	             busyCursor = True,
+	             emit_selection_changed = False,
+	             load_secret = '',
+	             limit = CONFIG.TASK_TOTAL):
 		"""
-		:param bool clear:       Clear grid before reloading. Default ``False``.
-		:param list filters:     Usually none, then we use ``self._current_filters``.
-		:param list force_load:  Decrepating. List of ids for shit that MUST be loaded. Useful if change excludes filters haha
-		:param list include_ids: List of ids for entities that *must* be loaded,
-		regardless of what other entities are returned by the query.
-		Useful if change excludes filters haha
-		:param bool select_rows: Specify what to select. Defailt ``None``, in which case already selected rows will be reselected
+		:param bool clear:         Clear grid before reloading. Default ``False``.
+		:param list filters:       Usually none, then we use ``self._current_filters``.
+		:param list force_load:    Decrepating. List of ids for shit that MUST be loaded. Useful if change excludes filters haha
+		:param list include_ids:   List of ids for entities that *must* be loaded,
+								   regardless of what other entities are returned by the query.
+		                           Useful if change excludes filters, haha
+		:param bool select_rows:   Specify what to select. Defailt ``None``, in which case already selected rows will be reselected
 		:param bool emit_selection_changed: Force updating subtabs and such
 		"""
 		self._loadlog('')
@@ -751,18 +751,18 @@ def _print_timing_8371(entity_list, self, TITS):
 		          '*_loadProgressively-2: %i tasks' % len(entity_list), time_load=True)
 		self._loadlog(TITS.message)
 
+def _print_timing_0931(tasks, self, caller, TITS):
+	if _PRINT_TIMING:
+		TITS.prnt('bgLoad lazyTasks (%s)'%caller, self.pageType,
+		          'TASKS: find %i tasks' % tasks['count'],
+		          time_load=True)
+
 def _print_timing_9134(entity_list, tm):
 	if _PRINT_TIMING:
 		_timing._print_table('qgrid.data: %s #93493483', _timing.MAIN_TIMING['qgrid.data'])
 	else:
 		print '[TIMING]: init %i rows: %s #28938-c'\
 		      % (len(entity_list), round(time.time()-tm, 3))
-
-def _print_timing_0931(tasks, self, caller, TITS):
-	if _PRINT_TIMING:
-		TITS.prnt('bgLoad lazyTasks (%s)'%caller, self.pageType,
-		          'TASKS: find %i tasks' % tasks['count'],
-		          time_load=True)
 
 def _print_timing_1267(self, tasks, TITS):
 	if _PRINT_TIMING:
@@ -789,7 +789,12 @@ def _print_timing_9312(versions, self, TITS):
 
 
 def extract_entitylist(entitylist):
+	from qshot import api
+	qshot.QGRID_ENTITY
 	#if qshot.QGRID_ENTITY: # fastgrid
+	assert isinstance(entitylist, api.EntityList)
+	for x in entitylist:
+		assert isinstance(x, dict)
 	return entitylist
 ##	if isinstance(entitylist[0], dict):
 ##		return entitylist
