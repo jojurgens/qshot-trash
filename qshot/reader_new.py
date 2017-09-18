@@ -54,7 +54,8 @@ def add_master_version_to_shot(entities,
                                inject_thumbnail = None,
                                columns = False,
                                caller = '',
-                               prnt = False):
+                               prnt = False,
+                               REFACTOR_GROUPED_QUERY = False):
 	"""Called by find_shots"""
 	tm = time.time()
 	if _MASTER_VERSIONS_DEBUG:
@@ -91,12 +92,33 @@ def add_master_version_to_shot(entities,
 		# and then figure out which one to use. This is of course very inefficient
 		fancyfind_args['step'] = step
 
-	elist = api.find('Version',
-		             columns = columns,
-		             project = entities[0]['project'],
-		             query_name = 'q::reader.add_master_version_to_shot',
-		             **fancyfind_args)
+	qtm = time.time()
+	if REFACTOR_GROUPED_QUERY:
+		# Attempted grouping instead of fetching everything, but got no speed difference
+		# Step and newest probably need to be ints and have column keys
+		V = m.Version
+		elist = api.find('Version',
+		                 columns = columns,
+		                 project = entities[0]['project'],
+		                 order_by = V.newest,
+		                 qq_group_by = (V.step, V.newest),
+		                 query_name = 'q::reader.add_master_version_to_shot',
+			             **fancyfind_args)
+		#query = elist._queryset.query
+		#query = query.order_by(V.newest)
+		#query = query.group_by(V.shot_id, V.step, V.newest)
+		#elist._queryset.query = query
+	else:
+		elist = api.find('Version',
+			             columns = columns,
+			             project = entities[0]['project'],
+			             query_name = 'q::reader.add_master_version_to_shot',
+			             **fancyfind_args)
+	elist.print_query()
 	versions = elist.execute(expire=True, query_name=caller)
+##		big_time = time.time()-qtm
+##		print '-'*40
+##		print 'BIG QUERY', round(big_time, 3)
 
 ##	if _MASTER_VERSIONS_DEBUG:
 ##		if 1:

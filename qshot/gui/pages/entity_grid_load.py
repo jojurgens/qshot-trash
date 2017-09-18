@@ -304,14 +304,28 @@ class GridLoader(object):
 		tm = time.time()
 		import qshot.reader_new as read3 # lazy import
 
+		tm1 = time.time()
 		columns = read3.LOAD_COLUMNS['Version']['main']
 		versions = read3.add_master_version_to_shot(entity_list, self.DADDY.step,
 		                                            inject = False,
 		                                            inject_thumbnail = False,
 		                                            columns = columns,
-		                                            caller = '_loadVersions')
+		                                            caller = '_loadVersions',
+		                                            REFACTOR_GROUPED_QUERY = False)
+		tm1 = time.time()-tm1
 		if not versions:
 			return
+
+		tm2 = time.time()
+		versions2 = read3.add_master_version_to_shot(entity_list, self.DADDY.step,
+		                                             inject = False,
+		                                             inject_thumbnail = False,
+		                                             columns = columns,
+		                                             caller = '_loadVersions',
+		                                             REFACTOR_GROUPED_QUERY = True)
+		tm2 = time.time()-tm2
+		print 'VERSION QUERY OLD/NEW: %s/%s - diff: %s' % (round(tm1,3),round(tm2,3),
+		                                                   round(tm1-tm2,3))
 
 		_print_timing_9312(versions, self, TITS)
 
