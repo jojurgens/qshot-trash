@@ -316,7 +316,8 @@ class GridLoader(object):
 		_print_timing_9312(versions, self, TITS)
 
 		if instantLoad:
-			# Not progressive loading. Should merge this with the above
+			# Merge versions imediately into shots, when not doing delayed,
+			# separate versions loading.
 			shots_by_id = dict((e['id'],e) for e in entity_list)
 			for shot_id, version in versions.items():
 				shots_by_id[shot_id]['version_latest'] = version

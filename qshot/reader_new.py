@@ -47,44 +47,48 @@ if CONFIG.VERSIONS_IN_SHOTLIST:
 	LOAD_COLUMNS['Version']['main'].append('Version.movie_path')
 
 
+_MASTER_VERSIONS_DEBUG = True
 def add_master_version_to_shot(entities,
-                               step='date',
-                               inject=False,
-                               inject_thumbnail=None,
+                               step = 'date',
+                               inject = False,
+                               inject_thumbnail = None,
                                columns = False,
                                caller = '',
                                prnt = False):
 	"""Called by find_shots"""
 	tm = time.time()
+	if _MASTER_VERSIONS_DEBUG:
+		if 1:
+			if 1:
+				if 1:
+					if inject_thumbnail:
+						raise qshot.FUCK_THIS_SHIT('inject_thumbnail')
 
-	# careful with argument order; ShotQueryResult.fetch_master_versions is different
-	if 'ShotQueryResult.fetch_master_versions' not in caller\
-	   and caller not in ('_loadProgressively__versions','maintenance.sequence_thumbnail'):
-		caller # breakpoint
-	if inject_thumbnail is None:
-		inject_thumbnail = inject
-	if not entities:
-		return []
-	caller += 'reader_new.add_master_version_to_shot >'
+					# Careful with argument order; ShotList.fetch_master_versions is different
+					if 'ShotList.fetch_master_versions' not in caller\
+					   and caller not in ('_loadVersions','maintenance.sequence_thumbnail'):
+						raise qshot.FUCK_THIS_SHIT('add_master_version_to_shot')
+					caller += 'reader_new.add_master_version_to_shot >'
 
-	if isinstance(step, basestring) and '{' in step:
-		raise qshot.ArgumentError('This is NOT supposed to happen any longer')
+					if isinstance(step, basestring) and '{' in step:
+						raise qshot.ArgumentError('This is NOT supposed to happen any longer')
 
-	if isinstance(step, dict):
-		raise qshot.ArgumentError('This is NOT supposed to happen any longer')
-##		# oh what the fuck fuck
-##		# todo: solve this!
-##		if 'code' in step:
-##			step = step['code']
-##		else:
-##			print 'qshot.reader - step what the fuck 2', step
-##			return {}
+					if isinstance(step, dict):
+						raise qshot.ArgumentError('This is NOT supposed to happen any longer')
 
-	fancyfind_args = {'shot_id': [s['id'] for s in entities]}
-	if entities[0]['projectname'] != 'kongsberg_uae': # dbconfig
-		fancyfind_args['master'] = True
+					if not entities:
+						#return []
+						raise qshot.FUCK_THIS_SHIT('entities=[]')
+
+	# --------------------------------------------------------------------------
+
+
+	fancyfind_args = {'shot_id': [s['id'] for s in entities],
+	                  'master': True}
 
 	if step not in ('date','status','step'):# huh?
+		# When filtering by date, status or step, we currently fetch all versions
+		# and then figure out which one to use. This is of course very inefficient
 		fancyfind_args['step'] = step
 
 	elist = api.find('Version',
@@ -94,15 +98,19 @@ def add_master_version_to_shot(entities,
 		             **fancyfind_args)
 	versions = elist.execute(expire=True, query_name=caller)
 
-	# ho ho hum; make sure we only got ONE version per entity - if not, that
-	# should be fixed in Qshot gui
-##	more_than_one_version_for_shot = {}
-##	for v in versions:
-##		more_than_one_version_for_shot.setdefault(v['shot_id'], [])
-##		more_than_one_version_for_shot[v['shot_id']].append(v)
-##	for v in more_than_one_version_for_shot.values():
-##		if len(v)>1:
-##			print 'tsioasduifuigsdf' # breakpoint 2015-03-12
+##	if _MASTER_VERSIONS_DEBUG:
+##		if 1:
+##			if 1:
+##				if 1:
+##					# ho ho hum; make sure we only got ONE version per entity - if not, that
+##					# should be fixed in Qshot gui
+##					more_than_one_version_for_shot = {}
+##					for v in versions:
+##						more_than_one_version_for_shot.setdefault(v['shot_id'], [])
+##						more_than_one_version_for_shot[v['shot_id']].append(v)
+##					for v in more_than_one_version_for_shot.values():
+##						if len(v)>1:
+##							raise qshot.FUCK_THIS_SHIT('add_master_version_to_shot') # breakpoint 2015-03-12
 
 	# figure out which version is the latest if step==date/step
 	if step in ('date','step'):#'status',
@@ -124,14 +132,14 @@ def add_master_version_to_shot(entities,
 				by_step = []
 
 				# First we sort by step, then - usually - by newest frame.
-				# But on Hakkebakke we can't do that, because reasons
+				# Except on Hakkebakke we can't do that, because reasons
 				secondary_sort_key = 'newest'
-				if v['projectname'] == 'hakkebakke':
+				if v['projectname'] == 'hakkebakke': # qvisten hack
 					secondary_sort_key = 'code'
 
 				for v in shot_versions:
-					# no step, or steps we dont really want. Put them at end of list, so they're
-					# only played if nothing else exists
+					# no step, or steps we don't really want. Put them at end of
+					# list, so they're only played if nothing else exists
 					if v['step'] in (None,'', 'vfx'):
 						by_step.append((-1, v['step'], v[secondary_sort_key], v))
 					else:
@@ -140,13 +148,11 @@ def add_master_version_to_shot(entities,
 						else:
 							step = STEPS3['Shot'][v['step']]
 						by_step.append((step.weight, v['step'], v[secondary_sort_key], v))
-				try:
-					# this was in 2.3; probably not needed
-					versions.append(sorted(by_step)[-1][-1])
-				except:
-					print 'ERROR *(#*#*(EJHNDHEDHG'
 
-	# ho ho hum; make sure we only got ONE version per entity
+				# this was in 2.3; probably not needed
+				versions.append(sorted(by_step)[-1][-1])
+
+	# Make sure we only got ONE version per entity
 	import qshot.entities.version.summary as summary
 	versions = map(summary.get_version_summary2, versions)
 
@@ -178,8 +184,12 @@ def add_master_version_to_shot(entities,
 				if inject_thumbnail:
 					s['thumbnail'] = {}
 
-	if all([x is None for x in versions_by_shot_id.values()]):# breakpoint
-		print Exception('all versions are None') # bug 38721 breakpoint
+	if _MASTER_VERSIONS_DEBUG:
+		if 1:
+			if 1:
+				if 1:
+					if all([x is None for x in versions_by_shot_id.values()]):# breakpoint
+						print Exception('all versions are None') # bug 38721 breakpoint
 
 	if prnt:
 		print '* Linked versions query', round(time.time()-tm, 3)

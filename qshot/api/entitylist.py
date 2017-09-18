@@ -320,7 +320,7 @@ class ShotList(EntityList, _TaskMixin):
 	                          inject = True,
 	                          inject_thumbnail = False,
 	                          caller = ''):
-		caller += 'ShotQueryResult.fetch_master_versions > '
+		caller += 'ShotList.fetch_master_versions > '
 		import qshot.reader_new as read
 		return read.add_master_version_to_shot(self, step, inject,
 		                                       inject_thumbnail, columns, caller)
