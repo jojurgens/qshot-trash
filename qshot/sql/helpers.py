@@ -110,18 +110,19 @@ def replace_sessions(caller='', print_=True):
 
 	try:
 		session.SESSION.close_all()
-	except:
+	except exception as err:
 		# hmm, so closing the session may fail as well?
 		try:
-			# Try one more time - dont know iftheres any point
+			# Try one more time - don't know if theres any point
 			session.SESSION.close_all()
 		except exception as err:
 			errorlogger.report_message('sql close sessions error: %s' % repr(err),
 					                   'warning',
 					                   extra_data = qshot.get_environment())
 
+	# Reload session, in order to reset global variables
+	reload(session)
 
-	reload(session) # ok
 	if Base._SESSION:
 		Base._SESSION[0] = session.SESSION
 	else:
@@ -132,14 +133,14 @@ def replace_sessions(caller='', print_=True):
 		print 'New session: %s - %s, %s' % (round(time.time()-tm, 3),
 	                                        session.SESSION, session.EVENTLOG_SESSION)
 
-	if qshot.HOSTNAME != 'knut': # jo@home
-		if exception:
-			message = 'sql reconnect: %s' % repr(exception)
-		else:
-			message = 'sql reconnect'
+	#if qshot.HOSTNAME != 'knut':
+	if exception:
+		message = 'sql reconnect: %s' % repr(exception)
+	else:
+		message = 'sql reconnect'
 
-			errorlogger.report_message('sql reconnect: %s' % repr(exception),
-					                   'warning', extra_data = qshot.get_environment())
+		errorlogger.report_message('sql reconnect: %s' % repr(exception),
+	                               'warning', extra_data = qshot.get_environment())
 
 	return session.SESSION
 

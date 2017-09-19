@@ -100,7 +100,7 @@ class QshotWindow(qtwindow.MainWindow):
 			parent = QtGui.QApplication.activeWindow()
 
 		self.DICT = self.__dict__
-		qshot.qt.set_windows_app_id('Qshot')
+		qshot.qt.set_windows_app_id('Qshot3')
 
 		# Used by self._hideThings(); keeps track of whether gui elements
 		# have been temporarily hidden

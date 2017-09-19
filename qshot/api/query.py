@@ -246,10 +246,11 @@ class QuerySet(object):
 		raise Exception('QuerySet.__len__')
 		return self.query.count()
 
-	def group_by(self, qq_group_by):
-		if not isinstance(qq_group_by, (list, tuple)):
-			qq_group_by = [qq_group_by]
-		self.query = self.query.group_by(*qq_group_by)
+	def group_by(self, *criterion):
+		"""apply one or more GROUP BY criterion to the query and return
+		the newly resulting :class:`.Query`"""
+		# todo: Resolve columns
+		self.query = self.query.group_by(*criterion)
 		return self
 
 	def order_by(self, *columns):
