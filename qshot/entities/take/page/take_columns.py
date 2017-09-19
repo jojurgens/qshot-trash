@@ -171,7 +171,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('machine',                 '',                 'str',      True,   {'hidden':False, 'private': K4}),
 		    ('local_purged',            '',                 'bool',     True,   {'hidden':True,  'private': K4}),
 		    ('finished',                '',                 'datetime', DEV,    {'private': K4}), #'cellClass': prdate.TaskDateCell2,
-		    ('started',                 '',                 'datetime', DEV,    {'private': K4}), #'cellClass': prdate.TaskDateCell2,
+		    ('started',                 '',                 'datetime', DEV,    {'private': K4,}), #'cellClass': prdate.TaskDateCell2,
+		    ('oldest_frame',            '',                 'datetime', DEV,    {'private': K4,}), #'cellClass': prdate.TaskDateCell2,
 
 		    version_column.VersionColumn('version_latest',
 		                                 'Latest Version',
@@ -198,8 +199,10 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                            'machine': 60},
 		    'columns_hide': {},
 		    'tooltips': {
-		        'length_real': 'Actual number of frames found on disk . This may differ from x-sheet length on takes that have not been conformed yet',
+		        'length_real':   'Actual number of frames found on disk . This may differ from x-sheet length on takes that have not been conformed yet',
 		        'length_xsheet': 'Length of take in Dragon (same as exposure sheet; excluding hidden frames etc)',
+		        'started':       'The oldest frame in the main take X1 folder, not including deleted frames',
+		        'oldest_frame':  'The oldest frame in the whole take folder, including frames removed by conform'
 		    }
 		}
 		if K4:

@@ -1239,7 +1239,10 @@ class Take(_b.EntityBase, DeclarativeBase,
 	code          = sq.Column(sq.String(64))
 	name          = sq.Column(sq.String(64), default='') # name
 	description   = sq.Column(sq.Unicode(256), default=u'') # name
-	started       = sq.Column(sq.DateTime) # 'timeInserted',
+	started       = sq.Column(sq.DateTime,
+	                          doc='The oldest frame in the main take X1 folder, not including deleted frames.'),
+	oldest_frame  = sq.Column(sq.DateTime,
+	                          doc='The oldest frame in the whole take folder, including frames removed by conform.')
 	finished      = sq.Column(sq.DateTime) # 'timeFinished',
 	seqname       = sq.Column(sq.String(32), default='')
 	shotname      = sq.Column(sq.String(32), default='')
