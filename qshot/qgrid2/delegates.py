@@ -36,7 +36,7 @@ from _import_modules import *
 from delegates_base import BaseDelegate, GridDelegate
 from delegates_filmstrip import FilmStripDelegate, ImageDelegate, HtmlBoxDelegate
 
-WORDWRAP = True
+WORDWRAP = False
 REUSE = True
 
 class HtmlDelegate(BaseDelegate):
@@ -61,13 +61,6 @@ class HtmlDelegate(BaseDelegate):
 	def paintText2019(self, painter, option, index, colConfigX, rowDataX, cellDataX,
 	                  fontColor, marginLeft=0, marginRight=0,
 	                  horizontalAlign=None, verticalAlign=Qt.AlignTop):
-##		if colConfigX.code=='version_latest':
-##			if not isinstance(value_display, basestring):
-##				value_display = value.code
-##			return super(HtmlDelegate, self).paintText2019(painter, option, index,
-##			                                        colConfigX, rowDataX, cellDataX,
-##			                                        fontColor)
-
 		if self._manualWordWrap and not colConfigX.html:
 			self.__paintText_wordWrap(painter, option, index, colConfigX,
 			                          rowDataX, cellDataX, fontColor)
@@ -89,13 +82,17 @@ class HtmlDelegate(BaseDelegate):
 	                         rowDataX, cellDataX, fontColor):
 		"""
 		Caculate wordwrap with QFontMetrics rather than using a QTextDocument
-		for wordwrap. This is signifantly faster.
+		for wordwrap. This appears to be signifantly faster, but is currently 
+		disabled, because it's a bit too buggy
 
-		Html is not supported, so the delegate will switch to __paintText_Qdoc automatically when needed.
+		Html is not supported, so the delegate will switch to __paintText_Qdoc
+		automatically when needed.
 
-		TODO: Deal w backslah/forward slash
-			  Allow breaking anywhere when only one word on line (Qt default)
-			  Consider supporting som kind of word wrap library?
+		TODO: 
+		  * Deal with backslah/forward slash 
+		  * Allow breaking anywhere when only one word on line (Qt default) 
+		  * Consider supporting som kind of word wrap library? 
+		  * Line breaks!
 		"""
 		if self._timing:
 			tm_total = time.time()
