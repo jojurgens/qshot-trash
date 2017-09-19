@@ -1,4 +1,5 @@
 import time
+import datetime as dt
 from pprint import pformat
 
 # ------------------------------------------------------------------------------
@@ -146,7 +147,7 @@ def scan_takedir(takedata,
 ##      return jabba jabba
 
 	if TAKE.length_real and not files_fullres:
-		# Maybe take has beeen moved to serer, but Take.moved is still False
+		# Maybe take has beeen moved to server, but Take.moved is still False
 		qshot.sql.events.NO_EVENTS2 = no_events
 		if return_refactor:
 			return {'take': TAKE,
@@ -160,6 +161,15 @@ def scan_takedir(takedata,
 		print 'XML read error', TAKE
 	elif TAKE.length_xsheet != DATA['length_xsheet']:
 		print 'XSHEET NEW LENGTH', TAKE, TAKE.length_xsheet, DATA['length_xsheet']
+
+	# 2017 update - set started to start frame of first frame in take, excluding backup frames
+##	if files_fullres \
+##	   and ((TAKE.status not in ('Denoised','Shoot Done', 'omt')
+##	         or TAKE.description in ('',None))\
+##	        or TAKE.started > dt.datetime(2017, 9, 17)):
+##		0
+	_set_filedates(TAKE, paths, files_fullres)
+
 
 	if not force \
 	   and TAKE.length_real == len(files_fullres) \
@@ -244,6 +254,45 @@ def scan_takedir(takedata,
 		        'result': 'updated'}
 	else:
 		return TAKE
+
+def _set_filedates(take, paths, files_fullres):
+	if files_fullres:
+		files_by_date = {}
+		for f in files_fullres:
+			files_by_date[f.modified().datetime] = f
+		oldest = sorted(files_by_date)[0]
+
+		backup_by_date, oldest_backup = {}, None
+		if paths.backup_dir.exists():
+			for f in paths.backup_dir.listdir('*.jpg'):
+				backup_by_date[f.modified().datetime] = f
+			if backup_by_date:
+				oldest_backup =  sorted(backup_by_date)[0]
+
+		take.started = oldest
+		take.oldest_frame = oldest_backup
+
+		# Add a user friendly note if dates are different. Using description column for now
+		diff = 0
+		#if take.started: # print 'take: ',take.started,'\n','oldest',oldest
+		if backup_by_date:
+			if oldest > oldest_backup:
+				diff = (oldest - oldest_backup).total_seconds()
+			else:
+				diff = (oldest_backup - oldest).total_seconds()
+
+		if diff > 2:
+			oldest_backup = oldest_backup.strftime('%B %d, %H.%M')
+			if diff < 120:
+				take.description = '%s seconds difference' % (int(diff))
+			elif diff < 7200:
+				take.description = '%s minutes difference' % (int(diff/60))
+			else:
+				take.description = '%s hours difference' % (int(diff/60/60))
+			print take.code, ' - ', take.description.replace('\n', ' - ')
+		else:
+			take.description = ''
+
 
 
 def _create_shot_thumbnail(refresh_thumbnail, project, shot, TAKE, db_versions,
