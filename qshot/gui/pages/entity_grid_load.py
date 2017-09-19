@@ -1,5 +1,4 @@
 import time
-import traceback
 import pprint
 import warnings
 
@@ -24,6 +23,9 @@ else:
 	_TIMING = None
 	_PRINT_TIMING = False
 	del(_timing)
+
+SEPARATE_THUMBNAIL_LOAD = True
+SEPARATE_THUMBNAIL_DEBUG = False
 
 class GridLoader(object):
 	"""Handles all communication between grid and api"""
@@ -168,7 +170,10 @@ class GridLoader(object):
 		# If it's more, we'll load the main entity data into the
 		# grid first
 		if self._instantLoadRelations('Version', entity_list):
-			self._loadVersions(instantLoad=True, entity_list=entity_list, TITS=TITS)
+			if SEPARATE_THUMBNAIL_LOAD:
+				self._loadVersions(strategy='all', entity_list=entity_list, TITS=TITS)
+			else:
+				self._loadVersionsOLD(instantLoad=True, entity_list=entity_list, TITS=TITS)
 			if _TIMING:
 				TITS.tm = time.time()
 
@@ -204,13 +209,19 @@ class GridLoader(object):
 
 		if _PRINT_TIMING:
 			TITS.prnt('bgLoad build', self.pageType,
-		              '*build %i rows #6598' % len(entity_list), time_build=True)
+			          '*build %i rows #6598' % len(entity_list), time_build=True)
 			self._loadlog(TITS.message)
 
 		#-----------------------------------------------------------------------
 		# Delayed loading versions/tasks
+		tm = time.time()
 		if entity_type=='Shot' and not self._instantLoadRelations('Version', entity_list):
-			self._loadVersions(instantLoad=False, entity_list=entity_list,  TITS=TITS)
+			if SEPARATE_THUMBNAIL_LOAD:
+				self._loadVersions(strategy='thumbnails', entity_list=entity_list,  TITS=TITS)
+				self.repaint()
+				self._loadVersions(strategy='rest_of_shit', entity_list=entity_list,  TITS=TITS)
+			else:
+				self._loadVersionsOLD(instantLoad=False, entity_list=entity_list,  TITS=TITS)
 			self.repaint()
 
 		if _TIMING:
@@ -218,8 +229,8 @@ class GridLoader(object):
 
 		if not self._instantLoadRelations('Task', entity_list):
 			self._loadTasks(instantLoad=False, entity_list=entity_list,
-		                    read=read, entity_type=entity_type,
-		                    caller=caller, TITS=TITS)
+			                read=read, entity_type=entity_type,
+			                caller=caller, TITS=TITS)
 
 		_print_timing_5621(TITS, entity_type)
 
@@ -259,7 +270,7 @@ class GridLoader(object):
 			return False
 		elif what=='Version':
 			if (self.pageType=='Shot' and CONFIG.FANCY_FASTLOAD_VERSIONS \
-				and len(entity_list) <= CONFIG.FANCY_FASTLOAD_VERSIONS):
+			    and len(entity_list) <= CONFIG.FANCY_FASTLOAD_VERSIONS):
 				return True
 			return False
 		raise NotImplementedError('adkjasdkjfkdjf')
@@ -291,14 +302,111 @@ class GridLoader(object):
 
 			# inject tasks
 			self.parent.gridUpdater.injectColumn2017('tasks', tasks['tasks_by_entity'],
-				                                     caller = 'GridLoader._loadTasks')
+			                                         caller = 'GridLoader._loadTasks')
 			self.DADDY.CONTROLLER.refreshGrouping()
 			self.repaint()
 
 			_print_timing_1267(self, tasks, TITS)
 
 
-	def _loadVersions(self, instantLoad, entity_list, TITS):
+	def _loadVersions(self, strategy, entity_list, TITS):
+		parent = self.parent
+		self._loadlog('')
+		import qshot.reader_new as read3 # lazy import
+
+		tm1 = time.time()
+		if strategy=='rest_of_shit':
+			tm = time.time()
+			columns = ['id',  'code',  'status', 'oldest', 'missing_frameranges',
+			           'size', 'length', 'path_root', 'path_base', '_filetypes',
+			           'source_in', 'source_out']
+			from qshot.api import execute
+			ids = map(str, self.__last_version_fetch.keys())
+			query = 'SELECT %s FROM Version WHERE id IN (%s)' % (','.join(columns), ','.join(ids))
+			versions = execute(query)
+			for v in versions:
+				self.__last_version_fetch[v['id']].update(v)
+			versions = self.__last_version_fetch
+			del(self.__last_version_fetch)
+
+			if SEPARATE_THUMBNAIL_DEBUG:
+				print 'VERSION DATA      ', round(time.time()-tm, 3)
+				tm = time.time()
+
+				# load the data again, the old way
+				columns = read3.LOAD_COLUMNS['Version']['main']
+				versions = read3.add_master_version_to_shot(entity_list, self.DADDY.step,
+							                                    inject = False,
+							                                    inject_thumbnail = False,
+							                                    columns = columns,
+							                                    caller = '_loadVersions',
+							                                    REFACTOR_GROUPED_QUERY = False)
+				print 'VERSION OLD STYLE ', round(time.time()-tm, 3)
+				print '-'*50
+
+		else:
+			if strategy=='thumbnails':
+				tm = time.time()
+				import qshot.sql.model as m
+				V = m.Version
+				columns = [V.id, V.shot_id, V.step, V.newest, V._thumbnail]
+			else:
+				columns = read3.LOAD_COLUMNS['Version']['main']
+			versions = read3.add_master_version_to_shot(entity_list, self.DADDY.step,
+			                                            inject = False,
+			                                            inject_thumbnail = False,
+			                                            columns = columns,
+			                                            caller = '_loadVersions')
+
+			if strategy=='thumbnails' and SEPARATE_THUMBNAIL_DEBUG:
+				print 'VERSION THUMBNAILS', round(time.time()-tm, 3)
+
+		if not versions:
+			return
+
+		_print_timing_9312(versions, self, TITS)
+
+		if strategy=='thumbnails':
+			self.__last_version_fetch = versions
+			thumbnails = {}
+			for shot_id, v in versions.items():
+				if v and v['_thumbnail']:
+					thumbnails[shot_id] = v['_thumbnail']
+			parent.gridUpdater.injectColumn2017('_thumbnail', thumbnails,
+			                                    'GridLoader._loadVersions>thumbnail')
+
+		elif strategy=='rest_of_shit':
+			parent.gridUpdater.injectColumn2017('version_latest', versions,
+			                                    'GridLoader._loadVersions>version')
+
+		elif strategy=='all':
+			# Merge versions imediately into shots, when not doing delayed,
+			# separate versions loading.
+			shots_by_id = dict((e['id'],e) for e in entity_list)
+			for shot_id, version in versions.items():
+				shots_by_id[shot_id]['version_latest'] = version
+
+				if CONFIG.VERSIONS_IN_SHOTLIST:
+					if qshot.QGRID_ENTITY:
+						for c in version._KoLuMnS:
+							shots_by_id[shot_id]['Version>'+c] = version[c]
+						else:
+							for c in version.keys():
+								shots_by_id[shot_id]['Version>'+c] = version[c]
+				if version:
+					shots_by_id[shot_id]['_thumbnail'] = version['_thumbnail']
+				else:
+					shots_by_id[shot_id]['_thumbnail'] = ''
+
+		if _PRINT_TIMING:
+			TITS.prnt('bgLoad versions (inject = %s)' % inject, self.pageType,
+			          'inject %i versions'  % len(versions), time_build=True)
+			self._loadlog(TITS.message)
+
+
+
+
+	def _loadVersionsOLD(self, instantLoad, entity_list, TITS):
 		parent = self.parent
 		self._loadlog('')
 		tm = time.time()
@@ -315,17 +423,6 @@ class GridLoader(object):
 		tm1 = time.time()-tm1
 		if not versions:
 			return
-
-		tm2 = time.time()
-		versions2 = read3.add_master_version_to_shot(entity_list, self.DADDY.step,
-		                                             inject = False,
-		                                             inject_thumbnail = False,
-		                                             columns = columns,
-		                                             caller = '_loadVersions',
-		                                             REFACTOR_GROUPED_QUERY = True)
-		tm2 = time.time()-tm2
-		print 'VERSION QUERY OLD/NEW: %s/%s - diff: %s' % (round(tm1,3),round(tm2,3),
-		                                                   round(tm1-tm2,3))
 
 		_print_timing_9312(versions, self, TITS)
 
@@ -362,17 +459,11 @@ class GridLoader(object):
 
 			parent.gridUpdater.injectColumn2017('version_latest', versions,
 			                                    'GridLoader._loadVersions>version')
-			#QtGui.QApplication.processEvents()
-
-##			if _PRINT_TIMING:
-##				TITS.prnt('bgLoad versions inject 1', self.pageType,
-##				          'inject %i versions'  % len(versions), time_build=True)
 
 		if _PRINT_TIMING:
 			TITS.prnt('bgLoad versions (inject = %s)' % inject, self.pageType,
-		              'inject %i versions'  % len(versions), time_build=True)
+			          'inject %i versions'  % len(versions), time_build=True)
 			self._loadlog(TITS.message)
-
 
 	def injectAssets_callback(self, data):
 		self._loadlog('')
@@ -699,7 +790,7 @@ def _stupid_load_debug(load_secret, loadObject, kwargs, filters):
 		raise qshot.FilterError('load: filters=qshot.NO_VALUE')
 
 	if filters and filters == {'custom_search_filter': False,
-	                            'text_search': u''}:
+	                           'text_search': u''}:
 		raise qshot.FilterError('custom_search_filter, text_search')
 
 	if filters and sorted(filters.keys()) == ['text_search', 'uid'] :
@@ -712,24 +803,24 @@ def _stupid_load_debug(load_secret, loadObject, kwargs, filters):
 def _printtime_0292(self, tm):
 	if _TIMING:
 		tm, xx, message = PRTIME('update entList', self.pageType,
-	                             'Grid._afterLoad - update entity_list', tm)
+		                         'Grid._afterLoad - update entity_list', tm)
 		self._loadlog(message)
 
 def _printtime_2415(self, tm):
 	if _TIMING:
 		tm,xx,message = PRTIME('select rows', self.pageType,
-	                           '4 - Grid._afterLoad - select_rows_by_id', tm)
+		                       '4 - Grid._afterLoad - select_rows_by_id', tm)
 		self._loadlog(message)
 
 
 def _printtime_3832(self, entitylist, tm):
 	if _TIMING:
 		tm,x,x = PRTIME('afterLoad', self.pageType,
-	                    '5A - Grid._afterLoad - LOADED %s %s'\
-	                    %(len(entitylist), self.pageType.lower()), tm)
+		                '5A - Grid._afterLoad - LOADED %s %s'\
+		                %(len(entitylist), self.pageType.lower()), tm)
 
 		tm,xx,message = PRTIME('afterLoad', self.pageType,
-	                           '5B - Grid._afterLoad - process'+'Events', tm)
+		                       '5B - Grid._afterLoad - process'+'Events', tm)
 		self._loadlog(message)
 
 
@@ -743,11 +834,11 @@ def _print_timing_9281(self, TITS, entity_list2):
 def _print_timing_3838(entity_list_obj, entity_type, self, entity_list, TITS, tm):
 	if _PRINT_TIMING:
 		print 'EntityList - execute: {0:.2f}, init ents: {1:.2f}'\
-	          .format(entity_list_obj._timing['execute']['execute'],
-	                  entity_list_obj._timing['init entities'])
+		      .format(entity_list_obj._timing['execute']['execute'],
+		              entity_list_obj._timing['init entities'])
 		TITS.prnt('bgLoad 1', self.pageType,
-	              '*_loadProgressively-1: %i %sss' % (len(entity_list),entity_type.lower()),
-	              time_load=True)
+		          '*_loadProgressively-1: %i %sss' % (len(entity_list),entity_type.lower()),
+		          time_load=True)
 		self._loadlog(TITS.message)
 	elif time.time()-tm > 0.5:
 		print '[TIMING]: _loadProgressively db request: %s #393hr9' % round(time.time()-tm, 3)

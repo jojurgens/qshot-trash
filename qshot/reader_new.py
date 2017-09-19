@@ -114,7 +114,7 @@ def add_master_version_to_shot(entities,
 			             project = entities[0]['project'],
 			             query_name = 'q::reader.add_master_version_to_shot',
 			             **fancyfind_args)
-	elist.print_query()
+##	elist.print_query()
 	versions = elist.execute(expire=True, query_name=caller)
 ##		big_time = time.time()-qtm
 ##		print '-'*40
@@ -156,12 +156,12 @@ def add_master_version_to_shot(entities,
 				# First we sort by step, then - usually - by newest frame.
 				# Except on Hakkebakke we can't do that, because reasons
 				secondary_sort_key = 'newest'
-				if v['projectname'] == 'hakkebakke': # qvisten hack
+				if entities[0]['projectname'] == 'hakkebakke': # qvisten hack
 					secondary_sort_key = 'code'
 
 				for v in shot_versions:
-					# no step, or steps we don't really want. Put them at end of
-					# list, so they're only played if nothing else exists
+					# Version has no step, or steps we don't want to use for playback. Put
+					# them at end of list, so they're only played if nothing else exists
 					if v['step'] in (None,'', 'vfx'):
 						by_step.append((-1, v['step'], v[secondary_sort_key], v))
 					else:
@@ -176,7 +176,7 @@ def add_master_version_to_shot(entities,
 
 	# Make sure we only got ONE version per entity
 	import qshot.entities.version.summary as summary
-	versions = map(summary.get_version_summary2, versions)
+	#versions = map(summary.get_version_summary2, versions)
 
 	versions_by_shot_id = dict((v['shot_id'],v) for v in versions)
 	versions = {}
@@ -215,6 +215,52 @@ def add_master_version_to_shot(entities,
 
 	if prnt:
 		print '* Linked versions query', round(time.time()-tm, 3)
+
+##	qtm2 = time.time()
+	V = m.Version
+# test separating query
+##	elist2 = api.find('Version',
+##	                  columns = [V.id, V.shot_id, V.newest, V.step ],
+##	                  #
+##	                  project = entities[0]['project'],
+##	                  query_name = 'q::reader.add_master_version_to_shot',
+##	                  **fancyfind_args)
+##	versions2 = elist2.execute(expire=True, query_name=caller)
+##	print 'SMALL QUERY 2: %s (%i versions)' % (round(time.time()-qtm2, 3), len(versions2))
+##
+##	qtm3 = time.time()
+##	elist3 = api.find('Version',
+##	                  columns = columns,
+##	                  id = versions.keys(),
+##	                  query_name = 'q::reader.add_master_version_to_shot')
+##	versions3 = elist3.execute(expire=True, query_name=caller)
+##	print 'SMALL QUERY 3: %s (%i versions)' % (round(time.time()-qtm3, 3), len(versions3))
+##	small_time = time.time()-qtm2
+##	print 'SMALL QUERY TOTAL:', round(time.time()-qtm2, 3)
+##	print 'DIFF =', big_time - small_time
+
+##	V = m.Version
+##	qtm4 = time.time()
+##	elist4 = api.find('Version',
+##	                  columns = columns,
+##	                  id = versions.keys(),
+##	                  query_name = 'q::reader.add_master_version_to_shot')
+##	query = elist4._queryset.query
+##
+##	import sqlalchemy
+##	query = query.order_by(V.newest)#options(sqlalchemy.orm.joinedload('takes'))
+##	query = query.group_by(V.shot_id, V.step, V.newest)#options(sqlalchemy.orm.joinedload('takes'))
+##	elist4._queryset.query = query
+
+##	versions4 = elist4.execute(expire=True, query_name=caller)
+##	print 'GROUPED QUERY: %s (%i versions)' % (round(time.time()-qtm4, 3), len(versions4))
+##	print '         DIFF: %s (%i versions)' % (round(big_time-(time.time()-qtm4), 3), len(versions4))
+##	ids = [v['id'] for v in versions4]
+##	#for id in versions.keys():
+##	#	if id not in versions4:
+##	#		print 'Missing in second', versions[id]['code']
+##
+##	qtm2 = time.time()
 	return versions
 
 
