@@ -310,6 +310,7 @@ class GridLoader(object):
 
 
 	def _loadVersions(self, strategy, entity_list, TITS):
+		import qshot.entities.version.summary as summary
 		parent = self.parent
 		self._loadlog('')
 		import qshot.reader_new as read3 # lazy import
@@ -321,13 +322,17 @@ class GridLoader(object):
 			           'size', 'length', 'path_root', 'path_base', '_filetypes',
 			           'source_in', 'source_out']
 			from qshot.api import execute
-			ids = map(str, self.__last_version_fetch.keys())
-			query = 'SELECT %s FROM Version WHERE id IN (%s)' % (','.join(columns), ','.join(ids))
-			versions = execute(query)
-			for v in versions:
-				self.__last_version_fetch[v['id']].update(v)
-			versions = self.__last_version_fetch
+			loaded_versions = dict((v['id'],v) for v in self.__last_version_fetch.values())
 			del(self.__last_version_fetch)
+
+			ids = map(str, loaded_versions.keys())
+			query = 'SELECT %s FROM Version WHERE id IN (%s)' % (','.join(columns), ','.join(ids))
+			versiondata = execute(query)
+
+			for v in versiondata:
+				loaded_versions[v['id']].update(v)
+
+			versions = dict((v['shot_id'],v) for v in loaded_versions.values())
 
 			if SEPARATE_THUMBNAIL_DEBUG:
 				print 'VERSION DATA      ', round(time.time()-tm, 3)
@@ -339,8 +344,7 @@ class GridLoader(object):
 							                                    inject = False,
 							                                    inject_thumbnail = False,
 							                                    columns = columns,
-							                                    caller = '_loadVersions',
-							                                    REFACTOR_GROUPED_QUERY = False)
+							                                    caller = '_loadVersions')
 				print 'VERSION OLD STYLE ', round(time.time()-tm, 3)
 				print '-'*50
 
@@ -418,8 +422,7 @@ class GridLoader(object):
 		                                            inject = False,
 		                                            inject_thumbnail = False,
 		                                            columns = columns,
-		                                            caller = '_loadVersions',
-		                                            REFACTOR_GROUPED_QUERY = False)
+		                                            caller = '_loadVersions')
 		tm1 = time.time()-tm1
 		if not versions:
 			return
