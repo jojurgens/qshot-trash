@@ -14,75 +14,7 @@ def dataSetter(itemX, rowObjectX, colConfigX, rowDataX):
 	date = rowDataX[colConfigX.code]
 	if not date:
 		return qgrid_columns.Column._empty
-
-	if isinstance(date, dt.datetime):
-		ddate = date.date()
-	elif isinstance(date, dt.date):
-		ddate = date
-		date = dt.datetime.combine(date, dt.datetime.min.time())
-	elif isinstance(date, basestring):
-		if ' ' in date:
-			if ':' in date:
-				date = dt.datetime.strptime(date, '%Y-%m-%d %H:%M:%S')
-			else:
-				date = dt.datetime.strptime(date, '%Y-%m-%d %H.%M.%S')
-			ddate = date.date()
-		else:
-			date = dt.datetime.strptime(date, '%Y-%m-%d')
-			ddate = date.date()
-	else:
-		warnings.warn('date must be instance of datetime.date or datetime.datetime - got %s' \
-		              % str(type(date)).split("'")[1])
-
-	pretty = ''
-	datestring = date.strftime('%Y-%m-%d')
-	datetimestr = date.strftime('%Y-%m-%d %H.%M.%S')
-	now = dt.datetime.now()
-	today = now.date()
-
-	# We want to show time on some columns, even on old dates.
-	# Only on takes for now, but make this configgable
-	show_time = colConfigX.code in ('started','finished','oldest_frame')
-
-	time_ago = ''
-	if ddate == today:
-		#datestring = datetimestr
-		#time_ago = 'Today'
-		datestring = date.strftime('Today, %H:%M')
-	elif ddate == today - dt.timedelta(1):
-		datestring = datetimestr
-		#time_ago = 'Yesterday'
-		datestring = date.strftime('Yesterday, %H:%M')
-
-	elif ddate == date.today() + dt.timedelta(1):
-		datestring = date.strftime('Tomorrow, %H:%M') # show_future_clock
-		time_ago = ''
-
-	elif timedate.is_this_week(date, today):
-		return date.strftime('%A')
-
-	elif timedate.is_last_week(date, today):
-		if show_time:
-			time_ago = date.strftime('%A last week, %H:%M')
-		else:
-			time_ago = date.strftime('%A last week')
-
-	elif timedate.is_next_week(date, today):
-		time_ago = date.strftime('%A') + ' next week'
-
-	elif date.year == today.year:
-		if show_time:
-			datestring = date.strftime('%b %d, %H:%M')
-		else:
-			datestring = date.strftime('%b %d')
-		time_ago = timedate.time_ago(date, h=False)
-
-	else:
-		datestring = date.strftime('%b %d, %Y')
-		time_ago = timedate.time_ago(date, h=False)
-
-	return '%s\n%s' % (datestring, time_ago)
-
+	return THE_FINAL_DATEFORMATTER_EVER_2017(colConfigX.code, date)
 
 
 def task_summary_pretty_date(date, date_format='%B %d'):
@@ -176,7 +108,10 @@ def nicestDateSetterEver(cell):
 	return cell.value_display
 
 
-def NEW_DATE_FORMATTER_2016(date, date_format='%b %d', today=None, RENDERPAGE_REFACTOR=False):
+
+
+
+def THE_FINAL_DATEFORMATTER_EVER_2017(colname, date, today=None, RENDERPAGE_REFACTOR=True):
 	"""This is gonna be the one and only, man!"""
 	if not date:
 		return ''
@@ -189,79 +124,95 @@ def NEW_DATE_FORMATTER_2016(date, date_format='%b %d', today=None, RENDERPAGE_RE
 		raise TypeError('date must be instance of datetime.date or datetime.datetime - got %s' \
 		                % str(type(date)).split("'")[1])
 
-##	if isinstance(date, dt.datetime):
-##		ddate = date.date()
-##	elif isinstance(date, dt.date):
-##		ddate = date
-##	else:
-##		warnings.warn('date must be instance of datetime.date or datetime.datetime - got %s' \
-##		              % str(type(date)).split("'")[1])
-##		if isinstance(date, basestring):
-##			return date
-##		else:
-##			raise TypeError('date')
+	if isinstance(date, dt.datetime):
+		ddate = date.date()
+	elif isinstance(date, dt.date):
+		ddate = date
+		date = dt.datetime.combine(date, dt.datetime.min.time())
+	elif isinstance(date, basestring):
+		if ' ' in date:
+			if ':' in date:
+				date = dt.datetime.strptime(date, '%Y-%m-%d %H:%M:%S')
+			else:
+				date = dt.datetime.strptime(date, '%Y-%m-%d %H.%M.%S')
+			ddate = date.date()
+		else:
+			date = dt.datetime.strptime(date, '%Y-%m-%d')
+			ddate = date.date()
+	else:
+		warnings.warn('date must be instance of datetime.date or datetime.datetime - got %s' \
+		              % str(type(date)).split("'")[1])
 
-	#return date.strftime('%b %d')
 	pretty = ''
 	datestring = date.strftime('%Y-%m-%d')
 	datetimestr = date.strftime('%Y-%m-%d %H.%M.%S')
-	today = today or dt.datetime.now().date()
+	now = dt.datetime.now()
+	today = now.date()
+
+	# We want to show time on some columns, even on old dates.
+	# Only on takes for now, but make this configgable
+	show_time = colname in ('started','finished','oldest_frame')
 
 	time_ago = ''
 	if ddate == today:
-		if RENDERPAGE_REFACTOR:
-			return 'Today, %s' % date.strftime('%H:%M')
-		datestring = datetimestr
-		time_ago = 'Today'
-
+		#datestring = datetimestr
+		#time_ago = 'Today'
+		datestring = date.strftime('Today, %H:%M')
 	elif ddate == today - dt.timedelta(1):
-		if RENDERPAGE_REFACTOR:
-			return 'Yesterday, %s' % date.strftime('%H:%M')
 		datestring = datetimestr
-		time_ago = 'Yesterday'
+		#time_ago = 'Yesterday'
+		datestring = date.strftime('Yesterday, %H:%M')
 
 	elif ddate == date.today() + dt.timedelta(1):
-		time_ago = 'Tomorrow'
+		datestring = date.strftime('Tomorrow, %H:%M') # show_future_clock
+		time_ago = ''
+
 	elif timedate.is_this_week(date, today):
-		if RENDERPAGE_REFACTOR:
-			return 'Yesterday, %s' % date.strftime('%A')
-		time_ago = date.strftime('%a')
+		return date.strftime('%A')
 
 	elif timedate.is_last_week(date, today):
-		if RENDERPAGE_REFACTOR:
-			return date.strftime('%b %d (%a last week)')
-		time_ago = date.strftime('%a') + ' last week'
+		datestring = date.strftime('%b %d, %H:%M')
+		#time_ago = 'Prev week (%s)' % timedate.time_ago(date, h=False)
+		time_ago = '%s, %s' % (date.strftime('%A'), timedate.time_ago(date, h=False))
 
 	elif timedate.is_next_week(date, today):
-		time_ago = date.strftime('%a') + ' next week'
-	else:
-		if RENDERPAGE_REFACTOR:
-			if date.year == 2016:
-				return date.strftime('%b %d, %Y')
-			else:
-				return date.strftime('%b %d')
+		time_ago = date.strftime('%A') + ' next week'
+
+	elif date.year == today.year:
+		if show_time:
+			datestring = date.strftime('%b %d, %H:%M')
+		else:
+			datestring = date.strftime('%b %d')
 		time_ago = timedate.time_ago(date, h=False)
-		time_ago
-	return '%s\n%s' % (datestring, time_ago)
+
+	else:
+		datestring = date.strftime('%b %d, %Y')
+		time_ago = timedate.time_ago(date, h=False)
+
+	if time_ago:
+		return '%s\n%s' % (datestring, time_ago)
+	else:
+		return datestring
 
 
 if __name__=='__main__':
-	today = dt.date(2016, 10, 19)
+	today = dt.datetime.now()
 	for goodtime in (
-	    #dt.datetime(2016, 9, 22,  14, 8, 30),
-	    dt.date(2016, 10, 21),
-	    dt.datetime(2017, 4, 27,  14, 7, 30),
-	    dt.datetime(2017, 4, 28,  14, 7, 30),
-	    dt.datetime(2017, 4, 25,  14, 7, 30),
-	    dt.datetime(2017, 4, 24,  14, 7, 30),
-	    dt.datetime(2017, 4, 23,  14, 7, 30),
-	    dt.datetime(2017, 4, 22,  14, 7, 30),
-	    dt.datetime(2017, 4, 21,  14, 7, 30),
-	    dt.datetime(2017, 4, 14,  14, 7, 30),
-	    dt.datetime(2017, 4,  5,  14, 8, 30),
-	    dt.datetime(2017, 4, 14,  14, 7, 30),
+	    today,
+	    today + dt.timedelta(days=-2000),
+	    today + dt.timedelta(days=-450),
+	    today + dt.timedelta(days=-365),
+	    today + dt.timedelta(days=-60),
+	    today + dt.timedelta(days=-27),
+	    today + dt.timedelta(days=-14),
+	    today + dt.timedelta(days=-7),
+	    today + dt.timedelta(days=-3),
+	    today + dt.timedelta(days=-1),
+	    today + dt.timedelta(days=1),
+	    today + dt.timedelta(days=7),
+	    today + dt.timedelta(days=32)
 	    ):
-		print NEW_DATE_FORMATTER_2016(goodtime, today=today).replace('\n', ' - ')
+		print THE_FINAL_DATEFORMATTER_EVER_2017('', goodtime, today=today).replace('\n', ' - ')
 
 ##count_weeks = {}
 ##for i in range(10):
