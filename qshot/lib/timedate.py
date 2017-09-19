@@ -347,9 +347,9 @@ def is_this_week(day, today=None):
 
 def is_last_week(day, today=None):
 	today = today or dt.datetime.now()
-	if _not_at_all(day, 14, today):
-		return False
-	return day.isocalendar()[1] == dt.date.today().isocalendar()[1]-1
+	prev_week = day.isocalendar()[1]
+	this_week = today.isocalendar()[1]
+	return prev_week == this_week-1
 
 def is_next_week(day, today=None):
 	today = today or dt.datetime.now()

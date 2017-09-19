@@ -59,7 +59,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		colnames = {
 		    'code':    'Code' if K4 else 'Name',
 		    'length':  'Length' if K4 else 'Xsheet Length',
-		    'descr':   'Take Comments' if K4 else 'Description',
+		    'descr':   'Take Comments' if K4 else 'Backup/X1 difference',
 		    'comment': 'Shot Comments' if K4 else 'Comments',
 		    }
 		_audit_column = {'hidden': True,
@@ -134,7 +134,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('layer',                   '',                 'str',      True,   {'cellDelegateClass':TakeColorDelegate,
 		                                                                         'hidden': True, 'private': K4}),
 
-		    ('description',             colnames['descr'],  'str',      True,   {'hidden': not K4, 'wordwrap': 1}),
 		    ('comment',                 colnames['comment'],'str',      True,   {'hidden':not K4,  'wordwrap': True, 'lineBreaks': True}),
 		    tagEditor.Column(),
 		    ('exposures',               '',                 'int',      False,  {'hidden': False, 'private': K4}),
@@ -144,12 +143,12 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('length_real',             'Files on Disk',    'int',      DEV,    {'columnGroup': 'Editorial', 'private': K4}),
 		    ('Shot>cut_duration',       'Shot Length',      'int',      False,  {'hidden': K4, 'columnGroup': 'Editorial'}),
 
-		    ('head',                    'Head In',          'int',      False,  {'hidden': True,  'columnGroup': 'Editorial', 'private': K4}),
+##		    ('head',                    'Head In',          'int',      False,  {'hidden': True,  'columnGroup': 'Editorial', 'private': K4}),
 		    ('cut_in',                  'Shot In',          'int',      False,  {'hidden': not K4,  'columnGroup': 'Editorial', 'cellClass': qgrid.IntCell}),
 		    ('cut_out',                 'Shot Out',         'int',      False,  {'hidden': not K4,  'columnGroup': 'Editorial', 'cellClass': qgrid.IntCell}),
 		    ('cut_in_tc',               'TC In',            'str',      False,  {'hidden': not K4, 'columnGroup': 'Editorial', 'private': not K4}),
 		    ('cut_out_tc',              'TC Out',           'str',      False,  {'hidden': not K4, 'columnGroup': 'Editorial', 'private': not K4}),
-		    ('tail',                    'Tail Out',         'int',      False,  {'hidden': True,  'columnGroup': 'Editorial', 'private': K4}),
+##		    ('tail',                    'Tail Out',         'int',      False,  {'hidden': True,  'columnGroup': 'Editorial', 'private': K4}),
 ##		    ('audio',                   '',                 'str',      True,   {'hidden': True,  'columnGroup': 'Editorial'}),
 ##		    ('audio_offset',            '',                 'float',    True,   {'hidden': True,  'columnGroup': 'Editorial'}),
 
@@ -166,13 +165,16 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('rotate',                  '',                 'int',      True,   {'columnGroup': 'Camera', 'align':'right', 'hidden':True, 'private': K4}),
 ##		    ('image_quality',           '',                 'str',      True,   {'columnGroup': 'Camera', 'hidden':True}),
 
-		    ('local_shoot',             '',                 'bool',     True,   {'hidden':True,  'private': K4}),
-		    ('moved',                   '',                 'bool',     True,   {'hidden':False, 'private': K4}),
-		    ('machine',                 '',                 'str',      True,   {'hidden':False, 'private': K4}),
-		    ('local_purged',            '',                 'bool',     True,   {'hidden':True,  'private': K4}),
+		    ('local_shoot',             '',                 'bool',     True,   {'hidden':True,  'private': K4, 'columnGroup': 'Files'}),
+		    ('moved',                   '',                 'bool',     True,   {'hidden':False, 'private': K4, 'columnGroup': 'Files'}),
+		    ('machine',                 '',                 'str',      True,   {'hidden':False, 'private': K4, 'columnGroup': 'Files'}),
+		    ('local_purged',            '',                 'bool',     True,   {'hidden':True,  'private': K4, 'columnGroup': 'Files'}),
+
+		    ('started',                 '',                 'datetime', DEV,    {'private': K4}), #'cellClass': prdate.TaskDateCell2,
+		    ('oldest_frame',            'Oldest Frame',     'datetime', DEV,    {'private': K4, 'hidden': True}), #'cellClass': prdate.TaskDateCell2,
+		    ('description',             colnames['descr'],  'str',      True,   {'hidden': not K4, 'wordwrap': 1,
+		                                                                         'columnGroup': ('' if K4 else 'Files')}),
 		    ('finished',                '',                 'datetime', DEV,    {'private': K4}), #'cellClass': prdate.TaskDateCell2,
-		    ('started',                 '',                 'datetime', DEV,    {'private': K4,}), #'cellClass': prdate.TaskDateCell2,
-		    ('oldest_frame',            '',                 'datetime', DEV,    {'private': K4,}), #'cellClass': prdate.TaskDateCell2,
 
 		    version_column.VersionColumn('version_latest',
 		                                 'Latest Version',
