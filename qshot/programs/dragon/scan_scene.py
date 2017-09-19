@@ -270,28 +270,30 @@ def _set_filedates(take, paths, files_fullres):
 				oldest_backup =  sorted(backup_by_date)[0]
 
 		take.started = oldest
-		take.oldest_frame = oldest_backup
+		take.oldest_frame = None
 
 		# Add a user friendly note if dates are different. Using description column for now
 		diff = 0
 		#if take.started: # print 'take: ',take.started,'\n','oldest',oldest
 		if backup_by_date:
+			# print 'oldest_backup: ',oldest_backup,'\n','oldest         ',oldest
 			if oldest > oldest_backup:
 				diff = (oldest - oldest_backup).total_seconds()
-			else:
-				diff = (oldest_backup - oldest).total_seconds()
+			#else:
+			#	diff = (oldest_backup - oldest).total_seconds()
 
-		if diff > 2:
-			oldest_backup = oldest_backup.strftime('%B %d, %H.%M')
-			if diff < 120:
-				take.description = '%s seconds difference' % (int(diff))
-			elif diff < 7200:
-				take.description = '%s minutes difference' % (int(diff/60))
+			if diff > 2:
+				take.oldest_frame = oldest_backup
+				oldest_backup = oldest_backup.strftime('%B %d, %H.%M')
+				if diff < 120:
+					take.description = '%s seconds difference' % (int(diff))
+				elif diff < 7200:
+					take.description = '%s minutes difference' % (int(diff/60))
+				else:
+					take.description = '%s hours difference' % (int(diff/60/60))
+				print take.code, ' - ', take.description.replace('\n', ' - ')
 			else:
-				take.description = '%s hours difference' % (int(diff/60/60))
-			print take.code, ' - ', take.description.replace('\n', ' - ')
-		else:
-			take.description = ''
+				take.description = ''
 
 
 
