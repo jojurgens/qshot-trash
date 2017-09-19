@@ -1286,7 +1286,7 @@ class Take(_b.EntityBase, DeclarativeBase,
 	description   = sq.Column(sq.Unicode(256), default=u'') # name
 
 	started       = sq.Column(sq.DateTime,
-	                          doc='The oldest frame in the main take X1 folder, not including deleted frames.'),
+	                          doc='The oldest frame in the main take X1 folder, not including deleted frames.')
 	oldest_frame  = sq.Column(sq.DateTime,
 	                          doc='The oldest frame in the whole take folder, including frames removed by conform.')
 	finished      = sq.Column(sq.DateTime) # 'timeFinished',
