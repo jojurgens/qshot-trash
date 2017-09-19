@@ -39,7 +39,7 @@ class TakeColorDelegate(qgrid_delegates.BaseDelegate):
 
 		return fontColor, backgroundColor
 
-DEV = 'qshot-dev' in __file__
+DEV = qshot.USERNAME == 'jo'
 
 class VersionMasterDelegate(qgrid_delegates.CheckBoxDelegate):
 	iconOn  = qicons.gui.checkbox_12_green

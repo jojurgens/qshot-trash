@@ -796,7 +796,7 @@ def _stupid_load_debug(load_secret, loadObject, kwargs, filters):
 	                           'text_search': u''}:
 		raise qshot.FilterError('custom_search_filter, text_search')
 
-	if filters and sorted(filters.keys()) == ['text_search', 'uid'] :
+	if isinstance(filters, dict) and sorted(filters.keys()) == ['text_search', 'uid'] :
 		raise qshot.FilterError('text_search, uid')
 
 

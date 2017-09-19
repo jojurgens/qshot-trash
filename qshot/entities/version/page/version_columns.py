@@ -26,8 +26,7 @@ else:
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
-DEV = 'qshot-dev' in __file__
-
+DEV = qshot.USERNAME == 'jo'
 LAYERS_CACHE = {}
 
 def get_layers(parent, option, index):
@@ -116,8 +115,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 		                                                               'columnGroup': 'Editorial'}),
 		    ('rotate',          '',                'int',    True,     {'hidden': True}),
 
-		    ('oldest',         'Oldest frame',     'datetime', False, {'hidden': False, 'columnGroup': 'Files'}),
-		    ('newest',         'Newest frame',     'datetime', False, {'hidden': False, 'columnGroup': 'Files'}),
+		    ('oldest',         'Oldest frame',     'datetime', DEV, {'hidden': False, 'columnGroup': 'Files'}),
+		    ('newest',         'Newest frame',     'datetime', DEV, {'hidden': False, 'columnGroup': 'Files'}),
 
 		    ('size',           'Size',            'int',    False,    {'hidden': True,
 		                                                               'cellClass': version_cell2.VersionSizeCell,
