@@ -40,10 +40,14 @@ def dataSetter(itemX, rowObjectX, colConfigX, rowDataX):
 	now = dt.datetime.now()
 	today = now.date()
 
+	# We want to show time on some columns, even on old dates.
+	# Only on takes for now, but make this configgable
+	show_time = colConfigX.code in ('started','finished','oldest_frame')
+
 	time_ago = ''
 	if ddate == today:
-		datestring = datetimestr
-		time_ago = 'Today'
+		#datestring = datetimestr
+		#time_ago = 'Today'
 		datestring = date.strftime('Today, %H:%M')
 	elif ddate == today - dt.timedelta(1):
 		datestring = datetimestr
@@ -58,13 +62,19 @@ def dataSetter(itemX, rowObjectX, colConfigX, rowDataX):
 		return date.strftime('%A')
 
 	elif timedate.is_last_week(date, today):
-		time_ago = date.strftime('%A') + ' last week'
+		if show_time:
+			time_ago = date.strftime('%A last week, %H:%M')
+		else:
+			time_ago = date.strftime('%A last week')
 
 	elif timedate.is_next_week(date, today):
 		time_ago = date.strftime('%A') + ' next week'
 
 	elif date.year == today.year:
-		datestring = date.strftime('%b %d')
+		if show_time:
+			datestring = date.strftime('%b %d, %H:%M')
+		else:
+			datestring = date.strftime('%b %d')
 		time_ago = timedate.time_ago(date, h=False)
 
 	else:
