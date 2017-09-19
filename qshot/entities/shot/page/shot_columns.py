@@ -418,12 +418,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 				        = 'Puppets' if projectname!='hakkebakke' else ''
 
 		schedule_cols = [
-		    ('dialogue',        'Dialogue Norwegian',   'str',      True,       {'hidden': not S12H,
-		                                                         				 'private': not S12H,
+		    ('dialogue',        'Dialogue Norwegian',   'str',      True,       {'hidden': not SM,
+		                                                         				 'private': not SM,
 		                                                                         'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
 		                                                                         'wordwrap': True}),
-		    ('dialogue_english','Dialogue English',     'str',      True,       {'hidden': not S12H,
-		                                                         				 'private': not S12H,
+		    ('dialogue_english','Dialogue English',     'str',      True,       {'hidden': not SM,
+		                                                         				 'private': not SM,
 		                                                                         'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
 		                                                                         'wordwrap': True}),
 		    ('has_dialogue',  'Dialogue',   'bool',  True,   {'hidden': True,
@@ -437,13 +437,13 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ##                                                     'cellClass': qgrid.AnimDaysCell,
 		    ##                                                     'columnGroup': 'Schedule Estimate'}),
             ##
-		    ('sched_setup_time', 'Setup Time','float',  True,   {'private': not SM,
-		                                                         'hidden': True,
-		                                                         'columnGroup': 'Schedule Estimate'}),
-
-		    ('sched_light_time', 'Light Time','float',  True,   {'private': not SM,
-		                                                         'hidden': True,
-		                                                         'columnGroup': 'Schedule Estimate'}),
+##		    ('sched_setup_time', 'Setup Time','float',  True,   {'private': True,
+##		                                                         'hidden': True,
+##		                                                         'columnGroup': 'Schedule Estimate'}),
+##
+##		    ('sched_light_time', 'Light Time','float',  True,   {'private': not SM,
+##		                                                         'hidden': True,
+##		                                                         'columnGroup': 'Schedule Estimate'}),
 
 		    ('sched_unit',      'Unit',                 'int',      True,       {'hidden': not S12H,
 		                                                                         'private': not S12H,
@@ -460,7 +460,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                                         'columnGroup': 'Schedule',
 		                                                                         'width':80}),
 		    ('shoot_week',      'Week Shoot',           'int',      True,       {'hidden': True,
-		                                                                         'private': not S12H,
+		                                                                         'private': not SM,
 		                                                                         'tooltip': ('The week that the shoot was finished. This is used to '
 		                                                                                     'figure out the weekly output, so it is very important '
 		                                                                                     'that this value is correct. The week number is set '
@@ -468,7 +468,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                                                     'shoot continues over the weekend, it may be necessary to '
 		                                                                                     'edit it manually.'),
 		                                                                         'hideZero': True,
-		                                                                         'columnGroup': 'Schedule'}),
+		                                                                         'columnGroup': 'Shooting'}),
 ##		    ('comp_week',       'Week Comp',     'int',      True, {'hidden': True,
 ##		                                                            'private': not SM,
 ##		                                                            'tooltip': ('The week that the comp was finished. This must be set manually'),
@@ -478,8 +478,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                                         'tooltip': ('The time the <b>first</b> frame was taken on the shot. This is set '
 		                                                                                     'automatically by Qshot, and should not be confused with <i>Scheduled Start</i>, '
 		                                                                                     'which is set by the production manager'),
-		                                                                         'hidden': True, 'private': not S12H,
-		                                                                         'columnGroup': 'Schedule',
+		                                                                         'hidden': True, 'private': not SM,
+		                                                                         'columnGroup': 'Shooting',
 		                                                                         'width':80}),
 ##		    ('shoot_approved',  '',  'datetime',  True,    {'wordwrap': True,
 ##		                                                    'hidden': True, 'private': not SM,
@@ -487,15 +487,15 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 ##		                                                    'width':80}),
 		    ('shoot_finished',  '',                     'date',     True,       {'wordwrap': True,
 		                                                                         'tooltip': ('The time the <b>last</b> frame was taken the shot.'),
-		                                                                         'hidden': True, 'private': not S12H,
-		                                                                         'columnGroup': 'Schedule',
+		                                                                         'hidden': True, 'private': not SM,
+		                                                                         'columnGroup': 'Shooting',
 		                                                                         'width':80}),
 		    ('sched_anim',      'Animator',             'str',      True,       {'hidden': True,
 		                                                                         'private': not SM,
-		                                                                         'columnGroup': 'Schedule'}),
+		                                                                         'columnGroup': 'Shooting'}),
 			('sched_dop',       'D.O.P.',               'str',      True,       {'hidden': not SM,
 		                                                                         'private': not SM,
-		                                                                         'columnGroup': 'Schedule'}),
+		                                                                         'columnGroup': 'Shooting'}),
 
 ##			('shotgroup_id',              'Group Id',        'str',       False,   {'columnGroup': 'Schedule',
 ##		                                                                            'hidden': True,'private': not SM}),
