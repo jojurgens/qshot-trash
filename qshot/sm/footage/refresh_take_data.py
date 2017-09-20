@@ -42,20 +42,7 @@ import qshot.sql.model as m
 def refresh_takes(projectname, in_progress=True, ignore_task_status=False, **kwargs):
 	"""Batch script to run scan_scene on takes on disk and update status, frame
 	length, etc"""
-	if ignore_task_status:
-		LINKED_ARGS = None
-	else:
-		if in_progress:
-			task_statuses = ['apr', 'hld', 'ip', 'rdy']
-		else:
-			task_statuses = ['fin']
-
-		LINKED_ARGS = {'Task': {'conditions': [{'conditions': [['status', 'is',  task_statuses],
-			                                                   ['step', 'is', 'shoot'],
-			                                                   ['projectname', 'is', projectname],
-			                                                   ['link_type', 'is', 'Shot']],
-			                             'operator': 'and'}],
-			                'operator': 'all'}}
+	shot_query = get_shots(projectname, in_progress, ignore_task_status, **kwargs)
 ####	#print 'statuses',statuses
 ####	if in_progress == 2:
 ####		shots = api.find('Shot', projectname=projectname) # code='q019.0_s001.0',
@@ -65,8 +52,6 @@ def refresh_takes(projectname, in_progress=True, ignore_task_status=False, **kwa
 ####	                          projectname = projectname,
 ####	                          qq_linked = LINKED_ARGS,
 ####	                          secret_argument = 'this comes from find.do_query')
-	shot_query = api.find('Shot', projectname = projectname,
-	                      qq_linked=LINKED_ARGS, **kwargs)
 
 	# Butt ugly hack - we need the full SqlQAlchemy objects here - at least for now
 	import sqlalchemy
@@ -104,19 +89,28 @@ def refresh_takes(projectname, in_progress=True, ignore_task_status=False, **kwa
 					print '\n'.join(trace)
 					print repr(err)
 					report_error()
-
-		# Set shoot_started/shoot_finished based on first and last frames in takes
-		# Or... perhaps this should be done based on test frames as well?
-		##import qshot.programs.dragon.paths as take_paths
-		take_oldest, take_newest = {}, {}
-		for t in s.takes:
-			if t.started:
-				take_oldest[t.started] = t
-			if t.finished:
-				take_newest[t.started] = t
 		if i % 25 == 0 and i!=0:
 			s.commit()
 	s.commit()
+
+def get_shots(projectname, in_progress=True, ignore_task_status=False, **kwargs):
+	if ignore_task_status:
+		LINKED_ARGS = None
+	else:
+		if in_progress:
+			task_statuses = ['apr', 'hld', 'ip', 'rdy']
+		else:
+			task_statuses = ['fin']
+
+		LINKED_ARGS = {'Task': {'conditions': [{'conditions': [['status', 'is',  task_statuses],
+			                                                   ['step', 'is', 'shoot'],
+			                                                   ['projectname', 'is', projectname],
+			                                                   ['link_type', 'is', 'Shot']],
+			                             'operator': 'and'}],
+			                'operator': 'all'}}
+	shot_query = api.find('Shot', projectname = projectname,
+	                      qq_linked=LINKED_ARGS, **kwargs)
+	return shot_query
 
 
 
@@ -148,6 +142,47 @@ def report_error():
 	err = qs.ErrorLogger()
 	err.report_rollbar_exception()
 
+
+def set_shot_takeinfo(projectname, in_progress=False, ignore_task_status=True, **kwargs):
+	shots = get_shots(projectname, in_progress, ignore_task_status, **kwargs)
+	shots.takes
+	shots.fetch_tasks(step='shoot')
+	for s in shots: # s = shots[0]
+		if s.tasks:
+			assert len(s.tasks)<2
+		start_times, finish_times = {}, {}
+		for t in s.takes:
+			start_times[t.started] = t
+			finish_times[t.finished] = t
+		start_times  = sorted([dt for dt in start_times.keys() if dt])
+		finish_times = sorted([dt for dt in finish_times.keys() if dt])
+
+		if start_times:
+			s.shoot_started = start_times[0]
+		else:
+			s.shoot_started = None
+		if s.tasks:
+			if s.tasks[0].status in ('fin','apr'):
+				s.shoot_finished = finish_times[-1]
+			else:
+				s.shoot_finished = None
+
+	shots
+
+
+
+##		# Set shoot_started/shoot_finished based on first and last frames in takes
+##		# Or... perhaps this should be done based on test frames as well?
+##		##import qshot.programs.dragon.paths as take_paths
+##		take_oldest, take_newest = {}, {}
+##		for t in s.takes:
+##			if t.started:
+##				take_oldest[t.started] = t
+##			if t.finished:
+##				take_newest[t.started] = t
+
+if __name__=='__main__':
+	set_shot_takeinfo('solan3', code='q013.5_s033.0')
 if __name__=='__main__':
 	import qshot,time
 	#qshot.attach_rollbar(swallow_stdout=False)
