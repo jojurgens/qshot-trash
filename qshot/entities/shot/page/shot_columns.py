@@ -216,7 +216,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 		if not SM:
 			index = [i for i,x in enumerate(self._columns_config)
-				     if isinstance(x, (list, tuple)) and x[0] == 'audio_offset']
+				     if isinstance(x, (list, tuple)) and x[0] == 'time_of_day']
 			index = index[0] + 1
 			self._columns_config.insert(index, ('sec_per_day', 'Sec/Day', 'float', True,
 				                                {'hidden': False, 'columnGroup': 'Schedule Estimate'}))
@@ -503,8 +503,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                              'private': not S12H,
 		                                                              'columnGroup': 'Schedule',
 		                                                              'width':80}),
-		    ('shoot_week',      'Week Shoot',     'int',      True, {'hidden': True,
-		                                                             'private': not S12H,
+		    ('shoot_week',      'Week Shoot',     'int',      True, {'hidden': not SM,
+		                                                             'private': not SM,
 		                                                             'tooltip': ('The week that the shoot was finished. This is used to '
 		                                                                         'figure out the weekly output, so it is very important '
 		                                                                         'that this value is correct. The week number is set '
@@ -512,7 +512,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                                         'shoot continues over the weekend, it may be necessary to '
 		                                                                         'edit it manually.'),
 		                                                             'cellClass': qgrid.HideZeroCell,
-		                                                             'columnGroup': 'Schedule'}),
+		                                                             'columnGroup': 'Shooting'}),
 		    # temp disable
 		    ##('comp_week',       'Week Comp',     'int',      True, {'hidden': True,
 		    ##                                                        'private': not SM,
@@ -521,30 +521,29 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ##                                                        'columnGroup': 'Schedule'}),
 		    ('shoot_started',   '',              'datetime', True, {'wordwrap': True,
 		                                                            'tooltip': ('The time the <b>first</b> frame was taken on the shot. This is set '
-		                                                                        'automatically by Qshot, and should not be confused with <i>Scheduled Start</i>, '
-		                                                                        'which is set by Hugo'),
+		                                                                        'automatically by Qshot'),
 		                                                            'cellClass':prdate.TaskDateCell2,
-		                                                            'hidden': True, 'private': not S12H,
-		                                                            'columnGroup': 'Schedule',
+		                                                            'hidden': True, 'private': not SM,
+		                                                            'columnGroup': 'Shooting',
 		                                                            'width':80}),
 		    ##('shoot_approved',  '',  'datetime',  True,    {'wordwrap': True,
 		    ##                                                'cellClass':prdate.TaskDateCell2,
 		    ##                                                'hidden': True, 'private': not SM,
-		    ##                                                'columnGroup': 'Schedule',
+		    ##                                                'columnGroup': 'Shooting',
 		    ##                                                'width':80}),
 		    ('shoot_finished',  '',              'datetime', True, {'wordwrap': True,
 		                                                            'tooltip': ('The time the <b>last</b> frame was taken the shot.'),
 		                                                            'cellClass':prdate.TaskDateCell2,
-		                                                            'hidden': False,
-		                                                            'private': not S12H,
-		                                                            'columnGroup': 'Schedule',
+		                                                            'hidden': True,
+		                                                            'private': not SM,
+		                                                            'columnGroup': 'Shooting',
 		                                                            'width':80}),
 		    ('sched_anim',  'Animator',     'str',      False,    {'hidden': True,
 		                                                          'private': not SM,
-		                                                          'columnGroup': 'Schedule'}),
+		                                                          'columnGroup': 'Shooting'}),
 		    ('sched_dop',   'D.O.P.',       'str',      False,    {'hidden': True,
 		                                                          'private': not SM,
-		                                                          'columnGroup': 'Schedule'}),
+		                                                          'columnGroup': 'Shooting'}),
 
 		    ('sm_notes',    'Breakdown Notes','str',   True,    {'private': not SM,
 		                                                         'hidden': not SM,
