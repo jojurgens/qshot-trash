@@ -158,16 +158,19 @@ def set_shot_takeinfo(projectname, in_progress=False, ignore_task_status=True, *
 		finish_times = sorted([dt for dt in finish_times.keys() if dt])
 
 		if start_times:
-			s.shoot_started = start_times[0]
+			s.setattr('shoot_started', start_times[0])
+			if s.shoot_week is None and any([t.status in ('Shoot Done','Denoised','ip') for t in s.takes]):
+				s.setattr('shoot_week', start_times[0].isocalendar()[1])
 		else:
-			s.shoot_started = None
+			s.setattr('shoot_started', None)
+			s.setattr('shoot_week', None)
 		if s.tasks:
-			if s.tasks[0].status in ('fin','apr'):
-				s.shoot_finished = finish_times[-1]
+			if s.tasks[0].status in ('fin','apr') and finish_times:
+				s.setattr('shoot_finished', finish_times[-1])
 			else:
-				s.shoot_finished = None
+				s.setattr('shoot_finished', None)
 
-	shots
+	shots[0].commit()
 
 
 
@@ -182,7 +185,8 @@ def set_shot_takeinfo(projectname, in_progress=False, ignore_task_status=True, *
 ##				take_newest[t.started] = t
 
 if __name__=='__main__':
-	set_shot_takeinfo('solan3', code='q013.5_s033.0')
+	set_shot_takeinfo('solan3')
+
 if __name__=='__main__':
 	import qshot,time
 	#qshot.attach_rollbar(swallow_stdout=False)
@@ -198,7 +202,7 @@ if __name__=='__main__':
 	else:
 		projectname = sys.argv[1]
 		in_progress = sys.argv[2] in ('1','True')
-		ignore_task_status = False
+		ignore_task_status = len(sys.argv)==3 and sys.argv[2] in ('1','True')
 
 	refresh_takes(projectname, in_progress, ignore_task_status)
 	TM = int(time.time()-tm)

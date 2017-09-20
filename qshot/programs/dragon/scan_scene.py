@@ -255,7 +255,7 @@ def scan_takedir(takedata,
 	else:
 		return TAKE
 
-SET_OLDEST = False
+SET_OLDEST = True
 def _set_filedates(take, paths, files_fullres):
 	if files_fullres:
 		files_by_date = {}
