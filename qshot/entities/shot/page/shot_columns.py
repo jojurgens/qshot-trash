@@ -520,7 +520,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ##                                                        'cellClass': qgrid.HideZeroCell,
 		    ##                                                        'columnGroup': 'Schedule'}),
 		    ('shoot_started',   '',              'datetime', True, {'wordwrap': True,
-		                                                            'tooltip': ('The time the <b>first</b> frame was taken on the shot. This is set '
+		                                                            'tooltip': ('The time the <b>first</b> frame was taken on the shot (including deleted frames). This is set '
 		                                                                        'automatically by Qshot'),
 		                                                            'cellClass':prdate.TaskDateCell2,
 		                                                            'hidden': True, 'private': not SM,
