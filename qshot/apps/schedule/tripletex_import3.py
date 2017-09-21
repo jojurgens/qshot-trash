@@ -892,6 +892,8 @@ class TripleRow(sdict):
 			if k==DATE:
 				data_updates[k] = tx_repr.strptime(v)
 				continue
+			elif k==COMMENT:
+				continue
 
 			##if k==HOURS:
 			##	data_updates[HOURS] = float(data[HOURS].replace(',','.')) # hour entry for whole record
