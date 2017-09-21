@@ -147,7 +147,11 @@ def load_qshot_template():
 				path = ('G:/solan3/footage/{seqname}/shots/{shotname}/'
 				        'output_geotrack/v001/{shotname}_geotrack_v001.%04d{ext}').format(**locals())
 				w['file'].setValue(path)
-	scenepath
+		# Disable EXR write node if it exists
+		qWrite_master = [n for n in nuke.allNodes() if n.name()=='qWrite_master']
+		if qWrite_master:
+			qWrite_master[0]['disable'].setValue(1)
+
 
 def onScriptSave():
 	filepath = nuke.root().knob('name').value()
