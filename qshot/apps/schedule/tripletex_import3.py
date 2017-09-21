@@ -892,6 +892,8 @@ class TripleRow(sdict):
 			if k==DATE:
 				data_updates[k] = tx_repr.strptime(v)
 				continue
+			elif k==COMMENT:
+				continue
 
 			##if k==HOURS:
 			##	data_updates[HOURS] = float(data[HOURS].replace(',','.')) # hour entry for whole record
@@ -1100,6 +1102,13 @@ def set_seq_length(projectname, seqs=None, commit=True):
 			print 'UPDATE Sequence SET shot_count = %s WHERE id=%s;' % (shot_count, seq.id)
 			if commit:
 				seq.shot_count = shot_count
+		# Just to be on the safe side:
+		if seq.cut_duration is None:
+			seq.cut_duration = 0
+			changes = True
+		if seq.shot_count is None:
+			seq.shot_count = 0
+			changes = True
 	if changes and commit:
 		m.Sequence.commit()
 

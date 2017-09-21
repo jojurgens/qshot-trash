@@ -240,8 +240,10 @@ def set_write_paths(comp, takes, shotname):
 		                   .replace('X1.','X1_v002.')\
 		                   .replace('.%04d','.####')\
 		                   .replace('.%s','')
-		qWrite_master[0]['file'].setValue(output+'.exr')
-		qWrite_jpeg[0]['file'].setValue(output+'.jpeg')
+		if qWrite_master:
+			qWrite_master[0]['file'].setValue(output+'.exr')
+		if qWrite_jpeg:
+			qWrite_jpeg[0]['file'].setValue(output+'.jpeg')
 	return output + ' exr/jpeg'
 
 

@@ -1,5 +1,4 @@
 import sys
-EDIT = True
 import qshot
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
@@ -15,6 +14,8 @@ else:
 
 
 import qshot.icons2 as qicons
+DEV = qshot.USERNAME=='jo'
+
 class ColumnConfig(qgrid_columns.ColumnConfig2):
 	_insert_tasks_after_column = 'location'
 
@@ -28,19 +29,19 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('id',            '',          'id',   False,   {'hidden': True}),
 		    icon_columns.StatusColumn(width=20, gridConfig = gridConfig),
 
-			('code',          'Name',      'str',  EDIT,   {'wordwrap': False}),
+			('code',          'Name',      'str',  True,   {'wordwrap': False}),
 
-			('title',         '',          'str',  EDIT,   {}),
+			('title',         '',          'str',  True,   {}),
 
 		    current_step.CurrentStepColumn(width=100, gridConfig=gridConfig),
 
-			('cut_duration',   'Frames',    'int',  False, {}),
-			('seconds',        '',          'int',  False, {}),
+			('cut_duration',   'Frames',    'int',  DEV, {}),
+			('seconds',        '',          'int',  DEV, {}),
 			('audio',          '',          'str',  True,  {'wordwrap': True, 'hidden': True}),
 			('seq_grouping',   '',          'str',  True,  {'hidden': True}),
 
 ##			('asset_count',    '',          'int',  False, {'hidden': True}),
-			('shot_count',     '',          'int',  False, {}),
+			('shot_count',     '',          'int',  DEV, {}),
 
 			('location',       '',         'str',      True   , {'wordwrap': True, 'hidden': KNUTSEN}),
 ##		    ('int_ext',        'Int/Ext',  'str',      True   , {}),
@@ -48,7 +49,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ('char_names',    ['Chars','Puppets'][projectname=='solan2'],
 		                                   'str',      False  , {'hidden': 'solan2' not in projectname}),
 
-			('description',   '',          'str',  EDIT,   {'wordwrap': True,
+			('description',   '',          'str',  True,   {'wordwrap': True,
 		                                                    'lineBreaks': True,
 		                                                    'showCellTooltip': True}),
 			#('color1',          '',      'str',  False,   {'cellDelegateClass': entity_columns._SeqColorDelegate,}),

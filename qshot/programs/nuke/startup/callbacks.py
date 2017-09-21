@@ -8,8 +8,7 @@ if 'nuke' in sys.executable.lower():
 	import nuke
 else:
 	from _debug import nuke
-
-from _debug import wing
+from qshot.lib.debug import wing
 
 LOG_LEVEL = 39
 def log(level, message):
@@ -44,7 +43,8 @@ def onScriptLoad():
 	if filepath=='N:/knerten4/footage/templates/knerten4_comp_template.nk':
 		return
 	log(2, 'Opened Nuke file: '+filepath)
-	wing()
+	if qshot.USERNAME=='jo':
+		wing()
 	env = dict((k,v) for k,v in os.environ.items()
 	           if k.startswith('NUKE_'))
 
@@ -147,7 +147,11 @@ def load_qshot_template():
 				path = ('G:/solan3/footage/{seqname}/shots/{shotname}/'
 				        'output_geotrack/v001/{shotname}_geotrack_v001.%04d{ext}').format(**locals())
 				w['file'].setValue(path)
-	scenepath
+		# Disable EXR write node if it exists
+		qWrite_master = [n for n in nuke.allNodes() if n.name()=='qWrite_master']
+		if qWrite_master:
+			qWrite_master[0]['disable'].setValue(1)
+
 
 def onScriptSave():
 	filepath = nuke.root().knob('name').value()

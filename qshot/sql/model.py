@@ -827,6 +827,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 			if self.cut_duration != duration:
 				self.cut_duration = duration
 		else:
+			# Bad idea! None + 123 will fail. Should set to 0, but think about side effects first
 			self.cut_duration = None
 
 	@sq.orm.validates('sched_unit')
