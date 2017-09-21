@@ -8,8 +8,7 @@ if 'nuke' in sys.executable.lower():
 	import nuke
 else:
 	from _debug import nuke
-
-from _debug import wing
+from qshot.lib.debug import wing
 
 LOG_LEVEL = 39
 def log(level, message):
@@ -44,7 +43,8 @@ def onScriptLoad():
 	if filepath=='N:/knerten4/footage/templates/knerten4_comp_template.nk':
 		return
 	log(2, 'Opened Nuke file: '+filepath)
-	wing()
+	if qshot.USERNAME=='jo':
+		wing()
 	env = dict((k,v) for k,v in os.environ.items()
 	           if k.startswith('NUKE_'))
 
