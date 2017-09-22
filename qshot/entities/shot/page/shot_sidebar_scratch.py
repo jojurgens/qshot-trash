@@ -61,3 +61,124 @@ def knerten_boxes(self, boxes):
 ##			if hasattr(box, 'apply_settings'):
 ##				box.apply_settings()
 ##		self.set_accordion_clearButton()
+
+
+
+if 1:
+	import time
+
+	def sec_or_min(frames, fps=24):
+		if frames > 86400:#(fps*60*60)  bug: 24fps, wont work w frames > 2 hours
+			frames -= 86400
+			seconds = round((frames/fps))
+
+			import datetime as dt
+			sec = dt.timedelta(seconds=seconds)
+			d = dt.datetime(1,1,1) + sec
+			return '1hr, %i min, %i sec' % (d.minute, d.second)
+		else:
+			seconds = round((frames/fps))
+			if seconds > 120:
+				import datetime as dt
+				sec = dt.timedelta(seconds=seconds)
+				d = dt.datetime(1,1,1) + sec
+				return '%i min, %i sec' % (d.minute, d.second)
+			return '%i sec' % seconds
+
+	def get_info(self, length_key=''):
+		tm = time.time()
+		what = self.page_type.lower() + 's'
+		if not length_key:
+			# cheap Shot/Take page hack
+			length_key = ['cut_duration', 'length_real'][self.page_type=='Take']
+
+		if not self.ENTITY_LIST2:
+			return ''
+
+		shots_by_type = {
+		    'main': {'shots': [x for x in self.ENTITY_LIST2 if not x['parent_id']]},
+		    'nochild': {'shots': [x for x in self.ENTITY_LIST2
+		                          if not x['parent_id'] and not x['_cache_parent_child']]},
+		    'parent': {'shots': [x for x in self.ENTITY_LIST2
+		                         if x['_cache_parent_child'] and not x['parent_id']]},
+		    'child': {'shots': [x for x in self.ENTITY_LIST2 if x['parent_id']]},
+		    }
+
+		for k,v in shots_by_type.items():
+			if not v['shots']:
+				shots_by_type[k] = {}
+			else:
+				shots_by_type[k].update({'count': len(v['shots']), 'length': 0, 'atleast':''})
+
+		slected = self.get_selected_entities()
+		slected_mainshots = 0
+		slected_childshots = 0
+		items = self.get_selected_entities()
+		count_selected = len(items)
+		count_all = (shots_by_type['main'].get('count',0)
+		             + shots_by_type['child'].get('count',0))
+
+		#for s in self.ENTITY_LIST2:
+
+
+		text = '%i %s' % (shots_by_type['main']['count'], what)
+		approx = ''
+		#if shots_by_type['child']:
+		#	if not slected:
+		for category, data in shots_by_type.items():
+			if data:
+				for x in data['shots']:
+					if x[length_key]:
+						data['length'] += x[length_key]
+					else:
+						data['atleast'] = 'At least '
+
+		if shots_by_type['main'] and shots_by_type['child']\
+		   and (not slected or len(slected)==len(self.ENTITY_LIST2)):
+				fps = 24
+				shots_by_type['main']['seconds'] = int(shots_by_type['main']['length']) / fps
+				shots_by_type['child']['seconds'] = int(shots_by_type['child']['length']) / fps
+				shots_by_type['total'] = {
+				    'count': shots_by_type['main']['count'] + shots_by_type['child']['count'],
+				    'length': shots_by_type['main']['length'] + shots_by_type['child']['length'],
+				    'seconds': shots_by_type['main']['seconds'] + shots_by_type['child']['seconds']}
+
+
+				text = ('{main[count]} shots/{child[count]} subshots'
+				        ' - {main[length]}/{child[length]} frames,'
+				        ' ({main[seconds]}/{child[seconds]} seconds)'
+				        ' - Total: {total[count]} shots, {total[length]}'
+				       ' frames ({total[seconds]} seconds) ').format(**shots_by_type)
+				return text
+
+
+
+		if items and count_all!=count_selected:
+			text = '%i/%s %s' % (count_selected, count_all, what)
+			frames = 0
+			for x in items:
+				if x[length_key]:
+					frames += x[length_key]
+				else:
+					approx = 'At least '
+			if frames >  0:
+				seconds = sec_or_min(frames)
+				text += ' - %s%i frames  (%s)' % (approx, frames, seconds)
+
+		elif self.ENTITY_LIST2:
+			frames = 0
+			for x in self.ENTITY_LIST2:
+				if x[length_key]:
+					frames += x[length_key]
+				else:
+					approx = 'At least '
+			if frames >  0:
+				seconds = sec_or_min(frames)
+				text += ' - %s%i frames  (%s)' % (approx, frames, seconds)
+		else:
+			text = 'xxx'
+		#self.__debug(text)
+
+##		if CONFIG.IS_DEV:
+##			return str(round(time.time()-tm,2)) + 's ' + text
+		return text

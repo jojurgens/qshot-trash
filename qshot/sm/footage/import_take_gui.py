@@ -77,7 +77,7 @@ class ImportTakeProgressWidget(ProcessWidget):
 
 
 	def run(self, dry_run):
-		sourcepath = self._path.text()
+		sourcepath = self._path.text().replace('"','')
 		if not sourcepath:
 			QtGui.QMessageBox.warning(self, 'Bom Dah Boom',
 			                          'No take.xml selected',
@@ -116,7 +116,7 @@ class ImportTakeProgressWidget(ProcessWidget):
 		            str(args['takenum']), args['sourcedir'], str(dry_run)]
 		#           '{projectname} {seqname} {shotname} {layer} {takenum} "{sourcedir}" {dry_run}')\
 		#    .format(**args)
-		print command
+		print ' '.join(command)
 		self.process.start(qshot.PYTHON, command)
 
 

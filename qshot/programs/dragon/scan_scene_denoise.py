@@ -139,12 +139,6 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 				take_commands.set_take_status(TAKE, status, shot=shot)
 			except:
 				DATA['status'] = status
-		try:
-			if shot.shoot_week in (0,666,None):
-				import qshot.apps.sm_schedule.schedule_weeks as weeks
-				shot.shoot_week = weeks.CURRENT_WEEK
-		except:
-			pass
 
 	_log_dict(2, DATA, vrb)
 

@@ -271,6 +271,12 @@ def retire_shot(rec, commit=True):
 
 	_unlink_parents(rec)
 
+	if rec.parent:
+		rec.parent
+	parent = rec.parent
+
+	rec.parent = None
+	rec.children = []
 	assert rec not in seq.shots
 	assert rec.seqname == None
 	#retire.add_to_session()

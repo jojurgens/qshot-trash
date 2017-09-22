@@ -34,9 +34,8 @@ else:
 			_TEST_DB = False
 	# ==========================================================================
 
-	mysql_test_database = False
 	# Jo's home machine
-	if os.getenv('USERDOMAIN', '') == '--JOJU': # working at home
+	if os.getenv('USERDOMAIN', '') == 'JOJU': # working at home
 		# apache: 81/a
 		mysql_hostname = 'localhost'
 		mysql_user = 'root'
@@ -68,6 +67,7 @@ else:
 		mysql_user = 'Qshot_root'
 		mysql_password = ''
 		mysql_port = 3306
+		mysql_test_database = False
 
 
 	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'

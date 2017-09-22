@@ -69,6 +69,7 @@ class Ui_Form(object):
 		self.f_code.setStyleSheet(_fromUtf8("color: rgb(250, 250, 250);font-size:20pt;font-weight:bold"))
 		self.f_code.setAlignment(QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft)
 		self.f_code.setObjectName(_fromUtf8("f_code"))
+		self.f_code.setMinimumWidth(216)
 
 		self.horizontalLayout_2.addWidget(self.f_code)
 		spacerItem = QtGui.QSpacerItem(13, 20, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)

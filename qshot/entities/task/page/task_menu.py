@@ -131,7 +131,7 @@ class _TaskSummaryMenu_base(object):
 
 		# solan comp shit
 		try:
-			if step in ('comp','cleanup') \
+			if step in ('comp','cleanup','geotrack') \
 			   and data['project']['technique']=='Stop Motion':
 				import qshot.sm.nuke.nuke_sm_actions as nukeactions
 				nukeactions.buildMenu(self.parent_menu, data)

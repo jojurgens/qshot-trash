@@ -448,6 +448,11 @@ class QLaunch(_base):
 			if version == 'Maya 2014':
 				self.gui.l_maya2.setText('')
 			else:
+				splat = version.split(' ')
+				if len(version.split(' ')) > 2:
+					version = '%s %s\n%s' % (splat[0], splat[1], ' '.join(splat[2:]))
+				else:
+					version += '\n'
 				self.gui.l_maya2.setText(version)
 
 		if what == 'qshot':

@@ -301,6 +301,11 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		           tooltip="Don't play shots with status Omit.",
 		           checked = self.config_global.savedQsettings['playback']['skip_omit'])
 
+		self.addFuckAction('Skip SubShots', 'skip_subshots', None,
+		           lambda x: self.set_rv_option('skip_subshots', x),
+		           tooltip="Don't play subshots.",
+		           checked = self.config_global['playback'].get('skip_subshots'))
+
 
 		# quicktime_in_rv
 ##		if parent.project['code']=="odd" and 'qshot-dev' in __file__:
@@ -550,6 +555,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		self.actions['proxy'].setChecked(options['format']!='fullres')
 		self.actions['fullres'].setChecked(options['format']=='fullres')
 		self.actions['skip_omit'].setChecked(options.get('skip_omit') is True)
+		self.actions['skip_subshots'].setChecked(options.get('skip_subshots') is True)
 
 	def showEvent(self, event):
 		self.update()

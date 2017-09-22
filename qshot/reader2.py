@@ -420,6 +420,29 @@ def count_notes(task_ids): # not in use
 	    WHERE x_note_task.Task_id IN (%s)
 	        AND (Note.closed = 0 OR Note.closed IS NULL)''')
 
+"""
+def find_versions(project=None, sequences=None, linked=None, text_search='',
+                  joinedload=qshot.NO_VALUE_WHY, conditions=None,
+                  step=None, layer=None, status='', uid=None, **swallow):
+	import qshot.api.version as version
+	import qshot.entities.version.summary as summary
+	import qshot.projectpaths.version_path as vpath
+
+	versions = version.find(extract=True, **locals())
+	for v in versions:
+		new_path = vpath.get_path(v, fullres=True, splitroot=False, compatibility = True)
+		v['path_2'] = new_path.replace('\\','/')
+
+##		if result2 != result:
+##			rollbar = qshot.get_rollbar()
+##			data = {'id': self.ID,
+##				    'old_path': result,
+##				    'new_path': result2}
+##			#rollbar.report_message('warning: Version path mismatch',
+##			#	                   'warning',
+##			#	                   payload_data = data,
+##			#	                   extra_data = data)
+"""
 
 
 def shot_fetch_assets(shots, callback):

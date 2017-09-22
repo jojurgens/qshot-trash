@@ -26,8 +26,9 @@ def go_baby(projectname):
 			continue
 		seq_thumbnail = seq.thumbnail
 
-		seqthumb_sourceshot = Path(seq.thumbnail['thumbnail_path']).name[:13]
-		read3.add_master_version_to_shot(seq.shots, 'date', caller='maintenance.sequence_thumbnail',
+		seqthumb_sourceshot = Path(seq.thumbnail['thumbnail_path']).name[:13] # @SHOTNAME_FAIL
+		read3.add_master_version_to_shot(seq.shots, 'date',
+			                            caller='maintenance.sequence_thumbnail',
 			                            inject=True, inject_thumbnail=False)
 		shot_thumbnails = []
 		for s in seq.shots:

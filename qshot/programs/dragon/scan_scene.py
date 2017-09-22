@@ -212,7 +212,8 @@ def scan_takedir(takedata,
 ##	_log_dict(2, DATA, vrb)
 
 	# Update take record
-	# usually layer,rotate,name,sequence,shotname,created,takenum,head,length_xsheet,length_real,tail,code,cut_in,shots,cut_out,image_quality,exposures
+	# usually layer,rotate,name,sequence,shotname,created,takenum,head,length_xsheet,
+	# length_real,tail,code,cut_in,shots,cut_out,image_quality,exposures
 	api_take.update(TAKE, commit=False, **DATA)
 
 	# commit to database
@@ -462,22 +463,6 @@ def __qshot_30_set_take_status(TAKE, DATA, shot):
 				print 'ERROR: set_take_status failed'
 				print repr(err)
 				DATA['status'] = status
-
-def __qshot_30_set_shoot_week(shot, TAKE):
-	"""	set shoot week if shooting has started for real"""
-	def do_it():
-		if shot.shoot_week in (0,666,None)\
-	       and TAKE.status not in (None,'','wtg','rdy','Planned', 'planned'):
-			import qshot.programs.dragon.schedule_weeks as weeks
-			shot.shoot_week = weeks.CURRENT_WEEK
-	if IS_DEV:
-		set_shoot_week()
-	else:
-		try:
-			set_shoot_week()
-		except Exception as err:
-			print 'ERROR: set_shoot_week failed'
-			print repr(err)
 
 
 def _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=None):

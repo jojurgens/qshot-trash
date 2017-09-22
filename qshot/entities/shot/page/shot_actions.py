@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-import os
+import os, sys
 import qshot
 import qshot.api as api
 from qshot.qt import QtGui, QtCore, Qt
@@ -54,7 +54,7 @@ class open_takefolder(qshot.Command):
 
 		import qshot.programs.dragon.paths as dragpaths
 		paths = dragpaths.get_paths(**take)
-
+		paths = dragpaths.local_machine_hack(paths)
 		self.take, self.entity, self.filters, self.paths = take, entity, filters, paths
 		return paths
 
@@ -151,15 +151,16 @@ def split_shot(parent, shot):
 			code = qth.getValue(self.gui.w_shotname)
 			startframe = qth.getValue(self.gui.w_startframe)
 			versions = qth.getValue(self.gui.w_version_id)
-			#try:
-			shot = modify_shots.split_shot(self.shot['project'], self.shot,
-			                               second_shot_startframe = startframe,
-			                               second_shot_name = code,
-			                               versions = versions)
-			##except Exception as err:
-			##	QtGui.QMessageBox.critical(self, 'Error', str(err),
-			##				  QtGui.QMessageBox.Ok)
-			##	return
+			try:
+				shot = modify_shots.split_shot(self.shot['project'], self.shot,
+					                           second_shot_startframe = startframe,
+					                           second_shot_name = code,
+					                           versions = versions)
+			except Exception as err:
+				QtGui.QMessageBox.critical(self, 'Error', str(err),
+							  QtGui.QMessageBox.Ok)
+				raise type(err), err, sys.exc_info()[2]
+
 			self.shotCreated.emit(shot)
 			self.close()
 
@@ -171,6 +172,75 @@ def split_shot(parent, shot):
 	dialog.shotCreated.connect(callback)
 	parent._split_shot_dialog = dialog
 	dialog.show()
+
+
+def create_subshots(parent, shot):
+	class CreateSubshotDialog(QtGui.QDialog):
+		ok = QtCore.Signal(list)
+
+		def __init__(self, parent):
+			super(CreateSubshotDialog, self).__init__(parent)
+			lay = QtGui.QVBoxLayout(self)
+			self.setLayout(lay)
+
+			self.label = QtGui.QLabel(('Enter the names for the shots you want to create.\n'
+			                           'You can use q001.0_s001.0b, q001.0_s001.0c, etc'), self)
+			lay.addWidget(self.label)
+			self.shotLineEdits = []
+			for i in range(4):
+				self.shotLineEdits.append(QtGui.QLineEdit(self))
+				lay.addWidget(self.shotLineEdits[-1])
+
+			#self.copyAnimatic = QtGui.QCheckBox('Copy All Versions')
+			self.buttonBox = QtGui.QDialogButtonBox(self)
+			#self.buttonBox.setOrientation(Qt.Vertical)
+			self.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Ok |  QtGui.QDialogButtonBox.Cancel)
+			self.buttonBox.accepted.connect(self.accept)
+			self.buttonBox.rejected.connect(self.reject)
+			lay.addWidget(self.buttonBox)
+
+		def accept(self):
+			childnames = [w.text() for w in self.shotLineEdits if w.text()]
+			if not childnames:
+				QtGui.QMessageBox.critical(self, 'Buuuaaargggh',
+					                       'Enter some names, you bozo',
+					                       QtGui.QMessageBox.Ok)
+			else:
+				self.ok.emit(childnames)
+				#super(CreateSubshotDialog, self).accept()
+
+	def do_it(parent, shot, childnames):
+		import qshot.api.shot
+		try:
+			qshot.api.shot.create_subshots(shot, childnames)
+		except Exception as err:
+			if isinstance(err, (qshot.UserError, qshot.ArgumentError, qshot.UniqueNameError)):
+				QtGui.QMessageBox.critical(parent, err.__class__.__name__,
+				                           unicode(err), QtGui.QMessageBox.Ok)
+				return
+			else:
+				QtGui.QMessageBox.critical(parent, 'Error', repr(err),
+				                           QtGui.QMessageBox.Ok)
+				raise type(err), err, sys.exc_info()[2]
+
+		QtGui.QMessageBox.information(parent, 'Done',
+		                              'Created %i subshots' % len(childnames),
+			                           QtGui.QMessageBox.Ok)
+		parent.signal__reload_data.emit()
+
+	dialog = CreateSubshotDialog(parent)
+	dialog.setWindowTitle(shot['code'])
+	dialog.setWindowIcon(qicons.shotgun.Shot_duplicate.getQIcon())
+	dialog.ok.connect(lambda x: do_it(parent, shot, x))
+
+	#pos = QtGui.QCursor.pos()
+	#dialog.move(pos)
+	dialog.setModal(False)
+	parent._create_subshots_dialog = dialog
+	dialog.show()
+
+
+
 
 
 def apply_audio(menu):

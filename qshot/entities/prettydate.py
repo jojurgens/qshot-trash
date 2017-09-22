@@ -96,7 +96,7 @@ def nicestDateSetterEver(cell):
 	cell.value = cell._rowSourceData.get(cell._columnConfig.code)
 	cell.value_sort = str(cell.value)
 	if cell.value:
-		cell.value_display  = NEW_DATE_FORMATTER_2016(cell.value)
+		cell.value_display  = THE_FINAL_DATEFORMATTER_EVER_2017(cell._columnConfig.code, cell.value)
 		cell.value_group_sort = cell.value_display.split('\n')[0]
 		cell.value_grouping   = cell.value_display.split('\n')[0]
 	else:

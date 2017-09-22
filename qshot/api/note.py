@@ -324,9 +324,12 @@ def update_note(note,
 		# session if an exception is raised at any point while creating the note
 		note = base.resolve('Note', note)
 
-	if isinstance(d['author'], m.User):
+	if author is not None \
+	   and (hasattr(author, 'shortname') or isinstance(author, dict)):
 		# Man, this sucks - arent Note.author linked to users for real?
-		d['author'] = d['author'].shortname
+		NOTE.author = author['shortname']
+	else:
+		NOTE.author = author
 
 	for k,v in d.items():
 		if v:

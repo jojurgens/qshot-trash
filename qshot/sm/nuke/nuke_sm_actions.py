@@ -36,6 +36,7 @@ class NukeActions(QtCore.QObject):
 			self.nukeCommands()
 		self._createOrLaunchCompActions()
 		self._createOrLaunchCleanupActions()
+		self._createOrLaunchGeotrackActions()
 		self._folderActions()
 
 	def nukeCommands(self):
@@ -64,14 +65,23 @@ class NukeActions(QtCore.QObject):
 				entity = table.find_one(table.id==entity['id'], joinedload=['shot'])
 				self.shot = entity.shot.extract()
 
-		self.paths = take_paths.get_paths(**self.shot)
+		self.comp_files, self.cleanup_files, self.geotrack_files = [], [], []
+		try:
+			self.paths = take_paths.get_paths(**self.shot)
+		except Exception as err:
+			self.paths = None
+			self.comp_dir_exists = False
+			qth.makeAction(self.menu,
+			               "Error 38382: "+repr(err), enabled=False)
+			return
+
 		self.comp_files, self.cleanup_files = [], []
 		self.comp_dir_exists = self.paths['comp_dir'].exists()
 
 		if self.comp_dir_exists: # 2016-02-15 - fix stupid old Solan hack - from now on comp files MUST be named comp
-			self.comp_files    = self.paths['comp_dir'].files('*_comp*.nk')
-			self.cleanup_files = self.paths['comp_dir'].files('*_cleanup*.nk')
-
+			self.comp_files     = self.paths['comp_dir'].files('*_comp*.nk')
+			self.geotrack_files = self.paths['comp_dir'].files('*_geotrack*.nk')
+			self.cleanup_files  = self.paths['comp_dir'].files('*_cleanup*.nk')
 
 	def _createOrLaunchCompActions(self):
 		label = 'Launch Nuke Comp'
@@ -86,6 +96,20 @@ class NukeActions(QtCore.QObject):
 
 		self._makePathAction(nukeMenu, 'comp', icon,
 		                     self.comp_files, self._nukeVersions)
+
+	def _createOrLaunchGeotrackActions(self):
+		label = 'Launch Nuke Geotrack'
+		icon = qicons.logos.nuke8
+		if not self.geotrack_files:
+			icon = qicons.apps.nuke_new
+			label = 'Create/Launch Nuke Geotrack'
+		nukeMenu = QtGui.QMenu(self.menu)
+		nukeMenu.setTitle(label)
+		nukeMenu.setIcon(icon.QIcon)
+		self.menu.addMenu(nukeMenu)
+
+		self._makePathAction(nukeMenu, 'geotrack', icon,
+		                     self.geotrack_files, self._nukeVersions)
 
 
 	def _createOrLaunchCleanupActions(self):
@@ -102,6 +126,8 @@ class NukeActions(QtCore.QObject):
 		self._makePathAction(nukeMenu, 'cleanup', icon,
 		                     self.cleanup_files, self._nukeVersions)
 
+
+	def __createResubmitActions(self):
 		resubmit_menu = QtGui.QMenu(self.menu)
 		if resubmit_menu:
 			resubmit_menu.setTitle('Resubmit Comp Renders')
@@ -214,16 +240,26 @@ def create_nuke_files(what, data, paths, **args):
 	from qshot import Path, LoggedInUser
 	signature = LoggedInUser.signature or ''
 	shotname = data.get('shotname', data['code'])
+	template = ''
 	if what == 'comp':
 		template = paths['nuke_comp_template']
 		target = paths['comp_dir'] / shotname+'_comp_v001_%s.nk' % signature
-	else:
+	elif what=='cleanup':
 		template = paths['nuke_cleanup_template']
 		target = paths['comp_dir'] / shotname+'_cleanup_v001_%s.nk' % signature
-
+	elif what=='geotrack':
+		compdir = Path(paths['comp_dir'])
+		if compdir.exists():
+			cleanup = compdir.files(shotname+'_cleanup_v*.nk')
+			if cleanup:
+				template = cleanup[-1]
+		if not template:
+			template = paths['nuke_geotrack_template']
+		target = paths['comp_dir'] / shotname+'_geotrack_v001_%s.nk' % signature
 	template.copy(target)
 	target.touch()
 	return target
+
 
 def _open_commands(what, filepath, nuke_version=9, nukeX=False, assist=False, **swallow):
 	if what in ('startfile'):

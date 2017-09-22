@@ -689,17 +689,17 @@ class CreateNoteDialog(QtGui.QDialog):
 				print 'USERNAME ERROR:',repr(err)
 				user = None
 		import qshot.api.note as api_note
-		api_note.create(subject = self.gui.f_subject.text(),
-		                content = self.gui.f_content.toPlainText(),
-		                author = user,
+		subject, content = self.gui.f_subject.text(), self.gui.f_content.toPlainText()
+		if subject or content:
+			api_note.create(subject, content, author = user,
 		                type = ('comment' if self.gui.button_type_info.isChecked()\
 		                        else ('todo' if self.gui.button_type_todo.isChecked()\
 		                              else 'sticky')),
-		                step = 'shoot',
-		                shots = [self.shot],
-		                tasks = [self.task],
-		                project = self.shot['project'],
-		                commit = True)
+				            step = 'shoot',
+				            shots = [self.shot],
+				            tasks = [self.task],
+				            project = self.shot['project'],
+				            commit = True)
 		super(CreateNoteDialog, self).accept()
 
 

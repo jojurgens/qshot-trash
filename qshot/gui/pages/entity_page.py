@@ -1138,8 +1138,11 @@ class EntityPage(object):
 				                               ttm())
 
 	def _after_grid_selection_changed_DATA(self, view, rows,
-		                                   thisSuckerIsCalledByDetailsTab=False):
+	                                       thisSuckerIsCalledByDetailsTab=False):
 		self.__log.debug('_after_grid_selection_changed_DATA start')
+		# thisSuckerIsCalledByDetailsTab is None:
+		# I have no idea how this ugly old argument was supposed to be passed,
+		# but it completely broke stuff in Qshot 2.6.9
 		SCRATCH._after_grid_selection_changed_DATA(self, view, rows,
 				                                   thisSuckerIsCalledByDetailsTab)
 

@@ -214,7 +214,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 		if not SM:
 			index = [i for i,x in enumerate(self._columns_config)
-				     if isinstance(x, (list, tuple)) and x[0] == 'audio_offset']
+				     if isinstance(x, (list, tuple)) and x[0] == 'time_of_day']
 			index = index[0] + 1
 			self._columns_config.insert(index, ('sec_per_day', 'Sec/Day', 'float', True,
 				                                {'hidden': False, 'columnGroup': 'Schedule Estimate'}))
@@ -461,7 +461,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                                         'width':80}),
 		    ('shoot_week',      'Week Shoot',           'int',      True,       {'hidden': True,
 		                                                                         'private': not SM,
-		                                                                         'tooltip': ('The week that the shoot was finished. This is used to '
+		                                                                         'tooltip': ('By default, the week that the shoot was started. This is used to '
 		                                                                                     'figure out the weekly output, so it is very important '
 		                                                                                     'that this value is correct. The week number is set '
 		                                                                                     'automatically when the first frame is taken, so when a '

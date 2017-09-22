@@ -82,6 +82,15 @@ default_projects = {
         'hello238': 'qshot.config.default_projects',
         'status': 'Active'},
 
+    'kutoppen': {
+        'code': 'kutoppen',
+        'id': 999,
+        'name': 'Kutoppen',
+        'technique': '3d',
+        'project_type': 'Feature Film',
+        'hello238': 'qshot.config.default_projects',
+        'status': 'Active'},
+
     'big_buck_bunny': {
         'code': 'big_buck_bunny',
         'id': 98,

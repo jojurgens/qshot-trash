@@ -393,19 +393,21 @@ class PlayList(sdict):
 			import qshot.programs.rv.session as session
 			self.cuts = []
 			for shot in INPUT:
-				self.get_shotstring(shot, -1, head, tail, unc, rvpush=rvpush)
+				# I think setting command_string is redundant here; we dont use that with session files
+				## self.set_shotstring(shot, -1, head, tail, unc, rvpush=rvpush)
 				self.cuts.append(shot)
 			sessionfile = session.session(self.cuts, options=self.rv_options, rvio=rvio)
 			return sessionfile
 		else:
 			self.shot_strings = []
 			for shot in INPUT:
-				shot_string = self.get_shotstring(shot, '', head, tail, unc, rvpush=rvpush)
-				self.shot_strings.append(shot_string)
+				self.set_shotstring(shot, '', head, tail, unc, rvpush=rvpush)
+				self.shot_strings.append(shot['_command_string'])
 			result = u'  '.join(self.shot_strings)
 
 			self.__debug("get_input > '%s'" % result)
 			return result
+
 
 	def _take_hack(self, entry):
 		# SOLAN LOCAL_SHOOTING GENIUS HACK
@@ -432,7 +434,7 @@ class PlayList(sdict):
 		return entry
 
 
-	def get_shotstring(self, shot, audio_string='', head=0, tail=0, unc=False, rvpush=False):
+	def set_shotstring(self, shot, audio_string='', head=0, tail=0, unc=False, rvpush=False):
 		self.__debug('')
 		if not isinstance(shot, dict):
 			raise TypeError('Shot definition must be dict')
@@ -450,8 +452,8 @@ class PlayList(sdict):
 			framerange = ''
 
 		imseq = shot.get('source', shot.get('image_sequence'))
-		if 'fps' not in shot:
-			shot['fps'] = 24
+		if not shot.get('fps'):
+			shot['fps'] = qshot.constants.FPS_24
 
 		if '#' in imseq:
 			# Whats up with stupid ####
@@ -476,7 +478,7 @@ class PlayList(sdict):
 			# http://www.tweaksoftware.com/static/documentation/rv/current/html/rv_manual.html#toc-Subsection-13.1.6
 			shot['_command_string'] += ((' [ solid,red=.5,green=.5,blue=.5,'
 			                             'audio=sine,freq=500,amp=0.1,'
-			                             'start=1,end=%(gaps)s,fps=25.movieproc ] ' % self.args))
+			                             'start=1,end=%(gaps)s,fps=24.movieproc ] ' % self.args))
 
 		self.__debug("get_"+"shotstring > '%s'" % shot['_command_string'])
 		return shot['_command_string']
@@ -628,6 +630,8 @@ class PlayList(sdict):
 
 	def set_shot_audio(self, cut):
 		self.__debug('')
+		if self.rv_options.get('play_audio') is False:
+			return
 		if 'audio' not in cut:
 			return
 
@@ -806,11 +810,12 @@ class Rv(object):
 	def _rvpush(self, input_string):
 		rvpush_exe = qenv.get_rv().replace('rv.exe', 'rvpush.exe')
 
-		# When calling rvpush with the fullscreen argument, this works the first
-		# time. The *second* time rvpush is called with the *same* tag and fullscreen, it will crash.
-		# See _deprecated.py for more
+##		# When calling rvpush with the fullscreen argument, this works the first
+##		# time. The *second* time rvpush is called with the *same* tag and fullscreen, it will crash.
+##		# See _deprecated.py for more
+##		# Nevermind 2017, depreacted it
+##		fullscreen = ''
 		tag = self.args['rvpush_tag']
-		fullscreen = ''
 
 		rvpush_operation = self.args['rvpush_operation']
 		if rvpush_operation=='new':
@@ -819,18 +824,15 @@ class Rv(object):
 		format_strings = {'rvpush_exe':rvpush_exe,
 		                  'tag': tag,
 		                  'rvpush_operation': rvpush_operation,
-		                  'input_string': input_string,
-		                  'fullscreen': fullscreen}
+		                  'input_string': input_string}
 		noMovieAudio = ['-noMovieAudio', ''][self.rv_options['play_audio']]
 
 		if self.use_session():
-			cmd = ('"{rvpush_exe}" -tag {tag} {rvpush_operation} "{input_string}" {fullscreen} '\
-			       .format(**format_strings))
+			cmd = ('"{rvpush_exe}" -tag {tag} {rvpush_operation} {input_string}'.format(**format_strings))
 			if os.name=='nt':
 				cmd = cmd.replace('/','\\')
 		else:
-			cmd = ('"{rvpush_exe}" -tag {tag}  {rvpush_operation} {input_string} {fullscreen} '\
-			       .format(**format_strings))
+			cmd = ('"{rvpush_exe}" -tag {tag}  {rvpush_operation} {input_string}'.format(**format_strings))
 
 		print '.'*80
 		print cmd

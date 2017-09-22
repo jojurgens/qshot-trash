@@ -50,7 +50,7 @@ def load_footage(comp=None, specific_qreads=None): # Executed when a Solan clean
 	if comp is None: # BUG: comp variable isnt used!
 		comp = 'comp' in filepath.name
 
-	shotname = filepath.name[:13]
+	shotname = filepath.name[:13]# @SHOTNAME_FAIL
 	# Fetch takes and versions for current shot
 	takes = api.find('Take', projectname='solan2',
 	                 shotname=shotname, joinedload=['versions'])

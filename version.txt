@@ -1,5 +1,5 @@
-3.0-beta29c
-3.0-beta29c
+3.0-beta30
+3.0-beta30
 doc:3.0-beta17x
 released:2017-08-28
 
@@ -1157,9 +1157,9 @@ This is the first Animando/Elias Qshot version
   - Version lightBlue
   - Enforce using render as step, not light
   - Improve batch setting Version layer
-  - ScheduleBoard - goddamn unicode KNEKKEBR�D
+  - ScheduleBoard - goddamn unicode KNEKKEBRØD
   - Elias status wishlist on all
-  - retire ���
+  - retire æøå
   - Finish Shoot Note box
   - setComboValue skipMissing argument
 

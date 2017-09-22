@@ -317,6 +317,7 @@ def get_paths(projectname = '',
 		args['nuke_denoise_template']    = "G:/solan3/footage/templates/solan3_denoise_template_J_OPS_v002.nk"
 		args['nuke_denoise_template_5k'] = "G:/solan3/footage/templates/solan3_denoise_template_J_OPS_5k_v001.nk"
 		args['nuke_cleanup_template']    = "G:/solan3/footage/templates/solan3_cleanup_template_v001.nk"
+		args['nuke_geotrack_template']    = "G:/solan3/footage/templates/solan3_geotrack_template_v001.nk"
 		args['nuke_comp_template']       = "G:/solan3/footage/templates/solan3_comp_template_v001.nk"
 
 	# audio
@@ -378,6 +379,12 @@ def get_paths(projectname = '',
 ##			del(args[k])
 	#print 'GET TAKE PATHS', round(time.time()-tm, 3)
 	CACHE.add_shot(projectname, shotname, args)
+
+
+	# STUPID SUBSHOT HACK - improve later
+	import qshot.api.shot as api_shot
+	if api_shot.is_subshot(shotname):
+		paths = api_shot._subshot_ugly_xsheet_hack(args)
 	return args
 
 # fixme: resolves takenum wrong
@@ -460,8 +467,8 @@ def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 	if 'xsheet' in basedir:
 		#raise ArgumentError('resolve_takedata_from_path() does not accept the xsheet folder as argument')
 		x.update(dict(
-		    seqname  = basedir.name[7:13].replace('-','.'),
-		    shotname = seqname + '_' + basedir.name[14:20].replace('-','.'),
+		    seqname  = basedir.name[7:13].replace('-','.'), # @SHOTNAME_FAIL
+		    shotname = seqname + '_' + basedir.name[14:20].replace('-','.'), # @SHOTNAME_FAIL
 		    layer    = 'xsheet',
 		    takenum  = 0,
 		    code     = shotname + '_xsheet',
@@ -470,6 +477,23 @@ def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 		))
 
 	return x
+
+def local_machine_hack(paths):
+	"""
+	QShot uses UNC paths by default for local take folder paths. If the dgn
+	folder in question exists in local shoot folder, use that instead.
+	"""
+##	for k,v in paths.items():
+##		if 'qvisten' in str(v):
+##			print k.ljust(20), v
+	import socket
+	hostname = socket.gethostname().lower()
+	unc = r'\\%s\qvisten' % hostname
+	for k, v in	paths.items():
+		if isinstance(v, basestring) and v.lower().startswith(unc):
+			paths[k] = v.lower().replace(unc, r'C:\qvisten')
+	return paths
+
 
 if __name__=='__main__':
 	paths1 = resolve_takedata_from_path('C:/qvisten/solan3/SHOOTING/q019-0_s032-6b.dgn/q019-0_s032-6b_Take_anim1-t3')

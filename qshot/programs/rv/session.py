@@ -170,8 +170,8 @@ def session(cutlist, write=True, path='', options=None, matte=None, rvio=False):
 	#print sessionfile.str.replace('/','\\')
 	header = HEADER.format(fuck='oh yeah')
 
-	if 'solan' in cutlist[0]['source']\
-       or 'hakkebakke' in cutlist[0]['source']\
+	if ('solan' in cutlist[0]['source']\
+       or 'hakkebakke' in cutlist[0]['source'])\
 		and isinstance(options.get('matte'), str) \
 	    and options['matte'].startswith('matte'):
 			if options['matte']  == 'matte_185_66':
@@ -273,8 +273,11 @@ def _do_cut(cut, options, i, rvio=False):
 
 	cut['source'] = cut['source'].replace('\\','/')
 	cut['source'] = cut['source'].replace('%06d','%05d')
-	cut['audio']  = cut['audio'].replace('\\','/')
-	##_debug_cut_source5 = cut['source']	cut['fps'] = options['outfps']
+	if options['play_audio']:
+		cut['audio']  = cut['audio'].replace('\\','/')
+	else:
+		cut['audio']  = ''
+
 	cut['fps'] = options['outfps']
 
 

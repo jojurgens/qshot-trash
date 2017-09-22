@@ -91,19 +91,20 @@ def filter_shots_by_assets(filters, project_id, previous_result=None, caller='')
 					suckyhack.setdefault(s['id'], 0)
 					suckyhack[s['id']] += 1
 			result = [k for k,v in suckyhack.items() if v==len(shots_include)]
-		return result
+		return sorted(set(result))
+
 	shots_include = shots_that_match_all(shots_include)
 	shots_exclude = shots_that_match_all(shots_exclude)
-	print 'shots_include: %i, shots_exclude: %i' % (len(shots_include),len(shots_exclude))
-	print 'shots_include: %s, shots_exclude: %s' % (shots_include, shots_exclude)
-	print '-'*100
+##	print 'shots_include: %i, shots_exclude: %i' % (len(shots_include),len(shots_exclude))
+##	print 'shots_include: %s, shots_exclude: %s' % (shots_include, shots_exclude)
+##	print '-'*100
 	if not shots_include and not shots_exclude:
 		return [['id', 'is', -1]]
 
 	#exclude_ids = set([x['id'] for x in shots_exclude])
-	if not shots_include:
-		if exclude_ids:
+	if not shots_include and shots_exclude:
 			return  [['id','is_not', shots_exclude]]
+	elif not shots_include:
 		return []
 
 ##	id_count = {}

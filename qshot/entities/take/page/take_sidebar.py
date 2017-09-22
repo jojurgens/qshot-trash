@@ -217,12 +217,12 @@ class Box_Shoot(sidebar_box2.Box_FilterRows):
 	def _setRows(self):
 		weeks = [str(i) for i in range(1, 20)]
 		weeks.append('666')
-		machines = ['Smunit%02d'%i for i in (1,2,3,4,5,6,7,8,9,10,12,14)]
+		import qshot.gui.pages.details_config_solan3 as cnf
 
 		entries = [
 		    #('list', 'shoot_week',  'Shoot Week',   map(str, weeks)),
 		    self._addRow('main',        'Main Take',    ['yes','no']),
-		    self._addRow('machine',     'Machine',      machines),
+		    ['machine',     'Machine',      ['is','is_not'], cnf.SHOOT_MACHINES],
 		    self._addRow('moved',       'Moved',        ['yes','no']),
 		    self._addRow('local_purged','Loc. Purged',  ['yes','no'])]
 		return entries

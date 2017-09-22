@@ -86,10 +86,15 @@ def _after_grid_selection_changed(self, view, rows):
 			pass
 
 	if self._parentPage:
-		# row was clicked on ShotDetails subpage
-		self._parentPage.GRID.select_rows_by_id(selection_ids,
-		                                        emit_selection_changed=True)
+		# Row was clicked on ShotDetails subpage. We're supposed to select the
+		# corresponding row in the main grid, but that isn't working properly, so
+		# we end up emptying the Details page grid. Just disable it for now -
+		# syncing beween the main shotlist and the details page needs to be redone
+		# completely.
+		##self._parentPage.GRID.select_rows_by_id(selection_ids,
+		##                                        emit_selection_changed=True)
 		self.PARENT_DETAILS_PAGE.set_entity(rows[0].sourcedata)
+		pass
 	else:
 		#elif hasattr(self, 'tab_details') and hasattr(self.tab_details, 'GRID'):
 		try:

@@ -427,7 +427,12 @@ class AssetStepDir(_AssetPathBase):
 		files = [
 			self,
 			Folder(u'{root}/{step}/dev'.format(**self.__dict__))]
-		#return files
+
+		if self.projectname=='kutoppen' and self.step in ('model','look'):
+			# Qvisten project hack
+			files.append(Folder('{root}/texture/dev/fbx'.format(**self.__dict__)))
+			files.append(Folder('{root}/output/model'.format(**self.__dict__)))
+			files.append(Folder('{root}/output/look'.format(**self.__dict__)))
 
 		if '_master' in self.__dict__:
 			KeyError('_master #9790')
@@ -436,8 +441,8 @@ class AssetStepDir(_AssetPathBase):
 
 	def default_files(self):
 		files = map(MayaScene, [
-			u'{root}/{step}/dev/{code}_{step}.ma'.format(**self.__dict__),
-			u'{root}/{step}/{code}_{step}.mb'.format(**self.__dict__)])
+			'{root}/{step}/dev/{code}_{step}.ma'.format(**self.__dict__),
+			'{root}/{step}/{code}_{step}.mb'.format(**self.__dict__)])
 		return self._apply_dict(files)
 
 

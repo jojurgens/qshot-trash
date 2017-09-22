@@ -17,7 +17,7 @@ from qshot import Path
 
 _splashscreen = None
 if __name__=='__main__':
-	qapp = QtGui.QApplication([])
+	app = QtGui.QApplication([])
 	try:
 		_splash_pix = QtGui.QPixmap(Path(__file__).parent / 'task_status.png')
 		_splashscreen = QtGui.QSplashScreen(_splash_pix)
@@ -33,15 +33,12 @@ SHOW_TEXT = False
 import MySQLdb
 import MySQLdb.cursors
 
-import qshot
-BETA_3 = qshot.__version__.startswith('3')
-from qshot.qgrid2.controller import Controller
-
 import database_config as qsconfig
 import qshot.config as CONFIG
 import qshot.icons2 as qicons2
 import qshot.qt.qtwidgets as qwidgets
 from qshot.lib.edl.timecode import time_pretty
+from qshot.qgrid.controller import Controller
 import qshot.config as CONFIG
 from qshot.qt.window import MainWindow
 import qshot.entities.task.page.task_columns as task_columns
@@ -462,7 +459,7 @@ class StatusWidget(QtGui.QWidget):
 		                       ('StatusWindget', '%s/%s' % (self._entity_type, self._projectname)))
 
 		if GROUPING:
-			self.grid.setGroupingNEW('step', caller='StatusWidget')
+			self.grid.setGroupingNEW('step')
 			#self.grid.updateView(self.data) #.setGrouping('Task')
 
 		label_hbox = QtGui.QHBoxLayout()
@@ -539,7 +536,7 @@ class StatusWidget(QtGui.QWidget):
 			def __init__(self, name):
 				self.name = name
 				self.code = name
-				self.icon = [qicons2.shotgun.Asset, qicons2.shotgun.Shot][ENTITY_TYPE=='Shot']
+				self.icon = [qicons2.shotgun.Asset,qicons2.shotgun.Shot][ENTITY_TYPE=='Shot']
 				self.checkable = False
 			def __getitem__(self, key):
 				return self.__dict__[key]
@@ -748,7 +745,7 @@ class StatusWindow(MainWindow):
 	signal_loadShot = QtCore.Signal(list)   # @2qr2-2
 	signal_shotUpdated = QtCore.Signal(dict)# @2qr2-2
 
-	def __init__(self, parent, defaultWidth=None, defaultHeight=None):
+	def __init__(self, parent=None, defaultWidth=None, defaultHeight=None):
 		self._app_id = qshot.__id__[0], qshot.__id__[1]+'-StatusWindow'
 		super(StatusWindow, self).__init__(parent, app_id=self._app_id)
 		self.DICT = self.__dict__
@@ -864,4 +861,4 @@ if __name__=='__main__':
 	if len(sys.argv)>1:
 		window.tabWidget.setCurrentWidget(window.solanWeekly)
 	window.show()
-	qapp.exec_()
+	app.exec_()

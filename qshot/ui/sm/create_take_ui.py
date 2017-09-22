@@ -34,7 +34,7 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
 
 		self.label_shotname = QtGui.QLabel(self.centralwidget)
-		self.label_shotname.setMinimumSize(QtCore.QSize(152, 0))
+		self.label_shotname.setMinimumSize(QtCore.QSize(168, 0))
 		self.label_shotname.setMaximumSize(QtCore.QSize(152, 16777215))
 		font = QtGui.QFont()
 		font.setPointSize(15)
@@ -735,7 +735,7 @@ class Ui_MainWindow(object):
 
 	def retranslateUi(self, MainWindow):
 		MainWindow.setWindowTitle(_translate("MainWindow", "QTake beta 1", None))
-		self.label_shotname.setText(_translate("MainWindow", "q888.8_s888.8", None))
+		self.label_shotname.setText(_translate("MainWindow", "q888.8_s888.8x", None))
 		self.button_select_shot.setText(_translate("MainWindow", "Select Shot", None))
 		self.shotLabel_3.setText(_translate("MainWindow", "Animator", None))
 		self.layerLabel_3.setText(_translate("MainWindow", "Cinematography", None))
