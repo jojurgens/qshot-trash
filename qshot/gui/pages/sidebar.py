@@ -920,23 +920,27 @@ _SEQS = [
     {'status': u'fin', 'code': u'q668.0', 'id': 2564L, 'title': u'Plakat Tunellhjem'}]
 
 def _demo(sidebar_class, config_page, launch=True, **kwargs):
+	from qshot.qt import QtGui
 	from qshot.qt.widgets.lineEdit import ClearableLineEdit
 	from qshot.qt.window import MainWindow
 	import qshot
 	import pprint
 
-	class Demo(MainWindow):
+	qapp = QtGui.QApplication([])
+
+	class DemoWindow(QtGui.QMainWindow):
 		_app_id = ('x', 'y')
 		def __init__(self, parent):
-			super(Demo, self).__init__(parent)
+			super(DemoWindow, self).__init__(parent)
 			self.resize(270, 900)
 
-		def setupUi(self, parent):
+		def setupUi(self):
 			widget = QtGui.QWidget()
 			self.setCentralWidget(widget)
 			self.sidebar = sidebar_class(self,
-			                             SEARCH_FIELD_UGLY_HACK = ClearableLineEdit(parent),
-			                             config_page=config_page)
+			                             SEARCH_FIELD_UGLY_HACK = ClearableLineEdit(self),
+			                             config_page=config_page,
+			                             APPX=self.appx)
 			gui = self.sidebar.gui
 			self.sidebar.sidebar_filters_changed.connect(
 			    lambda *x: self.onChanged_filters())
@@ -956,10 +960,38 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 
 		def onChanged_filters(self, *x):
 			print '-'*80
-			filters = self.sidebar.getSidebarFilters('Demo.onChanged_filters')
+			filters = self.sidebar.getSidebarFilters('DemoWindow.onChanged_filters')
 			print pprint.pformat(filters)
 
 
-	if not launch:
-		return Demo
-	Demo.launch(dark=True)
+		def bootstrap(self, APPX):
+			self._app_id_refactor = APPX.__id__ # damnit
+
+			import qshot.gui.main_config as main_config
+			self.config_global = main_config.GuiConfig(self, APPX) # bootstrap
+
+			self.appx = qshot.core.connect_to_app2(self, APPX, 'PublishedWindow')
+			APPX.window = self
+
+
+	#if not launch:
+	#	return Demo
+	#Demo.launch(dark=True)
+	import qshot.core
+	from qshot.core import Application
+	import qshot.gui.main_config
+
+	class AppDemo(Application):
+		__id__ = ['qshot','sidebarDemo']
+		__name__ = 'SidebarDemo'
+
+	APPX = AppDemo()
+	gui = DemoWindow(None)
+	gui.bootstrap(APPX)
+	# still need to pass app when building window. Cleanup later
+	#gui.config_global = qshot.gui.main_config.GuiConfig(gui, APPX)
+	#qshot.core.connect_to_app2(gui, APPX, 'SidebarDemo')
+	gui.setupUi()
+	APPX.gui.apply_dark_scheme()
+	gui.show()
+	qapp.exec_()
