@@ -38,6 +38,12 @@ def find_one(entity_type, *args, **kwargs):
 	return entitylist[0]
 
 
+class _NADA:
+	def __nonzero__(self):
+		return False
+	def __repr__(self):
+		return '<NADA>'
+NADA = _NADA()
 def find(entity_type,
          magic = None,
          fancyfilters = None,
@@ -52,16 +58,16 @@ def find(entity_type,
          joinedload = None,
 
          # couple of standard arguments. We just include these to help the IDE's autofill
-         id         = NULL,
-         code       = NULL,
-         project    = NULL,
+         id         = NADA,
+         code       = NADA,
+         project    = NADA,
 
          # hacky clauses
-         sequences  = NULL,
+         sequences  = NADA,
 
          # relational clauses
-         asset      = NULL, # Task, Shot
-         shot       = NULL, # Task
+         asset      = NADA, # Task, Shot
+         shot       = NADA, # Task
 
          load_id        = None,
          extract_thumbnails = None,
@@ -128,7 +134,7 @@ def find(entity_type,
 	for k, v in initial_args.items():
 		if k in ('entity_type', 'kwargs'):
 			continue
-		elif v == NULL: # 2014-06-22 exclude NULL args immediately
+		elif v == NADA: # 2014-06-22 exclude NULL args immediately
 			continue
 		elif isinstance(v, _BinaryExpression):
 			expressions.append(v)
