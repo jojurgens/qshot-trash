@@ -30,13 +30,16 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'has_notes': False,
 	        'has_subtabs': True,
 	        'gridConfig': {
+	            'enableDragXXX': 123,
+	            'acceptDropXXX': 123,
 	            'thumbnailRatio': 1.77777777,
 	            'hello_0': 'Page._config_overrides'
+
 	        }
 	    }
 	}
-	def __init__(self, parent, *args, **kwargs):
-		super(Page, self).__init__(parent, *args, **kwargs)
+	def __init__(self, parent, APPX, *args, **kwargs):
+		super(Page, self).__init__(parent, APPX, *args, **kwargs)
 
 	def load(self, parentEntities, context, selectFirstRow=True,
 	         emit_selection_changed=True):
@@ -44,7 +47,18 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 		filters = self.toolBar.getFilters()
 		# filter hack @9e4901
-		files = load.load_filelist(self, parentEntities, context,
+		# Simplify entity data so that it only contains what is needed.
+		# Not really necessary, but makes debugging easier
+		data = []
+		for ent in parentEntities:
+			entry = {}
+			data.append(entry)
+			for k in ('id','code','type','type','entity_type',
+			          'project', 'path_root', 'path_ref'):
+				entry[k] = ent.get(k)
+			print entry
+
+		files = load.load_filelist(self, data, context,
 		                           filters=filters)
 
 		#self.GRID.LOADER._beforeLoad(maintain_selection=True)
@@ -55,7 +69,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 		# Select first, unless a previously saved selection has already been applied
 		if selectFirstRow and not self.GRID.CONTROLLER.selectedItems():
-			self.GRID.view().selectRows(0)
+			v = self.GRID.view()
+			v.selectRows(0)
 
 	def reloadGridFromPage(self, highlight=None, caller='', busyCursor='NOT IMPLEMENTED'):
 		if not isinstance(caller, basestring):
@@ -69,14 +84,40 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        .selectRowsByKey('code', selectedCodes,
 	                         blockSignals=False, highlight=highlight)
 
-	def _command_delegator(self, what, args):
+	def signal_from_subtab_2019(self, what, args):
+		print what, args
+		self._command_delegator(what, args)
+
+	def _command_delegator(self, operation, args):
 		# cheap hack, should use signals and fanciness
 		if 'entities' not in args:
 			args['entities'] = self.selectedEntities()
-		self.APP.execute_command(what, args)
+		args['page'] = self
+		self.appx.execute_command(operation, args)
+
+
+	def _on_received_drop(self, view, cell, dropped):
+		if cell is None:
+			self
+		rowdata = cell._rowSourceData
+		ctx = self.appx.context
+		ctx.entity['id'] == rowdata['id']
+		if ctx.step != rowdata['step']:
+			self.GRID.CONTROLLER.viewManager.currentView.clearSelection(blockSignals=True)
+			self.appx.set_context(rowdata)
+		if dropped[0].startswith('qshot_drag'):
+			# Hack: drop from ExplorerWidget contains custom text to facilitate dropping to Maya
+			x, entity_type, operation, args, entries = dropped[0].split('|')
+			entries = eval(entries)
+			dropped = [x['path'] for x in entries]
+		#self.appx.cmd.register_custom_file(files=dropped)
+
+		self.appx.execute_command('register_custom_file', {'files':dropped})
+
+
 
 ##	def _command_dele gator2(self, what, args=None):
-##		self.APP.execute_command(what, args)
+##		self.appx.execute_command(what, args)
 
 
 

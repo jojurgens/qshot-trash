@@ -21,7 +21,6 @@ if __name__=='__main__':
 	SPLASH = Splash(_splash_pix)#, QtCore.Qt.WindowStaysOnTopHint)
 	SPLASH.show()
 
-	qshot.NO_SPLASHSCREEN = True
 	from qshot.entities.cut.page.cut_page import cutlistWindow
 
 	gui = cutlistWindow(SPLASH)

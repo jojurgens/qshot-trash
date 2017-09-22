@@ -1,7 +1,7 @@
 """
 Qshot's ``qt`` module wraps PyQt and PySide, to minimize incompatibilities
 between the two. By default, it will select PyQt4 - except when running inside
-Maya, in which case PySide will be preferred.
+Maya, Rv or Nuke/Hiero, in which case PySide or PySide2 will be preferred.
 
    >>> from qshot.qt import QtGui
    >>> QtGui.PYSIDE
@@ -23,14 +23,8 @@ You can change the default, as long as you do it *before* importing Qt: ::
 
 When importing PyQt4, Qshot automatically sets ``sip.api`` to version 2.
 
-PyQt5 can also be used, if it is installed, thouigh this is unsupported.
-
-If you get an error with PyQt5 saying 'This appplication failed to start because
-it could not find or load the Qt platform plugin "windows"*, it may help to set
-the environment variable to
-``QT_QPA_PLATFORM_PLUGIN_PATH`` to
-*C:\Python27-64\Lib\site-packages\PyQt5\plugins\platforms* (or wherever PyQt5 is located)
-
+PyQt4 is the only oficially supported Qt binding. PySide, PySide2 and PyQt5 can
+all be used, but expect some bugs here and there.
 
 To load ui files, qshot provides a wrapper function that uses the appropiate
 PySide or PyQt equivalent (``QtUiTools.QUiLoader`` for PySide, ``uic`` for PyQt). ::
@@ -43,10 +37,6 @@ The same goes for finding the main Maya window: ::
    from qshot.qt import mayaWindow
    mayaWindow()
    # Result: <PySide.QtGui.QMainWindow object at 0x000000001FB53548> #
-
-This will use ``sip`` or ``shiboken``, depending on which Qt
-version has been chosen. It will return ``None`` when used in standalone
-Maya, so the same code can run in standalone Python.
 """
 import os, sys
 import __main__
@@ -54,22 +44,11 @@ import qshot
 import sys, os
 import __main__
 
+##if qshot.QT_VERSION.lower() == 'pyqt5':
+##	#import tank.pyside2_patcher as _patch
+##	#_patch.main()
 
-if sys.version.startswith('2.6') and qshot.QT_VERSION=='PySide':
-	raise NotImplementedError('PySide cannot be used with Python 2.6')
-
-if qshot.QT_VERSION.lower() == 'pyqt5':
-	#sys.path.insert(0, r'C:\qvisten_pipeline\pyblish-suite\python-qt5')
-	import tank.pyside2_patcher as _patch
-	_patch.main()
-
-if qshot.QT_VERSION.lower() == 'pyqt4':
-	##if qshot.EXECUTABLE=='Python2x-32':
-	##	if r'C:\Python2x\Lib\site-packages\PyQt4' not in sys.path\
-	##	   and os.path.exists(r'C:\Python2x\Lib\site-packages\PyQt4')\
-	##	   and not getattr(__main__, 'AVOID_IMPORT_STUPIDITY', None): # rv
-	##		sys.path.insert(0, r'C:\Python2x\Lib\site-packages')
-
+if qshot.QT_VERSION == 'PyQt4':
 	try:
 		import sip
 		sip.setapi(u'QDate', 2)
@@ -83,68 +62,90 @@ if qshot.QT_VERSION.lower() == 'pyqt4':
 		# Let's just asume this has already been done; it will fail soon enough otherwise
 		pass
 
-import QtGui
-import QtCore
-
-Qt = QtCore.Qt
-Qg = QtGui
-Qc = QtCore
-QT_VERSION = QtGui.QT_VERSION
 PYSIDE_QSETTINGS = True
 
-# Todo: Assert version info is correct
-"""
-from PyQt4.QtCore import QT_VERSION_STR
-from PyQt4.pyqtconfig import Configuration
+##if qshot.QT_VERSION in ('PySide2','PyQt5'):
+##	import _QtWrapper
+##	from _QtWrapper import QtGui, QtWidgets, QtCore
+##	Qt = QtCore.Qt
+##	#qshot.QT_VERSION = _QtWrapper.__qt_version__
+##	__version__ = _QtWrapper.__qt_version__
+##	for k in dir(QtWidgets):
+##		setattr(QtGui, k, getattr(QtWidgets, k))
+##	#Qt.__binding_version__ = Qt._QtCore.PYQT_VERSION_STR
+##else:
+if 1:
+	import QtGui
+	import QtCore
 
-print("Qt version:", QT_VERSION_STR)
-cfg = Configuration()
-print("SIP version:", cfg.sip_version_str)
-print("PyQt version:", cfg.pyqt_version_str)
-"""
+	Qt = QtCore.Qt
 
-if QtCore.PYSIDE:
-	PYSIDE = True
-	import PySide as PyQt_or_PySide
-	__file_original__ = PyQt_or_PySide.__file__
-	__version__ = ('PySide',
-	               PyQt_or_PySide.__version__,
-	               PyQt_or_PySide.QtCore.__version__,
-	               __file_original__)
-else:
-	PYSIDE = False
-	if QT_VERSION=='PyQt5':
-		import PyQt5 as PyQt_or_PySide
-		QtGui.QItemSelectionModel = QtCore.QItemSelectionModel
+##	if qshot.QT_VERSION.startswith('PySide'):
+##		QtCore.PYSIDE = True
+##		QtGui.PYSIDE = True
+##	else:
+##		QtCore.PYSIDE = True
+##		QtGui.PYSIDE = True
+
+	# Todo: Assert version info is correct
+	"""
+	from PyQt4.QtCore import QT_VERSION_STR
+	from PyQt4.pyqtconfig import Configuration
+
+	print("Qt version:", QT_VERSION_STR)
+	cfg = Configuration()
+	print("SIP version:", cfg.sip_version_str)
+	print("PyQt version:", cfg.pyqt_version_str)
+	"""
+
+	if qshot.QT_VERSION.startswith('PySide'):
+		if qshot.QT_VERSION=='PySide':
+			import PySide as PyQt_or_PySide
+		else:
+			import PySide2 as PyQt_or_PySide
+		__versiondata__ = {'binding_version': PyQt_or_PySide.__version__,
+		                   'qt_version': PyQt_or_PySide.QtCore.__version__}
 	else:
-		import PyQt4 as PyQt_or_PySide
+		if qshot.QT_VERSION=='PyQt5':
+			import PyQt5 as PyQt_or_PySide
+		else:
+			import PyQt4 as PyQt_or_PySide
 
-	__file_original__ = PyQt_or_PySide.__file__
-	__version__ = (QT_VERSION,
-	               QtCore.PYQT_VERSION_STR,
-	               QtCore.QT_VERSION_STR,
-	               __file_original__)
-del(PyQt_or_PySide)
+		__versiondata__ = {'binding_version': PyQt_or_PySide.QtCore.PYQT_VERSION_STR,
+		                   'qt_version': PyQt_or_PySide.QtCore.QT_VERSION_STR}
+
+	__versiondata__.update({'binding': qshot.QT_VERSION,
+	                        'binding_path': os.path.dirname(PyQt_or_PySide.__file__)})
+
+	del(PyQt_or_PySide)
+
+# PySide 1.2.4 (Qt 4.8.7)
+# PyQt4 4.11.3 (Qt 4.8.6)
+__version__ = '{binding} {binding_version} (Qt {qt_version})'.format(**__versiondata__)
+
 
 def _import_qtest():
-	if QT_VERSION=='PySide':
+	if qshot.QT_VERSION=='PySide':
 		from PySide.QtTest import QTest
-	elif QT_VERSION=='PyQt5':
+	elif qshot.QT_VERSION=='PySide2':
+		from PySide2.QtTest import QTest
+	elif qshot.QT_VERSION=='PyQt5':
 		from PyQt5.QtTest import QTest
 	else:
 		from PyQt4.QtTest import QTest
 	return QTest
 
-"""Init Statuses
-
-This is only done here, so that we dont waste time (0.2 sec) on it
-while just importing the API"""
+##"""Init Statuses
+##
+#This is only done here, so that we dont waste time (0.2 sec) on it
+#while just importing the API"""
 import qshot.config_tasks as config_tasks
 config_tasks.STATUSES._init()
+del(config_tasks)
 
 def set_windows_app_id(name):
 	"""
-	Don't group windows under one Python icon in Windows Taskbar.
+	Group windows separately in Windows Taskbar, instead of under one Python icon.
 
 	http://stackoverflow.com/questions/1551605/how-to-set-applications-taskbar-icon-in-windows-7
 
@@ -199,21 +200,22 @@ def blockAppSignals(func):
 		return res
 	return wrapper
 
+
 def isdeleted(widget):
-	if QtCore.PYSIDE:
-		try:
+	if qshot.QT_VERSION.startswith('PySide'):
+		if qshot.QT_VERSION =='PySide':
 			import PySide.shiboken as shiboken
-		except ImportError:
-			# Probably running inside Maya
-			import shiboken
+		else:
+			import shiboken2 as shiboken
 		return shiboken.isValid(widget)
 	else:
 		import sip
 		return sip.isdeleted(widget)
 isValid = isdeleted
 
+
 def loadUi(path, parent):
-	if QtCore.PYSIDE:
+	if qshot.QT_VERSION.startswith('PySide'):
 		from PySide import QtUiTools
 		loader = QtUiTools.QUiLoader()
 		uifile = QtCore.QFile(path)
@@ -233,22 +235,38 @@ def loadUi(path, parent):
 		#qshot.loggers.register_logger('BANANA BOOGIE').debug("loadUi('%s'" % path)
 		return widget
 
+def getWindowParent():
+	"""
+	Figures out the default parent widget for a widget or window. If gui is
+	running inside Maya, Nuke, Rv etc, the parent will be the main application
+	window. When running standalone, the default parent is ``None``."""
+	if qshot.EXECUTABLE=='nuke':
+		return QtGui.QApplication.activeWindow()
 
-def mayaWindow():
-	if 'maya' not in sys.executable.lower():
-		return None
-	import maya.OpenMayaUI as apiUI
+	if qshot.EXECUTABLE=='maya':
+		import maya.OpenMayaUI as apiUI
 
-	if QtCore.PYSIDE:
-		import shiboken
-		ptr = apiUI.MQtUtil.mainWindow()
-		if ptr is not None:
-			return shiboken.wrapInstance(long(ptr), QtGui.QMainWindow)
-	else:
-		import sip
-		mainWindow = apiUI.MQtUtil.mainWindow()
-		return sip.wrapinstance(long(mainWindow), Qc.QObject)
+		if qshot._PYSIDE:
+			if qshot.QT_VERSION=='PySide':
+				import shiboken
+			else:
+				import shiboken2 as shiboken
+			ptr = apiUI.MQtUtil.mainWindow()
+			if ptr is not None:
+				return shiboken.wrapInstance(long(ptr), QtGui.QMainWindow)
+		else:
+			import sip
+			mainWindow = apiUI.MQtUtil.mainWindow()
+			return sip.wrapinstance(long(mainWindow), QtGui.QObject)
 
+def assertParent(parent):
+	if parent=='noparent':
+		parent = None
+	elif parent is None:
+		raise RuntimeError('parent is None')
+	elif not isinstance(parent, QtGui.QWidget):
+		raise TypeError("parent isn't QWidget instance")
+	return parent
 
 # We load thumbnails in a separate thread, which speeds up grid scrolling a lot.
 # But this requires emitting model.dataChanged(), which will crash

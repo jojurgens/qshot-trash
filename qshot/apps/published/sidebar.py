@@ -21,25 +21,25 @@ def WITH(x):
 
 
 class SideBar(QtGui.QWidget):
-	def __init__(self, parent, MEGA):
+	def __init__(self, parent, APPX):
 		#assert parent is not None
 		super(SideBar, self).__init__(parent)
 		#self._widget = QtGui.QWidget(self)
-		self.APP = MEGA
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'SideBar')
 		self.build()
 
 	def build(self):
-		project = self.APP.project
-		if not project:
-			project = self.APP.default_project
+		project = self.appx.project
+		#if not project:
+		#	project = self.appx.default_project
 		self.projectButton = projectmenu.ProjectMenuButton(self)
 		if project:
 			self.projectButton.setProject(project['code'])
 			self.projectButton.setText(project.get('name', project['code']))
-			self.projectButton.changed.connect(lambda project: self.APP.set_project(project))
+			self.projectButton.changed.connect(lambda project: self.appx.set_project(project))
 
 
-		self.assetList = SearchListWidget(self, self.APP)
+		self.assetList = SearchListWidget(self, self.appx)
 		##if WITH(self.assetList):
 		##	self.assetList.itemClicked.connect(lambda *x: self._onAssetListClicked(self.assetList, *x))
 		if project:
@@ -55,7 +55,7 @@ class SideBar(QtGui.QWidget):
 			mainLayout.setContentsMargins(0,0,0,0)
 			mainLayout.setSpacing(0)
 
-		if self.APP._gui_settings['sidebar_show_debug_buttons']:
+		if self.appx._gui_settings['sidebar_show_debug_buttons']:
 			debugButtons = QtGui.QHBoxLayout()
 			if WITH(debugButtons):
 				wingButton = qsdebug.build_reload_button(self)
@@ -67,7 +67,7 @@ class SideBar(QtGui.QWidget):
 				                                       QtGui.QSizePolicy.Minimum))
 				mainLayout.insertLayout(0, debugButtons)
 
-		if self.APP._gui_settings['sidebar_show_workspace_combo']:
+		if self.appx._gui_settings['sidebar_show_workspace_combo']:
 			self._contextComboWidget = QtGui.QWidget(self)
 			if WITH(self._contextComboWidget):
 				lay = QtGui.QHBoxLayout(self._contextComboWidget)
@@ -90,9 +90,9 @@ class SearchListWidget(QtGui.QWidget):
 	itemClicked = QtCore.Signal(object, int)
 	entitySelectionChanged = QtCore.Signal(list)
 
-	def __init__(self, parent, MEGA):
+	def __init__(self, parent, APPX):
 		super(SearchListWidget, self).__init__(parent)
-		self.APP = MEGA
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'SearchListWidget')
 		self.setContentsMargins(0,0,0,0)
 		lay = QtGui.QVBoxLayout(self)
 		from qshot.qt.widgets.lineEdit import ClearableLineEdit
@@ -100,8 +100,9 @@ class SearchListWidget(QtGui.QWidget):
 		self.searchLine = ClearableLineEdit(self)
 		self.searchLine.setPlaceholderText('Filter Items')
 
-		widget = AssetTocWidget(self, MEGA=MEGA)
+		widget = AssetTocWidget(self, self.appx)
 		isinstance(widget, xtree.XTreeWidget)
+
 		header = QtGui.QTreeWidgetItem(['',"Name"])
 		widget.setHeaderItem(header)
 
@@ -137,9 +138,9 @@ class SearchListWidget(QtGui.QWidget):
 class AssetTocWidget(xtree.XTreeWidget):
 	_log = register_logger(get_logname(__file__)+'.AssetTocWidget')
 	entitySelectionChanged = QtCore.Signal(list)
-	def __init__(self, parent, MEGA):
+	def __init__(self, parent, APPX):
 		super(AssetTocWidget, self).__init__(parent)
-		self.APP = MEGA
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'AssetTocWidget')
 		self._log.info('')
 		self = self
 		headerItem = QtGui.QTreeWidgetItem(['',"Name"])
@@ -157,7 +158,7 @@ class AssetTocWidget(xtree.XTreeWidget):
 		self.setHoverMode(xtree.XTreeWidget.HoverMode.HoverRows)
 		#self.setHoverBackground
 		self.setHoverBackground(QtGui.QBrush(QtGui.QColor('darkgreen')))
-		if self.APP._gui_settings['multi_select']:
+		if self.appx._gui_settings['multi_select']:
 			self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
 		#self.setStyleSheet("QTreeWidget::item:hover{background-color:#999966;}")
 
@@ -173,9 +174,15 @@ class AssetTocWidget(xtree.XTreeWidget):
 		entities = []
 		for it in items: # it = items[0]
 			key = it.data(1, QtCore.Qt.EditRole)
-			if QtGui.PYSIDE:
-				# Strange bug - tuple is transformed to list
+			if key in ('Favorites', 'Recent', 'References'):
+				self.entitySelectionChanged.emit([key])
+				return
+			if not key:
+				continue
+			if qshot._PYSIDE:
+				# PySide/PyQt incompatibility - tuple is cast to list
 				key = tuple(key)
+
 			entities.append(self.lazyAssModelHack[key])
 
 		#print 'onSelectionChanged', len(items), entities
@@ -205,9 +212,10 @@ class QCustomDelegate (QtGui.QItemDelegate):
 			#data = m.data(index, QtCore.Qt.EditRole)
 		elif column == 1:
 			key = index.model().data(index, QtCore.Qt.EditRole)
-			if QtGui.PYSIDE:
-				# Strange bug - tuple is transformed to list
+			if qshot._PYSIDE:
+				# PySide/PyQt incmpatibility - tuple is cast to list
 				key = tuple(key)
+
 			if key in ('Favorites','Recent','References','Sequences'):
 				#painter.drawText(x+5, y+10, key)
 				return

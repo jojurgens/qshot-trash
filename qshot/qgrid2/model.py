@@ -379,7 +379,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		colConfigX = self.COLUMNS.get(index.column())
 		# The model is NOT updated here, as would be the usual Qt workflow.
 		# Instead, the DATA_EDITED signal is picked up by entity_grid.Grid._onDataChanged()
-		# which calls APP.set_value(). The result is passed on to entity_grid_inject.updateChangedColumn()
+		# which calls App.set_value(). The result is passed on to entity_grid_inject.updateChangedColumn()
 		# In the future we should reimplement normal updating of the model here,
 		# to make it work outside Qshot
 		# args: colName, rows, value, caller
@@ -578,7 +578,7 @@ class TreeModel(_TreeModelCore):
 		self.savedSettings = savedSettings
 
 		self.setObjectName(objectName+'-Model' or str(self))
-		qtdb.monitor_qobject_lifetime(self, self.objectName())
+		qtdb.monitor_qobject_lifetime(self)
 
 		self.modelGroupBy2 = modelGroupByFORFUCKSSAKE
 		self.modelSortConfig = sortConfig
@@ -698,7 +698,10 @@ class TreeModel(_TreeModelCore):
 
 		if not _initial_sort:
 			# saves grid selection etc
-			self.emit(QtCore.SIGNAL("dataChanged()")) # probably not working; takes index, index
+			try:
+				self.dataChanged.emit() # probably not working; takes index, index
+			except Exception as err:
+				warnings.warn(repr(err))
 			self.layoutChanged.emit()
 
 		self.modelSortConfig.update({

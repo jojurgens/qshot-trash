@@ -4,13 +4,26 @@ doc:3.0-beta17x
 released:2017-08-28
 
 ==================================================
+3.0-beta30
+
+ 2017-09-22: 
+   * Merged 2.6.8 final, 2.6.9
+     - Shot Sidebar refactor 
+     - Create subshots
+     - Auto denoise
+   * Merged app and PySide branches:
+ 
 
 3.0-beta29
 Mega much stuff. Started releasing August 2017
 
 3.0-beta27
 Nuke Knerten qread
+<<<<<<< HEAD
 A lot of cleaning and task sidebar improvements
+=======
+A lot of cleaning and task sidebar improvements and
+>>>>>>> PySide2
 
 3.0-beta26c
  * Nuke knerten replace denoise
@@ -1157,9 +1170,15 @@ This is the first Animando/Elias Qshot version
   - Version lightBlue
   - Enforce using render as step, not light
   - Improve batch setting Version layer
+<<<<<<< HEAD
   - ScheduleBoard - goddamn unicode KNEKKEBRØD
   - Elias status wishlist on all
   - retire æøå
+=======
+  - ScheduleBoard - goddamn unicode KNEKKEBR�D
+  - Elias status wishlist on all
+  - retire ���
+>>>>>>> PySide2
   - Finish Shoot Note box
   - setComboValue skipMissing argument
 

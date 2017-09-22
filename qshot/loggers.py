@@ -14,14 +14,12 @@ from _timing import _time_load
 # TODO 2015-06-11: Refactor this so that we just use loglevel?
 if 'maya' in sys.executable.lower():
 	import pymel.all as p
-	LOGGING = p.optionVar.get('qscripts_logging', False)
+	LOGGING = qshot.USERNAME in ('jo','joju') or  p.optionVar.get('qscripts_logging', False)
 elif 'nuke' in sys.executable.lower():
 	LOGGING = True
 else:
 	LOGGING = qshot.LOG_TO_FILE #or qshot.USERNAME in ('jo','joju')
-
 ##if qshot.QT_VERSION=='PyQt5':
-##	LOGGING = False # Getting weird QApplication AttributeEror
 
 # The following probably doesnt work:
 # If ALWAYS_CREATE_LOGGERS is True, we always create the loggers, so that we
@@ -222,6 +220,7 @@ def setup(force=False, log_to_stdout=LOG_TO_STDOUT):
 	rootLogger.addHandler(handler)
 
 def _setup_log_to_file():
+	import logging
 	logdir = r'C:\qvisten_pipeline\qshot_logs'
 	if not os.path.exists(logdir):
 		try:
@@ -230,16 +229,26 @@ def _setup_log_to_file():
 			qshot.LOG_TO_FILE = False
 			return
 
-	logfile =  ('%s/qshot_%s_%s_%s_%s.txt' \
-		        % (logdir, qshot.__version__,
-	               socket.gethostname(),
-		           os.environ.get('USER', os.environ.get('USERNAME')),
-		           time.strftime("%Y-%m-%d %I-%M%p")))
+		rootLogger = logging.getLogger('')
 
-	logging.basicConfig(filename=logfile,
-	                    level=0,
-	                    #format = '%(levelname)s %(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s')
-	                    format='%(asctime)s %(message)s')
+		fileHandler = logging.FileHandler(r"N:\kutoppen\editorial\qshot_import\q001.0_animatic_v001\log.log".format(logPath, fileName))
+		fileHandler.setFormatter(logFormatter)
+		rootLogger.addHandler(fileHandler)
+
+		consoleHandler = logging.StreamHandler()
+		consoleHandler.setFormatter(logFormatter)
+		rootLogger.addHandler(consoleHandler)
+
+#logfile =  ('%s/qshot_%s_%s_%s_%s.txt' \
+#	        % (logdir, qshot.__version__,
+#               socket.gethostname(),
+#	           os.environ.get('USER', os.environ.get('USERNAME')),
+#	           time.strftime("%Y-%m-%d %I-%M%p")))
+#
+#logging.basicConfig(filename=logfile,
+#                    level=0,
+#                    #format = '%(levelname)s %(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s')
+#                    format='%(asctime)s %(message)s')
 
 def stop():
 	global LOGGING
@@ -317,6 +326,13 @@ def _make_sidebar_loggers(name): # qshot only
 	#        logger.debug,
 	#        logger.debug if NAG else lambda *x: x,
 	#        logger.debug if LOGALOT else lambda *x: x)
+	logger = register_logger(name)
+	return (logger.warn, logger.info, logger.debug, logger.error)
+
+
+def _make_sidebar_loggers2(what, name):
+	#NAG     = annoying_logging[what] > 1
+	#LOGALOT = annoying_logging['Sidebar-debug3']
 	logger = register_logger(name)
 	return (logger.warn, logger.info, logger.debug, logger.error)
 

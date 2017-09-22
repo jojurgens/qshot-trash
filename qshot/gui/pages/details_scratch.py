@@ -289,11 +289,15 @@ def save(self, widget, colname, value):
 
 		# Call GRID._onDataChanged()
 		# This performs the actual saving and injects the updated data in the grid
+		if not self.gui.f_id.text():
+			self.appx.gui.show_error('No shot selected')
+			return
+
 		if int(self.gui.f_id.text()) != self.current_entity['id']:
 			raise Exception('id widget doesnt match current_entity')
 
 		if not self.current_entity:
-			self.APP.show_error('No shot loaded')
+			self.appx.gui.show_warning('No shot loaded')
 
 		self.GRID._onDataChanged(column = colname,
 		                         rowdata = {'entity_type': 'Shot',
@@ -329,7 +333,7 @@ def save(self, widget, colname, value):
 
 		# update sidebar filters tag combo
 		if colname=='tagstr':
-			self.APP.tags_updated(colname, self.current_entity, value.split('#'))
+			self.appx.tags_updated(colname, self.current_entity, value.split('#'))
 			#self.gui.f_tagstr.setCompleter(tags, 'Shot', caller='Details._setup_completers')
 
 ##	except Exception as err:

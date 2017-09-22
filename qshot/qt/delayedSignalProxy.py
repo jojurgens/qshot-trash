@@ -47,14 +47,14 @@ class SignalProxy(QtCore.QObject):
 
     sigDelayed = QtCore.Signal(object)
 
-    def __init__(self, signal, delay=0.3, slot=None):
+    def __init__(self, parent, signal, delay=0.3, slot=None):
         """Initialization arguments:
         signal - a bound Signal or pyqtSignal instance
         delay - Time (in seconds) to wait for signals to stop before emitting (default 0.3s)
         slot - Optional function to connect sigDelayed to.
         """
+        super(SignalProxy, self).__init__(parent)
 
-        QtCore.QObject.__init__(self)
         signal.connect(self.signalReceived)
         self.signal = signal
         self.delay = delay
@@ -97,7 +97,6 @@ class SignalProxy(QtCore.QObject):
             self.sigDelayed.disconnect(self.slot)
         except:
             pass
-DelayedSignal = SignalProxy
 
 
 #def proxyConnect(source, signal, slot, delay=0.3):
@@ -130,6 +129,6 @@ if __name__ == '__main__':
 
     spin.valueChanged.connect(fn)
     #proxy = proxyConnect(spin, QtCore.SI GNAL('valueChanged(int)'), fn)
-    proxy = SignalProxy(spin.valueChanged, delay=0.5, slot=fn2)
+    proxy = SignalProxy(spin, spin.valueChanged, delay=0.5, slot=fn2)
 
     qapp.exec_()

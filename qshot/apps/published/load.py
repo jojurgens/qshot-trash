@@ -7,6 +7,7 @@ from qshot._config.step import STEPS3
 import qshot.apps.published.lib as lib
 import qshot.apps.published.paths as paths
 import qshot.sql.model as m
+from publish_scratch import MISSING_FILES_THUMBNAIL, _DEFAULT_THUMBNAIL
 
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
@@ -14,6 +15,7 @@ LOG = _loggers.register_logger(_LOGNAME)
 
 
 def load_filelist(self, entities, loadWhat, filters):
+	"""Goddamn hack"""
 	filters = filters or {}
 	db_files = paths.get_projectfiles2(entities, loadWhat, filters, multi_select=True)
 	db_files_by_entity = {}
@@ -22,14 +24,14 @@ def load_filelist(self, entities, loadWhat, filters):
 		path_root = f['entity']['project'].path_root
 		path_base = lib.clean_path(f['path_base'], path_root)
 		db_files_by_entity[f['asset_id']][path_base] = f
-	files = db_files
+	#files = db_files
 
 	dict((f['path_base'],f) for f in db_files)
 
 	# Can't use context.get_default_paths(), since we may have multiple
 	# entities selected
-	files2 = files[:]
-	del(files)
+	files2 = db_files[:]
+	#del(files)
 	default_paths = paths.get_default_paths(entities)
 	for f in default_paths:
 		if 'step' in filters and f['step'] != filters['step']:
@@ -44,7 +46,10 @@ def load_filelist(self, entities, loadWhat, filters):
 				f['link_type'] = f['entity']['entity_type']
 			else:
 				f['link_type'] = 'Asset'
+			f['placeholder'] = True
 			files2.append(f)
+		else:
+			f['placeholder'] = False
 
 
 	"""HACKY CODE ALERT 1"""
@@ -53,12 +58,29 @@ def load_filelist(self, entities, loadWhat, filters):
 	# This is just soooo hacky
 	files3 = []
 	for f in files2:
+		only_pub_exists = not f['dev']['exists'] and f['pub']['exists']
+		is_maya_file = f.get('file_ext','ma') in ('ma','mb')
+
 		if filters.get('published'):
 			if not f['pub']['exists']:
 				continue
 		if filters.get('exists'):
 			if not f['dev']['exists'] and not f['pub']['exists']:
 				continue
+
+		#if f['placeholder']:
+		#	f['thumbnail'] = MISSING_FILES_THUMBNAIL
+		_thumbnail_hack(f, is_maya_file, only_pub_exists)
+
+		# goddamn hacking:
+		#if f.get('file_ext','ma') != 'ma' or only_pub_exists:
+		if 'file_ext' not in f:
+			if only_pub_exists:
+				f['name'] += '.' + Path(f['pub']['path']).ext2
+			else:
+				f['name'] += '.' + Path(f['dev']['path']).ext2
+		else:
+			f['name'] += '.'+f['file_ext']
 
 		entity = f['entity']
 		if qshot.QLOAD_SHOTS:
@@ -103,6 +125,57 @@ def load_filelist(self, entities, loadWhat, filters):
 
 	return files
 
+def load_custom_filelist(window):
+	import qshot.api.cache as cache
+	prj = cache.ProjectCache.get('qshot_test_project')
+	entities = [
+	    {'code': u'arild',      'step':'model', 'entity_type': 'Asset', 'path_root': None, 'project': prj, 'type': u'Char', 'id': 6658L, 'path_ref': None},
+	    {'code': u'dog',        'step':'rig',   'entity_type': 'Asset', 'path_root': None, 'project': prj, 'type': u'Animal', 'id': 7048L, 'path_ref': u'fitta'},
+	    {'code': u'bartek',     'step':'look',  'entity_type': 'Asset', 'path_root': None, 'project': prj, 'type': u'Char', 'id': 6659L, 'path_ref': None},
+	    {'code': u'billy',      'step':'look',  'entity_type': 'Asset', 'path_root': None, 'project': prj, 'type': u'Char', 'id': 6666L, 'path_ref': None},
+	    {'code': u'bob',        'step':'model', 'entity_type': 'Asset', 'path_root': None, 'project': prj, 'type': u'Char', 'id': 6665L, 'path_ref': None},
+	    {'code': u'jaran',      'step':'rig',   'entity_type': 'Asset', 'path_root': None, 'project': prj, 'type': u'Char', 'id': 6657L, 'path_ref': None},
+	    {'code': u'leif',       'step':'rig',   'entity_type': 'Asset', 'path_root': None, 'project': prj, 'type': u'Char', 'id': 6594L, 'path_ref': u'leif.mb'}
+	]
+	entities_by_step = {}
+	for ent in entities:
+		entities_by_step.setdefault(ent['step'],[])
+		entities_by_step[ent['step']].append(ent)
+
+	files = []
+	for step, entities in entities_by_step.items():
+		step_records = load_filelist(window, entities, None,
+		                             {'step': u'model'})
+		files.extend(step_records)
+	#window.fileList.load(records, window.ctx)
+	#self.GRID.LOADER._beforeLoad(maintain_selection=True)
+	selectFirstRow = True
+	window.fileList.GRID.LOADER._afterLoad(files,
+	                                emit_selection_changed = not selectFirstRow,
+	                                caller = 'load_custom_filelist')
+
+
+	# Select first, unless a previously saved selection has already been applied
+	if selectFirstRow and not window.fileList.GRID.CONTROLLER.selectedItems():
+		v = window.fileList.GRID.view()
+		v.selectRows(0)
+
+
+def _thumbnail_hack(f, is_maya_file, only_pub_exists):
+	if f.get('thumbnail'):
+		current_thumbnail = Path(f['thumbnail']['thumbnail_path'])
+		default_thumbnail = current_thumbnail.name in (Path(_DEFAULT_THUMBNAIL['thumbnail']['path']).name,
+		                                               Path(MISSING_FILES_THUMBNAIL['thumbnail']['path']).name)
+	else:
+		current_thumbnail, default_thumbnail = None, True
+
+	if is_maya_file:
+		if only_pub_exists and default_thumbnail:
+			f['thumbnail'] = _DEFAULT_THUMBNAIL
+		elif not f['dev']['exists']:
+			f['thumbnail'] = MISSING_FILES_THUMBNAIL
+
+
 if 1:
 	import actions
 	def _onFileListClicked(self, view, itemData):
@@ -118,13 +191,13 @@ if 1:
 				panel.clear()
 
 		if not itemData:
-			self.APP.clear_context()
+			self.appx.clear_context()
 			for widget in self._toolBar._actions.values():
 				widget.setEnabled(False)
 			return
 
 		sourceData = itemData[0]['sourcedata']
-		self.APP.set_context(**sourceData['context_data'])
+		self.appx.set_context(**sourceData['context_data'])
 
 		actions._set_actions_enable(self, sourceData)
 
@@ -188,8 +261,6 @@ if 1:
 		if not assets_sorted:
 			return []
 
-
-
 		if qshot.QLOAD_SHOTS and qshot.USERNAME in ('jo','joju'):
 			load_seqlist(projectname, widget, self)
 
@@ -200,12 +271,11 @@ if 1:
 				assetItem.setIcon(0, {'Favorites': qicons.icons.heart.QIcon,
 				                      'Recent': qicons.icons.history.QIcon,
 				                      'References': qicons.qshot.maya3_reference.QIcon}[k])
-				#assetItem.setIcon(1, {'Favorites': qicons.icons.heart.QIcon,
-				#                      'Recent': qicons.icons.history.QIcon,
-				#                      'References': qicons.qshot.maya3_reference.QIcon}[k])
 				widget.setFirstItemColumnSpanned(assetItem, True)
 				assetItem.setData(0, Qt.DisplayRole, k)
 				assetItem.setData(1, Qt.DisplayRole, k)
+				# that stupid item data hack keeps getting stupider, oh my
+				#self.lazyAssModelHack[('Asset','HACK',k)] = k
 
 		for asstype in sorted(assets_sorted.keys()):
 			assets = assets_sorted[asstype]

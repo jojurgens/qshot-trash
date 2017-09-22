@@ -72,7 +72,7 @@ class qProject_Gui(qtwindow.MainWindow):
 		#self.window = self
 
 		self.args = kwargs
-		self.app = app
+		self.ap p = ap p
 		self.dirty = False
 		self._paths = {}
 		self.window = self
@@ -217,10 +217,7 @@ class qProject_Gui(qtwindow.MainWindow):
 	def _progressBar_advance(self, progress, message):
 		self.gui.progressBar.setValue(progress)
 		self.gui.progressText.setText(message)
-		try:
-			self.app.processEvents()
-		except:
-			pass
+		QtGui.QApplication.processEvents()
 		print message
 
 	def apply(self):
@@ -587,7 +584,7 @@ class qProject_Gui(qtwindow.MainWindow):
 
 ##def splash():
 ##	# make proper imports
-##	app = QtGui.QApplication(sys.argv)
+##	qapp = QtGui.QApplication(sys.argv)
 ##	pixmap = QtGui.QPixmap(r"S:\scripts\jjScripts_beta\qbrain\gui\resources\fileicons\sg_icon_image_map.png")
 ##	splash = QtGui.QSplashScreen(pixmap)#, QtCore.WindowStaysOnTopHint)
 ##	splash.setMask(pixmap.mask()) # this is usefull if the splashscreen is  not a regular ractangle...

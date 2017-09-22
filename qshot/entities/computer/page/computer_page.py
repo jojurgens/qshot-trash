@@ -9,7 +9,7 @@ if __name__=='__main__':
 	del(x,imp)
 # ------------------------------------------------------------------------------
 
-import _qshot_core
+import qshot.core
 import qshot
 qshot.QGRID1  = False
 from qshot.qt import QtGui,QtCore,Qt
@@ -19,7 +19,6 @@ import qshot.lib.spyder.icon_manager as ima
 
 if __name__=='__main__':
 	import  qshot
-	qshot.NO_SPLASHSCREEN = True
 	qapp = QtGui.QApplication([])
 	class Splash(QtGui.QSplashScreen):
 		def showMessage(self, message):
@@ -80,32 +79,28 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 class Window(QtGui.QMainWindow):
-	def __init__(self, app):
+	def __init__(self):
 		super(Window, self).__init__(None)#app_id = qshot.__id__)
 		tm = time.time()
 		self.DICT = self.__dict__
-		self.APP = app
-		self.config_global = main_config.GuiConfig(self, APP=app,
-		                                           standalone=True)
-		#self.config_global.app_id_REFACTOR_2015 = self.APP.__id__
 
-		print 'load config', round(time.time()-tm, 3)
-		self.build()
-		self.setWindowTitle('QPuters')
-		#self.setWindowIcon(qicons.launcher.tools.QIcon)
-		self.setWindowIcon(ima.icon2('desktop', color=QtGui.QColor(66, 66, 66)))
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[],
 				                                              'sm_schedule_board':[]}
 
-	def build(self):
+	def bootstrap(self, APPX):
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'Window')
+		self.config_global = main_config.GuiConfig(self, APPX=self.appx,
+		                                           standalone=True)
+
+
+	def _build(self):
 ##		ARGS = {
 ##			'app_id': ['qshot', 'ComputerPage-1'],
 ##			'config_global': self.config_global}
 
 		tm = TM = time.time()
 		no_project = default_projects['no_project']
-		self.page = Page(None,
-		                 MEGA = self.APP,
+		self.page = Page(None, self.appx,
 		                 project = no_project,
 		                 projectname = no_project['code'],
 				         config_global = self.config_global,
@@ -114,9 +109,11 @@ class Window(QtGui.QMainWindow):
 		                                'projectname': no_project['code']},
 				         gridConfig = {})
 		self.page.build()
-		#self.applyColorScheme()
+
 		scheme.applyScheme(self)
 		self.setCentralWidget(self.page.widget)
+		self.setWindowTitle('QPuters')
+		self.setWindowIcon(ima.icon2('desktop', color=QtGui.QColor(66, 66, 66)))
 
 		# why is right tabs showing up. just fix it
 		#self.GUI.mainSplitter_rightWidget.hide()
@@ -136,44 +133,30 @@ class Window(QtGui.QMainWindow):
 		qsettings.setValue('Window_state', self.saveState())
 
 	def restoreSettings(self):
-		qsettings = QtCore.QSettings(*self.APP.__id__)
+		qsettings = QtCore.QSettings(*self.appx.__id__)
 		if not qsettings.allKeys():
 			self.resize(1500, 800)
 		if qsettings.value('Window_geo'):
 			self.restoreGeometry(qsettings.value('Window_geo'))
 			self.restoreState(qsettings.value('Window_state'), 1)
 
-##def window():
-##	tm_build = time.time()
-##	#
-##	tm_build = time.time()
-##	gui = Window(self)
-##	#gui.show()
-##	QtGui.QApplication.processEvents() # ok
-##	#tm_build = round(time.time()-TM_TOTAL, 3)
-##
-##	tm_load = time.time()
-##	gui.page.loadManager.load()
-##	gui.show()
-##
-##	print '-'*80
-##	print 'Imports    ', TM_IMPORT
-##	print 'Built in   ', tm_build
-##	print 'Load in    ', round(time.time()-tm_load, 3)
-##	print 'Total      ', round(time.time()-TM_TOTAL, 3)
-##	return gui
 
-class QMachinesApp(_qshot_core.Application):
+class QMachinesApp(qshot.core.Application):
 	__id__ = ('qScripts','QMachines')
 
 	name = 'QMachines'
 	PAGES_COMPLETE = {}
 
-	def build_gui(self):
-		self.window = Window(self)
-		self.window.page.loadManager.load()
+
+def launch():
+	appx = QMachinesApp()
+	gui = Window()
+	gui.bootstrap(appx)
+	gui._build()
+	gui.show()
+	qapp = appx.gui.qapplication()
+	sys.exit(qapp.exec_())
+
 
 if __name__=='__main__':
-	app = QMachinesApp()
-	#app.apply_dark_scheme()
-	app.exec_()
+	launch()

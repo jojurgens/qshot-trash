@@ -10,6 +10,7 @@ if qshot._API_ORGANIZE:
 	from .. _base import resolve, resolve_one
 else:
 	from entitylist import EntityList
+	import _base
 
 def register_workfile(entity_type='', project='', entity='', category='', step='',
                       workfile='',  data=None, thumbnail='', parent_file=None,
@@ -81,8 +82,8 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 			workfile = workfile[0] # huh, why list? Must be wrongness
 		else:
 			# No record exists - create it
-			project = api.resolve('Project', project, precommit=False)
-			entity  = api.resolve(entity_type, entity, project, precommit=False)
+			project = _base.resolve('Project', project, precommit=False)
+			entity  = _base.resolve(entity_type, entity, project, precommit=False)
 
 			# Try to extract version number from file name
 			# Just an ugly temp hack
@@ -92,7 +93,7 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 			except:
 				version_number = None
 
-			project_record = resolve_one('Project', project, precommit=False)
+			project_record = _base.resolve_one('Project', project, precommit=False)
 			kwargs.update({'code':       str(path),
 			               'path_base':  path_base,
 			               'file_name':  path.split('/')[-1],
@@ -118,7 +119,7 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 
 	if parent_file:
 		# Should workfiles have parent files? If the file is v002, should v001
-		# be the parent, or should that be the original parent file? Oh, and what 
+		# be the parent, or should that be the original parent file? Oh, and what
 		# if the workfile has been defined previously? Decisions, decisions...
 		if parent_file not in workfile.parents:
 			if not isinstance(parent_file, ProjectFile):
@@ -169,13 +170,13 @@ def register_publish(workfile, release_files, public_files, snapshot_file='',
 		print("register_workfile(<{workfile}>)".format(**locals()))
 
 	# expects user to pass path_base; need to handle full paths:
-	workfile  = resolve('ProjectFile', workfile, precommit=False)
+	workfile  = _base.resolve('ProjectFile', workfile, precommit=False)
 
 	def check_args(what, data):
 		if data:
 			if not isinstance(data, (list, set, tuple, EntityList)):
 				raise TypeError(what+' must be list, set, tuple or EntityList')
-			return resolve('ProjectFile', data, precommit=False)
+			return _base.resolve('ProjectFile', data, precommit=False)
 		else:
 			return []
 

@@ -653,7 +653,7 @@ def save(self, values):
 			result_text = result_text[:10]
 		result_text.append('%i more...'%(result_text_length-10))
 		result_text.insert(0, 'Saved %i values'%result_text_length)
-	self.APP.showPopupThing(result_text, 2000)
+	self.appx.showPopupThing(result_text, 2000)
 
 	self.set_dirty(False, 'save done')
 

@@ -7,7 +7,7 @@ import pprint
 import warnings
 
 import qshot
-from qshot.qt import QtGui, QtCore, Qt, PYSIDE, PYSIDE_QSETTINGS
+from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.accordion as accordion
 import qshot.qt.qtwidgets as qtwidgets
@@ -65,7 +65,7 @@ class SideBarGui(object): # this ain't no implementish
 		self.DADDY = daddy
 		assert isinstance(daddy, SideBar)
 		self.config_page = daddy.config_page
-		self.appSb2019 = daddy.appSb2019
+		self.appx = qshot.core.connect_to_app2(self, daddy.appx, 'SideBarGui')
 		self.boxes = daddy.boxes
 		self.accordions = daddy.accordions
 		self.SEARCH_FIELD_UGLY_HACK = daddy.SEARCH_FIELD_UGLY_HACK
@@ -147,7 +147,7 @@ class SideBar(stateful.StatefulScrollArea):
 
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None,
 	             SEARCH_FIELD_UGLY_HACK = None,
-	             appSb2019=None):
+	             APPX=None):
 		self.DICT = self.__dict__
 		self.LOAD_IDS = []
 		self.SEARCH_FIELD_UGLY_HACK = SEARCH_FIELD_UGLY_HACK
@@ -158,7 +158,7 @@ class SideBar(stateful.StatefulScrollArea):
 		# entity_page._build_sidebar()
 
 		_WIDGETNAMEX = _WIDGETNAMEX or config_page['name'] + '/SideBar'
-		self.appSb2019 = appSb2019
+		self.appx = self.appx = qshot.core.connect_to_app2(self, APPX, 'SideBar')
 		self._info("SideBar <%s> name='%s'" % (self.__class__.__name__, _WIDGETNAMEX))
 
 		super(SideBar, self).__init__(parent, _WIDGETNAMEX, config_page)
@@ -287,7 +287,7 @@ class SideBar(stateful.StatefulScrollArea):
 			if hasattr(itemAt, '_code'):
 				box_order.append(self.gui.accordion_widget.itemAt(i)._code)
 			else:
-				print 'ERROR accordion save'
+				warnings.warn('accordion save error')
 
 		save =  {'collapse': collapse_state,
 		         'box_order': box_order,
@@ -698,11 +698,12 @@ class ListWidget(QtGui.QListWidget):
 		self._debug2('')
 		modifiers = QtGui.QApplication.keyboardModifiers()
 		if modifiers == QtCore.Qt.ShiftModifier:
-			if QtCore.PYSIDE:
-				print 'PYSIDE WARNING: Shift selection disabled' # may cause crash
-			else:
-				self.model().layoutChanged.emit()
-				self.signal_selectionChanged.emit(self.what)
+			# qt4/5
+			#if QtCore.PYSIDE:
+			#	print 'PYSIDE WARNING: Shift selection disabled' # may cause crash
+			#else:
+			self.model().layoutChanged.emit()
+			self.signal_selectionChanged.emit(self.what)
 			return
 		else:
 			if self.BLOCK_YOU_FUCKER:
@@ -715,11 +716,14 @@ class ListWidget(QtGui.QListWidget):
 			if len(current_selection)==1 and current_selection!=self.previous_selection:
 				self.clearSelection()
 				self.selectionModel().select(shitBang[0], QtGui.QItemSelectionModel.Select)
-		if QtCore.PYSIDE:
-			print 'PySide - Skip self.model().layoutChanged.emit()'
-			self.model()
-		else:
-			self.model().layoutChanged.emit()
+
+		# qt4/5
+		#if QtCore.PYSIDE:
+		#	print 'PySide - Skip self.model().layoutChanged.emit()'
+		#	self.model()
+		#else:
+		self.model().layoutChanged.emit()
+
 		self.blockSignals(False)
 		self.BLOCK_YOU_FUCKER = False
 		self.previous_selection = sorted([x.text() for x in self.selectedItems()])

@@ -347,7 +347,7 @@ class ProjectWindow(QtGui.QMainWindow):
 		self._tm = time.time()
 		super(ProjectWindow, self).__init__(parent)
 		from qshot.gui.main_config import GuiConfig
-		self.config_global = Config(self)
+		self.config_global = GuiConfig(self, FUCKFAIL)
 		self.config_global.mainwindow_instance = self
 
 		self.page = Page(self,

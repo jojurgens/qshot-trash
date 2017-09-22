@@ -1,5 +1,6 @@
 import time
 import sys, os
+
 import qshot
 from qshot import Path
 from qshot.qt import QtGui,QtCore,Qt
@@ -105,8 +106,8 @@ class EntityListDelegate (QtGui.QItemDelegate):
 			#data = m.data(index, QtCore.Qt.EditRole)
 		elif column == 1:
 			key = index.model().data(index, QtCore.Qt.EditRole)
-			if QtGui.PYSIDE:
-				# Strange bug - tuple is transformed to list
+			if qshot._PYSIDE:
+				# PySide/PyQt incmpatibility - tuple is cast to list
 				key = tuple(key)
 
 			data = self.parent().lazyAssModelHack[key]

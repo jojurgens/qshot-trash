@@ -60,12 +60,12 @@ import config as appconfig
 class TaskList(object):
 	"""Fetches tasks from MsProject and Qshot and matches them"""
 	def __init__(self, entity_type, projectname, lazy=False, date_format=None,
-	             verbosity=1, start_time=None, MEGA=None):
+	             verbosity=1, start_time=None, APPX=None):
 		self.entity_type = entity_type
 		self.projectname = projectname
-		self.APP = MEGA
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'TaskList')
 		import app as ms_app
-		isinstance(self.APP, ms_app.MsSyncApp)
+		isinstance(self.appx, ms_app.MsSyncApp)
 		self.date_format = date_format
 		self.verbosity = 5
 		self.start_time = start_time
@@ -73,9 +73,9 @@ class TaskList(object):
 		self._ms_project_file = None
 
 		self._users = {
-		    'users': self.APP.get_qshot_users(),
-		    'by_shortname': self.APP.get_qshot_users('by_shortname'),
-		    'by_ms_name': self.APP.get_qshot_users('by_ms_name')}
+		    'users': self.appx.get_qshot_users(),
+		    'by_shortname': self.appx.get_qshot_users('by_shortname'),
+		    'by_ms_name': self.appx.get_qshot_users('by_ms_name')}
 
 		if not lazy:
 			self.connect()
@@ -100,7 +100,7 @@ class TaskList(object):
 		self.ms_tasks = self.get_ms_tasks()
 
 		# get database records for tasks and users from qshot
-		self.db_users, self.db_tasks = self.APP.get_qshot_tasks(self.entity_type, self.projectname)
+		self.db_users, self.db_tasks = self.appx.get_qshot_tasks(self.entity_type, self.projectname)
 
 		# match up with task records
 		self.matches, self.orphans_ms, self.orphans_db = self.match_tasks()

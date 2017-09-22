@@ -144,6 +144,7 @@ _stepColorsConfig['default']       = {'rgb': (170, 223, 255)}
 
 _stepColorsConfig['default']   = _stepColorsConfig['editorial']
 
+
 _qubeColorsConfig = _odict()
 _qubeColorsConfig['running']    = {'rgb': (216, 255, 216),  'text': 'dark'}
 _qubeColorsConfig['locked']     = {'rgb': (255, 255, 100),  'text': 'dark'}

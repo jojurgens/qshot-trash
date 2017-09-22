@@ -5,7 +5,6 @@ import socket as _socket
 __all__ = ['USERNAME',
            'HOSTNAME',
            'EXECUTABLE',
-           'NO_SPLASHSCREEN',
            'LoggedInUser',
            'get_environment',
            'ROOT',
@@ -23,7 +22,6 @@ BETA  = 'qshot-dev' in __file__   # Enable unstable features
 ALPHA = 'qshot-dev' in __file__   # Enable bleeding edge features
 
 STANDALONE = True
-NO_SPLASHSCREEN = False
 EXECUTABLE = 'python26-32'
 
 if '2.7' in sys.version:
@@ -36,7 +34,6 @@ for k in ('maya','hiero','nuke','rv'):
 	if k in sys.executable.lower():
 		EXECUTABLE = k
 		STANDALONE = False
-		NO_SPLASHSCREEN = False
 
 ROOT = os.path.dirname(__file__)
 ROOT_PACKAGE = os.path.dirname(ROOT)
@@ -328,14 +325,12 @@ def get_environment(sys_path=True):
 	try:
 		import qshot.qt
 		data.update({
-	            'pysideqt_version': qshot.qt.__version__[0],
-	            'qt_version': qshot.qt.__version__[1],
-	            'pyqt_path': qshot.qt.__file_original__})
-	except ImportError:
+	            'qt_binding': qshot.qt.__version__,
+	            'qt_binding_path': qshot.qt.__versiondata__['binding_path']})
+	except:
 		data.update({
-	            'pysideqt_version': None,
-	            'qt_version': None,
-	            'pyqt_path': None})
+	            'qt_binding': None,
+	            'qt_binding_path': None})
 
 
 ##	if EVENTLOG_SESSION:
@@ -356,11 +351,11 @@ def get_environment(sys_path=True):
 	           'Database Server: {mysql_host}'
 	           '\n'
 	           'SqlAlchemy {sqlalchemy_version}\n'
-	           '\nQt Binding: {qt_version})\n'
+	           '\nQt Binding: {qt_binding}\n'
 	           'Python {python_version}\n'
 	           '\nPATHS:\n'
 	           '{qshot_path}\n'
-	           '{pyqt_path}\n'
+	           '{qt_binding_path})\n'
 	           '{mysqldb_path}\n'
 	           '{sqlalchemy_path}\n\n'
 	           ).format(**data)

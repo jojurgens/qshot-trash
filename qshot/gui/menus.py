@@ -1,6 +1,7 @@
 # -*- coding: utf-8-*-
 
 import os, sys, time
+from functools import partial
 from qshot.qt import QtCore as Qc
 from qshot.qt import QtGui as Qu
 from qshot.qt import Qt
@@ -30,9 +31,9 @@ class ViewContextMenu(QtGui.QMenu):
 
 	signal_set_task_value = QtCore.pyqtSignal(dict)
 	signal_set_task_multiple_values = QtCore.pyqtSignal(dict)
-	show_error = QtCore.pyqtSignal(unicode, unicode) #$  decrepating; replace with signal_show_message
 
-	signal_show_message = QtCore.pyqtSignal(str, str, str)
+	appCommand = QtCore.pyqtSignal(str, dict)
+	"""A signal that is passed all the way up to the App and executed there"""
 
 	signal_thumbnail_command = QtCore.pyqtSignal(str)
 	#signal_set_dirty = QtCore.pyqtSignal(dict)
@@ -40,11 +41,14 @@ class ViewContextMenu(QtGui.QMenu):
 	__debug = register_logger(_LOGNAME+'.ViewContextMenu').debug
 
 	#signal__reload_data
-	def __init__(self, parent, MEGA):# mouseClickPosition=None, *args, **kwargs):
+	def __init__(self, parent, APPX):# mouseClickPosition=None, *args, **kwargs):
 		tm = time.time()
 		self.__debug('menu init start')
 		self.DICT = self.__dict__
-		self.APP = MEGA
+
+		# This is rebuilt every time it's shown, so don't connect to App
+		self.APP_HACK = qshot.core.connect_to_app2(self, APPX, self.__class__.__name__,
+		                                           persistent=False)
 
 		self._mouseClickPosition = QtGui.QCursor.pos()
 		#self._mouseClickGlobalPosition = parent.mapToGlobal(mouseClickPosition)
@@ -111,6 +115,11 @@ class ViewContextMenu(QtGui.QMenu):
 		if not self.first:
 			return
 		conf = self.first.kolumnConfig
+
+		# test passing appCommand signals to app
+		for level in ('info', 'warn', 'error'):
+			self.makeAction('Show %s Message' % level.capitalize(),
+			                partial(self.showAppMessage, level, '',level))
 
 		if 'ListView' in str(self.parent()):
 			if self.first.sourcedata['entity_type'] in ('Asset', 'User', 'Shot', 'Take'):
@@ -237,7 +246,7 @@ class ViewContextMenu(QtGui.QMenu):
 
 		if self.entity_type in ('Project', 'User', 'Asset', 'Shot', 'Sequence',
 		                        'Note', 'Task', 'Version'):
-			self.exportMenu = ExportMenuController(self, self.entity_type, 'contextMenu', self.APP)
+			self.exportMenu = ExportMenuController(self, self.APP_HACK, self.entity_type, 'contextMenu')
 			self.exportMenu.signal_command.connect(
 			    lambda *x: self.signal_command.emit(*x))
 			self.addMenu(self.exportMenu.menu)
@@ -295,6 +304,10 @@ class ViewContextMenu(QtGui.QMenu):
 	def parent_is_subtab(self):
 		page = self.parent_page()
 		return page.config_page['is_subtab']
+
+	def showAppMessage(self, level, title, message):
+		self.appCommand.emit('showAppMessage', {'level': level,
+		                                        'message': level})
 
 	def load_url(self, url):
 		self.__debug('')
@@ -1245,7 +1258,7 @@ class FolderMenu(QtGui.QMenu):
 			else:
 				os.startfile(unicode(pth))
 		else:
-			daddy.show_error.emit('Oh darn', 'File/folder not found')
+			daddy.showAppMessage('error', 'Oh darn', 'File/folder not found')
 
 
 ##		def open_version_folder(*x):
@@ -1266,10 +1279,13 @@ class ExportMenuController(QtCore.QObject):
 	signal_command = QtCore.Signal(str, dict)
 
 	# hosts the copy menu, which acts slightly differently in context menus and toolbar menus
-	def __init__(self, parent, entity_type, where, MEGA):
+	def __init__(self, parent, APPX, entity_type, where):
 		super(ExportMenuController, self).__init__(parent)
 		self.DICT = self.__dict__
-		self.APP = MEGA
+
+		# This is rebuilt every time it's shown, so don't connect to App
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'ExportMenuController',
+		                                       persistent=False)
 		self.where = where
 		self.entity_type = entity_type
 		self.makeActions()
@@ -1317,7 +1333,7 @@ class ExportMenuController(QtCore.QObject):
 			    'icon':     qicons.logos.MicrosoftExcel,
 			    'tooltip':  ('Export visible data to an Excel spreadsheet')},
 			}
-		#if self.entity_type=='Shot' and self.APP.projectname=='solan3':
+		#if self.entity_type=='Shot' and self.appx.projectname=='solan3':
 		# This shouldnt be visible in toolbar menu - only selected?
 		self.actions['carlos_window'] = {
 	        'label':    'Export Annotated Thumbnails',
@@ -1332,15 +1348,15 @@ class ExportMenuController(QtCore.QObject):
 
 
 	def exportAnnotatedThumbnails(self):
-		self.APP.setBusyCursor()
-		shots = self.APP.selectedEntities(None)
+		self.appx.setBusyCursor()
+		shots = self.appx.selectedEntities(None)
 ##		if 'assets' not in shots[0]:
 ##			QtGui.QMessageBox.warning(self, 'Not so fast',
 ##			                          'Please wait until assets have loaded',
 ##			                          QtGui.QMessageBox.Ok)
 		import qshot.projects.solan3.carlos_thumbnails as carlos
-		carlos._showInQshot(self.APP.window, shots)
-		self.APP.setArrowCursor()
+		carlos._showInQshot(self.appx.window, shots)
+		self.appx.setArrowCursor()
 
 
 	def showPopupMessage(self, message):
@@ -1389,10 +1405,6 @@ class StatusContextMenu(ViewContextMenu):
 	# TODO 2015-06-07: Several status menus - task_menu.TaskStatusMenu, status.StatusContextMenu, qgrid.StatusContextMenu
 
 	__debug = qshot.loggers.register_logger('StatusContextMenu').debug
-
-	def __init__(self, parent, MEGA):
-		self.__debug('')
-		super(StatusContextMenu, self).__init__(parent, MEGA)
 
 	def add_items_first(self):
 		pass

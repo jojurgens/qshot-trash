@@ -120,7 +120,7 @@ class Controller(QtCore.QObject):
 	             subtabNameHack = None,
 		         app_id = None,
 	             app_id_REFACTOR_2015 = None,
-	             MEGA = None,
+	             APPX = None,
 		         data = None,
 		         columnConfig = None,
 	             config_page = None,
@@ -176,36 +176,18 @@ class Controller(QtCore.QObject):
 	             # SWALLOW
 	             columnWidth_overrideShitbang = qshot.NULL,
 	             #overrides = qshot.NULL,
-		         fiskeFett = qshot.NULL,
 
 
 	             **swallow
 		         ):
 		self.__debug('')
-##		#if app_id            not in ('', None, qshot.NULL): raise qshot.ArgumentError('app_id')
-##		if sortBy            not in ('SORT_FIELD', '', None, qshot.None): raise qshot.ArgumentError('sortBy')
-##		if groupBy           not in ('', None, qshot.NO_VALUE): raise qshot.ArgumentError('groupBy')
-##		if columnWidth_overrideShitbang not in (None, qshot.NULL): raise qshot.ArgumentError('columnWidth_overrideShitbang')
-		if 'overrides' in swallow:
-			raise DeprecationWarning('overrides')
-
-		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
-		if qshot.MEGA:
-			if MEGA:
-				self.APP = MEGA
-			else:
-				self.APP = qshot._get_app_from_parent(parent)
-			if not self.APP:
-				print 'No App instance'
-		else:
-			assert not MEGA
-			self.APP = 0.0
-		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
-
-		super(Controller, self).__init__(parent)
-		del(fiskeFett)
-
 		self.DICT = self.__dict__
+		super(Controller, self).__init__(parent)
+
+		if APPX:
+			self.appx = qshot.core.connect_to_app2(self, APPX, 'Controller')
+		else:
+			self.appx = None
 		self._initialArguments = locals().copy()
 		del(self._initialArguments['self'])
 
@@ -444,7 +426,7 @@ class Controller(QtCore.QObject):
 			groupBy = self.savedSettings.grouping(),
 			gridConfig = self.gridConfig, # merge
 		    objectName = self._name,
-		    MEGA = self.APP
+		    APPX = self.appx
 		)
 		if self.savedSettings.get('currentView'):
 			args['initialView'] = self.savedSettings['currentView']
@@ -490,10 +472,9 @@ class Controller(QtCore.QObject):
 		    lambda *x: self.setGroupingNEW(caller='gridView.signal', *x))
 		vm.gridView.sig_setTaskGrouping.connect(lambda *x: self.setTaskGrouping(*x))
 
-		##for what, view, signal in (['viewDoubleClicked', vm.gridView, vm.gridView.doubleClicked],
-		#for view in (vm.gridView, vm.boxView):
-		#	getattr(view, 'doubleClicked').connect(
-		#	    lambda index: self.somethingHappened('viewDoubleClicked', {'view': view, 'index': index}))
+		for view in (vm.gridView, vm.boxView):
+			signal = view.doubleClicked
+			signal.connect(lambda x, v=view: self.signal_doubleClick.emit(v, x))
 
 		self.mainLayout = self.views.mainLayout
 
@@ -503,11 +484,11 @@ class Controller(QtCore.QObject):
 		if not self.savedSettings.grouping():
 			vm.gridView.hideColumn(' ')
 
-	##def somethingHappened(self, what, args):
-	##	# This is stupid. Only used by view.doubleClicked
-	##	print "Controller.somethingHappened('%s' **%s)" % (what, args)
-	##	args['coontroller'] = self
-	##	self.signal_somethingHappened.emit(what, args)
+##	def somethingHappened(self, what, args):
+##		# This is stupid. Only used by view.doubleClicked
+##		print "Controller.somethingHappened('%s' **%s)" % (what, args)
+##		args['coontroller'] = self
+##		self.signal_somethingHappened.emit(what, args)
 
 
 	def onSelectionChanged(self, which, indexes):
@@ -662,8 +643,8 @@ class Controller(QtCore.QObject):
 			if self.savedSettings.get('selected')\
 			   and len(self.savedSettings.get('selected')) < 666:
 				self.viewManager.selectRowsById(self.savedSettings['selected'])
-				self.VIEW._emit_ALL_selectionChanged()
-				#self.VIEW._emit_AFTER_selectionChanged()
+				# deprecated 2017-07 self.VIEW._emit_ALL_selectionChanged()
+				self.VIEW._emit_AFTER_selectionChanged()
 			self._initialLoadDone = True
 
 ##		if inject:

@@ -60,7 +60,7 @@ class q_MainWindow(object):
 		del(self.windowConfig['self'])
 
 		tm = time.time()
-		self.app = self._app = app
+		self.appOld = self._app = app
 		self._parent = parent
 		self.splashScreen = splash
 		self._pydocWindows = []

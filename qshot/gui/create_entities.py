@@ -51,8 +51,8 @@ class CreateEntity(qtwindow.MainWindow):
 
 		return qtwindow.MainWindow.__new__(cls)
 
-	def __init__(self, parent, project=None, standalone=False, app=None):
-		self.APP = app
+	def __init__(self, parent, APPX, project=None, standalone=False):
+		self.appx = qshot.core.connect_to_app2(self, APPX, self.__class__.__name__)
 		self.project = api.resolve('Project', project) if project else None
 		self._app_id = ('qScripts','Create%s_%s' \
 		                % (self.entity_type, qshot.__version__))
@@ -63,12 +63,12 @@ class CreateEntity(qtwindow.MainWindow):
 		import qshot.api.config2 as api_config2
 		self._dbconfig = api_config2.Config2()
 		return self._dbconfig.get(code)
-##		if not self.APP:
+##		if not self.appx:
 ##			import qshot.api.config2 as api_config
 ##			self._dbconfig = api_config.Config2()
 ##			return self._dbconfig.get(code)
 ##		else:
-##			return self.APP.dbconfig.get(code)
+##			return self.appx.dbconfig.get(code)
 
 
 	def setupUi(self, parent=None):
@@ -243,8 +243,8 @@ class CreateTask(CreateEntity):
 	entity_type = 'Task'
 	ui_file = create_task_ui
 
-	def __init__(self, parent, project=None, standalone=False):
-		super(CreateTask, self).__init__(parent, project, standalone)
+	def __init__(self, parent, APPX, project=None, standalone=False):
+		super(CreateTask, self).__init__(parent, APPX, project, standalone)
 		self.resize(247, 287)
 
 		self.gui.f_due_date.setDate(QtCore.QDate(dt.datetime.now()))
@@ -354,8 +354,8 @@ class CreateAsset(CreateEntity):
 	entity_type = 'Asset'
 	ui_file = create_asset_ui
 
-	def __init__(self, parent, project, standalone=False, app=None):
-		super(CreateAsset, self).__init__(parent, project, app=app)
+	def __init__(self, parent,  APPX, project, standalone=False):
+		super(CreateAsset, self).__init__(parent, APPX, project)
 
 
 		#self.resize(370,250)
@@ -673,8 +673,8 @@ class CreateSequence(CreateEntity):
 class CreateShots(CreateEntity):
 	entity_type = 'Shot'
 	ui_file = create_shots_ui
-	def __init__(self, parent, project, sequence):
-		super(CreateShots, self).__init__(parent, project)
+	def __init__(self, parent, APPX, project, sequence):
+		super(CreateShots, self).__init__(parent, APPX, project)
 
 		self.sequence = api.resolve('Sequence', sequence, self.project,
 		                            joinedload=['shots'])
@@ -786,26 +786,26 @@ class CreateShots(CreateEntity):
 
 
 
-def show_dialog(parent, entity_type, project=None, sequence=None, app=None):
+def show_dialog(parent, APPX, entity_type, project=None, sequence=None):
 	if project==default_projects['no_project']['code']:
 		project = None
 	if entity_type == 'User':
-		dialog = CreateUsers(parent)
+		dialog = CreateUsers(parent, APPX)
 		dialog.show()
 	if entity_type == 'Task':
-		dialog = CreateTask(parent, project)
+		dialog = CreateTask(parent, APPX, project)
 		dialog.show()
 	if entity_type == 'Asset':
-		dialog = CreateAsset(parent, project, app=app)
+		dialog = CreateAsset(parent, APPX, project)
 		dialog.show()
 	if entity_type == 'Sequence':
-		dialog = CreateSequence(parent, project)
+		dialog = CreateSequence(parent, APPX, project)
 		dialog.show()
 	if entity_type == 'Shot':
-		dialog = CreateShots(parent, project, sequence)
+		dialog = CreateShots(parent, APPX, project, sequence)
 		dialog.show()
 	if entity_type == 'Config':
-		dialog = CreateConfig(parent)
+		dialog = CreateConfig(parent, APPX)
 		dialog.show()
 	return dialog
 

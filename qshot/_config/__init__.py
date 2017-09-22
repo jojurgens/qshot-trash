@@ -40,8 +40,6 @@ TEXT_SEARCH_DELAY = None # entity_page_gui, page_layout
 OMINIBAR_SHOTSEARCH = False # page_layout
 
 TASK_LIMIT_BANG = False # reader_new
-# 2.3.7
-SPLITTABWIDGET = True # entity_tabs
 QUICKFILTERS = False
 FLICKCHARM = False
 
@@ -81,7 +79,7 @@ PRINT_TIMING = False
 SESSION_ERROR_CALLBACK = True
 CONNECTION_POOLING = True
 SESSION_EVENTS = True
-CATCH_SQL_COMMIT_ERRORS = IS_DEV
+CATCH_SQL_COMMIT_ERRORS = not IS_DEV
 
 # refactor 2.4
 
@@ -172,6 +170,8 @@ debug = {
     'load_time_total':     False,
     'show_layout_labels':  False,
     'show_menu_labels':    LOCATE,
+
+    'print_unknown_callers': False,
     #'joinload_entities_with_notes': False, depr
 
     'rightTabs_border': False,

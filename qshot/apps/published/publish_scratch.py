@@ -1,6 +1,11 @@
 import sys
+from copy import deepcopy
 from qshot import Path
 from qshot.qt import QtGui,QtCore,Qt
+
+import qshot.api._base as api_base
+import qshot.api.publish as api_publish
+import qshot.thumbnail_party as thumb
 
 MAYA = 'maya' in sys.executable
 
@@ -18,14 +23,21 @@ _DEFAULT_THUMBNAIL = {'thumbnail_date': '2016-04-26 17:12:24',
                       'thumbnail_source_dimensions': (1679, 944),
                       'thumbnail_source_filesize': 126.8}
 _DEFAULT_THUMBNAIL['thumbnail'] = dict((k.replace('thumbnail_',''),v)
-                                        for k,v in _DEFAULT_THUMBNAIL.items())
+                                       for k,v in _DEFAULT_THUMBNAIL.items())
 _DEFAULT_THUMBNAIL['filmstrip'] = {}
 
+MISSING_FILES_THUMBNAIL = deepcopy(_DEFAULT_THUMBNAIL)
+MISSING_FILES_THUMBNAIL['thumbnail'].update(
+    {'imageHeight': 135,
+     'path': 'S:/pipeline/qshot_storage2/animando/misc/placeholders/x.png',
+     'sizes': [64, 128, 240, 320, 512, 720]})
+
 def APP_execute_command(self, operation, args, __superclass_hack):
+	print "APP_execute_command '%s', %s" % (operation, args)
+	self._log.debug("APP_execute_command '%s', %s" % (operation, args))
 ##		if operation in self._commands._commands:
 ##			if operation in ('integrator_open_file', 'integrator_create_file'):
 ##				raise RuntimeError(operation)
-##			else:
 		#self._commands._execute_command(operation, self.context.filepath, self.context)
 
 	if operation in ('integrator_launch_file',):
@@ -35,7 +47,8 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 		QtCore.QTimer.singleShot(2000, lambda: self.window.setCursor(Qt.ArrowCursor))
 
 	if args.get('entities'):
-		assert args['entities'][0]['full_path'] == self.context.filepath
+		if args['entities'][0]['full_path'] != self.context.filepath:
+			print 'WRONG PATH OR EMPTY CONTEXT'
 
 	if operation=='integrator_create_thumbnail':
 		screenGrab(self, args['entities'])
@@ -54,21 +67,22 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 		path = Path(self.context.filepath).parent
 		if not path.exists():
 			if self.show_question(('Folder does not exist: %s'
-		                           '\nDo you want to create it?') % path):
+						           '\nDo you want to create it?') % path):
 				path.mkdir()
 			else:
 				return
 		path.startfile()
 
 	elif operation in ('integrator_open_file', 'integrator_import_file',
-	                   'integrator_reference_file', 'integrator_launch_file',
-	                   'integrator_create_file', 'register_existing_file'):
+		               'integrator_reference_file', 'integrator_launch_file',
+		               'integrator_create_file', 'register_existing_file'):
 		self._commands._execute_command(operation, self.context.filepath, self.context)
-
 
 	elif operation == 'register_existing_file':
 		self._commands.register_file('', self.context, 'register_existing_file')
 
+	elif operation=='reload_app':
+		self._reload_app()
 
 	elif operation=='delete_files':
 		self._death_murder_kill(files=True)
@@ -101,53 +115,51 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 ##			self.show_traceback(err)
 ##			self.raise_exception(err)
 
-def screenGrab(APP, entities):
+def screenGrab(appi, entities):
 	if MAYA:
 		import qshot.programs.maya.gui as mayagui
 
 	def onGrabbedImage(dlg, filepath):
 		print 'GRABBED', filepath
-		#APP.window.show()
+		#appi.window.show()
 		dlg.raise_()
 		dlg.show()
 
 	def onStartGrab():
 		if MAYA:
 			mayagui.toggleWindows(True, True)
-		APP.window.hide()
+		appi.window.hide()
 		QtGui.QApplication.processEvents()
 
 	def saveImage(images):
 		if MAYA:
 			mayagui.toggleWindows(False, True)
-		APP.window.show()
+		appi.window.show()
 		grab.hide()
 		QtGui.QApplication.processEvents()
 		import qshot.thumbnail.create_thumbnail as cr_thumb
 		cr_thumb.create(entities[0], source=images[-1])
-		APP._something_happened('integrator_create_thumbnail',
-				                {'filepath':images[-1],
-				                 'context':None,
-				                 'entity': entities[0]})
+		appi._something_happened('integrator_create_thumbnail',
+				                 {'filepath':images[-1],
+				                  'context':None,
+				                  'entity': entities[0]})
 
-##	if 'screen_grabX' not in APP.app_widgets:
+##	if 'screen_grabX' not in appi.app_widgets:
 	if 1:
 		import qshot.qt.tank.screen_grab as screen_grab
-		grab = screen_grab.ScreenGrabDialog(APP.window, restrict_16_9=True)
+		grab = screen_grab.ScreenGrabDialog(appi.window, restrict_16_9=True)
 		grab._gui.screenGrabButton.grabbedImage.connect(lambda x:onGrabbedImage(grab, x))
 		grab._gui.screenGrabButton.startGrab.connect(onStartGrab)
 		grab.grabbedImages.connect(saveImage)
-		grab.rejected.connect(APP.window.show)
-		#APP.window.leftLayout.addWidget(grab)
-##		APP.app_widgets['screen_grab'] = grab
+		grab.rejected.connect(appi.window.show)
+		#appi.window.leftLayout.addWidget(grab)
+##		appi.app_widgets['screen_grab'] = grab
 
 		grab.capture()
 
 
 def register_new_workfile(filepath, context, operation, message='', thumbnail_path=''):
 	LOG.debug("register_new_workfile: '%s' '%s'" % (filepath, context))
-	import qshot.api.publish as publish
-
 	message = message.strip()
 	if operation=='register_default_file':
 		message = message or 'Default file created by Qshot Loader'
@@ -158,18 +170,18 @@ def register_new_workfile(filepath, context, operation, message='', thumbnail_pa
 	else:
 		raise qshot.ArgumentError('Unknown operation: %s' % operation)
 
-	wf_record = publish.register_workfile(entity_type = context.entity_type,
-	                                      project = context.project,
-	                                      entity = context.entity,
-	                                      category = 'workfile',
-	                                      step = context.step,
-	                                      workfile = filepath)
+	wf_record = api_publish.register_workfile(entity_type = context.entity_type,
+		                                      project = context.project,
+		                                      entity = context.entity,
+		                                      category = 'workfile',
+		                                      step = context.step,
+		                                      workfile = filepath)
 
-	pub_record = publish.register_publish(workfile = wf_record,
-	                                      release_files = None,
-	                                      public_files = None,
-	                                      #name = '{step}-{i:>03d}'.format(code=code, step=step,i=i+1),
-	                                      message = message)
+	pub_record = api_publish.register_publish(workfile = wf_record,
+		                                      release_files = None,
+		                                      public_files = None,
+		                                      #name = '{step}-{i:>03d}'.format(code=code, step=step,i=i+1),
+		                                      message = message)
 
 	LOG.debug("register_new_workfile done: workfile: %s, publish=%s" % (wf_record, pub_record))
 	#self.loadFileList([self.currentEntity]) # reload
@@ -185,19 +197,18 @@ def register_new_workfile(filepath, context, operation, message='', thumbnail_pa
 
 def register_snapshot(filepath, snapshot_file, context, message='', thumbnail=None):
 	LOG.debug("register_new_workfile: '%s' '%s'" % (filepath, context))
-	import qshot.api as api
 
-	workfile = api.resolve_one('ProjectFile', filepath,
-	                                  project=context.project)
+	workfile = api_base.resolve_one('ProjectFile', filepath,
+		                            project=context.project)
 
-	pub_record = api.publish.register_publish(workfile,
-	                                          snapshot_file = snapshot_file,
-	                                          release_files = None,
-	                                          public_files = None,
-	                                          #name = '{step}-{i:>03d}'.format(code=code, step=step,i=i+1),
-	                                          message = message)
+	pub_record = api_publish.register_publish(workfile,
+		                                      snapshot_file = snapshot_file,
+		                                      release_files = None,
+		                                      public_files = None,
+		                                      #name = '{step}-{i:>03d}'.format(code=code, step=step,i=i+1),
+		                                      message = message)
 	LOG.debug("register_snapshot done: workfile: %s, %s, publish=%s" \
-	          % (filepath, snapshot_file, pub_record))
+		      % (filepath, snapshot_file, pub_record))
 	#self.loadFileList([self.currentEntity]) # reload
 
 
@@ -210,17 +221,15 @@ def register_snapshot(filepath, snapshot_file, context, message='', thumbnail=No
 
 
 def create_thumbnail(publish_record, workfile, context, thumbnail):
-	import qshot.thumbnail_party as thumb
-
 	thumbnail = thumb.create_workfile_thumbnail(entity = publish_record,
-	                                            projectname = context.project.code,
-	                                            entity_type = 'PublishEvent',
-	                                            source = thumbnail,
-	                                            save_to_database = True)
+		                                        projectname = context.project.code,
+		                                        entity_type = 'PublishEvent',
+		                                        source = thumbnail,
+		                                        save_to_database = True)
 
-	# the thumbnail is created for the PublishEvent recod. In order to always
+	# the thumbnail is created for the api_publishEvent recod. In order to always
 	# show the latest thumbnail on the WorkFile, just copy the data from
-	# Publish to WorkFile
+	# api_publish to WorkFile
 	workfile._thumbnail = publish_record._thumbnail
 	workfile.commit()
 	return thumbnail
@@ -245,11 +254,36 @@ def launch_maya(filepath, context):
 	subprocess.Popen('%s %s' % (startfile, filepath))
 	return ('%s %s' % (startfile, filepath))
 
+
+
+def snap(step='', **kwargs):
+	import qshot.programs.maya.capture as capture
+	snop = capture.snap(compression='jpg',
+	                    off_screen=True,
+	                    width=999,
+	                    height=999,
+	                    camera_options=None,
+	                    display_options = {'displayGradient': False,
+	                                       'background': (0.36,0.36,0.36)},
+	                    viewport_options={'wireframeOnShaded':True,
+	                                      'headsUpDisplay': False,
+	                                      'imagePlane': False,
+	                                      'nurbsSurfaces': True,
+	                                      'nurbsCurves': step=='rig',
+	                                      'locators': step=='rig',
+	                                      'ikHandles': step=='rig',
+	                                      'joints': step=='rig'},
+	                    viewport2_options=None,
+	                    **kwargs)
+	return snop
+
+
+
 if __name__=='__main__':
-	from _qshot_core import Context
+	from qshot.core import Context
 	context = Context(['Project', u'elias', 1001],
-	                  ['Asset', u'big_blinky', 6632], [], [],
-	                  'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')
+		              ['Asset', u'big_blinky', 6632], [], [],
+		              'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')
 	register_snapshot('N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma',
-	                  'big_blinky_look_29292.292.zip',
-	                  context, '', 'Hello you person')
+		              'big_blinky_look_29292.292.zip',
+		              context, '', 'Hello you person')

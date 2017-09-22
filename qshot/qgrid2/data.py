@@ -460,7 +460,7 @@ class Cell(DictMixin):
 			self._pixmaps[str(image)] = image.getQPixmap()
 		return self._pixmaps[str(image)]
 
-	def placeHolderThumbnail(self):
+	def __placeHolderThumbnail(self):
 		rowData = self._rowSourceData
 		if rowData.get('entity_type') == 'ProjectFile':
 			thumbnail = {'date': '2016-04-26 17:12:24',
@@ -572,7 +572,11 @@ class DisplayData(QtCore.QObject):
 
 	def __init__(self, data, columns, controller, requestRefreshCallback=None,
 		         gridConfig=None, **kwargs):
-		super(DisplayData, self).__init__(None)
+		if qshot._QT5:
+			super(DisplayData, self).__init__('orphan qobject')
+		else:
+			super(DisplayData, self).__init__()
+
 		if _TIMING:
 			self._timing = _TIMING
 			# reset timing. Bad idea - the filter box grids override the main grids

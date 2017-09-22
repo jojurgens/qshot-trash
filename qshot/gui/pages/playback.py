@@ -126,9 +126,8 @@ class PlaybackMixin(object):
 			#if all([x['link_type'] in ('Sequence','Asset') or
 			slected = [x for x in slected if x['shot_id']]
 			if not slected:
-				QtGui.QMessageBox.warning(self.widget, 'Rv Playback',
-				                          'No shot tasks selected',
-				                          QtGui.QMessageBox.Ok)
+				self.showAppMessage('warn', 'Rv Playback',
+				                    'No shot tasks selected')
 				return
 
 		# solan quicktime playback
@@ -139,11 +138,11 @@ class PlaybackMixin(object):
 			return
 
 		if not self.ENTITY_LIST2:
-			self.show_error('No shots loaded')
+			self.showAppMessage('warn', 'Rv Playback', 'No shots loaded')
 			return
 
 		if slectedOnly and not self.get_selected_entities():
-			self.show_error('Nothing selected')
+			self.showAppMessage('warn', 'Rv Playback', 'Nothing selected')
 			return
 
 		if play_neighbors:
@@ -157,9 +156,9 @@ class PlaybackMixin(object):
 
 		try:
 			if any([x['version_latest'] == 'deferred_load' for x in entities]):
-				QtGui.QMessageBox.warning(self.widget, 'No Versions Loaded',
-					                      'Please wait until the Versions have loaded',
-					                      QtGui.QMessageBox.Ok)
+
+				self.showAppMessage('warn', 'No Versions Loaded',
+				                    'Please wait until the Versions have loaded')
 				return
 		except:
 			pass
@@ -318,7 +317,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 			qth.makeAction(self, 'm-2232')
 
 	def _actions_handles(self, parent):
-		actionGroup_range = QtGui.QActionGroup(self, enabled=True)
+		actionGroup_range = QtGui.QActionGroup(self)
 		actionGroup_range.setExclusive(True)
 		projectname = parent.project['code']
 
@@ -355,7 +354,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 
 	def _actions_rvpush(self):
 		PLAYBACK = self.config_global['playback']
-		actionGroup_rvpush = QtGui.QActionGroup(self, enabled=True)
+		actionGroup_rvpush = QtGui.QActionGroup(self)
 		actionGroup_rvpush.setExclusive(True)
 
 		# rvpush_new
@@ -381,7 +380,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		PLAYBACK = self.config_global['playback']
 
 		if 1:#parent.config_page['page_type'] in ('Shot','Sequence'):
-			actionGroup_proxy_quicktime_rv = QtGui.QActionGroup(self, enabled=True)
+			actionGroup_proxy_quicktime_rv = QtGui.QActionGroup(self)
 			actionGroup_proxy_quicktime_rv.setExclusive(True)
 
 			if PLAYBACK.get('play_with') is None:
@@ -408,7 +407,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 
 	def _actions_matte(self):
 		PLAYBACK = self.config_global['playback']
-		actionGroup_matte = QtGui.QActionGroup(self, enabled=True)
+		actionGroup_matte = QtGui.QActionGroup(self)
 		actionGroup_matte.setExclusive(True)
 
 		matteMenu = QtGui.QMenu(self)
@@ -436,7 +435,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 
 ##	def _actions_overlay(self):
 ##		PLAYBACK = self.config_global['playback']
-##		actionGroup_fontSize = QtGui.QActionGroup(self, enabled=True)
+##		actionGroup_fontSize = QtGui.QActionGroup(self)
 ##		actionGroup_fontSize.setExclusive(True)
 ##
 ##		matteMenu = QtGui.QMenu(self)
@@ -454,7 +453,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 
 	def _actions_dragonTakes(self):
 		PLAYBACK = self.config_global['playback']
-		actionGroup_1k_5k_raw = QtGui.QActionGroup(self, enabled=True)
+		actionGroup_1k_5k_raw = QtGui.QActionGroup(self)
 		actionGroup_1k_5k_raw.setExclusive(True)
 
 		dragonMenu = QtGui.QMenu(self)
@@ -478,7 +477,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 
 	def _actions_playbackFormat(self):
 		PLAYBACK = self.config_global['playback']
-		actionGroup_proxy_fullres = QtGui.QActionGroup(self, enabled=True)
+		actionGroup_proxy_fullres = QtGui.QActionGroup(self)
 		actionGroup_proxy_fullres.setExclusive(True)
 
 		formatMenu =  QtGui.QMenu(self)

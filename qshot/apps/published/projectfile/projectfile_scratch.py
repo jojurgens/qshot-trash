@@ -35,7 +35,7 @@ def _html(data, filedata, card):
 	return text
 
 
-def _get_display_data(data):
+def _get_display_data(data, siblingsHACK=None):
 	data['code'] = data['code'].replace('\\','/')
 	data['step_icon'] = (qicons.getStepIcon(data['step'], html=False)\
 	                     if data['step'] else '')
@@ -76,6 +76,32 @@ def _get_display_data(data):
 	data['warnings'] = data['file_size_pretty'] = ''
 	if filedata['exists']:
 		if not data['dev']['exists']:
+			#UGLY_THUMBNAIL_HACK = True
+			#if UGLY_THUMBNAIL_HACK:
+			#	if siblingsHACK:
+			#		if 1:
+			#			siblings = [x for x in siblingsHACK
+			#				        if x['entity']['id']==data['entity']['id']
+			#				        and x['step'] != data['step']]
+			#			[x['step'] for x in siblingsHACK]
+			#			[x['step'] for x in siblings]
+            #
+			#			thumbnails = []
+			#			for x in siblings:
+			#				if x.get('thumbnail'):
+			#					thumbnails.append(x['thumbnail'])
+			#				else:
+			#					x['thumbnail'] = eval(x['_thumbnail'])
+			#					thumbnails.append(x['thumbnail'])
+			#			#	[x.get('_thumbnail') for x in siblings]
+			#			#[x['thumbnail_path'] for x in thumbnails if x]
+			#			god_what_a_hack = [x for x in thumbnails
+			#				                if x and 'maya_default' not in x['thumbnail_path']]
+			#			if len(god_what_a_hack)>1:
+			#				god_what_a_hack
+			#			if god_what_a_hack:
+			#				data['thumbnail'] = god_what_a_hack[0]
+            #
 			data['warnings'] += '<font color=grey> - Published only, no ma file</font>'
 		if not data['pub']['exists']:
 			data['warnings'] += '<font color=grey> - Dev only, no mb file</font>'

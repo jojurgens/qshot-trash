@@ -13,14 +13,15 @@ import time
 import warnings
 import qshot
 NULL = qshot.NULL
-import _qshot_core
+import qshot.core
 import qshot.context
 import qshot.application
 from qshot import Path
 from qshot.qt import QtCore, QtGui
 
 if __name__=='__main__':
-	qapp = QtGui.QApplication([])
+	from _qshot_bootstrap import _show_splashscreen
+	qapp, splashscreen = _show_splashscreen('notes.jpg')
 
 import qshot.entities.note.__init__ as _note
 import qshot.entities.note.note_sidepanel as note_sidepanel
@@ -50,8 +51,10 @@ class NoteContext(qshot.context.Context):
 		self._closed_notes = None
 		self.current_note = None
 		self._force_include_notes = force_include_notes
-		self.app = app
-		isinstance(self.app, NoteApplication)
+
+		# Dont register Context to app, this class is recreated constantly
+		self.appx = app
+		isinstance(self.appx, NoteApplication)
 
 	def __repr__(self):
 		note_ids = [n['id'] for n in self.notes]
@@ -61,7 +64,7 @@ class NoteContext(qshot.context.Context):
 		return text
 
 	def get_notes(self, closed=False):
-		notes = self.app.find_notes_by_linked_entity(self.entity_type,
+		notes = self.appx.find_notes_by_linked_entity(self.entity_type,
 		                                             self.entity,
 		                                             force_include_notes=self._force_include_notes)
 		if closed:
@@ -103,10 +106,11 @@ class NoteContext(qshot.context.Context):
 
 
 
-class NoteApplication(_qshot_core.Application):
+class NoteApplication(qshot.core.Application):
 	"""This is set on App as self._notes"""
 	# how to do this whole app, engine controller structure
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-NoteApplication'
+	__name__ = 'NoteApp'
 
 	_log = register_logger(_LOGNAME+'.NoteApplication')
 	_log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
@@ -114,7 +118,7 @@ class NoteApplication(_qshot_core.Application):
 
 	def __init__(self, parent_app=None, parent_widget=None):
 		self._log.info('NoteApplication(%s, %s' % (parent_app, parent_widget))
-		_qshot_core.Application.__init__(self, parent_app, parent_widget)
+		qshot.core.Application.__init__(self, parent_app, parent_widget)
 
 		if parent_widget:
 			self.signals = NoteApplicationSignals(parent_widget)
@@ -340,16 +344,18 @@ def __send_reply_mail(note, reply_text, reply_id, widget=None):
 		raise Exception('reply mail')
 
 
-
-
 class NoteGuiApp(NoteApplication):
+	# Subclass of NoteApplication that is used when running in gui mode.
+	# This is *not* the same as `qshot.core.application.Gui` - which is a
+	# collection of gui related methods owned by the app
+
 	_log = register_logger(_LOGNAME+'NoteGuiApp')
 	_log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
 
 	def __init__(self, config_page=None, parent_app=None,
 	             parent_widget=None):
 		super(NoteGuiApp, self).__init__(parent_app, parent_widget)
-		self._preserve_attrs.extend(['form','config_page'])
+		#self.registry_preserve_attrs.extend(['form','config_page'])
 		self.config_page = config_page
 		self.attachments = Attachments(self)
 
@@ -357,8 +363,7 @@ class NoteGuiApp(NoteApplication):
 		self._log.debug('')
 		tm = time.time()
 		import qshot.entities.note.note_sidepanel as note_sidepanel
-		self.window = note_sidepanel.NoteWidget(parent,
-		                                        MEGA = self,
+		self.window = note_sidepanel.NoteWidget(parent, APPX=self,
 		                                        config_page = self.config_page)
 		self.window.note_signal.connect(lambda *x: self.execute_command(*x))
 		self.window.box.note_signal.connect(lambda *x: self.execute_command(*x))
@@ -390,7 +395,6 @@ class NoteGuiApp(NoteApplication):
 
 		# Call the main set_context method
 		super(NoteGuiApp, self).set_context(entity)
-
 
 		# Set the current note on context. This doesn't serve any purpose
 		# when not running in gui
@@ -622,7 +626,7 @@ class NoteGuiApp(NoteApplication):
 		current.form.NoteApp = app
 
 		if app._parent_widget:
-			app._parent_widget.APP = app
+			app._parent_widget.appxc = app
 
 		for widget in app._connected_widgets:
 			if hasattr(widget, 'note_signal'):
@@ -636,35 +640,38 @@ class NoteGuiApp(NoteApplication):
 	def __attachments(self): pass
 
 
+
+
+#NoteApplication._gui_class = NoteGuiApp
 class Attachments(object):
 	_log = register_logger(_LOGNAME+'.Attachments')
 	_log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
 
 	def __init__(self, app):
-		self.app = app
+		self.appx = app
 		isinstance(app, NoteApplication)
 
 	def attach_image(self, path):
 		self._log.info(path)
 		import qshot.thumbnail_party as thumbnail_party # lazy import
-		gui = self.app.window
+		gui = self.appx.window
 
-		if not self.app.context.current_note \
-		   or not self.app.context.current_note['id']:
+		if not self.appx.context.current_note \
+		   or not self.appx.context.current_note['id']:
 			QtGui.QMessageBox.information(gui, 'Note not saved',
 						                  'Notes must be saved before images can be added to them',
 						                  QtGui.QMessageBox.Ok)
 			return
 
-		note_id = self.app.context.current_note['id']
+		note_id = self.appx.context.current_note['id']
 
 		import qshot.qt.widgets.dialogs as qt_dialogs
 		if not qt_dialogs.filepath_unicode_check(gui, path):
 			return
 
-		self.app.setBusyCursor()
+		self.appx.setBusyCursor()
 
-		note = self.app.find_one(note_id)
+		note = self.appx.find_one(note_id)
 
 		attachment = note.attachment or []
 		if attachment: # if note has existing attachments, add this one to the list
@@ -682,8 +689,8 @@ class Attachments(object):
 		note.commit()
 
 		#self._form.signal_request_reload.emit(note_id)
-		self.app.force_reload_damnit()
-		self.app.setArrowCursor()
+		self.appx.force_reload_damnit()
+		self.appx.setArrowCursor()
 
 
 	def save_annotated_image(self, scribbleWindow, attachment):
@@ -692,9 +699,9 @@ class Attachments(object):
 		# filename. Each attachment is a list, starting with the original, followed
 		# by each annotated version. When we find the matching attachment, we
 		# append it to the end of the list
-		self.app.setBusyCursor()
-		note_id = self.app.context.current_note['id']
-		note = self.app.find_one(note_id)
+		self.appx.setBusyCursor()
+		note_id = self.appx.context.current_note['id']
+		note = self.appx.find_one(note_id)
 
 		all_attachments = eval(note.attachment)
 		specific_attachment_to_update = attachment
@@ -705,14 +712,14 @@ class Attachments(object):
 				== specific_attachment_to_update[0]['thumbnail_source']):
 				attachment = attached
 		if not attachment:
-			self.app.setArrowCursor()
+			self.appx.setArrowCursor()
 			raise Exception('dkslkdlsdlk')
 
 		# save the attachment
 		import qshot._shameful_hacks as shame
 		tpaths = shame.thumbnail_path_2015('Note',
-				                           self.app.context.current_note['projectname'],
-				                           self.app.context.current_note['id'],
+				                           self.appx.context.current_note['projectname'],
+				                           self.appx.context.current_note['id'],
 				                           attached[0]['thumbnail_source'],
 				                           annotated = True)
 		path = tpaths['cache']
@@ -728,34 +735,34 @@ class Attachments(object):
 		note.commit()
 
 		# stupid hack
-		self.app.force_reload_damnit()
-		#self.app.context._notes = None
+		self.appx.force_reload_damnit()
+		#self.appx.context._notes = None
 		#self.signal_request_reload.emit(note_id)
-		self.app.setArrowCursor()
+		self.appx.setArrowCursor()
 
 
 	def delete_attachment(self, attachment):
 		self._log.info('')
 		import qshot.api.note as api_note
-		self.app.setBusyCursor()
+		self.appx.setBusyCursor()
 
-		note_id = self.app.context.current_note['id']
+		note_id = self.appx.context.current_note['id']
 		api_note.modify_attachments(note_id, attachment, delete=True)
-		self.app.refresh_context()
+		self.appx.refresh_context()
 
-		self.app.setArrowCursor()
+		self.appx.setArrowCursor()
 
 
 	def revert_annotations(self, attachment):
 		self._log.info('')
 		import qshot.api.note as api_note
-		self.app.setBusyCursor()
+		self.appx.setBusyCursor()
 
-		note_id = self.app.context.current_note['id']
+		note_id = self.appx.context.current_note['id']
 		api_note.modify_attachments(note_id, attachment, remove_annotations=True)
-		self.app.refresh_context()
+		self.appx.refresh_context()
 
-		self.app.setArrowCursor()
+		self.appx.setArrowCursor()
 
 
 	def paste_image(self):
@@ -781,7 +788,7 @@ class Attachments(object):
 		##		                        noteButton=True)
 		# Fancy new Tank screengrabber
 		import qshot.qt.tank.screen_grab as tankthumb
-		dlg = tankthumb.ScreenGrabDialog(self.app.window, restrict_16_9=False)
+		dlg = tankthumb.ScreenGrabDialog(self.appx.window, restrict_16_9=False)
 		dlg.grabbedImages.connect(lambda images: callback(self, images))
 		dlg.capture()
 		dlg.exec_()
@@ -809,16 +816,17 @@ class _NoteDemoWindow(QtGui.QWidget):
 	_showDebugWidget = False
 	def __init__(self, parent=None, app=None, config_page=None, showToc=True):
 		super(_NoteDemoWindow, self).__init__(parent)
-		self.APP = NoteGuiApp(parent_widget=self, config_page=config_page)
+		self.appOld = NoteGuiApp(parent_widget=self, config_page=config_page)
 		self.config_page = config_page
-		self.noteWidget = self.APP.build(self)
+
+		self.noteWidget = self.appOld.build(self)
 
 		lay = QtGui.QHBoxLayout(self)
 		if showToc:
 			self.addToc()
 			lay.addWidget(self.tocWidget)
 		lay.addWidget(self.noteWidget)
-		self.APP.restoreSettings()
+		self.appOld.restoreSettings()
 		self.setWindowTitle('Note Browser')
 		#self.setWindowIcon(qicons.qshot.note_blue2_cc.QIcon)
 
@@ -846,7 +854,7 @@ class _NoteDemoWindow(QtGui.QWidget):
 	def onTocClicked(self, item, colnum):
 		print item.text(colnum)
 		entity = item.data(0, 0)
-		self.APP.set_context(entity, refresh_gui=True)
+		self.appOld.set_context(entity, refresh_gui=True)
 
 def demoWindow():
 	from qshot.qt import QtGui, QtCore, Qt
@@ -875,7 +883,7 @@ def demoWindow():
 	demoWidget = _NoteDemoWindow(None, config_page=config_page)
 	demoWidget.resize(500,1000)
 	demoWidget.move(100,50)
-	demoWidget.APP.signals.note_updated.connect(lambda *x: on_note_updated(*x))
+	demoWidget.appOld.signals.note_updated.connect(lambda *x: on_note_updated(*x))
 	qth.addWidgetToolTips(demoWidget)
 	applyScheme(demoWidget)
 	demoWidget.show()

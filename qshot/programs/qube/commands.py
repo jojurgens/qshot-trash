@@ -164,7 +164,6 @@ def __load_notes(jobids):
 	tm = TM = time.time()
 	import weakref
 	import qshot
-	qshot.NO_SPLASHSCREEN = True
 	qshot.QGRID_ENTITY = False
 
 	from qshot.qt import QtGui,QtCore,Qt

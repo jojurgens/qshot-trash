@@ -254,10 +254,10 @@ def injectRow(controller, rowData):
 	assert controller.sourceData()[-1] == rowData
 
 	model = controller.MODEL
-	grouping = controller._grouping
+	grouping = controller.savedSettings.grouping()
 	model.clear()
 	model.setupModelData()
-	if grouping:
+	if controller.grouping():
 		controller.setGroupingNEW(grouping)
 
 from delegates_base import TIMING

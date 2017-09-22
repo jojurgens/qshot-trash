@@ -519,11 +519,11 @@ def copy_shit(menu):
 
 
 def open_version_folders(parent, versions):
-	# 58ej31 - this function exists in two places
 	# 33893s - merge with C:\qvisten_pipeline\qshot-dev\qshot\commands.py
 	if len(versions)>10 and parent:
-		parent.signal_show_message.emit('warn', 'Too many folders selected',
-		                                'Can\'t open more than 10 folders at a time')
+		parent.appCommand.emit('showAppMessage',
+		                       {'level': 'warn',
+		                        'message': 'Can\'t open more than 10 folders at a time'})
 		return
 	import qshot.commands
 	missing = []
@@ -542,6 +542,7 @@ def open_version_folders(parent, versions):
 				                      QtGui.QMessageBox.Ok)
 		else:
 			raise OSError('Could not find' + ', '.join(missing))
+
 
 def _action_open_version_folders(parent, versions,
                                  label='Open Version Folder', max_folders=10):
@@ -563,14 +564,14 @@ def _action_open_version_folders(parent, versions,
 def scan_versions(parent):
 	import qshot.gui.misc
 	qshot.gui.misc.scan_versions(parent.selected)
-	parent.signal_show_message.emit('info', 'Searching',
+	parent.appCommand.emit('info', 'Searching',
 	                                ('Searching for renders. \n'
 	                                 'Refresh the shotlist when the command window closes'))
 
 
 def after_shoot_finished(parent):
 	#def do_it():
-	page = parent.currentPage()
+	page = parent.page()
 	slected = page.get_selected_entities()
 	# todo: check that qtake's shot/take is actually showing
 	page.GRID.LOADER.reload('after_shoot_finished',

@@ -7,14 +7,13 @@ import qshot.gui.pages.entity_tabs
 class SmCutsTab(qshot.gui.pages.entity_tabs.EntityTab):
 	_widget_namex = 'SmCutsTab'
 
-	def __init__(self, parent, config_page, _WIDGETNAMEX2='', MEGA=None):
+	def __init__(self, parent, config_page, _WIDGETNAMEX2='', APPX=None):
 		self._WIDGETNAMEX = _WIDGETNAMEX2 or parent._WIDGETNAMEX + '/SmCutsTab'
-		self.APP = MEGA
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'SmCutsTab')
 
 		#import qshot.entities.asset.page.linked_assets_toolbar as module
-		super(SmCutsTab, self).__init__(parent, 'SmCuts', config_page,
-		                                initialView='gridView',
-		                                MEGA = MEGA)
+		super(SmCutsTab, self).__init__(parent, self.appx, 'SmCuts', config_page,
+		                                initialView='gridView')
 
 		fileTabParent = QtGui.QWidget(self)
 		fileTabParentLayout = QtGui.QVBoxLayout(fileTabParent)

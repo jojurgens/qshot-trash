@@ -25,7 +25,7 @@ class _Base(object):
 	             visible = True,
 
 	             parentLayout = None,
-	             APP = None,
+	             APPX = None,
 	             debugColor = 'green',
 	             **kwargs):
 
@@ -63,9 +63,8 @@ class _Base(object):
 		if fixedSize:
 			self.setFixedSize(*fixedSize)
 
-		if APP:
-##			print 'ADD APP WIDGET', self, self.objectName()
-			APP.THINGS[objectName] = self
+		if APPX:
+			APPX.registry.qtwidgets[objectName] = self
 
 		if DRAW_OBJECTNAME:
 			self.setMouseTracking(True)
@@ -128,7 +127,7 @@ class CheckBox(q.QCheckBox, _Base):
 	             maximumWidth=None, maximumHeight=None, fixedSize=None,
 	             focusPolicy=None, styleSheet='', tip='', toolTip='',
 	             statusTip='', whatsThis='', enabled=None, disabled=None, visible=True,
-	             noFocus=NO_FOCUS, parentLayout=None, APP=None):
+	             noFocus=NO_FOCUS, parentLayout=None, APPX=None):
 		q.QCheckBox.__init__(self, parent)
 		args = locals().copy();del(args['self'])
 		_Base.__init__(self, **args)
@@ -157,7 +156,7 @@ class RadioButton(q.QRadioButton, _Base):
 	             maximumWidth=None, maximumHeight=None, fixedSize=None,
 	             focusPolicy=None, styleSheet='', tip='', toolTip='',
 	             statusTip='', whatsThis='', enabled=None, disabled=None, visible=True,
-	             noFocus=NO_FOCUS, parentLayout=None, APP=None):
+	             noFocus=NO_FOCUS, parentLayout=None, APPX=None):
 		q.QRadioButton.__init__(self, parent)
 		args = locals().copy();del(args['self'])
 		_Base.__init__(self, **args)
@@ -184,7 +183,7 @@ class SpinBox(q.QSpinBox, _Base):
 	             maximumWidth=None, maximumHeight=None, fixedSize=None,
 	             focusPolicy=None, styleSheet='', tip='', toolTip='',
 	             statusTip='', whatsThis='', enabled=None, disabled=None, visible=True,
-	             noFocus=NO_FOCUS, parentLayout=None, APP=None, **kwargs):
+	             noFocus=NO_FOCUS, parentLayout=None, APPX=None, **kwargs):
 		q.QSpinBox.__init__(self, parent)
 
 		kwargs.update(locals())
@@ -320,7 +319,7 @@ class PushButton(q.QPushButton, _Base):
 	             clicked = None,
 	             checkable = False,
 	             checked = False,
-	             APP = None,
+	             APPX = None,
 	             objectName = '',
 	             minimumWidth = None,
 	             minimumHeight = None,
@@ -451,8 +450,9 @@ class qWidget(_QWidget_QLayout_base, QtGui.QWidget):
 class Label(_Base, QtGui.QLabel):
 	# args can be text, parent- or just parent
 	def __init__(self, *args, **kwargs):
-		QtGui.QLabel.__init__(self, *args)
-		_Base.__init__(self, **kwargs)
+		args = list(args) # in case called with (parent, 'objectName', x=1)
+		QtGui.QLabel.__init__(self, args.pop(0))
+		_Base.__init__(self, *args, **kwargs)
 ##		if len(args)==2:
 ##			assert isinstance(args[0], basestring)
 ##			assert isinstance(args[1], QtGui.QWidget)

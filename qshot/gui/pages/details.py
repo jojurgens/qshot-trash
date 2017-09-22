@@ -46,7 +46,7 @@ class Details(QtGui.QWidget):
 	_details_config_overides = {}
 	_resized  = QtCore.pyqtSignal()
 
-	def __init__(self, parent, MEGA, project, DADDY, standalone=False):
+	def __init__(self, parent, APPX, project, DADDY, standalone=False):
 		self.__debug('')
 		self.DICT = self.__dict__
 		super(Details, self).__init__(parent) # reload fail
@@ -55,15 +55,15 @@ class Details(QtGui.QWidget):
 		self._standalone = standalone
 
 
-		import _qshot_core
+		import qshot.core
 		import entity_page
-		assert isinstance(MEGA, _qshot_core.Application)
+		assert isinstance(APPX, qshot.core.Application)
 		assert isinstance(DADDY, entity_page.EntityPage)
 
 
 		self.DADDY = DADDY
-		self.APP = MEGA
-		isinstance(self.APP, qshot.application.QshotApp)
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'Details')
+		isinstance(self.appx, qshot.application.QshotApp)
 
 		self.config_page = self.DADDY.config_page
 		self.current_entity = None
@@ -75,7 +75,7 @@ class Details(QtGui.QWidget):
 		for k,v in self._details_config_overides.items():
 			self.CONFIG[k] = v
 
-		self.form = Form(self, self.pconfig)
+		self.form = Form(self, self.appx, self.pconfig)
 
 		self.dirty = False
 		self.initial_values = {}
@@ -85,10 +85,12 @@ class Details(QtGui.QWidget):
 		self.gui = self._setupUi()
 		self.form.gui = self.gui
 
+		qshot.core.connect_to_app2(self.gui.f_tagstr, self.appx, 'TagEditor2')
+
 		self.setting_initial_values = False
 		self.form.main()
 ##		self._signalProxy_resized = \
-##	        qshot.qt.delayedSignalProxy.SignalProxy(self._resized,
+##	        qshot.qt.delayedSignalProxy.Signal Proxy(self._resized,
 ##		                                         delay=0.2,
 ##		                                         slot=self._delayed_resizeEvent)
 
@@ -325,7 +327,7 @@ class Details(QtGui.QWidget):
 		        pageObjectName = self.config_page['projectname']+'/ShotForm-ShotSubPage'
 	            )
 
-		self.entity_page = shot_page.Page(self, **args)
+		self.entity_page = shot_page.Page(self, self.appx, **args)
 		self.entity_page.PARENT_DETAILS_PAGE = self
 		self.entity_page.build()
 		self.GRID = self.entity_page.GRID
@@ -648,11 +650,11 @@ DetailsForm = Details # wtf
 class _FormBase(object):
 	__debug = register_logger(_LOGNAME+'._FormBase').debug
 
-	def __init__(self, daddy, pconfig):
+	def __init__(self, daddy, APPX, pconfig):
 		self.__debug('_FormBase.__init__')
 		self.form = self
 		self.DADDY = daddy
-		self.APP = daddy.APP
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'DetailsForm')
 		self.pconfig = pconfig
 		self._popup_messages = []
 		self._popup_messages_showing = False
@@ -691,7 +693,7 @@ class _FormBase(object):
 
 		self.set_dirty(False, '_load_form')
 
-		self.APP.hidePopupThing()
+		self.appx.hidePopupThing()
 		self.DADDY.setting_initial_values = True # dont signal set_dirty while setting values
 
 		if not sourcedata:
@@ -903,7 +905,7 @@ class _FormBase(object):
 
 		self.__debug('set_dirty %s caller: %s' % (dirty, caller))
 ##		if dirty:
-##		self.APP.hidePopupThing()
+##		self.appx.hidePopupThing()
 
 
 	def check_for_unsaved_changes(self):
@@ -1217,10 +1219,13 @@ class Form(_FormBase):
 		self.gui.f_tagstr._entity_type = 'Shot'
 		self.gui.f_tagstr._project_id = pid
 
-		tags, props, puppets = (self.gui.f_tagstr,
-		                        self.gui.f_sm_prop_anim,
+		tags, props, puppets = (self.gui.f_tagstr, 
+								self.gui.f_sm_prop_anim,
 		                        self.gui.f_sm_puppet)
-		tags.APP = props.APP = puppets.APP = self.APP
+		tags.appx = qshot.core.connect_to_app2(tags, self.appx, 'DetailsForm/tagsCompleter')
+		props.appx = qshot.core.connect_to_app2(props, self.appx, 'DetailsForm/propsCompleter')
+		puppets.appx = qshot.core.connect_to_app2(puppets, self.appx, 'DetailsForm/puppetsCompleter')
+
 		if not which or 'tags' in which:
 			tags.setCompleterClass(column='tagstr', entity_type='Shot', project_id=pid)
 
@@ -1239,7 +1244,8 @@ class Form(_FormBase):
 ##		if key in ('sm_puppet', 'sm_prop_anim'):
 ##			print 'FOCUS LOST ON TAG WIDGET'
 
-		if widget._defaultValue in (None, '') and value in (None,''):
+		if hasattr(widget, '_defaultValue') \
+		   and widget._defaultValue in (None, '') and value in (None,''):
 			return
 		if widget._defaultValue != value:
 			self.DADDY.save(widget, value)

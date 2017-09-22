@@ -123,10 +123,10 @@ class Importer(object):
 	"""
 	# IMPORTANT: Some of the functionality in this class will be moved to the
 	# App. We currently call App's methods - eventually this class will just
-	# be fed the data it needs from the app.
+	# be fed the data it needs from the appx.
 	_repr_html_ = qshot._ipython.import_animatic__ImportSequence
 
-	def __init__(self, app, project='', sequence='', cuts=None,
+	def __init__(self, appx, project='', sequence='', cuts=None,
 		         custom_edit_name = False,
 		         cut_range = None,
 		         fps = 24,
@@ -140,10 +140,10 @@ class Importer(object):
 		for k in ('projectname','seqname'):
 			if k in swallow:
 				raise qshot.ArgumentError(k)
-		##for k in ('self', 'project', 'sequence', 'app'):
+		##for k in ('self', 'project', 'sequence', 'appx'):
 		##	del(self.__dict__[k])
-		self.APP = app
-		isinstance(app, ImportEdlApp)
+		self.appOld = appx
+		isinstance(appx, ImportEdlApp)
 
 		self._projectname = project
 		self._seqname = sequence
@@ -161,7 +161,7 @@ class Importer(object):
 		self.project = None
 		self.sequence = None
 		self.result = None
-		self.shots = []
+		self.shots = {}
 		self.fps = fps
 		#self.args = {'enforce_start_on_zero': enforce_start_on_zero,
 		#             'fps': fps}
@@ -197,7 +197,7 @@ class Importer(object):
 		for i, cut in enumerate(self.cuts):
 			# Create shots in db if they dont exist; update existing ones with data from edl
 			shot = self._create_or_update_shot(cut, overwrite_data)
-			version = create_version(self.APP,
+			version = create_version(self.appOld,
 						             self.project, self.sequence, shot,
 						             cut, self._paths, self.dry_run,
 						             self.changes[shot.code])
@@ -219,14 +219,14 @@ class Importer(object):
 		# Save an Activity record to db, and pickle files.
 ##		# The ``result`` object can be html-printed in IPython
 ##		if not self.dry_run:
-##			self.result = self.APP.get_changelist(self, dry_run = self.dry_run,
+##			self.result = self.appOld.get_changelist(self, dry_run = self.dry_run,
 ##			                                      shots_before = self._shots_before_changes_applied)
 ##			self.result.save_activity()
 ##			self.result.save_pickle()
 
 
-		if not dry_run and create_thumbnails:
-			self.create_thumbnails()
+		#if not dry_run and create_thumbnails:
+		#	self.create_thumbnails()
 
 
 	def save_activity(self):
@@ -235,11 +235,11 @@ class Importer(object):
 		shots = dict((s.code,s) for s in self.shots_all)
 		seq = self.sequence
 		activities = []
-		#  'audio': self.APP.paths.audio,
+		#  'audio': self.appOld.paths.audio,
 
 		data = {
-			'edl': self.APP.paths.edl,
-			'mov': self.APP.paths.movie,
+			'edl': self.appOld.paths.edl,
+			'mov': self.appOld.paths.movie,
 			'changes': self.changes,
 			'log': '\n'.join(LOG_TEXT)}
 
@@ -266,7 +266,7 @@ class Importer(object):
 				                                        shots_created,
 				                                        shots_deleted,
 				                                        create_versions,
-				                                        self.APP.paths.edl)
+				                                        self.appOld.paths.edl)
 
 		seq_activity = dict(code = ("Imported sequence '%s' into project '%s'"
 				                    % (seq.code, seq.projectname)),
@@ -292,8 +292,8 @@ class Importer(object):
 			if len(changes) > 1:
 				data = {
 					'sequence_activity': seq_activity.id,
-					'edl': self.APP.paths.edl,
-					'mov': self.APP.paths.movie,
+					'edl': self.appOld.paths.edl,
+					'mov': self.appOld.paths.movie,
 					'changes': self.changes[shotname],
 					'log': '\n'.join([x for x in LOG_TEXT if shotname in x])}
 				shot = shots[shotname]
@@ -334,7 +334,7 @@ class Importer(object):
 		return activities
 
 	def _get_database_records(self, auto_create=False, print_=True):
-		if not self.sequence: #self.app.api.find_one('Project', code=self._projectname)
+		if not self.sequence: #self.appx.api.find_one('Project', code=self._projectname)
 			self.project = Project.find_one(Project.code==self._projectname,
 						                    precommit=False)
 
@@ -354,8 +354,10 @@ class Importer(object):
 				else:
 					self.sequence = None
 
-		if not self.shots:
-			self.shots = dict((s.code,s) for s in self.sequence.shots)
+		if not self.shots and self.sequence.id:
+			self.shots = Shot.find(Shot.sequence_id==self.sequence.id,
+			                       joinedload=['versions'], precommit=False)
+			self.shots = dict((s.code,s) for s in self.shots)
 		return self.project, self.sequence, self.shots
 
 
@@ -365,7 +367,7 @@ class Importer(object):
 		seqname = seqname or self._seqname
 		names = []
 		for i, cut in enumerate(cuts):
-			name = self.APP.get_shotname_from_cut(cut, seqname, i+1)
+			name = self.appOld.get_shotname_from_cut(cut, seqname, i+1)
 			cut.CODE = name
 ##			num = i + 1
 ##			if self._projectname=='knerten4':
@@ -432,18 +434,18 @@ class Importer(object):
 		if shot:
 			_log(code + ' - updating existing shot', spaces=4)
 			self.changes[code]['create_shot'] = False
-			# set_shot_data() is located on APP, not Importer. Kind'a stupid, but it
+			# set_shot_data() is located on App, not Importer. Kind'a stupid, but it
 			# makes overriding the method easier. We should probably move it back to
 			# Importer class, or have a separate data setter class. Also,
 			# _apply_cutdata_to_shot is still on Importer, so theres no rhyme or
 			# reason to this at all
-			changes = self.APP.set_shot_data(cut, shot, self.dry_run)
+			changes = self.appOld.set_shot_data(cut, shot, self.dry_run)
 			self.changes[code].update(changes)
 		else:
 			self.changes[code]['create_shot'] = True
 			shot = Shot()
 			_log('CREATE SHOT %s' % code, spaces=4)
-			self.APP.set_shot_data(cut, shot)
+			self.appOld.set_shot_data(cut, shot)
 			if not self.dry_run:
 				shot.add_to_session()
 			self.shots_new.append(shot)
@@ -526,11 +528,11 @@ EDL_START = 900130
 MOVIE_START = 899874
 VERSION_OFFSET = (EDL_START - MOVIE_START) + 2
 
-def create_version(app, project, sequence, shot, cut, paths, dry_run, changes):
+def create_version(appx, project, sequence, shot, cut, paths, dry_run, changes):
 	# todo: Check if version exists
 	movie = Path(paths['movie'])
-	version_code = app.get_versionname(project, sequence, shot, cut, paths, movie)
-	version_code.replace('_v001','')
+	version_code = appx.get_versionname(project, sequence, shot, cut, paths, movie)
+	version_code.replace('_v001','') # why remove v001?
 	#version_code = '%s_%s' % (shot['code'], movie.stem[7:]) # goddamn hack whore
 	version = None
 	if shot.versions:
@@ -618,7 +620,7 @@ class EditPaths(sdict):
 	"""
 	_repr_html_ = qshot._ipython.import_animatic__ImportSequence
 
-	def __init__(self, app, projectname, seqname, import_dir,
+	def __init__(self, appx, projectname, seqname, import_dir,
 		         custom_edit_name = False,
 		         path_overrides = None,
 		         version = 1,
@@ -628,11 +630,11 @@ class EditPaths(sdict):
 		self.path_overrides = path_overrides = (path_overrides or {})
 		self.version = version
 
-		self.APP = app
-		isinstance(app, ImportEdlApp)
+		self.appOld = appx
+		isinstance(appx, ImportEdlApp)
 
 		self._args = locals().copy()
-		del(self._args['self'], self._args['app'], self._args['swallow'])
+		del(self._args['self'], self._args['appx'], self._args['swallow'])
 
 		import_dir = Path(import_dir).fslash
 		if '{' in import_dir:
@@ -746,12 +748,12 @@ def check_cut_duration():
 
 
 class ChangeList(object):
-	def __init__(self, app, importer, dry_run=False, **data):
+	def __init__(self, appx, importer, dry_run=False, **data):
 		self.importer = importer
 		self.dry_run = dry_run
 		self.data = data
-		self.APP = app
-		isinstance(app, ImportEdlApp)
+		self.appOld = appx
+		isinstance(appx, ImportEdlApp)
 
 		self.data.update({
 			'qshot_version': qshot.__detailed_version__,
@@ -831,10 +833,10 @@ class ChangeList(object):
 class _ChangePreview(sdict):
 	_repr_html_ = qshot._ipython.import_animatic__ImportSequence
 
-	def __init__(self, app, importer, project, sequence, shots):
-		self.APP = app
+	def __init__(self, appx, importer, project, sequence, shots):
+		self.appOld = appx
 		self._importer = importer
-		isinstance(app, ImportEdlApp)
+		isinstance(appx, ImportEdlApp)
 		isinstance(importer, Importer)
 		imp = importer
 		cuts = imp.cuts#edl.EditList(imp.paths['edl'])
@@ -924,11 +926,11 @@ class _ChangePreview(sdict):
 
 
 class ExportAudio(object):
-	def __init__(self, app, project, sequence, shots, custom_edit_name=False,
+	def __init__(self, appx, project, sequence, shots, custom_edit_name=False,
 	             paths = None, version = None):
-		self.APP = app
+		self.appOld = appx
 		self.paths = paths
-		isinstance(app, ImportEdlApp)
+		isinstance(appx, ImportEdlApp)
 
 		self.result = None
 		if isinstance(project, basestring):
@@ -944,7 +946,7 @@ class ExportAudio(object):
 
 ##		self.import_dir = import_dir
 ##
-##		self.paths = self.APP.get_editpaths(self.project.code, self.sequence.code,
+##		self.paths = self.appOld.get_editpaths(self.project.code, self.sequence.code,
 ##				                            import_dir,
 ##				                            custom_edit_name=False,
 ##				                            path_overrides = {'mov': path_movie,
@@ -1059,7 +1061,7 @@ class ImportEdlApp(Application):
 
 	def get_importer(self, **kwargs):
 		"""Init the ``Importer``. Override this method to use a custom version."""
-		args = dict(app=self,
+		args = dict(appx=self,
 				    paths = self.paths,
 				    project = self.project,
 				    sequence = self.sequence,
@@ -1123,8 +1125,18 @@ class ImportEdlApp(Application):
 		self._changelist = ChangeList(self, self.importer, *args, **kwargs)
 		return self._changelist
 
+	def create_thumbnails(self, overwrite=False):
+		if not self.importer:
+			self.importer = self.get_importer()
+		if not self.importer.shots_all:
+			if not self.importer.shots:
+				self.importer._get_database_records()
+			self.importer.shots_all = sorted(self.importer.shots.values(), key=lambda s: s.code) # hack
+		self.importer.create_thumbnails(overwrite=overwrite)
+
+
 	def export_audio(self, execute=True, overwrite=False, skip_existing=True, **kwargs):
-		# (self, app, project, sequence, shots, import_dir, custom_edit_name=False,
+		# (self, appx, project, sequence, shots, import_dir, custom_edit_name=False,
 		#        path_movie='', path_audio='', path_edl='', version = None):
 		if not self.importer:
 			self.importer = self.get_importer()
@@ -1164,7 +1176,7 @@ class ImportEdlApp(Application):
 		return name
 
 	def set_shot_data(self, cut, shot, dry_run=False): # plugin/hook
-		# set_shot_data() is located on APP, not Importer. Kind'a stupid, but it
+		# set_shot_data() is located on App, not Importer. Kind'a stupid, but it
 		# makes overriding the method easier. We should probably move it back to
 		# Importer class, or have a separate data setter class. Also,
 		# _apply_cutdata_to_shot is still on Importer, so theres no rhyme or
@@ -1187,8 +1199,8 @@ class ImportEdlApp(Application):
 
 
 class Html(object):
-	def __init__(self, app):
-		self._app = app
+	def __init__(self, appx):
+		self._app = appx
 
 	@property
 	def shots(self):
@@ -1260,7 +1272,9 @@ class SolanImportApp(ImportEdlApp):
 
 def _extract_shotdata(shots, strip_thumbnails=False):
 	pickleshots = {}
-	for k,s in shots.items():
+	if isinstance(shots, dict):
+		shots = shots.values()
+	for s in shots:
 		s = s.extract()
 		#s['CUT'] = s['CUT'].__dict__
 		s.pop('CUT', None)
@@ -1301,10 +1315,12 @@ if __name__=='__main__':
 	print __file__
 
 	#---------------------------------------------------------------------------
-	app = ImportEdlApp(**ARGS)
-	#app.preview()
-	#app.import_sequence(dry_run=False, create_thumbnails=False)
-	app.export_audio(overwrite=True)
+	appx = ImportEdlApp(**ARGS)
+	#appx.cuts
+	#appx.preview()
+	appx.import_sequence(dry_run=False, create_thumbnails=False)
+	appx.export_audio(overwrite=True)
+	appx.create_thumbnails(overwrite=False)
 	#---------------------------------------------------------------------------
 
 	print '\n\n' + ('-=+=' * 50)
@@ -1312,17 +1328,17 @@ if __name__=='__main__':
 	print pprint.pformat(sys.path)
 
 	print '\n\nCHANGES:'
-	print pprint.pformat(app.importer.changes)
+	print pprint.pformat(appx.importer.changes)
 
 	print '\n\nAPP.ARGS:'
-	print pprint.pformat(app.args)
+	print pprint.pformat(appx.args)
 
 	print '\n\nPATHS:'
-	print pprint.pformat(app.paths.__dict__)
+	print pprint.pformat(appx.paths.__dict__)
 
 	print '\n\nAPP.IMPORTER'
 	impr = {}
-	for k,v in app.importer.__dict__.items():
+	for k,v in appx.importer.__dict__.items():
 		if isinstance(v, (list, dict, bool, basestring, int, float)):
 			impr[k] = v
 		#else:

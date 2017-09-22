@@ -30,7 +30,7 @@ class Grid:
 ##		self.RECEIVED.append(bugfixwhore)
 ##
 ##		# Always call App.validator when setting values, although its only used on Asset.code now.
-##		if not self.APP.validate(self.page_type, column, value, rowdata):
+##		if not self.appx.validate(self.page_type, column, value, rowdata):
 ##			# Just reload whole grid, so updated value is removed.
 ##			# Of course this should be done in a  better way
 ##			self.reload()
@@ -41,7 +41,7 @@ class Grid:
 ##			# and just single row otherwise. Clean up later
 ##			rowdata = [rowdata]
 ##
-##		self.APP.window.setCursor(Qt.BusyCursor)
+##		self.appx.window.setCursor(Qt.BusyCursor)
 ##
 ##		# TAKE HACK
 ##		if isinstance(rowdata, list):
@@ -63,7 +63,7 @@ class Grid:
 ##		if isinstance(rowdata, api.Entity):
 ##			rowdata = [rowdata]
 ##
-##		changed_records = self.APP.set_value(rowdata[0]['entity_type'],
+##		changed_records = self.appx.set_value(rowdata[0]['entity_type'],
 ##	                                         [d['id'] for d in rowdata],
 ##	                                         column['code'],
 ##	                                         value)
@@ -71,7 +71,7 @@ class Grid:
 ##		self._after_data_changed(column['code'], value, changed_records,
 ##			                     highlight=highlight)
 ##
-##		self.APP.window.setCursor(Qt.ArrowCursor)
+##		self.appx.window.setCursor(Qt.ArrowCursor)
 
 
 

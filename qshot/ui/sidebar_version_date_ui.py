@@ -103,9 +103,9 @@ class Ui_Form(object):
 
 		self.retranslateUi(Form)
 		self.w_before_after.setCurrentIndex(1)
-		QtCore.QObject.connect(self.enable_filters, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.widget.setEnabled)
-		QtCore.QObject.connect(self.w_until, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_until_date.setEnabled)
-		QtCore.QObject.connect(self.w_until, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_before_after.setDisabled)
+		self.enable_filters.clicked.connect(self.widget.setEnabled)
+		self.w_until.clicked.connect(self.w_until_date.setEnabled)
+		self.w_until.clicked.connect(self.w_before_after.setDisabled)
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):

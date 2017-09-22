@@ -7,7 +7,13 @@ import publish_scratch
 
 
 class DefaultFile(qshot.sdict):
-	pass
+	def __init__(self, *args, **kwargs):
+		super(DefaultFile, self).__init__(*args, **kwargs)
+		self.is_public = None
+		self.is_master = None
+		self.is_file = True
+		self.is_dir = False
+
 class CockSucker(qshot.sdict):
 	pass
 

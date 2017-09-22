@@ -215,7 +215,10 @@ class _DragDropMixin(QtCore.QObject):
 					if dataAt._columnConfig.datatype=='bool': # 2.6.5 gridCheckBox
 						# Todo: Having to emit dataChanged constantly while hovering
 						# checkbox columns - otherwise, cell may not refresh when mouse leaves hover area
-						self.model().dataChanged.emit(indexAt, indexAt)
+						if qshot._QT5:
+							self.model().dataChanged.emit(indexAt, indexAt, [Qt.DisplayRole])
+						else:
+							self.model().dataChanged.emit(indexAt, indexAt)
 
 				# deprecated in dev branch
 				#def restoreCursor():
@@ -240,13 +243,19 @@ class _DragDropMixin(QtCore.QObject):
 				else:
 					# Emit dataChanged, so that the filmstrip updates (perhaps we can use repaint?)
 					if dataAt.__class__.__name__=='FilmStripCell':
-						self.model().dataChanged.emit(indexAt, indexAt)
+						if qshot._QT5:
+							self.model().dataChanged.emit(indexAt, indexAt, [Qt.DisplayRole])
+						else:
+							self.model().dataChanged.emit(indexAt, indexAt)
 					self._underCursor['index'] = indexAt
 					self._underCursor['data'] = dataAt
 
 					# Emit dataChanged, so that the filmstrip updates (perhaps we can use repaint?)
 					if SIGNALS:
-						self.model().dataChanged.emit(indexAt, indexAt)
+						if qshot._QT5:
+							self.model().dataChanged.emit(indexAt, indexAt, [Qt.DisplayRole])
+						else:
+							self.model().dataChanged.emit(indexAt, indexAt)
 
 		if self._resizingColumns:
 			self._updateThumbnailSize()
@@ -256,9 +265,6 @@ class _DragDropMixin(QtCore.QObject):
 
 
 	def _startDragging(self, event):
-		from qshot.gui.main_config import DRAGDROP_HACK_USJA_BUSJA as dragOptions
-		from qshot import Path
-		import view_drag_drop
 		DRAG_ACTION = None
 		indexAt = self._drag['indexAt']
 
@@ -277,94 +283,100 @@ class _DragDropMixin(QtCore.QObject):
 		print 'dragging %i files' % len(slected)
 
 		isWithinDragArea = True
-		if 1:
-			pixmap = self._getDragImage(slected, indexAt)
-			mimeData = QtCore.QMimeData()
+		mimeData, pixmap = self._dragHandler(slected, indexAt)
+		if mimeData is None:
+			return
+		# create the drag
+		drag = QtGui.QDrag(self)
+		drag.setMimeData(mimeData)
+		drag.setPixmap(pixmap)
+		#drag.setHotSpot(event.pos())
+		dropAction = drag.exec_(Qt.CopyAction, Qt.CopyAction)
 
-			# set pickled row data. This is used when
-			sourcedata = indexAt.internalPointer().sourceData()
-			sourcedata = sourcedata.copy()
+	def _dragHandler(self, slected, indexAt):
+		"""Qshot specific code"""
+		from qshot import Path
+		import view_drag_drop
+		from qshot.gui.main_config import DRAGDROP_HACK_USJA_BUSJA as dragOptions
 
-			for k, v in sourcedata.items():
-				if v is None or isinstance(v, dict):
-					continue
-				if isinstance(v, Path):
-					sourcedata[k] = unicode(v)
-				elif not isinstance(v, (basestring, int, float)):
-					sourcedata[k] = unicode(v)
+		pixmap = self._getDragImage(slected, indexAt)
+		mimeData = QtCore.QMimeData()
 
-			try:
-				mimeData.setData('application/qgrid_dragdrop', cPickle.dumps(sourcedata))
-			except:
-				pass
-			mimeData.setData('dragSource', str(id(self)))
-			mimeData.setData('entity_type', sourcedata['entity_type'])
+		# set pickled row data. This is used - among other things - when dropping to Maya
+		sourcedata = indexAt.internalPointer().sourceData()
+		sourcedata = sourcedata.copy()
 
-			if sourcedata['entity_type'] == 'Note':
-				mimeData.setData('note_id', sourcedata['id'])
-				mimeData.setText("  ### Please drop this note on a shot ###")
+		for k, v in sourcedata.items():
+			if v is None or isinstance(v, dict):
+				continue
+			if isinstance(v, Path):
+				sourcedata[k] = unicode(v)
+			elif not isinstance(v, (basestring, int, float)):
+				sourcedata[k] = unicode(v)
 
-			elif sourcedata['entity_type'] == 'Shot':
-				mimeData.setData('shot_id', str(sourcedata['id']))
-				if dragOptions['Shot']=='nukeReadNode':
-					view_drag_drop.drag_to_nuke('Shot', slected, mimeData)
-				else:
-					view_drag_drop.dragFile('Shot', dragOptions['Shot'], slected, mimeData)
-					DRAG_ACTION = Qt.CopyAction
+		try:
+			mimeData.setData('application/qgrid_dragdrop', cPickle.dumps(sourcedata))
+		except:
+			pass
+		mimeData.setData('dragSource', str(id(self)))
+		mimeData.setData('entity_type', sourcedata['entity_type'])
 
-			elif sourcedata['entity_type'] in ('Take', 'Version'):
-				if dragOptions['Shot']=='nukeReadNode':
-					view_drag_drop.drag_to_nuke(sourcedata['entity_type'],
-					                            sourcedata, mimeData)
-				else:
-					view_drag_drop.dragFile(sourcedata['entity_type'],
-					                        dragOptions['Shot'], slected, mimeData)
+		if sourcedata['entity_type'] == 'Note':
+			mimeData.setData('note_id', sourcedata['id'])
+			mimeData.setText("  ### Please drop this note on a shot ###")
 
-			elif sourcedata['entity_type'] == 'Movie':
-				paths = [os.path.normpath(x['path_base']) for x in slected]
-				mimeData.setUrls(map(QtCore.QUrl.fromLocalFile, paths))
-
+		elif sourcedata['entity_type'] == 'Shot':
+			mimeData.setData('shot_id', str(sourcedata['id']))
+			if dragOptions['Shot']=='nukeReadNode':
+				view_drag_drop.drag_to_nuke('Shot', slected, mimeData)
 			else:
-				operation = 'reference'
-				paths = []
-				entity_type = slected[0]['entity_type']
-				if entity_type=='Shot':
-					slected = [slected[0]]
-					operation = 'open'
+				view_drag_drop.dragFile('Shot', dragOptions['Shot'], slected, mimeData)
+				DRAG_ACTION = Qt.CopyAction
 
-				paths = self._getDragFiles(entity_type, slected)
+		elif sourcedata['entity_type'] in ('Take', 'Version'):
+			if dragOptions['Shot']=='nukeReadNode':
+				view_drag_drop.drag_to_nuke(sourcedata['entity_type'],
+			                                sourcedata, mimeData)
+			else:
+				view_drag_drop.dragFile(sourcedata['entity_type'],
+			                            dragOptions['Shot'], slected, mimeData)
 
-				if not paths:
-					return
-
-				if any([e['error'] for e in paths]):
-					self.showPopupMessage(
-						'<br>'.join([e['error'] for e in paths if e['error']]),
-						showWhileMouseDown = True,
-						timeout = 1000,
-						pos = event.pos()
-					)
-
-				# for assets, use custom drag metadata format, in order to drag drop assets into Maya
-				# TODO: Different drag options for shots/seqs: Maya Nuke Premiere etc
-				if entity_type in ('Asset', 'Shot'):
-					paths = 'qshot_drag|%s|%s||%s' % (entity_type, operation, paths)
-					mimeData.setUrls([QtCore.QUrl.fromLocalFile(paths)])
-				else:
-					# two different path keys around here - path and filepath
-					paths = [p.get('path', p.get('filepath')) for p in paths]
-					urls = map(QtCore.QUrl.fromLocalFile, paths)
-					mimeData.setUrls(urls)
-
-			# create the drag
-			drag = QtGui.QDrag(self)
-			drag.setMimeData(mimeData)
-			drag.setPixmap(pixmap)
-			#drag.setHotSpot(event.pos())
-			dropAction = drag.exec_(Qt.CopyAction, Qt.CopyAction)
+		elif sourcedata['entity_type'] == 'Movie':
+			paths = [os.path.normpath(x['path_base']) for x in slected]
+			mimeData.setUrls(map(QtCore.QUrl.fromLocalFile, paths))
 
 		else:
-			event.ignore()
+			operation = 'reference'
+			paths = []
+			entity_type = slected[0]['entity_type']
+			if entity_type=='Shot':
+				slected = [slected[0]]
+				operation = 'open'
+
+			paths = self._getDragFiles(entity_type, slected)
+
+			if not paths:
+				return None, None
+
+			if any([e['error'] for e in paths]):
+				self.showPopupMessage(
+			        '<br>'.join([e['error'] for e in paths if e['error']]),
+			        showWhileMouseDown = True,
+			        timeout = 1000,
+			        pos = event.pos()
+			    )
+
+			# for assets, use custom drag metadata format, in order to drag drop assets into Maya
+			# TODO: Different drag options for shots/seqs: Maya Nuke Premiere etc
+			if entity_type in ('Asset', 'Shot'):
+				paths = 'qshot_drag|%s|%s||%s' % (entity_type, operation, paths)
+				mimeData.setUrls([QtCore.QUrl.fromLocalFile(paths)])
+			else:
+				# two different path keys around here - path and filepath
+				paths = [p.get('path', p.get('filepath')) for p in paths]
+				urls = map(QtCore.QUrl.fromLocalFile, paths)
+				mimeData.setUrls(urls)
+		return mimeData, pixmap
 
 	def _getDragPath(self, x):
 		filepath = ''
@@ -449,6 +461,9 @@ class _DragDropMixin(QtCore.QObject):
 		initiate dragging a row. By default, this is the top 20 pixels of the
 		thumbnail cell.
 		"""
+		#if self.APP_HACK.__name__=='qload':
+		#	return True
+
 		if isinstance(self, QtGui.QTreeView):
 			itemAt = itemAt or indexAt.internalPointer()
 			if not itemAt:
@@ -490,6 +505,8 @@ class _DragDropMixin(QtCore.QObject):
 		 * The middle mouse button is down.
 		 * The user is hovering the upper 20 pixels of the thumbnail cell.
 		 '''
+		#if self.APP_HACK.__name__=='qload':
+		#	return True
 
 		if not self.gridConfig['enableDragXXX']:
 			return False
@@ -509,13 +526,12 @@ class _DragDropMixin(QtCore.QObject):
 
 		if isinstance(self, QtGui.QListView) and isInDragArea:
 			return True
-
 		return isInDragArea\
 		       and itemAt.columnConfig(indexAt).datatype \
 		       in ('filmstrip','thumbnail','image')
 
 
-	def dragEnterEvent(self, event):
+	def _dragEnterEvent(self, event):
 		if event.mimeData().hasUrls()\
 		   or str(event.mimeData().data('entity_type'))=='Note':
 			# only accept drags that have urls - ie dragged from
@@ -527,7 +543,7 @@ class _DragDropMixin(QtCore.QObject):
 			event.ignore()
 
 
-	def dragMoveEvent(self, event):
+	def _dragMoveEvent(self, event):
 		if str(event.mimeData().data('dragSource')) == str(id(self)):
 			event.ignore()
 			return
@@ -546,7 +562,7 @@ class _DragDropMixin(QtCore.QObject):
 			}
 
 
-	def dropEvent(self, event):
+	def _dropEvent(self, event):
 		self.__debug('')
 		if str(event.mimeData().data('entity_type'))=='Note':
 			# cheap Note drag hack
@@ -588,13 +604,23 @@ class _DragDropMixin(QtCore.QObject):
 
 		for url in event.mimeData().urls():
 			if isinstance(url, QtCore.QUrl): # probably dont need this
-				url_str = url.toString()
-				if 'http:' in url_str.lower() or 'https:' in url_str.lower():
-					filename = self._downloadImage(url_str)
+				urlString = url.toString()
+				if 'http:' in urlString.lower() or 'https:' in urlString.lower():
+					filename = self._downloadImage(urlString)
 					if filename:
 						filepaths.append(filename)
 				else:
-					filepaths.append(unicode(url.toLocalFile()))
+					# Possible solution if this won't work on OsX, not tested:
+					#     from Foundation import NSURL
+					#     localFile = str(NSURL.URLWithString_(str(url.toString())).filePathURL().path())
+					#     https://gist.github.com/benjaminirving/f45de3bbabbcacd3ca29
+					localFile = unicode(url.toLocalFile())
+					if not localFile:
+						# QUrl.toLocalFile() just returns an empty string (in PySide and PyQt5)
+						import urllib
+						localFile = urllib.unquote(urlString)
+					if localFile:
+						filepaths.append(localFile)
 			else:
 				filepaths.append(unicode(url.toLocalFile()))
 
@@ -603,7 +629,6 @@ class _DragDropMixin(QtCore.QObject):
 		dataAtPointer = (internalPointer.getRowCell(index.column())
 		                 if internalPointer else None)
 
-		print '\t','\n\t'.join(filepaths)
 		if SIGNALS:
 			self.receivedDropShit.emit(self, dataAtPointer, filepaths)
 
@@ -816,7 +841,7 @@ class _ViewBase(_DragDropMixin):
 			self.setObjectName(str(self))
 		else:
 			self.setObjectName('%s-%s' % (objectName, self.__class__.__name__))
-		qtdb.monitor_qobject_lifetime(self, self.objectName())
+		qtdb.monitor_qobject_lifetime(self)
 
 
 		self.CONTROLLER = controller
@@ -827,7 +852,7 @@ class _ViewBase(_DragDropMixin):
 		self.isEditing = False
 
 		# 0: Not focused, 1: focused, 2: set after first mousePress
-		self_focused = 0
+		self._focused = 0
 
 		self.groupBy = groupBy
 		self.sortBy = sortBy
@@ -842,16 +867,16 @@ class _ViewBase(_DragDropMixin):
 			self.setSty2leSheet('{noFocus}{header}'.format(**self._styleSheets))
 
 		self.setMouseTracking(True)
-		self.setAcceptDrops(gridConfig['acceptDropXXX'])
+		self.setAcceptDrops(bool(gridConfig['acceptDropXXX']))
 		self._drag = {
 			    'mouseDown': False,
 			    'indexAt': None,
 			    'isDragging': False
 			}
 		if KEYPRESS:
-			self._delayedSignalProxy = \
-				qshot.qt.delayedSignalProxy.SignalProxy(
-				        self._delayedSignalReceiver, 0.2, self._emitDelayedSignal)
+			from qshot.qt.delayedSignalProxy import SignalProxy
+			self._delayedSignalProxy =SignalProxy(self,
+			                                      self._delayedSignalReceiver, 0.2, self._emitDelayedSignal)
 
 		self.setContextMenuPolicy(Qt.CustomContextMenu)
 		self.customContextMenuRequested.connect(self.contextMenu)
@@ -860,13 +885,13 @@ class _ViewBase(_DragDropMixin):
 ##			colorScheme = qshot.qt.darkscheme.DarkScheme(lazy=True)
 ##			colorScheme.applyViewScheme(self)
 
-	def focusInEvent(self, event):
+	def _focusInEvent(self, event):
 		if qshotConfig.SHOW_GRID_FOCUS or 'qshot-dev' in __file__:
 			self.setStyleSheet('{focused}{header}'.format(**self._styleSheets))
 		# 0: Not focused, 1: focused, 2: set after first mousePress
 		self._focused = 1
 
-	def focusOutEvent(self, event):
+	def _focusOutEvent(self, event):
 		if qshotConfig.SHOW_GRID_FOCUS or 'qshot-dev' in __file__:
 			self.setStyleSheet('{focused}{noFocus}'.format(**self._styleSheets))
 		# 0: Not focused, 1: focused, 2: set after first mousePress
@@ -975,7 +1000,9 @@ class _ViewBase(_DragDropMixin):
 		selectionModel.blockSignals(False)
 
 		if not blockSignals:
-			self._emit_ALL_selectionChanged()
+			# deprecated 2017-07 self._emit_ALL_selectionChanged()
+			self._emit_AFTER_selectionChanged()
+
 
 		if SIGNALS:
 			self.model().layoutChanged.emit()
@@ -1047,20 +1074,20 @@ class _ViewBase(_DragDropMixin):
 			#_DEBUG('_emit_AFTER_selectionChanged() > self.signal_afterSelectionChanged_INDEXES.emit(self, selectedIndexes)')
 			self.signal_afterSelectionChanged_INDEXES.emit(self, selectedIndexes)
 
-	def _emit_ALL_selectionChanged(self):
-		return
-		if not SIGNALS:
-			return
-		self.__debug('')
-
-		if qshotConfig.EMIT_DATA:
-			selected = self.getSelected()
-			self.signal_selectionChanged_DATA.emit(self, selected)
-			self.signal_afterSelectionChanged_DATA.emit(self, selected)
-		if qshotConfig.EMIT_INDEXES:
-			selectedIndexes = self.getSelectedIndexes('_ViewBase._emit_ALL_selectionChanged')
-			self.signal_selectionChanged_INDEXES.emit(self, selectedIndexes)
-			self.signal_afterSelectionChanged_INDEXES.emit(self, selectedIndexes)
+# deprecated 2017-07
+##	def _emit_ALL_selectionChanged(self):
+##		if not SIGNALS:
+##			return
+##		self.__debug('')
+##
+##		if qshotConfig.EMIT_DATA:
+##			selected = self.getSelected()
+##			self.signal_selectionChanged_DATA.emit(self, selected)
+##			self.signal_afterSelectionChanged_DATA.emit(self, selected)
+##		if qshotConfig.EMIT_INDEXES:
+##			selectedIndexes = self.getSelectedIndexes('_ViewBase._emit_ALL_selectionChanged')
+##			self.signal_selectionChanged_INDEXES.emit(self, selectedIndexes)
+##			self.signal_afterSelectionChanged_INDEXES.emit(self, selectedIndexes)
 
 	def __getRows(): pass
 
@@ -1422,8 +1449,7 @@ class _TreeViewHeader(QtGui.QHeaderView):
 
 	def __init__(self, *x):
 		super(_TreeViewHeader, self).__init__(*x)
-		if not QtGui.qt5:
-			self.setMovable(True)
+		self.setMovable(True)
 		self.setStretchLastSection(True)
 
 	def mousePressEvent(self, event):
@@ -1523,7 +1549,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		         classes = None,
 		         model = None,
 
-		         MEGA = None,
+		         APPX = None,
 		         groupBy = None,
 		         sortBy=None,
 
@@ -1544,7 +1570,10 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		_ViewBase.__init__(self, **loc)
 
 		self.__debug('')
-		self.APP_HACK = MEGA or qshot._get_app_from_parent(parent)
+		if APPX:
+			self.APP_HACK = qshot.core.connect_to_app2(self, APPX, 'TreeView')
+		else:
+			self.APP_HACK = None
 		self.DELEGATE_WITH_EDITOR = None
 
 		self.setModel(model)
@@ -1582,7 +1611,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		del(model.setting_sortingEnabled)
 
 		self.viewport().setAttribute(Qt.WA_Hover)
-		self.viewport().setMouseTracking(True) # whats this for? delegate hover?
+		#self.viewport().setMouseTracking(True) # whats this for? delegate hover?
 		#if kw['sortingEnabled']:
 		#	self.header().setClickable(True)
 		self.model().initialLoad = False
@@ -1681,8 +1710,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 
 		#if self.viewConfig['sortingEnabled']:
 		header.setSortIndicatorShown(True)
-		if not QtGui.qt5:
-			header.setClickable(True)
+		header.setClickable(True) # pyqt5 deprecated
 		header.clicked.connect(self.sort)
 
 
@@ -1786,7 +1814,6 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		"""http://doc.qt.io/qt-4.8/qabstractitemview.html#clearSelection"""
 		# this must be set on both classes. Putting it on _ViewBase didnt work. Investigate.
 		super(TreeView, self).clearSelection()
-		print 'CLEAR SELECTION BLOCKED'
 		if not blockSignals:
 			self._emit_ON_selectionChanged()
 
@@ -1824,7 +1851,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 			args = {
 			    'parent': self,
 				'delegateConfig': self.gridConfig['delegates'],
-				'MEGA': self.APP_HACK,
+				'app': self.APP_HACK,
 			    'columnSingle': col,
 				'editable': col['editable'],
 				'underCursor': self._underCursor
@@ -2098,10 +2125,10 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 	# _ViewBase or DragDrop_mixin, but we still have to override the actual slots
 	# on the QTreeView/QList View classes, as they won't work in stupid PySide
 	# otherwise.
-
-	def mousePressEvent(self, event):
-		"""http://doc.qt.io/qt-4.8/qwidget.html#mousePressEvent"""
-		self._mousePressEvent(event)
+##
+##	def mousePressEvent(self, event):
+##		"""http://doc.qt.io/qt-4.8/qwidget.html#mousePressEvent"""
+##		self._mousePressEvent(event)
 
 	def _super_mousePressEvent(self, event):
 		import model
@@ -2110,26 +2137,26 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		model.MOUSE_PRESSED = True
 		super(TreeView, self).mousePressEvent(event)
 
-	def mouseReleaseEvent(self, event):
-		"""http://doc.qt.io/qt-4.8/qwidget.html#mouseReleaseEvent"""
-		self._mouseReleaseEvent(event)
+##	def mouseReleaseEvent(self, event):
+##		"""http://doc.qt.io/qt-4.8/qwidget.html#mouseReleaseEvent"""
+##		self._mouseReleaseEvent(event)
 
 	def _super_mouseReleaseEvent(self, event):
 		import model
 		model.MOUSE_PRESSED = False
 		super(TreeView, self).mouseReleaseEvent(event)
 
-	def mouseMoveEvent(self, event):
-		"""http://doc.qt.io/qt-4.8/qwidget.html#mouseMoveEvent"""
-		self._mouseMoveEvent(event)
+##	def mouseMoveEvent(self, event):
+##		"""http://doc.qt.io/qt-4.8/qwidget.html#mouseMoveEvent"""
+##		self._mouseMoveEvent(event)
 
 	def _super_mouseMoveEvent(self, event):
 		super(QTreeView, self).mouseMoveEvent(event)
 
-	def selectionChanged(self, deselected, selected):
-		"""http://doc.qt.io/qt-4.8/qabstractitemview.html#selectionChanged"""
-		super(TreeView, self).selectionChanged(deselected, selected) # ha! 2015-06-04
-		self._selectionChanged(deselected, selected)
+##	def selectionChanged(self, deselected, selected):
+##		"""http://doc.qt.io/qt-4.8/qabstractitemview.html#selectionChanged"""
+##		super(TreeView, self).selectionChanged(deselected, selected) # ha! 2015-06-04
+##		self._selectionChanged(deselected, selected)
 
 	def closeEditor(self, editor, endEditHint):
 		"""http://doc.qt.io/qt-4.8/qabstractitemview.html#closeEditor"""
@@ -2141,6 +2168,20 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		self.isEditing = False
 		super(TreeView, self).editorDestroyed(editor)
 
+
+# Various slots that exist on both views. Most of these are implemented on
+# _ViewBase or DragDrop_mixin, but we still have to override the actual slots
+# on the QTreeView/QList View classes, as PySide doesn't notice overriden methods
+# in inherited classes.
+TreeView.selectionChanged = TreeView._selectionChanged
+TreeView.mousePressEvent = TreeView._mousePressEvent
+TreeView.mouseReleaseEvent = TreeView._mouseReleaseEvent
+TreeView.mouseMoveEvent = TreeView._mouseMoveEvent
+TreeView.dragEnterEvent = TreeView._dragEnterEvent
+TreeView.dragMoveEvent = TreeView._dragMoveEvent
+TreeView.dropEvent = TreeView._dropEvent
+TreeView.focusInEvent = TreeView._focusInEvent
+TreeView.focusOutEvent = TreeView._focusOutEvent
 
 
 
@@ -2180,13 +2221,17 @@ class ListView(QtGui.QListView, _ViewBase):
 	             gridConfig = None,
 	             columnConfig = None,
 	             objectName = '',
-	             ):
+	             APPX = None,
+	             **swallow):
 		loc = locals().copy()
 		del(loc['self'])
 		QtGui.QListView.__init__(self, parent)
 		_ViewBase.__init__(self, groupBy=None, sortBy=None, **loc)
-		self.APP_HACK = qshot._get_app_from_parent(parent)
 
+		if APPX:
+			self.APP_HACK = qshot.core.connect_to_app2(self, APPX, 'ListView')
+		else:
+			self.APP_HACK = None
 		self._selectedRowsOnMouseDown = []
 		self._classes = classes or {}
 
@@ -2250,7 +2295,6 @@ class ListView(QtGui.QListView, _ViewBase):
 
 	def clearSelection(self, blockSignals=False):
 		super(ListView, self).clearSelection()
-		print 'CLEAR SELECTION BLOCKED'
 		if not blockSignals:
 			self._emit_ON_selectionChanged()
 
@@ -2265,24 +2309,40 @@ class ListView(QtGui.QListView, _ViewBase):
 	# on the QTreeView/QList View classes, as they won't work in stupid PySide
 	# otherwise.
 
-	def mousePressEvent(self, event):
-		self._mousePressEvent(event)
+##	def mousePressEvent(self, event):
+##		self._mousePressEvent(event)
 
 	def _super_mousePressEvent(self, event):
 		super(ListView, self).mousePressEvent(event)
 
-	def mouseReleaseEvent(self, event):
-		self._mouseReleaseEvent(event)
+##	def mouseReleaseEvent(self, event):
+##		self._mouseReleaseEvent(event)
 
 	def _super_mouseReleaseEvent(self, event):
 		super(ListView, self).mouseReleaseEvent(event)
 
-	def mouseMoveEvent(self, event):
-		self._mouseMoveEvent(event)
+##	def mouseMoveEvent(self, event):
+##		self._mouseMoveEvent(event)
 
 	def _super_mouseMoveEvent(self, event):
 		super(ListView, self).mouseMoveEvent(event)
 
-	def selectionChanged(self, deselected, selected):
-		super(ListView, self).selectionChanged(deselected, selected) # ha! 2015-06-04
-		self._selectionChanged(deselected, selected)
+##	def selectionChanged(self, deselected, selected):
+##		super(ListView, self).selectionChanged(deselected, selected) # ha! 2015-06-04
+##		self._selectionChanged(deselected, selected)
+
+
+
+# Various slots that exist on both views. Most of these are implemented on
+# _ViewBase or DragDrop_mixin, but we still have to override the actual slots
+# on the QTreeView/QList View classes, as PySide doesn't notice overriden methods
+# in inherited classes.
+ListView.selectionChanged = TreeView._selectionChanged
+ListView.mousePressEvent = TreeView._mousePressEvent
+ListView.mouseReleaseEvent = TreeView._mouseReleaseEvent
+ListView.mouseMoveEvent = TreeView._mouseMoveEvent
+ListView.dragEnterEvent = TreeView._dragEnterEvent
+ListView.dragMoveEvent = TreeView._dragMoveEvent
+ListView.dropEvent = TreeView._dropEvent
+ListView.focusInEvent = TreeView._focusInEvent
+ListView.focusOutEvent = TreeView._focusOutEvent

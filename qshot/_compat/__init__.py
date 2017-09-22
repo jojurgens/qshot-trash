@@ -120,8 +120,8 @@ class SavedSettings(object):
 			settings['grouping2017'] = _makeGroupingConfig(self, settings['grouping2017'])
 # /end grouping2017 ------------------------------------------------------------
 
-		if hasattr(self.DADDY.APP, 'page'):
-			page = self.DADDY.APP.page()
+		if hasattr(self.DADDY.appx, 'page'):
+			page = self.DADDY.appx.page()
 			if page and getattr(page, '_NAME', None) == u'elias-Shot' \
 			   and self.DADDY._name == 'elias-Assetfile/elias':
 				settings['currentView'] = 'gridView'

@@ -19,9 +19,9 @@ class ViewButtonsController(QtCore.QObject):
 	signal_setThumbSize = QtCore.pyqtSignal(int)
 	signal_viewSliderPressed = QtCore.pyqtSignal()
 
-	def __init__(self, parent, viewController, gridViews):
+	def __init__(self, parent, APPX, viewController, gridViews):
 		super(ViewButtonsController, self).__init__(parent)
-		self.APP_HACK = qshot._get_app_from_parent(parent)
+		self.APP_HACK = qshot.core.connect_to_app2(self, APPX, 'ViewButtonsController')
 
 		self.menuButton = ViewMenuButton(parent)
 		self.menuRow = self.menuButton._menu.viewButtonRow
@@ -60,8 +60,8 @@ class ViewButtonsController(QtCore.QObject):
 		                                          self.parent().signal_reload_grid.emit())
 			# column vis menu
 			menu = qgrid_menus.ColumnsMenu(self.buttonWidget,
-			                         		self.APP_HACK,
-			                         		viewController.COLUMNS)
+			                               self.APP_HACK,
+			                               viewController.COLUMNS)
 			def gagag(X):
 				viewController.gridView.showHideColumn(X)
 			menu.sig_showHideColumn.connect(gagag)
@@ -434,7 +434,7 @@ def _advancedGroupingButtons(toolbar):
 	toolbar.groupingButtons = []
 	for i in range(3):
 		groupButt = QtGui.QPushButton('Group %i' % (i+1))
-		menu = qgrid_menus.GroupingMenu(toolbar, toolbar.APP, toolbar.view_controller.COLUMNS,
+		menu = qgrid_menus.GroupingMenu(toolbar, toolbar.appx, toolbar.view_controller.COLUMNS,
                                         view = toolbar.view_controller.viewManager.gridView)
 		menu.sig_setGrouping.connect(
             lambda col, b=groupButt, level=i: tryToGetMultiGroupingToWork(b, level, col))

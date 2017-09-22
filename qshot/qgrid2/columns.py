@@ -278,6 +278,7 @@ class Column(DictMixin):
 	    'nicename': '',            # str                   Same as ``code``, but it *should* be the same as ``nicename``.
 	    'datatype': 'str',         # str                   *str, int, float, bool* - any others? Rename to dataType.
 	    'editable': False,         # bool       False      Make column editable.
+	    'copyText': True,          # bool       False      Show readOnly editor on none-editable columns.
 	    'grouping': True,          # bool       True       Grouping enabled for this column.
 	    'columnGroup': None,       #
 	    'hidden': False,           # bool       False      Column is hidden by default.

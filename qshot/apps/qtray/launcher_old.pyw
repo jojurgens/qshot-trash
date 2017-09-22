@@ -762,12 +762,12 @@ def _get_maya_versions():
 
 def main(cx_freeze=False):
 	import sys
-	app = QtGui.QApplication(sys.argv)
+	qapp = QtGui.QApplication(sys.argv)
 	window = QLaunch(cx_freeze=cx_freeze)
 	#window.setWindowIcon(qicons.launcher.launch.QIcon)
 	window.show()
 	#print 'Loaded Qload in %s secs' % round(time.time()-TM, 3)
-	app.exec_()
+	qapp.exec_()
 	sys.exit(0)
 
 if __name__ == "__main__":

@@ -15,20 +15,23 @@ C:\qvisten_pipeline\programfiles\rv\src\python\sgtk\bundle_cache\manual\tk-core\
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone
 # Python, change this here
 _executable = sys.executable.lower()
-QT_VERSION = 'PyQt5' if ('python27x64' in _executable
-                         or 'minicondaXXX' in _executable) else 'PyQt4'
-if 'miniconda2-qt4' in _executable:
-	QT_VERSION = 'PyQt4'
+QT_VERSION = 'PyQt5' if 'qt5' in _executable else 'PyQt4'
 
 if _executable.endswith('rv.exe'): # os.name!
 	import qshot_rv.rv_gui # ...rv\plugins\Python\qshot_rv\rv_qshot.py
 	QT_VERSION = qshot_rv.rv_gui.QT_VERSION
-
-elif 'maya2017' in _executable:
+elif any([x in _executable for x in ('maya2017', 'maya2018', 'nuke11')]):
 	QT_VERSION = 'PySide2'
-
 elif any([x in _executable for x in ('MAYA SCHMAYA', 'hiero', 'nuke')]):
 	QT_VERSION = 'PySide'
+
+_PYQT    = QT_VERSION.startswith('PyQt')
+_PYQT4   = QT_VERSION=='PyQt4'
+_PYQT5   = QT_VERSION=='PyQt5'
+_PYSIDE  = QT_VERSION.startswith('PySide')
+_PYSIDE1 = QT_VERSION=='PySide'
+_PYSIDE2 = QT_VERSION=='PySide2'
+_QT5 = _PYQT5 or _PYSIDE2
 
 MAYA = 'maya' in _executable
 del(_executable)
@@ -41,7 +44,6 @@ SCHEME = 'dark'
 _version_txt = os.path.dirname(__file__) + '/version.txt'
 if not os.path.exists(_version_txt):
 	_version_txt = os.path.dirname(os.path.dirname(__file__)) + '/version.txt' # cxfreeze
-
 
 def _get_version_info():
 	try:
@@ -432,7 +434,7 @@ class Application(object):
 				css = darkcss.default_stylesheet()
 				self.window.setStyleSheet(css)
 		if plastique:
-			if QT_VERSION=='PyQt5':
+			if _PYQT5:
 				self.qapplication().setStyle('Fusion')
 			else:
 				self.qapplication().setStyle('Plastique')
@@ -441,8 +443,7 @@ class Application(object):
 
 	def set_widget_stylesheet(self, name, widget, *args, **kwargs):
 		import weakref
-		import qshot.configg.gui
-		if qshot.configg.gui.SCHEME == 'light':
+		if SCHEME == 'light':
 			import qshot.configg.colors.light_stylesheet as stylesheet
 		else:
 			import qshot.configg.colors.dark_stylesheet as stylesheet
@@ -461,8 +462,6 @@ class Application(object):
 		return style
 
 	def exec_(self, exit_on_close=True, dark_scheme=True, plastique=True, splashscreen=None):
-		if MAYA:
-			raise RuntimeError('Cannot call QApplication.exec_() in Maya')
 		qapp = self.qapplication()
 		if not self.window:
 			self.build_gui()
@@ -473,8 +472,9 @@ class Application(object):
 			if splashscreen:
 				splashscreen.hide()
 			self.window.show()
-
-		if exit_on_close:
+		if MAYA:
+			warnings.warn('Cannot call QApplication.exec_() in Maya')
+		elif exit_on_close:
 			sys.exit(qapp.exec_())
 		else:
 			qapp.exec_()
@@ -1214,14 +1214,17 @@ def _init_qt():
 			# Let's just asume this has already been done; it will fail soon enough otherwise
 			pass
 		from PyQt4 import QtCore, QtGui
+		QtWidgets = QtGui
 	elif QT_VERSION=='PyQt5':
-		from PyQt5 import QtCore, QtGui
+		from PyQt5 import QtCore, QtGui, QtWidgets
+	elif QT_VERSION=='PySide2':
+		from PySide2 import QtCore, QtWidgets, QtGui
 	else:
 		from PySide import QtCore, QtGui
-	Qt = QtCore.Qt
+		QtWidgets = QtGui
 
-	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
-	return QtCore, QtGui, Qt, qapp
+	qapp = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+	return QtCore, QtGui, QtWidgets, QtCore.Qt, qapp
 
 
 def show_splashscreen(filename='qshot_3.0.jpg'):
@@ -1231,7 +1234,7 @@ def show_splashscreen(filename='qshot_3.0.jpg'):
 		detailed_version  = _text[1]
 
 	VERSION_COLOR = (44,44,44)
-	QtCore, QtGui, Qt, qapp = _init_qt()
+	QtCore, QtGui, QtWidgets, Qt, qapp = _init_qt()
 	X = {'versionColor': (66,66,66),
 	     'drawLogo': False,
 	     'titleOffsetX': 20,
@@ -1349,7 +1352,7 @@ def show_splashscreen(filename='qshot_3.0.jpg'):
 	return SPLASH
 
 def _show_splashscreen(filename):
-	QtCore, QtGui, Qt, qapp = _init_qt()
+	QtCore, QtGui, QtWidgets, Qt, qapp = _init_qt()
 	SPLASH = None
 	if '\\' in filename	or '/' not in filename:
 		splash_pix_path = filename
@@ -1358,10 +1361,10 @@ def _show_splashscreen(filename):
 	#print os.path.exists(splash_pix_path), splash_pix_path
 
 	splash_pix = QtGui.QPixmap(splash_pix_path)
-	SPLASH = QtGui.QSplashScreen(splash_pix)
+	SPLASH = QtWidgets.QSplashScreen(splash_pix)
 	SPLASH.show()
 
-	QtGui.QApplication.processEvents()
+	QtWidgets.QApplication.processEvents()
 	return SPLASH
 
 _BACKGROUND_IMPORTS = False

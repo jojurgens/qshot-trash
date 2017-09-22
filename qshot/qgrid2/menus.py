@@ -28,7 +28,10 @@ _icons = os.path.dirname(__file__) + '/ui/icons/'
 class _BaseMenu(QtGui.QMenu):
 	def __init__(self, parent, APP_HACK):
 		super(_BaseMenu, self).__init__(parent)
-		self.APP_HACK = APP_HACK
+
+		# This is rebuilt every time it's shown, so don't connect to App
+		self.APP_HACK = qshot.core.connect_to_app2(self, APP_HACK, self.__class__.__name__,
+		                                           persistent=False)
 		self.setTearOffEnabled(True)
 		self.setSeparatorsCollapsible(True)
 		self.DICT = self.__dict__
@@ -215,11 +218,10 @@ class ViewMenu(_BaseMenu):
 
 			self.addSeparator()
 
-
 		# GRID SETTINGS
 		settings = (self.APP_HACK.global_config.savedQsettings.get('qgrid',{})\
 		            if self.APP_HACK else {})
-		actionGroup_click = QtGui.QActionGroup(self, enabled=True)
+		actionGroup_click = QtGui.QActionGroup(self)
 		actionGroup_click.setExclusive(True)
 
 		emit = self.sig_setGlobalGridOption.emit

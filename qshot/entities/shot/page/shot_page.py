@@ -40,11 +40,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	}
 	__log = register_logger(_LOGNAME+'.Page')
 
-	def __init__(self, parent, projectname, **kwargs):
+	def __init__(self, parent, APPX, projectname, **kwargs):
 		self.__log.info('%s.__init__()' % self.__class__.__name__)
 		self.step = None
 		self.pageType = self.page_type
-		super(Page, self).__init__(parent, projectname=projectname, **kwargs)
+		super(Page, self).__init__(parent, APPX, projectname=projectname, **kwargs)
 
 
 	def __build(): pass
@@ -214,9 +214,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 				self.show_error('No sequence selected')
 				return
 			if len(slected_seq) > 1:
-				self.APP.show_error('More than one sequence loaded')
+				self.showAppMessage('error','','More than one sequence loaded')
 				return
-			gui = cr.show_dialog(self.widget, self.page_type,
+			gui = cr.show_dialog(self.widget, self.appx, self.page_type,
 				                 project = self.projectname,
 				                 sequence = slected_seq[0])
 			gui.after_save.connect(after_save)

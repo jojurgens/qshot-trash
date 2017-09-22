@@ -11,6 +11,7 @@
 import os
 import fnmatch
 import qshot
+from qshot import Path
 import lib
 
 MAYA, NUKE, RV, PYTHON = False, False, False, False
@@ -25,7 +26,6 @@ elif qshot.EXECUTABLE == 'rv':
 	RV = True
 else:
 	PYTHON = True
-from qshot import Path
 
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)

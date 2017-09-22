@@ -554,12 +554,11 @@ class ViewContextMenu(QtGui.QMenu):
 
 	signal__reload_data = QtCore.pyqtSignal()
 
-	def __init__(self, parent, MEGA, *x, **xx):
+	def __init__(self, parent, APPX, *x, **xx):
 		super(ViewContextMenu, self).__init__(parent)
 		self._debug('')
 		self.DICT = self.__dict__
-		self.APP = MEGA
-		#self.type = entity_type
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'ViewContextMenu')
 
 		self.selected = parent.getSelected()
 		self.single = len(self.selected)==1

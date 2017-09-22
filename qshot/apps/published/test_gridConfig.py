@@ -29,7 +29,7 @@ class ConfigTestWindow(qshot.qt.window.MainWindow):
 		                                      _refactor_restoreSettings = True,
 		                                      app_id=self.__id__)
 
-		self.config_global = main_config.GuiConfig(self, app_id=self.__id__)
+		self.config_global = main_config.GuiConfig(self, FUCKFAIL, app_id=self.__id__) # missing APPX argument
 		self.config_page = pageConfig or {}
 		self.gridConfig = gridConfig or {}
 		self.config_page = {
@@ -72,7 +72,7 @@ class ConfigTestWindow(qshot.qt.window.MainWindow):
 
 def gui(run=False):
 	if run:
-		app = QtGui.QApplication([])
+		qapp = QtGui.QApplication([])
 
 	stupidHack = ConfigTestWindow(None, None)#, pageConfig)
 	stupidHack.resize(1800, 750)
@@ -83,8 +83,8 @@ def gui(run=False):
 	stupidHack.show()
 
 	if run:
-		app.goddamnWidget = stupidHack
-		sys.exit(app.exec_())
+		qapp.goddamnWidget = stupidHack
+		sys.exit(qapp.exec_())
 	else:
 		return stupidHack
 

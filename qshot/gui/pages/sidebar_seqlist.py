@@ -450,18 +450,26 @@ class SeqListWidget(QtGui.QListWidget):
 		               lambda *x: self.refreshSeqStatuses())
 		menu.exec_(event.globalPos())
 
+
 	def wheelEvent(self, event):
 		'''Cancel scrolling when user reaches end of list, to avoid scrolling parent page'''
-		# this sucks
 		verticalScrollBar = self.verticalScrollBar()
 		minimum = verticalScrollBar.minimum()
 		maximum = verticalScrollBar.maximum()
 		value = verticalScrollBar.value()
 
-		if value >= maximum and event.delta()==-120:
-			self._debug2('')
+		# Usually, delta is 120 when scrolling upwards; -120 when scrolling down
+		if qshot._QT5:
+			delta = event.angleDelta().y()
+		else:
+			delta = event.delta()
+
+		#print 'v:%i, max:%i, min:%s, d:%s' % (value, maximum, minimum, delta)
+		if value >= maximum and delta < 0\
+		   or value<=minimum and delta > 0:
 			return
 		super(SeqListWidget, self).wheelEvent(event)
+
 
 	def refreshSeqStatuses(self):
 		command = (r'%s %s/sql/_maintenance/set_seq_tasks.py %s' \

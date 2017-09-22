@@ -407,7 +407,7 @@ if __name__=='__main__':
 	        'reply_id': 749}
 
 ####	from qshot.qt import QtGui
-####	app = QtGui.QApplication([])
+####	qapp = QtGui.QApplication([])
 ####	widget = QtGui.QWidget()
 ##	try:
 ##		send_mail_when_reply_added(sys.argv[1])

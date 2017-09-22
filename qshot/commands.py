@@ -83,7 +83,7 @@ def get_versiondir(version, *x, **xx):
 	#s4 = get_shotdir('knutsen', 'q002.0', 'q002.0_s001.0', projectpaths=pp)
 
 
-def open_dir(entity_type, entity, projectpaths=None, callback=None):
+def open_dir(entity_type, entity, projectpaths=None, callback=None, widget=None):
 	if entity_type == 'Shot':
 		path = get_shotdir(entity, projectpaths)
 	if entity_type == 'Version':
@@ -204,7 +204,7 @@ def export_excel(what, headers, data, callback=None):
 # scan versiions gui kind'a broken in 3.0. Fix later
 ##def scan_versions_gui(parent, project, shots, steps):
 ##	import qshot.apps.footage.scan_footage as scan
-##	gui = scan.BatchGuiApp(app=None, widget=parent, project=project,
+##	gui = scan.BatchGuiApp(ap p=None, widget=parent, project=project,
 ##	                       what=
 
 

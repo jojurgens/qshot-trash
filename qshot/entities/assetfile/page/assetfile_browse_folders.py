@@ -17,27 +17,27 @@ def WITH(x):
 
 
 class FolderBrowseWidget(QtGui.QWidget):
-	def __init__(self, parent, MEGA):
+	def __init__(self, parent, APPX):
 		#assert parent is not None
 		super(FolderBrowseWidget, self).__init__(parent)
 		#self._widget = QtGui.QWidget(self)
-		self.APP = MEGA
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'FolderBrowseWidget')
 		self.build()
 
 	def build(self):
 		self.projectButton = projectmenu.ProjectMenuButton(self)
 		if WITH(self.projectButton):
-			if self.APP.project:
-				self.projectButton.setProject(self.APP.project)
-				self.projectButton.setText(self.APP.project.get('name', self.APP.project['code']))
-				self.projectButton.changed.connect(lambda prj: self.APP.set_project(prj))
+			if self.appx.project:
+				self.projectButton.setProject(self.appx.project)
+				self.projectButton.setText(self.appx.project.get('name', self.appx.project['code']))
+				self.projectButton.changed.connect(lambda prj: self.appx.set_project(prj))
 
 
-		self.folderList = SearchListWidget(self, self.APP)
+		self.folderList = SearchListWidget(self, self.appx)
 		if WITH(self.folderList):
-			projectname = self.APP.project.get('code')
+			projectname = self.appx.project.get('code')
 			if projectname:
-				self.folderList.load(self.APP.project.get('code'))
+				self.folderList.load(self.appx.project.get('code'))
 			#self.folderList.itemClicked.connect(lambda *x: self._onAssetListClicked(self.folderList, *x))
 		#self._log.debug('_buildSidebar done')
 		mainLayout = QtGui.QVBoxLayout(self)
@@ -49,7 +49,7 @@ class FolderBrowseWidget(QtGui.QWidget):
 			mainLayout.setContentsMargins(0,0,0,0)
 			mainLayout.setSpacing(0)
 
-		if self.APP._gui_settings['sidebar_show_debug_buttons']:
+		if self.appx._gui_settings['sidebar_show_debug_buttons']:
 			debugButtons = QtGui.QHBoxLayout()
 			if WITH(debugButtons):
 				wingButton = qsdebug.build_reload_button(self)
@@ -61,7 +61,7 @@ class FolderBrowseWidget(QtGui.QWidget):
 				                                       QtGui.QSizePolicy.Minimum))
 				mainLayout.insertLayout(0, debugButtons)
 
-##		if self.APP._gui_settings['sidebar_show_workspace_combo']:
+##		if self.appx._gui_settings['sidebar_show_workspace_combo']:
 ##			self._contextComboWidget = QtGui.QWidget(self)
 ##			if WITH(self._contextComboWidget):
 ##				lay = QtGui.QHBoxLayout(self._contextComboWidget)
@@ -84,9 +84,9 @@ class SearchListWidget(QtGui.QWidget):
 	itemClicked = QtCore.Signal(object, int)
 	entitySelectionChanged = QtCore.Signal(list)
 
-	def __init__(self, parent, MEGA):
+	def __init__(self, parent, APPX):
 		super(SearchListWidget, self).__init__(parent)
-		self.APP = MEGA
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'SearchListWidget')
 		self.setContentsMargins(0,0,0,0)
 		lay = QtGui.QVBoxLayout(self)
 		from qshot.qt.widgets.lineEdit import ClearableLineEdit
@@ -94,7 +94,7 @@ class SearchListWidget(QtGui.QWidget):
 		self.searchLine = ClearableLineEdit(self)
 		self.searchLine.setPlaceholderText('Filter Items')
 
-		widget = AssetTocWidget(self, MEGA=MEGA)
+		widget = AssetTocWidget(self, APPX)
 		isinstance(widget, xtree.XTreeWidget)
 		header = QtGui.QTreeWidgetItem(['',"Name"])
 		widget.setHeaderItem(header)
@@ -172,9 +172,9 @@ class AssetTocWidget(xtree.XTreeWidget):
 	_log = register_logger(get_logname(__file__)+'.AssetTocWidget')
 	entitySelectionChanged = QtCore.Signal(list)
 
-	def __init__(self, parent, MEGA):
+	def __init__(self, parent, APPX):
 		super(AssetTocWidget, self).__init__(parent)
-		self.APP = MEGA
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'AssetTocWidget')
 		self._log.info('')
 		self = self
 		header = QtGui.QTreeWidgetItem(['',"Name"])
@@ -192,7 +192,7 @@ class AssetTocWidget(xtree.XTreeWidget):
 		self.setHoverMode(xtree.XTreeWidget.HoverMode.HoverRows)
 		#self.setHoverBackground
 		self.setHoverBackground(QtGui.QBrush(QtGui.QColor('darkgreen')))
-		#if self.APP._gui_settings['multi_select']:
+		#if self.appx._gui_settings['multi_select']:
 		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
 		#self.setStyleSheet("QTreeWidget::item:hover{background-color:#999966;}")
 
@@ -258,8 +258,8 @@ class AssetTocWidget(xtree.XTreeWidget):
 		entities = []
 		for it in items: # it = items[0]
 			key = it.data(1, QtCore.Qt.EditRole)
-			if QtGui.PYSIDE:
-				# Strange bug - tuple is transformed to list
+			if qshot._PYSIDE:
+				# PySide/PyQt incmpatibility - tuple is cast to list
 				key = tuple(key)
 			if key:
 				entities.append(self.lazyAssModelHack[key])
@@ -292,8 +292,8 @@ class QCustomDelegate (QtGui.QItemDelegate):
 ##			#data = m.data(index, QtCore.Qt.EditRole)
 ##		elif column == 1:
 		key = index.model().data(index, QtCore.Qt.EditRole)
-		if QtGui.PYSIDE:
-			# Strange bug - tuple is transformed to list
+		if qshot._PYSIDE:
+			# PySide/PyQt incmpatibility - tuple is cast to list
 			key = tuple(key)
 
 			data = self.parent().lazyAssModelHack[key]

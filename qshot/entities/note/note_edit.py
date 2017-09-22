@@ -34,11 +34,11 @@ class NoteFormController(object):
 	log = register_logger(_LOGNAME+'.NoteFormController')
 	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
 
-	def __init__(self, parent, daddy, config_page, app):
-		self._form = NoteEditArea(parent, daddy, config_page, app)
+	def __init__(self, parent, APPX, daddy, config_page):
+		self._form = NoteEditArea(parent, APPX, daddy, config_page)
 		form, gui = self._form, self._form.gui
 		self.fuckDirty = False
-		self.NoteApp = app
+		self.NoteApp = qshot.core.connect_to_app2(self, APPX, 'NoteFormController')
 
 		import qshot.entities.note.note_application as note_application
 		isinstance(self.NoteApp, note_application.NoteApplication)
@@ -162,12 +162,12 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	note_signal = QtCore.Signal(str, dict)
 
-	def __init__(self, parent, daddy, config_page, app):
+	def __init__(self, parent, APPX, daddy, config_page):
 		super(NoteEditArea, self).__init__(parent)
 		self.log.debug('')
 		self.setObjectName('NoteEditArea')
 
-		self.NoteApp = qshot.connect_to_app(self, app)
+		self.NoteApp = qshot.core.connect_to_app2(self, APPX, 'NoteEditArea')
 		import qshot.entities.note.note_application as napp
 		isinstance(self.NoteApp, napp.NoteApplication)
 
@@ -978,13 +978,15 @@ class Emailer(object):
 
 
 
-def _debugWidget(parent, app):
+def _debugWidget(parent, APPX):
 	dbw = parent.debugWidget = QtGui.QWidget(parent)
 	parent.gui._scrollAreaWidgetContents.layout().insertWidget(0, dbw)
 	lay = QtGui.QHBoxLayout(dbw)
 	dbw.setContentsMargins(0,0,0,0)
 	lay.setContentsMargins(0,0,0,0)
 	dbw.setFixedHeight(20)
+
+	dbw.appx = qshot.core.connect_to_app2(dbw, APPX, '_debugWidget')
 
 	dbw.button_reload = parent.NoteApp.build_reload_button()
 	lay.addWidget(dbw.button_reload)
@@ -999,14 +1001,14 @@ def _debugWidget(parent, app):
 		qtw.PushButton(parent, flat=True, fixedSize=(22, 22),
 		               icon = qicons.Icon(qshot.ROOT_EXTERNAL+ '/logview/atagar.com__section_devLog.png').getQIcon(),
 		               clicked = lambda: parent.note_signal.emit('show_logwindow', {}),
-		               APP = app,
+		               APPX = dbw.appx,
 		               parentLayout=lay)
 
 	dbw.button_restart = \
 		qtw.PushButton(parent, flat=True, fixedSize=(30, 16),
 		               icon = qicons.actions.undo_grey_16.getQIcon(),
 		               clicked = lambda: parent.note_signal.emit('restart_app', {}),
-		               APP = app)
+		               APPX = dbw.appx)
 	lay.addWidget(dbw.button_restart)
 
 	lay.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,

@@ -45,11 +45,11 @@ class ChangeList(QtGui.QMainWindow):
 	signal_command = QtCore.Signal(str, object)
 	showMessages = True
 
-	def __init__(self, parent, app, standalone=True, lazy=False):
+	def __init__(self, parent, APPX, standalone=True, lazy=False):
 		super(ChangeList, self).__init__(parent)
-		self.APP = app
+		self.appx = self.appx = qshot.core.connect_to_app2(self, APPX, 'ChangeList')
 		import app as ms_app
-		isinstance(self.APP, ms_app.MsSyncApp)
+		isinstance(self.appx, ms_app.MsSyncApp)
 		set_windows_app_id('MsProjectSync')
 		self.setWindowIcon(qicons.launcher.gantt.getQIcon())
 
@@ -214,11 +214,11 @@ class ChangeList(QtGui.QMainWindow):
 		project, entity_type = what.split(' ')
 
 		if qshot.DEV:
-			data = self.APP.load(entity_type, project, lazy=True)
+			data = self.appx.load(entity_type, project, lazy=True)
 		else:
 			msg = ''
 			try:
-				data = self.APP.load(entity_type, project, lazy=True)
+				data = self.appx.load(entity_type, project, lazy=True)
 			except msproject.ConnectionError:
 				msg = 'Could not connect to Microsoft Project. Are you sure the program is running?'
 				QtGui.QMessageBox.critical(self, 'Error',
@@ -364,7 +364,7 @@ class ChangeList(QtGui.QMainWindow):
 				syncable_column_names = appconfig.map_column_names('sync_to_project', syncable_columns)
 				message = ('No syncable columns selected.\nFor syncing from {0}, these are: {1}'\
 						   .format(direction, ', '.join(syncable_column_names)))
-				self.APP.show_warning(message, title='Nothing to do here')
+				self.appx.gui.show_warning(message, title='Nothing to do here')
 				return
 
 		if appconfig.SHOW_QUESTIONS:
@@ -576,3 +576,27 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items_last(self):
 		pass
+
+
+def launch(show_splashscreen=True):
+	# ------------------------------------------------------------------------------
+	if __name__=='__main__':
+		import os, sys, imp; x = os.path.dirname(__file__)
+		while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+		imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+		del(x,imp)
+	# ------------------------------------------------------------------------------
+
+	from _qshot_bootstrap import _show_splashscreen, _init_qt
+	import qshot
+	import config as appconfig
+
+	if show_splashscreen:
+		qapp, _splashscreen  = _show_splashscreen('schedule.jpg')
+	else:
+		_splashscreen = None
+		qapp = _init_qt()
+
+	import app
+	gui = app.show_gui(_splashscreen)
+	return app

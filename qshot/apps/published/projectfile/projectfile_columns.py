@@ -18,7 +18,8 @@ else:
 class PublishFileSummaryColumn(qgrid_columns.Column):
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		data = rowDataX.copy()
-		data, filedata = projectfile_scratch._get_display_data(data)
+		siblings = itemX.DATA.sourceData
+		data, filedata = projectfile_scratch._get_display_data(data, siblings)
 		display = projectfile_scratch._html(data, filedata, False)
 
 		entry = {
@@ -70,7 +71,8 @@ class ColumnConfig(fstruct_columns.ColumnConfig):
 		    PublishFileSummaryColumn(width = 350,
 		                             html = True,
 		                             wordwrap = True,
-		                             editable = False),
+		                             editable = False,
+		                             copyText = False),
 			##('summary',        '',       'str',   False,  {'width':350,
 		    ##                                               'html': True,
 		    ##                                               'wordwrap': True,

@@ -262,7 +262,7 @@ class _FilmStripMixin_QT_5_crashy(_FilmStripMixin):
 			self._placeholderImage = QtImageClass(TEST_IMAGE2)
 
 			if self._emitDelayedSignal:
-				import qshot.qt.delayedSignalProxy as delay
+				from qshot.qt.delayedSignalProxy import SignalProxy
 				tm = ttime()
 				def dataChanged(index):
 					print round(ttime()-tm, 3),'delayed layoutChanged'
@@ -270,10 +270,10 @@ class _FilmStripMixin_QT_5_crashy(_FilmStripMixin):
 					#print 'delayed dataChanged'
 					#self.parent().model().dataChanged.emit(index, index, [Qt.DisplayRole])
 
-				self._delayedSignalProxy = \
-					delay.SignalProxy(signal = self._emitDataChanged,
-					                  delay = self._emitDelayedSignal,
-					                  slot = dataChanged)
+					self._delayedSignalProxy = SignalProxy(self,
+										                   signal = self._emitDataChanged,
+										                   delay = self._emitDelayedSignal,
+										                   slot = dataChanged)
 
 
 		if _emitLotsaSignals:

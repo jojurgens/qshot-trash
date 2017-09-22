@@ -2,8 +2,8 @@
 The saving is done by qshot.gui.main_config, while the settings are applied
 when the widgets are built *or is it shown_ dont remember)
 """
-
 import sys, time
+import warnings
 import qshot
 from qshot.qt import QtCore, QtGui
 import qshot.config as CONFIG
@@ -76,7 +76,10 @@ def _statefulWidget_qsettings(self):
 
 def _statefulWidget_applySettings(self):
 	try:
-		settings = self.get_qsettings()
+		if not hasattr(self, 'settings'):
+			warnings.warn('Stateful widget has no settings method: %s' % self)
+			return False
+		settings = self.settings()
 		if not settings:
 			return False
 		self.restoreGeometry(settings['geometry'])
@@ -104,7 +107,8 @@ if 1:#not QtGui.qt5:
 			super(SplitterHandle, self).mouseDoubleClickEvent(event)
 			splitter = self.splitter()
 			index = splitter.indexOf(self)
-			splitter.emit(QtCore.SIGNAL('doubleClicked(int,int)'), index, int(event.buttons()))
+			if not qshot._QT5:
+				splitter.doubleClicked.emit(index, int(event.buttons()))
 
 		def setPaintaDoodle(self, color=None, default=False):
 			palette = self.palette()

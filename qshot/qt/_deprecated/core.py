@@ -6,5 +6,5 @@ from qthelpers import *
 
 from _build_ui import build as build_ui
 from darkscheme import applyScheme
-from delayedSignalProxy import DelayedSignal
+from delayedSignalProxy import SignalProxy
 from launch import launch

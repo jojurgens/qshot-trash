@@ -1,10 +1,11 @@
 import time
 from copy import deepcopy
-import _qshot_core
+
+import qshot.core
 from qshot import odict as _odict
 from qshot.qt import QtGui,QtCore,Qt
 from qshot.qt.color import Color2
-SCHEME = _qshot_core.SCHEME
+SCHEME = qshot.core.SCHEME
 
 if SCHEME=='light':
 	import _scheme_light.colors_light as _colorconfig
@@ -552,4 +553,3 @@ class ColorEntry(object):
 
 # global instance
 COLORCONFIG_STEP = StepColorConfig()
-

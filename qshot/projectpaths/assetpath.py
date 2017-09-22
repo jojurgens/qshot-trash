@@ -41,8 +41,6 @@ def projectdir(project=None, project_type='', **swallow):
 		else:
 			return Path(FEATURE, projectname)
 
-get_projectdir = projectdir
-
 
 def _resolve_project_arguments(project, project_type):
 	if isinstance(project, basestring):
@@ -101,7 +99,6 @@ class _AssetPathBase(Path):
 			self.root = self
 		self.ID = id(self.root)
 
-
 	@classmethod
 	def _init(class_, **kwargs):
 ##		if not kwargs:
@@ -110,8 +107,8 @@ class _AssetPathBase(Path):
 ##			return None, None
 
 		if not kwargs.get('projectdir'):
-			kwargs['projectdir'] = get_projectdir(kwargs['projectname'],
-						                          kwargs['project_type'])
+			kwargs['projectdir'] = projectdir(kwargs['projectname'],
+			                                  kwargs['project_type'])
 
 		kwargs['stepdir'] = ''
 		step = kwargs.get('step')
@@ -143,6 +140,13 @@ class _AssetPathBase(Path):
 			path += kwargs['stepdir']
 
 		return path, kwargs
+
+	def __getitem__(self, key):
+		if isinstance(key, int):
+			return unicode(self)[key]
+		if key in ('is_master', 'is_public', 'is_dir', 'is_file'):
+			return getattr(self, key)
+		return self.__dict__[key]
 
 	def _apply_dict(self, paths):
 		if isinstance(paths, basestring):
@@ -325,6 +329,14 @@ class AssetFile(Path):
 		self.parent.mkdir()
 		return self.write('')
 
+	def __getitem__(self, key):
+		if isinstance(key, int):
+			return unicode(self)[key]
+		if key in ('is_master', 'is_public', 'is_dir', 'is_file'):
+			return getattr(self, key)
+		return self.__dict__[key]
+
+
 class Folder(Path):
 	is_dir, is_file = True, False
 	is_master, is_public = False, False
@@ -335,22 +347,44 @@ class Folder(Path):
 	def parent(self):
 		return self._parent
 
+	def __getitem__(self, key):
+		if isinstance(key, int):
+			return unicode(self)[key]
+		if key in ('is_master', 'is_public', 'is_dir', 'is_file'):
+			return getattr(self, key)
+		return self.__dict__[key]
+
 class Image(Path):
 	is_dir, is_file = False, True
 	is_master, is_public = False, False
-	pass
 
+
+	def __getitem__(self, key):
+		if isinstance(key, int):
+			return unicode(self)[key]
+		if key in ('is_master', 'is_public', 'is_dir', 'is_file'):
+			return getattr(self, key)
+		return self.__dict__[key]
 
 class MayaScene(_MayaScene):
 	is_dir, is_file = False, True
 	def __init__(self, *args, **kwargs):
 		super(MayaScene, self).__init__(*args, **kwargs)
+		self.is_dir = False
+		self.is_file = True
 		if self.ext=='.mb':
 			self.is_public = True
 			self.is_master = False
 		else:
 			self.is_public = False
 			self.is_master = True
+
+	def __getitem__(self, key):
+		if isinstance(key, int):
+			return unicode(self)[key]
+		if key in ('is_master', 'is_public', 'is_dir', 'is_file'):
+			return getattr(self, key)
+		return self.__dict__[key]
 
 	def create(self, errors='warn'):
 		if self.exists():
@@ -393,6 +427,13 @@ class AssetStepDir(_AssetPathBase):
 			raise AttributeError("The attribute '%s' is only available on the AssetPath class (the asset root folder)"%key)
 		# todo: check if there's actually a decorated property and raise a more sensible error
 		#raise AttributeError("class %s has no attribute '%s'" % (self.__class__.__name__, key))
+
+	def __getitem__(self, key):
+		if isinstance(key, int):
+			return unicode(self)[key]
+		if key in ('is_master', 'is_public', 'is_dir', 'is_file'):
+			return getattr(self, key)
+		return self.__dict__[key]
 
 	def create(self):
 		self.mkdir()
@@ -571,7 +612,7 @@ def _resolve(project, asset, connection=None):
 	return resolved_project, resolved_asset
 
 """
-WWORKS:
+WORKS:
 {'asset_type': u'Char',
  'code': u'pelle',
  'master': u'pelle.mb',

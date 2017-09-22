@@ -365,6 +365,7 @@ class Base(object):
 				# Oh darn. Attempt to replace the session so that we can continue
 				# running.
 				print 'session commit error: %s' % repr(err)
+				import qshot
 				if not quiet \
 				   and qshot.config.SESSION_ERROR_CALLBACK \
 				   and EXCEPTION_CALLBACK:

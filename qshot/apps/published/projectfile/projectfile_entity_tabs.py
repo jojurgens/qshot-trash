@@ -37,9 +37,9 @@ EntityTabWidget._TabConfig_class = ProjectFile_TabConfig
 class ChildFilesTab(EntityTab):
 	_widget_namex = 'ProjectFile2'
 
-	def __init__(self, parent, config_page):
+	def __init__(self, parent, APPX, config_page):
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/ProjectFile2'
-		super(ChildFilesTab, self).__init__(parent, 'ProjectFile2', config_page)
+		super(ChildFilesTab, self).__init__(parent, APPX, 'ProjectFile2', config_page)
 
 	def build(self):
 		config_global = self.HACKSHIT_EntityTabWidget_Page.config_global
@@ -75,25 +75,25 @@ class ChildFilesTab(EntityTab):
 class PublishEventTab(EntityTab):
 	_widget_namex = 'PublishEvent'
 
-	def __init__(self, parent, config_page):
+	def __init__(self, parent, APPX, config_page):
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/PublishEvent'
-		super(PublishEventTab, self).__init__(parent, 'PublishEvent', config_page)
+		super(PublishEventTab, self).__init__(parent, APPX, 'PublishEvent', config_page)
 
 
 class LogTab(EntityTab):
 	_widget_namex = 'EventLog'
 
-	def __init__(self, parent, config_page):
+	def __init__(self, parent, APPX, config_page):
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/EventLog'
-		super(LogTab, self).__init__(parent, 'EventLog', config_page)
+		super(LogTab, self).__init__(parent, APPX, 'EventLog', config_page)
 
 	def build(self):
 		import qshot.qt.qthelpers as qth
 		class Menu(QtGui.QMenu):
-			def __init__(self, parent, MEGA):
+			def __init__(self, parent, APPX):
 				assert parent is not None
 				super(Menu, self).__init__(parent)
-				self.APP = MEGA
+				self.appx = qshot.core.connect_to_app2(self, APPX, 'LogTab/menu')
 				qth.makeAction(self, 'Clear', self.clearLog)
 
 			def clearLog(self):

@@ -86,21 +86,21 @@ class SideBarGui(sidebar.SideBarGui):
 
 		if code==BOXNAMES.projects:
 			self.boxes[code] = taskbox.ProjectBox(DADDY, what=BOXNAMES.projects,
-						                          appSb2019=self.appSb2019)
+						                          APPX=self.appx)
 
 		if code == BOXNAMES.users:
 			self.boxes[code] = taskbox.UserBox(DADDY, what=BOXNAMES.users,
 			                                   height=height,
-						                       appSb2019=self.appSb2019)
+						                       APPX=self.appx)
 		elif code==BOXNAMES.dates:
 			self.boxes[code] = taskbox.DateBox(DADDY, what=BOXNAMES.dates,
-						                       appSb2019=self.appSb2019)
+						                       APPX=self.appx)
 		elif code==BOXNAMES.status:
 			self.boxes[code] = taskbox.StatusBox(DADDY, what=BOXNAMES.status,
-						                         appSb2019=self.appSb2019)
+						                         APPX=self.appx)
 		elif code.startswith('step'):
 			self.boxes[code] = taskbox.StepBox(DADDY, what=code,
-						                       appSb2019=self.appSb2019)
+						                       APPX=self.appx)
 
 		BOX = self.boxes[code]
 		self.accordions[code] = \
@@ -461,13 +461,13 @@ def _demo(sidebar_class=SideBar, **kwargs):
 	from qshot.qt.window import MainWindow
 	import qshot.gui.main_config
 
-	from _qshot_core import Application
+	from qshot.core import Application
 	class AppSb2019(Application):
 		__id__ = ['foo','bar']
 		pass
-	app = AppSb2019()
+	appSb2019 = AppSb2019()
 
-	settings = qshot.gui.main_config.GuiConfig(None, APP=app)
+	settings = qshot.gui.main_config.GuiConfig(None, appSb2019)
 	from qshot.gui.widgets.searchField import SearchField
 
 	class Demo(MainWindow):
@@ -483,7 +483,7 @@ def _demo(sidebar_class=SideBar, **kwargs):
 			widget = QtGui.QWidget()
 			self.setCentralWidget(widget)
 			self.sidebar = sidebar_class(self,
-						                 appSb2019 = app,
+						                 APPX = appSb2019,
 						                 config_page={'projectname':
 						                              'test', 'name':'sidebarDemo',
 						                              'config_global': settings,

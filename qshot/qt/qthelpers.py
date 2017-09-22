@@ -115,7 +115,7 @@ def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
 def createSpacer(parent, width, height, expanding):
 	sizePolicy = (QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Expanding)[expanding]
 	if isinstance(parent, QtGui.QToolBar):
-		spacer = QtGui.QWidget()
+		spacer = QtGui.QWidget(parent)
 		spacer.setSizePolicy(sizePolicy, QtGui.QSizePolicy.Fixed)
 		if parent:
 			parent.addWidget(spacer)
@@ -203,8 +203,8 @@ def getValue(widget, combo2=False):#, setGetHack=False):
 	elif isinstance(widget, QtGui.QLabel):
 		return unicode(widget.text())
 
-	elif isinstance(widget, QtGui.QDateTimeEdit):
-		return widget.date()
+	elif isinstance(widget, (QtGui.QDateEdit, QtGui.QDateTimeEdit)):
+		return widget.date() # datetime
 
 	elif isinstance(widget, QtGui.QCalendarWidget):
 		return widget.selectedDate().toPyDate()

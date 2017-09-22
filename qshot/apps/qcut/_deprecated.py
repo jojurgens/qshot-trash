@@ -342,7 +342,7 @@ QtGui = QtGui
 class ProgressBarWin(QtGui.QDialog):
 	def __init__(self, parent=None, app=None):
 		super(ProgressBarWin, self).__init__(parent)
-		self.app = QtGui.QApplication.instance()
+		self.a pp = QtGui.QApplication.instance()
 
 		self.text = QtGui.QLabel('Starting')
 
@@ -357,13 +357,13 @@ class ProgressBarWin(QtGui.QDialog):
 		self.setLayout(mainLayout)
 		self.setWindowTitle("Processing")
 		self.show()
-		self.app.processEvents()
+		self.appOld.processEvents()
 
 	def update(self, text, progress=10):
 		self.text.setText(text)
 		self.progressbar.setValue(progress)
 		print progress, text
-		self.app.processEvents()
+		self.appOld.processEvents()
 
 
 
@@ -371,7 +371,7 @@ class ProgressBarWin(QtGui.QDialog):
 class ProgressDialog(object):
 	def __init__(self, parent=None, app=None):
 		#super(ProgressBarWin, self).__init__(parent)
-		self.app = QtGui.QApplication.instance()
+		self.a pp = QtGui.QApplication.instance()
 
 		progress = QtGui.QProgressDialog("Processing", "Cancel", 0, 100, parent)
 		progress.setWindowModality(QtCore.Qt.WindowModal)
@@ -383,7 +383,7 @@ class ProgressDialog(object):
 		progress.resize(200, 100)
 		progress.setWindowTitle('Doing bunch of stuff')
 		progress.show()
-		self.app.processEvents()
+		self.appOld.processEvents()
 		self.pbar = progress
 
 	def hide(self):
@@ -396,7 +396,7 @@ class ProgressDialog(object):
 		#self.pbar.setValue(progress)
 		self.pbar.setLabelText(text)
 		print progress, text
-		self.app.processEvents()
+		self.appOld.processEvents()
 
 
 
@@ -450,7 +450,7 @@ class RvBox(object):
 		self._audio = audio
 		#self.setupUi(parent)
 		self._rv = None
-		#self.app = qg.QApplication.instance()
+		#self.a pp = qg.QApplication.instance()
 		#self.initSlots()
 
 

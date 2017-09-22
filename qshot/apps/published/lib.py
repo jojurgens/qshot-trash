@@ -3,11 +3,13 @@ import __main__
 from qshot import Path
 
 def is_loaded_in_hostapp(projectfile):
-	if __main__.__dict__.get('CURRENT_FILE'):
-		currentScene = __main__.CURRENT_FILE
-	elif 'maya' in sys.executable.lower():
+	if 'maya' in sys.executable.lower():
 		import pymel.all as p
 		currentScene = p.sceneName()
+	elif __main__.__dict__.get('CURRENT_FILE'):
+		# CURRENT_FILE is a hack used while debugging, to pretend that selected
+		# file is loaded in Maya
+		currentScene = __main__.CURRENT_FILE
 	else:
 		return False
 
@@ -41,7 +43,7 @@ def _get_references(to_dict=False):
 
 
 def is_referenced_in_hostapp(projectfile):
-	import __main__
+	#import __main__
 	filepath_dev = Path(projectfile['dev_path'])
 	filepath_pub = Path(projectfile['pub_path'])
 	#if __main__.__dict__.get('CURRENT_FILE'):

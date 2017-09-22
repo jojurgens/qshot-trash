@@ -16,12 +16,12 @@ class ToolbarTop(QtGui.QToolBar):
 	setProject = QtCore.Signal(object)
 	signal_command = QtCore.Signal(str)
 
-	def __init__(self, parent, owner, MEGA):
+	def __init__(self, parent, owner, APPX):
 		super(ToolbarTop, self).__init__(parent)
 		self.toolBar = self
 		self._log.debug('')
 		self.PROJECT = None
-		self.APP = MEGA
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'ToolbarTop')
 		self.owner = owner
 
 		self.setMovable(False)
