@@ -1,4 +1,4 @@
-3.0-beta30
+﻿3.0-beta30
 3.0-beta30
 doc:3.0-beta17x
 released:2017-08-28

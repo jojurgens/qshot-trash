@@ -583,7 +583,7 @@ class NoteGrid(grid.Grid):
 		self._afterLoad(notes, caller='NONONONONONO.grid_load')
 
 		if current_note:
-			self.select_rows_by_id([current_note['id']],
+			self.select_rows_by_id(ids=[current_note['id']],
 			                       emit_selection_changed=False,
 			                       highlight=False)
 			self.selectLastRow(current_note['id'])
