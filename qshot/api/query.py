@@ -76,7 +76,7 @@ class QuerySet(object):
 			# same table (for the time being, anyway). This argument should be a
 			# list of column name string - either ['id','code'],
 			# or ['Table.id','Table.code'] or a mix of the two
-			colums = sqh.get_columns(entity_type, columns, COLUMNS)
+			colums = sqh._get_columns(entity_type, columns, COLUMNS)
 		else:
 			columns = []
 
@@ -130,7 +130,7 @@ class QuerySet(object):
 		# PROJECT SPECIFIC
 		# We may want to modify the query based on which project it is being done
 		# on, mainly to defer/undefer extra columns, but this requires that project
-		# is specified when calling find/Query. This is obviously a godawfuk hack
+		# is specified when calling find/Query. This is obviously a godawful hack
 		# and will most definitively be improved. depending on which project is
 		# passed, add or remove columns from result
 		defer, undefer = self._defer_hack(entity_type,

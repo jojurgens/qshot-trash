@@ -1,8 +1,6 @@
-#!/usr/bin/python
 # -*- coding: utf-8-*-
-# FAEN
-__all__ = ['equals_or_in', 'execute', 'find_by_id', 'format_query', 'print_query',
-           'replace_sessions', 'setup_many_to_many', 'setup_one_to_many']
+__all__ = ['execute', 'replace_sessions', 'format_query', 'print_query',
+           'setup_one_to_many', 'setup_many_to_many', 'equals_or_in']
 
 import time, sys, os
 import qshot
@@ -669,10 +667,6 @@ def __drop_old_duplicate_entries_from_table(migrate_engine, table_name,
 		migrate_engine.execute(delete_statement)
 
 
-def find_by_id(entity_type, ids=None, joinedload=None, extract=False):
-	_LOG('%s, %s, %s' % (entity_type, ids, extract))
-	return equals_or_in(entity_type, 'id', ids, joinedload, extract)
-
 def equals_or_in(entity_type, key, value, joinedload, extract):
 	import qshot.sql.model as m
 	table = m.TABLES[entity_type]
@@ -690,7 +684,7 @@ def equals_or_in(entity_type, key, value, joinedload, extract):
 	return records
 
 
-def get_columns(table_name, columns, OLD_COLUMNS_CRAPSHIT):
+def _get_columns(table_name, columns, OLD_COLUMNS_CRAPSHIT):
 	"""
 	Returns a list of SqlAlchemy ``InstrumentedAttribute`` instances.
 	Input can be list of column names - either in the form
@@ -700,6 +694,8 @@ def get_columns(table_name, columns, OLD_COLUMNS_CRAPSHIT):
 	argument is simply ignored, so it is safe to get columns from different
 	tables simultaneously.
 	"""
+	# todo: This function should perhaps be in sql.introspect, but it is total
+	# shit and needs to be refactored in any case
 	import model as m
 	if not isinstance(columns, (list, tuple)):
 		columns = [columns]
