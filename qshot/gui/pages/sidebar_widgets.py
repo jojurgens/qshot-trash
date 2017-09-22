@@ -17,7 +17,7 @@ class _DateOperatorMenu(q.QMenu):
 	signal_changed = QtCore.Signal()
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar._DateOperatorMenu')
 
-	def __init__(self, parent, defaultValue='is'):
+	def __init__(self, parent, defaultValue='DATE_ON'):
 		self._debug3('')
 		super(_DateOperatorMenu, self).__init__(parent)
 		self.DICT = self.__dict__
@@ -25,21 +25,21 @@ class _DateOperatorMenu(q.QMenu):
 		if defaultValue:
 			self.on_changed(defaultValue, False)
 
-		qth.makeAction(self, 'Before', lambda *x: self.on_changed('before'),
+		qth.makeAction(self, 'Before', lambda *x: self.on_changed('DATE_BEFORE'),
 		               icon=qicons.arrow.thin_left_8)
-		qth.makeAction(self, 'On', lambda *x: self.on_changed('is'),
+		qth.makeAction(self, 'On', lambda *x: self.on_changed('DATE_ON'),
 		               icon=qicons.view.equal)
-		qth.makeAction(self, 'After', lambda *x: self.on_changed('after'),
+		qth.makeAction(self, 'After', lambda *x: self.on_changed('DATE_AFTER'),
 		               icon=qicons.arrow.thin_right_8)
 
 	def on_changed(self, when, *x):
 		if not x:
 			self._debug('') # avoid anoying logging while building
-		if when == 'before':
+		if when == 'smaller':
 			self.parent().setIcon(qicons.arrow.thin_left_8.QIcon)
-		if when == 'is':
+		if when == 'contains':
 			self.parent().setIcon(qicons.view.equal.QIcon)
-		if when == 'after':
+		if when == 'larger':
 			self.parent().setIcon(qicons.arrow.thin_right_8.QIcon)
 
 		if when != self.value:
@@ -115,7 +115,7 @@ class DateFilter(q.QWidget):
 		LABEL.setAlignment(Qt.AlignRight|Qt.AlignBottom)
 
 		self.dateEdit = DateEdit(calendarPopup=True, clearable=True)
-		self.dateEdit.setValue(dt.date(2015,03,01), True)
+		self.dateEdit.setValue(dt.date.today(), True)
 
 		self.dateEdit.dateChanged.connect(lambda x: self.signal_changed.emit())
 		self.menu.signal_changed.connect(lambda: self.signal_changed.emit())
@@ -134,6 +134,9 @@ class DateFilter(q.QWidget):
 
 	def getValue(self):
 		return self.dateEdit.date().toPyDate()
+
+	def setValue(self, *x):
+		pass
 
 
 
