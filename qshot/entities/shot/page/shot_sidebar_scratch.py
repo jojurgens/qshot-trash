@@ -121,7 +121,10 @@ if 1:
 		#for s in self.ENTITY_LIST2:
 
 
-		text = '%i %s' % (shots_by_type['main']['count'], what)
+		if shots_by_type['main']:
+			text = '%i %s' % (shots_by_type['main']['count'], what)
+		else:
+			text = ''
 		approx = ''
 		#if shots_by_type['child']:
 		#	if not slected:
