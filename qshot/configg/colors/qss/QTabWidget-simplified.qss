@@ -1,0 +1,53 @@
+
+
+
+QTabBar{
+  background-color: rgb(42,42,42);
+}
+
+QTabBar::tab{
+  padding: 4px 6px;
+  background-color: transparent;
+  border-bottom: 1px solid rgb(40, 40, 40);
+  border-left: 1px solid transparent;
+}
+
+QTabBar::tab:selected, QTabBar::tab:hover {
+  color: palette(text);
+  border-bottom: 1px solid rgb(42, 130, 218);
+  border-left: 1px solid transparent;
+}
+
+QTabBar::tab:selected:disabled {
+  border-bottom: 1px solid rgb(42, 130, 218);
+  border-left: 1px solid transparent;
+}
+
+
+
+QTabBar:left{
+  background-color: transparent;
+  border-left: 1px solid rgb(140, 40, 40);
+}
+QTabBar::tab:left{
+  padding: 4px 6px;
+  border-left: 1px solid rgb(40, 40, 40);
+  border-bottom: 1px solid transparent;
+}
+
+QTabBar::tab:left:selected, QTabBar::tab:right:hover {
+  color: palette(text);
+  border-left: 1px solid rgb(42, 130, 218);
+  border-bottom: 1px solid transparent;
+}
+
+QTabBar::tab:left:selected, QTabBar::tab:left:hover {
+  color: palette(text);
+  border-left: 1px solid rgb(42, 130, 218);
+  border-bottom: 1px solid transparent;
+}
+
+QTabBar::tab:left:selected:disabled {
+  border-left: 1px solid rgb(42, 130, 218);
+  border-bottom: 1px solid transparent;
+}

@@ -10,7 +10,8 @@ DARK_SCROLLBAR = (qss / 'QScrollBar.qss').read()
 DARK_COMBO     = (qss / 'QComboBox.qss').read()
 TREEVIEW       = (qss / 'QTreeView.qss').read()
 QHEADER        = (qss / 'QHeaderView.qss').read()
-DARK_TABS      = (qss / 'QTabWidget.qss').read()
+#DARK_TABS      = (qss / 'QTabWidget.qss').read()
+DARK_TABS      = (qss / 'QTabWidget-simplified.qss').read()
 SHOTGUN        = ''#(qss / 'shotgun.qss').read()
 QSPLITTER      = '' # trash.qss > pyqt5 ugly qsplitter
 

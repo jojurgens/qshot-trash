@@ -914,46 +914,57 @@ class Gui(object):
 			QtCore.QTimer.singleShot(restore,
 			                         lambda: self.window.setCursor(Qt.ArrowCursor))
 
+
 	def setArrowCursor(self):
 		from qshot.qt import Qt
 		self.window.setCursor(Qt.ArrowCursor)
 
-	def apply_dark_scheme(self, plastique=True):
+
+	def apply_dark_scheme(self, scheme=SCHEME, plastique=True):
 		if MAYA:
 			return
-		import qshot.configg.gui
-		tm = time.time()
-		if SCHEME == 'light':
+		TM = time.time()
+		messages = []
+
+		if scheme == 'light':
 			import qshot.configg.colors.light
 			plastique = False
-			#stylesheet = qshot.configg.colors.light.default_stylesheet()
-			#self.window.setStyleSheet(stylesheet)
-			import qshot.qt.darkscheme as darkscheme
-			darkscheme.applyScheme(self.window.centralWidget(), style=None)
-			QtGui.QApplication.instance().dark = True
+			stylesheet = qshot.configg.colors.light.default_stylesheet()
+			self.qapplication().setStyleSheet(stylesheet)
+			#import qshot.qt.darkscheme as darkscheme
+			#darkscheme.applyScheme(self.window.centralWidget(), style=None)
+			self.qapplication().instance().dark = False
+			self.qapplication().setStyle('Plastique')
 		else:
 			import qshot
-			#if not qshot.SCHEME=='light':
 			if 'rv' not in sys.executable:
-				import qshot.qt.darkscheme as darkscheme
-				import qshot.configg.colors.dark as darkcss
-
+				tm = time.time()
 				widget = self.window
 				if hasattr(self.window, 'centralWidget'):
 					widget = self.window.centralWidget()
 
+				import qshot.qt.darkscheme as darkscheme
 				darkscheme.applyScheme(widget, style=None)
+				messages.append('GUI SCHEME Apply Palette:   %s' % round(time.time()-tm, 3))
 
+				tm = time.time()
+				import qshot.configg.colors.dark as darkcss
 				css = darkcss.default_stylesheet()
-				widget.setStyleSheet(css)
+				self.qapplication().instance().setStyleSheet(css)
+				messages.append('GUI SCHEME Apply css:       %s' % round(time.time()-tm, 3))
 
 		if plastique:
+			tm = time.time()
 			if QT_VERSION=='PyQt5':
 				self.qapplication().setStyle('Fusion')
 			else:
 				self.qapplication().setStyle('Plastique')
-		if time.time()-tm > 0.2:
-			print 'SLOW: Apply scheme: %s sec, plastique=%s' % (round(time.time()-tm, 3), plastique)
+			messages.append('GUI SCHEME Apply Plastique: %s' % round(time.time()-tm, 3))
+		messages.append('GUI SCHEME Apply Total:     %s' % round(time.time()-TM, 3))
+
+		if time.time()-TM > 0.1:
+			print '\n'.join(messages)
+
 
 	def set_widget_stylesheet(self, name, widget, *args, **kwargs):
 		import weakref
@@ -980,6 +991,7 @@ class Gui(object):
 			widget.setStyleSheet(style)
 		self.registry.styled_widgets[name][str(widget)][1] = style
 		return style
+
 
 	# debug things
 	def show_shell(self):

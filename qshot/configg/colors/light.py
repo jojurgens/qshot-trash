@@ -340,8 +340,8 @@ def default_stylesheet(*args, **kwargs):
                            .replace('[SCROLLBAR_HANDLE]', button)\
                            .replace('[WINDOW]',           window)\
                            .replace('[DARK_TAB_LINE]',    dark_tab_line)\
-                           .replace('[QHEADER_BGCOLOR]',  css_color(c.window-18))\
-                           .replace('[QHEADER_SECTION_HOVER]',   css_color(c.window-10))\
+                           .replace('[QHEADER_BGCOLOR]',  css_color(220))\
+                           .replace('[QHEADER_SECTION_HOVER]',   css_color(230))\
                            .replace('[QHEADER_COLOR]',    button)\
                            .replace('[QHEADER_TEXTCOLOR]',css_color(c.text))\
                            .replace('[QHEADER_SECTION_BORDER]',   'rgb(188,188,188)')

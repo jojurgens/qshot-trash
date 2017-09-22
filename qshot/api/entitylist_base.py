@@ -159,12 +159,16 @@ class _basebase(object):
 		there_backref = self.entity_type.lower()+'s'  # eg 'assets' (ShotEntity._assets)
 		here_backref  = other_type.lower()+'s'        # eg 'shots'  (AssetEntity._shots)
 
+		# all_linked_entities - join query that fetches entities on other side,
+		# without regard to which should be linked to which on this side
 		all_linked_entities_filters = [there_backref+'>#>'+self.entity_type+'.id',
 		                               'is', this_ids] # join2
 		all_linked_entities = _find(other_type, all_linked_entities_filters,
 		                            query_name='q::fetch_many_to_many')
 
 
+		# Use the join table to figure out which entities on the other side
+		# should be linked to what on this side
 		jointable          = _TABLES_JOIN[(self.entity_type, other_type)]
 		jointable_this_col = self.entity_type+'_id'
 		jointable_othr_col = other_type+'_id'
