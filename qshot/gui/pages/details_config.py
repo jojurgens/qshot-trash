@@ -169,7 +169,8 @@ def custom_light(projectname):
 
 def get_animators(projectname):
 	if projectname=='solan3':
-		return ['Anna','Bob','Boris','Eirik','Ignacio','Marcos','Simon','Todor']
+		return ['Anna','Bob','Boris','Eirik','Ignacio','Marcos','Pablo',
+		        'Simon','Teresa','Todor']
 	ANIMATORS = sqh.execute((
 	    "SELECT animator FROM Take "
 	    "WHERE projectname='%s' AND retired=0 AND animator IS NOT NULL "
