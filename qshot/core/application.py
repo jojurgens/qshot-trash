@@ -247,6 +247,7 @@ class Application(object):
 		widget._app_registered = True
 
 	def connect_signal(self, signal, slot=None):
+		# BUG @93493 App.connect_signal not always working - wrong args passed to lambda
 		self.registry.connected_signals.append(signal)
 		signal.connect(lambda *x: self.execute_command(*x))
 
@@ -338,6 +339,8 @@ class Application(object):
 
 
 	def execute_command(self, operation, args=None):
+		if not isinstance(operation, basestring):
+			raise TypeError('operation')
 		# Very hacky way of extracting debug info from window/pages
 		if hasattr(self, 'window') and hasattr(self.window, '_debug_info'):
 			try:
