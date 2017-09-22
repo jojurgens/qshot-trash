@@ -205,8 +205,6 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 
 				if not no_fucking_handles:
 					handles = 0
-					import qshot.scratch as scratch
-					reload(scratch)
 					if BETA:
 						listlength = (len(entities) if isinstance(entities, list) \
 						              else entities.length())
@@ -333,18 +331,19 @@ def _set_fps(cut, rv_options):
 		except:
 			cut['fps'] = rv_options.get('outfps', qshot.constants.FPS_DEFAULT)
 	if not cut['fps']:
-		cut['fps'] = qshot.constants.FPS_25
+		cut['fps'] = qshot.constants.FPS_DEFAULT
 
 	if cut['fps']==24 \
 	 and ('kongsberg' in cut['source'].lower()\
 	      or 'olsenbanden' in cut['source'].lower()):
 		cut['fps'] = qshot.constants.FPS_25
 
-	# GODDAMN Knerten FPS PROBLEM
+	# Qvisten hack - different frame rates in different sequences on Knerten 4
+	# Todo 2020: Support per-shot/version frame rates
 	if 'knerten4' in cut['source'].lower() \
 	   and 'q066.0' in cut['source'].lower():
-		print 'KNERTEN FPS HELL'
 		cut['fps'] = qshot.constants.FPS_24
+
 
 
 def _set_handles(shot, version, options,

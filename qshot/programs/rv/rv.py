@@ -418,8 +418,8 @@ class PlayList(sdict):
 			framerange = ''
 
 		imseq = shot.get('source', shot.get('image_sequence'))
-		if 'fps' not in shot:
-			shot['fps'] = 24
+		if not shot.get('fps'):
+			shot['fps'] = qshot.constants.FPS_24
 
 		if '#' in imseq:
 			# Whats up with stupid ####
@@ -444,7 +444,7 @@ class PlayList(sdict):
 			# http://www.tweaksoftware.com/static/documentation/rv/current/html/rv_manual.html#toc-Subsection-13.1.6
 			shot['_command_string'] += ((' [ solid,red=.5,green=.5,blue=.5,'
 			                             'audio=sine,freq=500,amp=0.1,'
-			                             'start=1,end=%(gaps)s,fps=25.movieproc ] ' % self.args))
+			                             'start=1,end=%(gaps)s,fps=24.movieproc ] ' % self.args))
 
 		self.__debug("get_"+"shotstring > '%s'" % shot['_command_string'])
 		return shot['_command_string']

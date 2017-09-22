@@ -171,8 +171,8 @@ def session(cutlist, write=True, path='', options=None, matte=None, rvio=False):
 	#print sessionfile.str.replace('/','\\')
 	header = HEADER.format(fuck='oh yeah')
 
-	if 'solan' in cutlist[0]['source']\
-       or 'hakkebakke' in cutlist[0]['source']\
+	if ('solan' in cutlist[0]['source']\
+       or 'hakkebakke' in cutlist[0]['source'])\
 		and isinstance(options.get('matte'), str) \
 	    and options['matte'].startswith('matte'):
 			if options['matte']  == 'matte_185_66':

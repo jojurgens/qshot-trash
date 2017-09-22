@@ -141,7 +141,7 @@ class DateCell(qshot.qgrid.data.Cell):
 
 		self.value = self._rowSourceData.get(self._columnConfig.code)
 		self.value_sort = str(self.value)
-		datestr = prdate.NEW_DATE_FORMATTER_2016(self.value, RENDERPAGE_REFACTOR=True)
+		datestr = prdate.NEW_DATE_FORMATTER_2016(cell._columnConfig.code, self.value, RENDERPAGE_REFACTOR=True)
 		self.value_display = datestr
 
 		# Task cells should have arrow or calendar icon.

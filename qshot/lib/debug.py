@@ -16,31 +16,32 @@ def list_pyfiles():
 
 def wing(ignore_errors=True):
 	import traceback
-	for t in traceback.extract_stack():
-		print t
+	#for t in traceback.extract_stack():
+	#	print t
 	if 'wingide' in traceback.extract_stack()[0][0].lower():
 		return
 
-	if os.path.exists(r'C:\qvisten_pipeline\programfiles\WingIDE'):
-		if r'C:\qvisten_pipeline\programfiles\WingIDE' not in sys.path:
-			os.environ['WINGHOME']='C:\qvisten_pipeline\programfiles\WingIDE'
-			sys.path.insert(0,r'C:\qvisten_pipeline\programfiles\WingIDE')
+##	if os.path.exists(r'C:\qvisten_pipeline\programfiles\WingIDE'):
+##		if r'C:\qvisten_pipeline\programfiles\WingIDE' not in sys.path:
+##			os.environ['WINGHOME']='C:\qvisten_pipeline\programfiles\WingIDE'
+##			sys.path.insert(0,r'C:\qvisten_pipeline\programfiles\WingIDE')
+##		import wingdbstub
+##		wingdbstub.Ensure()
+##	else:
+	try:
+		pth = r'C:/Program Files (x86)/Wing IDE 6.0'
+		if not os.path.exists(pth):
+			raise UserWarning('Wing IDE is not installed')
+		#os.environ['WINGHOME'] = pth
+
+		if not any(['Wing Ide' in x for x in sys.path]):
+			sys.path.append(pth)
+		print sys.path
 		import wingdbstub
 		wingdbstub.Ensure()
-	else:
-		try:
-			if not any(['Wing Ide' in x for x in sys.path]):
-				pth = r'C:\Program Files (x86)\Wing IDE 6.1'
-				if not os.path.exists(pth):
-					pth = r'C:\Program Files (x86)\Wing IDE 5.0'
-				if not os.path.exists(pth):
-					raise UserWarning('Wing IDE is not installed')
-				sys.path.append(pth)
-			import wingdbstub
-			wingdbstub.Ensure()
-		except Exception as err:
-			if not ignore_errors:
-				raise(err)
+	except Exception as err:
+		if not ignore_errors:
+			raise(err)
 
 
 def reload_scripts():
