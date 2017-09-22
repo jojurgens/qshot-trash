@@ -638,8 +638,8 @@ Scene.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Sequence.id')))
 class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Shot')
 	_force_project = True
-	
-	id = sq.Column(sq.Integer, primary_key=True, doc="Primary key", 
+
+	id = sq.Column(sq.Integer, primary_key=True, doc="Primary key",
 	               info={'no_events': True})
 
 	#projectname = sq.Column(sq.String(64))
@@ -1214,7 +1214,7 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 class Recipient(DeclarativeBase):
 	__tablename__ =  cap('Recipient')
 
-	id = sq.Column(sq.Integer, primary_key=True, 
+	id = sq.Column(sq.Integer, primary_key=True,
 				   info={'no_events': True})
 	user_name      = sq.Column(sq.String(256))
 	user_shortname = sq.Column(sq.String(256))
@@ -1308,7 +1308,7 @@ class Take(_b.EntityBase, DeclarativeBase,
 	name          = sq.Column(sq.String(64), default='') # name
 	description   = sq.Column(sq.Unicode(256), default=u'') # name
 	started       = sq.Column(sq.DateTime,
-	                          doc='The oldest frame in the main take X1 folder, not including deleted frames.'),
+	                          doc='The oldest frame in the main take X1 folder, not including deleted frames.')
 	oldest_frame  = sq.Column(sq.DateTime,
 	                          doc='The oldest frame in the whole take folder, including frames removed by conform.')
 	finished      = sq.Column(sq.DateTime) # 'timeFinished',
