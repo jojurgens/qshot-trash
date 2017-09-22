@@ -29,7 +29,7 @@ class RowConfig(object):
 	_all = []
 	def __init__(self, widgetType, code, label, operator, values,
 	             active = True,
-	             negate = False,
+	             negate = None,
 	             viewWidth = None,
 	             anyNoneClauses = True,
 	             checkableCombo = False):

@@ -202,9 +202,10 @@ class Box_FilterRows(Box2):
 		self._buildDebugBar()
 
 
-	def _addRow(self, code, label, values=None, operator=None, widgetType='combo',
+	def _addRow(self, code, label,
+	            values=None, operator=None, widgetType='combo',
 	            anyNoneClauses=None, viewWidth=None,
-	            checkableCombo=False, **kwargs):
+	            checkableCombo=False, negate=True, **kwargs):
 		self._debug2('%s/%s' % (code, label))
 		if not operator:
 			if widgetType == 'date':
@@ -217,7 +218,7 @@ class Box_FilterRows(Box2):
 			#values = ['$NULL','$ALL'] + values
 			import sidebar
 			return sidebar.RowConfig('combo', code, label, operator, values,
-			                         anyNoneClauses=anyNoneClauses,
+			                         anyNoneClauses=anyNoneClauses, negate=negate,
 			                         viewWidth=viewWidth, checkableCombo=checkableCombo)
 
 		kwargs.update({'code':  code,
@@ -290,9 +291,12 @@ class Box_FilterRows(Box2):
 	def _buildComboWidget(self, entry):
 		"""Build a ``filterwidgets.ClearableComboWidget()``"""
 		self._debug3("_buildComboWidget '%s' '%s'" % (entry.code, entry.label))
-		comboWidget = filterwidgets.ClearableComboWidget(self, entry.label,
-		                                                 entry.values,
+		comboWidget = filterwidgets.ClearableComboWidget(self,
+		                                                 labelText=entry.label,
+		                                                 comboValues=entry.values,
 		                                                 comboWidth = entry.width,
+		                                                 showClearButton = True,
+		                                                 showOperatorButton = entry.negate,
 		                                                 operator = entry.operator,
 		                                                 checkableCombo = entry.checkableCombo)
 		comboWidget.currentIndexChanged.connect(

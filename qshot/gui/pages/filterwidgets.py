@@ -136,7 +136,6 @@ class ClearableComboWidget(QtGui.QWidget):
 		self._labelText = labelText
 		self._checkableCombo = checkableCombo
 
-
 		objectName = 'ClearableComboWidget(%s)' % labelText
 		_debug2(objectName)
 		self.setObjectName(objectName)
@@ -167,18 +166,27 @@ class ClearableComboWidget(QtGui.QWidget):
 			self.combo.view().setMinimumWidth(200)
 		layout.addWidget(self.combo)
 
-		self.clearButton = qtw.PushButton(
-		    self, text = 'x',
-		    clicked = lambda x: self.clearSelection(),
-		    parentLayout = layout,
-		    objectName = '%s-clearButton' % objectName,
-		    flat = True, fixedSize = (15, 20), noFocus=True,)
-		self.clearButton.setObjectName('%s-clearButton' % objectName)
+
+		# BUG @934820: Several args implemented but dont work properly yet
+		# (checkableCombo, negate/showOperatorButton) - gui elelemnts should be hidden
+
+		self.clearButton = \
+		    qtw.PushButton(self,
+		                   text = 'x' if showClearButton else '',
+		                   clicked = lambda x: self.clearSelection() if showClearButton else None,
+		                   enabled = showClearButton,
+		                   parentLayout = layout,
+		                   objectName = '%s-clearButton' % objectName,
+		                   flat = True,
+		                   fixedSize = (15, 20),
+		                   noFocus=True,)
 
 		# operator button ( is / is_not )
 		self.operatorButton = OperatorButton(self,
-		                                     clicked = lambda x: self.setOperator(x),
-		                                     flat = True, fixedSize = (15, 20),
+		                                     clicked = lambda x: self.setOperator(x) if showOperatorButton else None,
+		                                     flat = True,
+		                                     enabled = showOperatorButton,
+		                                     fixedSize = (15, 20),
 		                                     parentLayout = layout,
 		                                     objectName='%s-OperatorButton' % objectName,
 		                                     checkable = True)

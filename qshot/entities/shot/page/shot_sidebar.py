@@ -230,7 +230,7 @@ class _Box_SolanOffline(sidebar_box2.Box_FilterRows):
 		]
 		return self._add_any_none_to_entries(entries)
 
-
+# 3.x
 class _Box_SmShoot(sidebar_box2.Box_FilterRows):
 	"""Filterbox for stop motion projects"""
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar._Box_SmShoot')
@@ -245,12 +245,52 @@ class _Box_SmShoot(sidebar_box2.Box_FilterRows):
 		import qshot.entities.shot.shot_help as hlp
 		def tip(key):
 			return hlp.COLUMNS.get(key, '')
-		animators = [x for x in self.dconfig.ANIMATORS if x]
-		entries = [
-		    self._addRow('sched_anim',  'Animator',    animators, False),
-		    self._addRow('sched_unit',  'Unit',        [str(i) for i in range(1, 12)], False),
-		    self._addRow('shoot_week',  'Shoot Week',  [str(i) for i in range(1, 41)], False),
-		    self._addRow('rotate',      'Rotate',   ['0','180'], False),
+
+		# BUG @934820: Several args implemented but dont work properly yet
+		# (checkableCombo, negate/showOperatorButton) - gui elelemnts should be hidden
+
+		config = [{'code':'sched_anim', 'label':'Animator',   'values': self.dconfig.ANIMATORS},
+		          {'code':'sched_dop',  'label':'DOP',        'values': ['Morten.s','Janne','Morten.S/Janne','Alvaro']},
+		          {'code':'shoot_week', 'label':'Shoot Week', 'values': [str(i) for i in range(1, 52)]},
+
+		          {'code':'rotate',     'label':'Rotate',     'values':  ['0','180'],
+		           'checkableCombo': False, 'anyNoneClauses': False, 'negate': False},
+
+		          {'code':'subshots',     'label':'SubShots',
+		           'values':  ['Not Parent/SubShot',
+		                       'Parent',
+		                       'SubShots',
+		                       'Parent+SubShots'],
+		           'checkableCombo': False, 'anyNoneClauses': False, 'negate': False},
+		          ]
+		defaults = {'widgetType': 'combo', 'checkableCombo': True,
+		           'anyNoneClauses': True, 'negate': True}
+		entries = []
+		for entry in config:
+			for k, v in defaults.items():
+				if k not in entry:
+					entry[k] = v
+			entries.append(self._addRow(**entry)) # breakpoint entry['code'] in ('rotate','subshots')
+
+##		entries = [
+##		    self._addRow('sched_anim',  'Animator',
+##		                 self.dconfig.ANIMATORS,
+##		                 anyNoneClauses=True, checkableCombo=True, negate=True),
+##		    self._addRow('sched_dop',   'DOP',
+##		                 ['Morten.s','Janne','Morten.S/Janne','Alvaro'],
+##		                 anyNoneClauses=True, checkableCombo=True, negate=True),
+##		    self._addRow('shoot_week',  'Shoot Week',
+##		                 [str(i) for i in range(1, 41)],
+##		                 anyNoneClauses=True, checkableCombo=True, negate=True),
+##		    self._addRow('rotate',      'Rotate',      ['0','180'],
+##		                 anyNoneClauses=False, checkableCombo=False, negate=False),
+##		    self._addRow('subshots',    'SubShots',    ['Not Parent/SubShot',
+##		                                                'Parent',
+##		                                                'SubShots',
+##		                                                'Parent+SubShots'],
+##		                 anyNoneClauses=False, checkableCombo=False, negate=False),
+##		]
+		return entries
 
 ##		    self._addRow('sched_date', 'Scheduled',
 ##		                 widgetType='date',  tip=tip('sched_date'),
@@ -271,8 +311,6 @@ class _Box_SmShoot(sidebar_box2.Box_FilterRows):
 ##	        self._addRow('xsheet_created',  'Audio Date',
 ##	                        widgetType='date',
 ##	                        defaultDate=dt.date(2015,3,1))
-		]
-		return entries
 
 
 	# 2.6.9 merge
