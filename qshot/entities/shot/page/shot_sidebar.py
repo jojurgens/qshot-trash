@@ -494,7 +494,7 @@ class Box_SolanOffline(Box_FilterRows):
 		]
 		return self._add_any_none_to_entries(entries)
 
-
+# 2.x
 class Box_SmShoot(Box_FilterRows):
 	_debug = loggers.register_logger(_LOGNAME+'.Box_SmShoot').debug
 	#_settings_name = 'solan_shoot'
@@ -519,17 +519,13 @@ class Box_SmShoot(Box_FilterRows):
 		entries = [
 			['sched_anim',  'Animator',     ['is','is_not'], self.dconfig.ANIMATORS,         True],
 			['sched_dop',   'DOP',          ['is','is_not'], ['Morten.s','Janne','Morten.S/Janne','Alvaro'],         True],
-##			['sched_unit',  'Unit',         ['is','is_not'], [str(i) for i in range(1, 12)], False],
-			['shoot_week',  'Shoot Week',   ['is','is_not'], [str(i) for i in range(1, 41)], True],
+			['shoot_week',  'Shoot Week',   ['is','is_not'], [str(i) for i in range(1, 52)], True],
+		    ['rotate', 'Rotate', ['is','is_not'], ['0','180'], False],
 			['subshots',    'SubShots',     ['is'], ['Not Parent/SubShot',
 		                                             'Parent',
 		                                             'SubShots',
-		                                             'Parent+SubShots'], False],
-##			['comp_week',   'Comp Week',    ['is','is_not'], [str(i) for i in range(8, 20)]],
-##			['xsheet_audio_offset',  'XsheetOffset',         ['is','is_not'], ['0','10']]
+		                                             'Parent+SubShots'], False]
 		]
-		#if 'qshot-dev' in __file__:
-		entries.append(['rotate', 'Rotate', ['is','is_not'], ['0','180'], False],)
 		return self._add_any_none_to_entries(entries)
 
 	def get_filters(self, caller='?'):

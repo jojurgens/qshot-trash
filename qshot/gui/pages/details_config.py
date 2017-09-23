@@ -240,11 +240,19 @@ def get_locations(projectname):
 	return [x['location'].strip() for x in sqh.execute(query) if x['location']]
 
 def get_shoot_machines(projectname):
-	query = ("SELECT machine FROM Take WHERE projectname='solan3'"
+	query = ("SELECT machine FROM Take WHERE projectname='%s'"
 	         " AND take.retired=0 AND machine!='' AND machine IS NOT NULL"
-	         " AND machine NOT IN ('smunit11','stasjon70','stasjon75')"
-	         " GROUP BY machine ORDER  BY machine")
+	         " AND machine NOT IN ('stasjon70','stasjon75')"
+	         " GROUP BY machine ORDER  BY machine") % projectname
 	return [x['machine'].strip() for x in sqh.execute(query) if x['machine']]
+
+def get_stuff(projectname, column):
+	query = ("SELECT {column} FROM Take WHERE projectname='{projectname}'"
+	         " AND take.retired=0 AND {column}!='' AND {column} IS NOT NULL"
+	         " GROUP BY {column}").format(**locals())
+	result = [x[column].strip() for x in sqh.execute(query)]
+	result.sort(key=lambda v: v.lower())
+	return [x for x in result if x]
 
 LUT = ['Interior', 'Exterior', 'Night']
 MOCO = '''
