@@ -214,18 +214,19 @@ class Box_Shoot(sidebar_box2.Box_FilterRows):
 	_settings_name = 'Solane/Take.shoot'
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Shoot')
 
-	def _setRows(self):
-		weeks = [str(i) for i in range(1, 20)]
-		weeks.append('666')
+	def _getFilterRowConfigs(self):
 		import qshot.gui.pages.details_config_solan3 as cnf
 
-		entries = [
-		    #('list', 'shoot_week',  'Shoot Week',   map(str, weeks)),
-		    self._addRow('main',        'Main Take',    ['yes','no']),
-		    ['machine',     'Machine',      ['is','is_not'], cnf.SHOOT_MACHINES],
-		    self._addRow('moved',       'Moved',        ['yes','no']),
-		    self._addRow('local_purged','Loc. Purged',  ['yes','no'])]
-		return entries
+		config = [
+		    {'code':'main',         'label':'Main Take', 'values': ['yes','no'], },
+		    #{'code':'shoot_week',   'label':'Shoot Week', 'values': [str(i) for i in range(1, 52)]},
+		    {'code':'machine',      'label':'Machine', 'values': cnf.SHOOT_MACHINES},
+		    {'code':'moved',        'label':'Moved', 'values': ['yes','no']},
+		    {'code':'local_purged', 'label':'Loc. Purged', 'values': ['yes','no']}
+		]
+		self._applyRowDefaults(config)
+
+		return config
 
 ##	@qshot.swallow
 ##	def build(self):
@@ -238,23 +239,28 @@ class Box_Camera(sidebar_box2.Box_FilterRows):
 	_settings_name = 'Solane/Take.camera'
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_FilterRows')
 
-	def rows(self):
+	def _getFilterRowConfigs(self):
 		import qshot.programs.dragon.config as take_config
-		lens = db.execute("SELECT lens FROM Take WHERE projectname='solan2' "
-		                  "AND retired = 0 GROUP BY lens ORDER BY lens")
+		lens = db.execute("SELECT lens FROM Take WHERE projectname='solan2'"
+		                  " AND retired = 0 AND lens IS NOT NULL AND lens!= ''"
+		                  " GROUP BY lens ORDER BY lens")
 		lens = [x['lens'] for x in lens]
 
 		aperture = db.execute("SELECT aperture FROM Take WHERE projectname='solan2' "
-		                      "AND retired = 0 and aperture!='' and aperture is not null "
+		                      " AND retired = 0 AND aperture IS NOT NULL AND aperture!= ''"
 		                      "GROUP BY aperture ORDER BY aperture")
 		aperture = map(str, sorted(map(float, [x['aperture'] for x in aperture])))
-		entries = [
-		    self._addRow('lighting_camera', 'DOP',     ['Janne', 'Morten.S']),
-		    self._addRow('camera',          'Camera',  ['%02d - Canon 7d' % i for i in range(2, 18)]),
-		    self._addRow('lens',            'Lens',    lens),
-		    self._addRow('aperture',        'Aperture',aperture),
-		    self._addRow('shutter',         'Shutter', take_config.SHUTTER)]
-		return entries
+
+		config = [
+			    {'code':'lighting_camera', 'label':'DOP',      'values': ['yes','no'], },
+			    {'code':'camera',          'label':'Camera',   'values': [str(i) for i in range(1, 52)]},
+			    {'code':'lens',            'label':'Lens',     'values': lens},
+			    {'code':'aperture',        'label':'Aperture', 'values': aperture},
+			    {'code':'shutter',         'label':'Shutter',  'values': take_config.SHUTTER}
+			]
+		self._applyRowDefaults(config, anyNoneClauses=True)
+
+		return config
 
 ##	@qshot.swallow
 ##	def build(self):
