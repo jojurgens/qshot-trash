@@ -73,40 +73,36 @@ def Box_SmShotData__getCondition(self, caller):
 
 
 
-def _Box_FilterRows__getClearableComboFilters(self):
-	LOG.debug('')
-	from qshot.qt.qthelpers import getValue
-
-	values = {}
-	for k in [x[0] for x in self.entries()]:
-		widget = getattr(self, 'f_'+k)
-		operator = 'is'
-		if hasattr(widget, 'operator'):
-			operator = widget.operator
-		else:
-			operator = 'is'
-		value = widget.getValue()
-##			# hugo 2.5.3
-##			if isinstance(value, list) \
-##			   and all([isinstance(v, filterwidgets.Bobby) for v in value]):
-##				value = [v.code for v in value]
-		if value=='yes':
-			value = True
-		elif value == 'no':
-			value = False
-		values[k] = [operator, value]
-
-	entries = []
-	url = []
-
-	for k, (operator, value) in values.items():
-		if value not in ('',None):
-			entries.append([k, operator, value])
-	return entries
-
 
 
 def Box_SmShotData__getClearableComboFilters(self):
+	from qshot.qt.qthelpers import getValue
+	def _Box_FilterRows__getClearableComboFilters(self):
+		LOG.debug('')
+
+		values = {}
+		for k in [x['code'] for x in self.filterRowConfigs()]:
+			widget = getattr(self, 'f_'+k)
+			operator = 'is'
+			if hasattr(widget, 'operator'):
+				operator = widget.operator
+			else:
+				operator = 'is'
+			value = widget.getValue()
+			if value=='yes':
+				value = True
+			elif value == 'no':
+				value = False
+			values[k] = [operator, value]
+
+		entries = []
+		url = []
+
+		for k, (operator, value) in values.items():
+			if value not in ('',None):
+				entries.append([k, operator, value])
+		return entries
+
 	LOG.debug('')
 	entries = _Box_FilterRows__getClearableComboFilters(self)
 	#_DEBUG(unicode(entries))

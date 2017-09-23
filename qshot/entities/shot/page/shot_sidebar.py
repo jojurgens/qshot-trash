@@ -114,10 +114,8 @@ class SideBarGui(sidebar.SideBarGui):
 		if code == 'seqlist':
 			import qshot.gui.pages.sidebar_seqlist as sb
 			box = sb.Box_SeqList(DADDY, 'seqlist', pageConfig)
-		elif code == 'sm_offline': # merge june
-			box = _Box_SolanOffline(DADDY, 'sm_offline', pageConfig)
 		elif code == 'sm_misc':
-			box = _Box_SmShotData(DADDY, 'sm_misc', pageConfig)
+			box = _Box_ShotData(DADDY, 'sm_misc', pageConfig)
 		elif code == 'sm_shoot':
 			box = _Box_SmShoot(DADDY, 'sm_shoot', pageConfig)
 		elif code == 'sm_vfx':
@@ -158,20 +156,6 @@ class SideBar(sidebar.SideBar):
 
 	def _setupBoxSignals(self):
 		super(SideBar, self)._setupBoxSignals()
-		##for code, box in self.boxes.items():
-		##	if code!='quickfilters':
-		##		print '>>>',code,box
-		##		box.signal_box_changed_2015.connect(
-		##			lambda *x: self._emit_filters_changed(*x))
-		##	"""
-		##	self.accordions[code].clear_selection.connect(
-		##	    lambda b=box: b.clearSelection(blockSignals=False))
-		##	"""
-		##	shame._obfuscate_ShotSidebar__accordionClearSelection(self, box, code)
-		##	#self.accordions[code].clear_selection.connect(
-		##	#	lambda b=box: b.clear_selection(blockSignals=False))
-
-
 		if 'tasks' in self.boxes and 'quickfilters' in self.boxes:
 			self.boxes['tasks'].signal_box_changed_2015.connect(
 			    lambda *x: self.boxes['quickfilters'].clearStatusFilters(blockSignals=True))
@@ -202,44 +186,17 @@ class SideBar(sidebar.SideBar):
 		filters = sbf.getSidebarFilters(self, caller)
 		return filters
 
-
-class _Box_SolanOffline(sidebar_box2.Box_FilterRows):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar._Box_SolanOffline')
-	_settings_name = 'sm_offline'
-
-	def _setRows(self):
-		cropStatuses = ['wtg', 'rdy', 'rev', 'apr', 'omt', 'use_cleanup', 'unknown']
-		entries = [
-		    self._addRow('sm_crop',       'Crop/Pushin', cropStatuses),
-		    self._addRow('lut',           'Lut',         ['Exterior','Interior','Night']),
-		    self._addRow('sm_anim2',      'Anim 2',      ['yes','no']),
-		    self._addRow('sm_take_count', 'Take Count',  ['1','2','3','4']),
-		    self._addRow('sm_exposures',  'Exposures',   ['1','2','3','4']),
-		]
-		return entries
-
-	def entries(self):
-		"""Config for what combos to show in box"""
-		isIsNot = ['is','is_not']
-		entries = [
-		    ['sm_crop',   'Crop/Pushin',  isIsNot, ['wtg', 'rdy', 'rev', 'apr', 'omt', 'use_cleanup', 'unknown']],
-		    ['lut',       'Lut',          isIsNot, ['Exterior','Interior','Night']],
-		    ['sm_anim2',  'Anim 2',       isIsNot, ['yes','no']],
-		    ['sm_take_count',  'Take Count',  isIsNot, ['1','2','3','4']],
-		    ['sm_exposures','Exposures',  isIsNot, ['1','2','3','4']],
-		]
-		return self._add_any_none_to_entries(entries)
-
 # 3.x
 class _Box_SmShoot(sidebar_box2.Box_FilterRows):
 	"""Filterbox for stop motion projects"""
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar._Box_SmShoot')
+	_refactorStuff_sep2017 = True
 
 	def __init__(self, parent, name, config_page, **kwargs):
 		self.dconfig = dconfig.getPageConfig(config_page['projectname'])
 		super(_Box_SmShoot, self).__init__(parent, name, config_page, **kwargs)
 
-	def _setRows(self): #
+	def _getFilterRowConfigs(self): #
 		weeks = [str(i) for i in range(1, 15)]
 		weeks.append('666')
 		import qshot.entities.shot.shot_help as hlp
@@ -262,72 +219,27 @@ class _Box_SmShoot(sidebar_box2.Box_FilterRows):
 		                       'SubShots',
 		                       'Parent+SubShots'],
 		           'checkableCombo': False, 'anyNoneClauses': False, 'negate': False},
+
+		          {'code': 'shoot_started', 'label': 'Shoot Start',
+		           'widgetType': 'date', 'tip': tip('shoot_started'),
+		           'start': dt.date(2014,8,1),  'end': dt.date(2018,2,1)},
+
+		          {'code': 'shoot_finished', 'label': 'Shoot Finish',
+		           'widgetType': 'date', 'tip': tip('shoot_finished'),
+		           'start': dt.date(2014,8,1),  'end': dt.date(2018,2,1)}
 		          ]
-		defaults = {'widgetType': 'combo', 'checkableCombo': True,
-		           'anyNoneClauses': True, 'negate': True}
-		entries = []
-		for entry in config:
-			for k, v in defaults.items():
-				if k not in entry:
-					entry[k] = v
-			entries.append(self._addRow(**entry)) # breakpoint entry['code'] in ('rotate','subshots')
-
-##		entries = [
-##		    self._addRow('sched_anim',  'Animator',
-##		                 self.dconfig.ANIMATORS,
-##		                 anyNoneClauses=True, checkableCombo=True, negate=True),
-##		    self._addRow('sched_dop',   'DOP',
-##		                 ['Morten.s','Janne','Morten.S/Janne','Alvaro'],
-##		                 anyNoneClauses=True, checkableCombo=True, negate=True),
-##		    self._addRow('shoot_week',  'Shoot Week',
-##		                 [str(i) for i in range(1, 41)],
-##		                 anyNoneClauses=True, checkableCombo=True, negate=True),
-##		    self._addRow('rotate',      'Rotate',      ['0','180'],
-##		                 anyNoneClauses=False, checkableCombo=False, negate=False),
-##		    self._addRow('subshots',    'SubShots',    ['Not Parent/SubShot',
-##		                                                'Parent',
-##		                                                'SubShots',
-##		                                                'Parent+SubShots'],
-##		                 anyNoneClauses=False, checkableCombo=False, negate=False),
-##		]
-		return entries
-
-##		    self._addRow('sched_date', 'Scheduled',
-##		                 widgetType='date',  tip=tip('sched_date'),
-##		                 start=dt.date(2014,8,1), end=dt.date(2015,7,1)),
-##
-##		    self._addRow('shoot_started', 'Shoot Start',
-##		                 widgetType='date',  tip=tip('shoot_started'),
-##		                 start=dt.date(2014,8,1), end=dt.date(2015,7,1)),
-##
-##		    self._addRow('shoot_finished', 'Shoot End',
-##		                 widgetType='date', tip=tip('shoot_finished'),
-##		                 start=dt.date(2014,8,1), end=dt.date(2015,7,1)),
-
-##	        self._addRow('audio_created', 'Xsheet Date',
-##	                        widgetType='date',
-##	                        defaultDate=dt.date(2015,3,1)),
-##
-##	        self._addRow('xsheet_created',  'Audio Date',
-##	                        widgetType='date',
-##	                        defaultDate=dt.date(2015,3,1))
+		self._applyRowDefaults(config)
+		return config
 
 
-	# 2.6.9 merge
-	def __get_filters(self, caller='?'):
-		self._debug('')
-		# filter refactor $2017-07-11-multiChoiceCombo
-		filters_newStyle = sidebar_filters_compat.Box_SmShotData__getCondition(self, caller)
-		filters_oldStyle = super(Box_SmShoot, self).get_filters(caller)
-		return filters_newStyle
-
-class _Box_SmShotData(sidebar_box2.Box_FilterRows):
+class _Box_ShotData(sidebar_box2.Box_FilterRows):
 	"""Filterbox for stop motion projects"""
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar._Box_SmShotData')
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar._Box_ShotData')
+	_refactorStuff_sep2017 = True
 
 	def __init__(self, parent, name, config_page, **kwargs):
 		self.dconfig = dconfig.getPageConfig(config_page['projectname'])
-		super(_Box_SmShotData, self).__init__(parent, name, config_page, **kwargs)
+		super(_Box_ShotData, self).__init__(parent, name, config_page, **kwargs)
 		self._project_id = parent.config_page['project']['id']
 
 
@@ -336,7 +248,7 @@ class _Box_SmShotData(sidebar_box2.Box_FilterRows):
 		import qshot.gui.pages.details_config as dconfig
 		self.dconfig = dconfig.getPageConfig(self.config_page['projectname'])
 
-		super(_Box_SmShotData, self).build()
+		super(_Box_ShotData, self).build()
 
 		# Text search combo/lineEdit
 		self._buildTextSearchWidget()
@@ -352,7 +264,7 @@ class _Box_SmShotData(sidebar_box2.Box_FilterRows):
 		# Misc search combos
 		for entry in self.entries():
 			comboWidget = self._buildComboWidget(entry)
-		super(_Box_SmShotData, self).build()
+		super(_Box_ShotData, self).build()
 
 
 	def build(self):
@@ -368,29 +280,28 @@ class _Box_SmShotData(sidebar_box2.Box_FilterRows):
 		self.mainLayout.addWidget(Separator(self))
 
 		# Misc search combos
-		super(_Box_SmShotData, self).build()
+		super(_Box_ShotData, self).build()
 
 
-	def entries(self):
+	def _getFilterRowConfigs(self):
 		"""Config for what combos to show in box"""
 		if self.config_page['projectname']=='elias':
-			entries =  [
-				['sm_puppet',      'Chars',       ['contains','not_contains'],     self.dconfig.PUPPETS2, True]]
+			filterRowConfigs =  [
+				{'code':'sm_puppet', 'label':'Chars', 'operator': ['contains','not_contains'],
+			     'values': self.dconfig.PUPPETS2 }]
 		elif self.config_page['projectname']=='knerten4':
-			entries =  []
+			filterRowConfigs =  []
 		else:
-			#    code              label          operator                         values                 checkable
-			entries =  [
-				['location',       'Set',         ['contains','not_contains'],     self.dconfig.SETS2,    True],
-				['sm_puppet',      'Puppet',      ['contains','not_contains'],     self.dconfig.PUPPETS2, True],
-##				['sm_puppet_not',  'Not Puppet',  ['not_contains','not_contains'], self.dconfig.PUPPETS2, True],
-				['sm_prop_anim',   'Prop',        ['contains','not_contains'],     self.dconfig.PROPS2,   True],
-				['sm_puppet_count','Pup. Count',  ['is','is_not'],                 map(str, range(0,15)), True],
-				['sm_passes',      'Layers',      ['contains','not_contains'],     self.dconfig.LAYERS, True],
-				['time_of_day',    'Time of Day', ['is','is_not'],                 self.dconfig.TIME_OF_DAY, True],
+			filterRowConfigs =  [
+				{'code':'location'       , 'label':'Set'          , 'operator': ['contains','not_contains'],     'values': self.dconfig.SETS2 },
+				{'code':'sm_puppet'      , 'label':'Puppet'       , 'operator': ['contains','not_contains'],     'values': self.dconfig.PUPPETS2 },
+				{'code':'sm_prop_anim'   , 'label':'Prop'         , 'operator': ['contains','not_contains'],     'values': self.dconfig.PROPS2 },
+				{'code':'sm_puppet_count', 'label':'Pup. Count'   , 'operator': ['is','is_not'],                 'values': map(str, range(0,15)) },
+				#{'code':'sm_passes'     , 'label':'Layers'       , 'operator': ['contains','not_contains'],     'values': self.dconfig.LAYERS },
+				{'code':'time_of_day'    , 'label':'Time of Day'  , 'operator': ['is','is_not'],                 'values': self.dconfig.TIME_OF_DAY },
 			]
-			#['time_of_day',    'Time of Day', ['is','is_not'],             self.dconfig.TIME_OF_DAY]]
-		return entries
+		self._applyRowDefaults(filterRowConfigs)
+		return filterRowConfigs
 
 
 	def _buildTextSearchWidget(self):
@@ -472,29 +383,29 @@ class _Box_SmShotData(sidebar_box2.Box_FilterRows):
 		"""Gathers up all data from gui that is needed in order to save/restore
 		settings and build filters"""
 		# Get the ClearableCombo values
-		values = super(_Box_SmShotData, self).getGuiValues()
+		values = super(_Box_ShotData, self).getGuiValues()
 
 		# get additional values for textSearch, textSearchColumns, tagstr
 		import qshot.gui.pages.sidebar_filters as sbf
 		return sbf.Box_SmShotData__getGuiValues(self, values)
 
-	def getCondition(self, caller='?'):
+	def getCondition(self, caller='?'): # kuken A
 		return sidebar_filters_compat.Box_SmShotData__getCondition(self, caller)
 
 
 	def clearSelection(self, blockSignals=False):
 		sidebar_box2.Box2.clearSelection
 		textSearch = qth.getValue(self.textSearchColumns)
-		super(_Box_SmShotData, self).clearSelection(blockSignals)
+		super(_Box_ShotData, self).clearSelection(blockSignals)
 		# Restore value in TextSearch combo
 		qth.setComboValue(self.textSearchColumns, textSearch, True)
 
 
 	def saveBoxSettings(self, caller=''):
-		super(_Box_SmShotData, self).saveBoxSettings(caller)
+		super(_Box_ShotData, self).saveBoxSettings(caller)
 
 	def applyBoxSettings(self, blockSignals=True):
-		super(_Box_SmShotData, self).applyBoxSettings(blockSignals)
+		super(_Box_ShotData, self).applyBoxSettings(blockSignals)
 
 
 class _Box_SmVfx(sidebar_box2.Box2):
@@ -827,41 +738,39 @@ def tagFiltersHack(self, api_cache, project_id):
 	else:
 		tagstrings = [{'code': t, 'id': t} for t in tags]
 
-	rowConfig = self._addRow(code='tagstr',
-	                         label='Tags',
-                             operator=['is','is_not'],
-                             values = tagstrings,
-                             active = True,
-                             negate = False,
-                             viewWidth = None,
-                             anyNoneClauses = True,
-                             checkableCombo = True)
+
+	rowConfig = dict(code = 'tagstr',
+	                 label = 'Tags',
+	                 operator = ['is','is_not'],
+	                 values = tagstrings,
+	                 active = True,
+	                 viewWidth = None,
+	                 anyNoneClauses = True,
+	                 checkableCombo = True)
+	self._applyRowDefaults(rowConfig)
 
 	# Alvaro's vfx request
 	self.TAGS_2016 = self._buildComboWidget(rowConfig)
-	#icon = QtGui.QPushButton(self)
-	#icon.setFlat(True)
-	#icon.setIcon(qicons2.qshot.Tag.getQIcon())
-	#icon.setMaximumWidth(16)
-	#self._noLeaks.append(icon)
-	#self.TAGS_2016.mainLayout.insertWidget(0, icon)
-	#self.TAGS_2016.label.setFixedSize(50,15)
+##	icon = QtGui.QPushButton(self)
+##	icon.setFlat(True)
+##	icon.setIcon(qicons2.qshot.Tag.getQIcon())
+##	icon.setMaximumWidth(16)
+##	self._noLeaks.append(icon)
+##	self.TAGS_2016.mainLayout.insertWidget(0, icon)
+##	self.TAGS_2016.label.setFixedSize(50,15)
 
-	appi = qshot._get_app_from_parent(self.parent())
+##	appi = qshot._get_app_from_parent(self.parent())
 
 	if self.config_page.projectname=='solan3': # dbconfig
-		tagstrings = [{'code': t, 'id': t}
+		vfx_tagstrings = [{'code': t, 'id': t}
 	                  for t in tags if t.lower().startswith('vfx')]
 
-		rowConfigVfx = self._addRow(code = 'tagstr',
-		                            label = 'Vfx',
-		                            operator = ['is','is_not'],
-		                            values = tagstrings,
-		                            active = True,
-		                            negate = False,
-		                            viewWidth = None,
-		                            anyNoneClauses = True,
-		                            checkableCombo = True)
+		rowConfigVfx = rowConfig.copy()
+		rowConfigVfx.update({'code': 'tagstr',
+		                     'label': 'Vfx',
+		                     'values': vfx_tagstrings,
+		                     'operator': ['is','is_not'],
+		                     'viewWidth': None})
 
 		self.TAGS_2016_vfx = self._buildComboWidget(rowConfigVfx)
 		#icon = QtGui.QPushButton(self)
@@ -873,7 +782,7 @@ def tagFiltersHack(self, api_cache, project_id):
 		#self.TAGS_2016_vfx.label.setFixedSize(50,15)
 		#self.TAGS_2016_vfx.label.setText('Vfx ')
 
-		appi = qshot._get_app_from_parent(self.parent())
+##		appi = qshot._get_app_from_parent(self.parent())
 
 
 if __name__ == '__main__':

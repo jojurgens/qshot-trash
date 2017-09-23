@@ -132,6 +132,25 @@ if 1:
 					else:
 						entries.append([k, entry['operator'], entry['value']])
 
+		# Cheap subshot custom search hack
+		# Should define what filters to use in the filterRowConfigs declaration
+		for i, entry in enumerate(entries):
+			if entry[0]=='subshots':
+				criterion = entry[2]
+				null = '$NULL'
+				if criterion=='Parent':
+					entries[i] = ['parent_id', 'is', null]
+					entries.insert(i, ['_cache_parent_child', 'is_not', null])
+				elif criterion=='Not Parent/SubShot':
+					entries[i] = ['parent_id', 'is', null]
+					entries.insert(i, ['_cache_parent_child', 'is', null])
+				elif criterion=='SubShots':
+					entries[i] = ['parent_id', 'is_not', null]
+				elif criterion=='Parent+SubShots':
+					entries[i] = {'operator': 'any',
+					              'conditions': [['parent_id', 'is_not', null],
+					                            ['_cache_parent_child', 'is_not', null]]}
+
 		if not special_wildcard_condition_hack:
 			condition = {
 			    'operator': 'all',

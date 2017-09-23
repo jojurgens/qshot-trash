@@ -1,4 +1,5 @@
 import datetime as dt
+import pprint
 from qshot.qt import QtGui, Qt, QtCore
 q = QtGui
 import qshot
@@ -10,11 +11,13 @@ import qshot.qt.widgets.lineEdit as qtline
 import qshot.lib.debug
 import sidebar_widgets as sbwidgets
 import filterwidgets
+import sidebar_filters_compat
 
 _LOGNAME = loggers.get_logname(__file__)
 
 class Box2(q.QFrame):
 ##    signal_box2_changed = QtCore.pyqtSignal(object)
+	_refactorStuff_sep2017 = False
 	signal_box_changed_2015 = QtCore.Signal(object)
 	_debug = loggers.register_logger(_LOGNAME+'SideBar').debug
 	_boxType = None
@@ -69,16 +72,19 @@ class Box2(q.QFrame):
 
 
 	def getCondition(self, caller=''):
-		filters = self.getBoxFilters()
-		if not filters:
-			return {}
-		condition = {
-			    'operator': 'all',
-		        '_hello': self.objectName()+'/e891',
-			    'conditions': filters
-			}
-		condition.update(self.extraFilterData())
-		return condition
+		if self._refactorStuff_sep2017:
+			return sidebar_filters_compat.Box_SmShotData__getCondition(self, caller)
+		else:
+			filters = self.getBoxFilters()
+			if not filters:
+				return {}
+			condition = {
+				    'operator': 'all',
+				    '_hello': self.objectName()+'/e891',
+				    'conditions': filters
+				}
+			condition.update(self.extraFilterData())
+			return condition
 
 	def hasFilters(self): # Box2
 		return self.getCondition('hasFilters') != {}
@@ -156,53 +162,78 @@ class Box_FilterRows(Box2):
 
 	def __init__(self, *args, **kwargs):
 		self._debug2("Box_FilterRows <%s>'" % (self.__class__.__name__))
-		self._entries = None
+		self._filterRowConfigs = None
 		super(Box_FilterRows, self).__init__(*args, **kwargs)
 		self.setContentsMargins(0,0,0,0) # l t r b
 		self.mainLayout.setContentsMargins(5,10,0,10) # l t r b
 		self._debug2('Box_FilterRows.__init__ DONE')
 
-	def rows(self):
-		if not self._entries:
-			self._entries = self._setRows()
-		return self._entries
+	def filterRowConfigs(self):
+		if not self._filterRowConfigs:
+			self._filterRowConfigs = self._getFilterRowConfigs()
+		return self._filterRowConfigs
+
+	def _applyRowDefaults(self, filterRowConfigs, defaults=None):
+		if isinstance(filterRowConfigs, dict):
+			filterRowConfigs = [filterRowConfigs]
+		if not defaults:
+			defaults = {'widgetType': 'combo',
+			            'checkableCombo': True,
+			            'anyNoneClauses': True,
+			            'showClearButton': True,
+			            'operator': ['is','is_not'],
+			            'showOperatorButton': True}
+		for entry in filterRowConfigs:
+			for k, v in defaults.items():
+				if k not in entry:
+					entry[k] = v
+
+			if entry['widgetType'] == 'combo':
+				entry['width'] = 135
+				if entry['anyNoneClauses']:
+					entry['values'] = ['- None','- Any'] + entry['values']
+
+			elif entry['widgetType'] == 'date':
+				entry['operator'] = ['startswith','not_startswith']
+				for k in ('checkableCombo','anyNoneClauses'):
+					entry.pop(k, '')
+
+			else:
+				for k in ('checkableCombo','anyNoneClauses','operator'):
+					entry.pop(k, '')
 
 	def build(self):
 		"""
-        Builds the filter rows. The rows are defined in ``self._setRows()``,
-        which calls ``self._addRow()`` to generate a ``sidebar.RowConfig()``
-        entry for each row.
+        Config example: ::
 
-        Each ``RowConfig`` entry looks something like this: ::
+		  {'anyNoneClauses': True,
+		  'checkableCombo': True,
+		  'code': 'stuff',
+		  'label': 'Stuff',
+		  'operator': ['contains', 'not_contains'],
+		  'showClearButton': True,
+		  'showOperatorButton': True,
+		  'values': ['- None', '- Any', 'This', 'That', 'andthen some'],
+		  'widgetType': 'combo',
+		  'width': 135}
 
-          {'active': True,
-           'anyNoneClauses': False,
-           'code': 'asset_char',
-           'label': 'Characters',
-           'negate': False,
-           'operator': ['is', 'is_not'],
-           'values': [{'code': u'Bobby', 'id': 5549L, 'type': u'Char'},
-                      {'code': u'Billy', 'id': 5083L, 'type': u'Char'}],
-           'viewWidth': None,
-           'widgetType': 'combo',
-           'multiSelect': True,
-           'width': 135}
-
-        We then call ``self._buildNewStyleWidget()`` or ``self._buildComboWidget()``
-		from here, in order to  to create the filter widgets and/or combo for each row.
         """
 		self._debug2('Box_FilterRows.build()')
-		rows = self.rows()
-		for entry in rows:
-			if isinstance(entry, dict) and entry['guiType'] == 'date':
-				self._buildNewStyleWidget(entry)
+		filterRowConfigs = self.filterRowConfigs()
+		for entry in filterRowConfigs:
+			if isinstance(entry, dict) and entry['widgetType'] == 'date':
+					dateFilter = sbwidgets.DateFilter(self, entry)
+					self.mainLayout.addWidget(dateFilter)
+					dateFilter.signal_changed.connect(
+							lambda *x: self.onChanged())
+					setattr(self, 'f_'+entry['code'], dateFilter)
 			else:
 				self._buildComboWidget(entry)
 		self._debug2('Box_FilterRows.build DONE')
 		self._buildDebugBar()
 
 
-	def _addRow(self, code, label,
+	def __addRow(self, code, label,
 	            values=None, operator=None, widgetType='combo',
 	            anyNoneClauses=None, viewWidth=None,
 	            checkableCombo=False, negate=True, **kwargs):
@@ -241,7 +272,7 @@ class Box_FilterRows(Box2):
 		from qshot.qt.qthelpers import getValue
 
 		values = {}
-		for entry in self.rows():
+		for entry in self.filterRowConfigs():
 			k = entry['code']
 			widget = getattr(self, 'f_'+k)
 			# deprecating this
@@ -276,37 +307,34 @@ class Box_FilterRows(Box2):
 	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
 		import qshot.gui.pages.sidebar_filters as sbf
 		return sbf.Box_FilterRows__getCondition(self, caller,
-		                                    ignore=ignore, returnEmpty=returnEmpty)
+		                                        ignore=ignore, returnEmpty=returnEmpty)
 
 
-	def _buildNewStyleWidget(self, config):
-		self._debug3("_buildNewStyleWidget '%s'" % config['code'])
-		dateFilter = sbwidgets.DateFilter(self, config)
-		self.mainLayout.addWidget(dateFilter)
-		dateFilter.signal_changed.connect(
-		    lambda *x: self.onChanged())
-		setattr(self, 'f_'+config['code'], dateFilter)
-		return dateFilter
+
 
 	def _buildComboWidget(self, entry):
 		"""Build a ``filterwidgets.ClearableComboWidget()``"""
-		self._debug3("_buildComboWidget '%s' '%s'" % (entry.code, entry.label))
+		self._debug3("_buildComboWidget '%s' '%s'" % (entry['code'], entry['label']))
 		comboWidget = filterwidgets.ClearableComboWidget(self,
-		                                                 labelText=entry.label,
-		                                                 comboValues=entry.values,
-		                                                 comboWidth = entry.width,
-		                                                 showClearButton = True,
-		                                                 showOperatorButton = entry.negate,
-		                                                 operator = entry.operator,
-		                                                 checkableCombo = entry.checkableCombo)
+		                                                 labelText = entry['label'],
+		                                                 comboValues = entry['values'],
+		                                                 comboWidth = entry['width'],
+		                                                 showClearButton = entry['showClearButton'],
+		                                                 showOperatorButton = entry['showOperatorButton'],
+		                                                 operator = entry['operator'],
+		                                                 checkableCombo = entry['checkableCombo'])
 		comboWidget.currentIndexChanged.connect(
 		    lambda *x: self.onChanged())
 
 		self.mainLayout.addWidget(comboWidget)
 		self.widgets.append(comboWidget)
-		setattr(self, 'f_'+entry.code, comboWidget)
-		self.setToolTip(entry._tip)
-		self._debug3("_buildNewStyleWidget '%s' '%s' DONE" % (entry.code, entry.label))
+		setattr(self, 'f_'+entry['code'], comboWidget)
+		if entry.get('tip'):
+			self.setToolTip(entry['tip'])
+		else:
+			self.setToolTip(pprint.pformat(entry)[:200])
+
+		self._debug3("_buildNewStyleWidget '%s' '%s' DONE" % (entry['code'], entry['label']))
 		return comboWidget
 
 	def _buildComboBox(self, values):
