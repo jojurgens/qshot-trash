@@ -6,6 +6,7 @@ import qshot.gui.pages.sidebar_seqlist as sidebar_seqlist
 import qshot.config_tasks as config_tasks
 import qshot.gui.pages.sidebar as sidebar
 import qshot.gui.pages.sidebar_box2 as sidebar_box2
+import qshot.gui.pages.details_config as cnf
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 import qshot.api.requests as api_requests
@@ -215,12 +216,11 @@ class Box_Shoot(sidebar_box2.Box_FilterRows):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Shoot')
 
 	def _getFilterRowConfigs(self):
-		import qshot.gui.pages.details_config_solan3 as cnf
-
+		projectname = self.config_page['projectname']
 		config = [
 		    {'code':'main',         'label':'Main Take', 'values': ['yes','no'], },
 		    #{'code':'shoot_week',   'label':'Shoot Week', 'values': [str(i) for i in range(1, 52)]},
-		    {'code':'machine',      'label':'Machine', 'values': cnf.SHOOT_MACHINES},
+		    {'code':'machine',      'label':'Machine', 'values': cnf.get_shoot_machines(projectname)},
 		    {'code':'moved',        'label':'Moved', 'values': ['yes','no']},
 		    {'code':'local_purged', 'label':'Loc. Purged', 'values': ['yes','no']}
 		]
@@ -240,25 +240,17 @@ class Box_Camera(sidebar_box2.Box_FilterRows):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_FilterRows')
 
 	def _getFilterRowConfigs(self):
-		import qshot.programs.dragon.config as take_config
-		lens = db.execute("SELECT lens FROM Take WHERE projectname='solan2'"
-		                  " AND retired = 0 AND lens IS NOT NULL AND lens!= ''"
-		                  " GROUP BY lens ORDER BY lens")
-		lens = [x['lens'] for x in lens]
-
-		aperture = db.execute("SELECT aperture FROM Take WHERE projectname='solan2' "
-		                      " AND retired = 0 AND aperture IS NOT NULL AND aperture!= ''"
-		                      "GROUP BY aperture ORDER BY aperture")
-		aperture = map(str, sorted(map(float, [x['aperture'] for x in aperture])))
+		projectname = self.config_page['projectname']
 
 		config = [
-			    {'code':'lighting_camera', 'label':'DOP',      'values': ['yes','no'], },
-			    {'code':'camera',          'label':'Camera',   'values': [str(i) for i in range(1, 52)]},
-			    {'code':'lens',            'label':'Lens',     'values': lens},
-			    {'code':'aperture',        'label':'Aperture', 'values': aperture},
-			    {'code':'shutter',         'label':'Shutter',  'values': take_config.SHUTTER}
+			    {'code':'lighting_camera', 'label':'DOP',      'values': cnf.get_stuff(projectname, 'lighting_camera')},
+			    {'code':'camera',          'label':'Camera',   'values': cnf.get_stuff(projectname, 'lighting_camera')},
+			    {'code':'lens',            'label':'Lens',     'values': cnf.get_stuff(projectname, 'lighting_camera')},
+			    {'code':'aperture',        'label':'Aperture', 'values': cnf.get_stuff(projectname, 'lighting_camera')},
+			    {'code':'shutter',         'label':'Shutter',  'values': cnf.get_stuff(projectname, 'lighting_camera')},
+			    {'code':'exposure',        'label':'Exposure', 'values': ['1','2','3','4','5','6']}
 			]
-		self._applyRowDefaults(config, anyNoneClauses=True)
+		self._applyRowDefaults(config)
 
 		return config
 

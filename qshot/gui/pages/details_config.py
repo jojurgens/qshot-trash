@@ -170,15 +170,13 @@ def custom_light(projectname):
 
 def get_animators(projectname):
 	if projectname=='solan3':
-		return ['Anna','Bob','Boris','Eirik','Ignacio','Marcos','Simon','Todor']
-	querystr = ("SELECT animator FROM Take "
-	            "WHERE projectname='%s' AND retired=0 AND animator IS NOT NULL "
-	            "GROUP BY animator ORDER BY animator") % projectname
-	ANIMATORS = db.execute(querystr,
-	                       query_name = 'q::%s details_config.get_animators #899dw2' % projectname)
+		return ['Anna','Bob','Boris','Eirik','Ignacio','Marcos','Pablo',
+		        'Simon','Teresa','Todor']
+	ANIMATORS = db.execute((
+	    "SELECT animator FROM Take "
+	    "WHERE projectname='%s' AND retired=0 AND animator IS NOT NULL "
+	    "GROUP BY animator ORDER BY animator") % projectname)
 	ANIMATORS = [x['animator'] for x in ANIMATORS]
-	if projectname=='hakkebakke':
-		ANIMATORS.extend(['Kristian','Eirik','Simon'])
 	return ANIMATORS
 
 # ------------------------------------------------------------------------------
@@ -242,11 +240,19 @@ def get_locations(projectname):
 	return [x['location'].strip() for x in db.execute(query) if x['location']]
 
 def get_shoot_machines(projectname):
-	query = ("SELECT machine FROM Take WHERE projectname='solan3'"
+	query = ("SELECT machine FROM Take WHERE projectname='%s'"
 	         " AND take.retired=0 AND machine!='' AND machine IS NOT NULL"
-	         " AND machine NOT IN ('smunit11','stasjon70','stasjon75')"
-	         " GROUP BY machine ORDER  BY machine")
+	         " AND machine NOT IN ('stasjon70','stasjon75')"
+	         " GROUP BY machine ORDER  BY machine") % projectname
 	return [x['machine'].strip() for x in db.execute(query) if x['machine']]
+
+def get_stuff(projectname, column):
+	query = ("SELECT {column} FROM Take WHERE projectname='{projectname}'"
+	         " AND take.retired=0 AND {column}!='' AND {column} IS NOT NULL"
+	         " GROUP BY {column}").format(**locals())
+	result = [x[column].strip() for x in db.execute(query)]
+	result.sort(key=lambda v: v.lower())
+	return [x for x in result if x]
 
 LUT = ['Interior', 'Exterior', 'Night']
 MOCO = '''
