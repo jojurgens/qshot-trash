@@ -126,25 +126,19 @@ class Grid(object):
 
 		self.appx.window.setCursor(Qt.BusyCursor)
 
-		# Take hack
-		# 3.0: This was commented out. No idea if it works, but this is the 2.6.9 version
-		# from Solan 3, for whatever it's worth
-		if isinstance(rowdata, list):
-			print '#bug 38939: rowdata type 1: list' # breakpoint 2015-03-30
-			# wtf, is this SOMETIMES passed as list and sometimes as dict or whaaaat
-			if rowdata[0]['entity_type'] == 'Take'\
-			   and (column=='status'\
-			        or isinstance(column, dict) and column.get('code')=='status'):
-				#228b status
-				import qshot.programs.dragon.commands as take_commands
-				changed = False
-				for row in rowdata:
-					changed_shot, changed_status = \
-					    take_commands.set_take_status(row, value, widget=self.view2())
-					if changed_shot or changed_status:
-						changed = True
-				if not changed:
-					return
+		if rows[0]['entity_type'] == 'Take'\
+	       and (column=='status'\
+	            or isinstance(column, dict) and column.get('code')=='status'):
+			#228b status
+			import qshot.programs.dragon.commands as take_commands
+			changed = False
+			for row in rows:
+				changed_shot, changed_status = \
+			        take_commands.set_take_status(row, value, widget=self.view2())
+				if changed_shot or changed_status:
+					changed = True
+			if not changed:
+				return
 
 		# fix later:
 		# Always call App.validator when setting values, although its only used on Asset.code now.

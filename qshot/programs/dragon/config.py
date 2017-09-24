@@ -26,13 +26,13 @@ aperture is disabled in gui.
 
 If ``False``, setting aperture is enabled in gui not extracted from take.xml. """
 
-def get_cameras():
+def get_cameras(projectname):
 	cameras = ['%02d - Canon 7d' % i for i in range(2,18)]
 	cameras.extend(['%02d - Canon 7d II' % i for i in range(21,25)])
 	from qshot.sql.helpers import execute
-	cameras2 = execute(("SELECT camera FROM take where projectname='solan3' "
+	cameras2 = execute(("SELECT camera FROM take where projectname='%s' "
 	                    "and camera is not NULL and retired=0 "
-	                    "GROUP BY camera"), as_dict=False)
+	                    "GROUP BY camera") % projectname, as_dict=False)
 	cameras = sorted(set(cameras + [c[0] for c in cameras2 if c[0]]))
 	return cameras
 

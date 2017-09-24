@@ -143,7 +143,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('layer',                   '',                 'str',      True,   {'cellDelegateClass':TakeColorDelegate,
 		                                                                         'hidden': True, 'private': K4}),
 
-		    ('description',             colnames['descr'],  'str',      True,   {'hidden': not K4, 'wordwrap': 1}),
 		    ('comment',                 colnames['comment'],'str',      True,   {'hidden': not K4, 'wordwrap': True, 'lineBreaks': True}),
 		     tagEditor.TagColumn(),
 		    ('exposures',               '',                 'int',      False,  {'hidden': False, 'private': K4}),
@@ -182,7 +181,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 		    ('started',                 '',                 'datetime', DEV,    {'private': K4}), #'cellClass': prdate.TaskDateCell2,
 		    ('oldest_frame',            'Oldest Frame',     'datetime', DEV,    {'private': K4, 'hidden': True}), #'cellClass': prdate.TaskDateCell2,
-		    ('description',             colnames['descr'],  'str',      True,   {'hidden': not K4, 'wordwrap': 1,
+		    ('description',             colnames['descr'],  'str',      True,   {'hidden': not K4,
 		                                                                         'columnGroup': ('' if K4 else 'Files')}),
 		    ('finished',                '',                 'datetime', DEV,    {'private': K4}), #'cellClass': prdate.TaskDateCell2,
 

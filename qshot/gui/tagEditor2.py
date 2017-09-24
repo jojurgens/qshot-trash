@@ -60,9 +60,9 @@ class Editor2(xmultitagedit.XMultiTagEdit):
 		super(Editor2, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.__debug('')
-		if APPX:
-			self.appx = qshot.core.connect_to_app2(self, APPX, 'TagEditor2')
-
+		if not APPX:
+			APPX = qshot.get_app_from_parent(parent)
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'TagEditor2')
 		self.tagCreated.connect(self._emitValueChanged)
 		self.tagRemoved.connect(self._emitValueChanged)
 		self._instaLoad = False

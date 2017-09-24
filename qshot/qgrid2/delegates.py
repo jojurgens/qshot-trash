@@ -234,7 +234,6 @@ class HtmlDelegate(BaseDelegate):
 ##			else:
 			doc.setHtml(text)
 		else:
-			print 'FUCK YOU'
 			doc.setPlainText(text)
 
 		MEMLEAK = 1

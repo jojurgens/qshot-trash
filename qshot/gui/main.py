@@ -986,7 +986,7 @@ class PageLoader(object):
 			page.reloadGridFromPage('setDirtyPage', busyCursor=False)
 
 	def _setInitialPage(self):
-		page = self.w.config_global.get('page')
+		page = self.w.config_global.get('initial_page')
 		self._log.debug(page)
 ##		if w.gui._note_count[1]:
 ##			if page!='Help':

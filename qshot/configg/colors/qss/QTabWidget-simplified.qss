@@ -2,8 +2,13 @@
 
 
 QTabBar{
+  background-color: transparent;
+}
+/*
+QTabBar{
   background-color: rgb(42,42,42);
 }
+*/
 
 QTabBar::tab{
   padding: 4px 6px;
@@ -26,7 +31,6 @@ QTabBar::tab:selected:disabled {
 
 
 QTabBar:left{
-  background-color: transparent;
   border-left: 1px solid rgb(140, 40, 40);
 }
 QTabBar::tab:left{
@@ -51,3 +55,4 @@ QTabBar::tab:left:selected:disabled {
   border-left: 1px solid rgb(42, 130, 218);
   border-bottom: 1px solid transparent;
 }
+*/

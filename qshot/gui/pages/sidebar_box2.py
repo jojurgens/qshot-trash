@@ -173,7 +173,7 @@ class Box_FilterRows(Box2):
 			self._filterRowConfigs = self._getFilterRowConfigs()
 		return self._filterRowConfigs
 
-	def _applyRowDefaults(self, filterRowConfigs, defaults=None):
+	def _applyRowDefaults(self, filterRowConfigs, defaults=None, **default_overrides):
 		if isinstance(filterRowConfigs, dict):
 			filterRowConfigs = [filterRowConfigs]
 		if not defaults:
@@ -184,9 +184,13 @@ class Box_FilterRows(Box2):
 			            'operator': ['is','is_not'],
 			            'showOperatorButton': True}
 		for entry in filterRowConfigs:
+			for k, v in default_overrides.items():
+				if k not in entry:
+					entry[k] = v
 			for k, v in defaults.items():
 				if k not in entry:
 					entry[k] = v
+
 
 			if entry['widgetType'] == 'combo':
 				entry['width'] = 135
