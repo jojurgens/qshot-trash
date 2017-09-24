@@ -1045,12 +1045,9 @@ class _ViewBase(_DragDropMixin):
 			self.TITFUCK = time.time()
 			self.signal_selectionChanged_DATA.emit(self, selected)
 
-			if qshot.QGRID_SELECTIONCHANGED_DRASTIC_REFACTOR:
-				self.SELECTION_CHANGED_SIGNAL.emit({'selected': selected,
-				                                    'time': time.time(),
-				                                    'view': self})
-			else:
-				self.SELECTION_CHANGED_SIGNAL.emit({'view':self})
+			self.SELECTION_CHANGED_SIGNAL.emit({'selected': selected,
+		                                        'time': time.time(),
+		                                        'view': self})
 
 		if qshotConfig.EMIT_INDEXES:
 			#_DEBUG('_emit_ON_selectionChanged() > self.getSelectedIndexes()')
@@ -1141,171 +1138,72 @@ class _ViewBase(_DragDropMixin):
 	                  'count'))
 	TIMER_GET_SELECTED_whatthefuck_single = {}
 
-	if qshot.QGRID_SELECTIONCHANGED_DRASTIC_REFACTOR:
-		def __getSelected(self):
-			def timeit(what, tm):
-				tm2 = time.time()
-				self.TIMER_GET_SELECTED_whatthefuck[what] += (tm2-tm)
-				return tm2
+	# Sep 2017: qshot.QGRID_SELECTIONCHANGED_DRASTIC_REFACTOR was added in May 2017;
+	# removed old code and made this the new default
 
-			TM = tm = time.time()
-			indexes = self.selectionModel().selectedRows()
-			tm = timeit('selectionModel', tm)
+	def getSelected(self):
+		# TODO: ? Get selected column number. This remains the same when columns
+		#         are reordered. Maybe it's SelectionModel, dunno
+		# TODO: ? The last selection is returned when in fact nothing is selected
+		def timeit(what, tm):
+			tm2 = time.time()
+			self.TIMER_GET_SELECTED_whatthefuck[what] += (tm2-tm)
+			self.TIMER_GET_SELECTED_whatthefuck_single[what] = (tm2-tm)
+			return tm2
 
-			rows = []
-			for index in indexes:
-				item = index.internalPointer()
+		TM = tm = time.time()
+		indexes = self.selectionModel().selectedRows()
+		if time.time()-tm > 0.2:
+			print('*** %s selectionModel indexes: %s' % (self._hex, round(time.time()-tm, 4)))
+		tm = timeit('selectionModel', tm)
 
-				if item.isGroupingRow:
-					continue
-				#colnum = currentIndex.column()
-				#tm = timeit('colnum', tm)
+		currentIndex = self.selectionModel().currentIndex()
+		tm = timeit('currentIndex', tm)
+		colnum = currentIndex.column()
+		tm = timeit('colnum', tm)
 
-				# this fails if grouping, i think
-				#columnConfig = item.columnConfig(colnum, caller='View.getSelected')
-				#tm = timeit('columnConfig', tm)
-				#
-				#rownum = index.row()
-				#tm = timeit('rownum', tm)
+		rows = []
+		for index in indexes:
+			item = index.internalPointer()
+			tm = timeit('internalPointer', tm)
 
-				rows.append((index, item, item.itemRowSourceData))
-				tm = timeit('doodah', tm)
+			if item.isGroupingRow:
+				continue
 
-			self.TIMER_GET_SELECTED += (time.time()-TM)
-			self.TIMER_GET_SELECTED_count += 1
-			self.TIMER_GET_SELECTED_whatthefuck['count'] += len(indexes)
-			print 'selection:',self.TIMER_GET_SELECTED_count, self.TIMER_GET_SELECTED
-			return rows
+			## this fails if grouping, i think
+			columnConfig = item.columnConfig(colnum, caller='View.getSelected')
+			tm = timeit('columnConfig', tm)
 
-		def getSelected(self):
-			# TODO: ? Get selected column number. This remains the same when columns
-			#         are reordered. Maybe it's SelectionModel, dunno
-			# TODO: ? The last selection is returned when in fact nothing is selected
-			def timeit(what, tm):
-				tm2 = time.time()
-				self.TIMER_GET_SELECTED_whatthefuck[what] += (tm2-tm)
-				self.TIMER_GET_SELECTED_whatthefuck_single[what] = (tm2-tm)
-				return tm2
+			rownum = index.row()
+			tm = timeit('rownum', tm)
 
-			TM = tm = time.time()
-			indexes = self.selectionModel().selectedRows()
-			if time.time()-tm > 0.2:
-				print('*** %s selectionModel indexes: %s' % (self._hex, round(time.time()-tm, 4)))
-			tm = timeit('selectionModel', tm)
+			##cell = item.getRowCell(colnum)
+			##tm = timeit('getRowCell', tm)
+			rows.append(sdict(
+		        #item =      item,
+		        #row =      item,
+		        treeItemx = item,
+		        ##celldata   = cell,
+		        getSelected_REFACTORING_index = index,
+		        #currentIndex = currentIndex,
+		        #rownum =   rownum,
+		        #colnum =   colnum,
+		        #rowdata =  item.itemData,
+		        sourcedata = item.itemRowSourceData,
+		        kolumnConfig = columnConfig,
+		        #celldata = item.getRowCell[colnum]
+		    ))
+			tm = timeit('doodah', tm)
+			#rows[-1]['sourcedata'] = item.itemData[0]._rowSourceData
+			#self.__debug('getSelected %i rows' % len(rows))
+			#print('View.getSelected %i rows - %s sec' % (len(rows), time.time()-tm))
 
-			currentIndex = self.selectionModel().currentIndex()
-			tm = timeit('currentIndex', tm)
-			colnum = currentIndex.column()
-			tm = timeit('colnum', tm)
-
-			rows = []
-			for index in indexes:
-				item = index.internalPointer()
-				tm = timeit('internalPointer', tm)
-
-				if item.isGroupingRow:
-					continue
-
-				## this fails if grouping, i think
-				columnConfig = item.columnConfig(colnum, caller='View.getSelected')
-				tm = timeit('columnConfig', tm)
-
-				rownum = index.row()
-				tm = timeit('rownum', tm)
-
-				##cell = item.getRowCell(colnum)
-				##tm = timeit('getRowCell', tm)
-				rows.append(sdict(
-					#item =      item,
-					#row =      item,
-					treeItemx = item,
-					##celldata   = cell,
-					#index =    index,
-					#currentIndex = currentIndex,
-					#rownum =   rownum,
-					#colnum =   colnum,
-					#rowdata =  item.itemData,
-					sourcedata = item.itemRowSourceData,
-					kolumnConfig = columnConfig,
-					#celldata = item.getRowCell[colnum]
-				))
-				tm = timeit('doodah', tm)
-				#rows[-1]['sourcedata'] = item.itemData[0]._rowSourceData
-				#self.__debug('getSelected %i rows' % len(rows))
-				#print('View.getSelected %i rows - %s sec' % (len(rows), time.time()-tm))
-
-			self.TIMER_GET_SELECTED += (time.time()-TM)
-			self.TIMER_GET_SELECTED_count += 1
-			#print self.TIMER_GET_SELECTED_count, self.TIMER_GET_SELECTED
-			if time.time()-TM > 0.2:
-				print 'Get selection', (time.time()-TM)
-			return rows
-	else:
-		def getSelected(self):
-			# TODO: ? Get selected column number. This remains the same when columns
-			#         are reordered. Maybe it's SelectionModel, dunno
-			# TODO: ? The last selection is returned when in fact nothing is selected
-			def timeit(what, tm):
-				tm2 = time.time()
-				self.TIMER_GET_SELECTED_whatthefuck[what] += (tm2-tm)
-				self.TIMER_GET_SELECTED_whatthefuck_single[what] = (tm2-tm)
-				return tm2
-
-			TM = tm = time.time()
-			indexes = self.selectionModel().selectedRows()
-			print('***selectionModel indexes: %s' % round(time.time()-tm, 4))
-			tm = timeit('selectionModel', tm)
-
-			TM = tm = time.time()
-			indexes = self.selectedIndexes()
-			print('***selectedIndexes: %s' % round(time.time()-tm, 4))
-			tm = timeit('selectedIndexes', tm)
-
-			currentIndex = self.selectionModel().currentIndex()
-			tm = timeit('currentIndex', tm)
-
-			rows = []
-			for index in indexes:
-				item = index.internalPointer()
-				tm = timeit('internalPointer', tm)
-
-				if item.isGroupingRow:
-					continue
-				colnum = currentIndex.column()
-				tm = timeit('colnum', tm)
-
-				# this fails if grouping, i think
-				columnConfig = item.columnConfig(colnum, caller='View.getSelected')
-				tm = timeit('columnConfig', tm)
-
-				rownum = index.row()
-				tm = timeit('rownum', tm)
-
-				cell = item.getRowCell(colnum)
-				tm = timeit('getRowCell', tm)
-				rows.append(sdict(
-					#item =      item,
-					#row =      item,
-					treeItemx = item,
-					celldata   = cell,
-					#index =    index,
-					#currentIndex = currentIndex,
-					#rownum =   rownum,
-					#colnum =   colnum,
-					#rowdata =  item.itemData,
-					sourcedata = item.itemRowSourceData,
-					columnConfig = columnConfig,
-					#celldata = item.getRowCell[colnum]
-				))
-				tm = timeit('doodah', tm)
-				#rows[-1]['sourcedata'] = item.itemData[0]._rowSourceData
-				#self.__debug('getSelected %i rows' % len(rows))
-				#print('View.getSelected %i rows - %s sec' % (len(rows), time.time()-tm))
-
-			self.TIMER_GET_SELECTED += (time.time()-TM)
-			self.TIMER_GET_SELECTED_count += 1
-			print self.TIMER_GET_SELECTED_count, self.TIMER_GET_SELECTED
-			return rows
+		self.TIMER_GET_SELECTED += (time.time()-TM)
+		self.TIMER_GET_SELECTED_count += 1
+		#print self.TIMER_GET_SELECTED_count, self.TIMER_GET_SELECTED
+		if time.time()-TM > 0.2:
+			print 'Get selection', (time.time()-TM)
+		return rows
 
 	def __printSelection(self):
 		for k, v in self.TIMER_GET_SELECTED_whatthefuck.items():
