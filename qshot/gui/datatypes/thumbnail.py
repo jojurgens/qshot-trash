@@ -19,7 +19,8 @@ class ImageColumn(qgrid_columns.Column):
 	    'code':       'thumbnail',
 	    'name':       'thumbnail',
 	    'nicename':   'Thumbnail',
-	    'FANCY_NEW':  True
+	    'FANCY_NEW':  True,
+	    'copyText':   False
 	}
 
 class FilmStripColumn(qgrid_columns.Column):
@@ -28,7 +29,8 @@ class FilmStripColumn(qgrid_columns.Column):
 	    'code':       'thumbnail',
 	    'name':       'thumbnail',
 	    'nicename':   'Thumbnail',
-	    'FANCY_NEW':  True
+	    'FANCY_NEW':  True,
+	    'copyText':   False
 	}
 ##	def __init__(self, *args, **kwargs):
 ##		super(FilmStripColumn, self).__init__(*args, **kwargs)

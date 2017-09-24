@@ -321,7 +321,9 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			return
 		if not any([self.columnSingle.editable, self.columnSingle.copyText]):
 			return
-		if self.columnSingle.datatype in ('filmstrip','thumbnail', 'bool'):
+		if self.columnSingle.datatype in ('filmstrip','thumbnail'):
+			raise Exception('copyText=False')
+		if self.columnSingle.datatype == 'bool':
 			return
 		if self.columnSingle.showMenuOnDoubleClick:
 			return

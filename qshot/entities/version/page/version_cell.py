@@ -100,9 +100,10 @@ class VersionColumn(qgrid_columns.Column):
 	    'html':       True,
 	    'wordwrap':   False,
 	    'editable':   False,
+	    'copyText':   False,
 	    'FANCY_NEW':  True,
 	    'width':      230,
-	    'showCellTooltip':True
+	    'showCellTooltip':True,
 	    #` 'cellDelegateClass': qgrid_delegates.HtmlDelegate
 	}
 
