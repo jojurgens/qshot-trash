@@ -25,7 +25,6 @@ if 'maya' not in sys.executable:
 FASTWALK = True
 
 import qshot
-from qshot.config import FEATURE, COMMERCIAL
 from qshot.lib.qpath import Path
 from qshot.sql.model import Version
 import qshot.api._base as api

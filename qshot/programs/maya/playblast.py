@@ -20,7 +20,7 @@ from qshot.lib.qpath import Path
 
 import qshot
 import qshot.config as CONFIG
-from qshot.config import FEATURE, COMMERCIAL
+from qshot.config import drives
 import apps.maya.scene.sceneState as sceneState
 import apps.maya.scene.reference as reference
 import qshot.programs.maya.hud as qhud
@@ -83,7 +83,7 @@ class PlayBlast(object):
 		self.rvpush_tag = str(randint(1000, 9999))
 
 		self.ppaths = prp.ProjectPaths(self.projectname, self.seqname,
-		                               projectdir=FEATURE+self.projectname)
+		                               projectdir=drives.feature+self.projectname)
 
 		# get shots from sequencer or use passed
 		if not shots:
@@ -350,7 +350,7 @@ class PlayBlast(object):
 		args = dict(
 		    jobname     = projectname + ': playblast ' + version_name,
 		    source      = blasted,
-		    output_dir  = (FEATURE+'%s/editorial/sequences/%s/shots/%s'
+		    output_dir  = (drives.feature+'%s/editorial/sequences/%s/shots/%s'
 		                   % (projectname, seqname, step)),
 		    output_name = version_name + '.mov',
 		    cut_in      = start,

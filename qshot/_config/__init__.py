@@ -18,12 +18,26 @@ RENDERTEMP     = r'\\qtemp\rEnDeRtEmP'
 ARCHIVE        = 'R:/'
 ARCHIVE_INC    = r'\\qarchive01\archive'
 
+for x in (FEATURE, COMMERCIAL, ARCHIVE):
+	if not x.endswith('/'):
+		raise Exception('driveletter paths must end with /')
+
+class drives:
+	feature         = FEATURE
+	feature_unc     = FEATURE_UNC
+	grini           = GRINI
+	grini_unc       = GRINI_UNC
+	commercial      = COMMERCIAL
+	commercial_unc  = COMMERCIAL_UNC
+	pipeline        = PIPELINE
+	pipeline_unc    = PIPELINE_UNC
+	rendertemp      = RENDERTEMP
+	archive         = ARCHIVE
+	archive_inc     = ARCHIVE_INC
+
 ##if os.getenv('USERDOMAIN').lower() == 'knut':
 ##	FEATURE = 'D:/'
 
-for x in (FEATURE, COMMERCIAL, ARCHIVE):
-	if not x.endswith('/'):
-		raise Exception('must end with /')
 
 # ------------------------------------------------------------------------------
 

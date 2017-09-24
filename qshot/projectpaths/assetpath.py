@@ -4,7 +4,7 @@ import time
 import qshot
 from qshot import Path
 from qshot.lib.qpath.qpath import FILETYPES_IMAGE
-from qshot.config import FEATURE, COMMERCIAL
+from qshot.config import drives
 
 try:
 	from qshot.programs.maya.scene import MayaScene as _MayaScene
@@ -37,9 +37,9 @@ def projectdir(project=None, project_type='', client='', **swallow):
 		return Path('C:/assetpath', projectname)
 	else:
 		if project_type in ('commercial', 'pitch', 'promotion'):
-			return Path(COMMERCIAL, client, projectname)
+			return Path(drives.commercial, client, projectname)
 		else:
-			return Path(FEATURE, projectname)
+			return Path(drives.feature, projectname)
 
 get_projectdir = projectdir
 

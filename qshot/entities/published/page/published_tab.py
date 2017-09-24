@@ -27,7 +27,7 @@ class SmCutsTab(qshot.gui.pages.entity_tabs.EntityTab):
 		self.fileTab.setStyleSheet(styleshit)
 
 		fileTabParentLayout.addWidget(self.fileTab)
-		#self.sub_panel.setRoot(CONFIG.FEATURE+'solan2/editorial/sequences/q349.8/audio/shots')
+		#self.sub_panel.setRoot(CONFIG.FEA TURE+'solan2/editorial/sequences/q349.8/audio/shots')
 
 		explorerPanel = QtGui.QWidget(self)
 		audioLayout = QtGui.QVBoxLayout(explorerPanel)
@@ -68,7 +68,7 @@ class AudioFileView(QtGui.QTreeView):
 			else:
 				path = path.split('footage')[0] + '/footage'
 		index = self.model().setRootPath(path)
-		self.setRootIndex(index)	
+		self.setRootIndex(index)
 
 	def selectionChanged(self, *x):
 		super(AudioFileView, self).selectionChanged(*x)
