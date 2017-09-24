@@ -17,12 +17,24 @@ def WITH(x):
 
 
 class FolderBrowseWidget(QtGui.QWidget):
-	def __init__(self, parent, APPX):
+	def __init__(self, parent, APPX, standalone=True):
 		#assert parent is not None
 		super(FolderBrowseWidget, self).__init__(parent)
 		#self._widget = QtGui.QWidget(self)
-		self.appx = qshot.core.connect_to_app2(self, APPX, 'FolderBrowseWidget')
+		#self.appx = qshot.core.connect_to_app2(self, APPX, 'FolderBrowseWidget')
+		if standalone:
+			self.bootstrap(APPX)
 		self.build()
+
+	def bootstrap(self, APPX):
+		self._app_id_refactor = APPX.__id__ # damnit
+		self.project = APPX.set_project(set_default=True)
+
+		import qshot.gui.main_config as main_config
+		self.config_global = main_config.GuiConfig(self, APPX) # bootstrap
+
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'FolderBrowseWidget')
+		APPX.window = self
 
 	def build(self):
 		self.projectButton = projectmenu.ProjectMenuButton(self)
@@ -398,14 +410,18 @@ def fetch_the_shit_this_should_be_merged(projectname):
 
 if __name__=='__main__':
 	PROJECT = {'code': 'elias', 'name':'elias', 'id':1001}
-	class App:
+	import qshot.core.application
+	class App(qshot.core.application.Application):
+		__id__ = ('qshot','sldklkdlsk')
+		__name__= 'GalleryBrowser'
 		project = PROJECT
 		_gui_settings = {'sidebar_show_debug_buttons': True}
 	qapp = QtGui.QApplication([])
-	widget = FolderBrowseWidget(None, App())
+	APPX = App()
+	widget = FolderBrowseWidget(None, APPX)
 	widget.resize(600, 800)
 	widget.folderList.load(PROJECT)
-
+	APPX.gui.apply_dark_scheme()
 
 ##	def onClicked(item, colnum):
 ##		print item.text(colnum)

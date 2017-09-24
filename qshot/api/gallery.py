@@ -50,9 +50,10 @@ def find(fancyfilters=None, conditions=None, show_latest_version=False,
 			if 'path' in k and isinstance(v,basestring) and '\\' in v and not v.startswith('\\'):
 				e[k] = v.replace('\\','/')
 
-	if ['link_type', 'is', [u'Shot']] in conditions['conditions']:
+	if conditions and ['link_type', 'is', [u'Shot']] in conditions['conditions']:
 		for f in result:
 			f['qubeinfo'] = _add_qubeinfo_to_entity(f)
+
 	if show_latest_version \
 	   and ['link_type', 'is', [u'Shot']] in conditions['conditions']:
 		shots_versions = {}
@@ -218,9 +219,9 @@ def create(entity, dropped,
 		records.append(record)
 
 
-	
-	
-	if qube_label:	
+
+
+	if qube_label:
 		# re-add Qube info to existing records;. Temp hack
 		#for f in existing_files:
 		data = _extract_qube_data(qube_label, start_time, verbosity)
@@ -316,7 +317,7 @@ def folder_hierarchy(conditions, flat=True):
 	Arrange all Gallery itemms in to a dict representing the actual folder
 	hierarchy for the source file location"""
 
-	files = find(None, fancyfilters=conditions, show_latest_version=False)
+	files = find(fancyfilters=conditions, show_latest_version=False)
 	if flat:
 		by_path = {}
 		for f in files:
