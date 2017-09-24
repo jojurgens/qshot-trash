@@ -157,8 +157,8 @@ class Application(object):
 	__version__ = __detailed_version__
 	__name__ = None
 	__id__ = None #qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
-	#_log = loggers.register_logger(_LOGNAME+'.Application')
-
+	#_log = loggers.register_logger('qshot.core.Application')
+	_log = lambda x: x
 
 	def __init__(self,
 	             parent_app=None,
@@ -263,7 +263,7 @@ class Application(object):
 
 	def set_context(self, entity, project=None, task=None, version=None,
 	                step='', path='', **swallow):
-		self._log.debug('set_context %s' % entity)
+		#self._log.debug('set_context %s' % entity)
 		#self.logEntry('set_context')
 		if entity is None:
 			self.context = None
@@ -291,7 +291,7 @@ class Application(object):
 		return context
 
 	def clear_context(self):
-		self._log.debug('')
+		#self._log.debug('')
 		self.context = None
 
 	def context_from_path(self, path, caller='', errors='strict'):
@@ -304,12 +304,16 @@ class Application(object):
 		import qshot.context
 		return qshot.context.context_from_path(path, caller=caller, errors=errors)
 
-	def set_project(self, project=None):
-		self._log.info(str(project))
+	def set_project(self, project=None, set_default=False):
+		#self._log.info(str(project))
 		if isinstance(project, basestring):
 			raise TypeError('project')
 		if not project:
-			self.project = self.default_project
+			if set_default:
+				self.project = self.default_project
+			else:
+				import qshot
+				raise qshot.ArgumentError('project is None')
 		else:
 			self.project = project
 
@@ -846,7 +850,7 @@ class Gui(object):
 	                   underMouse=False, point=None, dev=False,
 	                   closable=False, undoable=False, undo_callback=None):
 		# Moved from Qshot MainWindow
-		#self._log.debug('')
+		##self._log.debug('')
 		from qshot.qt import QtCore
 		import qshot.qt.gpl.message as pop
 		window = self.window
@@ -1301,7 +1305,7 @@ class __Context(object): # moved elsewhere in 3.0 beta
 		return text
 
 	def get_default_paths(self, what='master', steps=None):
-		#self._log.debug('')
+		##self._log.debug('')
 		if self.entity_type=='Asset':
 			import qshot.projectpaths.assetpath as asspth
 			paths = asspth.get_all(self.project, self.entity,
