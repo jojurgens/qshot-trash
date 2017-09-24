@@ -601,9 +601,24 @@ class GridLoader(object):
 		if select_rows:
 			grid._selected_rows = select_rows
 		elif maintain_selection:
-			grid._selected_rows = [x.treeItemx.getRowCellValue('id')\
-			                       for x in grid.view().getSelected()\
-			                       if not x.treeItemx.isGroupingRow]
+			grid._selected_rows = []
+
+			# The following is incredibly clucnky, but has to be this way until
+			# qgrid.data refactor is done
+			slected = grid.view().getSelected()
+			for x in slected:
+				# refactor_compareDisplayValue
+				oldstyle = [x.treeItemx.getRowCellValue('id')\
+				            for x in grid.view().getSelected()\
+				            if not x.treeItemx.isGroupingRow]
+
+				selectedIndex, selectedItem = (x['getSelected_REFACTORING_index'], x.treeItemx)
+				if not selectedItem.isGroupingRow:
+					itemX, colConfigX, rowDataX, cellDataX = \
+						            x.treeItemx.rowObject.getRowDataX(selectedIndex, selectedItem)
+					grid._selected_rows.append(rowDataX['id'])
+				assert sorted(oldstyle) == sorted(grid._selected_rows)
+
 		else:
 			grid._selected_rows = []
 

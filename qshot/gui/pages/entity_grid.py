@@ -365,15 +365,10 @@ class GridInject(object):
 							else:
 								t[key] = value
 							row = self.GRID.data().find_one('id', e['id'])
-							if 'task:'+step in row._cachedAttributes: # id(row.rowGetCell('task:'+step))
+							if 'task:'+step in row._cachedAttributes: # id(row.rowGet-Cell('task:'+step))
 								old_entry_debug = row._cachedAttributes.pop('task:'+step)
 
-
-
-							# deprecating cell
-							cell = row.rowGetCell('task:'+step)
-							cell.cellInject
-							# temp debug
+							cell = row.rowGetCell_DEPRECATED('task:'+step)
 							assert id(e) == id(row._rowSourceData) \
 							       == id(cell._rowSourceData) == id(cell._row_sourcedata)
 
@@ -422,9 +417,9 @@ class GridInject(object):
 						#parent['_tasks'] = tasks
 						row = self.GRID.data().find_one('id', parent['id'])
 						assert id(row._rowSourceData) == id(entities_by_id[parent_id])
-						if 'task:'+step in row._cachedAttributes: # id(row.rowGetCell('task:'+step))
+						if 'task:'+step in row._cachedAttributes: # id(row.rowGet-Cell('task:'+step))
 							row._cachedAttributes.pop('task:'+step)
-##						cell = row.rowGetCell('task:'+step, eager=True)
+##						cell = row.rowGet-Cell('task:'+step, eager=True)
 ##						cell.cellInject(t, self.GRID.model(),
 ##							            highlight=len(saved_tasks)>1,
 ##							            log_inject=log_inject)
@@ -441,7 +436,7 @@ class GridInject(object):
 ####
 ####					# Get cells eagerly - which shouldnt be necessary, but
 ####					# too much hassle otherwise
-####					cell = row.rowGetCell('task:'+step, eager=True)
+####					cell = row.rowGet-Cell('task:'+step, eager=True)
 ####					cell.cellInject(t, self.GRID.model(), highlight=highlight,
 ####					                log_inject=log_inject)
 ####					log_inject = False

@@ -146,21 +146,24 @@ class TreeItem(object):
 		colConfig = row.LAZY[index.column()]['columnConfig']
 		return row, data, colConfig
 
-	def getRowCellValue(self, key, eager=False):
+	def getRowCellValue(self, key, eager=False, QDATA_REFACTOR=False):
 		"""
 		Gets the value for the current column. This is usually the same as the
 		original source data. It is *not* necessarily the same as ``value_display``
 		(the value that is shown in the gui) or ``value_sort``.
 		"""
-		return self.rowObject.rowGetCellValue(key, eager=eager)
+		return self.rowObject.rowGetCellValue(key, eager=eager,
+		                                      QDATA_REFACTOR=QDATA_REFACTOR)
 
 
-	def getRowCell(self, key, eager=False, caller=''):
+	def getRowCell(self, key, eager=False, caller='', QDATA_REFACTOR=False):
 		"""
 		Gets the cell from the Row instance. This automatically replaces
 		PlaceHolder cells with real cells.
 		"""
-		return self.rowObject.rowGetCell(key, eager=eager, caller=caller+'TreeItem.getRowCell>')
+		return self.rowObject.rowGetCell(key, eager=eager,
+	                                     caller=caller+'TreeItem.getRowCell>',
+		                                 QDATA_REFACTOR=QDATA_REFACTOR)
 
 
 	def sourceData(self):
@@ -276,15 +279,14 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		# for getting display, edit and real value (UserRole)
 		if role not in (Qt.DisplayRole,
 				        Qt.EditRole,
-				        Qt.ToolTipRole,
-				        Qt.DecorationRole):
+				        Qt.ToolTipRole):
 			return None
 
-		if role == Qt.DisplayRole:
-			if secretArgument != 'DisplayRole':
-				raise qshot.FUCK_THIS_SHIT('wrong role')
-		elif role != Qt.ToolTipRole:
-				raise qshot.FUCK_THIS_SHIT('wrong role')
+##		if role == Qt.DisplayRole:
+##			if secretArgument != 'DisplayRole':
+##				raise qshot.FUCK_THIS_SHIT('wrong role')
+##		elif role != Qt.ToolTipRole:
+##			raise qshot.FUCK_THIS_SHIT('wrong role')
 
 		if not index.isValid():
 			return None
@@ -318,9 +320,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 				# fastgrid whatev
 				return item.rowObject['code']['value']
 
-		cell = item.getRowCell(index.column(), eager=True, caller='Model.data>')
-
-		# QGRID2 REFACTOR 2019 - no longer instance cell!
+		cell = item.rowGetCell_DEPRECATED(index.column(), eager=True, caller='Model.data>')
 		itemX, colConfigX, rowDataX, cellDataX =  item.rowObject.getRowDataX(index, item)
 
 		if not cell:
@@ -339,7 +339,8 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 					raise TypeError('cell is string')
 			if cell.value_display != 'MISSING DATA PLACEHOLDER' \
 			   and cell.value_display != cellDataX['display']:
-				raise RuntimeError('cell.value_display mismatch')
+				if colConfigX.code not in ('created_at',):
+					raise RuntimeError('cell.value_display mismatch')
 			return cell.value_display
 
 		elif role == Qt.EditRole:

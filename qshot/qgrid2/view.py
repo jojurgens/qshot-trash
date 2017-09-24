@@ -35,6 +35,7 @@ import qshot.qt.darkscheme
 import qshot.qt.tank.debug as qtdb
 import qshot._shameful_hacks as shame
 import qshot._compat as compat
+import data as qg_data
 import menus
 import delegates
 from config import SIGNALS, CLICK, DOUBLECLICK, DELEGATES, CONTEXT_SIGNALS, DELEGATE_DRAW_GRID
@@ -209,7 +210,11 @@ class _DragDropMixin(QtCore.QObject):
 
 			itemAt = indexAt.internalPointer()
 			if itemAt and not itemAt.isGroupingRow:
-				dataAt = itemAt.getRowCell(indexAt.column())
+				itemX, colConfigX, rowDataX, cellDataX = \
+				    itemAt.rowObject.getRowDataX(indexAt, itemAt)
+				#TISSE = itemAt.rowObject.getRowDataX(indexAt, itemAt)
+				dataAt = itemAt.rowObject.rowGetCell_DEPRECATED(indexAt.column())
+				qg_data.refactor_compareDisplayValue(colConfigX, dataAt, cellDataX)
 
 				if dataAt and not isinstance(dataAt, dict):
 					if dataAt._columnConfig.datatype=='bool': # 2.6.5 gridCheckBox
@@ -2071,8 +2076,8 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 # _ViewBase or DragDrop_mixin, but we still have to override the actual slots
 # on the QTreeView/QList View classes, as PySide doesn't notice overriden methods
 # in inherited classes.
-TreeView.selectionChanged = TreeView._selectionChanged
-TreeView.mousePressEvent = TreeView._mousePressEvent
+#TreeView.selectionChanged = TreeView._selectionChanged
+#TreeView.mousePressEvent = TreeView._mousePressEvent
 TreeView.mouseReleaseEvent = TreeView._mouseReleaseEvent
 TreeView.mouseMoveEvent = TreeView._mouseMoveEvent
 TreeView.dragEnterEvent = TreeView._dragEnterEvent

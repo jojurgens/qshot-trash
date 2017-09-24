@@ -549,7 +549,7 @@ class _FlatGroupList(object):
 				GROUP_COLNAME = GROUP_COLNAME['column']
 
 			groupValue, groupSortValue = \
-				self.getGroupValue(GROUP_COLNAME, item.rowObject)
+				self.getGroupValue(GROUP_COLNAME, item)
 
 			groping = self._modelGroupBy2
 			hasChildGroups = len(self._modelGroupBy2) > level+1
@@ -586,8 +586,9 @@ class _FlatGroupList(object):
 ##			return key, self.groups[key]
 
 
-	def getGroupValue(self, GROUP_COLNAME, row):
+	def getGroupValue(self, GROUP_COLNAME, item):
 		""" setupModelData > GROUP_ROWS > _flatGroupList_createEntry (recursive) > getGroupValue"""
+		row = item.rowObject
 		if 'task:' in GROUP_COLNAME:
 			colName, attr = GROUP_COLNAME.split('/')
 			groupValue = row.rowGetCell(colName, eager=True)[attr]
@@ -597,10 +598,13 @@ class _FlatGroupList(object):
 			colConfig = self._columns[GROUP_COLNAME]
 
 			# Lazy cell may not have been been evaluated yet. Eager load it if needed.
-			groupCell = row.rowGetCell(GROUP_COLNAME, eager=True)
+			itemX, colConfigX, rowDataX, cellDataX = row.getRowDataX(None, item, colConfig)
+			groupCell = row.rowGetCell_DEPRECATED(GROUP_COLNAME, eager=True)
 
 			groupValue = (groupCell.get('value_grouping')\
 						  or groupCell.value_display)
+
+			assert cellDataX['group'] == groupValue
 
 			if groupValue == '[e413-x2]':
 				row.replacePlaceHolderCell(GROUP_COLNAME)
@@ -613,7 +617,7 @@ class _FlatGroupList(object):
 				groupValue = groupValue.lower()
 			SET_GROUP_VALUE = 5.2
 			# get the value to sort current group level by
-			groupSortValue = row.rowGetCell(GROUP_COLNAME).get('value_sort')  or groupValue
+			groupSortValue = groupCell.get('value_sort')  or groupValue
 			if colConfig.datatype == 'int':
 				if groupSortValue:
 					try:

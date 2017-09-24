@@ -285,9 +285,11 @@ def selectRowsByKey(self, key, values, blockSignals=False,
 			#	_selectChildrenById(view, item, index, indexes, values)
 			continue
 		rowValueNew = item.rowObject.getRowDataX(index=None, item=item, colConfigX=key)
-		rowValue = item.getRowCellValue(key)
+		rowValue = item.rowObject.rowGetCellValue_DEPRECATED(key)
+		import qshot.qgrid2.data as qg_data
+		qg_data.refactor_compareDisplayValue('', rowValue, rowValueNew[3])
 		assert rowValue == rowValueNew[3]['value']
-		warnings.warn('sldlskdklsjklskjd')
+
 		if rowValue in values:
 			indexes.append(index)
 ##			items.append(item)

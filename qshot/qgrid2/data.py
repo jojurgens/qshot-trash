@@ -60,7 +60,7 @@ class Row(DictMixin):
 		if isinstance(key, (long,int)) \
 		   and 'PlaceHolderCell' not in str(dingdangdong):
 			raise Exception('Suddenly this isnt PlaceHolderCell')
-		raise Exception('dont do this') # use rowGetCell or something
+		raise Exception('dont do this')
 
 	def __len__(self):
 		return len(self.__dict__)
@@ -87,7 +87,7 @@ class Row(DictMixin):
 		return self.__dict__.get(key, default)
 
 
-	def getRowDataX(self, index, item, colConfigX=None):
+	def getRowDataX(self, index, item, colConfigX=None, colName=''): # index: Required if colConfigX isnt passed;
 		rowDataX = self._rowSourceData
 		if isinstance(colConfigX, basestring):
 			colConfigX = self.DATA.columns.get(colConfigX)
@@ -138,6 +138,7 @@ class Row(DictMixin):
 			cellDataX = {'value':   value,
 				         'edit':    value,
 				         'display': datestr,
+			             'cellData-hello':   'adf4231f',
 				         'group':   value,
 				         'sort':    datestr,
 				         'pixmap':  None}
@@ -160,18 +161,32 @@ class Row(DictMixin):
 		cellDataX = {'value':   value,
 		             'edit':    value_edit or value,
 		             'display': value_display,
+		             'cellData-hello':   'asdf2f',
 		             'group':   value_group or value_display,
 				     'sort':    value_sort or value, # this wont actually be used if column has a sortSetter
 		             'pixmap':  None}
 
 		return item, colConfigX, rowDataX, cellDataX
 
+	def rowGetCell_DEPRECATED(self, *args, **kwargs):
+		"""
+		Use this method instead of rowGetCell when only asserting that the
+		result is the same as what is returned by getRowDataX"""
+		kwargs.pop('QDATA_REFACTOR','')
+		return self.rowGetCell(*args, **kwargs)
 
 	def rowGetCell(self, key, eager=False, caller='',
-		           _thisShouldntHaveToBeEager=False):
+		           _thisShouldntHaveToBeEager=False, QDATA_REFACTOR=False):
 		# _thisShouldntHaveToBeEager is a hack to help us find the uses of this
 		# method that will be refactored when we dont want to eager load cells when
 		# injecting lazily loaded data
+		if QDATA_REFACTOR is True:
+			qshot.FUCK_THIS_SHIT('use rowGetCell_DEPRECATED')
+		elif QDATA_REFACTOR == 'ignore':
+			QDATA_REFACTOR
+		else:
+			QDATA_REFACTOR
+
 		if _TIMING:
 			tm = time.time()
 		if isinstance(self, GroupingRow):
@@ -189,22 +204,35 @@ class Row(DictMixin):
 			cell = self.__dict__.get(key)
 			if key!=' ' or isinstance(cell, PlaceHolderCell) or (cell is None or not isinstance(cell, Cell)):
 				#cell.__class__.__name__=='PlaceHolderCell':
-				cell = self._replacePlaceHolderCell(key, caller+'Row.rowGetCell.')
+				cell = self._replacePlaceHolderCell(key, caller+'Row.rowGet-Cell.')
 		else:
 			cell = self.__dict__[key]
 			if key!=' ' and cell.__class__.__name__=='PlaceHolderCell':
 				if eager:
-					cell = self._replacePlaceHolderCell(key, caller+'Row.rowGetCell.')
+					cell = self._replacePlaceHolderCell(key, caller+'Row.rowGet-Cell.')
 				else:
 					cell = None
 
 		if _TIMING:
-			_TIMING['Row.rowGetCell'][0] += 1
-			_TIMING['Row.rowGetCell'][1] += time.time()-tm
+			_TIMING['Row.rowGet-Cell'][0] += 1
+			_TIMING['Row.rowGet-Cell'][1] += time.time()-tm
 
 		return cell
 
-	def rowGetCellValue(self, key, eager=False):
+	def rowGetCellValue_DEPRECATED(self, key, eager=False):
+		"""
+		Use this method instead of rowGetCell when only asserting that the
+		result is the same as what is returned by getRowDataX"""
+		return self.rowGetCellValue(key, eager)
+
+	def rowGetCellValue(self, key, eager=False, QDATA_REFACTOR=False):
+		if QDATA_REFACTOR is True:
+			qshot.FUCK_THIS_SHIT('use rowGetCellValue_'+'DEPRECATED')
+		elif QDATA_REFACTOR == 'ignore':
+			QDATA_REFACTOR
+		else:
+			QDATA_REFACTOR
+
 		cell = self.rowGetCell(key, eager)
 		if not cell:
 			return self.LAZY[0]['rowSourceData'][key]
@@ -893,3 +921,26 @@ PLACEHOLDER.__dict__.update({'class': None,
                              'value': None,
                              'value_display': '[e413-x2]'})
 # /end fastgrid-----------------------------------------------------------------
+
+def refactor_compareDisplayValue(colConfigX, old, new):
+	a,b = old.value, new['value']
+	if a==b:
+		return
+	if (a, b) in [('MISSING DATA PLACEHOLDER', ''),
+                  ('MISSING DATA PLACEHOLDER', 'col not in rowDataX'),
+                  (None, '')]:
+		return
+
+	if colConfigX.code not in ('edit_summary',):
+		if colConfigX.code == 'status':
+			if isinstance(a, basestring) and isinstance(b, dict):
+				assert a == b['code']
+
+		elif colConfigX.code.startswith('task:'):
+			assert a == 'MISSING DATA PLACEHOLDER'
+			assert b == '' or isinstance(b, dict)
+
+		elif (a, b) not in [('MISSING DATA PLACEHOLDER', ''),
+	                        ('MISSING DATA PLACEHOLDER', 'col not in rowDataX'),
+	                        (None, '')]:
+			raise qshot.FUCK_THIS_SHIT('getRowCell')
