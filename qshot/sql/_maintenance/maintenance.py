@@ -42,6 +42,8 @@ class MaintenanceError(Exception):
 import qshot.core
 class MaintenanceApp(qshot.core.Application):
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-MaintenanceApp'
+	__name__ = 'MaintenanceApp'
+
 	def __init__(self, errorlogging=True, *args, **kwargs):
 		super(MaintenanceApp, self).__init__(errorlogger = '',
 		                                     *args, **kwargs)

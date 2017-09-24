@@ -161,6 +161,7 @@ class EditDataWidget(DataTableDialog):
 
 class ConfigEditorApp(qshot.application.QshotApp):
 	__id__ = ('Qshot ConfigWindow', '2.4')
+	__name__ = 'ConfigEditorApp'
 
 	def build_gui(self, parent=None):
 		"""Implement in subclass"""

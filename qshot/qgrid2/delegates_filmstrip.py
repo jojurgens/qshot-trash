@@ -1667,10 +1667,10 @@ if 1:
 		item = index.internalPointer()
 		# cheap QLoad hack - should use columnConfig for this
 		if item.itemRowSourceData.get('entity_type') == 'ProjectFile':
-			text = item.rowGetCellValue_REFACTOR('name')
+			text = item.rowObject.rowGetCellValue_DEPRECATED('name')
 			assert text == item.itemRowSourceData['name']
 		else:
-			text = item.rowGetCellValue_REFACTOR('code')
+			text = item.rowGetCellValue_DEPRECATED('code')
 			assert text == item.itemRowSourceData['code']
 		# fastgrid: Removed Rulletrappen hack
 

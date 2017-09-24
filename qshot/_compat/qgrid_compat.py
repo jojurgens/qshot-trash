@@ -265,6 +265,8 @@ def _selectChildrenById(view, item, index, indexes, ids):
 def selectRowsByKey(self, key, values, blockSignals=False,
                     highlight=0, highlightColor=None):
 	"""Select rows by index or row number"""
+	warnings.warn('selectRowsByKey doesnt work')
+	
 	view = self.currentView
 	if not values:
 		view.clearSelection(blockSignals=blockSignals)
@@ -287,7 +289,7 @@ def selectRowsByKey(self, key, values, blockSignals=False,
 		rowValueNew = item.rowObject.getRowDataX(index=None, item=item, colConfigX=key)
 		rowValue = item.rowObject.rowGetCellValue_DEPRECATED(key)
 		import qshot.qgrid2.data as qg_data
-		qg_data.refactor_compareDisplayValue('', rowValue, rowValueNew[3])
+		qg_data.refactor_compareDisplayValue('', rowValue, rowValueNew[3]['value'])
 		assert rowValue == rowValueNew[3]['value']
 
 		if rowValue in values:

@@ -1,7 +1,11 @@
+from qshot.qt import QtGui, Qt, QtCore
+
 class ArtLabel(QtGui.QLabel):
 
 	"""
     A QLabel that scales album art images properly.
+
+	http://duganchen.ca/using-pyqt4-to-download-images-from-last-fm/
     """
 
 	def __init__(self, parent):
@@ -50,6 +54,6 @@ class ArtLabel(QtGui.QLabel):
 if __name__=='__main__':
 	app = QtGui.QApplication([])
 	widget = ArtLabel(None)
-	widget.load(r"C:\Users\Public\Pictures\Sample Pictures\Tulips.jpg")
+	widget.load(r"C:\qvisten_pipeline\qshot\icons\BigBuckBunny_640.png")
 	widget.show()
 	app.exec_()

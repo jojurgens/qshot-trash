@@ -28,7 +28,7 @@ from spyderlib.qt.QtGui import QFileDialog
 
 PYQT_API_1 = False
 import qshot.qt
-if not qshot.qt.PYSIDE:
+if not qshot._PYSIDE:
 ##    import sip
 ##    try:
 ##        PYQT_API_1 = sip.getapi('QVariant') == 1 # PyQt API #1

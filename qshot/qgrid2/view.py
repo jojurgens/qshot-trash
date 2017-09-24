@@ -214,7 +214,7 @@ class _DragDropMixin(QtCore.QObject):
 				    itemAt.rowObject.getRowDataX(indexAt, itemAt)
 				#TISSE = itemAt.rowObject.getRowDataX(indexAt, itemAt)
 				dataAt = itemAt.rowObject.rowGetCell_DEPRECATED(indexAt.column())
-				qg_data.refactor_compareDisplayValue(colConfigX, dataAt, cellDataX)
+				qg_data.refactor_compareDisplayValue(colConfigX, dataAt.value, cellDataX['value'])
 
 				if dataAt and not isinstance(dataAt, dict):
 					if dataAt._columnConfig.datatype=='bool': # 2.6.5 gridCheckBox

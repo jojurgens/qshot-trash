@@ -549,20 +549,19 @@ class _DebugMenuActions(object):
 
 
 	def objBrowser(self):
-		sys.path.append(r'S:\pipeline\resources\python\pyqt\objbrowser')
+		sys.path.append(r'C:\qvisten_pipeline\GIGAPY-2017\qt')
 		from objbrowser import ObjectBrowser
 		import qshot
 		window = self.mainWindow()
 		data = {'CONFIG_MENU': self.parent,
 	            'WINDOW': window,
 	            'WINDOW_DICT': window.__dict__,
-	            'self.appx': window.self.appx,
+	            'self.appx': window.appx,
 	            'PAGE': window.page(),
 	            'PAGE_DICT': window.page().__dict__,
 	            'QSHOT': qshot,
 	            'CONFIG': CONFIG}
 		self.objBrowser = ObjectBrowser(data,
-		                                show_routine_attributes=False,
 		                                show_special_attributes=False)
 		self.objBrowser.show()
 

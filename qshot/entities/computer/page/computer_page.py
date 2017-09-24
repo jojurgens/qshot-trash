@@ -143,6 +143,7 @@ class Window(QtGui.QMainWindow):
 
 class QMachinesApp(qshot.core.Application):
 	__id__ = ('qScripts','QMachines')
+	__name__ = 'QMachinesApp'
 
 	name = 'QMachines'
 	PAGES_COMPLETE = {}
