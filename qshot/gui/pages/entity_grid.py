@@ -3,15 +3,13 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
-import qshot.gui.pages.entity_grid_load  as entity_grid_load1
-##import qshot.gui.pages.entity_grid_load2 as entity_grid_load2
-#import qshot.gui.pages.entity_grid_inject as entity_grid_inject
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 if qshot.QGRID1:
 	import qshot.qgrid.controller as qgrid_controller
 else:
 	import qshot.qgrid2.controller as qgrid_controller
+import entity_grid_load
 
 class Grid(object):
 	__debug = loggers.register_logger(_LOGNAME+'.Grid').debug
@@ -52,7 +50,7 @@ class Grid(object):
 		self._selected_rows = []
 		self._subtabNameHack = subtabNameHack
 
-		self.LOADER = entity_grid_load1.GridLoader(self, self.appx, project)
+		self.LOADER = entity_grid_load.GridLoader(self, self.appx, project)
 		self.LOADER.parent = self
 		self.LOADER.pageType = self.page_type
 		self.LOADER.projectname = self.projectname
