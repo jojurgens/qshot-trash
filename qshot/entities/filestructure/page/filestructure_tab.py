@@ -6,9 +6,9 @@ import qshot.gui.pages.entity_tabs
 class SmCutsTab(qshot.gui.pages.entity_tabs.EntityTab):
 	_widget_namex = 'ProjectFilesTab'
 
-	def __init__(self, parent, config_page, _WIDGETNAMEX2=''):
+	def __init__(self, parent, APPX, config_page, _WIDGETNAMEX2=''):
 		self._WIDGETNAMEX = _WIDGETNAMEX2 or parent._WIDGETNAMEX + '/LinkedTakesTab'
-		super(SmCutsTab, self).__init__(parent, 'FileStructure', config_page,
+		super(SmCutsTab, self).__init__(parent, APPX, 'FileStructure', config_page,
 		                                initialView='gridView',
 		                                defaultGrouping = 'step',
 		                                toolbar_module = None)

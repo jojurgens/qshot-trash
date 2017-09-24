@@ -51,7 +51,7 @@ MAIN_TIMING = {
         'Data.setRowData TUPLE 5': [-1,0],
         'Data.setRowData': [0,0],
         'Data.setRowData STUPID': [-1,0],
-        'Row.rowGetCell': [-1,0],
+        'Row.rowGet'+'Cell': [-1,0],
         'row lazy cell count': [0, 0],
         'initial cellCount': [0,0],
         'delayed cellCount': [0,0],

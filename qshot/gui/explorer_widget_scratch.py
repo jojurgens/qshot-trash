@@ -123,6 +123,9 @@ if 1:
 	                 projectpaths=None, change_shot=True, step='', caller=''):
 		DEBUG(what)
 		d = data[0]
+		if 'path_root' not in d:
+			warnings.warn('path_root')
+			return
 		if d['path_root']:
 			return self.chdir(d['path_root'], False)
 		path = '%s/footage/%s' % (d['project']['path_root'], d['code'])

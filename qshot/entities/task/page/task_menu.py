@@ -337,11 +337,12 @@ class TaskSummaryMenu(_TaskSummaryMenu_base,
 
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryMenu').debug
 
-	def __init__(self, parent, **kwargs):
+	def __init__(self, parent, APPX, show_task_history=True):
 		QtGui.QMenu.__init__(self, parent)
 		self.__debug('')
 		self.parent_menu = self
 		self.DICT = self.__dict__
+		self.appx = APPX
 		self.selected = parent.getSelected()
 		self.selectedItems = parent.getSelectedItems()
 		self.single = len(self.selected)==1
@@ -371,7 +372,7 @@ class TaskSummaryMenu(_TaskSummaryMenu_base,
 		self.setup_menu()
 		self.addSeparator()
 
-		if kwargs.get('show_task_history') is not False:
+		if show_task_history:
 			try:
 				if self.first.sourcedata['entity_type']=='Task':
 					self.makeAction('Show History',
@@ -422,7 +423,6 @@ class TaskDateMenu(TaskSummaryMenu):
 	#def __init__(self, parent, position_DEPRECATED, selected, columnConfig,
 	#             show_task_history=True):
 	def setup_menu(self):
-
 		def on_set_date(x):
 			self.close()
 			self.emit_signal(None, None, x)

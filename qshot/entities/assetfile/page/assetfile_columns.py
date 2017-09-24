@@ -134,11 +134,11 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('id',            '',          'id',       False  , {'hidden':True}),
 			('projectname',    'Project',   'str',      False, _audit_column),
 
-			('created_at',     '',          'str',      False, _audit_column),
+			('created_at',     '',          'date',     False, _audit_column),
 			('created_by_id',  '',          'str',      False, _audit_column),
 			('created_by_str', '',          'str',      False, _audit_column),
 
-			('updated_at',     '',          'str',      False, _audit_column),
+			('updated_at',     '',          'date',     False, _audit_column),
 			('updated_by_id',  '',          'str',      False, _audit_column),
 			('updated_by_str', '',          'str',      False, _audit_column),
 
@@ -147,7 +147,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('sequence_id',    '',          'int',      False, _audit_column),
 			('shot_id',        '',          'int',      False, _audit_column),
 			('take_id',        '',          'int',      False, _audit_column),
-			('file_created',   '',          'str',      False, _audit_column),
+			('file_created',   '',          'date',     False, _audit_column),
 			('frame',          '',          'str',      False, _audit_column),
 			('link_code',      '',          'str',      False, _audit_column),
 			('link_type',      '',          'str',      False, _audit_column),
@@ -167,7 +167,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		    ('status_changed','',          'datetime', False  , {'hidden':True}),
 		    ('format',        '',          'str',      True   , {'hidden':True}),
 		    ('file_modified', 'Modified',  'datetime', False  , {'hidden':True}),
-		    ('file_size_pretty', 'Size',   'datetime', False  , {'hidden':True}),
+		    ('file_size_pretty', 'Size',   'str',      False  , {'hidden':True}),
 		    ('created_at',  'Date Added',  'datetime', False  , {'hidden':True}),
 		    ('created_by_str', 'Added By', 'str',      False  , {'hidden':True}),
 		    ('path_origin',    'Path',     'str',      False  , {'hidden':True, 'wordwrap': 1}),
