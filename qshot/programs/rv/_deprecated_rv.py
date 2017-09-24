@@ -87,7 +87,7 @@ I cant know in advance whether the user has clos
 
 # rvpush fullscreen
 def Rv__rvpush__fullscreen_fail():
-	if CONFIG.RV_FULLSCREEN:
+	if CONFIG.devoptions.RV_FULLSCREEN:
 		fullscreen = ('', '-fullscreen')[self.rv_options['fullscreen']]
 		if not self.rvPushTag2:
 			import time

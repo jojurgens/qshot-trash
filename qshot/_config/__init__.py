@@ -35,9 +35,6 @@ class drives:
 	archive         = ARCHIVE
 	archive_inc     = ARCHIVE_INC
 
-##if os.getenv('USERDOMAIN').lower() == 'knut':
-##	FEATURE = 'D:/'
-
 
 # ------------------------------------------------------------------------------
 
@@ -53,13 +50,8 @@ class DatabaseError(Exception):
 # ------------------------------------------------------------------------------
 
 # 2.5
-TEXT_SEARCH_DELAY = None
-OMINIBAR_SHOTSEARCH = False
-CREATE_TAKE_REFACTOR = False #'qshot-dev' in __file__
-NOTE_REDESIGN = False
 VERSION_PATHXX_SPLIT_ROOT = True
 
-RV_FULLSCREEN = False #'qshot-dev' in __file__
 VERSIONS_IN_SHOTLIST = True # shit, this was off all this time!
 MENU_SHOW_RV_COMMANDS = False
 MENU_TOP_LEVEL_SELECTION_ACTIONS = False
@@ -135,6 +127,18 @@ BETA_DELAYED_THUMBNAIL_DECODE = False
 MULTI_EXPOSURE = False # Take paths
 tag_separator = '#'
 # ------------------------------------------------------------------------------
+
+QSDEV = 'qshot-dev' in __file__
+JODEV = os.getenv('username').lower()=='jo'
+
+class devoptions:
+	TEXT_SEARCH_DELAY = None
+	OMINIBAR_SHOTSEARCH =  JODEV
+	CREATE_TAKE_REFACTOR = False
+	NOTE_REDESIGN = False
+	RV_FULLSCREEN = False
+	CHECKABLE_TAGCOMBO = True
+
 
 # more debug and beta settings
 
