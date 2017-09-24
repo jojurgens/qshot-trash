@@ -17,7 +17,7 @@ class Config(DictMixin):
 
 	_defaults = {
         'initial_page':  CONFIG.default_page,
-	    'initial_project': CONFIG.default_project,
+	    'initial_project': CONFIG.default_projects['default'],
 	    'fontSize': None,
 	    'panelFontSize': {},
 	    'widgets': {},

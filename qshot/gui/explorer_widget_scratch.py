@@ -8,7 +8,7 @@ import warnings
 import qshot
 from qshot import Path
 import qshot.config as CONFIG
-from qshot.config import FEATURE, COMMERCIAL
+from qshot.config import drives
 import qshot.projectpaths
 
 from qshot.loggers import get_logname, register_logger
@@ -445,9 +445,9 @@ class GetShotPath(object):
 			path = prpaths.get(VATT)
 
 		if 'solan2' in self.projectname:
-			path = Path(FEATURE+'solan2_animatic2/footage/%s/anim'%shotname)
+			path = Path(drives.feature+'solan2_animatic2/footage/%s/anim'%shotname)
 			if not path.exists():
-				path = Path(FEATURE+'solan2_animatic2/footage/%s'%shotname)
+				path = Path(drives.feature+'solan2_animatic2/footage/%s'%shotname)
 
 		# more and more hacking shit
 		if step=='sim':

@@ -6,6 +6,7 @@ import qshot.entities.shot.page.shot_sidebar as shot_sidebar
 import qshot.gui.pages.sidebar_seqlist as sidebar_seqlist
 import qshot.config_tasks as config_tasks
 import qshot.gui.pages.sidebar as sidebar
+import qshot.gui.pages.details_config as cnf
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 
@@ -205,14 +206,11 @@ class Box_Layer(sidebar.FilterBox):
 class Box_Shoot(shot_sidebar.Box_FilterRows):
 	_settings_name = 'Solane/Take.shoot'
 	def entries(self):
-		weeks = [str(i) for i in range(1, 20)]
-		weeks.append('666')
-		import qshot.gui.pages.details_config_solan3 as cnf
-
+		projectname = self.config_page['projectname']
 		entries = [
 		    #('list', 'shoot_week',  'Shoot Week',   map(str, weeks)),
 		    ['main',        'Main Take',    ['is','is_not'], ['yes','no']],
-		    ['machine',     'Machine',      ['is','is_not'], cnf.SHOOT_MACHINES],
+		    ['machine',     'Machine',      ['is','is_not'], cnf.get_shoot_machines(projectname)],
 		    ['moved',       'Moved',        ['is','is_not'], ['yes','no']],
 		    ['local_purged','Loc. Purged',  ['is','is_not'], ['yes','no']]]
 		return self._add_any_none_to_entries(entries)
@@ -228,21 +226,15 @@ class Box_Camera(shot_sidebar.Box_FilterRows):
 	_settings_name = 'Solane/Take.camera'
 
 	def entries(self):
-		import qshot.programs.dragon.config as take_config
-		lens = sqh.execute("SELECT lens FROM Take WHERE projectname='solan2' "
-		                     "AND retired = 0 GROUP BY lens ORDER BY lens")
-		lens = [x['lens'] for x in lens]
-
-		aperture = sqh.execute("SELECT aperture FROM Take WHERE projectname='solan2' "
-		                       "AND retired = 0 and aperture!='' and aperture is not null "
-		                       "GROUP BY aperture ORDER BY aperture")
-		aperture = map(str, sorted(map(float, [x['aperture'] for x in aperture])))
+		projectname = self.config_page['projectname']
 		entries = [
-		    ['lighting_camera', 'DOP',     ['is','is_not'], ['Janne', 'Morten.S']],
-		    ['camera',          'Camera',  ['is','is_not'], ['%02d - Canon 7d' % i for i in range(2, 18)]],
-		    ['lens',            'Lens',    ['is','is_not'], lens],
-		    ['aperture',        'Aperture',['is','is_not'], aperture],
-		    ['shutter',         'Shutter', ['is','is_not'], take_config.SHUTTER]]
+		    ['lighting_camera', 'DOP',      ['is','is_not'], cnf.get_stuff(projectname, 'lighting_camera')],
+		    ['camera',          'Camera',   ['is','is_not'], cnf.get_stuff(projectname, 'camera')],
+		    ['lens',            'Lens',     ['is','is_not'], cnf.get_stuff(projectname, 'lens')],
+		    ['aperture',        'Aperture', ['is','is_not'], cnf.get_stuff(projectname, 'aperture')],
+		    ['shutter',         'Shutter',  ['is','is_not'], cnf.get_stuff(projectname, 'shutter')],
+		    ['exposure',        'Exposure', ['is','is_not'], ['1','2','3','4','5','6']]
+		]
 		return self._add_any_none_to_entries(entries)
 
 	def build(self):

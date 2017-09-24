@@ -120,7 +120,7 @@ class Details(QtGui.QWidget):
 		if self.projectname == 'knerten4':
 			import qshot.ui.sm.shot_form_knerten4_ui as shot_form_ui
 		elif self.projectname == 'kutoppen':
-			import qshot.ui.sm.shot_form_kutoppen_formRight_ui as shot_form_ui
+			import qshot.ui.sm.shot_form_kutoppen_ui as shot_form_ui
 		elif self.projectname == 'odd':
 			if CONFIG.SHITBANG_SPLITTER:
 				import qshot.ui.sm.shot_form_odd2_ui as shot_form_ui

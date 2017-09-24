@@ -76,7 +76,7 @@ class LazyWidget(QtGui.QWidget):
 class EntityPage_Gui(object):
 	__log = _loggers.register_logger(_LOGNAME+'.EntityPage')
 
-	if CONFIG.TAB_NAVIGATION:
+	if CONFIG.devoptions.TAB_NAVIGATION:
 		def _setCustomTabOrder(self):
 			if hasattr(self.sidebar, 'SEARCH_FIELD_UGLY_HACK') \
 			   and self.page_type == 'Shot':
@@ -318,7 +318,7 @@ class EntityPage_Gui(object):
 			    lambda: on_subtabs_tearoff(parent_widget))
 			sub_tabs.signal_restore_panel.connect(
 			    lambda: on_subtabs_restore(parent_widget, parent_layout, sub_tabs))
-			if CONFIG.TAB_NAVIGATION:
+			if CONFIG.devoptions.TAB_NAVIGATION:
 				sub_tabs.currentChanged.connect(self._setCustomTabOrder)
 
 			loggers.time_build(tm, 'EntityTabWidget done')
@@ -357,7 +357,7 @@ class EntityPage_Gui(object):
 			sidebar.SEARCH_FIELD_UGLY_HACK.textChanged.connect(doodah)
 
 		# sidebar.sidebar_filters_changed initiates reload of main grid
-		if CONFIG.TEXT_SEARCH_DELAY:
+		if CONFIG.devoptions.TEXT_SEARCH_DELAY:
 			sidebar.SEARCH_FIELD_UGLY_HACK.textEditedDelayed.connect(
 		        lambda *x: sidebar.sidebar_filters_changed(*x))
 			sidebar.SEARCH_FIELD_UGLY_HACK.textEditedUndelayed.connect(
@@ -551,7 +551,7 @@ class EntityPage_Gui(object):
 		self.__log.debug('')
 		#self._after_build__apply_settings()
 		#self._init_slots()
-		if CONFIG.TAB_NAVIGATION:
+		if CONFIG.devoptions.TAB_NAVIGATION:
 			try:
 				self._setCustomTabOrder()
 			except:

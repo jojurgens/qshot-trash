@@ -25,7 +25,7 @@ def find(conditions = None,
 			ARGS[k] = -1
 
 	#sequences = sequences or kwargs.pop('seqnames', [])
-	if ARGS['project']==default_projects['no_project']['code']:
+	if ARGS['project']==default_projects['NO_PROJECT']['code']:
 		ARGS['project'] = None
 	queryset = api_query.QuerySet('Version',
 	                              project     = ARGS['project'],

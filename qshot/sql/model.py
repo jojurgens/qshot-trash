@@ -46,12 +46,12 @@ def commit():
 def _local_paths_hack(key, data):
 	return data	 # oh man
 	if os.getenv('USERDOMAIN', '').lower() == 'knut': # joju at home hack
-		from qshot.config import FEATURE, COMMERCIAL
+		from qshot.config import drives
 		if data[key]:
-			data[key] = data[key].replace('N:/', FEATURE)
-			data[key] = data[key].replace('n:/', FEATURE)
-			data[key] = data[key].replace('P:/', COMMERCIAL)
-			data[key] = data[key].replace('p:/', COMMERCIAL)
+			data[key] = data[key].replace('N:/', drives.feature)
+			data[key] = data[key].replace('n:/', drives.feature)
+			data[key] = data[key].replace('P:/', drives.commercial)
+			data[key] = data[key].replace('p:/', drives.commercial)
 	return data
 
 
@@ -1276,7 +1276,7 @@ class Take(_b.EntityBase, DeclarativeBase,
 	name          = sq.Column(sq.String(64), default='') # name
 	description   = sq.Column(sq.Unicode(256), default=u'') # name
 	started       = sq.Column(sq.DateTime,
-	                          doc='The oldest frame in the main take X1 folder, not including deleted frames.'),
+	                          doc='The oldest frame in the main take X1 folder, not including deleted frames.')
 	oldest_frame  = sq.Column(sq.DateTime,
 	                          doc='The oldest frame in the whole take folder, including frames removed by conform.')
 	finished      = sq.Column(sq.DateTime) # 'timeFinished',

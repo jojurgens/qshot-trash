@@ -16,7 +16,7 @@ if 'maya' not in sys.executable.lower():
 	del(startup)
 # ------------------------------------------------------------------------------
 import qshot.config as CONFIG
-from qshot.config import FEATURE, COMMERCIAL
+from qshot.config import drives
 import qshot.loggers
 reload(qshot.loggers)
 from qshot.loggers import get_logname, register_logger
@@ -732,7 +732,7 @@ def project_from_path(path=''):
 		raise Exception('No scene loaded, or current scene not saved')
 
 	path = Path(str(path).replace('\\','/'))
-	if path.lower().startswith(FEATURE.lower()):
+	if path.lower().startswith(drives.feature.lower()):
 		splat = path.splitall()
 		entity = ContextEntity(entity_type = 'Project',
 		                       code = splat[1],
@@ -786,8 +786,8 @@ def mayaPublish():
 	publish = MayaPublish()
 	project = -666
 	pth = publish.scenePath.lower()
-	#feature = FEATURE.lower()
-	if FEATURE.lower()+'knutsen' in pth:
+	#feature = drives.feature.lower()
+	if drives.feature.lower()+'knutsen' in pth:
 		project = 'knutsen'
 	elif 'solan2_animatic3' in pth:
 		project = 'solan2_animatic3'
