@@ -419,7 +419,7 @@ class ProjectMenu_SeqList(QtGui.QWidget):
 if __name__=='__main__':
 	import qshot.qt.darkscheme as ds
 	app = QtGui.QApplication([])
-	from qshot._config._default_projects import default_projects as _default_projects
+	from qshot.config import default_projects as _default_projects
 	widgets = []
 	#for i in range(10):
 	widget = ProjectMenu_SeqList(None)

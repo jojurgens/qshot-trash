@@ -242,7 +242,7 @@ class CutListWindow(QtGui.QMainWindow):
 
 
 	def build(self):
-		from qshot._config._default_projects import default_projects
+		from qshot.config import default_projects
 
 		tm = TM = time.time()
 		self.page = Page(None,

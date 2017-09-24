@@ -13,7 +13,7 @@ import qshot.icons2 as qicons2
 import qshot._shameful_hacks as shame
 import qshot.gui.widgets.loginWidget as loginWidget
 import qshot.gui.widgets.projectmenu as projectmenu
-from qshot._config._default_projects import default_projects
+from qshot.config import default_projects
 from qshot.gui.main import *
 import _qshot_core
 

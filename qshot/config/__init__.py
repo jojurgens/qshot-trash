@@ -4,6 +4,14 @@ from qshot._config._default_projects import default_projects
 import qshot._config.status as status
 import qshot._config.step as step
 
+# ------------------------------------------------------------------------------
+# Site (studio/facility/whatev) specific settings.
+if _qshot.LOCATION == 'grini':
+	# The Qvisten puppet studio
+	from  qshot.config.site.qvisten_sm.default_projects import default_projects
+else:
+	from  qshot.config.site.qvisten.default_projects import default_projects
+# --------------------------
 
 ### explicit imports, in order to keep track of what is actually used
 from qshot._config import drives, devoptions
