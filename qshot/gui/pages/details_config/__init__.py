@@ -4,15 +4,15 @@ import qshot.sql.helpers as sqh
 
 def getPageConfig(projectname, refresh=False):
 	if 'solan3' in projectname:
-		import qshot.gui.pages.details_config_solan3 as pageConfig
+		import qshot.gui.pages.details_config.details_config_solan3 as pageConfig
 	elif 'solan' in projectname:
-		import qshot.gui.pages.details_config_solan2 as pageConfig
+		import qshot.gui.pages.details_config.details_config_solan2 as pageConfig
 	elif 'hakke' in projectname:
-		import qshot.gui.pages.details_config_hakke as pageConfig
+		import qshot.gui.pages.details_config.details_config_hakke as pageConfig
 	elif 'elias' in projectname:
-		import qshot.gui.pages.details_config_elias as pageConfig
+		import qshot.gui.pages.details_config.details_config_elias as pageConfig
 	elif 'kutoppen' in projectname:
-		import qshot.gui.pages.details_config_kutoppen as pageConfig
+		import qshot.gui.pages.details_config.details_config_kutoppen as pageConfig
 	else:
 		import qshot.gui.pages.details_config_odd as pageConfig
 	if refresh:
