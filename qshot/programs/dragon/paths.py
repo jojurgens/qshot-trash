@@ -64,7 +64,7 @@ xsheet_root         G:/solan3/footage/q004.0/xsheets
 import time, re
 from socket import gethostname
 from qshot import Path, ArgumentError, odict
-from qshot.config import FEATURE, GRINI, COMMERCIAL, SYMLINK, TAKES_IN_SHOTDIR
+from qshot.config import drives, SYMLINK, TAKES_IN_SHOTDIR
 import database_config
 TEST_DB = database_config.mysql_test_database
 
@@ -81,7 +81,7 @@ def get_drive(projectname):
 	if projectname == 'solan2':
 		return SYMLINK
 	else:
-		return GRINI
+		return drives.grini
 
 
 

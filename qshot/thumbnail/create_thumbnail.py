@@ -71,7 +71,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 		entity_type = entity['entity_type']
 		entity_id = entity['id']
 
-		if projectname in ('HACK SHIT', '', None):
+		if projectname in ('NO_PROJECT', '', None):
 			projectname = None
 		else:
 			if entity['projectname'] != projectname:

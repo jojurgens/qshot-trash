@@ -1,11 +1,10 @@
+__all__ = ['default_projects']
+
 import os
-import qshot
-default_projects = {
-    'no_project': {'code': 'HACK SHIT',
-                   'id': -1,
-                   'technique': 'HACK SHIT',
-                   'config': {},
-                   'hello238': 'qshot.config.default_projects'},
+from qshot.config.site.default.default_projects import default_projects
+
+default_projects = default_projects.copy()
+default_projects.update({
     'knutsen': {
         'code': 'knutsen',
         'id': 408,
@@ -91,16 +90,6 @@ default_projects = {
         'hello238': 'qshot.config.default_projects',
         'status': 'Active'},
 
-    'big_buck_bunny': {
-        'code': 'big_buck_bunny',
-        'id': 98,
-        'name': 'Big Buck Bunny',
-        'technique': '3d',
-        'project_type': 'Commercial',
-        'status': 'Active',
-        'config': {},
-        'hello238': 'qshot.config.default_projects'},
-
     'qvisten_assets': {
         'code':'qvisten_assets',
         'name':'Qvisten',
@@ -147,15 +136,17 @@ default_projects = {
         'status': 'Done',
         'config': {},
         'hello238': 'qshot.config.default_projects'},
-}
-
+})
 
 for x in default_projects.values():
 	x['ID'] = {'code':x['code'],'id':x['id']}
 
-default_projects['default'] = default_projects['qshot_test_project']
+# The project to load when starting Qshot for the first time
 if os.getenv('QSHOT_SQLITE'):
 	default_projects['default'] = default_projects['big_buck_bunny']
+else:
+	default_projects['default'] = default_projects['kutoppen']
+
+import qshot
 if qshot.LOCATION=='animando':
 	default_projects['default'] = default_projects['elias']
-

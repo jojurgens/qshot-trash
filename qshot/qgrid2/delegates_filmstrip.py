@@ -1670,7 +1670,7 @@ if 1:
 			text = item.rowObject.rowGetCellValue_DEPRECATED('name')
 			assert text == item.itemRowSourceData['name']
 		else:
-			text = item.rowGetCellValue_DEPRECATED('code')
+			text = item.rowObject.rowGetCellValue_DEPRECATED('code')
 			assert text == item.itemRowSourceData['code']
 		# fastgrid: Removed Rulletrappen hack
 

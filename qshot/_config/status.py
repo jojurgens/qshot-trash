@@ -15,7 +15,7 @@ from qshot.lib.dicts import sdict, odict
 _ = sdict
 import qshot.icons2 as _qicons
 # import qshot._config as _config - circular import
-from . import step as cnfstep # circular import
+from . import step as cnf_step # circular import
 import qshot.loggers as _loggers
 from qshot.configg.step_status_config import STEP_STATUS_CONFIG, get_step_icon, STATUS_CODES_NAMES
 
@@ -140,11 +140,11 @@ class Status(sdict):
 
 		if 'grey_16' in self.icon:
 			# ugly hack for using steps as statuses - eg Model status on Asset
-			step = [x for x in cnfstep.get_steps3('Asset', '') if x.code==code]
+			step = [x for x in cnf_step.get_steps3('Asset', '') if x.code==code]
 			if not step:
-				step = [x for x in cnfstep.get_steps3('Shot', '') if x.code==code]
+				step = [x for x in cnf_step.get_steps3('Shot', '') if x.code==code]
 			if not step:
-				step = [x for x in cnfstep.get_steps3('Sequence', '') if x.code==code]
+				step = [x for x in cnf_step.get_steps3('Sequence', '') if x.code==code]
 			if step:
 				self.icon = step[0].icon
 

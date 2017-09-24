@@ -1,9 +1,6 @@
 import time, os, sys
 import socket as _socket
 from qshot.configg.gui import look
-from _default_projects import default_projects
-#IS_DEV = _socket.gethostname().lower() in ('knut', 'stasjon70')
-
 
 SYMLINK = 'C:/qvisten/'
 TAKES_IN_SHOTDIR = True
@@ -20,12 +17,23 @@ RENDERTEMP     = r'\\qtemp\rEnDeRtEmP'
 ARCHIVE        = 'R:/'
 ARCHIVE_INC    = r'\\qarchive01\archive'
 
-##if os.getenv('USERDOMAIN').lower() == 'knut':
-##	FEATURE = 'D:/'
-
 for x in (FEATURE, COMMERCIAL, ARCHIVE):
 	if not x.endswith('/'):
-		raise Exception('must end with /')
+		raise Exception('driveletter paths must end with /')
+
+class drives:
+	feature         = FEATURE
+	feature_unc     = FEATURE_UNC
+	grini           = GRINI
+	grini_unc       = GRINI_UNC
+	commercial      = COMMERCIAL
+	commercial_unc  = COMMERCIAL_UNC
+	pipeline        = PIPELINE
+	pipeline_unc    = PIPELINE_UNC
+	rendertemp      = RENDERTEMP
+	archive         = ARCHIVE
+	archive_inc     = ARCHIVE_INC
+
 
 # ------------------------------------------------------------------------------
 # QGRID
@@ -35,9 +43,6 @@ LAZY_LOAD_VERSIONS = 100
 # ------------------------------------------------------------------------------
 
 PRINT_SETTING_DATA = True # entity_grid, delegates, model
-# 2.5
-TEXT_SEARCH_DELAY = None # entity_page_gui, page_layout
-OMINIBAR_SHOTSEARCH = False # page_layout
 
 TASK_LIMIT_BANG = False # reader_new
 QUICKFILTERS = False
@@ -47,7 +52,6 @@ ASSET_SUBTASKS = False
 TOTAL_THUMBNAIL_REFACTOR = 'qshot-dev' in __file__
 VERSION_PATHXX_SPLIT_ROOT = 'qshot-dev' in __file__
 THUMBNAILS_REFACTOR_2_5 = 'qshot-dev' in __file__
-RV_FULLSCREEN = False #'qshot-dev' in __file__
 VERSIONS_IN_SHOTLIST = True # shit, this was off all this time!
 MENU_SHOW_RV_COMMANDS = False
 MENU_TOP_LEVEL_SELECTION_ACTIONS = False
@@ -109,15 +113,11 @@ FANCY_PRINT = False
 FANCY_FASTLOAD_VERSIONS = 50
 SHOW_DUPE_BUTTON = True
 #LAZY_TABWIDGETS = True
-NOTE_REDESIGN = True
 NEW_STYLE_STATUSES = False
 MORE_TASKFILTERS_OPTIONS____is_not = True
 TASK_TOTAL = [0,666][True]
 LAZY_ARTIST_COMBOS = True
 
-##THUMBNAIL_CLEANUP = True
-THUMBNAILS_SUBPROCESS = False
-HANDLES_V2 = True
 SOLAN_REDESIGN = False
 VIEW_GROUPING = True
 EMIT_DATA    = True
@@ -133,6 +133,18 @@ BETA_DELAYED_THUMBNAIL_DECODE = False
 
 tag_separator = '#'
 # ------------------------------------------------------------------------------
+
+QSDEV = 'qshot-dev' in __file__
+JODEV = os.getenv('username').lower()=='jo'
+
+class devoptions:
+	TEXT_SEARCH_DELAY = None
+	OMINIBAR_SHOTSEARCH =  False
+	NOTE_REDESIGN = False
+	RV_FULLSCREEN = False
+	TAB_NAVIGATION = True
+
+
 
 # more debug and beta settings
 
@@ -185,24 +197,7 @@ if not IS_DEV and not IS_BETA:
 		debug[k] = False
 
 # ------------------------------------------------------------------------------
-# 2.6.5
-"""
-default_project =  {
-        'code': 'solan3',
-        'id': 1000,
-        'name': 'Solan og Ludvig 3',
-        'technique': 'Stop Motion',
-        'project_type': 'Feature Film',
-        'status': 'Active',
-        'config': {},
-        'hello238': 'qshot.config.default_projects'}
 
-no_project = {'code': 'HACK SHIT',
-              'id': -1,
-              'technique': 'HACK SHIT',
-              'config': {},
-              'hello238': 'qshot._config.__init__'}
-"""
 default_page = 'Help'
 
 fps = 24

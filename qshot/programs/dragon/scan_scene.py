@@ -19,7 +19,7 @@ if not os.path.exists('s:/'):
 # ------------------------------------------------------------------------------
 
 import qshot.config as CONFIG
-from qshot.config import FEATURE, COMMERCIAL
+from qshot.config import drives
 from qshot import Path
 import qshot.api.take as api_take
 import qshot.api._base as api
@@ -663,7 +663,7 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 ##	# HQ PROXY DIRTY HACK
 ## no, no - you silly man. Versions only contain ONE path; we'll need to track representations if we gonna do this
 	# save versions on current shot
-	args = dict(projectdir = FEATURE+'solan2',
+	args = dict(projectdir = drives.feature+'solan2',
 	            versions_on_disk = versions_on_disk,
 	            name = TAKE.code+'_'+step,
 	            code = TAKE.code+'_'+step,

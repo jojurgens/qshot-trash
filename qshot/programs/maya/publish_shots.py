@@ -29,7 +29,6 @@ import datetime as dt
 from pprint import pformat
 from socket import gethostname
 import qshot._config as CONFIG
-from qshot._config import FEATURE, COMMERCIAL
 
 _FORCE_CACHE_INDEX = None # for debugging - always use the same cache
 
@@ -785,7 +784,7 @@ def get_db_project(project):
 ##		raise Exception('No scene loaded, or current scene not saved')
 ##
 ##	path = Path(str(path).replace('\\','/'))
-##	if path.lower().startswith(FEATURE.lower()):
+##	if path.lower().startswith(drives.feature.lower()):
 ##		splat = path.splitall()
 ##		entity = _ContextEntity(entity_type = 'Project',
 ##		                       code = splat[1],

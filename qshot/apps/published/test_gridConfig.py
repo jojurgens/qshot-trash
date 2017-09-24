@@ -53,8 +53,8 @@ class ConfigTestWindow(qshot.qt.window.MainWindow):
 		page = Page(self.widget,
 		            {'code': 'HappyProject', 'id': 0},
 		            app_id = self.__id__,
-		            #project = DEFAULT_PROJECTS['no_project'],
-		            #projectname = DEFAULT_PROJECTS['no_project']['code'],
+		            #project = DEFAULT_PROJECTS['NO_PROJECT'],
+		            #projectname = DEFAULT_PROJECTS['NO_PROJECT']['code'],
 		            config_page = self.config_page,
 		            config_global = self.config_global,
 		            gridConfig = self.gridConfig)

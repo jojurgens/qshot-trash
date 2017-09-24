@@ -64,7 +64,6 @@ xsheet_root         G:/hakkebakke/footage/q004.0/xsheets
 import time, re
 from socket import gethostname
 from qshot import Path, ArgumentError, odict
-from qshot.config import FEATURE, GRINI, COMMERCIAL, SYMLINK, TAKES_IN_SHOTDIR
 
 #LOCALDIR = 'C:/solan2/shooting/%s' % gethostname().lower()
 LOCALDIR = 'C:/qvisten/%s/SHOOTING'

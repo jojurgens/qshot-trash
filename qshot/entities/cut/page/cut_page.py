@@ -343,7 +343,7 @@ class CutListWindow(QtGui.QMainWindow):
 		self.addAction(self._actions['playAll'])
 
 	def build(self):
-		from qshot._config._default_projects import default_projects
+		from qshot.config import default_projects
 
 		tm = TM = time.time()
 		self._page = Page(None, APPX = self.appx,

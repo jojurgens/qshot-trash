@@ -86,7 +86,7 @@ class EntityPage_Gui(object):
 		self._built = False
 
 
-	if CONFIG.TAB_NAVIGATION:
+	if CONFIG.devoptions.TAB_NAVIGATION:
 		def _setCustomTabOrder(self):
 			if hasattr(self.sidebar, 'SEARCH_FIELD_UGLY_HACK') \
 			   and self.page_type == 'Shot':
@@ -98,11 +98,10 @@ class EntityPage_Gui(object):
 				if subTabWhat:
 					kuk = self.GRID.view()
 					fitte = self.sub_tabs.mainShitWidget()
-					try:
-						self.widget.setTabOrder(self.GRID.view(),
+					self.widget.setTabOrder(self.GRID.view(),
 							                    self.sub_tabs.mainShitWidget())
-					except:
-						pass # fixme
+					#except:
+					#	pass # fixme
 
 		def focused(self):
 			mainShit = self.sub_tabs.mainShitWidget()

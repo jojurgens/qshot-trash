@@ -116,7 +116,7 @@ class SideBar(sidebar.SideBar):
 		                 self.gui.f_link_code, self.gui.f_step):
 			lineEdit.textEditDone.connect(
 			    lambda x: self.sidebar_filters_changed.emit())
-			if CONFIG.TEXT_SEARCH_DELAY:
+			if CONFIG.devoptions.TEXT_SEARCH_DELAY:
 				lineEdit.setDelay(1)
 				lineEdit.textEditedDelayed.connect(
 				    lambda x: self.sidebar_filters_changed.emit())

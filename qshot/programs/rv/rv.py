@@ -15,7 +15,6 @@ import qconfig.environment as qenv
 from qshot.lib.qpath import Path
 from qshot.lib.dicts import sdict
 import qshot.lib.qrender_util as util
-from qshot.config import FEATURE, COMMERCIAL
 import qshot.loggers
 
 IN_OUT_REFACTOR = True

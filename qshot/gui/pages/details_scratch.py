@@ -2,7 +2,6 @@
 import sys, time
 import qshot
 import qshot.config as CONFIG
-from qshot.config import FEATURE, COMMERCIAL
 import qshot.icons2 as qicons2
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
