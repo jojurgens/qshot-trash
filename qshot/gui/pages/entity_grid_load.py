@@ -608,7 +608,7 @@ class GridLoader(object):
 			slected = grid.view().getSelected()
 			for x in slected:
 				# refactor_compareDisplayValue
-				oldstyle = [x.treeItemx.getRowCellValue('id')\
+				oldstyle = [x.treeItemx.getRowCellValue('id', QDATA_REFACTOR='ignore')\
 				            for x in grid.view().getSelected()\
 				            if not x.treeItemx.isGroupingRow]
 
