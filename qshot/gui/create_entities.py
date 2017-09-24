@@ -805,7 +805,7 @@ class CreateShots(CreateEntity):
 
 
 def show_dialog(parent, entity_type, project=None, sequence=None, app=None):
-	if project==default_projects['no_project']['code']:
+	if project==default_projects['NO_PROJECT']['code']:
 		project = None
 	if entity_type == 'User':
 		dialog = CreateUsers(parent)

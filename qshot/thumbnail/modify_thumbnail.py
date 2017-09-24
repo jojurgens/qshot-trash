@@ -165,7 +165,7 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 
 ##def refresh_thumbnails_command(entity_type, entities, fit=None, rotate=None):
 ##	args = locals().copy()
-##	if CONFIG.THUMBNAILS_SUBPROCESS:
+##	if CONFIG.THUMBN AILS_SUBPROCESS:
 ##		args['entities'] = [e['id'] for e in entities]
 ##		this = __file__.replace('.pyc','.py')
 ##		cmd = 'c:/Python2x/python.exe %s refresh_thumbnails2 "%s"' % (this, args)

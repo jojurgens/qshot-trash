@@ -56,7 +56,6 @@ VERSIONS_IN_SHOTLIST = True # shit, this was off all this time!
 MENU_SHOW_RV_COMMANDS = False
 MENU_TOP_LEVEL_SELECTION_ACTIONS = False
 MENU_SHOW_RV_ACTIONS = True
-TAB_NAVIGATION = True
 SHOW_DUPE_BUTTON = True
 
 # page emits page_selected
@@ -97,17 +96,12 @@ DEPRECATE_OLD_FIND = True
 ##DEPRECATE_OLD_FIND___ensure_it_works = True
 
 NUKE_FILTERBUTTONS = True
-TAKE_STATUS_SAVE = True
-DELEGATE_COLOR_REFACTOR = 'qshot-dev' in __file__
 MORE_TASKFILTERS_OPTIONS = True
 TASK_TOTAL = [0,666][True]
 SET_FOCUS_NOTE_GRID = False
 NOTE_HORIZONTAL = 'rv' in sys.executable.lower()
 #NOTE_HORIZONTAL  = True
 
-##THUMBNAIL_CLEANUP = True
-THUMBNAILS_SUBPROCESS = False
-HANDLES_V2 = True
 SOLAN_REDESIGN = False
 VIEW_GROUPING = True
 EMIT_DATA    = True
@@ -138,6 +132,8 @@ class devoptions:
 	NOTE_REDESIGN = False
 	RV_FULLSCREEN = False
 	CHECKABLE_TAGCOMBO = True
+	TAB_NAVIGATION = True
+
 
 
 # more debug and beta settings

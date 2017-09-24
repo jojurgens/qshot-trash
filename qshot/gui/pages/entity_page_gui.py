@@ -76,7 +76,7 @@ class LazyWidget(QtGui.QWidget):
 class EntityPage_Gui(object):
 	__log = _loggers.register_logger(_LOGNAME+'.EntityPage')
 
-	if CONFIG.TAB_NAVIGATION:
+	if CONFIG.devoptions.TAB_NAVIGATION:
 		def _setCustomTabOrder(self):
 			if hasattr(self.sidebar, 'SEARCH_FIELD_UGLY_HACK') \
 			   and self.page_type == 'Shot':
