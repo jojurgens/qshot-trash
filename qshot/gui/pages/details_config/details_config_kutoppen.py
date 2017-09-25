@@ -3,7 +3,7 @@ from qshot.gui.pages.details_config import *
 
 TIME_OF_DAY = time_of_day('kutoppen')
 CUSTOM_LIGHT= custom_light('kutoppen')
-ANIMATORS   = []#get_animators('kutoppen')
+ANIMATORS   = get_animators('kutoppen')
 ASSETS      = get_assets('kutoppen')
 PUPPETS     = get_puppets('kutoppen', assets=ASSETS)
 PUPPETS2    = get_puppets('kutoppen', assets=ASSETS, newStyle=True)

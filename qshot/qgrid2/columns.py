@@ -351,7 +351,7 @@ class Column(DictMixin):
 	             gridConfig = None,
 	             **kwargs):
 		for k in kwargs:
-			if k not in self._global_defaults:
+			if k not in self._global_defaults and k!='tooltip':
 				print 'UNKNOWN COLUMN ARGUMENT:',k
 
 		kwargs.update({'code':code, 'nicename':nicename, 'datatype':datatype, 'editable':editable, 'gridConfig':gridConfig})

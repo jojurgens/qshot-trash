@@ -954,8 +954,12 @@ class Gui(object):
 				tm = time.time()
 				import qshot.configg.colors.dark as darkcss
 				css = darkcss.default_stylesheet()
-				self.qapplication().instance().setStyleSheet(css)
+				messages.append('GUI SCHEME Import css:       %s' % round(time.time()-tm, 3))
+				tm = time.time()
+				#self.qapplication().instance().setStyleSheet(css)
+				self.window.setStyleSheet(css)
 				messages.append('GUI SCHEME Apply css:       %s' % round(time.time()-tm, 3))
+				messages.append(str(widget))
 
 		if plastique:
 			tm = time.time()

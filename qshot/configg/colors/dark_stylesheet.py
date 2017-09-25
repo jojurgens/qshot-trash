@@ -5,15 +5,16 @@ colors = look['colors']
 from qshot import Path
 qss = Path(__file__).parent / 'qss'
 
+QDARKSTYLESHEET= (qss / '_qdarkstylesheet.qss').read()
 CHECKBOX       = (qss / 'QCheckBox.qss').read()
 DARK_SCROLLBAR = (qss / 'QScrollBar.qss').read()
 DARK_COMBO     = (qss / 'QComboBox.qss').read()
 TREEVIEW       = (qss / 'QTreeView.qss').read()
 QHEADER        = (qss / 'QHeaderView.qss').read()
-#DARK_TABS      = (qss / 'QTabWidget.qss').read()
-DARK_TABS      = (qss / 'QTabWidget-simplified.qss').read()
+DARK_TABS      = (qss / 'QTabWidget.qss').read()
+#DARK_TABS      = (qss / 'QTabWidget-simplified.qss').read()
 SHOTGUN        = ''#(qss / 'shotgun.qss').read()
-QSPLITTER      = '' # trash.qss > pyqt5 ugly qsplitter
+QSPLITTER      = '' # (qss / 'trash.qss').read() > pyqt5 ugly qsplitter
 
 if SCHEME=='light':# haha, i suck
 	DARK_COMBO = (qss / 'QComboBox_light.qss').read()

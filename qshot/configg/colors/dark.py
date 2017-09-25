@@ -299,14 +299,57 @@ def default_stylesheet(darkstyle=DARKSTYLE, reload_css=False):
 		except ImportError:
 			stylesheet = css.APPLICATION_STYLESHEET + (css.CHECKBOX + css.QHEADER)
 
-		stylesheet = css.APPLICATION_STYLESHEET + (css.DARK_COMBO +\
+		stylesheet = css.APPLICATION_STYLESHEET + (
+		                                           css.DARK_COMBO +\
 		                                           css.DARK_TABS +\
-		                                           css.DARK_SCROLLBAR+\
 		                                           css.TREEVIEW +\
 		                                           css.CHECKBOX +\
 		                                           css.QHEADER +\
-		                                           css.QSPLITTER +\
-		                                           css.SHOTGUN)
+		                                           #css.QSPLITTER +\
+		                                           #css.SHOTGUN +\
+		                                           css.DARK_SCROLLBAR)
+
+		# FIXME: QSplitter looks like shit without Plastique style on Windows
+##		stylesheet += """
+##/*
+##QSplitter::handle {
+##    border: 1px dashed rgb(80,80,80);
+##}
+##
+##QSplitter::handle:hover {
+##    background-color: yellow;
+##    border: 1px solid #76797C;
+##}
+##
+##QSplitter::handle:horizontal {
+##    width: 1px;
+##}
+##
+##QSplitter::handle:vertical {
+##    height: 1px;
+##}
+##*/
+##QSplitter[orientation="1"]{
+##	min-width: 2px;
+##	max-width: 2px;
+##}
+##
+##QSplitter[orientation="1"]::handle {
+##	border: 1px dashed lightgrey;
+##	margin: 200px 1px;
+##	min-width: 50px;
+##	max-width: 50px;
+##	min-height: 50px;
+##	max-height: 50px;
+##}
+##QSplitter[orientation="2"]::handle {
+##	border: 1px dashed lightgrey;
+##	margin: 1px 120px;
+##	min-height: 2px;
+##	max-height: 2px;
+##};
+##
+##"""
 
 #		if not qshot.QT_VERSION == 'PyQt5':
 		c = look.colors

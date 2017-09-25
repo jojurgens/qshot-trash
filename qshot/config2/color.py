@@ -22,7 +22,8 @@ else:
 	from _scheme_dark.colors_dark import COLORS3 as _COLORS
 	from _scheme_dark.colors_dark import COLORS3 as COLORS
 
-_SAVE_TO_DB = 1
+_SAVE_TO_DB = True
+PRINT_SCHEME = False
 
 def css_color(color):
 	if isinstance(color, (int,long)):
@@ -224,9 +225,10 @@ class StepColorConfig(object):
 		stepconfig = stepconfig['step']
 
 		for name, scheme in stepconfig['schemes'].items():
-			print name;
-			for k,v in scheme.items():
-				print '   ',k, v['rgb']
+			if PRINT_SCHEME:
+				print name;
+				for k,v in scheme.items():
+					print '   ',k, v['rgb']
 
 			steps = _odict()
 			if 'default' in scheme:
@@ -250,7 +252,8 @@ class StepColorConfig(object):
 						step_entry['textColorScheme']  = 'darkbg'
 					step_entry.update({'step': step, 'entity_type': typ})
 					steps[step] = step_entry
-					print '    >', step_entry['step'], step_entry['rgb']
+					if PRINT_SCHEME:
+						print '    >', step_entry['step'], step_entry['rgb']
 
 			self.SCHEMES[name] = ColorSheme(name, steps) #  for k,v in steps.items():print k, v['rgb']
 
