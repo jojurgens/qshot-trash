@@ -336,7 +336,9 @@ class Box_FilterRows(sidebar_box2.Box):
 
 	def _add_any_none_to_entries(self, entries):
 		for i, x in enumerate(entries):
-			entries[i][3] = ['- None','- Any'] + list(entries[i][3])
+			if entries[i][0] not in ('subshots','rotate'):
+				# Hack - should have more config data in entry list. Fi in 3.0
+				entries[i][3] = ['- None','- Any'] + list(entries[i][3])
 		return entries
 
 	def __getClearableComboFilters(self):
@@ -362,7 +364,13 @@ class Box_FilterRows(sidebar_box2.Box):
 		filters = self.get_filters('has_filters')
 		if not filters:
 			return False
-		return not all([f[2] == '' for f in filters['conditions']])
+		try:
+			return not all([f[2] == '' for f in filters['conditions']])
+		except KeyError:
+			# Stupid hack fix - this breaks with custom search on subshots
+			# The subshots filters need to be implemented properly, so let's just
+			# pretend like nothing happened for now $948349
+			return True
 
 
 	def _build_comboBox(self, values):
@@ -486,7 +494,7 @@ class Box_SolanOffline(Box_FilterRows):
 		]
 		return self._add_any_none_to_entries(entries)
 
-
+# 2.x
 class Box_SmShoot(Box_FilterRows):
 	_debug = loggers.register_logger(_LOGNAME+'.Box_SmShoot').debug
 	#_settings_name = 'solan_shoot'
@@ -508,17 +516,16 @@ class Box_SmShoot(Box_FilterRows):
 
 	def entries(self):
 		"""Config for what combos to show in box"""
-		weeks = [str(i) for i in range(1, 15)]
-		weeks.append('666')
 		entries = [
 			['sched_anim',  'Animator',     ['is','is_not'], self.dconfig.ANIMATORS,         True],
-##			['sched_unit',  'Unit',         ['is','is_not'], [str(i) for i in range(1, 12)], False],
-			['shoot_week',  'Shoot Week',   ['is','is_not'], [str(i) for i in range(1, 41)], True],
-##			['comp_week',   'Comp Week',    ['is','is_not'], [str(i) for i in range(8, 20)]],
-##			['xsheet_audio_offset',  'XsheetOffset',         ['is','is_not'], ['0','10']]
+			['sched_dop',   'DOP',          ['is','is_not'], ['Morten.s','Janne','Morten.S/Janne','Alvaro'],         True],
+			['shoot_week',  'Shoot Week',   ['is','is_not'], [str(i) for i in range(1, 52)], True],
+		    ['rotate', 'Rotate', ['is','is_not'], ['0','180'], False],
+			['subshots',    'SubShots',     ['is'], ['Not Parent/SubShot',
+		                                             'Parent',
+		                                             'SubShots',
+		                                             'Parent+SubShots'], False]
 		]
-		if 'qshot-dev' in __file__:
-			entries.append(['rotate', 'Rotate', ['is','is_not'], ['0','180'], False],)
 		return self._add_any_none_to_entries(entries)
 
 	def get_filters(self, caller='?'):
@@ -526,7 +533,37 @@ class Box_SmShoot(Box_FilterRows):
 		# filter refactor $2017-07-11-multiChoiceCombo
 		filters_newStyle = sidebar_filters_compat.Box_SmShotData__getCondition(self, caller)
 		filters_oldStyle = super(Box_SmShoot, self).get_filters(caller)
-		return filters_newStyle
+
+
+		# This is a disgusting hack. Need to figure out how to implement custom
+		# searches properly this properly. $948349
+		if filters_newStyle:
+			customsearch = []
+			filters_newStyle2 = []
+			for i, c in enumerate(filters_newStyle['conditions']):
+				if c[0]=='subshots':
+					customsearch.append(c)
+				else:
+					filters_newStyle2.append(c)
+			if customsearch and filters_newStyle2:
+				condition = {'conditions': [{'conditions': filters_newStyle2, 'operator': 'all'},
+					                        {'conditions': customsearch,
+				                             'operator': 'all',
+				                             'custom_search': True,
+				                             'hello': 'dow309dij',
+				                             'name': 'filter_subshots'}],
+					         'hello': 'Box_SmShotData.filters',
+					         'operator': 'all'}
+				return condition
+			elif customsearch:
+				condition = filters_newStyle.copy()
+				condition['custom_search'] = True
+				condition['name'] = 'filter_subshots'
+				condition['hello'] = '34904h0'
+				return condition
+			else:
+				return filters_newStyle
+		return {}
 
 
 class Box_SmShotData(Box_FilterRows):

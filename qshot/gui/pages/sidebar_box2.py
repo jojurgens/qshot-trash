@@ -17,6 +17,7 @@ class Box(QtGui.QFrame):
 		assert isinstance(what, basestring)
 		self.DICT = self.__dict__
 ##		self.current_filters = []
+		self.config_page = parent.config_page
 		self.values = values
 		self.dirty = False
 		self.what = what

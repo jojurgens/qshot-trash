@@ -272,6 +272,7 @@ class QuerySet(object):
 		else:
 			self.order_by(CLS.code)
 
+		#if self.print_query(print_query):
 		self.print_query()
 
 
@@ -451,12 +452,13 @@ class QuerySet(object):
 				undefer = 'cut_data'
 		return defer, undefer
 
-	def print_(self, separator='', print_=False):
+	def print_(self, separator=''):
+		if isinstance(separator, bool):
+			raise TypeError('separator must be string')
 		formatted = sqh.format_query(self.query)
-		if print_:
-			if separator:
-				print ('-'*80) + '# 23452'
-			print formatted
+		if separator:
+			print ('-'*80) + '# 23452'
+		print formatted
 	print_query = print_
 
 

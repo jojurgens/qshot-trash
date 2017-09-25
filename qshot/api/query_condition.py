@@ -10,15 +10,37 @@ from qshot.sql.helpers import print_query as _print_query
 from qshot import FilterError
 
 def do_custom_search(E, condition):
-	import qshot.programs.qube.resolve as qubresolve
-	shotnames = qubresolve.get_jobs(**condition['filters'])
-	if shotnames:
-		clause = E.code.in_(shotnames)
-		return clause
+	"""
+	This is a disgusting hack. Need to figure out how to implement custom
+	searches properly. $948349"""
+	if condition.get('name')=='filter_subshots':
+		criteria = condition['conditions'][0][2]
+		if criteria=='Not Parent/SubShot':
+			return AND(E.parent_id==None,
+			           OR(E._cache_parent_child==None, E._cache_parent_child==''))
+
+		elif criteria=='Parent':
+			return AND(E._cache_parent_child!=None, E._cache_parent_child!='', E.parent_id==None)
+
+		elif criteria=='SubShots':
+			return E.parent_id!=None
+
+		elif criteria=='Parent+SubShots':
+			return OR(E.parent_id!=None,
+			          AND(E._cache_parent_child!=None, E._cache_parent_child!=''))
+
+		else:
+			raise Exception('ssdkjdkjfkdjf')
 	else:
-		# Found no matching shotnames - make a clause that will in fact return
-		# nothing - otherwise we'll end up fetching all shots in project
-		return E.code == 'DONT RETURN SHIT'
+		import qshot.programs.qube.resolve as qubresolve
+		shotnames = qubresolve.get_jobs(**condition['filters'])
+		if shotnames:
+			clause = E.code.in_(shotnames)
+			return clause
+		else:
+			# Found no matching shotnames - make a clause that will in fact return
+			# nothing - otherwise we'll end up fetching all shots in project
+			return E.code == 'DONT RETURN SHIT'
 
 def do_condition(E, condition):
 	"""

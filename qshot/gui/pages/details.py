@@ -120,7 +120,7 @@ class Details(QtGui.QWidget):
 		if self.projectname == 'knerten4':
 			import qshot.ui.sm.shot_form_knerten4_ui as shot_form_ui
 		elif self.projectname == 'kutoppen':
-			import qshot.ui.sm.shot_form_kutoppen_formRight_ui as shot_form_ui
+			import qshot.ui.sm.shot_form_kutoppen_ui as shot_form_ui
 		elif self.projectname == 'odd':
 			if CONFIG.SHITBANG_SPLITTER:
 				import qshot.ui.sm.shot_form_odd2_ui as shot_form_ui
@@ -399,8 +399,9 @@ class Details(QtGui.QWidget):
 		else:
 			self.__critical('No entity to load in Shot Form')
 
-		if UI2 and hasattr(self.gui, 'thumbSucker23') and entity['_thumbnail']:
-			self.setThumbnail__HACK(entity)
+		if UI2 and hasattr(self.gui, 'thumbSucker23'):
+			if entity and entity.get('_thumbnail'):
+				self.setThumbnail__HACK(entity)
 		self.form.load([entity])
 
 		if UI2 and hasattr(self.gui, 'gridCombo') and not self._standalone:
@@ -1039,11 +1040,11 @@ class Form(_FormBase):
 						widget.addItem(x)
 					widget.blockSignals(False)
 
-			fillCombo('f_location', self.pconfig.SETS)
-			fillCombo('f_sm_custom_light', self.pconfig.CUSTOM_LIGHT)
-			fillCombo('puppet_combo', self.pconfig.PUPPETS)
-			fillCombo('f_time_of_day', self.pconfig.TIME_OF_DAY)
-			fillCombo('f_sm_mattepaint', self.pconfig.MATTEPAINT)
+		fillCombo('f_location', self.pconfig.SETS)
+		fillCombo('f_sm_custom_light', self.pconfig.CUSTOM_LIGHT)
+		fillCombo('puppet_combo', self.pconfig.PUPPETS)
+		fillCombo('f_time_of_day', self.pconfig.TIME_OF_DAY)
+		fillCombo('f_sm_mattepaint', self.pconfig.MATTEPAINT)
 ##		else:
 ##			def fillCombo(combo, data):
 ##				combo.blockSignals(True)

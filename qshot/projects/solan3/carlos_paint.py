@@ -5,7 +5,7 @@ from qshot.qt import QtGui,QtCore,Qt
 import qshot.icons2 as qicons
 from qshot import Path
 import qshot.qt.color3 as color3
-import qshot.gui.pages.details_config_solan3 as config_solan3
+import qshot.gui.pages.details_config.details_config_solan3 as config_solan3
 
 CACHE = Path(__file__).parent / 'shot_cache.pcl'
 
