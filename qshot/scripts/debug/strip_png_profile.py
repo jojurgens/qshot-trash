@@ -14,10 +14,10 @@ from qshot import Path
 
 def main():
 	tm = time.time()
-	files = Path(qshot.ROOT).walk(pattern='*.png', dirs=False)
+	files = Path(qshot.ROOT_PACKAGE).walk(pattern='*.png', dirs=False)
 	for f in files:
 		tokens = f.splitall()
-		if any([x in tokens for x in ('docs',) ]):
+		if any([x in tokens for x in ('docs','docs_api','splashscreens','flexmonster','solan_flask') ]):
 			continue
 		print f
 		os.system(r'"C:\qvisten_pipeline\programfiles\graphics\ImageMagick-6.7.6-OpenEXR-1.6.1\mogrify.exe" %s' % f)
