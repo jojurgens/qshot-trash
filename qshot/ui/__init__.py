@@ -42,5 +42,5 @@ if __name__=='__main__':
 		f = Path(f)
 		text = f.read().replace('from PyQt4 import QtCore', 'from qshot.qt import QtCore')
 		f.write(text)
-
+	print 'Done'
 	time.sleep(2)
