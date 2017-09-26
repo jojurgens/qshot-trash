@@ -271,17 +271,32 @@ class QshotWindow(qtwindow.MainWindow):
 
 
 	def _afterShow(self):
-		msg = 'Started Qshot in %s seconds' % round(time.time()-TOTAL_TIME,1)
-		self._log.info(msg)
-		print msg,'\n', ('-'*80)
+		# Log startup timing
+		self.appx.gui._timing['startup'] = time.time()-TOTAL_TIME
+		#self.appx.gui._timing['startup_text'] = \
+		#    'Started Qshot in %s seconds' % round(self.appx.gui._timing['startup'],1)
+		#self._log.info(self.appx.gui._timing['startup_text'])
+		#print self.appx.gui._timing['startup_text'],'\n', ('-'*80)
+
+		# Set as window title as well, to easily see if we're doing our job
+		windowTitle = ('Qshot {version} (startup: {startup:.1f} - scheme: {scheme:.2f}'
+		               .format(version = qshot.__version_string__,
+		                       startup = self.appx.gui._timing['startup'],
+		                       scheme = self.appx.gui._timing['scheme']['total_nostyle']))
+		if self.appx.gui._timing['scheme']['apply_style']:
+			windowTitle += '/style: {0:.2f})'.format(self.appx.gui._timing['scheme']['apply_style'])
+		else:
+			windowTitle += ')'
+		print('STARTED SHOT: ' + windowTitle)
+		self.setWindowTitle(windowTitle)
+
 		if hasattr(self, 'BUILDING_WINDOW'):
 			del(self.BUILDING_WINDOW)
 		SPLASHSCREEN.hide()
 
 		## Repaint the window in order to show it before load starts -
-		## QtGui.QApplication may cause crashing
+		## using QtGui.QApplication may cause crashing
 		self.repaint()
-		#QtGui.QApplication.processEvents() # ok (crash?)
 		self.gui._afterShow()
 
 		# 2.6.5: def on_window_shown():
