@@ -1,12 +1,17 @@
 import os,sys,time
 sys.path.insert(0, os.path.dirname(__file__))
 tm = time.time()
+
+import init
+init.add_to_syspath()
+
+import qshot
 from qshot import Path
 
 def main():
 	EXTS = {}
 	tm = time.time()
-	files = Path(Path(__file__).parent).walk(dirs=False)
+	files = Path(qshot.ROOT_PACKAGE).walk(dirs=False)
 	count = 0
 	errors = 0
 	for f in files:

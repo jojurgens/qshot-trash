@@ -1,10 +1,15 @@
 import time
 tm = time.time()
-from qpath import Path
+
+import init
+init.add_to_syspath()
+
+import qshot
+from qshot import Path
 
 def main():
 	tm = time.time()
-	files = Path(Path(__file__).parent).walk(pattern=['*.py','*.txt','*.png', '*.jpg', '*.jpeg'], dirs=False)
+	files = Path(qshot.ROOT_PACKAGE).walk(pattern=['*.py','*.txt','*.png', '*.jpg', '*.jpeg'], dirs=False)
 	count = 0
 	errors = 0
 	for f in files:

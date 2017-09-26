@@ -427,7 +427,7 @@ class EntityPage_Gui(object):
 ##			    lambda: on_subtabs_tearoff(parent_widget))
 ##			sub_tabs.signal_restore_panel.connect(
 ##			    lambda: on_subtabs_restore(parent_widget, parent_layout, sub_tabs))
-			if CONFIG.TAB_NAVIGATION:
+			if CONFIG.devoptions.TAB_NAVIGATION:
 				sub_tabs.currentChanged.connect(self._setCustomTabOrder)
 
 			_loggers.timing('Build SubTabs', '_build_subtabs', tm)
@@ -675,7 +675,7 @@ class EntityPage_Gui(object):
 		self.__log.debug('')
 		#self._after_build__apply_settings()
 		#self._init_slots()
-		if CONFIG.TAB_NAVIGATION:
+		if CONFIG.devoptions.TAB_NAVIGATION:
 			try:
 				self._setCustomTabOrder()
 			except:
