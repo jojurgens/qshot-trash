@@ -527,6 +527,9 @@ class Emailer(object):
 			recipients.update(dict((usr.id,usr) for usr in t.users))
 		recipients = sorted(recipients.values(), key=lambda x: x.shortname)
 		names = [usr.shortname for usr in recipients if usr.email]
+		# Add current user to list of recipients
+		if qshot.LoggedInUser.user.shortname not in names:
+			names.append(qshot.LoggedInUser.user.shortname)
 		self.gui.email_recipients.setValue(names)
 		#mail.send_note_mail(self._note_values)
 
