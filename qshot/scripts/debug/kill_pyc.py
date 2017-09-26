@@ -1,11 +1,15 @@
 import time
 tm = time.time()
+
+import init
+init.add_to_syspath()
+
+import qshot
 from qshot import Path
-print 'import path in', round(time.time()-tm, 5), 'seconds'
 
 def main():
 	tm = time.time()
-	pycs = Path(Path(__file__).parent).walk(pattern='*.pyc', dirs=False)
+	pycs = Path(qshot.ROOT_PACKAGE).walk(pattern='*.pyc', dirs=False)
 	#print '\r'.join(pycs.files)
 	files = []
 
