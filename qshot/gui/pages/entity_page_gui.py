@@ -669,7 +669,6 @@ class EntityPage_Gui(object):
 		self.GRID.add_view()
 		self.gridLoader = self.GRID.LOADER
 		self.CONTROLLER = self.GRID.CONTROLLER
-		self.CONTROLLER.signal_dataLoaded.connect(self.page.onControllerLoaded)
 
 
 	def _afterBuild(self): # signal?

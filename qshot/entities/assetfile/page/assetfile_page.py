@@ -243,7 +243,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		return self.popup
 
 
-	def on_double_clicked(self, view, index):
+	def onDoubleClicked(self, view, index):
 		from qshot import Path
 		if self.CONTROLLER.viewManager.currentViewType == 'gridView':
 			# dont show ImageViewer when double clicking editable cells

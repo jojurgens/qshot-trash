@@ -827,7 +827,7 @@ class ToolBar(QtGui.QToolBar):
 
 	def _addQshotButton(self):
 		butt = QtGui.QPushButton('Return to Qshot (esc) ')
-		import qshot.icons as qicons
+		import qshot.icons2 as qicons
 		butt.setIcon(qicons.Icon(ICONDIR+'return.png').QIcon)
 		butt.clicked.connect(lambda: self.parent()._restoreMainWindow())
 		butt.setStyleSheet(colorconf.BUTTON_CSS['blue'])

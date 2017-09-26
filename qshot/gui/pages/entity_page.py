@@ -509,6 +509,11 @@ class EntityPage(object):
 		# connect to contextMenu signal on view
 
 		if hasattr(self, 'CONTROLLER'):
+			# A lot of filthy old mess here. Putting verified signal/slots first
+			self.CONTROLLER.signal_dataLoaded.connect(self.onControllerLoaded)
+			self.CONTROLLER.signal_doubleClick.connect(self.onDoubleClicked)
+
+
 			# todo 2.0: move to subpage
 			for view in self.CONTROLLER.views.views():
 				view.showingContextMenu.connect(
@@ -958,7 +963,7 @@ class EntityPage(object):
 	def __view_signals():pass
 
 
-	def on_double_clicked(self, view, index):
+	def onDoubleClicked(self, view, index):
 		self.__log.debug('%i/%i' % (index.row(),index.column()))
 		if not index.isValid():
 			# The index may be invalid if page has reloaded in the meantime
