@@ -7,11 +7,9 @@ DEV = os.getenv('USER', os.getenv('USERNAME')) == 'jo'
 
 def wing():
 	if DEV:
-		try:
-			import wing
-			wing.Ensure()
-		except Exception as err:
-			print err
+		from qshot.lib.debug import wing
+		wing()
+
 import qshot.loggers as qlog
 debug = qlog.register_logger('qread').debug
 
