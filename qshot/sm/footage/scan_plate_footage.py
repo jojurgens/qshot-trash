@@ -275,8 +275,10 @@ def _resolve_things(takedata, vrb, st):
 
 
 def _resolve_things_REFACTOR(projectname, TAKE, vrb, st):
-	if not isinstance(TAKE, basestring):
-		raise TypeError('take')
+	# Why the hell would we insist on take being string_
+	##if not isinstance(TAKE, basestring):
+	##	raise TypeError('take')
+
 ##	# Get project and shot from database
 ##	if isinstance(takedata, dict) and 'id' in takedata:
 ##		TAKE = api.resolve('Take', takedata)

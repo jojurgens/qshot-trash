@@ -117,6 +117,7 @@ def load_pushcrop_cleanup(args):
 
 @qshot.catch_errors
 def load_qshot_template():
+	"""Load take footage into the stop motion templates."""
 	# Look for a backdrop node called qshot_template, which is what tells us that we should run autoload on current scene (SM only)
 	template = [n for n in nuke.allNodes('BackdropNode') if n.name()=='qshot_template']
 	if not template:

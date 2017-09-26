@@ -77,7 +77,9 @@ class showScheduleWindow(qshot.Command):
 			                                           'showScheduleWindow.shotUpdated')
 
 
-def makeCommandButton(parent, text, callback, icon=None, toolTip='', flat=True):
+def makeCommandButton(parent, text, callback, icon=None, toolTip='', flat=True, objectName=''):
+	# Functionality is similar to makeAction, but instead of an action, it
+	# makes a... you know... button
 	if flat:
 		b = widgets.FlatHoverButt(parent)
 	else:
@@ -92,6 +94,8 @@ def makeCommandButton(parent, text, callback, icon=None, toolTip='', flat=True):
 		b.setIcon(icon)
 	if parent and hasattr(parent, 'addWidget'):
 		parent.addWidget(b)
+	if objectName:
+		b.setObjectName(objectName)
 	return b
 
 

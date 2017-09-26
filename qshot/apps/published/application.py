@@ -177,10 +177,10 @@ class PublishApp(qshot.core.application.Application):
 		self._log.debug('')
 		import database_config
 		if records and database_config.mysql_hostname not in ('localhost','stasjon70'):
-			self.show_error('Not using test database')
+			self.gui.show_error('Not using test database')
 			return
 		if files and self.project['code'] != 'qshot_test_project':
-			self.show_error('Only on Qshot Test Project')
+			self.gui.show_error('Only on Qshot Test Project')
 			return
 
 		reply = self.show_question(("This will delete EVERYTHING!\n"

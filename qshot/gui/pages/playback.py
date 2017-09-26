@@ -172,7 +172,7 @@ class PlaybackMixin(object):
 		             step = getattr(self, 'step', None),
 		             quicktime_TEMP_HACK2=quicktime_TEMP_HACK2,
 	                 playback_settings = self.config_global['playback'],
-	                 error_callback = self.show_error) # step arg is 2.4
+	                 error_callback = self.appx.gui.show_error) # step arg is 2.4
 		if rrvv:
 			rrvv.play()
 

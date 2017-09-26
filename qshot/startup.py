@@ -116,8 +116,8 @@ def startup(): # print '\n'.join(sorted(sys.path))
 
 def _maya_startup(maya_mel):
 	"""
-	This is called from Maya's usersetup. We must mass the maya.mel module here,
-	to avoid confusion with qshot.maya. Can probably be fixed in a smarter way, but whatev"""
+	This is called from Maya's usersetup. We must pass the maya.mel module here,
+	to avoid confusion with qshot.maya. Can probably be fixed in a smarter way."""
 	for i, x in enumerate(sys.path):
 		if x in (r'C:\Python27\Lib\site-packages',
 		         r'C:\qvisten_pipeline\python\py27-x64',
@@ -140,7 +140,6 @@ def setup_ipython():
 	qshot.PRINTING['disabled'] = True
 	import qshot.api as api
 	from qshot.lib.debug import wing
-	#qshot.lib.debug.wing()
 
 	def table(obj, **kwargs):
 		display(HTML(obj._html(**kwargs)))

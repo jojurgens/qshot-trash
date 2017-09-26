@@ -24,7 +24,7 @@ class DababaseConfig:
 
 		# ==========================================================================
 		# DAAAANGEEEEROUS OH MY GOD WE ALL GONNA DIIIIIEEEEE
-		_TEST_DB = 1
+		_TEST_DB = False
 
 		if _TEST_DB:
 			# Make absolutely sure that we're actually supposed to run with test db,
@@ -340,7 +340,7 @@ def show_splashscreen(filename='qshot_3.0.jpg'):
 	SPLASHSCREEN = SPLASH
 	return SPLASH
 
-def _show_splashscreen(filename='qshot3.0.jpg'):
+def _show_splashscreen(filename='qshot_3.0.jpg'):
 	QtCore, QtGui, Qt, qapp = _init_qt(True)
 	SPLASH = None
 	if '\\' in filename	or '/' in filename:
