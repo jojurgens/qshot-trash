@@ -1,33 +1,32 @@
-﻿2.6.10
-2.6.10
-doc:2.6
-released:2017-08-31
-
-==================================================
-
-2.6.9
+﻿2.6.9
 =============
-Shot Sidebar refactor (3.0 compat):
+*September 2017*
+
+**Shot Sidebar refactor (3.0 compat):**
   - checkBox combo in Shotdata filters box (alvaro request)
   - sidebar_filters_compat._Box_FilterRows__getClearableComboFilters
   - Removed api.query_condition
   - sidebar_filters_compat.Box_SmShotData__getCondition
   -  MultiChoice filtering (filter refactor $2017-07-11-multiChoiceCombo
      in ShootData box)
-* Create subshots
+
+**Create subshots**
   - Refactoring to support extra character in shot names
   - model parent/child works (kind'a)
   - improved api duplicate_shot()
   - show parent/child shots in gui
-* SM
+  - 
+**SM**
   - Auto denoise when completing shoot tasks (Alvaro request)
   - Solan scan footage fixes - avoid '_5k' in all denoise version names
   - Submit denoise with custom templates (clipping)
+
+ **Misc**
 * Moved some classes to gui.columns (3.0 compat):
-  AssetPathMenu, AssetPathCell, SecondsCell, EditSummaryCell, AssetCheckBoxDelegate,
-  TimeCodeColumn, TimeCodeDelegate, TimeCodeCell
-* reader_compat.load_takes()
-* Disable header _setMemoryInfo()
+  `AssetPathMenu, AssetPathCell, SecondsCell, EditSummaryCell, AssetCheckBoxDelegate,
+  TimeCodeColumn, TimeCodeDelegate, TimeCodeCell`
+* `reader_compat.load_takes()`
+* Disable header `_setMemoryInfo()`
 * Some random color cleaning and debug printing
 * Clean imports - config_tasks
 * Thumbnail path: Use test folder when running test db
@@ -39,11 +38,11 @@ Shot Sidebar refactor (3.0 compat):
 
 2.6.8
 =============
-May-July 2017
-Used on Elias, Solan3, Knerten4, beginning of Kutoppen
+*May-July 2017*
+*Used on Elias, Solan3, Knerten4, beginning of Kutoppen*
 
-**FEATURES**
- * Sho anim comments in Rv - pass entity metadata in session
+**NEW FEATURES**
+ * Show anim comments in Rv - pass entity metadata in session
  * Qube Hammer (retry denoise jobs)
  * Mega Giga Qube improvements
  * QUBE: Giga refactor qube_jobinfo; added qube_cache
@@ -2498,14 +2497,3 @@ BACK IN THE DAY (svn):
 12340 - 2014-04-24 - PUBLISH 2.2 to beta
 12143 - 2014-04-07 - PUBLISH 2.1.2c, a few things unsynced above
 12436 - 2014-05-02 - PUBLISH 2.2.1
-
-
-
-https://jojurgens:XXX@github.com/qvistenanimation/qshot.git
-
-
-Diff Viewer:
-"C:\Program Files\Beyond Compare 4\BComp.exe" %base %mine /title1=%bname /title2=%yname /leftreadonly
-
-Merge Tool:
-"C:\Program Files\Beyond Compare 4\BComp.exe" %mine %theirs %base %merged /title1=%yname /title2=%tname /title3=%bname /title4=%mname

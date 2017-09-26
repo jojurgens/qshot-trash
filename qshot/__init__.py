@@ -61,24 +61,18 @@ BETA_26 = {
 def __QSHOT_VERSION(): pass
 
 def _get_version_info():
-	# Python, you useless piece of shit
-	__version__	 = '2.6.10'
-	__detailed_version__  = '2.6.9-10'
-	__version_number__  = '2.6.9'
-	__doc_version__  = '2.6.9'
-	__release_date__  = '2017-09-14'
+	import _qshot_core
+	opd = _os.path.dirname
+	#try:
+	_FILE = open(_qshot_core._version_txt, 'r')
+	_text = _FILE.read().split('\n')
+	_FILE.close()
 
-##	import _qshot_core
-##	opd = _os.path.dirname
-##	try:
-##		_FILE = open(_qshot_core._version_txt, 'r')
-##		_text = _FILE.read().split('\n')
-##		_FILE.close()
-##		__version__	 = _text[0]
-##		__detailed_version__  = _text[1]
-##		__version_number__  = _text[2].split(':')[-1]
-##		__doc_version__  = _text[2].split(':')[-1]
-##		__release_date__  = _text[3].split(':')[-1]
+	__version__	 = _text[0]
+	__detailed_version__  = _text[1]
+	__version_number__  = _text[2].split(':')[-1]
+	__doc_version__  = _text[2].split(':')[-1]
+	__release_date__  = _text[3].split(':')[-1]
 ##	except:
 ##		__version__ = '2.6.9'
 ##		__detailed_version__  = '2.6.9'
