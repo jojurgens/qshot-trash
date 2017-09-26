@@ -5,10 +5,10 @@ when the widgets are built *or is it shown_ dont remember)
 import sys, time
 import warnings
 import qshot
-from qshot.qt import QtCore, QtGui
+from qshot.qt import QtCore, QtGui, Qt
 import qshot.config as CONFIG
 from qshot.configg.gui import look, SCHEME
-import qshot.config2.color as colorconf
+
 if SCHEME=='light':
 	import qshot.configg.colors.light_stylesheet as stylesheet
 else:
@@ -101,7 +101,32 @@ if 1:#not QtGui.qt5:
 
 			palette = self.palette()
 			self._defaultBrush = palette.window()
-			self.setPaintaDoodle()
+			#self.setPaintaDoodle()
+			#self.setFrameShape(QtGui.QFrame.StyledPanel)
+			#self.setFrameShadow(QtGui.QFrame.Plain)
+			self.setMouseTracking(True)
+			self._mouseState = ''
+
+		def enterEvent(self, event):
+			self._mouseState = 'over'
+			self.repaint()
+			super(SplitterHandle, self).enterEvent(event)
+
+		def leaveEvent(self, event):
+			self._mouseState = ''
+			self.repaint()
+			super(SplitterHandle, self).leaveEvent(event)
+
+		def mousePressEvent(self, event):
+			self._mouseState = 'mouseDown'
+			self.repaint()
+			super(SplitterHandle, self).leaveEvent(event)
+
+		def mouseReleaseEvent(self, event):
+			self._mouseState = 'over' if self.underMouse() else ''
+			self.repaint()
+			super(SplitterHandle, self).leaveEvent(event)
+
 
 		def mouseDoubleClickEvent(self, event):
 			super(SplitterHandle, self).mouseDoubleClickEvent(event)
@@ -110,16 +135,33 @@ if 1:#not QtGui.qt5:
 			if not qshot._QT5:
 				splitter.doubleClicked.emit(index, int(event.buttons()))
 
-		def setPaintaDoodle(self, color=None, default=False):
-			palette = self.palette()
-			if default:
-				palette.setBrush(QtGui.QPalette.Window,
-				                 self._defaultBrush)
+		def paintEvent(self, event):
+			painter = QtGui.QPainter(self)
+			base = look.colors.base[0]
+			wind = look.colors.window[0]
+
+			if self._mouseState=='over':
+				dotColor = QtGui.QColor(240,240,240)
+				bgColor = QtGui.QColor(wind+20,wind+20,wind+20)
+			elif self._mouseState=='mouseDown':
+				dotColor = QtGui.QColor(255,255,255)
+				bgColor = QtGui.QColor(wind+40,wind+40,wind+40)
 			else:
-				color = color or colorconf.miscColors['splitterHandle']
-				palette.setBrush(QtGui.QPalette.Window,
-				                 QtGui.QBrush(QtGui.QColor(*color)))
-			self.setPalette(palette)
+				dotColor = QtGui.QColor(160,160,160)
+				bgColor = QtGui.QColor(*look.colors.window)
+
+			r = self.rect()
+			w2 = r.width() / 2
+			h2 = r.height() / 2
+
+			painter.fillRect(r, bgColor)
+
+			pen = QtGui.QPen(dotColor, 1, Qt.DotLine)
+			painter.setPen(pen)
+			if self.orientation()==Qt.Horizontal:
+				painter.drawLine(2, h2-40, 2, h2+40)
+			else:
+				painter.drawLine(w2-40, 2, w2+40, 2)
 
 
 	class StatefulSplitter(QtGui.QSplitter):
@@ -134,6 +176,7 @@ if 1:#not QtGui.qt5:
 
 			super(StatefulSplitter, self).__init__(parent)
 			_statefulWidget_init(self, parent, _WIDGETNAMEX, config_page)
+
 
 		def createHandle(self):
 			return SplitterHandle(self.orientation(), self)
