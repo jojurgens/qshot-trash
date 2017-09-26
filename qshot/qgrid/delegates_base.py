@@ -27,9 +27,6 @@ import editors
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
-COLOR_REFACTOR = qsconfig.DELEGATE_COLOR_REFACTOR
-
-
 TIMING = {
         '__init__': [0, 0],
         'drawGrid': [0, 0],
