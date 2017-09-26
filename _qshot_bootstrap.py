@@ -1,5 +1,15 @@
 import os, sys, socket
 
+__version__ = '3.0-beta30'
+__detailed_version__ = '3.0-beta30'
+__doc_version__ = '3.0-beta17x'
+__release_date__ = '2063-04-05'
+__previous_version__ = '3.0'
+
+__author__ = 'Jo Jurgens'
+__email__ = 'jo@qvisten.no'
+__packagename__ = 'Qshot'
+__version_string__ = __version__
 
 # ------------------------------------------------------------------------------
 # If running from a pyw file, disable stdout, as this can sometimes cause

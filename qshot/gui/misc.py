@@ -772,7 +772,7 @@ def showTextDialog(parent, text, width=600, height=300):
 			print self.width(), self.height()
 
 	message = qshot.get_environment()['text']
-	release_log = Path(qshot.ROOT_PACKAGE+'/version.txt').read().split('=====\n')[1]+'\n\n\n\n\n\n'
+	release_log = Path(qshot.ROOT_PACKAGE+'/CHANGELOG.txt').read()
 	#message += '\n\n' + ('-'*100) + '\nRELEASE LOG:\n' + release_log
 	dialog = AboutDialog(parent)
 	dialog.plainTextEdit1.setPlainText(text)

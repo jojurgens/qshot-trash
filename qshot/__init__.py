@@ -46,6 +46,15 @@
 """
 
 
+from _qshot_bootstrap import (__version__, __detailed_version__, __version_string__,
+                              __doc_version__, __release_date__, __previous_version__)
+
+
+# Used when saving qt settings. Only update this when the settings need to be cleared
+__id__ = ['qshot', '3.0']
+__id_previous__ = ['qshot', __previous_version__]
+
+
 _ASSETLIB_IGNORE = ('assetlib_demo', 'kutoppen_tv', 'pelle2_animatic1', 'solan',
                     'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project',
                     'solan2', 'solan', 'hakkebakke', 'dmt', 'DELETE',
@@ -118,13 +127,6 @@ BETA_26 = {
     'copy_paste':    'qshot-dev' in __file__,
     'copy_paste_hotkeys': False
 }
-from qshot.core.application import (__version__, __detailed_version__, __version_string__,
-                                    __doc_version__, __release_date__, __previous_version__)
-
-
-# Used when saving qt settings. Only update this when the settings need to be cleared
-__id__ = ['qshot', '3.0']
-__id_previous__ = ['qshot', __previous_version__]
 
 if 'python' not in EXECUTABLE:
 	__id__ = ['qshot-'+EXECUTABLE, '3.0']
