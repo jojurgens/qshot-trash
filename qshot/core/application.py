@@ -28,6 +28,7 @@ C:\qvisten_pipeline\programfiles\rv\src\python\sgtk\bundle_cache\manual\tk-core\
 # ------------------------------------------------------------------------------
 # Core gui configs
 SCHEME = 'dark'
+PLASTIQUE = False
 # ------------------------------------------------------------------------------
 
 ##_version_txt = os.path.dirname(os.path.dirname(os.path.dirname(__file__))) + '/version.txt' # cxfreeze
@@ -644,6 +645,7 @@ class Gui(object):
 	def __init__(self, app):
 		self.app = app
 		self.registry = app.registry
+		self._timing = {}
 		isinstance(app, Application)
 
 	@property
@@ -924,7 +926,7 @@ class Gui(object):
 		self.window.setCursor(Qt.ArrowCursor)
 
 
-	def apply_dark_scheme(self, scheme=SCHEME, plastique=True):
+	def apply_dark_scheme(self, scheme=SCHEME, plastique=PLASTIQUE):
 		if MAYA:
 			return
 		TM = time.time()
@@ -948,12 +950,13 @@ class Gui(object):
 					widget = self.window.centralWidget()
 
 				import qshot.qt.darkscheme as darkscheme
-				darkscheme.applyScheme(widget, style=None)
+				darkscheme.applyScheme(widget, style=None,
+				                       applyNewStyleSheet_yesReally=False)
 				messages.append('GUI SCHEME Apply Palette:   %s' % round(time.time()-tm, 3))
 
 				tm = time.time()
 				import qshot.configg.colors.dark as darkcss
-				css = darkcss.default_stylesheet()
+				css = darkcss.default_stylesheet(plastique=plastique)
 				messages.append('GUI SCHEME Import css:       %s' % round(time.time()-tm, 3))
 				tm = time.time()
 				#self.qapplication().instance().setStyleSheet(css)
@@ -967,9 +970,17 @@ class Gui(object):
 				self.qapplication().setStyle('Fusion')
 			else:
 				self.qapplication().setStyle('Plastique')
-			messages.append('GUI SCHEME Apply Plastique: %s' % round(time.time()-tm, 3))
-		messages.append('GUI SCHEME Apply Total:     %s' % round(time.time()-TM, 3))
+			time_style = round(time.time()-tm, 3)
+			messages.append('GUI SCHEME Apply Plastique: %s' % time_style)
 
+		messages.append('GUI SCHEME Apply Total:     %s' % round(time.time()-TM, 3))
+		if plastique:
+			self.window.setWindowTitle('GUI SCHEME Apply Total: %s (style: %s)' \
+			                           % (round(time.time()-TM, 3), time_style))
+		else:
+			self.window.setWindowTitle('GUI SCHEME Apply Total: %s' \
+			                           % (round(time.time()-TM, 3)))
+		self._timing['scheme'] = messages
 		if time.time()-TM > 0.1:
 			print '\n'.join(messages)
 

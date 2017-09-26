@@ -276,12 +276,62 @@ look = _cleanup_rgb_values(look)
 
 DARKSTYLE = True
 
-def default_stylesheet(darkstyle=DARKSTYLE, reload_css=False):
+QGROUPBOX = """
+QGro2upBox{
+    background-clip: border;
+    border: 1px rgb(111,111,111);
+    outline: 0;
+}
+
+
+QGroupBox {
+    border:1px solid rgb(40,40,40);
+    border-radius: 2px;
+    margin-top: 20px;
+}
+
+QGroupBox::title {
+    color: rgb(220,220,220);
+    subcontrol-origin: margin;
+    padding-left: 10px;
+    padding-right: 10px;
+    padding-top: 10px;
+}
+/*
+QGroupBox::indicator{
+    width: 18px;
+    height: 18px;
+}
+QGroupBox::indicator{
+    margin-left: 2px;
+}
+QGroupBox::indicator:unchecked:hover,
+QGroupBox::indicator:unchecked:focus,
+QGroupBox::indicator:unchecked:pressed{
+  border: none;
+    image: url(:/qss_icons/rc/checkbox_unchecked_focus.png);
+}
+
+QGroupBox::indicator:checked:hover,
+QGroupBox::indicator:checked:focus,
+QGroupBox::indicator:checked:pressed{
+  border: none;
+    image: url(:/qss_icons/rc/checkbox_checked_focus.png);
+}
+
+QGroupBox::indicator:checked:disabled{
+    image: url(:/qss_icons/rc/checkbox_checked_disabled.png);
+}
+
+QGroupBox::indicator:unchecked:disabled{
+    image: url(:/qss_icons/rc/checkbox_unchecked_disabled.png);
+}
+*/
+"""
+def default_stylesheet(darkstyle=DARKSTYLE, reload_css=False, plastique=True):
 	import dark_stylesheet as css
 	if reload_css:
 		reload(css) # ok
-	#import qshot
-	#qshot.wing()
 	# qrc is imported inside this function, instead of the module,
 	# because we dont want to import Qt when the color config modules are
 	# imported at startup
@@ -305,58 +355,58 @@ def default_stylesheet(darkstyle=DARKSTYLE, reload_css=False):
 		                                           css.TREEVIEW +\
 		                                           css.CHECKBOX +\
 		                                           css.QHEADER +\
-		                                           #css.QSPLITTER +\
+		                                           css.RADIOBUTTON +\
 		                                           #css.SHOTGUN +\
 		                                           css.DARK_SCROLLBAR)
 
-		# FIXME: QSplitter looks like shit without Plastique style on Windows
-##		stylesheet += """
-##/*
-##QSplitter::handle {
-##    border: 1px dashed rgb(80,80,80);
-##}
-##
-##QSplitter::handle:hover {
-##    background-color: yellow;
-##    border: 1px solid #76797C;
-##}
-##
-##QSplitter::handle:horizontal {
-##    width: 1px;
-##}
-##
-##QSplitter::handle:vertical {
-##    height: 1px;
-##}
-##*/
-##QSplitter[orientation="1"]{
-##	min-width: 2px;
-##	max-width: 2px;
-##}
-##
-##QSplitter[orientation="1"]::handle {
-##	border: 1px dashed lightgrey;
-##	margin: 200px 1px;
-##	min-width: 50px;
-##	max-width: 50px;
-##	min-height: 50px;
-##	max-height: 50px;
-##}
-##QSplitter[orientation="2"]::handle {
-##	border: 1px dashed lightgrey;
-##	margin: 1px 120px;
-##	min-height: 2px;
-##	max-height: 2px;
-##};
-##
-##"""
+		if not plastique:
+			# Temp fix, to be moved elsewhere. When using the dark scheme and *not*
+			# applying the Plastique or Fusion styles, a lot of stuff looks amazingly ugly on Windows.
+			stylesheet += QGROUPBOX
+			stylesheet += """
+QLineEdit QSpinBox{
+    background-color: #232629;
+    /*padding: 5px;*/
+    border-style: solid;
+    border: 1px solid #76797C;
+    border-radius: 2px;
+    color: #eff0f1;
+}
 
-#		if not qshot.QT_VERSION == 'PyQt5':
+QToolBar {
+    border: 1px transparent;
+    /*
+	background: 1px solid rgb(40,40,40);
+    background: 1px solid rgb(45,45,45);
+	padding: 4px;
+	*/
+}
+
+QComboBox,QAbstractSpinBox,QLineEdit,
+QTextEdit,QPlainTextEdit,QAbstractView,QTreeView
+{
+    border: 1px solid rgb(20,20,20);
+}
+
+QComboBox:hover,QAbstractSpinBox:hover,QLineEdit:hover,
+QTextEdit:hover,QPlainTextEdit:hover,QAbstractView:hover,QTreeView:hover
+{
+    border: 1px solid rgb(80,80,80);
+}
+/*
+QPushButton{
+    border: 1px solid red;
+}
+QPushButton:flat{
+    border: 1px solid transparent;
+}
+*/
+"""
 		c = look.colors
 		c_base = c.base
 		base            = css_color(c_base)
 		dark_tab_line   = base#css_color(c_base-5)
-		#dark_tab_line   = css_color(c_base-5)
+		#dark_tab_line  = css_color(c_base-5)
 		window          = css_color(c.window)
 		stylesheet = stylesheet.replace('[BASE]',             css_color(c_base))\
 		                       .replace('[SCROLLBAR_HANDLE]', css_color(c.button))\

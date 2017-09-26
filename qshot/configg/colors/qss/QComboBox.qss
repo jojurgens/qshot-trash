@@ -89,6 +89,7 @@ QComboBox::down-arrow
 QComboBox QLineEdit
 {
     background-color: [BASE];
+    border: 1px solid rgb(40,40,40);
 }
 
 
