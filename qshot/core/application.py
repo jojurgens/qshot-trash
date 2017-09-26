@@ -925,6 +925,10 @@ class Gui(object):
 		from qshot.qt import Qt
 		self.window.setCursor(Qt.ArrowCursor)
 
+	def reload_stylesheet(self):
+		import qshot.configg.colors.dark as darkcss
+		css = darkcss.default_stylesheet(reload_css=True, plastique=PLASTIQUE)
+		self.window.setStyleSheet(css)
 
 	def apply_dark_scheme(self, scheme=SCHEME, plastique=PLASTIQUE):
 		if MAYA:
@@ -988,10 +992,12 @@ class Gui(object):
 	def set_widget_stylesheet(self, name, widget, *args, **kwargs):
 		import weakref
 		import qshot.configg.gui
+
 		if qshot.configg.gui.SCHEME == 'light':
 			import qshot.configg.colors.light_stylesheet as stylesheet
 		else:
 			import qshot.configg.colors.dark_stylesheet as stylesheet
+
 
 		# This is too much: Register the widget so that we can dynamically change the stylesheet.
 		# Im sure we should use a global stylesheet for this and just reapply it
@@ -1001,7 +1007,12 @@ class Gui(object):
 		if str(widget) not in styled[name]:
 			styled[name][str(widget)] = [weakref.proxy(widget), None]
 
-		style = getattr(stylesheet, name, None)
+		if name in ('greyButton', 'greyButton2', 'blueButton'):
+			import qshot.config2.color as colorconf
+			style = colorconf.BUTTON_CSS[name]
+		else:
+			style = getattr(stylesheet, name, None)
+
 		if not style:
 			warnings.warn('No stylesheet named %s exists' % name)
 		else:

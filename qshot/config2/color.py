@@ -75,6 +75,33 @@ BUTTON_CSS = {
             color: white;
          }""",
 
+    'greyButton2': """
+        QPushButton {
+	        padding-left:    7px;
+	        padding-right:  10px;
+	        padding-top:     4px;
+	        padding-bottom:  4px;
+	        font-weight: bold;
+	        /*background: #4479BA;*/
+	        background: rgb(100,100,100);
+	        color:  white;
+	        border: 1px solid rgb(20,20,20);
+	        border-radius: 4px;
+	    }
+	    QPushButton::hover {
+	        background: rgb(130,130,130);
+	    }
+	    QPushButton::disabled {
+	        background:  rgb(85,85,85);
+	        color:  rgb(125,125,125);
+	    }
+	    QPushButton::menu-indicator {
+	        subcontrol-origin: padding;
+	        subcontrol-position: right center;
+	        left:0px;
+	        right:4px;
+	    }""",
+
     'disabled': """
         QPushButton {
             padding: 7px;
@@ -92,7 +119,8 @@ BUTTON_CSS = {
             left:21px;
             right:21px;
         }}"""}
-
+BUTTON_CSS['blueButton'] = BUTTON_CSS['blue']
+BUTTON_CSS['greyButton'] = BUTTON_CSS['grey']
 
 def buttonStyle(what, radius=2, padding=4, paddingSide=6, color=80):
 	BUTTSTYLE = ("""

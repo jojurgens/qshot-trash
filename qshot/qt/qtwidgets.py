@@ -337,7 +337,8 @@ class PushButton(q.QPushButton, _Base):
 	             #onChanged = None,
 	             parentLayout = None,
 	             blue = False,
-	             debugColor = 'orange'):
+	             debugColor = 'orange',
+	             namedStyleSheet=''):
 		q.QPushButton.__init__(self, parent)
 		args = locals().copy();del(args['self'],args['blue'])
 		_Base.__init__(self, **args)
@@ -348,9 +349,18 @@ class PushButton(q.QPushButton, _Base):
 		if clicked:
 			self.clicked[bool].connect(clicked)
 
-		if blue and not styleSheet:
+		if namedStyleSheet:
+			if blue or styleSheet:
+				raise qshot.ArgumentError('blue or styleSheet')
+			if APPX:
+				APPX.set_widget_stylesheet(namedStyleSheet, self)
+			else:
+				import qshot.config2.color as colorconf
+				self.setStyleSheet(colorconf.BUTTON_CSS[namedStyleSheet])
+		elif blue and not styleSheet:
 			import qshot.config2.color as colorconf
 			self.setStyleSheet(colorconf.BUTTON_CSS['blue'])
+
 
 
 class FlatHoverButt2(PushButton):

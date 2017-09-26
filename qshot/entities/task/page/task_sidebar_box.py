@@ -178,8 +178,10 @@ class TaskFilterBox(QtGui.QFrame):
 			['Save Settings', qicons.actions.save_grey.QIcon, lambda x: self.saveBoxSettings2019('debugButton')],
 			['Restore Settings', qicons.actions.undo_grey_16.QIcon, lambda x: self.restoreBoxSettings2019('debugButton')]):
 			x[name] = qtw.PushButton(self, '', tip = name, icon = icon,
-						             clicked=callback,
-						             parentLayout=lay)
+						             clicked = callback,
+						             parentLayout = lay,
+			                         APPX = self.appx,
+			                         namedStyleSheet = 'greyButton2')
 
 	def __LOAD(): pass
 	def loadTaskBox(self, taskSidebarGuiValues, blockSignals=False,

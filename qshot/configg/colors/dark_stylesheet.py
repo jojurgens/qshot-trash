@@ -7,6 +7,7 @@ qss = Path(__file__).parent / 'qss'
 
 QDARKSTYLESHEET= (qss / '_qdarkstylesheet.qss').read()
 CHECKBOX       = (qss / 'QCheckBox.qss').read()
+RADIOBUTTON    = (qss / 'QRadioButton.qss').read()
 DARK_SCROLLBAR = (qss / 'QScrollBar.qss').read()
 DARK_COMBO     = (qss / 'QComboBox.qss').read()
 TREEVIEW       = (qss / 'QTreeView.qss').read()
@@ -107,3 +108,35 @@ def headerStyle(what=''):
 	          'subHeaderButtons': look['stylesheets']['subheader_buttons'],
 	          'topHeaderButtons': look['stylesheets']['header_buttons']}
 	return styles[what]
+
+
+greyButton = """
+	QPushButton {
+	        padding-left:    7px;
+	        padding-right:  10px;
+	        padding-top:     4px;
+	        padding-bottom:  4px;
+	        font-weight: bold;
+	        /*background: #4479BA;*/
+	        background: rgb(100,100,100);
+	        color:  white;
+	        border: 1px solid rgb(20,20,20);
+	        border-radius: 4px;
+	    }
+	    QPushButton::hover {
+	        background: rgb(130,130,130);
+	    }
+	    QPushButton::disabled {
+	        background:  rgb(85,85,85);
+	        color:  rgb(125,125,125);
+	    }
+	    QPushButton::menu-indicator {
+	        subcontrol-origin: padding;
+	        subcontrol-position: right center;
+	        left:0px;
+	        right:4px;
+	    }"""
+##buttonMenuStyle = _buttonStyleSheet.replace('padding-right:  10px;',
+##	                                             'padding-right:  7px;')\
+##	                                    .replace('left:    7px;',
+##	                                             'left:    3px;')

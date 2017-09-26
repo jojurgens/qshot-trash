@@ -21,37 +21,6 @@ class ToolBar(QtGui.QToolBar):
 	signal_command = QtCore.pyqtSignal(str, dict)
 	signal_command2 = QtCore.pyqtSignal(str)
 
-	_buttonStyleSheet = """
-	QPushButton {
-	        padding-left:    7px;
-	        padding-right:  10px;
-	        padding-top:     4px;
-	        padding-bottom:  4px;
-	        font-weight: bold;
-	        /*background: #4479BA;*/
-	        background: rgb(100,100,100);
-	        color:  white;
-	        border: 1px solid rgb(40,40,40);
-	        border-radius: 4px;
-	    }
-	    QPushButton::hover {
-	        background: rgb(130,130,130);
-	    }
-	    QPushButton::disabled {
-	        background:  rgb(85,85,85);
-	        color:  rgb(125,125,125);
-	    }
-	    QPushButton::menu-indicator {
-	        subcontrol-origin: padding;
-	        subcontrol-position: right center;
-	        left:0px;
-	        right:4px;
-	    }"""
-	_buttonMenuStyle = _buttonStyleSheet.replace('padding-right:  10px;',
-	                                             'padding-right:  7px;')\
-	                                    .replace('left:    7px;',
-	                                             'left:    3px;')
-
 	def __init__(self, parent, APPX, page,
 	             page_type = '',
 	             project = '',
@@ -166,14 +135,16 @@ class ToolBar(QtGui.QToolBar):
 	def _add_create_button(self, force=False):
 		if not self.pageIsSubtab():
 			if force or self.config_page['page_type'] in config_gui.pages['has_add_entity']:
-				self.createButton = butt = QtGui.QPushButton(self)
-				self.createButton.setObjectName('createButton-'+self.config_page['page_type'])
-				butt.setText('Add '+self.config_page['page_type'])
-				butt.setIcon(qicons.actions.new.getQIcon())
-				butt.clicked[bool].connect(lambda *x: self.signal_create.emit())
-				self.mainLayout.addWidget(butt)
+				b = qtw.PushButton(self,
+				                   objectName = 'createButton-'+self.config_page['page_type'],
+				                   text = 'Add '+self.config_page['page_type'],
+				                   icon = qicons.actions.new.getQIcon(),
+				                   clicked = lambda *x: self.signal_create.emit(),
+				                   parentLayout = self.mainLayout,
+				                   APPX = self.appx,
+				                   namedStyleSheet = 'greyButton2')
+				self.createButton = b
 
-				self.createButton.setStyleSheet(self._buttonStyleSheet)
 
 
 	def _add_edit_button(self, force=False):

@@ -136,7 +136,9 @@ class ToolBar(tb3.ToolBar,
 						                                             forceTab = True)
 			self.status_gui_button = \
 			    actions.makeCommandButton(self.mainLayout, 'Task Status', callback,
-			                              qicons2.view.bar_chart_grey.QIcon, flat=False)
+			                              qicons2.view.bar_chart_grey.QIcon, flat=False,
+			                              objectName=self.objectName()+'/TaskStatusButton')
+			self.appx.gui.set_widget_stylesheet('greyButton2', self.status_gui_button)
 		super(ToolBar, self).add_items()
 
 

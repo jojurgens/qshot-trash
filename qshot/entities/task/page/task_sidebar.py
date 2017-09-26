@@ -140,11 +140,12 @@ class SideBarGui(sidebar.SideBarGui):
 	def _addClearFilterButton(self):
 		self._debug2('')
 		DADDY = self.DADDY
-		self.clearFiltersButton = qtw.PushButton(DADDY, 'Clear Filters',
-				                                 objectName = self.DADDY.objectName()+'/clearFiltersButton',
-				                                 styleSheet = colorconf.BUTTON_CSS['blue'],
-				                                 clicked=lambda *x:self.clearSidebarFilters(),
-				                                 visible=False)
+		self.clearFiltersButton = \
+		    qtw.PushButton(DADDY, 'Clear Filters',
+		                   objectName = self.DADDY.objectName()+'/clearFiltersButton',
+		                   namedStyleSheet='blueButton', APPX=self.appx,
+		                   clicked=lambda *x:self.clearSidebarFilters(),
+		                   visible=False)
 
 		cleaButtonLayout = QtGui.QVBoxLayout()
 		cleaButtonLayout.setContentsMargins(20,10,40,20)
@@ -187,9 +188,9 @@ class SideBarGui(sidebar.SideBarGui):
 		def reloadBox():
 			guiValues = sb_load.getGuiValues(DADDY, caller='reloadBox')
 			self.DADDY._loadFilterBoxes(guiValues, caller='reloadBox')
-		self._reloadButton = qtw.PushButton(DADDY, 'Reload',
-				                            clicked=reloadBox,
-				                            parentLayout=lay1)
+		self._reloadButton = qtw.PushButton(DADDY, 'Reload',  APPX=self.appx,
+				                            clicked=reloadBox, parentLayout=lay1,
+		                                    namedStyleSheet='greyButton2')
 
 		import qshot.lib.debug as libdebug
 		libdebug.build_reload_button(DADDY, lay1)
@@ -204,7 +205,8 @@ class SideBarGui(sidebar.SideBarGui):
 				                      icon = qicons.qshot.shot_retime.QIcon,
 				                      tip = 'Timing',
 				                      fixedSize = (20,20),
-				                      parentLayout = lay1)
+				                      parentLayout = lay1,
+		                              namedStyleSheet='greyButton2')
 
 		lay2.setContentsMargins(20,1,40,20) # ltrb
 		self.mainLayout.insertLayout(1, lay1)
@@ -213,12 +215,14 @@ class SideBarGui(sidebar.SideBarGui):
 				       parentLayout=lay2,
 				       #fixedSize=(25,25),
 		               tip = 'saveSidebarSettings_2019',
-				       clicked=DADDY.saveSidebarSettings_2019)
+				       clicked=DADDY.saveSidebarSettings_2019,
+		               namedStyleSheet='greyButton2')
 		qtw.PushButton(DADDY, 'r',
 				       parentLayout=lay2,
 				       #fixedSize=(25,25),
 		               tip = 'restoreSidebarSettings_2019',
-				       clicked=DADDY.restoreSidebarSettings_2019)
+				       clicked=DADDY.restoreSidebarSettings_2019,
+		               namedStyleSheet='greyButton2')
 
 		#for i in range(1,6):
 		#	qtw.PushButton(DADDY, str(i), parentLayout=lay2, fixedSize=(25,25),
@@ -494,8 +498,8 @@ def _demo(sidebar_class=SideBar, **kwargs):
 			self.sidebar.SEARCH_FIELD_UGLY_HACK = SearchField(self.sidebar)
 			self.sidebar.mainLayout.insertWidget(1, QtGui.QLabel(''))
 
-			bookmark1 = qtw.PushButton(self, 'Bookmark 1')
-			bookmark2 = qtw.PushButton(self, 'Bookmark 1')
+			bookmark1 = qtw.PushButton(self, 'Bookmark 1', namedStyleSheet='greyButton2')
+			bookmark2 = qtw.PushButton(self, 'Bookmark 1', namedStyleSheet='greyButton2')
 			bookmark1.clicked.connect(lambda: self.set_bookmark(1))
 			bookmark2.clicked.connect(lambda: self.set_bookmark(2))
 			self.sidebar.mainLayout.addWidget(bookmark1)
