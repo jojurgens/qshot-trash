@@ -19,4 +19,4 @@ if __name__ == "__main__":
 	#ARGS = eval(sys.argv[1])
 	#_project = {'code': u'odd', 'id': 977, 'path_root': u'N:/Odd'}
 	appx = scan_footage.BatchGuiApp(None, None, **args)
-	appx.exec_()
+	appx.exec_DEPRECATED()

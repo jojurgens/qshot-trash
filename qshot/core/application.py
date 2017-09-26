@@ -176,7 +176,9 @@ class Application(object):
 		if application_name:
 			self.__name__ = application_name
 		elif not self.__name__:
-			raise Exception('Application.__name__ not set')
+			tempname = str(self).split('<')[-1].split(' ')[0]
+			warnings.warn('Application.__name__ not set on <%s>' % tempname)
+			self.__class__.__name__ = tempname
 
 		### notebranch
 		##self._preserve_attrs = ['_parent_app', '_parent_widget', 'THINGS',
@@ -339,7 +341,7 @@ class Application(object):
 	def app_command(self, operation, args):
 		args.pop
 		if operation=='showAppMessage':
-			[args.pop(x, None) for x in ('caller','page')]
+			[args.pop(x, None) for x in ('caller','page','hello')]
 			self.gui._show_messagebox(**args)
 
 
@@ -401,7 +403,7 @@ class Application(object):
 				   or 'IntegratorFolderMissingError' in err_name:
 					self.show_warning(unicode(err))
 				else:
-					self.show_error(unicode(err), err_name)
+					self.gui.show_error(unicode(err), err_name)
 					self.raise_exception(err)
 
 	def raise_exception(self, err):
@@ -439,7 +441,7 @@ class Application(object):
 		##self.window.raise_()
 
 
-	def __exec_(self, exit_on_close=True, dark_scheme=True, plastique=True, splashscreen=None):
+	def exec_DEPRECATED(self, exit_on_close=True, dark_scheme=True, plastique=True, splashscreen=None):
 		if MAYA:
 			raise RuntimeError('Cannot call QApplication.exec_() in Maya')
 		qapp = self.qapplication()
