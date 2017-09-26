@@ -503,9 +503,9 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                              'private': not S12H,
 		                                                              'columnGroup': 'Schedule',
 		                                                              'width':80}),
-		    ('shoot_week',      'Week Shoot',     'int',      True, {'hidden': True,
-		                                                             'private': not S12H,
-		                                                             'tooltip': ('The week that the shoot was started. This is used to '
+		    ('shoot_week',      'Week Shoot',     'int',      True, {'hidden': not SM,
+		                                                             'private': not SM,
+		                                                             'tooltip': ('The week that the shoot was finished. This is used to '
 		                                                                         'figure out the weekly output, so it is very important '
 		                                                                         'that this value is correct. The week number is set '
 		                                                                         'automatically when the first frame is taken, so when a '

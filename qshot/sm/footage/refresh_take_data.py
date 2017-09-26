@@ -38,20 +38,23 @@ del(imp, startup)
 
 from qshot.api.find import fancyfind
 
-def refresh_takes(projectname, in_progress=True):
+def refresh_takes(projectname, in_progress=True, ignore_task_status=False):
 	"""Batch script to run scan_scene on takes on disk and update status, frame
 	length, etc"""
-	if in_progress:
-		statuses = ['apr', 'hld', 'ip', 'rdy']
+	if ignore_task_status:
+		LINKED_ARGS = None
 	else:
-		statuses = ['fin']
+		if in_progress:
+			statuses = ['apr', 'hld', 'ip', 'rdy']
+		else:
+			statuses = ['fin']
 
-	LINKED_ARGS = {'Task': {'conditions': [{'conditions': [['status', 'is',  statuses],
-	                                                       ['step', 'is', 'shoot'],
-	                                                       ['projectname', 'is', projectname],
-	                                                       ['link_type', 'is', 'Shot']],
-                                     'operator': 'and'}],
-                        'operator': 'all'}}
+		LINKED_ARGS = {'Task': {'conditions': [{'conditions': [['status', 'is',  statuses],
+		                                                       ['step', 'is', 'shoot'],
+		                                                       ['projectname', 'is', projectname],
+		                                                       ['link_type', 'is', 'Shot']],
+	                                     'operator': 'and'}],
+	                        'operator': 'all'}}
 	#print 'statuses',statuses
 	if in_progress == 2:
 		shots = fancyfind('Shot', projectname=projectname, joinedload=['takes']) # code='q019.0_s001.0',

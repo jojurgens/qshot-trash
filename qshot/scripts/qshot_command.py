@@ -54,7 +54,7 @@ def command_help(arg_error=False):
 	print '    ' + '\n    '.join(sorted(COMMANDS.keys()))
 	print 'For example, use `qshot gui` to show the main Qshot window'
 
-	print '\nTo launch web pages, use: qwiki, qmon, spiceworks, licenses, install'
+	#print '\nTo launch web pages, use: qwiki, qmon, spiceworks, licenses, install'
 
 	mayas = sorted(maya_versions().keys())
 	print """

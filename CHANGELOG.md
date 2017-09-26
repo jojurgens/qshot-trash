@@ -1,6 +1,30 @@
 ﻿2.6.9
 =============
+
 *September 2017*
+
+
+2.6.9 beta 8
+
+ * Moved details_config to subfolder
+ * Show camera, dop, lens, aperture etc correctly in Take FilterBoxes
+ * SUBSHOTS: Very hacky custom search
+ * Fixed GODDAMN Shot Details grid being cleared; GeoTrack path
+ * INDENTATION ERROR - completely ruined it for Carlos
+ * Fixed ShotDetails clear-grid bug
+ * Improving prettydate yet again, merging 2x and 3x
+ * SQL Added Take.oldest_frame
+ * Remove setting Shot.shoot_week. It hasn't been used so far on Solan 3, and is COMPLETELY wrong since we've been using the Hakkebakke week numbers! Solan 3 just follows the normal week numbering of 2017
+ * ShotPage: Restored shoot_week, shoot_started, shoot_finished columns
+ * Rv: Fixed fps bug
+ * Fixed Rv matte option
+ * Note: Don't limit text length on email comment (Eva request)
+         Add current user to list of recipients (Are request)
+ * Moved and repaired qshot_command.py - deleted gui/MAIN.bat
+ * Moved kill_pyc, touch, touch_all, obfuscate to scripts/debug
+ * Separated VERSION.txt and CHANGELOG.txt. Fixed setting qshot.__version__
+
+
 
 **Shot Sidebar refactor (3.0 compat):**
   - checkBox combo in Shotdata filters box (alvaro request)
