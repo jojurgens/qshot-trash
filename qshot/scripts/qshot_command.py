@@ -1,30 +1,34 @@
 import os, sys, time
+opd = os.path.dirname
 #print sys.argv
 
-ROOT = "C:\\qvisten_pipeline\\qshot\\"
-BETA = "C:\\qvisten_pipeline\\qshot_beta\\"
+ROOT = opd(opd(opd(__file__)))+'\\'
+BETA = 'C:\\qvisten_pipeline\\qshot_testing\\qshot-3\\'
+
 COMMANDS = {
-    'gui':     ROOT + r"\qshot\MAIN.pyw",
-    'beta':    BETA + r"qshot_main.pyw",
-    'dev':     r"C:\qvisten_pipeline\qshot-dev\qshot_main.pyw",
-    'loader':  BETA + r"qshot_loader.pyw",
-    'config':  BETA + r"qshot_config.pyw",
-    'status':  ROOT + r"qshot\apps\task_status.pyw",
-    'bug':     ROOT + r"qshot\apps\bug_report_window.pyw",
-    'log':     ROOT + r"external\logview\logview2.pyw",
+    'gui':     ROOT + r"\qshot_main.pyw",
+    '2':       ROOT + r"'\qshot_main.pyw",
+    '3':       r"C:\qvisten_pipeline\qshot_testing\qshot-3\qshot_main.pyw",
+    'dev':     r"C:\qvisten_pipeline\qshot_testing\qshot-3\qshot_main.pyw",
+    #'loader':  BETA + r"qshot_loader.pyw",
+    #'config':  BETA + r"qshot_config.pyw",
+    #'status':  ROOT + r"qshot\apps\task_status.pyw",
+    'bug':     ROOT + r"qshot\apps\bug_report\bug_report.py",
+    'log':     ROOT + r"external\logview\logview3.pyw",
     'launcher':ROOT + r"qshot\apps\qtray\launcher.pyw",
     'qtray':   ROOT + r"qshot\apps\qtray\qtray.pyw",
     'qtake':   ROOT + r"qshot\programs\dragon\create_take_gui.pyw",
     'qsend':   r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qsend\QSend.exe",
 
-    'create_project': 'S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qproject/qproject_current/qproject/qproject_gui.pyw',
+    #'create_project': 'S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qproject/qproject_current/qproject/qproject_gui.pyw',
 
 
-    'qwiki':      'http://qwiki',
-    'qmon':       'http://qmon.qvisten.no/zabbix/',
-    'spiceworks': 'http://helpdesk:9675/dashboard',
-    'licenses':   'http://leechers/index.php',
-    'install':    'http://install/'
+    #'qwiki':      'http://qwiki',
+    #'qmon':       'http://qmon.qvisten.no/zabbix/',
+    #'spiceworks': 'http://helpdesk:9675/dashboard',
+    #'licenses':   'http://leechers/index.php',
+    #'install':    'http://install/',
+    'shotgun':    'https://electricputty.shotgunstudio.com'
 }
 
 # kill specific processes
@@ -70,10 +74,10 @@ For example: `qshot maya elias`""" % ('    ' + '\n    '.join(mayas))
 def main():
 	print sys.argv
 	if len(sys.argv)==1:
-		print 'Error: No arguments'
-		arg = ''
+		arg = 'gui'
 	else:
 		arg = sys.argv[1]
+
 	if arg in ('swedish_it', 'swedish'):
 		print '\nOh, no!'
 		return
@@ -84,10 +88,10 @@ def main():
 
 ##	if len(sys.argv)==2:
 ##		return
-	for k1, k2 in [('launch','launcher'),
-                   ('qshot','gui'),
-                   ('load','loader')]:
-		COMMANDS[k1] = COMMANDS[k2]
+##	for k1, k2 in [('launch','launcher'),
+##                   ('qshot','gui'),
+##                   ('load','loader')]:
+##		COMMANDS[k1] = COMMANDS[k2]
 
 
 	if arg == 'maya':
@@ -116,6 +120,8 @@ def main():
 		command_help(True)
 
 def maya_versions():
+	if not os.path.exists(r'S:\pipeline\qscripts\qscripts_current\qscripts'):
+		return {}
 	import imp
 	x = imp.load_module('qtray_maya_versions',
                     *imp.find_module('qtray_maya_versions',
