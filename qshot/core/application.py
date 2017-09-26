@@ -441,7 +441,7 @@ class Application(object):
 		##self.window.raise_()
 
 
-	def exec_DEPRECATED(self, exit_on_close=True, dark_scheme=True, plastique=True, splashscreen=None):
+	def exec_(self, exit_on_close=True, dark_scheme=True, plastique=True, splashscreen=None):
 		if MAYA:
 			raise RuntimeError('Cannot call QApplication.exec_() in Maya')
 		qapp = self.qapplication()

@@ -5,7 +5,6 @@ colors = look['colors']
 from qshot import Path
 qss = Path(__file__).parent / 'qss'
 
-QDARKSTYLESHEET= (qss / '_qdarkstylesheet.qss').read()
 CHECKBOX       = (qss / 'QCheckBox.qss').read()
 RADIOBUTTON    = (qss / 'QRadioButton.qss').read()
 DARK_SCROLLBAR = (qss / 'QScrollBar.qss').read()

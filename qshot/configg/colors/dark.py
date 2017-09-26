@@ -349,20 +349,18 @@ def default_stylesheet(darkstyle=DARKSTYLE, reload_css=False, plastique=True):
 		except ImportError:
 			stylesheet = css.APPLICATION_STYLESHEET + (css.CHECKBOX + css.QHEADER)
 
-		stylesheet = css.APPLICATION_STYLESHEET + (
-		                                           css.DARK_COMBO +\
+		stylesheet = css.APPLICATION_STYLESHEET + (css.DARK_COMBO +\
 		                                           css.DARK_TABS +\
 		                                           css.TREEVIEW +\
 		                                           css.CHECKBOX +\
 		                                           css.QHEADER +\
-		                                           css.RADIOBUTTON +\
-		                                           #css.SHOTGUN +\
 		                                           css.DARK_SCROLLBAR)
 
 		if not plastique:
 			# Temp fix, to be moved elsewhere. When using the dark scheme and *not*
 			# applying the Plastique or Fusion styles, a lot of stuff looks amazingly ugly on Windows.
 			stylesheet += QGROUPBOX
+			stylesheet += RADIOBUTTON
 			stylesheet += """
 QLineEdit QSpinBox{
     background-color: #232629;

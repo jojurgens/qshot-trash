@@ -170,7 +170,7 @@ del(_executable)
 def _init_qt(get_qt_modules=False):
 	"""
 	Quick and dirty way of importing the correct version of Qt. This is
-	currently only used by show_spalshscreen(), so that we can show it as
+	currently only used by show_splashscreen(), so that we can show it as
 	quickly as possible after startup, without having to load all of qshot.qt.
 	Probably redundant
 	"""
@@ -404,9 +404,6 @@ def background_import():
 		thread.start()
 		_BACKGROUND_IMPORTS = True
 		return thread
-
-
-
 
 if __name__=='__main__':
 	from qshot.qt import QtGui,Qt,QtCore

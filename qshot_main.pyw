@@ -1,59 +1,36 @@
-"""
-To run this in Maya: ::
-
-import sys, time
-if r'C:\qvisten_pipeline\qshot-dev' not in sys.path:
-  sys.path.append(r'C:\qvisten_pipeline\qshot-dev')
-  sys.path.append(r'C:\qvisten_pipeline\python\py27-x64')
-  sys.path.append(r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2016')
-
-import qshot_MAIN
-if not qshot_MAIN._MAIN:
-  qshot_MAIN.qshot_MAIN()
-else:
-  qshot_MAIN.qshot_MAIN()
-"""
-
 import os, sys, time
-#import qshot.core as qsc
-import qshot.core._qt as _qt
 
-_MAIN = None
+tm = time.time()
 
-def launch():
-	QtCore, QtGui, Qt, qapp = _qt._init_qt(True)
-	global _MAIN
-	if not _MAIN:
-		splashscreen  = _qt.show_splashscreen('qshot_3.0.jpg')
-		TM = time.time()
-		import qshot
-		qshot.QGRID_ENTITY = False
+def swallow_stdout():
+	"""
+	Disable stdout (printing). This is reccomended when running with Pythonw,
+	as printing can sometimes cause 'Bad File Descriptor' errors.
+	"""
+	class SwallowStdOut:
+		def write(self, string):
+			string #breakpoint
+		def close(self):
+			pass
+		def flush(self):
+			pass
+	sys._original_sys_stdout = sys.stdout
+	sys.stdout = SwallowStdOut()
+	sys.stderr = SwallowStdOut()
 
-		print 'Import Qshot', round(time.time()-TM, 3)
-		tm = time.time()
-		import qshot.api
-		print 'Import Qshot API', round(time.time()-tm, 3)
-
-		tm = time.time()
-		import qshot.gui.main
-		print 'Import qshot.gui.main', round(time.time()-tm, 3)
-		qshot.gui.main.launch(splashscreen=splashscreen)
-		#                      errorlogger='rollbar')
-##		tm = time.time()
-##		_MAIN = qshot.gui.main.QshotGuiApp(errorlogger='rollbar')
-##		_MAIN.show()
-##
-##		print 'Load Qshot', round(time.time()-tm, 3)
-##		print 'Total:', round(time.time()-TM, 3)
-##
-##		# Hide, don't delete it, a few scripts will continue calling it, so just keep it hidden
-##		splashscreen.hide()
-	else:
-		_MAIN.show()
-	return _MAIN
-
-if __name__=='__main__':
-	import qshot.core._qt as _qt
-	qapp = _qt._init_qt()
-	app = launch()
-	app.exec_()
+if 'pythonw' in sys.executable:
+	swallow_stdout()
+	import warnings
+	warnings.filterwarnings("ignore")
+	
+import _qshot_bootstrap as bootstrap
+print 'import _qshot_bootstrap',round(time.time()-tm, 3)
+	
+	
+if __name__=='__main__':	
+	tm = time.time()	
+	qapp, splashscreen = bootstrap._show_splashscreen()
+	print 'init qt', round(time.time()-tm, 3)	
+	import qshot.gui.manage
+	app, gui = qshot.gui.manage.launch(parent=None, splashscreen=splashscreen)
+	sys.exit(app.exec_())
