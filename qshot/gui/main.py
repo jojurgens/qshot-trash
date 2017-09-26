@@ -163,6 +163,7 @@ class QshotWindow(qtwindow.MainWindow):
 		# execute the Qt Designer UI file
 		self.gui = header.Header(self, self.appx)
 		self.gui.signal_command.connect(self._command_delegator)
+		self.gui.appCommand.connect(lambda *x: self.appx.app_command(*x))
 
 		self.statusbar_contents = header.StatusBarContents(self, self.statusBar())
 
@@ -674,6 +675,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def show_error(self, title, message):
 		self._log.debug(message)
+		warnings.warn('deprecated QshotWindow.show_error')
 		QtGui.QMessageBox.critical(self.gui.centralwidget, title,  message,
 		                           QtGui.QMessageBox.Ok)
 

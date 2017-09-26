@@ -44,6 +44,8 @@ _OPTIONS = {
 
 class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 	signal_command = QtCore.Signal(str, object)
+	appCommand = QtCore.pyqtSignal(str, dict)
+	"""A signal that is passed all the way up to the App and executed there"""
 
 	def __init__(self, parent, APPX):
 		super(Header, self).__init__(parent)
@@ -226,13 +228,19 @@ QMenu::indicator {
 			self._parent.project['path_root'] = prp[0]['path_root']
 		root = Path(self._parent.project['path_root'])
 		if not root:
-			self._parent.show_error('Lost in space',
-						            'No root folder has been registered for this project')
+			self.appCommand.emit('showAppMessage',
+			                     {'level': 'error', 'title': 'Lost in space',
+			                      'hello': 'eodj3ue3',
+			                      'message': ('No root folder has been registered'
+			                                  ' for this project')})
 		elif root.exists():
 			root.startfile()
 		else:
-			self._parent.show_error('Lost in space',
-						            'The registered project folder could not be found:\n%s' % root)
+			self.appCommand.emit('showAppMessage',
+			                     {'level': 'error', 'title': 'Lost in space',
+			                      'hello': 'eodj3ue3odld',
+			                      'message': ('The registered project root'
+			                                 ' folder could not be found:\n%s') % root})
 
 
 	def __set_note_count(self, all_notes=None, new_notes=None):
