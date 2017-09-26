@@ -46,7 +46,7 @@ class QshotApp(qshot.core.Application):
 	# COMMANDS
 	#---------------------------------------------------------------------------
 	def __commands(self): pass
-	
+
 	# 2.6.9 > 3.0 fix merge:
 	"""
 			elif entity_type == 'Take':
@@ -128,7 +128,7 @@ class QshotApp(qshot.core.Application):
 			self.show_error('Could not find\n.%s' % '\n'.join(missing))
 
 	def _command_open_dir(self, entity_type, entity, projectpaths=None, callback=None):
-		qshot_commands.open_dir(entity_type, entity, projectpaths, callback)	
+		qshot_commands.open_dir(entity_type, entity, projectpaths, callback)
 	"""
 
 	def thumbnail_command(self, operation, entities):

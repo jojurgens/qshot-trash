@@ -77,11 +77,6 @@ class Engine(object):
 		else:
 			self.errorlogger = None
 
-		# If running from a pyw file, disable stdout, as this can sometimes cause
-		# 'Bad File Descriptor' errors
-		if 'pythonw' in sys.executable: zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-
-
 	@property
 	def database_config(self):
 		if not self._database_config:
@@ -1431,6 +1426,7 @@ class ErrorLogger(object):
 			raise RuntimeError('Rollbar already attached')
 
 		if swallow_stdout:
+			# FIXME: No point to this happening here, should probably remove
 			import qshot.lib.debug as debug
 			debug.swallow_stdout()
 

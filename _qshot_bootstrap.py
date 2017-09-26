@@ -1,5 +1,35 @@
 import os, sys, socket
 
+
+# ------------------------------------------------------------------------------
+# If running from a pyw file, disable stdout, as this can sometimes cause
+# 'Bad File Descriptor' errors
+
+class _SwallowStdOut:
+	def write(self, string):
+		string #breakpoint
+	def close(self):
+		pass
+	def flush(self):
+		pass
+
+def swallow_stdout():
+	"""Disable sys.stdout"""
+	if not hasattr(sys, '_original_sys_stdout'):
+		sys._original_sys_stdout = sys.stdout
+		sys.stdout = _SwallowStdOut()	
+
+		sys._original_sys_stdout = sys.stdout
+		sys.stdout = _SwallowStdOut()
+
+		import warnings
+		warnings.filterwarnings("ignore")
+				
+if 'pythonw' in sys.executable.lower():
+	swallow_stdout()
+
+# ------------------------------------------------------------------------------
+
 class DababaseConfig:
 	_hostname = socket.gethostname().lower()
 	_username = os.getenv('USER', os.getenv('USERNAME')).lower()
@@ -22,7 +52,7 @@ class DababaseConfig:
 		# Select MySQL server
 		db_name = 'qshot4'
 
-		# ==========================================================================
+		# ======================================================================
 		# DAAAANGEEEEROUS OH MY GOD WE ALL GONNA DIIIIIEEEEE
 		_TEST_DB = False
 
@@ -74,10 +104,10 @@ class DababaseConfig:
 
 		mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
 			         '@%(mysql_hostname)s:%(mysql_port)s/%(db_name)s') % locals()
-		print 'mysql_hostname: %s:%s - user: %s, db:%s' % (mysql_hostname, mysql_port, mysql_user, db_name)
-		if mysql_hostname in ('stasjon70','localhost'):
-			import warnings
-			warnings.warn('Using test database')
+##		print 'mysql_hostname: %s:%s - user: %s, db:%s' % (mysql_hostname, mysql_port, mysql_user, db_name)
+##		if mysql_hostname in ('stasjon70','localhost'):
+##			import warnings
+##			warnings.warn('Using test database')
 
 	@classmethod
 	def get_config(cls):

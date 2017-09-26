@@ -83,10 +83,11 @@ _MISSING_ICONS = []
 
 class _Icons(_sdict):
 	def __init__(self, path):
-		for ic in [ic for ic in _os.listdir(path) if ic.endswith('.png') or ic.endswith('.gif') or ic.endswith('.ico')]:
-			key = ic.split('.')[0]
-			value = _os.path.join(path, ic)
-			setattr(self, key, Icon(value))
+		if _os.path.exists(path):
+			for ic in [ic for ic in _os.listdir(path) if ic.endswith('.png') or ic.endswith('.gif') or ic.endswith('.ico')]:
+				key = ic.split('.')[0]
+				value = _os.path.join(path, ic)
+				setattr(self, key, Icon(value))
 
 	def __getattr__(self, k):
 		if k.startswith('.'):
@@ -127,10 +128,11 @@ class Shotgun(_Icons):
 	def __init__(self, rootpath=ICONS + 'shotgun/'):
 		for subdir in ('entities', 'status'):
 			path = rootpath+subdir
-			for ic in [ic for ic in _os.listdir(path) if ic.endswith('.png')]:
-				key = ic.split('.')[0].replace('icon_','')
-				value = _os.path.join(path, ic)
-				setattr(self, key, Icon(value))
+			if _os.path.exists(path):
+				for ic in [ic for ic in _os.listdir(path) if ic.endswith('.png')]:
+					key = ic.split('.')[0].replace('icon_','')
+					value = _os.path.join(path, ic)
+					setattr(self, key, Icon(value))
 		self.logo = ICONS + 'shotgun/shotgun_logo.png'
 		self.logo = ICONS + 'shotgun/shotgun_logo.png'
 
@@ -144,10 +146,11 @@ class Qshot(_Icons):
 	def __init__(self, rootpath=ICONS + 'qshot/'):
 		for subdir in ('', 'entities', 'status', 'step', 'solan'):
 			path = rootpath+subdir
-			for ic in [ic for ic in _os.listdir(path) if ic.endswith('.png')]:
-				key = ic.split('.')[0]
-				value = _os.path.join(path, ic)
-				setattr(self, key, Icon(value))
+			if _os.path.exists(path):
+				for ic in [ic for ic in _os.listdir(path) if ic.endswith('.png')]:
+					key = ic.split('.')[0]
+					value = _os.path.join(path, ic)
+					setattr(self, key, Icon(value))
 		self.logo = ICONS + 'icons/film/clapper.png'
 
 qshot = Qshot()
@@ -229,7 +232,7 @@ def get_qvisten_icon():
 		systray_icon = qvistenIcons.qvistenYellow
 	else:
 		systray_icon = qvistenIcons.qvistenGreen
-	if 'jj' in pth or '_dev' in pth:
+	if '-dev' in pth:
 		systray_icon = qvistenIcons.qvistenRed
 	return systray_icon
 
@@ -242,8 +245,9 @@ class ProjectTypeIcons(_Icons):
 		if not self.__dict__:
 			self.__dict__ = self.__shared_state__
 
-		for ic in Path(self._icon_path).files('*.png'):
-			setattr(self, ic.stem, Icon(ic))
+		if self._icon_path.exists():
+			for ic in Path(self._icon_path).files('*.png'):
+				setattr(self, ic.stem, Icon(ic))
 
 class ProjectTechniqueIcons(ProjectTypeIcons):
 	__shared_state__ = {}
