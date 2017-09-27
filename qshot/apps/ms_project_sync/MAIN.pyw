@@ -9,7 +9,7 @@ if __name__=='__main__':
 	del(x,imp)
 
 	from _qshot_bootstrap import _show_splashscreen
-	_qapp, _splashscreen = _show_splashscreen()
+	_qapp, _splashscreen = _show_splashscreen('georg_syncomatic.jpg')
 else:
 	_splashscreen = None
 
@@ -50,7 +50,7 @@ def launch(parent=None, splashscreen=None):
 	APPX.register_widget('MsProjectSync', gui)
 
 	# Build the gui
-	gui.build()	
+	gui.build()		
 	timing['build'] = round(time.time()-timing['tm'], 2)	
 	APPX.gui.apply_dark_scheme()
 	
@@ -66,7 +66,7 @@ def launch(parent=None, splashscreen=None):
 	timing['load'] = round(time.time()-timing['tm'], 2)	
 	timing['total'] = timing['import'] + timing['build'] + timing['load']
 	timing['text'] = 'import: {import}, build: {build}, load: {load}, total: {total}'.format(**timing)
-	gui.setWindowTitle('ProjectSync 2.0 - Qshot %s - %s' % (qshot.__detailed_version__, timing['text']))
+	gui.setWindowTitle('%s 2.0 - Qshot %s - %s' % (gui.name, qshot.__detailed_version__, timing['text']))
 	return APPX, gui
 
 if __name__=='__main__':

@@ -63,27 +63,28 @@ class TaskList(object):
 	             verbosity=1, start_time=None, APPX=None):
 		self.entity_type = entity_type
 		self.projectname = projectname
-		self.appx = qshot.core.connect_to_app2(self, APPX, 'TaskList')
+		self._qshot_app = qshot.core.connect_to_app2(self, APPX, 'TaskList') # FIXME: adds to App.registry.connected_widgets, even though it's not a widget 
 		import app as ms_app
-		isinstance(self.appx, ms_app.MsSyncApp)
+		isinstance(self._qshot_app, ms_app.MsSyncApp)
 		self.date_format = date_format
 		self.verbosity = 5
 		self.start_time = start_time
-		self._app = None
-		self._ms_project_file = None
+		self.msproject = None
+		self.active_project = None
 
 		self._users = {
-		    'users': self.appx.get_qshot_users(),
-		    'by_shortname': self.appx.get_qshot_users('by_shortname'),
-		    'by_ms_name': self.appx.get_qshot_users('by_ms_name')}
+		    'users': self._qshot_app.get_qshot_users(),
+		    'by_shortname': self._qshot_app.get_qshot_users('by_shortname'),
+		    'by_ms_name': self._qshot_app.get_qshot_users('by_ms_name')}
 
 		if not lazy:
 			self.connect()
 			self.main()
 
 
-	def connect(self):
-		self._app, self._ms_project_file = msproject.connect(self.verbosity, self.start_time)
+	def connect(self): 
+		"""Connect to MsProject, using ``win32comh``"""
+		self.msproject, self.active_project = msproject.connect(self.verbosity, self.start_time)
 
 
 	def main(self):
@@ -93,14 +94,14 @@ class TaskList(object):
 		* Call ``match_tasks()`` to find matches between the two, orphan Qshot tasks and orphan Ms tasks
 
 		This method is called automatically by ``__init__`` unless ``lazy`` is False"""
-		if not self._app:
+		if not self.msproject:
 			self.connect()
 
 		# get tasks from MsProject
 		self.ms_tasks = self.get_ms_tasks()
 
 		# get database records for tasks and users from qshot
-		self.db_users, self.db_tasks = self.appx.get_qshot_tasks(self.entity_type, self.projectname)
+		self.db_users, self.db_tasks = self._qshot_app.get_qshot_tasks(self.entity_type, self.projectname)
 
 		# match up with task records
 		self.matches, self.orphans_ms, self.orphans_db = self.match_tasks()
@@ -132,10 +133,10 @@ class TaskList(object):
 			# Project loop through filtered tasks
 			# http://answers.microsoft.com/en-us/msoffice/forum/msoffice_project-mso_winother/project-loop-through-filtered-tasks/a364cd55-0b16-4f8c-bc1a-9b6192c96179
 			skip_inactive = False
-			self._app.SelectAll()
-			tasks = [x for x in self._app.ActiveSelection.Tasks]
+			self.msproject.SelectAll()
+			tasks = [x for x in self.msproject.ActiveSelection.Tasks]
 		else:
-			tasks = self._ms_project_file.Tasks
+			tasks = self.active_project.Tasks
 		#print [(t.Name, t.Text3, t.ResourceNames) for t in tasks]
 		ROW_RANGE = (200, 300)
 		ROW_RANGE = None
@@ -153,11 +154,11 @@ class TaskList(object):
 				continue
 
 			mstask = msproject.MsTask(obj)
-			wbs = mstask.task_id
-			if wbs in ms_tasks:
-				raise RuntimeError('More than row has WBS value %i' % wbs)
-			ms_tasks[wbs] = mstask
-			mstask.id = wbs
+			task_id = mstask.task_id
+			if task_id in ms_tasks:
+				raise RuntimeError('More than row has WBS value %i' % task_id)
+			ms_tasks[task_id] = mstask
+			mstask.id = task_id
 
 		message = 'Found %i Ms tasks in %s seconds' % (len(ms_tasks), round(time.time()-tm, 1))
 		self.log(1, message)
@@ -471,7 +472,7 @@ class MsToQshot(TaskList):
 
 			import pprint
 			if not getattr(self.changes[0]['ms_task'], '_PICKLED', None):
-				fullname = Path(self._ms_project_file.FullName)
+				fullname = Path(self.active_project.FullName)
 				modified = fullname.modified().format('%Y-%m-%d_%H.%M.%S')
 				savepoint = Path(fullname.parent, 'savepoints',
 					             fullname.stem + '_' + modified + '.py')

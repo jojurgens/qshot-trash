@@ -43,6 +43,7 @@ class ChangeList(QtGui.QMainWindow):
 	_closed = QtCore.Signal()
 	signal_command = QtCore.Signal(str, object)
 	showMessages = True
+	name = "Georg's Syncomatic"
 
 	def __init__(self, parent, standalone=True, lazy=False):
 		super(ChangeList, self).__init__(parent)
@@ -50,10 +51,10 @@ class ChangeList(QtGui.QMainWindow):
 		#import app as ms_app
 		#isinstance(self.appx, ms_app.MsSyncApp)
 		set_windows_app_id('MsProjectSync')
-		self.setWindowIcon(qicons.launcher.gantt.getQIcon())
+		self.setWindowIcon(qicons.launcher.gantt2.getQIcon())
 
 		self.DICT = self.__dict__
-		self.setWindowTitle('ProjectSync 2.0 - Qshot %s' % (qshot.__detailed_version__))
+		self.setWindowTitle('%s 2.0 - Qshot %s' % (self.name, qshot.__detailed_version__))
 		self.resize(1200, 900)
 
 		#self.build()
@@ -497,7 +498,23 @@ class ToolBar(QtGui.QWidget):
 		setTip(butt1, _TIPS.sync_to_ms)
 		butt1.setFixedWidth(150)
 		butt1.setMinimumHeight(35)
-		butt1.setStyleSheet(colorconf.BUTTON_CSS['blue'])
+		butt1.setStyleSheet("""
+		               QPushButton {
+		                   padding: 7px;
+		                   font-weight: bold;
+		                   background: #468f46;
+		                   color: #FFF;
+		                   border: solid 1px #20538D;
+		                   border-radius: 4px;
+		               }
+		               QPushButton::hover {
+		                   background: orange;
+		                   color: black;
+		               }
+		               QPushButton::checked {
+		                   background: #4479BA;
+		                   color: white;
+		               }""")
 		butt1.setIcon(qicons.logos.MicrosoftProject.QIcon)
 		butt1.clicked.connect(lambda: self.signal_command.emit('sync_to_project',
 				                                               {'selectedOnly':False}))

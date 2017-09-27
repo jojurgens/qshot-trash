@@ -80,9 +80,12 @@ class MsSyncApp(qshot.core.Application):
 
 
 	def load(self, entity_type, project, lazy=True):
+		# Connect to MsProject and find the currently active document
 		self.tasklist = ms_sync.MsToQshot(entity_type, project, lazy=True, APPX=self)
 		self.tasklist.connect()
 
+		# Get all visible tasks from MsProject, and all tasks and users from Qshot
+		# Match the two sets of tasks to each other, and identify matches, Qshot orphans and MsProject orphans
 		self.tasklist.main()
 		self.tasklist.diff(error_callback=self._on_fail)
 		changes = [x for x in self.tasklist.changes]
@@ -140,21 +143,7 @@ class MsSyncApp(qshot.core.Application):
 		os.startfile(pyfile)
 		sys.exit(0)
 
-
-def show_gui(_splashscreen=None):
-	appx = MsSyncApp()
-	appx.exec_()
-	if _splashscreen:
-		_splashscreen.hide()
-		_splashscreen.deleteLater()
-	print 'Showed Publish window in %s seconds' % round(time.time()-_TM, 3)
-	_tm = time.time()
-	import qshot.api
-	print 'Import api: %s' % round(time.time()-_tm, 3); _tm = time.time()
-	qshot.api.find('Project', code='pelle2')
-	print 'Find stuff: %s seconds' % round(time.time()-_tm, 3)
-	appx.exec_()
-	print 'Total balooba: %s seconds' % round(time.time()-_TM, 3)
-
 if __name__=='__main__':
-	show_gui(_splashscreen)
+	app = MsSyncApp()
+	app.load('Asset', 'kutoppen')
+	app

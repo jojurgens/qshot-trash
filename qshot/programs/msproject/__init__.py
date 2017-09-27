@@ -8,7 +8,7 @@ import win32com.client
 COLUMN_MAPPING = {
     'step': 'Text4',
     'entity_id': 'Text1',
-    'task_id': 'WBS'
+    'task_id': 'Text2'
 }
 
 
@@ -55,7 +55,11 @@ class MsTask(object):
 			self.obj._pickleable[key] = value
 
 			if datatype:
-				value = datatype(value)
+				if key=='Text2' and datatype in (int, long, float) and value=='':
+					# I put the task ids in a tet column on Kutoppen, silly me
+					value = None
+				else:
+					value = datatype(value)
 			elif 'PyTime' in repr(value):
 				##value = dt.datetime.strptime(str(value), self.date_format)
 				# The pywin32 extensions package includes an external PyTime
@@ -240,11 +244,20 @@ class MsTask(object):
 
 
 class ConnectionError(Exception):
+	"""Failed to connect to MS Project"""
 	pass
+
 class ActiveDocumentError(Exception):
+	"""Could not find an active document in MS Project"""
 	pass
 
 def connect(verbosity=3, start_time=None):
+	"""
+	Connect to MsProject, using ``win32com``.
+	Returns the MsProject application as ``<COMObject MSProject.Application>``, 
+	and the currently active project file as ``<COMObject <unknown>>``
+	(``application.ActiveProject``).
+	"""
 	_log('', 1, 'Connect to MsProject', verbosity, start_time, -2)
 	try:
 		application = win32com.client.Dispatch('MSProject.Application')

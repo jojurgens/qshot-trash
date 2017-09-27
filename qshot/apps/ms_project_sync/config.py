@@ -2,6 +2,7 @@ import qshot
 SYNC_COLUMNS = [
     # direction  qshot            ms key            label             shortlabel
     ('to_ms',    'days_adjust',  'Number2',         'Days Adjust',    'adjust'),
+    ('to_ms',    'id',           'Text2',           'Task ID',        'task_id'),
 
     ('to_ms',    'worked',       'ActualWork',      'Actual Work',    'actual'),
     ('to_ms',    'remaining',    'RemainingWork',   'Remaining',      'remain'),
