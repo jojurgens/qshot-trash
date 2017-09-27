@@ -1,6 +1,7 @@
 import os, sys, time
 timing = {'tm': time.time(), 'total': time.time()}
 
+import config as appconfig
 
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
@@ -9,7 +10,7 @@ if __name__=='__main__':
 	del(x,imp)
 
 	from _qshot_bootstrap import _show_splashscreen
-	_qapp, _splashscreen = _show_splashscreen('georg_syncomatic.jpg')
+	_qapp, _splashscreen = _show_splashscreen(appconfig.NAME[1])
 else:
 	_splashscreen = None
 
@@ -18,7 +19,6 @@ import qshot.application
 import qshot.qt
 import qshot.gui.misc
 import app
-import config as appconfig
 import gui as _gui
 
 timing['import'] = round(time.time()-timing['tm'], 2)
@@ -48,6 +48,12 @@ def launch(parent=None, splashscreen=None):
 	gui.appx = APPX
 	APPX.window = gui
 	APPX.register_widget('MsProjectSync', gui)
+	#APPX.connect_signal(gui.sync_to_project, 'sync_to_project)
+	#APPX.connect_signal(gui.sync_to_qshot, APPX.sync_to_qshot)
+	
+	# TODO 2017: This wont work when restarting app. Neeed to figure out way of doing this
+	gui.sync_to_project.connect(APPX.sync_to_project)
+	gui.sync_to_qshot.connect(APPX.sync_to_qshot)
 
 	# Build the gui
 	gui.build()		
@@ -66,7 +72,11 @@ def launch(parent=None, splashscreen=None):
 	timing['load'] = round(time.time()-timing['tm'], 2)	
 	timing['total'] = timing['import'] + timing['build'] + timing['load']
 	timing['text'] = 'import: {import}, build: {build}, load: {load}, total: {total}'.format(**timing)
-	gui.setWindowTitle('%s 2.0 - Qshot %s - %s' % (gui.name, qshot.__detailed_version__, timing['text']))
+	gui.setWindowTitle('%s 2.0 - Qshot %s - %s' % (appconfig.NAME[0], 
+	                                               qshot.__detailed_version__, timing['text']))
+	if hasattr(gui, '_errorMessage'):
+		APPX.gui.show_error(gui._errorMessage, 'Nope, Sorry...')	
+		del(gui._errorMessage)
 	return APPX, gui
 
 if __name__=='__main__':

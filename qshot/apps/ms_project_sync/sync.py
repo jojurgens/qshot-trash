@@ -134,6 +134,9 @@ class TaskList(object):
 			# http://answers.microsoft.com/en-us/msoffice/forum/msoffice_project-mso_winother/project-loop-through-filtered-tasks/a364cd55-0b16-4f8c-bc1a-9b6192c96179
 			skip_inactive = False
 			self.msproject.SelectAll()
+			selected_tasks = self.msproject.ActiveSelection.Tasks
+			if not selected_tasks:
+				return {}
 			tasks = [x for x in self.msproject.ActiveSelection.Tasks]
 		else:
 			tasks = self.active_project.Tasks
@@ -467,7 +470,7 @@ class MsToQshot(TaskList):
 				entry['qs_task'] = entry['qs_task'].id
 				#if not getattr(entry['ms_task'], '_PICKLED'):
 				#	entry['ms_task'] = entry['ms_task'].get('Guid')
-				entry['ms_task'] = entry['ms_task']._wbs
+				entry['ms_task'] = entry['ms_task'].task_id
 				pickleable.append(entry)
 
 			import pprint

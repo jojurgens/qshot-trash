@@ -36,14 +36,21 @@ import qshot.programs.msproject as msproject
 import sync as ms_sync
 import config as appconfig
 
+STANDARD_ERROR_MESSAGE =  ("No changes found..."
+                           "\nor MsProject isn't running..."
+                           "\nor MsProject is busy doing something..."
+                           "\nor the correct document isn't active in MsProject..."
+                           "\nor you have a message box in front of the document in MsProject..."
+                           "\nor the dog ate your files..." )
+
 #TESTFILE = ['', (r"C:\Users\joju\Downloads\18.feb_Knutsen.csv")]['jxj' in __file__]
 
 
 class ChangeList(QtGui.QMainWindow):
 	_closed = QtCore.Signal()
-	signal_command = QtCore.Signal(str, object)
+	sync_to_project = QtCore.Signal(list, object)
+	sync_to_qshot = QtCore.Signal(list, object)
 	showMessages = True
-	name = "Georg's Syncomatic"
 
 	def __init__(self, parent, standalone=True, lazy=False):
 		super(ChangeList, self).__init__(parent)
@@ -54,7 +61,7 @@ class ChangeList(QtGui.QMainWindow):
 		self.setWindowIcon(qicons.launcher.gantt2.getQIcon())
 
 		self.DICT = self.__dict__
-		self.setWindowTitle('%s 2.0 - Qshot %s' % (self.name, qshot.__detailed_version__))
+		self.setWindowTitle('%s 2.0 - Qshot %s' % (appconfig.NAME[0], qshot.__detailed_version__))
 		self.resize(1200, 900)
 
 		#self.build()
@@ -202,41 +209,47 @@ class ChangeList(QtGui.QMainWindow):
 				                   'GridContextMenuX': ViewContextMenu,},
 				               lazy = False,
 				               name = 'qshot_eventlog',
-				               app_id = ['qshot', 'eventlog'],
+				               app_id = ['qshot', 'mssync'],
+		                       APPX = self.appx,
 				               columnConfig = columns)
 
-	def load(self, *x):
+	def load(self, *x):		
 		what = self.toolbar.whatCombo.currentText()
 		if not what:
 			self.grid.clear()
 			return
 
 		project, entity_type = what.split(' ')
+		message = ''
 
-		if qshot.DEV:
+		if 0:
 			data = self.appx.load(entity_type, project, lazy=True)
 		else:
 			msg = ''
 			try:
 				data = self.appx.load(entity_type, project, lazy=True)
-			except msproject.ConnectionError:
-				msg = 'Could not connect to Microsoft Project. Are you sure the program is running?'
-				QtGui.QMessageBox.critical(self, 'Error',
-								           ('Could not connect to Microsoft Project. Are you sure the program is running?'),
-								           QtGui.QMessageBox.Ok)
+			except msproject.ConnectionError as err:
+				message = 'Could not connect to Microsoft Project. Are you sure the program is running?'
+				#QtGui.QMessageBox.critical(self, 'Error',
+				#				           ('Could not connect to Microsoft Project. Are you sure the program is running?'),
+				#				           QtGui.QMessageBox.Ok)
 				return
-			except msproject.ActiveDocumentError:
-				msg = ('Could not find any active Project document. Usually, this'
-					   ' means that either no document is loaded in Project, or a'
-					   ' dialog box is currently open in it.\n\n'
-					   'Please make sure that you have loaded am mpp file, and that'
-					   ' Project isnt busy doing something else')
+			except msproject.ActiveDocumentError as err:
+				message = ('Could not find any active Project document. Usually, this'
+				           ' means that either no document is loaded in Project, or a'
+				           ' dialog box is currently open in it.\n\n'
+				           'Please make sure that you have loaded am mpp file, and that'
+				           ' Project isnt busy doing something else')
 			except Exception as err:
-				qshot.lib.debug.show_stacktrace(self, err, raise_exception=False)
-				return
+				message = STANDARD_ERROR_MESSAGE
 
-			if msg:
-				QtGui.QMessageBox.critical(self, 'Error', msg, QtGui.QMessageBox.Ok)
+			if message:
+				#QtGui.QMessageBox.critical(self, 'Error', msg, QtGui.QMessageBox.Ok)			
+				qshot.lib.debug.show_stacktrace(self, err,  width=500,
+				                                message2=message,
+				                                raise_exception=False)	
+				self.grid.clear()
+				return
 
 ##		except Exception as err:
 ##			QtGui.QMessageBox.critical(self, 'Error',
@@ -265,11 +278,14 @@ class ChangeList(QtGui.QMainWindow):
 
 		if not data:
 			self.grid.clear()
-			message = QtGui.QMessageBox.information(self.centralwidget, 'Nope, sorry',
-						                            ("No changes found..."
-						                             "\nor the correct document isn't open in MsProject..."
-						                             "\nor something else."),
-						                            QtGui.QMessageBox.Ok)
+			message = "No changes found - or the correct document isn't active in MsProject"
+			if not self.isVisible():
+				self._errorMessage = message
+			else:
+				QtGui.QMessageBox.information(self.centralwidget, 'Nope, sorry', 
+				                              message, QtGui.QMessageBox.Ok)
+				
+				
 			#message.button(QtGui.QMessageBox.Ok).setButtonText('Whatever')
 			return
 
@@ -381,9 +397,11 @@ class ChangeList(QtGui.QMainWindow):
 
 		tm = time.time()
 
-		self.signal_command.emit(direction, {'changes': changes,
-		                                     'callback': self._syncCallback})
-
+		if direction == 'sync_to_project':
+			self.sync_to_project.emit(changes, self._syncCallback)
+		else:
+			self.sync_to_qshot.emit(changes, self._syncCallback)
+			
 	def _syncCallback(self, result):
 		#msgBox = QtGui.QMessageBox(self)
 		#msgBox.setText('Fuck yeah, man!')
