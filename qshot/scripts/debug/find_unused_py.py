@@ -13,18 +13,17 @@ from qshot import Path
 # for f in *.png; do mogrify $f; done
 def main():
 	tm = time.time()
-	files = Path(qshot.ROOT_PACKAGE).walk(pattern=['*.png'], dirs=False)
+	files = Path(qshot.ROOT).walk(pattern=['*.py'], dirs=False)
 	for f in files:
 		tokens = f.splitall()
-		if any([x in tokens for x in ('splashscreens',
+		if any([x in tokens for x in ('splashscreens','work'
 		                              'trash','docs','external',
 		                              'docs_api','tank') ]):
 			continue
-		print f
-		#if any([f.endswith(x) for x in ('_deprecated.py','_trash.py')]):
-		#	continue
-		#if not (f+'c').exists():
-		#	print f
+		if any([f.endswith(x) for x in ('_deprecated.py','_trash.py', '_ui.py')]):
+			continue
+		if not (f+'c').exists():
+			print f
 if __name__ == '__main__':
 	main()
 

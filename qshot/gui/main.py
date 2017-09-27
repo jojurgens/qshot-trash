@@ -807,7 +807,21 @@ class QshotWindow(qtwindow.MainWindow):
 			   and entity_type=='Shot':
 				page.sidebar._change_task_status2(steps_statuses)
 			elif page.page_type=='Task':
-				scrath.taskWindow_loadTasks(page, entity_type, projectname, steps_statuses)
+				sb = page.sidebar
+				sb.clear_filters(blockSignals=True)
+
+				statuses = []
+				for statuslist in steps_statuses.values():
+					statuses.extend(statuslist)
+				statuses = list(set(statuses))
+
+				conditions = [['projectname', 'is', [projectname]],
+							  ['step', 'is', steps_statuses.keys()],
+							  ['status', 'is', statuses],
+							  ['link_type','is',entity_type]]
+				page.load({'conditions': {'conditions': conditions,
+							              'operator': 'and'},
+						   'operator': 'and'})
 
 		elif what=='page_selected':
 			if self.__dict__.get('BUILDING_WINDOW'):
