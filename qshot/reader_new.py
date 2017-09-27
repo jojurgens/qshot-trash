@@ -142,8 +142,8 @@ def add_master_version_to_shot(entities,
 	versions_by_shot_id = dict((v['shot_id'],v) for v in versions)
 	versions = {}
 	for s in entities:
-		# THIS NEEDS TESTING!!!!
-		latest_version = versions_by_shot_id.get(s['id']) # breakpoint
+		latest_version = versions_by_shot_id.get(s['id'])
+
 		if latest_version:
 			versions[s['id']] = latest_version
 			if inject:

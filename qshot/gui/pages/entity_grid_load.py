@@ -310,6 +310,8 @@ class GridLoader(object):
 
 	def _loadVersions(self, strategy, entity_list, TITS):
 		import qshot.entities.version.summary as summary
+		import qshot.api.cache as api_cache
+		import qshot.api.version as api_version
 		parent = self.parent
 		self._loadlog('')
 		import qshot.reader_new as read3 # lazy import
@@ -319,7 +321,7 @@ class GridLoader(object):
 			tm = time.time()
 			columns = ['id',  'code',  'status', 'oldest', 'missing_frameranges',
 			           'size', 'length', 'path_root', 'path_base', '_filetypes',
-			           'source_in', 'source_out']
+			           'source_in', 'source_out', 'project_id']
 			from qshot.api import execute
 			loaded_versions = dict((v['id'],v) for v in self.__last_version_fetch.values())
 			del(self.__last_version_fetch)
@@ -340,10 +342,10 @@ class GridLoader(object):
 				# load the data again, the old way
 				columns = read3.LOAD_COLUMNS['Version']['main']
 				versions = read3.add_master_version_to_shot(entity_list, self.DADDY.step,
-							                                    inject = False,
-							                                    inject_thumbnail = False,
-							                                    columns = columns,
-							                                    caller = '_loadVersions')
+				                                            inject = False,
+				                                            inject_thumbnail = False,
+				                                            columns = columns,
+				                                            caller = '_loadVersions')
 				print 'VERSION OLD STYLE ', round(time.time()-tm, 3)
 				print '-'*50
 
@@ -355,6 +357,7 @@ class GridLoader(object):
 				columns = [V.id, V.shot_id, V.step, V.newest, V._thumbnail]
 			else:
 				columns = read3.LOAD_COLUMNS['Version']['main']
+
 			versions = read3.add_master_version_to_shot(entity_list, self.DADDY.step,
 			                                            inject = False,
 			                                            inject_thumbnail = False,
@@ -366,6 +369,17 @@ class GridLoader(object):
 
 		if not versions:
 			return
+
+		# Add project and path info
+		tm = time.time()
+		if strategy != 'thumbnails':
+			for v in versions.values():
+				# Add project
+				v['project'] = api_cache.ProjectCache.get(v['project_id'])
+				v['projectname'] = v['project']['code']
+				# Add paths to the version
+				v['path_proxy'] = api_version.get_path(v, fullres=False)
+				v['path_fullres'] = api_version.get_path(v, fullres=True)
 
 		_print_timing_9312(versions, self, TITS)
 

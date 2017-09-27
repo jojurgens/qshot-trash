@@ -22,54 +22,55 @@ def get_path(version, fullres=False,
 		project_root = version['path_root']
 
 	if version['path_root'] and version['project']['technique']=='Stop Motion' \
-	   and version.path_base and (version.path_base.startswith('//')
-	                              or version.path_base.startswith('\\\\')):
+	   and version['path_base'] and (version['path_base'].startswith('//')
+	                                 or version['path_base'].startswith('\\\\')):
 		# Ugly stop motion hack  HACK - oh man, how ugly
 		project_root = ''
 
-	if not version.path_base:
+	if not version['path_base']:
 		return ''
 
-	if ':' in version.path_base:
-		path = version.path_base
+	if ':' in version['path_base']:
+		path = version['path_base']
 	else:
 		if splitroot:
-			path = version.path_base
+			path = version['path_base']
 		else:
-			path = os.path.normpath(os.path.join(project_root, version.path_base))
+			path = os.path.normpath(os.path.join(project_root, version['path_base']))
 
-	if version._filetypes and ',' not in version._filetypes:
+	filetypes = version['_filetypes']
+	if filetypes and ',' not in filetypes:
 		# if only jpg/png exists, that is what will be returned for fullres
-		result = path[:-2] + version._filetypes
+		result = path[:-2] + filetypes
 
 	elif fullres:
-		if version._filetypes and ',' not in version._filetypes:
+		if filetypes and ',' not in filetypes:
 			# if only jpg/png exists, that is what will be returned
-			result = path[:-2] + version._filetypes
-		elif 'dpx' in version._filetypes:
+			result = path[:-2] + filetypes
+		elif 'dpx' in filetypes:
 			# todo: what if there are several fullres formats - exr AND dpx
 			#       maybe have a seting for which format to prefer in such cases
 			result = path[:-2]+'dpx'
-		elif 'exr' in version._filetypes:
+		elif 'exr' in filetypes:
 			result = path[:-2]+'exr'
-		elif 'tif' in version._filetypes:
+		elif 'tif' in filetypes:
 			result = path[:-2]+'tif'
 		else:
 			result = path # error!
 
-	elif 'jpg' in version._filetypes:
+	elif 'jpg' in filetypes:
 		result = path[:-2]+'jpg'
 
-	elif 'jpeg' in version._filetypes:
+	elif 'jpeg' in filetypes:
 		result = path[:-2]+'jpeg'
 
-	elif 'png' in version._filetypes:
+	elif 'png' in filetypes:
 		result = path[:-2]+'png'
 
-	elif version._filetypes:
+	elif filetypes:
 		# couldnt find any proxy image format; just use whatever is there
 		# todo: what if there are several fullres formats - exr AND dpx
-		result = path[:-2]+version.filetypes[0]
+		result = path[:-2] + version.filetypes[0]
 
 	else:
 		result = ''
@@ -86,7 +87,7 @@ def get_path(version, fullres=False,
 
 	if splitroot:
 		if ':' in result:
-			raise Exception('9w3uidfoeidfoddfsoidf0oweiodw320')
+			raise Exception("':' in result")
 		return project_root, result
 	else:
 		return result
