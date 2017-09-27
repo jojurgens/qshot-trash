@@ -25,7 +25,6 @@ import qshot.qt.widgets.checkBoxCombo2015 as checkBoxCombo2015
 import qshot.configg.gui as guiconfig
 import qshot.config2.color as colorconf
 import qshot.qt.qtwidgets as qtw
-import qshot.qt.widgets.pathWidget2 as pathWidget2
 import qshot.lib.debug
 
 if qshot.QGRID1:
@@ -45,28 +44,28 @@ class ChangeList(QtGui.QMainWindow):
 	signal_command = QtCore.Signal(str, object)
 	showMessages = True
 
-	def __init__(self, parent, APPX, standalone=True, lazy=False):
+	def __init__(self, parent, standalone=True, lazy=False):
 		super(ChangeList, self).__init__(parent)
-		self.appx = self.appx = qshot.core.connect_to_app2(self, APPX, 'ChangeList')
-		import app as ms_app
-		isinstance(self.appx, ms_app.MsSyncApp)
+		#self.appx = self.appx = qshot.core.connect_to_app2(self, APPX, 'ChangeList')
+		#import app as ms_app
+		#isinstance(self.appx, ms_app.MsSyncApp)
 		set_windows_app_id('MsProjectSync')
 		self.setWindowIcon(qicons.launcher.gantt.getQIcon())
 
 		self.DICT = self.__dict__
-		self.setWindowTitle(u'ProjectSync %s' % __version__)
+		self.setWindowTitle('ProjectSync 2.0 - Qshot %s' % (qshot.__detailed_version__))
 		self.resize(1200, 900)
 
-		self.build()
+		#self.build()
 
-		if standalone:
-			import qshot.qt.darkscheme
-			qshot.qt.darkscheme.applyScheme(self)
+		#if standalone:
+			#import qshot.qt.darkscheme
+			#qshot.qt.darkscheme.applyScheme(self)
 
-		if not lazy:
-			self.setCursor(Qt.BusyCursor)
-			self.load()
-			self.setCursor(Qt.ArrowCursor)
+		#if not lazy:
+			#self.setCursor(Qt.BusyCursor)
+			#self.load()
+			#self.setCursor(Qt.ArrowCursor)
 
 
 	def build(self):

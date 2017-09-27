@@ -39,6 +39,7 @@ _LOGNAME = loggers.get_logname(__file__)
 
 class MsSyncApp(qshot.core.Application):
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-MsSync'
+	__name__ = 'MsSyncApp'
 	__version__ = qshot.__id__
 	_log = loggers.register_logger(_LOGNAME+'.APP')
 
@@ -142,7 +143,7 @@ class MsSyncApp(qshot.core.Application):
 
 def show_gui(_splashscreen=None):
 	appx = MsSyncApp()
-	appx.show()
+	appx.exec_()
 	if _splashscreen:
 		_splashscreen.hide()
 		_splashscreen.deleteLater()

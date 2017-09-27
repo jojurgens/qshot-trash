@@ -25,7 +25,7 @@ startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 startup.startup()
 del(os, sys, imp, startup)
 # ------------------------------------------------------------------------------
-
+import qshot
 from qshot import Path, sdict, odict, LoggedInUser
 LoggedInUser.set_user('MsProject')
 
