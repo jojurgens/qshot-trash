@@ -10,7 +10,7 @@ class ToolBar(ToolBar):
 
 	def add_items(self):
 		lay = self.mainLayout
-		self._add_create_button(force=True, blue=True)
+		self._add_create_button(force=True)
 		self.add_spacer(20,1,False)
 
 		lay.addWidget(QtGui.QLabel('   Search: '))

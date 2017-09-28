@@ -25,6 +25,17 @@ if __name__=='__main__':
 import qshot.entities.hakketasks.page.hakketasks_page as page
 
 if __name__=='__main__':
-	gui = page.window()
-	SPLASH.hide()
+	import qshot.application
+	import qshot.gui.main_config as main_config
+
+	# First initialize the application
+	app2017 = qshot.application.QshotApp(None, name='qshot')
+	app2017.set_project('hakkebakke')
+	config_global = main_config.GuiConfig(None, app2017)
+
+	# Initialize the gui
+	import hakketasks_page
+	gui = hakketasks_page.HakkeWindow(None, app2017, config_global)
+	gui.build()
+	gui.show()
 	qappl.exec_()

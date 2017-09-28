@@ -29,14 +29,15 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 class HakkeWindow(QtGui.QMainWindow):
-	def __init__(self):
+	def __init__(self, parent, app2017, config_global):
 		super(HakkeWindow, self).__init__(None)#app_id = qshot.__id__)
 		tm = time.time()
 		self.DICT = self.__dict__
+		self.appx = app2017
 		self._app_id = ('Qshot HakkeWindow', '2.4')
-		self.config_global = main_config.GuiConfig(self, FUCKFAIL, standalone=True)
+		self.config_global = config_global
 		print 'load config', round(time.time()-tm, 3)
-		self.build()
+		#self.build()
 		self.setWindowTitle('QConfig')
 		#self.setWindowIcon(qicons.launcher.tools.QIcon)
 		self.setWindowIcon(qicons.actions.config_dark.QIcon)
@@ -49,10 +50,12 @@ class HakkeWindow(QtGui.QMainWindow):
 			'config_global': self.config_global}
 
 		tm = TM = time.time()
-		self.page = Page(None, projectname=None,
-				         app_id = self._app_id,
+		self.page = Page(None, self.appx,
+		                 project=self.appx.project,
+		                 projectname=self.appx.project.code,
 				         config_global = self.config_global,
-				         config_page = {'hideSidePanelFuckYouVeryMuch': True},
+				         config_page = {'hideSidePanelFuckYouVeryMuch': True,
+		                                'projec': self.appx.project},
 				         gridConfig = {'defaultGrouping': 'link'})
 		self.page.build()
 		#self.applyColorScheme()
@@ -60,7 +63,7 @@ class HakkeWindow(QtGui.QMainWindow):
 		self.setCentralWidget(self.page.widget)
 
 		# why is right tabs showing up. just fix it
-		self.GUI.mainSplitter_rightWidget.hide()
+		self.page.GUI.hidePane(editPaneX=True)
 
 	def view(self):
 		return self.page.GRID.view2()

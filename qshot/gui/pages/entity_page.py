@@ -299,8 +299,8 @@ class EntityPage(object):
 	_PAGES_BY_NAMES = {}
 
 	def __init__(self, parent, APPX,
-		         project = None,
-		         projectname = '',
+		         project = None, # redundant, should be taken from App, or that changes? PageApp something
+		         projectname = '', # redundant, should be taken from App, or that changes? PageApp something
 		         app_id = None,
 		         beta = None,
 		         config_page = None,

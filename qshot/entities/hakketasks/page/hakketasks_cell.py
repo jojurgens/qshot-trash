@@ -5,9 +5,8 @@ import qshot.icons2 as qicons
 import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.entities.task.page.task_cell as task_cell
 import qshot.entities.task.page.task_menu as task_menu
-if qshot.QGRID1:
-	import qshot.qgrid.data as qgrid_data
-	import qshot.qgrid.columns as qgrid_columns
+import qshot.qgrid2.data as qgrid_data
+import qshot.qgrid2.columns as qgrid_columns
 
 
 class StatusCell(qgrid_data.Cell):
