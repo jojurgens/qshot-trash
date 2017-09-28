@@ -6,11 +6,11 @@ import qshot
 
 
 default_projects = {
-    'NO_PROJECT': {'code': 'NO_PROJECT',
-                   'id': -1,
-                   'technique': 'NO_PROJECT',
-                   'config': {},
-                   'hello238': 'qshot.config.default_projects'},
+    'NO_PROJECT': qshot.sdict(**{'code': 'NO_PROJECT',
+                                 'id': -1,
+                                 'technique': 'NO_PROJECT',
+                                 'config': {},
+                                 'hello238': 'qshot.config.default_projects'}),
 
     'big_buck_bunny': {
         'code': 'big_buck_bunny',

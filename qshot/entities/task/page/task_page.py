@@ -1,15 +1,16 @@
 import os, sys, time
 _total_time = time.time()
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.gui.pages.entity_page
+import qshot.gui.pages.entity_page as entity_page
 import qshot.gui.pages.playback
 import qshot.entities.task.page.task_menu as task_menu
 import qshot.config as CONFIG
+import qshot.gui.pages._stuff as _stuff
 
-from qshot.loggers import get_logname, register_logger
-_LOGNAME = get_logname(__file__)
+import qshot.loggers as _loggers
+_LOGNAME = _loggers.get_logname(__file__)
 
-class Page(qshot.gui.pages.entity_page.EntityPage,
+class Page(entity_page.EntityPage,
            qshot.gui.pages.playback.PlaybackMixin):
 	page_type = 'Task'
 
@@ -31,13 +32,133 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	    }
 	}
 
-	__log = register_logger(_LOGNAME+'.Page')
+	__log = _loggers.register_logger(_LOGNAME+'.Page')
 
 
-	def __init__(self, *args,**kwargs):
-		super(Page, self).__init__(*args,**kwargs)
+
+	def __init__(self, parent, APPX, app_id, config_page, gridConfig, subTab, initialView, parentPage):
+		 #       project = None, # redundant, should be taken from App, or that changes? PageApp something
+		 #       projectname = '', # redundant, should be taken from App, or that changes? PageApp something
+		 #       app_id = None,
+		 #       beta = None,
+		 #       config_page = None,
+		 #       config_global = None,
+		 #       pageObjectName = '',
+		 #       parentPage = None, # PARENT GRID HACK
+		 #       select_initial_entity = None,
+		 #       is_subtab = False,
+		 #       gridConfig = None,
+		 #       objectName = '',
+	     #       initialView = 'deprecated',
+		 #       **swallow):
+		"""Refactoring the EntityPage constructor. Only here for now, since this is where I need it"""
+		assert gridConfig=='gridConfig'
+		assert initialView=='card'
+		assert config_page=='config_page'
+		assert parentPage=='parentPage'
+		gridConfig = None
+		config_page = None
+		parentPage = None
+
+		tm = time.time()
+		self.__log.debug('-----------------------------------------')
+		self.__log.info('%s.__init__()' % self.__class__.__name__)
+		self.DICT = self.__dict__
+##		if swallow:
+##			print 'Swallowed args to page:',swallow
+
+		#if initialView:
+		#	raise qshot.ArgumentError('initialView must be passed in gridConfig dict')
+
+		# We register each page as widgets in the app, even though they're not
+		# actually QWidgets. Doesnt matter (for now)
+		self.app = self.appx = qshot.core.connect_to_app2(self, APPX, 'Page')
+		isinstance(APPX, qshot.application.QshotApp)
+
+		self._app_id = app_id # deprecating
+
+##		if app_id and app_id != self.appx.__id__:
+##			raise qshot.ArgumentError('app_id')
+
+		# Don't think this matters - self.appx.global_config will have changed after restart
+		##if config_global and config_global is not self.appx.global_config:
+		##	warnings.warn(qshot.ArgumentError('config_global'))
+
+		#app_id = self.appx.__id__
+		config_global = self.appx.global_config
+
+		# WingIDE auto completion:
+		isinstance(self.appx, qshot.core.Application) # WingIDE
+		#import qshot.application
+		#isinstance(self.appx, qshot.application.QshotApp) # WingIDE
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+
+		# Store references to windows that are children of this page
+		self._pageWindows = {}
+
+		if not subTab:
+			self.project = CONFIG.default_projects['NO_PROJECT']
+			self.projectname = CONFIG.default_projects['NO_PROJECT'].code
+		else:
+			self.project = self.app.project
+			self.projectname = self.app.project.code
+
+		self._NAME = 'MainTaskPage'
+
+		#self._setObjectName()
+		#self._setPageId(projectname)
+
+		self.appx.registry.pages_complete[self._NAME] = self
+##		self._app_id = app_id or config_global['app_id']
+		self._parentPage = parentPage
+		#self.sidebar = None
+
+		# self._internal['built'] will be set to True when page contents
+		# are built, upon selecting the page
+
+		self._internal = {'built': False,
+				          'is_loading': False,
+				          'initialLoadDone': False}
+
+		# ----------------------------------------------------------------------
+		# this is passed to all children
+		self.config_global = self.app.global_config
+		self.config_page = entity_page.PageConfig(owner = self,
+		                                          config_page_passed = config_page,
+		                                          initialView = initialView,
+		                                          is_subtab = subTab,
+		                                          gridConfig = gridConfig,
+		                                          config_global = config_global,
+		                                          config_overrides = self._config_overrides)
+		self.loadManager  = self._loadManagerClass(self)
+
+		# ----------------------------------------------------------------------
+
+		self.widget = _stuff.EntityPage_mainWidget(parent, self)
+		self.widget.setContentsMargins(1,1,0,1) # ltrb
+		self.widget.daddy = self
+
+		self._internal['built'] = False
+		_loggers.timing('Built', 'Init page %s' % self.page_type, tm)
 
 
+
+	def _setObjectName(self):
+		# trashy merge mess SHIT
+		if objectName:
+			raise Exception('pageObjectName - not objectName')
+		if pageObjectName:
+			self._NAME = pageObjectName # breakpoint? 2016-02-02
+			if self._NAME in self._PAGES_BY_NAMES:
+				raise Exception('pageObjectName %s already registered')
+		elif project:
+			self._NAME = '%s-%s' % (projectname, self.page_type)
+			if self._NAME in self._PAGES_BY_NAMES:
+				print 'widget name %s already registered' # breakpoint 2016-02-02
+			else:
+				self._PAGES_BY_NAMES[self._NAME] = self
+		else:
+			self._NAME = 'x-%s' % (self.page_type)
 
 	# 2.5
 	def _onDataLoaded(self, sourceData):
@@ -101,18 +222,18 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		shots_selected = any([row.sourcedata['link_type']=='Shot' for row in rows])
 		self.toolBar.playback_menu_button.setEnabled(shots_selected)
 		self.toolBar.play_selected_button.setEnabled(shots_selected)
-		
-		
-		
+
+
+
 def launch(parent=None, splashscreen=None):
 	"""Launch standalone task page"""
 	from _qshot_bootstrap import _show_splashscreen
 	_qapp, _splashscreen = _show_splashscreen()
-	
+
 	from qshot.entities.task.page.task_page import Page
 	import qshot.gui.main_config as main_config
-	import qshot.config		
-	
+	import qshot.config
+
 	# First initialize the application
 	appi = qshot.application.QshotApp(parent, name='qshot')
 
@@ -124,7 +245,7 @@ def launch(parent=None, splashscreen=None):
                project = qshot.config.default_projects['NO_PROJECT'],
                 projectname = qshot.config.default_projects['NO_PROJECT']['code'],
                 config_global = config_global
-                )	
+                )
 	gui.widget.show()
 
 	# Build the gui

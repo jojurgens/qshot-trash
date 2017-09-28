@@ -242,7 +242,19 @@ class PageManager(QtGui.QWidget):
 		args.update(kwargs)
 
 		SPLASHSCREEN.showMessage('Build %s page' % entity_type, True)
-		page = module.Page(self.gui.centralwidget, self.appx, **args)
+
+		# Refactor Page.__init__ @934034
+		if entity_type in ('Task','MyTasks'):
+			page = module.Page(parent = self.gui.centralwidget,
+			                   APPX = self.appx,
+			                   app_id = self._app_id, # deprecating
+			                   config_page = args.get('config_page', 'config_page'),
+			                   gridConfig = 'gridConfig',
+			                   subTab = False,
+			                   initialView = 'card',
+			                   parentPage = 'parentPage')
+		else:
+			page = module.Page(self.gui.centralwidget, self.appx, **args)
 		self.__debug('add_entity_page done')
 		return page
 
