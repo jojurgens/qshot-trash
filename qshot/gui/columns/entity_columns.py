@@ -1,3 +1,4 @@
+import qshot
 from qshot.qt import QtGui,Qt,QtCore
 from qshot.configg.gui import COLORS
 import qshot.qgrid2.columns as qgrid_columns
@@ -27,18 +28,29 @@ class AssetCodeColumn(qgrid_columns.Column):
 		#text = self.value
 		asstype = rowDataX['type'].lower()
 		html = ''
-		if asstype == 'char':
-			html = '<font color=%s>%s</font>' % (COLORS.asset.char, text)
-		elif 'morten' in asstype or 'bakery' in asstype:
-			html = '<font color=%s>%s</font>' % (COLORS.asset.prop_morten, text)
-		elif 'bakery' in asstype:
-			html = '<font color=%s>%s</font>' % (COLORS.asset.prop_bakery, text)
-		elif asstype.startswith('prop'):
-			html = '<font color=%s>%s</font>' % (COLORS.asset.prop, text)
-		elif 'set' in asstype:
-			html = '<font color=%s>%s</font>' % (COLORS.asset.set, text)
+		if qshot.SCHEME == 'dark':
+			if asstype == 'char':
+				html = '<font color=%s>%s</font>' % (COLORS.asset.char, text)
+			elif 'morten' in asstype or 'bakery' in asstype:
+				html = '<font color=%s>%s</font>' % (COLORS.asset.prop_morten, text)
+			elif 'bakery' in asstype:
+				html = '<font color=%s>%s</font>' % (COLORS.asset.prop_bakery, text)
+			elif asstype.startswith('prop'):
+				html = '<font color=%s>%s</font>' % (COLORS.asset.prop, text)
+			elif 'set' in asstype:
+				html = '<font color=%s>%s</font>' % (COLORS.asset.set, text)
+			else:
+				html = '<font color=lightgrey>%s</font>' % text
 		else:
-			html = '<font color=lightgrey>%s</font>' % text
+			if asstype == 'char':
+				html = '<font color=%s>%s</font>' % ('orange', text)
+			elif asstype.startswith('prop'):
+				html = '<font color=%s>%s</font>' % ('green', text)
+			elif 'set' in asstype:
+				html = '<font color=%s>%s</font>' % ('blue', text)
+			else:
+				html = '<font color=lightgrey>%s</font>' % text
+
 
 		#self.value_display = text
 		#self.value_sort = self.value or 'zzzzzz'

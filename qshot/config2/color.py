@@ -119,8 +119,17 @@ BUTTON_CSS = {
             left:21px;
             right:21px;
         }}"""}
+if qshot.SCHEME == 'light':
+	BUTTON_CSS['grey'] = (BUTTON_CSS['grey']
+	                            .replace('rgb(100,100,100)', 'rgb(200,200,200)')
+	                            .replace('rgb(20,20,20)', 'rgb(70,70,70)'))
+	BUTTON_CSS['greyButton2'] = (BUTTON_CSS['greyButton2']
+	                             .replace('rgb(100,100,100)', 'rgb(200,200,200)')
+	                             .replace('rgb(20,20,20)', 'rgb(70,70,70)'))
+
 BUTTON_CSS['blueButton'] = BUTTON_CSS['blue']
 BUTTON_CSS['greyButton'] = BUTTON_CSS['grey']
+
 
 def buttonStyle(what, radius=2, padding=4, paddingSide=6, color=80):
 	BUTTSTYLE = ("""

@@ -4,9 +4,55 @@ import qshot.configg.colors.dark as dark
 from qshot.config2._scheme_light.colors_light import *
 from qshot.config2._scheme_light.colors_light import COLORS3, _BASE, _WINDOW
 
+# http://web.njit.edu/~kevin/rgb.txt.html
+import sys
+import socket
+import qshot
+from qshot import sdict
+RED,GREEN,BLUE = (255,1,1),(1,255,1),(1,1,255)
+LIGHT_SLATE_GREY = (119,136,153)
+SLATE_GRAY_BLUISH = (159,182,205)
+TRUE_IRIS_BLUE = (3,180,204)
 
-a,b = _BASE, _WINDOW
-TEXT = COLORS3['text_rgb']
+# note branch
+"""
+
+
+        'grid_note': {
+            'gridLines':   (50,50,50),
+	        'rowDark':     (57,57,57),
+	        'rowLight':    (53,53,53),
+	        'rowSelected': (57, 81, 114),
+	        #'rowSelectedBlue': (57,102,157),
+	        #'rowSelected': (255,1,255),
+	        #'rowSelectedBlue': (1,255,255),
+	        'rowHover':    (36,50,87),
+	        #'rowHoverLight':    (136,1,1),
+	        #'rowHoverDark':    (1,1,187),
+	        'hoverCells':  (62,76,52),
+	        'text':  (220,220,220),
+
+	    },
+"""
+
+DARKEST = qshot.SCHEME=='darkest'
+##_BASE = 55
+##_WINDOW = 65
+##
+##
+##if DARKEST:
+##	_BASE = 130   # 2017-03-26 - rv lineedit
+##	_WINDOW = 250 # 2017-03-26 - rv panel
+
+##_COLORS = {
+##    'base': _BASE,
+##    'window': _WINDOW,
+##    'text': 220
+##    #'viewBackground': _BASE,
+##    #'groupHeader': (_BASE, _BASE, _BASE+5)
+##}
+##
+##_COLORS['text'] = 220
 
 pikk = ({
             'header': '''
@@ -68,6 +114,8 @@ pikk = ({
     })
 
 
+a,b = _BASE, _WINDOW
+TEXT = COLORS3['text_rgb']
 ROW_DARK = 245
 ROW_LIGHT = 250
 
@@ -110,32 +158,6 @@ look = sdict(**{
         'viewHighlight': (72,78,94),# focus border on grids
         'viewBackground': 47,# QTreeView, the part with no rows
         'viewButtonText': (222,1,1),# not in use
-
-##        'grid': {
-##            # colors must be tuples or string - if it's just a single int, Qt named colors will be used
-##            'gridLines':   (_WINDOW-8,_WINDOW-8,_WINDOW-8),
-##	        'rowLight':    (_WINDOW,  _WINDOW,  _WINDOW),
-##	        'rowDark':     (_WINDOW-5,_WINDOW-5,_WINDOW-5),
-##
-##            'text':        (COLORS3['text'], COLORS3['text'], COLORS3['text']),
-##	        'rowSelected': (1,1,1),
-##	        'rowSelectedBlue': (1,1,1),
-##	        'rowHover':    (36,50,87),
-##	        'hoverCells':  (62,76,52),
-##
-##            #'groupRowBackground': (35,40,45),
-##            'groupRowBackground': (95,150,223),
-##            'groupRowLine': (72,100,178), #(110,192,255),
-##
-##            'note:rowLight': (255,251,209),
-##            'note:rowDark':  (218,234,254),
-##
-##            'light:rowHover': (255,251,209),
-##            'light:rowSelected': (218,234,254),
-##
-##            # This is set by the interactive color editor gui, to force updating the delegates' cached colors:
-##            'colors_updated_by_gui': False,
-##	    },
 
         'accordion':{
             'show_border':     _NOISY,
@@ -195,7 +217,7 @@ look = sdict(**{
             background-color: rgb(255, 255, 255);
             border-bottom-color: rgb(0,0,0);'''.format(a=a,b=b),
 
-        'header_subBar': 'background-color: rgb(55,55,55);',
+        'header_subBar': 'background-color: rgb(155,155,155);',
 
         'header_buttons': '''
             QPushButton{
@@ -325,24 +347,135 @@ look['stylesheets']['header_menu'] = \
 ##                                               .replace('TEXT_NOT_SELECTED','50,50,50')\
 ##                                               .replace('TEXT_SELECTED', '1,1,250')
 
-def default_stylesheet(*args, **kwargs):
-	import dark_stylesheet  as css
-	import qshot.ui.icons_gui.gui_qrc
-	stylesheet = css.DARK_SCROLLBAR + css.DARK_COMBO + css.QHEADER
 
-	c = look.colors
-	c_base = c.base
-	base            = css_color(c_base)
-	button          = css_color(c.button)
-	dark_tab_line   = base
-	window          = css_color(c.window)
-	stylesheet = stylesheet.replace('[BASE]',             base)\
-                           .replace('[SCROLLBAR_HANDLE]', button)\
-                           .replace('[WINDOW]',           window)\
-                           .replace('[DARK_TAB_LINE]',    dark_tab_line)\
-                           .replace('[QHEADER_BGCOLOR]',  css_color(220))\
-                           .replace('[QHEADER_SECTION_HOVER]',   css_color(230))\
-                           .replace('[QHEADER_COLOR]',    button)\
-                           .replace('[QHEADER_TEXTCOLOR]',css_color(c.text))\
-                           .replace('[QHEADER_SECTION_BORDER]',   'rgb(188,188,188)')
-	return stylesheet
+
+def _cleanup_rgb_values(data):
+	for k,v in data.items():
+		if isinstance(v,bool):
+			continue
+		elif isinstance(v,int):
+			data[k] = (v,v,v)
+		elif isinstance(v,dict):
+			data[k] = _cleanup_rgb_values(v)
+	return data
+look = _cleanup_rgb_values(look)
+
+DARKSTYLE = True
+
+QGROUPBOX = """
+QGro2upBox{
+    background-clip: border;
+    border: 1px rgb(111,111,111);
+    outline: 0;
+}
+
+
+QGroupBox {
+    border:1px solid rgb(40,40,40);
+    border-radius: 2px;
+    margin-top: 20px;
+}
+
+QGroupBox::title {
+    color: rgb(220,220,220);
+    subcontrol-origin: margin;
+    padding-left: 10px;
+    padding-right: 10px;
+    padding-top: 10px;
+}
+/*
+QGroupBox::indicator{
+    width: 18px;
+    height: 18px;
+}
+QGroupBox::indicator{
+    margin-left: 2px;
+}
+QGroupBox::indicator:unchecked:hover,
+QGroupBox::indicator:unchecked:focus,
+QGroupBox::indicator:unchecked:pressed{
+  border: none;
+    image: url(:/qss_icons/rc/checkbox_unchecked_focus.png);
+}
+
+QGroupBox::indicator:checked:hover,
+QGroupBox::indicator:checked:focus,
+QGroupBox::indicator:checked:pressed{
+  border: none;
+    image: url(:/qss_icons/rc/checkbox_checked_focus.png);
+}
+
+QGroupBox::indicator:checked:disabled{
+    image: url(:/qss_icons/rc/checkbox_checked_disabled.png);
+}
+
+QGroupBox::indicator:unchecked:disabled{
+    image: url(:/qss_icons/rc/checkbox_unchecked_disabled.png);
+}
+*/
+"""
+def default_stylesheet(darkstyle=DARKSTYLE, reload_css=False, plastique=True):
+	import dark_stylesheet as css
+	if reload_css:
+		reload(css) # ok
+	# qrc is imported inside this function, instead of the module,
+	# because we dont want to import Qt when the color config modules are
+	# imported at startup
+	# todo: this should happen elsewhere
+	import dark_stylesheet as css
+	if reload_css:
+		reload(css) # ok
+	# qrc is imported inside this function, instead of the module,
+	# because we dont want to import Qt when the color config modules are
+	# imported at startup
+	# todo: this should happen elsewhere
+	import qshot.ui.icons_gui.gui_qrc
+
+	if darkstyle:
+		try:
+			if qshot.QT_VERSION == 'PyQt5':
+				import qshot.configg.colors.QDarkStyleSheet.pyqt5_style_rc
+			elif qshot.QT_VERSION == 'PySide':
+				import qshot.configg.colors.QDarkStyleSheet.pyside_style_rc
+			else:
+				import qshot.configg.colors.QDarkStyleSheet.pyqt_style_rc
+		except ImportError:
+			stylesheet = css.APPLICATION_STYLESHEET + (css.CHECKBOX + css.QHEADER)
+
+		stylesheet = css.APPLICATION_STYLESHEET + (css.DARK_COMBO +\
+		                                           #css.DARK_TABS +\
+		                                           css.TREEVIEW +\
+		                                           css.CHECKBOX +\
+		                                           css.QHEADER +\
+		                                           css.DARK_SCROLLBAR)
+
+		stylesheet += """
+QToolBar {
+    border: 1px transparent;
+}
+*/
+"""
+		c = look.colors
+		c_base = c.base
+		base            = css_color(200)
+		dark_tab_line   = base#css_color(c_base-5)
+		#dark_tab_line  = css_color(c_base-5)
+		window          = css_color(150)
+		base = 'red'
+		window = 'yellow'
+		stylesheet = stylesheet.replace('[base]',             'red')\
+		                       .replace('[SCROLLBAR_HANDLE]', 'rgb(200,200,200)')\
+		                       .replace('[window]',           'rgb(230,230,230)')\
+				               .replace('[QHEADER_BGCOLOR]',  'rgb(230,230,230)')\
+		                       .replace('[QHEADER_SECTION_HOVER]',   'rgb(240,240,240)')\
+				               .replace('[QHEADER_COLOR]',    'red')\
+				               .replace('[QHEADER_TEXTCOLOR]','rgb(30,30,30)')\
+		                       .replace('[DARK_TAB_LINE]',   'rgb(200,200,200)')\
+		                       .replace('[QHEADER_SECTION_BORDER]',  'rgb(202,202,202)')
+		#stylesheet += 'QWidget { background-color: rgb(55,55,55);}'
+		return stylesheet
+	else:
+		return css.APPLICATION_STYLESHEET + css.TABWIDGET_STYLESHIT
+
+	import qshot.ui.icons_gui.gui_qrc
+	return CHECKBOX

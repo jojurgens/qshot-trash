@@ -571,7 +571,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				pass
 			else:
 				# this will fail:
-				self.loadNoteForm('CLEAR_GRID')
+				self.NoteApp.clear_context()
 
 		context = self.NoteApp.context
 		if context and context._open_notes:

@@ -260,7 +260,7 @@ class ColorEditor(QtGui.QMainWindow ):
 		self.lay2 = QtGui.QHBoxLayout()
 
 		# Project combo
-		self.comboLabel = qtw.Label(parent=self,
+		self.comboLabel = qtw.Label(self,
 	                                text='Project:',
 	                                parentLayout=self.lay2)
 		self.projectCombo = qtw.ComboBox(self, parentLayout=self.lay2)
@@ -274,8 +274,7 @@ class ColorEditor(QtGui.QMainWindow ):
 
 
 		# Scheme combo
-		self.comboLabel = qtw.Label(parent=self,
-		                            text='Select Scheme:',
+		self.comboLabel = qtw.Label(self, text='Select Scheme:',
 		                            parentLayout=self.lay2)
 		self.combo = qtw.ComboBox(self, parentLayout=self.lay2)
 		self.combo.currentIndexChanged.connect(self.switchScheme)
