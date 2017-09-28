@@ -55,7 +55,7 @@ class LoadManager(qshot.gui.pages.entity_page.LoadManager):
 		self.page.GRID.LOADER._afterLoad(query)
 
 
-class Page(qshot.gui.pages.entity_page.EntityPage):
+class Page(qshot.gui.pages.entity_page.EntityPage2): # Refactor Page.__init__ @934034
 	page_type = 'User'
 	_loadManagerClass = LoadManager
 	_config_overrides = {
@@ -67,6 +67,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	            'defaultGrouping': 'location'
 	        }},
 	}
+	_refactor_page_constructor = True
+
 	def __init__(self, *args,**kwargs):
 		super(Page, self).__init__(*args,**kwargs)
 

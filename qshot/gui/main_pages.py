@@ -229,9 +229,9 @@ class PageManager(QtGui.QWidget):
 			return page
 
 		if entity_type=='Overview':
-			import qshot.entities.project.page.overview as module
+			import qshot.entities.project.page.overview as page_module
 		else:
-			module = self._get_module(entity_type, project['code'])
+			page_module = self._get_module(entity_type, project['code'])
 
 		# default_args
 		args = {
@@ -244,17 +244,22 @@ class PageManager(QtGui.QWidget):
 		SPLASHSCREEN.showMessage('Build %s page' % entity_type, True)
 
 		# Refactor Page.__init__ @934034
-		if entity_type in ('Task','MyTasks'):
-			page = module.Page(parent = self.gui.centralwidget,
-			                   APPX = self.appx,
-			                   app_id = self._app_id, # deprecating
-			                   config_page = args.get('config_page', 'config_page'),
-			                   gridConfig = 'gridConfig',
-			                   subTab = False,
-			                   initialView = 'card',
-			                   parentPage = 'parentPage')
+		import qshot.gui.pages.entity_page as entity_page
+		if page_module.Page._refactor_page_constructor:
+			name = '%s/%s' %  (project['code'], entity_type)
+			args2 = dict(parent     = self.gui.centralwidget,
+			             APPX        = self.appx,
+			             project     = project,#CONFIG.default_projects['NO_PROJECT'],
+			             app_id      = self._app_id, # deprecating
+			             config_page = args.get('config_page', None),
+			             gridConfig  = args.get('gridConfig'),
+			             subTab      = False,
+			             initialView = 'card',
+			             parentPage  = None,
+			             name2017    = 'MainTaskPage')
+			page = page_module.Page(**args2)
 		else:
-			page = module.Page(self.gui.centralwidget, self.appx, **args)
+			page = page_module.Page(self.gui.centralwidget, self.appx, **args)
 		self.__debug('add_entity_page done')
 		return page
 

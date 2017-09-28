@@ -297,6 +297,7 @@ class EntityPage(object):
 	_config_overrides = {}
 	_loadManagerClass = LoadManager
 	_PAGES_BY_NAMES = {}
+	_refactor_page_constructor = False
 
 	def __init__(self, parent, APPX,
 		         project = None, # redundant, should be taken from App, or that changes? PageApp something
@@ -1629,6 +1630,92 @@ class EntityPage(object):
 
 
 
+class EntityPage2(EntityPage):
+	__log = _loggers.register_logger(_LOGNAME+'.EntityPage2')
+
+	# Refactor Page.__init__ @934034
+	def __init__(self, parent, APPX, project,
+	             app_id, config_page, gridConfig, subTab, initialView, parentPage, name2017):
+		 #       project = None, # redundant, should be taken from App, or that changes? PageApp something
+		 #       projectname = '', # redundant, should be taken from App, or that changes? PageApp something
+		 #       app_id = None,
+		 #       beta = None,
+		 #       config_page = None,
+		 #       config_global = None,
+		 #       pageObjectName = '',
+		 #       parentPage = None, # PARENT GRID HACK
+		 #       select_initial_entity = None,
+		 #       is_subtab = False,
+		 #       gridConfig = None,
+		 #       objectName = '',
+	     #       initialView = 'deprecated',
+		 #       **swallow):
+		"""Refactoring the EntityPage constructor. Only here for now, since this is where I need it"""
+
+		tm = time.time()
+		self.__log.debug('-----------------------------------------')
+		self.__log.info('%s.__init__()' % self.__class__.__name__)
+		self.DICT = self.__dict__
+
+		# We register each page as widgets in the app, even though they're not
+		# actually QWidgets. Doesnt matter (for now)
+		self.app = self.appx = qshot.core.connect_to_app2(self, APPX, 'Page')
+		isinstance(APPX, qshot.application.QshotApp)
+
+		self._app_id = app_id # deprecating
+
+		# Don't think this matters - self.appx.global_config will have changed after restart
+		##if config_global and config_global is not self.appx.global_config:
+		##	warnings.warn(qshot.ArgumentError('config_global'))
+
+		#app_id = self.appx.__id__
+		config_global = self.appx.global_config
+
+		isinstance(self.appx, qshot.core.Application)
+
+		# Store references to windows that are children of this page
+		self._pageWindows = {}
+
+		self._NAME = name2017
+		self.project = project
+		self.projectname = project['code']
+
+		self.appx.registry.pages_complete[self._NAME] = self
+		self._parentPage = parentPage
+
+		# _internal['built'] will be set to True when page contents
+		# are built, upon selecting the page
+		self._internal = {'built': False,
+				          'is_loading': False,
+				          'initialLoadDone': False}
+
+		# ----------------------------------------------------------------------
+		# this is passed to all children
+		self.config_global = self.app.global_config
+		self.config_page = PageConfig(owner = self,
+		                              config_page_passed = config_page,
+		                              initialView = initialView,
+		                              is_subtab = subTab,
+		                              gridConfig = gridConfig,
+		                              config_global = config_global,
+		                              config_overrides = self._config_overrides)
+		self.loadManager  = self._loadManagerClass(self)
+
+		# ----------------------------------------------------------------------
+
+		self.widget = _stuff.EntityPage_mainWidget(parent, self)
+		self.widget.setContentsMargins(1,1,0,1) # ltrb
+		self.widget.daddy = self
+
+		self._internal['built'] = False
+		_loggers.timing('Built', 'Init page %s' % self.page_type, tm)
+
+	def _setObjectName(self, *args, **kwargs):
+		raise qshot.FUCK_THIS_SHIT('_setObjectName')
+
+	def _setPageId(self, *args, **kwargs):
+		raise qshot.FUCK_THIS_SHIT('_setPageId')
+
 from qshot.lib.dicts import sdict
 class PageConfig(sdict):
 	def __init__(self, owner, config_page_passed, initialView, is_subtab,
@@ -1673,7 +1760,7 @@ class PageConfig(sdict):
 			if owner.page_type != 'Version'\
 			   and owner.page_type!='Shot':# and not hasattr(owner: # Details._build_entity_subpage passes config_page
 				print 'config_page_passed: Aha, so you ARE passing shit there' # breakpoint 2016-02-02
-			self.update(config_page_passed)
+			self.update(config_page_passed) # breakpoint 2017
 
 		config_page = self.__dict__
 

@@ -555,10 +555,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			raise Exception('must set _widget_namex')
 		self.setObjectName(self._widget_namex)
 
-		try:
-			self.HACKSHIT_EntityTabWidget_Page = parent.HACK_SHIT_daddy_Page
-		except:
-			self.HACKSHIT_EntityTabWidget_Page = 'ERROR 939230'
+		self.HACKSHIT_EntityTabWidget_Page = parent.HACK_SHIT_daddy_Page
 		self.HACKSHIT_EntityTabWidget = parent
 		self.parent_page_config = parent_page_config
 
@@ -625,7 +622,22 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			                                     self.parent_page_config['projectname'],
 			                                     'page')
 
-		self.content = page_module.Page(self, self.appx, **self.args)
+		import qshot.gui.pages.entity_page as entity_page
+		if isinstance(page_module.Page, entity_page.EntityPage2):
+			# Refactor Page.__init__ @934034
+			args = dict(parent      = self,
+			            APPX        = self.appx,
+			            project     = self.parent_page_config['project'],
+			            app_id      = self.parent_page_config['app_id'],
+			            config_page = self.args['config_page'],
+			            gridConfig  = self.args.get('gridConfig'),
+			            subTab      = True,
+			            initialView = 'card',
+			            parentPage  = self.HACKSHIT_EntityTabWidget_Page,
+			            name2017    = self._WIDGETNAMEX + '/subtab_page')
+			self.content = page_module.Page(**args)
+		else:
+			self.content = page_module.Page(self, self.appx, **self.args)
 
 		self.content.HACKSHIT_EntityTabWidget_Page = self.HACKSHIT_EntityTabWidget_Page
 		self.content.HACKSHIT_EntityTabWidget = self.HACKSHIT_EntityTabWidget
@@ -1575,7 +1587,7 @@ class ExploreTab(_base):
 		self._qtw['layout'].setMargin(0)
 		self.setLayout(self._qtw['layout'])
 
-		self.content = ExplorerWidget(self, self.appx, SUBTAB_ARGS=config_page, 
+		self.content = ExplorerWidget(self, self.appx, SUBTAB_ARGS=config_page,
 		                              objectName=self._WIDGETNAMEX)
 		self.content.signal_subtab_to_parent_2019.connect(
 		    lambda *x: self.signal_subtab_to_parent_2019.emit(*x))
