@@ -1,4 +1,5 @@
-import os
+import os, sys, time
+_total_time = time.time()
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.gui.pages.entity_page
 import qshot.gui.pages.playback
@@ -100,3 +101,46 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		shots_selected = any([row.sourcedata['link_type']=='Shot' for row in rows])
 		self.toolBar.playback_menu_button.setEnabled(shots_selected)
 		self.toolBar.play_selected_button.setEnabled(shots_selected)
+		
+		
+		
+def launch(parent=None, splashscreen=None):
+	"""Launch standalone task page"""
+	from _qshot_bootstrap import _show_splashscreen
+	_qapp, _splashscreen = _show_splashscreen()
+	
+	from qshot.entities.task.page.task_page import Page
+	import qshot.gui.main_config as main_config
+	import qshot.config		
+	
+	# First initialize the application
+	appi = qshot.application.QshotApp(parent, name='qshot')
+
+	# Initialize the gui
+	#gui = main.QshotWindow(parent=None)
+	config_global = main_config.GuiConfig(None, appi)
+
+	gui = Page(None, appi,
+               project = qshot.config.default_projects['NO_PROJECT'],
+                projectname = qshot.config.default_projects['NO_PROJECT']['code'],
+                config_global = config_global
+                )	
+	gui.widget.show()
+
+	# Build the gui
+	gui.build()
+	appi.window = gui.widget
+	appi.gui.apply_dark_scheme()
+
+	# Show it
+	if splashscreen is not None:
+		splashscreen.hide()
+		splashscreen.deleteLater()
+
+	#gui.show()
+	return appi, gui
+
+if __name__=='__main__':
+	launch()
+	print 'total time', time.time()-_total_time
+	sys.exit(QtGui.QApplication.instance().exec_())

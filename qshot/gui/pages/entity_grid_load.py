@@ -933,9 +933,9 @@ def extract_entitylist(entitylist):
 	# Dont test this, as 
 	for x in entitylist:
 		if qshot.QGRID_ENTITY:
-			assert isinstance(x, dict)
-		else:
 			assert isinstance(x, api.Entity)
+		else:
+			assert isinstance(x, dict)
 	return entitylist
 ##	if isinstance(entitylist[0], dict):
 ##		return entitylist
