@@ -115,35 +115,61 @@ class ChangeList(QtGui.QMainWindow):
 			mainArea.addWidget(self.grid.gridView)
 
 			tabsRight = QtGui.QTabWidget()
-			tabsRight.hide()
 			tabsRight.setTabPosition(QtGui.QTabWidget.East)
 
 			tabHistoryScroll = QtGui.QScrollArea(self)
-			tabHistoryScroll.setWidget(self.taskHistory)
-			tabsRight.addTab(tabHistoryScroll, ' Task History ')
-
-			self.orphans = QtGui.QPlainTextEdit()
-			self.orphans.setStyleSheet("font: 9pt \"Courier\";");
-			self.orphans.setReadOnly(True)
-
-			tabsRight.addTab(self.orphans, ' Orphans ')
+			tabHistoryScroll.setWidgetResizable(True) # damnit
+			tabHistoryScrollWidget = QtGui.QWidget(tabHistoryScroll)
+			tabHistoryScroll.setWidget(tabHistoryScrollWidget)	
+			
+			tabhlay = QtGui.QVBoxLayout(tabHistoryScrollWidget)
+			tabHistoryScrollWidget.setLayout(tabhlay)
+			tabhlay.addWidget(self.taskHistory)
+			
+			
+			from qshot.entities.task.page.task_page import Page
+			import qshot.gui.main_config as main_config
+			self.taskPage = Page(self, self.appx,
+			                     project = qshot.config.default_projects['NO_PROJECT'],
+			                     projectname = qshot.config.default_projects['NO_PROJECT']['code'],
+			                     config_global = self.config_global
+			                     )	
+			self.taskPage.build()
+			self.taskPage.gui.hidePane(sideBarX=True, detailsX=False, editPaneX=True, subTabsX=True)
+			
+			tabsRight.addTab(self.taskPage.widget, ' Task History ')
+			tabsRight.addTab(tabHistoryScroll, ' Qshot Tasks ')
+			
+##			self.orphans = QtGui.QPlainTextEdit()
+##			self.orphans.setStyleSheet("font: 9pt \"Courier\";");
+##			self.orphans.setReadOnly(True)
+##			tabsRight.addTab(self.orphans, ' Orphans ')
 
 			mainArea.addWidget(tabsRight)
 
 			self.grid.signal_afterSelectionChanged_DATA.connect(self.update_taskhistory)
 			mainArea.setSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Expanding)
 			lay.addWidget(mainArea)
+			mainArea.setSizes([800, 400])
 		else:
 			lay.addWidget(self.grid.gridView)
+			
+		import qshot.qt.qthelpers as qth
+		qth.addWidgetToolTips(self)
 
 		#lay.addLayout(lay2)
 
 
 	def update_taskhistory(self, view, rows):
+		ids = [row['sourcedata']['qs_task'].id for row in rows]
+		filters = {'conditions': {'conditions': [['id','is',ids]],
+		                          'operator':'all'}}
+		self.taskPage.megaLoadFromPage(filters=filters, 
+		                               load_secret='ajasdjakj')
 		if not rows:
 			self.taskHistory.grid.clear()
 		else:
-			task = rows[0]['sourcedata']['db_task']
+			task = rows[0]['sourcedata']['qs_task']
 			if task:
 				self.taskHistory.load(task_id=task.id)
 			else:
