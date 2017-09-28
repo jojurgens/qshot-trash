@@ -691,7 +691,7 @@ def refactor_compareDisplayValue(colConfigX, a,b):
 
 	if colConfigX.code in ('Link',):
 		return
-	if colConfigX.code == 'status':
+	if colConfigX.code in ('status','thumbnail'):
 		if isinstance(a, basestring) and isinstance(b, dict):
 			assert a == b['code']
 

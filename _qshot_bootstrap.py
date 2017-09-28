@@ -69,7 +69,7 @@ class DababaseConfig:
 		if _TEST_DB:
 			# Make absolutely sure that we're actually supposed to run with test db,
 			# in case we deployed this while drunk
-			if not ((_username=='jo' and _hostname == 'stasjon70') \
+			if not ((_username=='jo' and _hostname in ('stasjon70','stasjon81')) \
 				    or ('qshot-test_db' in __file__))\
 			   or '/qshot/' in __file__.replace('\\','/')\
 			   or 'stable' in __file__:
@@ -455,3 +455,10 @@ if __name__=='__main__':
 	thread2 = background_import()
 	print 234
 	qapp.exec_()
+
+
+##	BeyondCompare Git Diff Viewer:
+##	"C:\Program Files\Beyond Compare 4\BComp.exe" %base %mine /title1=%bname /title2=%yname /leftreadonly
+##	
+##	BeyondCompare  Merge Tool:
+##	"C:\Program Files\Beyond Compare 4\BComp.exe" %mine %theirs %base %merged /title1=%yname /title2=%tname /title3=%bname /title4=%mname

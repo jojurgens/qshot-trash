@@ -930,8 +930,12 @@ def extract_entitylist(entitylist):
 	qshot.QGRID_ENTITY
 	#if qshot.QGRID_ENTITY: # fastgrid
 	assert isinstance(entitylist, api.EntityList)
+	# Dont test this, as 
 	for x in entitylist:
-		assert isinstance(x, dict)
+		if qshot.QGRID_ENTITY:
+			assert isinstance(x, dict)
+		else:
+			assert isinstance(x, api.Entity)
 	return entitylist
 ##	if isinstance(entitylist[0], dict):
 ##		return entitylist
