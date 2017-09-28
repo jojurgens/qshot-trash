@@ -738,7 +738,15 @@ class EntityPage_Gui(object):
 
 	def hidePane(self, sideBarX=False, detailsX=False, editPaneX=False, subTabsX=False):
 		args = locals().copy(); del(args['self'])
-		self._paneContainer(**args).hide()
+		#self._paneContainer(**args).hide()
+		if sideBarX:
+			self._paneContainer(sideBarX=True).hide()
+		if detailsX:
+			self._paneContainer(detailsX=True).hide()
+		if editPaneX:
+			self._paneContainer(editPaneX=True).hide()
+		if subTabsX:
+			self._paneContainer(subTabsX=True).hide()
 
 	def showPane(self, sideBarX=False, detailsX=False, editPaneX=False, subTabsX=False):
 		args = locals().copy(); del(args['self'])
