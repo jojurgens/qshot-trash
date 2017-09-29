@@ -657,7 +657,7 @@ class DataReader(QtCore.QObject):
 import qshot.application
 
 class EntityWindow(QtGui.QMainWindow):
-	def __init__(self, parent, pageClass):
+	def __init__(self, parent, pageClass, **kwargs):
 		super(EntityWindow, self).__init__(parent)
 		self._tm = time.time()
 		class App(QshotApp):
@@ -668,12 +668,26 @@ class EntityWindow(QtGui.QMainWindow):
 		from qshot.gui.main_config import GuiConfig
 		self.config_global = GuiConfig(self, self.appx)
 		self.config_global.mainwindow_instance = self
+		project = self.appx.set_project('kutoppen')
 
-		self.page = pageClass(self, self.appx,
-		                      project = {'code': 'hakkebakke', 'id':958,
-		                                 'config': {}, 'technique': 'Stop Motion'},
-		                      projectname = 'hakkebakke',
-		                      config_global = self.config_global)
+		if pageClass._refactor_page_constructor:
+			args2 = dict(parent     = self,
+			             APPX        = self.appx,
+			             project     = project,
+			             app_id      = None, # deprecating
+			             config_page = kwargs.pop('config_page', None),
+			             gridConfig  = kwargs.pop('gridConfig', None),
+			             subTab      = False,
+			             initialView = kwargs.pop('initialView', None),
+			             parentPage  = None,
+			             name2017    =  'standalone/%s' %  pageClass.page_type,
+			             **kwargs)
+			self.page = pageClass(**args2)
+		else:
+			self.page = pageClass(self, self.appx,
+				                  project = project,
+				                  projectname = project['code'],
+				                  config_global = self.config_global)
 		self.setCentralWidget(self.page.widget)
 		self.resize(1200, 900)
 		self.page.build()
@@ -684,20 +698,30 @@ class EntityWindow(QtGui.QMainWindow):
 		self.page.loadManager.load()
 
 	@classmethod
-	def launch(cls, pageClass):
+	def launch(cls, pageClass, **kwargs):
 		import qshot.qt.launch
 		import qshot.startup
 		#qshot.startup._save_session_info()
-		qshot.qt.launch.launch(cls, dark=True, pageClass=pageClass)
+		qshot.qt.launch.launch(cls, dark=True, pageClass=pageClass, **kwargs)
 
 	@classmethod
-	def asset(cls):
+	def asset(cls, **kwargs):
 		import qshot.entities.asset.page.asset_page as page
-		cls.launch(page.Page)
+		cls.launch(page.Page, **kwargs)
 
 	@classmethod
 	def shot(cls):
 		import qshot.entities.shot.page.shot_page as page
+		cls.launch(page.Page)
+
+	@classmethod
+	def task(cls, **kwargs):
+		import qshot.entities.task.page.task_page as page
+		cls.launch(page.Page, **kwargs)
+
+	@classmethod
+	def user(cls):
+		import qshot.entities.user.page.user_page as page
 		cls.launch(page.Page)
 
 
