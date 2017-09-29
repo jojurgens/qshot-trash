@@ -1671,6 +1671,10 @@ class EntityPage2(EntityPage):
 	             has_retire = None,
 	             has_editMenu = None,
 
+	             # GRID ARGUMENTS.
+	             # Normally, these are passed through gridConfig, but they *can* be passed here as well,
+	             # in which case, this takes precedence
+	             thumbnailRatio = 0.61
 	             ):
 		"""Refactoring the EntityPage constructor. Only here for now, since this is where I need it"""
 		pageArguments = \
@@ -1770,7 +1774,7 @@ class PageConfig(sdict):
 	_hideInSubtabs = [k for k in _pageTypeSpecific.keys() if k not in ('has_retire','has_editMenu')]
 
 	_defaultValues = {
-	    'sidebar_width': 400,
+	    'sidebar_width': 280,
 	}
 
 	def __init__(self, owner, config_page_passed, subTab,
@@ -1778,7 +1782,7 @@ class PageConfig(sdict):
 	             NEW_FUCKSTYLE = False):
 		if NEW_FUCKSTYLE:
 			self.newFuckStyle(owner, config_page_passed, subTab,
-			                  gridConfig, config_global, config_overrides, pageArguments)
+			                  gridConfig, config_overrides, pageArguments)
 			self._NEW_FUCKSTYLE = True
 		else:
 			self.oldFuckStyle(owner=owner, config_page_passed=config_page_passed,
@@ -1789,11 +1793,10 @@ class PageConfig(sdict):
 
 
 	def newFuckStyle(self, owner, config_page_passed, subTab,
-	                 gridConfig, config_global, config_overrides, pageArguments):
+	                 gridConfig, config_overrides, pageArguments):
 		if config_page_passed:
 			raise qshot.FUCK_THIS_SHIT('config_page_passed')
-		if gridConfig:
-			raise qshot.FUCK_THIS_SHIT('gridConfig')
+		del(config_page_passed)
 
 		pageArguments2 = {}
 		pageArguments_novalue = {}
@@ -1804,20 +1807,27 @@ class PageConfig(sdict):
 				pageArguments2[k] = v
 
 		self.classes = config_overrides.pop('classes', {})
-		self.gridConfig  = config_overrides.pop('gridConfig2017', {})
-		self.gridConfig['config_page'] = self
-		self.config_global = config_global
 		pageConfig       = config_overrides.pop('pageConfig2017', {})
 		self.is_subtab = subTab
 
 		if 'gridConfig' in pageConfig:
 			raise qshot.FUCK_THIS_SHIT("'gridConfig' in pageConfig")
+		self.gridConfig = config_overrides.pop('gridConfig2017', {})
+		self.gridConfig['config_global'] = owner.config_global
+		self.gridConfig['config_page'] = self
+		if gridConfig:
+			self.gridConfig.update(gridConfig)
+
+		del(config_overrides, subTab, gridConfig)
+
 
 		# Just grab some shit from parent page
 		self.page_type = owner.page_type
 		self.project = owner.project
 		self.projectname = owner.projectname
 		self.name = owner._NAME
+		self.config_global = owner.config_global
+		del(owner)
 
 		for k, v in pageArguments2.items():
 			self[k] = v
@@ -1854,6 +1864,7 @@ class PageConfig(sdict):
 		for k in pageArguments_novalue:
 			if k not in self:
 				raise Exception(k)
+		del(pageArguments_novalue)
 
 		if self.name == 'standalone/Task':
 			assert all([self[k]=='FOOBAR' for k in ('has_sidebar', 'has_details', 'has_subtabs')])
@@ -1954,8 +1965,8 @@ class PageConfig(sdict):
 			'hello':       'dkjsiw3u'
 		})
 
-		config_page['classes20217'] = _DEFAULT_CLASSES.copy()
-		config_page['classes20217'].update(self._config_overrides.get('classes', {}))
+		config_page['classes'] = _DEFAULT_CLASSES.copy()
+		config_page['classes'].update(self._config_overrides.get('classes', {}))
 
 		for key, pages in GUI_CONFIG.pages.items():
 			# Some gui settings are stored in qshot.configg.gui
@@ -2007,6 +2018,12 @@ class PageConfig(sdict):
 			gridConfig['enableDragXXX'] = True
 
 		self.setLoadLimit()
+		for k,v in self._pageTypeSpecific.items():
+			if k not in self:
+				if k in self._hideInSubtabs and subTab:
+					self[k] = False
+				else:
+					self[k] = self.page_type in self._pageTypeSpecific[k]
 
 
 

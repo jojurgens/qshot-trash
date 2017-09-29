@@ -137,7 +137,7 @@ class EntityPage_Gui(object):
 		# Really ought to be much more automatic - at least for EntityTabs
 
 		import qshot # wtf
-		modules = self.config_page.classes2
+		modules = self.config_page.classes
 		if what=='entity_tabs':
 			module = qshot._get_page_module(self.page_type, projectname,
 			                                what, default, modules)
@@ -149,11 +149,11 @@ class EntityPage_Gui(object):
 			import qshot.gui.pages.details
 			return qshot.gui.pages.details
 
-		if what in self.config_page['classes2']:
-			return self.config_page['classes2'][what]
-		elif what.capitalize() in self.config_page['classes2']:
+		if what in self.config_page.classes:
+			return self.config_page.classes[what]
+		elif what.capitalize() in self.config_page.classes:
 			print 'WARNING: Capitalized class name'
-			return self.config_page['classes2'][what.capitalize()]
+			return self.config_page.classes[what.capitalize()]
 
 		return qshot._get_page_module(self.page_type, projectname, what, default)
 
@@ -439,7 +439,7 @@ class EntityPage_Gui(object):
 		self.__log.debug('')
 		module = self._get_module(self.projectname, 'sidebar')
 		if not module:
-			return None
+			raise qshot.FUCK_THIS_SHIT('could not find module for %s sidebar' % self.page_type)
 		tm = ttm()
 		sidebar = module.SideBar(self.widget,
 		                         config_page=self.config_page,
@@ -660,7 +660,7 @@ class EntityPage_Gui(object):
 		            app_id_REFACTOR_2015 = self._app_id,
 
 		            parent_widget  = self.widget,
-		            modules        = self.config_page['classes2'],
+		            modules        = self.config_page.classes,
 		            gridConfig     = self.config_page['gridConfig']
 		            )
 		args['gridConfig']['subtabNameHack'] = subtabNameHack

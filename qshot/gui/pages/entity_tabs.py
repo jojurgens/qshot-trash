@@ -101,8 +101,12 @@ class LazyWidget(__LazyWidgetBase):
 		if not self._built:
 			self._debug('LazyWidget.build')
 			tm = time.time()
-			self.child_widget = self._build_method()
+
+			# set self._built to True BEFORE actually building the tab, so tat we
+			# don't het an ifinite loop when build fails
 			self._built = True
+			self.child_widget = self._build_method()
+
 			layout = QtGui.QVBoxLayout(self)
 			self.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
 			layout.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
@@ -574,12 +578,12 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		}
 
 		if toolbar_module:
-			config_page['classes2'] = {'toolbar': toolbar_module}
+			config_page['classes'] = {'toolbar': toolbar_module}
 
 		self.args = dict(
 			project     = parent_page_config['project'],
 			projectname = parent_page_config['projectname'],
-			app_id      = parent_page_config['app_id'],
+			#app_id      = parent_page_config['app_id'],
 			config_global = parent_page_config['config_global'],
 			initialView = initialView,
 			widget_name = self._WIDGETNAMEX + '/subtab_page',
@@ -623,16 +627,35 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			                                     'page')
 
 		import qshot.gui.pages.entity_page as entity_page
-		if isinstance(page_module.Page, entity_page.EntityPage2):
+		if page_module.Page._refactor_page_constructor:
 			# Refactor Page.__init__ @934034
+##			PISS = dict(
+##			    project     = selfparent_page_config['project'],
+##			    projectname = parent_page_config['projectname'],
+##			    #app_id      = parent_page_config['app_id'],
+##			    config_global = parent_page_config['config_global'],
+##			    initialView = initialView,
+##			    widget_name = self._WIDGETNAMEX + '/subtab_page',
+##			    config_page = config_page,
+##			    is_subtab = True,
+##
+##			)
+##
+##			config_page = {
+##		    'has_sidebar': False,
+##		    'has_details': False,
+##		    'has_subtabs': False,
+##		    'has_notes': False,
+##		    'main_area_tabs': False,
+##		    'gridConfig': gridConfig
+##		}
+
 			args = dict(parent      = self,
 			            APPX        = self.appx,
 			            project     = self.parent_page_config['project'],
-			            app_id      = self.parent_page_config['app_id'],
-			            config_page = self.args['config_page'],
-			            gridConfig  = self.args.get('gridConfig'),
+			            app_id      = self.parent_page_config.get('app_id'),
+			            gridConfig  = self.args['config_page'].get('gridConfig'),
 			            subTab      = True,
-			            initialView = 'card',
 			            parentPage  = self.HACKSHIT_EntityTabWidget_Page,
 			            name2017    = self._WIDGETNAMEX + '/subtab_page')
 			self.content = page_module.Page(**args)
@@ -989,7 +1012,7 @@ class NoteTab(EntityTab):
 	_widget_namex = 'NoteTab'
 	def __init__(self, parent, APPX, config_page):
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/NoteTab'
-		super(NoteTab, self).__init__(parent, APPX, 'NoteTab', config_page)
+		super(NoteTab, self).__init__(parent, APPX, 'NoteTab', parent_page_config=config_page)
 
 	def build(self):
 		pageType = self.parent_page_config.page_type
