@@ -371,15 +371,15 @@ class SidebarWidget(qtw.qWidget):
 		else:
 			self.search_lineedit_UGLY = SearchField(self)
 
-		# deprecating delay
+		# deprecating auto search with delay - fow noe, anyway
 		if CONFIG.devoptions.TEXT_SEARCH_DELAY is not None:
 			delay = cnf['textsearch_delay']
 			self.search_lineedit_UGLY.setDelay(
 				    delay.get(prj, delay['default']))
 
-		minLength = cnf['textsearch_minimumLength']
-		self.search_lineedit_UGLY.setMinimumLength(
-	            minLength.get(prj, minLength['default']))
+			minLength = cnf['textsearch_minimumLength']
+			self.search_lineedit_UGLY.setMinimumLength(
+				    minLength.get(prj, minLength['default']))
 
 		TIP(self.search_lineedit_UGLY, 'SearchField #af213')
 		self.search_lineedit_UGLY.setPlaceholderText('Search (Control-F)')

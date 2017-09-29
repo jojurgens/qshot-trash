@@ -217,7 +217,7 @@ look = sdict(**{
             background-color: rgb(255, 255, 255);
             border-bottom-color: rgb(0,0,0);'''.format(a=a,b=b),
 
-        'header_subBar': 'background-color: rgb(155,155,155);',
+        'header_subBar': 'background-color: rgb(220, 222, 225);',
 
         'header_buttons': '''
             QPushButton{
@@ -231,12 +231,12 @@ look = sdict(**{
                  color:orange;}''',
 
         'subheader_buttons': '''
-            QPushButton{color: rgb(200,200,200);
+            QPushButton{color: rgb(22,22,22);
                         background-color: transparent;
                         padding-bottom: 0px;
                         border-color: transparent;}
             QPushButton:hover{color:orange}
-            QPushButton:checked{color: rgb(250,250,250);
+            QPushButton:checked{color: rgb(22,22,22);
                         padding-bottom: 1px;
                         font-weight: bold}''',
 
@@ -443,7 +443,7 @@ def default_stylesheet(darkstyle=DARKSTYLE, reload_css=False, plastique=True):
 			stylesheet = css.APPLICATION_STYLESHEET + (css.CHECKBOX + css.QHEADER)
 
 		stylesheet = css.APPLICATION_STYLESHEET + (css.DARK_COMBO +\
-		                                           #css.DARK_TABS +\
+		                                           css.LIGHT_TABS +\
 		                                           css.TREEVIEW +\
 		                                           css.CHECKBOX +\
 		                                           css.QHEADER +\

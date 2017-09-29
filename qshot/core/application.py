@@ -290,6 +290,7 @@ class Application(object):
 
 		self.set_context(self.project, self.project)
 		self.saveSettings()
+		return self.project
 
 	def __commands(self): pass
 
@@ -897,6 +898,7 @@ class Gui(object):
 		TM = time.time()
 		timing = {'text':[], 'apply_style':0, 'apply_palette': 0,
 		          'apply_css': 0, 'total_nostyle': 0, 'total': 0}
+		self._timing['scheme'] = timing
 
 		if scheme == 'light':
 			import qshot.configg.colors.light
