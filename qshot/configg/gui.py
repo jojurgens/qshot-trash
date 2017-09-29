@@ -11,7 +11,6 @@ print_calls = {
 note_space = True
 
 default_page_config = {
-    'auto_load': False,
     'viewLayout_box': True,
     'viewLayout_card': True,
     'has_toolbar': True,
@@ -30,8 +29,8 @@ default_page_config = {
 pages = {
 	#'has_gallery': ['Project', 'Asset', 'Sequence', 'Shot', 'Take'],
 	'has_movie': ['Movie', 'Cut', 'Task'],
-	'has_notes': ['Asset',  'Sequence', 'Shot', 'Take',
-                  'Version', 'Task'], # 'Scene', 'Playlist', 'Cut', 'Movie', 'Assetfile', 
+	#'has_notes': ['Asset',  'Sequence', 'Shot', 'Take',
+    #              'Version', 'Task'], # 'Scene', 'Playlist', 'Cut', 'Movie', 'Assetfile',
 	'has_text_search': ['Project', 'Asset', 'Shot', 'Task', 'Note', 'Version', 'Ticket'],
     'has_add_entity': ['Shot', 'User','Asset','Sequence','Take', 'Task'],
     'has_edit_entity': ['Take'],

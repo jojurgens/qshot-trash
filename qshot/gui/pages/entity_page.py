@@ -367,8 +367,10 @@ class EntityPage(object):
 		# ----------------------------------------------------------------------
 		# this is passed to all children
 		self.config_global = config_global
-		self.config_page = PageConfig(self, config_page, initialView, is_subtab,
-				                      gridConfig, config_global, self._config_overrides)
+		self.config_page = PageConfig(self, config_page_passed=config_page,
+		                              subTab=is_subtab,
+				                      gridConfig=gridConfig, config_global=config_global,
+		                              config_overrides=self._config_overrides)
 		self.loadManager  = self._loadManagerClass(self)
 
 		# ----------------------------------------------------------------------
@@ -1635,23 +1637,46 @@ class EntityPage2(EntityPage):
 
 	# Refactor Page.__init__ @934034
 	def __init__(self, parent, APPX, project,
-	             app_id, config_page, gridConfig, subTab, initialView, parentPage, name2017):
-		 #       project = None, # redundant, should be taken from App, or that changes? PageApp something
-		 #       projectname = '', # redundant, should be taken from App, or that changes? PageApp something
-		 #       app_id = None,
-		 #       beta = None,
-		 #       config_page = None,
-		 #       config_global = None,
-		 #       pageObjectName = '',
-		 #       parentPage = None, # PARENT GRID HACK
-		 #       select_initial_entity = None,
-		 #       is_subtab = False,
-		 #       gridConfig = None,
-		 #       objectName = '',
-	     #       initialView = 'deprecated',
-		 #       **swallow):
-		"""Refactoring the EntityPage constructor. Only here for now, since this is where I need it"""
+	             app_id = None,
+	             config_page = None,
+	             gridConfig = None,
+	             subTab = None,
+	             initialView = None,
+	             parentPage = None,
+	             name2017 = '',
 
+	             # Additional arguments that may also be passed through config_page
+	             # The argument passed here takes precedence over values set in comfig_page
+	             viewLayout_box = True,
+	             viewLayout_card = True,
+	             has_toolbar = True,
+	             sidebar_width = None,
+	             textsearch_delay = None,
+	             textsearch_minimumLength = None,
+
+	             # Various settings whose defaults will be set based on entity type
+	             # (for example, the Shot page has notes, while other pages may not)
+	             auto_load = False,
+	             has_sidebar = None,
+	             has_details = None,
+	             has_subtabs = None,
+	             has_movie = None,
+	             has_notes = None,
+	             has_text_search = None,
+	             has_add_entity = None,
+	             has_edit_entity = None,
+	             has_open_dir =   None,
+	             has_tabs = None,
+	             hasDetailsForm = None,
+	             has_retire = None,
+	             has_editMenu = None,
+
+	             ):
+		"""Refactoring the EntityPage constructor. Only here for now, since this is where I need it"""
+		pageArguments = \
+		    dict((k,v) for k,v in locals().items()
+		         if k not in ('self','parent','APPX','project','app_id','config_page',
+		                      'gridConfig','subTab',   'initialView','parentPage','name2017'))
 		tm = time.time()
 		self.__log.debug('-----------------------------------------')
 		self.__log.info('%s.__init__()' % self.__class__.__name__)
@@ -1692,13 +1717,7 @@ class EntityPage2(EntityPage):
 		# ----------------------------------------------------------------------
 		# this is passed to all children
 		self.config_global = self.app.global_config
-		self.config_page = PageConfig(owner = self,
-		                              config_page_passed = config_page,
-		                              initialView = initialView,
-		                              is_subtab = subTab,
-		                              gridConfig = gridConfig,
-		                              config_global = config_global,
-		                              config_overrides = self._config_overrides)
+		self._setPageConfig(gridConfig, config_page, initialView, subTab, pageArguments)
 		self.loadManager  = self._loadManagerClass(self)
 
 		# ----------------------------------------------------------------------
@@ -1710,16 +1729,167 @@ class EntityPage2(EntityPage):
 		self._internal['built'] = False
 		_loggers.timing('Built', 'Init page %s' % self.page_type, tm)
 
+	def _setPageConfig(self, gridConfig, config_page, initialView, subTab, pageArguments):
+		self.config_page = PageConfig(owner = self,
+		                              config_page_passed = config_page,
+		                              subTab = subTab,
+		                              gridConfig = gridConfig,
+		                              config_global = self.config_global,
+		                              config_overrides = self._config_overrides,
+		                              pageArguments = pageArguments,
+		                              NEW_FUCKSTYLE = True)
+
+
+
 	def _setObjectName(self, *args, **kwargs):
 		raise qshot.FUCK_THIS_SHIT('_setObjectName')
 
 	def _setPageId(self, *args, **kwargs):
 		raise qshot.FUCK_THIS_SHIT('_setPageId')
 
+
 from qshot.lib.dicts import sdict
 class PageConfig(sdict):
-	def __init__(self, owner, config_page_passed, initialView, is_subtab,
-		         gridConfig, config_global, config_overrides):
+	_pageTypeSpecific = {
+	    'has_sidebar':     ['Task', 'Shot'],
+	    'has_subtabs':     ['Task','Shot'],
+	    'has_notes':       ['Asset',  'Sequence', 'Shot', 'Take', 'Version', 'Task'], # 'Scene', 'Playlist', 'Cut', 'Movie', 'Assetfile',
+	    'auto_load':       ['Asset', 'Computer', 'Config', 'FileStructure', 'Note',
+	                        'Project', 'PublishEvent', 'PublishFile', 'Qube',
+	                        'Render', 'Sequence', 'Smcuts', 'Task', 'User'],
+	    'has_movie':       ['Movie', 'Cut', 'Task'],
+	    'has_text_search': ['Project', 'Asset', 'Shot', 'Task', 'Note', 'Version', 'Ticket'],
+	    'has_add_entity':  ['Shot', 'User','Asset','Sequence','Take', 'Task'],
+	    'has_edit_entity': ['Take'],
+	    'has_open_dir':    ['Asset','Sequence','Take','Shot','Version'],
+	    'has_tabs':        ['Shot'],
+	    'has_retire':      ['Asset', 'Shot', 'Version', 'Task','Take'],
+	    'has_editMenu':    ['Shot'],
+	    #'has_gallery': ['Project', 'Asset', 'Sequence', 'Shot', 'Take'],
+	}
+	_hideInSubtabs = [k for k in _pageTypeSpecific.keys() if k not in ('has_retire','has_editMenu')]
+
+	_defaultValues = {
+	    'sidebar_width': 400,
+	}
+
+	def __init__(self, owner, config_page_passed, subTab,
+		         gridConfig, config_global, config_overrides, pageArguments=None,
+	             NEW_FUCKSTYLE = False):
+		if NEW_FUCKSTYLE:
+			self.newFuckStyle(owner, config_page_passed, subTab,
+			                  gridConfig, config_global, config_overrides, pageArguments)
+			self._NEW_FUCKSTYLE = True
+		else:
+			self.oldFuckStyle(owner=owner, config_page_passed=config_page_passed,
+			                  subTab=subTab, gridConfig=gridConfig,
+			                  config_global=config_global,
+			                  config_overrides=config_overrides)
+			self._SHITTY_OLD_SHIT = True
+
+
+	def newFuckStyle(self, owner, config_page_passed, subTab,
+	                 gridConfig, config_global, config_overrides, pageArguments):
+		if config_page_passed:
+			raise qshot.FUCK_THIS_SHIT('config_page_passed')
+		if gridConfig:
+			raise qshot.FUCK_THIS_SHIT('gridConfig')
+
+		pageArguments2 = {}
+		pageArguments_novalue = {}
+		for k, v in pageArguments.items():
+			if v is None:
+				pageArguments[k] = pageArguments.pop(k)
+			else:
+				pageArguments2[k] = v
+
+		self.classes = config_overrides.pop('classes', {})
+		self.gridConfig  = config_overrides.pop('gridConfig2017', {})
+		self.gridConfig['config_page'] = self
+		self.config_global = config_global
+		pageConfig       = config_overrides.pop('pageConfig2017', {})
+		self.is_subtab = subTab
+
+		if 'gridConfig' in pageConfig:
+			raise qshot.FUCK_THIS_SHIT("'gridConfig' in pageConfig")
+
+		# Just grab some shit from parent page
+		self.page_type = owner.page_type
+		self.project = owner.project
+		self.projectname = owner.projectname
+		self.name = owner._NAME
+
+		for k, v in pageArguments2.items():
+			self[k] = v
+
+		for k, v in pageConfig.items():
+			if k not in self:
+				self[k] = v
+
+##		# Apply defaults or overrides
+##		for k in ('auto_load', 'has_sidebar', 'has_subtabs', 'has_notes',
+##		          'viewLayout_box', 'viewLayout_card', 'has_toolbar',
+##		          'has_details', 'sidebar_width'):
+##			if k in pageConfig:
+##				self.__dict__[k] = pageConfig.pop(k)
+##				pageArguments.pop(k)
+##			else:
+##				self[k] = pageArguments.pop(k)
+
+		# Apply entity_type specific overrides
+		for k, types in self._pageTypeSpecific.items():
+			if k not in self:
+				override = pageArguments.pop(k, None)
+				if override is None:
+					self[k] = self.page_type in types
+					print 'default',k,self[k]
+				else:
+					self[k] = override
+					print 'override',k,override
+
+		for k, v in self._defaultValues.items():
+			if k not in self:
+				self[k] = v
+
+		for k in pageArguments_novalue:
+			if k not in self:
+				raise Exception(k)
+
+		if self.name == 'standalone/Task':
+			assert all([self[k]=='FOOBAR' for k in ('has_sidebar', 'has_details', 'has_subtabs')])
+			self.has_sidebar, self.has_details, self.has_subtabs = True, True, True
+
+		self.setLoadLimit()
+		self.has_details = self._setHasDetails()
+
+
+
+
+	def setLoadLimit(self, limit=None):
+		if limit is not None:
+			self.loadRowLimit = limit
+		elif self.page_type == 'Task':
+			self.loadRowLimit = 666
+		else:
+			self.loadRowLimit = None
+
+	def copy(self):
+		# fuckit
+		return self.__dict__.copy()
+
+	def _setHasDetails(self):
+		if self['page_type']=='Shot'\
+		   and not self['is_subtab']:
+			if self['projectname'] in ('solan2','solan3','hakkebakke', 'odd',
+			                           'hakkebakke_purgatory', 'solan3_purgatory'):
+				return True
+			else:
+				return self['projectname']=='kutoppen' \
+				       and qshot.USERNAME in ('jo','arnfinn','morten')
+
+
+	def oldFuckStyle(self, owner, config_page_passed, subTab,
+	                 gridConfig, config_global, config_overrides):
 		self._config_overrides = config_overrides
 		self._page = owner
 
@@ -1778,14 +1948,14 @@ class PageConfig(sdict):
 			'projectname':  owner.projectname,
 		    'project_id':   owner.project['id'],
 			'config_global':owner.config_global,
-			'initialView':  initialView,
-			'is_subtab':    is_subtab,
+			#'initialView':  initialView,
+			'is_subtab':    subTab,
 			#'select_initial_entity': select_initial_entity,
 			'hello':       'dkjsiw3u'
 		})
 
-		config_page['classes2'] = _DEFAULT_CLASSES.copy()
-		config_page['classes2'].update(self._config_overrides.get('classes', {}))
+		config_page['classes20217'] = _DEFAULT_CLASSES.copy()
+		config_page['classes20217'].update(self._config_overrides.get('classes', {}))
 
 		for key, pages in GUI_CONFIG.pages.items():
 			# Some gui settings are stored in qshot.configg.gui
@@ -1838,18 +2008,6 @@ class PageConfig(sdict):
 
 		self.setLoadLimit()
 
-
-	def setLoadLimit(self, limit=None):
-		if limit is not None:
-			self.loadRowLimit = limit
-		elif self.page_type == 'Task':
-			self.loadRowLimit = 666
-		else:
-			self.loadRowLimit = None
-
-	def copy(self):
-		# fuckit
-		return self.__dict__.copy()
 
 
 class Wrapper(object):

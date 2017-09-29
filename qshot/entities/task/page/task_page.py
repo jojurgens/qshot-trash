@@ -19,18 +19,19 @@ class Page(entity_page.EntityPage2,
 	_config_overrides = {
 	    'classes': {
 	        'GridContextMenuX': task_menu.ViewContextMenu,
-	        'GridContextMenuX_module': task_menu
+	        'GridContextMenuX_module': task_menu,
+	        'hello': '2dfq2ewqf (%s)' % __file__,
 	    },
-	    'config': {
-	        'auto_load': True,
-	        'has_sidebar': True,
-	        'has_details': False,
+	    'pageConfig2017': {
+	        'sidebar_width': 240,
+	        'has_details': 1,
 	        'has_subtabs': True,
-	        'config overrides hello': __file__,
-	        'gridConfig': {
-	            'defaultGrouping': 'link',
-	            'thumbnailRatio': 1.77777777
-	        }
+	        'hello': 'sldkslkd30iw3 (%s)' % __file__,
+	    },
+	    'gridConfig2017': {
+	        'defaultGrouping': 'link',
+	        'gridConfig2017-hello': '30id0i3 (%s)' % __file__,
+	        'thumbnailRatio': 1.77777777
 	    }
 	}
 
@@ -138,6 +139,7 @@ def launch(parent=None, splashscreen=None):
 	return appi, gui
 
 if __name__=='__main__':
-	launch()
-	print 'total time', time.time()-_total_time
-	sys.exit(QtGui.QApplication.instance().exec_())
+	import qshot.application
+	qshot.application.EntityWindow.task(has_sidebar='FOOBAR',
+	                                    has_details='FOOBAR',
+	                                    has_subtabs='FOOBAR')

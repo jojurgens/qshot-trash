@@ -58,14 +58,10 @@ class LoadManager(qshot.gui.pages.entity_page.LoadManager):
 class Page(qshot.gui.pages.entity_page.EntityPage2): # Refactor Page.__init__ @934034
 	page_type = 'User'
 	_loadManagerClass = LoadManager
-	_config_overrides = {
-	    'config': {
-	        'auto_load': True,
-	        'has_sidebar': True,
-	        'has_subtabs': False,
-	        'gridConfig': {
-	            'defaultGrouping': 'location'
-	        }},
+	_config_overrides2017 = {
+	    'gridConfig2017': {
+	        'defaultGrouping': 'location'
+	    }
 	}
 	_refactor_page_constructor = True
 
@@ -122,3 +118,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage2): # Refactor Page.__init__ @9
 	def _on_selection_changed(self, rows):
 		if self.sub_tabs:
 			self.sub_tabs.load([r.sourcedata for r in rows]) # same as super
+
+if __name__=='__main__':
+	import qshot.application
+	qshot.application.EntityWindow.user()

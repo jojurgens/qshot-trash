@@ -14,37 +14,31 @@ import qshot.entities.shot.page.shot_menu as shot_menu
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
-class Page(qshot.gui.pages.entity_page.EntityPage,
+class Page(qshot.gui.pages.entity_page.EntityPage2,
            qshot.gui.pages.playback.PlaybackMixin):
 	page_type = 'Shot'
+	_refactor_page_constructor = True
 
 	_config_overrides = {
 	    'classes': {
 	        'GridContextMenuX': shot_menu.ViewContextMenu,
 	        'GridContextMenuX_module': shot_menu
 	    },
-	    'config': {
-	        'viewLayout_box': True,
-	        'viewLayout_card': True,
-	        'has_toolbar': True,
-	        'has_sidebar': True,
-	        'has_details': False,
-	        'has_subtabs': True,
-	        'config overrides hello': __file__,
-	        'sidebar_width': 280,
-	        'gridConfig': {
-	            'thumbnailRatio': 1.77777777,
-	            'defaultGrouping': 'seqname'
-	        }
+	    'pageConfig2017': {
+	        'sidebar_width': 200
+	    },
+	    'gridConfig2017': {
+	        'thumbnailRatio': 1.77777777,
+	        'defaultGrouping': 'seqname'
 	    }
 	}
 	__log = register_logger(_LOGNAME+'.Page')
 
-	def __init__(self, parent, APPX, projectname, **kwargs):
+	def __init__(self, *args, **kwargs):
 		self.__log.info('%s.__init__()' % self.__class__.__name__)
 		self.step = None
 		self.pageType = self.page_type
-		super(Page, self).__init__(parent, APPX, projectname=projectname, **kwargs)
+		super(Page, self).__init__(*args, **kwargs)
 
 
 	def __build(): pass

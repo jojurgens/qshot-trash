@@ -128,18 +128,17 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 
 
 
-class Page(qshot.gui.pages.entity_page.EntityPage,
+class Page(qshot.gui.pages.entity_page.EntityPage2,
            qshot.gui.pages.playback.PlaybackMixin):
 	page_type = 'Note'
+	_refactor_page_constructor = True
 
 	_config_overrides = {
 	    'classes': {
 	        'GridContextMenuX': note_menu.ViewContextMenu,
 	        'GridContextMenuX_module': note_menu
 	    },
-	    'config': {
-	        'auto_load':   True,
-	        'has_toolbar': True,
+	    'pageConfig2017': {
 	        'has_sidebar': True,
 	        'has_details': False,
 	        'has_subtabs': True,
