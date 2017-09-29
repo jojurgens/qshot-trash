@@ -17,9 +17,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	    },
 	    'config': {
 	        #'auto_load_if_filters': True,
-	        'has_sidebar': True,
-	        'has_subtabs': True,
-	        'sidebar_width': 280
 	    }
 	}
 	__log = register_logger(_LOGNAME+'.Page')

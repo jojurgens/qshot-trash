@@ -41,9 +41,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'GridContextMenuX': config_menu.ViewContextMenu,
 	        'GridContextMenuX_module': config_menu
 	    },
-	    'config': {
-	        'auto_load': True
-	    }
 	}
 	def _afterBuild(self):
 		#super(Page, self).build(*args, **kwargs)

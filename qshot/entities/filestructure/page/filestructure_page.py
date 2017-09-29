@@ -4,9 +4,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'FileStructure'
 	_config_overrides = {
 	    'config': {
-	        'auto_load': True,
 	        'has_toolbar': True,
-	        'has_sidebar': False,
 	        'has_subtabs': False,
 	    }
 	}

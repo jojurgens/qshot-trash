@@ -26,7 +26,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'GridContextMenuX_module': qube_menu
 	    },
 		'config': {
-		    'auto_load': True,
 		    'has_toolbar': True,
 		    'has_right_sidebar': True,
 		    'has_subtabs': False,

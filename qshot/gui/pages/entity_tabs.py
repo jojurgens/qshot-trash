@@ -570,7 +570,6 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 
 		config_page = {
 			'has_sidebar': False,
-			'has_details': False,
 			'has_subtabs': False,
 			'has_notes': False,
 			'main_area_tabs': False,
@@ -951,22 +950,22 @@ class SidebarRight(EntityTabWidget):
 		def __init__(self, daddy):
 			self.daddy = daddy
 			self.parentPageType = self.daddy.parentPageType
-			config = self.config_page = self.daddy.config_page
+			pageConfig = self.config_page = self.daddy.config_page
 			self.TABS = []
 
-			if config['page_type'] == 'Project':
+			if pageConfig['page_type'] == 'Project':
 				self.TABS.append(['Project Details', self._addProjectDetailsTab])
 
-			if config['page_type'] == 'Qube':
+			if pageConfig['page_type'] == 'Qube':
 				self.TABS.append(['Kuk', self._addQubeTab])
 
-			if config.get('has_notes'):
+			if pageConfig.get('has_notes'):
 				self.TABS.append(['Note', self._addNoteTab])
 
-			if config['has_movie'] and not config['is_subtab']:
+			if pageConfig['has_movie'] and not pageConfig['is_subtab']:
 				self.TABS.append(['Movie', self._addMovieTab])
 
-			if config.projectname in ('solan2','solan3','hakkebakke'):
+			if pageConfig.projectname in ('solan2','solan3','hakkebakke'):
 				self.TABS.append(['QTake', self._addQTakeTab])
 ##				if qshot.LoggedInUser.name.lower() in ('jo','angel','hugo','carl'):
 ##					import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
@@ -1602,9 +1601,6 @@ class ExploreTab(_base):
 		super(ExploreTab, self).__init__(parent)
 		self.setObjectName(self.NAME)
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'ExploreTab')
-
-		for k in ('projectname', 'app_id', 'config_global'):
-			assert k in config_page
 
 		self._qtw['layout'] = QtGui.QVBoxLayout(self)
 		self._qtw['layout'].setMargin(0)

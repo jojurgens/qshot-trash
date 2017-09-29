@@ -14,14 +14,7 @@ class Page(Page):
 	        'GridContextMenuX_module': movie_menu
 	    },
 	    'config': {
-	        'viewLayout_box': True,
-	        'viewLayout_card': True,
-	        #'has_toolbar': True,
-	        'has_sidebar': True,
-	        #'has_details': False,
-	        'has_subtabs': True,
 	        'config overrides hello': __file__,
-	        'sidebar_width': 280
 	    }
 	}
 	__log = register_logger(_LOGNAME+'.Page')

@@ -12,16 +12,6 @@ class Page(Page):
 	    'classes': {
 	        'GridContextMenuX': scene_menu.ViewContextMenu,
 	        'GridContextMenuX_module': scene_menu
-	    },
-	    'config': {
-	        'viewLayout_box': True,
-	        'viewLayout_card': True,
-	        'has_toolbar': True,
-	        'has_sidebar': True,
-	        'has_details': False,
-	        'has_subtabs': True,
-	        'config overrides hello': __file__,
-	        'sidebar_width': 280
 	    }
 	}
 

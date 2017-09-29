@@ -134,7 +134,7 @@ class ToolBar(QtGui.QToolBar):
 
 	def _add_create_button(self, force=False):
 		if not self.pageIsSubtab():
-			if force or self.config_page['page_type'] in config_gui.pages['has_add_entity']:
+			if force or self.config_page['has_add_entity']:
 				b = qtw.PushButton(self,
 				                   objectName = 'createButton-'+self.config_page['page_type'],
 				                   text = 'Add '+self.config_page['page_type'],
@@ -149,7 +149,7 @@ class ToolBar(QtGui.QToolBar):
 
 	def _add_edit_button(self, force=False):
 		if not self.pageIsSubtab() \
-		   and (force or self.config_page['page_type'] in config_gui.pages['has_edit_entity']):
+		   and (force or self.config_page['has_edit_entity']):
 			butt = qtw.FlatHoverButt2(self,
 			                          icon=qicons.actions.edit_document.getQIcon())
 			butt.clicked.connect(lambda *x: self.signal_command.emit('edit', {}))
@@ -159,7 +159,7 @@ class ToolBar(QtGui.QToolBar):
 	def _add_open_dir_button(self, force=False):
 		# Todo: Perhaps have our own class for FolderButton, that is passed
 		# entitytype, project etc and selects which menu to show
-		if force or self.config_page['page_type'] in config_gui.pages['has_open_dir']:
+		if force or self.config_page['has_open_dir']:
 			butt = qtw.FlatHoverButt2(self, 'Folders',
 			                          tip = 'Open folder(s) - Control+O',
 			                          icon=qicons.actions.nounproject_folder_open.getQIcon())

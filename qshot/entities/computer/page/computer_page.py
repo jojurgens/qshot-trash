@@ -56,15 +56,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	    'classes': {
 	        'GridContextMenuX': computer_menu.ViewContextMenu,
 	        'GridContextMenuX_module': computer_menu
-	    },
-	    'config': {
-		        'auto_load': False,
-		        'has_sidebar': False,
-		        'has_details': False,
-		        'has_subtabs': True,
-	            #'gridConfig': {
-	            #    'initialView': 'boxView'
-	            #}
 	    }
 	}
 

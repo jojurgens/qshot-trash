@@ -8,10 +8,5 @@ class Page(shot_page.Page):
 	    'classes': {
 	        'GridContextMenuX': sequence_menu.ViewContextMenu,
 	        'GridContextMenuX_module': sequence_menu
-	    },
-	    'config': {
-	        'auto_load': True,
-	        'has_sidebar': False,
-	        'has_subtabs': True
 	    }
 	}

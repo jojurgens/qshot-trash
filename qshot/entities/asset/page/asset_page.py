@@ -8,11 +8,6 @@ class Page(EntityPage):
 	page_type = 'Asset'
 	_config_overrides = {
 	    'config': {
-	        'auto_load': True,
-	        'has_details': False,
-	        'has_sidebar': True,
-	        'sidebar_width': 280,
-	        'has_subtabs': True,
 	        'gridConfig': {
 	            'defaultGrouping': 'type'
 	        }

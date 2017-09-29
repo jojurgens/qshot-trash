@@ -111,10 +111,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'columns': ColumnConfig
 	        },
 	    'config': {
-	        'auto_load': True,
 	        'has_toolbar': True,
 	        'gridViews-2017': ['grid'],
-	        'has_sidebar': False,
 	        'has_subtabs': False,
 	        'gridConfig': {
 	            'thumbnailRatio': 1.77777777

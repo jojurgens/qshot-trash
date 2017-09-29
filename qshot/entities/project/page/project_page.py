@@ -22,11 +22,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'GridContextMenuX_module': project_menu
 	    },
 	    'config': {
-	        'auto_load': True,
-	        'has_sidebar': True,
 	        'has_details': True,
-	        'has_subtabs': True,
-	        'viewLayout_card': True,
 	        'gridConfig': {
 	            'cardWidth': 300
 	        }

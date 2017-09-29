@@ -25,7 +25,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage2,
 	        'GridContextMenuX_module': shot_menu
 	    },
 	    'pageConfig2017': {
-	        'sidebar_width': 200
+	        'sidebar_width': 300
 	    },
 	    'gridConfig2017': {
 	        'thumbnailRatio': 1.77777777,

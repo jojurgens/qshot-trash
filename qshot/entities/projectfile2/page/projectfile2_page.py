@@ -5,9 +5,7 @@ class Page(page.Page):
 	page_type = 'ProjectFile2'
 	_config_overrides = {
 	    'config': {
-	        'auto_load': True,
 	        'has_toolbar': True,
-	        'has_sidebar': False,
 	        'has_subtabs': False,
 	        'gridConfig': {
 	            'thumbnailRatio': 1.77777777,

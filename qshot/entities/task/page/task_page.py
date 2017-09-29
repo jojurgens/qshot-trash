@@ -25,12 +25,10 @@ class Page(entity_page.EntityPage2,
 	    'pageConfig2017': {
 	        'sidebar_width': 240,
 	        'has_details': 1,
-	        'has_subtabs': True,
 	        'hello': 'sldkslkd30iw3 (%s)' % __file__,
 	    },
 	    'gridConfig2017': {
 	        'defaultGrouping': 'link',
-	        'gridConfig2017-hello': '30id0i3 (%s)' % __file__,
 	        'thumbnailRatio': 1.77777777
 	    }
 	}

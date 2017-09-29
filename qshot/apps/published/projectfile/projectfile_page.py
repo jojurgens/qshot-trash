@@ -23,12 +23,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'toolbar': projectfile_toolbar,
 	    },
 	    'config': {
-	        'auto_load': True,
-	        'has_toolbar': True,
-	        'has_sidebar': False,
 	        'has_right_sidebar': True,
-	        'has_notes': False,
-	        'has_subtabs': True,
 	        'gridConfig': {
 	            'enableDragXXX': 123,
 	            'acceptDropXXX': 123,

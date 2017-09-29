@@ -45,7 +45,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 	def getColumnsData(self):
 		gridConfig = self.gridConfig
-		isSubTab = self.gridConfig['config_page']['is_subtab']
+		isSubTab = self.gridConfig['config_page'].is_subtab
 
 		columnConfig = [
 			('hack',          '.',         'str',      False,  {'hidden':True, 'private':True}),

@@ -139,16 +139,12 @@ class Page(qshot.gui.pages.entity_page.EntityPage2,
 	        'GridContextMenuX_module': note_menu
 	    },
 	    'pageConfig2017': {
-	        'has_sidebar': True,
-	        'has_details': False,
-	        'has_subtabs': True,
-	        'has_notes': True,
 	        'sidebar_width': 200,
 	        'viewLayout_box': False,
-	        'viewLayout_card': False,
-	        'gridConfig': {
-	            'thumbnailRatio': 1.77777777
-	        }
+	        'viewLayout_card': False
+	    },
+	    'gridConfig2017': {
+	        'thumbnailRatio': 1.77777777
 	    }
 	}
 

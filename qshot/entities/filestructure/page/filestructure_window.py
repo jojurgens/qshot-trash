@@ -80,8 +80,6 @@ class ProjectFilesWindow(qshot.qt.window.MainWindow):
 
 def _demo():
 	pageConfig = {'app_id': ('qScripts', 'qShot_2.2.3'),
-	               'auto_load': True,
-	               'classes2': {},
 	               'config_global': {},
 	               'project': {u'code': u'solan2',
 	                           u'id': 409,

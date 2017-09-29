@@ -1650,13 +1650,11 @@ class EntityPage2(EntityPage):
 	             viewLayout_box = True,
 	             viewLayout_card = True,
 	             has_toolbar = True,
-	             sidebar_width = None,
-	             textsearch_delay = None,
-	             textsearch_minimumLength = None,
 
 	             # Various settings whose defaults will be set based on entity type
 	             # (for example, the Shot page has notes, while other pages may not)
-	             auto_load = False,
+	             sidebar_width = None,
+	             auto_load = None,
 	             has_sidebar = None,
 	             has_details = None,
 	             has_subtabs = None,
@@ -1674,7 +1672,7 @@ class EntityPage2(EntityPage):
 	             # GRID ARGUMENTS.
 	             # Normally, these are passed through gridConfig, but they *can* be passed here as well,
 	             # in which case, this takes precedence
-	             thumbnailRatio = 0.61
+	             thumbnailRatio = None
 	             ):
 		"""Refactoring the EntityPage constructor. Only here for now, since this is where I need it"""
 		pageArguments = \
@@ -1755,12 +1753,16 @@ class EntityPage2(EntityPage):
 from qshot.lib.dicts import sdict
 class PageConfig(sdict):
 	_pageTypeSpecific = {
-	    'has_sidebar':     ['Task', 'Shot'],
-	    'has_subtabs':     ['Task','Shot'],
-	    'has_notes':       ['Asset',  'Sequence', 'Shot', 'Take', 'Version', 'Task'], # 'Scene', 'Playlist', 'Cut', 'Movie', 'Assetfile',
-	    'auto_load':       ['Asset', 'Computer', 'Config', 'FileStructure', 'Note',
-	                        'Project', 'PublishEvent', 'PublishFile', 'Qube',
-	                        'Render', 'Sequence', 'Smcuts', 'Task', 'User'],
+	    'has_sidebar':     'Task Shot Asset Cut Movie Note Playlist Project Take Version'.split(' '),
+
+
+	    'has_subtabs':     ('Task Shot Asset Assetfile Computer Movie Note Playlist '
+	                        'Project PublishFile Sequence Task Version').split(' '),
+
+
+	    'has_notes':       ['Asset',  'Sequence', 'Shot', 'Take', 'Version', 'Task', 'Note'], # 'Scene', 'Playlist', 'Cut', 'Movie', 'Assetfile',
+	    'auto_load':       ('Asset Computer Config FileStructure Note Project PublishEvent'
+	                        ' PublishFile Qube Render Sequence Smcuts Task User').split(' '),
 	    'has_movie':       ['Movie', 'Cut', 'Task'],
 	    'has_text_search': ['Project', 'Asset', 'Shot', 'Task', 'Note', 'Version', 'Ticket'],
 	    'has_add_entity':  ['Shot', 'User','Asset','Sequence','Take', 'Task'],
@@ -1968,13 +1970,13 @@ class PageConfig(sdict):
 		config_page['classes'] = _DEFAULT_CLASSES.copy()
 		config_page['classes'].update(self._config_overrides.get('classes', {}))
 
-		for key, pages in GUI_CONFIG.pages.items():
-			# Some gui settings are stored in qshot.configg.gui
-			#   has_retire has_details_tabXXX has_text_search has_notes has_edit_entity
-			#	has_add_entity has_tabs has_movie has_open_dir
-			# Add these if they haven't been passed or set in page override
-			if key not in config_page:
-				config_page[key] = config_page['page_type'] in pages
+##		for key, pages in GUI_CONFIG.pages.items():
+##			# Some gui settings are stored in qshot.configg.gui
+##			#   has_retire has_details_tabXXX has_text_search has_notes has_edit_entity
+##			#	has_add_entity has_tabs has_movie has_open_dir
+##			# Add these if they haven't been passed or set in page override
+##			if key not in config_page:
+##				config_page[key] = config_page['page_type'] in pages
 
 		if hasattr(owner, '_defaults'):
 			print Exception('oh, so you do have')
@@ -2018,12 +2020,19 @@ class PageConfig(sdict):
 			gridConfig['enableDragXXX'] = True
 
 		self.setLoadLimit()
+		self.has_details = self._setHasDetails()
+
 		for k,v in self._pageTypeSpecific.items():
-			if k not in self:
-				if k in self._hideInSubtabs and subTab:
-					self[k] = False
-				else:
-					self[k] = self.page_type in self._pageTypeSpecific[k]
+			#if k not in self:
+			if k in self._hideInSubtabs and subTab:
+				self[k] = False
+			else:
+				self[k] = self.page_type in self._pageTypeSpecific[k]
+
+		#for k in ('has_sidebar','has_open_dir', 'has_subtabs'):
+		#	self[k] = self.page_type in self._pageTypeSpecific[k]
+		if 'sidebar_width' not in self:
+			self.sidebar_width = 280
 
 
 

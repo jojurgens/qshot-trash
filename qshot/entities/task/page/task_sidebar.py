@@ -158,7 +158,7 @@ class SideBarGui(sidebar.SideBarGui):
 		self._debug2('')
 		DADDY = self.DADDY
 		# All, Assets, Shot, Other checkboxes
-		saved_settings = self.config_page['config_global']['pages']['Task'].get('filters',{})
+		saved_settings = self.appx.global_config['pages']['Task'].get('filters',{})
 		saved_settings = saved_settings or {}
 		self.show_what = taskbox.ShowWhatBoxes(DADDY, self.accordions,
 				                               self.boxes,

@@ -142,11 +142,10 @@ class Page(EntityPage):
 				                 #hide_toolbar = False,
 				                 subtab = True,
 				                 config_global = self.config_global,
-				                 config_page = {
-				                     'has_sidebar': False,
-				                     'has_details': False,
-				                     'has_subtabs': False
-				                 })
+				                 has_sidebar = False,
+				                 has_details = False,
+				                 has_subtabs = False
+				                 )
 		self.content.build()
 		self.content.toolBar.view_buttons.viewSlider_thumbnails.setMaximum(320)
 

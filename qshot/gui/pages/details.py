@@ -308,7 +308,6 @@ class Details(QtGui.QWidget):
 		                                                'task:comp', 'task:light', 'frames',
 		                                                'version_latest','version_latest']},
 		    },
-		    'has_details': False,
 		    'name':  self.config_page['page_type']+'/DetailsPage',
 		    'has_notes': False,
 		    'has_sidebar': False,
@@ -1221,7 +1220,7 @@ class Form(_FormBase):
 		self.gui.f_tagstr._entity_type = 'Shot'
 		self.gui.f_tagstr._project_id = pid
 
-		tags, props, puppets = (self.gui.f_tagstr, 
+		tags, props, puppets = (self.gui.f_tagstr,
 								self.gui.f_sm_prop_anim,
 		                        self.gui.f_sm_puppet)
 		tags.appx = qshot.core.connect_to_app2(tags, self.appx, 'DetailsForm/tagsCompleter')

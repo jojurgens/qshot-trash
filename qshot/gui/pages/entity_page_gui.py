@@ -187,47 +187,47 @@ class EntityPage_Gui(object):
 			self.page_layout.centerTabWidget.currentChanged.connect(lambda *x: self._onSwitchMainTab(*x))
 			self.page_layout.centerTabWidget.blockSignals(False)
 
-		config = self.config_page
+		pageConfig = self.config_page
 		pg = self.page_layout
 
 
 		# 2.6 refactor - hide task sright panel in subtab
 		"""
 				if not hasattr(self, 'HACKSHIT_EntityTab')\
-		   and (config['has_details'] \
-		        or config.get('has_notes') \
-		        or config.get('has_movie')):
+		   and (pageConfig['has_details'] \
+		        or pageConfig.get('has_notes') \
+		        or pageConfig.get('has_movie')):
 			layout, TAB = self._hacky_sidebar_right_tabs(pg)
 			self.sidebar_right_tabwidget = TAB
 		else:
 			pg._widget_right.hide()
 			return
 		"""
-		##############if config['has_movie'] and not hasattr(self, 'HACKSHIT_EntityTab'):
+		##############if pageConfig['has_movie'] and not hasattr(self, 'HACKSHIT_EntityTab'):
 		if self.sidebar_right:
 			pg._layout_left.insertWidget(2, self.sidebar_right)
 
-		if config['is_subtab'] or config.get('hideSidePanelFuckYouVeryMuch'):
+		if pageConfig['is_subtab'] or pageConfig.get('hideSidePanelFuckYouVeryMuch'):
 			pg.sidebar_widget.hide()
 			pg.mainSplitter_rightWidget.hide()
 			pg.mainContentLayout.setContentsMargins(5, 0, 0, 0)
 			pg.centerSplitter_bottomWidget.hide()
 		else:
-			if config['has_sidebar']:
+			if pageConfig['has_sidebar']:
 				self.sidebar = self._build_sidebar()
 				if self.sidebar:
 					pg.sidebar_widget._sidebar_layout.addWidget(self.sidebar)
 
-			if config['has_subtabs']:# and CONFIG.debug['build_subtabs']:
+			if pageConfig['has_subtabs']:# and pageConfig.debug['build_subtabs']:
 				self.sub_tabs = self._build_subtabs()
 			else:
 				pg.centerSplitter_bottomWidget.hide()
 
-			if (config['has_details']) \
-		       or config.get('has_notes') \
-			   or config.get('has_movie') \
-			   or config.get('has_right_sidebar')\
-			   and not config.get('hideSidePanelFuckYouVeryMuch'):
+			if (pageConfig['has_details']) \
+		       or pageConfig['has_notes'] \
+			   or pageConfig['has_movie']  \
+			   or pageConfig.get('has_right_sidebar') \
+			   and not pageConfig.get('hideSidePanelFuckYouVeryMuch'):
 				# build the right side panel that will contain notes, project details, etc
 				self.sidePanel = self._buildSidePanel()
 
