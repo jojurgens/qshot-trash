@@ -488,37 +488,36 @@ class _UrlMenu(QtGui.QMenu):
 		qth.makeAction(self, 'Paste Link', lambda: self.pasteLink.emit())
 
 
-
-
 if __name__=='__main__':
-	def demo():
-		if qshot.QGRID1:
-			from qshot.qgrid._dependencies.window3 import MainWindow
+	import qshot.application
+	class App(qshot.application.QshotApp):
+		__id__ = ['qScripts','PageLayoutDemo']
 
-		class SubTabs(QtGui.QTabWidget):
-			def __init__(self, parent):
-				super(SubTabs, self).__init__(parent)
-				self.addTab(QtGui.QWidget(), 'x1')
-				self.addTab(QtGui.QWidget(), 'y2')
-				self.addTab(QtGui.QWidget(), 'z3')
+	class SubTabs(QtGui.QTabWidget):
+		def __init__(self, parent):
+			super(SubTabs, self).__init__(parent)
+			self.addTab(QtGui.QWidget(), 'x1')
+			self.addTab(QtGui.QWidget(), 'y2')
+			self.addTab(QtGui.QWidget(), 'z3')
 
-		class Demo(MainWindow):
-			_app_id = ('x', 'y')
-			def __init__(self, parent):
-				super(Demo, self).__init__(parent)
-				self.resize(250, 900)
+	class Demo(QtGui.QMainWindow):
+		_app_id = ('x', 'y')
+		def __init__(self, parent=None):
+			super(Demo, self).__init__(parent)
+			self.setupUi()
+			self.resize(250, 900)
 
-			def setupUi(self, parent):
-				widget = PageLayout(None, 'test',
-				                    classes={'subtabs': SubTabs}, widget_name='WidgetName')
-				self.setCentralWidget(widget)
+		def setupUi(self):
+			widget = PageLayout(None, App(),
+			                    parentName = 'PageLayoutDemo',
+			                    sidebar_width = 200,
+			                    projectname = 'ViggoVaskerTissen',
+			                    page_type = 'Shot',
+			                    has_text_search = True,
+			                    hasMainTabs=False)
+			self.setCentralWidget(widget)
 
-		Demo.launch(parent=None, dark=True)
-
-
-	demo()
-
-
-	# TODO: launch only works w qmainwindow
-	#from qshot.qgrid._dependencies.window2 import launch
-	#launch(PageLayout, None, 'test', None)
+	qapp = QtGui.QApplication([])
+	widget = Demo()
+	widget.show()
+	qapp.exec_()
