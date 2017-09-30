@@ -1535,9 +1535,6 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	##	#self.usernames = ','.join([x.shortname for x in value])
 	##	return value
 
-	def get_linked(self, link_type=''):
-		raise DeprecationWarning('replaced by Task.entity')
-
 
 # ==============================================================================
 

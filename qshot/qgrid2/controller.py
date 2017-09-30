@@ -1007,14 +1007,6 @@ class Controller(QtCore.QObject):
 	def viewUnderMouse(self):
 		return self.gridView._last_under_mouse[0]
 
-	def __getSourceData(self):
-		raise DeprecationWarning('getSourceData')
-		return self.DATA.sourceData
-
-	def __data(self):
-		raise DeprecationWarning('data')
-		return self.DATA.sourceData
-
 	def sourceData(self):
 		if not self.DATA:
 			return []

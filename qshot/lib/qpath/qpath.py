@@ -1202,10 +1202,6 @@ class orendorff_path(PathStr):
 		os.rename(self, rename)
 		return rename
 
-
-	def move(self, destination_dir, mkdir=True): # jj
-		raise DeprecationWarning("Use Path.move_to() or Path.rename()")
-
 	# --- Create/delete operations on directories
 
 	def rmdir(self):

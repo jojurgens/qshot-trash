@@ -760,15 +760,6 @@ class GridLoader(object):
 ##	def grid(self):
 ##		return self.parent.ENTITY_LIST2
 
-
-	def length(self, entity_list=None):
-		raise DeprecationWarning('sdjskjskjd')
-		entity_list = entity_list or self.ENTITY_LIST2
-		if isinstance(entity_list, list):
-			return len(entity_list)
-		else:
-			return len(entity_list._raw) # query iter
-
 	def _debug_info(self):
 		return {'ERRLOG': 'not implemented'}
 

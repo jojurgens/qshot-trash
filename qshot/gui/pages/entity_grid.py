@@ -87,18 +87,6 @@ class Grid(object):
 		self.select_rows_by_id = self.CONTROLLER.viewManager.selectRowsById
 
 
-	def _getColumns(self):
-		if 'columns' in self.modules and callable(self.modules['columns']):
-			columnClass = self.modules['columns']
-		else:
-			module = qshot._get_page_module(self.page_type, self.projectname,
-		                                    'columns', modules=self.modules)
-			columnClass = module.ColumnConfig
-		# this shit, man - classes is passing the module, not the class. Need to refactor
-		colConfig = columnClass(projectname=self.projectname,
-	                            gridConfig = self.gridConfig)
-		return colConfig
-
 	# big bug: This query is goddamn slow if the sequences have no tasks! 2014-05-02
 	def __save(): pass
 

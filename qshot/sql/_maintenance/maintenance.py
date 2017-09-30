@@ -95,11 +95,6 @@ class MaintenanceApp(qshot.core.Application):
 		import maintenance_sm
 		maintenance_sm.set_sm_animator_dop(projectname or 'solan3')
 
-	def set_sm_shoot_dates(self, projectname):
-		#import qshot.sm.footage.set_shoot_dates as setdates
-		#setdates.main()
-		raise DeprecationWarning('set_sm_shoot_dates')
-
 
 
 def timing(func):
