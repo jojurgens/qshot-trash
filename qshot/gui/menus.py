@@ -252,8 +252,8 @@ class ViewContextMenu(QtGui.QMenu):
 			self.addMenu(self.exportMenu.menu)
 
 		entity_type = self.first.sourcedata['entity_type']
-		if entity_type in CONFIG2.pages['has_retire']\
-		   and entity_type not in CONFIG2.pages['has_editMenu']:
+		pageConfig = self.APP_HACK.page().config_page  # hack, deep coupling
+		if pageConfig['has_retire'] and pageConfig['has_editMenu']:
 			self.addSeparator()
 			self.makeAction("Delete "+entity_type,
 			                self.retire,

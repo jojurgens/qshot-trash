@@ -732,11 +732,12 @@ class QshotWindow(qtwindow.MainWindow):
 ##			self.gui.url.setText(url)
 
 	def on_after_selection_changed_DATA(self, page, view, selected):
-		self
+		self.ANAL_DATA = page, view, selected
 
 	def on_view_selection_changed_INDEXES(self, page, view, selected):
 		self._log.debug('')
 		self.statusbar_contents.set_info('', page) #
+		self.ANAL_INDEXES = page, view, selected
 
 	def on_after_selection_changed_INDEXES(self, page, view, selected):
 		self

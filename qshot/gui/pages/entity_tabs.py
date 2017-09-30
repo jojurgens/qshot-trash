@@ -188,10 +188,12 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		self._tabConfig = self._getTabConfig()
 		self._buidLazyTabs()
 
+
 	def _onTabMouseClick(self, pos):
 		"""If panel is hidden - or almost hidden (only tabs visible) - expand it
 		when tabs are clicked"""
 		self.expandPanel()
+
 
 	def expandPanel(self, size=None):
 		size = size or 300
@@ -209,8 +211,10 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				self.__debug('processEvents')
 				QtGui.QApplication.processEvents()
 
+
 	def _getTabConfig(self):
 		return self._TabConfig_class(self)
+
 
 	def setGeometry(self, *x):
 		super(EntityTabWidget, self).setGeometry(*x)
@@ -252,15 +256,17 @@ class EntityTabWidget(__EntityTabWidgetBase):
 
 	def addLazyTab(self, class_, tabname, label, icon, **kwargs):
 		self.__debug('%s %s' % (class_.__name__, tabname))
+
 		def build_method():
 			self.__debug('#837823 Lazy build subtab - %s/%s' % (class_.__name__, tabname))
 			tab = class_(self, self.appx, config_page=self.config_page, **kwargs)
-##			tab.fuckName = tabname
-			tab.signal_subtab_to_parent_2019.connect(
-			    lambda *x: self.signal_subtab_to_parent_2019.emit(*x))
+			if hasattr(tab, 'signal_subtab_to_parent_2019'):
+				tab.signal_subtab_to_parent_2019.connect(
+					lambda *x: self.signal_subtab_to_parent_2019.emit(*x))
+			else:
+				warnings.warn('%s has no signal_subtab_to_parent_2019')
 			self.tabs[tabname] = tab
 			self.__debug('#837823 Lazy build subtab DONE - %s/%s' % (class_.__name__, tabname))
-
 			return tab
 
 		self.__debug('#837823 Build LazyWidget - %s/%s' % (class_.__name__, tabname))
@@ -274,6 +280,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		self.addTab(lazyWidget, icon, label)
 		self.tabs[tabname] = lazyWidget
 		self.lazyTabs[tabname] = lazyWidget
+
 
 	def visibleTabs(self):
 		visibleTabs =  [t for t in self.tabs.values() if t.isVisible()]
@@ -295,6 +302,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				print 'FOUND NO MAIN TAB'
 				return tab
 
+
 	def clearTabs(self):
 		self.__debug('EntityTabWidget.clearTabs() start')
 		#return
@@ -302,6 +310,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			if not isinstance(tab, LazyWidget):
 				tab.clear()
 		self.__debug('EntityTabWidget.clearTabs() done')
+
 
 	def _on_current_changed(self, *x):
 		"""Load data after switching tabs."""
@@ -314,6 +323,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 	def LOAD(self, func, *args, **kwargs):
 		# just route loads through here so we can set breakpoints in one place
 		func(*args, **kwargs)
+
 
 	def load(self, data, projectname='', seqname='', what='', caller=''):
 		self.__debug('len(data)=%s, projectname=%s, seqname=%s, what=%s' \
@@ -397,6 +407,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		self.__info('ExploreTab.load start')
 		if what:
 			what
+
 
 		def LOAD(*args, **kwargs):
 			self.tabs[TABNAMES['explore']].content.set_shitfucker(*args, **kwargs)
@@ -485,6 +496,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		else:
 			self.setMinimumHeight(16777215)
 			self.setMaximumHeight(16777215)
+
 
 	def showEvent(self, event):
 		if not hasattr(self, 'hasState'):

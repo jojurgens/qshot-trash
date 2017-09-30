@@ -93,7 +93,6 @@ del(_startup)
 # Some kind of issue with sys.paths being set in Maya. Enforce qshot root folder
 if _sys.path[1] != ROOT_PACKAGE:
 	_sys.path.insert(1, ROOT_PACKAGE)
-import qconfig
 
 # Set the default Qt version. This will be switched automatically to PySide
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone

@@ -41,12 +41,12 @@ class PageGrid(qgrid_controller.Controller):
 		assert isinstance(APPX, qshot.core.application.Application)
 		##assert isinstance(project, dict) or 'CachedEntity' in str(project)
 
-		self.appx = qshot.core.connect_to_app2(self, APPX, 'Grid')
-		assert self in self.appx.registry.connected_widgets['Grid']
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'PageGrid')
+		assert self in self.appx.registry.connected_widgets['PageGrid']
 
 		self._DADDY = DADDY # never accessed?
 
-		# The methods in GridInject really belong to the main Grid class, but we
+		# The methods in GridInject really belong to the main PageGrid class, but we
 		# keep them in a separate class for the time being
 		self.gridUpdater = GridInject(self)
 		self._pageGui = DADDY
@@ -72,15 +72,6 @@ class PageGrid(qgrid_controller.Controller):
 		self.LOADER.projectname = self.projectname
 		self.LOADER._current_filters = qshot.NO_VALUE
 		self.LOADER.DADDY = DADDY
-
-	@property
-	def sourceData(self):
-		id_grid = id(self.ENTITY_LIST2)
-		id_page = id(self.DADDY.ENTITY_LIST2)
-		id_cont = id(self.CONTROLLER.DATA.sourceData)
-		if not id_grid == id_page and id_page is id_cont:
-			print 'sourcedata mismatch'
-		return self.ENTITY_LIST2
 
 ##	def _buildGrid(self, columnConfig=None):
 ##		tm = time.time()
@@ -717,3 +708,4 @@ class GridInject(object):
 
 		for k, values in update_columns.items():
 			self.injectColumn2017(k, values, 'GridInject.injectRows')
+

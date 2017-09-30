@@ -68,7 +68,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 ##'''
 ##		print 'SKIP setToolTip flt_search_text'
 ##		self.GUI.page_layout.search_lineedit_UGLY.setToolTip(doc)
-		self.GUI.page_layout.sidebar_widget.search_lineedit_UGLY.setStatusTip('Search by text')
+		self.GUI.page_layout.sidebarParent.search_lineedit_UGLY.setStatusTip('Search by text')
 
 
 
@@ -115,8 +115,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		# Rerouted from entity_page_SCRATCH._after_grid_selection_changed_DATA()
 		# We do that so we can set breakpoints in one place to track all sub page loading
 		if not self.details:
-			# ugly hack, but this page will be rewritten anyway, so dont bother
-			self.details = self.sidePanel.tabs['Fuxk UO']
+			if self.sidePanel:
+				# ugly hack, but this page will be rewritten anyway, so don't bother
+				self.details = self.sidePanel.tabs['Fuxk UO']
+		if not self.details:
+			return
 
 		if 'LazyWidget' in str(self.details):
 			if rows:

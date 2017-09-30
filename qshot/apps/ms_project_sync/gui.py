@@ -120,26 +120,26 @@ class ChangeList(QtGui.QMainWindow):
 			tabHistoryScroll = QtGui.QScrollArea(self)
 			tabHistoryScroll.setWidgetResizable(True) # damnit
 			tabHistoryScrollWidget = QtGui.QWidget(tabHistoryScroll)
-			tabHistoryScroll.setWidget(tabHistoryScrollWidget)	
-			
+			tabHistoryScroll.setWidget(tabHistoryScrollWidget)
+
 			tabhlay = QtGui.QVBoxLayout(tabHistoryScrollWidget)
 			tabHistoryScrollWidget.setLayout(tabhlay)
 			tabhlay.addWidget(self.taskHistory)
-			
-			
+
+
 			from qshot.entities.task.page.task_page import Page
 			import qshot.gui.main_config as main_config
 			self.taskPage = Page(self, self.appx,
 			                     project = qshot.config.default_projects['NO_PROJECT'],
 			                     projectname = qshot.config.default_projects['NO_PROJECT']['code'],
 			                     config_global = self.config_global
-			                     )	
+			                     )
 			self.taskPage.build()
 			self.taskPage.gui.hidePane(sideBarX=True, detailsX=False, editPaneX=True, subTabsX=True)
-			
+
 			tabsRight.addTab(self.taskPage.widget, ' Task History ')
 			tabsRight.addTab(tabHistoryScroll, ' Qshot Tasks ')
-			
+
 ##			self.orphans = QtGui.QPlainTextEdit()
 ##			self.orphans.setStyleSheet("font: 9pt \"Courier\";");
 ##			self.orphans.setReadOnly(True)
@@ -153,7 +153,7 @@ class ChangeList(QtGui.QMainWindow):
 			mainArea.setSizes([800, 400])
 		else:
 			lay.addWidget(self.grid.gridView)
-			
+
 		import qshot.qt.qthelpers as qth
 		qth.addWidgetToolTips(self)
 
@@ -164,7 +164,7 @@ class ChangeList(QtGui.QMainWindow):
 		ids = [row['sourcedata']['qs_task'].id for row in rows]
 		filters = {'conditions': {'conditions': [['id','is',ids]],
 		                          'operator':'all'}}
-		self.taskPage.megaLoadFromPage(filters=filters, 
+		self.taskPage.megaLoadFromPage(filters=filters,
 		                               load_secret='ajasdjakj')
 		if not rows:
 			self.taskHistory.grid.clear()
@@ -239,7 +239,7 @@ class ChangeList(QtGui.QMainWindow):
 		                       APPX = self.appx,
 				               columnConfig = columns)
 
-	def load(self, *x):		
+	def load(self, *x):
 		what = self.toolbar.whatCombo.currentText()
 		if not what:
 			self.grid.clear()
@@ -270,10 +270,10 @@ class ChangeList(QtGui.QMainWindow):
 				message = STANDARD_ERROR_MESSAGE
 
 			if message:
-				#QtGui.QMessageBox.critical(self, 'Error', msg, QtGui.QMessageBox.Ok)			
+				#QtGui.QMessageBox.critical(self, 'Error', msg, QtGui.QMessageBox.Ok)
 				qshot.lib.debug.show_stacktrace(self, err,  width=500,
 				                                message2=message,
-				                                raise_exception=False)	
+				                                raise_exception=False)
 				self.grid.clear()
 				return
 
@@ -308,10 +308,10 @@ class ChangeList(QtGui.QMainWindow):
 			if not self.isVisible():
 				self._errorMessage = message
 			else:
-				QtGui.QMessageBox.information(self.centralwidget, 'Nope, sorry', 
+				QtGui.QMessageBox.information(self.centralwidget, 'Nope, sorry',
 				                              message, QtGui.QMessageBox.Ok)
-				
-				
+
+
 			#message.button(QtGui.QMessageBox.Ok).setButtonText('Whatever')
 			return
 
@@ -427,7 +427,7 @@ class ChangeList(QtGui.QMainWindow):
 			self.sync_to_project.emit(changes, self._syncCallback)
 		else:
 			self.sync_to_qshot.emit(changes, self._syncCallback)
-			
+
 	def _syncCallback(self, result):
 		#msgBox = QtGui.QMessageBox(self)
 		#msgBox.setText('Fuck yeah, man!')

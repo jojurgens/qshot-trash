@@ -17,7 +17,7 @@ _LOGNAME = get_logname(__file__)
 _MAINTAB_DOCUMENTMODE = True
 TIP = CONFIG._set_tooltip
 
-_DEBUGLABEL = True
+_DEBUGLABEL = False
 _DEBUG_COLORS = False
 if _DEBUGLABEL:
 	from qshot.qt.widgets.misc import RotatedLabel

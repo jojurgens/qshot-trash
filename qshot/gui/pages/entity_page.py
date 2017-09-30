@@ -1801,13 +1801,13 @@ class PageConfig(sdict):
 			else:
 				pageArguments2[k] = v
 
-		self.classes = config_overrides.pop('classes', {})
-		pageConfig       = config_overrides.pop('pageConfig2017', {})
+		self.classes = config_overrides.get('classes', {})
+		pageConfig       = config_overrides.get('pageConfig2017', {})
 		self.is_subtab = subTab
 
 		if 'gridConfig' in pageConfig:
 			raise qshot.FUCK_THIS_SHIT("'gridConfig' in pageConfig")
-		self.gridConfig = config_overrides.pop('gridConfig2017', {})
+		self.gridConfig = config_overrides.get('gridConfig2017', {})
 		self.gridConfig['config_global'] = owner.config_global
 		self.gridConfig['config_page'] = self
 		if gridConfig:
@@ -1920,7 +1920,7 @@ class PageConfig(sdict):
 		   and 'gridConfig' in config_overrides.get('config',{}):
 			raise qshot.ArgumentError('thats just too many gridConfigs, man')
 
-		default_gridConfig_overrides = config_overrides.pop('gridConfig', {})\
+		default_gridConfig_overrides = config_overrides.get('gridConfig', {})\
 			or config_overrides.get('config',{}).pop('gridConfig', {})
 		h.dict_update(gridConfig, default_gridConfig_overrides)
 
