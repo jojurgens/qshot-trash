@@ -344,7 +344,7 @@ class Details(QtGui.QWidget):
 		layout = self.gui.placeholder_shot_tab.parent().layout()
 		self.gui.placeholder_shot_tab.hide()
 
-		self.gui.grid_mainLayout = self.GRID.views().setupLayout(self)
+		self.gui.grid_mainLayout = self.GRID.CONTROLLER.views.setupLayout(self)
 		if UI2:
 			layout.addWidget(self.entity_page.toolBar)
 			layout.addLayout(self.gui.grid_mainLayout)

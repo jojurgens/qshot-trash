@@ -13,9 +13,7 @@ import entity_grid_load
 
 # in herits from qgrid_controller.Controller, which serves NO purpose at the
 # moment. Just considering whether to combine the two
-class Grid(qgrid_controller.Controller):
-	__debug = loggers.register_logger(_LOGNAME+'.Grid').debug
-	__info = loggers.register_logger(_LOGNAME+'.Grid').info
+class PageGrid(qgrid_controller.Controller):
 	_loadlog = loggers.LOADLOG
 	_loadlog2 = loggers.LOADLOG2
 
@@ -27,7 +25,8 @@ class Grid(qgrid_controller.Controller):
 	             parent_widget = None,
 	             modules = None,
 	             gridConfig = None,
-	             subtabNameHack = None):
+	             subtabNameHack = None,
+	             columnConfig = None):
 		import qshot.api
 		assert isinstance(page_type, basestring)
 		assert isinstance(projectname, basestring)
@@ -81,9 +80,9 @@ class Grid(qgrid_controller.Controller):
 			print 'sourcedata mismatch'
 		return self.ENTITY_LIST2
 
-	def _buildGrid(self, columnConfig=None):
-		tm = time.time()
-		self.__debug('Start adding Qgrid to %s' % getattr(self._DADDY, '_NAME', str(self._DADDY)))
+##	def _buildGrid(self, columnConfig=None):
+##		tm = time.time()
+##		self.__debug('Start adding Qgrid to %s' % getattr(self._DADDY, '_NAME', str(self._DADDY)))
 
 		if not columnConfig:
 			if 'columns' in self.modules and callable(self.modules['columns']):
@@ -97,18 +96,34 @@ class Grid(qgrid_controller.Controller):
 				                    gridConfig = self.gridConfig)
 			parentName = getattr(self._DADDY, '_NAME', str(self._DADDY))
 
-		self.CONTROLLER = qgrid_controller.Controller(
-		                                name = '%s/%s' % (self._name, self.projectname),
-		                                APPX = self.appx,
-		                                parent = self._parent_widget,
-		                                classes = self.modules,
-		                                columnConfig = columnConfig.columns,
-		                                #subtabNameHack = self._subtabNameHack,
-		                                **self.gridConfig)
+		super(PageGrid, self).__init__(
+		    #self.CONTROLLER = qgrid_controller.Controller(
+		    name = '%s/%s' % (self._name, self.projectname),
+		    APPX = self.appx,
+		    parent = self._parent_widget,
+		    classes = self.modules,
+		    columnConfig = columnConfig.columns,
+		    #subtabNameHack = self._subtabNameHack,
+		    **self.gridConfig)
+		self.CONTROLLER = self
 		self.CONTROLLER.signal_modelDataEdited.connect(lambda x: self._onDataChanged(**x))
 
 		self._views = self.CONTROLLER.viewManager
 		self.select_rows_by_id = self.CONTROLLER.viewManager.selectRowsById
+##		for x in dir(self.CONTROLLER):
+##			if not x.startswith('__'):
+##				if hasattr(self, x):
+##					print x
+
+##	@property
+##	def gridSourceData(self):
+##		"""Deprecate - only used once"""
+##		id_grid = id(self.ENTITY_LIST2)
+##		id_page = id(self.DADDY.ENTITY_LIST2)
+##		id_cont = id(self.CONTROLLER.DATA.sourceData)
+##		if not id_grid == id_page and id_page is id_cont:
+##			print 'sourcedata mismatch'
+##		return self.ENTITY_LIST2
 
 
 	# big bug: This query is goddamn slow if the sequences have no tasks! 2014-05-02
