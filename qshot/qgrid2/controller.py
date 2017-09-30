@@ -348,7 +348,7 @@ class Controller(QtCore.QObject):
 		                      objectName = self._name
 		)
 
-		model.DATA_EDITED.connect(lambda x: self.signal_modelDataEdited.emit(x))
+		model.modelDataEdited.connect(lambda x: self.signal_modelDataEdited.emit(x))
 
 		model.beforeSort.connect(self.beforeSort)
 		model.afterSort.connect(self.afterSort)

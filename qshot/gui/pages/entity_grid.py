@@ -108,10 +108,9 @@ class Grid(object):
 
 	def _onDataChanged(self, column, rows, value, caller='', highlight=False):
 		"""
-		Usually called when Mode.setData() emits DATA_EDITED. This method calls
-		APP.set_value(), then passes the result on to updateChangedColumn().
-
-		Renamed from _on_data_edited()
+		Usually signalled by Controller.signal_modelDataEdited - as well as Page
+		'save_multiple', 'save_multiple_sep2014', 'save_multiple_jan2017'.
+		This calls APP.set_value(), then passes the result on to updateChangedColumn().
 		"""
 		if caller not in ('Model.setData',
 		                  '_command_delegator>save_multiple_sep2014'):

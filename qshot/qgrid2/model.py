@@ -265,7 +265,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 	__logname = 'qgrid.TreeModel'
 	__debug   = qshot.loggers.register_logger(__logname).debug
 
-	DATA_EDITED = QtCore.pyqtSignal(dict)
+	modelDataEdited = QtCore.pyqtSignal(dict)
 	DATA_SORTED = QtCore.pyqtSignal(int, int, str) # does nothing
 
 	beforeSort = QtCore.pyqtSignal(int, int, bool)
@@ -379,12 +379,12 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		rowDataX = rowObjectX._rowSourceData
 		colConfigX = self.COLUMNS.get(index.column())
 		# The model is NOT updated here, as would be the usual Qt workflow.
-		# Instead, the DATA_EDITED signal is picked up by entity_grid.Grid._onDataChanged()
+		# Instead, the model.modelDataEdited signal is picked up by entity_grid.Grid._onDataChanged()
 		# which calls App.set_value(). The result is passed on to GridInject.updateChangedColumn()
 		# In the future we should reimplement normal updating of the model here,
 		# to make it work outside Qshot
 		# args: colName, rows, value, caller
-		self.DATA_EDITED.emit({'column': colConfigX.code,
+		self.modelDataEdited.emit({'column': colConfigX.code,
 		                       'rows':   [rowDataX],
 		                       'value':  newValue,
 		                       'caller': 'Model.setData'})
