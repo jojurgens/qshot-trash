@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-__all__ = ['PageLayout', 'SearchIconButton', 'SidebarWidget', 'spacer']
+__all__ = ['PageLayout', 'SearchIconButton', 'SidebarParentWidget', 'spacer']
 
 
 import sys
@@ -45,6 +45,14 @@ def WITH(x):
 	return True
 
 class PageLayout(qtw.qWidget):
+	"""
+	Builds the layout and default widgets in a Qshot page. This is probably the
+	messiest class in all of Qshot, but it's too much work to refactor, so leave
+	it as is for now.
+
+	Note that if you set `page_layout._DEBUGLABELS` to `True`, this class adds
+	groupBoxes around most widgets, which makes it easier to figure out what goes where.
+	"""
 	__debug = register_logger(_LOGNAME+'.PageLayout').debug
 
 	def __init__(self, parent, APPX,
@@ -248,11 +256,6 @@ class PageLayout(qtw.qWidget):
 		if 'maya' in sys.executable.lower():
 			widget.hide()
 
-	def set_sidebar_width(self, width):
-		self.__debug('')
-		self.sidebar_widget.setMinimumWidth(width)
-		self.sidebar_widget.setMaximumWidth(width)
-
 
 def _silly_frame(parent, objectName, parentLayout, direction='vertical', tip='', _debug=_DEBUGLABEL):
 	if _debug:
@@ -316,17 +319,16 @@ class _AssetDetails(object): # is this in use?
 		scratch._AssetDetails__load(self, data)
 
 
-class SidebarWidget(qtw.qWidget):
-	__debug = register_logger(_LOGNAME+'.SidebarWidget').debug
+class SidebarParentWidget(qtw.qWidget):
+	__debug = register_logger(_LOGNAME+'.SidebarParentWidget').debug
 
 	def __init__(self, parent, page_type, projectname, has_text_search, sidebar_width, objectName):
 		self.__debug('')
-		super(SidebarWidget, self).__init__(parent, objectName=objectName)
-		self.setObjectName('SidebarWidget')
 		super(SidebarParentWidget, self).__init__(parent, objectName=objectName)
 		self.setObjectName('SidebarParentWidget')
 
-		self.sidebarWidgetMainLayout = qtw.qVBoxLayout(self, 'SidebarWidget.main_layout')
+		self.setMinimumWidth(sidebar_width)
+		self.setMaximumWidth(sidebar_width)
 
 		self.sidebarWidgetMainLayout = qtw.qVBoxLayout(self, 'SidebarParentWidget.main_layout')
 		_debugColor(self)
@@ -336,7 +338,7 @@ class SidebarWidget(qtw.qWidget):
 			# removed a shitbunch from here - tab stuff, i think
 
 		x = _silly_frame(self, 'sidebar_tab', self.sidebarWidgetMainLayout,
-		                 tip = 'sidebar_tab #93js')
+                         tip = 'sidebar_tab #93js')
 		self.sidebar_tab, self._sidebar_layout = x
 		if _DEBUGLABEL:
 			self.sidebar_tab.setMaximumWidth(250)

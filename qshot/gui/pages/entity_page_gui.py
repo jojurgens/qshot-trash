@@ -178,21 +178,21 @@ class EntityPage_Gui(object):
 		"""Build a whole lot of subtabs and right sidebar stuff. This will all be
 		cleaned up and moved to the relevant entity classes and so on"""
 		self.__log.debug('')
+		pageConfig = self.config_page
 		import qshot.gui.pages.page_layout as page_layout
 		self.page_layout = page_layout.PageLayout(self.widget, self.appx,
-		                                          parentName = self.config_page['name'],
-		                                          projectname = self.config_page['projectname'],
-		                                          page_type = self.config_page['page_type'],
-		                                          has_text_search = self.config_page['has_text_search'],
-		                                          sidebar_width = self.config_page['sidebar_width'],
-		                                          hasMainTabs = self.hasMainTabs())
+		                                          parentName    = pageConfig['name'],
+		                                          projectname   = pageConfig['projectname'],
+		                                          page_type     = pageConfig['page_type'],
+		                                          sidebar_width = pageConfig['sidebar_width'],
+		                                          hasMainTabs   = self.hasMainTabs(),
+		                                          has_text_search = pageConfig['has_text_search'],)
 
 		if self.hasMainTabs() and self.isMainTab():
 			self.page_layout.centerTabWidget.blockSignals(True) # huh, why is _onSwitchMainTab getting called
 			self.page_layout.centerTabWidget.currentChanged.connect(lambda *x: self._onSwitchMainTab(*x))
 			self.page_layout.centerTabWidget.blockSignals(False)
 
-		pageConfig = self.config_page
 		pg = self.page_layout
 
 
@@ -213,7 +213,7 @@ class EntityPage_Gui(object):
 			pg._layout_left.insertWidget(2, self.sidebar_right)
 
 		if pageConfig['is_subtab'] or pageConfig.get('hideSidePanelFuckYouVeryMuch'):
-			pg.sidebar_widget.hide()
+			pg.sidebarParent.hide()
 			pg.mainSplitter_rightWidget.hide()
 			pg.mainContentLayout.setContentsMargins(5, 0, 0, 0)
 			pg.centerSplitter_bottomWidget.hide()
@@ -221,7 +221,7 @@ class EntityPage_Gui(object):
 			if pageConfig['has_sidebar']:
 				self.sidebar = self._build_sidebar()
 				if self.sidebar:
-					pg.sidebar_widget._sidebar_layout.addWidget(self.sidebar)
+					pg.sidebarParent._sidebar_layout.addWidget(self.sidebar)
 
 			if pageConfig['has_subtabs']:# and pageConfig.debug['build_subtabs']:
 				self.sub_tabs = self._build_subtabs()
@@ -378,7 +378,7 @@ class EntityPage_Gui(object):
 	def _hide_stuff(self):
 		"""Hide sidebar, subtabs parent widgets when page doesnt have it"""
 		if not self.sidebar:
-			self.page_layout.sidebar_widget.hide()
+			self.page_layout.sidebarParent.hide()
 		if not self.sub_tabs:
 			self.page_layout.centerSplitter_bottomWidget.hide()
 
@@ -448,16 +448,16 @@ class EntityPage_Gui(object):
 		tm = ttm()
 		sidebar = module.SideBar(self.widget,
 		                         config_page=self.config_page,
-		                         SEARCH_FIELD_UGLY_HACK = self.page_layout.sidebar_widget.search_lineedit_UGLY,
+		                         SEARCH_FIELD_UGLY_HACK = self.page_layout.sidebarParent.search_lineedit_UGLY,
 		                         APPX=self.appx)
 
 		# HACK $$af213: The search lineEdit and button are built by
 		# page_layout.SideBarWidget, but then they're connected to the sidebar by
 		# entity_page._build_sidebar()
-		#sidebar.SEARCH_FIELD_UGLY_HACK = self.page_layout.sidebar_widget.search_lineedit_UGLY
+		#sidebar.SEARCH_FIELD_UGLY_HACK = self.page_layout.sidebarParent.search_lineedit_UGLY
 		if qshot.EXECUTABLE == 'rv': # possible conflict w 2.3.8
-			sidebar.mainLayout.insertWidget(0, self.page_layout.sidebar_widget.search_frame)
-		b = sidebar.SEARCH_BUTTON_UGLY_HACK = self.page_layout.sidebar_widget.searchButton_UGLY
+			sidebar.mainLayout.insertWidget(0, self.page_layout.sidebarParent.search_frame)
+		b = sidebar.SEARCH_BUTTON_UGLY_HACK = self.page_layout.sidebarParent.searchButton_UGLY
 
 		b.menu.copyLink_all.connect(
 		    lambda: self._command_delegator('copyLink_all', {'caller': self}))
@@ -727,7 +727,7 @@ class EntityPage_Gui(object):
 
 	def _paneContainers(self):#, sideBarX=False, detailsX=False, editPaneX=False, subTabsX=False):
 		lay = self.page_layout
-		return {'sideBarX': lay.sidebar_widget,
+		return {'sideBarX': lay.sidebarParent,
 		        'detailsX': None,
 		        'editPaneX': lay.mainSplitter_rightWidget,
 		        'subTabsX': lay.centerSplitter_bottomWidget}

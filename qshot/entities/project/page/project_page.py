@@ -23,6 +23,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	    },
 	    'config': {
 	        'has_details': True,
+	        'siderbar_width': 200,
 	        'gridConfig': {
 	            'cardWidth': 300
 	        }
@@ -41,8 +42,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		if self.___BUILT:
 			print 'project.Page.build() called twice'
 		self.___BUILT = True
-
-		self.GUI.page_layout.set_sidebar_width(220)
 
 ##		# inject the toolbar. Have to do this after the ui file has loaded
 ##		toolbar_placeholder = self.GUI.page_layout.gui.toolbar_placeholder
