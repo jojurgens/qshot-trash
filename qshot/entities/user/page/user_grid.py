@@ -9,8 +9,8 @@ from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 LOAD_LOGGING = False
 
-class Grid(qshot.gui.pages.entity_grid.Grid):
-	__debug = register_logger(_LOGNAME+'.Grid').debug
+class PageGrid(qshot.gui.pages.entity_grid.PageGrid):
+	__debug = register_logger(_LOGNAME+'.PageGrid').debug
 
 	def GET_FUCKSHIT(self, filters, load_id=None, limit='NOT IMPLEMENTED'):
 		self.__debug('')
@@ -46,7 +46,7 @@ class Grid(qshot.gui.pages.entity_grid.Grid):
 		return find
 
 if __name__=='__main__':
-	gag = Grid()
+	gag = PageGrid()
 	gug = gag.GET_FUCKSHIT({'active': True,
 	                        'location': 'grini',
 	                        'long_gone': False,

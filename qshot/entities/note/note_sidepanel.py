@@ -385,7 +385,7 @@ class NoteWidget(note_widgets._NoteWidget):
 ##		self.GRID.HACK_SHOW_CLOSED_NOTES = False
 ##		self.GRID.HACK_ON_LOAD_CALLBACK = self._refreshClosedNotesCheckbox
 
-		self.GRID._buildGrid()
+		#self.GRID._buildGrid()
 		self.GRID.view().header().hide()
 		self.GRID.view().setUniformRowHeights(False)
 		#self.GRID.view().setStyleSheet('border: 1px solid rgb({0},{0},{0});'.format(50))
@@ -523,7 +523,7 @@ class NotePanelHeader(note_widgets._NoteWidget):
 
 
 import qshot.config as qshotConfig
-class NoteGrid(grid.Grid):
+class NoteGrid(grid.PageGrid):
 	log = register_logger(_LOGNAME+'.NoteGrid')
 	log.debug2 = log.debug if _note.LOTSALOG else lambda x: x
 
@@ -531,8 +531,6 @@ class NoteGrid(grid.Grid):
 		super(NoteGrid, self).__init__(*args, **kwargs)
 		kwargs['gridConfig']['focusShit'] = False # 3.0
 
-	def _buildGrid(self):
-		super(NoteGrid, self)._buildGrid()
 		# doesnt work:
 		v = self.view2()
 		v.verticalScrollBar().setSingleStep(1);

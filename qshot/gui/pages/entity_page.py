@@ -631,8 +631,8 @@ class EntityPage(__PageDeprecated):
 			# used by Shot, Version, Task, Take etc
 			self.widget.signal_got_sequence_list.connect(self.sidebar.fill_seqlist)
 
-		self.GRID.views().gridView.receivedDropShit.connect(self._on_received_drop)
-		self.GRID.views().boxView.receivedDropShit.connect(self._on_received_drop)
+		self.GRID.CONTROLLER.views.gridView.receivedDropShit.connect(self._on_received_drop)
+		self.GRID.CONTROLLER.views.boxView.receivedDropShit.connect(self._on_received_drop)
 
 		if hasattr(self, '_mixin__init_slots_after_build'):
 			# PlaybackMixin._mixin__init_slots_after_build()
@@ -864,7 +864,7 @@ class EntityPage(__PageDeprecated):
 		self.__log.debug('')
 
 		if self._internal['built']:
-			self.GRID.views().clear()
+			self.GRID.views.clear()
 			self.GRID.view2().setCursor(Qt.ArrowCursor)
 
 			if hasattr(self, 'clearSubtabs'):
@@ -1056,7 +1056,7 @@ class EntityPage(__PageDeprecated):
 ##				self.load(filters=None, caller='_on_sidebar_filters_changed')
 			else:
 				self._loadlog('call views clear()')
-				self.GRID.views().clear()
+				self.GRID.views.clear()
 				crashprint('tagcrash', '_on_sidebar_filters_changed 4')
 		else:
 			crashprint('tagcrash', '_on_sidebar_filters_changed 5')
@@ -1544,7 +1544,7 @@ class EntityPage(__PageDeprecated):
 			rows = self.CONTROLLER.viewUnderMouse().getSelected()
 			raise Exception('not Implemented')
 		else:
-			rows = self.GRID.views().currentView.getSelected()
+			rows = self.GRID.views.currentView.getSelected()
 
 		if not rows:
 			self.showAppMessage('warn', '', 'Nothing selected.')

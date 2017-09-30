@@ -36,7 +36,7 @@ class GridLoader(object):
 	def __init__(self, grid, APPX, project):
 		self.parent = grid
 		import entity_grid
-		isinstance(grid, entity_grid.Grid)
+		isinstance(grid, entity_grid.PageGrid)
 
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'GridLoader', False) # make restartable?
 		self.project = project
@@ -58,7 +58,7 @@ class GridLoader(object):
 	           loadObject=None, **kwargs):
 		self._loadlog("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		#print("%s.load() - caller: %s" % (self.__class__.__name__, caller))
-		caller += 'Grid.load >' # deprecate
+		caller += 'PageGrid.load >' # deprecate
 		if SPLASHSCREEN.VISIBLE:
 			SPLASHSCREEN.showMessage('Loading data', True)
 
@@ -66,7 +66,7 @@ class GridLoader(object):
 		if filters in (None, qshot.NO_VALUE, qshot.NULL):
 			filters = {}
 			if self.DADDY.isSubTab() and self.DADDY.page_type=='Take':
-				# Grid reload BUG: `_current_filters` may not be set on page if it's a subtab.
+				# PageGrid reload BUG: `_current_filters` may not be set on page if it's a subtab.
 				# It is also set on GridLoader. This caused Take subtab to load ALL takes ever created!
 				raise Exception('Take subtab filter hack')
 
@@ -131,7 +131,7 @@ class GridLoader(object):
 
 			# Load results in grid
 			self.fillGrid(entity_list2,
-			              caller='Grid.load',
+			              caller='PageGrid.load',
 			              emit_selection_changed=emit_selection_changed)
 
 			_print_timing_3145(entity_list2, self, TITS)
@@ -150,7 +150,7 @@ class GridLoader(object):
 		CONFIG.LOAD_SETTINGS['extract_thumbs'] = 0
 		tm = time.time()
 		entity_list_obj = self.GET_FUCKSHIT(filters,
-		                                    caller = caller + 'Grid._loadProgressively > ',
+		                                    caller = caller + 'PageGrid._loadProgressively > ',
 		                                    load_secret =  load_secret,
 		                                    query_name = ('q::GridLoader._loadProgressively %s'\
 		                                                  % self.pageType),
@@ -201,7 +201,7 @@ class GridLoader(object):
 			for e in entity_list:
 				e['_thumbnail'] = ''
 
-		self.fillGrid(entity_list, caller='Grid._loadProgressively',
+		self.fillGrid(entity_list, caller='PageGrid._loadProgressively',
 		              emit_selection_changed=emit_selection_changed)
 		_print_timing_9134(entity_list, tm)
 		self.repaint()
@@ -295,7 +295,7 @@ class GridLoader(object):
 
 		else:
 			tasks = read._fetch_linked_tasks(entity_type, entity_list, # fastgrid dont copy entity_list
-			                                 caller='Grid._loadTasks')
+			                                 caller='PageGrid._loadTasks')
 
 			_print_timing_0931(tasks, self, caller, TITS)
 
@@ -714,7 +714,7 @@ class GridLoader(object):
 		# ======================================================================
 		# UPDATE VIEW data
 
-		self._loadlog('Grid.fillGrid > call CONTROLLER.updateView')
+		self._loadlog('PageGrid.fillGrid > call CONTROLLER.updateView')
 ##		self._log.debug2014__ID_DATA___afterLoad = id(entitylist)
 
 		h = grid.CONTROLLER.VIEW.header()
@@ -722,20 +722,20 @@ class GridLoader(object):
 		grid.CONTROLLER.load(entitylist,
 		                     emit_layout_changed = True,
 		                     inject = inject)
-		self._loadlog('Grid.fillGrid > CONTROLLER.updateView DONE')
+		self._loadlog('PageGrid.fillGrid > CONTROLLER.updateView DONE')
 
 		if self.entityList is not grid.CONTROLLER.sourceData():
 			qshot.PRINT('WARNING 9856: Controller data mismatch', dev=True)
 			self.__log.warn('9856: Controller data mismatch')
 
-##		tm, xx = grid._PRTIME('2 - Grid.fillGrid - called controller.updateView', tm)
+##		tm, xx = grid._PRTIME('2 - PageGrid.fillGrid - called controller.updateView', tm)
 
 		# ======================================================================
 
 ##		# this doesnt work on Page, UserPage
 ##		if hasattr(self.DADDY, 'widget'):
 ##			self.DADDY.widget.signal_data_loaded.emit(self.entityList)
-####		#tm, xx = grid._PRTIME('3 - Grid.fillGrid - called controller.updateView', tm)
+####		#tm, xx = grid._PRTIME('3 - PageGrid.fillGrid - called controller.updateView', tm)
 
 		if selectRows or (grid._selected_rows and not inject):
 			selectRows = selectRows or grid._selected_rows
@@ -820,30 +820,30 @@ def _stupid_load_debug(load_secret, loadObject, kwargs, filters):
 def _printtime_0292(self, tm):
 	if _TIMING:
 		tm, xx, message = PRTIME('update entList', self.pageType,
-		                         'Grid.fillGrid - update entity_list', tm)
+		                         'PageGrid.fillGrid - update entity_list', tm)
 		self._loadlog(message)
 
 def _printtime_2415(self, tm):
 	if _TIMING:
 		tm,xx,message = PRTIME('select rows', self.pageType,
-		                       '4 - Grid.fillGrid - select_rows_by_id', tm)
+		                       '4 - PageGrid.fillGrid - select_rows_by_id', tm)
 		self._loadlog(message)
 
 
 def _printtime_3832(self, entitylist, tm):
 	if _TIMING:
 		tm,x,x = PRTIME('afterLoad', self.pageType,
-		                '5A - Grid.fillGrid - LOADED %s %s'\
+		                '5A - PageGrid.fillGrid - LOADED %s %s'\
 		                %(len(entitylist), self.pageType.lower()), tm)
 
 		tm,xx,message = PRTIME('afterLoad', self.pageType,
-		                       '5B - Grid.fillGrid - process'+'Events', tm)
+		                       '5B - PageGrid.fillGrid - process'+'Events', tm)
 		self._loadlog(message)
 
 
 def _print_timing_9281(self, TITS, entity_list2):
 	if _TIMING:
-		msg = TITS.prnt('load 1', self.pageType, 'Grid.load: fetched %i %ss'\
+		msg = TITS.prnt('load 1', self.pageType, 'PageGrid.load: fetched %i %ss'\
 		                % (len(entity_list2), self.pageType.lower()), time_load=True)
 		self._loadlog(msg)
 
@@ -863,7 +863,7 @@ def _print_timing_3838(entity_list_obj, entity_type, self, entity_list, TITS, tm
 
 def _print_timing_3145(entity_list2, self, TITS):
 	if _TIMING:
-		msg = TITS.prnt('load 2', self.pageType, 'Grid.load: loaded %i %ss'
+		msg = TITS.prnt('load 2', self.pageType, 'PageGrid.load: loaded %i %ss'
 		                % (len(entity_list2), self.pageType.lower()))
 		self._loadlog(msg)
 

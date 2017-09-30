@@ -14,6 +14,8 @@ import entity_grid_load
 # in herits from qgrid_controller.Controller, which serves NO purpose at the
 # moment. Just considering whether to combine the two
 class PageGrid(qgrid_controller.Controller):
+	__debug = loggers.register_logger(_LOGNAME+'.PageGrid').debug
+	__info = loggers.register_logger(_LOGNAME+'.PageGrid').info
 	_loadlog = loggers.LOADLOG
 	_loadlog2 = loggers.LOADLOG2
 
@@ -309,7 +311,7 @@ class GridInject(object):
 		ids = [x['id'] for x in rows]
 		if selectRows is True:
 			selectRows = ids
-		self.GRID.LOADER.fillGrid(rows, inject=True, caller='Grid.insertGridRows',
+		self.GRID.LOADER.fillGrid(rows, inject=True, caller='PageGrid.insertGridRows',
 		                          emit_selection_changed=True, highlight=highlight,
 		                          selectRows=selectRows)
 

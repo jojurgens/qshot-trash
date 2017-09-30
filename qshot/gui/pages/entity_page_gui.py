@@ -668,8 +668,8 @@ class EntityPage_Gui(object):
 		            )
 		args['gridConfig']['subtabNameHack'] = subtabNameHack
 
-		self.grid = self.GRID = module.Grid(**args)
-		self.GRID._buildGrid()
+		self.grid = self.GRID = module.PageGrid(**args)
+		#self.GRID._buildGrid()
 		self.gridLoader = self.GRID.LOADER
 		self.CONTROLLER = self.GRID.CONTROLLER
 
