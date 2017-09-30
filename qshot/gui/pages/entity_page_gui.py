@@ -657,8 +657,6 @@ class EntityPage_Gui(object):
 		            project        = self.config_page['project'],
 		            projectname    = self.config_page['projectname'],
 		            name           = self.config_page['name'],
-		            app_id_REFACTOR_2015 = self._app_id,
-
 		            parent_widget  = self.widget,
 		            modules        = self.config_page.classes,
 		            gridConfig     = self.config_page['gridConfig']

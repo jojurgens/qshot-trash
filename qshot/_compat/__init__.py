@@ -12,6 +12,7 @@ class SavedSettings(object):
 	#             defaultGrouping, defaultSorting):
 	def __init__(self, parent):
 		self.DADDY = parent
+		self.appx = parent.appx
 		for k, default in (['columnOrder',    None],
 		                   ['columnsHidden',  None],
 		                   ['columnsHidden',  None],
@@ -72,11 +73,7 @@ class SavedSettings(object):
 		return self.__dict__[key]
 
 	def qsettings(self):
-		if self.DADDY._app_id_REFACTOR_2015:
-			settings = QtCore.QSettings(*self.DADDY._app_id_REFACTOR_2015)
-		else:
-			print '_app_id_REFACTOR_2015 missing'
-			settings = QtCore.QSettings(*qshot.__id__)
+		settings = QtCore.QSettings(*self.appx.__id__)
 		settings.beginGroup('views:'+self.DADDY._name)
 		return settings
 

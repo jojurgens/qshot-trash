@@ -108,15 +108,15 @@ class LogTab(EntityTab):
 				self.setLayout(self._lay)
 
 				self.grid = Controller(self,
-						          lazy = False,
-						          name = 'asdfasf',
-				                  classes = {'GridContextMenuX': Menu},
-						          app_id_REFACTOR_2015 = ['asdsdda2sd', 'dsaas'],
-						          columnConfig = [{'code': 'id', 'private':True, 'width':30},
-						                          {'code': 'time',      'nicename':'Time'},
-						                          {'code': 'operation', 'nicename':'Operation'},
-						                          {'code': 'filepath',  'nicename':'Path'},
-						                          {'code': 'context',   'nicename':'Context'}],
+				                       APPX = parent.appx,
+				                       lazy = False,
+				                       name = 'asdfasf',
+				                       classes = {'GridContextMenuX': Menu},
+				                       columnConfig = [{'code': 'id', 'private':True, 'width':30},
+				                                       {'code': 'time',      'nicename':'Time'},
+				                                       {'code': 'operation', 'nicename':'Operation'},
+				                                       {'code': 'filepath',  'nicename':'Path'},
+				                                       {'code': 'context',   'nicename':'Context'}],
 						          data = None)
 				self._lay.addWidget(self.grid.gridView)
 

@@ -381,11 +381,6 @@ class NoteWidget(note_widgets._NoteWidget):
 				        'fiskeFett': 3242342,
 				        'junior': True}
 				    )
-		#if qshot.QSHOT_3:
-		#	args['app_id_REFACTOR_2015'] = qshot.__id__
-		#else:
-		#	args['app_id'] = qshot.__id__
-        #
 		self.GRID = NoteGrid(**args)
 ##		self.GRID.HACK_SHOW_CLOSED_NOTES = False
 ##		self.GRID.HACK_ON_LOAD_CALLBACK = self._refreshClosedNotesCheckbox

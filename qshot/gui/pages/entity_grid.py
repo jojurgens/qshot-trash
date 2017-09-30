@@ -24,11 +24,22 @@ class Grid(qgrid_controller.Controller):
 	             project = None,
 	             projectname = '',
 	             name = '',
-	             app_id_REFACTOR_2015 = None,
 	             parent_widget = None,
 	             modules = None,
 	             gridConfig = None,
 	             subtabNameHack = None):
+		import qshot.api
+		assert isinstance(page_type, basestring)
+		assert isinstance(projectname, basestring)
+		assert isinstance(name, basestring)
+		assert isinstance(parent_widget, QtGui.QWidget)
+		assert gridConfig is None or isinstance(gridConfig, dict)
+		assert modules is None or isinstance(modules, dict)
+
+		import qshot.core.application
+		assert isinstance(APPX, qshot.core.application.Application)
+		##assert isinstance(project, dict) or 'CachedEntity' in str(project)
+
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'Grid')
 		assert self in self.appx.registry.connected_widgets['Grid']
 
@@ -49,7 +60,6 @@ class Grid(qgrid_controller.Controller):
 		self._name = name
 		self._parent_widget = parent_widget
 		self.modules = modules or {}
-		self._app_id_REFACTOR_2015 = app_id_REFACTOR_2015
 		self.ENTITY_LIST2 = []
 		self.RECEIVED = []
 		self._selected_rows = []
@@ -90,7 +100,6 @@ class Grid(qgrid_controller.Controller):
 		self.CONTROLLER = qgrid_controller.Controller(
 		                                name = '%s/%s' % (self._name, self.projectname),
 		                                APPX = self.appx,
-		                                app_id_REFACTOR_2015 = self._app_id_REFACTOR_2015,
 		                                parent = self._parent_widget,
 		                                classes = self.modules,
 		                                columnConfig = columnConfig.columns,

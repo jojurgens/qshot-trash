@@ -128,9 +128,9 @@ class TaskFilterBox(QtGui.QFrame):
 		#self.mainLayout.setSpacing(0)
 		self.mainLayout.setContentsMargins(5,10,5,10) # ltrb
 
-		self.grid = Controller(self,
+		self.grid = Controller(parent = self,
+		                       APPX = self.appx,
 				               name = 'asdfasf',
-				               app_id_REFACTOR_2015 = ['asdas', 'asd'],
 				               columnConfig = self._columns,
 				               showGridLines = False,
 				               prettyBlue = True,

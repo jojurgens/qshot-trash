@@ -118,8 +118,6 @@ class Controller(QtCore.QObject):
 		         classes = None,
 		         name = '',
 	             subtabNameHack = None,
-		         app_id = None,
-	             app_id_REFACTOR_2015 = None,
 	             APPX = None,
 		         data = None,
 		         columnConfig = None,
@@ -183,19 +181,21 @@ class Controller(QtCore.QObject):
 		self.__debug('')
 		self.DICT = self.__dict__
 		super(Controller, self).__init__(parent)
+		if swallow.get('app_id'):
+			raise qshot.FUCK_THIS_SHIT('app_id')
+		if swallow.get('app_id_REFACTOR_2015'):
+			raise qshot.FUCK_THIS_SHIT('app_id_REFACTOR_2015')
 
-		if APPX:
-			self.appx = qshot.core.connect_to_app2(self, APPX, 'Controller')
-		else:
-			self.appx = None
+		if not APPX:
+			raise qshot.FUCK_THIS_SHIT('APPX')
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'Controller')
+
 		self._initialArguments = locals().copy()
 		del(self._initialArguments['self'])
 
 		if not name:
 			print ValueError('You must define a unique name for this group of views')
-		if not app_id_REFACTOR_2015:
-			app_id_REFACTOR_2015
-		self._app_id_REFACTOR_2015 = app_id_REFACTOR_2015
+
 		self._name = name
 		self._subtabNameHack = subtabNameHack
 		self.gridView = None
@@ -888,11 +888,7 @@ class Controller(QtCore.QObject):
 
 
 	def __qsettings(self):
-		if self._app_id_REFACTOR_2015:
-			settings = QtCore.QSettings(*self._app_id_REFACTOR_2015) #qshot.__id__: ('qshot', '2.3.1b')
-		else:
-			print '_app_id_REFACTOR_2015 missing'
-			settings = QtCore.QSettings(*qshot.__id__)# eg ('qshot', '2.3.1b')
+		settings = QtCore.QSettings(*self.appx.__id__)
 		settings.beginGroup('views:'+self._name)
 		return settings
 
