@@ -287,7 +287,6 @@ def save(self, widget, colname, value):
 			return
 
 		# Call GRID._onDataChanged()
-		# This performs the actual saving and injects the updated data in the grid
 		if not self.gui.f_id.text():
 			self.appx.gui.show_error('No shot selected')
 			return
@@ -298,6 +297,7 @@ def save(self, widget, colname, value):
 		if not self.current_entity:
 			self.appx.gui.show_warning('No shot loaded')
 
+		# Do the actual saving and injects the updated data in the grid
 		self.GRID._onDataChanged(column = colname,
 		                         rowdata = {'entity_type': 'Shot',
 		                                    'id': int(self.gui.f_id.text())},

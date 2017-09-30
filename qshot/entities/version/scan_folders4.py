@@ -64,7 +64,7 @@ PRINT(__file__    , flush=False)
 PRINT(sys.argv[1:], flush=True)
 
 def _debug_raise(message):
-	#raise DeprecationWarning(message)
+	raise DeprecationWarning(message)
 	warnings.warn(message)
 
 #@_timing

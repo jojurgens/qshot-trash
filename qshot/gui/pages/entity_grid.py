@@ -11,7 +11,9 @@ else:
 	import qshot.qgrid2.controller as qgrid_controller
 import entity_grid_load
 
-class Grid(object):
+# in herits from qgrid_controller.Controller, which serves NO purpose at the
+# moment. Just considering whether to combine the two
+class Grid(qgrid_controller.Controller):
 	__debug = loggers.register_logger(_LOGNAME+'.Grid').debug
 	__info = loggers.register_logger(_LOGNAME+'.Grid').info
 	_loadlog = loggers.LOADLOG
@@ -31,6 +33,9 @@ class Grid(object):
 		assert self in self.appx.registry.connected_widgets['Grid']
 
 		self._DADDY = DADDY # never accessed?
+
+		# The methods in GridInject really belong to the main Grid class, but we
+		# keep them in a separate class for the time being
 		self.gridUpdater = GridInject(self)
 		self._pageGui = DADDY
 		if hasattr(DADDY, 'DADDY'):

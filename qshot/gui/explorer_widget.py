@@ -250,7 +250,7 @@ class ExplorerWidget(QtGui.QWidget):
 ##		self.sub_panel.addTab(self.tab_debug, 'Debug')
 
 
-		self.tab_fileinfo = fileinfo_widget.FileInfoWidget(self, SUBTAB_ARGS['app_id'])
+		self.tab_fileinfo = fileinfo_widget.FileInfoWidget(self, self.appx.__id__)
 		self.sub_panel = None
 		self.tab_debug = None
 		splitter.addWidget(self.treewidget)
@@ -955,7 +955,7 @@ def demo(rootdir):
 ##	class APP(Application):
 ##		__id__ = ('dsd','sd')
 ##		__name__ = 'sdsldkslkd'
-##	
+##
 ##	test = ExplorerWidget(None, APPX=qapp,
 ##	                      rootdir=os.path.dirname(os.path.dirname(ex.__file__)),
 ##		                  SUBTAB_ARGS={'page_type':'Shot',
@@ -977,7 +977,7 @@ from qshot.core import Application
 class APP(Application):
 	__id__ = ('dsd','sd')
 	__name__ = 'sdsldkslkd'
-	
+
 app = APP()
 import qshot.gui.explorer_widget as ex
 reload(ex)

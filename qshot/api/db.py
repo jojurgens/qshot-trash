@@ -360,12 +360,6 @@ class ConnectionWrapper(object): # Will be deprecated - waste of time
 	             session = None,
 	             _timing = None,
 	             auto_close = True):
-
-		if session:
-			raise DeprecationWarning('sqlalchemy.session')
-##			import sqlalchemy.orm.session
-##			if not isinstance(session, sqlalchemy.orm.session.Session):
-##				raise TypeError('session must be instance of sqlalchemy.orm.session.Session')
 		if connection:
 			import MySQLdb.connections
 			if not isinstance(session, MySQLdb.connections.Connection):

@@ -516,6 +516,7 @@ class EntityPage(__PageDeprecated):
 		self.GUI.build()
 
 		self.GRID = self.GUI.GRID
+
 		self.CONTROLLER = self.GUI.CONTROLLER
 		self.toolBar = self.GUI.toolBar
 		self.sub_tabs = self.GUI.sub_tabs
@@ -685,7 +686,7 @@ class EntityPage(__PageDeprecated):
 			else:
 				return self.tab_details
 
-	def __data():pass
+	def __loadGrid():pass
 
 
 	def load(self, filters=None, clear=True, force=False, inject=None,

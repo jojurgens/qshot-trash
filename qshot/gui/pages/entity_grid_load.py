@@ -756,15 +756,10 @@ class GridLoader(object):
 	def entityList(self):
 		return self.parent.ENTITY_LIST2
 
-##	@property
-##	def grid(self):
-##		return self.parent.ENTITY_LIST2
-
 	def _debug_info(self):
 		return {'ERRLOG': 'not implemented'}
 
 	def repaint(self):
-		#print ('\n' + ('+' * 100)) * 15
 		self.parent.view2().repaint()
 
 
