@@ -161,27 +161,8 @@ class Grid(object):
 		# Todo: highligh cells
 		self.gridUpdater.updateChangedColumn(changed, highlight=len(changed)>1)
 
-		#for entry in changed_records:
-		#	self._after_data_changed(column, value, changed, highlight=highlight)
 		self.appx.window.setCursor(Qt.ArrowCursor)
 		#self._emit_layoutChanged()
-
-
-	def __after_data_changed(self, colName, value, changed_records, highlight=False):
-		'''Called by set_task_value, set_task_comment_status, set_task_artist
-		- after an edit has been saved to the database'''
-		if changed_records:
-			self.__debug('update data after database commit: %s.%s = %s' \
-			             % (changed_records[0], colName, value))
-		else:
-			self.__debug('No changes saved: %s = %s' % (colName, value))
-
-		#import qshot.gui.pages.entity_page_scratch as entity_page_scratch
-
-		for record in changed_records:
-			self._updateChangedColumn(colName, changed_records,
-			                          highlight=highlight)
-		self._emit_layoutChanged()
 
 
 	def __qgrid(): pass
@@ -456,8 +437,6 @@ class GridInject(object):
 		  save_multiple_sep2014
 		  right click solan shot menus
 		  inject_task
-		  Grid._after_data_changed (which is called by _on_data_edited, set_task_value,
-		                            set_task_comment_status, set_task_artist)
 		"""
 		# TODO: Merge entity_grid._onDataChanged / entity_grid.inject_update_records
 		# TODO: Move to Controller
