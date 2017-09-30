@@ -887,54 +887,6 @@ class Controller(QtCore.QObject):
 	def __settings(self):pass
 
 
-	def __qsettings(self):
-		settings = QtCore.QSettings(*self.appx.__id__)
-		settings.beginGroup('views:'+self._name)
-		return settings
-
-
-	def __getSavedSettings(self):
-		tm = time.time()
-		if self._name=='TaskNotes/bolla': # incompatibility w 2.4
-			settings = {}
-		else:
-			qsettings = self._qsettings()
-			settings = dict((k, qsettings.value(k)) for k in qsettings.allKeys())
-
-		# set defaults if first load
-		settings['columnsHidden']   = settings.get('columnsHidden', [])
-		settings['columnsVisible']  = settings.get('columnsVisible', [])
-		settings['columnsWidth']    = settings.get('columnsWidth', {})
-		settings['grouping2']       = settings.get('grouping2')
-
-##		if settings['grouping2']:
-##			try:
-##				# bugfix hack - grouping saved wrong
-##				settings['grouping2']['columns'][0]['column']
-##				settings['grouping2'] = None
-##			except:
-##				# probably okay
-##				pass
-
-		self.__debug('Read settings in %s seconds' % round(time.time()-tm, 3))
-		return settings
-
-
-
-
-	def __settingsRestore(self): #  # deprecate? - well, some guis may need it?
-		'''Triggered by _qgrid_menus.MenuView.restoreDefaults'''
-		self.__debug('')
-##		print 'settings keys:', map(str, self._qsettings().allKeys())
-		self._qsettings().clear()
-		self._RESTORED_DEFAULTS = True
-
-		QtGui.QMessageBox.information(self.views.centralwidget,
-		                              'Restored grid defaults',
-		                              'Restart Qshot to see changes',
-		                              QtGui.QMessageBox.Ok)
-
-
 	def settingsApply(self, *x): # not sure if and when this is used
 		self.__debug('')
 
@@ -944,49 +896,6 @@ class Controller(QtCore.QObject):
 
 		self.COLUMNS.setColumnsWidth(self.savedSettings['columnsWidth'])
 		self.gridView.setColumnWidths()
-
-
-	def __settingsSave(self): # move to qtlib_window
-		self.__debug('write settings to views:'+self._name)
-
-		if hasattr(self, '_RESTORED_DEFAULTS'):
-			# The user has just restored defaults, so don't write the
-			# current settings over again.
-			self.__debug('Cancel settingsSave')
-			return
-
-		qsettings = self._qsettings()
-
-		if _HEADER_STATE:
-			qsettings.setValue('headerState', self.gridView.header().saveState())
-		else:
-			columnsWidth_current = self.gridView.getColumnWidths().items()
-			columnsWidth_current = dict((k,v) for k,v in columnsWidth_current if v>0)
-			columnsWidth_saved = self.savedSettings.get('columnsWidth', {})
-			columnsWidth_saved.update(columnsWidth_current)
-
-			for col in self.COLUMNS:
-				if col.saveWidthMinimum \
-				   and columnsWidth_saved.get(col.code, 9999)<col.saveWidthMinimum:
-					columnsWidth_saved[col.code] = col.saveWidthMinimum
-				if not col.saveWidth:
-					columnsWidth_saved.pop(col.code,None)
-
-			qsettings.setValue('currentView',    self.viewManager.currentViewType),
-			qsettings.setValue('columnsWidth',   columnsWidth_saved)
-			qsettings.setValue('columnsHidden',  [c['name'] for c in self.COLUMNS.getHidden()])
-			qsettings.setValue('columnsVisible', [c['name'] for c in self.COLUMNS.getVisible()])
-			qsettings.setValue('columnOrder',    [c['name'] for c in self.gridView.getColumnOrder()])
-			qsettings.setValue('sort',           self.MODEL.modelSortConfig)
-			qsettings.setValue('grouping2',      self.gridConfig['grouping2'])
-			try:
-				slected = map(int, [x.sourcedata['id'] \
-				                    for x in self.VIEW.getSelected()])
-				qsettings.setValue('selected',       slected)
-			except Exception as err:
-				print 'Saving grid selection failed:', repr(err)
-		#qsettings.setValue('grouping_NEW_CONFIG', self.gridConfig['grouping_NEW_CONFIG'])
-		qsettings.endGroup()
 
 
 	def __misc_qgrid(): pass
