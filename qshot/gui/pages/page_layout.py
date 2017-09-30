@@ -38,7 +38,15 @@ def WITH(x):
 class PageLayout(qtw.qWidget):
 	__debug = register_logger(_LOGNAME+'.PageLayout').debug
 
-	def __init__(self, parent, APPX, config_page, classes=None, page=None):
+	def __init__(self, parent, APPX,
+	             classes = None,
+	             parentName = '',
+	             projectname = 'ViggoVaskerTissen',
+	             page_type = '',
+	             has_text_search = False,
+	             sidebar_width = None,
+	             hasMainTabs=False):
+		assert isinstance(hasMainTabs, bool), TypeError('hasMainTabs')
 		super(PageLayout, self).__init__(parent, 'PageLayout')
 		self.__debug('')
 
@@ -51,6 +59,12 @@ class PageLayout(qtw.qWidget):
 			_COLORS['color_index'] = 1
 
 		self.DICT = self.__dict__
+		self._config = {'name': parentName,
+		                'projectname': projectname,
+		                'page_type': page_type,
+		                'has_text_search': has_text_search,
+		                'sidebar_width': sidebar_width,
+		                'hasMainTabs': hasMainTabs}
 
 		if not hasattr(self, '_classes'):
 			if hasattr(self.__class__, '__classes__'):
@@ -59,9 +73,6 @@ class PageLayout(qtw.qWidget):
 				self._classes = {}
 		if classes:
 			self._classes.update(classes)
-
-		self.config_page = config_page
-		self.page = page
 
 		self.build()
 		self._setup_subtabs()
@@ -74,25 +85,24 @@ class PageLayout(qtw.qWidget):
 		self.__debug('')
 		self.mainPageLayout = qtw.qHBoxLayout(self, 'mainPageLayout')
 
-		if self.page.GUI.hasMainTabs():
+		if self._config['hasMainTabs']:
 			# this is parented later, but we need it BEFORE building grids, in order
 			# to hook up signals
 			self.centerTabWidget = \
-			    stfl.StatefulTabWidget(self, self.config_page['name']+'/centerTabWidget')
+			    stfl.StatefulTabWidget(self, self._config['name']+'/centerTabWidget')
 			self.centerTabWidget.setDocumentMode(True)
 
 		if WITH(self.mainPageLayout):
 			if _DEBUG:
 				self.mainPageLayout.addWidget(RotatedLabel('mainPageLayout'))
 
-			self.sidebar_widget = SidebarWidget(self, self.config_page,
-			                                    self.config_page['name']+'/SidebarWidget')
-			TIP(self.sidebar_widget, 'sidebar_widget #7182')
-
-			if _DEBUG:
-				x,y = _silly_frame(self, u'SidebarWidget', self.mainPageLayout,
-                             'vertical', tip = 'SidebarWidget #3fga')
-				y.addWidget(self.sidebar_widget)
+			self.sidebarParent = SidebarParentWidget(self, self._config['page_type'],
+			                                         self._config['projectname'],
+			                                         self._config['has_text_search'],
+			                                         self._config['sidebar_width'],
+			                                         self._config['name']+'/SidebarParentWidget')
+			TIP(self.sidebarParent, 'sidebarParent #7182')
+			_debugColor(self.sidebarParent)
 			else:
 				self.main_tabWidget = qtw.qWidget(self, objectName='main_tabWidget 23323')
 				self.mainPageLayout.addWidget(self.sidebar_widget)
@@ -101,7 +111,7 @@ class PageLayout(qtw.qWidget):
 
 	def _add_splitter_main_vertical(self):
 		self.splitter_main_vertical = \
-		    stfl.StatefulSplitter(self, self.config_page['name']+'/splitter_mainx',
+		    stfl.StatefulSplitter(self, self._config['name']+'/splitter_mainx',
 		                              stretchFactor = [(0,1),(1,0)],
 		                              initialSize = (None, 100),
 		                              collapse = True)
@@ -154,7 +164,7 @@ class PageLayout(qtw.qWidget):
 						# splitter_center contains the upper grid and the lower subtabs
 						self.centerSplitter = \
 						    stfl.StatefulSplitter(self,
-						                          self.config_page['name']+'/splitter_center',
+						                          self._config['name']+'/splitter_center',
 						                          initialSize = (None, 100),
 						                          stretchFactor = [(0,1),(1,0)])
 						TIP(self.centerSplitter, self.centerSplitter.objectName() +' #292s')
@@ -197,14 +207,14 @@ class PageLayout(qtw.qWidget):
 		if _DEBUG:
 			self.grid_mainLayout.insertWidget(0, QtGui.QLabel('pageLayout.grid_mainLayout'))
 
-		if self.page.GUI.hasMainTabs():
+		if self._config['hasMainTabs']:
 			TIP(self.centerTabWidget, 'centerTabWidget #0303-2')
 			self.centerTabWidget.setDocumentMode(True)
 			self.centerSplitter_topLayout.addWidget(self.centerTabWidget)
 
 			gridWidget = qtw.qWidget(self, 'gridWidget')
 			gridWidget.setLayout(self.grid_mainLayout)
-			self.centerTabWidget.addTab(gridWidget, self.config_page['page_type']+' List')
+			self.centerTabWidget.addTab(gridWidget, self._config['page_type']+' List')
 			self.centerTabWidget.setTabIcon(0, qicons.gui.grid.getQIcon())
 			#self.centerTabWidget.setTabIcon(2, qicons.shotgun.Shot.getQIcon())
 			# space below tabBar
@@ -302,14 +312,12 @@ class _AssetDetails(object): # is this in use?
 class SidebarWidget(qtw.qWidget):
 	__debug = register_logger(_LOGNAME+'.SidebarWidget').debug
 
-	def __init__(self, parent, config_page, objectName=''):
+	def __init__(self, parent, page_type, projectname, has_text_search, sidebar_width, objectName):
 		self.__debug('')
 		super(SidebarWidget, self).__init__(parent, objectName=objectName)
 		self.setObjectName('SidebarWidget')
-		self.config_page = config_page
-
-		self.setMinimumWidth(config_page['sidebar_width'])
-		self.setMaximumWidth(config_page['sidebar_width'])
+		super(SidebarParentWidget, self).__init__(parent, objectName=objectName)
+		self.setObjectName('SidebarParentWidget')
 
 		self.sidebarWidgetMainLayout = qtw.qVBoxLayout(self, 'SidebarWidget.main_layout')
 
@@ -355,36 +363,36 @@ class SidebarWidget(qtw.qWidget):
 			self.search_layout.addWidget(self.searchButton_UGLY)
 			spacer(self.search_layout, 1, 15)
 
-			self._buildSearchField(config_page)
+			self._buildSearchField(page_type, projectname, has_text_search)
 			self.search_layout.addWidget(self.search_lineedit_UGLY)
 
 
-	def _buildSearchField(self, config_page):
+	def _buildSearchField(self, page_type, projectname, has_text_search):
 		# HACK $$af213: The search lineEdit and button are built by
-		# page_layout.SideBarWidget, but then they're connected to the sidebar by
+		# page_layout.SidebarParentWidget, but then they're connected to the sidebar by
 		# entity_page._build_sidebar()
 		cnf = CONFIG2.default_page_config
-		prj = config_page['projectname']
-		if config_page['page_type'] == 'Shot'\
-		   and CONFIG.devoptions.OMINIBAR_SHOTSEARCH:
-			self.search_lineedit_UGLY = omniShotSearch(self, config_page['projectname'])
+		prj = projectname
+		if page_type == 'Shot'\
+           and CONFIG.devoptions.OMINIBAR_SHOTSEARCH:
+			self.search_lineedit_UGLY = omniShotSearch(self, projectname)
 		else:
 			self.search_lineedit_UGLY = SearchField(self)
 
 		# deprecating auto search with delay - fow noe, anyway
-		if CONFIG.devoptions.TEXT_SEARCH_DELAY is not None:
-			delay = cnf['textsearch_delay']
-			self.search_lineedit_UGLY.setDelay(
-				    delay.get(prj, delay['default']))
-
-			minLength = cnf['textsearch_minimumLength']
-			self.search_lineedit_UGLY.setMinimumLength(
-				    minLength.get(prj, minLength['default']))
+		##if CONFIG.devoptions.TEXT_SEARCH_DELAY is not None:
+		##	delay = cnf['textsearch_delay']
+		##	self.search_lineedit_UGLY.setDelay(
+		##	    delay.get(prj, delay['default']))
+	##
+		##	minLength = cnf['textsearch_minimumLength']
+		##	self.search_lineedit_UGLY.setMinimumLength(
+		##	    minLength.get(prj, minLength['default']))
 
 		TIP(self.search_lineedit_UGLY, 'SearchField #af213')
 		self.search_lineedit_UGLY.setPlaceholderText('Search (Control-F)')
 
-		if not self.config_page['has_text_search']:
+		if not has_text_search:
 			self.search_lineedit_UGLY.setDisabled(True)
 
 

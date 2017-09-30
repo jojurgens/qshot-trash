@@ -180,7 +180,12 @@ class EntityPage_Gui(object):
 		self.__log.debug('')
 		import qshot.gui.pages.page_layout as page_layout
 		self.page_layout = page_layout.PageLayout(self.widget, self.appx,
-		                                          self.config_page, page=self.DADDY)
+		                                          parentName = self.config_page['name'],
+		                                          projectname = self.config_page['projectname'],
+		                                          page_type = self.config_page['page_type'],
+		                                          has_text_search = self.config_page['has_text_search'],
+		                                          sidebar_width = self.config_page['sidebar_width'],
+		                                          hasMainTabs = self.hasMainTabs())
 
 		if self.hasMainTabs() and self.isMainTab():
 			self.page_layout.centerTabWidget.blockSignals(True) # huh, why is _onSwitchMainTab getting called
