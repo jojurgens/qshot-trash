@@ -513,7 +513,7 @@ class Details(QtGui.QWidget):
 
 		sourcedata = self.DADDY.GRID.CONTROLLER.sourceData()
 		#self.GRID.CONTROLLER.updateView(sourcedata)
-		self.GRID._afterLoad(sourcedata)
+		self.GRID.LOADER.fillGrid(sourcedata)
 		self.GRID.LOADER._current_filters = daddyGrid_currentFilters
 		self.select_rows_like_daddy()
 		# scroll to row

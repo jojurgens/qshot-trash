@@ -130,9 +130,9 @@ class GridLoader(object):
 			_print_timing_9281(self, TITS, entity_list2)
 
 			# Load results in grid
-			self._afterLoad(entity_list2,
-			                caller='Grid.load',
-			                emit_selection_changed=emit_selection_changed)
+			self.fillGrid(entity_list2,
+			              caller='Grid.load',
+			              emit_selection_changed=emit_selection_changed)
 
 			_print_timing_3145(entity_list2, self, TITS)
 
@@ -201,8 +201,8 @@ class GridLoader(object):
 			for e in entity_list:
 				e['_thumbnail'] = ''
 
-		self._afterLoad(entity_list, caller='Grid._loadProgressively',
-		                emit_selection_changed=emit_selection_changed)
+		self.fillGrid(entity_list, caller='Grid._loadProgressively',
+		              emit_selection_changed=emit_selection_changed)
 		_print_timing_9134(entity_list, tm)
 		self.repaint()
 
@@ -646,11 +646,11 @@ class GridLoader(object):
 			self.DADDY.clearSubtabs()
 
 
-	def _afterLoad(self, entitylist=None, inject=False,
-	               LOAD_ID_deprecated=None,
-	               emit_selection_changed=False, caller='?',
-	               selectRows=None,
-	               highlight=0, highlightColor=None):
+	def fillGrid(self, entitylist=None, inject=False,
+	             LOAD_ID_deprecated=None,
+	             emit_selection_changed=False, caller='?',
+	             selectRows=None,
+	             highlight=0, highlightColor=None):
 		grid = self.parent
 
 		nonetype = type(None)
@@ -665,7 +665,7 @@ class GridLoader(object):
 		assert isinstance(selectRows, (nonetype,list,tuple))
 		assert isinstance(highlight, int)
 
-		message =  ('%s._afterLoad() - %s entities; called from %s' \
+		message =  ('%s.fillGrid() - %s entities; called from %s' \
 		            % (self.__class__.__name__, len(entitylist), caller))
 		self._loadlog(message)
 ##		if inject:
@@ -714,7 +714,7 @@ class GridLoader(object):
 		# ======================================================================
 		# UPDATE VIEW data
 
-		self._loadlog('Grid._afterLoad > call CONTROLLER.updateView')
+		self._loadlog('Grid.fillGrid > call CONTROLLER.updateView')
 ##		self._log.debug2014__ID_DATA___afterLoad = id(entitylist)
 
 		h = grid.CONTROLLER.VIEW.header()
@@ -722,20 +722,20 @@ class GridLoader(object):
 		grid.CONTROLLER.load(entitylist,
 		                     emit_layout_changed = True,
 		                     inject = inject)
-		self._loadlog('Grid._afterLoad > CONTROLLER.updateView DONE')
+		self._loadlog('Grid.fillGrid > CONTROLLER.updateView DONE')
 
 		if self.entityList is not grid.CONTROLLER.sourceData():
 			qshot.PRINT('WARNING 9856: Controller data mismatch', dev=True)
 			self.__log.warn('9856: Controller data mismatch')
 
-##		tm, xx = grid._PRTIME('2 - Grid._afterLoad - called controller.updateView', tm)
+##		tm, xx = grid._PRTIME('2 - Grid.fillGrid - called controller.updateView', tm)
 
 		# ======================================================================
 
 ##		# this doesnt work on Page, UserPage
 ##		if hasattr(self.DADDY, 'widget'):
 ##			self.DADDY.widget.signal_data_loaded.emit(self.entityList)
-####		#tm, xx = grid._PRTIME('3 - Grid._afterLoad - called controller.updateView', tm)
+####		#tm, xx = grid._PRTIME('3 - Grid.fillGrid - called controller.updateView', tm)
 
 		if selectRows or (grid._selected_rows and not inject):
 			selectRows = selectRows or grid._selected_rows
@@ -834,24 +834,24 @@ def _stupid_load_debug(load_secret, loadObject, kwargs, filters):
 def _printtime_0292(self, tm):
 	if _TIMING:
 		tm, xx, message = PRTIME('update entList', self.pageType,
-		                         'Grid._afterLoad - update entity_list', tm)
+		                         'Grid.fillGrid - update entity_list', tm)
 		self._loadlog(message)
 
 def _printtime_2415(self, tm):
 	if _TIMING:
 		tm,xx,message = PRTIME('select rows', self.pageType,
-		                       '4 - Grid._afterLoad - select_rows_by_id', tm)
+		                       '4 - Grid.fillGrid - select_rows_by_id', tm)
 		self._loadlog(message)
 
 
 def _printtime_3832(self, entitylist, tm):
 	if _TIMING:
 		tm,x,x = PRTIME('afterLoad', self.pageType,
-		                '5A - Grid._afterLoad - LOADED %s %s'\
+		                '5A - Grid.fillGrid - LOADED %s %s'\
 		                %(len(entitylist), self.pageType.lower()), tm)
 
 		tm,xx,message = PRTIME('afterLoad', self.pageType,
-		                       '5B - Grid._afterLoad - process'+'Events', tm)
+		                       '5B - Grid.fillGrid - process'+'Events', tm)
 		self._loadlog(message)
 
 
@@ -930,7 +930,7 @@ def extract_entitylist(entitylist):
 	qshot.QGRID_ENTITY
 	#if qshot.QGRID_ENTITY: # fastgrid
 	assert isinstance(entitylist, api.EntityList)
-	# Dont test this, as 
+	# Dont test this, as
 	for x in entitylist:
 		if qshot.QGRID_ENTITY:
 			assert isinstance(x, api.Entity)

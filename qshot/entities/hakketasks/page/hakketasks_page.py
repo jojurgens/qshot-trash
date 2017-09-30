@@ -14,7 +14,7 @@ class HakkeLoadManager(qshot.gui.pages.entity_page.LoadManager):
 	def load(self, *args, **kwargs):
 		import qshot.entities.hakketasks.page.hakketasks_read as read
 		data = read.read()
-		self.page.GRID.LOADER._afterLoad(data)
+		self.page.GRID.LOADER.fillGrid(data)
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'hakketasks'

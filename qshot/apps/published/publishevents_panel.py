@@ -138,8 +138,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 ##		for x in publishevents:
 ##			x['entity_type'] = 'PublishEvent'
 ##
-##		self.GRID._afterLoad(publishevents, emit_selection_changed=True,
-##		                     caller='FileStructure Page.load')
+##		self.GRID.LOADER.fillGrid(publishevents, emit_selection_changed=True,
+##		                                     caller='FileStructure Page.load')
 
 
 def standalone(parent, config_global):

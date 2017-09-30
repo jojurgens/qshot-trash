@@ -113,7 +113,7 @@ def load(self, entities, filters=None):
 ##		if job['id'] in job_summaries:
 ##			job.update(job_summaries[job['id']])
 
-	self.GRID._afterLoad(jobs, emit_selection_changed=True, caller='Render Page.load')
+	self.GRID.LOADER.fillGrid(jobs, emit_selection_changed=True, caller='Render Page.load')
 
 
 

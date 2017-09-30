@@ -46,7 +46,7 @@ TM_IMPORT = round(time.time()-TM_IMPORT, 3)
 ##		data = machines.workstations()._names.values()
 ##		data = machines._names.values()
 ##		data = [x.__dict__ for x in data]
-##		self.page.GRID.LOADER._afterLoad(data)
+##		self.page.GRID.LOADER._afte2rLoad(data)
 
 
 class Page(qshot.gui.pages.entity_page.EntityPage):

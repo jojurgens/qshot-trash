@@ -52,7 +52,7 @@ class LoadManager(qshot.gui.pages.entity_page.LoadManager):
 		assert query._raw is None
 		#query.execute(True)
 
-		self.page.GRID.LOADER._afterLoad(query)
+		self.page.GRID.LOADER.fillGrid(query)
 
 
 class Page(qshot.gui.pages.entity_page.EntityPage2): # Refactor Page.__init__ @934034

@@ -24,5 +24,5 @@ class Page(page.Page):
 		return
 		filters = self.toolBar.getFilters()
 		files = scratch.load(parentEntity, **filters)
-		self.GRID._afterLoad(files, emit_selection_changed=True,
-		                     caller='FileStructure Page.load')
+		self.GRID.LOADER.fillGrid(files, emit_selection_changed=True,
+		                          caller='FileStructure Page.load')

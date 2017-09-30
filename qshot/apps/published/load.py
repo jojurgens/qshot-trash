@@ -150,9 +150,9 @@ def load_custom_filelist(window):
 	#window.fileList.load(records, window.ctx)
 	#self.GRID.LOADER._beforeLoad(maintain_selection=True)
 	selectFirstRow = True
-	window.fileList.GRID.LOADER._afterLoad(files,
-	                                emit_selection_changed = not selectFirstRow,
-	                                caller = 'load_custom_filelist')
+	window.fileList.GRID.LOADER.fillGrid(files,
+	                                     emit_selection_changed = not selectFirstRow,
+	                                     caller = 'load_custom_filelist')
 
 
 	# Select first, unless a previously saved selection has already been applied
@@ -243,8 +243,9 @@ if 1:
 		#-----------------------------------------------------------------------
 
 		if publishPage:
-			publishPage.GRID._afterLoad(files2, emit_selection_changed=True,
-			                            caller='FileStructure Page.load')
+			publishPage.GRID.LOADER.fillGrid(files2,
+			                                 emit_selection_changed=True,
+			                                 caller='FileStructure Page.load')
 
 
 	def load_assetlist(self, projectname):

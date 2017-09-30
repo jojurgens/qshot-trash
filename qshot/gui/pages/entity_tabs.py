@@ -1357,9 +1357,9 @@ class LinkedTasksTab(EntityTab):
 ##			    'result':    result,
 ##			    'data':       extract
 ##			})
-##			self.content.GRID._afterLoad(result, caller='LinkedTasksTab.load')
+##			self.content.GRID.LOADER.fillGrid(result, caller='LinkedTasksTab.load')
 ##		else:
-		self.content.GRID.LOADER._afterLoad(result, caller='LinkedTasksTab.load')
+		self.content.GRID.LOADER.fillGrid(result, caller='LinkedTasksTab.load')
 
 	def __reload(self): # 2.6.5
 		self.load(self._last_loaded_data)
@@ -1424,7 +1424,7 @@ class LinkedAssetsTab(EntityTab):
 		asset_entities = map(api.entitylist.AssetEntity, assets)
 		assetlist = api.entitylist.AssetList()
 		assetlist._inject_data(asset_entities)
-		self.content.GRID._afterLoad(assetlist, caller='LinkedAssetsTab.load')
+		self.content.GRID.LOADER.fillGrid(assetlist, caller='LinkedAssetsTab.load')
 
 
 
@@ -1685,7 +1685,7 @@ class ProjectUsersTab(_base):
 		linked_entities = entity.users
 		linked_entities = [e.extract() \
 				           for e in sorted(linked_entities, key=lambda x: x.firstname)]
-		self.content.GRID._afterLoad(linked_entities, caller='ProjectUsersTab.load')
+		self.content.GRID.LOADER.fillGrid(linked_entities, caller='ProjectUsersTab.load')
 		self._setDebugLabelText(entities)
 
 	def clear(self):

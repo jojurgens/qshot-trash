@@ -96,9 +96,9 @@ class Page(shot_page.Page):
 
 		filtered = filterData(self, **filters)
 		if filtered is not False:
-			self.GRID._afterLoad(filtered,
-			                     caller='filterData',
-			                     emit_selection_changed=False)
+			self.GRID.LOADER.fillGrid(filtered,
+			                          caller='filterData',
+			                          emit_selection_changed=False)
 
 	def _get_quicktime(self):
 		for x in ('.mov','.mp4','m4v','avi'):
@@ -115,9 +115,9 @@ class Page(shot_page.Page):
 			return
 		data = load_edl.load(projectname, edl, load_tasks=True)
 
-		self.GRID._afterLoad(data,
-				                  caller='CutPage.load',
-				                  emit_selection_changed=False)
+		self.GRID.LOADER.fillGrid(data,
+		                          caller='CutPage.load',
+		                          emit_selection_changed=False)
 		self._orig_data = self.ENTITY_LIST2
 		self.GUI.pathWidget.setText(self.currentEdl)
 
@@ -197,16 +197,16 @@ def filterData(self, filters):
 								 edl,
 								 load_tasks = True,
 								 step = 'date')
-			self.GRID._afterLoad(data,
+			self.GRID.LOADER.fillGrid(data,
 									  caller='CutPage.filterData',
 									  emit_selection_changed=False)
 			self._orig_data = self.ENTITY_LIST2
 	if any([x for x in filters.values()]):
 		filtered = kuk.filterData(self, **filters)
 		if filtered:
-			self.GRID._afterLoad(filtered,
-								 caller = 'filterData',
-								 emit_selection_changed = False)
+			self.GRID.LOADER.fillGrid(filtered,
+								      caller = 'filterData',
+								      emit_selection_changed = False)
 	self.GUI.pathWidget.setText(self.currentEdl)
 	#self.GUI.toolBar.play_quicktime_button.setEnabled(self._get_quicktime() != '')
 """

@@ -66,10 +66,6 @@ class Grid(object):
 			print 'sourcedata mismatch'
 		return self.ENTITY_LIST2
 
-	def _afterLoad(self, *args, **kwargs):
-		print 'DONT CALL GRID._afterLoad'
-		self.LOADER._afterLoad(*args, **kwargs) # temp rerouting
-
 	def add_view(self):
 		tm = time.time()
 		parentName = getattr(self._DADDY, '_NAME', str(self._DADDY))
@@ -286,9 +282,9 @@ class GridInject(object):
 		ids = [x['id'] for x in rows]
 		if selectRows is True:
 			selectRows = ids
-		self.GRID.LOADER._afterLoad(rows, inject=True, caller='Grid.insertGridRows',
-		                       emit_selection_changed=True, highlight=highlight,
-		                       selectRows=selectRows)
+		self.GRID.LOADER.fillGrid(rows, inject=True, caller='Grid.insertGridRows',
+		                          emit_selection_changed=True, highlight=highlight,
+		                          selectRows=selectRows)
 
 		if scrollTo:
 			self.GRID.scrollToById(ids[0])

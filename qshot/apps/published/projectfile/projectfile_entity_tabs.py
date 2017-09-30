@@ -68,8 +68,8 @@ class ChildFilesTab(EntityTab):
 				if isinstance(v, (m.Base, dict, list)):
 					del(f[k])
 			f.pop('_sa_instance_state', None)
-		self.content.GRID._afterLoad(files, emit_selection_changed=True,
-		                             caller='ChildFilesTab.load')
+		self.content.GRID.LOADER.fillGrid(files, emit_selection_changed=True,
+		                                  caller='ChildFilesTab.load')
 
 
 class PublishEventTab(EntityTab):

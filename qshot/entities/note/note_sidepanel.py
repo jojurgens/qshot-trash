@@ -580,7 +580,7 @@ class NoteGrid(grid.Grid):
 ##		self.HACK_ON_LOAD_CALLBACK(len(context._closed_notes))##closed_notes_count) # show closed notes checkbox
 
 		self.ENTITY_LIST2 = notes
-		self._afterLoad(notes, caller='NONONONONONO.grid_load')
+		self.LOADER.fillGrid(notes, caller='NONONONONONO.grid_load')
 
 		if current_note:
 			self.select_rows_by_id(ids=[current_note['id']],

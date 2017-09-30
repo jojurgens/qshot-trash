@@ -117,7 +117,7 @@ class LoadManager(object):
 				filters = self.page.sidebar.getSidebarFilters('load')
 			import qshot.entities.note.page.note_page_scratch as note_page_scratch
 			result = note_page_scratch.loadNotes(widget=None, filters=filters, **kwargs)
-			self.page.GRID._afterLoad(result, caller='note_page_scratch.load')
+			self.page.GRID.LOADER.fillGrid(result, caller='note_page_scratch.load')
 		else:
 			crashprint('tagcrash', "%s.megaLoad(5)" % (self.__class__.__name__))
 			self.load(MEGALOAD=self.loadId, *args, **kwargs)

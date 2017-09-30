@@ -29,8 +29,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		# hack this daddy
 		for p in paths:
 			p['_entity'] = assets[0]
-		self.GRID._afterLoad(paths, emit_selection_changed=True,
-		                     caller='FileStructure Page.load')
+		self.GRID.LOADER.fillGrid(paths, emit_selection_changed=True,
+		                          caller='FileStructure Page.load')
 		return paths
 
 	def reloadGridFromPage(self, *args, **kwargs):

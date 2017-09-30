@@ -57,9 +57,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		                           filters=filters)
 
 		#self.GRID.LOADER._beforeLoad(maintain_selection=True)
-		self.GRID.LOADER._afterLoad(files,
-		                            emit_selection_changed = not selectFirstRow,
-		                            caller = 'publishfile_page.Page.load')
+		self.GRID.LOADER.fillGrid(files,
+		                          emit_selection_changed = not selectFirstRow,
+		                          caller = 'publishfile_page.Page.load')
 
 
 		# Select first, unless a previously saved selection has already been applied
