@@ -310,7 +310,6 @@ class EmbeddedPage(Page):
 		self._init_slots_after_build()
 		self._afterBuild()
 		self._internal['built'] = True
-		self.wrapper = None#Wrapper(self)
 
 	def _after_grid_selection_changed_DATA(self, view, rows):
 		#if self.config_page['main_area_tabs_for_fucks_sake']:

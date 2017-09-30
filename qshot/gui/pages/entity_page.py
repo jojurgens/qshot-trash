@@ -1,6 +1,4 @@
-__all__ = [ 'EntityPage' , 'LoadManager' , 'EntityPage_mainWidget' ]
-Q2 = False
-Q3 = True
+__all__ = [ 'EntityPage', 'EntityPage2', 'LoadManager', 'EntityPage_mainWidget' ]
 
 import sys, os, time
 import datetime as dt
@@ -59,7 +57,7 @@ class LoadObject(object):
 		print 'ding dong DID QUERY'
 
 	def grid_got_thing(self, what, *args, **kwargs):
-		##print 'loadObject.grid_got_thing'
+		print 'loadObject.grid_got_thing'
 		pass
 
 
@@ -287,9 +285,95 @@ _DEFAULT_CLASSES = {
     'GridContextMenuX_module': qshot.gui.menus,
 }
 
+class __PageDeprecated(object):
+
+	def __length(self, entity_list=None):
+		entity_list = entity_list or self.ENTITY_LIST2
+		if isinstance(entity_list, list):
+			return len(entity_list)
+		else:
+			return len(entity_list._raw) # query iter
+
+	def __iter(self, entity_list=None):
+		entity_list = entity_list or self.ENTITY_LIST2
+		if isinstance(entity_list, list):
+			return iter(entity_list)
+		else:
+			return iter(entity_list._raw) # query iter
 
 
-class EntityPage(object):
+	def allThemPanels(self):
+		panels = {}
+		if self.notePanel():
+			panels['Note'] = self.notePanel()
+		if self.sidebar:
+			panels['sideBar'] = self.sidebar
+		if self.GUI.sidePanel:
+			panels['sideBar_right_tabWidget'] = self.GUI.sidePanel.tabs
+			panels.update(self.GUI.sidePanel.tabs)
+##			if self.GUI.sidePanel.m:
+##				panels['Movie'] = self.panels['movieView']
+##		if hasattr(self, 'cutInfoPanel'):
+##			panels['cutInfo'] = self.panels['cutInfo']
+		if self.GUI.sub_tabs:
+			panels['subTabs'] = self.GUI.sub_tabs
+			panels.update(self.GUI.sub_tabs.tabs)
+		if self.GUI.tab_details:
+			panels['tab_details'] = self.GUI.tab_details
+		return panels
+
+	def _setPageId(self, projectname=None):
+		if not projectname:
+			self
+		pageId = [self.page_type, projectname]
+		siblingPages = [x for x in self.appx.registry.pages_complete.keys()
+				        if x[0]==pageId[0] and x[1]==pageId[1]]
+		pageId.append(len(siblingPages))
+		self._pageId = tuple(pageId)
+		return self._pageId
+
+
+	def __get_url_data(self, items=None):
+		return {
+			'project': self.projectname,
+			'seqs': sorted(set([s.seqname for s in self.ENTITY_LIST2]))
+		}
+
+	def __views(self):
+		return self.CONTROLLER.views
+	def __view(self):
+		return self.CONTROLLER.VIEW
+	def data(self):
+		data = self.CONTROLLER.DATA
+		isinstance(data, qshot.qgrid.data.DisplayData)
+		return data
+	def __model(self):
+		return self.CONTROLLER.MODEL
+	def __columns(self):
+		return self.CONTROLLER.COLUMNS
+	def __view2(self):
+		return self.CONTROLLER.views.currentView
+
+	def __set_thumbnail_size(self, value):
+		self.__log.debug('')
+		self.CONTROLLER.views.setThumbSize(value)
+
+
+	def __set_projectname(self, projectname):
+		# this should be deprecated
+		self.__log.debug('')
+		projectname = str(projectname) # sip
+		self.__log.debug("EntityPage.set_projectname('%s')" % projectname)
+
+		self.clear()
+		self.projectname = projectname
+
+		if self._internal['built']:
+			# save current project's view settings???
+			self.load("%s.set_projectname('%s')" % (self.__class__.__name__, projectname))
+			self._view_settings_apply() # this not exist
+
+class EntityPage(__PageDeprecated):
 	__log = _loggers.register_logger(_LOGNAME+'.EntityPage')
 	_loadlog = _loggers.LOADLOG
 	_loadlog2 = _loggers.LOADLOG2
@@ -385,6 +469,9 @@ class EntityPage(object):
 	def parent(self):
 		return self.widget.parent()
 
+	def objectName(self):
+		return self._NAME
+
 	def _setObjectName(self, objectName, pageObjectName, project, projectname):
 		# trashy merge mess SHIT
 		if objectName:
@@ -416,16 +503,6 @@ class EntityPage(object):
 ##		self._pageId = tuple(pageId)
 ##		self.appx.registry.pages_complete[self._pageId] = self
 
-	def _setPageId(self, projectname=None):
-		if not projectname:
-			self
-		pageId = [self.page_type, projectname]
-		siblingPages = [x for x in self.appx.registry.pages_complete.keys()
-				        if x[0]==pageId[0] and x[1]==pageId[1]]
-		pageId.append(len(siblingPages))
-		self._pageId = tuple(pageId)
-		return self._pageId
-
 
 	def objectName(self):
 		return self._NAME
@@ -455,7 +532,6 @@ class EntityPage(object):
 		self._init_slots_after_build()
 		self._afterBuild()
 		self._internal['built'] = True
-		self.wrapper = Wrapper(self)
 
 	def _debug_info(self):
 		self
@@ -479,31 +555,6 @@ class EntityPage(object):
 		if grid:
 			return self.GRID.ENTITY_LIST2
 		return self.ENTITY_LIST2
-
-
-	def objectName(self):
-		return self._NAME
-
-
-	def allThemPanels(self):
-		panels = {}
-		if self.notePanel():
-			panels['Note'] = self.notePanel()
-		if self.sidebar:
-			panels['sideBar'] = self.sidebar
-		if self.GUI.sidePanel:
-			panels['sideBar_right_tabWidget'] = self.GUI.sidePanel.tabs
-			panels.update(self.GUI.sidePanel.tabs)
-##			if self.GUI.sidePanel.m:
-##				panels['Movie'] = self.panels['movieView']
-##		if hasattr(self, 'cutInfoPanel'):
-##			panels['cutInfo'] = self.panels['cutInfo']
-		if self.GUI.sub_tabs:
-			panels['subTabs'] = self.GUI.sub_tabs
-			panels.update(self.GUI.sub_tabs.tabs)
-		if self.GUI.tab_details:
-			panels['tab_details'] = self.GUI.tab_details
-		return panels
 
 	def __signal(): pass
 
@@ -579,8 +630,8 @@ class EntityPage(object):
 			# used by Shot, Version, Task, Take etc
 			self.widget.signal_got_sequence_list.connect(self.sidebar.fill_seqlist)
 
-		self.views().gridView.receivedDropShit.connect(self._on_received_drop)
-		self.views().boxView.receivedDropShit.connect(self._on_received_drop)
+		self.GRID.views().gridView.receivedDropShit.connect(self._on_received_drop)
+		self.GRID.views().boxView.receivedDropShit.connect(self._on_received_drop)
 
 		if hasattr(self, '_mixin__init_slots_after_build'):
 			# PlaybackMixin._mixin__init_slots_after_build()
@@ -657,24 +708,6 @@ class EntityPage(object):
 	def ENTITY_LIST2(self):
 		return self.GRID.ENTITY_LIST2
 
-	def length(self, entity_list=None):
-		if Q2:
-			return len(self.GRID.ENTITY_LIST2)
-		else:
-			entity_list = entity_list or self.ENTITY_LIST2
-			if isinstance(entity_list, list):
-				return len(entity_list)
-			else:
-				return len(entity_list._raw) # query iter
-
-	def iter(self, entity_list=None):
-		entity_list = entity_list or self.ENTITY_LIST2
-		if isinstance(entity_list, list):
-			return iter(entity_list)
-		else:
-			return iter(entity_list._raw) # query iter
-
-
 	def onControllerLoaded(self, sourceData):
 		"""Called when Controller emits ``signal_dataLoaded`` - sets same data in
 		entityForm's grid, if it exists"""
@@ -726,18 +759,12 @@ class EntityPage(object):
 
 
 	def hasFilters(self):
+		"""Returns True if either SideBar or ToolBar has filters"""
 		self._loadlog('EntityPage.hasFilters')
 		if self.sidebar:
 			return self.sidebar.getSidebarFilters('Page.hasFilters')
 		elif hasattr(self.toolBar, 'get_filters'):
 			return self.toolBar.get_filters('Page.hasFilters')
-
-
-	def get_url_data(self, items=None):
-		return {
-			'project': self.projectname,
-			'seqs': sorted(set([s.seqname for s in self.ENTITY_LIST2]))
-		}
 
 
 	def get_info(self):
@@ -830,21 +857,6 @@ class EntityPage(object):
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
-	def views(self):
-		return self.CONTROLLER.views
-	def view(self):
-		return self.CONTROLLER.VIEW
-	def data(self):
-		data = self.CONTROLLER.DATA
-		isinstance(data, qshot.qgrid.data.DisplayData)
-		return data
-	def model(self):
-		return self.CONTROLLER.MODEL
-	def columns(self):
-		return self.CONTROLLER.COLUMNS
-	def view2(self):
-		return self.CONTROLLER.views.currentView
-
 
 	def clear(self):
 		'''Tells the ViewManager to clear all views belonging to page'''
@@ -894,7 +906,7 @@ class EntityPage(object):
 		view.selectRows(indexes)
 
 
-	def get_selected_entities(self, quiet=True): # refactored version, ugly one in Page
+	def selectedEntities(self, quiet=True): # refactored version, ugly one in Page
 		self.__log.debug('')
 		tm = ttm()
 		if not self.ENTITY_LIST2:
@@ -907,9 +919,7 @@ class EntityPage(object):
 		rows = self.GRID.view2().getSelected() # something selected signal
 		self.__log.debug('got selection in %s sec' % (ttm()-tm))
 		return [row.sourcedata for row in rows]
-
-	def selectedEntities(self):
-		return self.get_selected_entities(quiet=True)
+	get_selected_entities = selectedEntities
 
 	def custom_filter(self):
 		if hasattr(self, 'sidebar') and hasattr(self.sidebar, 'custom_search'):
@@ -1045,7 +1055,7 @@ class EntityPage(object):
 ##				self.load(filters=None, caller='_on_sidebar_filters_changed')
 			else:
 				self._loadlog('call views clear()')
-				self.views().clear()
+				self.GRID.views().clear()
 				crashprint('tagcrash', '_on_sidebar_filters_changed 4')
 		else:
 			crashprint('tagcrash', '_on_sidebar_filters_changed 5')
@@ -1172,20 +1182,6 @@ class EntityPage(object):
 
 	def __pages(): pass
 
-	def set_projectname(self, projectname):
-		# this should be deprecated
-		self.__log.debug('')
-		projectname = str(projectname) # sip
-		self.__log.debug("EntityPage.set_projectname('%s')" % projectname)
-
-		self.clear()
-		self.projectname = projectname
-
-		if self._internal['built']:
-			# save current project's view settings???
-			self.load("%s.set_projectname('%s')" % (self.__class__.__name__, projectname))
-			self._view_settings_apply() # this not exist
-
 
 	def _after_page_selected(self, previous_page, setUrl=None, **kwargs):
 		"""
@@ -1292,38 +1288,34 @@ class EntityPage(object):
 			self.__log.debug('call controller.views.setLayout')
 			self.CONTROLLER.views.setLayout(which)
 
-	if Q3:
-		def _setCustomTabOrder(self):
-			if hasattr(self.sidebar, 'SEARCH_FIELD_UGLY_HACK') \
-			   and self.page_type == 'Shot':
-				self.widget.setTabOrder(self.sidebar.SEARCH_FIELD_UGLY_HACK,
-								        self.sidebar.boxes['seqlist'].content)
-				self.widget.setTabOrder(self.sidebar.boxes['seqlist'].content,
-								        self.GRID.view())
-				subTabWhat = self.sub_tabs.mainShitWidget()
-				if subTabWhat:
-					kuk = self.GRID.view()
-					fitte = self.sub_tabs.mainShitWidget()
-					self.widget.setTabOrder(self.GRID.view(),
-										    self.sub_tabs.mainShitWidget())
+	def _setCustomTabOrder(self):
+		"""Some tab navigation hack"""
+		if hasattr(self.sidebar, 'SEARCH_FIELD_UGLY_HACK') \
+	       and self.page_type == 'Shot':
+			self.widget.setTabOrder(self.sidebar.SEARCH_FIELD_UGLY_HACK,
+		                            self.sidebar.boxes['seqlist'].content)
+			self.widget.setTabOrder(self.sidebar.boxes['seqlist'].content,
+		                            self.GRID.view())
+			subTabWhat = self.sub_tabs.mainShitWidget()
+			if subTabWhat:
+				kuk = self.GRID.view()
+				fitte = self.sub_tabs.mainShitWidget()
+				self.widget.setTabOrder(self.GRID.view(),
+			                            self.sub_tabs.mainShitWidget())
 
-		def focused(self):
+	def focused(self):
+		mainShit = self.sub_tabs.mainShitWidget()
+		if mainShit and mainShit.hasFocus():
+			return mainShit
+		elif hasattr(self.sidebar, 'SEARCH_FIELD_UGLY_HACK')\
+	         and self.sidebar.SEARCH_FIELD_UGLY_HACK.hasFocus():
+			return self.sidebar.SEARCH_FIELD_UGLY_HACK
+		elif self.GRID.view().hasFocus():
+			return self.GRID.view()
+		else:
 			mainShit = self.sub_tabs.mainShitWidget()
 			if mainShit and mainShit.hasFocus():
-				return mainShit
-			elif hasattr(self.sidebar, 'SEARCH_FIELD_UGLY_HACK')\
-				 and self.sidebar.SEARCH_FIELD_UGLY_HACK.hasFocus():
-				return self.sidebar.SEARCH_FIELD_UGLY_HACK
-			elif self.GRID.view().hasFocus():
-				return self.GRID.view()
-			else:
-				mainShit = self.sub_tabs.mainShitWidget()
-				if mainShit and mainShit.hasFocus():
-					return self.sub_tabs.mainShitWidget()
-
-	def _set_thumbnail_size(self, value):
-		self.__log.debug('')
-		self.CONTROLLER.views.setThumbSize(value)
+				return self.sub_tabs.mainShitWidget()
 
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
@@ -1551,7 +1543,7 @@ class EntityPage(object):
 			rows = self.CONTROLLER.viewUnderMouse().getSelected()
 			raise Exception('not Implemented')
 		else:
-			rows = self.views().currentView.getSelected()
+			rows = self.GRID.views().currentView.getSelected()
 
 		if not rows:
 			self.showAppMessage('warn', '', 'Nothing selected.')
@@ -1868,10 +1860,6 @@ class PageConfig(sdict):
 				raise Exception(k)
 		del(pageArguments_novalue)
 
-		if self.name == 'standalone/Task':
-			assert all([self[k]=='FOOBAR' for k in ('has_sidebar', 'has_details', 'has_subtabs')])
-			self.has_sidebar, self.has_details, self.has_subtabs = True, True, True
-
 		self.setLoadLimit()
 		self.has_details = self._setHasDetails()
 
@@ -2036,7 +2024,7 @@ class PageConfig(sdict):
 
 
 
-class Wrapper(object):
+class __Wrapper(object):
 	def __init__(self, page):
 		p = self.page = page
 		self.pageWidget = page.widget
@@ -2059,19 +2047,16 @@ class Wrapper(object):
 			else:
 				p.appx.registry.pages[key] = p, self
 
-
-"""
-		TAB = SidebarRightTabs(self.widget,
-		                       self.objectName()+'/rightSidebar',
-		                       paintTearoffButton=False)
-		TAB.setTabPosition(QtGui.QTabWidget.East)
-		TAB.setDocumentMode(GUI_CONFIG.look['documentMode'])
-		TAB.currentChanged.connect(self._onSwitchTabsRight)
-"""
-
-
-def SidebarRightTabs(*args, **kwargs):
+def __SidebarRightTabs(*args, **kwargs):
 	#circular import issue
+	"""
+			TAB = SidebarRightTabs(self.widget,
+								   self.objectName()+'/rightSidebar',
+								   paintTearoffButton=False)
+			TAB.setTabPosition(QtGui.QTabWidget.East)
+			TAB.setDocumentMode(GUI_CONFIG.look['documentMode'])
+			TAB.currentChanged.connect(self._onSwitchTabsRight)
+	"""
 
 	from qshot.gui.pages.entity_tabs import TearOffableTabWidget
 	class SidebarRightTabs(TearOffableTabWidget):
