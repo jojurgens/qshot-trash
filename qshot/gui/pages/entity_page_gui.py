@@ -328,7 +328,7 @@ class EntityPage_Gui(object):
 		self.main_layoutX.setSpacing(0)
 
 		# add qgrid views
-		self._add_view(subtabNameHack)
+		self._pageGui_buildGrid(subtabNameHack)
 
 		self._build_pagelayout()
 		self.page_layout_widget = self.page_layout
@@ -647,7 +647,7 @@ class EntityPage_Gui(object):
 		return toolbar
 
 
-	def _add_view(self, subtabNameHack=None):
+	def _pageGui_buildGrid(self, subtabNameHack=None):
 		self.__log.debug('')
 		module = self._get_module(self.projectname, 'grid', entity_grid)
 
@@ -666,7 +666,7 @@ class EntityPage_Gui(object):
 		args['gridConfig']['subtabNameHack'] = subtabNameHack
 
 		self.grid = self.GRID = module.Grid(**args)
-		self.GRID.add_view()
+		self.GRID._buildGrid()
 		self.gridLoader = self.GRID.LOADER
 		self.CONTROLLER = self.GRID.CONTROLLER
 

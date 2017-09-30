@@ -390,7 +390,7 @@ class NoteWidget(note_widgets._NoteWidget):
 ##		self.GRID.HACK_SHOW_CLOSED_NOTES = False
 ##		self.GRID.HACK_ON_LOAD_CALLBACK = self._refreshClosedNotesCheckbox
 
-		self.GRID.add_view()
+		self.GRID._buildGrid()
 		self.GRID.view().header().hide()
 		self.GRID.view().setUniformRowHeights(False)
 		#self.GRID.view().setStyleSheet('border: 1px solid rgb({0},{0},{0});'.format(50))
@@ -536,8 +536,8 @@ class NoteGrid(grid.Grid):
 		super(NoteGrid, self).__init__(*args, **kwargs)
 		kwargs['gridConfig']['focusShit'] = False # 3.0
 
-	def add_view(self):
-		super(NoteGrid, self).add_view()
+	def _buildGrid(self):
+		super(NoteGrid, self)._buildGrid()
 		# doesnt work:
 		v = self.view2()
 		v.verticalScrollBar().setSingleStep(1);

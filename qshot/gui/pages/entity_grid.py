@@ -66,19 +66,29 @@ class Grid(object):
 			print 'sourcedata mismatch'
 		return self.ENTITY_LIST2
 
-	def add_view(self):
+	def _buildGrid(self, columnConfig=None):
 		tm = time.time()
-		parentName = getattr(self._DADDY, '_NAME', str(self._DADDY))
-		self.__debug('Start adding Qgrid to %s' % parentName)
+		self.__debug('Start adding Qgrid to %s' % getattr(self._DADDY, '_NAME', str(self._DADDY)))
 
-		colConfig = self._getColumns()
+		if not columnConfig:
+			if 'columns' in self.modules and callable(self.modules['columns']):
+				columnClass = self.modules['columns']
+			else:
+				module = qshot._get_page_module(self.page_type, self.projectname,
+					                            'columns', modules=self.modules)
+				columnClass = module.ColumnConfig
+			# this shit, man - classes is passing the module, not the class. Need to refactor
+			columnConfig = columnClass(projectname=self.projectname,
+				                    gridConfig = self.gridConfig)
+			parentName = getattr(self._DADDY, '_NAME', str(self._DADDY))
+
 		self.CONTROLLER = qgrid_controller.Controller(
 		                                name = '%s/%s' % (self._name, self.projectname),
 		                                APPX = self.appx,
 		                                app_id_REFACTOR_2015 = self._app_id_REFACTOR_2015,
 		                                parent = self._parent_widget,
 		                                classes = self.modules,
-		                                columnConfig = colConfig.columns,
+		                                columnConfig = columnConfig.columns,
 		                                #subtabNameHack = self._subtabNameHack,
 		                                **self.gridConfig)
 		self.CONTROLLER.signal_modelDataEdited.connect(lambda x: self._onDataChanged(**x))
