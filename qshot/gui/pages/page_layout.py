@@ -17,9 +17,9 @@ _LOGNAME = get_logname(__file__)
 _MAINTAB_DOCUMENTMODE = True
 TIP = CONFIG._set_tooltip
 
-_DEBUG = False
+_DEBUGLABEL = True
 _DEBUG_COLORS = False
-if _DEBUG:
+if _DEBUGLABEL:
 	from qshot.qt.widgets.misc import RotatedLabel
 
 from qshot.qt.color import namedColors as nc
@@ -28,6 +28,15 @@ _COLORS = {
                nc.burnt_sienna, nc.cadet, nc.green_dark, nc.orchid_dark],
 	'color_index': 0
 }
+def _debugColor(widget):
+	if _DEBUG_COLORS:
+		if _COLORS['color_index'] > len(_COLORS['colors'])-1:
+			_COLORS['color_index'] = 0
+		color = [int(x*255) for x in _COLORS['colors'][_COLORS['color_index']]]
+		widget.setStyleSheet('background-color: rgb(%s)' \
+		                     % ','.join(map(str, color)))
+		_COLORS['color_index'] += 1
+
 SPACE_ABOVE = 10
 SPACE_AROUND_SEARCHBOX = 10, 0, 5, 0
 
@@ -51,12 +60,7 @@ class PageLayout(qtw.qWidget):
 		self.__debug('')
 
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'PageLayout')
-
-		if _DEBUG_COLORS:
-			color = [int(x*255) for x in _COLORS['colors'][0]]
-			self.setStyleSheet('background-color: rgb(%s)' \
-				                % ','.join(map(str, color)))
-			_COLORS['color_index'] = 1
+		_debugColor(self)
 
 		self.DICT = self.__dict__
 		self._config = {'name': parentName,
@@ -93,7 +97,7 @@ class PageLayout(qtw.qWidget):
 			self.centerTabWidget.setDocumentMode(True)
 
 		if WITH(self.mainPageLayout):
-			if _DEBUG:
+			if _DEBUGLABEL:
 				self.mainPageLayout.addWidget(RotatedLabel('mainPageLayout'))
 
 			self.sidebarParent = SidebarParentWidget(self, self._config['page_type'],
@@ -103,9 +107,16 @@ class PageLayout(qtw.qWidget):
 			                                         self._config['name']+'/SidebarParentWidget')
 			TIP(self.sidebarParent, 'sidebarParent #7182')
 			_debugColor(self.sidebarParent)
+
+			if _DEBUGLABEL:
+				x,y = _silly_frame(self, u'sidebarParent', self.mainPageLayout,
+				                   'vertical', tip = 'sidebarParent #3fga')
+				y.addWidget(self.sidebarParent)
+				x.setMaximumWidth(300)
 			else:
 				self.main_tabWidget = qtw.qWidget(self, objectName='main_tabWidget 23323')
-				self.mainPageLayout.addWidget(self.sidebar_widget)
+				self.mainPageLayout.addWidget(self.sidebarParent)
+				_debugColor(self.main_tabWidget)
 
 		self._add_main_tabwidget()
 
@@ -115,7 +126,9 @@ class PageLayout(qtw.qWidget):
 		                              stretchFactor = [(0,1),(1,0)],
 		                              initialSize = (None, 100),
 		                              collapse = True)
-		if _DEBUG:
+		_debugColor(self.splitter_main_vertical)
+
+		if _DEBUGLABEL:
 			_debugLabel(self.mainContentLayout, 'splitter_main_vertical', 'vertical')
 			TIP(self.splitter_main_vertical, 'splitter_main_vertical #92k')
 		else:
@@ -146,7 +159,7 @@ class PageLayout(qtw.qWidget):
 
 		if WITH(self.mainContentLayout):
 			# space above grid and notes; not sidebar
-			if not _DEBUG:
+			if not _DEBUGLABEL:
 				self.mainContentLayout.setContentsMargins(10, 0, 0, 0)# ltrb
 
 			self._add_splitter_main_vertical()
@@ -204,7 +217,7 @@ class PageLayout(qtw.qWidget):
 
 	def insert_grid(self, grid):
 		self.grid_mainLayout = grid.views.setupLayout(self)
-		if _DEBUG:
+		if _DEBUGLABEL:
 			self.grid_mainLayout.insertWidget(0, QtGui.QLabel('pageLayout.grid_mainLayout'))
 
 		if self._config['hasMainTabs']:
@@ -218,13 +231,13 @@ class PageLayout(qtw.qWidget):
 			self.centerTabWidget.setTabIcon(0, qicons.gui.grid.getQIcon())
 			#self.centerTabWidget.setTabIcon(2, qicons.shotgun.Shot.getQIcon())
 			# space below tabBar
-			if not _DEBUG:
+			if not _DEBUGLABEL:
 				gridWidget.setContentsMargins(5,10,5,0)
 		else:
 			self.centerSplitter_topLayout.addLayout(self.grid_mainLayout)
 
 	def insertToolbar(self, toolbar):
-		if _DEBUG:
+		if _DEBUGLABEL:
 			self.grid_mainLayout.insertWidget(1, toolbar)
 		else:
 			self.grid_mainLayout.insertWidget(0, toolbar)
@@ -241,7 +254,7 @@ class PageLayout(qtw.qWidget):
 		self.sidebar_widget.setMaximumWidth(width)
 
 
-def _silly_frame(parent, objectName, parentLayout, direction='vertical', tip='', _debug=_DEBUG):
+def _silly_frame(parent, objectName, parentLayout, direction='vertical', tip='', _debug=_DEBUGLABEL):
 	if _debug:
 		arrow = u'→' if direction=='vertical' else u'↓'
 		widget = QtGui.QGroupBox(parent)
@@ -264,13 +277,7 @@ def _silly_frame(parent, objectName, parentLayout, direction='vertical', tip='',
 		widget = qtw.qWidget(parent, objectName, parentLayout,
 		                     margin=0, direction=direction)
 
-	if _DEBUG_COLORS:
-		if _COLORS['color_index'] > len(_COLORS['colors'])-1:
-			_COLORS['color_index'] = 0
-		color = [int(x*255) for x in _COLORS['colors'][_COLORS['color_index']]]
-		widget.setStyleSheet('background-color: rgb(%s)' \
-			                % ','.join(map(str, color)))
-		_COLORS['color_index'] += 1
+	_debugColor(widget)
 
 	layout = widget.layout()
 	#if _debug:
@@ -280,7 +287,7 @@ def _silly_frame(parent, objectName, parentLayout, direction='vertical', tip='',
 
 
 def _debugLabel(parentLayout, text, direction='horizontal'):
-	if not _DEBUG:
+	if not _DEBUGLABEL:
 		return
 	arrow = u'→' if direction=='vertical' else u'↓'
 	if direction=='vertical':
@@ -321,11 +328,8 @@ class SidebarWidget(qtw.qWidget):
 
 		self.sidebarWidgetMainLayout = qtw.qVBoxLayout(self, 'SidebarWidget.main_layout')
 
-		if _DEBUG_COLORS:
-			color = [int(x*255) for x in _COLORS['colors'][_COLORS['color_index']]]
-			self.setStyleSheet('background-color: rgb(%s)' \
-		                       % ','.join(map(str, color)))
-			_COLORS['color_index'] += 1
+		self.sidebarWidgetMainLayout = qtw.qVBoxLayout(self, 'SidebarParentWidget.main_layout')
+		_debugColor(self)
 
 		if WITH(self.sidebarWidgetMainLayout):
 			self.setLayout(self.sidebarWidgetMainLayout)
@@ -334,13 +338,13 @@ class SidebarWidget(qtw.qWidget):
 		x = _silly_frame(self, 'sidebar_tab', self.sidebarWidgetMainLayout,
 		                 tip = 'sidebar_tab #93js')
 		self.sidebar_tab, self._sidebar_layout = x
-		if _DEBUG:
+		if _DEBUGLABEL:
 			self.sidebar_tab.setMaximumWidth(250)
 
 		# search lineEdit
 		self.search_frame, self.search_layout = \
-		    _silly_frame(self, 'search_frame', self._sidebar_layout, 'horizontal',
-		                 tip = 'search_frame #034j')
+            _silly_frame(self, 'search_frame', self._sidebar_layout, 'horizontal',
+                         tip = 'search_frame #034j')
 
 		# add a little space under search line to line up with grid
 		#self.search_layout.setContentsMargins(20, 0, 40, 0) # ltrb
@@ -351,11 +355,11 @@ class SidebarWidget(qtw.qWidget):
 
 		if WITH(self.search_layout):
 			#self._sidebar_layout.addLayout(qHbox)
-			if not _DEBUG:
+			if not _DEBUGLABEL:
 				self.search_layout.setContentsMargins(*SPACE_AROUND_SEARCHBOX) # searchField area
 
 			# HACK $$af212: The search lineEdit and button are built by
-			# page_layout.SideBarWidget, but then they're connected to the sidebar by
+			# page_layout.SidebarParentWidget, but then they're connected to the sidebar by
 			# entity_page._build_sidebar()
 			self.searchButton_UGLY = SearchIconButton(self)
 
@@ -410,7 +414,7 @@ class _MainSplitterRight(qtw.qWidget):
 			layout = self._stuff['_mainLayout']  = qtw.qHBoxLayout(self, name)
 		self.setLayout(self._stuff['_mainLayout'])
 
-		if _DEBUG:
+		if _DEBUGLABEL:
 			self.setStyleSheet('border: 1px solid darkblue;')
 			self.setToolTip(tip)
 			layout.setContentsMargins(5,5,5,5)
