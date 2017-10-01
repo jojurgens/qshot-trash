@@ -223,8 +223,7 @@ def catch_errors(func):
 		return res
 	return catch_errors_wrapper
 
-_DIE_ON_ALL2 = 'qshot-dev' in __file__
-_DIE_ON_ALL2 = False
+_DIE_ON_ALL2 = False # 'qshot-dev' in __file__
 def swallow(func):
 	def swallow_wrapper(*args, **kw):
 		if _DIE_ON_ALL2:

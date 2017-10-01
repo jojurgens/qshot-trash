@@ -216,9 +216,11 @@ class TreeItem(object):
 			try:
 				return self.parentItem.childItems.index(self)
 			except ValueError:
-				print 'parent',self.parentItem
-				print 'parent.children',self.parentItem.childItems
-				print 'self:',self
+				print """
+  model.childNumber() # BUG 3873874
+  parent: %s
+  parent.children: %s
+  self: %s""" % (self.parentItem, self.parentItem.childItems, self)
 				return 0
 		return 0
 

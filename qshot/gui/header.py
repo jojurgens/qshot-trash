@@ -713,7 +713,7 @@ class StatusBarContents(object):
 		if not SHOW_WMI_MEMORY:
 			self.memoryLabel.hide()
 
-	@qshot.swallow
+	#@qshot.swallow
 	def set_info(self, info='', page=None, caller=None, selectedEntities=None):
 		tm = time.time()
 		if self.memoryLabel.isVisible():

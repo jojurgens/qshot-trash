@@ -458,9 +458,11 @@ class qWidget(_QWidget_QLayout_base, QtGui.QWidget):
 
 
 class Label(_Base, QtGui.QLabel):
-	# args can be text, parent- or just parent
+	# args can be text, parent - or just parent
 	def __init__(self, *args, **kwargs):
-		args = list(args) # in case called with (parent, 'objectName', x=1)
+		args = list(args)
+		if isinstance(args[0], basestring):
+			kwargs['text'] = args.pop(0)
 		QtGui.QLabel.__init__(self, args.pop(0))
 		_Base.__init__(self, *args, **kwargs)
 ##		if len(args)==2:
@@ -480,8 +482,8 @@ class Label(_Base, QtGui.QLabel):
 class EllideLabel(Label):
 	"""http://stackoverflow.com/a/11764662/378409"""
 	def __init__(self, *args, **kwargs):
-		self._text = args[0] if isinstance(args[0],basestring) else ''
 		super(EllideLabel, self).__init__(*args, **kwargs)
+		self._text = self.text()
 
 	def setText(self, text):
 		self._text = text

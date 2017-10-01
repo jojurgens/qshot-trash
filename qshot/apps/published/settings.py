@@ -29,3 +29,5 @@ SETTINGS2 = {
 	'work_context':     '  Asset',
     'snapshot_thumbnail_ratio': '16:9'
 }
+
+TEMPLATE_DEBUG = True

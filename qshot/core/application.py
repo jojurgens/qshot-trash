@@ -270,11 +270,9 @@ class Application(object):
 	def set_project(self, project=None, set_default=False):
 		#self._log.info(str(project))
 		if not project:
-			if set_default:
-				self.project = self.default_project
-			else:
-				import qshot
-				raise qshot.ArgumentError('project is None')
+			# Some bugs when starting for the first time or with clean preferences.
+			# Fix later.
+			self.project = self.default_project
 		else:
 			self.project = project
 

@@ -86,7 +86,7 @@ class PageGrid(qgrid_controller.Controller):
 				columnClass = module.ColumnConfig
 			# this shit, man - classes is passing the module, not the class. Need to refactor
 			columnConfig = columnClass(projectname=self.projectname,
-				                    gridConfig = self.gridConfig)
+			                           gridConfig = self.gridConfig)
 			parentName = getattr(self._DADDY, '_NAME', str(self._DADDY))
 
 		super(PageGrid, self).__init__(

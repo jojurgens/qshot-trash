@@ -316,7 +316,8 @@ class Base(object):
 	_get_session = classmethod(_get_session)
 
 	@classmethod
-	def _replace_sessions(cls, caller='Base._replace_sessions', print_=True):
+	def _replace_sessions(cls, exception, caller='Base._replace_sessions', print_=True):
+		assert not isinstance(exception, basestring), TypeError
 		return sqh.replace_sessions(caller, print_=print_)
 
 	class _Session(property):
@@ -489,7 +490,7 @@ class Base(object):
 			raise TypeError("Can't pass filter arguments to query.")
 
 		if cls._SESSION and not cls._SESSION[0].is_active:
-			cls._replace_sessions('query', exception=None)
+			cls._replace_sessions(caller='query', print_=True)
 
 		if cls._SESSION \
 		   and not kwargs.get('scoped'):
@@ -512,7 +513,7 @@ class Base(object):
 					cls._SESSION[0].execute('SHOW PROCESSLIST')
 				except Exception as err:
 					# Create new session. No point committing, since it's - you know - new
-					cls._replace_sessions('query', err)
+					cls._replace_sessions(caller='query', exception=err)
 
 		# use existing session or create scoped one
 		session = cls.scoped_session() if kwargs.get('scoped') else cls.session

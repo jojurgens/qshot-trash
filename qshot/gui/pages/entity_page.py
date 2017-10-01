@@ -57,8 +57,7 @@ class LoadObject(object):
 		print 'ding dong DID QUERY'
 
 	def grid_got_thing(self, what, *args, **kwargs):
-		print 'loadObject.grid_got_thing'
-		pass
+		self
 
 
 class LoadManager(object):
@@ -565,24 +564,25 @@ class EntityPage(__PageDeprecated):
 
 		if hasattr(self, 'CONTROLLER'):
 			# A lot of filthy old mess here. Putting verified signal/slots first
-			self.CONTROLLER.signal_dataLoaded.connect(self.onControllerLoaded)
-			self.CONTROLLER.signal_doubleClick.connect(self.onDoubleClicked)
+			grid = self.CONTROLLER
+			grid.signal_dataLoaded.connect(self.onControllerLoaded)
+			grid.signal_doubleClick.connect(self.onDoubleClicked)
 
 
 			# todo 2.0: move to subpage
-			for view in self.CONTROLLER.views.views():
+			for view in grid.views.views():
 				view.showingContextMenu.connect(
 					lambda *x: self._on_show_contextmenu(*x))
 
-				#for view in self.CONTROLLER.views.views():
+				#for view in grid.views.views():
 				if hasattr(view, 'showingTaskMenu'):
 					view.showingTaskMenu.connect(
 						lambda *x: self._on_show_taskmenu(*x))
 
-			self.CONTROLLER.signal_dataLoaded.connect(
+			grid.signal_dataLoaded.connect(
 				lambda *x: self.widget.signal_data_loaded.emit(*x))
 
-			self.CONTROLLER.signal_reload_no_limit_for_fucks_sake.connect(
+			grid.signal_reload_no_limit_for_fucks_sake.connect(
 				lambda *x: self.reloadGridFromPage('Controller.signal_reload_no_limit_for_fucks_sake',
 			                                       loadRowLimit=0))
 
@@ -602,19 +602,12 @@ class EntityPage(__PageDeprecated):
 					lambda *x: self.widget.signal_view_selection_changed_INDEXES.emit(self, *x))
 
 			self.CONTROLLER.signal_command_view.connect(
+			grid.signal_command_view.connect(
 		        lambda *x: self._command_delegator(*x))
 
 			# this is completely stupid:
-			#self.CONTROLLER.signal_somethingHappened.connect(
+			#grid.signal_somethingHappened.connect(
 			#    lambda *x: self.somethingHappened(*x))
-
-			# selection changed slots in this class
-			if CONFIG.EMIT_DATA:
-				self.CONTROLLER.signal_afterSelectionChanged_DATA.connect(
-					self._after_grid_selection_changed_DATA)
-
-			self.CONTROLLER.signal_afterSelectionChanged_delayed.connect(
-				self._after_grid_selection_changed_DATA)
 
 		self.widget._sig_recv_detailpage_save_new.connect(
 			lambda entities: self.GRID.insertGridRows(entities,
@@ -1141,15 +1134,16 @@ class EntityPage(__PageDeprecated):
 		self.widget.signal_view_selection_changed_DATA.emit(self, view, items)
 
 
-	def set_load_id(self, selectedEntities=None):
-		selectedEntities = selectedEntities or self.get_selected_entities()
+	def set_load_id(self, selectedEntities):
 		if not selectedEntities:
 			self.LOAD_ID = str(ttm())
 			return
+
 		selectedEntities = selectedEntities[0]
 		page_or_tab = ['page','subtab'][self.GUI.sub_tabs is not None]
 		self.LOAD_ID = '%s/%s(%s) %s/%s %s' % (self.config_page['page_type'],
-				                               self._pageId, page_or_tab,
+				                               self._NAME,
+		                                       page_or_tab,
 				                               selectedEntities['entity_type'],
 				                               selectedEntities['id'],
 				                               ttm())

@@ -695,11 +695,13 @@ def refactor_compareDisplayValue(colConfigX, a,b):
 		if isinstance(a, basestring) and isinstance(b, dict):
 			assert a == b['code']
 
+
 	elif colConfigX.code.startswith('task:'):
 		#assert a == 'MISSING DATA PLACEHOLDER'
 		#assert b == '' or isinstance(b, dict)
 		pass
-
+	elif a=='MISSING DATA PLACEHOLDER':
+		pass
 	elif (a, b) not in [('MISSING DATA PLACEHOLDER', ''),
                         ('MISSING DATA PLACEHOLDER', 'col not in rowDataX'),
                         (None, '')]:

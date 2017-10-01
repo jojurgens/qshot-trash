@@ -112,6 +112,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage2,
 
 
 	def get_info(self, length_key=''):
+		return super(Page, self).get_info()
+
 		if self.page_type=='Shot':
 			# New style shot info with subshot support
 			import qshot.entities.shot.page.shot_sidebar_scratch as scr
