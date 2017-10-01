@@ -9,7 +9,7 @@ _LOGNAME = _loggers.get_logname(__file__)
 
 import qshot
 import qshot._compat as compat
-import qshot.config as QCONFIG
+import qshot.config as qshotConfig
 import qshot.configg.gui as _guiConfig
 import qshot._timing
 
@@ -73,39 +73,20 @@ class Controller(QtCore.QObject):
 	#signal_somethingHappened = QtCore.Signal(object, object)
 	SELECTION_CHANGED_SIGNAL = QtCore.Signal(object)
 
-	if QCONFIG.EMIT_DATA:
-		signal_selectionChanged_DATA              = QtCore.Signal(object, list)
-		'''Emits view instance and data for selected rows. During drag operations, this is emitted
-		for every row that is selected, while the mouse is til down.'''
+	signal_gridSelectionChanged = QtCore.Signal(dict)
+	signal_afterGridSelectionChanged2017 = QtCore.Signal(dict)
 
-		signal_afterSelectionChanged_DATA         = QtCore.Signal(object, list)
-		'''Emits view instance and row data *after* selection has changed (when
-		mouse is released). During drag operations, this is only emitted once..'''
-
-
-	if QCONFIG.EMIT_INDEXES:
-		signal_selectionChanged_INDEXES      = QtCore.Signal(object, list)
-		'''Emits view instance and row data when selection changes. During drag
-		operations, this is emitted for every row that is selected, while the mouse
-		is til down.'''
-
-		signal_afterSelectionChanged_INDEXES = QtCore.Signal(object, list)
-		'''Emits view instance and selected row indexes *after* selection has changed (when
-		mouse is released). During drag operations, this is only emitted once..'''
-
-
-	if QCONFIG.EMIT_VIEW:
-		signal_selectionChanged_VIEW      = QtCore.Signal(object)
-		'''Emits view instance ONLY when selection changes. During drag
-		operations, this is emitted for every row that is selected, while the mouse
-		is til down.'''
-
-		signal_afterSelectionChanged_VIEW = QtCore.Signal(object)
-		'''Emits view instance ONLY *after* selection has changed (when
-		mouse is released). During drag operations, this is only emitted once..'''
-
+	##		signal_selectionChanged_DATA              = QtCore.Signal(object, list)
+##		signal_afterSelectionChanged_DATA         = QtCore.Signal(object, list)
+##		signal_selectionChanged_INDEXES      = QtCore.Signal(object, list)
+##		signal_afterSelectionChanged_INDEXES = QtCore.Signal(object, list)
+##		signal_selectionChanged_VIEW      = QtCore.Signal(object)
+##		signal_afterSelectionChanged_VIEW = QtCore.Signal(object)
 
 	signal_afterSelectionChanged_delayed = QtCore.Signal(object, list)
+
+	signal_viewSelectionChanged = QtCore.Signal(dict)
+	signal_afterGridSelectionChanged = QtCore.Signal(dict)
 
 	signal_modelDataEdited = QtCore.Signal(dict)
 ##	signal_modelSorted = QtCore.Signal(int, int, str)
@@ -354,7 +335,7 @@ class Controller(QtCore.QObject):
 		model.afterSort.connect(self.afterSort)
 
 ##		model.DATA_SORTED.connect(lambda *x: self.signal_modelSorted(*x)) # does nothing
-		if QCONFIG.debugging.modelTest:
+		if qshotConfig.debugging.modelTest:
 			import _ModelTest
 			_ModelTest.installModelTest(model)
 		return model
@@ -438,33 +419,8 @@ class Controller(QtCore.QObject):
 		self.vm = self.viewManager
 
 		for view in self.viewManager.views():
-			view.SELECTION_CHANGED_SIGNAL.connect(self.SELECTION_CHANGED_SIGNAL)
-
-			if QCONFIG.EMIT_DATA:
-				view.signal_selectionChanged_DATA.connect(
-				    lambda *x: self.emitSignal('1250 selectionChanged',
-				                               self.signal_selectionChanged_DATA, *x))
-				view.signal_afterSelectionChanged_DATA.connect(
-				    lambda *x: self.emitSignal('1251 afterSelectionChanged',
-				                               self.signal_afterSelectionChanged_DATA, *x))
-			if QCONFIG.EMIT_INDEXES:
-				view.signal_selectionChanged_INDEXES.connect(
-				    lambda *x: self.emitSignal('1252 selectionChanged_INDEXES',
-				                               self.signal_selectionChanged_INDEXES, *x))
-				view.signal_afterSelectionChanged_INDEXES.connect(
-				    lambda *x: self.emitSignal('1253 afterSelectionChanged_INDEXES',
-				                               self.signal_selectionChanged_INDEXES, *x))
-			if QCONFIG.EMIT_VIEW:
-				view.signal_selectionChanged_VIEW.connect(
-				    lambda *x: self.emitSignal('1254 selectionChanged_VIEW',
-				                               self.signal_selectionChanged_VIEW, *x))
-				view.signal_afterSelectionChanged_VIEW.connect(
-				    lambda *x: self.emitSignal('1255 afterSelectionChanged_VIEW',
-				                               self.signal_selectionChanged_VIEW, *x))
-
-			view.signal_afterSelectionChanged_delayed.connect(
-			    lambda *x: self.emitSignal('1256 afterSelectionChanged_delayed',
-			                               self.signal_afterSelectionChanged_delayed, *x))
+			view.signal_gridSelectionChanged.connect(self.signal_gridSelectionChanged)
+			view.signal_afterGridSelectionChanged2017.connect(self.signal_afterGridSelectionChanged2017)
 
 		vm = self.viewManager
 		vm.gridView.restoreDefaults.connect(lambda *x: self.settingsRestore(*x)) # deprecate? - well, some guis may need it?
@@ -629,7 +585,7 @@ class Controller(QtCore.QObject):
 
 ####		self.signal_dataLoaded.emit(data)
 # fastgrid disabled
-##		if QCONFIG.TASK_TOTAL and 'QueryResult' in str(type(self.sourceData())):
+##		if qshotConfig.TASK_TOTAL and 'QueryResult' in str(type(self.sourceData())):
 ##			self.emitSignal('8972 signal_dataLoaded', self.signal_dataLoaded, self.sourceData()._raw)
 ##		else:
 		self.signal_dataLoaded.emit(self.sourceData())
@@ -643,8 +599,7 @@ class Controller(QtCore.QObject):
 			if self.savedSettings.get('selected')\
 			   and len(self.savedSettings.get('selected')) < 666:
 				self.viewManager.selectRowsById(self.savedSettings['selected'])
-				# deprecated 2017-07 self.VIEW._emit_ALL_selectionChanged()
-				self.VIEW._emit_AFTER_selectionChanged()
+				self.VIEW._emitSelectionChange('after', caller='Controller._onDisplayDataBuilt')
 			self._initialLoadDone = True
 
 ##		if inject:

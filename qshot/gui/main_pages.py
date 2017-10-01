@@ -77,15 +77,9 @@ class PageManager(QtGui.QWidget):
 	signal_data_loaded                          = QtCore.pyqtSignal(object)
 	signal_somethingHappened      = QtCore.pyqtSignal(str, object)
 
-	if CONFIG.EMIT_INDEXES:
-		signal_view_selection_changed_INDEXES    = QtCore.pyqtSignal(object, object, list)
-		signal_after_view_selection_changed_INDEXES = QtCore.pyqtSignal(object, object, list)
-	if CONFIG.EMIT_DATA:
-		signal_view_selection_changed_DATA       = QtCore.pyqtSignal(object, object, list)
-		signal_after_view_selection_changed_DATA = QtCore.pyqtSignal(object, object, list)
-	if CONFIG.EMIT_VIEW:
-		signal_view_selection_changed_VIEW       = QtCore.pyqtSignal(object)
-		signal_after_view_selection_changed_VIEW = QtCore.pyqtSignal(object)
+	signal_gridSelectionChanged = QtCore.Signal(object)
+	signal_afterGridSelectionChanged2017 = QtCore.Signal(object)
+
 
 	def __init__(self, parent, APPX):
 		super(PageManager, self).__init__(parent)
@@ -171,23 +165,8 @@ class PageManager(QtGui.QWidget):
 		# old style
 		w = page.widget
 
-		if CONFIG.EMIT_INDEXES:
-			w.signal_view_selection_changed_INDEXES.connect(
-			    lambda *x:self.signal_view_selection_changed_INDEXES.emit(*x))
-			w.signal_after_view_selection_changed_INDEXES.connect(
-			    lambda *x:self.signal_after_view_selection_changed_INDEXES.emit(*x))
-
-		if CONFIG.EMIT_DATA:
-			w.signal_view_selection_changed_DATA.connect(
-			    lambda *x:self.signal_view_selection_changed_DATA.emit(*x))
-			w.signal_after_view_selection_changed_DATA.connect(
-			    lambda *x:self.signal_after_view_selection_changed_DATA.emit(*x))
-
-		if CONFIG.EMIT_VIEW:
-			w.signal_view_selection_changed_VIEW.connect(
-			    lambda *x:self.signal_view_selection_changed_VIEW.emit(*x))
-			w.signal_after_view_selection_changed_VIEW.connect(
-			    lambda *x:self.signal_after_view_selection_changed_VIEW.emit(*x))
+		w.signal_gridSelectionChanged.connect(lambda x: self.signal_gridSelectionChanged.emit(x))
+		w.signal_afterGridSelectionChanged2017.connect(lambda x: self.signal_afterGridSelectionChanged2017.emit(x))
 
 		w.signal_data_loaded.connect(
 		    lambda *x: EMIT('signal_data_loaded',

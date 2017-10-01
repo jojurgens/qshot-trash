@@ -586,22 +586,20 @@ class EntityPage(__PageDeprecated):
 				lambda *x: self.reloadGridFromPage('Controller.signal_reload_no_limit_for_fucks_sake',
 			                                       loadRowLimit=0))
 
-			# selection changed signals:
-			# controller.selectionChanged routes all selectionChanged from grids
-			# through one signal. Passes view and list of a selection dicts
-			self.CONTROLLER.SELECTION_CHANGED_SIGNAL.connect(self.widget.SELECTION_CHANGED_SIGNAL)
-			if CONFIG.EMIT_DATA:
-				self.CONTROLLER.signal_selectionChanged_DATA.connect(
-					lambda *x: self._on_grid_selection_changed_DATA(*x))
-##				self.CONTROLLER.signal_selectionChanged_DATA.connect(
-##				    lambda *x: self.widget.signal_view_selection_changed_DATA.emit(self, *x))
-				self.CONTROLLER.signal_afterSelectionChanged_DATA.connect(
-					lambda *x: self.widget.signal_after_view_selection_changed_DATA.emit(self, *x))
-			if CONFIG.EMIT_INDEXES:
-				self.CONTROLLER.signal_selectionChanged_INDEXES.connect(
-					lambda *x: self.widget.signal_view_selection_changed_INDEXES.emit(self, *x))
+			def emitSelectionChangedSignal(signal, data):
+				data['page'] = self
+				signal.emit(data)
+			# Emit gridSelectionChanged and afterGridSelectionChanged signals
+			# These will be picked up by the MainWindow
+			grid.signal_gridSelectionChanged.connect(
+		        lambda x: emitSelectionChangedSignal(self.widget.signal_gridSelectionChanged, x))
+			grid.signal_afterGridSelectionChanged2017.connect(
+		        lambda x: emitSelectionChangedSignal(self.widget.signal_afterGridSelectionChanged2017, x))
 
-			self.CONTROLLER.signal_command_view.connect(
+			# Connect signals to corresponding methods on this page
+			grid.signal_gridSelectionChanged.connect(self.gridSelectionChanging2017)
+			grid.signal_afterGridSelectionChanged2017.connect(self.afterGridSelectionChangedSlot)
+
 			grid.signal_command_view.connect(
 		        lambda *x: self._command_delegator(*x))
 

@@ -200,24 +200,8 @@ class QshotWindow(qtwindow.MainWindow):
 	def _setup_page_signals(self):
 		self._log.debug('')
 		#self.pages.signal_data_loaded.connect(lambda *x:self.signal_data_loaded.emit(*x))
-
-		if CONFIG.EMIT_INDEXES:
-			self.pages.signal_view_selection_changed_INDEXES.connect(
-			    lambda *x: self.on_view_selection_changed_INDEXES(*x))
-			self.pages.signal_after_view_selection_changed_INDEXES.connect(
-			    lambda *x: self.on_after_selection_changed_INDEXES(*x))
-
-		if CONFIG.EMIT_DATA:
-			self.pages.signal_view_selection_changed_DATA.connect(
-			    lambda *x: self.on_view_selection_changed_DATA(*x))
-			self.pages.signal_after_view_selection_changed_DATA.connect(
-			    lambda *x: self.on_after_selection_changed_DATA(*x))
-
-		if CONFIG.EMIT_VIEW:
-			self.pages.signal_view_selection_changed_VIEW.connect(
-			    lambda *x: self.on_view_selection_changed_VIEW(*x))
-			self.pages.signal_after_view_selection_changed_VIEW.connect(
-			    lambda *x: self.on_after_selection_changed_VIEW(*x))
+		self.pages.signal_gridSelectionChanged.connect(self.gridSelectionChangedSlot)
+		self.pages.signal_afterGridSelectionChanged2017.connect(self.afterGridSelectionChangedSlot)
 
 		self.pages.signal_data_loaded.connect(
 		    lambda *x: self._afterLoad)

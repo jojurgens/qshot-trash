@@ -49,12 +49,14 @@ KEYPRESS = True
 import qshot.loggers
 NAG = qshot.loggers.annoying_logging
 
-EMIT_DATA = qshotConfig.EMIT_DATA
-
 CRAZYPRINT = False
 def _DEBUG(text):
 	if CRAZYPRINT:
 		tits(text)
+
+class CNST:
+	afterSelectionChanged = 'afterSelectionChanged'
+	selectionChanged = 'emitSelectionChanged'
 # ==============================================================================
 
 class _GroupingMixin(object):
@@ -1415,19 +1417,9 @@ class _TreeViewHeader(QtGui.QHeaderView):
 
 class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 	__all_instances = []
-	if qshotConfig.EMIT_DATA:
-		signal_selectionChanged_DATA              = QtCore.pyqtSignal(object, list) # emits self.getSelected()> items/selection data
-		signal_afterSelectionChanged_DATA         = QtCore.pyqtSignal(object, list)
 
-	SELECTION_CHANGED_SIGNAL = QtCore.Signal(object)
-
-	if qshotConfig.EMIT_INDEXES:
-		signal_selectionChanged_INDEXES      = QtCore.pyqtSignal(object, list)
-		signal_afterSelectionChanged_INDEXES = QtCore.pyqtSignal(object, list)
-
-	if qshotConfig.EMIT_VIEW:
-		signal_selectionChanged_VIEW      = QtCore.pyqtSignal(object)
-		signal_afterSelectionChanged_VIEW = QtCore.pyqtSignal(object)
+	signal_gridSelectionChanged = QtCore.Signal(dict)
+	signal_afterGridSelectionChanged2017 = QtCore.Signal(dict)
 
 	signal_afterSelectionChanged_delayed = QtCore.pyqtSignal(object, list)
 	_delayedSignalReceiver = QtCore.pyqtSignal(str)
@@ -2092,16 +2084,8 @@ TreeView.focusOutEvent = TreeView._focusOutEvent
 
 
 class ListView(QtGui.QListView, _ViewBase):
-	SELECTION_CHANGED_SIGNAL = QtCore.Signal(object)
-	if qshotConfig.EMIT_DATA:
-		signal_selectionChanged_DATA         = QtCore.pyqtSignal(object, list)
-		signal_afterSelectionChanged_DATA    = QtCore.pyqtSignal(object, list)
-	if qshotConfig.EMIT_INDEXES:
-		signal_selectionChanged_INDEXES      = QtCore.pyqtSignal(object, list)
-		signal_afterSelectionChanged_INDEXES = QtCore.pyqtSignal(object, list)
-	if qshotConfig.EMIT_VIEW:
-		signal_selectionChanged_VIEW         = QtCore.pyqtSignal(object)
-		signal_afterSelectionChanged_VIEW    = QtCore.pyqtSignal(object)
+	signal_gridSelectionChanged = QtCore.Signal(dict)
+	signal_afterGridSelectionChanged2017 = QtCore.Signal(dict)
 
 	signal_afterSelectionChanged_delayed = QtCore.pyqtSignal(object, list)
 	_delayedSignalReceiver = QtCore.pyqtSignal(object)
