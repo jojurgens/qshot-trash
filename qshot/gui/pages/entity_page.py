@@ -758,7 +758,7 @@ class EntityPage(__PageDeprecated):
 			return self.toolBar.get_filters('Page.hasFilters')
 
 
-	def get_info(self):
+	def getInfoText(self, selectedRowsData=None):
 		tm = time.time()
 		if not hasattr(self, 'GRID') or not self.sourceDataX(True):
 			return ''

@@ -240,60 +240,58 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self.__log.debug('')
 		self._cmd_open_thing('root folder')
 
-	def get_info(self):
-		try:
-			def total_size_count(slected):
-				totalsize, totalsize_all   = 0, True
-				totalcount, totalcount_all = 0, True
+	def getInfoText(self, selectedRowsData):
+		def total_size_count(selectedRowsData):
+			totalsize, totalsize_all   = 0, True
+			totalcount, totalcount_all = 0, True
 
-				for x in slected:
-					if x['size']:
-						totalsize += x['size']
-					else:
-						totalsize_all = False
-					if x['file_count']:
-						totalcount += x['file_count']
-					else:
-						totalcount_all = False
-				return totalsize, totalsize_all, totalcount, totalcount_all
-
-			def sizeof_fmt(num):
-				#num = num / 1024.0 / 1024.0
-				#num = num * 1024
-				for x in [' mb',' gb',' tb']:
-					if num < 1024.0:
-						return "%3.1f %s" % (num, x)
-					num /= 1024.0
-
-			if not self.ENTITY_LIST2:
-				return ''
-			count_all = len(self.ENTITY_LIST2)
-			slected = self.get_selected_entities()
-			count_selected = len(slected)
-
-			if count_selected and count_all!=count_selected:
-				text = '%i/%s projects' % (count_selected, count_all)
-				totalsize, totalsize_all, totalcount, totalcount_all = total_size_count(slected)
-
-			elif self.ENTITY_LIST2:
-				text = '%i projects%s' % (count_all, ('','s')[count_all>1])
-				totalsize, totalsize_all, totalcount, totalcount_all = total_size_count(self.ENTITY_LIST2)
-			else:
-				text = ''
-			if totalcount:
-				totalcount = pretty_number(totalcount)
-
-			if count_all and totalsize == 0:
-				pass#text += ' - 0 kb'
-			elif totalsize:
-				if not totalcount_all:
-					at_least = 'at least '
+			for x in selectedRowsData:
+				if x['size']:
+					totalsize += x['size']
 				else:
-					at_least = ''
-				text += ' - %s%s / %s files' % (at_least, sizeof_fmt(totalsize), totalcount)
-			return text
-		except Exception as err:
-			return 'ERROR 39301'
+					totalsize_all = False
+				if x['file_count']:
+					totalcount += x['file_count']
+				else:
+					totalcount_all = False
+			return totalsize, totalsize_all, totalcount, totalcount_all
+
+		def sizeof_fmt(num):
+			#num = num / 1024.0 / 1024.0
+			#num = num * 1024
+			for x in [' mb',' gb',' tb']:
+				if num < 1024.0:
+					return "%3.1f %s" % (num, x)
+				num /= 1024.0
+
+		if not selectedRowsData:
+			return ''
+
+		count_all = len(selectedRowsData)
+		count_selected = len(selectedRowsData)
+
+		if count_selected and count_all != count_selected:
+			text = '%i/%s projects' % (count_selected, count_all)
+			totalsize, totalsize_all, totalcount, totalcount_all \
+			    = total_size_count(selectedRowsData)
+
+		else:
+			text = '%i project%s' % (count_all, ('','s')[count_all>1])
+			totalsize, totalsize_all, totalcount, totalcount_all \
+			    = total_size_count(selectedRowsData)
+
+		if totalcount:
+			totalcount = pretty_number(totalcount)
+
+		if count_all and totalsize == 0:
+			pass#text += ' - 0 kb'
+		elif totalsize:
+			if not totalcount_all:
+				at_least = 'at least '
+			else:
+				at_least = ''
+			text += ' - %s%s / %s files' % (at_least, sizeof_fmt(totalsize), totalcount)
+		return text
 
 
 def pretty_number(n):

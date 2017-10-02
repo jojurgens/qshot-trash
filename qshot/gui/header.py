@@ -714,21 +714,15 @@ class StatusBarContents(object):
 			self.memoryLabel.hide()
 
 	#@qshot.swallow
-	def set_info(self, info='', page=None, caller=None, selectedEntities=None):
+	def setStatusbarInfo(self, page=None, selectedRowsData=None, clear=False, caller=None):
 		tm = time.time()
 		if self.memoryLabel.isVisible():
 			self._setMemoryInfo()
-		if info == 'CLEAR':
-			# bug ENTITY_LIST2 isntcleared when grid is cleared
-			self.infoLabel.setText('')
-			return
-
-		if not info:
-			page = page or self.daddy.currentPage() # calling owner class is for cowards
-			if not page or not hasattr(page, 'get_info'):
-				return
-			info = page.get_info(selectedEntities)
-		self.infoLabel.setText(info+'  ')
+		if clear:
+			return self.infoLabel.setText('')
+		elif page and hasattr(page, 'getInfoText'):
+			info = page.getInfoText(selectedRowsData=selectedRowsData)
+			self.infoLabel.setText(info+'  ')
 
 	_wmi_inited = False
 
