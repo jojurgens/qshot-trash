@@ -316,7 +316,8 @@ class Base(object):
 	_get_session = classmethod(_get_session)
 
 	@classmethod
-	def _replace_sessions(cls, exception, caller='Base._replace_sessions', print_=True):
+	def _replace_sessions(cls, exception=None,
+	                      caller='Base._replace_sessions', print_=True):
 		assert not isinstance(exception, basestring), TypeError
 		return sqh.replace_sessions(caller, print_=print_)
 
@@ -485,7 +486,7 @@ class Base(object):
 		    :param list/str order_by:
 
 		"""
-		# assert that user isnt passing filters to query - eg Table.query(Table.id==1)
+		# assert that user isn't passing filters to query - eg Table.query(Table.id==1)
 		if any([isinstance(a, sq.expression._BinaryExpression) for a in args]):
 			raise TypeError("Can't pass filter arguments to query.")
 

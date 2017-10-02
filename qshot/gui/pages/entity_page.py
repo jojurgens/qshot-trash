@@ -635,47 +635,46 @@ class EntityPage(__PageDeprecated):
 
 
 
-	# notebranch
-	def __onSwitchTabsRight(self, tabnum):
-		activeTab = self.sidebar_right_tabwidget.currentWidget()
-		selected = self.get_selected_entities(quiet=True)
-		if activeTab.__class__.__name__ == 'NoteWidget':
-			if selected:
-				# stupid ugly hack shit
-				self._loadManager.loadNotes(selected[0])
-			else:
-				self.noteApp.clear_context()
-				self.note_widget.box.clearNoteEdit() # breakpoint 2017-04-16
-			#self.note_widget.headerWidget.titleLabel.show()
-		elif activeTab.__class__.__name__=='DetailsForm':
-			self
-		else:
-			if 'project_details_form' in str(activeTab):
-				warn2ings.warn('project_details_form.DetailsForm has no load method')
-				return
-			activeTab.load(selected)
-			try:
-				self.note_widget.headerWidget.titleLabel.setText('\n'+selected[0]['code'])
-			except:
-				pass
+##	# notebranch
+##	def __onSwitchTabsRight(self, tabnum):
+##		activeTab = self.sidebar_right_tabwidget.currentWidget()
+##		selected = self.get_selected_entities(quiet=True)
+##		if activeTab.__class__.__name__ == 'NoteWidget':
+##			if selected:
+##				# stupid ugly hack shit
+##				self._loadManager.loadNotes(selected[0])
+##			else:
+##				self.noteApp.clear_context()
+##				self.note_widget.box.clearNoteEdit() # breakpoint 2017-04-16
+##			#self.note_widget.headerWidget.titleLabel.show()
+##		elif activeTab.__class__.__name__=='DetailsForm':
+##			self
+##		else:
+##			if 'project_details_form' in str(activeTab):
+##				warn2ings.warn('project_details_form.DetailsForm has no load method')
+##				return
+##			activeTab.load(selected)
+##			try:
+##				self.note_widget.headerWidget.titleLabel.setText('\n'+selected[0]['code'])
+##			except:
+##				pass
 
-
-	def __currentMainTab(self, errors='ignore'):
-		if hasattr(self, 'PARENT_DETAILS_PAGE'):
-			return self.PARENT_DETAILS_PAGE.DADDY.currentMainTab()
-		if not self.GUI.hasMainTabs():
-			if errors=='ignore':
-				return self
-			else:
-				print('This page has no mainTabs')
-			if errors=='strict':
-				raise qshot.UserError('This page has no mainTabs')
-		else:
-			curr = self.page_layout.shitTab.currentIndex()
-			if curr==0:
-				return self
-			else:
-				return self.tab_details
+##	def __currentMainTab(self, errors='ignore'):
+##		if hasattr(self, 'PARENT_DETAILS_PAGE'):
+##			return self.PARENT_DETAILS_PAGE.DADDY.currentMainTab()
+##		if not self.GUI.hasMainTabs():
+##			if errors=='ignore':
+##				return self
+##			else:
+##				print('This page has no mainTabs')
+##			if errors=='strict':
+##				raise qshot.UserError('This page has no mainTabs')
+##		else:
+##			curr = self.page_layout.shitTab.currentIndex()
+##			if curr==0:
+##				return self
+##			else:
+##				return self.tab_details
 
 	def __loadGrid():pass
 
@@ -1151,19 +1150,12 @@ class EntityPage(__PageDeprecated):
 		self
 
 	def afterGridSelectionChangedSlot(self, gridSelectionData):
-##		self.__log.debug('afterGridSelectionChangedSlot start')
-##		# thisSuckerIsCalledByDetailsTab is None:
-##		# I have no idea how this ugly old argument was supposed to be passed,
-##		# but it completely broke stuff in Qshot 2.6.9
-##		SCRATCH.afterGridSelectionChangedSlot(self, view, rows,
-##				                                   thisSuckerIsCalledByDetailsTab)
 		data = gridSelectionData
 		rows = data['selectedRowsData']
 		if hasattr(self, '_afterGridSelectionChangedSlot'):
-			# reroute calls to another method - this is just so we can set
+			# Reroute calls to another method - this is just so we can set
 			# breakpoints in one place
-			self._afterGridSelectionChangedSlot(view, data['selected'],
-			                                    thisSuckerIsCalledByDetailsTab)
+			self._afterGridSelectionChangedSlot(gridSelectionData)
 			return
 		if self.GUI.detailsTabActive():#
 			if not thisSuckerIsCalledByDetailsTab:

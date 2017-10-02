@@ -201,7 +201,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self._log.debug('')
 		#self.pages.signal_data_loaded.connect(lambda *x:self.signal_data_loaded.emit(*x))
 		self.pages.signal_gridSelectionChanged.connect(self.gridSelectionChangedSlot)
-		self.pages.signal_afterGridSelectionChanged2017.connect(self.afterGridSelectionChangedSlot)
+		self.pages.signal_afterGridSelectionChanged.connect(self.afterGridSelectionChangedSlot)
 
 		self.pages.signal_data_loaded.connect(
 		    lambda *x: self._afterLoad)
@@ -692,7 +692,7 @@ class QshotWindow(qtwindow.MainWindow):
 		##print 'MainWindow.gridSelectionChangedSlot'
 		self.statusbar_contents.set_info(info='',
 		                                 page = gridSelectionData['page'],
-	                                     selectedEntities = gridSelectionData['selectedRowsData'])
+	                                     selectedRowsData = gridSelectionData['selectedRowsData'])
 
 	def afterGridSelectionChangedSlot(self, gridSelectionData):
 		self

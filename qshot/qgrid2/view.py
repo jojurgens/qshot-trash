@@ -54,9 +54,6 @@ def _DEBUG(text):
 	if CRAZYPRINT:
 		tits(text)
 
-class CNST:
-	afterSelectionChanged = 'afterSelectionChanged'
-	selectionChanged = 'emitSelectionChanged'
 # ==============================================================================
 
 class _GroupingMixin(object):
@@ -939,11 +936,11 @@ class _ViewBase(_DragDropMixin):
 			self._super_mouseReleaseEvent(event)
 			selected = [idx.row() for idx in self.getSelectedIndexes()]
 			if selected != self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT:
-				self._emit_AFTER_selectionChanged()
+				self._emitSelectionChange('afterSelectionChanged', '_mouseReleaseEvent')
 			return
 
 		if selected != self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT:
-			self._emit_AFTER_selectionChanged()
+			self._emitSelectionChange('afterSelectionChanged', '_mouseReleaseEvent')
 
 		if hasattr(self, 'stopDrag'): # if inheriting DragDrop_mixin
 			self.stopDrag()
@@ -970,7 +967,7 @@ class _ViewBase(_DragDropMixin):
 			return True
 		return False
 
-	def selectRows(self, indexes, blockSignals=False):
+	def selectRows(self, indexes, blockSignals=False, caller=''):
 		self.__debug('')
 		#visibleTop = self.indexAt(self.rect().topLeft())
 		#visibleBottom = self.indexAt(self.rect().bottomRight())
@@ -1007,8 +1004,7 @@ class _ViewBase(_DragDropMixin):
 		selectionModel.blockSignals(False)
 
 		if not blockSignals:
-			# deprecated 2017-07 self._emit_ALL_selectionChanged()
-			self._emit_AFTER_selectionChanged()
+			self._emitSelectionChange('afterSelectionChanged', caller=caller or 'View.selectRows')
 
 
 		if SIGNALS:
@@ -1021,9 +1017,14 @@ class _ViewBase(_DragDropMixin):
 		if self._isEditingCell:
 			raise Exception('_isEditingCell')
 		if self._drag['mouseDown'] and not self._drag['isDragging']:
-			self.__debug('Dragging; cancel selectionChanged')
+			print('Dragging; cancel selectionChanged')
 			return
-		self._emit_ON_selectionChanged()
+		print  'mouseDown:%s, isDragging:%s'% (self._drag['mouseDown'], self._drag['isDragging'])
+		if QtGui.QApplication.instance().mouseButtons() == Qt.LeftButton:
+			print 'museButton down'
+			self._emitSelectionChange('emitSelectionChanged', '_selectionChanged')
+		else:
+			print 'no mouse, cancel'
 
 	if qshotConfig.ASSTOOL_TEST:
 		def setActiveCell(self, index):
@@ -1386,7 +1387,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 	__all_instances = []
 
 	signal_gridSelectionChanged = QtCore.Signal(dict)
-	signal_afterGridSelectionChanged2017 = QtCore.Signal(dict)
+	signal_afterGridSelectionChanged = QtCore.Signal(dict)
 
 	signal_afterSelectionChanged_delayed = QtCore.pyqtSignal(object, list)
 	_delayedSignalReceiver = QtCore.pyqtSignal(str)
@@ -1666,18 +1667,13 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 
 	def __select(): pass
 
-	##def selectAll(self):
-	##	"""http://doc.qt.io/qt-4.8/qabstractitemview.html#selectAll"""
-	##	super(TreeView, self).selectAll()
-	##	self._emit_ALL_selectionChanged()
-
 
 	def clearSelection(self, blockSignals=False):
 		"""http://doc.qt.io/qt-4.8/qabstractitemview.html#clearSelection"""
 		# this must be set on both classes. Putting it on _ViewBase didnt work. Investigate.
 		super(TreeView, self).clearSelection()
 		if not blockSignals:
-			self._emit_ON_selectionChanged()
+			self._emitSelectionChange('afterSelectionChanged', caller='View.clearSelection')
 
 
 	def setDelegateHover(self, onOff):
@@ -1777,7 +1773,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 			if event.modifiers() and event.key() == Qt.Key_A:
 				self.selectAll()
 			elif event.key() == Qt.Key_Escape and self.hasFocus():
-					self.clearSelection()
+				self.clearSelection()
 			elif KEYPRESS and event.key() in (Qt.Key_Up, Qt.Key_Down, Qt.Key_PageUp,
 			                                  Qt.Key_PageDown, Qt.Key_Home, Qt.Key_End):
 				if SIGNALS:
@@ -1787,7 +1783,6 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 				indexAt = self.indexAt(QtCore.QPoint(pos.x(),pos.y()-self.header().height()))
 				print 'HOTKEY EDIT'
 				self.edit(indexAt)
-
 		if not self.isEditing:
 			super(TreeView, self).keyPressEvent(event)
 
@@ -1796,6 +1791,9 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 ##		if event.key() == Qt.Key_Tab \
 ##		   and self.hasFocus:
 ##			print 'TAB', self
+		if event.key() in (Qt.Key_Down, Qt.Key_Up, Qt.Key_Left, Qt.Key_Right):
+			self._emitSelectionChange('afterSelectionChanged', caller='View.keyPressEvent')
+
 		super(TreeView, self).keyReleaseEvent(event)
 		#self.setEditTriggers(QtGui.QAbstractItemView.DoubleClicked)
 
@@ -2052,7 +2050,7 @@ TreeView.focusOutEvent = TreeView._focusOutEvent
 
 class ListView(QtGui.QListView, _ViewBase):
 	signal_gridSelectionChanged = QtCore.Signal(dict)
-	signal_afterGridSelectionChanged2017 = QtCore.Signal(dict)
+	signal_afterGridSelectionChanged = QtCore.Signal(dict)
 
 	signal_afterSelectionChanged_delayed = QtCore.pyqtSignal(object, list)
 	_delayedSignalReceiver = QtCore.pyqtSignal(object)
@@ -2150,11 +2148,7 @@ class ListView(QtGui.QListView, _ViewBase):
 	def clearSelection(self, blockSignals=False):
 		super(ListView, self).clearSelection()
 		if not blockSignals:
-			self._emit_ON_selectionChanged()
-
-	##def selectAll(self):
-	##	super(ListView, self).selectAll()
-	##	self._emit_ALL_selectionChanged()
+			self._emitSelectionChange('afterSelectionChanged', caller='ListView.clearSelection')
 
 	# --------------------------------------------------------------------------
 	def __super(): pass
@@ -2181,9 +2175,9 @@ class ListView(QtGui.QListView, _ViewBase):
 	def _super_mouseMoveEvent(self, event):
 		super(ListView, self).mouseMoveEvent(event)
 
-##	def selectionChanged(self, deselected, selected):
-##		super(ListView, self).selectionChanged(deselected, selected) # ha! 2015-06-04
-##		self._selectionChanged(deselected, selected)
+	def selectionChanged(self, deselected, selected):
+		super(ListView, self).selectionChanged(deselected, selected) # ha! 2015-06-04
+		self._selectionChanged(deselected, selected)
 
 
 
