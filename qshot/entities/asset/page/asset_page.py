@@ -47,3 +47,12 @@ class Page(EntityPage):
 			                         'conditions': [['projectname', 'is', ['solan','solan2','solan3','hakkebakke']]]}
 		return filters
 
+
+if __name__=='__main__':
+	import qshot.application
+	qshot.application.EntityWindow.asset(has_sidebar=False,
+	                                    has_notes=False,
+	                                    has_movie=False,
+	                                    auto_load=False,
+	                                    has_subtabs=False,
+	                                    debugButtonInToolbar = True)

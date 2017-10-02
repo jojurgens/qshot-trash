@@ -1048,18 +1048,18 @@ class _ViewBase(_DragDropMixin):
 		rowdata = [x['sourcedata'] for x in selected]
 		if what=='emitSelectionChanged':
 			self.signal_gridSelectionChanged.emit({'selectionInfo': self.getSelected(),
-			                                    'selectedRowsData':  rowdata,
-				                                'time': time.time(),
-				                                'what': 'gridSelectionChanged',
-				                                'caller': caller,
-				                                'view': self})
+			                                       'selectedRowsData':  rowdata,
+			                                       'time': time.time(),
+			                                       'what': 'gridSelectionChanged',
+			                                       'caller': caller,
+			                                       'view': self})
 		elif what=='afterSelectionChanged':
 			self.signal_afterGridSelectionChanged.emit({'selectionInfo': self.getSelected(),
-			                                         'selectedRowsData':  rowdata,
-				                                     'time': time.time(),
-				                                     'what': 'afterGridSelectionChanged',
-				                                     'caller': caller,
-				                                     'view': self})
+			                                            'selectedRowsData':  rowdata,
+			                                            'time': time.time(),
+			                                            'what': 'afterGridSelectionChanged',
+			                                            'caller': caller,
+			                                            'view': self})
 
 	def __getRows(): pass
 

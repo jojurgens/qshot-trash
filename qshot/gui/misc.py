@@ -390,6 +390,10 @@ class _DebugMenuActions(object):
 		               lambda: self.appx.engine.wing_debug(),
 		               r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png")
 
+		qth.makeAction(menu, 'Reload Code',
+		               lambda: self.appx.engine.reload_scripts(),
+		               qicons.actions.refresh)
+
 		menu.addSeparator()
 
 		qth.makeAction(menu, 'Run Database Maintenance',

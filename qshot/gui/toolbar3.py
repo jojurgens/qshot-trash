@@ -104,8 +104,8 @@ class ToolBar(QtGui.QToolBar):
 	def add_last(self):
 		self._debugButton = qtw.FlatHoverButt2(self, icon=qicons.icons.firebug_16.QIcon,
 		                                       fixedSize=(20,20))
-		self._debugButton._debugMenu = DebugMenu(self._debugButton, self.page)
-		self._debugButton.setMenu(self._debugButton._debugMenu)
+		self._debugButton._PageDebugMenu = PageDebugMenu(self._debugButton, self.page)
+		self._debugButton.setMenu(self._debugButton._PageDebugMenu)
 		self.addWidget(self._debugButton)
 
 		project = self.config_page.get('project', {})
@@ -331,12 +331,13 @@ def make_iconbutton(owner, layout, text, iconPath, signal=None,
 	return button
 
 
-class DebugMenu(QtGui.QMenu):
+class PageDebugMenu(QtGui.QMenu):
 	#----------------------------------------------------------------------
 	def __init__(self, parent, page):
-		super(DebugMenu, self).__init__(parent)
+		super(PageDebugMenu, self).__init__(parent)
 		self.setTearOffEnabled(True)
 		self.page = page
+		self.APP_HACK = page.appx
 		from  pages.entity_page_gui import EntityPage_Gui
 		isinstance(page.gui, EntityPage_Gui)
 		if hasattr(self.page, '_NAME'):
@@ -357,3 +358,16 @@ class DebugMenu(QtGui.QMenu):
 
 				qth.makeAction(self, 'Toggle All Panes',
 					           lambda: page.gui.toggleAllPanes())
+		self.addSeparator()
+
+		qth.makeAction(self, 'Show Log Window',
+	                lambda: self.page.appx.execute_command('show_logwindow'),
+	                qshot.ROOT_EXTERNAL+ '/logview/atagar.com__section_devLog.png')
+
+		qth.makeAction(self, 'Wing Debug',
+		               lambda: self.page.appx.engine.wing_debug(),
+		               r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png")
+
+		qth.makeAction(self, 'Reload Code',
+		               lambda: self.page.appx.engine.reload_scripts(),
+		               qicons.actions.refresh)

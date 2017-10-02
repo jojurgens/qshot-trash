@@ -138,8 +138,8 @@ def launch(parent=None, splashscreen=None):
 
 if __name__=='__main__':
 	import qshot.application
-	qshot.application.EntityWindow.task(has_sidebar=False,
-	                                    has_notes=False,
+	qshot.application.EntityWindow.task(has_sidebar=True,
+	                                    has_notes=True,
 	                                    has_movie=False,
-	                                    auto_load=False,
+	                                    auto_load=True,
 	                                    has_subtabs=False)

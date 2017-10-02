@@ -134,7 +134,8 @@ class DababaseConfig:
 	        'mysql_user':    cls.mysql_user,
 	        'mysql_test_database':cls.mysql_test_database}
 
-
+if 'pythonw' not in sys.executable:
+	print DababaseConfig.mysql_url
 
 
 ##def force_qvisten():

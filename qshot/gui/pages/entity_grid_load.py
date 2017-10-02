@@ -617,9 +617,10 @@ class GridLoader(object):
 		elif maintain_selection:
 			grid._selected_rows = []
 
-			# The following is incredibly clucnky, but has to be this way until
+			# The following is incredibly clunky, but has to be this way until
 			# qgrid.data refactor is done
 			slected = grid.view().getSelected()
+			oldstyle = []
 			for x in slected:
 				# refactor_compareDisplayValue
 				oldstyle = [x.treeItemx.getRowCellValue('id', QDATA_REFACTOR='ignore')\
@@ -631,7 +632,11 @@ class GridLoader(object):
 					itemX, colConfigX, rowDataX, cellDataX = \
 						            x.treeItemx.rowObject.getRowDataX(selectedIndex, selectedItem)
 					grid._selected_rows.append(rowDataX['id'])
-				assert sorted(oldstyle) == sorted(grid._selected_rows)
+
+			if sorted(oldstyle) != sorted(grid._selected_rows):
+				print 'oldstyle: ',sorted(oldstyle), '\nnewstyle: ', sorted(grid._selected_rows)
+				warnings.warn('_beforeLoad old/new style mismatch')
+
 
 		else:
 			grid._selected_rows = []

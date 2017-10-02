@@ -688,6 +688,7 @@ class EntityWindow(QtGui.QMainWindow):
 				                  project = project,
 				                  projectname = project['code'],
 				                  config_global = self.config_global)
+		self.appx.window = self
 		self.setCentralWidget(self.page.widget)
 		self.resize(1200, 900)
 		self.page.build()
