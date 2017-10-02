@@ -244,7 +244,7 @@ def connectComboToGrid(grid, combo, key='code'):
 		for index in indexes:
 			if index.internalPointer().itemGetCell(key)['value']==value:
 				grid.VIEW.setCurrentIndex(index)
-				grid.VIEW._emit_AFTER_selectionChanged()
+				grid.VIEW._emitSelectionChange('after', caller='connectComboToGrid')
 				break
 
 	def onGridSelectionChanged(view, indexes):

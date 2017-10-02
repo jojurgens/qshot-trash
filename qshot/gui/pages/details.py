@@ -375,7 +375,7 @@ class Details(QtGui.QWidget):
 		self.__debug('DetailsTab.load')
 		# 3i93jd QuickScrub
 		"""Normally, this method is called through
-		       Controller.signal_afterSelectionChanged_DATA >
+		       Controller.signal_afterGridSelectionChanged >
 		          EntityPage._after_grid_selection_changed_DATA
 
 		But we just disregard whatever entity is passed to here and get it directly
@@ -487,7 +487,8 @@ class Details(QtGui.QWidget):
 			self.GRID.reload(caller=caller)
 
 		# Make the grid emit selectionChanged, which will force reloading entity in gui everywhere
-		self.controller().viewManager.currentView._emit_ALL_selectionChanged()
+		self.controller().viewManager.currentView._emitSelectionChange('afterSelectionChanged',
+		                                                               'Details.reloadPanels')
 
 
 	#---------------------------------------------------------------------------

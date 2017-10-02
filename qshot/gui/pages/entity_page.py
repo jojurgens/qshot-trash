@@ -191,8 +191,8 @@ class LoadManager(object):
 	def delayedLoadPanels(self, rows): # 3i93jd QuickScrub
 		if isinstance(rows[0], list):
 			rows = rows[0]
-		self.page._after_grid_selection_changed_DATA(None, rows,
-				                                     thisSuckerIsCalledByDetailsTab=True)
+		self.page.afterGridSelectionChangedSlot(None, rows,
+		                                        thisSuckerIsCalledByDetailsTab=True)
 
 	def loadSubtabs(self, rows):
 		self._loadlog('call load on subtabs')
@@ -593,12 +593,12 @@ class EntityPage(__PageDeprecated):
 			# These will be picked up by the MainWindow
 			grid.signal_gridSelectionChanged.connect(
 		        lambda x: emitSelectionChangedSignal(self.widget.signal_gridSelectionChanged, x))
-			grid.signal_afterGridSelectionChanged2017.connect(
-		        lambda x: emitSelectionChangedSignal(self.widget.signal_afterGridSelectionChanged2017, x))
+			grid.signal_afterGridSelectionChanged.connect(
+		        lambda x: emitSelectionChangedSignal(self.widget.signal_afterGridSelectionChanged, x))
 
 			# Connect signals to corresponding methods on this page
-			grid.signal_gridSelectionChanged.connect(self.gridSelectionChanging2017)
-			grid.signal_afterGridSelectionChanged2017.connect(self.afterGridSelectionChangedSlot)
+			grid.signal_gridSelectionChanged.connect(self.gridSelectionChangedSlot)
+			grid.signal_afterGridSelectionChanged.connect(self.afterGridSelectionChangedSlot)
 
 			grid.signal_command_view.connect(
 		        lambda *x: self._command_delegator(*x))
@@ -737,7 +737,7 @@ class EntityPage(__PageDeprecated):
 		# Cheap hack
 		v = self.GRID.view2()
 		rows = self.ENTITY_LIST2
-		self._after_grid_selection_changed_DATA(v, rows)
+		self.afterGridSelectionChangedSlot(v, rows) # this will fail 2017
 
 
 	def getPageFilters(self, caller='?'):
@@ -1112,7 +1112,7 @@ class EntityPage(__PageDeprecated):
 
 		if self.GUI.isFormTab():
 			# This probably is never reached - project switching is done in
-			# entity_scratch._after_grid_selection_changed_DATA, and should be done in project_page
+			# entity_scratch.afterGridSelectionChangedSlot, and should be done in project_page
 			# Project form has same name as newer Shot Details
 			# should do this in _after_grid_selection_changed()
 			# if details loading loads more data from db

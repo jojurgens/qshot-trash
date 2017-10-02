@@ -74,7 +74,7 @@ class Controller(QtCore.QObject):
 	SELECTION_CHANGED_SIGNAL = QtCore.Signal(object)
 
 	signal_gridSelectionChanged = QtCore.Signal(dict)
-	signal_afterGridSelectionChanged2017 = QtCore.Signal(dict)
+	signal_afterGridSelectionChanged = QtCore.Signal(dict)
 
 	##		signal_selectionChanged_DATA              = QtCore.Signal(object, list)
 ##		signal_afterSelectionChanged_DATA         = QtCore.Signal(object, list)
@@ -420,7 +420,7 @@ class Controller(QtCore.QObject):
 
 		for view in self.viewManager.views():
 			view.signal_gridSelectionChanged.connect(self.signal_gridSelectionChanged)
-			view.signal_afterGridSelectionChanged2017.connect(self.signal_afterGridSelectionChanged2017)
+			view.signal_afterGridSelectionChanged.connect(self.signal_afterGridSelectionChanged)
 
 		vm = self.viewManager
 		vm.gridView.restoreDefaults.connect(lambda *x: self.settingsRestore(*x)) # deprecate? - well, some guis may need it?

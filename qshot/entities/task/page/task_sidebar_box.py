@@ -139,9 +139,9 @@ class TaskFilterBox(QtGui.QFrame):
 		self.grid.VIEW.header().hide()
 		self.grid.VIEW.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
 
-		self.grid.signal_afterGridSelectionChanged2017.connect(
+		self.grid.signal_afterGridSelectionChanged.connect(
 	        lambda *x: self.signal_boxfilters2_changed.emit(self.what))
-		self.grid.signal_afterGridSelectionChanged2017.connect(self.set_box_dirty)
+		self.grid.signal_afterGridSelectionChanged.connect(self.set_box_dirty)
 
 		self.mainLayout.addWidget(self.grid.VIEW)
 		self.mainLayout.setContentsMargins(5,15,5,5)

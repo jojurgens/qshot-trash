@@ -176,7 +176,7 @@ class __TaskCommands(object):
 			# Hacky: pretend stuff was selected in order to refresh subtabs,
 			# in case FileBrowser is showing
 			if widget:
-				widget._emit_AFTER_selectionChanged()
+				widget._emit_AFTER_s electionChanged()
 		"""
 		create_assetfiles_folders(assetdirs[0], files_create)
 
@@ -184,7 +184,7 @@ class __TaskCommands(object):
 		# Hacky: pretend stuff was selected in order to refresh subtabs,
 		# in case FileBrowser is showing
 		if widget:
-			widget._emit_AFTER_selectionChanged()
+			widget._emit_AFTER_s electionChanged()
 		"""
 
 

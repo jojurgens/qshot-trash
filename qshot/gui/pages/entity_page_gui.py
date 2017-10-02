@@ -562,7 +562,7 @@ class EntityPage_Gui(object):
 			widget.TAB_NAME = what
 			self.mainTabs[what] = None
 			widget.loadManager.load()
-			widget.widget.signal_after_view_selection_changed_DATA.connect(
+			widget.widget.afterGridSelectionChanged2017_FUCK_FAIL_BOBBY.connect(
 			    lambda hakkePage, view, slected: _updateTaskPanelOnSelectionChanged(self.page, slected))
 			return widget
 

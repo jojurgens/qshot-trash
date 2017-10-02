@@ -212,7 +212,7 @@ def addDragonframeTab(page, TAB):
 		TAB.addTab(widget,
 			       qicons.apps.dragon_head16.QIcon, 'Dr Info')
 
-		page.GRID.CONTROLLER.signal_afterSelectionChanged_DATA.connect(
+		page.GRID.signal_gridSelectionChanged.connect(
 			lambda view, rows: widget.load(view, rows))
 		return widget
 	addTab()
@@ -238,8 +238,8 @@ def addActivityTab(page, TAB, showDuplicateButton=True):
 			if TAB.count() > TAB.INITIAL_TAB_COUNT:
 				TAB.setCurrentIndex(TAB.count()-1)
 
-		page.GRID.CONTROLLER.signal_afterSelectionChanged_DATA.connect(
-	        lambda view, rows: widget.load(rows))
+		page.GRID.CONTROLLER.signal_afterGridSelectionChanged\
+		    .connect(lambda view, rows: widget.load(rows))
 		return widget
 	addTab()
 

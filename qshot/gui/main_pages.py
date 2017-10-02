@@ -78,7 +78,7 @@ class PageManager(QtGui.QWidget):
 	signal_somethingHappened      = QtCore.pyqtSignal(str, object)
 
 	signal_gridSelectionChanged = QtCore.Signal(object)
-	signal_afterGridSelectionChanged2017 = QtCore.Signal(object)
+	signal_afterGridSelectionChanged = QtCore.Signal(object)
 
 
 	def __init__(self, parent, APPX):
@@ -166,7 +166,7 @@ class PageManager(QtGui.QWidget):
 		w = page.widget
 
 		w.signal_gridSelectionChanged.connect(lambda x: self.signal_gridSelectionChanged.emit(x))
-		w.signal_afterGridSelectionChanged2017.connect(lambda x: self.signal_afterGridSelectionChanged2017.emit(x))
+		w.signal_afterGridSelectionChanged.connect(lambda x: self.signal_afterGridSelectionChanged.emit(x))
 
 		w.signal_data_loaded.connect(
 		    lambda *x: EMIT('signal_data_loaded',

@@ -121,7 +121,7 @@ def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True,
 ##		widget.current_entity = None
 ##
 ##	# Make the grid emit selectionChanged, which will force reloading entity in gui everywhere
-##	controller.viewManager.currentView._emit_ALL_selectionChanged()
+##	controller.viewManager.currentView._emit_ALL_sele ctionChanged()
 
 
 ##def menu_copy_assets(menu):
