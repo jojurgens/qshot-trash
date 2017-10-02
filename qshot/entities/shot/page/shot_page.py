@@ -111,20 +111,20 @@ class Page(qshot.gui.pages.entity_page.EntityPage2,
 		self.GRID.LOADER.reload17('set_step')
 
 
-	def get_info(self, length_key=''):
-		return super(Page, self).get_info()
-
+	def getInfoText(self, selectedRowsData, length_key=''):
+		if not selectedRowsData:
+			return ''
+		if not length_key:
+			# cheap Shot/Take page hack
+			length_key = ['cut_duration', 'length_real'][self.page_type=='Take']
 		if self.page_type=='Shot':
 			# New style shot info with subshot support
 			import qshot.entities.shot.page.shot_sidebar_scratch as scr
-			return scr.get_info(self, length_key)
+			return scr.getInfoText(self, selectedRowsData, length_key)
 		else:
 			# Old style info
 			tm = time.time()
 			what = self.page_type.lower() + 's'
-			if not length_key:
-				# cheap Shot/Take page hack
-				length_key = ['cut_duration', 'length_real'][self.page_type=='Take']
 
 			if not self.ENTITY_LIST2:
 				return ''

@@ -85,15 +85,10 @@ if 1:
 				return '%i min, %i sec' % (d.minute, d.second)
 			return '%i sec' % seconds
 
-	def get_info(self, length_key=''):
+
+	def getInfoText(self, selectedRowsData, length_key=''):
 		tm = time.time()
 		what = self.page_type.lower() + 's'
-		if not length_key:
-			# cheap Shot/Take page hack
-			length_key = ['cut_duration', 'length_real'][self.page_type=='Take']
-
-		if not self.ENTITY_LIST2:
-			return ''
 
 		shots_by_type = {
 		    'main': {'shots': [x for x in self.ENTITY_LIST2 if not x['parent_id']]},
@@ -110,16 +105,12 @@ if 1:
 			else:
 				shots_by_type[k].update({'count': len(v['shots']), 'length': 0, 'atleast':''})
 
-		slected = self.get_selected_entities()
+		slected = selectedRowsData
 		slected_mainshots = 0
 		slected_childshots = 0
-		items = self.get_selected_entities()
-		count_selected = len(items)
+		count_selected = len(slected)
 		count_all = (shots_by_type['main'].get('count',0)
 		             + shots_by_type['child'].get('count',0))
-
-		#for s in self.ENTITY_LIST2:
-
 
 		if shots_by_type['main']:
 			text = '%i %s' % (shots_by_type['main']['count'], what)
@@ -156,10 +147,10 @@ if 1:
 
 
 
-		if items and count_all!=count_selected:
+		if slected and count_all!=count_selected:
 			text = '%i/%s %s' % (count_selected, count_all, what)
 			frames = 0
-			for x in items:
+			for x in slected:
 				if x[length_key]:
 					frames += x[length_key]
 				else:

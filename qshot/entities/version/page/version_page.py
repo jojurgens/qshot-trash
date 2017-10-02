@@ -24,26 +24,24 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	def __init__(self, *args, **kwargs):
 		super(Page, self).__init__(*args, **kwargs)
 
-	@qshot.swallow
-	def get_info(self, selected):
+	def getInfoText(self, selectedRowsData):
 		if not self.ENTITY_LIST2:
 			return ''
 		count_all = len(self.ENTITY_LIST2)
-		selected = selected or self.get_selected_entities()
-		count_selected = len(selected)
+		count_selected = len(selectedRowsData)
 		all_frames = 0
 		for v in self.ENTITY_LIST2:
 			if v['length']:
 				all_frames += v['length']
 		slected_frames = 0
-		for v in selected:
+		for v in selectedRowsData:
 			if v['length']:
 				slected_frames += v['length']
 
 		totalsize = 0
 		if count_selected and count_all!=count_selected:
 			text = '%i/%s versions (%i frames)' % (count_selected, count_all, slected_frames)
-			for v in selected:
+			for v in selectedRowsData:
 				if v['size']:
 					totalsize += v['size']
 
