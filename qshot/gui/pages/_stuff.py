@@ -11,7 +11,7 @@ class EntityPage_mainWidget(QtGui.QWidget):
 	signal_command = pyqtSignal(str, dict)
 
 	signal_gridSelectionChanged = QtCore.Signal(dict)
-	signal_afterGridSelectionChanged2017 = QtCore.Signal(dict)
+	signal_afterGridSelectionChanged = QtCore.Signal(dict)
 	signal_data_loaded                          = pyqtSignal(object)
 	signal_somethingHappened                    = QtCore.Signal(str, object)
 

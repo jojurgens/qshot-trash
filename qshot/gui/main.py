@@ -686,44 +686,15 @@ class QshotWindow(qtwindow.MainWindow):
 
 	# ==========================================================================
 
-	def __view_selection_changed_signals(self): pass
+	def __grid_signals(self, data): pass
 
-	def on_view_selection_changed_VIEW(self, page, view, selected):
-		self._log.debug('')
-		self.statusbar_contents.set_info('', page) #
+	def gridSelectionChangedSlot(self, gridSelectionData):
+		##print 'MainWindow.gridSelectionChangedSlot'
+		self.statusbar_contents.set_info(info='',
+		                                 page = gridSelectionData['page'],
+	                                     selectedEntities = gridSelectionData['selectedRowsData'])
 
-	def on_after_selection_changed_VIEW(self, page, view, selected):
-		self
-
-	def ON_SELECTION_CHANGED_SIGNAL(self, data):
-		data
-
-	def on_view_selection_changed_DATA(self, page, view, selectedRows):
-		"""Called when Controller.signal_selectionChanged_DATA is emitted.
-		Calls ``self.statusbar_contents()`` to set the statusbar text.
-
-		The same signal is picked up by EntityPage._on_grid_selection_changed_DATA"""
-		self._log.debug('')
-		if time.time()-view.TITFUCK > 0.2:
-			print 'RECEIVED SELECTION SIGNAL', time.time()-view.TITFUCK
-		self.statusbar_contents.set_info('', page,
-		                    selectedRows=[x['sourcedata'] for x in selectedRows])
-
-##		url = self.appx.copy_link(setClipboard=False)
-##		if len(url)>160:
-##			self.gui.url.setText(url[:150]+'...')
-##		else:
-##			self.gui.url.setText(url)
-
-	def on_after_selection_changed_DATA(self, page, view, selected):
-		self.ANAL_DATA = page, view, selected
-
-	def on_view_selection_changed_INDEXES(self, page, view, selected):
-		self._log.debug('')
-		self.statusbar_contents.set_info('', page) #
-		self.ANAL_INDEXES = page, view, selected
-
-	def on_after_selection_changed_INDEXES(self, page, view, selected):
+	def afterGridSelectionChangedSlot(self, gridSelectionData):
 		self
 
 	# ==========================================================================

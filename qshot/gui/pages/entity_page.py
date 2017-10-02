@@ -1088,20 +1088,21 @@ class EntityPage(__PageDeprecated):
 ##		if not qshot.SIGCMD_FROM_VIEW and hasattr(menu, 'signal_command'):
 ##			menu.signal_command.connect(lambda *x: self._command_delegator(*x))
 
+	def gridSelectionChanging(self, gridSelectionData):
+		self
 
-	def _on_grid_selection_changed_DATA(self, view, items):
-		"""Called when Controller.signal_selectionChanged_DATA is emitted.
-		Loads the DetailsTab if required, The same signal is picked up by
-		MainWindow.on_view_selection_changed_DATA"""
-		self.__log.debug('_on_grid_selection_changed_DATA start')
-		sourceRows = [r.sourcedata for r in items if r.sourcedata]
+	def afterGridSelectionChanged(self, gridSelectionData):
+		"""Called when Controller.signal_afterGridSelectionChanged is emitted.
+		Loads the DetailsTab if required, The same signal is picked up by MainWindow"""
+		self.__log.debug('afterGridSelectionChanged start')
+		sourceRows = gridSelectionData['selectedRowsData']
 		if not sourceRows and hasattr(self, 'PARENT_DETAILS_PAGE'):
 			self.PARENT_DETAILS_PAGE.clear()
 			return
 ##		if self.GUI.details and self.GUI.details.isVisible()\
 ##		   and self.page_type!='Project': # Project form has same name as newer Shot Details
 ##			# This probably is never reached - project switching is done in
-##			# entity_scratch._after_grid_selection_changed_DATA, and should be done in project_page
+##			# entity_scratch.signal_afterGridSelectionChanged, and should be done in project_page
 ##			# Project form has same name as newer Shot Details
 ##			# should do this in _after_grid_selection_changed()
 ##			# if details loading loads more data from db
@@ -1146,14 +1147,79 @@ class EntityPage(__PageDeprecated):
 				                               selectedEntities['id'],
 				                               ttm())
 
-	def _after_grid_selection_changed_DATA(self, view, rows,
-	                                       thisSuckerIsCalledByDetailsTab=False):
-		self.__log.debug('_after_grid_selection_changed_DATA start')
-		# thisSuckerIsCalledByDetailsTab is None:
-		# I have no idea how this ugly old argument was supposed to be passed,
-		# but it completely broke stuff in Qshot 2.6.9
-		SCRATCH._after_grid_selection_changed_DATA(self, view, rows,
-				                                   thisSuckerIsCalledByDetailsTab)
+	def gridSelectionChangedSlot(self, gridSelectionData):
+		self
+
+	def afterGridSelectionChangedSlot(self, gridSelectionData):
+##		self.__log.debug('afterGridSelectionChangedSlot start')
+##		# thisSuckerIsCalledByDetailsTab is None:
+##		# I have no idea how this ugly old argument was supposed to be passed,
+##		# but it completely broke stuff in Qshot 2.6.9
+##		SCRATCH.afterGridSelectionChangedSlot(self, view, rows,
+##				                                   thisSuckerIsCalledByDetailsTab)
+		data = gridSelectionData
+		rows = data['selectedRowsData']
+		if hasattr(self, '_afterGridSelectionChangedSlot'):
+			# reroute calls to another method - this is just so we can set
+			# breakpoints in one place
+			self._afterGridSelectionChangedSlot(view, data['selected'],
+			                                    thisSuckerIsCalledByDetailsTab)
+			return
+		if self.GUI.detailsTabActive():#
+			if not thisSuckerIsCalledByDetailsTab:
+				# 3i93jd QuickScrub
+				import qshot.gui.pages.details_scratch as details_scratch
+				details_scratch._after_grid_selection_changed(self, view, data['selected'])
+				return
+		try:
+			self.set_load_id(rows)
+		except Exception as err:
+			print 'Failed to set load_id', repr(err)
+			self.LOAD_ID = None
+
+		if self.GUI.sub_tabs is not None:
+			if self.page_type=='PublishFile':
+				#print 'HACK: self.loadManager.loadSubtabs(rows)'
+				return
+			self.loadManager.loadSubtabs(rows)
+
+		if rows:
+			firstrow = rows[0]
+		else:
+			firstrow = {}
+##			if hasattr(rows[0], 'sourcedata'):
+##				sourcedata = rows[0].sourcedata
+##			else:
+##				sourcedata = rows[0]
+##		else:
+##			sourcedata = []
+
+		if self.notePanel() and self.notePanel().isVisible() and self.notePanel().width() > 10:
+			if firstrow:
+				self.loadManager.loadNotes(firstrow)
+			else:
+				#self.note_widget.clearNotes()
+				self.loadManager.loadNotes('NO_NOTES_CLEAR_PANEL')
+
+		"""
+			if self.notePanel() and self.notePanel().width() > 10:
+				if sourcedata:
+					# 2.6 if not sourcedata: self.notePanel().clearNotes()
+					self.loadManager.loadNotes(sourcedata)
+				else:
+					self.notePanel().clearNotes()
+			if self.notePanel() and self.notePanel().width() > 10:
+				# how to know is visible ASK FOR CURRENT TAB BITCH
+				self.loadManager.loadNotes(sourcedata)
+			"""
+
+		self.loadManager.loadWhatever(firstrow)
+
+		if self.page_type == 'Cut':# and self.cutInfoPanel.isVisible():
+			self.loadManager.loadCutInfo(firstrow)
+
+		if self.panels['movieView'] and self.panels['movieView'].isVisible():
+			self.loadManager.loadMoviePanel(firstrow)
 
 
 	def _on_received_drop(self, view, cell, dropped):

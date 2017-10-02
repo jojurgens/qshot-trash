@@ -1035,63 +1035,30 @@ class _ViewBase(_DragDropMixin):
 					self.ACTIVE_ITEM = [row, col]#, item, columnConfig
 					self.model().layoutChanged.emit()
 
-
-	def _emit_ON_selectionChanged(self):
-		'''Emits the selectionChanged signal.
+	def _emitSelectionChange(self, what, caller):
+		"""
+		Emits the ``selectionChanged`` signal as soon as selection is changed,
+		including when mouse is down during drag select. ``afterSelectionChanged``
+		is only emitted *after* the nouse is released.
 
 		This can also be called manually in order to force updating guis that
-		rely on the grid selection.'''
-		if not SIGNALS:
-			return
-		self.__debug('_emit_ON_selectionChanged start')
-
-		if qshotConfig.EMIT_DATA:
-			#_DEBUG('_emit_ON_selectionChanged() > self.getSelected()')
-			selected = self.getSelected()
-			#_DEBUG('_emit_ON_selectionChanged() > self.signal_selectionChanged_DATA.emit(self, selected)')
-			self.TITFUCK = time.time()
-			self.signal_selectionChanged_DATA.emit(self, selected)
-
-			self.SELECTION_CHANGED_SIGNAL.emit({'selected': selected,
-		                                        'time': time.time(),
-		                                        'view': self})
-
-		if qshotConfig.EMIT_INDEXES:
-			#_DEBUG('_emit_ON_selectionChanged() > self.getSelectedIndexes()')
-			selectedIndexes = self.getSelectedIndexes('_ViewBase._emit_ON_selectionChanged')
-			#_DEBUG('_emit_ON_selectionChanged() > self.signal_selectionChanged_INDEXES.emit(self, selected)')
-			self.signal_selectionChanged_INDEXES.emit(self, selectedIndexes)
-		self.__debug('_emit_ON_selectionChanged done')
-
-	def _emit_AFTER_selectionChanged(self):
-		if not SIGNALS:
-			return
-		self.__debug('')
-		if qshotConfig.EMIT_DATA:
-			#_DEBUG('_emit_AFTER_selectionChanged() > self.getSelected()')
-			selected = self.getSelected()
-			#_DEBUG('_emit_AFTER_selectionChanged() > self.signal_afterSelectionChanged_DATA.emit(self, selected)')
-			self.signal_afterSelectionChanged_DATA.emit(self, selected)
-		if qshotConfig.EMIT_INDEXES:
-			#_DEBUG('_emit_AFTER_selectionChanged() > self.getSelectedIndexes()')
-			selectedIndexes = self.getSelectedIndexes('_ViewBase._emit_AFTER_selectionChanged')
-			#_DEBUG('_emit_AFTER_selectionChanged() > self.signal_afterSelectionChanged_INDEXES.emit(self, selectedIndexes)')
-			self.signal_afterSelectionChanged_INDEXES.emit(self, selectedIndexes)
-
-# deprecated 2017-07
-##	def _emit_ALL_selectionChanged(self):
-##		if not SIGNALS:
-##			return
-##		self.__debug('')
-##
-##		if qshotConfig.EMIT_DATA:
-##			selected = self.getSelected()
-##			self.signal_selectionChanged_DATA.emit(self, selected)
-##			self.signal_afterSelectionChanged_DATA.emit(self, selected)
-##		if qshotConfig.EMIT_INDEXES:
-##			selectedIndexes = self.getSelectedIndexes('_ViewBase._emit_ALL_selectionChanged')
-##			self.signal_selectionChanged_INDEXES.emit(self, selectedIndexes)
-##			self.signal_afterSelectionChanged_INDEXES.emit(self, selectedIndexes)
+		rely on the grid selection."""
+		selected = self.getSelected()
+		rowdata = [x['sourcedata'] for x in selected]
+		if what=='emitSelectionChanged':
+			self.signal_gridSelectionChanged.emit({'selectionInfo': self.getSelected(),
+			                                    'selectedRowsData':  rowdata,
+				                                'time': time.time(),
+				                                'what': 'gridSelectionChanged',
+				                                'caller': caller,
+				                                'view': self})
+		elif what=='afterSelectionChanged':
+			self.signal_afterGridSelectionChanged.emit({'selectionInfo': self.getSelected(),
+			                                         'selectedRowsData':  rowdata,
+				                                     'time': time.time(),
+				                                     'what': 'afterGridSelectionChanged',
+				                                     'caller': caller,
+				                                     'view': self})
 
 	def __getRows(): pass
 
@@ -2048,10 +2015,10 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 	def _super_mouseMoveEvent(self, event):
 		super(QTreeView, self).mouseMoveEvent(event)
 
-##	def selectionChanged(self, deselected, selected):
-##		"""http://doc.qt.io/qt-4.8/qabstractitemview.html#selectionChanged"""
-##		super(TreeView, self).selectionChanged(deselected, selected) # ha! 2015-06-04
-##		self._selectionChanged(deselected, selected)
+	def selectionChanged(self, deselected, selected):
+		"""http://doc.qt.io/qt-4.8/qabstractitemview.html#selectionChanged"""
+		super(TreeView, self).selectionChanged(deselected, selected) # ha! 2015-06-04
+		self._selectionChanged(deselected, selected)
 
 	def closeEditor(self, editor, endEditHint):
 		"""http://doc.qt.io/qt-4.8/qabstractitemview.html#closeEditor"""
