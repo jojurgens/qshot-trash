@@ -178,7 +178,7 @@ def _thumbnail_hack(f, is_maya_file, only_pub_exists):
 
 if 1:
 	import actions
-	def _onFileListClicked(self, view, itemData):
+	def _onFileListClicked(self, view, selectedRowsData):
 		self._log.debug('')
 		publishPage, panel = None, None
 
@@ -187,22 +187,21 @@ if 1:
 			publishPage = panel.content
 			panel.clear()
 
-			if not itemData:
+			if not selectedRowsData:
 				panel.clear()
 
-		if not itemData:
+		if not selectedRowsData:
 			self.appx.clear_context()
 			for widget in self._toolBar._actions.values():
 				widget.setEnabled(False)
 			return
 
-		sourceData = itemData[0]['sourcedata']
-		self.appx.set_context(**sourceData['context_data'])
+		self.appx.set_context(**selectedRowsData[0]['context_data'])
 
-		actions._set_actions_enable(self, sourceData)
+		actions._set_actions_enable(self, selectedRowsData[0])
 
-		if sourceData['id'] is None \
-		   or isinstance(sourceData['id'], basestring):
+		if selectedRowsData[0]['id'] is None \
+		   or isinstance(selectedRowsData[0]['id'], basestring):
 			# imaginary file that doesnt actually exist yet, and so won't have any PublishEvents
 ##			for k,v in self._toolBar._actions.items():
 ##				v.setEnabled(k in enable)
@@ -214,7 +213,7 @@ if 1:
 
 		# quickfix with SqlAlchemy
 		# projfile_id = projectfile.sourcedata['id']
-		projectfile_db = m.ProjectFile.find_one(m.ProjectFile.id==sourceData['id'])
+		projectfile_db = m.ProjectFile.find_one(m.ProjectFile.id==selectedRowsData[0] ['id'])
 
 		# Get ALL the PublishEvents on given file. This is completely stupid,
 		# since normally we only want the LATEST event, but fuckit

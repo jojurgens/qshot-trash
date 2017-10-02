@@ -103,17 +103,16 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 ##		import qshot.entities.project.page.project_toolbar as project_toolbar
 ##		self.toolbar_filters = project_toolbar.FilterToolbar(self.widget)
 
-
-
 	def _on_show_contextmenu(self, menu):
 		super(Page, self)._on_show_contextmenu(menu)
 		import qshot.entities.project.page.project_menu as HAHAHAH
 		HAHAHAH._on_show_contextmenu(self, menu)
 
-	def _afterSelectionChanged_DATA(self, view, rows,
-	                                thisSuckerIsCalledByDetailsTab=False):
-		# Rerouted from entity_page_SCRATCH._after_grid_selection_changed_DATA()
+
+	def _afterGridSelectionChangedSlot(self, gridSelectionData):
+		# Rerouted from Page._afterGridSelectionChangedSlot()
 		# We do that so we can set breakpoints in one place to track all sub page loading
+		rows = gridSelectionData['selectedRowsData']
 		if not self.details:
 			if self.sidePanel:
 				# ugly hack, but this page will be rewritten anyway, so don't bother
@@ -124,9 +123,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		if 'LazyWidget' in str(self.details):
 			if rows:
 				self.widget.signal_go_to_project.emit(rows[0].sourcedata, False)
-			return
-
-		if rows:
+		elif rows:
 			self.details.load([x.sourcedata for x in rows])
 			self.widget.signal_go_to_project.emit(rows[0].sourcedata, False)
 		else:

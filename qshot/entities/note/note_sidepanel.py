@@ -392,9 +392,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.GRID.CONTROLLER.gridView.setSelectionMode(
 			QtGui.QAbstractItemView.SingleSelection)
 
-		if CONFIG.EMIT_DATA:
-			self.GRID.CONTROLLER.signal_selectionChanged_DATA.connect(
-				self._onGridSelectionChanged)
+		self.GRID.signal_gridSelectionChanged.connect(self.gridSelectionChangedSlot)
 		self.widgets['grid'] = self.GRID
 		return self.GRID
 
@@ -434,7 +432,7 @@ class NoteWidget(note_widgets._NoteWidget):
 						                       QtGui.QMessageBox.No)
 
 
-	def _onGridSelectionChanged(self, view, rows):
+	def gridSelectionChangedSlot(self, view, rows):
 		if hasattr(self, 'loadingGrid_blockSignals'):
 			print 'loadingGrid_blockSignals'
 			self.log.warn('loadingGrid_blockSignals')
@@ -599,7 +597,8 @@ class NoteGrid(grid.PageGrid):
 		if len(rows) > 1:
 			lastItem = rows[-1].internalPointer()
 			if lastItem._sourceData_['id']==current_note_id:
-				view.selectRows([rows[-1]], blockSignals=isGrouping)
+				view.selectRows([rows[-1]], blockSignals=isGrouping,
+				                caller='NoteGrid.selectLastRow')
 				scroll = view.verticalScrollBar()
 				view.verticalScrollBar().setValue(scroll.maximum())
 				scroll.height()

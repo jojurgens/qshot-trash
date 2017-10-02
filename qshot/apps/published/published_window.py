@@ -176,8 +176,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			self.contextLabel = qtw.EllideLabel('Context:', self, maximumHeight=20)
 			self.fileList.GUI.page_layout.mainContentLayout.addWidget(self.contextLabel)
 
-		self.fileList.GRID.CONTROLLER.\
-		    signal_afterSelectionChanged_DATA.connect(lambda *x: self._onFileListClicked(*x))
+		self.fileList.GRID.CONTROLLER.signal_afterGridSelectionChanged\
+		    .connect(lambda *x: self._onFileListClicked(*x))
 
 		self.fileList.toolBar.filters_changed.connect(
 		    lambda *x: self._onFileListFiltersChanged())
@@ -361,11 +361,12 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self._log.debug('_onFileListDoubleClick done')
 
 
-	def _onFileListClicked(self, view, itemData):
-		load._onFileListClicked(self, view, itemData)
+	def _onFileListClicked(self, gridSelectionData):
+		load._onFileListClicked(self, gridSelectionData['view'],
+		                        gridSelectionData['selectedRowsData'])
 		if self.panelVisible('explorer'):
 			panel = self.getPanel('explorer')
-			paths.setExplorerWidgetPath(panel, self.ctx, itemData)
+			paths.setExplorerWidgetPath(panel, self.ctx, gridSelectionData['selectedRowsData'])
 
 	def _onPublishEventSelected(self, view, rowdata):
 		self._log.debug('')

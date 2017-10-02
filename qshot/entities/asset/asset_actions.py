@@ -291,7 +291,7 @@ def create_assetfiles(widget, rows, create_rootdir=False, error_callback=None):
 		# in case FileBrowser is showing
 		if widget:
 			widget.setCursor(Qt.ArrowCursor)
-			widget._emit_AFTER_selectionChanged()
+			widget._emitSelectionChange('after', caller='create_assetfiles')
 
 	if error:
 		# Something - most likely adding to Subversion - went wrong.

@@ -627,8 +627,8 @@ class StatusWidget(QtGui.QWidget):
 
 
 	def initSlots(self):
-		self.grid.VIEW.signal_selectionChanged_DATA.connect(self.selectionChanged)
-		self.grid.VIEW.signal_afterSelectionChanged_DATA.connect(self._afterSelectionChanged)
+		self.grid.VIEW.signal_gridSelectionChanged.connect(self.selectionChanged)
+		self.grid.VIEW.signal_afterGridSelectionChanged.connect(self._afterSelectionChanged)
 
 
 	def selectionChanged(self, view, rows):
