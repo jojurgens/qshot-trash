@@ -143,6 +143,13 @@ class MsSyncApp(qshot.core.Application):
 		os.startfile(pyfile)
 		sys.exit(0)
 
+	def page(self):
+		"""Simply returns the Task page in the right panel, so that various
+		Task page functionality works. This method is needed when the Task page
+		accesses App.page(), for eample for context menus"""
+		return getattr(self.window, 'taskPage', None)
+
+
 if __name__=='__main__':
 	app = MsSyncApp()
 	app.load('Asset', 'kutoppen')

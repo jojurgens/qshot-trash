@@ -105,11 +105,7 @@ class ChangeList(QtGui.QMainWindow):
 		self.grid.signal_command_view.connect(
 			lambda *x: self._sync_command(*x))
 
-		if appconfig.HISTORY_TAB:
-			from qshot.apps.history import TaskHistory
-			self.taskHistory = TaskHistory(self)
-			self.taskHistory.setSizePolicy(QtGui.QSizePolicy.Expanding,
-						                   QtGui.QSizePolicy.Expanding)
+		if appconfig.HISTORY_TAB or appconfig.TASK_TAB:
 
 			mainArea = QtGui.QSplitter(QtCore.Qt.Horizontal)
 			mainArea.addWidget(self.grid.gridView)
@@ -117,40 +113,46 @@ class ChangeList(QtGui.QMainWindow):
 			tabsRight = QtGui.QTabWidget()
 			tabsRight.setTabPosition(QtGui.QTabWidget.East)
 
-			tabHistoryScroll = QtGui.QScrollArea(self)
-			tabHistoryScroll.setWidgetResizable(True) # damnit
-			tabHistoryScrollWidget = QtGui.QWidget(tabHistoryScroll)
-			tabHistoryScroll.setWidget(tabHistoryScrollWidget)
+			if appconfig.TASK_TAB:
+				from qshot.entities.task.page.task_page import Page
+				from qshot.gui.pages.entity_page import EntityPage2
+				EntityPage2.__init__
+				import qshot.gui.main_config as main_config
+				self.taskPage = Page(self, self.appx,
+					                 project = qshot.config.default_projects['NO_PROJECT'])
+				self.taskPage.build()
+				self.taskPage.gui.hidePane(sideBarX=True, detailsX=False, editPaneX=True, subTabsX=True)
 
-			tabhlay = QtGui.QVBoxLayout(tabHistoryScrollWidget)
-			tabHistoryScrollWidget.setLayout(tabhlay)
-			tabhlay.addWidget(self.taskHistory)
+				tabsRight.addTab(self.taskPage.widget, ' Qshot Task ')
 
+	##			self.orphans = QtGui.QPlainTextEdit()
+	##			self.orphans.setStyleSheet("font: 9pt \"Courier\";");
+	##			self.orphans.setReadOnly(True)
+	##			tabsRight.addTab(self.orphans, ' Orphans ')
 
-			from qshot.entities.task.page.task_page import Page
-			import qshot.gui.main_config as main_config
-			self.taskPage = Page(self, self.appx,
-			                     project = qshot.config.default_projects['NO_PROJECT'],
-			                     projectname = qshot.config.default_projects['NO_PROJECT']['code'],
-			                     config_global = self.config_global
-			                     )
-			self.taskPage.build()
-			self.taskPage.gui.hidePane(sideBarX=True, detailsX=False, editPaneX=True, subTabsX=True)
+				mainArea.addWidget(tabsRight)
 
-			tabsRight.addTab(self.taskPage.widget, ' Task History ')
-			tabsRight.addTab(tabHistoryScroll, ' Qshot Tasks ')
+				self.grid.signal_afterGridSelectionChanged.connect(self.updatePanels)
+				mainArea.setSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Expanding)
+				lay.addWidget(mainArea)
+				mainArea.setSizes([800, 400])
 
-##			self.orphans = QtGui.QPlainTextEdit()
-##			self.orphans.setStyleSheet("font: 9pt \"Courier\";");
-##			self.orphans.setReadOnly(True)
-##			tabsRight.addTab(self.orphans, ' Orphans ')
+			if appconfig.HISTORY_TAB:
+				tabHistoryScroll = QtGui.QScrollArea(self)
+				tabHistoryScroll.setWidgetResizable(True) # damnit
+				tabHistoryScrollWidget = QtGui.QWidget(tabHistoryScroll)
+				tabHistoryScroll.setWidget(tabHistoryScrollWidget)
 
-			mainArea.addWidget(tabsRight)
+				tabhlay = QtGui.QVBoxLayout(tabHistoryScrollWidget)
+				tabHistoryScrollWidget.setLayout(tabhlay)
 
-			self.grid.signal_afterGridSelectionChanged.connect(self.update_taskhistory)
-			mainArea.setSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Expanding)
-			lay.addWidget(mainArea)
-			mainArea.setSizes([800, 400])
+				from qshot.apps.history import TaskHistory
+				self.taskHistory = TaskHistory(self, APPX=self.appx)
+				#self.taskHistory.setSizePolicy(QtGui.QSizePolicy.Expanding,
+				#	                           QtGui.QSizePolicy.Expanding)
+				self.taskHistory.setEnableLimitDates(False, blockSignals=True)
+				tabhlay.addWidget(self.taskHistory)
+				tabsRight.addTab(tabHistoryScroll, ' History ')
 		else:
 			lay.addWidget(self.grid.gridView)
 
@@ -160,20 +162,28 @@ class ChangeList(QtGui.QMainWindow):
 		#lay.addLayout(lay2)
 
 
-	def update_taskhistory(self, view, rows):
-		ids = [row['sourcedata']['qs_task'].id for row in rows]
-		filters = {'conditions': {'conditions': [['id','is',ids]],
-		                          'operator':'all'}}
-		self.taskPage.megaLoadFromPage(filters=filters,
-		                               load_secret='ajasdjakj')
-		if not rows:
-			self.taskHistory.grid.clear()
-		else:
-			task = rows[0]['sourcedata']['qs_task']
-			if task:
-				self.taskHistory.load(task_id=task.id)
-			else:
+	def updatePanels(self, gridSelectionData):
+		# todo: This needs to be called when the tabs are made visible
+		rows = gridSelectionData['selectedRowsData']
+		if self.taskPage.widget.isVisible():
+			ids = [row['qs_task'].id for row in rows]
+			filters = {'conditions': {'conditions': [['id','is',ids]],
+				                      'operator':'all'}}
+			self.taskPage.megaLoadFromPage(filters=filters,
+				                           load_secret='ajasdjakj')
+		elif self.taskHistory and self.taskHistory.isVisible():
+			if not rows:
 				self.taskHistory.grid.clear()
+			else:
+				task = rows[0]['qs_task']
+				if task:
+					self.taskHistory.load(task.link_type, task.id)
+				else:
+					self.taskHistory.grid.clear()
+
+	def refreshPanels(self):
+		if appconfig.HISTORY_TAB and self.taskPage.widget.isVisible():
+			self.taskPage.reloadGridFromPage()
 
 
 	def _add_grid(self):
@@ -235,7 +245,6 @@ class ChangeList(QtGui.QMainWindow):
 				                   'GridContextMenuX': ViewContextMenu,},
 				               lazy = False,
 				               name = 'qshot_eventlog',
-				               app_id = ['qshot', 'mssync'],
 		                       APPX = self.appx,
 				               columnConfig = columns)
 

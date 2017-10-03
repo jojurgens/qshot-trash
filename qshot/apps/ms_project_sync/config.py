@@ -45,6 +45,7 @@ VERBOSITY = 1
 SKIP_INACTIVE = True
 SAVEPOINTS = r'S:\pipeline\qscripts\savepoints'
 HISTORY_TAB = True
+TASK_TAB = True
 SHOW_QUESTIONS = not qshot.DEV
 
 import os
