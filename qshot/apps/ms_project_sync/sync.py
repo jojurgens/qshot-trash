@@ -37,6 +37,7 @@ LoggedInUser.set_user('MsProject')
 
 import qshot.programs.msproject as msproject
 import config as appconfig
+import qshot.lib.helpers as h
 # ------------------------------------------------------------------------------
 
 ##import qshot.sql.events
@@ -63,7 +64,7 @@ class TaskList(object):
 	             verbosity=1, start_time=None, APPX=None):
 		self.entity_type = entity_type
 		self.projectname = projectname
-		self._qshot_app = qshot.core.connect_to_app2(self, APPX, 'TaskList') # FIXME: adds to App.registry.connected_widgets, even though it's not a widget 
+		self._qshot_app = qshot.core.connect_to_app2(self, APPX, 'TaskList') # FIXME: adds to App.registry.connected_widgets, even though it's not a widget
 		import app as ms_app
 		isinstance(self._qshot_app, ms_app.MsSyncApp)
 		self.date_format = date_format
@@ -82,7 +83,7 @@ class TaskList(object):
 			self.main()
 
 
-	def connect(self): 
+	def connect(self):
 		"""Connect to MsProject, using ``win32comh``"""
 		self.msproject, self.active_project = msproject.connect(self.verbosity, self.start_time)
 
@@ -618,14 +619,18 @@ Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing  \
 ####		return 'Updated %i values on %i tasks' \
 ####		       % (len(self.changes), len(taskchanges))
 
+##for t in tasks:
+##	if t.status=='ip' \
+##	   and t.user==users['henrik'] and t.bid_days > 10:
+##		t.user = users['randi']
 
 	def sync_to_qshot(self, changes):
 		tm = time.time()
 		import qshot.api as api
 		changes = changes or self.changes
-		print 'GO_BABY_GO'
+
 		self.savepoint()
-		changes = [x for x in changes if x['qs_key'] in ('priority','usernames')]
+		#changes = [x for x in changes if x['qs_key'] in ('priority','usernames')] # whaaaaat
 
 		taskchanges = odict()
 		UPDATES = {}
@@ -734,6 +739,17 @@ class _ChangeEntry(sdict):
 				self[k+'_display'] = v
 			else:
 				self[k+'_display'] = str(v)
+		self._MS = self.ms_key, self.ms_value_old
+		self._QSHOT = self.qs_key, self.qs_value
+		repr(self)
+
+	def __repr__(self):
+		return '<_ChangeEntry (%s - ms/qs: %s/%s) at %s>' \
+		       % (self.qs_key, self.ms_value_old, self.qs_value, h.address(self))
+
+
+
+
 
 def _resolve_shot_range(text, seqname=None, shotnames=None):
 	seqname = seqname or text.split('(')[0]
