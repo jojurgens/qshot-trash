@@ -35,13 +35,14 @@ SELECT * FROM EventLog WHERE
 
 """
 class TaskHistory(QtGui.QWidget):
-	def __init__(self, parent, what='Task', projectname=''):
+	def __init__(self, parent, APPX, what='Task', projectname=''):
 		#assert parent is not None
 		super(TaskHistory, self).__init__(parent)
 
 		self.what = what
 		self.TASK_ID = None
 		self.projectname = projectname
+		self.appx = APPX
 
 		#widget = QtGui.QWidget(self)
 		self._layout = QtGui.QVBoxLayout(self)
@@ -69,7 +70,11 @@ class TaskHistory(QtGui.QWidget):
 		self.b_search.clicked.connect(lambda *x: self.load())
 
 		toolbar = QtGui.QHBoxLayout()
-		toolbar.addWidget(QtGui.QLabel(' Show Events after '))
+		self.enable_limit_dates = QtGui.QCheckBox(' Show Events after ')
+		self.enable_limit_dates.clicked.connect(
+		    lambda x: self.setDateLimit(x, False))
+		toolbar.addWidget(self.enable_limit_dates)
+
 		toolbar.addWidget(self.f_date)
 		toolbar.addWidget(QtGui.QLabel('  '))
 		toolbar.addWidget(self.f_skip_omni)
@@ -137,8 +142,8 @@ class TaskHistory(QtGui.QWidget):
 		from qshot.qgrid2.controller import Controller # Must construct a QApplication before a QPaintDevice
 		self.grid = Controller(None,
 	                      lazy = False,
+		                  APPX = self.appx,
 	                      name = 'qshot_eventlog-'+self.what,
-	                      app_id = ['qshot', 'eventlog-'+self.what],
 	                      columnConfig = columns,
 	                      classes = {
 	                          'GridContextMenuX': TaskHistoryContextMenu
@@ -146,47 +151,51 @@ class TaskHistory(QtGui.QWidget):
 		#data = data)
 
 	def query(self, **kwargs):
-		return ("""
+		query = """
 SELECT id, created_at, user, old_value, new_value, entity_name, attribute_name
 FROM eventlog
 WHERE entity_type = 'Task'
   AND attribute_name IN ('bid_days',
-                         'days_adjust',
-                         'status',
-                         'users')
-  AND created_at >= '{date} 00:00:00'
-  AND projectname = '{projectname}'
-ORDER BY id DESC""").format(**kwargs)
+		                 'days_adjust',
+		                 'status',
+		                 'usernames')"""
+
+		if kwargs.get('projectname'):
+			query += "\n  AND projectname=''" % kwargs['projectname']
+		if kwargs.get('entity_id'):
+			query += "\n  AND entity_id=%i" % kwargs['entity_id']
+		if kwargs.get('date'):
+			query += "\n  AND created_at >= '%s 00:00:00'" % kwargs['date']
+		query +='\nORDER BY id DESC'
+		print query
+		return query
 
 
-	def load(self, task_id=None):
+	def load(self, link_type='', task_id=None, entity_id=None, projectname='',
+	         skip_omni=None, text='', date=''):
 		self.setCursor(Qt.BusyCursor)
 		if task_id:
 			self.TASK_ID = task_id
 		else:
 			task_id = self.TASK_ID
 
-		date = self.f_date.date().toPyDate()
-		text = self.f_text.text().replace('*','%')
-		skip_omni = self.f_skip_omni.isChecked()
-		skip_omni = ['', " AND USER != 'MsProject'"][skip_omni]
+		if not date:
+			if self.enable_limit_dates.isChecked():
+				date = self.f_date.date().toPyDate()
 
-		if task_id:
-			task_id = ' AND entity_id=%i' % task_id
-		else:
-			task_id = ''
-
-		#projectname = self.projectname
-		#if self.projectname:
-		#	projectname = " AND projectname = '"+self.projectname+"'"
+		text = text or self.f_text.text().replace('*','%')
+		if skip_omni is None:
+			skip_omni = self.f_skip_omni.isChecked()
+			skip_omni = ['', " AND USER != 'MsProject'"][skip_omni]
+		projectname = projectname or self.projectname
+		entity_id = task_id if task_id else ''
 
 		if text:
 			text = " AND description LIKE '%"+text+"%'"
 
-		kwargs = locals().copy()
-		kwargs.pop('self')
-		kwargs['projectname'] = self.projectname
-		query = self.query(**kwargs)
+		self._currentFilters = locals().copy()
+		self._currentFilters.pop('self')
+		query = self.query(**self._currentFilters)
 ##		    "SELECT * FROM eventlog WHERE entity_type = 'Task'"
 ##		    " AND attribute_name IN ('due_date','start_date', 'duration', 'status','users')"
 ##		    " AND created_at > '%s'%s%s%s%s"
@@ -199,7 +208,7 @@ ORDER BY id DESC""").format(**kwargs)
 
 
 	def execute_query(self, query=''):
-		query = query = query or self.f_sql.text()
+		query = query or self.f_sql.text()
 		import qshot.lib.helpers as h
 		data = db.execute(query)
 		import datetime as dt
@@ -216,6 +225,17 @@ ORDER BY id DESC""").format(**kwargs)
 		while '  ' in querystr:
 			querystr = querystr.replace('  ',' ')
 		self.f_sql.setText(querystr)
+
+
+	def setDateLimit(self, state, blockSignals):
+		self.f_date.setEnabled(state)
+		if not blockSignals:
+			self.load(self._currentFilters['link_type'],
+			          self._currentFilters['task_id'])
+
+	def setEnableLimitDates(self, state, blockSignals=True):
+		self.enable_limit_dates.setChecked(state)
+		self.setDateLimit(state, blockSignals)
 
 	def keyPressEvent(self, event):
 		keyPress = QtCore.QEvent.KeyPress
@@ -292,6 +312,7 @@ class EditorialHistory(TaskHistory):
 		self.f_date.setDate(QtCore.QDate(2016, 01, 01))
 		self.f_date.setCalendarPopup(True)
 		self.f_date.dateChanged.connect(lambda *x: self.load())
+
 		self.f_text = QtGui.QLineEdit()
 		self.b_search = QtGui.QPushButton('Search')
 		self.b_search.clicked.connect(lambda *x: self.load())
@@ -317,7 +338,9 @@ class EditorialHistory(TaskHistory):
 		self.b_search.clicked.connect(lambda *x: self.load())
 
 		toolbar = QtGui.QHBoxLayout()
-		toolbar.addWidget(QtGui.QLabel(' Show Events after '))
+		self.enable_limit_dates = QtGui.QCheckBox(' Show Events after ')
+		self.enable_limit_dates.clicked.connect(self.setDateLimit)
+		toolbar.addWidget(self.enable_limit_dates)
 		toolbar.addWidget(self.f_date)
 		toolbar.addWidget(QtGui.QLabel('  '))
 		toolbar.addWidget(self.f_length)
