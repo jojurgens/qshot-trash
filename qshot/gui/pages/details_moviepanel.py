@@ -4,7 +4,7 @@ import qshot
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt import QtWebKit
 import qshot.qt.qthelpers as qth
-import qshot.qt.delayedSignalProxy
+from qshot.qt.delayedSignalProxy import SignalProxy
 from qshot.config import drives # , SHITBANG_SPLITTER
 from qshot import Path
 import qshot.lib.helpers as h

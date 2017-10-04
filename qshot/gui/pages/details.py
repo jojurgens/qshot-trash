@@ -270,12 +270,9 @@ class Details(QtGui.QWidget):
 		if hasattr(self.gui, 'previewSplitter'):
 			previewSplitter = self.gui.previewSplitter
 			previewSplitter._setWidgetName(self.objectName()+'/previewSplitter')
-			if previewSplitter.hasState():
-				previewSplitter.handle(0).setPaintaDoodle(default=True) # deprecate this, is silly
-			else:
+			if not previewSplitter.hasState():
 				# no saved state exists for widget, so assume this is the first
 				# time it's shown. Force setting initial size of widget
-				previewSplitter.handle(0).setPaintaDoodle((250,250,250))
 				if self.projectname=='hakkebakke':
 					self.gui.TOP_SHITBANG.setDefaultSize(None,250)
 				else:
@@ -284,10 +281,6 @@ class Details(QtGui.QWidget):
 
 		if hasattr(self.gui, 'formSplitter'):
 			formSplitter = self.gui.formSplitter
-			if formSplitter.hasState():
-				formSplitter.handle(0).setPaintaDoodle(default=True)
-			else:
-				formSplitter.handle(0).setPaintaDoodle((250,250,250))
 			formSplitter._setWidgetName(self.objectName()+'/splitter2')
 			applySavedSettings = formSplitter.applySettings()
 
@@ -297,33 +290,43 @@ class Details(QtGui.QWidget):
 		self._WIDGETNAMEX = 'sdjksjdkjskjdksjjdskdjksj'
 
 		import qshot.entities.shot.page.shot_page as shot_page
-
-		config_page = self.config_page.copy()
-		config_page.update({
-		    'gridConfig': {
-		        'columnOverrides': {'widthOverride': {'thumbnail': 30},
-		                            'privateOverride': ['screenplay', 'movie_date',
-		                                                'task:layout','task:block',
-		                                                'task:anim', 'task:cleanup',
-		                                                'task:comp', 'task:light', 'frames',
-		                                                'version_latest','version_latest']},
-		    },
-		    'name':  self.config_page['page_type']+'/DetailsPage',
-		    'has_notes': False,
-		    'has_sidebar': False,
-		    'has_subtabs': False,
-		    'hello': 'e39urde3w9u8e3'
-		})
+		{'_NEW_FUCKSTYLE': True,
+		 'auto_load': -1,                                                                                                                                                                                                                                              'has_add_entity': True,
+		 'has_details': True,
+		 'has_editMenu': True,
+		 'has_edit_entity': False,
+		 'has_movie': False,
+		 'has_notes': True,
+		 'has_open_dir': True,
+		 'has_retire': True,
+		 'has_sidebar': True,
+		 'has_subtabs': True,
+		 'has_tabs': True,
+		 'has_text_search': True,
+		 'has_toolbar': True,
+		 'is_subtab': False,
+		 'loadRowLimit': None,
+		 'name': 'MainTaskPage',
+		 'page_type': 'Shot',
+		 'projectname': u'solan3',
+		 'sidebar_width': 300,
+		 'stopMotion': True,
+		 'viewLayout_box': True,
+		 'viewLayout_card': True}
 
 		args = dict(
-	            projectname    = self.config_page['projectname'],
-		        project        = self.config_page['project'],
-	            app_id         = self.config_page['app_id'],
-	            config_global  = self.config_page['config_global'],
-	            config_page    = config_page,
-		        parentPage     = self.DADDY,
-		        is_subtab      = True,
-		        pageObjectName = self.config_page['projectname']+'/ShotForm-ShotSubPage'
+		        project       = self.config_page['project'],
+		        parentPage    = self.DADDY,
+		        subTab        = True,
+		        gridConfig    = {
+		            'columnOverrides': {'widthOverride': {'thumbnail': 30},
+		                                'privateOverride': ['screenplay', 'movie_date',
+		                                                    'task:layout','task:block',
+		                                                    'task:anim', 'task:cleanup',
+		                                                    'task:comp', 'task:light', 'frames',
+		                                                    'version_latest','version_latest']},
+		            },
+		        name2017 = self.config_page['projectname']+'/ShotForm-ShotSubPage'
 	            )
 
 		self.entity_page = shot_page.Page(self, self.appx, **args)

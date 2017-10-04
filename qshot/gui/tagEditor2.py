@@ -62,7 +62,12 @@ class Editor2(xmultitagedit.XMultiTagEdit):
 		self.__debug('')
 		if not APPX:
 			APPX = qshot.get_app_from_parent(parent)
-		self.appx = qshot.core.connect_to_app2(self, APPX, 'TagEditor2')
+		try:
+			self.appx = qshot.core.connect_to_app2(self, APPX, 'TagEditor2')
+		except:
+			# Fix later: app not set on any parent when instancing Editor in ui file
+			self.appx = None
+			print('app not set on any parent when instancing Editor in ui file')
 		self.tagCreated.connect(self._emitValueChanged)
 		self.tagRemoved.connect(self._emitValueChanged)
 		self._instaLoad = False

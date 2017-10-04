@@ -101,7 +101,6 @@ if 1:#not QtGui.qt5:
 
 			palette = self.palette()
 			self._defaultBrush = palette.window()
-			#self.setPaintaDoodle()
 			#self.setFrameShape(QtGui.QFrame.StyledPanel)
 			#self.setFrameShadow(QtGui.QFrame.Plain)
 			self.setMouseTracking(True)
