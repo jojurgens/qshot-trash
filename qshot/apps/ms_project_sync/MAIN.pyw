@@ -1,7 +1,6 @@
 import os, sys, time
 timing = {'tm': time.time(), 'total': time.time()}
 
-import config as appconfig
 
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
@@ -9,6 +8,9 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
 
+import config as appconfig
+
+if __name__=='__main__':
 	from _qshot_bootstrap import _show_splashscreen
 	_qapp, _splashscreen = _show_splashscreen(appconfig.NAME[1])
 else:

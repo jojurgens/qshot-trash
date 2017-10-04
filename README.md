@@ -10,6 +10,7 @@ The pipeline that ate Tokyo
 * Refactoring various config systems
 * Gui improvements
 * Fixed Version playback; improved loading of versions in shotlist
+* Updated MsProject sync for Kutoppen
 
 3.0-beta29
 -------------------------------------

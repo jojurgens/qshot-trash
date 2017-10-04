@@ -68,7 +68,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    TaskStepColumn(gridConfig=gridConfig),
 		    TaskCodeColumn(gridConfig=gridConfig),
 		    TaskNoteCountColumn(gridConfig=gridConfig),
-		    TaskStatusColumn(gridConfig=gridConfig),
+		    #TaskStatusColumn(gridConfig=gridConfig),
+		    ('status',   'Status',   'str',      True  , {}),
 		    TaskUserColumn(gridConfig=gridConfig),
 
 		    ('priority',     '',                'int',     True  , {}),
