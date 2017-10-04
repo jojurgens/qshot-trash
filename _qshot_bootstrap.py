@@ -229,19 +229,45 @@ def _init_qt(get_qt_modules=False):
 		except:
 			# Let's just asume this has already been done; it will fail soon enough otherwise
 			pass
-		from PyQt4 import QtCore, QtGui
-		QtWidgets = QtGui
+		
+		try:
+			from PyQt4 import QtCore, QtGui
+			QtWidgets = QtGui
+		except ImportError:
+			# Ach, it failed. Let's just assume the current Python installation 
+			# has PyQt5 available
+			global QT_VERSION
+			global _PYQT   
+			global _PYQT4  
+			global _PYQT5  
+			global _PYSIDE 
+			global _PYSIDE1
+			global _PYSIDE2
+			global _QT5    
+			QT_VERSION = 'PyQt5'
+			_PYQT    = QT_VERSION.startswith('PyQt')
+			_PYQT4   = QT_VERSION=='PyQt4'
+			_PYQT5   = QT_VERSION=='PyQt5'
+			_PYSIDE  = QT_VERSION.startswith('PySide')
+			_PYSIDE1 = QT_VERSION=='PySide'
+			_PYSIDE2 = QT_VERSION=='PySide2'
+			_QT5     = _PYQT5 or _PYSIDE2			
+			return _init_qt(get_qt_modules)
+		
 	elif QT_VERSION=='PyQt5':
 		os.environ['QT_QPA_PLATFORM_PLUGIN_PATH'] = r'C:\qvisten_pipeline\miniconda_27-64_qt5\Library\plugins\platforms'
 		from PyQt5 import QtCore, QtGui, QtWidgets
 		QtGui.QApplication = QtWidgets.QApplication
 		QtGui.QSplashScreen = QtWidgets.QSplashScreen
+		
 	elif QT_VERSION=='PySide2':
 		from PySide2 import QtCore, QtWidgets, QtGui
 		QtGui.QApplication = QtWidgets.QtGui
+		
 	else:
 		from PySide import QtCore, QtGui
 		QtWidgets = QtGui
+		
 	Qt = QtCore.Qt
 
 	qapp = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
