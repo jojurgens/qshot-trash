@@ -322,6 +322,10 @@ class MsToQshot(TaskList):
 
 	def _do_attr(self, direction, ms_task, ms_key, qs_task, qs_key, error_callback):
 		def do_it():
+			#t1 = '   '
+			#t2 = '%s%s%s: ' % (t1, t1, qs_key)
+			debug, info, nag, nag2 = self._log.debug, self._log.info, self._log.nag, self._log.nag2
+			debug(t1+'%s/%s sync' % (qs_key,ms_key))
 			direction = 'to_ms'
 			STRIP_IF_OTHER_SIDE_EMPTY = True
 
@@ -332,6 +336,8 @@ class MsToQshot(TaskList):
 				bid = qs_task.bid_days or 0
 				adj = qs_task.days_adjust or 0
 				qs_value = bid + adj
+				#nag(t2+'qs bid/adjust = qs.bid + qs.adj (%i+%i=%i)' % (bid, adj, qs_value))
+				nag(t2+'qs bid/adjust: %i+%i=%i' % (bid, adj, qs_value))
 			else:
 				qs_value = qs_task[qs_key]#
 

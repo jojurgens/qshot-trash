@@ -29,20 +29,40 @@ ALWAYS_CREATE_LOGGERS = False
 
 LOCALS = False
 LOG_TO_STDOUT = False
-LOGLEVEL = 9 # logger.DEBUG
+
 LOADLOG = lambda *x: x
 LOADLOG2 = lambda *x: x
 _timelog = lambda *x: x
 _startup = lambda *x: x
 
-##logging.CRITICAL: 50
-##logging.ERROR: 40
-##logging.WARNING: 30
-##logging.INFO: 20
-##logging.DEBUG: 10
+
+import logging
+_LEVELS = {
+    'CRITICAL': logging.CRITICAL, # 50
+    'ERROR':    logging.ERROR, # 40
+    'WARNING':  logging.WARNING, # 30
+    'INFO':     logging.INFO, # 20
+    'DEBUG':    logging.DEBUG, # 10
+    'NAG':      5,
+    'NAG2':     4
+    }
+LOGLEVEL = _LEVELS['NAG2']
+
 CUSTOM_LEVELS = {'debugv': 9,
                  'nag': 8,
                  'insane': 1}
+
+logging.addLevelName(_LEVELS['NAG'], "NAG")
+logging.addLevelName(_LEVELS['NAG2'], "NAG2")
+
+def nag(self, message, *args, **kws):
+	if self.isEnabledFor(_LEVELS['NAG']):
+		self._log(_LEVELS['NAG'], message, args, **kws)
+def nag2(self, message, *args, **kws):
+	if self.isEnabledFor(_LEVELS['NAG2']):
+		self._log(_LEVELS['NAG'], message, args, **kws)
+logging.Logger.nag = nag
+logging.Logger.nag2 = nag2
 
 DEFAULT = False
 THREADS = True
@@ -188,31 +208,30 @@ def setup(force=False, log_to_stdout=LOG_TO_STDOUT):
 	import logging, logging.handlers
 	global LOADLOG, LOADLOG2, _timelog, _startup, sideBarLog, sideBarLog2
 
-	if qshot.LOG_TO_FILE:
+	if _qshot_bootstrap.LOG_TO_FILE:
 		_setup_log_to_file()
 
 	logging.Logger._log = Logger__log
 	rootLogger = logging.getLogger('')
+	rootLogger.setLevel(LOGLEVEL)
 	sideBarLog = register_logger('SideBar')
 	sideBarLog2 = register_logger('SideBar')
 
-	logging.addLevelName(CUSTOM_LEVELS['debugv'], "DEBUGV")
-	def debugv(self, message, *args, **kws):
-		# Yes, logger takes its '*args' as 'args'.
-		if self.isEnabledFor(CUSTOM_LEVELS['debugv']):
-			self._log(CUSTOM_LEVELS['debugv'], message, args, **kws)
-	logging.Logger.debugv = debugv
+##	logging.addLevelName(CUSTOM_LEVELS['debugv'], "DEBUGV")
+##	def debugv(self, message, *args, **kws):
+##		# Yes, logger takes its '*args' as 'args'.
+##		if self.isEnabledFor(CUSTOM_LEVELS['debugv']):
+##			self._log(CUSTOM_LEVELS['debugv'], message, args, **kws)
+##	logging.Logger.debugv = debugv
 
 	LOADLOG = register_logger('loading').info
 	LOADLOG2 = register_logger('loading').debug
 	_timelog = register_logger('timer').debug
 	_startup = register_logger('startup').debug
 
-	rootLogger.setLevel(logging.DEBUG)
 	if log_to_stdout:
 		handler = logging.StreamHandler(sys.stdout)
 		formatter = logging.Formatter('PRINTFUCK %(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s')
-		#handler.setLevel(logging.DEBUG)
 	else:
 		handler = logging.handlers.SocketHandler('localhost', 9020)
 

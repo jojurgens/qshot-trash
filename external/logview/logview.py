@@ -173,10 +173,9 @@ class LogRecordModel(QtCore.QAbstractTableModel):
 		logging.CRITICAL: QtGui.QColor(255, 255, 255),
 	}
 
-	background_map = {
-		logging.INFO: QtGui.QColor(255, 255, 192),
-		logging.DEBUG: QtGui.QColor(199, 231, 249),
-		logging.WARNING: QtGui.QColor(220,220,220),
+	background_map = { # overridden in logview3
+		logging.DEBUG: QtGui.QColor(192, 255, 255),
+		logging.WARNING: QtGui.QColor(255, 255, 192),
 		#logging.ERROR: QtGui.QColor(255, 192, 192),
 		logging.CRITICAL: QtGui.QColor(255, 0, 0),
 	}
@@ -210,6 +209,7 @@ class LogRecordModel(QtCore.QAbstractTableModel):
 			result = len(self._records)
 		return result
 
+	# Original method. Overridden in logview3
 	def data(self, index, role=Qt.DisplayRole):
 		result = None
 		if index.isValid():
@@ -278,7 +278,7 @@ class LogRecordModel(QtCore.QAbstractTableModel):
 			self._records.clear()
 		else:
 			del self._records[:]
-		if not QtGui.qt5:
+		if not getattr(QtGui, 'qt5', False):
 			self.reset()
 
 	def get_record(self, pos):
@@ -323,7 +323,7 @@ class PropertySheetModel(QtCore.QAbstractTableModel):
 			self._keys = []
 		else:
 			self._keys = sorted(vars(value), cmp=attrcmp)
-		if not QtGui.qt5:
+		if not getattr(QtGui, 'qt5', False):
 			self.reset()
 
 	record = property(_get_record, _set_record)
@@ -388,6 +388,7 @@ class FilterModel(QtGui.QSortFilterProxyModel):
 	def __init__(self, parent):
 		super(FilterModel, self).__init__(parent)
 		self.tree = parent.tree
+
 		self.wanted = set([logging.DEBUG, logging.INFO, logging.WARNING,
 				           logging.ERROR, logging.CRITICAL])
 
@@ -420,7 +421,8 @@ def get_addr(s, default_port):
 
 class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 	# jj
-	_classes = {'LogRecordModel': LogRecordModel}
+	_classes = {'LogRecordModel': LogRecordModel,
+	            'FilterModel': FilterModel}
 
 	DEFAULT_COLUMNS = [
 		Column('asctime', 'Creation time'),
@@ -510,14 +512,14 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 			lmodel.foreground_map = self.foreground_map
 		if self.style_map:
 			lmodel.style_map = self.style_map
-		self.flmodel = m = FilterModel(self)
+		self.flmodel = m = self._classes['FilterModel'](self)
 		m.setSourceModel(lmodel)
 		self.master.setModel(m)
 		self.pmodel = PropertySheetModel(self)
 		self.detail.setModel(self.pmodel)
 
 		h = self.stretch_last(self.master)
-		if not QtGui.qt5:
+		if not getattr(QtGui, 'qt5', False):
 			h.setMovable(True)
 
 			h = self.detail.horizontalHeader()
@@ -751,7 +753,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 	def reset_master(self):
 		self.master.setCurrentIndex(invindex)
 		self._sindex = 0
-		if not QtGui.qt5:
+		if not getattr(QtGui, 'qt5', False):
 			self.lmodel.reset()
 
 	def on_text_changed(self, s):

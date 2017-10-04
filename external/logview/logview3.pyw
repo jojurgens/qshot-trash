@@ -1,4 +1,6 @@
 import os, sys
+import logging
+	
 from _qt import QtCore, QtGui, Qt
 sys.path.insert(0, os.path.dirname(__file__))
 try:
@@ -9,6 +11,17 @@ except:
 	import qtpy
 import logview
 import ui_mainwindow as ui
+
+try:
+	import qshot.loggers
+except:
+	sys.append(__file__.split('external')[0])
+	import qshot.loggers
+if not hasattr(logging,'NAG'):
+	logging.NAG = qshot.loggers._LEVELS['NAG']
+	logging.NAG2 = qshot.loggers._LEVELS['NAG2']
+
+import qshot.qt
 
 
 DEFAULT_COLUMNS = [
@@ -29,21 +42,40 @@ DEFAULT_COLUMNS = [
     logview.Column('levelname', 'Level', False),
 ]
 
-
 class LogRecordModel(logview.LogRecordModel):
+
+	foreground_map = {
+		logging.NAG: QtGui.QColor(100, 100, 100),
+		logging.NAG2: QtGui.QColor(180, 180, 180),
+		logging.ERROR: QtGui.QColor(255, 0, 0),
+		logging.CRITICAL: QtGui.QColor(255, 255, 255),
+	}
+
+	background_map = {
+		logging.NAG: QtGui.QColor(240, 240, 240),
+		logging.NAG2: QtGui.QColor(220, 220, 220),
+		logging.INFO: QtGui.QColor(255, 255, 192),
+		logging.DEBUG: QtGui.QColor(199, 231, 249),
+		logging.WARNING: QtGui.QColor(220,220,220),
+		logging.ERROR: QtGui.QColor(255, 192, 192),
+		logging.CRITICAL: QtGui.QColor(255, 0, 0),
+	}
+
+
 	def data(self, index, role=Qt.DisplayRole):
 		result = None
 		if index.isValid():
 			record = self._records[index.row()]
 			if role in (Qt.DisplayRole, Qt.ToolTipRole):
-				viscols = [c for c in self._columns if c.visible]
-				col = viscols[index.column()]
-				v = getattr(record, col.name)
-				result = v
-
+				try:
+					viscols = [c for c in self._columns if c.visible]
+					col = viscols[index.column()]
+					v = getattr(record, col.name)
+					result = v
+				except Exception:
+					logger.exception('Error')
 			elif role == Qt.BackgroundColorRole:
 				result = self.background_map.get(record.levelno)
-
 			elif role == Qt.TextColorRole:
 				# bunch of hacky jj color stuff
 ##				# jj highligh
@@ -61,18 +93,16 @@ class LogRecordModel(logview.LogRecordModel):
 ##					# /jj
 ##				else:
 				result = self.foreground_map.get(record.levelno)
-
-##			elif role == Qt.FontRole:
-##				QFont = QtGui.QFont
-##				result = None
-##				style = self.style_map.get(record.levelno)
-##				if style:
-##					result = QFont(self.font)
-##					if 'bold' in style:
-##						result.setWeight(QFont.Bold)
-##					if 'italic' in style:
-##						result.setStyle(QFont.StyleItalic)
-
+			elif role == Qt.FontRole: # Perhaps disable this
+				QFont = QtGui.QFont
+				result = None
+				style = self.style_map.get(record.levelno)
+				if style:
+					result = QFont(self.font)
+					if 'bold' in style:
+						result.setWeight(QFont.Bold)
+					if 'italic' in style:
+						result.setStyle(QFont.StyleItalic)
 			elif role == logview.MessageRole: # special role used for searching
 				result = record.message
 		return result
@@ -82,10 +112,14 @@ class FilterModel(QtGui.QSortFilterProxyModel):
 	def __init__(self, parent):
 		super(FilterModel, self).__init__(parent)
 		self.column_names = [c.name for c in DEFAULT_COLUMNS]
+		self.wanted = set([logging.NAG, logging.NAG2,
+		                   logging.DEBUG, logging.INFO, logging.WARNING,
+				           logging.ERROR, logging.CRITICAL])
 
 
 class MainWindow(logview.MainWindow):
-	_classes = {'LogRecordModel': LogRecordModel}
+	_classes = {'LogRecordModel': LogRecordModel,
+	            'FilterModel': FilterModel}
 	_update_detail = logview.QtCore.Signal()
 
 	SCROLL_PAST = 10
@@ -101,6 +135,7 @@ class MainWindow(logview.MainWindow):
 		self.treeModel = self.tmodel
 		self.logViewModel = self.lmodel
 		self.propertySheetModel = self.pmodel
+		qshot.qt.set_windows_app_id('LogView3')
 
 	def setupUi(self, parent):
 		super(MainWindow, self).setupUi(parent)
@@ -138,7 +173,7 @@ class MainWindow(logview.MainWindow):
 		try:
 			self.logViewModel.clear()
 			##self.treeModel.clear()
-			if not QtGui.qt5:
+			if not getattr(QtGui, 'qt5', False):
 				self.propertySheetModel.reset()
 		finally:
 			self._lock.release()
