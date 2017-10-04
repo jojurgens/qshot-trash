@@ -10,15 +10,16 @@ import time, sys, os, socket, types
 import qshot
 from _timing import *
 from _timing import _time_load
+import _qshot_bootstrap
 
 # TODO 2015-06-11: Refactor this so that we just use loglevel?
 if 'maya' in sys.executable.lower():
 	import pymel.all as p
 	LOGGING = qshot.USERNAME in ('jo','joju') or  p.optionVar.get('qscripts_logging', False)
 elif 'nuke' in sys.executable.lower():
-	LOGGING = True
+	LOGGING = qshot.USERNAME in ('jo','joju')
 else:
-	LOGGING = qshot.LOG_TO_FILE #or qshot.USERNAME in ('jo','joju')
+	LOGGING = _qshot_bootstrap.LOGGING
 ##if qshot.QT_VERSION=='PyQt5':
 
 # The following probably doesnt work:
@@ -143,7 +144,7 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 	   and fn in ('AccordionItem.leaveEvent','AccordionItem.enterEvent'):
 		return
 
-	if qshot.LOG_TO_FILE:
+	if _qshot_bootstrap.LOG_TO_FILE:
 		prefix = '- [%s, %i] - %s' % (fn.split('qshot')[-1][1:], lno, func)
 		if not msg:
 			msg = prefix
@@ -226,7 +227,7 @@ def _setup_log_to_file():
 		try:
 			os.mkdir(logdir)
 		except:
-			qshot.LOG_TO_FILE = False
+			_qshot_bootstrap.LOG_TO_FILE = False
 			return
 
 		rootLogger = logging.getLogger('')

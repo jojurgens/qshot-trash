@@ -11,6 +11,14 @@ __email__ = 'jo@qvisten.no'
 __packagename__ = 'Qshot'
 __version_string__ = __version__
 
+LOG_TO_FILE = False
+if len(sys.argv) > 1 and sys.argv[1] == 'log'\
+   or os.path.exists(r"C:\qvisten_pipeline\QSHOT_LOG_TO_FILE"):
+	LOG_TO_FILE = True
+
+LOGGING = LOG_TO_FILE # qshot.USERNAME in ('jo','joju')
+"""Enable logging over Tcp/Ip"""
+
 # ------------------------------------------------------------------------------
 # If running from a pyw file, disable stdout, as this can sometimes cause
 # 'Bad File Descriptor' errors

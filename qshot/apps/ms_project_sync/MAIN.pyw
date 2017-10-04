@@ -1,13 +1,14 @@
 import os, sys, time
 timing = {'tm': time.time(), 'total': time.time()}
 
-
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
 
+import _qshot_bootstrap
+_qshot_bootstrap.LOGGING = True
 import config as appconfig
 
 if __name__=='__main__':

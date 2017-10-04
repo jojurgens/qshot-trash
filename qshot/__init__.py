@@ -109,13 +109,6 @@ _PYSIDE_CRASH = _QT5
 ##	import gc
 ##	gc.disable()
 
-
-if len(_sys.argv) > 1 and _sys.argv[1] == 'log':
-	LOG_TO_FILE = True
-else:
-	LOG_TO_FILE = _os.path.exists(r"C:\qvisten_pipeline\QSHOT_LOG_TO_FILE")
-if LOG_TO_FILE:
-	print 'Enable LOG_TO_FILE'
 # ==============================================================================
 
 # Enable beta features - deprecated, I think
