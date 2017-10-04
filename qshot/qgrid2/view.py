@@ -211,18 +211,20 @@ class _DragDropMixin(QtCore.QObject):
 			if itemAt and not itemAt.isGroupingRow:
 				itemX, colConfigX, rowDataX, cellDataX = \
 				    itemAt.rowObject.getRowDataX(indexAt, itemAt)
-				#TISSE = itemAt.rowObject.getRowDataX(indexAt, itemAt)
-				dataAt = itemAt.rowObject.rowGetCell_DEPRECATED(indexAt.column())
-				qg_data.refactor_compareDisplayValue(colConfigX, dataAt.value, cellDataX['value'])
 
-				if dataAt and not isinstance(dataAt, dict):
-					if dataAt._columnConfig.datatype=='bool': # 2.6.5 gridCheckBox
-						# Todo: Having to emit dataChanged constantly while hovering
-						# checkbox columns - otherwise, cell may not refresh when mouse leaves hover area
-						if qshot._QT5:
-							self.model().dataChanged.emit(indexAt, indexAt, [Qt.DisplayRole])
-						else:
-							self.model().dataChanged.emit(indexAt, indexAt)
+				# DEPRECATE CELL
+				##dataAt = itemAt.rowObject.rowGetCell_DEPRECATED(indexAt.column())
+				##qg_data.refactor_compareDisplayValue(colConfigX, dataAt.value, cellDataX['value'])
+
+				##if cellDataX['value'] and not isinstance(dataAt, dict):
+				if colConfigX.datatype=='bool': # 2.6.5 gridCheckBox
+					# FixMe: Having to emit dataChanged constantly while hovering
+					# checkbox columns - otherwise, cell may not refresh when
+					# mouse leaves hover area
+					if qshot._QT5:
+						self.model().dataChanged.emit(indexAt, indexAt, [Qt.DisplayRole])
+					else:
+						self.model().dataChanged.emit(indexAt, indexAt)
 
 				# deprecated in dev branch
 				#def restoreCursor():
@@ -245,21 +247,21 @@ class _DragDropMixin(QtCore.QObject):
 					self._underCursor['index'] = indexAt
 					self._underCursor['data'] = None
 				else:
-					# Emit dataChanged, so that the filmstrip updates (perhaps we can use repaint?)
-					if dataAt.__class__.__name__=='FilmStripCell':
+					if colConfigX.datatype=='filmstrip':
+						# Emit dataChanged, so that the filmstrip updates (perhaps we can use repaint?)
 						if qshot._QT5:
 							self.model().dataChanged.emit(indexAt, indexAt, [Qt.DisplayRole])
 						else:
 							self.model().dataChanged.emit(indexAt, indexAt)
 					self._underCursor['index'] = indexAt
-					self._underCursor['data'] = dataAt
+					self._underCursor['data'] = cellDataX
 
-					# Emit dataChanged, so that the filmstrip updates (perhaps we can use repaint?)
-					if SIGNALS:
-						if qshot._QT5:
-							self.model().dataChanged.emit(indexAt, indexAt, [Qt.DisplayRole])
-						else:
-							self.model().dataChanged.emit(indexAt, indexAt)
+					# eh, this seems to be happening twice
+					### Emit dataChanged, so that the filmstrip updates (perhaps we can use repaint?)
+					##if qshot._QT5:
+					##	self.model().dataChanged.emit(indexAt, indexAt, [Qt.DisplayRole])
+					##else:
+					##	self.model().dataChanged.emit(indexAt, indexAt)
 
 		if self._resizingColumns:
 			self._updateThumbnailSize()

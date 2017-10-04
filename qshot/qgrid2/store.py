@@ -599,16 +599,18 @@ class _FlatGroupList(object):
 
 			# Lazy cell may not have been been evaluated yet. Eager load it if needed.
 			itemX, colConfigX, rowDataX, cellDataX = row.getRowDataX(None, item, colConfig)
-			groupCell = row.rowGetCell_DEPRECATED(GROUP_COLNAME, eager=True)
-
-			groupValue = (groupCell.get('value_grouping')\
-						  or groupCell.value_display)
-
-			assert cellDataX['group'] == groupValue
-
-			if groupValue == '[e413-x2]':
-				row.replacePlaceHolderCell(GROUP_COLNAME)
-				raise Exception('[e413-x2]')
+			groupValue = cellDataX.get('group', cellDataX['display'])
+# DEPRECATE CELL
+##			groupCell = row.rowGetCell_DEPRECATED(GROUP_COLNAME, eager=True)
+##
+##			groupValue = (groupCell.get('value_grouping')\
+##						  or groupCell.value_display)
+##
+##			assert cellDataX['group'] == groupValue
+#
+##			if groupValue == '[e413-x2]':
+##				row.replacePlaceHolderCell(GROUP_COLNAME)
+##				raise Exception('[e413-x2]')
 
 			if colConfig.datatype == 'datetime':
 				groupValue = groupValue.split(' ')[0]
@@ -617,7 +619,7 @@ class _FlatGroupList(object):
 				groupValue = groupValue.lower()
 			SET_GROUP_VALUE = 5.2
 			# get the value to sort current group level by
-			groupSortValue = groupCell.get('value_sort')  or groupValue
+			groupSortValue = cellDataX.get('sort')  or groupValue
 			if colConfig.datatype == 'int':
 				if groupSortValue:
 					try:

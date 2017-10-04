@@ -24,7 +24,7 @@ _LOGNAME = get_logname(__file__)
 
 TOTALLY_FUCKING_REFACTOR = True
 LAZY_TUPLES = False
-
+print_all = False
 # fastgrid----------------------------------------------------------------------
 class Row_DEPRECATED(object):
 	#LAZY_TUPLES = LAZY_TUPLES
@@ -39,7 +39,7 @@ class Row_DEPRECATED(object):
 		"""Deprecate this - only used by entgridInject INJECT_PROJECT_CHANGES_LALALA,
 		__inject_update_records, store.createItems"""
 		#raise DeprecationWarning('use getRowDataX')
-
+		if print_all: print 'rowGet', key
 		if key in ('',' '):
 			return PLACEHOLDER
 		if key not in self.__dict__ and default==-666:
@@ -60,6 +60,7 @@ class Row_DEPRECATED(object):
 		# _thisShouldntHaveToBeEager is a hack to help us find the uses of this
 		# method that will be refactored when we dont want to eager load cells when
 		# injecting lazily loaded data
+		if print_all: print 'rowGetCell', key
 		if QDATA_REFACTOR is True:
 			qshot.FUCK_THIS_SHIT('use rowGetCell_DEPRECATED')
 		elif QDATA_REFACTOR == 'ignore':
@@ -106,6 +107,7 @@ class Row_DEPRECATED(object):
 		return self.rowGetCellValue(key, eager, QDATA_REFACTOR='ignore')
 
 	def rowGetCellValue(self, key, eager=False, QDATA_REFACTOR=False):
+		if print_all: print '_replacePlaceHolderCell',colname
 		if QDATA_REFACTOR is True:
 			qshot.FUCK_THIS_SHIT('use rowGetCellValue_'+'DEPRECATED')
 		elif QDATA_REFACTOR == 'ignore':
@@ -128,6 +130,7 @@ class Row_DEPRECATED(object):
 	def _replacePlaceHolderCell(self, colname, caller='', QDATA_REFACTOR=None):
 		"""This is where the cell is inited"""
 		#print "_replacePlaceHolderCell '%s'" % colname
+		if print_all: print '_replacePlaceHolderCell',colname
 		if _TIMING:
 			tm = time.time()
 		if QDATA_REFACTOR!='ignore':
@@ -210,7 +213,7 @@ class Row_DEPRECATED(object):
 		##	self[cell._columnConfig.num] = None
 		return cell
 
-
+CELL_COUNT = 0
 class Cell(DictMixin):
 	_lazySetData = True
 	_inherit_from_columnConfig = (
@@ -231,6 +234,10 @@ class Cell(DictMixin):
 	             controller = None,
 	             secretArgument = None,
 	             QDATA_REFACTOR = None):
+		global CELL_COUNT
+		print ' CELL',CELL_COUNT, key
+		CELL_COUNT += 1
+
 		if _TIMING:
 			_TIMING['all cells init'].setdefault(columnConfig.code, [0,0])
 			tm = time.time()
@@ -681,7 +688,7 @@ PLACEHOLDER.__dict__.update({'class': None,
                              'value_display': '[e413-x2]'})
 # /end fastgrid-----------------------------------------------------------------
 
-def refactor_compareDisplayValue(colConfigX, a,b):
+def refactor_compareDisplayValue(colConfigX, a,b): # DEPRECATE CELL
 	if a==b:
 		return
 	if (a, b) in [('MISSING DATA PLACEHOLDER', ''),

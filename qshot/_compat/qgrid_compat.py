@@ -289,6 +289,7 @@ def selectRowsByKey(self, key, values, blockSignals=False,
 		rowValueNew = item.rowObject.getRowDataX(index=None, item=item, colConfigX=key)
 		rowValue = item.rowObject.rowGetCellValue_DEPRECATED(key)
 		import qshot.qgrid2.data as qg_data
+		# DEPRECATE CELL
 		qg_data.refactor_compareDisplayValue('', rowValue, rowValueNew[3]['value'])
 		assert rowValue == rowValueNew[3]['value']
 

@@ -321,17 +321,17 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			except:
 				# fastgrid whatev
 				return item.rowObject['code']['value']
-
-		cell = item.rowObject.rowGetCell_DEPRECATED(index.column(), eager=True, caller='Model.data>')
 		itemX, colConfigX, rowDataX, cellDataX =  item.rowObject.getRowDataX(index, item)
 
-		if not cell:
-			# fastgrid - is this ever reached?
-			if role == Qt.DisplayRole:
-				raise qshot.FUCK_THIS_SHIT('this aint supposed to happen 1')
-			if role == Qt.EditRole:
-				raise qshot.FUCK_THIS_SHIT('this aint supposed to happen 2')
-			raise qshot.FUCK_THIS_SHIT('this aint supposed to happen 3')
+		# DEPRECATE CELL
+		##cell = item.rowObject.rowGetCell_DEPRECATED(index.column(), eager=True, caller='Model.data>')
+		##if not cell:
+		##	# fastgrid - is this ever reached?
+		##	if role == Qt.DisplayRole:
+		##		raise qshot.FUCK_THIS_SHIT('this aint supposed to happen 1')
+		##	if role == Qt.EditRole:
+		##		raise qshot.FUCK_THIS_SHIT('this aint supposed to happen 2')
+		##	raise qshot.FUCK_THIS_SHIT('this aint supposed to happen 3')
 
 
 		if role == Qt.DisplayRole:
@@ -339,10 +339,11 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			if qgrid_config.MODELTEST:
 				if isinstance(cell, basestring):
 					raise TypeError('cell is string')
-			if cell.value_display != 'MISSING DATA PLACEHOLDER' \
-			   and cell.value_display != cellDataX['display']:
-				if colConfigX.code not in ('created_at',):
-					raise RuntimeError('cell.value_display mismatch')
+			# DEPRECATE CELL
+			##if cell.value_display != 'MISSING DATA PLACEHOLDER' \
+			##   and cell.value_display != cellDataX['display']:
+			##	if colConfigX.code not in ('created_at',):
+			##		raise RuntimeError('cell.value_display mismatch')
 			return cell.value_display
 
 		elif role == Qt.EditRole:
@@ -352,21 +353,28 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 				raise RuntimeError('cell.value_edit mismatch')
 
 		elif role == Qt.ToolTipRole:
-##-			# tooltip - this is done in too many ways
-##-			if guiConfig.fancy_tooltip2:
-##-				self.areaTip.showItemTip(self.VIEW, index)
-##-			elif guiConfig.fancy_tooltip2:
-##-			if cell['_columnConfig']['showCellTooltip']:
-##-				return cell['tooltip']
-			if cell._columnConfig.setters['tooltip']:
-				return cell._columnConfig.setters['tooltip'](self, cell)
-			elif hasattr(cell._columnConfig, 'toolTipSetter2019'):
-				return cell._columnConfig.toolTipSetter2019(self, itemX, colConfigX, rowDataX, cellDataX)
-
-			elif cell['tooltip']:
-				return cell['tooltip']
+			if colConfigX.setters['tooltip']:
+				return colConfigX.setters['tooltip'](self, cell)
+			elif hasattr(colConfigX, 'toolTipSetter2019'):
+				return colConfigX.toolTipSetter2019(self, itemX, colConfigX, rowDataX, cellDataX)
 			else:
 				return ''
+# DEPRECATE CELL - Some tooltips may not be showing
+####-			# tooltip - this is done in too many ways
+####-			if guiConfig.fancy_tooltip2:
+####-				self.areaTip.showItemTip(self.VIEW, index)
+####-			elif guiConfig.fancy_tooltip2:
+####-			if cell['_columnConfig']['showCellTooltip']:
+####-				return cell['tooltip']
+##			if cell._columnConfig.setters['tooltip']:
+##				return cell._columnConfig.setters['tooltip'](self, cell)
+##			elif hasattr(cell._columnConfig, 'toolTipSetter2019'):
+##				return cell._columnConfig.toolTipSetter2019(self, itemX, colConfigX, rowDataX, cellDataX)
+##
+##			elif cell['tooltip']:
+##				return cell['tooltip']
+##			else:
+##				return ''
 		return None
 
 
