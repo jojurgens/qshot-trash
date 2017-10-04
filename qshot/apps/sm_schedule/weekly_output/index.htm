@@ -1,0 +1,190 @@
+<head>
+<script src="file:///C:/qvisten_pipeline/qshot-dev/qshot/apps/sm_schedule/weekly_output//highcharts/jquery.min.js"></script>
+<script src="file:///C:/qvisten_pipeline/qshot-dev/qshot/apps/sm_schedule/weekly_output//highcharts/highcharts.js"></script>
+<script src="file:///C:/qvisten_pipeline/qshot-dev/qshot/apps/sm_schedule/weekly_output//highcharts/gray.js"></script>
+
+<!--['Week 40', 'Week 39', 'Week 38', 'Week 37', 'Week 36',
+                             'Week 35', 'Week 34', 'Week 33', 'Week 32', 'Week 31',
+                             'Week 30', 'Week 29', 'Week 28', 'Week 27', 'Week 26',
+                             'Week 25', 'Week 24', 'Week 23', 'Week 22', 'Week 21',
+                             'Week 20', 'Week 19', 'Week 18', 'Week 17', 'Week 16',
+                             'Week 15', 'Week 14', 'Week 13', 'Week 12', 'Week 11',
+                             'Week 10', 'Week 9', 'Week 8', 'Week 7', 'Week 6',
+                             'Week 5', 'Week 4', 'Week 3', 'Week 2', 'Week 1']-->
+</head>
+<body>
+<div id="container" style="width:100%; height:1130px;">asas</div>
+<script>
+    $(function () {
+        $('#container').highcharts({
+            chart: {
+                type: 'bar'
+            },
+            title: {
+                text: 'Weekly Output'
+            },
+            subtitle: {
+                text: ''
+            },
+            xAxis: {
+                categories: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6', 'Week 7', 'Week 8', 'Week 9',
+							 'Week 10', 'Week 11', 'Week 12', 'Week 13', 'Week 14', 'Week 15', 'Week 16', 'Week 17', 'Week 18', 'Week 19',
+							 'Week 20', 'Week 21', 'Week 22', 'Week 23', 'Week 24', 'Week 25', 'Week 26', 'Week 27', 'Week 28', 'Week 29',
+							 'Week 30', 'Week 31', 'Week 32', 'Week 33', 'Week 34', 'Week 35', 'Week 36', 'Week 37', 'Week 38', 'Week 39',
+							 'Week 40', 'Week 41', 'Week 42', 'Week 43', 'Week 44', 'Week 45', 'Week 46', 'Week 47']
+            },
+            yAxis: {
+                max: 150,
+                title: {
+                    text: 'Seconds',
+                    align: 'high'
+                },
+                labels: {
+                    overflow: 'justify'
+                }
+            },
+            tooltip: {
+                valueSuffix: ' seconds'
+            },
+            plotOptions: {
+                bar: {
+                    dataLabels: {
+                        enabled: true
+                    }
+                }
+            },
+            legend: {
+                layout: 'vertical',
+                align: 'right',
+                verticalAlign: 'top',
+                x: -40,
+                y: 100,
+                floating: true,
+                borderWidth: 1,
+                backgroundColor: ((Highcharts.theme && Highcharts.theme.legendBackgroundColor) || '#FFFFFF'),
+                shadow: true
+            },
+            credits: {
+                enabled: false
+            },
+
+            dataLabels: {
+              formatter:function() {
+                if(this.y != 0) {
+                  return this.y;
+                }
+              }
+            },
+            tooltip: {
+                formatter: function () {
+                    return 'Seconds: <b>' + this.point.y + '</b><br>'+
+                           'Shots: <b>' + this.point.shots + '</b>';
+                }
+            },
+            series: [{
+                name: 'Finished',
+                data: [
+                    {week:1, y:  0, shots: 0},
+                    {week:2, y:  0, shots: 0},
+                    {week:3, y:  84, shots: 14},
+                    {week:4, y:  39, shots: 8},
+                    {week:5, y:  21, shots: 8},
+                    {week:6, y:  38, shots: 5},
+                    {week:7, y:  45, shots: 8},
+                    {week:8, y:  37, shots: 11},
+                    {week:9, y:  33, shots: 10},
+                    {week:10, y:  0, shots: 0},
+                    {week:11, y:  0, shots: 0},
+                    {week:12, y:  0, shots: 0},
+                    {week:13, y:  0, shots: 0},
+                    {week:14, y:  0, shots: 0},
+                    {week:15, y:  0, shots: 0},
+                    {week:16, y:  0, shots: 0},
+                    {week:17, y:  0, shots: 0},
+                    {week:18, y:  0, shots: 0},
+                    {week:19, y:  0, shots: 0},
+                    {week:20, y:  0, shots: 0},
+                    {week:21, y:  0, shots: 0},
+                    {week:22, y:  0, shots: 0},
+                    {week:23, y:  0, shots: 0},
+                    {week:24, y:  0, shots: 0},
+                    {week:25, y:  0, shots: 0},
+                    {week:26, y:  0, shots: 0},
+                    {week:27, y:  0, shots: 0},
+                    {week:28, y:  0, shots: 0},
+                    {week:29, y:  0, shots: 0},
+                    {week:30, y:  0, shots: 0},
+                    {week:31, y:  0, shots: 0},
+                    {week:32, y:  0, shots: 0},
+                    {week:33, y:  0, shots: 0},
+                    {week:34, y:  0, shots: 0},
+                    {week:35, y:  0, shots: 0},
+                    {week:36, y:  0, shots: 0},
+                    {week:37, y:  0, shots: 0},
+                    {week:38, y:  0, shots: 0},
+                    {week:39, y:  0, shots: 0},
+                    {week:40, y:  0, shots: 0},
+                    {week:41, y:  0, shots: 0},
+                    {week:42, y:  0, shots: 0},
+                    {week:43, y:  0, shots: 0},
+                    {week:44, y:  0, shots: 0},
+                    {week:45, y:  0, shots: 0},
+                    {week:46, y:  0, shots: 0},
+                    ]
+                },{
+                name: 'In Progress',
+                data: [
+                    {week:1, y:  0, shots: 0},
+                    {week:2, y:  0, shots: 0},
+                    {week:3, y:  0, shots: 0},
+                    {week:4, y:  13, shots: 1},
+                    {week:5, y:  2, shots: 1},
+                    {week:6, y:  0, shots: 0},
+                    {week:7, y:  0, shots: 0},
+                    {week:8, y:  5, shots: 1},
+                    {week:9, y:  16, shots: 4},
+                    {week:10, y:  0, shots: 0},
+                    {week:11, y:  0, shots: 0},
+                    {week:12, y:  0, shots: 0},
+                    {week:13, y:  0, shots: 0},
+                    {week:14, y:  0, shots: 0},
+                    {week:15, y:  0, shots: 0},
+                    {week:16, y:  0, shots: 0},
+                    {week:17, y:  0, shots: 0},
+                    {week:18, y:  0, shots: 0},
+                    {week:19, y:  0, shots: 0},
+                    {week:20, y:  0, shots: 0},
+                    {week:21, y:  0, shots: 0},
+                    {week:22, y:  0, shots: 0},
+                    {week:23, y:  0, shots: 0},
+                    {week:24, y:  0, shots: 0},
+                    {week:25, y:  0, shots: 0},
+                    {week:26, y:  0, shots: 0},
+                    {week:27, y:  0, shots: 0},
+                    {week:28, y:  0, shots: 0},
+                    {week:29, y:  0, shots: 0},
+                    {week:30, y:  0, shots: 0},
+                    {week:31, y:  0, shots: 0},
+                    {week:32, y:  0, shots: 0},
+                    {week:33, y:  0, shots: 0},
+                    {week:34, y:  0, shots: 0},
+                    {week:35, y:  0, shots: 0},
+                    {week:36, y:  0, shots: 0},
+                    {week:37, y:  0, shots: 0},
+                    {week:38, y:  0, shots: 0},
+                    {week:39, y:  0, shots: 0},
+                    {week:40, y:  0, shots: 0},
+                    {week:41, y:  0, shots: 0},
+                    {week:42, y:  0, shots: 0},
+                    {week:43, y:  0, shots: 0},
+                    {week:44, y:  0, shots: 0},
+                    {week:45, y:  0, shots: 0},
+                    {week:46, y:  0, shots: 0},
+                ]}
+              ]
+        });
+    });
+</script>
+
+
+</body>

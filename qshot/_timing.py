@@ -4,8 +4,8 @@ import pprint
 
 
 OPTIONS = {
-    'time_entity_grid_load':      False,
-    'print_entity_grid_load':     False,
+    'time_entity_grid_load':      True,
+    'print_entity_grid_load':     True,
     'time_task_sidebar':          True ,
 
     'qgrid.data':                 False,

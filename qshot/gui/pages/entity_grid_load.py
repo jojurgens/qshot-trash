@@ -15,7 +15,6 @@ import qshot._timing as _timing
 _LOGNAME = loggers.get_logname(__file__)
 
 if _timing.OPTIONS['time_entity_grid_load']:
-	_TIMING = True
 	_PRINT_TIMING = _timing.OPTIONS['print_entity_grid_load']
 	_TIMING = _timing._EntityPage_load_TM
 	PRTIME = _timing.print_timing
@@ -57,6 +56,10 @@ class GridLoader(object):
 	           limit = None,
 	           loadObject=None, **kwargs):
 		self._loadlog("%s.load() - caller: %s" % (self.__class__.__name__, caller))
+
+		if _TIMING:
+			self.TITS = _TIMING()
+
 		#print("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		caller += 'PageGrid.load >' # deprecate
 		if SPLASHSCREEN.VISIBLE:
@@ -105,10 +108,6 @@ class GridLoader(object):
 			                        load_secret = load_secret,
 			                        loadObject = loadObject)
 		else:
-			if _TIMING:
-				TITS = _TIMING()
-			else:
-				TITS = None
 			entity_list = self.GET_FUCKSHIT(filters,
 			                                limit = limit,
 			                                loadObject = loadObject,
@@ -127,14 +126,14 @@ class GridLoader(object):
 				loadObject.grid_got_thing('gridLoader.load',
 				                          gridLoader=self, entity_list2=entity_list2)
 
-			_print_timing_9281(self, TITS, entity_list2)
+			_print_timing_9281(self, entity_list2)
 
 			# Load results in grid
 			self.fillGrid(entity_list2,
 			              caller='PageGrid.load',
 			              emit_selection_changed=emit_selection_changed)
 
-			_print_timing_3145(entity_list2, self, TITS)
+			_print_timing_3145(self, entity_list2)
 
 
 	def _loadProgressively(self, entity_type, filters, emit_selection_changed=False,
@@ -416,7 +415,7 @@ class GridLoader(object):
 					shots_by_id[shot_id]['_thumbnail'] = ''
 
 		if _PRINT_TIMING:
-			TITS.prnt('bgLoad versions (inject = %s)' % inject, self.pageType,
+			TITS.prnt("gLoad versions (strategy='%s')" % strategy, self.pageType,
 			          'inject %i versions'  % len(versions), time_build=True)
 			self._loadlog(TITS.message)
 
@@ -824,9 +823,13 @@ def _stupid_load_debug(load_secret, loadObject, kwargs, filters):
 
 
 def _printtime_0292(self, tm):
+	return
 	if _TIMING:
-		tm, xx, message = PRTIME('update entList', self.pageType,
-		                         'PageGrid.fillGrid - update entity_list', tm)
+		tm, xx, message = \
+		    PRTIME('update entList', self.pageType,
+		           'PageGrid.fillGrid - update entity_list #1', tm)
+		self.TITS.prnt('update entList', self.pageType,
+		               'PageGrid.fillGrid - update entity_list #2', time_load=tm)
 		self._loadlog(message)
 
 def _printtime_2415(self, tm):
@@ -847,15 +850,15 @@ def _printtime_3832(self, entitylist, tm):
 		self._loadlog(message)
 
 
-def _print_timing_9281(self, TITS, entity_list2):
+def _print_timing_9281(self, entity_list2):
 	if _TIMING:
-		msg = TITS.prnt('load 1', self.pageType, 'PageGrid.load: fetched %i %ss'\
-		                % (len(entity_list2), self.pageType.lower()), time_load=True)
+		msg = _TIMING.prnt('load 1', self.pageType, 'PageGrid.load: fetched %i %ss'\
+		                   % (len(entity_list2), self.pageType.lower()), time_load=True)
 		self._loadlog(msg)
 
 
 def _print_timing_3838(entity_list_obj, entity_type, self, entity_list, TITS, tm):
-	if _PRINT_TIMING:
+	if _TIMING:
 		print 'EntityList - execute: {0:.2f}, init ents: {1:.2f}'\
 		      .format(entity_list_obj._timing['execute']['execute'],
 		              entity_list_obj._timing['init entities'])
@@ -867,10 +870,10 @@ def _print_timing_3838(entity_list_obj, entity_type, self, entity_list, TITS, tm
 		print '[TIMING]: _loadProgressively db request: %s #393hr9' % round(time.time()-tm, 3)
 
 
-def _print_timing_3145(entity_list2, self, TITS):
+def _print_timing_3145(self, entity_list2):
 	if _TIMING:
-		msg = TITS.prnt('load 2', self.pageType, 'PageGrid.load: loaded %i %ss'
-		                % (len(entity_list2), self.pageType.lower()))
+		msg = _TIMING.prnt('load 2', self.pageType, 'PageGrid.load: loaded %i %ss'
+		                   % (len(entity_list2), self.pageType.lower()))
 		self._loadlog(msg)
 
 

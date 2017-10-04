@@ -1,0 +1,144 @@
+import time
+import qshot
+import qshot.icons2 as qicons
+from qshot.qt import QtGui, QtCore
+import qshot.qt.qthelpers as qth
+import qshot.config as CONFIG
+
+class SelectUserButton(QtGui.QPushButton):
+	signal_userSelected = QtCore.Signal(object)
+
+	def setup(self, selectUser=None):
+		self.menu = UserListMenu(self, selectUser)
+		self.setMenu(self.menu)
+		self.menu.signal_userSelected.connect(self._on_user_selected)
+		self.setMenu(self.menu)
+		if selectUser:
+			self._on_user_selected(self.menu.user, True)
+
+	def _on_user_selected(self, user, blockSignals=False):
+		self.setText(user['name'])
+		self.signal_userSelected.emit(user)
+		self._user = user
+
+	def user(self):
+		return self._user
+	getValue = user
+
+
+class LoginButton(SelectUserButton):
+	def setup(self, selectUser=None):
+		selectUser = selectUser or qshot.LoggedInUser.name.lower()
+		super(LoginButton, self).setup(selectUser)
+
+	def _on_user_selected(self, user, blockSignals=False):
+		if user:
+			qshot.LoggedInUser.set_user(user)
+			self.setStyleSheet('''QPushButton{color:rgb(50,50,50);
+			                                  background-color: transparent;}
+			                      QPushButton:hover{color:orange;}''')
+			self.setText(qshot.LoggedInUser.name.capitalize())
+
+			# Ask daddy to change page that depends on which user is selected
+			# TODO: Use signal
+			if not blockSignals:
+				if self.mainWindow.currentPage().page_type in ('Note', 'Task'):
+					self.mainWindow.currentPage().load()
+
+		#self.mainWindow.gui.set_note_count()
+		self.signal_userSelected.emit(user)
+
+
+def get_active_users_by_location():
+	import qshot.entities.user.find as user_find # lazy import
+	users = user_find.CachedQueries()
+	oslo     = [usr for usr in users.active if usr['location'] and usr['location'].lower() not in ('grini','external','animando')]
+	grini    = [usr for usr in users.active if usr['location'] and usr['location'].lower() == 'grini']
+	external = [usr for usr in users.active if usr['location'] and usr['location'].lower() == 'external']
+	animando = [usr for usr in users.active if usr['location'] and usr['location'].lower() == 'animando']
+
+	return {
+	    'oslo':     ['Qvisten Oslo', oslo],
+	    'grini':    ['Qvisten Grini', grini],
+	    'animando': ['Animando', animando],
+	    'external': ['External', external],
+	    'inactive': ['Inactive', users.inactive]}
+
+
+
+class UserListMenu(QtGui.QMenu):
+	signal_userSelected = QtCore.Signal(object)
+	user = None
+
+	def __init__(self, parent, selectUser=None):
+		super(UserListMenu, self).__init__(parent)
+		entries = get_active_users_by_location()
+
+		try:
+			top_menu = entries.pop(qshot.LOCATION)
+			self._make_menu(self, top_menu[1], selectUser)
+			self.addSeparator()
+		except Exception as err:
+			print 'UserMenu top items error', repr(err)
+
+		for x in ('oslo', 'grini', 'animando', 'external', 'inactive'): # dbconfig
+			if x in entries:
+				submenu = QtGui.QMenu(self)
+				submenu.setTitle(entries[x][0])
+				self.addAction(submenu.menuAction())
+				self._make_menu(submenu, entries[x][1], selectUser)
+
+		if CONFIG.debug['show_menu_labels']:
+			qth.makeAction(self, 'm-9725')
+
+
+	def _make_menu(self, menu, users, selectUser):
+		# separate users so those that have `assign_tasks` come first
+		users1 = [x for x in users if x['assign_tasks']]
+		users2 = [x for x in users if not x['assign_tasks']]
+		users = users1 + [None] + users2
+
+		for usr in users:
+			if usr is None:
+				menu.addSeparator()
+				continue
+			ac = qth.makeAction(menu, usr['name'],
+			                    lambda x, u=usr: self.signal_userSelected.emit(u),
+			                    qicons.shotgun.HumanUser,
+			                    checkable=False)
+			if usr['shortname'] and usr['shortname'].lower()==selectUser:
+				ac.setChecked(True)
+				self.user = usr
+				self.signal_userSelected.emit(usr)
+
+
+"""
+		self.loginButton.setGeometry(QtCore.QRect(0, 0, 85, 23))
+		self.loginButton.setMinimumSize(QtCore.QSize(60, 0))
+		self.loginButton.setMaximumSize(QtCore.QSize(16777215, 16777215))
+		self.loginButton.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.loginButton.setStyleSheet(_fromUtf8("QPushButton{\n"
+"	color:rgb(240,0,0);\n"
+"	background-color: transparent;\n"
+"	text-align:right;\n"
+"}\n"
+"QPushButton:hover{color:orange;}"))
+		icon = QtGui.QIcon()
+		icon.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/qshot/entities/User.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.loginButton.setIcon(icon)
+		self.loginButton.setIconSize(QtCore.QSize(14, 14))
+		self.loginButton.setFlat(True)
+"""
+
+##		submenu = QtGui.QMenu(self)
+##		submenu.setTitle('Shooting Unit')
+##		self.addAction(submenu.menuAction())
+##		make_menu(submenu, units)
+
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+	widget = SelectUserButton()
+	widget.resize(60,30)
+	widget.setup(None)
+	widget.show()
+	app.exec_()

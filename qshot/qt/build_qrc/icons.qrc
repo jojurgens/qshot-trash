@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/qtalchemy/widgets">
+        <file>edit-find-6.ico</file>
+        <file>view-calendar.ico</file>
+    </qresource>
+</RCC>

@@ -1167,7 +1167,7 @@ if 1:
 		item = index.internalPointer()
 
 		if item.rowObject.TOTALLY_FUCKING_REFACTOR:
-			colConfigX = item.rowObject.DATA.columns[index.column()]
+			colConfigX = item.rowObject.DATA.columns[index.column()] # broken 2017-10-04
 		elif item.rowObject.LAZY_TUPLES:
 			colConfigX = item.rowObject.LAZY[index.column()][1]
 		else:

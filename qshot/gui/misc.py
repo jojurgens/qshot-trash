@@ -961,7 +961,7 @@ def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, col
 
 class HelpPage(QtGui.QWidget):
 	project = None
-	_url = 'file:///%s/docs/index.html' % qshot.ROOT_PACKAGE
+	_url = 'https://vimeo.com/user47678896'  
 	def __init__(self, parent):
 		super(HelpPage, self).__init__(parent)
 		assert parent is not None

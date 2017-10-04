@@ -1,0 +1,15 @@
+STEP_COLORS = {
+ 'anim': {'rgb': (68, 85, 110), 'text': 'dark'},
+ 'animatic': {'rgb': (52, 60, 60), 'text': 'dark'},
+ 'block': {'rgb': (73, 73, 100), 'text': 'dark'},
+ 'cache_anim': {'rgb': (93, 79, 99), 'text': 'light'},
+ 'cleanup': {'rgb': (107, 108, 75), 'text': 'light'},
+ 'comp': {'rgb': (114, 89, 72), 'text': 'dark'},
+ 'default': {'rgb': (68, 85, 110), 'text': 'dark'},
+ 'editorial': {'rgb': (55, 60, 66), 'text': 'dark'},
+ 'layout': {'rgb': (65, 61, 86), 'text': 'dark'},
+ 'light': {'rgb': (72, 104, 77), 'text': 'dark'},
+ 'render': {'rgb': (107, 108, 75), 'text': 'light'},
+ 'shoot': {'rgb': (68, 85, 110), 'text': 'dark'},
+ 'vfx': {'rgb': (63, 96, 92), 'text': 'dark'},
+ 'water': {'rgb': (92, 89, 104), 'text': 'dark'}}

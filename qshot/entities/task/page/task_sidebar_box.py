@@ -284,7 +284,7 @@ class TaskFilterBox(QtGui.QFrame):
 ####
 ####		for index in self.grid.VIEW.getIndexes():
 ####			item = index.internalPointer()
-####			id = item.getRowCellValue('id')
+####			id = item.getRow-CellValue('id')
 ####			if not isinstance(id, (long, int)):
 ####				id # brekpoint 2016-05-18
 ####			if isinstance(id, basestring) and 'SORTHACK' in id:

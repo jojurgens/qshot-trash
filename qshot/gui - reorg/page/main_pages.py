@@ -1,0 +1,445 @@
+# -*- coding: utf-8
+DOCKWIDGET_SETTINGS_HACK = True
+WINDOW_SAVE_GEOMETRY = False
+
+import os, sys, time
+
+# ------------------------------------------------------------------------------
+# set sys.path
+import imp
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+startup.startup()
+del(imp, startup)
+# ------------------------------------------------------------------------------
+
+import qshot
+import qshot.hooks
+from qshot.qt import QtCore, QtGui
+import qshot.qt.qthelpers as qth
+from qshot.qt.QtCore import Qt
+from _qshot_bootstrap import SPLASHSCREEN
+
+SPLASHSCREEN.showMessage('Loading qshot.qgrid')
+import qshot.loggers as loggers
+_LOGNAME = loggers.get_logname(__file__)
+import qshot.config as CONFIG
+import qshot.configg.gui as config_gui
+STUPID_WEBKIT_SHITHACK = False
+
+SPLASHSCREEN.showMessage('qshot.gui.pages.entity_page')
+tm = time.time()
+import qshot.gui.pages.entity_page
+tm = loggers._time_load('entity_page', tm)
+import qshot.config as CONFIG
+
+_TOP_PAGES = ('Help', 'Project', 'User', 'MyTasks', 'Task', 'Note', 'Ticket', 'Qube')
+
+class PageManager(QtGui.QWidget):
+
+	pages = {'Help': None,
+
+	         'Note':{},
+	         'Cut':{},
+	         'Task':{},
+	         'Project': None,
+	         'MyTasks': None,
+	         'Ticket': None,
+	         'User': None,
+	         'Qube': None,
+
+	         'Overview': {},
+	         'Asset':{},
+	         'Sequence': {},
+	         'Scene':{},
+	         'Shot':{},
+	         'Take':{},
+	         'Version':{},
+	         'Movie':{},
+	         'Playlist': {},
+	         qshot.ASSETFILE:{}}
+
+
+	_topShitBangs = ['Help', 'Project', 'User', 'Task', 'Note']
+	_pageOrder = ['Overview', 'Asset', 'Sequence', 'Shot', 'Take', 'Version',
+	              qshot.ASSETFILE, 'Movie']
+
+	__debug = loggers.make_logger(_LOGNAME)
+	__debug2 = loggers.make_logger(_LOGNAME, 2)
+
+	signal_go_to_project          = QtCore.pyqtSignal(object, bool)
+	signal_command                = QtCore.pyqtSignal(str, dict)
+	signal_set_window_title       = QtCore.pyqtSignal(str)
+	signal_set_url                = QtCore.pyqtSignal(dict)
+
+	signal_data_loaded                          = QtCore.pyqtSignal(object)
+	signal_somethingHappened      = QtCore.pyqtSignal(str, object)
+
+	if CONFIG.EMIT_INDEXES:
+		signal_view_selection_changed_INDEXES    = QtCore.pyqtSignal(object, object, list)
+		signal_after_view_selection_changed_INDEXES = QtCore.pyqtSignal(object, object, list)
+	if CONFIG.EMIT_DATA:
+		signal_view_selection_changed_DATA       = QtCore.pyqtSignal(object, object, list)
+		signal_after_view_selection_changed_DATA = QtCore.pyqtSignal(object, object, list)
+	if CONFIG.EMIT_VIEW:
+		signal_view_selection_changed_VIEW       = QtCore.pyqtSignal(object)
+		signal_after_view_selection_changed_VIEW = QtCore.pyqtSignal(object)
+
+	def __init__(self, parent, APPX):
+		super(PageManager, self).__init__(parent)
+		self.__debug('')
+		self.DICT = self.__dict__
+
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'PageManager')
+		self._app_id = APPX.app_id
+		self.config_global = APPX.global_config
+
+		self.stackedLayout = QtGui.QStackedLayout(self)
+		self.emptyWidget = QtGui.QWidget(self)
+		self.emptyWidget.page_type = 'emptyWidget'
+		self.emptyWidget.projectname = 'hacky schmacky'
+		self.stackedLayout.addWidget(self.emptyWidget)
+
+		# backwards compatible hackiness
+		self.gui = self
+		self.centralwidget = self
+		self.widget = self
+
+
+	def add_page(self, project, etype, build=True, select_initial_entity=None):
+		self.__debug('')
+		if isinstance(project, basestring):
+			raise TypeError('project')
+		self.__debug('')
+		self.stackedLayout.setCurrentWidget(self.emptyWidget)
+
+		# single pages (top bar, not project specific)
+		if etype in _TOP_PAGES:
+			#if etype=='Project':
+			page = self.pages[etype] = \
+			    self.add_entity_page(etype, CONFIG.default_projects['NO_PROJECT'])
+		else:
+			if etype=='emptyWidget':
+				return
+			if project['code'] in self.pages[etype]:
+				raise Exception('page already added')
+
+			page = self.pages[etype][project['code']] =\
+			    self.add_entity_page(etype, project=project,
+			                         select_initial_entity=select_initial_entity)
+
+		if STUPID_WEBKIT_SHITHACK and etype=='MyTasks' and not page.isSubTab():
+			tabWidget = QtGui.QTabWidget(self.widget)
+			tabWidget.setTabPosition(QtGui.QTabWidget.West)
+			tabWidget.addTab(page.widget, 'Task List')
+
+			from qshot.qt import QtWebKit
+			self.taskWebWidget =  QtWebKit.QWebView(tabWidget)
+			#self.taskWebWidget.setUrl(
+			#    QtCore.QUrl('http://examples.sencha.com/extjs/6.0.2/examples/kitchensink/'))
+			self.taskWebWidget.setUrl(QtCore.QUrl('http://10.1.1.70:1234'))
+			tabWidget.addTab(self.taskWebWidget, 'Pivot Table')
+
+			self.stackedLayout.addWidget(tabWidget)
+			self._TASK_TABWIDGET_HACK = tabWidget
+
+		else:
+			try:
+				self.stackedLayout.addWidget(page.widget)
+			except:
+				self.stackedLayout.addWidget(page)
+
+		if etype=='Help':
+			return page
+
+		self._connect_slots(page)
+		return page
+
+	def _connect_slots(self, page):
+		self.__debug('')
+
+		# `signal_command` will be passed on to `MainWindow._command_delegator()`
+		page.widget.signal_command.connect(lambda *x: self.signal_command.emit(*x))
+
+		EMIT = self.emit_signal
+		# todo: maybe bump this up to mainwindow
+		page.widget.signal_go_to_project.connect(
+	        lambda *x: EMIT('signal_go_to_project',
+		                    self.signal_go_to_project, *x))
+		# old style
+		w = page.widget
+
+		if CONFIG.EMIT_INDEXES:
+			w.signal_view_selection_changed_INDEXES.connect(
+			    lambda *x:self.signal_view_selection_changed_INDEXES.emit(*x))
+			w.signal_after_view_selection_changed_INDEXES.connect(
+			    lambda *x:self.signal_after_view_selection_changed_INDEXES.emit(*x))
+
+		if CONFIG.EMIT_DATA:
+			w.signal_view_selection_changed_DATA.connect(
+			    lambda *x:self.signal_view_selection_changed_DATA.emit(*x))
+			w.signal_after_view_selection_changed_DATA.connect(
+			    lambda *x:self.signal_after_view_selection_changed_DATA.emit(*x))
+
+		if CONFIG.EMIT_VIEW:
+			w.signal_view_selection_changed_VIEW.connect(
+			    lambda *x:self.signal_view_selection_changed_VIEW.emit(*x))
+			w.signal_after_view_selection_changed_VIEW.connect(
+			    lambda *x:self.signal_after_view_selection_changed_VIEW.emit(*x))
+
+		w.signal_data_loaded.connect(
+		    lambda *x: EMIT('signal_data_loaded',
+		                    self.signal_data_loaded, *x))
+
+		w.signal_somethingHappened.connect(
+		    lambda *x: self.signal_somethingHappened.emit(*x))
+
+		# todo: get rid of signal_set_window_title
+		page.widget.signal_set_window_title.connect(
+	        lambda *x: EMIT('signal_set_window_title',
+		                    self.signal_set_window_title, *x))
+
+		page.widget.signal_set_url.connect(
+		    lambda *x: EMIT('signal_set_url', self.signal_set_url, *x))
+
+
+	def emit_signal(self, name, signal, *args):
+		try:
+			self.__debug(u'EMIT %s(*%s)' % (name, str(args)[:200]))
+		except:
+			self.__debug(u'EMIT %s' % name)
+		signal.emit(*args)
+
+
+	def _get_module(self, entity_type, projectname):
+		import qshot
+		return qshot._get_page_module(entity_type, projectname, 'page')
+
+
+	def add_entity_page(self, entity_type, project=None, **kwargs):
+		self.__debug(entity_type)
+		if isinstance(project, basestring):
+			raise TypeError('project')
+		if entity_type=='Help':
+			import qshot.gui.misc
+			page = qshot.gui.misc.HelpPage(self)
+			self.pages['Help'] = page
+			return page
+
+		if entity_type=='Overview':
+			import qshot.entities.project.page.overview as page_module
+		else:
+			page_module = self._get_module(entity_type, project['code'])
+
+		# default_args
+		args = {
+		    'app_id': self._app_id,
+		    'project': project,
+		    'projectname': project['code'],
+		    'config_global': self.config_global}
+		args.update(kwargs)
+
+		SPLASHSCREEN.showMessage('Build %s page' % entity_type, True)
+
+		# Refactor Page.__init__ @934034
+		import qshot.gui.pages.entity_page as entity_page
+		if page_module.Page._refactor_page_constructor:
+			name = '%s/%s' %  (project['code'], entity_type)
+			args2 = dict(parent     = self.gui.centralwidget,
+			             APPX        = self.appx,
+			             project     = project,#CONFIG.default_projects['NO_PROJECT'],
+			             app_id      = self._app_id, # deprecating
+			             config_page = args.get('config_page', None),
+			             gridConfig  = args.get('gridConfig'),
+			             subTab      = False,
+			             initialView = 'card',
+			             parentPage  = None,
+			             name2017    = 'MainTaskPage')
+			page = page_module.Page(**args2)
+		else:
+			page = page_module.Page(self.gui.centralwidget, self.appx, **args)
+		self.__debug('add_entity_page done')
+		return page
+
+	def setPageXXX(self, project, page_type, after_switch_args=None,
+	             add_to_history=True, clear=False,
+	             select_initial_entity=None, caller=''):
+		self.__debug('')
+		project = qshot.hooks.before_set_project(project)
+
+		if page_type=='Take' \
+		   and not (project['technique'] == 'Stop Motion'
+		            or project['code'] == 'knerten4'):
+			# Just set type to Shot if we're switching from a sm to a 3d project
+			page_type = 'Shot'
+
+		if page_type=='Movie' and qshot.LOCATION=='animando':
+			# Just set type to Shot if we're switching from a sm to a 3d project
+			page_type = 'Shot'
+
+		self.__debug('')
+
+		previous_page = self.currentPage()
+
+
+
+		def _pageAlreadySelected():
+			# dont try to load page if it is already selected
+			if previous_page:
+				if previous_page.page_type=='Task' \
+				   and page_type=='MyTasks':# blahhrgggh - probably redundant
+					return True
+				if previous_page.page_type in _TOP_PAGES \
+				   and previous_page.page_type == page_type:
+					return True
+				elif page_type not in _TOP_PAGES\
+				     and previous_page.page_type == page_type\
+				     and previous_page.projectname == project['code']:
+						return True
+			return False
+
+		if _pageAlreadySelected():
+			if after_switch_args:
+				headerWidget = self.parent().parent().gui#.widget
+				headerWidget.setActive(False)
+				previous_page._after_page_selected('unused_argument', **after_switch_args)
+				headerWidget.setActive(True)
+			return previous_page
+
+		if previous_page:
+			# dont try to load page if it is already selected
+			if previous_page.page_type=='Task' and page_type=='MyTasks':# blahhrgggh - probably redundant
+				self.__debug('same page 0')
+				return previous_page
+			if previous_page.page_type in _TOP_PAGES:
+				if previous_page.page_type == page_type:
+					self.__debug('same page 1')
+					return previous_page
+			elif page_type not in _TOP_PAGES\
+		         and (previous_page.page_type, previous_page.projectname) == (page_type, project['code']):
+				self.__debug('same page 2')
+				return previous_page
+			else:
+				self.__debug('Previous page is emptyWidget')
+
+		# hack for library projects that should only have asset page
+		if project and project['code'] in ('All', 'qvisten_assets', 'qvisten_characters',
+		                                   'assetlib', 'assetlib_demo', 'mayarigs')\
+		   and page_type not in _TOP_PAGES:
+			self.__debug('HACK: only show Asset page on AssetLib')
+			page_type = 'Asset'
+		self.signal_set_window_title.emit('')
+
+		if page_type in _TOP_PAGES:
+			if not self.pages[page_type]:
+				page = self.add_page({'code': 'NO_PROJECT'}, page_type)
+			else:
+				page = self.pages[page_type]
+		else:
+			if not self.pages.get(page_type, {}).get(project['code']):
+				page = self.add_page(project, page_type,
+				                     select_initial_entity=select_initial_entity)
+				if not page:
+					return
+
+			page = self.pages[page_type][project['code']]
+
+		if 'python' in qshot.EXECUTABLE:
+			headerWidget = self.parent().parent().gui#.widget
+			headerWidget.setActive(False)
+		self.stackedLayout.currentWidget().hide()
+
+		if page_type=='Help':
+			self.stackedLayout.setCurrentWidget(page)
+			if 'python' in qshot.EXECUTABLE:
+				headerWidget.setActive(True)
+			return page
+		elif STUPID_WEBKIT_SHITHACK and page_type=='MyTasks':
+			self.stackedLayout.setCurrentWidget(self._TASK_TABWIDGET_HACK)
+		else:
+			self.stackedLayout.setCurrentWidget(page.widget)
+
+		# darn ugly hack to fix problem with disappearing sideBar layouts
+		# no idea if we still need this
+		window = self.parent().parent()
+		window.resize(window.width()+1, window.height()+1)
+		window.resize(window.width()-1, window.height()-1)
+
+		if clear:
+			page.clear()
+		self.stackedLayout.currentWidget().show()
+
+		after_switch_args = after_switch_args or {}
+		page._after_page_selected(previous_page, **after_switch_args)
+		if 'python' in qshot.EXECUTABLE:
+			headerWidget.setActive(True)
+
+		try:
+			page.GRID.view2().setFocus()
+		except:
+			pass
+		return page
+
+	def cyclePages(self, direction):
+		currentPage =  self.currentPage()
+		if currentPage.page_type in self._topShitBangs:
+			self.__debug('Top links selected; go to shot')
+			self.setPage(currentPage.project, 'Shot')
+			return
+		widget = QtGui.QApplication.focusWidget()
+		subtabHasFocus = False
+		i = 0
+		while i<50:
+			i += 1
+			if hasattr(widget, 'IS_SUBTAB_HACKBANG'):
+				subtabHasFocus = True
+				break
+		if subtabHasFocus:
+			self.__debug('Go to subtab')
+			currentTabIndex = currentPage.sub_tabs.currentIndex()
+			if currentTabIndex == len(currentPage.sub_tabs)-1:
+				currentTabIndex = -1
+			currentPage.sub_tabs.setCurrentIndex(currentTabIndex+direction)
+			return
+		goTo = self._pageOrder[self._pageOrder.index(currentPage.page_type)+direction]
+		if goTo == 'Take' and currentPage.project.get('technique') != 'Stop Motion':
+			goTo = 'Shot' if direction==-1 else 'Version'
+		self.__debug('Go to page %s/%s' % (currentPage.project['code'], goTo))
+		self.setPage(currentPage.project, goTo)
+
+
+	def currentPage(self):
+		self.__debug2('')
+		try:
+			return self.stackedLayout.currentWidget().daddy
+		except Exception as err:
+			return self.stackedLayout.currentWidget()
+
+
+	# ugly hack party
+	def _on_page_selected(self, name):
+		'''self.setPage(name) > StackedLayout.setPage(name) > StackedLayout.page_selected.emit(name)> here'''
+		self.__debug(name)
+		name = str(name)
+		self.__debug('PageManager._on_page_selected')
+
+		shitbuttons = {
+		    'Sequence': self.gui.pageLink_Sequence,
+		    'Shot': self.gui.pageLink_Shot,
+		    'Take': self.gui.pageLink_Take,
+		    'Render': self.gui.pageLink_Render,
+		}
+
+		for what, button in shitbuttons.items():
+			if name==what:
+				shitbuttons[what].setChecked(True)
+			else:
+				shitbuttons[what].setChecked(False)
+
+		self.__debug('PageManager._on_page_selected - done, processEvents')
+
+
+if __name__=='__main__':
+	qtwindow.launch(PageManager, HACK=True, dark=True)

@@ -845,7 +845,6 @@ class TaskSummaryColumn(qgrid_columns.Column):
 		self._html = TaskHtmlSummary()
 
 	def toolTipSetter2019(self, model, itemX, colConfigX, rowDataX, cellDataX):
-		#item = index.internalPointer()
 		tip = self._html.task_summary(cellDataX['value'])
 		if _TIMING:
 			tip += '<pre>%s</pre>' % pprint.pformat(_TIMING)

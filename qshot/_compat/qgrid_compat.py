@@ -266,7 +266,7 @@ def selectRowsByKey(self, key, values, blockSignals=False,
                     highlight=0, highlightColor=None):
 	"""Select rows by index or row number"""
 	warnings.warn('selectRowsByKey doesnt work')
-	
+
 	view = self.currentView
 	if not values:
 		view.clearSelection(blockSignals=blockSignals)
