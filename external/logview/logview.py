@@ -388,7 +388,6 @@ class FilterModel(QtGui.QSortFilterProxyModel):
 	def __init__(self, parent):
 		super(FilterModel, self).__init__(parent)
 		self.tree = parent.tree
-
 		self.wanted = set([logging.DEBUG, logging.INFO, logging.WARNING,
 				           logging.ERROR, logging.CRITICAL])
 
@@ -421,8 +420,7 @@ def get_addr(s, default_port):
 
 class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 	# jj
-	_classes = {'LogRecordModel': LogRecordModel,
-	            'FilterModel': FilterModel}
+	_classes = {'LogRecordModel': LogRecordModel}
 
 	DEFAULT_COLUMNS = [
 		Column('asctime', 'Creation time'),
@@ -512,7 +510,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 			lmodel.foreground_map = self.foreground_map
 		if self.style_map:
 			lmodel.style_map = self.style_map
-		self.flmodel = m = self._classes['FilterModel'](self)
+		self.flmodel = m = FilterModel(self)
 		m.setSourceModel(lmodel)
 		self.master.setModel(m)
 		self.pmodel = PropertySheetModel(self)

@@ -35,14 +35,14 @@ def swallow_stdout():
 	"""Disable sys.stdout"""
 	if not hasattr(sys, '_original_sys_stdout'):
 		sys._original_sys_stdout = sys.stdout
-		sys.stdout = _SwallowStdOut()	
+		sys.stdout = _SwallowStdOut()
 
 		sys._original_sys_stdout = sys.stdout
 		sys.stdout = _SwallowStdOut()
 
 		import warnings
 		warnings.filterwarnings("ignore")
-				
+
 if 'pythonw' in sys.executable.lower():
 	swallow_stdout()
 
@@ -72,7 +72,7 @@ class DababaseConfig:
 
 		# ======================================================================
 		# DAAAANGEEEEROUS OH MY GOD WE ALL GONNA DIIIIIEEEEE
-		_TEST_DB = False
+		_TEST_DB = True
 
 		if _TEST_DB:
 			# Make absolutely sure that we're actually supposed to run with test db,
@@ -237,21 +237,21 @@ def _init_qt(get_qt_modules=False):
 		except:
 			# Let's just asume this has already been done; it will fail soon enough otherwise
 			pass
-		
+
 		try:
 			from PyQt4 import QtCore, QtGui
 			QtWidgets = QtGui
 		except ImportError:
-			# Ach, it failed. Let's just assume the current Python installation 
+			# Ach, it failed. Let's just assume the current Python installation
 			# has PyQt5 available
 			global QT_VERSION
-			global _PYQT   
-			global _PYQT4  
-			global _PYQT5  
-			global _PYSIDE 
+			global _PYQT
+			global _PYQT4
+			global _PYQT5
+			global _PYSIDE
 			global _PYSIDE1
 			global _PYSIDE2
-			global _QT5    
+			global _QT5
 			QT_VERSION = 'PyQt5'
 			_PYQT    = QT_VERSION.startswith('PyQt')
 			_PYQT4   = QT_VERSION=='PyQt4'
@@ -259,23 +259,23 @@ def _init_qt(get_qt_modules=False):
 			_PYSIDE  = QT_VERSION.startswith('PySide')
 			_PYSIDE1 = QT_VERSION=='PySide'
 			_PYSIDE2 = QT_VERSION=='PySide2'
-			_QT5     = _PYQT5 or _PYSIDE2			
+			_QT5     = _PYQT5 or _PYSIDE2
 			return _init_qt(get_qt_modules)
-		
+
 	elif QT_VERSION=='PyQt5':
 		os.environ['QT_QPA_PLATFORM_PLUGIN_PATH'] = r'C:\qvisten_pipeline\miniconda_27-64_qt5\Library\plugins\platforms'
 		from PyQt5 import QtCore, QtGui, QtWidgets
 		QtGui.QApplication = QtWidgets.QApplication
 		QtGui.QSplashScreen = QtWidgets.QSplashScreen
-		
+
 	elif QT_VERSION=='PySide2':
 		from PySide2 import QtCore, QtWidgets, QtGui
 		QtGui.QApplication = QtWidgets.QtGui
-		
+
 	else:
 		from PySide import QtCore, QtGui
 		QtWidgets = QtGui
-		
+
 	Qt = QtCore.Qt
 
 	qapp = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
@@ -494,6 +494,6 @@ if __name__=='__main__':
 
 ##	BeyondCompare Git Diff Viewer:
 ##	"C:\Program Files\Beyond Compare 4\BComp.exe" %base %mine /title1=%bname /title2=%yname /leftreadonly
-##	
+##
 ##	BeyondCompare  Merge Tool:
 ##	"C:\Program Files\Beyond Compare 4\BComp.exe" %mine %theirs %base %merged /title1=%yname /title2=%tname /title3=%bname /title4=%mname

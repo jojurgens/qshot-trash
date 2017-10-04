@@ -799,7 +799,8 @@ class EntityPage(__PageDeprecated):
 			if self.page_type=='Task':
 				if args['key']=='artist':
 					args['key'] = 'usernames'
-				self.GRID.gridUpdater.inject_update_records(args['key'], saved_tasks)
+				self.GRID.gridUpdater.injectColumn2017(args['key'], saved_tasks,
+				                                       'set_task_value')
 			else:
 				# todo 2017-05-13>
 				# This method is getting both value and values as args
@@ -813,7 +814,7 @@ class EntityPage(__PageDeprecated):
 				                                            args['key'], args['value'])
 
 		from qshot.entities.note.create_task_status_notes import show_taskstatus_notes_dialog
-		note = show_taskstatus_notes_dialog(self.widget, self.pageType,
+		note = show_taskstatus_notes_dialog(self.widget, self.page_type,
 		                                    args['step'], self.selectedEntities(),
 		                                    args['values'])
 		if note  and self.note_widget:

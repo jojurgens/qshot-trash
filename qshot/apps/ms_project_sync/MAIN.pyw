@@ -42,7 +42,7 @@ def launch(parent=None, splashscreen=None):
 
 	# BOOTSTRAP - Connect appi and gui
 	#gui.bootstrap(appi)
-	
+
 	import qshot.gui.main_config as main_config
 	gui.config_global = main_config.GuiConfig(gui, APPX)
 
@@ -53,16 +53,16 @@ def launch(parent=None, splashscreen=None):
 	APPX.register_widget('MsProjectSync', gui)
 	#APPX.connect_signal(gui.sync_to_project, 'sync_to_project)
 	#APPX.connect_signal(gui.sync_to_qshot, APPX.sync_to_qshot)
-	
+
 	# TODO 2017: This wont work when restarting app. Neeed to figure out way of doing this
 	gui.sync_to_project.connect(APPX.sync_to_project)
 	gui.sync_to_qshot.connect(APPX.sync_to_qshot)
 
 	# Build the gui
-	gui.build()		
-	timing['build'] = round(time.time()-timing['tm'], 2)	
+	gui.build()
+	timing['build'] = round(time.time()-timing['tm'], 2)
 	APPX.gui.apply_dark_scheme()
-	
+
 
 
 	timing['tm'] = time.time()
@@ -72,13 +72,13 @@ def launch(parent=None, splashscreen=None):
 	if splashscreen is not None:
 		splashscreen.hide()
 		splashscreen.deleteLater()
-	timing['load'] = round(time.time()-timing['tm'], 2)	
+	timing['load'] = round(time.time()-timing['tm'], 2)
 	timing['total'] = timing['import'] + timing['build'] + timing['load']
 	timing['text'] = 'import: {import}, build: {build}, load: {load}, total: {total}'.format(**timing)
-	gui.setWindowTitle('%s 2.0 - Qshot %s - %s' % (appconfig.NAME[0], 
+	gui.setWindowTitle('%s 2.0 - Qshot %s - %s' % (appconfig.NAME[0],
 	                                               qshot.__detailed_version__, timing['text']))
 	if hasattr(gui, '_errorMessage'):
-		APPX.gui.show_error(gui._errorMessage, 'Nope, Sorry...')	
+		APPX.gui.show_error(gui._errorMessage, 'Nope, Sorry...')
 		del(gui._errorMessage)
 	return APPX, gui
 

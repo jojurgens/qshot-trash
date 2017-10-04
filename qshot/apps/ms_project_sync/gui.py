@@ -497,8 +497,9 @@ class ToolBar(QtGui.QWidget):
 		self.whatCombo.addItem('aukrust_maaneferd Asset')
 		self.whatCombo.addItem('aukrust_maaneferd Shot')
 		setTip(self.whatCombo, _TIPS.setWhatCombo)
+		self.whatCombo.hide()
 
-		layout.addWidget(QtGui.QLabel('What: '))
+		#layout.addWidget(QtGui.QLabel('What: '))
 		layout.addWidget(self.whatCombo)
 		self.whatCombo.currentIndexChanged.connect(self.load)
 

@@ -430,7 +430,7 @@ class QLaunch(_base):
 			settings.setValue('qube', version)
 			#self.gui.b_qshot.setIcon(self.config['qshot'][version][0].getQIcon())
 			self.gui.b_qube.setIcon(self.config['qube'][version][0].getQIcon())
-			self.gui.l_qube2.setText(version)
+			self.gui.l_qube.setText(version)
 
 		if launch:
 			if what in ('qube', 'dragonframe', 'rv', 'qubelocker','qtake','status',
@@ -737,7 +737,7 @@ def buildParentedLauncher(parent, button):
 if __name__ == "__main__":
 	import sys
 	qapp = QtGui.QApplication(sys.argv)
-	window = QLaunch()
+	window = QLaunch(None)
 	#window.setWindowIcon(qicons.launcher.launch.QIcon)
 	window.show()
 	sys.exit(qapp.exec_())

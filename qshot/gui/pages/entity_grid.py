@@ -606,6 +606,8 @@ class GridInject(object):
 			caller
 		elif caller == 'reader.load_takes':
 			caller
+		elif caller == 'set_task_value':
+			caller
 		else:
 			raise qshot.FUCK_THIS_SHIT('injectColumn2017: %s' % caller)
 
