@@ -527,7 +527,9 @@ class Base(object):
 					raise qshot.ArgumentError(k)
 				elif 'InstrumentedAttribute' in str(type(v)):
 					kwargs[k] = [v]
-				elif v in (qshot.NO_VALUE, '', None):
+				elif v == qshot.NO_VALUE:
+					raise Exception('v == qshot.NO_VALUE')
+				elif v is None or v=='':
 					kwargs.pop(k)
 				elif not isinstance(kwargs.get(k), (list,tuple)):
 					kwargs[k] = [v]

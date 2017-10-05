@@ -466,4 +466,4 @@ def onExpandCollapse(self):
 			if not self.isExpanded(index):
 				item = index.internalPointer()
 				if item.isGroupingRow:
-					print 'onExpandCollapse: collapsed:', item.groupKey, item.groupSortValue
+					print i, 'onExpandCollapse: collapsed:', item.groupKey, item.groupSortValue

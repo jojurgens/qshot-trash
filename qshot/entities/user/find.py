@@ -36,7 +36,7 @@ class CachedQueries(object):
 			self.users.append(usr)
 			if usr['active']:
 				self.active.append(usr)
-			elif 'Shooting Unit' in usr['name']:
+			elif 'Shooting Unit' in unicode(usr['name']):
 				self.shooting_units.append(usr)
 			else:
 				self.inactive.append(usr)
