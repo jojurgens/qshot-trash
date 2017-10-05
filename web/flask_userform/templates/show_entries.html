@@ -1,0 +1,99 @@
+{% extends "layout.html" %}
+
+{% block body %}
+<div class="container">  
+    <form id="contact"  action="{{ url_for('add_entry') }}" method=post class=add-entry>
+        {{ form.hidden_tag() }}
+    <h3>Add Candidate</h3>
+    <h4>Make shit fly</h4>
+    <fieldset>
+      <input placeholder="{{ form.firstname.label.text }}" name="{{ form.firstname.name }}" type="text" tabindex="1" autofocus>
+    </fieldset>
+      <input placeholder="{{ form.lastname.label.text }}" name="{{ form.lastname.name }}" type="text" tabindex="1" autofocus>
+    </fieldset>
+    <fieldset>
+      <input placeholder="Private Email Address" id="email_private" type="email" tabindex="2">
+    </fieldset>
+    <fieldset>
+      <input placeholder="Qvisten Email Address" id="email" type="email" tabindex="2">
+    </fieldset>
+    <fieldset>
+      <input placeholder="Your Phone Number (optional)" type="tel" tabindex="3">
+    </fieldset>
+    <fieldset>
+      <input placeholder="Your Web Site (optional)" type="url" tabindex="4">
+    </fieldset>
+    <fieldset>
+      <textarea placeholder="Type your message here...." tabindex="5"></textarea>
+    </fieldset>
+    <fieldset>
+      {{ form.submit }}
+    </fieldset>
+    <fieldset>
+      <button name="submit" type="submit" id="contact-submit" data-submit="...Sending">Submit</button>
+    </fieldset>    
+  </form>
+</div>
+
+    
+<a class="btn btn-danger" href="#">   
+<div class="container" style="padding:15px; margin: 10px;">
+    
+  <!--
+  {% if session.logged_in %}
+    <form action="{{ url_for('add_entry') }}" method=post class=add-entry>
+        {{ form.hidden_tag() }}
+      <dl>
+          <dt>{{ form.firstname.label }}:
+          <dd>{{ form.lastname }}
+          
+          <dt>{{ form.lastname.label }}:
+          <dd>{{ form.lastname }}
+          
+          <dt>{{ form.info.label }}:
+          <dd>{{ form.info(rows=3, cols=40) }}
+          
+          <dt>{{ form.active.label }}:
+          <dd>{{ form.active }}
+        
+        <br><br>
+       
+        
+        <dd>{{ form.submit }}
+      </dl>
+    </form>
+  {% endif %}  
+  -->
+  
+  
+  {% if session.logged_in %} <!--234r422-->
+    <form action="{{ url_for('add_entry') }}" method=post class=add-entry>
+        {{ form.hidden_tag() }}
+      <dl>
+      {% for field in form %} <!--393012-->
+            {% if field.type == "CSRFTokenField" %} 
+              &nbsp
+            {% elif field.type == "SubmitField" %} 
+              &nbsp
+            {% elif field.type == "BooleanField" %} <!--4512-->
+              <dt>{{ field.label }}: {{ field }}
+            {% else %}
+              <dt>{{ field.label }}:
+              <dd>{{ field }}
+            {% endif %} <!--4512-->
+      {% endfor %}<!--393012-->
+  {% endif %} <!--234r422-->
+      <dd>{{ form.submit(class_="form-submit-button") }}
+    </dl>
+    
+    
+<div class="col-md-4">
+  <ul class=entries>
+  {% for entry in entries %}
+    <li><h3>{{ entry.firstname }} {{ entry.lastname }}</h3>{{ entry.info|safe }}
+  {% else %}
+    <li><em>Unbelievable.  No entries here so far</em>
+  {% endfor %}
+  </ul>
+<div>
+{% endblock %}
