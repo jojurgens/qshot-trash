@@ -231,6 +231,7 @@ class EntityPage_Gui(object):
 			if (pageConfig['has_details']) \
 		       or pageConfig['has_notes'] \
 			   or pageConfig['has_movie']  \
+			   or pageConfig.get('side_tabs')  \
 			   or pageConfig.get('has_right_sidebar') \
 			   and not pageConfig.get('hideSidePanelFuckYouVeryMuch'):
 				# build the right side panel that will contain notes, project details, etc

@@ -1712,6 +1712,7 @@ class EntityPage2(EntityPage):
 	             hasDetailsForm = None,
 	             has_retire = None,
 	             has_editMenu = None,
+	             side_tabs = None,
 
 	             # GRID ARGUMENTS.
 	             # Normally, these are passed through gridConfig, but they *can* be passed here as well,

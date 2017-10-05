@@ -568,7 +568,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		#	self.config_page = config_page # remove from subclass inits
 
 		if self._widget_namex in ('','SET IN SUBCLASS'):
-			raise Exception('must set _widget_namex')
+			raise Exception('must set _widget_namex on subclass')
 		self.setObjectName(self._widget_namex)
 
 		self.HACKSHIT_EntityTabWidget_Page = parent.HACK_SHIT_daddy_Page
@@ -982,6 +982,10 @@ class SidebarRight(EntityTabWidget):
 ##				if qshot.LoggedInUser.name.lower() in ('jo','angel','hugo','carl'):
 ##					import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
 ##					SCRATCH.addDragonframeTab(self, self.TABS)
+
+			if pageConfig.get('side_tabs'):
+				for name, tabCallable in pageConfig['side_tabs']:
+					self.TABS.append([name, tabCallable])
 
 			self.TABS.append(['AnalSverd', self._addWhateverTab])
 			if self.parentPageType=='PublishFile':

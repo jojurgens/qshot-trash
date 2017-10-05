@@ -1,7 +1,8 @@
 import time
 import qshot
 import qshot.api as api
-from qshot.qt import QtCore
+from qshot.qt import QtCore, QtGui
+import qshot.icons2 as qicons
 import qshot.gui.pages.entity_page
 import qshot.sql.helpers as sqh
 import qshot.api as api
@@ -55,10 +56,42 @@ class LoadManager(qshot.gui.pages.entity_page.LoadManager):
 		self.page.GRID.LOADER.fillGrid(query)
 
 
+from qshot.gui.pages.entity_tabs import EntityTab
+class PissPanel(QtGui.QWidget):
+	_widget_namex = 'PissPanel'
+	def __init__(self, parent, APPX, **swallow):
+		super(PissPanel, self).__init__(parent)
+		self.appx = APPX
+		self._built = False
+
+	def showEvent(self, event):
+		if not self._built:
+			lay = QtGui.QVBoxLayout(self)
+			self.setLayout(lay)
+
+			from qshot.qt import QtWebKit
+			self.content =  QtWebKit.QWebView(self)
+			self.content.setUrl(QtCore.QUrl('http://127.0.0.1:5000'))
+			lay.addWidget(lay)
+			self._built = True
+		super(PissPanel, self).showEvent(event)
+
+
+
+
 class Page(qshot.gui.pages.entity_page.EntityPage2): # Refactor Page.__init__ @934034
 	page_type = 'User'
 	_loadManagerClass = LoadManager
-	_config_overrides2017 = {
+	_config_overrides = {
+	    'pageConfig2017': {
+	        'has_right_sidebar': True,
+	        'side_tabs': [('FishFuck', {'class': PissPanel,
+	                                    'code': 'fishfuck',
+	                                    'name': 'FishFuck',
+	                                    'icon': qicons.actions.edit_document.QIcon,
+	                                    'tip': 'Go fuck a duck',
+	                                    'args': {}})]
+	    },
 	    'gridConfig2017': {
 	        'defaultGrouping': 'location'
 	    }
