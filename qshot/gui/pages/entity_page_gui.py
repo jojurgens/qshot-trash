@@ -163,6 +163,7 @@ class EntityPage_Gui(object):
 		   and (config['has_details'] \
 		        or config.get('has_notes') \
 		        or config.get('has_movie')\
+		        or config.get('page_type')=='Candidate'\
 		        or has_activity):
 			layout, TAB = self._hacky_sidebar_right_tabs(pg)
 			self.sidebar_right_tabwidget = TAB
@@ -200,6 +201,14 @@ class EntityPage_Gui(object):
 				TAB.addTab(self.movie_view,
 					       qicons.apps.quicktime_grey.getQIcon(),
 					       'Movie')
+
+		if config['page_type']=='Candidate':
+			import qshot.entities.candidate.form.candidate_form as form
+			self.form = form.Form(self.widget)
+			TAB.addTab(self.form,
+		               qicons.shotgun.User.getQIcon(),
+		               'Details')
+
 
 ##		if self.projectname in ('solan2','hakkebakke')\
 ##		   and self.page_type=='Shot'\

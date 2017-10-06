@@ -4,6 +4,8 @@ import qshot.qt.qthelpers as qth
 import qshot.gui.toolbar3 as tb3
 from qshot.loggers import register_logger, get_logname
 from qshot.gui.widgets.searchField import SearchField
+import qshot.qt.qtwidgets as qtw
+
 _LOGNAME = get_logname(__file__)
 
 class ToolBar(tb3.ToolBar):
@@ -11,10 +13,10 @@ class ToolBar(tb3.ToolBar):
 	__debug  = register_logger(_LOGNAME+'.ToolBar').debug
 
 	def add_items(self):
-##		self.label = QtGui.QLabel(self)
-##		self.label.setPixmap(qicons.actions.search.QPixmap)
-##		self.mainLayout.addWidget(self.label)
-		self.mainLayout.addWidget(QtGui.QLabel('  '))
+		self.label = qtw.Label(self, value='Candidates:  ',
+		                       objectname='candidatesLabel',
+		                       styleSheet='font-size:20;font-weight:bold',
+		                       parentLayout=self.mainLayout)
 
 		self.flt_search_text = SearchField(self)
 		self.flt_search_text.setDelay(0.1)
@@ -25,22 +27,23 @@ class ToolBar(tb3.ToolBar):
 
 		self.flt_active_only = QtGui.QCheckBox(self)
 		self.flt_active_only.setChecked(True)
-		self.flt_active_only.setText('Cock Boogie')
+		self.flt_active_only.setText('Pin Screeen')
 		self.mainLayout.addWidget(self.flt_active_only)
 		self.mainLayout.addWidget(QtGui.QLabel('  '))
 
 		self.flt_long_gone = QtGui.QCheckBox(self)
-		self.flt_long_gone.setText('Type')
+		self.flt_long_gone.setText('Knitting')
 		self.mainLayout.addWidget(self.flt_long_gone)
 
 		self.flt_assign_tasks = QtGui.QCheckBox(self)
-		self.flt_assign_tasks.setText('Fun with dynamite')
+		self.flt_assign_tasks.setText('Juggling')
 		self.mainLayout.addWidget(self.flt_assign_tasks)
 
-		self.location_all = QtGui.QRadioButton('This a Joke?')
-		self.location_oslo = QtGui.QRadioButton('Total AssWhipe')
-		self.location_grini = QtGui.QRadioButton('Useless Idiot')
-		self.location_animando = QtGui.QRadioButton('Animando')
+		self.location_all = QtGui.QRadioButton('Stop Motion')
+		self.location_all = QtGui.QRadioButton('Animator')
+		self.location_oslo = QtGui.QRadioButton('Light')
+		self.location_grini = QtGui.QRadioButton('Comp')
+		self.location_animando = QtGui.QRadioButton('Other')
 		self.location_all.setChecked(True)
 		l = QtGui.QLabel('    Make :  ')
 		l.setStyleSheet('color: rgb(200,200,200)')

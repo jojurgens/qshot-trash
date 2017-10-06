@@ -221,8 +221,12 @@ class User(_b.EntityBase, DeclarativeBase):
 ##	email             = sq.Column(sq.String(64), nullable=True)
 ##	phone             = sq.Column(sq.String(16), nullable=True)
 ##	retired           = sq.Column(sq.Boolean, default=0)
-##	category          = sq.Column(sq.Unicode(77), nullable=True)
-##
+##	position          = sq.Column(sq.Unicode(256), nullable=True)
+##	category          = sq.Column(sq.Unicode(1024), nullable=True)
+##	category_tags     = sq.Column(sq.Unicode(1024), nullable=True)
+##	worked_at_tags    = sq.Column(sq.Unicode(1024), nullable=True)
+##	tagstr            = sq.Column(sq.Unicode(1024), nullable=True)
+## w_
 ##	submitted         = sq.Column(sq.DateTime)
 ##	from_when         = sq.Column(sq.DateTime,       doc='From when will you potentially be available?')
 ##	current_positions = sq.Column(sq.Unicode(2048),  doc='We currently have these positions available')
