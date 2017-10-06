@@ -255,8 +255,12 @@ class LogRecordModel(QtCore.QAbstractTableModel):
 		return result
 
 	def add_record(self, record):
-		if JJ and record.name.startswith('pyqode'):
-			return
+		if JJ:
+			if record.name.startswith('pyqode'):
+				return
+			if record.message == 'CLEAR_LOG':
+				self.clear()
+				return
 		pos = len(self._records)
 		if self._capacity and pos >= self._capacity:
 			self.beginRemoveRows(invindex, 0, 0)

@@ -40,9 +40,11 @@ USE_CACHE = False
 if USE_CACHE:
 	print 'WARNING: Using cached data, not MsProject'
 
-SKIP_EMPTY = True
-VERBOSITY = 1
 SKIP_INACTIVE = True
+SKIP_IF_QS_EMPTY = False
+SKIP_IF_MS_EMPTY = False
+
+VERBOSITY = 1
 SAVEPOINTS = r'S:\pipeline\qscripts\savepoints'
 HISTORY_TAB = True
 TASK_TAB = True
