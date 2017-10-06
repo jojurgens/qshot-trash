@@ -34,26 +34,29 @@ STUPID_WEBKIT_SHITHACK = False
 
 
 class PageManager(QtGui.QWidget):
-	pages = {'Help': None,
+	pages = {
+	    'standalone_pages': ('Help', 'Project', 'MyTasks', 'User', 'Note', 'Ticket', 'Candidate'),
 
-	         'Note':{},
-	         'Cut':{},
-	         'Task':{},
-	         'Project': None,
-	         'MyTasks': None,
-	         'Ticket': None,
-	         'User': None,
+	    'Note':{},
+	    'Cut':{},
+	    'Task':{},
+	    'Help': None,
+	    'Project': None,
+	    'MyTasks': None,
+	    'Ticket': None,
+	    'User': None,
+	    'Candidate': None,
 
-	         'Overview': {},
-	         'Asset':{},
-	         'Sequence': {},
-	         'Scene':{},
-	         'Shot':{},
-	         'Take':{},
-	         'Version':{},
-	         'Movie':{},
-	         'Playlist': {},
-	         'Assetfile':{}}
+	    'Overview': {},
+	    'Asset':{},
+	    'Sequence': {},
+	    'Scene':{},
+	    'Shot':{},
+	    'Take':{},
+	    'Version':{},
+	    'Movie':{},
+	    'Playlist': {},
+	    'Assetfile':{}}
 
 
 	_topShitBangs = ['Help', 'Project', 'User', 'Task', 'Note']
@@ -127,7 +130,7 @@ class PageManager(QtGui.QWidget):
 		self.stackedLayout.setCurrentWidget(self.emptyWidget)
 
 		# single pages (top bar, not project specific)
-		if etype in ('Help', 'Project', 'MyTasks', 'User', 'Note', 'Ticket'):
+		if etype in self.pages['standalone_pages']:
 			page = self.pages[etype] = self.add_entity_page(etype, default_projects['NO_PROJECT'])
 		else:
 			if etype=='emptyWidget':
@@ -300,20 +303,20 @@ class PageManager(QtGui.QWidget):
 				self.history_current = -1
 			if not self.history or self.history[-1] != (project, page_type):
 				self.history.append((project, page_type))
-		previous_page = self.current_page()
 
+		previous_page = self.current_page()
+		standalone_pages = self.pages['standalone_pages']
 
 		def _pageAlreadySelected():
 			# dont try to load page if it is already selected
 			if previous_page:
-				top_pages = ('Help','Project','Task','User','Note','Ticket')
 				if previous_page.page_type=='Task' \
 				   and page_type=='MyTasks':# blahhrgggh - probably redundant
 					return True
-				if previous_page.page_type in top_pages \
+				if previous_page.page_type in standalone_pages \
 				   and previous_page.page_type == page_type:
 					return True
-				elif page_type not in top_pages\
+				elif page_type not in standalone_pages\
 				     and previous_page.page_type == page_type\
 				     and previous_page.projectname == project['code']:
 						return True
@@ -331,15 +334,15 @@ class PageManager(QtGui.QWidget):
 		if 0:
 			if previous_page:
 				# dont try to load page if it is already selected
-				top_pages = ('Help', 'Project','Task','User','Note', 'Ticket')
+				standalone_pages = ('Help', 'Project','Task','User','Note', 'Ticket')
 				if previous_page.page_type=='Task' and page_type=='MyTasks':# blahhrgggh - probably redundant
 					self.__debug('same page 0')
 					return previous_page
-				if previous_page.page_type in top_pages:
+				if previous_page.page_type in standalone_pages:
 					if previous_page.page_type == page_type:
 						self.__debug('same page 1')
 						return previous_page
-				elif page_type not in top_pages\
+				elif page_type not in standalone_pages\
 					 and (previous_page.page_type, previous_page.projectname) == (page_type, project['code']):
 					self.__debug('same page 2')
 					return previous_page
@@ -358,7 +361,7 @@ class PageManager(QtGui.QWidget):
 		if processEvents:
 			print 'DEPRECATTED ARGUMENT: processEvents'
 
-		if page_type in ('Help', 'Project', 'User', 'MyTasks', 'Note', 'Ticket'):
+		if page_type in ('Help', 'Project', 'User', 'MyTasks', 'Note', 'Ticket', 'Candidate'):
 			if not self.pages[page_type]:
 				page = self.add_page(default_projects['NO_PROJECT'], page_type)
 			else:

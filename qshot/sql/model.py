@@ -214,6 +214,32 @@ class User(_b.EntityBase, DeclarativeBase):
 			self.code = _str_safe(value)
 		return value
 
+
+##class Candidate(_b.EntityBase, DeclarativeBase):
+##	__tablename__ =  cap('Candidate')
+##	name              = sq.Column(sq.Unicode(77), nullable=True)
+##	email             = sq.Column(sq.String(64), nullable=True)
+##	phone             = sq.Column(sq.String(16), nullable=True)
+##	retired           = sq.Column(sq.Boolean, default=0)
+##	category          = sq.Column(sq.Unicode(77), nullable=True)
+##
+##	submitted         = sq.Column(sq.DateTime)
+##	from_when         = sq.Column(sq.DateTime,       doc='From when will you potentially be available?')
+##	current_positions = sq.Column(sq.Unicode(2048),  doc='We currently have these positions available')
+##	url_cv            = sq.Column(sq.String(512),    doc='Paste a link to your CV or website here')
+##	url_showreel      = sq.Column(sq.String(512),    doc='Paste a separate link to your Show-reel here')
+##	showreel_password = sq.Column(sq.String(512),    doc='Show-reel password if necessary')
+##	application_text  = sq.Column(sq.Unicode(20000), doc='Application text')
+##	nationality       = sq.Column(sq.String(64),     doc='Paste a separate link to your Show-reel here')
+##	additional_info   = sq.Column(sq.Unicode(2048),  )
+##	strengths         = sq.Column(sq.Unicode(2048),  doc='Your key strengths')
+##	city              = sq.Column(sq.Unicode(128),   doc='City of residence')
+##	how_find          = sq.Column(sq.Unicode(2048),  doc='Finally, please tell us how you came across Qvisten and our job openings')
+##	path_folder       = sq.Column(sq.Unicode(256),   doc='')
+##	path_cv           = sq.Column(sq.Unicode(256),   doc='')
+##	path_showreel     = sq.Column(sq.Unicode(256),   doc='')
+
+
 # ==============================================================================
 
 
