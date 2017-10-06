@@ -9,6 +9,7 @@ except:
 _qshot_bootstrap.QT_VERSION = 'PyQt5'
 from _qt import QtCore, QtGui, Qt
 sys.path.insert(0, os.path.dirname(__file__))
+
 try:
 	import qtpy
 except:
