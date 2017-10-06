@@ -30,7 +30,7 @@ class ColPrefsDialog(QtGui.QDialog, Ui_ColPrefsDialog):
         super(ColPrefsDialog, self).__init__(parent)
         self.columns = [copy.copy(c) for c in columns]
         self.setupUi(self)
-        self.connect(self, QtCore.SIGNAL('accepted()'), self.on_accept)
+        self.accepted.connect(self.on_accept)
 
     def setupUi(self, w):
         super(ColPrefsDialog, self).setupUi(w)

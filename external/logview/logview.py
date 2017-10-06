@@ -51,6 +51,10 @@ logger = logging.getLogger(appname)
 MessageRole = Qt.UserRole
 
 invindex = QtCore.QModelIndex()
+try:
+	from  _qshot_bootstrap import QT_VERSION
+except:
+	QT_VERSION = 'PyQt4'
 
 class TreeNode(object):
 	def __init__(self, parent, name):
@@ -278,7 +282,7 @@ class LogRecordModel(QtCore.QAbstractTableModel):
 			self._records.clear()
 		else:
 			del self._records[:]
-		if not getattr(QtGui, 'qt5', False):
+		if QT_VERSION != 'PyQt5':
 			self.reset()
 
 	def get_record(self, pos):
@@ -323,7 +327,7 @@ class PropertySheetModel(QtCore.QAbstractTableModel):
 			self._keys = []
 		else:
 			self._keys = sorted(vars(value), cmp=attrcmp)
-		if not getattr(QtGui, 'qt5', False):
+		if QT_VERSION != 'PyQt5':
 			self.reset()
 
 	record = property(_get_record, _set_record)
@@ -517,7 +521,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 		self.detail.setModel(self.pmodel)
 
 		h = self.stretch_last(self.master)
-		if not getattr(QtGui, 'qt5', False):
+		if QT_VERSION != 'PyQt5':
 			h.setMovable(True)
 
 			h = self.detail.horizontalHeader()
@@ -751,7 +755,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 	def reset_master(self):
 		self.master.setCurrentIndex(invindex)
 		self._sindex = 0
-		if not getattr(QtGui, 'qt5', False):
+		if QT_VERSION != 'PyQt5':
 			self.lmodel.reset()
 
 	def on_text_changed(self, s):
