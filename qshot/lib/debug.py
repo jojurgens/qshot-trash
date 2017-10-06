@@ -1,4 +1,5 @@
 import os, sys
+import qshot
 from qshot import Path
 
 def list_pyfiles():
@@ -78,33 +79,38 @@ def swallow_stdout():
 	sys.stdout = SwallowStdOut()
 
 
-def build_reload_button(parent, parentLayout=None):
+def build_debug_button(what, parent, parentLayout):
 	import qshot.qt.qtwidgets as qtw
 	import qshot.icons2 as qicons
-	tip = ('Reload all scripts that have been changed since %s was started. '
-           'Please note that this quite often will not work, and may cause '
-           'errors that will require a restart')
-	button = qtw.FlatHoverButt2(parent, icon=qicons.actions.refresh.getQIcon(),
+	tips = {
+	    'wing': 'Connect to WingIde 6',
+	    'reload': ('Reload all scripts that have been changed since %s was started. '
+	               'Please note that this quite often will not work, and may cause '
+	               'errors that will require a restart'),
+	    'log': 'Show LogWindow. Logging must be enabled in qshot.logging'
+	}
+	icons = {
+	    'wing': qicons.Icon(r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png").QIcon,
+	    'reload': qicons.actions.refresh.getQIcon(),
+	    'log': qicons.Icon(r"C:\qvisten_pipeline\qshot-dev\external\logview\atagar.com__section_devLog.png").QIcon}
+	signal = {
+	    'wing': wing,
+	    'reload': reload_scripts,
+	    'log': lambda *x: os.startfile(qshot.ROOT_EXTERNAL+ '/logview/logview3.pyw')}
+
+	button = qtw.FlatHoverButt2(parent, icon=icons[what],
 	                            flat=True, fixedSize=(30, 16),
-	                            tip = tip,
+	                            tip = tips[what],
 	                            parentLayout = parentLayout,
-	                            clicked = reload_scripts)
+	                            clicked = signal[what])
 	return button
 
+
+def build_reload_button(parent, parentLayout=None):
+	build_debug_button('reload', parent, parentLayout)
 
 def build_wing_button(parent, parentLayout=None):
-	import qshot.qt.qtwidgets as qtw
-	import qshot.icons2 as qicons
-	tip = ('Reload all scripts that have been changed since the program was started. '
-           'Please note that this quite often will not work, and may cause '
-           'errors that will require a restart')
-	icon = qicons.Icon(r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png").QIcon
-	button = qtw.FlatHoverButt2(parent, icon=icon,
-	                            flat=True, fixedSize=(30, 16),
-	                            tip = tip,
-	                            parentLayout = parentLayout,
-	                            clicked = wing)
-	return button
+	build_debug_button('reload', parent, parentLayout)
 
 
 def show_stacktrace(parent, err,
