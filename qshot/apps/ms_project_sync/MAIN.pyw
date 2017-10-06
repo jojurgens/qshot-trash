@@ -27,6 +27,8 @@ import gui as _gui
 timing['import'] = round(time.time()-timing['tm'], 2)
 timing['tm'] = time.time()
 
+
+
 def launch(parent=None, splashscreen=None):
 	if not qshot.gui.misc.test_database_connection('noparent'):
 		return None, None

@@ -25,7 +25,8 @@ import qshot.qt.widgets.checkBoxCombo2015 as checkBoxCombo2015
 import qshot.configg.gui as guiconfig
 import qshot.config2.color as colorconf
 import qshot.qt.qtwidgets as qtw
-import qshot.lib.debug
+import qshot.lib.debug as debug
+
 
 if qshot.QGRID1:
 	from qshot.qgrid.controller import Controller
@@ -35,6 +36,9 @@ else:
 import qshot.programs.msproject as msproject
 import sync as ms_sync
 import config as appconfig
+
+import qshot.loggers as _loggers
+_LOGNAME = _loggers.get_logname(__file__)
 
 STANDARD_ERROR_MESSAGE =  ("No changes found..."
                            "\nor MsProject isn't running..."
@@ -51,6 +55,7 @@ class ChangeList(QtGui.QMainWindow):
 	sync_to_project = QtCore.Signal(list, object)
 	sync_to_qshot = QtCore.Signal(list, object)
 	showMessages = True
+	_log = _loggers.register_logger(_LOGNAME+'.ChangeList')
 
 	def __init__(self, parent, standalone=True, lazy=False):
 		super(ChangeList, self).__init__(parent)
@@ -93,7 +98,7 @@ class ChangeList(QtGui.QMainWindow):
 		self.setStatusBar(self.statusBar)
 
 		self.toolbar = ToolBar(self)
-		self.toolbar.load.connect(lambda: self.load())
+		self.toolbar.load.connect(lambda: self.reload())
 		self.toolbar.loadFilteredRows.connect(lambda: self._loadFilteredRows())
 		lay.addWidget(self.toolbar)
 
@@ -217,6 +222,7 @@ class ChangeList(QtGui.QMainWindow):
 			('qs_value_display',     'Qs Value',     'str', False,  False),
 			('ms_value_old_display', 'Ms Value',     'str', False, False),
 			('ms_value_display',     'Ms Value New', 'str', False,  True),
+			('MS_VALUE2_display',    'Ms Value 2', 'str', False,  True),
 			('messages',             'Messages',     'str', False,  False),
 			#('comment',         '', 'str', False, False)
 			]:
@@ -248,17 +254,22 @@ class ChangeList(QtGui.QMainWindow):
 		                       APPX = self.appx,
 				               columnConfig = columns)
 
+	def reload(self, *x):
+		self._log.critical('CLEAR_LOG')
+		self.load()
+
 	def load(self, *x):
 		what = self.toolbar.whatCombo.currentText()
 		if not what:
 			self.grid.clear()
 			return
 
+		columns = [x.code for x in self.toolbar.filterCombo.checkedData()]
 		project, entity_type = what.split(' ')
 		message = ''
 
-		if 0:
-			data = self.appx.load(entity_type, project, lazy=True)
+		if qshot.USERNAME=='jo':
+			data = self.appx.load(entity_type, project, columns, lazy=True)
 		else:
 			msg = ''
 			try:
@@ -280,9 +291,9 @@ class ChangeList(QtGui.QMainWindow):
 
 			if message:
 				#QtGui.QMessageBox.critical(self, 'Error', msg, QtGui.QMessageBox.Ok)
-				qshot.lib.debug.show_stacktrace(self, err,  width=500,
-				                                message2=message,
-				                                raise_exception=False)
+				debug.show_stacktrace(self, err,  width=500,
+				                      message2=message,
+				                      raise_exception=False)
 				self.grid.clear()
 				return
 
@@ -326,6 +337,7 @@ class ChangeList(QtGui.QMainWindow):
 
 		self.data = data
 		#self.grid.updateView(data)
+		# Changed syncing to only do filtered rows in the first place, so this is redundant
 		self._loadFilteredRows()
 
 ##		if self.tasklist.orphan_records_by_step:
@@ -590,13 +602,12 @@ class ToolBar(QtGui.QWidget):
 		layout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 				                         QtGui.QSizePolicy.Minimum))
 
+		self._debugButtons = {'log': debug.build_debug_button('log', self, layout)}
 		if qshot.DEV:
-			import qshot.lib.debug as debug
-			wingButton = debug.build_wing_button(self)
-			reloadButton = debug.build_reload_button(self)
-			layout.addWidget(wingButton)
-			layout.addWidget(reloadButton)
-
+			self._debugButtons.update({
+			    'wing':   debug.build_debug_button('wing', self, layout),
+			    'reload': debug.build_debug_button('reload', self, layout),
+			    })
 		layout.addWidget(butt1)
 		layout.addWidget(butt2)
 

@@ -25,23 +25,20 @@ if __name__=='__main__':
 	from _qshot_bootstrap import _show_splashscreen
 	qapp, _splashscreen = _show_splashscreen(appconfig._splashscreen)
 
-_tm = time.time()
-import qshot.loggers as loggers
-print 'Import qshot.loggers', round(time.time()-_tm, 3)
-
 import sync as ms_sync
 import config as appconfig
 import gui as ms_gui
 
 # ------------------------------------------------------------------------------
 
-_LOGNAME = loggers.get_logname(__file__)
+import qshot.loggers as _loggers
+_LOGNAME = _loggers.get_logname(__file__)
 
 class MsSyncApp(qshot.core.Application):
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-MsSync'
 	__name__ = 'MsSyncApp'
 	__version__ = qshot.__id__
-	_log = loggers.register_logger(_LOGNAME+'.APP')
+	_log = _loggers.register_logger(_LOGNAME+'.APP')
 
 	def __init__(self, test=False, *args, **kwargs):
 		_tm = time.time()
@@ -52,6 +49,7 @@ class MsSyncApp(qshot.core.Application):
 
 	#@appconfig.cache
 	def get_qshot_users(self, what='users', refresh=False):
+		self._log.debug('')
 		import qshot.api as api
 		#from qshot.api._base import resolve_entity
 		if not self._users or refresh:
@@ -64,6 +62,7 @@ class MsSyncApp(qshot.core.Application):
 
 	#@appconfig.cache
 	def get_qshot_tasks(self, entity_type, projectname):
+		self._log.debug('')
 		tm = time.time()
 		#self.log(1, 'Find Qshot tasks')
 		from qshot.sql.model import Task, User
@@ -79,7 +78,8 @@ class MsSyncApp(qshot.core.Application):
 		return db_users, db_tasks
 
 
-	def load(self, entity_type, project, lazy=True):
+	def load(self, entity_type, project, columns=None, lazy=True):
+		self._log.debug('')
 		# Connect to MsProject and find the currently active document
 		self.tasklist = ms_sync.MsToQshot(entity_type, project, lazy=True, APPX=self)
 		self.tasklist.connect()
@@ -87,15 +87,17 @@ class MsSyncApp(qshot.core.Application):
 		# Get all visible tasks from MsProject, and all tasks and users from Qshot
 		# Match the two sets of tasks to each other, and identify matches, Qshot orphans and MsProject orphans
 		self.tasklist.main()
-		self.tasklist.diff(error_callback=self._on_fail)
+		self.tasklist.diff(columns=columns, error_callback=self._on_fail)
 		changes = [x for x in self.tasklist.changes]
 		return changes
 
 	def _on_fail(self, message, error):
+		self._log.debug('')
 		self.show_error(message, title='Goddamnit')
 
 
 	def build_gui(self):
+		self._log.debug('')
 		self._log.debug('')
 		self.window = ms_gui.ChangeList(self._parent_widget, self)
 		self.window._closed.connect(self.shutdown)
@@ -111,6 +113,7 @@ class MsSyncApp(qshot.core.Application):
 
 
 	def sync_to_project(self, changes=None, callback=None):
+		self._log.debug('')
 		result = self.tasklist.sync_to_project(changes=changes)
 		if callback:
 			callback(self.tasklist._messages)
@@ -118,6 +121,7 @@ class MsSyncApp(qshot.core.Application):
 
 
 	def sync_to_qshot(self, changes=None, callback=None):
+		self._log.debug('')
 		self.tasklist.sync_to_qshot(changes=changes)
 		if callback:
 			callback(self.tasklist._messages)
@@ -127,6 +131,7 @@ class MsSyncApp(qshot.core.Application):
 	def __slots(self): pass
 
 	def _something_happened(self, operation, data):
+		self._log.debug('')
 		window = self.window
 		if operation == 'log':
 			self.window.logEntry(data.pop('operation'), data)
@@ -134,6 +139,7 @@ class MsSyncApp(qshot.core.Application):
 
 
 	def restart(self, **swallow):
+		self._log.debug('')
 		self._log.debug('')
 		self.setBusyCursor()
 		#QtCore.QTimer.singleShot(1000, lambda: window.setCursor(Qt.ArrowCursor))

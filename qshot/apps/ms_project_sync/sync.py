@@ -38,6 +38,13 @@ LoggedInUser.set_user('MsProject')
 import qshot.programs.msproject as msproject
 import config as appconfig
 import qshot.lib.helpers as h
+import qshot.api as api
+
+import qshot.loggers as _loggers
+_LOGNAME = _loggers.get_logname(__file__)
+
+t1 = '   '
+t2 = t1+t1
 # ------------------------------------------------------------------------------
 
 ##import qshot.sql.events
@@ -59,6 +66,7 @@ import qshot.lib.helpers as h
 #def _get_users():
 
 class TaskList(object):
+	_log = _loggers.register_logger(_LOGNAME+'.TaskList')
 	"""Fetches tasks from MsProject and Qshot and matches them"""
 	def __init__(self, entity_type, projectname, lazy=False, date_format=None,
 	             verbosity=1, start_time=None, APPX=None):
@@ -77,6 +85,7 @@ class TaskList(object):
 		    'users': self._qshot_app.get_qshot_users(),
 		    'by_shortname': self._qshot_app.get_qshot_users('by_shortname'),
 		    'by_ms_name': self._qshot_app.get_qshot_users('by_ms_name')}
+		self._unresolved = {'ms_user':[], 'qs_user': []}
 
 		if not lazy:
 			self.connect()
@@ -252,11 +261,19 @@ class TaskList(object):
 
 
 class MsToQshot(TaskList):
-	def diff(self, error_callback=None):
-
+	_log = _loggers.register_logger(_LOGNAME+'.MsToQshot')
+	def diff(self, columns=None, error_callback=None):
+		debug, info = self._log.debug, self._log.info
 		self.changes = []
-		self._different = dict((x[1],{}) for x in appconfig.SYNC_COLUMNS)
-		self._same = dict((x[1],{}) for x in appconfig.SYNC_COLUMNS)
+		if columns:
+			sync_columns = [x for x in appconfig.SYNC_COLUMNS if x[1] in columns]
+			debug('Syncing colummns %s' % ','.join(columns))
+		else:
+			sync_columns = appconfig.SYNC_COLUMNS
+		self._log.info('Get ms/qs diff on %i columns' % len(sync_columns))
+
+		self._different = dict((x[1],{}) for x in sync_columns)
+		self._same = dict((x[1],{}) for x in sync_columns)
 
 		if self.entity_type == 'Shot':
 			for ms_task in self.ms_tasks.values():
@@ -275,15 +292,16 @@ class MsToQshot(TaskList):
 		else:
 			break_ = False
 			for task_id, (ms_task, qs_task) in self.matches.items():
+				info('diff %s' % qs_task.code)
 				if break_:
 					break
 				# task_id = self.matches.keys()[0]; ms_task, qs_task =self.matches[task_id]
 				SOME_FUCKED_UP_EVENTS_BUG = [
 					qs_task.start_date, qs_task.due_date, qs_task.usernames]
-				for direction, qs_key, ms_key, x, xx in appconfig.SYNC_COLUMNS:
-					did_it = self._do_attr(direction, ms_task, ms_key,
+				for direction, qs_key, ms_key, x, xx in sync_columns:
+					result = self._do_attr(direction, ms_task, ms_key,
 					                       qs_task, qs_key, error_callback)
-					if not did_it:
+					if not result:
 						break_ = True
 						break
 
@@ -320,7 +338,7 @@ class MsToQshot(TaskList):
 ##			print c['ms_task'].code, c['qs_task'].code
 
 
-	def _do_attr(self, direction, ms_task, ms_key, qs_task, qs_key, error_callback):
+	def _do_attr(self, direction, task_ms, ms_key, task_qs, qs_key, error_callback):
 		def do_it():
 			#t1 = '   '
 			#t2 = '%s%s%s: ' % (t1, t1, qs_key)
@@ -333,37 +351,78 @@ class MsToQshot(TaskList):
 				raise Exception("qs_key == 'users'")
 
 			if qs_key=='bid/adjust':
-				bid = qs_task.bid_days or 0
-				adj = qs_task.days_adjust or 0
+				bid = task_qs.bid_days or 0
+				adj = task_qs.days_adjust or 0
 				qs_value = bid + adj
 				#nag(t2+'qs bid/adjust = qs.bid + qs.adj (%i+%i=%i)' % (bid, adj, qs_value))
 				nag(t2+'qs bid/adjust: %i+%i=%i' % (bid, adj, qs_value))
 			else:
-				qs_value = qs_task[qs_key]#
+				qs_value = task_qs[qs_key]#
 
 			#if ms_key=='Work':
-			#	ms_value = ms_task.work_days
+			#	ms_value = task_ms.work_days
 			#else:
-			ms_value     = ms_task[ms_key]
+			ms_value     = task_ms[ms_key]
 			ms_value_old = ms_value
+			MS_VALUE2 = ms_value
 
+			##if ms_value == '':
+			##	ms_value = None
 
-			if ms_value in (0, '') and qs_value==None:
-				#self._same[qs_key][qs_task.code] = (ms_value, qs_value)
+##			if ms_value in (0, '') and qs_value==None:
+##				##self._same[qs_key][task_qs.code] = (ms_value, qs_value)
+##				nag(t2+'qs==ms, skip')
+##				return
+
+##			if (ms_value in ('', None) and qs_value in ('', None):
+##			    nag('qs/ms=None, skip')
+##			    return
+##			elif qs_value == ms_value
+##			   or (ms_value in ('', None) and qs_value in ('', None)\
+##			   or (ms_value==None and qs_value==''):
+##				nag('qs==ms')
+##				self._same[qs_key][task_qs.code] = (ms_value, qs_value)
+##				return
+
+			if qs_value in (None, '') and appconfig.SKIP_IF_QS_EMPTY:
+				nag(t2+'skip empty qs')
+				return
+			if ms_value in (None, '') and appconfig.SKIP_IF_MS_EMPTY:
+				nag(t2+'skip empty ms')
 				return
 
-	##		if ms_value == '':
-	##			ms_value = None
 
-			if qs_value in (None, '') and appconfig.SKIP_EMPTY:
+			if qs_key=='id':
+				# we dont need to sync task id, do we?
 				return
-			if qs_key=='prority' and qs_value == 0 and appconfig.SKIP_EMPTY:
-				return
-			if qs_value == ms_value\
-			   or (ms_value=='' and qs_value==None)\
-			   or (ms_value==None and qs_value==''):
-				self._same[qs_key][qs_task.code] = (ms_value, qs_value)
-				return
+
+
+			change =  {'atttribute':      '%s %s > %s' % (task_ms.Name,ms_key,qs_key),
+				       'entity_type':     'MsSyncEntry',
+				       'ms_task_name':    task_ms.Name,
+				       'ms_task_id':      task_ms.task_id,
+				       'qshot_task_name': task_qs.code,
+				       'qshot_task_id':   task_qs.id,
+				       'direction':       direction,
+				       'step':            task_qs.step,
+				       'qs_task':         task_qs,
+				       'ms_task':         task_ms,
+				       'ms_key':          ms_key,
+				       'qs_key':          qs_key,
+				       'comment':         ''}
+
+
+			##if qs_key=='prority' and qs_value == 0 and appconfig.SKIP_EMPTY:
+			##	return
+##
+##			if qs_value == ms_value\
+##			   or (ms_value=='' and qs_value==None)\
+##			   or (ms_value==None and qs_value==''):
+##				nag('qs==ms')
+##				self._same[qs_key][task_qs.code] = (ms_value, qs_value)
+##				return
+
+
 
 			# compare dates regardless of timezone haaaaack
 			if isinstance(qs_value, dt.datetime) or isinstance(ms_value, dt.datetime):
@@ -373,16 +432,68 @@ class MsToQshot(TaskList):
 				if isinstance(ms_value, dt.datetime):
 					ms_value = ms_value.strftime('%Y-%m-%d %H:%M:%S')
 
+
+
+##			elif qs_key == 'usernames':
+##				if ms_value=='False':
+##					ms_value = ''
+##				user = self._sync_users(direction, ms_value, task_qs, qs_value)
+##				if isinstance(user, int):
+##					return
+##				else:
+##					ms_value = user
+##			else:
+##				ms_value = qs_value
+
+
 			elif qs_key == 'usernames':
 				if ms_value=='False':
-					ms_value = ''
-				user = self._sync_users(direction, ms_value, qs_task, qs_value)
-				if isinstance(user, int):
-					return
+					MS_VALUE2 = ''
+				change['users_resolved'] = True
+				if ms_value:
+					userentity = self._users['by_ms_name'].get(ms_value.lower())
+					if userentity:
+						MS_VALUE2 = userentity
+						change['MS_VALUE2_display'] = '<%s>' % userentity.ms_project_name
+						nag(t2+'ms user: %s' % change['MS_VALUE2_display'])
+					else:
+						self._unresolved['ms_user'].append(ms_value)
+						MS_VALUE2 = u'<resolve error: %s>' % ms_value
+						change['MS_VALUE2_display'] = MS_VALUE2
+						change['users_resolved'] = False
+						debug(t2+'ms user: %s' % MS_VALUE2)
+
 				else:
-					ms_value = user
-			else:
-				ms_value = qs_value
+					nag(t2+'ms user: None')
+					change['MS_VALUE2_display'] = ''
+
+				if qs_value:
+					userentity = self._users['by_shortname'].get(qs_value.lower())
+					if userentity:
+						qs_value = userentity
+						change['qs_value_display'] = '<%s>' % userentity.shortname
+						nag(t2+'qs user: %s' % change['qs_value_display'])
+
+					else:
+						self._unresolved['qs_user'].append(qs_value)
+						qs_value = u'<resolve error: %s>' % qs_value
+						change['qs_value_display'] = '<%s>' % qs_value
+						change['users_resolved'] = False
+						debug(t2+'qs user: %s' % qs_value)
+
+				else:
+					nag(t2+'qs user: None')
+					change['qs_value_display'] = ''
+
+				if  not change['users_resolved']:
+					nag(t2+"unresolved users, skipping")
+				elif ms_value != qs_value:
+					nag(t2+"qs/ms users are different: '%s'/'%s'" % (change['MS_VALUE2_display'],
+					                                                 change['qs_value_display']))
+				else:
+					nag(t2+"qs/ms users are same")
+
+				#user = self._sync_users(direction, ms_value, task_qs, qs_value)
 
 
 	##		# hackadoodledey
@@ -391,69 +502,99 @@ class MsToQshot(TaskList):
 	##		if ms_value==u'Øyvind Tangseth':
 	##			raise Exception('Oyvind Tangseth')
 
-			if ms_value	== ms_value_old:
-				self._same[qs_key][qs_task.code] = (ms_value, qs_value)
-				return
+			if qs_key == 'usernames':
+				if MS_VALUE2 == qs_value:
+					pass
+			else:
+				if ms_value	== ms_value_old:
+					self._same[qs_key][task_qs.code] = (ms_value, qs_value)
+					return
+				else:
+					OIKK = ms_value, ms_value_old
+
 
 			if ms_key in ('ActualWork', 'RemainingWork', 'Work')\
 			   and ms_value_old == self.days_to_minutes(ms_value):
-				self._same[qs_key][qs_task.code] = (ms_value, qs_value)
+				self._same[qs_key][task_qs.code] = (ms_value, qs_value)
 				return
+
 
 			if isinstance(ms_value, float) and isinstance(qs_value, float)\
 			   and round(ms_value, 2) == round(qs_value, 2):
-				self._same[qs_key][qs_task.code] = (ms_value, qs_value)
+				self._same[qs_key][task_qs.code] = (ms_value, qs_value)
 				return
 
-			self._different[qs_key][qs_task.code] = (ms_value, qs_value)
-			change =  {'atttribute': '%s %s > %s' % (ms_task.Name,ms_key,qs_key),
-				       'entity_type': 'MsSyncEntry',
-				       'ms_task_name': ms_task.Name,
-				       'ms_task_id': ms_task.task_id,
-				       'qshot_task_name': qs_task.code,
-				       'qshot_task_id': qs_task.id,
-				       'direction':     direction,
-				       'step':          qs_task.step,
-				       'qs_task':       qs_task,
-				       'ms_task':       ms_task,
-				       'ms_key':        ms_key,
-				       'qs_key':        qs_key,
-				       'qs_value':      qs_value,
-				       'ms_value':      ms_value,
-				       'ms_value_old':  ms_value_old,
-				       'comment':   ''}
+
+			self._different[qs_key][task_qs.code] = (ms_value, qs_value)
+
+
+##			change =  {'atttribute':      '%s %s > %s' % (task_ms.Name,ms_key,qs_key),
+##				       'entity_type':     'MsSyncEntry',
+##				       'ms_task_name':    task_ms.Name,
+##				       'ms_task_id':      task_ms.task_id,
+##				       'qshot_task_name': task_qs.code,
+##				       'qshot_task_id':   task_qs.id,
+##				       'direction':       direction,
+##				       'step':            task_qs.step,
+##				       'qs_task':         task_qs,
+##				       'ms_task':         task_ms,
+##				       'ms_key':          ms_key,
+##				       'qs_key':          qs_key,
+##				       'qs_value':        qs_value,
+##				       'ms_value':        ms_value,
+##				       'MS_VALUE2':       MS_VALUE2,
+##				       'ms_value_old':    ms_value_old,
+##				       'comment':         ''}
+
+
+			change.update({
+			    'qs_value':        qs_value,
+			    'ms_value':        ms_value,
+			    'MS_VALUE2':       MS_VALUE2,
+			    'ms_value_old':    ms_value_old})
+
 
 			if ms_key in ('ActualWork', 'RemainingWork', 'Work'):
 				change['ms_value_old'] = round(ms_value_old / 60 / 7.5, 2)
 
+
+
 			change = _ChangeEntry(**change)
 			self.changes.append(change)
-		try:
+
+
+
+		if qshot.USERNAME=='jo':
 			do_it()
-		except Exception as err:
-			message = "Something went wrong while parsing attribute %s/%s on task '%s' (%s):\n\n%s"\
-		        % (ms_key, qs_key, qs_task['code'], qs_task['id'], repr(err))
-			print message
-			if error_callback:
-				error_callback(message, err)
-				return False
-			else:
-				raise err
+		else:
+			try:
+				do_it()
+			except Exception as err:
+				message = "Something went wrong while parsing attribute %s/%s on task '%s' (%s):\n\n%s"\
+					% (ms_key, qs_key, task_qs['code'], task_qs['id'], repr(err))
+				print message
+				if error_callback:
+					error_callback(message, err)
+					return False
+				else:
+					raise err
 		return True
 
 
 
 	def _sync_users(self, direction, ms_value, qs_task, qs_value):
-		if direction=='to_ms':
+		if 1:#if direction=='to_ms':
 			if ',' in ms_value:
 				print("ERROR: Multiple users not supported ('%s' on task '%s')" % (ms_value, qs_task.code))
 				return 1
 
-			if not qs_value:
-				if appconfig.SKIP_EMPTY and ms_value != '':
-					return ''
-				else:
-					return 2
+			if not qs_value and appconfig.SKIP_IF_QS_EMPTY:
+				return 2
+				#if appconfig.SKIP_IF_QS_EMPTY and ms_value != '':
+				#	# Should never make it here
+				#	return ''
+				#else:
+				#	return 2
 			else:
 				db_user = self._users['by_shortname'].get(qs_value.lower())
 
@@ -491,6 +632,7 @@ class MsToQshot(TaskList):
 
 			savepoint.write('import datetime\n\nTASKS = '+pprint.pformat(pickleable))
 			print savepoint
+			self._log.info('Wrote savepoint to %s' % savepoint)
 
 		if 'qshot-dev' in __file__:
 			_do_save()
@@ -632,8 +774,10 @@ Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing  \
 
 	def sync_to_qshot(self, changes):
 		tm = time.time()
-		import qshot.api as api
+		debug, info, nag, nag2 = self._log.debug, self._log.info, self._log.nag, self._log.nag2
 		changes = changes or self.changes
+		self._log.critical('CLEAR_LOG')
+		info('Syncing %s change entries to Qshot' % len(changes))
 
 		self.savepoint()
 		#changes = [x for x in changes if x['qs_key'] in ('priority','usernames')] # whaaaaat
@@ -645,6 +789,7 @@ Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing  \
 		                  'activity': None,
 		                  'updates': UPDATES,
 		                  'result': None}
+
 		change_entries = self._messages['change_entries']
 		attrs = []
 
@@ -656,8 +801,12 @@ Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing  \
 			                    'id': entry['qshot_task_id'],
 			                    '__code': entry['qshot_task_name']})
 
+
+
 			update_entry = UPDATES[entry['qshot_task_id']]
 			update_entry[entry['qs_key']] = entry['ms_value_old']
+
+
 
 			change_entries.append("set qs value: {0:<30} {1:<25} = {2} (was {3})" \
 			                      .format('%s/%s' % (entry['qshot_task_id'], entry['qshot_task_name']),
@@ -667,20 +816,29 @@ Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing  \
 			attrs.append(entry['qs_key'])
 			print change_entries[-1]
 			entry['messages'] = change_entries[-1]
+
+
 			# set attr directly on Task record for now?
 		attrs = len(set(attrs))
 		self._messages['message'] = ('Synced %i attribute%s/%i values on %i tasks from Ms Project to Qshot'
 		                             % (attrs, ('s' if attrs>1 else ''), len(changes), len(UPDATES)))
+		info(self._messages['message'])
+
+
 		if UPDATES:
+
 			result = api.batch_update2(UPDATES.values(),
 			                           batch_update_activity={'group':'sync_msproject_to_qshot',
 			                                                  'projectname': 'elias',
 			                                                  'text': self._messages['message'],
 			                                                  'project_id': changes[0]['qs_task'].project_id},
 			                           commit_for_real = True)
+
 			import pprint
 			pprint.pprint(UPDATES)
 			self._messages['result'] = result
+
+
 		else:
 			print 'No changes'
 
@@ -737,7 +895,9 @@ Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing  \
 class _ChangeEntry(sdict):
 	def __init__(self, *args, **kwargs):
 		super(_ChangeEntry, self).__init__(*args, **kwargs)
-		for k in ('qs_value', 'ms_value', 'ms_value_old'):
+		for k in ('qs_value', 'ms_value', 'ms_value_old', 'MS_VALUE2'):
+			if k+'_display' in self:
+				continue
 			v = self[k]
 			if v is None:
 				self[k+'_display'] = ''
