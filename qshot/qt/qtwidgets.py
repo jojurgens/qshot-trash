@@ -326,6 +326,7 @@ class FlatHoverButt2(PushButton):
 class Label(_Base, QtGui.QLabel):
 	# args can be text, parent- or just parent
 	def __init__(self, parent,
+	             thirdArgCantBeStringHack = None,
 	             objectName = '',
 	             value = None,
 	             minimumWidth = None,
@@ -347,9 +348,21 @@ class Label(_Base, QtGui.QLabel):
 	             APP = None,
 	             debugColor = 'yellow',
 	             **kwargs):
+		if thirdArgCantBeStringHack is not None:
+			raise qshot.ArgumentError('thirdArgCantBeStringHack')
 		QtGui.QLabel.__init__(self, parent)
-		kwargs = locals().copy();del(kwargs['self'])
+		if value and kwargs.get('text'):
+			raise qshot.ArgumentError('Cannot pass both text and value')
+		elif not value:
+			value = kwargs.get('text')
+
+		kwargs = locals().copy()
+		kwargs.update(kwargs.pop('kwargs'))
+		del(kwargs['self'])
 		_Base.__init__(self, **kwargs)
+
+	def setValue(self, text):
+		self.setText(text)
 ##		if len(args)==2:
 ##			assert isinstance(args[0], basestring)
 ##			assert isinstance(args[1], QtGui.QWidget)
