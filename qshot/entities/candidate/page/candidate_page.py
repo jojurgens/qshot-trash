@@ -18,9 +18,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'auto_load': True,
 	        'has_sidebar': True,
 	        'has_subtabs': False,
-	        'gridConfig': {
-	            'defaultGrouping': 'location'
-	        }},
+	        ##'gridConfig': {
+	        ##    'defaultGrouping': 'location'
+	       },
 	}
 	def __init__(self, *args,**kwargs):
 		super(Page, self).__init__(*args,**kwargs)
@@ -62,6 +62,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		elif self.toolBar.location_animando.isChecked():
 			filters['location'] = 'animando'
 		return filters
+
+	def _on_grid_selection_changed_DATA(self, view, rows):
+		self.form.load([x['sourcedata'] for x in rows])
 
 	def _on_selection_changed(self, rows):
 		if self.sub_tabs:
