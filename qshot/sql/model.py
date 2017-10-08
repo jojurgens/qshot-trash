@@ -215,33 +215,32 @@ class User(_b.EntityBase, DeclarativeBase):
 		return value
 
 
-##class Candidate(_b.EntityBase, DeclarativeBase):
-##	__tablename__ =  cap('Candidate')
-##	name              = sq.Column(sq.Unicode(77), nullable=True)
-##	email             = sq.Column(sq.String(64), nullable=True)
-##	phone             = sq.Column(sq.String(16), nullable=True)
-##	retired           = sq.Column(sq.Boolean, default=0)
-##	position          = sq.Column(sq.Unicode(256), nullable=True)
-##	category          = sq.Column(sq.Unicode(1024), nullable=True)
-##	category_tags     = sq.Column(sq.Unicode(1024), nullable=True)
-##	worked_at_tags    = sq.Column(sq.Unicode(1024), nullable=True)
-##	tagstr            = sq.Column(sq.Unicode(1024), nullable=True)
-## w_
-##	submitted         = sq.Column(sq.DateTime)
-##	from_when         = sq.Column(sq.DateTime,       doc='From when will you potentially be available?')
-##	current_positions = sq.Column(sq.Unicode(2048),  doc='We currently have these positions available')
-##	url_cv            = sq.Column(sq.String(512),    doc='Paste a link to your CV or website here')
-##	url_showreel      = sq.Column(sq.String(512),    doc='Paste a separate link to your Show-reel here')
-##	showreel_password = sq.Column(sq.String(512),    doc='Show-reel password if necessary')
-##	application_text  = sq.Column(sq.Unicode(20000), doc='Application text')
-##	nationality       = sq.Column(sq.String(64),     doc='Paste a separate link to your Show-reel here')
-##	additional_info   = sq.Column(sq.Unicode(2048),  )
-##	strengths         = sq.Column(sq.Unicode(2048),  doc='Your key strengths')
-##	city              = sq.Column(sq.Unicode(128),   doc='City of residence')
-##	how_find          = sq.Column(sq.Unicode(2048),  doc='Finally, please tell us how you came across Qvisten and our job openings')
-##	path_folder       = sq.Column(sq.Unicode(256),   doc='')
-##	path_cv           = sq.Column(sq.Unicode(256),   doc='')
-##	path_showreel     = sq.Column(sq.Unicode(256),   doc='')
+class Candidate(_b.EntityBase, DeclarativeBase):
+	__tablename__ =  cap('Candidate')
+	name              = sq.Column(sq.Unicode(77), nullable=True)
+	email             = sq.Column(sq.String(64), nullable=True)
+	phone             = sq.Column(sq.String(16), nullable=True)
+	retired           = sq.Column(sq.Boolean, default=0)
+	job_ad            = sq.Column(sq.Unicode(512),  doc='We currently have these positions available')
+	category          = sq.Column(sq.Unicode(128))
+	position          = sq.Column(sq.Unicode(1024))
+	position_tags     = sq.Column(sq.Unicode(1024))
+	worked_at_tags    = sq.Column(sq.Unicode(1024))
+	tagstr            = sq.Column(sq.Unicode(1024))
+	strengths         = sq.Column(sq.Unicode(2048),  doc='Your key strengths')
+	main_text         = sq.Column(sq.Text, doc='Application text')
+	additional_info   = sq.Column(sq.Unicode(2048),  )
+	url_cv            = sq.Column(sq.String(512),    doc='Paste a link to your CV or website here')
+	url_showreel      = sq.Column(sq.String(512),    doc='Paste a separate link to your Show-reel here')
+	showreel_password = sq.Column(sq.String(512),    doc='Show-reel password if necessary')
+	submitted         = sq.Column(sq.DateTime)
+	from_when         = sq.Column(sq.DateTime,       doc='From when will you potentially be available?')
+	nationality       = sq.Column(sq.String(64),     doc='Paste a separate link to your Show-reel here')
+	city              = sq.Column(sq.Unicode(128),   doc='City of residence')
+	how_find          = sq.Column(sq.Unicode(2048),  doc='Finally, please tell us how you came across Qvisten and our job openings')
+	path_folder       = sq.Column(sq.Unicode(256),   doc='')
+	path_cv           = sq.Column(sq.Unicode(256),   doc='')
+	path_showreel     = sq.Column(sq.Unicode(256),   doc='')
 
 
 # ==============================================================================
@@ -1983,7 +1982,8 @@ del(Name, name, table)
 
 TABLES = {
     'Project': Project,
-    'User': User,
+	'User': User,
+	'Candidate': Candidate,
     'Asset': Asset,
     'Assetfile': Assetfile,
     'Config':     Config,
