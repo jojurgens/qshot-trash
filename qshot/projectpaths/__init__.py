@@ -1,2 +1,2 @@
-from projectpaths import ProjectPaths
+from projectpaths import ProjectPaths, Editorial, Output
 from util import *

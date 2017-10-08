@@ -1,5 +1,6 @@
-"""The ProjectPaths module is used by Qshot, but it is partly out of date and
-will need a major redesign once Knutsen wraps."""
+"""
+
+"""
 import os, time
 import datetime as dt
 
@@ -105,11 +106,12 @@ class ProjectPaths(_properties_mixin.ProjectPaths_Properties_mixin):
 
 	def _get_template_class(self, projectname):
 		if projectname == 'pelle2':
-			import qshot.projectpaths.projectpaths_template_pelle2
-			return qshot.projectpaths.projectpaths_template_pelle2
+			import qshot.projectpaths.projectpaths_template_pelle2 as tpl
+		##elif projectname == 'kutoppen':
+		##	import qshot.projectpaths.projectpaths_template_kutoppen as tpl
 		else:
-			import qshot.projectpaths.projectpaths_template
-			return qshot.projectpaths.projectpaths_template
+			import qshot.projectpaths.projectpaths_template as tpl
+		return tpl
 
 
 	def __getitem__(self, key):
@@ -440,6 +442,12 @@ class ProjectPaths(_properties_mixin.ProjectPaths_Properties_mixin):
 	def editorial(self):
 		return Editorial(self.projectname, self.projectdir, self.seqname,
 		                 self.shotname, self.step)
+
+	@property
+	def output(self):
+		return Output(self.projectname, self.projectdir, self.seqname, self.shotname)
+
+
 ##	@property
 ##	def footage(self): return self.get('footage')
 ##	@property
@@ -476,9 +484,10 @@ from socket import gethostname
 HOSTNAME = gethostname().lower()
 del(gethostname)
 
+
 class Editorial(PATH):
 	def __new__(class_, projectname, projectdir, seqname, shotname='', step=''):
-		if HOSTNAME =='knut':
+		if HOSTNAME =='joju':
 			return unicode.__new__(class_, u'E:/sync/odd_editorial')
 		elif HOSTNAME == 'virtuell01' and projectname=='odd':
 			return unicode.__new__(class_, u'C:/qvisten_pipeline/sync/odd_editorial')
@@ -516,18 +525,192 @@ class Editorial(PATH):
 		return self.get_movie_shot(self.seqname, self.shotname, self.step)
 
 
+class OutputPath(Path):
+	#def __new__(class_, path, **kwargs):
+	#	return unicode.__new__(class_, unicode(projectdir + '/editorial'))
+
+	def __init__(self, path, output, template='', projectname='', projectdir='',
+	             root='', step='', seqname='', shotname='',
+	             version='', renderpass='', filetype='', **swallow):
+		self.output = output
+		self.projectname = projectname
+		self.projectdir = projectdir
+		self.root = root
+		self.step = step
+		self.seqname = seqname
+		self.shotname = shotname
+		self.version = version
+		self.renderpass = renderpass
+		# Cannot set `filetype` on Path instance, as that is already a property
+		# method on qpath.Path - and obviously `ext` is in use
+		self._filetype = filetype
+		self.template = template
+		Path.filetype
+
+"""
+paths = ProjectPaths('kutoppen', 'q001.0', 'q001.0_s001.0', projectdir='X:/kufloppen')
+paths.seqdir
+Path(u'X:/kufloppen/footage/q001.0')
+paths.shotdir
+Path(u'X:/kufloppen/footage/q001.0/shots/q001.0_s001.0')
+paths.animdir
+Path(u'X:/kufloppen/footage/q001.0/anim')
+paths.output
+<qshot.projectpaths.projectpaths.Output object at 0x0000000003486C50>
+paths.output.render
+OutputPath(u'X:/kufloppen/output/render/q001.0/shots/q001.0_s001.0')
+paths.output.render_version
+"""
+
+
+class Output(_properties_mixin.Output_PropertiesMixin):
+	def __init__(self, projectname, projectdir, seqname, shotname,
+	             version=None, renderpass='', filetype=''):
+		if version is not None and not isinstance(version, (int,long)):
+			raise TypeError('version must be int')
+
+		self.projectname = projectname
+		self.projectdir = projectdir
+
+		self.template_dir = '{root}/{step}/{seqname}/shots/{shotname}'
+		self.template_version = '/v{version:03}/{shotname}_{step}_v{version:03}}-{renderpass}.{filetype}'
+
+		self.seqname = seqname
+		self.shotname = shotname
+		self.version = version
+		self.renderpass = renderpass
+		self.filetype = filetype
+
+	def _replace(self, path, root='', seqname='', shotname='',
+	             step='', version='', renderpass='', filetype='', **swallow):
+		if root or self.root:
+			path = path.replace('{root}', root or self.root)
+		if seqname or self.seqname:
+			path = path.replace('{seqname}', seqname or self.seqname)
+		if shotname or self.shotname:
+			path = path.replace('{shotname}', shotname or self.shotname)
+		if step:
+			path = path.replace('{step}', step)
+		if version or self.version:
+			path = path.replace('{version:03}', '%03d' % (version or self.version))
+		if renderpass or self.renderpass:
+			path = path.replace('{renderpass}', renderpass or self.renderpass)
+		if filetype or self.filetype:
+			path = path.replace('{filetype}', filetype or self.filetype)
+		return path
+
+	def _args_from_locals(self, locals_):
+		args = self.__dict__.copy()
+		for k, v in locals_.items():
+			if k not in ('self','args','path') and v not in ('', None):
+				args[k] = v
+		return args
+
+	def get_dir(self, step='', seqname='', shotname=''):
+		if step.startswith('q'):
+			raise qshot.QvistenError('step appears to be a seqname')
+
+		args = self._args_from_locals(locals())
+		path = self._replace(self.template_dir, **args)
+		return OutputPath(path, output=self, template=self.template_dir, **args)
+
+	#@property
+	def get_version(self, step='', seqname='', shotname='',
+	                version=None, renderpass='', filetype=''):
+		path = self.get_dir(step, seqname, shotname)
+		path = str(path) + '/v{version:03}/{shotname}_{step}_v{version:03}-{renderpass}.{filetype}'
+
+		args = self._args_from_locals(locals())
+		path = self._replace(path, **args)
+
+		return OutputPath(path, output=self, **args)
+
+	@property
+	def root(self):
+		if self.projectname=='kutoppen':
+			return self.projectdir + '/output'
+		else:
+			return self.projectdir + '/footage'
+
+
+
+
+##if __name__=='__main__':
+##	ppaths = ProjectPaths('odd', 'q001.0', 'q001.0_s001.0', step='layout')
+##	print ppaths.shotdir
+##	print ppaths.get('shotdir')
+##
+##	editorial = ppaths.editorial
+##	print editorial
+##	print editorial.seqdir
+##	print editorial.shotdir
+##	print editorial.movie_shot
+##
+##
+##	output = ppaths.output
+##	print 'root  ', output.root
+##	print 'render', output.render
+##	print 'water ', output.water
+##	print 'comp  ', output.comp
+
+
+import time
+tm = time.time()
+from qshot.projectpaths import ProjectPaths, Output
+print 'import', round(time.time()-tm, 3)
+
+
+
 
 
 if __name__=='__main__':
-	ppaths = ProjectPaths('odd', 'q001.0', 'q001.0_s001.0', step='layout')
-	print ppaths.shotdir
-	print ppaths.get('shotdir')
+##	tm = time.time()
+##	ppaths = ProjectPaths('odd', 'q001.0', 'q001.0_s001.0', step='layout')
+##	print 'init', round(time.time()-tm, 3)
+##
+##	tm = time.time()
+##	ppaths = ProjectPaths('odd', 'q001.0', 'q001.0_s001.0', step='layout')
+##	print 'init2', round(time.time()-tm, 3)
+##
+##	print ppaths.shotdir
+##	print ppaths.get('shotdir')
+##
+##	editorial = ppaths.editorial
+##	print editorial
+##	print editorial.seqdir
+##	print editorial.shotdir
+##	print editorial.movie_shot
+##	print '-'*30
+##
+##	output = ppaths.output
+##	print 'root  ', output.root
+##	print 'render', output.render
+##	print 'water ', output.water
+##	print 'comp  ', output.comp
+##	print '-'*30
 
-	editorial = ppaths.editorial
-	print editorial
-	print editorial.seqdir
-	print editorial.shotdir
-	print editorial.movie_shot
-	ppaths.keys()
+	tm = time.time()
+	ppaths = ProjectPaths('kutoppen', 'q001.0', 'q001.0_s001.0', projectdir='X:/kufloppen')
+	print 'init3', round(time.time()-tm, 3)
 
-	prjp
+	output = ppaths.output
+	isinstance(output, Output)
+	print 'root  ', output.root
+	print 'cache_anim', output.cache_anim
+	print 'render', output.render
+	print 'water ', output.water
+	print 'water ', output.water
+	print output.get_version('comp', version=2)
+	output.get_version('comp', version=1)
+	print ppaths.output.get_version('comp', version=2)
+	print ppaths.output.get_version('comp', version=2, renderpass='KUK', filetype='esxr')
+	ppaths.output.get_version('comp', version=2)
+##from qshot.projectpaths import ProjectPaths
+##
+##
+##
+##if __name__=='__main__':
+##	prp = ProjectPaths('kutoppen', 'q001.0', 'q001.0_s001.0')
+##	print prp.output_render
+##	print prp.output_comp
+##	print prp.outputdir('kazooba')

@@ -191,3 +191,48 @@ class ProjectPaths_Properties_mixin(object):
 	@property
 	def movie_shot(self):
 		return self.get('movie_shot')
+
+
+class Output_PropertiesMixin(object):
+
+	@property
+	def render(self):
+		return self.get_dir(step='render')
+	@property
+	def render_version(self):
+		return self.get_version(step='render')
+
+	@property
+	def cache_anim(self):
+		return self.get_dir(step='cache_anim')
+	@property
+	def cache_anim_version(self):
+		return self.get_version(step='cache_anim')
+
+	@property
+	def water(self):
+		return self.get_dir(step='water')
+	@property
+	def water_version(self):
+		return self.get_version(step='water')
+
+	@property
+	def sim(self):
+		return self.get_dir(step='sim')
+	@property
+	def sim_version(self):
+		return self.get_version(step='sim')
+
+	@property
+	def fx(self):
+		return self.get_dir(step='fx')
+	@property
+	def fx_version(self):
+		return self.get_version(step='fx')
+
+	@property
+	def comp(self):
+		return self.get_dir(step='comp')
+	@property
+	def comp_version(self):
+		return self.get_version(step='comp')
