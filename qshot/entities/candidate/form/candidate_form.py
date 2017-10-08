@@ -14,14 +14,33 @@ class Form(object):
 	def __init__(self, parent, appx):
 		self.appx = appx
 		self.widget = FormWidget(parent, self)
+		self.widget.gui.b_save.clicked.connect(self.save)
+		self.current_entity = None
 
 	def load(self, columnConfig, rows):
 		if not rows:
 			self.widget.clear()
+			self.current_entity = None
 			return
 		else:
 			self.widget.populate(rows[0])
+			self.current_entity = rows[0]
 
+	def save(self):
+		values = self.widget.getValues()
+		save_values = {}
+		for k, v in values.items():
+			if k not in self.current_entity or k=='id':
+				print 'not in model', k
+			else:
+				save_values[k] = v
+		from qshot.sql.model import Candidate
+		cand = Candidate.find_one(Candidate.id==self.current_entity['id'])
+		for k, v in save_values.items():
+			if v != cand[k]:
+				print 'set %s=%s' % (k,v)
+				cand[k] = v
+		cand.commit()
 
 class FormWidget(QtGui.QFrame):
 	def __init__(self, parent, daddy):
@@ -73,6 +92,23 @@ class FormWidget(QtGui.QFrame):
 		for name, widget in self.widgets.items():
 			if name in values:
 				setWidgetValue(self, widget, name, values[name])
+
+	def getValues(self):
+		values = {}
+
+		for name, widget in self.widgets.items():
+			onOffCheckBox = getattr(self, 'cb_'+name, None)
+			if onOffCheckBox:
+				onOffCheckBox = onOffCheckBox.checked()
+			if not onOffCheckBox:
+				#if hasattr(widget, 'getValue'):
+				try:
+					values[name] = qth.getValue(widget)
+				except Exception as err:
+					print 'Error on widget w_%s: %s' % (name, repr(err))
+
+		return values
+
 
 
 def setWidgetValue(self, widget, name, value):

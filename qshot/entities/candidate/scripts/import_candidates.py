@@ -7,8 +7,14 @@ if __name__=='__main__':
 
 	for i, entry in enumerate(data[1:]):
 		#print entry['additional_info']
-		entry['url_showreel'] =  entry['url_showreel:']
-		entry['url_showreel'] =  entry['additional_info:']
+		entry['url_showreel'] =  entry.pop('url_showreel:')
+		entry['additional_info'] =  entry.pop('additional_info:')
+		entry['job_ad'] = entry.pop('position')
+		if entry['nationality']:
+			entry['nationality'] =  entry['nationality'].capitalize()
+			if 'India' in entry['nationality']:
+				entry['category'] = 'Outside Europe'
+
 		entry['code'] = h.str_safe(entry['name'].strip()).lower()
 		for k in ('submitted','from_when'):
 			if entry[k]:
