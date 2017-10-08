@@ -15,7 +15,7 @@ class Form(object):
 		self.appx = appx
 		self.widget = FormWidget(parent, self)
 
-	def load(self, rows):
+	def load(self, columnConfig, rows):
 		if not rows:
 			self.widget.clear()
 			return
@@ -51,6 +51,8 @@ class FormWidget(QtGui.QFrame):
 	def load(self, *args, **kwargs):
 		"""EntityPage._onSwitchTabsRight() calls load on the actual widget (this class),
 		so this is a cheap hack to pass responsibility up to the Form class"""
+		if not args and not kwargs:
+			return
 		self.daddy.load(*args, **kwargs)
 
 	def __setMultiEnableState(self):

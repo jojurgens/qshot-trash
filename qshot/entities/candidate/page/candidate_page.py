@@ -64,7 +64,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		return filters
 
 	def _on_grid_selection_changed_DATA(self, view, rows):
-		self.form.load([x['sourcedata'] for x in rows])
+		self.form.load(view.columns(),
+		               [x['sourcedata'] for x in rows])
 
 	def _on_selection_changed(self, rows):
 		if self.sub_tabs:
