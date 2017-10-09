@@ -27,42 +27,42 @@ class Ui_Frame(object):
 		self.titleLabel.setObjectName(_fromUtf8("titleLabel"))
 
 		self.verticalLayout_12.addWidget(self.titleLabel)
-		self.restartWarningWidget = QtGui.QWidget(Frame)
-		self.restartWarningWidget.setMinimumSize(QtCore.QSize(0, 26))
-		self.restartWarningWidget.setMaximumSize(QtCore.QSize(16777215, 26))
-		self.restartWarningWidget.setStyleSheet(_fromUtf8("background-color: rgb(255, 255, 127);"))
-		self.restartWarningWidget.setObjectName(_fromUtf8("restartWarningWidget"))
+		self.messageBox = QtGui.QWidget(Frame)
+		self.messageBox.setMinimumSize(QtCore.QSize(0, 26))
+		self.messageBox.setMaximumSize(QtCore.QSize(16777215, 26))
+		self.messageBox.setStyleSheet(_fromUtf8("background-color: rgb(255, 255, 127);"))
+		self.messageBox.setObjectName(_fromUtf8("messageBox"))
 
-		self.horizontalLayout_20 = QtGui.QHBoxLayout(self.restartWarningWidget)
+		self.horizontalLayout_20 = QtGui.QHBoxLayout(self.messageBox)
 		self.horizontalLayout_20.setContentsMargins(-1, 0, -1, 0)
 		self.horizontalLayout_20.setObjectName(_fromUtf8("horizontalLayout_20"))
 
-		self.messageLabel = QtGui.QLabel(self.restartWarningWidget)
+		self.messageLabel = QtGui.QLabel(self.messageBox)
 		self.messageLabel.setStyleSheet(_fromUtf8("color:black"))
 		self.messageLabel.setObjectName(_fromUtf8("messageLabel"))
 
 		self.horizontalLayout_20.addWidget(self.messageLabel)
 		spacerItem = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_20.addItem(spacerItem)
-		self.undoButton = QtGui.QPushButton(self.restartWarningWidget)
+		self.undoButton = QtGui.QPushButton(self.messageBox)
 		self.undoButton.setMaximumSize(QtCore.QSize(66, 25))
 		self.undoButton.setStyleSheet(_fromUtf8("color:black"))
 		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/undo_grey_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/icons/actions/undo_grey_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.undoButton.setIcon(icon)
 		self.undoButton.setIconSize(QtCore.QSize(12, 12))
 		self.undoButton.setFlat(True)
 		self.undoButton.setObjectName(_fromUtf8("undoButton"))
 
 		self.horizontalLayout_20.addWidget(self.undoButton)
-		self.hideMessageButton = QtGui.QPushButton(self.restartWarningWidget)
+		self.hideMessageButton = QtGui.QPushButton(self.messageBox)
 		self.hideMessageButton.setMaximumSize(QtCore.QSize(19, 25))
 		self.hideMessageButton.setStyleSheet(_fromUtf8("color:black"))
 		self.hideMessageButton.setFlat(True)
 		self.hideMessageButton.setObjectName(_fromUtf8("hideMessageButton"))
 
 		self.horizontalLayout_20.addWidget(self.hideMessageButton)
-		self.verticalLayout_12.addWidget(self.restartWarningWidget)
+		self.verticalLayout_12.addWidget(self.messageBox)
 		self.scrollArea = QtGui.QScrollArea(Frame)
 		self.scrollArea.setFrameShape(QtGui.QFrame.NoFrame)
 		self.scrollArea.setWidgetResizable(True)
@@ -295,6 +295,7 @@ class Ui_Frame(object):
 		font.setBold(False)
 		font.setWeight(50)
 		self.w_main_text.setFont(font)
+		self.w_main_text.setTabChangesFocus(True)
 		self.w_main_text.setObjectName(_fromUtf8("w_main_text"))
 
 		self.verticalLayout_2.addWidget(self.w_main_text)
@@ -317,6 +318,7 @@ class Ui_Frame(object):
 		font.setBold(False)
 		font.setWeight(50)
 		self.w_additional_info.setFont(font)
+		self.w_additional_info.setTabChangesFocus(True)
 		self.w_additional_info.setObjectName(_fromUtf8("w_additional_info"))
 
 		self.verticalLayout_3.addWidget(self.w_additional_info)
@@ -414,6 +416,7 @@ class Ui_Frame(object):
 		font.setPointSize(8)
 		self.w_category_tags.setFont(font)
 		self.w_category_tags.setFocusPolicy(QtCore.Qt.StrongFocus)
+		self.w_category_tags.setTabKeyNavigation(True)
 		self.w_category_tags.setObjectName(_fromUtf8("w_category_tags"))
 
 		self.horizontalLayout_14.addWidget(self.w_category_tags)
@@ -445,6 +448,7 @@ class Ui_Frame(object):
 		font.setPointSize(8)
 		self.w_worked_at_tags.setFont(font)
 		self.w_worked_at_tags.setFocusPolicy(QtCore.Qt.StrongFocus)
+		self.w_worked_at_tags.setTabKeyNavigation(True)
 		self.w_worked_at_tags.setObjectName(_fromUtf8("w_worked_at_tags"))
 
 		self.horizontalLayout_15.addWidget(self.w_worked_at_tags)
@@ -476,6 +480,7 @@ class Ui_Frame(object):
 		font.setPointSize(8)
 		self.w_tagstr.setFont(font)
 		self.w_tagstr.setFocusPolicy(QtCore.Qt.StrongFocus)
+		self.w_tagstr.setTabKeyNavigation(True)
 		self.w_tagstr.setObjectName(_fromUtf8("w_tagstr"))
 
 		self.horizontalLayout_18.addWidget(self.w_tagstr)
@@ -521,7 +526,7 @@ class Ui_Frame(object):
 		self.b_vimeo.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.b_vimeo.setText(_fromUtf8(""))
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/fileicons/ext/txt.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/fileicons/ext/txt.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_vimeo.setIcon(icon1)
 		self.b_vimeo.setFlat(True)
 		self.b_vimeo.setObjectName(_fromUtf8("b_vimeo"))
@@ -556,7 +561,7 @@ class Ui_Frame(object):
 		self.b_youtube.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.b_youtube.setText(_fromUtf8(""))
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/fileicons/ext/mov.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/fileicons/ext/mov.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_youtube.setIcon(icon2)
 		self.b_youtube.setFlat(True)
 		self.b_youtube.setObjectName(_fromUtf8("b_youtube"))
@@ -615,7 +620,7 @@ class Ui_Frame(object):
 		self.b_open_root.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.b_open_root.setText(_fromUtf8(""))
 		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon3.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_open_root.setIcon(icon3)
 		self.b_open_root.setFlat(True)
 		self.b_open_root.setObjectName(_fromUtf8("b_open_root"))
@@ -626,7 +631,7 @@ class Ui_Frame(object):
 		self.b_select_root.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.b_select_root.setText(_fromUtf8(""))
 		icon4 = QtGui.QIcon()
-		icon4.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/fileicons/folders/tree.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon4.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/fileicons/folders/tree.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_select_root.setIcon(icon4)
 		self.b_select_root.setFlat(True)
 		self.b_select_root.setObjectName(_fromUtf8("b_select_root"))
@@ -947,9 +952,9 @@ class Ui_Frame(object):
 		self.b_save.setStatusTip(_translate("Frame", "Set the shoot task to Approved", None))
 		self.b_save.setText(_translate("Frame", "Save", None))
 
-from qshot.gui.pages.details_widgets import ComboBox, LineEdit
-from qshot.gui.tagEditor2 import TagEditor
 from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
+from qshot.gui.tagEditor2 import TagEditor
+from qshot.gui.pages.details_widgets import ComboBox, LineEdit
 
 if __name__ == "__main__":
 	import sys

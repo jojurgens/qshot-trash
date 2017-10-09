@@ -3,7 +3,7 @@ import qshot.lib.helpers as h
 import datetime as dt
 
 if __name__=='__main__':
-	data = Path(r"C:\qvisten_pipeline\canditates.pickle").read(pickle=True)
+	data = Path(r"C:\GigaPy\canditates.pickle").read(pickle=True)
 
 	for i, entry in enumerate(data[1:]):
 		#print entry['additional_info']

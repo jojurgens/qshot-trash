@@ -41,7 +41,7 @@
     </widget>
    </item>
    <item>
-    <widget class="QWidget" name="restartWarningWidget" native="true">
+    <widget class="QWidget" name="messageBox" native="true">
      <property name="minimumSize">
       <size>
        <width>0</width>
@@ -420,7 +420,7 @@
              </widget>
             </item>
             <item>
-             <widget class="ComboBox" name="w_experience2">
+             <widget class="ComboBox" name="w_category">
               <property name="font">
                <font>
                 <pointsize>8</pointsize>
@@ -604,6 +604,9 @@
                 <bold>false</bold>
                </font>
               </property>
+              <property name="tabChangesFocus">
+               <bool>true</bool>
+              </property>
              </widget>
             </item>
            </layout>
@@ -632,6 +635,9 @@
                 <weight>50</weight>
                 <bold>false</bold>
                </font>
+              </property>
+              <property name="tabChangesFocus">
+               <bool>true</bool>
               </property>
              </widget>
             </item>
@@ -834,6 +840,9 @@ Positions</string>
               <property name="focusPolicy">
                <enum>Qt::StrongFocus</enum>
               </property>
+              <property name="tabKeyNavigation">
+               <bool>true</bool>
+              </property>
              </widget>
             </item>
            </layout>
@@ -902,6 +911,9 @@ Positions</string>
               <property name="focusPolicy">
                <enum>Qt::StrongFocus</enum>
               </property>
+              <property name="tabKeyNavigation">
+               <bool>true</bool>
+              </property>
              </widget>
             </item>
            </layout>
@@ -969,6 +981,9 @@ Positions</string>
               </property>
               <property name="focusPolicy">
                <enum>Qt::StrongFocus</enum>
+              </property>
+              <property name="tabKeyNavigation">
+               <bool>true</bool>
               </property>
              </widget>
             </item>
@@ -1624,100 +1639,6 @@ Positions</string>
        </property>
        <property name="frame">
         <bool>false</bool>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QPushButton" name="b_create">
-       <property name="minimumSize">
-        <size>
-         <width>80</width>
-         <height>30</height>
-        </size>
-       </property>
-       <property name="focusPolicy">
-        <enum>Qt::NoFocus</enum>
-       </property>
-       <property name="toolTip">
-        <string>Set the shoot task to Approved</string>
-       </property>
-       <property name="statusTip">
-        <string>Set the shoot task to Approved</string>
-       </property>
-       <property name="styleSheet">
-        <string notr="true">QPushButton {
-	padding: 7px;
-	font-weight: bold;
-    background: rgb(100,100,100);
-    color: #FFF;
-    border: solid 1px #20538D;
-    border-radius: 4px;
- }
-QPushButton::hover {
-    background: orange;
-	color: black;
- }
-QPushButton::checked {
-    background: green;
-	color: white;
- }
-QPushButton::disabled {
-    background:  rgb(85,85,85);
-	color:  rgb(125,125,125);
- }</string>
-       </property>
-       <property name="text">
-        <string>Create</string>
-       </property>
-       <property name="checkable">
-        <bool>true</bool>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QPushButton" name="b_save">
-       <property name="minimumSize">
-        <size>
-         <width>80</width>
-         <height>30</height>
-        </size>
-       </property>
-       <property name="focusPolicy">
-        <enum>Qt::NoFocus</enum>
-       </property>
-       <property name="toolTip">
-        <string>Set the shoot task to Approved</string>
-       </property>
-       <property name="statusTip">
-        <string>Set the shoot task to Approved</string>
-       </property>
-       <property name="styleSheet">
-        <string notr="true">QPushButton {
-	padding: 7px;
-	font-weight: bold;
-    background: rgb(100,100,100);
-    color: #FFF;
-    border: solid 1px #20538D;
-    border-radius: 4px;
- }
-QPushButton::hover {
-    background: orange;
-	color: black;
- }
-QPushButton::checked {
-    background: green;
-	color: white;
- }
-QPushButton::disabled {
-    background:  rgb(85,85,85);
-	color:  rgb(125,125,125);
- }</string>
-       </property>
-       <property name="text">
-        <string>Save</string>
-       </property>
-       <property name="checkable">
-        <bool>true</bool>
        </property>
       </widget>
      </item>

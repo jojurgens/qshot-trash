@@ -34,14 +34,14 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self.toolBar.flt_search_text.textEditedUndelayed.connect(
 		    lambda x: self.load(caller='toolBar.flt_search_text'))
 
-		self.toolBar.flt_active_only.clicked[bool].connect(
-		    lambda x: self.load(caller='toolBar.flt_active_only'))
-
-		self.toolBar.flt_assign_tasks.clicked[bool].connect(
-		    lambda x: self.load(caller='toolBar.flt_assign_tasks'))
-
-		self.toolBar.flt_long_gone.clicked[bool].connect(
-		    lambda x: self.load(caller='toolBar.flt_long_gone'))
+##		self.toolBar.flt_active_only.clicked[bool].connect(
+##		    lambda x: self.load(caller='toolBar.flt_active_only'))
+##
+##		self.toolBar.flt_assign_tasks.clicked[bool].connect(
+##		    lambda x: self.load(caller='toolBar.flt_assign_tasks'))
+##
+##		self.toolBar.flt_long_gone.clicked[bool].connect(
+##		    lambda x: self.load(caller='toolBar.flt_long_gone'))
 
 		for rb in (self.toolBar.location_all,self.toolBar.location_grini,
 		           self.toolBar.location_oslo,self.toolBar.location_animando):
@@ -52,9 +52,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	def get_filters(self, caller='?'):
 		filters = {
 		    'search_text': self.toolBar.flt_search_text.text(),
-		    'active': self.toolBar.flt_active_only.isChecked(),
-		    'assign_tasks': self.toolBar.flt_assign_tasks.isChecked(),
-		    'long_gone': self.toolBar.flt_long_gone.isChecked()}
+		    ##'active': self.toolBar.flt_active_only.isChecked(),
+		    ##'assign_tasks': self.toolBar.flt_assign_tasks.isChecked(),
+		    ##'long_gone': self.toolBar.flt_long_gone.isChecked()
+		}
 		if self.toolBar.location_oslo.isChecked():
 			filters['location'] = 'oslo'
 		elif self.toolBar.location_grini.isChecked():

@@ -17,7 +17,7 @@ class Form(object):
 		self.appx = appx
 		self.widget = FormWidget(parent, self)
 		self.widget.gui.b_save.clicked.connect(self.save)
-		scratch
+		self.widget.formChanged.connect(lambda x: self.save(x))
 		self.current_entity = None
 
 	def load(self, columnConfig, rows):
@@ -29,21 +29,39 @@ class Form(object):
 			self.widget.populate(rows[0])
 			self.current_entity = rows[0]
 
-	def save(self):
-		values = self.widget.getValues()
-		save_values = {}
+	def save(self, values=None):
+		if not self.current_entity:
+			return
+		values = values or self.widget.values()
+		changed_values=	{}
 		for k, v in values.items():
-			if k not in self.current_entity or k=='id':
-				print 'not in model', k
-			else:
-				save_values[k] = v
+			if k not in self.current_entity:
+				print 'BADABOOM', k
+				continue
+			if k in ('id','ID', '_thumbnail', 'thumbnail', 'code'):
+				continue
+			if self.current_entity[k] != v\
+			   and (self.current_entity[k] not in ('',None) and v not in ('',None)):
+				changed_values[k] = v
+
+		#if not changed_values:
+		#	self.widget.showPopupMessage('No changes to save')
+		#else:
+		self.widget.showPopupMessage('Save %s' % ', '.join(sorted(changed_values.keys())))
+
+		saved_changes = {}
 		from qshot.sql.model import Candidate
 		cand = Candidate.find_one(Candidate.id==self.current_entity['id'])
-		for k, v in save_values.items():
+		for k, v in changed_values.items():
 			if v != cand[k]:
 				print 'set %s=%s' % (k,v)
 				cand[k] = v
+				self.current_entity[k] = v
+				saved_changes[k] = v
 		cand.commit()
+		saved_changes['id'] = self.current_entity['id']
+		#self.widget.formSaved.emit(saved_changes)
+		scratch.emitBadaBing(self, saved_changes)
 
 	def show(self):
 		import qshot.qt.darkscheme
@@ -52,18 +70,29 @@ class Form(object):
 
 
 class FormWidget(QtGui.QFrame):
+	formChanged = QtCore.Signal(dict)
+	formSaved = QtCore.Signal(dict)
+
 	def __init__(self, parent, daddy):
 		super(FormWidget, self).__init__(parent)
 		self.daddy = daddy
+		self._popupMessageWidget = None
+		self._loadingForm = False
 
 		self.gui = candidate_form_ui.Ui_Frame()
 		self.gui.setupUi(self)
+		self.gui.messageBox.hide()
+		self.gui.b_create.hide()
+		self.gui.b_save.hide()
+
 
 		# All widgets in the ui file that we inted to populate with data are
 		# prefixed with w_
 		self.widgets = dict((name[2:], widget) \
 		                    for name, widget in self.gui.__dict__.items() \
 		                    if name.startswith('w_'))
+
+		self._connectWidgetsToSave()
 
 		# Qt Designer doesn't set layout properly on , so child widgets may not be
 		# bound to the edges of the parent widget correctly. We can't be sure what
@@ -76,9 +105,12 @@ class FormWidget(QtGui.QFrame):
 		self.setLayout(self.gui.verticalLayout_12)
 		self.gui.scrollAreaWidgetContents.setLayout(self.gui.verticalLayout_6)
 
-		self.gui.b_create.clicked.connect(self._connectWidgetsToSave)
+		#self.gui.b_create.clicked.connect(self._connectWidgetsToSave)
 
 		self.ksdjhsjh = qth.makeAction(self, 'JJHJHJ', self._connectWidgetsToSave, shortcut='Alt+s')
+
+	# --------------------------------------------------------------------------
+	# LOAD FORM
 
 	def load(self, *args, **kwargs):
 		"""EntityPage._onSwitchTabsRight() calls load on the actual widget (this class),
@@ -87,33 +119,58 @@ class FormWidget(QtGui.QFrame):
 			return
 		self.daddy.load(*args, **kwargs)
 
-	def __setMultiEnableState(self):
-		"""Not implemented"""
-		##for w in self.single_save_widgets:
-		##	w.setDisabled(self.multi_selected)
-
 	def clear(self):
 		for name, widget in self.widgets.items():
-			setWidgetValue(self, widget, name, None)
+			self.setWidgetValue(widget, name, None)
 
 	def populate(self, values):
+		self._initialValues = values
+		self._loadingForm = True
+		QtCore.QTimer.singleShot(1000, lambda: setattr(self, '_loadingForm', False))
+
 		if not values:
 			clear(self)
 			return
 
 		for name, widget in self.widgets.items():
 			if name in values:
-				setWidgetValue(self, widget, name, values[name])
+				self.setWidgetValue(widget, name, values[name])
+		#self._loadingForm = False
 
-	def getValues(self):
+	def setWidgetValue(self, widget, name, value):
+		onOffCheckBox = getattr(self, 'cb_'+name, None)
+		onOff = onOffCheckBox.checked() if onOffCheckBox else None
+
+		if value is None:
+			if isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox)):
+				qth.setValue(widget, -1)
+				widget._defaultValue = None
+			elif isinstance(widget, QtGui.QDateEdit):
+				widget.setDate(QtCore.QDate.currentDate())
+				widget._defaultValue = None
+				if onOffCheckBox:
+					onOffCheckBox.setChecked(False)
+				return
+
+		if hasattr(widget, 'setValue'):
+			widget.setValue(value)
+		else:
+			qth.setValue(widget, value)
+
+		widget._defaultValue = value
+
+	# --------------------------------------------------------------------------
+	# SAVE FORM
+
+	def values(self):
 		values = {}
 
 		for name, widget in self.widgets.items():
-			onOffCheckBox = getattr(self, 'cb_'+name, None)
+			onOffCheckBox = getattr(self.gui, 'cb_'+name, None)
 			if onOffCheckBox:
-				onOffCheckBox = onOffCheckBox.checked()
-			if not onOffCheckBox:
-				#if hasattr(widget, 'getValue'):
+				if onOffCheckBox.isChecked():
+					values[name] = qth.getValue(widget)
+			else:
 				try:
 					values[name] = qth.getValue(widget)
 				except Exception as err:
@@ -121,48 +178,58 @@ class FormWidget(QtGui.QFrame):
 
 		return values
 
+# Not sure, but formWidget should probably just return its values, and have Form
+# figure out what has changed
+##	def changedValues(self):
+##		changedValues =	{}
+##		currentValues = self.values()
+##		for k, v in currentValues.items():
+##			if self._initialValues[k] != v\
+##			   and (self._initialValues[k] not in ('',None) and v not in ('',None)):
+##				changedValues[k] = v
+##		return changedValues
+
+	def emitChanged(self):
+		if not self._loadingForm:
+			self.formChanged.emit(self.values())
+
+
+	def showPopupMessage(self, text, timeout=2000, force=False):
+		from qshot.qt.gpl.message import PopupMessageWidget
+		if self._popupMessageWidget:
+			self._popupMessageWidget.hide()
+			self._popupMessageWidget.deleteLater()
+		if isinstance(text, (list, tuple)):
+			text = '<br>'.join(text)
+		self._popupMessageWidget = PopupMessageWidget(self)
+		self._popupMessageWidget.showMessage(text, timeout=timeout)
+		pos = self.x()+self.width()-20 - self._popupMessageWidget.width()
+		self._popupMessageWidget.updatePosition(QtCore.QPoint(pos,0))
+
+
 	def _connectWidgetsToSave(self):
 		reload(scratch)
 		for name, widget in self.widgets.items():
 			scratch.connectWidgetToSave(self, name, widget)
 
-	def widgetLostFocus(self, widget, value):
-		"""Called when ``looseFocus`` is emitted by the EditWidgets.
-		This fires off ``save``."""
-		key = widget.objectName()[2:]
-		self.__debug(key)
-##		if key in ('sm_puppet', 'sm_prop_anim'):
-##			print 'FOCUS LOST ON TAG WIDGET'
-
-		if widget._defaultValue in (None, '') and value in (None,''):
-			return
-		if widget._defaultValue != value:
-			self.DADDY.save(widget, value)
-		elif key == 'sm_prop_anim' and (widget._defaultValue or value):
-			print 'SKIP %s: old/new value: %s/%s' % (key, widget._defaultValue, value)
 
 
-def setWidgetValue(self, widget, name, value):
-	onOffCheckBox = getattr(self, 'cb_'+name, None)
-	onOff = onOffCheckBox.checked() if onOffCheckBox else None
 
-	if value is None:
-		if isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox)):
-			qth.setValue(widget, -1)
-			widget._defaultValue = None
-		elif isinstance(widget, QtGui.QDateEdit):
-			widget.setDate(QtCore.QDate.currentDate())
-			widget._defaultValue = None
-			if onOffCheckBox:
-				onOffCheckBox.setChecked(False)
-			return
-
-	if hasattr(widget, 'setValue'):
-		widget.setValue(value)
-	else:
-		qth.setValue(widget, value)
-
-	widget._defaultValue = value
+	# Check if value has changed when widget looses focus, BEFORE emitting formChanged()
+	# Not implemented, so for the time being, just make Form.save() figure out
+	# if anything actually has been changed
+	##def widgetLostFocus(self, widget, value):
+	##	"""Called when ``looseFocus`` is emitted by the EditWidgets.
+	##	This fires off ``save``."""
+	##	key = widget.objectName()[2:]
+	##	self.__debug(key)
+    ##
+	##	if widget._defaultValue in (None, '') and value in (None,''):
+	##		return
+	##	if widget._defaultValue != value:
+	##		self.DADDY.save(widget, value)
+	##	elif key == 'sm_prop_anim' and (widget._defaultValue or value):
+	##		print 'SKIP %s: old/new value: %s/%s' % (key, widget._defaultValue, value)
 
 ##	path_fields = dict((name[2:], widget) for name, widget in self.gui.__dict__.items() \
 ##                  if name.startswith('f_path'))

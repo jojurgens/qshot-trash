@@ -34,28 +34,44 @@ def connectWidgetToSave(self, name, widget):
 		# Use this for all editable combos
 		# do we need editFinished or does it emit currentIndexChanged
 		print 'Connect form combo', widget.objectName()
-		widget.valueChanged.connect(
-	        lambda combo, value, key=name: scratch.save(DADDY, combo, key, value))
+		widget.valueChanged.connect(lambda *x: self.emitChanged())
 
 	elif isinstance(widget, QtGui.QComboBox):
 		print 'Connect standard combo', widget.objectName()
-		widget.currentIndexChanged[str].connect(
-	        lambda value, n=name, w=widget: scratch.save(DADDY, w, n, value))
+		widget.currentIndexChanged[str].connect(lambda *x: self.emitChanged())
 
 	elif isinstance(widget, (details_widgets.CompletionTextEdit,
                              details_widgets.LineEdit)):
 		print 'Connect custom lineEdit', widget.objectName()
-		widget.valueChanged.connect(lambda w=widget: self.set_dirty(True, w))
-		widget.looseFocus.connect(lambda *x: self._on_widget_lost_focus(*x))
+		widget.looseFocus.connect(lambda: self.emitChanged())
 
 	elif isinstance(widget, (QtGui.QCheckBox)):
 		print 'Connect custom checkBox', widget.objectName()
-		widget.toggled[bool].connect(lambda x, w=widget: DADDY.save(w, x))
+		widget.toggled[bool].connect(lambda *x: self.emitChanged())
 
 	elif isinstance(widget, (tagEditor2.TagEditor)):
 		print 'Connect custom TagEditor', widget.objectName()
-		widget.valueChanged.connect(lambda *x: self._on_widget_lost_focus(*x))
+		widget.valueChanged.connect(lambda *x: self.emitChanged())
 
 	else:#f isinstance(QtGui.QWidget) and hasattr(widget, 'setText'):
 		print TypeError("98981 - unsupported widget type: '%s' (%s)" \
 	                    % (name, str(widget)))
+
+def emitBadaBing(self, saved_changes):
+	for k, v in saved_changes.items():
+		if k!= 'id':
+			args = {'column': {'code': k},
+			        'rowdata': self.current_entity,
+			        'value': v,
+			        'highlight': True}
+			self.widget.formSaved.emit(args)
+
+##	self.GRID._on_data_edited({'column': {'code':colname},
+##			                   'rowdata': self.current_entity,
+##			                   'value':
+##
+##                              rowdata = {
+##                                  'entity_type': 'Shot',
+##                                  'id': int(self.gui.f_id.text())},
+##                              value = value,
+##                              highlight = True)
