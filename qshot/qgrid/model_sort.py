@@ -42,60 +42,62 @@ if 1:
 			if isinstance(self.modelGroupBy, basestring):
 				raise TypeError("isinstance(self.modelGroupBy, basestring)") # grouping2017
 			GROUP_COLNAME = self.modelGroupBy[0]['column'] # grouping2017
+			if GROUP_COLNAME not in self.COLUMNS:
+				self.modelGroupBy = None
+			else:
+				for i, row in enumerate(self.DATA):
+##					try: print 'a', i, row.code.value, '-', row.cut_duration.value
+##					except: pass
+					#  TASK GROUPING
+					if 'task:' in GROUP_COLNAME:
+						groupValue, groupSortValue, SET_GROUP_VALUE =\
+							_getGroupValues_groupingByTask(row, GROUP_COLNAME)
 
-			for i, row in enumerate(self.DATA):
-##				try: print 'a', i, row.code.value, '-', row.cut_duration.value
-##				except: pass
-				#  TASK GROUPING
-				if 'task:' in GROUP_COLNAME:
-					groupValue, groupSortValue, SET_GROUP_VALUE =\
-					    _getGroupValues_groupingByTask(row, GROUP_COLNAME)
-
-				else:
-					# OTHER GROUPING
-					colConfig = self.COLUMNS[GROUP_COLNAME]
-
-					groupValue = row[GROUP_COLNAME].get('value_grouping')\
-					    or row[GROUP_COLNAME]['value_display']
-
-##					if colConfig.datatype == 'datetime':
-##						groupValue = groupValue.split(' ')[0]
-##						SET_GROUP_VALUE = 5.1
-					SET_GROUP_VALUE = 5.2
-
-					if 'value_group_sort' in row[GROUP_COLNAME]:
-						groupSortValue = row[GROUP_COLNAME].value_group_sort
 					else:
-						groupSortValue = row[GROUP_COLNAME].get('value_sort')  or groupValue
+						# OTHER GROUPING
+						colConfig = self.COLUMNS[GROUP_COLNAME]
 
-					if colConfig.datatype == 'int':
-						if groupSortValue:
-							try:
-								groupSortValue = '%09d' % int(groupSortValue)
-							except:
-								print 'groupSortValue int fail'
+						groupValue = row[GROUP_COLNAME].get('value_grouping')\
+							or row[GROUP_COLNAME]['value_display']
+
+##						if colConfig.datatype == 'datetime':
+##							groupValue = groupValue.split(' ')[0]
+##							SET_GROUP_VALUE = 5.1
+						SET_GROUP_VALUE = 5.2
+
+						if 'value_group_sort' in row[GROUP_COLNAME]:
+							groupSortValue = row[GROUP_COLNAME].value_group_sort
 						else:
-							groupSortValue = 'zzzzzzz'
+							groupSortValue = row[GROUP_COLNAME].get('value_sort')  or groupValue
 
-				if not groupValue:
-					groupValue = 'none'
-					SET_GROUP_VALUE = 7
+						if colConfig.datatype == 'int':
+							if groupSortValue:
+								try:
+									groupSortValue = '%09d' % int(groupSortValue)
+								except:
+									print 'groupSortValue int fail'
+							else:
+								groupSortValue = 'zzzzzzz'
 
-##				groupValue += ' [%s]' % groupSortValue
-				groupedRows.setdefault((groupValue, groupSortValue), [])
-				groupedRows[(groupValue, groupSortValue)].append(row)
+					if not groupValue:
+						groupValue = 'none'
+						SET_GROUP_VALUE = 7
 
-				#__debug_print_1(groupedRows, i)
+##					groupValue += ' [%s]' % groupSortValue
+					groupedRows.setdefault((groupValue, groupSortValue), [])
+					groupedRows[(groupValue, groupSortValue)].append(row)
 
-			for key, rows in groupedRows.items():
-				groupValue, groupSortValue = key
-				parent = self.setupModelData_addGroupRow(groupValue, groupSortValue,
-				                                         len(rows), columnNames, parents, ROWDATA=rows)
-				for row in rows:
-					self.setupModelData_addRow(rowData = row,
-					                           parent = parent,
-					                           columnNames = columnNames,
-					                           isGroupingRow=False)
+					#__debug_print_1(groupedRows, i)
+
+				for key, rows in groupedRows.items():
+					groupValue, groupSortValue = key
+					parent = self.setupModelData_addGroupRow(groupValue, groupSortValue,
+						                                     len(rows), columnNames, parents, ROWDATA=rows)
+					for row in rows:
+						self.setupModelData_addRow(rowData = row,
+							                       parent = parent,
+							                       columnNames = columnNames,
+							                       isGroupingRow=False)
 
 
 			#__debug_print_2(self, i)
