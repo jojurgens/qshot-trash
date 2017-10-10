@@ -244,6 +244,7 @@ class Candidate(_b.EntityBase, DeclarativeBase):
 	path_showreel     = sq.Column(sq.Unicode(256),   default=u'')
 	project_id        = sq.Column(sq.Unicode(256),   default=0,    doc='Hack. Not actually conneted to any project')
 	sent_mail         = sq.Column(sq.Boolean,        default=False)
+	assign_to         = sq.Column(sq.String(256),    default='')
 
 
 # ==============================================================================

@@ -6,7 +6,9 @@ find that match a key in the data being passed.
 To save the form, call Form.get_values(), which collects all input data in any
 `w_*` widgets. Then do your own magic with the collected data.
 """
+import os
 from functools import partial
+
 import qshot
 from qshot.qt import QtCore, QtGui
 import qshot.qt.qthelpers as qth
@@ -18,6 +20,7 @@ class Form(object):
 		self.appx = appx
 		self.widget = FormWidget(parent, self)
 		self.widget.formChanged.connect(lambda x: self.save(x))
+		self.widget.launchWebPage.connect(self.launch_webpage)
 		self.current_entity = None
 
 		import qshot.api.candidate as api_candidate
@@ -74,10 +77,20 @@ class Form(object):
 		qshot.qt.darkscheme.applyScheme(self.widget)
 		self.widget.show()
 
+	def launch_webpage(self, what):
+		url = self.current_entity['url_'+what]
+		if not url:
+			QtGui.QMessageBox.information(self.widget, 'Eh...', 'I need a url to do that, you know',
+			                              QtGui.QMessageBox.Ok)
+
+		print (r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" "%s"' % url)
+		os.system(r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" %s' % url)
+
 
 class FormWidget(QtGui.QFrame):
 	formChanged = QtCore.Signal(dict)
 	formSaved = QtCore.Signal(dict)
+	launchWebPage = QtCore.Signal(str)
 
 	def __init__(self, parent, daddy):
 		super(FormWidget, self).__init__(parent)
@@ -110,8 +123,9 @@ class FormWidget(QtGui.QFrame):
 		self.gui.scrollAreaWidgetContents.setLayout(self.gui.verticalLayout_6)
 
 		#self.gui.b_create.clicked.connect(self._connectWidgetsToSave)
+		self.gui.b_showreel.clicked.connect(lambda: self.launchWebPage.emit('showreel'))
+		self.gui.b_cv.clicked.connect(lambda: self.launchWebPage.emit('cv'))
 
-		self.ksdjhsjh = qth.makeAction(self, 'JJHJHJ', self._connectWidgetsToSave, shortcut='Alt+s')
 
 	# --------------------------------------------------------------------------
 	# LOAD FORM
@@ -142,6 +156,8 @@ class FormWidget(QtGui.QFrame):
 		for name, widget in self.widgets.items():
 			if name in values:
 				self.setWidgetValue(widget, name, values[name])
+			if isinstance(widget, QtGui.QLineEdit):
+				widget.setCursorPosition(0)
 		self._loadingForm = False
 
 	def fillCombos(self, values):

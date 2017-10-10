@@ -41,6 +41,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 			('additional_info',   '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
 		    ('strengths',         '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
 		    ('comment',           '',               'str',  True,   {                'multiEdit':True}),
+		    ('sent_mail',         '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
+		    ('assign_to',         '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
 		    ('main_text',         '',               'str',  True,   {                'multiEdit':True, 'wordwrap': True}),
 			('url_cv',            '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
 			('url_showreel',      '',               'str',  True,   {'hidden': True, 'multiEdit':True}),

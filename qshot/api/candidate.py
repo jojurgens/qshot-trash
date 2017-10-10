@@ -6,6 +6,7 @@ class UniqueValues(object):
 	_columns = ['job_ad',
 	            'category',
 	            'nationality',
+	            'assign_to',
 	            'position',
 	            'position_tags',
 	            'worked_at_tags',
