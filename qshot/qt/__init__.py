@@ -216,3 +216,36 @@ def mayaWindow():
 		import sip
 		mainWindow = apiUI.MQtUtil.mainWindow()
 		return sip.wrapinstance(long(mainWindow), Qc.QObject)
+
+'''
+Work in progress: Generate a file containing QtGui subclasses whose __init__
+method takes arguments correspondimg to all properties normally accessed by
+setter methods.
+
+from qshot.qt import QtGui
+
+for thing in [x for x in sorted(dir(QtGui)) if x.startswith('Q')]:
+    cls = getattr(QtGui, thing)
+    if callable(cls):
+        print """
+
+class %s(QtGui.%s):
+    def __init__(self, parent,""" % (thing, thing)
+        setters = [x for x in sorted(dir(cls)) if x.startswith('set')]
+        for setter in setters:
+            method = getattr(cls, setter)
+            getter = setter[3].lower() + setter[4:]
+            if not hasattr(cls, getter):
+                if not hasattr(cls, 'is'+getter.capitalize()):
+                    #print 'QtGui.%s.is%s' % (thing, getter.capitalize())
+                    #print 'QtGui.%s.%s' % (thing, getter), '-', method
+                    #thing
+                    pass
+            if getter != 'XXXparent':
+                print '	             %s = None,' % getter
+        print """	             ):
+        args = locals(); del(args['self'])
+        super(QtGui.%s, self).__init__(parent)
+        setProperties(self, args)""" % thing
+
+'''

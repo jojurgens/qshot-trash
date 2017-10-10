@@ -81,12 +81,14 @@ def emitBadaBing(self, saved_changes):
 
 
 _THUMBNAILS = {
-    'professional': {'thumbnail_source_filesize': 134, 'thumbnail_sizes': [(300, 300)], 'thumbnail_origin': 'S:/pipeline/qshot_storage/misc/people/armando.jpg', 'thumbnail_path': u'S:/pipeline/qshot_storage/thumbnails/User/826/thumbnail_%i.jpg', 'thumbnail_date': '2013-10-03 15:59:01', 'thumbnail_source_date': '2013-10-03 15:58:57', 'thumbnail_source': 'S:/pipeline/qshot_storage/thumbnail_source/User/826/armando.jpg', 'thumbnail_source_dimensions': (720, 720)},
-    'anonymous': {'thumbnail_source_filesize': 69.29, 'thumbnail_sizes': [(320, 320)], 'thumbnail_fit': 'square', 'thumbnail_origin': 'S:/pipeline/qshot_storage2/thumbnails/HACK SHIT/User/889/thumbnail_320.png', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/HACK SHIT/User/906/thumbnail_320.png', 'thumbnail_date': '2016-05-26 15:35:22', 'thumbnail_source_date': '2015-11-02 11:41:53', 'thumbnail_source': 'S:/pipeline/qshot_storage2/thumbnail_source/User/906/thumbnail_320.png', 'thumbnail_source_dimensions': (320, 320)},
-    'eisenstein': {'thumbnail_source_filesize': 65.22, 'thumbnail_sizes': [(320, 320)], 'thumbnail_fit': 'square', 'thumbnail_origin': 'S:/pipeline/qshot_storage/thumbnails/User/829/thumbnail_320.png', 'thumbnail_path': 'S:/pipeline/qshot_storage/thumbnails/User/308/thumbnail_320.png', 'thumbnail_date': '2014-08-28 17:33:02', 'thumbnail_source_date': '2014-06-02 14:24:01', 'thumbnail_source': 'S:/pipeline/qshot_storage/thumbnail_source/User/308/thumbnail_320.png', 'thumbnail_source_dimensions': (320, 320)},
-    'mack':{'thumbnail_source_filesize': 131.87, 'thumbnail_sizes': [(320, 320)], 'thumbnail_fit': 'square', 'thumbnail_origin': 'c:/users/joju/appdata/local/temp/screengrab_jo_2016-05-26_15.34.36.png', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/HACK SHIT/User/15/thumbnail_320.png', 'thumbnail_date': '2016-05-26 15:36:23', 'thumbnail_source_date': '2016-05-26 15:34:43', 'thumbnail_source': 'S:/pipeline/qshot_storage2/thumbnail_source/User/15/screengrab_jo_2016-05-26_15.34.36.png', 'thumbnail_source_dimensions': (291, 259)},
-    'student': {'thumbnail_source_filesize': 1397, 'thumbnail_sizes': [(300, 300)], 'thumbnail_date': '2013-07-27 16:10:12', 'thumbnail_path': u'S:/pipeline/qshot_storage/thumbnails/Project/204/thumbnail_%i.jpg', 'thumbnail_origin': 'S:/pipeline/qshot_storage/misc/people/2007/c20d 16100.JPG', 'thumbnail_source_date': '2013-07-27 15:52:16', 'thumbnail_source': 'S:/pipeline/qshot_storage/thumbnail_source/User/204/c20d 16100.JPG', 'thumbnail_source_dimensions': (2336, 2336)}
-    }
+    'Professional': {'thumbnail_source_filesize': 134, 'thumbnail_sizes': [(300, 300)], 'thumbnail_origin': 'S:/pipeline/qshot_storage/misc/people/armando.jpg', 'thumbnail_path': u'S:/pipeline/qshot_storage/thumbnails/User/826/thumbnail_%i.jpg', 'thumbnail_date': '2013-10-03 15:59:01', 'thumbnail_source_date': '2013-10-03 15:58:57', 'thumbnail_source': 'S:/pipeline/qshot_storage/thumbnail_source/User/826/armando.jpg', 'thumbnail_source_dimensions': (720, 720)},
+    'anonymous':  {'thumbnail_source_filesize': 69.29, 'thumbnail_sizes': [(320, 320)], 'thumbnail_fit': 'square', 'thumbnail_origin': 'S:/pipeline/qshot_storage2/thumbnails/HACK SHIT/User/889/thumbnail_320.png', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/HACK SHIT/User/906/thumbnail_320.png', 'thumbnail_date': '2016-05-26 15:35:22', 'thumbnail_source_date': '2015-11-02 11:41:53', 'thumbnail_source': 'S:/pipeline/qshot_storage2/thumbnail_source/User/906/thumbnail_320.png', 'thumbnail_source_dimensions': (320, 320)},
+    'Outside Europe': {'thumbnail_source_filesize': 65.22, 'thumbnail_sizes': [(320, 320)], 'thumbnail_fit': 'square', 'thumbnail_origin': 'S:/pipeline/qshot_storage/thumbnails/User/829/thumbnail_320.png', 'thumbnail_path': 'S:/pipeline/qshot_storage/thumbnails/User/308/thumbnail_320.png', 'thumbnail_date': '2014-08-28 17:33:02', 'thumbnail_source_date': '2014-06-02 14:24:01', 'thumbnail_source': 'S:/pipeline/qshot_storage/thumbnail_source/User/308/thumbnail_320.png', 'thumbnail_source_dimensions': (320, 320)},
+    'Enthusiast':{'thumbnail_source_filesize': 131.87, 'thumbnail_sizes': [(320, 320)], 'thumbnail_fit': 'square', 'thumbnail_origin': 'c:/users/joju/appdata/local/temp/screengrab_jo_2016-05-26_15.34.36.png', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/HACK SHIT/User/15/thumbnail_320.png', 'thumbnail_date': '2016-05-26 15:36:23', 'thumbnail_source_date': '2016-05-26 15:34:43', 'thumbnail_source': 'S:/pipeline/qshot_storage2/thumbnail_source/User/15/screengrab_jo_2016-05-26_15.34.36.png', 'thumbnail_source_dimensions': (291, 259)},
+    'Student': {'thumbnail_sizes': [(320, 320)], 'thumbnail_origin': 'C:/Users/joju/OneDrive/Pictures/bacchus_wga.jpg', 'thumbnail_source_date': '2003-12-13 19:44:30', 'thumbnail_source': (u'S:/pipeline/qshot_storage2/attachments/test_project2/Assetfile/10708/bacchus_wga.jpg'), 'filmstrip': {}, 'thumbnail_source_filesize': 156.22999999999999, 'thumbnail_fit': 'square', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/test_project2/Assetfile/10708/bacchus_wga_320.png', 'thumbnail_date': '2016-01-26 15:30:00', 'thumbnail': {'origin': 'C:/Users/joju/OneDrive/Pictures/bacchus_wga.jpg', 'fit': 'square', 'sizes': [(320, 320)], 'source_dimensions': (831, 999), 'source': 'C:/Users/joju/OneDrive/Pictures/bacchus_wga.jpg', 'source_date': '2003-12-13 19:44:30', 'date': '2016-01-26 15:30:00', 'path': u'S:/pipeline/qshot_storage2/thumbnails/test_project2/Assetfile/10708/bacchus_wga_320.png', 'source_filesize': 156.22999999999999}, 'thumbnail_source_dimensions': (831, 999)},    #   'Enthusiast': {'thumbnail_source_filesize': 237, 'thumbnail_sizes': [(300, 300)], 'thumbnail_date': '2013-10-03 15:57:26', 'thumbnail_path': u'S:/pipeline/qshot_storage/thumbnails/User/824/thumbnail_%i.jpg', 'thumbnail_origin': 'S:/pipeline/qshot_storage/misc/people/F_Alexander_Rybak_0131_2.jpg', 'thumbnail_source_date': '2013-10-03 15:57:06', 'thumbnail_source': 'S:/pipeline/qshot_storage/thumbnail_source/User/824/F_Alexander_Rybak_0131_2.jpg', 'thumbnail_source_dimensions': (720, 720)},
+    'Other Professions': {'thumbnail_source_filesize': 118, 'thumbnail_sizes': [(300, 300)], 'thumbnail_date': '2013-08-09 15:00:44', 'thumbnail_path': u'S:/pipeline/qshot_storage/thumbnails/Project/51/thumbnail_%i.png', 'thumbnail_origin': 'S:/pipeline/qshot_storage/misc/people/are.JPG', 'thumbnail_source_date': '2013-08-09 15:00:36', 'thumbnail_source': 'S:/pipeline/qshot_storage/thumbnail_source/User/51/are.JPG', 'thumbnail_source_dimensions': (657, 634)},
+    'Stop Motion': {'thumbnail_sizes': [(320, 320)], 'thumbnail_origin': 'C:/_drive/pix_SATAN/pulp2/000duane bryers. 001.jpg', 'thumbnail_source_date': '2014-06-25 22:19:23', 'thumbnail_source': u'S:/pipeline/qshot_storage2/attachments/test_project/Assetfile/4670/000duane_bryers_001.jpg', 'thumbnail_source_filesize': 184.39, 'thumbnail_fit': 'square', 'thumbnail_path': 'S:/pipeline/qshot_storage2/thumbnails/test_project/Assetfile/4670/thumbnail_320.png', 'thumbnail_source_dimensions': (978, 1360), 'moved': True, 'thumbnail_date': '2014-07-01 02:11:25'}
+}
 for thumb in _THUMBNAILS.values():
 	thumb['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
 	                          for k,v in thumb.items() if k.startswith('thumbnail_'))
@@ -112,6 +114,35 @@ if 1:
 			                          C.worked_at_tags.like(text),
 			                          C.tagstr.like(text),
 			                          C.strengths.like(text)))
+
+		querystr = sqh.format_query(query)
+
+		tm = time.time()
+		entities = sqh.execute(querystr)
+
+		#sqh.print_query(query)
+		print 'Candidate QUERY', time.time()-tm
+
+		tm = time.time()
+		#entities = [e.extract() for e in entities]
+		for e in entities:
+			e['entity_type'] = 'Candidate'
+			e['projectname'] = 'Candidate-hack #9302'
+##			if e['category']=='Outside Europe':
+##				e['thumbnail'] = _THUMBNAILS['eisenstein']
+##			elif e['category']=='Student':
+##				e['thumbnail'] = _THUMBNAILS['mack']
+##			elif e['category']=='Professional':
+##				e['thumbnail'] = _THUMBNAILS['professional']
+##			else:
+			e['thumbnail'] = _THUMBNAILS.get(e['category'],
+			                                 _THUMBNAILS['anonymous'])
+			e['_thumbnail'] = str(e['thumbnail'])
+		#prinxt 'Candidate EXTRACT', time.time()-tm
+		return entities
+
+
+
 
 ##	##		if filters['active'] and filters['long_gone']:
 ##	##			query = query.filter(m.or_(m.Candidate.active==True,
@@ -142,28 +173,3 @@ if 1:
 ##				query = query.filter(m.Candidate.location==filters['location'])
 ##			if not filters['long_gone']:
 ##				query = query.filter(m.Candidate.long_gone==False)
-
-		querystr = sqh.format_query(query)
-
-		tm = time.time()
-		entities = sqh.execute(querystr)
-
-		#sqh.print_query(query)
-		print 'Candidate QUERY', time.time()-tm
-
-		tm = time.time()
-		#entities = [e.extract() for e in entities]
-		for e in entities:
-			e['entity_type'] = 'Candidate'
-			e['projectname'] = 'Candidate-hack #9302'
-			if e['category']=='Outside Europe':
-				e['thumbnail'] = _THUMBNAILS['eisenstein']
-			elif e['category']=='Student':
-				e['thumbnail'] = _THUMBNAILS['mack']
-			elif e['category']=='Professional':
-				e['thumbnail'] = _THUMBNAILS['professional']
-			else:
-				e['thumbnail'] = _THUMBNAILS['anonymous']
-			e['_thumbnail'] = str(e['thumbnail'])
-		#prinxt 'Candidate EXTRACT', time.time()-tm
-		return entities
