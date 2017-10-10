@@ -91,7 +91,7 @@
        <widget class="QPushButton" name="undoButton">
         <property name="maximumSize">
          <size>
-          <width>66</width>
+          <width>44</width>
           <height>25</height>
          </size>
         </property>
@@ -150,9 +150,9 @@
       <property name="geometry">
        <rect>
         <x>0</x>
-        <y>0</y>
+        <y>-195</y>
         <width>371</width>
-        <height>1071</height>
+        <height>1188</height>
        </rect>
       </property>
       <layout class="QVBoxLayout" name="verticalLayout_6">
@@ -302,19 +302,13 @@
            </layout>
           </item>
           <item>
-           <layout class="QHBoxLayout" name="horizontalLayout_6">
+           <layout class="QHBoxLayout" name="horizontalLayout_7">
             <item>
-             <widget class="QLabel" name="l_name_7">
+             <widget class="QLabel" name="l_name_3">
               <property name="minimumSize">
                <size>
                 <width>68</width>
                 <height>0</height>
-               </size>
-              </property>
-              <property name="maximumSize">
-               <size>
-                <width>68</width>
-                <height>16777215</height>
                </size>
               </property>
               <property name="font">
@@ -325,7 +319,7 @@
                </font>
               </property>
               <property name="text">
-               <string>Job Ad</string>
+               <string>Nationality</string>
               </property>
               <property name="alignment">
                <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -333,7 +327,7 @@
              </widget>
             </item>
             <item>
-             <widget class="ComboBox" name="w_job_ad">
+             <widget class="LineEdit" name="w_nationality">
               <property name="font">
                <font>
                 <pointsize>8</pointsize>
@@ -341,49 +335,6 @@
                 <bold>false</bold>
                </font>
               </property>
-              <property name="editable">
-               <bool>true</bool>
-              </property>
-              <item>
-               <property name="text">
-                <string/>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Solan 3 Animator</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Kutoppen Art DIrector</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Elias Light/Comp</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Solan 3 Matte Painting</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Art Department</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Compositing</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Knerten Light/Comp</string>
-               </property>
-              </item>
              </widget>
             </item>
            </layout>
@@ -431,59 +382,14 @@
               <property name="editable">
                <bool>true</bool>
               </property>
-              <item>
-               <property name="text">
-                <string/>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Student</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Student, Norway</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Professional</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Professional, Norway</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Former Qvisten Employee</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Stop Motion</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Company</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Outside Europe</string>
-               </property>
-              </item>
              </widget>
             </item>
            </layout>
           </item>
           <item>
-           <layout class="QHBoxLayout" name="horizontalLayout_17">
+           <layout class="QHBoxLayout" name="horizontalLayout_23">
             <item>
-             <widget class="QLabel" name="l_name_8">
+             <widget class="QLabel" name="l_name_11">
               <property name="minimumSize">
                <size>
                 <width>68</width>
@@ -530,29 +436,29 @@
               </item>
               <item>
                <property name="text">
-                <string>Old Application</string>
+                <string>Rejected</string>
                </property>
               </item>
-              <item>
-               <property name="text">
-                <string>Not Really</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Possible Intern</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Interesting</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Instant Hire </string>
-               </property>
-              </item>
+             </widget>
+            </item>
+            <item>
+             <widget class="QCheckBox" name="w_sent_mail">
+              <property name="maximumSize">
+               <size>
+                <width>70</width>
+                <height>17</height>
+               </size>
+              </property>
+              <property name="font">
+               <font>
+                <pointsize>8</pointsize>
+                <weight>50</weight>
+                <bold>false</bold>
+               </font>
+              </property>
+              <property name="text">
+               <string>Sent Mail</string>
+              </property>
              </widget>
             </item>
            </layout>
@@ -642,20 +548,6 @@
              </widget>
             </item>
            </layout>
-          </item>
-          <item>
-           <widget class="QLabel" name="positionLabel_4">
-            <property name="font">
-             <font>
-              <pointsize>8</pointsize>
-              <weight>50</weight>
-              <bold>false</bold>
-             </font>
-            </property>
-            <property name="text">
-             <string>Strengths</string>
-            </property>
-           </widget>
           </item>
           <item>
            <widget class="AutoResizingTextEdit" name="w_strengths">
@@ -751,26 +643,6 @@
               <property name="editable">
                <bool>true</bool>
               </property>
-              <item>
-               <property name="text">
-                <string/>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Animator</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Comp</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>BadaBing</string>
-               </property>
-              </item>
              </widget>
             </item>
            </layout>
@@ -1032,7 +904,7 @@ Positions</string>
                <string>single_entity_save</string>
               </property>
               <property name="text">
-               <string>Cv</string>
+               <string>Cv Link</string>
               </property>
               <property name="alignment">
                <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -1069,7 +941,7 @@ Positions</string>
               </property>
               <property name="icon">
                <iconset>
-                <normaloff>../../../../icons/fileicons/ext/txt.png</normaloff>../../../../icons/fileicons/ext/txt.png</iconset>
+                <normaloff>../../../../icons/applications/chrome.png</normaloff>../../../../icons/applications/chrome.png</iconset>
               </property>
               <property name="flat">
                <bool>true</bool>
@@ -1136,7 +1008,7 @@ Positions</string>
               </property>
               <property name="icon">
                <iconset>
-                <normaloff>../../../../icons/fileicons/ext/mov.png</normaloff>../../../../icons/fileicons/ext/mov.png</iconset>
+                <normaloff>../../../../icons/applications/chrome.png</normaloff>../../../../icons/applications/chrome.png</iconset>
               </property>
               <property name="flat">
                <bool>true</bool>
@@ -1314,44 +1186,6 @@ Positions</string>
          </property>
          <layout class="QVBoxLayout" name="verticalLayout_4">
           <item>
-           <layout class="QHBoxLayout" name="horizontalLayout_7">
-            <item>
-             <widget class="QLabel" name="l_name_3">
-              <property name="minimumSize">
-               <size>
-                <width>73</width>
-                <height>0</height>
-               </size>
-              </property>
-              <property name="font">
-               <font>
-                <pointsize>8</pointsize>
-                <weight>50</weight>
-                <bold>false</bold>
-               </font>
-              </property>
-              <property name="text">
-               <string>Nationality</string>
-              </property>
-              <property name="alignment">
-               <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="LineEdit" name="w_nationality">
-              <property name="font">
-               <font>
-                <pointsize>8</pointsize>
-                <weight>50</weight>
-                <bold>false</bold>
-               </font>
-              </property>
-             </widget>
-            </item>
-           </layout>
-          </item>
-          <item>
            <layout class="QHBoxLayout" name="horizontalLayout_9">
             <item>
              <widget class="QLabel" name="l_name_5">
@@ -1385,98 +1219,6 @@ Positions</string>
                 <bold>false</bold>
                </font>
               </property>
-             </widget>
-            </item>
-           </layout>
-          </item>
-          <item>
-           <layout class="QHBoxLayout" name="horizontalLayout_12">
-            <item>
-             <widget class="QLabel" name="l_name_6">
-              <property name="minimumSize">
-               <size>
-                <width>73</width>
-                <height>0</height>
-               </size>
-              </property>
-              <property name="maximumSize">
-               <size>
-                <width>73</width>
-                <height>16777215</height>
-               </size>
-              </property>
-              <property name="font">
-               <font>
-                <pointsize>8</pointsize>
-                <weight>50</weight>
-                <bold>false</bold>
-               </font>
-              </property>
-              <property name="text">
-               <string>How Find</string>
-              </property>
-              <property name="alignment">
-               <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="ComboBox" name="w_how_find">
-              <property name="font">
-               <font>
-                <pointsize>8</pointsize>
-                <weight>50</weight>
-                <bold>false</bold>
-               </font>
-              </property>
-              <property name="editable">
-               <bool>true</bool>
-              </property>
-              <item>
-               <property name="text">
-                <string/>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>An employee at Qvisten</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Facebook</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Festival/market</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>LinkedIn</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Other</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Qvisten home page</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Word of mouth</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>You saw one of our brilliant productions</string>
-               </property>
-              </item>
              </widget>
             </item>
            </layout>
@@ -1596,6 +1338,62 @@ Positions</string>
              </widget>
             </item>
            </layout>
+          </item>
+          <item>
+           <widget class="QLabel" name="positionLabel_5">
+            <property name="font">
+             <font>
+              <pointsize>8</pointsize>
+              <weight>50</weight>
+              <bold>false</bold>
+             </font>
+            </property>
+            <property name="text">
+             <string>How did you find us</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="AutoResizingTextEdit" name="w_how_find">
+            <property name="font">
+             <font>
+              <pointsize>8</pointsize>
+              <weight>50</weight>
+              <bold>false</bold>
+             </font>
+            </property>
+            <property name="tabChangesFocus">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="positionLabel_4">
+            <property name="font">
+             <font>
+              <pointsize>8</pointsize>
+              <weight>50</weight>
+              <bold>false</bold>
+             </font>
+            </property>
+            <property name="text">
+             <string>Job Ad Text</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="AutoResizingTextEdit" name="w_job_ad">
+            <property name="font">
+             <font>
+              <pointsize>8</pointsize>
+              <weight>50</weight>
+              <bold>false</bold>
+             </font>
+            </property>
+            <property name="tabChangesFocus">
+             <bool>true</bool>
+            </property>
+           </widget>
           </item>
          </layout>
         </widget>

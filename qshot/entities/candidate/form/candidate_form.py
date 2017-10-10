@@ -7,6 +7,7 @@ To save the form, call Form.get_values(), which collects all input data in any
 `w_*` widgets. Then do your own magic with the collected data.
 """
 from functools import partial
+import qshot
 from qshot.qt import QtCore, QtGui
 import qshot.qt.qthelpers as qth
 from qshot.entities.candidate.form import candidate_form_ui
@@ -16,9 +17,13 @@ class Form(object):
 	def __init__(self, parent, appx):
 		self.appx = appx
 		self.widget = FormWidget(parent, self)
-		self.widget.gui.b_save.clicked.connect(self.save)
 		self.widget.formChanged.connect(lambda x: self.save(x))
 		self.current_entity = None
+
+		import qshot.api.candidate as api_candidate
+		self._unique_form_values = api_candidate.UniqueValues().column_values()
+		self.widget.fillCombos(self._unique_form_values)
+
 
 	def load(self, columnConfig, rows):
 		if not rows:
@@ -36,17 +41,19 @@ class Form(object):
 		changed_values=	{}
 		for k, v in values.items():
 			if k not in self.current_entity:
-				print 'BADABOOM', k
+				qshot.PRINT('BADABOOM - %s: %s' % (k, v))
 				continue
 			if k in ('id','ID', '_thumbnail', 'thumbnail', 'code'):
 				continue
 			if self.current_entity[k] != v\
-			   and (self.current_entity[k] not in ('',None) and v not in ('',None)):
+			   and not (self.current_entity[k] in ('',None) and v in ('',None)):
 				changed_values[k] = v
 
-		#if not changed_values:
-		#	self.widget.showPopupMessage('No changes to save')
+		if not changed_values:
+			self.widget.showPopupMessage('No changes to save')
+			return
 		#else:
+
 		self.widget.showPopupMessage('Save %s' % ', '.join(sorted(changed_values.keys())))
 
 		saved_changes = {}
@@ -54,7 +61,6 @@ class Form(object):
 		cand = Candidate.find_one(Candidate.id==self.current_entity['id'])
 		for k, v in changed_values.items():
 			if v != cand[k]:
-				print 'set %s=%s' % (k,v)
 				cand[k] = v
 				self.current_entity[k] = v
 				saved_changes[k] = v
@@ -82,8 +88,6 @@ class FormWidget(QtGui.QFrame):
 		self.gui = candidate_form_ui.Ui_Frame()
 		self.gui.setupUi(self)
 		self.gui.messageBox.hide()
-		self.gui.b_create.hide()
-		self.gui.b_save.hide()
 
 
 		# All widgets in the ui file that we inted to populate with data are
@@ -137,6 +141,20 @@ class FormWidget(QtGui.QFrame):
 				self.setWidgetValue(widget, name, values[name])
 		#self._loadingForm = False
 
+	def fillCombos(self, values):
+		self._loadingForm = True
+		QtCore.QTimer.singleShot(1000, lambda: setattr(self, '_loadingForm', False))
+		for k, columnValues in values.items():
+			widget = getattr(self.gui, 'w_'+k, None)
+			if widget is None:
+				print 'fillCombo ERROR: w_'+k
+			elif isinstance(widget, QtGui.QComboBox):
+				widget.addItem('')
+				for entry in columnValues:
+					widget.addItem(entry)
+		self._loadingForm = False
+
+
 	def setWidgetValue(self, widget, name, value):
 		onOffCheckBox = getattr(self, 'cb_'+name, None)
 		onOff = onOffCheckBox.checked() if onOffCheckBox else None
@@ -154,6 +172,11 @@ class FormWidget(QtGui.QFrame):
 
 		if hasattr(widget, 'setValue'):
 			widget.setValue(value)
+		elif isinstance(widget, QtGui.QComboBox):
+			if value in (None,'',' ','  ','   '):
+				widget.setCurrentIndex(0)
+			else:
+				qth.setComboValue(widget, value, blockSignals=None, addMissing=True)
 		else:
 			qth.setValue(widget, value)
 

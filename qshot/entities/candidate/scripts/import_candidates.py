@@ -29,7 +29,11 @@ if __name__=='__main__':
 	qshot.sql.events.NO_EVENTS2 = True
 	result = []
 	for entry in data[1:]:
+		print entry['email']
 		cand = Candidate(**entry)
 		cand.add_to_session()
 		result.append((data, cand))
+		#if entry['email'] in ('hanawrighty@hotmail.co.uk','dam.inf@hotmail.fr'):
+		#	print ['%s %s' % (k, len(unicode(entry[k]))) for k in entry.keys()]
+		#	entry['from_when']
 	Candidate.commit()
