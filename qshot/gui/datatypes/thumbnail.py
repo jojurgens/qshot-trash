@@ -36,7 +36,7 @@ class FilmStripCell(qshot.qgrid.data.Cell):
 	def set_data(self):
 		self.value = _extract_thumbnail(self._row_sourcedata, sql=True)
 		if not self.value:
-			self.value_display, self.value_sort = {},'','zzzzzz'
+			self.value_display, self.value_sort = '','zzzzzz'
 			return {}
 		self.value_display = str(self.value).replace(',',',\n\t')
 		self.friendly_sort_hack()

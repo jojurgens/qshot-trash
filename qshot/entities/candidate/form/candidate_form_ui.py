@@ -48,7 +48,7 @@ class Ui_Frame(object):
 		self.undoButton.setMaximumSize(QtCore.QSize(44, 25))
 		self.undoButton.setStyleSheet(_fromUtf8("color:black"))
 		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/icons/actions/undo_grey_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/undo_grey_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.undoButton.setIcon(icon)
 		self.undoButton.setIconSize(QtCore.QSize(12, 12))
 		self.undoButton.setFlat(True)
@@ -69,7 +69,7 @@ class Ui_Frame(object):
 		self.scrollArea.setObjectName(_fromUtf8("scrollArea"))
 
 		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, -195, 371, 1301))
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, -269, 371, 1188))
 		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
 
 		self.verticalLayout_6 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
@@ -93,6 +93,7 @@ class Ui_Frame(object):
 
 		self.l_name = QtGui.QLabel(self.groupBox)
 		self.l_name.setMinimumSize(QtCore.QSize(68, 0))
+		self.l_name.setMaximumSize(QtCore.QSize(68, 16777215))
 		font = QtGui.QFont()
 		font.setPointSize(8)
 		font.setBold(False)
@@ -117,6 +118,7 @@ class Ui_Frame(object):
 
 		self.l_email = QtGui.QLabel(self.groupBox)
 		self.l_email.setMinimumSize(QtCore.QSize(68, 0))
+		self.l_email.setMaximumSize(QtCore.QSize(68, 16777215))
 		font = QtGui.QFont()
 		font.setPointSize(8)
 		font.setBold(False)
@@ -141,6 +143,7 @@ class Ui_Frame(object):
 
 		self.l_phone = QtGui.QLabel(self.groupBox)
 		self.l_phone.setMinimumSize(QtCore.QSize(68, 0))
+		self.l_phone.setMaximumSize(QtCore.QSize(68, 16777215))
 		font = QtGui.QFont()
 		font.setPointSize(8)
 		font.setBold(False)
@@ -165,6 +168,7 @@ class Ui_Frame(object):
 
 		self.l_name_3 = QtGui.QLabel(self.groupBox)
 		self.l_name_3.setMinimumSize(QtCore.QSize(68, 0))
+		self.l_name_3.setMaximumSize(QtCore.QSize(68, 16777215))
 		font = QtGui.QFont()
 		font.setPointSize(8)
 		font.setBold(False)
@@ -174,12 +178,13 @@ class Ui_Frame(object):
 		self.l_name_3.setObjectName(_fromUtf8("l_name_3"))
 
 		self.horizontalLayout_7.addWidget(self.l_name_3)
-		self.w_nationality = LineEdit(self.groupBox)
+		self.w_nationality = ComboBox(self.groupBox)
 		font = QtGui.QFont()
 		font.setPointSize(8)
 		font.setBold(False)
 		font.setWeight(50)
 		self.w_nationality.setFont(font)
+		self.w_nationality.setEditable(True)
 		self.w_nationality.setObjectName(_fromUtf8("w_nationality"))
 
 		self.horizontalLayout_7.addWidget(self.w_nationality)
@@ -368,6 +373,7 @@ class Ui_Frame(object):
 
 		self.positionLabel_6 = QtGui.QLabel(self.groupBox_5)
 		self.positionLabel_6.setMinimumSize(QtCore.QSize(68, 0))
+		self.positionLabel_6.setMaximumSize(QtCore.QSize(68, 16777215))
 		font = QtGui.QFont()
 		font.setPointSize(8)
 		font.setBold(False)
@@ -400,6 +406,7 @@ class Ui_Frame(object):
 
 		self.positionLabel_7 = QtGui.QLabel(self.groupBox_5)
 		self.positionLabel_7.setMinimumSize(QtCore.QSize(68, 0))
+		self.positionLabel_7.setMaximumSize(QtCore.QSize(68, 16777215))
 		font = QtGui.QFont()
 		font.setPointSize(8)
 		font.setBold(False)
@@ -432,6 +439,7 @@ class Ui_Frame(object):
 
 		self.positionLabel_8 = QtGui.QLabel(self.groupBox_5)
 		self.positionLabel_8.setMinimumSize(QtCore.QSize(68, 0))
+		self.positionLabel_8.setMaximumSize(QtCore.QSize(68, 16777215))
 		font = QtGui.QFont()
 		font.setPointSize(8)
 		font.setBold(False)
@@ -474,6 +482,7 @@ class Ui_Frame(object):
 
 		self.onlineLabel_2 = QtGui.QLabel(self.groupBox_3)
 		self.onlineLabel_2.setMinimumSize(QtCore.QSize(68, 0))
+		self.onlineLabel_2.setMaximumSize(QtCore.QSize(68, 16777215))
 		font = QtGui.QFont()
 		font.setPointSize(8)
 		font.setBold(False)
@@ -497,7 +506,7 @@ class Ui_Frame(object):
 		self.b_vimeo.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.b_vimeo.setText(_fromUtf8(""))
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/applications/chrome.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/applications/chrome.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_vimeo.setIcon(icon1)
 		self.b_vimeo.setFlat(True)
 		self.b_vimeo.setObjectName(_fromUtf8("b_vimeo"))
@@ -509,6 +518,7 @@ class Ui_Frame(object):
 
 		self.onlineLabel_3 = QtGui.QLabel(self.groupBox_3)
 		self.onlineLabel_3.setMinimumSize(QtCore.QSize(68, 0))
+		self.onlineLabel_3.setMaximumSize(QtCore.QSize(68, 16777215))
 		font = QtGui.QFont()
 		font.setPointSize(8)
 		font.setBold(False)
@@ -542,6 +552,7 @@ class Ui_Frame(object):
 
 		self.rootFolderLabel_2 = QtGui.QLabel(self.groupBox_3)
 		self.rootFolderLabel_2.setMinimumSize(QtCore.QSize(68, 0))
+		self.rootFolderLabel_2.setMaximumSize(QtCore.QSize(68, 16777215))
 		font = QtGui.QFont()
 		font.setPointSize(8)
 		font.setBold(False)
@@ -566,6 +577,7 @@ class Ui_Frame(object):
 
 		self.rootFolderLabel = QtGui.QLabel(self.groupBox_3)
 		self.rootFolderLabel.setMinimumSize(QtCore.QSize(68, 0))
+		self.rootFolderLabel.setMaximumSize(QtCore.QSize(68, 16777215))
 		font = QtGui.QFont()
 		font.setPointSize(8)
 		font.setBold(False)
@@ -589,7 +601,7 @@ class Ui_Frame(object):
 		self.b_open_root.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.b_open_root.setText(_fromUtf8(""))
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_open_root.setIcon(icon2)
 		self.b_open_root.setFlat(True)
 		self.b_open_root.setObjectName(_fromUtf8("b_open_root"))
@@ -600,7 +612,7 @@ class Ui_Frame(object):
 		self.b_select_root.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.b_select_root.setText(_fromUtf8(""))
 		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/fileicons/folders/tree.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/fileicons/folders/tree.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_select_root.setIcon(icon3)
 		self.b_select_root.setFlat(True)
 		self.b_select_root.setObjectName(_fromUtf8("b_select_root"))
@@ -608,31 +620,6 @@ class Ui_Frame(object):
 		self.horizontalLayout_10.addWidget(self.b_select_root)
 		self.verticalLayout_7.addLayout(self.horizontalLayout_10)
 		self.verticalLayout_6.addWidget(self.groupBox_3)
-		self.groupBox_6 = QtGui.QGroupBox(self.scrollAreaWidgetContents)
-		self.groupBox_6.setMaximumSize(QtCore.QSize(16777215, 16777215))
-		font = QtGui.QFont()
-		font.setPointSize(10)
-		font.setBold(True)
-		font.setWeight(75)
-		self.groupBox_6.setFont(font)
-		self.groupBox_6.setObjectName(_fromUtf8("groupBox_6"))
-
-		self.verticalLayout_14 = QtGui.QVBoxLayout(self.groupBox_6)
-		self.verticalLayout_14.setObjectName(_fromUtf8("verticalLayout_14"))
-
-		self.w_cv = AutoResizingTextEdit(self.groupBox_6)
-		self.w_cv.setMaximumSize(QtCore.QSize(16777215, 16777215))
-		font = QtGui.QFont()
-		font.setPointSize(8)
-		font.setBold(False)
-		font.setWeight(50)
-		self.w_cv.setFont(font)
-		self.w_cv.setTabChangesFocus(True)
-		self.w_cv.setAcceptRichText(False)
-		self.w_cv.setObjectName(_fromUtf8("w_cv"))
-
-		self.verticalLayout_14.addWidget(self.w_cv)
-		self.verticalLayout_6.addWidget(self.groupBox_6)
 		self.groupBox_4 = QtGui.QGroupBox(self.scrollAreaWidgetContents)
 		self.groupBox_4.setMaximumSize(QtCore.QSize(16777215, 16777215))
 		font = QtGui.QFont()
@@ -827,7 +814,6 @@ class Ui_Frame(object):
 		self.b_open_root.setStatusTip(_translate("Frame", "Open Folder", None))
 		self.b_select_root.setToolTip(_translate("Frame", "Select Folder", None))
 		self.b_select_root.setStatusTip(_translate("Frame", "Select Folder", None))
-		self.groupBox_6.setTitle(_translate("Frame", "Cv", None))
 		self.groupBox_4.setTitle(_translate("Frame", "More Shit", None))
 		self.l_name_5.setText(_translate("Frame", "City", None))
 		self.cb_from_when.setText(_translate("Frame", "Can Start", None))
@@ -835,9 +821,9 @@ class Ui_Frame(object):
 		self.positionLabel_5.setText(_translate("Frame", "How did you find us", None))
 		self.positionLabel_4.setText(_translate("Frame", "Job Ad Text", None))
 
-from qshot.gui.pages.details_widgets import ComboBox, LineEdit
-from qshot.gui.tagEditor2 import TagEditor
 from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
+from qshot.gui.tagEditor2 import TagEditor
+from qshot.gui.pages.details_widgets import ComboBox, LineEdit
 
 if __name__ == "__main__":
 	import sys

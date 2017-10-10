@@ -27,7 +27,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 			('city',              '',               'str',  True,   {                'multiEdit':True}),
 			('submitted',         '',               'str',  False,  {                'multiEdit':False}),
 			('job_ad',            'Job Ad Text',    'str',  True,   {                'multiEdit':True}),
-			('from_when',         'Available From', 'str',  False,  {                'multiEdit':True}),
+			('from_when',         'Available From', 'str',  False,  {'hidden': True, 'multiEdit':True}),
 		    ('category',          '',               'str',  True,   {'multiEdit':True,
 		                                                             'radioValues': ['NA',
 		                                                                             'Student',

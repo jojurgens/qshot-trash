@@ -805,7 +805,7 @@ def _extract_thumbnail(entity, sql=False):
 		text = entity
 	else:
 		text = entity['_thumbnail']
-	if not text:
+	if text in (None,{},'deferred',''):
 		return {}
 	#if not text.startswith('{2}') or not text.endswith('%'):
 	#	try:
@@ -829,6 +829,7 @@ def _extract_thumbnail(entity, sql=False):
 		data['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
 	                             for k,v in data.items() if k.startswith('thumbnail_'))
 	return data
+
 
 if __name__=='__main__':
 	_extract_thumbnail('sdlksldkl')

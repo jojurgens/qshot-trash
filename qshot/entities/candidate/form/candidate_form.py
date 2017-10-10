@@ -46,7 +46,7 @@ class Form(object):
 			if k in ('id','ID', '_thumbnail', 'thumbnail', 'code'):
 				continue
 			if self.current_entity[k] != v\
-			   and not (self.current_entity[k] in ('',None) and v in ('',None)):
+               and not (self.current_entity[k] in ('',None) and v in ('',None)):
 				changed_values[k] = v
 
 		if not changed_values:
@@ -93,8 +93,8 @@ class FormWidget(QtGui.QFrame):
 		# All widgets in the ui file that we inted to populate with data are
 		# prefixed with w_
 		self.widgets = dict((name[2:], widget) \
-		                    for name, widget in self.gui.__dict__.items() \
-		                    if name.startswith('w_'))
+                            for name, widget in self.gui.__dict__.items() \
+                            if name.startswith('w_'))
 
 		self._connectWidgetsToSave()
 
@@ -124,8 +124,11 @@ class FormWidget(QtGui.QFrame):
 		self.daddy.load(*args, **kwargs)
 
 	def clear(self):
+		self._loadingForm = True
+		QtCore.QTimer.singleShot(1000, lambda: setattr(self, '_loadingForm', False))
 		for name, widget in self.widgets.items():
 			self.setWidgetValue(widget, name, None)
+		self._loadingForm = False
 
 	def populate(self, values):
 		self._initialValues = values
@@ -139,7 +142,7 @@ class FormWidget(QtGui.QFrame):
 		for name, widget in self.widgets.items():
 			if name in values:
 				self.setWidgetValue(widget, name, values[name])
-		#self._loadingForm = False
+		self._loadingForm = False
 
 	def fillCombos(self, values):
 		self._loadingForm = True
@@ -246,7 +249,7 @@ class FormWidget(QtGui.QFrame):
 	##	This fires off ``save``."""
 	##	key = widget.objectName()[2:]
 	##	self.__debug(key)
-    ##
+	##
 	##	if widget._defaultValue in (None, '') and value in (None,''):
 	##		return
 	##	if widget._defaultValue != value:
