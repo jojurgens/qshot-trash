@@ -103,7 +103,8 @@ class Project(_b.EntityBase, DeclarativeBase):
 
 	online_verified=sq.Column(sq.Boolean,        default=False)
 	tag_str        = sq.Column(sq.Unicode(512),  default=u'') #uc
-	_thumbnail     = sq.Column(sq.VARCHAR(2048), doc='silly monkey fucker')
+	_thumbnail     = sq.Column(sq.VARCHAR(2048))
+	_thumbnail2    = sq.Column(sq.VARCHAR(2048))
 
 	youtube        = sq.Column(sq.String(256),  nullable=True) #lc
 	vimeo          = sq.Column(sq.String(256), nullable=True)  #lc
@@ -194,6 +195,7 @@ class User(_b.EntityBase, DeclarativeBase):
 	long_gone     = sq.Column(sq.Boolean, default=0)
 	_read_notes     = sq.Column(sq.String(6666), nullable=True)
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
+	_thumbnail2    = sq.Column(sq.VARCHAR(2048))
 
 
 	@sq.orm.validates('firstname')
@@ -298,6 +300,7 @@ class Asset(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	url         = sq.Column(sq.String(256), nullable=True,
 		                    doc=('Link to web page.')) # defer
 	_thumbnail  = sq.Column(sq.VARCHAR(2048))
+	_thumbnail2 = sq.Column(sq.VARCHAR(2048))
 	_path_meta  = sq.Column(sq.VARCHAR(2048), doc='Decrepating')
 	animatable  = sq.Column(sq.String(256), default=False)
 ##	track_shots = _DEFERRED(sq.Column(sq.Boolean, default=True))
@@ -454,12 +457,13 @@ class Assetfile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	file_size      = sq.Column(sq.Integer, nullable=True)
 	file_size_pretty = sq.Column(sq.Unicode(256), nullable=True)
 	comment        = sq.Column(sq.VARCHAR(6666))
-	_thumbnail     = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 	link_code      = sq.Column(sq.Unicode(256))
 	frame          = sq.Column(sq.Integer, nullable=True)
 	version        = sq.Column(sq.Unicode(256), nullable=True)
 	data           = sq.Column(sq.PickleType)
 	show_in_project_gallery = sq.Column(sq.Boolean, default=0)
+	_thumbnail     = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+	_thumbnail2    = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
 	def extract(self, extract_thumbnails=True):
 		data = super(Assetfile, self).extract(extract_thumbnails)
@@ -570,6 +574,7 @@ class Sequence(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	seq_grouping   = sq.Column(sq.String(256), default='') # hakkebakke
 	path_root      = sq.Column(sq.Unicode(256), nullable=True) # deprecate
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
+	_thumbnail2    = sq.Column(sq.VARCHAR(2048))
 
 	@sq.orm.validates('audio', 'path_root')
 	def _validate_sequence(self, key, value):
@@ -653,6 +658,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	# but some gui code still expects it
 	path_root    = sq.Column(sq.Unicode(256), nullable=True)
 	_thumbnail   = sq.Column(sq.VARCHAR(1500))
+	_thumbnail2  = sq.Column(sq.VARCHAR(1500))
 
 	sm_passes          = sq.Column(sq.Unicode(1111),  default=u'', info={'name': 'Layers to shoot'})
 	sm_notes           = sq.Column(sq.Unicode(6666), default=u'')
@@ -1064,6 +1070,7 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	content        = sq.Column(sq.String(4444),   nullable=True)
 	attachment     = sq.Column(sq.Text)
 	_thumbnail     = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+	_thumbnail2    = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 	if _INCLUDE_DEPRECATED:
 		data       = _DEFERRED(sq.Column(sq.String(6000), nullable=True))
 		written_by = _DEFERRED(sq.Column(sq.String(10), nullable=True))
@@ -1230,6 +1237,7 @@ class Playlist(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	count        = sq.Column(sq.Integer, default=0)
 	edl          = sq.Column(sq.VARCHAR(256))
 	_thumbnail   = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+	_thumbnail2   = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
 
 class Playlistentry(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
@@ -1309,7 +1317,6 @@ class Take(_b.EntityBase, DeclarativeBase,
 	rotate        = sq.Column(sq.Integer)
 	comment       = sq.Column(sq.Unicode(2048))
 	path_base     = sq.Column(sq.String(256), default='')
-	_thumbnail    = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 	created       = sq.Column(sq.Boolean)
 	local_shoot   = sq.Column(sq.Boolean, default=False)
 	local_purged  = sq.Column(sq.Boolean, default=False)
@@ -1324,6 +1331,8 @@ class Take(_b.EntityBase, DeclarativeBase,
 	cut_in_tc    = sq.Column(sq.Integer)
 	cut_out_tc   = sq.Column(sq.Integer)
 	shoot_day    = sq.Column(sq.Integer)
+	_thumbnail    = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+	_thumbnail2   = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
 	if _INCLUDE_DEPRECATED:
 		exposure_num  = _DEFERRED(sq.Column(sq.Integer))
@@ -1425,6 +1434,7 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	asset_type  = sq.Column(sq.String(32), default='')
 	custom_task = sq.Column(sq.Boolean, default=0)
 	_thumbnail  = sq.Column(sq.VARCHAR(1500), info={'no_events': True})
+	_thumbnail2 = sq.Column(sq.VARCHAR(1500), info={'no_events': True})
 	_note_count = sq.Column(sq.Integer, nullable=True, info={'no_events': True})
 	_metadata   = sq.Column(sq.VARCHAR(9000), info={'no_events': True})
 
@@ -1528,6 +1538,7 @@ class Movie(_b.EntityBase, DeclarativeBase,
 	_info      = sq.Column(sq.Unicode(9999), info={'no_events': True})
 	info_date  = sq.Column(sq.DateTime, info={'no_events': True})
 	_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+	_thumbnail2= sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
 	version_id = sq.Column(sq.Integer, sq.ForeignKey('Version.id'))
 	version    = sq.relationship("Version",
@@ -1582,6 +1593,7 @@ class PublishEvent(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	audit          = sq.Column(sq.String(256),   info={'no_events': True})
 	data           = sq.Column(sq.PickleType,    info={'no_events': True})
 	_thumbnail     = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+	_thumbnail2    = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
 	@sq.orm.validates('message')
 	def _validate_data(self, key, value):
@@ -1640,9 +1652,10 @@ class ProjectFile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	file_ext        = sq.Column(sq.String(16))
 	comments        = sq.Column(sq.String(9999))
 
-	data     = sq.Column(sq.PickleType, info={'no_events': True})
-	audit    = sq.Column(sq.String(256))
-	_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+	data            = sq.Column(sq.PickleType, info={'no_events': True})
+	audit           = sq.Column(sq.String(256))
+	_thumbnail      = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+	_thumbnail2     = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
 	# children - Downstream PublishFile records ( ma > mb )
 	# parents - Upstream PublishFile records ( mb > ma )
@@ -1771,7 +1784,6 @@ class Activity(_b.EntityBase, DeclarativeBase):
 	ALTER TABLE `qshot4`.`activity` ADD INDEX `activity.user_id` (`user_id`);
 	*/
 	"""
-	_thumbnail  = sq.Column(sq.String(2048), default='', info={'no_events': True})
 	code        = sq.Column(sq.String(2048), default='', info={'no_events': True})
 	name        = sq.Column(sq.String(2048), default='', info={'no_events': True})
 
@@ -1786,17 +1798,19 @@ class Activity(_b.EntityBase, DeclarativeBase):
 	sequence_id  = sq.Column(sq.Integer, nullable=True)
 	shotname    = sq.Column(sq.String(256),  default='', info={'no_events': True})
 	shot_code   = sq.Column(sq.String(256),  default='', info={'no_events': True})
-	shot_id     = sq.Column(sq.Integer,                 info={'no_events': True})
-	take_code   = sq.Column(sq.String(64),  default='', info={'no_events': True})
-	take_id     = sq.Column(sq.Integer,                 info={'no_events': True})
-	version_code= sq.Column(sq.String(256), default='', info={'no_events': True})
-	version_id  = sq.Column(sq.Integer,                 info={'no_events': True})
-	event_id    = sq.Column(sq.Integer,                 info={'no_events': True})
+	shot_id     = sq.Column(sq.Integer,                  info={'no_events': True})
+	take_code   = sq.Column(sq.String(64),  default='',  info={'no_events': True})
+	take_id     = sq.Column(sq.Integer,                  info={'no_events': True})
+	version_code= sq.Column(sq.String(256), default='',  info={'no_events': True})
+	version_id  = sq.Column(sq.Integer,                  info={'no_events': True})
+	event_id    = sq.Column(sq.Integer,                  info={'no_events': True})
 
 	group       = sq.Column(sq.String(256),   info={'no_events': True})
 	text        = sq.Column(sq.Unicode(6666), info={'no_events': True})
 	data        = sq.Column(sq.PickleType,    info={'no_events': True})
-	date1       = sq.Column(sq.DateTime,                 info={'no_events': True})
+	date1       = sq.Column(sq.DateTime,      info={'no_events': True})
+	_thumbnail  = sq.Column(sq.String(2048), default='', info={'no_events': True})
+	_thumbnail2 = sq.Column(sq.String(2048), default='', info={'no_events': True})
 
 	@sq.orm.validates('data')
 	def _validate_data(self, key, value):
