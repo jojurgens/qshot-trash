@@ -1,0 +1,169 @@
+from qshot.qt import QtGui
+import qshot.gui.pages.details_widgets as details_widgets
+import qshot.gui.pages.details_scratch as scratch
+import qshot.gui.tagEditor2 as tagEditor2
+import qshot.qt.widgets.auto_resizing_text_edit as auto_resizing_text_edit
+
+
+# TODO: Different widgets have slightly diferent signals and behaviour.
+
+# For example, LineEdit has both valueChanged and looseFocus. I'm not sure
+# _onTextChanged > is even called
+
+def connectWidgetToSave(self, name, widget):
+	"""Adapted from messy ugly ShotDetails `_obfuscate_ShotDetails__connect_editSignal_to_setDirty`.
+	TRying to clean up this damn mess"""
+	#for name, widget in self.widgets().items():
+	#if 'thumbnail' in name:
+	#	continue
+
+##	if self.pconfig.HOTKEYS:
+##		hotkey = self.pconfig.CONFIG.get(name,
+##	                    self.pconfig.CONFIG.get('f_'+name, {})).get('hotkey')
+##
+##		if hotkey:
+##			def focusBunny(widget):
+##				widget.setFocus()
+##			action = QtGui.QAction(DADDY)
+##			action.setShortcut(hotkey)
+##			action.triggered[bool].connect(lambda x, w=widget: focusBunny(w)) # pyobfuscate
+##			DADDY.addAction(action)
+
+	if isinstance(widget, details_widgets.ComboBox):
+		# The ComboBox custom widgets emits signals for changes to lineEdit as well.
+		# Use this for all editable combos
+		# do we need editFinished or does it emit currentIndexChanged
+		print 'Connect form combo', widget.objectName()
+		widget.valueChanged.connect(lambda *x: self.emitChanged())
+
+	elif isinstance(widget, QtGui.QComboBox):
+		print 'Connect standard combo', widget.objectName()
+		widget.currentIndexChanged[str].connect(lambda *x: self.emitChanged())
+
+	elif isinstance(widget, (details_widgets.CompletionTextEdit,
+                             details_widgets.LineEdit)):
+		print 'Connect custom lineEdit', widget.objectName()
+		widget.looseFocus.connect(lambda: self.emitChanged())
+
+	elif isinstance(widget, (QtGui.QCheckBox)):
+		print 'Connect custom checkBox', widget.objectName()
+		widget.toggled[bool].connect(lambda *x: self.emitChanged())
+
+	elif isinstance(widget, (tagEditor2.TagEditor)):
+		print 'Connect custom TagEditor', widget.objectName()
+		widget.valueChanged.connect(lambda *x: self.emitChanged())
+
+	elif isinstance(widget, auto_resizing_text_edit.AutoResizingTextEdit):
+		widget.looseFocus.connect(lambda *x: self.emitChanged())
+
+	else:#f isinstance(QtGui.QWidget) and hasattr(widget, 'setText'):
+		print TypeError("98981 - unsupported widget type: '%s' (%s)" \
+	                    % (name, str(widget)))
+
+def emitBadaBing(self, saved_changes):
+	for k, v in saved_changes.items():
+		if k!= 'id':
+			args = {'column': {'code': k},
+			        'rowdata': self.current_entity,
+			        'value': v,
+			        'highlight': True}
+			self.widget.formSaved.emit(args)
+
+##	self.GRID._on_data_edited({'column': {'code':colname},
+##			                   'rowdata': self.current_entity,
+##			                   'value':
+##
+##                              rowdata = {
+##                                  'entity_type': 'Shot',
+##                                  'id': int(self.gui.f_id.text())},
+##                              value = value,
+##                              highlight = True)
+
+
+_THUMBNAILS = {
+    'professional': {'thumbnail_source_filesize': 134, 'thumbnail_sizes': [(300, 300)], 'thumbnail_origin': 'S:/pipeline/qshot_storage/misc/people/armando.jpg', 'thumbnail_path': u'S:/pipeline/qshot_storage/thumbnails/User/826/thumbnail_%i.jpg', 'thumbnail_date': '2013-10-03 15:59:01', 'thumbnail_source_date': '2013-10-03 15:58:57', 'thumbnail_source': 'S:/pipeline/qshot_storage/thumbnail_source/User/826/armando.jpg', 'thumbnail_source_dimensions': (720, 720)},
+    'anonymous': {'thumbnail_source_filesize': 69.29, 'thumbnail_sizes': [(320, 320)], 'thumbnail_fit': 'square', 'thumbnail_origin': 'S:/pipeline/qshot_storage2/thumbnails/HACK SHIT/User/889/thumbnail_320.png', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/HACK SHIT/User/906/thumbnail_320.png', 'thumbnail_date': '2016-05-26 15:35:22', 'thumbnail_source_date': '2015-11-02 11:41:53', 'thumbnail_source': 'S:/pipeline/qshot_storage2/thumbnail_source/User/906/thumbnail_320.png', 'thumbnail_source_dimensions': (320, 320)},
+    'eisenstein': {'thumbnail_source_filesize': 65.22, 'thumbnail_sizes': [(320, 320)], 'thumbnail_fit': 'square', 'thumbnail_origin': 'S:/pipeline/qshot_storage/thumbnails/User/829/thumbnail_320.png', 'thumbnail_path': 'S:/pipeline/qshot_storage/thumbnails/User/308/thumbnail_320.png', 'thumbnail_date': '2014-08-28 17:33:02', 'thumbnail_source_date': '2014-06-02 14:24:01', 'thumbnail_source': 'S:/pipeline/qshot_storage/thumbnail_source/User/308/thumbnail_320.png', 'thumbnail_source_dimensions': (320, 320)},
+    'mack':{'thumbnail_source_filesize': 131.87, 'thumbnail_sizes': [(320, 320)], 'thumbnail_fit': 'square', 'thumbnail_origin': 'c:/users/joju/appdata/local/temp/screengrab_jo_2016-05-26_15.34.36.png', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/HACK SHIT/User/15/thumbnail_320.png', 'thumbnail_date': '2016-05-26 15:36:23', 'thumbnail_source_date': '2016-05-26 15:34:43', 'thumbnail_source': 'S:/pipeline/qshot_storage2/thumbnail_source/User/15/screengrab_jo_2016-05-26_15.34.36.png', 'thumbnail_source_dimensions': (291, 259)},
+    'student': {'thumbnail_source_filesize': 1397, 'thumbnail_sizes': [(300, 300)], 'thumbnail_date': '2013-07-27 16:10:12', 'thumbnail_path': u'S:/pipeline/qshot_storage/thumbnails/Project/204/thumbnail_%i.jpg', 'thumbnail_origin': 'S:/pipeline/qshot_storage/misc/people/2007/c20d 16100.JPG', 'thumbnail_source_date': '2013-07-27 15:52:16', 'thumbnail_source': 'S:/pipeline/qshot_storage/thumbnail_source/User/204/c20d 16100.JPG', 'thumbnail_source_dimensions': (2336, 2336)}
+    }
+for thumb in _THUMBNAILS.values():
+	thumb['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
+	                          for k,v in thumb.items() if k.startswith('thumbnail_'))
+
+if 1:
+	import time
+	def FIND(self, filters):
+		import qshot.sql.model as m
+		import qshot.sql.helpers as sqh
+		query = m.Candidate.query().order_by(m.Candidate.code)
+		if filters['search_text']:
+			C = m.Candidate
+			text = filters['search_text'].replace('*', '%')
+			text = '%{0}%'.format(text)
+
+			query = query.filter(m.OR(C.name.like(text),
+			                          C.main_text.like(text),
+			                          C.additional_info.like(text),
+			                          C.nationality.like(text),
+			                          C.city.like(text),
+			                          C.position.like(text),
+			                          C.position_tags.like(text),
+			                          C.worked_at_tags.like(text),
+			                          C.tagstr.like(text),
+			                          C.strengths.like(text)))
+
+##	##		if filters['active'] and filters['long_gone']:
+##	##			query = query.filter(m.or_(m.Candidate.active==True,
+##	##			                           m.Candidate.long_gone==True))
+##	##		elif not filters['active'] and not filters['long_gone']:
+##	##			query = query.filter(m.or_(m.Candidate.active==True, m.Candidate.long_gone==True))
+##
+##
+##		if filters.get('conditions'):
+##			# HACKY SCHMACKY
+##			query = query.filter(m.Candidate.id.in_(filters['conditions']['conditions'][0][2]))
+##
+##		elif filters:
+##			if filters['search_text']:# and len(filters['search_text'])>2:
+##				clauses, text = [], filters['search_text'].replace('*', '%')
+##				if len(text)<3:
+##					for k in ('firstname', 'lastname'):
+##						clauses.append(getattr(m.Candidate, k).like('{0}%'.format(text)))
+##				else:
+##					clauses.append(m.Candidate.name.like(text))
+##				query = query.filter(m.or_(*clauses))
+##
+##			if filters['active']:
+##				query = query.filter(m.Candidate.active==True)
+##			if filters['assign_tasks']:
+##				query = query.filter(m.Candidate.assign_tasks==True)
+##			if filters.get('location'):
+##				query = query.filter(m.Candidate.location==filters['location'])
+##			if not filters['long_gone']:
+##				query = query.filter(m.Candidate.long_gone==False)
+
+		querystr = sqh.format_query(query)
+
+		tm = time.time()
+		entities = sqh.execute(querystr)
+
+		#sqh.print_query(query)
+		print 'Candidate QUERY', time.time()-tm
+
+		tm = time.time()
+		#entities = [e.extract() for e in entities]
+		for e in entities:
+			e['entity_type'] = 'Candidate'
+			e['projectname'] = 'Candidate-hack #9302'
+			if e['category']=='Outside Europe':
+				e['thumbnail'] = _THUMBNAILS['eisenstein']
+			elif e['category']=='Student':
+				e['thumbnail'] = _THUMBNAILS['mack']
+			elif e['category']=='Professional':
+				e['thumbnail'] = _THUMBNAILS['professional']
+			else:
+				e['thumbnail'] = _THUMBNAILS['anonymous']
+			e['_thumbnail'] = str(e['thumbnail'])
+		#prinxt 'Candidate EXTRACT', time.time()-tm
+		return entities

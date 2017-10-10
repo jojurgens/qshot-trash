@@ -278,6 +278,17 @@ class EntityPage_Gui(object):
 		self.page_layout.mainSplitter_rightLayout.addWidget(rightSplitter)
 		return self.sidePanel
 
+	"""
+	
+
+		if config['page_type']=='Candidate':
+			import qshot.entities.candidate.form.candidate_form as form
+			self.form = form.Form(self.widget, self.APP)
+			self.form.widget.formSaved.connect(lambda x: self.GRID._on_data_edited(**x))
+			TAB.addTab(self.form.widget,
+		               qicons.shotgun.User.getQIcon(),
+		               'Details')
+	"""
 	def __BUILD_NOTES():
 		if config.get('has_notes'):
 			# notebranch

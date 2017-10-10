@@ -654,13 +654,6 @@ class Output(_properties_mixin.Output_PropertiesMixin):
 ##	print 'comp  ', output.comp
 
 
-import time
-tm = time.time()
-from qshot.projectpaths import ProjectPaths, Output
-print 'import', round(time.time()-tm, 3)
-
-
-
 
 
 if __name__=='__main__':

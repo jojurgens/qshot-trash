@@ -35,12 +35,12 @@ import qshot.gui.pages.entity_page
 tm = loggers._time_load('entity_page', tm)
 import qshot.config as CONFIG
 
-_TOP_PAGES = ('Help', 'Project', 'User', 'MyTasks', 'Task', 'Note', 'Ticket', 'Qube')
-
 class PageManager(QtGui.QWidget):
 
-	pages = {'Help': None,
-
+	pages = {
+	    	 'standalone_pages': ('Help', 'Project', 'MyTasks', 'Tasks',
+	                              'User', 'Note', 'Ticket', 'Candidate', 'Qube'),
+			 'Help': None,
 	         'Note':{},
 	         'Cut':{},
 	         'Task':{},
@@ -48,6 +48,7 @@ class PageManager(QtGui.QWidget):
 	         'MyTasks': None,
 	         'Ticket': None,
 	         'User': None,
+	         'Candidate': None,
 	         'Qube': None,
 
 	         'Overview': {},
@@ -110,7 +111,7 @@ class PageManager(QtGui.QWidget):
 		self.stackedLayout.setCurrentWidget(self.emptyWidget)
 
 		# single pages (top bar, not project specific)
-		if etype in _TOP_PAGES:
+		if etype in self.pages['standalone_pages']:
 			#if etype=='Project':
 			page = self.pages[etype] = \
 			    self.add_entity_page(etype, CONFIG.default_projects['NO_PROJECT'])
@@ -261,6 +262,7 @@ class PageManager(QtGui.QWidget):
 		self.__debug('')
 
 		previous_page = self.currentPage()
+		standalone_pages = self.pages['standalone_pages']
 
 
 
@@ -270,10 +272,10 @@ class PageManager(QtGui.QWidget):
 				if previous_page.page_type=='Task' \
 				   and page_type=='MyTasks':# blahhrgggh - probably redundant
 					return True
-				if previous_page.page_type in _TOP_PAGES \
+				if previous_page.page_type in standalone_pages \
 				   and previous_page.page_type == page_type:
 					return True
-				elif page_type not in _TOP_PAGES\
+				elif page_type not in standalone_pages\
 				     and previous_page.page_type == page_type\
 				     and previous_page.projectname == project['code']:
 						return True
@@ -292,11 +294,11 @@ class PageManager(QtGui.QWidget):
 			if previous_page.page_type=='Task' and page_type=='MyTasks':# blahhrgggh - probably redundant
 				self.__debug('same page 0')
 				return previous_page
-			if previous_page.page_type in _TOP_PAGES:
+			if previous_page.page_type in standalone_pages:
 				if previous_page.page_type == page_type:
 					self.__debug('same page 1')
 					return previous_page
-			elif page_type not in _TOP_PAGES\
+			elif page_type not in standalone_pages\
 		         and (previous_page.page_type, previous_page.projectname) == (page_type, project['code']):
 				self.__debug('same page 2')
 				return previous_page
@@ -306,12 +308,12 @@ class PageManager(QtGui.QWidget):
 		# hack for library projects that should only have asset page
 		if project and project['code'] in ('All', 'qvisten_assets', 'qvisten_characters',
 		                                   'assetlib', 'assetlib_demo', 'mayarigs')\
-		   and page_type not in _TOP_PAGES:
+		   and page_type not in standalone_pages:
 			self.__debug('HACK: only show Asset page on AssetLib')
 			page_type = 'Asset'
 		self.signal_set_window_title.emit('')
 
-		if page_type in _TOP_PAGES:
+		if page_type in standalone_pages:
 			if not self.pages[page_type]:
 				page = self.add_page({'code': 'NO_PROJECT'}, page_type)
 			else:

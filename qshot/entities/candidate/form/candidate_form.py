@@ -1,0 +1,295 @@
+"""
+Create a form design in Qt Designer, where each form widgets is prefixed with
+`w_`. Qshot automatically populates the form with values for all widget it can
+find that match a key in the data being passed.
+
+To save the form, call Form.get_values(), which collects all input data in any
+`w_*` widgets. Then do your own magic with the collected data.
+"""
+from functools import partial
+import qshot
+from qshot.qt import QtCore, QtGui
+import qshot.qt.qthelpers as qth
+from qshot.entities.candidate.form import candidate_form_ui
+import qshot.entities.candidate.form.candidate_form_scratch as scratch
+
+class Form(object):
+	def __init__(self, parent, appx):
+		self.appx = appx
+		self.widget = FormWidget(parent, self)
+		self.widget.formChanged.connect(lambda x: self.save(x))
+		self.current_entity = None
+
+		import qshot.api.candidate as api_candidate
+		self._unique_form_values = api_candidate.UniqueValues().column_values()
+		self.widget.fillCombos(self._unique_form_values)
+
+
+	def load(self, columnConfig, rows):
+		if not rows:
+			self.widget.clear()
+			self.current_entity = None
+			return
+		else:
+			self.widget.populate(rows[0])
+			self.current_entity = rows[0]
+
+	def save(self, values=None):
+		if not self.current_entity:
+			return
+		values = values or self.widget.values()
+		changed_values=	{}
+		for k, v in values.items():
+			if k not in self.current_entity:
+				qshot.PRINT('BADABOOM - %s: %s' % (k, v))
+				continue
+			if k in ('id','ID', '_thumbnail', 'thumbnail', 'code'):
+				continue
+			if self.current_entity[k] != v\
+			   and not (self.current_entity[k] in ('',None) and v in ('',None)):
+				changed_values[k] = v
+
+		if not changed_values:
+			self.widget.showPopupMessage('No changes to save')
+			return
+		#else:
+
+		self.widget.showPopupMessage('Save %s' % ', '.join(sorted(changed_values.keys())))
+
+		saved_changes = {}
+		from qshot.sql.model import Candidate
+		cand = Candidate.find_one(Candidate.id==self.current_entity['id'])
+		for k, v in changed_values.items():
+			if v != cand[k]:
+				cand[k] = v
+				self.current_entity[k] = v
+				saved_changes[k] = v
+		cand.commit()
+		saved_changes['id'] = self.current_entity['id']
+		#self.widget.formSaved.emit(saved_changes)
+		scratch.emitBadaBing(self, saved_changes)
+
+	def show(self):
+		import qshot.qt.darkscheme
+		qshot.qt.darkscheme.applyScheme(self.widget)
+		self.widget.show()
+
+
+class FormWidget(QtGui.QFrame):
+	formChanged = QtCore.Signal(dict)
+	formSaved = QtCore.Signal(dict)
+
+	def __init__(self, parent, daddy):
+		super(FormWidget, self).__init__(parent)
+		self.daddy = daddy
+		self._popupMessageWidget = None
+		self._loadingForm = False
+
+		self.gui = candidate_form_ui.Ui_Frame()
+		self.gui.setupUi(self)
+		self.gui.messageBox.hide()
+
+
+		# All widgets in the ui file that we inted to populate with data are
+		# prefixed with w_
+		self.widgets = dict((name[2:], widget) \
+		                    for name, widget in self.gui.__dict__.items() \
+		                    if name.startswith('w_'))
+
+		self._connectWidgetsToSave()
+
+		# Qt Designer doesn't set layout properly on , so child widgets may not be
+		# bound to the edges of the parent widget correctly. We can't be sure what
+		# the name of the top layout is when regenerating the ui file in the
+		# future, so should find a better solution to this (maybe look for the
+		# layout that has the expected children)
+
+		# edit: First this worked and now it doesn't. Damnit. Have to put a QSpacer
+		# at the end, which adds some ugly extra space under the last widget
+		self.setLayout(self.gui.verticalLayout_12)
+		self.gui.scrollAreaWidgetContents.setLayout(self.gui.verticalLayout_6)
+
+		#self.gui.b_create.clicked.connect(self._connectWidgetsToSave)
+
+		self.ksdjhsjh = qth.makeAction(self, 'JJHJHJ', self._connectWidgetsToSave, shortcut='Alt+s')
+
+	# --------------------------------------------------------------------------
+	# LOAD FORM
+
+	def load(self, *args, **kwargs):
+		"""EntityPage._onSwitchTabsRight() calls load on the actual widget (this class),
+		so this is a cheap hack to pass responsibility up to the Form class"""
+		if (args, kwargs) == (([],), {}):
+			return
+		self.daddy.load(*args, **kwargs)
+
+	def clear(self):
+		for name, widget in self.widgets.items():
+			self.setWidgetValue(widget, name, None)
+
+	def populate(self, values):
+		self._initialValues = values
+		self._loadingForm = True
+		QtCore.QTimer.singleShot(1000, lambda: setattr(self, '_loadingForm', False))
+
+		if not values:
+			clear(self)
+			return
+
+		for name, widget in self.widgets.items():
+			if name in values:
+				self.setWidgetValue(widget, name, values[name])
+		#self._loadingForm = False
+
+	def fillCombos(self, values):
+		self._loadingForm = True
+		QtCore.QTimer.singleShot(1000, lambda: setattr(self, '_loadingForm', False))
+		for k, columnValues in values.items():
+			widget = getattr(self.gui, 'w_'+k, None)
+			if widget is None:
+				print 'fillCombo ERROR: w_'+k
+			elif isinstance(widget, QtGui.QComboBox):
+				widget.addItem('')
+				for entry in columnValues:
+					widget.addItem(entry)
+		self._loadingForm = False
+
+
+	def setWidgetValue(self, widget, name, value):
+		onOffCheckBox = getattr(self, 'cb_'+name, None)
+		onOff = onOffCheckBox.checked() if onOffCheckBox else None
+
+		if value is None:
+			if isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox)):
+				qth.setValue(widget, -1)
+				widget._defaultValue = None
+			elif isinstance(widget, QtGui.QDateEdit):
+				widget.setDate(QtCore.QDate.currentDate())
+				widget._defaultValue = None
+				if onOffCheckBox:
+					onOffCheckBox.setChecked(False)
+				return
+
+		if hasattr(widget, 'setValue'):
+			widget.setValue(value)
+		elif isinstance(widget, QtGui.QComboBox):
+			if value in (None,'',' ','  ','   '):
+				widget.setCurrentIndex(0)
+			else:
+				qth.setComboValue(widget, value, blockSignals=None, addMissing=True)
+		else:
+			qth.setValue(widget, value)
+
+		widget._defaultValue = value
+
+	# --------------------------------------------------------------------------
+	# SAVE FORM
+
+	def values(self):
+		values = {}
+
+		for name, widget in self.widgets.items():
+			onOffCheckBox = getattr(self.gui, 'cb_'+name, None)
+			if onOffCheckBox:
+				if onOffCheckBox.isChecked():
+					values[name] = qth.getValue(widget)
+			else:
+				try:
+					values[name] = qth.getValue(widget)
+				except Exception as err:
+					print 'Error on widget w_%s: %s' % (name, repr(err))
+
+		return values
+
+# Not sure, but formWidget should probably just return its values, and have Form
+# figure out what has changed
+##	def changedValues(self):
+##		changedValues =	{}
+##		currentValues = self.values()
+##		for k, v in currentValues.items():
+##			if self._initialValues[k] != v\
+##			   and (self._initialValues[k] not in ('',None) and v not in ('',None)):
+##				changedValues[k] = v
+##		return changedValues
+
+	def emitChanged(self):
+		if not self._loadingForm:
+			self.formChanged.emit(self.values())
+
+
+	def showPopupMessage(self, text, timeout=2000, force=False):
+		from qshot.qt.gpl.message import PopupMessageWidget
+		if self._popupMessageWidget:
+			self._popupMessageWidget.hide()
+			self._popupMessageWidget.deleteLater()
+		if isinstance(text, (list, tuple)):
+			text = '<br>'.join(text)
+		self._popupMessageWidget = PopupMessageWidget(self)
+		self._popupMessageWidget.showMessage(text, timeout=timeout)
+		pos = self.x()+self.width()-20 - self._popupMessageWidget.width()
+		self._popupMessageWidget.updatePosition(QtCore.QPoint(pos,0))
+
+
+	def _connectWidgetsToSave(self):
+		reload(scratch)
+		for name, widget in self.widgets.items():
+			scratch.connectWidgetToSave(self, name, widget)
+
+
+
+
+	# Check if value has changed when widget looses focus, BEFORE emitting formChanged()
+	# Not implemented, so for the time being, just make Form.save() figure out
+	# if anything actually has been changed
+	##def widgetLostFocus(self, widget, value):
+	##	"""Called when ``looseFocus`` is emitted by the EditWidgets.
+	##	This fires off ``save``."""
+	##	key = widget.objectName()[2:]
+	##	self.__debug(key)
+    ##
+	##	if widget._defaultValue in (None, '') and value in (None,''):
+	##		return
+	##	if widget._defaultValue != value:
+	##		self.DADDY.save(widget, value)
+	##	elif key == 'sm_prop_anim' and (widget._defaultValue or value):
+	##		print 'SKIP %s: old/new value: %s/%s' % (key, widget._defaultValue, value)
+
+##	path_fields = dict((name[2:], widget) for name, widget in self.gui.__dict__.items() \
+##                  if name.startswith('f_path'))
+
+##	if hasattr(self.gui,'title_label'):
+##		if self.multi_selected:
+##			self.gui.title_label.setText('%i Projects selected'%len(rows))
+##		else:
+##			name, year = rows[0]['name'], rows[0]['year']
+##			if year and year not in name:
+##				name = '%s (%s)' % (name, year)
+##			self.gui.title_label.setText(name)
+##
+##	self.gui.f_id.setText(','.join(map(str, [row['id'] for row in rows])))
+
+##def set_widget_value(self, name, widget, rows):
+##	if self.multi_selected:
+##		values = [row[name] for row in rows]
+##		multiple_values = not all([v==values[0] for v in values[1:]])
+##		if multiple_values:
+##			if isinstance(widget, QtGui.QLineEdit):
+##				widget.setText('multiple values')
+##
+##			elif isinstance(widget, QtGui.QComboBox):
+##				widget._QCombo_setMultiCock(widget, True)
+##
+##			else:
+##				print 'multiple_values', name, widget
+##		else:
+##			if isinstance(widget, QtGui.QComboBox):
+##				widget._QCombo_setMultiCock(widget, False)
+##			qth.setValue(widget, rows[0][name])
+##
+##	else:
+
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+	widget = Form(None, None)
+	widget.show()
+	app.exec_()

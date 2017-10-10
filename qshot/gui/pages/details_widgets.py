@@ -48,6 +48,10 @@ TagWidget = tagEditor2.Editor2
 class LineEdit(QtGui.QLineEdit):
 	valueChanged = QtCore.pyqtSignal(object, unicode)
 	looseFocus = QtCore.pyqtSignal(object, unicode)
+
+	# TODO: A bit confusing that valueChanged and looseFocus have overlapping functionality.
+	# I'm not sure _onTextChanged > is even called
+
 	__debug = register_logger(_LOGNAME+'.LineEdit').debug
 	__debug2 = lambda *x: x
 

@@ -335,22 +335,24 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 
 		if role == Qt.DisplayRole:
-			# The actual text that will be shown in the field
-			if qgrid_config.MODELTEST:
-				if isinstance(cell, basestring):
-					raise TypeError('cell is string')
 			# DEPRECATE CELL
+			# The actual text that will be shown in the field
+			##if qgrid_config.MODELTEST:
+			##	if isinstance(cell, basestring):
+			##		raise TypeError('cell is string')
 			##if cell.value_display != 'MISSING DATA PLACEHOLDER' \
 			##   and cell.value_display != cellDataX['display']:
 			##	if colConfigX.code not in ('created_at',):
 			##		raise RuntimeError('cell.value_display mismatch')
-			return cell.value_display
+			return cellDataX['display']
 
 		elif role == Qt.EditRole:
-			# The data to show when editing the field
-			editValue = cell.get('value_edit', cell.get('value'))
-			if editValue != cellDataX['edit']:
-				raise RuntimeError('cell.value_edit mismatch')
+			# DEPRECATE CELL
+			## The data to show when editing the field
+			##editValue = cell.get('value_edit', cell.get('value'))
+			##if editValue != cellDataX['edit']:
+			##	raise RuntimeError('cell.value_edit mismatch')
+			return cellDataX['edit']
 
 		elif role == Qt.ToolTipRole:
 			if colConfigX.setters['tooltip']:

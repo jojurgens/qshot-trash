@@ -454,7 +454,60 @@ class qWidget(_QWidget_QLayout_base, QtGui.QWidget):
 		layout.addItem(spacerItem)
 		return spacerItem
 
+"""
+class Label(_Base, QtGui.QLabel):
+	# args can be text, parent- or just parent
+	def __init__(self, parent,
+	             thirdArgCantBeStringHack = None,
+	             objectName = '',
+	             value = None,
+	             minimumWidth = None,
+	             minimumHeight = None,
+	             maximumWidth = None,
+	             maximumHeight = None,
+	             fixedSize = None,
+	             focusPolicy = Qt.NoFocus,
+	             styleSheet = '',
+	             tip = None,
+	             toolTip = None,
+	             statusTip = None,
+	             noFocus = False,
+	             enabled = None,
+	             disabled = None,
+	             visible = True,
+	             onChanged = None,
+	             parentLayout = None,
+	             APP = None,
+	             debugColor = 'yellow',
+	             **kwargs):
+		if thirdArgCantBeStringHack is not None:
+			raise qshot.ArgumentError('thirdArgCantBeStringHack')
+		QtGui.QLabel.__init__(self, parent)
+		if value and kwargs.get('text'):
+			raise qshot.ArgumentError('Cannot pass both text and value')
+		elif not value:
+			value = kwargs.get('text')
 
+		kwargs = locals().copy()
+		kwargs.update(kwargs.pop('kwargs'))
+		del(kwargs['self'])
+		_Base.__init__(self, **kwargs)
+
+	def setValue(self, text):
+		self.setText(text)
+##		if len(args)==2:
+##			assert isinstance(args[0], basestring)
+##			assert isinstance(args[1], QtGui.QWidget)
+##			parent, text = args
+##		elif len(args) == 1:
+##			text = args[0]
+##			super(Label, self).__init__(args[0], **kwargs)
+##			self.setText(text)
+##			if isinstance(args[0], basestring):
+##				super(Label, self).__init__(
+##		super(EllideLabel, self).__init__(parent, **kwargs)
+##		self._text = ''
+"""
 
 
 class Label(_Base, QtGui.QLabel):
@@ -477,6 +530,8 @@ class Label(_Base, QtGui.QLabel):
 ##				super(Label, self).__init__(
 ##		super(EllideLabel, self).__init__(parent, **kwargs)
 ##		self._text = ''
+	def setValue(self, text):
+		self.setText(text)
 
 
 class EllideLabel(Label):
