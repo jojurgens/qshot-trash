@@ -791,7 +791,7 @@ def get_html(entity_type, entities, options=None):
 		if 'Created Version' in x['name'] or 'Created Shot' in x['name']:
 			thumbnail = ''
 			if x['_thumbnail']:
-				thumbnail = qshot._eval_thumbnail(x)
+				thumbnail = qshot._extract_thumbnail(x)
 				x['thumbnail'] = '<IMG SRC="file:///%s">' % (thumbnail['thumbnail_path'] % 64)
 			else:
 				x['thumbnail'] = ''

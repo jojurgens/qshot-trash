@@ -9,7 +9,7 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 
-from qshot import Path
+from qshot import Path, _extract_thumbnail
 import datetime
 from qshot.api.find import fancyfind
 import qshot.reader2 as read
@@ -31,9 +31,9 @@ def go_baby(projectname):
 		for s in seq.shots:
 			if s.version_latest:
 				if s.version_latest['_thumbnail']:
-					shot_thumbnails.append(eval(s.version_latest['_thumbnail']))
+					shot_thumbnails.append(_extract_thumbnail(s.version_latest))
 			if s.code == seqthumb_sourceshot:
-				seq_thumbnail = eval(s.version_latest['_thumbnail'])
+				seq_thumbnail = _extract_thumbnail(s.version_latest)
 			if len(shot_thumbnails)<3:
 				continue
 

@@ -750,7 +750,7 @@ class EntityBase(Base):
 ##			if not self._thumbnail:
 ##				self._thumbnail_decoded = None
 ##			else:
-##				data = eval(self._thumbnail)
+##				data = qshot._extract_thumbnail(self)
 ##				if ',' in data['thumbnail_sizes']:
 ##					data['thumbnail_sizes'] = map(int, data['thumbnail_sizes'].split(','))
 ##
@@ -781,7 +781,7 @@ def extract_thumbnail(thumbnail_string, force=False):
 		return {}
 	else:
 		try:
-			data = eval(thumbnail_string)
+			data = qshot._extract_thumbnail(thumbnail_string)
 		except:
 			print 'Thumbnail extraction failed'# failed on %s %i' % (self.__tablename__, self.id)
 			return {}

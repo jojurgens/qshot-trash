@@ -7,24 +7,24 @@ import qshot.gui.thumbnail.thumbnail as thumbnail
 
 def set_project_on_assetfiles():
 	ASSETFILES = Assetfile.query(joinedload=['asset','project'])\
-	    .filter(or_(Assetfile.projectname=='', 
-	                Assetfile.projectname==None, 
-	                Assetfile.code=='', 
+	    .filter(or_(Assetfile.projectname=='',
+	                Assetfile.projectname==None,
+	                Assetfile.code=='',
 	                Assetfile.code==None))
 	ASSETFILES = sorted(ASSETFILES, key=lambda af: (af.projectname, af.path))
-	
-	
+
+
 	changed = False
 	for af in ASSETFILES:
 		if not af.project_id:
 			af.project = af.asset.project
 			changed = True
-	
+
 		if not af.projectname:
 			af.projectname = af.project.code
 			print af.projectname, af
 			changed = True
-	
+
 		if not af.code:
 			af.code = Path(af.path).name
 			changed = True
@@ -51,7 +51,7 @@ if __name__=='__main__':
 ##	print '\n%s\n%s' % (af.path_origin, af.path)
 ##
 ##	if af._thumbnail:
-##		thumb_entry = eval(af._thumbnail)
+##		thumb_entry = _extract_thumbnail(af._thumbnail)
 ##		thumb_entry['thumbnail_origin'] = af.path_origin
 ##		thumb_entry['thumbnail_source'] = af.path
 ##		af._thumbnail = str(thumb_entry)

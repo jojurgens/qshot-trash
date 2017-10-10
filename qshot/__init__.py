@@ -799,4 +799,22 @@ if __name__=='__main__':
 ####	print qshot.LoggedInUser.name
 ####	print qshot.LoggedInUser.user
 
-
+import datetime
+def _extract_thumbnail(entity):
+	if isinstance(entity, basestring):
+		text = entity
+	else:
+		text = entity['_thumbnail']
+	#if not text.startswith('{2}') or not text.endswith('%'):
+	#	try:
+	#		import rollbar
+	#	except:
+	#		_sys.path.append('c:/qvisten_pipeline/qshot/external')
+	#		import rollbar
+	#	rollbar.report_message('THUMNBNAIL FUCK!', 'error', None, {'thumbnail':text})
+	if text.startswith('{') and text.endswith('}'):
+		return eval(text)
+	else:
+		raise Exception('thumbnail')
+if __name__=='__main__':
+	_extract_thumbnail('sdlksldkl')
