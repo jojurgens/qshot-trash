@@ -12,9 +12,11 @@
 
 from qshot.qt.QtGui import QTextEdit, QSizePolicy
 from qshot.qt.QtGui     import QFontMetrics
-from qshot.qt.QtCore    import QSize
+from qshot.qt.QtCore    import QSize, Signal, QEvent
 
 class AutoResizingTextEdit(QTextEdit):
+	looseFocus = Signal()
+
 	def __init__(self, parent = None):
 		super(AutoResizingTextEdit, self).__init__(parent)
 
@@ -85,7 +87,16 @@ class AutoResizingTextEdit(QTextEdit):
 			widget_margins.bottom()
 		)
 
-		return QSize(original_hint.width(), minimum_height_hint)
+		#return QSize(original_hint.width(), minimum_height_hint)
+
+	def focusOutEvent(self, event):
+		self.looseFocus.emit()
+		super(AutoResizingTextEdit, self).focusOutEvent(event)
+
+##	def eventFilter(self, event):
+##		if event.type() == QEvent.FocusOut:
+##			self.looseFocus.emit()
+##		super(AutoResizingTextEdit, self).eventFilter(event)
 
 if __name__=='__main__':
 	class Ui_Form(object):
