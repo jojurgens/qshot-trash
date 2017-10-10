@@ -800,11 +800,13 @@ if __name__=='__main__':
 ####	print qshot.LoggedInUser.user
 
 import datetime
-def _extract_thumbnail(entity):
+def _extract_thumbnail(entity, sql=False):
 	if isinstance(entity, basestring):
 		text = entity
 	else:
 		text = entity['_thumbnail']
+	if not text:
+		return {}
 	#if not text.startswith('{2}') or not text.endswith('%'):
 	#	try:
 	#		import rollbar
@@ -813,8 +815,20 @@ def _extract_thumbnail(entity):
 	#		import rollbar
 	#	rollbar.report_message('THUMNBNAIL FUCK!', 'error', None, {'thumbnail':text})
 	if text.startswith('{') and text.endswith('}'):
-		return eval(text)
+		data = eval(text)
 	else:
 		raise Exception('thumbnail')
+
+	# Moved from sql.base.extract_thumbnail
+	if sql:
+		if ',' in data.get('thumbnail_sizes', ''):
+			data['thumbnail_sizes'] = map(int, data['thumbnail_sizes'].split(','))
+
+		data['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
+	                             for k,v in data.items() if k.startswith('filmstrip_'))
+		data['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
+	                             for k,v in data.items() if k.startswith('thumbnail_'))
+	return data
+
 if __name__=='__main__':
 	_extract_thumbnail('sdlksldkl')
