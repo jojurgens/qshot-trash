@@ -45,7 +45,7 @@ if os.path.exists('c:/python27/qvisten_pythons/qtake.exe'):
 
 QSHOT = qshot.ROOT
 OMNIBAR = False
-NUKE_BAT = r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE-jotest.bat'
+NUKE_BAT = r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'
 NUKE3 = True
 
 PROGRAMS  = {
