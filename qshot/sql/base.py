@@ -1,7 +1,6 @@
 # -*- coding: utf-8-*-
 __all__ = ['ArgumentError', 'Base', 'DeclarativeBase', 'ERROR', 'EntityBase',
-           'ProjectLink_mixin', 'SequenceLink_mixin', 'ShotLink_mixin',
-           'extract_thumbnail', 'RequiredFieldMissing']
+           'ProjectLink_mixin', 'SequenceLink_mixin', 'ShotLink_mixin', 'RequiredFieldMissing']
 
 import time
 import datetime as dt
@@ -214,8 +213,7 @@ class Base(object):
 		del(keys, k)
 
 		if '_thumbnail' in data and extract_thumbnails:
-			data['thumbnail'] = extract_thumbnail(self._thumbnail)
-			#del(data['_thumbnail'])
+			data['thumbnail'] = qshot._extract_thumbnail(self, sql=True)
 
 		if '_note_count' in data:
 			if data['_note_count']:
@@ -765,39 +763,39 @@ class EntityBase(Base):
 
 	@property
 	def thumbnail(self):
-		return extract_thumbnail(self._thumbnail)
+		return qshot._extract_thumbnail(self, sql=True)
 
 
-import qshot.config as qconfig
-def extract_thumbnail(thumbnail_string, force=False):
-	tm = time.time()
-##	if qconfig.LOAD_SETTINGS['defer_thumbs'] and not force:
+##import qshot.config as qconfig
+##def extract_thumbnail(thumbnail_string, force=False):
+##	tm = time.time()
+####	if qconfig.LOAD_SETTINGS['defer_thumbs'] and not force:
+####		qconfig.LOAD_SETTINGS['extract_thumbs'] += time.time()-tm
+####		return 'deferred'
+##	import datetime
+##	from qshot import Path
+##
+##	if not thumbnail_string or thumbnail_string=='deferred':
+##		return {}
+##	else:
+##		try:
+##			data = qshot._extract_thumbnail(thumbnail_string)
+##		except:
+##			print 'Thumbnail extraction failed'# failed on %s %i' % (self.__tablename__, self.id)
+##			return {}
+##		if not data:
+##			return {}
+##
+##		if ',' in data.get('thumbnail_sizes', ''):
+##			data['thumbnail_sizes'] = map(int, data['thumbnail_sizes'].split(','))
+##
+##		data['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
+##	                             for k,v in data.items() if k.startswith('filmstrip_'))
+##		data['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
+##	                             for k,v in data.items() if k.startswith('thumbnail_'))
 ##		qconfig.LOAD_SETTINGS['extract_thumbs'] += time.time()-tm
-##		return 'deferred'
-	import datetime
-	from qshot import Path
-
-	if not thumbnail_string or thumbnail_string=='deferred':
-		return {}
-	else:
-		try:
-			data = qshot._extract_thumbnail(thumbnail_string)
-		except:
-			print 'Thumbnail extraction failed'# failed on %s %i' % (self.__tablename__, self.id)
-			return {}
-		if not data:
-			return {}
-
-		if ',' in data.get('thumbnail_sizes', ''):
-			data['thumbnail_sizes'] = map(int, data['thumbnail_sizes'].split(','))
-
-		data['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
-	                             for k,v in data.items() if k.startswith('filmstrip_'))
-		data['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
-	                             for k,v in data.items() if k.startswith('thumbnail_'))
-		qconfig.LOAD_SETTINGS['extract_thumbs'] += time.time()-tm
-		#print data['thumbnail']['path']
-		return data
+##		#print data['thumbnail']['path']
+##		return data
 
 
 

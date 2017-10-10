@@ -52,7 +52,7 @@ class FilmStripCell(qshot.qgrid.data.Cell):
 			self.value, self.value_display, self.value_sort = {},'','zzzzzz'
 			return {}# super(FilmStripCell, self).set_data()
 		else:
-			self.value = value = base.extract_thumbnail(value, force=True) # __UGLY_OLD_SET_DATA
+			self.value = value = _extract_thumbnail(value, sql=True) # __UGLY_OLD_SET_DATA
 
 		#if value:
 ##		if isinstance(value, basestring):

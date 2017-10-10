@@ -245,8 +245,8 @@ def fuckface(func):
 			import qshot.lib.error_handling as liberr
 			stakk = liberr.stacktrace(err)
 			print '\n'.join(stakk)
-			#liberr.send_mail(subject='Fuckface made a booboo',
-		    #                 message='\n'.join(stakk))
+			##liberr.send_mail(subject='Fuckface made a booboo',
+			##                 message='\n'.join(stakk))
 			return
 		return res
 	return goddamn_idiot
@@ -369,7 +369,7 @@ def get_environment(sys_path=True):
 	import _qshot_core
 
 	syspath= sorted([p for p in sys.path if 'python2' not in p.lower()
-	                  and p.lower() not in ('c:/','c:\\')])
+	                 and p.lower() not in ('c:/','c:\\')])
 	syspath = '\n'.join(syspath)
 
 	syspath2= sorted([p for p in sys.path if 'python2' in p.lower()])
@@ -467,8 +467,8 @@ def _save_session_info():
 			values.append("'%s'" % value)
 		else:
 			values.append(str(value))
-	statement = 'INSERT INTO sessions (%s) VALUES (%s)' \
-	    % (','.join(cols), ','.join(values))
+	statement = ('INSERT INTO sessions (%s) VALUES (%s)'
+	             % (','.join(cols), ','.join(values)))
 	try:
 		result = sqh.execute(statement)
 	except Exception as err:
@@ -488,7 +488,7 @@ def _update_session_info(column, value):
 		if value in ('closed','restart'):
 			closed = ", closed='%s'" % _datetime.datetime.now()
 			statement = "UPDATE sessions set %s='%s'%s WHERE id=%i" \
-				% (column, value, closed, SESSION_ID)
+			    % (column, value, closed, SESSION_ID)
 		print statement
 		sqh.execute(statement)
 	except:
@@ -496,13 +496,13 @@ def _update_session_info(column, value):
 
 
 USER_SIGNATURES = {
-	'even':   'eho',
-	'alvaro': 'alv',
-	'kevin':  'ks',
-	'steven': 'sel',
-	'heidi':  'hei',
-	'marius.j': 'mj',
-	'martin':  'mask'
+    'even':   'eho',
+    'alvaro': 'alv',
+    'kevin':  'ks',
+    'steven': 'sel',
+    'heidi':  'hei',
+    'marius.j': 'mj',
+    'martin':  'mask'
 }
 
 class LoggedInUser(object):
@@ -575,8 +575,8 @@ class LoggedInUser(object):
 			cls._USERNAME = user
 			cls._USER = None
 		elif isinstance(user, dict) and user.get('shortname'):
-				cls._USERNAME = user['shortname']
-				cls._USER = None
+			cls._USERNAME = user['shortname']
+			cls._USER = None
 		else:
 			from qshot.sql.model import User
 			if isinstance(user, User):
@@ -609,8 +609,7 @@ class Command(object):
 		from qshot.qt import QtGui
 		if self.parent and message:
 			QtGui.QMessageBox.warning(self.parent, 'Warning',
-				                      message,
-			                          QtGui.QMessageBox.Ok)
+			                          message, QtGui.QMessageBox.Ok)
 
 			"""
 					if level=='info':
@@ -674,7 +673,7 @@ class Command(object):
 
 		import qshot.programs.dragon.create_take_gui as crui
 		crui.AngryBobby(self.parent, 'Fail fail fail',
-				        message, more_text='\n'.join(stack))
+		                message, more_text='\n'.join(stack))
 		self.raise_exception(x)
 
 	def registerGuiToMainWindow(self, what, gui):
@@ -825,9 +824,9 @@ def _extract_thumbnail(entity, sql=False):
 			data['thumbnail_sizes'] = map(int, data['thumbnail_sizes'].split(','))
 
 		data['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
-	                             for k,v in data.items() if k.startswith('filmstrip_'))
+		                         for k,v in data.items() if k.startswith('filmstrip_'))
 		data['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
-	                             for k,v in data.items() if k.startswith('thumbnail_'))
+		                         for k,v in data.items() if k.startswith('thumbnail_'))
 	return data
 
 

@@ -812,7 +812,7 @@ def find_tasks_new(filters, limit=CONFIG.TASK_TOTAL):
 				   and (defer == 'all' or defer <= len(raw_result)):
 					record[kk] = 'deferred'
 				else:
-					record[kk] = base.extract_thumbnail(v)
+					record[kk] = qshot._extract_thumbnail(v)
 			else:
 				if k.startswith('_'):
 					if v:
