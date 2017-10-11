@@ -784,39 +784,37 @@ class _Constants:
 	FPS_30 = 30
 constants = _Constants()
 
-
-if __name__=='__main__':
-	import qshot
-	print '\n'.join(sorted(dir(qshot)))
-##	print get_environment()['text']
-##	import qshot
-##	print qshot.LoggedInUser.name
-##	print qshot.LoggedInUser.user
-##	qshot.LoggedInUser.set_user('hege')
-##	print qshot.LoggedInUser.name
-##	print qshot.LoggedInUser.user
-####	print qshot.LoggedInUser.name
-####	print qshot.LoggedInUser.user
-
 import datetime
+try:
+	# ujson is a lot faster than standard json. msgpack is even faster when it
+	# comes to deserializing, but it's not completely reliable
+	import ujson as json
+except:
+	import json
+
 def _extract_thumbnail(entity, sql=False):
 	if isinstance(entity, basestring):
 		text = entity
-	else:
-		text = entity['_thumbnail']
-	if text in (None,{},'deferred',''):
+	elif entity['_thumbnail'] in (None,{},'deferred',''):
 		return {}
-	#if not text.startswith('{2}') or not text.endswith('%'):
-	#	try:
-	#		import rollbar
-	#	except:
-	#		_sys.path.append('c:/qvisten_pipeline/qshot/external')
-	#		import rollbar
-	#	rollbar.report_message('THUMNBNAIL FUCK!', 'error', None, {'thumbnail':text})
-	if text.startswith('{') and text.endswith('}'):
-		data = eval(text)
 	else:
-		raise Exception('thumbnail')
+		data = None
+		if isinstance(entity, dict):
+			if entity.get('_thumbnail2'):
+				data = json.loads(entity['_thumbnail2'])
+		elif getattr(entity, '_thumbnail2'):
+			data = json.loads(entity._thumbnail2)
+
+		if not data and entity['entity_type'] in ('Assetfile','Version'):
+			# go for it!
+			return {}
+
+		if not data:
+			text = entity['_thumbnail']
+			if text.startswith('{') and text.endswith('}'):
+				data = eval(text)
+			else:
+				raise Exception('thumbnail')
 
 	# Moved from sql.base.extract_thumbnail
 	if sql:
@@ -829,6 +827,10 @@ def _extract_thumbnail(entity, sql=False):
 		                         for k,v in data.items() if k.startswith('thumbnail_'))
 	return data
 
-
-if __name__=='__main__':
-	_extract_thumbnail('sdlksldkl')
+#if not text.startswith('{2}') or not text.endswith('%'):
+#	try:
+#		import rollbar
+#	except:
+#		_sys.path.append('c:/qvisten_pipeline/qshot/external')
+#		import rollbar
+#	rollbar.report_message('THUMNBNAIL FUCK!', 'error', None, {'thumbnail':text})

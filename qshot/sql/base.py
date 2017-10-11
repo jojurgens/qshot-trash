@@ -943,6 +943,36 @@ class ShotLink_mixin(object):
 		#events.set(self, shot.id, self.shot_id, 'shot_id')
 		return shot
 
+try:
+	# ujson is a lot faster than standard json. msgpack is even faster when it
+	# comes to deserializing, but it's not completely reliable
+	import ujson as json
+except:
+	import json
+
+from qshot import Path
+import datetime
+class Thumbnail_mixin(object):
+	"""Mixin for entitities that have thumbnails, dealing with various Json issues"""
+	_thumbnail     = sq.Column(sq.VARCHAR(2048))
+	_thumbnail2    = sq.Column(sq.VARCHAR(2048))
+
+	@sq.orm.validates('_thumbnail')
+	def _validate_thumbnail(self, key, value):
+		if value in (None,'',{}):
+			self._thumbnail = None
+			return None
+		data = eval(value)
+		data.pop('thumbnail', None)
+		data.pop('filmstrip', None)
+##		for k,v in data.items():
+##			if isinstance(v, (datetime.date, datetime.datetime)):
+##				data[k] = str(v)
+		text = json.dumps(data)
+		data2 = json.loads(text)
+		self._thumbnail2 = text
+		return value
+
 if __name__ == '__main__':
 	print sorted([x for x in globals().copy()\
 				  if not x.startswith('_')

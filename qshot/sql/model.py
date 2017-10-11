@@ -440,8 +440,9 @@ class Asset(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 # ==============================================================================
 
-
-class Assetfile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
+class Assetfile(_b.EntityBase, DeclarativeBase,
+                _b.ProjectLink_mixin,
+                _b.Thumbnail_mixin):
 	__tablename__ =  'Assetfile' # two caps! case sensitive pain
 	name           = sq.Column(sq.Unicode(256), nullable=True)
 	type           = sq.Column(sq.Unicode(256), nullable=True)
@@ -462,8 +463,8 @@ class Assetfile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	version        = sq.Column(sq.Unicode(256), nullable=True)
 	data           = sq.Column(sq.PickleType)
 	show_in_project_gallery = sq.Column(sq.Boolean, default=0)
-	_thumbnail     = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
-	_thumbnail2    = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+	#_thumbnail     = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+	#_thumbnail2    = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
 	def extract(self, extract_thumbnails=True):
 		data = super(Assetfile, self).extract(extract_thumbnails)
