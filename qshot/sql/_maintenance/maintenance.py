@@ -88,6 +88,12 @@ class MaintenanceApp(qshot.core.Application):
 
 	def set_seq_tasks(self, projectname):
 		import qshot.sql._maintenance.set_seq_tasks2 as set_seq_tasks2
+<<<<<<< Updated upstream
+=======
+		#if projectname=='solan3':
+		#	print 'No seq tasks on solan3 yet'
+		#	return
+>>>>>>> Stashed changes
 		##LOG('set_seq_tasks: '+projectname)
 		set_seq_tasks2.run(projectname)
 
@@ -107,39 +113,57 @@ def timing(func):
 		return result
 	return wrapper
 
+_TASK_USERS_API_TEST = False
+def _cleanup_task_users_get_stuff(projectname):
+	tm = time.time()
+	if projectname:
+		tasks = m.Task.find(m.Task.projectname==projectname,
+	                        #m.Task.usernames != '',
+	                        joinedload=['users'])
+	else:
+		tasks = m.Task.find(m._not(m.Task.projectname.in_(SKIP_PROJECTS)),
+	                        #m.Task.usernames != None,
+	                        #m.Task.usernames != '',
+	                        joinedload=['users'])
+	print 'Found %i db  tasks in %s seconds' % (len(tasks), round(time.time()-tm, 3))
+
+	
+	if _TASK_USERS_API_TEST:
+		tm = time.time()
+		if projectname:
+			api_tasks  = api.find('Task', [['projectname','is',projectname]])
+		else:
+			api_tasks  = api.find('Task', [['projectname','is_not',SKIP_PROJECTS]])
+		api_tasks.execute()
+		print 'Found %i api tasks in %s seconds' % (len(tasks), round(time.time()-tm, 3))
+
+		api_tasks._fetch_many_to_many('User')
+		api_tasks.users
+
+	users = m.User.find(precommit=False)
+	users = dict((usr.shortname.lower(), usr) for usr in users)
+
+	if _TASK_USERS_API_TEST:
+		api_users = api.find('User')
+
+		assert len(api_tasks) == len(tasks)
+		assert len(api_users) == len(users)
+		assert sorted([x.id for x in users.values()]) == sorted([x.id for x in api_users])
+		assert sorted([x.id for x in tasks]) == sorted([x.id for x in api_tasks])
+		usrs = api_tasks.users
+		return (tasks, users, 
+		        dict((x.id, x) for x in api_tasks),
+		        dict((x.id, x) for x in api_users))
+	else:
+		return tasks, users, [], []
+
 
 @timing
 def cleanup_task_users(projectname='', commit=True, events=False, print_=False):
 	"""This makes a really big and heavy query, oh man"""
-	API_TEST = False
 	qshot.sql.events.NO_EVENTS2 = not events
-	tm = time.time()
-	if projectname:
-		tasks = m.Task.find(m.Task.projectname==projectname,
-				            #m.Task.usernames != '',
-				            joinedload=['users'])
-		if API_TEST:
-			task2  = api.find('Task', [['projectname','is',projectname]])
-	else:
-		tasks = m.Task.find(m._not(m.Task.projectname.in_(SKIP_PROJECTS)),
-				            #m.Task.usernames != None,
-				            #m.Task.usernames != '',
-				            joinedload=['users'])
-		if API_TEST:
-			task2  = api.find('Task', [['projectname','is_not',SKIP_PROJECTS]])
-##	print 'Found %i tasks in %s seconds' % (len(tasks), round(time.time()-tm, 3))
+	tasks, users, api_tasks, api_users = _cleanup_task_users_get_stuff(projectname)
 
-	if API_TEST:
-		task2._fetch_many_to_many('User')
-	users = m.User.find(precommit=False)
-	users = dict((usr.shortname.lower(), usr) for usr in users)
-
-	if API_TEST:
-		users2 = api.find('User')
-
-		assert len(task2) == len(tasks)
-		assert len(users2) == len(users)
-		usrs = task2.users
 	def prent(x):
 		if print_:
 			print x
@@ -148,27 +172,42 @@ def cleanup_task_users(projectname='', commit=True, events=False, print_=False):
 	errors = []
 	for i, t in enumerate(tasks):
 		task_usernames = t.usernames.lower()
-		task_user_records = t.users
+		task_user_records = t.users	
+		if _TASK_USERS_API_TEST:
+			t2 = api_tasks[t.id]
+			assert sorted([x.id for x in t.users]) == sorted([x.id for x in t2.users])
+			assert t.usernames == t2.usernames
 		#usr_0_shortname = t.users[0].shortname.lower()
-		if t.usernames and ',' in t.usernames:
+		if task_usernames and ',' in task_usernames:
 			continue
 		if t.users: # if task_usernames=='ola.haldor'
 			if t.usernames != t.users[0].shortname:
-				if task_usernames == t.users[0].shortname.lower():
-					t.usernames = t.users[0].shortname # (u'ola.haldor', u'Ola.Haldor')
+				if task_usernames == t.users[0].shortname.lower():	
+					# Fix upper/lowercase difference
+					setattr(t, 'usernames', t.users[0].shortname) # (u'ola.haldor', u'Ola.Haldor')
+					if _TASK_USERS_API_TEST:
+						t2.setattr('usernames', t2.users[0].shortname)
+
 				elif t.usernames:
 					if task_usernames not in users:
-						prent('UNKNOWN username: %s %s' % (t.projectname, t.usernames))
+						prent('UNKNOWN username %s, on %s/%s' % (t.usernames, t.projectname, t.code))
 						errors.append(t)
+
 					else:
 						if task_usernames != t.users[0].shortname.lower():
-							prent('MISMATCH: %s %s %s - was %s'\
+							prent('MISMATCH: %s usernames:%s,  user_shortname:%s - was %s'\
 								  % (t.projectname, t.usernames, users.get(task_usernames).shortname, t.users))
+
 						user_records = users.get(task_usernames)
 						if user_records and t.users != [user_records]:
-							t.users = [user_records]
+							# fuck faen, api klarer ikke dette!!!
+							setattr(t, 'users', [user_records])
+							#if _TASK_USERS_API_TEST:
+							#	t2.setattr('users', [user_records])
 						elif t.users != []:
-							t.users = []
+							setattr(t, 'users', [])
+							if _TASK_USERS_API_TEST:
+								t2.setattr('users', [])
 						changed.append(t)
 				else:
 					prent('ERROR: %s %s %s' % (t.projectname,  t, t.users))
@@ -179,7 +218,7 @@ def cleanup_task_users(projectname='', commit=True, events=False, print_=False):
 			user = users.get(task_usernames)
 
 			if user:
-				qshot.PRINT("FIX %s/%s - usernames:'%s' user:%s - was %s"
+				qshot.PRINT("Link User on %s/%s - usernames:'%s' user:%s - was %s"
 							% (t.projectname, t, t.usernames, user, t.users))
 			else:
 				qshot.PRINT("SKIP %s/%s - usrnames:'%s' - User record not found"
