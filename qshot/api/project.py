@@ -71,6 +71,14 @@ class ProjectConfig(object):
 		self.__class__.projects[pname][res['key']] = res['value']
 
 
+def create_default_project():
+	from qshot.sql.model import Project
+	data = CONFIG.default_projects['qshot_test_project'].copy()
+	data.pop('id',None)
+	project = Project(**data)
+	project.add_to_session()
+	project.commit()
+	return project
 
 if __name__=='__main__':
 	pcache = ProjectCache

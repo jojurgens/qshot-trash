@@ -2061,8 +2061,9 @@ TABLE_IDS = {
 
 # ------------------------------------------------------------------------------
 
-def __events(): pass
-_events._install_table_events(TABLES)
+import session
+if not qshot._SQLITE:
+	_events._install_table_events(TABLES)
 
 _PROJECTABLE = [t for t in TABLES.values() if issubclass(t, _b.ProjectLink_mixin)]
 

@@ -334,7 +334,11 @@ class ProjectCache(object):
 				if result:
 					cls._add_shit(result)
 				else:
-					raise qshot.FindOneError('No project found')
+					if qshot._SQLITE:
+						import project
+						return project.create_default_project()
+					else:
+						raise qshot.FindOneError('No project found')
 			return cls.projects[code]
 		raise ArithmeticError('Failed to figure out project')
 

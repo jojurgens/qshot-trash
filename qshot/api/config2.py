@@ -92,6 +92,8 @@ class Config2(object):
 			if code == 'project_types':
 				return ('Commercial,Design,Feature Film,Illustration,Misc,Music Video,'
 				        'Short Film,Promotion,Reversioning,Stills,Tv Series,Web/App').split(',')
+			if code == 'asset_types':
+				return ('Char,Prop,Set').split(',')
 			if code == 'project_techniques':
 				return '3d,2d Digital,2d hand Drawn,Editorial,Misc,Stop Motion'.split(',')
 

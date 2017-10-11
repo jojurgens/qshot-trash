@@ -1,6 +1,7 @@
 import time
 import datetime as dt
 import warnings
+import qshot
 import qshot.icons2 as qicons
 import qshot.qgrid2.data as qgrid_data
 import qshot.qgrid2.columns as qgrid_columns
@@ -108,9 +109,6 @@ def nicestDateSetterEver(cell):
 	return cell.value_display
 
 
-
-
-
 def THE_FINAL_DATEFORMATTER_EVER_2017(colname, date, today=None, RENDERPAGE_REFACTOR=True):
 	"""This is gonna be the one and only, man!"""
 	if not date:
@@ -121,8 +119,11 @@ def THE_FINAL_DATEFORMATTER_EVER_2017(colname, date, today=None, RENDERPAGE_REFA
 		ddate = date
 		date = dt.datetime.combine(date, dt.datetime.min.time())
 	else:
-		raise TypeError('date must be instance of datetime.date or datetime.datetime - got %s' \
-		                % str(type(date)).split("'")[1])
+		if qshot._SQLITE:
+			date = dt.datetime.strptime(date.split('.')[0], '%Y-%m-%d %H:%M:%S')
+		else:
+			raise TypeError('date must be instance of datetime.date or datetime.datetime - got %s' \
+			                % str(type(date)).split("'")[1])
 
 	if isinstance(date, dt.datetime):
 		ddate = date.date()

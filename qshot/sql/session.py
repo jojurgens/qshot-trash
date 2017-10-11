@@ -33,19 +33,20 @@ CONNECTION_POOLING = True
 
 def init(database  = database_config.DATABASE,
          in_memory = database_config.IN_MEMORY,
-         dbpath    = database_config.SQLITE_PATH,
+         sqlite_path = database_config.SQLITE_PATH,
          echo      = False,
          create    = False,
          event_logging = True):
+	if os.getenv('QSHOT_SQLITE','') in ('1','True') and database.lower()=='mysql':
+		raise EnvironmentError('MySql specified, but QSHOT_SQLITE is True')
 
-	engine = None
 	if database == 'sqlite':
 		if in_memory:
 			engine = sqlalchemy.create_engine('sqlite:///:memory:')
 			create = True
 		else:
-			url_sqlite = 'sqlite:///' + dbpath
-			create = True
+			url_sqlite = 'sqlite:///' + sqlite_path
+			create = not os.path.exists(sqlite_path)
 			engine = sqlalchemy.create_engine(url_sqlite, echo=echo)
 	else:
 		mysql_url = database_config.mysql_url # +'?charset=utf8'
@@ -93,8 +94,9 @@ def init(database  = database_config.DATABASE,
 
 def _init_events(): # huh?
 	import qshot.config
-	if qshot.config.SESSION_EVENTS\
-	   and not os.getenv('QSHOT_SQLITE'):
+	if qshot._SQLITE or os.getenv('QSHOT_SQLITE'):
+		raise qshot.FUCK_THIS_SHIT('sqlite')
+	if qshot.config.SESSION_EVENTS:
 		from distutils.version import LooseVersion
 		if LooseVersion(sqlalchemy.__version__) >= LooseVersion('0.9.7'):
 			from sqlalchemy import event
@@ -169,20 +171,59 @@ def _update_session_info(column, value):
 	except:
 		pass
 
-
 if __name__=='__main__':
 	init(create=True, echo=True)
 else:
 	# The main session
 	SESSION = init()
-	try:
-		_init_events()
-	except:
-		print 'SQL SESSION INIT EVENTS FAILED'
-
-	# The eventlog session. This is in a separate session so that main session
-	# commits are faster. Probably completely pointless.
-	if os.getenv('QSHOT_SQLITE'):
+	if qshot._SQLITE:
 		EVENTLOG_SESSION = None
 	else:
-		EVENTLOG_SESSION = init(event_logging=False)
+		try:
+			_init_events()
+			# The eventlog session. This is in a separate session so that main session
+			# commits are faster. Probably completely pointless.
+			EVENTLOG_SESSION = init(event_logging=False)
+		except:
+			print 'SQL SESSION INIT EVENTS FAILED'
+			EVENTLOG_SESSION = None
+
+
+	if EVENTLOG_SESSION is None:
+		# Just to be on the safe side
+		import events
+		events.NO_EVENTS2 = True
+##if SQLITE:
+##	import events
+##	events.NO_EVENTS2 = True
+##	SQLITE_FILE = os.getenv('QSHOT_SQLITE_FILE',
+##	                        os.path.splitext(__file__)[0]+'.sqlite')
+##
+##if __name__=='__main__':
+##	if SQLITE:
+##		init(database = 'sqlite',
+##		     in_memory = not SQLITE_FILE,
+##		     sqlite_path = SQLITE_FILE,
+##		     create = True, echo=True)
+##	else:
+##		init(create=True, echo=True)
+##
+##elif SQLITE:
+##	SESSION = init(database='sqlite',
+##	               in_memory = not SQLITE_FILE,
+##	               sqlite_path = SQLITE_FILE,
+##	               event_logging = False)
+##	EVENTLOG_SESSION = None
+##else:
+##	# The main session
+##	SESSION = init()
+##	try:
+##		_init_events()
+##	except:
+##		print 'SQL SESSION INIT EVENTS FAILED'
+##
+##	# The eventlog session. This is in a separate session so that main session
+##	# commits are faster. Probably completely pointless.
+##	EVENTLOG_SESSION = init(event_logging=False)
+##
+##SESSION.SQLITE = SQLITE

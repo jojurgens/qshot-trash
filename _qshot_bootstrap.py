@@ -52,10 +52,16 @@ class DababaseConfig:
 	_hostname = socket.gethostname().lower()
 	_username = os.getenv('USER', os.getenv('USERNAME')).lower()
 
-	if os.getenv('QSHOT_SQLITE', False) in ('True','1'):
+	if os.getenv('QSHOT_SQLITE') in ('True','1'):
 		# Use SqLite instead of MySql. This is only used by unit tests
-		DATABASE = 'sqlite'
-		SQLITE_PATH = os.getenv('QSHOT_SQLITE_URL', None)
+		DATABASE = 'sqlite'	
+		
+		if os.getenv('QSHOT_SQLITE_IN_MEMORY') in ('False','0'):
+			SQLITE_PATH = os.getenv('QSHOT_SQLITE_FILE',
+			                        os.path.normpath(os.path.dirname(__file__)+'/qshot.sqlite'))
+		else:
+			SQLITE_PATH = os.getenv('QSHOT_SQLITE_FILE')
+			
 		IN_MEMORY = not SQLITE_PATH
 		_TEST_DB = True
 		db_name = 'sqlite'
@@ -88,8 +94,8 @@ class DababaseConfig:
 		# Jo's home machine
 		if os.getenv('USERDOMAIN', '').lower() == 'joju': # joju at home
 			# apache: 81/a
-			mysql_hostname = 'localhost'
-			mysql_user = 'root'
+			mysql_hostname = 'loasdasdcalhost'
+			mysql_user = 'roasdasdot'
 			mysql_password = 'a'
 			mysql_port = 3306
 			mysql_test_database = True
@@ -141,6 +147,8 @@ class DababaseConfig:
 	        'mysql_url':     cls.mysql_url,
 	        'mysql_user':    cls.mysql_user,
 	        'mysql_test_database':cls.mysql_test_database}
+
+SQLITE = DababaseConfig.DATABASE == 'sqlite'
 
 if 'pythonw' not in sys.executable:
 	print DababaseConfig.mysql_url

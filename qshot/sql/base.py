@@ -509,10 +509,16 @@ class Base(object):
 				if time.time()-tm > 1:
 					print 'Session precommit taking too long', round(time.time()-tm, 4)
 			else:
+				# Ugly tomfoolery to handle broken connections. Usually this happens
+				# because the Qvisten VPN sucks
 				# Ensure that connection hasn't timed out - this isn't covered
 				# by session.is_active
+				# Seriously, on EVERY query? 2017-10-11
 				try:
-					cls._SESSION[0].execute('SHOW PROCESSLIST')
+					if cls._SESSION[0].SQLITE:
+						cls._SESSION[0].execute("SELECT name FROM sqlite_master WHERE type='table'")
+					else:
+						cls._SESSION[0].execute("SHOW PROCESSLIST")
 				except Exception as err:
 					# Create new session. No point committing, since it's - you know - new
 					cls._replace_sessions(caller='query', exception=err)

@@ -98,8 +98,9 @@ if _sys.path[1] != ROOT_PACKAGE:
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone
 # Python, change this here
 from _qshot_bootstrap import QT_VERSION, _QT5, _PYSIDE, MAYA
-
+from _qshot_bootstrap import SQLITE as _SQLITE
 from qshot.core import connect_to_app, SCHEME, get_app_from_parent
+
 def _get_app_from_parent(x):
 	return get_app_from_parent(x)
 _PYSIDE_CRASH = _QT5

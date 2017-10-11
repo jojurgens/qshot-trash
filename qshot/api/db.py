@@ -7,7 +7,7 @@ import datetime as dt
 import warnings
 
 import database_config as dbconfig
-SQLITE = dbconfig.DATABASE == 'sqlite'
+SQLITE = True# dbconfig.DATABASE == 'sqlite'
 import MySQLdb
 import MySQLdb.cursors
 import qshot
@@ -480,7 +480,7 @@ def execute(statement,
 	reuse_connection = connection is not None
 	def EXECUTE(cursor, x):
 		tm = time.time()
-		if SQLITE:
+		if qshot._SQLITE:
 			from qshot.sql.session import SESSION
 			resultproxy = SESSION.execute(x)
 			#print str(SESSION).split(' ')[-1][:-1], x

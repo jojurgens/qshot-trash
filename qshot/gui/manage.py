@@ -1,5 +1,13 @@
 import os, sys
 
+# Uncomment this to run Qshot with Sqlite
+## os.environ['QSHOT_SQLITE'] = 'True'
+
+# Uncomment to run with a saved database file, rather than a blank session in memory.
+# The default location is the qshot root directory - set QSHOT_SQLITE_FILE to change it
+## os.environ['QSHOT_SQLITE_IN_MEMORY'] = 'False'
+## os.environ['QSHOT_SQLITE_FILE'] = 'c:/qshite.sqlite'
+
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
