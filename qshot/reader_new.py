@@ -166,7 +166,7 @@ def add_master_version_to_shot(entities,
 			if 1:
 				if 1:
 					if all([x is None for x in versions_by_shot_id.values()]):# breakpoint
-						print Exception('all versions are None') # bug 38721 breakpoint
+						raise qshot.FUCK_THIS_SHIT('all versions are None') # bug 38721 breakpoint
 
 	if prnt:
 		print '* Linked versions query', round(time.time()-tm, 3)

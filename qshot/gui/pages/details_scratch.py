@@ -63,7 +63,7 @@ def _after_grid_selection_changed(self, view, rows):
 			self.PARENT_DETAILS_PAGE.clear() # breakpoint 2015-09-12
 		elif hasattr(self, 'tab_details') and hasattr(self.tab_details, 'child_widget'):
 			raise qshot.FUCK_THIS_SHIT('self.solan_hacktab')
-			self.solan_hacktab.page.GRID  # breakpoint 2015-09-12
+			self.solan_hacktab.page.GRID
 		else:
 			self.clear()
 ##		elif hasattr(self, 'tab_details') and hasattr(self.tab_details, 'child_widget'):

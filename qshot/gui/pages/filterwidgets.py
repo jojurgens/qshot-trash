@@ -193,7 +193,6 @@ class ClearableComboWidget(QtGui.QWidget):
 		self.operatorButton.setStyleSheet('QPushButton:checked{background-color:transparent}')
 
 		##menu = QtGui.QMenu(self)
-        ##
 		##		# shots WITH Lu Plo re
 		##		# shots WITHOUT Lu Plo Re
 		##		# shots d EITHER Lu Plo Re

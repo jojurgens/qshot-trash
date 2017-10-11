@@ -76,7 +76,7 @@ class GridLoader(object):
 		if filters == self._current_filters and not force:
 			# todo: make sure we're passing `force` when doing reload from gui
 			self._loadlog('filters havent changed- abort load')
-			return # breakpoint 2015-05-31
+			return
 		else:
 			self._current_filters = filters
 
@@ -625,11 +625,11 @@ class GridLoader(object):
 				##oldstyle = [x.treeItemx.getRowCellValue('id', QDATA_REFACTOR='ignore')\
 				##            for x in grid.view().getSelected()\
 				##            if not x.treeItemx.isGroupingRow]
-                ##
+				##
 				selectedIndex, selectedItem = (x['getSelected_REFACTORING_index'], x.treeItemx)
 				if not selectedItem.isGroupingRow:
 					itemX, colConfigX, rowDataX, cellDataX = \
-						            x.treeItemx.rowObject.getRowDataX(selectedIndex, selectedItem)
+					    x.treeItemx.rowObject.getRowDataX(selectedIndex, selectedItem)
 					grid._selected_rows.append(rowDataX['id'])
 
 			# DEPRECATE CELL

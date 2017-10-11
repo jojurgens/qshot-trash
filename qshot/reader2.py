@@ -291,7 +291,7 @@ def _fetch_linked_tasks(link_type,
 	tm = time.time()
 	if not entity_list:
 		return {}
-	if caller not in ('_TaskMixin.fetch_tasks',
+	if caller not in ('_TaskMixin.fetch_tasks','PageGrid._loadTasks',
 	                  'Grid._loadProgressively',
 	                  'conform.load_edl._load_tasks',
 	                  '_loadProgressively (instaLoadTasks)'):

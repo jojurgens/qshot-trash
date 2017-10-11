@@ -126,9 +126,8 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		if TIMING:
 			TIMING['__init__'][1] += time.time()-tm
 
-	def aboutToBeDestroyed(self):
+	def __aboutToBeDestroyed(self):
 		""" Prevent crashes due to "delete loops" """ # huh?
-		raise Exception('breakpoint')
 		try:
 			self.gridXConfig['delegate'] = None
 		except Exception as err:

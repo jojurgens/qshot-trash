@@ -70,7 +70,7 @@ def swallow_stdout():
 	"""
 	class SwallowStdOut:
 		def write(self, string):
-			string #breakpoint
+			pass
 		def close(self):
 			pass
 		def flush(self):

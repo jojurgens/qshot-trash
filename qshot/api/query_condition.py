@@ -456,7 +456,7 @@ def _date(field, comparison, value):
 		# maybe syntax: is, is_not, on, not_on, before, before_day
 		# maybe just make it default and be done with it
 		# or expect user to pass dates only?
-		raise Exception('this is goddamn shit')
+		raise qshot.FUCK_THIS_SHIT('this is goddamn shit')
 		#return field == date # breakpoint; wasn't returning before
 	elif comparison=='DATE_BEFORE':
 		return field < date
