@@ -954,20 +954,28 @@ from qshot import Path
 import datetime
 class Thumbnail_mixin(object):
 	"""Mixin for entitities that have thumbnails, dealing with various Json issues"""
-	_thumbnail     = sq.Column(sq.VARCHAR(2048))
-	_thumbnail2    = sq.Column(sq.VARCHAR(2048))
+	_thumbnail     = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+	_thumbnail2    = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
 	@sq.orm.validates('_thumbnail')
 	def _validate_thumbnail(self, key, value):
-		if value in (None,'',{}):
-			self._thumbnail = None
+		if value in ('',{}):
+			self._thumbnail2 = None
 			return None
+		if value is None:
+			self._thumbnail2 = None
+			return None
+
+		if not value.startswith('{') \
+		   or not value.endswith('}'):
+			raise Exception('THUMBNAIL FUCK: %s, %s' % (self.__tablename__, self.id))
+
 		data = eval(value)
 		data.pop('thumbnail', None)
 		data.pop('filmstrip', None)
-##		for k,v in data.items():
-##			if isinstance(v, (datetime.date, datetime.datetime)):
-##				data[k] = str(v)
+		for k,v in data.items():
+			if isinstance(v, (datetime.date, datetime.datetime)):
+				data[k] = str(v)
 		text = json.dumps(data)
 		data2 = json.loads(text)
 		self._thumbnail2 = text
