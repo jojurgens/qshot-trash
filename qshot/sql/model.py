@@ -1832,6 +1832,74 @@ class Activity(_b.EntityBase, DeclarativeBase):
 		self.shotname    = shot['code']
 		self.shot_id     = shot['id']
 
+#kw = {'info': {'no_events': True}}
+class Thumbnail(_b.EntityBase, DeclarativeBase):
+	__tablename__ = 'Thumbnail'
+	#id = sq.Column(sq.Integer, primary_key=True)
+	entity_type          = sq.Column(sq.String(16), default='')
+	ext                  = sq.Column(sq.String(12), default='')
+	moved                = sq.Column(sq.Boolean)
+	ext                  = sq.Column(sq.String(12), default='')
+	movie                = sq.Column(sq.String(256), default='')
+
+	source               = sq.Column(sq.String(256), default='')
+	source_in            = sq.Column(sq.Integer, default=0)
+	source_out           = sq.Column(sq.Integer, default=0)
+
+	t_created_at = sq.Column(sq.DateTime)
+	t_date       = sq.Column(sq.DateTime)
+	t_path       = sq.Column(sq.String(256), default='')
+	t_fit        = sq.Column(sq.String(16), default='')
+	t_origin     = sq.Column(sq.String(256), default='')
+	#t_error      = sq.Column(sq.String(1000), default='')
+	#t_framenums  = sq.Column(sq.String(2048), default='')
+	#t_frames     = sq.Column(sq.Integer, default=0)
+	#t_gapsize    = sq.Column(sq.Integer, default=0)
+	t_sizes       = sq.Column(sq.String(64), default='')
+	t_source      = sq.Column(sq.String(256), default='')
+	t_source_date = sq.Column(sq.DateTime)
+	t_source_dimensions = sq.Column(sq.String(16), default='')
+	t_source_filesize   = sq.Column(sq.Float, default=0)
+	t_sourceframe       = sq.Column(sq.Integer, default=0)
+	t_frames            = sq.Column(sq.Integer, default=0)
+
+	f_created_at = sq.Column(sq.DateTime)
+	f_path       = sq.Column(sq.String(256), default='')
+	f_error      = sq.Column(sq.String(1000), default='')
+	f_framenums  = sq.Column(sq.String(2048), default='')
+	f_frames     = sq.Column(sq.Integer, default=0)
+	f_gapsize    = sq.Column(sq.Integer, default=0)
+	f_sizes      = sq.Column(sq.Integer, default=0)
+
+	data         = sq.Column(sq.PickleType)
+
+	parent_project_id  = sq.Column(sq.Integer)
+	project_id         = sq.Column(sq.Integer, sq.ForeignKey('Project.id'))
+	user_id            = sq.Column(sq.Integer)#, sq.ForeignKey('User.id'))
+	asset_id           = sq.Column(sq.Integer, sq.ForeignKey('Asset.id'))
+	sequence_id        = sq.Column(sq.Integer, sq.ForeignKey('Sequence.id'))
+	shot_id            = sq.Column(sq.Integer, sq.ForeignKey('Shot.id'))
+	version_id         = sq.Column(sq.Integer, sq.ForeignKey('Version.id'))
+	gallery_id         = sq.Column(sq.Integer, sq.ForeignKey('Assetfile.id'))
+
+	##Project._thumbnail_data  = sq.orm.relationship("Thumbnail", uselist=False, backref="project")
+	##User._thumbnail_data     = sq.orm.relationship("Thumbnail", uselist=False, backref="user")
+	Asset._thumbnail_data    = sq.orm.relationship("Thumbnail", uselist=False, backref="asset")
+	Sequence._thumbnail_data = sq.orm.relationship("Thumbnail", uselist=False, backref="sequence")
+	Shot._thumbnail_data     = sq.orm.relationship("Thumbnail", uselist=False, backref="shot")
+	Version._thumbnail_data  = sq.orm.relationship("Thumbnail", uselist=False, backref="version")
+
+	def __init__(self, **kwargs):
+		self.DATA = self.__dict__
+		for k, v in kwargs.items():
+			if hasattr(self, k):
+				setattr(self, k, v)
+
+	def add_to_session(self):
+		self.session.add(self)
+# ALTER TABLE `qshot4`.`thumbnail` CHANGE `created_by_str` `created_by_str` VARCHAR(64) CHARSET utf8 COLLATE utf8_general_ci NULL AFTER `f_sizes`, CHANGE `updated_by_str` `updated_by_str` VARCHAR(64) CHARSET utf8 COLLATE utf8_general_ci NULL AFTER `created_by_str`, CHANGE `created_at` `created_at` DATETIME NULL AFTER `updated_by_str`, CHANGE `updated_at` `updated_at` DATETIME NULL AFTER `created_at`;
+
+
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
 def __relations():pass
@@ -2018,6 +2086,7 @@ TABLES = {
     'Playlistentry': Playlistentry,
     'Take':       Take,
     'Task': Task,
+    'Thumbnail': Thumbnail,
     'Movie': Movie,
     'Media':      Media,
     'Version': Version,
