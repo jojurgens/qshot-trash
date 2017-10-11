@@ -221,7 +221,7 @@ class DuplicateEntity(object):
 
 class DuplicateShot(DuplicateEntity):
 	entity_type = 'Shot'
-	_comment_column = 'comment'
+	_comment_column = 'description'
 
 	def duplicate_versions(self, steps=None, master=False):
 		if not self.duplicate:

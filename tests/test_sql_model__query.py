@@ -54,20 +54,20 @@ class test_Model_Query(unittest.TestCase):
 
 		q = m.Shot.query(order_by='code')
 		querystr = sqh.format_query(q)
-		assert 'ORDER BY code' in querystr
+		assert 'ORDER BY code' in querystr.replace('`Shot`.','')
 
 		q = m.Shot.query(order_by=('projectname','code'))
 		querystr = sqh.format_query(q)
-		assert 'ORDER BY projectname, code' in querystr
+		assert 'ORDER BY projectname, code' in querystr.replace('`Shot`.','')
 
 		q = m.Shot.query(order_by=(m.Shot.projectname,'CODE'))
 		querystr = sqh.format_query(q)
-		assert 'ORDER BY `Shot`.projectname, CODE' in querystr
+		assert 'ORDER BY projectname, CODE' in querystr.replace('`Shot`.','')
 
 		q = m.Shot.query(defer='code', order_by='cut_data')
 		querystr = sqh.format_query(q)
-		assert '`Shot`.code' not in querystr
-		assert 'ORDER BY cut_data' in querystr
+		assert 'code' not in querystr.replace('`Shot`.','')
+		assert 'ORDER BY cut_data' in querystr.replace('`Shot`.','')
 
 
 def run():

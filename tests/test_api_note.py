@@ -44,7 +44,7 @@ class test_Api_Note(unittest.TestCase):
 		#task = api_task.create(ass, 'anim')
 		#task._thumbnail = 'taskthumb'
 
-		note1 = api_note.create(subject='laidi dai', assets=ass, commit=False)
+		note1 = api_note.create(subject='unittest', author='unittest', assets=ass, commit=False)
 		assert note1.project is project
 		assert note1.assets == [ass]
 		assert not note1.tasks
@@ -54,7 +54,7 @@ class test_Api_Note(unittest.TestCase):
 
 	def test_create_note_on_task__auto_add_asset(self):
 		project, ass, task = self._create_asset_entities()
-		note1 = api_note.create(subject='laidi dai', tasks=task, commit=False)
+		note1 = api_note.create(subject='unittest', author='unittest', tasks=task, commit=False)
 		assert note1.project is project
 		assert note1.assets == [ass]
 		assert note1.tasks == [task]
@@ -68,12 +68,21 @@ class test_Api_Note(unittest.TestCase):
 		# setting Note.shots by copying Take.shots will FAIL if they havent been committed yet
 		take.add_to_session()
 		#take.commit()
-		note1 = api_note.create(subject='laidi dai', takes=take, commit=False)
+		note1 = api_note.create(subject='unittest', author='unittest', takes=take, commit=False)
 		assert note1.takes == [take]
 		assert note1.shots == [shot]
 		assert note1.versions == []
 		assert note1._thumbnail == 'versionthumb'
 
+	def test_set_default_author(self):
+		# By default, current Qshot user is set as author when none is passed
+		project, sequence, shot, take, version, shottask = self._create_shot_entities()
+		default_user = m.User(qshot.USERNAME, shortname=qshot.USERNAME)
+		default_user.add_to_session()
+		default_user.commit()
+		#qshot.LoggedInUser.set_user(default_user)
+		note = api_note.create(subject='unittest', shots=[shot], commit=False)
+		assert note.author == default_user.shortname
 
 	def test_setting_thumbnail(self):
 		project, ass, task = self._create_asset_entities()
@@ -81,29 +90,30 @@ class test_Api_Note(unittest.TestCase):
 		task._thumbnail = 'taskthumb'
 		#task.add_to_session() # mus commit, or note won't know about the thumbnail
 
-		note1 = api_note.create(subject='laidi dai', assets=ass, tasks=task, commit=False)
+		note1 = api_note.create(subject='unittest', author='unittest', assets=ass, tasks=task, commit=False)
 		assert note1._thumbnail=='taskthumb'
 
-		note2 = api_note.create(subject='laidi dai', assets=ass, commit=False)
+		note2 = api_note.create(subject='unittest', author='unittest', assets=ass, commit=False)
 		assert note2._thumbnail=='assthumb'
 		#project, sequence, shot, take, version, shottask
 
 
 	def test_create_errors(self):
-		assert_raises('SchemaError', api_note.create, subject='laidi dai',
+		#n = api_note.create(subject='unittest', author='unittest')
+		assert_raises('SchemaError', api_note.create, subject='unittest', author='unittest',
 	              error_message='Notes must be linked to an entity')
 
 		assets = m.Asset('ass'), m.Asset('ass2')
 		assert_raises('SchemaError', api_note.create,
-		              subject='laidi dai', assets=assets,
+		              subject='unittest', author='unittest', assets=assets,
 		              error_message='Notes can be only be linked to a single asset')
 
 		assert_raises('SchemaError', api_note.create,
-		              subject='laidi dai', assets=assets,
+		              subject='unittest', author='unittest', assets=assets,
 		              error_message='Notes can be only be linked to a single asset')
 
 		assert_raises('NothingFoundError', api_note.create,
-		              subject='laidi dai', assets=999,
+		              subject='unittest', author='unittest', assets=999,
 		              error_message='Found no records matching clause Asset.id==999')
 
 
@@ -145,7 +155,7 @@ class test_Api_Note(unittest.TestCase):
 	def test_attach_image(self):
 		project = m.Project('prj')
 		ass = m.Asset('ass', project=project)
-		note = api.note.create(subject='laidi dai',
+		note = api.note.create(subject='unittest', author='unittest',
 		                        assets=ass,
 		                        commit=False)
 		from qshot.qt import QtGui

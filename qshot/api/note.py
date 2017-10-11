@@ -328,10 +328,10 @@ def update_note(note,
 	# 2.2.9 merge - I think this is the Espen fix
 	if d['author'] is not None \
 	   and (hasattr(d['author'], 'shortname') or isinstance(d['author'], dict)):
-		# Man, this sucks - arent Note.author linked to users for real?
-		NOTE.author = d['author']['shortname']
+		# Man, this sucks - isn't Note.author linked to users for real?
+		note.author = d['author']['shortname']
 	else:
-		NOTE.author = d['author']
+		note.author = d['author']
 
 	for k,v in d.items():
 		if k!='author' and v:
