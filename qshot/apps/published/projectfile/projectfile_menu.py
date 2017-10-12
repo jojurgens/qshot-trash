@@ -27,7 +27,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items(self):
 		from .. import actions
-		reload(actions)
 
 		print self.APP_HACK.context
 		conf = self.first.kolumnConfig
