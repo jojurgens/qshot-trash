@@ -2060,9 +2060,8 @@ TABLE_IDS = {
 
 
 # ------------------------------------------------------------------------------
-
-import session
-if not qshot._SQLITE:
+if not qshot._SQLITE and not _b.FLASK_SQA_HACK:
+	import session
 	_events._install_table_events(TABLES)
 
 _PROJECTABLE = [t for t in TABLES.values() if issubclass(t, _b.ProjectLink_mixin)]

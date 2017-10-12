@@ -3,7 +3,7 @@ __all__ = ['Base', 'EntityBase', 'ProjectLink_mixin', 'RequiredFieldMissing',
            'SequenceLink_mixin', 'ShotLink_mixin', 'extract_thumbnail']
 
 
-import time
+import os, time
 import datetime as dt
 import warnings
 
@@ -22,21 +22,32 @@ _LOGNAME = qshot.loggers.get_logname(__file__)
 _LOG = qshot.loggers.register_logger(_LOGNAME)
 
 EXCEPTION_CALLBACK = None # shitty hacking
+FLASK_SQA_HACK = False
+USE_FLASK = False
 
-##if sq.__version__.startswith('0.7'):
-##	version = float(sq.__version__[2:])
-##	if version < 7.5:
-##		raise ImportError(('SqlAlchemy must be version 0.7.5 or higher. '
-##						   'Current versions is '+sq.__version__))
-##	if version < 7.9:
-##		print (('Warning: Only SqlAlchemy 0.7.9 is supported; '
-##				'using ' + sq.__version__))
+if FLASK_SQA_HACK:
+	# Use flask_sqlalchemy instead of Qshot's butt ugly session system.
+	# Still only testing this. Events not supported
+	tm = time.time()
 
+	if USE_FLASK:
+		import flask
+		FLASK_APP = flask.Flask('qshot')
+		print 'DB FLASK', round(time.time()-tm, 3)
 
-DeclarativeBase = sq.declarative_base()
+	import _flask_sqlalchemy as flsqa
+	FLASK_APP = flsqa.App()
+	# http://flask-sqlalchemy.pocoo.org/2.3/config/
+	FLASK_APP.config['SQLALCHEMY_DATABASE_URI'] = 'mysql://root:a@localhost:3306/qshot4'
+	FLASK_APP.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
-ECHO = False
-PRINT_SQL = True
+	FLASK_SQA = flsqa.SQLAlchemy(FLASK_APP)
+	FLASK_SQA.init_app(FLASK_APP)
+	DeclarativeBase = FLASK_SQA.Model
+	print 'setup flask_sqlalchemy', round(time.time()-tm, 3)
+else:
+	DeclarativeBase = sq.declarative_base()
+
 
 ### ------------------------------------------------------------------------------
 

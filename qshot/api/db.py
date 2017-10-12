@@ -429,7 +429,8 @@ class ConnectionWrapper(object): # Will be deprecated - waste of time
 
 	def _compile_sqlalchemy_query(self, query):
 		if not isinstance(query, basestring) \
-		   and 'sqlalchemy.orm.query.Query' in repr(query):
+		   and ('sqlalchemy.orm.query.Query' in repr(query)
+		        or 'flask_sqlalchemy' in repr(query)):
 			from qshot.sql.helpers import format_query
 			query = format_query(query)
 		return query
