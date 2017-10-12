@@ -96,6 +96,9 @@ class PublishApp(qshot.core.application.Application):
 			if not self.context:
 				self.show_warning('Nothing selected')
 				return
+			### Goddamn hack FUCK - need to add the files to contet as well, in case
+			### Context.path is a non-existent dev file and pub file DOES exist 
+			##self.context.PATHS_HACK_DAMNIT = args['entities']
 			return super(PublishApp, self).execute_command(operation,
 			                                               {'filepath': self.context.filepath,
 			                                                'context': self.context})

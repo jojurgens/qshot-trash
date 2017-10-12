@@ -227,7 +227,10 @@ class SceneOperation(object):
 
 	def integrator_reference_file(self, filepath, context, operation='integrator_reference_default'):
 		# G:\ProgramFiles\Autodesk\Maya2016\Python\Lib\site-packages\pymel\core\system.py
-		if operation=='integrator_reference_default':
+		if operation=='integrator_reference_pubfile' and '/dev/' in filepath:
+			# goddamnit - the filepath that is set on Context is the default dev ma file
+			operation = 'FUCKING_CONTEXT_PATH_HACK'
+		if operation in ('integrator_reference_default', 'FUCKING_CONTEXT_PATH_HACK'):
 			# Reference the rig mb file, for the active asset, regardless of which
 			# file happens to be selected in the gui. This is a cheap hack - we
 			# simply figure out what the default file would be and reference that.
@@ -235,7 +238,13 @@ class SceneOperation(object):
 			# each reference, and we just change what ``context`` is set to.
 			files = context.get_default_paths('public', 'rig')
 			assert len(files)==1
-			filepath = files[0]['pub']['path']
+			try:
+				filepath = files[0]['pub']['path']
+				filepath # breakpoint
+			except:
+				# where the hell does this bug come from, suddenly get_default_paths 
+				# returns just the pathsl, and not... whatever it used to return
+				filepath = files[0]
 			operation = 'integrator_reference_pubfile'
 
 		filepath = Path(filepath)
