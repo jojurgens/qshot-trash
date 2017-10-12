@@ -173,7 +173,9 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		layout.addWidget(self.fileList.widget)
 
 		if 'qshot-dev' in __file__:
-			self.contextLabel = qtw.EllideLabel('Context:', self, maximumHeight=20)
+			self.contextLabel = qtw.EllideLabel(self)
+			self.contextLabel.setText('Context:')
+			self.contextLabel.setMaximumHeight(20)
 			self.fileList.GUI.page_layout.mainContentLayout.addWidget(self.contextLabel)
 
 		self.fileList.GRID.CONTROLLER.\
