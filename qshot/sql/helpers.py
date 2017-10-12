@@ -91,7 +91,7 @@ def execute(query_str, as_dict=True, scoped_session=False,
 
 	return result
 
-def replace_sessions(caller='', print_=True):
+def replace_sessions(caller='', print_=True, exception=None):
 	if os.getenv('QSHOT_SQLITE'):
 		return
 	errorlogger = qshot.get_rollbar()
@@ -131,14 +131,14 @@ def replace_sessions(caller='', print_=True):
 		print 'New session: %s - %s, %s' % (round(time.time()-tm, 3),
 	                                        session.SESSION, session.EVENTLOG_SESSION)
 
-	#if qshot.HOSTNAME != 'knut':
-	if exception:
-		message = 'sql reconnect: %s' % repr(exception)
-	else:
-		message = 'sql reconnect'
-
-		errorlogger.report_message('sql reconnect: %s' % repr(exception),
-	                               'warning', extra_data = qshot.get_environment())
+##	#if qshot.HOSTNAME != 'knut':
+##	if exception:
+##		message = 'sql reconnect: %s' % repr(exception)
+##	else:
+##		message = 'sql reconnect'
+##
+##		errorlogger.report_message('sql reconnect: %s' % repr(exception),
+##	                               'warning', extra_data = qshot.get_environment())
 
 	return session.SESSION
 
@@ -450,10 +450,8 @@ def format_query(statement, bind=None, pretty=True):
 		dialect = bind.dialect
 		compiler = statement._compiler(dialect)
 		class LiteralCompiler(compiler.__class__):
-			def visit_bindparam(
-				self, bindparam, within_columns_clause=False,
-				literal_binds=False, **kwargs
-				):
+			def visit_bindparam(self, bindparam, within_columns_clause=False,
+			                    literal_binds=False, **kwargs):
 				return super(LiteralCompiler, self).render_literal_bindparam(
 					bindparam, within_columns_clause=within_columns_clause,
 					literal_binds=literal_binds, **kwargs

@@ -1,4 +1,7 @@
+import os
+os.environ['QSHOT_SQLITE'] = 'True'
 import unittest
+
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 from qshot.lib.helpers import assert_raises, run_test

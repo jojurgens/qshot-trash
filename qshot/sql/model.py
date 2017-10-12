@@ -492,7 +492,7 @@ class Assetfile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 # ==============================================================================
 
 class Config(_b.EntityBase, DeclarativeBase):
-	__tablename__ =  'config'
+	__tablename__ =  'Config'
 
 	projectname      = sq.Column(sq.String(256),  default='')  #lc
 	category         = sq.Column(sq.String(256),  default='')  #uc
@@ -1815,7 +1815,7 @@ class Retired(_b.EntityBase, DeclarativeBase):
 	data            = sq.Column(sq.PickleType, nullable=True)
 
 class Activity(_b.EntityBase, DeclarativeBase):
-	__tablename__ = 'activity'
+	__tablename__ = 'Activity'
 	_thumbnail  = sq.Column(sq.String(2048), default='', info={'no_events': True})
 	code        = sq.Column(sq.String(2048), default='', info={'no_events': True})
 	name        = sq.Column(sq.String(2048), default='', info={'no_events': True})

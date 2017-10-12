@@ -320,7 +320,7 @@ class Base(object):
 	def _replace_sessions(cls, exception=None,
 	                      caller='Base._replace_sessions', print_=True):
 		assert not isinstance(exception, basestring), TypeError
-		return sqh.replace_sessions(caller, print_=print_)
+		return sqh.replace_sessions(caller, print_=print_, exception=exception)
 
 	class _Session(property):
 		def __get__(self, cls, owner):
@@ -494,8 +494,7 @@ class Base(object):
 		if cls._SESSION and not cls._SESSION[0].is_active:
 			cls._replace_sessions(caller='query', print_=True)
 
-		if cls._SESSION \
-		   and not kwargs.get('scoped'):
+		if cls._SESSION and not kwargs.get('scoped'):
 			if kwargs.get('precommit') is not False:
 				"""
 				Use session.commit() before fetching data where you must be certain
@@ -515,7 +514,7 @@ class Base(object):
 				# by session.is_active
 				# Seriously, on EVERY query? 2017-10-11
 				try:
-					if cls._SESSION[0].SQLITE:
+					if qshot._SQLITE:
 						cls._SESSION[0].execute("SELECT name FROM sqlite_master WHERE type='table'")
 					else:
 						cls._SESSION[0].execute("SHOW PROCESSLIST")

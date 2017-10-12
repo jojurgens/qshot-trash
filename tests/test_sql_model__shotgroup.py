@@ -1,9 +1,7 @@
-"""Why the fuck doesnt this work w sqlite - never mind, it does"""
-
-import unittest
 import os
 os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
+import unittest
 
 SQLITE = 1
 if SQLITE:

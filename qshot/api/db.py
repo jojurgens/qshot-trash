@@ -5,11 +5,10 @@ __all__ = ['ConnectionWrapper', 'batch_update', 'batch_update2', 'connect',
 import time, sys
 import datetime as dt
 import warnings
-
-import database_config as dbconfig
-SQLITE = True# dbconfig.DATABASE == 'sqlite'
 import MySQLdb
 import MySQLdb.cursors
+
+import database_config as dbconfig
 import qshot
 import qshot._config.debugging as dbg
 PRINT_TIMING = dbg.print_sql_timing
@@ -386,7 +385,7 @@ class ConnectionWrapper(object): # Will be deprecated - waste of time
 	                     inject = kwargs,
 	                     cursor = self.cursor(),
 		                 timing=self._timing)
-		if not SQLITE and self._auto_close:
+		if not qshot._SQLITE and self._auto_close:
 			self.connection.close()
 			self.connection = None
 		return result
@@ -395,7 +394,7 @@ class ConnectionWrapper(object): # Will be deprecated - waste of time
 	def connect(self):
 		"""Connecting with MySQLdb is slightly faster than using an SqlALchemy
 		session. At least I think so"""
-		if SQLITE:
+		if qshot._SQLITE:
 			return
 		tm = time.time()
 		self.connection = connect()
@@ -405,7 +404,7 @@ class ConnectionWrapper(object): # Will be deprecated - waste of time
 
 
 	def cursor(self):
-		if SQLITE:
+		if qshot._SQLITE:
 			return
 		if not self.connection:
 			self.connection = self.connect()
@@ -514,7 +513,7 @@ def execute(statement,
 	# Connect to MySQL database - unless an already established connection has
 	# been passed. If this is an SqLite unittest, we do other shit
 	existing_connection = connection is not None
-	if not SQLITE and (not connection and not cursor):
+	if not qshot._SQLITE and (not connection and not cursor):
 		tm = time.time()
 		connection = connect()
 		timing['connect'] = time.time() - tm
@@ -523,7 +522,7 @@ def execute(statement,
 	operation = _get_operation(statement, _kdowbfpo2bfol) # select, update, insert etc
 
 	tm = time.time()
-	if not SQLITE:# and not reuse_connection:
+	if not qshot._SQLITE:# and not reuse_connection:
 		cursor = EXECUTE(cursor, "SET NAMES 'utf8'")
 
 	timing['start'] = time.time() - tm
@@ -534,7 +533,7 @@ def execute(statement,
 		for x in statement:
 			cursor = EXECUTE(cursor, x)
 	else:
-		if SQLITE:
+		if qshot._SQLITE:
 			sqlite_resultproxy = EXECUTE(cursor, statement)
 		else:
 			EXECUTE(cursor, statement)
@@ -544,7 +543,7 @@ def execute(statement,
 		connection.commit()
 		timing['commit'] = time.time() - tm
 
-	if not SQLITE \
+	if not qshot._SQLITE \
 	   and connection and not existing_connection:#close or 'maya' in sys.executable.lower():
 		tm = time.time()
 		connection.close()
@@ -552,7 +551,7 @@ def execute(statement,
 
 	if operation=='select':
 		tm = time.time()
-		if SQLITE:
+		if qshot._SQLITE:
 			result = []
 			for row in sqlite_resultproxy.cursor.fetchall():
 				result.append(dict(zip(sqlite_resultproxy.keys(), row)))

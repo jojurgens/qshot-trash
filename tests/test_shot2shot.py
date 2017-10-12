@@ -1,5 +1,7 @@
 # -*- coding: utf-8-*-
 import os
+os.environ['QSHOT_SQLITE'] = 'True'
+
 import unittest
 import json
 import warnings

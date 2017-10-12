@@ -161,7 +161,7 @@ def add_master_version_to_shot(entities,
 				if inject_thumbnail:
 					s['thumbnail'] = {}
 
-	if _MASTER_VERSIONS_DEBUG:
+	if _MASTER_VERSIONS_DEBUG and versions_by_shot_id:
 		if 1:
 			if 1:
 				if 1:

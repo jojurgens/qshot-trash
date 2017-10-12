@@ -1,8 +1,8 @@
-import os, warnings
+import os
 os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
 
-import unittest
+import unittest, warnings
 import _setup_testdata
 if os.getenv('QSHOT_SQLITE'):
 	import qshot.sql.model_sqlite as m

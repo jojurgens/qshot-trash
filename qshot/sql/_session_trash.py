@@ -41,7 +41,7 @@ This session is in 'prepared' state; no further SQL can be emitted within this t
 
 # ------------------------------------------------------------------------------
 
-	"""
+"""
 	Hook into SqlAlchemy's standard ``do_execute`` method, in order to add
 	optional printing and tracking of all queries.
 
@@ -62,8 +62,8 @@ This session is in 'prepared' state; no further SQL can be emitted within this t
 	  qshot.sql.session.QUERY_CALLBACK = on_execute
 
 	Yes, yes, I'm sure there's a better way
-	"""
-	
+"""
+
 def print_do_execute():
 	"""
 	Patch into SqlAlchemy so that all queries to the database are printed.
