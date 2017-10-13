@@ -48,7 +48,7 @@ class MaintenanceApp(qshot.core.Application):
 		super(MaintenanceApp, self).__init__(errorlogger = '',
 		                                     *args, **kwargs)
 		if errorlogging:
-			self.engine.add_errorlogger('rollbar', attach=True,
+			self.debug._add_errorlogger('rollbar', attach=True,
 			                            swallow_stdout=False)
 
 	def _args(self, _locals):

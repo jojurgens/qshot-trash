@@ -365,9 +365,9 @@ class PageDebugMenu(QtGui.QMenu):
 	                qshot.ROOT_EXTERNAL+ '/logview/atagar.com__section_devLog.png')
 
 		qth.makeAction(self, 'Wing Debug',
-		               lambda: self.page.appx.engine.wing_debug(),
+		               lambda: self.page.appx.debug.wing_debug(),
 		               r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png")
 
 		qth.makeAction(self, 'Reload Code',
-		               lambda: self.page.appx.engine.reload_scripts(),
+		               lambda: self.page.appx.debug.reload_scripts(),
 		               qicons.actions.refresh)

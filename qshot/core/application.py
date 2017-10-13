@@ -31,48 +31,6 @@ SCHEME = 'dark'
 PLASTIQUE = True
 # ------------------------------------------------------------------------------
 
-ENGINE = True
-if ENGINE:
-	class Engine(object):
-		__version__ = __detailed_version__
-
-		def __init__(self, errorlogger=''):
-			self._applications = []
-			self._database_config = None
-##			if errorlogger=='rollbar':
-##				self.add_errorlogger2(attach=True, swallow_stdout=False)
-##			else:
-##				self.errorlogger = None
-
-		@property
-		def database_config(self):
-			if not self._database_config:
-				from _qshot_bootstrap import DababaseConfig
-				self._database_config = DababaseConfig.get_config()
-			return self._database_config
-
-		def execute_command(self, operation, args, app):
-			if hasattr(self, operation):
-				getattr(self, operation)(args, app)
-			elif operation == 'megaLoad':
-				pass # swallowed
-			else:
-				raise RuntimeError("Unknown operation: '%s'" % operation)
-
-		def show_logwindow(self, *x):
-			import qshot.lib.debug
-			qshot.lib.debug.show_logwindow()
-			#except UserWarning:
-
-		def wing_debug(self, *x):
-			import qshot.lib.debug
-			qshot.lib.debug.wing()
-
-		def reload_scripts(self, *x):
-			import qshot.lib.debug
-			qshot.lib.debug.reload_scripts()
-
-
 class AppRegistry(object):
 	def __init__(self, app):
 		self.app = app
@@ -117,7 +75,7 @@ class Application(object):
 	             parent_app=None,
 	             parent_widget=None,
 	             projectname='',
-				 engine=None, errorlogger='',
+	             errorlogger='',
 	             registry = None,
 	             save_settings_on_close=False,
 	             overrides = None,
@@ -139,26 +97,14 @@ class Application(object):
 		##                        '_connected_widgets']
 		### /notebranch
 
-		if parent_app:
-			self._parent_app = parent_app
-			if ENGINE:
-				self.engine = engine or parent_app.engine
-		else:
-			self._parent_app = None
-			if ENGINE:
-				self.engine = Engine(errorlogger=errorlogger)
-
-		if ENGINE:
-			self.engine._applications.append(self)
-		else:
-			self.engine = self
+		self._parent_app = parent_app
 		self.debug = Debug(self)
 
 		if errorlogger:
 			# Attach an errorlogger right away if one is specified. Currently,
 			# we only support RollBar, but this may change in the future
-			self._errorlogger = self._add_errorlogger(errorlogger, attach=True,
-			                                        swallow_stdout=False)
+			self._errorlogger = self.debug._add_errorlogger(errorlogger, attach=True,
+			                                                swallow_stdout=False)
 		else:
 			self._errorlogger = None
 
@@ -201,7 +147,6 @@ class Application(object):
 			widget.closeEvent = lambda ev: widgetCloseEvent(self, ev)
 
 		self.overrides = overrides or {}
-
 
 	def __getattr__(self, k):
 		if hasattr(self, 'gui') and hasattr(self.gui, k):
@@ -350,8 +295,6 @@ class Application(object):
 			self._execute_with_catch(self._commands._execute_command, operation, **args)
 		elif operation == 'reload_app':
 			self._reload_app()
-		elif ENGINE:
-			self._execute_with_catch(self.engine.execute_command, operation, args, self)
 		elif operation == 'megaLoad':
 			pass # swallowed
 		else:
@@ -443,7 +386,7 @@ class Application(object):
 	def report_exception(self, exc_info=None, extra_data=None,
 		                 request=None, payload_data=None, level=None,
 	                     print_=False, ignore_if_attached=False):
-		"""Helper method for calling ``Engine.errorlogger.report_rollbar_exception``"""
+		"""Helper method for calling ``App.debug.errorlogger.report_rollbar_exception``"""
 		args = locals().copy()
 		del(args['self'])
 		if not self._errorlogger:
@@ -462,7 +405,7 @@ class Application(object):
 
 	def report_message(self, message, level='debug', extra_data=None,
 	                   request=None, payload_data=None, test=False):
-		"""Helper method for calling ``Engine.errorlogger.report_rollbar_message``"""
+		"""Helper method for calling ``App.debug.errorlogger.report_rollbar_message``"""
 		args = locals().copy()
 		del(args['self'])
 		if not self._errorlogger:
@@ -616,33 +559,6 @@ class Application(object):
 ##		for k in ('APPS', 'SUBPAGES', 'THINGS', 'app_widgets', 'global_config',
 ##		          'window'):
 ##			self.__dict__[k] = None
-
-class Debug(object):
-	def __init__(self, app):
-		self.app = app
-
-	def show_logwindow(self, *x):
-		import qshot.lib.debug
-		qshot.lib.debug.show_logwindow()
-		#except UserWarning:
-
-	def wing_debug(self, *x):
-		import qshot.lib.debug
-		qshot.lib.debug.wing()
-
-	def reload_scripts(self, *x):
-		import qshot.lib.debug
-		qshot.lib.debug.reload_scripts()
-
-	def _add_errorlogger(self, which='rollbar', attach=False,
-	                      swallow_stdout=False, **kwargs):
-		errorlogger = ErrorLogger(**kwargs)
-		if attach:
-			errorlogger.attach_rollbar(swallow_stdout=swallow_stdout)
-		elif swallow_stdout:
-			import qshot
-			raise qshot.ArgumentError("'swallow_stdout' can't be True when 'attach' is False")
-		return errorlogger
 
 
 class Gui(object):
@@ -1101,14 +1017,12 @@ class Gui(object):
 		glob = {}
 		glob['gui'] = self
 		glob['app'] = self.app
-		glob['engine'] = self.app.engine
 		glob['refreshGlobals'] = self._shell_globals
 		if print_:
 			print ("""Welcome to the Qshot Shell.
 A couple of globals - press the Refresh Globals button to update:
 app
 gui
-engine
 """).format(**glob)
 		return glob
 
@@ -1389,6 +1303,34 @@ class Cache(object):
 		return self.tags
 
 def __startup_stuff(): pass
+
+
+class Debug(object):
+	def __init__(self, app):
+		self.app = app
+
+	def show_logwindow(self, *x):
+		import qshot.lib.debug
+		qshot.lib.debug.show_logwindow()
+		#except UserWarning:
+
+	def wing_debug(self, *x):
+		import qshot.lib.debug
+		qshot.lib.debug.wing()
+
+	def reload_scripts(self, *x):
+		import qshot.lib.debug
+		qshot.lib.debug.reload_scripts()
+
+	def _add_errorlogger(self, which='rollbar', attach=False,
+	                      swallow_stdout=False, **kwargs):
+		errorlogger = ErrorLogger(**kwargs)
+		if attach:
+			errorlogger.attach_rollbar(swallow_stdout=swallow_stdout)
+		elif swallow_stdout:
+			import qshot
+			raise qshot.ArgumentError("'swallow_stdout' can't be True when 'attach' is False")
+		return errorlogger
 
 
 class ErrorLogger(object):
