@@ -523,7 +523,7 @@ def _report_exc_info(exc_info, request, extra_data, payload_data, level=None):
     payload = _build_payload(data)
     send_payload(payload)
 
-    return data['uuid']
+    return data
 
 
 def _report_message(message, level, request, extra_data, payload_data):
@@ -556,7 +556,7 @@ def _report_message(message, level, request, extra_data, payload_data):
     payload = _build_payload(data)
     send_payload(payload)
 
-    return data['uuid']
+    return data
 
 
 def _check_config():

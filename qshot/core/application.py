@@ -31,52 +31,47 @@ SCHEME = 'dark'
 PLASTIQUE = True
 # ------------------------------------------------------------------------------
 
-class Engine(object):
-	__version__ = __detailed_version__
+ENGINE = True
+if ENGINE:
+	class Engine(object):
+		__version__ = __detailed_version__
 
-	def __init__(self, errorlogger=''):
-		self._applications = []
-		self._database_config = None
-		if errorlogger=='rollbar':
-			self.add_errorlogger2(attach=True, swallow_stdout=False)
-		else:
-			self.errorlogger = None
+		def __init__(self, errorlogger=''):
+			self._applications = []
+			self._database_config = None
+##			if errorlogger=='rollbar':
+##				self.add_errorlogger2(attach=True, swallow_stdout=False)
+##			else:
+##				self.errorlogger = None
 
-	@property
-	def database_config(self):
-		if not self._database_config:
-			from _qshot_bootstrap import DababaseConfig
-			self._database_config = DababaseConfig.get_config()
-		return self._database_config
+		@property
+		def database_config(self):
+			if not self._database_config:
+				from _qshot_bootstrap import DababaseConfig
+				self._database_config = DababaseConfig.get_config()
+			return self._database_config
 
-	def execute_command(self, operation, args, app):
-		if hasattr(self, operation):
-			getattr(self, operation)(args, app)
-		elif operation == 'megaLoad':
-			pass # swallowed
-		else:
-			raise RuntimeError("Unknown operation: '%s'" % operation)
+		def execute_command(self, operation, args, app):
+			if hasattr(self, operation):
+				getattr(self, operation)(args, app)
+			elif operation == 'megaLoad':
+				pass # swallowed
+			else:
+				raise RuntimeError("Unknown operation: '%s'" % operation)
 
-	def show_logwindow(self, *x):
-		import qshot.lib.debug
-		qshot.lib.debug.show_logwindow()
-		#except UserWarning:
+		def show_logwindow(self, *x):
+			import qshot.lib.debug
+			qshot.lib.debug.show_logwindow()
+			#except UserWarning:
 
-	def wing_debug(self, *x):
-		import qshot.lib.debug
-		qshot.lib.debug.wing()
+		def wing_debug(self, *x):
+			import qshot.lib.debug
+			qshot.lib.debug.wing()
 
-	def reload_scripts(self, *x):
-		import qshot.lib.debug
-		qshot.lib.debug.reload_scripts()
+		def reload_scripts(self, *x):
+			import qshot.lib.debug
+			qshot.lib.debug.reload_scripts()
 
-	def add_errorlogger(self, logger, attach, swallow_stdout, **kwargs):
-		self.add_errorlogger2(attach, swallow_stdout, **kwargs)
-
-	def add_errorlogger2(self, attach, swallow_stdout, **kwargs):
-		self.errorlogger = ErrorLogger(**kwargs)
-		if attach:
-			self.errorlogger.attach_rollbar(swallow_stdout=swallow_stdout)
 
 class AppRegistry(object):
 	def __init__(self, app):
@@ -94,10 +89,7 @@ class AppRegistry(object):
 		               # qshot main gui only
 		               'BatchGuiApp':[],
 		               'tagCombo': {},
-		               'import_take': None
-
-		               }
-		#
+		               'import_take': None }
 		self.pagewidgets = {'tagListWidget': {}}
 		self.qtwidgets = {} # only used by qshot.qt.qtwidgets
 		#self._apps = {}
@@ -149,12 +141,27 @@ class Application(object):
 
 		if parent_app:
 			self._parent_app = parent_app
-			self.engine = engine or parent_app.engine
+			if ENGINE:
+				self.engine = engine or parent_app.engine
 		else:
 			self._parent_app = None
-			self.engine = Engine(errorlogger=errorlogger)
+			if ENGINE:
+				self.engine = Engine(errorlogger=errorlogger)
 
-		self.engine._applications.append(self)
+		if ENGINE:
+			self.engine._applications.append(self)
+		else:
+			self.engine = self
+		self.debug = Debug(self)
+
+		if errorlogger:
+			# Attach an errorlogger right away if one is specified. Currently,
+			# we only support RollBar, but this may change in the future
+			self._errorlogger = self._add_errorlogger(errorlogger, attach=True,
+			                                        swallow_stdout=False)
+		else:
+			self._errorlogger = None
+
 		if not registry:
 			self.registry = AppRegistry(self)
 		else:
@@ -341,11 +348,15 @@ class Application(object):
 
 		elif self._commands and operation in self._commands._commands:
 			self._execute_with_catch(self._commands._execute_command, operation, **args)
-
 		elif operation == 'reload_app':
 			self._reload_app()
-		else:
+		elif ENGINE:
 			self._execute_with_catch(self.engine.execute_command, operation, args, self)
+		elif operation == 'megaLoad':
+			pass # swallowed
+		else:
+			raise RuntimeError("Unknown operation: '%s'" % operation)
+
 
 	def _execute_with_catch(self, func, *args, **kwargs):
 		if 'qshot-dev' in __file__:
@@ -435,13 +446,17 @@ class Application(object):
 		"""Helper method for calling ``Engine.errorlogger.report_rollbar_exception``"""
 		args = locals().copy()
 		del(args['self'])
-		if not self.engine.errorlogger:
-			self.engine.add_errorlogger('rollbar', attach=True)
-		if isinstance(exc_info[1], basestring):
-			# How to extract traceback object? Might actually be really hard
-			raise exc_info[0](exc_info[1])
-		else:
-			self.engine.errorlogger.report_rollbar_exception(**args)
+		if not self._errorlogger:
+			# Add the error logger, but do NOT attach it, since that wasn't done at startup
+			self._errorlogger = self.debug._add_errorlogger(attach=False)
+		#if exc_info is None:
+		#	exc_info = sys.exc_info()
+		# whats this:
+		##if isinstance(exc_info[1], basestring):
+		##	# How to extract traceback object? Might actually be really hard
+		##	raise exc_info[0](exc_info[1])
+		#else:
+		return self._errorlogger.report_rollbar_exception(**args)
 
 
 
@@ -450,12 +465,14 @@ class Application(object):
 		"""Helper method for calling ``Engine.errorlogger.report_rollbar_message``"""
 		args = locals().copy()
 		del(args['self'])
-		if not self.engine.errorlogger:
-			self.engine.add_errorlogger('rollbar', attach=False)
+		if not self._errorlogger:
+			# Add the error logger, but do NOT attach it, since that wasn't done at startup
+			self._errorlogger = self.debug._add_errorlogger('rollbar', attach=False)
 		if args.pop('test'):
-			args.update({'extra_data': {'extra_data':123},
-			            'payload_data': {'payload_data':123}})
-		self.engine.errorlogger.report_rollbar_message(**args)
+			raise ArithmeticError('deprecated argument: test')
+		#args.update({'extra_data': {'extra_data':123},
+		#             'payload_data': {'payload_data':123}})
+		return self._errorlogger.report_rollbar_message(**args)
 
 
 
@@ -599,6 +616,33 @@ class Application(object):
 ##		for k in ('APPS', 'SUBPAGES', 'THINGS', 'app_widgets', 'global_config',
 ##		          'window'):
 ##			self.__dict__[k] = None
+
+class Debug(object):
+	def __init__(self, app):
+		self.app = app
+
+	def show_logwindow(self, *x):
+		import qshot.lib.debug
+		qshot.lib.debug.show_logwindow()
+		#except UserWarning:
+
+	def wing_debug(self, *x):
+		import qshot.lib.debug
+		qshot.lib.debug.wing()
+
+	def reload_scripts(self, *x):
+		import qshot.lib.debug
+		qshot.lib.debug.reload_scripts()
+
+	def _add_errorlogger(self, which='rollbar', attach=False,
+	                      swallow_stdout=False, **kwargs):
+		errorlogger = ErrorLogger(**kwargs)
+		if attach:
+			errorlogger.attach_rollbar(swallow_stdout=swallow_stdout)
+		elif swallow_stdout:
+			import qshot
+			raise qshot.ArgumentError("'swallow_stdout' can't be True when 'attach' is False")
+		return errorlogger
 
 
 class Gui(object):
@@ -1435,10 +1479,10 @@ class ErrorLogger(object):
 			extra_data['started'] = extra_data['started'].strftime('%Y-%m-%d %H.%M.%S')
 		#import qshot.lib.debug
 		#qshot.lib.debug.wing()
-		self.rollbar.report_exc_info(exc_info, extra_data=extra_data)
+		return self.rollbar.report_exc_info(exc_info, extra_data=extra_data)
 
 
-	def report_rollbar_message(self, message, level='debug', extra_data=None,
+	def report_rollbar_message(self, message, level='info', extra_data=None,
 	                           request=None, payload_data=None):
 		"""
 		Reports an arbitrary string message to Rollbar.
@@ -1449,7 +1493,7 @@ class ErrorLogger(object):
 		extra_data: dictionary of params to include with the message. 'body' is reserved.
 		payload_data: param names to pass in the 'data' level of the payload; overrides defaults.
 		"""
-		self.rollbar.report_message(message, level, request, extra_data, payload_data)
+		return self.rollbar.report_message(message, level, request, extra_data, payload_data)
 
 
 
