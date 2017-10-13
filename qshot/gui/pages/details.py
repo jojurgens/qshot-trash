@@ -450,7 +450,7 @@ class Details(QtGui.QWidget):
 ####		if not entity['thumbnail'] and entity['_thumbnail']:
 ####			try:
 ####				import qshot.sql.base as base
-####				entity['thumbnail'] = base.extract_thumbnail(entity['_thumbnail'], force=True)
+####				entity['thumbnail'] = qshot._extract_thumbnail(entity, sql=True)
 ####			except:
 ####				entity = None
 ##

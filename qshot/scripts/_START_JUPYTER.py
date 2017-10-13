@@ -1,10 +1,8 @@
 import os
 notebook_path = ''
-notebook_paths = [r"C:\qvisten_pipeline\Miniconda64\Scripts\jupyter-notebook.exe",
-                  r"C:\Python27\Miniconda2\Scripts\jupyter-notebook.exe",
-                  r"C:\Miniconda2\Scripts\jupyter-notebook.exe",
-                  r"C:\Python27x64\Scripts\jupyter-notebook.exe",
-                  r"C:\Python27\Scripts\jupyter-notebook.exe"]
+notebook_paths = [r"C:\Python27\Scripts\jupyter-notebook.exe",
+                 r"C:\Miniconda2\Scripts\jupyter-notebook.exe",
+                 r"C:\Python27x64\Scripts\jupyter-notebook.exe"]
 for p in notebook_paths:
 	if os.path.exists(p):
 		notebook_path = p
@@ -15,5 +13,7 @@ if not os.path.exists(notebook_path):
 else:
 	ipython_dir = os.path.dirname(__file__) + '/ipython'
 	os.chdir(ipython_dir)
+	print "os.chdir(r'%s')" % ipython_dir
+	print "os.startfile(r'%s')" % notebook_path
 	os.startfile(notebook_path)
 

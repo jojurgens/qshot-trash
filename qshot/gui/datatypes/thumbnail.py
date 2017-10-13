@@ -1,6 +1,7 @@
 import os, datetime, time
 import qshot
 from qshot.qt import QtCore, QtGui
+from qshot import _extract_thumbnail
 import qshot.config as CONFIG
 import qshot.sql.base as base
 import qshot.loggers
@@ -82,7 +83,7 @@ class FilmStripCell(qgrid_data.Cell):
 			return {}
 		else:
 			tmx = time.time() if TIMING else None
-			self.value = base.extract_thumbnail(value, force=True)
+			self.value = _extract_thumbnail(value, sql=True)
 			self.value_display = str(value).replace(',',',\n\t')
 			if TIMING:
 				TIMING['extract'] += time.time()-tmx

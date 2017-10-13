@@ -15,7 +15,9 @@ import qshot.loggers
 ##_ROOT_FEATURE = '%s/' % qenv.getenv('FEATURE', True).replace('\\','/')
 
 
-class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
+class Version(_base.EntityBase, _base.DeclarativeBase,
+              _base.ProjectLink_mixin,
+              _base.Thumbnail_mixin):
 	__tablename__ = whore('Version')
 	_auto_set_code = False
 	_force_project = False
@@ -38,7 +40,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 
 	path_root = sq.Column(sq.VARCHAR(256))
 	path_base = sq.Column(sq.VARCHAR(256))
-	_thumbnail = sq.Column(sq.VARCHAR(1000), info={'no_events': True})
+	#_thumbnail = sq.Column(sq.VARCHAR(1000), info={'no_events': True})
 	movie_path = sq.Column(sq.VARCHAR(320), info={'no_events': True}, default='')
 
 	audio        = sq.Column(sq.String(128))

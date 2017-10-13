@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
 __all__ = ['Base', 'EntityBase', 'ProjectLink_mixin', 'RequiredFieldMissing',
-           'SequenceLink_mixin', 'ShotLink_mixin', 'extract_thumbnail']
+           'SequenceLink_mixin', 'ShotLink_mixin']
 
 
 import os, time
@@ -228,8 +228,7 @@ class Base(object):
 		del(keys, k)
 
 		if '_thumbnail' in data and extract_thumbnails:
-			data['thumbnail'] = extract_thumbnail(self._thumbnail)
-			#del(data['_thumbnail'])
+			data['thumbnail'] = qshot._extract_thumbnail(self, sql=True)
 
 		if '_note_count' in data:
 			if data['_note_count']:
@@ -875,7 +874,7 @@ class EntityBase(Base):
 ##			if not self._thumbnail:
 ##				self._thumbnail_decoded = None
 ##			else:
-##				data = eval(self._thumbnail)
+##				data = qshot._extract_thumbnail(self)
 ##				if ',' in data['thumbnail_sizes']:
 ##					data['thumbnail_sizes'] = map(int, data['thumbnail_sizes'].split(','))
 ##
@@ -890,7 +889,7 @@ class EntityBase(Base):
 
 	@property
 	def thumbnail(self):
-		return extract_thumbnail(self._thumbnail)
+		return qshot._extract_thumbnail(self, sql=True)
 
 
 def _set_id(entity_type, data):
@@ -904,36 +903,36 @@ def _set_id(entity_type, data):
 	return ID
 
 
-import qshot.config as qconfig
-def extract_thumbnail(thumbnail_string, force=False):
-	tm = time.time()
-##	if qconfig.LOAD_SETTINGS['defer_thumbs'] and not force:
+##import qshot.config as qconfig
+##def extract_thumbnail(thumbnail_string, force=False):
+##	tm = time.time()
+####	if qconfig.LOAD_SETTINGS['defer_thumbs'] and not force:
+####		qconfig.LOAD_SETTINGS['extract_thumbs'] += time.time()-tm
+####		return 'deferred'
+##	import datetime
+##	from qshot import Path
+##
+##	if not thumbnail_string or thumbnail_string=='deferred':
+##		return {}
+##	else:
+##		try:
+##			data = qshot._extract_thumbnail(thumbnail_string)
+##		except:
+##			print 'Thumbnail extraction failed'# failed on %s %i' % (self.__tablename__, self.id)
+##			return {}
+##		if not data:
+##			return {}
+##
+##		if ',' in data.get('thumbnail_sizes', ''):
+##			data['thumbnail_sizes'] = map(int, data['thumbnail_sizes'].split(','))
+##
+##		data['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
+##	                             for k,v in data.items() if k.startswith('filmstrip_'))
+##		data['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
+##	                             for k,v in data.items() if k.startswith('thumbnail_'))
 ##		qconfig.LOAD_SETTINGS['extract_thumbs'] += time.time()-tm
-##		return 'deferred'
-	import datetime
-	from qshot import Path
-
-	if not thumbnail_string or thumbnail_string=='deferred':
-		return {}
-	else:
-		try:
-			data = eval(thumbnail_string)
-		except:
-			print 'Thumbnail extraction failed'# failed on %s %i' % (self.__tablename__, self.id)
-			return {}
-		if not data:
-			return {}
-
-		if ',' in data.get('thumbnail_sizes', ''):
-			data['thumbnail_sizes'] = map(int, data['thumbnail_sizes'].split(','))
-
-		data['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
-	                             for k,v in data.items() if k.startswith('filmstrip_'))
-		data['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
-	                             for k,v in data.items() if k.startswith('thumbnail_'))
-		qconfig.LOAD_SETTINGS['extract_thumbs'] += time.time()-tm
-		#print data['thumbnail']['path']
-		return data
+##		#print data['thumbnail']['path']
+##		return data
 
 
 
@@ -1080,6 +1079,46 @@ class ShotLink_mixin(object):
 		self.shotname = shot.code
 		#events.set(self, shot.id, self.shot_id, 'shot_id')
 		return shot
+
+
+try:
+	# ujson is a lot faster than standard json. msgpack is even faster when it
+	# comes to deserializing, but it's not completely reliable
+	import ujson as json
+except:
+	import json
+
+from qshot import Path
+import datetime
+class Thumbnail_mixin(object):
+	"""Mixin for entitities that have thumbnails, dealing with various Json issues"""
+	_thumbnail     = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+	_thumbnail2    = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+
+	@sq.orm.validates('_thumbnail')
+	def _validate_thumbnail(self, key, value):
+		if value in ('',{}):
+			self._thumbnail2 = None
+			return None
+		if value is None:
+			self._thumbnail2 = None
+			return None
+
+		if not value.startswith('{') \
+		   or not value.endswith('}'):
+			raise Exception('THUMBNAIL FUCK: %s, %s' % (self.__tablename__, self.id))
+
+		data = eval(value)
+		data.pop('thumbnail', None)
+		data.pop('filmstrip', None)
+		for k,v in data.items():
+			if isinstance(v, (datetime.date, datetime.datetime)):
+				data[k] = str(v)
+		text = json.dumps(data)
+		data2 = json.loads(text)
+		self._thumbnail2 = text
+		return value
+
 
 class _ShitbangColumns(object):
 	"""

@@ -81,12 +81,17 @@ def emitBadaBing(self, saved_changes):
 
 
 _THUMBNAILS = {
-    'professional': {'thumbnail_source_filesize': 134, 'thumbnail_sizes': [(300, 300)], 'thumbnail_origin': 'S:/pipeline/qshot_storage/misc/people/armando.jpg', 'thumbnail_path': u'S:/pipeline/qshot_storage/thumbnails/User/826/thumbnail_%i.jpg', 'thumbnail_date': '2013-10-03 15:59:01', 'thumbnail_source_date': '2013-10-03 15:58:57', 'thumbnail_source': 'S:/pipeline/qshot_storage/thumbnail_source/User/826/armando.jpg', 'thumbnail_source_dimensions': (720, 720)},
-    'anonymous': {'thumbnail_source_filesize': 69.29, 'thumbnail_sizes': [(320, 320)], 'thumbnail_fit': 'square', 'thumbnail_origin': 'S:/pipeline/qshot_storage2/thumbnails/HACK SHIT/User/889/thumbnail_320.png', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/HACK SHIT/User/906/thumbnail_320.png', 'thumbnail_date': '2016-05-26 15:35:22', 'thumbnail_source_date': '2015-11-02 11:41:53', 'thumbnail_source': 'S:/pipeline/qshot_storage2/thumbnail_source/User/906/thumbnail_320.png', 'thumbnail_source_dimensions': (320, 320)},
-    'eisenstein': {'thumbnail_source_filesize': 65.22, 'thumbnail_sizes': [(320, 320)], 'thumbnail_fit': 'square', 'thumbnail_origin': 'S:/pipeline/qshot_storage/thumbnails/User/829/thumbnail_320.png', 'thumbnail_path': 'S:/pipeline/qshot_storage/thumbnails/User/308/thumbnail_320.png', 'thumbnail_date': '2014-08-28 17:33:02', 'thumbnail_source_date': '2014-06-02 14:24:01', 'thumbnail_source': 'S:/pipeline/qshot_storage/thumbnail_source/User/308/thumbnail_320.png', 'thumbnail_source_dimensions': (320, 320)},
-    'mack':{'thumbnail_source_filesize': 131.87, 'thumbnail_sizes': [(320, 320)], 'thumbnail_fit': 'square', 'thumbnail_origin': 'c:/users/joju/appdata/local/temp/screengrab_jo_2016-05-26_15.34.36.png', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/HACK SHIT/User/15/thumbnail_320.png', 'thumbnail_date': '2016-05-26 15:36:23', 'thumbnail_source_date': '2016-05-26 15:34:43', 'thumbnail_source': 'S:/pipeline/qshot_storage2/thumbnail_source/User/15/screengrab_jo_2016-05-26_15.34.36.png', 'thumbnail_source_dimensions': (291, 259)},
-    'student': {'thumbnail_source_filesize': 1397, 'thumbnail_sizes': [(300, 300)], 'thumbnail_date': '2013-07-27 16:10:12', 'thumbnail_path': u'S:/pipeline/qshot_storage/thumbnails/Project/204/thumbnail_%i.jpg', 'thumbnail_origin': 'S:/pipeline/qshot_storage/misc/people/2007/c20d 16100.JPG', 'thumbnail_source_date': '2013-07-27 15:52:16', 'thumbnail_source': 'S:/pipeline/qshot_storage/thumbnail_source/User/204/c20d 16100.JPG', 'thumbnail_source_dimensions': (2336, 2336)}
-    }
+    'Professional': {'thumbnail_source_filesize': 134, 'thumbnail_sizes': [(300, 300)], 'thumbnail_origin': 'S:/pipeline/qshot_storage/misc/people/armando.jpg', 'thumbnail_path': u'S:/pipeline/qshot_storage/thumbnails/User/826/thumbnail_%i.jpg', 'thumbnail_date': '2013-10-03 15:59:01', 'thumbnail_source_date': '2013-10-03 15:58:57', 'thumbnail_source': 'S:/pipeline/qshot_storage/thumbnail_source/User/826/armando.jpg', 'thumbnail_source_dimensions': (720, 720)},
+    'anonymous':  {'thumbnail_source_filesize': 69.29, 'thumbnail_sizes': [(320, 320)], 'thumbnail_fit': 'square', 'thumbnail_origin': 'S:/pipeline/qshot_storage2/thumbnails/HACK SHIT/User/889/thumbnail_320.png', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/HACK SHIT/User/906/thumbnail_320.png', 'thumbnail_date': '2016-05-26 15:35:22', 'thumbnail_source_date': '2015-11-02 11:41:53', 'thumbnail_source': 'S:/pipeline/qshot_storage2/thumbnail_source/User/906/thumbnail_320.png', 'thumbnail_source_dimensions': (320, 320)},
+    'Outside Europe': {'thumbnail_source_filesize': 65.22, 'thumbnail_sizes': [(320, 320)], 'thumbnail_fit': 'square', 'thumbnail_origin': 'S:/pipeline/qshot_storage/thumbnails/User/829/thumbnail_320.png', 'thumbnail_path': 'S:/pipeline/qshot_storage/thumbnails/User/308/thumbnail_320.png', 'thumbnail_date': '2014-08-28 17:33:02', 'thumbnail_source_date': '2014-06-02 14:24:01', 'thumbnail_source': 'S:/pipeline/qshot_storage/thumbnail_source/User/308/thumbnail_320.png', 'thumbnail_source_dimensions': (320, 320)},
+    'Current Employee':{'thumbnail_source_filesize': 131.87, 'thumbnail_sizes': [(320, 320)], 'thumbnail_fit': 'square', 'thumbnail_origin': 'c:/users/joju/appdata/local/temp/screengrab_jo_2016-05-26_15.34.36.png', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/HACK SHIT/User/15/thumbnail_320.png', 'thumbnail_date': '2016-05-26 15:36:23', 'thumbnail_source_date': '2016-05-26 15:34:43', 'thumbnail_source': 'S:/pipeline/qshot_storage2/thumbnail_source/User/15/screengrab_jo_2016-05-26_15.34.36.png', 'thumbnail_source_dimensions': (291, 259)},
+    'Former Employee':{'thumbnail_sizes': [(320, 320)], 'thumbnail_origin': 'S:/pipeline/qshot_storage2/attachments/qshot_test_project/Assetfile/17409/Mezzanine_258.jpg', 'thumbnail_source_date': '2017-10-10 12:21:32', 'thumbnail_source': 'S:/pipeline/qshot_storage2/attachments/Assetfile/17409/Mezzanine_258.jpg', 'thumbnail_source_filesize': 290.73, 'thumbnail_fit': u'height', 'thumbnail_path': u'S:/pipeline/qshot_storage2/test/thumbnails//Assetfile/17409/Mezzanine_258_320.png', 'thumbnail_date': '2017-10-10 12:21:38', 'thumbnail_source_dimensions': (1920, 1080)},
+    'Student': {'thumbnail_sizes': [(320, 320)], 'thumbnail_origin': 'S:/pipeline/qshot_storage2/attachments/qshot_test_project/Assetfile/17411/2017_10_10_12_35_28_chrome.png', 'thumbnail_source_date': '2017-10-10 12:35:28', 'thumbnail_source': 'S:/pipeline/qshot_storage2/attachments/Assetfile/17411/2017_10_10_12_35_28_chrome.png', 'thumbnail_source_filesize': 86.52, 'thumbnail_fit': u'height', 'thumbnail_path': u'S:/pipeline/qshot_storage2/test/thumbnails//Assetfile/17411/2017_10_10_12_35_28_chrome_320.png', 'thumbnail_date': '2017-10-10 12:36:29', 'thumbnail_source_dimensions': (488, 445)},
+    'Internship': {'thumbnail_sizes': [(320, 320)], 'thumbnail_origin': 'S:/pipeline/qshot_storage2/attachments/qshot_test_project/Assetfile/17411/2017_10_10_12_35_28_chrome.png', 'thumbnail_source_date': '2017-10-10 12:35:28', 'thumbnail_source': 'S:/pipeline/qshot_storage2/attachments/Assetfile/17411/2017_10_10_12_35_28_chrome.png', 'thumbnail_source_filesize': 86.52, 'thumbnail_fit': u'height', 'thumbnail_path': u'S:/pipeline/qshot_storage2/test/thumbnails//Assetfile/17411/2017_10_10_12_35_28_chrome_320.png', 'thumbnail_date': '2017-10-10 12:36:29', 'thumbnail_source_dimensions': (488, 445)},
+    'Other Professions': {'thumbnail_source_filesize': 118, 'thumbnail_sizes': [(300, 300)], 'thumbnail_date': '2013-08-09 15:00:44', 'thumbnail_path': u'S:/pipeline/qshot_storage/thumbnails/Project/51/thumbnail_%i.png', 'thumbnail_origin': 'S:/pipeline/qshot_storage/misc/people/are.JPG', 'thumbnail_source_date': '2013-08-09 15:00:36', 'thumbnail_source': 'S:/pipeline/qshot_storage/thumbnail_source/User/51/are.JPG', 'thumbnail_source_dimensions': (657, 634)},
+    'Stop Motion': {'thumbnail_sizes': [(320, 320)], 'thumbnail_origin': 'S:/pipeline/qshot_storage2/attachments/qshot_test_project/Assetfile/17408/sock_puppet_scary.jpg', 'thumbnail_source_date': '2017-10-10 12:13:21', 'thumbnail_source': 'S:/pipeline/qshot_storage2/attachments/Assetfile/17408/sock_puppet_scary.jpg', 'thumbnail_source_filesize': 247.17, 'thumbnail_fit': u'height', 'thumbnail_path': u'S:/pipeline/qshot_storage2/test/thumbnails//Assetfile/17408/sock_puppet_scary_320.png', 'thumbnail_date': '2017-10-10 12:13:26', 'thumbnail_source_dimensions': (820, 500)},
+    'Enthusiast': {'thumbnail_sizes': [(320, 320)], 'thumbnail_origin': 'S:/pipeline/qshot_storage2/attachments/qshot_test_project/Assetfile/17410/2017_10_10_12_24_28_chrome.png', 'thumbnail_source_date': '2017-10-10 12:24:28', 'thumbnail_source': 'S:/pipeline/qshot_storage2/attachments/Assetfile/17410/2017_10_10_12_24_28_chrome.png', 'thumbnail_source_filesize': 685.51, 'thumbnail_fit': u'height', 'thumbnail_path': u'S:/pipeline/qshot_storage2/test/thumbnails//Assetfile/17410/2017_10_10_12_24_28_chrome_320.png', 'thumbnail_date': '2017-10-10 12:24:50', 'thumbnail_source_dimensions': (833, 669)},
+}
 for thumb in _THUMBNAILS.values():
 	thumb['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
 	                          for k,v in thumb.items() if k.startswith('thumbnail_'))
@@ -112,6 +117,35 @@ if 1:
 			                          C.worked_at_tags.like(text),
 			                          C.tagstr.like(text),
 			                          C.strengths.like(text)))
+
+		querystr = sqh.format_query(query)
+
+		tm = time.time()
+		entities = sqh.execute(querystr)
+
+		#sqh.print_query(query)
+		print 'Candidate QUERY', time.time()-tm
+
+		tm = time.time()
+		#entities = [e.extract() for e in entities]
+		for e in entities:
+			e['entity_type'] = 'Candidate'
+			e['projectname'] = 'Candidate-hack #9302'
+##			if e['category']=='Outside Europe':
+##				e['thumbnail'] = _THUMBNAILS['eisenstein']
+##			elif e['category']=='Student':
+##				e['thumbnail'] = _THUMBNAILS['mack']
+##			elif e['category']=='Professional':
+##				e['thumbnail'] = _THUMBNAILS['professional']
+##			else:
+			e['thumbnail'] = _THUMBNAILS.get(e['category'],
+			                                 _THUMBNAILS['anonymous'])
+			e['_thumbnail'] = str(e['thumbnail'])
+		#prinxt 'Candidate EXTRACT', time.time()-tm
+		return entities
+
+
+
 
 ##	##		if filters['active'] and filters['long_gone']:
 ##	##			query = query.filter(m.or_(m.Candidate.active==True,
@@ -143,27 +177,108 @@ if 1:
 ##			if not filters['long_gone']:
 ##				query = query.filter(m.Candidate.long_gone==False)
 
-		querystr = sqh.format_query(query)
 
-		tm = time.time()
-		entities = sqh.execute(querystr)
 
-		#sqh.print_query(query)
-		print 'Candidate QUERY', time.time()-tm
+{'Current Employee': {
+    'thumbnail_date': '2016-05-26 15:36:23',
+    'thumbnail_fit': 'square',
+    'thumbnail_origin': 'c:/users/joju/appdata/local/temp/screengrab_jo_2016-05-26_15.34.36.png',
+    'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/HACK SHIT/User/15/thumbnail_320.png',
+    'thumbnail_sizes': [(320, 320)],
+    'thumbnail_source': 'S:/pipeline/qshot_storage2/thumbnail_source/User/15/screengrab_jo_2016-05-26_15.34.36.png',
+    'thumbnail_source_date': '2016-05-26 15:34:43',
+    'thumbnail_source_dimensions': (291, 259),
+    'thumbnail_source_filesize': 131.87},
+ 'Enthusiast': {
+     'thumbnail_date': '2017-10-10 12:24:50',
+     'thumbnail_fit': u'height',
+     'thumbnail_origin': 'S:/pipeline/qshot_storage2/attachments/qshot_test_project/Assetfile/17410/2017_10_10_12_24_28_chrome.png',
+     'thumbnail_path': u'S:/pipeline/qshot_storage2/test/thumbnails//Assetfile/17410/2017_10_10_12_24_28_chrome_320.png',
+     'thumbnail_sizes': [(320, 320)],
+     'thumbnail_source': 'S:/pipeline/qshot_storage2/attachments/Assetfile/17410/2017_10_10_12_24_28_chrome.png',
+     'thumbnail_source_date': '2017-10-10 12:24:28',
+     'thumbnail_source_dimensions': (833, 669),
+     'thumbnail_source_filesize': 685.51},
+ 'Former Employee': {
+     'thumbnail_date': '2017-10-10 12:21:38',
+     'thumbnail_fit': u'height',
+     'thumbnail_origin': 'S:/pipeline/qshot_storage2/attachments/qshot_test_project/Assetfile/17409/Mezzanine_258.jpg',
+     'thumbnail_path': u'S:/pipeline/qshot_storage2/test/thumbnails//Assetfile/17409/Mezzanine_258_320.png',
+     'thumbnail_sizes': [(320, 320)],
+     'thumbnail_source': 'S:/pipeline/qshot_storage2/attachments/Assetfile/17409/Mezzanine_258.jpg',
+     'thumbnail_source_date': '2017-10-10 12:21:32',
+     'thumbnail_source_dimensions': (1920, 1080),
+     'thumbnail_source_filesize': 290.73},
+ 'Internship': {
+     'thumbnail_date': '2017-10-10 12:36:29',
+     'thumbnail_fit': u'height',
+     'thumbnail_origin': 'S:/pipeline/qshot_storage2/attachments/qshot_test_project/Assetfile/17411/2017_10_10_12_35_28_chrome.png',
+     'thumbnail_path': u'S:/pipeline/qshot_storage2/test/thumbnails//Assetfile/17411/2017_10_10_12_35_28_chrome_320.png',
+     'thumbnail_sizes': [(320, 320)],
+     'thumbnail_source': 'S:/pipeline/qshot_storage2/attachments/Assetfile/17411/2017_10_10_12_35_28_chrome.png',
+     'thumbnail_source_date': '2017-10-10 12:35:28',
+     'thumbnail_source_dimensions': (488, 445),
+     'thumbnail_source_filesize': 86.52},
+ 'Other Professions': {
+     'thumbnail_date': '2013-08-09 15:00:44',
+     'thumbnail_origin': 'S:/pipeline/qshot_storage/misc/people/are.JPG',
+     'thumbnail_path': u'S:/pipeline/qshot_storage/thumbnails/Project/51/thumbnail_%i.png',
+     'thumbnail_sizes': [(300, 300)],
+     'thumbnail_source': 'S:/pipeline/qshot_storage/thumbnail_source/User/51/are.JPG',
+     'thumbnail_source_date': '2013-08-09 15:00:36',
+     'thumbnail_source_dimensions': (657, 634),
+     'thumbnail_source_filesize': 118},
+ 'Outside Europe': {
+     'thumbnail_date': '2014-08-28 17:33:02',
+     'thumbnail_fit': 'square',
+     'thumbnail_origin': 'S:/pipeline/qshot_storage/thumbnails/User/829/thumbnail_320.png',
+     'thumbnail_path': 'S:/pipeline/qshot_storage/thumbnails/User/308/thumbnail_320.png',
+     'thumbnail_sizes': [(320, 320)],
+     'thumbnail_source': 'S:/pipeline/qshot_storage/thumbnail_source/User/308/thumbnail_320.png',
+     'thumbnail_source_date': '2014-06-02 14:24:01',
+     'thumbnail_source_dimensions': (320, 320),
+     'thumbnail_source_filesize': 65.22},
+ 'Professional': {
+     'thumbnail_date': '2013-10-03 15:59:01',
+     'thumbnail_origin': 'S:/pipeline/qshot_storage/misc/people/armando.jpg',
+     'thumbnail_path': u'S:/pipeline/qshot_storage/thumbnails/User/826/thumbnail_%i.jpg',
+     'thumbnail_sizes': [(300, 300)],
+     'thumbnail_source': 'S:/pipeline/qshot_storage/thumbnail_source/User/826/armando.jpg',
+     'thumbnail_source_date': '2013-10-03 15:58:57',
+     'thumbnail_source_dimensions': (720, 720),
+     'thumbnail_source_filesize': 134},
+ 'Stop Motion': {
+     'thumbnail_date': '2017-10-10 12:13:26',
+     'thumbnail_fit': u'height',
+     'thumbnail_origin': 'S:/pipeline/qshot_storage2/attachments/qshot_test_project/Assetfile/17408/sock_puppet_scary.jpg',
+     'thumbnail_path': u'S:/pipeline/qshot_storage2/test/thumbnails//Assetfile/17408/sock_puppet_scary_320.png',
+     'thumbnail_sizes': [(320, 320)],
+     'thumbnail_source': 'S:/pipeline/qshot_storage2/attachments/Assetfile/17408/sock_puppet_scary.jpg',
+     'thumbnail_source_date': '2017-10-10 12:13:21',
+     'thumbnail_source_dimensions': (820, 500),
+     'thumbnail_source_filesize': 247.17},
+ 'Student': {
+     'thumbnail_date': '2017-10-10 12:36:29',
+     'thumbnail_fit': u'height',
+     'thumbnail_origin': 'S:/pipeline/qshot_storage2/attachments/qshot_test_project/Assetfile/17411/2017_10_10_12_35_28_chrome.png',
+     'thumbnail_path': u'S:/pipeline/qshot_storage2/test/thumbnails//Assetfile/17411/2017_10_10_12_35_28_chrome_320.png',
+     'thumbnail_sizes': [(320, 320)],
+     'thumbnail_source': 'S:/pipeline/qshot_storage2/attachments/Assetfile/17411/2017_10_10_12_35_28_chrome.png',
+     'thumbnail_source_date': '2017-10-10 12:35:28',
+     'thumbnail_source_dimensions': (488, 445),
+     'thumbnail_source_filesize': 86.52},
+ 'anonymous': {
+     'thumbnail_date': '2016-05-26 15:35:22',
+     'thumbnail_fit': 'square',
+     'thumbnail_origin': 'S:/pipeline/qshot_storage2/thumbnails/HACK SHIT/User/889/thumbnail_320.png',
+     'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/HACK SHIT/User/906/thumbnail_320.png',
+     'thumbnail_sizes': [(320, 320)],
+     'thumbnail_source': 'S:/pipeline/qshot_storage2/thumbnail_source/User/906/thumbnail_320.png',
+     'thumbnail_source_date': '2015-11-02 11:41:53',
+     'thumbnail_source_dimensions': (320, 320),
+     'thumbnail_source_filesize': 69.29}
+}
 
-		tm = time.time()
-		#entities = [e.extract() for e in entities]
-		for e in entities:
-			e['entity_type'] = 'Candidate'
-			e['projectname'] = 'Candidate-hack #9302'
-			if e['category']=='Outside Europe':
-				e['thumbnail'] = _THUMBNAILS['eisenstein']
-			elif e['category']=='Student':
-				e['thumbnail'] = _THUMBNAILS['mack']
-			elif e['category']=='Professional':
-				e['thumbnail'] = _THUMBNAILS['professional']
-			else:
-				e['thumbnail'] = _THUMBNAILS['anonymous']
-			e['_thumbnail'] = str(e['thumbnail'])
-		#prinxt 'Candidate EXTRACT', time.time()-tm
-		return entities
+for thumb in _THUMBNAILS.values():
+	thumb['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
+	                          for k,v in thumb.items() if k.startswith('thumbnail_'))

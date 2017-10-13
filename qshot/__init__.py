@@ -237,8 +237,8 @@ def fuckface(func):
 			import qshot.lib.error_handling as liberr
 			stakk = liberr.stacktrace(err)
 			print '\n'.join(stakk)
-			#liberr.send_mail(subject='Fuckface made a booboo',
-		    #                 message='\n'.join(stakk))
+			##liberr.send_mail(subject='Fuckface made a booboo',
+			##                 message='\n'.join(stakk))
 			return
 		return res
 	return goddamn_idiot
@@ -451,8 +451,7 @@ class Command(object):
 		if self.parent and message:
 			from qshot.qt import QtGui
 			QtGui.QMessageBox.warning(self.parent, 'Warning',
-				                      message,
-			                          QtGui.QMessageBox.Ok)
+			                          message, QtGui.QMessageBox.Ok)
 
 			"""
 					if level=='info':
@@ -617,6 +616,61 @@ class _Constants:
 	FPS_25 = 25
 	FPS_30 = 30
 constants = _Constants()
+
+
+
+
+import datetime
+try:
+	# ujson is a lot faster than standard json. msgpack is even faster when it
+	# comes to deserializing, but it's not completely reliable
+	import ujson as json
+except:
+	import json
+
+def _extract_thumbnail(entity, sql=False):
+	if isinstance(entity, basestring):
+		text = entity
+	elif entity['_thumbnail'] in (None,{},'deferred',''):
+		return {}
+	else:
+		data = None
+		if isinstance(entity, dict):
+			if entity.get('_thumbnail2'):
+				data = json.loads(entity['_thumbnail2'])
+		elif getattr(entity, '_thumbnail2'):
+			data = json.loads(entity._thumbnail2)
+
+		if not data and entity['entity_type'] in ('Assetfile','Version'):
+			# go for it!
+			return {}
+
+		if not data:
+			text = entity['_thumbnail']
+			if text.startswith('{') and text.endswith('}'):
+				data = eval(text)
+			else:
+				raise Exception('thumbnail')
+
+	# Moved from sql.base.extract_thumbnail
+	if sql:
+		if ',' in data.get('thumbnail_sizes', ''):
+			data['thumbnail_sizes'] = map(int, data['thumbnail_sizes'].split(','))
+
+		data['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
+		                         for k,v in data.items() if k.startswith('filmstrip_'))
+		data['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
+		                         for k,v in data.items() if k.startswith('thumbnail_'))
+	return data
+
+#if not text.startswith('{2}') or not text.endswith('%'):
+#	try:
+#		import rollbar
+#	except:
+#		_sys.path.append('c:/qvisten_pipeline/qshot/external')
+#		import rollbar
+#	rollbar.report_message('THUMNBNAIL FUCK!', 'error', None, {'thumbnail':text})
+
 
 if __name__=='__main__':
 	import qshot

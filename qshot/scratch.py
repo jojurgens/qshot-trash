@@ -212,7 +212,7 @@ if 1:
 ##		self.eeditor.setFocusPolicy(Qt.StrongFocus)
 		self.eeditor.setCompleterClass(completerClass=None, column='tagstr',
 		                               entity_type=data['entity_type'],
-		                               project_id=data['project_id'])
+		                               project_id=data.get('project_id'))
 		self.eeditor.setCompleter()
 		self.eeditor.setFocus()
 ###		#get, cell_coordinates relative to viewport, move widget
