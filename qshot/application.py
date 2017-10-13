@@ -410,7 +410,6 @@ class Gui(qshot.core.Gui):
 			print ("""Welcome to the Qshot Shell.
 A couple of globals - press the Refresh Globals button to update:
 appx
-engine
 qs          qshot window
 qs          qshot package
 page()      currently loaded page
@@ -531,7 +530,6 @@ class DataReader(QtCore.QObject):
 	def __init__(self, appx):
 		self.appOld = appx
 		isinstance(appx, QshotApp)
-		self.engine = appx.engine
 		self.api = appx.api
 
 

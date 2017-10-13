@@ -137,7 +137,7 @@ class LoadManager(object):
 
 		if hasattr(self.page, 'step'):
 			self.page.GRID.STEPSTEPSTEP = self.page.step
-		if not filters and not caller.startswith('_initialLoad'):
+		if not filters and not '_initialLoad' not in caller:
 			filters # breakpoint 2017-05-13
 		filters = filters or self.page.getPageFilters('load')
 

@@ -1,7 +1,6 @@
 # -*- coding: utf-8-*-
 __all__ = ('SCHEME','AppRegistry','Application',
-           'Gui','ApiConnector','Commands','context_from_path',
-           'entity_from_path','Cache','ErrorLogger',
+           'Gui','ApiConnector','Commands', 'Cache','ErrorLogger',
            'connect_to_app', 'connect_to_app2', 'connect_to_app2', 'get_app_from_parent', 'restart_app')
 
 
@@ -31,53 +30,6 @@ SCHEME = 'dark'
 PLASTIQUE = True
 # ------------------------------------------------------------------------------
 
-class Engine(object):
-	__version__ = __detailed_version__
-
-	def __init__(self, errorlogger=''):
-		self._applications = []
-		self._database_config = None
-		if errorlogger=='rollbar':
-			self.add_errorlogger2(attach=True, swallow_stdout=False)
-		else:
-			self.errorlogger = None
-
-	@property
-	def database_config(self):
-		if not self._database_config:
-			from _qshot_bootstrap import DababaseConfig
-			self._database_config = DababaseConfig.get_config()
-		return self._database_config
-
-	def execute_command(self, operation, args, app):
-		if hasattr(self, operation):
-			getattr(self, operation)(args, app)
-		elif operation == 'megaLoad':
-			pass # swallowed
-		else:
-			raise RuntimeError("Unknown operation: '%s'" % operation)
-
-	def show_logwindow(self, *x):
-		import qshot.lib.debug
-		qshot.lib.debug.show_logwindow()
-		#except UserWarning:
-
-	def wing_debug(self, *x):
-		import qshot.lib.debug
-		qshot.lib.debug.wing()
-
-	def reload_scripts(self, *x):
-		import qshot.lib.debug
-		qshot.lib.debug.reload_scripts()
-
-	def add_errorlogger(self, logger, attach, swallow_stdout, **kwargs):
-		self.add_errorlogger2(attach, swallow_stdout, **kwargs)
-
-	def add_errorlogger2(self, attach, swallow_stdout, **kwargs):
-		self.errorlogger = ErrorLogger(**kwargs)
-		if attach:
-			self.errorlogger.attach_rollbar(swallow_stdout=swallow_stdout)
-
 class AppRegistry(object):
 	def __init__(self, app):
 		self.app = app
@@ -94,10 +46,7 @@ class AppRegistry(object):
 		               # qshot main gui only
 		               'BatchGuiApp':[],
 		               'tagCombo': {},
-		               'import_take': None
-
-		               }
-		#
+		               'import_take': None }
 		self.pagewidgets = {'tagListWidget': {}}
 		self.qtwidgets = {} # only used by qshot.qt.qtwidgets
 		#self._apps = {}
@@ -125,11 +74,12 @@ class Application(object):
 	             parent_app=None,
 	             parent_widget=None,
 	             projectname='',
-				 engine=None, errorlogger='',
+	             errorlogger='',
 	             registry = None,
 	             save_settings_on_close=False,
 	             overrides = None,
 	             application_name=''):
+		super(Application, self).__init__()
 		tm = time.time()
 		if not self.__id__:
 			raise Exception('Application.__id__ not set')
@@ -147,14 +97,17 @@ class Application(object):
 		##                        '_connected_widgets']
 		### /notebranch
 
-		if parent_app:
-			self._parent_app = parent_app
-			self.engine = engine or parent_app.engine
-		else:
-			self._parent_app = None
-			self.engine = Engine(errorlogger=errorlogger)
+		self._parent_app = parent_app
+		self.debug = Debug(self)
 
-		self.engine._applications.append(self)
+		if errorlogger:
+			# Attach an errorlogger right away if one is specified. Currently,
+			# we only support RollBar, but this may change in the future
+			self._errorlogger = self.debug._add_errorlogger(errorlogger, attach=True,
+			                                                swallow_stdout=False)
+		else:
+			self._errorlogger = None
+
 		if not registry:
 			self.registry = AppRegistry(self)
 		else:
@@ -194,7 +147,6 @@ class Application(object):
 			widget.closeEvent = lambda ev: widgetCloseEvent(self, ev)
 
 		self.overrides = overrides or {}
-
 
 	def __getattr__(self, k):
 		if hasattr(self, 'gui') and hasattr(self.gui, k):
@@ -341,11 +293,13 @@ class Application(object):
 
 		elif self._commands and operation in self._commands._commands:
 			self._execute_with_catch(self._commands._execute_command, operation, **args)
-
 		elif operation == 'reload_app':
 			self._reload_app()
+		elif operation == 'megaLoad':
+			pass # swallowed
 		else:
-			self._execute_with_catch(self.engine.execute_command, operation, args, self)
+			raise RuntimeError("Unknown operation: '%s'" % operation)
+
 
 	def _execute_with_catch(self, func, *args, **kwargs):
 		if 'qshot-dev' in __file__:
@@ -432,30 +386,36 @@ class Application(object):
 	def report_exception(self, exc_info=None, extra_data=None,
 		                 request=None, payload_data=None, level=None,
 	                     print_=False, ignore_if_attached=False):
-		"""Helper method for calling ``Engine.errorlogger.report_rollbar_exception``"""
+		"""Helper method for calling ``App.debug.errorlogger.report_rollbar_exception``"""
 		args = locals().copy()
 		del(args['self'])
-		if not self.engine.errorlogger:
-			self.engine.add_errorlogger('rollbar', attach=True)
-		if isinstance(exc_info[1], basestring):
-			# How to extract traceback object? Might actually be really hard
-			raise exc_info[0](exc_info[1])
-		else:
-			self.engine.errorlogger.report_rollbar_exception(**args)
+		if not self._errorlogger:
+			# Add the error logger, but do NOT attach it, since that wasn't done at startup
+			self._errorlogger = self.debug._add_errorlogger(attach=False)
+		#if exc_info is None:
+		#	exc_info = sys.exc_info()
+		# whats this:
+		##if isinstance(exc_info[1], basestring):
+		##	# How to extract traceback object? Might actually be really hard
+		##	raise exc_info[0](exc_info[1])
+		#else:
+		return self._errorlogger.report_rollbar_exception(**args)
 
 
 
 	def report_message(self, message, level='debug', extra_data=None,
 	                   request=None, payload_data=None, test=False):
-		"""Helper method for calling ``Engine.errorlogger.report_rollbar_message``"""
+		"""Helper method for calling ``App.debug.errorlogger.report_rollbar_message``"""
 		args = locals().copy()
 		del(args['self'])
-		if not self.engine.errorlogger:
-			self.engine.add_errorlogger('rollbar', attach=False)
+		if not self._errorlogger:
+			# Add the error logger, but do NOT attach it, since that wasn't done at startup
+			self._errorlogger = self.debug._add_errorlogger('rollbar', attach=False)
 		if args.pop('test'):
-			args.update({'extra_data': {'extra_data':123},
-			            'payload_data': {'payload_data':123}})
-		self.engine.errorlogger.report_rollbar_message(**args)
+			raise ArithmeticError('deprecated argument: test')
+		#args.update({'extra_data': {'extra_data':123},
+		#             'payload_data': {'payload_data':123}})
+		return self._errorlogger.report_rollbar_message(**args)
 
 
 
@@ -1057,14 +1017,12 @@ class Gui(object):
 		glob = {}
 		glob['gui'] = self
 		glob['app'] = self.app
-		glob['engine'] = self.app.engine
 		glob['refreshGlobals'] = self._shell_globals
 		if print_:
 			print ("""Welcome to the Qshot Shell.
 A couple of globals - press the Refresh Globals button to update:
 app
 gui
-engine
 """).format(**glob)
 		return glob
 
@@ -1107,6 +1065,8 @@ class ApiConnector(object):
 		kwargs['_secret_arg'] = '3jkedjeie'
 		import qshot.api as api
 		return api.find(*args, **kwargs)
+
+
 	def find_one(self, *args, **kwargs):
 		self.registry_find.append([args, kwargs])
 		kwargs['_secret_arg'] = '3jkedjeie'
@@ -1121,200 +1081,6 @@ class ApiConnector(object):
 
 class Commands(object):
 	_commands = {}
-
-# this is from 3.0 beta:
-
-##	tm = time.time()
-##	import qshot.projectpaths.resolve_path2 as resolve
-##	from qshot.api import find, find_one
-##
-##	if not resolve.is_asset(path):
-##		#_handle_error(errors, 'this aint no asset, man')
-##		return None
-##
-##	asset = resolve.asset(path)
-##	project = resolve.project(path)
-##
-##	entity = find_one('Asset', projectname=project, code=asset)
-####	step = resolve.asset_step(path, project, errors='warn')
-####	if step:
-####		tasks  = find('Task', asset_id=entity.id, step=step)
-####	else:
-####		tasks = None
-##
-##	print 'RESOLVED',caller, round(time.time()-tm, 3), step, entity, tasks
-##	return entity
-
-#-------------------------------------------------------------------------------------------
-
-class __Context(object): # moved elsewhere in 3.0 beta
-	def __init__(self, entity, project=None, task=None, version=None, step='', filepath=''):
-		from qshot import Path
-
-		if entity and isinstance(entity, list):
-			entity = {'entity_type': entity[0], 'code': entity[1], 'id': entity[2]}
-		if project and isinstance(project, list):
-			project = {'entity_type': project[0], 'code': project[1], 'id': project[2]}
-		if task and isinstance(task, list):
-			task = {'entity_type': task[0], 'code': task[1], 'id': task[2]}
-		if version and isinstance(version, list):
-			version = {'entity_type': version[0], 'code': version[1], 'id': version[2]}
-##		if not step and task:
-##			step = task['step']
-
-		self.entity_type = entity['entity_type']
-		self.entity = entity
-
-		if project:
-			self.project = project
-		else:
-			self.project = entity['project']
-
-		if 'path_root' in self.project:
-			self.project_root = Path(self.project['path_root']).fslash
-		else:
-			# hm, should we raise, lookup db, use cache?
-			self.project_root = None
-
-		self.task = task
-		if step:
-			try:
-				self.step = step['code']
-			except:
-				self.step = step or ''
-		elif task:
-			self.step = task['step']
-		else:
-			self.step = None
-
-		self.version = version
-		self.filepath = filepath or ''
-
-		#-----------------------------------------------------------------------
-		self._ID = {
-		    'project': ['Project', self.project['code'], int(self.project['id'])],
-		    'entity':  [self.entity_type, self.entity['code'],
-		                int(self.entity['id']) if self.entity['id'] else None]}
-		if self.task:
-			self._ID['task'] = ['Task', self.task['code'], int(self.task['id'])],
-			self._ID['step'] = self.task['step']
-		else:
-			self._ID.update({'task':[], 'step':''})
-		if self.version:
-			self._ID['version'] = ['Version', self.version['code'], int(self.version['id'])],
-		else:
-			self._ID['version'] = []
-
-		#print self.__repr__()
-
-	def __getitem__(self, key):
-		return self.__dict__[key]
-
-	def __repr__(self):
-		text = "Context(%s, %s, %s, %s, '%s', '%s')" \
-		    % (self._ID['entity'], self._ID['project'],
-		       self._ID['task'], self._ID['version'],
-		       self.step, self.filepath)
-		return text
-
-##		for k in 'entity': ['Asset', u'brasi', 6639],
-## 'project': ['Project', u'elias', 1001],
-## 'step': '',
-## 'task': [],
-## 'version': []}
-##			text += self._ID['project
-##
-##		text = ("Context({project}, {entity}, {task}, "
-##		        "{version}, step='{step}'").format(**self._ID)
-##		data = {
-##		    'project': ['Project', self.project['code'], self.project['id']),
-##		    'entity':  [self.entity_type, self.entity['code'], self.entity['id'])}
-##		if self.task:
-##			data['task'] = ['Task', self.task['code'], self.task['id'])
-##			data['step'] = self.task['step']
-##		else:
-##			data.update({'task':[], 'step':''})
-##		if self.version:
-##			data['version'] = ['Version', self.version['code'], self.version['id'])
-##		else:
-##			data['version'] = []
-
-
-##		text = "Context(<Project {0}/{1}>".format(self.project['code'],
-##		                                            self.project['id'])
-##		if self.entity:
-##			text += ", <{0} {1}/{2}>".format(self.entity_type,
-##			                                 self.entity['code'],
-##			                                 self.entity['id'])
-##		if self.task:
-##			text += ", <Task {0}/{1} ({2}/{3})>".format(self.task['code'],
-##			                                            self.task['id'],
-##			                                            self.task['step'],
-##			                  	                          self.task['status'])
-##		text += ')'
-		return text
-
-	def info(self, html=False):
-		data = {
-		    'project': ['Project', self.project['code'], self.project['id']],
-		    'entity':  [self.entity_type, self.entity['code'], self.entity['id']]}
-		if self.task:
-			data['task'] = ['Task', self.task['code'], self.task['id']]
-			data['step'] = self.task['step']
-		else:
-			data.update({'task':[], 'step':''})
-		if self.version:
-			data['version'] = ['Version', self.version['code'], self.version['id']]
-		else:
-			data['version'] = []
-
-		#if html:
-		text = u"<b>Project</b>: {0}/{1}".format(self.project['code'],
-		                                         self.project['id'])
-		if self.entity:
-			text += u"<br><b>Entity</b>: {0} {1}/{2}".format(self.entity_type,
-		                                                self.entity['code'],
-		                                                self.entity['id'])
-		if self.task:
-			text += u"<br><b>Task</b>: {0}/{1} ({2}/{3})".format(self.task['code'],
-		                                                        self.task['id'],
-		                                                        self.task['step'],
-		                                                        self.task['status'])
-		text += u"<br><b>Step</b>: %s" % self.step
-		if not html:
-			text = text.replace('<br>', ' - ')
-			for x in ('<b>','</b>'):
-				text = text.replace(x, '')
-		return text
-
-	def get_default_paths(self, what='master', steps=None):
-		##self._log.debug('')
-		if self.entity_type=='Asset':
-			import qshot.projectpaths.assetpath as asspth
-			paths = asspth.get_all(self.project, self.entity,
-			                       flatten=True, qshot_gui_hack=True)
-			if what=='master':
-				paths = [f for f in paths if f['master']]
-			elif what=='public':
-				paths = [f for f in paths if f['category'].lower()=='public']
-
-			if steps:
-				if isinstance(steps, basestring):
-					steps = [steps]
-				paths = [f for f in paths if f['step'] in steps]
-		else:
-			raise NotImplementedError(self.entity_type)
-		return paths
-
-def context_from_path(path, caller='', errors='strict'):
-	# maybe all this context stuff belongs in qshot.__init__
-	import qshot.context
-	return qshot.context.context_from_path(path, caller=caller, errors=errors)
-
-def entity_from_path(path, errors='strict', caller=''):
-	# maybe all this context stuff belongs in qshot.__init__
-	import qshot.context
-	return qshot.context(path, caller=caller, errors=errors)
 
 
 class Cache(object):
@@ -1345,6 +1111,34 @@ class Cache(object):
 		return self.tags
 
 def __startup_stuff(): pass
+
+
+class Debug(object):
+	def __init__(self, app):
+		self.app = app
+
+	def show_logwindow(self, *x):
+		import qshot.lib.debug
+		qshot.lib.debug.show_logwindow()
+		#except UserWarning:
+
+	def wing_debug(self, *x):
+		import qshot.lib.debug
+		qshot.lib.debug.wing()
+
+	def reload_scripts(self, *x):
+		import qshot.lib.debug
+		qshot.lib.debug.reload_scripts()
+
+	def _add_errorlogger(self, which='rollbar', attach=False,
+	                      swallow_stdout=False, **kwargs):
+		errorlogger = ErrorLogger(**kwargs)
+		if attach:
+			errorlogger.attach_rollbar(swallow_stdout=swallow_stdout)
+		elif swallow_stdout:
+			import qshot
+			raise qshot.ArgumentError("'swallow_stdout' can't be True when 'attach' is False")
+		return errorlogger
 
 
 class ErrorLogger(object):
@@ -1435,10 +1229,10 @@ class ErrorLogger(object):
 			extra_data['started'] = extra_data['started'].strftime('%Y-%m-%d %H.%M.%S')
 		#import qshot.lib.debug
 		#qshot.lib.debug.wing()
-		self.rollbar.report_exc_info(exc_info, extra_data=extra_data)
+		return self.rollbar.report_exc_info(exc_info, extra_data=extra_data)
 
 
-	def report_rollbar_message(self, message, level='debug', extra_data=None,
+	def report_rollbar_message(self, message, level='info', extra_data=None,
 	                           request=None, payload_data=None):
 		"""
 		Reports an arbitrary string message to Rollbar.
@@ -1449,7 +1243,7 @@ class ErrorLogger(object):
 		extra_data: dictionary of params to include with the message. 'body' is reserved.
 		payload_data: param names to pass in the 'data' level of the payload; overrides defaults.
 		"""
-		self.rollbar.report_message(message, level, request, extra_data, payload_data)
+		return self.rollbar.report_message(message, level, request, extra_data, payload_data)
 
 
 
