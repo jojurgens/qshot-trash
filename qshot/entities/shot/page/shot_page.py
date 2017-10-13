@@ -176,7 +176,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage2,
 					text += ' - %s%i frames  (%s)' % (approx, frames, seconds)
 			else:
 				text = 'xxx'
-			self.__debug(text)
+			self.__log.debug(text)
 
 			if CONFIG.IS_DEV:
 				return str(round(time.time()-tm,2)) + 's ' + text

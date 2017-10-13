@@ -127,7 +127,7 @@ def _cleanup_task_users_get_stuff(projectname):
 	                        joinedload=['users'])
 	print 'Found %i db  tasks in %s seconds' % (len(tasks), round(time.time()-tm, 3))
 
-	
+
 	if _TASK_USERS_API_TEST:
 		tm = time.time()
 		if projectname:
@@ -151,7 +151,7 @@ def _cleanup_task_users_get_stuff(projectname):
 		assert sorted([x.id for x in users.values()]) == sorted([x.id for x in api_users])
 		assert sorted([x.id for x in tasks]) == sorted([x.id for x in api_tasks])
 		usrs = api_tasks.users
-		return (tasks, users, 
+		return (tasks, users,
 		        dict((x.id, x) for x in api_tasks),
 		        dict((x.id, x) for x in api_users))
 	else:
@@ -172,7 +172,7 @@ def cleanup_task_users(projectname='', commit=True, events=False, print_=False):
 	errors = []
 	for i, t in enumerate(tasks):
 		task_usernames = t.usernames.lower()
-		task_user_records = t.users	
+		task_user_records = t.users
 		if _TASK_USERS_API_TEST:
 			t2 = api_tasks[t.id]
 			assert sorted([x.id for x in t.users]) == sorted([x.id for x in t2.users])
@@ -182,7 +182,7 @@ def cleanup_task_users(projectname='', commit=True, events=False, print_=False):
 			continue
 		if t.users: # if task_usernames=='ola.haldor'
 			if t.usernames != t.users[0].shortname:
-				if task_usernames == t.users[0].shortname.lower():	
+				if task_usernames == t.users[0].shortname.lower():
 					# Fix upper/lowercase difference
 					setattr(t, 'usernames', t.users[0].shortname) # (u'ola.haldor', u'Ola.Haldor')
 					if _TASK_USERS_API_TEST:
