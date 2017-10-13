@@ -2,6 +2,73 @@ import os, sys
 import qshot
 from qshot import Path
 
+ROLLBAR_ACCSS_TOKEN = 'f976dc84a1d047af9051fe37d5dbaf1f'
+
+class ErrorLogger(object):
+	"""
+	Log errors and messages to RollBar."""
+	# This is a simplified version of the one that qshot.core.Application uses
+	_rollbar = None
+
+	def __init__(self, environment):
+		self.rollbar = None
+		self.environment = environment
+
+	def _init_rollbar(self):
+		if qshot.ROOT_EXTERNAL not in sys.path:
+			sys.path.append(qshot.ROOT_EXTERNAL)
+		import rollbar
+		rollbar.init(ROLLBAR_ACCSS_TOKEN, self.environment)
+		self.rollbar = rollbar
+
+	def report_exception(self, exc_info=None, extra_data=None,
+	                             request=None, payload_data=None, level=None,
+	                             print_=False, ignore_if_attached=False):
+		"""
+		Reports an exception to Rollbar, using exc_info (from calling sys.exc_info())
+
+		exc_info: optional, should be the result of calling sys.exc_info(). If omitted, sys.exc_info() will be called here.
+		request: optional, a WebOb or Werkzeug-based request object.
+		extra_data: optional, will be included in the 'custom' section of the payload
+		payload_data: optional, dict that will override values in the final payload
+					  (e.g. 'level' or 'fingerprint')
+		kw: provided for legacy purposes; unused.
+
+		rollbar.init(access_token='YOUR_PROJECT_ACCESS_TOKEN')
+		try:
+			do_something()
+		except:
+			rollbar.report_exc_info(sys.exc_info(), request, {'foo': 'bar'}, {'level': 'warning'})
+	    """
+		if not self.rollbar:
+			self._init_rollbar()
+		return self.rollbar.report_exc_info(exc_info, extra_data=extra_data)
+
+
+	def report_message(self, message, level='info', extra_data=None,
+	                           request=None, payload_data=None):
+		"""
+		Reports an arbitrary string message to Rollbar.
+
+		message: the string body of the message
+		level: level to report at. One of: 'critical', 'error', 'warning', 'info', 'debug'
+		request: the request object for the context of the message
+		extra_data: dictionary of params to include with the message. 'body' is reserved.
+		payload_data: param names to pass in the 'data' level of the payload; overrides defaults.
+		"""
+		if not self.rollbar:
+			self._init_rollbar()
+		return self.rollbar.report_message(message, level, request, extra_data, payload_data)
+
+##if __name__=='__main__':
+##	errlogger = ErrorLogger('rollerburger')
+##	a = errlogger.report_message('adfasdgsfgsdfg')
+##	try:
+##		biddy_boing
+##	except:
+##		b = errlogger.report_exception()
+
+
 def list_pyfiles():
 	IGNORE_DIRS = ('ui','checkpoints','gmail','omnibar','tank', 'conform',
 		           'qcut','spyder','_fake_pymel', 'projects', 'projexui')
