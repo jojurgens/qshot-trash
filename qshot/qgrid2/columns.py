@@ -1,3 +1,4 @@
+import warnings
 from qshot import sdict
 from _import_modules import *
 import qshot.lib.helpers as h
@@ -353,6 +354,9 @@ class Column(DictMixin):
 		for k in kwargs:
 			if k not in self._global_defaults and k!='tooltip':
 				print 'UNKNOWN COLUMN ARGUMENT:',k
+		if datatype == 'image':
+			warnings.warn('deprecated column datatype: image')
+			datatype = 'thumbnail'
 
 		kwargs.update({'code':code, 'nicename':nicename, 'datatype':datatype, 'editable':editable, 'gridConfig':gridConfig})
 		self.gridConfig = gridConfig

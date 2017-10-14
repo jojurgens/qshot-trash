@@ -6,17 +6,12 @@ import qshot.entities.prettydate as prdate
 import qshot.entities.task.page.task_cell as task_cell
 import qshot.entities.task.page.task_menu as task_menu
 import qshot.entities.task.page.task_summary as task_summary
-from qshot.gui.datatypes.thumbnail import ThumbnailColumn, FilmStripCell
 import qshot.gui.columns.icon_columns as icon_columns
-import qshot.gui.datatypes.thumbnail
 from qshot.entities.version.page.version_cell import VersionColumn, VersionErrorsColumn, VersionCountColumn
 import qshot.configg.gui as QCONFIG2
 import qshot.icons2 as qicons
-if qshot.QGRID1:
-	import qshot.qgrid.columns as qgrid_columns
-else:
-	import qshot.qgrid2.columns as qgrid_columns
-	import qshot.qgrid2.delegates as qgrid_delegates
+import qshot.qgrid2.columns as qgrid_columns
+import qshot.qgrid2.delegates as qgrid_delegates
 
 
 TIP = """<hr><b>Default Days:</b>
@@ -48,11 +43,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		isSubTab = self.gridConfig['config_page'].is_subtab
 
 		columnConfig = [
-			('hack',          '.',         'str',      False,  {'hidden':True, 'private':True}),
-		    ('SORT_FIELD',   '',          'int',      False,   {'hidden':True, 'private':True}),
-			TaskThumbnailColumn(gridConfig=gridConfig),
-			('id',            '',          'id',       False,   {'hidden': True}),
-		    ('projectname',   'Project',   'str',      False  , {'hidden': isSubTab, 'private': isSubTab}),
+			('hack',          '.',         'str',        False, {'hidden':True, 'private':True}),
+		    ('SORT_FIELD',   '',           'int',        False, {'hidden':True, 'private':True}),
+			('thumbnail',     '',          'filmstrip',  False, {}),
+			('id',            '',          'id',         False, {'hidden': True}),
+		    ('projectname',   'Project',   'str',        False, {'hidden': isSubTab, 'private': isSubTab}),
 
 		    icon_columns.TaskLinkColumn(),
 
@@ -210,18 +205,6 @@ class TaskNoteCountColumn(qgrid_columns.Column):
 		}
 		super(TaskNoteCountColumn, self).__init__(*args, **kwargs)
 
-
-class TaskThumbnailColumn(qgrid_columns.Column):
-	_defaults = {
-        'datatype': 'filmstrip',
-        'name': 'thumbnail',
-        'code': 'thumbnail',
-        'editable': False,
-        'nicename': 'Thumbnail',
-        'cellClass': FilmStripCell,
-        'cellContextMenu': None,
-        'showMenuOnDoubleClick': False
-    }
 
 # merge this w ProjectStatus and shit
 class TaskStepColumn(qgrid_columns.Column):

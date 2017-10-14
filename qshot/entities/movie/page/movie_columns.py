@@ -2,7 +2,6 @@ import time
 import qshot
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.entities.prettydate as prdate
-from qshot.gui.datatypes.thumbnail import FilmStripColumn
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.data as qgrid_data
 import qshot.lib.qpath.pathstr as pathstr
@@ -29,7 +28,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 		self._columns_config = [
 			('hack',          '.',                 'str',      False,   {'width':15, 'hidden':True, 'private':True}),
-			FilmStripColumn(gridConfig=gridConfig, draggable=True, width=128),
+			('thumbnail',     '',                  'filmstrip',False, {'draggable':True}),
 			('id',            'id',                'id',       False,   {'hidden': True}),
 		    icon_columns.StatusColumn(gridConfig=gridConfig,
 		                              cellProgressBar=False),

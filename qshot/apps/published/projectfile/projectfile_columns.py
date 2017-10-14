@@ -1,6 +1,5 @@
 import qshot
 from qshot.loggers import register_logger, get_logname
-import qshot.gui.datatypes.thumbnail
 import qshot.entities.filestructure.page.filestructure_cell as fstruct_cell
 import qshot.entities.filestructure.page.filestructure_columns as fstruct_columns
 from qshot.apps.published.projectfile import projectfile_scratch
@@ -66,8 +65,8 @@ class ColumnConfig(fstruct_columns.ColumnConfig):
 			(' ',               '.',        'str',  False,  {'width':15, 'hidden':True, 'private':True,
 		                                                     'setters': _SETTERS}),
 			('id',              '',         'id',   False,  {'width':15, 'hidden': not 'qshot-2dev' in __file__}),
-		    qshot.gui.datatypes.thumbnail.FilmStripColumn(setters=_SETTERS,
-		                                                  width=128),
+		    ('thumbnail',       '',     'thumbnail',False,  {'setters':_SETTERS,
+		                                                     'width':128}),
 		    PublishFileSummaryColumn(width = 350,
 		                             html = True,
 		                             wordwrap = True,

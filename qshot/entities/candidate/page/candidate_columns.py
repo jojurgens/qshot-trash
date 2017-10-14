@@ -2,7 +2,6 @@
 from qshot.qgrid.columns import Column
 import qshot.qgrid.columns as qgrid_columns
 from qshot.loggers import register_logger
-from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 import qshot.gui.tagEditor2 as tagEditor2
 
 _LOGNAME = 'qshot.entities.user.page.user_columns'
@@ -16,19 +15,19 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 
 		_columns_config = [
 		    # code            name           type     editable  hidden   html   config
-			('hack',              '.',              'str',  False,  {'width':15, 'hidden':True, 'private':True}),
-			ThumbnailColumn(gridConfig=gridConfig),
-			('id',                'Database id',    'id',   False,  {'hidden': True, }),
-		    ('code',              '',               'str',  True,   {'hidden': True, 'multiEdit':False}),
-			('name',              '',               'str',  True,   {                'multiEdit':False}),
-			('email',             '',               'str',  True,   {'hidden': True, 'multiEdit':False}),
-			('phone',             '',               'str',  True,   {'hidden': True, 'multiEdit':False}),
-			('nationality',       '',               'str',  True,   {                'multiEdit':True}),
-			('city',              '',               'str',  True,   {                'multiEdit':True}),
-			('submitted',         '',               'str',  False,  {                'multiEdit':False}),
-			('job_ad',            'Job Ad Text',    'str',  True,   {                'multiEdit':True}),
-			('from_when',         'Available From', 'str',  False,  {'hidden': True, 'multiEdit':True}),
-		    ('category',          '',               'str',  True,   {'multiEdit':True,
+			('hack',              '.',              'str',   False,  {'width':15, 'hidden':True, 'private':True}),
+			('thumbnail',         '',               'thumbnail',False,{}),
+			('id',                'Database id',    'id',    False,  {'hidden': True, }),
+		    ('code',              '',               'str',   True,   {'hidden': True, 'multiEdit':False}),
+			('name',              '',               'str',   True,   {                'multiEdit':False}),
+			('email',             '',               'str',   True,   {'hidden': True, 'multiEdit':False}),
+			('phone',             '',               'str',   True,   {'hidden': True, 'multiEdit':False}),
+			('nationality',       '',               'str',   True,   {                'multiEdit':True}),
+			('city',              '',               'str',   True,   {                'multiEdit':True}),
+			('submitted',         '',               'str',   False,  {                'multiEdit':False}),
+			('job_ad',            'Job Ad Text',    'str',   True,   {                'multiEdit':True}),
+			('from_when',         'Available From', 'str',   False,  {'hidden': True, 'multiEdit':True}),
+		    ('category',          '',               'str',   True,   {'multiEdit':True,
 		                                                             'radioValues': ['NA',
 		                                                                             'Student',
 		                                                                             'Professional',

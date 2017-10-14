@@ -3,7 +3,6 @@ from qshot.qt import QtGui, Qt, QtCore
 if __name__=='__main__':
 	# Must construct a QApplication before a QPaintDevice
 	qapp = QtGui.QApplication([])
-from qshot.gui.datatypes.thumbnail import FilmStripColumn
 import qshot.ui.shotcollection_ui as ui
 import qshot.qt.omnibar.omnibar_shots as omshots
 import qshot.api.shotgroup as api_sgroup
@@ -313,9 +312,12 @@ class ShotGroupDialog(QtGui.QDialog, ui.Ui_Dialog):
 
 	def _add_grid(self):
 		self.__debug('')
-		columns = [
-		    FilmStripColumn(width=80),
-		    {
+		columns = [{
+		        'code': 'thumbnail',
+		        'nicename': 'Thumbnail',
+		        'width': 80,
+		        'datatype': 'filmstrip'
+		    },{
 		        'code': 'code',
 		        'nicename': 'Shot',
 		        'width': 80,

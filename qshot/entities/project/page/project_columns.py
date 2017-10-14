@@ -2,7 +2,6 @@ import qshot
 import qshot
 import qshot.icons2 as qicons
 from qshot.loggers import register_logger
-from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 import qshot.entities.project.page.project_cell as project_cell
 _LOGNAME = 'qshot.entities.project.page.project_page'
 if qshot.QGRID1:
@@ -18,11 +17,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 
 		_columns_config = [
 			# code                name           type         editable  hidden   html   config
-			('hack',              '  .',           'str',    False, {'width':15, 'hidden':True, 'private':True}),
-			ThumbnailColumn(gridConfig=gridConfig, width=30),
-			('id',                'Database id',  'id',      False,  {'hidden': True}),
-##			('sg',                'Shotgun id',   'int',     False,  {'hidden': True, 'private':qshot.DEV}),
-##			('project_id',        'Project id',   'int',     True,   None),
+			('hack',              '  .',          'str',      False, {'width':15, 'hidden':True, 'private':True}),
+			('thumbnail',         '',             'thumbnail',False,  {'width':30}),
+			('id',                'Database id',  'id',       False,  {'hidden': True}),
+##			('sg',                'Shotgun id',   'int',      False,  {'hidden': True, 'private':qshot.DEV}),
+##			('project_id',        'Project id',   'int',      True,   None),
 
 			ProjectTypeColumn(gridConfig=gridConfig), # project_type
 			('client',            'Product',     'str',      True,   None),

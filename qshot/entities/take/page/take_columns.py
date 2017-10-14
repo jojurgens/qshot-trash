@@ -11,7 +11,6 @@ import qshot.gui.tagEditor2 as tagEditor
 import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.entities.prettydate as prdate
-from qshot.gui.datatypes.thumbnail import FilmStripColumn
 from qshot.entities.version.page.version_cell import VersionErrorsColumn, EntityCell, VersionMasterDelegate
 import qshot.entities.version.page.version_cell as version_cell
 import qshot.entities.task.page.task_cell as task_cell
@@ -77,13 +76,13 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 		self._columns_config = [
 		    #('hack',          '.',         'str',         False, {'width':15, 'hidden':True, 'private':True}),
-		    FilmStripColumn(gridConfig=gridConfig, width=128),
-		    ('id',            '',         'id',          False, {'hidden': True}),
-		    #('sg',            'Shotgun Id',  'id',          False, {'hidden': True}),
-			('projectname',    'Project',   'str',      DEV, _audit_column),
-			('sequence_id',    '',          'int',      DEV, _audit_column),
-			('project_id',     '',          'int',      DEV, _audit_column),
-		    ('_thumbnail',     'Thumbnail Text','str',  True,  _audit_column),
+		    ('thumbnail',      '',          'filmstrip', False,    {'setters':_SETTERS,
+		                                                            'width':128}),
+		    ('id',             '',          'id',        False, {}),
+			('projectname',    'Project',   'str',       DEV, _audit_column),
+			('sequence_id',    '',          'int',       DEV, _audit_column),
+			('project_id',     '',          'int',       DEV, _audit_column),
+		    ('_thumbnail',     'Thumbnail Text','str',   True,  _audit_column),
 
 ##		    icon_columns.StatusColumn(name='Shoot Status',
 ##		                              nicename='Shoot Status',

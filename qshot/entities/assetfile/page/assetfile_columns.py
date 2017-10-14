@@ -3,7 +3,6 @@ _MAYA = False#'maya' in sys.executable
 
 import qshot
 import qshot.config_tasks as config_tasks
-from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 from qshot.qt.color import Color2
 from qshot.qt.color import Color2
 import qshot.entities.version.page.version_columns as vcol
@@ -129,9 +128,9 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		_audit_column_wordwrap = {'hidden': True, 'columnGroup': 'Auditing', 'wordwrap':True}
 
 		_columns_config = [
-			('hack',          '.',         'str',      False,   {'hidden':True, 'width':15, 'private':True}),
-			ThumbnailColumn(gridConfig=gridConfig),
-			('id',            '',          'id',       False  , {'hidden':True}),
+			('hack',          '.',          'str',      False,  {'hidden':True, 'width':15, 'private':True}),
+			('thumbnail',     '',           'thumbnail',False,  {}),
+			('id',            '',           'id',       False,  {'hidden':True}),
 			('projectname',    'Project',   'str',      False, _audit_column),
 
 			('created_at',     '',          'date',     False, _audit_column),

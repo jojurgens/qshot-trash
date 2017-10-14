@@ -1,7 +1,6 @@
 import time
 import qshot
 import qshot.lib.timedate as timedate
-from qshot.gui.datatypes.thumbnail import FilmStripColumn
 from qshot.qt.color import Color2
 import qshot.entities.task.page.task_cell as task_cell
 import qshot.entities.task.page.task_summary as task_summary
@@ -59,10 +58,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		SM = 'hakkebakke' in projectname
 
 		self._columns_config = [
-		    		FilmStripColumn(nicename='\nThumbnail', gridConfig=gridConfig, draggable=True, width=128),
-
-		            ('id',            '\nid',               'int', False, {'hidden':True}),
-		            ('code',          '\nClip',             'str',    False,     {
+		            ('thumbnail',     '',                   'thumbnail',False,  {'draggable':True}),
+		            ('id',            '\nid',               'int',     False, {'hidden':True}),
+		            ('code',          '\nClip',             'str',     False,     {
 		                'hidden': SOLAN,
 		                'html': True,
 		                'cellClass':version_cell.VersionCodeCell,

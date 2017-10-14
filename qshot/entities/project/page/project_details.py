@@ -10,8 +10,6 @@ import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.sql.model as m
 from qshot.qt.delayedSignalProxy import SignalProxy
-
-import qshot.gui.datatypes.thumbnail as thumbnail2
 import project_details_scratch as scratch
 import ui.project_details_ui
 
@@ -288,7 +286,7 @@ class ProjectDetails(QtGui.QWidget):
 			return
 
 		QtGui.QMessageBox.critical(self, u'Error',
-		                           ('Drag and drop thumnbnails into the main grid.'),
+		                           ('Drag and drop thumbnails into the main grid.'),
 	                               QtGui.QMessageBox.Ok)
 		return
 

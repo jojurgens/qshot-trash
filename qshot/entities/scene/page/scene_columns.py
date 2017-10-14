@@ -7,8 +7,7 @@ class ColumnConfig(ColumnConfig):
 
 		self._columns_config = [
 			('hack',          '.',         'str',      False,   {'width':15, 'hidden':True, 'private':True}),
-			#FilmStripColumn(gridConfig=gridConfig, width=128),
-			#ThumbnailColumn(width=180),
+		    ('thumbnail',      '',          'filmstrip',False,    {}),
 			('id',            'id',        'id',       False,   {'hidden': True}),
 
 			('code',          'Name',      'str',      False   , {'wordwrap': True, 'delegate': 'shot'}),

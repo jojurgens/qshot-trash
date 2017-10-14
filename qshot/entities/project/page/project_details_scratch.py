@@ -4,8 +4,6 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 from qshot.sql.model import Project
 from qshot.lib.qpath import Path
-import qshot.gui.datatypes.thumbnail as thumbnail2
-#from copy import deepcopy
 import pprint
 
 from qshot.loggers import register_logger, get_logname
@@ -251,10 +249,10 @@ def on_taskbox_something_changed(self, what, step, data):
 ##	"""
 ##	if not source: # clear thumbnail
 ##		raise Exception('path not set')
-##	#clear_thumbnail(self, entity_type, id)
+##	#clear_thumbnail(self, entity_type, sid)
 ##	#return True
 ##
-##	thumbdir, thumbfile, sizes = thumbnail2.thumbnail_path('Project', id, [320])
+##	thumbdir, thumbfile, sizes = qshot.gui.datatypes.thumbnail.thumbnail2.thumbnail_path('Project', id, [320])
 ##	target = thumbdir + thumbfile % 320
 ##
 ##	try:

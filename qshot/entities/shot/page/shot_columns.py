@@ -14,7 +14,6 @@ import qshot.gui.tagEditor2 as tagEditor
 import qshot.gui.columns.path_columns as path_columns
 import qshot.gui.columns.editorial_columns as editorial_columns
 import qshot.gui.columns.misc_columns as misc_columns
-from qshot.gui.datatypes.thumbnail import FilmStripColumn
 from qshot.qt.color import Color2
 from qshot.configg.gui import look
 import qshot.gui.columns.entity_columns as entity_columns
@@ -48,10 +47,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                 'columnGroup': 'Auditing'}
 
 		self._columns_config = [
-		    (' ',                  '.',          'str',     False,   {'width':15, 'hidden':True, 'private':True}),
-		    FilmStripColumn(gridConfig=gridConfig, width=128),
-
-			('id',              '',         'int',      False,  {'hidden': True,
+		    (' ',              '.',         'str',      False,  {'width':15, 'hidden':True, 'private':True}),
+		    ('thumbnail',      '',          'filmstrip',False,  {'width':128}),
+			('id',             '',          'int',      False,  {'hidden': True,
 		                                                         'columnGroup': 'Main',
 		                                                         'textColor': Color2('grey'),
 		                                                         'columnGroup': 'Auditing'}),

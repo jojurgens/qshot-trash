@@ -4,7 +4,6 @@ import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.gui.columns.icon_columns as icon_columns
-from qshot.gui.datatypes.thumbnail import FilmStripColumn
 from qshot.entities.version.page.version_cell import VersionErrorsColumn, EntityCell, VersionMasterDelegate
 import qshot.entities.version.page.version_cell as version_cell
 import qshot.entities.version.page.version_cell as version_cell2
@@ -48,23 +47,22 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 		self.__debug('')
 
 		_columns_config = [
-		    # code            name            type          edit      config
+		    # code            name     type         edit    config
+		    ('thumbnail',       '',    'filmstrip', False,  {'width':20}),
+		    ('id',              '',    'id',        False,  {'hidden': True, 'textColor': Color2('grey'), 'columnGroup':'Auditing'}),
+		    ('shot_id',         '',    'id',        True,   {'hidden': True, 'textColor': Color2('grey'), 'columnGroup':'Auditing'}),
+		    ('sequence_id',     '',    'id',        True,   {'hidden': True, 'textColor': Color2('grey'), 'columnGroup':'Auditing'}),
+		    ('project_id',      '',    'id',        True,   {'hidden': True, 'textColor': Color2('grey'), 'columnGroup':'Auditing'}),
+		    ('current',         '',    'bool',      False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
+		    ('_thumbnail',      '',    'str',       False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
+		    ('age_difference',  '',    'str',       False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
+		    ('_id_passes',      '',    'str',       False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
+		    ('days',            '',    'int',       False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
 
-		    FilmStripColumn(gridConfig=gridConfig, width=320),
-		    ('id',              '',             'id',       False,  {'hidden': True, 'textColor': Color2('grey'), 'columnGroup':'Auditing'}),
-		    ('shot_id',         '',             'id',       True,   {'hidden': True, 'textColor': Color2('grey'), 'columnGroup':'Auditing'}),
-		    ('sequence_id',     '',             'id',       True,   {'hidden': True, 'textColor': Color2('grey'), 'columnGroup':'Auditing'}),
-		    ('project_id',      '',             'id',       True,   {'hidden': True, 'textColor': Color2('grey'), 'columnGroup':'Auditing'}),
-		    ('current',         '',             'bool',     False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
-		    ('_thumbnail',      '',             'str',      False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
-		    ('age_difference',  '',             'str',      False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
-		    ('_id_passes',      '',             'str',      False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
-		    ('days',            '',             'int',      False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
-
-		    ('master',          '',             'bool',     True,   { 'cellDelegateClass':  VersionMasterDelegate,
-		                                                              'width': 22,
-		                                                              'offsetLeft': 2,
-		                                                              'offsetTop': 5}),
+		    ('master',          '',    'bool',      True,   { 'cellDelegateClass':  VersionMasterDelegate,
+		                                                      'width': 22,
+		                                                      'offsetLeft': 2,
+		                                                               'offsetTop': 5}),
 
 		    icon_columns.StatusColumn(gridConfig=gridConfig,
 		                              cellProgressBar=False),
