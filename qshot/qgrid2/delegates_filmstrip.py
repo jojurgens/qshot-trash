@@ -330,20 +330,18 @@ class FilmStripDelegate(_FilmStripMixin):
 	_guiType = 'QStyledItemDelegate'
 
 	def paint(self, painter, option, index):
-		# todo 2016-12-31: getData called by _paintFilmStrip as well
-		item, colConfig, rowSourceData, value = self.getCellDataX(index)
-
-		if item.isGroupingRow:
+		itemX, colConfigX, rowDataX, cellDataX, filmstrip, thumbnail = _getData(self, index)
+		if itemX.isGroupingRow:
 			return self.paintGroupRow(painter, option, index)
 
 		fontColor, backgroundColor = \
-		    self.getColors2019(painter, option, index, colConfig)
+		    self.getColors2019(painter, option, index, colConfigX)
 		painter.fillRect(option.rect, backgroundColor)
 
 		# draw image etc
-		#self._paintFilmStrip(painter, option, index)
-		_paintFilmStrip(self, painter, option, index)
-		self.drawGrid(painter, option, index, colConfig,
+		_paintFilmStrip(self, painter, option, index,
+		                itemX, colConfigX, rowDataX, cellDataX, filmstrip, thumbnail)
+		self.drawGrid(painter, option, index, colConfigX,
 		              drawTopGridLine=False, drawBottomLine=True)
 
 
@@ -464,9 +462,10 @@ class HtmlBoxDelegate(_FilmStripMixin):
 	}
 
 	def paint(self, painter, option, index):
-		item, colConfig, rowSourceData, filmstrip, thumbnail = _getData(self, index)
+		#item, colConfig, rowSourceData, filmstrip, thumbnail = _getData(self, index)
+		itemX, colConfigX, rowDataX, cellDataX, filmstrip, thumbnail = _getData(self, index)
 
-		if item.isGroupingRow:
+		if itemX.isGroupingRow:
 			return self.paintGroupRow(painter, option, index)
 
 		self._TIMING['calls'] += 1
@@ -488,13 +487,14 @@ class HtmlBoxDelegate(_FilmStripMixin):
 ##		if '%' in img:
 ##			img = img % self.getThumbnailSize(self.imageWidth)
 
-		self.paintBackground(painter, option, index, colConfig)
+		self.paintBackground(painter, option, index, colConfigX)
 
 		self._TIMING['total'] += ttime()-tm_total
 		tm_paint = ttime()
 
 		# do paint
-		_paintFilmStrip(self, painter, option, index)
+		_paintFilmStrip(self, painter, option, index,
+		                itemX, colConfigX, rowDataX, cellDataX, filmstrip, thumbnail)
 
 		self._TIMING['total+paint'] += ttime()-tm_total
 		self._TIMING['paint'] += ttime()-tm_paint
@@ -946,14 +946,9 @@ if 1:
 	def __PAINT(): pass
 
 	def _paintFilmStrip(self, painter, option, index,
-	                    rect=None,
-	                    entity_type='',
-	                    thumbnail=None,
-	                    filmstrip=None,
+	                    itemX, colConfigX, rowDataX, cellDataX, filmstrip, thumbnail,
 	                    parentIsWidget=False,
 	                    showQuicktimeIcon=False):
-		if entity_type:
-			raise Exception('entity_type shouldnt be passed here')
 		_times = {}
 ##		if ___t:
 ##			_times['total'] = ttime()
@@ -962,9 +957,9 @@ if 1:
 
 		if parentIsWidget:
 			VIEW_TYPE = None
-			rowSourceData = {'entity_type': entity_type}
+			##rowDataX = {'entity_type': entity_type}
 		else:
-			item, colConfig, rowSourceData, filmstrip, thumbnail = _getData(self, index)
+			##itemX, colConfigX, rowDataX, filmstrip, thumbnail = _getData(self, index)
 
 			VIEW_TYPE = self.parent().CONTROLLER.viewManager.currentViewType # ugly
 			self.viewType = VIEW_TYPE
@@ -1132,8 +1127,8 @@ if 1:
 			_draw_filmstrip_data(self, painter, x, y, locals().copy())
 
 		# temp inline hack - show overlay icon
-		if rowSourceData.get('entity_type')==qshot.ASSETFILE and VIEW_TYPE=='boxView':
-			_paintGalleryIcons(self, index, rowSourceData, painter, w, x, y, borderX1, borderY)
+		if rowDataX.get('entity_type')==qshot.ASSETFILE and VIEW_TYPE=='boxView':
+			_paintGalleryIcons(self, index, rowDataX, painter, w, x, y, borderX1, borderY)
 
 		if showQuicktimeIcon:
 			_paintQuicktimeIcon(self, painter, w, x, y, borderX1, borderY)
@@ -1143,7 +1138,7 @@ if 1:
 			                    imageHeight, borderX1, borderX2)
 		elif VIEW_TYPE=='cardView':
 			textWidth = clipRect.width() - imageRect.width() - 10
-			doc, HTML = self._getCardHtml(textWidth, rowSourceData, doc=None)
+			doc, HTML = self._getCardHtml(textWidth, rowDataX, doc=None)
 			doc.setHtml(HTML)
 
 			if clipRect:
@@ -1159,18 +1154,18 @@ if 1:
 
 ##		"""if index:
 ##				if VIEW_TYPE=='boxView' \
-##				   and rowSourceData.get('entity_type') == 'Shot'\
+##				   and rowDataX.get('entity_type') == 'Shot'\
 ##				   and QCONFIG.NEW_STYLE_STATUSES:
 ##					if qshot.scratch.RELOAD_CURRENTSTEP_PAINT:
 ##						reload(qshot.scratch) # ok
 ##					qshot.scratch.draw_progress_bar(painter,
-##													item.get('status'),
+##													itemX.get('status'),
 ##													66,
 ##													x, y, w, -1, RECT)"""
 		painter.restore()
 
 		if index:
-			self.drawGrid(painter, option, index, colConfig)
+			self.drawGrid(painter, option, index, colConfigX)
 
 ##		if ___t:
 ##			TIMING['C'] += ttime() - _times['tm_c']
