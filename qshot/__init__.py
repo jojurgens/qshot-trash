@@ -628,29 +628,16 @@ try:
 except:
 	import json
 
-def _extract_thumbnail(entity, sql=False):
+def _extract_thumbnail(entity, sql=False, inject=True):
 	if isinstance(entity, basestring):
 		text = entity
-	elif entity['_thumbnail'] in (None,{},'deferred','','None'):
-		return {}
-	else:
-		data = None
-		if isinstance(entity, dict):
-			if entity.get('_thumbnail2'):
-				data = json.loads(entity['_thumbnail2'])
-		elif getattr(entity, '_thumbnail2'):
-			data = json.loads(entity._thumbnail2)
-
-		if not data and entity['entity_type'] in ('Assetfile','Version'):
-			# go for it!
+	# Todo: thumbnail placeholder data MUST be set by the reader
+	if entity['_thumbnail2'] in (None,{},'deferred','','None'):
+		if inject:
+			entity['thumbnail'] = 'deferred'
 			return {}
-
-		if not data:
-			text = entity['_thumbnail']
-			if text.startswith('{') and text.endswith('}'):
-				data = eval(text)
-			else:
-				raise Exception('thumbnail')
+	else:
+		data = json.loads(entity['_thumbnail2'])
 
 	# Moved from sql.base.extract_thumbnail
 	if sql:
@@ -661,30 +648,15 @@ def _extract_thumbnail(entity, sql=False):
 		                         for k,v in data.items() if k.startswith('filmstrip_'))
 		data['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
 		                         for k,v in data.items() if k.startswith('thumbnail_'))
+	if inject:
+		entity['thumbnail'] = data
 	return data
-
-#if not text.startswith('{2}') or not text.endswith('%'):
-#	try:
-#		import rollbar
-#	except:
-#		_sys.path.append('c:/qvisten_pipeline/qshot/external')
-#		import rollbar
-#	rollbar.report_message('THUMNBNAIL FUCK!', 'error', None, {'thumbnail':text})
 
 
 if __name__=='__main__':
 	import qshot
-	#print get_environment()['text']
-	#find('Asset', projectname='knutsen', code='amanda')
-del(_tm,_time, _os)
-
-"""
-import qshot
-things = []
-for k in sorted(dir(qshot)):
-    if not k.startswith('__'):
-	    things.append('%s %s' % (str(type(getattr(qshot,k))).rjust(20), k))
-print '\n'.join(things)
-"""
-
-
+	things = []
+	for k in sorted(dir(qshot)):
+		if not k.startswith('__'):
+			things.append('%s %s' % (str(type(getattr(qshot,k))).rjust(20), k))
+	print '\n'.join(sorted(things))
