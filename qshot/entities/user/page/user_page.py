@@ -72,7 +72,7 @@ class PissPanel(QtGui.QWidget):
 			from qshot.qt import QtWebKit
 			self.content =  QtWebKit.QWebView(self)
 			self.content.setUrl(QtCore.QUrl('http://127.0.0.1:5000'))
-			lay.addWidget(lay)
+			lay.addWidget(self.content)
 			self._built = True
 		super(PissPanel, self).showEvent(event)
 

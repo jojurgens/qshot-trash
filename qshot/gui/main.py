@@ -1030,6 +1030,11 @@ class PageLoader(object):
 		self.exec_(QtGui.QCursor.pos())
 
 ROLLBAR = False
+def main():
+	import manage
+	app, gui = manage.launch(None, _splashscreen)
+	_qapp.exec_()
+
 if __name__=='__main__':
 	if len(sys.argv) > 1:
 		if 'profile' in sys.argv[1] or 'snake' in sys.argv[1]:
@@ -1045,9 +1050,7 @@ if __name__=='__main__':
 			cov = coverage.coverage()
 			cov.start()
 
-	import manage
-	app, gui = manage.launch(None, _splashscreen)
-	_qapp.exec_()
+	main()
 
 	if 'coverage' in sys.argv:
 		print 'Writing coverage report'

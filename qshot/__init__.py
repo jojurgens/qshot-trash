@@ -631,7 +631,7 @@ except:
 def _extract_thumbnail(entity, sql=False):
 	if isinstance(entity, basestring):
 		text = entity
-	elif entity['_thumbnail'] in (None,{},'deferred',''):
+	elif entity['_thumbnail'] in (None,{},'deferred','','None'):
 		return {}
 	else:
 		data = None

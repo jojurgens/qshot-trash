@@ -297,6 +297,9 @@ class Application(object):
 			self._reload_app()
 		elif operation == 'megaLoad':
 			pass # swallowed
+		elif hasattr(self.debug, operation):
+			method = getattr(self.debug, operation)
+			method()
 		else:
 			raise RuntimeError("Unknown operation: '%s'" % operation)
 
