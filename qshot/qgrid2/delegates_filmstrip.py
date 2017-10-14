@@ -845,21 +845,20 @@ def _useThreading(self):
 		return False
 	if not TCNF['thread']:
 		return False
-	if TCNF['mouseDown'] \
-	   and QtGui.QApplication.mouseButtons() == Qt.LeftButton:
-		return True
+	if not TCNF['mouseDown'] and QtGui.QApplication.mouseButtons() == Qt.LeftButton:
+		return False
 
 ##	co = len(self.parent().CONTROLLER.DATA)  > TCNF['threadMinimum']
-
-	if TCNF['scrollWheel']:
-		view = self.parent()
-		if view._wheelEventHappened:
-			when = ttime()-view._wheelEventHappened
-			if when < 0.5 and len(view.CONTROLLER.DATA)>20:
-				return True
-			else:
-				view._wheelEventHappened = None
-	return False
+	# dont rember what this does:
+	##if TCNF['scrollWheel']:
+	##	view = self.parent()
+	##	if view._wheelEventHappened:
+	##		when = ttime()-view._wheelEventHappened
+	##		if when < 0.5 and len(view.CONTROLLER.DATA)>20:
+	##			return True
+	##		else:
+	##			view._wheelEventHappened = None
+	return True
 
 
 if 1:
