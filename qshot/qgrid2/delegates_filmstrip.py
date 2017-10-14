@@ -1173,87 +1173,49 @@ if 1:
 ##
 
 
-	import qshot.sql.base as sql_base
 	THUMBNAIL_TIMING = qshot._timing.MAIN_TIMING['FilmStripCell']
 	def _getData(self, index):
 		"""
-		Get item and cell from index, and the thumbnail entry from the original
-		sourcedata. If no thumbnail specified, or deferred load, return
+		Get itemX, colConfigX, rowDataX, cellDataX from index, and the
+		thumbnail/filmstrip entry from the original sourcedata.
+
+		TODO: If no thumbnail specified, or deferred load, return
 		transparent.png"""
-		tm = ttime()
-
-		item = index.internalPointer()
-
-		if item.rowObject.TOTALLY_FUCKING_REFACTOR:
-			colConfigX = item.rowObject.DATA.columns[index.column()] # broken 2017-10-04
-		elif item.rowObject.LAZY_TUPLES:
-			colConfigX = item.rowObject.LAZY[index.column()][1]
-		else:
-			colConfigX = item.rowObject.LAZY[index.column()]['columnConfig']
-
 		if THUMBNAIL_TIMING:
-			tm = ttime()
+			__tm_all = ttime()
 			THUMBNAIL_TIMING['count'] += 1
 			THUMBNAIL_TIMING['calls'] += 1
 
-		rowSourceData = item.rowObject._rowSourceData
-		extractThumbnail = False
-		if 'thumbnail' in rowSourceData:
-			# Qshot hack
-			thumbnailData = rowSourceData['thumbnail']
-			if thumbnailData == 'deferred':
-				if rowSourceData['_thumbnail']:
-					thumbnailData = rowSourceData['_thumbnail']
-					extractThumbnail = True
-				else:
-					thumbnailData = None
-		else:
-			thumbnailData = rowSourceData['_thumbnail']
-			extractThumbnail = True
-
-		if rowSourceData['_thumbnail']:
-			if THUMBNAIL_TIMING:
-				tmx = ttime()
-			thumbnailData = qshot._extract_thumbnail(rowSourceData, sql=True)
-			if THUMBNAIL_TIMING:
-				THUMBNAIL_TIMING['extract'] += ttime()-tmx
-
-			#import datetime as dt
-			#literal = thumbnailData.copy()
-			#literal.pop('thumbnail',None)
-			#literal.pop('filmstrip',None)
-			#for k,v in literal.items():
-			#	if isinstance(v, Path):
-			#		literal[k] = unicode(v)
-			#	if isinstance(v, dt.datetime):
-			#		literal[k] = str(v)
-
-			#if THUMBNAIL_TIMING:
-			#	tmx = ttime()
-			#	safe = ast.literal_eval(literal)
-			#	THUMBNAIL_TIMING['literal_eval'] += ttime()-tmx
-			#	tmx = ttime()
-
-
-
-		#if not thumbnailData:
-		#	return (item, colConfigX, rowSourceData, None, None)
-		#self.friendly_sort_hack()
+		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 
 		if THUMBNAIL_TIMING:
-			THUMBNAIL_TIMING['all'] += ttime()-tm
-			if THUMBNAIL_TIMING['count'] % 1000 == 0:
-				print ('THUMB CALLS:  %s\nTHUMB EXTRACT:%s\nLITERAL EVAL: %s\nTHUMB ALL:    %s\n'
-				       % (round(THUMBNAIL_TIMING['calls'], 3),
-				          round(THUMBNAIL_TIMING['extract'], 3),
-				          round(THUMBNAIL_TIMING['literal_eval'], 3),
-				          round(THUMBNAIL_TIMING['all'], 3)))
-		self._cellTime = ttime()-tm
+			THUMBNAIL_TIMING['get_data'] += ttime()-__tm_all
+
+		if 'thumbnail' not in rowDataX:
+			# todo: thumbnail placeholder data MUST be set by the reader
+			rowDataX['thumbnail'] = 'not_extracted'
+
+		if rowDataX['thumbnail'] in ('deferred',None,'not_extracted'):
+			if THUMBNAIL_TIMING:
+				__tm_extract = ttime()
+			thumbnailData = qshot._extract_thumbnail(rowDataX, sql=True)
+			if THUMBNAIL_TIMING:
+				THUMBNAIL_TIMING['extract'] += ttime()-__tm_extract
+		else:
+			thumbnailData = rowDataX['thumbnail']
+
+		if THUMBNAIL_TIMING:
+			THUMBNAIL_TIMING['all'] += ttime()-__tm_all
+			if THUMBNAIL_TIMING['count'] > 0 and THUMBNAIL_TIMING['count'] % 1000 == 0:
+				print(('FilmStrip._getData() CALLS: {calls}, get data: {get_data:.3f},'
+				       ' extract thumb: {extract:.3f} - total: {all:.3f}').format(**THUMBNAIL_TIMING))
+
+		self._cellTime = ttime()-__tm_all
 
 		if not thumbnailData:
-			return (item, colConfigX, rowSourceData, None, None)
+			return (itemX, colConfigX, rowDataX, cellDataX, None, None)
 		else:
-			return (item, colConfigX, rowSourceData,
+			return (itemX, colConfigX, rowDataX, cellDataX,
 			        thumbnailData['filmstrip'], thumbnailData['thumbnail'])
 
 
