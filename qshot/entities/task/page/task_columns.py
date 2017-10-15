@@ -63,8 +63,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    TaskStepColumn(gridConfig=gridConfig),
 		    TaskCodeColumn(gridConfig=gridConfig),
 		    TaskNoteCountColumn(gridConfig=gridConfig),
-		    #TaskStatusColumn(gridConfig=gridConfig),
-		    ('status',   'Status',   'str',      True  , {}),
+		    icon_columns.StatusColumn(),
 		    TaskUserColumn(gridConfig=gridConfig),
 
 		    ('priority',     '',                'int',     True  , {}),
@@ -245,27 +244,6 @@ class TaskStepColumn3(qgrid_columns.Column):
 ##	def __init__(self, *args, **kwargs):
 ##		super(TaskStepColumn, self).__init__(*args, **kwargs)
 
-
-# merge this w ProjectStatus and shit
-class TaskStatusColumn(qgrid_columns.Column):
-	_statuses = config_tasks.get_statuses('Task', '',  '')
-	_defaults = {
-        'datatype': 'str',
-        'code': 'status',
-        'width': 69,
-        'name': 'status',
-        'nicename': 'Status',
-        'listValues': [st.name for st in _statuses],
-        'cellClass': task_cell.StatusCell,
-        'cellDelegateClass': qgrid_entities.IconTextDelegate,
-        'cellContextMenu': task_menu.TaskStatusMenu,
-        'showMenuOnDoubleClick': True
-        #'cellContextMenu': TaskStatusMenu
-    }
-##	def __init__(self, *args, **kwargs):
-##		super(TaskStatusColumn,  self).__init__(*args, **kwargs)
-##		#if self.editable is False:
-##		self.cellContextMenu =  None
 
 
 # merge this w ProjectStatus and shit
