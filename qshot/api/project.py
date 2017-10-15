@@ -70,6 +70,35 @@ class ProjectConfig(object):
 		self.__class__.projects.setdefault(pname, {})
 		self.__class__.projects[pname][res['key']] = res['value']
 
+def get_project_icon(projectname):
+	import qshot.icons2 as qicons
+	if 'pelle' in projectname.lower():
+		return qicons.qvisten.pelle
+	elif 'elias' in projectname.lower():
+		return qicons.qvisten.elias
+	elif 'knerten' in projectname.lower():
+		return qicons.qvisten.knerten
+	elif 'olsenbanden' in projectname.lower():
+		return qicons.qvisten.olsenbanden
+	elif 'knutsen' in projectname.lower():
+		return qicons.qvisten.knutsen
+	elif 'solan' in projectname.lower():
+		return qicons.qvisten.ludvig
+	elif projectname == 'odd':
+		return qicons.qvisten.odd
+	elif 'hakkebakke' in projectname.lower():
+		return qicons.qvisten.klatremus
+	elif 'rulletrappen' == projectname.lower():
+		return qicons.qvisten.rulletrappen
+	elif projectname == 'big_buck_bunny':
+		return qicons.qvisten.big_buck_bunny
+	elif projectname in ('all','assetlib','assetlib_demo'):
+		return qicons.qvisten.stratos
+	elif 'kongsberg' in projectname:
+		return qicons.qvisten.kongsberg
+	elif 'kutoppen' in projectname:
+		return qicons.qvisten.kutoppen
+
 
 def create_default_project():
 	from qshot.sql.model import Project
