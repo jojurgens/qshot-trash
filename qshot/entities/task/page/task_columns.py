@@ -47,8 +47,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ('SORT_FIELD',   '',           'int',        False, {'hidden':True, 'private':True}),
 			('thumbnail',     '',          'filmstrip',  False, {}),
 			('id',            '',          'id',         False, {'hidden': True}),
-		    ('projectname',   'Project',   'str',        False, {'hidden': isSubTab, 'private': isSubTab}),
-
+		    #('projectname',   'Project',   'str',        False, {'hidden': isSubTab, 'private': isSubTab}),
+		    icon_columns.ProjectColumn(),
 		    icon_columns.TaskLinkColumn(),
 
 		    ('asset_type',   'Asset Type',   'str',      False  , {'hidden': True}),
@@ -130,7 +130,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                            'priority': 29,
 		                            'link': 116,
 		                            'note_count': 20,
-		                            'projectname': 48,
+		                            'projectname': 16,
 		                            'remaining': 49,
 		                            'seq_asstype': 61,
 		                            'sg': 71,
