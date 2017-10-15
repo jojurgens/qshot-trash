@@ -57,9 +57,9 @@ class _PixmapThread(QtCore.QThread):
 					only parts of an image, by calling setClipRect(). Depending on the underlying
 					support in the image format, this can save memory and speed up loading of
 					images."""
-##					imageReader = QtGui.QImageReader(path)
-##					imageReader.setScaledSize(QtCore.QSize(320,240))
-##					pixmap = imageReader.read()
+					##imageReader = QtGui.QImageReader(path)
+					##imageReader.setScaledSize(QtCore.QSize(320,240))
+					##pixmap = imageReader.read()
 
 					#print '     THREAD LOAD', Path(str(path)).name
 					pixmap = QtGui.QImage(str(path).replace('\\','/').replace('jpeg','jpg'))
@@ -177,10 +177,6 @@ class _FilmStripMixin(BaseDelegate):
 				QtCore.QTimer.singleShot(3000, lambda: emitDataChanged(index))
 				QtCore.QTimer.singleShot(5000, lambda: emitDataChanged(index))
 	"""
-	def _paintFilmStrip(self, painter, option, index):
-		# used by boxView - not gridView
-		_paintFilmStrip(self, painter, option, index)
-
 	def _drawDebugTooltip(self, option, cell, **kwargs):
 		# show a tooltip BELOW the cell
 		rect = option.rect
@@ -851,6 +847,7 @@ TRANSPARENT = "C:/qvisten_pipeline/qshot/icons/gui/transparent.png"
 #TRANSPARENT = TEST_IMAGE2
 REPLACE_IMAGE = False
 LOCAL_CACHE = False
+LOCAL_HAKKEBAKKE_HACK = False
 
 
 def _useThreading(self):
@@ -926,7 +923,7 @@ if 1:
 						img = self._loadedPixmaps[key]
 					else:
 						# QPixMap can't be created in a thread, so the cache
-						# only contains QImage instances. QImage
+						# only contains QImage instances.
 ##						tm = time.time()
 						img = QtGui.QPixmap(self._loadedPixmaps[key])
 ##						SLOWFUCK['QPixmap'] += time.time()-tm
@@ -1235,26 +1232,29 @@ if 1:
 
 	def _scalePixmap(pixmap, thumbnail, is_thumbnail, origFactor, finalFactor, scaleFactor,
 		             thumbOrigWidth, rectWidth, imageHeight, thumbOrigHeight):
-
-		if is_thumbnail and int(origFactor) != int(finalFactor):
-			if TCNF['single']:
-##				if ___t:
-##					tm = ttime()
+		#return _scaleThumbnail(pixmap, rectWidth, imageHeight,
+		#	                         thumbOrigWidth, thumbOrigHeight)
+		if TNEW:
+			tm = ttime()
+		# I honestly dont remember what this is supposed to do. But there are
+		# issues with square thumbnails being shown in 16:9 boxes *asset tasks, for
+		# example, so this needs to be looked into
+		if is_thumbnail and (int(origFactor) != int(finalFactor)):
+			if not TCNF['scaleTwice']:
 				pixmap = pixmap.scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
 				                       *TCNF['quality'])
-##				if ___t:
-##					TIMING_PIXMAPS['scale_1'] += ttime()-tm
 			else:
-##				if ___t:
-##					tm = ttime()
+				# First scale up image to twice the desired size, then scale it
+				# down to target size. This gives better quality, but is twice as slow
+				# Huh - why scale up to 12? Must be a typo
 				pixmap = pixmap.scaled(thumbOrigWidth*12, imageHeight*2)\
 				    .scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
 				            *TCNF['quality'])
-##				if ___t:
-##					TIMING_PIXMAPS['scale_2'] += ttime()-tm
-
 		elif thumbnail:
-			pixmap = _scaleThumbnail(pixmap, rectWidth, imageHeight, thumbOrigWidth, thumbOrigHeight)
+			pixmap = _scaleThumbnail(pixmap, rectWidth, imageHeight,
+			                         thumbOrigWidth, thumbOrigHeight)
+		if TNEW:
+			do_timing_stuff('tt_scalePixmap', tm)
 		return pixmap
 
 
@@ -1360,7 +1360,7 @@ if 1:
 
 		# end of thumbnail size getting
 		thumbnail_path = thumbnail['path']
-		if LOCAL_CACHE or 'hakkebakke' in thumbnail_path:
+		if LOCAL_CACHE or (LOCAL_HAKKEBAKKE_HACK and 'hakkebakke' in thumbnail_path):
 			thumbnail_path = thumbnail_path.replace('S:/pipeline/qshot_storage',
 			                                        'C:/qvisten_pipeline/qshot_storage')
 

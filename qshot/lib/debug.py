@@ -174,10 +174,10 @@ def build_debug_button(what, parent, parentLayout):
 
 
 def build_reload_button(parent, parentLayout=None):
-	build_debug_button('reload', parent, parentLayout)
+	return build_debug_button('reload', parent, parentLayout)
 
 def build_wing_button(parent, parentLayout=None):
-	build_debug_button('reload', parent, parentLayout)
+	return build_debug_button('reload', parent, parentLayout)
 
 
 def show_stacktrace(parent, err,

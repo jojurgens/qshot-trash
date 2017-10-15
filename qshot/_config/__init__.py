@@ -100,7 +100,7 @@ def qt_thumbnail_config():
 		'quality':     [Qt.IgnoreAspectRatio,
 		                Qt.SmoothTransformation],
 		'single':      True,
-		'testScaling': False,
+		'scaleTwice':  False,
 		'testImage':   False,
 		'tooltip':     False
 	}

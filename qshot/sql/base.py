@@ -228,7 +228,7 @@ class Base(object):
 		del(keys, k)
 
 		if '_thumbnail' in data and extract_thumbnails:
-			data['thumbnail'] = qshot._extract_thumbnail(self, sql=True)
+			data['thumbnail'] = qshot._extract_thumbnail(data, sql=True)
 
 		if '_note_count' in data:
 			if data['_note_count']:

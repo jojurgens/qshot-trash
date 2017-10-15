@@ -532,6 +532,8 @@ class BaseDelegate(GridDelegate):
 		elif horizontalAlign is None:
 			horizontalAlign = Qt.AlignLeft
 
+		# dont paint right into the border
+		# painter.setClipRect(rect.x(), rect.y(), rect.width()-2, height)
 		painter.drawText(rect.x() + 2 + marginLeft,
 				         rect.y() + 2,
 				         rect.width() - 4 - (marginLeft + marginRight),

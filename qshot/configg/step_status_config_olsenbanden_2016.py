@@ -4,24 +4,24 @@ _ = sdict
 
 
 OLSENBANDEN_2016_STATUS_DEFAULT = ['wtg', # Not Ready
-                      'rdy', # Ready
-                      'ip',  # In Progress
-                      'view',# View
-                      'rev', # To Approval
-                      'apr', # Approved
-                      'rej', # Rejected
-                      'fin', # Final
-                      'hld', # Stopped
-                      'omt', # Omit
-                      'smhld'# On Hold
-                      ]
+                                   'rdy', # Ready
+                                   'ip',  # In Progress
+                                   'view',# View
+                                   'rev', # To Approval
+                                   'apr', # Approved
+                                   'rej', # Rejected
+                                   'fin', # Final
+                                   'hld', # Stopped
+                                   'omt', # Omit
+                                   'smhld'# On Hold
+                                   ]
 
-OLSENBANDEN_2016_TASK_STATUS = _(# SHOT steps - only overrides; anim light comp etc are same as always 
+OLSENBANDEN_2016_TASK_STATUS = _(# SHOT steps - only overrides; anim light comp etc are same as always
                      layout      = OLSENBANDEN_2016_STATUS_DEFAULT[:],
                      block      = OLSENBANDEN_2016_STATUS_DEFAULT[:],
                      anim     = OLSENBANDEN_2016_STATUS_DEFAULT[:],
-                     
-                     
+
+
                     )
 
 PIPELINE_STEPS = _(
@@ -34,21 +34,21 @@ PIPELINE_STEPS = _(
                           'shapes',
                           'rig'),
               Shot     = ('layout',
-                          'block', 
-                          'anim', 
-                          'light', 
+                          'block',
+                          'anim',
+                          'light',
                           'cache_anim',
-                          'vfx', 
+                          'vfx',
                           'comp'),
               Sequence = ('layout',
-                          'block', 
-                          'anim', 
-                          'light', 
-                          'vfx', 
+                          'block',
+                          'anim',
+                          'light',
+                          'vfx',
                           'comp'),
               ),
     status = _(Task = OLSENBANDEN_2016_TASK_STATUS)
-    )  
+    )
 
 
 if __name__=='__main__':

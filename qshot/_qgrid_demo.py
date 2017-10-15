@@ -11,7 +11,6 @@ def _demo(standalone=False):
 		qapp = QtGui.QApplication([])
 	#import qshot.configg.gui
 	#qshot.configg.gui.SCHEME = 'light'
-	from qshot.gui.datatypes.thumbnail import ImageColumn
 
 	x = None
 	_data = [
@@ -50,7 +49,6 @@ def _demo(standalone=False):
 	                  app_id_REFACTOR_2015 = ['gsgsdhw', 'gs2gsdhw'],
 	                  columnConfig = [
 	                                  {'code': ' ',  'nicename':'...','width':20},
-	                                  #ImageColumn(width=30),
 	                                  {'code': 'id',     'nicename':'ID', 'width':30},
 	                                  {'code': 'group',  'nicename':'Group', 'width':30},
 	                                  {'code': 'number', 'nicename':'c:\qvisten_pipeline\qshot-dev\qshot\qgrid2\controller.pyNumber', 'width':30},
@@ -159,7 +157,6 @@ if __name__=='__main__':
 ##	#import qshot.configg.gui
 ##	#qshot.configg.gui.SCHEME = 'light'
 ##	from controller import Controller
-##	from qshot.gui.datatypes.thumbnail import FilmStripColumn
 ##	ty,co,sta,nm,ar,ste,et = 'type', 'code', 'status', 'name', 'artist', 'step', 'entity_type'
 ##	DATA = [
 ##	    {ty: 'Set',  co: 'Kitchen',       ar: 'Bobby',  sta: 'Final',      ste: 'Design'},

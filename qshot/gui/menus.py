@@ -1420,7 +1420,7 @@ class StatusContextMenu(ViewContextMenu):
 	def add_items(self):
 		self.__debug('')
 		statuses = config_tasks.get_statuses(self.data['entity_type'],
-		                                           self.data['projectname'])
+		                                     self.data['projectname'])
 
 		for status in statuses:
 			icon = status.icon
@@ -1453,7 +1453,7 @@ class StatusContextMenu(ViewContextMenu):
 		         'code': e['code'],
 				 'entity_type': e['entity_type']}
 		        for e in self.selectedEntities()]
-		args = {'colName': self.first.kolumnConfig.code,
+		args = {'column': self.first.kolumnConfig.code,
 		        'rows': rows,
 		        #'highlight': len(rows)>1,
 		        'hello': 93391019,
