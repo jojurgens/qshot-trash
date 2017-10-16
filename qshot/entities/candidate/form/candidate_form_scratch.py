@@ -119,14 +119,16 @@ def getFilters(self):
 			textFilters.append([col, 'contains', searchText])
 		conditions.append({'operator': 'or', 'conditions': textFilters})
 
-##			{'conditions': [{'conditions': [['tagstr', 'is', [u'a. ws.cont door']]],
-##						     'operator': 'all'}],
-##			 'operator': 'all'}
-##
-##		# need to wrap in an extra condition dict because the first level gets
-##		# stripped away at some point (reader2.GET_FUCKSHIT passing filters as
-##		# **filters)
+	for name, widget in self.filterWidgets.items():
+		if name != 'search':
+			checked = [x.code for x in widget.getCheckedData()]
+			if checked:
+				conditions.append([name,'is',checked])
+
 	if conditions:
+		# need to wrap in an extra condition dict because the first level gets
+		# stripped away at some point (reader2.GET_FUCKSHIT passing filters as
+		# **filters)
 		conditions =  {'conditions': {'operator': 'all', 'conditions': conditions}}
 		import pprint
 		pprint.pprint(conditions)
@@ -135,58 +137,53 @@ def getFilters(self):
 		return None
 
 
-#combo.checkStateChanged.connect(
-#    lambda entries: self.setClearButtonVisibility(state=len(entries)>0))
-#combo.finishedEditing.connect(
-#    lambda entries: self.onChanged())
-
-if 1:
-	import time
-	def FIND(self, filters):
-		import qshot.sql.model as m
-		import qshot.sql.helpers as sqh
-		query = m.Candidate.query().order_by(m.Candidate.code)
-		if filters['search_text']:
-			C = m.Candidate
-			text = filters['search_text'].replace('*', '%')
-			text = '%{0}%'.format(text)
-
-			query = query.filter(m.OR(C.name.like(text),
-			                          C.main_text.like(text),
-			                          C.additional_info.like(text),
-			                          C.nationality.like(text),
-			                          C.city.like(text),
-			                          C.position.like(text),
-			                          C.position_tags.like(text),
-			                          C.worked_at_tags.like(text),
-			                          C.tagstr.like(text),
-			                          C.strengths.like(text)))
-
-		querystr = sqh.format_query(query)
-
-		tm = time.time()
-		entities = sqh.execute(querystr)
-
-		#sqh.print_query(query)
-		print 'Candidate QUERY', time.time()-tm
-
-		tm = time.time()
-		#entities = [e.extract() for e in entities]
-		for e in entities:
-			e['entity_type'] = 'Candidate'
-			e['projectname'] = 'Candidate-hack #9302'
-##			if e['category']=='Outside Europe':
-##				e['thumbnail'] = _THUMBNAILS['eisenstein']
-##			elif e['category']=='Student':
-##				e['thumbnail'] = _THUMBNAILS['mack']
-##			elif e['category']=='Professional':
-##				e['thumbnail'] = _THUMBNAILS['professional']
-##			else:
-			e['thumbnail'] = _THUMBNAILS.get(e['category'],
-			                                 _THUMBNAILS['anonymous'])
-			e['_thumbnail'] = str(e['thumbnail'])
-		#prinxt 'Candidate EXTRACT', time.time()-tm
-		return entities
+##if 1:
+##	import time
+##	def FIND(self, filters):
+##		import qshot.sql.model as m
+##		import qshot.sql.helpers as sqh
+##		query = m.Candidate.query().order_by(m.Candidate.code)
+##		if filters['search_text']:
+##			C = m.Candidate
+##			text = filters['search_text'].replace('*', '%')
+##			text = '%{0}%'.format(text)
+##
+##			query = query.filter(m.OR(C.name.like(text),
+##			                          C.main_text.like(text),
+##			                          C.additional_info.like(text),
+##			                          C.nationality.like(text),
+##			                          C.city.like(text),
+##			                          C.position.like(text),
+##			                          C.position_tags.like(text),
+##			                          C.worked_at_tags.like(text),
+##			                          C.tagstr.like(text),
+##			                          C.strengths.like(text)))
+##
+##		querystr = sqh.format_query(query)
+##
+##		tm = time.time()
+##		entities = sqh.execute(querystr)
+##
+##		#sqh.print_query(query)
+##		print 'Candidate QUERY', time.time()-tm
+##
+##		tm = time.time()
+##		#entities = [e.extract() for e in entities]
+##		for e in entities:
+##			e['entity_type'] = 'Candidate'
+##			e['projectname'] = 'Candidate-hack #9302'
+####			if e['category']=='Outside Europe':
+####				e['thumbnail'] = _THUMBNAILS['eisenstein']
+####			elif e['category']=='Student':
+####				e['thumbnail'] = _THUMBNAILS['mack']
+####			elif e['category']=='Professional':
+####				e['thumbnail'] = _THUMBNAILS['professional']
+####			else:
+##			e['thumbnail'] = _THUMBNAILS.get(e['category'],
+##			                                 _THUMBNAILS['anonymous'])
+##			e['_thumbnail'] = str(e['thumbnail'])
+##		#prinxt 'Candidate EXTRACT', time.time()-tm
+##		return entities
 
 def afterLoad(entities):
 	for e in entities:

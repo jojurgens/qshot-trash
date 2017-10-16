@@ -233,7 +233,7 @@ class GigaCache(object):
 			cls._data[key] = {'data': result,
 			                  'querystr': querystr,
 			                  'time_query': round(time.time()-tm, 3)}
-		return cls._data[key]
+		return cls._data[key]['data']
 
 
 if __name__=='__main__':
