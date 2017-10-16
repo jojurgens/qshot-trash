@@ -94,6 +94,7 @@ class FormWidget(QtGui.QFrame):
 
 	def __init__(self, parent, daddy):
 		super(FormWidget, self).__init__(parent)
+		self.DICT = self.__dict__
 		self.daddy = daddy
 		self._popupMessageWidget = None
 		self._loadingForm = False
@@ -206,7 +207,7 @@ class FormWidget(QtGui.QFrame):
 
 	def values(self):
 		values = {}
-
+		changedValues = {}
 		for name, widget in self.widgets.items():
 			onOffCheckBox = getattr(self.gui, 'cb_'+name, None)
 			if onOffCheckBox:
@@ -217,7 +218,11 @@ class FormWidget(QtGui.QFrame):
 					values[name] = qth.getValue(widget)
 				except Exception as err:
 					print 'Error on widget w_%s: %s' % (name, repr(err))
-
+		for k,v in values.items():
+			if v != self._initialValues[k]:
+				changedValues[k] = v
+		import pprint
+		pprint.pprint(changedValues)
 		return values
 
 # Not sure, but formWidget should probably just return its values, and have Form
