@@ -948,7 +948,7 @@ Positions</string>
              </layout>
             </item>
             <item>
-             <widget class="TagEditor2017" name="w_position_tags">
+             <widget class="TagEditor3" name="w_position_tags">
               <property name="enabled">
                <bool>true</bool>
               </property>
@@ -970,7 +970,7 @@ Positions</string>
                </font>
               </property>
               <property name="focusPolicy">
-               <enum>Qt::StrongFocus</enum>
+               <enum>Qt::ClickFocus</enum>
               </property>
               <property name="tabKeyNavigation">
                <bool>true</bool>
@@ -1031,7 +1031,7 @@ Positions</string>
              </layout>
             </item>
             <item>
-             <widget class="TagEditor2017" name="w_worked_at_tags">
+             <widget class="TagEditor3" name="w_worked_at_tags">
               <property name="enabled">
                <bool>true</bool>
               </property>
@@ -1053,7 +1053,7 @@ Positions</string>
                </font>
               </property>
               <property name="focusPolicy">
-               <enum>Qt::StrongFocus</enum>
+               <enum>Qt::ClickFocus</enum>
               </property>
               <property name="tabKeyNavigation">
                <bool>true</bool>
@@ -1114,7 +1114,7 @@ Positions</string>
              </layout>
             </item>
             <item>
-             <widget class="TagEditor2017" name="w_tagstr">
+             <widget class="TagEditor3" name="w_tagstr">
               <property name="enabled">
                <bool>true</bool>
               </property>
@@ -1136,7 +1136,7 @@ Positions</string>
                </font>
               </property>
               <property name="focusPolicy">
-               <enum>Qt::StrongFocus</enum>
+               <enum>Qt::ClickFocus</enum>
               </property>
               <property name="tabKeyNavigation">
                <bool>true</bool>
@@ -1563,9 +1563,9 @@ Positions</string>
    <header>qshot.gui.pages.details_widgets</header>
   </customwidget>
   <customwidget>
-   <class>TagEditor2017</class>
+   <class>TagEditor3</class>
    <extends>QListWidget</extends>
-   <header>qshot.entities.candidate.form.tagwidget_2017</header>
+   <header>qshot.gui.widgets.tagEditor.tagEditor3</header>
   </customwidget>
  </customwidgets>
  <resources/>

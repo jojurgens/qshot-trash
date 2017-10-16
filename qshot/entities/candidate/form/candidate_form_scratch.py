@@ -1,7 +1,7 @@
 from qshot.qt import QtGui
 import qshot.gui.pages.details_widgets as details_widgets
 import qshot.gui.pages.details_scratch as scratch
-import qshot.gui.tagEditor2 as tagEditor2
+from qshot.gui.widgets.tagEditor.tagEditor3 import TagEditor3
 import qshot.qt.widgets.auto_resizing_text_edit as auto_resizing_text_edit
 
 
@@ -49,7 +49,7 @@ def connectWidgetToSave(self, name, widget):
 		print 'Connect custom checkBox', widget.objectName()
 		widget.toggled[bool].connect(lambda *x: self.emitChanged())
 
-	elif isinstance(widget, (tagEditor2.TagEditor)):
+	elif isinstance(widget, (TagEditor3)):
 		print 'Connect custom TagEditor', widget.objectName()
 		widget.valueChanged.connect(lambda *x: self.emitChanged())
 

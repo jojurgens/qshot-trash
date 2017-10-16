@@ -14,7 +14,7 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 from qshot.entities.candidate.form import candidate_form_ui
 import qshot.entities.candidate.form.candidate_form_scratch as scratch
-from qshot.entities.candidate.form.tagwidget_2017 import TagEditor2017
+from qshot.gui.widgets.tagEditor.tagEditor3 import TagEditor3
 
 class Form(object):
 	def __init__(self, parent, appx):
@@ -106,9 +106,7 @@ class Form(object):
 			# Set the completer and its arguments explicitely
 			# Todo: Pass callable that fetches tags when first accessed
 			widget = getattr(self.widget.gui, 'w_'+col)
-			widget.setCompleterArguments(class_=None,
-			                             words = tags,
-			                             app = self.appx)
+			widget.setWords(tags)
 
 
 class FormWidget(QtGui.QFrame):
@@ -237,8 +235,10 @@ class FormWidget(QtGui.QFrame):
 			if onOffCheckBox:
 				if onOffCheckBox.isChecked():
 					values[name] = qth.getValue(widget)
-			elif isinstance(widget, TagEditor2017):
+			elif isinstance(widget, TagEditor3):
 				values[name] = '#'.join(widget.tags())
+			elif hasattr(widget, 'getValue'):
+				values[name] = widget.getValue()
 			else:
 				try:
 					values[name] = qth.getValue(widget)
