@@ -90,19 +90,8 @@ class Form(object):
 
 	def _setupCompleters(self, refresh=False, which=None,
 	                     caller='Details._setupCompleters'):
-
-		#if refresh:
-		#	self.pconfig = getPageConfig(self.DADDY.projectname, True)
-		#	self.DADDY.pconfig = self.pconfig
-		fuckyQvisten = {'position_tags':[], 'worked_at_tags':[], 'tagstr':[]}
-		from qshot.sql.helpers import execute
-		tags = execute('SELECT position_tags, worked_at_tags, tagstr FROM candidate WHERE retired!=1')
-		for t in tags:
-			for col in t.keys():
-				if t[col]:
-					fuckyQvisten[col].extend(t[col].split('#'))
-
-		for col, tags in fuckyQvisten.items():
+		from qshot.entities.candidate.candidate_controller import fetch_tags
+		for col, tags in fetch_tags().items():
 			# Set the completer and its arguments explicitely
 			# Todo: Pass callable that fetches tags when first accessed
 			widget = getattr(self.widget.gui, 'w_'+col)
