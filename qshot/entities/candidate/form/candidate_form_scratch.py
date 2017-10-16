@@ -96,6 +96,50 @@ for thumb in _THUMBNAILS.values():
 	thumb['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
 	                          for k,v in thumb.items() if k.startswith('thumbnail_'))
 
+def getFilters(self):
+	conditions = []
+	searchText = self.filterWidgets['search'].text()
+	if searchText:
+##			                          main_text
+##			                          additional_info
+##			                          nationality
+##			                          city
+##			                          position
+##			                          position_tags
+##			                          worked_at_tags
+##			                          tagstr
+##			                          strengths.like(text))
+		textFilters = []
+		for col in ['main_text',
+	                'additional_info',
+	                'nationality',
+	                'city',
+	                'position',
+	                'strengths']:
+			textFilters.append([col, 'contains', searchText])
+		conditions.append({'operator': 'or', 'conditions': textFilters})
+
+##			{'conditions': [{'conditions': [['tagstr', 'is', [u'a. ws.cont door']]],
+##						     'operator': 'all'}],
+##			 'operator': 'all'}
+##
+##		# need to wrap in an extra condition dict because the first level gets
+##		# stripped away at some point (reader2.GET_FUCKSHIT passing filters as
+##		# **filters)
+	if conditions:
+		conditions =  {'conditions': {'operator': 'all', 'conditions': conditions}}
+		import pprint
+		pprint.pprint(conditions)
+		return conditions
+	else:
+		return None
+
+
+#combo.checkStateChanged.connect(
+#    lambda entries: self.setClearButtonVisibility(state=len(entries)>0))
+#combo.finishedEditing.connect(
+#    lambda entries: self.onChanged())
+
 if 1:
 	import time
 	def FIND(self, filters):
@@ -144,6 +188,14 @@ if 1:
 		#prinxt 'Candidate EXTRACT', time.time()-tm
 		return entities
 
+def afterLoad(entities):
+	for e in entities:
+		e['entity_type'] = 'Candidate'
+		e['projectname'] = 'Candidate-hack #9302'
+		e['thumbnail'] = _THUMBNAILS.get(e['category'],
+	                                     _THUMBNAILS['anonymous'])
+		e['_thumbnail'] = str(e['thumbnail'])
+	return entities
 
 
 

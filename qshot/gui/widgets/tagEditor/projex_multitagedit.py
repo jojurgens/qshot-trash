@@ -103,7 +103,7 @@ class XMultiTagCreateItem(QListWidgetItem):
 
         self.setFlags( Qt.ItemIsEnabled | Qt.ItemIsEditable )
         self.setTextAlignment(Qt.AlignLeft | Qt.AlignVCenter)
-        self.setSizeHint(QSize(100, 30)) # size of lineEdit when writing new tag
+        self.setSizeHint(QSize(50, 18)) # size of lineEdit when writing new tag
 
 #------------------------------------------------------------------------------
 

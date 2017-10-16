@@ -10,8 +10,13 @@ LOAD_LOGGING = False
 class Grid(qshot.gui.pages.entity_grid.Grid):
 	__debug = register_logger(_LOGNAME+'.Grid').debug
 
-	def GET_FUCKSHIT(self, filters, load_id=None, limit='NOT IMPLEMENTED'):
-		self.__debug('')
+	def _afterLoad(self, entitylist, *args, **kwargs):  # this should be some kind of hook!
 		import qshot.entities.candidate.form.candidate_form_scratch as scratch
 		reload(scratch)
-		return scratch.FIND(self, filters)
+		entitylist = scratch.afterLoad(entitylist)
+		super(Grid, self)._afterLoad(entitylist, *args, **kwargs)
+##		self.__debug('')
+##		result = super(Grid, self).
+##		import qshot.entities.candidate.form.candidate_form_scratch as scratch
+##		reload(scratch)
+##		return scratch.FIND(self, filters)

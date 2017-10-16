@@ -4,13 +4,16 @@ import qshot.qt.qthelpers as qth
 import qshot.gui.toolbar3 as tb3
 from qshot.loggers import register_logger, get_logname
 from qshot.gui.widgets.searchField import SearchField
+import qshot.qt.widgets.checkBoxCombo2015 as cb
 import qshot.qt.qtwidgets as qtw
+from qshot.gui.pages.filterwidgets import Bobby
 
 _LOGNAME = get_logname(__file__)
 
 class ToolBar(tb3.ToolBar):
 	page_type = 'Candidate'
 	__debug  = register_logger(_LOGNAME+'.ToolBar').debug
+	filtersChanged = QtCore.Signal()
 
 	def add_items(self):
 		self.label = qtw.Label(self, value='Candidates:  ',
@@ -18,43 +21,60 @@ class ToolBar(tb3.ToolBar):
 		                       styleSheet='font-size:20;font-weight:bold',
 		                       parentLayout=self.mainLayout)
 
-		self.flt_search_text = SearchField(self)
-		self.flt_search_text.setDelay(0.1)
-		self.flt_search_text.setPlaceholderText('Search...')
-		self.flt_search_text.setMaximumSize(QtCore.QSize(150, 16777215))
-		self.mainLayout.addWidget(self.flt_search_text)
+		searchField = SearchField(self)
+		searchField.setDelay(0.3)
+		searchField.setPlaceholderText('Search...')
+		searchField.setMaximumSize(QtCore.QSize(150, 16777215))
+		self.mainLayout.addWidget(searchField)
 		self.mainLayout.addWidget(QtGui.QLabel('  '))
 
-##		self.flt_active_only = QtGui.QCheckBox(self)
-##		self.flt_active_only.setChecked(True)
-##		self.flt_active_only.setText('Hire NOW!')
-##		self.mainLayout.addWidget(self.flt_active_only)
-##		self.mainLayout.addWidget(QtGui.QLabel('  '))
-##
-##		self.flt_long_gone = QtGui.QCheckBox(self)
-##		self.flt_long_gone.setText('Total Crap')
-##		self.mainLayout.addWidget(self.flt_long_gone)
-##
-##		self.flt_assign_tasks = QtGui.QCheckBox(self)
-##		self.flt_assign_tasks.setText('Offer to Animando')
-##		self.flt_active_only.hide()
-##		self.flt_long_gone.hide()
-##		self.flt_assign_tasks.hide()
-##		self.mainLayout.addWidget(self.flt_assign_tasks)
 
-		self.location_all = QtGui.QRadioButton('Knitting')
-		self.location_all = QtGui.QRadioButton('Juggling')
-		self.location_oslo = QtGui.QRadioButton('Yodeling')
-		self.location_grini = QtGui.QRadioButton('Anthropology')
-		self.location_animando = QtGui.QRadioButton('Violence')
-		self.location_all.setChecked(True)
-		l = QtGui.QLabel('    Skills :  ')
-		l.setStyleSheet('color: rgb(200,200,200)')
-		self.mainLayout.addWidget(l)
-		self.mainLayout.addWidget(self.location_all)
-		self.mainLayout.addWidget(self.location_oslo)
-		self.mainLayout.addWidget(self.location_grini)
-		self.mainLayout.addWidget(self.location_animando)
+		import qshot.entities.candidate.candidate_controller as control
+		tags = []
+		for entries in control.fetch_tags().values():
+			tags.extend(entries)
+		tags = sorted(set(tags), key=lambda x: x.lower())
 
-		spacerItem1 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		tagCombo = self.buildFilterCombo("  Tags: ", tags)
+
+		categories = control.fetch_columndata('category')
+		self.buildFilterCombo("  Category: ", categories)
+
+		categories = control.fetch_columndata('comment')
+		categoryCombo = self.buildFilterCombo("  Comment: ", categories)
+
+		categories = control.fetch_columndata('position')
+		positionCombo = self.buildFilterCombo("  Position: ", categories)
+
 		qth.createSpacer(self.mainLayout, 1, 1, True)
+
+		searchField.textEditedUndelayed.connect(lambda *x: self.filtersChanged.emit())
+		self.filterWidgets = {'tags': tagCombo,
+		                      'category': categoryCombo,
+		                      'position': positionCombo,
+		                      'search': searchField}
+		#    lambda x: self.load(caller='toolBar.flt_search_text'))
+		#self.toolBar.flt_search_text.textEditedUndelayed.connect(
+		#    lambda x: self.load(caller='toolBar.flt_search_text'))
+		for combo in (tagCombo, categoryCombo, positionCombo):
+			combo.checkStateChanged.connect(lambda *x: self.filtersChanged.emit())
+			combo.finishedEditing.connect(lambda *x: self.filtersChanged.emit())
+
+
+	def buildFilterCombo(self, label, data):
+		combo = cb.CheckBoxCombo(self, None)#, completion=True)
+		lineEdit = cb.MyMagicLineEdit(combo)
+		combo.setLineEdit(lineEdit)
+
+		data = map(Bobby, data)
+		combo.addItems(data)
+		combo.view().setMinimumWidth(150)
+
+		self.mainLayout.addWidget(QtGui.QLabel(label))
+		self.mainLayout.addWidget(combo)
+		return combo
+
+	def getFilters(self):
+		import qshot.entities.candidate.form.candidate_form_scratch as scratch
+		reload(scratch)
+		return scratch.getFilters(self)

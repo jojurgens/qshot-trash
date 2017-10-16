@@ -29,39 +29,20 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		# todo: mega clean where filters from ToolBar, Left and Right panels are set up
 		# yeah man, only do here?
 		super(Page, self)._init_slots_after_build()
-		self.toolBar.flt_search_text.textEditedDelayed.connect(
-		    lambda x: self.load(caller='toolBar.flt_search_text'))
-		self.toolBar.flt_search_text.textEditedUndelayed.connect(
-		    lambda x: self.load(caller='toolBar.flt_search_text'))
+		self.toolBar.filtersChanged.connect(self.load)
 
-##		self.toolBar.flt_active_only.clicked[bool].connect(
-##		    lambda x: self.load(caller='toolBar.flt_active_only'))
-##
-##		self.toolBar.flt_assign_tasks.clicked[bool].connect(
-##		    lambda x: self.load(caller='toolBar.flt_assign_tasks'))
-##
-##		self.toolBar.flt_long_gone.clicked[bool].connect(
-##		    lambda x: self.load(caller='toolBar.flt_long_gone'))
-
-		for rb in (self.toolBar.location_all,self.toolBar.location_grini,
-		           self.toolBar.location_oslo,self.toolBar.location_animando):
-			rb.clicked.connect(lambda x: self.load(caller='toolBar.location'))
-
+	def load(self, *x, **xx):
+		filters = self.toolBar.getFilters()
+		super(Page, self).load(filters)
 
 
 	def get_filters(self, caller='?'):
 		filters = {
-		    'search_text': self.toolBar.flt_search_text.text(),
-		    ##'active': self.toolBar.flt_active_only.isChecked(),
-		    ##'assign_tasks': self.toolBar.flt_assign_tasks.isChecked(),
-		    ##'long_gone': self.toolBar.flt_long_gone.isChecked()
+		    'search_text': "self.toolBar.fil.text()",
+##		    ##'active': self.toolBar.flt_active_only.isChecked(),
+##		    ##'assign_tasks': self.toolBar.flt_assign_tasks.isChecked(),
+##		    ##'long_gone': self.toolBar.flt_long_gone.isChecked()
 		}
-		if self.toolBar.location_oslo.isChecked():
-			filters['location'] = 'oslo'
-		elif self.toolBar.location_grini.isChecked():
-			filters['location'] = 'grini'
-		elif self.toolBar.location_animando.isChecked():
-			filters['location'] = 'animando'
 		return filters
 
 	def _on_grid_selection_changed_DATA(self, view, rows):
