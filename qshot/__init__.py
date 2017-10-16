@@ -63,8 +63,8 @@ def __QSHOT_VERSION(): pass
 def _get_version_info():
 	# Python, you useless piece of shit
 	__version__	 = '2.6.9'
-	__detailed_version__  = '2.6.9'
-	__version_number__  = '2.6.9'
+	__detailed_version__  = '2.6.9b'
+	__version_number__  = '2.6.9b'
 	__doc_version__  = '2.6.9'
 	__release_date__  = '2017-09-14'
 
