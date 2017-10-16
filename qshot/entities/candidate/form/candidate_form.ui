@@ -902,7 +902,7 @@
               <item>
                <widget class="QLabel" name="positionLabel_6">
                 <property name="enabled">
-                 <bool>false</bool>
+                 <bool>true</bool>
                 </property>
                 <property name="minimumSize">
                  <size>
@@ -948,9 +948,9 @@ Positions</string>
              </layout>
             </item>
             <item>
-             <widget class="TagEditor" name="w_category_tags">
+             <widget class="TagEditor2017" name="w_position_tags">
               <property name="enabled">
-               <bool>false</bool>
+               <bool>true</bool>
               </property>
               <property name="minimumSize">
                <size>
@@ -986,7 +986,7 @@ Positions</string>
               <item>
                <widget class="QLabel" name="positionLabel_7">
                 <property name="enabled">
-                 <bool>false</bool>
+                 <bool>true</bool>
                 </property>
                 <property name="minimumSize">
                  <size>
@@ -1031,9 +1031,9 @@ Positions</string>
              </layout>
             </item>
             <item>
-             <widget class="TagEditor" name="w_worked_at_tags">
+             <widget class="TagEditor2017" name="w_worked_at_tags">
               <property name="enabled">
-               <bool>false</bool>
+               <bool>true</bool>
               </property>
               <property name="minimumSize">
                <size>
@@ -1069,7 +1069,7 @@ Positions</string>
               <item>
                <widget class="QLabel" name="positionLabel_8">
                 <property name="enabled">
-                 <bool>false</bool>
+                 <bool>true</bool>
                 </property>
                 <property name="minimumSize">
                  <size>
@@ -1114,9 +1114,9 @@ Positions</string>
              </layout>
             </item>
             <item>
-             <widget class="TagEditor" name="w_tagstr">
+             <widget class="TagEditor2017" name="w_tagstr">
               <property name="enabled">
-               <bool>false</bool>
+               <bool>true</bool>
               </property>
               <property name="minimumSize">
                <size>
@@ -1548,11 +1548,6 @@ Positions</string>
  </widget>
  <customwidgets>
   <customwidget>
-   <class>TagEditor</class>
-   <extends>QListWidget</extends>
-   <header>qshot.gui.tagEditor2</header>
-  </customwidget>
-  <customwidget>
    <class>AutoResizingTextEdit</class>
    <extends>QTextEdit</extends>
    <header location="global">qshot.qt.widgets.auto_resizing_text_edit</header>
@@ -1566,6 +1561,11 @@ Positions</string>
    <class>LineEdit</class>
    <extends>QLineEdit</extends>
    <header>qshot.gui.pages.details_widgets</header>
+  </customwidget>
+  <customwidget>
+   <class>TagEditor2017</class>
+   <extends>QListWidget</extends>
+   <header>qshot.entities.candidate.form.tagwidget_2017</header>
   </customwidget>
  </customwidgets>
  <resources/>

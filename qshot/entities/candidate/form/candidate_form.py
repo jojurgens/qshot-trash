@@ -10,10 +10,11 @@ import os
 from functools import partial
 
 import qshot
-from qshot.qt import QtCore, QtGui
+from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 from qshot.entities.candidate.form import candidate_form_ui
 import qshot.entities.candidate.form.candidate_form_scratch as scratch
+from qshot.entities.candidate.form.tagwidget_2017 import TagEditor2017
 
 class Form(object):
 	def __init__(self, parent, appx):
@@ -26,6 +27,7 @@ class Form(object):
 		import qshot.api.candidate as api_candidate
 		self._unique_form_values = api_candidate.UniqueValues().column_values()
 		self.widget.fillCombos(self._unique_form_values)
+		self._setupCompleters()
 
 
 	def load(self, columnConfig, rows):
@@ -85,6 +87,28 @@ class Form(object):
 
 		print (r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" "%s"' % url)
 		os.system(r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" %s' % url)
+
+	def _setupCompleters(self, refresh=False, which=None,
+	                     caller='Details._setupCompleters'):
+
+		#if refresh:
+		#	self.pconfig = getPageConfig(self.DADDY.projectname, True)
+		#	self.DADDY.pconfig = self.pconfig
+		fuckyQvisten = {'position_tags':[], 'worked_at_tags':[], 'tagstr':[]}
+		from qshot.sql.helpers import execute
+		tags = execute('SELECT position_tags, worked_at_tags, tagstr FROM candidate WHERE retired!=1')
+		for t in tags:
+			for col in t.keys():
+				if t[col]:
+					fuckyQvisten[col].extend(t[col].split('#'))
+
+		for col, tags in fuckyQvisten.items():
+			# Set the completer and its arguments explicitely
+			# Todo: Pass callable that fetches tags when first accessed
+			widget = getattr(self.widget.gui, 'w_'+col)
+			widget.setCompleterArguments(class_=None,
+			                             words = tags,
+			                             app = self.appx)
 
 
 class FormWidget(QtGui.QFrame):
@@ -213,6 +237,8 @@ class FormWidget(QtGui.QFrame):
 			if onOffCheckBox:
 				if onOffCheckBox.isChecked():
 					values[name] = qth.getValue(widget)
+			elif isinstance(widget, TagEditor2017):
+				values[name] = '#'.join(widget.tags())
 			else:
 				try:
 					values[name] = qth.getValue(widget)
