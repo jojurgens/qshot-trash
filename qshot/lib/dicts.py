@@ -43,12 +43,15 @@ The usual dict methods all return dict content alphabetized by key: ::
   b 1
   c 2
 '''
+# TODO: `sorted` will fail if mixing string and numbers in Python 3
+
 import time
 
 
 class BasicDict(object):
 	"""A class that emulates most - but not all - of the functionality of a
 	standard dict. Keys are sorted ("""
+	# Only used by api.CachedEntity - get rid of this
 	__marker = object()
 
 	def __init__(self, *args, **kwargs):
@@ -147,14 +150,7 @@ class DictMixin_python_orig(object):
 	def __iter__(self):
 		for k in self.keys():
 			yield k
-##	def has_key(self, key):
-##		try:
-##			value = self[key]
-##		except KeyError:
-##			return False
-##		return True
-##	def __contains__(self, key):
-##		return self.has_key(key)
+
 
 	# third level takes advantage of second level definitions
 	def iteritems(self):
@@ -191,7 +187,10 @@ class DictMixin_python_orig(object):
 			return self.__dict__.pop(key)
 		return self.__dict__.pop(key, default)
 
-	def popitem(self):
+	def popitem(self): # huh?
+		"""Destructively iterate over a dictionary, as often
+		used in set algorithms. If the dictionary is empty, calling popitem()
+		raises a KeyError."""
 		try:
 			k, v = self.iteritems().next()
 		except StopIteration:
@@ -352,7 +351,7 @@ class sdict(DictMixin):
 	"""
 	# TODO:
 	# bunch of bugs when acting on self.__dict__, because of _keys entry
-	__name__ = 'sdict'
+
 	def __init__(self, *args, **kwargs):
 		#self.__class__.__length__ = 0
 		if len(args)==1:
@@ -454,9 +453,12 @@ class sdict(DictMixin):
 
 ## {{{ http://code.activestate.com/recipes/107747/ (r3)
 class odict(sdict):
-	'''This dictionary class extends ``sdict`` to record the order in which items
-	are added. Calling keys(), values(), items(), etc. will return results in
-	this order. This works similarly to the array type in PHP.'''
+	"""
+	Dict-like class that records the order in which items are added. Calling
+	keys(), values(), items(), etc. will return results in this order.
+
+	Based on http://code.activestate.com/recipes/107747/
+	"""
 	__marker = object()
 
 	def __init__(self, *args, **kwargs):
@@ -568,9 +570,11 @@ def dict2sdict(dct):
 	return sdict(dct)
 
 def group_by(data, key, include_orphans=False):
-	'''Given a dict or list of dicts, returns a new dict where items are keyed
+	"""
+	Given a dict or list of dicts, returns a new dict where items are keyed
 	by given key's value in each sub dict. ::
-	'''
+	"""
+	# Deprecate? I don't think this has ever been used
 	if isinstance(data, dict):
 		data = data.items()
 ##   Doesnt work - http://stackoverflow.com/questions/1241029/how-to-filter-a-dictionary-by-value
