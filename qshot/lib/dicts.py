@@ -423,17 +423,18 @@ class sdict(DictMixin):
 	def keys(self, lowercase=True):
 		'''Returns case insensitive sorted list of keys.'''
 		# TODO: Do we really want case insensitive by default?
-		# cannot use sorted(x, key=str.lower] in case any keys are unicode, and vice versa
-		keys = vars(self).keys()
+		keys = sorted(self.__dict__.keys())
+
 		if lowercase:
-			if all([isinstance(k, basestring) for k in keys]):
-				keys_sorted = sorted([(k.lower(),k) for k in keys if k != '_keys'])
-				if len(keys_sorted) == len(set(keys_sorted)):
-					return [k[1] for k in keys_sorted]
-		return keys
+			value_list = [(k.lower(),k) for k in sorted(self.__dict__.keys())]
+			return [k[1] for k in sorted(value_list)]
+		return sorted(self.__dict__.keys())
 
+	def values(self):
+		return [self.__dict__[k] for k in self.keys()]
 
-		return [k[1] for k in keys]
+	def items(self):
+		return [(k, self.__dict__[k]) for k in self.keys()]
 
 	def update(self, dct=None, **kwargs):
 		if dct is None:
