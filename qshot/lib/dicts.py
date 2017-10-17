@@ -46,6 +46,7 @@ The usual dict methods all return dict content alphabetized by key: ::
 # TODO: `sorted` will fail if mixing string and numbers in Python 3
 
 import time
+import qpy3
 
 
 class BasicDict(object):
@@ -81,6 +82,7 @@ class BasicDict(object):
 	def __nonzero__(self):
 		return len(self.__dict__) > 0
 
+	# len, keys, values, items may need fixing in Py3
 	def __len__(self):
 		return len(self.keys())
 
@@ -272,10 +274,14 @@ class DictMixin(DictMixin_python_orig):
 		def uni(item):
 			for key in self.keys():
 				val = item[key]
-				if isinstance(val, str):
-					val = "'"+val+"'"
-				if isinstance(val, unicode):
-					val = unicode("u'%s'" % val)
+				if qpy3.PYTHON2:
+					if isinstance(val, str):
+						val = "'%s'" % val
+					if isinstance(val, unicode):
+						val = unicode("u'%s'" % val)
+				else:
+					if isinstance(val, str):
+						val = "'%s'" % val
 
 				yield '"%s": %s' % (key, val)
 
@@ -318,7 +324,7 @@ class DictMixin(DictMixin_python_orig):
 
 	def pprint(self):
 		from pprint import pformat
-		print pformat(self.__dict__)
+		print(pformat(self.__dict__))
 
 
 
@@ -370,7 +376,7 @@ class sdict(DictMixin):
 	def __getattr__(self, key):
 		if key in self.__dict__:
 			return self.__dict__[key]
-		elif isinstance(key, basestring) and key.lower() in self.__dict__: # lowercase key
+		elif isinstance(key, qpy3.string) and key.lower() in self.__dict__: # lowercase key
 			return self.__dict__[key.lower()+key[1:]]
 		elif key[0].lower()+key[1:] in self.__dict__: #lowerCase key (first character)
 			return self.__dict__[key[0].lower()+key[1:]]
