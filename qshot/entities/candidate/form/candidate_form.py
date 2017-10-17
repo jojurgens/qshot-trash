@@ -15,6 +15,7 @@ import qshot.qt.qthelpers as qth
 from qshot.entities.candidate.form import candidate_form_ui
 import qshot.entities.candidate.form.candidate_form_scratch as scratch
 from qshot.gui.widgets.tagEditor.tagEditor3 import TagEditor3
+from qshot.api.cache import GigaCache
 
 class Form(object):
 	def __init__(self, parent, appx):
@@ -24,9 +25,17 @@ class Form(object):
 		self.widget.launchWebPage.connect(self.launch_webpage)
 		self.current_entity = None
 
-		import qshot.api.candidate as api_candidate
-		self._unique_form_values = api_candidate.UniqueValues().column_values()
-		self.widget.fillCombos(self._unique_form_values)
+		self.formValues = {}
+		for k in ['job_ad',
+		          'category',
+		          'nationality',
+		          'assign_to',
+		          'position',
+		          'comment',
+		          'how_find']:
+			self.formValues[k] = GigaCache.get_columnvalues('Candidate', k)
+
+		self.widget.fillCombos(self.formValues)
 		self._setupCompleters()
 
 
