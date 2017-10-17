@@ -462,10 +462,11 @@ class odict(sdict):
 	__marker = object()
 
 	def __init__(self, *args, **kwargs):
-		#sdict.__init__(self, *args, **kwargs)
 		self._keys = []
 		if args or len(kwargs)>1:
-			raise ValueError, "odict can't be initialized with more than one dict value"
+			raise ValueError("odict can't be initialized with more than one dict value")
+		if kwargs:
+			self.__setattr__(*kwargs.items()[0])
 
 	def __delitem__(self, key):
 		#sdict.__delitem__(self, key)
