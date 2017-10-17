@@ -353,10 +353,14 @@ def setShot(shotName, timeLineRange=True):
 
 
 def loadShotAudio(shotNode):
-	if not p.fileInfo.get('audio_per_shot') \
-	   and not p.fileInfo.get('qs_audio_pipeline'):
-		# legacy - needed for Knutsen and Pelle2
-		return _legacy_setSequenceAudioOffset(shotNode)
+	"""
+	Load the wav file that is connected to the current shot node.
+	"""
+	DEBUG("setShot(shotNode)" % shotNode)
+	# The audio load system changed on Elias. To load audio on Pelle2 and
+	# Knutsen, there used to be a function named _legacy_setSequenceAudioOffset().
+	# This functionality is currently disabled, and will be moved to some kind
+	# of project specific hook or similar in the future.
 
 	if not all([('audioPath' in s) for s in getAllShotData()]):
 		return
@@ -375,21 +379,21 @@ def loadShotAudio(shotNode):
 	return audioNode[0]
 
 
-def _legacy_setSequenceAudioOffset(shotNode):
-	# legacy - needed for Knutsen and Pelle2
-	if not p.mel.exists('setSoundDisplay'):
-		p.mel.source('updateSoundMenu')
-	start = shotNode.sequenceStartFrame.get()
-	end   = shotNode.sequenceEndFrame.get()
-	offset = shotNode.startFrame.get()
-
-	seqAudio = p.sequenceManager(listSequencerAudio=True)
-	if not seqAudio:
-		return None, start, end, offset
-	seqAudio = seqAudio[0]
-	seqAudio.offset.set(offset-start)
-	p.mel.setSoundDisplay(seqAudio, 1)
-	return seqAudio, start, end, offset
+##def _legacy_setSequenceAudioOffset(shotNode):
+##	# legacy - needed for Knutsen and Pelle2
+##	if not p.mel.exists('setSoundDisplay'):
+##		p.mel.source('updateSoundMenu')
+##	start = shotNode.sequenceStartFrame.get()
+##	end   = shotNode.sequenceEndFrame.get()
+##	offset = shotNode.startFrame.get()
+##
+##	seqAudio = p.sequenceManager(listSequencerAudio=True)
+##	if not seqAudio:
+##		return None, start, end, offset
+##	seqAudio = seqAudio[0]
+##	seqAudio.offset.set(offset-start)
+##	p.mel.setSoundDisplay(seqAudio, 1)
+##	return seqAudio, start, end, offset
 
 
 def setPreferredCameraPanel(panel=''):
