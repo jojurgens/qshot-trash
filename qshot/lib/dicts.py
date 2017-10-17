@@ -186,18 +186,10 @@ class DictMixin_python_orig(object):
 			self[key] = default
 		return default
 
-	def pop(self, key, *args):
-		if len(args) > 1:
-			raise TypeError, "pop expected at most 2 arguments, got "\
-				  + repr(1 + len(args))
-		try:
-			value = self[key]
-		except KeyError:
-			if args:
-				return args[0]
-			raise
-		del self[key]
-		return value
+	def pop(self, key, default=__marker):
+		if default is self.__marker:
+			return self.__dict__.pop(key)
+		return self.__dict__.pop(key, default)
 
 	def popitem(self):
 		try:
@@ -465,6 +457,8 @@ class odict(sdict):
 	'''This dictionary class extends ``sdict`` to record the order in which items
 	are added. Calling keys(), values(), items(), etc. will return results in
 	this order. This works similarly to the array type in PHP.'''
+	__marker = object()
+
 	def __init__(self, *args, **kwargs):
 		#sdict.__init__(self, *args, **kwargs)
 		self._keys = []
@@ -505,6 +499,15 @@ class odict(sdict):
 
 	def keys(self):
 		return self._keys
+
+	def pop(self, key, default=__marker):
+		if default is self.__marker:
+			value = self.__dict__.pop(key)
+		else:
+			value = self.__dict__.pop(key, default)
+
+		if key in self._keys:
+			self._keys.pop(self._keys.index(key))
 
 	def popitem(self):
 		try:
