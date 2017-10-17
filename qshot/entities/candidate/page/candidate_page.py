@@ -18,6 +18,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'auto_load': True,
 	        'has_sidebar': True,
 	        'has_subtabs': False,
+	        'viewLayout_box': False,
+	        'viewLayout_card': False,
 	        ##'gridConfig': {
 	        ##    'defaultGrouping': 'location'
 	       },
