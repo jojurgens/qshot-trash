@@ -245,7 +245,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def _beforeShow(self):
 		self._log.debug('')
-		self.centralWidget().setStyleSheet(CONFIG.look['stylesheets']['tooltip'])
+		self.centralWidget().setStyleSheet(CONFIG.look('stylesheets')['tooltip'])
 
 		if hasattr(self.config_global, 'OVERRIDE_offset_window'):
 			from random import randint

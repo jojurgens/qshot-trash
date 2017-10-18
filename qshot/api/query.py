@@ -11,7 +11,6 @@ from qshot.loggers import register_logger, get_logname, print_calls
 _LOGNAME = get_logname(__file__)
 __debug = register_logger(_LOGNAME).debug
 
-import qshot.configg.gui as CONFIG2
 import qshot.lib.helpers as h
 import qshot.sql.helpers as sqh
 import query_helpers as qh

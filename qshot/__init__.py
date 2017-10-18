@@ -73,6 +73,9 @@ RELX = '_'
 #SIGCMD_FROM_VIEW = True # 2015-11-28
 #COMMAND_HISTORY = []
 _API_ORGANIZE = False
+
+# Try to load api and stuff without having to import gui config. Causeing pain in Py3
+_IMPORT_GUICONFIG = True
 import os as _os
 import sys as _sys
 

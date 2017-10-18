@@ -21,8 +21,18 @@ import qshot._config.debugging as debugging
 from qshot._config.status import NEW_STYLE_STATUSES
 use_view_under_mouse = False
 
-import qshot.configg.gui as gui
-import qshot.configg.colors.dark as style
+##if _qshot._IMPORT_GUICONFIG:
+##	import qshot.configg.gui as gui
+##	import qshot.configg.colors.dark as style
+
+def look(what):
+	"""
+	This used to be imported directly, but that causes problems when we want
+	to import the api without loading too many gui configs. So keep it as a
+	function for the time being.
+	"""
+	from qshot.configg.gui import look
+	return getattr(look, what)
 
 ASSTOOL_TEST = True
 MULTI_GROUPING = False

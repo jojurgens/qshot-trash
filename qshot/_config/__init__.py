@@ -1,6 +1,6 @@
 import time, os, sys
 import socket as _socket
-from qshot.configg.gui import look
+import qshot
 
 SYMLINK = 'C:/qvisten/'
 TAKES_IN_SHOTDIR = True

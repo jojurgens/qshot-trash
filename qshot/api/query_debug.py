@@ -1,7 +1,7 @@
 import os
 import pprint
 import qshot
-import qshot.configg.gui as CONFIG2
+from qshot.loggers import print_calls
 from _base import QueryRefactorError
 
 PRINT = False
@@ -34,7 +34,7 @@ def check_initial_args(entity_type = '',
 
                        caller = None,
                        query_name = '',
-                       print_query = CONFIG2.print_calls['sql.find.find_shots - query'],
+                       print_query = False,
                        secret_argument = None,
 
                        query_magic = None,
@@ -158,7 +158,7 @@ def validate_project_argument(project, entity_type, query_name, CLS):
 
 
 def print_at_beginning(**kw):
-	if PRINT or kw['print_query'] or CONFIG2.print_calls['api.query/args']:
+	if PRINT or kw['print_query'] or print_calls['api.query/args']:
 		print '=' * 80
 		print '# qshot.api.QuerySet - query_name:', kw['query_name']
 		kw.update(kw.pop('kwargs'))
@@ -169,7 +169,7 @@ def print_at_beginning(**kw):
 
 def print_at_end(query):
 	if PRINT or query.args['print_query']\
-       or CONFIG2.print_calls['api.query/args']:
+       or print_calls['api.query/args']:
 		#or self._args['query_name']=='q::GridLoader.load Task':
 		print ('-'*80) + '# 03ldkd'
 		print __file__.replace('.pyc','.py') + ' # e30e4j'

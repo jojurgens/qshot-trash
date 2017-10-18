@@ -2107,7 +2107,7 @@ def __SidebarRightTabs(*args, **kwargs):
 								   self.objectName()+'/rightSidebar',
 								   paintTearoffButton=False)
 			TAB.setTabPosition(QtGui.QTabWidget.East)
-			TAB.setDocumentMode(GUI_CONFIG.look['documentMode'])
+			TAB.setDocumentMode(GUI_CONFIG.look('documentMode'))
 			TAB.currentChanged.connect(self._onSwitchTabsRight)
 	"""
 
