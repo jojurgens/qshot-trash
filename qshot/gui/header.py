@@ -896,7 +896,7 @@ class _PagesMenu(QtGui.QMenu):
 		qth.makeAction(self, 'Help',
 				       lambda: self.setPage('Help', None))
 
-		self.setStyleSheet(CONFIG.look['stylesheets']['header_menu'])
+		self.setStyleSheet(CONFIG.look('stylesheets')['header_menu'])
 
 	def setPage(self, pageType, project):
 		self._header._parent.setPage(pageType, project, caller='PagesMenu')

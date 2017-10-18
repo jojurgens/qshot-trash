@@ -46,7 +46,7 @@ The usual dict methods all return dict content alphabetized by key: ::
 # TODO: `sorted` will fail if mixing string and numbers in Python 3
 
 import time
-import qpy3
+from qshot import py3
 _MARKER = object()
 
 
@@ -274,7 +274,7 @@ class DictMixin(DictMixin_python_orig):
 		def uni(item):
 			for key in self.keys():
 				val = item[key]
-				if qpy3.PYTHON2:
+				if py3.PYTHON2:
 					if isinstance(val, str):
 						val = "'%s'" % val
 					if isinstance(val, unicode):
@@ -376,7 +376,7 @@ class sdict(DictMixin):
 	def __getattr__(self, key):
 		if key in self.__dict__:
 			return self.__dict__[key]
-		elif isinstance(key, qpy3.string) and key.lower() in self.__dict__: # lowercase key
+		elif isinstance(key, py3.string) and key.lower() in self.__dict__: # lowercase key
 			return self.__dict__[key.lower()+key[1:]]
 		elif key[0].lower()+key[1:] in self.__dict__: #lowerCase key (first character)
 			return self.__dict__[key[0].lower()+key[1:]]

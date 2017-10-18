@@ -62,6 +62,129 @@ $ 2to3 -x dict *
 Watch out for iteritems(), iterkeys() https://docs.python.org/2/library/2to3.html#2to3fixer-dict and fix by hand.
 
 """
+def get_oycs():
+	from qshot import Path, ROOT_PACKAGE
+	pycs = Path(ROOT_PACKAGE).walk(pattern='*.pyc', dirs=False)
+	files = []
+	for f in pycs:
+		files.append(f.replace('.pyc','.py').str)
+
+PY23 = [r'C:\qvisten_pipeline\qshot-dev\database_config.py',
+        r'C:\qvisten_pipeline\qshot-dev\qconfig\environment\environment.py',
+        r'C:\qvisten_pipeline\qshot-dev\qconfig\environment\__init__.py',
+        r'C:\qvisten_pipeline\qshot-dev\qconfig\naming.py',
+        r'C:\qvisten_pipeline\qshot-dev\qconfig\__init__.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\api\activity.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\api\asset.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\api\cache.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\api\config2.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\api\db.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\api\entitylist.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\api\entitylist_base.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\api\find.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\api\gallery.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\api\movie.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\api\note.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\api\playlist.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\api\project.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\api\publish.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\api\query.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\api\query_condition.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\api\query_debug.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\api\query_helpers.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\api\requests.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\api\retire.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\api\scratch.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\api\sequence.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\api\shot.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\api\shotgroup.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\api\take.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\api\task.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\api\user.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\api\version.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\api\_all.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\api\_base.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\api\__init__.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\config\site\default\default_projects.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\config\site\default\__init__.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\config\site\qvisten\default_projects.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\config\site\qvisten\__init__.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\config\site\__init__.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\config\__init__.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\configg\step_status_config.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\configg\step_status_config_2017.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\configg\step_status_config_elias.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\configg\step_status_config_knerten4.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\configg\step_status_config_kutoppen.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\configg\step_status_config_ODD.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\configg\step_status_config_olsenbanden_2016.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\configg\step_status_config_test_project.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\configg\__init__.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\config_tasks.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\core\application.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\core\__init__.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\entities\version\model.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\entities\version\version.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\entities\version\__init__.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\entities\__init__.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\icons2.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\lib\dicts.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\lib\error_handling.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\lib\helpers.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\lib\qpath\imseq.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\lib\qpath\pathstr.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\lib\qpath\qpath.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\lib\qpath\qpath_junior.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\lib\qpath\__init__.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\lib\timedate.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\lib\__init__.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\loggers.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\paths.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\__init__.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\programs\__init__.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\projectpaths\projectpaths.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\projectpaths\resolve_path.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\projectpaths\util.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\projectpaths\_properties_mixin.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\projectpaths\__init__.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\py3.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\reader2.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\reader_new.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\scripts\debug\init.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\sql\base.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\sql\config.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\sql\events.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\sql\events_record.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\sql\helpers.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\sql\model.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\sql\model_sqlite.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\sql\schema.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\sql\session.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\sql\util\introspect.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\sql\util\__init__.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\sql\_sqlalchemy_imports.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\sql\__init__.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\startup.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\_config\debugging.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\_config\status.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\_config\step.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\_config\__init__.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\_timing.py',
+        r'C:\qvisten_pipeline\qshot-dev\qshot\__init__.py',
+        r'C:\qvisten_pipeline\qshot-dev\tests\_setup_testdata.py',
+        r'C:\qvisten_pipeline\qshot-dev\_qshot_bootstrap.py']
+
+PROTECTED = []
+def convert_py23():
+	import os
+	for f in files:
+		if f not in PROTECTED:
+			os.system(r'"C:\Pythons\Python3\Scripts\2to3.exe" %s -w' % f)
+
+if __name__=='__main__':
+	convert_py23()
+
+
 ##import qshot
 ##from qshot import Path
 ##import qshot.api

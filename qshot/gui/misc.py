@@ -402,9 +402,6 @@ class _DebugMenuActions(object):
 		               qicons.icons.medicine)
 
 		parent.addAction(menu.menuAction())
-		qth.makeAction(menu, 'Qshot Loader',
-		               self.appx.show_loader,
-					   qicons.qshot.load4)
 
 		qth.makeAction(menu, 'Switch CSS',
 		               lambda: parent.switchCSS())
