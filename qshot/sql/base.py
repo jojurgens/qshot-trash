@@ -19,7 +19,6 @@ import qshot.sql.config as config
 import qshot.sql.helpers as sqh
 from qshot.lib.error_handling import ERROR
 import qshot.loggers
-from qshot import py3
 
 _LOGNAME = qshot.loggers.get_logname(__file__)
 _LOG = qshot.loggers.register_logger(_LOGNAME)
@@ -244,7 +243,7 @@ class Base(object):
 		for k, v in data.items():
 			data[str(k)] = data.pop(k)
 
-		if py3.PYTHON2:
+		if qshot._PY2:
 			# Make sure all keys are strings (in case extracted data is used as **kwargs)
 			for k, v in data.items():
 				if isinstance(k, unicode):

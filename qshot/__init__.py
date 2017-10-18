@@ -89,6 +89,8 @@ from qshot.startup import (LoggedInUser, get_environment,
                            _SESSION, ROOT, ROOT_PACKAGE, ROOT_EXTERNAL,
                            DEV, BETA, ALPHA, LOCATION,
                            setup_ipython)
+_PY2 = _sys.version_info[0] == 2
+
 _startup.startup()
 del(_startup)
 

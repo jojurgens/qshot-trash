@@ -1402,6 +1402,9 @@ if 1:
 				thumbOrigWidth = thumbnail['sizes'][0][0]
 				thumbOrigHeight = thumbnail['sizes'][0][1]
 
+		thumbSizes = thumbnail['sizes'][-1]
+		if isinstance(thumbSizes, (list,tuple)):
+			raise Exception('sdslkdlskdlskd') # py3 > not supported between instances of 'int' and 'list'
 		if RECT.width() > thumbnail['sizes'][-1]:
 			if isinstance(thumbnail['sizes'][-1], int):
 				thumbOrigWidth = thumbnail['sizes'][-1]

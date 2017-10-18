@@ -35,10 +35,9 @@ try:
 	import qshot.lib.qpath.pathstr as _pathstr
 except:
 	import pathstr as _pathstr
-from  qshot import py3
 
-
-if py3.PYTHON2:
+import qshot
+if qshot._PY2:
 	_base = os.path.supports_unicode_filenames and unicode or str
 else:
 	_base = str
@@ -55,7 +54,7 @@ _NT = os.name == 'nt'
 
 DEFAULT_ENCODING = 'utf-8'
 _textmode = 'r'
-if py3.PYTHON2:
+if qshot._PY2:
 	# no idea what this is for
 	if hasattr(file, 'newlines'):
 		_textmode = 'U'
@@ -133,13 +132,13 @@ class PathStr(_base):
 				args[i] = ''
 			elif isinstance(arg, class_):
 				args[i] = _base(arg)
-			elif not isinstance(arg, (py3.string, int, py3.long_, float)):
+			elif not isinstance(arg, (basestring, int, long, float)):
 				if str(type(arg)) == "<type 'scandir.DirEntry'>":
 					args[i] = arg.path
 				else:
 					m = "Arguments must be str, unicode, int, long, float or %s"
 					raise TypeError(m % class_.__name__)
-			elif isinstance(arg, py3.numeric_types):
+			elif isinstance(arg, (int, long, float)):
 				args[i] = _base(arg)
 			elif isinstance(arg, list):
 				args[i] = os_path.join(*arg)
@@ -255,7 +254,7 @@ class PathStr(_base):
 		# us a new path object, even though what we probably expect is a text string.
 		# Then again, people should just use 'very long text %s' % path
 
-		if not isinstance(more, py3.string):
+		if not isinstance(more, basestring):
 			raise TypeError('Expected string, got %s' \
 			        % str(type(more)).split("'")[1].split("'")[0])
 
@@ -947,7 +946,7 @@ class PathStr(_base):
 		import fnmatch
 		pth = pth or self
 
-		if isinstance(pattern, py3.string):
+		if isinstance(pattern, basestring):
 			pattern = [pattern] # make tuple
 
 		if img:
@@ -1235,7 +1234,7 @@ class orendorff_path(PathStr):
 
 	def touch(self):
 		'''Set the access/modified times of this file to the current time.'''
-		fd = eval("os.open(%s, os.O_WRONLY | os.O_CREAT, 0666)" % self) # py3
+		fd = os.open(self, os.O_WRONLY | os.O_CREAT, 0666) # py3 incmpatible
 		os.close(fd)
 		os.utime(self, None)
 		return self #jj
@@ -1271,7 +1270,7 @@ class orendorff_path(PathStr):
 ##		groupname = property( get_groupname )
 ##
 ##		def chgrp(self, group):
-##			if isinstance(group, py3.string):
+##			if isinstance(group, basestring):
 ##				group = grp.getgrnam(group).gr_gid
 ##			os.chown( self, -1, group )
 ##	except:
@@ -2244,7 +2243,7 @@ class ReadWrite(object):
 		f = self.open(mode)
 		try:
 			for line in lines:
-				isUnicode = isinstance(line, py3.string) # what?
+				isUnicode = isinstance(line, basestring) # what?
 				if linesep is not None:
 					# Strip off any existing line-end and add the
 					# specified linesep string.
@@ -2438,9 +2437,9 @@ class WalkList(object):
 			if pattern and types:
 				raise ValueError('Cannot use pattern and type arguments at the same time')
 
-			if isinstance(pattern, py3.string):
+			if isinstance(pattern, basestring):
 				pattern = pattern,
-			if isinstance(types, py3.string):
+			if isinstance(types, basestring):
 				types = [types]
 
 			if types:
@@ -2596,7 +2595,7 @@ class WalkList(object):
 			raise PathMissing(self, locals())
 
 		#if ignore:
-		if isinstance(args['ignore'], py3.string):
+		if isinstance(args['ignore'], basestring):
 			args['ignore'] = args['ignore'],
 
 		args['ignore_dirs'] = args['ignore_dirs'] or []

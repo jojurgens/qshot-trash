@@ -633,7 +633,7 @@ class _List_BaseClass(object):
 	def __gt__(self, other): return self.data >  self.__cast(other)
 	def __ge__(self, other): return self.data >= self.__cast(other)
 	def __cast(self, other):
-		if isinstance(other, (_List_BaseClass, UserList.UserList)):
+		if isinstance(other, (_List_BaseClass, UserList)):
 			return other.data
 		else:
 			return other
@@ -670,7 +670,7 @@ class _List_BaseClass(object):
 
 	def extend(self, other):
 		# todo: use self._type_check; match with append
-		if isinstance(other, UserList.UserList):
+		if isinstance(other, UserList):
 			other = other.data
 		if any([not isinstance(x, Entity) for x in other]):
 			raise TypeError('Can only add instances of Entity to EntityList')
@@ -678,7 +678,7 @@ class _List_BaseClass(object):
 			raise TypeError('Cannot add entities of type %s to an EntityList of type %s')
 		self.data.extend(other)
 
-import UserList
+from UserList import UserList
 class EntityList(_List_BaseClass, _basebase):
 	__entity_class__ = Entity
 	entity_type = None

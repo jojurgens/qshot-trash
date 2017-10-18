@@ -30,8 +30,8 @@ _logger = _loggers.register_logger('qshot.maya.commands')
 INFO, DEBUG = _logger.info, _logger.debug
 DEBUG2 = lambda x: x
 
-import UserList
-class NodeList(UserList.UserList):
+from UserList import UserList
+class NodeList(UserList):
 	def __init__(self, initlist=None, *args, **kwargs):
 		initlist = initlist or []
 		super(NodeList, self).__init__(initlist)

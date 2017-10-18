@@ -39,16 +39,16 @@ class Icon(Path):
 			from qshot.qt.QtGui import QPixmap
 			pixmap = QPixmap(self)
 			pixmap.path = self
-			self.__cached_pixmaps__[self] = pixmap
-		return self.__cached_pixmaps__[self]
+			self.__cached_pixmaps__[str(self)] = pixmap
+		return self.__cached_pixmaps__[str(self)]
 
 	def getQImage(self):
 		if self not in self.__cached_images__:
 			from qshot.qt.QtGui import QImage
 			image = QImage(self)
 			image.path = self
-			self.__cached_images__[self] = image
-		return self.__cached_images__[self]
+			self.__cached_images__[str(self)] = image
+		return self.__cached_images__[str(self)]
 
 	def getQIcon(self, disabled=None):
 		if self not in self.__cached_icons__:
@@ -58,8 +58,8 @@ class Icon(Path):
 			if disabled:
 				ico =  self.__class__(disabled).getQPixmap()
 				icon.addPixmap(ico, QIcon.Disabled, QIcon.Off)
-			self.__cached_icons__[self] = icon
-		return self.__cached_icons__[self]
+			self.__cached_icons__[str(self)] = icon
+		return self.__cached_icons__[str(self)]
 
 	@property
 	def url(self):

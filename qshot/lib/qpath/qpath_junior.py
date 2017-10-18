@@ -22,9 +22,10 @@ _splitext = os.path.splitext
 NT = os.name == 'nt'
 DEFAULT_ENCODING = 'utf-8'
 
-from  qshot import py3
+import qshot
+
 _textmode = 'r'
-if py3.PYTHON2 and hasattr(file, 'newlines'):
+if qshot._PY2 and hasattr(file, 'newlines'):
 	_textmode = 'U'
 
 class PathJunior(_base):

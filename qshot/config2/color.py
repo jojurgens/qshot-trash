@@ -4,7 +4,6 @@ from __future__ import print_function
 import time
 from copy import deepcopy
 
-from qshot import py3
 import qshot.core
 from qshot import odict as _odict
 from qshot.qt import QtGui,QtCore,Qt
@@ -32,7 +31,7 @@ _SAVE_TO_DB = True
 PRINT_SCHEME = False
 
 def css_color(color):
-	if isinstance(color, (int, py3.long_)):
+	if isinstance(color, (int, long)):
 		return 'rgb(%s,%s,%s)' % (color,color,color)
 	elif isinstance(color, (tuple, list)):
 		return 'rgb(%s,%s,%s)' % (color[0],color[1],color[2])
@@ -42,7 +41,7 @@ def css_color(color):
 
 for k in dir(stylesheet):
 	value = getattr(stylesheet, k)
-	if isinstance(value, py3.string):
+	if isinstance(value, basestring):
 		setattr(stylesheet, k, value.replace('BASE', css_color(COLORS3['base_rgb'])))
 
 BUTTON_CSS = {
@@ -362,9 +361,9 @@ class DbColorConfig(object):
 		from  qshot.sql.model import Config as C
 		query = C.query().filter(C.code=='step_colors')
 		if project:
-			if isinstance(project, py3.intlong):
+			if isinstance(project, (int, long)):
 				query = query.filter(C.project_id==project)
-			elif isinstance(project, py3.string):
+			elif isinstance(project, basestring):
 				query = query.filter(C.projectname==project)
 			else:
 				query = query.filter(C.project_id==project['id'])
@@ -394,7 +393,7 @@ class DbColorConfig(object):
 			dbscheme.retired = True
 
 		dbscheme = C(code='step_colors', data=scheme)
-		if isinstance(project, py3.str_int):
+		if isinstance(project, (basestring, int, long)):
 			import qshot.api.cache as cache
 			project = cache.ProjectCache.get(project)
 		if project in (None, 'default'):

@@ -36,6 +36,20 @@ Maybe use formatted string for text: less space; allows html formatting.
 * Edit 2015-01-12: Now we have almost 4 million records. Still haven't dealt with it
 * Edit 2016-11-30: 8 million
 """
+import os, time
+import datetime as dt
+import sqlalchemy, sqlalchemy.orm, sqlalchemy.util.langhelpers
+import qshot
+import _sqlalchemy_imports as sq
+from base import DeclarativeBase, RequiredFieldMissing
+from events_record import EventLog
+
+NO_EVENTS2 = os.getenv('QSHOT_SQLITE') is not None
+_PRINT_EVENTS = False
+_COUNT_NOTES = False
+_RAISE_HELL = True
+_FORCE_PROJECT = False
+
 """
 SELECT entity_type, COUNT(entity_type), attribute_name, COUNT(attribute_name)
 FROM eventlog GROUP BY entity_type,attribute_name ORDER BY entity_type,attribute_name
@@ -68,20 +82,6 @@ DELETE  FROM EventLog WHERE entity_type='Version' AND attribute_name='path_base'
 DELETE  FROM EventLog WHERE entity_type='Version' AND attribute_name='path_root' AND old_value="''";
 
 """
-import os, time
-import datetime as dt
-import sqlalchemy, sqlalchemy.orm, sqlalchemy.util.langhelpers
-import qshot
-import _sqlalchemy_imports as sq
-from base import DeclarativeBase, RequiredFieldMissing
-from events_record import EventLog
-
-NO_EVENTS2 = os.getenv('QSHOT_SQLITE') is not None
-_PRINT_EVENTS = False
-_COUNT_NOTES = False
-_RAISE_HELL = True
-_FORCE_PROJECT = False
-
 
 def get_user():
 	username = user = qshot.LoggedInUser.name

@@ -521,7 +521,6 @@ class Reader(object):
 
 
 
-#import UserList
 class Weeks(object):
 	_snapshots = tsconfig.DATABASE_SNAPSHOTS_WEEKLY
 	def __init__(self, entity_type, projectname, app):

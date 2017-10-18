@@ -9,7 +9,6 @@ import os, sys, time
 import inspect
 import warnings
 from _qshot_bootstrap import QT_VERSION, MAYA, __detailed_version__
-from qshot import py3
 import imp
 
 """
@@ -251,7 +250,7 @@ class Application(object):
 
 
 	def execute_command(self, operation, args=None):
-		if not isinstance(operation, py3.string):
+		if not isinstance(operation, basestring):
 			raise TypeError('operation')
 		# Very hacky way of extracting debug info from window/pages
 		if hasattr(self, 'window') and hasattr(self.window, '_debug_info'):
@@ -527,7 +526,7 @@ class Application(object):
 					except TypeError: # PySide QVariant
 						projectname = ''
 
-			if isinstance(projectname, py3.string):
+			if isinstance(projectname, basestring):
 				self._default_project = {'code': projectname}
 			elif projectname:
 				self._default_project = projectname
@@ -738,8 +737,8 @@ class Gui(object):
 		"""
 		# todo: Show a slightly more friendly gui, w traceback text hidden by default.
 		from qshot.qt import QtGui
-		exception_message = py3.text(exception)
-		message = py3.text('%s: %s' % (exception.__class__.__name__, exception_message))
+		exception_message = unicode(exception)
+		message = unicode('%s: %s' % (exception.__class__.__name__, exception_message))
 
 		from qshot.lib.error_handling import stacktrace
 		stack = stacktrace(exception)
